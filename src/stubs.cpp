@@ -24,6 +24,8 @@
 #include "rendergroupcache.h"
 #include "renderstate.h"
 #include "soundmanager.h"
+#include "engineconsts.h"
+#include "slizerdisk.h"
 #include "stealth.h"
 #include "unk679e34.h"
 #include "worldproperties.h"
@@ -1153,9 +1155,39 @@ int cObject::VTable0x18(float p_time)
 // GLOBAL: LEGORACERS2 0x52f2d0
 extern const float g_unk0x52f2d0;
 const float g_unk0x52f2d0 = 1.0f;
+// GLOBAL: LEGORACERS2 0x52f2d4
+extern const float g_unk0x52f2d4;
+const float g_unk0x52f2d4 = -1.0f;
+// GLOBAL: LEGORACERS2 0x52f2f0
+extern const float g_unk0x52f2f0;
+const float g_unk0x52f2f0 = 0.0f;
+// GLOBAL: LEGORACERS2 0x52f3e4
+extern const float g_unk0x52f3e4;
+const float g_unk0x52f3e4 = 10.0f;
+// GLOBAL: LEGORACERS2 0x52f3f8
+extern const float g_unk0x52f3f8;
+const float g_unk0x52f3f8 = 0.8f;
 // GLOBAL: LEGORACERS2 0x52f408
 extern const float g_unk0x52f408;
 const float g_unk0x52f408 = 0.5f;
+// GLOBAL: LEGORACERS2 0x52f440
+extern const float g_unk0x52f440;
+const float g_unk0x52f440 = 3.0f;
+// GLOBAL: LEGORACERS2 0x52f49c
+extern const float g_unk0x52f49c;
+const float g_unk0x52f49c = 0.25f;
+// GLOBAL: LEGORACERS2 0x52f7a4
+extern const float g_unk0x52f7a4;
+const float g_unk0x52f7a4 = -0.25f;
+// GLOBAL: LEGORACERS2 0x52f89c
+extern const float g_unk0x52f89c;
+const float g_unk0x52f89c = 255.0f;
+// GLOBAL: LEGORACERS2 0x52fb14
+extern const float g_unk0x52fb14;
+const float g_unk0x52fb14 = -0.5f;
+// GLOBAL: LEGORACERS2 0x53156c
+extern const float g_unk0x53156c;
+const float g_unk0x53156c = 30.0f;
 // GLOBAL: LEGORACERS2 0x5544a4
 cUnk0x5544a4* g_unk0x5544a4 = 0;
 // GLOBAL: LEGORACERS2 0x577030
@@ -1269,4 +1301,8 @@ cStealthVictim* cUnk0x5544a4::FUN_00490130(int p_a)
 int cStealthVictim::FUN_00481540()
 {
 	return 0;
+}
+
+sSlizerVecPair::sSlizerVecPair()
+{
 }

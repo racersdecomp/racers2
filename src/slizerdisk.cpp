@@ -1,0 +1,131 @@
+#include "slizerdisk.h"
+
+#include "engineconsts.h"
+#include "maths.h"
+
+// Unit 0x48b490 - 0x48da50: the slizer disk weapon and its sensor. The 2 pi initialiser is
+// 0x48b490/0x48b4a0; every global initialiser below has its own jmp thunk (0x48b4b0, 0x48b4d0,
+// ...). 0x48d9f0 - 0x48da40 are the compiler's this-adjusting thunks for the cMobileBody vtables.
+
+// GLOBAL: LEGORACERS2 0x548c74
+float g_unk0x548c74 = 0.5f;
+
+// GLOBAL: LEGORACERS2 0x533bac
+const float g_unk0x533bac = 0.25f;
+// GLOBAL: LEGORACERS2 0x533bb0
+const float g_unk0x533bb0 = 0.6f;
+// GLOBAL: LEGORACERS2 0x533bd4
+const float g_unk0x533bd4 = 80.0f;
+// GLOBAL: LEGORACERS2 0x533bd8
+const float g_unk0x533bd8 = 70.0f;
+// GLOBAL: LEGORACERS2 0x533bdc
+const float g_unk0x533bdc = 5.0f;
+// GLOBAL: LEGORACERS2 0x533bb4
+const float g_unk0x533bb4 = 0.0125f;
+
+// GLOBAL: LEGORACERS2 0x576340
+sName24 g_unk0x576340("noname");
+
+// GLOBAL: LEGORACERS2 0x5760f0
+float g_unk0x5760f0 = g_unk0x52f2d0 / g_unk0x548c74;
+
+// GLOBAL: LEGORACERS2 0x576214
+float g_unk0x576214 = g_unk0x52f2d0 / g_unk0x533bac;
+
+// GLOBAL: LEGORACERS2 0x576218
+float g_unk0x576218 = g_unk0x52f2d0 / g_unk0x533bb0;
+
+// GLOBAL: LEGORACERS2 0x576360
+sVec3C g_unk0x576360(0.0f, 1.5f, 0.0f);
+
+// GLOBAL: LEGORACERS2 0x576358
+float g_unk0x576358 = g_unk0x533bd4 - g_unk0x533bd8;
+
+// GLOBAL: LEGORACERS2 0x57621c
+float g_unk0x57621c = g_unk0x533bdc * g_unk0x52f3f8;
+
+// GLOBAL: LEGORACERS2 0x576488
+float g_unk0x576488 = g_unk0x52f2d0 / g_unk0x57621c;
+
+// GLOBAL: LEGORACERS2 0x576210
+float g_unk0x576210 = g_unk0x533bd4 * g_unk0x53156c;
+
+// FUNCTION: LEGORACERS2 0x48b850
+cSlizerDisk::cSlizerDisk(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
+{
+	m_unk0x180 = 5;
+}
+
+// GLOBAL: LEGORACERS2 0x576228
+sWeaponSoundDesc g_unk0x576228(
+	sName24("noname"), sName24("SL_FLY"), sFileName("game data\sounds\weapons\loops\slfly.vag"));
+
+// GLOBAL: LEGORACERS2 0x576370
+sWeaponSoundDesc g_unk0x576370(
+	sName24("noname"), sName24("SL_BOUNCE"), sFileName("game data\sounds\weapons\slbounce.vag"));
+
+// GLOBAL: LEGORACERS2 0x5760f8
+sWeaponSoundDesc g_unk0x5760f8(
+	sName24("noname"), sName24("SL_FIRE"), sFileName("game data\sounds\weapons\slfire.vag"));
+
+// GLOBAL: LEGORACERS2 0x576580
+sWeaponSoundDesc g_unk0x576580(
+	sName24("noname"), sName24("SL_EXPLODE"), sFileName("game data\sounds\weapons\slhit.vag"));
+
+// FUNCTION: LEGORACERS2 0x48b8c0
+int cSlizerDisk::VTable0x50()
+{
+	return sizeof(cSlizerDisk);
+}
+
+// FUNCTION: LEGORACERS2 0x48bae0
+void cSlizerDisk::VTable0x5c()
+{
+	m_unk0x184 = 5;
+	m_unk0x194 = 0;
+	m_unk0x19c = 0;
+	m_unk0x198 = 0;
+}
+
+// STUB: LEGORACERS2 0x48b8d0
+void cSlizerDisk::FUN_004a2f10()
+{
+}
+
+// STUB: LEGORACERS2 0x48ba20
+void cSlizerDisk::FUN_004a2fe0()
+{
+}
+
+// STUB: LEGORACERS2 0x48baa0
+void cSlizerDisk::VTable0x58(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x48bf10
+void cSlizerDisk::VTable0x60()
+{
+}
+
+// STUB: LEGORACERS2 0x48c060
+int cSlizerDisk::VTable0x18(float p_time)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x48c340
+void cSlizerDisk::VTable0x30()
+{
+}
+
+// STUB: LEGORACERS2 0x48c540
+int cSlizerDisk::VTable0x24()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x48c740
+int cSlizerDisk::VTable0x20()
+{
+	return 0;
+}

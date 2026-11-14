@@ -3,18 +3,6 @@
 
 #include "weapon.h"
 
-// The object the stealth weapon works on (the owning racer's mobile?); only the fields it
-// touches. Provisional.
-class cStealthOwner {
-public:
-	char m_unk0x00[0x70];
-	int m_unk0x70;       // 0x70
-	char m_unk0x74[0x0c];
-	int m_unk0x80;       // 0x80
-	char m_unk0x84[0x54];
-	unsigned int m_unk0xd8; // 0xd8 flags (bit 7 set while stealthed)
-};
-
 // The victim of a steal (returned by the global object at 0x5544a4). Provisional.
 class cStealthVictim {
 public:
@@ -49,7 +37,7 @@ public:
 
 	int m_unk0x188;               // 0x188
 	int m_unk0x18c;               // 0x18c
-	cStealthOwner* m_unk0x190;    // 0x190
+	cWeaponOwner* m_unk0x190;    // 0x190
 	int m_unk0x194;               // 0x194
 	int m_unk0x198;               // 0x198
 	int m_unk0x19c;               // 0x19c

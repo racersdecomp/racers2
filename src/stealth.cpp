@@ -1,5 +1,6 @@
 #include "stealth.h"
 
+#include "engineconsts.h"
 #include "maths.h"
 
 #include <math.h>
@@ -17,8 +18,6 @@ const float g_unk0x533d5c = 5.0f;
 const float g_unk0x533d60 = 0.5f;
 // GLOBAL: LEGORACERS2 0x533d54
 const float g_unk0x533d54 = 0.25f;
-extern const float g_unk0x52f2d0;
-extern const float g_unk0x52f408;
 extern cUnk0x5544a4* g_unk0x5544a4;
 extern sName24 g_unk0x577030;
 
