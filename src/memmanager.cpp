@@ -415,18 +415,18 @@ sMemBlock* cMemManager::FindNextFit(sMemBlock** p_start, unsigned int p_units)
 {
 	sMemBlock* block = *p_start;
 
-	do {
-		if (block->m_size >= p_units) {
-			return block;
-		}
-
+	while (block->m_size < p_units) {
 		block = block->m_next;
 		if (!block) {
 			block = g_freeHead;
 		}
-	} while (block != *p_start);
 
-	return NULL;
+		if (block == *p_start) {
+			return NULL;
+		}
+	}
+
+	return block;
 }
 
 // FUNCTION: LEGORACERS2 0x4a44f0

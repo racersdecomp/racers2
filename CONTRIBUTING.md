@@ -57,3 +57,25 @@ code nobody has decompiled yet. When several workers are active at once:
 - In `src/stubs.h` and other shared headers, only touch the declarations of classes you own (adding
   members or methods you have evidence for); never reorder or reformat the rest.
 - Do not commit; the integrator runs the full build and commits.
+
+## Matching notes
+
+- The toolchain reproduces the original's exactly, and optimisation flags have been ruled out. Never
+  attribute a diff to "compiler version": a diff means the source shape is wrong.
+- A function counts as matched only when reccmp reports 100%.
+- Exception handling is off; do not add `throw()`. No `#pragma optimize`, and no inline asm unless
+  the original is unmistakably hand-written assembly.
+- Singletons are function-local statics (`static cFoo s_foo;` inside the accessor). reccmp cannot
+  resolve their names, so such accessors sit around 70-78% even when the instructions are identical.
+- When the original calls a singleton accessor before evaluating a method's arguments, store the
+  accessor result in a local first: `cMemManager* mm = cMemManager::GetInstance(); mm->Free(p);`.
+- Thread-shared flags are `volatile`. Destructors that callers `call` are declared out of line.
+- 5- and 15-byte functions that are just `jmp` or `push; call; ret` are usually compiler-generated
+  static-initialiser / atexit thunks. Do not annotate them; note the address in a comment.
+- Call Win32 and CRT functions as the real thing. `notes/library_functions.csv` maps CRT/D3DX
+  addresses to names; the exe's import table (pefile is in `.venv`) maps import slots to APIs.
+- `ghidra_out2/vtables.csv` lists every vtable (address, slot count, slot functions);
+  `notes/string_map.txt` lists every string reference as `<code address> fn=<function> <string>`;
+  `notes/module_map.txt` summarises what lives in each 16 KB block of the exe.
+- Layout of the exe: 0x401000-0x49a000 is game code, 0x49a000-0x519e90 is the engine, and everything
+  from 0x519e90 up is CRT, D3DX and unwind helpers.
