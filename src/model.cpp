@@ -18,7 +18,7 @@ int g_unk0x58a170;
 
 inline int FUN_inline_IsVisible(float p_radius, const sVec3* p_pos)
 {
-	return g_unk0x679ef0->m_frustum.FUN_004a74b0(p_pos, p_radius);
+	return g_unk0x679ef0->m_unk0x270.FUN_004a74b0(p_pos, p_radius);
 }
 
 inline int FUN_inline_Light(float p_value)
@@ -105,7 +105,7 @@ void cModel::FUN_004a7250(cUnk0x48* p_inst)
 }
 
 // FUNCTION: LEGORACERS2 0x4a74b0
-int cFrustum::FUN_004a74b0(const sVec3* p_pos, float p_radius)
+int sCameraFrustum::FUN_004a74b0(const sVec3* p_pos, float p_radius)
 {
 	for (sVec3* normal = m_normals; normal < m_normalsEnd; normal++) {
 		sVec3* point = normal + 6;
@@ -743,7 +743,7 @@ void cModel::FUN_004a9630(int p_a, int p_b, int p_c)
 void cModel::FUN_004a9680(cUnk0x48* p_instance)
 {
 	if (m_shadow) {
-		if (g_unk0x679ef0->m_frustum.FUN_inline_IsVisible(&p_instance->m_pos, m_radius + 50.0f)) {
+		if (g_unk0x679ef0->m_unk0x270.FUN_inline_IsVisible(&p_instance->m_pos, m_radius + 50.0f)) {
 			cUnk0x549dfcSub* sub = g_renderer->m_unk0x84;
 			sub->VTable0x00(1, p_instance, 0, 0);
 		}

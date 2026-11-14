@@ -8,7 +8,7 @@
 #include "file.h"
 #include "objectlist.h"
 #include "stubs.h"
-#include "cameraview.h"
+#include "camera.h"
 #include "unk679e34.h" // FUN_004b9890 frees the collision data
 
 class cModel;
@@ -232,7 +232,7 @@ inline float FUN_inline_Abs(float p_value)
 	return p_value;
 }
 
-// cFrustum and the camera at g_unk0x679ef0: cameraview.h.
+// sCameraFrustum and the camera at g_unk0x679ef0: camera.h.
 
 // Texture part of sUnk0x08 (copied as one dword). The name is a guess.
 // SIZE 0x04

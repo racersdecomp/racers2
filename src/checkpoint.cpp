@@ -76,7 +76,7 @@ void cCheckPoint::FUN_004a2fe0()
 int cCheckPoint::FUN_004bbb70(sRacerProgress* p_racer, float p_time, float* p_distSq)
 {
 	cGeneralMobile* racer = p_racer->m_racer;
-	sVec3 d = *FUN_inline_GetPos(*racer->m_unk0x54);
+	sVec3 d = *FUN_inline_GetPos(*racer->cObject::m_unk0x54);
 	((sVec3Sub&) d).FUN_0043d230(m_gate.m_centre);
 	float distSq = d.FUN_00431ef0(d);
 	*p_distSq = distSq;
@@ -86,7 +86,7 @@ int cCheckPoint::FUN_004bbb70(sRacerProgress* p_racer, float p_time, float* p_di
 	}
 
 	sVec3 p = p_racer->m_lastPos;
-	sVec3* pos = FUN_inline_GetPos(*racer->m_unk0x54);
+	sVec3* pos = FUN_inline_GetPos(*racer->cObject::m_unk0x54);
 	sVec3 c = m_gate.m_centre;
 	float da = (c.m_x - p.m_x) * m_gate.m_normal.m_x + (c.m_y - p.m_y) * m_gate.m_normal.m_y +
 			   (c.m_z - p.m_z) * m_gate.m_normal.m_z;
@@ -282,7 +282,7 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 				racer->m_nextCheckPoint = best;
 				racer->m_distance = (float) sqrt(bestDist);
 				(sVec3&) racer->m_direction = m_checkPoints[best - 1]->m_gate.m_centre;
-				sVec3* pos = racer->m_racer->FUN_0042f2b0();
+				sVec3* pos = racer->m_racer->GetPos();
 				racer->m_direction.m_x -= pos->m_x;
 				racer->m_direction.m_y -= pos->m_y;
 				racer->m_direction.m_z -= pos->m_z;
@@ -343,7 +343,7 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 
 	for (int k = 0; k < m_racerCount; k++) {
 		if (m_racers[k].m_racer) {
-			m_racers[k].m_lastPos = *m_racers[k].m_racer->FUN_0042f2b0();
+			m_racers[k].m_lastPos = *m_racers[k].m_racer->GetPos();
 		}
 	}
 

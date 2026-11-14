@@ -34,19 +34,7 @@ public:
 	virtual void VTable0x44(sVec3* p_pos, sQuat* p_rot) = 0; // previous position and rotation
 };
 
-// Map of g_unk0x67bafc: 2-bit cells per object (value 2 = hidden).
-struct sUnk0x67bafcRow {
-	unsigned char* m_cells; // 0x00
-	int m_unk0x04;          // 0x04
-};
-
-class cUnk0x67bafc {
-public:
-	char m_unk0x00[0xb0];        // 0x00
-	sUnk0x67bafcRow* m_unk0xb0;  // 0xb0
-};
-
-extern cUnk0x67bafc* g_unk0x67bafc;
+// cUnk0x67bafc, g_unk0x67bafc: camera.h.
 
 // Category 3 objects (racers?) have this field.
 struct sUnk0x1cc {
@@ -83,7 +71,7 @@ int cObject::FUN_004aa540()
 		return 0;
 	}
 
-	if (!g_unk0x679ef0->m_frustum.FUN_004aa730(&m_unk0x48->m_pos, m_unk0x50)) {
+	if (!g_unk0x679ef0->m_unk0x270.FUN_004aa730(&m_unk0x48->m_pos, m_unk0x50)) {
 		return 0;
 	}
 
@@ -99,14 +87,14 @@ int cObject::FUN_004aa540()
 	sModelBounds* bounds = m_unk0x48->m_bounds;
 	if (bounds) {
 		float radius = bounds->m_radius;
-		if (!g_unk0x679ef0->m_frustum.FUN_004aa730(&bounds->m_centre, radius)) {
+		if (!g_unk0x679ef0->m_unk0x270.FUN_004aa730(&bounds->m_centre, radius)) {
 			return 0;
 		}
 
 		if (!bounds->m_unk0x60) {
 			int outside = -1;
 			for (sVec3* corner = bounds->m_corners; corner != (sVec3*) &bounds->m_unk0x60; corner++) {
-				outside &= g_unk0x679ef0->m_frustum.FUN_inline_Outcode(corner);
+				outside &= g_unk0x679ef0->m_unk0x270.FUN_inline_Outcode(corner);
 			}
 
 			if (outside) {
@@ -126,7 +114,7 @@ int cObject::FUN_004aa540()
 }
 
 // FUNCTION: LEGORACERS2 0x4aa730
-int cFrustum::FUN_004aa730(const sVec3* p_pos, float p_radius)
+int sCameraFrustum::FUN_004aa730(const sVec3* p_pos, float p_radius)
 {
 	p_radius = -p_radius;
 	for (sVec3* normal = m_normals; normal < m_normalsEnd; normal++) {

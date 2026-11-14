@@ -1,7 +1,7 @@
 #ifndef OVERLAY_H
 #define OVERLAY_H
 
-#include "cameraview.h" // g_unk0x679ef0 (viewport)
+#include "camera.h" // g_unk0x679ef0 (viewport)
 #include "objectlist.h"
 
 #include <stddef.h>

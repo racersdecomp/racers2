@@ -82,7 +82,7 @@ struct sRacerProgress {
 	sRacerProgress(cGeneralMobile* p_racer = 0, int p_checkPoint = 0);
 	~sRacerProgress(); // 0x479030, the shared empty function
 
-	void FUN_inline_UpdatePos() { m_lastPos = *m_racer->FUN_0042f2b0(); }
+	void FUN_inline_UpdatePos() { m_lastPos = *m_racer->GetPos(); }
 
 	sVec3* FUN_004bca80();
 	void FUN_004bcb10();

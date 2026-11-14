@@ -23,7 +23,7 @@ cUnk0x67a090::cUnk0x67a090()
 
 // FUNCTION: LEGORACERS2 0x4bce10
 cGeneralMobile::cGeneralMobile(cTypeId p_type, sGeneralMobileDesc* p_desc)
-	: cObject(p_type, p_desc, (cUnk0x54*) (cMobileBody*) this), cMobileBody(this, &p_desc->m_placement)
+	: cObject(p_type, p_desc, (cUnk0x54*) (cMobileBody*) this), cMobileBody(this, (sUnk0x535398Desc*) &p_desc->m_placement)
 {
 	FUN_004aa410(p_desc->m_model.m_name, &FUN_inline_GetPos()->m_x, &FUN_inline_GetRot()->m_x, p_desc->m_mobileFlags & 1);
 }

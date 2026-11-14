@@ -18,6 +18,8 @@
 #include "foyerhotspot.h"
 #include "generalstatic.h"
 #include "hullmodel.h"
+#include "camera.h"
+#include "screenshot.h"
 #include "inputtail.h"
 #include "localisation.h"
 #include "minifigfactory.h"
@@ -333,16 +335,24 @@ cUnk0x4d7eb0* g_unk0x6ff040;
 // GLOBAL: LEGORACERS2 0x679e38
 cUnk0x679e38* g_unk0x679e38;
 
-// GLOBAL: LEGORACERS2 0x679ef0
-sUnk0x679ef0* g_unk0x679ef0;
-
 // GLOBAL: LEGORACERS2 0x679fe0
 int g_unk0x679fe0;
 
 // GLOBAL: LEGORACERS2 0x67a4a8
 HINSTANCE g_unk0x67a4a8;
 
-class cUnk0x67bafc;
+// Frame time (camera.cpp). Provisional.
+// GLOBAL: LEGORACERS2 0x5790d4
+float g_unk0x5790d4;
+
+// Direct3D device (screenshot.cpp); inside the display object at 0x58b140. Provisional.
+// GLOBAL: LEGORACERS2 0x58b8f0
+IDirect3DDevice8* g_unk0x58b8f0;
+
+// Main window (screenshot.cpp); field 0x04 of the window state at 0x67a4a0. Provisional.
+// GLOBAL: LEGORACERS2 0x67a4a4
+HWND g_unk0x67a4a4;
+
 // GLOBAL: LEGORACERS2 0x67bafc
 cUnk0x67bafc* g_unk0x67bafc;
 
@@ -404,6 +414,11 @@ int FUN_0043dcd0()
 
 // STUB: LEGORACERS2 0x43f200
 void sVec3Ext::FUN_0043f200(const sVec3& p_other)
+{
+}
+
+// STUB: LEGORACERS2 0x448750
+void sUnk0x448750::FUN_00448750(int p_index, int p_value)
 {
 }
 
@@ -562,7 +577,7 @@ void FUN_004a6020(float p_gravity)
 }
 
 // STUB: LEGORACERS2 0x4a6070
-cMobileBody::cMobileBody(cObject* p_owner, sPlacementDesc* p_desc)
+cMobileBody::cMobileBody(cObject* p_owner, sUnk0x535398Desc* p_desc)
 {
 }
 
@@ -604,10 +619,26 @@ sVec3* cMobileBody::FUN_004a6e00()
 	return 0;
 }
 
+// STUB: LEGORACERS2 0x4a6ff0
+sMatrix33* cMobileBody::FUN_004a6ff0()
+{
+	return 0;
+}
+
 // STUB: LEGORACERS2 0x4a7040
 sQuat* cMobileBody::FUN_004a7040()
 {
 	return 0;
+}
+
+// STUB: LEGORACERS2 0x4a70c0
+void cMobileBody::FUN_004a70c0(const sVec3* p_pos)
+{
+}
+
+// STUB: LEGORACERS2 0x4a7130
+void cMobileBody::FUN_004a7130(const sQuat* p_rot)
+{
 }
 
 // STUB: LEGORACERS2 0x4a80c0
@@ -694,6 +725,30 @@ cSoundUnk0x34::~cSoundUnk0x34()
 {
 }
 
+// STUB: LEGORACERS2 0x4b4b80
+unsigned short FUN_004b4b80(HWND p_hwnd)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b4bb0
+unsigned short FUN_004b4bb0(HWND p_hwnd)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b4be0
+unsigned short FUN_004b4be0(HWND p_hwnd)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b4c00
+unsigned short FUN_004b4c00(HWND p_hwnd)
+{
+	return 0;
+}
+
 // STUB: LEGORACERS2 0x4b8f40
 void cUnk0x54a330::FUN_004b8f40(int p_paused)
 {
@@ -702,12 +757,6 @@ void cUnk0x54a330::FUN_004b8f40(int p_paused)
 // STUB: LEGORACERS2 0x4b95e0
 void FUN_004b95e0()
 {
-}
-
-// STUB: LEGORACERS2 0x4ba370
-float sUnk0x679ef0::FUN_004ba370(const sVec3* p_pos)
-{
-	return 0;
 }
 
 // STUB: LEGORACERS2 0x4bd900
@@ -858,6 +907,11 @@ void cUnk0x38::FUN_004c6d60(cUnk0x38* p_other)
 
 // STUB: LEGORACERS2 0x4c6e80
 void cModel::FUN_004c6e80(cFile* p_file, int p_tag, unsigned int p_size)
+{
+}
+
+// STUB: LEGORACERS2 0x4d3a60
+void cUnk0x67bafc::FUN_004d3a60(cCamera* p_camera)
 {
 }
 
@@ -1262,37 +1316,44 @@ cUnk0x67a090::~cUnk0x67a090()
 {
 }
 
-void cMobileBody::FUN_0042f210() {}
-void cMobileBody::FUN_0042f230() {}
-int cMobileBody::FUN_00403920()
-{
-	return 1;
-}
-void cMobileBody::FUN_004a6460() {}
-void cMobileBody::FUN_00403930(int) {}
-sVec3* cMobileBody::FUN_0042f2b0()
+// cMobileBody's virtual functions that are not inline (placeholders, unannotated).
+int cMobileBody::VTable0x00(int p_a)
 {
 	return 0;
 }
-sQuat* cMobileBody::FUN_0042f2d0()
+int cMobileBody::VTable0x04()
 {
 	return 0;
 }
-void cMobileBody::FUN_0042f2f0() {}
-void cMobileBody::FUN_0042f310() {}
-void cMobileBody::FUN_0042f350() {}
-void cMobileBody::FUN_00496120() {}
-void cMobileBody::FUN_00433480() {}
-void cMobileBody::FUN_00433490() {}
-int cMobileBody::FUN_00403900(int)
+int cMobileBody::VTable0x08()
 {
 	return 0;
 }
-void cMobileBody::FUN_00403930b(int) {}
-void cMobileBody::FUN_004038e0(int, int) {}
-void cMobileBody::FUN_0042f190() {}
-void cMobileBody::FUN_0042f1d0() {}
-void cMobileBody::FUN_0042f240() {}
+void cMobileBody::VTable0x0c(int p_a, int p_b, int p_c) {}
+void cMobileBody::VTable0x10(int p_a) {}
+int cMobileBody::VTable0x28()
+{
+	return 0;
+}
+int cMobileBody::VTable0x20()
+{
+	return 0;
+}
+int cMobileBody::VTable0x24()
+{
+	return 0;
+}
+int cMobileBody::VTable0x34(int p_a)
+{
+	return 0;
+}
+void cMobileBody::VTable0x38(int p_a) {}
+void cMobileBody::VTable0x3c(int p_a, int p_b) {}
+void cMobileBody::VTable0x44(sVec3* p_pos, sQuat* p_rot) {}
+void cMobileBody::VTable0x4c() {}
+
+// 0x409190 (the shared empty constructor) is annotated as sVec2::sVec2.
+sVec3C::sVec3C() {}
 
 // 0x479030 again (shared bare ret).
 sRacerProgress::~sRacerProgress() {}

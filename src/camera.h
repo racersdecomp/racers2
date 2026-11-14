@@ -1,0 +1,332 @@
+#ifndef CAMERA_H
+#define CAMERA_H
+
+#include "objectlist.h"
+#include "mobilebody.h"
+
+// Camera game object ("cCamera", 0x4b9a20 - 0x4bb1a8). World files (RC2W) carry cCamera records
+// named "Camera 1" .. "Camera 4"; the factory renames the old names "Camera", "Camera (2)" ..
+// "Camera (4)" on load.
+
+// 12-byte vector whose default constructor is empty but not trivial: arrays of it are built with
+// the vector constructor iterator (0x401020) and the shared empty constructor 0x409190.
+// Probably the real sVec3 has these constructors (see also the temporaries in 0x4b9d50 and
+// 0x4b9e40); maths.h's sVec3 has none yet.
+struct sVec3C : public sVec3 {
+	sVec3C(); // 0x409190, not inline
+	sVec3C(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
+// Adds three floats; the arguments pass through stack slots (0x4bac80).
+inline void FUN_inline_AddXYZ(sVec3& p_v, float p_x, float p_y, float p_z)
+{
+	p_v.m_x += p_x;
+	p_v.m_y += p_y;
+	p_v.m_z += p_z;
+}
+
+// Probably an inline setter of the real sVec3: the values pass through the FPU (fld / fstp).
+inline void FUN_inline_Set(sVec3& p_v, float p_x, float p_y, float p_z)
+{
+	p_v.m_x = p_x;
+	p_v.m_y = p_y;
+	p_v.m_z = p_z;
+}
+
+// Stand-ins for the vector operators the original evidently used (temporaries returned by value).
+inline sVec3C FUN_inline_Mul(const sVec3& p_v, float p_f)
+{
+	return sVec3C(p_v.m_x * p_f, p_v.m_y * p_f, p_v.m_z * p_f);
+}
+
+inline sVec3C FUN_inline_Add(const sVec3& p_a, const sVec3& p_b)
+{
+	return sVec3C(p_a.m_x + p_b.m_x, p_a.m_y + p_b.m_y, p_a.m_z + p_b.m_z);
+}
+
+inline sVec3& FUN_inline_AddTo(sVec3& p_a, const sVec3& p_b)
+{
+	p_a.m_x += p_b.m_x;
+	p_a.m_y += p_b.m_y;
+	p_a.m_z += p_b.m_z;
+	return p_a;
+}
+
+struct sQuatC : public sQuat {
+	sQuatC(float p_x, float p_y, float p_z, float p_w)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+		m_w = p_w;
+	}
+};
+
+struct sPlacementDescC : public sPlacementDesc {
+	sPlacementDescC(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+	{
+		m_pos = p_pos;
+		m_rot = p_rot;
+		m_unk0x1c = p_a;
+		m_unk0x20 = p_b;
+		m_unk0x24 = p_c;
+	}
+};
+
+// Viewport rectangle (x, y, width, height); the camera initialises it to -1.
+// SIZE 0x10
+struct sViewport {
+	sViewport() : m_x(-1), m_y(-1), m_width(-1), m_height(-1) {}
+	sViewport(int p_x, int p_y, int p_width, int p_height)
+		: m_x(p_x), m_y(p_y), m_width(p_width), m_height(p_height)
+	{
+	}
+
+	int m_x;      // 0x00
+	int m_y;      // 0x04
+	int m_width;  // 0x08 0: whole screen
+	int m_height; // 0x0c
+};
+
+// Description of a camera as read from a world file (the factory casts sObjectDesc to it).
+// SIZE 0x68
+struct sCameraDesc {
+	unsigned int m_flags;   // 0x00
+	sName24 m_name;         // 0x04
+	sName24 m_parentName;   // 0x1c
+	sViewport m_viewport;   // 0x34
+	sQuat m_rot;            // 0x44
+	sVec3 m_pos;            // 0x54
+	unsigned int m_unk0x60; // 0x60 bits 0-4 cleared by the factory, bit 7 -> cCamera::m_unk0x314
+	float m_unk0x64;        // 0x64
+};
+
+// sUnk0x535398Desc and the body class cMobileBody (vtable 0x535398): mobilebody.h.
+
+// The renderer g_unk0x549dfc, as far as this unit uses it (stubs.h has a placeholder cUnk0x549dfc
+// without virtual functions; display.h has the class as cDisplay, with other signatures for 0x28
+// and 0x38).
+class cUnk0x549dfcCameraView {
+public:
+	virtual void VTable0x00() = 0;
+	virtual void VTable0x04() = 0;
+	virtual void VTable0x08() = 0;
+	virtual void VTable0x0c() = 0;
+	virtual void VTable0x10() = 0;
+	virtual void VTable0x14() = 0;
+	virtual void VTable0x18() = 0;
+	virtual void VTable0x1c() = 0;
+	virtual void VTable0x20() = 0;
+	virtual void VTable0x24() = 0;
+	virtual void VTable0x28(float p_fov, float p_fovX, float p_fovY, float p_near, float p_far, int p_flag) = 0; // projection
+	virtual void VTable0x2c() = 0;
+	virtual void VTable0x30() = 0;
+	virtual void VTable0x34() = 0;
+	virtual void VTable0x38(sMatrix33* p_rot, sVec3* p_pos) = 0; // view transform
+	virtual void VTable0x3c() = 0;
+	virtual void VTable0x40() = 0;
+	virtual void VTable0x44() = 0;
+	virtual void VTable0x48() = 0;
+	virtual void VTable0x4c() = 0;
+	virtual void VTable0x50() = 0;
+	virtual void VTable0x54() = 0;
+	virtual void VTable0x58() = 0;
+	virtual void VTable0x5c() = 0;
+	virtual void VTable0x60() = 0;
+	virtual void VTable0x64() = 0;
+	virtual void VTable0x68() = 0;
+	virtual void VTable0x6c() = 0;
+	virtual void VTable0x70() = 0;
+	virtual void VTable0x74() = 0;
+	virtual void VTable0x78() = 0;
+	virtual void VTable0x7c() = 0;
+	virtual void VTable0x80() = 0;
+	virtual void VTable0x84() = 0;
+	virtual void VTable0x88() = 0;
+	virtual void VTable0x8c() = 0;
+	virtual void VTable0x90() = 0;
+	virtual void VTable0x94() = 0;
+	virtual void VTable0x98() = 0;
+	virtual void VTable0x9c() = 0;
+	virtual void VTable0xa0() = 0;
+	virtual void VTable0xa4() = 0;
+	virtual void VTable0xa8() = 0;
+	virtual void VTable0xac() = 0;
+	virtual int VTable0xb0(sViewport p_viewport) = 0;              // create a viewport, returns its handle
+	virtual void VTable0xb4(int p_handle, sViewport p_viewport) = 0; // move a viewport
+	virtual void VTable0xb8(int p_handle) = 0;                    // select a viewport
+	virtual void VTable0xbc(int p_handle) = 0;                    // release a viewport
+};
+
+inline cUnk0x549dfcCameraView* FUN_inline_CameraDisplay()
+{
+	return (cUnk0x549dfcCameraView*) g_unk0x549dfc;
+}
+
+// Six planes (normal, point) plus a pointer and a count. The camera keeps one in camera space
+// (0x1d8) and one in world space (0x270).
+// SIZE 0x98
+struct sCameraFrustum {
+	sCameraFrustum() : m_normalsEnd(m_points), m_count(6) {}
+
+	int FUN_004a74b0(const sVec3* p_pos, float p_radius); // model.cpp
+	int FUN_004aa730(const sVec3* p_pos, float p_radius); // objectrender.cpp
+
+	// Inline copy of FUN_004aa730 (used by cModel::FUN_004a9680).
+	int FUN_inline_IsVisible(const sVec3* p_pos, float p_radius)
+	{
+		p_radius = -p_radius;
+		for (sVec3* normal = m_normals; normal < m_normalsEnd; normal++) {
+			sVec3* point = normal + 6;
+			if ((p_pos->m_z - point->m_z) * normal->m_z +
+					((p_pos->m_x - point->m_x) * normal->m_x + (p_pos->m_y - point->m_y) * normal->m_y) <=
+				p_radius) {
+				return 0;
+			}
+		}
+
+		return 1;
+	}
+
+	// Bit of the first plane p_pos is behind, 0 if it is inside.
+	int FUN_inline_Outcode(const sVec3* p_pos)
+	{
+		for (int i = 0; i < m_count; i++) {
+			const sVec3* normal = &m_normals[i];
+			const sVec3* point = &m_points[i];
+			float d = (p_pos->m_z - point->m_z) * normal->m_z +
+					  ((p_pos->m_x - point->m_x) * normal->m_x + (p_pos->m_y - point->m_y) * normal->m_y);
+			if (*(unsigned int*) &d & 0x80000000) {
+				return 1 << i;
+			}
+		}
+
+		return 0;
+	}
+
+
+	sVec3 m_normals[6]; // 0x00
+	sVec3C m_points[6]; // 0x48
+	sVec3* m_normalsEnd; // 0x90 end of m_normals
+	int m_count;        // 0x94
+};
+
+// SIZE 0x350
+// VTABLE: LEGORACERS2 0x536050 cObject
+// VTABLE: LEGORACERS2 0x536000 cMobileBody
+class cCamera : public cObject, public cMobileBody {
+public:
+	cCamera(sCameraDesc* p_desc);
+	~cCamera();
+
+	void FUN_004a3010(int p_pos, int p_rot); // vtable+0x04: set position and rotation
+	void FUN_004a2f10();                     // vtable+0x10
+	void FUN_004a2fe0();                     // vtable+0x1c
+	int VTable0x20();                        // vtable+0x20 (also slot 0x2c of the body)
+	int VTable0x40();                        // vtable+0x40
+
+	virtual int VTable0x50();                                // 0x50: sizeof(cCamera)
+	virtual int VTable0x54();                                // 0x54: mode, from m_unk0x180
+	virtual float VTable0x58();                              // 0x58
+	virtual sQuat* VTable0x5c() { return 0; }                // 0x5c: 0x403910
+	virtual float VTable0x60() { return 0.0f; }              // 0x60: folded with 0x4ba130
+	virtual void VTable0x64(float* p_back, float* p_up);     // 0x64: offsets for mode 2
+	virtual void VTable0x68(float* p_back, float* p_up);     // 0x68: offsets for mode 1
+
+	void FUN_004ba280();
+	float FUN_004ba370(const sVec3* p_point);
+	void FUN_004ba3b0();
+	void FUN_004ba810(sViewport p_viewport);
+	void FUN_004ba9f0();
+	int FUN_004baa90(cMobileBody* p_target);
+	int FUN_004bab60(cMobileBody* p_target);
+	int FUN_004bac80(cMobileBody* p_target);
+	int FUN_004bade0();
+	int FUN_004baf90(cMobileBody* p_other, cMobileBody* p_target);
+	int FUN_004bb120(const sVec3* p_a, const sVec3* p_b, const sVec3* p_c);
+
+	cObject* m_unk0x180;        // 0x180 controller / target
+	cObject* m_unk0x184;        // 0x184
+	sVec3 m_pos;                // 0x188
+	sQuat m_rot;                // 0x194
+	float m_fov;                // 0x1a4 degrees
+	float m_near;               // 0x1a8
+	float m_far;                // 0x1ac
+	sViewport m_viewport;       // 0x1b0
+	int m_unk0x1c0;             // 0x1c0 frustum needs updating
+	int m_unk0x1c4;             // 0x1c4 viewport handle
+	int m_unk0x1c8;             // 0x1c8
+	int m_unk0x1cc;             // 0x1cc
+	float m_unk0x1d0;           // 0x1d0 horizontal field of view, radians
+	float m_unk0x1d4;           // 0x1d4 vertical field of view, radians
+	sCameraFrustum m_unk0x1d8;  // 0x1d8 camera space
+	sCameraFrustum m_unk0x270;  // 0x270 world space
+	sVec3 m_unk0x308;           // 0x308 view direction
+	int m_unk0x314;             // 0x314
+	int m_unk0x318;             // 0x318
+	float m_unk0x31c;           // 0x31c
+	float m_unk0x320;           // 0x320 free-fly speed
+	sVec3 m_unk0x324;           // 0x324 free-fly angles
+	sVec3 m_unk0x330;           // 0x330 position offset
+	sVec3 m_unk0x33c;           // 0x33c offset for mode 4
+	int m_unk0x348;             // 0x348
+	int m_unk0x34c;             // 0x34c
+};
+
+// SIZE 0x1c
+// VTABLE: LEGORACERS2 0x535ff0
+class cCameraFactory : public cObjectFactory {
+public:
+	cCameraFactory() : cObjectFactory("cCamera") {}
+
+	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	int VTable0x0c(int p_desc, int p_b, int p_c, int p_d);
+};
+
+extern cCamera* g_unk0x679ef0;
+
+// Free-fly input (FUN_004bade0); same layout as sControllerState (controller.h), whose inline
+// constructor does not match the code here. FUN_00448750 sets an axis from a float.
+// SIZE 0x04
+struct sUnk0x448750 {
+	void FUN_00448750(int p_index, int p_value);
+
+	unsigned char m_unk0x00;  // 0x00
+	union {
+		unsigned char m_buttons; // 0x01
+		struct {
+			unsigned char m_forward : 1; // bit 0
+			unsigned char m_back : 1;    // bit 1
+		};
+	};
+	signed char m_dx;         // 0x02
+	signed char m_dy;         // 0x03
+};
+
+class cCamera;
+
+// Map of g_unk0x67bafc: 2-bit cells per object (value 2 = hidden).
+struct sUnk0x67bafcRow {
+	unsigned char* m_cells; // 0x00
+	int m_unk0x04;          // 0x04
+};
+
+class cUnk0x67bafc {
+public:
+	void FUN_004d3a60(cCamera* p_camera);
+
+	char m_unk0x00[0xb0];        // 0x00
+	sUnk0x67bafcRow* m_unk0xb0;  // 0xb0
+};
+
+extern cUnk0x67bafc* g_unk0x67bafc;
+extern float g_unk0x5790d4; // frame time
+
+
+
+#endif // CAMERA_H

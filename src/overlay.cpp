@@ -329,7 +329,7 @@ void cOverlayManager::FUN_004b3540(int p_front)
 		last = 15;
 	}
 
-	int viewport = g_unk0x679ef0->m_viewport;
+	int viewport = g_unk0x679ef0->m_unk0x1c8;
 	if (viewport == -1) {
 		return;
 	}
