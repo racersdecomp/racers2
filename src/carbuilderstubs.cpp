@@ -59,3 +59,20 @@ void cCarBuilderBrick::FUN_00403e00(const sVec3* p_target, const sVec3* p_from, 
 void cCarBuilderBrick::FUN_00403da0()
 {
 }
+
+// STUB: LEGORACERS2 0x404fd0
+sUnk0x48Inner* cUniqueBricks::FUN_00404fd0(int p_brick, int p_rot)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4037b0
+void cCarBuilderBrick::FUN_004037b0(int p_a, int p_b, sUnk0x48Inner* p_model)
+{
+}
+
+// STUB: LEGORACERS2 0x4048e0
+int cUniqueBricks::FUN_004048e0(int p_id)
+{
+	return 0;
+}

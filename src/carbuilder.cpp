@@ -81,6 +81,13 @@ inline char FUN_inline_ToCell(float p_v, float p_inv)
 	return (char) FUN_inline_FloatToInt(p_v * p_inv);
 }
 
+inline void FUN_inline_Negate(sVec3* p_v)
+{
+	p_v->m_x *= g_unk0x52f2d4;
+	p_v->m_y *= g_unk0x52f2d4;
+	p_v->m_z *= g_unk0x52f2d4;
+}
+
 // FUNCTION: LEGORACERS2 0x401420
 void cCarBuilder::FUN_004a2fe0()
 {
@@ -101,6 +108,38 @@ void cCarBuilder::FUN_004a2fe0()
 
 	cMemManager* mm = cMemManager::GetInstance();
 	mm->Free(m_bricks);
+}
+
+// FUNCTION: LEGORACERS2 0x4016c0
+int cCarBuilder::FUN_004016c0(int p_brick, int p_rot)
+{
+	if (p_brick >= m_uniqueBricks->m_unk0x27a0c) {
+		return 0;
+	}
+
+	if (m_uniqueBricks->FUN_004048e0(p_brick) == 0) {
+		return 0;
+	}
+
+	cCarBuilderBrick* brick = m_currentBrick;
+	sUnk0x48Inner* model = m_uniqueBricks->FUN_00404fd0(p_brick, p_rot);
+	if (brick == m_heldBrick) {
+		if (m_uniqueBricks->m_bricks[p_brick].m_category != 0) {
+			return 0;
+		}
+	} else if (m_uniqueBricks->m_bricks[p_brick].m_category == 0) {
+		return 0;
+	}
+
+	brick->FUN_004037b0(p_brick, p_rot, model);
+	sVec3* offset = &brick->m_offset;
+	sVec3 v = *offset;
+	FUN_inline_Negate(&v);
+	brick->FUN_004037f0(&v);
+	v = *(sVec3*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
+	brick->FUN_004037f0(&v);
+	*offset = v;
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x401b80
@@ -459,9 +498,6 @@ void cCarBuilder::FUN_004033c0()
 
 	m_hasCar = 1;
 }
-
-// STUB: LEGORACERS2 0x4016c0
-int cCarBuilder::FUN_004016c0(int p_brick, int p_rot) { return 0; }
 
 // STUB: LEGORACERS2 0x402350
 void cCarBuilder::FUN_00402350(int p_brick, int p_rot, sBrickCell* p_cell, int p_add) {}
