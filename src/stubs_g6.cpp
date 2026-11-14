@@ -217,3 +217,45 @@ sUnk0x67a318Node* cParticlePool::FUN_004bd4f0()
 
 // STUB: LEGORACERS2 0x4bd590
 void cParticlePool::FUN_004bd590(sUnk0x67a318Node* p_node) {}
+
+// Callees of scripttrigger.cpp (declared in scripttrigger.h). Provisional; the cutscene ones belong to cutscene.cpp.
+#include "scripttrigger.h"
+
+// STUB: LEGORACERS2 0x4801c0
+int cCutscene::FUN_004801c0() { return 0; }
+
+// STUB: LEGORACERS2 0x4801e0
+cObject* cCutscene::FUN_004801e0() { return 0; }
+
+// STUB: LEGORACERS2 0x480200
+int cCutscene::FUN_00480200() { return 0; }
+
+// STUB: LEGORACERS2 0x47fa00
+void cCutscene::FUN_0047fa00(void* p_target, int p_a) {}
+
+// STUB: LEGORACERS2 0x47f820
+cCutscene* FUN_0047f820(const char* p_name) { return 0; }
+
+// STUB: LEGORACERS2 0x47f910
+void FUN_0047f910(const char* p_name) {}
+
+// STUB: LEGORACERS2 0x4119b0
+int cUnk0x554484::FUN_004119b0(int p_a) { return 0; }
+
+// STUB: LEGORACERS2 0x4bdf00
+int cUnk0x549dfcExt::FUN_004bdf00(sVec3* p_pos) { return 0; }
+
+// STUB: LEGORACERS2 0x4b8250
+void cUnk0x54a330Ext::FUN_004b8250(cTriggerPlayer* p_player, void* p_out, int p_a, int p_b) {}
+
+// GLOBAL: LEGORACERS2 0x554470
+sUnk0x554470* g_unk0x554470;
+
+// GLOBAL: LEGORACERS2 0x572f94
+int g_unk0x572f94;
+
+// GLOBAL: LEGORACERS2 0x554484
+cUnk0x554484* g_unk0x554484;
+
+// STUB: LEGORACERS2 0x4aa540
+int cObject::FUN_004aa540() { return 0; }

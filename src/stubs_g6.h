@@ -43,6 +43,7 @@ struct sFlagBits {
 	unsigned int m_bit1 : 1;
 	unsigned int m_bit2 : 1;
 	unsigned int m_bit3 : 1;
+	unsigned int m_bit4 : 1;
 };
 
 // The default shot state, copied into every shot event.
