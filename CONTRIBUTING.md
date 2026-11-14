@@ -10,7 +10,7 @@ The goal is C++ that compiles, with Visual C++ 6.0, to the same machine code as 
 - `ghidra_out/decomp.c` - raw Ghidra decompilation of every function, each preceded by
   `// ===== FUNCTION <addr> <name> size=<n> =====`; `ghidra_out/functions.csv` - function table
 - `notes/exe_strings.txt` - `<file offset> <string>` for every string in the exe (VA = offset + 0x400000)
-- `tools/msvc600` (portable VC6), `tools/dx8sdk` (DirectX 8.0 SDK), `.venv` (reccmp, cmake, capstone)
+- `tools/msvc600-sp5` (portable VC6 with SP5 applied; `tools/msvc600` is the original release), `tools/dx8sdk` (DirectX 8.0 SDK), `.venv` (reccmp, cmake, capstone)
 - `extracted/` - unpacked game data
 
 ## The loop (Git Bash)
@@ -37,7 +37,9 @@ with string references annotated; `... xref 0x549b7c` finds code referencing an 
   `c`-prefixed (`cFileCat`), structs `s`-prefixed (`sCompressedChunkInfo`).
 - Parameters are `p_name`, members `m_name`, tabs for indentation, no modernisation or bug fixes.
 - The original was built without RTTI and without exception handling (no /GX), /O2, static multithreaded CRT.
-- The compiler in `tools/msvc600` is VC6 build 8168; the game used a later service pack. If a diff
-  looks like a pure register-allocation or scheduling quirk after a few honest attempts, note it and
-  move on rather than contorting the source.
+- The game was built with VC6 SP5 (cl 12.00.8804, back end 12.00.8966, SP5 CRT). `tools/env.sh` uses
+  `tools/msvc600-sp5` when present: the portable VC6 with the SP5 `VC98\BIN`, `LIB` and `INCLUDE` files
+  copied over it, and SP5's `OS\SYSTEM\MSVCEP.DLL` installed as `VC98\Bin\C2.DLL`. Do not add the
+  Processor Pack back end. Compiler version and optimisation flags have been ruled out as the cause
+  of near-misses, so a diff means the source shape is still wrong.
 - Never add original game data, the exe, string dumps or raw Ghidra output to the repo.
