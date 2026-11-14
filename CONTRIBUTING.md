@@ -36,7 +36,7 @@ with string references annotated; `... xref 0x549b7c` finds code referencing an 
   when the binary gives evidence (strings, behaviour that is unambiguous). Engine classes are
   `c`-prefixed (`cFileCat`), structs `s`-prefixed (`sCompressedChunkInfo`).
 - Parameters are `p_name`, members `m_name`, tabs for indentation, no modernisation or bug fixes.
-- The original was built without RTTI, with exceptions enabled (/GX), /O2, static multithreaded CRT.
+- The original was built without RTTI and without exception handling (no /GX), /O2, static multithreaded CRT.
 - The compiler in `tools/msvc600` is VC6 build 8168; the game used a later service pack. If a diff
   looks like a pure register-allocation or scheduling quirk after a few honest attempts, note it and
   move on rather than contorting the source.

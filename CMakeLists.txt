@@ -8,9 +8,10 @@ if(NOT MSVC OR NOT CMAKE_CXX_COMPILER_VERSION VERSION_LESS 13.0)
 endif()
 
 # Flags are set explicitly so CMake's defaults don't leak in.
+# No /GX: game functions with destructible locals have no EH frames in the original.
 # /Z7 + /debug gives reccmp the PDB it needs without affecting code generation.
-set(CMAKE_C_FLAGS "/W3 /GX /DWIN32 /D_WINDOWS")
-set(CMAKE_CXX_FLAGS "/W3 /GX /DWIN32 /D_WINDOWS")
+set(CMAKE_C_FLAGS "/W3 /DWIN32 /D_WINDOWS")
+set(CMAKE_CXX_FLAGS "/W3 /DWIN32 /D_WINDOWS")
 set(LR2_OPT "/O2" CACHE STRING "Optimisation flags (for experiments)")
 foreach(lang C CXX)
   set(CMAKE_${lang}_FLAGS_DEBUG "/Od /Z7 /D_DEBUG")

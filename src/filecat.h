@@ -1,0 +1,48 @@
+#ifndef FILECAT_H
+#define FILECAT_H
+
+#include "file.h"
+#include "stubs.h"
+
+// FILELIST.INF record
+struct sFileEntry : public sFileName {
+	int m_offset; // 0x80 - offset into GAMEDATA.DAT
+	int m_size;   // 0x84
+};
+
+// File catalogue: FILELIST.INF index over GAMEDATA.DAT.
+class cFileCat {
+public:
+	cFileCat();
+
+	static cFileCat* FUN_004a2500(); // GetInstance
+
+	void FUN_004a25c0(int p_force);
+	void FUN_004a2810(const char* p_name, cFile* p_file);
+	int FUN_004a2a30(const char* p_name, int* p_found, cFile* p_file);
+	void FUN_004a2ba0(cFile* p_file, void* p_buf, int p_size, int p_flag);
+	void FUN_004a2c20(cFile* p_file);
+	int FUN_004a2c40(cFile* p_file);
+	int FUN_004a2c60(const char* p_name);
+	int FUN_004a2d20(cFile* p_file, int p_delta);
+	void FUN_004a2d80(unsigned int p_mask, int p_set);
+
+	int m_mode;                 // 0x00
+	const char* m_dataName;     // 0x04
+	const char* m_listName;     // 0x08
+	const char* m_compressName; // 0x0c
+	int m_unk0x10;              // 0x10
+	int m_dataSize;             // 0x14
+	sFileName* m_uniqueNames;   // 0x18
+	int m_numUniqueNames;       // 0x1c
+	sFileEntry* m_entries;      // 0x20
+	int m_numEntries;           // 0x24
+	int m_lastIndex;            // 0x28
+	cFile m_dataFile;           // 0x2c
+	int m_dataPos;              // 0x44
+	unsigned int m_flags;       // 0x48
+};
+
+extern const char* g_compressInfName; // "Compress.Inf"
+
+#endif // FILECAT_H

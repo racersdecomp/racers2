@@ -1,0 +1,50 @@
+#ifndef MEMMANAGER_H
+#define MEMMANAGER_H
+
+#include <stddef.h>
+
+// Header of a heap block. Sizes are counted in 16-byte units and include the header.
+// The free list is kept sorted by address.
+struct sMemBlock {
+	sMemBlock* m_next;    // 0x00
+	sMemBlock* m_prev;    // 0x04
+	unsigned int m_size;  // 0x08
+	int m_unk0x0c;        // 0x0c
+};
+
+// size 0x24
+class cMemManager {
+public:
+	cMemManager();
+	~cMemManager() {}
+
+	static cMemManager* GetInstance();
+	void Enter();
+	void Leave();
+	void FUN_004a4040();
+	void* Alloc(size_t p_size, const char* p_tag);
+	void* FUN_004a40d0(size_t p_size, const char* p_tag);
+	void Free(void* p_ptr);
+	void* AllocBlock(unsigned int p_size, int p_front);
+	void FreeBlock(void* p_ptr);
+	void UpdateRover();
+	sMemBlock* FindNextFit(sMemBlock** p_start, unsigned int p_units);
+	sMemBlock* FindFromEnd(sMemBlock** p_start, unsigned int p_units);
+	void InitBlock(sMemBlock* p_block, void* p_end, unsigned int p_size);
+	int FUN_004a4530();
+
+	// Set by the constructor when the whole heap could be allocated in one block.
+	static int g_unk0x578c9c;
+
+	sMemBlock* m_heap;          // 0x00
+	char* m_heapEnd;            // 0x04
+	sMemBlock* m_heapStart;     // 0x08
+	int m_unk0x0c;              // 0x0c
+	unsigned int m_heapSize;    // 0x10
+	unsigned int m_freeUnits;   // 0x14
+	int m_numFreeBlocks;        // 0x18
+	volatile int m_busy;        // 0x1c
+	int m_useCrt;               // 0x20
+};
+
+#endif

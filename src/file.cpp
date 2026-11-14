@@ -1,0 +1,277 @@
+// One compilation unit: the .data layout (0x549b58 flag, then the "GameData.gtc", "GameData.dat",
+// "Compressed data buffer", "sCompressedChunkInfo array" literals) and the dynamic initialiser for
+// g_unk0x578ca8 at 0x4a47e0-0x4a4810 sit in source order between OpenAppend and the cache constructor.
+#include "file.h"
+
+#include "filecat.h"
+#include "memmanager.h"
+#include "stubs.h"
+#include "unpack.h"
+
+#include <string.h>
+
+// GLOBAL: LEGORACERS2 0x549b58
+int g_unk0x549b58 = 1;
+
+// FUNCTION: LEGORACERS2 0x4a4570
+BOOL cFile::OpenRead(const char* p_name)
+{
+	const char* name = p_name;
+
+	if (g_unk0x549b58 && !FUN_0049a760()->VTable0x14() && !_stricmp("GameData.dat", p_name)) {
+		m_compressed = TRUE;
+		name = "GameData.gtc";
+		g_unk0x549b58 = 0;
+	}
+
+	m_handle = CreateFileA(name, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
+	while (m_handle == INVALID_HANDLE_VALUE && GetLastError() == ERROR_LOCK_VIOLATION) {
+		Sleep(500);
+		m_handle = CreateFileA(p_name, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
+	}
+
+	return m_handle != INVALID_HANDLE_VALUE;
+}
+
+// FUNCTION: LEGORACERS2 0x4a4620
+BOOL cFile::OpenCreate(const char* p_name)
+{
+	m_handle = CreateFileA(p_name, GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+	while (m_handle == INVALID_HANDLE_VALUE && GetLastError() == ERROR_LOCK_VIOLATION) {
+		Sleep(500);
+		m_handle = CreateFileA(p_name, GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+	}
+
+	return m_handle != INVALID_HANDLE_VALUE;
+}
+
+// FUNCTION: LEGORACERS2 0x4a46a0
+BOOL cFile::OpenAlways(const char* p_name)
+{
+	m_handle = CreateFileA(p_name, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+	while (m_handle == INVALID_HANDLE_VALUE && GetLastError() == ERROR_LOCK_VIOLATION) {
+		Sleep(500);
+		m_handle = CreateFileA(p_name, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+	}
+
+	return m_handle != INVALID_HANDLE_VALUE;
+}
+
+// FUNCTION: LEGORACERS2 0x4a4720
+DWORD cFile::SeekEnd()
+{
+	DWORD pos = SetFilePointer(m_handle, 0, NULL, FILE_END);
+	return pos != 0xffffffff ? pos : 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4a4740
+DWORD cFile::Seek(int p_offset)
+{
+	int size = FUN_004a22c0();
+
+	if (p_offset < -size) {
+		p_offset = -size;
+	}
+	if (p_offset > size) {
+		p_offset = size;
+	}
+
+	DWORD pos;
+	if (p_offset >= 0) {
+		pos = SetFilePointer(m_handle, p_offset, NULL, FILE_BEGIN);
+	}
+	else {
+		pos = SetFilePointer(m_handle, p_offset, NULL, FILE_END);
+	}
+
+	return pos != 0xffffffff ? pos : 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4a4790
+DWORD cFile::SeekCurrent(LONG p_offset)
+{
+	DWORD pos = SetFilePointer(m_handle, p_offset, NULL, FILE_CURRENT);
+	return pos != 0xffffffff ? pos : 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4a47b0
+BOOL cFile::OpenAppend(const char* p_name)
+{
+	if (!OpenAlways(p_name)) {
+		return FALSE;
+	}
+
+	if (m_handle) {
+		SeekEnd();
+	}
+
+	return TRUE;
+}
+
+// GLOBAL: LEGORACERS2 0x578ca8
+cCompressedChunkCache g_unk0x578ca8;
+
+// FUNCTION: LEGORACERS2 0x4a4820
+cCompressedChunkCache::cCompressedChunkCache()
+{
+	m_currentChunk = -1;
+	m_numChunks = -1;
+	m_filePos = -1;
+	m_chunks = NULL;
+	m_buffer = NULL;
+
+	if (FUN_0049ada0() >= 2) {
+		cFile file(g_compressInfName, 0, 0);
+		m_numChunks = file.FUN_004a22c0() / sizeof(sCompressedChunkInfo);
+		cMemManager* mm = cMemManager::GetInstance();
+		m_chunks = (sCompressedChunkInfo*) mm->Alloc(file.FUN_004a22c0(), "sCompressedChunkInfo array");
+		file.FUN_004a2290(m_chunks, file.FUN_004a22c0(), 1);
+		m_buffer = (unsigned char*) cMemManager::GetInstance()->Alloc(0x20080, "Compressed data buffer");
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a48e0
+cCompressedChunkCache::~cCompressedChunkCache()
+{
+	if (m_buffer) {
+		cMemManager* mm = cMemManager::GetInstance();
+		mm->Free(m_buffer);
+		m_buffer = NULL;
+	}
+
+	if (m_chunks) {
+		cMemManager* mm = cMemManager::GetInstance();
+		mm->Free(m_chunks);
+		m_chunks = NULL;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a4930
+void cCompressedChunkCache::LoadChunk(int p_index)
+{
+	if (m_currentChunk != p_index) {
+		m_currentChunk = p_index;
+
+		if (m_filePos != m_chunks[p_index].m_offset) {
+			cFileCat* cat = cFileCat::FUN_004a2500();
+			cat->m_dataFile.Seek(m_chunks[p_index].m_offset);
+		}
+
+		if (m_chunks[p_index].m_paddedSize < 0x20000) {
+			cFileCat* cat = cFileCat::FUN_004a2500();
+			cat->m_dataFile.ReadRaw(
+				m_buffer + 0x20040 - m_chunks[p_index].m_paddedSize,
+				m_chunks[p_index].m_paddedSize,
+				m_chunks[p_index].m_offset,
+				1
+			);
+			FUN_004e7bb0(m_buffer + 0x20040 - m_chunks[p_index].m_compSize, m_buffer, 0);
+		}
+		else {
+			cFileCat* cat = cFileCat::FUN_004a2500();
+			cat->m_dataFile.ReadRaw(m_buffer, 0x20000, m_chunks[p_index].m_offset, 1);
+		}
+
+		m_filePos = m_chunks[p_index].m_paddedSize + m_chunks[p_index].m_offset;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a49f0
+BOOL cFile::ReadCompressed(void* p_buf, int p_size, int p_offset, int p_unk)
+{
+	unsigned char* src;
+	int count;
+	unsigned char* dst;
+	int chunkOffset = p_offset & 0x1ffff;
+	int chunk = p_offset >> 17;
+	int avail = 0x20000 - chunkOffset;
+	dst = (unsigned char*) p_buf;
+
+	while (p_size > 0) {
+		g_unk0x578ca8.LoadChunk(chunk);
+
+		count = p_size < avail ? p_size : avail;
+		src = g_unk0x578ca8.m_buffer + chunkOffset;
+		__asm {
+			mov edx, count
+			mov edi, dst
+			mov ecx, edx
+			mov esi, src
+			shr ecx, 2
+			jecxz copy_bytes
+			rep movsd
+		copy_bytes:
+			mov ecx, edx
+			and ecx, 3
+			je copy_done
+			rep movsb
+		copy_done:
+		}
+
+		p_size -= count;
+		dst += count;
+		if (p_size <= 0) {
+			break;
+		}
+
+		avail = 0x20000;
+		chunk++;
+		chunkOffset = 0;
+	}
+
+	return TRUE;
+}
+
+// FUNCTION: LEGORACERS2 0x4a4a90
+BOOL cFile::Read(void* p_buf, DWORD p_size, int p_offset, int p_unk)
+{
+	if (m_compressed) {
+		ReadCompressed(p_buf, p_size, p_offset, p_unk);
+		return TRUE;
+	}
+
+	return ReadRaw(p_buf, p_size, p_offset, p_unk);
+}
+
+// FUNCTION: LEGORACERS2 0x4a4ac0
+BOOL cFile::ReadRaw(void* p_buf, DWORD p_size, int p_offset, int p_unk)
+{
+	DWORD read;
+
+	if (!ReadFile(m_handle, p_buf, p_size, &read, NULL)) {
+		return FALSE;
+	}
+
+	return read == p_size;
+}
+
+// FUNCTION: LEGORACERS2 0x4a4b00
+BOOL cFile::Write(const void* p_buf, DWORD p_size)
+{
+	DWORD written;
+
+	if (!WriteFile(m_handle, p_buf, p_size, &written, NULL)) {
+		return FALSE;
+	}
+
+	return written == p_size;
+}
+
+// FUNCTION: LEGORACERS2 0x4a4b40
+DWORD cFile::GetSize()
+{
+	DWORD size = GetFileSize(m_handle, NULL);
+	if (size == 0xffffffff) {
+		size = 0;
+	}
+	return size;
+}
+
+// FUNCTION: LEGORACERS2 0x4a4b60
+void cFile::Close()
+{
+	if (m_handle != INVALID_HANDLE_VALUE) {
+		CloseHandle(m_handle);
+	}
+	m_handle = INVALID_HANDLE_VALUE;
+}

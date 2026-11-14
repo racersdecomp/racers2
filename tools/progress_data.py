@@ -12,6 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'notes', 'progress')
 TEXT_START, TEXT_SIZE = 0x401000, 0x12da08
 REGION = 0x10000
+LIB_START = 0x519e90  # first CRT function; game code is below this
 
 # Hand-maintained. status: done | active | blocked | todo
 MILESTONES = [
@@ -22,27 +23,38 @@ MILESTONES = [
     ('Obtain Visual C++ 6.0 and the DirectX 8.0 SDK', 'done', 'Portable VC6 (original release, build 8168) and the DX 8.0 SDK; the SDK libraries match the exe exactly'),
     ('CMake and reccmp scaffold', 'done', 'Builds with NMake; tools/cmp.sh rebuilds and compares against the original'),
     ('First byte-matching function', 'done', 'The archive decompressor at 0x4e7bb0'),
-    ('Recover functions Ghidra missed', 'todo', 'Part of the code section is not yet assigned to any function'),
-    ('Name classes and functions from strings', 'todo', 'Allocator tags and object-factory class names are the main naming aid'),
-    ('Separate library code from game code', 'todo', 'CRT and D3DX8 can now be identified from the original libraries'),
-    ('Service-pack compiler', 'todo', 'The game was built with a later VC6 build than the one in use; needed if functions refuse to match'),
-    ('Match the file system layer (cFileCat)', 'todo', 'Natural next target: it calls the decompressor already matched'),
+    ('Recover functions Ghidra missed', 'done', 'Function coverage of the code section went from 72% to 94%; 463 vtables catalogued'),
+    ('Separate library code from game code', 'done', 'About 550 CRT and D3DX functions identified; game code ends at 0x519e90'),
+    ('Match the file system and memory layer', 'active', 'cFile, cFileCat, chunk cache, memory manager and object list: most functions match'),
+    ('Service-pack compiler', 'blocked', 'The game was built with a later VC6 build; a class of loop and register-choice mismatches needs it'),
+    ('Name classes and functions from strings and vtables', 'todo', 'Allocator tags, object-factory class names and the vtable catalogue'),
+    ('Decompile WinMain and the application object', 'todo', 'The app singleton at 0x49a760 is called from everything matched so far'),
 ]
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    funcs = list(csv.DictReader(open(os.path.join(ROOT, 'ghidra_out', 'functions.csv'))))
+    gdir = 'ghidra_out2' if os.path.exists(os.path.join(ROOT, 'ghidra_out2', 'functions.csv')) else 'ghidra_out'
+    funcs = list(csv.DictReader(open(os.path.join(ROOT, gdir, 'functions.csv'))))
     for f in funcs:
         f['addr'] = int(f['address'], 16); f['size'] = int(f['size'])
-    library = [f for f in funcs if not f['name'].startswith(('FUN_', 'thunk_FUN_', 'Unwind@', 'entry'))]
+    # Library code: everything from the start of the CRT onwards (CRT, D3DX, unwind funclets),
+    # plus anything tools/libmatch.py attributed to a library below that (none expected).
+    libaddrs = set()
+    lp = os.path.join(ROOT, 'notes', 'library_functions.csv')
+    if os.path.exists(lp):
+        libaddrs = {int(r['address'], 16) for r in csv.DictReader(open(lp)) if r.get('match') in ('exact', 'near')}
+    GAME_OPERATORS = {0x4a4190, 0x4a41b0}  # the game's own operator new/delete, named by libmatch
+    library = [f for f in funcs if f['addr'] >= LIB_START or (f['addr'] in libaddrs and f['addr'] not in GAME_OPERATORS)]
+    libset = {f['addr'] for f in library}
+    game = [f for f in funcs if f['addr'] not in libset]
     matched = []
     rc = os.path.join(ROOT, 'notes', 'reccmp.json')
     if os.path.exists(rc):
         by_addr = {f['addr']: f for f in funcs}
         for e in json.load(open(rc))['data']:
             f = by_addr.get(int(e['address'], 16))
-            if f and e.get('matching') == 1.0 and not e.get('stub'):
+            if f and f['addr'] not in libset and e.get('matching') == 1.0 and not e.get('stub'):
                 matched.append(f)
     matched_addrs = {f['addr'] for f in matched}
 
@@ -60,6 +72,8 @@ def main():
         'functions_found': len(funcs),
         'functions_matched': len(matched),
         'functions_library': len(library),
+        'functions_game': len(game),
+        'game_code_bytes': sum(f['size'] for f in game),
         'code_bytes': TEXT_SIZE,
         'code_bytes_in_functions': covered,
         'code_bytes_matched': sum(f['size'] for f in matched),
@@ -81,6 +95,7 @@ def main():
             'bytes': hi - lo,
             'bytes_in_functions': min(infn, hi - lo),
             'bytes_unassigned': max(hi - lo - infn, 0),
+            'bytes_library': sum(f['size'] for f in by[r] if f['addr'] in libset),
             'bytes_matched': sum(f['size'] for f in by[r] if f['addr'] in matched_addrs),
         })
 

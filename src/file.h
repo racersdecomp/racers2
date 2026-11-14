@@ -1,0 +1,83 @@
+#ifndef FILE_H
+#define FILE_H
+
+#include <windows.h>
+
+// File handle (0x18 bytes). The methods at 0x4a21b0 - 0x4a2300 route through cFileCat (so a file
+// can live inside GAMEDATA.DAT); the raw methods at 0x4a4570 - 0x4a4b80 talk to Win32 directly.
+// SIZE 0x18
+class cFile {
+public:
+	cFile()
+	{
+		m_handle = 0;
+		m_size = -1;
+		m_offset = 0;
+		m_pos = 0;
+		m_unk0x10 = -1;
+		m_compressed = 0;
+	}
+
+	// 0x4a21b0 - 0x4a2300, not decompiled yet (stubs.cpp)
+	cFile(const char* p_name, int p_mode, int* p_result); // 0x4a21b0
+	~cFile();                                              // 0x4a22d0, a jmp to FUN_004a22b0
+
+	void FUN_004a21f0(const char* p_name, int p_mode, int* p_result); // Open
+	void FUN_004a2290(void* p_buf, int p_size, int p_flag);           // Read
+	void FUN_004a22b0();                                              // Close
+	int FUN_004a22c0();                                               // GetSize
+	int FUN_004a22e0(int p_delta);                                    // Seek (relative)
+	static int FUN_004a2300(const char* p_name);                      // Exists
+
+	// 0x4a4570 - 0x4a4b60 (file.cpp)
+	BOOL OpenRead(const char* p_name);                                     // 0x4a4570
+	BOOL OpenCreate(const char* p_name);                                   // 0x4a4620
+	BOOL OpenAlways(const char* p_name);                                   // 0x4a46a0
+	DWORD SeekEnd();                                                       // 0x4a4720
+	DWORD Seek(int p_offset);                                              // 0x4a4740
+	DWORD SeekCurrent(LONG p_offset);                                      // 0x4a4790
+	BOOL OpenAppend(const char* p_name);                                   // 0x4a47b0
+	BOOL ReadCompressed(void* p_buf, int p_size, int p_offset, int p_unk); // 0x4a49f0
+	BOOL Read(void* p_buf, DWORD p_size, int p_offset, int p_unk);         // 0x4a4a90
+	BOOL ReadRaw(void* p_buf, DWORD p_size, int p_offset, int p_unk);      // 0x4a4ac0
+	BOOL Write(const void* p_buf, DWORD p_size);                           // 0x4a4b00
+	DWORD GetSize();                                                       // 0x4a4b40
+	void Close();                                                          // 0x4a4b60
+
+	static int FUN_004a4b80(const char* p_name); // raw exists (FindFirstFileA), not decompiled yet
+
+	HANDLE m_handle;   // 0x00
+	int m_size;        // 0x04 size inside the archive, -1 for a loose file
+	int m_offset;      // 0x08 offset of the file inside the archive
+	int m_pos;         // 0x0c read position relative to m_offset
+	int m_unk0x10;     // 0x10
+	BOOL m_compressed; // 0x14 set when GameData.dat is redirected to GameData.gtc
+};
+
+// One record of Compress.Inf
+// SIZE 0x14
+struct sCompressedChunkInfo {
+	int m_offset;     // 0x00 offset of the chunk in GameData.gtc
+	int m_compSize;   // 0x04 compressed size
+	int m_paddedSize; // 0x08 size on disk; >= 0x20000 means stored uncompressed
+	int m_unk0x0c;    // 0x0c
+	int m_unk0x10;    // 0x10
+};
+
+// Cache of the most recently decompressed 0x20000-byte chunk of GameData.gtc. The class name is a guess.
+// SIZE 0x14
+class cCompressedChunkCache {
+public:
+	cCompressedChunkCache();  // 0x4a4820
+	~cCompressedChunkCache(); // 0x4a48e0
+
+	void LoadChunk(int p_index); // 0x4a4930
+
+	int m_currentChunk;             // 0x00
+	int m_numChunks;                // 0x04
+	int m_filePos;                  // 0x08
+	sCompressedChunkInfo* m_chunks; // 0x0c
+	unsigned char* m_buffer;        // 0x10 0x20080 bytes
+};
+
+#endif // FILE_H
