@@ -13,9 +13,12 @@
 #include "collision.h"
 #include "factoryrefs.h"
 #include "file.h"
+#include "flare.h"
+#include "foyerhotspot.h"
 #include "generalstatic.h"
 #include "inputtail.h"
 #include "localisation.h"
+#include "minifigfactory.h"
 #include "model.h"
 #include "objectfactory.h"
 #include "objectlist.h"
@@ -37,6 +40,9 @@
 
 // LIBRARY: LEGORACERS2 0x519f5e
 // _atexit
+
+// LIBRARY: LEGORACERS2 0x519f9f
+// _sprintf
 
 // LIBRARY: LEGORACERS2 0x51a0a0
 // _strrchr
@@ -83,18 +89,6 @@ cObjectFactory* g_unk0x541b78;
 // cGoldenBrick factory
 // GLOBAL: LEGORACERS2 0x541e68
 cObjectFactory* g_unk0x541e68;
-
-// cMiniFig factory
-// GLOBAL: LEGORACERS2 0x541fec
-cObjectFactory* g_unk0x541fec;
-
-// cFlare factory
-// GLOBAL: LEGORACERS2 0x54220c
-cObjectFactory* g_unk0x54220c;
-
-// cFlareCircle factory
-// GLOBAL: LEGORACERS2 0x542210
-cObjectFactory* g_unk0x542210;
 
 // cReverbArea factory
 // GLOBAL: LEGORACERS2 0x542260
@@ -285,6 +279,15 @@ char g_unk0x553888[0x80];
 // GLOBAL: LEGORACERS2 0x5543f8
 cUnk0x5543f8 g_unk0x5543f8;
 
+// GLOBAL: LEGORACERS2 0x55447c
+cUnk0x55447c* g_unk0x55447c;
+
+// GLOBAL: LEGORACERS2 0x554494
+cUnk0x554494* g_unk0x554494;
+
+// GLOBAL: LEGORACERS2 0x55449c
+cUnk0x55449c* g_unk0x55449c;
+
 // GLOBAL: LEGORACERS2 0x5790d0
 float g_unk0x5790d0;
 
@@ -356,10 +359,59 @@ float sVec3::FUN_00431ef0(const sVec3& p_other) const
 	return 0;
 }
 
+// STUB: LEGORACERS2 0x43a410
+void cUnk0x55447c::FUN_0043a410(cFoyerHotSpot* p_spot)
+{
+}
+
+// STUB: LEGORACERS2 0x43a420
+void cUnk0x55447c::FUN_0043a420(cFoyerHotSpot* p_spot)
+{
+}
+
 // STUB: LEGORACERS2 0x43dcd0
 int FUN_0043dcd0()
 {
 	return 0;
+}
+
+// STUB: LEGORACERS2 0x44db00
+int cUnk0x554494::FUN_0044db00(const char* p_name, int* p_result)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x44dcf0
+int cUnk0x554494::FUN_0044dcf0(const char* p_name, int* p_result)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x44dec0
+int cUnk0x554494::FUN_0044dec0(const char* p_name)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x44e420
+sMiniFigDesc::sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const sName24& p_name)
+{
+}
+
+// STUB: LEGORACERS2 0x44f450
+cMiniFig::cMiniFig(sMiniFigDesc* p_desc) : cObject(10, (sObjectDesc*) p_desc, 0)
+{
+}
+
+// STUB: LEGORACERS2 0x477170
+int cUnk0x477170::FUN_00477170(sFlareDesc* p_desc)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x477350
+void cUnk0x477170::FUN_00477350(int p_handle)
+{
 }
 
 // STUB: LEGORACERS2 0x479030

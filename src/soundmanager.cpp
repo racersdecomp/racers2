@@ -547,7 +547,7 @@ void cSoundManager::VTable0x34(sSoundDesc* p_desc, cObject* p_owner, int p_unuse
 	voice->m_unk0x34 = 0;
 	voice->m_unk0x3c = 0;
 
-	cSoundSample* sample = FUN_004b08a0(p_desc->m_file);
+	cSoundSample* sample = FUN_004b08a0(p_desc->m_file.m_name);
 	if (sample) {
 		voice->m_buffer = g_soundDriver->VTable0x14(sample->m_unk0x90);
 		voice->m_frequency = sample->m_frequency;

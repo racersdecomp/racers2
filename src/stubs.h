@@ -134,6 +134,9 @@ typedef cSoundManager cUnk0x4af2f0;
 class cUnk0x549dfc {
 public:
 	void FUN_004c0910();
+
+	char m_unk0x00[0x4d0]; // 0x00
+	int m_unk0x4d0;        // 0x4d0 detail level? (cFlareCircle uses fewer flares below 7)
 };
 
 class cUnk0x679f88 {

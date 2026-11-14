@@ -1,0 +1,108 @@
+#include "minifigfactory.h"
+
+#include "gamestatics.h"
+
+// Static initialisers: 0x43c3a0/0x43c3b0 (2 pi, maths.h), 0x43c3c0/0x43c3d0, 0x43c3e0/0x43c3f0,
+// 0x43c410/0x43c420 (gamestatics.h), 0x43c440/0x43c450 (g_unk0x56cc30), 0x43c580/0x43c590 (factory).
+
+// Parameters of a cMiniFig in its object description (overlaying sPlacementDesc).
+struct sMiniFigParams {
+	int m_character; // 0x34 index into g_unk0x541f10
+	sVec3 m_unk0x38; // 0x38
+	sQuat m_unk0x44; // 0x44
+};
+
+// GLOBAL: LEGORACERS2 0x541f10
+const char* g_unk0x541f10[] = {
+	"alexis sanister",
+	"rocket racer",
+	"postman",
+	"fireman",
+	"policeman",
+	"doctor",
+	"nurse",
+	"fisherman",
+	"workman1",
+	"workman2",
+	"workman3",
+	"lighthouse keeper",
+	"Jan",
+	"Gillian",
+	"Suzie",
+	"Steve",
+	"generic male1",
+	"generic male2",
+	"generic male3",
+	"generic female1",
+	"generic female2",
+	"generic female3",
+	"coastguard",
+	"bb",
+	"doc",
+	"foreman",
+	"eskimo1",
+	"eskimo2",
+	"ross",
+	"crystal",
+	"arctic doc",
+	"cosmo",
+	"sparky",
+	"slyboots",
+	"achu",
+	"tribesman1",
+	"tribesman2",
+	"alexis sanister",
+	"mike",
+	"professor",
+	"johnny thunder",
+	"pippin",
+	"altair",
+	"antares",
+	"cassiopeia",
+	"rigel",
+	"scientist",
+	"vega",
+	"beige racer",
+	"green racer",
+	"halloween",
+	"lightor",
+	"warrior",
+	"xmas1",
+	"xmas2",
+};
+
+// GLOBAL: LEGORACERS2 0x56cc30
+sMiniFigDesc g_unk0x56cc30(0, 6, 0, 0, 0, g_noname);
+
+// FUNCTION: LEGORACERS2 0x43c470
+cObject* cMiniFigFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	int result;
+	cUnk0x554494* db = g_unk0x554494;
+	const char* name = g_unk0x541f10[((sMiniFigParams*) &p_desc->m_placement)->m_character];
+
+	g_unk0x56cc30.m_layer = (unsigned char) (p_desc->m_flags >> 5);
+	g_unk0x56cc30.m_unk0x4c = p_desc->m_name;
+	g_unk0x56cc30.m_unk0x3c = db->FUN_0044db00(name, &result);
+	g_unk0x56cc30.m_unk0x44 = db->FUN_0044dcf0(name, &result);
+
+	if (result == 0) {
+		g_unk0x56cc30.m_unk0x40 = g_unk0x56cc30.m_unk0x3c;
+		g_unk0x56cc30.m_unk0x48 = db->FUN_0044dec0(name);
+	}
+	else {
+		g_unk0x56cc30.m_unk0x40 = result == 1 ? -1 : -2;
+	}
+
+	cMiniFig* fig = new cMiniFig(&g_unk0x56cc30);
+	sMiniFigParams* params = (sMiniFigParams*) &p_desc->m_placement;
+	fig->m_unk0xbc = params->m_unk0x38;
+	fig->m_unk0xc8 = params->m_unk0x44;
+	return fig;
+}
+
+// GLOBAL: LEGORACERS2 0x56ccb0
+cMiniFigFactory g_miniFigFactory("cMiniFig");
+
+// GLOBAL: LEGORACERS2 0x541fec
+cObjectFactory* g_unk0x541fec = &g_miniFigFactory;
