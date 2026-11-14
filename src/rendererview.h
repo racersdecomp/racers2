@@ -2,6 +2,7 @@
 #define RENDERERVIEW_H
 
 #include "objectlist.h"
+#include "particlepool.h"
 
 // Drawing back end used by the effect units (laser, skidmark, ...): slot 0 of the object at +0x7c
 // draws a list of primitives.
@@ -100,8 +101,8 @@ public:
 	virtual void VTable0x138();
 	virtual void VTable0x13c();
 	virtual void VTable0x140();
-	virtual void VTable0x144(int p_a, int p_b, int p_c, int p_d); // 0x144
-	virtual void VTable0x148(void* p_a); // 0x148
+	virtual void VTable0x144(int p_a, int p_b, float p_c, float p_d); // 0x144
+	virtual void VTable0x148(sUnk0x67a318Node* p_a); // 0x148
 
 	int FUN_004bdf00(void* p_vert);
 	void* FUN_004c06d0(int p_handle);

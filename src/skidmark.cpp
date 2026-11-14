@@ -314,16 +314,16 @@ void cSkidmark::FUN_0047a8e0()
 }
 
 // FUNCTION: LEGORACERS2 0x47a920
-void cSkidmark::FUN_0047a920()
+void cSkidmark::FUN_0047a920(int)
 {
 	((cRendererView*) g_unk0x549dfc)->VTable0x34();
 	((cRendererView*) g_unk0x549dfc)->VTable0x4c(m_mesh);
 	if (m_type == 1) {
 		int* r = (int*) ((cRendererView*) g_unk0x549dfc)->FUN_004c06d0(m_mesh->m_unk0x04);
 		r[0x12] = 2;
-		m_mesh->m_stages[0].m_unk0x04 = (short) m_tex2;
+		FUN_inline_SetStageTex(&m_mesh->m_stages[0], m_tex2);
 		((cRendererView*) g_unk0x549dfc)->VTable0x4c(m_mesh);
 		r[0x12] = 6;
-		m_mesh->m_stages[0].m_unk0x04 = (short) m_tex1;
+		FUN_inline_SetStageTex(&m_mesh->m_stages[0], m_tex1);
 	}
 }

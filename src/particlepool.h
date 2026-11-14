@@ -1,0 +1,176 @@
+#ifndef PARTICLEPOOL_H
+#define PARTICLEPOOL_H
+
+#include "objectlist.h"
+
+// Unit 0x4bd250 - 0x4bd5cc: a cObject (type category 7) at 0x67a318 that owns a pool of 4000
+// 0x68-byte nodes and up to 16 registered clients that it updates (VTable0x18) and draws
+// (VTable0x30). Callers (e.g. the smoke code that loads "game data/common/textures/Smoke...")
+// take nodes from the pool and fill in position, velocity and colour, so these are most likely
+// particles; the names here stay neutral.
+
+// 8 bytes, with an empty constructor (0x409190 in the original, a shared COMDAT). Probably the
+// same type as sVec2 in profile.h (texture coordinates, see sUnk0x67a318Tex).
+struct sUnk0x67a318Pair {
+	sUnk0x67a318Pair() {}
+
+	float m_unk0x00; // 0x00
+	float m_unk0x04; // 0x04
+};
+
+// Callers fill it with a texture handle and the coordinates (0, 1), (1, 0).
+// SIZE 0x14
+struct sUnk0x67a318Tex {
+	sUnk0x67a318Tex() : m_unk0x00(0) {}
+
+	int m_unk0x00;                 // 0x00
+	sUnk0x67a318Pair m_unk0x04[2]; // 0x04
+};
+
+// SIZE 0x68
+struct sUnk0x67a318Node {
+	sUnk0x67a318Node() : m_prev(0), m_next(0) {}
+
+	sVec3 m_unk0x00;           // 0x00
+	int m_unk0x0c;             // 0x0c
+	sVec3 m_unk0x10;           // 0x10
+	int m_unk0x1c;             // 0x1c
+	sUnk0x67a318Tex m_unk0x20; // 0x20
+	float m_unk0x34;           // 0x34
+	float m_unk0x38;           // 0x38
+	float m_unk0x3c;           // 0x3c
+	int m_unk0x40;             // 0x40
+	int m_unk0x44;             // 0x44
+	int m_unk0x48;             // 0x48
+	char m_unk0x4c[0x14];      // 0x4c
+	sUnk0x67a318Node* m_prev;  // 0x60
+	sUnk0x67a318Node* m_next;  // 0x64
+};
+
+// A registered client (vtable+0x04 update, vtable+0x08 draw).
+class cUnk0x67a318Client {
+public:
+	virtual void VTable0x00() = 0;
+	virtual void VTable0x04() = 0;
+	virtual void VTable0x08() = 0;
+};
+
+// VTABLE: LEGORACERS2 0x53632c
+// SIZE 0xa8
+class cUnk0x67a318 : public cObject {
+public:
+	cUnk0x67a318() : cObject(7, 0, 0), m_count(0), m_pool(0) {}
+
+	void FUN_004a2f10();                 // vtable+0x10
+	void VTable0x18(int p_time);         // vtable+0x18 (returns 1 in the original)
+	void FUN_004a2fe0();                 // vtable+0x1c
+	void VTable0x30();                   // vtable+0x30
+	virtual int VTable0x50();            // vtable+0x50
+
+	void FUN_004bd480(cUnk0x67a318Client* p_client);
+	void FUN_004bd4a0(cUnk0x67a318Client* p_client);
+	sUnk0x67a318Node* FUN_004bd4f0();
+	void FUN_004bd590(sUnk0x67a318Node* p_node);
+
+	int m_count;                         // 0x58
+	cUnk0x67a318Client* m_clients[16];   // 0x5c
+	sUnk0x67a318Node* m_pool;            // 0x9c
+	sUnk0x67a318Node* m_used;            // 0xa0
+	sUnk0x67a318Node* m_free;            // 0xa4
+};
+
+extern cUnk0x67a318 g_unk0x67a318;
+
+class cUnk0x549dfcSub0x80 {
+public:
+	virtual void VTable0x00() = 0;
+	virtual void VTable0x04() = 0;
+};
+
+// The renderer g_unk0x549dfc, as far as this unit uses it (stubs.h has a placeholder
+// cUnk0x549dfc without virtual functions).
+class cUnk0x549dfcParticleView {
+public:
+	virtual void VTable0x00() = 0;
+	virtual void VTable0x04() = 0;
+	virtual void VTable0x08() = 0;
+	virtual void VTable0x0c() = 0;
+	virtual void VTable0x10() = 0;
+	virtual void VTable0x14() = 0;
+	virtual void VTable0x18() = 0;
+	virtual void VTable0x1c() = 0;
+	virtual void VTable0x20() = 0;
+	virtual void VTable0x24() = 0;
+	virtual void VTable0x28() = 0;
+	virtual void VTable0x2c() = 0;
+	virtual void VTable0x30() = 0;
+	virtual void VTable0x34() = 0;
+	virtual void VTable0x38() = 0;
+	virtual void VTable0x3c() = 0;
+	virtual void VTable0x40() = 0;
+	virtual void VTable0x44() = 0;
+	virtual void VTable0x48() = 0;
+	virtual void VTable0x4c() = 0;
+	virtual void VTable0x50() = 0;
+	virtual void VTable0x54() = 0;
+	virtual void VTable0x58() = 0;
+	virtual void VTable0x5c() = 0;
+	virtual void VTable0x60() = 0;
+	virtual void VTable0x64() = 0;
+	virtual void VTable0x68() = 0;
+	virtual void VTable0x6c() = 0;
+	virtual void VTable0x70() = 0;
+	virtual void VTable0x74() = 0;
+	virtual void VTable0x78() = 0;
+	virtual void VTable0x7c() = 0;
+	virtual void VTable0x80() = 0;
+	virtual void VTable0x84() = 0;
+	virtual void VTable0x88() = 0;
+	virtual void VTable0x8c() = 0;
+	virtual void VTable0x90() = 0;
+	virtual void VTable0x94() = 0;
+	virtual void VTable0x98() = 0;
+	virtual void VTable0x9c() = 0;
+	virtual void VTable0xa0() = 0;
+	virtual void VTable0xa4() = 0;
+	virtual void VTable0xa8() = 0;
+	virtual void VTable0xac() = 0;
+	virtual void VTable0xb0() = 0;
+	virtual void VTable0xb4() = 0;
+	virtual void VTable0xb8() = 0;
+	virtual void VTable0xbc() = 0;
+	virtual void VTable0xc0() = 0;
+	virtual void VTable0xc4() = 0;
+	virtual void VTable0xc8() = 0;
+	virtual void VTable0xcc() = 0;
+	virtual void VTable0xd0() = 0;
+	virtual void VTable0xd4() = 0;
+	virtual void VTable0xd8() = 0;
+	virtual void VTable0xdc() = 0;
+	virtual void VTable0xe0() = 0;
+	virtual void VTable0xe4() = 0;
+	virtual void VTable0xe8() = 0;
+	virtual void VTable0xec() = 0;
+	virtual void VTable0xf0() = 0;
+	virtual void VTable0xf4() = 0;
+	virtual void VTable0xf8() = 0;
+	virtual void VTable0xfc() = 0;
+	virtual void VTable0x100() = 0;
+	virtual void VTable0x104() = 0;
+	virtual void VTable0x108() = 0;
+	virtual void VTable0x10c() = 0;
+	virtual void VTable0x110() = 0;
+	virtual void VTable0x114() = 0;
+	virtual void VTable0x118() = 0;
+	virtual void VTable0x11c() = 0;
+	virtual void VTable0x120() = 0;
+	virtual void VTable0x124(int p_state) = 0; // set render state?
+
+	char m_unk0x04[0x7c];          // 0x04
+	cUnk0x549dfcSub0x80* m_unk0x80; // 0x80
+	char m_unk0x84[0x444];         // 0x84
+	int m_unk0x4c8;                // 0x4c8
+	void* m_unk0x4cc;              // 0x4cc (current material?, compared with a pointer in 0x4bda20)
+};
+
+#endif // PARTICLEPOOL_H

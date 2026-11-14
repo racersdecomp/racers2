@@ -117,6 +117,12 @@ struct sSkidStage {
 	unsigned char m_unk0x07;
 };
 
+// Assigning through an int parameter loads the whole dword before the word store.
+inline void FUN_inline_SetStageTex(sSkidStage* p_stage, int p_tex)
+{
+	p_stage->m_unk0x04 = (short) p_tex;
+}
+
 struct sSkidMesh;
 
 // Mesh description (0x3c bytes) handed to the renderer.
@@ -145,7 +151,7 @@ public:
 	virtual int FUN_0047a3f0();   // 0x00 initialise
 	virtual int FUN_0047a8d0();   // 0x04 update: counts frames
 	virtual void FUN_0047a8e0();  // 0x08 draw
-	virtual void FUN_0047a920();  // 0x0c draw (cork)
+	virtual void FUN_0047a920(int); // 0x0c draw (cork)
 	virtual void FUN_0047a6d0();  // 0x10 shut down
 
 	int FUN_0047a770();
