@@ -34,10 +34,11 @@ public:
 	cMobileBody(cObject* p_owner, sUnk0x535398Desc* p_desc); // 0x4a6070
 
 	virtual int VTable0x00(int p_a);                 // 0x00: 0x42f210
-	virtual int VTable0x04();                        // 0x04: 0x42f230
+	virtual int VTable0x04();                        // 0x04: 0x42f230 (returns m_unk0x9c)
 	virtual int VTable0x08();                        // 0x08: 0x403920
 	virtual void VTable0x0c(int p_a, int p_b, int p_c); // 0x0c: 0x4a6460
 	virtual void VTable0x10(int p_a);                // 0x10: 0x403930
+	// FUNCTION: LEGORACERS2 0x42f2b0
 	virtual sVec3* GetPos()                          // 0x14: 0x42f2b0
 	{
 		if (!m_unk0xa4) {
@@ -45,6 +46,7 @@ public:
 		}
 		return FUN_004a6e00();
 	}
+	// FUNCTION: LEGORACERS2 0x42f2d0
 	virtual sMatrix33* GetMatrix()                   // 0x18: 0x42f2d0
 	{
 		if (!m_unk0xa4) {
@@ -52,6 +54,7 @@ public:
 		}
 		return FUN_004a6ff0();
 	}
+	// FUNCTION: LEGORACERS2 0x42f2f0
 	virtual sQuat* GetRot()                          // 0x1c: 0x42f2f0
 	{
 		if (!m_unk0xa4) {
@@ -59,6 +62,7 @@ public:
 		}
 		return FUN_004a7040();
 	}
+	// FUNCTION: LEGORACERS2 0x42f310
 	virtual void SetPos(const sVec3* p_pos)          // 0x20: 0x42f310
 	{
 		if (!m_unk0xa4) {
@@ -68,6 +72,7 @@ public:
 			FUN_004a70c0(p_pos);
 		}
 	}
+	// FUNCTION: LEGORACERS2 0x42f350
 	virtual void SetRot(const sQuat* p_rot)          // 0x24: 0x42f350
 	{
 		if (!m_unk0xa4) {
@@ -86,12 +91,13 @@ public:
 	virtual int VTable0x34(int p_a);                 // 0x34: 0x403900
 	virtual void VTable0x38(int p_a);                // 0x38: 0x403930
 	virtual void VTable0x3c(int p_a, int p_b);       // 0x3c: 0x4038e0
+	// FUNCTION: LEGORACERS2 0x42f190
 	virtual void FUN_0042f190()                      // 0x40: 0x42f190, store the current state
 	{
 		m_unk0x5c = *GetPos();
 		m_unk0x68 = *GetRot();
 	}
-	virtual void VTable0x44(sVec3* p_pos, sQuat* p_rot); // 0x44: 0x42f1d0
+	virtual int VTable0x44(sVec3* p_pos, sQuat* p_rot); // 0x44: 0x42f1d0
 	virtual ~cMobileBody() {}                       // 0x48
 	virtual void VTable0x4c();                       // 0x4c: 0x42f240
 
@@ -118,11 +124,15 @@ public:
 	float m_unk0x58;                    // 0x58
 	sVec3 m_unk0x5c;                    // 0x5c position stored by VTable0x40
 	sQuat m_unk0x68;                    // 0x68 rotation stored by VTable0x40
-	char m_unk0x78[0xa4 - 0x78];        // 0x78
+	char m_unk0x78[0x9c - 0x78];        // 0x78
+	int m_unk0x9c;                      // 0x9c
+	int m_unk0xa0;                      // 0xa0
 	cMobileBody* m_unk0xa4;            // 0xa4 parent body?
-	char m_unk0xa8[0xc0 - 0xa8];        // 0xa8
+	sVec3 m_unk0xa8;                    // 0xa8
+	sVec3 m_unk0xb4;                    // 0xb4
 	sVec3 m_unk0xc0;                    // 0xc0 velocity
-	char m_unk0xcc[0x128 - 0xcc];       // 0xcc
+	sVec3 m_unk0xcc;                    // 0xcc
+	char m_unk0xd8[0x128 - 0xd8];       // 0xd8
 };
 
 #endif // MOBILEBODY_H

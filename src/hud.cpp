@@ -99,6 +99,39 @@ cHudArrow::cHudArrow(cTypeId p_type, sGeneralMobileDesc* p_desc)
 
 // 0x42f3a0: scalar deleting destructor of cUnk0x5308d0 (the inline destructor is part of it).
 
+// FUNCTION: LEGORACERS2 0x42f1d0
+int cMobileBody::VTable0x44(sVec3* p_pos, sQuat* p_rot)
+{
+	*p_pos = m_unk0x5c;
+	*p_rot = m_unk0x68;
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x42f210
+int cMobileBody::VTable0x00(int p_a)
+{
+	if (!p_a) {
+		return 1;
+	}
+	return ~m_unk0x0c & 1;
+}
+
+// FUNCTION: LEGORACERS2 0x42f230
+int cMobileBody::VTable0x04()
+{
+	return m_unk0x9c;
+}
+
+// FUNCTION: LEGORACERS2 0x42f240
+void cMobileBody::VTable0x4c()
+{
+	sVec3 zero;
+	zero.m_x = 0.0f;
+	zero.m_y = 0.0f;
+	zero.m_z = 0.0f;
+	m_unk0xa8 = m_unk0xb4 = m_unk0xc0 = m_unk0xcc = zero;
+}
+
 // FUNCTION: LEGORACERS2 0x42f3f0
 void cHud::FUN_004a2fe0()
 {

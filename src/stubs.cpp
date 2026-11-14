@@ -1327,14 +1327,6 @@ cUnk0x67a090::~cUnk0x67a090()
 }
 
 // cMobileBody's virtual functions that are not inline (placeholders, unannotated).
-int cMobileBody::VTable0x00(int p_a)
-{
-	return 0;
-}
-int cMobileBody::VTable0x04()
-{
-	return 0;
-}
 int cMobileBody::VTable0x08()
 {
 	return 0;
@@ -1359,8 +1351,6 @@ int cMobileBody::VTable0x34(int p_a)
 }
 void cMobileBody::VTable0x38(int p_a) {}
 void cMobileBody::VTable0x3c(int p_a, int p_b) {}
-void cMobileBody::VTable0x44(sVec3* p_pos, sQuat* p_rot) {}
-void cMobileBody::VTable0x4c() {}
 
 // 0x409190 (the shared empty constructor) is annotated as sVec2::sVec2.
 sVec3C::sVec3C() {}
