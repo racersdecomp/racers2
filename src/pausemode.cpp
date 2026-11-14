@@ -1,0 +1,159 @@
+#include "pausemode.h"
+
+// Static initialisers: 0x4bb640/0x4bb650 (2 pi, from maths.h); 0x4bb660 constructs
+// g_unk0x679f88 (0x4bb670) and registers its destructor (0x4bb6d0 / 0x4bb6e0, which only calls
+// cObject::~cObject).
+
+// GLOBAL: LEGORACERS2 0x679f88
+cUnk0x679f88 g_unk0x679f88 = cUnk0x679f88(sObjectDescHeader(10, sName24("Global Pause Mode"), sName24("")));
+
+// FUNCTION: LEGORACERS2 0x4bb6f0
+cUnk0x679f88::cUnk0x679f88(const sObjectDescHeader& p_desc)
+	: cObject(9, (sObjectDesc*) &p_desc, 0), m_paused(0), m_pauseRequested(0), m_unpauseRequested(0), m_pauseArg(0),
+	  m_unpauseArg(0), m_time(0), m_timerEnd(-1.0f), m_listener(0)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4bb740
+void cUnk0x679f88::FUN_004bb740(cPauseListener* p_listener)
+{
+	m_listener = p_listener;
+}
+
+// FUNCTION: LEGORACERS2 0x4bb750
+void cUnk0x679f88::FUN_004bb750(cPauseListener* p_listener)
+{
+	m_listener = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4bb760
+void cUnk0x679f88::FUN_004bb760(int p_a)
+{
+	m_pauseRequested = 1;
+	m_pauseArg = p_a;
+}
+
+// FUNCTION: LEGORACERS2 0x4bb780
+void cUnk0x679f88::FUN_004bb780(int p_a)
+{
+	m_unpauseRequested = 1;
+	m_unpauseArg = p_a;
+}
+
+// FUNCTION: LEGORACERS2 0x4bb7a0
+void cUnk0x679f88::FUN_004bb7a0()
+{
+	m_time = FUN_00434150();
+
+	if (m_listener) {
+		m_listener->VTable0x08(m_pauseArg);
+	}
+
+	g_unk0x54a330->FUN_004b8f40(1);
+	FUN_004af2f0(1)->VTable0x2c(1);
+	g_unk0x549e80->VTable0x00(0);
+	m_paused = 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4bb7f0
+void cUnk0x679f88::FUN_004bb7f0()
+{
+	m_time = FUN_00434150();
+
+	if (m_listener) {
+		m_listener->VTable0x0c();
+	}
+
+	g_unk0x54a330->FUN_004b8f40(0);
+
+	if (m_unpauseArg) {
+		FUN_004af2f0(1)->VTable0x2c(0);
+		g_unk0x549e80->VTable0x00(1);
+	}
+
+	m_paused = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4bb850
+void cUnk0x679f88::FUN_004bb850()
+{
+	if (m_pauseRequested == 1) {
+		m_pauseRequested = 0;
+		FUN_004bb7a0();
+	}
+
+	if (m_unpauseRequested == 1) {
+		m_unpauseRequested = 0;
+		FUN_004bb7f0();
+	}
+
+	if (m_paused) {
+		float now = FUN_00434150();
+		float dt = now - m_time;
+		m_time = now;
+
+		if (m_listener) {
+			m_listener->VTable0x10(dt);
+		}
+
+		FUN_004af2f0(1)->VTable0x1c(FUN_inline_GetFrameTimer()->m_ticks);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4bb8f0
+void cUnk0x679f88::FUN_004bb8f0(float p_delay)
+{
+	m_timerEnd = FUN_00434150() + p_delay;
+}
+
+// FUNCTION: LEGORACERS2 0x4bb910
+int cUnk0x679f88::FUN_004bb910()
+{
+	if (m_timerEnd < 0.0f) {
+		return 0;
+	}
+
+	float now = FUN_00434150();
+
+	if (now < m_time) {
+		m_timerEnd = -1.0f;
+		return 0;
+	}
+
+	if (now > m_timerEnd) {
+		m_timerEnd = -1.0f;
+		return 0;
+	}
+
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4bb970
+void cUnk0x679f88::FUN_004bb970()
+{
+	m_pauseRequested = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4bb980
+void cPauseListener::FUN_004bb980()
+{
+	g_unk0x679f88.FUN_004bb740(this);
+}
+
+// FUNCTION: LEGORACERS2 0x4bb990
+void cPauseListener::FUN_004bb990()
+{
+	g_unk0x679f88.FUN_004bb750(this);
+}
+
+// FUNCTION: LEGORACERS2 0x4bb9a0
+void cPauseListener::FUN_004bb9a0(int p_a)
+{
+	m_unk0x04 = p_a;
+}
+
+// FUNCTION: LEGORACERS2 0x4bb9b0
+void cPauseListener::FUN_004bb9b0(float p_dt)
+{
+	g_overlayManager.VTable0x18(p_dt);
+}

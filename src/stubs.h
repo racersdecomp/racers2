@@ -125,11 +125,8 @@ public:
 	int m_unk0x4d0;        // 0x4d0 detail level? (cFlareCircle uses fewer flares below 7)
 };
 
-class cUnk0x679f88 {
-public:
-	void FUN_004bb850();
-};
-
+// The pause mode object g_unk0x679f88: decompiled, see pausemode.h.
+class cUnk0x679f88;
 #include "timer.h" // cTimer, FUN_004b2960 (decompiled in timer.cpp)
 int FUN_004b9810(int p_a, cUnk0x54* p_b);
 void FUN_004b9850(int p_a);

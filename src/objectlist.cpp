@@ -2,6 +2,7 @@
 
 #include "collision.h"
 #include "modelinstance.h"
+#include "pausemode.h"
 #include "memmanager.h"
 
 // GLOBAL: LEGORACERS2 0x578b68
@@ -584,14 +585,13 @@ void FUN_004a3aa0()
 		list = cObjectList::FUN_004a2dd0();
 	}
 
-	// GLOBAL: LEGORACERS2 0x6ff520
-	static cFrameTimer g_frameTimer;
+	cFrameTimer* frameTimer = FUN_inline_GetFrameTimer();
 
 	FUN_004e7b10();
 
-	while (g_frameTimer.FUN_004a3840(&dt)) {
+	while (frameTimer->FUN_004a3840(&dt)) {
 		int handle = FUN_004e71c0(sName24("Move All Time"));
-		list->FUN_004e7ae0((int*) &g_frameTimer.m_ticks);
+		list->FUN_004e7ae0((int*) &frameTimer->m_ticks);
 
 		if (g_objectListsValid != 1) {
 			list->FUN_004a34a0();
@@ -608,12 +608,12 @@ void FUN_004a3aa0()
 			list->FUN_004a3580();
 		}
 
-		g_frameTimer.m_ticks++;
+		frameTimer->m_ticks++;
 		FUN_004e77f0(handle);
 	}
 
 	int handle = FUN_004e71c0(sName24("Update Sound Time"));
-	FUN_004af2f0(1)->VTable0x1c(g_frameTimer.m_ticks);
+	FUN_004af2f0(1)->VTable0x1c(frameTimer->m_ticks);
 	FUN_004e77f0(handle);
 	g_unk0x679f88.FUN_004bb850();
 

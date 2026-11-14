@@ -126,6 +126,20 @@ public:
 	unsigned int m_ticks;    // 0x10
 };
 
+// The frame timer: a function-local static (0x6ff520, guard 0x6ff500) shared by cObjectList's
+// frame function, the pause mode and the movement update, so it lives in an inline accessor.
+inline cFrameTimer* FUN_inline_GetFrameTimer()
+{
+	// The guard of s_frameTimer.
+	// GLOBAL: LEGORACERS2 0x6ff500
+	// ??_B?1??FUN_inline_GetFrameTimer@@YAPAVcFrameTimer@@XZ@51
+
+	// GLOBAL: LEGORACERS2 0x6ff520
+	// ?s_frameTimer@?1??FUN_inline_GetFrameTimer@@YAPAVcFrameTimer@@XZ@4V2@A
+	static cFrameTimer s_frameTimer;
+	return &s_frameTimer;
+}
+
 void FUN_004a3aa0();
 void FUN_004a3ca0();
 

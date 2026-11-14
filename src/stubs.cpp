@@ -6,6 +6,7 @@
 // vtables, and many of the original slots point at shared trivial functions (0x4038d0 ...).
 
 #include "app.h"
+#include "checkpoint.h"
 #include "collisionupdate.h"
 #include "controller.h"
 #include "display.h"
@@ -41,9 +42,6 @@
 
 // LIBRARY: LEGORACERS2 0x519f5e
 // _atexit
-
-// LIBRARY: LEGORACERS2 0x519f9f
-// _sprintf
 
 // LIBRARY: LEGORACERS2 0x51a0a0
 // _strrchr
@@ -322,9 +320,6 @@ cUnk0x679e38* g_unk0x679e38;
 // GLOBAL: LEGORACERS2 0x679ef0
 sUnk0x679ef0* g_unk0x679ef0;
 
-// GLOBAL: LEGORACERS2 0x679f88
-cUnk0x679f88 g_unk0x679f88;
-
 // GLOBAL: LEGORACERS2 0x679fe0
 int g_unk0x679fe0;
 
@@ -364,6 +359,12 @@ float sVec3::FUN_00431ef0(const sVec3& p_other) const
 	return 0;
 }
 
+// STUB: LEGORACERS2 0x434150
+float cUnk0x679f88::FUN_00434150()
+{
+	return 0;
+}
+
 // STUB: LEGORACERS2 0x43a410
 void cUnk0x55447c::FUN_0043a410(cFoyerHotSpot* p_spot)
 {
@@ -371,6 +372,11 @@ void cUnk0x55447c::FUN_0043a410(cFoyerHotSpot* p_spot)
 
 // STUB: LEGORACERS2 0x43a420
 void cUnk0x55447c::FUN_0043a420(cFoyerHotSpot* p_spot)
+{
+}
+
+// STUB: LEGORACERS2 0x43d230
+void sVec3Sub::FUN_0043d230(const sVec3& p_other)
 {
 }
 
@@ -539,9 +545,31 @@ void FUN_004a6020(float p_gravity)
 {
 }
 
+// STUB: LEGORACERS2 0x4a6070
+cMobileBody::cMobileBody(cObject* p_owner, sPlacementDesc* p_desc)
+{
+}
+
 // STUB: LEGORACERS2 0x4a6190
 void FUN_004a6190()
 {
+}
+
+// STUB: LEGORACERS2 0x4a61d0
+void cMobileBody::FUN_004a61d0(cObject* p_owner)
+{
+}
+
+// STUB: LEGORACERS2 0x4a6620
+int cMobileBody::FUN_004a6620()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4a67b0
+int cMobileBody::FUN_004a67b0()
+{
+	return 0;
 }
 
 // STUB: LEGORACERS2 0x4a6bb0
@@ -552,6 +580,18 @@ void cUnk0x54::FUN_004a6bb0(cUnk0x54* p_other, int p_flag)
 // STUB: LEGORACERS2 0x4a6c30
 void cUnk0x54::FUN_004a6c30(int p_flag)
 {
+}
+
+// STUB: LEGORACERS2 0x4a6e00
+sVec3* cMobileBody::FUN_004a6e00()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4a7040
+sQuat* cMobileBody::FUN_004a7040()
+{
+	return 0;
 }
 
 // STUB: LEGORACERS2 0x4a80c0
@@ -638,6 +678,11 @@ cSoundUnk0x34::~cSoundUnk0x34()
 {
 }
 
+// STUB: LEGORACERS2 0x4b8f40
+void cUnk0x54a330::FUN_004b8f40(int p_paused)
+{
+}
+
 // STUB: LEGORACERS2 0x4b95e0
 void FUN_004b95e0()
 {
@@ -647,17 +692,6 @@ void FUN_004b95e0()
 float sUnk0x679ef0::FUN_004ba370(const sVec3* p_pos)
 {
 	return 0;
-}
-
-// STUB: LEGORACERS2 0x4bb850
-void cUnk0x679f88::FUN_004bb850()
-{
-}
-
-// Slot 7 of cGeneralStatic's cObject vtable; shared with several other object classes.
-// STUB: LEGORACERS2 0x4bcef0
-void cGeneralStatic::FUN_004a2fe0()
-{
 }
 
 // STUB: LEGORACERS2 0x4bd900
@@ -711,6 +745,23 @@ void cUnk0x549dfcView::FUN_004c1050(int p_id)
 // STUB: LEGORACERS2 0x4c14f0
 void cUnk0x549dfcView::FUN_004c14f0(int p_flag)
 {
+}
+
+// STUB: LEGORACERS2 0x4c1930
+int cLapTimer::FUN_004c1930()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4c1a10
+cLapTimerManager::cLapTimerManager(const sObjectDescHeader& p_desc) : cObject(9, 0, 0)
+{
+}
+
+// STUB: LEGORACERS2 0x4c1be0
+cLapTimer* cLapTimerManager::FUN_004c1be0(int p_laps, int p_a)
+{
+	return 0;
 }
 
 // STUB: LEGORACERS2 0x4c3540
@@ -776,6 +827,11 @@ void cUnk0x38::FUN_004c6d60(cUnk0x38* p_other)
 
 // STUB: LEGORACERS2 0x4c6e80
 void cModel::FUN_004c6e80(cFile* p_file, int p_tag, unsigned int p_size)
+{
+}
+
+// STUB: LEGORACERS2 0x4d40a0
+void cUnk0x4d40a0::FUN_004d40a0(sVec3* p_pos, float p_a, unsigned char* p_b)
 {
 }
 
@@ -881,6 +937,16 @@ cUnk0x4e7f10::~cUnk0x4e7f10()
 {
 }
 
+// STUB: LEGORACERS2 0x4e89e0
+void FUN_004e89e0(sVec3* p_from, sVec3* p_dir, float p_head, float p_length)
+{
+}
+
+// STUB: LEGORACERS2 0x4e8b40
+void FUN_004e8b40(sColour* p_colour)
+{
+}
+
 // STUB: LEGORACERS2 0x4ec2c0
 void cDisplay::FUN_004ec2c0(int p_value)
 {
@@ -899,6 +965,11 @@ void cSoundManager::FUN_004ee900()
 
 // STUB: LEGORACERS2 0x4eec30
 void cSoundManager::FUN_004eec30()
+{
+}
+
+// STUB: LEGORACERS2 0x4ef550
+void cUnk0x67a090::FUN_004ef550(int p_a)
 {
 }
 
@@ -1146,6 +1217,54 @@ void cSoundDriver::VTable0x38(void* p_voice) {}
 
 // 0x479030 (the shared bare ret, annotated on cUnk0x5543f8 above).
 void cControllerRecord::FUN_00479030() {}
+
+// Slot 7 of cGeneralStatic's cObject vtable. The original linker folded it with the identical
+// cGeneralMobile::FUN_004a2fe0 (0x4bcef0, generalmobile.cpp), so it is not annotated here.
+void cGeneralStatic::FUN_004a2fe0()
+{
+	cObject::FUN_004a2fe0();
+	m_unk0x48->FUN_004a9b40();
+}
+
+// The 0x479030 copy (empty, shared): not annotated twice.
+cUnk0x67a090::~cUnk0x67a090()
+{
+}
+
+void cMobileBody::FUN_0042f210() {}
+void cMobileBody::FUN_0042f230() {}
+int cMobileBody::FUN_00403920()
+{
+	return 1;
+}
+void cMobileBody::FUN_004a6460() {}
+void cMobileBody::FUN_00403930(int) {}
+sVec3* cMobileBody::FUN_0042f2b0()
+{
+	return 0;
+}
+sQuat* cMobileBody::FUN_0042f2d0()
+{
+	return 0;
+}
+void cMobileBody::FUN_0042f2f0() {}
+void cMobileBody::FUN_0042f310() {}
+void cMobileBody::FUN_0042f350() {}
+void cMobileBody::FUN_00496120() {}
+void cMobileBody::FUN_00433480() {}
+void cMobileBody::FUN_00433490() {}
+int cMobileBody::FUN_00403900(int)
+{
+	return 0;
+}
+void cMobileBody::FUN_00403930b(int) {}
+void cMobileBody::FUN_004038e0(int, int) {}
+void cMobileBody::FUN_0042f190() {}
+void cMobileBody::FUN_0042f1d0() {}
+void cMobileBody::FUN_0042f240() {}
+
+// 0x479030 again (shared bare ret).
+sRacerProgress::~sRacerProgress() {}
 
 void cObject::VTable0x08() {}
 void cObject::VTable0x0c() {}
