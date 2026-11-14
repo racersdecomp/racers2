@@ -53,7 +53,7 @@ struct sSpecialBrickFileList {
 // working copy kept in cCarBuilder::m_saved. The name is a guess.
 // SIZE 0x2f4
 struct sSavedCarBrick {
-	float m_pos[3]; // 0x00 position relative to the first brick
+	sVec3 m_pos;    // 0x00 position relative to the first brick
 	int m_brick;    // 0x0c brick id
 	int m_rot;      // 0x10 rotation, 0-3
 };
@@ -63,9 +63,19 @@ struct sSavedCar {
 	int m_count;                // 0x00 number of bricks
 	int m_version;              // 0x04 0x13
 	int m_chassis;              // 0x08 result of FUN_0046a200 on the first brick's model
-	int m_min[3];               // 0x0c bounding box, truncated to integers
-	int m_max[3];               // 0x18
+	sVec3 m_min;                // 0x0c bounding box
+	sVec3 m_max;                // 0x18
 	sSavedCarBrick m_bricks[0x24]; // 0x24
+};
+
+// One rotation of a brick in cUniqueBricks (the 0x28-byte records at sUniqueBrick::m_unk0x8c): the
+// model and the model's bounding box and offset (seen through the car builder only).
+// SIZE 0x28
+struct sUniqueBrickRot {
+	sUnk0x48Inner* m_model; // 0x00
+	sVec3 m_min;            // 0x04
+	sVec3 m_max;            // 0x10
+	sVec3 m_offset;         // 0x1c
 };
 
 // Controller state passed to FUN_00401490.

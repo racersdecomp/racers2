@@ -477,6 +477,61 @@ void cCarBuilder::FUN_00402820(sVec3* p_pos, sBrickCell* p_cell)
 	p_pos->m_z = (float) dz * m_cellSize + p_pos->m_z;
 }
 
+// FUNCTION: LEGORACERS2 0x4031e0
+void cCarBuilder::FUN_004031e0(sSavedCar* p_car)
+{
+	sVec3 lo;
+	sVec3 hi;
+	lo.m_x = 3.4028235e+38f;
+	lo.m_y = 3.4028235e+38f;
+	int n = p_car->m_count;
+	lo.m_z = 3.4028235e+38f;
+	hi.m_x = -3.4028235e+38f;
+	hi.m_y = -3.4028235e+38f;
+	hi.m_z = -3.4028235e+38f;
+	if (n > 0) {
+		char* ub = (char*) m_uniqueBricks;
+		int* p = (int*) p_car + 0xd;
+		do {
+			char* base = ub + p[0] * 0x28 + p[-1] * 0x13c;
+			sVec3* pos = (sVec3*) (p - 4);
+			sVec3 mn = *(sVec3*) (base + 0x28c);
+			mn += *pos;
+			sVec3 mx = *(sVec3*) (base + 0x298);
+			mx += *pos;
+			if (mn.m_x < lo.m_x) {
+				lo.m_x = mn.m_x;
+			}
+
+			if (mn.m_y < lo.m_y) {
+				lo.m_y = mn.m_y;
+			}
+
+			if (mn.m_z < lo.m_z) {
+				lo.m_z = mn.m_z;
+			}
+
+			if (mx.m_x > hi.m_x) {
+				hi.m_x = mx.m_x;
+			}
+
+			if (mx.m_y > hi.m_y) {
+				hi.m_y = mx.m_y;
+			}
+
+			if (mx.m_z > hi.m_z) {
+				hi.m_z = mx.m_z;
+			}
+
+			p += 5;
+			n--;
+		} while (n != 0);
+	}
+
+	p_car->m_min = lo;
+	p_car->m_max = hi;
+}
+
 // FUNCTION: LEGORACERS2 0x403380
 void FUN_00403380(const char* p_name, void* p_buf)
 {
