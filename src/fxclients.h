@@ -82,4 +82,49 @@ public:
 	int m_color;                     // 0xfc8
 };
 
+// One of the 24 entries of cFxTrail (0x70 bytes).
+struct sFxTrailEntry {
+	int m_unk0x00;     // 0x00 4
+	int m_unk0x04;     // 0x04
+	int m_unk0x08;     // 0x08 -1
+	char m_unk0x0c[0x10];
+	int m_unk0x1c;     // 0x1c 0
+	int m_unk0x20;     // 0x20 0
+	char m_unk0x24[0x10];
+	float m_unk0x34;   // 0x34 1.0
+	float m_unk0x38;   // 0x38 0
+	char m_unk0x3c[0x10];
+	float m_unk0x4c;   // 0x4c 0
+	float m_unk0x50;   // 0x50 1.0
+	char m_unk0x54[0x10];
+	float m_unk0x64;   // 0x64 1.0
+	float m_unk0x68;   // 0x68 1.0
+	int m_unk0x6c;     // 0x6c
+};
+
+// A ribbon of 24 entries (vtable 0x532e98); slots 4 and 5 are the empty 0x4038d0 and 0x479030.
+// SIZE 0xab8 or more
+class cFxTrail : public cFxClient {
+public:
+	void VTable0x00();                    // 0x471b80
+	int VTable0x04();                     // 0x471bc0
+	void VTable0x08();                    // 0x471c30
+	void VTable0x0c(int p_a) {}
+	void VTable0x10() {}
+	void VTable0x14() {}
+
+	char m_unk0x08[4];                    // 0x08
+	sFxTrailEntry m_entries[24];          // 0x0c
+	char m_unk0xa8c[8];                   // 0xa8c
+	float m_unk0xa94;                     // 0xa94
+	float m_unk0xa98;                     // 0xa98
+	int m_unk0xa9c;                       // 0xa9c
+	float m_unk0xaa0;                     // 0xaa0
+	float m_unk0xaa4;                     // 0xaa4
+	float m_unk0xaa8;                     // 0xaa8
+	int m_unk0xaac;                       // 0xaac
+	int m_unk0xab0;                       // 0xab0
+	int m_unk0xab4;                       // 0xab4
+};
+
 #endif // FXCLIENTS_H

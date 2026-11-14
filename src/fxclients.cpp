@@ -118,15 +118,8 @@ void cFxBurst::VTable0x08()
 		sVec3 delta = m_pos;
 		sUnk0x67a318Node* node = m_nodes[0];
 		delta -= node->m_unk0x10;
-		float size;
-		if (node->m_unk0x38 <= node->m_unk0x3c) {
-			size = node->m_unk0x3c;
-		}
-		else {
-			size = node->m_unk0x38;
-		}
-
-		float radius = -(sqrt(delta.FUN_inline_LengthSq()) + size);
+		float size = node->m_unk0x3c < node->m_unk0x38 ? node->m_unk0x38 : node->m_unk0x3c;
+		float radius = -(sqrt(delta.m_z * delta.m_z + delta.m_y * delta.m_y + delta.m_x * delta.m_x) + size);
 		cFrustum* frustum = &g_unk0x679ef0->m_frustum;
 		for (sVec3* normal = frustum->m_normals; normal < frustum->m_normalsEnd; normal++) {
 			sVec3* point = normal + 6;
@@ -145,5 +138,45 @@ void cFxBurst::VTable0x08()
 
 // STUB: LEGORACERS2 0x4716e0
 void cFxBurst::VTable0x0c(int p_a)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x471b80
+void cFxTrail::VTable0x00()
+{
+	for (int i = 0; i < 24; i++) {
+		sFxTrailEntry* entry = &m_entries[i];
+		entry->m_unk0x08 = -1;
+		entry->m_unk0x1c = 0;
+		entry->m_unk0x34 = 1.0f;
+		entry->m_unk0x4c = 0.0f;
+		entry->m_unk0x64 = 1.0f;
+		entry->m_unk0x20 = 0;
+		entry->m_unk0x38 = 0.0f;
+		entry->m_unk0x50 = 1.0f;
+		entry->m_unk0x68 = 1.0f;
+		entry->m_unk0x00 = 4;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x471bc0
+int cFxTrail::VTable0x04()
+{
+	m_unk0xa94 = m_unk0xaa0 + m_unk0xa94;
+	m_unk0xaac += m_unk0xab0;
+	m_unk0xaa4 = m_unk0xaa8 + m_unk0xaa4;
+	if (m_unk0xaac >= m_unk0xab4) {
+		m_unk0xaac -= m_unk0xab4;
+	}
+
+	if (m_unk0xa94 >= m_unk0xa98) {
+		return 0;
+	}
+
+	return 1;
+}
+
+// STUB: LEGORACERS2 0x471c30
+void cFxTrail::VTable0x08()
 {
 }
