@@ -201,20 +201,18 @@ int cNetSession::VTable0x18(float p_time)
 		}
 	}
 
-	if ((m_serverState >= 7 && m_serverState < 10) || (m_clientState > 8 && m_clientState < 12)) {
+	if ((m_serverState >= 7 && m_serverState < 10) || (m_clientState >= 9 && m_clientState < 12)) {
 		for (int i = 0; i < g_netSettings->m_numRacers; i++) {
-			cNetRacer* racer = g_netSettings->m_racers[i];
-			int index = FUN_inline_FindPlayer(racer->m_playerId);
-			sNetPlayer* player = &m_players[index];
-			if (player->m_unk0x2c != -1) {
+			int index = FUN_inline_FindPlayer(g_netSettings->m_racers[i]->m_playerId);
+			if (m_players[index].m_unk0x2c != -1) {
 				unsigned int offset = g_unk0x54a330->m_frameOffset;
-				if (player->m_unk0x2c <= g_unk0x54a330->FUN_004b8570() - offset) {
-					racer->FUN_00449640(2);
-					player->m_unk0x2c = -1;
-					FILL_MEMORY(player, 0, 0x334, fill);
-					player->m_id = -1;
-					player->m_unk0x28 = 0;
-					player->m_unk0x2c = -1;
+				if (m_players[index].m_unk0x2c <= g_unk0x54a330->FUN_004b8570() - offset) {
+					g_netSettings->m_racers[i]->FUN_00449640(2);
+					m_players[index].m_unk0x2c = -1;
+					FILL_MEMORY(&m_players[index], 0, 0x334, fill);
+					m_players[index].m_id = -1;
+					m_players[index].m_unk0x28 = 0;
+					m_players[index].m_unk0x2c = -1;
 				}
 			}
 		}
@@ -248,14 +246,7 @@ void cNetSession::FUN_00493c40(float p_time)
 	switch (m_serverState) {
 	case 1: {
 		int id = g_unk0x549fbc->VTable0x60();
-		int index = 0;
-		while (m_players[index].m_id != id) {
-			index++;
-			if (index > 7) {
-				return;
-			}
-		}
-
+		int index = FUN_inline_FindPlayer(id);
 		if (index != -1) {
 			FUN_00494b20();
 			g_unk0x549fbc->VTable0x3c(1);
