@@ -14,7 +14,7 @@ cRandomFloat::cRandomFloat()
 	m_scale = 1.0f;
 	m_mask = 0x7fffff;
 	m_seed = 0;
-	m_seed = ((cUnk0x54a330RandomView*) g_unk0x54a330)->FUN_004b8570();
+	m_seed = g_unk0x54a330->FUN_004b8570();
 }
 
 // FUNCTION: LEGORACERS2 0x4b9980
@@ -23,7 +23,7 @@ cRandomInt::cRandomInt()
 	m_mul = 0x19660d;
 	m_add = 0x3c6ef35f;
 	m_seed = 0;
-	m_seed = ((cUnk0x54a330RandomView*) g_unk0x54a330)->FUN_004b8570();
+	m_seed = g_unk0x54a330->FUN_004b8570();
 }
 
 // FUNCTION: LEGORACERS2 0x4b99b0

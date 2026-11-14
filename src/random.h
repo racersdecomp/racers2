@@ -1,6 +1,7 @@
 #ifndef RANDOM_H
 #define RANDOM_H
 
+#include "controller.h"
 #include "stubs.h"
 
 // Unit 0x4b9920 - 0x4b9a10: linear congruential random number generators (multiplier 0x19660d,
@@ -48,10 +49,5 @@ public:
 
 cRandom* FUN_004b99b0();
 
-// g_unk0x54a330 as this unit uses it.
-class cUnk0x54a330RandomView {
-public:
-	unsigned int FUN_004b8570(); // seed (a time value?)
-};
 
 #endif // RANDOM_H

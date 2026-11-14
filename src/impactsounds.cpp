@@ -1,0 +1,92 @@
+#include "impactsounds.h"
+
+#include "gamestatics.h"
+
+#include <stdio.h>
+
+// Static initialisers: 0x43c930/0x43c940 (2 pi, maths.h), 0x43c950/0x43c960, 0x43c970/0x43c980,
+// 0x43c9a0/0x43c9b0 (gamestatics.h).
+
+// GLOBAL: LEGORACERS2 0x531118
+const float g_minImpactSpeed = 5.0f;
+
+// GLOBAL: LEGORACERS2 0x53111c
+const float g_maxImpactSpeed = 40.0f;
+
+// FUNCTION: LEGORACERS2 0x43c9d0
+cImpactSounds::cImpactSounds(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_count(0)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x43ca00
+int cImpactSounds::VTable0x50()
+{
+	return sizeof(*this);
+}
+
+// FUNCTION: LEGORACERS2 0x43ca10
+void cImpactSounds::FUN_004a2f10()
+{
+	if (!(m_flags & 0x800000)) {
+		m_count = 14;
+		cSoundManagerBase* sound = FUN_004af2f0(1);
+
+		for (int i = 0; i < m_count; i++) {
+			char name[16] = "Colxx";
+			char path[0x80];
+			name[3] = '0' + (i + 1) / 10;
+			name[4] = '0' + (i + 1) % 10;
+			sprintf(path, "Game Data\\Sounds\\impacts\\%s.vag", name);
+
+			sFileName file(path);
+			sName24 sample(name);
+			sSoundDesc desc(m_name, sample, file);
+			sound->VTable0x34(&desc, this, 0);
+
+			sName24 voiceName(name);
+			m_voices[i] = sound->VTable0x44(this, &voiceName);
+			m_voices[i]->VTable0x18(0.9f, 0.9f);
+			m_voices[i]->VTable0x1c(1.0f);
+			m_voices[i]->VTable0x08(0x1c0);
+		}
+	}
+
+	cObject::FUN_004a2f10();
+}
+
+// FUNCTION: LEGORACERS2 0x43cc80
+void cImpactSounds::FUN_004a2fe0()
+{
+	cObject::FUN_004a2fe0();
+
+	cSoundManagerBase* sound = FUN_004af2f0(1);
+	for (int i = m_count - 1; i >= 0; i--) {
+		sound->VTable0x3c(m_voices[i]);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x43ccc0
+void cImpactSounds::FUN_0043ccc0(int p_index, const sVec3* p_pos, float p_speed)
+{
+	if (p_index > 0 && p_index <= m_count) {
+		float volume = FUN_0043cd30(p_speed);
+		if (volume >= 0.001f) {
+			p_index--;
+			FUN_004af2f0(1);
+			m_voices[p_index]->VTable0x20(p_pos->m_x, p_pos->m_y, p_pos->m_z);
+			m_voices[p_index]->VTable0x18(volume, volume);
+			m_voices[p_index]->VTable0x34();
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x43cd30
+float cImpactSounds::FUN_0043cd30(float p_speed)
+{
+	float t = (p_speed - g_minImpactSpeed) / (g_maxImpactSpeed - g_minImpactSpeed);
+	if (t > 1.0f) {
+		t = 1.0f;
+	}
+
+	return t;
+}

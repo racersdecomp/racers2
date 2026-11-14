@@ -1,6 +1,8 @@
 #include "objectlist.h"
 
 #include "collision.h"
+#include "modelinstance.h"
+#include "pausemode.h"
 #include "memmanager.h"
 
 // GLOBAL: LEGORACERS2 0x578b68
@@ -104,10 +106,11 @@ void cObject::FUN_004a2f10()
 		m_unk0x54->VTable0x40();
 	}
 
-	sUnk0x48Inner* inner;
+	cModel* inner;
 	if (m_unk0x48 && m_unk0x54 && (inner = m_unk0x48->m_unk0x08) != 0) {
 		if (first) {
-			m_unk0x54->m_unk0x08 = FUN_004b9810(inner->m_unk0x40, m_unk0x54);
+			int handle = FUN_004b9810((int) inner->m_unk0x40, m_unk0x54);
+			m_unk0x54->m_unk0x08 = handle;
 		}
 
 		if (inner->m_unk0x40) {
@@ -388,7 +391,7 @@ void cObjectList::FUN_004a35f0()
 	for (i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];
 		if (object->VTable0x14()) {
-			unsigned int flags = object->m_flags;
+			unsigned int& flags = object->m_flags;
 			int ok = 1;
 			if (flags & 1) {
 				ok = 0;
@@ -440,7 +443,8 @@ void cObjectList::FUN_004a3710()
 		}
 
 		if (count != g_objectCount) {
-			for (int j = 0; j <= (int) (count - g_objectCount); j++) {
+			int diff = count - g_objectCount;
+			for (int j = 0; j <= diff; j++) {
 				if (i - j < g_objectCount && g_objectList[i - j] == object) {
 					i -= j;
 					break;
@@ -491,7 +495,7 @@ int cFrameTimer::FUN_004a3840(float* p_dt)
 {
 	unsigned int sec;
 	unsigned int usec;
-	char unk[8];
+	unsigned int ticks;
 	int late = 0;
 	int behind = 0;
 
@@ -500,7 +504,7 @@ int cFrameTimer::FUN_004a3840(float* p_dt)
 		return 0;
 	}
 
-	g_unk0x54a330->FUN_004b8520(&sec, &usec, unk);
+	g_unk0x54a330->FUN_004b8520(&sec, &usec, &ticks);
 
 	if (FUN_0049a760()->VTable0x14()) {
 		g_unk0x578c10 ^= 1;
@@ -581,14 +585,13 @@ void FUN_004a3aa0()
 		list = cObjectList::FUN_004a2dd0();
 	}
 
-	// GLOBAL: LEGORACERS2 0x6ff520
-	static cFrameTimer g_frameTimer;
+	cFrameTimer* frameTimer = FUN_inline_GetFrameTimer();
 
 	FUN_004e7b10();
 
-	while (g_frameTimer.FUN_004a3840(&dt)) {
+	while (frameTimer->FUN_004a3840(&dt)) {
 		int handle = FUN_004e71c0(sName24("Move All Time"));
-		list->FUN_004e7ae0((int*) &g_frameTimer.m_ticks);
+		list->FUN_004e7ae0((int*) &frameTimer->m_ticks);
 
 		if (g_objectListsValid != 1) {
 			list->FUN_004a34a0();
@@ -605,12 +608,12 @@ void FUN_004a3aa0()
 			list->FUN_004a3580();
 		}
 
-		g_frameTimer.m_ticks++;
+		frameTimer->m_ticks++;
 		FUN_004e77f0(handle);
 	}
 
 	int handle = FUN_004e71c0(sName24("Update Sound Time"));
-	FUN_004af2f0(1)->VTable0x1c(g_frameTimer.m_ticks);
+	FUN_004af2f0(1)->VTable0x1c(frameTimer->m_ticks);
 	FUN_004e77f0(handle);
 	g_unk0x679f88.FUN_004bb850();
 

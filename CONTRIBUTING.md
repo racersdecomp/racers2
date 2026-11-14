@@ -173,3 +173,71 @@ whole tree to yourself, so the "Working in parallel" restrictions do not apply:
   source with its flags (`/GX`) rather than reconstructing it.
 - A binary search that jumps to a "found" block placed after `return 0` comes from
   `if (c < 0) ... else if (c != 0) ... else return x;` inside a do-while.
+- Loop test kept at the top: make the loop body the *then* branch and the exit the *else*:
+  `while (1) { if (cond) { ... } else { break; } }`, or
+  `do { if (size < units) { advance; } else { return x; } } while (...)`. VC6 duplicates the test at
+  the bottom when the loop's first statement is an exit (`if (found) break; advance;`).
+- Identical code written in each branch of an if/else (the compiler merges the copies) is register-
+  allocated before the merge; writing the shared tail once after the if/else gives other registers.
+- A counted loop that keeps a dead pointer increment: body `if (*p) p++; else p++;`.
+- Spilled locals in the function's own parameter slots: assign to the parameters. Declaration and
+  statement order never change which slot a local gets.
+- Call result stored through a member pointer with swapped eax/ecx: go through a local
+  (`int h = f(...); m_p->m_x = h;`).
+- A value reloaded from memory each time where a copy would be cached: a reference local
+  (`unsigned int& flags = obj->m_flags;`).
+- `mov eax, 0` between a `sub` and its `js`: the loop limit is a named local computed first
+  (`int diff = count - g_count; for (j = 0; j <= diff; j++)`).
+- `if (!A || !B) X else Y` with X as the fall-through: `int ok = A && B; if (!ok) { X } else { Y }`.
+- Source pointer hoisted and stepped by the element size: step it in the `for` header
+  (`for (i = 0; i < n; i++, entry++)`); indexing reloads the member each iteration.
+- VC6 orders the operands of an unparenthesised `a + b + c` / `a * b` chain canonically; explicit
+  parentheses are respected, e.g. `(x*m0) + (y*m1) + (z*m2)` evaluates right to left;
+  `(-a * b) + (c * d)` keeps `fchs` + `faddp`; a comparison emitted as `fld; fld; fcompp` compares
+  against a `(double)` cast operand; `len = 1.0f / len; v *= len;` differs from `v *= 1.0f / len`.
+- A function that writes through `this` and starts `mov eax, ecx` returns `*this`.
+- `while (x == -1) { if (lo > hi) break; ... }` gives a binary search tested at top and bottom.
+- Fields shared with another thread are `volatile` (keeps loads and stores in source order).
+- An `{a, b}` pair copied as one struct gives load/load/store/store; scalar copies are CSE'd.
+- `if (a | b)` (bitwise) compiles to `or; je`.
+- A by-value class argument built in place (`push ecx; mov ecx, esp; call ctor`) is an implicit
+  conversion (`cObject(9, ...)`), not an explicit temporary.
+- Loops that compute the element pointer at the top of each iteration:
+  `for (i ...) { T* v = &m_items[i]; ... }`.
+- A class whose members are only 4-byte aligned next to 8-byte types is under `#pragma pack(4)`.
+- `fabs(x) < 0.01f` uses a double constant holding the float value; `0.01` uses exactly 0.01.
+- reccmp: a comment between `// FUNCTION:` and the definition loses the function; a `// GLOBAL:`
+  takes the last identifier followed by `(`, so keep constructor arguments free of calls.
+
+## Template for a factory-registered game class (confirmed to match the original bytes)
+```cpp
+// header
+class cFoo : public cObject {            // or another engine base, e.g. cPosObject (cObject + m_pos at 0x58)
+public:
+	cFoo(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_x(-1) {}  // INLINE ctor; members in the init list
+	void FUN_004a2f10();                 // slot 4 override: ...; cObject::FUN_004a2f10();
+	void FUN_004a2fe0();                 // slot 7 override: cObject::FUN_004a2fe0(); ...
+	int m_x;
+};
+// VTABLE: LEGORACERS2 0x...
+class cFooFactory : public cObjectFactory {
+public:
+	cFooFactory(const char* p_name) : cObjectFactory(p_name) {}   // inline
+	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);   // the create slot keeps this name
+};
+// .cpp, in address order (maths.h included -> the 2 pi initialiser pair at the unit start)
+// GLOBAL: LEGORACERS2 0x<bss address>
+cFooFactory g_fooFactory("cFoo");          // -> jmp thunk + 26-byte initialiser, no atexit
+// FUNCTION: LEGORACERS2 0x...
+cObject* cFooFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc) { return new cFoo(p_desc); }
+```
+- The class constructor is inline and gets inlined into the create function. Base and member
+  construction go in the init list (body assignments put the vptr stores in the wrong place).
+- cObject's vtable has 20 slots; subclasses add slot 20, a size getter (`return sizeof`-style constant).
+- Description fields after the common head are class-specific; read them through a small params
+  struct overlaid on the description.
+- Cache a global's member pointer in a local before calling through it; a plain `for` loop filling
+  -1 compiles to `or eax,-1; rep stosd` (memset does not match); per-unit `const float` values are
+  loaded, not folded - annotate them `// GLOBAL:` so reccmp resolves them.
+- Bash heredocs in this environment collapse `\` to `\`: check string literals after writing
+  source files that way (prefer the Write/Edit tools for source).

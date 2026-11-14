@@ -38,13 +38,13 @@ public:
 	virtual int VTable0x18(float p_time);        // vtable+0x18; base 0x403900 is xor eax, eax; ret 4
 	virtual void FUN_004a2fe0();                 // vtable+0x1c
 	// Slots 0x20 - 0x4c of the original vtable. Placeholder bodies (inline so that no stub file
-	// needs them); 0x30 is 0x4aa790 and 0x48 is 0x4a30e0 in the original, the rest are shared
+	// needs them), except 0x30 (0x4aa790, objectrender.cpp); 0x48 is 0x4a30e0 in the original, the rest are shared
 	// trivial functions.
 	virtual int VTable0x20() { return 0; }
 	virtual int VTable0x24() { return 0; }
 	virtual void VTable0x28() {}
 	virtual void VTable0x2c() {}
-	virtual void VTable0x30() {}
+	virtual void VTable0x30(); // 0x4aa790 (objectrender.cpp): draw the model instance
 	virtual void VTable0x34(int) {}
 	virtual int VTable0x38() { return 0; }
 	virtual void VTable0x3c(int, int) {}
@@ -60,7 +60,6 @@ public:
 	void FUN_004aa410(char* p_a, float* p_b, float* p_c, int p_d);
 	void FUN_004aa530();
 	int FUN_004aa540();  // objectrender.cpp: visibility test, also sets the fade
-	void FUN_004aa790(); // objectrender.cpp: the original's vtable+0x30 (VTable0x30 above)
 
 	cTypeId m_type;            // 0x04
 	unsigned int m_flags;      // 0x08
@@ -126,6 +125,20 @@ public:
 	unsigned int m_lastUsec; // 0x0c
 	unsigned int m_ticks;    // 0x10
 };
+
+// The frame timer: a function-local static (0x6ff520, guard 0x6ff500) shared by cObjectList's
+// frame function, the pause mode and the movement update, so it lives in an inline accessor.
+inline cFrameTimer* FUN_inline_GetFrameTimer()
+{
+	// The guard of s_frameTimer.
+	// GLOBAL: LEGORACERS2 0x6ff500
+	// ??_B?1??FUN_inline_GetFrameTimer@@YAPAVcFrameTimer@@XZ@51
+
+	// GLOBAL: LEGORACERS2 0x6ff520
+	// ?s_frameTimer@?1??FUN_inline_GetFrameTimer@@YAPAVcFrameTimer@@XZ@4V2@A
+	static cFrameTimer s_frameTimer;
+	return &s_frameTimer;
+}
 
 void FUN_004a3aa0();
 void FUN_004a3ca0();

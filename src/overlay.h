@@ -1,6 +1,7 @@
 #ifndef OVERLAY_H
 #define OVERLAY_H
 
+#include "cameraview.h" // g_unk0x679ef0 (viewport)
 #include "objectlist.h"
 
 #include <stddef.h>
@@ -367,16 +368,9 @@ public:
 	int FUN_004c5110(const wchar_t* p_text, int* p_length, wchar_t** p_out);
 };
 
-// Viewport state (the global at 0x679ef0).
-struct sUnk0x679ef0 {
-	char m_unk0x00[0x1c8];
-	int m_viewport;    // 0x1c8 current viewport, -1 = none
-	int m_unk0x1cc;    // 0x1cc
-};
 
 extern int g_unk0x679b6c;
 extern cLocalisation* g_unk0x679b70;
 extern cUnk0x679b74* g_unk0x679b74;
-extern sUnk0x679ef0* g_unk0x679ef0;
 
 #endif // OVERLAY_H

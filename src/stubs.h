@@ -49,37 +49,41 @@ struct sUnk0x54Flags {
 	unsigned int m_bit1 : 1;
 };
 
-struct sUnk0x48Inner {
-	char m_unk0x00[0x40];
-	int m_unk0x40; // 0x40
-};
+// The model instance (cObject::m_unk0x48): decompiled, see modelinstance.h.
+class cUnk0x48;
 
-class cUnk0x48 {
-public:
-	void FUN_004a9880();
-	void FUN_004a9d90(int);
-	void FUN_004a9ff0(int);
-	void FUN_004aa360(int);
-
-	int m_unk0x00;            // 0x00
-	int m_unk0x04;            // 0x04
-	sUnk0x48Inner* m_unk0x08; // 0x08
-};
-
-// Physical part of an object; cObject::m_unk0x54 points at one.
-// VTABLE: LEGORACERS2 0x531c3c
-class cUnk0x54 {
-public:
-	cUnk0x54(cObject* p_owner, sPlacementDesc* p_desc)
+// Data part of cUnk0x54. Its constructor copies the placement before cUnk0x54's vtable pointer
+// is stored, as the original does (cGeneralStatic's constructor, 0x4a3cd0).
+struct sUnk0x54Data {
+	sUnk0x54Data(cObject* p_owner, sPlacementDesc* p_desc)
 		: m_owner(p_owner), m_unk0x08(0)
 	{
 		m_unk0x0c.m_bit0 = 0;
 		m_rot = p_desc->m_rot;
-		m_unk0x0c.m_bit1 = 0;
 		m_pos = p_desc->m_pos;
 		m_unk0x50 = p_desc->m_unk0x1c;
 		m_unk0x54 = p_desc->m_unk0x20;
 		m_unk0x58 = p_desc->m_unk0x24;
+		m_unk0x0c.m_bit1 = 0;
+	}
+
+	cObject* m_owner;        // 0x04
+	int m_unk0x08;           // 0x08
+	sUnk0x54Flags m_unk0x0c; // 0x0c
+	sQuat m_rot;             // 0x10
+	sVec3 m_pos;             // 0x20
+	sMatrix33 m_matrix;      // 0x2c
+	float m_unk0x50;         // 0x50
+	float m_unk0x54;         // 0x54
+	float m_unk0x58;         // 0x58
+};
+
+// Physical part of an object; cObject::m_unk0x54 points at one.
+// VTABLE: LEGORACERS2 0x531c3c
+class cUnk0x54 : public sUnk0x54Data {
+public:
+	cUnk0x54(cObject* p_owner, sPlacementDesc* p_desc) : sUnk0x54Data(p_owner, p_desc)
+	{
 		m_rot.FUN_004a5310();
 		m_matrix.FUN_004a4d30(&m_rot);
 	}
@@ -105,50 +109,13 @@ public:
 
 	void FUN_004a6bb0(cUnk0x54* p_other, int p_flag);
 	void FUN_004a6c30(int p_flag);
-
-	cObject* m_owner;        // 0x04
-	int m_unk0x08;           // 0x08
-	sUnk0x54Flags m_unk0x0c; // 0x0c
-	sQuat m_rot;             // 0x10
-	sVec3 m_pos;             // 0x20
-	sMatrix33 m_matrix;      // 0x2c
-	float m_unk0x50;         // 0x50
-	float m_unk0x54;         // 0x54
-	float m_unk0x58;         // 0x58
 };
 
-// Returned by FUN_004af2f0 (sound?).
-class cUnk0x4af2f0 {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c(int);
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c();
-	virtual void VTable0x40(cObject* p_object);
-};
+// The sound manager (FUN_004af2f0): decompiled, see soundmanager.h.
+#include "soundmanager.h"
+typedef cSoundManager cUnk0x4af2f0;
 
-cUnk0x4af2f0* FUN_004af2f0(int);
-
-class cUnk0x54a330 {
-public:
-	void FUN_004b7c70(int);
-	void FUN_004b8520(unsigned int* p_sec, unsigned int* p_usec, void* p_unk);
-
-	char m_unk0x00[0x18]; // 0x00
-	int m_unk0x18;        // 0x18 frame counter, set by cObjectList::FUN_004e7ae0
-};
+#include "controller.h" // cUnk0x54a330 (controller manager), decompiled in controller.cpp
 
 class cUnk0x549dfc {
 public:
@@ -159,13 +126,12 @@ public:
 	char m_unk0x00[0x7c];   // 0x00
 	class cBonusSink* m_unk0x7c; // 0x7c
 	class cBonusSink* m_unk0x80; // 0x80
+	char m_unk0x84[0x4d0 - 0x84]; // 0x84
+	int m_unk0x4d0;        // 0x4d0 detail level? (cFlareCircle uses fewer flares below 7)
 };
 
-class cUnk0x679f88 {
-public:
-	void FUN_004bb850();
-};
-
+// The pause mode object g_unk0x679f88: decompiled, see pausemode.h.
+class cUnk0x679f88;
 #include "timer.h" // cTimer, FUN_004b2960 (decompiled in timer.cpp)
 int FUN_004b9810(int p_a, cUnk0x54* p_b);
 void FUN_004b9850(int p_a);

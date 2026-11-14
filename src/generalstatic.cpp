@@ -1,5 +1,7 @@
 #include "generalstatic.h"
 
+#include "modelinstance.h"
+
 // The factory objects "cGeneralStatic" (0x578c18) and "cMergedGeneralStatic" (0x578c38) are built
 // by compiler-generated static initialisers at 0x4a3e10 / 0x4a3e40 (not reproduced here).
 

@@ -1,0 +1,480 @@
+#include "controller.h"
+
+#include "maths.h"
+#include "memmanager.h"
+#include "timer.h"
+
+#include <stddef.h>
+
+// LIBRARY: LEGORACERS2 0x51a038
+// __ftol
+
+// 0x4b7b60 / 0x4b7b70: dynamic initialiser of this unit's copy of g_twoPi (0x679d38, maths.h).
+
+// FUNCTION: LEGORACERS2 0x4b7b80
+cControllerRecord::cControllerRecord(int p_record)
+	: m_valid(1), m_owner(NULL), m_device(0), m_history(NULL), m_numBindings(0)
+{
+	m_unk0x168 = NULL;
+	m_lastFrame = -1;
+	m_record = p_record;
+	m_unk0x174 = p_record == 0;
+	m_unk0x178 = 0;
+
+	if (p_record) {
+		m_history = (sControllerState*) cMemManager::GetInstance()->Alloc(0x10000, "Controller Data");
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4b7c20
+cControllerRecord::~cControllerRecord()
+{
+	if (m_history) {
+		cMemManager* mm = cMemManager::GetInstance();
+		mm->Free(m_history);
+	}
+
+	m_history = NULL;
+}
+
+// FUNCTION: LEGORACERS2 0x4b7c50
+void cUnk0x54a330::FUN_004b7c50(unsigned int p_rate, unsigned int p_ticksPerFrame)
+{
+	m_ticksPerFrame = p_ticksPerFrame;
+	m_rate = p_rate;
+	m_frameOffset = 0;
+	VTable0x00();
+}
+
+// FUNCTION: LEGORACERS2 0x4b7c70
+int cUnk0x54a330::FUN_004b7c70(int p_keep)
+{
+	int token = VTable0x08();
+	while (!token) {
+		token = VTable0x08();
+	}
+
+	m_paused = 0;
+	m_pausedTicks = 0;
+	m_pausedTime.m_sec = 0;
+	m_pausedTime.m_usec = 0;
+	m_unk0x18 = 0;
+
+	int i;
+	for (i = 0; i < m_numRecords; i++) {
+		if (p_keep == 1 || m_records[i]->m_unk0x174 == 1) {
+			m_records[i]->m_record = 0;
+		}
+		else {
+			m_records[i]->m_record = 1;
+		}
+
+		m_records[i]->FUN_00479030();
+		m_records[i]->m_valid = 1;
+	}
+
+	if (p_keep == 0) {
+		m_frame = -1;
+		for (i = 0; i < m_numRecords; i++) {
+			m_records[i]->m_lastFrame = -1;
+		}
+	}
+
+	VTable0x0c(token);
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4b7d40
+void cUnk0x54a330::FUN_004b7d40()
+{
+	VTable0x04();
+
+	for (int i = m_numRecords - 1; i >= 0; i--) {
+		cControllerRecord* record = m_records[i];
+		if (record) {
+			delete record;
+		}
+
+		m_records[i] = NULL;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4b7d80
+void cControllerRecord::FUN_004b7d80(void* p_owner, int p_device, int p_unused)
+{
+	m_owner = p_owner;
+	m_device = p_device;
+}
+
+// FUNCTION: LEGORACERS2 0x4b7da0
+void cControllerRecord::FUN_004b7da0(const sControllerBinding* p_binding)
+{
+	m_bindings[m_numBindings] = *p_binding;
+	m_numBindings++;
+}
+
+// FUNCTION: LEGORACERS2 0x4b7dd0
+cControllerInputDevice* cControllerRecord::FUN_004b7dd0()
+{
+	if (m_numBindings == 0) {
+		return NULL;
+	}
+
+	sControllerBinding* binding = FUN_004b7e30(0);
+	if (m_unk0x168) {
+		return m_unk0x168;
+	}
+
+	switch (binding->m_deviceType) {
+	case 1:
+		return g_unk0x54a330->m_unk0x5c;
+	case 2:
+		return g_unk0x54a330->m_unk0x60;
+	case 3:
+		return g_unk0x549e80->VTable0x10(binding->m_deviceId, 3);
+	}
+
+	return NULL;
+}
+
+// FUNCTION: LEGORACERS2 0x4b7e30
+sControllerBinding* cControllerRecord::FUN_004b7e30(int p_index)
+{
+	return &m_bindings[p_index];
+}
+
+// FUNCTION: LEGORACERS2 0x4b7e40
+sControllerState* cControllerRecord::FUN_004b7e40(unsigned int p_frame)
+{
+	if (p_frame > m_lastFrame) {
+		// GLOBAL: LEGORACERS2 0x679d2c
+		static sControllerState s_none;
+		return &s_none;
+	}
+
+	return &m_history[p_frame & 0x3fff];
+}
+
+// 0x4b7ea0: compiler-generated destructor thunk for s_none, registered with atexit.
+
+// FUNCTION: LEGORACERS2 0x4b7eb0
+sControllerState* cControllerRecord::FUN_004b7eb0()
+{
+	if (m_history == NULL) {
+		return &m_state;
+	}
+
+	// GLOBAL: LEGORACERS2 0x679d40
+	static sControllerState s_none;
+	if (m_lastFrame == -1) {
+		return &s_none;
+	}
+
+	return FUN_004b7e40(m_lastFrame);
+}
+
+// 0x4b7f10: compiler-generated destructor thunk for s_none, registered with atexit.
+
+// FUNCTION: LEGORACERS2 0x4b7f20
+void cControllerRecord::FUN_004b7f20(const sControllerState* p_state, unsigned int p_from, unsigned int p_to)
+{
+	for (; p_from <= p_to; p_from++) {
+		m_history[p_from & 0x3fff] = *p_state;
+	}
+
+	if (p_to >= 0x4000) {
+		m_valid = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4b7f60
+cControllerRecord* cUnk0x54a330::FUN_004b7f60(void* p_owner, int p_device, int p_create, int p_record)
+{
+	int i;
+	for (i = 0; i < m_numRecords; i++) {
+		if (m_records[i]->m_owner == p_owner && m_records[i]->m_device == p_device) {
+			return m_records[i];
+		}
+	}
+
+	if (!p_create) {
+		return NULL;
+	}
+
+	if (i >= 12) {
+		return m_records[0];
+	}
+
+	m_records[m_numRecords] = new cControllerRecord(p_record);
+	m_records[m_numRecords]->FUN_004b7d80(p_owner, p_device, 0);
+	return m_records[m_numRecords++];
+}
+
+// FUNCTION: LEGORACERS2 0x4b8010
+void cUnk0x54a330::FUN_004b8010(void* p_owner, void* p_newOwner, int p_device, int p_newDevice)
+{
+	FUN_004b7f60(p_owner, p_device, 0, 1)->FUN_004b7d80(p_newOwner, p_newDevice, 1);
+}
+
+// FUNCTION: LEGORACERS2 0x4b8040
+void cUnk0x54a330::FUN_004b8040(void* p_owner, int p_device, int p_record, int p_defaults)
+{
+	FUN_004b7f60(p_owner, p_device, 1, p_record)->m_unk0x168 = NULL;
+
+	if (p_defaults) {
+		sControllerBinding buttons[12];
+		sControllerBinding axes[2];
+		int i;
+
+		if (g_unk0x549e80->VTable0x10(p_device, 3)) {
+			for (i = 0; i < 2; i++) {
+				axes[i].m_target = 0;
+				axes[i].m_targetIndex = i & 1;
+				axes[i].m_deviceType = 3;
+				axes[i].m_deviceId = p_device;
+				axes[i].m_inputType = 0;
+				axes[i].m_inputIndex = i & 1;
+			}
+
+			for (i = 0; i < 12; i++) {
+				buttons[i].m_target = 3;
+				buttons[i].m_targetIndex = i;
+				buttons[i].m_deviceType = 3;
+				buttons[i].m_deviceId = p_device;
+				buttons[i].m_inputType = 6;
+				buttons[i].m_inputIndex = i;
+			}
+		}
+		else {
+			unsigned char keys[14] = {0x2c, 0x2d, 0x27, 0x28, 0x34, 2, 3, 4};
+
+			for (i = 0; i < 2; i++) {
+				axes[i].m_target = (i & 1) ? 2 : 1;
+				axes[i].m_targetIndex = 0;
+				axes[i].m_deviceType = 1;
+				axes[i].m_deviceId = 0;
+				axes[i].m_inputType = 6;
+				axes[i].m_inputIndex = keys[i];
+			}
+
+			for (i = 0; i < 12; i++) {
+				buttons[i].m_target = 3;
+				buttons[i].m_targetIndex = i;
+				buttons[i].m_deviceType = 1;
+				buttons[i].m_deviceId = 0;
+				buttons[i].m_inputType = 6;
+				buttons[i].m_inputIndex = keys[i + 2];
+			}
+		}
+
+		for (i = 0; i < 2; i++) {
+			FUN_004b8220(p_owner, p_device, &axes[i]);
+		}
+
+		for (i = 0; i < 12; i++) {
+			FUN_004b8220(p_owner, p_device, &buttons[i]);
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4b8220
+void cUnk0x54a330::FUN_004b8220(void* p_owner, int p_device, const sControllerBinding* p_binding)
+{
+	FUN_004b7f60(p_owner, p_device, 0, 1)->FUN_004b7da0(p_binding);
+}
+
+// FUNCTION: LEGORACERS2 0x4b8250
+void cUnk0x54a330::FUN_004b8250(void* p_owner, sControllerState* p_state, int p_device, int p_live)
+{
+	// GLOBAL: LEGORACERS2 0x679d34
+	static sControllerState s_none;
+
+	unsigned int frame = m_unk0x18 / m_ticksPerFrame;
+	cControllerRecord* record = FUN_004b7f60(p_owner, p_device, 0, 1);
+	*p_state = s_none;
+
+	if (record) {
+		if (record->m_unk0x178 && frame > m_frameOffset && g_unk0x549fbc->VTable0x80() &&
+			!g_unk0x549fbc->VTable0x78(record, frame - m_frameOffset)) {
+			g_unk0x549fbc->VTable0x7c(record, frame - m_frameOffset);
+		}
+
+		if (m_paused == 1 || record->m_unk0x174 == 1 || p_live == 1) {
+			FUN_004b85a0(1);
+			*p_state = record->m_state;
+		}
+		else {
+			if (record->m_unk0x178 == 0) {
+				while (frame > m_frame || m_frame == -1) {
+					if (record->m_record != 1) {
+						return;
+					}
+
+					FUN_004b85a0(0);
+				}
+			}
+
+			if (record->m_record == 1) {
+				if (g_unk0x549fbc->VTable0x80() && record->m_unk0x178 == 0) {
+					sControllerState state = *record->FUN_004b7e40(frame);
+					g_unk0x549fbc->VTable0x70(record, &state, frame);
+				}
+
+				if (frame < m_frameOffset) {
+					*p_state = s_none;
+				}
+				else {
+					*p_state = *record->FUN_004b7e40(frame - m_frameOffset);
+				}
+			}
+			else {
+				*p_state = *record->FUN_004b7e40(frame);
+			}
+		}
+	}
+
+	if (m_unk0x68 == 1) {
+		float axis = p_state->m_axis[0] * (-1.0f / 127.0f);
+		if (axis < -1.0f) {
+			axis = -1.0f;
+		}
+		else if (axis > 1.0f) {
+			axis = 1.0f;
+		}
+
+		p_state->m_axis[0] = axis * 127.0f;
+	}
+}
+
+// 0x4b8450: compiler-generated destructor thunk for s_none, registered with atexit.
+
+// FUNCTION: LEGORACERS2 0x4b8460
+void cUnk0x54a330::FUN_004b8460(sControllerTime* p_time)
+{
+	cTimer* timer = FUN_004b2960();
+	timer->VTable0x0c(&p_time->m_real.m_sec, &p_time->m_real.m_usec);
+	p_time->m_ticks = p_time->m_real.m_usec * m_rate / 1000000 + p_time->m_real.m_sec * m_rate;
+
+	if (m_paused == 1) {
+		p_time->m_game.m_sec = m_pauseTime.m_game.m_sec;
+		p_time->m_game.m_usec = m_pauseTime.m_game.m_usec;
+		p_time->m_gameTicks = m_pauseTime.m_gameTicks;
+		return;
+	}
+
+	p_time->m_game = p_time->m_real;
+	p_time->m_game.m_usec -= m_pausedTime.m_usec;
+	while (p_time->m_game.m_usec & 0x80000000) {
+		p_time->m_game.m_usec += 1000000;
+		p_time->m_game.m_sec--;
+	}
+
+	p_time->m_game.m_sec -= m_pausedTime.m_sec;
+	p_time->m_gameTicks = p_time->m_ticks;
+	p_time->m_gameTicks -= m_pausedTicks;
+}
+
+// FUNCTION: LEGORACERS2 0x4b8520
+void cUnk0x54a330::FUN_004b8520(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks)
+{
+	sControllerTime time;
+	time.m_real.m_sec = 0;
+	time.m_real.m_usec = 0;
+	time.m_game.m_sec = 0;
+	time.m_game.m_usec = 0;
+	time.m_ticks = 0;
+	time.m_gameTicks = 0;
+	FUN_004b8460(&time);
+	*p_sec = time.m_game.m_sec;
+	*p_usec = time.m_game.m_usec;
+	*p_ticks = time.m_gameTicks;
+}
+
+// FUNCTION: LEGORACERS2 0x4b8570
+unsigned int cUnk0x54a330::FUN_004b8570()
+{
+	unsigned int ticks;
+	unsigned int usec;
+	unsigned int sec;
+	FUN_004b8520(&sec, &usec, &ticks);
+	return ticks / m_ticksPerFrame + 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4b85a0
+int cUnk0x54a330::FUN_004b85a0(int p_force)
+{
+	int token = VTable0x08();
+	if (!token) {
+		return 0;
+	}
+
+	unsigned int frame = FUN_004b8570();
+	int newFrames;
+	int count;
+	unsigned int first;
+	unsigned int last;
+
+	if (frame > m_frame || m_frame == -1) {
+		newFrames = 1;
+		last = frame;
+		if (m_frame == -1) {
+			first = 0;
+		}
+		else {
+			first = m_frame + 1;
+		}
+
+		count = frame - first + 1;
+	}
+	else {
+		count = 0;
+		newFrames = 0;
+	}
+
+	m_frame = frame;
+
+	int i;
+	if (newFrames | p_force) {
+		m_unk0x5c = g_unk0x549e80->VTable0x10(0, 1);
+		m_unk0x60 = g_unk0x549e80->VTable0x10(0, 2);
+		g_unk0x549e80->VTable0x0c();
+
+		for (i = 0; i < m_numRecords; i++) {
+			cControllerRecord* record = m_records[i];
+			if (record->m_unk0x178 == 0) {
+				record->m_state.Clear();
+				FUN_004b86f0(record, count);
+			}
+		}
+	}
+
+	if (newFrames == 1) {
+		for (i = 0; i < m_numRecords; i++) {
+			cControllerRecord* record = m_records[i];
+			if (record->m_record == 1 && record->m_unk0x174 == 0 && record->m_unk0x178 == 0) {
+				record->FUN_004b7f20(&record->m_state, first, last);
+			}
+		}
+	}
+
+	VTable0x0c(token);
+	return newFrames;
+}
+
+// Samples p_record's bindings into p_record->m_state (2061 bytes, not decompiled yet). Behaviour from
+// the disassembly: returns 0 if m_unk0x178 is set; otherwise starts from the latest recorded axes
+// (FUN_004b7eb0, * 1/127), uses m_unk0x20 * p_frames as the key ramp step and m_unk0x24 * p_frames
+// as the return step, snaps instead of ramping when the record is live (m_unk0x174) or
+// g_unk0x54a330->m_paused is set. For each binding it finds the device (m_unk0x168, else by
+// m_deviceType) and switches on m_inputType: 0 - 5 read the analogue value (device vtable +0x0c;
+// 1 / 2 are the negative / positive halves, 3 - 5 variants with abs / sign checks), 6 - 7 the
+// digital value (vtable +0x08). Target 0 writes the axis directly (clamped to -1..1), targets 1 / 2
+// ramp the axis towards -1 / +1, targets 3 / 4 set or clear button bit m_targetIndex (bits 0 - 7 in
+// m_buttonsLo, 8 - 15 in m_buttonsHi) against a 0.5 threshold. Axes without input return to centre
+// (m_unk0x28 == 1: by the return step, == 2: halved), then are stored as (char) (value * 127).
+// Recording records copy the manager's m_frame into m_lastFrame. Returns 1.
+// STUB: LEGORACERS2 0x4b86f0
+int cUnk0x54a330::FUN_004b86f0(cControllerRecord* p_record, int p_frames)
+{
+	return 0;
+}
