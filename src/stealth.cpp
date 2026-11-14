@@ -40,7 +40,7 @@ extern sName24 g_unk0x577030;
 float g_unk0x548dfc = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x576908
-sName24 g_unk0x576908("noname");
+sName24 g_unk0x576908 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x5766dc
 float g_unk0x5766dc = g_unk0x52f2d0 / g_unk0x548dfc;

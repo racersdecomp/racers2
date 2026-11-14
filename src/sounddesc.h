@@ -23,6 +23,21 @@ struct sWeaponSoundDesc {
 		m_unk0xb0 = sName24("Empty");
 	}
 
+	// The same with the strings: keeps the arguments of a GLOBAL-annotated definition call-free.
+	sWeaponSoundDesc(const char* p_ownerName, const char* p_name, const char* p_file)
+		: m_ownerName(p_ownerName), m_name(p_name), m_file(p_file), m_volume(1.0f), m_pan(1.0f), m_pitch(1.0f),
+		  m_unk0xd4(0), m_unk0xd8(1), m_unk0xdc(1), m_priority(5), m_unk0xe4(30.0f), m_unk0xe8(150.0f), m_unk0xec(0),
+		  m_unk0xf0(0), m_unk0xf4(0), m_unk0xf8(0), m_unk0x114(0)
+	{
+		m_unk0xfc[0] = 0;
+		m_unk0xfc[1] = 0;
+		m_unk0xfc[2] = 0;
+		m_unk0xfc[3] = 0;
+		m_unk0xfc[4] = 0;
+		m_unk0xfc[5] = 0;
+		m_unk0xb0 = sName24("Empty");
+	}
+
 	sName24 m_ownerName;     // 0x00
 	sName24 m_name;          // 0x18
 	sFileName m_file;        // 0x30

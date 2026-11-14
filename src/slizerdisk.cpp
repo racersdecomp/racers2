@@ -24,7 +24,7 @@ const float g_unk0x533bdc = 5.0f;
 const float g_unk0x533bb4 = 0.0125f;
 
 // GLOBAL: LEGORACERS2 0x576340
-sName24 g_unk0x576340("noname");
+sName24 g_unk0x576340 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x5760f0
 float g_unk0x5760f0 = g_unk0x52f2d0 / g_unk0x548c74;
@@ -57,20 +57,16 @@ cSlizerDisk::cSlizerDisk(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 }
 
 // GLOBAL: LEGORACERS2 0x576228
-sWeaponSoundDesc g_unk0x576228(
-	sName24("noname"), sName24("SL_FLY"), sFileName("game data\\sounds\\weapons\\loops\\slfly.vag"));
+sWeaponSoundDesc g_unk0x576228 = sWeaponSoundDesc("noname", "SL_FLY", "game data\\sounds\\weapons\\loops\\slfly.vag");
 
 // GLOBAL: LEGORACERS2 0x576370
-sWeaponSoundDesc g_unk0x576370(
-	sName24("noname"), sName24("SL_BOUNCE"), sFileName("game data\\sounds\\weapons\\slbounce.vag"));
+sWeaponSoundDesc g_unk0x576370 = sWeaponSoundDesc("noname", "SL_BOUNCE", "game data\\sounds\\weapons\\slbounce.vag");
 
 // GLOBAL: LEGORACERS2 0x5760f8
-sWeaponSoundDesc g_unk0x5760f8(
-	sName24("noname"), sName24("SL_FIRE"), sFileName("game data\\sounds\\weapons\\slfire.vag"));
+sWeaponSoundDesc g_unk0x5760f8 = sWeaponSoundDesc("noname", "SL_FIRE", "game data\\sounds\\weapons\\slfire.vag");
 
 // GLOBAL: LEGORACERS2 0x576580
-sWeaponSoundDesc g_unk0x576580(
-	sName24("noname"), sName24("SL_EXPLODE"), sFileName("game data\\sounds\\weapons\\slhit.vag"));
+sWeaponSoundDesc g_unk0x576580 = sWeaponSoundDesc("noname", "SL_EXPLODE", "game data\\sounds\\weapons\\slhit.vag");
 
 // FUNCTION: LEGORACERS2 0x48b8c0
 int cSlizerDisk::VTable0x50()
@@ -142,23 +138,22 @@ float cSlizerDisk::FUN_0048bee0()
 // FUNCTION: LEGORACERS2 0x48c880
 void cSlizerDiskBody::FUN_0048c880(sContact* p_contact, int p_unused)
 {
+#define DISK ((cSlizerDisk*) ((char*) this - 0x58))
 	if (m_unk0x12c == 4) {
-		cSlizerDisk* disk = (cSlizerDisk*) ((char*) this - 0x58);
 		cObject* other = p_contact->m_unk0x28->m_unk0x04;
-		if (other == disk) {
+		if (other == DISK) {
 			other = p_contact->m_unk0x2c->m_unk0x04;
 		}
-		other->VTable0x3c((int) &g_unk0x577048, (int) disk);
+		other->VTable0x3c((int) &g_unk0x577048, (int) DISK);
 		if (m_unk0x12c == 4) {
-			int count = disk->m_unk0x1d8 + 1;
-			disk->m_unk0x1d8 = count;
-			if (count == 0x32) {
-				disk->VTable0x60();
-				return;
+			if (++m_unk0x180 == 0x32) {
+				DISK->VTable0x60();
+			} else {
+				m_unk0x2c58->VTable0x34();
 			}
-			disk->m_unk0x2cb0->VTable0x34();
 		}
 	}
+#undef DISK
 }
 
 // FUNCTION: LEGORACERS2 0x48c8f0
@@ -189,4 +184,18 @@ void cSlizerDisk::FUN_0048ca20()
 void cSlizerDisk::FUN_0048d3e0()
 {
 	FUN_004af2f0(1)->VTable0x40(this);
+}
+
+// FUNCTION: LEGORACERS2 0x48d310
+void cSlizerDisk::FUN_0048d310()
+{
+	cUnk0x4af2f0* sm = FUN_004af2f0(1);
+	sm->VTable0x34((sSoundDesc*) &g_unk0x576228, this, 0);
+	sm->VTable0x34((sSoundDesc*) &g_unk0x576370, this, 0);
+	sm->VTable0x34((sSoundDesc*) &g_unk0x5760f8, this, 0);
+	sm->VTable0x34((sSoundDesc*) &g_unk0x576580, this, 0);
+	m_unk0x2cac = sm->VTable0x44(this, &sName24("SL_FLY"));
+	m_unk0x2cb0 = sm->VTable0x44(this, &sName24("SL_BOUNCE"));
+	m_unk0x2ca8 = sm->VTable0x44(this, &sName24("SL_FIRE"));
+	m_unk0x2cb4 = sm->VTable0x44(this, &sName24("SL_EXPLODE"));
 }

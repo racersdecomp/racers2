@@ -83,6 +83,8 @@ public:
 	int FUN_0048d6c0(sContact* p_contact); // collision callback
 };
 
+class cSlizerDisk;
+
 // Body-side view of a cSlizerDisk (this = the cMobileBody part, object + 0x58): 0x48c8f0 and
 // 0x48c880 are slots 13 and 15 of the cMobileBody vtable 0x533be4.
 class cSlizerDiskBody : public cMobileBody {
@@ -91,8 +93,14 @@ public:
 	void FUN_0048c880(sContact* p_contact, int p_unused);
 	int FUN_0048c8f0(int p_unused);
 
-	int m_unk0x128; // 0x128 (object + 0x180) weapon kind
-	int m_unk0x12c; // 0x12c (object + 0x184) state
+	inline cSlizerDisk* FUN_inline_Disk(); // the object this body belongs to (this - 0x58)
+
+	int m_unk0x128;                    // 0x128 (object + 0x180) weapon kind
+	int m_unk0x12c;                    // 0x12c (object + 0x184) state
+	char m_unk0x130[0x180 - 0x130];
+	int m_unk0x180;                    // 0x180 (object + 0x1d8) bounce count
+	char m_unk0x184[0x2c58 - 0x184];
+	cSoundVoice* m_unk0x2c58;          // 0x2c58 (object + 0x2cb0) "SL_BOUNCE"
 };
 
 // One of the 0x40 recorded positions of the disk's trail (0x38 bytes).
@@ -151,5 +159,10 @@ public:
 	cSoundVoice* m_unk0x2cb0;      // 0x2cb0 "SL_BOUNCE"
 	cSoundVoice* m_unk0x2cb4;      // 0x2cb4 "SL_EXPLODE"
 };
+
+inline cSlizerDisk* cSlizerDiskBody::FUN_inline_Disk()
+{
+	return (cSlizerDisk*) ((char*) this - 0x58);
+}
 
 #endif // SLIZERDISK_H
