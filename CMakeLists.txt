@@ -22,10 +22,15 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 set(DX8SDK_DIR "${CMAKE_SOURCE_DIR}/tools/dx8sdk" CACHE PATH "DirectX 8.0 SDK root")
 
-add_executable(lr2 WIN32
-  src/main.cpp
-  src/unpack.cpp
-)
+# LR2_ONLY lets a build directory compile a subset of the sources (semicolon-separated,
+# relative to the repo root) so work on one file is not blocked by another.
+set(LR2_ONLY "" CACHE STRING "Subset of source files to build; empty builds everything")
+if(LR2_ONLY)
+  set(LR2_SOURCES ${LR2_ONLY})
+else()
+  file(GLOB LR2_SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.c)
+endif()
+add_executable(lr2 WIN32 ${LR2_SOURCES})
 set_target_properties(lr2 PROPERTIES OUTPUT_NAME "LEGORacers2")
 target_include_directories(lr2 PRIVATE src "${DX8SDK_DIR}/include")
 target_link_directories(lr2 PRIVATE "${DX8SDK_DIR}/lib")

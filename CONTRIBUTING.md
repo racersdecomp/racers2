@@ -1,0 +1,43 @@
+# Working on the decompilation
+
+The goal is C++ that compiles, with Visual C++ 6.0, to the same machine code as the original
+`LEGO Racers 2.exe` (image base 0x400000, file offset == RVA). Progress is measured by
+[reccmp](https://github.com/isledecomp/reccmp).
+
+## Local layout (git-ignored, must exist locally)
+
+- `iso/install/LEGO Racers 2.exe` - the original binary
+- `ghidra_out/decomp.c` - raw Ghidra decompilation of every function, each preceded by
+  `// ===== FUNCTION <addr> <name> size=<n> =====`; `ghidra_out/functions.csv` - function table
+- `notes/exe_strings.txt` - `<file offset> <string>` for every string in the exe (VA = offset + 0x400000)
+- `tools/msvc600` (portable VC6), `tools/dx8sdk` (DirectX 8.0 SDK), `.venv` (reccmp, cmake, capstone)
+- `extracted/` - unpacked game data
+
+## The loop (Git Bash)
+
+```sh
+tools/cmp.sh              # rebuild everything in build/, print reccmp summary
+tools/cmp.sh 0x4e7bb0     # rebuild, print instruction diff for one function
+
+# Private build dir compiling only your files (use this when several people/agents work at once):
+LR2_BUILD=build-foo LR2_ONLY="src/main.cpp;src/foo.cpp" tools/cmp.sh 0x4a2560
+```
+
+`python tools/x86dis.py "iso/install/LEGO Racers 2.exe" func 0x4a2560` disassembles the original
+with string references annotated; `... xref 0x549b7c` finds code referencing an address.
+
+## Conventions
+
+- One `.cpp`/`.h` pair per original compilation unit (best guess); functions in a file must be in
+  ascending address order.
+- Annotate every function: `// FUNCTION: LEGORACERS2 0x4a2560` directly above the definition
+  (`// STUB:` if it is a placeholder that should not be compared). Globals: `// GLOBAL: LEGORACERS2 0x...`.
+- Unknown names: `FUN_004a2560`, globals `g_unk0x549b58`, members `m_unk0x14`. Only use a real name
+  when the binary gives evidence (strings, behaviour that is unambiguous). Engine classes are
+  `c`-prefixed (`cFileCat`), structs `s`-prefixed (`sCompressedChunkInfo`).
+- Parameters are `p_name`, members `m_name`, tabs for indentation, no modernisation or bug fixes.
+- The original was built without RTTI, with exceptions enabled (/GX), /O2, static multithreaded CRT.
+- The compiler in `tools/msvc600` is VC6 build 8168; the game used a later service pack. If a diff
+  looks like a pure register-allocation or scheduling quirk after a few honest attempts, note it and
+  move on rather than contorting the source.
+- Never add original game data, the exe, string dumps or raw Ghidra output to the repo.

@@ -11,7 +11,7 @@
 /tools/jdk-*/
 /ghidra_*.zip
 __pycache__/
-/build/
+/build*/
 reccmp-user.yml
 reccmp-build.yml
 /tools/msvc600/
