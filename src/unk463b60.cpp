@@ -1,0 +1,162 @@
+#include "unk463b60.h"
+
+#include "factoryrefs.h"
+#include "maths.h"
+#include "profile.h"
+
+// Unit 0x463b60 - 0x4654b0. 0x463b60 / 0x463b70 are the maths.h initialiser; the following
+// 5-byte-thunk + initialiser pairs (0x463b80 ... 0x463ca0) are dynamic initialisers of the globals
+// below.
+
+// GLOBAL: LEGORACERS2 0x570d68
+static sName24 g_unk0x570d68("noname");
+
+// GLOBAL: LEGORACERS2 0x545b3c
+static const float k_unk0x545b3c = 0.5f;
+
+// GLOBAL: LEGORACERS2 0x532720
+static const float k_unk0x532720 = 0.25f;
+
+// GLOBAL: LEGORACERS2 0x532730
+static const float k_unk0x532730 = 0.9f;
+
+// GLOBAL: LEGORACERS2 0x570cf0
+static float g_unk0x570cf0 = 1.0f / k_unk0x545b3c;
+
+// GLOBAL: LEGORACERS2 0x570cf4
+static float g_unk0x570cf4 = 1.0f / k_unk0x532720;
+
+// GLOBAL: LEGORACERS2 0x570d80
+static float g_unk0x570d80 = k_unk0x532730 - 0.05f;
+
+// GLOBAL: LEGORACERS2 0x570d00
+static sUnk0x44e420Desc g_unk0x570d00(0, 5, 0, 0, 0, &g_unk0x570d68);
+
+// GLOBAL: LEGORACERS2 0x570cf8
+static sColor g_unk0x570cf8(0x96, 0x96, 0x96, 0xff);
+
+// FUNCTION: LEGORACERS2 0x463ec0
+cCharBuilder::cCharBuilder()
+	: m_unk0x00(-1), m_unk0x410(0x28)
+{
+	m_unk0x2720 = -1;
+	m_unk0x2728 = -1;
+	m_unk0x2730 = -1;
+	m_unk0x2798 = 0;
+	m_unk0x279c = 0;
+	m_unk0x27a0 = 0;
+	m_unk0x27a4 = 0;
+	m_unk0x273c[0] = -1;
+	m_unk0x273c[1] = -1;
+}
+
+// FUNCTION: LEGORACERS2 0x463f20
+cCharBuilder::~cCharBuilder()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x464700
+void cCharBuilder::FUN_00464700()
+{
+	m_unk0x00 = -1;
+	cUnk0x554490* g = g_unk0x554490;
+	if (!g->m_unk0x5c) {
+		g->FUN_00460050(0);
+	}
+	m_unk0x0c.FUN_004608d0();
+	m_unk0x410.FUN_00460f10();
+	FUN_00464a60();
+	FUN_00464bb0();
+	FUN_00464d30();
+	m_unk0x275c->FUN_004b2e20(0);
+	m_unk0x2760->FUN_004b2e20(0);
+	m_unk0x2774->FUN_004b3b10(-1, 0, 0);
+	m_unk0x2778->FUN_004b3b10(-1, 0, 0);
+	m_unk0x277c->FUN_004b3b10(-1, 0, 0);
+	m_unk0x2780->FUN_004b3b10(-1, 0, 0);
+	m_unk0x2784->FUN_004b3b10(-1, 0, 0);
+	m_unk0x00 = -1;
+}
+
+// FUNCTION: LEGORACERS2 0x4647c0
+void cCharBuilder::FUN_004647c0()
+{
+	m_unk0x2784->FUN_004b3920();
+	m_unk0x2780->FUN_004b3920();
+	m_unk0x277c->FUN_004b3920();
+	m_unk0x2778->FUN_004b3920();
+	m_unk0x2774->FUN_004b3920();
+	m_unk0x0c.FUN_00460900();
+	m_unk0x410.FUN_004612a0();
+	m_unk0x275c->FUN_004b2e00();
+	m_unk0x2760->FUN_004b2e00();
+	((cUnk0x549dfcB*) g_unk0x549dfc)->FUN_004c0ee0(m_unk0x276c, 1);
+}
+
+// FUNCTION: LEGORACERS2 0x464840
+void cCharBuilder::FUN_00464840()
+{
+	m_unk0x410.FUN_00460a60();
+	int i;
+	sUnk0x544b98* a = g_unk0x544b98;
+	for (i = 0; i < g_unk0x544be8; i++, a++) {
+		m_unk0x410.FUN_00460b10(a);
+	}
+	sUnk0x544bf0* b = g_unk0x544bf0;
+	for (i = 0; i < g_unk0x5454f8; i++, b++) {
+		m_unk0x410.FUN_00460b60(b, 1);
+	}
+	m_unk0x410.FUN_00461260(m_unk0x08);
+	m_unk0x410.FUN_00460cd0();
+}
+
+// FUNCTION: LEGORACERS2 0x464a60
+void cCharBuilder::FUN_00464a60()
+{
+	if (m_unk0x2720 != -1) {
+		g_unk0x554470->FUN_004291e0(&m_unk0x271c, m_unk0x2720);
+		m_unk0x271c = 0;
+		m_unk0x2720 = -1;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x464bb0
+void cCharBuilder::FUN_00464bb0()
+{
+	int* h = &m_unk0x273c[1];
+	for (int i = 2; i != 0; i--, h--) {
+		if (*h != -1) {
+			void** p = (void**) (h - 2);
+			g_unk0x554470->FUN_00429320(p, *h);
+			*h = -1;
+			*p = 0;
+		}
+	}
+	if (m_unk0x2730 != -1) {
+		g_unk0x554470->FUN_00429280(&m_unk0x272c, m_unk0x2730);
+		m_unk0x2730 = -1;
+		m_unk0x272c = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x464d30
+void cCharBuilder::FUN_00464d30()
+{
+	if (m_unk0x2728 != -1) {
+		g_unk0x554470->FUN_00429130(&m_unk0x2724, m_unk0x2728);
+		m_unk0x2724 = 0;
+		m_unk0x2728 = -1;
+	}
+}
+
+// GLOBAL: LEGORACERS2 0x532724
+static const float k_unk0x532724 = 0.1f;
+
+// FUNCTION: LEGORACERS2 0x465210
+void cCharBuilder::FUN_00465210(int p_a, int p_b)
+{
+	m_unk0x2758 = k_unk0x532724;
+	m_unk0x2748 = p_a;
+	m_unk0x2750 = p_b;
+	m_unk0x27ac = 1;
+}

@@ -1,0 +1,138 @@
+#ifndef UNK463B60_H
+#define UNK463B60_H
+
+#include "overlay.h"
+
+// Unit 0x463b60 - 0x4654b0: the front-end character builder ("Game Data\Frontend\Ch Builder Bits",
+// "CB_HEAD", "CB_HAT", "CB_TORSO", "CB_LEGS"). All class names are guesses.
+
+// Object description built by the constructor at 0x44e420 (0x60 bytes, an sObjectDesc).
+struct sUnk0x44e420Desc : public sObjectDesc {
+	sUnk0x44e420Desc(cObject* p_owner, int p_type, int p_a, int p_b, int p_c, const sName24* p_name); // 0x44e420
+};
+
+// A list of sprites (0x404 bytes). The constructor (0x460680) is empty and out of line.
+class cUnk0x460680 {
+public:
+	cUnk0x460680();
+	~cUnk0x460680(); // 0x479030, the shared empty function
+	void FUN_00460900();
+	void FUN_004608d0();
+
+	char m_unk0x00[0x400]; // 0x00
+	int m_unk0x400;        // 0x400 number of sprites
+};
+
+// Elements of the two tables the scrolling menu is filled from (0x544b98: 0x10 bytes each, count at
+// 0x544be8; 0x544bf0: 0x44 bytes each, count at 0x5454f8).
+struct sUnk0x544b98 {
+	char m_unk0x00[0x10];
+};
+struct sUnk0x544bf0 {
+	char m_unk0x00[0x44];
+};
+
+// The scrolling menu ("Memory for cScrollingMenu"); only the part this unit touches is declared.
+// SIZE 0x230c (guess: up to the next member of the character builder)
+class cScrollingMenu {
+public:
+	cScrollingMenu(int p_count); // 0x4609e0
+	~cScrollingMenu();           // 0x460a50
+	void FUN_00460a60();
+	void FUN_00460b10(sUnk0x544b98* p_a);
+	void FUN_00460b60(sUnk0x544bf0* p_a, int p_b);
+	void FUN_00460cd0();
+	void FUN_00460f10();
+	void FUN_00461260(int p_a);
+	void FUN_004612a0();
+
+	char m_unk0x00[0x230c]; // 0x00
+};
+
+// Resource manager behind 0x554470 (textures? models?).
+class cUnk0x554470 {
+public:
+	void FUN_00429130(void** p_ptr, int p_handle);
+	void FUN_004291e0(void** p_ptr, int p_handle);
+	void FUN_00429280(void** p_ptr, int p_handle);
+	void FUN_00429320(void** p_ptr, int p_handle);
+};
+
+extern cUnk0x554470* g_unk0x554470;
+
+// Object behind 0x554490 (+0x5c: an int).
+class cUnk0x554490 {
+public:
+	void FUN_00460050(int p_a);
+
+	char m_unk0x00[0x5c]; // 0x00
+	int m_unk0x5c;        // 0x5c
+};
+
+extern cUnk0x554490* g_unk0x554490;
+
+extern int g_unk0x544be8;
+extern sUnk0x544b98 g_unk0x544b98[];
+extern int g_unk0x5454f8;
+extern sUnk0x544bf0 g_unk0x544bf0[];
+
+// The renderer g_unk0x549dfc (stubs.h), seen through the one function this unit calls.
+class cUnk0x549dfcB {
+public:
+	void FUN_004c0ee0(int p_a, int p_b);
+};
+
+// SIZE 0x27b0 (at least)
+class cCharBuilder {
+public:
+	cCharBuilder();
+	~cCharBuilder();
+
+	void FUN_00464700();
+	void FUN_004647c0();
+	void FUN_00464840();
+	void FUN_00464a60();
+	void FUN_00464bb0();
+	void FUN_00464d30();
+	void FUN_00465210(int p_a, int p_b);
+
+	int m_unk0x00;                  // 0x00
+	int m_unk0x04;                  // 0x04
+	int m_unk0x08;                  // 0x08
+	cUnk0x460680 m_unk0x0c;         // 0x0c
+	cScrollingMenu m_unk0x410;      // 0x410
+	void* m_unk0x271c;              // 0x271c
+	int m_unk0x2720;                // 0x2720
+	void* m_unk0x2724;              // 0x2724
+	int m_unk0x2728;                // 0x2728
+	void* m_unk0x272c;              // 0x272c
+	int m_unk0x2730;                // 0x2730
+	void* m_unk0x2734[2];           // 0x2734
+	int m_unk0x273c[2];             // 0x273c
+	int m_unk0x2744;                // 0x2744
+	int m_unk0x2748;                // 0x2748
+	int m_unk0x274c;                // 0x274c
+	int m_unk0x2750;                // 0x2750
+	int m_unk0x2754;                // 0x2754
+	float m_unk0x2758;              // 0x2758
+	sOverlaySprite* m_unk0x275c;    // 0x275c
+	sOverlaySprite* m_unk0x2760;    // 0x2760
+	char m_unk0x2764[0x2768 - 0x2764]; // 0x2764
+	int m_unk0x2768;                // 0x2768
+	int m_unk0x276c;                // 0x276c
+	char m_unk0x2770[0x2774 - 0x2770]; // 0x2770
+	cOverlayText* m_unk0x2774;      // 0x2774
+	cOverlayText* m_unk0x2778;      // 0x2778
+	cOverlayText* m_unk0x277c;      // 0x277c
+	cOverlayText* m_unk0x2780;      // 0x2780
+	cOverlayText* m_unk0x2784;      // 0x2784
+	char m_unk0x2788[0x2798 - 0x2788]; // 0x2788
+	int m_unk0x2798;                // 0x2798
+	int m_unk0x279c;                // 0x279c
+	int m_unk0x27a0;                // 0x27a0
+	int m_unk0x27a4;                // 0x27a4
+	int m_unk0x27a8;                // 0x27a8
+	int m_unk0x27ac;                // 0x27ac
+};
+
+#endif // UNK463B60_H

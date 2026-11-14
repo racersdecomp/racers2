@@ -1189,3 +1189,84 @@ sUnk0x490130* cUnk0x5544a4::FUN_00490130(cObject* p_object)
 
 // GLOBAL: LEGORACERS2 0x5544a4
 cUnk0x5544a4* g_unk0x5544a4;
+
+// ---- unk463b60.cpp ----
+#include "unk463b60.h"
+
+// STUB: LEGORACERS2 0x44e420
+sUnk0x44e420Desc::sUnk0x44e420Desc(cObject* p_owner, int p_type, int p_a, int p_b, int p_c, const sName24* p_name) {}
+
+// STUB: LEGORACERS2 0x460680
+cUnk0x460680::cUnk0x460680() {}
+
+// STUB: LEGORACERS2 0x479030
+cUnk0x460680::~cUnk0x460680() {}
+
+// STUB: LEGORACERS2 0x4608d0
+void cUnk0x460680::FUN_004608d0() {}
+
+// STUB: LEGORACERS2 0x460900
+void cUnk0x460680::FUN_00460900() {}
+
+// STUB: LEGORACERS2 0x4609e0
+cScrollingMenu::cScrollingMenu(int p_count) {}
+
+// STUB: LEGORACERS2 0x460a50
+cScrollingMenu::~cScrollingMenu() {}
+
+// STUB: LEGORACERS2 0x460a60
+void cScrollingMenu::FUN_00460a60() {}
+
+// STUB: LEGORACERS2 0x460b10
+void cScrollingMenu::FUN_00460b10(sUnk0x544b98* p_a) {}
+
+// STUB: LEGORACERS2 0x460b60
+void cScrollingMenu::FUN_00460b60(sUnk0x544bf0* p_a, int p_b) {}
+
+// STUB: LEGORACERS2 0x460cd0
+void cScrollingMenu::FUN_00460cd0() {}
+
+// STUB: LEGORACERS2 0x460f10
+void cScrollingMenu::FUN_00460f10() {}
+
+// STUB: LEGORACERS2 0x461260
+void cScrollingMenu::FUN_00461260(int p_a) {}
+
+// STUB: LEGORACERS2 0x4612a0
+void cScrollingMenu::FUN_004612a0() {}
+
+// STUB: LEGORACERS2 0x429130
+void cUnk0x554470::FUN_00429130(void** p_ptr, int p_handle) {}
+
+// STUB: LEGORACERS2 0x4291e0
+void cUnk0x554470::FUN_004291e0(void** p_ptr, int p_handle) {}
+
+// STUB: LEGORACERS2 0x429280
+void cUnk0x554470::FUN_00429280(void** p_ptr, int p_handle) {}
+
+// STUB: LEGORACERS2 0x429320
+void cUnk0x554470::FUN_00429320(void** p_ptr, int p_handle) {}
+
+// STUB: LEGORACERS2 0x460050
+void cUnk0x554490::FUN_00460050(int p_a) {}
+
+// STUB: LEGORACERS2 0x4c0ee0
+void cUnk0x549dfcB::FUN_004c0ee0(int p_a, int p_b) {}
+
+// GLOBAL: LEGORACERS2 0x554470
+cUnk0x554470* g_unk0x554470;
+
+// GLOBAL: LEGORACERS2 0x554490
+cUnk0x554490* g_unk0x554490;
+
+// GLOBAL: LEGORACERS2 0x544be8
+int g_unk0x544be8;
+
+// GLOBAL: LEGORACERS2 0x544b98
+sUnk0x544b98 g_unk0x544b98[4];
+
+// GLOBAL: LEGORACERS2 0x5454f8
+int g_unk0x5454f8;
+
+// GLOBAL: LEGORACERS2 0x544bf0
+sUnk0x544bf0 g_unk0x544bf0[4];
