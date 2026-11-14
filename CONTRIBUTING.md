@@ -118,3 +118,22 @@ When you are assigned units:
    - for each function below 100%, the remaining diff (3-6 instruction lines) and what you tried;
    - reusable source idioms you discovered;
    - anything you did not verify.
+
+## Working in a worktree (preferred for new work)
+
+`tools/worktree.sh <tag>` creates branch `w/<tag>` in `../lr2-wt/<tag>`. In a worktree you have the
+whole tree to yourself, so the "Working in parallel" restrictions do not apply:
+
+- Edit any file, including `src/stubs.cpp` and `src/stubs.h` (remove a stub when you implement the
+  function; add stubs for new callees). No private stub copies, no `LR2_ONLY`.
+- Build and compare with plain `tools/cmp.sh [0xADDR]` from the worktree root; it finds the
+  toolchain, venv and original exe in the main checkout (`$LR2_SHARED` after `source tools/env.sh`).
+- Local-only reference material is NOT in the worktree. Read it from the main checkout:
+  `C:\Users\dcole\src\lr2\ghidra_out2\`, `...\notes\`, `...\extracted\`, `...\iso\`. Run
+  `tools/x86dis.py` against `C:\Users\dcole\src\lr2\iso\install\LEGO Racers 2.exe`.
+- Commit to your branch as often as you like (small commits, plain messages). Never push, never
+  switch branches, never touch the main checkout's files. Before reporting, make sure the tree
+  builds, every function that was at 100% before your work still is, and everything is committed.
+- An integrator merges `w/<tag>` branches into `integration` one at a time behind a full build.
+  Keep merges easy: put new code in new files, keep edits to shared headers minimal and local, and
+  do not reformat or reorder code you are not changing.
