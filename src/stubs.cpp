@@ -197,6 +197,9 @@ cObjectFactory* g_unk0x549a78;
 // GLOBAL: LEGORACERS2 0x549dfc
 cUnk0x549dfc* g_unk0x549dfc;
 
+// GLOBAL: LEGORACERS2 0x579114
+float g_unk0x579114;
+
 // GLOBAL: LEGORACERS2 0x549e80
 cControllerInputManager* g_unk0x549e80;
 

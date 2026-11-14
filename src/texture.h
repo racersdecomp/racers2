@@ -8,6 +8,8 @@
 
 #include "model.h"
 
+extern float g_unk0x579114; // frame time step
+
 // Renderer virtual slots used by this unit (the earlier slots are placeholders).
 class cRendererSlots {
 public:
@@ -112,14 +114,18 @@ public:
 // Animated texture / IFL sequence: id at +4, frame ids at +0x88, frame count at +0x188.
 class cTextureSequence {
 public:
+	void FUN_004c03c0();
 	void FUN_004c0450();
 	void FUN_004c04a0(unsigned int p_pos);
 
 	int m_unk0x00;           // 0x00
 	short m_id;              // 0x04
 	char m_unk0x06[0x82];    // 0x06
-	short m_frames[0x80];    // 0x88
+	short m_frames[0x40];    // 0x88
+	short m_times[0x40];     // 0x108 frame end times
 	int m_frameCount;        // 0x188
+	unsigned int m_pos;      // 0x18c
+	unsigned int m_length;   // 0x190
 };
 
 #endif

@@ -2,6 +2,15 @@
 #include "maths.h"
 #include <string.h>
 
+// Hand-written fistp of the frame time step (the caller gets an ebp frame).
+inline int FUN_inline_StepToInt()
+{
+	int i;
+	__asm fld g_unk0x579114
+	__asm fistp i
+	return i;
+}
+
 // FUNCTION: LEGORACERS2 0x4bffb0
 int FUN_004bffb0(char* p_str)
 {
@@ -26,6 +35,30 @@ int cTextureItem::FUN_004c0070(char* p_name)
 	strcpy(m_name, p_name);
 	m_id = g_renderer->FUN_004c0b70(g_unk0x553888, 0, 0, 0, 0);
 	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4c03c0
+void cTextureSequence::FUN_004c03c0()
+{
+	int i;
+	unsigned int time;
+	if (0 < m_frameCount) {
+		time = m_pos % m_length;
+		m_pos += FUN_inline_StepToInt();
+		i = 0;
+		if (0 < m_frameCount) {
+			short* end = m_times;
+			do {
+				if (!((short) time < *end)) {
+					i++;
+					end++;
+				} else {
+					((cRendererSlots*) g_unk0x549dfc)->VTable0x11c(m_id, m_frames[i]);
+					return;
+				}
+			} while (i < m_frameCount);
+		}
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4c0450
