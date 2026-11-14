@@ -11,6 +11,11 @@
 float g_unk0x548c74 = 0.5f;
 
 // The two particle textures, loaded by FUN_004a2f10 and released by FUN_004a2fe0.
+// The texture paths (0x548c78, 0x548c7c) are pointers to strings at 0x547a74 and 0x548c88.
+// GLOBAL: LEGORACERS2 0x548c78
+const char* g_unk0x548c78 = "game data\\common\\effects\\common\\textures\\star.tga";
+// GLOBAL: LEGORACERS2 0x548c7c
+const char* g_unk0x548c7c = "game data\\common\\effects\\common\\textures\\disc trail\\trail01.tga";
 // GLOBAL: LEGORACERS2 0x548c80
 int g_unk0x548c80 = -1;
 // GLOBAL: LEGORACERS2 0x548c84
@@ -99,19 +104,85 @@ void cSlizerDisk::VTable0x5c()
 	m_unk0x198 = 0;
 }
 
-// STUB: LEGORACERS2 0x48b8d0
+// FUNCTION: LEGORACERS2 0x48b8d0
 void cSlizerDisk::FUN_004a2f10()
 {
+	if (!(m_flags & 0x800000)) {
+		if (g_unk0x548c80 == -1) {
+			g_unk0x548c80 = g_unk0x549dfc->FUN_004c0b70(g_unk0x548c78, 0, -1, 1, 1);
+		}
+		if (g_unk0x548c84 == -1) {
+			g_unk0x548c84 = g_unk0x549dfc->FUN_004c0b70(g_unk0x548c7c, 0, -1, 1, 1);
+		}
+		FUN_0048d310();
+		cDiskSensor* sensor = new cDiskSensor;
+		m_unk0x1dc = sensor;
+		sensor->m_flags |= 0x400000;
+	}
+	cWeapon::FUN_004a2f10();
+	m_unk0x1dc->FUN_004a2f10();
+	if ((m_flags & 8) != 8) {
+		m_flags |= 8;
+		if (!(m_flags & 8)) {
+			m_flags |= 0x2000000;
+		}
+	}
+	if ((m_flags & 4) != 4) {
+		m_flags |= 4;
+	}
+	if ((m_flags & 2) != 2) {
+		m_flags |= 2;
+	}
+	m_flags = (m_flags & 0xffe09fff) | 0x8000;
+	sSlizerVertex* v = m_unk0x10a4;
+	int handle = g_unk0x548c84;
+	int i;
+	for (i = 0x40; i != 0; i--, v++) {
+		v->m_unk0x0c = handle;
+		v->m_unk0x10[0].m_unk0x0c.m_y = 0.0f;
+		v->m_unk0x10[1].m_unk0x0c.m_y = 1.0f;
+		v->m_unk0x10[2].m_unk0x0c.m_y = 0.0f;
+		v->m_unk0x10[3].m_unk0x0c.m_y = 1.0f;
+		v->m_unk0x10[0].m_unk0x0c.m_z = 1.0f;
+		v->m_unk0x10[1].m_unk0x0c.m_z = 1.0f;
+		v->m_unk0x10[2].m_unk0x0c.m_z = 0.0f;
+		v->m_unk0x10[3].m_unk0x0c.m_z = 0.0f;
+		v->m_unk0x04 = 2;
+	}
+	for (i = 0; i < 0x30; i++) {
+		m_unk0x1e0[i] = 0;
+	}
+	m_unk0x1a0 = 0;
 }
 
-// STUB: LEGORACERS2 0x48ba20
+// FUNCTION: LEGORACERS2 0x48ba20
 void cSlizerDisk::FUN_004a2fe0()
 {
+	m_unk0x1dc->FUN_004a2fe0();
+	FUN_0048d3e0();
+	FUN_0048ca20();
+	if (g_unk0x548c80 != -1) {
+		g_unk0x549dfc->FUN_004c0ee0(g_unk0x548c80, 1);
+		g_unk0x548c80 = -1;
+	}
+	if (g_unk0x548c84 != -1) {
+		g_unk0x549dfc->FUN_004c0ee0(g_unk0x548c84, 1);
+		g_unk0x548c84 = -1;
+	}
+	cWeapon::FUN_004a2fe0();
+	if (m_unk0x1dc) {
+		delete m_unk0x1dc;
+	}
 }
 
-// STUB: LEGORACERS2 0x48baa0
+// FUNCTION: LEGORACERS2 0x48baa0
 void cSlizerDisk::VTable0x58(int p_a)
 {
+	cWeapon::VTable0x58(p_a);
+	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
+	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x1dc->m_unk0x08);
+	FUN_0048c910();
+	FUN_0048c9f0();
 }
 
 // STUB: LEGORACERS2 0x48bf10
