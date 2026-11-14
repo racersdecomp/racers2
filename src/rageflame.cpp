@@ -70,69 +70,66 @@ void cRageFlame::VTable0x08()
 int cRageFlame::VTable0x04()
 {
 	float dt = g_unk0x5790d0;
-	int frame = m_frame + m_frameStep;
-	m_frame = frame;
-	if (frame >= m_frameEnd) {
-		m_frame = frame - m_frameEnd;
+	m_frame += m_frameStep;
+	if (m_frame >= m_frameEnd) {
+		m_frame -= m_frameEnd;
 	}
 
-	m_mesh->m_layers.m_layers[0].m_unk0x04.m_unk0x00 = (short) m_textures[m_frame >> 16];
+	int tex = m_textures[m_frame >> 16];
+	m_mesh->m_layers.m_layers[0].m_unk0x04.m_unk0x00 = (short) tex;
 	int i = 0;
 	sRageFlameTrail* trail = m_trails;
 	if (m_count > 0) {
 		do {
 			int n = 0;
 			unsigned int alive = 0;
-			if (trail->m_count > 0) {
-				float* life = &trail->m_points[0].m_life;
-				do {
-					*life = *life - dt;
-					if (*(unsigned int*) life & 0x80000000) {
-						*(unsigned int*) life = 0;
+			float* life = &trail->m_points[0].m_life;
+			for (; n < trail->m_count; n++) {
+				*life = *life - dt;
+				if (*(unsigned int*) life & 0x80000000) {
+					*(unsigned int*) life = 0;
+				}
+
+				unsigned int bits = *(unsigned int*) life;
+				life += 8;
+				alive |= bits;
+			}
+
+			if (alive == 0) {
+				if (m_count > 1) {
+					int j = 0;
+					sRageFlameTrail* last = &m_trails[m_count - 1];
+					if (m_count > 0) {
+						int* nq = (int*) this + 0x88;
+						do {
+							int* q = nq - 0x88;
+							if ((sRageFlameTrail*) (q + 2) != trail) {
+								if ((sRageFlameTrail*) nq[0] == trail) {
+									nq[0] = 0;
+								} else if ((sRageFlameTrail*) nq[0] == last) {
+									nq[0] = (int) trail;
+								}
+
+								if ((sRageFlameTrail*) nq[1] == trail) {
+									nq[1] = 0;
+								} else if ((sRageFlameTrail*) nq[1] == last) {
+									nq[1] = (int) trail;
+								}
+							}
+
+							j++;
+							nq += 0x88;
+						} while (j < m_count);
 					}
 
-					unsigned int bits = *(unsigned int*) life;
-					life += 8;
-					alive |= bits;
-					n++;
-				} while (n < trail->m_count);
-				if (alive != 0) {
-					goto next;
-				}
-			}
-
-			if (m_count > 1) {
-				int j = 0;
-				sRageFlameTrail* last = &m_trails[m_count - 1];
-				if (m_count > 0) {
-					sRageFlameTrail* other = m_trails;
-					do {
-						if (other != trail) {
-							if (other->m_prev == trail) {
-								other->m_prev = 0;
-							} else if (other->m_prev == last) {
-								other->m_prev = trail;
-							}
-
-							if (other->m_next == trail) {
-								other->m_next = 0;
-							} else if (other->m_next == last) {
-								other->m_next = trail;
-							}
-						}
-
-						j++;
-						other++;
-					} while (j < m_count);
+					*trail = *last;
 				}
 
-				*trail = *last;
+				m_count--;
+				i--;
+				trail--;
 			}
 
-			i--;
-			trail--;
-			m_count--;
-		next:
 			i++;
 			trail++;
 		} while (i < m_count);
