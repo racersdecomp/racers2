@@ -187,11 +187,17 @@ int cCutscene::FUN_0047f630(float p_time)
 	return 1;
 }
 
+static inline int FUN_inline_GetState(cUnk0x554470* p_state)
+{
+	return p_state->m_unk0x58;
+}
+
 // FUNCTION: LEGORACERS2 0x47f6a0
 int cCutscene::FUN_0047f6a0(float p_time)
 {
 	FUN_0047fe00(p_time);
-	if (g_unk0x554470->FUN_inline_GetState() != 2 && g_unk0x554470->FUN_inline_GetState() != 3 && g_unk0x554470->FUN_inline_GetState() != 4) {
+	int state = FUN_inline_GetState(g_unk0x554470);
+	if (state != 2 && state != 3 && state != 4) {
 		m_state = 2;
 	}
 
