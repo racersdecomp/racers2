@@ -151,6 +151,49 @@ int cCarBuilder::FUN_00401bd0()
 	return 1;
 }
 
+// FUNCTION: LEGORACERS2 0x401cb0
+void cCarBuilder::FUN_00401cb0(int p_step)
+{
+	if (m_numActive == 0) {
+		return;
+	}
+
+	int cur = m_current;
+	if (cur > -1) {
+		m_currentBrick->FUN_00403db0();
+		if (cur != m_held) {
+			m_currentBrick->FUN_00403f90();
+		}
+	}
+
+	cCarBuilderBrick* brick;
+	int count = m_numBricks;
+	cCarBuilderBrick** bricks = m_bricks;
+	do {
+		cur += p_step;
+		if (cur >= count) {
+			cur = 0;
+		} else if (cur < 0) {
+			cur = count - 1;
+		}
+
+		brick = bricks[cur];
+		m_currentBrick = brick;
+	} while (!(brick->m_state & 0x10) || brick->m_unk0xdc > 0);
+
+	m_current = cur;
+	if (m_uniqueBricks->m_bricks[brick->m_unk0xcc].m_category == 0) {
+		m_held = cur;
+		m_heldBrick = brick;
+		m_currentBrick->FUN_00403da0();
+		return;
+	}
+
+	sVec3 pos = *m_currentBrick->FUN_inline_Pos();
+	m_currentBrick->FUN_00403e00(&pos, &pos, 1);
+	m_currentBrick->FUN_00403da0();
+}
+
 // FUNCTION: LEGORACERS2 0x401db0
 void cCarBuilder::FUN_00401db0(const sVec3* p_pos, int p_offset)
 {
@@ -347,7 +390,7 @@ void cCarBuilder::FUN_00402220(const sVec3* p_pos, int p_flag)
 			int result = FUN_00402d70(m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &cell, 1);
 			sVec3 target;
 			FUN_00402820(&target, &cell);
-			m_currentBrick->FUN_00403e00(((cUnk0x54&) *m_currentBrick).VTable0x14(), &target, result == 4);
+			m_currentBrick->FUN_00403e00(m_currentBrick->FUN_inline_Pos(), &target, result == 4);
 		}
 	}
 }
@@ -419,9 +462,6 @@ void cCarBuilder::FUN_004033c0()
 
 // STUB: LEGORACERS2 0x4016c0
 int cCarBuilder::FUN_004016c0(int p_brick, int p_rot) { return 0; }
-
-// STUB: LEGORACERS2 0x401cb0
-void cCarBuilder::FUN_00401cb0(int p_step) {}
 
 // STUB: LEGORACERS2 0x402350
 void cCarBuilder::FUN_00402350(int p_brick, int p_rot, sBrickCell* p_cell, int p_add) {}

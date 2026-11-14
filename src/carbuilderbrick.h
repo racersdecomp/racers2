@@ -58,7 +58,11 @@ public:
 			FUN_inline_Changed();
 		}
 	}
-	sVec3* FUN_inline_Pos() { return ((cUnk0x54*) this)->VTable0x14(); }
+	sVec3* FUN_inline_Pos()
+	{
+		cUnk0x54* base = (cUnk0x54*) ((char*) this + 0x58);
+		return base->VTable0x14();
+	}
 	float FUN_inline_GoalY() { return m_phase == 1 ? m_target.m_y : m_destY; }
 
 	unsigned int m_state;          // 0xb4 0x10 hidden, 0x20 hide locked, 0x80 shown, 0x100 animating

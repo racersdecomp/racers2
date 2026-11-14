@@ -54,3 +54,8 @@ int cCarBuilder::FUN_00402d70(int p_brick, int p_rot, sBrickCell* p_cell, int p_
 void cCarBuilderBrick::FUN_00403e00(const sVec3* p_target, const sVec3* p_from, int p_unk)
 {
 }
+
+// STUB: LEGORACERS2 0x403da0
+void cCarBuilderBrick::FUN_00403da0()
+{
+}
