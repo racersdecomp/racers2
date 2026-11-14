@@ -55,6 +55,28 @@ inline void FUN_inline_ShowBrick(cCarBuilderBrick* p_brick)
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x401420
+void cCarBuilder::FUN_004a2fe0()
+{
+	cObject::FUN_004a2fe0();
+	FUN_004020f0();
+	for (int i = 8; i >= 0; i--) {
+		for (int j = 3; j >= 0; j--) {
+			m_pegs[i][j]->FUN_004a2fe0();
+			delete m_pegs[i][j];
+		}
+	}
+
+	int k = 0x8c;
+	do {
+		FUN_004042a0(*(cCarBuilderBrick**) ((char*) m_bricks + k));
+		k -= 4;
+	} while (k >= 0);
+
+	cMemManager* mm = cMemManager::GetInstance();
+	mm->Free(m_bricks);
+}
+
 // FUNCTION: LEGORACERS2 0x401b80
 void cCarBuilder::FUN_00401b80()
 {
@@ -231,6 +253,20 @@ void FUN_00403380(const char* p_name, void* p_buf)
 	cFile file(p_name, 0, 0);
 	file.FUN_004a2290(p_buf, 0x2f4, 1);
 	file.FUN_004a22b0();
+}
+
+// FUNCTION: LEGORACERS2 0x4033c0
+void cCarBuilder::FUN_004033c0()
+{
+	m_carCount = m_numActive;
+	for (int i = 0; i < m_carCount; i++) {
+		FUN_00401cb0(-1);
+		m_car[i] = m_currentBrick;
+		FUN_004021d0();
+		FUN_00401bd0();
+	}
+
+	m_hasCar = 1;
 }
 
 // STUB: LEGORACERS2 0x4016c0

@@ -27,3 +27,8 @@ void cCarBuilderBrick::FUN_00403db0()
 void cCarBuilderBrick::FUN_00403f90()
 {
 }
+
+// STUB: LEGORACERS2 0x4042a0
+void FUN_004042a0(cCarBuilderBrick* p_brick)
+{
+}

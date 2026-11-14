@@ -7,6 +7,8 @@
 #include "objectlist.h"
 #include "uniquebricks.h"
 
+void FUN_004042a0(cCarBuilderBrick* p_brick); // next unit: free a brick
+
 // The lists of bricks that make up one world's brick set ("UniqueBricks<World>.txt"), one file name
 // per world. The static initialiser at 0x4010f0 builds the five normal lists (consecutive in
 // memory, indexed by the bits of cCarBuilder::m_worlds), the one at 0x401150 the five "Special"
