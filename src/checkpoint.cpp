@@ -73,7 +73,7 @@ void cCheckPoint::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x4bbb70
-int cCheckPoint::FUN_004bbb70(sRacerProgress* p_racer, int p_time, float* p_distSq)
+int cCheckPoint::FUN_004bbb70(sRacerProgress* p_racer, float p_time, float* p_distSq)
 {
 	cGeneralMobile* racer = p_racer->m_racer;
 	sVec3 d = *FUN_inline_GetPos(*racer->m_unk0x54);
@@ -206,13 +206,11 @@ void cCheckPointSupervisor::FUN_004bc160()
 	m_reset = 1;
 }
 
-// The original returns 1 (0 when there are no checkpoints): cObject's slot 0x18 returns int
-// (its default is 0x403900, xor eax, eax; ret 4) but objectlist.h declares it void.
 // FUNCTION: LEGORACERS2 0x4bc1c0
-void cCheckPointSupervisor::VTable0x18(int p_time)
+int cCheckPointSupervisor::VTable0x18(float p_time)
 {
 	if (!m_count) {
-		return;
+		return 0;
 	}
 
 	if (g_unk0x67a068) {
@@ -350,6 +348,7 @@ void cCheckPointSupervisor::VTable0x18(int p_time)
 	}
 
 	m_reset = 0;
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4bc580

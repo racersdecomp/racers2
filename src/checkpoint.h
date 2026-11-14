@@ -136,7 +136,7 @@ public:
 	void FUN_004a2f10();
 	void FUN_004a2fe0();
 
-	int FUN_004bbb70(sRacerProgress* p_racer, int p_time, float* p_distSq);
+	int FUN_004bbb70(sRacerProgress* p_racer, float p_time, float* p_distSq);
 
 	cCheckPointSupervisor* m_supervisor; // 0xb4
 	int m_index;                         // 0xb8 1-based
@@ -162,7 +162,7 @@ public:
 
 	void FUN_004a2f10();
 	void FUN_004a2fe0();
-	void VTable0x18(int p_time);
+	int VTable0x18(float p_time);
 
 	sRacerProgress* FUN_inline_Find(cGeneralMobile* p_racer)
 	{
