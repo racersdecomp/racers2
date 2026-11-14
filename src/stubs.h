@@ -90,11 +90,11 @@ public:
 	virtual void VTable0x08();
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
-	virtual void VTable0x14();
+	virtual sVec3* VTable0x14();
 	virtual void VTable0x18();
 	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
+	virtual void VTable0x20(const sVec3* p_pos);
+	virtual void VTable0x24(const void* p_rot);
 	virtual void VTable0x28();
 	virtual void VTable0x2c();
 	virtual void VTable0x30();

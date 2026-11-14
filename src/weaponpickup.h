@@ -42,6 +42,22 @@ public:
 	char m_unk0x58[0x08];
 };
 
+struct sHitParty {
+	int m_unk0x00;
+	cObject* m_owner; // 0x04
+};
+
+struct sHitInfo {
+	char m_unk0x00[0x28];
+	sHitParty* m_a; // 0x28
+	sHitParty* m_b; // 0x2c
+};
+
+class sWeaponPickupHook {
+public:
+	int FUN_00489860(sHitInfo* p_hit);
+};
+
 // SIZE 0xd0
 // VTABLE: LEGORACERS2 0x533a38 cObject
 // VTABLE: LEGORACERS2 0x5339e8 cUnk0x54
@@ -63,7 +79,7 @@ public:
 	int m_state;      // 0xb4
 	float m_timer;    // 0xb8
 	int m_unk0xbc;    // 0xbc
-	cObject* m_child; // 0xc0
+	cGeneralStatic* m_child; // 0xc0
 	float m_unk0xc4;  // 0xc4
 	float m_unk0xc8;  // 0xc8
 	cPickupSound* m_sound; // 0xcc

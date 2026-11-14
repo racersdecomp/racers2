@@ -1,4 +1,5 @@
 #include "weaponpickup.h"
+#include <math.h>
 
 // Static initialisers: 0x489070 (2 pi, from maths.h), 0x489090 (builds the pickup's object and
 // sound descriptions into globals at 0x575920..; not reproduced), 0x4899b0 (the factory),
@@ -31,6 +32,9 @@ inline void FUN_inline_SetHidden(unsigned int* p_flags)
 		}
 	}
 }
+
+// GLOBAL: LEGORACERS2 0x577078
+int g_unk0x577078;
 
 // GLOBAL: LEGORACERS2 0x575900
 cWeaponPickupFactory g_weaponPickupFactory("cWeaponPickup");
@@ -109,12 +113,22 @@ int cWeaponPickup::VTable0x18(float p_time)
 void cWeaponPickup::FUN_004896e0(int p_state)
 {
 	int handle = m_unk0x08;
-	if (p_state == 1) {
-		m_state = 1;
-		m_timer = g_weaponPickupTime1;
+	switch (p_state) {
+	default:
+		m_state = 0;
+		m_timer = 0.0f;
+		FUN_inline_SetShown(&m_flags);
+		FUN_inline_SetShown(&m_child->m_flags);
+		FUN_004b9830(handle);
 		return;
-	}
-	if (p_state == 2) {
+	case 3:
+		FUN_inline_SetShown(&m_flags);
+		FUN_inline_SetShown(&m_child->m_flags);
+		m_timer = g_weaponPickupTime3;
+		m_state = 3;
+		FUN_004b9830(handle);
+		return;
+	case 2:
 		FUN_inline_SetHidden(&m_flags);
 		FUN_inline_SetHidden(&m_child->m_flags);
 		m_timer = 0.0f;
@@ -122,20 +136,11 @@ void cWeaponPickup::FUN_004896e0(int p_state)
 		FUN_004b9850(handle);
 		FUN_004898a0(0.0f);
 		return;
-	}
-	if (p_state == 3) {
-		FUN_inline_SetShown(&m_flags);
-		FUN_inline_SetShown(&m_child->m_flags);
-		m_timer = g_weaponPickupTime3;
-		m_state = 3;
-		FUN_004b9830(handle);
+	case 1:
+		m_state = 1;
+		m_timer = g_weaponPickupTime1;
 		return;
 	}
-	m_state = 0;
-	m_timer = 0.0f;
-	FUN_inline_SetShown(&m_flags);
-	FUN_inline_SetShown(&m_child->m_flags);
-	FUN_004b9830(handle);
 }
 
 // FUNCTION: LEGORACERS2 0x489850
@@ -144,9 +149,45 @@ void cWeaponPickup::FUN_00489850()
 	m_sound->VTable0x34();
 }
 
-// STUB: LEGORACERS2 0x4898a0
+struct sPickupRot {
+	float m_a;
+	float m_b;
+	float m_c;
+	float m_d;
+};
+
+// Slot 13 (0x34) of the cUnk0x54 vtable at 0x5339e8, called with this = the object + 0x58 and the
+// two parties of a collision: tells the other party about the pickup.
+// FUNCTION: LEGORACERS2 0x489860
+int sWeaponPickupHook::FUN_00489860(sHitInfo* p_hit)
+{
+	cObject* other = p_hit->m_a->m_owner;
+	if ((cObject*) ((char*) this - 0x58) == other) {
+		other = p_hit->m_b->m_owner;
+	}
+	other->VTable0x3c((int) &g_unk0x577078, (int) ((char*) this - 0x58));
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4898a0
 void cWeaponPickup::FUN_004898a0(float p_dt)
 {
+	sVec3* p = ((cUnk0x54*) ((char*) this + 0x58))->VTable0x14();
+	sVec3 pos;
+	pos.m_x = p->m_x;
+	m_unk0xc8 = p_dt + m_unk0xc8;
+	pos.m_y = p->m_y;
+	pos.m_z = p->m_z;
+	p_dt = p_dt + m_unk0xc4;
+	m_unk0xc4 = p_dt;
+	pos.m_y = (float) sin(m_unk0xc8 * 3.0f) * 0.2f + pos.m_y;
+	sPickupRot rot;
+	rot.m_a = 0.0f;
+	rot.m_c = 0.0f;
+	rot.m_b = (float) cos(p_dt);
+	rot.m_d = (float) sin(p_dt);
+	((cUnk0x54*) ((char*) m_child + 0x58))->VTable0x20(&pos);
+	((cUnk0x54*) ((char*) m_child + 0x58))->VTable0x24(&rot);
 }
 
 // FUNCTION: LEGORACERS2 0x489980
