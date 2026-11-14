@@ -1,4 +1,5 @@
 #include "generalmobile.h"
+#include "soundmanager.h"
 
 // Static initialisers: 0x4bcd90/0x4bcda0 (2 pi, from maths.h); 0x4bcdd0 constructs g_unk0x67a090
 // (0x4bcde0) and registers its destructor (0x4bcdf0 / 0x4bce00); 0x4bd010/0x4bd020 build the
@@ -14,7 +15,8 @@ cGeneralMobileFactory g_generalMobileFactory = cGeneralMobileFactory("cGeneralMo
 // FUNCTION: LEGORACERS2 0x4bcdb0
 cUnk0x67a090::cUnk0x67a090()
 {
-	FUN_004ef550(0);
+	// 0x4ef550 is the empty cSoundManager::FUN_004ef550, which the linker shared with this call.
+	((cSoundManager*) this)->FUN_004ef550(0);
 	m_unk0x04 = 0;
 	m_unk0x10 = 0;
 }

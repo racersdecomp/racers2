@@ -145,8 +145,6 @@ public:
 	cUnk0x67a090();
 	~cUnk0x67a090();
 
-	void FUN_004ef550(int p_a); // empty
-
 	int m_unk0x00; // 0x00
 	int m_unk0x04; // 0x04
 	int m_unk0x08; // 0x08

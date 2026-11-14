@@ -46,7 +46,7 @@ cUnk0x679e38::cUnk0x679e38(int p_a, sVec3* p_b, float p_c, int p_poolSize, int p
 }
 
 // FUNCTION: LEGORACERS2 0x4f5260
-int cUnk0x679e38::FUN_004f5260(cUnk0x4fb610* p_item)
+int cUnk0x679e38::FUN_004f5260(cUnk0x4fb4f0* p_item)
 {
 	int handle = m_unk0x08->FUN_004f5160(p_item);
 	if (handle != -1) {
@@ -57,7 +57,7 @@ int cUnk0x679e38::FUN_004f5260(cUnk0x4fb610* p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x4f5290
-int cUnk0x679e38::FUN_004f5290(cUnk0x4fb610* p_item)
+int cUnk0x679e38::FUN_004f5290(cUnk0x4fb4f0* p_item)
 {
 	int handle = m_unk0x08->FUN_004f5160(p_item);
 	if (handle != -1) {
@@ -70,14 +70,14 @@ int cUnk0x679e38::FUN_004f5290(cUnk0x4fb610* p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x4f52d0
-void cUnk0x679e38::FUN_004f52d0(cUnk0x4fb610* p_item)
+void cUnk0x679e38::FUN_004f52d0(cUnk0x4fb4f0* p_item)
 {
 	m_unk0x00->FUN_00508840(p_item);
 	m_unk0x08->FUN_004f5180(p_item);
 }
 
 // FUNCTION: LEGORACERS2 0x4f52f0
-void cUnk0x679e38::FUN_004f52f0(cUnk0x4fb610* p_item)
+void cUnk0x679e38::FUN_004f52f0(cUnk0x4fb4f0* p_item)
 {
 	cUnk0x507d10* other = m_unk0x04;
 
@@ -93,13 +93,13 @@ void cUnk0x679e38::FUN_004f52f0(cUnk0x4fb610* p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x4f5330
-void cUnk0x679e38::FUN_004f5330(cUnk0x4fb610* p_item)
+void cUnk0x679e38::FUN_004f5330(cUnk0x4fb4f0* p_item)
 {
 	m_unk0x00->FUN_00508890(p_item);
 }
 
 // FUNCTION: LEGORACERS2 0x4f5340
-void cUnk0x679e38::FUN_004f5340(cUnk0x4fb610* p_item)
+void cUnk0x679e38::FUN_004f5340(cUnk0x4fb4f0* p_item)
 {
 	cUnk0x507d10* other = m_unk0x04;
 	other->m_unk0x00.VTable0x04(p_item->m_unk0x2c);
@@ -117,7 +117,7 @@ void cUnk0x679e38::FUN_004f5370()
 // FUNCTION: LEGORACERS2 0x4f53a0
 int cUnk0x679e38::FUN_004f53a0(sVec3* p_centre, float p_radius, int p_a)
 {
-	cUnk0x4fb610 volume(p_centre, p_radius);
+	cUnk0x4fb4f0 volume(p_centre, p_radius);
 	int result = m_unk0x04->FUN_00507e10(&volume, p_a);
 	return result;
 }
@@ -125,7 +125,7 @@ int cUnk0x679e38::FUN_004f53a0(sVec3* p_centre, float p_radius, int p_a)
 // FUNCTION: LEGORACERS2 0x4f53e0
 int cUnk0x679e38::FUN_004f53e0(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result)
 {
-	cUnk0x4fb610 volume(p_start, p_end);
+	cUnk0x4fb4f0 volume(p_start, p_end);
 	sVec3 dir = *p_end;
 	dir.m_x -= p_start->m_x;
 	dir.m_y -= p_start->m_y;

@@ -3,6 +3,8 @@
 
 #include "maths.h"
 
+class cUnk0x4d7eb0;
+
 // Collision world object (0x4f5120 - 0x4f5480) and the placeholder classes it talks to. Every class
 // here is named by address; the "collision" reading comes from the callers (bounding volumes
 // 0x4fb550 / 0x4fb610, the terrain and bounding box shell strings in collision.cpp).
@@ -45,11 +47,18 @@ public:
 };
 
 // Bounding volume used for queries, 0x34 bytes (0x4fb4d0 - 0x4fb7d0).
-class cUnk0x4fb610 {
+// Also a collision body's link into the world (cUnk0x4d7eb0::m_unk0x3c).
+class cUnk0x4fb4f0 {
 public:
-	cUnk0x4fb610(const sVec3* p_a, const sVec3* p_b);  // 0x4fb550 (box from two corners?)
-	cUnk0x4fb610(const sVec3* p_centre, float p_radius); // 0x4fb610 (sphere)
-	~cUnk0x4fb610();                                     // 0x4fb680 (jmp to 0x4fb690)
+	cUnk0x4fb4f0(cUnk0x4d7eb0* p_owner);          // 0x4fb4f0
+	cUnk0x4fb4f0(const sVec3* p_a, const sVec3* p_b);  // 0x4fb550 (box from two corners?)
+	cUnk0x4fb4f0(const sVec3* p_centre, float p_radius); // 0x4fb610 (sphere)
+	~cUnk0x4fb4f0();                                     // 0x4fb680 (jmp to 0x4fb690)
+
+	void FUN_004fb690(); // remove
+	void FUN_004fb710(); // insert
+	void FUN_004fb740(int* p_flag);
+	void FUN_004fb7a0();
 
 	int m_unk0x00;      // 0x00
 	int m_unk0x04;      // 0x04
@@ -70,11 +79,11 @@ class cUnk0x508690 {
 public:
 	cUnk0x508690(int p_a, sVec3* p_b, float p_c, int p_d, cUnk0x5073a0* p_pool); // 0x508690
 
-	void FUN_00508740(cUnk0x4fb610* p_item);
-	void FUN_00508840(cUnk0x4fb610* p_item);
-	void FUN_00508890(cUnk0x4fb610* p_item);
+	void FUN_00508740(cUnk0x4fb4f0* p_item);
+	void FUN_00508840(cUnk0x4fb4f0* p_item);
+	void FUN_00508890(cUnk0x4fb4f0* p_item);
 	void FUN_005088b0(class cUnk0x507d10* p_other);
-	int FUN_005088f0(cUnk0x4fb610* p_volume, sVec3* p_start, sVec3* p_dir, sUnk0x4f53e0* p_result);
+	int FUN_005088f0(cUnk0x4fb4f0* p_volume, sVec3* p_start, sVec3* p_dir, sUnk0x4f53e0* p_result);
 
 	int m_unk0x00[9]; // 0x00
 };
@@ -86,7 +95,7 @@ public:
 	virtual void VTable0x04(int p_a);
 
 	void FUN_00507ca0(int p_a);
-	void FUN_005083e0(cUnk0x4fb610* p_item);
+	void FUN_005083e0(cUnk0x4fb4f0* p_item);
 
 	int m_unk0x04[4]; // 0x04
 };
@@ -96,10 +105,10 @@ class cUnk0x507d10 {
 public:
 	cUnk0x507d10(int p_count, cUnk0x5073a0* p_pool, class cUnk0x537084* p_list); // 0x507d10
 
-	void FUN_00508330(cUnk0x4fb610* p_item);
+	void FUN_00508330(cUnk0x4fb4f0* p_item);
 	void FUN_00507d60();
-	int FUN_00507e10(cUnk0x4fb610* p_volume, int p_a);
-	int FUN_00507e60(cUnk0x4fb610* p_volume, sVec3* p_start, sVec3* p_dir, sUnk0x4f53e0* p_result);
+	int FUN_00507e10(cUnk0x4fb4f0* p_volume, int p_a);
+	int FUN_00507e60(cUnk0x4fb4f0* p_volume, sVec3* p_start, sVec3* p_dir, sUnk0x4f53e0* p_result);
 
 	cUnk0x507ca0 m_unk0x00; // 0x00
 	cUnk0x507ca0 m_unk0x14; // 0x14
@@ -138,12 +147,12 @@ class cUnk0x679e38 {
 public:
 	cUnk0x679e38(int p_a, sVec3* p_b, float p_c, int p_poolSize, int p_d, int p_unused);
 
-	int FUN_004f5260(cUnk0x4fb610* p_item);
-	int FUN_004f5290(cUnk0x4fb610* p_item);
-	void FUN_004f52d0(cUnk0x4fb610* p_item);
-	void FUN_004f52f0(cUnk0x4fb610* p_item);
-	void FUN_004f5330(cUnk0x4fb610* p_item);
-	void FUN_004f5340(cUnk0x4fb610* p_item);
+	int FUN_004f5260(cUnk0x4fb4f0* p_item);
+	int FUN_004f5290(cUnk0x4fb4f0* p_item);
+	void FUN_004f52d0(cUnk0x4fb4f0* p_item);
+	void FUN_004f52f0(cUnk0x4fb4f0* p_item);
+	void FUN_004f5330(cUnk0x4fb4f0* p_item);
+	void FUN_004f5340(cUnk0x4fb4f0* p_item);
 	void FUN_004f5370();
 	int FUN_004f53a0(sVec3* p_centre, float p_radius, int p_a);
 	int FUN_004f53e0(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result);

@@ -23,7 +23,7 @@ void cUnk0x535fa0::VTable0x18()
 void cUnk0x535fa0::VTable0x14(cUnk0x4d7eb0* p_body, int p_a, int p_b, int p_c)
 {
 	if (p_body) {
-		p_body->FUN_004d8300(p_a, p_b, p_c);
+		p_body->FUN_004d8300(p_a, (const sVec3*) p_b, p_c);
 	}
 }
 
@@ -31,7 +31,7 @@ void cUnk0x535fa0::VTable0x14(cUnk0x4d7eb0* p_body, int p_a, int p_b, int p_c)
 void cUnk0x535fa0::VTable0x10(cUnk0x4d7eb0* p_body, int p_a, int p_b, int p_c)
 {
 	if (p_body) {
-		p_body->FUN_004d7ff0(p_a, p_b, &p_c);
+		p_body->FUN_004d7ff0((const sVec3*) p_a, (const sMatrix33*) p_b, &p_c);
 	}
 }
 
@@ -49,7 +49,7 @@ cUnk0x4fa8f0* cUnk0x535fa0::FUN_004f4cc0(cUnk0x4fa8f0* p_buffer)
 cUnk0x4d7eb0* cUnk0x535fa0::FUN_004f4cf0(int p_model, cUnk0x54* p_owner)
 {
 	if (p_model) {
-		return new cUnk0x4d7eb0(p_model, p_owner);
+		return new cUnk0x4d7eb0((cUnk0x4d7bc0*) p_model, p_owner);
 	}
 
 	return 0;
@@ -188,6 +188,6 @@ void cUnk0x535fa0::FUN_004f4ff0(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_
 		*p_shell = buffer;
 	}
 	else {
-		(*p_shell)->FUN_004d7910(&box);
+		((cUnk0x4d7bc0*) *p_shell)->FUN_004d7910(&box);
 	}
 }

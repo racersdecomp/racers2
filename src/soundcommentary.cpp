@@ -1,0 +1,194 @@
+#include "maths.h"
+#include "soundmanager.h"
+#include "stubs.h"
+
+#include <string.h>
+
+// Sound manager: speech commentary queue and the streaming sound buffer (0x4ee6e0 - 0x4eec10).
+// The unit starts with the maths.h initialiser (0x4ee6e0 thunk, 0x4ee6f0).
+
+// GLOBAL: LEGORACERS2 0x6e47d8
+char g_unk0x6e47d8;
+
+// FUNCTION: LEGORACERS2 0x4ee700
+void cSoundManager::VTable0x84(int p_a, int p_unused1, int p_unused2)
+{
+	if (m_unk0x24ba0 == 1) {
+		FUN_004ab3b0("SSFX Commentary already running");
+		return;
+	}
+
+	m_unk0x24ba8 = 0;
+	m_unk0x24bac = 0;
+	m_unk0x24ba4 = 0;
+	for (int i = 0; i < 8; i++) {
+		m_unk0x24bb0[i] = 0;
+		m_unk0x24bd0[i] = 0;
+		m_unk0x24bf0[i] = 0;
+	}
+
+	m_unk0x24ba4 = new cUnk0x4f2110(p_a, g_soundDriver->m_unk0x04, 0x5622, 1);
+	if (m_unk0x24ba4) {
+		m_unk0x24ba0 = 1;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ee7a0
+void cSoundManager::VTable0x94()
+{
+	VTable0x90(1);
+	delete m_unk0x24ba4;
+	m_unk0x24ba4 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4ee7e0
+void cSoundManager::VTable0x88(int p_a)
+{
+	if (m_unk0x24ba0) {
+		m_unk0x24ba4->FUN_004f2560(p_a);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ee800
+void cSoundManager::VTable0x8c(int p_a, int p_b)
+{
+	if (m_unk0x24ba0) {
+		FUN_004ee880(p_a, p_b);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ee820
+void cSoundManager::VTable0x90(int p_flush)
+{
+	if (m_unk0x24ba0) {
+		if (p_flush) {
+			m_unk0x24ba4->FUN_004f24e0();
+			m_unk0x24ba8 = 0;
+			m_unk0x24bac = 0;
+			for (int i = 0; i < 8; i++) {
+				m_unk0x24bb0[i] = 0;
+				m_unk0x24bd0[i] = 0;
+				m_unk0x24bf0[i] = 0;
+			}
+			return;
+		}
+
+		m_unk0x24ba4->FUN_004f24e0();
+		FUN_004ee900();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ee880
+int cSoundManager::FUN_004ee880(int p_a, int p_b)
+{
+	if (m_unk0x24bac >= 8) {
+		return 0;
+	}
+
+	int i = m_unk0x24ba8 + m_unk0x24bac;
+	if (i > 7) {
+		i -= 8;
+	}
+
+	m_unk0x24bb0[i] = p_b;
+	m_unk0x24bd0[i] = p_a;
+	m_unk0x24bf0[i] = 1;
+	m_unk0x24bac++;
+	if (!m_unk0x24ba4->FUN_004f2590() && !m_unk0x24ba4->m_unk0x00) {
+		FUN_004ee900();
+	}
+
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4ee900
+int cSoundManager::FUN_004ee900()
+{
+	if (!m_unk0x24bac) {
+		return 0;
+	}
+
+	if (m_unk0x24ba4->FUN_004f2590()) {
+		return 0;
+	}
+
+	m_unk0x24bac--;
+	m_unk0x24ba4->FUN_004f2450(m_unk0x24bd0[m_unk0x24ba8], m_unk0x24bb0[m_unk0x24ba8]);
+	m_unk0x24bb0[m_unk0x24ba8] = 0;
+	m_unk0x24bd0[m_unk0x24ba8] = 0;
+	m_unk0x24bf0[m_unk0x24ba8] = 0;
+	m_unk0x24ba8++;
+	if (m_unk0x24ba8 > 7) {
+		m_unk0x24ba8 -= 8;
+	}
+
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4ee9b0
+void cSoundManager::VTable0x9c(int p_format)
+{
+	m_unk0x24c1c = 0x15888;
+	m_unk0x24c20 = 0;
+	m_unk0x24c14 = 0;
+	m_unk0x24c18 = 1;
+	g_unk0x6e47d8 = 1;
+
+	DSBUFFERDESC desc;
+	memset(&desc, 0, sizeof(desc));
+	desc.dwSize = sizeof(desc);
+	desc.dwFlags = 0x10180;
+	desc.dwBufferBytes = m_unk0x24c1c;
+	desc.lpwfxFormat = (LPWAVEFORMATEX) p_format;
+	if (g_soundDriver->m_unk0x04->CreateSoundBuffer(&desc, &m_unk0x24c10, NULL) == DS_OK) {
+		void* ptr = NULL;
+		DWORD size = 0;
+		FUN_004ef630(m_unk0x24c10->Lock(0, 0, &ptr, &size, NULL, NULL, DSBLOCK_ENTIREBUFFER));
+		FUN_005033c0(ptr, size);
+		FUN_004ef630(m_unk0x24c10->Unlock(ptr, size, NULL, 0));
+		g_soundDriver->m_unk0x04->Compact();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4eeaa0
+void cSoundManager::VTable0xa0()
+{
+	m_unk0x24c10->Stop();
+	m_unk0x24c10->Release();
+	m_unk0x24c14 = 0;
+	m_unk0x24c20 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4eead0
+void cSoundManager::VTable0xa4(const void* p_data, int p_size, int p_unused)
+{
+	if (g_unk0x6e47d8) {
+		if (m_unk0x24c20 + p_size >= 0x15888) {
+			void* ptr1;
+			DWORD size1;
+			void* ptr2;
+			DWORD size2;
+			g_unk0x6e47d8 = 0;
+			m_unk0x24c10->Lock(0, m_unk0x24c20, &ptr1, &size1, &ptr2, &size2, DSBLOCK_ENTIREBUFFER);
+			FUN_00503390(ptr1, m_unk0x24c24, size1);
+			if (size2 > 0) {
+				FUN_00503390(ptr2, m_unk0x24c24 + size1, size2);
+			}
+			m_unk0x24c10->Unlock(ptr1, size1, ptr2, size2);
+			m_unk0x24c10->Play(0, 0, DSBPLAY_LOOPING);
+			m_unk0x24c14 = 1;
+			return;
+		}
+
+		FUN_00503390(m_unk0x24c24 + m_unk0x24c20, p_data, p_size);
+	}
+	else {
+		if (m_unk0x24c20 + p_size >= 0xac44) {
+			m_unk0x24c20 = 0;
+		}
+
+		FUN_00503390(m_unk0x24c24 + m_unk0x24c20, p_data, p_size);
+	}
+
+	m_unk0x24c20 += p_size;
+}
