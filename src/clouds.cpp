@@ -35,8 +35,9 @@ cClouds::~cClouds()
 // FUNCTION: LEGORACERS2 0x46aab0
 void cClouds::FUN_004a2f10()
 {
+	cRandom* rnd = FUN_004b99b0();
 	float twoPi = g_pi * 2.0f;
-	float angle0 = FUN_004b99b0()->m_float1.FUN_0043bcb0() * twoPi;
+	float angle0 = rnd->m_float1.FUN_0043bcb0() * twoPi;
 	float w = m_desc.m_unk0x58;
 	float h = m_desc.m_unk0x5c;
 	float minW = m_desc.m_unk0x58 - m_desc.m_unk0x58 * 0.125f;
@@ -54,22 +55,14 @@ void cClouds::FUN_004a2f10()
 	sCloud* cloud = m_clouds;
 	for (int layer = 0; layer < 3; layer++) {
 		float angle = FUN_004b99b0()->m_float1.FUN_0043bcb0() * (g_pi * 0.35f) + angle0;
-		float s = (float) sin(angle);
-		float c = (float) cos(angle);
 		for (int i = 0; i < m_desc.m_counts[layer]; i++, cloud++) {
-			float speed = m_desc.m_unk0x40[layer] * 0.25f;
-			float dist = ((FUN_004b99b0()->m_float1.FUN_inline_Next()) * speed - 0.125f) + m_desc.m_unk0x40[layer];
+			float dist = ((FUN_004b99b0()->m_float1.FUN_inline_Next()) * (m_desc.m_unk0x40[layer] * 0.25f) - 0.125f) + m_desc.m_unk0x40[layer];
+			sVec3 vel = FUN_inline_Vec3(dist * (float) sin(angle), 0.0f, dist * (float) cos(angle));
 			cloud->m_halfWidth = FUN_004b99b0()->m_float1.FUN_inline_Next() * (w - minW) + minW;
 			cloud->m_halfHeight = FUN_004b99b0()->m_float1.FUN_inline_Next() * (h - minH) + minH;
-			float ext = m_desc.m_extent;
-			float z = FUN_004b99b0()->m_float1.FUN_inline_Next() * (ext - -ext) + -ext;
-			sVec3 vel;
-			vel.m_x = dist * s;
-			vel.m_y = 0.0f;
-			vel.m_z = dist * c;
-			cloud->m_pos.m_x = FUN_004b99b0()->m_float1.FUN_inline_Next() * (ext - -ext) + -ext;
-			cloud->m_pos.m_y = m_desc.m_heights[layer];
-			cloud->m_pos.m_z = z;
+			cloud->m_pos = FUN_inline_Vec3(FUN_004b99b0()->m_float1.FUN_inline_Next() * (m_desc.m_extent - -m_desc.m_extent) + -m_desc.m_extent,
+				m_desc.m_heights[layer],
+				FUN_004b99b0()->m_float1.FUN_inline_Next() * (m_desc.m_extent - -m_desc.m_extent) + -m_desc.m_extent);
 			cloud->m_vel = vel;
 			cloud->m_alpha = m_desc.m_alphas[layer];
 			cloud->m_mesh.m_flags = (m_desc.m_unk0x170 != 0) * 4 + 2;
@@ -79,12 +72,12 @@ void cClouds::FUN_004a2f10()
 			cloud->m_mesh.m_verts[3].m_color = 0xffffffff;
 			cloud->m_mesh.m_texture = (i & 1) ? m_tex0 : m_tex1;
 			cloud->m_mesh.m_verts[0].m_uv[0].m_x = 0.0f;
-			cloud->m_mesh.m_verts[0].m_uv[0].m_y = 0.0f;
 			cloud->m_mesh.m_verts[1].m_uv[0].m_x = 1.0f;
-			cloud->m_mesh.m_verts[1].m_uv[0].m_y = 0.0f;
 			cloud->m_mesh.m_verts[2].m_uv[0].m_x = 0.0f;
-			cloud->m_mesh.m_verts[2].m_uv[0].m_y = 1.0f;
 			cloud->m_mesh.m_verts[3].m_uv[0].m_x = 1.0f;
+			cloud->m_mesh.m_verts[0].m_uv[0].m_y = 0.0f;
+			cloud->m_mesh.m_verts[1].m_uv[0].m_y = 0.0f;
+			cloud->m_mesh.m_verts[2].m_uv[0].m_y = 1.0f;
 			cloud->m_mesh.m_verts[3].m_uv[0].m_y = 1.0f;
 		}
 	}
