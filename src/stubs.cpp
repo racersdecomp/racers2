@@ -24,6 +24,7 @@
 #include "rendergroupcache.h"
 #include "renderstate.h"
 #include "soundmanager.h"
+#include "stealth.h"
 #include "unk679e34.h"
 #include "worldproperties.h"
 #include "stubs.h"
@@ -1144,3 +1145,128 @@ int cObject::VTable0x18(float p_time)
 	return 0;
 }
 
+
+// ---------------------------------------------------------------------------
+// Weapon units (stealth.cpp, slizerdisk.cpp)
+// ---------------------------------------------------------------------------
+
+// GLOBAL: LEGORACERS2 0x52f2d0
+extern const float g_unk0x52f2d0;
+const float g_unk0x52f2d0 = 1.0f;
+// GLOBAL: LEGORACERS2 0x52f408
+extern const float g_unk0x52f408;
+const float g_unk0x52f408 = 0.5f;
+// GLOBAL: LEGORACERS2 0x5544a4
+cUnk0x5544a4* g_unk0x5544a4 = 0;
+// GLOBAL: LEGORACERS2 0x577030
+sName24 g_unk0x577030;
+
+cMobileBody::cMobileBody(cObject* p_owner, sPlacementDesc* p_desc)
+{
+}
+void cMobileBody::FUN_0042f210() {}
+void cMobileBody::FUN_0042f230() {}
+int cMobileBody::FUN_00403920()
+{
+	return 1;
+}
+void cMobileBody::FUN_004a6460() {}
+void cMobileBody::FUN_00403930(int) {}
+sVec3* cMobileBody::FUN_0042f2b0()
+{
+	return 0;
+}
+sQuat* cMobileBody::FUN_0042f2d0()
+{
+	return 0;
+}
+void cMobileBody::FUN_0042f2f0() {}
+void cMobileBody::FUN_0042f310() {}
+void cMobileBody::FUN_0042f350() {}
+void cMobileBody::FUN_00496120() {}
+void cMobileBody::FUN_00433480() {}
+void cMobileBody::FUN_00433490() {}
+int cMobileBody::FUN_00403900(int)
+{
+	return 0;
+}
+void cMobileBody::FUN_00403930b(int) {}
+void cMobileBody::FUN_004038e0(int, int) {}
+void cMobileBody::FUN_0042f190() {}
+void cMobileBody::FUN_0042f1d0() {}
+void cMobileBody::FUN_0042f240() {}
+
+// STUB: LEGORACERS2 0x4bce10
+cGeneralMobile::cGeneralMobile(cTypeId p_type, sGeneralMobileDesc* p_desc)
+	: cObject(p_type, p_desc, 0), cMobileBody(this, &p_desc->m_placement)
+{
+}
+
+// STUB: LEGORACERS2 0x4bcea0
+cGeneralMobile::~cGeneralMobile()
+{
+}
+
+// STUB: LEGORACERS2 0x4bced0
+void cGeneralMobile::FUN_004a2f10()
+{
+}
+
+// STUB: LEGORACERS2 0x4bcf10
+int cGeneralMobile::VTable0x20()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4bcf20
+int cGeneralMobile::VTable0x24()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4bcf30
+void cGeneralMobile::VTable0x4c(int)
+{
+}
+
+// Same address as cGeneralStatic::FUN_004a2fe0 (0x4bcef0); not annotated twice.
+void cGeneralMobile::FUN_004a2fe0()
+{
+}
+
+// STUB: LEGORACERS2 0x4813c0
+cWeapon::cWeapon(sGeneralMobileDesc* p_desc) : cGeneralMobile(11, p_desc)
+{
+	m_unk0x184 = 0;
+}
+int cWeapon::VTable0x50()
+{
+	return 0;
+}
+float cWeapon::VTable0x54()
+{
+	return 0;
+}
+// STUB: LEGORACERS2 0x4814b0
+void cWeapon::VTable0x58(int)
+{
+}
+void cWeapon::VTable0x5c() {}
+// STUB: LEGORACERS2 0x481500
+void cWeapon::VTable0x60() {}
+int cWeapon::VTable0x64(float)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x490130
+cStealthVictim* cUnk0x5544a4::FUN_00490130(int p_a)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x481540
+int cStealthVictim::FUN_00481540()
+{
+	return 0;
+}
