@@ -724,8 +724,8 @@ void cDisplay::FUN_004bf6e0()
 {
 }
 
-// STUB: LEGORACERS2 0x4c06d0
-sUnk0x4c06d0* cUnk0x549dfcView::FUN_004c06d0(int p_id)
+// STUB: LEGORACERS2 0x4c0b70
+short cUnk0x549dfcView::FUN_004c0b70(char* p_name, int p_a, int p_b, int p_c, int p_d)
 {
 	return 0;
 }
@@ -742,11 +742,6 @@ void cUnk0x549dfcView::FUN_004c0ee0(int p_id, int p_flag)
 
 // STUB: LEGORACERS2 0x4c1050
 void cUnk0x549dfcView::FUN_004c1050(int p_id)
-{
-}
-
-// STUB: LEGORACERS2 0x4c14f0
-void cUnk0x549dfcView::FUN_004c14f0(int p_flag)
 {
 }
 

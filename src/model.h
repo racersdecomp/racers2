@@ -72,6 +72,30 @@ struct sUnk0x4c06d0 {
 	char m_unk0x00[0x44];
 	float m_unk0x44; // 0x44 opacity
 	int m_unk0x48;   // 0x48 nonzero = blended
+	char m_unk0x4c;  // 0x4c nonzero = in the list at 0xa0
+	char m_unk0x4d[0x0b];
+	char m_unk0x58;  // 0x58 in use
+	char m_unk0x59;
+	short m_unk0x5a; // 0x5a reference count
+};
+
+// Texture object listed by the renderer (vtable at 0: slot 1 = +4, slot 2 = +8, slot 4 = +0x10).
+class cTextureObject {
+public:
+	virtual void VTable0x00() = 0;
+	virtual void VTable0x04() = 0;
+	virtual void VTable0x08() = 0;
+	virtual void VTable0x0c() = 0;
+	virtual int VTable0x10() = 0;
+	short m_id;            // 0x04
+	unsigned char m_flags; // 0x06 bit 1: needs a call on VTable0x04 when the flag is cleared
+};
+
+// Entry of the renderer's texture list (0x8c), 8 bytes.
+struct sTextureEntry {
+	cTextureObject* m_object; // 0x00
+	short m_refs;             // 0x04
+	unsigned short m_flags;   // 0x06
 };
 
 // The renderer object g_unk0x549dfc, as far as this unit uses it. Its class is not decompiled
@@ -186,6 +210,11 @@ public:
 	int FUN_004bdf30(float p_dist);
 	sUnk0x4c06d0* FUN_004c06d0(int p_id);
 	void FUN_004c0ee0(int p_id, int p_flag);
+	sTextureEntry* FUN_004c0ae0(int p_id, unsigned int p_flags);
+	sTextureEntry* FUN_004c0b30(cTextureObject* p_object);
+	short FUN_004c0b70(char* p_name, int p_a, int p_b, int p_c, int p_d);
+	int FUN_004c0a60(cTextureObject* p_object, short p_flags);
+	void FUN_004c0ec0(int p_id);
 	void FUN_004c1050(int p_id);
 	void FUN_004c14f0(int p_flag);
 
@@ -193,7 +222,18 @@ public:
 	cUnk0x549dfcSub* m_unk0x7c; // 0x7c
 	cUnk0x549dfcSub* m_unk0x80; // 0x80
 	cUnk0x549dfcSub* m_unk0x84; // 0x84
-	char m_unk0x88[0x444];      // 0x88
+	sUnk0x4c06d0* m_unk0x88;    // 0x88 materials, 0x5c each
+	sTextureEntry* m_unk0x8c;   // 0x8c texture list
+	int m_unk0x90;              // 0x90 count
+	int m_unk0x94;              // 0x94
+	sTextureEntry** m_unk0x98;  // 0x98 entries whose object has VTable0x10 nonzero
+	int m_unk0x9c;              // 0x9c count
+	sUnk0x4c06d0** m_unk0xa0;   // 0xa0
+	int m_unk0xa4;              // 0xa4 count
+	int m_unk0xa8;              // 0xa8
+	int m_unk0xac;              // 0xac
+	int m_unk0xb0;              // 0xb0
+	char m_unk0xb4[0x418];      // 0xb4
 	cUnk0x48* m_unk0x4cc;       // 0x4cc instance being drawn
 };
 

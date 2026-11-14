@@ -1,0 +1,170 @@
+#include "texture.h"
+#include "maths.h"
+#include <string.h>
+
+// FUNCTION: LEGORACERS2 0x4bffb0
+int FUN_004bffb0(char* p_str)
+{
+	int sum = 0;
+	char c = *p_str;
+	while (c != 0) {
+		sum += c;
+		c = *++p_str;
+	}
+	return sum & 0xff;
+}
+
+// FUNCTION: LEGORACERS2 0x4c0050
+void cTextureItem::FUN_004c0050()
+{
+	((cRendererSlots*) g_unk0x549dfc)->VTable0x0e4(m_id);
+}
+
+// FUNCTION: LEGORACERS2 0x4c0070
+int cTextureItem::FUN_004c0070(char* p_name)
+{
+	strcpy(m_name, p_name);
+	m_id = g_renderer->FUN_004c0b70(g_unk0x553888, 0, 0, 0, 0);
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4c0450
+void cTextureSequence::FUN_004c0450()
+{
+	int i;
+	short* frame;
+	g_renderer->FUN_004c0ee0(m_id, 0);
+	i = 0;
+	if (0 < m_frameCount) {
+		frame = m_frames;
+		do {
+			g_renderer->FUN_004c0ee0(*frame, 1);
+			i++;
+			frame++;
+		} while (i < m_frameCount);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4c04a0
+void cTextureSequence::FUN_004c04a0(unsigned int p_pos)
+{
+	((cRendererSlots*) g_unk0x549dfc)->VTable0x11c(m_id, m_frames[(m_frameCount * (int) (p_pos & 0xffff)) >> 16]);
+}
+
+// FUNCTION: LEGORACERS2 0x4c04e0
+void cTextureOwned::FUN_004c04e0(char* p_name)
+{
+	strcpy(m_name, p_name);
+}
+
+// FUNCTION: LEGORACERS2 0x4c0670
+int cTextureOwned::FUN_004c0670(int p_owner)
+{
+	if (m_name[0] == 0) {
+		return 0;
+	}
+	if (m_unk0x54 != 0) {
+		return 0;
+	}
+	m_unk0x54 = p_owner;
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4c06a0
+int cTextureOwned::FUN_004c06a0(int p_owner)
+{
+	if (m_name[0] == 0) {
+		return 0;
+	}
+	if (m_unk0x54 != p_owner) {
+		return 0;
+	}
+	m_unk0x54 = 0;
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4c06d0
+sUnk0x4c06d0* cUnk0x549dfcView::FUN_004c06d0(int p_id)
+{
+	return m_unk0x88 + p_id;
+}
+
+// FUNCTION: LEGORACERS2 0x4c0a60
+int cUnk0x549dfcView::FUN_004c0a60(cTextureObject* p_object, short p_flags)
+{
+	sTextureEntry* entry;
+	if (p_object == 0) {
+		return -1;
+	}
+	entry = FUN_004c0b30(p_object);
+	if (entry == 0) {
+		entry = &m_unk0x8c[m_unk0x90];
+		m_unk0x90++;
+		entry->m_object = p_object;
+		entry->m_refs = 0;
+		entry->m_flags = p_flags;
+		if (p_object->VTable0x10() != 0) {
+			m_unk0x98[m_unk0x9c] = entry;
+			m_unk0x9c++;
+		}
+	}
+	entry->m_refs++;
+	return p_object->m_id;
+}
+
+// FUNCTION: LEGORACERS2 0x4c0ae0
+sTextureEntry* cUnk0x549dfcView::FUN_004c0ae0(int p_id, unsigned int p_flags)
+{
+	int i;
+	sTextureEntry* entry = m_unk0x8c;
+	for (i = 0; i < m_unk0x90; i++, entry++) {
+		if (!(entry->m_object->m_id != p_id || entry->m_flags != p_flags)) {
+			goto found;
+		}
+	}
+	return 0;
+found:
+	return &m_unk0x8c[i];
+}
+
+// FUNCTION: LEGORACERS2 0x4c0b30
+sTextureEntry* cUnk0x549dfcView::FUN_004c0b30(cTextureObject* p_object)
+{
+	int i;
+	sTextureEntry* entry = m_unk0x8c;
+	for (i = 0; i < m_unk0x90; i++, entry++) {
+		if (!(entry->m_object != p_object || entry->m_flags == 0)) {
+			goto found;
+		}
+	}
+	return 0;
+found:
+	return &m_unk0x8c[i];
+}
+
+// FUNCTION: LEGORACERS2 0x4c0ec0
+void cUnk0x549dfcView::FUN_004c0ec0(int p_id)
+{
+	if (p_id != -1) {
+		sTextureEntry* entry = FUN_004c0ae0(p_id, 1);
+		if (entry != 0) {
+			entry->m_refs++;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4c14f0
+void cUnk0x549dfcView::FUN_004c14f0(int p_flag)
+{
+	int i;
+	m_unk0xb0 = p_flag;
+	if (p_flag == 0 && (i = 0, 0 < m_unk0x90)) {
+		do {
+			cTextureObject* object = m_unk0x8c[i].m_object;
+			if ((object->m_flags & 2) == 2) {
+				object->VTable0x04();
+			}
+			i++;
+		} while (i < m_unk0x90);
+	}
+}
