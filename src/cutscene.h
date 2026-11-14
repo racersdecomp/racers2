@@ -154,7 +154,6 @@ extern const float g_unk0x5332dc;
 extern const float g_unk0x5332e0;
 extern const float g_unk0x5332e4;
 extern const float g_unk0x533338;
-extern const float g_unk0x52f2d0;
 
 
 // The inner object of g_unk0x5544a0 (not decompiled).

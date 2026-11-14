@@ -182,9 +182,6 @@ cUnk0x55447c* g_unk0x55447c;
 // GLOBAL: LEGORACERS2 0x572b58
 float g_unk0x572b58;
 
-// GLOBAL: LEGORACERS2 0x52f2d0
-extern const float g_unk0x52f2d0 = 1.0f;
-
 // STUB: LEGORACERS2 0x43b000
 void cUnk0x55447c::FUN_0043b000(int p_a) {}
 

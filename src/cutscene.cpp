@@ -550,8 +550,8 @@ void cCutscene::FUN_0047fe60(float* p_time)
 		m_unk0xa18 = t;
 		if (t < g_unk0x5332e0) {
 			f = t / g_unk0x5332e0;
-			f *= g_unk0x5332e4 - g_unk0x52f2d0;
-			f += g_unk0x52f2d0;
+			f *= g_unk0x5332e4 - 1.0f;
+			f += 1.0f;
 		}
 		else {
 			f = g_unk0x5332e4;
