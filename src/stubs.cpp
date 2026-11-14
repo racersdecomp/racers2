@@ -15,6 +15,7 @@
 #include "file.h"
 #include "flare.h"
 #include "foyerhotspot.h"
+#include "gamenet.h"
 #include "generalstatic.h"
 #include "inputtail.h"
 #include "localisation.h"
@@ -417,12 +418,6 @@ void cUnk0x477170::FUN_00477350(int p_handle)
 // STUB: LEGORACERS2 0x479030
 void cUnk0x5543f8::FUN_00479030()
 {
-}
-
-// STUB: LEGORACERS2 0x493550
-int cLR2App::VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
-{
-	return 0;
 }
 
 // STUB: LEGORACERS2 0x49b5a0
@@ -1184,3 +1179,91 @@ int cObject::VTable0x18(float p_time)
 	return 0;
 }
 
+
+// ---------------------------------------------------------------------------
+// Game network session (gamenet.cpp) dependencies
+// ---------------------------------------------------------------------------
+
+// GLOBAL: LEGORACERS2 0x5544b0
+cNetSession* g_unk0x5544b0;
+
+// GLOBAL: LEGORACERS2 0x53e3c0
+sNetSettings* g_netSettings;
+
+// GLOBAL: LEGORACERS2 0x53e3bc
+sNetProfile* g_netProfile;
+
+// GLOBAL: LEGORACERS2 0x554470
+sNetGlobals* g_unk0x554470;
+
+// STUB: LEGORACERS2 0x40aef0
+sNetName::sNetName()
+{
+}
+
+// STUB: LEGORACERS2 0x409190
+// (the same shared empty constructor as sVec2::sVec2 above)
+sNetRec::sNetRec()
+{
+}
+
+// STUB: LEGORACERS2 0x494f20
+cKeyQueue::cKeyQueue()
+{
+}
+
+// STUB: LEGORACERS2 0x479030
+cKeyQueue::~cKeyQueue()
+{
+}
+
+// STUB: LEGORACERS2 0x494f40
+void cKeyQueue::FUN_00494f40(unsigned short p_key)
+{
+}
+
+// STUB: LEGORACERS2 0x495020
+cChatBox::cChatBox()
+{
+}
+
+// STUB: LEGORACERS2 0x495060
+void cChatBox::FUN_00495060()
+{
+}
+
+// STUB: LEGORACERS2 0x495080
+void cChatBox::FUN_00495080()
+{
+}
+
+// STUB: LEGORACERS2 0x4952b0
+void cChatBox::FUN_004952b0()
+{
+}
+
+// STUB: LEGORACERS2 0x495360
+int* cSlotPool::FUN_00495360()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x495390
+void cSlotPool::FUN_00495390()
+{
+}
+
+// STUB: LEGORACERS2 0x449640
+void cNetRacer::FUN_00449640(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x423a00
+void cNetSound::FUN_00423a00()
+{
+}
+
+// STUB: LEGORACERS2 0x423a30
+void cNetSound::FUN_00423a30(int p_id, sVec2* p_pos, float p_volume)
+{
+}

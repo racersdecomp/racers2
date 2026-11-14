@@ -66,37 +66,38 @@ public:
 };
 
 class cControllerRecord;
+struct sName24;
 
 // The object g_unk0x549fbc points at, as this unit uses it (network / replay?).
 class cControllerSync {
 public:
 	virtual void VTable0x00();
-	virtual void VTable0x04();
+	virtual void VTable0x04(void (*p_callback)(int, int));                       // game session callback
 	virtual void VTable0x08();
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
 	virtual void VTable0x14();
 	virtual void VTable0x18();
-	virtual void VTable0x1c();
+	virtual void VTable0x1c();                                                   // network: join
 	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
+	virtual void VTable0x24(void* p_sessions, int* p_count);                     // list sessions
+	virtual int VTable0x28(sName24* p_name);                                     // create session
+	virtual void VTable0x2c(int p_index);                                        // join session
 	virtual void VTable0x30();
 	virtual void VTable0x34();
 	virtual void VTable0x38();
-	virtual void VTable0x3c();
+	virtual void VTable0x3c(int p_flag);
 	virtual void VTable0x40();
 	virtual void VTable0x44();
-	virtual void VTable0x48();
+	virtual int VTable0x48(void* p_message, int p_size, int p_flags, int p_to, int* p_slot); // send message
 	virtual void VTable0x4c();
 	virtual void VTable0x50();
 	virtual void VTable0x54();
-	virtual void VTable0x58();
+	virtual void VTable0x58(const char* p_name);                                 // set the local player name
 	virtual void VTable0x5c();
-	virtual void VTable0x60();
+	virtual int VTable0x60();                                                    // local player id
 	virtual void VTable0x64();
-	virtual void VTable0x68();
+	virtual void VTable0x68(int* p_ids, int* p_count);
 	virtual void VTable0x6c();
 	virtual void VTable0x70(cControllerRecord* p_record, sControllerState* p_state, unsigned int p_frame);
 	virtual void VTable0x74();
