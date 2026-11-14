@@ -156,8 +156,7 @@ int cCutscene::FUN_0047f630(float p_time)
 int cCutscene::FUN_0047f6a0(float p_time)
 {
 	FUN_0047fe00(p_time);
-	int state = g_unk0x554470->m_unk0x58;
-	if (state != 2 && state != 3 && state != 4) {
+	if (g_unk0x554470->FUN_inline_GetState() != 2 && g_unk0x554470->FUN_inline_GetState() != 3 && g_unk0x554470->FUN_inline_GetState() != 4) {
 		m_state = 2;
 	}
 
@@ -335,7 +334,7 @@ void cCutscene::FUN_0047fd10()
 	m_unk0xa24[0] = 0;
 	m_unk0xa24[1] = 0;
 	for (i = 0; i < 2; i++) {
-		FUN_inline_ClearFlag(m_overlays[i], 4);
+		FUN_inline_ClearFlag(&m_overlays[i]->m_flags, 4);
 	}
 }
 
@@ -349,7 +348,7 @@ void cCutscene::FUN_0047fda0()
 	}
 
 	for (i = 0; i < 2; i++) {
-		FUN_inline_SetFlag(m_overlays[i], 4);
+		FUN_inline_SetFlag(&m_overlays[i]->m_flags, 4);
 	}
 }
 
@@ -387,19 +386,19 @@ void cCutscene::FUN_004800f0()
 // FUNCTION: LEGORACERS2 0x480140
 void cCutscene::FUN_00480140(int p_i, int p_a, int p_b, int p_c, float p_f)
 {
-	if (p_f == 0.0f) {
-		m_overlays[p_i]->FUN_004d7300();
-		return;
+	if (p_f != g_unk0x52f2f0) {
+		m_unk0xa24[p_i] = p_f;
+		m_overlays[p_i]->FUN_004d7270(p_b, p_a, p_c, p_f * m_unk0xa14);
 	}
-
-	m_unk0xa24[p_i] = p_f;
-	m_overlays[p_i]->FUN_004d7270(p_c, p_b, p_a, p_f * m_unk0xa14);
+	else {
+		m_overlays[p_i]->FUN_004d7300();
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4801a0
-cUnk0x47c060* cCutscene::FUN_004801a0(int p_i)
+cObject* cCutscene::FUN_004801a0(int p_i)
 {
-	return &m_unk0x6c[p_i];
+	return m_unk0x6c[p_i].m_unk0x00;
 }
 
 // FUNCTION: LEGORACERS2 0x4801c0
@@ -416,8 +415,8 @@ int cCutscene::FUN_004801c0()
 unsigned int cCutscene::FUN_004801e0()
 {
 	unsigned int index = m_unk0x68;
-	if (index < 0xd) {
-		return *(unsigned int*) &m_unk0x6c[index];
+	if (index <= 12) {
+		return (unsigned int) m_unk0x6c[index].m_unk0x00;
 	}
 
 	return index;
@@ -433,14 +432,18 @@ int cCutscene::FUN_00480200()
 void cCutscene::FUN_00480210(float p_after, float p_delta)
 {
 	int i = FUN_00480300(p_after);
-	if (i != -1 && i < m_numEvents) {
-		cCutsceneEvent** event = &m_events[i];
-		do {
-			cCutsceneEvent* e = *event;
-			i++;
-			event++;
-			e->m_time = e->m_time + p_delta;
-		} while (i < m_numEvents);
+	if (i != -1) {
+		int j = i;
+		if (i < m_numEvents) {
+			cCutsceneEvent** event = &m_events[i];
+			do {
+				cCutsceneEvent* e = *event;
+				j++;
+				event++;
+				float t = e->m_time;
+				e->m_time = t + p_delta;
+			} while (j < m_numEvents);
+		}
 	}
 
 	m_endTime = p_delta + m_endTime;
@@ -471,9 +474,10 @@ void cCutscene::FUN_00480270(float p_from, float p_to, float p_new)
 // FUNCTION: LEGORACERS2 0x480300
 int cCutscene::FUN_00480300(float p_time)
 {
-	cCutsceneEvent** event = m_events;
-	for (int i = 0; i < m_numEvents; i++, event++) {
-		if (p_time <= (*event)->m_time) {
+	int n = m_numEvents;
+	int i;
+	for (i = 0; i < n; i++) {
+		if (m_events[i]->m_time >= p_time) {
 			return i;
 		}
 	}

@@ -36,7 +36,8 @@ public:
 	void FUN_0047c370();
 	void FUN_0047c3d0(float p_time);
 
-	char m_unk0x00[0x94];
+	cObject* m_unk0x00;
+	char m_unk0x04[0x90];
 };
 
 // Sound handle object of a slot (g_unk0x4af2f0 side); slot 0x34 is called by FUN_0047fe40.
@@ -73,6 +74,7 @@ struct sCutsceneSlot {
 // The state object at 0x554470 (not decompiled).
 class cUnk0x554470 {
 public:
+	int FUN_inline_GetState() { return m_unk0x58; }
 	int FUN_00427e90();
 	int FUN_00427ea0();
 	void FUN_00427d90(int p_a);
@@ -145,18 +147,18 @@ struct sUnk0x53e3c0Player {
 
 extern sUnk0x53e3c0Player* g_unk0x53e3c0;
 
-// Flag helpers (inline in the original).
-inline void FUN_inline_SetFlag(cObject* p_object, unsigned int p_flag)
+// Flag helpers (inline in the original; they take the address of the flags word).
+inline void FUN_inline_SetFlag(unsigned int* p_flags, unsigned int p_flag)
 {
-	if ((p_object->m_flags & p_flag) != p_flag) {
-		p_object->m_flags |= p_flag;
+	if ((*p_flags & p_flag) != p_flag) {
+		*p_flags |= p_flag;
 	}
 }
 
-inline void FUN_inline_ClearFlag(cObject* p_object, unsigned int p_flag)
+inline void FUN_inline_ClearFlag(unsigned int* p_flags, unsigned int p_flag)
 {
-	if (p_object->m_flags & p_flag) {
-		p_object->m_flags &= ~p_flag;
+	if (*p_flags & p_flag) {
+		*p_flags &= ~p_flag;
 	}
 }
 
@@ -170,6 +172,7 @@ public:
 	void FUN_0041de70(int p_a);
 };
 
+extern const float g_unk0x52f2f0;
 extern cUnk0x554480* g_unk0x554480;
 extern cUnk0x5544a8* g_unk0x5544a8;
 extern int g_unk0x572f94;
@@ -258,7 +261,7 @@ public:
 	void FUN_00480060();
 	void FUN_004800f0();
 	void FUN_00480140(int p_i, int p_a, int p_b, int p_c, float p_f);
-	cUnk0x47c060* FUN_004801a0(int p_i);
+	cObject* FUN_004801a0(int p_i);
 	int FUN_004801c0();
 	unsigned int FUN_004801e0();
 	int FUN_00480200();
