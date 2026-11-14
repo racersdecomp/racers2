@@ -14,50 +14,9 @@
 
 class cObject;
 
-// Sound output back end, chosen by cSoundManager's mode (0x4f0aa0, 0x4f04e0, 0x4ef930 construct
-// the three variants). The name is a guess.
-class cSoundDriver {
-public:
-	virtual ~cSoundDriver();                            // vtable+0x00
-	virtual void VTable0x04();                          // vtable+0x04
-	virtual void VTable0x08();                          // vtable+0x08
-	virtual void VTable0x0c();                          // vtable+0x0c
-	virtual void VTable0x10(int* p_data);               // vtable+0x10 release a sample's data
-	virtual LPDIRECTSOUNDBUFFER VTable0x14(int p_data); // vtable+0x14 make a buffer for a sample
-	virtual void VTable0x18(void* p_voice);             // vtable+0x18 release a voice's buffer
-	virtual void VTable0x1c();                          // vtable+0x1c update
-	virtual void VTable0x20();                          // vtable+0x20
-	virtual void VTable0x24(LPDIRECTSOUNDBUFFER p_buffer, int p_loop); // vtable+0x24 play
-	virtual void VTable0x28(LPDIRECTSOUNDBUFFER p_buffer); // vtable+0x28 stop
-	virtual int VTable0x2c(LPDIRECTSOUNDBUFFER p_buffer); // vtable+0x2c is playing
-	virtual void VTable0x30(LPDIRECTSOUNDBUFFER p_buffer, int p_frequency); // vtable+0x30
-	virtual void VTable0x34(LPDIRECTSOUNDBUFFER p_buffer); // vtable+0x34 rewind
-	virtual void VTable0x38(void* p_voice);             // vtable+0x38 apply voice parameters
-
-	LPDIRECTSOUND m_unk0x04; // 0x04
-	int m_unk0x08; // 0x08
-	int m_unk0x0c; // 0x0c non-zero when the driver initialised
-};
-
-// SIZE 0x10
-class cSoundDriver0x4f0aa0 : public cSoundDriver {
-public:
-	cSoundDriver0x4f0aa0(HWND p_hwnd);
-};
-
-// SIZE 0x10
-class cSoundDriver0x4f04e0 : public cSoundDriver {
-public:
-	cSoundDriver0x4f04e0(HWND p_hwnd);
-};
-
-// SIZE 0x24
-class cSoundDriver0x4ef930 : public cSoundDriver {
-public:
-	cSoundDriver0x4ef930(HWND p_hwnd);
-
-	int m_unk0x10[5]; // 0x10
-};
+// Sound output back end (cSoundDevice, sounddevice.h), chosen by cSoundManager's mode: cSoundMono
+// (0x4f0aa0), cSoundStereo (0x4f04e0) or the 3D device cSoundDriver0x4ef930.
+class cSoundDevice;
 
 // Loaded sound sample, 0x100 of them in cSoundManager (methods at 0x4b0a20 - 0x4b0bd0).
 // SIZE 0x98
@@ -224,20 +183,7 @@ struct sSoundDesc {
 	int m_unk0x114;          // 0x114
 };
 
-// Streamed music player (0xb0 bytes, 0x4f13e0 - ~0x4f1d40), cSoundManager::m_unk0x249f4.
-class cUnk0x249f4 {
-public:
-	cUnk0x249f4(const char* p_file, int p_loop, LPDIRECTSOUND p_dsound); // 0x4f13e0
-	~cUnk0x249f4();                                                      // 0x4f1470
-
-	void FUN_004f1860(int p_a, int p_b);   // play
-	void FUN_004f1900(int p_flag);
-	void FUN_004f19b0();                   // stop
-	void FUN_004f1d10(const char* p_file); // change file
-	void FUN_004f1d40(float p_volume);     // set volume
-
-	char m_unk0x00[0xb0]; // 0x00
-};
+class cWavStream; // streamed music player (0xb0 bytes, 0x4f13e0 - 0x4f2110): wavstream.h
 
 // Speech commentary player (0x42f8 bytes, 0x4f2110 - ~0x4f2590), cSoundManager::m_unk0x24ba4.
 class cUnk0x4f2110 {
@@ -252,6 +198,13 @@ public:
 
 	int m_unk0x00;          // 0x00
 	char m_unk0x04[0x42f4]; // 0x04
+};
+
+// Entry of the table that cSoundManager::FUN_004b0ed0 searches (a listener?). Only the object is
+// known.
+struct sSoundListener {
+	char m_unk0x00[0x24];
+	cObject* m_object; // 0x24
 };
 
 // Interface of the sound manager. Slots 1-3 and 38 are trivial, the rest pure.
@@ -365,6 +318,7 @@ public:
 	cSoundSample* FUN_004b08a0(const char* p_file); // find or load a sample
 	void FUN_004b0d80();
 	void FUN_004b0df0(const sVec3* p_pos, sVec3* p_out);
+	void FUN_004b0ed0(const sVec3* p_pos, struct sSoundListener** p_out); // nearest listener to a position?
 	int FUN_004ee880(int p_b, int p_a); // queue a commentary sample
 	int FUN_004ee900();                 // play the next queued sample
 	void FUN_004eec30();
@@ -401,7 +355,7 @@ public:
 	int m_unk0x24870;                 // 0x24870 music player created
 	char m_unk0x24874[0x80];          // 0x24874 music directory
 	WCHAR m_unk0x248f4[0x80];         // 0x248f4 music file
-	cUnk0x249f4* m_unk0x249f4;        // 0x249f4
+	cWavStream* m_unk0x249f4;         // 0x249f4
 	float m_unk0x249f8;               // 0x249f8 music volume
 	cSoundUnk0x34 m_unk0x249fc[8];    // 0x249fc
 	int m_unk0x24b9c;                 // 0x24b9c
@@ -422,13 +376,13 @@ public:
 
 cSoundManager* FUN_004af2f0(int p_create);
 
-extern cSoundDriver* g_soundDriver; // 0x653124
+extern cSoundDevice* g_soundDriver; // 0x653124
 extern HWND g_soundHwnd;           // 0x653128
 
 // Copies and fills built from inline rep movs / rep stos (0x503390, 0x5033c0), and the
 // volume-to-attenuation conversion (0x503340), in another unit.
-void FUN_00503390(void* p_dst, const void* p_src, unsigned int p_size);
-void FUN_005033c0(void* p_dst, unsigned int p_size);
+void FUN_00503390(void* p_dst, const void* p_src, int p_size);
+void FUN_005033c0(void* p_dst, int p_size);
 float FUN_00503340(float p_volume);
 
 extern char g_unk0x553888[];

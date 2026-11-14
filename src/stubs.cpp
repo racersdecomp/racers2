@@ -35,7 +35,9 @@
 #include "random.h"
 #include "rendergroupcache.h"
 #include "renderstate.h"
+#include "sounddevice.h"
 #include "soundmanager.h"
+#include "wavstream.h"
 #include "unk679e34.h"
 #include "worldproperties.h"
 #include "stubs.h"
@@ -750,6 +752,11 @@ void cSoundManager::FUN_004b0df0(const sVec3* p_pos, sVec3* p_out)
 {
 }
 
+// STUB: LEGORACERS2 0x4b0ed0
+void cUnk0x4af2f0::FUN_004b0ed0(const sVec3* p_pos, sSoundListener** p_out)
+{
+}
+
 // STUB: LEGORACERS2 0x4b0fa0
 cSoundUnk0x34::cSoundUnk0x34()
 {
@@ -973,74 +980,6 @@ cSoundDriver0x4ef930::cSoundDriver0x4ef930(HWND p_hwnd)
 {
 }
 
-// STUB: LEGORACERS2 0x4f04e0
-cSoundDriver0x4f04e0::cSoundDriver0x4f04e0(HWND p_hwnd)
-{
-}
-
-// STUB: LEGORACERS2 0x4f0aa0
-cSoundDriver0x4f0aa0::cSoundDriver0x4f0aa0(HWND p_hwnd)
-{
-}
-
-// STUB: LEGORACERS2 0x4f11a0
-cObject* FUN_004f11a0(sName24 p_name)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4f11c0
-int FUN_004f11c0(cObject* p_object)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4f11e0
-void FUN_004f11e0(cObject* p_object, sVec3* p_pos)
-{
-}
-
-// STUB: LEGORACERS2 0x4f12e0
-float FUN_004f12e0()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4f13e0
-cUnk0x249f4::cUnk0x249f4(const char* p_file, int p_loop, LPDIRECTSOUND p_dsound)
-{
-}
-
-// STUB: LEGORACERS2 0x4f1470
-cUnk0x249f4::~cUnk0x249f4()
-{
-}
-
-// STUB: LEGORACERS2 0x4f1860
-void cUnk0x249f4::FUN_004f1860(int p_a, int p_b)
-{
-}
-
-// STUB: LEGORACERS2 0x4f1900
-void cUnk0x249f4::FUN_004f1900(int p_flag)
-{
-}
-
-// STUB: LEGORACERS2 0x4f19b0
-void cUnk0x249f4::FUN_004f19b0()
-{
-}
-
-// STUB: LEGORACERS2 0x4f1d10
-void cUnk0x249f4::FUN_004f1d10(const char* p_file)
-{
-}
-
-// STUB: LEGORACERS2 0x4f1d40
-void cUnk0x249f4::FUN_004f1d40(float p_volume)
-{
-}
-
 // STUB: LEGORACERS2 0x4f2110
 cUnk0x4f2110::cUnk0x4f2110(int p_a, LPDIRECTSOUND p_dsound, int p_b, int p_c)
 {
@@ -1196,6 +1135,17 @@ sCollisionEntry::~sCollisionEntry()
 {
 }
 
+// STUB: LEGORACERS2 0x502f40
+void FUN_00502f40(void* p_dst, const void* p_src, int p_count, int p_bits)
+{
+}
+
+// STUB: LEGORACERS2 0x502fc0
+int FUN_00502fc0(void* p_wav, WAVEFORMATEX** p_format, void** p_data, int* p_length, int* p_bits)
+{
+	return 0;
+}
+
 // STUB: LEGORACERS2 0x503340
 float FUN_00503340(float p_volume)
 {
@@ -1203,12 +1153,12 @@ float FUN_00503340(float p_volume)
 }
 
 // STUB: LEGORACERS2 0x503390
-void FUN_00503390(void* p_dst, const void* p_src, unsigned int p_size)
+void FUN_00503390(void* p_dst, const void* p_src, int p_size)
 {
 }
 
 // STUB: LEGORACERS2 0x5033c0
-void FUN_005033c0(void* p_dst, unsigned int p_size)
+void FUN_005033c0(void* p_dst, int p_size)
 {
 }
 
@@ -1266,27 +1216,11 @@ int cLR2App::VTable0x7c()
 
 
 
-cSoundDriver::~cSoundDriver() {}
-void cSoundDriver::VTable0x04() {}
-void cSoundDriver::VTable0x08() {}
-void cSoundDriver::VTable0x0c() {}
-void cSoundDriver::VTable0x10(int* p_data) {}
-LPDIRECTSOUNDBUFFER cSoundDriver::VTable0x14(int p_data)
-{
-	return 0;
-}
-void cSoundDriver::VTable0x18(void* p_voice) {}
-void cSoundDriver::VTable0x1c() {}
-void cSoundDriver::VTable0x20() {}
-void cSoundDriver::VTable0x24(LPDIRECTSOUNDBUFFER p_buffer, int p_loop) {}
-void cSoundDriver::VTable0x28(LPDIRECTSOUNDBUFFER p_buffer) {}
-int cSoundDriver::VTable0x2c(LPDIRECTSOUNDBUFFER p_buffer)
-{
-	return 0;
-}
-void cSoundDriver::VTable0x30(LPDIRECTSOUNDBUFFER p_buffer, int p_frequency) {}
-void cSoundDriver::VTable0x34(LPDIRECTSOUNDBUFFER p_buffer) {}
-void cSoundDriver::VTable0x38(void* p_voice) {}
+void cSoundDriver0x4ef930::Init(HWND p_hwnd) {}
+void cSoundDriver0x4ef930::DestroyBuffer(IDirectSoundBuffer** p_buf) {}
+void cSoundDriver0x4ef930::ReleaseSound(cSoundInstance* p_sound) {}
+void cSoundDriver0x4ef930::VTable0x1c() {}
+void cSoundDriver0x4ef930::Update(cSoundInstance* p_sound) {}
 
 // 0x479030 (the shared bare ret, annotated on cUnk0x5543f8 above).
 void cControllerRecord::FUN_00479030() {}

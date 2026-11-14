@@ -1,7 +1,9 @@
 #include "maths.h"
 #include "memmanager.h"
+#include "sounddevice.h"
 #include "soundmanager.h"
 #include "stubs.h"
+#include "wavstream.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -282,7 +284,7 @@ void cSoundManager::FUN_004ef3b0(int p_track)
 
 	if (!m_unk0x249f4) {
 		cMemManager::GetInstance()->m_useCrt = 1;
-		m_unk0x249f4 = new cUnk0x249f4(file, 1, g_soundDriver->m_unk0x04);
+		m_unk0x249f4 = new cWavStream(file, 1, g_soundDriver->m_ds);
 		cMemManager::GetInstance()->m_useCrt = 0;
 		m_unk0x24870 = 1;
 		FUN_004ef560(m_unk0x249f8, m_unk0x249f8);

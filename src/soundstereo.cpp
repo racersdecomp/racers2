@@ -1,0 +1,218 @@
+#include "soundstereo.h"
+
+#include <math.h>
+
+#include "maths.h"
+#include "objectaccess.h"
+
+// 0x4f04c0 jmp thunk and 0x4f04d0 initialiser for g_twoPi (0x6e47f0): see maths.h
+
+// FUNCTION: LEGORACERS2 0x4efd30
+void cSoundStereo::DestroyBuffer(IDirectSoundBuffer** p_buf)
+{
+	if (*p_buf) {
+		StopBuffer(*p_buf);
+		(*p_buf)->Release();
+		*p_buf = 0;
+	}
+}
+
+// GLOBAL: LEGORACERS2 0x6e47f4
+static cUnk0x4af2f0* s_sound;
+
+// GLOBAL: LEGORACERS2 0x6e47f8
+static float s_unk0x6e47f8;
+
+static inline long VolumeToDb(float p_volume)
+{
+	return (long) ((FUN_00503340(p_volume) * 4.0f - 4.0f) * 1000.0f);
+}
+
+static inline float Dot(const sVec3* p_a, const sVec3* p_b)
+{
+	return ((s_unk0x6e47f8 + (p_a->m_x * p_b->m_x)) + (p_a->m_y * p_b->m_y)) + (p_a->m_z * p_b->m_z);
+}
+
+// FUNCTION: LEGORACERS2 0x4f04e0
+cSoundStereo::cSoundStereo(HWND p_hwnd)
+{
+	Init(p_hwnd);
+}
+
+// FUNCTION: LEGORACERS2 0x4f0510
+// scalar deleting destructor
+
+// FUNCTION: LEGORACERS2 0x4f0530
+cSoundStereo::~cSoundStereo()
+{
+	Shutdown();
+}
+
+// FUNCTION: LEGORACERS2 0x4f0550
+void cSoundStereo::Init(HWND p_hwnd)
+{
+	IDirectSound8** ds = &m_ds;
+
+	if (DirectSoundCreate8(0, ds, 0)) {
+		*ds = 0;
+		return;
+	}
+
+	if ((*ds)->SetCooperativeLevel(p_hwnd, DSSCL_PRIORITY)) {
+		(*ds)->Release();
+		return;
+	}
+
+	DSBUFFERDESC desc;
+	memset(&desc, 0, sizeof(desc));
+	desc.dwBufferBytes = 0;
+	desc.lpwfxFormat = 0;
+	desc.dwSize = sizeof(desc);
+	desc.dwFlags = DSBCAPS_PRIMARYBUFFER;
+	IDirectSoundBuffer** primary = &m_primary;
+
+	if ((*ds)->CreateSoundBuffer(&desc, primary, 0)) {
+		(*ds)->Release();
+		return;
+	}
+
+	WAVEFORMATEX format;
+	memset(&format, 0, sizeof(format));
+	format.wFormatTag = WAVE_FORMAT_PCM;
+	format.nChannels = 2;
+	format.nSamplesPerSec = 22100;
+	format.wBitsPerSample = 16;
+	format.cbSize = 0;
+	format.nBlockAlign = 4;
+	format.nAvgBytesPerSec = 88400;
+
+	if ((*primary)->SetFormat(&format)) {
+		(*primary)->Release();
+		(*ds)->Release();
+		return;
+	}
+
+	if ((*primary)->Release()) {
+		(*ds)->Release();
+		return;
+	}
+
+	m_ok = 1;
+	*primary = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4f06c0
+void cSoundStereo::ReleaseSound(cSoundInstance* p_sound)
+{
+	if (p_sound->m_buffer) {
+		cSoundStereo::StopBuffer(p_sound->m_buffer);
+		p_sound->m_buffer->Release();
+		p_sound->m_buffer = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4f06f0
+int cSoundStereo::StopBuffer(IDirectSoundBuffer* p_buf)
+{
+	if (!p_buf) {
+		return 0;
+	}
+
+	if (IsPlaying(p_buf)) {
+		if (p_buf->Stop()) {
+			return 0;
+		}
+	}
+
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4f0730
+void cSoundStereo::Update(cSoundInstance* p_sound)
+{
+	IDirectSoundBuffer* buffer = p_sound->m_buffer;
+
+	if (buffer) {
+		if (!s_sound) {
+			s_sound = FUN_004af2f0(1);
+		}
+
+		if (p_sound->m_unk0x40 == 1) {
+			buffer->SetVolume(-8000);
+			return;
+		}
+
+		if (p_sound->m_flags & 0x80) {
+			sVec3 pos;
+
+			if (!p_sound->m_unk0x48) {
+				pos = p_sound->m_unk0x10;
+			}
+			else if (FUN_004f11c0(p_sound->m_owner)) {
+				FUN_004f11e0(p_sound->m_owner, &pos);
+			}
+			else {
+				pos = p_sound->m_unk0x10;
+			}
+
+			sSoundListener* listener = 0;
+			s_sound->FUN_004b0ed0(&pos, &listener);
+
+			if (listener) {
+				sVec3 listenerPos;
+				FUN_004f11e0(listener->m_object, &listenerPos);
+
+				sVec3 delta = pos;
+				delta.m_x = pos.m_x - listenerPos.m_x;
+				delta.m_y = pos.m_y - listenerPos.m_y;
+				delta.m_z = pos.m_z - listenerPos.m_z;
+
+				sVec3 axisX;
+				sVec3 axisY;
+				sVec3 axisZ;
+				FUN_004f1270(listener->m_object, &axisX, &axisY, &axisZ);
+
+				sVec3 local;
+				local.m_x = Dot(&delta, &axisX);
+				local.m_y = Dot(&delta, &axisY);
+				local.m_z = Dot(&delta, &axisZ);
+				delta = local;
+
+				if (local.m_x != 0.0f) {
+					float length = delta.FUN_004af2b0();
+
+					if (length != 0.0f) {
+						float scale = 1.0f / length;
+						delta.m_x *= scale;
+						delta.m_y *= scale;
+						delta.m_z *= scale;
+					}
+				}
+
+				buffer->SetPan((long) (fabsf(delta.m_x) * delta.m_x * 10000.0f));
+
+				pos.m_x = pos.m_x - listenerPos.m_x;
+				pos.m_y = pos.m_y - listenerPos.m_y;
+				pos.m_z = pos.m_z - listenerPos.m_z;
+
+				float range = p_sound->m_unk0x8c + p_sound->m_unk0x88;
+				float ratio = (range - pos.FUN_004af2b0()) / range;
+
+				if (ratio > 1.0f) {
+					ratio = 1.0f;
+				}
+				else if (ratio < 0.0f) {
+					ratio = 0.0f;
+				}
+
+				float volume = s_sound->m_unk0x28 * p_sound->m_unk0xb4 * p_sound->m_pan * ratio;
+				long db = VolumeToDb(volume);
+				buffer->SetVolume(db);
+			}
+		}
+		else {
+			long db = VolumeToDb(s_sound->m_unk0x28 * p_sound->m_pan);
+			buffer->SetVolume(db);
+		}
+	}
+}

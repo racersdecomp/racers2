@@ -116,6 +116,8 @@ struct sMatrix33 {
 	void FUN_004a5290(const sVec3& p_a, const sVec3& p_b);                  // rotation from a to b
 	sMatrix33& FUN_004a52c0(const sVec3& p_v, const sMatrix33& p_m);       // diag(v) * transpose(m)
 
+	float FUN_inline_Get(int p_index) const { return (&m_m[0][0])[p_index]; }
+
 	void FUN_inline_SetColumn(int p_col, float p_x, float p_y, float p_z)
 	{
 		m_m[0][p_col] = p_x;

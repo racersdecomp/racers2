@@ -2,6 +2,11 @@
 
 #include "debug.h"
 #include "memmanager.h"
+#include "objectaccess.h"
+#include "sounddevice.h"
+#include "soundmono.h"
+#include "soundstereo.h"
+#include "wavstream.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -10,7 +15,7 @@
 // 0x4af290 / 0x4af2a0: dynamic initialiser of this unit's copy of g_twoPi (maths.h).
 
 // GLOBAL: LEGORACERS2 0x653124
-cSoundDriver* g_soundDriver;
+cSoundDevice* g_soundDriver;
 
 // GLOBAL: LEGORACERS2 0x653128
 HWND g_soundHwnd;
@@ -23,10 +28,6 @@ int g_unk0x549f50 = 1;
 
 HWND FUN_004ee6d0();
 int FUN_0043dcd0();
-float FUN_004f12e0();
-cObject* FUN_004f11a0(sName24 p_name);
-int FUN_004f11c0(cObject* p_object);
-void FUN_004f11e0(cObject* p_object, sVec3* p_pos);
 
 // FUN_inline_FloatToInt (rounds with the FPU mode): maths.h.
 
@@ -117,8 +118,8 @@ void cSoundManager::FUN_004af4e0()
 
 	switch (m_mode) {
 	case 0:
-		g_soundDriver = new cSoundDriver0x4f0aa0(g_soundHwnd);
-		if (!g_soundDriver->m_unk0x0c) {
+		g_soundDriver = new cSoundMono(g_soundHwnd);
+		if (!g_soundDriver->m_ok) {
 			m_disabled = 1;
 			if (g_soundDriver) {
 				delete g_soundDriver;
@@ -127,14 +128,14 @@ void cSoundManager::FUN_004af4e0()
 		}
 		break;
 	case 1:
-		g_soundDriver = new cSoundDriver0x4f04e0(g_soundHwnd);
-		if (!g_soundDriver->m_unk0x0c) {
+		g_soundDriver = new cSoundStereo(g_soundHwnd);
+		if (!g_soundDriver->m_ok) {
 			VTable0x14(0);
 		}
 		break;
 	case 2:
 		g_soundDriver = new cSoundDriver0x4ef930(g_soundHwnd);
-		if (!g_soundDriver->m_unk0x0c) {
+		if (!g_soundDriver->m_ok) {
 			VTable0x14(1);
 		}
 		break;
@@ -146,8 +147,8 @@ void cSoundManager::FUN_004af4e0()
 		}
 		break;
 	default:
-		g_soundDriver = new cSoundDriver0x4f04e0(g_soundHwnd);
-		if (!g_soundDriver->m_unk0x0c) {
+		g_soundDriver = new cSoundStereo(g_soundHwnd);
+		if (!g_soundDriver->m_ok) {
 			VTable0x14(0);
 		}
 		break;
@@ -175,7 +176,7 @@ void cSoundManager::VTable0x14(int p_mode)
 {
 	if (m_mode != p_mode) {
 		m_mode = p_mode;
-		if (!m_disabled && g_soundDriver->m_unk0x0c) {
+		if (!m_disabled && g_soundDriver->m_ok) {
 			VTable0x04();
 		}
 		VTable0x0c();
@@ -255,7 +256,7 @@ void cSoundManager::FUN_004af860()
 	for (int i = 0; i < 0x200; i++, voice++) {
 		if (voice->m_active && !voice->m_unk0x38 && (!voice->m_unk0x34 || !voice->m_unk0x30)) {
 			unsigned int loop = (voice->m_flags >> 10) & 1;
-			g_soundDriver->VTable0x28(voice->m_buffer);
+			g_soundDriver->StopBuffer(voice->m_buffer);
 			if (loop) {
 				voice->m_unk0x30 = 1;
 			}
@@ -276,17 +277,17 @@ void cSoundManager::FUN_004af8d0()
 
 		if (voice->m_unk0x3c) {
 			if (!(flags & 0x400)) {
-				g_soundDriver->VTable0x34(buffer);
+				g_soundDriver->Rewind(buffer);
 			}
 			voice->m_unk0x3c = 0;
 		}
 
 		if (voice->m_frequency) {
-			g_soundDriver->VTable0x30(buffer, FUN_inline_FloatToInt(voice->m_frequency * voice->m_pitch));
+			g_soundDriver->SetFrequency(buffer, FUN_inline_FloatToInt(voice->m_frequency * voice->m_pitch));
 		}
 
 		if (voice->m_unk0x30) {
-			g_soundDriver->VTable0x24(buffer, loop);
+			g_soundDriver->Play(buffer, loop);
 			voice->m_unk0x30 = 0;
 		}
 	}
@@ -395,7 +396,7 @@ void cSoundManager::FUN_004af980()
 			}
 		}
 
-		g_soundDriver->VTable0x38(voice);
+		g_soundDriver->Update(voice);
 
 		if (!voice->m_active || voice->m_unk0x34 || !(voice->m_flags & 0x10)) {
 			continue;
@@ -414,7 +415,7 @@ void cSoundManager::FUN_004af980()
 		}
 
 		LPDIRECTSOUNDBUFFER buffer = voice->m_buffer;
-		if (!(voice->m_flags & 0x400) && !voice->m_unk0x30 && !g_soundDriver->VTable0x2c(buffer)) {
+		if (!(voice->m_flags & 0x400) && !voice->m_unk0x30 && !g_soundDriver->IsPlaying(buffer)) {
 			continue;
 		}
 
@@ -540,7 +541,7 @@ void cSoundManager::VTable0x34(sSoundDesc* p_desc, cObject* p_owner, int p_unuse
 
 	cSoundSample* sample = FUN_004b08a0(p_desc->m_file.m_name);
 	if (sample) {
-		voice->m_buffer = g_soundDriver->VTable0x14(sample->m_unk0x90);
+		voice->m_buffer = g_soundDriver->DuplicateBuffer((IDirectSoundBuffer*) sample->m_unk0x90);
 		voice->m_frequency = sample->m_frequency;
 		voice->m_sample = sample;
 		sample->m_refCount++;
@@ -701,7 +702,7 @@ void cSoundVoice::FUN_004b04e0()
 void cSoundVoice::FUN_004b0500()
 {
 	if (m_buffer) {
-		g_soundDriver->VTable0x18(this);
+		g_soundDriver->ReleaseSound(this);
 		m_buffer = NULL;
 
 		if (m_sample) {

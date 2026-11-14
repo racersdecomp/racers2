@@ -1,4 +1,5 @@
 #include "maths.h"
+#include "sounddevice.h"
 #include "soundmanager.h"
 #include "stubs.h"
 
@@ -27,7 +28,7 @@ void cSoundManager::VTable0x84(int p_a, int p_unused1, int p_unused2)
 		m_unk0x24bf0[i] = 0;
 	}
 
-	m_unk0x24ba4 = new cUnk0x4f2110(p_a, g_soundDriver->m_unk0x04, 0x5622, 1);
+	m_unk0x24ba4 = new cUnk0x4f2110(p_a, g_soundDriver->m_ds, 0x5622, 1);
 	if (m_unk0x24ba4) {
 		m_unk0x24ba0 = 1;
 	}
@@ -140,13 +141,13 @@ void cSoundManager::VTable0x9c(int p_format)
 	desc.dwFlags = 0x10180;
 	desc.dwBufferBytes = m_unk0x24c1c;
 	desc.lpwfxFormat = (LPWAVEFORMATEX) p_format;
-	if (g_soundDriver->m_unk0x04->CreateSoundBuffer(&desc, &m_unk0x24c10, NULL) == DS_OK) {
+	if (g_soundDriver->m_ds->CreateSoundBuffer(&desc, &m_unk0x24c10, NULL) == DS_OK) {
 		void* ptr = NULL;
 		DWORD size = 0;
 		FUN_004ef630(m_unk0x24c10->Lock(0, 0, &ptr, &size, NULL, NULL, DSBLOCK_ENTIREBUFFER));
 		FUN_005033c0(ptr, size);
 		FUN_004ef630(m_unk0x24c10->Unlock(ptr, size, NULL, 0));
-		g_soundDriver->m_unk0x04->Compact();
+		g_soundDriver->m_ds->Compact();
 	}
 }
 
