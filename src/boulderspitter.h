@@ -3,6 +3,7 @@
 
 #include "objectlist.h"
 #include "random.h"
+#include "smokeparticles.h"
 
 // Unit 0x46f720 - 0x46fab0: cBoulderSpitter, a game object that periodically spawns rock
 // particles ("game data\common\effects\explosions\models\rock2.md2") around a point.
@@ -74,12 +75,7 @@ public:
 	void FUN_00474170(sVec3* p_pos, int p_a, int p_b, cModel* p_model);
 };
 
-struct sUnk0x55449cSpitterView {
-	char m_unk0x00[0x64];
-	cUnk0x474170* m_unk0x64; // 0x64
-};
 
-extern sUnk0x55449cSpitterView* g_unk0x55449c;
 extern float g_unk0x579114;
 
 

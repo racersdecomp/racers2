@@ -11,6 +11,7 @@
 class cRandomFloat {
 public:
 	cRandomFloat();
+	float FUN_0043bcb0(); // next value in [0, 1)
 
 	unsigned int m_mul;  // 0x00
 	unsigned int m_add;  // 0x04

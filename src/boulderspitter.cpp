@@ -21,9 +21,6 @@ struct sBoulderSpitterParams {
 // GLOBAL: LEGORACERS2 0x532bc0
 const float c_boulderPi = 3.1415927f;
 
-// GLOBAL: LEGORACERS2 0x52f2f0
-const float g_unk0x52f2f0 = 0.0f;
-
 // GLOBAL: LEGORACERS2 0x571c40
 cBoulderSpitterFactory g_boulderSpitterFactory("cBoulderSpitter");
 
@@ -107,7 +104,7 @@ int cBoulderSpitter::VTable0x18(float p_time)
 			sVec3 pos = params->m_center;
 			pos.m_x = sin(angle) * radius + pos.m_x;
 			pos.m_z = cos(angle) * radius + pos.m_z;
-			((sUnk0x55449cSpitterView*) g_unk0x55449c)->m_unk0x64->FUN_00474170(&pos, params->m_unk0x14, params->m_unk0x18, m_model);
+			g_unk0x55449c->m_unk0x64->FUN_00474170(&pos, params->m_unk0x14, params->m_unk0x18, m_model);
 		}
 	}
 
