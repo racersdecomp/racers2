@@ -233,11 +233,12 @@ void cDisplay::FUN_004bf7a0(int p_id, D3DLIGHT8** p_out)
 // FUNCTION: LEGORACERS2 0x4bf7c0
 void cDisplay::FUN_004bf7c0(int p_id, const sVec3* p_position, const sVec3* p_direction, float p_range)
 {
-	sLightSlot* slot = &m_lights[p_id];
-	slot->m_range = p_range;
-	*(sVec3*) &slot->m_light.Position = *p_position;
-	*(sVec3*) &slot->m_light.Direction = *p_direction;
-	m_device->SetLight(p_id, &slot->m_light);
+	// Addressed from the display base plus the slot offset: the original keeps 0xc6290 as a displacement.
+	char* base = (char*) this + p_id * 0x70;
+	*(float*) (base + 0xc6294) = p_range;
+	*(sVec3*) (base + 0xc62cc) = *p_position;
+	*(sVec3*) (base + 0xc62d8) = *p_direction;
+	m_device->SetLight(p_id, (D3DLIGHT8*) (base + 0xc6298));
 }
 
 // FUNCTION: LEGORACERS2 0x4bf840
@@ -249,26 +250,34 @@ sLightSlot* cDisplay::FUN_004bf840(int p_id)
 // FUNCTION: LEGORACERS2 0x4bf860
 float cDisplay::FUN_004bf860()
 {
-	float r = 0.0f;
-	float g = 0.0f;
 	float b = 0.0f;
+	float g = 0.0f;
+	float local_c = 0.0f;
+	float r = 0.0f;
+	float local_10 = 0.0f;
 	sLightSlot* slot = m_lights;
-	for (int i = m_numLights; i > 0; i--, slot++) {
-		if ((slot->m_flags & 4) == 4 && slot->m_light.Type == D3DLIGHT_DIRECTIONAL) {
-			r += slot->m_light.Diffuse.r;
-			g += slot->m_light.Diffuse.g;
-			b += slot->m_light.Diffuse.b;
+	int n = m_numLights;
+	if (n > 0) {
+		do {
+			if ((slot->m_flags & 4) == 4 && slot->m_light.Type == D3DLIGHT_DIRECTIONAL) {
+				r += slot->m_light.Diffuse.r;
+				g += slot->m_light.Diffuse.g;
+				b += slot->m_light.Diffuse.b;
+			}
+			slot++;
+			n--;
+		} while (n != 0);
+		local_c = g;
+		local_10 = r;
+		if (r > g) {
+			g = local_10;
 		}
 	}
-	float m = g;
-	if (g < r) {
-		m = r;
-	}
-	if (b < m) {
-		if (g < r) {
-			return r;
+	if (g > b) {
+		if (local_10 > local_c) {
+			return local_10;
 		}
-		b = g;
+		b = local_c;
 	}
 	return b;
 }
