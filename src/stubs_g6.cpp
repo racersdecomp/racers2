@@ -178,3 +178,39 @@ void cPickupManager::FUN_00490210(cObject* p_pickup, int p_a) {}
 
 // STUB: LEGORACERS2 0x490250
 void cPickupManager::FUN_00490250(cObject* p_pickup, int p_a) {}
+
+// STUB: LEGORACERS2 0x409190
+sVec2::sVec2() {}
+
+// GLOBAL: LEGORACERS2 0x655228
+cOverlayMgr g_unk0x655228;
+
+// GLOBAL: LEGORACERS2 0x67a318
+cParticlePool g_unk0x67a318;
+
+// STUB: LEGORACERS2 0x4b33b0
+sOverlaySprite* cOverlayMgr::FUN_004b33b0(const sOverlaySpriteDesc* p_desc)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b2e00
+void sOverlaySprite::FUN_004b2e00() {}
+
+// STUB: LEGORACERS2 0x4b2e20
+void sOverlaySprite::FUN_004b2e20(int p_visible) {}
+
+// STUB: LEGORACERS2 0x4b2e40
+void sOverlaySprite::FUN_004b2e40(const sVec2* p_pos) {}
+
+// STUB: LEGORACERS2 0x4b3070
+void sOverlaySprite::FUN_004b3070(int p_layer) {}
+
+// STUB: LEGORACERS2 0x4bd4f0
+sUnk0x67a318Node* cParticlePool::FUN_004bd4f0()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4bd590
+void cParticlePool::FUN_004bd590(sUnk0x67a318Node* p_node) {}

@@ -231,6 +231,112 @@ int FUN_0045fe80(int p_a);
 void FUN_004b9830(int p_a);
 
 // ---------------------------------------------------------------------------
+// Overlay sprites (0x4b2d10, decompiled in another worker's overlay.h; provisional here)
+// ---------------------------------------------------------------------------
+
+// 2D vector. The default constructor is out of line (0x409190).
+// SIZE 0x08
+struct sVec2 {
+	sVec2();
+	sVec2(float p_x, float p_y) : m_x(p_x), m_y(p_y) {}
+
+	float m_x; // 0x00
+	float m_y; // 0x04
+};
+
+// SIZE 0x54
+struct sOverlaySpriteDesc {
+	sOverlaySpriteDesc() : m_color(0xffffffff), m_texture(0)
+	{
+		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
+		m_unk0x40 = 0;
+		m_unk0x44 = 0;
+		m_mode = 0;
+		m_viewport = 0;
+		m_layer = 0;
+	}
+
+	sVec2 m_rect[2];      // 0x00
+	sVec2 m_clip[2];      // 0x10
+	float m_tileW;        // 0x20
+	float m_tileH;        // 0x24
+	unsigned int m_color; // 0x28 ARGB, alpha at 0x2b
+	int m_texture;        // 0x2c
+	sVec2 m_uv[2];        // 0x30
+	int m_unk0x40;        // 0x40
+	int m_unk0x44;        // 0x44
+	int m_mode;           // 0x48
+	int m_viewport;       // 0x4c
+	int m_layer;          // 0x50
+};
+
+// SIZE 0x58
+struct sOverlaySprite {
+	void FUN_004b2e00();                 // free
+	void FUN_004b2e20(int p_visible);
+	void FUN_004b2e40(const sVec2* p_pos);
+	void FUN_004b3070(int p_layer);
+
+	unsigned int m_flags;      // 0x00
+	sOverlaySpriteDesc m_desc; // 0x04
+};
+
+// The overlay manager at 0x655228.
+class cOverlayMgr {
+public:
+	sOverlaySprite* FUN_004b33b0(const sOverlaySpriteDesc* p_desc);
+};
+extern cOverlayMgr g_unk0x655228;
+
+// ---------------------------------------------------------------------------
+// Particle pool (0x4bd250, particlepool.h of another worker; provisional here)
+// ---------------------------------------------------------------------------
+
+struct sUnk0x67a318Pair {
+	sUnk0x67a318Pair() {}
+
+	float m_unk0x00; // 0x00
+	float m_unk0x04; // 0x04
+};
+
+// SIZE 0x14
+struct sUnk0x67a318Tex {
+	sUnk0x67a318Tex() : m_unk0x00(0) {}
+
+	int m_unk0x00;                 // 0x00
+	sUnk0x67a318Pair m_unk0x04[2]; // 0x04
+};
+
+// SIZE 0x68
+struct sUnk0x67a318Node {
+	sUnk0x67a318Node() : m_prev(0), m_next(0) {}
+
+	sVec3 m_unk0x00;           // 0x00
+	int m_unk0x0c;             // 0x0c
+	sVec3 m_unk0x10;           // 0x10
+	int m_unk0x1c;             // 0x1c
+	sUnk0x67a318Tex m_unk0x20; // 0x20
+	float m_unk0x34;           // 0x34
+	float m_unk0x38;           // 0x38
+	float m_unk0x3c;           // 0x3c
+	int m_unk0x40;             // 0x40
+	int m_unk0x44;             // 0x44
+	int m_unk0x48;             // 0x48
+	char m_unk0x4c[0x14];      // 0x4c
+	sUnk0x67a318Node* m_prev;  // 0x60
+	sUnk0x67a318Node* m_next;  // 0x64
+};
+
+class cParticlePool {
+public:
+	sUnk0x67a318Node* FUN_004bd4f0();
+	void FUN_004bd590(sUnk0x67a318Node* p_node);
+};
+extern cParticlePool g_unk0x67a318;
+
+// ---------------------------------------------------------------------------
 // cGeneralMobile (0x4bcd90, decompiled in another worker's generalmobile.h; provisional here)
 // ---------------------------------------------------------------------------
 
