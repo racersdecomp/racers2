@@ -1,0 +1,641 @@
+#include "checkpoint.h"
+
+#include <math.h>
+#include <stdio.h>
+
+// Static initialisers: 0x4bb9d0/0x4bb9e0 (2 pi, from maths.h); 0x4bcc10/0x4bcc20 and
+// 0x4bccb0/0x4bccc0 build the factories. 0x4bcd80 is the compiler-generated cUnk0x54 adjustor
+// thunk for the deleting destructor (sub ecx, 0x58; jmp 0x4391c0).
+
+// GLOBAL: LEGORACERS2 0x67a028
+cCheckPointSupervisorFactory g_checkPointSupervisorFactory = cCheckPointSupervisorFactory("cCheckPointSupervisor");
+
+// GLOBAL: LEGORACERS2 0x67a008
+cCheckPointFactory g_checkPointFactory = cCheckPointFactory("cCheckPoint");
+
+// Racer indices in race order (s_order[place - 1]), rebuilt by cCheckPointSupervisor::VTable0x18.
+// GLOBAL: LEGORACERS2 0x67a048
+int g_unk0x67a048[8];
+
+// Nonzero: draw the links between checkpoints (FUN_004bc860).
+// GLOBAL: LEGORACERS2 0x67a068
+int g_unk0x67a068;
+
+// FUNCTION: LEGORACERS2 0x4bb9f0
+cCheckPoint::cCheckPoint(sCheckPointDesc* p_desc)
+	: cGeneralStatic(9, p_desc), m_index(p_desc->m_index), m_progress(p_desc->m_progress), m_gate(p_desc->m_gate),
+	  m_radius(p_desc->m_radius), m_model(0), m_activeModel(0)
+{
+	int i;
+	for (i = 3; i >= 0; i--) {
+		m_next[i] = p_desc->m_next[i];
+	}
+
+	for (i = 3; i >= 0; i--) {
+		m_weight[i] = p_desc->m_weight[i];
+	}
+
+	unsigned char group = p_desc->m_flags >> 5;
+	cBitSet mask;
+	unsigned int fill = 0;
+	if (group == 0xfc) {
+		fill = 0xffffffff;
+	}
+
+	for (i = 0; i < 8; i++) {
+		mask.m_bits[i] = fill;
+	}
+
+	if (group != 0xfc) {
+		mask.FUN_004a3a60(group);
+	}
+
+	m_supervisor = (cCheckPointSupervisor*) FUN_004a37f0(&p_desc->m_parentName, 1, &mask);
+	m_supervisor->FUN_004bc580(this);
+}
+
+// FUNCTION: LEGORACERS2 0x4bbb10
+void cCheckPoint::FUN_004a2f10()
+{
+	cGeneralStatic::FUN_004a2f10();
+	m_flags = m_flags & 0xffe0bfff | 0xa000;
+	cModel* model = m_unk0x48->m_unk0x08;
+	m_model = model;
+	m_activeModel = model;
+	FUN_004b9850(cUnk0x54::m_unk0x08);
+}
+
+// FUNCTION: LEGORACERS2 0x4bbb50
+void cCheckPoint::FUN_004a2fe0()
+{
+	m_unk0x48->m_unk0x08 = m_model;
+	cGeneralStatic::FUN_004a2fe0();
+}
+
+// FUNCTION: LEGORACERS2 0x4bbb70
+int cCheckPoint::FUN_004bbb70(sRacerProgress* p_racer, float p_time, float* p_distSq)
+{
+	cGeneralMobile* racer = p_racer->m_racer;
+	sVec3 d = *FUN_inline_GetPos(*racer->m_unk0x54);
+	((sVec3Sub&) d).FUN_0043d230(m_gate.m_centre);
+	float distSq = d.FUN_00431ef0(d);
+	*p_distSq = distSq;
+
+	if (distSq > m_radius * m_radius) {
+		return 0;
+	}
+
+	sVec3 p = p_racer->m_lastPos;
+	sVec3* pos = FUN_inline_GetPos(*racer->m_unk0x54);
+	sVec3 c = m_gate.m_centre;
+	float da = (c.m_x - p.m_x) * m_gate.m_normal.m_x + (c.m_y - p.m_y) * m_gate.m_normal.m_y +
+			   (c.m_z - p.m_z) * m_gate.m_normal.m_z;
+	c = m_gate.m_centre;
+	float db = (c.m_x - pos->m_x) * m_gate.m_normal.m_x + (c.m_y - pos->m_y) * m_gate.m_normal.m_y +
+			   (c.m_z - pos->m_z) * m_gate.m_normal.m_z;
+
+	if (da == 0.0f) {
+		if (db == 0.0f) {
+			p.m_x = (pos->m_x + p.m_x) * 0.5f;
+			p.m_y = (p.m_y + pos->m_y) * 0.5f;
+			p.m_z = (p.m_z + pos->m_z) * 0.5f;
+		}
+	}
+	else if (db == 0.0f) {
+		p = *pos;
+	}
+	else {
+		if ((da < 0.0f && db > 0.0f) || (da > 0.0f && db < 0.0f)) {
+			sVec3 dir = *pos;
+			dir.m_x -= p.m_x;
+			dir.m_y -= p.m_y;
+			dir.m_z -= p.m_z;
+			float t = da / (dir.m_x * m_gate.m_normal.m_x + dir.m_y * m_gate.m_normal.m_y + dir.m_z * m_gate.m_normal.m_z);
+			p.m_x = dir.m_x * t + p.m_x;
+			p.m_y = dir.m_y * t + p.m_y;
+			p.m_z = dir.m_z * t + p.m_z;
+		}
+		else {
+			return 0;
+		}
+	}
+
+	int count = m_gate.m_count;
+	sVec3* prev = &m_gate.m_verts[count - 1];
+	sVec3* cur = m_gate.m_verts;
+	for (int i = 0; i < count; i++) {
+		sVec3 u = *prev;
+		u.m_x -= p.m_x;
+		u.m_y -= p.m_y;
+		u.m_z -= p.m_z;
+		sVec3 v = *cur;
+		v.m_x -= p.m_x;
+		v.m_y -= p.m_y;
+		v.m_z -= p.m_z;
+
+		sVec3 n;
+		n.m_x = u.m_y * v.m_z - u.m_z * v.m_y;
+		n.m_y = u.m_z * v.m_x - u.m_x * v.m_z;
+		n.m_z = u.m_x * v.m_y - u.m_y * v.m_x;
+
+		if (n.m_x * m_gate.m_normal.m_x + n.m_y * m_gate.m_normal.m_y + n.m_z * m_gate.m_normal.m_z < 0.0f) {
+			return 0;
+		}
+
+		prev = cur;
+		cur++;
+	}
+
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4bbf60
+cCheckPointSupervisor::cCheckPointSupervisor(sObjectDesc* p_desc)
+	: cObject(9, p_desc, 0), m_lapTimer(0), m_reset(1), m_laps(1), m_loop(0),
+	  m_count(*(int*) &p_desc->m_placement.m_pos.m_y), m_start(*(int*) &p_desc->m_placement.m_pos.m_x),
+	  m_racerCount(0), m_humanCount(0), m_finished(0), m_unk0x364(0)
+{
+	for (int i = 0; i < 50; i++) {
+		m_checkPoints[i] = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4bc020
+cCheckPointSupervisor::~cCheckPointSupervisor()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4bc050
+void cCheckPointSupervisor::FUN_004a2f10()
+{
+	if (!(m_flags & 0x800000) && !FUN_0049a760()->VTable0x14()) {
+		sObjectDescHeader desc(0, sName24("Lap Timer Manager"), sName24(""));
+		m_lapTimer = new cLapTimerManager(desc);
+		m_lapTimer->m_flags |= 0x400000;
+	}
+
+	cObject::FUN_004a2f10();
+
+	if (!FUN_0049a760()->VTable0x14()) {
+		m_lapTimer->FUN_004a2f10();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4bc110
+void cCheckPointSupervisor::FUN_004a2fe0()
+{
+	if (!FUN_0049a760()->VTable0x14()) {
+		m_lapTimer->FUN_004a2fe0();
+	}
+
+	cObject::FUN_004a2fe0();
+
+	if (!FUN_0049a760()->VTable0x14()) {
+		delete m_lapTimer;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4bc160
+void cCheckPointSupervisor::FUN_004bc160()
+{
+	for (int i = 0; i < m_racerCount; i++) {
+		m_racers[i].FUN_004bcb10();
+	}
+
+	m_finished = 0;
+	m_reset = 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4bc1c0
+int cCheckPointSupervisor::VTable0x18(float p_time)
+{
+	if (!m_count) {
+		return 0;
+	}
+
+	if (g_unk0x67a068) {
+		FUN_004bc860();
+	}
+
+	if (!m_reset) {
+		sRacerProgress* racer = m_racers;
+		m_finished = 0;
+		int last = 0;
+		int i;
+
+		for (i = 0; i < m_racerCount; i++, racer++) {
+			racer->m_flags = 0;
+
+			if (racer->m_lap > racer->m_laps) {
+				m_finished++;
+				if (racer->m_place >= last) {
+					last = racer->m_place;
+				}
+			}
+			else {
+				int place = racer->m_place;
+				if (!place) {
+					place = i + 1;
+				}
+
+				g_unk0x67a048[place - 1] = i;
+
+				int from = racer->m_checkPoint;
+				int* next;
+				int nextCount;
+				if (!from) {
+					next = &m_start;
+					nextCount = 1;
+				}
+				else {
+					nextCount = 4;
+					next = m_checkPoints[from - 1]->m_next;
+				}
+
+				int best = 0;
+				int crossed = 0;
+				float bestDist = 1e12f;
+
+				for (int j = 0; j < nextCount; j++, next++) {
+					if (*next) {
+						float dist;
+						if (m_checkPoints[*next - 1]->FUN_004bbb70(racer, p_time, &dist)) {
+							racer->m_checkPoint = *next;
+							crossed = 1;
+							racer->m_flags |= 1;
+							best = *next;
+							bestDist = 0.0f;
+							break;
+						}
+
+						if (dist >= 1e12f) {
+							dist = 1e12f;
+						}
+
+						if (dist < bestDist) {
+							best = *next;
+							bestDist = dist;
+						}
+					}
+				}
+
+				racer->m_nextCheckPoint = best;
+				racer->m_distance = (float) sqrt(bestDist);
+				(sVec3&) racer->m_direction = m_checkPoints[best - 1]->m_gate.m_centre;
+				sVec3* pos = racer->m_racer->FUN_0042f2b0();
+				racer->m_direction.m_x -= pos->m_x;
+				racer->m_direction.m_y -= pos->m_y;
+				racer->m_direction.m_z -= pos->m_z;
+				racer->m_directionValid = 0;
+				racer->m_progress = FUN_004bc7a0(from, best, racer->m_distance, crossed);
+
+				if (crossed && best == m_start) {
+					racer->FUN_004bcba0(m_laps, m_loop);
+				}
+			}
+		}
+
+		if (m_humanCount > 0) {
+			for (i = last; i <= m_humanCount - 1; i++) {
+				if (i == m_humanCount - 1) {
+					m_racers[g_unk0x67a048[i]].m_place = m_humanCount;
+					break;
+				}
+
+				int a = g_unk0x67a048[i];
+				int b = g_unk0x67a048[i + 1];
+				if ((float) m_racers[a].m_lap + m_racers[a].m_progress < (float) m_racers[b].m_lap + m_racers[b].m_progress) {
+					g_unk0x67a048[i] = b;
+					g_unk0x67a048[i + 1] = a;
+				}
+
+				m_racers[g_unk0x67a048[i]].m_place = i + 1;
+			}
+		}
+
+		if (m_humanCount) {
+			for (i = 1; i <= m_count; i++) {
+				cCheckPoint* cp = m_checkPoints[i - 1];
+				cp->m_unk0x48->m_unk0x08 = cp->m_model;
+			}
+
+			if (m_racers[0].m_lap <= m_laps) {
+				int* next;
+				int nextCount;
+				if (!m_racers[0].m_checkPoint) {
+					next = &m_start;
+					nextCount = 1;
+				}
+				else {
+					nextCount = 4;
+					next = m_checkPoints[m_racers[0].m_checkPoint - 1]->m_next;
+				}
+
+				for (int j = nextCount; j > 0; j--, next++) {
+					if (*next) {
+						cCheckPoint* cp = m_checkPoints[*next - 1];
+						cp->m_unk0x48->m_unk0x08 = cp->m_activeModel;
+					}
+				}
+			}
+		}
+	}
+
+	for (int k = 0; k < m_racerCount; k++) {
+		if (m_racers[k].m_racer) {
+			m_racers[k].m_lastPos = *m_racers[k].m_racer->FUN_0042f2b0();
+		}
+	}
+
+	m_reset = 0;
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4bc580
+void cCheckPointSupervisor::FUN_004bc580(cCheckPoint* p_checkPoint)
+{
+	m_checkPoints[p_checkPoint->m_index - 1] = p_checkPoint;
+}
+
+// FUNCTION: LEGORACERS2 0x4bc5a0
+sRacerProgress* cCheckPointSupervisor::FUN_004bc5a0(cGeneralMobile* p_racer, int p_human)
+{
+	int found = 1;
+	sRacerProgress* racer = FUN_inline_Find(p_racer);
+	if (!racer) {
+		racer = &m_racers[m_racerCount];
+		found = 0;
+	}
+
+	racer->m_racer = p_racer;
+	if (p_racer) {
+		racer->FUN_inline_UpdatePos();
+	}
+
+	racer->m_checkPoint = 0;
+	racer->m_lap = 0;
+	racer->m_laps = m_laps;
+	racer->m_progress = 0;
+
+	if (!found) {
+		racer->m_place = 0;
+
+		int laps = m_laps;
+		int a = laps / 2 + 1;
+		if (a >= 5) {
+			a = 5;
+		}
+
+		if (laps >= 9) {
+			laps = 9;
+		}
+
+		racer->m_timer = m_lapTimer->FUN_004c1be0(laps, a);
+		m_racerCount++;
+
+		if (p_human) {
+			m_humanCount++;
+		}
+	}
+
+	return racer;
+}
+
+// FUNCTION: LEGORACERS2 0x4bc690
+void cCheckPointSupervisor::FUN_004bc690(cGeneralMobile* p_old, cGeneralMobile* p_new)
+{
+	sRacerProgress* racer = FUN_inline_Find(p_old);
+	if (racer) {
+		racer->m_racer = p_new;
+		if (p_new) {
+			racer->FUN_inline_UpdatePos();
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4bc700
+void cCheckPointSupervisor::FUN_004bc700()
+{
+	for (int i = 0; i < m_racerCount; i++) {
+		cLapTimer* timer = m_racers[i].m_timer;
+		if (timer) {
+			timer->FUN_inline_Reset();
+			if (!timer->m_unk0x58) {
+				timer->m_unk0x58 = 1;
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4bc760
+void cCheckPointSupervisor::FUN_004bc760()
+{
+	for (int i = 0; i < m_racerCount; i++) {
+		cLapTimer* timer = m_racers[i].m_timer;
+		if (timer && timer->m_unk0x58) {
+			timer->m_unk0x58 = 0;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4bc7a0
+float cCheckPointSupervisor::FUN_004bc7a0(int p_from, int p_to, float p_dist, int p_crossed)
+{
+	float progress;
+
+	if (!p_from) {
+		progress = 1.0f - p_dist * 0.0001f;
+		if (progress < 0.0f) {
+			return 0.0f;
+		}
+	}
+	else {
+		progress = m_checkPoints[p_to - 1]->m_progress;
+		if (!p_crossed) {
+			if (p_to == m_start) {
+				progress = 1.0f;
+			}
+
+			cCheckPoint* from = m_checkPoints[p_from - 1];
+			float base = from->m_progress;
+			int i;
+			for (i = 0; i < 4; i++) {
+				if (from->m_next[i] == p_to) {
+					break;
+				}
+			}
+
+			float t = 1.0f - from->m_weight[i] * p_dist;
+			if (t < 0.0f) {
+				t = 0.0f;
+			}
+
+			progress = (progress - base) * t + base;
+		}
+	}
+
+	return progress;
+}
+
+// FUNCTION: LEGORACERS2 0x4bc860
+void cCheckPointSupervisor::FUN_004bc860()
+{
+	if (m_count && FUN_0049a760()->VTable0x14()) {
+		sColour colour;
+		colour.m_b = 0;
+		colour.m_r = 0xff;
+		colour.m_g = 0xff;
+		colour.m_a = 0xff;
+		FUN_004e8b40(&colour);
+
+		for (int i = 1; i <= m_count; i++) {
+			cCheckPoint* cp = m_checkPoints[i - 1];
+			sVec3 from = *FUN_inline_GetPos(*cp->cObject::m_unk0x54);
+			from.m_y += 3.0f;
+
+			int* next = cp->m_next;
+			for (int j = 4; j != 0; j--, next++) {
+				if (*next && *next <= m_count) {
+					sVec3 to = *FUN_inline_GetPos(*m_checkPoints[*next - 1]->cObject::m_unk0x54);
+					to.m_y += 3.0f;
+
+					sVec3 a = from;
+					float dx = a.m_x - to.m_x;
+					float dy = a.m_y - to.m_y;
+					float dz = a.m_z - to.m_z;
+					float distSq = dx * dx + dy * dy + dz * dz;
+
+					if (distSq >= 0.01f) {
+						to.m_x -= from.m_x;
+						to.m_y -= from.m_y;
+						to.m_z -= from.m_z;
+						to.FUN_004a4c80();
+						FUN_004e89e0(&from, &to, 0.2f, (float) sqrt(distSq));
+					}
+				}
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4bca20
+sRacerProgress::sRacerProgress(cGeneralMobile* p_racer, int p_checkPoint)
+	: m_racer(p_racer), m_checkPoint(p_checkPoint), m_nextCheckPoint(0), m_distance(0), m_direction(0, 0, 0), m_directionValid(0), m_lap(0),
+	  m_progress(0), m_flags(0), m_place(0), m_timer(0)
+{
+	if (p_racer && m_racer) {
+		FUN_inline_UpdatePos();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4bca80
+sVec3* sRacerProgress::FUN_004bca80()
+{
+	if (!m_directionValid) {
+		if (m_distance > 0.001f) {
+			float inv = 1.0f / m_distance;
+			m_direction.m_x = inv * m_direction.m_x;
+			m_direction.m_y = inv * m_direction.m_y;
+			m_direction.m_z = inv * m_direction.m_z;
+			m_directionValid = 1;
+		}
+		else {
+			sVec3 up;
+			up.m_x = 0;
+			up.m_y = 0;
+			up.m_z = 1.0f;
+			m_directionValid = 1;
+			(sVec3&) m_direction = up;
+		}
+	}
+
+	return &m_direction;
+}
+
+// FUNCTION: LEGORACERS2 0x4bcb10
+void sRacerProgress::FUN_004bcb10()
+{
+	if (m_racer) {
+		FUN_inline_UpdatePos();
+	}
+
+	sVec3 zero;
+	zero.m_x = 0;
+	zero.m_y = 0;
+	zero.m_z = 0;
+	m_checkPoint = 0;
+	(sVec3&) m_direction = zero;
+	m_distance = 0;
+	m_lap = 0;
+	m_progress = 0;
+	m_place = 0;
+
+	if (m_timer) {
+		m_timer->FUN_inline_Reset();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4bcba0
+void sRacerProgress::FUN_004bcba0(int p_laps, int p_loop)
+{
+	if (m_lap > 0) {
+		m_flags |= 4;
+		if (m_timer->FUN_004c1930()) {
+			m_flags |= 8;
+		}
+	}
+	else {
+		m_flags |= 2;
+	}
+
+	if (++m_lap > p_laps) {
+		if (p_loop) {
+			m_lap = 1;
+			return;
+		}
+
+		if (!m_timer->m_unk0x58) {
+			m_timer->m_unk0x58 = 1;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4bcc40
+cObject* cCheckPointSupervisorFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	return new cCheckPointSupervisor(p_desc);
+}
+
+// FUNCTION: LEGORACERS2 0x4bcc70
+int cCheckPointSupervisorFactory::VTable0x0c(int p_a, int p_b, int p_c, int p_d)
+{
+	if (p_c < 2) {
+		sObjectDesc* desc = (sObjectDesc*) p_a;
+		sprintf(desc->m_name.m_name, "CP Supervisor %i", (desc->m_flags >> 5) & 0xff);
+		return 1;
+	}
+
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4bcce0
+cObject* cCheckPointFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	return new cCheckPoint((sCheckPointDesc*) p_desc);
+}
+
+// FUNCTION: LEGORACERS2 0x4bcd10
+int cCheckPointFactory::VTable0x0c(int p_a, int p_b, int p_c, int p_d)
+{
+	if (p_c || *(int*) p_b != 0x3c || (unsigned int) p_d < 0xfc) {
+		return 0;
+	}
+
+	sName24* names = (sName24*) (p_a + 0x3c);
+	for (int i = 0; i < 8; i++) {
+		names[i] = sName24();
+	}
+
+	*(int*) p_b = 0xfc;
+	return 1;
+}

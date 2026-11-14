@@ -58,7 +58,7 @@ public:
 // The input manager g_unk0x549e80 points at (0x653080), as this unit uses it.
 class cControllerInputManager {
 public:
-	virtual void VTable0x00();
+	virtual void VTable0x00(int p_a);                                            // 1: input enabled (pause mode)
 	virtual void VTable0x04();
 	virtual void VTable0x08();
 	virtual void VTable0x0c();                                                   // poll
@@ -173,6 +173,7 @@ public:
 	void FUN_004b8520(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks);
 	unsigned int FUN_004b8570();
 	int FUN_004b85a0(int p_force);
+	void FUN_004b8f40(int p_paused); // pause / resume the game clock (not in this unit)
 	int FUN_004b86f0(cControllerRecord* p_record, int p_frames);
 
 	volatile unsigned int m_frame;       // 0x04 last sampled frame, -1 for none

@@ -2,6 +2,7 @@
 #define SOUNDMANAGER_H
 
 #include <windows.h>
+#include <mmsystem.h>
 #include <dsound.h>
 
 #include "maths.h"
@@ -33,7 +34,7 @@ public:
 	virtual void VTable0x34(LPDIRECTSOUNDBUFFER p_buffer); // vtable+0x34 rewind
 	virtual void VTable0x38(void* p_voice);             // vtable+0x38 apply voice parameters
 
-	int m_unk0x04; // 0x04
+	LPDIRECTSOUND m_unk0x04; // 0x04
 	int m_unk0x08; // 0x08
 	int m_unk0x0c; // 0x0c non-zero when the driver initialised
 };
@@ -223,9 +224,34 @@ struct sSoundDesc {
 	int m_unk0x114;          // 0x114
 };
 
+// Streamed music player (0xb0 bytes, 0x4f13e0 - ~0x4f1d40), cSoundManager::m_unk0x249f4.
 class cUnk0x249f4 {
 public:
+	cUnk0x249f4(const char* p_file, int p_loop, LPDIRECTSOUND p_dsound); // 0x4f13e0
+	~cUnk0x249f4();                                                      // 0x4f1470
+
+	void FUN_004f1860(int p_a, int p_b);   // play
 	void FUN_004f1900(int p_flag);
+	void FUN_004f19b0();                   // stop
+	void FUN_004f1d10(const char* p_file); // change file
+	void FUN_004f1d40(float p_volume);     // set volume
+
+	char m_unk0x00[0xb0]; // 0x00
+};
+
+// Speech commentary player (0x42f8 bytes, 0x4f2110 - ~0x4f2590), cSoundManager::m_unk0x24ba4.
+class cUnk0x4f2110 {
+public:
+	cUnk0x4f2110(int p_a, LPDIRECTSOUND p_dsound, int p_b, int p_c); // 0x4f2110
+	~cUnk0x4f2110();                                                 // 0x4f2250
+
+	void FUN_004f2450(int p_a, int p_b); // play a sample
+	void FUN_004f24e0();                 // stop
+	void FUN_004f2560(int p_a);
+	int FUN_004f2590();                  // busy
+
+	int m_unk0x00;          // 0x00
+	char m_unk0x04[0x42f4]; // 0x04
 };
 
 // Interface of the sound manager. Slots 1-3 and 38 are trivial, the rest pure.
@@ -252,28 +278,28 @@ public:
 	virtual cSoundVoice* VTable0x44(cObject* p_owner, const sName24* p_name) = 0;
 	virtual int VTable0x48(int p_index) = 0;
 	virtual void VTable0x4c(int, int, int) = 0;
-	virtual void VTable0x50() = 0;
+	virtual void VTable0x50(int) = 0;
 	virtual void VTable0x54(int) = 0;
-	virtual void VTable0x58() = 0;
-	virtual void VTable0x5c() = 0;
+	virtual void VTable0x58(const char* p_path, int p_unused) = 0;
+	virtual void VTable0x5c(int p_track) = 0;
 	virtual void VTable0x60() = 0;
-	virtual void VTable0x64() = 0;
-	virtual void VTable0x68() = 0;
-	virtual void VTable0x6c() = 0;
+	virtual void VTable0x64(int p_pause) = 0;
+	virtual void VTable0x68(float p_left, float p_right) = 0;
+	virtual void VTable0x6c(float* p_left, float* p_right) = 0;
 	virtual void VTable0x70() = 0;
 	virtual void VTable0x74() = 0;
 	virtual void VTable0x78() = 0;
 	virtual void VTable0x7c() = 0;
 	virtual void VTable0x80() = 0;
-	virtual void VTable0x84() = 0;
-	virtual void VTable0x88() = 0;
-	virtual void VTable0x8c() = 0;
-	virtual void VTable0x90() = 0;
+	virtual void VTable0x84(int p_a, int p_unused1, int p_unused2) = 0;
+	virtual void VTable0x88(int p_a) = 0;
+	virtual void VTable0x8c(int p_a, int p_b) = 0;
+	virtual void VTable0x90(int p_flush) = 0;
 	virtual void VTable0x94() = 0;
 	virtual void VTable0x98() {}
-	virtual void VTable0x9c() = 0;
+	virtual void VTable0x9c(int p_format) = 0;
 	virtual void VTable0xa0() = 0;
-	virtual void VTable0xa4() = 0;
+	virtual void VTable0xa4(const void* p_data, int p_size, int p_unused) = 0;
 };
 
 // VTABLE: LEGORACERS2 0x5359f4
@@ -283,7 +309,8 @@ public:
 	cSoundManager(int p_unused);
 	~cSoundManager();
 
-	// Slots 0x04 - 0x0c and 0x50 - 0xa4 are outside 0x4af000 - 0x4b0800; placeholder bodies.
+	// Slots 0x04 - 0x0c, 0x70 - 0x80 and 0x98 are outside 0x4af000 - 0x4b0800 and 0x4ee700 - 0x4ef630;
+	// placeholder bodies.
 	void VTable0x04() {}                                                  // vtable+0x04 0x4b1020
 	int VTable0x08() { return 0; }                                        // vtable+0x08 0x4b13d0
 	void VTable0x0c() {}                                                  // vtable+0x0c 0x4b1150
@@ -303,28 +330,28 @@ public:
 	cSoundVoice* VTable0x44(cObject* p_owner, const sName24* p_name);     // vtable+0x44
 	int VTable0x48(int p_index);                                          // vtable+0x48
 	void VTable0x4c(int, int, int) {}                                     // vtable+0x4c
-	void VTable0x50() {}
-	void VTable0x54(int) {}
-	void VTable0x58() {}
-	void VTable0x5c() {}
-	void VTable0x60() {}
-	void VTable0x64() {}
-	void VTable0x68() {}
-	void VTable0x6c() {}
+	void VTable0x50(int) {}                                               // vtable+0x50 0x4ef550 (empty)
+	void VTable0x54(int) {}                                               // vtable+0x54 0x403930 (empty)
+	void VTable0x58(const char* p_path, int p_unused);                    // vtable+0x58 music directory
+	void VTable0x5c(int p_track);                                         // vtable+0x5c play CD track
+	void VTable0x60();                                                    // vtable+0x60 stop CD
+	void VTable0x64(int p_pause);                                         // vtable+0x64 pause / resume CD
+	void VTable0x68(float p_left, float p_right);                         // vtable+0x68 set CD volume
+	void VTable0x6c(float* p_left, float* p_right);                       // vtable+0x6c get CD volume
 	void VTable0x70() {}
 	void VTable0x74() {}
 	void VTable0x78() {}
 	void VTable0x7c() {}
 	void VTable0x80() {}
-	void VTable0x84() {}
-	void VTable0x88() {}
-	void VTable0x8c() {}
-	void VTable0x90() {}
-	void VTable0x94() {}
-	void VTable0x98() {}
-	void VTable0x9c() {}
-	void VTable0xa0() {}
-	void VTable0xa4() {}
+	void VTable0x84(int p_a, int p_unused1, int p_unused2);               // vtable+0x84 start commentary
+	void VTable0x88(int p_a);                                             // vtable+0x88
+	void VTable0x8c(int p_a, int p_b);                                    // vtable+0x8c queue a sample
+	void VTable0x90(int p_flush);                                         // vtable+0x90 stop
+	void VTable0x94();                                                    // vtable+0x94 end commentary
+	void VTable0x98() {}                                                  // vtable+0x98 0x4038d0 (empty)
+	void VTable0x9c(int p_format);                                        // vtable+0x9c create stream buffer
+	void VTable0xa0();                                                    // vtable+0xa0 release stream buffer
+	void VTable0xa4(const void* p_data, int p_size, int p_unused);        // vtable+0xa4 stream data
 
 	void FUN_004af4e0(); // init
 	void FUN_004af860();
@@ -338,8 +365,16 @@ public:
 	cSoundSample* FUN_004b08a0(const char* p_file); // find or load a sample
 	void FUN_004b0d80();
 	void FUN_004b0df0(const sVec3* p_pos, sVec3* p_out);
-	void FUN_004ee900();
+	int FUN_004ee880(int p_b, int p_a); // queue a commentary sample
+	int FUN_004ee900();                 // play the next queued sample
 	void FUN_004eec30();
+	void FUN_004ef3b0(int p_track);     // play a music file in place of a CD track
+	void FUN_004ef520();
+	void FUN_004ef550(int);             // empty
+	void FUN_004ef560(float p_left, float p_right);
+	void FUN_004ef5a0(float* p_left, float* p_right);
+	void FUN_004ef5c0();
+	int FUN_004ef630(HRESULT p_result); // DirectSound error check
 
 	int m_unk0x04;                    // 0x04
 	int m_unk0x08;                    // 0x08
@@ -357,22 +392,44 @@ public:
 	int m_unk0x38;                    // 0x38
 	cSoundVoice m_voices[0x200];      // 0x3c
 	cSoundSample m_samples[0x100];    // 0x1b03c
-	char m_unk0x2483c[0x24];          // 0x2483c
-	int m_unk0x24860;                 // 0x24860
-	int m_unk0x24864;                 // 0x24864
-	int m_unk0x24868;                 // 0x24868
-	int m_unk0x2486c;                 // 0x2486c
-	int m_unk0x24870;                 // 0x24870
-	char m_unk0x24874[0x180];         // 0x24874
+	char m_unk0x2483c[0x10];          // 0x2483c
+	MCI_OPEN_PARMS m_mciOpen;         // 0x2484c
+	int m_unk0x24860;                 // 0x24860 CD track
+	int m_unk0x24864;                 // 0x24864 CD device open
+	int m_unk0x24868;                 // 0x24868 music playing
+	int m_unk0x2486c;                 // 0x2486c play music files instead of the CD
+	int m_unk0x24870;                 // 0x24870 music player created
+	char m_unk0x24874[0x80];          // 0x24874 music directory
+	WCHAR m_unk0x248f4[0x80];         // 0x248f4 music file
 	cUnk0x249f4* m_unk0x249f4;        // 0x249f4
-	int m_unk0x249f8;                 // 0x249f8
+	float m_unk0x249f8;               // 0x249f8 music volume
 	cSoundUnk0x34 m_unk0x249fc[8];    // 0x249fc
 	int m_unk0x24b9c;                 // 0x24b9c
-	int m_unk0x24ba0;                 // 0x24ba0
-	char m_unk0x24ba4[0x5a80];        // 0x24ba4
+	int m_unk0x24ba0;                 // 0x24ba0 commentary running
+	cUnk0x4f2110* m_unk0x24ba4;       // 0x24ba4 commentary player
+	int m_unk0x24ba8;                 // 0x24ba8 queue head
+	int m_unk0x24bac;                 // 0x24bac queue length
+	int m_unk0x24bb0[8];              // 0x24bb0
+	int m_unk0x24bd0[8];              // 0x24bd0
+	int m_unk0x24bf0[8];              // 0x24bf0
+	LPDIRECTSOUNDBUFFER m_unk0x24c10; // 0x24c10 stream buffer
+	int m_unk0x24c14;                 // 0x24c14 stream buffer playing
+	int m_unk0x24c18;                 // 0x24c18
+	int m_unk0x24c1c;                 // 0x24c1c stream buffer size
+	int m_unk0x24c20;                 // 0x24c20 stream write position
+	char m_unk0x24c24[0x2a624 - 0x24c24]; // 0x24c24 stream data
 };
 
 cSoundManager* FUN_004af2f0(int p_create);
+
+extern cSoundDriver* g_soundDriver; // 0x653124
+extern HWND g_soundHwnd;           // 0x653128
+
+// Copies and fills built from inline rep movs / rep stos (0x503390, 0x5033c0), and the
+// volume-to-attenuation conversion (0x503340), in another unit.
+void FUN_00503390(void* p_dst, const void* p_src, unsigned int p_size);
+void FUN_005033c0(void* p_dst, unsigned int p_size);
+float FUN_00503340(float p_volume);
 
 extern char g_unk0x553888[];
 

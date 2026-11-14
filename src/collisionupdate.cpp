@@ -42,7 +42,7 @@ void cObject::FUN_004e6a30()
 		handle = unk->VTable0x04();
 	}
 
-	unk->m_body->FUN_004d7ff0(unk->VTable0x14(), unk->VTable0x18(), &handle);
+	unk->m_body->FUN_004d7ff0((const sVec3*) unk->VTable0x14(), (const sMatrix33*) unk->VTable0x18(), &handle);
 }
 
 // FUNCTION: LEGORACERS2 0x4e6aa0

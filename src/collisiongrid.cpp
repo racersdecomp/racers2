@@ -1,0 +1,394 @@
+// One compilation unit (0x508490 - 0x508d70): the collision grid and the contact buffer. It opens
+// with the compiler-generated dynamic initialiser of maths.h's g_twoPi (0x508490 jmp -> 0x5084a0,
+// this unit's copy at 0x6fdfc8, pi at 0x5375dc), so the unit includes maths.h first.
+#include "maths.h"
+#include "collisiongrid.h"
+#include "collisionworld.h"
+
+#include "memmanager.h"
+
+// Bodies already handed to the callback by FUN_005088f0's grid walk.
+// GLOBAL: LEGORACERS2 0x6fd5bc
+cUnk0x4d7eb0* g_unk0x6fd5bc[0x80];
+
+// GLOBAL: LEGORACERS2 0x6fd7bc
+sVec3* g_unk0x6fd7bc;
+
+// GLOBAL: LEGORACERS2 0x6fd7c0
+int g_unk0x6fd7c0;
+
+// Entry indices already seen by FUN_00508520.
+// GLOBAL: LEGORACERS2 0x6fd7c4
+int g_unk0x6fd7c4[0x200];
+
+// GLOBAL: LEGORACERS2 0x6fdfc4
+sVec3* g_unk0x6fdfc4;
+
+// GLOBAL: LEGORACERS2 0x6fdfcc
+void* g_unk0x6fdfcc;
+
+// GLOBAL: LEGORACERS2 0x6fdfd0
+cCollisionGrid* g_unk0x6fdfd0;
+
+// GLOBAL: LEGORACERS2 0x54c100
+cUnk0x4d7eb0** g_unk0x54c100 = g_unk0x6fd5bc;
+
+// GLOBAL: LEGORACERS2 0x54c104
+cUnk0x4d7eb0** g_unk0x54c104 = g_unk0x6fd5bc + 0x80;
+
+// Set around the FUN_004f96a0 call in cContactBuffer::FUN_00508a10; defined elsewhere.
+extern sVec3* g_unk0x6ff034;
+extern sVec3* g_unk0x6ff038;
+extern cUnk0x4d7eb0* g_unk0x6ff03c;
+extern cUnk0x4d7eb0* g_unk0x6ff040;
+
+// Converts with the FPU's current rounding mode (the same helper as in flare.h; hand-written
+// fistp, which is why the callers have an ebp frame).
+inline int FUN_inline_GridFloatToInt(float p_f)
+{
+	int i;
+	__asm fld p_f
+	__asm fistp i
+	return i;
+}
+
+// FUNCTION: LEGORACERS2 0x5084b0
+sGridCell::sGridCell()
+{
+	m_head = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x5084c0
+void sGridCell::Add(sCollisionEntry* p_entry, cListPool* p_pool)
+{
+	m_head = p_pool->AllocBefore((int) p_entry, m_head);
+}
+
+// FUNCTION: LEGORACERS2 0x5084e0
+void sGridCell::Remove(sCollisionEntry* p_entry, cListPool* p_pool)
+{
+	p_pool->Remove((int) p_entry, &m_head);
+}
+
+// FUNCTION: LEGORACERS2 0x508500
+sGridCell* cCollisionGrid::GetCell(int p_x, int p_z)
+{
+	return &m_cellArr[(p_z << m_shift) + p_x];
+}
+
+// FUNCTION: LEGORACERS2 0x508520
+void cCollisionGrid::FUN_00508520(sCollisionEntry* p_entry)
+{
+	float inv = m_invCellSize;
+	cUnk0x4d7eb0* body = p_entry->m_body;
+	int cells = m_cells;
+	int seen = 0;
+
+	p_entry->m_cellX0 = FUN_inline_GridFloatToInt((p_entry->m_minX - m_origin.m_x) * inv - 0.5f);
+	p_entry->m_cellZ0 = FUN_inline_GridFloatToInt((p_entry->m_minZ - m_origin.m_z) * inv - 0.5f);
+	p_entry->m_cellX1 = FUN_inline_GridFloatToInt((p_entry->m_maxX - m_origin.m_x) * inv + 0.5f);
+	p_entry->m_cellZ1 = FUN_inline_GridFloatToInt((p_entry->m_maxZ - m_origin.m_z) * inv + 0.5f);
+
+	if (p_entry->m_cellX0 < 0) {
+		p_entry->m_cellX0 = 0;
+	}
+
+	if (p_entry->m_cellZ0 < 0) {
+		p_entry->m_cellZ0 = 0;
+	}
+
+	if (p_entry->m_cellX1 >= cells) {
+		p_entry->m_cellX1 = cells - 1;
+	}
+
+	if (p_entry->m_cellZ1 >= cells) {
+		p_entry->m_cellZ1 = cells - 1;
+	}
+
+	int x1 = p_entry->m_cellX1;
+	int z0 = p_entry->m_cellZ0;
+	int z1 = p_entry->m_cellZ1;
+
+	for (int x = p_entry->m_cellX0; x < x1; x++) {
+		for (int z = z0; z < z1; z++) {
+			for (sListNode* node = GetCell(x, z)->m_head; node; node = node->m_next) {
+				sCollisionEntry* other = (sCollisionEntry*) node->m_data;
+				int index = other->m_index;
+				int i = seen;
+				int* p = g_unk0x6fd7c4;
+
+				while (i > 0 && *p != index) {
+					i--;
+					p++;
+				}
+
+				if (i == 0) {
+					seen++;
+					*p = index;
+					if (seen >= 0x200) {
+						return;
+					}
+
+					g_unk0x679e30->FUN_00508a10(body, other->m_body);
+				}
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x508690
+cCollisionGrid::cCollisionGrid(int p_cells, const sVec3* p_center, float p_halfSize, int p_unused, cListPool* p_pool)
+{
+	m_cells = p_cells;
+	m_size = p_halfSize + p_halfSize;
+	m_invCellSize = p_cells / m_size;
+	m_origin = *p_center;
+	m_origin.m_x -= p_halfSize;
+	m_origin.m_z -= p_halfSize;
+	m_shift = FUN_004f90e0(p_cells);
+	m_pool = p_pool;
+	m_cellArr = new sGridCell[m_cells * m_cells];
+}
+
+// FUNCTION: LEGORACERS2 0x508740
+void cCollisionGrid::Add(sCollisionEntry* p_entry)
+{
+	float inv = m_invCellSize;
+	int cells = m_cells;
+
+	p_entry->m_cellX0 = FUN_inline_GridFloatToInt((p_entry->m_minX - m_origin.m_x) * inv - 0.5f);
+	p_entry->m_cellZ0 = FUN_inline_GridFloatToInt((p_entry->m_minZ - m_origin.m_z) * inv - 0.5f);
+	p_entry->m_cellX1 = FUN_inline_GridFloatToInt((p_entry->m_maxX - m_origin.m_x) * inv + 0.5f);
+	p_entry->m_cellZ1 = FUN_inline_GridFloatToInt((p_entry->m_maxZ - m_origin.m_z) * inv + 0.5f);
+
+	if (p_entry->m_cellX0 < 0) {
+		p_entry->m_cellX0 = 0;
+	}
+
+	if (p_entry->m_cellZ0 < 0) {
+		p_entry->m_cellZ0 = 0;
+	}
+
+	if (p_entry->m_cellX1 >= cells) {
+		p_entry->m_cellX1 = cells - 1;
+	}
+
+	if (p_entry->m_cellZ1 >= cells) {
+		p_entry->m_cellZ1 = cells - 1;
+	}
+
+	for (int x = p_entry->m_cellX0; x < p_entry->m_cellX1; x++) {
+		for (int z = p_entry->m_cellZ0; z < p_entry->m_cellZ1; z++) {
+			sGridCell* cell = GetCell(x, z);
+			cell->Add(p_entry, m_pool);
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x508840
+void cCollisionGrid::Remove(sCollisionEntry* p_entry)
+{
+	for (int x = p_entry->m_cellX0; x < p_entry->m_cellX1; x++) {
+		for (int z = p_entry->m_cellZ0; z < p_entry->m_cellZ1; z++) {
+			sGridCell* cell = GetCell(x, z);
+			cell->Remove(p_entry, m_pool);
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x508890
+void cCollisionGrid::Move(sCollisionEntry* p_entry)
+{
+	Remove(p_entry);
+	Add(p_entry);
+}
+
+// FUNCTION: LEGORACERS2 0x5088b0
+void cCollisionGrid::FUN_005088b0(cBroadPhase* p_broadPhase)
+{
+	for (sListNode* node = p_broadPhase->m_x.m_head; node; node = node->m_next) {
+		sCollisionEntry* entry = (sCollisionEntry*) node->m_data;
+		int type = entry->m_type;
+
+		if (type != -1 && type != -2 && type != -3) {
+			FUN_00508520(entry);
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x5088f0
+int cCollisionGrid::FUN_005088f0(sCollisionEntry* p_unused, sVec3* p_from, sVec3* p_to, void* p_c)
+{
+	g_unk0x6fdfd0 = this;
+	g_unk0x6fdfc4 = p_from;
+	g_unk0x6fd7bc = p_to;
+	g_unk0x6fdfcc = p_c;
+	g_unk0x6fd7c0 = 0;
+	g_unk0x54c100 = g_unk0x6fd5bc;
+	g_unk0x54c104 = g_unk0x6fd5bc + 0x80;
+
+	FUN_004f8da0(
+		p_from->m_x,
+		p_from->m_z,
+		p_to->m_x,
+		p_to->m_z,
+		m_origin.m_x,
+		m_origin.m_z,
+		m_size,
+		m_size,
+		m_cells,
+		m_cells,
+		FUN_00508970
+	);
+
+	return g_unk0x6fd7c0;
+}
+
+inline cUnk0x4d7eb0** FUN_inline_FindBody(cUnk0x4d7eb0** p_begin, cUnk0x4d7eb0** p_end, cUnk0x4d7eb0* p_body)
+{
+	for (; p_begin != p_end; p_begin++) {
+		if (*p_begin == p_body) {
+			return p_begin;
+		}
+	}
+
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x508970
+int FUN_00508970(int p_x, int p_z)
+{
+	for (sListNode* node = g_unk0x6fdfd0->GetCell(p_x, p_z)->m_head; node; node = node->m_next) {
+		cUnk0x4d7eb0* body = ((sCollisionEntry*) node->m_data)->m_body;
+
+		if (FUN_inline_FindBody(g_unk0x6fd5bc, g_unk0x54c100, body)) {
+			continue;
+		}
+
+		if (g_unk0x54c100 == g_unk0x54c104) {
+			return 0;
+		}
+
+		*g_unk0x54c100 = body;
+		g_unk0x54c100++;
+
+		if (body->FUN_004d81b0((const sVec3*) g_unk0x6fdfc4, (const sVec3*) g_unk0x6fd7bc, (sUnk0x4d81b0*) g_unk0x6fdfcc)) {
+			g_unk0x6fd7c0 = 1;
+		}
+	}
+
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x508a10
+int cContactBuffer::FUN_00508a10(cUnk0x4d7eb0* p_a, cUnk0x4d7eb0* p_b)
+{
+	m_a = p_a;
+	m_b = p_b;
+	m_unk0x4c6c = 0;
+
+	if (p_a->m_unk0x3c.m_type == -3 || p_b->m_unk0x3c.m_type == -3) {
+		sContact* contact = &m_contacts[m_count];
+		sVec3 v;
+
+		contact->m_unk0x24 = 0.0f;
+		v.m_x = 0.0f;
+		v.m_y = 1.0f;
+		v.m_z = 0.0f;
+		contact->m_unk0x0c = v;
+		v.m_x = 0.0f;
+		v.m_y = 1.0f;
+		v.m_z = 0.0f;
+		contact->m_unk0x18 = v;
+		v.m_x = 0.0f;
+		v.m_y = 0.0f;
+		v.m_z = 0.0f;
+		contact->m_unk0x00 = v;
+		contact->m_shapeA = p_a->FUN_inline_GetShape();
+		contact->m_shapeB = p_b->FUN_inline_GetShape();
+
+		if (m_count < 0xff) {
+			m_count++;
+		}
+
+		return 1;
+	}
+
+	if (p_a->m_priority < p_b->m_priority) {
+		m_a = p_b;
+		m_b = p_a;
+	}
+
+	cUnk0x4f50e0* a0 = &m_a->m_placement;
+	cUnk0x4f50e0* b0 = &m_b->m_placement;
+	cUnk0x4f50e0* rel = &m_rel;
+	rel->m_pos.m_x = b0->m_pos.m_x - a0->m_pos.m_x;
+	rel->m_pos.m_y = b0->m_pos.m_y - a0->m_pos.m_y;
+	rel->m_pos.m_z = b0->m_pos.m_z - a0->m_pos.m_z;
+	rel->m_pos.FUN_004a4e50(a0->m_rot);
+	rel->m_rot.FUN_004a4f00(a0->m_rot, b0->m_rot);
+
+	int first = m_count;
+	cUnk0x4f9100* a = &m_a->m_model->m_unk0x04;
+	cUnk0x4f9100* b = &m_b->m_model->m_unk0x04;
+
+	if (m_b->m_unk0x88 & 0x80000000) {
+		if (!FUN_00508ca0(a, b->m_unk0x0c)) {
+			return 0;
+		}
+	}
+	else {
+		g_unk0x6ff03c = m_a;
+		g_unk0x6ff040 = m_b;
+		g_unk0x6ff034 = &m_a->m_placement.m_pos;
+		g_unk0x6ff038 = &m_b->m_placement.m_pos;
+		int result = a->FUN_004f96a0(b);
+		g_unk0x6ff03c = 0;
+		g_unk0x6ff040 = 0;
+
+		if (!result) {
+			return 0;
+		}
+	}
+
+	cUnk0x4f50e0 unused;
+
+	for (int i = first; i < m_count; i++) {
+		sContact* contact = &m_contacts[i];
+		contact->m_shapeA = m_a->FUN_inline_GetShape();
+		contact->m_shapeB = m_b->FUN_inline_GetShape();
+		contact->m_unk0x0c.FUN_004a4e00(m_a->m_placement.m_rot);
+		contact->m_unk0x18.FUN_004a4e00(m_a->m_placement.m_rot);
+		contact->m_unk0x00.FUN_004a4e00(m_a->m_placement.m_rot);
+	}
+
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x508ca0
+int cContactBuffer::FUN_00508ca0(cUnk0x4f9100* p_shape, cUnk0x505300* p_template)
+{
+	if (m_count >= 0xff) {
+		return 0;
+	}
+
+	sContact* out = &m_contacts[m_count];
+	cContactBuffer* buffer = g_unk0x679e30;
+	cUnk0x505300 t = *p_template;
+	cUnk0x4f50e0* xf = &buffer->m_rel;
+
+	t.m_centre.FUN_004a4e00(xf->m_rot);
+	t.m_centre.m_x += xf->m_pos.m_x;
+	t.m_centre.m_y += xf->m_pos.m_y;
+	t.m_centre.m_z += xf->m_pos.m_z;
+	t.m_axis[0].FUN_004a4e00(xf->m_rot);
+	t.m_axis[1].FUN_004a4e00(xf->m_rot);
+	t.m_axis[2].FUN_004a4e00(xf->m_rot);
+
+	if (!p_shape->FUN_004fa2b0(&t, out)) {
+		return 0;
+	}
+
+	m_count++;
+	return 1;
+}

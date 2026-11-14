@@ -1,0 +1,103 @@
+#include "generalmobile.h"
+#include "soundmanager.h"
+
+// Static initialisers: 0x4bcd90/0x4bcda0 (2 pi, from maths.h); 0x4bcdd0 constructs g_unk0x67a090
+// (0x4bcde0) and registers its destructor (0x4bcdf0 / 0x4bce00); 0x4bd010/0x4bd020 build the
+// factory. 0x4bcd80 (sub ecx, 0x58; jmp 0x4391c0) before this unit is the cUnk0x54 adjustor thunk
+// of the checkpoint unit's deleting destructor.
+
+// GLOBAL: LEGORACERS2 0x67a090
+cUnk0x67a090 g_unk0x67a090;
+
+// GLOBAL: LEGORACERS2 0x67a070
+cGeneralMobileFactory g_generalMobileFactory = cGeneralMobileFactory("cGeneralMobile");
+
+// FUNCTION: LEGORACERS2 0x4bcdb0
+cUnk0x67a090::cUnk0x67a090()
+{
+	// 0x4ef550 is the empty cSoundManager::FUN_004ef550, which the linker shared with this call.
+	((cSoundManager*) this)->FUN_004ef550(0);
+	m_unk0x04 = 0;
+	m_unk0x10 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4bce10
+cGeneralMobile::cGeneralMobile(cTypeId p_type, sGeneralMobileDesc* p_desc)
+	: cObject(p_type, p_desc, (cUnk0x54*) (cMobileBody*) this), cMobileBody(this, &p_desc->m_placement)
+{
+	FUN_004aa410(p_desc->m_model.m_name, &FUN_inline_GetPos()->m_x, &FUN_inline_GetRot()->m_x, p_desc->m_mobileFlags & 1);
+}
+
+// FUNCTION: LEGORACERS2 0x4bcea0
+cGeneralMobile::~cGeneralMobile()
+{
+	FUN_004aa530();
+}
+
+// FUNCTION: LEGORACERS2 0x4bced0
+void cGeneralMobile::FUN_004a2f10()
+{
+	m_unk0x48->FUN_004a9880();
+	FUN_004a61d0(this);
+	cObject::FUN_004a2f10();
+}
+
+// FUNCTION: LEGORACERS2 0x4bcef0
+void cGeneralMobile::FUN_004a2fe0()
+{
+	cObject::FUN_004a2fe0();
+	m_unk0x48->FUN_004a9b40();
+}
+
+// FUNCTION: LEGORACERS2 0x4bcf10
+int cGeneralMobile::VTable0x20()
+{
+	return FUN_004a67b0();
+}
+
+// FUNCTION: LEGORACERS2 0x4bcf20
+int cGeneralMobile::VTable0x24()
+{
+	return FUN_004a6620();
+}
+
+// FUNCTION: LEGORACERS2 0x4bcf30
+void cGeneralMobile::VTable0x4c(int p_a)
+{
+	((cUnk0x4d40a0*) p_a)->FUN_004d40a0(&m_unk0x48->m_pos, FUN_inline_Unk0x50(), &m_unk0x4c);
+}
+
+// FUNCTION: LEGORACERS2 0x4bcf60
+void cUnk0x5308d0::VTable0x30()
+{
+	if (m_unk0x48 && (m_unk0x184 || g_unk0x679ef0 == m_unk0x188)) {
+		if (FUN_004aa540() == 1) {
+			if (m_unk0x180 > 0.0f) {
+				FUN_inline_SetFade(m_unk0x48, m_unk0x180);
+			}
+
+			if (m_unk0x180 < 1.0f) {
+				m_unk0x48->FUN_004a9bd0();
+			}
+		}
+		else {
+			if (m_unk0x180 > 0.0f) {
+				FUN_inline_SetFade(m_unk0x48, m_unk0x180);
+			}
+
+			if (m_unk0x180 < 1.0f) {
+				m_unk0x48->FUN_004a9cb0();
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4bd040
+cObject* cGeneralMobileFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	if ((p_desc->m_flags & 4) != 4) {
+		p_desc->m_flags |= 4;
+	}
+
+	return new cGeneralMobile(9, (sGeneralMobileDesc*) p_desc);
+}
