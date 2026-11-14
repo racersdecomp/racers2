@@ -45,6 +45,32 @@ static float g_unk0x57804c = 1.0f / k_unk0x5342b4;
 // Hand-written fill macro (see display.cpp): immediate size, destination in a spilled local.
 #define FILL_MEMORY(p_dst, p_value, p_size, p_label)                                              	{                                                                                              		void* fillDst = (p_dst);                                                                   		__asm mov edx, p_size __asm mov ecx, p_value __asm and ecx, 0xff __asm mov eax, ecx       		__asm shl ecx, 8 __asm or eax, ecx __asm shl ecx, 8 __asm or eax, ecx __asm shl ecx, 8     		__asm or eax, ecx __asm mov ecx, edx __asm mov edi, fillDst __asm shr ecx, 2              		__asm jecxz p_label##_bytes __asm rep stosd __asm p_label##_bytes: __asm mov ecx, edx      		__asm and ecx, 3 __asm je p_label##_done __asm rep stosb __asm p_label##_done:             	}
 
+// Converts with the FPU's current rounding mode (hand-written fistp, which gives the callers an
+// ebp frame; same helper as in flare.h).
+inline int FUN_inline_FloatToInt(float p_f)
+{
+	int i;
+	__asm fld p_f
+	__asm fistp i
+	return i;
+}
+
+// The next value of a cRandomFloat generator, in [1, 2).
+inline float FUN_inline_NextFloat(cRandomFloat* p_rf)
+{
+	p_rf->m_seed = p_rf->m_seed * p_rf->m_mul + p_rf->m_add;
+	unsigned int bits = (p_rf->m_seed & p_rf->m_mask) | *(unsigned int*) &p_rf->m_scale;
+	return *(float*) &bits;
+}
+
+// The same with the multiplication written the other way round.
+inline float FUN_inline_NextFloat2(cRandomFloat* p_rf)
+{
+	p_rf->m_seed = p_rf->m_add + p_rf->m_mul * p_rf->m_seed;
+	unsigned int bits = (p_rf->m_seed & p_rf->m_mask) | *(unsigned int*) &p_rf->m_scale;
+	return *(float*) &bits;
+}
+
 // FUNCTION: LEGORACERS2 0x493550
 int cLR2App::VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
 {
@@ -552,9 +578,68 @@ void cNetSession::FUN_00493dd0(float p_time)
 {
 }
 
-// STUB: LEGORACERS2 0x494420
+// FUNCTION: LEGORACERS2 0x494420
 void cNetSession::FUN_00494420()
 {
+	int count;
+	int ids[8];
+	sNetMessage16 msg;
+	g_unk0x549fbc->VTable0x68(ids, &count);
+	cRandomFloat* rf = &FUN_004b99b0()->m_float1;
+	int n = FUN_inline_FloatToInt((FUN_inline_NextFloat(rf) - 1.0f) * 10.0f);
+	int i;
+	if (n > 0) {
+		do {
+			int* p = ids;
+			for (int j = 0; j < count - 1; j++, p++) {
+				rf = &FUN_004b99b0()->m_float1;
+				if (FUN_inline_NextFloat2(rf) - 1.0f > 0.5f) {
+					int a = p[0];
+					int b = p[1];
+					p[1] = a;
+					p[0] = b;
+				}
+			}
+
+			n--;
+		} while (n != 0);
+	}
+
+	int timer = FUN_004b2960()->VTable0x08();
+	float maxTime = 0.0f;
+	for (i = 0; i < count; i++) {
+		int index = FUN_inline_FindPlayer(ids[i]);
+		if (maxTime < m_players[index].m_unk0x24) {
+			maxTime = m_players[index].m_unk0x24;
+		}
+	}
+
+	msg.m_type = 0x16;
+	maxTime = maxTime / (float) (int) (g_unk0x54a330->m_ticksPerFrame * 1000 / g_unk0x54a330->m_rate - 5);
+	int frames = FUN_inline_FloatToInt(maxTime);
+	msg.m_frames = frames + 5;
+	msg.m_unk0x0c = m_unk0x27f8;
+	msg.m_unk0x08 = m_unk0x27f4;
+	msg.m_laps = m_laps;
+	msg.m_unk0x04 = m_unk0x27f0;
+	msg.m_count = count;
+	if (msg.m_unk0x04 == 2) {
+		msg.m_numRecs = m_numRecs;
+		for (i = 0; i < m_numRecs; i++) {
+			msg.m_recsA[i] = m_unk0x2a90[i];
+			msg.m_recsB[i] = m_unk0x2ab8[i];
+			msg.m_recsC[i] = m_unk0x2ae0[i];
+		}
+
+		msg.m_laps = m_unk0x2ae0[0];
+	}
+
+	for (i = 0; i < count; i++) {
+		msg.m_ids[i] = ids[i];
+	}
+
+	msg.m_timer = timer;
+	g_unk0x549fbc->VTable0x48(&msg, 0xbc, 0xb, ids[0], m_pool.FUN_00495360());
 }
 
 // STUB: LEGORACERS2 0x494670

@@ -131,6 +131,23 @@ struct sNetMessage2 {
 	int m_flag;      // 0x2f8
 };
 
+// Sent by FUN_00494420 (0xbc bytes).
+struct sNetMessage16 {
+	int m_type;        // 0x00 0x16
+	int m_unk0x04;     // 0x04
+	int m_unk0x08;     // 0x08
+	int m_unk0x0c;     // 0x0c
+	int m_laps;        // 0x10
+	int m_count;       // 0x14
+	int m_ids[8];      // 0x18
+	int m_numRecs;     // 0x38
+	int m_recsA[10];   // 0x3c
+	int m_recsB[10];   // 0x64
+	int m_recsC[10];   // 0x8c
+	int m_frames;      // 0xb4
+	int m_timer;       // 0xb8
+};
+
 // The sound / event object at +0x8c of the global at 0x554470.
 class cNetSound {
 public:
