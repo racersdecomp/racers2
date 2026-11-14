@@ -76,6 +76,11 @@ inline int FUN_inline_FloatToInt(float p_f)
 	return i;
 }
 
+inline char FUN_inline_ToCell(float p_v, float p_inv)
+{
+	return (char) FUN_inline_FloatToInt(p_v * p_inv);
+}
+
 // FUNCTION: LEGORACERS2 0x401420
 void cCarBuilder::FUN_004a2fe0()
 {
@@ -288,14 +293,12 @@ void cCarBuilder::FUN_00402680(int p_brick, int p_rot, sBrickCell* p_cell, int* 
 void cCarBuilder::FUN_00402770(const sVec3* p_pos, sBrickCell* p_cell)
 {
 	sVec3 d = *p_pos;
-	d.m_x -= m_origin.m_x;
-	d.m_y -= m_origin.m_y;
-	d.m_z -= m_origin.m_z;
+	d -= m_origin;
 	float invx = g_unk0x52f2d0 / m_cellSize;
 	float invy = g_unk0x52f2d0 / m_cellHeight;
-	char x = (char) FUN_inline_FloatToInt(d.m_x * invx);
-	char y = (char) FUN_inline_FloatToInt(d.m_y * invy);
-	char z = (char) FUN_inline_FloatToInt(d.m_z * invx);
+	char x = FUN_inline_ToCell(d.m_x, invx);
+	char y = FUN_inline_ToCell(d.m_y, invy);
+	char z = FUN_inline_ToCell(d.m_z, invx);
 	p_cell->m_x = m_originCell.m_x + x;
 	p_cell->m_y = m_originCell.m_y + y;
 	p_cell->m_z = m_originCell.m_z + z;
