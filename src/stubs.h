@@ -114,6 +114,8 @@ public:
 	virtual void VTable0x4c() {}                     // 0x4c: 0x4038d0
 
 	void FUN_004a6bb0(cUnk0x54* p_other, int p_flag);
+	void FUN_004a6a60();
+	void FUN_004a6ec0(sVec3* p_out);
 	void FUN_004a6c30(int p_flag);
 };
 

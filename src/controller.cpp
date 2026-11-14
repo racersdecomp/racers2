@@ -49,7 +49,7 @@ void cUnk0x54a330::FUN_004b7c50(unsigned int p_rate, unsigned int p_ticksPerFram
 // FUNCTION: LEGORACERS2 0x4b7c70
 int cUnk0x54a330::FUN_004b7c70(int p_keep)
 {
-	int token = VTable0x08();
+	HANDLE token = VTable0x08();
 	while (!token) {
 		token = VTable0x08();
 	}
@@ -403,7 +403,7 @@ unsigned int cUnk0x54a330::FUN_004b8570()
 // FUNCTION: LEGORACERS2 0x4b85a0
 int cUnk0x54a330::FUN_004b85a0(int p_force)
 {
-	int token = VTable0x08();
+	HANDLE token = VTable0x08();
 	if (!token) {
 		return 0;
 	}

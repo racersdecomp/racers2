@@ -63,11 +63,17 @@
 // LIBRARY: LEGORACERS2 0x51aa70
 // _strncpy
 
+// LIBRARY: LEGORACERS2 0x51a19b
+// _atol
+
 // LIBRARY: LEGORACERS2 0x51ab6e
 // _malloc
 
 // LIBRARY: LEGORACERS2 0x51aca8
 // _free
+
+// LIBRARY: LEGORACERS2 0x51adc0
+// _strstr
 
 // LIBRARY: LEGORACERS2 0x524e20
 // __itoa
@@ -77,6 +83,9 @@
 
 // LIBRARY: LEGORACERS2 0x524f80
 // __strnicmp
+
+// LIBRARY: LEGORACERS2 0x52e00a
+// __strlwr
 
 // GLOBAL: LEGORACERS2 0x53ef20
 extern const char g_unk0x53ef20[] = "Saved Games";
@@ -208,9 +217,6 @@ cControllerInputManager* g_unk0x549e80;
 // GLOBAL: LEGORACERS2 0x549fbc
 cControllerSync* g_unk0x549fbc;
 
-// GLOBAL: LEGORACERS2 0x54a330
-cUnk0x54a330* g_unk0x54a330;
-
 // GLOBAL: LEGORACERS2 0x54a3dc
 cObjectFactory* g_unk0x54a3dc;
 
@@ -237,9 +243,6 @@ cObjectFactory* g_unk0x54aca4;
 
 // GLOBAL: LEGORACERS2 0x54acb8
 cObjectFactory* g_unk0x54acb8;
-
-// GLOBAL: LEGORACERS2 0x54accc
-cObjectFactory* g_unk0x54accc;
 
 // GLOBAL: LEGORACERS2 0x54af24
 cObjectFactory* g_unk0x54af24;
@@ -340,9 +343,6 @@ cUnk0x679e38* g_unk0x679e38;
 // GLOBAL: LEGORACERS2 0x679fe0
 int g_unk0x679fe0;
 
-// GLOBAL: LEGORACERS2 0x67a4a8
-HINSTANCE g_unk0x67a4a8;
-
 // Frame time (camera.cpp). Provisional.
 // GLOBAL: LEGORACERS2 0x5790d4
 float g_unk0x5790d4;
@@ -350,10 +350,6 @@ float g_unk0x5790d4;
 // Direct3D device (screenshot.cpp); inside the display object at 0x58b140. Provisional.
 // GLOBAL: LEGORACERS2 0x58b8f0
 IDirect3DDevice8* g_unk0x58b8f0;
-
-// Main window (screenshot.cpp); field 0x04 of the window state at 0x67a4a0. Provisional.
-// GLOBAL: LEGORACERS2 0x67a4a4
-HWND g_unk0x67a4a4;
 
 // GLOBAL: LEGORACERS2 0x67bafc
 cUnk0x67bafc* g_unk0x67bafc;
@@ -636,6 +632,11 @@ int cMobileBody::FUN_004a67b0()
 	return 0;
 }
 
+// STUB: LEGORACERS2 0x4a6a60
+void cUnk0x54::FUN_004a6a60()
+{
+}
+
 // STUB: LEGORACERS2 0x4a6bb0
 void cUnk0x54::FUN_004a6bb0(cUnk0x54* p_other, int p_flag)
 {
@@ -650,6 +651,11 @@ void cUnk0x54::FUN_004a6c30(int p_flag)
 sVec3* cMobileBody::FUN_004a6e00()
 {
 	return 0;
+}
+
+// STUB: LEGORACERS2 0x4a6ec0
+void cUnk0x54::FUN_004a6ec0(sVec3* p_out)
+{
 }
 
 // STUB: LEGORACERS2 0x4a6ff0
@@ -756,30 +762,6 @@ void cSoundUnk0x34::FUN_004b0fc0()
 // STUB: LEGORACERS2 0x4b1000
 cSoundUnk0x34::~cSoundUnk0x34()
 {
-}
-
-// STUB: LEGORACERS2 0x4b4b80
-unsigned short FUN_004b4b80(HWND p_hwnd)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4b4bb0
-unsigned short FUN_004b4bb0(HWND p_hwnd)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4b4be0
-unsigned short FUN_004b4be0(HWND p_hwnd)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4b4c00
-unsigned short FUN_004b4c00(HWND p_hwnd)
-{
-	return 0;
 }
 
 // STUB: LEGORACERS2 0x4b8f40

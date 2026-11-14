@@ -1,0 +1,128 @@
+#ifndef CONSTRAINT_H
+#define CONSTRAINT_H
+
+#include "objectlist.h"
+
+#include "vec3init.h"
+
+// A rigid body (the physical part of a mobile object, a cUnk0x54 subclass) as the constraint code
+// uses it. Slots and fields are named by offset; the meanings are guesses from the maths.
+class cUnk0x54RigidView {
+public:
+	virtual int VTable0x00(int);              // nonzero: the body moves (is simulated)
+	virtual void VTable0x04();
+	virtual void VTable0x08();
+	virtual void VTable0x0c();
+	virtual void VTable0x10();
+	virtual sVec3* VTable0x14();              // position
+	virtual sMatrix33* VTable0x18();          // orientation
+	virtual void VTable0x1c();
+	virtual void VTable0x20();
+	virtual void VTable0x24();
+	virtual cUnk0x54RigidView* VTable0x28(); // body this one is attached to, or 0
+
+	// Bits 1 and 4 of the owner's flags: the body is frozen (not integrated).
+	bool FUN_inline_IsFrozen()
+	{
+		unsigned int& flags = m_owner->m_flags;
+		return ((flags >> 3) & 2) | (flags & 2);
+	}
+
+	cObject* m_owner;          // 0x04
+	char m_unk0x08[0x98];      // 0x08
+	unsigned char m_unk0xa0;   // 0xa0 set to 1 to wake the body?
+	char m_unk0xa1[0x13];      // 0xa1
+	sVec3 m_unk0xb4;           // 0xb4 angular momentum?
+	sVec3 m_unk0xc0;           // 0xc0 linear velocity
+	sVec3 m_unk0xcc;           // 0xcc angular velocity
+	sMatrix33 m_unk0xd8;       // 0xd8 world inverse inertia tensor
+	sVec3 m_unk0xfc;           // 0xfc accumulated force (impulse)
+	sVec3 m_unk0x108;          // 0x108 accumulated torque
+	char m_unk0x114[0x10];     // 0x114
+	float m_unk0x124;          // 0x124 inverse mass
+};
+
+// a x b by value
+inline sVec3 FUN_inline_CrossV(const sVec3& p_a, const sVec3& p_b)
+{
+	sVec3 v;
+	v.FUN_inline_Cross(p_a, p_b);
+	return v;
+}
+
+// m = diag(d)
+inline void FUN_inline_SetDiagonal(sMatrix33* p_m, float p_d)
+{
+	for (unsigned int i = 0; i < 3; i++) {
+		for (unsigned int j = 0; j < 3; j++) {
+			if (i == j) {
+				p_m->m_m[i][j] = p_d;
+			}
+			else {
+				p_m->m_m[i][j] = 0.0f;
+			}
+		}
+	}
+}
+
+// A body and a point on it, as passed to sUnk0x4cdd70::FUN_004cdd70.
+struct sUnk0x4cdd70Attach {
+	cUnk0x54RigidView* m_body; // 0x00
+	sVec3 m_point;             // 0x04
+};
+
+// One end of a two-body constraint, 0x2c bytes (functions 0x4cdd70 - 0x4ce3a0). The name is
+// unknown; it is named after its first function.
+struct sUnk0x4cdd70 {
+	sUnk0x4cdd70() : m_body(0), m_local(0, 0, 0), m_static(1) {}
+
+	void FUN_004cdd70(const sUnk0x4cdd70Attach* p_attach, int p_static); // set
+	void FUN_004cde00(const sUnk0x4cdd70Attach* p_attach);               // set, world point if static
+	void FUN_004cde60(sVec3* p_out);                                     // world position of the point
+	void FUN_004cdec0();                                                 // update m_unk0x1c
+	void FUN_004cdf10(sVec3* p_out);                                     // velocity of the point
+	void FUN_004cdff0();                                                 // update m_unk0x10
+	void FUN_004ce1c0(sVec3* p_out);                                     // acceleration of the point
+	void FUN_004ce300(sMatrix33* p_out);                                 // inverse effective mass
+
+	cUnk0x54RigidView* m_body; // 0x00
+	sVec3Init m_local;         // 0x04 point in body space (world space when m_static)
+	sVec3 m_unk0x10;           // 0x10 velocity-dependent acceleration of the point
+	sVec3 m_unk0x1c;           // 0x1c point relative to the body, in world orientation
+	int m_static;              // 0x28 the body does not move
+};
+
+// Description handed to cUnk0x531adc::FUN_004cdb00: two points and the bodies they are on.
+struct sUnk0x4cdb00Desc {
+	sVec3 m_point0;                // 0x00
+	char m_unk0x0c[0x1c];          // 0x0c
+	cUnk0x54RigidView* m_body[2];  // 0x28
+	char m_unk0x30[0x0c];          // 0x30
+	sVec3 m_point1;                // 0x3c
+};
+
+// A constraint between two bodies (functions 0x4cd7c0 - 0x4cdd50); built by the cWheel unit and
+// by the code at 0x4fba30. Its vtable (0x531adc) has only the destructor (0x44b3b0, in the game
+// code). The name is unknown.
+// VTABLE: LEGORACERS2 0x531adc
+class cUnk0x531adc {
+public:
+	cUnk0x531adc();
+	virtual ~cUnk0x531adc() {}
+
+	int FUN_004cd820();                   // both ends fixed or frozen
+	void FUN_004cd870(sVec3* p_out);      // separation of the two points
+	void FUN_004cd8c0(sVec3* p_out);      // relative velocity
+	void FUN_004cd910(int p_reverse);     // apply m_unk0x5c as an impulse
+	void FUN_004cdb00(const sUnk0x4cdb00Desc* p_desc);
+	void FUN_004cdc10(sVec3* p_out);      // relative acceleration
+	void FUN_004cdc60(sVec3* p_out, const sVec3* p_target, const sVec3* p_dir);
+	void FUN_004cdd00(int p_invert);      // build the effective mass matrix
+
+	sUnk0x4cdd70 m_ends[2]; // 0x04
+	sVec3Init m_unk0x5c;    // 0x5c impulse
+	sMatrix33 m_unk0x68;    // 0x68
+	sMatrix33 m_unk0x8c;    // 0x8c inverse of m_unk0x68
+};
+
+#endif // CONSTRAINT_H

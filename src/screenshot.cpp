@@ -21,9 +21,6 @@ int g_unk0x679f80 = 0;
 // The Direct3D device of the display (cDisplay instance 0x58b140, member m_device at 0x7b0).
 extern IDirect3DDevice8* g_unk0x58b8f0;
 
-// The main window.
-extern HWND g_unk0x67a4a4;
-
 // FUNCTION: LEGORACERS2 0x4bb1f0
 void FUN_004bb1f0(const sFileName* p_dir)
 {

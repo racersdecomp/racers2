@@ -1,0 +1,163 @@
+#include "constraint.h"
+
+#include "maths.h"
+
+// Compilation unit 0x4cd7a0 - 0x4cdd50: cUnk0x531adc. 0x4cd7a0 (jmp thunk) / 0x4cd7b0: the
+// compiler-generated maths.h 2 pi initialiser (not annotated).
+
+// FUNCTION: LEGORACERS2 0x4cd7c0
+cUnk0x531adc::cUnk0x531adc() : m_unk0x5c(0, 0, 0)
+{
+	m_ends[0].FUN_004cde00(0);
+	m_ends[1].FUN_004cde00(0);
+}
+
+// FUNCTION: LEGORACERS2 0x4cd820
+int cUnk0x531adc::FUN_004cd820()
+{
+	int i;
+	sUnk0x4cdd70* end;
+	for (i = 0, end = m_ends; i < 2; i++, end++) {
+		cUnk0x54RigidView* body = end->m_body;
+		if (body->VTable0x00(0) && !body->FUN_inline_IsFrozen()) {
+			return 0;
+		}
+	}
+
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4cd870
+void cUnk0x531adc::FUN_004cd870(sVec3* p_out)
+{
+	sVec3 p;
+	m_ends[0].FUN_004cde60(&p);
+	m_ends[1].FUN_004cde60(p_out);
+	*p_out -= p;
+}
+
+// FUNCTION: LEGORACERS2 0x4cd8c0
+void cUnk0x531adc::FUN_004cd8c0(sVec3* p_out)
+{
+	sVec3 v;
+	m_ends[0].FUN_004cdf10(p_out);
+	m_ends[1].FUN_004cdf10(&v);
+	*p_out -= v;
+}
+
+// FUNCTION: LEGORACERS2 0x4cd910
+void cUnk0x531adc::FUN_004cd910(int p_reverse)
+{
+	if (FUN_004cd820()) {
+		return;
+	}
+
+	int applied = 0;
+	for (int i = 0; i < 2; i++) {
+		if (!m_ends[i].m_static) {
+			cUnk0x54RigidView* body = m_ends[i].m_body;
+			if (!body->FUN_inline_IsFrozen()) {
+				applied = 1;
+				sVec3 impulse = m_unk0x5c;
+				if (i == 1) {
+					impulse *= -1.0f;
+				}
+				if (p_reverse) {
+					impulse *= -1.0f;
+				}
+
+				body->m_unk0xfc += impulse;
+				sVec3 r = m_ends[i].m_unk0x1c;
+				sVec3 torque;
+				torque.FUN_inline_Cross(r, impulse);
+				body->m_unk0x108 += torque;
+			}
+		}
+	}
+
+	if (applied) {
+		sUnk0x4cdd70* end = m_ends;
+		for (int j = 2; j != 0; j--, end++) {
+			if (!end->m_static && end->m_body->FUN_inline_IsFrozen()) {
+				end->m_body->m_unk0xa0 = 1;
+			}
+		}
+	}
+
+	int static1 = m_ends[1].m_static;
+	if (!m_ends[0].m_static) {
+		if (static1) {
+			((cUnk0x54*) m_ends[0].m_body)->FUN_004a6a60();
+		}
+	}
+	else if (!static1) {
+		((cUnk0x54*) m_ends[1].m_body)->FUN_004a6a60();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4cdb00
+void cUnk0x531adc::FUN_004cdb00(const sUnk0x4cdb00Desc* p_desc)
+{
+	for (int i = 0; i < 2; i++) {
+		cUnk0x54RigidView* body = p_desc->m_body[i];
+		const sVec3* src = &p_desc->m_point0;
+		if (i != 0) {
+			src = &p_desc->m_point1;
+		}
+
+		sVec3 point = *src;
+		cUnk0x54RigidView* parent = body->VTable0x28();
+		while (parent) {
+			sVec3 offset;
+			((cUnk0x54*) body)->FUN_004a6ec0(&offset);
+			point += offset;
+			body = parent;
+			parent = body->VTable0x28();
+		}
+
+		if (body->VTable0x00(0)) {
+			point.FUN_004a4e50(*body->VTable0x18());
+		}
+		else {
+			point += *body->VTable0x14();
+		}
+
+		sUnk0x4cdd70Attach attach;
+		attach.m_point = point;
+		attach.m_body = body;
+		m_ends[i].FUN_004cdd70(&attach, 0);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4cdc10
+void cUnk0x531adc::FUN_004cdc10(sVec3* p_out)
+{
+	sVec3 a;
+	m_ends[0].FUN_004ce1c0(p_out);
+	m_ends[1].FUN_004ce1c0(&a);
+	*p_out -= a;
+}
+
+// FUNCTION: LEGORACERS2 0x4cdc60
+void cUnk0x531adc::FUN_004cdc60(sVec3* p_out, const sVec3* p_target, const sVec3* p_dir)
+{
+	*p_out = *p_dir;
+	p_out->FUN_004a4e00(m_unk0x68);
+	sVec3 k = *p_out;
+	float s = p_target->FUN_inline_Dot(*p_dir) / k.FUN_inline_Dot(*p_dir);
+	p_out->m_x = s * p_dir->m_x;
+	p_out->m_y = s * p_dir->m_y;
+	p_out->m_z = s * p_dir->m_z;
+}
+
+// FUNCTION: LEGORACERS2 0x4cdd00
+void cUnk0x531adc::FUN_004cdd00(int p_invert)
+{
+	sMatrix33 k;
+	m_ends[0].FUN_004ce300(&m_unk0x68);
+	m_ends[1].FUN_004ce300(&k);
+	m_unk0x68.FUN_004a5110(k);
+	if (p_invert) {
+		m_unk0x8c.FUN_004a5150(m_unk0x68);
+	}
+}

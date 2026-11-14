@@ -1,6 +1,9 @@
 #ifndef CONTROLLER_H
 #define CONTROLLER_H
 
+#include <windows.h>
+#include <mmsystem.h>
+
 // Controller input recording / playback (0x4b7b60 - 0x4b93b0). One cControllerRecord per input
 // owner (a racer, the camera, ...) samples its bindings once per game frame into a 0x4000-frame
 // history ("Controller Data"); the manager (g_unk0x54a330) owns up to 12 records and the game
@@ -158,8 +161,8 @@ class cUnk0x54a330 {
 public:
 	virtual int VTable0x00();              // 0x4b9500 start
 	virtual void VTable0x04();             // 0x4b9560 stop
-	virtual int VTable0x08();              // 0x4b94c0 try to lock, returns a token or 0
-	virtual void VTable0x0c(int p_token);  // 0x4b94e0 unlock
+	virtual HANDLE VTable0x08();           // 0x4b94c0 lock, returns the poll mutex or 0
+	virtual void VTable0x0c(HANDLE p_mutex); // 0x4b94e0 unlock
 
 	void FUN_004b7c50(unsigned int p_rate, unsigned int p_ticksPerFrame);
 	int FUN_004b7c70(int p_keep);
@@ -200,8 +203,15 @@ public:
 	sControllerTime m_unk0x9c;           // 0x9c
 	int m_unk0xb4;                       // 0xb4
 	int m_unk0xb8;                       // 0xb8
-	char m_unk0xbc[0x10];                // 0xbc
-	char m_unk0xcc[0x18];                // 0xcc thread / mutex data (next unit), size not verified
+	int m_unk0xbc;                       // 0xbc
+	int m_unk0xc0;                       // 0xc0
+	int m_unk0xc4;                       // 0xc4
+	int m_unk0xc8;                       // 0xc8
+	MMRESULT m_timer;                    // 0xcc polling timer event (controlpoll.cpp)
+	int m_unk0xd0;                       // 0xd0
+	int m_unk0xd4;                       // 0xd4
+	HANDLE m_mutex;                      // 0xd8 "ATDControlInterfacePollMutex"
+	int m_unk0xdc;                       // 0xdc
 };
 
 extern cUnk0x54a330* g_unk0x54a330;
