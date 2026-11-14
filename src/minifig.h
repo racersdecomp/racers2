@@ -3,6 +3,7 @@
 
 #include "modelinstance.h"
 #include "objectlist.h"
+#include "random.h"
 #include "soundmanager.h"
 #include "unk679e34.h"
 
@@ -59,14 +60,29 @@ struct sMiniFigDesc {
 
 // Animation controller of a character part (cMiniFigPart::m_unk0x1e4). Provisional; the methods
 // are at 0x4c5560 - 0x4c5720.
+struct sUnk0x4c5560Inner {
+	char m_unk0x00[0x144]; // 0x00
+	float m_unk0x144;      // 0x144
+};
+
+struct sUnk0x4c5560Slot {
+	int m_unk0x00;                // 0x00
+	sUnk0x4c5560Inner* m_unk0x04; // 0x04
+};
+
 class cUnk0x4c5560 {
 public:
 	int FUN_004c5560(const char* p_name, int p_slot);
 	void FUN_004c55f0(const char* p_name, int p_slot);
 	void FUN_004c5640(int p_id, int p_slot);
 	void FUN_004c56a0(int p_slot, float p_a, float p_b, int p_c);
-	void FUN_004c56c0(int p_slot, int p_a);
+	void FUN_004c56c0(int p_slot, float p_a);
 	void FUN_004c5720(float p_a);
+
+	char m_unk0x00[0x84];         // 0x00
+	int m_unk0x84;                // 0x84
+	char m_unk0x88[0x90 - 0x88];  // 0x88
+	sUnk0x4c5560Slot* m_unk0x90[4]; // 0x90
 };
 
 // cObject::m_flags viewed on its own: bit 3 (0x08) is "visible"; 0x2000000 is set whenever it is
@@ -93,6 +109,13 @@ struct sMiniFigFlags {
 		}
 	}
 
+	void FUN_inline_SetBit2()
+	{
+		if ((m_flags & 2) != 2) {
+			m_flags |= 2;
+		}
+	}
+
 	unsigned int m_flags;
 };
 
@@ -106,11 +129,20 @@ public:
 	sMiniFigFlags* FUN_inline_Flags() { return (sMiniFigFlags*) &m_flags; }
 
 	void FUN_004c1e10(int p_a);
+	void FUN_004c26e0(int p_a);
+	void FUN_004c24b0(const sVec3* p_a);
+	void FUN_00452a40(const sQuat* p_a);
 	void FUN_004c2b60(sVec3* p_pos, sQuat* p_rot);
 
 	char m_unk0x58[0x60 - 0x58];       // 0x58
 	cUnk0x4d7eb0* m_unk0x60;           // 0x60
-	char m_unk0x64[0x180 - 0x64];      // 0x64
+	char m_unk0x64[0xf4 - 0x64];       // 0x64
+	int m_unk0xf4;                     // 0xf4
+	char m_unk0xf8[0x100 - 0xf8];      // 0xf8
+	sVec3 m_unk0x100;                  // 0x100
+	char m_unk0x10c[0x118 - 0x10c];    // 0x10c
+	sVec3 m_unk0x118;                  // 0x118
+	char m_unk0x124[0x180 - 0x124];    // 0x124
 	float m_unk0x180;                  // 0x180
 	int m_unk0x184;                    // 0x184
 	int m_unk0x188;                    // 0x188
@@ -121,7 +153,9 @@ public:
 	float m_unk0x1cc;                  // 0x1cc
 	char m_unk0x1d0[0x1e4 - 0x1d0];    // 0x1d0
 	cUnk0x4c5560* m_unk0x1e4;          // 0x1e4
-	char m_unk0x1e8[0x304 - 0x1e8];    // 0x1e8
+	char m_unk0x1e8[0x2b8 - 0x1e8];    // 0x1e8
+	sVec3 m_unk0x2b8;                  // 0x2b8
+	char m_unk0x2c4[0x304 - 0x2c4];    // 0x2c4
 	cSoundVoice* m_unk0x304[4];        // 0x304
 };
 
@@ -155,6 +189,8 @@ public:
 	void FUN_00449750(int p_a, int p_b, float p_c, float p_d);
 
 	int m_unk0x58;                 // 0x58 index into g_unk0x53e3c0's table
+	char m_unk0x5c[0x60 - 0x5c];   // 0x5c
+	int m_unk0x60;                 // 0x60
 };
 
 // Members of cMiniFig with inline constructors (the original constructed them in the initialiser
@@ -193,6 +229,7 @@ public:
 	void FUN_0044f610(int p_a);
 	void FUN_0044f650(int p_a);
 	void FUN_0044f690(int p_a);
+	void FUN_00450300(const char* p_name, float p_a, int p_b);
 	void FUN_0044f6e0(int p_state);
 	void FUN_0044f7c0(const sVec3* p_pos);
 	void FUN_0044f820(const sVec3* p_pos);
@@ -231,10 +268,39 @@ public:
 	sMiniFigQuat m_unk0xc8;      // 0xc8
 	int m_unk0xd8;                // 0xd8
 	int m_unk0xdc;                // 0xdc
-	char m_unk0xe0[0x108 - 0xe0]; // 0xe0
+	int m_unk0xe0;                // 0xe0
+	float m_unk0xe4;              // 0xe4
+	float m_unk0xe8;              // 0xe8
+	int m_unk0xec;                // 0xec
+	int m_unk0xf0;                // 0xf0
+	int m_unk0xf4;                // 0xf4
+	int m_unk0xf8;                // 0xf8
+	int m_unk0xfc;                // 0xfc
+	int m_unk0x100;               // 0x100
+	int m_unk0x104;               // 0x104
 	float m_unk0x108;             // 0x108
 	float m_unk0x10c;             // 0x10c
-	char m_unk0x110[0x180 - 0x110]; // 0x110
+	int m_unk0x110;               // 0x110
+	int m_unk0x114;               // 0x114
+	int m_unk0x118;               // 0x118
+	int m_unk0x11c;               // 0x11c
+	int m_unk0x120;               // 0x120
+	char m_unk0x124[0x128 - 0x124]; // 0x124
+	int m_unk0x128;               // 0x128
+	char m_unk0x12c[0x138 - 0x12c]; // 0x12c
+	float m_unk0x138;             // 0x138
+	float m_unk0x13c;             // 0x13c
+	const char* m_unk0x140;       // 0x140
+	int m_unk0x144;               // 0x144
+	int m_unk0x148;               // 0x148
+	int m_unk0x14c;               // 0x14c
+	int m_unk0x150;               // 0x150
+	float m_unk0x154;             // 0x154
+	char m_unk0x158[0x164 - 0x158]; // 0x158
+	int m_unk0x164;               // 0x164
+	float m_unk0x168;             // 0x168
+	int m_unk0x16c;               // 0x16c
+	char m_unk0x170[0x180 - 0x170]; // 0x170
 	sUnk0x08 m_unk0x180;          // 0x180
 	int m_unk0x188;               // 0x188
 	char m_unk0x18c[0x198 - 0x18c]; // 0x18c

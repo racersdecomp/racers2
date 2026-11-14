@@ -526,6 +526,21 @@ void cMiniFigPart::FUN_004c1e10(int p_a)
 {
 }
 
+// STUB: LEGORACERS2 0x452a40
+void cMiniFigPart::FUN_00452a40(const sQuat* p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x4c24b0
+void cMiniFigPart::FUN_004c24b0(const sVec3* p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x4c26e0
+void cMiniFigPart::FUN_004c26e0(int p_a)
+{
+}
+
 // STUB: LEGORACERS2 0x4c2b60
 void cMiniFigPart::FUN_004c2b60(sVec3* p_pos, sQuat* p_rot)
 {
@@ -553,7 +568,7 @@ void cUnk0x4c5560::FUN_004c56a0(int p_slot, float p_a, float p_b, int p_c)
 }
 
 // STUB: LEGORACERS2 0x4c56c0
-void cUnk0x4c5560::FUN_004c56c0(int p_slot, int p_a)
+void cUnk0x4c5560::FUN_004c56c0(int p_slot, float p_a)
 {
 }
 

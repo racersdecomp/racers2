@@ -255,27 +255,181 @@ void cMiniFig::FUN_00451290()
 	m_unk0x188 = -1;
 }
 
-// STUB: LEGORACERS2 0x44f960
+inline float FUN_inline_RandomFloat(cRandomFloat* p_random)
+{
+	p_random->m_seed = p_random->m_seed * p_random->m_mul + p_random->m_add;
+	unsigned int bits = (p_random->m_seed & p_random->m_mask) | (unsigned int&) p_random->m_scale;
+	return (float&) bits;
+}
+
+// FUNCTION: LEGORACERS2 0x44f960
 void cMiniFig::FUN_0044f960()
 {
+	m_state = 1;
+	m_unk0xec = 0;
+	m_unk0xe4 = 0.0f;
+	m_unk0xe8 = 0.0f;
+	m_unk0x10c = 0.0f;
+	m_unk0x108 = 0.0f;
+	cUnk0x4c5560* anim = m_unk0x64->m_unk0x1e4;
+	anim->m_unk0x84 = 1;
+	m_unk0xf8 = anim->FUN_004c5560("CRASH_FRONT", 1);
+	m_unk0xfc = anim->FUN_004c5560("CRASH_REAR", 1);
+	m_unk0x100 = anim->FUN_004c5560("DRIVE_LEFT", 1);
+	m_unk0x104 = anim->FUN_004c5560("DRIVE_RIGHT", 1);
+	m_unk0x118 = anim->FUN_004c5560("RUN_LOOP", 1);
+	m_unk0x110 = anim->FUN_004c5560("RUN_LEFTTURN_LOOP", 1);
+	m_unk0x114 = anim->FUN_004c5560("RUN_RIGHTTURN_LOOP", 1);
+	anim->FUN_004c55f0("DRIVE_CENTRE", 0);
+	anim->FUN_004c5640(m_unk0x104, 1);
+	anim->FUN_004c5640(m_unk0xf8, 2);
+	anim->FUN_004c56a0(0, 1.0f, 1.0f, 0);
+	anim->FUN_004c56a0(1, 1.0f, 0.0f, 0);
+	anim->FUN_004c56a0(2, 1.0f, 0.0f, 0);
+	anim->FUN_004c56a0(3, 1.0f, 0.0f, 0);
+	m_unk0xf4 = 1;
+	m_unk0xf0 = 1;
+	m_unk0x64->m_unk0xf4 = m_unk0x5c->m_unk0x60;
+	FUN_004b9830(m_unk0x64->m_unk0x60);
 }
 
-// STUB: LEGORACERS2 0x44fec0
+// FUNCTION: LEGORACERS2 0x44fec0
 void cMiniFig::FUN_0044fec0()
 {
+	m_state = 3;
+	cUnk0x4c5560* anim = m_unk0x64->m_unk0x1e4;
+	anim->m_unk0x84 = 1;
+	anim->FUN_004c55f0("IDLE_LOOP", 0);
+	anim->FUN_004c56a0(0, 1.0f, 0.0f, 0);
+	anim->FUN_004c56a0(1, 1.0f, 1.0f, 0);
+	anim->FUN_004c5720(0.0f);
+	sVec3 pos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_unk0x64->FUN_inline_Body()->VTable0x20(&pos);
+	FUN_0044f920();
+	m_unk0x148 = 0;
+	m_unk0x140 = 0;
+	m_unk0x144 = 1;
+	m_unk0x138 = 100.0f;
+	m_unk0x16c = 0;
+	FUN_00450300("IDLE_LOOP", 1.0f, 1);
+	m_unk0x14c = 0;
+	m_unk0x150 = 0;
+	m_unk0x154 = 1.0f;
+	m_unk0x164 = 0;
+	m_unk0x168 = 1.3f;
+	float a = FUN_inline_RandomFloat(&FUN_004b99b0()->m_float1);
+	float b = FUN_inline_RandomFloat(&FUN_004b99b0()->m_float1);
+	sVec3 v;
+	v.m_x = (b - 1.0f) * 0.5f - 0.25f;
+	m_unk0x64->m_unk0x1cc = 1.0f;
+	v.m_y = (a - 1.0f) * 0.3f - 0.25f;
+	v.m_z = 1.0f;
+	m_unk0x64->m_unk0x19c = v;
+	FUN_004b9830(m_unk0x64->m_unk0x60);
 }
 
-// STUB: LEGORACERS2 0x4503e0
+// FUNCTION: LEGORACERS2 0x450300
+void cMiniFig::FUN_00450300(const char* p_name, float p_a, int p_b)
+{
+	if (m_unk0x138 <= g_unkQuarter) {
+		m_unk0x140 = p_name;
+		return;
+	}
+
+	cUnk0x4c5560* anim = m_unk0x64->m_unk0x1e4;
+	anim->FUN_004c55f0(p_name, m_unk0x144);
+	float on = 1.0f;
+	if (m_unk0x144 != 1) {
+		on = 0.0f;
+	}
+
+	anim->FUN_004c5720(on);
+	m_unk0x138 = 0.0f;
+	m_unk0x13c = anim->m_unk0x90[m_unk0x144]->m_unk0x04->m_unk0x144 / p_a - g_unkQuarter;
+	anim->FUN_004c56c0(m_unk0x144, p_a);
+	m_unk0x144 = m_unk0x144 == 0;
+	if (p_b != m_unk0x16c) {
+		m_unk0x64->FUN_004c26e0(p_b);
+		m_unk0x16c = p_b;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4503e0
 void cMiniFig::FUN_004503e0()
 {
+	cUnk0x4c5560* anim = m_unk0x64->m_unk0x1e4;
+	m_state = 4;
+	anim->m_unk0x84 = 1;
+	anim->FUN_004c55f0("DRIVE_CENTRE", 0);
+	anim->FUN_004c56a0(0, 1.0f, 1.0f, 0);
+	anim->FUN_004c56a0(1, 1.0f, 0.0f, 0);
+	anim->FUN_004c56a0(2, 1.0f, 0.0f, 0);
+	anim->FUN_004c56a0(3, 1.0f, 0.0f, 0);
+	sVec3 pos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_unk0x64->FUN_inline_Body()->VTable0x20(&pos);
+	FUN_0044f920();
+	FUN_004b9830(m_unk0x64->m_unk0x60);
 }
 
-// STUB: LEGORACERS2 0x450500
+// FUNCTION: LEGORACERS2 0x450500
 void cMiniFig::FUN_00450500()
 {
+	cUnk0x4c5560* anim = m_unk0x64->m_unk0x1e4;
+	m_state = 2;
+	anim->m_unk0x84 = 1;
+	anim->FUN_004c55f0("IDLE_LOOP", 0);
+	anim->FUN_004c55f0("INAIR_LOOP", 1);
+	anim->FUN_004c56a0(0, 1.0f, 1.0f, 0);
+	anim->FUN_004c56a0(1, 1.0f, 0.0f, 0);
+	anim->FUN_004c5720(0.0f);
+	m_unk0x11c = 1;
+	m_unk0x120 = 0;
+	m_unk0x128 = 0;
+	sVec3 pos = *m_unk0x5c->VTable0x54();
+	pos.m_y += 1.0f;
+	m_unk0x64->FUN_inline_Body()->VTable0x20(&pos);
+	sQuat rot = *m_unk0x5c->VTable0x58();
+	sMatrix33 matrix;
+	matrix.FUN_004a4d30(&rot);
+	sVec3 dir;
+	dir.m_x = matrix.m_m[0][2];
+	dir.m_z = matrix.m_m[2][2];
+	dir.m_y = 0.0f;
+	if (dir.m_x == 0.0f && dir.m_z == 0.0f) {
+		dir.m_z = 1.0f;
+	}
+
+	dir.FUN_004a4c80();
+	m_unk0x64->m_unk0x2b8 = dir;
+	m_unk0x64->m_unk0x18c |= 0x60000;
+	sVec3 up = FUN_inline_Vec3(0.0f, 20000.0f, 0.0f);
+	m_unk0x64->FUN_004c24b0(&up);
+	sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_unk0x64->m_unk0x118 = zero;
+	m_unk0x64->m_unk0x100 = zero;
+	FUN_004b9850((int) m_unk0x64->m_unk0x60);
 }
 
-// STUB: LEGORACERS2 0x450c30
+// FUNCTION: LEGORACERS2 0x450c30
 void cMiniFig::FUN_00450c30()
 {
+	cUnk0x4c5560* anim = m_unk0x64->m_unk0x1e4;
+	m_state = 6;
+	anim->m_unk0x84 = 1;
+	anim->FUN_004c55f0("IDLE_LOOP", 0);
+	anim->FUN_004c55f0("IDLE_LOOP", 1);
+	anim->FUN_004c55f0("IDLE_LOOP", 2);
+	anim->FUN_004c56a0(0, 1.0f, 0.0f, 0);
+	anim->FUN_004c56a0(1, 1.0f, 1.0f, 0);
+	anim->FUN_004c5720(1.0f);
+	FUN_004b9850((int) m_unk0x64->m_unk0x60);
+	cUnk0x54* body = m_unk0x64->FUN_inline_Body();
+	int ok = 1;
+	if (!body->VTable0x00(0)) {
+		ok = 0;
+	}
+
+	body->m_unk0x0c.m_bit0 = ok;
+	m_unk0x64->FUN_inline_Flags()->FUN_inline_SetBit2();
+	m_unk0x64->FUN_00452a40(&m_unk0xc8);
 }
