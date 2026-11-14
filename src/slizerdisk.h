@@ -101,6 +101,11 @@ class cDiskSensorBody : public cMobileBody {
 public:
 	cDiskSensorBody(cObject* p_owner, sPlacementDesc* p_desc) : cMobileBody(p_owner, p_desc) {}
 	int FUN_0048d6c0(sContact* p_contact); // collision callback
+
+	int m_unk0x128;     // 0x128 (object + 0x180) hit count
+	sVec3 m_unk0x12c;   // 0x12c (object + 0x184) hit normal
+	float m_unk0x138;   // 0x138 (object + 0x190) smallest distance
+	sVec3 m_unk0x13c;   // 0x13c (object + 0x194) sweep direction
 };
 
 class cSlizerDisk;

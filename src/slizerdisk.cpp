@@ -462,3 +462,46 @@ void cDiskSensor::FUN_0048d8d0(const sVec3* p_pos, const sVec3* p_dir, const sVe
 	m_rot.FUN_004a5b90(up, m_unk0x194);
 	FUN_0048d830();
 }
+
+inline void FUN_inline_Conjugate(sQuat* p_out, const sQuat* p_in, float p_x, float p_y, float p_z)
+{
+	*p_out = *p_in;
+	p_out->m_x = p_x;
+	p_out->m_y = p_y;
+	p_out->m_z = p_z;
+}
+
+inline float FUN_inline_Fabs(float p_x)
+{
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
+}
+
+// FUNCTION: LEGORACERS2 0x48d6c0
+int cDiskSensorBody::FUN_0048d6c0(sContact* p_contact)
+{
+	if (p_contact->m_unk0x28->m_unk0x04 == (cObject*) ((char*) this - 0x58)) {
+		cObject* other = p_contact->m_unk0x2c->m_unk0x04;
+		if (!other->m_unk0x54->VTable0x00(0)) {
+			if (((cMobileBody*) ((char*) other + 0x58))->FUN_00403900((int) p_contact) != 1) {
+				m_unk0x128++;
+				sVec3 v = *(sVec3*) p_contact;
+				sQuat q;
+				FUN_inline_Conjugate(&q, &m_rot, -m_rot.m_x, -m_rot.m_y, -m_rot.m_z);
+				sMatrix33 m;
+				m.FUN_004a4d30(&q);
+				v.FUN_004a4e00(m);
+				float dist = FUN_inline_Fabs(v.m_y);
+				if (m_unk0x138 > dist) {
+					m_unk0x138 = dist;
+					sVec3* n = &m_unk0x12c;
+					*n = p_contact->m_unk0x0c;
+					if ((m_unk0x13c.m_z * n->m_z) + (m_unk0x13c.m_y * n->m_y) + (m_unk0x13c.m_x * n->m_x) < g_unk0x52f2f0) {
+						*n *= g_unk0x52f2d4;
+					}
+				}
+			}
+		}
+	}
+	return 1;
+}
