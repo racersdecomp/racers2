@@ -5,6 +5,8 @@
 #include "display.h"
 #include "maths.h"
 #include "overlay.h"
+#include "profile.h"
+#include "unk447190.h"
 
 // Unit 0x463b60 - 0x4654b0: the front-end character builder ("Game Data\Frontend\Ch Builder Bits",
 // "CB_HEAD", "CB_HAT", "CB_TORSO", "CB_LEGS"). All class names are guesses.
@@ -89,10 +91,56 @@ struct sUnk0x4653b0Msg {
 	int m_value;     // 0x08
 };
 
+struct sUnk0x570d88Vec4 {
+	float m_x;
+	float m_y;
+	float m_z;
+	float m_w;
+};
+
+// One directional light of the builder scene, as stored in the table at 0x570d88 (two entries)
+// and copied into the light object.
+// SIZE 0x3c
+struct sUnk0x570d88 {
+	sUnk0x570d88Vec4 m_diffuse;  // 0x00
+	sUnk0x570d88Vec4 m_specular; // 0x10
+	sUnk0x570d88Vec4 m_ambient;  // 0x20
+	sVec3 m_direction;           // 0x30
+};
+
+// The light part of a light object (it starts at +0x58).
+struct sUnk0x4292a0Params {
+	sUnk0x570d88Vec4 m_diffuse;  // 0x00
+	sUnk0x570d88Vec4 m_specular; // 0x10
+	sUnk0x570d88Vec4 m_ambient;  // 0x20
+	char m_unk0x30[0x0c];        // 0x30
+	sVec3 m_direction;           // 0x3c
+};
+
+// Light resource (0x4292a0).
+class cUnk0x4292a0 {
+public:
+	void FUN_004bef60();
+
+	char m_unk0x00[0x58];
+	sUnk0x4292a0Params m_params; // 0x58
+};
+
+// Scene resource (0x429220); its ambient colour is at +0x8c.
+class cUnk0x429220 {
+public:
+	void FUN_004bedb0();
+
+	char m_unk0x00[0x8c];
+	sColor m_ambient; // 0x8c
+};
+
 // Resource manager behind 0x554470 (textures? models?).
 class cUnk0x554470 {
 public:
 	int FUN_004290b0(void** p_ptr);
+	int FUN_00429220(void** p_ptr);
+	int FUN_004292a0(void** p_ptr);
 	void FUN_00429130(void** p_ptr, int p_handle);
 	void FUN_004291e0(void** p_ptr, int p_handle);
 	void FUN_00429280(void** p_ptr, int p_handle);
@@ -133,6 +181,7 @@ public:
 	void FUN_004647c0();
 	void FUN_00464840();
 	void FUN_00464a60();
+	void FUN_00464aa0();
 	void FUN_00464bb0();
 	void FUN_00464c20();
 	void FUN_00464d30();

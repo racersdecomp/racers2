@@ -129,6 +129,34 @@ void cCharBuilder::FUN_00464a60()
 	}
 }
 
+// GLOBAL: LEGORACERS2 0x570d88
+static sUnk0x570d88 g_unk0x570d88[2];
+
+// FUNCTION: LEGORACERS2 0x464aa0
+void cCharBuilder::FUN_00464aa0()
+{
+	if (m_unk0x2730 == -1) {
+		m_unk0x2730 = g_unk0x554470->FUN_00429220(&m_unk0x272c);
+	}
+	((cUnk0x429220*) m_unk0x272c)->m_ambient = g_unk0x570cf8;
+	((cUnk0x429220*) m_unk0x272c)->FUN_004bedb0();
+	sUnk0x570d88* l = g_unk0x570d88;
+	int i = 0;
+	for (; (int) &l->m_direction < (int) &g_unk0x570d88[2].m_direction; l++, i++) {
+		if (m_unk0x273c[i] == -1) {
+			m_unk0x273c[i] = g_unk0x554470->FUN_004292a0(&m_unk0x2734[i]);
+			l->m_direction.FUN_004a4c80();
+			cUnk0x4292a0* light = (cUnk0x4292a0*) m_unk0x2734[i];
+			light->m_params.m_diffuse = l->m_diffuse;
+			light->m_params.m_specular = l->m_specular;
+			light->m_params.m_ambient = l->m_ambient;
+			light->m_params.m_direction = l->m_direction;
+			((cUnk0x4bed30*) &light->m_params)->FUN_004bed30(1);
+			light->FUN_004bef60();
+		}
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x464bb0
 void cCharBuilder::FUN_00464bb0()
 {

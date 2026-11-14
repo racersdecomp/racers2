@@ -1294,3 +1294,15 @@ void cUnk0x44f570::FUN_0044f650(int p_a) {}
 
 // STUB: LEGORACERS2 0x44f690
 void cUnk0x44f570::FUN_0044f690(int p_a) {}
+
+// STUB: LEGORACERS2 0x429220
+int cUnk0x554470::FUN_00429220(void** p_ptr) { return 0; }
+
+// STUB: LEGORACERS2 0x4292a0
+int cUnk0x554470::FUN_004292a0(void** p_ptr) { return 0; }
+
+// STUB: LEGORACERS2 0x4bedb0
+void cUnk0x429220::FUN_004bedb0() {}
+
+// STUB: LEGORACERS2 0x4bef60
+void cUnk0x4292a0::FUN_004bef60() {}
