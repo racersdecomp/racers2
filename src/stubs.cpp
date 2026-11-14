@@ -13,6 +13,7 @@
 #include "factoryrefs.h"
 #include "file.h"
 #include "generalstatic.h"
+#include "inputtail.h"
 #include "localisation.h"
 #include "model.h"
 #include "objectfactory.h"
@@ -22,6 +23,7 @@
 #include "random.h"
 #include "rendergroupcache.h"
 #include "renderstate.h"
+#include "soundmanager.h"
 #include "unk679e34.h"
 #include "worldproperties.h"
 #include "stubs.h"
@@ -37,6 +39,9 @@
 
 // LIBRARY: LEGORACERS2 0x51a0a0
 // _strrchr
+
+// LIBRARY: LEGORACERS2 0x51a319
+// _rand
 
 // LIBRARY: LEGORACERS2 0x51a870
 // __alldiv
@@ -282,6 +287,9 @@ unsigned int g_unk0x579140;
 // GLOBAL: LEGORACERS2 0x58b140
 cUnk0x58b140 g_unk0x58b140;
 
+// GLOBAL: LEGORACERS2 0x653114
+HRESULT g_unk0x653114;
+
 // GLOBAL: LEGORACERS2 0x679b6c
 int g_unk0x679b6c;
 
@@ -337,6 +345,12 @@ cUnk0x40b840::cUnk0x40b840()
 
 // STUB: LEGORACERS2 0x431ef0
 float sVec3::FUN_00431ef0(const sVec3& p_other) const
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x43dcd0
+int FUN_0043dcd0()
 {
 	return 0;
 }
@@ -553,10 +567,67 @@ void cDisplay::FUN_004aebb0()
 {
 }
 
-// STUB: LEGORACERS2 0x4af2f0
-cUnk0x4af2f0* FUN_004af2f0(int)
+// STUB: LEGORACERS2 0x4aed00
+int FUN_004aed00(LPDIRECTINPUTDEVICE8 p_device, HRESULT p_result, const char* p_what)
 {
 	return 0;
+}
+
+// STUB: LEGORACERS2 0x4aed30
+int cInputManager::VTable0x04()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b08a0
+cSoundSample* cSoundManager::FUN_004b08a0(const char* p_file)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b0a20
+cSoundSample::cSoundSample()
+{
+}
+
+// STUB: LEGORACERS2 0x4b0a40
+void cSoundSample::FUN_004b0a40()
+{
+}
+
+// STUB: LEGORACERS2 0x4b0a80
+cSoundSample::~cSoundSample()
+{
+}
+
+// STUB: LEGORACERS2 0x4b0a90
+void cSoundSample::FUN_004b0a90()
+{
+}
+
+// STUB: LEGORACERS2 0x4b0d80
+void cSoundManager::FUN_004b0d80()
+{
+}
+
+// STUB: LEGORACERS2 0x4b0df0
+void cSoundManager::FUN_004b0df0(const sVec3* p_pos, sVec3* p_out)
+{
+}
+
+// STUB: LEGORACERS2 0x4b0fa0
+cSoundUnk0x34::cSoundUnk0x34()
+{
+}
+
+// STUB: LEGORACERS2 0x4b0fc0
+void cSoundUnk0x34::FUN_004b0fc0()
+{
+}
+
+// STUB: LEGORACERS2 0x4b1000
+cSoundUnk0x34::~cSoundUnk0x34()
+{
 }
 
 // STUB: LEGORACERS2 0x4b78c0
@@ -804,6 +875,65 @@ void cDisplay::FUN_004ec2c0(int p_value)
 {
 }
 
+// STUB: LEGORACERS2 0x4ee6d0
+HWND FUN_004ee6d0()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4ee900
+void cSoundManager::FUN_004ee900()
+{
+}
+
+// STUB: LEGORACERS2 0x4eec30
+void cSoundManager::FUN_004eec30()
+{
+}
+
+// STUB: LEGORACERS2 0x4ef930
+cSoundDriver0x4ef930::cSoundDriver0x4ef930(HWND p_hwnd)
+{
+}
+
+// STUB: LEGORACERS2 0x4f04e0
+cSoundDriver0x4f04e0::cSoundDriver0x4f04e0(HWND p_hwnd)
+{
+}
+
+// STUB: LEGORACERS2 0x4f0aa0
+cSoundDriver0x4f0aa0::cSoundDriver0x4f0aa0(HWND p_hwnd)
+{
+}
+
+// STUB: LEGORACERS2 0x4f11a0
+cObject* FUN_004f11a0(sName24 p_name)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4f11c0
+int FUN_004f11c0(cObject* p_object)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4f11e0
+void FUN_004f11e0(cObject* p_object, sVec3* p_pos)
+{
+}
+
+// STUB: LEGORACERS2 0x4f12e0
+float FUN_004f12e0()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4f1900
+void cUnk0x249f4::FUN_004f1900(int p_flag)
+{
+}
+
 // STUB: LEGORACERS2 0x4fa8f0
 int cUnk0x4fa8f0::FUN_004fa8f0(cUnk0x4fa8f0* p_base)
 {
@@ -977,26 +1107,31 @@ int cLR2App::VTable0x7c()
 	return 1;
 }
 
-void cUnk0x4af2f0::VTable0x00() {}
-void cUnk0x4af2f0::VTable0x04() {}
-void cUnk0x4af2f0::VTable0x08() {}
-void cUnk0x4af2f0::VTable0x0c() {}
-void cUnk0x4af2f0::VTable0x10() {}
-void cUnk0x4af2f0::VTable0x14() {}
-void cUnk0x4af2f0::VTable0x18() {}
-void cUnk0x4af2f0::VTable0x1c(int) {}
-void cUnk0x4af2f0::VTable0x20() {}
-void cUnk0x4af2f0::VTable0x24() {}
-void cUnk0x4af2f0::VTable0x28() {}
-void cUnk0x4af2f0::VTable0x2c() {}
-void cUnk0x4af2f0::VTable0x30() {}
-void cUnk0x4af2f0::VTable0x34() {}
-void cUnk0x4af2f0::VTable0x38() {}
-void cUnk0x4af2f0::VTable0x3c() {}
-void cUnk0x4af2f0::VTable0x40(cObject* p_object) {}
 
 void cUnk0x507ca0::VTable0x00() {}
 void cUnk0x507ca0::VTable0x04(int p_a) {}
+
+cSoundDriver::~cSoundDriver() {}
+void cSoundDriver::VTable0x04() {}
+void cSoundDriver::VTable0x08() {}
+void cSoundDriver::VTable0x0c() {}
+void cSoundDriver::VTable0x10(int* p_data) {}
+LPDIRECTSOUNDBUFFER cSoundDriver::VTable0x14(int p_data)
+{
+	return 0;
+}
+void cSoundDriver::VTable0x18(void* p_voice) {}
+void cSoundDriver::VTable0x1c() {}
+void cSoundDriver::VTable0x20() {}
+void cSoundDriver::VTable0x24(LPDIRECTSOUNDBUFFER p_buffer, int p_loop) {}
+void cSoundDriver::VTable0x28(LPDIRECTSOUNDBUFFER p_buffer) {}
+int cSoundDriver::VTable0x2c(LPDIRECTSOUNDBUFFER p_buffer)
+{
+	return 0;
+}
+void cSoundDriver::VTable0x30(LPDIRECTSOUNDBUFFER p_buffer, int p_frequency) {}
+void cSoundDriver::VTable0x34(LPDIRECTSOUNDBUFFER p_buffer) {}
+void cSoundDriver::VTable0x38(void* p_voice) {}
 
 void cObject::VTable0x08() {}
 void cObject::VTable0x0c() {}
