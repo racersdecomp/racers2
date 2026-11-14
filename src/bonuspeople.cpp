@@ -13,6 +13,9 @@
 // GLOBAL: LEGORACERS2 0x578600
 static sName24 g_noName("noname");
 
+// GLOBAL: LEGORACERS2 0x53473c
+static const float k_pi = g_pi;
+
 static const float k_unk0x549618 = 0.5f;
 static const float k_unk0x534748 = 0.25f;
 
@@ -376,7 +379,7 @@ void cBonusPeople::VTable0x84()
 
 	FUN_004981d0(pos, m_unk0xe0->VTable0x54());
 	m.FUN_004a4d30(m_unk0xe0->VTable0x58());
-	m_unk0x110->FUN_004b3060((float) (atan2(m.m_m[0][2], -m.m_m[2][2]) - g_pi * 0.5f));
+	m_unk0x110->FUN_004b3060((float) (atan2(m.m_m[0][2], -m.m_m[2][2]) - k_pi * 0.5f));
 	m_unk0x110->FUN_004b2e40(pos);
 	m_unk0x110->FUN_004b2e20(1);
 
@@ -507,7 +510,8 @@ void cBonusPeople::FUN_004992e0()
 	cBonusBody* body = &person->m_body;
 
 	person->m_unk0x2e8 = 1;
-	body->m_unk0x0c.m_bit0 = 0;
+	int* f = (int*) &body->m_unk0x0c;
+	*f &= ~1;
 
 	sMatrix33* m = m_unk0xe0->m_unk0x1f8->m_body.VTable0x18();
 	sVec3 t;
