@@ -5,6 +5,7 @@
 #include "objectlist.h"
 #include "modelinstance.h"
 #include "model.h"
+#include "overlay.h"
 
 // In-race heads-up display (0x42dd50 - 0x4334a0): the HUD object (strings "HUD %d", "%d/%d"), the
 // HUD manager that creates one HUD per player ("HUD 0", "HUD 1") and the 3D arrow object. All class
@@ -19,36 +20,33 @@ public:
 	void FUN_00434b20(void* p_owner);
 };
 extern cUnk0x554488* g_unk0x554488;
-void FUN_004c1050(int p_handle);
 
-// 2D text object of the front-end / HUD text system (arrays of 17 of them are in cHud). Not
-// decompiled yet; the functions below are declared in the order of their addresses.
-class cHudText {
-public:
-	void FUN_004b3b10(int p_a, int p_b, int p_c);
-	void FUN_004b3b70(const char* p_text, int p_len, int p_flag);
-	void FUN_004b3920();
-	void FUN_004b3d40(const float* p_pos, int p_color);
-	void FUN_004b3e10(int p_a);
-	void FUN_004b3e40(int p_font);
-	void FUN_004b3e50(float p_scale);
-	void FUN_004b3980(void* p_a, int p_b, int p_c);
-
-	char m_unk0x00[0x238]; // 0x00
-	int m_unk0x238;        // 0x238
+// Bit fields of cObject::m_flags used by the HUD.
+struct sObjectFlags {
+	unsigned int m_unk0 : 3;
+	unsigned int m_hidden : 1;   // 0x08
+	unsigned int m_unk4 : 21;
+	unsigned int m_changed : 1;  // 0x2000000 set when the object is shown again
 };
 
-// 2D sprite object (arrays of 59 of them are in cHud). Not decompiled yet.
-class cHudSprite {
-public:
-	void FUN_004b2e00();
-	void FUN_004b2e20(int p_visible);
+// Shows or hides an object by bit 3 of its flags.
+inline void FUN_inline_SetHidden(cObject* p_object, int p_visible)
+{
+	sObjectFlags& flags = (sObjectFlags&) p_object->m_flags;
+	unsigned int hidden = p_visible == 0;
+	if (flags.m_hidden != hidden) {
+		flags.m_hidden = hidden;
+		if (flags.m_hidden == 0) {
+			flags.m_changed = 1;
+		}
+	}
+}
 
-	char m_unk0x00[0x50]; // 0x00
-	int m_unk0x50;        // 0x50
+// Bit 3 of sModelMesh::m_unk0x06.
+struct sHudMeshFlags {
+	unsigned short m_unk0 : 3;
+	unsigned short m_unk3 : 1;
 };
-
-int FUN_00432e00(int p_a);
 
 // 3D arrow object ("%s CPArrow"), a cUnk0x5308d0 (generalmobile.h) with a particle / effect handle.
 // SIZE 0x194
@@ -95,6 +93,7 @@ public:
 	void FUN_00431f10();               // 0x431f10
 	void FUN_004321f0();               // 0x4321f0
 	void FUN_00432d90();               // 0x432d90
+	int FUN_00432e00(int p_a);         // 0x432e00
 
 	int m_unk0x58;              // 0x58 HUD type: 7 = hidden?
 	int m_unk0x5c;              // 0x5c
@@ -102,8 +101,8 @@ public:
 	cObject* m_unk0x64;         // 0x64 the car this HUD follows
 	int m_unk0x68;              // 0x68
 	cObject* m_unk0x6c;         // 0x6c
-	cHudText* m_texts[0x11];    // 0x70
-	cHudSprite* m_sprites[0x3b]; // 0xb4
+	cOverlayText* m_texts[0x11];    // 0x70
+	sOverlaySprite* m_sprites[0x3b]; // 0xb4
 	cHudArrow* m_arrow;         // 0x1a0
 	int m_unk0x1a4;             // 0x1a4
 	int m_unk0x1a8;             // 0x1a8

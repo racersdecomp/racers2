@@ -412,12 +412,6 @@ cUnk0x40b840::cUnk0x40b840()
 	m_unk0x00 = 0;
 }
 
-// STUB: LEGORACERS2 0x431ef0
-float sVec3::FUN_00431ef0(const sVec3& p_other) const
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x434150
 float cUnk0x679f88::FUN_00434150()
 {

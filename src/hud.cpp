@@ -105,7 +105,7 @@ void cHud::FUN_004a2fe0()
 		sound->VTable0x3c(m_unk0x1fc);
 		m_unk0x1fc = 0;
 	}
-	cHudSprite** sprite = &m_sprites[0x3a];
+	sOverlaySprite** sprite = &m_sprites[0x3a];
 	int i = 0x3b;
 	do {
 		if (*sprite) {
@@ -115,7 +115,7 @@ void cHud::FUN_004a2fe0()
 		sprite--;
 		i--;
 	} while (i != 0);
-	cHudText** text = &m_texts[0x10];
+	cOverlayText** text = &m_texts[0x10];
 	i = 0x11;
 	do {
 		(*text)->FUN_004b3920();
@@ -155,12 +155,12 @@ void cHud::FUN_004302c0(int p_value)
 	int i;
 	for (i = 0; i < 0x3b; i++) {
 		if (m_sprites[i]) {
-			m_sprites[i]->m_unk0x50 = p_value;
+			m_sprites[i]->m_desc.m_viewport = p_value;
 		}
 	}
 	for (i = 0; i < 0x11; i++) {
 		if (m_texts[i]) {
-			m_texts[i]->m_unk0x238 = p_value;
+			m_texts[i]->m_desc.m_viewport = p_value;
 		}
 	}
 }
@@ -169,6 +169,12 @@ void cHud::FUN_004302c0(int p_value)
 int cHud::VTable0x18(float p_time)
 {
 	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x431ef0
+float sVec3::FUN_00431ef0(const sVec3& p_other) const
+{
+	return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
 }
 
 // FUNCTION: LEGORACERS2 0x432d90
@@ -185,13 +191,13 @@ void cHud::FUN_00432d90()
 			m_sprites[i]->FUN_004b2e20(0);
 		}
 	}
-	if (m_arrow && !(m_arrow->m_flags & 8)) {
-		m_arrow->m_flags |= 8;
+	if (m_arrow) {
+		FUN_inline_SetHidden(m_arrow, 0);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x432e00
-int FUN_00432e00(int p_a)
+int cHud::FUN_00432e00(int p_a)
 {
 	int result = -1;
 	if (p_a > 3) {
@@ -213,8 +219,9 @@ int FUN_00432e00(int p_a)
 cHudManager::cHudManager(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_unk0x3d0(*(void**) &p_desc->m_placement)
 {
-	m_huds[0] = 0;
-	m_huds[1] = 0;
+	for (int i = 0; i < 2; i++) {
+		m_huds[i] = 0;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x432eb0
@@ -266,13 +273,7 @@ void cHudManager::FUN_004330c0(cObject* p_car, int p_flag)
 		if (m_huds[i]->m_unk0x64 == p_car) {
 			cHudArrow* arrow = m_huds[i]->m_arrow;
 			if (arrow) {
-				unsigned int hidden = p_flag == 0;
-				if (((arrow->m_flags >> 3) & 1) != hidden) {
-					arrow->m_flags = (hidden << 3) | (arrow->m_flags & ~8);
-					if (hidden == 0) {
-						arrow->m_flags |= 0x2000000;
-					}
-				}
+				FUN_inline_SetHidden(arrow, p_flag);
 			}
 			return;
 		}
@@ -297,7 +298,7 @@ void cHudArrow::FUN_004a2f10()
 // FUNCTION: LEGORACERS2 0x4332b0
 void cHudArrow::FUN_004a2fe0()
 {
-	FUN_004c1050(m_unk0x18c);
+	g_renderer->FUN_004c1050(m_unk0x18c);
 	cGeneralMobile::FUN_004a2fe0();
 }
 
@@ -316,13 +317,13 @@ void cHudArrow::FUN_00433400(int p_a)
 		do {
 			sModelGroup* group = (sModelGroup*) ((char*) model->m_groups + offset);
 			int n = group->m_numMeshes;
-			sModelMesh* mesh = group->m_meshes;
+			unsigned short* p = (unsigned short*) ((char*) group->m_meshes + 6);
 			if (n > 0) {
 				do {
 					n--;
-					mesh->m_unk0x06 = (mesh->m_unk0x06 & 0xfff7) | ((p_a == 0) * 8);
-					mesh->m_unk0x04 = (short) m_unk0x18c;
-					mesh++;
+					*p = (*p & 0xfff7) | ((unsigned short) (p_a == 0) * 8);
+					p[-1] = (unsigned short) m_unk0x18c;
+					p += 0x1e;
 				} while (n != 0);
 			}
 			offset += 0x14;
