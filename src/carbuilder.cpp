@@ -287,6 +287,33 @@ void cCarBuilder::FUN_004020f0()
 	mm->Free(m_voxels);
 }
 
+// FUNCTION: LEGORACERS2 0x402110
+int cCarBuilder::FUN_00402110()
+{
+	if (m_current < 0) {
+		return 0;
+	}
+
+	int brick = m_currentBrick->m_unk0xcc;
+	int rot = m_currentBrick->m_unk0xd0;
+	sBrickCell cell = m_cells[m_current];
+	if (m_current != m_held) {
+		if (FUN_00402d70(brick, rot, &cell, 1) != 4) {
+			return 0;
+		}
+
+		m_cells[m_current] = cell;
+		sVec3 pos;
+		FUN_00402820(&pos, &cell);
+		FUN_00402220(&pos, 1);
+		m_currentBrick->FUN_00403f90();
+	}
+
+	FUN_004028b0(brick, rot, &cell);
+	FUN_00402350(brick, rot, &cell, 1);
+	return 1;
+}
+
 // FUNCTION: LEGORACERS2 0x4021d0
 void cCarBuilder::FUN_004021d0()
 {
@@ -296,6 +323,32 @@ void cCarBuilder::FUN_004021d0()
 		sBrickCell cell = m_cells[m_current];
 		FUN_00402a10(brick, rot, &cell);
 		FUN_00402350(brick, rot, &cell, 0);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x402220
+void cCarBuilder::FUN_00402220(const sVec3* p_pos, int p_flag)
+{
+	if (m_current >= 0) {
+		sVec3 pos;
+		if (m_current == m_held) {
+			pos = *p_pos;
+		} else {
+			sBrickCell cell;
+			FUN_00402770(p_pos, &cell);
+			FUN_00402d70(m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &cell, p_flag);
+			FUN_00402820(&pos, &cell);
+		}
+
+		FUN_00401db0(&pos, 1);
+		if (m_currentBrick != m_heldBrick) {
+			sBrickCell cell;
+			FUN_00402770(p_pos, &cell);
+			int result = FUN_00402d70(m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &cell, 1);
+			sVec3 target;
+			FUN_00402820(&target, &cell);
+			m_currentBrick->FUN_00403e00(((cUnk0x54&) *m_currentBrick).VTable0x14(), &target, result == 4);
+		}
 	}
 }
 

@@ -38,3 +38,19 @@ int cUniqueBricks::FUN_00405cf0(int p_brick, int p_rot, sVec3* p_out, int p_flag
 {
 	return 0;
 }
+
+// STUB: LEGORACERS2 0x4028b0
+void cCarBuilder::FUN_004028b0(int p_brick, int p_rot, sBrickCell* p_cell)
+{
+}
+
+// STUB: LEGORACERS2 0x402d70
+int cCarBuilder::FUN_00402d70(int p_brick, int p_rot, sBrickCell* p_cell, int p_unk)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x403e00
+void cCarBuilderBrick::FUN_00403e00(const sVec3* p_target, const sVec3* p_from, int p_unk)
+{
+}
