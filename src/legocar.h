@@ -2,13 +2,16 @@
 #define LEGOCAR_H
 
 #include "car.h"
+#include "model.h"
+#include "soundmanager.h"
 
 // Unit 0x440610 - 0x445bd0: cLegoCar (factory name "cLegoCar"), a cCar (car.h) with four wheel
 // objects and a sub-object; the static wheel model names; and the car shell manager.
 
 // Description of a cLegoCar: sCarDesc plus a parameter block pointer and an int.
+struct sLegoCarParams;
 struct sLegoCarDesc : public sCarDesc {
-	void* m_unk0x104; // 0x104
+	sLegoCarParams* m_unk0x104; // 0x104
 	int m_unk0x108;   // 0x108
 };
 
@@ -20,6 +23,55 @@ public:
 	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
 };
 
+// Parameter block of a car type, pointed to by the description (0x104).
+struct sLegoCarParams {
+	char m_unk0x00[0x58];  // 0x00
+	int m_unk0x58;         // 0x58 car index
+	char m_unk0x5c[0x110 - 0x5c];
+	float m_unk0x110;      // 0x110
+};
+
+// A wheel: a cUnk0x5308d0 (0x2c8 bytes, constructor 0x44b2f0 in another unit).
+class cLegoWheel : public cUnk0x5308d0 {
+public:
+	char m_unk0x18c[0x260 - 0x18c];
+	float m_unk0x260; // 0x260
+	char m_unk0x264[0x284 - 0x264];
+	float m_unk0x284; // 0x284
+	char m_unk0x288[0x2c8 - 0x288];
+};
+
+// Object at cLegoCar::m_unk0x298 (constructor 0x43eb40 in another unit, 0x78 bytes).
+class cUnk0x43eb40 : public cObject {
+public:
+	void FUN_0043f4a0(float p_a);
+	void FUN_0043f4e0(float p_a);
+	int FUN_0043f520(float p_a);
+
+	char m_unk0x58[0x70 - 0x58];
+	int m_unk0x70; // 0x70
+	char m_unk0x74[4];
+};
+
+// Contact record passed to the body's slot 13 (0x34): the two bodies involved.
+struct sLegoCarContact {
+	char m_unk0x00[0x28];  // 0x00
+	cMobileBody* m_a;      // 0x28
+	cMobileBody* m_b;      // 0x2c
+};
+
+// Name strings in the table at 0x576f50 (another unit).
+extern sName24 g_unk0x577030;
+
+// The cMobileBody part of a cLegoCar (at +0x58). The original vtable (0x5315b4) has overrides of
+// slots 4, 13, 15 and 19 that use this - 0x58 as the car (no adjustor thunks).
+class cLegoCarBody : public cMobileBody {
+public:
+	void FUN_004c80d0();        // cCar's slot 19 body (0x4c80d0, in car.cpp's unit; not decompiled)
+	void VTable0x4c();          // 0x4449a0
+	int VTable0x34(int p_a);    // 0x444d30
+};
+
 // SIZE 0x2d0
 // VTABLE: LEGORACERS2 0x531604 cObject
 // VTABLE: LEGORACERS2 0x5315b4 cMobileBody
@@ -27,32 +79,55 @@ class cLegoCar : public cCar {
 public:
 	cLegoCar(sLegoCarDesc* p_desc); // 0x4408a0, out of line
 
+	void VTable0x54(float p_value);   // 0x4449e0
 	int VTable0x50(); // 0x440950
 
+	void FUN_00444280();
+	void FUN_00444310();
+	void FUN_00445160();
+	float FUN_00444d70();
+	void FUN_00444530(float p_a);
+	void FUN_004445a0();
+	void FUN_004445e0(float p_a);
+	void FUN_00444580(float p_a);
+	void FUN_00444650(float p_a);
+	void FUN_004447f0(float p_a);
+	void FUN_00444960();
+
+	cLegoCarBody& Body() { return (cLegoCarBody&) *(cMobileBody*) this; }
+
 	char m_unk0x1b8[4];       // 0x1b8
-	void* m_unk0x1bc;         // 0x1bc parameter block from the description
-	void* m_wheels[4];        // 0x1c0
-	char m_unk0x1d0[4];       // 0x1d0
-	void* m_unk0x1d4;         // 0x1d4
+	sLegoCarParams* m_unk0x1bc; // 0x1bc parameter block from the description
+	cLegoWheel* m_wheels[4];  // 0x1c0
+	int* m_unk0x1d0;          // 0x1d0
+	float* m_unk0x1d4;        // 0x1d4
 	char m_unk0x1d8[0x1f4 - 0x1d8];
 	int m_unk0x1f4;           // 0x1f4
 	char m_unk0x1f8[0x204 - 0x1f8];
 	int m_unk0x204;           // 0x204
 	char m_unk0x208[0x214 - 0x208];
-	int m_unk0x214;           // 0x214
+	unsigned int m_unk0x214;  // 0x214
 	int m_unk0x218;           // 0x218
-	int m_unk0x21c;           // 0x21c
+	float m_unk0x21c;         // 0x21c
 	char m_unk0x220[0x25c - 0x220];
-	int m_unk0x25c;           // 0x25c
-	int m_unk0x260;           // 0x260
+	float m_unk0x25c;         // 0x25c
+	float m_unk0x260;         // 0x260
 	int m_unk0x264;           // 0x264
 	int m_unk0x268;           // 0x268
-	char m_unk0x26c[0x290 - 0x26c];
+	cSoundVoice* m_voices[9]; // 0x26c
 	int m_unk0x290;           // 0x290
 	int m_unk0x294;           // 0x294
-	void* m_unk0x298;         // 0x298
+	cUnk0x43eb40* m_unk0x298; // 0x298
 	int m_unk0x29c;           // 0x29c
-	char m_unk0x2a0[0x2c4 - 0x2a0];
+	float m_unk0x2a0;         // 0x2a0
+	float m_unk0x2a4;         // 0x2a4
+	float m_unk0x2a8;         // 0x2a8
+	float m_unk0x2ac;         // 0x2ac
+	float m_unk0x2b0;         // 0x2b0
+	float m_unk0x2b4;         // 0x2b4
+	float m_unk0x2b8;         // 0x2b8
+	float m_unk0x2bc;         // 0x2bc
+	float m_unk0x2c0;         // 0x2c0
 	int m_unk0x2c4;           // 0x2c4
 	int m_unk0x2c8;           // 0x2c8
 	int m_unk0x2cc;           // 0x2cc

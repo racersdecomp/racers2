@@ -1388,3 +1388,21 @@ int cObject::VTable0x18(float p_time)
 
 // Engine constant at 0x530928 (12.0f), used by car.cpp and the cLegoCar unit.
 float g_unk0x530928 = 12.0f;
+
+// Car unit support (0x440610 unit)
+#include "legocar.h"
+
+// STUB: LEGORACERS2 0x4c80d0
+void cLegoCarBody::FUN_004c80d0() {}
+
+// STUB: LEGORACERS2 0x43f4a0
+void cUnk0x43eb40::FUN_0043f4a0(float p_a) {}
+
+// STUB: LEGORACERS2 0x43f4e0
+void cUnk0x43eb40::FUN_0043f4e0(float p_a) {}
+
+// STUB: LEGORACERS2 0x43f520
+int cUnk0x43eb40::FUN_0043f520(float p_a) { return 0; }
+
+// GLOBAL: LEGORACERS2 0x577030
+sName24 g_unk0x577030;

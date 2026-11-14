@@ -12,20 +12,20 @@ sName24 g_noname("noname");
 
 // GLOBAL: LEGORACERS2 0x56d998
 sFileName g_wheelModels[14] = {
-	sFileName("Game Data\Arctic\Cars\Models\buggy_wheel.MD2"),
-	sFileName("Game Data\objects\bricks\adventures\wheel jeep.MD2"),
-	sFileName("Game Data\objects\bricks\car_craze\wheels\chill_wheel.MD2"),
-	sFileName("Game Data\objects\bricks\car_craze\wheels\freeze_wheel.MD2"),
-	sFileName("Game Data\objects\bricks\car_craze\wheels\lightor_wheel.MD2"),
-	sFileName("Game Data\objects\bricks\car_craze\wheels\warrior_wheel.MD2"),
-	sFileName("Game Data\objects\bricks\car_craze\wheels\duster_wheel.MD2"),
-	sFileName("Game Data\objects\bricks\car_craze\wheels\ghost_wheel.MD2"),
-	sFileName("Game Data\objects\bricks\car_craze\wheels\snake_wheel.MD2"),
-	sFileName("Game Data\Arctic\Cars\Models\buggy_wheel.MD2"),
-	sFileName("Game Data\Arctic\Cars\Models\buggy_wheel.MD2"),
-	sFileName("Game Data\Arctic\Cars\Models\buggy_wheel.MD2"),
-	sFileName("Game Data\Arctic\Cars\Models\buggy_wheel.MD2"),
-	sFileName("Game Data\Arctic\Cars\Models\buggy_wheel.MD2")};
+	sFileName("Game Data\\Arctic\\Cars\\Models\\buggy_wheel.MD2"),
+	sFileName("Game Data\\objects\\bricks\\adventures\\wheel jeep.MD2"),
+	sFileName("Game Data\\objects\\bricks\\car_craze\\wheels\\chill_wheel.MD2"),
+	sFileName("Game Data\\objects\\bricks\\car_craze\\wheels\\freeze_wheel.MD2"),
+	sFileName("Game Data\\objects\\bricks\\car_craze\\wheels\\lightor_wheel.MD2"),
+	sFileName("Game Data\\objects\\bricks\\car_craze\\wheels\\warrior_wheel.MD2"),
+	sFileName("Game Data\\objects\\bricks\\car_craze\\wheels\\duster_wheel.MD2"),
+	sFileName("Game Data\\objects\\bricks\\car_craze\\wheels\\ghost_wheel.MD2"),
+	sFileName("Game Data\\objects\\bricks\\car_craze\\wheels\\snake_wheel.MD2"),
+	sFileName("Game Data\\Arctic\\Cars\\Models\\buggy_wheel.MD2"),
+	sFileName("Game Data\\Arctic\\Cars\\Models\\buggy_wheel.MD2"),
+	sFileName("Game Data\\Arctic\\Cars\\Models\\buggy_wheel.MD2"),
+	sFileName("Game Data\\Arctic\\Cars\\Models\\buggy_wheel.MD2"),
+	sFileName("Game Data\\Arctic\\Cars\\Models\\buggy_wheel.MD2")};
 
 // GLOBAL: LEGORACERS2 0x56d6b8
 cLegoCarFactory g_legoCarFactory("cLegoCar");
@@ -60,4 +60,230 @@ int cLegoCar::VTable0x50()
 // FUNCTION: LEGORACERS2 0x440980
 cUnk0x5308d0::~cUnk0x5308d0()
 {
+}
+
+// The car that owns this body: the body is the cMobileBody at +0x58.
+inline cLegoCar* FUN_inline_BodyCar(cLegoCarBody* p_body)
+{
+	return (cLegoCar*) ((char*) p_body - 0x58);
+}
+
+// FUNCTION: LEGORACERS2 0x444280
+void cLegoCar::FUN_00444280()
+{
+	if (m_unk0x204) {
+		m_unk0x25c = 0;
+		return;
+	}
+
+	float best = 0;
+	cLegoWheel** wheel = m_wheels;
+	for (int i = 0; i < 4; i++, wheel++) {
+		float v = FUN_inline_Abs((*wheel)->m_unk0x260);
+		if (v < g_unk0x530928) {
+			v = g_unk0x530928;
+		}
+		if (best < v) {
+			best = v;
+		}
+	}
+	m_unk0x25c = best;
+}
+
+// FUNCTION: LEGORACERS2 0x444310
+void cLegoCar::FUN_00444310()
+{
+	if (m_unk0x204) {
+		m_unk0x260 = 0;
+		return;
+	}
+
+	float best = 0.0f;
+	cLegoWheel** wheel = &m_wheels[2];
+	for (int i = 0; i < 2; i++, wheel++) {
+		if (best < (*wheel)->m_unk0x284) {
+			best = (*wheel)->m_unk0x284;
+		}
+	}
+	m_unk0x260 = best;
+}
+
+// FUNCTION: LEGORACERS2 0x444530
+void cLegoCar::FUN_00444530(float p_a)
+{
+	m_unk0x2bc -= p_a;
+	if (m_unk0x2bc <= 0.0f) {
+		m_unk0x2bc = 0;
+		m_unk0x298->FUN_0043f4a0(5.0f);
+		m_voices[8]->VTable0x34();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4445a0
+void cLegoCar::FUN_004445a0()
+{
+	float v = 3.0f;
+	m_unk0x2bc = m_unk0x2b0;
+	int again;
+	do {
+		again = m_unk0x298->FUN_0043f520(v);
+		v += 0.3f;
+	} while (again);
+}
+
+// FUNCTION: LEGORACERS2 0x4445e0
+void cLegoCar::FUN_004445e0(float p_a)
+{
+	if (m_unk0x2ac == 0.0f) {
+		m_voices[5]->VTable0x34();
+	}
+	m_unk0x2ac = 0.3f;
+	if (m_unk0x2a8 == 0.0f) {
+		m_unk0x2a8 = 0.1f;
+		m_unk0x2a4 = p_a;
+		FUN_00444650(p_a);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x444580
+void cLegoCar::FUN_00444580(float p_a)
+{
+	m_unk0x2bc = p_a + m_unk0x2bc;
+}
+
+// FUNCTION: LEGORACERS2 0x444650
+void cLegoCar::FUN_00444650(float p_a)
+{
+	if (m_unk0x2bc != m_unk0x2b0) {
+		if (m_unk0x2bc < m_unk0x2b8) {
+			float step = p_a;
+			if (m_unk0x2b8 < p_a + m_unk0x2bc) {
+				step = m_unk0x2b8 - m_unk0x2bc;
+			}
+			FUN_00444580(step);
+			p_a = p_a - step;
+		}
+		if (p_a != 0.0f) {
+			float end = m_unk0x2bc + p_a;
+			if (m_unk0x2b0 < end) {
+				end = m_unk0x2b0;
+			}
+			p_a = m_unk0x2bc - m_unk0x2b8;
+			float v = 3.0f;
+			float target = end - m_unk0x2b8;
+			float limit = (float) m_unk0x298->m_unk0x70 * m_unk0x2c0;
+			while (p_a != target) {
+				float chunk = target - p_a;
+				if (m_unk0x2c0 < chunk) {
+					chunk = m_unk0x2c0;
+				}
+				p_a = chunk + p_a;
+				if (limit < p_a) {
+					m_unk0x298->FUN_0043f520(v);
+					limit = limit + m_unk0x2c0;
+					v = v + 0.1f;
+				}
+			}
+			m_unk0x2bc = end;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4447f0
+void cLegoCar::FUN_004447f0(float p_a)
+{
+	if (m_unk0x2bc > 0.0f && m_unk0x2a8 == 0.0f) {
+		float end = m_unk0x2bc - p_a;
+		float rest = 0.0f;
+		if (m_unk0x2bc < m_unk0x2b8) {
+			rest = p_a;
+		}
+		else {
+			if (end < m_unk0x2b8) {
+				rest = m_unk0x2b8 - end;
+				end = m_unk0x2b8;
+			}
+			p_a = m_unk0x2bc - m_unk0x2b8;
+			float target = end - m_unk0x2b8;
+			float limit = (float) (m_unk0x298->m_unk0x70 - 1) * m_unk0x2c0;
+			while (p_a != target) {
+				float chunk = p_a - target;
+				if (m_unk0x2c0 < chunk) {
+					chunk = m_unk0x2c0;
+				}
+				p_a = p_a - chunk;
+				if (p_a <= limit) {
+					m_unk0x298->FUN_0043f4e0(5.0f);
+					limit = limit - m_unk0x2c0;
+				}
+			}
+			m_unk0x2bc = end;
+		}
+		if (rest != 0.0f) {
+			FUN_00444530(rest);
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x444960
+void cLegoCar::FUN_00444960()
+{
+	if (m_unk0x2bc >= m_unk0x2b8) {
+		float diff = m_unk0x2bc - m_unk0x2b8;
+		FUN_004447f0(diff);
+		FUN_00444650(diff);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4449a0
+void cLegoCarBody::VTable0x4c()
+{
+	FUN_004c80d0();
+	cLegoCar* car = FUN_inline_BodyCar(this);
+	cLegoWheel** wheel = car->m_wheels;
+	for (int i = 0; i < 4; i++, wheel++) {
+		((cMobileBody&) **wheel).VTable0x4c();
+	}
+	car->m_unk0x1f4 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4449e0
+void cLegoCar::VTable0x54(float p_value)
+{
+	*(int*) &m_unk0x1b0 = *(int*) &p_value;
+	Body().VTable0x4c();
+}
+
+// FUNCTION: LEGORACERS2 0x444d30
+int cLegoCarBody::VTable0x34(int p_a)
+{
+	cLegoCar* car = FUN_inline_BodyCar(this);
+	sLegoCarContact* contact = (sLegoCarContact*) p_a;
+	cObject* other = contact->m_a->m_owner;
+	if (car == other) {
+		other = contact->m_b->m_owner;
+	}
+	other->VTable0x3c((int) &g_unk0x577030, (int) car->m_unk0x1bc);
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x444d70
+float cLegoCar::FUN_00444d70()
+{
+	float v = m_unk0x21c * 0.5f + (1.0f - m_unk0x1bc->m_unk0x110) * *m_unk0x1d4;
+	if (v > 1.2f) {
+		v = 1.2f;
+	}
+	return v;
+}
+
+// FUNCTION: LEGORACERS2 0x445160
+void cLegoCar::FUN_00445160()
+{
+	m_voices[0]->VTable0x38();
+	m_voices[1]->VTable0x38();
+	m_voices[2]->VTable0x38();
+	m_voices[3]->VTable0x38();
+	m_voices[5]->VTable0x38();
+	m_unk0x264 = 0;
 }
