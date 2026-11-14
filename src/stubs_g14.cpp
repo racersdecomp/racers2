@@ -89,9 +89,6 @@ void cBonusMars::VTable0x60()
 {
 }
 
-// LIBRARY: LEGORACERS2 0x519f9f
-// _sprintf
-
 // GLOBAL: LEGORACERS2 0x5544a0
 cUnk0x5544a0* g_unk0x5544a0;
 
@@ -163,12 +160,6 @@ void cUnk0xe0::FUN_0044a550(int p_a)
 
 // STUB: LEGORACERS2 0x44a4f0
 unsigned char* cUnk0xe0::FUN_0044a4f0(int p_a)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4bdf00
-int cUnk0x549dfc::FUN_004bdf00(sVec3* p_pos)
 {
 	return 0;
 }

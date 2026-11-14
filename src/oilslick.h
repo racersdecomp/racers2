@@ -15,9 +15,7 @@ struct sOilColour {
 };
 
 struct sOilVertex {
-	float m_x;           // 0x00
-	float m_y;           // 0x04
-	float m_z;           // 0x08
+	sVec3 m_pos;         // 0x00
 	sOilColour m_colour; // 0x0c
 	sVec2 m_uv[1];       // 0x10 (an array of one: built through the vector constructor iterator, 0x409190)
 };

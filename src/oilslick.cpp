@@ -25,7 +25,7 @@ static const float k_unk0x533910 = 20.0f;
 static const float k_unk0x533914 = 10.0f;
 
 // GLOBAL: LEGORACERS2 0x533918
-static const float k_unk0x533918 = 3.5f;
+static float k_unk0x533918 = 3.5f;
 
 // GLOBAL: LEGORACERS2 0x5758d8
 static float g_unk0x5758d8 = k_unk0x533918 * k_unk0x533918;
@@ -186,22 +186,20 @@ void cOilSlick::VTable0x30()
 	}
 }
 
-// GLOBAL: LEGORACERS2 0x52f2f0
-static const float k_zero = 0.0f;
-
-// GLOBAL: LEGORACERS2 0x52f3c8
-static const float k_unk0x52f3c8 = 0.1f;
-
 // FUNCTION: LEGORACERS2 0x488d90
 int cOilSlick::FUN_00488d90()
 {
-	cOilOwner* owner = (cOilOwner*) m_unk0x190;
-	sVec3 from = *owner->VTable0x54();
-	if (owner->m_unk0x64 != 1 && owner->m_unk0x64 != 5) {
+	sVec3 n;
+	sVec3 hit;
+	sVec3 from = *((cOilOwner*) m_unk0x190)->VTable0x54();
+	hit = from;
+	sVec3& u = from;
+	sVec3& w = hit;
+	if (((cOilOwner*) m_unk0x190)->m_unk0x64 != 1 && ((cOilOwner*) m_unk0x190)->m_unk0x64 != 5) {
 		return 0;
 	}
 
-	if (!(owner->m_unk0x1f8->m_unk0x214 & 8)) {
+	if (!(((cOilOwner*) m_unk0x190)->m_unk0x1f8->m_unk0x214 & 8)) {
 		return 0;
 	}
 
@@ -209,49 +207,42 @@ int cOilSlick::FUN_00488d90()
 		return 0;
 	}
 
-	sVec3 to = from;
-	sVec3 n;
-	FUN_004c4200(&from, &to, &n);
+	FUN_004c4200(&from, &hit, &n);
 
-	m_unk0x208 = n;
-	m_unk0x208.m_x *= k_unk0x52f3c8;
-	m_unk0x208.m_y *= k_unk0x52f3c8;
-	m_unk0x208.m_z *= k_unk0x52f3c8;
-	m_unk0x208.m_x = to.m_x + m_unk0x208.m_x;
-	m_unk0x208.m_y = to.m_y + m_unk0x208.m_y;
-	m_unk0x208.m_z = to.m_z + m_unk0x208.m_z;
-	float t = 1.0f;
-	float f = k_zero;
+	sVec3* pos = &m_unk0x208;
+	*pos = n;
+	pos->m_x = pos->m_x * 0.1f;
+	pos->m_y = pos->m_y * 0.1f;
+	pos->m_z = pos->m_z * 0.1f;
+	pos->m_x = hit.m_x + pos->m_x;
+	pos->m_y = hit.m_y + pos->m_y;
+	pos->m_z = hit.m_z + pos->m_z;
+	hit.m_z = 1.0f;
+	float f = 0.0f;
 	m_unk0x214 = n;
-	if (n.m_y == k_zero) {
-		t = 0;
+	if (n.m_y == 0.0f) {
+		hit.m_z = 0;
 		f = 1.0f;
 	}
 
-	float a = -(n.m_x * f);
-	float b = f * n.m_z - t * n.m_y;
-	float c = n.m_x * t;
-	float x = (a * n.m_y - c * n.m_z) * k_unk0x533918;
-	float y = k_unk0x533918 * (n.m_z * b - a * n.m_x);
-	float z = k_unk0x533918 * (c * n.m_x - b * n.m_y);
-	m_quad.m_v[3].m_x = x;
-	m_quad.m_v[3].m_y = y;
-	m_quad.m_v[3].m_z = z;
-	m_quad.m_v[0].m_x = x * -1.0f;
-	m_quad.m_v[0].m_y = y * -1.0f;
-	m_quad.m_v[0].m_z = z * -1.0f;
-	m_quad.m_v[2].m_x = b * k_unk0x533918;
-	m_quad.m_v[2].m_y = c * k_unk0x533918;
-	m_quad.m_v[2].m_z = a * k_unk0x533918;
-	m_quad.m_v[1].m_x = b * k_unk0x533918 * -1.0f;
-	m_quad.m_v[1].m_y = c * k_unk0x533918 * -1.0f;
-	m_quad.m_v[1].m_z = a * k_unk0x533918 * -1.0f;
+	u.m_z = -(n.m_x * f);
+	u.m_x = f * n.m_z - hit.m_z * n.m_y;
+	u.m_y = n.m_x * hit.m_z;
+	w.FUN_inline_Cross(n, u);
+	w *= k_unk0x533918;
+	m_quad.m_v[3].m_pos = w;
+	u *= k_unk0x533918;
+	w *= -1.0f;
+	m_quad.m_v[0].m_pos = w;
+	m_quad.m_v[2].m_pos = u;
+	u *= -1.0f;
+	m_quad.m_v[1].m_pos = u;
 
 	int i;
 	for (i = 0; i < 4; i++) {
-		m_quad.m_v[i].m_x = m_quad.m_v[i].m_x + m_unk0x208.m_x;
-		m_quad.m_v[i].m_y = m_unk0x208.m_y + m_quad.m_v[i].m_y;
-		m_quad.m_v[i].m_z = m_quad.m_v[i].m_z + m_unk0x208.m_z;
+		m_quad.m_v[i].m_pos.m_x = m_quad.m_v[i].m_pos.m_x + pos->m_x;
+		m_quad.m_v[i].m_pos.m_y = pos->m_y + m_quad.m_v[i].m_pos.m_y;
+		m_quad.m_v[i].m_pos.m_z = m_quad.m_v[i].m_pos.m_z + pos->m_z;
 	}
 
 	return 1;
