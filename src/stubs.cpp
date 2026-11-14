@@ -5,6 +5,8 @@
 // Virtual functions of placeholder classes are left unannotated: they are only reached through
 // vtables, and many of the original slots point at shared trivial functions (0x4038d0 ...).
 
+#include "app.h"
+#include "factoryrefs.h"
 #include "file.h"
 #include "generalstatic.h"
 #include "objectlist.h"
@@ -27,6 +29,145 @@
 
 // LIBRARY: LEGORACERS2 0x524eb0
 // __strcmpi
+
+// GLOBAL: LEGORACERS2 0x53ef20
+extern const char g_unk0x53ef20[] = "Saved Games";
+
+// GLOBAL: LEGORACERS2 0x553888
+char g_unk0x553888[0x80];
+
+// GLOBAL: LEGORACERS2 0x65307c
+sUnk0x65307c* g_unk0x65307c;
+
+// GLOBAL: LEGORACERS2 0x67a4a8
+HINSTANCE g_unk0x67a4a8;
+
+// cMapMarker factory
+// GLOBAL: LEGORACERS2 0x53fb90
+cObjectFactory* g_unk0x53fb90;
+
+// cAwardDisplay factory
+// GLOBAL: LEGORACERS2 0x541b64
+cObjectFactory* g_unk0x541b64;
+
+// cBonusVortex factory
+// GLOBAL: LEGORACERS2 0x541b78
+cObjectFactory* g_unk0x541b78;
+
+// cGoldenBrick factory
+// GLOBAL: LEGORACERS2 0x541e68
+cObjectFactory* g_unk0x541e68;
+
+// cMiniFig factory
+// GLOBAL: LEGORACERS2 0x541fec
+cObjectFactory* g_unk0x541fec;
+
+// cFlare factory
+// GLOBAL: LEGORACERS2 0x54220c
+cObjectFactory* g_unk0x54220c;
+
+// cFlareCircle factory
+// GLOBAL: LEGORACERS2 0x542210
+cObjectFactory* g_unk0x542210;
+
+// cReverbArea factory
+// GLOBAL: LEGORACERS2 0x542260
+cObjectFactory* g_unk0x542260;
+
+// cReverbGateway factory
+// GLOBAL: LEGORACERS2 0x542264
+cObjectFactory* g_unk0x542264;
+
+// cReverbInit factory
+// GLOBAL: LEGORACERS2 0x542268
+cObjectFactory* g_unk0x542268;
+
+// cLegoTerrain factory
+// GLOBAL: LEGORACERS2 0x542ee0
+cObjectFactory* g_unk0x542ee0;
+
+// cThePits factory
+// GLOBAL: LEGORACERS2 0x543508
+cObjectFactory* g_unk0x543508;
+
+// cThrusterMobile factory
+// GLOBAL: LEGORACERS2 0x543518
+cObjectFactory* g_unk0x543518;
+
+// cBergAIObject factory
+// GLOBAL: LEGORACERS2 0x543560
+cObjectFactory* g_unk0x543560;
+
+// cBonusAIObject factory
+// GLOBAL: LEGORACERS2 0x543578
+cObjectFactory* g_unk0x543578;
+
+// cCarAIObject factory
+// GLOBAL: LEGORACERS2 0x543590
+cObjectFactory* g_unk0x543590;
+
+// cMechAIObject factory
+// GLOBAL: LEGORACERS2 0x5435a8
+cObjectFactory* g_unk0x5435a8;
+
+// cCinematicCamera factory
+// GLOBAL: LEGORACERS2 0x5435bc
+cObjectFactory* g_unk0x5435bc;
+
+// cCinematicTarget factory
+// GLOBAL: LEGORACERS2 0x5435c0
+cObjectFactory* g_unk0x5435c0;
+
+// cClouds factory
+// GLOBAL: LEGORACERS2 0x546fb8
+cObjectFactory* g_unk0x546fb8;
+
+// cWorldRain factory
+// GLOBAL: LEGORACERS2 0x546fc4
+cObjectFactory* g_unk0x546fc4;
+
+// cWorldSnow factory
+// GLOBAL: LEGORACERS2 0x54714c
+cObjectFactory* g_unk0x54714c;
+
+// cSunFlare factory
+// GLOBAL: LEGORACERS2 0x547248
+cObjectFactory* g_unk0x547248;
+
+// cBoulderSpitter factory
+// GLOBAL: LEGORACERS2 0x547358
+cObjectFactory* g_unk0x547358;
+
+// cFireWork factory
+// GLOBAL: LEGORACERS2 0x5475d0
+cObjectFactory* g_unk0x5475d0;
+
+// cGeyser factory
+// GLOBAL: LEGORACERS2 0x5477e0
+cObjectFactory* g_unk0x5477e0;
+
+// cLaser factory
+// GLOBAL: LEGORACERS2 0x5478ec
+cObjectFactory* g_unk0x5478ec;
+
+// cShootingStars factory
+// GLOBAL: LEGORACERS2 0x5478f8
+cObjectFactory* g_unk0x5478f8;
+
+// cScriptTrigger factory
+// GLOBAL: LEGORACERS2 0x54868c
+cObjectFactory* g_unk0x54868c;
+
+// cLegoStomperMech factory
+// GLOBAL: LEGORACERS2 0x5490ec
+cObjectFactory* g_unk0x5490ec;
+
+// cBonusPickup factory
+// GLOBAL: LEGORACERS2 0x549334
+cObjectFactory* g_unk0x549334;
+
+// GLOBAL: LEGORACERS2 0x5543f8
+cUnk0x5543f8 g_unk0x5543f8;
 
 // GLOBAL: LEGORACERS2 0x54a330
 cUnk0x54a330* g_unk0x54a330;
@@ -55,21 +196,30 @@ cTypeId::cTypeId(int p_category)
 	m_id = p_category << 8;
 }
 
-// STUB: LEGORACERS2 0x49a490
-void FUN_0049a490()
+// STUB: LEGORACERS2 0x479030
+void cUnk0x5543f8::FUN_00479030()
 {
 }
 
-// STUB: LEGORACERS2 0x49a760
-cApp* FUN_0049a760()
+// STUB: LEGORACERS2 0x493550
+int cLR2App::VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
 {
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x49ada0
-int FUN_0049ada0()
+// STUB: LEGORACERS2 0x49b5a0
+void cLR2App::SetDisplayMode(const sDisplayMode* p_mode, int p_save)
 {
-	return 0;
+}
+
+// STUB: LEGORACERS2 0x49b5d0
+void cLR2App::VTable0x00()
+{
+}
+
+// STUB: LEGORACERS2 0x49b780
+void cLR2App::VTable0x04()
+{
 }
 
 // STUB: LEGORACERS2 0x4a4b80
@@ -279,47 +429,12 @@ void cUnk0x54::VTable0x38() {}
 void cUnk0x54::VTable0x3c() {}
 void cUnk0x54::VTable0x40() {}
 
-void cApp::VTable0x00() {}
-void cApp::VTable0x04() {}
-void cApp::VTable0x08() {}
-void cApp::VTable0x0c() {}
-void __cdecl cApp::VTable0x10(sName24* p_name) {}
-int cApp::VTable0x14()
+// cLR2App slots whose functions (0x479030, 0x486a70) are shared with other classes.
+void cLR2App::VTable0x44() {}
+void cLR2App::VTable0x48() {}
+int cLR2App::VTable0x7c()
 {
-	return 0;
-}
-void cApp::VTable0x18() {}
-int cApp::VTable0x1c()
-{
-	return 0;
-}
-void cApp::VTable0x20() {}
-void cApp::VTable0x24() {}
-void cApp::VTable0x28() {}
-void cApp::VTable0x2c() {}
-void cApp::VTable0x30() {}
-void cApp::VTable0x34() {}
-void cApp::VTable0x38() {}
-void cApp::VTable0x3c() {}
-void cApp::VTable0x40() {}
-void cApp::VTable0x44() {}
-void cApp::VTable0x48() {}
-int cApp::VTable0x4c()
-{
-	return 0;
-}
-void cApp::VTable0x50() {}
-void cApp::VTable0x54() {}
-void cApp::VTable0x58() {}
-void cApp::VTable0x5c() {}
-void cApp::VTable0x60() {}
-int cApp::VTable0x64()
-{
-	return 0;
-}
-int cApp::VTable0x68()
-{
-	return 0;
+	return 1;
 }
 
 void cUnk0x4af2f0::VTable0x00() {}
@@ -355,4 +470,3 @@ int cObject::VTable0x14()
 }
 void cObject::VTable0x18(int p_time) {}
 
-void cObjectFactory::VTable0x00() {}

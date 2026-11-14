@@ -10,43 +10,8 @@ class cObject;
 // Names (sName24, sFileName) are decompiled: see name.h.
 #include "name.h"
 
-// ---------------------------------------------------------------------------
-// Application object returned by FUN_0049a760. The name cApp is a guess.
-// ---------------------------------------------------------------------------
-
-class cApp {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void __cdecl VTable0x10(sName24* p_name);
-	virtual int VTable0x14();
-	virtual void VTable0x18();
-	virtual int VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c();
-	virtual void VTable0x40();
-	virtual void VTable0x44();
-	virtual void VTable0x48();
-	virtual int VTable0x4c(); // heap size for cMemManager
-	virtual void VTable0x50();
-	virtual void VTable0x54();
-	virtual void VTable0x58();
-	virtual void VTable0x5c();
-	virtual void VTable0x60();
-	virtual int VTable0x64();
-	virtual int VTable0x68();
-};
-
-cApp* FUN_0049a760();
-int FUN_0049ada0();
+// Application object (cApp, cLR2App, FUN_0049a760, FUN_0049ada0): decompiled, see app.h.
+#include "app.h"
 
 // Error / log output.
 void FUN_004ab2a0(const char* p_format, ...); // Fatal (debug.h)
@@ -215,12 +180,19 @@ void FUN_004e77f0(int p_handle);         // profiler: stop timing
 
 struct sObjectDesc;
 
-// Base of the object factories ("cGeneralStatic", "cMergedGeneralStatic", ...).
+// Base of the object factories ("cGeneralStatic", "cMergedGeneralStatic", ...), 0x1c bytes.
+// Being decompiled in objectfactory.cpp (not integrated yet; the constructor is a stub). Slot 1 is pure (_purecall in the base vtable); each
+// factory class overrides it with its create function.
+// VTABLE: LEGORACERS2 0x536318
 class cObjectFactory {
 public:
 	cObjectFactory(const char* p_name); // 0x4bd200
-	virtual void VTable0x00();
-	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	virtual const char* GetName() { return m_name.m_name; }                     // 0x40ec90
+	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc) = 0;        // create
+	virtual int VTable0x08() { return 0; }                                      // 0x403910
+	virtual int VTable0x0c(int p_a, int p_b, int p_c, int p_d) { return 0; }    // 0x40eca0
+
+	sName24 m_name; // 0x04
 };
 
 extern unsigned int g_unk0x579140;

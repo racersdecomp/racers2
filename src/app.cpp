@@ -1,0 +1,218 @@
+// One compilation unit, 0x49a5f0 - 0x49ae00: the application object (cLR2App) and its settings
+// dialog. It starts with the maths.h 2 pi initialiser (0x49a5f0/0x49a600) and its .rdata (pi at
+// 0x534984, then cLR2App's and cApp's vtables, then the 0.901 at 0x534ac4) and .data (0x549780 -
+// 0x549880) are contiguous. The next function, 0x49ae10, constructs an unrelated class (vtable
+// 0x534ac8, strings from 0x549880 on). cLR2App's slots 0, 1 and 33 (0x49b5d0, 0x49b780, 0x49b5a0)
+// sit after that class's code and the others it does not define here (0x479030, 0x486a70,
+// 0x493550) are further away, so they are left to the units they belong to.
+#include "app.h"
+
+#include "stubs.h"
+
+// 0x49a5f0, 0x49a600: dynamic initialiser for maths.h's g_twoPi (compiler-generated).
+
+// GLOBAL: LEGORACERS2 0x549780
+int g_unk0x549780[2] = {BST_UNCHECKED, BST_CHECKED};
+
+// GLOBAL: LEGORACERS2 0x549788
+const char* g_unk0x549788 = g_unk0x53ef20;
+
+// GLOBAL: LEGORACERS2 0x54978c
+const char* g_unk0x54978c = "LR2.cfg";
+
+// FUNCTION: LEGORACERS2 0x49a610
+cLR2App::cLR2App()
+{
+	VTable0x00();
+}
+
+// SYNTHETIC: LEGORACERS2 0x49a6b0
+// cApp::`scalar deleting destructor'
+
+// FUNCTION: LEGORACERS2 0x49a760
+cApp* FUN_0049a760()
+{
+	// GLOBAL: LEGORACERS2 0x578648
+	static cLR2App s_app;
+	return &s_app;
+}
+
+// 0x49a7a0: compiler-generated destructor thunk for s_app, registered with atexit.
+
+// FUNCTION: LEGORACERS2 0x49a7b0
+int cLR2App::VTable0x50()
+{
+	return 0x6d60;
+}
+
+// FUNCTION: LEGORACERS2 0x49a7c0
+int cLR2App::VTable0x64()
+{
+	return 1500;
+}
+
+// FUNCTION: LEGORACERS2 0x49a7d0
+const char* cLR2App::GetName()
+{
+	return "LEGO Racers 2";
+}
+
+// FUNCTION: LEGORACERS2 0x49a7e0
+int cLR2App::VTable0x4c()
+{
+	return 0x1900000;
+}
+
+// FUNCTION: LEGORACERS2 0x49a7f0
+int cLR2App::VTable0x3c()
+{
+	return 101;
+}
+
+BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam);
+
+// FUNCTION: LEGORACERS2 0x49a800
+void cLR2App::VTable0x90()
+{
+	DialogBoxParamA(g_unk0x67a4a8, MAKEINTRESOURCE(102), NULL, FUN_0049a820, 0);
+}
+
+// Rendering options dialog (resource 102).
+// FUNCTION: LEGORACERS2 0x49a820
+BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
+{
+	HKEY key;
+	DWORD disposition;
+	DWORD value;
+	DWORD size;
+
+	switch (p_msg) {
+	case WM_INITDIALOG:
+		RegCreateKeyExA(
+			HKEY_LOCAL_MACHINE,
+			"Software\\Attention To Detail\\Rendering Options",
+			0,
+			g_unk0x553888,
+			0,
+			KEY_ALL_ACCESS,
+			NULL,
+			&key,
+			&disposition
+		);
+
+		size = sizeof(value);
+		if (RegQueryValueExA(key, "Dithering", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
+			g_unk0x65307c->m_dithering = value;
+		}
+		if (RegQueryValueExA(key, "AntiAliasing", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
+			g_unk0x65307c->m_antiAliasing = value;
+		}
+		if (RegQueryValueExA(key, "WriteOnlyVBs", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
+			g_unk0x65307c->m_writeOnlyVBs = value;
+		}
+		if (RegQueryValueExA(key, "LargeVBs", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
+			g_unk0x65307c->m_largeVBs = value;
+		}
+		if (RegQueryValueExA(key, "HardwareTransformAndLighting", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
+			g_unk0x65307c->m_hardwareTnL = value;
+		}
+		if (RegQueryValueExA(key, "NVidia", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
+			g_unk0x65307c->m_nvidia = value;
+		}
+		if (RegQueryValueExA(key, "VSync", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
+			g_unk0x65307c->m_vsync = value;
+		}
+		if (RegQueryValueExA(key, "TripleBuffer", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
+			g_unk0x65307c->m_tripleBuffer = value;
+		}
+
+		SendDlgItemMessageA(p_hDlg, 1000, BM_SETCHECK, g_unk0x549780[g_unk0x65307c->m_dithering], 0);
+		SendDlgItemMessageA(p_hDlg, 1001, BM_SETCHECK, g_unk0x549780[g_unk0x65307c->m_antiAliasing], 0);
+		SendDlgItemMessageA(p_hDlg, 1002, BM_SETCHECK, g_unk0x549780[g_unk0x65307c->m_writeOnlyVBs], 0);
+		SendDlgItemMessageA(p_hDlg, 1003, BM_SETCHECK, g_unk0x549780[g_unk0x65307c->m_largeVBs], 0);
+		SendDlgItemMessageA(p_hDlg, 1004, BM_SETCHECK, g_unk0x549780[g_unk0x65307c->m_hardwareTnL], 0);
+		SendDlgItemMessageA(p_hDlg, 1005, BM_SETCHECK, g_unk0x549780[g_unk0x65307c->m_nvidia], 0);
+		SendDlgItemMessageA(p_hDlg, 1006, BM_SETCHECK, g_unk0x549780[g_unk0x65307c->m_vsync], 0);
+		SendDlgItemMessageA(p_hDlg, 1007, BM_SETCHECK, g_unk0x549780[g_unk0x65307c->m_tripleBuffer], 0);
+
+		RegCloseKey(key);
+		break;
+
+	case WM_COMMAND:
+		if (LOWORD(p_wParam) == IDOK) {
+			RegCreateKeyExA(
+				HKEY_LOCAL_MACHINE,
+				"Software\\Attention To Detail\\Rendering Options",
+				0,
+				g_unk0x553888,
+				0,
+				KEY_ALL_ACCESS,
+				NULL,
+				&key,
+				&disposition
+			);
+
+			g_unk0x65307c->m_dithering = SendDlgItemMessageA(p_hDlg, 1000, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			g_unk0x65307c->m_antiAliasing = SendDlgItemMessageA(p_hDlg, 1001, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			g_unk0x65307c->m_writeOnlyVBs = SendDlgItemMessageA(p_hDlg, 1002, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			g_unk0x65307c->m_largeVBs = SendDlgItemMessageA(p_hDlg, 1003, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			g_unk0x65307c->m_hardwareTnL = SendDlgItemMessageA(p_hDlg, 1004, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			g_unk0x65307c->m_nvidia = SendDlgItemMessageA(p_hDlg, 1005, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			g_unk0x65307c->m_vsync = SendDlgItemMessageA(p_hDlg, 1006, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			g_unk0x65307c->m_tripleBuffer = SendDlgItemMessageA(p_hDlg, 1007, BM_GETCHECK, 0, 0) == BST_CHECKED;
+
+			value = g_unk0x65307c->m_dithering;
+			RegSetValueExA(key, "Dithering", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
+			value = g_unk0x65307c->m_antiAliasing;
+			RegSetValueExA(key, "AntiAliasing", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
+			value = g_unk0x65307c->m_writeOnlyVBs;
+			RegSetValueExA(key, "WriteOnlyVBs", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
+			value = g_unk0x65307c->m_largeVBs;
+			RegSetValueExA(key, "LargeVBs", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
+			value = g_unk0x65307c->m_hardwareTnL;
+			RegSetValueExA(key, "HardwareTransformAndLighting", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
+			value = g_unk0x65307c->m_nvidia;
+			RegSetValueExA(key, "NVidia", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
+			value = g_unk0x65307c->m_vsync;
+			RegSetValueExA(key, "VSync", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
+			value = g_unk0x65307c->m_tripleBuffer;
+			RegSetValueExA(key, "TripleBuffer", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
+
+			RegCloseKey(key);
+			EndDialog(p_hDlg, IDOK);
+			return TRUE;
+		}
+
+		if (LOWORD(p_wParam) == IDCANCEL) {
+			EndDialog(p_hDlg, IDCANCEL);
+			return TRUE;
+		}
+		break;
+
+	default:
+		return FALSE;
+	}
+
+	return TRUE;
+}
+
+// FUNCTION: LEGORACERS2 0x49ada0
+int FUN_0049ada0()
+{
+	return 3;
+}
+
+// FUNCTION: LEGORACERS2 0x49adb0
+float cLR2App::VTable0x0c()
+{
+	return 0.901f;
+}
+
+// Font used by the profiler's screen output (0x4e71c0 and others).
+// FUNCTION: LEGORACERS2 0x49adc0
+void FUN_0049adc0(float* p_size, int* p_unk, sFileName* p_name)
+{
+	*p_unk = 0;
+	*p_size = 66.666664f;
+	*p_name = sFileName("game data\\fonts\\print_font.tga");
+}
