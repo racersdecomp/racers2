@@ -35,6 +35,7 @@
 #include "worldproperties.h"
 #include "stubs.h"
 #include "camerarig.h"
+#include "icecrystal.h"
 
 #include <streams.h>
 
@@ -1370,3 +1371,71 @@ void cUnk0x4d62b0::FUN_004d65a0() {}
 
 // GLOBAL: LEGORACERS2 0x572b58
 float g_unk0x572b58;
+
+// ---- stubs for src/icecrystal.cpp (weapon base copied from the slizer branch) ----
+// STUB: LEGORACERS2 0x481470
+int cWeapon::VTable0x18(float p_time)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x481410
+void cWeapon::FUN_004a2f10() {}
+
+// STUB: LEGORACERS2 0x451be0
+void cWeapon::FUN_004a2fe0() {}
+
+// STUB: LEGORACERS2 0x4813c0
+cWeapon::cWeapon(sGeneralMobileDesc* p_desc) : cGeneralMobile(11, p_desc)
+{
+	m_unk0x184 = 0;
+}
+
+int cWeapon::VTable0x50()
+{
+	return 0;
+}
+
+float cWeapon::VTable0x54()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4814b0
+void cWeapon::VTable0x58(int) {}
+
+void cWeapon::VTable0x5c() {}
+
+// STUB: LEGORACERS2 0x481500
+void cWeapon::VTable0x60() {}
+
+int cWeapon::VTable0x64(float)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x44a4f0
+cWeaponOwner::sUnk0x44a4f0* cWeaponOwner::FUN_0044a4f0(int p_a)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x488b00
+void cIceCrystal::VTable0x58(int p_a) {}
+
+// STUB: LEGORACERS2 0x481450
+void cIceCrystal::FUN_00481450() {}
+
+// STUB: LEGORACERS2 0x481460
+void cIceCrystal::FUN_00481460() {}
+
+// STUB: LEGORACERS2 0x486510
+int cIceCrystal::FUN_00486510()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x486700
+void cIceCrystal::FUN_00486700() {}
+
+sIceVecPair::sIceVecPair() {}
