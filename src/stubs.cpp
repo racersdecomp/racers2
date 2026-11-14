@@ -796,11 +796,6 @@ int cUnk0x549dfcView::FUN_004bdf30(float p_dist)
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4bf6e0
-void cDisplay::FUN_004bf6e0()
-{
-}
-
 // STUB: LEGORACERS2 0x4c06d0
 sUnk0x4c06d0* cUnk0x549dfcView::FUN_004c06d0(int p_id)
 {
@@ -1367,3 +1362,8 @@ int cObject::VTable0x18(float p_time)
 	return 0;
 }
 
+
+// STUB: LEGORACERS2 0x4dfec0
+void cDisplay::FUN_004dfec0(float* p_colour)
+{
+}

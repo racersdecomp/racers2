@@ -102,6 +102,21 @@ public:
 	sUnk0x8b3e8Flags m_flags;    // 0x2c
 };
 
+struct sVec3;
+
+// One of the 32 Direct3D light slots of cDisplay (at 0xc6290). m_flags: bit 0 in use, bit 1
+// requested on, bit 2 set when uploaded, bit 3 enabled on the device.
+// SIZE 0x70
+struct sLightSlot {
+	void FUN_004bf680(int p_enable);
+	void FUN_inline_SwitchOn(); // defined with the code that uses it (lightdata.cpp)
+
+	unsigned short m_flags; // 0x00
+	unsigned short m_id;    // 0x02 index passed to SetLight / LightEnable
+	float m_range;          // 0x04
+	D3DLIGHT8 m_light;      // 0x08
+};
+
 // Sub-object at cDisplay+0x245e8.
 class cUnk0x245e8 {
 public:
@@ -227,7 +242,14 @@ public:
 	void SetRenderState(D3DRENDERSTATETYPE p_state, DWORD p_value);
 	void ResetTextureStages();                                          // 0x4ae010
 	void FUN_004aebb0();
+	int FUN_004bf0a0();
+	void FUN_004bf0f0(int p_id);
 	void FUN_004bf6e0();
+	void FUN_004dfec0(float* p_colour);
+	void FUN_004bf7a0(int p_id, D3DLIGHT8** p_out);
+	void FUN_004bf7c0(int p_id, const sVec3* p_position, const sVec3* p_direction, float p_range);
+	sLightSlot* FUN_004bf840(int p_id);
+	float FUN_004bf860();
 	void FUN_004d9160(cTexture* p_texture);
 	void FUN_004db9c0();
 	int FUN_004dc000();
@@ -273,7 +295,10 @@ public:
 	cUnk0x8b3e8 m_unk0x8b3e8[5000];               // 0x8b3e8
 	char m_unk0xc5d68[0xc626c - 0xc5d68];         // 0xc5d68
 	int m_fillMode;                               // 0xc626c D3DFILL_SOLID, D3DFILL_WIREFRAME with "/wireframe"
-	char m_unk0xc6270[0xc734c - 0xc6270];         // 0xc6270
+	char m_unk0xc6270[0xc6290 - 0xc6270];         // 0xc6270
+	sLightSlot m_lights[32];                      // 0xc6290
+	int m_numLights;                              // 0xc7090 highest used slot + 1
+	char m_unk0xc7094[0xc734c - 0xc7094];         // 0xc7094
 	DWORD m_renderStates[0xac];                   // 0xc734c cache, indexed by D3DRENDERSTATETYPE
 	IDirect3DBaseTexture8* m_stageTextures[8];    // 0xc75fc cache
 	int m_unk0xc761c;                             // 0xc761c
