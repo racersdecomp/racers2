@@ -172,17 +172,17 @@ void cNetSession::FUN_00493990()
 // FUNCTION: LEGORACERS2 0x4939c0
 int cNetSession::FUN_004939c0(int p_index)
 {
-	if (p_index < m_maxSessions) {
-		g_unk0x549fbc->VTable0x20();
-		g_unk0x549fbc->VTable0x2c(p_index);
-		m_clientState = 2;
-		sVec2 pos(0.5f, 0.5f);
-		g_unk0x554470->m_unk0x8c->FUN_00423a30(0x10e, &pos, 0.8f);
-		m_timer = 10000.0f;
-		return 1;
+	if (p_index >= m_maxSessions) {
+		return 0;
 	}
 
-	return 0;
+	g_unk0x549fbc->VTable0x20();
+	g_unk0x549fbc->VTable0x2c(p_index);
+	m_clientState = 2;
+	sVec2 pos(0.5f, 0.5f);
+	g_unk0x554470->m_unk0x8c->FUN_00423a30(0x10e, &pos, 0.8f);
+	m_timer = 10000.0f;
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x493a40
