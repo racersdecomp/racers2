@@ -7,6 +7,27 @@
 // 0x47bfd0 / 0x47bfe0, 0x47c000 / 0x47c010 and 0x47c030 / 0x47c040 are the jmp thunk + dynamic
 // initialiser pairs of the globals below (compiler-generated, not annotated).
 
+// The shared random float in [0, 1): the mantissa bits of a float in [1, 2) minus one.
+static inline float FUN_inline_Random()
+{
+	cRandomFloat* r = &FUN_004b99b0()->m_float1;
+	unsigned int seed = r->m_seed * r->m_mul + r->m_add;
+	r->m_seed = seed;
+	unsigned int bits = r->m_mask & seed;
+	bits |= *(unsigned int*) &r->m_scale;
+	return *(float*) &bits - 1.0f;
+}
+
+// Sets the fade level: p_value counts up for slot 1 and down for the other slot.
+static inline void FUN_inline_SetFade(cUnk0x4c55f0* p_display, float p_value, int p_slot)
+{
+	if (p_slot == 1) {
+		p_display->FUN_004c5720(p_value);
+	} else {
+		p_display->FUN_004c5720(1.0f - p_value);
+	}
+}
+
 // GLOBAL: LEGORACERS2 0x572b40
 sName24 g_unk0x572b40("noname");
 
@@ -126,9 +147,92 @@ void cCameraRig::FUN_0047c370()
 	}
 }
 
-// STUB: LEGORACERS2 0x47c3d0
+// FUNCTION: LEGORACERS2 0x47c3d0
 void cCameraRig::FUN_0047c3d0(float p_dt)
 {
+	cUnk0x4c55f0* display = m_owner->m_display;
+	m_owner->m_flags |= 0x4000;
+
+	m_elapsed = p_dt + m_elapsed;
+
+	if (m_elapsed < g_unk0x5331b8) {
+		FUN_inline_SetFade(display, g_unk0x572b30 * m_elapsed, m_slot);
+	} else if (m_elapsed < m_duration) {
+		display->FUN_004c5680(m_slot);
+
+		if (m_unk0x48) {
+			m_unk0x48 = 0;
+			FUN_0047c780(&m_nameB, m_unk0x40, m_unk0x44);
+		}
+	} else {
+		FUN_0047c780(&m_nameA, 1.0f, 3.4028235e38f);
+	}
+
+	display->FUN_004c56c0(0, g_unk0x572b58 * m_scale[0]);
+	display->FUN_004c56c0(1, g_unk0x572b58 * m_scale[1]);
+
+	int state = m_state;
+
+	if (state != 10) {
+		float st = p_dt + m_stateTime;
+		m_stateTime = st;
+
+		if (st < m_stateLength) {
+			if (state == 8) {
+				if (st > m_nextTime) {
+					m_toggle = m_toggle == 0;
+					int v = 1;
+
+					if (FUN_inline_Random() >= 0.65f) {
+						v = 6;
+					}
+
+					m_unk0x08->FUN_0044f650(m_toggle * v);
+
+					if (m_toggle) {
+						m_nextTime = FUN_inline_Random() * 0.2f + m_nextTime + 0.1f;
+					} else {
+						m_nextTime = FUN_inline_Random() * 0.2f + m_nextTime + 0.05f;
+					}
+				}
+			} else if (state == 9 && st > m_nextTime) {
+				m_toggle = m_toggle == 0;
+				int v = 1;
+
+				if (FUN_inline_Random() >= 0.65f) {
+					v = 4;
+				}
+
+				if (m_toggle) {
+					v = 2;
+				} else {
+					v += 2;
+				}
+
+				m_unk0x08->FUN_0044f650(v);
+
+				if (m_toggle) {
+					m_nextTime = FUN_inline_Random() * 0.2f + m_nextTime + 0.1f;
+				} else {
+					m_nextTime = FUN_inline_Random() * 0.2f + m_nextTime + 0.05f;
+				}
+			}
+		} else {
+			m_state = 10;
+			m_unk0x08->FUN_0044f650(0);
+		}
+	}
+
+	if (m_following) {
+		sQuat* rot = m_target->FUN_GetRot();
+		sVec3 v = m_offset;
+		sMatrix33 m;
+		m.FUN_004a4d30(rot);
+		v.FUN_004a4e00(m);
+		v += *m_target->FUN_GetPos();
+		m_owner->m_host.FUN_SetPos(&v);
+		m_owner->m_host.FUN_SetRot(rot);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x47c780
@@ -168,12 +272,7 @@ void cCameraRig::FUN_0047c870(int p_state, float p_length)
 
 	if (p_state == 8 || p_state == 9) {
 		m_toggle = 0;
-		cRandomFloat* r = &FUN_004b99b0()->m_float1;
-		unsigned int seed = r->m_seed * r->m_mul + r->m_add;
-		r->m_seed = seed;
-		unsigned int bits = r->m_mask & seed;
-		bits |= *(unsigned int*) &r->m_scale;
-		m_nextTime = (*(float*) &bits - 1.0f) * 0.2f + 0.1f;
+		m_nextTime = FUN_inline_Random() * 0.2f + 0.1f;
 		m_unk0x08->FUN_0044f650(0);
 		return;
 	}

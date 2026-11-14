@@ -192,5 +192,6 @@ public:
 };
 
 extern sCamParams* g_unk0x53e3c0;
+extern float g_unk0x572b58; // written by another unit
 
 #endif // CAMERARIG_H

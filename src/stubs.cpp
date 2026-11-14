@@ -1217,3 +1217,6 @@ void cUnk0x4d62b0::FUN_004d6530() {}
 
 // STUB: LEGORACERS2 0x4d65a0
 void cUnk0x4d62b0::FUN_004d65a0() {}
+
+// GLOBAL: LEGORACERS2 0x572b58
+float g_unk0x572b58;
