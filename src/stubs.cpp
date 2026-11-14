@@ -1266,6 +1266,14 @@ void cGeneralMobile::FUN_004a2fe0()
 {
 }
 
+// STUB: LEGORACERS2 0x481410
+void cWeapon::FUN_004a2f10()
+{
+}
+// STUB: LEGORACERS2 0x451be0
+void cWeapon::FUN_004a2fe0()
+{
+}
 // STUB: LEGORACERS2 0x4813c0
 cWeapon::cWeapon(sGeneralMobileDesc* p_desc) : cGeneralMobile(11, p_desc)
 {

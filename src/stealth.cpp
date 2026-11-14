@@ -79,7 +79,7 @@ int cStealth::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x48dfe0
 void cStealth::FUN_004a2fe0()
 {
-	cGeneralMobile::FUN_004a2fe0();
+	cWeapon::FUN_004a2fe0();
 	cUnk0x4af2f0* sm = FUN_004af2f0(1);
 	sm->VTable0x3c(m_unk0x1ac);
 	sm->VTable0x3c(m_unk0x1a8);
@@ -139,14 +139,12 @@ void cStealth::VTable0x3c(int p_name, int p_a)
 {
 	if (m_unk0x184 == 5) {
 		const char* p = (const char*) p_name;
-		int d = g_unk0x577030.m_name - p;
+		const char* q = g_unk0x577030.m_name;
 		int i = 0;
 		do {
-			char c = *p;
-			if (p[d] == c) {
-				if (c) {
+			if (q[i] == p[i]) {
+				if (p[i]) {
 					i++;
-					p++;
 				} else {
 					break;
 				}
@@ -161,7 +159,7 @@ void cStealth::VTable0x3c(int p_name, int p_a)
 					m_unk0x1a4 = v;
 					m_unk0x188 = 2;
 					m_unk0x194 = 0;
-					m_unk0x19c = m_unk0x190->m_unk0x70;
+					m_unk0x19c = m_unk0x190->FUN_inline_Unk0x70();
 					m_unk0x1a0 = 0;
 					m_unk0x190->m_unk0x80 = 1;
 					m_unk0x1a8->VTable0x38();

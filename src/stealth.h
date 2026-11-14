@@ -40,7 +40,7 @@ public:
 	cWeaponOwner* m_unk0x190;    // 0x190
 	int m_unk0x194;               // 0x194
 	int m_unk0x198;               // 0x198
-	int m_unk0x19c;               // 0x19c
+	float m_unk0x19c;             // 0x19c
 	int m_unk0x1a0;               // 0x1a0
 	cStealthVictim* m_unk0x1a4;   // 0x1a4
 	cSoundVoice* m_unk0x1a8;      // 0x1a8 "Stealth Loop"

@@ -58,19 +58,19 @@ cSlizerDisk::cSlizerDisk(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 
 // GLOBAL: LEGORACERS2 0x576228
 sWeaponSoundDesc g_unk0x576228(
-	sName24("noname"), sName24("SL_FLY"), sFileName("game data\sounds\weapons\loops\slfly.vag"));
+	sName24("noname"), sName24("SL_FLY"), sFileName("game data\\sounds\\weapons\\loops\\slfly.vag"));
 
 // GLOBAL: LEGORACERS2 0x576370
 sWeaponSoundDesc g_unk0x576370(
-	sName24("noname"), sName24("SL_BOUNCE"), sFileName("game data\sounds\weapons\slbounce.vag"));
+	sName24("noname"), sName24("SL_BOUNCE"), sFileName("game data\\sounds\\weapons\\slbounce.vag"));
 
 // GLOBAL: LEGORACERS2 0x5760f8
 sWeaponSoundDesc g_unk0x5760f8(
-	sName24("noname"), sName24("SL_FIRE"), sFileName("game data\sounds\weapons\slfire.vag"));
+	sName24("noname"), sName24("SL_FIRE"), sFileName("game data\\sounds\\weapons\\slfire.vag"));
 
 // GLOBAL: LEGORACERS2 0x576580
 sWeaponSoundDesc g_unk0x576580(
-	sName24("noname"), sName24("SL_EXPLODE"), sFileName("game data\sounds\weapons\slhit.vag"));
+	sName24("noname"), sName24("SL_EXPLODE"), sFileName("game data\\sounds\\weapons\\slhit.vag"));
 
 // FUNCTION: LEGORACERS2 0x48b8c0
 int cSlizerDisk::VTable0x50()
