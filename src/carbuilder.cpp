@@ -55,6 +55,27 @@ inline void FUN_inline_ShowBrick(cCarBuilderBrick* p_brick)
 	}
 }
 
+// Swaps x and z of a cell for an odd rotation.
+inline void FUN_inline_RotateCell(sBrickCell* p_out, const sBrickCell* p_in, int p_rot)
+{
+	if (p_rot & 1) {
+		p_out->m_x = p_in->m_z;
+		p_out->m_y = p_in->m_y;
+		p_out->m_z = p_in->m_x;
+	} else {
+		*p_out = *p_in;
+	}
+}
+
+// Converts with the FPU's current rounding mode (hand-written fistp).
+inline int FUN_inline_FloatToInt(float p_f)
+{
+	int i;
+	__asm fld p_f
+	__asm fistp i
+	return i;
+}
+
 // FUNCTION: LEGORACERS2 0x401420
 void cCarBuilder::FUN_004a2fe0()
 {
@@ -247,6 +268,51 @@ void cCarBuilder::FUN_004021d0()
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x402680
+void cCarBuilder::FUN_00402680(int p_brick, int p_rot, sBrickCell* p_cell, int* p_out)
+{
+	sBrickCollisionHeader* header = m_uniqueBricks->m_collision->m_headers[p_brick];
+	sBrickCell origin;
+	FUN_inline_RotateCell(&origin, &header->m_origin, p_rot);
+	sBrickCell size;
+	FUN_inline_RotateCell(&size, &header->m_size, p_rot);
+	p_out[0] = p_cell->m_x - origin.m_x;
+	p_out[1] = p_cell->m_y - origin.m_y;
+	p_out[2] = p_cell->m_z - origin.m_z;
+	p_out[3] = (size.m_x - 1) + p_out[0];
+	p_out[4] = (size.m_y - 1) + p_out[1];
+	p_out[5] = (size.m_z - 1) + p_out[2];
+}
+
+// FUNCTION: LEGORACERS2 0x402770
+void cCarBuilder::FUN_00402770(const sVec3* p_pos, sBrickCell* p_cell)
+{
+	sVec3 d = *p_pos;
+	d.m_x -= m_origin.m_x;
+	d.m_y -= m_origin.m_y;
+	d.m_z -= m_origin.m_z;
+	float invx = g_unk0x52f2d0 / m_cellSize;
+	float invy = g_unk0x52f2d0 / m_cellHeight;
+	char x = (char) FUN_inline_FloatToInt(d.m_x * invx);
+	char y = (char) FUN_inline_FloatToInt(d.m_y * invy);
+	char z = (char) FUN_inline_FloatToInt(d.m_z * invx);
+	p_cell->m_x = m_originCell.m_x + x;
+	p_cell->m_y = m_originCell.m_y + y;
+	p_cell->m_z = m_originCell.m_z + z;
+}
+
+// FUNCTION: LEGORACERS2 0x402820
+void cCarBuilder::FUN_00402820(sVec3* p_pos, sBrickCell* p_cell)
+{
+	int dx = p_cell->m_x - m_originCell.m_x;
+	int dy = p_cell->m_y - m_originCell.m_y;
+	int dz = p_cell->m_z - m_originCell.m_z;
+	*p_pos = m_origin;
+	p_pos->m_x = (float) dx * m_cellSize + p_pos->m_x;
+	p_pos->m_y = (float) dy * m_cellHeight + p_pos->m_y;
+	p_pos->m_z = (float) dz * m_cellSize + p_pos->m_z;
+}
+
 // FUNCTION: LEGORACERS2 0x403380
 void FUN_00403380(const char* p_name, void* p_buf)
 {
@@ -277,9 +343,6 @@ void cCarBuilder::FUN_00401cb0(int p_step) {}
 
 // STUB: LEGORACERS2 0x402350
 void cCarBuilder::FUN_00402350(int p_brick, int p_rot, sBrickCell* p_cell, int p_add) {}
-
-// STUB: LEGORACERS2 0x402770
-void cCarBuilder::FUN_00402770(const sVec3* p_pos, sBrickCell* p_cell) {}
 
 // STUB: LEGORACERS2 0x402a10
 void cCarBuilder::FUN_00402a10(int p_brick, int p_rot, sBrickCell* p_cell) {}

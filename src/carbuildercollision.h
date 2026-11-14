@@ -23,7 +23,7 @@ struct sBrickCell {
 // SIZE 0x0c
 struct sBrickCollisionHeader {
 	int m_unk0x00;     // 0x00
-	int m_unk0x04;     // 0x04
+	sBrickCell m_origin; // 0x04
 	sBrickCell m_size; // 0x08
 };
 
