@@ -12,6 +12,8 @@
 #include "objectlist.h"
 #include "stubs.h"
 
+#include <streams.h>
+
 // LIBRARY: LEGORACERS2 0x519f5e
 // _atexit
 
@@ -219,6 +221,90 @@ void cLR2App::VTable0x00()
 
 // STUB: LEGORACERS2 0x49b780
 void cLR2App::VTable0x04()
+{
+}
+
+// DirectShow base classes (strmbase) called by ctlutil.cpp / wxlist.cpp / mtype.cpp.
+// combase.cpp
+CBaseObject::CBaseObject(const TCHAR* pName) {}
+
+// STUB: LEGORACERS2 0x4a03f0
+CBaseObject::~CBaseObject() {}
+
+CUnknown::CUnknown(const TCHAR* pName, LPUNKNOWN pUnk) : CBaseObject(pName), m_pUnknown(pUnk) {}
+
+STDMETHODIMP CUnknown::NonDelegatingQueryInterface(REFIID riid, void** ppv)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4a04d0
+STDMETHODIMP_(ULONG) CUnknown::NonDelegatingAddRef()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4a04f0
+STDMETHODIMP_(ULONG) CUnknown::NonDelegatingRelease()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4a0530
+STDAPI GetInterface(LPUNKNOWN pUnk, void** ppv)
+{
+	return 0;
+}
+
+// ctlutil.cpp
+// STUB: LEGORACERS2 0x4a0c50
+CBaseDispatch::~CBaseDispatch() {}
+
+// STUB: LEGORACERS2 0x4a0de0
+CMediaPosition::CMediaPosition(const TCHAR* name, LPUNKNOWN pUnk) : CUnknown(name, pUnk) {}
+
+// STUB: LEGORACERS2 0x4a0e10
+STDMETHODIMP CMediaPosition::NonDelegatingQueryInterface(REFIID riid, void** ppv)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4a0e60
+STDMETHODIMP CMediaPosition::GetTypeInfoCount(UINT* pctinfo)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4a0e80
+STDMETHODIMP CMediaPosition::GetTypeInfo(UINT itinfo, LCID lcid, ITypeInfo** pptinfo)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4a0eb0
+STDMETHODIMP CMediaPosition::GetIDsOfNames(REFIID riid, OLECHAR** rgszNames, UINT cNames, LCID lcid, DISPID* rgdispid)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4a0ee0
+STDMETHODIMP CMediaPosition::Invoke(
+	DISPID dispidMember,
+	REFIID riid,
+	LCID lcid,
+	WORD wFlags,
+	DISPPARAMS* pdispparams,
+	VARIANT* pvarResult,
+	EXCEPINFO* pexcepinfo,
+	UINT* puArgErr
+)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4a0f60
+CPosPassThru::CPosPassThru(const TCHAR* pName, LPUNKNOWN pUnk, HRESULT* phr, IPin* pPin)
+	: CMediaPosition(pName, pUnk), m_pPin(pPin)
 {
 }
 

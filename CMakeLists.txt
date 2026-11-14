@@ -41,6 +41,14 @@ else()
 endif()
 add_executable(lr2 WIN32 ${LR2_SOURCES})
 set_target_properties(lr2 PROPERTIES OUTPUT_NAME "LEGORacers2")
-target_include_directories(lr2 PRIVATE "${LR2_SRC_DIR}" "${DX8SDK_DIR}/include")
+# The DirectShow base classes (strmbase) from the DX8 SDK are statically linked; their sources are
+# reproduced in ctlutil.cpp, wxlist.cpp and mtype.cpp, and stubs.cpp declares the rest. The
+# baseclasses directory comes after src/ so that game headers win on a name clash.
+target_include_directories(lr2 PRIVATE "${LR2_SRC_DIR}" "${DX8SDK_DIR}/include"
+  "${DX8SDK_DIR}/samples/multimedia/directshow/baseclasses")
+# Exception handling is off for game code, but strmbase was built with the SDK's /GX.
+set_source_files_properties("${LR2_SRC_DIR}/ctlutil.cpp" "${LR2_SRC_DIR}/wxlist.cpp" "${LR2_SRC_DIR}/mtype.cpp"
+  PROPERTIES COMPILE_OPTIONS "/GX")
 target_link_directories(lr2 PRIVATE "${DX8SDK_DIR}/lib")
+target_link_libraries(lr2 PRIVATE strmiids)
 target_link_options(lr2 PRIVATE "/OPT:NOREF" "/MAP")
