@@ -730,18 +730,8 @@ short cUnk0x549dfcView::FUN_004c0b70(char* p_name, int p_a, int p_b, int p_c, in
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4c0910
-void cUnk0x549dfc::FUN_004c0910()
-{
-}
-
 // STUB: LEGORACERS2 0x4c0ee0
 void cUnk0x549dfcView::FUN_004c0ee0(int p_id, int p_flag)
-{
-}
-
-// STUB: LEGORACERS2 0x4c1050
-void cUnk0x549dfcView::FUN_004c1050(int p_id)
 {
 }
 

@@ -73,7 +73,8 @@ struct sUnk0x4c06d0 {
 	float m_unk0x44; // 0x44 opacity
 	int m_unk0x48;   // 0x48 nonzero = blended
 	char m_unk0x4c;  // 0x4c nonzero = in the list at 0xa0
-	char m_unk0x4d[0x0b];
+	char m_unk0x4d[7];
+	void (*m_unk0x54)(sUnk0x4c06d0* p_material, int p_mode); // 0x54 callback (cTextureOwned::m_unk0x54 on the same object)
 	char m_unk0x58;  // 0x58 in use
 	char m_unk0x59;
 	short m_unk0x5a; // 0x5a reference count

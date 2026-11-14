@@ -89,6 +89,39 @@ sUnk0x4c06d0* cUnk0x549dfcView::FUN_004c06d0(int p_id)
 	return m_unk0x88 + p_id;
 }
 
+// FUNCTION: LEGORACERS2 0x4c0910
+void cUnk0x549dfc::FUN_004c0910()
+{
+	cUnk0x549dfcView* view = (cUnk0x549dfcView*) this;
+	int i = 0;
+	if (0 < view->m_unk0x9c) {
+		do {
+			view->m_unk0x98[i]->m_object->VTable0x08();
+			i++;
+		} while (i < view->m_unk0x9c);
+	}
+	i = 0;
+	if (0 < view->m_unk0xa4) {
+		do {
+			sUnk0x4c06d0* material = view->m_unk0xa0[i];
+			if (material->m_unk0x54 != 0) {
+				material->m_unk0x54(material, 3);
+			}
+			i++;
+		} while (i < view->m_unk0xa4);
+	}
+	i = 0;
+	if (0 < view->m_unk0xa4) {
+		do {
+			sUnk0x4c06d0* material = view->m_unk0xa0[i];
+			if (material->m_unk0x54 != 0) {
+				material->m_unk0x54(material, 1);
+			}
+			i++;
+		} while (i < view->m_unk0xa4);
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4c0a60
 int cUnk0x549dfcView::FUN_004c0a60(cTextureObject* p_object, short p_flags)
 {
@@ -115,11 +148,14 @@ int cUnk0x549dfcView::FUN_004c0a60(cTextureObject* p_object, short p_flags)
 // FUNCTION: LEGORACERS2 0x4c0ae0
 sTextureEntry* cUnk0x549dfcView::FUN_004c0ae0(int p_id, unsigned int p_flags)
 {
-	int i;
-	sTextureEntry* entry = m_unk0x8c;
-	for (i = 0; i < m_unk0x90; i++, entry++) {
-		if (!(entry->m_object->m_id != p_id || entry->m_flags != p_flags)) {
-			goto found;
+	int i = 0;
+	int count = m_unk0x90;
+	if (0 < count) {
+		sTextureEntry* entry = m_unk0x8c;
+		for (; i < count; i++, entry++) {
+			if (!(entry->m_object->m_id != p_id || entry->m_flags != p_flags)) {
+				goto found;
+			}
 		}
 	}
 	return 0;
@@ -130,11 +166,14 @@ found:
 // FUNCTION: LEGORACERS2 0x4c0b30
 sTextureEntry* cUnk0x549dfcView::FUN_004c0b30(cTextureObject* p_object)
 {
-	int i;
-	sTextureEntry* entry = m_unk0x8c;
-	for (i = 0; i < m_unk0x90; i++, entry++) {
-		if (!(entry->m_object != p_object || entry->m_flags == 0)) {
-			goto found;
+	int i = 0;
+	int count = m_unk0x90;
+	if (0 < count) {
+		sTextureEntry* entry = m_unk0x8c;
+		for (; i < count; i++, entry++) {
+			if (!(entry->m_object != p_object || entry->m_flags == 0)) {
+				goto found;
+			}
 		}
 	}
 	return 0;
@@ -150,6 +189,34 @@ void cUnk0x549dfcView::FUN_004c0ec0(int p_id)
 		if (entry != 0) {
 			entry->m_refs++;
 		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4c1050
+void cUnk0x549dfcView::FUN_004c1050(int p_id)
+{
+	sUnk0x4c06d0* material;
+	int count;
+	int i;
+	sUnk0x4c06d0** list;
+	if (p_id != -1 && (material = m_unk0x88 + p_id, m_unk0x88[p_id].m_unk0x58 != 0) && (material->m_unk0x5a--, material->m_unk0x5a == 0)) {
+		if (material->m_unk0x4c != 0) {
+			count = m_unk0xa4;
+			i = 0;
+			if (0 < count) {
+				list = m_unk0xa0;
+				while (list[i] != material) {
+					i++;
+					if (count <= i) {
+						material->m_unk0x58 = 0;
+						return;
+					}
+				}
+				m_unk0xa4 = count - 1;
+				list[i] = list[count - 1];
+			}
+		}
+		material->m_unk0x58 = 0;
 	}
 }
 
