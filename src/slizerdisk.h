@@ -9,6 +9,23 @@
 
 extern sName24 g_unk0x577048;
 
+// Colour as four bytes (r, g, b, a), passed by value.
+struct sColour4 {
+	unsigned char m_r, m_g, m_b, m_a;
+};
+
+// The effect spawner at +0x64 of the object at 0x55449c. Provisional.
+class cEffectSpawner {
+public:
+	void FUN_00473f80(sVec3* p_pos, float p_scale);
+	void FUN_00473fb0(sVec3* p_pos, float p_a, float p_b, int p_c, sColour4 p_colour, float p_d);
+};
+struct sUnk0x55449c {
+	char m_unk0x00[0x64];
+	cEffectSpawner* m_unk0x64;
+};
+extern sUnk0x55449c* g_unk0x55449c;
+
 // One side of a collision contact: the object is at +4.
 struct sContactSide {
 	int m_unk0x00;

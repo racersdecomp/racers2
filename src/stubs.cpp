@@ -715,6 +715,19 @@ void cUnk0x4d7eb0::FUN_004d8460(sVec3* p_a, sVec3* p_b, float p_c)
 {
 }
 
+// GLOBAL: LEGORACERS2 0x55449c
+sUnk0x55449c* g_unk0x55449c = 0;
+
+// STUB: LEGORACERS2 0x473f80
+void cEffectSpawner::FUN_00473f80(sVec3* p_pos, float p_scale)
+{
+}
+
+// STUB: LEGORACERS2 0x473fb0
+void cEffectSpawner::FUN_00473fb0(sVec3* p_pos, float p_a, float p_b, int p_c, sColour4 p_colour, float p_d)
+{
+}
+
 // STUB: LEGORACERS2 0x4c0b70
 int cUnk0x549dfc::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d)
 {
@@ -1318,6 +1331,7 @@ void cWeapon::VTable0x58(int)
 }
 void cWeapon::VTable0x5c() {}
 // STUB: LEGORACERS2 0x481500
+// STUB: LEGORACERS2 0x481500
 void cWeapon::VTable0x60() {}
 int cWeapon::VTable0x64(float)
 {
@@ -1330,12 +1344,12 @@ cStealthVictim* cUnk0x5544a4::FUN_00490130(int p_a)
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x481540
 // STUB: LEGORACERS2 0x481570
 void cStealthVictim::FUN_00481570(cWeaponOwner* p_owner)
 {
 }
 
+// STUB: LEGORACERS2 0x481540
 int cStealthVictim::FUN_00481540()
 {
 	return 0;

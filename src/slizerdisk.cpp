@@ -35,6 +35,8 @@ const float g_unk0x533bdc = 5.0f;
 const float g_unk0x533bb4 = 0.0125f;
 // GLOBAL: LEGORACERS2 0x533bd0
 const float g_unk0x533bd0 = 10.0f;
+// GLOBAL: LEGORACERS2 0x533c9c
+const float g_unk0x533c9c = 1000000.0f;
 
 // GLOBAL: LEGORACERS2 0x576340
 sName24 g_unk0x576340 = sName24("noname");
@@ -185,9 +187,44 @@ void cSlizerDisk::VTable0x58(int p_a)
 	FUN_0048c9f0();
 }
 
-// STUB: LEGORACERS2 0x48bf10
+// FUNCTION: LEGORACERS2 0x48bf10
 void cSlizerDisk::VTable0x60()
 {
+	sVec3* ownerPos = m_unk0x190->VTable0x54();
+	sVec3* pos = FUN_0042f2b0();
+	sVec3 d;
+	d.m_x = pos->m_x - ownerPos->m_x;
+	d.m_y = pos->m_y - ownerPos->m_y;
+	d.m_z = pos->m_z - ownerPos->m_z;
+	if (d.FUN_00431ef0(d) < g_unk0x533c9c) {
+		sVec3* at = &m_pos;
+		g_unk0x55449c->m_unk0x64->FUN_00473f80(at, 1.0f);
+		sColour4 colour;
+		colour.m_r = 0x40;
+		colour.m_g = 0x40;
+		colour.m_b = 0xff;
+		colour.m_a = 0;
+		g_unk0x55449c->m_unk0x64->FUN_00473fb0(at, 1.5f, 3.0f, 0x100, colour, 1.0f);
+		m_unk0x2cb4->VTable0x34();
+	}
+	if ((m_flags & 8) != 8) {
+		m_flags |= 8;
+		if (!(m_flags & 8)) {
+			m_flags |= 0x2000000;
+		}
+	}
+	if ((m_flags & 2) != 2) {
+		m_flags |= 2;
+	}
+	unsigned int& sensorFlags = m_unk0x1dc->m_flags;
+	if ((sensorFlags & 2) != 2) {
+		sensorFlags |= 2;
+	}
+	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
+	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x1dc->m_unk0x08);
+	cWeapon::VTable0x60();
+	FUN_0048ca20();
+	m_unk0x2cac->VTable0x38();
 }
 
 // STUB: LEGORACERS2 0x48c060
