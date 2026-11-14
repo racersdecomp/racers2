@@ -14,7 +14,7 @@
 class cInputDevice {
 public:
 	cInputDevice() : m_active(0) {}
-	virtual void VTable0x00(int p_flag) = 0;
+	virtual int VTable0x00(int p_flag) = 0;
 	virtual int VTable0x04(unsigned int p_button) = 0;
 	virtual float VTable0x08(int p_button) = 0;
 	virtual float VTable0x0c(int p_axis) = 0;

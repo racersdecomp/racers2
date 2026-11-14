@@ -415,9 +415,97 @@ int cJoystick::FUN_004edd20(const DIDEVICEOBJECTINSTANCE* p_object)
 	return 1;
 }
 
-// STUB: LEGORACERS2 0x4edd50
-void cJoystick::VTable0x00(int p_flag)
+// FUNCTION: LEGORACERS2 0x4edd50
+int cJoystick::VTable0x00(int p_flag)
 {
+	DIDEVCAPS* caps = &m_caps;
+	DWORD flags;
+	void* state;
+
+	if (m_device) {
+		__asm {
+			mov edx, 0x2c
+			mov ecx, 0
+			and ecx, 0xff
+			mov eax, ecx
+			shl ecx, 8
+			or eax, ecx
+			shl ecx, 8
+			or eax, ecx
+			shl ecx, 8
+			or eax, ecx
+			mov ecx, edx
+			mov edi, caps
+			shr ecx, 2
+			jecxz dwords_done
+			rep stosd
+		dwords_done:
+			mov ecx, edx
+			and ecx, 3
+			je bytes_done
+			rep stosb
+		bytes_done:
+		}
+		caps->dwSize = sizeof(DIDEVCAPS);
+
+		g_unk0x6e4634 = m_device->GetCapabilities(caps);
+		if (g_unk0x6e4634 == 0 && ((flags = caps->dwFlags) & DIDC_ATTACHED)) {
+			if ((flags & DIDC_POLLEDDEVICE) && (flags & DIDC_POLLEDDATAFORMAT)) {
+				g_unk0x6e4634 = m_device->Poll();
+				if (g_unk0x6e4634 != 0) {
+					g_unk0x6e4634 = m_device->Acquire();
+					if (g_unk0x6e4634 != 0) {
+						goto done;
+					}
+
+					g_unk0x6e4634 = m_device->Poll();
+					if (g_unk0x6e4634 != 0) {
+						goto done;
+					}
+				}
+			}
+
+			g_unk0x6e4634 = m_device->GetDeviceState(sizeof(DIJOYSTATE), &m_state);
+			if (g_unk0x6e4634 != 0) {
+				g_unk0x6e4634 = m_device->Acquire();
+				if (g_unk0x6e4634 != 0) {
+					goto done;
+				}
+
+				g_unk0x6e4634 = m_device->GetDeviceState(sizeof(DIJOYSTATE), &m_state);
+			}
+		}
+		else {
+			state = &m_state;
+			__asm {
+				mov edx, 0x50
+				mov ecx, 0
+				and ecx, 0xff
+				mov eax, ecx
+				shl ecx, 8
+				or eax, ecx
+				shl ecx, 8
+				or eax, ecx
+				shl ecx, 8
+				or eax, ecx
+				mov ecx, edx
+				mov edi, state
+				shr ecx, 2
+				jecxz dwords_done2
+				rep stosd
+			dwords_done2:
+				mov ecx, edx
+				and ecx, 3
+				je bytes_done2
+				rep stosb
+			bytes_done2:
+			}
+		}
+	}
+
+done:
+	FUN_004edf20();
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4edec0

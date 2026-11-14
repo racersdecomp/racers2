@@ -83,7 +83,7 @@ public:
 	void FUN_004ee600();
 	void FUN_004ee660(int p_flag);
 
-	virtual void VTable0x00(int p_flag);
+	virtual int VTable0x00(int p_flag);
 	virtual int VTable0x04(unsigned int p_button);
 	virtual float VTable0x08(int p_button);
 	virtual float VTable0x0c(int p_axis);
