@@ -42,6 +42,9 @@ static float g_unk0x578044 = 1.0f / 0.5f;
 // GLOBAL: LEGORACERS2 0x57804c
 static float g_unk0x57804c = 1.0f / k_unk0x5342b4;
 
+// Hand-written fill macro (see display.cpp): immediate size, destination in a spilled local.
+#define FILL_MEMORY(p_dst, p_value, p_size, p_label)                                              	{                                                                                              		void* fillDst = (p_dst);                                                                   		__asm mov edx, p_size __asm mov ecx, p_value __asm and ecx, 0xff __asm mov eax, ecx       		__asm shl ecx, 8 __asm or eax, ecx __asm shl ecx, 8 __asm or eax, ecx __asm shl ecx, 8     		__asm or eax, ecx __asm mov ecx, edx __asm mov edi, fillDst __asm shr ecx, 2              		__asm jecxz p_label##_bytes __asm rep stosd __asm p_label##_bytes: __asm mov ecx, edx      		__asm and ecx, 3 __asm je p_label##_done __asm rep stosb __asm p_label##_done:             	}
+
 // FUNCTION: LEGORACERS2 0x493550
 int cLR2App::VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
 {
@@ -71,7 +74,7 @@ void cNetSession::FUN_004936d0()
 {
 	for (int i = 0; i < 8; i++) {
 		sNetPlayer* player = &m_players[i];
-		memset(player, 0, sizeof(*player));
+		FILL_MEMORY(player, 0, 0x334, fill);
 		player->m_id = -1;
 		player->m_unk0x1c = 0;
 		player->m_unk0x2c = -1;
@@ -208,7 +211,7 @@ int cNetSession::VTable0x18(float p_time)
 				if (player->m_unk0x2c <= g_unk0x54a330->FUN_004b8570() - offset) {
 					racer->FUN_00449640(2);
 					player->m_unk0x2c = -1;
-					memset(player, 0, sizeof(*player));
+					FILL_MEMORY(player, 0, 0x334, fill);
 					player->m_id = -1;
 					player->m_unk0x28 = 0;
 					player->m_unk0x2c = -1;
