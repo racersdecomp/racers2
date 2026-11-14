@@ -2,6 +2,7 @@
 
 #include "engineconsts.h"
 #include "maths.h"
+#include "sounddesc.h"
 
 #include <math.h>
 
@@ -79,11 +80,44 @@ cStealth::~cStealth()
 {
 }
 
-// STUB: LEGORACERS2 0x48dbf0
+// FUNCTION: LEGORACERS2 0x48dbf0
 void cStealth::FUN_004a2f10()
 {
+	if (!(m_flags & 0x800000)) {
+		cUnk0x4af2f0* sm = FUN_004af2f0(1);
+		sName24 loopName("Stealth Loop");
+		sName24 stealName("Stealth Steal");
+		static sFileName loopFile("Game Data\\sounds\\weapons\\loops\\Stealth.vag");
+		static sFileName stealFile("Game Data\\sounds\\weapons\\Ststeal.vag");
+		static sWeaponSoundDesc loopDesc(m_name, loopName, loopFile);
+		static sWeaponSoundDesc stealDesc(m_name, stealName, stealFile);
+		sm->VTable0x34((sSoundDesc*) &loopDesc, this, 0);
+		sm->VTable0x34((sSoundDesc*) &stealDesc, this, 0);
+		m_unk0x1a8 = sm->VTable0x44(this, &loopName);
+		m_unk0x1ac = sm->VTable0x44(this, &stealName);
+		m_unk0x1a8->VTable0x18(0.85f, 0.85f);
+		m_unk0x1a8->VTable0x1c(1.0f);
+		m_unk0x1a8->VTable0x08(0x5c0);
+		m_unk0x1a8->VTable0x38();
+		m_unk0x1ac->VTable0x18(1.0f, 1.0f);
+		m_unk0x1ac->VTable0x1c(1.0f);
+		m_unk0x1ac->VTable0x08(0x1c0);
+		m_unk0x1ac->VTable0x38();
+	}
+	cWeapon::FUN_004a2f10();
+	if ((m_flags & 8) != 8) {
+		m_flags |= 8;
+		if (!(m_flags & 8)) {
+			m_flags |= 0x2000000;
+		}
+	}
+	if ((m_flags & 4) != 4) {
+		m_flags |= 4;
+	}
+	if ((m_flags & 2) != 2) {
+		m_flags |= 2;
+	}
 }
-
 
 // FUNCTION: LEGORACERS2 0x48dfe0
 void cStealth::FUN_004a2fe0()
