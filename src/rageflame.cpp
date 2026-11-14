@@ -3,6 +3,8 @@
 #include "flare.h"
 #include "maths.h"
 
+#include <math.h>
+
 // Compiler-generated: the maths.h 2 pi initialiser (0x475bb0/0x475bc0, g_twoPi at 0x572690) and
 // the initialisers of the four globals below (0x475bd0.., 0x475c00.., 0x475c30.., 0x475c60..).
 
@@ -146,4 +148,24 @@ void cRageFlame::VTable0x00()
 // STUB: LEGORACERS2 0x476220
 void cRageFlame::VTable0x0c(int p_a)
 {
+}
+
+// FUNCTION: LEGORACERS2 0x476d40
+int cRageFlame::FUN_00476d40(sVec3 p_dir)
+{
+	sVec3* dir = &p_dir;
+	float lenSq = dir->m_y * dir->m_y + dir->m_z * dir->m_z + dir->m_x * dir->m_x;
+	if (lenSq > 0.0001f) {
+		float inv = 1.0f / (float) sqrt(lenSq);
+		dir->m_x *= inv;
+		dir->m_y *= inv;
+		dir->m_z *= inv;
+		dir->m_x = dir->m_y;
+		*(unsigned int*) &dir->m_x = *(unsigned int*) &dir->m_x & 0x7fffffff;
+		if (dir->m_x > 0.75f) {
+			return 1;
+		}
+	}
+
+	return 0;
 }

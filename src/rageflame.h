@@ -63,6 +63,7 @@ public:
 	void VTable0x10();        // shut down
 
 	void FUN_00476040();
+	int FUN_00476d40(sVec3 p_dir);                           // direction is too steep
 	void FUN_004766c0(float* p_pos, int p_unk, int p_id, int p_flag);
 	void FUN_004767c0(float* p_pos, int p_unk, int p_id, int p_flag, sRageFlameTrail* p_prev);
 
