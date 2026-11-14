@@ -420,7 +420,7 @@ void cObjectList::FUN_004a36c0(int p_time)
 
 	for (unsigned int i = 0; i < count; i++) {
 		if (!(((list[i]->m_flags >> 2) & 4) | (list[i]->m_flags & 4))) {
-			list[i]->VTable0x18(p_time);
+			list[i]->VTable0x18(*(float*) &p_time);
 		}
 	}
 

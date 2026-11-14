@@ -562,5 +562,28 @@ int cObject::VTable0x14()
 {
 	return 0;
 }
-void cObject::VTable0x18(int p_time) {}
+int cObject::VTable0x18(float p_time)
+{
+	return 0;
+}
 
+
+// Stubs needed by laser.cpp
+#include "laser.h"
+
+// STUB: LEGORACERS2 0x46ae60
+sLaserQuad::sLaserQuad()
+{
+}
+
+// STUB: LEGORACERS2 0x4bdf00
+int cLaserRenderer::FUN_004bdf00(sLaserVert* p_vert)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x47ad80
+cLaserCurveObj* FUN_0047ad80(sLaserCurve* p_params)
+{
+	return 0;
+}
