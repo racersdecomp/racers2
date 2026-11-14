@@ -8,6 +8,8 @@
 // Unit 0x46f720 - 0x46fab0: cBoulderSpitter, a game object that periodically spawns rock
 // particles ("game data\common\effects\explosions\models\rock2.md2") around a point.
 
+extern char g_unk0x553888[]; // 0x80 bytes, empty name
+
 // A copy of the object description held by the object. Plain data apart from the constructor:
 // the names are copied from temporaries (the arguments are evaluated right to left).
 // SIZE 0x60

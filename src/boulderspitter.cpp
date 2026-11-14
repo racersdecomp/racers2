@@ -26,7 +26,7 @@ cBoulderSpitterFactory g_boulderSpitterFactory("cBoulderSpitter");
 
 // FUNCTION: LEGORACERS2 0x46f740
 cBoulderSpitter::cBoulderSpitter(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_desc2(0, sName24("NoName"), sName24(""))
+	: cObject(9, p_desc, 0), m_desc2(0, sName24("NoName"), sName24(g_unk0x553888))
 {
 	m_desc2 = *(sObjectDescMember*) p_desc;
 }
