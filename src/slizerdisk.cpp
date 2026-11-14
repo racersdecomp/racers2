@@ -10,6 +10,12 @@
 // GLOBAL: LEGORACERS2 0x548c74
 float g_unk0x548c74 = 0.5f;
 
+// The two particle textures, loaded by FUN_004a2f10 and released by FUN_004a2fe0.
+// GLOBAL: LEGORACERS2 0x548c80
+int g_unk0x548c80 = -1;
+// GLOBAL: LEGORACERS2 0x548c84
+int g_unk0x548c84 = -1;
+
 // GLOBAL: LEGORACERS2 0x533bac
 const float g_unk0x533bac = 0.25f;
 // GLOBAL: LEGORACERS2 0x533bb0
@@ -35,6 +41,9 @@ float g_unk0x576214 = g_unk0x52f2d0 / g_unk0x533bac;
 // GLOBAL: LEGORACERS2 0x576218
 float g_unk0x576218 = g_unk0x52f2d0 / g_unk0x533bb0;
 
+// GLOBAL: LEGORACERS2 0x576220
+unsigned int g_unk0x576220 = 0xfff0e020;
+
 // GLOBAL: LEGORACERS2 0x576360
 sVec3C g_unk0x576360(0.0f, 1.5f, 0.0f);
 
@@ -55,6 +64,11 @@ cSlizerDisk::cSlizerDisk(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = 5;
 }
+
+// Description of the disk object ("Weapon slizer", model "slizer disk.md2"), 0xf0 bytes. Its initialiser
+// is 0x48b540 (454 bytes) with the thunk 0x48b530; not reproduced yet.
+// GLOBAL: LEGORACERS2 0x576490
+sGeneralMobileDesc g_unk0x576490;
 
 // GLOBAL: LEGORACERS2 0x576228
 sWeaponSoundDesc g_unk0x576228 = sWeaponSoundDesc("noname", "SL_FLY", "game data\\sounds\\weapons\\loops\\slfly.vag");
@@ -198,4 +212,43 @@ void cSlizerDisk::FUN_0048d310()
 	m_unk0x2cb0 = sm->VTable0x44(this, &sName24("SL_BOUNCE"));
 	m_unk0x2ca8 = sm->VTable0x44(this, &sName24("SL_FIRE"));
 	m_unk0x2cb4 = sm->VTable0x44(this, &sName24("SL_EXPLODE"));
+}
+
+inline void FUN_inline_Set(sVec2* p_v, float p_x, float p_y)
+{
+	p_v->m_x = p_x;
+	p_v->m_y = p_y;
+}
+
+// A particle's texture handle and coordinates (the local in 0x48c910).
+struct sSlizerTex {
+	sSlizerTex(int p_handle, const sVec2& p_a, const sVec2& p_b)
+	{
+		m_handle = p_handle;
+		*(sVec2*) &m_uv[0] = p_a;
+		*(sVec2*) &m_uv[2] = p_b;
+	}
+	int m_handle;
+	float m_uv[4];
+};
+
+// FUNCTION: LEGORACERS2 0x48c910
+void cSlizerDisk::FUN_0048c910()
+{
+	sSlizerTex tex(g_unk0x548c80, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	sUnk0x67a318Node** slot = m_unk0x1e0;
+	for (int i = 0x30; i != 0; i--) {
+		sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
+		if (node) {
+			node->m_unk0x48 = 2;
+			node->m_unk0x0c = g_unk0x576220;
+			FUN_inline_Set((sVec2*) &node->m_unk0x38, g_unk0x533bb4, g_unk0x533bb4);
+			*(sSlizerTex*) &node->m_unk0x20 = tex;
+			*(int*) ((char*) node + 0x58) = 0;
+			*(float*) ((char*) node + 0x50) = 1.0f;
+		}
+		*slot = node;
+		slot++;
+	}
+	m_unk0x2a0 = 0;
 }
