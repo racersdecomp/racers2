@@ -34,7 +34,6 @@ void cRageFlame::VTable0x10()
 {
 	sModelMesh* mesh = m_mesh;
 	if (mesh) {
-		mesh->~sModelMesh();
 		delete mesh;
 		m_mesh = 0;
 	}
@@ -51,8 +50,9 @@ void cRageFlame::FUN_00476040()
 {
 	m_count = 0;
 	m_frame = 0;
+	int step = FUN_inline_FloatToInt((g_unk0x579114 * 0.0125f) * 65536.0f);
 	m_frameEnd = 0x80000;
-	m_frameStep = FUN_inline_FloatToInt(g_unk0x579114 * 0.0125f * 65536.0f);
+	m_frameStep = step;
 	m_unk0x443c = 0;
 }
 
@@ -61,7 +61,8 @@ void cRageFlame::VTable0x08()
 {
 	if (m_count > 0) {
 		cRageRenderer* sub = (cRageRenderer*) g_renderer->m_unk0x7c;
-		sub->VTable0x00(4, 0, this, ((sub->m_unk0x1c - 1) << sub->m_unk0x14) - 1);
+		int mask = ((sub->m_unk0x1c - 1) << sub->m_unk0x14) - 1;
+		sub->VTable0x00(4, 0, this, mask);
 	}
 }
 

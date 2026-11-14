@@ -41,6 +41,7 @@ struct sUnk0x67a318Node {
 
 // Common interface of the effects (vtables 0x532a3c is the abstract one): the effects manager calls
 // all five, the particle pool calls slots 1 and 2 of its registered clients.
+// VTABLE: LEGORACERS2 0x532a3c
 class cUnk0x67a318Client {
 public:
 	virtual void VTable0x00() = 0;        // init
