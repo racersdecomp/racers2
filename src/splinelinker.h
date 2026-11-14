@@ -47,9 +47,7 @@ public:
 	float m_unk0xa8;              // 0xa8
 	float m_unk0xac;              // 0xac
 	float m_unk0xb0;              // 0xb0
-	float m_unk0xb4;              // 0xb4
-	float m_unk0xb8;              // 0xb8
-	float m_unk0xbc;              // 0xbc
+	sVec3 m_unk0xb4;              // 0xb4
 };
 
 void __stdcall FUN_004d6e60(cSplineObject* p_spline, cGeneralStatic* p_target, float p_time);
