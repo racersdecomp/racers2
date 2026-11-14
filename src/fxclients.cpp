@@ -2,6 +2,8 @@
 
 #include "maths.h"
 
+#include <math.h>
+
 // Compiler-generated: the maths.h 2 pi initialiser pair (0x471160 thunk, 0x471170).
 
 // FUNCTION: LEGORACERS2 0x471190
@@ -49,4 +51,90 @@ void cFxFlipbook::VTable0x08()
 		int key = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&m_pos);
 		((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(2, 0, (sModelMesh*) m_node, key);
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x471450
+void cFxBurst::VTable0x00()
+{
+	sUnk0x67a318Node** node = m_nodes;
+	for (int i = 0; i < m_count; i++, node++) {
+		*node = 0;
+	}
+
+	m_count = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x471480
+void cFxBurst::VTable0x14()
+{
+	sUnk0x67a318Node** node = m_nodes;
+	for (int i = 0; i < m_count; i++, node++) {
+		g_unk0x67a318.FUN_004bd590(*node);
+		*node = 0;
+	}
+
+	m_count = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4714d0
+int cFxBurst::VTable0x04()
+{
+	m_time = m_time + 1.0f;
+	if (m_time >= m_duration) {
+		cFxBurst::VTable0x14();
+		return 0;
+	}
+
+	for (int i = 0; i < m_count; i++) {
+		sUnk0x67a318Node* node = m_nodes[i];
+		node->m_unk0x10.m_x = node->m_unk0x10.m_x + node->m_unk0x00.m_x;
+		node->m_unk0x10.m_y = node->m_unk0x00.m_y + node->m_unk0x10.m_y;
+		node->m_unk0x10.m_z = node->m_unk0x00.m_z + node->m_unk0x10.m_z;
+		node = m_nodes[i];
+		node->m_unk0x00.m_x = node->m_unk0x00.m_x * 0.99f;
+		node->m_unk0x00.m_y = node->m_unk0x00.m_y * 0.99f;
+		node->m_unk0x00.m_z = node->m_unk0x00.m_z * 0.99f;
+		node = m_nodes[i];
+		node->m_unk0x00.m_y = node->m_unk0x00.m_y - 0.0005f;
+	}
+
+	m_phase = m_phaseStep + m_phase;
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4715d0
+void cFxBurst::VTable0x08()
+{
+	if (m_count > 0) {
+		sVec3 delta = m_pos;
+		sUnk0x67a318Node* node = m_nodes[0];
+		delta -= node->m_unk0x10;
+		float size;
+		if (node->m_unk0x38 <= node->m_unk0x3c) {
+			size = node->m_unk0x3c;
+		}
+		else {
+			size = node->m_unk0x38;
+		}
+
+		float radius = -(sqrt(delta.FUN_inline_LengthSq()) + size);
+		cFrustum* frustum = &g_unk0x679ef0->m_frustum;
+		for (sVec3* normal = frustum->m_normals; normal < frustum->m_normalsEnd; normal++) {
+			sVec3* point = normal + 6;
+			float dist = (m_pos.m_x - point->m_x) * normal->m_x;
+			dist += (m_pos.m_y - point->m_y) * normal->m_y;
+			dist += (m_pos.m_z - point->m_z) * normal->m_z;
+			if (dist <= radius) {
+				return;
+			}
+		}
+
+		int key = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&m_pos);
+		((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(4, 0, (sModelMesh*) this, key);
+	}
+}
+
+// STUB: LEGORACERS2 0x4716e0
+void cFxBurst::VTable0x0c(int p_a)
+{
 }

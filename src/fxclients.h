@@ -52,4 +52,25 @@ public:
 	int m_tex;                // 0x2c texture handle
 };
 
+// A burst of up to 1000 particles from the pool (vtable 0x532dc8), all pulled down and slowed
+// each update, drawn with a brightness that fades in, holds and fades out.
+// SIZE 0xfcc
+class cFxBurst : public cFxClient {
+public:
+	void VTable0x00();                    // 0x471450
+	int VTable0x04();                     // 0x4714d0
+	void VTable0x08();                    // 0x4715d0
+	void VTable0x0c(int p_a);             // 0x4716e0
+	void VTable0x14();                    // 0x471480
+
+	sUnk0x67a318Node* m_nodes[1000]; // 0x008
+	int m_count;                     // 0xfa8
+	sVec3 m_pos;                     // 0xfac
+	float m_time;                    // 0xfb8
+	float m_duration;                // 0xfbc
+	float m_phase;                   // 0xfc0
+	float m_phaseStep;               // 0xfc4
+	int m_color;                     // 0xfc8
+};
+
 #endif // FXCLIENTS_H
