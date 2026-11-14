@@ -9,11 +9,22 @@
 
 // FUNCTION: LEGORACERS2 0x46a940
 cClouds::cClouds(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_desc(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24("")),
-	  m_clouds(0)
+	: cObject(9, p_desc, 0), m_desc(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24(g_unk0x553888)),
+	  m_clouds(0), m_tex0(-1), m_tex1(-1)
 {
-	m_tex[0] = -1;
-	m_tex[1] = -1;
+	float scale = 1.0f;
+	m_desc = *(sCloudsDesc*) p_desc;
+	int detail = ((sRendererDetail*) g_unk0x549dfc)->m_detail;
+	if (detail < 8) {
+		scale = 1.0f - (float) (8 - detail) * 0.1f;
+	}
+
+	m_total = 0;
+	for (int i = 0; i < 3; i++) {
+		int n = FUN_inline_FloatToInt((float) m_desc.m_counts[i] * scale);
+		m_desc.m_counts[i] = n;
+		m_total += n;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x46aaa0
@@ -32,11 +43,11 @@ void cClouds::FUN_004a2f10()
 	float minH = m_desc.m_unk0x5c - m_desc.m_unk0x5c * 0.125f;
 	cObject::FUN_004a2f10();
 	if (m_desc.m_tex[0].m_name[0]) {
-		m_tex[0] = g_renderer->FUN_004c0b70(m_desc.m_tex[0].m_name, 0, -1, 1, 1);
+		m_tex0 = g_renderer->FUN_004c0b70(m_desc.m_tex[0].m_name, 0, -1, 1, 1);
 	}
 
 	if (m_desc.m_tex[1].m_name[0]) {
-		m_tex[1] = g_renderer->FUN_004c0b70(m_desc.m_tex[1].m_name, 0, -1, 1, 1);
+		m_tex1 = g_renderer->FUN_004c0b70(m_desc.m_tex[1].m_name, 0, -1, 1, 1);
 	}
 
 	m_clouds = new sCloud[m_total];
@@ -66,7 +77,7 @@ void cClouds::FUN_004a2f10()
 			cloud->m_mesh.m_verts[1].m_color = 0xffffffff;
 			cloud->m_mesh.m_verts[2].m_color = 0xffffffff;
 			cloud->m_mesh.m_verts[3].m_color = 0xffffffff;
-			cloud->m_mesh.m_texture = (i & 1) ? m_tex[0] : m_tex[1];
+			cloud->m_mesh.m_texture = (i & 1) ? m_tex0 : m_tex1;
 			cloud->m_mesh.m_verts[0].m_uv[0].m_x = 0.0f;
 			cloud->m_mesh.m_verts[0].m_uv[0].m_y = 0.0f;
 			cloud->m_mesh.m_verts[1].m_uv[0].m_x = 1.0f;
@@ -92,8 +103,8 @@ void cClouds::FUN_004a2fe0()
 	}
 
 	m_clouds = 0;
-	g_renderer->FUN_004c0ee0(m_tex[1], 1);
-	g_renderer->FUN_004c0ee0(m_tex[0], 1);
+	g_renderer->FUN_004c0ee0(m_tex1, 1);
+	g_renderer->FUN_004c0ee0(m_tex0, 1);
 	cObject::FUN_004a2fe0();
 }
 

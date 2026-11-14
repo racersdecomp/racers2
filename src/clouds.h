@@ -62,6 +62,13 @@ public:
 	virtual void VTable0x00(int p_a, int p_b, sCloudMesh* p_mesh, int p_light) = 0;
 };
 
+// g_unk0x549dfc as far as the constructor uses it: the detail level (cFlareCircle's
+// m_unk0x4d0 reads the neighbouring field).
+struct sRendererDetail {
+	char m_unk0x00[0x4d4];
+	int m_detail; // 0x4d4
+};
+
 // One cloud.
 // SIZE 0x94
 struct sCloud {
@@ -77,11 +84,9 @@ struct sCloud {
 // the whole 0x180 bytes. The head is built like sObjectDesc (flags, name, parent name).
 // SIZE 0x180
 struct sCloudsDesc {
-	sCloudsDesc(sObjectFlags p_flags, sName24 p_name, sName24 p_parent)
+	sCloudsDesc(const sObjectFlags& p_flags, const sName24& p_name, const sName24& p_parent)
+		: m_flags(p_flags.m_bits), m_name(p_name), m_parentName(p_parent)
 	{
-		m_flags = p_flags.m_bits;
-		m_name = p_name;
-		m_parentName = p_parent;
 	}
 
 	unsigned int m_flags;  // 0x00
@@ -115,7 +120,8 @@ public:
 	sCloudsDesc m_desc; // 0x58
 	sCloud* m_clouds;   // 0x1d8
 	int m_total;        // 0x1dc
-	int m_tex[2];       // 0x1e0
+	int m_tex0;         // 0x1e0
+	int m_tex1;         // 0x1e4
 };
 
 // VTABLE: LEGORACERS2 0x532a08
