@@ -43,3 +43,17 @@ with string references annotated; `... xref 0x549b7c` finds code referencing an 
   Processor Pack back end. Compiler version and optimisation flags have been ruled out as the cause
   of near-misses, so a diff means the source shape is still wrong.
 - Never add original game data, the exe, string dumps or raw Ghidra output to the repo.
+
+## Working in parallel
+
+`src/stubs.cpp` / `src/stubs.h` hold `// STUB:` placeholders and provisional class declarations for
+code nobody has decompiled yet. When several workers are active at once:
+
+- Each worker owns its new `.cpp`/`.h` files and builds in a private directory with an explicit
+  `LR2_ONLY` list (never the default glob, which would pick up other people's half-finished files).
+- Do not edit `src/stubs.cpp`. Copy it to `src/stubs_<you>.cpp`, delete from the copy the stubs you
+  are now implementing, and list the copy (not `stubs.cpp`) in `LR2_ONLY`. New stubs you need go in
+  your copy. The integrator folds the copies back into `stubs.cpp` afterwards.
+- In `src/stubs.h` and other shared headers, only touch the declarations of classes you own (adding
+  members or methods you have evidence for); never reorder or reformat the rest.
+- Do not commit; the integrator runs the full build and commits.
