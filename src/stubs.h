@@ -7,76 +7,8 @@
 
 class cObject;
 
-// ---------------------------------------------------------------------------
-// Names (0x4a2130 - 0x4a2480)
-// ---------------------------------------------------------------------------
-
-// 0x18-byte name.
-struct sName24 {
-	sName24();                   // 0x4a2170: clear
-	sName24(const char* p_name); // 0x4a2130: clear and copy
-
-	int FUN_inline_Equals(const sName24* p_other) const
-	{
-		for (int i = 0; i < 0x18; i++) {
-			if (p_other->m_name[i] != m_name[i]) {
-				return 0;
-			}
-
-			if (!m_name[i]) {
-				break;
-			}
-		}
-
-		return 1;
-	}
-
-	char m_name[0x18]; // 0x00
-};
-
-// 0x80-byte file name, compared as 32 dwords.
-struct sFileName {
-	sFileName();                   // 0x4a2360: clear
-	sFileName(const char* p_name); // 0x4a2320: clear and copy
-	void FUN_004a2460();           // upper-case in place
-
-	int operator==(const sFileName& p_other) const
-	{
-		const int* a = (const int*) m_name;
-		const int* b = (const int*) p_other.m_name;
-		for (; a < (const int*) (m_name + sizeof(m_name)); a++, b++) {
-			if (*a != *b) {
-				return 0;
-			}
-		}
-		return 1;
-	}
-
-	int FUN_inline_EqualsNoCase(const sFileName& p_other) const
-	{
-		for (int i = 0;;) {
-			char a = m_name[i];
-			char b = p_other.m_name[i];
-			if (a >= 'a' && a <= 'z') {
-				a &= 0xdf;
-			}
-			if (b >= 'a' && b <= 'z') {
-				b &= 0xdf;
-			}
-			if (a != b) {
-				return 0;
-			}
-			if (!m_name[i]) {
-				return 1;
-			}
-			if (++i >= 0x80) {
-				return 1;
-			}
-		}
-	}
-
-	char m_name[0x80]; // 0x00
-};
+// Names (sName24, sFileName) are decompiled: see name.h.
+#include "name.h"
 
 // ---------------------------------------------------------------------------
 // Application object returned by FUN_0049a760. The name cApp is a guess.
@@ -117,36 +49,14 @@ cApp* FUN_0049a760();
 int FUN_0049ada0();
 
 // Error / log output.
-void FUN_004ab2a0(const char* p_message);
-void FUN_004ab3b0(const char* p_format, ...);
+void FUN_004ab2a0(const char* p_format, ...); // Fatal (debug.h)
+void FUN_004ab3b0(const char* p_format, ...); // MyPrintf (debug.h)
 
 // Aligned allocation used for the cMemManager heap.
 void* FUN_004e7b90(unsigned int p_size, unsigned int p_align);
 
-// ---------------------------------------------------------------------------
-// Maths (0x4a4d30, 0x4a5310)
-// ---------------------------------------------------------------------------
-
-struct sVec3 {
-	float m_x; // 0x00
-	float m_y; // 0x04
-	float m_z; // 0x08
-};
-
-struct sQuat {
-	float FUN_004a5310(); // normalise?, returns a float that callers ignore
-
-	float m_x; // 0x00
-	float m_y; // 0x04
-	float m_z; // 0x08
-	float m_w; // 0x0c
-};
-
-struct sMatrix33 {
-	void FUN_004a4d30(const sQuat* p_rot); // from quaternion?
-
-	float m_m[9]; // 0x00
-};
+// Maths (sVec3, sQuat, sMatrix33): decompiled, see maths.h
+#include "maths.h"
 
 // ---------------------------------------------------------------------------
 // Object support classes

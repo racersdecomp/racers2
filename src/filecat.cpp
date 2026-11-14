@@ -1,6 +1,17 @@
-#include "filecat.h"
+// cFile methods that route through cFileCat, the out-of-line sFileName methods, and cFileCat.
+//
+// One compilation unit (0x4a2190 - 0x4a2da0). It starts with the compiler-generated dynamic
+// initialiser of maths.h's g_twoPi (0x4a2190 jmp -> 0x4a21a0: this unit's copy at 0x578b08, pi at
+// 0x535230); the next initialiser pair (start of the next unit) is at 0x4a2db0. The data shows the
+// cFile/sFileName part and cFileCat are one file: the "~" literal used by 0x4a2380 (0x549900) sits
+// between g_compressInfName/"Compress.Inf" (0x5498ec) and "FileList.Inf", and the g_twoPi copy
+// (0x578b08) lies between cFileCat's g_unk0x578908 and its instance (0x578b10).
+#include "maths.h"
+#include "file.h"
 
+#include "filecat.h"
 #include "memmanager.h"
+#include "name.h"
 
 #include <string.h>
 
@@ -15,6 +26,165 @@ cFileCat* g_fileCat = 0;
 
 // GLOBAL: LEGORACERS2 0x578b64
 int g_fileCatInitialised = 0;
+
+// FUNCTION: LEGORACERS2 0x4a21b0
+cFile::cFile(const char* p_name, int p_mode, int* p_result)
+{
+	m_handle = 0;
+	m_size = -1;
+	m_offset = 0;
+	m_pos = 0;
+	m_unk0x10 = -1;
+	m_compressed = 0;
+	FUN_004a21f0(p_name, p_mode, p_result);
+}
+
+// FUNCTION: LEGORACERS2 0x4a21f0
+void cFile::FUN_004a21f0(const char* p_name, int p_mode, int* p_result)
+{
+	int result;
+
+	switch (p_mode) {
+	case 0:
+		if (!cFileCat::FUN_004a2500()->FUN_004a2a30(p_name, &result, this)) {
+			result = OpenRead(p_name);
+			if (result) {
+				cFileCat::FUN_004a2500()->FUN_004a2810(p_name, this);
+			}
+		}
+		break;
+	case 1:
+		result = OpenCreate(p_name);
+		break;
+	case 2:
+		result = OpenAlways(p_name);
+		break;
+	case 3:
+		result = OpenAppend(p_name);
+		break;
+	}
+
+	if (p_result) {
+		*p_result = result;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a2290
+void cFile::FUN_004a2290(void* p_buf, int p_size, int p_flag)
+{
+	cFileCat::FUN_004a2500()->FUN_004a2ba0(this, p_buf, p_size, p_flag);
+}
+
+// FUNCTION: LEGORACERS2 0x4a22b0
+void cFile::FUN_004a22b0()
+{
+	cFileCat::FUN_004a2500()->FUN_004a2c20(this);
+}
+
+// FUNCTION: LEGORACERS2 0x4a22c0
+int cFile::FUN_004a22c0()
+{
+	return cFileCat::FUN_004a2500()->FUN_004a2c40(this);
+}
+
+// FUNCTION: LEGORACERS2 0x4a22d0
+cFile::~cFile()
+{
+	FUN_004a22b0();
+}
+
+// FUNCTION: LEGORACERS2 0x4a22e0
+int cFile::FUN_004a22e0(int p_delta)
+{
+	return cFileCat::FUN_004a2500()->FUN_004a2d20(this, p_delta);
+}
+
+// FUNCTION: LEGORACERS2 0x4a2300
+int cFile::FUN_004a2300(const char* p_name)
+{
+	return cFileCat::FUN_004a2500()->FUN_004a2c60(p_name);
+}
+
+// FUNCTION: LEGORACERS2 0x4a2320
+sFileName::sFileName(const char* p_name)
+{
+	memset(m_name, 0, sizeof(m_name));
+	strcpy(m_name, p_name);
+}
+
+// FUNCTION: LEGORACERS2 0x4a2360
+sFileName::sFileName()
+{
+	memset(m_name, 0, sizeof(m_name));
+}
+
+// FUNCTION: LEGORACERS2 0x4a2380
+void sFileName::FUN_004a2380()
+{
+	strcat(m_name, "~");
+}
+
+// FUNCTION: LEGORACERS2 0x4a23c0
+char* sFileName::FUN_004a23c0()
+{
+	int i;
+	for (i = 0; i < 0x80; i++) {
+		if (m_name[i] == '.') {
+			break;
+		}
+	}
+
+	if (i == 0x80) {
+		return NULL;
+	}
+
+	return &m_name[i + 1];
+}
+
+// FUNCTION: LEGORACERS2 0x4a23e0
+void sFileName::FUN_004a23e0(const char* p_name)
+{
+	memset(m_name, 0, sizeof(m_name));
+	strcpy(m_name, p_name);
+}
+
+// FUNCTION: LEGORACERS2 0x4a2420
+void sFileName::FUN_004a2420(sName24* p_out)
+{
+	char* name = strrchr(m_name, '\\');
+	if (!name) {
+		name = m_name;
+	}
+	else {
+		name++;
+	}
+
+	strncpy(p_out->m_name, name, 0x11);
+	p_out->m_name[0x11] = '\0';
+
+	char* ext = strrchr(p_out->m_name, '.');
+	if (ext) {
+		*ext = '\0';
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a2460
+void sFileName::FUN_004a2460()
+{
+	for (int i = 0; i < 0x80; i++) {
+		if (m_name[i] >= 'a' && m_name[i] <= 'z') {
+			m_name[i] &= 0xdf;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a2480
+void sFileName::FUN_004a2480(sFileName* p_out, const char* p_name)
+{
+	strcpy(p_out->m_name, m_name);
+	strcat(p_out->m_name, "\\");
+	strcat(p_out->m_name, p_name);
+}
 
 // FUNCTION: LEGORACERS2 0x4a2500
 cFileCat* cFileCat::FUN_004a2500()

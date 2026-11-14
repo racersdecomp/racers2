@@ -13,6 +13,12 @@
 // LIBRARY: LEGORACERS2 0x519f5e
 // _atexit
 
+// LIBRARY: LEGORACERS2 0x51a0a0
+// _strrchr
+
+// LIBRARY: LEGORACERS2 0x51aa70
+// _strncpy
+
 // LIBRARY: LEGORACERS2 0x51ab6e
 // _malloc
 
@@ -66,74 +72,6 @@ int FUN_0049ada0()
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4a2130
-sName24::sName24(const char* p_name)
-{
-}
-
-// STUB: LEGORACERS2 0x4a2170
-sName24::sName24()
-{
-}
-
-// STUB: LEGORACERS2 0x4a21b0
-cFile::cFile(const char* p_name, int p_mode, int* p_result)
-{
-}
-
-// STUB: LEGORACERS2 0x4a21f0
-void cFile::FUN_004a21f0(const char* p_name, int p_mode, int* p_result)
-{
-}
-
-// STUB: LEGORACERS2 0x4a2290
-void cFile::FUN_004a2290(void* p_buf, int p_size, int p_flag)
-{
-}
-
-// STUB: LEGORACERS2 0x4a22b0
-void cFile::FUN_004a22b0()
-{
-}
-
-// STUB: LEGORACERS2 0x4a22c0
-int cFile::FUN_004a22c0()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4a22d0
-cFile::~cFile()
-{
-}
-
-// STUB: LEGORACERS2 0x4a22e0
-int cFile::FUN_004a22e0(int p_delta)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4a2300
-int cFile::FUN_004a2300(const char* p_name)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4a2320
-sFileName::sFileName(const char* p_name)
-{
-}
-
-// STUB: LEGORACERS2 0x4a2360
-sFileName::sFileName()
-{
-}
-
-// STUB: LEGORACERS2 0x4a2460
-void sFileName::FUN_004a2460()
-{
-}
-
 // STUB: LEGORACERS2 0x4a4b80
 int cFile::FUN_004a4b80(const char* p_name)
 {
@@ -141,8 +79,9 @@ int cFile::FUN_004a4b80(const char* p_name)
 }
 
 // STUB: LEGORACERS2 0x4a4d30
-void sMatrix33::FUN_004a4d30(const sQuat* p_rot)
+sMatrix33& sMatrix33::FUN_004a4d30(const sQuat* p_rot)
 {
+	return *this;
 }
 
 // STUB: LEGORACERS2 0x4a5310
@@ -202,7 +141,7 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 }
 
 // STUB: LEGORACERS2 0x4ab2a0
-void FUN_004ab2a0(const char* p_message)
+void FUN_004ab2a0(const char* p_format, ...)
 {
 }
 
