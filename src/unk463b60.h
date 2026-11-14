@@ -2,6 +2,8 @@
 #define UNK463B60_H
 
 #include "factoryrefs.h"
+#include "display.h"
+#include "maths.h"
 #include "overlay.h"
 
 // Unit 0x463b60 - 0x4654b0: the front-end character builder ("Game Data\Frontend\Ch Builder Bits",
@@ -50,9 +52,30 @@ public:
 	char m_unk0x00[0x230c]; // 0x00
 };
 
+// Pixel rectangle passed by value to the camera.
+struct sUnk0x4ba810Rect {
+	sUnk0x4ba810Rect(int p_x, int p_y, int p_w, int p_h) : m_x(p_x), m_y(p_y), m_w(p_w), m_h(p_h) {}
+	int m_x;
+	int m_y;
+	int m_w;
+	int m_h;
+};
+
+// Camera held in the resource slot 0x2724 of the character builder.
+class cUnk0x4ba810 {
+public:
+	void FUN_004ba810(sUnk0x4ba810Rect p_rect);
+	void FUN_004ba3b0();
+	void FUN_004bb120(sVec3* p_eye, sVec3* p_target, sVec3* p_up);
+
+	char m_unk0x00[0x1a4];
+	float m_unk0x1a4; // 0x1a4 field of view?
+};
+
 // Resource manager behind 0x554470 (textures? models?).
 class cUnk0x554470 {
 public:
+	int FUN_004290b0(void** p_ptr);
 	void FUN_00429130(void** p_ptr, int p_handle);
 	void FUN_004291e0(void** p_ptr, int p_handle);
 	void FUN_00429280(void** p_ptr, int p_handle);
@@ -94,6 +117,7 @@ public:
 	void FUN_00464840();
 	void FUN_00464a60();
 	void FUN_00464bb0();
+	void FUN_00464c20();
 	void FUN_00464d30();
 	void FUN_00465210(int p_a, int p_b);
 

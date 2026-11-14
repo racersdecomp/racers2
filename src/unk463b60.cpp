@@ -146,6 +146,47 @@ void cCharBuilder::FUN_00464bb0()
 	}
 }
 
+// GLOBAL: LEGORACERS2 0x53273c
+static const float k_unk0x53273c = 0.055f;
+
+// GLOBAL: LEGORACERS2 0x532740
+static const float k_unk0x532740 = 0.338f;
+
+// GLOBAL: LEGORACERS2 0x532744
+static const float k_unk0x532744 = 0.34f;
+
+// GLOBAL: LEGORACERS2 0x532748
+static const float k_unk0x532748 = 0.634f;
+
+// Rounds with the FPU's rounding mode (hand-written fistp, hence the ebp frames).
+static inline int FUN_inline_Round(float p_f)
+{
+	int i;
+	__asm fld p_f
+	__asm fistp i
+	return i;
+}
+
+// FUNCTION: LEGORACERS2 0x464c20
+void cCharBuilder::FUN_00464c20()
+{
+	m_unk0x2728 = g_unk0x554470->FUN_004290b0(&m_unk0x2724);
+	sDisplayOptions* d = g_unk0x65307c;
+	float fw = (float) d->m_width;
+	float fh;
+	int h = FUN_inline_Round((fh = (float) d->m_height) * k_unk0x532748);
+	int w = FUN_inline_Round(fw * k_unk0x532744);
+	int y = FUN_inline_Round(fh * k_unk0x532740);
+	int x = FUN_inline_Round(fw * k_unk0x53273c);
+	((cUnk0x4ba810*) m_unk0x2724)->FUN_004ba810(sUnk0x4ba810Rect(x, y, w, h));
+	((cUnk0x4ba810*) m_unk0x2724)->m_unk0x1a4 = 47.5f;
+	((cUnk0x4ba810*) m_unk0x2724)->FUN_004ba3b0();
+	sVec3 up = { 0.0f, 1.0f, 0.0f };
+	sVec3 target = { 0.0f, 0.5f, 0.0f };
+	sVec3 eye = { -0.8f, 1.3f, 2.4f };
+	((cUnk0x4ba810*) m_unk0x2724)->FUN_004bb120(&eye, &target, &up);
+}
+
 // FUNCTION: LEGORACERS2 0x464d30
 void cCharBuilder::FUN_00464d30()
 {

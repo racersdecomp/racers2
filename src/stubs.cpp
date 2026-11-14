@@ -1267,3 +1267,15 @@ int g_unk0x5454f8;
 
 // GLOBAL: LEGORACERS2 0x544bf0
 sUnk0x544bf0 g_unk0x544bf0[4];
+
+// STUB: LEGORACERS2 0x4290b0
+int cUnk0x554470::FUN_004290b0(void** p_ptr) { return 0; }
+
+// STUB: LEGORACERS2 0x4ba810
+void cUnk0x4ba810::FUN_004ba810(sUnk0x4ba810Rect p_rect) {}
+
+// STUB: LEGORACERS2 0x4ba3b0
+void cUnk0x4ba810::FUN_004ba3b0() {}
+
+// STUB: LEGORACERS2 0x4bb120
+void cUnk0x4ba810::FUN_004bb120(sVec3* p_eye, sVec3* p_target, sVec3* p_up) {}
