@@ -2,6 +2,7 @@
 
 #include "maths.h"
 #include "unk679e34.h"
+#include "model.h"
 
 #include <float.h>
 #include <math.h>
@@ -563,7 +564,7 @@ void cBonusPeople::VTable0x30()
 		sBonusListener* listener = FUN_0047e360()->m_unk0x7c;
 
 		listener->m_unk0x10 = v;
-		int h = g_unk0x549dfc->FUN_004bdf00(&v);
+		int h = g_renderer->FUN_004bdf00(&v);
 
 		g_unk0x549dfc->m_unk0x80->VTable0x00(2, 0, listener, h);
 	}

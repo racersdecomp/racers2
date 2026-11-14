@@ -172,3 +172,66 @@ int cUnk0x549dfc::FUN_004bdf00(sVec3* p_pos)
 {
 	return 0;
 }
+
+// ---- oil slick unit (0x4888a0) ----
+#include "oilslick.h"
+
+// STUB: LEGORACERS2 0x4c4200
+void FUN_004c4200(sVec3* p_from, sVec3* p_to, sVec3* p_normal)
+{
+}
+
+// STUB: LEGORACERS2 0x4813c0
+cPickup::cPickup(sGeneralMobileDesc* p_desc)
+	: cGeneralMobile(11, p_desc)
+{
+}
+
+cPickup::~cPickup()
+{
+}
+
+// STUB: LEGORACERS2 0x481410
+void cPickup::FUN_004a2f10()
+{
+}
+
+void cPickup::FUN_004a2fe0()
+{
+}
+
+// STUB: LEGORACERS2 0x481470
+int cPickup::VTable0x18(float p_dt)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x481400
+int cPickup::VTable0x50()
+{
+	return 0;
+}
+
+void cPickup::VTable0x54()
+{
+}
+
+// STUB: LEGORACERS2 0x4814b0
+void cPickup::VTable0x58(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x481500
+void cPickup::VTable0x60()
+{
+}
+
+int cOilOwner::VTable0x50()
+{
+	return 0;
+}
+
+sVec3* cOilOwner::VTable0x54()
+{
+	return 0;
+}
