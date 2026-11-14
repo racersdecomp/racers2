@@ -477,6 +477,34 @@ void cCarBuilder::FUN_00402820(sVec3* p_pos, sBrickCell* p_cell)
 	p_pos->m_z = (float) dz * m_cellSize + p_pos->m_z;
 }
 
+// FUNCTION: LEGORACERS2 0x403060
+void cCarBuilder::FUN_00403060(int p_save)
+{
+	cCarBuilderBrick* last = m_car[m_carCount - 1];
+	sVec3 first = *last->FUN_inline_Pos();
+	m_saved.m_version = 0x13;
+	m_saved.m_count = m_carCount;
+	cCarBuilderBrick** car = m_car;
+	sSavedCarBrick* saved = m_saved.m_bricks;
+	for (int i = 0; i < m_carCount; i++, car++, saved++) {
+		cCarBuilderBrick* brick = *car;
+		saved->m_pos = *brick->FUN_inline_Pos();
+		saved->m_pos -= first;
+		saved->m_brick = brick->m_unk0xcc;
+		saved->m_rot = brick->m_unk0xd0;
+	}
+
+	int category;
+	sFileName name = *m_uniqueBricks->FUN_00404830(*(int*) ((char*) &m_saved + m_saved.m_count * 0x14 + 0x1c), &category);
+	m_saved.m_chassis = g_unk0x554470->m_unk0x6c->FUN_0046a200(&name);
+	FUN_004031e0(&m_saved);
+	if (p_save != 0) {
+		cFile file("Game Data\\Car Builder\\saved.ccd", 1, 0);
+		file.Write(&m_saved, 0x2f4);
+		file.FUN_004a22b0();
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4031e0
 void cCarBuilder::FUN_004031e0(sSavedCar* p_car)
 {

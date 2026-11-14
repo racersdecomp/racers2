@@ -86,13 +86,17 @@ struct sBrickInput {
 	unsigned int m_dpad;    // 0x0c bits 1/2 = x -1/+1, 4/8 = z -1/+1
 };
 
+// Chassis lookup, a member object of the game state (0x554470 + 0x6c); the name is a guess.
+class cCarBuilderChassis {
+public:
+	int FUN_0046a200(sFileName* p_name); // 0x46a200: chassis id of a model file
+};
+
 // Hot state of the game that the builder reads (the object at 0x554470). Only the fields the car
 // builder uses are named. The name is a guess.
 struct sCarBuilderGame {
-	char m_unk0x00[0x74];
-	cUniqueBricks* m_unk0x74;   // 0x74 the brick list
-	char m_unk0x78[0xdc];
-	cObject* m_unk0x154[1];     // 0x154 indexed by sound/event number; slot 0x34 is called
+	char m_unk0x00[0x6c];
+	cCarBuilderChassis* m_unk0x6c; // 0x6c
 };
 
 extern sCarBuilderGame* g_unk0x554470;

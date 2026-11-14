@@ -76,3 +76,18 @@ int cUniqueBricks::FUN_004048e0(int p_id)
 {
 	return 0;
 }
+
+// STUB: LEGORACERS2 0x46a200
+int cCarBuilderChassis::FUN_0046a200(sFileName* p_name)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x404830
+sFileName* cUniqueBricks::FUN_00404830(int p_id, int* p_category)
+{
+	return 0;
+}
+
+// GLOBAL: LEGORACERS2 0x554470
+sCarBuilderGame* g_unk0x554470;
