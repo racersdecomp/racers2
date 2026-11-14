@@ -174,3 +174,18 @@ void cCutsceneTarget::FUN_0044a4e0() {}
 
 // STUB: LEGORACERS2 0x44a550
 void cCutsceneTarget::FUN_0044a550(int p_a) {}
+
+// GLOBAL: LEGORACERS2 0x55447c
+cUnk0x55447c* g_unk0x55447c;
+
+// GLOBAL: LEGORACERS2 0x572b58
+float g_unk0x572b58;
+
+// GLOBAL: LEGORACERS2 0x52f2d0
+extern const float g_unk0x52f2d0 = 1.0f;
+
+// STUB: LEGORACERS2 0x43b000
+void cUnk0x55447c::FUN_0043b000(int p_a) {}
+
+// STUB: LEGORACERS2 0x460070
+void cUnk0x554490::FUN_00460070() {}

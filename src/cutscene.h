@@ -51,7 +51,7 @@ public:
 	virtual void VTable0x10();
 	virtual void VTable0x14();
 	virtual void VTable0x18();
-	virtual void VTable0x1c();
+	virtual void VTable0x1c(float p_a);
 	virtual void VTable0x20();
 	virtual void VTable0x24();
 	virtual void VTable0x28();
@@ -109,12 +109,52 @@ public:
 class cUnk0x554490 {
 public:
 	void FUN_0045fad0(float p_a);
+	void FUN_00460070();
 };
+
+// Object at 0x55447c (not decompiled).
+class cUnk0x55447c {
+public:
+	void FUN_0043b000(int p_a);
+};
+
+extern cUnk0x55447c* g_unk0x55447c;
+extern float g_unk0x572b58;
+extern const float g_unk0x5332d8;
+extern const float g_unk0x5332dc;
+extern const float g_unk0x5332e0;
+extern const float g_unk0x5332e4;
+extern const float g_unk0x533338;
+extern const float g_unk0x52f2d0;
+
+// Flag helpers that notify (0x2000000 is set when the flag ends up clear).
+inline void FUN_inline_SetFlagNotify(unsigned int* p_flags, unsigned int p_flag)
+{
+	if ((*p_flags & p_flag) != p_flag) {
+		*p_flags |= p_flag;
+		if (!(*p_flags & p_flag)) {
+			*p_flags |= 0x2000000;
+		}
+	}
+}
+
+inline void FUN_inline_ClearFlagNotify(unsigned int* p_flags, unsigned int p_flag)
+{
+	if (*p_flags & p_flag) {
+		*p_flags &= ~p_flag;
+		if (!(*p_flags & p_flag)) {
+			*p_flags |= 0x2000000;
+		}
+	}
+}
 
 // The inner object of g_unk0x5544a0 (not decompiled).
 class cUnk0x5544a0Inner {
 public:
 	void FUN_00478dd0(int p_a, int p_b);
+
+	char m_unk0x00[0x14];
+	float m_unk0x14; // 0x14
 };
 
 struct sUnk0x5544a0 {
@@ -264,7 +304,7 @@ public:
 	int FUN_0047f6a0(float p_time);
 	void FUN_0047f6e0();
 	void FUN_0047f730();
-	void FUN_0047fa00(cObject* p_object, int p_a);
+	void FUN_0047fa00(cCutsceneTarget* p_target, int p_a);
 	void FUN_0047fb70();
 	void FUN_0047fd10();
 	void FUN_0047fda0();
