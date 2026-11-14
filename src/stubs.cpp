@@ -562,5 +562,8 @@ int cObject::VTable0x14()
 {
 	return 0;
 }
-void cObject::VTable0x18(int p_time) {}
+int cObject::VTable0x18(int p_time)
+{
+	return 0;
+}
 

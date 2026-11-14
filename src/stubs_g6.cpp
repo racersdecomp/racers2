@@ -4,7 +4,7 @@
 #include "stubs_g6.h"
 
 // GLOBAL: LEGORACERS2 0x56fa28
-sShotState g_unk0x56fa28;
+sShotStateData g_unk0x56fa28;
 
 // GLOBAL: LEGORACERS2 0x53e3c0
 sUnk0x53e3c0* g_unk0x53e3c0;
@@ -122,3 +122,59 @@ int FUN_0045fe80(int p_a)
 
 // STUB: LEGORACERS2 0x4b9830
 void FUN_004b9830(int p_a) {}
+
+// STUB: LEGORACERS2 0x4bce10
+cGeneralMobile::cGeneralMobile(cTypeId p_type, sGeneralMobileDesc* p_desc)
+	: cObject(p_type, (sObjectDesc*) p_desc, 0), cMobileBody(this, &p_desc->m_placement)
+{
+}
+
+// STUB: LEGORACERS2 0x4bcea0
+cGeneralMobile::~cGeneralMobile() {}
+
+// STUB: LEGORACERS2 0x4bced0
+void cGeneralMobile::FUN_004a2f10() {}
+
+// STUB: LEGORACERS2 0x4bcef0
+void cGeneralMobile::FUN_004a2fe0() {}
+
+// STUB: LEGORACERS2 0x4bcf10
+int cGeneralMobile::VTable0x20()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4bcf20
+int cGeneralMobile::VTable0x24()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4bcf30
+void cGeneralMobile::VTable0x4c(int p_a) {}
+
+// STUB: LEGORACERS2 0x4a6070
+cMobileBody::cMobileBody(cObject* p_owner, sPlacementDesc* p_desc) {}
+
+#include "pickup.h"
+
+// STUB: LEGORACERS2 0x473b10
+cPickup::~cPickup() {}
+
+// STUB: LEGORACERS2 0x451be0
+void cPickup::FUN_004a2fe0() {}
+
+// STUB: LEGORACERS2 0x4ba130
+void cPickup::VTable0x54() {}
+
+// STUB: LEGORACERS2 0x490170
+void cPickupManager::FUN_00490170(cObject* p_pickup, int p_a) {}
+
+// STUB: LEGORACERS2 0x4901b0
+void cPickupManager::FUN_004901b0(cObject* p_pickup, int p_a) {}
+
+// STUB: LEGORACERS2 0x490210
+void cPickupManager::FUN_00490210(cObject* p_pickup, int p_a) {}
+
+// STUB: LEGORACERS2 0x490250
+void cPickupManager::FUN_00490250(cObject* p_pickup, int p_a) {}

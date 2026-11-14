@@ -38,7 +38,7 @@ sEventDesc* sEventDesc::FUN_00480440()
 
 // FUNCTION: LEGORACERS2 0x480480
 cEvent0x53336c::cEvent0x53336c(sEventDesc* p_desc)
-	: cEvent(1, p_desc), m_shot(g_unk0x56fa28), m_unk0x6c(p_desc->m_unk0x14), m_unk0x70(p_desc->m_unk0x18),
+	: cEvent(1, p_desc), m_shot(), m_unk0x6c(p_desc->m_unk0x14), m_unk0x70(p_desc->m_unk0x18),
 	  m_unk0x74(0), m_unk0x78(0)
 {
 	m_shot.m_kind = p_desc->m_unk0x08;

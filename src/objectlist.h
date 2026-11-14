@@ -35,7 +35,7 @@ public:
 	virtual void VTable0x0c();                   // vtable+0x0c
 	virtual void FUN_004a2f10();                 // vtable+0x10
 	virtual int VTable0x14();                    // vtable+0x14
-	virtual void VTable0x18(int p_time);         // vtable+0x18
+	virtual int VTable0x18(int p_time);          // vtable+0x18 (the argument is a float dt in subclasses that use it)
 	virtual void FUN_004a2fe0();                 // vtable+0x1c
 	// Slots 0x20 - 0x4c of the original vtable. Placeholder bodies (inline so that no stub file
 	// needs them); 0x30 is 0x4aa790 and 0x48 is 0x4a30e0 in the original, the rest are shared

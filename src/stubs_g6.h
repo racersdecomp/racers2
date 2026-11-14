@@ -15,7 +15,7 @@
 // Camera state copied by cCinematicCamera::FUN_0045bcc0, 0x5c bytes; it is also the state of a shot
 // event (cEvent0x53336c::m_shot). The first dword is the shot kind (1 - 9 = the "$shot" tokens).
 // SIZE 0x5c
-struct sShotState {
+struct sShotStateData {
 	int m_kind;      // 0x00
 	int m_unk0x04;   // 0x04
 	int m_unk0x08;   // 0x08
@@ -46,7 +46,13 @@ struct sFlagBits {
 };
 
 // The default shot state, copied into every shot event.
-extern sShotState g_unk0x56fa28;
+extern sShotStateData g_unk0x56fa28;
+
+// The constructor copies the default (a rep movsd of 0x17 dwords).
+// SIZE 0x5c
+struct sShotState : public sShotStateData {
+	sShotState() { *(sShotStateData*) this = g_unk0x56fa28; }
+};
 
 // The camera used by cinematics (accessor 0x45ba20).
 class cCinematicCamera {
@@ -223,5 +229,61 @@ extern sUnk0x55449c* g_unk0x55449c;
 
 int FUN_0045fe80(int p_a);
 void FUN_004b9830(int p_a);
+
+// ---------------------------------------------------------------------------
+// cGeneralMobile (0x4bcd90, decompiled in another worker's generalmobile.h; provisional here)
+// ---------------------------------------------------------------------------
+
+// The physical part of a cGeneralMobile, at +0x58 (constructor 0x4a6070).
+class cMobileBody {
+public:
+	cMobileBody(cObject* p_owner, sPlacementDesc* p_desc);
+	virtual void FUN_0042f210() = 0;
+	virtual void FUN_0042f230() = 0;
+	virtual int FUN_00403920() = 0;
+	virtual void FUN_004a6460() = 0;
+	virtual void FUN_00403930(int) = 0;
+	virtual sVec3* FUN_0042f2b0() = 0;
+	virtual sQuat* FUN_0042f2d0() = 0;
+	virtual void FUN_0042f2f0() = 0;
+	virtual void FUN_0042f310() = 0;
+	virtual void FUN_0042f350() = 0;
+	virtual void FUN_00496120() = 0;
+	virtual void FUN_00433480() = 0;
+	virtual void FUN_00433490() = 0;
+	virtual int FUN_00403900(int) = 0;
+	virtual void FUN_00403930b(int) = 0;
+	virtual void FUN_004038e0(int, int) = 0;
+	virtual void FUN_0042f190() = 0;
+	virtual void FUN_0042f1d0() = 0;
+	virtual ~cMobileBody() {}
+	virtual void FUN_0042f240() = 0;
+
+	cObject* m_owner;             // 0x04
+	int m_unk0x08;                // 0x08
+	char m_unk0x0c[0x128 - 0x0c]; // 0x0c
+};
+
+// Description of a cGeneralMobile. SIZE 0xf0
+struct sGeneralMobileDesc : public sObjectDesc {
+	char m_unk0x60[0x6c - 0x60]; // 0x60
+	sFileName m_model;           // 0x6c
+	unsigned int m_mobileFlags;  // 0xec
+};
+
+// Moving scenery object. SIZE 0x180
+// VTABLE: LEGORACERS2 0x5362b4 cObject
+// VTABLE: LEGORACERS2 0x536264 cMobileBody
+class cGeneralMobile : public cObject, public cMobileBody {
+public:
+	cGeneralMobile(cTypeId p_type, sGeneralMobileDesc* p_desc);
+	virtual ~cGeneralMobile();
+
+	void FUN_004a2f10();
+	void FUN_004a2fe0();
+	int VTable0x20();
+	int VTable0x24();
+	void VTable0x4c(int p_a);
+};
 
 #endif // STUBS_G6_H
