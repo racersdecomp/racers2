@@ -134,11 +134,39 @@ public:
 // Buffer allocated by cEvent0x53336c::FUN_004807d0 (0x30 bytes).
 class cEventBuffer {
 public:
+	cEventBuffer() : m_unk0x10(0) {}
+	~cEventBuffer() {}
+
 	cEventBuffer* FUN_0045dc40(int p_a);
 
 	char m_unk0x00[0x10];
 	int m_unk0x10; // 0x10
 	char m_unk0x14[0x30 - 0x14];
+};
+
+// The camera target of a shot: a cUnk0x54 (vtable 0x531c3c) whose slot 0x48 is the scalar deleting
+// destructor.
+class cShotTarget {
+public:
+	virtual void VTable0x00() = 0;
+	virtual void VTable0x04() = 0;
+	virtual void VTable0x08() = 0;
+	virtual void VTable0x0c() = 0;
+	virtual void VTable0x10() = 0;
+	virtual void VTable0x14() = 0;
+	virtual void VTable0x18() = 0;
+	virtual void VTable0x1c() = 0;
+	virtual void VTable0x20() = 0;
+	virtual void VTable0x24() = 0;
+	virtual void VTable0x28() = 0;
+	virtual void VTable0x2c() = 0;
+	virtual void VTable0x30() = 0;
+	virtual void VTable0x34() = 0;
+	virtual void VTable0x38() = 0;
+	virtual void VTable0x3c() = 0;
+	virtual void VTable0x40() = 0;
+	virtual void VTable0x44() = 0;
+	virtual ~cShotTarget() {}
 };
 
 // Objects reached through the globals 0x55448c, 0x679b70, 0x554490, 0x5544a0 and 0x55449c.

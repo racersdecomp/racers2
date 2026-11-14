@@ -13,7 +13,7 @@
 // Description of an event as built by the parser: the owning list, the time, then fields that
 // depend on the type. SIZE 0x4c
 struct sEventDesc {
-	void FUN_00480440(); // reset to the defaults of a shot event
+	sEventDesc* FUN_00480440(); // reset to the defaults of a shot event
 
 	cEventList* m_list; // 0x00
 	float m_time;       // 0x04
@@ -22,12 +22,12 @@ struct sEventDesc {
 	int m_unk0x10;      // 0x10
 	int m_unk0x14;      // 0x14
 	int m_unk0x18;      // 0x18
-	int m_unk0x1c;      // 0x1c
+	float m_unk0x1c;    // 0x1c
 	int m_unk0x20;      // 0x20
 	sVec3 m_unk0x24;    // 0x24
 	sVec3 m_unk0x30;    // 0x30
 	sVec3 m_unk0x3c;    // 0x3c
-	int m_unk0x48;      // 0x48
+	float m_unk0x48;    // 0x48
 };
 
 // Base of the events, vtable 0x53335c (slot 0 is pure).
@@ -72,8 +72,8 @@ public:
 	cEventBuffer* FUN_004807d0(int p_a);
 
 	sShotState m_shot; // 0x10
-	int m_unk0x6c;     // 0x6c
-	int m_unk0x70;     // 0x70
+	unsigned int m_unk0x6c; // 0x6c
+	unsigned int m_unk0x70; // 0x70
 	int m_unk0x74;     // 0x74
 	int m_unk0x78;     // 0x78
 };
