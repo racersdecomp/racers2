@@ -1,0 +1,412 @@
+#ifndef MODEL_H
+#define MODEL_H
+
+// Models (.MD2 files, magic "MDL2") and the model cache. Compilation unit 0x4a7230 - 0x4a9840:
+// this file holds 0x4a7230 - 0x4a7d40; modelresource.cpp/.h (another worker) holds the tail from
+// 0x4a8e70. The class layouts below mirror modelresource.h (same names) plus what this part of the
+// unit shows; the two headers should be merged into one.
+
+#include "file.h"
+#include "objectlist.h"
+#include "stubs.h"
+#include "cameraview.h"
+#include "unk679e34.h" // FUN_004b9890 frees the collision data
+
+class cModel;
+struct sModelMesh;
+
+// Vertex / index buffer of a mesh (renderer objects, only reached through their vtables). Slot 0
+// is called on both when a mesh is destroyed (release?).
+class cUnk0xVertexBuffer {
+public:
+	virtual void VTable0x00() = 0;
+};
+
+class cUnk0xIndexBuffer {
+public:
+	virtual void VTable0x00() = 0;
+};
+
+// Mesh renderer: g_unk0x549dfc->m_unk0x7c / m_unk0x80.
+class cUnk0x549dfcSub {
+public:
+	virtual void VTable0x00(int p_a, cUnk0x48* p_inst, sModelMesh* p_mesh, int p_d) = 0;
+};
+
+// Material returned by the renderer's FUN_004c06d0. The name is a guess.
+struct sUnk0x4c06d0 {
+	char m_unk0x00[0x44];
+	float m_unk0x44; // 0x44 opacity
+	int m_unk0x48;   // 0x48 nonzero = blended
+};
+
+// The renderer object g_unk0x549dfc, as far as this unit uses it. Its class is not decompiled
+// yet (stubs.h has a placeholder cUnk0x549dfc without virtual functions).
+class cUnk0x549dfcView {
+public:
+	virtual void VTable0x00() = 0;
+	virtual void VTable0x04() = 0;
+	virtual void VTable0x08() = 0;
+	virtual void VTable0x0c() = 0;
+	virtual void VTable0x10() = 0;
+	virtual void VTable0x14() = 0;
+	virtual void VTable0x18() = 0;
+	virtual void VTable0x1c() = 0;
+	virtual void VTable0x20() = 0;
+	virtual void VTable0x24() = 0;
+	virtual void VTable0x28() = 0;
+	virtual void VTable0x2c(sQuat* p_rot, sVec3* p_pos) = 0; // set the world transform
+	virtual void VTable0x30() = 0;
+	virtual void VTable0x34() = 0;
+	virtual void VTable0x38() = 0;
+	virtual void VTable0x3c(sVec3* p_pos, float p_radius, int p_unk, int* p_result) = 0;
+	virtual void VTable0x40() = 0;
+	virtual void VTable0x44() = 0;
+	virtual void VTable0x48() = 0;
+	virtual void VTable0x4c(sModelMesh* p_mesh) = 0; // draw a mesh
+	virtual void VTable0x50() = 0;
+	virtual void VTable0x54() = 0;
+	virtual void VTable0x58() = 0;
+	virtual void VTable0x5c() = 0;
+	virtual void VTable0x60() = 0;
+	virtual void VTable0x64() = 0;
+	virtual void VTable0x68() = 0;
+	virtual void VTable0x6c() = 0;
+	virtual void VTable0x70() = 0;
+	virtual void VTable0x74() = 0;
+	virtual void VTable0x78() = 0;
+	virtual void VTable0x7c() = 0;
+	virtual void VTable0x80(sModelMesh* p_mesh) = 0; // apply the mesh's layers
+	virtual void VTable0x84() = 0;
+	virtual void VTable0x88() = 0;
+	virtual void VTable0x8c() = 0;
+	virtual void VTable0x90() = 0;
+	virtual void VTable0x94() = 0;
+	virtual void VTable0x98() = 0;
+	virtual void VTable0x9c() = 0;
+	virtual void VTable0xa0() = 0;
+	virtual void VTable0xa4() = 0;
+	virtual void VTable0xa8() = 0;
+	virtual void VTable0xac() = 0;
+	virtual void VTable0xb0() = 0;
+	virtual void VTable0xb4() = 0;
+	virtual void VTable0xb8() = 0;
+	virtual void VTable0xbc() = 0;
+	virtual void VTable0xc0() = 0;
+	virtual void VTable0xc4() = 0;
+	virtual void VTable0xc8() = 0;
+	virtual void VTable0xcc() = 0;
+	virtual void VTable0xd0() = 0;
+	virtual void VTable0xd4() = 0;
+	virtual void VTable0xd8() = 0;
+	virtual void VTable0xdc() = 0;
+	virtual void VTable0xe0() = 0;
+	virtual void VTable0xe4() = 0;
+	virtual void VTable0xe8() = 0;
+	virtual void VTable0xec() = 0;
+	virtual void VTable0xf0() = 0;
+	virtual void VTable0xf4() = 0;
+	virtual void VTable0xf8() = 0;
+	virtual void VTable0xfc() = 0;
+	virtual void VTable0x100() = 0;
+	virtual void VTable0x104() = 0;
+	virtual void VTable0x108() = 0;
+	virtual void VTable0x10c() = 0;
+	virtual void VTable0x110() = 0;
+	virtual void VTable0x114() = 0;
+	virtual void VTable0x118() = 0;
+	virtual void VTable0x11c() = 0;
+	virtual void VTable0x120() = 0;
+	virtual void VTable0x124() = 0;
+	virtual void VTable0x128() = 0;
+	virtual void VTable0x12c() = 0;
+	virtual void VTable0x130() = 0;
+	virtual void VTable0x134() = 0;
+	virtual void VTable0x138() = 0;
+	virtual void VTable0x13c() = 0;
+	virtual void VTable0x140() = 0;
+	virtual void VTable0x144() = 0;
+	virtual void VTable0x148() = 0;
+	virtual void VTable0x14c() = 0;
+	virtual void VTable0x150() = 0;
+	virtual void VTable0x154() = 0;
+	virtual void VTable0x158() = 0;
+	virtual void VTable0x15c() = 0;
+	virtual void VTable0x160(cModel* p_model) = 0; // forget a model that is being destroyed
+
+	int FUN_004bdf00(sVec3* p_pos);
+	int FUN_004bdf30(float p_dist);
+	sUnk0x4c06d0* FUN_004c06d0(int p_id);
+	void FUN_004c14f0(int p_flag);
+
+	char m_unk0x04[0x78];       // 0x04
+	cUnk0x549dfcSub* m_unk0x7c; // 0x7c
+	cUnk0x549dfcSub* m_unk0x80; // 0x80
+	char m_unk0x84[0x448];      // 0x84
+	cUnk0x48* m_unk0x4cc;       // 0x4cc instance being drawn
+};
+
+inline cUnk0x549dfcView* FUN_inline_Renderer()
+{
+	return (cUnk0x549dfcView*) g_unk0x549dfc;
+}
+
+// cFrustum and the camera at g_unk0x679ef0: cameraview.h.
+
+// Texture part of sUnk0x08 (copied as one dword). The name is a guess.
+// SIZE 0x04
+struct sUnk0x04 {
+	short m_unk0x00;         // 0x00 texture
+	unsigned char m_unk0x02; // 0x02
+	unsigned char m_unk0x03; // 0x03
+};
+
+// 8 bytes; render state of a mesh layer. The name is a guess. Copies are member-wise (int, then
+// the 4-byte sUnk0x04), so it has a user-defined operator=.
+// SIZE 0x08
+struct sUnk0x08 {
+	sUnk0x08() : m_unk0x00(-1)
+	{
+		m_unk0x04.m_unk0x00 = -1;
+		m_unk0x04.m_unk0x02 = 0xf;
+		m_unk0x04.m_unk0x03 = 3;
+	}
+
+	sUnk0x08& operator=(const sUnk0x08& p_other)
+	{
+		m_unk0x00 = p_other.m_unk0x00;
+		m_unk0x04 = p_other.m_unk0x04;
+		return *this;
+	}
+
+	int m_unk0x00;      // 0x00 layer id (bit index in sModelMeshLayers::m_mask)
+	sUnk0x04 m_unk0x04; // 0x04
+};
+
+// The layer part of a mesh (0x14 - 0x3c of sModelMesh). The name is a guess.
+// SIZE 0x28
+struct sModelMeshLayers {
+	sModelMeshLayers() : m_mask(0), m_count(0), m_unk0x06(0), m_unk0x07(1) {}
+
+	void FUN_inline_Add(const sUnk0x08& p_layer)
+	{
+		if (m_count < 4) {
+			m_layers[m_count++] = p_layer;
+			m_mask |= 1 << p_layer.m_unk0x00;
+		}
+	}
+
+	unsigned int m_mask;     // 0x00
+	short m_count;           // 0x04 number of used m_layers entries
+	unsigned char m_unk0x06; // 0x06
+	unsigned char m_unk0x07; // 0x07
+	sUnk0x08 m_layers[4];    // 0x08
+};
+
+struct sModelMeshFlags {
+	unsigned short m_unk0 : 8;
+	unsigned short m_hidden : 1; // set while drawing a model whose centre is outside the frustum
+};
+
+// SIZE 0x3c
+struct sModelMesh {
+	~sModelMesh();
+
+	sUnk0x08* FUN_inline_FindLayer(int p_id)
+	{
+		for (short i = 0; i < m_layers.m_count; i++) {
+			if (m_layers.m_layers[i].m_unk0x00 == p_id) {
+				return &m_layers.m_layers[i];
+			}
+		}
+
+		return 0;
+	}
+
+	short m_unk0x00;               // 0x00
+	short m_unk0x02;               // 0x02
+	short m_unk0x04;               // 0x04 material
+	sModelMeshFlags m_unk0x06;     // 0x06
+	void* m_unk0x08;               // 0x08
+	cUnk0xVertexBuffer* m_unk0x0c; // 0x0c
+	cUnk0xIndexBuffer* m_unk0x10;  // 0x10
+	sModelMeshLayers m_layers;     // 0x14
+};
+
+// SIZE 0x14
+struct sModelGroup {
+	void FUN_004a7c60();
+
+	int m_unk0x00;        // 0x00
+	int m_unk0x04;        // 0x04
+	int m_numMeshes;      // 0x08
+	sVec3* m_unk0x0c;     // 0x0c per-mesh offsets
+	sModelMesh* m_meshes; // 0x10
+};
+
+// Bounding box: the 8 corners, their centre and radius. The name is a guess.
+// SIZE 0x74
+struct sModelBounds {
+	sVec3 m_corners[8]; // 0x00
+	int m_unk0x60;      // 0x60
+	sVec3 m_centre;     // 0x64
+	float m_radius;     // 0x70
+};
+
+// Skin of a model (the "SKN0" chunk), 0x20 bytes. The name is a guess.
+class cUnk0x4e7f10 {
+public:
+	cUnk0x4e7f10(cModel* p_model, cFile* p_file);
+	~cUnk0x4e7f10();
+
+	char m_unk0x00[0x20]; // 0x00
+};
+
+// Two lists of resource ids sharing one allocation ("Model resources").
+// SIZE 0x08
+struct sModelResources {
+	sModelResources() : m_ids(0), m_count0(0), m_count1(0) {}
+
+	void FUN_004a9750();
+	void FUN_004a9770();
+
+	short* m_ids;   // 0x00
+	short m_count0; // 0x04
+	short m_count1; // 0x06
+};
+
+// The instance of a model in the world (cObject::m_unk0x48), as far as this unit uses it. Its
+// class (cUnk0x48 in stubs.h) is not decompiled yet.
+class cUnk0x48Sub {
+public:
+	virtual void VTable0x00() = 0;
+	virtual void VTable0x04() = 0;
+	virtual void VTable0x08() = 0;
+	virtual void VTable0x0c() = 0;
+	virtual void VTable0x10() = 0;
+	virtual void VTable0x14() = 0;
+	virtual void VTable0x18() = 0;
+	virtual void VTable0x1c() = 0;
+	virtual void VTable0x20() = 0;
+	virtual void VTable0x24() = 0;
+	virtual void VTable0x28() = 0;
+	virtual void VTable0x2c() = 0;
+};
+
+struct sUnk0x48Flags {
+	unsigned int m_unk0 : 3;
+	unsigned int m_visible : 1; // 0x08
+	unsigned int m_unk4 : 1;    // 0x10
+};
+
+class cUnk0x48View {
+public:
+	sVec3* FUN_004a9d20();
+
+	sVec3 FUN_inline_Offset(const sVec3* p_offset)
+	{
+		sVec3 result;
+		result.m_x = m_pos.m_x + p_offset->m_x;
+		result.m_y = p_offset->m_y + m_pos.m_y;
+		result.m_z = p_offset->m_z + m_pos.m_z;
+		return result;
+	}
+
+	int m_unk0x00;             // 0x00
+	cUnk0x48Sub* m_unk0x04;    // 0x04
+	cModel* m_model;           // 0x08
+	char m_unk0x0c[0x80];      // 0x0c
+	sQuat m_rot;               // 0x8c
+	sVec3 m_pos;               // 0x9c
+	int m_unk0xa8;             // 0xa8 material override, -1 = none
+	sUnk0x08 m_unk0xac;        // 0xac layer override, m_unk0x00 == -1 = none
+	sUnk0x48Flags m_unk0xb4;   // 0xb4
+	float m_unk0xb8;           // 0xb8
+	float m_unk0xbc;           // 0xbc distance to the camera?
+	int m_unk0xc0;             // 0xc0 opacity (float), 0 = opaque
+	char m_unk0xc4[0x0c];      // 0xc4
+	int m_unk0xd0;             // 0xd0
+	int m_unk0xd4;             // 0xd4
+};
+
+// SIZE 0x48
+class cModel {
+public:
+	cModel()
+		: m_magic(0x324c444d), m_unk0x04(0), m_radius(0), m_groups(0), m_unk0x10(0), m_bounds(0), m_unk0x18(0),
+		  m_unk0x1c(0), m_numGroups(0), m_unk0x24(1), m_shadow(0), m_unk0x40(0), m_unk0x44(0)
+	{
+	}
+	~cModel();
+
+	void FUN_004a7250(cUnk0x48* p_inst);
+	void FUN_004a7510(cUnk0x48* p_inst);
+	void FUN_004a7d00(cUnk0x4fa8f0* p_data, unsigned int p_size);
+	static cModel* FUN_004a7d40(const char* p_name, int p_collision, int p_unique, int p_unk);
+	int FUN_004a80c0(cFile* p_file, int p_tag, unsigned int p_size);
+	void FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p_unk);
+	void FUN_004a9020();
+	void FUN_004a9630(int p_a, int p_b, int p_c);
+	void FUN_004c6e80(cFile* p_file, int p_tag, unsigned int p_size); // "SHA0" chunk, shadow unit
+
+	int m_magic;                 // 0x00 "MDL2"
+	int m_unk0x04;               // 0x04
+	float m_radius;              // 0x08
+	sModelGroup* m_groups;       // 0x0c
+	sModelGroup* m_unk0x10;      // 0x10 replaces m_groups when drawing translucent
+	sModelBounds* m_bounds;      // 0x14
+	cUnk0x4e7f10* m_unk0x18;     // 0x18
+	int m_unk0x1c;               // 0x1c
+	int m_numGroups;             // 0x20
+	int m_unk0x24;               // 0x24
+	void* m_shadow;              // 0x28
+	sModelResources m_resources; // 0x2c
+	int m_unk0x34;               // 0x34
+	int m_unk0x38;               // 0x38
+	int m_unk0x3c;               // 0x3c
+	cUnk0x4fa8f0* m_unk0x40;     // 0x40 collision data
+	unsigned int m_unk0x44;      // 0x44 collision data size
+};
+
+// One loaded model and the name it was loaded under.
+// SIZE 0x88
+struct sModelCacheEntry {
+	int FUN_004a7900(const char* p_name);
+	void FUN_004a79a0(cModel* p_model, const char* p_name);
+
+	void FUN_inline_Clear()
+	{
+		m_model = 0;
+		m_refCount = 0;
+	}
+
+	cModel* m_model;         // 0x00
+	char m_name[0x80];       // 0x04
+	unsigned int m_refCount; // 0x84
+};
+
+// Cache of loaded models, shared by name and reference counted. The name is a guess.
+class cModelCache {
+public:
+	cModelCache()
+	{
+		m_count = 0;
+		for (int i = 0; i < 0x200; i++) {
+			m_entries[i].m_model = 0;
+			m_entries[i].m_refCount = 0;
+		}
+	}
+
+	cModel* FUN_004a79e0(const char* p_name);
+	void FUN_004a7a30(cModel* p_model, const char* p_name);
+	int FUN_004a7a70(cModel* p_model);
+	void FUN_004a7b20(cModel* p_model);
+
+	unsigned int m_count;              // 0x00
+	sModelCacheEntry m_entries[0x200]; // 0x04
+};
+
+extern cModelCache g_modelCache;
+
+
+#endif // MODEL_H

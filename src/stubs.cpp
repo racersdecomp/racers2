@@ -13,6 +13,7 @@
 #include "file.h"
 #include "generalstatic.h"
 #include "localisation.h"
+#include "model.h"
 #include "objectfactory.h"
 #include "objectlist.h"
 #include "overlay.h"
@@ -21,6 +22,7 @@
 #include "rendergroupcache.h"
 #include "renderstate.h"
 #include "unk679e34.h"
+#include "worldproperties.h"
 #include "stubs.h"
 
 #include <streams.h>
@@ -52,6 +54,9 @@
 
 // LIBRARY: LEGORACERS2 0x524eb0
 // __strcmpi
+
+// LIBRARY: LEGORACERS2 0x524f80
+// __strnicmp
 
 // GLOBAL: LEGORACERS2 0x53ef20
 extern const char g_unk0x53ef20[] = "Saved Games";
@@ -448,6 +453,11 @@ CPosPassThru::CPosPassThru(const TCHAR* pName, LPUNKNOWN pUnk, HRESULT* phr, IPi
 {
 }
 
+// STUB: LEGORACERS2 0x4a6020
+void FUN_004a6020(float p_gravity)
+{
+}
+
 // STUB: LEGORACERS2 0x4a6190
 void FUN_004a6190()
 {
@@ -463,9 +473,46 @@ void cUnk0x54::FUN_004a6c30(int p_flag)
 {
 }
 
+// STUB: LEGORACERS2 0x4a80c0
+int cModel::FUN_004a80c0(cFile* p_file, int p_tag, unsigned int p_size)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4a8140
+void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p_unk)
+{
+}
+
+// STUB: LEGORACERS2 0x4a9020
+void cModel::FUN_004a9020()
+{
+}
+
+// STUB: LEGORACERS2 0x4a9630
+void cModel::FUN_004a9630(int p_a, int p_b, int p_c)
+{
+}
+
+// STUB: LEGORACERS2 0x4a9750
+void sModelResources::FUN_004a9750()
+{
+}
+
+// STUB: LEGORACERS2 0x4a9770
+void sModelResources::FUN_004a9770()
+{
+}
+
 // STUB: LEGORACERS2 0x4a9880
 void cUnk0x48::FUN_004a9880()
 {
+}
+
+// STUB: LEGORACERS2 0x4a9d20
+sVec3* cUnk0x48View::FUN_004a9d20()
+{
+	return 0;
 }
 
 // STUB: LEGORACERS2 0x4a9d90
@@ -531,6 +578,12 @@ void FUN_004b95e0()
 {
 }
 
+// STUB: LEGORACERS2 0x4ba370
+float sUnk0x679ef0::FUN_004ba370(const sVec3* p_pos)
+{
+	return 0;
+}
+
 // STUB: LEGORACERS2 0x4bb850
 void cUnk0x679f88::FUN_004bb850()
 {
@@ -552,8 +605,31 @@ void cUnk0x549dfcRenderGroupView::FUN_004bda20(sRenderGroupEntry* p_entry)
 {
 }
 
+// STUB: LEGORACERS2 0x4bdf00
+int cUnk0x549dfcView::FUN_004bdf00(sVec3* p_pos)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4bdf30
+int cUnk0x549dfcView::FUN_004bdf30(float p_dist)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4c06d0
+sUnk0x4c06d0* cUnk0x549dfcView::FUN_004c06d0(int p_id)
+{
+	return 0;
+}
+
 // STUB: LEGORACERS2 0x4c0910
 void cUnk0x549dfc::FUN_004c0910()
+{
+}
+
+// STUB: LEGORACERS2 0x4c14f0
+void cUnk0x549dfcView::FUN_004c14f0(int p_flag)
 {
 }
 
@@ -601,6 +677,11 @@ const wchar_t* cUnk0x679b74::FUN_004c5100(int p_glyph)
 int cUnk0x679b74::FUN_004c5110(const wchar_t* p_text, int* p_length, wchar_t** p_out)
 {
 	return 0;
+}
+
+// STUB: LEGORACERS2 0x4c6e80
+void cModel::FUN_004c6e80(cFile* p_file, int p_tag, unsigned int p_size)
+{
 }
 
 // STUB: LEGORACERS2 0x4d78b0
@@ -661,6 +742,16 @@ int cMaterialList::FUN_004e1c80(int p_type)
 
 // STUB: LEGORACERS2 0x4e67c0
 void cObjectList::FUN_004e67c0(float p_time)
+{
+}
+
+// STUB: LEGORACERS2 0x4e7f10
+cUnk0x4e7f10::cUnk0x4e7f10(cModel* p_model, cFile* p_file)
+{
+}
+
+// STUB: LEGORACERS2 0x4e8030
+cUnk0x4e7f10::~cUnk0x4e7f10()
 {
 }
 
