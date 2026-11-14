@@ -446,10 +446,9 @@ void cNetSession::FUN_00494ae0()
 void cNetSession::FUN_00494b20()
 {
 	int index = FUN_inline_FindPlayer(g_unk0x549fbc->VTable0x60());
-	sNetPlayer* player = &m_players[index];
-	player->m_unk0x30 = g_netSettings->m_unk0x370;
-	*(sNetBlob*) &player->m_unk0x40 = g_netSettings->m_blob;
-	player->m_name = g_netProfile->m_name;
+	m_players[index].m_unk0x30 = g_netSettings->m_unk0x370;
+	*(sNetBlob*) &m_players[index].m_unk0x40 = g_netSettings->m_blob;
+	m_players[index].m_name = g_netProfile->m_name;
 	if (m_mode == 1) {
 		m_unk0x27f0 = g_netSettings->m_unk0x08;
 		m_unk0x27f8 = g_netSettings->m_unk0x10;
@@ -468,7 +467,7 @@ void cNetSession::FUN_00494b20()
 		}
 	}
 
-	player->m_flags = 7;
+	m_players[index].m_flags = 7;
 }
 
 // FUNCTION: LEGORACERS2 0x494cd0
