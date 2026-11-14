@@ -81,13 +81,19 @@ int cFxBurst::VTable0x04()
 {
 	m_time = m_time + 1.0f;
 	if (m_time >= m_duration) {
-		cFxBurst::VTable0x14();
+		sUnk0x67a318Node** freeNode = m_nodes;
+		for (int j = 0; j < m_count; j++, freeNode++) {
+			g_unk0x67a318.FUN_004bd590(*freeNode);
+			*freeNode = 0;
+		}
+
+		m_count = 0;
 		return 0;
 	}
 
 	for (int i = 0; i < m_count; i++) {
 		sUnk0x67a318Node* node = m_nodes[i];
-		node->m_unk0x10.m_x = node->m_unk0x10.m_x + node->m_unk0x00.m_x;
+		node->m_unk0x10.m_x += node->m_unk0x00.m_x;
 		node->m_unk0x10.m_y = node->m_unk0x00.m_y + node->m_unk0x10.m_y;
 		node->m_unk0x10.m_z = node->m_unk0x00.m_z + node->m_unk0x10.m_z;
 		node = m_nodes[i];
@@ -95,7 +101,10 @@ int cFxBurst::VTable0x04()
 		node->m_unk0x00.m_y = node->m_unk0x00.m_y * 0.99f;
 		node->m_unk0x00.m_z = node->m_unk0x00.m_z * 0.99f;
 		node = m_nodes[i];
-		node->m_unk0x00.m_y = node->m_unk0x00.m_y - 0.0005f;
+		float y = node->m_unk0x00.m_y - 0.0005f;
+		*(volatile int*) &node->m_unk0x00.m_x = *(volatile int*) &node->m_unk0x00.m_x;
+		*(volatile int*) &node->m_unk0x00.m_z = *(volatile int*) &node->m_unk0x00.m_z;
+		node->m_unk0x00.m_y = y;
 	}
 
 	m_phase = m_phaseStep + m_phase;

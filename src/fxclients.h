@@ -19,6 +19,15 @@ struct sFxTex {
 	float m_v1;
 };
 
+// A vector with a constructor (sVec3 is an aggregate).
+struct sFxVec3 {
+	sFxVec3(float p_x, float p_y, float p_z) : m_x(p_x), m_y(p_y), m_z(p_z) {}
+
+	float m_x;
+	float m_y;
+	float m_z;
+};
+
 // Common base of the clients in this unit. 0x4718c0 is slot 4 of every vtable here.
 class cFxClient {
 public:
