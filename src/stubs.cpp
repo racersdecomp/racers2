@@ -957,15 +957,8 @@ void cUnk0x245e8::FUN_004dd240(int p_value)
 {
 }
 
-// Display copy of the material lookup (the model code sees the same function as
-// cUnk0x549dfcView::FUN_004c06d0); not annotated to avoid a second match for 0x4c06d0.
-sDisplayMaterial* cDisplay::FUN_004c06d0(int p_index)
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x4fb7f0
-void sDisplayMaterial::FUN_004fb7f0(D3DMATERIAL8* p_out)
+void sUnk0x4c06d0::FUN_004fb7f0(void* p_out)
 {
 }
 

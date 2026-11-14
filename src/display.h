@@ -78,14 +78,6 @@ struct sTextureRef {
 	unsigned char m_flags;         // 0x06
 };
 
-// Material returned by cDisplay::FUN_004c06d0 (see sUnk0x4c06d0 in model.h).
-struct sDisplayMaterial {
-	void FUN_004fb7f0(D3DMATERIAL8* p_out);
-
-	char m_unk0x00[0x48];
-	int m_unk0x48;
-};
-
 // One of nine slots at cDisplay+0xc70a4, set by VTable0x168.
 // SIZE 0x44
 struct sMatrixSlot {
@@ -236,7 +228,7 @@ public:
 	virtual cTexture* GetTexture(int p_index);                          // 0x114: 0x4ac040
 	virtual void VTable0x118();                                         // 0x118: 0x4ea460
 	virtual void VTable0x11c();                                         // 0x11c: 0x4db900
-	virtual void VTable0x120(sTextureRef*, int);                                         // 0x120: 0x4dfd10
+	virtual int VTable0x120(sTextureRef*, int);                                         // 0x120: 0x4dfd10
 	virtual void VTable0x124(int);                                      // 0x124: 0x4e0560
 	virtual float GetUnk0xc7a2c();                                      // 0x128: 0x4ac060
 	virtual void SetUnk0xc7a2c(float p_value);                          // 0x12c: 0x4ac070
@@ -281,7 +273,6 @@ public:
 	void FUN_004bf6e0();
 	void FUN_004d9160(cTexture* p_texture);
 	void FUN_004db9c0();
-	sDisplayMaterial* FUN_004c06d0(int p_index);
 	void FUN_004dd0b0(int p_index);
 	float FUN_004ddb30(float p_a, float p_b);
 	unsigned char* FUN_004df720();

@@ -69,6 +69,8 @@ public:
 
 // Material returned by the renderer's FUN_004c06d0. The name is a guess.
 struct sUnk0x4c06d0 {
+	void FUN_004fb7f0(void* p_out); // copies the material into a D3DMATERIAL8
+
 	char m_unk0x00[0x44];
 	float m_unk0x44; // 0x44 opacity
 	int m_unk0x48;   // 0x48 nonzero = blended

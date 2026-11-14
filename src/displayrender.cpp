@@ -1,5 +1,6 @@
 #include "display.h"
 #include "maths.h"
+#include "model.h"
 
 #include <string.h>
 #include <windows.h>
@@ -16,11 +17,9 @@ inline int FUN_inline_DisplayFloatToInt(float p_f)
 
 // By-value float parameters of an inlined call stay on the FPU stack, which gives the original's
 // fld / fstp copies.
-inline void FUN_inline_SetRow(float* p_dst, float p_x, float p_y, float p_z)
+inline void FUN_inline_SetFloat(float* p_dst, float p_value)
 {
-	p_dst[0] = p_x;
-	p_dst[1] = p_y;
-	p_dst[2] = p_z;
+	*p_dst = p_value;
 }
 
 // GLOBAL: LEGORACERS2 0x67bd58
@@ -108,10 +107,17 @@ int cDisplay::VTable0x0a8()
 // FUNCTION: LEGORACERS2 0x4dd0b0
 void cDisplay::FUN_004dd0b0(int p_index)
 {
-	sDisplayMaterial* material = FUN_004c06d0(p_index);
-	material->FUN_004fb7f0((D3DMATERIAL8*) m_unk0x24528);
+	sUnk0x4c06d0* material = ((cUnk0x549dfcView*) this)->FUN_004c06d0(p_index);
+	material->FUN_004fb7f0(m_unk0x24528);
 	m_device->SetMaterial((D3DMATERIAL8*) m_unk0x24528);
-	SetRenderState((D3DRENDERSTATETYPE) 0x1d, m_unk0x24568 ? m_unk0xc6270 : 0);
+	int value;
+	if (m_unk0x24568 == 0) {
+		value = 0;
+	}
+	else {
+		value = m_unk0xc6270;
+	}
+	SetRenderState((D3DRENDERSTATETYPE) 0x1d, value);
 	VTable0x0c8(material->m_unk0x48);
 }
 
@@ -138,9 +144,15 @@ float cDisplay::FUN_004ddb30(float p_a, float p_b)
 void cDisplay::VTable0x030(const sMatrix33* p_rot, const sVec3* p_pos)
 {
 	float* m = m_matrices[1];
-	FUN_inline_SetRow(m, p_rot->m_m[0][0], p_rot->m_m[1][0], p_rot->m_m[2][0]);
-	FUN_inline_SetRow(m + 4, p_rot->m_m[0][1], p_rot->m_m[1][1], p_rot->m_m[2][1]);
-	FUN_inline_SetRow(m + 8, p_rot->m_m[0][2], p_rot->m_m[1][2], p_rot->m_m[2][2]);
+	FUN_inline_SetFloat(&m[0], p_rot->m_m[0][0]);
+	FUN_inline_SetFloat(&m[1], p_rot->m_m[1][0]);
+	FUN_inline_SetFloat(&m[2], p_rot->m_m[2][0]);
+	FUN_inline_SetFloat(&m[4], p_rot->m_m[0][1]);
+	FUN_inline_SetFloat(&m[5], p_rot->m_m[1][1]);
+	FUN_inline_SetFloat(&m[6], p_rot->m_m[2][1]);
+	FUN_inline_SetFloat(&m[8], p_rot->m_m[0][2]);
+	FUN_inline_SetFloat(&m[9], p_rot->m_m[1][2]);
+	FUN_inline_SetFloat(&m[10], p_rot->m_m[2][2]);
 	m[12] = p_pos->m_x;
 	m[13] = p_pos->m_y;
 	m[14] = p_pos->m_z;
@@ -250,17 +262,19 @@ int cDisplay::VTable0x024()
 }
 
 // FUNCTION: LEGORACERS2 0x4dfd10
-void cDisplay::VTable0x120(sTextureRef* p_ref, int p_flag)
+int cDisplay::VTable0x120(sTextureRef* p_ref, int p_flag)
 {
 	int bits = 0;
 	if (p_ref->m_type == 1 || p_ref->m_type == 9) {
 		if (p_ref->m_type == 9 && (m_textures[p_ref->m_index].m_d3dFlags & 8) == 8) {
-			p_ref->m_flags = (p_ref->m_flags & 0xf) | (p_flag == 1 ? 0x10 : 0x30);
-			return;
+			bits = (p_flag == 1) ? 0x10 : 0x30;
+			p_ref->m_flags = (p_ref->m_flags & 0xf) | bits;
+			return bits;
 		}
 		bits = 0x30;
 	}
 	p_ref->m_flags = (p_ref->m_flags & 0xf) | bits;
+	return bits;
 }
 
 // FUNCTION: LEGORACERS2 0x4dfec0
@@ -308,9 +322,15 @@ void cDisplay::VTable0x150(int p_count)
 void cDisplay::VTable0x168(int p_index, const sMatrix33* p_rot, const sVec3* p_pos)
 {
 	sMatrixSlot* slot = &m_unk0xc70a4[p_index];
-	FUN_inline_SetRow(&slot->m_m[0], p_rot->m_m[0][0], p_rot->m_m[1][0], p_rot->m_m[2][0]);
-	FUN_inline_SetRow(&slot->m_m[4], p_rot->m_m[0][1], p_rot->m_m[1][1], p_rot->m_m[2][1]);
-	FUN_inline_SetRow(&slot->m_m[8], p_rot->m_m[0][2], p_rot->m_m[1][2], p_rot->m_m[2][2]);
+	FUN_inline_SetFloat(&slot->m_m[0], p_rot->m_m[0][0]);
+	FUN_inline_SetFloat(&slot->m_m[1], p_rot->m_m[1][0]);
+	FUN_inline_SetFloat(&slot->m_m[2], p_rot->m_m[2][0]);
+	FUN_inline_SetFloat(&slot->m_m[4], p_rot->m_m[0][1]);
+	FUN_inline_SetFloat(&slot->m_m[5], p_rot->m_m[1][1]);
+	FUN_inline_SetFloat(&slot->m_m[6], p_rot->m_m[2][1]);
+	FUN_inline_SetFloat(&slot->m_m[8], p_rot->m_m[0][2]);
+	FUN_inline_SetFloat(&slot->m_m[9], p_rot->m_m[1][2]);
+	FUN_inline_SetFloat(&slot->m_m[10], p_rot->m_m[2][2]);
 	slot->m_m[12] = p_pos->m_x;
 	slot->m_m[13] = p_pos->m_y;
 	slot->m_m[14] = p_pos->m_z;
