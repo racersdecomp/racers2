@@ -115,7 +115,7 @@ void cScriptTrigger::FUN_004a2fe0()
 // FUNCTION: LEGORACERS2 0x47eab0
 int cScriptTrigger::VTable0x18(int p_dt)
 {
-	int result = 0;
+	volatile int result = 0;
 	cUnk0x5331f0* marker = FUN_0047e360();
 	if (marker->m_unk0x58 != 0 && g_unk0x572f94 == 0 && g_unk0x554470->m_unk0x58 == 9) {
 		cTriggerPlayer* player = (cTriggerPlayer*) marker->m_unk0x5c;
@@ -128,8 +128,9 @@ int cScriptTrigger::VTable0x18(int p_dt)
 			return 0;
 		}
 
+		cTriggerPlayerObj* object = player->m_unk0x1e8;
 		sVec3 mine = m_pos;
-		sVec3* pos = player->m_unk0x1e8->m_unk0x58.VTable0x14();
+		sVec3* pos = object->m_unk0x58.VTable0x14();
 		float dx = mine.m_x - pos->m_x;
 		float dy = mine.m_y - pos->m_y;
 		float dz = mine.m_z - pos->m_z;
@@ -137,10 +138,12 @@ int cScriptTrigger::VTable0x18(int p_dt)
 			inside = 0;
 		}
 
-		if (m_state == 0) {
+		cObject* target;
+		switch (m_state) {
+		case 0:
 			m_unk0x17c = 0;
-			cObject* object = m_cutscene1->FUN_004801e0();
-			if (inside != 0 && object->FUN_004aa540() != 0) {
+			target = m_cutscene1->FUN_004801e0();
+			if (inside != 0 && target->FUN_004aa540() != 0) {
 				unsigned char* bytes = (unsigned char*) &p_dt;
 				*(unsigned short*) (bytes + 2) = 0;
 				bytes[0] = 0;
@@ -149,21 +152,25 @@ int cScriptTrigger::VTable0x18(int p_dt)
 				if (bytes[1] & 0x20) {
 					FUN_0047ec70();
 					result = 1;
-					return result;
+					return 1;
 				}
 
 				m_unk0x17c = 1;
 			}
-		} else if (m_state == 1) {
+
+			break;
+		case 1:
 			if (m_active->FUN_004801c0() == 0) {
 				m_state = 2;
 				m_timer = 0;
 				result = 1;
 				return result;
 			}
-		} else if (m_state == 2) {
+
+			break;
+		case 2:
 			m_timer = *(float*) &p_dt + m_timer;
-			if (g_unk0x533258 < m_timer) {
+			if (m_timer > g_unk0x533258) {
 				m_state = 0;
 			}
 
@@ -182,11 +189,7 @@ void cScriptTrigger::FUN_0047ec70()
 	int arg = m_cutscene1->m_unk0xad8;
 	cUnk0x5331f0* marker = FUN_0047e360();
 	void* player = marker->m_unk0x5c;
-	if (arg == 0) {
-		m_cutscene1->FUN_0047fa00(player, 1);
-		m_state = 1;
-		m_active = m_cutscene1;
-	} else {
+	if (arg != 0) {
 		if (checker->FUN_004119b0(arg) != 0) {
 			m_cutscene1->FUN_0047fa00(player, 1);
 			m_state = 1;
@@ -200,6 +203,10 @@ void cScriptTrigger::FUN_0047ec70()
 			m_active = m_cutscene2;
 			return;
 		}
+	} else {
+		m_cutscene1->FUN_0047fa00(player, 1);
+		m_state = 1;
+		m_active = m_cutscene1;
 	}
 }
 
@@ -209,13 +216,11 @@ void cScriptTrigger::VTable0x30()
 	if (m_unk0x17c != 0) {
 		cUnk0x5331f0* marker = FUN_0047e360();
 		sFlagBits* flags = (sFlagBits*) &marker->m_flags;
-		if (!flags->m_bit3 && !flags->m_bit4) {
+		if ((flags->m_bit3 | flags->m_bit4) == 0) {
 			cObject* object = m_cutscene1->FUN_004801e0();
-			sVec3* p = ((cPosSource*) object->m_unk0x54)->VTable0x14();
-			sVec3 pos;
-			pos.m_x = p->m_x;
-			pos.m_y = g_unk0x53325c + p->m_y;
-			pos.m_z = p->m_z;
+			sVec3* p = object->m_unk0x54->VTable0x14();
+			sVec3 pos = *p;
+			pos.m_y = g_unk0x53325c + pos.m_y;
 			sUnk0x67a318Node* node = FUN_0047e360()->m_node;
 			node->m_unk0x10 = pos;
 			cUnk0x549dfcExt* renderer = (cUnk0x549dfcExt*) g_unk0x549dfc;

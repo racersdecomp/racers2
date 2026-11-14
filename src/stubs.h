@@ -90,7 +90,7 @@ public:
 	virtual void VTable0x08();
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
-	virtual void VTable0x14();
+	virtual sVec3* VTable0x14();
 	virtual void VTable0x18();
 	virtual void VTable0x1c();
 	virtual void VTable0x20();
