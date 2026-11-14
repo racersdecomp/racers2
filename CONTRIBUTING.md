@@ -208,3 +208,36 @@ whole tree to yourself, so the "Working in parallel" restrictions do not apply:
 - `fabs(x) < 0.01f` uses a double constant holding the float value; `0.01` uses exactly 0.01.
 - reccmp: a comment between `// FUNCTION:` and the definition loses the function; a `// GLOBAL:`
   takes the last identifier followed by `(`, so keep constructor arguments free of calls.
+
+## Template for a factory-registered game class (confirmed to match the original bytes)
+```cpp
+// header
+class cFoo : public cObject {            // or another engine base, e.g. cPosObject (cObject + m_pos at 0x58)
+public:
+	cFoo(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_x(-1) {}  // INLINE ctor; members in the init list
+	void FUN_004a2f10();                 // slot 4 override: ...; cObject::FUN_004a2f10();
+	void FUN_004a2fe0();                 // slot 7 override: cObject::FUN_004a2fe0(); ...
+	int m_x;
+};
+// VTABLE: LEGORACERS2 0x...
+class cFooFactory : public cObjectFactory {
+public:
+	cFooFactory(const char* p_name) : cObjectFactory(p_name) {}   // inline
+	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);   // the create slot keeps this name
+};
+// .cpp, in address order (maths.h included -> the 2 pi initialiser pair at the unit start)
+// GLOBAL: LEGORACERS2 0x<bss address>
+cFooFactory g_fooFactory("cFoo");          // -> jmp thunk + 26-byte initialiser, no atexit
+// FUNCTION: LEGORACERS2 0x...
+cObject* cFooFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc) { return new cFoo(p_desc); }
+```
+- The class constructor is inline and gets inlined into the create function. Base and member
+  construction go in the init list (body assignments put the vptr stores in the wrong place).
+- cObject's vtable has 20 slots; subclasses add slot 20, a size getter (`return sizeof`-style constant).
+- Description fields after the common head are class-specific; read them through a small params
+  struct overlaid on the description.
+- Cache a global's member pointer in a local before calling through it; a plain `for` loop filling
+  -1 compiles to `or eax,-1; rep stosd` (memset does not match); per-unit `const float` values are
+  loaded, not folded - annotate them `// GLOBAL:` so reccmp resolves them.
+- Bash heredocs in this environment collapse `\` to `\`: check string literals after writing
+  source files that way (prefer the Write/Edit tools for source).
