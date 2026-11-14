@@ -157,17 +157,7 @@ public:
 	void FUN_004bb850();
 };
 
-class cUnk0x4b2960 {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-};
-
-cUnk0x4b2960* FUN_004b2960();
+#include "timer.h" // cTimer, FUN_004b2960 (decompiled in timer.cpp)
 int FUN_004b9810(int p_a, cUnk0x54* p_b);
 void FUN_004b9850(int p_a);
 void FUN_004b9870(int* p_a);
@@ -196,7 +186,7 @@ public:
 };
 
 extern unsigned int g_unk0x579140;
-extern int g_unk0x5790d0;
+extern float g_unk0x5790d0; // frame time
 extern int g_unk0x679fe0;
 extern cUnk0x54a330* g_unk0x54a330;
 extern cApp* g_unk0x679e34;

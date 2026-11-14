@@ -1,0 +1,46 @@
+#ifndef LOCALISATION_H
+#define LOCALISATION_H
+
+#include "stubs.h"
+
+#include <stddef.h>
+
+// Entry of the sorted key lookup table ("Localisation strings order lookup").
+// SIZE 0x08
+struct sLocalisationLookup {
+	const char* m_key; // 0x00 points into the record table
+	int m_index;       // 0x04 string index
+};
+
+// Localised string table, loaded from one file per language ("Game Data\Text\Lego Strings" with
+// the language's extension appended). File layout (all ints little endian):
+//   int numChars; int charTable[numChars]; int unk; int unk; int numStrings;
+//   records[numStrings] of m_recordSize bytes: key (m_recordSize - 4 chars) + int byte offset;
+//   UTF-16 text.
+// The record offsets are converted to UTF-16 character indices into m_strings by FUN_004b77b0.
+// SIZE 0xd4
+class cLocalisation {
+public:
+	cLocalisation();
+	void FUN_004b75c0(sFileName* p_name, char (*p_extensions)[4], int p_numLanguages); // Init
+	void FUN_004b7740();                                                               // Release
+	void FUN_004b77b0(int p_language, int* p_data, int p_recordSize);                  // Load
+	int FUN_004b78c0(int p_index, wchar_t** p_string);                                 // GetString by index
+	int FUN_004b7910(const char* p_key, wchar_t** p_string);                           // GetString by key
+	void FUN_004b79c0(int p_language);                                                 // set m_fileName's extension
+	void FUN_004b7a60();                                                               // build m_lookup
+
+	char (*m_extensions)[4];       // 0x00 "Localisation - File extension array space"
+	int m_numLanguages;            // 0x04
+	sFileName m_fileName;          // 0x08
+	int m_maxFileSize;             // 0x88 largest file over all languages
+	int* m_data;                   // 0x8c "Localisation strings buffer", the whole file
+	int m_numStrings;              // 0x90
+	char* m_records;               // 0x94
+	int m_recordSize;              // 0x98
+	wchar_t* m_strings;            // 0x9c
+	wchar_t m_notAString[0x18];    // 0xa0 "Not A String", returned for bad indices
+	sLocalisationLookup* m_lookup; // 0xd0 sorted by key
+};
+
+#endif // LOCALISATION_H

@@ -35,7 +35,7 @@ public:
 	virtual void VTable0x0c();                   // vtable+0x0c
 	virtual void FUN_004a2f10();                 // vtable+0x10
 	virtual int VTable0x14();                    // vtable+0x14
-	virtual void VTable0x18(int p_time);         // vtable+0x18
+	virtual int VTable0x18(float p_time);        // vtable+0x18; base 0x403900 is xor eax, eax; ret 4
 	virtual void FUN_004a2fe0();                 // vtable+0x1c
 	// Slots 0x20 - 0x4c of the original vtable. Placeholder bodies (inline so that no stub file
 	// needs them); 0x30 is 0x4aa790 and 0x48 is 0x4a30e0 in the original, the rest are shared
@@ -93,11 +93,11 @@ public:
 	void FUN_004a34a0();
 	void FUN_004a3580();
 	void FUN_004a35f0();
-	void FUN_004a36c0(int p_time);
+	void FUN_004a36c0(float p_time);
 	void FUN_004a3710();
 	cObject* FUN_004a3780(const sName24* p_name, int p_unused, cBitSet* p_mask);
 
-	void FUN_004e67c0(int p_time);
+	void FUN_004e67c0(float p_time);
 	void FUN_004e6a00();
 	void FUN_004e7ae0(int* p_frame);
 	void FUN_004aa7b0(float p_dt); // objectrender.cpp

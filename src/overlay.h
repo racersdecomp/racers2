@@ -1,0 +1,382 @@
+#ifndef OVERLAY_H
+#define OVERLAY_H
+
+#include "objectlist.h"
+
+#include <stddef.h>
+
+// 2D overlay: sprites and text drawn over the 3D view (0x4b2d10 - 0x4b4670). One global manager
+// object, named "Global Overlay Manager", owns fixed pools of 300 sprites and 200 texts, each kept
+// in 16 layers. All names except cOverlayManager's object name are guesses.
+
+class cLocalisation;
+
+// 2D vector. The default constructor is out of line (0x409190, not in this unit): arrays of
+// sVec2 are built with the compiler's vector constructor iterator (0x401020).
+// SIZE 0x08
+struct sVec2 {
+	sVec2();
+	sVec2(float p_x, float p_y) : m_x(p_x), m_y(p_y) {}
+
+	sVec2& operator+=(const sVec2& p_other)
+	{
+		m_x += p_other.m_x;
+		m_y += p_other.m_y;
+		return *this;
+	}
+	sVec2& operator-=(const sVec2& p_other)
+	{
+		m_x -= p_other.m_x;
+		m_y -= p_other.m_y;
+		return *this;
+	}
+	sVec2& operator*=(float p_s)
+	{
+		m_x *= p_s;
+		m_y *= p_s;
+		return *this;
+	}
+
+	float m_x; // 0x00
+	float m_y; // 0x04
+};
+
+// One texture stage of sOverlayRenderState.
+// SIZE 0x08
+struct sOverlayRenderStage {
+	sOverlayRenderStage() : m_unk0x00(-1), m_texture(-1), m_unk0x06(0xf), m_unk0x07(3) {}
+
+	int m_unk0x00;           // 0x00
+	short m_texture;         // 0x04
+	unsigned char m_unk0x06; // 0x06
+	unsigned char m_unk0x07; // 0x07
+};
+
+// Render state passed to the renderer's quad drawing call (renderer vtable +0xf4).
+// SIZE 0x28
+struct sOverlayRenderState {
+	sOverlayRenderState() : m_unk0x06(0) {}
+
+	int m_unk0x00;                     // 0x00
+	short m_unk0x04;                   // 0x04
+	unsigned char m_unk0x06;           // 0x06
+	unsigned char m_unk0x07;           // 0x07
+	sOverlayRenderStage m_stages[4];   // 0x08
+};
+
+// Description of a sprite; also the quad passed to the renderer.
+// SIZE 0x54
+struct sOverlaySpriteDesc {
+	sOverlaySpriteDesc() : m_color(0xffffffff), m_texture(0)
+	{
+		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
+		m_unk0x40 = 0;
+		m_unk0x44 = 0;
+		m_mode = 0;
+		m_viewport = 0;
+		m_layer = 0;
+	}
+
+	sVec2 m_rect[2];        // 0x00 top left, bottom right (screen fractions)
+	sVec2 m_clip[2];        // 0x10 drawn only when m_rect overlaps this
+	float m_tileW;          // 0x20 tile size for m_mode 2
+	float m_tileH;          // 0x24
+	unsigned int m_color;   // 0x28 ARGB, alpha at 0x2b
+	int m_texture;          // 0x2c the low 16 bits go to the render state
+	sVec2 m_uv[2];          // 0x30
+	int m_unk0x40;          // 0x40
+	int m_unk0x44;          // 0x44
+	int m_mode;             // 0x48 bit 0: position is the centre; 2: tiled
+	int m_viewport;         // 0x4c 3 = all viewports
+	int m_layer;            // 0x50 0 - 15
+};
+
+// SIZE 0x58
+struct sOverlaySprite {
+	sOverlaySprite() : m_flags(0) {}
+
+	void FUN_004b2de0(const sOverlaySpriteDesc* p_desc);                  // init
+	void FUN_004b2e00();                                                  // free
+	void FUN_004b2e20(int p_visible);
+	void FUN_004b2e40(const sVec2* p_pos);
+	void FUN_004b2f00(const sVec2* p_delta);
+	void FUN_004b2f30(const sVec2* p_size);                               // negative components are kept
+	void FUN_004b2fb0(sVec2* p_size);
+	void FUN_004b2fd0(sVec2* p_min, sVec2* p_max);
+	void FUN_004b3000(const sVec2* p_uv0, const sVec2* p_uv1, int p_texture); // texture -1: keep
+	void FUN_004b3030(int p_texture);
+	void FUN_004b3040(const unsigned int* p_color);
+	void FUN_004b3050(unsigned char p_alpha);
+	void FUN_004b3060(int p_unk);
+	void FUN_004b3070(int p_layer);
+	void FUN_004b3090(const sVec2* p_min, const sVec2* p_max);           // clip rectangle
+
+	unsigned int m_flags;      // 0x00 bit 0: in use, bit 1: visible
+	sOverlaySpriteDesc m_desc; // 0x04
+};
+
+// Description of a text.
+// SIZE 0x34
+struct sOverlayTextDesc {
+	sOverlayTextDesc() : m_font(0), m_color(0xffffffff)
+	{
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
+		m_flags = 0;
+		m_layer = 0;
+		m_scale = 1.0f;
+		m_speed = 0;
+		m_viewport = 0;
+	}
+
+	struct sFont* m_font;  // 0x00
+	unsigned int m_color;  // 0x04 ARGB, alpha at 0x07
+	float m_x;             // 0x08
+	float m_y;             // 0x0c
+	sVec2 m_clip[2];       // 0x10
+	unsigned int m_flags;  // 0x20 bits 0-1: alignment (1 centre, 2 right), 2: fixed width digits,
+	                       //      3: scaled, 4: typewriter, 5: wave, 6: pulse
+	int m_layer;           // 0x24
+	float m_scale;         // 0x28
+	float m_speed;         // 0x2c
+	int m_viewport;        // 0x30
+};
+
+// Font used by cOverlayText (not decompiled).
+struct sFont {
+	int FUN_004c3db0(int p_char, sOverlaySpriteDesc* p_quad, float* p_width);
+	void FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width);
+
+	char m_unk0x00[0x14];
+	float m_unk0x14; // 0x14
+	float m_unk0x18; // 0x18
+	float m_unk0x1c; // 0x1c
+	float m_unk0x20; // 0x20
+	float m_unk0x24; // 0x24
+	float m_unk0x28; // 0x28
+	float m_unk0x2c; // 0x2c
+};
+
+// SIZE 0x254
+// VTABLE: LEGORACERS2 0x535ca0
+class cOverlayText {
+public:
+	cOverlayText() : m_flags(0), m_width(0)
+	{
+		m_text[0] = 0;
+	}
+	~cOverlayText() {}
+
+	virtual float VTable0x00();                                 // 0x4b44e0: width
+	virtual void VTable0x04(float p_dt);                        // 0x4b43d0: update
+	virtual void VTable0x08(sOverlayRenderState* p_state);      // 0x4b3fd0: draw
+
+	void FUN_004b38c0(int p_id, const sOverlayTextDesc* p_desc); // init
+	void FUN_004b3920();                                         // free
+	void FUN_004b3950(int p_visible);
+	void FUN_004b3980(const wchar_t* p_text, unsigned int p_flags, float p_speed);
+	void FUN_004b3b10(int p_id, unsigned int p_flags, float p_speed);
+	void FUN_004b3b70(const char* p_text, unsigned int p_flags, float p_speed);
+	void FUN_004b3bb0(const wchar_t* p_text, int p_space);       // append
+	void FUN_004b3cc0(int p_id, int p_space);
+	void FUN_004b3d00(const char* p_text, int p_space);
+	void FUN_004b3d40(const sVec2* p_pos, int p_align);          // align -1: keep
+	void FUN_004b3dc0(const sVec2* p_delta);
+	void FUN_004b3df0(const unsigned int* p_color);
+	void FUN_004b3e00(unsigned char p_alpha);
+	void FUN_004b3e10(int p_layer);
+	void FUN_004b3e40(sFont* p_font);
+	void FUN_004b3e50(float p_scale);
+	float FUN_004b3ea0();                                        // scale
+	float FUN_004b3ec0();                                        // height
+	void FUN_004b3ee0(const sVec2* p_min, const sVec2* p_max);   // clip rectangle
+	int FUN_004b3f10();                                          // length
+	void FUN_004b3f30(sVec2* p_min, sVec2* p_max);               // bounds
+
+	wchar_t m_text[0x100];          // 0x004
+	unsigned int m_flags;           // 0x204 bit 0: in use, bit 1: visible
+	sOverlayTextDesc m_desc;        // 0x208
+	unsigned char m_markers[8];     // 0x23c positions of the special glyphs in m_text
+	int m_numMarkers;               // 0x244
+	float m_time;                   // 0x248
+	int m_typed;                    // 0x24c typewriter position
+	float m_width;                  // 0x250
+};
+
+// SIZE 0x08
+struct sOverlaySpriteNode {
+	sOverlaySprite* m_item;     // 0x00
+	sOverlaySpriteNode* m_next; // 0x04
+};
+
+// SIZE 0x08
+struct sOverlayTextNode {
+	cOverlayText* m_item;     // 0x00
+	sOverlayTextNode* m_next; // 0x04
+};
+
+// Head of an object description (the part cObject's constructor reads). The manager is built
+// from one of these on the stack, not from a full sObjectDesc.
+// SIZE 0x34
+struct sObjectDescHead {
+	sObjectDescHead(unsigned int p_flags, const sName24& p_name, const sName24& p_parentName)
+	{
+		m_flags = p_flags;
+		m_name = p_name;
+		m_parentName = p_parentName;
+	}
+
+	unsigned int m_flags;   // 0x00
+	sName24 m_name;         // 0x04
+	sName24 m_parentName;   // 0x1c
+};
+
+// SIZE 0x24950
+// VTABLE: LEGORACERS2 0x535cac
+class cOverlayManager : public cObject {
+public:
+	cOverlayManager(sObjectDesc* p_desc);
+
+	int VTable0x18(float p_time); // update the texts
+	virtual int VTable0x50(); // size of the object
+
+	sOverlaySprite* FUN_004b33b0(const sOverlaySpriteDesc* p_desc);     // allocate
+	void FUN_004b33f0(sOverlaySprite* p_item, int p_from, int p_to);    // move between layers, -1 = free list
+	cOverlayText* FUN_004b3470(const sOverlayTextDesc* p_desc, int p_id);
+	void FUN_004b34b0(cOverlayText* p_item, int p_from, int p_to);
+	void FUN_004b3530(int p_count);
+	void FUN_004b3540(int p_front);                                     // draw
+	void FUN_004b3880(int p_unk);
+	void FUN_004b3890(int p_unk);
+	void FUN_004b38b0(int p_unk);
+
+	sOverlaySprite m_sprites[300];          // 0x00058
+	sOverlaySpriteNode m_spriteNodes[300];  // 0x06778
+	sOverlaySpriteNode* m_spriteFree;       // 0x070d8
+	sOverlaySpriteNode* m_spriteLayers[16]; // 0x070dc
+	cOverlayText m_texts[200];              // 0x0711c
+	sOverlayTextNode m_textNodes[200];      // 0x242bc
+	sOverlayTextNode* m_textFree;           // 0x248fc
+	sOverlayTextNode* m_textLayers[16];     // 0x24900
+	int m_numFrontLayers;                   // 0x24940 layers drawn by FUN_004b3540(1)
+	int m_unk0x24944;                       // 0x24944
+	int m_unk0x24948;                       // 0x24948
+	int m_unk0x2494c;                       // 0x2494c
+};
+
+extern cOverlayManager g_overlayManager;
+
+// ---------------------------------------------------------------------------
+// Not decompiled yet; provisional declarations for this unit.
+// ---------------------------------------------------------------------------
+
+// The renderer g_unk0x549dfc, as far as this unit uses it (stubs.h has a placeholder
+// cUnk0x549dfc without virtual functions).
+class cUnk0x549dfcOverlayView {
+public:
+	virtual void VTable0x00() = 0;
+	virtual void VTable0x04() = 0;
+	virtual void VTable0x08() = 0;
+	virtual void VTable0x0c() = 0;
+	virtual void VTable0x10() = 0;
+	virtual void VTable0x14() = 0;
+	virtual void VTable0x18() = 0;
+	virtual void VTable0x1c() = 0;
+	virtual void VTable0x20() = 0;
+	virtual void VTable0x24() = 0;
+	virtual void VTable0x28() = 0;
+	virtual void VTable0x2c() = 0;
+	virtual void VTable0x30() = 0;
+	virtual void VTable0x34() = 0;
+	virtual void VTable0x38() = 0;
+	virtual void VTable0x3c() = 0;
+	virtual void VTable0x40() = 0;
+	virtual void VTable0x44() = 0;
+	virtual void VTable0x48() = 0;
+	virtual void VTable0x4c() = 0;
+	virtual void VTable0x50() = 0;
+	virtual void VTable0x54() = 0;
+	virtual void VTable0x58() = 0;
+	virtual void VTable0x5c() = 0;
+	virtual void VTable0x60() = 0;
+	virtual void VTable0x64() = 0;
+	virtual void VTable0x68() = 0;
+	virtual void VTable0x6c() = 0;
+	virtual void VTable0x70() = 0;
+	virtual void VTable0x74() = 0;
+	virtual void VTable0x78() = 0;
+	virtual void VTable0x7c() = 0;
+	virtual void VTable0x80() = 0;
+	virtual void VTable0x84() = 0;
+	virtual void VTable0x88() = 0;
+	virtual void VTable0x8c() = 0;
+	virtual void VTable0x90() = 0;
+	virtual void VTable0x94() = 0;
+	virtual void VTable0x98(int p_enable) = 0;
+	virtual void VTable0x9c() = 0;
+	virtual void VTable0xa0() = 0;
+	virtual void VTable0xa4() = 0;
+	virtual void VTable0xa8() = 0;
+	virtual void VTable0xac() = 0;
+	virtual void VTable0xb0() = 0;
+	virtual void VTable0xb4() = 0;
+	virtual void VTable0xb8() = 0;
+	virtual void VTable0xbc() = 0;
+	virtual void VTable0xc0() = 0;
+	virtual void VTable0xc4() = 0;
+	virtual void VTable0xc8() = 0;
+	virtual void VTable0xcc() = 0;
+	virtual void VTable0xd0() = 0;
+	virtual void VTable0xd4() = 0;
+	virtual void VTable0xd8() = 0;
+	virtual void VTable0xdc() = 0;
+	virtual void VTable0xe0() = 0;
+	virtual void VTable0xe4() = 0;
+	virtual void VTable0xe8() = 0;
+	virtual void VTable0xec() = 0;
+	virtual void VTable0xf0() = 0;
+	virtual void VTable0xf4(const sOverlaySpriteDesc* p_quad, sOverlayRenderState* p_state) = 0; // draw quad
+	virtual void VTable0xf8() = 0;
+	virtual void VTable0xfc() = 0;
+	virtual void VTable0x100() = 0;
+	virtual void VTable0x104() = 0;
+	virtual void VTable0x108() = 0;
+	virtual void VTable0x10c() = 0;
+	virtual void VTable0x110() = 0;
+	virtual void VTable0x114() = 0;
+	virtual void VTable0x118() = 0;
+	virtual void VTable0x11c() = 0;
+	virtual void VTable0x120() = 0;
+	virtual void VTable0x124(int p_mode) = 0;
+};
+
+inline cUnk0x549dfcOverlayView* FUN_inline_OverlayRenderer()
+{
+	return (cUnk0x549dfcOverlayView*) g_unk0x549dfc;
+}
+
+// Special glyph table (button icons etc. embedded in text): the global at 0x679b74.
+class cUnk0x679b74 {
+public:
+	int FUN_004c4fc0(int p_glyph, cOverlayText* p_text, sOverlaySpriteDesc* p_quad, float* p_width);
+	float FUN_004c5090(int p_glyph, sFont* p_font);                                // glyph width
+	int FUN_004c50b0(const wchar_t* p_text, int* p_length);                        // glyph index or -1
+	const wchar_t* FUN_004c5100(int p_glyph);                                      // glyph's source string
+	int FUN_004c5110(const wchar_t* p_text, int* p_length, wchar_t** p_out);
+};
+
+// Viewport state (the global at 0x679ef0).
+struct sUnk0x679ef0 {
+	char m_unk0x00[0x1c8];
+	int m_viewport;    // 0x1c8 current viewport, -1 = none
+	int m_unk0x1cc;    // 0x1cc
+};
+
+extern int g_unk0x679b6c;
+extern cLocalisation* g_unk0x679b70;
+extern cUnk0x679b74* g_unk0x679b74;
+extern sUnk0x679ef0* g_unk0x679ef0;
+
+#endif // OVERLAY_H

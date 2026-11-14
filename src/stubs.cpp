@@ -9,18 +9,30 @@
 #include "factoryrefs.h"
 #include "file.h"
 #include "generalstatic.h"
+#include "localisation.h"
 #include "objectfactory.h"
 #include "objectlist.h"
+#include "overlay.h"
 #include "renderstate.h"
 #include "stubs.h"
 
 #include <streams.h>
+
+// Compiler-generated COMDAT (`vector constructor iterator'), emitted by the first unit that needed it.
+// LIBRARY: LEGORACERS2 0x401020
+// ??_H@YGXPAXIHP6EPAX0@Z@Z
 
 // LIBRARY: LEGORACERS2 0x519f5e
 // _atexit
 
 // LIBRARY: LEGORACERS2 0x51a0a0
 // _strrchr
+
+// LIBRARY: LEGORACERS2 0x51a870
+// __alldiv
+
+// LIBRARY: LEGORACERS2 0x51aa30
+// __allmul
 
 // LIBRARY: LEGORACERS2 0x51aa70
 // _strncpy
@@ -174,7 +186,7 @@ char g_unk0x553888[0x80];
 cUnk0x5543f8 g_unk0x5543f8;
 
 // GLOBAL: LEGORACERS2 0x5790d0
-int g_unk0x5790d0;
+float g_unk0x5790d0;
 
 // GLOBAL: LEGORACERS2 0x579140
 unsigned int g_unk0x579140;
@@ -185,8 +197,20 @@ cUnk0x58b140 g_unk0x58b140;
 // GLOBAL: LEGORACERS2 0x65307c
 sUnk0x65307c* g_unk0x65307c;
 
+// GLOBAL: LEGORACERS2 0x679b6c
+int g_unk0x679b6c;
+
+// GLOBAL: LEGORACERS2 0x679b70
+cLocalisation* g_unk0x679b70;
+
+// GLOBAL: LEGORACERS2 0x679b74
+cUnk0x679b74* g_unk0x679b74;
+
 // GLOBAL: LEGORACERS2 0x679e34
 cApp* g_unk0x679e34;
+
+// GLOBAL: LEGORACERS2 0x679ef0
+sUnk0x679ef0* g_unk0x679ef0;
 
 // GLOBAL: LEGORACERS2 0x679f88
 cUnk0x679f88 g_unk0x679f88;
@@ -204,6 +228,11 @@ HINSTANCE g_unk0x67a4a8;
 cTypeId::cTypeId(int p_category)
 {
 	m_id = p_category << 8;
+}
+
+// STUB: LEGORACERS2 0x409190
+sVec2::sVec2()
+{
 }
 
 // STUB: LEGORACERS2 0x431ef0
@@ -388,8 +417,8 @@ cUnk0x4af2f0* FUN_004af2f0(int)
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4b2960
-cUnk0x4b2960* FUN_004b2960()
+// STUB: LEGORACERS2 0x4b78c0
+int cLocalisation::FUN_004b78c0(int p_index, wchar_t** p_string)
 {
 	return 0;
 }
@@ -447,6 +476,47 @@ void cUnk0x549dfc::FUN_004c0910()
 {
 }
 
+// STUB: LEGORACERS2 0x4c3db0
+int sFont::FUN_004c3db0(int p_char, sOverlaySpriteDesc* p_quad, float* p_width)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4c3e30
+void sFont::FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width)
+{
+}
+
+// STUB: LEGORACERS2 0x4c4fc0
+int cUnk0x679b74::FUN_004c4fc0(int p_glyph, cOverlayText* p_text, sOverlaySpriteDesc* p_quad, float* p_width)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4c5090
+float cUnk0x679b74::FUN_004c5090(int p_glyph, sFont* p_font)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4c50b0
+int cUnk0x679b74::FUN_004c50b0(const wchar_t* p_text, int* p_length)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4c5100
+const wchar_t* cUnk0x679b74::FUN_004c5100(int p_glyph)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4c5110
+int cUnk0x679b74::FUN_004c5110(const wchar_t* p_text, int* p_length, wchar_t** p_out)
+{
+	return 0;
+}
+
 // STUB: LEGORACERS2 0x4e1c80
 int cMaterialList::FUN_004e1c80(int p_type)
 {
@@ -454,7 +524,7 @@ int cMaterialList::FUN_004e1c80(int p_type)
 }
 
 // STUB: LEGORACERS2 0x4e67c0
-void cObjectList::FUN_004e67c0(int p_time)
+void cObjectList::FUN_004e67c0(float p_time)
 {
 }
 
@@ -549,18 +619,14 @@ void cUnk0x4af2f0::VTable0x38() {}
 void cUnk0x4af2f0::VTable0x3c() {}
 void cUnk0x4af2f0::VTable0x40(cObject* p_object) {}
 
-void cUnk0x4b2960::VTable0x00() {}
-void cUnk0x4b2960::VTable0x04() {}
-void cUnk0x4b2960::VTable0x08() {}
-void cUnk0x4b2960::VTable0x0c() {}
-void cUnk0x4b2960::VTable0x10() {}
-void cUnk0x4b2960::VTable0x14() {}
-
 void cObject::VTable0x08() {}
 void cObject::VTable0x0c() {}
 int cObject::VTable0x14()
 {
 	return 0;
 }
-void cObject::VTable0x18(int p_time) {}
+int cObject::VTable0x18(float p_time)
+{
+	return 0;
+}
 

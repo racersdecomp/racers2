@@ -413,7 +413,7 @@ void cObjectList::FUN_004a35f0()
 }
 
 // FUNCTION: LEGORACERS2 0x4a36c0
-void cObjectList::FUN_004a36c0(int p_time)
+void cObjectList::FUN_004a36c0(float p_time)
 {
 	cObject** list = g_objectList;
 	unsigned int count = g_objectCount;
@@ -565,7 +565,7 @@ void cBitSet::FUN_004a3a60(unsigned char p_bit)
 void FUN_004a3aa0()
 {
 	float dt;
-	int time;
+	float time;
 	int total = FUN_004e71c0(sName24("Total Time"));
 
 	if (FUN_0049a760()->VTable0x1c()) {
