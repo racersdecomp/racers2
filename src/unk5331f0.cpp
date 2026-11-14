@@ -4,6 +4,9 @@
 
 // Static initialisers: 0x47e140 (2 pi, maths.h), 0x47e160 (g_unk0x572bf0), 0x47e290 (g_unk0x572bb8).
 
+// GLOBAL: LEGORACERS2 0x5331e4
+const float g_unk0x5331e4 = 3.1415927f;
+
 // GLOBAL: LEGORACERS2 0x548620
 const char* g_unk0x548620 = "game data\\sounds\\common\\looped\\fastfwrd.vag";
 
@@ -117,35 +120,42 @@ void cUnk0x5331f0::FUN_004a2fe0()
 	g_unk0x67a318.FUN_004bd590(m_node);
 }
 
+static inline float FUN_inline_Abs(float p_x)
+{
+	int bits = *(int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
+}
+
 // FUNCTION: LEGORACERS2 0x47e680
 int cUnk0x5331f0::VTable0x18(int p_dt)
 {
-	if (m_active == 0) {
-		return 1;
-	}
-
-	float dt = *(float*) &p_dt;
-	m_time += dt;
-	float s = (float) (sin(m_time * g_pi * 0.25f) * 0.05f);
-	float phase = (float) fabs(s) + m_phase;
-	m_phase = phase;
-	if (phase < 0.0f) {
-		m_phase = phase + 1.0f;
-	} else if (phase > 1.0f) {
-		m_phase = phase - 1.0f;
-	}
-
-	float p = m_phase;
-	sOverlaySprite** sprite = m_sprites;
-	for (int i = 3; i != 0; i--) {
-		sVec2 pos(0.0f, p);
-		(*sprite)->FUN_004b2e40(&pos);
-		p += 0.3333333f;
-		if (p > 1.0f) {
-			p -= 1.0f;
+	if (m_active != 0) {
+		float& arg = *(float*) &p_dt;
+		m_time = arg + m_time;
+		float phase = FUN_inline_Abs((float) sin(m_time * g_unk0x5331e4 * 0.25f) * 0.05f) + m_phase;
+		m_phase = phase;
+		if (phase < 0.0f) {
+			m_phase = phase + 1.0f;
+		} else if (phase > 1.0f) {
+			m_phase = phase - 1.0f;
 		}
 
-		sprite++;
+		arg = m_phase;
+		sOverlaySprite** sprite = m_sprites;
+		for (int i = 3; i != 0; i--) {
+			sPoint2 pos;
+			pos.m_x = 0.0f;
+			*(int*) &pos.m_y = p_dt;
+			(*sprite)->FUN_004b2e40((sVec2*) &pos);
+			arg += 0.33333334f;
+			if (arg > 1.0f) {
+				arg -= 1.0f;
+			}
+
+			sprite++;
+		}
+
+		return 1;
 	}
 
 	return 1;
@@ -161,10 +171,10 @@ void cUnk0x5331f0::FUN_0047e770(int p_active)
 		sprite++;
 	}
 
-	if (p_active == 0) {
-		m_voice->VTable0x38();
-	} else {
+	if (p_active != 0) {
 		m_voice->VTable0x34();
+	} else {
+		m_voice->VTable0x38();
 	}
 }
 
