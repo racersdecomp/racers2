@@ -184,16 +184,16 @@ sUnk0x4c06d0* cUnk0x549dfcView::FUN_004c06f0(char* p_name)
 {
 	int i = 0;
 	char* name = &m_unk0x88->m_unk0x4c;
-	do {
+	for (; i < 0x7d; i++, name += 0x5c) {
 		if (name[0xc] != 0) {
 			if (strcmp(name, p_name) == 0) {
-				return (sUnk0x4c06d0*) ((int) m_unk0x88 + i * 0x5c);
+				goto found;
 			}
 		}
-		i++;
-		name += 0x5c;
-	} while (i <= 0x7c);
+	}
 	return 0;
+found:
+	return (sUnk0x4c06d0*) ((int) m_unk0x88 + i * 0x5c);
 }
 
 // FUNCTION: LEGORACERS2 0x4c0a60
@@ -294,6 +294,50 @@ void cUnk0x549dfcView::FUN_004c1050(int p_id)
 			}
 		}
 		material->m_unk0x58 = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4c10d0
+void cUnk0x549dfcView::FUN_004c10d0(char* p_name, tMaterialCallback p_callback)
+{
+	sUnk0x4c06d0* material;
+	m_unk0xa8[m_unk0xac].m_callback = p_callback;
+	strcpy(m_unk0xa8[m_unk0xac].m_name, p_name);
+	m_unk0xac++;
+	material = FUN_004c06f0(p_name);
+	if (material != 0) {
+		material->FUN_004c0670(p_callback);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4c1150
+void cUnk0x549dfcView::FUN_004c1150(tMaterialCallback p_callback)
+{
+	int i = 0;
+	int count;
+	sUnk0x4c06d0* material;
+	sMaterialHook* last;
+	sMaterialHook* hook;
+	if (0 < m_unk0xac) {
+		sMaterialHook* entry = m_unk0xa8;
+		while (entry->m_callback != p_callback) {
+			i++;
+			entry++;
+			if (m_unk0xac <= i) {
+				return;
+			}
+		}
+		material = FUN_004c06f0(m_unk0xa8[i].m_name);
+		if (material != 0) {
+			material->FUN_004c06a0(p_callback);
+		}
+		count = m_unk0xac - 1;
+		m_unk0xac = count;
+		if (i < count) {
+			last = &m_unk0xa8[count];
+			hook = &m_unk0xa8[i];
+			*hook = *last;
+		}
 	}
 }
 
