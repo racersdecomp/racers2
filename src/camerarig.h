@@ -66,6 +66,8 @@ public:
 };
 
 struct sCamSub {
+	void FUN_0044f650(int p_a);
+
 	char m_unk0x00[0x84];
 	int m_unk0x84; // 0x84
 };
@@ -105,7 +107,7 @@ public:
 	void FUN_0047b670();
 };
 
-cUnk0x47b590* FUN_0047b590(int p_id);
+cUnk0x47b590* __stdcall FUN_0047b590(int p_id);
 
 // The owner (the first member of the director).
 struct sCamOwner {
@@ -128,10 +130,10 @@ public:
 	virtual void VTable0x04() {}
 	virtual void VTable0x08() {}
 	virtual void VTable0x0c() {}
-	virtual void FUN_004a2f10() {} // 0x10
+	virtual void FUN_004d6350() {} // 0x10
 	virtual void VTable0x14() {}
 	virtual void VTable0x18() {}
-	virtual void FUN_VTable0x1c() {} // 0x1c
+	virtual void FUN_004a2fe0() {} // 0x1c
 
 	void FUN_004d64d0(int p_a, sCamOwner* p_owner);
 	void FUN_004d6530();
@@ -188,8 +190,6 @@ public:
 	cCamTarget* m_target;    // 0x84
 	sVec3 m_offset;          // 0x88
 };
-
-void FUN_0044f650(int p_a);
 
 extern sCamParams* g_unk0x53e3c0;
 

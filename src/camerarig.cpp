@@ -56,7 +56,7 @@ void cCameraRig::FUN_0047c1f0()
 		FUN_0047b590(m_mode)->FUN_0047b670();
 	}
 
-	m_camera->FUN_004a2f10();
+	m_camera->FUN_004a2fe0();
 
 	if (m_camera) {
 		m_camera->VTable0x00(1);
@@ -84,12 +84,15 @@ void cCameraRig::FUN_0047c280()
 	cUnk0x4c55f0* display = m_owner->m_display;
 	display->m_unk0x84 = 1;
 	display->FUN_004c55f0(&m_nameA, 0);
-	m_rate[0] = display->m_slots[0]->m_unk0x0c;
+	float rate0 = display->m_slots[0]->m_unk0x0c;
+	m_rate[0] = rate0;
 	m_scale[0] = 1.0f;
 	display->FUN_004c55f0(&m_nameA, 1);
-	m_rate[1] = display->m_slots[1]->m_unk0x0c;
+	float rate1 = display->m_slots[1]->m_unk0x0c;
+	m_rate[1] = rate1;
 	m_scale[1] = 1.0f;
-	m_duration = display->m_slots[0]->m_info->m_unk0x144;
+	float duration = display->m_slots[0]->m_info->m_unk0x144;
+	m_duration = duration;
 	display->FUN_004c56a0(0, 1.0f, 0.0f, 0.0f);
 	display->FUN_004c56a0(1, 1.0f, 1.0f, 0.0f);
 	display->FUN_004c5720(0.0f);
@@ -166,14 +169,16 @@ void cCameraRig::FUN_0047c870(int p_state, float p_length)
 	if (p_state == 8 || p_state == 9) {
 		m_toggle = 0;
 		cRandomFloat* r = &FUN_004b99b0()->m_float1;
-		r->m_seed = r->m_seed * r->m_mul + r->m_add;
-		unsigned int bits = r->m_mask & r->m_seed | *(unsigned int*) &r->m_scale;
+		unsigned int seed = r->m_seed * r->m_mul + r->m_add;
+		r->m_seed = seed;
+		unsigned int bits = r->m_mask & seed;
+		bits |= *(unsigned int*) &r->m_scale;
 		m_nextTime = (*(float*) &bits - 1.0f) * 0.2f + 0.1f;
-		FUN_0044f650(0);
+		m_unk0x08->FUN_0044f650(0);
 		return;
 	}
 
-	FUN_0044f650(p_state);
+	m_unk0x08->FUN_0044f650(p_state);
 }
 
 // FUNCTION: LEGORACERS2 0x47c900
@@ -225,22 +230,16 @@ void cCameraRig::FUN_0047c9c0(cCamTarget* p_target, const sVec3* p_offset)
 void cCameraRig::FUN_0047ca00()
 {
 	sCamParams* params = g_unk0x53e3c0;
+	int want = (m_mode != 7) + 2;
 	int count = params->m_count;
-	int i = 0;
 
-	if (0 < count) {
-		cCamPlayer** p = &params->m_players[0];
+	for (int i = 0; i < count; i++) {
+		cCamPlayer* player = params->m_players[i];
 
-		while ((*p)->m_info->m_unk0x3c != (m_mode != 7) + 2) {
-			i++;
-			p++;
-
-			if (count <= i) {
-				return;
-			}
+		if (player->m_info->m_unk0x3c == want) {
+			m_owner = player->m_sub->m_owner;
+			player->FUN_00447a00();
+			return;
 		}
-
-		m_owner = (*p)->m_sub->m_owner;
-		(*p)->FUN_00447a00();
 	}
 }

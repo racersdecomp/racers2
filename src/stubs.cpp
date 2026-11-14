@@ -1168,13 +1168,13 @@ sCamParams* g_unk0x53e3c0;
 void cUnk0x554494::FUN_0044e190(int p_a, int p_b, int p_c) {}
 
 // STUB: LEGORACERS2 0x44f650
-void FUN_0044f650(int p_a) {}
+void sCamSub::FUN_0044f650(int p_a) {}
 
 // STUB: LEGORACERS2 0x447a00
 void cCamPlayer::FUN_00447a00() {}
 
 // STUB: LEGORACERS2 0x47b590
-cUnk0x47b590* FUN_0047b590(int p_id)
+cUnk0x47b590* __stdcall FUN_0047b590(int p_id)
 {
 	return 0;
 }
