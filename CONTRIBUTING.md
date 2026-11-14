@@ -137,3 +137,39 @@ whole tree to yourself, so the "Working in parallel" restrictions do not apply:
 - An integrator merges `w/<tag>` branches into `integration` one at a time behind a full build.
   Keep merges easy: put new code in new files, keep edits to shared headers minimal and local, and
   do not reformat or reorder code you are not changing.
+
+## Idioms that reproduce the original (confirmed by reccmp)
+
+- Loop kept with its test at the top (not rotated): the condition is an inline function call,
+  `while (FUN_inline_ReadChunkHeader(&file, &tag, &size)) { ... }`. A search loop written
+  `for (...) if (!x) goto found; return -1; found:` also keeps its original shape.
+- Temporaries stored into the function's own parameter slots: the source assigns to the parameter
+  (`p_d = 0; f(&p_d);`).
+- "Store float to a stack slot, then push it": a float parameter of an inlined function.
+- Object loaded before the arguments: an inline accessor returning a cast global. Arguments first: a
+  direct cast expression at the call site.
+- `fld`/`fstp` float copy: copied through a local (`float r = a->f; b->f = r;`). `mov` copy: direct
+  member-to-member assignment.
+- x87 evaluation order: accumulate in a local (`d = a; d += b; d += c;`); a single `a + b + c` is
+  reordered. A negated scale passed to an inline helper gives `fchs` + `fadd`; writing
+  `+= -s * x` gives `fsubr`.
+- Member-wise struct copy (int, then a sub-struct): a user-defined `operator=` on a member type.
+  Field-by-field copy through a pointer incremented in the `for` header gives ecx/edx with a
+  trailing `add`.
+- `memset` of an array member before the other members are built: the array is wrapped in a struct
+  whose inline constructor does the memset (members are constructed before the vptr is stored).
+- `delete[]` reading a count at ptr-4: the element type has a non-trivial destructor.
+- `new T[n]` with an inline constructor gives an inline loop; a member array of a class with an
+  empty out-of-line constructor goes through `` `vector constructor iterator' `` (0x401020).
+- Two functions sharing one static-guard byte: the static lives in an inline accessor in a header.
+  Name it for reccmp with a `// GLOBAL:` line followed by a comment holding the mangled symbol.
+- `jecxz` / `rep stosd` / `rep stosb` or `rep movsd` / `rep movsb` fills and copies are the
+  original's hand-written inline asm, written as a macro (size immediate, destination spilled to a
+  local, which forces an ebp frame).
+- `strcpy(buf + strlen(buf), s)` reproduces an append that intrinsic `strcat` does not.
+- `(x & m) == m` with `m < 0x100` compiles to `and reg, m; cmp reg8, m`; `min(min(a, b), c)` from
+  windef.h gives a double evaluation.
+- Statically linked SDK code (DirectShow base classes at 0x49b000-0x4a20d0): compile the SDK's own
+  source with its flags (`/GX`) rather than reconstructing it.
+- A binary search that jumps to a "found" block placed after `return 0` comes from
+  `if (c < 0) ... else if (c != 0) ... else return x;` inside a do-while.
