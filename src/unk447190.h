@@ -63,6 +63,7 @@ public:
 	void FUN_0044f610(int p_a);
 	void FUN_0044f650(int p_a);
 	void FUN_0044f690(int p_a);
+	void FUN_00450300(const char* p_name, float p_a, int p_b);
 	void FUN_0044f6e0(int p_a);
 	void FUN_0044f7c0(int p_a);
 

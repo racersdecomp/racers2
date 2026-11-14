@@ -1324,3 +1324,12 @@ void cUnk0x1f4Obj::FUN_0044f690(int p_a) {}
 
 // GLOBAL: LEGORACERS2 0x554494
 cUnk0x554494* g_unk0x554494;
+
+// STUB: LEGORACERS2 0x450300
+void cUnk0x1f4Obj::FUN_00450300(const char* p_name, float p_a, int p_b) {}
+
+// STUB: LEGORACERS2 0x4618d0
+void cScrollingMenu::FUN_004618d0(int p_a) {}
+
+// STUB: LEGORACERS2 0x45faf0
+void cUnk0x554490::FUN_0045faf0(int p_a, int p_b, float p_c, int p_d) {}

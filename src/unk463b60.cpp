@@ -310,3 +310,58 @@ void cCharBuilder::FUN_004653b0(sUnk0x4653b0Msg* p_msg)
 		m_unk0x27a4 = v;
 	}
 }
+
+// GLOBAL: LEGORACERS2 0x5326c4
+static const float k_unk0x5326c4 = 0.4f;
+
+// FUNCTION: LEGORACERS2 0x465240
+int cCharBuilder::FUN_00465240(sUnk0x4653b0Msg* p_msg)
+{
+	int result = 5;
+	switch (p_msg->m_type) {
+	case 0:
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_00450300("CB_HEAD", 1.0f, 0);
+		m_unk0x410.FUN_004618d0(-1);
+		FUN_00465210(4, *(int*) &k_unk0x5326c4);
+		break;
+	case 1:
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_00450300("CB_HAT", 1.0f, 0);
+		m_unk0x410.FUN_004618d0(-1);
+		FUN_00465210(4, *(int*) &k_unk0x5326c4);
+		break;
+	case 2:
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_00450300("CB_TORSO", 1.0f, 0);
+		m_unk0x410.FUN_004618d0(-1);
+		FUN_00465210(4, *(int*) &k_unk0x5326c4);
+		break;
+	case 3:
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_00450300("CB_LEGS", 0.66f, 0);
+		m_unk0x410.FUN_004618d0(-1);
+		FUN_00465210(4, *(int*) &k_unk0x5326c4);
+		break;
+	case 4:
+		switch (p_msg->m_value) {
+		case 0:
+			result = 0;
+			((cUnk0x1f4Obj*) m_unk0x271c)->FUN_00450300("CB_FINISHED", 1.0f, 0);
+			m_unk0x27b0 = 0;
+			break;
+		case 1:
+			result = 2;
+			m_unk0x410.FUN_004618d0(-1);
+			FUN_00465210(4, *(int*) &k_unk0x5326c4);
+			m_unk0x410.FUN_00461b80(4, 0, 0);
+			m_unk0x00 = 0;
+			goto done;
+		default:
+			goto done;
+		}
+		break;
+	default:
+		goto done;
+	}
+	m_unk0x00++;
+done:
+	g_unk0x554490->FUN_0045faf0(0, 2, -1.0f, m_unk0x04);
+	return result;
+}

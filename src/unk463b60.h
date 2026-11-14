@@ -51,6 +51,7 @@ public:
 	void FUN_00461260(int p_a);
 	void FUN_004612a0();
 	void FUN_00461b80(int p_a, int p_b, int p_c);
+	void FUN_004618d0(int p_a);
 
 	char m_unk0x00[0x230c]; // 0x00
 };
@@ -168,6 +169,7 @@ extern cUnk0x554470* g_unk0x554470;
 class cUnk0x554490 {
 public:
 	void FUN_00460050(int p_a);
+	void FUN_0045faf0(int p_a, int p_b, float p_c, int p_d);
 
 	char m_unk0x00[0x5c]; // 0x00
 	int m_unk0x5c;        // 0x5c
@@ -202,6 +204,7 @@ public:
 	void FUN_00464c20();
 	void FUN_00464d30();
 	void FUN_00465210(int p_a, int p_b);
+	int FUN_00465240(sUnk0x4653b0Msg* p_msg);
 	void FUN_004653b0(sUnk0x4653b0Msg* p_msg);
 
 	int m_unk0x00;                  // 0x00
@@ -244,6 +247,7 @@ public:
 	int m_unk0x27a4;                // 0x27a4
 	int m_unk0x27a8;                // 0x27a8
 	int m_unk0x27ac;                // 0x27ac
+	int m_unk0x27b0;                // 0x27b0
 };
 
 #endif // UNK463B60_H
