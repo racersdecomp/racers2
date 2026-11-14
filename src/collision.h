@@ -42,7 +42,7 @@ struct sUnk0x4f4eb0 {
 class cUnk0x535fc0 {
 public:
 	virtual ~cUnk0x535fc0() {} // 0x4b96d0 (scalar deleting destructor)
-	virtual int VTable0x04(sUnk0x679e30** p_out) = 0;
+	virtual int VTable0x04(cContactBuffer** p_out) = 0;
 	virtual int VTable0x08(sVec3* p_centre, float p_radius, int p_a) = 0;
 	virtual int VTable0x0c(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result) = 0;
 	virtual void VTable0x10(cUnk0x4d7eb0* p_body, int p_a, int p_b, int p_c) = 0;
@@ -57,7 +57,7 @@ public:
 // SIZE 0x08
 class cUnk0x535fa0 : public cUnk0x535fc0 {
 public:
-	int VTable0x04(sUnk0x679e30** p_out);
+	int VTable0x04(cContactBuffer** p_out);
 	int VTable0x08(sVec3* p_centre, float p_radius, int p_a);
 	int VTable0x0c(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result);
 	void VTable0x10(cUnk0x4d7eb0* p_body, int p_a, int p_b, int p_c);

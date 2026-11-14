@@ -2,7 +2,7 @@
 #define COLLISIONBODY_H
 
 #include "maths.h"
-#include "collisionworld.h"
+#include "sclist32.h"
 
 #include <math.h>
 
@@ -12,6 +12,7 @@
 
 class cUnk0x54;
 class cUnk0x4d7eb0;
+struct sContact;
 
 // Oriented box (0x505300 - ...): centre, axes, half extents.
 // SIZE 0x3c
@@ -94,7 +95,9 @@ public:
 	sVec3* FUN_004f91f0(sVec3* p_out); // minimum corner
 	sVec3* FUN_004f9340(sVec3* p_out); // maximum corner
 	void FUN_004f9490(int p_a, int p_b, int p_c, int p_d);
+	int FUN_004f96a0(cUnk0x4f9100* p_other);                          // contacts with another model
 	int FUN_004fa210(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out); // ray test
+	int FUN_004fa2b0(cUnk0x505300* p_box, sContact* p_out);           // contacts with a box
 
 	int m_unk0x00;              // 0x00
 	int m_unk0x04;              // 0x04
@@ -196,7 +199,7 @@ public:
 	int m_unk0x4c;                // 0x4c
 };
 
-// cUnk0x4fb4f0 (0x4fb4f0 - ~0x4fb7a0), a body's link into the collision world: collisionworld.h.
+// sCollisionEntry (0x4fb4f0 - ~0x4fb7a0), a body's link into the collision world: sclist32.h.
 
 struct sUnk0x70 {
 	sUnk0x70()
@@ -225,6 +228,8 @@ public:
 	void FUN_004d8330(cUnk0x505300* p_box); // world-space bounding box
 	void FUN_004d8460(const sVec3* p_pos, const sVec3* p_axis, float p_scale);
 
+	sCollisionShape* FUN_inline_GetShape() { return (sCollisionShape*) m_owner; }
+
 	void FUN_inline_UpdatePriority()
 	{
 		m_priority = 0;
@@ -249,7 +254,7 @@ public:
 	cUnk0x4f50e0 m_placement;       // 0x04
 	cUnk0x54* m_owner;              // 0x34
 	int m_unk0x38;                  // 0x38
-	cUnk0x4fb4f0 m_unk0x3c;         // 0x3c
+	sCollisionEntry m_unk0x3c;      // 0x3c
 	sUnk0x70 m_unk0x70;             // 0x70
 	int m_unk0x84;                  // 0x84
 	unsigned int m_unk0x88;         // 0x88 bit 31: priority fixed; low bits: index in the parent

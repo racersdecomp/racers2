@@ -1,0 +1,551 @@
+// One compilation unit (0x507790 - 0x508490): the collision broad phase. It opens with the
+// compiler-generated dynamic initialiser of maths.h's g_twoPi (0x507790 jmp -> 0x5077a0, this
+// unit's copy at 0x6fd5b8, pi at 0x537530), so the unit includes maths.h first.
+#include "maths.h"
+#include "sclist32.h"
+
+#include "collisiongrid.h"
+#include "collisionworld.h"
+#include "memmanager.h"
+
+// Which entry types may collide, indexed by m_type + 4 (types outside -4..1 are clamped).
+// GLOBAL: LEGORACERS2 0x53753c
+const int g_collisionTable[6][6] = {
+	{0, 0, 1, 0, 1, 0},
+	{0, 0, 0, 1, 0, 1},
+	{1, 0, 0, 1, 0, 1},
+	{0, 1, 1, 0, 0, 1},
+	{1, 0, 0, 0, 0, 1},
+	{0, 1, 1, 1, 1, 1},
+};
+
+inline int FUN_inline_CanCollide(int a, int b)
+{
+	if (a == b) {
+		return 0;
+	}
+
+	if (a < -4) {
+		a = -4;
+	}
+	else if (a > 1) {
+		a = 1;
+	}
+
+	if (b < -4) {
+		b = -4;
+	}
+	else if (b > 1) {
+		b = 1;
+	}
+
+	return g_collisionTable[a + 4][b + 4];
+}
+
+#define ENTRY(p_node) ((sCollisionEntry*) (p_node)->m_data)
+inline void FUN_inline_XorSwap(int& p_a, int& p_b)
+{
+	p_a ^= p_b;
+	p_b ^= p_a;
+	p_a ^= p_b;
+}
+
+// FUNCTION: LEGORACERS2 0x5077b0
+sIdPair::sIdPair()
+{
+	m_hi = 0;
+	m_lo = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x5077c0
+sIdPair::sIdPair(int p_key)
+{
+	SetKey(p_key);
+}
+
+// FUNCTION: LEGORACERS2 0x5077e0
+sIdPair::sIdPair(int p_a, int p_b)
+{
+	if (p_b < p_a) {
+		p_a ^= p_b;
+		p_b ^= p_a;
+		p_a ^= p_b;
+	}
+
+	m_hi = p_b;
+	m_lo = p_a;
+}
+
+// FUNCTION: LEGORACERS2 0x507800
+int sIdPair::operator<(const sIdPair& p_other)
+{
+	return GetKey() < ((sIdPair&) p_other).GetKey();
+}
+
+// FUNCTION: LEGORACERS2 0x507830
+int sIdPair::operator>=(const sIdPair& p_other)
+{
+	return GetKey() >= ((sIdPair&) p_other).GetKey();
+}
+
+// FUNCTION: LEGORACERS2 0x507860
+int sIdPair::operator==(const sIdPair& p_other)
+{
+	return GetKey() == ((sIdPair&) p_other).GetKey();
+}
+
+// FUNCTION: LEGORACERS2 0x507890
+int sIdPair::GetLo()
+{
+	return m_lo;
+}
+
+// FUNCTION: LEGORACERS2 0x5078a0
+int sIdPair::GetHi()
+{
+	return m_hi;
+}
+
+// FUNCTION: LEGORACERS2 0x5078b0
+int sIdPair::GetKey()
+{
+	return *(int*) this;
+}
+
+// Not annotated: identical to a game function at 0x47c260, folded into it by the linker.
+void sIdPair::SetKey(int p_key)
+{
+	*(int*) this = p_key;
+}
+
+// FUNCTION: LEGORACERS2 0x5078c0
+scList32::scList32(int p_capacity, cCollisionList* p_owner)
+{
+	m_capacity = p_capacity;
+	cMemManager* mm = cMemManager::GetInstance();
+	m_entries = (sScEntry*) mm->Alloc(m_capacity * sizeof(sScEntry), "New scList32.");
+	m_head.m_next = 0xffff;
+	m_end = &m_entries[0xffff];
+	m_unique = 0;
+	m_count = 0;
+	m_owner = p_owner;
+}
+
+// FUNCTION: LEGORACERS2 0x507910
+int scList32::Add(int p_a, int p_b)
+{
+	if (!FUN_00507a00(p_a, p_b)) {
+		return 1;
+	}
+
+	return FUN_inline_Insert(sIdPair(p_a, p_b).GetKey());
+}
+
+// FUNCTION: LEGORACERS2 0x507a00
+int scList32::FUN_00507a00(int p_a, int p_b)
+{
+	sCollisionEntry* entryB = GetEntry(p_b);
+	int typeA = GetEntry(p_a)->m_type;
+	return FUN_inline_CanCollide(typeA, entryB->m_type);
+}
+
+// FUNCTION: LEGORACERS2 0x507a80
+void scList32::FUN_00507a80(scList32* p_other)
+{
+	if (!m_count || !p_other->m_count) {
+		return;
+	}
+
+	sScEntry* entry = &m_entries[m_head.m_next];
+	sScEntry* other = &p_other->m_entries[p_other->m_head.m_next];
+	sIdPair pair;
+	sIdPair otherPair(other->m_value);
+
+	if (entry == m_end) {
+		return;
+	}
+
+	do {
+		pair.SetKey(entry->m_value);
+
+		if (pair >= otherPair) {
+			if (!(pair == otherPair)) {
+				while (otherPair < pair) {
+					other = &p_other->m_entries[other->m_next];
+					if (other == p_other->m_end) {
+						return;
+					}
+
+					otherPair.SetKey(other->m_value);
+				}
+
+				if (!(pair == otherPair)) {
+					goto next;
+				}
+			}
+
+			{
+				cUnk0x4d7eb0* a = GetBody(pair.GetLo());
+				cUnk0x4d7eb0* b = GetBody(pair.GetHi());
+				g_unk0x679e30->FUN_00508a10(a, b);
+			}
+		}
+
+	next:
+		entry = &m_entries[entry->m_next];
+	} while (entry != m_end);
+}
+
+// FUNCTION: LEGORACERS2 0x507bc0
+cUnk0x4d7eb0* scList32::GetBody(int p_index)
+{
+	return m_owner->FUN_004f51a0(p_index);
+}
+
+// FUNCTION: LEGORACERS2 0x507bd0
+sCollisionEntry* scList32::GetEntry(int p_index)
+{
+	return m_owner->FUN_004f5190(p_index);
+}
+
+// FUNCTION: LEGORACERS2 0x507be0
+cXList::cXList(cCollisionList* p_owner, cListPool* p_pool) : cAxisList(p_pool)
+{
+	m_owner = p_owner;
+}
+
+// FUNCTION: LEGORACERS2 0x507c10
+float cXList::GetMin(sListNode* p_node)
+{
+	return ENTRY(p_node)->m_minX;
+}
+
+// FUNCTION: LEGORACERS2 0x507c20
+int cAxisList::FUN_00507c20(sListNode* p_a, sListNode* p_b)
+{
+	return FUN_inline_CanCollide(ENTRY(p_a)->m_type, ENTRY(p_b)->m_type);
+}
+
+// FUNCTION: LEGORACERS2 0x507c90
+float cXList::GetMax(sListNode* p_node)
+{
+	return ENTRY(p_node)->m_maxX;
+}
+
+// FUNCTION: LEGORACERS2 0x507ca0
+int cAxisList::RemoveEntry(sListNode* p_node)
+{
+	return RemoveNode(p_node);
+}
+
+// FUNCTION: LEGORACERS2 0x507cb0
+cZList::cZList(cCollisionList* p_owner, cListPool* p_pool) : cAxisList(p_pool)
+{
+	m_owner = p_owner;
+}
+
+// FUNCTION: LEGORACERS2 0x507ce0
+float cZList::GetMin(sListNode* p_node)
+{
+	return ENTRY(p_node)->m_minZ;
+}
+
+// FUNCTION: LEGORACERS2 0x507cf0
+float cZList::GetMax(sListNode* p_node)
+{
+	return ENTRY(p_node)->m_maxZ;
+}
+
+// FUNCTION: LEGORACERS2 0x507d00
+int cAxisList::GetIndex(sListNode* p_node)
+{
+	return ENTRY(p_node)->m_index;
+}
+
+// FUNCTION: LEGORACERS2 0x507d10
+cBroadPhase::cBroadPhase(int p_capacity, cListPool* p_pool, cCollisionList* p_list)
+	: m_x(p_list, p_pool), m_z(p_list, p_pool), m_pairsX(p_capacity, p_list), m_pairsZ(p_capacity, p_list)
+{
+	m_list = p_list;
+	m_pool = p_pool;
+}
+
+// FUNCTION: LEGORACERS2 0x507d60
+void cBroadPhase::Update()
+{
+	m_x.FUN_00507ef0(&m_pairsX);
+	m_z.FUN_00507f80(&m_pairsZ);
+	m_pairsX.FUN_00507a80(&m_pairsZ);
+}
+
+// FUNCTION: LEGORACERS2 0x507d90
+int FUN_00507d90(sCollisionShape* p_value, sCollisionShape** p_begin, sCollisionShape** p_end)
+{
+	for (; p_begin != p_end; p_begin++) {
+		if (*p_begin == p_value) {
+			return 1;
+		}
+	}
+
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x507dc0
+int FUN_00507dc0(
+	sCollisionShape** p_out,
+	sCollisionShape** p_begin,
+	sCollisionShape** p_end,
+	sCollisionShape** p_setBegin,
+	sCollisionShape** p_setEnd
+)
+{
+	sCollisionShape** out = p_out;
+
+	for (; p_begin != p_end; p_begin++) {
+		if (FUN_00507d90(*p_begin, p_setBegin, p_setEnd)) {
+			*out++ = *p_begin;
+		}
+	}
+
+	return out - p_out;
+}
+
+// FUNCTION: LEGORACERS2 0x507e10
+int cBroadPhase::Query(sCollisionEntry* p_box, sCollisionShape** p_buf)
+{
+	int max = (int) *p_buf;
+	int countX = m_x.Query(p_box, p_buf, max);
+	sCollisionShape** rest = p_buf + countX;
+	int countZ = m_z.Query(p_box, rest, max - countX);
+	return FUN_00507dc0(p_buf, p_buf, rest, rest, rest + countZ);
+}
+
+// FUNCTION: LEGORACERS2 0x507e60
+int cBroadPhase::FUN_00507e60(sCollisionEntry* p_box, void* p_a, void* p_b, void* p_c)
+{
+	int result;
+	int count;
+	sCollisionShape* buf[0x100];
+
+	buf[0] = (sCollisionShape*) 0x100;
+	count = Query(p_box, buf);
+	result = 0;
+
+	if (count > 0) {
+		for (int i = 0; i < count; i++) {
+			if (buf[i]->m_unk0x08->FUN_004d81b0((const sVec3*) p_a, (const sVec3*) p_b, (sUnk0x4d81b0*) p_c)) {
+				result = 1;
+			}
+		}
+	}
+
+	return result;
+}
+
+// FUNCTION: LEGORACERS2 0x507ef0
+void cXList::FUN_00507ef0(scList32* p_pairs)
+{
+	p_pairs->Clear();
+
+	for (sListNode* a = m_head; a; a = a->m_next) {
+		float max = GetMax(a);
+
+		for (sListNode* b = a->m_next; b && GetMin(b) <= max; b = b->m_next) {
+			if (FUN_00507c20(a, b)) {
+				if (!p_pairs->Add(GetIndex(a), GetIndex(b))) {
+					return;
+				}
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x507f80
+void cZList::FUN_00507f80(scList32* p_pairs)
+{
+	p_pairs->Clear();
+
+	for (sListNode* a = m_head; a; a = a->m_next) {
+		float max = GetMax(a);
+
+		for (sListNode* b = a->m_next; b && GetMin(b) <= max; b = b->m_next) {
+			if (FUN_00507c20(a, b)) {
+				if (!p_pairs->Add(GetIndex(a), GetIndex(b))) {
+					return;
+				}
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x508010
+void cXList::Resort(sListNode* p_node)
+{
+	sListNode* node = p_node;
+	sListNode* next = node->m_next;
+	if (next && ENTRY(node)->m_minX > ENTRY(next)->m_minX) {
+		do {
+			FUN_inline_XorSwap(node->m_data, next->m_data);
+			FUN_inline_XorSwap((int&) ENTRY(node)->m_nodeX, (int&) ENTRY(next)->m_nodeX);
+			node = next;
+			next = next->m_next;
+			if (!next) {
+				return;
+			}
+		} while (ENTRY(node)->m_minX > ENTRY(next)->m_minX);
+		return;
+	}
+
+	sListNode* prev = node->m_prev;
+	if (prev && ENTRY(prev)->m_minX > ENTRY(node)->m_minX) {
+		do {
+			FUN_inline_XorSwap(prev->m_data, node->m_data);
+			FUN_inline_XorSwap((int&) ENTRY(prev)->m_nodeX, (int&) ENTRY(node)->m_nodeX);
+			node = prev;
+			prev = prev->m_prev;
+			if (!prev) {
+				return;
+			}
+		} while (ENTRY(prev)->m_minX > ENTRY(node)->m_minX);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x508100
+void cZList::Resort(sListNode* p_node)
+{
+	sListNode* node = p_node;
+	sListNode* next = node->m_next;
+	if (next && ENTRY(node)->m_minZ > ENTRY(next)->m_minZ) {
+		do {
+			FUN_inline_XorSwap(node->m_data, next->m_data);
+			FUN_inline_XorSwap((int&) ENTRY(node)->m_nodeZ, (int&) ENTRY(next)->m_nodeZ);
+			node = next;
+			next = next->m_next;
+			if (!next) {
+				return;
+			}
+		} while (ENTRY(node)->m_minZ > ENTRY(next)->m_minZ);
+		return;
+	}
+
+	sListNode* prev = node->m_prev;
+	if (prev && ENTRY(prev)->m_minZ > ENTRY(node)->m_minZ) {
+		do {
+			FUN_inline_XorSwap(prev->m_data, node->m_data);
+			FUN_inline_XorSwap((int&) ENTRY(prev)->m_nodeZ, (int&) ENTRY(node)->m_nodeZ);
+			node = prev;
+			prev = prev->m_prev;
+			if (!prev) {
+				return;
+			}
+		} while (ENTRY(prev)->m_minZ > ENTRY(node)->m_minZ);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x5081f0
+int cZList::Query(sCollisionEntry* p_box, sCollisionShape** p_out, int p_max)
+{
+	sCollisionShape** out = p_out;
+	sCollisionShape** end = p_out + p_max;
+
+	for (sListNode* node = m_head; node; node = node->m_next) {
+		float min = GetMin(node);
+		float max = GetMax(node);
+
+		if (p_box->m_maxZ < min) {
+			break;
+		}
+
+		if (p_box->m_minZ <= max) {
+			if (out == end) {
+				break;
+			}
+
+			*out++ = m_owner->FUN_004f51a0(GetIndex(node))->FUN_inline_GetShape();
+		}
+	}
+
+	return out - p_out;
+}
+
+// FUNCTION: LEGORACERS2 0x508290
+int cXList::Query(sCollisionEntry* p_box, sCollisionShape** p_out, int p_max)
+{
+	sCollisionShape** out = p_out;
+	sCollisionShape** end = p_out + p_max;
+
+	for (sListNode* node = m_head; node; node = node->m_next) {
+		float min = GetMin(node);
+		float max = GetMax(node);
+
+		if (p_box->m_maxX < min) {
+			break;
+		}
+
+		if (p_box->m_minX <= max) {
+			if (out == end) {
+				break;
+			}
+
+			*out++ = m_owner->FUN_004f51a0(GetIndex(node))->FUN_inline_GetShape();
+		}
+	}
+
+	return out - p_out;
+}
+
+// FUNCTION: LEGORACERS2 0x508330
+sListNode* cXList::Add(sCollisionEntry* p_entry)
+{
+	if (!m_head) {
+		return m_head = p_entry->m_nodeX = m_pool->AllocBefore((int) p_entry, m_head);
+	}
+
+	m_head = m_pool->AllocBefore((int) p_entry, m_head);
+	p_entry->m_nodeX = m_head;
+
+	sListNode* node = m_head;
+	sListNode* next = node->m_next;
+	if (ENTRY(next)->m_minX <= ENTRY(node)->m_minX) {
+		do {
+			FUN_inline_XorSwap(next->m_data, node->m_data);
+			FUN_inline_XorSwap((int&) ENTRY(next)->m_nodeX, (int&) ENTRY(node)->m_nodeX);
+			if (!next->m_next) {
+				break;
+			}
+
+			node = next;
+			next = next->m_next;
+		} while (ENTRY(node)->m_minX > ENTRY(next)->m_minX);
+	}
+
+	return node;
+}
+
+// FUNCTION: LEGORACERS2 0x5083e0
+sListNode* cZList::Add(sCollisionEntry* p_entry)
+{
+	if (!m_head) {
+		return m_head = p_entry->m_nodeZ = m_pool->AllocBefore((int) p_entry, m_head);
+	}
+
+	m_head = m_pool->AllocBefore((int) p_entry, m_head);
+	p_entry->m_nodeZ = m_head;
+
+	sListNode* node = m_head;
+	sListNode* next = node->m_next;
+	if (ENTRY(next)->m_minZ <= ENTRY(node)->m_minZ) {
+		do {
+			FUN_inline_XorSwap(next->m_data, node->m_data);
+			FUN_inline_XorSwap((int&) ENTRY(next)->m_nodeZ, (int&) ENTRY(node)->m_nodeZ);
+			if (!next->m_next) {
+				break;
+			}
+
+			node = next;
+			next = next->m_next;
+		} while (ENTRY(node)->m_minZ > ENTRY(next)->m_minZ);
+	}
+
+	return node;
+}

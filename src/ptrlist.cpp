@@ -1,0 +1,290 @@
+// One compilation unit (0x5072f0 - 0x507790): pooled pointer lists. It opens with the
+// compiler-generated dynamic initialiser of maths.h's g_twoPi (0x5072f0 jmp -> 0x507300, this
+// unit's copy at 0x6fc5b4, pi at 0x537524), so the unit includes maths.h first.
+#include "maths.h"
+#include "ptrlist.h"
+
+#include "memmanager.h"
+
+// FUNCTION: LEGORACERS2 0x507310
+sListNode::sListNode()
+{
+	m_data = 0;
+	m_next = 0;
+	m_prev = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x507320
+void sListNode::InsertBefore(int p_data, sListNode* p_next)
+{
+	m_data = p_data;
+	sListNode* prev = !p_next ? 0 : p_next->m_prev;
+	m_next = p_next;
+	m_prev = prev;
+
+	if (p_next) {
+		p_next->m_prev = this;
+	}
+
+	if (prev) {
+		prev->m_next = this;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x507350
+void sListNode::InsertAfter(int p_data, sListNode* p_prev)
+{
+	m_data = p_data;
+	sListNode* next = !p_prev ? 0 : p_prev->m_next;
+	m_next = next;
+	m_prev = p_prev;
+
+	if (next) {
+		next->m_prev = this;
+	}
+
+	if (p_prev) {
+		p_prev->m_next = this;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x507380
+void sListNode::Unlink()
+{
+	if (m_prev) {
+		m_prev->m_next = m_next;
+	}
+
+	if (m_next) {
+		m_next->m_prev = m_prev;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x5073a0
+cListPool::cListPool(int p_capacity)
+{
+	m_capacity = p_capacity;
+	m_nodes = new sListNode[p_capacity];
+	Reset();
+}
+
+// FUNCTION: LEGORACERS2 0x507410
+void cListPool::Reset()
+{
+	m_free = 0;
+	m_used = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x507420
+sListNode* cListPool::AllocBefore(int p_data, sListNode* p_next)
+{
+	sListNode* node = m_free;
+
+	if (node) {
+		m_free = node->m_next;
+	}
+	else {
+		if (m_used >= m_capacity) {
+			return 0;
+		}
+
+		node = &m_nodes[m_used];
+	}
+
+	m_used++;
+	node->InsertBefore(p_data, p_next);
+	return node;
+}
+
+// FUNCTION: LEGORACERS2 0x507470
+int cListPool::Remove(int p_data, sListNode** p_head)
+{
+	sListNode* node = Find(p_data, *p_head);
+	if (!node) {
+		return 0;
+	}
+
+	if (node == *p_head) {
+		*p_head = (*p_head)->m_next;
+	}
+
+	return Free(&node);
+}
+
+// FUNCTION: LEGORACERS2 0x5074b0
+int cListPool::Free(sListNode** p_node)
+{
+	if (*p_node) {
+		(*p_node)->Unlink();
+	}
+
+	(*p_node)->m_next = m_free;
+	m_free = *p_node;
+	m_used--;
+
+	if (m_used == 0) {
+		m_free = 0;
+	}
+
+	*p_node = 0;
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x5074f0
+int cListPool::IndexOf(sListNode* p_node)
+{
+	return p_node - m_nodes;
+}
+
+// FUNCTION: LEGORACERS2 0x507510
+sListNode* cListPool::GetNode(int p_index)
+{
+	return &m_nodes[p_index];
+}
+
+// FUNCTION: LEGORACERS2 0x507520
+int cListPool::GetData(int p_index)
+{
+	return GetNode(p_index)->m_data;
+}
+
+// FUNCTION: LEGORACERS2 0x507530
+sListNode* cListPool::Find(int p_data, sListNode* p_node)
+{
+	for (; p_node; p_node = p_node->m_next) {
+		if (p_node->m_data == p_data) {
+			return p_node;
+		}
+	}
+
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x507550
+sListNode* cListPool::AllocAfter(int p_data, sListNode* p_prev)
+{
+	sListNode* node = m_free;
+
+	if (node) {
+		m_free = node->m_next;
+	}
+	else {
+		if (m_used >= m_capacity) {
+			return 0;
+		}
+
+		node = &m_nodes[m_used];
+	}
+
+	m_used++;
+	node->InsertAfter(p_data, p_prev);
+	return node;
+}
+
+// FUNCTION: LEGORACERS2 0x5075a0
+cPtrList::cPtrList(cListPool* p_pool, tListCompare p_compare) : m_pool(p_pool), m_compare(p_compare)
+{
+	Init();
+}
+
+// FUNCTION: LEGORACERS2 0x5075d0
+void cPtrList::Init()
+{
+	m_head = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x5075e0
+sListNode* cPtrList::Insert(int p_data)
+{
+	if (!m_compare || !m_head) {
+		m_head = m_pool->AllocBefore(p_data, m_head);
+		return m_head;
+	}
+
+	if (m_compare(m_head->m_data, p_data)) {
+		m_head = m_pool->AllocBefore(p_data, m_head);
+		return m_head;
+	}
+
+	sListNode* prev = m_head;
+	for (sListNode* node = prev->m_next; node; node = node->m_next) {
+		if (m_compare(node->m_data, p_data)) {
+			break;
+		}
+
+		prev = node;
+	}
+
+	return m_pool->AllocAfter(p_data, prev);
+}
+
+// FUNCTION: LEGORACERS2 0x507670
+void cPtrList::Resort(sListNode* p_node)
+{
+	if (!m_compare) {
+		return;
+	}
+
+	sListNode* other = p_node->m_next;
+	if (other && m_compare(other->m_data, p_node->m_data)) {
+		do {
+			p_node->FUN_inline_SwapWithNext(other);
+
+			other = p_node->m_next;
+			if (!other) {
+				return;
+			}
+
+			other->m_prev = p_node;
+		} while (m_compare(other->m_data, p_node->m_data));
+	}
+	else {
+		other = p_node->m_prev;
+		if (!other) {
+			return;
+		}
+
+		while (m_compare(p_node->m_data, other->m_data)) {
+			p_node->FUN_inline_SwapWithPrev(other);
+
+			other = p_node->m_prev;
+			if (!other) {
+				return;
+			}
+
+			other->m_next = p_node;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x507720
+int cPtrList::Remove(int p_data)
+{
+	return m_pool->Remove(p_data, &m_head);
+}
+
+// FUNCTION: LEGORACERS2 0x507740
+int cPtrList::RemoveNode(sListNode* p_node)
+{
+	if (!m_head) {
+		return 0;
+	}
+
+	if (p_node == m_head) {
+		m_head = m_head->m_next;
+	}
+
+	return m_pool->Free(&p_node);
+}
+
+// FUNCTION: LEGORACERS2 0x507770
+int cPtrList::IndexOf(sListNode* p_node)
+{
+	return m_pool->IndexOf(p_node);
+}
+
+// FUNCTION: LEGORACERS2 0x507780
+int cPtrList::GetData(int p_index)
+{
+	return m_pool->GetData(p_index);
+}

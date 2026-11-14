@@ -11,9 +11,9 @@
 // FUNCTION: LEGORACERS2 0x4f4c50
 void cUnk0x535fa0::VTable0x18()
 {
-	sUnk0x537528Node* node = g_unk0x679e38->m_unk0x08->m_head;
+	sListNode* node = g_unk0x679e38->m_unk0x08->m_head;
 	while (node) {
-		sUnk0x537528Node* next = node->m_next;
+		sListNode* next = node->m_next;
 		((sUnk0x4f4c50*) node->m_data)->m_body->FUN_004d8110();
 		node = next;
 	}
@@ -108,11 +108,11 @@ int cUnk0x535fa0::FUN_004f4e10(cUnk0x4fa8f0** p_buffer)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e40
-int cUnk0x535fa0::VTable0x04(sUnk0x679e30** p_out)
+int cUnk0x535fa0::VTable0x04(cContactBuffer** p_out)
 {
 	g_unk0x679e38->FUN_004f5370();
 	*p_out = g_unk0x679e30;
-	return g_unk0x679e30->m_unk0x4c00;
+	return g_unk0x679e30->m_count;
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e70

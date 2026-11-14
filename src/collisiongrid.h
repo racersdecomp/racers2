@@ -1,0 +1,87 @@
+#ifndef COLLISIONGRID_H
+#define COLLISIONGRID_H
+
+#include "maths.h"
+#include "sclist32.h"
+#include "collisionbody.h"
+
+// Collision grid and contact buffer (0x508490 - 0x508d70). The unit references no strings; the
+// names are guesses.
+
+// Head of the list of entries overlapping one grid cell.
+// SIZE 0x04
+struct sGridCell {
+	sGridCell();                                          // 0x5084b0
+	void Add(sCollisionEntry* p_entry, cListPool* p_pool);    // 0x5084c0
+	void Remove(sCollisionEntry* p_entry, cListPool* p_pool); // 0x5084e0
+
+	sListNode* m_head; // 0x00
+};
+
+// Square grid of m_cells x m_cells cells over the x/z plane.
+// SIZE 0x24
+class cCollisionGrid {
+public:
+	cCollisionGrid(int p_cells, const sVec3* p_center, float p_halfSize, int p_unused, cListPool* p_pool); // 0x508690
+	sGridCell* GetCell(int p_x, int p_z);                 // 0x508500
+	void FUN_00508520(sCollisionEntry* p_entry);          // contacts with the entries in its cells
+	void Add(sCollisionEntry* p_entry);                   // 0x508740
+	void Remove(sCollisionEntry* p_entry);                // 0x508840
+	void Move(sCollisionEntry* p_entry);                  // 0x508890
+	void FUN_005088b0(cBroadPhase* p_broadPhase);         // FUN_00508520 for every entry on the x list
+	int FUN_005088f0(sCollisionEntry* p_unused, sVec3* p_from, sVec3* p_to, void* p_c);
+
+	sVec3 m_origin;        // 0x00 minimum corner (y unused)
+	float m_size;          // 0x0c
+	float m_invCellSize;   // 0x10 cells per unit
+	int m_cells;           // 0x14 cells per side
+	int m_shift;           // 0x18 log2 of m_cells (FUN_004f90e0)
+	cListPool* m_pool;     // 0x1c
+	sGridCell* m_cellArr;  // 0x20
+};
+
+int FUN_00508970(int p_x, int p_z);
+
+// SIZE 0x4c
+struct sContact {
+	sVec3 m_unk0x00;            // 0x00
+	sVec3 m_unk0x0c;            // 0x0c
+	sVec3 m_unk0x18;            // 0x18
+	float m_unk0x24;            // 0x24
+	sCollisionShape* m_shapeA;  // 0x28
+	sCollisionShape* m_shapeB;  // 0x2c
+	char m_unk0x30[0x1c];       // 0x30
+};
+
+// Contact buffer (0x4c70 bytes); the instance is at *g_unk0x679e30, created by 0x4b95e0.
+class cContactBuffer {
+public:
+	int FUN_00508a10(cUnk0x4d7eb0* p_a, cUnk0x4d7eb0* p_b);
+	int FUN_00508ca0(cUnk0x4f9100* p_shape, cUnk0x505300* p_template);
+
+	sContact m_contacts[256];  // 0x0000
+	int m_count;               // 0x4c00
+	cUnk0x4d7eb0* m_a;         // 0x4c04
+	cUnk0x4d7eb0* m_b;         // 0x4c08
+	cUnk0x4f50e0 m_rel;        // 0x4c0c m_b relative to m_a, in m_a's frame
+	char m_unk0x4c3c[0x30];    // 0x4c3c
+	int m_unk0x4c6c;           // 0x4c6c
+};
+
+extern cContactBuffer* g_unk0x679e30;
+int FUN_004f90e0(int p_n);
+void FUN_004f8da0(
+	float p_x0,
+	float p_z0,
+	float p_x1,
+	float p_z1,
+	float p_originX,
+	float p_originZ,
+	float p_sizeX,
+	float p_sizeZ,
+	int p_cellsX,
+	int p_cellsZ,
+	int (*p_callback)(int, int)
+);
+
+#endif // COLLISIONGRID_H
