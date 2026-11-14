@@ -183,6 +183,7 @@ public:
 	float FUN_inline_Size(float p_dist, float p_radius) { return VTable0x58(p_radius, p_dist); }
 
 	int FUN_004bdf00(sVec3* p_pos);
+	int FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
 	int FUN_004bdf30(float p_dist);
 	sUnk0x4c06d0* FUN_004c06d0(int p_id);
 	void FUN_004c0ee0(int p_id, int p_flag);

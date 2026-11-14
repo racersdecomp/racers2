@@ -6,6 +6,7 @@
 // vtables, and many of the original slots point at shared trivial functions (0x4038d0 ...).
 
 #include "app.h"
+#include "clouds.h"
 #include "collisionupdate.h"
 #include "controller.h"
 #include "display.h"
@@ -1158,3 +1159,20 @@ int cObject::VTable0x18(float p_time)
 	return 0;
 }
 
+
+// STUB: LEGORACERS2 0x4c0b70
+int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x43bcb0
+float cRandomFloat::FUN_0043bcb0()
+{
+	return 0.0f;
+}
+
+// STUB: LEGORACERS2 0x404150
+sObjectFlags::sObjectFlags(int p_a, int p_b, int p_c, int p_d, unsigned char p_e, int p_f, unsigned char p_g, int p_h, int p_i, int p_j)
+{
+}
