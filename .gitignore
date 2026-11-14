@@ -19,3 +19,5 @@ reccmp-build.yml
 /.venv/
 /tools/vs6sp5/
 /tools/msvc600-*/
+/tools/vs6sp6/
+/tools/vs6rtm/
