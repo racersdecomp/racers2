@@ -90,7 +90,7 @@ public:
 	virtual void VTable0x08();
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
-	virtual void VTable0x14();
+	virtual sVec3* VTable0x14(); // position
 	virtual void VTable0x18();
 	virtual void VTable0x1c();
 	virtual void VTable0x20();
@@ -153,6 +153,11 @@ public:
 class cUnk0x549dfc {
 public:
 	void FUN_004c0910();
+	int FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d);
+	int FUN_004bdf00(sVec3* p_pos);
+
+	char m_unk0x00[0x80];   // 0x00
+	class cBonusSink* m_unk0x80; // 0x80
 };
 
 class cUnk0x679f88 {
