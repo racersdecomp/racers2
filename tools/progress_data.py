@@ -25,11 +25,15 @@ MILESTONES = [
     ('First byte-matching function', 'done', 'The archive decompressor at 0x4e7bb0'),
     ('Recover functions Ghidra missed', 'done', 'Function coverage of the code section went from 72% to 94%; 463 vtables catalogued'),
     ('Separate library code from game code', 'done', 'About 550 CRT and D3DX functions identified; game code ends at 0x519e90'),
-    ('Match the file system and memory layer', 'active', 'cFile, cFileCat, chunk cache, memory manager and object list: most functions match'),
-    ('Reproduce the original toolchain', 'done', 'VC6 SP5: our build now carries the same compiler and CRT build numbers as the game'),
-    ('Resolve the remaining near-misses', 'todo', 'About 16 functions are 56-95% similar; not explained by compiler version or flags, so the source shape is still wrong'),
-    ('Name classes and functions from strings and vtables', 'todo', 'Allocator tags, object-factory class names and the vtable catalogue'),
-    ('Decompile WinMain and the application object', 'todo', 'The app singleton at 0x49a760 is called from everything matched so far'),
+    ('Match the file system and memory layer', 'done', 'cFile, cFileCat, chunk cache, memory manager, name strings, object list'),
+    ('Reproduce the original toolchain', 'done', 'VC6 SP5: our build carries the same compiler and CRT build numbers as the game'),
+    ('Parallel workflow', 'done', 'Workers in their own worktrees and branches; a dedicated integrator merges behind a verified full build'),
+    ('Application object and DirectShow base classes', 'done', 'cLR2App, plus the statically linked DirectShow library compiled from SDK source'),
+    ('Engine units, wave 2', 'active', 'Maths, display, sound, collision, models, object factory, profiler and more: decompiled by workers, being integrated'),
+    ('Game code, first units', 'active', 'First workers on the game-code half of the exe (0x401000-0x49a000)'),
+    ('Resolve the remaining near-misses', 'active', 'Functions at 56-98% similar; compiler version and flags are ruled out, so the source shape is still wrong'),
+    ('Decompile WinMain', 'active', 'The real entry point, replacing the placeholder'),
+    ('Large functions', 'todo', 'The 262 functions over 800 bytes hold about 39% of game code and are being left as stubs for now'),
 ]
 
 
