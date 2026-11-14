@@ -180,3 +180,99 @@ int cFxTrail::VTable0x04()
 void cFxTrail::VTable0x08()
 {
 }
+
+// FUNCTION: LEGORACERS2 0x472110
+void cFxHosted::VTable0x00()
+{
+	for (int i = 0; i < 110; i++) {
+		m_nodes[i] = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x472120
+void cFxHosted::VTable0x14()
+{
+	for (int i = 0; i < 110; i++) {
+		g_unk0x67a318.FUN_004bd590(m_nodes[i]);
+		m_nodes[i] = 0;
+	}
+
+	unsigned int* flags = &m_host->m_flags;
+	if ((*flags & 1) != 1) {
+		*flags = (*flags & 0xfffffffe) ^ 1;
+	}
+
+	m_host->FUN_004a2f10();
+	cFxHost* host = m_host;
+	host->m_unk0x180 = 0;
+	host->m_unk0x184 = 0;
+	flags = &m_host->m_flags;
+	*flags = *flags | 0x400000;
+	FUN_00472c80(0);
+}
+
+// FUNCTION: LEGORACERS2 0x472490
+void cFxHosted::VTable0x08()
+{
+	int key = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(m_host->m_part.VTable0x14());
+	((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(4, 0, (sModelMesh*) this, key);
+}
+
+// FUNCTION: LEGORACERS2 0x4725a0
+void cFxHosted::VTable0x10()
+{
+	for (int i = 0; i < 110; i++) {
+		g_unk0x67a318.FUN_004bd590(m_nodes[i]);
+		m_nodes[i] = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x472c80
+void cFxHosted::FUN_00472c80(int p_a)
+{
+	cFxHost* host = m_host;
+	int id = host->m_unk0x60;
+	unsigned int flags = host->m_flags;
+	if (p_a == 1) {
+		if ((flags & 8) != 0) {
+			host->m_flags = flags & 0xfffffff7;
+			host->m_flags = (flags & 0xfffffff7) | 0x2000000;
+		}
+
+		unsigned int* ptr = &m_host->m_flags;
+		flags = *ptr;
+		if ((flags & 4) != 0) {
+			*ptr = flags & 0xfffffffb;
+		}
+
+		ptr = &m_host->m_flags;
+		flags = *ptr;
+		if ((flags & 2) != 0) {
+			*ptr = flags & 0xfffffffd;
+		}
+
+		FUN_004b9850(id);
+		host = m_host;
+		host->m_unk0x180 = 0;
+		host->m_unk0x184 = 0;
+		return;
+	}
+
+	if ((flags & 8) != 8) {
+		host->m_flags = flags | 8;
+	}
+
+	unsigned int* ptr = &m_host->m_flags;
+	flags = *ptr;
+	if ((flags & 4) != 4) {
+		*ptr = flags | 4;
+	}
+
+	ptr = &m_host->m_flags;
+	flags = *ptr;
+	if ((flags & 2) != 2) {
+		*ptr = flags | 2;
+	}
+
+	FUN_004b9830((cUnk0x4d7eb0*) id);
+}

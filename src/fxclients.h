@@ -4,6 +4,7 @@
 #include "maths.h"
 #include "model.h"
 #include "particlepool.h"
+#include "unk679e34.h"
 
 // Unit 0x471160 - 0x473150: several particle / effect clients (no strings, so the names are
 // neutral). Each has a six-slot vtable: init, update, queue for drawing, draw(int), shut down
@@ -125,6 +126,50 @@ public:
 	int m_unk0xaac;                       // 0xaac
 	int m_unk0xab0;                       // 0xab0
 	int m_unk0xab4;                       // 0xab4
+};
+
+// A game object (a cObject subclass) that cFxHosted effects hang off. The member at 0x58 has a
+// vtable whose slot 5 returns the position.
+class cFxHostPart {
+public:
+	virtual void VTable0x00() {}
+	virtual void VTable0x04() {}
+	virtual void VTable0x08() {}
+	virtual void VTable0x0c() {}
+	virtual void VTable0x10() {}
+	virtual sVec3* VTable0x14() { return 0; }
+};
+
+class cFxHost : public cObject {
+public:
+	cFxHostPart m_part;    // 0x58
+	int m_unk0x5c;         // 0x5c
+	int m_unk0x60;         // 0x60
+	char m_unk0x64[0x11c];
+	int m_unk0x180;        // 0x180
+	int m_unk0x184;        // 0x184
+};
+
+// An effect attached to a game object (vtable 0x532eb0): 110 pool nodes.
+class cFxHosted : public cFxClient {
+public:
+	void VTable0x00();                    // 0x472110
+	int VTable0x04();                     // 0x4721b0
+	void VTable0x08();                    // 0x472490
+	void VTable0x0c(int p_a);             // 0x4724d0
+	void VTable0x10();                    // 0x4725a0
+	void VTable0x14();                    // 0x472120
+
+	void FUN_00472b70(sUnk0x67a318Node* p_node);
+	void FUN_00472c80(int p_a);
+
+	sUnk0x67a318Node* m_nodes[110]; // 0x008
+	char m_unk0x1c0[0x1c];          // 0x1c0
+	int m_unk0x1dc;                 // 0x1dc
+	char m_unk0x1e0[4];             // 0x1e0
+	int m_unk0x1e4;                 // 0x1e4
+	char m_unk0x1e8[0xc];           // 0x1e8
+	cFxHost* m_host;                // 0x1f4
 };
 
 #endif // FXCLIENTS_H
