@@ -13,9 +13,8 @@ int sSkidQuad::FUN_00479bc0(sSkidMesh* p_mesh)
 		return 0;
 	}
 
-	int bytes = m_id;
 	cSkidVB* vb = p_mesh->m_vb;
-	bytes = bytes << 2;
+	int bytes = m_id << 2;
 	if (!vb->VTable0x04(bytes, 4, 1, 0)) {
 		return 0;
 	}
@@ -83,6 +82,7 @@ sSkidSegment::sSkidSegment()
 	m_last = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_active = 0;
 	m_index = 0;
+	m_age = 0.0f;
 	m_side = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_delta = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 }
@@ -90,15 +90,14 @@ sSkidSegment::sSkidSegment()
 // FUNCTION: LEGORACERS2 0x479f30
 void sSkidSegment::FUN_00479f30(float p_width, const sVec3* p_pos, int p_unused, const sSkidColor* p_color, cSkidmark* p_skid)
 {
-	sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_width = p_width;
 	m_a = *p_pos;
 	m_b = *p_pos;
 	m_color = *p_color;
 	m_last = *p_pos;
-	m_side = zero;
+	m_side = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_active = 1;
-	m_delta = zero;
+	m_delta = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_index = p_skid->FUN_0047a770();
 }
 
@@ -130,8 +129,9 @@ int FUN_0047a2b0(int p_n)
 
 // FUNCTION: LEGORACERS2 0x47a2d0
 cSkidmark::cSkidmark(int p_type, int p_maxQuads, int p_capacity)
-	: m_type(p_type), m_capacity(p_capacity)
+	: m_type(p_type)
 {
+	m_capacity = p_capacity;
 	m_flags = 0;
 	m_used = 0;
 	m_counter = 0;
@@ -161,16 +161,14 @@ int cSkidmark::FUN_0047a780(int p_a, int p_b, int p_c, int p_d)
 		}
 	}
 	if (used < m_capacity) {
-		goto add;
+		m_segs[used].FUN_00479f30(*(float*) &p_a, (const sVec3*) p_b, p_c, (const sSkidColor*) p_d, this);
+		m_used++;
+		return used;
 	}
 	return -1;
 found:
 	m_segs[i].FUN_00479f30(*(float*) &p_a, (const sVec3*) p_b, p_c, (const sSkidColor*) p_d, this);
 	return i;
-add:
-	m_segs[used].FUN_00479f30(*(float*) &p_a, (const sVec3*) p_b, p_c, (const sSkidColor*) p_d, this);
-	m_used++;
-	return used;
 }
 
 // FUNCTION: LEGORACERS2 0x47a810
@@ -306,10 +304,12 @@ void cSkidmark::FUN_0047a820(int p_index, const sVec3* p_pos, const sVec3* p_dir
 // FUNCTION: LEGORACERS2 0x47a8e0
 void cSkidmark::FUN_0047a8e0()
 {
-	if (m_mesh->m_count != 0) {
+	if (m_mesh->m_count > 0) {
 		cRendererDrawer* d = ((cRendererView*) g_unk0x549dfc)->m_drawer;
-		int n = d->m_unk0x1c - 1;
-		d->VTable0x00(4, 0, this, n << d->m_unk0x14);
+		cRendererDrawer* e = d;
+		int n = e->m_unk0x1c - 1;
+		int sh = d->m_unk0x14;
+		d->VTable0x00(4, 0, this, n << sh);
 	}
 }
 
