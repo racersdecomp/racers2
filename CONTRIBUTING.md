@@ -56,6 +56,10 @@ code nobody has decompiled yet. When several workers are active at once:
   your copy. The integrator folds the copies back into `stubs.cpp` afterwards.
 - In `src/stubs.h` and other shared headers, only touch the declarations of classes you own (adding
   members or methods you have evidence for); never reorder or reformat the rest.
+- With `LR2_ONLY` set, `tools/cmp.sh` mirrors the listed files and all headers into
+  `<build>/view/src`, compiles from there, and points reccmp at the mirror, so annotations in files
+  outside your list (other workers' units and stub copies) cannot distort your scores. Keep editing
+  the files in `src/`; diffs will show the mirror's paths.
 - Do not commit; the integrator runs the full build and commits.
 
 ## Matching notes

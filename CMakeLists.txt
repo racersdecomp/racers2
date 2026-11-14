@@ -27,13 +27,20 @@ set(DX8SDK_DIR "${CMAKE_SOURCE_DIR}/tools/dx8sdk" CACHE PATH "DirectX 8.0 SDK ro
 # LR2_ONLY lets a build directory compile a subset of the sources (semicolon-separated,
 # relative to the repo root) so work on one file is not blocked by another.
 set(LR2_ONLY "" CACHE STRING "Subset of source files to build; empty builds everything")
+# LR2_SRC_DIR lets tools/cmp.sh compile from a private mirror holding only the LR2_ONLY files, so
+# reccmp does not see annotations from files that are not part of that build.
+set(LR2_SRC_DIR "${CMAKE_SOURCE_DIR}/src" CACHE PATH "Directory the sources are compiled from")
 if(LR2_ONLY)
-  set(LR2_SOURCES ${LR2_ONLY})
+  set(LR2_SOURCES "")
+  foreach(f ${LR2_ONLY})
+    get_filename_component(n "${f}" NAME)
+    list(APPEND LR2_SOURCES "${LR2_SRC_DIR}/${n}")
+  endforeach()
 else()
-  file(GLOB LR2_SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.c)
+  file(GLOB LR2_SOURCES CONFIGURE_DEPENDS "${LR2_SRC_DIR}/*.cpp" "${LR2_SRC_DIR}/*.c")
 endif()
 add_executable(lr2 WIN32 ${LR2_SOURCES})
 set_target_properties(lr2 PROPERTIES OUTPUT_NAME "LEGORacers2")
-target_include_directories(lr2 PRIVATE src "${DX8SDK_DIR}/include")
+target_include_directories(lr2 PRIVATE "${LR2_SRC_DIR}" "${DX8SDK_DIR}/include")
 target_link_directories(lr2 PRIVATE "${DX8SDK_DIR}/lib")
 target_link_options(lr2 PRIVATE "/OPT:NOREF" "/MAP")
