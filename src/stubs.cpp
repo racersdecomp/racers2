@@ -577,13 +577,48 @@ sLaserQuad::sLaserQuad()
 }
 
 // STUB: LEGORACERS2 0x4bdf00
-int cLaserRenderer::FUN_004bdf00(sLaserVert* p_vert)
+int cRendererView::FUN_004bdf00(void* p_vert)
 {
 	return 0;
 }
 
 // STUB: LEGORACERS2 0x47ad80
 cLaserCurveObj* FUN_0047ad80(sLaserCurve* p_params)
+{
+	return 0;
+}
+
+// Stubs needed by skidmark.cpp
+#include "skidmark.h"
+
+// STUB: LEGORACERS2 0x4a7cc0
+sSkidMesh::~sSkidMesh()
+{
+}
+
+// STUB: LEGORACERS2 0x43b860
+sSkidStage::sSkidStage()
+{
+}
+
+// STUB: LEGORACERS2 0x4c06d0
+void* cRendererView::FUN_004c06d0(int p_handle)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4c0ee0
+void cRendererView::FUN_004c0ee0(int p_handle, int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x4c1050
+void cRendererView::FUN_004c1050(int p_handle)
+{
+}
+
+// STUB: LEGORACERS2 0x4c0b70
+int cRendererView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d)
 {
 	return 0;
 }

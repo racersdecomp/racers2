@@ -1,0 +1,329 @@
+#include "skidmark.h"
+#include <math.h>
+
+// Static initialiser: 0x479bb0 (2 pi, from maths.h).
+
+// FUNCTION: LEGORACERS2 0x479bc0
+int sSkidQuad::FUN_00479bc0(sSkidMesh* p_mesh)
+{
+	float dx = m_pos[3].m_x - m_pos[0].m_x;
+	float dy = m_pos[3].m_y - m_pos[0].m_y;
+	float dz = m_pos[3].m_z - m_pos[0].m_z;
+	if (dx * dx + dy * dy + dz * dz < 0.0001f) {
+		return 0;
+	}
+
+	int bytes = m_id;
+	cSkidVB* vb = p_mesh->m_vb;
+	bytes = bytes << 2;
+	if (!vb->VTable0x04(bytes, 4, 1, 0)) {
+		return 0;
+	}
+	vb->VTable0x4c(bytes);
+
+	const sVec3* pos = m_pos;
+	const unsigned int* color = m_color;
+	const sSkidUV* uv = m_uv;
+	for (int i = 4; i != 0; i--) {
+		vb->VTable0x78(pos);
+		vb->VTable0x88(color);
+		vb->VTable0x90(0, uv);
+		vb->VTable0x50();
+		color++;
+		pos++;
+		uv++;
+	}
+	vb->VTable0x08(1);
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x479ca0
+int sSkidSegment::FUN_00479ca0(const sVec3* p_pos, const sVec3* p_dir, sVec3* p_side, sVec3* p_delta)
+{
+	*p_delta = *p_pos;
+	*p_delta -= m_last;
+	float x = (p_dir->m_z * p_delta->m_y) - (p_delta->m_z * p_dir->m_y);
+	float y = (p_delta->m_z * p_dir->m_x) - (p_dir->m_z * p_delta->m_x);
+	p_side->m_x = x;
+	p_side->m_y = y;
+	p_side->m_z = (p_delta->m_x * p_dir->m_y) - (p_dir->m_x * p_delta->m_y);
+	float len = (float) sqrt(x * x + y * y + p_side->m_z * p_side->m_z);
+	if (len < 0.0001f) {
+		return 0;
+	}
+	len = 1.0f / len;
+	x = len * x;
+	p_side->m_x = x;
+	y = len * y;
+	p_side->m_y = y;
+	p_side->m_z = len * p_side->m_z;
+	float half = m_width * 0.5f;
+	p_side->m_x = x * half;
+	p_side->m_y = y * half;
+	p_side->m_z = p_side->m_z * half;
+	if (m_side.m_x * m_side.m_x + m_side.m_y * m_side.m_y + m_side.m_z * m_side.m_z < 0.00001f) {
+		m_a = m_last;
+		m_b = m_last;
+		m_a -= *p_side;
+		m_b += *p_side;
+	}
+	m_last = *p_pos;
+	m_side = *p_side;
+	m_delta = *p_delta;
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x479e80
+sSkidSegment::sSkidSegment()
+{
+	m_a = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_color = sSkidColor(0, 0, 0, 0);
+	m_b = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_width = 0.0f;
+	m_last = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_active = 0;
+	m_index = 0;
+	m_side = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_delta = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+}
+
+// FUNCTION: LEGORACERS2 0x479f30
+void sSkidSegment::FUN_00479f30(float p_width, const sVec3* p_pos, int p_unused, const sSkidColor* p_color, cSkidmark* p_skid)
+{
+	sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_width = p_width;
+	m_a = *p_pos;
+	m_b = *p_pos;
+	m_color = *p_color;
+	m_last = *p_pos;
+	m_side = zero;
+	m_active = 1;
+	m_delta = zero;
+	m_index = p_skid->FUN_0047a770();
+}
+
+// FUNCTION: LEGORACERS2 0x47a200
+void sSkidSegment::FUN_0047a200()
+{
+	m_a = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_b = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_color = sSkidColor(0, 0, 0, 0);
+	m_last = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_width = 0.0f;
+	m_active = 0;
+	m_index = 0;
+	m_side = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_delta = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+}
+
+// FUNCTION: LEGORACERS2 0x47a2b0
+int FUN_0047a2b0(int p_n)
+{
+	if (p_n == 0) {
+		return 1;
+	}
+	while ((p_n & 1) == 0) {
+		p_n >>= 1;
+	}
+	return (p_n & ~1) == 0;
+}
+
+// FUNCTION: LEGORACERS2 0x47a2d0
+cSkidmark::cSkidmark(int p_type, int p_maxQuads, int p_capacity)
+	: m_type(p_type), m_capacity(p_capacity)
+{
+	m_flags = 0;
+	m_used = 0;
+	m_counter = 0;
+	m_maxQuads = p_maxQuads;
+	m_mask = p_maxQuads - 1;
+	m_segs = 0;
+	m_mesh = 0;
+	if (!FUN_0047a2b0(p_maxQuads)) {
+		FUN_004ab2a0("MaxQuads in Skidmark should be power of 2.");
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x47a770
+int cSkidmark::FUN_0047a770()
+{
+	return m_mask & m_counter++;
+}
+
+// FUNCTION: LEGORACERS2 0x47a780
+int cSkidmark::FUN_0047a780(int p_a, int p_b, int p_c, int p_d)
+{
+	int used = m_used;
+	int i;
+	for (i = 0; i < used; i++) {
+		if (m_segs[i].m_active == 0) {
+			goto found;
+		}
+	}
+	if (used < m_capacity) {
+		goto add;
+	}
+	return -1;
+found:
+	m_segs[i].FUN_00479f30(*(float*) &p_a, (const sVec3*) p_b, p_c, (const sSkidColor*) p_d, this);
+	return i;
+add:
+	m_segs[used].FUN_00479f30(*(float*) &p_a, (const sVec3*) p_b, p_c, (const sSkidColor*) p_d, this);
+	m_used++;
+	return used;
+}
+
+// FUNCTION: LEGORACERS2 0x47a810
+int cSkidmark::FUN_0047a810()
+{
+	int n = m_counter;
+	if (n > m_maxQuads) {
+		n = m_maxQuads;
+	}
+	return n;
+}
+
+// FUNCTION: LEGORACERS2 0x47a8a0
+void cSkidmark::FUN_0047a8a0(int* p_index)
+{
+	if (*p_index >= 0) {
+		m_segs[*p_index].FUN_0047a200();
+		*p_index = -1;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x47a8d0
+int cSkidmark::FUN_0047a8d0()
+{
+	m_flags++;
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x47a990
+float cSkidmark::FUN_0047a990()
+{
+	switch (m_type) {
+	case 0:
+		return 4.0f;
+	case 1:
+		return 4.0f;
+	case 2:
+		return 1.0f;
+	}
+	return 1.0f;
+}
+
+// FUNCTION: LEGORACERS2 0x47a9b0
+int cSkidmark::FUN_0047a9b0()
+{
+	return m_segs != 0;
+}
+
+// FUNCTION: LEGORACERS2 0x47a000
+int sSkidSegment::FUN_0047a000(sSkidQuad* p_quad, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color, cSkidmark* p_skid)
+{
+	sVec3 side;
+	sVec3 delta;
+	p_quad->m_id = m_index;
+	if (!FUN_00479ca0(p_pos, p_dir, &side, &delta)) {
+		return 0;
+	}
+	float scale = p_skid->FUN_0047a990();
+	float len = (float) sqrt(delta.FUN_inline_LengthSq());
+	float t = len / m_width * scale + m_age;
+	p_quad->m_pos[0] = m_a;
+	p_quad->m_pos[1] = m_b;
+	p_quad->m_pos[2] = *p_pos;
+	p_quad->m_pos[3] = *p_pos;
+	p_quad->m_pos[2] -= side;
+	p_quad->m_pos[3] += side;
+	p_quad->m_color[0] = *(unsigned int*) &m_color;
+	p_quad->m_color[1] = *(unsigned int*) &m_color;
+	p_quad->m_color[2] = *p_color;
+	p_quad->m_color[3] = *p_color;
+	p_quad->m_uv[0].m_u = 0.0f;
+	p_quad->m_uv[0].m_v = m_age;
+	p_quad->m_uv[1].m_u = 1.0f;
+	p_quad->m_uv[1].m_v = m_age;
+	p_quad->m_uv[2].m_u = 0.0f;
+	p_quad->m_uv[2].m_v = t;
+	p_quad->m_uv[3].m_u = 1.0f;
+	p_quad->m_uv[3].m_v = t;
+	if ((p_skid->m_flags & 3) == 0) {
+		m_b = p_quad->m_pos[3];
+		m_a = p_quad->m_pos[2];
+		m_age = t;
+		*(unsigned int*) &m_color = p_quad->m_color[2];
+		m_index = p_skid->FUN_0047a770();
+		return 1;
+	}
+	p_quad->m_id = m_index;
+	return 1;
+}
+
+// STUB: LEGORACERS2 0x47a3f0
+int cSkidmark::FUN_0047a3f0()
+{
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x47a6d0
+void cSkidmark::FUN_0047a6d0()
+{
+	if (!FUN_0047a9b0()) {
+		FUN_004ab2a0("Skidmark Effect already shut down.");
+	}
+	sSkidMesh* mesh = m_mesh;
+	delete mesh;
+	m_mesh = 0;
+	switch (m_type) {
+	case 1:
+		((cRendererView*) g_unk0x549dfc)->FUN_004c0ee0(m_tex2, 1);
+	case 0:
+	case 2:
+		((cRendererView*) g_unk0x549dfc)->FUN_004c0ee0(m_tex1, 1);
+	}
+	((cRendererView*) g_unk0x549dfc)->FUN_004c1050(m_tex);
+	delete m_segs;
+	m_segs = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x47a820
+void cSkidmark::FUN_0047a820(int p_index, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color)
+{
+	sSkidQuad quad;
+	if (((cRendererView*) g_unk0x549dfc)->m_unk0x4d0 > 5 && p_index >= 0) {
+		if (m_segs[p_index].FUN_0047a000(&quad, p_pos, p_dir, p_color, this)) {
+			if (quad.FUN_00479bc0(m_mesh)) {
+				int n = FUN_0047a810();
+				m_mesh->m_count = (unsigned short) (n * 2);
+				m_mesh->m_unk0x02 = (unsigned short) (n << 2);
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x47a8e0
+void cSkidmark::FUN_0047a8e0()
+{
+	if (m_mesh->m_count != 0) {
+		cRendererDrawer* d = ((cRendererView*) g_unk0x549dfc)->m_drawer;
+		int n = d->m_unk0x1c - 1;
+		d->VTable0x00(4, 0, this, n << d->m_unk0x14);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x47a920
+void cSkidmark::FUN_0047a920()
+{
+	((cRendererView*) g_unk0x549dfc)->VTable0x34();
+	((cRendererView*) g_unk0x549dfc)->VTable0x4c(m_mesh);
+	if (m_type == 1) {
+		int* r = (int*) ((cRendererView*) g_unk0x549dfc)->FUN_004c06d0(m_mesh->m_unk0x04);
+		r[0x12] = 2;
+		m_mesh->m_stages[0].m_unk0x04 = (short) m_tex2;
+		((cRendererView*) g_unk0x549dfc)->VTable0x4c(m_mesh);
+		r[0x12] = 6;
+		m_mesh->m_stages[0].m_unk0x04 = (short) m_tex1;
+	}
+}

@@ -144,8 +144,8 @@ void sLaserBolt::FUN_004787e0()
 {
 	sLaserQuad* quad = m_quads;
 	for (int i = 0; i < 8; i++, quad++) {
-		int h = ((cLaserRenderer*) g_unk0x549dfc)->FUN_004bdf00(&quad->m_verts[0]);
-		((cLaserRenderer*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(3, 0, quad, h);
+		int h = ((cRendererView*) g_unk0x549dfc)->FUN_004bdf00(&quad->m_verts[0]);
+		((cRendererView*) g_unk0x549dfc)->m_drawer->VTable0x00(3, 0, quad, h);
 	}
 }
 

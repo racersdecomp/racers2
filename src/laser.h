@@ -2,6 +2,7 @@
 #define LASER_H
 
 #include "objectlist.h"
+#include "rendererview.h"
 
 // Unit 0x4780f0 - 0x478bc0: cLaser, a beam drawn as a chain of 8-sided tubes ("bolts") between
 // two points, its factory and a few helpers.
@@ -101,20 +102,6 @@ public:
 };
 
 cLaserCurveObj* FUN_0047ad80(sLaserCurve* p_params);
-
-// The part of the renderer g_unk0x549dfc used here (vptr, then members).
-class cLaserDrawer {
-public:
-	virtual void VTable0x00(int p_type, int p_a, sLaserQuad* p_quad, int p_b) = 0;
-};
-class cLaserRenderer {
-public:
-	virtual void VTable0x00() {}
-	int FUN_004bdf00(sLaserVert* p_vert);
-
-	char m_unk0x04[0x78]; // 0x04
-	cLaserDrawer* m_unk0x7c; // 0x7c
-};
 
 // Description of a cLaser: the common head, then the placement (start in the position, end in the
 // rotation xyz) and class-specific fields.
