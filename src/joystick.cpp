@@ -10,10 +10,10 @@ HRESULT g_unk0x6e4634;
 // FUNCTION: LEGORACERS2 0x4ec670
 cForceEffect::cForceEffect()
 {
-	m_device = NULL;
+	m_unk0x0c = 0;
 	m_effect = NULL;
 	m_unk0x08 = 0;
-	m_unk0x0c = 0;
+	m_device = NULL;
 }
 
 // STUB: LEGORACERS2 0x4ec680
@@ -217,13 +217,8 @@ void cJoystick::VTable0x20()
 
 // FUNCTION: LEGORACERS2 0x4ed8c0
 cJoystick::cJoystick()
+	: m_numAxes(0), m_numForceAxes(0), m_acquired(0), m_unk0x2118(0), m_forceEnabled(0)
 {
-	m_active = 0;
-	m_numAxes = 0;
-	m_numForceAxes = 0;
-	m_acquired = 0;
-	m_unk0x2118 = 0;
-	m_forceEnabled = 0;
 	m_type = 3;
 }
 
@@ -293,26 +288,35 @@ void cJoystickAxis::FUN_004edc10(int p_state, int p_offset, LPDIRECTINPUTDEVICE8
 int cJoystickAxis::FUN_004edc50(float p_min, float p_max)
 {
 	DIPROPRANGE range;
+	int tmp;
 	range.diph.dwSize = sizeof(DIPROPRANGE);
 	range.diph.dwHeaderSize = sizeof(DIPROPHEADER);
 	range.diph.dwObj = m_offset;
 	range.diph.dwHow = DIPH_BYOFFSET;
-	range.lMin = (int) p_min;
-	range.lMax = (int) p_max;
+	__asm {
+		fld p_min
+		fistp tmp
+	}
+	range.lMin = tmp;
+	__asm {
+		fld p_max
+		fistp tmp
+	}
+	range.lMax = tmp;
 
 	g_unk0x6e4634 = m_device->SetProperty(DIPROP_RANGE, &range.diph);
 	if (g_unk0x6e4634 == 0) {
-		m_min = p_min;
 		m_max = p_max;
+		m_min = p_min;
 		m_unk0x08 = 0;
-		m_range = m_max - m_min;
+		UpdateRange();
 		return m_unk0x08;
 	}
 
-	m_unk0x08 = 1;
 	m_min = (float) range.lMin;
+	m_unk0x08 = 1;
 	m_max = (float) range.lMax;
-	m_range = m_max - m_min;
+	UpdateRange();
 	return m_unk0x08;
 }
 
@@ -371,24 +375,50 @@ int cJoystick::VTable0x14()
 	return m_numAxes;
 }
 
-// STUB: LEGORACERS2 0x4edf20
+// FUNCTION: LEGORACERS2 0x4edf20
 void cJoystick::FUN_004edf20()
 {
+	if (m_unk0x211c == 0 && m_device != NULL) {
+		if (m_state.lX | m_state.lY | m_state.lZ | m_state.lRx | m_state.lRy | m_state.lRz | m_state.rglSlider[0] | m_state.rglSlider[1]) {
+			m_unk0x211c = 1;
+			if (m_caps.dwAxes > 2) {
+				if (m_numAxes > 1) {
+					int i = 1;
+					do {
+						m_axes[i].FUN_004edfc0();
+						i++;
+					} while (i < m_numAxes);
+				}
+			}
+		}
+	}
 }
 
-// STUB: LEGORACERS2 0x4edfc0
+// FUNCTION: LEGORACERS2 0x4edfc0
 void cJoystickAxis::FUN_004edfc0()
 {
+	if (m_unk0x08 != 0) {
+		float v = ((float) *m_value - m_min) / m_range;
+		v = (v + v) - 1.0f;
+		if (v > 0.5f) {
+			m_max += m_range;
+			m_range = m_max - m_min;
+		}
+		else if (v < -0.5f) {
+			m_min = m_min - m_range;
+			m_range = m_max - m_min;
+		}
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ee020
 int cJoystick::VTable0x04(unsigned int p_button)
 {
-	if (p_button < m_caps.dwButtons) {
-		return m_state.rgbButtons[p_button] != 0;
+	if (p_button >= m_caps.dwButtons) {
+		return 0;
 	}
 
-	return 0;
+	return m_state.rgbButtons[p_button] != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4ee050
@@ -445,13 +475,17 @@ void cJoystick::FUN_004ee190(int p_arg)
 void cJoystick::VTable0x28(int p_motor, float p_value)
 {
 	if (m_forceEnabled) {
-		if (p_motor == 0) {
+		switch (p_motor) {
+		case 0:
 			if (m_numAxes > 0) {
 				m_effects[0].FUN_004ed520(p_value, 0);
 			}
-		}
-		else if (p_motor == 1 && m_numAxes > 1) {
-			m_effects[0].FUN_004ed520(0, p_value);
+			break;
+		case 1:
+			if (m_numAxes > 1) {
+				m_effects[0].FUN_004ed520(0, p_value);
+			}
+			break;
 		}
 	}
 }

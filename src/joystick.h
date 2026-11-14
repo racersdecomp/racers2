@@ -55,6 +55,7 @@ public:
 	void FUN_004edfc0();
 	int FUN_004edc50(float p_min, float p_max);
 	float FUN_004edcf0();
+	void UpdateRange() { m_range = m_max - m_min; }
 
 	LPDIRECTINPUTDEVICE8 m_device; // 0x00
 	int m_offset;                  // 0x04

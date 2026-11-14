@@ -10,6 +10,7 @@
 
 // Input device. The keyboard (0x1bc bytes, vtable 0x53598c) and mouse (0xcc bytes, vtable
 // 0x535928) derive from it. Only the slots used here are declared.
+// VTABLE: LEGORACERS2 0x536ed4
 class cInputDevice {
 public:
 	cInputDevice() : m_active(0) {}

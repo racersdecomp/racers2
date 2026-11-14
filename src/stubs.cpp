@@ -1310,7 +1310,9 @@ int cObject::VTable0x18(float p_time)
 
 
 // The DirectInput manager instance (0x653080), defined here until its unit exists.
+// GLOBAL: LEGORACERS2 0x653080
 cInputManager g_unk0x653080;
+// GLOBAL: LEGORACERS2 0x67a4a0
 HWND g_unk0x67a4a0;
 
 // STUB: LEGORACERS2 0x473140
