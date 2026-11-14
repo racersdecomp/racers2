@@ -1199,9 +1199,6 @@ sUnk0x44e420Desc::sUnk0x44e420Desc(cObject* p_owner, int p_type, int p_a, int p_
 // STUB: LEGORACERS2 0x460680
 cUnk0x460680::cUnk0x460680() {}
 
-// STUB: LEGORACERS2 0x479030
-cUnk0x460680::~cUnk0x460680() {}
-
 // STUB: LEGORACERS2 0x4608d0
 void cUnk0x460680::FUN_004608d0() {}
 

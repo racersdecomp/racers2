@@ -97,14 +97,23 @@ void cCharBuilder::FUN_004647c0()
 void cCharBuilder::FUN_00464840()
 {
 	m_unk0x410.FUN_00460a60();
-	int i;
-	sUnk0x544b98* a = g_unk0x544b98;
-	for (i = 0; i < g_unk0x544be8; i++, a++) {
-		m_unk0x410.FUN_00460b10(a);
+	int i = 0;
+	if (0 < g_unk0x544be8) {
+		sUnk0x544b98* a = g_unk0x544b98;
+		do {
+			m_unk0x410.FUN_00460b10(a);
+			i++;
+			a++;
+		} while (i < g_unk0x544be8);
 	}
-	sUnk0x544bf0* b = g_unk0x544bf0;
-	for (i = 0; i < g_unk0x5454f8; i++, b++) {
-		m_unk0x410.FUN_00460b60(b, 1);
+	i = 0;
+	if (0 < g_unk0x5454f8) {
+		sUnk0x544bf0* b = g_unk0x544bf0;
+		do {
+			m_unk0x410.FUN_00460b60(b, 1);
+			i++;
+			b++;
+		} while (i < g_unk0x5454f8);
 	}
 	m_unk0x410.FUN_00461260(m_unk0x08);
 	m_unk0x410.FUN_00460cd0();
@@ -123,13 +132,11 @@ void cCharBuilder::FUN_00464a60()
 // FUNCTION: LEGORACERS2 0x464bb0
 void cCharBuilder::FUN_00464bb0()
 {
-	int* h = &m_unk0x273c[1];
-	for (int i = 2; i != 0; i--, h--) {
-		if (*h != -1) {
-			void** p = (void**) (h - 2);
-			g_unk0x554470->FUN_00429320(p, *h);
-			*h = -1;
-			*p = 0;
+	for (int i = 1; i >= 0; i--) {
+		if (m_unk0x273c[i] != -1) {
+			g_unk0x554470->FUN_00429320(&m_unk0x2734[i], m_unk0x273c[i]);
+			m_unk0x273c[i] = -1;
+			m_unk0x2734[i] = 0;
 		}
 	}
 	if (m_unk0x2730 != -1) {

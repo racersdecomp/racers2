@@ -1,6 +1,7 @@
 #ifndef UNK463B60_H
 #define UNK463B60_H
 
+#include "factoryrefs.h"
 #include "overlay.h"
 
 // Unit 0x463b60 - 0x4654b0: the front-end character builder ("Game Data\Frontend\Ch Builder Bits",
@@ -15,7 +16,7 @@ struct sUnk0x44e420Desc : public sObjectDesc {
 class cUnk0x460680 {
 public:
 	cUnk0x460680();
-	~cUnk0x460680(); // 0x479030, the shared empty function
+	~cUnk0x460680() { ((cUnk0x5543f8*) this)->FUN_00479030(); } // 0x479030: the shared empty function
 	void FUN_00460900();
 	void FUN_004608d0();
 
