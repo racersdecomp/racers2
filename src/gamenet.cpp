@@ -419,8 +419,9 @@ void cNetSession::FUN_00494a50()
 	msg.m_type = 0xc;
 	msg.m_value = 0;
 	cRandom* random = FUN_004b99b0();
-	random->m_unk0x40 = m_unk0x2b08;
-	random->m_unk0x44 = m_unk0x2b08;
+	int seed = m_unk0x2b08;
+	random->m_unk0x40 = seed;
+	random->m_unk0x44 = seed;
 	g_unk0x549fbc->VTable0x48(&msg, 8, 0x13, 0, m_pool.FUN_00495360());
 	if (m_mode == 1) {
 		m_serverState = 6;
