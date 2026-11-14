@@ -9,7 +9,9 @@
 #include "factoryrefs.h"
 #include "file.h"
 #include "generalstatic.h"
+#include "objectfactory.h"
 #include "objectlist.h"
+#include "renderstate.h"
 #include "stubs.h"
 
 #include <streams.h>
@@ -34,15 +36,6 @@
 
 // GLOBAL: LEGORACERS2 0x53ef20
 extern const char g_unk0x53ef20[] = "Saved Games";
-
-// GLOBAL: LEGORACERS2 0x553888
-char g_unk0x553888[0x80];
-
-// GLOBAL: LEGORACERS2 0x65307c
-sUnk0x65307c* g_unk0x65307c;
-
-// GLOBAL: LEGORACERS2 0x67a4a8
-HINSTANCE g_unk0x67a4a8;
 
 // cMapMarker factory
 // GLOBAL: LEGORACERS2 0x53fb90
@@ -168,20 +161,29 @@ cObjectFactory* g_unk0x5490ec;
 // GLOBAL: LEGORACERS2 0x549334
 cObjectFactory* g_unk0x549334;
 
-// GLOBAL: LEGORACERS2 0x5543f8
-cUnk0x5543f8 g_unk0x5543f8;
+// GLOBAL: LEGORACERS2 0x549dfc
+cUnk0x549dfc* g_unk0x549dfc;
 
 // GLOBAL: LEGORACERS2 0x54a330
 cUnk0x54a330* g_unk0x54a330;
 
-// GLOBAL: LEGORACERS2 0x549dfc
-cUnk0x549dfc* g_unk0x549dfc;
+// GLOBAL: LEGORACERS2 0x553888
+char g_unk0x553888[0x80];
+
+// GLOBAL: LEGORACERS2 0x5543f8
+cUnk0x5543f8 g_unk0x5543f8;
 
 // GLOBAL: LEGORACERS2 0x5790d0
 int g_unk0x5790d0;
 
 // GLOBAL: LEGORACERS2 0x579140
 unsigned int g_unk0x579140;
+
+// GLOBAL: LEGORACERS2 0x58b140
+cUnk0x58b140 g_unk0x58b140;
+
+// GLOBAL: LEGORACERS2 0x65307c
+sUnk0x65307c* g_unk0x65307c;
 
 // GLOBAL: LEGORACERS2 0x679e34
 cApp* g_unk0x679e34;
@@ -191,6 +193,12 @@ cUnk0x679f88 g_unk0x679f88;
 
 // GLOBAL: LEGORACERS2 0x679fe0
 int g_unk0x679fe0;
+
+// GLOBAL: LEGORACERS2 0x67a1cc
+cObjectFactoryList g_objectFactoryList;
+
+// GLOBAL: LEGORACERS2 0x67a4a8
+HINSTANCE g_unk0x67a4a8;
 
 // STUB: LEGORACERS2 0x401410
 cTypeId::cTypeId(int p_category)
@@ -435,6 +443,12 @@ void cGeneralStatic::FUN_004a2fe0()
 {
 }
 
+// STUB: LEGORACERS2 0x4bd1b0
+cObject* cObjectFactoryList::FUN_004bd1b0(const char* p_name, int p_a, sObjectDesc* p_desc, int p_fatal)
+{
+	return 0;
+}
+
 // STUB: LEGORACERS2 0x4bd200
 cObjectFactory::cObjectFactory(const char* p_name)
 {
@@ -443,6 +457,12 @@ cObjectFactory::cObjectFactory(const char* p_name)
 // STUB: LEGORACERS2 0x4c0910
 void cUnk0x549dfc::FUN_004c0910()
 {
+}
+
+// STUB: LEGORACERS2 0x4e1c80
+int cMaterialList::FUN_004e1c80(int p_type)
+{
+	return 0;
 }
 
 // STUB: LEGORACERS2 0x4e67c0

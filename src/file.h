@@ -18,12 +18,12 @@ public:
 		m_compressed = 0;
 	}
 
-	// 0x4a21b0 - 0x4a2300, not decompiled yet (stubs.cpp)
+	// 0x4a21b0 - 0x4a2300 (filecat.cpp)
 	cFile(const char* p_name, int p_mode, int* p_result); // 0x4a21b0
 	~cFile();                                              // 0x4a22d0, a jmp to FUN_004a22b0
 
 	void FUN_004a21f0(const char* p_name, int p_mode, int* p_result); // Open
-	void FUN_004a2290(void* p_buf, int p_size, int p_flag);           // Read
+	int FUN_004a2290(void* p_buf, int p_size, int p_flag);            // Read
 	void FUN_004a22b0();                                              // Close
 	int FUN_004a22c0();                                               // GetSize
 	int FUN_004a22e0(int p_delta);                                    // Seek (relative)

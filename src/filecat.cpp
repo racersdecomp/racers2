@@ -70,9 +70,9 @@ void cFile::FUN_004a21f0(const char* p_name, int p_mode, int* p_result)
 }
 
 // FUNCTION: LEGORACERS2 0x4a2290
-void cFile::FUN_004a2290(void* p_buf, int p_size, int p_flag)
+int cFile::FUN_004a2290(void* p_buf, int p_size, int p_flag)
 {
-	cFileCat::FUN_004a2500()->FUN_004a2ba0(this, p_buf, p_size, p_flag);
+	return cFileCat::FUN_004a2500()->FUN_004a2ba0(this, p_buf, p_size, p_flag);
 }
 
 // FUNCTION: LEGORACERS2 0x4a22b0
@@ -396,22 +396,22 @@ int cFileCat::FUN_004a2a30(const char* p_name, int* p_found, cFile* p_file)
 }
 
 // FUNCTION: LEGORACERS2 0x4a2ba0
-void cFileCat::FUN_004a2ba0(cFile* p_file, void* p_buf, int p_size, int p_flag)
+int cFileCat::FUN_004a2ba0(cFile* p_file, void* p_buf, int p_size, int p_flag)
 {
 	int pos = p_file->m_offset + p_file->m_pos;
 
 	if (p_file->m_size == -1) {
-		p_file->Read(p_buf, p_size, pos, p_flag);
-		return;
+		return p_file->Read(p_buf, p_size, pos, p_flag);
 	}
 
 	if (pos != m_dataPos && m_dataFile.m_compressed == 0) {
 		m_dataFile.Seek(pos);
 	}
 
-	m_dataFile.Read(p_buf, p_size, pos, p_flag);
+	int result = m_dataFile.Read(p_buf, p_size, pos, p_flag);
 	p_file->m_pos += p_size;
 	m_dataPos = p_file->m_offset + p_file->m_pos;
+	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x4a2c20

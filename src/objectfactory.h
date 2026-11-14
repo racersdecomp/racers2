@@ -1,0 +1,23 @@
+#ifndef OBJECTFACTORY_H
+#define OBJECTFACTORY_H
+
+#include "stubs.h"
+
+// Registry of the object factories, sorted by class name (case-insensitive). The data are
+// statics; the methods are called on the (empty) instance g_objectFactoryList at 0x67a1cc.
+// The name is a guess.
+class cObjectFactoryList {
+public:
+	cObjectFactoryList() {}
+
+	void FUN_004bd0d0(cObjectFactory* p_factory);                   // add
+	cObjectFactory* FUN_004bd150(const char* p_name);               // find
+	cObject* FUN_004bd1b0(const char* p_name, int p_a, sObjectDesc* p_desc, int p_fatal); // create
+
+	static cObjectFactory* s_factories[80];
+	static unsigned int s_count;
+};
+
+extern cObjectFactoryList g_objectFactoryList;
+
+#endif // OBJECTFACTORY_H
