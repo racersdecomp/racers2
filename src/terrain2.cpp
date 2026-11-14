@@ -185,29 +185,26 @@ void FUN_004cab90(sTerrainMip* p_dst, sTerrainMip* p_src, int p_x, int p_y)
 	kernel[7] = 2;
 	kernel[8] = 1;
 	centre = 1;
-	int dx = 0;
-	do {
-		int dy = 0;
-		do {
-			int px = dx - 1 + p_x * 2;
-			int py = dy - 1 + p_y * 2;
-			if (px > -1 && py > -1 && px < p_src->m_width && py < p_src->m_height
+	int dx;
+	int dy;
+	for (dx = 0; dx < 3; dx++) {
+		for (dy = 0; dy < 3; dy++) {
+			int px = dx + -1 + p_x * 2;
+			int py = dy + -1 + p_y * 2;
+			if (-1 < px && -1 < py && px < p_src->m_width && py < p_src->m_height
 				&& ((p_x != 0 && p_x != p_dst->m_width - 1) || dx == 1)
 				&& ((p_y != 0 && p_y != p_dst->m_height - 1) || dy == 1)) {
 				if (dx == 1 && dy == 1) {
 					centre = count;
 				}
 
-				points[count] = &p_src->m_data[p_src->m_width * py + dx - 1 + p_x * 2];
+				points[count] = &p_src->m_data[p_src->m_width * py + dx + -1 + p_x * 2];
 				weights[count] = kernel[dy + dx * 3];
 				count++;
 			}
 
-			dy++;
-		} while (dy < 3);
-
-		dx++;
-	} while (dx < 3);
+		}
+	}
 
 	FUN_004cace0(&p_dst->m_data[p_dst->m_width * p_y + p_x], points, weights, count, centre);
 }
@@ -236,7 +233,7 @@ void FUN_004cace0(sTerrainPoint* p_out, sTerrainPoint** p_points, int* p_weights
 			sum2 += pt->m_unk0x02 * weight;
 			sum3 += pt->m_unk0x03 * weight;
 			sum4 += pt->m_unk0x04 * weight;
-			unsigned short nib = pt->m_nibbles;
+			unsigned int nib = pt->m_nibbles;
 			n0 += (nib & 0xf) * weight;
 			n1 += (nib >> 4 & 0xf) * weight;
 			n2 += (nib >> 8 & 0xf) * weight;
@@ -274,6 +271,179 @@ void FUN_004cae70(unsigned short* p_out, const unsigned short* p_in, const int* 
 
 // GLOBAL: LEGORACERS2 0x67b68c
 sTerrainEdgeFlags g_terrainNoEdges;
+
+// FUNCTION: LEGORACERS2 0x4caeb0
+void cTerrain2::FUN_004caeb0()
+{
+	int offset = 0;
+	int level = 0;
+
+	do {
+		int next = level + 1;
+		if (m_unk0x1d4 <= next) {
+			break;
+		}
+
+		short height = ((sTerrainMip*) ((char*) m_tiles + 0x90 + offset))->m_height;
+		level = height + ((sTerrainMip*) ((char*) m_tiles + 0x90 + offset))->m_width;
+		int size = m_tileCount * level * 2 * 2;
+		cMemManager* mm = cMemManager::GetInstance();
+		char* edges = (char*) mm->Alloc(size, "Terrain Edge Mip Data");
+		int tileIndex = 0;
+		int x = 0;
+		if (m_tilesX > 0) {
+			do {
+				int y = 0;
+				if (m_tilesY > 0) {
+					short total = (short) level + height;
+					int tileOffset = tileIndex * 0x120;
+					char* cursor = edges + tileIndex * level * 2 * 2;
+					do {
+						sTerrainTile* tile = (sTerrainTile*) ((char*) m_tiles + tileOffset);
+						FUN_004ca850(x, y);
+						sTerrainMip* left = 0;
+						sTerrainMip* up = 0;
+						if (x > 0) {
+							left = (sTerrainMip*) ((char*) FUN_004ca850(x - 1, y) + 0x90 + offset);
+						}
+
+						if (y > 0) {
+							up = (sTerrainMip*) ((char*) FUN_004ca850(x, y - 1) + 0x90 + offset);
+						}
+
+						sTerrainMip* mip = (sTerrainMip*) ((char*) tile + 0x90 + offset);
+						mip->m_unk0x12 = height;
+						mip->m_unk0x16 = -1;
+						mip->m_unk0x14 = -1;
+						mip->m_unk0x0e = -1;
+						mip->m_unk0x0c = -1;
+						mip->m_unk0x18 = (short) level;
+						mip->m_edges = (unsigned short*) cursor;
+						mip->m_unk0x10 = 0;
+						mip->m_unk0x1a = total;
+						if (left != 0) {
+							mip->m_unk0x0c = (short) (((left->m_unk0x10 * 2 - (int) cursor) + (int) left->m_edges) >> 1);
+							mip->m_unk0x14 = (short) (((left->m_unk0x18 * 2 - (int) cursor) + (int) left->m_edges) >> 1);
+						}
+
+						if (up != 0) {
+							mip->m_unk0x0e = (short) (((up->m_unk0x12 * 2 - (int) cursor) + (int) up->m_edges) >> 1);
+							mip->m_unk0x16 = (short) (((up->m_unk0x1a * 2 - (int) cursor) + (int) up->m_edges) >> 1);
+						}
+
+						mip->FUN_004cb100(mip + 1);
+						y++;
+						cursor += level * 4;
+						tileIndex++;
+						tileOffset += 0x120;
+					} while (y < m_tilesY);
+				}
+
+				x++;
+			} while (x < m_tilesX);
+		}
+
+		offset += 0x20;
+	} while (offset < 0x80);
+
+	m_unk0x4ae8 = level;
+}
+
+// FUNCTION: LEGORACERS2 0x4cb100
+void sTerrainMip::FUN_004cb100(sTerrainMip* p_next)
+{
+	m_flags.m_unk0x03 = 0;
+	m_flags.m_unk0x02 = 0;
+	m_flags.m_unk0x01 = 0;
+	m_flags.m_unk0x00 = 0;
+	int i = 0;
+	if (m_height > 0) {
+		do {
+			int next = i + 1;
+			m_edges[m_unk0x10 + i] = m_data[m_width * next - 1].m_height;
+			i = next;
+		} while (i < m_height);
+	}
+
+	int w = m_width;
+	i = 0;
+	if (w > 0) {
+		do {
+			w = (m_height - 1) * w + i;
+			int index = m_unk0x12 + i;
+			i++;
+			m_edges[index] = m_data[w].m_height;
+			w = m_width;
+		} while (i < w);
+	}
+
+	unsigned short* edge = m_edges + m_unk0x18;
+	i = 0;
+	if (m_height > 0) {
+		unsigned short* cursor = edge;
+		do {
+			short value = p_next->m_data[(i / 2 + 1) * p_next->m_width - 1].m_height;
+			*cursor = value;
+			if (i != 0 && i + 2 < m_height) {
+				*cursor = value + 1;
+			}
+
+			i += 2;
+			cursor += 2;
+		} while (i < m_height);
+	}
+
+	i = 1;
+	if (1 < m_height) {
+		edge++;
+		do {
+			int weights[2];
+			unsigned short pair[2];
+			weights[0] = 1;
+			weights[1] = 1;
+			pair[0] = p_next->m_data[(i / 2 + 1) * p_next->m_width - 1].m_height;
+			pair[1] = p_next->m_data[((i + 1) / 2 + 1) * p_next->m_width - 1].m_height;
+			FUN_004cae70(edge, pair, weights, 2);
+			*edge = *edge + 1;
+			i += 2;
+			edge += 2;
+		} while (i < m_height);
+	}
+
+	i = 0;
+	edge = m_edges + m_unk0x1a;
+	unsigned short* cursor = edge;
+	if (m_width > 0) {
+		do {
+			short value = p_next->m_data[(p_next->m_height - 1) * p_next->m_width + i / 2].m_height;
+			*cursor = value;
+			if (i != 0 && i + 2 < m_width) {
+				*cursor = value + 1;
+			}
+
+			i += 2;
+			cursor += 2;
+		} while (i < m_width);
+	}
+
+	i = 1;
+	if (1 < m_width) {
+		edge++;
+		do {
+			int weights[2];
+			unsigned short pair[2];
+			int row = (p_next->m_height - 1) * p_next->m_width;
+			weights[0] = 1;
+			weights[1] = 1;
+			pair[0] = p_next->m_data[i / 2 + row].m_height;
+			pair[1] = p_next->m_data[(i + 1) / 2 + row].m_height;
+			FUN_004cae70(edge, pair, weights, 2);
+			*edge = *edge + 1;
+			i += 2;
+			edge += 2;
+		} while (i < m_width);
+	}
+}
 
 // FUNCTION: LEGORACERS2 0x4cb340
 void sTerrainMip::FUN_004cb340(const sTerrainEdgeFlags* p_flags)
