@@ -275,3 +275,55 @@ void cFile::Close()
 	}
 	m_handle = INVALID_HANDLE_VALUE;
 }
+
+// FUNCTION: LEGORACERS2 0x4a4b80
+int cFile::FUN_004a4b80(const char* p_name)
+{
+	WIN32_FIND_DATAA data;
+	HANDLE find = FindFirstFileA(p_name, &data);
+	if (find == INVALID_HANDLE_VALUE) {
+		return 0;
+	}
+
+	FindClose(find);
+	return 1;
+}
+
+// Drive type of the drive p_path starts with ("X:\").
+// FUNCTION: LEGORACERS2 0x4a4bc0
+int FUN_004a4bc0(const char* p_path)
+{
+	char root[12];
+	char* dst = root;
+	__asm {
+		mov edx, 3
+		mov edi, dst
+		mov ecx, edx
+		mov esi, p_path
+		shr ecx, 2
+		jecxz copy_bytes
+		rep movsd
+	copy_bytes:
+		mov ecx, edx
+		and ecx, 3
+		je copy_done
+		rep movsb
+	copy_done:
+	}
+	root[3] = '\0';
+
+	switch (GetDriveTypeA(root)) {
+	case DRIVE_REMOVABLE:
+		return 0;
+	case DRIVE_FIXED:
+		return 1;
+	case DRIVE_REMOTE:
+		return 2;
+	case DRIVE_CDROM:
+		return 4;
+	case DRIVE_RAMDISK:
+		return 3;
+	default:
+		return 5;
+	}
+}

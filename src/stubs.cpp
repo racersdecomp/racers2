@@ -206,6 +206,12 @@ cTypeId::cTypeId(int p_category)
 	m_id = p_category << 8;
 }
 
+// STUB: LEGORACERS2 0x431ef0
+float sVec3::FUN_00431ef0(const sVec3& p_other) const
+{
+	return 0;
+}
+
 // STUB: LEGORACERS2 0x479030
 void cUnk0x5543f8::FUN_00479030()
 {
@@ -314,24 +320,6 @@ STDMETHODIMP CMediaPosition::Invoke(
 CPosPassThru::CPosPassThru(const TCHAR* pName, LPUNKNOWN pUnk, HRESULT* phr, IPin* pPin)
 	: CMediaPosition(pName, pUnk), m_pPin(pPin)
 {
-}
-
-// STUB: LEGORACERS2 0x4a4b80
-int cFile::FUN_004a4b80(const char* p_name)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4a4d30
-sMatrix33& sMatrix33::FUN_004a4d30(const sQuat* p_rot)
-{
-	return *this;
-}
-
-// STUB: LEGORACERS2 0x4a5310
-float sQuat::FUN_004a5310()
-{
-	return 0;
 }
 
 // STUB: LEGORACERS2 0x4a6190

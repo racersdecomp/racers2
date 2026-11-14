@@ -44,7 +44,7 @@ public:
 	DWORD GetSize();                                                       // 0x4a4b40
 	void Close();                                                          // 0x4a4b60
 
-	static int FUN_004a4b80(const char* p_name); // raw exists (FindFirstFileA), not decompiled yet
+	static int FUN_004a4b80(const char* p_name); // 0x4a4b80: raw exists (FindFirstFileA)
 
 	HANDLE m_handle;   // 0x00
 	int m_size;        // 0x04 size inside the archive, -1 for a loose file

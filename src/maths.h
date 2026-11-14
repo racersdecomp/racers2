@@ -14,17 +14,65 @@ struct sPackedQuat;
 
 // SIZE 0x0c
 struct sVec3 {
-	float FUN_00431ef0(const sVec3& p_other) const;                         // dot product, not in this unit
-	float FUN_004a4c80();                                                   // normalise, returns the old length
-	float FUN_004af2b0() const;                                             // length, in the sound manager unit
-	void FUN_004a4ce0(const sVec3& p_a, const sVec3& p_b, float p_t);       // this = a * t + b * (1 - t)
-	sVec3& FUN_004a4e00(const sMatrix33& p_m);                                // this = m * this
-	sVec3& FUN_004a4e50(const sMatrix33& p_m);                                // this = transpose(m) * this
+	float FUN_00431ef0(const sVec3& p_other) const;                   // dot product, not in this unit
+	float FUN_004a4c80();                                             // normalise, returns the old length
+	float FUN_004af2b0() const;                                       // length, in the sound manager unit
+	void FUN_004a4ce0(const sVec3& p_a, const sVec3& p_b, float p_t); // this = a * t + b * (1 - t)
+	sVec3& FUN_004a4e00(const sMatrix33& p_m);                        // this = m * this
+	sVec3& FUN_004a4e50(const sMatrix33& p_m);                        // this = transpose(m) * this
+
+	// Inline helpers. Their exact shapes are what reproduces the original's FPU code (an inlined
+	// call keeps its by-value float parameters on the FPU stack, and the cross product stores z
+	// before x and y).
+	sVec3& operator+=(const sVec3& p_other)
+	{
+		m_x += p_other.m_x;
+		m_y += p_other.m_y;
+		m_z += p_other.m_z;
+		return *this;
+	}
+	sVec3& operator-=(const sVec3& p_other)
+	{
+		m_x -= p_other.m_x;
+		m_y -= p_other.m_y;
+		m_z -= p_other.m_z;
+		return *this;
+	}
+	sVec3& operator*=(float p_s)
+	{
+		m_x *= p_s;
+		m_y *= p_s;
+		m_z *= p_s;
+		return *this;
+	}
+	float FUN_inline_Dot(const sVec3& p_other) const
+	{
+		return (m_x * p_other.m_x) + (m_y * p_other.m_y) + (m_z * p_other.m_z);
+	}
+	float FUN_inline_LengthSq() const { return (m_x * m_x) + (m_y * m_y) + (m_z * m_z); }
+	void FUN_inline_Cross(const sVec3& p_a, const sVec3& p_b) // this = a x b
+	{
+		float x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
+		float y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
+		m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
+		m_x = x;
+		m_y = y;
+	}
 
 	float m_x; // 0x00
 	float m_y; // 0x04
 	float m_z; // 0x08
 };
+
+// The original probably had an sVec3(x, y, z) constructor; a function keeps sVec3 an aggregate.
+inline sVec3 FUN_inline_Vec3(float p_x, float p_y, float p_z)
+{
+	sVec3 v;
+	v.m_x = p_x;
+	v.m_y = p_y;
+	v.m_z = p_z;
+	return v;
+}
 
 // The vector part is an sVec3: FUN_004a5780 calls sVec3::FUN_004a4ce0 on this and on its
 // arguments, and FUN_004a5500 copies the xyz parts as a unit.
@@ -32,7 +80,7 @@ struct sVec3 {
 struct sQuat : public sVec3 {
 	float FUN_004a5310();                                                   // normalise, returns the old length
 	sQuat& FUN_004a5440(const sPackedQuat& p_packed);                       // unpack
-	sQuat& FUN_004a5500(const sQuat& p_other);                                // multiply
+	sQuat& FUN_004a5500(const sQuat& p_other);                              // multiply
 	sQuat& FUN_004a55f0(const sMatrix33& p_m);                              // from rotation matrix
 	void FUN_004a5780(const sQuat& p_a, const sQuat& p_b, float p_t);       // normalised lerp
 	void FUN_004a5850(const sVec3& p_from, const sVec3& p_to, const sVec3& p_up, int p_flag);
@@ -56,17 +104,24 @@ struct sPackedQuat {
 // Row-major 3x3 matrix; vectors are columns (v' = M v, see FUN_004a4e00).
 // SIZE 0x24
 struct sMatrix33 {
-	sMatrix33& FUN_004a4d30(const sQuat* p_rot);                                  // from quaternion
-	sMatrix33& FUN_004a4ea0(const sMatrix33& p_a, const sMatrix33& p_b);    // this = a * b
-	sMatrix33& FUN_004a4f00(const sMatrix33& p_a, const sMatrix33& p_b);    // this = transpose(a) * b
-	sMatrix33& FUN_004a4f60(const sVec3& p_angles);                               // from Euler angles
-	sMatrix33& FUN_004a5040(const sMatrix33& p_m);                                // this = transpose(m)
-	sMatrix33& FUN_004a5080(const sVec3& p_v);
-	sMatrix33& FUN_004a5110(const sMatrix33& p_m);                                // this += m
+	sMatrix33& FUN_004a4d30(const sQuat* p_rot);                            // from quaternion
+	sMatrix33& FUN_004a4ea0(const sMatrix33& p_a, const sMatrix33& p_b);  // this = a * b
+	sMatrix33& FUN_004a4f00(const sMatrix33& p_a, const sMatrix33& p_b);  // this = transpose(a) * b
+	sMatrix33& FUN_004a4f60(const sVec3& p_angles);                         // from Euler angles (x, y, z)
+	sMatrix33& FUN_004a5040(const sMatrix33& p_m);                          // this = transpose(m)
+	sMatrix33& FUN_004a5080(const sVec3& p_v);                              // -[v]x^2 (point inertia)
+	sMatrix33& FUN_004a5110(const sMatrix33& p_m);                          // this += m
 	sMatrix33& FUN_004a5150(const sMatrix33& p_m);                          // this = inverse(m)
 	float FUN_004a5250() const;                                             // determinant
 	void FUN_004a5290(const sVec3& p_a, const sVec3& p_b);                  // rotation from a to b
-	sMatrix33& FUN_004a52c0(const sVec3& p_v, const sMatrix33& p_m);
+	sMatrix33& FUN_004a52c0(const sVec3& p_v, const sMatrix33& p_m);       // diag(v) * transpose(m)
+
+	void FUN_inline_SetColumn(int p_col, float p_x, float p_y, float p_z)
+	{
+		m_m[0][p_col] = p_x;
+		m_m[1][p_col] = p_y;
+		m_m[2][p_col] = p_z;
+	}
 
 	float m_m[3][3]; // 0x00
 };
