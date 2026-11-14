@@ -1434,3 +1434,9 @@ void cUnk0x1e4::VTable0x10() {}
 void cUnk0x1e4::VTable0x14() {}
 void cUnk0x1e4::VTable0x18() {}
 void cUnk0x1e4::VTable0x1c() {}
+
+// Unit 0x4c77b0 (car.cpp) support
+#include "car.h"
+
+// GLOBAL: LEGORACERS2 0x530928
+float g_unk0x530928 = 12.0f;
