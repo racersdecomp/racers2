@@ -182,6 +182,9 @@ void cPickupManager::FUN_00490250(cObject* p_pickup, int p_a) {}
 // STUB: LEGORACERS2 0x409190
 sVec2::sVec2() {}
 
+// STUB: LEGORACERS2 0x40b840
+sTexHandle::sTexHandle() {}
+
 // GLOBAL: LEGORACERS2 0x655228
 cOverlayMgr g_unk0x655228;
 

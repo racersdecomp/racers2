@@ -5,16 +5,16 @@
 // Static initialisers: 0x47e140 (2 pi, maths.h), 0x47e160 (g_unk0x572bf0), 0x47e290 (g_unk0x572bb8).
 
 // GLOBAL: LEGORACERS2 0x548620
-const char* g_unk0x548620 = "game data\sounds\common\looped\fastfwrd.vag";
+const char* g_unk0x548620 = "game data\\sounds\\common\\looped\\fastfwrd.vag";
 
 // GLOBAL: LEGORACERS2 0x548624
-const char* g_unk0x548624 = "game data\common\textures\speech bubble.ifl";
+const char* g_unk0x548624 = "game data\\common\\textures\\speech bubble.ifl";
 
 // GLOBAL: LEGORACERS2 0x572bb8
-sObjectDescHead g_unk0x572bb8(2, sName24("NoName"), sName24(g_unk0x553888));
+sObjectDescHead g_unk0x572bb8(2, "NoName", g_unk0x553888);
 
 // GLOBAL: LEGORACERS2 0x572bf0
-sSoundDescInline g_unk0x572bf0(sName24("noname"), sName24("FFSND"), sFileName(g_unk0x548620));
+sSoundDescInline g_unk0x572bf0("noname", "FFSND", g_unk0x548620);
 
 // GLOBAL: LEGORACERS2 0x572d08
 cUnk0x5331f0* g_unk0x572d08;
@@ -57,47 +57,44 @@ void FUN_0047e3b0()
 void cUnk0x5331f0::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
-		sOverlaySpriteDesc desc;
-		desc.m_rect[0] = sVec2(0.0f, 0.0f);
-		desc.m_rect[1] = sVec2(1.0f, 0.1f);
-		desc.m_color = 0x20ffffff;
-		desc.m_texture = -1;
-		desc.m_uv[0] = sVec2(0.0f, 1.0f);
-		desc.m_uv[1] = sVec2(1.0f, 0.0f);
+		sSpriteDescG6 desc;
+		desc.m_color = sColorBytes(0xff, 0xff, 0xff, 0x20);
+		*(sVec2*) &desc.m_rect[0] = sVec2(0.0f, 0.0f);
+		*(sVec2*) &desc.m_rect[1] = sVec2(1.0f, 0.1f);
+		*(sVec2*) &desc.m_uv[0] = sVec2(0.0f, 1.0f);
+		*(sVec2*) &desc.m_uv[1] = sVec2(1.0f, 0.0f);
+		desc.m_texture.m_id = -1;
 		desc.m_unk0x44 = 1;
-		desc.m_viewport = 3;
 
 		sOverlaySprite** sprite = m_sprites;
-		for (int i = 3; i != 0; i--) {
-			sOverlaySprite* s = g_unk0x655228.FUN_004b33b0(&desc);
+		for (int i = 3; i != 0; i--, sprite++) {
+			sOverlaySprite* s = g_unk0x655228.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
 			s->FUN_004b2e20(0);
 			s->FUN_004b3070(0);
 			*sprite = s;
-			sprite++;
 		}
 
 		cSoundManagerBase* sound = (cSoundManagerBase*) FUN_004af2f0(1);
 		g_unk0x572bf0.m_unk0xd8 = 0;
 		g_unk0x572bf0.m_unk0xf0 = 1;
 		sound->VTable0x34((sSoundDesc*) &g_unk0x572bf0, this, 0);
-		sName24 name("FFSND");
-		m_voice = sound->VTable0x44(this, &name);
+		m_voice = sound->VTable0x44(this, &sName24("FFSND"));
 		m_voice->VTable0x18(0.25f, 0.25f);
 
 		m_node = g_unk0x67a318.FUN_004bd4f0();
 		m_node->m_unk0x1c = -1;
 		*((unsigned char*) m_node + 0x1f) = 0xff;
+		sUnk0x67a318Tex tex;
+		tex.m_unk0x04[0].m_unk0x00 = 0.0f;
 		m_node->m_unk0x40 = 0;
+		tex.m_unk0x04[1].m_unk0x04 = 0.0f;
 		m_node->m_unk0x38 = 1.0f;
 		m_node->m_unk0x3c = 1.0f;
-		m_node->m_unk0x48 = 0;
-		sUnk0x67a318Tex tex;
-		tex.m_unk0x00 = g_unk0x549dfc->FUN_004c0b70(g_unk0x548624, 0, -1, 1, 1);
-		m_texture = tex.m_unk0x00;
-		tex.m_unk0x04[0].m_unk0x00 = 0.0f;
 		tex.m_unk0x04[0].m_unk0x04 = 1.0f;
 		tex.m_unk0x04[1].m_unk0x00 = 1.0f;
-		tex.m_unk0x04[1].m_unk0x04 = 0.0f;
+		m_node->m_unk0x48 = 0;
+		tex.m_unk0x00 = g_unk0x549dfc->FUN_004c0b70(g_unk0x548624, 0, -1, 1, 1);
+		m_texture = tex.m_unk0x00;
 		m_node->m_unk0x20 = tex;
 	}
 

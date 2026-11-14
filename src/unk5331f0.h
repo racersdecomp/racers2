@@ -15,11 +15,13 @@
 // Head of an object description (the part cObject's constructor reads).
 // SIZE 0x34
 struct sObjectDescHead {
-	sObjectDescHead(unsigned int p_flags, const sName24& p_name, const sName24& p_parentName)
+	sObjectDescHead(unsigned int p_flags, const char* p_name, const char* p_parentName)
 	{
+		sName24 parent(p_parentName);
+		sName24 name(p_name);
 		m_flags = p_flags;
-		m_name = p_name;
-		m_parentName = p_parentName;
+		m_name = name;
+		m_parentName = parent;
 	}
 
 	unsigned int m_flags; // 0x00
@@ -31,7 +33,7 @@ struct sObjectDescHead {
 // name, sample name and file name and sets the defaults.
 // SIZE 0x118
 struct sSoundDescInline {
-	sSoundDescInline(const sName24& p_ownerName, const sName24& p_name, const sFileName& p_file)
+	sSoundDescInline(const char* p_ownerName, const char* p_name, const char* p_file)
 		: m_ownerName(p_ownerName), m_name(p_name), m_file(p_file), m_volume(1.0f), m_pan(1.0f), m_pitch(1.0f),
 		  m_unk0xd4(0), m_unk0xd8(1), m_unk0xdc(1), m_priority(5), m_unk0xe4(30.0f), m_unk0xe8(150.0f), m_unk0xec(0),
 		  m_unk0xf0(0), m_unk0xf4(0), m_unk0xf8(0), m_unk0x114(0)
@@ -64,6 +66,53 @@ struct sSoundDescInline {
 	int m_unk0xf8;           // 0xf8
 	int m_unk0xfc[6];        // 0xfc
 	int m_unk0x114;          // 0x114
+};
+
+// Four colour bytes; converts to the packed ARGB value.
+struct sColorBytes {
+	sColorBytes(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
+		: m_r(p_r), m_g(p_g), m_b(p_b), m_a(p_a)
+	{
+	}
+	operator unsigned int() const { return *(const unsigned int*) this; }
+
+	unsigned char m_r;
+	unsigned char m_g;
+	unsigned char m_b;
+	unsigned char m_a;
+};
+
+struct sClipPair {
+	sVec2 m_v[2];
+};
+
+// The sprite description as this unit's code builds it: only the clip pair is built by sVec2's
+// constructor (the vector constructor iterator), the rectangle and uv pairs are plain floats.
+// SIZE 0x54
+struct sSpriteDescG6 {
+	sSpriteDescG6() : m_color(0xffffffff)
+	{
+		m_unk0x40 = 0;
+		*(sVec2*) &m_clip[0].m_v[0] = sVec2(0.0f, 0.0f);
+		*(sVec2*) &m_clip[0].m_v[1] = sVec2(1.0f, 1.0f);
+		m_unk0x44 = 0;
+		m_mode = 0;
+		m_viewport = 0;
+		m_layer = 0;
+	}
+
+	sPoint2 m_rect[2];     // 0x00
+	sClipPair m_clip[1];   // 0x10
+	float m_tileW;         // 0x20
+	float m_tileH;         // 0x24
+	unsigned int m_color;  // 0x28
+	sTexHandle m_texture;  // 0x2c
+	sPoint2 m_uv[2];       // 0x30
+	int m_unk0x40;         // 0x40
+	int m_unk0x44;         // 0x44
+	int m_mode;            // 0x48
+	int m_viewport;        // 0x4c
+	int m_layer;           // 0x50
 };
 
 // The singleton. Slot 4 builds the sprites, the sound and the light, slot 7 releases them.
