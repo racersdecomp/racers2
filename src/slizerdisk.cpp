@@ -192,10 +192,8 @@ void cSlizerDisk::VTable0x60()
 {
 	sVec3* ownerPos = m_unk0x190->VTable0x54();
 	sVec3* pos = FUN_0042f2b0();
-	sVec3 d;
-	d.m_x = pos->m_x - ownerPos->m_x;
-	d.m_y = pos->m_y - ownerPos->m_y;
-	d.m_z = pos->m_z - ownerPos->m_z;
+	sVec3 d = *pos;
+	d -= *ownerPos;
 	if (d.FUN_00431ef0(d) < g_unk0x533c9c) {
 		sVec3* at = &m_pos;
 		g_unk0x55449c->m_unk0x64->FUN_00473f80(at, 1.0f);
