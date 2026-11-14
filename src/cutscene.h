@@ -4,6 +4,7 @@
 #include "objectlist.h"
 #include "memmanager.h"
 #include "overlay.h" // sObjectDescHead
+#include "objflags.h"
 
 // Unit 0x47ee30 - 0x480360: a game object (type category 7, 0xae0 bytes) that owns a time line of
 // up to 256 events (sorted by time), a set of up to 8 named slots with sound handles, an array of
@@ -105,6 +106,34 @@ public:
 	unsigned int FUN_0042b330();
 };
 
+// Something with a position (0x58) and a rotation (0x64).
+struct sCutscenePlaced {
+	char m_unk0x00[0x58];
+	sVec3 m_pos; // 0x58
+	sQuat m_rot; // 0x64
+};
+
+// Sub-object at 0x58 of the camera-like object (not decompiled); slot 0x20 sets the position,
+// slot 0x24 the rotation.
+class cCutsceneNodeInner {
+public:
+	virtual void VTable0x00();
+	virtual void VTable0x04();
+	virtual void VTable0x08();
+	virtual void VTable0x0c();
+	virtual void VTable0x10();
+	virtual void VTable0x14();
+	virtual void VTable0x18();
+	virtual void VTable0x1c();
+	virtual void VTable0x20(sVec3* p_pos);
+	virtual void VTable0x24(sQuat* p_rot);
+};
+
+class cCutsceneNode : public cObject {
+public:
+	cCutsceneNodeInner m_inner; // 0x58
+};
+
 // Object at 0x554490 (not decompiled).
 class cUnk0x554490 {
 public:
@@ -127,26 +156,6 @@ extern const float g_unk0x5332e4;
 extern const float g_unk0x533338;
 extern const float g_unk0x52f2d0;
 
-// Flag helpers that notify (0x2000000 is set when the flag ends up clear).
-inline void FUN_inline_SetFlagNotify(unsigned int* p_flags, unsigned int p_flag)
-{
-	if ((*p_flags & p_flag) != p_flag) {
-		*p_flags |= p_flag;
-		if (!(*p_flags & p_flag)) {
-			*p_flags |= 0x2000000;
-		}
-	}
-}
-
-inline void FUN_inline_ClearFlagNotify(unsigned int* p_flags, unsigned int p_flag)
-{
-	if (*p_flags & p_flag) {
-		*p_flags &= ~p_flag;
-		if (!(*p_flags & p_flag)) {
-			*p_flags |= 0x2000000;
-		}
-	}
-}
 
 // The inner object of g_unk0x5544a0 (not decompiled).
 class cUnk0x5544a0Inner {
@@ -283,7 +292,7 @@ public:
 	char m_unk0xb0[0x2c];
 	int m_unk0xdc;        // 0xdc
 	char m_unk0xe0[0x108];
-	cObject* m_unk0x1e8;  // 0x1e8
+	cCutsceneNode* m_unk0x1e8;  // 0x1e8
 	char m_unk0x1ec[8];
 	cCutsceneTargetPart* m_unk0x1f4; // 0x1f4
 };
@@ -340,9 +349,9 @@ public:
 	int m_unk0x9c8;                   // 0x9c8
 	int m_unk0x9cc;                   // 0x9cc
 	int m_unk0x9d0;                   // 0x9d0
-	int m_unk0x9d4;                   // 0x9d4
+	sCutscenePlaced* m_unk0x9d4;      // 0x9d4
 	char m_unk0x9d8[0xc];             // 0x9d8
-	int m_unk0x9e4;                   // 0x9e4
+	sCutscenePlaced* m_unk0x9e4;      // 0x9e4
 	int m_unk0x9e8;                   // 0x9e8
 	int m_unk0x9ec;                   // 0x9ec
 	int m_unk0x9f0;                   // 0x9f0

@@ -123,9 +123,46 @@ int cCutscene::VTable0x18(float p_time)
 	}
 }
 
-// STUB: LEGORACERS2 0x47f4b0
+// FUNCTION: LEGORACERS2 0x47f4b0
 int cCutscene::FUN_0047f4b0(float p_time)
 {
+	if (m_time < g_unk0x52f2f0) {
+		float t = p_time + m_time;
+		m_time = t;
+		if (t >= g_unk0x52f2f0) {
+			if (m_unk0x9f0 != 0) {
+				sVec3* pos = m_unk0x60->VTable0x54();
+				m_unk0x9f4 = *pos;
+				sQuat* rot = m_unk0x60->VTable0x58();
+				m_unk0xa00 = *rot;
+			}
+
+			m_unk0x60->VTable0x5c(&m_unk0x9d4->m_pos, 0);
+			m_unk0x60->VTable0x60(&m_unk0x9d4->m_rot, 0);
+			m_unk0x60->FUN_004496a0(1);
+			if (m_unk0x9ec != 0) {
+				if (m_unk0x64 != 2) {
+					m_unk0x60->FUN_00447a00();
+				}
+
+				cCutsceneNode* node = m_unk0x60->m_unk0x1e8;
+				node->m_inner.VTable0x20(&m_unk0x9e4->m_pos);
+				node->m_inner.VTable0x24(&m_unk0x9e4->m_rot);
+				FUN_inline_SetFlag(&node->m_flags, 2);
+			}
+
+			g_unk0x5544a0->m_unk0x58->FUN_00478dd0(1, 0);
+			m_state = 1;
+			return 1;
+		}
+	}
+	else {
+		FUN_0047fe60(&p_time);
+		m_time = p_time + m_time;
+		FUN_0047fe00(p_time);
+		FUN_0047f730();
+	}
+
 	return 1;
 }
 

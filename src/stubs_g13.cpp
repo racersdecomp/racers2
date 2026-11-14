@@ -4,6 +4,7 @@
 #include "boulderspitter.h"
 #include "smokeparticles.h"
 #include "cutscene.h"
+#include "carbrickdisplay.h"
 
 // GLOBAL: LEGORACERS2 0x55449c
 sUnk0x55449cG13* g_unk0x55449c;
@@ -189,3 +190,11 @@ void cUnk0x55447c::FUN_0043b000(int p_a) {}
 
 // STUB: LEGORACERS2 0x460070
 void cUnk0x554490::FUN_00460070() {}
+
+// ---- carbrickdisplay.cpp (unit 0x46a240) ----
+
+// STUB: LEGORACERS2 0x4042a0
+void FUN_004042a0(cObject* p_object) {}
+
+// STUB: LEGORACERS2 0x403d50
+void cCarBrick::FUN_00403d50() {}
