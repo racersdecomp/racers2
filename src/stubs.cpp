@@ -5,6 +5,7 @@
 // Virtual functions of placeholder classes are left unannotated: they are only reached through
 // vtables, and many of the original slots point at shared trivial functions (0x4038d0 ...).
 
+#include "aiinput.h"
 #include "app.h"
 #include "checkpoint.h"
 #include "collisionupdate.h"
@@ -443,11 +444,6 @@ int FUN_0043dcd0()
 
 // STUB: LEGORACERS2 0x43f200
 void sVec3Ext::FUN_0043f200(const sVec3& p_other)
-{
-}
-
-// STUB: LEGORACERS2 0x448750
-void sUnk0x448750::FUN_00448750(int p_index, int p_value)
 {
 }
 
@@ -1367,3 +1363,6 @@ int cObject::VTable0x18(float p_time)
 	return 0;
 }
 
+
+// STUB: LEGORACERS2 0x427470
+sAIInput::sAIInput() {}

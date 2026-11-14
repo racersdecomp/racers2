@@ -68,6 +68,19 @@ static inline float FUN_inline_RandFloat(cRandom* p_random)
 	return u.m_float - 1.0f;
 }
 
+// Same, with the multiplication operands the other way round.
+static inline float FUN_inline_RandFloatB(cRandom* p_random)
+{
+	unsigned int seed = p_random->m_float0.m_seed * p_random->m_float0.m_mul + p_random->m_float0.m_add;
+	p_random->m_float0.m_seed = seed;
+	union {
+		unsigned int m_bits;
+		float m_float;
+	} u;
+	u.m_bits = (p_random->m_float0.m_mask & seed) | *(unsigned int*) &p_random->m_float0.m_scale;
+	return u.m_float - 1.0f;
+}
+
 // GLOBAL: LEGORACERS2 0x554450
 int g_unk0x554450;
 
@@ -149,7 +162,7 @@ void cCarAIObject::VTable0x5c()
 			g = -1.0f;
 		}
 		else {
-			g = FUN_inline_RandFloat(r);
+			g = FUN_inline_RandFloatB(r);
 			g = (g + g) - 1.0f;
 		}
 		m_unk0x2c0 = k_unk0x532058 * g + base;
@@ -180,7 +193,7 @@ void cCarAIObject::FUN_00458be0()
 	cCarAIAux* aux = g_unk0x5544a4->FUN_00490130(m_unk0x58->m_unk0x1bc);
 	if (aux && aux->m_unk0x180 == 4 && (m_unk0x5c.m_flags & 8)) {
 		cRandom* r = FUN_004b99b0();
-		if (r->m_unk0x48 == 0 || FUN_inline_RandFloat(r) < 0.2f) {
+		if (r->m_unk0x48 == 0 || FUN_inline_RandFloatB(r) < 0.2f) {
 			m_unk0x5c.SetBit3(0);
 		}
 	}
@@ -230,12 +243,12 @@ void cCarAIObject::FUN_00458d70()
 	if (m_unk0x2c8 == 1 || m_unk0x2c8 == 3) {
 		int n = m_unk0x1f4 - 1;
 		if (n > 0) {
-			sCarAINear* e = &m_unk0x74[1];
+			int* e = (int*) &m_unk0x74[0].m_unk0x08;
 			do {
-				if ((int) e->m_unk0x08 == m_unk0x284) {
+				if (*e == m_unk0x284) {
 					ok = 0;
 				}
-				e++;
+				e += 3;
 				n--;
 			} while (n != 0);
 			if (!ok) {
@@ -279,7 +292,7 @@ void cCarAIObject::FUN_00458dc0(cCarAIAux* p_aux)
 // FUNCTION: LEGORACERS2 0x458e60
 void cCarAIObject::FUN_00458e60(int p_flag)
 {
-	FUN_00459180(0);
+	FUN_00459180();
 }
 
 // FUNCTION: LEGORACERS2 0x458fc0
@@ -292,7 +305,7 @@ void cCarAIObject::FUN_00458fc0(int p_flag)
 // FUNCTION: LEGORACERS2 0x458fe0
 void cCarAIObject::FUN_00458fe0(int p_flag)
 {
-	FUN_00459180(0);
+	FUN_00459180();
 	if (p_flag && !(m_unk0x5c.m_flags & 8)
 		&& k_unk0x532084 * 0.75f + k_unk0x532084 * m_unk0x244 < m_unk0x2e0) {
 		m_unk0x5c.SetBit3(1);
@@ -431,7 +444,7 @@ void cCarAIObject::VTable0x60() {}
 void cCarAIObject::FUN_00458e70(int p_flag) {}
 
 // STUB: LEGORACERS2 0x459180
-void cCarAIObject::FUN_00459180(int p_flag) {}
+void cCarAIObject::FUN_00459180() {}
 
 // STUB: LEGORACERS2 0x4b6930
 void cCarAIPaths::FUN_004b6930(sCarAITrack** p_track, int* p_index, sVec3* p_pos) {}

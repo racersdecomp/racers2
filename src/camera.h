@@ -294,7 +294,7 @@ extern cCamera* g_unk0x679ef0;
 // constructor does not match the code here. FUN_00448750 sets an axis from a float.
 // SIZE 0x04
 struct sUnk0x448750 {
-	void FUN_00448750(int p_index, int p_value);
+	void FUN_00448750(int p_index, float p_value);
 
 	unsigned char m_unk0x00;  // 0x00
 	union {

@@ -3,6 +3,7 @@
 
 #include "objectlist.h"
 #include "random.h"
+#include "aiinput.h"
 
 // Unit 0x455ae0 - 0x4597b0: an AI-controlled car (the factory name is "cCarAIObject"). A sibling
 // of cBonusAIObject (0x454be0): it drives a car (+0x58) along a path (+0x68). All member names
@@ -58,43 +59,6 @@ public:
 
 	char m_unk0x00[0x58]; // 0x00
 	int m_unk0x58;        // 0x58
-};
-
-// Four bytes of control state (0x5c..0x5f of the object): the flag byte at +1 is written through
-// separate one-bit setters (direct bitfield assignments would merge into one read-modify-write).
-struct sCarAIInput {
-	void SetBit3(int p_v)
-	{
-		if (p_v) {
-			m_bit3 = 1;
-		}
-		else {
-			m_bit3 = 0;
-		}
-	}
-	void SetBit4(int p_v)
-	{
-		if (p_v) {
-			m_bit4 = 1;
-		}
-		else {
-			m_bit4 = 0;
-		}
-	}
-
-	unsigned char m_unk0x00;         // 0x00
-	union {
-		unsigned char m_flags;       // 0x01
-		struct {
-			unsigned char m_bit0 : 1;
-			unsigned char m_bit1 : 1;
-			unsigned char m_bit2 : 1;
-			unsigned char m_bit3 : 1;
-			unsigned char m_bit4 : 1;
-		};
-	};
-	unsigned char m_unk0x02;         // 0x02
-	unsigned char m_unk0x03;         // 0x03
 };
 
 // Record passed to the event hub: an object and a code.
@@ -196,13 +160,13 @@ public:
 	void FUN_00459040(int p_flag);
 	void FUN_004590b0(int p_flag);
 	void FUN_00459160(int p_flag);
-	void FUN_00459180(int p_flag);
+	void FUN_00459180();
 	void FUN_00458540();
 	void FUN_00458be0();
 	void FUN_00459460();
 
 	cCarAICar* m_unk0x58;            // 0x58
-	sCarAIInput m_unk0x5c;           // 0x5c
+	sAIInput m_unk0x5c;                // 0x5c
 	cCarAIPaths* m_unk0x60;          // 0x60
 	char m_unk0x64[4];               // 0x64
 	sCarAITrack* m_unk0x68;          // 0x68
