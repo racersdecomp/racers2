@@ -156,7 +156,8 @@ public:
 	int FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d);
 	int FUN_004bdf00(sVec3* p_pos);
 
-	char m_unk0x00[0x80];   // 0x00
+	char m_unk0x00[0x7c];   // 0x00
+	class cBonusSink* m_unk0x7c; // 0x7c
 	class cBonusSink* m_unk0x80; // 0x80
 };
 

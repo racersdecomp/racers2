@@ -4,6 +4,7 @@
 #include "objectlist.h"
 
 class cUnk0xe0;
+class cBonusPerson;
 struct sOverlaySprite;
 struct sVec2;
 
@@ -101,9 +102,25 @@ struct sBonusPlayerSlot {
 	char m_unk0x0c[0x344 - 0x0c]; // 0x0c
 };
 
+// Kart / player object (type 1 in the object list at 0x53e3c0 + 0x28). Layout is mostly unknown.
+class cBonusKart {
+public:
+	char m_unk0x00[0xdc];     // 0x00
+	int m_unk0xdc;            // 0xdc
+	char m_unk0xe0[0x110 - 0xe0]; // 0xe0
+	float m_unk0x110;         // 0x110
+	char m_unk0x114[0x1e8 - 0x114]; // 0x114
+	cBonusPerson* m_unk0x1e8; // 0x1e8
+};
+
 struct sUnk0x53e3c0 {
-	char m_unk0x00[0x360];            // 0x00
-	sBonusPlayerSlot m_unk0x360[8];   // 0x360 (the real extent is not known)
+	char m_unk0x00[0x18];          // 0x00
+	int m_unk0x18;                 // 0x18: number of karts
+	char m_unk0x1c[0x28 - 0x1c];   // 0x1c
+	cBonusKart* m_unk0x28[8];      // 0x28
+	void* m_unk0x48;               // 0x48
+	char m_unk0x4c[0x360 - 0x4c];  // 0x4c
+	sBonusPlayerSlot m_unk0x360[8]; // 0x360 (the real extent is not known)
 };
 
 extern sUnk0x53e3c0* g_unk0x53e3c0;
