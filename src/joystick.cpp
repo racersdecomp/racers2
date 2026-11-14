@@ -1,0 +1,586 @@
+#include "joystick.h"
+#include "maths.h"
+
+// The DirectInput joystick and its force-feedback effects (0x4ec650 - 0x4ee6b0). The unit starts
+// with the maths.h initialiser (0x4ec650 thunk, 0x4ec660).
+
+// GLOBAL: LEGORACERS2 0x6e4634
+HRESULT g_unk0x6e4634;
+
+// FUNCTION: LEGORACERS2 0x4ec670
+cForceEffect::cForceEffect()
+{
+	m_device = NULL;
+	m_effect = NULL;
+	m_unk0x08 = 0;
+	m_unk0x0c = 0;
+}
+
+// STUB: LEGORACERS2 0x4ec680
+cForceEffect* cForceEffect::FUN_004ec680(LPDIRECTINPUTDEVICE8 p_device, int p_type, unsigned int p_count)
+{
+	return this;
+}
+
+// STUB: LEGORACERS2 0x4ec820
+LPCDIEFFECT FUN_004ec820(int p_type, float p_a, float p_b)
+{
+	return NULL;
+}
+
+// STUB: LEGORACERS2 0x4eca50
+LPCDIEFFECT FUN_004eca50(int p_type, float p_a)
+{
+	return NULL;
+}
+
+// STUB: LEGORACERS2 0x4ecbe0
+LPCDIEFFECT FUN_004ecbe0(int p_type, float p_a)
+{
+	return NULL;
+}
+
+// STUB: LEGORACERS2 0x4ecd70
+LPCDIEFFECT FUN_004ecd70(int p_type, float p_a, float p_b)
+{
+	return NULL;
+}
+
+// STUB: LEGORACERS2 0x4ed030
+LPCDIEFFECT FUN_004ed030(int p_type, float p_a, float p_b)
+{
+	return NULL;
+}
+
+// STUB: LEGORACERS2 0x4ed250
+LPCDIEFFECT FUN_004ed250(int p_type, float p_a, float p_b, float p_c)
+{
+	return NULL;
+}
+
+cForceEffect::~cForceEffect()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4ed520
+void cForceEffect::FUN_004ed520(float p_a, float p_b)
+{
+	LPCDIEFFECT effect = FUN_004ec820(m_unk0x0c, p_a, p_b);
+	g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000140);
+	if (g_unk0x6e4634 == 0) {
+		m_unk0x08 = 1;
+	}
+	else {
+		FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputEffect_SetParameters");
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ed580
+void cForceEffect::FUN_004ed580(float p_a)
+{
+	if (m_effect) {
+		LPCDIEFFECT effect = FUN_004eca50(m_unk0x0c, p_a);
+		g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000100);
+		if (g_unk0x6e4634 != 0) {
+			FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputEffect_SetParameters");
+		}
+		else {
+			m_unk0x08 = 1;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ed5e0
+void cForceEffect::FUN_004ed5e0(float p_a)
+{
+	if (m_effect) {
+		LPCDIEFFECT effect = FUN_004ecbe0(m_unk0x0c, p_a);
+		g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000100);
+		if (g_unk0x6e4634 != 0) {
+			FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputEffect_SetParameters");
+		}
+		else {
+			m_unk0x08 = 1;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ed640
+void cForceEffect::FUN_004ed640(float p_a, float p_b)
+{
+	if (m_effect) {
+		LPCDIEFFECT effect = FUN_004ecd70(m_unk0x0c, p_a, p_b);
+		g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000141);
+		if (g_unk0x6e4634 != 0) {
+			FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputEffect_SetParameters");
+		}
+		else {
+			m_unk0x08 = 1;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ed6a0
+void cForceEffect::FUN_004ed6a0(float p_a, float p_b)
+{
+	if (m_effect) {
+		LPCDIEFFECT effect = FUN_004ed030(m_unk0x0c, p_a, p_b);
+		g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000100);
+		if (g_unk0x6e4634 != 0) {
+			FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputEffect_SetParameters");
+		}
+		else {
+			m_unk0x08 = 1;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ed700
+void cForceEffect::FUN_004ed700(float p_a, float p_b, float p_c)
+{
+	if (m_effect) {
+		LPCDIEFFECT effect = FUN_004ed250(m_unk0x0c, p_a, p_b, p_c);
+		g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000101);
+		if (g_unk0x6e4634 != 0) {
+			FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputEffect_SetParameters");
+		}
+		else {
+			m_unk0x08 = 1;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ed760
+void cForceEffect::FUN_004ed760(float p_a, float p_b, float p_c)
+{
+	if (m_effect) {
+		LPCDIEFFECT effect = FUN_00473140(m_unk0x0c, p_a, p_b, p_c);
+		g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000140);
+		if (g_unk0x6e4634 != 0) {
+			FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputEffect_SetParameters");
+		}
+		else {
+			m_unk0x08 = 1;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ed7c0
+int cForceEffect::FUN_004ed7c0()
+{
+	if (m_effect == NULL || m_unk0x08 == 0) {
+		return 0;
+	}
+
+	g_unk0x6e4634 = m_effect->Stop();
+	m_unk0x08 = 0;
+	for (int i = 0; i < 2; i++) {
+		m_unk0xe0 = 0;
+	}
+	return g_unk0x6e4634 == 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4ed810
+int cForceEffect::FUN_004ed810()
+{
+	if (m_effect) {
+		m_effect->Unload();
+		m_effect->Release();
+		m_effect = NULL;
+	}
+
+	m_device = NULL;
+	m_unk0x08 = 0;
+	m_unk0x0c = 0;
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4ed850
+void cJoystick::VTable0x20()
+{
+	SetForegroundWindow(g_unk0x67a4a0);
+	FUN_004ee0c0();
+	FUN_004ee600();
+	FUN_004ee660(1);
+	FUN_004ee110();
+	if (m_device) {
+		m_device->Release();
+		m_device = NULL;
+	}
+
+	m_unk0x2118 = 0;
+	m_numAxes = 0;
+	m_numForceAxes = 0;
+	m_unk0x211c = 0;
+	m_forceEnabled = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4ed8c0
+cJoystick::cJoystick()
+{
+	m_active = 0;
+	m_numAxes = 0;
+	m_numForceAxes = 0;
+	m_acquired = 0;
+	m_unk0x2118 = 0;
+	m_forceEnabled = 0;
+	m_type = 3;
+}
+
+// FUNCTION: LEGORACERS2 0x4ed940
+int cJoystick::VTable0x24()
+{
+	return 0 < m_numForceAxes;
+}
+
+// FUNCTION: LEGORACERS2 0x4ed950
+void cJoystick::FUN_004ed950()
+{
+	m_numAxes = 6;
+	for (int i = 0; i < m_numAxes; i++) {
+		m_axes[i].FUN_004edc10((int) &m_state, i * 4, m_device);
+	}
+}
+
+// STUB: LEGORACERS2 0x4ed9a0
+int cJoystick::FUN_004ed9a0(const DIDEVICEINSTANCE* p_instance)
+{
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4edb50
+BOOL CALLBACK FUN_004edb50(const DIDEVICEINSTANCE* p_instance, void* p_ref)
+{
+	cJoystick* joystick = new cJoystick();
+	if (joystick->FUN_004ed9a0(p_instance) == 1) {
+		g_unk0x653080.FUN_004af090(joystick);
+	}
+	else if (joystick) {
+		delete joystick;
+	}
+
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4edbd0
+BOOL CALLBACK FUN_004edbd0(const DIDEVICEOBJECTINSTANCE* p_object, void* p_ref)
+{
+	return ((cJoystick*) p_ref)->FUN_004edd20(p_object);
+}
+
+// FUNCTION: LEGORACERS2 0x4edbf0
+cJoystickAxis::cJoystickAxis()
+{
+	m_offset = 0;
+	m_unk0x08 = 0;
+	m_value = NULL;
+	m_device = NULL;
+	m_range = 1.0f;
+	m_min = 0.0f;
+	m_max = 0.0f;
+}
+
+// FUNCTION: LEGORACERS2 0x4edc10
+void cJoystickAxis::FUN_004edc10(int p_state, int p_offset, LPDIRECTINPUTDEVICE8 p_device)
+{
+	m_device = p_device;
+	m_offset = p_offset;
+	m_value = (int*) (p_state + p_offset);
+	m_unk0x08 = FUN_004edc50(-255.0f, 255.0f);
+}
+
+// FUNCTION: LEGORACERS2 0x4edc50
+int cJoystickAxis::FUN_004edc50(float p_min, float p_max)
+{
+	DIPROPRANGE range;
+	range.diph.dwSize = sizeof(DIPROPRANGE);
+	range.diph.dwHeaderSize = sizeof(DIPROPHEADER);
+	range.diph.dwObj = m_offset;
+	range.diph.dwHow = DIPH_BYOFFSET;
+	range.lMin = (int) p_min;
+	range.lMax = (int) p_max;
+
+	g_unk0x6e4634 = m_device->SetProperty(DIPROP_RANGE, &range.diph);
+	if (g_unk0x6e4634 == 0) {
+		m_min = p_min;
+		m_max = p_max;
+		m_unk0x08 = 0;
+		m_range = m_max - m_min;
+		return m_unk0x08;
+	}
+
+	m_unk0x08 = 1;
+	m_min = (float) range.lMin;
+	m_max = (float) range.lMax;
+	m_range = m_max - m_min;
+	return m_unk0x08;
+}
+
+// FUNCTION: LEGORACERS2 0x4edcf0
+float cJoystickAxis::FUN_004edcf0()
+{
+	if (m_unk0x08 == 0) {
+		return 0.0f;
+	}
+
+	float v = ((float) *m_value - m_min) / m_range;
+	return (v + v) - 1.0f;
+}
+
+// FUNCTION: LEGORACERS2 0x4edd20
+int cJoystick::FUN_004edd20(const DIDEVICEOBJECTINSTANCE* p_object)
+{
+	if (m_numAxes >= 0x20) {
+		return 0;
+	}
+
+	if (p_object->dwFlags & 1) {
+		m_numForceAxes++;
+	}
+	return 1;
+}
+
+// STUB: LEGORACERS2 0x4edd50
+void cJoystick::VTable0x00(int p_flag)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4edec0
+void cJoystick::VTable0x44()
+{
+	for (int i = 0; i < 7; i++) {
+		m_effects[i].FUN_004ed7c0();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4edee0
+void cJoystick::VTable0x18(int p_enable)
+{
+	if (p_enable == 0) {
+		m_forceEnabled = 0;
+		VTable0x44();
+	}
+	else {
+		m_forceEnabled = 1;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4edf10
+int cJoystick::VTable0x14()
+{
+	return m_numAxes;
+}
+
+// STUB: LEGORACERS2 0x4edf20
+void cJoystick::FUN_004edf20()
+{
+}
+
+// STUB: LEGORACERS2 0x4edfc0
+void cJoystickAxis::FUN_004edfc0()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4ee020
+int cJoystick::VTable0x04(unsigned int p_button)
+{
+	if (p_button < m_caps.dwButtons) {
+		return m_state.rgbButtons[p_button] != 0;
+	}
+
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4ee050
+float cJoystick::VTable0x08(int p_button)
+{
+	if (VTable0x04(p_button) == 1) {
+		return 1.0f;
+	}
+
+	return 0.0f;
+}
+
+// FUNCTION: LEGORACERS2 0x4ee080
+float cJoystick::VTable0x0c(int p_axis)
+{
+	if (p_axis < m_numAxes && p_axis >= 0) {
+		return m_axes[p_axis].FUN_004edcf0();
+	}
+
+	return 0.0f;
+}
+
+// FUNCTION: LEGORACERS2 0x4ee0c0
+int cJoystick::FUN_004ee0c0()
+{
+	g_unk0x6e4634 = m_device->Acquire();
+	m_acquired = 1;
+	FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputDevice8_Acquire");
+	return g_unk0x6e4634 == 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4ee110
+int cJoystick::FUN_004ee110()
+{
+	m_acquired = 0;
+	g_unk0x6e4634 = m_device->Unacquire();
+	FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputDevice8_Unacquire");
+	return g_unk0x6e4634 == 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4ee160
+void cJoystick::FUN_004ee160()
+{
+	g_unk0x6e4634 = m_device->SendForceFeedbackCommand(1);
+	FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputDevice8_SendForceFeedbackCommand");
+}
+
+// STUB: LEGORACERS2 0x4ee190
+void cJoystick::FUN_004ee190(int p_arg)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4ee3d0
+void cJoystick::VTable0x28(int p_motor, float p_value)
+{
+	if (m_forceEnabled) {
+		if (p_motor == 0) {
+			if (m_numAxes > 0) {
+				m_effects[0].FUN_004ed520(p_value, 0);
+			}
+		}
+		else if (p_motor == 1 && m_numAxes > 1) {
+			m_effects[0].FUN_004ed520(0, p_value);
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ee430
+void cJoystick::VTable0x2c(float p_a)
+{
+	if (m_forceEnabled) {
+		m_effects[2].FUN_004ed580(p_a);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ee450
+void cJoystick::VTable0x30(float p_a)
+{
+	if (m_forceEnabled) {
+		m_effects[1].FUN_004ed5e0(p_a);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ee470
+void cJoystick::VTable0x38(float p_a, float p_b)
+{
+	if (m_forceEnabled) {
+		m_effects[3].FUN_004ed6a0(p_a, p_b);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ee4a0
+void cJoystick::VTable0x34(float p_a)
+{
+	if (m_forceEnabled) {
+		m_effects[5].FUN_004ed640(p_a, p_a);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ee4c0
+void cJoystick::VTable0x3c(float p_a, float p_b, float p_c)
+{
+	if (m_forceEnabled) {
+		m_effects[4].FUN_004ed760(p_a, p_b, p_c);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ee4f0
+void cJoystick::VTable0x40(float p_a, float p_b, float p_c)
+{
+	if (m_forceEnabled) {
+		m_effects[6].FUN_004ed700(p_a, p_b, p_c);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ee520
+void cJoystick::VTable0x48()
+{
+	if (m_forceEnabled) {
+		m_effects[0].FUN_004ed7c0();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ee540
+void cJoystick::VTable0x60()
+{
+	if (m_forceEnabled) {
+		m_effects[6].FUN_004ed7c0();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ee560
+void cJoystick::VTable0x4c()
+{
+	if (m_forceEnabled) {
+		m_effects[2].FUN_004ed7c0();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ee580
+void cJoystick::VTable0x50()
+{
+	if (m_forceEnabled) {
+		m_effects[1].FUN_004ed7c0();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ee5a0
+void cJoystick::VTable0x54()
+{
+	if (m_forceEnabled) {
+		m_effects[3].FUN_004ed7c0();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ee5c0
+void cJoystick::VTable0x58()
+{
+	if (m_forceEnabled) {
+		m_effects[4].FUN_004ed7c0();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ee5e0
+void cJoystick::VTable0x5c()
+{
+	if (m_forceEnabled) {
+		m_effects[5].FUN_004ed7c0();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ee600
+void cJoystick::FUN_004ee600()
+{
+	g_unk0x6e4634 = m_device->SendForceFeedbackCommand(2);
+	FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputDevice8_SendForceFeedbackCommand");
+	for (int i = 0; i < 7; i++) {
+		m_effects[i].FUN_004ed810();
+	}
+
+	FUN_004ee160();
+}
+
+// FUNCTION: LEGORACERS2 0x4ee660
+void cJoystick::FUN_004ee660(int p_flag)
+{
+	DIPROPDWORD prop;
+	prop.diph.dwSize = sizeof(DIPROPDWORD);
+	prop.diph.dwHeaderSize = sizeof(DIPROPHEADER);
+	prop.diph.dwObj = 0;
+	prop.diph.dwHow = DIPH_DEVICE;
+	prop.dwData = p_flag != 0;
+
+	g_unk0x6e4634 = m_device->SetProperty(DIPROP_AUTOCENTER, &prop.diph);
+}

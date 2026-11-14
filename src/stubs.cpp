@@ -1308,3 +1308,13 @@ int cObject::VTable0x18(float p_time)
 	return 0;
 }
 
+
+// The DirectInput manager instance (0x653080), defined here until its unit exists.
+cInputManager g_unk0x653080;
+HWND g_unk0x67a4a0;
+
+// STUB: LEGORACERS2 0x473140
+LPCDIEFFECT FUN_00473140(int p_type, float p_a, float p_b, float p_c)
+{
+	return NULL;
+}
