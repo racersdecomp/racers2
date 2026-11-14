@@ -230,7 +230,8 @@ void cFileCat::FUN_004a25c0(int p_force)
 	case 1: {
 		m_uniqueNames = (sFileName*) cMemManager::GetInstance()->Alloc(0x400000, "cFileCat: Unique file list");
 
-		if (!FUN_004a2c60(m_dataName) || !FUN_004a2c60(m_listName)) {
+		int exists = FUN_004a2c60(m_dataName) && FUN_004a2c60(m_listName);
+		if (!exists) {
 			cFile data(m_dataName, 1, 0);
 			cFile list(m_listName, 1, 0);
 		}
@@ -245,10 +246,11 @@ void cFileCat::FUN_004a25c0(int p_force)
 				m_entries[i].FUN_004a2460();
 			}
 
+			sFileEntry* entry = m_entries;
 			m_numUniqueNames = m_numEntries;
 
-			for (i = 0; i < m_numUniqueNames; i++) {
-				m_uniqueNames[i] = m_entries[i];
+			for (i = 0; i < m_numUniqueNames; i++, entry++) {
+				m_uniqueNames[i] = *entry;
 			}
 
 			cMemManager* mm = cMemManager::GetInstance();

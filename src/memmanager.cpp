@@ -301,10 +301,15 @@ void cMemManager::FreeBlock(void* p_ptr)
 
 	m_freeUnits += block->m_size;
 
-	while (block >= next && next) {
-		link = &prev->m_next;
-		prev = prev->m_next;
-		next = prev->m_next;
+	while (1) {
+		if (block >= next && next) {
+			link = &prev->m_next;
+			prev = prev->m_next;
+			next = prev->m_next;
+		}
+		else {
+			break;
+		}
 	}
 
 	if (block > prev) {
@@ -340,6 +345,11 @@ void cMemManager::FreeBlock(void* p_ptr)
 
 			prev->m_size += next->m_size + block->m_size;
 			m_numFreeBlocks -= 2;
+			if (!prev->m_next) {
+				g_freeTail = prev;
+				UpdateRover();
+				return;
+			}
 		}
 		else {
 			prev->m_next = block->m_next;
@@ -349,12 +359,11 @@ void cMemManager::FreeBlock(void* p_ptr)
 
 			prev->m_size += block->m_size;
 			m_numFreeBlocks--;
-		}
-
-		if (!prev->m_next) {
-			g_freeTail = prev;
-			UpdateRover();
-			return;
+			if (!prev->m_next) {
+				g_freeTail = prev;
+				UpdateRover();
+				return;
+			}
 		}
 	}
 	else if (blockEnd == next) {
@@ -415,18 +424,19 @@ sMemBlock* cMemManager::FindNextFit(sMemBlock** p_start, unsigned int p_units)
 {
 	sMemBlock* block = *p_start;
 
-	while (block->m_size < p_units) {
-		block = block->m_next;
-		if (!block) {
-			block = g_freeHead;
+	do {
+		if (block->m_size < p_units) {
+			block = block->m_next;
+			if (!block) {
+				block = g_freeHead;
+			}
 		}
-
-		if (block == *p_start) {
-			return NULL;
+		else {
+			return block;
 		}
-	}
+	} while (block != *p_start);
 
-	return block;
+	return NULL;
 }
 
 // FUNCTION: LEGORACERS2 0x4a44f0
@@ -435,11 +445,12 @@ sMemBlock* cMemManager::FindFromEnd(sMemBlock** p_start, unsigned int p_units)
 	sMemBlock* block = *p_start;
 
 	do {
-		if (block->m_size >= p_units) {
+		if (block->m_size < p_units) {
+			block = block->m_prev;
+		}
+		else {
 			break;
 		}
-
-		block = block->m_prev;
 	} while (block);
 
 	return block;
@@ -453,6 +464,9 @@ void cMemManager::InitBlock(sMemBlock* p_block, void* p_end, unsigned int p_size
 	p_block->m_prev = NULL;
 }
 
+// Walks the heap forwards and backwards twice, touching every byte. The original body tested
+// each byte with both arms advancing the pointer: that keeps the pointer increments in the
+// counted loops (a plain p++ is folded to a closed form), and the test itself is merged away.
 // FUNCTION: LEGORACERS2 0x4a4530
 int cMemManager::FUN_004a4530()
 {
@@ -461,12 +475,22 @@ int cMemManager::FUN_004a4530()
 	for (int pass = 0; pass < 2; pass++) {
 		p = (char*) m_heap + 1;
 		for (unsigned int i = 1; i < m_heapSize; i++) {
-			p++;
+			if (*p) {
+				p++;
+			}
+			else {
+				p++;
+			}
 		}
 
 		p = m_heapEnd - 1;
 		for (unsigned int j = 1; j < m_heapSize; j++) {
-			p--;
+			if (*p) {
+				p--;
+			}
+			else {
+				p--;
+			}
 		}
 	}
 

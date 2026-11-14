@@ -107,7 +107,8 @@ void cObject::FUN_004a2f10()
 	sUnk0x48Inner* inner;
 	if (m_unk0x48 && m_unk0x54 && (inner = m_unk0x48->m_unk0x08) != 0) {
 		if (first) {
-			m_unk0x54->m_unk0x08 = FUN_004b9810(inner->m_unk0x40, m_unk0x54);
+			int handle = FUN_004b9810(inner->m_unk0x40, m_unk0x54);
+			m_unk0x54->m_unk0x08 = handle;
 		}
 
 		if (inner->m_unk0x40) {
@@ -388,7 +389,7 @@ void cObjectList::FUN_004a35f0()
 	for (i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];
 		if (object->VTable0x14()) {
-			unsigned int flags = object->m_flags;
+			unsigned int& flags = object->m_flags;
 			int ok = 1;
 			if (flags & 1) {
 				ok = 0;
@@ -440,7 +441,8 @@ void cObjectList::FUN_004a3710()
 		}
 
 		if (count != g_objectCount) {
-			for (int j = 0; j <= (int) (count - g_objectCount); j++) {
+			int diff = count - g_objectCount;
+			for (int j = 0; j <= diff; j++) {
 				if (i - j < g_objectCount && g_objectList[i - j] == object) {
 					i -= j;
 					break;

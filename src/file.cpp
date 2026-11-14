@@ -179,24 +179,23 @@ void cCompressedChunkCache::LoadChunk(int p_index)
 // FUNCTION: LEGORACERS2 0x4a49f0
 BOOL cFile::ReadCompressed(void* p_buf, int p_size, int p_offset, int p_unk)
 {
-	unsigned char* src;
-	int count;
-	unsigned char* dst;
-	int chunkOffset = p_offset & 0x1ffff;
 	int chunk = p_offset >> 17;
+	int chunkOffset = p_offset & 0x1ffff;
 	int avail = 0x20000 - chunkOffset;
-	dst = (unsigned char*) p_buf;
+	int remaining = p_size;
+	unsigned char* dst = (unsigned char*) p_buf;
 
-	while (p_size > 0) {
+	while (remaining > 0) {
 		g_unk0x578ca8.LoadChunk(chunk);
 
-		count = p_size < avail ? p_size : avail;
-		src = g_unk0x578ca8.m_buffer + chunkOffset;
+		// The parameters are reused as the copy's count and source.
+		p_size = remaining < avail ? remaining : avail;
+		p_buf = g_unk0x578ca8.m_buffer + chunkOffset;
 		__asm {
-			mov edx, count
+			mov edx, p_size
 			mov edi, dst
 			mov ecx, edx
-			mov esi, src
+			mov esi, p_buf
 			shr ecx, 2
 			jecxz copy_bytes
 			rep movsd
@@ -208,9 +207,9 @@ BOOL cFile::ReadCompressed(void* p_buf, int p_size, int p_offset, int p_unk)
 		copy_done:
 		}
 
-		p_size -= count;
-		dst += count;
-		if (p_size <= 0) {
+		remaining -= p_size;
+		dst += p_size;
+		if (remaining <= 0) {
 			break;
 		}
 
