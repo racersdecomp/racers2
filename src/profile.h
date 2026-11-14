@@ -1,0 +1,152 @@
+#ifndef PROFILE_H
+#define PROFILE_H
+
+#include "overlay.h" // sVec2, sOverlaySprite, cOverlayText, g_overlayManager
+#include "stubs.h"
+
+// On-screen profiler (0x4e71a0 - 0x4e7abf): named timers drawn as bars, with marker lines at
+// 1/60, 1/120 and 1/240 s. FUN_0049adc0 reports it as disabled in the shipped game.
+
+// ---------------------------------------------------------------------------
+// Placeholder declarations of what the profiler passes to the overlay manager (overlay.h).
+// sUnk0x4b33b0Desc and sUnk0x4b3470Desc have the layouts of sOverlaySpriteDesc and
+// sOverlayTextDesc, but the constructor shapes seen in 0x4e74c0 (one vector-constructed sVec2
+// array at 0x10, a texture handle at 0x2c with the out-of-line constructor 0x40b840, and no
+// constructed sVec2 at 0x00 / 0x30); overlay.h's descriptions should adopt them, after which
+// these go. cUnk0x4c3540 is probably overlay.h's sFont.
+// ---------------------------------------------------------------------------
+
+// Two floats without a constructor (members that the descriptions fill from sVec2 temporaries).
+struct sUnkFloat2 {
+	sUnkFloat2& operator=(const sVec2& p_v)
+	{
+		m_x = p_v.m_x;
+		m_y = p_v.m_y;
+		return *this;
+	}
+
+	float m_x; // 0x00
+	float m_y; // 0x04
+};
+
+// 4-byte colour.
+struct sColor {
+	sColor() {}
+	sColor(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
+	{
+		m_r = p_r;
+		m_g = p_g;
+		m_b = p_b;
+		m_a = p_a;
+	}
+
+	unsigned char m_r; // 0x00
+	unsigned char m_g; // 0x01
+	unsigned char m_b; // 0x02
+	unsigned char m_a; // 0x03
+};
+
+// Handle with an out-of-line constructor (0x40b840) that zeroes it.
+class cUnk0x40b840 {
+public:
+	cUnk0x40b840();
+
+	int m_unk0x00; // 0x00
+};
+
+// Font loaded from "game data\fonts\print_font.tga", 0x1d54 bytes.
+class cUnk0x4c3540 {
+public:
+	cUnk0x4c3540(int p_a, sFileName* p_name, int p_b, int p_c, int p_d); // 0x4c3540
+
+	char m_unk0x00[0x14]; // 0x00
+	float m_unk0x14;      // 0x14 character width
+	float m_unk0x18;      // 0x18 character height
+	char m_unk0x1c[0x1d54 - 0x1c];
+};
+
+// Sprite description (sOverlaySpriteDesc).
+// SIZE 0x54
+struct sUnk0x4b33b0Desc {
+	sUnk0x4b33b0Desc() : m_unk0x28(0xffffffff)
+	{
+		sVec2 zero(0.0f, 0.0f);
+		m_unk0x00.m_x = zero.m_x;
+		m_unk0x00.m_y = zero.m_y;
+		m_unk0x08.m_x = zero.m_x;
+		m_unk0x08.m_y = zero.m_y;
+		m_unk0x10[0] = sVec2(0.0f, 0.0f);
+		m_unk0x10[1] = sVec2(1.0f, 1.0f);
+		m_unk0x40 = 0;
+		m_unk0x44 = 0;
+		m_unk0x48 = 0;
+		m_unk0x4c = 0;
+		m_unk0x50 = 0;
+	}
+
+	sUnkFloat2 m_unk0x00;    // 0x00
+	sUnkFloat2 m_unk0x08;    // 0x08
+	sVec2 m_unk0x10[2];      // 0x10
+	sUnkFloat2 m_unk0x20;    // 0x20
+	unsigned int m_unk0x28;  // 0x28 colour
+	cUnk0x40b840 m_unk0x2c;  // 0x2c
+	char m_unk0x30[0x10];    // 0x30
+	int m_unk0x40;           // 0x40
+	int m_unk0x44;           // 0x44
+	int m_unk0x48;           // 0x48
+	int m_unk0x4c;           // 0x4c
+	int m_unk0x50;           // 0x50
+};
+
+// SIZE 0x34
+struct sUnk0x4b3470Desc {
+	cUnk0x4c3540* m_font; // 0x00
+	int m_unk0x04;        // 0x04
+	sUnkFloat2 m_pos;     // 0x08
+	sUnkFloat2 m_unk0x10; // 0x10
+	sUnkFloat2 m_unk0x18; // 0x18
+	int m_unk0x20;        // 0x20
+	int m_unk0x24;        // 0x24
+	float m_unk0x28;      // 0x28
+	float m_unk0x2c;      // 0x2c
+	int m_unk0x30;        // 0x30
+};
+
+void FUN_0049adc0(float* p_scale, int* p_enabled, sFileName* p_fontName);
+
+// ---------------------------------------------------------------------------
+// Profiler
+// ---------------------------------------------------------------------------
+
+// SIZE 0x34
+struct sProfileTimer {
+	sProfileTimer() { m_used = 0; }
+
+	sName24 m_name;        // 0x00
+	unsigned int m_sec;    // 0x18 start time
+	unsigned int m_usec;   // 0x1c
+	float m_time;          // 0x20 last time, as a fraction of the bar width
+	int m_running;         // 0x24
+	int m_used;            // 0x28
+	sOverlaySprite* m_bar; // 0x2c
+	cOverlayText* m_label; // 0x30
+};
+
+// SIZE 0x260
+class cProfiler {
+public:
+	cProfiler();
+	~cProfiler() {}
+
+	void FUN_inline_SetScale(float p_scale);
+
+	sProfileTimer m_timers[10];    // 0x000
+	float m_scale;                 // 0x208 bar width in ms
+	cUnk0x4c3540* m_font;          // 0x20c
+	sOverlaySprite* m_markers[0x14]; // 0x210
+};
+
+int FUN_004e71c0(const sName24& p_name); // start a timer, returns a handle
+void FUN_004e77f0(int p_handle);         // stop a timer
+
+#endif // PROFILE_H

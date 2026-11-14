@@ -6,6 +6,8 @@
 // vtables, and many of the original slots point at shared trivial functions (0x4038d0 ...).
 
 #include "app.h"
+#include "collisionupdate.h"
+#include "enginefactoryrefs.h"
 #include "collision.h"
 #include "factoryrefs.h"
 #include "file.h"
@@ -14,6 +16,7 @@
 #include "objectfactory.h"
 #include "objectlist.h"
 #include "overlay.h"
+#include "profile.h"
 #include "random.h"
 #include "rendergroupcache.h"
 #include "renderstate.h"
@@ -177,11 +180,86 @@ cObjectFactory* g_unk0x5490ec;
 // GLOBAL: LEGORACERS2 0x549334
 cObjectFactory* g_unk0x549334;
 
+// GLOBAL: LEGORACERS2 0x549a74
+cObjectFactory* g_unk0x549a74;
+
+// GLOBAL: LEGORACERS2 0x549a78
+cObjectFactory* g_unk0x549a78;
+
 // GLOBAL: LEGORACERS2 0x549dfc
 cUnk0x549dfc* g_unk0x549dfc;
 
 // GLOBAL: LEGORACERS2 0x54a330
 cUnk0x54a330* g_unk0x54a330;
+
+// GLOBAL: LEGORACERS2 0x54a3dc
+cObjectFactory* g_unk0x54a3dc;
+
+// GLOBAL: LEGORACERS2 0x54a3e0
+cObjectFactory* g_unk0x54a3e0;
+
+// GLOBAL: LEGORACERS2 0x54a430
+cObjectFactory* g_unk0x54a430;
+
+// GLOBAL: LEGORACERS2 0x54a620
+cObjectFactory* g_unk0x54a620;
+
+// GLOBAL: LEGORACERS2 0x54aa94
+cObjectFactory* g_unk0x54aa94;
+
+// GLOBAL: LEGORACERS2 0x54aaa0
+cObjectFactory* g_unk0x54aaa0;
+
+// GLOBAL: LEGORACERS2 0x54ab28
+cObjectFactory* g_unk0x54ab28;
+
+// GLOBAL: LEGORACERS2 0x54aca4
+cObjectFactory* g_unk0x54aca4;
+
+// GLOBAL: LEGORACERS2 0x54acb8
+cObjectFactory* g_unk0x54acb8;
+
+// GLOBAL: LEGORACERS2 0x54accc
+cObjectFactory* g_unk0x54accc;
+
+// GLOBAL: LEGORACERS2 0x54af24
+cObjectFactory* g_unk0x54af24;
+
+// GLOBAL: LEGORACERS2 0x54af40
+cObjectFactory* g_unk0x54af40;
+
+// GLOBAL: LEGORACERS2 0x54aff4
+cObjectFactory* g_unk0x54aff4;
+
+// GLOBAL: LEGORACERS2 0x54b940
+cObjectFactory* g_unk0x54b940;
+
+// GLOBAL: LEGORACERS2 0x54b974
+cObjectFactory* g_unk0x54b974;
+
+// GLOBAL: LEGORACERS2 0x54b9ac
+cObjectFactory* g_unk0x54b9ac;
+
+// GLOBAL: LEGORACERS2 0x54b9cc
+cObjectFactory* g_unk0x54b9cc;
+
+// GLOBAL: LEGORACERS2 0x54b9d8
+cObjectFactory* g_unk0x54b9d8;
+
+// GLOBAL: LEGORACERS2 0x54b9dc
+cObjectFactory* g_unk0x54b9dc;
+
+// GLOBAL: LEGORACERS2 0x54b9e0
+cObjectFactory* g_unk0x54b9e0;
+
+// GLOBAL: LEGORACERS2 0x54b9e4
+cObjectFactory* g_unk0x54b9e4;
+
+// GLOBAL: LEGORACERS2 0x54ba5c
+cObjectFactory* g_unk0x54ba5c;
+
+// GLOBAL: LEGORACERS2 0x54ba8c
+cObjectFactory* g_unk0x54ba8c;
 
 // GLOBAL: LEGORACERS2 0x553888
 char g_unk0x553888[0x80];
@@ -246,6 +324,12 @@ int cUnk0x535fa0::FUN_004047a0(sUnk0x4f4eb0* p_object)
 // STUB: LEGORACERS2 0x409190
 sVec2::sVec2()
 {
+}
+
+// STUB: LEGORACERS2 0x40b840
+cUnk0x40b840::cUnk0x40b840()
+{
+	m_unk0x00 = 0;
 }
 
 // STUB: LEGORACERS2 0x431ef0
@@ -414,16 +498,6 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 {
 }
 
-// STUB: LEGORACERS2 0x4ab2a0
-void FUN_004ab2a0(const char* p_format, ...)
-{
-}
-
-// STUB: LEGORACERS2 0x4ab3b0
-void FUN_004ab3b0(const char* p_format, ...)
-{
-}
-
 // STUB: LEGORACERS2 0x4af2f0
 cUnk0x4af2f0* FUN_004af2f0(int)
 {
@@ -480,6 +554,11 @@ void cUnk0x549dfcRenderGroupView::FUN_004bda20(sRenderGroupEntry* p_entry)
 
 // STUB: LEGORACERS2 0x4c0910
 void cUnk0x549dfc::FUN_004c0910()
+{
+}
+
+// STUB: LEGORACERS2 0x4c3540
+cUnk0x4c3540::cUnk0x4c3540(int p_a, sFileName* p_name, int p_b, int p_c, int p_d)
 {
 }
 
@@ -583,48 +662,6 @@ int cMaterialList::FUN_004e1c80(int p_type)
 // STUB: LEGORACERS2 0x4e67c0
 void cObjectList::FUN_004e67c0(float p_time)
 {
-}
-
-// STUB: LEGORACERS2 0x4e6a00
-void cObjectList::FUN_004e6a00()
-{
-}
-
-// STUB: LEGORACERS2 0x4e6a30
-void cObject::FUN_004e6a30()
-{
-}
-
-// STUB: LEGORACERS2 0x4e7080
-void FUN_004e7080()
-{
-}
-
-// STUB: LEGORACERS2 0x4e71c0
-int FUN_004e71c0(const sName24& p_name)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4e77f0
-void FUN_004e77f0(int p_handle)
-{
-}
-
-// STUB: LEGORACERS2 0x4e7ae0
-void cObjectList::FUN_004e7ae0(int* p_frame)
-{
-}
-
-// STUB: LEGORACERS2 0x4e7b10
-void FUN_004e7b10()
-{
-}
-
-// STUB: LEGORACERS2 0x4e7b90
-void* FUN_004e7b90(unsigned int p_size, unsigned int p_align)
-{
-	return 0;
 }
 
 // STUB: LEGORACERS2 0x4fa8f0
