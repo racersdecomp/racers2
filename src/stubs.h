@@ -66,20 +66,38 @@ public:
 	sUnk0x48Inner* m_unk0x08; // 0x08
 };
 
-// Physical part of an object; cObject::m_unk0x54 points at one.
-// VTABLE: LEGORACERS2 0x531c3c
-class cUnk0x54 {
-public:
-	cUnk0x54(cObject* p_owner, sPlacementDesc* p_desc)
+// Data part of cUnk0x54. Its constructor copies the placement before cUnk0x54's vtable pointer
+// is stored, as the original does (cGeneralStatic's constructor, 0x4a3cd0).
+struct sUnk0x54Data {
+	sUnk0x54Data(cObject* p_owner, sPlacementDesc* p_desc)
 		: m_owner(p_owner), m_unk0x08(0)
 	{
 		m_unk0x0c.m_bit0 = 0;
 		m_rot = p_desc->m_rot;
-		m_unk0x0c.m_bit1 = 0;
 		m_pos = p_desc->m_pos;
 		m_unk0x50 = p_desc->m_unk0x1c;
 		m_unk0x54 = p_desc->m_unk0x20;
 		m_unk0x58 = p_desc->m_unk0x24;
+		m_unk0x0c.m_bit1 = 0;
+	}
+
+	cObject* m_owner;        // 0x04
+	int m_unk0x08;           // 0x08
+	sUnk0x54Flags m_unk0x0c; // 0x0c
+	sQuat m_rot;             // 0x10
+	sVec3 m_pos;             // 0x20
+	sMatrix33 m_matrix;      // 0x2c
+	float m_unk0x50;         // 0x50
+	float m_unk0x54;         // 0x54
+	float m_unk0x58;         // 0x58
+};
+
+// Physical part of an object; cObject::m_unk0x54 points at one.
+// VTABLE: LEGORACERS2 0x531c3c
+class cUnk0x54 : public sUnk0x54Data {
+public:
+	cUnk0x54(cObject* p_owner, sPlacementDesc* p_desc) : sUnk0x54Data(p_owner, p_desc)
+	{
 		m_rot.FUN_004a5310();
 		m_matrix.FUN_004a4d30(&m_rot);
 	}
@@ -105,16 +123,6 @@ public:
 
 	void FUN_004a6bb0(cUnk0x54* p_other, int p_flag);
 	void FUN_004a6c30(int p_flag);
-
-	cObject* m_owner;        // 0x04
-	int m_unk0x08;           // 0x08
-	sUnk0x54Flags m_unk0x0c; // 0x0c
-	sQuat m_rot;             // 0x10
-	sVec3 m_pos;             // 0x20
-	sMatrix33 m_matrix;      // 0x2c
-	float m_unk0x50;         // 0x50
-	float m_unk0x54;         // 0x54
-	float m_unk0x58;         // 0x58
 };
 
 // Returned by FUN_004af2f0 (sound?).
