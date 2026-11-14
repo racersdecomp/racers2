@@ -85,6 +85,13 @@ struct sMatrixSlot {
 	float m_m[16];     // 0x04
 };
 
+// SIZE 0x40
+struct sMatrix44 {
+	void FUN_004ddad0(float* p_dst, const float* p_a, const float* p_b); // dst = a * b (does not use this)
+
+	float m_m[16];
+};
+
 struct sRect {
 	int m_left;   // 0x00
 	int m_top;    // 0x04
@@ -180,8 +187,8 @@ public:
 	virtual void VTable0x054();                                         // 0x054: 0x4dd9f0
 	virtual void VTable0x058();                                         // 0x058: 0x4ddb30
 	virtual void VTable0x05c();                                         // 0x05c: 0x4ddb70
-	virtual void VTable0x060();                                         // 0x060: 0x4ddc00
-	virtual void VTable0x064();                                         // 0x064: 0x4ddce0
+	virtual float VTable0x060(const float* p_in, float* p_out);                                         // 0x060: 0x4ddc00
+	virtual float VTable0x064(const float* p_in, float* p_out);                                         // 0x064: 0x4ddce0
 	virtual void VTable0x068();                                         // 0x068: 0x4abf00
 	virtual void VTable0x06c();                                         // 0x06c: 0x4e1f20
 	virtual void VTable0x070();                                         // 0x070: 0x4e1f50
@@ -273,6 +280,7 @@ public:
 	void FUN_004bf6e0();
 	void FUN_004d9160(cTexture* p_texture);
 	void FUN_004db9c0();
+	int FUN_004dd9f0(const float* p_in, float* p_out);
 	void FUN_004dd0b0(int p_index);
 	float FUN_004ddb30(float p_a, float p_b);
 	unsigned char* FUN_004df720();
@@ -292,7 +300,7 @@ public:
 	char m_unk0x4c[0x4d0 - 0x4c];                 // 0x004c
 	int m_unk0x4d0;                               // 0x04d0
 	char m_unk0x4d4[0x53c - 0x4d4];               // 0x04d4
-	float m_matrices[8][16];                      // 0x053c 4x4 matrices: 1 world (0x57c), 2 view (0x5bc), 3 projection (0x5fc), 6 and 7 products
+	sMatrix44 m_matrices[8];                      // 0x053c 4x4 matrices: 1 world (0x57c), 2 view (0x5bc), 3 projection (0x5fc), 6 and 7 products
 	float m_unk0x73c[16];                         // 0x073c identity matrix
 	float m_unk0x77c;                             // 0x077c
 	float m_unk0x780;                             // 0x0780

@@ -127,23 +127,94 @@ void cDisplay::VTable0x010()
 	m_device->EndScene();
 }
 
+// FUNCTION: LEGORACERS2 0x4dd9f0
+int cDisplay::FUN_004dd9f0(const float* p_in, float* p_out)
+{
+	sMatrix44* m = m_matrices;
+	if (m_unk0x788 == 0) {
+		m->FUN_004ddad0(m[5].m_m, m[1].m_m, m[2].m_m);
+		m->FUN_004ddad0(m[6].m_m, m[5].m_m, m[3].m_m);
+		m->FUN_004ddad0(m[7].m_m, m[6].m_m, m[4].m_m);
+		*(int*) ((char*) m + 0x24c) = 1;
+	}
+	if (VTable0x064(p_in, p_out) > 0.0f && p_out[0] >= 0.0f && p_out[1] >= 0.0f && g_unk0x65307c->m_width > p_out[0] && g_unk0x65307c->m_height > p_out[1]) {
+		return 1;
+	}
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4ddad0
+void sMatrix44::FUN_004ddad0(float* p_dst, const float* p_a, const float* p_b)
+{
+	for (int i = 0; i < 4; i++) {
+		for (int j = 0; j < 4; j++) {
+			p_dst[i * 4 + j] = p_a[i * 4 + 0] * p_b[0 + j];
+			p_dst[i * 4 + j] += p_a[i * 4 + 1] * p_b[4 + j];
+			p_dst[i * 4 + j] += p_a[i * 4 + 2] * p_b[8 + j];
+			p_dst[i * 4 + j] += p_a[i * 4 + 3] * p_b[12 + j];
+		}
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4ddb30
 float cDisplay::FUN_004ddb30(float p_a, float p_b)
 {
 	if (p_b < m_unk0x77c) {
 		p_b = m_unk0x77c;
 	}
-	float f = m_matrices[3][0];
+	float f = m_matrices[3].m_m[0];
 	if (m_unk0x80c == 1) {
 		f = -f;
 	}
 	return f / p_b * p_a;
 }
 
+// FUNCTION: LEGORACERS2 0x4ddc00
+float cDisplay::VTable0x060(const float* p_in, float* p_out)
+{
+	float* m = m_matrices[6].m_m;
+	p_out[0] = ((m[8] * p_in[2]) + (m[0] * p_in[0])) + (m[4] * p_in[1]);
+	p_out[1] = ((m[9] * p_in[2]) + (m[1] * p_in[0])) + (m[5] * p_in[1]);
+	p_out[2] = ((m[10] * p_in[2]) + (m[2] * p_in[0])) + (m[6] * p_in[1]);
+	float w = ((m[11] * p_in[2]) + (m[3] * p_in[0])) + (m[7] * p_in[1]);
+	p_out[0] += m[12];
+	p_out[1] += m[13];
+	p_out[2] += m[14];
+	w += m[15];
+	if (w > 0.0f) {
+		w = 1.0f / w;
+		p_out[0] *= w;
+		p_out[1] *= w;
+		p_out[2] *= w;
+	}
+	return w;
+}
+
+// FUNCTION: LEGORACERS2 0x4ddce0
+float cDisplay::VTable0x064(const float* p_in, float* p_out)
+{
+	float* m = m_matrices[7].m_m;
+	p_out[0] = ((m[8] * p_in[2]) + (m[0] * p_in[0])) + (m[4] * p_in[1]);
+	p_out[1] = ((m[9] * p_in[2]) + (m[1] * p_in[0])) + (m[5] * p_in[1]);
+	p_out[2] = ((m[10] * p_in[2]) + (m[2] * p_in[0])) + (m[6] * p_in[1]);
+	float w = ((m[11] * p_in[2]) + (m[3] * p_in[0])) + (m[7] * p_in[1]);
+	p_out[0] += m[12];
+	p_out[1] += m[13];
+	p_out[2] += m[14];
+	w += m[15];
+	if (w > 0.0f) {
+		w = 1.0f / w;
+		p_out[0] *= w;
+		p_out[1] *= w;
+		p_out[2] *= w;
+	}
+	return w;
+}
+
 // FUNCTION: LEGORACERS2 0x4de080
 void cDisplay::VTable0x030(const sMatrix33* p_rot, const sVec3* p_pos)
 {
-	float* m = m_matrices[1];
+	float* m = m_matrices[1].m_m;
 	FUN_inline_SetFloat(&m[0], p_rot->m_m[0][0]);
 	FUN_inline_SetFloat(&m[1], p_rot->m_m[1][0]);
 	FUN_inline_SetFloat(&m[2], p_rot->m_m[2][0]);
@@ -168,9 +239,9 @@ void cDisplay::VTable0x030(const sMatrix33* p_rot, const sVec3* p_pos)
 void cDisplay::VTable0x034()
 {
 	float* src = m_unk0x73c;
-	float* dst = m_matrices[1];
+	float* dst = m_matrices[1].m_m;
 	__asm mov ecx, 0x10 __asm mov edi, dst __asm mov esi, src __asm rep movsd
-	m_device->SetTransform(D3DTS_WORLD, (D3DMATRIX*) m_matrices[1]);
+	m_device->SetTransform(D3DTS_WORLD, (D3DMATRIX*) m_matrices[1].m_m);
 	m_unk0x788 = 0;
 }
 
