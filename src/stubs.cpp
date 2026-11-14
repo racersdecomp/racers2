@@ -293,6 +293,9 @@ cUnk0x55449c* g_unk0x55449c;
 // GLOBAL: LEGORACERS2 0x5790d0
 float g_unk0x5790d0;
 
+// GLOBAL: LEGORACERS2 0x579114
+float g_unk0x579114;
+
 // GLOBAL: LEGORACERS2 0x579140
 unsigned int g_unk0x579140;
 

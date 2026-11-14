@@ -160,6 +160,7 @@ public:
 
 extern unsigned int g_unk0x579140;
 extern float g_unk0x5790d0; // frame time
+extern float g_unk0x579114;
 extern int g_unk0x679fe0;
 extern cUnk0x54a330* g_unk0x54a330;
 class cUnk0x535fa0;

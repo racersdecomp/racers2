@@ -39,12 +39,15 @@ struct sUnk0x67a318Node {
 	sUnk0x67a318Node* m_next;  // 0x64
 };
 
-// A registered client (vtable+0x04 update, vtable+0x08 draw).
+// Common interface of the effects (vtables 0x532a3c is the abstract one): the effects manager calls
+// all five, the particle pool calls slots 1 and 2 of its registered clients.
 class cUnk0x67a318Client {
 public:
-	virtual void VTable0x00() = 0;
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
+	virtual void VTable0x00() = 0;        // init
+	virtual int VTable0x04() = 0;         // update
+	virtual void VTable0x08() = 0;        // queue for drawing
+	virtual void VTable0x0c(int p_a) = 0; // draw (called back by the render queue)
+	virtual void VTable0x10() = 0;        // shut down
 };
 
 // VTABLE: LEGORACERS2 0x53632c
