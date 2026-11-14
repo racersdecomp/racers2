@@ -105,18 +105,6 @@ public:
 	unsigned short m_unk0x90;  // 0x90 bit 0: ..., bit 1: cleared on init
 };
 
-// Object with a name at +0x4c and an owner pointer at +0x54 (0x4c04e0, 0x4c0670, 0x4c06a0).
-class cTextureOwned {
-public:
-	void FUN_004c04e0(char* p_name);
-	int FUN_004c0670(int p_owner);
-	int FUN_004c06a0(int p_owner);
-
-	char m_unk0x00[0x4c]; // 0x00
-	char m_name[8];       // 0x4c
-	int m_unk0x54;        // 0x54
-};
-
 // Animated texture / IFL sequence: id at +4, frame ids at +0x88, frame count at +0x188.
 class cTextureSequence {
 public:

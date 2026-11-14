@@ -109,31 +109,31 @@ void cTextureSequence::FUN_004c04a0(unsigned int p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x4c04e0
-void cTextureOwned::FUN_004c04e0(char* p_name)
+void sUnk0x4c06d0::FUN_004c04e0(char* p_name)
 {
-	strcpy(m_name, p_name);
+	strcpy(&m_unk0x4c, p_name);
 }
 
 // FUNCTION: LEGORACERS2 0x4c0670
-int cTextureOwned::FUN_004c0670(int p_owner)
+int sUnk0x4c06d0::FUN_004c0670(tMaterialCallback p_callback)
 {
-	if (m_name[0] == 0) {
+	if (m_unk0x4c == 0) {
 		return 0;
 	}
 	if (m_unk0x54 != 0) {
 		return 0;
 	}
-	m_unk0x54 = p_owner;
+	m_unk0x54 = p_callback;
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4c06a0
-int cTextureOwned::FUN_004c06a0(int p_owner)
+int sUnk0x4c06d0::FUN_004c06a0(tMaterialCallback p_callback)
 {
-	if (m_name[0] == 0) {
+	if (m_unk0x4c == 0) {
 		return 0;
 	}
-	if (m_unk0x54 != p_owner) {
+	if (m_unk0x54 != p_callback) {
 		return 0;
 	}
 	m_unk0x54 = 0;
@@ -177,6 +177,23 @@ void cUnk0x549dfc::FUN_004c0910()
 			i++;
 		} while (i < view->m_unk0xa4);
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x4c06f0
+sUnk0x4c06d0* cUnk0x549dfcView::FUN_004c06f0(char* p_name)
+{
+	int i = 0;
+	char* name = &m_unk0x88->m_unk0x4c;
+	do {
+		if (name[0xc] != 0) {
+			if (strcmp(name, p_name) == 0) {
+				return (sUnk0x4c06d0*) ((int) m_unk0x88 + i * 0x5c);
+			}
+		}
+		i++;
+		name += 0x5c;
+	} while (i <= 0x7c);
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4c0a60

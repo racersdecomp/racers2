@@ -68,16 +68,29 @@ public:
 };
 
 // Material returned by the renderer's FUN_004c06d0. The name is a guess.
+struct sUnk0x4c06d0;
+typedef void (*tMaterialCallback)(sUnk0x4c06d0* p_material, int p_mode);
+
 struct sUnk0x4c06d0 {
+	void FUN_004c04e0(char* p_name);
+	int FUN_004c0670(tMaterialCallback p_callback);
+	int FUN_004c06a0(tMaterialCallback p_callback);
+
 	char m_unk0x00[0x44];
 	float m_unk0x44; // 0x44 opacity
 	int m_unk0x48;   // 0x48 nonzero = blended
-	char m_unk0x4c;  // 0x4c nonzero = in the list at 0xa0
+	char m_unk0x4c;  // 0x4c name (8 bytes); nonzero = in the list at 0xa0
 	char m_unk0x4d[7];
-	void (*m_unk0x54)(sUnk0x4c06d0* p_material, int p_mode); // 0x54 callback (cTextureOwned::m_unk0x54 on the same object)
+	tMaterialCallback m_unk0x54; // 0x54 callback
 	char m_unk0x58;  // 0x58 in use
 	char m_unk0x59;
 	short m_unk0x5a; // 0x5a reference count
+};
+
+// Entry of the renderer's list at 0xa8 (12 bytes): a callback and the material name it is bound to.
+struct sMaterialHook {
+	tMaterialCallback m_callback; // 0x00
+	char m_name[8];               // 0x04
 };
 
 // Texture object listed by the renderer (vtable at 0: slot 1 = +4, slot 2 = +8, slot 4 = +0x10).
@@ -210,6 +223,9 @@ public:
 	int FUN_004bdf00(sVec3* p_pos);
 	int FUN_004bdf30(float p_dist);
 	sUnk0x4c06d0* FUN_004c06d0(int p_id);
+	sUnk0x4c06d0* FUN_004c06f0(char* p_name);
+	void FUN_004c10d0(char* p_name, tMaterialCallback p_callback);
+	void FUN_004c1150(tMaterialCallback p_callback);
 	void FUN_004c0ee0(int p_id, int p_flag);
 	sTextureEntry* FUN_004c0ae0(int p_id, unsigned int p_flags);
 	sTextureEntry* FUN_004c0b30(cTextureObject* p_object);
@@ -231,8 +247,8 @@ public:
 	int m_unk0x9c;              // 0x9c count
 	sUnk0x4c06d0** m_unk0xa0;   // 0xa0
 	int m_unk0xa4;              // 0xa4 count
-	int m_unk0xa8;              // 0xa8
-	int m_unk0xac;              // 0xac
+	sMaterialHook* m_unk0xa8;   // 0xa8
+	int m_unk0xac;              // 0xac count
 	int m_unk0xb0;              // 0xb0
 	char m_unk0xb4[0x418];      // 0xb4
 	cUnk0x48* m_unk0x4cc;       // 0x4cc instance being drawn
