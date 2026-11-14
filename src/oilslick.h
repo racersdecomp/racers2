@@ -6,16 +6,26 @@
 #include "bonussupport.h"
 
 // One vertex of the quad the oil slick draws, 0x18 bytes.
+// 32-bit colour, 0xAARRGGBB.
+struct sOilColour {
+	unsigned char m_b; // 0x00
+	unsigned char m_g; // 0x01
+	unsigned char m_r; // 0x02
+	unsigned char m_a; // 0x03
+};
+
 struct sOilVertex {
 	float m_x;           // 0x00
 	float m_y;           // 0x04
 	float m_z;           // 0x08
-	unsigned int m_colour; // 0x0c
-	sVec2 m_uv;          // 0x10 (constructed through the vector constructor iterator, 0x409190)
+	sOilColour m_colour; // 0x0c
+	sVec2 m_uv[1];       // 0x10 (an array of one: built through the vector constructor iterator, 0x409190)
 };
 
 // The primitive handed to the renderer sink (cBonusSink::VTable0x00(3, 0, &quad, 100)), 0x70 bytes.
 struct sOilQuad {
+	sOilQuad() : m_unk0x00(2), m_unk0x08(0) {}
+
 	int m_unk0x00;          // 0x00: 2
 	int m_unk0x04;          // 0x04: 5
 	short m_unk0x08;        // 0x08

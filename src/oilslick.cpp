@@ -1,6 +1,7 @@
 #include "oilslick.h"
 
 #include "maths.h"
+#include "flare.h" // FUN_inline_FloatToInt
 
 // Unit 0x4888a0-0x489060. 0x4888a0/0x4888b0 are the maths.h initialiser; 0x4888c0 (g_noName),
 // 0x4888e0, 0x488910 and 0x488940 are further dynamic initialisers.
@@ -33,8 +34,6 @@ static float g_unk0x5758d8 = k_unk0x533918 * k_unk0x533918;
 cOilSlick::cOilSlick(sGeneralMobileDesc* p_desc)
 	: cPickup(p_desc)
 {
-	m_quad.m_unk0x00 = 2;
-	m_quad.m_unk0x08 = 0;
 	m_unk0x180 = 8;
 }
 
@@ -52,23 +51,28 @@ void cOilSlick::FUN_004a2f10()
 	}
 
 	cPickup::FUN_004a2f10();
-	m_quad.m_v[0].m_uv.m_x = 0;
+	sOilColour col;
+	col.m_r = col.m_g = col.m_b = col.m_a = FUN_inline_FloatToInt(255.0f);
 	m_quad.m_unk0x0c = m_unk0x194;
-	m_quad.m_v[1].m_uv.m_x = 1.0f;
-	m_quad.m_v[3].m_uv.m_x = 1.0f;
-	m_quad.m_v[2].m_uv.m_y = 1.0f;
-	m_quad.m_v[3].m_uv.m_y = 1.0f;
-	m_quad.m_v[2].m_uv.m_x = 0;
-	m_quad.m_v[0].m_uv.m_y = 0;
-	m_quad.m_v[1].m_uv.m_y = 0;
+	m_quad.m_v[1].m_uv[0].m_x = 1.0f;
+	m_quad.m_v[3].m_uv[0].m_x = 1.0f;
+	m_quad.m_v[2].m_uv[0].m_y = 1.0f;
+	m_quad.m_v[3].m_uv[0].m_y = 1.0f;
+	m_quad.m_v[0].m_uv[0].m_x = 0;
+	m_quad.m_v[2].m_uv[0].m_x = 0;
+	m_quad.m_v[0].m_uv[0].m_y = 0;
+	m_quad.m_v[1].m_uv[0].m_y = 0;
 	m_quad.m_unk0x04 = 5;
-	m_quad.m_v[0].m_colour = -1;
-	m_quad.m_v[1].m_colour = -1;
-	m_quad.m_v[2].m_colour = -1;
-	m_quad.m_v[3].m_colour = -1;
+	m_quad.m_v[0].m_colour = col;
+	m_quad.m_v[1].m_colour = col;
+	m_quad.m_v[2].m_colour = col;
+	m_quad.m_v[3].m_colour = col;
 
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
+		if (!(m_flags & 8)) {
+			m_flags |= 0x2000000;
+		}
 	}
 
 	if ((m_flags & 4) != 4) {
@@ -118,6 +122,9 @@ void cOilSlick::VTable0x60()
 
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
+		if (!(m_flags & 8)) {
+			m_flags |= 0x2000000;
+		}
 	}
 }
 
@@ -125,38 +132,40 @@ void cOilSlick::VTable0x60()
 int cOilSlick::VTable0x18(float p_dt)
 {
 	int result = cPickup::VTable0x18(p_dt);
-	if (m_state > 3) {
-		if (m_unk0x188 == 2) {
+	if (m_state >= 4) {
+		switch (m_unk0x188) {
+		case 2:
 			p_dt = p_dt + m_timer;
 			m_timer = p_dt;
 			if (p_dt > k_unk0x533910 - k_unk0x533914) {
-				unsigned char b = (unsigned char) ((1.0f - (1.0f / k_unk0x533910) * (p_dt - k_unk0x533914)) * 255.0f);
-				unsigned int c = b * 0x01010101;
-				m_quad.m_v[0].m_colour = c;
-				m_quad.m_v[1].m_colour = c;
-				m_quad.m_v[2].m_colour = c;
-				m_quad.m_v[3].m_colour = c;
+				sOilColour col;
+				p_dt = (1.0f - (1.0f / k_unk0x533910) * (p_dt - k_unk0x533914)) * 255.0f;
+				col.m_r = col.m_g = col.m_b = col.m_a = FUN_inline_FloatToInt(p_dt);
+				m_quad.m_v[0].m_colour = col;
+				m_quad.m_v[1].m_colour = col;
+				m_quad.m_v[2].m_colour = col;
+				m_quad.m_v[3].m_colour = col;
 				if (m_timer >= k_unk0x533910) {
 					VTable0x60();
 				}
 			}
-		}
-		else {
+			break;
+		default:
 			m_timer = 0;
 			m_unk0x188 = 2;
 		}
 
-		sUnk0x53e3c0* list = g_unk0x53e3c0;
-		int count = list->m_unk0x18;
+		int count = g_unk0x53e3c0->m_unk0x18;
 		if (count > 0) {
 			int i;
 			for (i = 0; i < count; i++) {
-				cBonusKart* kart = list->m_unk0x28[i];
+				cBonusKart* kart = g_unk0x53e3c0->m_unk0x28[i];
 				if (kart->m_unk0xdc == 1 && (int) kart != m_unk0x190) {
-					sVec3* p = kart->m_unk0x1e8->m_body.VTable0x14();
-					if ((p->m_z - m_unk0x208.m_z) * (p->m_z - m_unk0x208.m_z) + (p->m_x - m_unk0x208.m_x) * (p->m_x - m_unk0x208.m_x) +
-							(p->m_y - m_unk0x208.m_y) * (p->m_y - m_unk0x208.m_y) <= g_unk0x5758d8 &&
-						kart->m_unk0x110 < 1.0f) {
+					sVec3 p = *kart->m_unk0x1e8->m_body.VTable0x14();
+					float dx = p.m_x - m_unk0x208.m_x;
+					float dy = p.m_y - m_unk0x208.m_y;
+					p.m_z -= m_unk0x208.m_z;
+					if ((p.m_z * p.m_z) + ((dy * dy) + (dx * dx)) <= g_unk0x5758d8 && kart->m_unk0x110 < 1.0f) {
 						kart->m_unk0x110 = 1.0f;
 					}
 				}
