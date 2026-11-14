@@ -124,7 +124,7 @@ int cBonusPeople::VTable0x7c(float p_time)
 	m_unk0x204 = -1;
 	m_unk0x1fc = t;
 
-	if (k_unk0x534754 < t) {
+	if (t > k_unk0x534754) {
 		t = t - k_unk0x534754;
 		m_unk0x94 = (m_unk0x94 == 0);
 		m_unk0x1fc = t;
@@ -174,17 +174,25 @@ void cBonusPeople::FUN_004988d0(float p_time)
 {
 	int i;
 
-	if (m_unk0x1a8 <= 0.0f) {
+	if (m_unk0x1a8 > 0.0f) {
+		p_time = m_unk0x1a8 - p_time;
+		m_unk0x1a8 = p_time;
+
+		if (p_time < 0.0f) {
+			FUN_00499140();
+			m_unk0x1b8[m_unk0x1f8] = 1;
+			return;
+		}
+	}
+	else {
 		i = 0;
 		p_time = FLT_MAX;
 
 		if (0 < m_unk0xd8) {
-			cBonusPerson** p = &m_unk0x98[0];
-
-			for (; i < m_unk0xd8; i++, p++) {
+			for (; i < m_unk0xd8; i++) {
 				if (m_unk0x1b8[i] == 0 || m_unk0x1b8[i] == 1) {
 					sVec3 pos = *m_unk0xe0->VTable0x54();
-					sVec3* q = (*p)->m_body.VTable0x14();
+					sVec3* q = m_unk0x98[i]->m_body.VTable0x14();
 					sVec3 d;
 					d.m_x = pos.m_x - q->m_x;
 					d.m_y = pos.m_y - q->m_y;
@@ -210,16 +218,6 @@ void cBonusPeople::FUN_004988d0(float p_time)
 			m_unk0x1b4 = 0;
 			m_unk0x78 = 1;
 			m_unk0x1b8[i] = 2;
-		}
-	}
-	else {
-		p_time = m_unk0x1a8 - p_time;
-		m_unk0x1a8 = p_time;
-
-		if (p_time < 0.0f) {
-			FUN_00499140();
-			m_unk0x1b8[m_unk0x1f8] = 1;
-			return;
 		}
 	}
 }
@@ -268,7 +266,7 @@ void cBonusPeople::FUN_00498b60(float p_time)
 		p_time = p_time + m_unk0x1a4;
 		m_unk0x1a4 = p_time;
 
-		if (k_unk0x534750 < p_time) {
+		if (p_time > k_unk0x534750) {
 			if (m_unk0x1ac) {
 				m_unk0x1ac->FUN_0047fa00(m_unk0xe0, 1);
 				g_unk0x5544a0->m_unk0x58->FUN_00478dd0(1, 0);
@@ -305,21 +303,21 @@ void cBonusPeople::FUN_00498c80(float p_time)
 		p_time = p_time + m_unk0x1a4;
 		m_unk0x1a4 = p_time;
 
-		if (k_unk0x534750 < p_time) {
-			if (!m_unk0x1b0) {
-				m_unk0xe0->FUN_004496a0(0);
-				m_unk0x200 = 0;
-				FUN_00499280();
+		if (p_time > k_unk0x534750) {
+			if (m_unk0x1b0) {
+				m_unk0x1b0->FUN_0047fa00(m_unk0xe0, 1);
+				g_unk0x5544a0->m_unk0x58->FUN_00478dd0(1, 0);
+				g_unk0x554490->FUN_0045ffb0(g_unk0x534760[m_unk0x1f8], 0x128, g_unk0x53475c, 0);
+				FUN_00499140();
+				FUN_004991c0();
+				m_unk0xe0->FUN_004496a0(1);
+				m_unk0x1b4 = 1;
 				return;
 			}
 
-			m_unk0x1b0->FUN_0047fa00(m_unk0xe0, 1);
-			g_unk0x5544a0->m_unk0x58->FUN_00478dd0(1, 0);
-			g_unk0x554490->FUN_0045ffb0(g_unk0x534760[m_unk0x1f8], 0x128, g_unk0x53475c, 0);
-			FUN_00499140();
-			FUN_004991c0();
-			m_unk0xe0->FUN_004496a0(1);
-			m_unk0x1b4 = 1;
+			m_unk0xe0->FUN_004496a0(0);
+			m_unk0x200 = 0;
+			FUN_00499280();
 			return;
 		}
 
@@ -334,17 +332,15 @@ void cBonusPeople::VTable0x8c()
 
 	while (1) {
 		char name[16];
-		sName24 pickupName(name);
-		sName24 targetName(name);
 		cObject* o;
 
 		sprintf(name, "pickup%i", m_unk0xd8);
-		o = FUN_004a37f0(&pickupName, 0, 0);
+		o = FUN_004a37f0(&(const sName24&) sName24(name), 0, 0);
 
 		if (o) {
 			m_unk0x98[m_unk0xd8] = (cBonusPerson*) o;
 			sprintf(name, "target%i", m_unk0xd8);
-			o = FUN_004a37f0(&targetName, 0, 0);
+			o = FUN_004a37f0(&(const sName24&) sName24(name), 0, 0);
 			m_unk0x15c[m_unk0xd8] = (cBonusPerson*) o;
 			m_unk0x1b8[m_unk0xd8] = 0;
 			m_unk0xd8++;
@@ -359,17 +355,16 @@ void cBonusPeople::VTable0x8c()
 void cBonusPeople::VTable0x84()
 {
 	int i = 0;
+	float posBuf[2];
+	sVec2* pos = (sVec2*) posBuf;
+	sMatrix33 m;
 
 	if (0 < m_unk0xd8) {
-		cBonusPerson** p = &m_unk0x98[0];
-
-		for (; i < m_unk0xd8; i++, p++) {
-			cBonusMarker* marker = m_unk0x10c[i];
+		for (; i < m_unk0xd8; i++) {
+			sOverlaySprite* marker = m_unk0x10c[i];
 
 			if (m_unk0x1b8[i] == 0 || m_unk0x1b8[i] == 1) {
-				char pos[16];
-
-				FUN_004981d0(pos, (*p)->m_body.VTable0x14());
+				FUN_004981d0(pos, m_unk0x98[i]->m_body.VTable0x14());
 				marker->FUN_004b2e40(pos);
 				marker->FUN_004b2e20(1);
 			}
@@ -379,12 +374,9 @@ void cBonusPeople::VTable0x84()
 		}
 	}
 
-	char pos[16];
-	sMatrix33 m;
-
 	FUN_004981d0(pos, m_unk0xe0->VTable0x54());
 	m.FUN_004a4d30(m_unk0xe0->VTable0x58());
-	m_unk0x110->FUN_004b3060((float) (atan2(m.m_m[0][1], -m.m_m[2][1]) - g_pi * 0.5f));
+	m_unk0x110->FUN_004b3060((float) (atan2(m.m_m[0][2], -m.m_m[2][2]) - g_pi * 0.5f));
 	m_unk0x110->FUN_004b2e40(pos);
 	m_unk0x110->FUN_004b2e20(1);
 
@@ -406,12 +398,12 @@ void cBonusPeople::FUN_00498fe0()
 	cBonusPerson* person = m_unk0x98[m_unk0x1f8];
 	sQuat* rot = m_unk0xe0->m_unk0x1f8->m_body.VTable0x1c();
 	sBonusPlayerSlot* slot = &g_unk0x53e3c0->m_unk0x360[m_unk0xe0->m_unk0x58];
-	sVec3 v;
+	sVec3 v = slot->m_unk0x00;
 	sMatrix33 m;
 
-	v.m_x = slot->m_unk0x00.m_x + 1.2f;
-	v.m_y = slot->m_unk0x00.m_y + 0.2f;
-	v.m_z = slot->m_unk0x00.m_z - 0.1f;
+	v.m_x = v.m_x + 1.2f;
+	v.m_y = v.m_y + 0.2f;
+	v.m_z = v.m_z - 0.1f;
 	m.FUN_004a4d30(rot);
 	v.FUN_004a4e00(m);
 
@@ -441,8 +433,17 @@ void cBonusPeople::FUN_00499140()
 {
 	cBonusPerson* person = m_unk0x98[m_unk0x1f8];
 
+	cBonusBody* body = &person->m_body;
+	int on;
+
 	person->m_unk0x2e8 = 1;
-	person->m_body.m_unk0x0c.m_bit0 = person->m_body.VTable0x00(0) != 0;
+	on = 1;
+
+	if (!body->VTable0x00(0)) {
+		on = 0;
+	}
+
+	body->m_unk0x0c.m_bit0 = on;
 	FUN_004b9850(person->m_body.m_unk0x08);
 
 	cBonusLoops* loops = person->m_unk0x1e4;
@@ -456,17 +457,16 @@ void cBonusPeople::FUN_00499140()
 void cBonusPeople::FUN_004991c0()
 {
 	cBonusPerson* target = m_unk0x15c[m_unk0x1f8];
-	cBonusBody* body = &target->m_body;
 	sVec3 v;
 	sMatrix33 m;
 
 	v.m_x = 0.5f;
 	v.m_y = -0.2f;
 	v.m_z = 1.5f;
-	m.FUN_004a4d30(body->VTable0x1c());
+	m.FUN_004a4d30(target->m_body.VTable0x1c());
 	v.FUN_004a4e00(m);
 
-	sVec3* pos = body->VTable0x14();
+	sVec3* pos = target->m_body.VTable0x14();
 	v.m_x = v.m_x + pos->m_x;
 	v.m_y = v.m_y + pos->m_y;
 	v.m_z = v.m_z + pos->m_z;
@@ -474,8 +474,8 @@ void cBonusPeople::FUN_004991c0()
 	cBonusPerson* person = m_unk0x98[m_unk0x1f8];
 
 	person->m_body.VTable0x20(&v);
-	person->m_body.VTable0x24(body->VTable0x1c());
-	person->FUN_00452a40(body->VTable0x1c());
+	person->m_body.VTable0x24(target->m_body.VTable0x1c());
+	person->FUN_00452a40(target->m_body.VTable0x1c());
 }
 
 // FUNCTION: LEGORACERS2 0x499280
@@ -504,32 +504,34 @@ void cBonusPeople::FUN_004992e0()
 		person->m_flags &= ~2;
 	}
 
+	cBonusBody* body = &person->m_body;
+
 	person->m_unk0x2e8 = 1;
-	person->m_body.m_unk0x0c.m_bit0 = 0;
+	body->m_unk0x0c.m_bit0 = 0;
 
 	sMatrix33* m = m_unk0xe0->m_unk0x1f8->m_body.VTable0x18();
 	sVec3 t;
-
-	t.m_x = m->m_m[0][1];
-	t.m_y = m->m_m[1][1];
-	t.m_z = m->m_m[2][1];
-	person->m_unk0x18c |= 0x40000;
-
 	sVec3 v;
 
+	float fx = m->m_m[0][1];
+	float fy = m->m_m[1][1];
+	float fz = m->m_m[2][1];
+
+	t.m_y = fy;
+	t.m_z = fz;
+	person->m_unk0x18c |= 0x40000;
 	v.m_x = 0;
 	v.m_y = 2000.0f;
 	v.m_z = 0;
-	person->FUN_004c24b0(&v);
-
-	t.m_x = t.m_x + t.m_x;
+	t.m_x = fx + fx;
 	t.m_y = t.m_y + t.m_y;
 	t.m_z = t.m_z + t.m_z;
+	person->FUN_004c24b0(&v);
 
-	sVec3 w = *person->m_body.VTable0x14();
+	sVec3 w = *body->VTable0x14();
 
 	w += t;
-	person->m_body.VTable0x20(&w);
+	body->VTable0x20(&w);
 	loops->FUN_004c55f0("INAIR_LOOP", 0);
 	loops->FUN_004c55f0("INAIR_LOOP", 1);
 }
@@ -557,6 +559,8 @@ void cBonusPeople::VTable0x30()
 		sBonusListener* listener = FUN_0047e360()->m_unk0x7c;
 
 		listener->m_unk0x10 = v;
-		g_unk0x549dfc->m_unk0x80->VTable0x00(2, 0, listener, g_unk0x549dfc->FUN_004bdf00(&v));
+		int h = g_unk0x549dfc->FUN_004bdf00(&v);
+
+		g_unk0x549dfc->m_unk0x80->VTable0x00(2, 0, listener, h);
 	}
 }

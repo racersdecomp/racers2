@@ -99,7 +99,7 @@ cUnk0x5544a0* g_unk0x5544a0;
 sUnk0x53e3c0* g_unk0x53e3c0;
 
 // STUB: LEGORACERS2 0x4981d0
-void cBonusPeople::FUN_004981d0(void* p_out, sVec3* p_pos)
+void cBonusPeople::FUN_004981d0(sVec2* p_out, sVec3* p_pos)
 {
 }
 
@@ -115,21 +115,6 @@ void cBonusPerson::FUN_004c24b0(sVec3* p_vec)
 
 // STUB: LEGORACERS2 0x4c55f0
 void cBonusLoops::FUN_004c55f0(const char* p_name, int p_index)
-{
-}
-
-// STUB: LEGORACERS2 0x4b2e20
-void cBonusMarker::FUN_004b2e20(int p_visible)
-{
-}
-
-// STUB: LEGORACERS2 0x4b2e40
-void cBonusMarker::FUN_004b2e40(void* p_pos)
-{
-}
-
-// STUB: LEGORACERS2 0x4b3060
-void cBonusMarker::FUN_004b3060(float p_angle)
 {
 }
 

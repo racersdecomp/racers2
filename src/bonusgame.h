@@ -2,6 +2,7 @@
 #define BONUSGAME_H
 
 #include "bonussupport.h"
+#include "overlay.h"
 #include "objectlist.h"
 
 // Object behind g_unk0x554490 (HUD / game state?).
@@ -119,10 +120,10 @@ public:
 	cUnk0xe0* m_unk0xec;        // 0xec
 	int m_unk0xf0;              // 0xf0
 	char m_unk0xf4[0x108 - 0xf4]; // 0xf4
-	cBonusMarker* m_unk0x108;   // 0x108
-	cBonusMarker** m_unk0x10c;  // 0x10c
-	cBonusMarker* m_unk0x110;   // 0x110
-	cBonusMarker* m_unk0x114;   // 0x114
+	sOverlaySprite* m_unk0x108;   // 0x108
+	sOverlaySprite** m_unk0x10c;  // 0x10c
+	sOverlaySprite* m_unk0x110;   // 0x110
+	sOverlaySprite* m_unk0x114;   // 0x114
 	char m_unk0x118[0x15c - 0x118]; // 0x118
 };
 

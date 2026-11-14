@@ -4,6 +4,8 @@
 #include "objectlist.h"
 
 class cUnk0xe0;
+struct sOverlaySprite;
+struct sVec2;
 
 // Declarations of not-yet-decompiled classes that the bonus-game units (cBonusPeople ...) call
 // into. Names and signatures are guesses from the call sites. Placeholder bodies are in
@@ -50,14 +52,6 @@ public:
 	cBonusLoops* m_unk0x1e4;         // 0x1e4
 	char m_unk0x1e8[0x2e8 - 0x1e8];  // 0x1e8
 	int m_unk0x2e8;                  // 0x2e8
-};
-
-// Radar / map marker (objects behind cBonusGame::m_unk0x108 ...).
-class cBonusMarker {
-public:
-	void FUN_004b2e20(int p_visible);
-	void FUN_004b2e40(void* p_pos);
-	void FUN_004b3060(float p_angle);
 };
 
 // Sound or speech playing object returned by FUN_0047f990.
