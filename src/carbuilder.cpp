@@ -429,7 +429,7 @@ void cCarBuilder::FUN_00402220(const sVec3* p_pos, int p_flag)
 			int result = FUN_00402d70(m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &cell, 1);
 			sVec3 target;
 			FUN_00402820(&target, &cell);
-			m_currentBrick->FUN_00403e00(m_currentBrick->FUN_inline_Pos(), &target, result == 4);
+			m_currentBrick->FUN_00403e00(((cUnk0x54*) ((char*) m_currentBrick + 0x58))->VTable0x14(), &target, result == 4);
 		}
 	}
 }
