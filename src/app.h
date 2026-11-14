@@ -200,20 +200,9 @@ void FUN_0049adc0(float* p_size, int* p_unk, sFileName* p_name);
 // Not in this unit (placeholders in stubs.cpp).
 
 // Rendering options, read and written by the dialog at 0x49a820 under
-// HKLM\Software\Attention To Detail\Rendering Options.
-struct sUnk0x65307c {
-	char m_unk0x00[0x18]; // 0x00
-	int m_dithering;      // 0x18
-	int m_antiAliasing;   // 0x1c
-	int m_writeOnlyVBs;   // 0x20
-	int m_largeVBs;       // 0x24
-	int m_hardwareTnL;    // 0x28
-	int m_nvidia;         // 0x2c
-	int m_vsync;          // 0x30
-	int m_tripleBuffer;   // 0x34
-};
-
-extern sUnk0x65307c* g_unk0x65307c;
+// HKLM\Software\Attention To Detail\Rendering Options (sDisplayOptions, display.h).
+struct sDisplayOptions;
+extern sDisplayOptions* g_unk0x65307c;
 extern HINSTANCE g_unk0x67a4a8;
 extern char g_unk0x553888[];
 extern const char g_unk0x53ef20[]; // "Saved Games"

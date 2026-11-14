@@ -7,6 +7,7 @@
 
 #include "app.h"
 #include "collisionupdate.h"
+#include "display.h"
 #include "enginefactoryrefs.h"
 #include "collision.h"
 #include "factoryrefs.h"
@@ -281,9 +282,6 @@ unsigned int g_unk0x579140;
 // GLOBAL: LEGORACERS2 0x58b140
 cUnk0x58b140 g_unk0x58b140;
 
-// GLOBAL: LEGORACERS2 0x65307c
-sUnk0x65307c* g_unk0x65307c;
-
 // GLOBAL: LEGORACERS2 0x679b6c
 int g_unk0x679b6c;
 
@@ -545,6 +543,16 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 {
 }
 
+// STUB: LEGORACERS2 0x4ae010
+void cDisplay::ResetTextureStages()
+{
+}
+
+// STUB: LEGORACERS2 0x4aebb0
+void cDisplay::FUN_004aebb0()
+{
+}
+
 // STUB: LEGORACERS2 0x4af2f0
 cUnk0x4af2f0* FUN_004af2f0(int)
 {
@@ -615,6 +623,11 @@ int cUnk0x549dfcView::FUN_004bdf00(sVec3* p_pos)
 int cUnk0x549dfcView::FUN_004bdf30(float p_dist)
 {
 	return 0;
+}
+
+// STUB: LEGORACERS2 0x4bf6e0
+void cDisplay::FUN_004bf6e0()
+{
 }
 
 // STUB: LEGORACERS2 0x4c06d0
@@ -734,6 +747,37 @@ void cUnk0x4d7eb0::FUN_004d8300(int p_a, int p_b, int p_c)
 {
 }
 
+// STUB: LEGORACERS2 0x4d9160
+void cDisplay::FUN_004d9160(cTexture* p_texture)
+{
+}
+
+// STUB: LEGORACERS2 0x4da020
+void cTexture::FUN_004da020()
+{
+}
+
+// STUB: LEGORACERS2 0x4db9c0
+void cDisplay::FUN_004db9c0()
+{
+}
+
+// STUB: LEGORACERS2 0x4dc000
+int cDisplay::FUN_004dc000()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4dc590
+void cDisplay::FUN_004dc590(int p_value)
+{
+}
+
+// STUB: LEGORACERS2 0x4dd240
+void cUnk0x245e8::FUN_004dd240(int p_value)
+{
+}
+
 // STUB: LEGORACERS2 0x4e1c80
 int cMaterialList::FUN_004e1c80(int p_type)
 {
@@ -752,6 +796,11 @@ cUnk0x4e7f10::cUnk0x4e7f10(cModel* p_model, cFile* p_file)
 
 // STUB: LEGORACERS2 0x4e8030
 cUnk0x4e7f10::~cUnk0x4e7f10()
+{
+}
+
+// STUB: LEGORACERS2 0x4ec2c0
+void cDisplay::FUN_004ec2c0(int p_value)
 {
 }
 

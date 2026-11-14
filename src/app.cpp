@@ -7,6 +7,8 @@
 // 0x493550) are further away, so they are left to the units they belong to.
 #include "app.h"
 
+#include "display.h"
+
 #include "stubs.h"
 
 // 0x49a5f0, 0x49a600: dynamic initialiser for maths.h's g_twoPi (compiler-generated).
