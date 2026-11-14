@@ -140,7 +140,7 @@ public:
 	virtual void VTable0xec() = 0;
 	virtual void VTable0xf0() = 0;
 	virtual void VTable0xf4() = 0;
-	virtual void VTable0xf8() = 0;
+	virtual void VTable0xf8(void* p_a) = 0;
 	virtual void VTable0xfc() = 0;
 	virtual cIndexBufferView* VTable0x100(int p_a, int p_b) = 0;
 	virtual void VTable0x104() = 0;
@@ -195,6 +195,7 @@ public:
 	cUnk0x549dfcSub* m_unk0x84; // 0x84
 	char m_unk0x88[0x444];      // 0x88
 	cUnk0x48* m_unk0x4cc;       // 0x4cc instance being drawn
+	int m_unk0x4d0;             // 0x4d0 detail level
 };
 
 // g_unk0x549dfc seen through cUnk0x549dfcView (a macro, not an inline function, so that the
