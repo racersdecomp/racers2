@@ -15,7 +15,7 @@ _wshared="$(cygpath -w "$LR2_SHARED")"
 _vc="${LR2_MSVC:-msvc600-sp5}"
 [ -d "$LR2_SHARED/tools/$_vc" ] || _vc=msvc600
 export PATH="$LR2_SHARED/.venv/Scripts:$LR2_SHARED/tools/$_vc/VC98/Bin:$LR2_SHARED/tools/$_vc/VC/Common/MSDev98/Bin:$PATH"
-export INCLUDE="${_wshared}\tools\${_vc}\VC98\Include"
-export LIB="${_wshared}\tools\${_vc}\VC98\Lib"
+export INCLUDE="$(cygpath -w "$LR2_SHARED/tools/$_vc/VC98/Include")"
+export LIB="$(cygpath -w "$LR2_SHARED/tools/$_vc/VC98/Lib")"
 unset _root _common _wshared _vc
 export PYTHONIOENCODING=utf-8 PYTHONUTF8=1
