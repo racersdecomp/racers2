@@ -20,6 +20,7 @@ public:
 	void FUN_004d8110();
 	void FUN_004d8150();
 	void FUN_004d8300(int p_a, int p_b, int p_c);
+	void FUN_004d8460(sVec3* p_a, sVec3* p_b, float p_c);
 
 	int m_unk0x00[0x26]; // 0x00
 };

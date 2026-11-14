@@ -133,6 +133,8 @@ public:
 class cUnk0x549dfc {
 public:
 	void FUN_004c0910();
+	int FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
+	void FUN_004c0ee0(int p_handle, int p_flag);                           // release it
 };
 
 class cUnk0x679f88 {

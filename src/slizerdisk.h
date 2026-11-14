@@ -4,6 +4,8 @@
 #include "weapon.h"
 #include "sounddesc.h"
 #include "particlepool.h"
+#include "collision.h"
+#include "unk679e34.h"
 
 extern sName24 g_unk0x577048;
 
@@ -19,7 +21,8 @@ struct sContact {
 	float m_unk0x04;
 	int m_unk0x08;
 	sVec3 m_unk0x0c; // 0x0c contact normal
-	char m_unk0x18[0x28 - 0x18];
+	char m_unk0x18[0x24 - 0x18];
+	float m_unk0x24; // 0x24 distance
 	sContactSide* m_unk0x28;
 	sContactSide* m_unk0x2c;
 };
@@ -65,7 +68,7 @@ public:
 
 	void FUN_004a2f10();
 	void FUN_0048d830();           // reset the result
-	int FUN_0048d880(float* p_out); // copy the result out, 0 if there is none
+	int FUN_0048d880(sContact* p_out); // copy the result out, 0 if there is none
 	void FUN_0048d8d0(const sVec3* p_pos, const sVec3* p_dir, const sVec3* p_vel);
 
 	int m_unk0x180;    // 0x180 hit count

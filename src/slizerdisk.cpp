@@ -28,6 +28,8 @@ const float g_unk0x533bd8 = 70.0f;
 const float g_unk0x533bdc = 5.0f;
 // GLOBAL: LEGORACERS2 0x533bb4
 const float g_unk0x533bb4 = 0.0125f;
+// GLOBAL: LEGORACERS2 0x533bd0
+const float g_unk0x533bd0 = 10.0f;
 
 // GLOBAL: LEGORACERS2 0x576340
 sName24 g_unk0x576340 = sName24("noname");
@@ -251,4 +253,61 @@ void cSlizerDisk::FUN_0048c910()
 		slot++;
 	}
 	m_unk0x2a0 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x48d830
+void cDiskSensor::FUN_0048d830()
+{
+	m_unk0x184 = sVec3C(0.0f, 0.0f, 0.0f);
+	m_unk0x190 = 3.4028235e38f;
+	m_unk0x180 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x48d880
+int cDiskSensor::FUN_0048d880(sContact* p_out)
+{
+	if (m_unk0x180) {
+		p_out->m_unk0x0c = m_unk0x184;
+		p_out->m_unk0x24 = m_unk0x190;
+		return 1;
+	}
+	return 0;
+}
+
+// Description of the sensor object ("disk sensor.md2"); its initialiser is 0x48d410 (378 bytes), not
+// reproduced yet.
+// GLOBAL: LEGORACERS2 0x576000
+sGeneralMobileDesc g_unk0x576000;
+
+// FUNCTION: LEGORACERS2 0x48d590
+cDiskSensor::cDiskSensor() : cGeneralMobile(11, &g_unk0x576000)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x48d5e0 (the scalar deleting destructor 0x48d5c0 is generated)
+cDiskSensor::~cDiskSensor()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x48d600
+void cDiskSensor::FUN_004a2f10()
+{
+	cGeneralMobile::FUN_004a2f10();
+	if ((m_flags & 2) != 2) {
+		m_flags |= 2;
+	}
+	if ((m_flags & 8) != 8) {
+		m_flags |= 8;
+		if (!(m_flags & 8)) {
+			m_flags |= 0x2000000;
+		}
+	}
+	if ((m_flags & 4) != 4) {
+		m_flags |= 4;
+	}
+	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
+	sVec3C up(0.0f, -1.0f, 0.0f);
+	sVec3C zero(0.0f, 0.0f, 0.0f);
+	((cUnk0x4d7eb0*) m_unk0x08)->FUN_004d8460(&zero, &up, g_unk0x533bd0);
+	m_flags = (m_flags & 0xffe03fff) | 0x2000;
 }
