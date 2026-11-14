@@ -1,0 +1,32 @@
+cmake_minimum_required(VERSION 3.15)
+cmake_policy(SET CMP0091 NEW)
+
+project(lr2 LANGUAGES C CXX)
+
+if(NOT MSVC OR NOT CMAKE_CXX_COMPILER_VERSION VERSION_LESS 13.0)
+  message(WARNING "Matching builds need Visual C++ 6.0 (cl 12.00).")
+endif()
+
+# Flags are set explicitly so CMake's defaults don't leak in.
+# /Z7 + /debug gives reccmp the PDB it needs without affecting code generation.
+set(CMAKE_C_FLAGS "/W3 /GX /DWIN32 /D_WINDOWS")
+set(CMAKE_CXX_FLAGS "/W3 /GX /DWIN32 /D_WINDOWS")
+foreach(lang C CXX)
+  set(CMAKE_${lang}_FLAGS_DEBUG "/Od /Z7 /D_DEBUG")
+  set(CMAKE_${lang}_FLAGS_RELEASE "/O2 /DNDEBUG")
+  set(CMAKE_${lang}_FLAGS_RELWITHDEBINFO "/O2 /Z7 /DNDEBUG")
+endforeach()
+set(CMAKE_EXE_LINKER_FLAGS "/machine:I386")
+set(CMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO "/incremental:no /debug")
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
+set(DX8SDK_DIR "${CMAKE_SOURCE_DIR}/tools/dx8sdk" CACHE PATH "DirectX 8.0 SDK root")
+
+add_executable(lr2 WIN32
+  src/main.cpp
+  src/unpack.cpp
+)
+set_target_properties(lr2 PROPERTIES OUTPUT_NAME "LEGORacers2")
+target_include_directories(lr2 PRIVATE src "${DX8SDK_DIR}/include")
+target_link_directories(lr2 PRIVATE "${DX8SDK_DIR}/lib")
+target_link_options(lr2 PRIVATE "/OPT:NOREF" "/MAP")

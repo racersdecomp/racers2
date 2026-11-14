@@ -1,7 +1,8 @@
 """Build the JSON files behind the progress dashboard.
 
 Reads local analysis output (ghidra_out/functions.csv, notes/exe_strings.txt, notes/filelist.txt)
-and, once they exist, reccmp results. Writes notes/progress/*.json.
+and the reccmp report (notes/reccmp.json, written by
+`reccmp-reccmp --target LEGORACERS2 --json ../notes/reccmp.json --silent` from build/). Writes notes/progress/*.json.
 
 usage: python tools/progress_data.py
 """
@@ -18,12 +19,14 @@ MILESTONES = [
     ('Identify the target binary', 'done', 'Unprotected Visual C++ 6.0 build, static CRT and D3DX8, no debug info or RTTI'),
     ('Reverse the GAMEDATA.GTC archive', 'done', 'Decompressor ported from the exe; every file extracts and sizes match the index'),
     ('Ghidra project and first-pass decompilation', 'done', 'Auto-analysis plus raw C export of every function found'),
+    ('Obtain Visual C++ 6.0 and the DirectX 8.0 SDK', 'done', 'Portable VC6 (original release, build 8168) and the DX 8.0 SDK; the SDK libraries match the exe exactly'),
+    ('CMake and reccmp scaffold', 'done', 'Builds with NMake; tools/cmp.sh rebuilds and compares against the original'),
+    ('First byte-matching function', 'done', 'The archive decompressor at 0x4e7bb0'),
     ('Recover functions Ghidra missed', 'todo', 'Part of the code section is not yet assigned to any function'),
     ('Name classes and functions from strings', 'todo', 'Allocator tags and object-factory class names are the main naming aid'),
-    ('Separate library code from game code', 'todo', 'CRT and D3DX8 need the original libraries to identify reliably'),
-    ('Obtain Visual C++ 6.0 and the DirectX 8.0 SDK', 'blocked', 'Needed before any function can be compiled and compared'),
-    ('CMake and reccmp scaffold', 'todo', 'Modelled on isledecomp/racers'),
-    ('First byte-matching function', 'todo', ''),
+    ('Separate library code from game code', 'todo', 'CRT and D3DX8 can now be identified from the original libraries'),
+    ('Service-pack compiler', 'todo', 'The game was built with a later VC6 build than the one in use; needed if functions refuse to match'),
+    ('Match the file system layer (cFileCat)', 'todo', 'Natural next target: it calls the decompressor already matched'),
 ]
 
 
@@ -33,7 +36,15 @@ def main():
     for f in funcs:
         f['addr'] = int(f['address'], 16); f['size'] = int(f['size'])
     library = [f for f in funcs if not f['name'].startswith(('FUN_', 'thunk_FUN_', 'Unwind@', 'entry'))]
-    matched = []  # filled from reccmp once a build exists
+    matched = []
+    rc = os.path.join(ROOT, 'notes', 'reccmp.json')
+    if os.path.exists(rc):
+        by_addr = {f['addr']: f for f in funcs}
+        for e in json.load(open(rc))['data']:
+            f = by_addr.get(int(e['address'], 16))
+            if f and e.get('matching') == 1.0 and not e.get('stub'):
+                matched.append(f)
+    matched_addrs = {f['addr'] for f in matched}
 
     strings = [l[9:].rstrip('\n') for l in open(os.path.join(ROOT, 'notes', 'exe_strings.txt'), encoding='utf-8')]
     classes = sorted({s for s in strings if re.fullmatch(r'c[A-Z][A-Za-z0-9]+', s)})
@@ -70,7 +81,7 @@ def main():
             'bytes': hi - lo,
             'bytes_in_functions': min(infn, hi - lo),
             'bytes_unassigned': max(hi - lo - infn, 0),
-            'bytes_matched': 0,
+            'bytes_matched': sum(f['size'] for f in by[r] if f['addr'] in matched_addrs),
         })
 
     kinds = {'MIP': 'Textures (.MIP)', 'MD2': 'Models (.MD2)', 'AIF': 'Sounds (.AIF)', 'BCD': 'Brick data (.BCD)',
