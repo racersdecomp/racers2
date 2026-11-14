@@ -7,7 +7,7 @@
 /ghidra_proj/
 
 # Local tooling
-/tools/ghidra_*/
+/tools/ghidra_*_PUBLIC/
 /tools/jdk-*/
 /ghidra_*.zip
 __pycache__/
