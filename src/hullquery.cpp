@@ -27,26 +27,26 @@ void sUnk0x50b380::FUN_0050b380(float p_scale, sVec3* p_out)
 	case 0:
 		*p_out = *v;
 		return;
-	case 1:
-		p_out->m_z = p_scale * v->m_z;
+	case 4:
+		p_out->m_x = p_scale * v->m_x;
 		return;
 	case 2:
 		p_out->m_y = p_scale * v->m_y;
 		return;
-	case 3:
-		p_out->m_y = p_scale * v->m_y;
-		p_out->m_z = p_scale * v->m_z;
-		return;
-	case 4:
-		p_out->m_x = p_scale * v->m_x;
-		return;
-	case 5:
-		p_out->m_x = p_scale * v->m_x;
+	case 1:
 		p_out->m_z = p_scale * v->m_z;
 		return;
 	case 6:
 		p_out->m_x = p_scale * v->m_x;
 		p_out->m_y = p_scale * v->m_y;
+		return;
+	case 5:
+		p_out->m_x = p_scale * v->m_x;
+		p_out->m_z = p_scale * v->m_z;
+		return;
+	case 3:
+		p_out->m_y = p_scale * v->m_y;
+		p_out->m_z = p_scale * v->m_z;
 		return;
 	case 7:
 		p_out->m_x = p_scale * v->m_x;

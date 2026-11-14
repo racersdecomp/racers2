@@ -14,9 +14,10 @@ void sSphere::FUN_00509a40(const cUnk0x4f50e0* p_placement)
 // FUNCTION: LEGORACERS2 0x509600
 int sSphere::FUN_00509600(const sSphere* p_other)
 {
-	float xy = ((m_centre.m_x - p_other->m_centre.m_x) * (m_centre.m_x - p_other->m_centre.m_x))
-		+ ((m_centre.m_y - p_other->m_centre.m_y) * (m_centre.m_y - p_other->m_centre.m_y));
-	float distSq = ((m_centre.m_z - p_other->m_centre.m_z) * (m_centre.m_z - p_other->m_centre.m_z)) + xy;
+	float dx = m_centre.m_x - p_other->m_centre.m_x;
+	float dy = m_centre.m_y - p_other->m_centre.m_y;
+	float dz = m_centre.m_z - p_other->m_centre.m_z;
+	float distSq = dx * dx + dy * dy + dz * dz;
 	float sum = p_other->m_radius + m_radius;
 
 	if (sum * sum < distSq) {
