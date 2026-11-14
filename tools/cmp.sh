@@ -25,9 +25,10 @@ if [ -n "$LR2_ONLY" ]; then
   done
   for f in "$srcdir"/*; do case "$keep" in *" $(basename "$f") "*) ;; *) rm -f "$f";; esac; done
   cp -p "$root/reccmp-project.yml" "$proj/"
-  [ -f "$root/reccmp-user.yml" ] && cp -p "$root/reccmp-user.yml" "$proj/"
 fi
-cmake "$root" -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DLR2_ONLY=${LR2_ONLY}" "-DLR2_SRC_DIR=$(cygpath -m "$srcdir")" > cmake_configure.log 2>&1 || { cat cmake_configure.log; exit 1; }
+# reccmp-user.yml (location of the original exe) is local-only; take it from the main checkout.
+[ -f "$proj/reccmp-user.yml" ] || cp -p "$LR2_SHARED/reccmp-user.yml" "$proj/" || exit 1
+cmake "$root" -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DDX8SDK_DIR=$(cygpath -m "$LR2_SHARED/tools/dx8sdk")" "-DLR2_ONLY=${LR2_ONLY}" "-DLR2_SRC_DIR=$(cygpath -m "$srcdir")" > cmake_configure.log 2>&1 || { cat cmake_configure.log; exit 1; }
 w="$(cygpath -w "$bdir")"
 printf 'project: %s\ntargets:\n  LEGORACERS2:\n    path: %s\LEGORacers2.exe\n    pdb: %s\LEGORacers2.pdb\n' "$(cygpath -w "$proj")" "$w" "$w" > reccmp-build.yml
 if ! cmake --build . > build.log 2>&1; then grep -E "error|Error|fatal" build.log; echo "BUILD FAILED (see $bdir/build.log)"; exit 1; fi
