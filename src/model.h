@@ -119,7 +119,7 @@ public:
 	virtual void VTable0x98() = 0;
 	virtual void VTable0x9c() = 0;
 	virtual void VTable0xa0() = 0;
-	virtual void VTable0xa4() = 0;
+	virtual void VTable0xa4(int p_flag) = 0;
 	virtual void VTable0xa8() = 0;
 	virtual void VTable0xac() = 0;
 	virtual void VTable0xb0() = 0;
