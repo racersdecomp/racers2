@@ -39,8 +39,8 @@ public:
 
 	int FUN_004f5260(sCollisionEntry* p_item);
 	int FUN_004f5290(sCollisionEntry* p_item);
-	void FUN_004f52d0(sCollisionEntry* p_item);
-	void FUN_004f52f0(sCollisionEntry* p_item);
+	int FUN_004f52d0(sCollisionEntry* p_item);
+	int FUN_004f52f0(sCollisionEntry* p_item);
 	void FUN_004f5330(sCollisionEntry* p_item);
 	void FUN_004f5340(sCollisionEntry* p_item);
 	void FUN_004f5370();

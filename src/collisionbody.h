@@ -85,6 +85,9 @@ struct sUnk0x14 {
 
 // Collision geometry of a model (0x4f9100 - ~0x4fa5e0).
 // SIZE 0x18
+struct cUnk0x4fa9a0;
+struct cUnk0x4faef0;
+
 class cUnk0x4f9100 {
 public:
 	cUnk0x4f9100();               // 0x4f9100
@@ -97,27 +100,38 @@ public:
 	void FUN_004f9490(int p_a, int p_b, int p_c, int p_d);
 	int FUN_004f96a0(cUnk0x4f9100* p_other);                          // contacts with another model
 	int FUN_004fa210(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out); // ray test
+	int FUN_004fa930(int p_base);                                    // unpack (hullnode.cpp)
+	int FUN_004fab80(int p_dst, int* p_size, int p_arg);             // pack (hullpack.cpp)
 	int FUN_004fa2b0(cUnk0x505300* p_box, sContact* p_out);           // contacts with a box
 
-	int m_unk0x00;              // 0x00
-	int m_unk0x04;              // 0x04
+	cUnk0x4fa9a0* m_unk0x00;    // 0x00
+	cUnk0x4faef0* m_unk0x04;    // 0x04
 	sUnk0x14* m_unk0x08;        // 0x08
 	cUnk0x505300* m_unk0x0c;    // 0x0c
 	int m_unk0x10;              // 0x10 last index of m_unk0x08
 	int m_unk0x14;              // 0x14
 };
 
-// Sub-bodies of a model (0x4fa5e0 - ...).
+class cUnk0x4d7bc0;
+
+// Sub-bodies of a model: placements, model indices and the child models (0x4fa5e0 - 0x4fa8b0,
+// hullnodelist.cpp).
 // SIZE 0x14
 class cUnk0x4fa5e0 {
 public:
 	cUnk0x4fa5e0();  // 0x4fa5e0
 	~cUnk0x4fa5e0(); // 0x4fa600
 
+	int FUN_004fa670(int p_dst, int* p_size, int p_arg);                // pack
+	int FUN_004fa790(int p_base);                                       // unpack
 	cUnk0x4d7eb0** FUN_004fa7f0(cUnk0x4d7eb0* p_parent, int* p_count); // create the sub-bodies
-	cUnk0x4f50e0* FUN_004fa8b0(unsigned int p_index);                 // placement of a sub-body
+	cUnk0x4f50e0* FUN_004fa8b0(unsigned int p_index);                   // placement of a sub-body
 
-	int m_unk0x00[5]; // 0x00
+	cUnk0x4f50e0* m_unk0x00;    // 0x00 placements
+	int* m_unk0x04;             // 0x04 model index of each sub-body
+	int m_unk0x08;              // 0x08 number of sub-bodies
+	cUnk0x4d7bc0** m_unk0x0c;   // 0x0c models
+	int m_unk0x10;              // 0x10 number of models
 };
 
 // Bounding sphere radius and box corners of a model.
@@ -137,8 +151,6 @@ struct sUnk0x4d7bc0Bounds : public sUnk0x1c {
 
 // Collision model. The type 0x82 is stored first.
 // SIZE 0x50
-class cUnk0x4fa8f0;
-
 class cUnk0x4d7bc0 {
 public:
 	cUnk0x4d7bc0(cUnk0x505300* p_box); // 0x4d78b0
@@ -189,7 +201,8 @@ public:
 		b.m_radius = sqrt(maxSq);
 		(sUnk0x1c&) m_bounds = b;
 	}
-	void FUN_004fab00(cUnk0x4fa8f0* p_buffer, int* p_offset, int p_size); // write into a buffer
+	int FUN_004fa8f0(int p_base);                         // unpack in place (hullnode.cpp)
+	int FUN_004fab00(int p_dst, int* p_size, int p_arg);  // pack (hullpack.cpp)
 	int FUN_004d8190(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out);
 
 	int m_unk0x00;                // 0x00
@@ -256,11 +269,15 @@ public:
 	int m_unk0x38;                  // 0x38
 	sCollisionEntry m_unk0x3c;      // 0x3c
 	sUnk0x70 m_unk0x70;             // 0x70
-	int m_unk0x84;                  // 0x84
+	cUnk0x4d7eb0* m_parent;         // 0x84
 	unsigned int m_unk0x88;         // 0x88 bit 31: priority fixed; low bits: index in the parent
 	cUnk0x4d7eb0** m_children;      // 0x8c
 	int m_numChildren;              // 0x90
 	int m_priority;                 // 0x94
 };
+
+// The packed / unpacked model block that the model resource keeps (model.h) and the collision
+// interface builds (collision.cpp).
+typedef cUnk0x4d7bc0 cUnk0x4fa8f0;
 
 #endif // COLLISIONBODY_H

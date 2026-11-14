@@ -40,7 +40,7 @@ cUnk0x4d7eb0::cUnk0x4d7eb0(cUnk0x4d7bc0* p_model, cUnk0x54* p_owner)
 	m_owner = p_owner;
 	if (m_model) {
 		m_children = m_model->m_unk0x38.FUN_004fa7f0(this, &m_numChildren);
-		m_unk0x84 = 0;
+		m_parent = 0;
 		m_unk0x88 = 0;
 		FUN_inline_UpdatePriority();
 	}

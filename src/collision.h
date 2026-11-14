@@ -18,13 +18,6 @@ struct sUnk0x4f4c50 {
 	cUnk0x4d7eb0* m_body; // 0x00
 };
 
-// The built buffer (terrain: 0x1894 bytes, bounding box shell: 0x8c bytes): a cUnk0x4d7bc0
-// written out by FUN_004fab00 (a shell is updated in place with cUnk0x4d7bc0::FUN_004d7910).
-class cUnk0x4fa8f0 {
-public:
-	int FUN_004fa8f0(cUnk0x4fa8f0* p_base); // fix up after building?
-};
-
 // Object whose position (at 0x04) is moved by cUnk0x535fa0::VTable0x1c.
 struct sUnk0x4f4eb0 {
 	int m_unk0x00; // 0x00

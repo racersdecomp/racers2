@@ -42,7 +42,7 @@ cUnk0x4fa8f0* cUnk0x535fa0::FUN_004f4cc0(cUnk0x4fa8f0* p_buffer)
 		return 0;
 	}
 
-	return p_buffer->FUN_004fa8f0(p_buffer) ? p_buffer : 0;
+	return p_buffer->FUN_004fa8f0((int) p_buffer) ? p_buffer : 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4f4cf0
@@ -65,8 +65,8 @@ cUnk0x4fa8f0* cUnk0x535fa0::FUN_004f4d30(int p_source)
 	cUnk0x4fa8f0* buffer = (cUnk0x4fa8f0*) cMemManager::GetInstance()->Alloc(0x1894, "Creating a new terrain.");
 	cUnk0x4d7bc0* builder = new cUnk0x4d7bc0(p_source);
 	int offset = 0;
-	builder->FUN_004fab00(buffer, &offset, 0x1894);
-	buffer->FUN_004fa8f0(buffer);
+	builder->FUN_004fab00((int) buffer, &offset, 0x1894);
+	buffer->FUN_004fa8f0((int) buffer);
 	delete builder;
 	return buffer;
 }
@@ -180,14 +180,14 @@ void cUnk0x535fa0::FUN_004f4ff0(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_
 		cUnk0x4fa8f0* buffer =
 			(cUnk0x4fa8f0*) cMemManager::GetInstance()->Alloc(0x8c, "Creating a new Bounding box shell.");
 		cUnk0x4d7bc0* builder = new cUnk0x4d7bc0(&box);
-		*(cUnk0x4d7bc0**) p_shell = builder;
+		*p_shell = builder;
 		p_d = 0;
-		builder->FUN_004fab00(buffer, &p_d, 0x8c);
-		buffer->FUN_004fa8f0(buffer);
-		delete *(cUnk0x4d7bc0**) p_shell;
+		builder->FUN_004fab00((int) buffer, &p_d, 0x8c);
+		buffer->FUN_004fa8f0((int) buffer);
+		delete *p_shell;
 		*p_shell = buffer;
 	}
 	else {
-		((cUnk0x4d7bc0*) *p_shell)->FUN_004d7910(&box);
+		(*p_shell)->FUN_004d7910(&box);
 	}
 }

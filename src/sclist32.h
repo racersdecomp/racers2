@@ -28,6 +28,7 @@ struct sCollisionEntry {
 	~sCollisionEntry();                                      // 0x4fb680 (jmp to 0x4fb690)
 
 	void FUN_004fb690(); // remove
+	void FUN_004fb6e0(); // bounds from the body
 	void FUN_004fb710(); // insert
 	void FUN_004fb740(int* p_flag);
 	void FUN_004fb7a0();

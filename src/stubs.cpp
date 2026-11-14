@@ -17,6 +17,7 @@
 #include "flare.h"
 #include "foyerhotspot.h"
 #include "generalstatic.h"
+#include "hullmodel.h"
 #include "inputtail.h"
 #include "localisation.h"
 #include "minifigfactory.h"
@@ -795,6 +796,21 @@ void sFont::FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width)
 {
 }
 
+// STUB: LEGORACERS2 0x4c4140
+void sUnk0x4faef0Owner::FUN_004c4140(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x4c41a0
+void sUnk0x4faef0Owner::FUN_004c41a0(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x4c4cb0
+void sUnk0x4faef0Owner::FUN_004c4cb0(cUnk0x4faef0* p_hull, void* p_a, int p_b)
+{
+}
+
 // STUB: LEGORACERS2 0x4c4fc0
 int cUnk0x679b74::FUN_004c4fc0(int p_glyph, cOverlayText* p_text, sOverlaySpriteDesc* p_quad, float* p_width)
 {
@@ -848,6 +864,12 @@ void cModel::FUN_004c6e80(cFile* p_file, int p_tag, unsigned int p_size)
 // STUB: LEGORACERS2 0x4d40a0
 void cUnk0x4d40a0::FUN_004d40a0(sVec3* p_pos, float p_a, unsigned char* p_b)
 {
+}
+
+// STUB: LEGORACERS2 0x4d6160
+int sUnk0x4faef0Owner::FUN_004d6160(float* p_a, float* p_end, float* p_t, float* p_out1, float* p_out2)
+{
+	return 0;
 }
 
 // STUB: LEGORACERS2 0x4d9160
@@ -1110,76 +1132,8 @@ int cUnk0x4f9100::FUN_004fa2b0(cUnk0x505300* p_box, sContact* p_out)
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4fa5e0
-cUnk0x4fa5e0::cUnk0x4fa5e0()
-{
-}
-
-// STUB: LEGORACERS2 0x4fa600
-cUnk0x4fa5e0::~cUnk0x4fa5e0()
-{
-}
-
-// STUB: LEGORACERS2 0x4fa7f0
-cUnk0x4d7eb0** cUnk0x4fa5e0::FUN_004fa7f0(cUnk0x4d7eb0* p_parent, int* p_count)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4fa8b0
-cUnk0x4f50e0* cUnk0x4fa5e0::FUN_004fa8b0(unsigned int p_index)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4fa8f0
-int cUnk0x4fa8f0::FUN_004fa8f0(cUnk0x4fa8f0* p_base)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4fab00
-void cUnk0x4d7bc0::FUN_004fab00(cUnk0x4fa8f0* p_buffer, int* p_offset, int p_size)
-{
-}
-
-// STUB: LEGORACERS2 0x4fb4f0
-sCollisionEntry::sCollisionEntry(cUnk0x4d7eb0* p_owner)
-{
-}
-
-// STUB: LEGORACERS2 0x4fb550
-sCollisionEntry::sCollisionEntry(const sVec3* p_a, const sVec3* p_b)
-{
-}
-
-// STUB: LEGORACERS2 0x4fb610
-sCollisionEntry::sCollisionEntry(const sVec3* p_centre, float p_radius)
-{
-}
-
 // STUB: LEGORACERS2 0x4fb680
 sCollisionEntry::~sCollisionEntry()
-{
-}
-
-// STUB: LEGORACERS2 0x4fb690
-void sCollisionEntry::FUN_004fb690()
-{
-}
-
-// STUB: LEGORACERS2 0x4fb710
-void sCollisionEntry::FUN_004fb710()
-{
-}
-
-// STUB: LEGORACERS2 0x4fb740
-void sCollisionEntry::FUN_004fb740(int* p_flag)
-{
-}
-
-// STUB: LEGORACERS2 0x4fb7a0
-void sCollisionEntry::FUN_004fb7a0()
 {
 }
 
@@ -1204,9 +1158,37 @@ cUnk0x505300::cUnk0x505300()
 {
 }
 
+// STUB: LEGORACERS2 0x5069e0
+void sUnk0x5069e0Obj::FUN_005069e0(sUnk0x4faea0Arg* p_out)
+{
+}
+
 // STUB: LEGORACERS2 0x506e60
 void cUnk0x505300::FUN_00506e60(int p_a, int p_b, int p_c, int p_d)
 {
+}
+
+// STUB: LEGORACERS2 0x508ee0
+void cUnk0x4fa9a0::FUN_00508ee0()
+{
+}
+
+// STUB: LEGORACERS2 0x50b4a0
+int sHullTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x50bfd0
+int sHullTriangle::FUN_0050bfd0(void* p_a, void* p_b, void* p_c)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x50c410
+int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
+{
+	return 0;
 }
 
 // Placeholder virtual functions (unannotated, see above).

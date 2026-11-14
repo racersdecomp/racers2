@@ -70,14 +70,14 @@ int cUnk0x679e38::FUN_004f5290(sCollisionEntry* p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x4f52d0
-void cUnk0x679e38::FUN_004f52d0(sCollisionEntry* p_item)
+int cUnk0x679e38::FUN_004f52d0(sCollisionEntry* p_item)
 {
 	m_unk0x00->Remove(p_item);
-	m_unk0x08->FUN_004f5180(p_item);
+	return m_unk0x08->FUN_004f5180(p_item);
 }
 
 // FUNCTION: LEGORACERS2 0x4f52f0
-void cUnk0x679e38::FUN_004f52f0(sCollisionEntry* p_item)
+int cUnk0x679e38::FUN_004f52f0(sCollisionEntry* p_item)
 {
 	cBroadPhase* other = m_unk0x04;
 
@@ -89,7 +89,7 @@ void cUnk0x679e38::FUN_004f52f0(sCollisionEntry* p_item)
 		other->m_z.RemoveEntry(p_item->m_nodeZ);
 	}
 
-	m_unk0x08->FUN_004f5180(p_item);
+	return m_unk0x08->FUN_004f5180(p_item);
 }
 
 // FUNCTION: LEGORACERS2 0x4f5330
