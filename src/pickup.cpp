@@ -83,17 +83,18 @@ void cPickup::FUN_00481460()
 // FUNCTION: LEGORACERS2 0x481470
 int cPickup::VTable0x18(int p_dt)
 {
-	if (m_state != 2) {
-		return 0;
+	switch (m_state) {
+	case 2:
+		float time = m_timer - *(float*) &p_dt;
+		m_timer = time;
+		if (time <= 0.0f) {
+			m_state = 3;
+		}
+
+		return 1;
 	}
 
-	float time = m_timer - *(float*) &p_dt;
-	m_timer = time;
-	if (time <= 0.0f) {
-		m_state = 3;
-	}
-
-	return 1;
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4814b0
@@ -129,13 +130,13 @@ void cPickup::VTable0x60()
 // FUNCTION: LEGORACERS2 0x481540
 int cPickup::FUN_00481540()
 {
-	if (m_state == 3) {
-		m_state = 1;
-		g_unk0x5544a4->FUN_00490210(this, m_unk0x190);
-		return 1;
+	if (m_state != 3) {
+		return 0;
 	}
 
-	return 0;
+	m_state = 1;
+	g_unk0x5544a4->FUN_00490210(this, m_unk0x190);
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x481570
