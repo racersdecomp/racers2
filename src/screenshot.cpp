@@ -51,17 +51,17 @@ void FUN_004bb210()
 
 	if (!g_unk0x65307c->m_fullscreen) {
 		RECT client;
-		GetClientRect(g_unk0x67a4a4, &client);
-		unsigned short windowWidth = FUN_004b4b80(g_unk0x67a4a4);
-		unsigned short windowHeight = FUN_004b4bb0(g_unk0x67a4a4);
+		GetClientRect(g_unk0x67a4a0.m_view, &client);
+		unsigned short windowWidth = FUN_004b4b80(g_unk0x67a4a0.m_view);
+		unsigned short windowHeight = FUN_004b4bb0(g_unk0x67a4a0.m_view);
 		x0 = (windowWidth - client.right) / 2;
 		y0 = windowHeight - client.bottom - x0;
 		x1 = client.right - x0;
 		y1 = y0 + client.bottom;
-		rect.left = FUN_004b4be0(g_unk0x67a4a4) + client.left;
-		rect.right = FUN_004b4be0(g_unk0x67a4a4) + client.right;
-		rect.bottom = FUN_004b4c00(g_unk0x67a4a4) + client.bottom;
-		rect.top = FUN_004b4c00(g_unk0x67a4a4) + client.top;
+		rect.left = FUN_004b4be0(g_unk0x67a4a0.m_view) + client.left;
+		rect.right = FUN_004b4be0(g_unk0x67a4a0.m_view) + client.right;
+		rect.bottom = FUN_004b4c00(g_unk0x67a4a0.m_view) + client.bottom;
+		rect.top = FUN_004b4c00(g_unk0x67a4a0.m_view) + client.top;
 	}
 	else {
 		x1 = g_unk0x65307c->m_width & 0xffff;

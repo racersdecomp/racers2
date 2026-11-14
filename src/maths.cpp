@@ -249,15 +249,7 @@ float sQuat::FUN_004a5310()
 	return len;
 }
 
-inline int FUN_inline_FloatToInt(float p_f)
-{
-	int i;
-	__asm {
-		fld p_f
-		fistp i
-	}
-	return i;
-}
+// FUN_inline_FloatToInt: maths.h.
 
 // FUNCTION: LEGORACERS2 0x4a5380
 sPackedQuat& sPackedQuat::FUN_004a5380(const sQuat& p_quat)

@@ -1,0 +1,186 @@
+#define _WIN32_DCOM
+#include "winmain.h"
+
+#include "app.h"
+#include "display.h"
+#include "maths.h"
+#include "memmanager.h"
+#include "objectlist.h"
+#include "screenshot.h"
+#include "soundmanager.h"
+#include "window.h"
+
+#include <objbase.h>
+
+// 0x4c2fc0 / 0x4c2fd0: maths.h initialiser thunk (not annotated).
+
+// Initialised by 0x4c2fe0 / 0x4c2ff0 (compiler-generated).
+// GLOBAL: LEGORACERS2 0x67a4a0
+sUnk0x67a4a0 g_unk0x67a4a0;
+
+// FUNCTION: LEGORACERS2 0x4c3020
+int FUN_004c3020()
+{
+	g_unk0x67a4a0.m_active = 0;
+	FUN_004f6360();
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4c3040
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd)
+{
+	MSG msg;
+
+	if (!CreateMutexA(NULL, FALSE, "Saracen II") || GetLastError() == ERROR_ALREADY_EXISTS) {
+		HWND hwnd = FindWindowA("Saracen II", FUN_0049a760()->GetName());
+		if (hwnd) {
+			if (IsIconic(hwnd)) {
+				ShowWindow(hwnd, SW_RESTORE);
+			}
+			SetForegroundWindow(hwnd);
+		}
+		return 0;
+	}
+
+	SetUnhandledExceptionFilter(FUN_004c32b0);
+	CoInitializeEx(NULL, 0);
+
+	if (!cMemManager::GetInstance()->g_unk0x578c9c) {
+		return 0;
+	}
+
+	FUN_0049a760()->VTable0x44();
+
+	if (!FUN_004b4690(hInstance, FUN_004c32c0, lpCmdLine)) {
+		return 0;
+	}
+
+	if (FUN_004b4a60("/backlevel")) {
+		SetCurrentDirectoryA("..\\");
+	}
+
+	if (!FUN_004f6310()) {
+		return 0;
+	}
+
+	FUN_0049a760()->VTable0x48();
+	FUN_004af2f0(1);
+
+	if (!FUN_004b4a60("/highqualitysound") || !FUN_004b4a60("/lowqualitysound")) {
+		if (FUN_004b4a60("/highqualitysound")) {
+			FUN_004af2f0(1)->VTable0x14(2);
+		}
+		else if (FUN_004b4a60("/lowqualitysound")) {
+			FUN_004af2f0(1)->VTable0x14(0);
+		}
+	}
+
+	GetAsyncKeyState(VK_F10);
+	PeekMessageA(&msg, NULL, 0, 0, PM_NOREMOVE);
+	g_unk0x67a4a0.m_active = 1;
+
+	while (msg.message != WM_QUIT) {
+		BOOL got;
+		if (FUN_0049a760()->VTable0x24()) {
+			got = PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE);
+		}
+		else {
+			got = GetMessageA(&msg, NULL, 0, 0);
+		}
+
+		if (got) {
+			if (FUN_0049a760()->VTable0x20(&msg)) {
+				TranslateMessage(&msg);
+				DispatchMessageA(&msg);
+			}
+		}
+
+		if (!got || FUN_0049a760()->VTable0x18()) {
+			if (g_unk0x67a4a0.m_active) {
+				if (GetAsyncKeyState(VK_F10) & 1) {
+					FUN_004bb210();
+				}
+				FUN_004a3aa0();
+			}
+		}
+
+		if (g_unk0x67a4a0.m_destroyRequested == 1) {
+			FUN_004c3020();
+			DestroyWindow(g_unk0x67a4a0.m_hwnd);
+			g_unk0x67a4a0.m_destroyRequested = 0;
+		}
+	}
+
+	CoUninitialize();
+	return msg.wParam;
+}
+
+// FUNCTION: LEGORACERS2 0x4c32b0
+LONG WINAPI FUN_004c32b0(EXCEPTION_POINTERS* p_info)
+{
+	return EXCEPTION_EXECUTE_HANDLER;
+}
+
+// FUNCTION: LEGORACERS2 0x4c32c0
+LRESULT CALLBACK FUN_004c32c0(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
+{
+	if (!FUN_0049a760()->VTable0x38(p_hwnd, p_msg, p_wParam, p_lParam)) {
+		return 0;
+	}
+
+	switch (p_msg) {
+	case WM_DESTROY:
+		PostQuitMessage(0);
+		return 0;
+	case WM_CLOSE:
+		FUN_004c3020();
+		DestroyWindow(g_unk0x67a4a0.m_hwnd);
+		return 0;
+	case WM_GETMINMAXINFO:
+		FUN_004c33b0(p_hwnd, (MINMAXINFO*) p_lParam);
+		return 0;
+	case WM_SYSCOMMAND:
+		if (p_wParam == SC_SCREENSAVE || p_wParam == SC_MONITORPOWER) {
+			return 0;
+		}
+		break;
+	case WM_POWERBROADCAST:
+		return BROADCAST_QUERY_DENY;
+	case MM_MCINOTIFY:
+		FUN_004c33f0(p_wParam, p_lParam);
+		return 0;
+	}
+
+	return DefWindowProcA(p_hwnd, p_msg, p_wParam, p_lParam);
+}
+
+// FUNCTION: LEGORACERS2 0x4c33b0
+int FUN_004c33b0(HWND p_hwnd, MINMAXINFO* p_info)
+{
+	p_info->ptMinTrackSize.x = g_unk0x65307c->m_width;
+	p_info->ptMinTrackSize.y = g_unk0x65307c->m_height;
+	p_info->ptMaxTrackSize.x = g_unk0x65307c->m_width;
+	p_info->ptMaxTrackSize.y = g_unk0x65307c->m_height;
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4c33f0
+void FUN_004c33f0(WPARAM p_wParam, LPARAM p_lParam)
+{
+	int status;
+
+	switch (p_wParam) {
+	case MCI_NOTIFY_SUCCESSFUL:
+		FUN_004af2f0(1)->VTable0x5c(-1);
+		break;
+	case MCI_NOTIFY_SUPERSEDED:
+		status = 2;
+		break;
+	case MCI_NOTIFY_ABORTED:
+		status = 4;
+		break;
+	case MCI_NOTIFY_FAILURE:
+		status = 8;
+		break;
+	}
+}

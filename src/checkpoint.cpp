@@ -170,7 +170,7 @@ void cCheckPointSupervisor::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000) && !FUN_0049a760()->VTable0x14()) {
 		sObjectDescHeader desc(0, sName24("Lap Timer Manager"), sName24(""));
-		m_lapTimer = new cLapTimerManager(desc);
+		m_lapTimer = new cLapTimes((sObjectDesc*) &desc);
 		m_lapTimer->m_flags |= 0x400000;
 	}
 
@@ -420,8 +420,8 @@ void cCheckPointSupervisor::FUN_004bc700()
 		cLapTimer* timer = m_racers[i].m_timer;
 		if (timer) {
 			timer->FUN_inline_Reset();
-			if (!timer->m_unk0x58) {
-				timer->m_unk0x58 = 1;
+			if (!timer->m_paused) {
+				timer->m_paused = 1;
 			}
 		}
 	}
@@ -432,8 +432,8 @@ void cCheckPointSupervisor::FUN_004bc760()
 {
 	for (int i = 0; i < m_racerCount; i++) {
 		cLapTimer* timer = m_racers[i].m_timer;
-		if (timer && timer->m_unk0x58) {
-			timer->m_unk0x58 = 0;
+		if (timer && timer->m_paused) {
+			timer->m_paused = 0;
 		}
 	}
 }
@@ -594,8 +594,8 @@ void sRacerProgress::FUN_004bcba0(int p_laps, int p_loop)
 			return;
 		}
 
-		if (!m_timer->m_unk0x58) {
-			m_timer->m_unk0x58 = 1;
+		if (!m_timer->m_paused) {
+			m_timer->m_paused = 1;
 		}
 	}
 }

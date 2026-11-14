@@ -5,6 +5,7 @@
 // Virtual functions of placeholder classes are left unannotated: they are only reached through
 // vtables, and many of the original slots point at shared trivial functions (0x4038d0 ...).
 
+#include "anmcache.h"
 #include "app.h"
 #include "checkpoint.h"
 #include "collisionupdate.h"
@@ -827,23 +828,6 @@ void cUnk0x549dfcView::FUN_004c14f0(int p_flag)
 {
 }
 
-// STUB: LEGORACERS2 0x4c1930
-int cLapTimer::FUN_004c1930()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4c1a10
-cLapTimerManager::cLapTimerManager(const sObjectDescHeader& p_desc) : cObject(9, 0, 0)
-{
-}
-
-// STUB: LEGORACERS2 0x4c1be0
-cLapTimer* cLapTimerManager::FUN_004c1be0(int p_laps, int p_a)
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x4c3540
 cUnk0x4c3540::cUnk0x4c3540(int p_a, sFileName* p_name, int p_b, int p_c, int p_d)
 {
@@ -873,36 +857,6 @@ void sUnk0x4faef0Owner::FUN_004c41a0(int p_a)
 // STUB: LEGORACERS2 0x4c4cb0
 void sUnk0x4faef0Owner::FUN_004c4cb0(cUnk0x4faef0* p_hull, void* p_a, int p_b)
 {
-}
-
-// STUB: LEGORACERS2 0x4c4fc0
-int cUnk0x679b74::FUN_004c4fc0(int p_glyph, cOverlayText* p_text, sOverlaySpriteDesc* p_quad, float* p_width)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4c5090
-float cUnk0x679b74::FUN_004c5090(int p_glyph, sFont* p_font)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4c50b0
-int cUnk0x679b74::FUN_004c50b0(const wchar_t* p_text, int* p_length)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4c5100
-const wchar_t* cUnk0x679b74::FUN_004c5100(int p_glyph)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4c5110
-int cUnk0x679b74::FUN_004c5110(const wchar_t* p_text, int* p_length, wchar_t** p_out)
-{
-	return 0;
 }
 
 // STUB: LEGORACERS2 0x4c5bb0
@@ -1120,6 +1074,42 @@ int cUnk0x4f2110::FUN_004f2590()
 
 // STUB: LEGORACERS2 0x4f50e0
 cUnk0x4f50e0::cUnk0x4f50e0()
+{
+}
+
+// STUB: LEGORACERS2 0x4f6310
+int FUN_004f6310()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4f6360
+void FUN_004f6360()
+{
+}
+
+// STUB: LEGORACERS2 0x4f6840
+cAnimTrack::cAnimTrack(int p_numBones)
+{
+}
+
+// STUB: LEGORACERS2 0x4f68a0
+cAnimTrack::~cAnimTrack()
+{
+}
+
+// STUB: LEGORACERS2 0x4f68c0
+void cAnimTrack::FUN_004f68c0(sAnmEntry* p_anim, float p_a, float p_b)
+{
+}
+
+// STUB: LEGORACERS2 0x4f68f0
+void cAnimTrack::FUN_004f68f0(float p_dt, int p_flag)
+{
+}
+
+// STUB: LEGORACERS2 0x4f6dc0
+void cAnimTrack::FUN_004f6dc0()
 {
 }
 

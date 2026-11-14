@@ -47,7 +47,7 @@ public:
 	virtual int VTable0x14() { return 0; }             // 0x14: nonzero = development build?
 	virtual int VTable0x18() { return 0; }             // 0x18
 	virtual int VTable0x1c() { return 0; }             // 0x1c
-	virtual int VTable0x20(int);                       // 0x20
+	virtual int VTable0x20(MSG* p_msg);                // 0x20: nonzero = translate and dispatch
 	virtual int VTable0x24() { return 1; }             // 0x24
 	virtual void VTable0x28() {}                       // 0x28
 	virtual const char* GetName();                     // 0x2c
@@ -109,7 +109,7 @@ public:
 };
 
 // FUNCTION: LEGORACERS2 0x49a640
-inline int cApp::VTable0x20(int)
+inline int cApp::VTable0x20(MSG* p_msg)
 {
 	return 1;
 }
@@ -203,7 +203,6 @@ void FUN_0049adc0(float* p_size, int* p_unk, sFileName* p_name);
 // HKLM\Software\Attention To Detail\Rendering Options (sDisplayOptions, display.h).
 struct sDisplayOptions;
 extern sDisplayOptions* g_unk0x65307c;
-extern HINSTANCE g_unk0x67a4a8;
 extern char g_unk0x553888[];
 extern const char g_unk0x53ef20[]; // "Saved Games"
 

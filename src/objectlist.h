@@ -24,6 +24,21 @@ struct sObjectDesc {
 	char m_unk0x5c[4];          // 0x5c
 };
 
+// Head of an object description: the flags and names at the start of sObjectDesc, the part
+// cObject's constructor reads, 0x34 bytes. Some objects (the pause object, the lap timers) are
+// built from one of these on the stack plus their own fields rather than from a full
+// sObjectDesc. The name is a guess.
+struct sObjectDescHeader {
+	sObjectDescHeader(unsigned int p_flags, const sName24& p_name, const sName24& p_parentName)
+		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
+	{
+	}
+
+	unsigned int m_flags;  // 0x00
+	sName24 m_name;        // 0x04
+	sName24 m_parentName;  // 0x1c
+};
+
 // Base game object, 0x58 bytes. The name cObject is a guess.
 // VTABLE: LEGORACERS2 0x535240
 class cObject {

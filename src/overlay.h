@@ -358,16 +358,7 @@ inline cUnk0x549dfcOverlayView* FUN_inline_OverlayRenderer()
 	return (cUnk0x549dfcOverlayView*) g_unk0x549dfc;
 }
 
-// Special glyph table (button icons etc. embedded in text): the global at 0x679b74.
-class cUnk0x679b74 {
-public:
-	int FUN_004c4fc0(int p_glyph, cOverlayText* p_text, sOverlaySpriteDesc* p_quad, float* p_width);
-	float FUN_004c5090(int p_glyph, sFont* p_font);                                // glyph width
-	int FUN_004c50b0(const wchar_t* p_text, int* p_length);                        // glyph index or -1
-	const wchar_t* FUN_004c5100(int p_glyph);                                      // glyph's source string
-	int FUN_004c5110(const wchar_t* p_text, int* p_length, wchar_t** p_out);
-};
-
+class cUnk0x679b74; // special glyph table: specialglyphs.h
 
 extern int g_unk0x679b6c;
 extern cLocalisation* g_unk0x679b70;

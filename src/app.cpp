@@ -10,6 +10,7 @@
 #include "display.h"
 
 #include "stubs.h"
+#include "window.h"
 
 // 0x49a5f0, 0x49a600: dynamic initialiser for maths.h's g_twoPi (compiler-generated).
 
@@ -76,7 +77,7 @@ BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lP
 // FUNCTION: LEGORACERS2 0x49a800
 void cLR2App::VTable0x90()
 {
-	DialogBoxParamA(g_unk0x67a4a8, MAKEINTRESOURCE(102), NULL, FUN_0049a820, 0);
+	DialogBoxParamA(g_unk0x67a4a0.m_hInstance, MAKEINTRESOURCE(102), NULL, FUN_0049a820, 0);
 }
 
 // Rendering options dialog (resource 102).

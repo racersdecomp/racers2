@@ -1,6 +1,7 @@
 #ifndef ANMCACHE_H
 #define ANMCACHE_H
 
+#include "maths.h"
 #include "name.h"
 
 // Reference-counted cache of loaded .bsa animation files ("ANIMBIN") (0x4f63a0 - 0x4f6820).
@@ -50,6 +51,33 @@ public:
 
 	int m_count;                // 0x000
 	sAnmEntry m_entries[0x80];  // 0x004
+};
+
+// Pose produced by an animation track or by blending them.
+// SIZE 0x20
+struct sAnimPose {
+	int m_unk0x00;   // 0x00
+	sVec3 m_pos;     // 0x04
+	sVec3 m_unk0x10; // 0x10
+	sQuat* m_rots;   // 0x1c one per bone
+};
+
+// One animation track of the animation master (0x4f6840 - ..., not decompiled; stubs.cpp).
+// SIZE 0x34
+class cAnimTrack {
+public:
+	cAnimTrack(int p_numBones); // 0x4f6840
+	~cAnimTrack();              // 0x4f68a0
+	void FUN_004f68c0(sAnmEntry* p_anim, float p_a, float p_b); // start an animation
+	void FUN_004f68f0(float p_dt, int p_flag);                   // advance
+	void FUN_004f6dc0();
+
+	int m_anim;       // 0x00 nonzero while playing
+	int m_unk0x04;    // 0x04
+	int m_unk0x08;    // 0x08
+	float m_speed;    // 0x0c
+	float m_weight;   // 0x10
+	sAnimPose m_pose; // 0x14
 };
 
 #endif // ANMCACHE_H

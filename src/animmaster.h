@@ -1,0 +1,81 @@
+#ifndef ANIMMASTER_H
+#define ANIMMASTER_H
+
+#include "anmcache.h"
+#include "objectlist.h"
+
+// Unit 0x4c5190 - 0x4c5b90: the animation master ("QSpace for anim master", "ANIMMASTER
+// buffer"). It belongs to an animated object (m_owner), loads the list of animations named in the
+// owner's animation file into the shared cAnmCache, runs up to four cAnimTrack objects and blends
+// their poses into the owner's bones. The class name is a guess based on those strings.
+
+// Bone of the owner.
+// SIZE 0x48
+struct sAnimBone {
+	char m_unk0x00[0x1c]; // 0x00
+	sQuat m_rot;          // 0x1c
+	char m_unk0x2c[0x1c]; // 0x2c
+};
+
+class cAnimMaster;
+
+// The animated object that owns an animation master (not decompiled; only the fields used here).
+struct sAnimOwner {
+	char m_unk0x00[0x18c];
+	unsigned int m_flags;        // 0x18c bit 0: pose changed, bit 14: snap the bones
+	int m_numBones;              // 0x190
+	sAnimBone* m_bones;          // 0x194
+	char m_unk0x198[0x1e4 - 0x198];
+	cAnimMaster* m_animMaster;   // 0x1e4
+	int m_unk0x1e8;              // 0x1e8
+	sVec3 m_pos;                 // 0x1ec
+	sVec3 m_unk0x1f8;            // 0x1f8
+	char m_animFile[0x100];      // 0x204 path of the animation list
+};
+
+// SIZE 0x1ac
+// VTABLE: LEGORACERS2 0x536604
+class cAnimMaster : public cObject {
+public:
+	cAnimMaster(sAnimOwner* p_owner, void* p_animList);
+	~cAnimMaster();
+
+	void FUN_004a2f10();        // vtable+0x10: allocate and load
+	int VTable0x18(float p_dt); // vtable+0x18: update
+	void FUN_004a2fe0();        // vtable+0x1c: free
+	virtual int VTable0x50();   // vtable+0x50: size of the object
+
+	void FUN_004c53a0(); // load the animation list
+	void FUN_004c54f0(); // reference every animation
+	void FUN_004c5530(); // release every animation
+	int FUN_004c5560(const char* p_name, int p_unused);    // cache index of a named animation, -1 if none
+	void FUN_004c55f0(const char* p_name, int p_track);    // play a named animation
+	void FUN_004c5640(int p_anim, int p_track);            // play by cache index
+	void FUN_004c5680(int p_track);                        // stop
+	void FUN_004c56a0(int p_track, float p_speed, float p_weight, int p_unused);
+	void FUN_004c56c0(int p_track, float p_speed);
+	void FUN_004c56e0(float p_weight, int p_track);
+	float FUN_004c5700(int p_track);                       // weight
+	void FUN_004c5720(float p_weight);                     // cross-fade tracks 0 and 1
+	void FUN_004c5750(float p_dt, int p_flag);             // advance the tracks
+	void FUN_004c5790();
+	void FUN_004c57d0(int p_flag);                         // blend the tracks into the owner
+	void FUN_004c58c0(int p_flag, cAnimTrack* p_track);    // apply a pose (0: the blended one)
+	void FUN_004c59b0(sAnimPose* p_a, sAnimPose* p_b, float p_t, int p_flag); // m_pose = blend
+	void FUN_004c5b50(float p_dt);                         // start the run loop
+
+	int m_unk0x58;            // 0x58
+	sAnimOwner* m_owner;      // 0x5c
+	sAnimPose m_pose;         // 0x60 blended pose
+	int m_numBones;           // 0x80
+	int m_mode;               // 0x84 1 or 2; 2 starts "RUN_LOOP" on the first update
+	int m_runState;           // 0x88
+	float m_runSpeed;         // 0x8c
+	cAnimTrack* m_tracks[4];  // 0x90
+	cAnmCache* m_cache;       // 0xa0
+	int m_numAnims;           // 0xa4
+	int m_anims[64];          // 0xa8 cache indices
+	void* m_animList;         // 0x1a8 preloaded animation list, or 0 to load it from m_owner->m_animFile
+};
+
+#endif // ANIMMASTER_H

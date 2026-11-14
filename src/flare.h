@@ -48,15 +48,7 @@ public:
 
 extern cUnk0x55449c* g_unk0x55449c;
 
-// Converts with the FPU's current rounding mode (hand-written fistp, which is why the callers
-// have an ebp frame).
-inline int FUN_inline_FloatToInt(float p_f)
-{
-	int i;
-	__asm fld p_f
-	__asm fistp i
-	return i;
-}
+// FUN_inline_FloatToInt: maths.h.
 
 // Single flare; the description's rotation fields hold the size, the colour and one more value.
 // SIZE 0x5c

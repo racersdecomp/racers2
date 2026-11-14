@@ -164,6 +164,9 @@ public:
 };
 
 extern unsigned int g_unk0x579140;
+int FUN_004f6310();  // set up the display (not decompiled)
+void FUN_004f6360(); // shut down the display
+
 extern float g_unk0x5790d0; // frame time
 extern int g_unk0x679fe0;
 extern cUnk0x54a330* g_unk0x54a330;

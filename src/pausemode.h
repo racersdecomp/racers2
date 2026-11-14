@@ -13,19 +13,7 @@ class cUnk0x679f88;
 
 class cPauseListener;
 
-// Short object description: the flags and names at the start of sObjectDesc, 0x34 bytes. The
-// pause object is built from one of these on the stack, so the full sObjectDesc is not used.
-// The name is a guess.
-struct sObjectDescHeader {
-	sObjectDescHeader(unsigned int p_flags, const sName24& p_name, const sName24& p_parentName)
-		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
-	{
-	}
-
-	unsigned int m_flags;  // 0x00
-	sName24 m_name;        // 0x04
-	sName24 m_parentName;  // 0x1c
-};
+// sObjectDescHeader (the 0x34-byte head of sObjectDesc): objectlist.h.
 
 // Pause handling: the only instance is g_unk0x679f88, named "Global Pause Mode". Its vtable
 // (0x5360d0) has no overrides of cObject's. Pause / unpause requests (FUN_004bb760 /

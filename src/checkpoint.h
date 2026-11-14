@@ -4,6 +4,7 @@
 #include "generalmobile.h"
 
 #include "generalstatic.h"
+#include "laptimes.h"
 
 // Unit 0x4bb9d0 - 0x4bcd88: race checkpoints (cCheckPoint) and the per-race supervisor that tracks
 // each racer's progress through them (cCheckPointSupervisor), with their factories.
@@ -15,45 +16,7 @@ struct sVec3Sub : public sVec3 {
 	void FUN_0043d230(const sVec3& p_other); // this -= other
 };
 
-// Lap timer, created by the lap timer manager for each racer (0x4c1be0, not in this unit).
-// Provisional: only the fields this unit touches.
-class cLapTimer {
-public:
-	int FUN_004c1930(); // nonzero: new best lap?
-
-	void FUN_inline_Reset()
-	{
-		m_unk0x60 = 0;
-		m_unk0x5c = 0;
-		m_unk0x68 = 0;
-		m_unk0x64 = 0;
-		m_unk0x84 = 0;
-		m_unk0x78 = 0;
-	}
-
-	char m_unk0x00[0x58]; // 0x00
-	int m_unk0x58;        // 0x58 stopped
-	int m_unk0x5c;        // 0x5c
-	int m_unk0x60;        // 0x60
-	int m_unk0x64;        // 0x64
-	int m_unk0x68;        // 0x68
-	char m_unk0x6c[0x0c]; // 0x6c
-	int m_unk0x78;        // 0x78
-	char m_unk0x7c[0x08]; // 0x7c
-	int m_unk0x84;        // 0x84
-};
-
-// "Lap Timer Manager" object (constructor 0x4c1a10, vtable 0x5363d8; not in this unit).
-// Provisional.
-// SIZE 0x80
-class cLapTimerManager : public cObject {
-public:
-	cLapTimerManager(const sObjectDescHeader& p_desc); // 0x4c1a10
-
-	cLapTimer* FUN_004c1be0(int p_laps, int p_a); // create a lap timer
-
-	char m_unk0x58[0x80 - 0x58]; // 0x58
-};
+// Lap timers (cLapTimer, cLapTimes = "Lap Timer Manager"): laptimes.h.
 
 // Line drawing colour for the debug display.
 struct sColour {
@@ -184,7 +147,7 @@ public:
 	float FUN_004bc7a0(int p_from, int p_to, float p_dist, int p_crossed);
 	void FUN_004bc860();
 
-	cLapTimerManager* m_lapTimer;    // 0x58
+	cLapTimes* m_lapTimer;    // 0x58
 	int m_reset;                     // 0x5c
 	int m_laps;                      // 0x60
 	int m_loop;                      // 0x64

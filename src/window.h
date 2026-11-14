@@ -5,7 +5,7 @@
 
 // Main window creation and command-line switches (0x4b4670 - 0x4b4ef0).
 
-int FUN_004b4690(HINSTANCE p_instance, int p_showCmd, char* p_cmdLine);
+int FUN_004b4690(HINSTANCE p_instance, WNDPROC p_wndProc, char* p_cmdLine);
 int FUN_004b46c0(WNDPROC p_wndProc);
 ATOM FUN_004b4750(WNDPROC p_wndProc, HBRUSH p_background);
 int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int p_fullscreen);
@@ -25,12 +25,32 @@ BOOL CALLBACK FUN_004b4d60(HWND p_wnd, LPARAM p_rect);
 void FUN_004b4de0(HWND p_wnd); // fit the window around its children
 int FUN_004b4e80(HWND p_wnd, RECT* p_rect); // screen to client
 
-extern HWND g_unk0x67a4a0;      // main window
-extern HWND g_unk0x67a4a4;      // view window (a child "static" in the editor, else the main window)
-extern HINSTANCE g_unk0x67a4a8; // application instance
-extern char g_unk0x67a4ac[0x40]; // window title
-extern int g_unk0x67a4ec;
-extern char* g_unk0x67a4f0; // command line (lower-cased)
-extern HACCEL g_unk0x67a4f4;
+// Main window state (0x67a4a0), defined and initialised in winmain.cpp (initialiser 0x4c2fe0 /
+// 0x4c2ff0). The name is a guess.
+// SIZE 0x64
+struct sUnk0x67a4a0 {
+	sUnk0x67a4a0()
+	{
+		m_hwnd = 0;
+		m_hInstance = 0;
+		m_unk0x58 = 1;
+		m_active = 1;
+		m_destroyRequested = 0;
+		m_title[0] = 0;
+	}
+
+	HWND m_hwnd;            // 0x00 main window
+	HWND m_view;            // 0x04 view window (a child "static" in the editor, else the main window)
+	HINSTANCE m_hInstance;  // 0x08 application instance
+	char m_title[0x40];     // 0x0c window title
+	WNDPROC m_wndProc;      // 0x4c
+	char* m_cmdLine;        // 0x50 command line (lower-cased)
+	HACCEL m_accel;         // 0x54
+	int m_unk0x58;          // 0x58
+	int m_active;           // 0x5c frames run only while set
+	int m_destroyRequested; // 0x60 set by game code: WinMain destroys the window
+};
+
+extern sUnk0x67a4a0 g_unk0x67a4a0;
 
 #endif // WINDOW_H

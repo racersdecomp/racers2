@@ -1,6 +1,7 @@
 #include "overlay.h"
 
 #include "localisation.h"
+#include "specialglyphs.h"
 
 #include <math.h>
 
@@ -577,7 +578,7 @@ void cOverlayText::FUN_004b3bb0(const wchar_t* p_text, int p_space)
 			marker++;
 			next = marker < m_numMarkers ? m_markers[marker] : -1;
 
-			const wchar_t* s = glyphs->FUN_004c5100(*src - 0xd903);
+			const wchar_t* s = glyphs->FUN_004c5100(*src - 0xd903)->m_name;
 			while (*s) {
 				*dst = *s;
 				s++;

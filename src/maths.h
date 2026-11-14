@@ -131,4 +131,14 @@ int FUN_004a5dc0(int p_n);
 int FUN_004a5df0(int p_n);
 void FUN_004a5e10(float* p_table, int p_count);
 
+// Converts with the FPU's current rounding mode (hand-written fistp, which is why the callers
+// have an ebp frame).
+inline int FUN_inline_FloatToInt(float p_f)
+{
+	int i;
+	__asm fld p_f
+	__asm fistp i
+	return i;
+}
+
 #endif // MATHS_H

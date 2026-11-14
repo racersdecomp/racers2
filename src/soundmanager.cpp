@@ -28,16 +28,7 @@ cObject* FUN_004f11a0(sName24 p_name);
 int FUN_004f11c0(cObject* p_object);
 void FUN_004f11e0(cObject* p_object, sVec3* p_pos);
 
-// Rounds with the FPU's rounding mode.
-inline int FUN_inline_FloatToInt(float p_value)
-{
-	int result;
-	__asm {
-		fld p_value
-		fistp result
-	}
-	return result;
-}
+// FUN_inline_FloatToInt (rounds with the FPU mode): maths.h.
 
 // FUNCTION: LEGORACERS2 0x4af2b0
 float sVec3::FUN_004af2b0() const

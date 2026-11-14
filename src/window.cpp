@@ -13,33 +13,12 @@
 // GLOBAL: LEGORACERS2 0x679b80
 HWND g_unk0x679b80; // parent window while FUN_004b4de0 enumerates its children
 
-// GLOBAL: LEGORACERS2 0x67a4a0
-HWND g_unk0x67a4a0;
-
-// GLOBAL: LEGORACERS2 0x67a4a4
-HWND g_unk0x67a4a4;
-
-// GLOBAL: LEGORACERS2 0x67a4a8
-HINSTANCE g_unk0x67a4a8;
-
-// GLOBAL: LEGORACERS2 0x67a4ac
-char g_unk0x67a4ac[0x40];
-
-// GLOBAL: LEGORACERS2 0x67a4ec
-int g_unk0x67a4ec;
-
-// GLOBAL: LEGORACERS2 0x67a4f0
-char* g_unk0x67a4f0;
-
-// GLOBAL: LEGORACERS2 0x67a4f4
-HACCEL g_unk0x67a4f4;
-
 // FUNCTION: LEGORACERS2 0x4b4690
-int FUN_004b4690(HINSTANCE p_instance, int p_showCmd, char* p_cmdLine)
+int FUN_004b4690(HINSTANCE p_instance, WNDPROC p_wndProc, char* p_cmdLine)
 {
-	g_unk0x67a4a8 = p_instance;
-	g_unk0x67a4ec = p_showCmd;
-	g_unk0x67a4f0 = p_cmdLine;
+	g_unk0x67a4a0.m_hInstance = p_instance;
+	g_unk0x67a4a0.m_wndProc = p_wndProc;
+	g_unk0x67a4a0.m_cmdLine = p_cmdLine;
 	_strlwr(p_cmdLine);
 	return 1;
 }
@@ -73,7 +52,7 @@ int FUN_004b46c0(WNDPROC p_wndProc)
 // FUNCTION: LEGORACERS2 0x4b4750
 ATOM FUN_004b4750(WNDPROC p_wndProc, HBRUSH p_background)
 {
-	HINSTANCE instance = g_unk0x67a4a8;
+	HINSTANCE instance = g_unk0x67a4a0.m_hInstance;
 	if ((unsigned int) p_background <= 24) {
 		p_background = (HBRUSH) ((unsigned int) p_background + 1);
 	}
@@ -120,7 +99,7 @@ int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int 
 		wnd = CreateWindowExA(
 			WS_EX_TOPMOST,
 			"Saracen II",
-			g_unk0x67a4ac,
+			g_unk0x67a4a0.m_title,
 			WS_POPUP,
 			0,
 			0,
@@ -128,7 +107,7 @@ int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int 
 			GetSystemMetrics(SM_CYSCREEN),
 			NULL,
 			NULL,
-			g_unk0x67a4a8,
+			g_unk0x67a4a0.m_hInstance,
 			NULL
 		);
 	}
@@ -142,7 +121,7 @@ int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int 
 		wnd = CreateWindowExA(
 			WS_EX_OVERLAPPEDWINDOW,
 			"Saracen II",
-			g_unk0x67a4ac,
+			g_unk0x67a4a0.m_title,
 			WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX,
 			p_x,
 			p_y,
@@ -150,7 +129,7 @@ int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int 
 			rect.bottom - rect.top,
 			NULL,
 			NULL,
-			g_unk0x67a4a8,
+			g_unk0x67a4a0.m_hInstance,
 			NULL
 		);
 	}
@@ -172,7 +151,7 @@ int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int 
 			p_height,
 			wnd,
 			(HMENU) 1,
-			g_unk0x67a4a8,
+			g_unk0x67a4a0.m_hInstance,
 			NULL
 		);
 		if (!view) {
@@ -188,11 +167,11 @@ int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int 
 	SetFocus(wnd);
 	ShowWindow(wnd, SW_SHOWNORMAL);
 	FUN_004b4de0(wnd);
-	g_unk0x67a4a0 = wnd;
-	g_unk0x67a4a4 = view;
+	g_unk0x67a4a0.m_hwnd = wnd;
+	g_unk0x67a4a0.m_view = view;
 
 	if (FUN_0049a760()->VTable0x14()) {
-		g_unk0x67a4f4 = LoadAcceleratorsA(g_unk0x67a4a8, MAKEINTRESOURCE(FUN_0049a760()->VTable0x40()));
+		g_unk0x67a4a0.m_accel = LoadAcceleratorsA(g_unk0x67a4a0.m_hInstance, MAKEINTRESOURCE(FUN_0049a760()->VTable0x40()));
 	}
 
 	return 1;
@@ -220,17 +199,17 @@ char* FUN_004b49e0(char* p_str, const char* p_sub)
 // FUNCTION: LEGORACERS2 0x4b4a60
 int FUN_004b4a60(const char* p_switch)
 {
-	return FUN_004b49e0(g_unk0x67a4f0, p_switch) != NULL;
+	return FUN_004b49e0(g_unk0x67a4a0.m_cmdLine, p_switch) != NULL;
 }
 
 // FUNCTION: LEGORACERS2 0x4b4a80
 int FUN_004b4a80(const char* p_switch, char* p_value, int p_size)
 {
-	char* end = g_unk0x67a4f0 + strlen(g_unk0x67a4f0);
+	char* end = g_unk0x67a4a0.m_cmdLine + strlen(g_unk0x67a4a0.m_cmdLine);
 	int n = 0;
 	int quoted = 0;
 
-	char* p = FUN_004b49e0(g_unk0x67a4f0, p_switch);
+	char* p = FUN_004b49e0(g_unk0x67a4a0.m_cmdLine, p_switch);
 	if (!p) {
 		return 0;
 	}

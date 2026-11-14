@@ -1,0 +1,22 @@
+#ifndef PATCH_H
+#define PATCH_H
+
+#include "generalstatic.h"
+
+// Unit 0x4c2e00 - 0x4c2fc0: the "cPatch" object factory. A patch is a plain cGeneralStatic; the
+// factory only differs from the cGeneralStatic one in not touching the description's flags.
+// The unit also defines a default object description head ("NoName") and a default placement
+// that game code copies when it creates patches.
+
+// VTABLE: LEGORACERS2 0x5365c0
+class cPatchFactory : public cObjectFactory {
+public:
+	cPatchFactory() : cObjectFactory("cPatch") {}
+
+	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+};
+
+extern sObjectDescHeader g_unk0x67a418;
+extern sPlacementDesc g_unk0x67a450;
+
+#endif // PATCH_H

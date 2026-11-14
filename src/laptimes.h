@@ -1,0 +1,95 @@
+#ifndef LAPTIMES_H
+#define LAPTIMES_H
+
+#include "objectlist.h"
+
+// Unit 0x4c1630 - 0x4c1cb0: lap timers. cLapTimes owns eight cLapTimer objects ("Lap Timer %d")
+// and a shared pool of floats ("LapTimesMemStore") from which each timer gets its lap list and
+// its sorted best-times list. The class names are guesses based on those strings.
+
+// Time formatted as "MM:SS:HH" (the separator is chosen by the caller).
+// SIZE 0x09
+struct sLapTimeString {
+	sLapTimeString(float p_time, char p_separator);
+	void FUN_004c1680(char p_c);    // fill all digits with p_c
+	void FUN_004c16a0(float p_time); // format
+
+	char m_text[9]; // 0x00
+};
+
+// Description of a lap timer: the usual header and the sizes of its two lists.
+// SIZE 0x3c
+struct sLapTimerDesc {
+	sLapTimerDesc(const sObjectDescHeader& p_header) : m_header(p_header) {}
+
+	sObjectDescHeader m_header; // 0x00
+	int m_maxLaps;              // 0x34
+	int m_maxBest;              // 0x38
+};
+
+// Running time split into whole seconds and the fraction of the current second.
+// SIZE 0x08
+struct sLapClock {
+	sLapClock(float p_sec, float p_frac) : m_sec(p_sec), m_frac(p_frac) {}
+
+	float m_sec;  // 0x00
+	float m_frac; // 0x04
+};
+
+// SIZE 0x8c
+// VTABLE: LEGORACERS2 0x5363d8
+class cLapTimer : public cObject {
+public:
+	cLapTimer(sObjectDesc* p_desc);
+	~cLapTimer();
+
+	void FUN_004a2f10();        // vtable+0x10: reset
+	int VTable0x14() { return 0; } // vtable+0x14: 0x403910
+	int VTable0x18(float p_dt); // vtable+0x18: advance both clocks unless paused
+	virtual int VTable0x50();   // vtable+0x50: size of the object
+
+	int FUN_004c1930(); // end of lap: record it, returns nonzero for a new best
+
+	void FUN_inline_Reset() // the checkpoint supervisor's restart
+	{
+		m_total.m_frac = 0;
+		m_total.m_sec = 0;
+		m_lap.m_frac = 0;
+		m_lap.m_sec = 0;
+		m_numBest = 0;
+		m_numLaps = 0;
+	}
+
+	int m_paused;      // 0x58
+	sLapClock m_total; // 0x5c race time
+	sLapClock m_lap;   // 0x64 time of the current lap
+	float m_lastLap;   // 0x6c
+	int m_unk0x70;     // 0x70
+	int m_maxLaps;     // 0x74
+	int m_numLaps;     // 0x78
+	float* m_laps;     // 0x7c
+	int m_maxBest;     // 0x80
+	int m_numBest;     // 0x84
+	float* m_best;     // 0x88 sorted, fastest first
+};
+
+// SIZE 0x80
+// VTABLE: LEGORACERS2 0x53642c
+class cLapTimes : public cObject {
+public:
+	cLapTimes(sObjectDesc* p_desc);
+
+	void FUN_004a2f10();           // vtable+0x10: create the timers on first use
+	int VTable0x14() { return 0; } // vtable+0x14: 0x403910
+	void FUN_004a2fe0();           // vtable+0x1c: destroy the timers
+	virtual int VTable0x50();      // vtable+0x50: size of the object
+
+	cLapTimer* FUN_004c1be0(int p_maxLaps, int p_maxBest); // get a free timer
+	void FUN_004c1c50(cLapTimer* p_timer, int p_maxLaps, int p_maxBest);
+
+	cLapTimer* m_timers[8]; // 0x58
+	float* m_pool;          // 0x78
+	int m_poolUsed;         // 0x7c
+};
+
+#endif // LAPTIMES_H

@@ -1,0 +1,49 @@
+#include "unk53648c.h"
+
+#include "maths.h"
+
+// 0x4c1cb0 / 0x4c1cc0: maths.h initialiser thunk (not annotated).
+
+// FUNCTION: LEGORACERS2 0x4c1cd0
+cUnk0x53648c::cUnk0x53648c()
+{
+}
+
+// 0x4c1ce0: scalar deleting destructor, shared by both vtables (compiler-generated).
+
+// FUNCTION: LEGORACERS2 0x4c1d00
+int cUnk0x53648c::VTable0x08(int, int, int, int, int, int)
+{
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4c1d10
+int cUnk0x53648c::VTable0x10(int, int, int, int)
+{
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4c1d20
+void cUnk0x53648c::VTable0x1c(int, int, int)
+{
+}
+
+// Identical to VTable0x1c; the linker folded them into 0x4c1d20.
+void cUnk0x53648c::VTable0x20(int, int, int)
+{
+}
+
+// Identical to VTable0x1c; the linker folded them into 0x4c1d20.
+void cUnk0x53648c::VTable0x24(int, int, int)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4c1d30
+cUnk0x5364c0* FUN_004c1d30()
+{
+	// GLOBAL: LEGORACERS2 0x67a3e0
+	static cUnk0x53648c g_unk0x67a3e0;
+	return &g_unk0x67a3e0;
+}
+
+// 0x4c1d70: atexit destructor of g_unk0x67a3e0 (compiler-generated).
