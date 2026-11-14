@@ -629,6 +629,7 @@ void FUN_004b9830(int p_a)
 {
 }
 
+// GLOBAL: LEGORACERS2 0x5544a4
 cUnk0x5544a4* g_unk0x5544a4;
 
 // STUB: LEGORACERS2 0x4911e0

@@ -73,6 +73,8 @@ void cWeaponPickup::FUN_004a2fe0()
 int cWeaponPickup::VTable0x18(float p_time)
 {
 	switch (m_state) {
+	case 0:
+		return 0;
 	case 1:
 		p_time = m_timer - p_time;
 		m_timer = p_time;
@@ -86,7 +88,7 @@ int cWeaponPickup::VTable0x18(float p_time)
 		FUN_004898a0(p_time);
 		p_time = p_time + m_timer;
 		m_timer = p_time;
-		if (0.05f < p_time) {
+		if (p_time > 0.05f) {
 			m_timer = p_time - 0.05f;
 			return 0;
 		}
