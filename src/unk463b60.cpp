@@ -208,3 +208,34 @@ void cCharBuilder::FUN_00465210(int p_a, int p_b)
 	m_unk0x2750 = p_b;
 	m_unk0x27ac = 1;
 }
+
+// FUNCTION: LEGORACERS2 0x4653b0
+void cCharBuilder::FUN_004653b0(sUnk0x4653b0Msg* p_msg)
+{
+	int v;
+	switch (p_msg->m_type) {
+	case 0:
+		v = m_unk0x2794 + p_msg->m_value;
+		((cUnk0x44f570*) m_unk0x271c)->FUN_0044f690(v);
+		((cUnk0x44f570*) m_unk0x271c)->FUN_0044f650(0);
+		m_unk0x279c = v;
+		m_unk0x27a8 = p_msg->m_value < 5;
+		return;
+	case 1:
+		v = m_unk0x2790 + p_msg->m_value;
+		((cUnk0x44f570*) m_unk0x271c)->FUN_0044f570(v);
+		((cUnk0x44f570*) m_unk0x271c)->FUN_0044f690(m_unk0x279c);
+		((cUnk0x44f570*) m_unk0x271c)->FUN_0044f650(0);
+		m_unk0x2798 = v;
+		return;
+	case 2:
+		v = m_unk0x2788 + p_msg->m_value;
+		((cUnk0x44f570*) m_unk0x271c)->FUN_0044f5d0(v, 0);
+		m_unk0x27a0 = v;
+		return;
+	case 3:
+		v = m_unk0x278c + p_msg->m_value;
+		((cUnk0x44f570*) m_unk0x271c)->FUN_0044f610(v);
+		m_unk0x27a4 = v;
+	}
+}

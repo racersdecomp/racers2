@@ -1279,3 +1279,18 @@ void cUnk0x4ba810::FUN_004ba3b0() {}
 
 // STUB: LEGORACERS2 0x4bb120
 void cUnk0x4ba810::FUN_004bb120(sVec3* p_eye, sVec3* p_target, sVec3* p_up) {}
+
+// STUB: LEGORACERS2 0x44f570
+void cUnk0x44f570::FUN_0044f570(int p_a) {}
+
+// STUB: LEGORACERS2 0x44f5d0
+void cUnk0x44f570::FUN_0044f5d0(int p_a, int p_b) {}
+
+// STUB: LEGORACERS2 0x44f610
+void cUnk0x44f570::FUN_0044f610(int p_a) {}
+
+// STUB: LEGORACERS2 0x44f650
+void cUnk0x44f570::FUN_0044f650(int p_a) {}
+
+// STUB: LEGORACERS2 0x44f690
+void cUnk0x44f570::FUN_0044f690(int p_a) {}

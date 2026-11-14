@@ -72,6 +72,23 @@ public:
 	float m_unk0x1a4; // 0x1a4 field of view?
 };
 
+// Object held in the resource slot 0x271c of the character builder (a character model?).
+class cUnk0x44f570 {
+public:
+	void FUN_0044f570(int p_a);
+	void FUN_0044f5d0(int p_a, int p_b);
+	void FUN_0044f610(int p_a);
+	void FUN_0044f650(int p_a);
+	void FUN_0044f690(int p_a);
+};
+
+// Message handled by cCharBuilder::FUN_004653b0 (type 0..3; the value is at 0x08).
+struct sUnk0x4653b0Msg {
+	int m_type;      // 0x00
+	int m_unk0x04;   // 0x04
+	int m_value;     // 0x08
+};
+
 // Resource manager behind 0x554470 (textures? models?).
 class cUnk0x554470 {
 public:
@@ -120,6 +137,7 @@ public:
 	void FUN_00464c20();
 	void FUN_00464d30();
 	void FUN_00465210(int p_a, int p_b);
+	void FUN_004653b0(sUnk0x4653b0Msg* p_msg);
 
 	int m_unk0x00;                  // 0x00
 	int m_unk0x04;                  // 0x04
@@ -151,7 +169,10 @@ public:
 	cOverlayText* m_unk0x277c;      // 0x277c
 	cOverlayText* m_unk0x2780;      // 0x2780
 	cOverlayText* m_unk0x2784;      // 0x2784
-	char m_unk0x2788[0x2798 - 0x2788]; // 0x2788
+	int m_unk0x2788;                // 0x2788
+	int m_unk0x278c;                // 0x278c
+	int m_unk0x2790;                // 0x2790
+	int m_unk0x2794;                // 0x2794
 	int m_unk0x2798;                // 0x2798
 	int m_unk0x279c;                // 0x279c
 	int m_unk0x27a0;                // 0x27a0
