@@ -137,17 +137,18 @@ void cCarBuilder::FUN_00401e00(int p_dx, int p_dy, int p_dz)
 void cCarBuilder::FUN_00401e90(int p_step)
 {
 	if (m_current >= 0 && m_current != m_held) {
-		int brick = m_currentBrick->m_unk0xcc;
-		p_step = m_currentBrick->m_unk0xd0 + p_step;
-		if (p_step < 0) {
-			p_step += 4;
+		cCarBuilderBrick* brick = m_currentBrick;
+		int id = brick->m_unk0xcc;
+		int rot = brick->m_unk0xd0 + p_step;
+		if (rot < 0) {
+			rot += 4;
 		}
 
-		if (p_step > 3) {
-			p_step -= 4;
+		if (rot > 3) {
+			rot -= 4;
 		}
 
-		FUN_004016c0(brick, p_step);
+		FUN_004016c0(id, rot);
 	}
 }
 
