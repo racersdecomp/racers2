@@ -7,6 +7,13 @@ const float g_unk0x53157c = 0.25f;
 const float g_unk0x531588 = 0.8f;
 const float g_unk0x53158c = 0.25f;
 
+// GLOBAL: LEGORACERS2 0x531590
+const float g_unk0x531590 = 5.0f;
+// GLOBAL: LEGORACERS2 0x531594
+const float g_unk0x531594 = 8.0f;
+// GLOBAL: LEGORACERS2 0x531598
+const float g_unk0x531598 = 0.3f;
+
 // GLOBAL: LEGORACERS2 0x56d980
 sName24 g_noname("noname");
 
@@ -62,10 +69,22 @@ cUnk0x5308d0::~cUnk0x5308d0()
 {
 }
 
+// The cMobileBody at +0x58 of an object, without the null check of a pointer conversion.
+inline cMobileBody* FUN_inline_BodyOf(cObject* p_object)
+{
+	return (cMobileBody*) ((char*) p_object + 0x58);
+}
+
 // The car that owns this body: the body is the cMobileBody at +0x58.
 inline cLegoCar* FUN_inline_BodyCar(cLegoCarBody* p_body)
 {
 	return (cLegoCar*) ((char*) p_body - 0x58);
+}
+
+inline float FUN_inline_AbsBits(float p_value)
+{
+	int bits = *(int*) &p_value & 0x7fffffff;
+	return *(float*) &bits;
 }
 
 // FUNCTION: LEGORACERS2 0x444280
@@ -79,7 +98,7 @@ void cLegoCar::FUN_00444280()
 	float best = 0;
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
-		float v = FUN_inline_Abs((*wheel)->m_unk0x260);
+		float v = FUN_inline_AbsBits((*wheel)->m_unk0x260);
 		if (v < g_unk0x530928) {
 			v = g_unk0x530928;
 		}
@@ -101,8 +120,9 @@ void cLegoCar::FUN_00444310()
 	float best = 0.0f;
 	cLegoWheel** wheel = &m_wheels[2];
 	for (int i = 0; i < 2; i++, wheel++) {
-		if (best < (*wheel)->m_unk0x284) {
-			best = (*wheel)->m_unk0x284;
+		float v = (*wheel)->m_unk0x284;
+		if (best < v) {
+			best = v;
 		}
 	}
 	m_unk0x260 = best;
@@ -137,7 +157,7 @@ void cLegoCar::FUN_004445e0(float p_a)
 	if (m_unk0x2ac == 0.0f) {
 		m_voices[5]->VTable0x34();
 	}
-	m_unk0x2ac = 0.3f;
+	m_unk0x2ac = g_unk0x531598;
 	if (m_unk0x2a8 == 0.0f) {
 		m_unk0x2a8 = 0.1f;
 		m_unk0x2a4 = p_a;
@@ -165,7 +185,7 @@ void cLegoCar::FUN_00444650(float p_a)
 		}
 		if (p_a != 0.0f) {
 			float end = m_unk0x2bc + p_a;
-			if (m_unk0x2b0 < end) {
+			if (end > m_unk0x2b0) {
 				end = m_unk0x2b0;
 			}
 			p_a = m_unk0x2bc - m_unk0x2b8;
@@ -178,7 +198,7 @@ void cLegoCar::FUN_00444650(float p_a)
 					chunk = m_unk0x2c0;
 				}
 				p_a = chunk + p_a;
-				if (limit < p_a) {
+				if (p_a > limit) {
 					m_unk0x298->FUN_0043f520(v);
 					limit = limit + m_unk0x2c0;
 					v = v + 0.1f;
@@ -195,10 +215,7 @@ void cLegoCar::FUN_004447f0(float p_a)
 	if (m_unk0x2bc > 0.0f && m_unk0x2a8 == 0.0f) {
 		float end = m_unk0x2bc - p_a;
 		float rest = 0.0f;
-		if (m_unk0x2bc < m_unk0x2b8) {
-			rest = p_a;
-		}
-		else {
+		if (m_unk0x2bc >= m_unk0x2b8) {
 			if (end < m_unk0x2b8) {
 				rest = m_unk0x2b8 - end;
 				end = m_unk0x2b8;
@@ -218,6 +235,9 @@ void cLegoCar::FUN_004447f0(float p_a)
 				}
 			}
 			m_unk0x2bc = end;
+		}
+		else {
+			rest = p_a;
 		}
 		if (rest != 0.0f) {
 			FUN_00444530(rest);
@@ -242,7 +262,7 @@ void cLegoCarBody::VTable0x4c()
 	cLegoCar* car = FUN_inline_BodyCar(this);
 	cLegoWheel** wheel = car->m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
-		((cMobileBody&) **wheel).VTable0x4c();
+		FUN_inline_BodyOf(*wheel)->VTable0x4c();
 	}
 	car->m_unk0x1f4 = 0;
 }
@@ -251,26 +271,28 @@ void cLegoCarBody::VTable0x4c()
 void cLegoCar::VTable0x54(float p_value)
 {
 	*(int*) &m_unk0x1b0 = *(int*) &p_value;
-	Body().VTable0x4c();
+	FUN_inline_BodyOf(this)->VTable0x4c();
 }
 
 // FUNCTION: LEGORACERS2 0x444d30
 int cLegoCarBody::VTable0x34(int p_a)
 {
+	int params = *(int*) ((char*) this + 0x164);
 	cLegoCar* car = FUN_inline_BodyCar(this);
 	sLegoCarContact* contact = (sLegoCarContact*) p_a;
 	cObject* other = contact->m_a->m_owner;
 	if (car == other) {
 		other = contact->m_b->m_owner;
 	}
-	other->VTable0x3c((int) &g_unk0x577030, (int) car->m_unk0x1bc);
+	other->VTable0x3c((int) &g_unk0x577030, params);
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x444d70
 float cLegoCar::FUN_00444d70()
 {
-	float v = m_unk0x21c * 0.5f + (1.0f - m_unk0x1bc->m_unk0x110) * *m_unk0x1d4;
+	float cutoff = m_unk0x1bc->m_unk0x110;
+	float v = (1.0f - cutoff) * *m_unk0x1d4 + m_unk0x21c * 0.5f;
 	if (v > 1.2f) {
 		v = 1.2f;
 	}
