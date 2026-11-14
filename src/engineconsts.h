@@ -15,5 +15,6 @@ extern const float g_unk0x52f7a4; // -0.25
 extern const float g_unk0x52f89c; // 255.0
 extern const float g_unk0x52fb14; // -0.5
 extern const float g_unk0x53156c; // 30.0
+extern float g_unk0x5790d4;       // the frame time
 
 #endif // ENGINECONSTS_H

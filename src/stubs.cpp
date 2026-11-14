@@ -1204,6 +1204,8 @@ const float g_unk0x52fb14 = -0.5f;
 // GLOBAL: LEGORACERS2 0x53156c
 extern const float g_unk0x53156c;
 const float g_unk0x53156c = 30.0f;
+// GLOBAL: LEGORACERS2 0x5790d4
+float g_unk0x5790d4;
 // GLOBAL: LEGORACERS2 0x5544a4
 cUnk0x5544a4* g_unk0x5544a4 = 0;
 // GLOBAL: LEGORACERS2 0x577030
