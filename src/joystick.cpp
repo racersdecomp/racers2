@@ -22,10 +22,40 @@ cForceEffect::cForceEffect()
 	m_device = NULL;
 }
 
-// STUB: LEGORACERS2 0x4ec680
-cForceEffect* cForceEffect::FUN_004ec680(LPDIRECTINPUTDEVICE8 p_device, int p_type, unsigned int p_count)
+// FUNCTION: LEGORACERS2 0x4ec680
+cForceEffect::cForceEffect(LPDIRECTINPUTDEVICE8 p_device, unsigned int p_type, unsigned int p_count)
 {
-	return this;
+	m_unk0x0c = p_count > 2 ? 2 : p_count;
+	m_unk0xe0 = 0;
+	m_effect = NULL;
+	m_unk0x08 = 0;
+	m_device = p_device;
+
+	if (p_device && p_type <= 6) {
+		switch (p_type) {
+		case 0:
+			g_unk0x6e4634 = p_device->CreateEffect(GUID_ConstantForce, FUN_004ec820(m_unk0x0c, 0, 0), &m_effect, NULL);
+			break;
+		case 1:
+			g_unk0x6e4634 = p_device->CreateEffect(GUID_Friction, FUN_004ecbe0(m_unk0x0c, 0), &m_effect, NULL);
+			break;
+		case 2:
+			g_unk0x6e4634 = p_device->CreateEffect(GUID_Spring, FUN_004eca50(m_unk0x0c, 0), &m_effect, NULL);
+			break;
+		case 3:
+			g_unk0x6e4634 = p_device->CreateEffect(GUID_Sine, FUN_004ed030(m_unk0x0c, 1.0f, 0), &m_effect, NULL);
+			break;
+		case 4:
+			g_unk0x6e4634 = p_device->CreateEffect(GUID_Square, FUN_00473140(m_unk0x0c, 1.0f, 0, 0.5f), &m_effect, NULL);
+			break;
+		case 5:
+			g_unk0x6e4634 = p_device->CreateEffect(GUID_ConstantForce, FUN_004ecd70(m_unk0x0c, 0, 0), &m_effect, NULL);
+			break;
+		case 6:
+			g_unk0x6e4634 = p_device->CreateEffect(GUID_Sine, FUN_004ed250(m_unk0x0c, 0, 0, 0), &m_effect, NULL);
+			break;
+		}
+	}
 }
 
 // STUB: LEGORACERS2 0x4ec820
@@ -625,9 +655,28 @@ void cJoystick::FUN_004ee160()
 	FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputDevice8_SendForceFeedbackCommand");
 }
 
-// STUB: LEGORACERS2 0x4ee190
+// FUNCTION: LEGORACERS2 0x4ee190
 void cJoystick::FUN_004ee190(cJoystick* p_joystick)
 {
+	FUN_004ee160();
+
+	m_effects[0] = cForceEffect(m_device, 0, m_numForceAxes);
+	FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
+	m_effects[3] = cForceEffect(m_device, 3, m_numForceAxes);
+	FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
+	m_effects[1] = cForceEffect(m_device, 1, m_numForceAxes);
+	FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
+	m_effects[2] = cForceEffect(m_device, 2, m_numForceAxes);
+	FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
+	m_effects[4] = cForceEffect(m_device, 4, m_numForceAxes);
+	FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
+	m_effects[5] = cForceEffect(m_device, 5, m_numForceAxes);
+	FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
+	m_effects[6] = cForceEffect(m_device, 6, m_numForceAxes);
+	FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
+
+	FUN_004ee110();
+	FUN_004ee660(0);
 }
 
 // FUNCTION: LEGORACERS2 0x4ee3d0

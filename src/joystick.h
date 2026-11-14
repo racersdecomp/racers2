@@ -30,7 +30,7 @@ class cForceEffect {
 public:
 	cForceEffect();
 	~cForceEffect();
-	cForceEffect* FUN_004ec680(LPDIRECTINPUTDEVICE8 p_device, int p_type, unsigned int p_count);
+	cForceEffect(LPDIRECTINPUTDEVICE8 p_device, unsigned int p_type, unsigned int p_count);
 	void FUN_004ed520(float p_a, float p_b);
 	void FUN_004ed580(float p_a);
 	void FUN_004ed5e0(float p_a);
