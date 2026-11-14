@@ -22,9 +22,15 @@ float g_unk0x574198 = 1.0f / g_unk0x5489bc;
 // GLOBAL: LEGORACERS2 0x5741a0
 float g_unk0x5741a0 = 1.0f / g_unk0x533738;
 
+// Set to 1 once the shard directions have been computed (0x485d40).
+// GLOBAL: LEGORACERS2 0x5740a0
+int g_unk0x5740a0;
+
 // FUNCTION: LEGORACERS2 0x485c90
 cIceCrystal::cIceCrystal(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
+	m_unk0x180 = 9;
+	g_unk0x5740a0 = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x485d00
@@ -116,16 +122,15 @@ void cIceCrystal::VTable0x60()
 void cIceCrystal::VTable0x30()
 {
 	if (m_unk0x184 == 4 && m_unk0x188 > 1) {
-		if (m_unk0x188 < 5) {
+		if (m_unk0x188 >= 5) {
+			sIceShard* shard = m_unk0x198;
+
+			for (int i = 16; i != 0; i--) {
+				g_renderer->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) shard, 100);
+				shard++;
+			}
+		} else {
 			cObject::VTable0x30();
-			return;
-		}
-
-		sIceShard* shard = m_unk0x198;
-
-		for (int i = 16; i != 0; i--) {
-			g_renderer->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) shard, 100);
-			shard++;
 		}
 	}
 }
@@ -140,4 +145,22 @@ int cIceCrystal::VTable0x18(float p_time)
 int cIceCrystal::VTable0x20()
 {
 	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x486a20
+int cIceCrystalBody::FUN_00486a20(sIceContact* p_contact)
+{
+	cObject* other = p_contact->m_unk0x28->m_unk0x04;
+
+	if ((cObject*) FUN_inline_Crystal() == other) {
+		other = p_contact->m_unk0x2c->m_unk0x04;
+	}
+
+	if (!other->m_unk0x54->VTable0x00(0)) {
+		return 1;
+	}
+
+	other->VTable0x3c((int) g_unk0x576f98, (int) FUN_inline_Crystal());
+	FUN_inline_Crystal()->FUN_00486700();
+	return 0;
 }

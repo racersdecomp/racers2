@@ -39,6 +39,19 @@ struct sIceShard {
 	char m_unk0x58[0x84 - 0x58]; // 0x58
 };
 
+// One side of a collision contact: the object is at +4.
+struct sIceContactSide {
+	int m_unk0x00;
+	cObject* m_unk0x04;
+};
+
+// Contact record passed to the body's collision callback (provisional).
+struct sIceContact {
+	char m_unk0x00[0x28];
+	sIceContactSide* m_unk0x28;
+	sIceContactSide* m_unk0x2c;
+};
+
 // SIZE 0x9f8
 // VTABLE: LEGORACERS2 0x5337b4 cObject
 // VTABLE: LEGORACERS2 0x533764 cMobileBody
@@ -72,5 +85,17 @@ public:
 	sVec3 m_unk0x9e8;          // 0x9e8
 	int m_unk0x9f4;            // 0x9f4
 };
+
+// Body-side view of a cIceCrystal (this = the cMobileBody part, object + 0x58): 0x486a20 is slot 13
+// of the cMobileBody vtable 0x533764. Declared separately so that its this-pointer matches.
+class cIceCrystalBody : public cMobileBody {
+public:
+	cIceCrystalBody(cObject* p_owner, sPlacementDesc* p_desc) : cMobileBody(p_owner, p_desc) {}
+	int FUN_00486a20(sIceContact* p_contact);
+
+	inline cIceCrystal* FUN_inline_Crystal() { return (cIceCrystal*) ((char*) this - 0x58); }
+};
+
+extern char g_unk0x576f98[]; // 0x576f98 passed on to the other object
 
 #endif // ICECRYSTAL_H

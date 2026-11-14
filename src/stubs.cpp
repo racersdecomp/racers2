@@ -1439,3 +1439,6 @@ int cIceCrystal::FUN_00486510()
 void cIceCrystal::FUN_00486700() {}
 
 sIceVecPair::sIceVecPair() {}
+
+// GLOBAL: LEGORACERS2 0x576f98
+char g_unk0x576f98[16];
