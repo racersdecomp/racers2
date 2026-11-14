@@ -3,14 +3,8 @@
 
 #include "weapon.h"
 #include "sounddesc.h"
+#include "particlepool.h"
 
-// The pool the trail particles come from (object at 0x67a318). Provisional.
-class cUnk0x67a318 {
-public:
-	void* FUN_004bd4f0();
-	void FUN_004bd590(void* p_object);
-};
-extern cUnk0x67a318 g_unk0x67a318;
 extern sName24 g_unk0x577048;
 
 // One side of a collision contact: the object is at +4.
@@ -96,6 +90,9 @@ public:
 	cSlizerDiskBody(cObject* p_owner, sPlacementDesc* p_desc) : cMobileBody(p_owner, p_desc) {}
 	void FUN_0048c880(sContact* p_contact, int p_unused);
 	int FUN_0048c8f0(int p_unused);
+
+	int m_unk0x128; // 0x128 (object + 0x180) weapon kind
+	int m_unk0x12c; // 0x12c (object + 0x184) state
 };
 
 // One of the 0x40 recorded positions of the disk's trail (0x38 bytes).
@@ -144,7 +141,7 @@ public:
 	sVec3 m_unk0x1cc;              // 0x1cc
 	int m_unk0x1d8;                // 0x1d8 bounce count
 	cDiskSensor* m_unk0x1dc;       // 0x1dc
-	void* m_unk0x1e0[0x30];        // 0x1e0 particles from the pool at 0x67a318
+	sUnk0x67a318Node* m_unk0x1e0[0x30]; // 0x1e0 particles from the pool at 0x67a318
 	int m_unk0x2a0;                // 0x2a0
 	sSlizerTrail m_unk0x2a4[0x40]; // 0x2a4
 	sSlizerVertex m_unk0x10a4[0x40]; // 0x10a4

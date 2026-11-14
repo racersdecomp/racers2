@@ -129,3 +129,64 @@ int cSlizerDisk::VTable0x20()
 {
 	return 0;
 }
+
+// FUNCTION: LEGORACERS2 0x48bee0
+float cSlizerDisk::FUN_0048bee0()
+{
+	if (m_unk0x190->FUN_0044a4f0(1)->m_unk0x01 & 0x40) {
+		return -g_pi;
+	}
+	return g_unk0x52f2f0;
+}
+
+// FUNCTION: LEGORACERS2 0x48c880
+void cSlizerDiskBody::FUN_0048c880(sContact* p_contact, int p_unused)
+{
+	if (m_unk0x12c == 4) {
+		cSlizerDisk* disk = (cSlizerDisk*) ((char*) this - 0x58);
+		cObject* other = p_contact->m_unk0x28->m_unk0x04;
+		if (other == disk) {
+			other = p_contact->m_unk0x2c->m_unk0x04;
+		}
+		other->VTable0x3c((int) &g_unk0x577048, (int) disk);
+		if (m_unk0x12c == 4) {
+			int count = disk->m_unk0x1d8 + 1;
+			disk->m_unk0x1d8 = count;
+			if (count == 0x32) {
+				disk->VTable0x60();
+				return;
+			}
+			disk->m_unk0x2cb0->VTable0x34();
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x48c8f0
+int cSlizerDiskBody::FUN_0048c8f0(int p_unused)
+{
+	return m_unk0x12c != 4;
+}
+
+// FUNCTION: LEGORACERS2 0x48c9f0
+void cSlizerDisk::FUN_0048c9f0()
+{
+	for (int i = 0; i < 0x40; i++) {
+		m_unk0x2a4[i].m_unk0x34 = 0;
+	}
+	m_unk0x2ca4 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x48ca20
+void cSlizerDisk::FUN_0048ca20()
+{
+	for (int i = 0; i < 0x30; i++) {
+		g_unk0x67a318.FUN_004bd590(m_unk0x1e0[i]);
+		m_unk0x1e0[i] = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x48d3e0
+void cSlizerDisk::FUN_0048d3e0()
+{
+	FUN_004af2f0(1)->VTable0x40(this);
+}

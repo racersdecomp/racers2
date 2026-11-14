@@ -1192,6 +1192,8 @@ const float g_unk0x53156c = 30.0f;
 cUnk0x5544a4* g_unk0x5544a4 = 0;
 // GLOBAL: LEGORACERS2 0x577030
 sName24 g_unk0x577030;
+// GLOBAL: LEGORACERS2 0x577048
+sName24 g_unk0x577048;
 
 cMobileBody::cMobileBody(cObject* p_owner, sPlacementDesc* p_desc)
 {
@@ -1323,4 +1325,10 @@ int cStealthVictim::FUN_00481540()
 
 sSlizerVecPair::sSlizerVecPair()
 {
+}
+
+// STUB: LEGORACERS2 0x44a4f0
+cWeaponOwner::sUnk0x44a4f0* cWeaponOwner::FUN_0044a4f0(int p_a)
+{
+	return 0;
 }
