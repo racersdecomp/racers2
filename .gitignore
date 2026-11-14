@@ -3,7 +3,7 @@
 /iso/
 /extracted/
 /notes/
-/ghidra_out/
+/ghidra_out*/
 /ghidra_proj/
 
 # Local tooling
