@@ -11,7 +11,9 @@
 // Description of a water sheet, 0x1d4 bytes; the object keeps a copy of it at +0xd4. Only the
 // fields the unit uses are named, the rest is padding.
 struct sWaterSheetDesc {
-	char m_unk0x00[0x150];
+	char m_unk0x00[0x134];
+	sVec3 m_pos;      // 0x134
+	sQuat m_rot;      // 0x140
 	int m_unk0x150;   // 0x150 grid width (log2 + 3 after construction: then 1 << that)
 	int m_unk0x154;   // 0x154 grid height
 	float m_unk0x158; // 0x158
@@ -52,6 +54,7 @@ public:
 	virtual int VTable0x18(float p_time);         // 0x4f78b0 (stub)
 	virtual void FUN_004a2fe0();                  // 0x4f75c0
 	virtual void VTable0x30();                    // 0x4f8050
+	virtual void VTable0x34(int p_a);             // 0x4f81d0
 
 	void FUN_004f7690();                                                       // stub
 	void FUN_004f7c90(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f);   // one step
