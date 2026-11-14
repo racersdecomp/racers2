@@ -3,6 +3,8 @@
 #include "camera.h"
 #include "maths.h"
 
+#include <stdio.h>
+
 // 0x42dd50 / 0x42dd60: g_twoPi initialiser from maths.h. The other compiler-generated initialiser
 // thunks of this unit (0x42dd70 ... 0x42df70, each a 5-byte jmp followed by the initialiser) build
 // the globals below in the order they are declared.
@@ -61,6 +63,9 @@ const float g_unk0x530758 = 1.0f;
 // GLOBAL: LEGORACERS2 0x56bc78
 float g_unk0x56bc78 = 1.0f / g_unk0x530758;
 
+// GLOBAL: LEGORACERS2 0x53076c
+const float g_unk0x53076c = 0.3f;
+
 // FUNCTION: LEGORACERS2 0x42dfa0
 cHud::cHud(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_unk0x58(7), m_unk0x5c(0), m_manager(*(cHudManager**) &p_desc->m_placement),
@@ -92,10 +97,7 @@ cHudArrow::cHudArrow(cTypeId p_type, sGeneralMobileDesc* p_desc)
 {
 }
 
-// FUNCTION: LEGORACERS2 0x42f3a0
-cUnk0x5308d0::~cUnk0x5308d0()
-{
-}
+// 0x42f3a0: scalar deleting destructor of cUnk0x5308d0 (the inline destructor is part of it).
 
 // FUNCTION: LEGORACERS2 0x42f3f0
 void cHud::FUN_004a2fe0()
@@ -171,10 +173,75 @@ int cHud::VTable0x18(float p_time)
 	return 0;
 }
 
+// FUNCTION: LEGORACERS2 0x430b80
+void cHud::FUN_00430b80()
+{
+	sHudTimeText time(0.0f, 0x3a);
+	time.FUN_004c16a0(FUN_inline_Float(g_unk0x5544b4->m_unk0x64));
+	m_texts[5]->FUN_004b3b70(time.m_text, 4, 0);
+	m_texts[5]->FUN_004b3e50(FUN_inline_Float(m_manager->m_layout.FUN_0042dd40(0x3e)->m_x));
+}
+
+// FUNCTION: LEGORACERS2 0x430ee0
+void cHud::FUN_00430ee0()
+{
+	if (g_unk0x53e3c0->m_mode != 5) {
+		int index;
+		if (g_unk0x53e3c0->m_mode == 3) {
+			index = g_unk0x554478->FUN_00406980(m_unk0x64);
+		}
+		else {
+			index = m_unk0x68->m_unk0x3c;
+		}
+		sHudTexRect* rect = g_unk0x554488->FUN_inline_Rect(30 + index);
+		*(sHudTexRect*) &m_sprites[13]->m_desc.m_texture = *rect;
+		m_sprites[13]->FUN_004b2e20(1);
+		int id = FUN_00432e00(index);
+		m_texts[11]->FUN_004b3b10(id, 8, 0);
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x431ef0
 float sVec3::FUN_00431ef0(const sVec3& p_other) const
 {
 	return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
+}
+
+// FUNCTION: LEGORACERS2 0x4321f0
+void cHud::FUN_004321f0()
+{
+	if (g_unk0x53e3c0->m_unk0x04) {
+		sHudPair pair = g_unk0x554484->m_unk0x1df4;
+		int count = pair.FUN_00410cb0();
+		sName24 buffer;
+		sprintf(buffer.m_name, "%d/%d", count, 0x23);
+		m_texts[0x10]->FUN_004b3b70(buffer.m_name, 0xc, 0);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x432260
+float cHud::FUN_00432260(cHudCar* p_car)
+{
+	float value = 0.0f;
+	if (p_car) {
+		value = p_car->VTable0x54();
+	}
+	if (value < g_unk0x53076c) {
+		value = g_unk0x53076c;
+	}
+	return value * 0.16666667f;
+}
+
+// FUNCTION: LEGORACERS2 0x4322a0
+float cHud::FUN_004322a0(cHudCar* p_car)
+{
+	float twice = g_unk0x53076c + g_unk0x53076c;
+	float value = FUN_00432260(p_car);
+	float count = (float) FUN_inline_FloatToInt((1.0f / twice) * value);
+	if (count < 0.00001f) {
+		return 0.0f;
+	}
+	return (((value - (count * twice)) / count) + twice) * 0.5f;
 }
 
 // FUNCTION: LEGORACERS2 0x432d90

@@ -10,3 +10,52 @@ void cUnk0x554488::FUN_00434b20(void* p_owner)
 {
 }
 
+
+// STUB: LEGORACERS2 0x42dd40
+sVec2* sHudLayout::FUN_0042dd40(int p_index)
+{
+	return (sVec2*) this + p_index;
+}
+
+// STUB: LEGORACERS2 0x410cb0
+int sHudPair::FUN_00410cb0()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4c1650
+sHudTimeText::sHudTimeText(float p_time, int p_separator)
+{
+}
+
+// STUB: LEGORACERS2 0x4c16a0
+void sHudTimeText::FUN_004c16a0(float p_time)
+{
+}
+
+// STUB: LEGORACERS2 0x40afc0
+sHudRecord* sHudRecordTable::FUN_0040afc0(int p_a, int p_b)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x406980
+int sUnk0x554478::FUN_00406980(cObject* p_car)
+{
+	return 0;
+}
+
+// GLOBAL: LEGORACERS2 0x53e3c0
+sHudSettings* g_unk0x53e3c0;
+
+// GLOBAL: LEGORACERS2 0x554484
+sUnk0x554484* g_unk0x554484;
+
+// GLOBAL: LEGORACERS2 0x5544b4
+sUnk0x5544b4* g_unk0x5544b4;
+
+// GLOBAL: LEGORACERS2 0x53e3bc
+sUnk0x53e3bc* g_unk0x53e3bc;
+
+// GLOBAL: LEGORACERS2 0x554478
+sUnk0x554478* g_unk0x554478;

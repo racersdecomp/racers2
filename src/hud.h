@@ -14,12 +14,146 @@
 class cHudArrow;
 class cHudManager;
 
+// Texture rectangle (a texture id and its uv corners): a 20-byte record of the table 0x554488,
+// copied over the fields of sOverlaySpriteDesc from m_texture to m_uv[1].
+// SIZE 0x14
+struct sHudTexRect {
+	int m_texture;  // 0x00
+	sVec2 m_uv[2];  // 0x04
+};
+
 // The sprite / texture table global at 0x554488. Not decompiled yet.
 class cUnk0x554488 {
 public:
 	void FUN_00434b20(void* p_owner);
+
+	int m_unk0x00;                // 0x00
+	sHudTexRect m_rects[1];       // 0x04 (the entries from 30 on, at 0x25c, are the place and digit glyphs)
+
+	sHudTexRect* FUN_inline_Rect(int p_index) { return &m_rects[p_index]; }
 };
 extern cUnk0x554488* g_unk0x554488;
+
+// Statistics of a racer (the record at +0x40 of sHudRacer). Not decompiled yet.
+struct sHudStats {
+	char m_unk0x00[0x5c]; // 0x00
+	float m_unk0x5c;      // 0x5c
+	float m_unk0x60;      // 0x60
+	float m_unk0x64;      // 0x64
+	float m_unk0x68;      // 0x68
+	float m_unk0x6c;      // 0x6c
+	char m_unk0x70[0x14]; // 0x70
+	int m_unk0x84;        // 0x84
+	float* m_unk0x88;     // 0x88
+};
+
+// 0x44-byte record of a racer in the table of the global 0x554474 (at +0x140 of the record at +0x64).
+// SIZE 0x44
+struct sHudRacer {
+	int m_key;            // 0x00 matches cObject +0x1e8 of the car
+	char m_unk0x04[0x28]; // 0x04
+	int m_unk0x2c;        // 0x2c
+	char m_unk0x30[0x0c]; // 0x30
+	int m_unk0x3c;        // 0x3c finishing place
+	sHudStats* m_unk0x40; // 0x40
+};
+
+// The game settings global at 0x53e3c0. Not decompiled yet.
+struct sHudSettings {
+	int m_unk0x00;         // 0x00
+	int m_unk0x04;         // 0x04 HUD enabled
+	int m_mode;            // 0x08 game mode (3 = ?, 5 = ?)
+	int m_unk0x0c;         // 0x0c
+	int m_unk0x10;         // 0x10
+	int m_unk0x14;         // 0x14
+	int m_unk0x18;         // 0x18
+};
+extern sHudSettings* g_unk0x53e3c0;
+
+// Pair of ints at +0x1df4 of the global 0x554484, with a method (0x410cb0, adds two counts).
+struct sHudPair {
+	int FUN_00410cb0();
+
+	int m_a; // 0x00
+	int m_b; // 0x04
+};
+
+// The global at 0x554484. Not decompiled yet.
+struct sUnk0x554484 {
+	char m_unk0x00[0x1df4]; // 0x00
+	sHudPair m_unk0x1df4;   // 0x1df4
+};
+extern sUnk0x554484* g_unk0x554484;
+
+// The global at 0x5544b4 (only +0x64 is used here).
+struct sUnk0x5544b4 {
+	char m_unk0x00[0x64]; // 0x00
+	float m_unk0x64;      // 0x64
+};
+extern sUnk0x5544b4* g_unk0x5544b4;
+
+// Time text: a 12-byte string buffer formatted from a time in seconds (0x4c1650, 0x4c16a0).
+// SIZE 0x0c
+struct sHudTimeText {
+	sHudTimeText(float p_time, int p_separator); // 0x4c1650
+	void FUN_004c16a0(float p_time);
+
+	char m_text[0x0c]; // 0x00
+};
+
+// 0x18-byte record returned by the table at +0x244 of the global 0x53e3bc (0x40afc0).
+// SIZE 0x18
+struct sHudRecord {
+	char m_unk0x00[0x14]; // 0x00
+	float m_unk0x14;      // 0x14
+};
+
+struct sHudRecordTable {
+	sHudRecord* FUN_0040afc0(int p_a, int p_b);
+};
+
+// The global at 0x53e3bc (only the record table is used here).
+struct sUnk0x53e3bc {
+	char m_unk0x00[0x244];          // 0x00
+	sHudRecordTable m_unk0x244;     // 0x244
+};
+extern sUnk0x53e3bc* g_unk0x53e3bc;
+
+// The global at 0x554478.
+struct sUnk0x554478 {
+	int FUN_00406980(cObject* p_car);
+};
+extern sUnk0x554478* g_unk0x554478;
+
+// Table of the 2D positions of the HUD elements, at +0x64 of cHudManager (0x42d9c0 builds it).
+struct sHudLayout {
+	sVec2* FUN_0042dd40(int p_index); // 0x42dd40, not in this unit
+
+	char m_unk0x00[0x36c]; // 0x00
+};
+
+// Converts with the FPU's current rounding mode (hand-written fistp, which is why the callers have
+// an ebp frame).
+inline int FUN_inline_FloatToInt(float p_f)
+{
+	int i;
+	__asm fld p_f
+	__asm fistp i
+	return i;
+}
+
+// A float passed through a by-value float parameter of an inlined function.
+inline float FUN_inline_Float(float p_f)
+{
+	return p_f;
+}
+
+// The car object as far as the HUD uses it: slot 0x54 returns a float.
+class cHudCar : public cObject {
+public:
+	virtual int VTable0x50() = 0;
+	virtual float VTable0x54() = 0;
+};
 
 // Bit fields of cObject::m_flags used by the HUD.
 struct sObjectFlags {
@@ -93,14 +227,16 @@ public:
 	void FUN_00431f10();               // 0x431f10
 	void FUN_004321f0();               // 0x4321f0
 	void FUN_00432d90();               // 0x432d90
+	float FUN_00432260(cHudCar* p_car);  // 0x432260
+	float FUN_004322a0(cHudCar* p_car);  // 0x4322a0
 	int FUN_00432e00(int p_a);         // 0x432e00
 
 	int m_unk0x58;              // 0x58 HUD type: 7 = hidden?
 	int m_unk0x5c;              // 0x5c
 	class cHudManager* m_manager; // 0x60
-	cObject* m_unk0x64;         // 0x64 the car this HUD follows
-	int m_unk0x68;              // 0x68
-	cObject* m_unk0x6c;         // 0x6c
+	cHudCar* m_unk0x64;         // 0x64 the car this HUD follows
+	sHudRacer* m_unk0x68;       // 0x68
+	cCamera* m_unk0x6c;         // 0x6c the camera of the car
 	cOverlayText* m_texts[0x11];    // 0x70
 	sOverlaySprite* m_sprites[0x3b]; // 0xb4
 	cHudArrow* m_arrow;         // 0x1a0
@@ -143,7 +279,7 @@ public:
 
 	cHud* m_huds[2];         // 0x58
 	int m_count;             // 0x60
-	char m_unk0x64[0x36c];   // 0x64 layout table of the HUD (FUN_0042dd40 gives the entry)
+	sHudLayout m_layout;     // 0x64
 	void* m_unk0x3d0;        // 0x3d0
 	char m_unk0x3d4[0x20];   // 0x3d4
 };

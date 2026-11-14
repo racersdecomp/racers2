@@ -78,7 +78,7 @@ public:
 	{
 	}
 
-	~cUnk0x5308d0(); // 0x42f3a0 (deleting), emitted in the HUD unit (hud.cpp)
+	~cUnk0x5308d0() {} // inline; its scalar deleting destructor is at 0x42f3a0 (HUD unit)
 
 	void FUN_004aa790();
 
