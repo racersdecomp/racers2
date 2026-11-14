@@ -226,6 +226,32 @@ void cCarBuilder::FUN_00401ee0()
 	m_hasCar = 0;
 }
 
+// FUNCTION: LEGORACERS2 0x401f80
+int cCarBuilder::FUN_00401f80(sVec3* p_out, int p_absolute)
+{
+	cCarBuilderBrick* brick;
+	if (m_hasCar != 0) {
+		brick = m_car[m_carCount - 1];
+	} else {
+		if (m_held < 0) {
+			return 0;
+		}
+
+		brick = m_heldBrick;
+	}
+
+	int id = brick->m_unk0xcc;
+	int rot = brick->m_unk0xd0;
+	int result = m_uniqueBricks->FUN_00405cf0(id, rot, p_out, 0);
+	if (p_absolute != 0 && result != 0) {
+		sVec3* offset = (sVec3*) ((char*) &m_uniqueBricks->m_bricks[id].m_unk0x8c[rot] + 0x1c);
+		sVec3 v = *offset;
+		*p_out += v;
+	}
+
+	return result;
+}
+
 // FUNCTION: LEGORACERS2 0x402050
 int cCarBuilder::FUN_00402050()
 {

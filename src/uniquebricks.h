@@ -60,6 +60,7 @@ public:
 	float FUN_004049a0(int p_id);
 	int FUN_004049e0(int p_id);
 
+	int FUN_00405cf0(int p_brick, int p_rot, sVec3* p_out, int p_flag); // next unit
 	void FUN_00404a40(int p_a); // next unit
 	void FUN_00404e00();        // next unit
 

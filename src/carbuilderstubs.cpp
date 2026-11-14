@@ -32,3 +32,9 @@ void cCarBuilderBrick::FUN_00403f90()
 void FUN_004042a0(cCarBuilderBrick* p_brick)
 {
 }
+
+// STUB: LEGORACERS2 0x405cf0
+int cUniqueBricks::FUN_00405cf0(int p_brick, int p_rot, sVec3* p_out, int p_flag)
+{
+	return 0;
+}
