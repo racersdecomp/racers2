@@ -87,16 +87,22 @@ public:
 	virtual void VTable0x11c(int p_id, int p_frame) = 0;
 };
 
-// Texture handle: id at +4, name at +8 (0x4c0050, 0x4c0070).
+// Texture handle: id at +4, flags at +6 (bit 0 valid, bits 6-13 name hash), name at +8 (0x4bfce0 -
+// 0x4c0070). Probably the concrete class behind cTextureObject (model.h).
 class cTextureItem {
 public:
+	void FUN_004bfce0(char* p_name, short p_a, unsigned char p_flag);
+	int FUN_004bffd0(char* p_name, unsigned int p_hash, int p_b);
 	void FUN_004c0050();
 	int FUN_004c0070(char* p_name);
 
-	int m_unk0x00;    // 0x00
-	short m_id;       // 0x04
-	short m_unk0x06;  // 0x06
-	char m_name[0x40]; // 0x08
+	int m_unk0x00;             // 0x00
+	short m_id;                // 0x04
+	unsigned short m_unk0x06;  // 0x06
+	char m_name[0x84];         // 0x08
+	short m_unk0x8c;           // 0x8c
+	short m_unk0x8e;           // 0x8e
+	unsigned short m_unk0x90;  // 0x90 bit 0: ..., bit 1: cleared on init
 };
 
 // Object with a name at +0x4c and an owner pointer at +0x54 (0x4c04e0, 0x4c0670, 0x4c06a0).

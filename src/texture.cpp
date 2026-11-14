@@ -23,6 +23,30 @@ int FUN_004bffb0(char* p_str)
 	return sum & 0xff;
 }
 
+// FUNCTION: LEGORACERS2 0x4bfce0
+void cTextureItem::FUN_004bfce0(char* p_name, short p_a, unsigned char p_flag)
+{
+	unsigned char hash;
+	m_unk0x90 = (short) (char) (p_flag & 1) | (m_unk0x90 & 0xfffe);
+	strcpy(m_name, p_name);
+	m_unk0x90 &= 0xfffd;
+	m_unk0x8c = p_a;
+	m_unk0x8e = 0;
+	hash = FUN_004bffb0(m_name);
+	m_unk0x06 = (hash << 6) | (m_unk0x06 & 0xc03f);
+}
+
+// FUNCTION: LEGORACERS2 0x4bffd0
+int cTextureItem::FUN_004bffd0(char* p_name, unsigned int p_hash, int p_b)
+{
+	if ((m_unk0x06 & 1) != 0 && (m_unk0x90 & 1) != 0 && ((m_unk0x06 & 0x3fc0) >> 6) == p_hash) {
+		if (strcmp(m_name, p_name) == 0 && m_unk0x8c == p_b) {
+			return 1;
+		}
+	}
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4c0050
 void cTextureItem::FUN_004c0050()
 {
