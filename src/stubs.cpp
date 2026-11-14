@@ -6,6 +6,7 @@
 // vtables, and many of the original slots point at shared trivial functions (0x4038d0 ...).
 
 #include "app.h"
+#include "collision.h"
 #include "factoryrefs.h"
 #include "file.h"
 #include "generalstatic.h"
@@ -209,8 +210,14 @@ cLocalisation* g_unk0x679b70;
 // GLOBAL: LEGORACERS2 0x679b74
 cUnk0x679b74* g_unk0x679b74;
 
+// GLOBAL: LEGORACERS2 0x679e30
+sUnk0x679e30* g_unk0x679e30;
+
 // GLOBAL: LEGORACERS2 0x679e34
-cApp* g_unk0x679e34;
+cUnk0x535fa0* g_unk0x679e34;
+
+// GLOBAL: LEGORACERS2 0x679e38
+cUnk0x679e38* g_unk0x679e38;
 
 // GLOBAL: LEGORACERS2 0x679ef0
 sUnk0x679ef0* g_unk0x679ef0;
@@ -228,6 +235,12 @@ HINSTANCE g_unk0x67a4a8;
 cTypeId::cTypeId(int p_category)
 {
 	m_id = p_category << 8;
+}
+
+// STUB: LEGORACERS2 0x4047a0
+int cUnk0x535fa0::FUN_004047a0(sUnk0x4f4eb0* p_object)
+{
+	return 0;
 }
 
 // STUB: LEGORACERS2 0x409190
@@ -511,6 +524,56 @@ int cUnk0x679b74::FUN_004c5110(const wchar_t* p_text, int* p_length, wchar_t** p
 	return 0;
 }
 
+// STUB: LEGORACERS2 0x4d78b0
+cUnk0x4d7bc0::cUnk0x4d7bc0(cUnk0x505300* p_box)
+{
+}
+
+// STUB: LEGORACERS2 0x4d7910
+void cUnk0x4fa8f0::FUN_004d7910(cUnk0x505300* p_box)
+{
+}
+
+// STUB: LEGORACERS2 0x4d7bc0
+cUnk0x4d7bc0::~cUnk0x4d7bc0()
+{
+}
+
+// STUB: LEGORACERS2 0x4d7be0
+cUnk0x4d7bc0::cUnk0x4d7bc0(int p_source)
+{
+}
+
+// STUB: LEGORACERS2 0x4d7eb0
+cUnk0x4d7eb0::cUnk0x4d7eb0(int p_model, cUnk0x54* p_owner)
+{
+}
+
+// STUB: LEGORACERS2 0x4d7fa0
+cUnk0x4d7eb0::~cUnk0x4d7eb0()
+{
+}
+
+// STUB: LEGORACERS2 0x4d7ff0
+void cUnk0x4d7eb0::FUN_004d7ff0(int p_a, int p_b, int* p_c)
+{
+}
+
+// STUB: LEGORACERS2 0x4d8110
+void cUnk0x4d7eb0::FUN_004d8110()
+{
+}
+
+// STUB: LEGORACERS2 0x4d8150
+void cUnk0x4d7eb0::FUN_004d8150()
+{
+}
+
+// STUB: LEGORACERS2 0x4d8300
+void cUnk0x4d7eb0::FUN_004d8300(int p_a, int p_b, int p_c)
+{
+}
+
 // STUB: LEGORACERS2 0x4e1c80
 int cMaterialList::FUN_004e1c80(int p_type)
 {
@@ -564,49 +627,144 @@ void* FUN_004e7b90(unsigned int p_size, unsigned int p_align)
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4f4cc0
-int cUnk0x679e34View::FUN_004f4cc0(int p_a)
+// STUB: LEGORACERS2 0x4fa8f0
+int cUnk0x4fa8f0::FUN_004fa8f0(cUnk0x4fa8f0* p_base)
 {
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4f4cf0
-int cUnk0x679e34View::FUN_004f4cf0(int p_a, cUnk0x54* p_b)
+// STUB: LEGORACERS2 0x4fab00
+void cUnk0x4d7bc0::FUN_004fab00(cUnk0x4fa8f0* p_buffer, int* p_offset, int p_size)
+{
+}
+
+// STUB: LEGORACERS2 0x4fb550
+cUnk0x4fb610::cUnk0x4fb610(const sVec3* p_a, const sVec3* p_b)
+{
+}
+
+// STUB: LEGORACERS2 0x4fb610
+cUnk0x4fb610::cUnk0x4fb610(const sVec3* p_centre, float p_radius)
+{
+}
+
+// STUB: LEGORACERS2 0x4fb680
+cUnk0x4fb610::~cUnk0x4fb610()
+{
+}
+
+// STUB: LEGORACERS2 0x505300
+cUnk0x505300::cUnk0x505300()
+{
+}
+
+// STUB: LEGORACERS2 0x506e60
+void cUnk0x505300::FUN_00506e60(int p_a, int p_b, int p_c, int p_d)
+{
+}
+
+// STUB: LEGORACERS2 0x5073a0
+cUnk0x5073a0::cUnk0x5073a0(int p_count)
+{
+}
+
+// STUB: LEGORACERS2 0x5075a0
+cUnk0x537528::cUnk0x537528(cUnk0x5073a0* p_pool, int p_compare)
+{
+}
+
+// STUB: LEGORACERS2 0x5075e0
+int cUnk0x537528::FUN_005075e0(void* p_item)
 {
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4f4d30
-int cUnk0x679e34View::FUN_004f4d30(int p_a)
+// STUB: LEGORACERS2 0x507670
+void cUnk0x537528::VTable0x04()
+{
+}
+
+// STUB: LEGORACERS2 0x507720
+void cUnk0x537528::FUN_00507720(void* p_item)
+{
+}
+
+// STUB: LEGORACERS2 0x507770
+int cUnk0x537528::FUN_00507770(int p_node)
 {
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4f4dc0
-int cUnk0x679e34View::FUN_004f4dc0(int* p_a)
+// STUB: LEGORACERS2 0x507780
+int* cUnk0x537528::FUN_00507780(void* p_item)
 {
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4f4df0
-int cUnk0x679e34View::FUN_004f4df0(int p_a)
+// STUB: LEGORACERS2 0x507ca0
+void cUnk0x507ca0::FUN_00507ca0(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x507d10
+cUnk0x507d10::cUnk0x507d10(int p_count, cUnk0x5073a0* p_pool, cUnk0x537084* p_list)
+{
+}
+
+// STUB: LEGORACERS2 0x507d60
+void cUnk0x507d10::FUN_00507d60()
+{
+}
+
+// STUB: LEGORACERS2 0x507e10
+int cUnk0x507d10::FUN_00507e10(cUnk0x4fb610* p_volume, int p_a)
 {
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4f4e00
-void cUnk0x679e34View::FUN_004f4e00(int p_a)
-{
-}
-
-// STUB: LEGORACERS2 0x4f4e10
-int cUnk0x679e34View::FUN_004f4e10(int p_a)
+// STUB: LEGORACERS2 0x507e60
+int cUnk0x507d10::FUN_00507e60(cUnk0x4fb610* p_volume, sVec3* p_start, sVec3* p_dir, sUnk0x4f53e0* p_result)
 {
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4f4ff0
-int cUnk0x679e34View::FUN_004f4ff0(int p_a, int p_b, int p_c, int p_d, int p_e)
+// STUB: LEGORACERS2 0x508330
+void cUnk0x507d10::FUN_00508330(cUnk0x4fb610* p_item)
+{
+}
+
+// STUB: LEGORACERS2 0x5083e0
+void cUnk0x507ca0::FUN_005083e0(cUnk0x4fb610* p_item)
+{
+}
+
+// STUB: LEGORACERS2 0x508690
+cUnk0x508690::cUnk0x508690(int p_a, sVec3* p_b, float p_c, int p_d, cUnk0x5073a0* p_pool)
+{
+}
+
+// STUB: LEGORACERS2 0x508740
+void cUnk0x508690::FUN_00508740(cUnk0x4fb610* p_item)
+{
+}
+
+// STUB: LEGORACERS2 0x508840
+void cUnk0x508690::FUN_00508840(cUnk0x4fb610* p_item)
+{
+}
+
+// STUB: LEGORACERS2 0x508890
+void cUnk0x508690::FUN_00508890(cUnk0x4fb610* p_item)
+{
+}
+
+// STUB: LEGORACERS2 0x5088b0
+void cUnk0x508690::FUN_005088b0(cUnk0x507d10* p_other)
+{
+}
+
+// STUB: LEGORACERS2 0x5088f0
+int cUnk0x508690::FUN_005088f0(cUnk0x4fb610* p_volume, sVec3* p_start, sVec3* p_dir, sUnk0x4f53e0* p_result)
 {
 	return 0;
 }
@@ -659,6 +817,9 @@ void cUnk0x4af2f0::VTable0x34() {}
 void cUnk0x4af2f0::VTable0x38() {}
 void cUnk0x4af2f0::VTable0x3c() {}
 void cUnk0x4af2f0::VTable0x40(cObject* p_object) {}
+
+void cUnk0x507ca0::VTable0x00() {}
+void cUnk0x507ca0::VTable0x04(int p_a) {}
 
 void cObject::VTable0x08() {}
 void cObject::VTable0x0c() {}

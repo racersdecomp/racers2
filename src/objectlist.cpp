@@ -1,5 +1,6 @@
 #include "objectlist.h"
 
+#include "collision.h"
 #include "memmanager.h"
 
 // GLOBAL: LEGORACERS2 0x578b68

@@ -189,7 +189,8 @@ extern unsigned int g_unk0x579140;
 extern float g_unk0x5790d0; // frame time
 extern int g_unk0x679fe0;
 extern cUnk0x54a330* g_unk0x54a330;
-extern cApp* g_unk0x679e34;
+class cUnk0x535fa0;
+extern cUnk0x535fa0* g_unk0x679e34; // the collision interface (collision.h)
 extern cUnk0x549dfc* g_unk0x549dfc;
 extern cUnk0x679f88 g_unk0x679f88;
 

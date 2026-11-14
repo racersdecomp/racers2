@@ -1,0 +1,193 @@
+#include "maths.h"
+#include "collision.h"
+
+#include "memmanager.h"
+
+// Compilation unit 0x4f4c30 - 0x4f50c0. 0x4f4c30 (jmp thunk) / 0x4f4c40: compiler-generated
+// dynamic initialiser of this unit's copy of g_twoPi (0x6e4e70), from maths.h. Not annotated.
+// The virtual functions are not in slot order: slots 6, 5, 4 come first, then the non-virtual
+// methods, then slots 1, 2, 3 and 7.
+
+// FUNCTION: LEGORACERS2 0x4f4c50
+void cUnk0x535fa0::VTable0x18()
+{
+	sUnk0x537528Node* node = g_unk0x679e38->m_unk0x08->m_head;
+	while (node) {
+		sUnk0x537528Node* next = node->m_next;
+		((sUnk0x4f4c50*) node->m_data)->m_body->FUN_004d8110();
+		node = next;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4f4c80
+void cUnk0x535fa0::VTable0x14(cUnk0x4d7eb0* p_body, int p_a, int p_b, int p_c)
+{
+	if (p_body) {
+		p_body->FUN_004d8300(p_a, p_b, p_c);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4f4ca0
+void cUnk0x535fa0::VTable0x10(cUnk0x4d7eb0* p_body, int p_a, int p_b, int p_c)
+{
+	if (p_body) {
+		p_body->FUN_004d7ff0(p_a, p_b, &p_c);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4f4cc0
+cUnk0x4fa8f0* cUnk0x535fa0::FUN_004f4cc0(cUnk0x4fa8f0* p_buffer)
+{
+	if (!p_buffer) {
+		return 0;
+	}
+
+	return p_buffer->FUN_004fa8f0(p_buffer) ? p_buffer : 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4f4cf0
+cUnk0x4d7eb0* cUnk0x535fa0::FUN_004f4cf0(int p_model, cUnk0x54* p_owner)
+{
+	if (p_model) {
+		return new cUnk0x4d7eb0(p_model, p_owner);
+	}
+
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4f4d30
+cUnk0x4fa8f0* cUnk0x535fa0::FUN_004f4d30(int p_source)
+{
+	if (!p_source) {
+		return 0;
+	}
+
+	cUnk0x4fa8f0* buffer = (cUnk0x4fa8f0*) cMemManager::GetInstance()->Alloc(0x1894, "Creating a new terrain.");
+	cUnk0x4d7bc0* builder = new cUnk0x4d7bc0(p_source);
+	int offset = 0;
+	builder->FUN_004fab00(buffer, &offset, 0x1894);
+	buffer->FUN_004fa8f0(buffer);
+	delete builder;
+	return buffer;
+}
+
+// FUNCTION: LEGORACERS2 0x4f4dc0
+int cUnk0x535fa0::FUN_004f4dc0(cUnk0x4d7eb0** p_body)
+{
+	delete *p_body;
+	*p_body = 0;
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4f4df0
+void cUnk0x535fa0::FUN_004f4df0(cUnk0x4d7eb0* p_body)
+{
+	if (p_body) {
+		p_body->FUN_004d8110();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4f4e00
+void cUnk0x535fa0::FUN_004f4e00(cUnk0x4d7eb0* p_body)
+{
+	if (p_body) {
+		p_body->FUN_004d8150();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4f4e10
+int cUnk0x535fa0::FUN_004f4e10(cUnk0x4fa8f0** p_buffer)
+{
+	if (*p_buffer) {
+		cMemManager* mm = cMemManager::GetInstance();
+		mm->Free(*p_buffer);
+	}
+
+	*p_buffer = 0;
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4f4e40
+int cUnk0x535fa0::VTable0x04(sUnk0x679e30** p_out)
+{
+	g_unk0x679e38->FUN_004f5370();
+	*p_out = g_unk0x679e30;
+	return g_unk0x679e30->m_unk0x4c00;
+}
+
+// FUNCTION: LEGORACERS2 0x4f4e70
+int cUnk0x535fa0::VTable0x08(sVec3* p_centre, float p_radius, int p_a)
+{
+	return g_unk0x679e38->FUN_004f53a0(p_centre, p_radius, p_a);
+}
+
+// FUNCTION: LEGORACERS2 0x4f4e90
+int cUnk0x535fa0::VTable0x0c(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result)
+{
+	return g_unk0x679e38->FUN_004f53e0(p_start, p_end, p_result);
+}
+
+// p_v += p_dir * p_scale
+inline void FUN_inline_AddScaled(sVec3* p_v, const sVec3* p_dir, float p_scale)
+{
+	p_v->m_x += p_scale * p_dir->m_x;
+	p_v->m_y += p_scale * p_dir->m_y;
+	p_v->m_z += p_scale * p_dir->m_z;
+}
+
+// Moves p_object back along p_dir in halving steps (starting at 0.1) and returns the distance.
+// The position is restored before returning.
+// FUNCTION: LEGORACERS2 0x4f4eb0
+float cUnk0x535fa0::VTable0x1c(sUnk0x4f4eb0* p_object, sVec3* p_dir, float p_epsilon)
+{
+	if (!p_object) {
+		return 0.0f;
+	}
+
+	if (p_epsilon < 0.0001f) {
+		p_epsilon = 0.0001f;
+	}
+
+	sVec3* pos = &p_object->m_pos;
+	float distance = 0.0f;
+	float step = 0.1f;
+	sVec3 saved = *pos;
+
+	while (step >= p_epsilon) {
+		if (!FUN_004047a0(p_object)) {
+			do {
+				distance += step;
+				FUN_inline_AddScaled(pos, p_dir, -step);
+			} while (!FUN_004047a0(p_object));
+		}
+
+		distance -= step;
+		FUN_inline_AddScaled(pos, p_dir, -step);
+		step *= 0.5f;
+	}
+
+	*pos = saved;
+	return distance;
+}
+
+// FUNCTION: LEGORACERS2 0x4f4ff0
+void cUnk0x535fa0::FUN_004f4ff0(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_c, int p_d)
+{
+	cUnk0x505300 box;
+	box.FUN_00506e60(p_a, p_b, p_c, p_d);
+
+	if (!*p_shell) {
+		cUnk0x4fa8f0* buffer =
+			(cUnk0x4fa8f0*) cMemManager::GetInstance()->Alloc(0x8c, "Creating a new Bounding box shell.");
+		cUnk0x4d7bc0* builder = new cUnk0x4d7bc0(&box);
+		*(cUnk0x4d7bc0**) p_shell = builder;
+		p_d = 0;
+		builder->FUN_004fab00(buffer, &p_d, 0x8c);
+		buffer->FUN_004fa8f0(buffer);
+		delete *(cUnk0x4d7bc0**) p_shell;
+		*p_shell = buffer;
+	}
+	else {
+		(*p_shell)->FUN_004d7910(&box);
+	}
+}
