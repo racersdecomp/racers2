@@ -71,6 +71,7 @@ public:
 // slot 0x30 is defined in this unit; most of the game's mobile classes derive from it.
 // SIZE 0x18c
 // VTABLE: LEGORACERS2 0x5308d0 cObject
+// VTABLE: LEGORACERS2 0x530880 cMobileBody
 class cUnk0x5308d0 : public cGeneralMobile {
 public:
 	cUnk0x5308d0(cTypeId p_type, sGeneralMobileDesc* p_desc)
@@ -78,6 +79,7 @@ public:
 	{
 	}
 
+	~cUnk0x5308d0(); // 0x440980 (emitted in the cLegoCar unit)
 	void FUN_004aa790();
 
 	float m_unk0x180; // 0x180 fade

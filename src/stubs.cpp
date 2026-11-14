@@ -1385,3 +1385,6 @@ int cObject::VTable0x18(float p_time)
 	return 0;
 }
 
+
+// Engine constant at 0x530928 (12.0f), used by car.cpp and the cLegoCar unit.
+float g_unk0x530928 = 12.0f;
