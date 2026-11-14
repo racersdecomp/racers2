@@ -135,7 +135,7 @@ public:
 	virtual void VTable0x30();
 	virtual void VTable0x34();
 	virtual void VTable0x38();
-	virtual void VTable0x3c();
+	virtual void VTable0x3c(void* p_sound);
 	virtual void VTable0x40(cObject* p_object);
 };
 

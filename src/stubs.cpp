@@ -13,6 +13,7 @@
 #include "objectlist.h"
 #include "renderstate.h"
 #include "stubs.h"
+#include "weaponpickup.h"
 
 #include <streams.h>
 
@@ -546,7 +547,7 @@ void cUnk0x4af2f0::VTable0x2c() {}
 void cUnk0x4af2f0::VTable0x30() {}
 void cUnk0x4af2f0::VTable0x34() {}
 void cUnk0x4af2f0::VTable0x38() {}
-void cUnk0x4af2f0::VTable0x3c() {}
+void cUnk0x4af2f0::VTable0x3c(void*) {}
 void cUnk0x4af2f0::VTable0x40(cObject* p_object) {}
 
 void cUnk0x4b2960::VTable0x00() {}
@@ -619,6 +620,24 @@ void cRendererView::FUN_004c1050(int p_handle)
 
 // STUB: LEGORACERS2 0x4c0b70
 int cRendererView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b9830
+void FUN_004b9830(int p_a)
+{
+}
+
+cUnk0x5544a4* g_unk0x5544a4;
+
+// STUB: LEGORACERS2 0x4911e0
+void cUnk0x5544a4::FUN_004911e0(cObject* p_object)
+{
+}
+
+// STUB: LEGORACERS2 0x4aa540
+int cObject::FUN_004aa540()
 {
 	return 0;
 }
