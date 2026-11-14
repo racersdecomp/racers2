@@ -8,7 +8,18 @@
 // initialiser pairs of the globals below (compiler-generated, not annotated).
 
 // The shared random float in [0, 1): the mantissa bits of a float in [1, 2) minus one.
-static inline float FUN_inline_Random()
+static inline float FUN_inline_RandomB()
+{
+	cRandomFloat* r = &FUN_004b99b0()->m_float1;
+	unsigned int seed = r->m_mul * r->m_seed + r->m_add;
+	r->m_seed = seed;
+	unsigned int bits = r->m_mask & seed;
+	bits |= *(unsigned int*) &r->m_scale;
+	return *(float*) &bits - 1.0f;
+}
+
+// The same with the multiplication operands the other way round.
+static inline float FUN_inline_RandomA()
 {
 	cRandomFloat* r = &FUN_004b99b0()->m_float1;
 	unsigned int seed = r->m_seed * r->m_mul + r->m_add;
@@ -181,27 +192,19 @@ void cCameraRig::FUN_0047c3d0(float p_dt)
 			if (state == 8) {
 				if (st > m_nextTime) {
 					m_toggle = m_toggle == 0;
-					int v = 1;
-
-					if (FUN_inline_Random() >= 0.65f) {
-						v = 6;
-					}
+					int v = FUN_inline_RandomB() < 0.65f ? 1 : 6;
 
 					m_unk0x08->FUN_0044f650(m_toggle * v);
 
 					if (m_toggle) {
-						m_nextTime = FUN_inline_Random() * 0.2f + m_nextTime + 0.1f;
+						m_nextTime = FUN_inline_RandomA() * 0.2f + m_nextTime + 0.1f;
 					} else {
-						m_nextTime = FUN_inline_Random() * 0.2f + m_nextTime + 0.05f;
+						m_nextTime = FUN_inline_RandomB() * 0.2f + m_nextTime + 0.05f;
 					}
 				}
 			} else if (state == 9 && st > m_nextTime) {
 				m_toggle = m_toggle == 0;
-				int v = 1;
-
-				if (FUN_inline_Random() >= 0.65f) {
-					v = 4;
-				}
+				int v = FUN_inline_RandomA() < 0.65f ? 1 : 4;
 
 				if (m_toggle) {
 					v = 2;
@@ -212,9 +215,9 @@ void cCameraRig::FUN_0047c3d0(float p_dt)
 				m_unk0x08->FUN_0044f650(v);
 
 				if (m_toggle) {
-					m_nextTime = FUN_inline_Random() * 0.2f + m_nextTime + 0.1f;
+					m_nextTime = FUN_inline_RandomA() * 0.2f + m_nextTime + 0.1f;
 				} else {
-					m_nextTime = FUN_inline_Random() * 0.2f + m_nextTime + 0.05f;
+					m_nextTime = FUN_inline_RandomB() * 0.2f + m_nextTime + 0.05f;
 				}
 			}
 		} else {
@@ -272,7 +275,7 @@ void cCameraRig::FUN_0047c870(int p_state, float p_length)
 
 	if (p_state == 8 || p_state == 9) {
 		m_toggle = 0;
-		m_nextTime = FUN_inline_Random() * 0.2f + 0.1f;
+		m_nextTime = FUN_inline_RandomA() * 0.2f + 0.1f;
 		m_unk0x08->FUN_0044f650(0);
 		return;
 	}
