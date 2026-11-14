@@ -87,25 +87,31 @@ public:
 		m_rot.FUN_004a5310();
 		m_matrix.FUN_004a4d30(&m_rot);
 	}
-	~cUnk0x54() {}
-
-	virtual int VTable0x00(int);
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c();
-	virtual void VTable0x40();
+	// Slot order from the vtables at 0x531c3c (cUnk0x54) and 0x52f318 / 0x53529c. The inline
+	// bodies are the trivial functions the original linker folded (0x4038d0 - 0x403960).
+	virtual int VTable0x00(int) { return 0; }        // 0x00: 0x403900
+	virtual int VTable0x04() { return 0; }           // 0x04: 0x403910
+	virtual int VTable0x08() { return 1; }           // 0x08: 0x403920
+	virtual void VTable0x0c();                       // 0x0c: 0x4a6460
+	virtual void VTable0x10(int) {}                  // 0x10: 0x403930
+	// FUNCTION: LEGORACERS2 0x403940
+	virtual sVec3* VTable0x14() { return &m_pos; }   // 0x14: 0x403940
+	// FUNCTION: LEGORACERS2 0x403950
+	virtual sMatrix33* VTable0x18() { return &m_matrix; } // 0x18: 0x403950
+	// FUNCTION: LEGORACERS2 0x403960
+	virtual sQuat* VTable0x1c() { return &m_rot; }   // 0x1c: 0x403960
+	virtual void VTable0x20(const sVec3* p_pos);     // 0x20: 0x4a63b0
+	virtual void VTable0x24();                       // 0x24: 0x4a63f0
+	virtual int VTable0x28() { return 0; }           // 0x28: 0x403910
+	virtual int VTable0x2c() { return 0; }           // 0x2c: 0x403910
+	virtual int VTable0x30() { return 0; }           // 0x30: 0x403910
+	virtual int VTable0x34(int) { return 0; }        // 0x34: 0x403900
+	virtual void VTable0x38(int) {}                  // 0x38: 0x403930
+	virtual void VTable0x3c(int, int) {}             // 0x3c: 0x4038e0
+	virtual void VTable0x40() {}                     // 0x40: 0x4038d0
+	virtual int VTable0x44(int, int) { return 0; }   // 0x44: 0x4038f0
+	virtual ~cUnk0x54() {}                           // 0x48: 0x451600 (scalar deleting)
+	virtual void VTable0x4c() {}                     // 0x4c: 0x4038d0
 
 	void FUN_004a6bb0(cUnk0x54* p_other, int p_flag);
 	void FUN_004a6c30(int p_flag);

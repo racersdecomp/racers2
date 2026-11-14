@@ -1,0 +1,115 @@
+#include "carbuildercollision.h"
+
+#include "file.h"
+#include "maths.h"
+#include "memmanager.h"
+#include "stubs.h"
+#include "uniquebricks.h"
+
+#include <string.h>
+
+// 0x403450 / 0x403460: the maths.h 2 pi initialiser of this unit (g_twoPi copy at 0x5538b4).
+// 0x403470 / 0x403480: the dynamic initialiser of g_unk0x553890 (not annotated).
+
+inline sMatrix33 FUN_inline_Identity()
+{
+	sMatrix33 m;
+	m.m_m[0][0] = 1.0f;
+	m.m_m[0][1] = 0.0f;
+	m.m_m[0][2] = 0.0f;
+	m.m_m[1][0] = 0.0f;
+	m.m_m[1][1] = 1.0f;
+	m.m_m[1][2] = 0.0f;
+	m.m_m[2][0] = 0.0f;
+	m.m_m[2][1] = 0.0f;
+	m.m_m[2][2] = 1.0f;
+	return m;
+}
+
+// Identity matrix; nothing reads it.
+// GLOBAL: LEGORACERS2 0x553890
+sMatrix33 g_unk0x553890 = FUN_inline_Identity();
+
+// FUNCTION: LEGORACERS2 0x4034e0
+cCarBuilderCollision::cCarBuilderCollision(cUniqueBricks* p_bricks)
+{
+	m_bricks = p_bricks;
+	m_buffer = (char*) cMemManager::GetInstance()->Alloc(140000, "Memory for storing car builder collision data ");
+}
+
+// FUNCTION: LEGORACERS2 0x403510
+cCarBuilderCollision::~cCarBuilderCollision()
+{
+	cMemManager* mm = cMemManager::GetInstance();
+	mm->Free(m_buffer);
+}
+
+// Rotates a cell position by p_rot quarter turns about the vertical axis inside a brick of size p_size.
+// FUNCTION: LEGORACERS2 0x403530
+void cCarBuilderCollision::FUN_00403530(sBrickCell* p_size, sBrickCell* p_out, sBrickCell* p_in, int p_rot)
+{
+	switch (p_rot) {
+	case 1:
+		p_out->m_x = p_in->m_z;
+		p_out->m_y = p_in->m_y;
+		p_out->m_z = p_size->m_z - p_in->m_x - 1;
+		return;
+	case 2:
+		p_out->m_x = p_size->m_x - p_in->m_x - 1;
+		p_out->m_y = p_in->m_y;
+		p_out->m_z = p_size->m_z - p_in->m_z - 1;
+		return;
+	case 3:
+		p_out->m_x = p_size->m_x - p_in->m_z - 1;
+		p_out->m_y = p_in->m_y;
+		p_out->m_z = p_in->m_x;
+		return;
+	default:
+		*p_out = *p_in;
+	}
+}
+
+// Loads the .BCD file of every brick that is in use.
+// FUNCTION: LEGORACERS2 0x4035d0
+void cCarBuilderCollision::FUN_004035d0()
+{
+	char* buffer = m_buffer;
+	m_count = m_bricks->m_count;
+
+	for (int i = 0; i < m_count; i++) {
+		if (!m_bricks->FUN_004048e0(i)) {
+			m_headers[i] = 0;
+			m_cells[i] = 0;
+		}
+		else {
+			m_headers[i] = (sBrickCollisionHeader*) buffer;
+			m_cells[i] = (unsigned char*) buffer + sizeof(sBrickCollisionHeader);
+
+			int category;
+			sFileName name = *m_bricks->FUN_00404830(i, &category);
+			strcpy(name.FUN_004a23c0(), "BCD");
+
+			cFile file(name.m_name, 0, 0);
+			int size = file.FUN_004a22c0();
+			file.FUN_004a2290(m_headers[i], size, 1);
+			file.FUN_004a22b0();
+			buffer += size;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4036d0
+unsigned char* cCarBuilderCollision::FUN_004036d0(int p_brick, int p_rot, sBrickCell* p_cell)
+{
+	sBrickCell size;
+	size = m_headers[p_brick]->m_size;
+	sBrickCell cell;
+	FUN_00403530(&size, &cell, p_cell, 4 - p_rot);
+	return m_cells[p_brick] + (cell.m_y * size.m_z + cell.m_z) * size.m_x + cell.m_x;
+}
+
+// FUNCTION: LEGORACERS2 0x403770
+unsigned char cCarBuilderCollision::FUN_00403770(int p_brick, int p_rot, sBrickCell* p_cell)
+{
+	return *FUN_004036d0(p_brick, p_rot, p_cell);
+}

@@ -1,0 +1,50 @@
+#ifndef CARBUILDERCOLLISION_H
+#define CARBUILDERCOLLISION_H
+
+class cUniqueBricks;
+
+// Size of a brick in collision cells. Only three bytes are used, but it is copied as a dword.
+// SIZE 0x04
+struct sBrickCell {
+	sBrickCell()
+	{
+		m_x = 0;
+		m_y = 0;
+		m_z = 0;
+	}
+
+	unsigned char m_x; // 0x00
+	unsigned char m_y; // 0x01
+	unsigned char m_z; // 0x02
+	unsigned char m_pad; // 0x03
+};
+
+// Header of a brick's collision file (<model>.BCD); the cells follow it.
+// SIZE 0x0c
+struct sBrickCollisionHeader {
+	int m_unk0x00;     // 0x00
+	int m_unk0x04;     // 0x04
+	sBrickCell m_size; // 0x08
+};
+
+// Collision data of every brick of a cUniqueBricks list, read from the bricks' .BCD files into one
+// buffer ("Memory for storing car builder collision data"). The name is a guess.
+// SIZE 0x100c
+class cCarBuilderCollision {
+public:
+	cCarBuilderCollision(cUniqueBricks* p_bricks);
+	~cCarBuilderCollision();
+
+	static void FUN_00403530(sBrickCell* p_size, sBrickCell* p_out, sBrickCell* p_in, int p_rot);
+	void FUN_004035d0();
+	unsigned char* FUN_004036d0(int p_brick, int p_rot, sBrickCell* p_cell);
+	unsigned char FUN_00403770(int p_brick, int p_rot, sBrickCell* p_cell);
+
+	cUniqueBricks* m_bricks;                  // 0x00
+	char* m_buffer;                           // 0x04
+	int m_count;                              // 0x08
+	sBrickCollisionHeader* m_headers[0x200];  // 0x0c
+	unsigned char* m_cells[0x200];            // 0x80c
+};
+
+#endif // CARBUILDERCOLLISION_H

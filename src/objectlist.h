@@ -44,7 +44,8 @@ public:
 	virtual int VTable0x24() { return 0; }
 	virtual void VTable0x28() {}
 	virtual void VTable0x2c() {}
-	virtual void VTable0x30(); // 0x4aa790 (objectrender.cpp): draw the model instance
+	virtual void FUN_004aa790(); // vtable+0x30 (objectrender.cpp): draw the model instance; named after
+	                             // its address because cUnk0x54 has an int VTable0x30
 	virtual void VTable0x34(int) {}
 	virtual int VTable0x38() { return 0; }
 	virtual void VTable0x3c(int, int) {}

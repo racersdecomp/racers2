@@ -78,7 +78,7 @@ public:
 	{
 	}
 
-	void VTable0x30();
+	void FUN_004aa790();
 
 	float m_unk0x180; // 0x180 fade
 	int m_unk0x184;   // 0x184

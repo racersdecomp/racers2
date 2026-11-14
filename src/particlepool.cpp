@@ -57,7 +57,7 @@ int cUnk0x67a318::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4bd3f0
-void cUnk0x67a318::VTable0x30()
+void cUnk0x67a318::FUN_004aa790()
 {
 	cUnk0x549dfcParticleView* renderer = (cUnk0x549dfcParticleView*) g_unk0x549dfc;
 	renderer->VTable0x124(0);

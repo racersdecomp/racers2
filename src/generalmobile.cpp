@@ -68,7 +68,7 @@ void cGeneralMobile::VTable0x4c(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4bcf60
-void cUnk0x5308d0::VTable0x30()
+void cUnk0x5308d0::FUN_004aa790()
 {
 	if (m_unk0x48 && (m_unk0x184 || g_unk0x679ef0 == m_unk0x188)) {
 		if (FUN_004aa540() == 1) {

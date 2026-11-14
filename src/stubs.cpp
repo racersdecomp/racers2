@@ -19,6 +19,8 @@
 #include "generalstatic.h"
 #include "hullmodel.h"
 #include "camera.h"
+#include "carbuilderbrick.h"
+#include "uniquebricks.h"
 #include "screenshot.h"
 #include "inputtail.h"
 #include "localisation.h"
@@ -362,10 +364,41 @@ cTypeId::cTypeId(int p_category)
 	m_id = p_category << 8;
 }
 
+// STUB: LEGORACERS2 0x4037b0
+void cCarBuilderBrick::FUN_004037b0(int p_a, int p_b, cModel* p_model)
+{
+}
+
+// STUB: LEGORACERS2 0x4037e0
+cModel* cCarBuilderBrick::FUN_004037e0()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4037f0
+void cCarBuilderBrick::FUN_004037f0(const sVec3* p_delta)
+{
+}
+
+// STUB: LEGORACERS2 0x403850
+void cCarBuilderBrick::FUN_00403850(const sVec3* p_pos)
+{
+}
+
 // STUB: LEGORACERS2 0x4047a0
 int cUnk0x535fa0::FUN_004047a0(sUnk0x4f4eb0* p_object)
 {
 	return 0;
+}
+
+// STUB: LEGORACERS2 0x404a40
+void cUniqueBricks::FUN_00404a40(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x404e00
+void cUniqueBricks::FUN_00404e00()
+{
 }
 
 // STUB: LEGORACERS2 0x409190
@@ -1247,26 +1280,9 @@ int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
 
 // Placeholder virtual functions (unannotated, see above).
 
-int cUnk0x54::VTable0x00(int)
-{
-	return 0;
-}
-void cUnk0x54::VTable0x04() {}
-void cUnk0x54::VTable0x08() {}
 void cUnk0x54::VTable0x0c() {}
-void cUnk0x54::VTable0x10() {}
-void cUnk0x54::VTable0x14() {}
-void cUnk0x54::VTable0x18() {}
-void cUnk0x54::VTable0x1c() {}
-void cUnk0x54::VTable0x20() {}
+void cUnk0x54::VTable0x20(const sVec3* p_pos) {}
 void cUnk0x54::VTable0x24() {}
-void cUnk0x54::VTable0x28() {}
-void cUnk0x54::VTable0x2c() {}
-void cUnk0x54::VTable0x30() {}
-void cUnk0x54::VTable0x34() {}
-void cUnk0x54::VTable0x38() {}
-void cUnk0x54::VTable0x3c() {}
-void cUnk0x54::VTable0x40() {}
 
 // cLR2App slots whose functions (0x479030, 0x486a70) are shared with other classes.
 void cLR2App::VTable0x44() {}

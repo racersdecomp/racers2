@@ -130,7 +130,7 @@ int sCameraFrustum::FUN_004aa730(const sVec3* p_pos, float p_radius)
 }
 
 // FUNCTION: LEGORACERS2 0x4aa790
-void cObject::VTable0x30()
+void cObject::FUN_004aa790()
 {
 	if (m_unk0x48 && FUN_004aa540()) {
 		m_unk0x48->FUN_004a9bd0();
