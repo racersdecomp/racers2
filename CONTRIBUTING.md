@@ -79,3 +79,38 @@ code nobody has decompiled yet. When several workers are active at once:
   `notes/module_map.txt` summarises what lives in each 16 KB block of the exe.
 - Layout of the exe: 0x401000-0x49a000 is game code, 0x49a000-0x519e90 is the engine, and everything
   from 0x519e90 up is CRT, D3DX and unwind helpers.
+
+## Taking a unit
+
+`notes/units.txt` lists the compilation units detected in the exe (start-end, function count, bytes,
+largest function, strings referenced). A unit that includes the maths header begins with a 5-byte
+`jmp` thunk followed by a 15-byte initialiser (`fld [pi]; fadd st,st; fstp [g_twoPi copy]; ret`);
+including `maths.h` in the `.cpp` reproduces it. Units that do not include it are not detected, so a
+listed "unit" may really be two or three; check for other evidence of a boundary.
+
+When you are assigned units:
+
+1. Read this whole file, then `src/stubs.h`, `src/stubs.cpp` and a couple of matched files
+   (`src/generalstatic.cpp`, `src/objectlist.cpp`, `src/name.cpp`) for style.
+2. Work out what the classes are from strings (`notes/string_map.txt`), vtables
+   (`ghidra_out2/vtables.csv`), callers (`tools/x86dis.py ... xref`) and the code itself
+   (`ghidra_out2/decomp.c`, `tools/x86dis.py ... func`).
+3. Create one `.cpp`/`.h` pair per unit, named after its main class, plus your private stub copy
+   `src/stubs_<tag>.cpp`. Follow "Working in parallel" exactly: private build dir, explicit
+   `LR2_ONLY` list, never edit `src/stubs.cpp`, touch shared headers only for classes you own.
+   Other workers are creating headers at the same time; if one you include changes under you, adapt
+   your private stub copy rather than editing their file.
+4. Decompile functions in ascending address order, smallest first when learning the class. Work each
+   until reccmp reports 100% or you have made several distinct, hypothesis-driven attempts. Functions
+   over about 800 bytes may be left as documented `// STUB:`s if time is short.
+5. Do not commit or push. Report back concisely:
+   - a table of every function in your units with its final percentage (or why it is not annotated);
+   - the files you created and the exact `LR2_ONLY` list you used;
+   - unit boundaries you confirmed or corrected, with evidence;
+   - class layouts, base classes, vtables (slot -> address -> meaning) and names, with evidence and
+     confidence;
+   - the exact lines you changed in shared headers;
+   - stubs you removed from or added to your copy relative to `src/stubs.cpp`;
+   - for each function below 100%, the remaining diff (3-6 instruction lines) and what you tried;
+   - reusable source idioms you discovered;
+   - anything you did not verify.
