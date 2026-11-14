@@ -50,6 +50,7 @@ public:
 	void FUN_00460f10();
 	void FUN_00461260(int p_a);
 	void FUN_004612a0();
+	void FUN_00461b80(int p_a, int p_b, int p_c);
 
 	char m_unk0x00[0x230c]; // 0x00
 };
@@ -72,16 +73,6 @@ public:
 
 	char m_unk0x00[0x1a4];
 	float m_unk0x1a4; // 0x1a4 field of view?
-};
-
-// Object held in the resource slot 0x271c of the character builder (a character model?).
-class cUnk0x44f570 {
-public:
-	void FUN_0044f570(int p_a);
-	void FUN_0044f5d0(int p_a, int p_b);
-	void FUN_0044f610(int p_a);
-	void FUN_0044f650(int p_a);
-	void FUN_0044f690(int p_a);
 };
 
 // Message handled by cCharBuilder::FUN_004653b0 (type 0..3; the value is at 0x08).
@@ -135,9 +126,33 @@ public:
 	sColor m_ambient; // 0x8c
 };
 
+// Character database behind 0x554494 (only the fields this unit reads).
+class cUnk0x554494 {
+public:
+	char m_unk0x00[0x458];
+	int m_unk0x458; // 0x458
+	int m_unk0x45c; // 0x45c
+	int m_unk0x460; // 0x460
+	int m_unk0x464; // 0x464
+	int m_unk0x468; // 0x468
+	int m_unk0x46c; // 0x46c
+	int m_unk0x470; // 0x470
+};
+
+extern cUnk0x554494* g_unk0x554494;
+// Pointer at 0x53e3bc; the builder reads 4 ints at +0x7f6c + 0x10 * (character index).
+extern char* g_unk0x53e3bc;
+struct sUnk0x53e3bcEntry {
+	int m_unk0x00;
+	int m_unk0x04;
+	int m_unk0x08;
+	int m_unk0x0c;
+};
+
 // Resource manager behind 0x554470 (textures? models?).
 class cUnk0x554470 {
 public:
+	int FUN_00429180(void** p_ptr);
 	int FUN_004290b0(void** p_ptr);
 	int FUN_00429220(void** p_ptr);
 	int FUN_004292a0(void** p_ptr);
@@ -180,6 +195,7 @@ public:
 	void FUN_00464700();
 	void FUN_004647c0();
 	void FUN_00464840();
+	void FUN_004648c0();
 	void FUN_00464a60();
 	void FUN_00464aa0();
 	void FUN_00464bb0();

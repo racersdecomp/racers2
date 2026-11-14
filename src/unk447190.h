@@ -58,6 +58,11 @@ public:
 // The object at +0x1f4.
 class cUnk0x1f4Obj : public cObject {
 public:
+	void FUN_0044f570(int p_a);
+	void FUN_0044f5d0(int p_a, int p_b);
+	void FUN_0044f610(int p_a);
+	void FUN_0044f650(int p_a);
+	void FUN_0044f690(int p_a);
 	void FUN_0044f6e0(int p_a);
 	void FUN_0044f7c0(int p_a);
 

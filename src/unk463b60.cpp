@@ -119,6 +119,47 @@ void cCharBuilder::FUN_00464840()
 	m_unk0x410.FUN_00460cd0();
 }
 
+// FUNCTION: LEGORACERS2 0x4648c0
+void cCharBuilder::FUN_004648c0()
+{
+	if (m_unk0x2720 == -1) {
+		m_unk0x2720 = g_unk0x554470->FUN_00429180(&m_unk0x271c);
+	}
+	cUnk0x554494* db = g_unk0x554494;
+	m_unk0x2788 = db->m_unk0x460 - 8;
+	m_unk0x278c = db->m_unk0x468 - 8;
+	m_unk0x2790 = db->m_unk0x458 - 8;
+	int b = db->m_unk0x470 - 8;
+	m_unk0x2794 = b;
+	sUnk0x53e3bcEntry* sel = (sUnk0x53e3bcEntry*) (g_unk0x53e3bc + 0x7f6c) + m_unk0x04;
+	int a = sel->m_unk0x00 - m_unk0x2790;
+	b = sel->m_unk0x04 - b;
+	int c = sel->m_unk0x08 - m_unk0x2788;
+	int d = sel->m_unk0x0c - m_unk0x278c;
+	if (a < 0 || a >= 8) {
+		a = 0;
+	}
+	if (b < 0 || b >= 8) {
+		b = 0;
+	}
+	if (c < 0 || c >= 8) {
+		c = 0;
+	}
+	if (d < 0 || d >= 8) {
+		d = 0;
+	}
+	((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f570(m_unk0x2790 - 1);
+	((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f690(m_unk0x2794 + b);
+	((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f650(0);
+	((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f5d0(m_unk0x2788 - 1, 0);
+	((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f610(m_unk0x278c - 1);
+	m_unk0x410.FUN_00461b80(0, b, 0);
+	m_unk0x410.FUN_00461b80(1, a, 0);
+	m_unk0x410.FUN_00461b80(2, c, 0);
+	m_unk0x410.FUN_00461b80(3, d, 0);
+	((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f6e0(3);
+}
+
 // FUNCTION: LEGORACERS2 0x464a60
 void cCharBuilder::FUN_00464a60()
 {
@@ -129,6 +170,8 @@ void cCharBuilder::FUN_00464a60()
 	}
 }
 
+// Filled by the dynamic initialiser at 0x463ca0 (not reproduced): light 0 diffuse (.5,.5,.5,1), specular and
+// ambient (1,1,1,1), direction (1,-1,0); light 1 diffuse (.7,.7,.7,1), same specular/ambient, direction (-1,1,-1).
 // GLOBAL: LEGORACERS2 0x570d88
 static sUnk0x570d88 g_unk0x570d88[2];
 
@@ -244,26 +287,26 @@ void cCharBuilder::FUN_004653b0(sUnk0x4653b0Msg* p_msg)
 	switch (p_msg->m_type) {
 	case 0:
 		v = m_unk0x2794 + p_msg->m_value;
-		((cUnk0x44f570*) m_unk0x271c)->FUN_0044f690(v);
-		((cUnk0x44f570*) m_unk0x271c)->FUN_0044f650(0);
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f690(v);
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f650(0);
 		m_unk0x279c = v;
 		m_unk0x27a8 = p_msg->m_value < 5;
 		return;
 	case 1:
 		v = m_unk0x2790 + p_msg->m_value;
-		((cUnk0x44f570*) m_unk0x271c)->FUN_0044f570(v);
-		((cUnk0x44f570*) m_unk0x271c)->FUN_0044f690(m_unk0x279c);
-		((cUnk0x44f570*) m_unk0x271c)->FUN_0044f650(0);
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f570(v);
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f690(m_unk0x279c);
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f650(0);
 		m_unk0x2798 = v;
 		return;
 	case 2:
 		v = m_unk0x2788 + p_msg->m_value;
-		((cUnk0x44f570*) m_unk0x271c)->FUN_0044f5d0(v, 0);
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f5d0(v, 0);
 		m_unk0x27a0 = v;
 		return;
 	case 3:
 		v = m_unk0x278c + p_msg->m_value;
-		((cUnk0x44f570*) m_unk0x271c)->FUN_0044f610(v);
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f610(v);
 		m_unk0x27a4 = v;
 	}
 }
