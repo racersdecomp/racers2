@@ -1,0 +1,16 @@
+# Original game data and anything derived from it never goes in the repo
+*.iso
+/iso/
+/extracted/
+/notes/
+/ghidra_out/
+/ghidra_proj/
+
+# Local tooling
+/tools/ghidra_*/
+/tools/jdk-*/
+/ghidra_*.zip
+__pycache__/
+/build/
+reccmp-user.yml
+reccmp-build.yml
