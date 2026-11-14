@@ -83,8 +83,10 @@ void cMiniFig::FUN_0044f570(int p_a)
 // FUNCTION: LEGORACERS2 0x44f5d0
 void cMiniFig::FUN_0044f5d0(int p_a, int p_b)
 {
-	int r = g_unk0x554494->FUN_0044d8c0(p_a, p_b);
-	m_unk0x64->m_unk0x48->m_unk0x08->FUN_004a95b0(m_unk0x98, r);
+	cUnk0x554494* db = g_unk0x554494;
+	int r = db->FUN_0044d8c0(p_a, p_b);
+	cModel* model = m_unk0x64->m_unk0x48->m_unk0x08;
+	model->FUN_004a95b0(m_unk0x98, r);
 	m_unk0x98 = r;
 }
 
@@ -99,8 +101,10 @@ void cMiniFig::FUN_0044f610(int p_a)
 // FUNCTION: LEGORACERS2 0x44f650
 void cMiniFig::FUN_0044f650(int p_a)
 {
-	int r = g_unk0x554494->FUN_0044d940(m_unk0x90, p_a);
-	m_unk0x68->m_unk0x48->m_unk0x08->FUN_004a95b0(m_unk0xa0, r);
+	cUnk0x554494* db = g_unk0x554494;
+	int r = db->FUN_0044d940(m_unk0x90, p_a);
+	cModel* model = m_unk0x68->m_unk0x48->m_unk0x08;
+	model->FUN_004a95b0(m_unk0xa0, r);
 	m_unk0xa0 = r;
 }
 
@@ -118,14 +122,15 @@ void cMiniFig::FUN_0044f6e0(int p_state)
 {
 	if (p_state == 5) {
 		m_unk0x64->FUN_004c1e10(1);
-		m_unk0x68->FUN_inline_Show();
+		m_unk0x68->FUN_inline_Flags()->FUN_inline_Show();
 	}
 	else {
 		m_unk0x64->FUN_004c1e10(0);
-		m_unk0x68->FUN_inline_Hide();
+		m_unk0x68->FUN_inline_Flags()->FUN_inline_Hide();
 	}
 
-	((sUnk0x54Flags*) ((char*) m_unk0x64 + 0x58 + 0xc))->m_bit0 = 0;
+	cUnk0x54* body = m_unk0x64->FUN_inline_Body();
+	body->m_unk0x0c.m_bit0 = 0;
 
 	switch (p_state) {
 	case 1:
@@ -140,10 +145,10 @@ void cMiniFig::FUN_0044f6e0(int p_state)
 	case 4:
 		FUN_004503e0();
 		return;
-	case 5:
+	case 6:
 		FUN_00450c30();
 		return;
-	case 6:
+	case 5:
 	default:
 		FUN_00450c10();
 		return;
@@ -171,7 +176,7 @@ void cMiniFig::FUN_0044f820(const sVec3* p_pos)
 	sUnk0x53e3c0Entry* entry = &g_unk0x53e3c0->m_entries[m_unk0x5c->m_unk0x58];
 	sVec3 pos = entry->m_unk0x00;
 	pos.m_y += 0.2f;
-	pos.m_z -= 0.5f;
+	pos.m_z -= 0.1f;
 	sMatrix33 matrix;
 	matrix.FUN_004a4d30(&rot);
 	pos.FUN_004a4e00(matrix);

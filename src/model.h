@@ -470,7 +470,7 @@ public:
 	void FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p_unk);
 	void FUN_004a9020();
 	cModel& FUN_004a9070(const cModel& p_other);
-	void FUN_004a95b0(int p_old, short p_new);
+	void FUN_004a95b0(int p_old, int p_new);
 	void FUN_004a9630(int p_a, int p_b, int p_c);
 	void FUN_004a9680(cUnk0x48* p_instance);
 	void FUN_004c5bb0(int p_a, int p_b);                              // shadow unit

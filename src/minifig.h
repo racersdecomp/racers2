@@ -69,6 +69,33 @@ public:
 	void FUN_004c5720(float p_a);
 };
 
+// cObject::m_flags viewed on its own: bit 3 (0x08) is "visible"; 0x2000000 is set whenever it is
+// cleared.
+struct sMiniFigFlags {
+	void FUN_inline_Changed()
+	{
+		if (!(m_flags & 8)) {
+			m_flags |= 0x2000000;
+		}
+	}
+	void FUN_inline_Show()
+	{
+		if ((m_flags & 8) != 8) {
+			m_flags |= 8;
+			FUN_inline_Changed();
+		}
+	}
+	void FUN_inline_Hide()
+	{
+		if (m_flags & 8) {
+			m_flags &= ~8;
+			FUN_inline_Changed();
+		}
+	}
+
+	unsigned int m_flags;
+};
+
 // One model of a character (body or head), vtable 0x531b90. Provisional: only the fields the
 // cMiniFig methods touch are named. The sub-object at 0x58 is a cUnk0x54-style physical part.
 // SIZE 0x3a0
@@ -76,29 +103,7 @@ class cMiniFigPart : public cObject {
 public:
 	cUnk0x54* FUN_inline_Body() { return (cUnk0x54*) ((char*) this + 0x58); }
 
-	void FUN_inline_Changed()
-	{
-		unsigned int& flags = m_flags;
-		if (!(flags & 8)) {
-			flags |= 0x2000000;
-		}
-	}
-	void FUN_inline_Show()
-	{
-		unsigned int& flags = m_flags;
-		if ((flags & 8) != 8) {
-			flags |= 8;
-			FUN_inline_Changed();
-		}
-	}
-	void FUN_inline_Hide()
-	{
-		unsigned int& flags = m_flags;
-		if (flags & 8) {
-			flags &= ~8;
-			FUN_inline_Changed();
-		}
-	}
+	sMiniFigFlags* FUN_inline_Flags() { return (sMiniFigFlags*) &m_flags; }
 
 	void FUN_004c1e10(int p_a);
 	void FUN_004c2b60(sVec3* p_pos, sQuat* p_rot);
