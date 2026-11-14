@@ -9,6 +9,7 @@ public:
 	int FUN_0044db00(const char* p_name, int* p_result);
 	int FUN_0044dcf0(const char* p_name, int* p_result);
 	int FUN_0044dec0(const char* p_name);
+	void FUN_0044e190(int p_a, int p_b, int p_c);
 };
 
 extern cUnk0x554494* g_unk0x554494;

@@ -32,6 +32,7 @@
 #include "unk679e34.h"
 #include "worldproperties.h"
 #include "stubs.h"
+#include "camerarig.h"
 
 #include <streams.h>
 
@@ -1158,3 +1159,61 @@ int cObject::VTable0x18(float p_time)
 	return 0;
 }
 
+
+// ---- stubs for src/camerarig.cpp ----
+// GLOBAL: LEGORACERS2 0x53e3c0
+sCamParams* g_unk0x53e3c0;
+
+// STUB: LEGORACERS2 0x44e190
+void cUnk0x554494::FUN_0044e190(int p_a, int p_b, int p_c) {}
+
+// STUB: LEGORACERS2 0x44f650
+void FUN_0044f650(int p_a) {}
+
+// STUB: LEGORACERS2 0x447a00
+void cCamPlayer::FUN_00447a00() {}
+
+// STUB: LEGORACERS2 0x47b590
+cUnk0x47b590* FUN_0047b590(int p_id)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x47b610
+sCamOwner* cUnk0x47b590::FUN_0047b610()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x47b670
+void cUnk0x47b590::FUN_0047b670() {}
+
+// STUB: LEGORACERS2 0x4c26e0
+void sCamOwner::FUN_004c26e0(int p_a) {}
+
+// STUB: LEGORACERS2 0x4c55f0
+void cUnk0x4c55f0::FUN_004c55f0(const sName24* p_name, int p_slot) {}
+
+// STUB: LEGORACERS2 0x4c5680
+void cUnk0x4c55f0::FUN_004c5680(int p_slot) {}
+
+// STUB: LEGORACERS2 0x4c56a0
+void cUnk0x4c55f0::FUN_004c56a0(int p_slot, float p_a, float p_b, float p_c) {}
+
+// STUB: LEGORACERS2 0x4c56c0
+void cUnk0x4c55f0::FUN_004c56c0(int p_slot, float p_value) {}
+
+// STUB: LEGORACERS2 0x4c56e0
+void cUnk0x4c55f0::FUN_004c56e0(int p_slot, int p_value) {}
+
+// STUB: LEGORACERS2 0x4c5720
+void cUnk0x4c55f0::FUN_004c5720(float p_value) {}
+
+// STUB: LEGORACERS2 0x4d64d0
+void cUnk0x4d62b0::FUN_004d64d0(int p_a, sCamOwner* p_owner) {}
+
+// STUB: LEGORACERS2 0x4d6530
+void cUnk0x4d62b0::FUN_004d6530() {}
+
+// STUB: LEGORACERS2 0x4d65a0
+void cUnk0x4d62b0::FUN_004d65a0() {}

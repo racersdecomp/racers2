@@ -1,0 +1,246 @@
+#include "camerarig.h"
+
+#include "maths.h"
+#include "random.h"
+
+// Unit 0x47bf90 - 0x47ca60. 0x47bf90 / 0x47bfa0 is the 2 pi initialiser pair; 0x47bfb0 / 0x47bfc0,
+// 0x47bfd0 / 0x47bfe0, 0x47c000 / 0x47c010 and 0x47c030 / 0x47c040 are the jmp thunk + dynamic
+// initialiser pairs of the globals below (compiler-generated, not annotated).
+
+// GLOBAL: LEGORACERS2 0x572b40
+sName24 g_unk0x572b40("noname");
+
+// GLOBAL: LEGORACERS2 0x547ad4
+float g_unk0x547ad4 = 0.5f;
+
+// GLOBAL: LEGORACERS2 0x5331b4
+float g_unk0x5331b4 = 0.25f;
+
+// GLOBAL: LEGORACERS2 0x5331b8
+float g_unk0x5331b8 = 0.4f;
+
+// GLOBAL: LEGORACERS2 0x572b34
+float g_unk0x572b34 = 1.0f / g_unk0x547ad4;
+
+// GLOBAL: LEGORACERS2 0x572b38
+float g_unk0x572b38 = 1.0f / g_unk0x5331b4;
+
+// GLOBAL: LEGORACERS2 0x572b30
+float g_unk0x572b30 = 1.0f / g_unk0x5331b8;
+
+// FUNCTION: LEGORACERS2 0x47c060
+cCameraRig::cCameraRig() : m_owner(0), m_mode(0), m_nameA(), m_unk0x24(0), m_nameB()
+{
+}
+
+// STUB: LEGORACERS2 0x47c090
+void cCameraRig::FUN_0047c090()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x47c1f0
+void cCameraRig::FUN_0047c1f0()
+{
+	if (m_unk0x24) {
+		int v = m_unk0x08->m_unk0x84;
+		cUnk0x554494* db = g_unk0x554494;
+
+		if (db) {
+			for (int i = 7; i >= 0; i--) {
+				db->FUN_0044e190(v, i, 0);
+			}
+		}
+	}
+
+	if (m_mode) {
+		FUN_0047b590(m_mode)->FUN_0047b670();
+	}
+
+	m_camera->FUN_004a2f10();
+
+	if (m_camera) {
+		m_camera->VTable0x00(1);
+	}
+
+	m_camera = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x47c260
+// FUNCTION: LEGORACERS2 0x47c270
+// (inline in camerarig.h)
+
+// FUNCTION: LEGORACERS2 0x47c280
+void cCameraRig::FUN_0047c280()
+{
+	if (m_mode == 7 || m_mode == 8) {
+		FUN_0047ca00();
+	}
+
+	m_unk0x48 = 0;
+	m_slot = 0;
+	m_elapsed = 0.0f;
+	m_state = 10;
+
+	cUnk0x4c55f0* display = m_owner->m_display;
+	display->m_unk0x84 = 1;
+	display->FUN_004c55f0(&m_nameA, 0);
+	m_rate[0] = display->m_slots[0]->m_unk0x0c;
+	m_scale[0] = 1.0f;
+	display->FUN_004c55f0(&m_nameA, 1);
+	m_rate[1] = display->m_slots[1]->m_unk0x0c;
+	m_scale[1] = 1.0f;
+	m_duration = display->m_slots[0]->m_info->m_unk0x144;
+	display->FUN_004c56a0(0, 1.0f, 0.0f, 0.0f);
+	display->FUN_004c56a0(1, 1.0f, 1.0f, 0.0f);
+	display->FUN_004c5720(0.0f);
+	display->FUN_004c56e0(0, 2);
+	display->FUN_004c56e0(0, 3);
+	m_owner->FUN_004c26e0(0);
+	m_following = 0;
+
+	unsigned int& flags = m_camera->m_flags;
+
+	if (flags & 4) {
+		flags &= ~4;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x47c370
+void cCameraRig::FUN_0047c370()
+{
+	FUN_0047c930();
+
+	cUnk0x4c55f0* display = m_owner->m_display;
+	display->FUN_004c55f0(&m_nameA, 0);
+	display->FUN_004c55f0(&m_nameA, 1);
+	display->FUN_004c56c0(0, m_rate[0]);
+	display->FUN_004c56c0(1, m_rate[1]);
+
+	unsigned int& flags = m_camera->m_flags;
+
+	if ((flags & 4) != 4) {
+		flags |= 4;
+	}
+}
+
+// STUB: LEGORACERS2 0x47c3d0
+void cCameraRig::FUN_0047c3d0(float p_dt)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x47c780
+void cCameraRig::FUN_0047c780(sName24* p_name, float p_a, float p_b)
+{
+	if (m_elapsed < g_unk0x5331b8) {
+		m_nameB = *p_name;
+		m_unk0x40 = p_a;
+		m_unk0x44 = p_b;
+		m_unk0x48 = 1;
+		return;
+	}
+
+	cUnk0x4c55f0* display = m_owner->m_display;
+	display->FUN_004c55f0(p_name, m_slot);
+	display->FUN_004c5720(m_slot == 1 ? 1.0f : 0.0f);
+
+	if (p_b == 0.0f) {
+		m_duration = display->m_slots[m_slot]->m_info->m_unk0x144 / p_a - g_unk0x5331b8;
+	} else {
+		m_duration = p_b;
+	}
+
+	m_elapsed = 0.0f;
+	display->FUN_004c56c0(m_slot, p_a);
+	m_scale[m_slot] = p_a;
+	m_slot = m_slot == 0;
+}
+
+// FUNCTION: LEGORACERS2 0x47c870
+void cCameraRig::FUN_0047c870(int p_state, float p_length)
+{
+	m_state = p_state;
+	m_stateLength = p_length;
+	m_stateTime = 0.0f;
+	m_unk0x08 = m_owner->m_unk0x39c;
+
+	if (p_state == 8 || p_state == 9) {
+		m_toggle = 0;
+		cRandomFloat* r = &FUN_004b99b0()->m_float1;
+		r->m_seed = r->m_seed * r->m_mul + r->m_add;
+		unsigned int bits = r->m_mask & r->m_seed | *(unsigned int*) &r->m_scale;
+		m_nextTime = (*(float*) &bits - 1.0f) * 0.2f + 0.1f;
+		FUN_0044f650(0);
+		return;
+	}
+
+	FUN_0044f650(p_state);
+}
+
+// FUNCTION: LEGORACERS2 0x47c900
+void cCameraRig::FUN_0047c900(int p_a)
+{
+	m_camera->FUN_004d64d0(p_a, m_owner);
+	m_camera->FUN_004d6530();
+	m_following = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x47c930
+void cCameraRig::FUN_0047c930()
+{
+	m_camera->FUN_004d65a0();
+}
+
+// FUNCTION: LEGORACERS2 0x47c940
+void cCameraRig::FUN_0047c940(const sVec3* p_pos)
+{
+	m_following = 0;
+	FUN_0047c930();
+	m_owner->m_host.FUN_SetPos(p_pos);
+}
+
+// FUNCTION: LEGORACERS2 0x47c970
+void cCameraRig::FUN_0047c970(const sQuat* p_rot)
+{
+	m_owner->m_host.FUN_SetRot(p_rot);
+
+	sVec3 v;
+	v.m_x = 0.0f;
+	v.m_y = 0.0f;
+	v.m_z = 1.0f;
+	sMatrix33 m;
+	m.FUN_004a4d30(p_rot);
+	v.FUN_004a4e00(m);
+}
+
+// FUNCTION: LEGORACERS2 0x47c9c0
+void cCameraRig::FUN_0047c9c0(cCamTarget* p_target, const sVec3* p_offset)
+{
+	m_target = p_target;
+	m_offset = *p_offset;
+	m_following = 1;
+	FUN_0047c930();
+}
+
+// FUNCTION: LEGORACERS2 0x47ca00
+void cCameraRig::FUN_0047ca00()
+{
+	sCamParams* params = g_unk0x53e3c0;
+	int count = params->m_count;
+	int i = 0;
+
+	if (0 < count) {
+		cCamPlayer** p = &params->m_players[0];
+
+		while ((*p)->m_info->m_unk0x3c != (m_mode != 7) + 2) {
+			i++;
+			p++;
+
+			if (count <= i) {
+				return;
+			}
+		}
+
+		m_owner = (*p)->m_sub->m_owner;
+		(*p)->FUN_00447a00();
+	}
+}
