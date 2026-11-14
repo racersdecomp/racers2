@@ -1385,3 +1385,48 @@ int cObject::VTable0x18(float p_time)
 	return 0;
 }
 
+
+// Network object and the cNetwork methods of the unit at 0x4b14e0 - 0x4b2870 (see network.h).
+#include "network.h"
+
+// GLOBAL: LEGORACERS2 0x654768
+char g_unk0x654768[0x240];
+
+// STUB: LEGORACERS2 0x4b2670
+int cNetwork::FUN_004b2670(int p_a)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b26b0
+int cNetwork::FUN_004b26b0()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b26f0
+sNetPlayer* cNetwork::FUN_004b26f0()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b2790
+void cNetwork::FUN_004b2790(int p_a, int p_b)
+{
+}
+
+// STUB: LEGORACERS2 0x4b27e0
+int cNetwork::FUN_004b27e0()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b9030
+void cUnk0x54a330::FUN_004b9030()
+{
+}
+
+// STUB: LEGORACERS2 0x4b9040
+void cUnk0x54a330::FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec)
+{
+}
