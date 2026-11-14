@@ -199,14 +199,17 @@ void cUnk0x549dfcView::FUN_004c1050(int p_id)
 	int count;
 	int i;
 	sUnk0x4c06d0** list;
-	if (p_id != -1 && (material = m_unk0x88 + p_id, m_unk0x88[p_id].m_unk0x58 != 0) && (material->m_unk0x5a--, material->m_unk0x5a == 0)) {
+	sUnk0x4c06d0** entry;
+	if (p_id != -1 && (material = (sUnk0x4c06d0*) ((int) m_unk0x88 + p_id * 0x5c), *(char*) ((int) m_unk0x88 + 0x58 + p_id * 0x5c) != 0) && (material->m_unk0x5a = material->m_unk0x5a - 1, material->m_unk0x5a == 0)) {
 		if (material->m_unk0x4c != 0) {
 			count = m_unk0xa4;
 			i = 0;
 			if (0 < count) {
 				list = m_unk0xa0;
-				while (list[i] != material) {
+				entry = list;
+				while (*entry != material) {
 					i++;
+					entry++;
 					if (count <= i) {
 						material->m_unk0x58 = 0;
 						return;
