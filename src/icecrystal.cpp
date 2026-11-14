@@ -16,6 +16,12 @@ float g_unk0x5489bc = 0.5f;
 // GLOBAL: LEGORACERS2 0x533738
 float g_unk0x533738 = 0.25f;
 
+// GLOBAL: LEGORACERS2 0x53374c
+float g_unk0x53374c = 5.0f;
+
+// GLOBAL: LEGORACERS2 0x533750
+float g_unk0x533750 = 2.0f;
+
 // GLOBAL: LEGORACERS2 0x574198
 float g_unk0x574198 = 1.0f / g_unk0x5489bc;
 
@@ -139,6 +145,51 @@ void cIceCrystal::VTable0x30()
 int cIceCrystal::VTable0x18(float p_time)
 {
 	return 0;
+}
+
+// A vector with a destructor, as the function-local statics of FUN_00486510 have.
+struct sIceStaticVec : public sVec3 {
+	sIceStaticVec(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+	~sIceStaticVec() {}
+};
+
+// FUNCTION: LEGORACERS2 0x486510
+int cIceCrystal::FUN_00486510()
+{
+	cWeaponOwner* owner = m_unk0x190;
+
+	if (*(int*) ((char*) owner + 0x64) != 4) {
+		return 0;
+	}
+
+	sVec3 a = *owner->VTable0x54();
+	sVec3 b = *owner->FUN_0043e9b0();
+	sVec3 c = *owner->FUN_0043e9c0();
+	sVec3 d = a;
+	d -= b;
+
+	if (d.m_x * d.m_x + d.m_y * d.m_y + d.m_z * d.m_z > 64.0f) {
+		return 0;
+	}
+
+	m_unk0x9dc = b;
+	m_unk0x9dc.m_y = m_unk0x9dc.m_y - (g_unk0x53374c + g_unk0x533750);
+	m_unk0x9d8 = 0.0f;
+	cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
+	body->FUN_0042f310(&m_unk0x9dc);
+
+	static sIceStaticVec s_zero(0.0f, 0.0f, 0.0f);
+	static sIceStaticVec s_up(0.0f, 0.0f, 1.0f);
+
+	sQuat rot;
+	rot.FUN_004a5850(s_up, s_zero, c, 0);
+	body->FUN_0042f350(&rot);
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x486a70

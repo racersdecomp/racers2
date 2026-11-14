@@ -1281,8 +1281,8 @@ sQuat* cMobileBody::FUN_0042f2d0()
 	return 0;
 }
 void cMobileBody::FUN_0042f2f0() {}
-void cMobileBody::FUN_0042f310() {}
-void cMobileBody::FUN_0042f350() {}
+void cMobileBody::FUN_0042f310(sVec3* p_pos) {}
+void cMobileBody::FUN_0042f350(sQuat* p_rot) {}
 void cMobileBody::FUN_00496120() {}
 void cMobileBody::FUN_00433480() {}
 void cMobileBody::FUN_00433490() {}
@@ -1429,12 +1429,6 @@ void cIceCrystal::FUN_00481450() {}
 // STUB: LEGORACERS2 0x481460
 void cIceCrystal::FUN_00481460() {}
 
-// STUB: LEGORACERS2 0x486510
-int cIceCrystal::FUN_00486510()
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x486700
 void cIceCrystal::FUN_00486700() {}
 
@@ -1442,3 +1436,15 @@ sIceVecPair::sIceVecPair() {}
 
 // GLOBAL: LEGORACERS2 0x576f98
 char g_unk0x576f98[16];
+
+// STUB: LEGORACERS2 0x43e9b0
+sVec3* cWeaponOwner::FUN_0043e9b0()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x43e9c0
+sVec3* cWeaponOwner::FUN_0043e9c0()
+{
+	return 0;
+}
