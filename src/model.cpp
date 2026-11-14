@@ -1,5 +1,6 @@
 #include "app.h"
 #include "model.h"
+#include "modelinstance.h"
 
 #include "memmanager.h"
 
@@ -42,7 +43,7 @@ void cModel::FUN_004a7250(cUnk0x48* p_inst)
 
 	int unk;
 	if (inst->m_unk0xd0) {
-		unk = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(inst->FUN_004a9d20());
+		unk = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(p_inst->FUN_004a9d20());
 	}
 	else {
 		unk = FUN_inline_Light(inst->m_unk0xb8);
@@ -141,7 +142,7 @@ void cModel::FUN_004a7510(cUnk0x48* p_inst)
 	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x2c(&inst->m_rot, &inst->m_pos);
 
 	if (inst->m_unk0xd0) {
-		((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x3c(inst->FUN_004a9d20(), m_bounds->m_radius, m_unk0x04, &inst->m_unk0xd4);
+		((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x3c(p_inst->FUN_004a9d20(), m_bounds->m_radius, m_unk0x04, &inst->m_unk0xd4);
 	}
 	else {
 		((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x3c(&inst->m_pos, inst->m_model->m_radius, m_unk0x04, &inst->m_unk0xd4);
@@ -156,7 +157,7 @@ void cModel::FUN_004a7510(cUnk0x48* p_inst)
 		sModelMesh* end = mesh + group->m_numMeshes;
 
 		for (; mesh < end; mesh++) {
-			mesh->m_unk0x06.m_hidden = !visible;
+			mesh->m_flags.m_hidden = !visible;
 
 			sUnk0x4c06d0* material = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c06d0(mesh->m_unk0x04);
 			int blended = material->m_unk0x48;
@@ -179,7 +180,7 @@ void cModel::FUN_004a7510(cUnk0x48* p_inst)
 		sModelMesh* end = mesh + group->m_numMeshes;
 
 		for (; mesh < end; mesh++) {
-			mesh->m_unk0x06.m_hidden = !visible;
+			mesh->m_flags.m_hidden = !visible;
 
 			if (!inst->m_unk0xb4.m_unk4) {
 				((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x4c(mesh);
@@ -518,4 +519,303 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 	}
 
 	return model;
+}
+
+// ---- 0x4a8140 - 0x4a8e70 not decompiled yet; the tail of the unit follows. ----
+
+// FUNCTION: LEGORACERS2 0x4a8e70
+sModelMesh::sModelMesh()
+	: m_unk0x00(0), m_unk0x02(0), m_unk0x04(0), m_unk0x06(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x10(0)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4a8ec0
+sModelGroup::sModelGroup() : m_numMeshes(0), m_unk0x0c(0), m_meshes(0)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4a8ed0
+void sModelBounds::FUN_004a8ed0()
+{
+	m_unk0x60 = 1;
+
+	sVec3 min;
+	sVec3 max;
+	min.m_x = 2147483648.0f;
+	min.m_y = 2147483648.0f;
+	min.m_z = 2147483648.0f;
+	max.m_x = -2147483648.0f;
+	max.m_y = -2147483648.0f;
+	max.m_z = -2147483648.0f;
+
+	for (int i = 0; i < 8; i++) {
+		if (min.m_x > m_corners[i].m_x) {
+			min.m_x = m_corners[i].m_x;
+		}
+		if (min.m_y > m_corners[i].m_y) {
+			min.m_y = m_corners[i].m_y;
+		}
+		if (min.m_z > m_corners[i].m_z) {
+			min.m_z = m_corners[i].m_z;
+		}
+		if (max.m_x < m_corners[i].m_x) {
+			max.m_x = m_corners[i].m_x;
+		}
+		if (max.m_y < m_corners[i].m_y) {
+			max.m_y = m_corners[i].m_y;
+		}
+		if (max.m_z < m_corners[i].m_z) {
+			max.m_z = m_corners[i].m_z;
+		}
+	}
+
+	float dx = max.m_x - min.m_x;
+	float dz = max.m_z - min.m_z;
+
+	if (dx < dz) {
+		if (dz > 0.0f && dx / dz > 0.5f) {
+			m_unk0x60 = 0;
+		}
+	}
+	else if (dx > 0.0f && dz / dx > 0.5f) {
+		m_unk0x60 = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a9020
+void cModel::FUN_004a9020()
+{
+	for (int i = 0; i < m_numGroups; i++) {
+		sModelMesh* mesh = m_groups[i].m_meshes;
+		int count = m_groups[i].m_numMeshes;
+		for (int j = 0; j < count; j++) {
+			g_renderer->VTable0x48(mesh);
+			mesh++;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a9070
+cModel& cModel::FUN_004a9070(const cModel& p_other)
+{
+	FUN_inline_Memcpy(this, &p_other, 0x48);
+
+	if (m_bounds) {
+		m_bounds = new sModelBounds;
+		FUN_inline_Memcpy(m_bounds, p_other.m_bounds, 0x74);
+	}
+
+	m_resources.FUN_004a97d0();
+
+	int i;
+	int count = m_numGroups;
+	m_groups = new sModelGroup[count];
+	for (i = 0; i < count; i++) {
+		m_groups[i].m_unk0x00 = i + 1;
+	}
+
+	for (i = 0; i < m_numGroups; i++) {
+		m_groups[i].m_numMeshes = p_other.m_groups[i].m_numMeshes;
+		m_groups[i].m_meshes = new sModelMesh[m_groups[i].m_numMeshes];
+
+		sModelMesh* from = p_other.m_groups[i].m_meshes;
+		sModelMesh* to = m_groups[i].m_meshes;
+		for (int j = 0; j < m_groups[i].m_numMeshes; j++) {
+			*to++ = *from++;
+		}
+	}
+
+	if (m_shadow) {
+		m_shadow = new cUnk0x38;
+		m_shadow->FUN_004c6d60(p_other.m_shadow);
+	}
+
+	if (m_unk0x40 && m_unk0x44 > 0) {
+		cMemManager* mm = cMemManager::GetInstance();
+		m_unk0x40 = (cUnk0x4fa8f0*) mm->Alloc(m_unk0x44, "New Collision Data");
+		FUN_inline_Memcpy((void*) m_unk0x40, (void*) p_other.m_unk0x40, m_unk0x44);
+		FUN_004b97f0(m_unk0x40);
+		return *this;
+	}
+
+	m_unk0x40 = 0;
+	m_unk0x44 = 0;
+	return *this;
+}
+
+// FUNCTION: LEGORACERS2 0x4a9300
+sModelMesh& sModelMesh::FUN_004a9300(const sModelMesh& p_other, const sVec3& p_offset)
+{
+	FUN_inline_Memcpy(this, &p_other, 0x3c);
+
+	if (m_unk0x0c) {
+		if (FUN_inline_Abs(-p_offset.m_x) <= 0.0001f && FUN_inline_Abs(-p_offset.m_y) <= 0.0001f &&
+			FUN_inline_Abs(-p_offset.m_z) <= 0.0001f) {
+			cVertexBufferView* vb = m_unk0x0c;
+			m_unk0x0c = g_renderer->VTable0x44(vb->VTable0x28(), vb->VTable0x30(), vb->VTable0x34(vb->m_unk0x04));
+			m_unk0x0c->VTable0x0c(p_other.m_unk0x0c, 0);
+		}
+		else {
+			cVertexBufferView* vb = m_unk0x0c;
+			m_unk0x0c = g_renderer->VTable0x44(vb->VTable0x28(), vb->VTable0x30(), vb->VTable0x34(1));
+			m_unk0x0c->VTable0x0c(p_other.m_unk0x0c, 0);
+
+			if (m_unk0x0c->VTable0x04(0, m_unk0x0c->VTable0x30(), 0, 0) == 1) {
+				m_unk0x0c->VTable0x4c(0);
+				for (int i = 0; i < m_unk0x0c->VTable0x30(); i++) {
+					sVec3* v = m_unk0x0c->VTable0x58();
+					v->m_x += p_offset.m_x;
+					v->m_y += p_offset.m_y;
+					v->m_z += p_offset.m_z;
+					m_unk0x0c->VTable0x50();
+				}
+				m_unk0x0c->VTable0x08(1);
+			}
+
+			m_unk0x0c->VTable0x18(m_unk0x0c->m_unk0x04);
+		}
+	}
+
+	if (m_unk0x10) {
+		m_unk0x10 = g_renderer->VTable0x100(p_other.m_unk0x10->m_unk0x0c, p_other.m_unk0x10->m_unk0x04);
+		if (m_unk0x10->VTable0x04(0, p_other.m_unk0x10->m_unk0x14 - p_other.m_unk0x10->m_unk0x10, 1) == 1) {
+			int size = (p_other.m_unk0x10->m_unk0x14 - p_other.m_unk0x10->m_unk0x10) * sizeof(short);
+			FUN_inline_Memcpy(m_unk0x10->m_unk0x14, p_other.m_unk0x10->m_unk0x10, size);
+			m_unk0x10->m_unk0x14 = (short*) ((char*) m_unk0x10->m_unk0x14 + size);
+			m_unk0x10->VTable0x08(1, 1);
+		}
+	}
+
+	if (m_unk0x08) {
+		m_unk0x08 = 0;
+	}
+
+	g_renderer->VTable0x48(this);
+	return *this;
+}
+
+// FUNCTION: LEGORACERS2 0x4a9580
+sModelMesh& sModelMesh::operator=(const sModelMesh& p_other)
+{
+	sVec3 offset;
+	offset.m_x = 0.0f;
+	offset.m_y = 0.0f;
+	offset.m_z = 0.0f;
+	return FUN_004a9300(p_other, offset);
+}
+
+// FUNCTION: LEGORACERS2 0x4a95b0
+void cModel::FUN_004a95b0(int p_old, short p_new)
+{
+	for (int i = 0; i < m_numGroups; i++) {
+		int count = m_groups[i].m_numMeshes;
+		sModelMesh* mesh = m_groups[i].m_meshes;
+		for (int j = 0; j < count; j++) {
+			for (int k = mesh->m_layers.m_count - 1; k >= 0; k--) {
+				if (p_old == -1 || mesh->m_layers.m_layers[k].m_unk0x04.m_unk0x00 == p_old) {
+					mesh->m_layers.m_layers[k].m_unk0x04.m_unk0x00 = p_new;
+				}
+			}
+			mesh++;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a9630
+void cModel::FUN_004a9630(int p_a, int p_b, int p_c)
+{
+	if (p_a) {
+		int flag = p_c;
+		if (!g_renderer->VTable0x190()) {
+			flag = 0;
+		}
+		FUN_004c5bb0(flag, p_b);
+		if (flag == 1) {
+			m_unk0x04 = 1;
+		}
+	}
+	else {
+		FUN_004c6c90();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a9680
+void cModel::FUN_004a9680(cUnk0x48* p_instance)
+{
+	if (m_shadow) {
+		if (g_unk0x679ef0->m_frustum.FUN_inline_IsVisible(&p_instance->m_pos, m_radius + 50.0f)) {
+			cUnk0x549dfcSub* sub = g_renderer->m_unk0x84;
+			sub->VTable0x00(1, p_instance, 0, 0);
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a9710
+void sModelResources::FUN_004a9710(short p_count0, short p_count1)
+{
+	m_count0 = p_count0;
+	m_count1 = p_count1;
+	cMemManager* mm = cMemManager::GetInstance();
+	m_ids = (short*) mm->Alloc((m_count1 + m_count0) * sizeof(short), "Model resources");
+}
+
+// FUNCTION: LEGORACERS2 0x4a9750
+void sModelResources::FUN_004a9750()
+{
+	if (m_ids) {
+		cMemManager* mm = cMemManager::GetInstance();
+		mm->Free(m_ids);
+	}
+
+	FUN_004a97d0();
+}
+
+// FUNCTION: LEGORACERS2 0x4a9770
+void sModelResources::FUN_004a9770()
+{
+	if (m_ids) {
+		int i;
+		for (i = m_count1 - 1; i >= 0; i--) {
+			g_renderer->FUN_004c1050(FUN_004a97f0(i));
+		}
+
+		for (i = m_count0 - 1; i >= 0; i--) {
+			g_renderer->FUN_004c0ee0(FUN_004a97e0(i), 1);
+		}
+
+		m_count1 = 0;
+		m_count0 = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a97d0
+void sModelResources::FUN_004a97d0()
+{
+	m_ids = 0;
+	m_count1 = 0;
+	m_count0 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4a97e0
+int sModelResources::FUN_004a97e0(int p_index)
+{
+	return m_ids[p_index];
+}
+
+// FUNCTION: LEGORACERS2 0x4a97f0
+int sModelResources::FUN_004a97f0(int p_index)
+{
+	return m_ids[m_count0 + p_index];
+}
+
+// FUNCTION: LEGORACERS2 0x4a9810
+void sModelResources::FUN_004a9810(int p_index, short p_id)
+{
+	m_ids[p_index] = p_id;
+}
+
+// FUNCTION: LEGORACERS2 0x4a9830
+void sModelResources::FUN_004a9830(int p_index, short p_id)
+{
+	m_ids[m_count0 + p_index] = p_id;
 }

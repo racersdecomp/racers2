@@ -19,6 +19,7 @@
 #include "inputtail.h"
 #include "localisation.h"
 #include "minifigfactory.h"
+#include "modelinstance.h"
 #include "model.h"
 #include "objectfactory.h"
 #include "objectlist.h"
@@ -330,6 +331,10 @@ int g_unk0x679fe0;
 // GLOBAL: LEGORACERS2 0x67a4a8
 HINSTANCE g_unk0x67a4a8;
 
+class cUnk0x67bafc;
+// GLOBAL: LEGORACERS2 0x67bafc
+cUnk0x67bafc* g_unk0x67bafc;
+
 // STUB: LEGORACERS2 0x401410
 cTypeId::cTypeId(int p_category)
 {
@@ -373,6 +378,11 @@ void cUnk0x55447c::FUN_0043a420(cFoyerHotSpot* p_spot)
 int FUN_0043dcd0()
 {
 	return 0;
+}
+
+// STUB: LEGORACERS2 0x43f200
+void sVec3Ext::FUN_0043f200(const sVec3& p_other)
+{
 }
 
 // STUB: LEGORACERS2 0x44db00
@@ -555,67 +565,6 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 {
 }
 
-// STUB: LEGORACERS2 0x4a9020
-void cModel::FUN_004a9020()
-{
-}
-
-// STUB: LEGORACERS2 0x4a9630
-void cModel::FUN_004a9630(int p_a, int p_b, int p_c)
-{
-}
-
-// STUB: LEGORACERS2 0x4a9750
-void sModelResources::FUN_004a9750()
-{
-}
-
-// STUB: LEGORACERS2 0x4a9770
-void sModelResources::FUN_004a9770()
-{
-}
-
-// STUB: LEGORACERS2 0x4a9880
-void cUnk0x48::FUN_004a9880()
-{
-}
-
-// STUB: LEGORACERS2 0x4a9d20
-sVec3* cUnk0x48View::FUN_004a9d20()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4a9d90
-void cUnk0x48::FUN_004a9d90(int)
-{
-}
-
-// STUB: LEGORACERS2 0x4a9ff0
-void cUnk0x48::FUN_004a9ff0(int)
-{
-}
-
-// STUB: LEGORACERS2 0x4aa360
-void cUnk0x48::FUN_004aa360(int)
-{
-}
-
-// STUB: LEGORACERS2 0x4aa410
-void cObject::FUN_004aa410(char* p_a, float* p_b, float* p_c, int p_d)
-{
-}
-
-// STUB: LEGORACERS2 0x4aa530
-void cObject::FUN_004aa530()
-{
-}
-
-// STUB: LEGORACERS2 0x4aa8e0
-void cObjectList::FUN_004aa8e0(float p_dt)
-{
-}
-
 // STUB: LEGORACERS2 0x4ae010
 void cDisplay::ResetTextureStages()
 {
@@ -749,6 +698,16 @@ void cUnk0x549dfc::FUN_004c0910()
 {
 }
 
+// STUB: LEGORACERS2 0x4c0ee0
+void cUnk0x549dfcView::FUN_004c0ee0(int p_id, int p_flag)
+{
+}
+
+// STUB: LEGORACERS2 0x4c1050
+void cUnk0x549dfcView::FUN_004c1050(int p_id)
+{
+}
+
 // STUB: LEGORACERS2 0x4c14f0
 void cUnk0x549dfcView::FUN_004c14f0(int p_flag)
 {
@@ -798,6 +757,21 @@ const wchar_t* cUnk0x679b74::FUN_004c5100(int p_glyph)
 int cUnk0x679b74::FUN_004c5110(const wchar_t* p_text, int* p_length, wchar_t** p_out)
 {
 	return 0;
+}
+
+// STUB: LEGORACERS2 0x4c5bb0
+void cModel::FUN_004c5bb0(int p_a, int p_b)
+{
+}
+
+// STUB: LEGORACERS2 0x4c6c90
+void cModel::FUN_004c6c90()
+{
+}
+
+// STUB: LEGORACERS2 0x4c6d60
+void cUnk0x38::FUN_004c6d60(cUnk0x38* p_other)
+{
 }
 
 // STUB: LEGORACERS2 0x4c6e80

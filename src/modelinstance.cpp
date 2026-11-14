@@ -1,0 +1,356 @@
+#include "modelinstance.h"
+
+#include "stubs.h"
+
+// The unit's maths.h 2 pi initialiser is at 0x4a9850 / 0x4a9860 (compiler-generated).
+
+// sVec3 operators (inline in the original; not in maths.h yet).
+inline void FUN_inline_Add(sVec3* p_out, const sVec3* p_a, const sVec3* p_b)
+{
+	p_out->m_x = p_a->m_x + p_b->m_x;
+	p_out->m_y = p_a->m_y + p_b->m_y;
+	p_out->m_z = p_a->m_z + p_b->m_z;
+}
+
+inline void FUN_inline_AddTo(sVec3* p_this, const sVec3* p_other)
+{
+	p_this->m_x += p_other->m_x;
+	p_this->m_y += p_other->m_y;
+	p_this->m_z += p_other->m_z;
+}
+
+inline void FUN_inline_Sub(sVec3* p_this, const sVec3* p_other)
+{
+	p_this->m_x -= p_other->m_x;
+	p_this->m_y -= p_other->m_y;
+	p_this->m_z -= p_other->m_z;
+}
+
+inline void FUN_inline_Scale(sVec3* p_this, float p_scale)
+{
+	p_this->m_x *= p_scale;
+	p_this->m_y *= p_scale;
+	p_this->m_z *= p_scale;
+}
+
+float cUnk0x48::g_unk0x549c74 = 150.0f;
+float cUnk0x48::g_unk0x549c78 = 200.0f;
+float cUnk0x48::g_unk0x549c7c = 1.0f;
+
+// FUNCTION: LEGORACERS2 0x4a9870
+cUnk0x48::~cUnk0x48()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4a9880
+void cUnk0x48::FUN_004a9880()
+{
+	sMatrix33 matrix;
+
+	if (m_unk0x08 == 0 && m_name.m_name[0]) {
+		cModel* model = cModel::FUN_004a7d40(m_name.m_name, 1, m_flags & 1, 0);
+		m_unk0x08 = model;
+
+		if (model->m_shadow) {
+			m_flags |= 6;
+			model->FUN_004a9630(1, 0, 1);
+		}
+
+		if (!model->m_unk0x24 || FUN_0049a760()->VTable0x14()) {
+			m_unk0xc4 = 0;
+			m_near = 8192.0f;
+			m_far = 8192.0f;
+		}
+
+		if (model->m_bounds) {
+			sModelBounds* bounds = new sModelBounds;
+			m_bounds = bounds;
+			sModelBounds* src = model->m_bounds;
+			matrix.FUN_004a4d30(&m_rot);
+
+			for (int i = 0; i < 8; i++) {
+				bounds->m_corners[i] = src->m_corners[i];
+				bounds->m_corners[i].FUN_004a4e00(matrix);
+				FUN_inline_AddTo(&bounds->m_corners[i], &m_pos);
+			}
+
+			bounds->m_centre = bounds->m_corners[6];
+			FUN_inline_Sub(&bounds->m_centre, &bounds->m_corners[1]);
+			FUN_inline_Scale(&bounds->m_centre, 0.5f);
+			FUN_inline_Add(&bounds->m_centre, &bounds->m_corners[1], &bounds->m_centre);
+			bounds->m_radius = src->m_radius;
+			bounds->m_unk0x60 = 1;
+
+			sVec3 min;
+			sVec3 max;
+			min.m_x = 2147483648.0f;
+			min.m_y = 2147483648.0f;
+			min.m_z = 2147483648.0f;
+			max.m_x = -2147483648.0f;
+			max.m_y = -2147483648.0f;
+			max.m_z = -2147483648.0f;
+
+			for (int j = 0; j < 8; j++) {
+				if (min.m_x > bounds->m_corners[j].m_x) {
+					min.m_x = bounds->m_corners[j].m_x;
+				}
+				if (min.m_y > bounds->m_corners[j].m_y) {
+					min.m_y = bounds->m_corners[j].m_y;
+				}
+				if (min.m_z > bounds->m_corners[j].m_z) {
+					min.m_z = bounds->m_corners[j].m_z;
+				}
+				((sVec3Ext*) &max)->FUN_0043f200(bounds->m_corners[j]);
+			}
+
+			float dx = max.m_x - min.m_x;
+			float dz = max.m_z - min.m_z;
+
+			if (dx < dz) {
+				if (dz > 0.0f && dx / dz > 0.5f) {
+					bounds->m_unk0x60 = 0;
+				}
+			}
+			else if (dx > 0.0f && dz / dx > 0.5f) {
+				bounds->m_unk0x60 = 0;
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a9b40
+void cUnk0x48::FUN_004a9b40()
+{
+	if (m_bounds) {
+		delete m_bounds;
+		m_bounds = 0;
+	}
+
+	if ((m_flags & 4) == 4) {
+		m_flags &= ~6;
+		m_unk0x08->FUN_004a9630(0, 0, 1);
+	}
+
+	if (m_flags & 1) {
+		if (m_unk0x08) {
+			delete m_unk0x08;
+			m_unk0x08 = 0;
+		}
+	}
+	else if (m_unk0x08) {
+		g_modelCache.FUN_004a7a70(m_unk0x08);
+		m_unk0x08 = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a9bd0
+void cUnk0x48::FUN_004a9bd0()
+{
+	if (m_unk0x08) {
+		m_unk0xbc = g_renderer->FUN_inline_Size(m_dist, m_unk0x08->m_radius);
+		cModel* model = m_unk0x08;
+		m_unk0xd4 = -1;
+
+		if (m_bounds) {
+			float radius = m_bounds->m_radius;
+			g_renderer->VTable0x3c(FUN_004a9d20(), radius, model->m_unk0x04, &m_unk0xd4);
+		}
+		else {
+			g_renderer->VTable0x3c(&m_pos, model->m_radius, model->m_unk0x04, &m_unk0xd4);
+		}
+
+		if (m_bits.m_bit1 == 1 && m_unk0xbc > 0.026666667f) {
+			m_unk0x08->FUN_004a9680(this);
+		}
+
+		m_unk0x08->FUN_004a7250(this);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a9cb0
+void cUnk0x48::FUN_004a9cb0()
+{
+	if (m_unk0x08) {
+		m_unk0xbc = g_renderer->FUN_inline_Size(m_dist, m_unk0x08->m_radius);
+		if (m_bits.m_bit1 == 1 && m_unk0xbc > 0.026666667f) {
+			m_unk0x08->FUN_004a9680(this);
+		}
+	}
+}
+
+// Zero vector with a constructor; only used for the static below.
+struct sZeroVec3 {
+	sZeroVec3() : m_x(0), m_y(0), m_z(0) {}
+	~sZeroVec3() {}
+
+	float m_x; // 0x00
+	float m_y; // 0x04
+	float m_z; // 0x08
+};
+
+// FUNCTION: LEGORACERS2 0x4a9d20
+sVec3* cUnk0x48::FUN_004a9d20()
+{
+	// GLOBAL: LEGORACERS2 0x58a180
+	static sZeroVec3 g_zero;
+
+	if (m_bounds) {
+		return &m_bounds->m_centre;
+	}
+
+	return (sVec3*) &g_zero;
+}
+
+// Atexit destructor of the static above, 0x4a9d80 (compiler-generated).
+
+// Rebuilds m_bounds from the model's box after a position or rotation change.
+inline void cUnk0x48::FUN_inline_UpdateBounds(sModelBounds* p_bounds, const sModelBounds* p_src, const sMatrix33& p_matrix)
+{
+	for (int i = 0; i < 8; i++) {
+		p_bounds->m_corners[i] = p_src->m_corners[i];
+		p_bounds->m_corners[i].FUN_004a4e00(p_matrix);
+		FUN_inline_AddTo(&p_bounds->m_corners[i], &m_pos);
+	}
+
+	p_bounds->m_centre = p_bounds->m_corners[6];
+	FUN_inline_Sub(&p_bounds->m_centre, &p_bounds->m_corners[1]);
+	FUN_inline_Scale(&p_bounds->m_centre, 0.5f);
+	FUN_inline_Add(&p_bounds->m_centre, &p_bounds->m_corners[1], &p_bounds->m_centre);
+	p_bounds->m_radius = p_src->m_radius;
+
+	p_bounds->m_unk0x60 = 1;
+
+	sVec3 min;
+	sVec3 max;
+	min.m_x = 2147483648.0f;
+	min.m_y = 2147483648.0f;
+	min.m_z = 2147483648.0f;
+	max.m_x = -2147483648.0f;
+	max.m_y = -2147483648.0f;
+	max.m_z = -2147483648.0f;
+
+	for (int j = 0; j < 8; j++) {
+		if (min.m_x > p_bounds->m_corners[j].m_x) {
+			min.m_x = p_bounds->m_corners[j].m_x;
+		}
+		if (min.m_y > p_bounds->m_corners[j].m_y) {
+			min.m_y = p_bounds->m_corners[j].m_y;
+		}
+		if (min.m_z > p_bounds->m_corners[j].m_z) {
+			min.m_z = p_bounds->m_corners[j].m_z;
+		}
+		if (max.m_x < p_bounds->m_corners[j].m_x) {
+			max.m_x = p_bounds->m_corners[j].m_x;
+		}
+		if (max.m_y < p_bounds->m_corners[j].m_y) {
+			max.m_y = p_bounds->m_corners[j].m_y;
+		}
+		if (max.m_z < p_bounds->m_corners[j].m_z) {
+			max.m_z = p_bounds->m_corners[j].m_z;
+		}
+	}
+
+	float dx = max.m_x - min.m_x;
+	float dz = max.m_z - min.m_z;
+
+	if (dx < dz) {
+		if (dz > 0.0f && dx / dz > 0.5f) {
+			p_bounds->m_unk0x60 = 0;
+		}
+	}
+	else if (dx > 0.0f && dz / dx > 0.5f) {
+		p_bounds->m_unk0x60 = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a9d90
+void cUnk0x48::FUN_004a9d90(int p_pos)
+{
+	m_pos = *(const sVec3*) p_pos;
+	sModelBounds* bounds = m_bounds;
+
+	if (bounds) {
+		sModelBounds* src = m_unk0x08->m_bounds;
+		sMatrix33 matrix;
+		matrix.FUN_004a4d30(&m_rot);
+		FUN_inline_UpdateBounds(bounds, src, matrix);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a9ff0
+void cUnk0x48::FUN_004a9ff0(int p_rot)
+{
+	m_rot = *(const sQuat*) p_rot;
+	sModelBounds* bounds = m_bounds;
+
+	if (bounds) {
+		sModelBounds* src = m_unk0x08->m_bounds;
+		sMatrix33 matrix;
+		matrix.FUN_004a4d30(&m_rot);
+		FUN_inline_UpdateBounds(bounds, src, matrix);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4aa260
+void cUnk0x48::FUN_004aa260(int p_a, int p_b, int p_c)
+{
+	m_flags = (m_flags & ~2) | ((p_a & 1) << 1);
+
+	if (m_unk0x08) {
+		m_unk0x08->FUN_004a9630(p_a, p_b, p_c);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4aa2a0
+void cUnk0x48::FUN_004aa2a0(const sUnk0x08* p_state)
+{
+	m_unk0xac = *p_state;
+	g_renderer->VTable0x120(&m_unk0xac, 0);
+
+	if (m_unk0xa8 == -1 && m_unk0xac.m_unk0x00 == -1) {
+		m_flags &= ~0x10;
+	}
+	else {
+		m_flags |= 0x10;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4aa300
+void cUnk0x48::FUN_004aa300(int p_level)
+{
+	if (p_level < 8) {
+		g_unk0x549c74 = p_level * 14 + 38;
+	}
+	else {
+		g_unk0x549c74 = p_level * 300 - 2250;
+	}
+
+	g_unk0x549c78 = g_unk0x549c74 + 50.0f;
+}
+
+// FUNCTION: LEGORACERS2 0x4aa360
+void cUnk0x48::FUN_004aa360(int p_a)
+{
+	if (p_a == 1) {
+		m_far = g_unk0x549c78;
+		m_near = g_unk0x549c74;
+		m_unk0xc4 = 1.0f / (g_unk0x549c78 - g_unk0x549c74);
+	}
+	else {
+		m_unk0xc4 = 0;
+		m_near = 8192.0f;
+		m_far = 8192.0f;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4aa3c0
+void cUnk0x48::FUN_004aa3c0(float p_a, float p_b)
+{
+	if (p_a < p_b) {
+		float ratio = p_b / p_a;
+		g_unk0x549c7c = ratio * ratio;
+	}
+	else {
+		g_unk0x549c7c = 1.0f;
+	}
+}

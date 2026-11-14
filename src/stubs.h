@@ -49,22 +49,8 @@ struct sUnk0x54Flags {
 	unsigned int m_bit1 : 1;
 };
 
-struct sUnk0x48Inner {
-	char m_unk0x00[0x40];
-	int m_unk0x40; // 0x40
-};
-
-class cUnk0x48 {
-public:
-	void FUN_004a9880();
-	void FUN_004a9d90(int);
-	void FUN_004a9ff0(int);
-	void FUN_004aa360(int);
-
-	int m_unk0x00;            // 0x00
-	int m_unk0x04;            // 0x04
-	sUnk0x48Inner* m_unk0x08; // 0x08
-};
+// The model instance (cObject::m_unk0x48): decompiled, see modelinstance.h.
+class cUnk0x48;
 
 // Data part of cUnk0x54. Its constructor copies the placement before cUnk0x54's vtable pointer
 // is stored, as the original does (cGeneralStatic's constructor, 0x4a3cd0).

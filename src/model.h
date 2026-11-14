@@ -1,10 +1,9 @@
 #ifndef MODEL_H
 #define MODEL_H
 
-// Models (.MD2 files, magic "MDL2") and the model cache. Compilation unit 0x4a7230 - 0x4a9840:
-// this file holds 0x4a7230 - 0x4a7d40; modelresource.cpp/.h (another worker) holds the tail from
-// 0x4a8e70. The class layouts below mirror modelresource.h (same names) plus what this part of the
-// unit shows; the two headers should be merged into one.
+// Models (.MD2 files, magic "MDL2") and the model cache. One compilation unit, 0x4a7230 - 0x4a9840:
+// model.cpp holds the head (0x4a7230 - 0x4a8140, model unit worker) and the tail from 0x4a8e70
+// (model resources worker); the gap 0x4a8140 - 0x4a8e70 is not decompiled yet.
 
 #include "file.h"
 #include "objectlist.h"
@@ -14,17 +13,52 @@
 
 class cModel;
 struct sModelMesh;
+struct sUnk0x08;
 
-// Vertex / index buffer of a mesh (renderer objects, only reached through their vtables). Slot 0
-// is called on both when a mesh is destroyed (release?).
-class cUnk0xVertexBuffer {
+// Vertex / index buffers of a mesh (renderer objects). Slot 0 is called on both when a mesh is
+// destroyed (release?).
+// Vertex buffer as used by sModelMesh (renderer object, only reached through its vtable).
+class cVertexBufferView {
 public:
 	virtual void VTable0x00() = 0;
+	virtual int VTable0x04(int p_start, int p_count, int p_flags, int p_unk) = 0; // lock
+	virtual void VTable0x08(int p_flag) = 0;                                     // unlock
+	virtual void VTable0x0c(cVertexBufferView* p_other, int p_unk) = 0;         // copy from
+	virtual void VTable0x10() = 0;
+	virtual void VTable0x14() = 0;
+	virtual void VTable0x18(int p_unk) = 0;
+	virtual void VTable0x1c() = 0;
+	virtual void VTable0x20() = 0;
+	virtual void VTable0x24() = 0;
+	virtual int VTable0x28() = 0;
+	virtual void VTable0x2c() = 0;
+	virtual int VTable0x30() = 0; // vertex count
+	virtual int VTable0x34(int p_unk) = 0;
+	virtual void VTable0x38() = 0;
+	virtual void VTable0x3c() = 0;
+	virtual void VTable0x40() = 0;
+	virtual void VTable0x44() = 0;
+	virtual void VTable0x48() = 0;
+	virtual void VTable0x4c(int p_index) = 0; // seek
+	virtual void VTable0x50() = 0;           // next vertex
+	virtual void VTable0x54() = 0;
+	virtual sVec3* VTable0x58() = 0; // current vertex position
+
+	int m_unk0x04; // 0x04
 };
 
-class cUnk0xIndexBuffer {
+// Index buffer as used by sModelMesh.
+class cIndexBufferView {
 public:
 	virtual void VTable0x00() = 0;
+	virtual int VTable0x04(int p_start, int p_count, int p_flags) = 0; // lock
+	virtual void VTable0x08(int p_a, int p_b) = 0;                    // unlock
+
+	int m_unk0x04;          // 0x04
+	int m_unk0x08;          // 0x08
+	int m_unk0x0c;          // 0x0c
+	short* m_unk0x10;       // 0x10 first index
+	short* m_unk0x14;       // 0x14 end of the indices / write position
 };
 
 // Mesh renderer: g_unk0x549dfc->m_unk0x7c / m_unk0x80.
@@ -61,12 +95,12 @@ public:
 	virtual void VTable0x38() = 0;
 	virtual void VTable0x3c(sVec3* p_pos, float p_radius, int p_unk, int* p_result) = 0;
 	virtual void VTable0x40() = 0;
-	virtual void VTable0x44() = 0;
-	virtual void VTable0x48() = 0;
+	virtual cVertexBufferView* VTable0x44(int p_a, int p_b, int p_c) = 0;
+	virtual void VTable0x48(sModelMesh* p_mesh) = 0;
 	virtual void VTable0x4c(sModelMesh* p_mesh) = 0; // draw a mesh
 	virtual void VTable0x50() = 0;
 	virtual void VTable0x54() = 0;
-	virtual void VTable0x58() = 0;
+	virtual float VTable0x58(float p_radius, float p_dist) = 0;
 	virtual void VTable0x5c() = 0;
 	virtual void VTable0x60() = 0;
 	virtual void VTable0x64() = 0;
@@ -108,7 +142,7 @@ public:
 	virtual void VTable0xf4() = 0;
 	virtual void VTable0xf8() = 0;
 	virtual void VTable0xfc() = 0;
-	virtual void VTable0x100() = 0;
+	virtual cIndexBufferView* VTable0x100(int p_a, int p_b) = 0;
 	virtual void VTable0x104() = 0;
 	virtual void VTable0x108() = 0;
 	virtual void VTable0x10c() = 0;
@@ -116,7 +150,7 @@ public:
 	virtual void VTable0x114() = 0;
 	virtual void VTable0x118() = 0;
 	virtual void VTable0x11c() = 0;
-	virtual void VTable0x120() = 0;
+	virtual void VTable0x120(sUnk0x08* p_state, int p_unk) = 0;
 	virtual void VTable0x124() = 0;
 	virtual void VTable0x128() = 0;
 	virtual void VTable0x12c() = 0;
@@ -133,22 +167,69 @@ public:
 	virtual void VTable0x158() = 0;
 	virtual void VTable0x15c() = 0;
 	virtual void VTable0x160(cModel* p_model) = 0; // forget a model that is being destroyed
+	virtual void VTable0x164() = 0;
+	virtual void VTable0x168() = 0;
+	virtual void VTable0x16c() = 0;
+	virtual void VTable0x170() = 0;
+	virtual void VTable0x174() = 0;
+	virtual void VTable0x178() = 0;
+	virtual void VTable0x17c() = 0;
+	virtual void VTable0x180() = 0;
+	virtual void VTable0x184() = 0;
+	virtual void VTable0x188() = 0;
+	virtual void VTable0x18c() = 0;
+	virtual int VTable0x190() = 0;
+
+	float FUN_inline_Size(float p_dist, float p_radius) { return VTable0x58(p_radius, p_dist); }
 
 	int FUN_004bdf00(sVec3* p_pos);
 	int FUN_004bdf30(float p_dist);
 	sUnk0x4c06d0* FUN_004c06d0(int p_id);
+	void FUN_004c0ee0(int p_id, int p_flag);
+	void FUN_004c1050(int p_id);
 	void FUN_004c14f0(int p_flag);
 
 	char m_unk0x04[0x78];       // 0x04
 	cUnk0x549dfcSub* m_unk0x7c; // 0x7c
 	cUnk0x549dfcSub* m_unk0x80; // 0x80
-	char m_unk0x84[0x448];      // 0x84
+	cUnk0x549dfcSub* m_unk0x84; // 0x84
+	char m_unk0x88[0x444];      // 0x88
 	cUnk0x48* m_unk0x4cc;       // 0x4cc instance being drawn
 };
+
+// g_unk0x549dfc seen through cUnk0x549dfcView (a macro, not an inline function, so that the
+// global is read where the original reads it).
+#define g_renderer ((cUnk0x549dfcView*) g_unk0x549dfc)
 
 inline cUnk0x549dfcView* FUN_inline_Renderer()
 {
 	return (cUnk0x549dfcView*) g_unk0x549dfc;
+}
+
+// Copy with rep movsd / rep movsb (inline assembly in the original).
+inline void FUN_inline_Memcpy(void* p_dst, const void* p_src, int p_size)
+{
+	__asm {
+		mov edx, p_size
+		mov edi, p_dst
+		mov ecx, edx
+		mov esi, p_src
+		shr ecx, 2
+		jecxz copy_bytes
+		rep movsd
+	copy_bytes:
+		mov ecx, edx
+		and ecx, 3
+		je copy_done
+		rep movsb
+	copy_done:
+	}
+}
+
+inline float FUN_inline_Abs(float p_value)
+{
+	*(int*) &p_value &= 0x7fffffff;
+	return p_value;
 }
 
 // cFrustum and the camera at g_unk0x679ef0: cameraview.h.
@@ -210,7 +291,10 @@ struct sModelMeshFlags {
 
 // SIZE 0x3c
 struct sModelMesh {
+	sModelMesh();
 	~sModelMesh();
+	sModelMesh& FUN_004a9300(const sModelMesh& p_other, const sVec3& p_offset);
+	sModelMesh& operator=(const sModelMesh& p_other);
 
 	sUnk0x08* FUN_inline_FindLayer(int p_id)
 	{
@@ -226,15 +310,19 @@ struct sModelMesh {
 	short m_unk0x00;               // 0x00
 	short m_unk0x02;               // 0x02
 	short m_unk0x04;               // 0x04 material
-	sModelMeshFlags m_unk0x06;     // 0x06
+	union {
+		short m_unk0x06;           // 0x06
+		sModelMeshFlags m_flags;   // 0x06
+	};
 	void* m_unk0x08;               // 0x08
-	cUnk0xVertexBuffer* m_unk0x0c; // 0x0c
-	cUnk0xIndexBuffer* m_unk0x10;  // 0x10
+	cVertexBufferView* m_unk0x0c;  // 0x0c
+	cIndexBufferView* m_unk0x10;   // 0x10
 	sModelMeshLayers m_layers;     // 0x14
 };
 
 // SIZE 0x14
 struct sModelGroup {
+	sModelGroup();
 	void FUN_004a7c60();
 
 	int m_unk0x00;        // 0x00
@@ -247,10 +335,41 @@ struct sModelGroup {
 // Bounding box: the 8 corners, their centre and radius. The name is a guess.
 // SIZE 0x74
 struct sModelBounds {
+	sModelBounds() : m_unk0x60(1), m_radius(0) {}
+	void FUN_004a8ed0();
+
 	sVec3 m_corners[8]; // 0x00
-	int m_unk0x60;      // 0x60
+	int m_unk0x60;      // 0x60 cleared when the box is flat (x/z extents differ by more than 2x)
 	sVec3 m_centre;     // 0x64
 	float m_radius;     // 0x70
+};
+
+// Shadow data of a model, see 0x4c5bb0 (which builds one with the same inline constructor).
+// SIZE 0x38
+class cUnk0x38 {
+public:
+	cUnk0x38()
+		: m_unk0x00(0), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x10(1), m_unk0x14(1.0f), m_unk0x18(1.0f),
+		  m_unk0x1c(0), m_unk0x20(0), m_unk0x24(0), m_unk0x28(-1), m_unk0x2c(0), m_unk0x30(0), m_unk0x34(0)
+	{
+	}
+
+	void FUN_004c6d60(cUnk0x38* p_other); // copy, shadow unit
+
+	int m_unk0x00;   // 0x00
+	int m_unk0x04;   // 0x04
+	int m_unk0x08;   // 0x08
+	int m_unk0x0c;   // 0x0c
+	int m_unk0x10;   // 0x10
+	float m_unk0x14; // 0x14
+	float m_unk0x18; // 0x18
+	int m_unk0x1c;   // 0x1c
+	int m_unk0x20;   // 0x20
+	int m_unk0x24;   // 0x24
+	int m_unk0x28;   // 0x28
+	int m_unk0x2c;   // 0x2c
+	int m_unk0x30;   // 0x30
+	int m_unk0x34;   // 0x34
 };
 
 // Skin of a model (the "SKN0" chunk), 0x20 bytes. The name is a guess.
@@ -267,8 +386,14 @@ public:
 struct sModelResources {
 	sModelResources() : m_ids(0), m_count0(0), m_count1(0) {}
 
+	void FUN_004a9710(short p_count0, short p_count1);
 	void FUN_004a9750();
 	void FUN_004a9770();
+	void FUN_004a97d0();
+	int FUN_004a97e0(int p_index);
+	int FUN_004a97f0(int p_index);
+	void FUN_004a9810(int p_index, short p_id);
+	void FUN_004a9830(int p_index, short p_id);
 
 	short* m_ids;   // 0x00
 	short m_count0; // 0x04
@@ -301,8 +426,6 @@ struct sUnk0x48Flags {
 
 class cUnk0x48View {
 public:
-	sVec3* FUN_004a9d20();
-
 	sVec3 FUN_inline_Offset(const sVec3* p_offset)
 	{
 		sVec3 result;
@@ -346,7 +469,12 @@ public:
 	int FUN_004a80c0(cFile* p_file, int p_tag, unsigned int p_size);
 	void FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p_unk);
 	void FUN_004a9020();
+	cModel& FUN_004a9070(const cModel& p_other);
+	void FUN_004a95b0(int p_old, short p_new);
 	void FUN_004a9630(int p_a, int p_b, int p_c);
+	void FUN_004a9680(cUnk0x48* p_instance);
+	void FUN_004c5bb0(int p_a, int p_b);                              // shadow unit
+	void FUN_004c6c90();                                              // shadow unit
 	void FUN_004c6e80(cFile* p_file, int p_tag, unsigned int p_size); // "SHA0" chunk, shadow unit
 
 	int m_magic;                 // 0x00 "MDL2"
@@ -359,7 +487,7 @@ public:
 	int m_unk0x1c;               // 0x1c
 	int m_numGroups;             // 0x20
 	int m_unk0x24;               // 0x24
-	void* m_shadow;              // 0x28
+	cUnk0x38* m_shadow;          // 0x28
 	sModelResources m_resources; // 0x2c
 	int m_unk0x34;               // 0x34
 	int m_unk0x38;               // 0x38

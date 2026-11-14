@@ -1,6 +1,7 @@
 #include "objectlist.h"
 
 #include "collision.h"
+#include "modelinstance.h"
 #include "memmanager.h"
 
 // GLOBAL: LEGORACERS2 0x578b68
@@ -104,10 +105,10 @@ void cObject::FUN_004a2f10()
 		m_unk0x54->VTable0x40();
 	}
 
-	sUnk0x48Inner* inner;
+	cModel* inner;
 	if (m_unk0x48 && m_unk0x54 && (inner = m_unk0x48->m_unk0x08) != 0) {
 		if (first) {
-			int handle = FUN_004b9810(inner->m_unk0x40, m_unk0x54);
+			int handle = FUN_004b9810((int) inner->m_unk0x40, m_unk0x54);
 			m_unk0x54->m_unk0x08 = handle;
 		}
 
