@@ -1212,11 +1212,6 @@ cKeyQueue::cKeyQueue()
 {
 }
 
-// STUB: LEGORACERS2 0x479030
-cKeyQueue::~cKeyQueue()
-{
-}
-
 // STUB: LEGORACERS2 0x494f40
 void cKeyQueue::FUN_00494f40(unsigned short p_key)
 {

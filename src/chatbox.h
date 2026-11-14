@@ -7,7 +7,6 @@
 class cKeyQueue {
 public:
 	cKeyQueue();                         // 0x494f20
-	~cKeyQueue();                        // 0x479030 (shared empty function, defined in stubs.cpp)
 	void FUN_00494f40(unsigned short p_key); // push
 	unsigned short FUN_00494fb0();           // pop, 0 when empty
 	void FUN_00495010();                 // clear the buffer

@@ -2,6 +2,7 @@
 #define GAMENET_H
 
 #include "chatbox.h"
+#include "factoryrefs.h"
 #include "objectlist.h"
 #include "overlay.h"
 #include "random.h"
@@ -31,12 +32,12 @@ struct sNetVec4 {
 	int m_d; // 0x0c
 };
 
-// 0x24 bytes with an empty out-of-line constructor (shared with sVec2, 0x409190).
-// SIZE 0x24
+// 0x14 bytes with an empty out-of-line constructor (shared with sVec2, 0x409190).
+// SIZE 0x14
 struct sNetRec {
 	sNetRec(); // 0x409190
 
-	int m_data[9]; // 0x00
+	int m_data[5]; // 0x00
 };
 
 // The settings copied between a settings record and a player slot (0xbd dwords).
@@ -60,7 +61,7 @@ struct sNetPlayer {
 	unsigned int m_unk0x2c;  // 0x2c deadline (frame)
 	sNetVec4 m_unk0x30;      // 0x30
 	int m_unk0x40[9];        // 0x40 first part of the blob
-	sNetRec m_recs[20];      // 0x64
+	sNetRec m_recs[36];      // 0x64
 };
 
 // A racer, as far as the session uses it.
@@ -151,7 +152,8 @@ extern sNetGlobals* g_unk0x554470;
 class cNetSession : public cObject {
 public:
 	cNetSession(sObjectDesc* p_desc);
-	~cNetSession();
+	// 0x493690 is the scalar deleting destructor with this inline body expanded; not annotated
+	~cNetSession() { ((cUnk0x5543f8*) &m_chat.m_keys)->FUN_00479030(); }
 
 	int VTable0x18(float p_time);                  // 0x493a40
 	int VTable0x50() { return sizeof(*this); }     // 0x493680
@@ -203,7 +205,7 @@ public:
 	int m_serverState;            // 0x60
 	int m_clientState;            // 0x64
 	float m_timer;                // 0x68
-	char m_unk0x6c[0x82c];        // 0x6c
+	char m_unk0x6c[0x830];        // 0x6c
 	char m_sessions[0x2bc];       // 0x89c session list
 	int m_maxSessions;            // 0xb58
 	sName24 m_gameName;           // 0xb5c
