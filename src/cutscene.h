@@ -29,6 +29,7 @@ public:
 class cUnk0x47c060 {
 public:
 	cUnk0x47c060();
+	~cUnk0x47c060() {}
 	void FUN_0047c090();
 	void FUN_0047c1f0();
 	void FUN_0047c260(cObject* p_object);
@@ -57,6 +58,19 @@ public:
 	virtual void VTable0x2c();
 	virtual void VTable0x30();
 	virtual void VTable0x34();
+};
+
+// Four ints cleared from the last to the first (0xa2c - 0xa38 of cCutscene).
+struct sCutsceneZero4 {
+	sCutsceneZero4()
+	{
+		m_i[3] = 0;
+		m_i[2] = 0;
+		m_i[1] = 0;
+		m_i[0] = 0;
+	}
+
+	int m_i[4];
 };
 
 // SIZE 0xa8
@@ -299,10 +313,7 @@ public:
 	float m_unk0xa18;                 // 0xa18
 	cUnk0x4d6b00* m_overlays[2];      // 0xa1c
 	float m_unk0xa24[2];              // 0xa24
-	int m_unk0xa2c;                   // 0xa2c
-	int m_unk0xa30;                   // 0xa30
-	int m_unk0xa34;                   // 0xa34
-	int m_unk0xa38;                   // 0xa38
+	sCutsceneZero4 m_unk0xa2c;        // 0xa2c
 	int m_unk0xa3c;                   // 0xa3c
 	sFileName m_name;                 // 0xa40
 	sName24 m_unk0xac0;               // 0xac0

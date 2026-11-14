@@ -19,27 +19,10 @@ int g_unk0x572f80;
 
 // FUNCTION: LEGORACERS2 0x47efa0
 cCutscene::cCutscene(sFileName* p_name)
-	: cObject(7, (sObjectDesc*) &g_unk0x572de0, 0)
+	: cObject(7, (sObjectDesc*) &g_unk0x572de0, 0), m_state(0), m_unk0x68(0), m_unk0x70(0), m_numSlots(0),
+	  m_numEvents(0), m_endTime(0), m_unk0x9c8(1), m_unk0x9cc(1), m_unk0x9e8(0), m_unk0x9ec(0), m_unk0x9f0(0),
+	  m_unk0xa2c(), m_name(*p_name), m_unk0xac0("noname"), m_unk0xad8(0), m_unk0xadc(0)
 {
-	m_state = 0;
-	m_unk0x68 = 0;
-	m_unk0x70 = 0;
-	m_numSlots = 0;
-	m_numEvents = 0;
-	m_endTime = 0;
-	m_unk0x9c8 = 1;
-	m_unk0x9cc = 1;
-	m_unk0x9e8 = 0;
-	m_unk0x9ec = 0;
-	m_unk0x9f0 = 0;
-	m_unk0xa38 = 0;
-	m_unk0xa34 = 0;
-	m_unk0xa30 = 0;
-	m_unk0xa2c = 0;
-	m_name = *p_name;
-	m_unk0xac0 = sName24("noname");
-	m_unk0xad8 = 0;
-	m_unk0xadc = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x47f0a0
@@ -176,17 +159,16 @@ void cCutscene::FUN_0047f6e0()
 	}
 }
 
+static inline unsigned int FUN_inline_Mask(unsigned int p_value)
+{
+	unsigned int result = p_value & 0x202;
+	return result;
+}
+
 // FUNCTION: LEGORACERS2 0x47f730
 void cCutscene::FUN_0047f730()
 {
-	if (m_endTime < m_time) {
-		while (m_nextEvent < m_numEvents) {
-			cCutsceneEvent* event = m_events[m_nextEvent];
-			m_nextEvent++;
-			event->VTable0x00();
-		}
-	}
-	else {
+	if (m_time <= m_endTime) {
 		while (m_nextEvent < m_numEvents) {
 			cCutsceneEvent* event = m_events[m_nextEvent];
 			if (event->m_time > m_time) {
@@ -201,7 +183,7 @@ void cCutscene::FUN_0047f730()
 			return;
 		}
 
-		unsigned int flags = g_unk0x554470->m_unk0x78->FUN_0042b330() & 0x202;
+		volatile unsigned int flags = g_unk0x554470->m_unk0x78->FUN_0042b330() & 0x202;
 		if (flags == 0) {
 			if (m_unk0x9d0 == 0) {
 				m_unk0x9d0 = 1;
@@ -220,41 +202,56 @@ void cCutscene::FUN_0047f730()
 			return;
 		}
 	}
+	else {
+		while (m_nextEvent < m_numEvents) {
+			cCutsceneEvent* event = m_events[m_nextEvent];
+			m_nextEvent++;
+			event->VTable0x00();
+		}
+	}
 
 	FUN_0047fb70();
+}
+
+static inline char FUN_inline_ToUpper(char p_c)
+{
+	if (p_c >= 'a' && p_c <= 'z') {
+		p_c &= 0xdf;
+	}
+
+	return p_c;
 }
 
 // FUNCTION: LEGORACERS2 0x47f820
 cCutscene* FUN_0047f820(const char* p_name)
 {
-	if (*p_name == '\0') {
+	const char* name = p_name;
+	if (*name == '\0') {
 		return 0;
 	}
 
-	for (int i = 0; i < g_unk0x572f80; i++) {
-		const char* a = p_name;
+	for (p_name = (const char*) 0; (int) p_name < g_unk0x572f80; p_name++) {
+		int i = (int) p_name;
 		const char* b = g_unk0x572e1c[i]->m_name.m_name;
-		for (int j = 0; j < 0x80; j++, a++, b++) {
-			char ca = *a;
+		int j = 0;
+		while (1) {
+			char a = name[j];
 			char cb = *b;
-			char ua = ca;
-			char ub = cb;
-			if (ua >= 'a' && ua <= 'z') {
-				ua &= 0xdf;
-			}
-			if (ub >= 'a' && ub <= 'z') {
-				ub &= 0xdf;
-			}
-			if (ua != ub) {
+			if (FUN_inline_ToUpper(a) != FUN_inline_ToUpper(cb)) {
 				break;
 			}
-			if (ca == 0) {
+			if (a == 0) {
 				return g_unk0x572e1c[i];
+			}
+			j++;
+			b++;
+			if (j >= 0x80) {
+				break;
 			}
 		}
 	}
 
-	cCutscene* scene = new cCutscene((sFileName*) p_name);
+	cCutscene* scene = new cCutscene((sFileName*) name);
 	scene->m_flags |= 0x400000;
 	scene->FUN_004a2f10();
 	if ((scene->m_flags & 4) != 4) {
@@ -273,23 +270,15 @@ void FUN_0047f910(const char* p_name)
 		cCutscene* scene = g_unk0x572e1c[g_unk0x572f80 - 1];
 		int j = 0;
 		while (1) {
-			char ca = p_name[j];
-			char cb = scene->m_name.m_name[j];
-			char ua = ca;
-			char ub = cb;
-			if (ua >= 'a' && ua <= 'z') {
-				ua &= 0xdf;
-			}
-			if (ub >= 'a' && ub <= 'z') {
-				ub &= 0xdf;
-			}
-			if (ua != ub) {
+			char a = p_name[j];
+			char b = scene->m_name.m_name[j];
+			if (FUN_inline_ToUpper(a) != FUN_inline_ToUpper(b)) {
 				if (cMemManager::GetInstance()->m_unk0x0c == 0) {
 					return;
 				}
 				break;
 			}
-			if (ca == 0) {
+			if (a == 0) {
 				break;
 			}
 			j++;
@@ -331,8 +320,7 @@ void cCutscene::FUN_0047fd10()
 	}
 
 	FUN_0045ba20()->FUN_0045bc10(g_unk0x53e3c0[m_unk0x60->m_unk0x58].m_unk0x5c, 2);
-	m_unk0xa24[0] = 0;
-	m_unk0xa24[1] = 0;
+	m_unk0xa24[1] = m_unk0xa24[0] = 0.0f;
 	for (i = 0; i < 2; i++) {
 		FUN_inline_ClearFlag(&m_overlays[i]->m_flags, 4);
 	}
