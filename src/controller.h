@@ -88,7 +88,7 @@ public:
 	virtual void VTable0x38();
 	virtual void VTable0x3c(int p_flag);
 	virtual void VTable0x40();
-	virtual void VTable0x44();
+	virtual int VTable0x44();
 	virtual int VTable0x48(void* p_message, int p_size, int p_flags, int p_to, int* p_slot); // send message
 	virtual void VTable0x4c();
 	virtual void VTable0x50();

@@ -43,7 +43,15 @@ static float g_unk0x578044 = 1.0f / 0.5f;
 static float g_unk0x57804c = 1.0f / k_unk0x5342b4;
 
 // Hand-written fill macro (see display.cpp): immediate size, destination in a spilled local.
-#define FILL_MEMORY(p_dst, p_value, p_size, p_label)                                              	{                                                                                              		void* fillDst = (p_dst);                                                                   		__asm mov edx, p_size __asm mov ecx, p_value __asm and ecx, 0xff __asm mov eax, ecx       		__asm shl ecx, 8 __asm or eax, ecx __asm shl ecx, 8 __asm or eax, ecx __asm shl ecx, 8     		__asm or eax, ecx __asm mov ecx, edx __asm mov edi, fillDst __asm shr ecx, 2              		__asm jecxz p_label##_bytes __asm rep stosd __asm p_label##_bytes: __asm mov ecx, edx      		__asm and ecx, 3 __asm je p_label##_done __asm rep stosb __asm p_label##_done:             	}
+#define FILL_MEMORY(p_dst, p_value, p_size, p_label) \
+	{ \
+		void* fillDst = (p_dst); \
+		__asm mov edx, p_size __asm mov ecx, p_value __asm and ecx, 0xff __asm mov eax, ecx \
+		__asm shl ecx, 8 __asm or eax, ecx __asm shl ecx, 8 __asm or eax, ecx __asm shl ecx, 8 \
+		__asm or eax, ecx __asm mov ecx, edx __asm mov edi, fillDst __asm shr ecx, 2 \
+		__asm jecxz p_label##_bytes __asm rep stosd __asm p_label##_bytes: __asm mov ecx, edx \
+		__asm and ecx, 3 __asm je p_label##_done __asm rep stosb __asm p_label##_done: \
+	}
 
 // Converts with the FPU's current rounding mode (hand-written fistp, which gives the callers an
 // ebp frame; same helper as in flare.h).
@@ -324,6 +332,111 @@ void cNetSession::FUN_00493c40(float p_time)
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x493dd0
+void cNetSession::FUN_00493dd0(float p_time)
+{
+	sNetMessage29 msg;
+	int state;
+	if (m_clientState > 2) {
+		FUN_00494670(p_time);
+	}
+
+	switch (m_clientState) {
+	case 1:
+		m_countdown = m_countdown - p_time;
+		if (m_countdown < 0.0f) {
+			g_unk0x549fbc->VTable0x1c();
+			m_countdown = 5.0f;
+		}
+
+		FUN_00493990();
+		return;
+	case 2: {
+		state = g_unk0x549fbc->VTable0x44();
+		if (state == 2) {
+			m_clientState = 3;
+			m_countdown = 0.0f;
+			m_chat.FUN_00495080();
+			m_chat.FUN_00495060();
+			return;
+		}
+
+		if (state == 0) {
+			{
+				sVec2 pos(0.5f, 0.5f);
+				g_unk0x554470->m_unk0x8c->FUN_00423a30(0x10d, &pos, 0.8f);
+				m_timer = 5.0f;
+			}
+
+		done:
+			FUN_00493930();
+			g_unk0x5544a8->FUN_0041dcc0(1, 1);
+			return;
+		}
+
+		break;
+	}
+	case 3:
+		m_countdown = p_time + m_countdown;
+		if (m_countdown > 3.0f) {
+			int id = g_unk0x549fbc->VTable0x60();
+			int index = FUN_inline_FindPlayer(id);
+			if (index != -1) {
+				m_countdown = 0.0f;
+				FUN_00494b20();
+				FUN_004940c0(-1);
+				FUN_00494170(-1);
+				FUN_00494220(-1);
+				m_clientState = 4;
+				m_timer = 0.0f;
+				m_chat.m_playerId = g_unk0x549fbc->VTable0x60();
+				return;
+			}
+		}
+
+		break;
+	case 4:
+		m_chat.FUN_004952b0();
+		return;
+	case 5:
+		if (FUN_004949a0(p_time) != 0) {
+			FUN_00494a50();
+			m_clientState = 6;
+			return;
+		}
+
+		break;
+	case 10:
+		if (m_unk0x2a88 != 0) {
+			if (g_netSettings->m_unk0x08 == 3) {
+				g_unk0x554478->FUN_00406960();
+			}
+			else {
+				g_unk0x554474->FUN_0040e8e0(1);
+			}
+
+			goto done;
+		}
+
+		int count = 0;
+		for (int i = 0; i < 8; i++) {
+			if (m_players[i].m_unk0x1c != 0) {
+				count++;
+			}
+		}
+
+		if ((g_netSettings->m_unk0x08 == 3 && count == m_numPlayers - 1) || count == m_numPlayers) {
+			msg.m_type = 0xe;
+			msg.m_value = 0;
+			g_unk0x549fbc->VTable0x48(&msg, 8, 0x13, 0, m_pool.FUN_00495360());
+			m_clientState = 0xb;
+			for (int i = 0; i < 8; i++) {
+				m_players[i].m_unk0x1c = 0;
+			}
+		}
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4940c0
 void cNetSession::FUN_004940c0(int p_to)
 {
@@ -571,11 +684,6 @@ void cNetSession::FUN_00494e60()
 	msg.m_type = 0x1e;
 	msg.m_value = 1;
 	g_unk0x549fbc->VTable0x48(&msg, 8, 0xb, 0, m_pool.FUN_00495360());
-}
-
-// STUB: LEGORACERS2 0x493dd0
-void cNetSession::FUN_00493dd0(float p_time)
-{
 }
 
 // FUNCTION: LEGORACERS2 0x494420

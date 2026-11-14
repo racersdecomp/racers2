@@ -1196,6 +1196,24 @@ sNetProfile* g_netProfile;
 // GLOBAL: LEGORACERS2 0x554470
 sNetGlobals* g_unk0x554470;
 
+// GLOBAL: LEGORACERS2 0x554478
+cNetScreenA* g_unk0x554478;
+
+// GLOBAL: LEGORACERS2 0x554474
+cNetScreenB* g_unk0x554474;
+
+// GLOBAL: LEGORACERS2 0x5544a8
+cNetScreenC* g_unk0x5544a8;
+
+// STUB: LEGORACERS2 0x406960
+void cNetScreenA::FUN_00406960() {}
+
+// STUB: LEGORACERS2 0x40e8e0
+void cNetScreenB::FUN_0040e8e0(int p_a) {}
+
+// STUB: LEGORACERS2 0x41dcc0
+void cNetScreenC::FUN_0041dcc0(int p_a, int p_b) {}
+
 // STUB: LEGORACERS2 0x40aef0
 sNetName::sNetName()
 {

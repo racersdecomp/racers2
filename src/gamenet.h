@@ -160,6 +160,25 @@ struct sNetGlobals {
 	cNetSound* m_unk0x8c; // 0x8c
 };
 
+// Three screen / menu objects the session pokes (globals at 0x554478, 0x554474, 0x5544a8).
+class cNetScreenA {
+public:
+	void FUN_00406960();
+};
+
+class cNetScreenB {
+public:
+	void FUN_0040e8e0(int p_a);
+};
+
+class cNetScreenC {
+public:
+	void FUN_0041dcc0(int p_a, int p_b);
+};
+
+extern cNetScreenA* g_unk0x554478;
+extern cNetScreenB* g_unk0x554474;
+extern cNetScreenC* g_unk0x5544a8;
 extern sNetSettings* g_netSettings;  // 0x53e3c0
 extern sNetProfile* g_netProfile;    // 0x53e3bc
 extern sNetGlobals* g_unk0x554470;
