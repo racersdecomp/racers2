@@ -78,6 +78,8 @@ public:
 	{
 	}
 
+	~cUnk0x5308d0(); // 0x42f3a0 (deleting), emitted in the HUD unit (hud.cpp)
+
 	void FUN_004aa790();
 
 	float m_unk0x180; // 0x180 fade
