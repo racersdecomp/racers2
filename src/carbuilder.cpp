@@ -670,6 +670,70 @@ void cCarBuilder::FUN_00402a10(int p_brick, int p_rot, sBrickCell* p_cell)
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x402b70
+int cCarBuilder::FUN_00402b70(int p_brick, int p_rot, sBrickCell* p_cell)
+{
+	int result = 4;
+	int box[6];
+	FUN_00402680(p_brick, p_rot, p_cell, box);
+	if (box[0] > -1 && box[1] > -1 && box[2] > -1) {
+		if (box[3] < m_dims.m_x && box[5] < m_dims.m_z) {
+			if (m_dims.m_y <= box[4]) {
+				box[4] = m_dims.m_y - 1;
+				result = 2;
+			}
+
+			sBrickCell size;
+			size.m_x = (char) box[3] - (char) box[0] + 1;
+			size.m_y = (char) box[4] - (char) box[1] + 1;
+			unsigned char* p = m_voxels + ((m_dims.m_z * box[1] + box[2]) * m_dims.m_x) + box[0];
+			unsigned char sz = (char) box[5] - (char) box[2] + 1;
+			sBrickCell cell;
+			size.m_z = sz;
+			if (size.m_y != 0) {
+				do {
+					cell.m_z = 0;
+					if (sz != 0) {
+						do {
+							unsigned char sx = size.m_x;
+							cell.m_x = 0;
+							if (size.m_x != 0) {
+								do {
+									if (*p != 0) {
+										if (m_uniqueBricks->m_collision->FUN_00403770(p_brick, p_rot, &cell) != 0) {
+											return 1;
+										}
+									}
+
+									p++;
+									cell.m_x++;
+								} while (cell.m_x < sx);
+								sz = size.m_z;
+							}
+
+							p += m_dims.m_x - size.m_x;
+							cell.m_z++;
+						} while (cell.m_z < sz);
+					}
+
+					p += (m_dims.m_z - size.m_z) * m_dims.m_x;
+					cell.m_y++;
+				} while (cell.m_y < size.m_y);
+			}
+
+			if (result == 4) {
+				if (FUN_00402eb0(p_brick, p_rot, p_cell) == 0) {
+					result = 3;
+				}
+			}
+
+			return result;
+		}
+	}
+
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x403060
 void cCarBuilder::FUN_00403060(int p_save)
 {

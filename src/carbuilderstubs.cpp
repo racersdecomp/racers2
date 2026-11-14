@@ -94,3 +94,9 @@ unsigned char cCarBuilderCollision::FUN_00403770(int p_brick, int p_rot, sBrickC
 {
 	return 0;
 }
+
+// STUB: LEGORACERS2 0x402eb0
+int cCarBuilder::FUN_00402eb0(int p_brick, int p_rot, sBrickCell* p_cell)
+{
+	return 0;
+}
