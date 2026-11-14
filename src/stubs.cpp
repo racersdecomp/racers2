@@ -7,6 +7,7 @@
 
 #include "app.h"
 #include "checkpoint.h"
+#include "constraint.h"
 #include "collisionupdate.h"
 #include "controller.h"
 #include "display.h"
@@ -1308,3 +1309,22 @@ int cObject::VTable0x18(float p_time)
 	return 0;
 }
 
+
+// Constraint code (constraint.h; real versions are on branch w/w8).
+// STUB: LEGORACERS2 0x4cd820
+int cUnk0x531adc::FUN_004cd820()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4cdd00
+void cUnk0x531adc::FUN_004cdd00(int p_invert) {}
+
+// STUB: LEGORACERS2 0x4cdb00
+void cUnk0x531adc::FUN_004cdb00(const sUnk0x4cdb00Desc* p_desc) {}
+
+// STUB: LEGORACERS2 0x4cdec0
+void sUnk0x4cdd70::FUN_004cdec0() {}
+
+// STUB: LEGORACERS2 0x4cdff0
+void sUnk0x4cdd70::FUN_004cdff0() {}

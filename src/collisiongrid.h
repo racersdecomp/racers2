@@ -50,7 +50,9 @@ struct sContact {
 	float m_unk0x24;            // 0x24
 	sCollisionShape* m_shapeA;  // 0x28
 	sCollisionShape* m_shapeB;  // 0x2c
-	char m_unk0x30[0x1c];       // 0x30
+	char m_unk0x30[0x18];       // 0x30
+	unsigned short m_unk0x48;   // 0x48 flags: 0x40 ignore, 0x20 both bodies are told, 2 solve it
+	unsigned short m_unk0x4a;   // 0x4a bit 1 is cleared by the sphere tests
 };
 
 // Contact buffer (0x4c70 bytes); the instance is at *g_unk0x679e30, created by 0x4b95e0.
