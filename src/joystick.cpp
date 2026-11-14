@@ -1,11 +1,17 @@
 #include "joystick.h"
 #include "maths.h"
 
+#pragma comment(lib, "dinput8.lib")
+#pragma comment(lib, "dxguid.lib")
+
 // The DirectInput joystick and its force-feedback effects (0x4ec650 - 0x4ee6b0). The unit starts
 // with the maths.h initialiser (0x4ec650 thunk, 0x4ec660).
 
 // GLOBAL: LEGORACERS2 0x6e4634
 HRESULT g_unk0x6e4634;
+
+// GLOBAL: LEGORACERS2 0x6e47d0
+cJoystick* g_unk0x6e47d0;
 
 // FUNCTION: LEGORACERS2 0x4ec670
 cForceEffect::cForceEffect()
@@ -237,10 +243,75 @@ void cJoystick::FUN_004ed950()
 	}
 }
 
-// STUB: LEGORACERS2 0x4ed9a0
+// FUNCTION: LEGORACERS2 0x4ed9a0
 int cJoystick::FUN_004ed9a0(const DIDEVICEINSTANCE* p_instance)
 {
-	return 0;
+	LPDIRECTINPUTDEVICE8 device;
+	DIDEVCAPS* caps;
+
+	SetForegroundWindow(g_unk0x67a4a0);
+	if (m_unk0x2118) {
+		VTable0x20();
+	}
+
+	m_type = 3;
+	m_unk0x2118 = 1;
+	m_unk0x211c = 0;
+	m_forceEnabled = 0;
+
+	caps = &m_caps;
+	g_unk0x6e4634 = g_unk0x653080.m_directInput->CreateDevice(p_instance->guidInstance, &device, NULL);
+	FUN_004aed00(device, g_unk0x6e4634, "CreateDevice");
+	m_device = device;
+
+	g_unk0x6e4634 = m_device->SetDataFormat(&c_dfDIJoystick);
+	FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputDevice8_SetDataFormat");
+
+	g_unk0x6e4634 = m_device->SetCooperativeLevel(g_unk0x67a4a0, DISCL_EXCLUSIVE | DISCL_FOREGROUND);
+	FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputDevice8_SetCooperativeLevel");
+
+	__asm {
+		mov edx, 0x2c
+		mov ecx, 0
+		and ecx, 0xff
+		mov eax, ecx
+		shl ecx, 8
+		or eax, ecx
+		shl ecx, 8
+		or eax, ecx
+		shl ecx, 8
+		or eax, ecx
+		mov ecx, edx
+		mov edi, caps
+		shr ecx, 2
+		jecxz dwords_done
+		rep stosd
+	dwords_done:
+		mov ecx, edx
+		and ecx, 3
+		je bytes_done
+		rep stosb
+	bytes_done:
+	}
+	caps->dwSize = sizeof(DIDEVCAPS);
+
+	g_unk0x6e4634 = m_device->GetCapabilities(caps);
+	FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputDevice8_GetCapabilities");
+
+	m_numAxes = 0;
+	m_numForceAxes = 0;
+	FUN_004ee0c0();
+
+	g_unk0x6e4634 = m_device->EnumObjects(FUN_004edbd0, this, DIDFT_AXIS);
+	FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputDevice8_EnumObjects");
+
+	g_unk0x6e47d0 = this;
+	FUN_004ed950();
+	if (caps->dwFlags & DIDC_FORCEFEEDBACK) {
+		FUN_004ee190(this);
+	}
+
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4edb50
@@ -467,7 +538,7 @@ void cJoystick::FUN_004ee160()
 }
 
 // STUB: LEGORACERS2 0x4ee190
-void cJoystick::FUN_004ee190(int p_arg)
+void cJoystick::FUN_004ee190(cJoystick* p_joystick)
 {
 }
 

@@ -8,6 +8,8 @@
 
 extern HRESULT g_unk0x6e4634;
 extern HWND g_unk0x67a4a0;
+class cJoystick;
+extern cJoystick* g_unk0x6e47d0;
 
 LPCDIEFFECT FUN_004ec820(int p_type, float p_a, float p_b);
 LPCDIEFFECT FUN_004eca50(int p_type, float p_a);
@@ -77,7 +79,7 @@ public:
 	int FUN_004ee0c0();
 	int FUN_004ee110();
 	void FUN_004ee160();
-	void FUN_004ee190(int p_arg);
+	void FUN_004ee190(cJoystick* p_joystick);
 	void FUN_004ee600();
 	void FUN_004ee660(int p_flag);
 
