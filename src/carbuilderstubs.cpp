@@ -91,3 +91,9 @@ sFileName* cUniqueBricks::FUN_00404830(int p_id, int* p_category)
 
 // GLOBAL: LEGORACERS2 0x554470
 sCarBuilderGame* g_unk0x554470;
+
+// STUB: LEGORACERS2 0x402470
+int cCarBuilder::FUN_00402470(int p_brickA, int p_rotA, sBrickCell* p_cellA, int p_brickB, int p_rotB, sBrickCell* p_cellB)
+{
+	return 0;
+}

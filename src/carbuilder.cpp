@@ -434,6 +434,39 @@ void cCarBuilder::FUN_00402220(const sVec3* p_pos, int p_flag)
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x402350
+void cCarBuilder::FUN_00402350(int p_brick, int p_rot, sBrickCell* p_cell, int p_add)
+{
+	int step = (p_add != 0) ? 1 : -1;
+	int box[6];
+	FUN_00402680(p_brick, p_rot, p_cell, box);
+	cCarBuilderBrick** bricks = m_bricks;
+	int i = 0;
+	if (i < m_numBricks) {
+		sBrickCell* cell = m_cells;
+		do {
+			if (i != m_current) {
+				cCarBuilderBrick* other = *bricks;
+				if (other->m_state & 0x10) {
+					int id = other->m_unk0xcc;
+					int rot = other->m_unk0xd0;
+					int box2[6];
+					FUN_00402680(id, rot, cell, box2);
+					if (box2[0] <= box[3] && box2[3] >= box[0] && box2[2] <= box[5] && box2[5] >= box[2]) {
+						if (FUN_00402470(p_brick, p_rot, p_cell, id, rot, cell) != 0) {
+							other->m_unk0xdc += step;
+						}
+					}
+				}
+			}
+
+			bricks++;
+			cell++;
+			i++;
+		} while (i < m_numBricks);
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x402680
 void cCarBuilder::FUN_00402680(int p_brick, int p_rot, sBrickCell* p_cell, int* p_out)
 {
@@ -575,9 +608,6 @@ void cCarBuilder::FUN_004033c0()
 
 	m_hasCar = 1;
 }
-
-// STUB: LEGORACERS2 0x402350
-void cCarBuilder::FUN_00402350(int p_brick, int p_rot, sBrickCell* p_cell, int p_add) {}
 
 // STUB: LEGORACERS2 0x402a10
 void cCarBuilder::FUN_00402a10(int p_brick, int p_rot, sBrickCell* p_cell) {}
