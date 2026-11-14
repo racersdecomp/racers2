@@ -1,0 +1,57 @@
+#ifndef RANDOM_H
+#define RANDOM_H
+
+#include "stubs.h"
+
+// Unit 0x4b9920 - 0x4b9a10: linear congruential random number generators (multiplier 0x19660d,
+// increment 0x3c6ef35f), seeded from g_unk0x54a330->FUN_004b8570(). The names are guesses from
+// behaviour.
+
+// SIZE 0x14
+class cRandomFloat {
+public:
+	cRandomFloat();
+
+	unsigned int m_mul;  // 0x00
+	unsigned int m_add;  // 0x04
+	float m_scale;       // 0x08 1.0f
+	unsigned int m_mask; // 0x0c 0x7fffff
+	unsigned int m_seed; // 0x10
+};
+
+// SIZE 0x0c
+class cRandomInt {
+public:
+	cRandomInt();
+
+	unsigned int m_mul;  // 0x00
+	unsigned int m_add;  // 0x04
+	unsigned int m_seed; // 0x08
+};
+
+// Function-local static of FUN_004b99b0 (at 0x679e48, guard 0x679e40). Callers also use
+// +0x40, +0x44 and +0x48, which the constructor leaves alone.
+// SIZE 0x4c
+class cRandom {
+public:
+	cRandom() {}
+	~cRandom() {}
+
+	cRandomFloat m_float0; // 0x00
+	cRandomFloat m_float1; // 0x14
+	cRandomInt m_int0;     // 0x28
+	cRandomInt m_int1;     // 0x34
+	int m_unk0x40;         // 0x40
+	int m_unk0x44;         // 0x44
+	int m_unk0x48;         // 0x48
+};
+
+cRandom* FUN_004b99b0();
+
+// g_unk0x54a330 as this unit uses it.
+class cUnk0x54a330RandomView {
+public:
+	unsigned int FUN_004b8570(); // seed (a time value?)
+};
+
+#endif // RANDOM_H

@@ -13,14 +13,17 @@
 #include "objectfactory.h"
 #include "objectlist.h"
 #include "overlay.h"
+#include "random.h"
+#include "rendergroupcache.h"
 #include "renderstate.h"
+#include "unk679e34.h"
 #include "stubs.h"
 
 #include <streams.h>
 
-// Compiler-generated COMDAT (`vector constructor iterator'), emitted by the first unit that needed it.
+// Compiler-generated COMDAT, emitted by the first unit that needed it.
 // LIBRARY: LEGORACERS2 0x401020
-// ??_H@YGXPAXIHP6EPAX0@Z@Z
+// `vector constructor iterator'
 
 // LIBRARY: LEGORACERS2 0x519f5e
 // _atexit
@@ -217,9 +220,6 @@ cUnk0x679f88 g_unk0x679f88;
 
 // GLOBAL: LEGORACERS2 0x679fe0
 int g_unk0x679fe0;
-
-// GLOBAL: LEGORACERS2 0x67a1cc
-cObjectFactoryList g_objectFactoryList;
 
 // GLOBAL: LEGORACERS2 0x67a4a8
 HINSTANCE g_unk0x67a4a8;
@@ -433,19 +433,14 @@ void cUnk0x54a330::FUN_004b8520(unsigned int* p_sec, unsigned int* p_usec, void*
 {
 }
 
-// STUB: LEGORACERS2 0x4b9810
-int FUN_004b9810(int p_a, cUnk0x54* p_b)
+// STUB: LEGORACERS2 0x4b8570
+unsigned int cUnk0x54a330RandomView::FUN_004b8570()
 {
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4b9850
-void FUN_004b9850(int p_a)
-{
-}
-
-// STUB: LEGORACERS2 0x4b9870
-void FUN_004b9870(int* p_a)
+// STUB: LEGORACERS2 0x4b95e0
+void FUN_004b95e0()
 {
 }
 
@@ -460,14 +455,13 @@ void cGeneralStatic::FUN_004a2fe0()
 {
 }
 
-// STUB: LEGORACERS2 0x4bd1b0
-cObject* cObjectFactoryList::FUN_004bd1b0(const char* p_name, int p_a, sObjectDesc* p_desc, int p_fatal)
+// STUB: LEGORACERS2 0x4bd900
+void cRenderGroupCacheC::VTable0x04()
 {
-	return 0;
 }
 
-// STUB: LEGORACERS2 0x4bd200
-cObjectFactory::cObjectFactory(const char* p_name)
+// STUB: LEGORACERS2 0x4bda20
+void cUnk0x549dfcRenderGroupView::FUN_004bda20(sRenderGroupEntry* p_entry)
 {
 }
 
@@ -566,6 +560,53 @@ void FUN_004e7b10()
 
 // STUB: LEGORACERS2 0x4e7b90
 void* FUN_004e7b90(unsigned int p_size, unsigned int p_align)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4f4cc0
+int cUnk0x679e34View::FUN_004f4cc0(int p_a)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4f4cf0
+int cUnk0x679e34View::FUN_004f4cf0(int p_a, cUnk0x54* p_b)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4f4d30
+int cUnk0x679e34View::FUN_004f4d30(int p_a)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4f4dc0
+int cUnk0x679e34View::FUN_004f4dc0(int* p_a)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4f4df0
+int cUnk0x679e34View::FUN_004f4df0(int p_a)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4f4e00
+void cUnk0x679e34View::FUN_004f4e00(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x4f4e10
+int cUnk0x679e34View::FUN_004f4e10(int p_a)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4f4ff0
+int cUnk0x679e34View::FUN_004f4ff0(int p_a, int p_b, int p_c, int p_d, int p_e)
 {
 	return 0;
 }
