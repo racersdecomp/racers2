@@ -61,7 +61,12 @@ void cUnk0x5331f0::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		sSpriteDescG6 desc;
-		desc.m_color = sColorBytes(0xff, 0xff, 0xff, 0x20);
+		sColorBytes color;
+		color.m_r = 0xff;
+		color.m_g = 0xff;
+		color.m_b = 0xff;
+		color.m_a = 0x20;
+		desc.m_color = *(unsigned int*) &color;
 		*(sVec2*) &desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		*(sVec2*) &desc.m_rect[1] = sVec2(1.0f, 0.1f);
 		*(sVec2*) &desc.m_uv[0] = sVec2(0.0f, 1.0f);

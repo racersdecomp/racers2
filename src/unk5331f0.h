@@ -68,14 +68,8 @@ struct sSoundDescInline {
 	int m_unk0x114;          // 0x114
 };
 
-// Four colour bytes; converts to the packed ARGB value.
+// Four colour bytes; the packed ARGB value is read through a cast.
 struct sColorBytes {
-	sColorBytes(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
-		: m_r(p_r), m_g(p_g), m_b(p_b), m_a(p_a)
-	{
-	}
-	operator unsigned int() const { return *(const unsigned int*) this; }
-
 	unsigned char m_r;
 	unsigned char m_g;
 	unsigned char m_b;
