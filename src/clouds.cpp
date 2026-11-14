@@ -136,18 +136,14 @@ int cClouds::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x46afd0
 void cClouds::VTable0x30()
 {
-	float larger = (m_desc.m_unk0x5c < m_desc.m_unk0x58) ? m_desc.m_unk0x58 : m_desc.m_unk0x5c;
+	float larger = max(m_desc.m_unk0x58, m_desc.m_unk0x5c);
 	float span = m_desc.m_extent - larger;
 	float rangeSq = span * span;
-	sQuat rot;
 	sVec3 pos;
 	pos.m_z = 0.0f;
 	pos.m_y = 0.0f;
 	pos.m_x = 0.0f;
-	rot.m_x = pos.m_x;
-	rot.m_y = pos.m_y;
-	rot.m_z = pos.m_z;
-	rot.m_w = 1.0f;
+	sQuat rot = FUN_inline_Quat(pos, 1.0f);
 	pos.m_x = 0.0f;
 	pos.m_y = 0.0f;
 	pos.m_z = 0.0f;
