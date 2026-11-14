@@ -101,7 +101,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403960
 	virtual sQuat* VTable0x1c() { return &m_rot; }   // 0x1c: 0x403960
 	virtual void VTable0x20(const sVec3* p_pos);     // 0x20: 0x4a63b0
-	virtual void VTable0x24();                       // 0x24: 0x4a63f0
+	virtual void VTable0x24(const sQuat* p_rot);   // 0x24: 0x4a63f0
 	virtual int VTable0x28() { return 0; }           // 0x28: 0x403910
 	virtual int VTable0x2c() { return 0; }           // 0x2c: 0x403910
 	virtual int VTable0x30() { return 0; }           // 0x30: 0x403910

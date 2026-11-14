@@ -82,7 +82,7 @@ cObject* cMiniFigFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 	const char* name = g_unk0x541f10[((sMiniFigParams*) &p_desc->m_placement)->m_character];
 
 	g_unk0x56cc30.m_layer = (unsigned char) (p_desc->m_flags >> 5);
-	g_unk0x56cc30.m_unk0x4c = p_desc->m_name;
+	g_unk0x56cc30.m_unk0x4c = FUN_inline_NameData(p_desc->m_name);
 	g_unk0x56cc30.m_unk0x3c = db->FUN_0044db00(name, &result);
 	g_unk0x56cc30.m_unk0x44 = db->FUN_0044dcf0(name, &result);
 

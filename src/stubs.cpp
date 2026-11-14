@@ -6,6 +6,7 @@
 // vtables, and many of the original slots point at shared trivial functions (0x4038d0 ...).
 
 #include "app.h"
+#include "minifig.h"
 #include "checkpoint.h"
 #include "collisionupdate.h"
 #include "controller.h"
@@ -473,13 +474,91 @@ int cUnk0x554494::FUN_0044dec0(const char* p_name)
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x44e420
-sMiniFigDesc::sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const sName24& p_name)
+// GLOBAL: LEGORACERS2 0x53e3c0
+cUnk0x53e3c0* g_unk0x53e3c0;
+
+// STUB: LEGORACERS2 0x44d8c0
+int cUnk0x554494::FUN_0044d8c0(int p_a, int p_b)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x44d920
+int cUnk0x554494::FUN_0044d920(int p_a)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x44d940
+int cUnk0x554494::FUN_0044d940(int p_a, int p_b)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x44da70
+int cUnk0x554494::FUN_0044da70(int p_a)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x44dfe0
+void cUnk0x554494::FUN_0044dfe0(int p_a, int p_b)
 {
 }
 
-// STUB: LEGORACERS2 0x44f450
-cMiniFig::cMiniFig(sMiniFigDesc* p_desc) : cObject(10, (sObjectDesc*) p_desc, 0)
+// STUB: LEGORACERS2 0x44e060
+void cUnk0x554494::FUN_0044e060(int p_a, int p_b, int p_c)
+{
+}
+
+// STUB: LEGORACERS2 0x44e190
+void cUnk0x554494::FUN_0044e190(int p_a, int p_b, int p_c)
+{
+}
+
+// STUB: LEGORACERS2 0x449750
+void cMiniFigCar::FUN_00449750(int p_a, int p_b, float p_c, float p_d)
+{
+}
+
+// STUB: LEGORACERS2 0x4c1e10
+void cMiniFigPart::FUN_004c1e10(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x4c2b60
+void cMiniFigPart::FUN_004c2b60(sVec3* p_pos, sQuat* p_rot)
+{
+}
+
+// STUB: LEGORACERS2 0x4c5560
+int cUnk0x4c5560::FUN_004c5560(const char* p_name, int p_slot)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4c55f0
+void cUnk0x4c5560::FUN_004c55f0(const char* p_name, int p_slot)
+{
+}
+
+// STUB: LEGORACERS2 0x4c5640
+void cUnk0x4c5560::FUN_004c5640(int p_id, int p_slot)
+{
+}
+
+// STUB: LEGORACERS2 0x4c56a0
+void cUnk0x4c5560::FUN_004c56a0(int p_slot, float p_a, float p_b, int p_c)
+{
+}
+
+// STUB: LEGORACERS2 0x4c56c0
+void cUnk0x4c5560::FUN_004c56c0(int p_slot, int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x4c5720
+void cUnk0x4c5560::FUN_004c5720(float p_a)
 {
 }
 
@@ -1282,7 +1361,7 @@ int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
 
 void cUnk0x54::VTable0x0c() {}
 void cUnk0x54::VTable0x20(const sVec3* p_pos) {}
-void cUnk0x54::VTable0x24() {}
+void cUnk0x54::VTable0x24(const sQuat* p_rot) {}
 
 // cLR2App slots whose functions (0x479030, 0x486a70) are shared with other classes.
 void cLR2App::VTable0x44() {}
