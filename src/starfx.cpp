@@ -57,10 +57,10 @@ int cStarFx::FUN_0047aa60()
 				c.m_b = (unsigned char) ((c.m_b * u) >> 8);
 				c.m_a = (unsigned char) ((c.m_a * u) >> 8);
 				n->m_unk0x1c = *(unsigned int*) &c;
-				p++;
 				n->m_unk0x10.m_x = n->m_unk0x10.m_x + n->m_unk0x00.m_x;
 				n->m_unk0x10.m_y = n->m_unk0x00.m_y + n->m_unk0x10.m_y;
 				n->m_unk0x10.m_z = n->m_unk0x00.m_z + n->m_unk0x10.m_z;
+				p++;
 			}
 			i++;
 		} while (i < m_count);
@@ -104,7 +104,9 @@ void cStarFx::FUN_0047ac40(const sVec3* p_pos)
 			n->m_unk0x00 = FUN_inline_Vec3(0.0f, 0.01f, 0.0f);
 			n->m_unk0x38 = 0.2f;
 			n->m_unk0x3c = 0.2f;
-			n->m_unk0x20 = FUN_inline_MakeTex(m_tex, FUN_inline_Pair(0.0f, 1.0f), FUN_inline_Pair(1.0f, 0.0f));
+			sUnk0x67a318Pair a = FUN_inline_Pair(0.0f, 1.0f);
+			sUnk0x67a318Pair b = FUN_inline_Pair(1.0f, 0.0f);
+			n->m_unk0x20 = FUN_inline_MakeTex(m_tex, a, b);
 			*(int*) n->m_unk0x4c = 0;
 		}
 	}
