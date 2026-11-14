@@ -1213,7 +1213,7 @@ sQuat* cMobileBody::FUN_0042f2d0()
 	return 0;
 }
 void cMobileBody::FUN_0042f2f0() {}
-void cMobileBody::FUN_0042f310() {}
+void cMobileBody::FUN_0042f310(sVec3* p_pos) {}
 void cMobileBody::FUN_0042f350() {}
 void cMobileBody::FUN_00496120() {}
 void cMobileBody::FUN_00433480() {}
@@ -1266,6 +1266,11 @@ void cGeneralMobile::FUN_004a2fe0()
 {
 }
 
+// STUB: LEGORACERS2 0x481470
+int cWeapon::VTable0x18(float p_time)
+{
+	return 0;
+}
 // STUB: LEGORACERS2 0x481410
 void cWeapon::FUN_004a2f10()
 {
@@ -1306,6 +1311,11 @@ cStealthVictim* cUnk0x5544a4::FUN_00490130(int p_a)
 }
 
 // STUB: LEGORACERS2 0x481540
+// STUB: LEGORACERS2 0x481570
+void cStealthVictim::FUN_00481570(cWeaponOwner* p_owner)
+{
+}
+
 int cStealthVictim::FUN_00481540()
 {
 	return 0;

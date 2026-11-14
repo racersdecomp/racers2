@@ -39,7 +39,7 @@ public:
 	virtual sVec3* FUN_0042f2b0(); // position
 	virtual sQuat* FUN_0042f2d0(); // rotation
 	virtual void FUN_0042f2f0();
-	virtual void FUN_0042f310();
+	virtual void FUN_0042f310(sVec3* p_pos);
 	virtual void FUN_0042f350();
 	virtual void FUN_00496120();
 	virtual void FUN_00433480();

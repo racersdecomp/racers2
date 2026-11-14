@@ -24,7 +24,10 @@ public:
 	float m_unk0x70;         // 0x70
 	char m_unk0x74[0x0c];    // 0x74
 	int m_unk0x80;           // 0x80
-	char m_unk0x84[0xd8 - 0x84];
+	int m_unk0x84;           // 0x84
+	char m_unk0x88[0xa8 - 0x88];
+	int m_unk0xa8;           // 0xa8
+	char m_unk0xac[0xd8 - 0xac];
 	unsigned int m_unk0xd8;  // 0xd8 flags
 };
 
@@ -37,6 +40,7 @@ class cWeapon : public cGeneralMobile {
 public:
 	cWeapon(sGeneralMobileDesc* p_desc); // 0x4813c0
 
+	int VTable0x18(float p_time);  // slot 6: 0x481470
 	void FUN_004a2f10();           // slot 4: 0x481410
 	void FUN_004a2fe0();           // slot 7: 0x451be0 (jmp to cGeneralMobile's)
 	virtual int VTable0x50();      // vtable+0x50: object size

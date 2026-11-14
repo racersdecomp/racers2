@@ -7,6 +7,7 @@
 class cStealthVictim {
 public:
 	int FUN_00481540();
+	void FUN_00481570(cWeaponOwner* p_owner);
 };
 
 // Object at 0x5544a4 (a pointer): looks a racer up. Provisional.
@@ -34,14 +35,15 @@ public:
 	void VTable0x60();
 
 	void VTable0x3c(int p_name, int p_a);
+	float FUN_0048e360(float p_a, float p_b, float p_t);
 
 	int m_unk0x188;               // 0x188
 	int m_unk0x18c;               // 0x18c
 	cWeaponOwner* m_unk0x190;    // 0x190
-	int m_unk0x194;               // 0x194
+	float m_unk0x194;             // timer 0x194
 	int m_unk0x198;               // 0x198
 	float m_unk0x19c;             // 0x19c
-	int m_unk0x1a0;               // 0x1a0
+	float m_unk0x1a0;             // 0x1a0
 	cStealthVictim* m_unk0x1a4;   // 0x1a4
 	cSoundVoice* m_unk0x1a8;      // 0x1a8 "Stealth Loop"
 	cSoundVoice* m_unk0x1ac;      // 0x1ac "Stealth Steal"
