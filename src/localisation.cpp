@@ -1,0 +1,232 @@
+#include "localisation.h"
+
+#include "file.h"
+#include "memmanager.h"
+
+#include <stdio.h>
+#include <string.h>
+
+// LIBRARY: LEGORACERS2 0x519f9f
+// _sprintf
+
+// 0x4b7530 / 0x4b7540: dynamic initialiser of this unit's copy of g_twoPi (0x679d28, maths.h).
+
+// FUNCTION: LEGORACERS2 0x4b7550
+cLocalisation::cLocalisation()
+	: m_extensions(NULL), m_numLanguages(0)
+{
+	m_maxFileSize = 0;
+	m_data = NULL;
+	m_numStrings = 0;
+	m_records = NULL;
+	m_strings = NULL;
+	m_lookup = NULL;
+
+	sName24 notAString("Not A String");
+	char* src = notAString.m_name;
+	wchar_t* dst = m_notAString;
+	char c;
+	do {
+		c = *src;
+		*dst++ = c;
+		src++;
+	} while (c);
+}
+
+// FUNCTION: LEGORACERS2 0x4b75c0
+void cLocalisation::FUN_004b75c0(sFileName* p_name, char (*p_extensions)[4], int p_numLanguages)
+{
+	m_fileName = *p_name;
+	m_numLanguages = p_numLanguages;
+	char(*extensions)[4] = (char(*)[4]) cMemManager::GetInstance()->Alloc(
+		p_numLanguages * 4,
+		"Localisation - File extension array space"
+	);
+	m_extensions = extensions;
+
+	int i;
+	char* src = p_extensions[0];
+	for (i = 0; i < p_numLanguages; i++) {
+		strcpy(extensions[i], src);
+		src += 4;
+	}
+
+	m_maxFileSize = 0;
+	for (i = 0; i < p_numLanguages; i++) {
+		FUN_004b79c0(i);
+		cFile file(m_fileName.m_name, 0, NULL);
+		int size = file.FUN_004a22c0();
+		if (size > m_maxFileSize) {
+			m_maxFileSize = size;
+		}
+	}
+
+	cMemManager* mm = cMemManager::GetInstance();
+	m_data = (int*) mm->Alloc(m_maxFileSize, "Localisation strings buffer");
+
+	FUN_004b79c0(0);
+	cFile file(m_fileName.m_name, 0, NULL);
+	int offset;
+	file.FUN_004a2290(&offset, 4, 1);
+	offset = offset * 4 + 8;
+	file.FUN_004a2290(m_data, offset + 4, 1);
+	file.FUN_004a22b0();
+
+	m_lookup = (sLocalisationLookup*) cMemManager::GetInstance()->Alloc(
+		*(int*) ((char*) m_data + offset) * 8,
+		"Localisation strings order lookup"
+	);
+}
+
+// FUNCTION: LEGORACERS2 0x4b7740
+void cLocalisation::FUN_004b7740()
+{
+	if (m_lookup) {
+		cMemManager* mm = cMemManager::GetInstance();
+		mm->Free(m_lookup);
+		m_lookup = NULL;
+	}
+
+	if (m_data) {
+		cMemManager* mm = cMemManager::GetInstance();
+		mm->Free(m_data);
+		m_data = NULL;
+	}
+
+	if (m_extensions) {
+		cMemManager* mm = cMemManager::GetInstance();
+		mm->Free(m_extensions);
+		m_extensions = NULL;
+	}
+
+	m_numLanguages = 0;
+	m_numStrings = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4b77b0
+void cLocalisation::FUN_004b77b0(int p_language, int* p_data, int p_recordSize)
+{
+	m_recordSize = p_recordSize;
+
+	if (p_data) {
+		int* dst = m_data;
+		int i = 0;
+		while (i < (m_maxFileSize + 3) >> 2) {
+			i++;
+			*dst++ = *p_data++;
+		}
+	}
+	else {
+		FUN_004b79c0(p_language);
+		cFile file(m_fileName.m_name, 0, NULL);
+		int size = file.FUN_004a22c0();
+		file.FUN_004a2290(m_data, size, 1);
+		file.FUN_004a22b0();
+	}
+
+	int* p = m_data;
+	p += *p + 3;
+	m_numStrings = *p++;
+	m_records = (char*) p;
+
+	for (int i = 0; i < m_numStrings; i++) {
+		p = (int*) ((char*) p + m_recordSize - 4);
+		*p -= (m_numStrings - i) * m_recordSize;
+		*p = (*p + m_recordSize - 4) >> 1;
+		p++;
+	}
+
+	m_strings = (wchar_t*) p;
+	FUN_004b7a60();
+}
+
+// FUNCTION: LEGORACERS2 0x4b78c0
+int cLocalisation::FUN_004b78c0(int p_index, wchar_t** p_string)
+{
+	if (p_index >= 0 && p_index < m_numStrings) {
+		*p_string = m_strings + *(int*) (m_records + m_recordSize * (p_index + 1) - 4);
+		return 1;
+	}
+
+	*p_string = m_notAString;
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4b7910
+int cLocalisation::FUN_004b7910(const char* p_key, wchar_t** p_string)
+{
+	int lo = 0;
+	int hi = m_numStrings - 1;
+	int index = -1;
+
+	while (index == -1) {
+		if (lo > hi) {
+			break;
+		}
+
+		int mid = ((hi - lo) >> 1) + lo;
+		sLocalisationLookup* entry = &m_lookup[mid];
+		int cmp = strcmp(p_key, entry->m_key);
+		if (cmp == 0) {
+			index = entry->m_index;
+		}
+		else if (cmp < 0) {
+			hi = mid - 1;
+		}
+		else {
+			lo = mid + 1;
+		}
+	}
+
+	return FUN_004b78c0(index, p_string);
+}
+
+// FUNCTION: LEGORACERS2 0x4b79c0
+void cLocalisation::FUN_004b79c0(int p_language)
+{
+	char* ext = m_fileName.FUN_004a23c0();
+	if (ext) {
+		strcpy(ext, m_extensions[p_language]);
+		return;
+	}
+
+	char buffer[12];
+	sprintf(buffer, ".%s", m_extensions[p_language]);
+	strcat(m_fileName.m_name, buffer);
+}
+
+// FUNCTION: LEGORACERS2 0x4b7a60
+void cLocalisation::FUN_004b7a60()
+{
+	char* key = m_records;
+	for (int i = 0; i < m_numStrings; i++) {
+		int lo = 0;
+		int hi = i;
+		while (lo < hi) {
+			int mid = ((hi - lo) >> 1) + lo;
+			int cmp = strcmp(m_lookup[mid].m_key, key);
+			if (cmp == 0) {
+				lo = mid;
+				break;
+			}
+			else if (cmp < 0) {
+				lo = mid + 1;
+			}
+			else {
+				hi = mid;
+			}
+
+			if (lo >= hi) {
+				break;
+			}
+		}
+
+		for (int j = i - 1; j >= lo; j--) {
+			m_lookup[j + 1] = m_lookup[j];
+		}
+
+		m_lookup[lo].m_key = key;
+		m_lookup[lo].m_index = i;
+		key += m_recordSize;
+	}
+}

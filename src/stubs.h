@@ -129,14 +129,7 @@ public:
 #include "soundmanager.h"
 typedef cSoundManager cUnk0x4af2f0;
 
-class cUnk0x54a330 {
-public:
-	void FUN_004b7c70(int);
-	void FUN_004b8520(unsigned int* p_sec, unsigned int* p_usec, void* p_unk);
-
-	char m_unk0x00[0x18]; // 0x00
-	int m_unk0x18;        // 0x18 frame counter, set by cObjectList::FUN_004e7ae0
-};
+#include "controller.h" // cUnk0x54a330 (controller manager), decompiled in controller.cpp
 
 class cUnk0x549dfc {
 public:

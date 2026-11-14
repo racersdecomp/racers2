@@ -7,6 +7,7 @@
 
 #include "app.h"
 #include "collisionupdate.h"
+#include "controller.h"
 #include "display.h"
 #include "enginefactoryrefs.h"
 #include "collision.h"
@@ -199,6 +200,12 @@ cObjectFactory* g_unk0x549a78;
 
 // GLOBAL: LEGORACERS2 0x549dfc
 cUnk0x549dfc* g_unk0x549dfc;
+
+// GLOBAL: LEGORACERS2 0x549e80
+cControllerInputManager* g_unk0x549e80;
+
+// GLOBAL: LEGORACERS2 0x549fbc
+cControllerSync* g_unk0x549fbc;
 
 // GLOBAL: LEGORACERS2 0x54a330
 cUnk0x54a330* g_unk0x54a330;
@@ -628,28 +635,6 @@ void cSoundUnk0x34::FUN_004b0fc0()
 // STUB: LEGORACERS2 0x4b1000
 cSoundUnk0x34::~cSoundUnk0x34()
 {
-}
-
-// STUB: LEGORACERS2 0x4b78c0
-int cLocalisation::FUN_004b78c0(int p_index, wchar_t** p_string)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4b7c70
-void cUnk0x54a330::FUN_004b7c70(int)
-{
-}
-
-// STUB: LEGORACERS2 0x4b8520
-void cUnk0x54a330::FUN_004b8520(unsigned int* p_sec, unsigned int* p_usec, void* p_unk)
-{
-}
-
-// STUB: LEGORACERS2 0x4b8570
-unsigned int cUnk0x54a330RandomView::FUN_004b8570()
-{
-	return 0;
 }
 
 // STUB: LEGORACERS2 0x4b95e0
@@ -1132,6 +1117,9 @@ int cSoundDriver::VTable0x2c(LPDIRECTSOUNDBUFFER p_buffer)
 void cSoundDriver::VTable0x30(LPDIRECTSOUNDBUFFER p_buffer, int p_frequency) {}
 void cSoundDriver::VTable0x34(LPDIRECTSOUNDBUFFER p_buffer) {}
 void cSoundDriver::VTable0x38(void* p_voice) {}
+
+// 0x479030 (the shared bare ret, annotated on cUnk0x5543f8 above).
+void cControllerRecord::FUN_00479030() {}
 
 void cObject::VTable0x08() {}
 void cObject::VTable0x0c() {}

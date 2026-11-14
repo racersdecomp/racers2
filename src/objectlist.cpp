@@ -493,7 +493,7 @@ int cFrameTimer::FUN_004a3840(float* p_dt)
 {
 	unsigned int sec;
 	unsigned int usec;
-	char unk[8];
+	unsigned int ticks;
 	int late = 0;
 	int behind = 0;
 
@@ -502,7 +502,7 @@ int cFrameTimer::FUN_004a3840(float* p_dt)
 		return 0;
 	}
 
-	g_unk0x54a330->FUN_004b8520(&sec, &usec, unk);
+	g_unk0x54a330->FUN_004b8520(&sec, &usec, &ticks);
 
 	if (FUN_0049a760()->VTable0x14()) {
 		g_unk0x578c10 ^= 1;
