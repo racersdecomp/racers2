@@ -379,9 +379,10 @@ void cNetSession::FUN_004943b0()
 // FUNCTION: LEGORACERS2 0x4949a0
 int cNetSession::FUN_004949a0(float p_time)
 {
+	int result = 0;
 	m_countdown = m_countdown - p_time;
 	if (m_countdown < 0.0f) {
-		int result = 1;
+		result = 1;
 		m_countdown = k_unk0x5342b8;
 		for (int i = 0; i < 8; i++) {
 			sNetPlayer* player = &m_players[i];
@@ -406,10 +407,9 @@ int cNetSession::FUN_004949a0(float p_time)
 			}
 		}
 
-		return result;
 	}
 
-	return 0;
+	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x494a50
