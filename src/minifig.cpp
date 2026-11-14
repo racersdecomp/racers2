@@ -27,15 +27,17 @@ float g_unk0x56f210 = g_unk0x531b28 * 3.0f - g_unk0x531b28;
 // GLOBAL: LEGORACERS2 0x56ef00
 float g_unk0x56ef00 = 1.0f / g_unk0x531b2c;
 
+inline void FUN_inline_InitHead(sMiniFigDesc* p_desc, const sName24& p_name, const sName24& p_parent)
+{
+	p_desc->m_flags = 2;
+	p_desc->m_name = FUN_inline_NameData(p_name);
+	p_desc->m_parentName = FUN_inline_NameData(p_parent);
+}
+
 // FUNCTION: LEGORACERS2 0x44e420
 sMiniFigDesc::sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const sName24& p_name)
 {
-	sName24 parent(g_unk0x553888);
-	sName24 name("NoName");
-
-	m_flags = 2;
-	m_name = FUN_inline_NameData(name);
-	m_parentName = FUN_inline_NameData(parent);
+	FUN_inline_InitHead(this, sName24("NoName"), sName24(g_unk0x553888));
 	m_unk0x34 = p_a;
 	m_unk0x38 = p_b;
 	m_unk0x3c = p_c;
@@ -46,20 +48,11 @@ sMiniFigDesc::sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const sN
 }
 
 // FUNCTION: LEGORACERS2 0x44f450
-cMiniFig::cMiniFig(sMiniFigDesc* p_desc) : cObject(10, (sObjectDesc*) p_desc, 0)
+cMiniFig::cMiniFig(sMiniFigDesc* p_desc)
+	: cObject(10, (sObjectDesc*) p_desc, 0), m_state(p_desc->m_unk0x38), m_unk0x5c((cMiniFigCar*) p_desc->m_unk0x34),
+	  m_unk0x70(p_desc->m_unk0x3c), m_unk0x74(p_desc->m_unk0x40), m_unk0x78(p_desc->m_unk0x44),
+	  m_unk0x7c(p_desc->m_unk0x48), m_unk0xa4(p_desc->m_unk0x4c)
 {
-	m_state = p_desc->m_unk0x38;
-	m_unk0x5c = (cMiniFigCar*) p_desc->m_unk0x34;
-	m_unk0x70 = p_desc->m_unk0x3c;
-	m_unk0x74 = p_desc->m_unk0x40;
-	m_unk0x78 = p_desc->m_unk0x44;
-	m_unk0x7c = p_desc->m_unk0x48;
-	m_unk0xa4 = p_desc->m_unk0x4c;
-	m_unk0xbc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_unk0xc8.m_x = 0.0f;
-	m_unk0xc8.m_y = 0.0f;
-	m_unk0xc8.m_z = 0.0f;
-	m_unk0xc8.m_w = 1.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x44f560

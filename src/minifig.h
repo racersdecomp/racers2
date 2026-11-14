@@ -157,6 +157,26 @@ public:
 	int m_unk0x58;                 // 0x58 index into g_unk0x53e3c0's table
 };
 
+// Members of cMiniFig with inline constructors (the original constructed them in the initialiser
+// list: zero vector, identity rotation).
+struct sMiniFigVec3 : public sVec3 {
+	sMiniFigVec3()
+	{
+		m_x = 0.0f;
+		m_y = 0.0f;
+		m_z = 0.0f;
+	}
+};
+
+struct sMiniFigQuat : public sQuat {
+	sMiniFigQuat()
+	{
+		sVec3 v = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		*(sVec3*) this = v;
+		m_w = 1.0f;
+	}
+};
+
 // LEGO character (unit around 0x44f450, vtable 0x531be4). Provisional declaration.
 // SIZE 0x198
 // VTABLE: LEGORACERS2 0x531be4
@@ -207,8 +227,8 @@ public:
 	int m_unk0x9c;                // 0x9c
 	int m_unk0xa0;                // 0xa0
 	sNameData m_unk0xa4;          // 0xa4
-	sVec3 m_unk0xbc;             // 0xbc
-	sQuat m_unk0xc8;             // 0xc8
+	sMiniFigVec3 m_unk0xbc;      // 0xbc
+	sMiniFigQuat m_unk0xc8;      // 0xc8
 	int m_unk0xd8;                // 0xd8
 	int m_unk0xdc;                // 0xdc
 	char m_unk0xe0[0x108 - 0xe0]; // 0xe0

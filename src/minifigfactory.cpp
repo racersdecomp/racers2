@@ -96,8 +96,8 @@ cObject* cMiniFigFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 
 	cMiniFig* fig = new cMiniFig(&g_unk0x56cc30);
 	sMiniFigParams* params = (sMiniFigParams*) &p_desc->m_placement;
-	fig->m_unk0xbc = params->m_unk0x38;
-	fig->m_unk0xc8 = params->m_unk0x44;
+	(sVec3&) fig->m_unk0xbc = params->m_unk0x38;
+	(sQuat&) fig->m_unk0xc8 = params->m_unk0x44;
 	return fig;
 }
 
