@@ -197,7 +197,7 @@ void sLaserRing::FUN_004789b0(const sVec3* p_centre, const sVec3* p_axis, float 
 		p->m_x = p_radius * p->m_x;
 		e[-1] = p_radius * e[-1];
 		e[0] = p_radius * e[0];
-		p->m_x = p_centre->m_x + p->m_x;
+		p->m_x = p->m_x + p_centre->m_x;
 		e[-1] = (e[-1]) + (p_centre->m_y);
 		e[0] = p_centre->m_z + e[0];
 	}
