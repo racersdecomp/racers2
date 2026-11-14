@@ -1,0 +1,88 @@
+#ifndef UNIQUEBRICKS_H
+#define UNIQUEBRICKS_H
+
+#include "objectlist.h"
+
+class cCarBuilderCollision;
+
+// One line of UniqueBricks*.txt as parsed by FUN_00404450, e.g.
+// "game data\objects\bricks\sandy\Chassis\Chassis CG4x4.MD2   SCALE=1.5  ORI=225  OFFSET=0.2".
+// SIZE 0x90
+struct sBrickInfo {
+	sFileName m_name; // 0x00 model file name; empty for comment and blank lines
+	int m_category;   // 0x80 index into g_brickCategories (the model's directory), or -1
+	float m_scale;    // 0x84 SCALE=
+	int m_ori;        // 0x88 ORI= (degrees)
+	float m_offset;   // 0x8c OFFSET=
+};
+
+// 0x28-byte record, four per brick; built by the constructor at 0x409190 (not in this unit).
+// SIZE 0x28
+struct sUniqueBrickUnk0x28 {
+	sUniqueBrickUnk0x28();
+
+	char m_unk0x00[0x28]; // 0x00
+};
+
+// One brick of the list.
+// SIZE 0x13c
+struct sUniqueBrick {
+	int m_unk0x00;                       // 0x00 cleared by FUN_004047b0; nonzero when the brick is in use?
+	sFileName m_name;                    // 0x04
+	int m_unk0x84;                       // 0x84
+	int m_category;                      // 0x88
+	sUniqueBrickUnk0x28 m_unk0x8c[4];    // 0x8c
+	float m_scale;                       // 0x12c
+	int m_ori;                           // 0x130
+	float m_offset;                      // 0x134
+	int m_unk0x138;                      // 0x138
+};
+
+// The list of LEGO bricks the car builder can use ("game data\objects\bricks\UniqueBricks.txt",
+// "invalid name ID in uniqueblocknames"). Its constructor is inlined at 0x408ec2 and 0x42a11d.
+// The name is a guess.
+// SIZE 0x27a10
+// VTABLE: LEGORACERS2 0x52f68c
+class cUniqueBricks : public cObject {
+public:
+	void FUN_004a2f10();                  // 0x404300: load the list
+	void FUN_004a2fe0();                  // 0x404420
+	int VTable0x18(int p_time);           // 0x4047a0
+	virtual int VTable0x50();             // 0x409180: returns sizeof (not in this unit)
+
+	static int FUN_00404450(char** p_cursor, char* p_end, sBrickInfo* p_out, int p_skip);
+	void FUN_004047b0(sBrickInfo* p_info);
+	sFileName* FUN_00404830(int p_id, int* p_category);
+	int FUN_00404870(const char* p_name);
+	int FUN_004048e0(int p_id);
+	float FUN_00404920(int p_id);
+	int FUN_00404960(int p_id);
+	float FUN_004049a0(int p_id);
+	int FUN_004049e0(int p_id);
+
+	void FUN_00404a40(int p_a); // next unit
+	void FUN_00404e00();        // next unit
+
+	float m_unk0x58;                     // 0x58 0.4
+	float m_unk0x5c;                     // 0x5c 0.16
+	sFileName m_fileName;                // 0x60 the brick list (UniqueBricks*.txt)
+	sFileName m_unk0xe0;                 // 0xe0
+	sFileName m_unk0x160;                // 0x160
+	int m_unk0x1e0;                      // 0x1e0
+	int m_unk0x1e4;                      // 0x1e4
+	int m_unk0x1e8;                      // 0x1e8
+	int m_unk0x1ec;                      // 0x1ec
+	int m_unk0x1f0;                      // 0x1f0
+	int m_useCollision;                  // 0x1f4 load the car builder collision data
+	int m_count;                         // 0x1f8
+	sUniqueBrick m_bricks[0x200];        // 0x1fc
+	int m_unk0x279fc;                    // 0x279fc
+	int m_unk0x27a00;                    // 0x27a00
+	cCarBuilderCollision* m_collision;   // 0x27a04
+	int m_unk0x27a08;                    // 0x27a08
+	int m_unk0x27a0c;                    // 0x27a0c
+};
+
+extern sFileName g_uniqueBricksFile;
+
+#endif // UNIQUEBRICKS_H

@@ -1,0 +1,29 @@
+// Placeholders for the car builder brick functions that live in the neighbouring units
+// (0x403450 - 0x404a20, worker g1's carbuilderbrick.cpp / uniquebricks.cpp). Delete each stub
+// here when that unit is merged.
+#include "carbuilder.h"
+
+// STUB: LEGORACERS2 0x4037f0
+void cCarBuilderBrick::FUN_004037f0(const sVec3* p_delta)
+{
+}
+
+// STUB: LEGORACERS2 0x403850
+void cCarBuilderBrick::FUN_00403850(const sVec3* p_pos)
+{
+}
+
+// STUB: LEGORACERS2 0x403d50
+void cCarBuilderBrick::FUN_00403d50()
+{
+}
+
+// STUB: LEGORACERS2 0x403db0
+void cCarBuilderBrick::FUN_00403db0()
+{
+}
+
+// STUB: LEGORACERS2 0x403f90
+void cCarBuilderBrick::FUN_00403f90()
+{
+}

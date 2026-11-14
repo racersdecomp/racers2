@@ -330,12 +330,6 @@ int g_unk0x679fe0;
 // GLOBAL: LEGORACERS2 0x67a4a8
 HINSTANCE g_unk0x67a4a8;
 
-// STUB: LEGORACERS2 0x401410
-cTypeId::cTypeId(int p_category)
-{
-	m_id = p_category << 8;
-}
-
 // STUB: LEGORACERS2 0x4047a0
 int cUnk0x535fa0::FUN_004047a0(sUnk0x4f4eb0* p_object)
 {
