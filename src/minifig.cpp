@@ -303,8 +303,11 @@ void cMiniFig::FUN_0044fec0()
 	anim->FUN_004c56a0(0, 1.0f, 0.0f, 0);
 	anim->FUN_004c56a0(1, 1.0f, 1.0f, 0);
 	anim->FUN_004c5720(0.0f);
-	sVec3 pos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_unk0x64->FUN_inline_Body()->VTable0x20(&pos);
+	sVec3 v;
+	v.m_x = 0.0f;
+	v.m_y = 0.0f;
+	v.m_z = 0.0f;
+	m_unk0x64->FUN_inline_Body()->VTable0x20(&v);
 	FUN_0044f920();
 	m_unk0x148 = 0;
 	m_unk0x140 = 0;
@@ -319,7 +322,7 @@ void cMiniFig::FUN_0044fec0()
 	m_unk0x168 = 1.3f;
 	float a = FUN_inline_RandomFloat(&FUN_004b99b0()->m_float1);
 	float b = FUN_inline_RandomFloat(&FUN_004b99b0()->m_float1);
-	sVec3 v;
+
 	v.m_x = (b - 1.0f) * 0.5f - 0.25f;
 	m_unk0x64->m_unk0x1cc = 1.0f;
 	v.m_y = (a - 1.0f) * 0.3f - 0.25f;
@@ -331,7 +334,7 @@ void cMiniFig::FUN_0044fec0()
 // FUNCTION: LEGORACERS2 0x450300
 void cMiniFig::FUN_00450300(const char* p_name, float p_a, int p_b)
 {
-	if (m_unk0x138 <= g_unkQuarter) {
+	if (m_unk0x138 <= 0.25f) {
 		m_unk0x140 = p_name;
 		return;
 	}
@@ -345,7 +348,7 @@ void cMiniFig::FUN_00450300(const char* p_name, float p_a, int p_b)
 
 	anim->FUN_004c5720(on);
 	m_unk0x138 = 0.0f;
-	m_unk0x13c = anim->m_unk0x90[m_unk0x144]->m_unk0x04->m_unk0x144 / p_a - g_unkQuarter;
+	m_unk0x13c = anim->m_unk0x90[m_unk0x144]->m_unk0x04->m_unk0x144 / p_a - 0.25f;
 	anim->FUN_004c56c0(m_unk0x144, p_a);
 	m_unk0x144 = m_unk0x144 == 0;
 	if (p_b != m_unk0x16c) {
@@ -365,7 +368,10 @@ void cMiniFig::FUN_004503e0()
 	anim->FUN_004c56a0(1, 1.0f, 0.0f, 0);
 	anim->FUN_004c56a0(2, 1.0f, 0.0f, 0);
 	anim->FUN_004c56a0(3, 1.0f, 0.0f, 0);
-	sVec3 pos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	sVec3 pos;
+	pos.m_x = 0.0f;
+	pos.m_y = 0.0f;
+	pos.m_z = 0.0f;
 	m_unk0x64->FUN_inline_Body()->VTable0x20(&pos);
 	FUN_0044f920();
 	FUN_004b9830(m_unk0x64->m_unk0x60);
