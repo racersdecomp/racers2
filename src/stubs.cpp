@@ -1054,23 +1054,6 @@ cUnk0x4f50e0::cUnk0x4f50e0()
 {
 }
 
-// STUB: LEGORACERS2 0x4f8da0
-void FUN_004f8da0(
-	float p_x0,
-	float p_z0,
-	float p_x1,
-	float p_z1,
-	float p_originX,
-	float p_originZ,
-	float p_sizeX,
-	float p_sizeZ,
-	int p_cellsX,
-	int p_cellsZ,
-	int (*p_callback)(int, int)
-)
-{
-}
-
 // STUB: LEGORACERS2 0x4f90e0
 int FUN_004f90e0(int p_n)
 {

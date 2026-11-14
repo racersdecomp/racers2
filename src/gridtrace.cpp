@@ -1,8 +1,78 @@
 #include "maths.h"
 #include "gridtrace.h"
 
+#include "collisiongrid.h"
+#include "flare.h"
+
 // Compilation unit 0x4f8450 - 0x4f8e00. 0x4f8450 (jmp thunk) / 0x4f8460: compiler-generated
 // dynamic initialiser of this unit's copy of g_twoPi, from maths.h. Not annotated.
+
+// FUNCTION: LEGORACERS2 0x4f88c0
+sGridVec3& sGridVec3::FUN_004f88c0(float p_scale, const sGridVec3* p_other)
+{
+	m_x += p_scale * p_other->m_x;
+	m_y += p_scale * p_other->m_y;
+	m_z += p_scale * p_other->m_z;
+	return *this;
+}
+
+// FUNCTION: LEGORACERS2 0x4f88f0
+int FUN_004f88f0(float p_x, float p_y, float p_dx, float p_dy, int p_w, int p_h, tGridCellCallback p_callback)
+{
+	if (FUN_004f8ab0(&p_x, &p_y, &p_dx, &p_dy, (float) p_w, (float) p_h)) {
+		float cellX = (float) FUN_inline_FloatToInt(p_x - 0.5f) + 0.5f;
+		float cellY = (float) FUN_inline_FloatToInt(p_y - 0.5f) + 0.5f;
+		while (p_callback(FUN_inline_FloatToInt(cellX - 0.5f), FUN_inline_FloatToInt(cellY - 0.5f))) {
+			float tx = 1000.0f;
+			float stepX = 0.0f;
+			float stepY = 0.0f;
+			float edge;
+			if (-0.001f <= p_dx) {
+				if (0.001f < p_dx) {
+					edge = cellX + 0.5f;
+					stepX = 0.5f;
+					tx = (edge - p_x) / p_dx;
+				}
+			}
+			else {
+				edge = cellX - 0.5f;
+				stepX = -0.5f;
+				tx = (edge - p_x) / p_dx;
+			}
+
+			float ty = 1000.0f;
+			if (-0.001f <= p_dy) {
+				if (0.001f < p_dy) {
+					edge = cellY + 0.5f;
+					stepY = 0.5f;
+					ty = (edge - p_y) / p_dy;
+				}
+			}
+			else {
+				edge = cellY - 0.5f;
+				stepY = -0.5f;
+				ty = (edge - p_y) / p_dy;
+			}
+
+			if (tx <= ty) {
+				if (1.0f < tx) {
+					return 1;
+				}
+
+				cellX = stepX + stepX + cellX;
+			}
+			else {
+				if (1.0f < ty) {
+					return 1;
+				}
+
+				cellY = stepY + stepY + cellY;
+			}
+		}
+	}
+
+	return 1;
+}
 
 // FUNCTION: LEGORACERS2 0x4f8c40
 int FUN_004f8c40(float p_pos, float p_dir, float p_size, float* p_min, float* p_max)
@@ -101,4 +171,14 @@ int FUN_004f8ab0(float* p_x, float* p_y, float* p_dx, float* p_dy, float p_w, fl
 	}
 
 	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4f8da0
+void FUN_004f8da0(float p_x0, float p_z0, float p_x1, float p_z1, float p_originX, float p_originZ, float p_sizeX,
+	float p_sizeZ, int p_cellsX, int p_cellsZ, int (*p_callback)(int, int))
+{
+	float scaleX = (float) p_cellsX / p_sizeX;
+	float scaleZ = (float) p_cellsZ / p_sizeZ;
+	FUN_004f88f0((p_x0 - p_originX) * scaleX, (p_z0 - p_originZ) * scaleZ, scaleX * p_x1, scaleZ * p_z1, p_cellsX,
+		p_cellsZ, p_callback);
 }
