@@ -892,16 +892,6 @@ void cObjectList::FUN_004e67c0(float p_time)
 {
 }
 
-// STUB: LEGORACERS2 0x4e7f10
-cUnk0x4e7f10::cUnk0x4e7f10(cModel* p_model, cFile* p_file)
-{
-}
-
-// STUB: LEGORACERS2 0x4e8030
-cUnk0x4e7f10::~cUnk0x4e7f10()
-{
-}
-
 // STUB: LEGORACERS2 0x4e89e0
 void FUN_004e89e0(sVec3* p_from, sVec3* p_dir, float p_head, float p_length)
 {

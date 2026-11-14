@@ -27,11 +27,11 @@ public:
 	virtual void VTable0x10() = 0;
 	virtual void VTable0x14() = 0;
 	virtual void VTable0x18(int p_unk) = 0;
-	virtual void VTable0x1c() = 0;
+	virtual void VTable0x1c(int p_flag) = 0;
 	virtual void VTable0x20() = 0;
 	virtual void VTable0x24() = 0;
 	virtual int VTable0x28() = 0;
-	virtual void VTable0x2c() = 0;
+	virtual int VTable0x2c() = 0; // vertex size
 	virtual int VTable0x30() = 0; // vertex count
 	virtual int VTable0x34(int p_unk) = 0;
 	virtual void VTable0x38() = 0;
@@ -372,13 +372,33 @@ public:
 	int m_unk0x34;   // 0x34
 };
 
-// Skin of a model (the "SKN0" chunk), 0x20 bytes. The name is a guess.
+// One entry of a skin's blend vertex table: the lookup array (one 16-bit index per blend) and
+// the vector positions. Names after the allocation tags.
+// SIZE 0x0c
+struct sBlendVertex {
+	int m_count;              // 0x00
+	short* m_lookup;          // 0x04 "BlendVertex lookup array"
+	sVec3* m_positions;       // 0x08 "Vector positions"
+};
+
+// Skin of a model (the "SKN0" chunk), 0x20 bytes. Unit 0x4e7ef0 (blendvertices.cpp). The name is
+// a guess.
+// SIZE 0x20
 class cUnk0x4e7f10 {
 public:
 	cUnk0x4e7f10(cModel* p_model, cFile* p_file);
 	~cUnk0x4e7f10();
+	void FUN_004e8090();
+	void FUN_004e82b0();
 
-	char m_unk0x00[0x20]; // 0x00
+	int m_unk0x00;            // 0x00
+	cModel* m_model;          // 0x04
+	int m_unk0x08;            // 0x08
+	int m_unk0x0c;            // 0x0c
+	int m_numVertices;        // 0x10
+	int m_unk0x14;            // 0x14
+	void* m_blend;            // 0x18 "blend vertices"
+	sBlendVertex* m_vertices; // 0x1c
 };
 
 // Two lists of resource ids sharing one allocation ("Model resources").
