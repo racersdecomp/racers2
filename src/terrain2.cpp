@@ -85,7 +85,6 @@ void cTerrain2::FUN_004a2f10()
 		sFileName path;
 		sVec3 zero;
 		sQuat identity;
-		sFileName modelName(g_unk0x553888);
 		zero.m_x = 0.0f;
 		zero.m_y = 0.0f;
 		zero.m_z = 0.0f;
@@ -93,7 +92,7 @@ void cTerrain2::FUN_004a2f10()
 		identity.m_y = 0.0f;
 		identity.m_z = 0.0f;
 		identity.m_w = 1.0f;
-		m_unk0x48 = new cTerrain2Unk0x5367f0(this, modelName, zero, identity, 0);
+		m_unk0x48 = new cTerrain2Unk0x5367f0(this, sFileName(g_unk0x553888), zero, identity, 0);
 
 		m_unk0x4a0c = g_renderer->FUN_004be050(&m_material, 1);
 		m_unk0x4a08 = new sModelMesh;
@@ -219,7 +218,7 @@ void cTerrain2::FUN_004a2f10()
 				}
 			}
 
-			float scaleY = m_scaleY * g_terrain2HeightScale;
+			float scaleY = g_terrain2HeightScale * m_scaleY;
 			*(sVec3*) &m_unk0x150 = *(sVec3*) &m_scaleX;
 			m_scaleY = scaleY;
 			m_unk0x148 = 1.0f / scaleY;
@@ -336,7 +335,7 @@ void cTerrain2::FUN_004a2f10()
 				m_unk0x16c = point->m_height;
 			}
 
-			if (m_unk0x170 < (int) point->m_height) {
+			if ((int) point->m_height > m_unk0x170) {
 				m_unk0x170 = point->m_height;
 			}
 		}
@@ -1148,15 +1147,132 @@ sTerrainTile* cTerrain2::FUN_004cb680(int p_x, int p_y)
 	return &m_tiles[tx * m_tilesY + m_tilesY * p_y / m_height];
 }
 
-// A cUnk0x54 virtual (slot 3 of vtable 0x536744) taking the cUnk0x54 part (this - 0x58 is the terrain).
-// STUB: LEGORACERS2 0x4cb6d0
-void cTerrain2::FUN_004cb6d0(int p_a, const sVec3* p_pos, int p_b)
+// A cUnk0x54 virtual (slot 3 of vtable 0x536744): the surface under a sphere, built from the texture
+// layers of the cells it covers.
+// FUNCTION: LEGORACERS2 0x4cb6d0
+sSurface cTerrain2::VTable0x0c(int p_pos, int p_radius)
 {
+	sSurface result;
+	sVec3 local = *(sVec3*) p_pos;
+	sVec3* origin = cObject::m_unk0x54->VTable0x14();
+	local.m_x = local.m_x - origin->m_x;
+	local.m_y = local.m_y - origin->m_y;
+	local.m_z = local.m_z - origin->m_z;
+	local.FUN_004a4e50(*cObject::m_unk0x54->VTable0x18());
+	int xMin, zMin, xMax, zMax;
+	if (FUN_004c4d30(&local, *(float*) &p_radius, &xMin, &zMin, &xMax, &zMax) != 0) {
+		FUN_004cb780(xMin, zMin, xMax, zMax, &result);
+	}
+
+	return result;
 }
 
-// STUB: LEGORACERS2 0x4cb780
-void cTerrain2::FUN_004cb780(int p_a, int p_b, int p_c, int p_d, int p_e)
+// FUNCTION: LEGORACERS2 0x4cb780
+void cTerrain2::FUN_004cb780(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSurface* p_out)
 {
+	float nx = 0.0f;
+	float ny = 0.0f;
+	float nz = 0.0f;
+	float red = 0.0f;
+	float green = 0.0f;
+	float blue = 0.0f;
+	int bestId = 0;
+	float flagClear0 = 0.0f;
+	float flagSet0 = 0.0f;
+	float flagClear1 = 0.0f;
+	float flagSet1 = 0.0f;
+	float total = 0.0f;
+	float best = -1.0f;
+	int x = p_xMin;
+	if (p_xMin <= p_xMax) {
+		do {
+			int z = p_zMin;
+			while (z <= p_zMax) {
+				sTerrainPoint* point = FUN_004cb630(x, z);
+				sTerrainTile* tile = FUN_004cb680(x, z);
+				int i = 0;
+				do {
+					int layer = tile->m_layers[i];
+					if (layer == -1) {
+						break;
+					}
+
+					unsigned int nibble;
+					switch (i) {
+					case 0:
+						nibble = *(unsigned char*) &point->m_nibbles & 0xf;
+						break;
+					case 1:
+						nibble = (*(unsigned char*) &point->m_nibbles >> 4) & 0xf;
+						break;
+					case 2:
+						nibble = (point->m_nibbles >> 8) & 0xf;
+						break;
+					case 3:
+						nibble = point->m_nibbles >> 12;
+					}
+
+					float weight = (float) (int) nibble;
+					total = weight + total;
+					sSurface* surface = ((cSurfaceManagerBase*) g_surfaceManager)->GetSurface(m_unk0x4a90[layer]);
+					nx = weight * surface->m_unk0x00 + nx;
+					ny = weight * surface->m_unk0x04 + ny;
+					nz = weight * surface->m_unk0x08 + nz;
+					red = (float) surface->m_unk0x0c * weight + red;
+					green = (float) surface->m_unk0x0d * weight + green;
+					blue = (float) surface->m_unk0x0e * weight + blue;
+					if ((surface->m_unk0x12 & 1) == 0) {
+						flagClear0 = weight + flagClear0;
+					} else {
+						flagSet0 = weight + flagSet0;
+					}
+
+					if ((surface->m_unk0x12 & 2) == 0) {
+						flagClear1 = weight + flagClear1;
+					} else {
+						flagSet1 = weight + flagSet1;
+					}
+
+					if (best < weight) {
+						bestId = surface->m_unk0x10;
+						best = weight;
+					}
+
+					i++;
+				} while (i < 4);
+
+				z++;
+			}
+
+			x++;
+		} while (x <= p_xMax);
+
+		if (0.0001f <= total) {
+			float inv = 1.0f / total;
+			p_out->m_unk0x00 = inv * nx;
+			p_out->m_unk0x04 = inv * ny;
+			p_out->m_unk0x08 = inv * nz;
+			p_out->m_unk0x0c = (unsigned char) FUN_inline_FloatToInt(inv * red);
+			p_out->m_unk0x0d = (unsigned char) FUN_inline_FloatToInt(inv * green);
+			p_out->m_unk0x0e = (unsigned char) FUN_inline_FloatToInt(inv * blue);
+			p_out->m_unk0x10 = (short) bestId;
+			p_out->m_flags.m_bit0 = (flagSet0 > flagClear0);
+			p_out->m_flags.m_bit1 = (flagSet1 > flagClear1);
+			return;
+		}
+	}
+
+	sSurface fallback;
+	fallback.m_unk0x00 = 1.0f;
+	fallback.m_unk0x04 = 0.0f;
+	fallback.m_unk0x08 = 0.0f;
+	fallback.m_unk0x0c = 0;
+	fallback.m_unk0x0d = 0;
+	fallback.m_unk0x0e = 0;
+	fallback.m_unk0x0f = 0;
+	fallback.m_unk0x10 = 0;
+	fallback.m_unk0x12 = 2;
+	*p_out = fallback;
 }
 
 // FUNCTION: LEGORACERS2 0x4cbaa0
@@ -1335,9 +1451,117 @@ void cTerrain2::FUN_004cbd10()
 	}
 }
 
-// STUB: LEGORACERS2 0x4cbf30
+// Writes TerrData.tdf: the pre-computed terrain (mip data, tile table, vertex buffers).
+// FUNCTION: LEGORACERS2 0x4cbf30
 void cTerrain2::FUN_004cbf30()
 {
+	sFileName path;
+	m_dir.FUN_004a2480(&path, "TerrData.tdf");
+	cFile file(path.m_name, 1, 0);
+
+	int magic = 0x31464454;
+	file.Write(&magic, 4);
+	file.Write(&m_unk0x134, 4);
+	file.Write(&m_width, 4);
+	file.Write(&m_height, 4);
+	float ratio = m_scaleY / m_unk0x154;
+	file.Write(&ratio, 4);
+	file.Write(&m_unk0x4aec, 4);
+	file.Write(&m_unk0x1d4, 4);
+	file.Write(&m_unk0x4ae8, 4);
+
+	int levelData[4] = {(int) m_unk0x4ae4, 0, 0, 0};
+	file.Write(m_unk0x4ae4, ((m_height / m_tileH) + 1) * ((m_width / m_tileW) + 1) * m_tileCount * 8);
+
+	int i = 1;
+	if (i < m_unk0x4aec) {
+		int* slot = &levelData[1];
+		do {
+			sTerrainMip* mip = &m_tiles->m_mip[i];
+			sTerrainMip* prev = &m_tiles->m_mip[i - 1];
+			*slot = (int) mip->m_data;
+			file.Write(mip->m_data, (((prev->m_height - 1) / 2 + 1) * ((prev->m_width - 1) / 2 + 1)) * m_tileCount * 8);
+			i++;
+			slot++;
+		} while (i < m_unk0x4aec);
+	}
+
+	int edgeData[4] = {0, 0, 0, 0};
+	int offset = 0;
+	int* edgeSlot = edgeData;
+	do {
+		i++;
+		if (m_unk0x1d4 <= i) {
+			break;
+		}
+
+		sTerrainTile* tile = m_tiles;
+		sTerrainMip* mip = (sTerrainMip*) ((char*) tile + offset + 0x90);
+		int edges = (int) mip->m_edges;
+		*edgeSlot = edges;
+		file.Write(mip->m_edges, (mip->m_height + mip->m_width) * m_tileCount * 4);
+		offset += 0x20;
+		edgeSlot++;
+	} while (offset < 0x80);
+
+	int j;
+	for (j = 0; j < m_unk0x1d4; j++) {
+		int data = levelData[j];
+		int edges = edgeData[j];
+		sTerrainMip* mip = &m_tiles->m_mip[j];
+		int t;
+		for (t = 0; t < m_tileCount; t++) {
+			*(int*) &mip->m_data -= data;
+			*(int*) &mip->m_edges -= edges;
+			mip = (sTerrainMip*) ((char*) mip + 0x120);
+		}
+	}
+
+	file.Write(m_tiles, m_tileCount * 0x120);
+
+	for (j = 0; j < m_unk0x1d4; j++) {
+		int data = levelData[j];
+		int edges = edgeData[j];
+		sTerrainMip* mip = &m_tiles->m_mip[j];
+		int t;
+		for (t = 0; t < m_tileCount; t++) {
+			*(int*) &mip->m_data += data;
+			*(int*) &mip->m_edges += edges;
+			mip = (sTerrainMip*) ((char*) mip + 0x120);
+		}
+	}
+
+	int base = (int) m_tiles;
+	int* table = (int*) m_unk0x4a7c;
+	for (j = 0; j < m_tileCount; j++) {
+		table[j] = table[j] - base;
+	}
+
+	file.Write(m_unk0x4a7c, m_tileCount << 2);
+
+	base = (int) m_tiles;
+	table = (int*) m_unk0x4a7c;
+	for (j = 0; j < m_tileCount; j++) {
+		table[j] = table[j] + base;
+	}
+
+	sTerrainMeshSlot* slot = m_meshes;
+	for (j = 0x100; j != 0; j--) {
+		cVertexBufferView* vb = slot->m_mesh.m_unk0x0c;
+		vb->VTable0x4c(0);
+		int v = 0;
+		if (vb->VTable0x30() > 0) {
+			do {
+				file.Write(vb->VTable0x58(), 0xc);
+				file.Write(vb->VTable0x60(), 0xc);
+				file.Write(vb->VTable0x70(0), 8);
+				vb->VTable0x50();
+				v++;
+			} while (v < vb->VTable0x30());
+		}
+
+		slot++;
+	}
 }
 
 // STUB: LEGORACERS2 0x4cc300

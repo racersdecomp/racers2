@@ -7,6 +7,7 @@
 #include "objectlist.h"
 
 #include "occlusion.h"
+#include "surfacemanager.h"
 
 // sTgaImage (the .tga loader, unit 0x4f5480 - 0x4f5d40): image.h.
 
@@ -68,7 +69,9 @@ struct sTerrainTile {
 	sVec3 m_max;          // 0x80
 	char m_unk0x8c[4];
 	sTerrainMip m_mip[4]; // 0x90
-	char m_unk0x110[0x10];
+	char m_unk0x110[8];
+	signed char m_layers[4]; // 0x118 texture layer ids, -1 ends the list
+	char m_unk0x11c[4];
 };
 
 // A model mesh followed by 12 more bytes, 0x48.
@@ -144,7 +147,7 @@ public:
 	void FUN_004cb530();
 	sTerrainPoint* FUN_004cb630(int p_x, int p_y);
 	sTerrainTile* FUN_004cb680(int p_x, int p_y);
-	void FUN_004cb780(int p_a, int p_b, int p_c, int p_d, int p_e);
+	void FUN_004cb780(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSurface* p_out);
 	void FUN_004cbaa0(sTgaImage* p_image, int p_index, unsigned char p_value);
 	void FUN_004cbb80();
 	void FUN_004cbd10();
@@ -154,7 +157,7 @@ public:
 	void FUN_004c95b0(unsigned char** p_levels);
 	void FUN_004c9fa0(int p_a);
 	void FUN_004ca880(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int* p_width, int* p_height); // grid vertices of a tile
-	void FUN_004cb6d0(int p_a, const sVec3* p_pos, int p_b);
+	virtual sSurface VTable0x0c(int p_pos, int p_radius);                       // 0x4cb6d0: the surface under a sphere (cUnk0x54 slot 3)
 	void FUN_004cbf30();
 	void FUN_004f6eb0(int p_a);
 	void FUN_004f6df0();

@@ -73,6 +73,7 @@
 #include "startlights.h"
 #include "stubs.h"
 #include "stubs_g6.h"
+#include "terrain2.h"
 #include "textbox.h"
 #include "uniquebricks.h"
 #include "unk463b60.h"
@@ -1470,6 +1471,12 @@ int cUnk0x549dfcView::FUN_004bdf30(float)
 	return 0;
 }
 
+// autostub: ?FUN_004be5b0@cUnk0x549dfcView@@QAEXPAVcObject@@@Z
+// STUB: LEGORACERS2 0x4be5b0
+void cUnk0x549dfcView::FUN_004be5b0(cObject*)
+{
+}
+
 // autostub: ?FUN_004be5e0@cUnk0x549dfcView@@QAEXPAVcObject@@@Z
 // STUB: LEGORACERS2 0x4be5e0
 void cUnk0x549dfcView::FUN_004be5e0(cObject*)
@@ -1667,6 +1674,12 @@ void cAnimTrack::FUN_004f68f0(float, int)
 // autostub: ?FUN_004f6dc0@cAnimTrack@@QAEXXZ
 // STUB: LEGORACERS2 0x4f6dc0
 void cAnimTrack::FUN_004f6dc0()
+{
+}
+
+// autostub: ?FUN_004f6df0@cTerrain2@@QAEXXZ
+// STUB: LEGORACERS2 0x4f6df0
+void cTerrain2::FUN_004f6df0()
 {
 }
 

@@ -44,11 +44,11 @@ public:
 	virtual void VTable0x54() = 0;
 	virtual sVec3* VTable0x58() = 0; // current vertex position
 	virtual void VTable0x5c() = 0;
-	virtual void VTable0x60() = 0;
+	virtual sVec3* VTable0x60() = 0; // current vertex normal
 	virtual void VTable0x64() = 0;
 	virtual void VTable0x68() = 0;
 	virtual void VTable0x6c() = 0;
-	virtual void VTable0x70() = 0;
+	virtual float* VTable0x70(int p_set) = 0; // texture coordinates of the current vertex
 	virtual void VTable0x74() = 0;
 	virtual void VTable0x78() = 0;
 	virtual void VTable0x7c() = 0;
