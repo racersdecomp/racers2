@@ -12,12 +12,19 @@ cmake "$root/hook" -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DDX8
 # time with tools/pbuild.py (same cl command lines as nmake), then link with cmake --build. A rebuild after a
 # header change (most of src/) takes minutes instead of tens of minutes. LR2_NOSLOT=1 skips the pool.
 pj="${LR2_PJOBS:-4}"; units="${LR2_BUILD_UNITS:-8}"
-# an incremental rebuild of a few objects takes one unit of the pool, not LR2_PJOBS (no long queue for a one-unit change)
-if [ -f "$bdir/lr2hook.dll" ] && [ "$(python "$root/tools/pbuild.py" --count 2>/dev/null || echo 99)" -le 1 ]; then pj=1; fi
-build_cmd() { mkdir -p "$bdir/tmp"; export TEMP="$(cygpath -w "$bdir/tmp")" TMP="$(cygpath -w "$bdir/tmp")"; if [ "$pj" -gt 1 ]; then python "$root/tools/pbuild.py" -j "$pj" -l "$bdir/pbuild.log" > /dev/null; fi; cmake --build . > build.log 2>&1; }
+# Object cache (tools/pbuild.py, notes/tooling.md "Object cache"): restore cached objects BEFORE queueing for a slot; only
+# what is left is compiled inside it. The hook DLL has its own command lines (separate keys, same mechanism).
+# An incremental rebuild of a few objects (or one served entirely from the cache) takes one unit of the pool.
+mkdir -p "$bdir/tmp"; export TEMP="$(cygpath -w "$bdir/tmp")" TMP="$(cygpath -w "$bdir/tmp")"
+rm -f "$bdir/objcache.stat" "$bdir/pbuild.log" "$bdir/pbuild.out"
+left=$(python "$root/tools/pbuild.py" --restore-only -j 8 -l "$bdir/pbuild.log" --stats "$bdir/objcache.stat" 2>>"$bdir/pbuild.log" | sed -n 's/^remaining //p')
+[ -n "$left" ] || left=99
+[ -z "$LR2_PJOBS" ] && [ "$left" -le 2 ] && pj=1
+build_cmd() { mkdir -p "$bdir/tmp"; export TEMP="$(cygpath -w "$bdir/tmp")" TMP="$(cygpath -w "$bdir/tmp")"; python "$root/tools/pbuild.py" -j "$pj" -l "$bdir/pbuild.log" --stats "$bdir/objcache.stat" > "$bdir/pbuild.out" 2>&1; cmake --build . > build.log 2>&1; }
 export -f build_cmd; export pj bdir root
 if [ -n "$LR2_NOSLOT" ] || [ ! -f "$root/tools/slots.py" ]; then build_cmd; else python "$root/tools/slots.py" run build "$units" --weight "$pj" --cpu "$((pj > 1 ? pj : 2))" --class "${LR2_CPU_CLASS:-build}" -- bash -c build_cmd; fi
-if [ $? != 0 ]; then grep -E "error|Error|fatal" build.log; echo "BUILD FAILED (see $bdir/build.log)"; exit 1; fi
+rc=$?; [ -s "$bdir/pbuild.out" ] && grep -E "^(objcache:|pbuild:)" "$bdir/pbuild.out"
+if [ $rc != 0 ]; then grep -E "error|Error|fatal" build.log; echo "BUILD FAILED (see $bdir/build.log)"; exit 1; fi
 t1=$(date +%s); echo "timing: compile+link $((t1 - t0)) s"
 [ -f "$bdir/lr2hook.txt" ] || cp "$root/hook/lr2hook.txt" "$bdir/lr2hook.txt"
 python "$root/tools/hook_gen.py" --dll "$bdir/lr2hook.dll" --pdb "$bdir/lr2hook.pdb" --map "$bdir/lr2hook.map" \
