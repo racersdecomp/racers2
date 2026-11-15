@@ -15,8 +15,7 @@ class cHud;
 
 
 // Text scanning helpers (unit 0x45dc90).
-unsigned int FUN_0045dcb0(char** p_cursor, char* p_end);
-void FUN_0045de20(char** p_cursor, char* p_end, char* p_out, int p_a, int p_b, int p_c);
+#include "textparse.h"
 
 struct sHudPos {
 	float m_x; // 0x00

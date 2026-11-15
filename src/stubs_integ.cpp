@@ -148,17 +148,6 @@ void cHudSprite::FUN_0044f6e0(int p_a)
 {
 }
 
-// STUB: LEGORACERS2 0x45dcb0
-unsigned int FUN_0045dcb0(char** p_cursor, char* p_end)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x45de20
-void FUN_0045de20(char** p_cursor, char* p_end, char* p_out, int p_a, int p_b, int p_c)
-{
-}
-
 // STUB: LEGORACERS2 0x46a2e0
 void cHudView::FUN_0046a2e0()
 {

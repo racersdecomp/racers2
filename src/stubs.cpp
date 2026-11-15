@@ -458,12 +458,6 @@ float sVec3::FUN_00431ef0(const sVec3& p_other) const
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x434150
-float cUnk0x679f88::FUN_00434150()
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x43a410
 void cUnk0x55447c::FUN_0043a410(cFoyerHotSpot* p_spot)
 {
@@ -535,16 +529,6 @@ int sCineSlot::FUN_0045cab0(int p_arg)
 
 // STUB: LEGORACERS2 0x45dc40
 void cUnk0x45dc40::FUN_0045dc40(cObject* p_spline)
-{
-}
-
-// STUB: LEGORACERS2 0x45feb0
-void cUnk0x554490::FUN_0045feb0(int p_a, const sName24& p_name, float p_time, int p_b)
-{
-}
-
-// STUB: LEGORACERS2 0x460050
-void cUnk0x554490::FUN_00460050(int p_a)
 {
 }
 

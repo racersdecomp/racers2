@@ -128,7 +128,7 @@ struct sHudSpriteDesc {
 
 // The font holder at 0x5544c4.
 struct sHudFontHolder {
-	char m_unk0x00[4];
+	sHudFont* m_unk0x00; // 0x00 (the screen printer's font)
 	sHudFont* m_font; // 0x04
 };
 

@@ -5,12 +5,7 @@
 
 #include "objectlist.h"
 
-// Object behind g_unk0x554490 (HUD / game state?).
-class cUnk0x554490 {
-public:
-	void FUN_0045feb0(int p_a, const sName24& p_name, float p_time, int p_b);
-	void FUN_00460050(int p_a);
-};
+// The object behind g_unk0x554490 is cVoicePlayer (voiceplayer.h).
 
 // Object referenced from cBonusGame at 0xe0 / 0xe4; only the slots used so far are named.
 class cUnk0xe0 {

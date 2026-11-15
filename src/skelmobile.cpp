@@ -6,8 +6,8 @@
 
 extern float g_unk0x579118;
 extern float g_unk0x5790cc;
-void FUN_0045f950(void* p_a, int p_b, char* p_c);
 #include "gmglobals.h" // g_unk0x55dfd4
+#include "screenprinter.h"
 extern char g_unk0x553888[];
 
 
@@ -151,7 +151,7 @@ int cSkelMobile::Body0x34(sSkelContact* p_contact)
 	m_unk0x2ac = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
 	if (m_unk0x2a4) {
 		int* record = m_unk0x2a4->m_record;
-		FUN_0045f950(g_unk0x55dfd4, 0, g_unk0x553888);
+		g_unk0x55dfd4->FUN_0045f950(0, g_unk0x553888);
 		if (other == g_unk0x53e3c0->m_unk0x48) {
 			sVec3 pos = *Body0x14();
 			sVec3 out;

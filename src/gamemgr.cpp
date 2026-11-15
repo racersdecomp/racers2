@@ -21,8 +21,8 @@
 #include <windows.h>
 
 // The progress display's "set value" is folded with cVizBatch::FUN_00502a10 (annotated there).
-typedef void (cGmObj0x5544cc::*tGmSetFloat)(float);
-inline void cGmObj0x5544cc::FUN_00502a10(float p_a)
+typedef void (cUnk0x4338c0::*tGmSetFloat)(float);
+inline void cUnk0x4338c0::FUN_00502a10(float p_a)
 {
 	void (cVizBatch::*set)(void*) = &cVizBatch::FUN_00502a10;
 	(this->*(*(tGmSetFloat*) &set))(p_a);
@@ -215,12 +215,12 @@ void cGameManager::FUN_004a2f10()
 		m_unk0x84->FUN_004a2f10();
 
 		sObjectDescHeader textBoxDesc(2, sName24("Text Box Manager"), sName24(g_unk0x553888));
-		m_unk0x94 = new cGmObj0x94(&textBoxDesc);
+		m_unk0x94 = new cUnk0x55448c(&textBoxDesc);
 		m_unk0x94->m_flags |= 0x400000;
 		m_unk0x94->FUN_004a2f10();
 
 		sObjectDescHeader npcDesc(2, sName24("NPC Text Manager"), sName24(g_unk0x553888));
-		m_unk0x98 = new cGmObj0x98(&npcDesc);
+		m_unk0x98 = new cVoicePlayer((sObjectDesc*) &npcDesc);
 		m_unk0x98->m_flags |= 0x400000;
 		m_unk0x98->FUN_004a2f10();
 
@@ -254,10 +254,10 @@ void cGameManager::FUN_004a2f10()
 			slot++;
 		}
 
-		m_unk0xd4 = new cGmObj0x5544cc;
+		m_unk0xd4 = new cUnk0x4338c0;
 
 		sObjectDescHeader printerDesc(2, sName24("ScreenPrinter"), sName24(g_unk0x553888));
-		m_unk0x9bdc = new cGmObj0x9bdc(&printerDesc);
+		m_unk0x9bdc = new cScreenPrinter((sObjectDesc*) &printerDesc);
 		m_unk0x9bdc->m_flags |= 0x400000;
 		m_unk0x9bdc->FUN_004a2f10();
 
@@ -629,7 +629,7 @@ void cGameManager::FUN_00408710()
 {
 	((cGmRenderer*) g_unk0x549dfc)->VTable0x188(g_unk0x53e3bc->m_unk0x218);
 	((cGmRenderer*) g_unk0x549dfc)->VTable0x08(0);
-	cGmObj0x5544cc* progress = g_unk0x5544cc;
+	cUnk0x4338c0* progress = g_unk0x5544cc;
 	progress->FUN_004338f0(0);
 	if (!((cGmRenderer*) g_unk0x549dfc)->VTable0x08(2)) {
 		FUN_0042a860();

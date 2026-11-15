@@ -218,8 +218,8 @@ class cGmObj0x80;
 class cGmObj0x84;
 class cGmObj0x8c;
 class sUnk0x554488;
-class cGmObj0x94;
-class cGmObj0x98;
+class cUnk0x55448c;
+class cVoicePlayer;
 class cGmObj0x9c;
 class cGmObj0xa4;
 class cGmObj0xa8;
@@ -229,12 +229,12 @@ class cGmObj0xb8;
 class cGmObj0xbc;
 class cGmObj0xc8;
 class cGmObj0xcc;
-class cGmObj0x5544cc;
+class cUnk0x4338c0;
 struct sGmTextList;
 class cGmWorld;
 class cGmCar;
 struct sGmPlayerRec;
-class cGmObj0x9bdc;
+class cScreenPrinter;
 class cCamera;
 class cHudResources;
 class cUnk0x496120;
@@ -337,8 +337,8 @@ public:
 	cObject* m_unk0x88;          // 0x88
 	cGmObj0x8c* m_unk0x8c;       // 0x8c
 	sUnk0x554488* m_unk0x90;     // 0x90
-	cGmObj0x94* m_unk0x94;       // 0x94
-	cGmObj0x98* m_unk0x98;       // 0x98
+	cUnk0x55448c* m_unk0x94;       // 0x94
+	cVoicePlayer* m_unk0x98;       // 0x98
 	cGmObj0x9c* m_unk0x9c;       // 0x9c
 	cObject* m_unk0xa0;          // 0xa0
 	cEffectsManager* m_unk0xa4;  // 0xa4
@@ -353,7 +353,7 @@ public:
 	cAttractMode* m_unk0xc8;     // 0xc8
 	cGmObj0xcc* m_unk0xcc;       // 0xcc
 	cObject* m_unk0xd0;                // 0xd0
-	cGmObj0x5544cc* m_unk0xd4;   // 0xd4
+	cUnk0x4338c0* m_unk0xd4;   // 0xd4
 	sGmTextList* m_unk0xd8;      // 0xd8
 	cGmWorld* m_unk0xdc;         // 0xdc
 	int m_unk0xe0;               // 0xe0
@@ -410,7 +410,7 @@ public:
 	int m_unk0x9b58;                        // 0x9b58
 	int m_unk0x9b5c;                        // 0x9b5c
 	char m_unk0x9b60[0x9bdc - 0x9b60];
-	cGmObj0x9bdc* m_unk0x9bdc;              // 0x9bdc
+	cScreenPrinter* m_unk0x9bdc;              // 0x9bdc
 };
 
 // The settings part of the Game Manager (+0x130; the initialised pointer at 0x53e3bc, gamemgr.cpp).

@@ -13,6 +13,9 @@
 #include "menuscreens.h"
 #include "textpair.h"
 #include "camera.h"
+#include "bergai.h"
+#include "voiceplayer.h"
+#include "model.h"
 
 
 
@@ -128,18 +131,6 @@ void cGmObj0xb4::FUN_00433680() {}
 // STUB: LEGORACERS2 0x433700
 void cGmObj0xb4::FUN_00433700() {}
 
-// STUB: LEGORACERS2 0x4338c0
-cGmObj0x5544cc::cGmObj0x5544cc() {}
-
-// STUB: LEGORACERS2 0x4338f0
-void cGmObj0x5544cc::FUN_004338f0(int p_a) {}
-
-// STUB: LEGORACERS2 0x4339a0
-void cGmObj0x5544cc::FUN_004339a0() {}
-
-// STUB: LEGORACERS2 0x4339e0
-void cGmObj0x5544cc::FUN_004339e0(int p_a) {}
-
 // STUB: LEGORACERS2 0x434240
 sUnk0x554488::sUnk0x554488() {}
 
@@ -148,6 +139,16 @@ void sUnk0x554488::FUN_00434bc0() {}
 
 // STUB: LEGORACERS2 0x434e30
 void sUnk0x554488::FUN_00434e30() {}
+
+// STUB: LEGORACERS2 0x434ed0
+void sUnk0x554488::FUN_00434ed0(int p_speaker)
+{
+}
+
+// STUB: LEGORACERS2 0x435870
+void sUnk0x554488::FUN_00435870(int p_speaker)
+{
+}
 
 // STUB: LEGORACERS2 0x435b40
 void sUnk0x554488::FUN_00435b40(void* p_flags) {}
@@ -165,11 +166,48 @@ void sUnk0x554488::FUN_00436f20()
 {
 }
 
+// STUB: LEGORACERS2 0x437430
+void sUnk0x554488::FUN_00437430(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x437770
+void sUnk0x554488::FUN_00437770(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x438540
+void cUnk0x438fd0Bubble::FUN_00438540()
+{
+}
+
 // STUB: LEGORACERS2 0x438e50
-cGmObj0x94::cGmObj0x94(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
+cUnk0x55448c::cUnk0x55448c(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
+
+// STUB: LEGORACERS2 0x438fd0
+cUnk0x438fd0Bubble* cUnk0x55448c::FUN_00438fd0(const wchar_t* p_text, sVec2* p_a, sVec2* p_b, int p_id, int p_unk, int p_mode, int p_arg)
+{
+	return 0;
+}
 
 // STUB: LEGORACERS2 0x439030
-void cGmObj0x94::FUN_00439030() {}
+void cUnk0x55448c::FUN_00439030() {}
+
+// STUB: LEGORACERS2 0x439040
+void cUnk0x55448c::FUN_00439040(float p_speed)
+{
+}
+
+// STUB: LEGORACERS2 0x439050
+void cUnk0x55448c::FUN_00439050(float p_speed)
+{
+}
+
+// STUB: LEGORACERS2 0x439060
+float cUnk0x55448c::FUN_00439060()
+{
+	return 0;
+}
 
 // STUB: LEGORACERS2 0x43a2f0
 cGmObj0x84::cGmObj0x84(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
@@ -183,8 +221,45 @@ void cGmObj0x84::FUN_0043ad60(int p_a) {}
 // STUB: LEGORACERS2 0x43ae20
 void cGmObj0x84::FUN_0043ae20(int p_a) {}
 
+// STUB: LEGORACERS2 0x4484b0
+cUnk0x4484b0::cUnk0x4484b0(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+{
+}
+
 // STUB: LEGORACERS2 0x4487b0
 cGmPlayer* FUN_004487b0(int p_index)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x448980
+void cUnk0x4484b0::FUN_00448980()
+{
+}
+
+// STUB: LEGORACERS2 0x448f40
+void cUnk0x4484b0::FUN_00448f40()
+{
+}
+
+// STUB: LEGORACERS2 0x448fc0
+int cUnk0x4484b0::FUN_00448fc0(float p_time)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4496d0
+void cUnk0x4484b0::FUN_004496d0(void* p_a, void* p_b)
+{
+}
+
+// STUB: LEGORACERS2 0x449750
+void cUnk0x4484b0::FUN_00449750(int p_a, int p_b, float p_c, float p_d)
+{
+}
+
+// STUB: LEGORACERS2 0x44a4f0
+sAIInput* cUnk0x4484b0::FUN_0044a4f0(int p_index)
 {
 	return 0;
 }
@@ -206,21 +281,6 @@ void cGameManager::FUN_0045f610() {}
 
 // STUB: LEGORACERS2 0x45f6c0
 void cGameManager::FUN_0045f6c0() {}
-
-// STUB: LEGORACERS2 0x45f770
-cGmObj0x9bdc::cGmObj0x9bdc(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
-
-// STUB: LEGORACERS2 0x45f8d0
-void cGmObj0x9bdc::FUN_0045f8d0() {}
-
-// STUB: LEGORACERS2 0x45f9e0
-cGmObj0x98::cGmObj0x98(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
-
-// STUB: LEGORACERS2 0x460190
-void cGmObj0x98::FUN_00460190(int p_a) {}
-
-// STUB: LEGORACERS2 0x4603e0
-void cGmObj0x98::FUN_004603e0(int p_a) {}
 
 // STUB: LEGORACERS2 0x475b80
 void cUnk0x475a50::FUN_00475b80(void* p_a) {}
@@ -338,11 +398,6 @@ cSkelBase::cSkelBase(void* p_desc) : cObject(9, 0, 0)
 float g_unk0x579118;
 
 
-// STUB: LEGORACERS2 0x45f950
-void FUN_0045f950(void* p_a, int p_b, char* p_c)
-{
-}
-
 // STUB: LEGORACERS2 0x4a6440
 sSkelRecord* cSkelUnk54::FUN_004a6440()
 {
@@ -355,3 +410,47 @@ sSkelRecord* cSkelUnk54::FUN_004a6440()
 void sUnk0x448750::FUN_00448750(int p_index, float p_value)
 {
 }
+
+// STUB: LEGORACERS2 0x4c75d0
+void cUnk0x38::FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b)
+{
+}
+
+// STUB: LEGORACERS2 0x4c7700
+void cUnk0x38::FUN_004c7700()
+{
+}
+
+// w/g12: the voice tables of the voice player unit (.data; contents not extracted yet, zero here).
+// GLOBAL: LEGORACERS2 0x5436e0
+sVoiceSet g_unk0x5436e0[6];
+// GLOBAL: LEGORACERS2 0x543730
+int g_unk0x543730[0x40 * 5];
+// GLOBAL: LEGORACERS2 0x543c14
+int g_unk0x543c14[27];
+// GLOBAL: LEGORACERS2 0x543c80
+int g_unk0x543c80;
+// GLOBAL: LEGORACERS2 0x543c84
+int g_unk0x543c84[9];
+// GLOBAL: LEGORACERS2 0x543ca8
+int g_unk0x543ca8;
+// GLOBAL: LEGORACERS2 0x543cac
+int g_unk0x543cac[8];
+// GLOBAL: LEGORACERS2 0x543ccc
+int g_unk0x543ccc;
+// GLOBAL: LEGORACERS2 0x543cd0
+int g_unk0x543cd0[8];
+// GLOBAL: LEGORACERS2 0x543cf0
+int g_unk0x543cf0;
+// GLOBAL: LEGORACERS2 0x543cf4
+int g_unk0x543cf4[16];
+// GLOBAL: LEGORACERS2 0x543d34
+int g_unk0x543d34;
+// GLOBAL: LEGORACERS2 0x543d38
+int g_unk0x543d38;
+// GLOBAL: LEGORACERS2 0x570c54
+int g_unk0x570c54[1];
+
+// w/g12: the Berg's body description (filled by the static initialiser 0x43dee0, not written yet).
+// GLOBAL: LEGORACERS2 0x56cdb8
+sGeneralMobileDesc g_unk0x56cdb8;

@@ -1,6 +1,7 @@
 #include "bonusarctic.h"
 
 #include "bonuspickup.h"
+#include "voiceplayer.h"
 #include "maths.h"
 #include "model.h"
 #include "worldproperties.h"

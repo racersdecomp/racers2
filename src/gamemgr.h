@@ -14,6 +14,9 @@
 #include "localisation.h"
 #include "overlay.h"
 #include "impactsounds.h"
+#include "voiceplayer.h"   // cVoicePlayer (0x98), cUnk0x55448c (0x94)
+#include "screenprinter.h" // cScreenPrinter (0x9bdc)
+#include "unk4337b0.h"     // cUnk0x4338c0 (0xd4)
 
 // Unit 0x406dd0 - 0x40a870: the "Game Manager" object (g_unk0x5543f8, a cObject built at 0x406fa0)
 // and the helpers that set up and tear down a race. This header holds only the parts of the
@@ -133,26 +136,7 @@ public:
 	char m_unk0x5c[0xc4 - 0x5c];
 };
 
-// The "Text Box Manager" (0x5c bytes, ctor 0x438e50).
-// SIZE 0x5c
-class cGmObj0x94 : public cObject {
-public:
-	cGmObj0x94(sObjectDescHeader* p_desc); // 0x438e50
-	void FUN_00439030();
 
-	char m_unk0x58[0x5c - 0x58];
-};
-
-// The "NPC Text Manager" (0x70 bytes, ctor 0x45f9e0).
-// SIZE 0x70
-class cGmObj0x98 : public cObject {
-public:
-	cGmObj0x98(sObjectDescHeader* p_desc); // 0x45f9e0
-	void FUN_004603e0(int p_a);
-	void FUN_00460190(int p_a);
-
-	char m_unk0x58[0x70 - 0x58];
-};
 
 // The "Bodypart Manager" (0x49c bytes, vtable 0x52f584; its constructor is inline in 0x407250 and
 // copies eight file names). Slot 20 is FUN_00407f30.
@@ -244,15 +228,6 @@ public:
 	char m_unk0x00[0x3c74];
 };
 
-// The "ScreenPrinter" (0x68 bytes, ctor 0x45f770).
-// SIZE 0x68
-class cGmObj0x9bdc : public cObject {
-public:
-	cGmObj0x9bdc(sObjectDescHeader* p_desc); // 0x45f770
-	void FUN_0045f8d0();
-
-	char m_unk0x58[0x68 - 0x58];
-};
 
 // The "Pause Detector": cUnk0x52f63c's constructor, then its own vtable (0x52f5ec).
 // SIZE 0x58
@@ -321,19 +296,6 @@ cGmPlayer* FUN_004487b0(int p_index);
 cGmObj0xbc* FUN_00496760(int p_level);
 int FUN_0042af30();
 
-// The object at g_unk0x5544cc: a loading progress display.
-// SIZE 0x98
-class cGmObj0x5544cc {
-public:
-	cGmObj0x5544cc(); // 0x4338c0
-	void FUN_004339a0();
-	void FUN_004338f0(int p_a);
-	void FUN_004339e0(int p_a);
-	// 0x502a10 (store a value; folded with cVizBatch::FUN_00502a10, vizshapes.h, which is annotated).
-	void FUN_00502a10(float p_a);
-
-	char m_unk0x00[0x98];
-};
 
 
 // The movie player returned by FUN_0049a390: slot 0 plays a file.
