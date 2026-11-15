@@ -1102,12 +1102,6 @@ void cModel::FUN_004c6e80(cFile* p_file, int p_tag, unsigned int p_size)
 {
 }
 
-// STUB: LEGORACERS2 0x4d1d90
-float cUnk0x4d1d90::FUN_004d1d90(sVec3* p_position, float p_t, float* p_unused)
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x4da020
 void cTexture::FUN_004da020()
 {

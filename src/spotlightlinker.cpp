@@ -23,7 +23,7 @@ void cSpotLightLinker::FUN_004a2f10()
 	else {
 		m_unk0x74 = (cSpotLight*) FUN_004a37f0(&m_unk0x58, 1, 0);
 		m_unk0x70 = (cUnk0x4d1d90*) m_parent;
-		float length = m_unk0x70->m_unk0x68;
+		float length = m_unk0x70->m_length;
 		m_unk0x78 = length;
 		m_unk0x80 = length * m_unk0x84 * 0.01f;
 	}
@@ -52,7 +52,7 @@ void cSpotLightLinker::FUN_00501c70(cUnk0x4d1d90* p_curve, cSpotLight* p_light, 
 	}
 
 	sVec3 position;
-	float unused;
+	int unused;
 	p_curve->FUN_004d1d90(&position, t, &unused);
 	m_unk0x80 = t;
 
