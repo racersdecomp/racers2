@@ -41,7 +41,7 @@ void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_
 
 	random = FUN_004b99b0();
 	float r = random->m_float1.FUN_inline_Next() - 1.0f;
-	m_unk0x7c0 = ((r + r + 1.0f) * g_pi) / (float) m_desc->m_numPoints;
+	m_unk0x7c0 = ((r + r + 1.0f) * 3.1415927f) / (float) m_desc->m_numPoints;
 
 	cLightningRenderer* renderer;
 	sModelMesh* mesh = new sModelMesh;
@@ -330,10 +330,10 @@ void cLightningBolt::FUN_004fd400()
 	if (m_unk0x7c4 == 0) {
 		float width = m_desc->m_unk0x54;
 		cLightningVertexBuffer* vertices = (cLightningVertexBuffer*) m_unk0x7c8->m_unk0x0c;
-		width = m_desc->m_unk0x54;
 		m_unk0x790.m_x = width * m_unk0x790.m_x;
 		m_unk0x790.m_y = width * m_unk0x790.m_y;
 		m_unk0x790.m_z = width * m_unk0x790.m_z;
+		width = m_desc->m_unk0x54;
 		m_unk0x79c.m_x = width * m_unk0x79c.m_x;
 		m_unk0x79c.m_y = width * m_unk0x79c.m_y;
 		m_unk0x79c.m_z = width * m_unk0x79c.m_z;

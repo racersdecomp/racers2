@@ -129,7 +129,7 @@ struct sGfRace {
 // g_unk0x53e3bc: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); sGfSettings is a view.
 // g_unk0x53e3c0: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); sGfRace is a view.
 
-// One player record of the race set-up: 0x344 bytes, from 0x54 in sGfRace.
+// One player record of the race set-up: 0x344 bytes, from 0x4c in sGfRace (= sGamePlayerSlot, terrain.h).
 struct sGfCarData {
 	unsigned int m_d[0xbd];
 };
@@ -140,22 +140,22 @@ struct sGfTable570e08 {
 	int m_d[10];
 };
 struct sGfPlayer {
-	int m_unk0x00;          // 0x00: kind of opponent (1..6)
-	int m_type;             // 0x04: 1 = human, 2 = computer, 4 = copy of another player
-	int m_unk0x08;
-	int m_unk0x0c;          // 0x0c: finishing order slot
-	int m_unk0x10;          // 0x10: for type 4, the player to copy
-	int m_unk0x14;
-	sGfCarData m_car;       // 0x18
-	int m_unk0x30c[3];
-	sGfTable570e08* m_unk0x318; // 0x318
-	sGfColor m_color;       // 0x31c
-	float m_unk0x32c[4];    // 0x32c
-	char m_unk0x33c[8];
+	int m_unk0x00[2];
+	int m_unk0x08;          // 0x08: kind of opponent (1..6)
+	int m_type;             // 0x0c: 1 = human, 2 = computer, 4 = copy of another player
+	int m_unk0x10;
+	int m_unk0x14;          // 0x14: finishing order slot
+	int m_unk0x18;          // 0x18: for type 4, the player to copy
+	int m_unk0x1c;
+	sGfCarData m_car;       // 0x20
+	int m_unk0x314[3];
+	sGfTable570e08* m_unk0x320; // 0x320
+	sGfColor m_color;       // 0x324
+	float m_unk0x334[4];    // 0x334
 };
 inline sGfPlayer* GfPlayer(int p_index)
 {
-	return (sGfPlayer*) ((char*) ((sGfRace*) g_unk0x53e3c0) + 0x54 + p_index * sizeof(sGfPlayer));
+	return (sGfPlayer*) ((char*) ((sGfRace*) g_unk0x53e3c0) + 0x4c + p_index * sizeof(sGfPlayer));
 }
 
 // The character table at 0x543734 (name, model, ...) and the model choice tables.

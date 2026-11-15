@@ -254,7 +254,7 @@ int cFireWork::VTable0x04()
 		if (burst) {
 			unsigned int colour = m_colour;
 			float step2 = (g_pi + g_pi) * 0.0625f;
-			float step1 = g_pi * 0.0625f;
+			float step1 = 3.1415927f * 0.0625f;
 			for (int i = 0; i < 16; i++) {
 				float angle1 = i * step1;
 				float s1 = (float) sin(angle1);

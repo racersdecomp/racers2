@@ -116,22 +116,21 @@ void cVoicePlayer::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, 
 
 	switch (p_kind) {
 	case 0:
-		a.m_x = 0.2f;
-		a.m_y = 0.2f;
-		b.m_x = 0.6f;
-		b.m_y = 0.0f;
+		a = sVec2(0.2f, 0.2f);
+		b = sVec2(0.6f, 0.0f);
 		textId = 0x35;
 		break;
 	case 1:
+		textId = 0x34;
+		goto position;
 	case 4:
-		if (p_kind == 1) {
-			textId = 0x34;
+		textId = 0x8a;
+	position:
+		{
+			cHudPositions* list = &g_unk0x554480->m_positions;
+			a = *(sVec2*) list->FUN_0042dd40(10);
+			b = *(sVec2*) list->FUN_0042dd40(11);
 		}
-		else {
-			textId = 0x8a;
-		}
-		a = *(sVec2*) g_unk0x554480->m_positions.FUN_0042dd40(10);
-		b = *(sVec2*) g_unk0x554480->m_positions.FUN_0042dd40(11);
 		break;
 	case 2:
 		switch (*(int*) g_unk0x554470->m_unk0x70) {
@@ -156,10 +155,8 @@ void cVoicePlayer::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, 
 		default:
 			return;
 		}
-		a.m_x = 0.45f;
-		a.m_y = 0.8f;
-		b.m_x = 0.5f;
-		b.m_y = 0.0f;
+		a = sVec2(0.45f, 0.8f);
+		b = sVec2(0.5f, 0.0f);
 		flag = 1;
 		break;
 	case 3:
@@ -221,10 +218,8 @@ void cVoicePlayer::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, 
 		default:
 			return;
 		}
-		a.m_x = g_unk0x532618;
-		a.m_y = g_unk0x53261c;
-		b.m_x = g_unk0x532620;
-		b.m_y = g_unk0x532624;
+		a = sVec2(g_unk0x532618, g_unk0x53261c);
+		b = sVec2(g_unk0x532620, g_unk0x532624);
 		flag = 1;
 		break;
 	default:

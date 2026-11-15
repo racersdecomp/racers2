@@ -135,7 +135,7 @@ int FUN_00501e70(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 // FUNCTION: LEGORACERS2 0x502000
 int FUN_00502000(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_indices, int* p_indexCount)
 {
-	float angle = g_unk0x52f2f0;
+	float angle = 0.0f;
 	*p_indexCount = 0;
 	*p_vertexCount = 0;
 	do {
@@ -183,7 +183,7 @@ int FUN_00502180(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 {
 	int ring;
 	int segment;
-	float segmentStep = (g_pi + g_pi) * 0.0625f;
+	float segmentStep = (3.1415927f + g_pi) * 0.0625f;
 	float ringStep = g_pi * 0.125f;
 	*p_indexCount = 0;
 	*p_vertexCount = 0;
@@ -248,7 +248,7 @@ int FUN_00502340(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 		coneVertices[i].m_x = coneVertices[i].m_x * 0.05f;
 		coneVertices[i].m_y = coneVertices[i].m_y * 0.2f;
 		coneVertices[i].m_z = coneVertices[i].m_z * 0.05f;
-		coneVertices[i].m_y = coneVertices[i].m_y + g_unk0x52f3f8;
+		coneVertices[i].m_y = coneVertices[i].m_y + 0.8f;
 		p_vertices[*p_vertexCount].m_x = coneVertices[i].m_x;
 		p_vertices[*p_vertexCount].m_z = coneVertices[i].m_z;
 		p_vertices[*p_vertexCount].m_y = coneVertices[i].m_y;
@@ -301,7 +301,7 @@ int FUN_00502550(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 		last = *p_vertexCount;
 		vertex->m_z = (float) sin(angle);
 		p_vertices[*p_vertexCount + 0x10] = p_vertices[*p_vertexCount];
-		p_vertices[*p_vertexCount + 0x10].m_y = p_vertices[*p_vertexCount + 0x10].m_y + g_unk0x52f2d0;
+		p_vertices[*p_vertexCount + 0x10].m_y = p_vertices[*p_vertexCount + 0x10].m_y + 1.0f;
 		(*p_vertexCount)++;
 		angle = g_pi * 0.125f + angle;
 	} while (*p_vertexCount < 0x10);

@@ -520,7 +520,7 @@ void cTBWeapon::FUN_0048f850(float p_radius, int p_mode)
 
 	// Wobble: every vertex is moved along its normal by an amount from a table of 8 steps
 	// rotated by the wave phase.
-	float shrink = p_radius * g_u23_0x530b9c;
+	float shrink = p_radius * 0.0625f;
 	float step = shrink * g_unk0x533f44;
 	int phase = m_wavePhase;
 	int row = 0;

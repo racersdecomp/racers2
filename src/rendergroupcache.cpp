@@ -732,7 +732,7 @@ void __stdcall FUN_004be8d0(sModelMesh** p_out, short p_material, short p_textur
 		float fsegments = (float) segments;
 		float azimuthStep = (g_pi + g_pi) / fsegments;
 		float frings = (float) (int) rings;
-		float ringStep = g_pi / frings;
+		float ringStep = 3.1415927f / frings;
 		vertices->VTable0x4c(0);
 		for (int ring = 0; ring <= (int) rings; ring++) {
 			float angle = (float) ring * ringStep;

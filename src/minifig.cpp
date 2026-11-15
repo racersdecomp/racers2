@@ -1007,7 +1007,7 @@ void cMiniFig::FUN_00450720(float p_time)
 			m_unk0x12c = p_time + p_time + m_unk0x12c;
 			if (speed == 0.25f) {
 				if (g_unk0x531b34 < m_unk0x12c) {
-					m_unk0x12c = g_unk0x531b34;
+					m_unk0x12c = 3.0f;
 				}
 			}
 			else if (g_unk0x531b38 < m_unk0x12c) {
@@ -1190,12 +1190,55 @@ void cMiniFig::FUN_00451290()
 	m_unk0x188 = -1;
 }
 
+struct sShCol {
+	float m_r;
+	float m_g;
+	float m_b;
+	float m_a;
+	sShCol()
+	{
+		m_r = 0.0f;
+		m_g = 0.0f;
+		m_b = 0.0f;
+		m_a = 0.0f;
+	}
+};
+
+struct sShMat {
+	sShCol m_diffuse;
+	sShCol m_ambient;
+	sShCol m_specular;
+	sShCol m_emissive;
+	float m_power;
+	float m_unk0x44;
+	int m_unk0x48;
+	char m_name[8];
+	void* m_cb;
+	sShMat()
+	{
+		m_power = 0.0f;
+		m_unk0x44 = 0.0f;
+		m_unk0x48 = 0;
+		m_name[0] = 0;
+		m_cb = 0;
+	}
+	void FUN_004c04e0(const char* p_name) { ((sAIShieldName*) this)->FUN_004c04e0(p_name); }
+};
+
 // FUNCTION: LEGORACERS2 0x4512a0
 void cMiniFig::FUN_004512a0()
 {
-	sMiniFigShieldDesc desc;
+	sShMat desc;
+	sShCol c;
+	c.m_r = 1.0f;
+	c.m_g = 1.0f;
+	c.m_b = 1.0f;
+	c.m_a = 1.0f;
+	desc.m_emissive = c;
+	desc.m_unk0x44 = 0.5f;
+	desc.m_unk0x48 = 1;
 	desc.FUN_004c04e0("SHIELD");
-	m_unk0x17c = g_renderer->FUN_004c0770(&desc, 1);
+	m_unk0x17c = g_renderer->FUN_004c0770((sMiniFigShieldDesc*) &desc, 1);
 	m_unk0x178 = g_renderer->FUN_004c0b70("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
 	m_unk0x170 = 0.0f;
 	m_unk0x174 = 0.0f;

@@ -232,8 +232,8 @@ int cGoldenBrick::VTable0x18(float p_time)
 
 			sUnk0x67a318Node* node = *slot;
 			if (node) {
-				float phi = FUN_004b99b0()->m_float1.FUN_0043bcb0() * (g_pi * 2.0f);
-				float theta = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * (g_pi * 2.0f);
+				float phi = FUN_004b99b0()->m_float1.FUN_0043bcb0() * (3.1415927f * 2.0f);
+				float theta = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * (3.1415927f * 2.0f);
 				float sinTheta = (float) sin(theta);
 
 				sVec3 offset;
