@@ -443,8 +443,8 @@ sGeneralMobileDesc g_unk0x56cdb8;
 // ---- w/g15 (gameprogress.cpp, cineslot.cpp, cinespline.cpp) ----
 // GLOBAL: LEGORACERS2 0x53eb08
 const char* g_progressMovies[5] = {
-	"Game Data\Movies\test2.mpg", "Game Data\Movies\ARCTIC.mpg", "Game Data\Movies\DINO.mpg",
-	"Game Data\Movies\MARS.mpg", "Game Data\Movies\XALAX.mpg"
+	"Game Data\\Movies\\test2.mpg", "Game Data\\Movies\\ARCTIC.mpg", "Game Data\\Movies\\DINO.mpg",
+	"Game Data\\Movies\\MARS.mpg", "Game Data\\Movies\\XALAX.mpg"
 };
 
 // STUB: LEGORACERS2 0x43c190

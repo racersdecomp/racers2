@@ -124,7 +124,7 @@ void FUN_004bb210()
 	do {
 		char name[0x20];
 		strcpy(path, g_unk0x679ef8.m_name);
-		sprintf(name, "\Photo%03d.bmp", number++);
+		sprintf(name, "\\Photo%03d.bmp", number++);
 		strcat(path, name);
 
 		if (!cFile::FUN_004a2300(path)) {
