@@ -1,0 +1,252 @@
+#include "backdrop.h"
+#include "frontend.h"
+
+#include "gamemanager.h"
+#include "gameview.h"
+#include "inputstate.h"
+#include "mousecursor.h"
+
+// 0x4267a0 (jmp thunk) / 0x4267b0: dynamic initialiser of this unit's g_twoPi (0x561a34), from
+// maths.h. Not annotated.
+
+// Duration of the fade, in seconds.
+// GLOBAL: LEGORACERS2 0x5304bc
+const float g_backdropFadeTime = 0.5f;
+
+// FUNCTION: LEGORACERS2 0x4267c0
+cBackdrop::cBackdrop()
+{
+	for (int i = 0; i < 8; i++) {
+		m_sprites[i] = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4267e0
+void cBackdrop::FUN_004267e0()
+{
+	m_mode = 0;
+	m_fading = 0;
+	m_current = -1;
+	m_target = -1;
+	m_previous = -1;
+	m_created = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x426800
+void cBackdrop::FUN_00426800()
+{
+	if (m_created) {
+		g_unk0x554488->FUN_00436f20();
+		m_created = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x426820
+void cBackdrop::FUN_00426820(float p_dt)
+{
+	if (m_mode != 0 && m_created != 0) {
+		if (m_mode == 2) {
+			m_target = FUN_00426c00();
+		}
+		sUnk0x554488* table = g_unk0x554488;
+		if (m_target != m_current) {
+			m_previous = m_current;
+			m_current = m_target;
+			m_fading = 1;
+			m_timer = g_backdropFadeTime;
+		}
+		m_timer = m_timer - p_dt;
+		if (m_fading == 1) {
+			if (m_timer <= 0.0f) {
+				m_timer = 0.0f;
+				m_fading = 0;
+			}
+			if (m_previous != -1) {
+				if (g_backdropFadeTime >= m_timer) {
+					p_dt = (1.0f / g_backdropFadeTime) * m_timer;
+				}
+				else {
+					p_dt = 1.0f;
+				}
+				p_dt = p_dt * 255.0f;
+				int alpha = FUN_inline_FloatToInt(p_dt);
+				int* entry = &table->m_unk0x00 + 1 + (m_previous * 4 + 0xe9) * 5;
+				sOverlaySprite** sprite = &m_sprites[4];
+				for (int i = 4; i != 0; i--) {
+					*(sSpriteTexEntry*) &(*sprite)->m_desc.m_texture = *(sSpriteTexEntry*) entry;
+					(*sprite)->FUN_004b3050(alpha);
+					(*sprite)->FUN_004b2e20(1);
+					entry += 5;
+					sprite++;
+				}
+			}
+			else {
+				for (int i = 4; i < 8; i++) {
+					m_sprites[i]->FUN_004b2e20(0);
+				}
+			}
+			if (m_current != -1) {
+				if (0.0f <= m_timer) {
+					p_dt = (g_backdropFadeTime - m_timer) * (1.0f / g_backdropFadeTime);
+				}
+				else {
+					p_dt = 1.0f;
+				}
+				p_dt = p_dt * 255.0f;
+				int alpha = FUN_inline_FloatToInt(p_dt);
+				int* entry = &table->m_unk0x00 + 1 + (m_current * 4 + 0xe9) * 5;
+				sOverlaySprite** sprite = &m_sprites[0];
+				for (int i = 4; i != 0; i--) {
+					*(sSpriteTexEntry*) &(*sprite)->m_desc.m_texture = *(sSpriteTexEntry*) entry;
+					(*sprite)->FUN_004b3050(alpha);
+					(*sprite)->FUN_004b2e20(1);
+					entry += 5;
+					sprite++;
+				}
+			}
+			else {
+				for (int i = 0; i < 4; i++) {
+					m_sprites[i]->FUN_004b2e20(0);
+				}
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x426a30
+void cBackdrop::FUN_00426a30()
+{
+	if (m_created == 0) {
+		m_created = 1;
+		g_unk0x554488->FUN_00436e10();
+		sSpriteDescPod desc;
+		*(sVec2*) &desc.m_rect[1] = sVec2(0.5f, 0.5f);
+		desc.m_unk0x44 = 7;
+		for (int i = 0; i < 8; i++) {
+			m_sprites[i] = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+			m_sprites[i]->FUN_004b2e20(0);
+			sPoint2 pos;
+			pos.m_x = 0.5f;
+			if ((i & 1) == 0) {
+				pos.m_x = 0.0f;
+			}
+			pos.m_y = 0.5f;
+			if ((i & 2) == 0) {
+				pos.m_y = 0.0f;
+			}
+			m_sprites[i]->FUN_004b2e40((sVec2*) &pos);
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x426b60
+void cBackdrop::FUN_00426b60()
+{
+	if (m_created) {
+		for (int i = 7; i >= 0; i--) {
+			if (m_sprites[i]) {
+				m_sprites[i]->FUN_004b2e00();
+				m_sprites[i] = 0;
+			}
+		}
+		m_created = 0;
+		g_unk0x554488->FUN_00436f20();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x426bb0
+void cBackdrop::FUN_00426bb0(int p_mode)
+{
+	m_mode = p_mode;
+	if (!p_mode) {
+		FUN_00426bd0();
+		m_fading = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x426bd0
+void cBackdrop::FUN_00426bd0()
+{
+	for (int i = 0; i < 8; i++) {
+		if (m_sprites[i]) {
+			m_sprites[i]->FUN_004b2e20(0);
+		}
+	}
+	m_current = -1;
+}
+
+// FUNCTION: LEGORACERS2 0x426c00
+int cBackdrop::FUN_00426c00()
+{
+	sGameState* settings = g_unk0x53e3c0;
+	int state = g_unk0x5544a8->m_target;
+	if (settings->m_unk0x00 == 1 && state != 1) {
+		return 1;
+	}
+	if (settings->m_unk0x04 != 0) {
+		return 1;
+	}
+	switch (state) {
+	case 1:
+	case 2:
+		return 0;
+	case 3:
+		return 1;
+	case 4:
+		return 2;
+	case 5:
+	case 6:
+	case 7:
+	case 8:
+	case 9:
+	case 10:
+	case 11:
+	case 12:
+	case 13:
+	case 14:
+	case 15:
+	case 16:
+	case 17:
+	case 18:
+		return 3;
+	case 19:
+	case 20:
+	case 21:
+	case 22:
+	case 23:
+		return 1;
+	case 24:
+		return 2;
+	case 25:
+	case 26:
+		return 0;
+	case 27:
+	case 28:
+	case 29:
+	case 30:
+	case 31:
+	case 32:
+	case 33:
+	case 34:
+		switch (settings->m_unk0x08) {
+		case -1:
+			return 2;
+		case 0:
+			return 0;
+		case 2:
+			return 0;
+		case 3:
+			return 3;
+		case 4:
+			return 3;
+		case 5:
+			return 2;
+		}
+		return -1;
+	case 42:
+	case 43:
+	case 44:
+		return 3;
+	}
+	return -1;
+}

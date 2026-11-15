@@ -60,7 +60,7 @@ void cCharBuilder::FUN_00464700()
 {
 	m_unk0x00 = -1;
 	cUnk0x554490* g = g_unk0x554490;
-	if (!g->m_unk0x5c) {
+	if (!g->m_id) {
 		g->FUN_00460050(0);
 	}
 	m_unk0x0c.FUN_004608d0();
@@ -115,7 +115,7 @@ void cCharBuilder::FUN_00464840()
 			b++;
 		} while (i < g_unk0x5454f8);
 	}
-	m_unk0x410.FUN_00461260(m_unk0x08);
+	m_unk0x410.FUN_00461260((sFont*) m_unk0x08);
 	m_unk0x410.FUN_00460cd0();
 }
 
@@ -311,8 +311,7 @@ void cCharBuilder::FUN_004653b0(sUnk0x4653b0Msg* p_msg)
 	}
 }
 
-// GLOBAL: LEGORACERS2 0x5326c4
-static const float k_unk0x5326c4 = 0.4f;
+extern const float c_unk0x5326c4; // 0x5326c4 (0.4), defined in scrollingmenu.cpp
 
 // FUNCTION: LEGORACERS2 0x465240
 int cCharBuilder::FUN_00465240(sUnk0x4653b0Msg* p_msg)
@@ -322,22 +321,22 @@ int cCharBuilder::FUN_00465240(sUnk0x4653b0Msg* p_msg)
 	case 0:
 		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_00450300("CB_HEAD", 1.0f, 0);
 		m_unk0x410.FUN_004618d0(-1);
-		FUN_00465210(4, *(int*) &k_unk0x5326c4);
+		FUN_00465210(4, *(int*) &c_unk0x5326c4);
 		break;
 	case 1:
 		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_00450300("CB_HAT", 1.0f, 0);
 		m_unk0x410.FUN_004618d0(-1);
-		FUN_00465210(4, *(int*) &k_unk0x5326c4);
+		FUN_00465210(4, *(int*) &c_unk0x5326c4);
 		break;
 	case 2:
 		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_00450300("CB_TORSO", 1.0f, 0);
 		m_unk0x410.FUN_004618d0(-1);
-		FUN_00465210(4, *(int*) &k_unk0x5326c4);
+		FUN_00465210(4, *(int*) &c_unk0x5326c4);
 		break;
 	case 3:
 		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_00450300("CB_LEGS", 0.66f, 0);
 		m_unk0x410.FUN_004618d0(-1);
-		FUN_00465210(4, *(int*) &k_unk0x5326c4);
+		FUN_00465210(4, *(int*) &c_unk0x5326c4);
 		break;
 	case 4:
 		switch (p_msg->m_value) {
@@ -349,7 +348,7 @@ int cCharBuilder::FUN_00465240(sUnk0x4653b0Msg* p_msg)
 		case 1:
 			result = 2;
 			m_unk0x410.FUN_004618d0(-1);
-			FUN_00465210(4, *(int*) &k_unk0x5326c4);
+			FUN_00465210(4, *(int*) &c_unk0x5326c4);
 			m_unk0x410.FUN_00461b80(4, 0, 0);
 			m_unk0x00 = 0;
 			goto done;

@@ -1,3 +1,4 @@
+#include "cheatinput.h"
 #include "worldrain.h"
 
 #include "d3dbuffer.h"
@@ -602,7 +603,7 @@ void cRain::VTable0x0c(int p_a)
 		side.m_y = 0.0f;
 		side.m_z = 1.0f;
 	}
-	if (g_unk0x554470->m_unk0x17c->m_unk0x178 & 0x400) {
+	if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
 		side.m_x = 0.0f;
 		side.m_y = -1.0f;
 		side.m_z = 0.0f;

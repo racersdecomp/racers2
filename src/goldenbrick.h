@@ -1,6 +1,7 @@
 #ifndef GOLDENBRICK_H
 #define GOLDENBRICK_H
 
+#include "gmglobals.h"
 #include "collisiongrid.h"
 #include "effectsmanager.h"
 #include "generalstatic.h"
@@ -100,16 +101,8 @@ public:
 
 extern cGoldenBrickFactory g_goldenBrickFactory; // 0x56cbd0
 
-// The save game (g_unk0x554484 / g_saveGame at 0x554484). The real class is in gameprogress.h
-// (worktree g15, cSaveGame); this partial declaration is what this unit needs. At integration remove
-// it and the two stubs in stubs_u11.cpp, and change cSaveTracked in gameprogress.h to cGoldenBrick.
-class cSaveGame {
-public:
-	int FUN_004111b0(cGoldenBrick* p_brick); // 0x4111b0: register; returns 1 when the brick has not been collected yet
-	void FUN_00411230(cGoldenBrick* p_brick); // 0x411230: unregister
-};
+// The save game (g_unk0x554484) is gameprogress.h cSaveGame; it sees the brick as a cSaveTracked.
 class cUnk0x554484;
-extern cUnk0x554484* g_unk0x554484;
 
 extern float g_unk0x579128; // 0x579128 (frame rate related; the dust sprite lifetime is 50 * this frames)
 

@@ -5,6 +5,7 @@
 // Virtual functions of placeholder classes are left unannotated: they are only reached through
 // vtables, and many of the original slots point at shared trivial functions (0x4038d0 ...).
 
+#include "gmglobals.h"
 #include "anmcache.h"
 #include "app.h"
 #include "bonusgame.h"
@@ -280,19 +281,10 @@ cObjectFactory* g_unk0x54ba5c;
 cObjectFactory* g_unk0x54ba8c;
 
 // GLOBAL: LEGORACERS2 0x553888
-char g_unk0x553888[0x80];
+char g_unk0x553888[0x40];
 
-// GLOBAL: LEGORACERS2 0x5543f8
-cUnk0x5543f8 g_unk0x5543f8;
 
-// GLOBAL: LEGORACERS2 0x55447c
-cUnk0x55447c* g_unk0x55447c;
 
-// GLOBAL: LEGORACERS2 0x554494
-cUnk0x554494* g_unk0x554494;
-
-// GLOBAL: LEGORACERS2 0x55449c
-cUnk0x55449c* g_unk0x55449c;
 
 // GLOBAL: LEGORACERS2 0x58b140
 cUnk0x58b140 g_unk0x58b140;
@@ -338,17 +330,10 @@ int g_unk0x679fe0;
 IDirect3DDevice8* g_unk0x58b8f0;
 
 // Bonus games / chat box (sg7). Provisional.
-// GLOBAL: LEGORACERS2 0x53e3c0
-sGameState* g_unk0x53e3c0;
 
-// GLOBAL: LEGORACERS2 0x554490
-cUnk0x554490* g_unk0x554490;
 
-// GLOBAL: LEGORACERS2 0x5544b0
-sUnk0x5544b0* g_unk0x5544b0;
 
-// GLOBAL: LEGORACERS2 0x5544b4
-cBonusGame* g_unk0x5544b4;
+
 
 // Description of the bonus pickup's child model (dynamic initialiser 0x495b90 / 0x495ba0, not
 // decompiled).
@@ -356,18 +341,9 @@ cBonusGame* g_unk0x5544b4;
 sGeneralMobileDesc g_unk0x5780e0;
 
 // Start lights (g16). Provisional.
-// GLOBAL: LEGORACERS2 0x554474
-sUnk0x554474* g_unk0x554474;
 
-// GLOBAL: LEGORACERS2 0x554484
-cUnk0x554484* g_unk0x554484;
 
 // Cinematics / the pits (sg5). Provisional.
-// GLOBAL: LEGORACERS2 0x5544dc
-int g_unk0x5544dc[16];
-
-// GLOBAL: LEGORACERS2 0x56fa28
-sCineEntry g_unk0x56fa28;
 
 // GLOBAL: LEGORACERS2 0x56fb34
 cCineController* g_unk0x56fb34;
@@ -444,41 +420,8 @@ void cUniqueBricks::FUN_00404e00()
 {
 }
 
-// STUB: LEGORACERS2 0x4086e0
-void cUnk0x5543f8::FUN_004086e0()
-{
-}
-
 // STUB: LEGORACERS2 0x409190
 sVec2::sVec2()
-{
-}
-
-// STUB: LEGORACERS2 0x411c80
-int cUnk0x554484::FUN_00411c80(int p_a)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x431ef0
-float sVec3::FUN_00431ef0(const sVec3& p_other) const
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x434150
-float cUnk0x679f88::FUN_00434150()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x43a410
-void cUnk0x55447c::FUN_0043a410(cFoyerHotSpot* p_spot)
-{
-}
-
-// STUB: LEGORACERS2 0x43a420
-void cUnk0x55447c::FUN_0043a420(cFoyerHotSpot* p_spot)
 {
 }
 
@@ -508,42 +451,6 @@ int cUnk0x554494::FUN_0044dcf0(const char* p_name, int* p_result)
 int cUnk0x554494::FUN_0044dec0(const char* p_name)
 {
 	return 0;
-}
-
-// STUB: LEGORACERS2 0x45c660
-sCineEntry::sCineEntry()
-{
-}
-
-// STUB: LEGORACERS2 0x45c6b0
-sCineSlot::sCineSlot()
-{
-}
-
-// STUB: LEGORACERS2 0x45ca30
-void sCineSlot::FUN_0045ca30()
-{
-}
-
-// STUB: LEGORACERS2 0x45cab0
-int sCineSlot::FUN_0045cab0(int p_arg)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x45dc40
-void cUnk0x45dc40::FUN_0045dc40(cObject* p_spline)
-{
-}
-
-// STUB: LEGORACERS2 0x45feb0
-void cUnk0x554490::FUN_0045feb0(int p_a, const sName24& p_name, float p_time, int p_b)
-{
-}
-
-// STUB: LEGORACERS2 0x460050
-void cUnk0x554490::FUN_00460050(int p_a)
-{
 }
 
 // STUB: LEGORACERS2 0x4731f0
@@ -658,11 +565,6 @@ cUnk0x47b230::cUnk0x47b230()
 
 // STUB: LEGORACERS2 0x47b260
 void cUnk0x47b230::FUN_0047b260()
-{
-}
-
-// STUB: LEGORACERS2 0x4917c0
-void cUnk0x5544a4::FUN_004917c0(cObject* p_object)
 {
 }
 
@@ -1099,14 +1001,6 @@ cUnk0x67a090::~cUnk0x67a090()
 }
 
 // cMobileBody's virtual functions that are not inline (placeholders, unannotated).
-int cMobileBody::VTable0x00(int p_a)
-{
-	return 0;
-}
-int cMobileBody::VTable0x04()
-{
-	return 0;
-}
 int cMobileBody::VTable0x08()
 {
 	return 0;
@@ -1129,8 +1023,6 @@ int cMobileBody::VTable0x34(sContact* p_contact)
 	return 0;
 }
 void cMobileBody::VTable0x38(int p_a) {}
-void cMobileBody::VTable0x44(sVec3* p_pos, sQuat* p_rot) {}
-void cMobileBody::VTable0x4c() {}
 
 // 0x409190 (the shared empty constructor) is annotated as sVec2::sVec2.
 sVec3C::sVec3C() {}

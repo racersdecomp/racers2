@@ -65,15 +65,15 @@ cHudIconSelect::cHudIconSelect()
 }
 
 // FUNCTION: LEGORACERS2 0x42c4b0
-void cHudIconSelect::FUN_004038d0()
+void cHudIconSelect::VTable0x08()
 {
 	if (m_cameraHandle != -1) {
-		g_unk0x554470->FUN_00429130(&m_camera, m_cameraHandle);
+		g_unk0x554470->FUN_00429130((cObject**) &m_camera, m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 
 	if (m_spriteHandle != -1) {
-		g_unk0x554470->FUN_004291e0(&m_sprite, m_spriteHandle);
+		g_unk0x554470->FUN_004291e0((cObject**) &m_sprite, m_spriteHandle);
 		m_spriteHandle = -1;
 	}
 
@@ -84,13 +84,13 @@ void cHudIconSelect::FUN_004038d0()
 void cHudIconSelect::FUN_0042c510(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
 {
 	FUN_00419740();
-	m_unk0x10 = p_id;
-	m_unk0x14 = p_wrap;
+	m_id = p_id;
+	m_wrap = p_wrap;
 	m_unk0x48 = p_flag;
 	m_count = 0;
 	m_current = 0;
-	m_spriteHandle = g_unk0x554470->FUN_00429180(&m_sprite);
-	m_cameraHandle = g_unk0x554470->FUN_004290b0(&m_camera);
+	m_spriteHandle = g_unk0x554470->FUN_00429180((cObject**) &m_sprite);
+	m_cameraHandle = g_unk0x554470->FUN_004290b0((cObject**) &m_camera);
 	m_size = g_unk0x56ba58;
 	m_size *= p_scale;
 	float h = m_size.m_y * 0.5f;
@@ -104,14 +104,14 @@ void cHudIconSelect::FUN_0042c510(int p_id, sHudVec2* p_pos, float p_scale, int 
 	m_sprite->FUN_0044f6e0(6);
 	m_sprite->m_unk0x64->m_unk0x58.VTable0x20(&g_unk0x56ba60);
 	if (!m_unk0x48) {
-		FUN_00419a30();
-		sHudVec2 v = m_min;
-		v += m_max;
+		VTable0x00();
+		sHudVec2 v = HudMin();
+		v += HudMax();
 		v *= 0.5f;
-		FUN_00419780(&v, v.m_x - m_min.m_x, -1, 1.0f);
+		FUN_00419780((const sVec2*) &v, v.m_x - HudMin().m_x, -1, 1.0f);
 	}
 
-	FUN_00419a30();
+	VTable0x00();
 }
 
 // FUNCTION: LEGORACERS2 0x42c670
@@ -129,7 +129,7 @@ void cHudIconSelect::FUN_0042c6b0(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x42c6d0
-int cHudIconSelect::FUN_004038f0(int* p_out, int p_a)
+int cHudIconSelect::VTable0x10(int* p_out, sInputDeviceRecord* p_a)
 {
 	*p_out = -1;
 	if (!m_unk0x48) {
@@ -142,7 +142,7 @@ int cHudIconSelect::FUN_004038f0(int* p_out, int p_a)
 				m_current = cur + step;
 				cur = m_current;
 				if (cur < 0) {
-					if (m_unk0x14) {
+					if (m_wrap) {
 						cur = m_count - 1;
 						m_current = cur;
 					}
@@ -153,7 +153,7 @@ int cHudIconSelect::FUN_004038f0(int* p_out, int p_a)
 				else {
 					int last = m_count - 1;
 					if (cur > last) {
-						cur = m_unk0x14 ? 0 : last;
+						cur = m_wrap ? 0 : last;
 						m_current = cur;
 					}
 				}
@@ -172,20 +172,20 @@ int cHudIconSelect::FUN_004038f0(int* p_out, int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x42c7a0
-void cHudIconSelect::FUN_00419760()
+void cHudIconSelect::VTable0x0c()
 {
 	if (!m_unk0x48) {
 		FUN_00419910();
 	}
 
-	cHudWidget::FUN_00419760();
+	cMenuItem::VTable0x0c();
 	if (m_cameraHandle != -1) {
-		g_unk0x554470->FUN_00429130(&m_camera, m_cameraHandle);
+		g_unk0x554470->FUN_00429130((cObject**) &m_camera, m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 
 	if (m_spriteHandle != -1) {
-		g_unk0x554470->FUN_004291e0(&m_sprite, m_spriteHandle);
+		g_unk0x554470->FUN_004291e0((cObject**) &m_sprite, m_spriteHandle);
 		m_spriteHandle = -1;
 	}
 
@@ -203,9 +203,11 @@ void cHudIconSelect::FUN_0042c810(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x42c880
-void cHudIconSelect::FUN_00419a00(float* p_a, float* p_b)
+void cHudIconSelect::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 {
-	cHudWidget::FUN_00419a00(p_a, p_b);
+	float* p_a = (float*) p_min;
+	float* p_b = (float*) p_max;
+	cMenuItem::VTable0x14(p_min, p_max);
 	sHudVec2 size = *(sHudVec2*) p_b;
 	size.m_x = size.m_x - p_a[0];
 	size.m_y = size.m_y - p_a[1];
@@ -221,11 +223,11 @@ void cHudIconSelect::FUN_00419a00(float* p_a, float* p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x42c910
-void cHudIconSelect::FUN_00419a30()
+void cHudIconSelect::VTable0x00()
 {
 	sHudVec2 min;
 	sHudVec2 max;
-	cHudWidget::FUN_00419a30();
+	cMenuItem::VTable0x00();
 	min.m_x = (float) g_unk0x65307c->m_width;
 	max.m_x = (float) g_unk0x65307c->m_height;
 	if (min.m_x >= 0.001f && max.m_x >= 0.001f) {
@@ -237,20 +239,20 @@ void cHudIconSelect::FUN_00419a30()
 		max.m_y = m_camera->m_h * max.m_x;
 		right += min.m_x;
 		max.m_y += min.m_y;
-		if (min.m_x < m_min.m_x) {
-			m_min.m_x = min.m_x;
+		if (min.m_x < HudMin().m_x) {
+			HudMin().m_x = min.m_x;
 		}
 
-		if (min.m_y < m_min.m_y) {
-			m_min.m_y = min.m_y;
+		if (min.m_y < HudMin().m_y) {
+			HudMin().m_y = min.m_y;
 		}
 
-		if (right > m_max.m_x) {
-			m_max.m_x = right;
+		if (right > HudMax().m_x) {
+			HudMax().m_x = right;
 		}
 
-		if (max.m_y > m_max.m_y) {
-			m_max.m_y = max.m_y;
+		if (max.m_y > HudMax().m_y) {
+			HudMax().m_y = max.m_y;
 		}
 	}
 }
@@ -266,13 +268,13 @@ int cHudIconSelect::FUN_0042ca10(sHudIconEntry* p_out)
 void cHudIconSelect::FUN_0042ca50()
 {
 	if (m_sceneHandle == -1) {
-		m_sceneHandle = g_unk0x554470->FUN_00429220(&m_scene);
+		m_sceneHandle = g_unk0x554470->FUN_00429220((cObject**) &m_scene);
 	}
 
 	for (int i = 0; i < 2; i++) {
 		if (m_lightHandles[i] == -1) {
 			cHudResources* res = g_unk0x554470;
-			m_lightHandles[i] = res->FUN_004292a0(&m_lights[i]);
+			m_lightHandles[i] = res->FUN_004292a0((cObject**) &m_lights[i]);
 		}
 	}
 
@@ -296,13 +298,13 @@ void cHudIconSelect::FUN_0042ca50()
 void cHudIconSelect::FUN_0042cc40()
 {
 	if (m_sceneHandle != -1) {
-		g_unk0x554470->FUN_00429280(&m_scene, m_sceneHandle);
+		g_unk0x554470->FUN_00429280((cObject**) &m_scene, m_sceneHandle);
 		m_sceneHandle = -1;
 	}
 
 	for (int i = 0; i < 2; i++) {
 		if (m_lightHandles[i] != -1) {
-			g_unk0x554470->FUN_00429320(&m_lights[i], m_lightHandles[i]);
+			g_unk0x554470->FUN_00429320((cObject**) &m_lights[i], m_lightHandles[i]);
 			m_lightHandles[i] = -1;
 		}
 	}

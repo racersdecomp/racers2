@@ -36,8 +36,8 @@ struct sObjectDescModel : public sObjectDesc {
 	char m_unk0x60[0xdc - 0x60]; // 0x60 rest of the model file name
 };
 
-struct sObjectDescHead {
-	sObjectDescHead(const sObjectFlags& p_flags, const sName24& p_name, const sName24& p_parentName);
+struct sObjectDescHeadCB {
+	sObjectDescHeadCB(const sObjectFlags& p_flags, const sName24& p_name, const sName24& p_parentName);
 
 	sObjectFlags m_flags;   // 0x00
 	sName24 m_name;         // 0x04
@@ -47,9 +47,9 @@ struct sObjectDescHead {
 // Same layout as sObjectDesc.
 // SIZE 0xdc
 struct sObjectDescInit {
-	sObjectDescInit(const sObjectDescHead& p_head, const sPlacementDesc& p_placement, sFileName p_model);
+	sObjectDescInit(const sObjectDescHeadCB& p_head, const sPlacementDesc& p_placement, sFileName p_model);
 
-	sObjectDescHead m_head;      // 0x00
+	sObjectDescHeadCB m_head;      // 0x00
 	sPlacementDesc m_placement;  // 0x34
 	sFileName m_model;           // 0x5c
 };

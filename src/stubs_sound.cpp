@@ -1,4 +1,5 @@
 // Placeholders the sound cluster needs for code (and globals) owned by other clusters.
+#include "gmglobals.h"
 #include "profile.h"
 #include "specialglyphs.h"
 
@@ -14,6 +15,4 @@ cUnk0x4c3540::cUnk0x4c3540(int p_a, cUnk0x4c3540* p_parent)
 }
 
 // Localisation used by the glyph table (0x55446c).
-// GLOBAL: LEGORACERS2 0x55446c
-cLocalisation* g_unk0x55446c;
 

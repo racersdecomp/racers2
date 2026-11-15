@@ -2,19 +2,6 @@
 
 // Stand-ins for code outside the golden brick unit (0x43b370). Remove each when its real unit lands.
 
-// cSaveGame::FUN_004111b0 (gameprogress.cpp in worktree g15): returns 1 when the brick is not yet in
-// the save game. Returns 0 here, so no brick is created until the real one is linked in.
-// STUB: LEGORACERS2 0x4111b0
-int cSaveGame::FUN_004111b0(cGoldenBrick* p_brick)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x411230
-void cSaveGame::FUN_00411230(cGoldenBrick* p_brick)
-{
-}
-
 // Lives in the cBonusVortex unit (0x439380). Faithful to the Ghidra decompilation: p_param == 0 sets
 // the flag bits (1 << 1, 1 << 3 and 1 << 2 of m_flags, and 0x2000000 with bit 3), non-zero clears them.
 // STUB: LEGORACERS2 0x439b50

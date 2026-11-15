@@ -1,8 +1,16 @@
+#include "hud.h"
 #include "cutscene.h"
 
 #include "unk447190.h"
 
 #include <string.h>
+
+// ci-ui merge: views of other units forward inline to the real classes.
+#include "inputstate.h"
+#include "gameflow.h"
+inline int cUnk0x554470::FUN_00427e90() { return ((cGameFlow*) this)->FUN_00427e90(); }
+inline int cUnk0x554470::FUN_00427ea0() { return ((cGameFlow*) this)->FUN_00427ea0(); }
+inline unsigned int cUnk0x42b330::FUN_0042b330() { return ((cInputState*) this)->FUN_0042b330(); }
 
 // The target is the AI object (cUnk0x53180c, unk447190.h).
 inline void cCutsceneTarget::FUN_00447990() { ((cUnk0x53180c*) this)->FUN_00447990(); }

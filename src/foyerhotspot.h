@@ -1,24 +1,15 @@
 #ifndef FOYERHOTSPOT_H
 #define FOYERHOTSPOT_H
 
+#include "gmglobals.h"
+
 #include "posobject.h"
+#include "foyer.h"
 
 class cFoyerHotSpot;
 
-// Owner of the foyer hot spots (pointer at 0x55447c); its unit is around 0x43a2f0. The hot
-// spots register themselves by index. Provisional declaration.
-class cUnk0x55447c {
-public:
-	void FUN_0043a410(cFoyerHotSpot* p_spot); // m_spots[p_spot->m_index] = p_spot
-	void FUN_0043a420(cFoyerHotSpot* p_spot); // m_spots[p_spot->m_index] = 0
-	void FUN_0043b000(int p_a);                // (cutscene.cpp)
-	int FUN_0043abf0(sVec3* p_out);
+// The owner of the hot spots (g_unk0x55447c) is foyer.h's cUnk0x55447c.
 
-	char m_unk0x00[0x58];
-	int m_state; // 0x58 (pausescreen.cpp)
-};
-
-extern cUnk0x55447c* g_unk0x55447c;
 
 // Spherical trigger area in the foyer. The description's rotation fields hold the radius and
 // the hot spot index.

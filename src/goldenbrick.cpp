@@ -8,6 +8,9 @@
 #include <math.h>
 #include <string.h>
 
+// ci-ui merge: views of other units forward inline to the real classes.
+#include "gameprogress.h"
+
 extern char g_unk0x553888[];
 extern float g_unk0x579114; // frame time step (texture.h)
 
@@ -88,7 +91,7 @@ cGoldenBrick::cGoldenBrick(sObjectDesc* p_desc)
 void cGoldenBrick::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
-		if (((cSaveGame*) g_unk0x554484)->FUN_004111b0(this)) {
+		if (((cSaveGame*) g_unk0x554484)->FUN_004111b0((cSaveTracked*) this)) {
 			FUN_0043c140(1);
 
 			sVec3 zero;
@@ -182,7 +185,7 @@ void cGoldenBrick::FUN_004a2fe0()
 	}
 
 	if (g_unk0x554484) {
-		((cSaveGame*) g_unk0x554484)->FUN_00411230(this);
+		((cSaveGame*) g_unk0x554484)->FUN_00411230((cSaveTracked*) this);
 	}
 }
 

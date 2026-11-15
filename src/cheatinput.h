@@ -1,0 +1,50 @@
+#ifndef CHEATINPUT_H
+#define CHEATINPUT_H
+
+#include "inputstate.h"
+#include "pausemode.h"
+
+// One step of a button sequence: the table at 0x53ec88 points at 16 sequences, each a run of
+// these records ended by one with a negative key. The names are guesses.
+// SIZE 0x0c
+struct sComboStep {
+	int m_key;   // 0x00 button (0 - 3 stick directions, otherwise the 16 buttons)
+	int m_count; // 0x04 how often it must be pressed
+	int m_unk0x08; // 0x08 matched against the history's second field
+};
+
+// SIZE 0x0c
+struct sInputHistoryEntry {
+	int m_key;     // 0x00
+	int m_unk0x04; // 0x04 1 = stick, 0 = button
+	float m_time;  // 0x08
+};
+
+// SIZE 0x08
+struct sComboPattern {
+	const sComboStep* m_begin; // 0x00
+	const sComboStep* m_last;  // 0x04 the terminating record
+};
+
+// Keeps a ring of the last 20 button presses and compares it with the 16 cheat sequences. The
+// name and the whole interpretation are guesses (no strings).
+// SIZE 0x17c
+class cCheatInput {
+public:
+	// the current time: 0x434150, declared on cUnk0x679f88 (pausemode.h) - the same code
+	float FUN_00434150() { return ((cUnk0x679f88*) this)->FUN_00434150(); }
+	void FUN_004175d0();                    // set up the patterns
+	void FUN_00417630();                    // clear the history
+	void FUN_00417640(cInputState* p_input);
+	void FUN_00417700(int p_key, int p_stick); // add a press
+	void FUN_00417790();                    // look for a sequence
+	void FUN_004178a0(int p_cheat);         // apply a cheat
+
+	sInputHistoryEntry m_history[20]; // 0x00
+	int m_head;                       // 0xf0
+	int m_tail;                       // 0xf4
+	sComboPattern m_patterns[16];     // 0xf8
+	unsigned int m_active;            // 0x178 bit mask of active cheats
+};
+
+#endif // CHEATINPUT_H

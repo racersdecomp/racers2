@@ -5,6 +5,7 @@
 // are not decompiled yet (worker g6). Placeholder bodies are in stubs_g6.cpp. Fold into stubs.h when
 // integrating.
 
+#include "gmglobals.h"
 #include "stubs.h"
 #include "objectlist.h"
 #include "bonusgame.h"
@@ -155,13 +156,9 @@ public:
 };
 
 // Objects reached through the globals 0x55448c and 0x5435c4.
-class cUnk0x55448c {
-public:
-	float FUN_00439060();
-};
+class cTextBoxManager; // textbox.h
+typedef cTextBoxManager cUnk0x55448c;
 
-extern cUnk0x55448c* g_unk0x55448c;
-extern sUnk0x5544a0* g_unk0x5544a0;
-int FUN_0045fe80(int p_a);
+int FUN_0045fe80(const short* p_text); // voiceplayer.cpp
 
 #endif // STUBS_G6_H

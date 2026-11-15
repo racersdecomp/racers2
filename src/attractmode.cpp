@@ -1,4 +1,5 @@
 #include "attractmode.h"
+#include "frontend.h"
 
 // The unit starts with maths.h's g_twoPi initialiser (0x4069c0 jmp -> 0x4069d0, not annotated),
 // followed by compiler-generated initialisers of derived constants (0x4069e0 / 0x4069f0,

@@ -1,0 +1,307 @@
+#include "bonusai.h"
+
+#include "maths.h"
+#include "objectfactory.h"
+
+// ci-ui merge: views of other units forward inline to the real classes.
+#include "carai.h"
+#include "aitrack.h"
+// 0x455d60 / 0x455d10 are carai.cpp's cCarAIObject slots (the vtable at 0x531fd4 shares them).
+inline void cBonusAIObject::FUN_004a2f10() { ((cCarAIObject*) this)->cCarAIObject::FUN_004a2f10(); }
+inline void cBonusAIObject::VTable0x6c() { ((cCarAIObject*) this)->cCarAIObject::VTable0x6c(); }
+inline void cBonusAIObject::FUN_004b6fa0() { ((sAIAgent*) this)->FUN_004b6fa0(); }
+inline int cBonusAIObject::FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c) { return ((cAISupervisor*) this)->FUN_004b73d0(p_a, p_b, p_c); }
+inline void cBonusAIPaths::FUN_004b6230(sBonusAITrack** p_track, int* p_index, sVec3* p_pos, sVec3* p_dir, int p_a, int p_b, int p_c)
+{
+	((cAISupervisor*) this)->FUN_004b6230((cAISection**) p_track, p_index, (float*) p_pos, (float*) p_dir, p_a, p_b, p_c);
+}
+inline void cBonusAIPaths::FUN_004b6930(sBonusAITrack** p_track, int* p_index, sVec3* p_pos)
+{
+	((cAISupervisor*) this)->FUN_004b6930((cAISection**) p_track, p_index, (float*) p_pos);
+}
+
+// Unit 0x454be0 - 0x455ae0. 0x454be0 / 0x454bf0 are the maths.h initialiser; 0x454c00 .. 0x454c80
+// are the dynamic initialisers of the globals below.
+
+// GLOBAL: LEGORACERS2 0x56f7a8
+static sName24 g_unk0x56f7a8("noname");
+
+// GLOBAL: LEGORACERS2 0x543574
+static const float k_unk0x543574 = 0.5f;
+
+// GLOBAL: LEGORACERS2 0x531fb4
+static const float k_unk0x531fb4 = 0.25f;
+
+// GLOBAL: LEGORACERS2 0x531fbc
+static const float k_unk0x531fbc = 18.0f;
+
+// GLOBAL: LEGORACERS2 0x56f780
+static float g_unk0x56f780 = 1.0f / k_unk0x543574;
+
+// GLOBAL: LEGORACERS2 0x56f784
+static float g_unk0x56f784 = 1.0f / k_unk0x531fb4;
+
+class cBonusAIObjectFactory : public cObjectFactory {
+public:
+	cBonusAIObjectFactory(const char* p_name) : cObjectFactory(p_name) {}
+	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+};
+
+// GLOBAL: LEGORACERS2 0x56f788
+cBonusAIObjectFactory g_bonusAIObjectFactory("cBonusAIObject");
+
+// GLOBAL: LEGORACERS2 0x56f7c0
+int cBonusAIObject::s_count = 0;
+
+// FUNCTION: LEGORACERS2 0x454cb0
+cObject* cBonusAIObjectFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	return new cBonusAIObject(p_desc);
+}
+
+// FUNCTION: LEGORACERS2 0x454ce0
+cBonusAIObject::cBonusAIObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+{
+	m_unk0x2a8 = ++s_count;
+}
+
+// FUNCTION: LEGORACERS2 0x454d80
+void cBonusAIObject::VTable0x50()
+{
+	m_unk0x70 = 1600.0f;
+	if (m_unk0x60->m_unk0x58 > 0) {
+		m_unk0x68 = m_unk0x60->m_unk0x5c;
+		m_unk0x6c = 0;
+	}
+	float f = k_unk0x531fbc * 0.5f;
+	float t = f;
+	t *= g_unk0x53e3c0->m_unk0x20;
+	f = t + f;
+	m_unk0x278 = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+	m_unk0x260 = 0;
+	m_unk0x1f8 = m_unk0x2a8;
+	m_unk0x258 = 1.0f;
+	m_unk0x264 = 0;
+	m_unk0x268 = 0;
+	m_unk0x2ac = 0;
+	m_unk0x254 = f;
+	m_unk0x2b0 = 0;
+	m_unk0x25c = 0;
+	m_unk0x1fc = *m_unk0x58->m_body.VTable0x14();
+	m_unk0x208 = *m_unk0x58->m_body.VTable0x1c();
+	m_unk0x5c.SetBit0(0);
+	m_unk0x5c.SetBit1(0);
+	m_unk0x5c.SetBit2(0);
+	m_unk0x5c.m_unk0x02 = 0;
+	m_unk0x5c.m_unk0x03 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x454eb0
+int cBonusAIObject::VTable0x18(float p_time)
+{
+	if (m_unk0x60->m_unk0x58 > 0 && m_unk0x68 != 0) {
+		if (++m_unk0x1f8 == 4) {
+			FUN_004b6fa0();
+		}
+
+		if (m_unk0x1f8 & 1) {
+			sMatrix33* m = m_unk0x58->m_body.VTable0x18();
+			sVec3 dir;
+			float fx = m->m_m[0][2];
+			dir.m_x = fx;
+			float fy = m->m_m[1][2];
+			dir.m_y = fy;
+			float fz = m->m_m[2][2];
+			dir.m_z = fz;
+			m_unk0x60->FUN_004b6230(&m_unk0x68, &m_unk0x6c, m_unk0x58->m_body.VTable0x14(), &dir, 1, 0, 0);
+		}
+		else {
+			sVec3 v = m_unk0x58->m_unk0x118;
+			if (v.FUN_inline_LengthSq() < 0.001f) {
+				m_unk0x264 = 0;
+			}
+			else {
+				m_unk0x264 = v.FUN_004a4c80();
+			}
+			if (m_unk0x260 != 3) {
+				FUN_004557a0();
+			}
+		}
+
+		if (m_unk0x1f8 == 5) {
+			m_unk0x1f8 = 0;
+		}
+
+		switch (m_unk0x260) {
+		case 3:
+			FUN_00455610(p_time);
+			break;
+		case 7:
+			FUN_004554e0();
+			break;
+		}
+
+		if (m_unk0x260 == 0) {
+			m_unk0x258 -= p_time;
+			if (m_unk0x258 < 0.0f) {
+				m_unk0x60->FUN_004b6930(&m_unk0x68, &m_unk0x6c, m_unk0x58->m_body.VTable0x14());
+				m_unk0x260 = 1;
+			}
+		}
+		else {
+			FUN_00455070(p_time);
+		}
+	}
+
+	if (m_unk0x2b0 > 0.0f) {
+		m_unk0x2b0 -= p_time;
+	}
+	return 1;
+}
+
+// STUB: LEGORACERS2 0x455070
+void cBonusAIObject::FUN_00455070(float p_time)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4554e0
+void cBonusAIObject::FUN_004554e0()
+{
+	sBonusAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];
+	m_unk0x278 = node->m_pos;
+	m_unk0x278 -= *m_unk0x58->m_body.VTable0x14();
+	if (m_unk0x278.FUN_inline_LengthSq() < 0.001f) {
+		m_unk0x278 = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+	}
+	float len = m_unk0x278.FUN_004a4c80();
+	float limit = (node->m_unk0x18 < (double) node->m_unk0x1c) ? node->m_unk0x18 : node->m_unk0x1c;
+	if (len < limit) {
+		m_unk0x260 = 1;
+	}
+	m_unk0x2ac = g_unk0x5790d4 + m_unk0x2ac;
+	if (m_unk0x2ac > 5.0f) {
+		VTable0x60();
+	}
+	m_unk0x5c.SetBit0(1);
+	m_unk0x5c.SetBit1(0);
+	m_unk0x5c.SetBit2(0);
+}
+
+// FUNCTION: LEGORACERS2 0x455610
+void cBonusAIObject::FUN_00455610(float p_time)
+{
+	sMatrix33* m = m_unk0x58->m_body.VTable0x18();
+	sVec3 fwd;
+	float fx = m->m_m[0][2];
+	fwd.m_x = fx;
+	float fy = m->m_m[1][2];
+	fwd.m_y = fy;
+	float fz = m->m_m[2][2];
+	fwd.m_z = fz;
+	m_unk0x278 = *m_unk0x284->VTable0x14();
+	m_unk0x278 -= *m_unk0x58->m_body.VTable0x14();
+	if (m_unk0x278.FUN_inline_LengthSq() < 0.001f) {
+		m_unk0x278 = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+	}
+	float len = m_unk0x278.FUN_004a4c80();
+	if (m_unk0x25c < len) {
+		m_unk0x258 -= p_time;
+	}
+	m_unk0x25c = len;
+	int r;
+	{
+		sVec3 up;
+		up.m_x = 0.0f;
+		up.m_y = 1.0f;
+		up.m_z = 0.0f;
+		r = FUN_004b73d0(&fwd, &m_unk0x278, &up);
+	}
+	if (m_unk0x258 < 0.0f || r) {
+		m_unk0x2ac = 0;
+		m_unk0x2b0 = 10.0f;
+		m_unk0x260 = 7;
+	}
+	m_unk0x5c.SetBit0(1);
+	m_unk0x5c.SetBit1(0);
+	m_unk0x5c.SetBit2(0);
+	if (len < 4.0f) {
+		m_unk0x5c.SetBit0(0);
+	}
+}
+
+static inline float FUN_inline_DistSq(sVec3 p_a, sVec3* p_b)
+{
+	float dx = p_a.m_x - p_b->m_x;
+	float dy = p_a.m_y - p_b->m_y;
+	float dz = p_a.m_z - p_b->m_z;
+	return dx * dx + dy * dy + dz * dz;
+}
+
+// FUNCTION: LEGORACERS2 0x4557a0
+void cBonusAIObject::FUN_004557a0()
+{
+	if (g_unk0x572f94 == 0 && m_unk0x2b0 <= 0.0f) {
+		m_unk0x284 = (cBonusAIBody*) ((sBonusAIPlayer*) g_unk0x53e3c0->m_players[0])->m_unk0x1e8->m_unk0x54;
+		sVec3* target = m_unk0x284->VTable0x14();
+		if (FUN_inline_DistSq(*m_unk0x58->m_body.VTable0x14(), target) <= m_unk0x70) {
+			sMatrix33* m = m_unk0x58->m_body.VTable0x18();
+			sVec3 fwd;
+			float fx = m->m_m[0][2];
+			fwd.m_x = fx;
+			float fy = m->m_m[1][2];
+			fwd.m_y = fy;
+			float fz = m->m_m[2][2];
+			fwd.m_z = fz;
+			sVec3 d = *m_unk0x284->VTable0x14();
+			d -= *m_unk0x58->m_body.VTable0x14();
+			sVec3 up;
+			up.m_x = 0.0f;
+			up.m_y = 1.0f;
+			up.m_z = 0.0f;
+			if (FUN_004b73d0(&fwd, &d, &up) == 0) {
+				m_unk0x258 = 20.0f;
+				m_unk0x260 = 3;
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x455900
+void cBonusAIObject::VTable0x60()
+{
+	sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	sQuat rot;
+	rot.m_x = 0.0f;
+	rot.m_y = 0.0f;
+	rot.m_z = 0.0f;
+	rot.m_w = 1.0f;
+	sVec3 up;
+	up.m_x = 0.0f;
+	up.m_y = 1.0f;
+	up.m_z = 0.0f;
+	sVec3 none = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	sBonusAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];
+	m_unk0x1fc = node->m_pos;
+	m_unk0x1fc.m_y += 2.0f;
+	m_unk0x208.FUN_004a5850(node->m_dir, none, up, 0);
+	zero = m_unk0x1fc;
+	rot = m_unk0x208;
+	cBonusAICar* car = m_unk0x58;
+	if ((char) (car->m_flags >> 13) != 3) {
+		m_unk0x58->m_body.VTable0x20(&zero);
+		m_unk0x58->m_body.VTable0x24(&rot);
+		m_unk0x58->m_body.VTable0x4c();
+	}
+	else {
+		car->m_unk0x1bc->VTable0x5c(&zero, 0);
+		car->m_unk0x1bc->VTable0x60((sVec3*) &rot, 0);
+		car->m_body.VTable0x20(&zero);
+		car->m_body.VTable0x24(&rot);
+		car->VTable0x54(g_unk0x5790d0 * 4.0f);
+	}
+	m_unk0x260 = 1;
+	m_unk0x26c = 0;
+	m_unk0x5c.SetBit0(0);
+	m_unk0x5c.SetBit1(0);
+	m_unk0x5c.SetBit2(0);
+}

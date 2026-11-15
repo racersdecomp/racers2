@@ -63,7 +63,7 @@ struct sGameState {
 		int m_count;              // 0x18 number of players (camerarig.cpp)
 	};
 	int m_splitMode;              // 0x1c 1 = horizontal split, 2 = ... (hudpositions.cpp)
-	int m_unk0x20;                // 0x20
+	float m_unk0x20;              // 0x20 (a time scale: bonusai.cpp)
 	int m_unk0x24;                // 0x24
 	union {
 		struct sGamePlayer* m_players[8]; // 0x28 (gameview.h)
@@ -75,6 +75,11 @@ struct sGameState {
 
 	// Per-player record as bonuspeople.cpp sees it: starts at m_slots[i].m_unk0x314 (0x360 + 0x344 * i).
 	struct sBonusPlayerSlot* FUN_inline_BonusSlot(int p_i) { return (struct sBonusPlayerSlot*) &m_slots[p_i].m_unk0x314; }
+	int m_unk0x1a6c;            // 0x1a6c number of rows (backdrop.cpp, w/g11)
+	int m_unk0x1a70[2];         // 0x1a70
+	int m_kind[10];             // 0x1a78
+	int m_item[10];             // 0x1aa0
+	int m_value[10];            // 0x1ac8
 };
 
 typedef sGameState sUnk0x53e3c0;
@@ -89,6 +94,10 @@ public:
 	}
 };
 
+// The initialised pointer at 0x53e3c0 = &g_unk0x5543f8 + 0x80ec (inside the Game Manager,
+// gamemanager.h; defined in gamemgr.cpp).
 extern sGameState* g_unk0x53e3c0;
+
+// sGameSettings (the pointer at 0x53e3bc): gamemanager.h.
 
 #endif // TERRAIN_H

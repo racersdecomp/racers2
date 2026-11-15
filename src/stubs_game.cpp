@@ -1,6 +1,7 @@
 // Stubs and placeholder globals the game cluster needs for code outside it (cluster ci-game).
 // Remove an entry when the real function or global is merged.
 
+#include "gmglobals.h"
 #include "stubs.h"
 
 // ---------------------------------------------------------------------------
@@ -67,12 +68,6 @@ const float g_unk0x52f89c = 255.0f;
 const float g_unk0x52fb14 = -0.5f;
 // g_unk0x53156c (30.0) is defined (annotated) in legocar.cpp.
 
-// STUB: LEGORACERS2 0x490130
-cStealthVictim* cUnk0x5544a4::FUN_00490130(int p_a)
-{
-	return 0;
-}
-
 
 sSlizerVecPair::sSlizerVecPair()
 {
@@ -103,18 +98,6 @@ void cIceCrystal::FUN_00486700() {}
 
 sIceVecPair::sIceVecPair() {}
 
-// STUB: LEGORACERS2 0x43e9b0
-sVec3* cWeaponOwner::FUN_0043e9b0()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x43e9c0
-sVec3* cWeaponOwner::FUN_0043e9c0()
-{
-	return 0;
-}
-
 // ---------------------------------------------------------------------------
 // g6 support: event.cpp, scripttrigger.cpp, unk5331f0.cpp, pickup.cpp
 // (0x47d0b0-0x480270 cEventList / cCutscene: g13's range, replaced there)
@@ -125,8 +108,6 @@ sVec3* cWeaponOwner::FUN_0043e9c0()
 // GLOBAL: LEGORACERS2 0x5435c4
 void* g_unk0x5435c4;
 
-// GLOBAL: LEGORACERS2 0x55448c
-cUnk0x55448c* g_unk0x55448c;
 
 // STUB: LEGORACERS2 0x439060
 float cUnk0x55448c::FUN_00439060()
@@ -134,39 +115,10 @@ float cUnk0x55448c::FUN_00439060()
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x45fe80
-int FUN_0045fe80(int p_a)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4119b0
-int cUnk0x554484::FUN_004119b0(int p_a) { return 0; }
-
 // 0x4ba130 (folded with cCamera::VTable0x58: return 0.0f).
 float cPickup::VTable0x54()
 {
 	return 0.0f;
-}
-
-// STUB: LEGORACERS2 0x490170
-void cUnk0x5544a4::FUN_00490170(cObject* p_pickup, int p_a)
-{
-}
-
-// STUB: LEGORACERS2 0x4901b0
-void cUnk0x5544a4::FUN_004901b0(cObject* p_pickup, int p_a)
-{
-}
-
-// STUB: LEGORACERS2 0x490210
-void cUnk0x5544a4::FUN_00490210(cObject* p_pickup, int p_a)
-{
-}
-
-// STUB: LEGORACERS2 0x490250
-void cUnk0x5544a4::FUN_00490250(cObject* p_pickup, int p_a)
-{
 }
 
 // ---------------------------------------------------------------------------
@@ -182,16 +134,6 @@ void cBonusMars::VTable0x60()
 {
 }
 
-
-// STUB: LEGORACERS2 0x452a40
-void cBonusPerson::FUN_00452a40(sQuat* p_rot)
-{
-}
-
-// STUB: LEGORACERS2 0x45ffb0
-void cUnk0x554490::FUN_0045ffb0(int p_a, int p_b, float p_c, int p_d)
-{
-}
 
 int cOilOwner::VTable0x50()
 {
@@ -209,32 +151,6 @@ sVec3* cOilOwner::VTable0x54()
 #include "boulderspitter.h"
 #include "cutscene.h"
 
-// GLOBAL: LEGORACERS2 0x554480
-cUnk0x554480* g_unk0x554480;
-
-// STUB: LEGORACERS2 0x427e40
-void cUnk0x554470::FUN_00427e40(float* p_a, int p_b, int p_c, int p_d, int p_e, int p_f) {}
-
-// STUB: LEGORACERS2 0x427e90
-int cUnk0x554470::FUN_00427e90() { return 0; }
-
-// STUB: LEGORACERS2 0x427ea0
-int cUnk0x554470::FUN_00427ea0() { return 0; }
-
-// STUB: LEGORACERS2 0x42b330
-unsigned int cUnk0x42b330::FUN_0042b330() { return 0; }
-
-// STUB: LEGORACERS2 0x4330c0
-void cUnk0x554480::FUN_004330c0(cCutsceneTarget* p_target, int p_a) {}
-
-// STUB: LEGORACERS2 0x43b000
-void cUnk0x55447c::FUN_0043b000(int p_a) {}
-
-// STUB: LEGORACERS2 0x45fad0
-void cUnk0x554490::FUN_0045fad0(float p_a) {}
-
-// STUB: LEGORACERS2 0x460070
-void cUnk0x554490::FUN_00460070() {}
 
 // STUB: LEGORACERS2 0x474170
 void cUnk0x4731f0::FUN_00474170(sVec3* p_pos, int p_a, int p_b, cModel* p_model) {}
@@ -250,83 +166,16 @@ sVec3* cUnk0x47b230::FUN_0047b400(float p_scale)
 // ---------------------------------------------------------------------------
 #include "bonusgame.h"
 
-// GLOBAL: LEGORACERS2 0x554454
-int g_unk0x554454;
 
-// GLOBAL: LEGORACERS2 0x554458
-int g_unk0x554458;
-
-// STUB: LEGORACERS2 0x40a3b0
-void cUnk0x5543f8::FUN_0040a3b0() {}
-
-// STUB: LEGORACERS2 0x409e50
-void cUnk0x5543f8::FUN_00409e50() {}
-
-// STUB: LEGORACERS2 0x433050
-void cUnk0x554480::FUN_00433050(cBonusKart* p_kart) {}
-
-// STUB: LEGORACERS2 0x433090
-void cUnk0x554480::FUN_00433090() {}
-
-// STUB: LEGORACERS2 0x433130
-void cUnk0x554480::FUN_00433130() {}
-
-// STUB: LEGORACERS2 0x428650
-void cUnk0x554470::FUN_00428650() {}
-
-// STUB: LEGORACERS2 0x4114a0
-int cUnk0x554484::FUN_004114a0() { return 0; }
 
 // STUB: LEGORACERS2 0x45faf0
-void cUnk0x554490::FUN_0045faf0(int p_a, int p_b, float p_c, int p_d) {}
+void cVoicePlayer::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, int p_arg) {}
 
 // ---------------------------------------------------------------------------
 // g18 support: unk447190.cpp (cBonusAIObject), unk463b60.cpp (cCharBuilder)
 // ---------------------------------------------------------------------------
 #include "unk447190.h"
 #include "unk463b60.h"
-
-// STUB: LEGORACERS2 0x460680
-cUnk0x460680::cUnk0x460680() {}
-
-// STUB: LEGORACERS2 0x4608d0
-void cUnk0x460680::FUN_004608d0() {}
-
-// STUB: LEGORACERS2 0x460900
-void cUnk0x460680::FUN_00460900() {}
-
-// STUB: LEGORACERS2 0x4609e0
-cScrollingMenu::cScrollingMenu(int p_count) {}
-
-// STUB: LEGORACERS2 0x460a50
-cScrollingMenu::~cScrollingMenu() {}
-
-// STUB: LEGORACERS2 0x460a60
-void cScrollingMenu::FUN_00460a60() {}
-
-// STUB: LEGORACERS2 0x460b10
-void cScrollingMenu::FUN_00460b10(sUnk0x544b98* p_a) {}
-
-// STUB: LEGORACERS2 0x460b60
-void cScrollingMenu::FUN_00460b60(sUnk0x544bf0* p_a, int p_b) {}
-
-// STUB: LEGORACERS2 0x460cd0
-void cScrollingMenu::FUN_00460cd0() {}
-
-// STUB: LEGORACERS2 0x460f10
-void cScrollingMenu::FUN_00460f10() {}
-
-// STUB: LEGORACERS2 0x461260
-void cScrollingMenu::FUN_00461260(int p_a) {}
-
-// STUB: LEGORACERS2 0x4612a0
-void cScrollingMenu::FUN_004612a0() {}
-
-// STUB: LEGORACERS2 0x4618d0
-void cScrollingMenu::FUN_004618d0(int p_a) {}
-
-// STUB: LEGORACERS2 0x461b80
-void cScrollingMenu::FUN_00461b80(int p_a, int p_b, int p_c) {}
 
 // GLOBAL: LEGORACERS2 0x544be8
 int g_unk0x544be8;
@@ -369,12 +218,6 @@ int cUniqueBricks::FUN_00405cf0(int p_brick, int p_rot, sVec3* p_out, int p_flag
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x46a200
-int cCarBuilderChassis::FUN_0046a200(sFileName* p_name)
-{
-	return 0;
-}
-
 // ---------------------------------------------------------------------------
 // g19 support: gamenet.cpp (cNetSession), fxclients.cpp
 // ---------------------------------------------------------------------------
@@ -385,19 +228,6 @@ void cNetScreenA::FUN_00406960() {}
 
 // STUB: LEGORACERS2 0x40e8e0
 void cNetScreenB::FUN_0040e8e0(int p_a) {}
-
-// STUB: LEGORACERS2 0x41dcc0
-void cNetScreenC::FUN_0041dcc0(int p_a, int p_b) {}
-
-// STUB: LEGORACERS2 0x423a00
-void cNetSound::FUN_00423a00()
-{
-}
-
-// STUB: LEGORACERS2 0x423a30
-void cNetSound::FUN_00423a30(int p_id, sVec2* p_pos, float p_volume)
-{
-}
 
 // 0x409190 (the shared empty constructor) is annotated as sVec2::sVec2.
 sNetRec::sNetRec() {}
@@ -427,11 +257,6 @@ sSkidMesh::~sSkidMesh() { ((sModelMesh*) this)->~sModelMesh(); }
 // ---------------------------------------------------------------------------
 #include "bonuspickup.h"
 
-// STUB: LEGORACERS2 0x4911e0
-void cUnk0x5544a4::FUN_004911e0(cObject* p_object)
-{
-}
-
 // ---------------------------------------------------------------------------
 // g47 support: aisupervisor.cpp (cAIObject), carai.cpp (cCarAIObject)
 // ---------------------------------------------------------------------------
@@ -439,29 +264,8 @@ void cUnk0x5544a4::FUN_004911e0(cObject* p_object)
 #include "aisupervisor.h"
 #include "carai.h"
 
-// STUB: LEGORACERS2 0x427470
-sAIInput::sAIInput() {}
-
-// STUB: LEGORACERS2 0x409fe0
-void cAIRegistry::FUN_00409fe0(cObject* p_object) {}
-
 // STUB: LEGORACERS2 0x489970
 void cAIManager::FUN_00489970(void* p_a, int p_flag) {}
-
-// STUB: LEGORACERS2 0x411260
-void cAIHud::FUN_00411260(void* p_data) {}
-
-// STUB: LEGORACERS2 0x4113e0
-void cAIHud::FUN_004113e0(void* p_data) {}
-
-// STUB: LEGORACERS2 0x410e70
-int cAIHudSub::FUN_00410e70(int p_a)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x409fc0
-void cAIRegistry::FUN_00409fc0(cObject* p_object) {}
 
 // STUB: LEGORACERS2 0x4b92b0
 void sAIAnalog::FUN_004b92b0(const sAIInput* p_state) {}
@@ -469,13 +273,7 @@ void sAIAnalog::FUN_004b92b0(const sAIInput* p_state) {}
 // STUB: LEGORACERS2 0x445ef0
 cAIObject0x445ef0::cAIObject0x445ef0(sObjectDesc* p_desc) : cAIObject(p_desc) {}
 
-// STUB: LEGORACERS2 0x43e0e0
-cAIObject0x43e0e0::cAIObject0x43e0e0(sObjectDesc* p_desc) : cAIObject(p_desc) {}
-
 // cGameManager members (0x5543f8 - 0x55dfd8): never annotated, see worktree_brief.md.
-cAIWorld* g_unk0x5544b8;
-cAIGlobal* g_unk0x554498;
-sObjectDesc* g_unk0x554508[8];
 
 // ---------------------------------------------------------------------------
 // g43 support: legocar.cpp (cLegoCar, cCarShellManager)
@@ -501,13 +299,13 @@ int cLegoShellBrick::FUN_00440060() { return 0; }
 sQuat* cLegoShellBrick::FUN_00440070() { return 0; }
 
 // STUB: LEGORACERS2 0x45e960
-void cUnk0x5543f8::FUN_0045e960(cUnk0x48* p_model) {}
+void cGameManager::FUN_0045e960(cUnk0x48* p_model) {}
 
 // STUB: LEGORACERS2 0x45edf0
-void cUnk0x5543f8::FUN_0045edf0(int p_a, cMobileBody* p_b, int p_c) {}
+void cGameManager::FUN_0045edf0(int p_a, cMobileBody* p_b, int p_c) {}
 
 // STUB: LEGORACERS2 0x45ee30
-void cUnk0x5543f8::FUN_0045ee30(int p_a) {}
+void cGameManager::FUN_0045ee30(int p_a) {}
 
 // STUB: LEGORACERS2 0x43ff70
 void cUnk0x48::FUN_0043ff70()
@@ -521,7 +319,7 @@ void cUnk0x48::FUN_0043ff70()
 }
 
 // STUB: LEGORACERS2 0x45e930
-void cUnk0x5543f8::FUN_0045e930(cUnk0x48* p_model, int p_a) {}
+void cGameManager::FUN_0045e930(cUnk0x48* p_model, int p_a) {}
 
 // STUB: LEGORACERS2 0x44b2f0
 cLegoWheel::cLegoWheel(sObjectDesc* p_desc)
@@ -536,23 +334,17 @@ cUnk0x43eb40::cUnk0x43eb40(sObjectDesc* p_desc)
 }
 
 // STUB: LEGORACERS2 0x45e9b0
-void cUnk0x5543f8::FUN_0045e9b0(cUnk0x48* p_model, float p_a) {}
+void cGameManager::FUN_0045e9b0(cUnk0x48* p_model, float p_a) {}
 
 // GLOBAL: LEGORACERS2 0x549bb8
 unsigned int g_unk0x549bb8;
 
 // cGameManager member (unannotated, see worktree_brief.md).
-cImpactSounds* g_unk0x5544c8;
 
 // ---------------------------------------------------------------------------
 // g42 support: minifig.cpp (cMiniFig, cMiniFigPart)
 // ---------------------------------------------------------------------------
 #include "minifig.h"
-
-// STUB: LEGORACERS2 0x46a100
-void cUnk0x46a100::FUN_0046a100(sVec3* p_out)
-{
-}
 
 // STUB: LEGORACERS2 0x44d8c0
 int cUnk0x554494::FUN_0044d8c0(int p_a, int p_b)
@@ -588,45 +380,16 @@ void cUnk0x554494::FUN_0044e060(int p_a, int p_b, int p_c)
 {
 }
 
-// STUB: LEGORACERS2 0x43abf0
-int cUnk0x55447c::FUN_0043abf0(sVec3* p_out)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4525b0
-void cMiniFigPart::FUN_004525b0(float p_a, int p_b)
-{
-}
-
-// STUB: LEGORACERS2 0x452fc0
-int cMiniFigPart::FUN_00452fc0()
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x4c2b60
 void cMiniFigPart::FUN_004c2b60(sVec3* p_pos, sQuat* p_rot)
 {
 }
-
-// STUB: LEGORACERS2 0x452460
-cMiniFigBase::cMiniFigBase(sGeneralMobileDesc* p_desc) : cUnk0x5308d0(0, p_desc) {}
 
 // STUB: LEGORACERS2 0x44d870
 const sFileName* cUnk0x554494::FUN_0044d870(int p_a, int p_b)
 {
 	return 0;
 }
-
-// STUB: LEGORACERS2 0x4524c0
-void cMiniFigPart::FUN_004524c0(cMiniFigCar* p_car, int p_a) {}
-
-// STUB: LEGORACERS2 0x452a80
-void cMiniFigPart::FUN_00452a80(float p_a) {}
-
-// STUB: LEGORACERS2 0x453210
-void cMiniFigPart::FUN_00453210(int p_a) {}
 
 // STUB: LEGORACERS2 0x4c75d0
 void cUnk0x38::FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b) {}

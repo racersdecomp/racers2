@@ -13,6 +13,7 @@
 #include "model.h"
 #include "unk554470.h"
 #include "unk554490.h"
+#include "scrollingmenu.h"
 
 // Unit 0x463b60 - 0x4654b0: the front-end character builder ("Game Data\Frontend\Ch Builder Bits",
 // "CB_HEAD", "CB_HAT", "CB_TORSO", "CB_LEGS"). All class names are guesses.
@@ -20,45 +21,12 @@
 // Object description built by the constructor at 0x44e420: sMiniFigDesc (minifigfactory.h).
 typedef sMiniFigDesc sUnk0x44e420Desc;
 
-// A list of sprites (0x404 bytes). The constructor (0x460680) is empty and out of line.
-class cUnk0x460680 {
-public:
-	cUnk0x460680();
-	~cUnk0x460680() { ((cUnk0x5543f8*) this)->FUN_00479030(); } // 0x479030: the shared empty function
-	void FUN_00460900();
-	void FUN_004608d0();
-
-	char m_unk0x00[0x400]; // 0x00
-	int m_unk0x400;        // 0x400 number of sprites
-};
-
-// Elements of the two tables the scrolling menu is filled from (0x544b98: 0x10 bytes each, count at
-// 0x544be8; 0x544bf0: 0x44 bytes each, count at 0x5454f8).
-struct sUnk0x544b98 {
-	char m_unk0x00[0x10];
-};
-struct sUnk0x544bf0 {
-	char m_unk0x00[0x44];
-};
-
-// The scrolling menu ("Memory for cScrollingMenu"); only the part this unit touches is declared.
-// SIZE 0x230c (guess: up to the next member of the character builder)
-class cScrollingMenu {
-public:
-	cScrollingMenu(int p_count); // 0x4609e0
-	~cScrollingMenu();           // 0x460a50
-	void FUN_00460a60();
-	void FUN_00460b10(sUnk0x544b98* p_a);
-	void FUN_00460b60(sUnk0x544bf0* p_a, int p_b);
-	void FUN_00460cd0();
-	void FUN_00460f10();
-	void FUN_00461260(int p_a);
-	void FUN_004612a0();
-	void FUN_00461b80(int p_a, int p_b, int p_c);
-	void FUN_004618d0(int p_a);
-
-	char m_unk0x00[0x230c]; // 0x00
-};
+// The sprite list (0x404 bytes, ctor 0x460680) and the scrolling menu (0x230c, ctor 0x4609e0) are
+// scrollingmenu.h's cIconSet / cScrollingMenu; the two tables the menu is filled from hold its
+// sRowDesc (0x544b98, count at 0x544be8) and sItemDesc (0x544bf0, count at 0x5454f8) entries.
+typedef cIconSet cUnk0x460680;
+typedef sRowDesc sUnk0x544b98;
+typedef sItemDesc sUnk0x544bf0;
 
 // Pixel rectangle passed by value to the camera: sViewport (camera.h).
 typedef sViewport sUnk0x4ba810Rect;

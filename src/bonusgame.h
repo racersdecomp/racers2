@@ -8,6 +8,8 @@
 #include "generalmobile.h"
 #include "hullmodel.h"
 #include "overlay.h"
+#include "gmglobals.h"
+
 #include "objectlist.h"
 #include "soundmanager.h"
 #include "unk554490.h"
@@ -15,6 +17,7 @@
 
 class cBonusPerson; // bonussupport.h
 #include "weapon.h"
+// The object behind g_unk0x554490 is cVoicePlayer (voiceplayer.h).
 
 // Unit 0x4964d0 - 0x4982a0: the base class of the bonus games ("cBonusGame" is a guess; the name
 // of its vtable 0x534574 is unknown) and its shared HUD, state machine and pickup handling. The
@@ -37,17 +40,7 @@ public:
 
 class cCutsceneTarget; // cutscene.h
 
-// g_unk0x554480: the game manager object (not decompiled).
-class cUnk0x554480 {
-public:
-	void FUN_00433050(cBonusKart* p_kart);
-	void FUN_00433090();
-	void FUN_00433130();
-	void FUN_004330c0(cCutsceneTarget* p_target, int p_a); // (cutscene.cpp)
-
-	char m_unk0x00[0x64];   // 0x00
-	cBonusConfig m_unk0x64; // 0x64
-};
+// g_unk0x554480 is the HUD manager cHudManager (hud.h; its m_positions at 0x64 is cBonusConfig here).
 
 // g_unk0x554470: cUnk0x554470 (cutscene.h). g_unk0x554484: cUnk0x554484 (startlights.h).
 // g_unk0x5544a0: cSecondaryFXManager (its m_unk0x58 is the cScreenFade). FUN_0047f990 returns the
@@ -205,18 +198,11 @@ public:
 cBonusGame* FUN_00496760(int p_type);
 int FUN_00498270(int p_index);
 
-extern cUnk0x554480* g_unk0x554480;
-extern cUnk0x554490* g_unk0x554490;
 struct sHudFontHolder; // gameview.h
-extern sHudFontHolder* g_unk0x5544c4;
 inline sUnk0x5544c4* FUN_inline_FontHolder() { return (sUnk0x5544c4*) g_unk0x5544c4; }
 struct sGameSettings; // gamesettings.h
 extern sGameSettings* g_unk0x53e3bc;
 inline sUnk0x53e3bc* FUN_inline_Settings() { return (sUnk0x53e3bc*) g_unk0x53e3bc; }
-extern int g_unk0x554450;
-extern int g_unk0x554454;
-extern int g_unk0x554458;
-extern cBonusGame* g_unk0x5544b4;
 extern float g_unk0x54934c[]; // warning times (bonusgame.cpp)
 
 #endif // BONUSGAME_H

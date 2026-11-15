@@ -1,8 +1,9 @@
 #ifndef TEXTBOX_H
 #define TEXTBOX_H
 
+#include "gmglobals.h"
 #include <stddef.h>
-#include "gamesettings.h"
+#include "gamemanager.h"
 #include "hudgraphics.h"
 #include "hudwidget.h"
 #include "objectlist.h"
@@ -55,8 +56,8 @@ struct sTextBoxVoiceSet {
 
 extern sTextBoxSpeaker g_textBoxSpeakers[];
 extern sTextBoxVoiceSet g_textBoxVoices[];
-extern cTextBoxResources* g_unk0x554488;
-extern unsigned int g_unk0x561714; // text colour
+struct sFeColour; // frontend.h
+extern sFeColour g_unk0x561714; // text colour
 
 // Speaker ids 0x3d / 0x3e are the two players ("~~1UP" / "~~2UP"); their icon and voice come from
 // the player slot.
@@ -117,6 +118,13 @@ public:
 	void FUN_004a2f10();                    // slot 4: create the box
 	void FUN_004a2fe0();                    // slot 7: destroy it
 	virtual int VTable0x50();               // size of the object
+
+	// The speech bubble calls of the voice player (voiceplayer.cpp; stubs in stubs_ui.cpp).
+	class cUnk0x438fd0Bubble* FUN_00438fd0(const wchar_t* p_text, sVec2* p_a, sVec2* p_b, int p_id, int p_unk, int p_mode, int p_arg);
+	void FUN_00439030();
+	void FUN_00439040(float p_speed);
+	void FUN_00439050(float p_speed);
+	float FUN_00439060();
 
 	cTextBox* m_boxes[1]; // 0x58
 };
