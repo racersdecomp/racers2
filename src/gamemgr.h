@@ -143,17 +143,7 @@ public:
 	char m_unk0x458[0x49c - 0x458];
 };
 
-// The "Menu Manager" (0x2b4 bytes, ctor 0x41c310).
-// SIZE 0x2b4
-class cGmObj0xb0 : public cObject {
-public:
-	cGmObj0xb0(sObjectDescHeader* p_desc); // 0x41c310
-	void FUN_0041c500(int p_a);
-	void FUN_0041c680(int p_a);
-	void FUN_0041c6d0();
-
-	char m_unk0x58[0x2b4 - 0x58];
-};
+// The "Menu Manager" (0x2b4 bytes, ctor 0x41c310) is frontend.h cFrontEnd.
 
 // A plain object with a vtable of two slots (0x52f57c) that is not a cObject (0xa4 bytes). Its
 // constructor is inline in 0x407250.

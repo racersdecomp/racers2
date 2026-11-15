@@ -32,7 +32,7 @@ class cUnk0x554494;      // 0x9c "Bodypart Manager"
 class cEffectsManager;   // 0xa4 "Effects Manager" (ctor 0x470c80)
 struct cUnk0x5544a0;     // 0xa8 "SecondaryFX Manager" (ctor 0x478f30)
 class cPickupManager;    // 0xac "Weapons Manager" (ctor 0x48fdd0; pickupmanager.h)
-class cUnk0x5544a8;      // 0xb0 "Menu Manager" (ctor 0x41c310)
+class cFrontEnd;         // 0xb0 "Menu Manager" (ctor 0x41c310; frontend.h)
 struct sUnk0x5544b0;     // 0xb8 "Network App Layer" (ctor 0x4935b0)
 class cBonusGame;        // 0xbc the current bonus game
 class cGmObj0xb4;        // 0xb4 (gamemgr.h placeholder)
@@ -66,7 +66,7 @@ class cScreenPrinter;    // 0x9bdc "ScreenPrinter" (ctor 0x45f770; screenprinter
 #define g_unk0x55449c LR2_GM_MEMBER(cEffectsManager*, 0xa4)
 #define g_unk0x5544a0 LR2_GM_MEMBER(cUnk0x5544a0*, 0xa8)
 #define g_unk0x5544a4 LR2_GM_MEMBER(cPickupManager*, 0xac)
-#define g_unk0x5544a8 LR2_GM_MEMBER(cUnk0x5544a8*, 0xb0)
+#define g_unk0x5544a8 LR2_GM_MEMBER(cFrontEnd*, 0xb0)
 #define g_unk0x5544b0 LR2_GM_MEMBER(sUnk0x5544b0*, 0xb8)
 #define g_unk0x5544b4 LR2_GM_MEMBER(cBonusGame*, 0xbc)
 #define g_unk0x5544bc LR2_GM_MEMBER(cReverbManager*, 0xc4)

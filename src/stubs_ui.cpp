@@ -23,6 +23,7 @@
 #include "foyer.h"
 #include "pickupmanager.h"
 #include "hud.h"
+#include "frontend.h"
 
 
 
@@ -147,62 +148,8 @@ void cGfMenuB::FUN_00419680(int p_a)
 {
 }
 
-// STUB: LEGORACERS2 0x41c310
-cGmObj0xb0::cGmObj0xb0(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
-
-// STUB: LEGORACERS2 0x41c3f0
+// 0x41c3f0 is cFrontEnd::VTable0x50 (frontend.cpp; this slot points at the same folded body): unannotated.
 void cBonusAIObject::VTable0x54() {}
-
-// STUB: LEGORACERS2 0x41c500
-void cGmObj0xb0::FUN_0041c500(int p_a) {}
-
-// STUB: LEGORACERS2 0x41c680
-void cGmObj0xb0::FUN_0041c680(int p_a) {}
-
-// STUB: LEGORACERS2 0x41c6d0
-void cGmObj0xb0::FUN_0041c6d0() {}
-
-// STUB: LEGORACERS2 0x41caf0
-int cGfMenuF::FUN_0041caf0(float p_time, int p_a, int p_b, cGfInput* p_input)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x41dd30
-void cGfMenuF::FUN_0041dd30()
-{
-}
-
-// STUB: LEGORACERS2 0x41dd50
-void cGfMenuF::FUN_0041dd50(int p_a, int p_b)
-{
-}
-
-// STUB: LEGORACERS2 0x41ddb0
-void cGfMenuF::FUN_0041ddb0(int p_a, int p_b)
-{
-}
-
-// STUB: LEGORACERS2 0x422620
-void cGfMenuF::FUN_00422620(int p_a)
-{
-}
-
-// STUB: LEGORACERS2 0x422ff0
-void cGfMenuF::FUN_00422ff0(int p_a)
-{
-}
-
-// STUB: LEGORACERS2 0x423100
-float cUnk0x5544a8::FUN_00423100(int p_unk, cOverlayText* p_text)
-{
-	return 0.0f;
-}
-
-// STUB: LEGORACERS2 0x423640
-void cGfMenuF::FUN_00423640(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
-{
-}
 
 // STUB: LEGORACERS2 0x42ce60
 cGmObj0xcc::cGmObj0xcc() {}
@@ -635,13 +582,7 @@ char g_cheatSwitch[] = "fol";
 // GLOBAL: LEGORACERS2 0x53ec84
 char g_menuWidthText[] = " 99";
 
-// GLOBAL: LEGORACERS2 0x561714
-unsigned int g_menuSelectedColor;
-
 // Colour table (0x561238) of the front-end unit; its static initialiser is in w/g36's unit.
-// GLOBAL: LEGORACERS2 0x561238
-unsigned int g_unk0x561238;
-
 // ---- w/g22 (cSkelMobile stand-ins for g27 / g17 classes, ci-game) ----
 
 // Provisional stand-ins for code of other units (g17 / g27's generalmobile and skeleton units);
@@ -1009,3 +950,95 @@ void cHudManager::FUN_0042d270() {}
 
 // STUB: LEGORACERS2 0x42d6e0
 void cHud::FUN_0042d6e0() {}
+
+// Callees of the front-end unit (w/g36, frontend.cpp) that are not decompiled yet.
+
+// STUB: LEGORACERS2 0x436070
+void sUnk0x554488::FUN_00436070(int p_flag) {}
+
+// STUB: LEGORACERS2 0x435c40
+void sUnk0x554488::FUN_00435c40(int p_flag) {}
+
+// STUB: LEGORACERS2 0x4194c0
+void cGfMenuB::FUN_004194c0(int p_mode) {}
+
+// STUB: LEGORACERS2 0x4194f0
+void cGfMenuB::FUN_004194f0() {}
+
+// STUB: LEGORACERS2 0x4243b0
+sPageFlag::sPageFlag() : cMenuItem(-1) {}
+
+// STUB: LEGORACERS2 0x424430
+void sPageFlag::FUN_00424430(int p_a, sVec2* p_pos, const void* p_data, int p_b) {}
+
+// STUB: LEGORACERS2 0x425460
+int sPageFlag::FUN_00425460()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x415760
+sPageMode::sPageMode() : cMenuItem(-1) {}
+
+// STUB: LEGORACERS2 0x415930
+void sPageMode::FUN_00415930(int p_a, sVec2* p_pos, int p_player, const void* p_p1, const void* p_p2, int p_b) {}
+
+// STUB: LEGORACERS2 0x416a80
+void sPageMode::FUN_00416a80(int p_value) {}
+
+// STUB: LEGORACERS2 0x419cb0
+void cMenuVolume::FUN_00419cb0(int p_id, const sVec2* p_pos, float p_value, int p_flags, float p_step) {}
+
+// STUB: LEGORACERS2 0x41a340
+void cMenuSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, float p_step, const void* p_labels,
+	int p_leftText, int p_rightText, float p_speed)
+{
+}
+
+// STUB: LEGORACERS2 0x41b0d0
+void cMenuChoice2::FUN_0041b0d0(int p_id, const sVec2* p_pos, int p_selected, int p_a, int p_b, int p_textA,
+	int p_textB, float p_width, int p_d, int p_wrap)
+{
+}
+
+// STUB: LEGORACERS2 0x44abd0
+void sGamePlayer::FUN_0044abd0(int p_a) {}
+
+// STUB: LEGORACERS2 0x4938b0
+void sFeNetState::FUN_004938b0() {}
+
+// STUB: LEGORACERS2 0x493930
+void sFeNetState::FUN_00493930() {}
+
+// STUB: LEGORACERS2 0x4939c0
+int sFeNetState::FUN_004939c0(int p_a)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4937f0
+int sFeNetState::FUN_004937f0()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4943b0
+void sFeNetState::FUN_004943b0() {}
+
+// STUB: LEGORACERS2 0x493970
+void sFeNetState::FUN_00493970() {}
+
+// STUB: LEGORACERS2 0x4938f0
+void sFeNetState::FUN_004938f0() {}
+
+// STUB: LEGORACERS2 0x4b9280
+int cUnk0x54a330::FUN_004b9280()
+{
+	return 0;
+}
+
+// 0x406cd0 (a folded `return 1; ret 4`, annotated as cAttractMode::FUN_00406cd0) as the front-end calls it.
+int sFeObj78::FUN_00406cd0(int p_a)
+{
+	return 1;
+}

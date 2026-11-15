@@ -1,4 +1,5 @@
 #include "backdrop.h"
+#include "frontend.h"
 
 #include "gamemanager.h"
 #include "gameview.h"
@@ -178,7 +179,7 @@ void cBackdrop::FUN_00426bd0()
 int cBackdrop::FUN_00426c00()
 {
 	sGameState* settings = g_unk0x53e3c0;
-	int state = g_unk0x5544a8->m_unk0x1a0;
+	int state = g_unk0x5544a8->m_target;
 	if (settings->m_unk0x00 == 1 && state != 1) {
 		return 1;
 	}

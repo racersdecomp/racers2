@@ -1,4 +1,5 @@
 #include "menulist.h"
+#include "frontend.h"
 
 #include "maths.h"
 #include "overlay.h"
@@ -10,7 +11,6 @@
 extern char g_menuWidthText[];
 
 // The colour of the selected row.
-extern unsigned int g_menuSelectedColor;
 
 union sMenuColor {
 	unsigned int m_all;
@@ -282,7 +282,7 @@ void cMenuList::FUN_00417230(int p_row, int p_selected)
 	sMenuColor color;
 	int pulse = 0;
 	if (p_selected) {
-		color.m_all = g_menuSelectedColor;
+		color.m_all = *(unsigned int*) &g_unk0x561714;
 		pulse = 1;
 	}
 	else if (p_row >= g_unk0x53e3c0->m_unk0x1a6c) {

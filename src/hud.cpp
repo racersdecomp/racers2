@@ -496,7 +496,7 @@ void cHud::FUN_0042f490(cHudCar* p_car)
 	m_unk0x1a4 = 0;
 	m_unk0x1a8 = 0;
 	if (g_unk0x53e3c0->m_unk0x08 == 5) {
-		sHudRecord* record = (sHudRecord*) g_unk0x53e3bc->m_records.FUN_0040afc0(g_unk0x53e3c0->m_unk0x0c, g_unk0x53e3c0->m_unk0x10);
+		sHudRecord* record = (sHudRecord*) g_unk0x53e3bc->FUN_inline_Records()->FUN_0040afc0(g_unk0x53e3c0->m_unk0x0c, g_unk0x53e3c0->m_unk0x10);
 		m_unk0x1c0 = record->m_unk0x14;
 		m_unk0x1c4 = -1.0f;
 	}
@@ -1181,7 +1181,7 @@ void cHud::FUN_00430d20()
 		float scale = m_manager->m_positions.FUN_0042dd40(0x1e)->m_x;
 		m_texts[12]->FUN_004b3e50(scale);
 		m_texts[13]->FUN_004b3e50(scale);
-		sHudRecord record = *(sHudRecord*) g_unk0x53e3bc->m_records.FUN_0040afc0(g_unk0x53e3c0->m_unk0x0c, g_unk0x53e3c0->m_unk0x10);
+		sHudRecord record = *(sHudRecord*) g_unk0x53e3bc->FUN_inline_Records()->FUN_0040afc0(g_unk0x53e3c0->m_unk0x0c, g_unk0x53e3c0->m_unk0x10);
 		sLapTimeString time(record.m_unk0x14, 0x3a);
 		m_texts[13]->FUN_004b3b70(time.m_text, 0xc, 0);
 		m_texts[12]->FUN_004b3980((const wchar_t*) &record, 8, 0);

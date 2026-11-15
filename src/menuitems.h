@@ -14,8 +14,10 @@
 // sInputDeviceRecord: inputstate.h. sPoint2, sSpriteTexEntry, the sprite table sUnk0x554488 and
 // cMouseCursor: mousecursor.h. The globals 0x554470 (cHudResources, hudwidget.h), 0x554488 and
 // 0x5544a8 (cUnk0x5544a8, gameview.h) are Game Manager members: gmglobals.h.
-extern unsigned int g_unk0x561238; // colours
-extern unsigned int g_menuSelectedColor; // 0x561714 (menulist.cpp)
+// Colours of the front-end unit (frontend.cpp statics; sFeColour, frontend.h): 0x561714 selected, 0x561238.
+struct sFeColour;
+extern sFeColour g_unk0x561714;
+extern sFeColour g_unk0x561238;
 
 // Constants of other units, loaded from memory.
 
@@ -170,8 +172,9 @@ class cMenuSlider : public cMenuItem {
 public:
 	cMenuSlider();
 
-	void FUN_0041a340(int p_id, const sVec2* p_pos, int p_value, float p_step, float p_width,
-		int p_labels, int p_leftText, int p_rightText, float p_speed);
+	// 0x41a340 (ret 0x20: eight arguments, as the front-end passes them; not decompiled, stub in stubs_ui.cpp)
+	void FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, float p_step, const void* p_labels,
+		int p_leftText, int p_rightText, float p_speed);
 	void FUN_0041a7c0();                      // place the thumb
 	float FUN_0041ab60();                     // mouse position on the track, 0 - 1
 	int FUN_0041abf0(float p_value, float* p_out); // nearest step
@@ -202,6 +205,7 @@ public:
 // VTABLE: LEGORACERS2 0x530368
 class cMenuToggle : public cMenuItem {
 public:
+	cMenuToggle() : cMenuItem(-1), m_text(0) {} // inline in the front-end (0x41c890)
 	void FUN_0041acd0(int p_id, const sVec2* p_pos, int p_state, int p_noCentre, int p_wrap);
 	void FUN_0041aee0(sVec2* p_min, sVec2* p_max); // bounds over both states
 
@@ -224,8 +228,9 @@ public:
 	cMenuChoice2();
 	~cMenuChoice2();
 
-	void FUN_0041b0d0(int p_id, const sVec2* p_pos, int p_selected, int p_a, int p_b, int p_c,
-		int p_textA, int p_textB, float p_width, int p_d, int p_wrap);
+	// 0x41b0d0 (ret 0x28: ten arguments, as the front-end passes them; not decompiled, stub in stubs_ui.cpp)
+	void FUN_0041b0d0(int p_id, const sVec2* p_pos, int p_selected, int p_a, int p_b, int p_textA,
+		int p_textB, float p_width, int p_d, int p_wrap);
 	void FUN_0041b6f0(int* p_out, cMouseCursor* p_cursor); // which option the pointer is over
 
 	virtual void VTable0x00();                                   // 0x41b780
@@ -243,10 +248,11 @@ public:
 };
 
 // Number spinner (0 - 99 / 0 - 999) with a text.
-// SIZE 0x5c
-// VTABLE: LEGORACERS2 0x530354
+// SIZE 0x5c (vtable 0x530350; Ghidra split it at 0x530354)
+// VTABLE: LEGORACERS2 0x530350
 class cMenuNumber : public cMenuItem {
 public:
+	cMenuNumber() : cMenuItem(-1), m_text(0) {} // inline in the front-end (0x41c890)
 	int FUN_0041b840();                                  // format m_value into m_digits
 	void FUN_0041b8a0(int p_id, const sVec2* p_pos, int p_value, int p_min, int p_max, int p_wrap);
 
@@ -269,6 +275,7 @@ public:
 // VTABLE: LEGORACERS2 0x52fafc
 class cMenuChoice : public cMenuItem {
 public:
+	cMenuChoice() : cMenuItem(-1), m_count(0), m_selected(0), m_text(0) {} // inline in the front-end (0x41c890)
 	void FUN_0041bbc0(int p_index);                      // show an entry
 	void FUN_0041bc20(int p_id, const sVec2* p_pos, int* p_labels, int p_count, int p_selected,
 		int* p_numbers, int p_noCentre, float p_scale, float p_width, int p_wrap);

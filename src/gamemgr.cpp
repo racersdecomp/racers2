@@ -1,6 +1,7 @@
 #include "cheatinput.h"
 #include "gamemgr.h"
 #include "hud.h"
+#include "frontend.h"
 
 #include "attractmode.h"
 #include "cinematicmanager.h"
@@ -232,7 +233,7 @@ void cGameManager::FUN_004a2f10()
 		m_unk0xa8->FUN_004a2f10();
 
 		sObjectDescHeader menuDesc(10, sName24("Menu Manager"), sName24(g_unk0x553888));
-		m_unk0xb0 = new cGmObj0xb0(&menuDesc);
+		m_unk0xb0 = new cFrontEnd((sObjectDesc*) &menuDesc);
 		m_unk0xb0->m_flags |= 0x400000;
 		m_unk0xb0->FUN_004a2f10();
 

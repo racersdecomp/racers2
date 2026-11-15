@@ -417,6 +417,8 @@ class cBackdrop;
 typedef cBackdrop cGfMenuA;
 class cGfMenuB { // 0x84
 public:
+	void FUN_004194c0(int p_mode); // (frontend.cpp)
+	void FUN_004194f0();
 	void FUN_00419520(float p_time);
 	void FUN_00419410();
 	void FUN_00419680(int p_a);
@@ -462,22 +464,9 @@ public:
 // 0x17c is cheatinput.h cCheatInput.
 class cCheatInput;
 typedef cCheatInput cGfMenuE;
-class cGfMenuF { // 0x5544a8
-public:
-	int FUN_0041caf0(float p_time, int p_a, int p_b, cGfInput* p_input);
-	void FUN_00422ff0(int p_a);
-	void FUN_00422620(int p_a);
-	void FUN_0041dd30();
-	void FUN_0041dd50(int p_a, int p_b);
-	void FUN_0041ddb0(int p_a, int p_b);
-	void FUN_00423640(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
-	char m_unk0x00[0x208];
-	int m_unk0x208; // 0x208
-	char m_unk0x20c[4];
-	int m_unk0x210; // 0x210
-	char m_unk0x214[4];
-	unsigned int m_unk0x218; // 0x218 flags
-};
+// 0x5544a8 is frontend.h cFrontEnd (the Menu Manager, 0x2b4 bytes).
+class cFrontEnd;
+typedef cFrontEnd cGfMenuF;
 // The object at 0x5543f8 is the Game Manager (gamemanager.h).
 typedef cGameManager cGfSaveSystem;
 // g_unk0x5544a8: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfMenuF is a view.

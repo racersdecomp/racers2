@@ -224,7 +224,7 @@ class cVoicePlayer;
 class cGmObj0x9c;
 class cGmObj0xa4;
 class cGmObj0xa8;
-class cGmObj0xb0;
+class cFrontEnd;
 class cGmObj0xb4;
 class cGmObj0xb8;
 class cGmObj0xbc;
@@ -346,7 +346,7 @@ public:
 	cEffectsManager* m_unk0xa4;  // 0xa4
 	cSecondaryFXManager* m_unk0xa8; // 0xa8
 	cPickupManager* m_unk0xac;   // 0xac
-	cGmObj0xb0* m_unk0xb0;       // 0xb0
+	cFrontEnd* m_unk0xb0;        // 0xb0 "Menu Manager" (frontend.h)
 	cGmObj0xb4* m_unk0xb4;       // 0xb4
 	cGmObj0xb8* m_unk0xb8;       // 0xb8
 	cGmObj0xbc* m_unk0xbc;       // 0xbc
@@ -421,14 +421,27 @@ struct sGameSettings {
 	sControlSetup m_controls; // 0x00 (manager 0x130; m_names: menuunk530498.cpp)
 	char m_unk0x2c[0x98 - 0x2c];
 	float m_musicVolume;      // 0x98
-	char m_unk0x9c[0x14];
+	float m_unk0x9c;          // 0x9c (effects volume; frontend.cpp)
+	int m_unk0xa0;            // 0xa0
+	int m_unk0xa4;            // 0xa4
+	int m_unk0xa8[2];         // 0xa8 (per player)
 	int m_language;           // 0xb0
-	char m_unk0xb4[0x164];
+	char m_unk0xb4[0x20c - 0xb4];
+	int m_unk0x20c;           // 0x20c display mode (width, height, depth; frontend.cpp)
+	int m_unk0x210;           // 0x210
+	int m_unk0x214;           // 0x214
 	int m_unk0x218;           // 0x218
-	char m_unk0x21c[0x04];
+	int m_unk0x21c;           // 0x21c
 	sUnlockSet m_unlocks;     // 0x220 (manager 0x350; w/g11 called it the input manager)
 	sTrackFlags m_trackFlags; // 0x240 (manager 0x370)
-	sEntryTable m_records;    // 0x244 (manager 0x374; hud.cpp reads a 0x18-byte record)
+	char m_unk0x244[0x7f8c - 0x244]; // 0x244 (manager 0x374) the record table, see FUN_inline_Records
+	int m_unk0x7f8c[2];       // 0x7f8c (per player; frontend.cpp)
+	int m_unk0x7f94[2];       // 0x7f94
+	int m_unk0x7f9c;          // 0x7f9c
+	int m_unk0x7fa0[7];       // 0x7fa0 (the block ends at 0x7fbc = manager 0x80ec, where sGameState starts)
+
+	// The table of 0x18-byte records at 0x244 (best times; hud.cpp, frontend.cpp).
+	sEntryTable* FUN_inline_Records() { return (sEntryTable*) m_unk0x244; }
 };
 
 extern sGameSettings* g_unk0x53e3bc;

@@ -26,9 +26,6 @@ extern const float g_unk0x53fa10 = 0.5f;
 // STUB: LEGORACERS2 0x403380
 void FUN_00403380(const sFileName& p_src, sFileName* p_dst) {}
 
-// STUB: LEGORACERS2 0x41de70
-void cUnk0x5544a8::FUN_0041de70(int p_a) {}
-
 // STUB: LEGORACERS2 0x433750
 void cUnk0x679b74Names::FUN_00433750(const sWideName* p_name, int p_index) {}
 

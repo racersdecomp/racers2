@@ -1,4 +1,5 @@
 #include "menuitems.h"
+#include "frontend.h"
 
 #include "gameview.h"
 #include "hudwidget.h"
@@ -868,10 +869,10 @@ int cMenuChoice2::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 	if (m_selected != old) {
 		int index = m_selected ? 0 : 2;
 		if (!(~g_unk0x5544a8->m_unk0x218 & 1)) {
-			*(unsigned int*) &p_input = g_menuSelectedColor;
+			*(unsigned int*) &p_input = *(unsigned int*) &g_unk0x561714;
 		}
 		else {
-			*(unsigned int*) &p_input = g_unk0x561238;
+			*(unsigned int*) &p_input = *(unsigned int*) &g_unk0x561238;
 		}
 		m_texts[index]->FUN_004b3df0((unsigned int*) &p_input);
 		old = -1;

@@ -1,4 +1,5 @@
 #include "window.h"
+#include "frontend.h"
 #include "unk53648c.h"
 #include "vizshapes.h"
 #include "attractmode.h"
@@ -596,7 +597,7 @@ void cGameFlow::FUN_00427eb0(int p_a, float p_time)
 	}
 
 	int idle = 0;
-	switch (((cGfMenuF*) g_unk0x5544a8)->FUN_0041caf0(p_time, 0, p_a, input)) {
+	switch (((cGfMenuF*) g_unk0x5544a8)->FUN_0041caf0(p_time, 0, (sInputDeviceRecord*) p_a, input)) {
 	case 1:
 		FUN_0042a770(0);
 		break;
