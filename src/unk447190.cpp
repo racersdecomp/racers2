@@ -4,6 +4,10 @@
 #include "maths.h"
 
 #include <string.h>
+#include "terrain2.h"
+#include "terrain.h"
+#include "aicommon.h"
+#include "eventnames.h"
 
 // Unit 0x447190 - 0x4483b0. 0x447190 / 0x4471a0 are the maths.h initialiser; the following
 // 5-byte-thunk + initialiser pairs (0x4471b0 ... 0x4472a0) are dynamic initialisers of the globals
@@ -108,9 +112,111 @@ void cUnk0x53180c::FUN_004a2fe0()
 	delete m_unk0x1f4;
 }
 
-// STUB: LEGORACERS2 0x447540
+// FUNCTION: LEGORACERS2 0x447540
 int cUnk0x53180c::VTable0x18(float p_time)
 {
+	int lit = 0;
+	sVec3 dir;
+	cAIObject::VTable0x18(p_time);
+	FUN_00447c80(p_time);
+	cUnk0x1f8Obj* mover;
+	if (m_unk0xdc == 2) {
+		mover = (cUnk0x1f8Obj*) m_unk0x1f4->m_unk0x64;
+		sVec3* dst = &m_unk0x14c;
+		sVec3* pos = mover->FUN_inline_Body()->VTable0x14();
+		*dst = *pos;
+		dst->m_x = m_unk0x130.m_x + dst->m_x;
+		dst->m_y = m_unk0x130.m_y + dst->m_y;
+		dst->m_z = m_unk0x130.m_z + dst->m_z;
+		mover = (cUnk0x1f8Obj*) m_unk0x1f4->m_unk0x64;
+	} else {
+		sVec3* dst = &m_unk0x14c;
+		sVec3* pos = m_unk0x1f8->FUN_inline_Body()->VTable0x14();
+		*dst = *pos;
+		dst->m_x = m_unk0x130.m_x + dst->m_x;
+		dst->m_y = m_unk0x130.m_y + dst->m_y;
+		dst->m_z = m_unk0x130.m_z + dst->m_z;
+		mover = m_unk0x1f8;
+	}
+	sQuat* dstRot = &m_unk0x158;
+	sQuat* rot = mover->FUN_inline_Body()->VTable0x1c();
+	*dstRot = *rot;
+	dstRot->FUN_004a5500(m_unk0x13c);
+	if (FUN_inline_At<int>(m_unk0x1f8, 0x298) != 0) {
+		if (m_unk0xdc != 4 && m_unk0x88) {
+			cAIDriver* driver = (cAIDriver*) m_unk0x88->FUN_004b61f0(m_unk0x1e8);
+			cAIWorld* world = g_unk0x5544b8;
+			if (world) {
+				sVec3* pos = ((cUnk0x1f8Obj*) m_unk0x1e8)->FUN_inline_Body()->VTable0x14();
+				if (world->FUN_004b55c0(pos)) {
+					driver->VTable0x60();
+				}
+			}
+			cTerrain2* terrain = (cTerrain2*) g_unk0x53e3c0->m_unk0x48;
+			if (terrain) {
+				int xMin;
+				int zMin;
+				int xMax;
+				int zMax;
+				sVec3* pos = ((cUnk0x1f8Obj*) m_unk0x1e8)->FUN_inline_Body()->VTable0x14();
+				if (!terrain->FUN_004c4d30(pos, 6.0f, &xMin, &zMin, &xMax, &zMax)) {
+					driver->VTable0x60();
+				}
+			}
+		}
+		int state = m_unk0xdc;
+		if (state == 2) {
+			if (FUN_inline_At<float>(m_unk0x1f8, 0x2bc) / FUN_inline_At<float>(m_unk0x1f8, 0x2b0) != 0.0f) {
+				FUN_00447990();
+			}
+			if (FUN_0044a4f0(0)->m_flags & 0x10) {
+				m_unk0x198 = 1.0f;
+			}
+		} else if (state < 4 || state > 5) {
+			p_time = FUN_inline_At<float>(m_unk0x1f8, 0x230);
+			if (p_time != 0.0f) {
+				m_unk0x1f4->FUN_inline_Fig()->FUN_0044fe60(&dir);
+				FUN_inline_At<float>(m_unk0x1f8, 0x230) = 0.0f;
+				m_unk0x1f8->FUN_inline_Car()->FUN_004447f0(p_time);
+				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->FUN_0044afb0(0.0f);
+				FUN_0044a160(0.2f);
+			}
+			if (FUN_0044a520(0)->m_unk0x04 & 8) {
+				FUN_inline_AIEvents()->VTable0x3c(&g_playerFiresWeapon, this);
+				FUN_00448330();
+			}
+			if (FUN_0044a4f0(0)->m_flags & 0x10) {
+				m_unk0x198 = 1.0f;
+			}
+			if (FUN_inline_At<float>(m_unk0x1f8, 0x2bc) / FUN_inline_At<float>(m_unk0x1f8, 0x2b0) == 0.0f) {
+				FUN_00447930();
+			}
+			lit = 1;
+		}
+		if (m_unk0x204) {
+			cSpotLight* light = (cSpotLight*) m_unk0x204;
+			sMatrix33 m;
+			m.FUN_004a4d30(VTable0x58());
+			sVec3 aim;
+			aim.m_x = 0.0f;
+			aim.m_y = -0.39f;
+			aim.m_z = 0.91f;
+			sVec3 pos;
+			pos.m_x = 0.0f;
+			pos.m_y = 0.0f;
+			pos.m_z = 3.0f;
+			aim.FUN_004a4e00(m);
+			light->SetDirection(&aim);
+			pos.FUN_004a4e00(m);
+			sVec3* base = VTable0x54();
+			pos.m_x = pos.m_x + base->m_x;
+			pos.m_y = pos.m_y + base->m_y;
+			pos.m_z = pos.m_z + base->m_z;
+			light->m_position = pos;
+			light->FUN_004befe0();
+			light->FUN_004bed30(lit);
+		}
+	}
 	return 1;
 }
 
