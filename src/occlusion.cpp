@@ -915,8 +915,9 @@ int cUnk0x67bafc::FUN_004d4520(float* p_box)
 			sVec3* n = m_frustum.m_normals;
 			sVec3* point = m_frustum.m_points;
 			do {
-				if (((unsigned int) ((corner[2] - point->m_z) * n->m_z + (corner[1] - point->m_y) * n->m_y +
-						 (corner[0] - point->m_x) * n->m_x) & 0x80000000) != 0) {
+				float dot = (corner[0] - point->m_x) * n->m_x + (corner[1] - point->m_y) * n->m_y +
+							(corner[2] - point->m_z) * n->m_z;
+				if ((*(unsigned int*) &dot & 0x80000000) != 0) {
 					s_mask = 1 << i;
 					goto next;
 				}
@@ -1077,11 +1078,13 @@ void cUnk0x67bafc::FUN_004d4a50(cTerrain2* p_terrain)
 					float progress = (float) done / (float) total;
 					float minutes = ((float) (int) FUN_004b2960()->VTable0x08() - start) * 1.6666667e-05f;
 					if (minutes <= 5.0f || progress <= 0.0f) {
-						APP_PRINT(FUN_0049a760(), "Generating occlusion information, %0.1f%% complete", progress * 100.0);
+						cApp* printer = FUN_0049a760();
+						APP_PRINT(printer, "Generating occlusion information, %0.1f%% complete", progress * 100.0);
 					}
 					else {
 						minutes = (1.0f / progress) * minutes;
-						APP_PRINT(FUN_0049a760(), "Generating occlusion information, %0.1f%% complete, %0.0f minutes left",
+						cApp* printer = FUN_0049a760();
+						APP_PRINT(printer, "Generating occlusion information, %0.1f%% complete, %0.0f minutes left",
 							progress * 100.0, minutes - minutes * progress);
 					}
 					width = m_width;

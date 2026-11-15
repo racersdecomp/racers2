@@ -3,8 +3,8 @@
 #include "occlusion.h"
 #include "terrain2.h"
 
-// STUB: LEGORACERS2 0x4b5f10
 // Real body (from the decompilation): lays out the vertex format and sets the stride.
+// STUB: LEGORACERS2 0x4b5f10
 cSourceVertexBuffer::cSourceVertexBuffer(unsigned short p_flags, short p_count, int p_unk, int p_align)
 {
 	m_stride = 0;
