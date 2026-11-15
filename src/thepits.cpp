@@ -1,4 +1,5 @@
 #include "thepits.h"
+#include "generalmobile.h"
 
 #include "maths.h"
 
@@ -50,7 +51,7 @@ void cThePits::FUN_004a2f10()
 // FUNCTION: LEGORACERS2 0x451be0
 void cThePits::FUN_004a2fe0()
 {
-	cGeneralStatic::FUN_004a2fe0();
+	((cGeneralMobile*) this)->cGeneralMobile::FUN_004a2fe0(); // the original shares 0x4bcef0 with cGeneralMobile
 }
 
 // FUNCTION: LEGORACERS2 0x451bf0

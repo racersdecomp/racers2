@@ -1,4 +1,5 @@
 #include "awarddisplay.h"
+#include "generalmobile.h"
 
 // Static initialisers: 0x439070/0x439080 (2 pi, from maths.h), 0x439090/0x4390a0 and
 // 0x4390c0/0x4390d0 (the two values below), 0x4390f0/0x439100 (the factory).
@@ -51,7 +52,7 @@ void cAwardDisplay::FUN_004a2f10()
 void cAwardDisplay::FUN_004a2fe0()
 {
 	m_unk0x48->m_unk0x08 = (sUnk0x48Inner*) m_model1;
-	cGeneralStatic::FUN_004a2fe0();
+	((cGeneralMobile*) this)->cGeneralMobile::FUN_004a2fe0(); // the original shares 0x4bcef0 with cGeneralMobile
 	g_modelCache.FUN_004a7a70(m_model2);
 	g_modelCache.FUN_004a7a70(m_model1);
 }

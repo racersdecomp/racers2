@@ -1,4 +1,5 @@
 #include "carbuilderbrick.h"
+#include "generalmobile.h"
 
 #include "maths.h"
 
@@ -49,7 +50,7 @@ void cCarBuilderBrick::FUN_004a2fe0()
 		m_unk0x48->m_unk0x08 = m_origModel;
 	}
 
-	cGeneralStatic::FUN_004a2fe0();
+	((cGeneralMobile*) this)->cGeneralMobile::FUN_004a2fe0(); // the original shares 0x4bcef0 with cGeneralMobile
 }
 
 // FUNCTION: LEGORACERS2 0x403a50

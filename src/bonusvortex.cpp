@@ -1,4 +1,5 @@
 #include "maths.h"
+#include "generalmobile.h"
 
 #include "bonusvortex.h"
 #include "eventnames.h"
@@ -262,7 +263,7 @@ void cBonusVortex::FUN_004a2f10()
 // FUNCTION: LEGORACERS2 0x4399d0
 void cBonusVortex::FUN_004a2fe0()
 {
-	cGeneralStatic::FUN_004a2fe0();
+	((cGeneralMobile*) this)->cGeneralMobile::FUN_004a2fe0(); // the original shares 0x4bcef0 with cGeneralMobile
 
 	int* tex = &m_coneTex[5];
 	int i = 6;

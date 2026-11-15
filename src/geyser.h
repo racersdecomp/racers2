@@ -35,7 +35,7 @@ struct sGeyserParticle {
 };
 
 // SIZE 0x298
-// VTABLE: LEGORACERS2 0x532f80 (0x532a3c is the base's)
+// VTABLE: LEGORACERS2 0x532f80
 class cGeyser : public cUnk0x67a318Client {
 public:
 	cGeyser(); // 0x477550, out of line (the effects manager creates the eight with an array new)

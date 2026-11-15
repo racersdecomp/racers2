@@ -1,4 +1,5 @@
 #include "pickupmanager.h"
+#include "generalmobile.h"
 #include "weaponpickup.h"
 #include "engineconsts.h"
 #include <math.h>
@@ -146,7 +147,7 @@ void cWeaponPickup::FUN_004a2fe0()
 {
 	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
 	m_child->FUN_004a2fe0();
-	cGeneralStatic::FUN_004a2fe0();
+	((cGeneralMobile*) this)->cGeneralMobile::FUN_004a2fe0(); // the original shares 0x4bcef0 with cGeneralMobile
 	FUN_004af2f0(1)->VTable0x3c(m_sound);
 	if (m_child) {
 		delete m_child;

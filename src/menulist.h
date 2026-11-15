@@ -55,7 +55,7 @@ struct sPointInit {
 
 // A vertical list of ten rows (a label and a two digit value each) with a mouse / keyboard
 // selection (the settings menus). The name and the readings of the fields are guesses.
-// VTABLE: LEGORACERS2 0x52fb44 cMenuBase
+// VTABLE: LEGORACERS2 0x52fb44
 // SIZE 0xc4
 class cMenuList : public cMenuBase {
 public:

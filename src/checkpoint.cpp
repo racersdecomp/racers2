@@ -1,4 +1,5 @@
 #include "checkpoint.h"
+#include "generalmobile.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -75,7 +76,7 @@ void cCheckPoint::FUN_004a2f10()
 void cCheckPoint::FUN_004a2fe0()
 {
 	m_unk0x48->m_unk0x08 = m_model;
-	cGeneralStatic::FUN_004a2fe0();
+	((cGeneralMobile*) this)->cGeneralMobile::FUN_004a2fe0(); // the original shares 0x4bcef0 with cGeneralMobile
 }
 
 // FUNCTION: LEGORACERS2 0x4bbb70
@@ -175,7 +176,7 @@ cCheckPointSupervisor::~cCheckPointSupervisor()
 void cCheckPointSupervisor::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000) && !FUN_0049a760()->VTable0x14()) {
-		sObjectDescHeader desc(0, sName24("Lap Timer Manager"), sName24(""));
+		sObjectDescHeader desc(0, sName24("Lap Timer Manager"), sName24(g_unk0x553888));
 		m_lapTimer = new cLapTimes((sObjectDesc*) &desc);
 		m_lapTimer->m_flags |= 0x400000;
 	}
