@@ -205,7 +205,7 @@ cSpline::cSpline(sObjectDesc* p_desc) : cObject(7, p_desc, 0)
 
 	sSplinePoint* points = (sSplinePoint*) operator new(count << 5);
 	if (points) {
-		for (int i = 0; i < count; i++) {
+		for (int i = 0; i <= count - 1; i++) {
 			points[i].m_pos = g_unk0x6e4e20;
 			points[i].m_up = g_unk0x6e4e58;
 			points[i].m_flags = 0;
@@ -689,14 +689,14 @@ float cSpline::FUN_004d1a20()
 }
 
 // FUNCTION: LEGORACERS2 0x4d1a70
-void cSpline::FUN_004d1a70()
+float cSpline::FUN_004d1a70()
 {
+	float total = 0.0f;
 	int count = m_count;
 	if (m_closed == 0) {
 		count--;
 	}
 
-	float total = 0.0f;
 	if (count > 0) {
 		float* length = &m_points[0].m_length;
 		do {
@@ -706,7 +706,7 @@ void cSpline::FUN_004d1a70()
 		} while (count != 0);
 	}
 
-	m_length = total;
+	return m_length = total;
 }
 
 // FUNCTION: LEGORACERS2 0x4d1aa0

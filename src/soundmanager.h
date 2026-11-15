@@ -310,6 +310,7 @@ public:
 	void FUN_004b07e0();
 	cSoundSample* FUN_004b0800(const char* p_name); // the loaded sample of that file name
 	cSoundSample* FUN_004b0870();                   // a free sample slot
+	void FUN_004b09b0(char* p_dest, const char* p_src); // copy a file name, extension -> "aif", lower case
 	cSoundSample* FUN_004b08a0(const char* p_file); // find or load a sample
 	cSoundUnk0x34* FUN_004b0da0();                  // a free listener slot
 	cSoundUnk0x34* FUN_004b0dc0(cObject* p_object); // the listener slot of an object
@@ -386,6 +387,5 @@ float FUN_00503340(float p_volume);
 extern char g_unk0x553888[];
 
 // Copies a file name and gives it the extension "aif" in lower case (stdcall, 0x4b09b0).
-void __stdcall FUN_004b09b0(char* p_dest, const char* p_src);
 
 #endif // SOUNDMANAGER_H

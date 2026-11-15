@@ -113,7 +113,6 @@ g_unk0x6ff400 0x6ff400 [0x40]
 sCineEntry::sCineEntry() 0x45c660
 sCineSlot::sCineSlot() 0x45c6b0
 sCineSlot::~sCineSlot() -  # Also 0x479030 (folded into the annotated copy, cSecondaryFXManager::FUN_004aa790).
-sCollisionEntry::~sCollisionEntry() 0x4fb680
 sColour::sColour(unsigned int) 0x474280
 sCorkVertex::sCorkVertex() -  # The shared empty constructor 0x409190 (folded; not annotated).
 sNetRec::sNetRec() -  # 0x409190 (the shared empty constructor) is annotated as sVec2::sVec2.

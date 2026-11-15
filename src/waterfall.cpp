@@ -757,15 +757,15 @@ void cWaterFall::FUN_004cfb80()
 		do {
 			sUnk0x67a318Node* node = *slot;
 			if (node) {
-				if (*(float*) &node->m_unk0x58[0] <= node->m_unk0x10.m_y) {
+				if (node->m_unk0x10.m_y < *(float*) &node->m_unk0x58[0]) {
+					g_unk0x67a318.FUN_004bd590(node);
+					*slot = 0;
+				}
+				else {
 					node->m_unk0x10.m_x = node->m_unk0x10.m_x + node->m_unk0x00.m_x;
 					node->m_unk0x10.m_y = node->m_unk0x00.m_y + node->m_unk0x10.m_y;
 					node->m_unk0x10.m_z = node->m_unk0x00.m_z + node->m_unk0x10.m_z;
 					node->m_unk0x00.m_y = node->m_unk0x00.m_y - 0.02f;
-				}
-				else {
-					g_unk0x67a318.FUN_004bd590(node);
-					*slot = 0;
 				}
 			}
 
@@ -781,7 +781,7 @@ void cWaterFall::FUN_004aa790()
 	if (m_target) {
 		float distance = g_unk0x679ef0->FUN_004ba370(&m_centre);
 		if (distance + m_radius > 0.1f) {
-			if (!g_unk0x679ef0->m_unk0x270.FUN_inline_IsVisible(&m_centre, m_radius)) {
+			if (!g_unk0x679ef0->m_unk0x270.FUN_inline_IsVisibleXYZ(&m_centre, m_radius)) {
 				return;
 			}
 
@@ -794,7 +794,7 @@ void cWaterFall::FUN_004aa790()
 
 			if (second) {
 				int limit = ((cWaterSheet*) second)->FUN_004f81b0();
-				if (limit - 1 < detail) {
+				if (detail > limit - 1) {
 					detail = limit - 1;
 				}
 			}

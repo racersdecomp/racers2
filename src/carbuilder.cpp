@@ -79,9 +79,9 @@ inline char FUN_inline_ToCell(float p_v, float p_inv)
 
 inline void FUN_inline_Negate(sVec3* p_v)
 {
-	p_v->m_x *= g_unk0x52f2d4;
-	p_v->m_y *= g_unk0x52f2d4;
-	p_v->m_z *= g_unk0x52f2d4;
+	p_v->m_x *= -1.0f;
+	p_v->m_y *= -1.0f;
+	p_v->m_z *= -1.0f;
 }
 
 // The footprint scratch map of the collision test (14 x 30 bytes).
@@ -1067,10 +1067,7 @@ int cCarBuilder::FUN_00402d70(int p_brick, int p_rot, sBrickCell* p_cell, int p_
 		case 2:
 			if (result <= 2) {
 				result = 2;
-				if (cur.m_y >= top) {
-					*p_cell = cur;
-				}
-				else if (p_commit) {
+				if (cur.m_y >= top || p_commit) {
 					*p_cell = cur;
 				}
 			}
@@ -1078,20 +1075,14 @@ int cCarBuilder::FUN_00402d70(int p_brick, int p_rot, sBrickCell* p_cell, int p_
 		case 3:
 			if (result <= 3) {
 				result = 3;
-				if (cur.m_y >= top) {
-					*p_cell = cur;
-				}
-				else if (p_commit) {
+				if (cur.m_y >= top || p_commit) {
 					*p_cell = cur;
 				}
 			}
 			break;
 		case 4:
 			result = 4;
-			if (cur.m_y >= top) {
-				*p_cell = cur;
-			}
-			else if (p_commit) {
+			if (cur.m_y >= top || p_commit) {
 				*p_cell = cur;
 			}
 			break;
@@ -1100,7 +1091,7 @@ int cCarBuilder::FUN_00402d70(int p_brick, int p_rot, sBrickCell* p_cell, int p_
 			break;
 		}
 
-		if (cur.m_y == 0) {
+		if (cur.m_y <= 0) {
 			return result;
 		}
 		cur.m_y--;

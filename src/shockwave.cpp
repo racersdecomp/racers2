@@ -416,9 +416,9 @@ void cShockRing::VTable0x10()
 // FUNCTION: LEGORACERS2 0x48ab80
 void cShockRing::FUN_0048ab80(cShockVB* p_vb, float p_a, float p_b, int p_c, unsigned int p_d)
 {
-	float half = p_b * g_unk0x52f408;
+	float half = p_b * 0.5f;
 	p_b = half;
-	float step = -((half + half) * g_unk0x52f408);
+	float step = -((half + half) * 0.5f);
 	p_d &= 0xff;
 	p_vb->VTable0x1c(p_c);
 	if (p_vb->VTable0x04(0, 0, 1, 0) == 1) {
@@ -452,7 +452,7 @@ void cShockRing::FUN_0048ab80(cShockVB* p_vb, float p_a, float p_b, int p_c, uns
 				p_vb->VTable0x90(0, uv);
 				p_vb->VTable0x50();
 				y += step;
-				uv[1] += g_unk0x52f408;
+				uv[1] += 0.5f;
 			}
 
 			uv[0] += g_unk0x52f49c;
@@ -468,9 +468,9 @@ void cShockRing::FUN_0048ab80(cShockVB* p_vb, float p_a, float p_b, int p_c, uns
 // FUNCTION: LEGORACERS2 0x48ad00
 void cShockRing::FUN_0048ad00(float p_a, float p_b, float p_c, unsigned int p_d, const sVec3* p_pos)
 {
-	float size = p_c * g_unk0x52f408;
+	float size = p_c * 0.5f;
 	sShockRingEntry* entry = &m_entries[m_count];
-	if (size == g_unk0x52f2f0 || m_count >= 6) {
+	if (size == 0.0f || m_count >= 6) {
 		return;
 	}
 

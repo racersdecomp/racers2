@@ -224,6 +224,8 @@ void cFrontEnd::FUN_0041c500(int p_flag)
 
 	sFrontEndSpriteDesc desc;
 	sFrontEndTexEntry tex;
+	tex.m_uv[0].m_y = 1.0f;
+	tex.m_uv[1].m_y = 0.0f;
 	*(sFrontEndTexEntry*) &desc.m_texture = tex;
 	desc.m_unk0x40 = 0;
 	desc.m_unk0x44 = 0;

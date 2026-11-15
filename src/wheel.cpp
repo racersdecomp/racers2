@@ -137,21 +137,7 @@ int cWheel::VTable0x24()
 		return FUN_inline_Body().FUN_004a6620();
 	}
 
-	if (m_unk0x23c == g_unk0x549bb8) {
-		if (!m_unk0x274) {
-			m_unk0x274 = 1;
-			m_unk0x278 = 0;
-			if (car) {
-				car->m_unk0x1b4 |= m_unk0x238;
-			}
-		}
-		else {
-			m_unk0x278++;
-		}
-		FUN_inline_Link()->m_ends[0].FUN_004cdec0();
-		FUN_inline_Link()->m_ends[1].FUN_004cdec0();
-	}
-	else {
+	if (m_unk0x23c != g_unk0x549bb8) {
 		if (!m_unk0x274) {
 			m_unk0x278++;
 			return 0;
@@ -160,8 +146,21 @@ int cWheel::VTable0x24()
 		m_unk0x278 = 0;
 		if (car) {
 			car->m_unk0x1b4 &= ~m_unk0x238;
-			return 0;
 		}
+	}
+	else {
+		if (m_unk0x274) {
+			m_unk0x278++;
+		}
+		else {
+			m_unk0x274 = 1;
+			m_unk0x278 = 0;
+			if (car) {
+				car->m_unk0x1b4 |= m_unk0x238;
+			}
+		}
+		FUN_inline_Link()->m_ends[0].FUN_004cdec0();
+		FUN_inline_Link()->m_ends[1].FUN_004cdec0();
 	}
 	return 0;
 }

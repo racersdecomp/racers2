@@ -78,7 +78,7 @@ cSoundSample* cSoundManager::FUN_004b08a0(const char* p_file)
 
 // Copies a file name and changes its extension to "aif", in lower case.
 // FUNCTION: LEGORACERS2 0x4b09b0
-void __stdcall FUN_004b09b0(char* p_dest, const char* p_src)
+void cSoundManager::FUN_004b09b0(char* p_dest, const char* p_src)
 {
 	char* extension = 0;
 	memcpy(p_dest, p_src, 0x80);
@@ -254,9 +254,10 @@ void cSoundManager::VTable0x80(cObject* p_object, float p_a, float p_b)
 // FUNCTION: LEGORACERS2 0x4b0d80
 void cSoundManager::FUN_004b0d80()
 {
-	for (int i = 0; i < 8; i++) {
-		m_unk0x249fc[i].FUN_004b0fc0();
-		m_unk0x249fc[i].m_unk0x08 = i;
+	cSoundUnk0x34* p = m_unk0x249fc;
+	for (int i = 0; i < 8; i++, p++) {
+		p->FUN_004b0fc0();
+		p->m_unk0x08 = i;
 	}
 }
 
@@ -343,8 +344,9 @@ void cSoundUnk0x34::FUN_004b0fc0()
 {
 	m_unk0x00 = 0;
 	m_unk0x04 = 0;
-	m_name = sName24(g_unk0x553888);
+	sName24 name(g_unk0x553888);
 	m_unk0x24 = 0;
+	m_name = name;
 	m_unk0x30 = 0;
 	m_unk0x28 = 0;
 	m_unk0x2c = 0;

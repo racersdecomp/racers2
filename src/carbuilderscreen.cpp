@@ -1601,9 +1601,10 @@ void cCarBuilderScreen::FUN_00469a30()
 	do {
 		if (*handle != -1) {
 			cHudResources* mgr = g_unk0x554470;
-			mgr->FUN_00429320((cObject**) (handle - 3), *handle);
+			cObject** slot = (cObject**) (handle - 3);
+			mgr->FUN_00429320(slot, *handle);
 			*handle = -1;
-			*(void**) (handle - 3) = 0;
+			*slot = 0;
 		}
 		handle--;
 		i--;
@@ -1650,7 +1651,7 @@ void cCarBuilderScreen::FUN_00469aa0()
 	int y0 = FUN_inline_FloatToInt(g_unk0x5327b4 * height);
 	int x0 = FUN_inline_FloatToInt(g_unk0x5327b0 * width);
 	camera->FUN_004ba810(sHudRect(x0, y0, x1, y1));
-	camera->m_unk0x1a4 = g_unk0x53291c;
+	{ float fov = g_unk0x53291c; camera->m_unk0x1a4 = fov; }
 	camera->FUN_004ba3b0();
 
 	camera = (cHudCamera*) m_ptrs2[1];
@@ -1659,7 +1660,7 @@ void cCarBuilderScreen::FUN_00469aa0()
 	y0 = FUN_inline_FloatToInt(g_unk0x5327c4 * height);
 	x0 = FUN_inline_FloatToInt(g_unk0x5327c0 * width);
 	camera->FUN_004ba810(sHudRect(x0, y0, x1, y1));
-	camera->m_unk0x1a4 = g_unk0x532920;
+	{ float fov = g_unk0x532920; camera->m_unk0x1a4 = fov; }
 	camera->FUN_004ba3b0();
 
 	m_unk0x27b0 = 0.0f;

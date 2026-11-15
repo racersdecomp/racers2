@@ -290,10 +290,10 @@ void cUnk0x554494::FUN_0044d9e0()
 // FUNCTION: LEGORACERS2 0x44da70
 cModel* cUnk0x554494::FUN_0044da70(int p_index)
 {
-	if ((m_unk0x45c[p_index].m_flags & 2) == 0) {
-		return 0;
+	if (m_unk0x45c[p_index].m_flags & 2) {
+		return m_unk0x45c[p_index].m_model;
 	}
-	return m_unk0x45c[p_index].m_model;
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x44daa0

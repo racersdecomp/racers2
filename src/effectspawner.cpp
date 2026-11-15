@@ -475,7 +475,7 @@ void cUnk0x4731f0::FUN_004741d0(sVec3* p_pos, float p_scale, int p_type)
 sColour::sColour(unsigned int p_rgb)
 {
 	m_r = (unsigned char) p_rgb;
-	m_g = (unsigned char) (p_rgb >> 8);
-	m_b = (unsigned char) (p_rgb >> 16);
+	m_g = (unsigned char) ((int) p_rgb >> 8);
+	m_b = (unsigned char) ((int) p_rgb >> 16);
 	m_a = (unsigned char) (p_rgb >> 24);
 }

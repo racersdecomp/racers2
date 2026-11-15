@@ -211,7 +211,7 @@ int cBonusGame::VTable0x18(float p_time)
 	case 6:
 		return FUN_00497a50(p_time);
 	case 7:
-		break;
+		return 0;
 	}
 	return 0;
 }

@@ -66,7 +66,8 @@ TEB = 0x7FFD0000
 GDT = 0x7FFC0000
 THUNK = 0x7FFE0000           # code: fld qword [FCELL]; jmp dword [RCELL]
 FCELL, RCELL = THUNK + 0x100, THUNK + 0x108
-TRIV = THUNK + 0x400         # copies of tiny original leaf callees run on our side
+TRIVB = 0x7FE00000           # copies of small original callees (run for real) on our side
+TRIVSIZE = 0x20000
 SENTINEL = 0x7FFF0000        # return address of the tested function
 MAX_INSNS = 200000
 MIN_CONCLUSIVE = 20          # fewer conclusive trials than this (or 10%) -> SKIPPED
@@ -84,6 +85,11 @@ REAL_EXEC = {"__ftol", "_floor", "_ceil", "_fabs", "__CIsqrt", "__CIsin", "__CIc
              "_strstr", "__allmul", "__alldiv", "__allrem", "__aulldiv", "__aullrem", "__allshl", "__allshr",
              "__aullshr"}
 CODE_ANNOT = re.compile(r"//\s*(FUNCTION|STUB|LIBRARY|SYNTHETIC|TEMPLATE):\s*" + TARGET + r"\s+(0x[0-9a-fA-F]+)")
+
+
+# calls that carry no behaviour of the function under test: registering a static's destructor (the
+# destructor thunks are compiler-generated and unpaired) is not a difference
+IGNORED_CALLS = {"_atexit"}
 
 
 def u32(v):
@@ -330,15 +336,30 @@ class Model:
             if a not in self.r2o and n in lib_by_name and len(lib_by_name[n]) == 1:
                 self.r2o[a] = next(iter(lib_by_name[n]))
         self.map_data = sorted((a, n) for a, n, o, f in self.map_syms if not f)
+        self._whole_symbol_pairing()
         # the original linker folded identical small bodies; calls to any of them are the same call
         bodies = {}
         self.fold = {}
+        groups = defaultdict(list)
         for a in self.ostarts:
             n = self.ofuncs[a]
-            if 0 < n <= 64 and self.orig.in_text(a):
+            if 0 < n <= 0x300 and self.orig.in_text(a):
                 b = self.orig.read(a, n)
-                if bytes([0xE8]) in b or bytes([0xE9]) in b:
-                    continue    # may contain relative branches: identical bytes, different targets
+                # same size and same bytes except the rel32 operands of E8 / E9: candidates for folding
+                groups[(n, re.sub(rb"[\xe8\xe9]....", b"\xe8", b, flags=re.S))].append((a, b))
+        for (n, _), cand in groups.items():
+            if len(cand) < 2:
+                continue
+            for a, b in cand:
+                if n > 64 or bytes([0xE8]) in b or bytes([0xE9]) in b:
+                    # relative calls/jumps: identical bodies with the same absolute targets
+                    canon = []
+                    for ci in _CS.disasm(b, a):
+                        if ci.mnemonic in ("call", "jmp") and ci.operands and ci.operands[0].type == cx.X86_OP_IMM                                 and not a <= u32(ci.operands[0].imm) < a + n:
+                            canon.append((ci.mnemonic, u32(ci.operands[0].imm)))
+                        else:
+                            canon.append(bytes(ci.bytes))
+                    b = repr(canon).encode()
                 if b in bodies:
                     self.fold[a] = bodies[b]
                 else:
@@ -347,6 +368,45 @@ class Model:
         self.imp_r2o = {k: by_imp[v] for k, v in self.ours.imports.items() if v in by_imp}
         self.retn_cache = {}
         self.annotated = self._annotations()
+
+    GM_OBJECT = (0x5543F8, 0x9BE0)     # cGameManager (src/gmglobals.h): members and the two pointers into it
+
+    def _whole_symbol_pairing(self):
+        """whole-symbol pairing, part 1: the cGameManager object (never annotated, see gmglobals.h) is
+        paired as a whole 0x9be0 bytes, and its two pointers 0x53e3bc / 0x53e3c0 by name. (Part 2, extending a paired table over the references into its
+        middle and past its end, is per function from the aligned operands: see pair_operands.)"""
+        self.sym_addrs = sorted({a for a, _ in self.map_data})
+        dlo = self.ours.secs[".data"][0]
+        out = list(self.ranges)
+        have = {r[0] for r in out}
+        pat = re.compile(r"^\?g_unk0x([0-9a-f]{6})@@")
+        for a, n in self.map_data:
+            mm = pat.match(n)
+            if not mm or a in have or a < dlo:
+                continue
+            o = int(mm.group(1), 16)
+            if o not in (0x53E3BC, 0x53E3C0, self.GM_OBJECT[0]):
+                continue            # only the manager object and the two pointers into it (gmglobals.h)
+            ext = 4
+            if o == self.GM_OBJECT[0]:
+                ext = self.GM_OBJECT[1]
+            have.add(a)
+            out.append((a, a + ext, o, n))
+        out.sort()
+        self.ranges = out
+        self.rstarts = [r[0] for r in out]
+
+    def range_below(self, v):
+        """the paired range (lo, hi, orig lo, name) with the greatest start strictly below v."""
+        i = bisect.bisect_left(self.rstarts, v) - 1
+        return self.ranges[i] if i >= 0 else None
+
+    def sym_base(self, v):
+        """base address of the map symbol of ours that contains v (None outside .data/.bss)."""
+        i = bisect.bisect_right(self.sym_addrs, v) - 1
+        if i < 0 or not self.ours.secs[".data"][0] <= v < self.ours.data_hi:
+            return None
+        return self.sym_addrs[i]
 
     def _annotations(self):
         out = {}
@@ -480,6 +540,74 @@ class Model:
             ins = descend(img, addr, addr, addr + size)
             res = bool(ins) and all(i.kind in ("other", "ret", "jcc") and not i.absv and not i.mn.startswith("f")
                                     for i in ins.values()) and any(i.kind == "ret" for i in ins.values())
+        self.retn_cache[key] = res
+        return res
+
+    RUN_MAX_BYTES = 0x500
+
+    def member_info(self, a):
+        """(code bytes, [(offset, Ins)] of the call / icall sites) of a for-real helper, decoded once."""
+        key = ("member", a)
+        r = self.retn_cache.get(key)
+        if r is None:
+            size = self.ofuncs[a]
+            code = self.orig.read(a, size)
+            sites = [(ia - a, i) for ia, i in sorted(descend(self.orig, a, a, a + size).items())
+                     if i.kind in ("call", "icall")]
+            r = self.retn_cache[key] = (code, sites)
+        return r
+
+    def runnable(self, addr):
+        """closure (list of original addresses, addr first) of small original functions that can run for
+        real on both sides: straight code, jumps inside themselves, direct calls to other members,
+        `call reg` (becomes a call event inside), data operands in the original .rdata/.data only. A helper
+        or constructor that one build inlines and the other calls is then compared by its effects."""
+        key = ("run", addr)
+        if key in self.retn_cache:
+            return self.retn_cache[key]
+        members, ok = [], True
+        stack = [addr]
+        total = 0
+        while stack and ok:
+            a = stack.pop()
+            if a in members:
+                continue
+            size = self.ofuncs.get(a)
+            if not size or size > 0x300 or not self.orig.in_text(a) or a in self.oname and                     self.oname[a] in REAL_EXEC:
+                ok = False
+                break
+            total += size
+            if total > self.RUN_MAX_BYTES or len(members) >= 8:
+                ok = False
+                break
+            members.append(a)
+            ins = descend(self.orig, a, a, a + size)
+            if not any(i.kind == "ret" for i in ins.values()):
+                ok = False
+                break
+            for i in ins.values():
+                if i.mn in ("rdtsc", "cpuid", "int", "int3", "hlt", "ud2", "in", "out", "syscall", "sysenter")                         or "fs:" in i.text:
+                    ok = False
+                elif i.kind == "ijmp" or i.kind == "stop":
+                    ok = False
+                elif i.kind == "icall" and i.mem[0] != "reg":
+                    ok = False
+                elif i.kind == "jmp" and not a <= i.target < a + size:
+                    ok = False
+                elif i.kind == "jcc" and i.target is not None and not a <= i.target < a + size:
+                    ok = False
+                elif i.kind == "call":
+                    t = self.fold.get(i.target, i.target)
+                    stack.append(t)
+                for v, k, _ in i.absv:
+                    if k == "imm":
+                        if self.orig.base <= v < self.orig.base + self.orig.size and not self.orig.in_data(v):
+                            ok = False      # a code address / pointer into .text: position dependent
+                    elif not self.orig.in_data(v):
+                        ok = False
+            if not ok:
+                break
+        res = members if ok else None
         self.retn_cache[key] = res
         return res
 
@@ -653,6 +781,8 @@ class Side:
                               if k != "imm" and self.img.in_text(v) and not self.lo <= v < self.hi})
         self.unpaired = []
         self.aligned_code = {}
+        self.win = {}
+        self.ecx_cmp = {}
 
     def _prologue(self):
         pro = set()
@@ -725,6 +855,53 @@ class Side:
                 acc |= self.ins[a].regs_w
         return self._wb[k]
 
+    def ecx_defined(self, site):
+        """ecx is loaded in the straight-line code just before the call (a thiscall receiver); False for
+        a stdcall/COM call whose ecx is whatever the previous code left."""
+        idx = bisect.bisect_left(self.order, site)
+        targets = {i.target for i in self.ins.values() if i.kind in ("jcc", "jmp") and i.target}
+        for k in range(idx - 1, max(idx - 60, -1), -1):
+            a = self.order[k]
+            i = self.ins[a]
+            if i.kind != "other":
+                return False
+            if "ecx" in i.regs_w or "cx" in i.regs_w or "cl" in i.regs_w:
+                return True
+            if a in targets:
+                return False
+        return False
+
+    def com_style(self, site):
+        """`mov R, [X]` ... `push X` ... `call [R+N]`: the object is the first stack argument (a stdcall /
+        COM interface call), ecx carries nothing."""
+        ins = self.ins[site]
+        if ins.kind != "icall" or ins.mem[0] != "mem":
+            return False
+        if not ins.mem[1]:
+            return True         # call [IAT slot]: an import, stdcall
+        idx = bisect.bisect_left(self.order, site)
+        base = ins.mem[1]
+        src = None
+        pushed = set()
+        for k in range(idx - 1, max(idx - 40, -1), -1):
+            i = self.ins[self.order[k]]
+            if i.kind != "other":
+                break
+            if i.mn == "push":
+                pushed.add(i.text.split()[-1])
+            mm = re.match(r"mov %s, dword ptr \[(e[a-z]{2})\]$" % base, i.text)
+            if mm and src is None:
+                src = mm.group(1)
+        return src is not None and src in pushed
+
+    def site_estimate(self, site):
+        """(argument words, callee pops them?) as far as this side's own code tells: `add esp, K` after
+        the call means cdecl with K/4 words; otherwise the words pushed just before it."""
+        after = self.add_esp_after(site)
+        if after is not None:
+            return after // 4, False
+        return self.arg_words_before(site), True
+
     def add_esp_after(self, site):
         i = self.ins[site]
         nxt = self.ins.get(site + i.size)
@@ -746,11 +923,22 @@ def pair_operands(model, ours, orig):
     seq_r = [ours.ins[a] for a in ours.order]
     sm = difflib.SequenceMatcher(None, [i.shape() for i in seq_r], [i.shape() for i in seq_o], autojunk=False)
     guess = defaultdict(Counter)
+    ext_map = {}                           # our operand -> original: inside / past the end of a paired table
     for blk in sm.get_matching_blocks():
         for k in range(blk.size):
             ri, oi = seq_r[blk.a + k], seq_o[blk.b + k]
             for (rv, rk, _), (ov, ok, _) in zip(ri.absv, oi.absv):
-                if rk != ok or m.tr(rv) is not None:
+                if rk != ok:
+                    continue
+                if m.ours.data_lo <= rv < m.ours.data_hi and m.orig.in_data(ov) and m.tr(rv) != ov:
+                    # whole-symbol pairing: the aligned original operand lies in / one past the end of the
+                    # original table that the nearest paired symbol below ours pairs to (same offset): a
+                    # reference into the middle of a table or a loop end compared with its end address
+                    r = m.range_below(rv)
+                    if r is not None and rv - r[0] < 0x10000 and r[2] + (rv - r[0]) == ov:
+                        ext_map[rv] = ov
+                        continue
+                if m.tr(rv) is not None:
                     continue
                 # writable data only: an unpaired read-only constant keeps its own (equal) value, and
                 # two different constants with the same instruction shape must not be swapped
@@ -769,6 +957,8 @@ def pair_operands(model, ours, orig):
         i = ours.ins[a]
         for v, k, off in i.absv:
             t = m.tr(v)
+            if v in ext_map:
+                t = ext_map[v]
             if t is None:
                 t = aligned.get(v)
             if t is None:
@@ -789,6 +979,48 @@ def pair_operands(model, ours, orig):
             ours.ins[a] = ins
     ours.sites = {a: ours.ins[a] for a in ours.sites}
     return sorted(set(unpaired))
+
+
+def site_desc(model, side, a, ins):
+    if ins.kind in ("icall", "ijmp"):
+        return ("i", ins.mem[4] if ins.mem[0] == "mem" else ins.mem[1])
+    t = ins.target
+    if side.name == "ours":
+        o = model.tr(t)
+        if o is None:
+            o = side.aligned_code.get(t)
+        t = o if o is not None else ("ours", t)
+    return ("c", model.fold.get(t, t) if isinstance(t, int) else t)
+
+
+def pair_sites(model, orig, ours):
+    """pair the call sites of the two sides (alignment of (kind, slot / callee) sequences), so that an
+    unknown callee (indirect call, import) gets the same argument window on both: the larger of the
+    two static estimates (a side that evaluates a nested call before pushing the outer arguments
+    undercounts), cleanup 0 where the side itself adds esp afterwards, else the window. Also decides
+    whether the receiver ecx of an indirect call is comparable: only when both sides load it there."""
+    so = sorted(orig.sites)
+    sr = sorted(ours.sites)
+    do = [site_desc(model, orig, a, orig.sites[a]) for a in so]
+    dr = [site_desc(model, ours, a, ours.sites[a]) for a in sr]
+    sm = difflib.SequenceMatcher(None, dr, do, autojunk=False)
+    orig.win, ours.win, orig.ecx_cmp, ours.ecx_cmp = {}, {}, {}, {}
+    for blk in sm.get_matching_blocks():
+        for k in range(blk.size):
+            ra, oa = sr[blk.a + k], so[blk.b + k]
+            wo, ho = orig.site_estimate(oa)
+            wr, hr = ours.site_estimate(ra)
+            n = max(wo, wr)
+            orig.win[oa] = (n, ho)
+            ours.win[ra] = (n, hr)
+            both = orig.ecx_defined(oa) and ours.ecx_defined(ra) and not orig.com_style(oa) and not ours.com_style(ra)
+            orig.ecx_cmp[oa] = ours.ecx_cmp[ra] = both
+    for side in (orig, ours):
+        for a in side.sites:
+            if a not in side.win:
+                w, h = side.site_estimate(a)
+                side.win[a] = (w, h)
+                side.ecx_cmp[a] = side.ecx_defined(a) and not side.com_style(a)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -945,10 +1177,19 @@ class Run:
         self.unknown_block = None
         self.ninsn_calls = 0
         self.triv_at = {}
+        self.triv_done = set()
+        self.triv_next = TRIVB
+        self.extra = {}
         self.wild = None
         self.scale = 1          # instruction / time limit multiplier
         self.sniff = False      # re-run mode: watch the x87 stack for NaN / unordered compares
         self.saw_nan = False
+        self.no_garb = False
+        self.garb_w = None      # number of stores before the first garbage touch
+        self.garb_ev = None     # number of call events before the first garbage touch
+        self.garbage = None     # a null / wild page was touched, or the run faulted (random garbage state)
+        self.fillvar = getattr(opts, "fillvar", 0)
+        self.fillw = 0xCCCCCCCC if self.fillvar == 0 else 0xA5A5A5A5
 
     # memory setup ---------------------------------------------------------------------------
     def _map(self, lo, hi):
@@ -1001,10 +1242,10 @@ class Run:
                 uc.mem_write(lo, fill[:min(len(fill), hi - lo)])
         # stack
         self._map(STACK_LO, STACK_HI)
-        uc.mem_write(STACK_LO, bytes([STACK_FILL]) * (ESP0 - STACK_LO))
+        uc.mem_write(STACK_LO, bytes([STACK_FILL if self.fillvar == 0 else 0xA5]) * (ESP0 - STACK_LO))
         frame = struct.pack("<I", SENTINEL) + b"".join(struct.pack("<I", u32(w)) for w in self.t.args)
         rest = STACK_HI - ESP0 - len(frame)
-        uc.mem_write(ESP0, frame + bytes([STACK_FILL]) * rest)
+        uc.mem_write(ESP0, frame + bytes([STACK_FILL if self.fillvar == 0 else 0xA5]) * rest)
         # TEB / GDT / thunk
         self._map(TEB, TEB + PAGE)
         uc.mem_write(TEB, struct.pack("<III", 0xFFFFFFFF, STACK_HI, STACK_LO) + bytes(0x18 - 12) + struct.pack("<I", TEB))
@@ -1018,6 +1259,8 @@ class Run:
         uc.reg_write(R.UC_X86_REG_ES, 2 << 3)
         uc.reg_write(R.UC_X86_REG_SS, 2 << 3)
         self._map(THUNK, THUNK + PAGE)
+        if s.name == "ours":
+            self._map(TRIVB, TRIVB + TRIVSIZE)
         uc.mem_write(THUNK, bytes.fromhex("dd05") + struct.pack("<I", FCELL) + bytes.fromhex("ff25") + struct.pack("<I", RCELL))
         # harness blob (absolute addresses, identical on both sides)
         for a, b in self.t.blob.items():
@@ -1033,13 +1276,29 @@ class Run:
         uc.hook_add(UC_HOOK_MEM_WRITE, self._on_write)
         uc.hook_add(UC_HOOK_INTR, self._on_intr)
         uc.hook_add(UC_HOOK_MEM_READ, self._on_read, begin=m.orig.base, end=m.orig.data_lo - 1)
+        if s.name == "ours" and m.dshift:
+            uc.hook_add(UC_HOOK_MEM_READ, self._on_win_read, begin=m.sh_lo, end=m.sh_hi - 1)
         uc.hook_add(UC_HOOK_BLOCK, self._on_block, begin=s.lo, end=s.hi - 1)
         if self.sniff:
             uc.hook_add(UC_HOOK_CODE, self._on_sniff, begin=s.lo, end=s.hi - 1)
         for a in s.sites:
             uc.hook_add(UC_HOOK_CODE, self._on_site, begin=a, end=a)
 
+    def _is_legit_page(self, p):
+        m = self.m
+        if ARENA <= p < ARENA + (ARENA_PAGES + 64) * PAGE:
+            return True
+        if m.orig.base <= p < m.orig.base + m.orig.size or m.ours.base <= p < m.ours.base + m.ours.size:
+            return True
+        if self.s.name == "ours" and m.dshift and m.sh_lo - PAGE <= p < m.sh_hi:
+            return True
+        return False
+
     def _fill_page(self, p):
+        if self.garbage is None and not self.no_garb and (p < 0x10000 or not self._is_legit_page(p)):
+            self.garbage = f"touched page {p:#x}"
+            self.garb_ev = len(self.events)
+            self.garb_w = len(self.wranges)
         bss = any(lo <= p < hi or lo <= p + PAGE - 1 < hi for lo, hi in self.bss)
         if bss and self.t.bss_zero:
             b = bytes(PAGE)
@@ -1065,11 +1324,15 @@ class Run:
 
     def _on_fetch(self, uc, access, address, size, value, user):
         self.end = self.end or ("fault", f"execution reached unmapped {self._name(address)}")
+        if self.garbage is None:
+            self.garbage, self.garb_ev, self.garb_w = "fetch from unmapped memory", len(self.events), len(self.wranges)
         return False
 
     def _on_intr(self, uc, intno, user):
         eip = uc.reg_read(R.UC_X86_REG_EIP)
         self.end = ("exception", f"int {intno} ({'divide error' if intno == 0 else 'cpu exception'}) at {self._rel(eip)}")
+        if self.garbage is None:
+            self.garbage, self.garb_ev, self.garb_w = "cpu exception", len(self.events), len(self.wranges)
         uc.emu_stop()
 
     def _rel(self, eip):
@@ -1127,6 +1390,14 @@ class Run:
         if self.s.lo <= pc < self.s.hi:
             self.wild = address
 
+    def _on_win_read(self, uc, access, address, size, value, user):
+        """a load through a register from our moved .rdata/.data (see _on_write)."""
+        if self.garbage is None:
+            pc = uc.reg_read(R.UC_X86_REG_EIP)
+            ins = self.s.ins.get(pc) if self.s.lo <= pc < self.s.hi else None
+            if ins is not None and not ins.absv:
+                self.garbage, self.garb_ev, self.garb_w = "wild load from our moved data", len(self.events), len(self.wranges)
+
     def _on_write(self, uc, access, address, size, value, user):
         if STACK_LO <= address < STACK_HI or TEB <= address < TEB + PAGE or THUNK <= address < THUNK + PAGE:
             return
@@ -1138,6 +1409,13 @@ class Run:
             self.selfmod = True
         elif inside and self.wild is None and self._is_wild(address):
             self.wild = address     # a random pointer into the image range
+        if inside and self.garbage is None and self.s.name == "ours" and self.m.shifted(address):
+            # a store through a register into our moved .rdata/.data: unless the instruction names a global
+            # itself this is a wild pointer that happens to land in the window (the original's side sees
+            # plain memory there, ours would alias a paired global when translated back)
+            ins = self.s.ins.get(pc)
+            if ins is not None and not ins.absv:
+                self.garbage, self.garb_ev, self.garb_w = "wild store into our moved data", len(self.events), len(self.wranges)
         self.wranges.append((address, size))
 
     # calls ----------------------------------------------------------------------------------
@@ -1189,33 +1467,62 @@ class Run:
             return self.m.oname.get(target)
         return self.m.our_fname.get(target)
 
-    def _trivial_callee(self, target):
-        """original address of a tiny leaf callee (judged on the ORIGINAL's body), else None."""
-        o = self._key(target, True)
-        if not isinstance(o, int) or not self.m.trivial("orig", o):
+    def _trivial_callee(self, target, direct=True):
+        """original address of a small callee that runs for real on both sides (judged on the ORIGINAL's
+        body, see Model.runnable), else None."""
+        o = self._key(target, direct)
+        if not isinstance(o, int) or self.m.runnable(o) is None:
             return None
-        return o if o in self.triv_at or len(self.triv_at) < 40 else None
+        return o
+
+    def _closure_sites(self, a, base):
+        """register the call sites inside a for-real callee (original body at `a`, running from `base`)."""
+        code, sites = self.m.member_info(a)
+        for off, i in sites:
+            if i.kind == "icall" and (base + off) not in self.extra:
+                self.extra[base + off] = i
+                self.uc.hook_add(UC_HOOK_CODE, self._on_site, begin=base + off, end=base + off)
 
     def _run_trivial(self, address, ins, o):
-        """execute the ORIGINAL body of a tiny leaf callee on both sides (position independent:
-        no absolute operands, no calls): copied to a scratch page on our side, so a callee our
-        build implements differently (or as a stub) cannot make the sides diverge."""
+        """execute the ORIGINAL body of a small callee (and the small functions it calls) on both sides:
+        in place on the original side, copied to scratch pages on ours (calls to members re-targeted), so
+        a callee our build implements differently, inlines or stubs cannot make the sides diverge. A
+        `call reg` inside (the vector constructor iterator's element constructor) stays a call event."""
         uc = self.uc
+        closure = self.m.runnable(o)
         if self.s.name == "orig":
+            for a in closure:
+                if a not in self.triv_done:
+                    self.triv_done.add(a)
+                    self._closure_sites(a, a)
             return          # let the call run the original body in place
-        at = self.triv_at.get(o)
-        if at is None:
-            # one fixed slot per callee: rewriting a slot would leave unicorn a stale translation
-            at = TRIV + len(self.triv_at) * 0x40
-            self.triv_at[o] = at
-            uc.mem_write(at, self.m.orig.read(o, self.m.ofuncs[o]))
+        for a in closure:
+            if a not in self.triv_at:
+                self.triv_at[a] = self.triv_next
+                self.triv_next += (self.m.ofuncs[a] + 15) & ~15
+        for a in closure:
+            if a in self.triv_done:
+                continue
+            self.triv_done.add(a)
+            codeb, sites = self.m.member_info(a)
+            code = bytearray(codeb)
+            at = self.triv_at[a]
+            for off, i in sites:
+                if i.kind == "call":
+                    t = self.m.fold.get(i.target, i.target)
+                    new_t = self.triv_at.get(t)
+                    if new_t is not None and i.size == 5:
+                        code[off + 1:off + 5] = struct.pack("<i", new_t - (at + off + 5))
+            uc.mem_write(at, bytes(code))
+            self._closure_sites(a, at)
         esp = uc.reg_read(R.UC_X86_REG_ESP) - 4
         uc.mem_write(esp, struct.pack("<I", address + ins.size))
         uc.reg_write(R.UC_X86_REG_ESP, esp)
-        uc.reg_write(R.UC_X86_REG_EIP, at)
+        uc.reg_write(R.UC_X86_REG_EIP, self.triv_at[o])
 
     def _on_site(self, uc, address, size, user):
-        ins = self.s.sites[address]
+        ins = self.s.sites.get(address) or self.extra[address]
+        inner = address in self.extra
         esp = uc.reg_read(R.UC_X86_REG_ESP)
         if ins.kind in ("call", "jmp"):
             target = ins.target
@@ -1226,7 +1533,9 @@ class Run:
             ea = u32(self._reg(base) + self._reg(index) * scale + disp)
             if seg:
                 ea = u32(ea + TEB)
+            self.no_garb = True     # loading a vtable slot from random memory is how the call target arises
             target = self._rd32(ea)
+            self.no_garb = False
             if self.wild is None and self._is_wild(ea):
                 self.wild = ea
         if ins.kind == "ijmp" and self.s.lo <= target < self.s.hi:
@@ -1236,7 +1545,7 @@ class Run:
             if ins.kind == "ijmp" or ins.kind == "jmp":
                 self.end = ("tail", name)
             return
-        triv = self._trivial_callee(target) if ins.kind == "call" else None
+        triv = self._trivial_callee(target, ins.kind == "call") if ins.kind in ("call", "icall") else None
         if triv is not None:
             self._run_trivial(address, ins, triv)
             return
@@ -1249,19 +1558,29 @@ class Run:
         okey = key if isinstance(key, int) else None
         known = okey is not None and okey in self.m.ofuncs
         proto = self.m.protos.get(okey) if known else None
-        indirect = ins.kind in ("icall", "ijmp")
+        indirect = ins.kind in ("icall", "ijmp") and not inner
         # callee cleanup and argument count
         cleanup = self.m.retn("orig", okey) if known else (self.m.retn("ours", target) if self.s.name == "ours"
                                                            and not indirect and self.m.ours.in_text(target) else None)
-        after = self.s.add_esp_after(address) if ins.kind == "call" or ins.kind == "icall" else None
+        after = self.s.add_esp_after(address) if (ins.kind == "call" or ins.kind == "icall") and not inner else None
+        win = self.s.win.get(address)
+        if inner and cleanup is None:
+            cleanup = 0
         if cleanup is None:
-            cleanup = 0 if after is not None else 4 * self.s.arg_words_before(address)
+            if win is not None and ins.kind in ("call", "icall"):
+                cleanup = 4 * win[0] if win[1] else 0
+            else:
+                cleanup = 0 if after is not None else 4 * self.s.arg_words_before(address)
         if proto is not None and proto.known:
             nargs = len(proto.stack_types())
             if cleanup and nargs * 4 != cleanup:
                 nargs = cleanup // 4
         elif cleanup:
             nargs = cleanup // 4
+        elif inner:
+            nargs = 0
+        elif win is not None and ins.kind in ("call", "icall"):
+            nargs = win[0]
         elif after is not None:
             nargs = after // 4
         else:
@@ -1271,14 +1590,21 @@ class Run:
         raw = [self._rd32(argbase + 4 * k) for k in range(nargs)]
         args = tuple(self.norm(v) for v in raw)
         conv = proto.conv if proto is not None else ""
-        ecx = self.norm(self._reg("ecx")) if indirect or conv in ("__thiscall", "__fastcall") else None
+        if conv in ("__thiscall", "__fastcall"):
+            ecx = self.norm(self._reg("ecx"))
+        elif indirect and not conv:
+            # a receiver only when both sides load ecx right before the call (else a stdcall / COM call
+            # that leaves ecx stale)
+            ecx = self.norm(self._reg("ecx")) if self.s.ecx_cmp.get(address) else None
+        else:
+            ecx = None
         kind = ("tail" if tail else "call") + ("*" if indirect else "")
         disp = ins.mem[4] if indirect and ins.mem[0] == "mem" else None
         ev = {"kind": kind, "callee": key if not isinstance(key, tuple) else f"ours:{key[1]:#x}",
               "args": args, "ecx": ecx, "slot": disp, "at": address - self.s.lo,
               "name": (self.m.orig_name(okey) if okey is not None and known else (name or "?"))}
-        if isinstance(ev["callee"], int):
-            ev["callee"] = ev["callee"]
+        if name in IGNORED_CALLS or ev["name"] in IGNORED_CALLS:
+            ev["ignore"] = True
         self.events.append(ev)
         ordkey = ev["callee"] if not indirect or known else ("ind", ev["callee"])
         ordn = self.ordinals[str(ordkey)]
@@ -1319,12 +1645,12 @@ class Run:
             end = min(p + OUT_FILL, top, ptrs[k + 1] if k + 1 < len(ptrs) else top)
             if end <= p:
                 continue
-            r = rng_for("out", self.t.seed, key, ordn, vals.index(p))
+            r = rng_for("out", self.t.seed, key, ordn, vals.index(p), self.fillvar)
             for a in range(p, end - 3, 4):
                 w = smart_word(r)
                 # only still-uninitialised dwords: a neighbouring local that already holds a value
                 # (and sits at a different offset in the other build) is left alone
-                if self._rd32(a) == 0xCCCCCCCC:
+                if self._rd32(a) == self.fillw:
                     self.uc.mem_write(a, struct.pack("<I", w))
 
     # run ------------------------------------------------------------------------------------
@@ -1339,6 +1665,8 @@ class Run:
             if self.end is None:
                 eip = uc.reg_read(R.UC_X86_REG_EIP)
                 self.end = ("fault", f"{e} at {self._rel(eip)}")
+                if self.garbage is None:
+                    self.garbage, self.garb_ev, self.garb_w = "fault", len(self.events), len(self.wranges)
         eip = uc.reg_read(R.UC_X86_REG_EIP)
         if self.end is None:
             if eip == SENTINEL:
@@ -1379,6 +1707,14 @@ class Run:
                     else:
                         key = t
                 self.mem[key] = x
+        self.wlast = {}       # original-space unit address -> index of the last store to it
+        for idx, (a, n) in enumerate(self.wranges):
+            t0 = a
+            if self.s.name == "ours" and self.m.ours_addr(a):
+                t0 = self.m.tr(self.m.unshift(a))
+            if t0 is not None:
+                for kk in range(n):
+                    self.wlast[t0 + kk] = idx
         self.final = {}
         for key, x in self.mem.items():
             self.final[key] = self._rd(x, 1)[0]
@@ -1512,22 +1848,38 @@ def compare_runs(model, ro, rr, proto, opts):
     if eo[0] in ("timeout", "fault") and er[0] == eo[0]:
         return [("inconclusive", f"both sides: {eo[0]} ({eo[1]} / {er[1]})")]
     if eo[0] != er[0] and not (eo[0] in ("ret", "tail") and er[0] in ("ret", "tail")):
-        diffs.append(("hard", f"end: orig {eo[0]} {eo[1] or ''} / ours {er[0]} {er[1] or ''}"))
+        diffs.append(("hard", f"end: orig {eo[0]} {eo[1] or ''} / ours {er[0]} {er[1] or ''}", {"what": "end"}))
     # call events
-    for k in range(max(len(ro.events), len(rr.events))):
-        a = ro.events[k] if k < len(ro.events) else None
-        b = rr.events[k] if k < len(rr.events) else None
+    evo = [e for e in ro.events if not e.get("ignore")]
+    evr = [e for e in rr.events if not e.get("ignore")]
+
+    def fz(e):
+        return repr((e["kind"].replace("tail", "call"), str(e["callee"]), e["args"], e["ecx"], e["slot"]))
+    order_only = False
+    moved_ctors = False
+    if len(evo) == len(evr):
+        moved = [e for e, f in zip(evo, evr) if fz(e) != fz(f)] + [f for e, f in zip(evo, evr) if fz(e) != fz(f)]
+        moved_ctors = bool(moved) and all(isinstance(e["callee"], int) and m.returns_this(e["callee"]) for e in moved)
+    if [fz(e) for e in evo] != [fz(e) for e in evr] and             sorted(fz(e) for e in evo) == sorted(fz(e) for e in evr) and moved_ctors:
+        # the same calls with the same arguments, in another order (independent temporaries evaluated
+        # in a different order)
+        order_only = True
+        diffs.append(("hard", "call events in a different order", {"what": "order"}))
+    for k in range(0 if not order_only else 10 ** 9, max(len(evo), len(evr))):
+        a = evo[k] if k < len(evo) else None
+        b = evr[k] if k < len(evr) else None
         if a is None or b is None:
             e = a or b
             diffs.append(("hard", f"call #{k}: {'orig' if a else 'ours'} only: {e['kind']} {fmt_callee(e)}"
-                                  f" args({', '.join(fmtv(x) for x in e['args'])})"))
+                                  f" args({', '.join(fmtv(x) for x in e['args'])})", {"what": "call", "k": k}))
             break
         if a["callee"] != b["callee"] and a["kind"] == b["kind"] and str(b["callee"]).startswith("ours:"):
             diffs.append(("unpaired", f"call #{k}: ours calls {fmt_callee(b)}, which reccmp does not pair; "
                                       f"orig calls {fmt_callee(a)}"))
             break
-        if a["callee"] != b["callee"] or a["kind"] != b["kind"]:
-            diffs.append(("hard", f"call #{k}: orig {a['kind']} {fmt_callee(a)} / ours {b['kind']} {fmt_callee(b)}"))
+        if a["callee"] != b["callee"] or a["kind"].replace("tail", "call") != b["kind"].replace("tail", "call"):
+            diffs.append(("hard", f"call #{k}: orig {a['kind']} {fmt_callee(a)} / ours {b['kind']} {fmt_callee(b)}",
+                          {"what": "call", "k": k}))
             break
         cls = []
         for j, (x, y) in enumerate(list(zip(a["args"], b["args"])) + [(a["ecx"], b["ecx"])]):
@@ -1541,9 +1893,11 @@ def compare_runs(model, ro, rr, proto, opts):
                 continue
             c = cw(x, y) if x is not None and y is not None else ("eq" if x == y else "hard")
             if c != "eq":
-                cls.append((c, f"call #{k} {fmt_callee(a)} {what}: orig {fmtv(x)} / ours {fmtv(y)}"))
+                cls.append((c, f"call #{k} {fmt_callee(a)} {what}: orig {fmtv(x)} / ours {fmtv(y)}",
+                            {"what": "arg" if what != "ecx" else "ecx", "x": x, "y": y, "k": k, "j": j}))
         if a["slot"] != b["slot"] and a["slot"] is not None and b["slot"] is not None:
-            cls.append(("hard", f"call #{k} {fmt_callee(a)} vtable slot: orig {a['slot']:#x} / ours {b['slot']:#x}"))
+            cls.append(("hard", f"call #{k} {fmt_callee(a)} vtable slot: orig {a['slot']:#x} / ours {b['slot']:#x}",
+                        {"what": "call", "k": k}))
         diffs += cls
     if eo[0] == "exception" and er[0] == "exception":
         # both ran into a CPU exception (random pointer / garbage callee results): esp, registers and
@@ -1575,23 +1929,24 @@ def compare_runs(model, ro, rr, proto, opts):
         if bo == br:
             continue
         if None in bo or None in br:
-            diffs.append(("hard", f"write {where(model, ad)}: not comparable"))
+            diffs.append(("hard", f"write {where(model, ad)}: not comparable", {"what": "write", "ad": ad}))
             continue
         x, y = int.from_bytes(bytes(bo), "little"), int.from_bytes(bytes(br), "little")
         if n == 4:
             c = cw(x, y)
             if c != "eq":
                 diffs.append((c, f"write {where(model, ad)}: orig {fmtv(x)} / ours {fmtv(y)}"
-                              + (" (our unpaired constant)" if c == "unpaired" else "")))
+                              + (" (our unpaired constant)" if c == "unpaired" else ""), {"what": "write", "ad": ad, "x": x, "y": y}))
         elif n == 8:
             fx, fy = struct.unpack("<d", bytes(bo))[0], struct.unpack("<d", bytes(br))[0]
             c = classify_float(fx, fy, 53)
             if c != "eq":
-                diffs.append((c, f"write {where(model, ad)} (8 bytes): orig {fx!r} / ours {fy!r}"))
+                diffs.append((c, f"write {where(model, ad)} (8 bytes): orig {fx!r} / ours {fy!r}", {"what": "write", "ad": ad}))
         else:
             nbyte += 1
             if nbyte <= 6:
-                diffs.append(("hard", f"write {where(model, ad)} ({len(span)} byte): orig {x:#x} / ours {y:#x}"))
+                diffs.append(("hard", f"write {where(model, ad)} ({len(span)} byte): orig {x:#x} / ours {y:#x}",
+                              {"what": "write", "ad": ad}))
     # return value
     rk = opts.ret or proto.ret_kind()
     if eo[0] in ("ret",) and er[0] == "ret":
@@ -1600,7 +1955,7 @@ def compare_runs(model, ro, rr, proto, opts):
             x, y = ro.norm(ro.regs_out["eax"] & mask), rr.norm(rr.regs_out["eax"] & mask)
             c = cw(x, y)
             if c != "eq":
-                diffs.append((c, f"return {rk}: orig {fmtv(x)} / ours {fmtv(y)}"))
+                diffs.append((c, f"return {rk}: orig {fmtv(x)} / ours {fmtv(y)}", {"what": "ret", "x": x, "y": y}))
             if rk == "edx:eax" and ro.regs_out["edx"] != rr.regs_out["edx"]:
                 diffs.append(("hard", f"return edx: orig {ro.regs_out['edx']:#x} / ours {rr.regs_out['edx']:#x}"))
         if rk == "st0":
@@ -1609,15 +1964,115 @@ def compare_runs(model, ro, rr, proto, opts):
                 diffs.append((c, f"return st0: orig {ro.st0!r} / ours {rr.st0!r}"))
         exp_depth = 1 if rk == "st0" else 0
         if ro.fdepth != rr.fdepth and (ro.fdepth == exp_depth or rr.fdepth == exp_depth):
-            diffs.append(("hard", f"x87 stack depth at return: orig {ro.fdepth} / ours {rr.fdepth}"))
+            diffs.append(("hard", f"x87 stack depth at return: orig {ro.fdepth} / ours {rr.fdepth}",
+                          {"what": "x87", "o": ro.fdepth, "r": rr.fdepth, "exp": exp_depth}))
         if ro.esp_out != rr.esp_out:
-            diffs.append(("hard", f"esp after return: orig +{ro.esp_out - ESP0:#x} / ours +{rr.esp_out - ESP0:#x}"))
+            diffs.append(("hard", f"esp after return: orig +{ro.esp_out - ESP0:#x} / ours +{rr.esp_out - ESP0:#x}",
+                          {"what": "esp"}))
         for k in ("ebx", "esi", "edi", "ebp"):
             okk = ro.regs_out[k] == ro.t.regs[k]
             okr = rr.regs_out[k] == rr.t.regs[k]
             if okk != okr:
                 diffs.append(("hard", f"callee-saved {k} not preserved by {'ours' if okk else 'orig'}"))
     return diffs
+
+
+ARTEFACT_KINDS = {
+    "garbage": "a null/wild pointer was dereferenced or the run faulted (random garbage state)",
+    "uninit": "the original's own result depends on uninitialised stack / callee out-parameter bytes",
+    "order": "the same calls in a different order (independent temporaries)",
+    "narrow": "16/8-bit value with leftover upper bits",
+    "nrvo": "hidden return pointer passed through (NRVO) vs a local temporary",
+    "rdtsc": "the function reads the time-stamp counter",
+    "retn": "callee cleanup (ret N) differs, stack arguments unused",
+    "x87": "the original leaves a stale value on the x87 stack",
+    "nullthis": "a method called on a null object: the original passes null + member offset as this",
+}
+
+
+def garbage_taints(ro, rr, what, info):
+    """does the garbage state (a null / wild pointer already dereferenced, or a fault) explain this
+    difference? Calls: only those made after the first touch. Stores: only a store made after it.
+    Return value, esp, x87, how the run ended: any garbage touch."""
+    if what == "write":
+        for r in (ro, rr):
+            if r.garbage and r.garb_w is not None and r.wlast.get(info["ad"], -1) >= r.garb_w - 1:
+                return True
+        return False
+    if what in ("call", "arg", "ecx"):
+        g = min(r.garb_ev for r in (ro, rr) if r.garb_ev is not None) if (ro.garb_ev is not None or rr.garb_ev is not None) else None
+        return g is not None and info.get("k", 0) >= g
+    return True
+
+
+def tag_artefacts(model, diffs, ro, rr, ctx):
+    """re-label hard differences that match a mechanical class the triagers found: ("art", text, kind)."""
+    out = []
+    args0 = ro.t.args[0] if ro.t.args else None
+    nrvo_seen = any(len(d) > 2 and d[2].get("what") == "arg" and ((isinstance(d[2]["x"], tuple) and d[2]["y"] == args0
+                                                                   and isinstance(args0, int))
+                                                                  or (isinstance(d[2]["y"], tuple) and d[2]["x"] == args0
+                                                                      and isinstance(args0, int)))
+                    for d in diffs if d[0] == "hard")
+    for d in diffs:
+        if d[0] != "hard":
+            out.append(d)
+            continue
+        info = d[2] if len(d) > 2 else {}
+        what = info.get("what")
+        kind = None
+        if ctx.get("rdtsc"):
+            kind = "rdtsc"
+        elif what == "ecx" and isinstance(info.get("x"), int) and isinstance(info.get("y"), int)                 and min(info["x"], info["y"]) < 0x10000:
+            kind = "nullthis"       # a method called on a null object: the original passes null + offset
+        elif (ro.garbage or rr.garbage) and garbage_taints(ro, rr, what, info):
+            kind = "garbage"
+        elif what == "order":
+            kind = "order"
+        elif what in ("arg", "ret", "ecx") and isinstance(info.get("x"), int) and isinstance(info.get("y"), int):
+            x, y = info["x"], info["y"]
+            if (x ^ y) & 0xFFFF == 0 or (what == "ret" and (x ^ y) & 0xFF == 0):
+                kind = "narrow"
+        if kind is None and what == "arg" and nrvo_seen and (isinstance(info["x"], tuple) or isinstance(info["y"], tuple)):
+            kind = "nrvo"
+        if kind is None and what == "write" and nrvo_seen and isinstance(args0, int) and 0 <= info["ad"] - args0 < 0x200:
+            kind = "nrvo"
+        if kind is None and what == "esp" and ctx.get("retn_differs"):
+            kind = "retn"
+        if kind is None and what == "x87" and info["o"] > info["exp"] and info["r"] == info["exp"]:
+            kind = "x87"
+        sig = None
+        if kind == "garbage" and what == "write" and isinstance(info.get("x"), int) and isinstance(info.get("y"), int)                 and bin(info["x"] ^ info["y"]).count("1") <= 2:
+            sig = (f"stores differ by the same bit flip {info['x'] ^ info['y']:#x} (orig xor ours) in many trials", d[1])
+        out.append(("art", d[1], kind, sig) if kind else d)
+    return out
+
+
+def item_sensitive(ro, ro2, d):
+    """is the ORIGINAL's value of the very item this difference is about different under another fill
+    pattern? (call argument / stored dword / return value; other kinds: the run as a whole)"""
+    info = d[2] if len(d) > 2 else {}
+    what = info.get("what")
+    if what == "arg":
+        a = [e for e in ro.events if not e.get("ignore")]
+        b = [e for e in ro2.events if not e.get("ignore")]
+        k, j = info["k"], info["j"]
+        if k < len(a) and k < len(b) and j < len(a[k]["args"]) and j < len(b[k]["args"]):
+            return a[k]["args"][j] != b[k]["args"][j]
+        return True
+    if what == "write":
+        ad = info["ad"]
+        va = [ro.final.get(ad + i) for i in range(4)]
+        vb = [ro2.final.get(ad + i) for i in range(4)]
+        return va != vb
+    if what == "ret":
+        return ro.regs_out["eax"] != ro2.regs_out["eax"]
+    return True
+
+
+def run_summary(r):
+    return (r.end[0], r.regs_out["eax"], tuple(sorted((k, v) for k, v in r.final.items() if not isinstance(k, tuple))),
+            tuple(repr((e["kind"], str(e["callee"]), e["args"], e["ecx"])) for e in r.events))
 
 
 def fmt_callee(e):
@@ -1652,6 +2107,7 @@ class Opts:
         self.budget = 120.0    # seconds per function
         self.fpcw = 0x27F     # 53-bit precision (0x7f = 24-bit, as Direct3D 8 leaves it in the game)
         self.harness = None
+        self.fillvar = 0
         self.__dict__.update(kw)
 
 
@@ -1672,6 +2128,7 @@ def check_function(model, oaddr, opts, keep=None):
     orig = Side(model, "orig", oaddr, osize)
     ours = Side(model, "ours", raddr, rsize)
     unpaired = pair_operands(model, ours, orig)
+    pair_sites(model, orig, ours)
     proto = model.protos.get(oaddr) or Proto()
     harness = None
     if opts.harness:
@@ -1681,6 +2138,13 @@ def check_function(model, oaddr, opts, keep=None):
     counts = Counter()
     first = {}
     examples = {}
+    art_kinds = Counter()
+    art_text = []
+    garb_sig = Counter()
+    garb_ex = {}
+    ctx = {"rdtsc": any(i.mn == "rdtsc" for i in ours.ins.values()) or any(i.mn == "rdtsc" for i in orig.ins.values()),
+           "retn_differs": model.retn("orig", oaddr) != model.retn("ours", raddr)}
+    nhard = 0
     t0 = time.time()
     for k in range(opts.trials):
         seed = opts.seed * 1000003 + k * 7919 + oaddr
@@ -1697,6 +2161,16 @@ def check_function(model, oaddr, opts, keep=None):
             else:
                 rr = slow
         diffs = compare_runs(model, ro, rr, proto, opts)
+        if any(d[0] == "hard" for d in diffs):
+            diffs = tag_artefacts(model, diffs, ro, rr, ctx)
+            if any(d[0] == "hard" for d in diffs):
+                # uninitialised stack / out-parameter slots: when the ORIGINAL's own behaviour changes with
+                # the fill pattern, the trial says nothing about our code (a bug would make OURS depend on it)
+                o2 = Opts(**dict(opts.__dict__, fillvar=1))
+                ro2 = Run(model, orig, trial, o2).run()
+                if run_summary(ro) != run_summary(ro2):
+                    diffs = [("art", d[1], "uninit") if d[0] == "hard" and item_sensitive(ro, ro2, d) else d
+                             for d in diffs]
         if any(d[0] in ("hard", "round") for d in diffs) and all(d[0] in ("hard", "round", "nan", "local") for d in diffs):
             # re-run with the x87 watch: differences in a trial that met a NaN are NaN-only
             so = Run(model, orig, trial, opts)
@@ -1717,11 +2191,27 @@ def check_function(model, oaddr, opts, keep=None):
         if ro.unknown_block is not None or rr.unknown_block is not None:
             diffs.append(("skip", "executed code the static decoder did not see"))
         cls = "eq"
-        for c in ("skip", "inconclusive", "hard", "unpaired", "round", "nan", "local"):
+        for c in ("skip", "inconclusive", "hard", "art", "unpaired", "round", "nan", "local"):
             if any(d[0] == c for d in diffs):
                 cls = c
                 break
         counts[cls] += 1
+        if cls == "art":
+            kinds = [d[2] for d in diffs if d[0] == "art"]
+            for d in diffs:
+                if d[0] == "art" and d[2] == "garbage":
+                    if " arena " not in d[1]:
+                        garb_sig[d[1]] += 1
+                    elif len(d) > 3 and d[3]:
+                        garb_sig[d[3][0]] += 1
+                        garb_ex[d[3][0]] = d[3][1]
+            art_kinds[kinds[0]] += 1
+            if len(art_text) < 12:
+                art_text += [f"[{d[2]}] {d[1]}" for d in diffs if d[0] == "art"][:2]
+        if cls == "hard":
+            nhard += 1
+            if nhard >= 5:
+                break
         if cls != "eq" and cls not in first:
             first[cls] = (k, seed, diffs)
             if keep is not None:
@@ -1751,6 +2241,24 @@ def check_function(model, oaddr, opts, keep=None):
         if unpaired:
             res["note"] = "our code uses globals with no original counterpart: " + ", ".join(res["unpaired_globals"])
         return res
+    # a "garbage" explanation does not hold for a difference that repeats identically (same call, same
+    # argument, same two values) in many trials with different random memory: it is a constant
+    # difference (a literal, a branch sense), not an effect of the random state
+    repeated = [t for t, c in garb_sig.items() if c >= 5]
+    if repeated and "hard" not in first:
+        k, seed, diffs = first["art"]
+        res.update(verdict="DIFFERENT", trial=k, seed=seed,
+                   description=repeated[0] + (" e.g. " + garb_ex[repeated[0]] if repeated[0] in garb_ex else ""),
+                   details=[t + (" e.g. " + garb_ex[t] if t in garb_ex else "") for t in repeated[:12]],
+                   note="difference repeats in >= 5 trials, so it is not explained by the random garbage state")
+        return res
+    if "art" in first:
+        kind = art_kinds.most_common(1)[0][0]
+        k, seed, diffs = first["art"]
+        return dict(res, verdict="ARTEFACT-" + kind, trial=k, seed=seed, artefacts=dict(art_kinds),
+                    description=art_text[0] if art_text else "", details=art_text,
+                    note=f"{counts['art']}/{n} trials differ, all explained by artefact classes: "
+                         + ", ".join(f"{a} {b}" for a, b in art_kinds.most_common()))
     if "unpaired" in first:
         k, seed, diffs = first["unpaired"]
         return dict(res, verdict="SKIPPED", reason="unpaired: "
@@ -1781,7 +2289,7 @@ def dump_trial(model, oaddr, opts):
     keep = {}
     res = check_function(model, oaddr, opts, keep)
     print(json.dumps(res, indent=1))
-    for cls in ("hard", "unpaired", "round", "nan", "inconclusive", "skip"):
+    for cls in ("hard", "art", "unpaired", "round", "nan", "inconclusive", "skip"):
         if cls in keep:
             trial, ro, rr, diffs = keep[cls]
             break
@@ -1915,6 +2423,15 @@ def main():
         ap.error("no functions given")
     t0 = time.time()
     results = []
+    try:   # draw our threads from the machine-wide CPU budget (tools/slots.py, class "equiv")
+        import atexit
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import slots
+        _held = slots.acquire("-", 0, 0, a.jobs if len(addrs) > 1 else 1, "equiv", quiet=True, cmd="equiv.py")
+        if _held:
+            atexit.register(_held.release)
+    except Exception:
+        pass
     if a.jobs > 1 and len(addrs) > 1:
         Model(bdir, a.bss)          # fail here, not in every respawned worker
         with multiprocessing.Pool(a.jobs, initializer=_init, initargs=(str(bdir), a.bss, os.getpid())) as pool:

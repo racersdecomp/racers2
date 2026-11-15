@@ -1123,7 +1123,7 @@ flags:
 int FUN_004da9f0(const char* p_name, sMipOptions* p_options)
 {
 	// Reads the bitmap options of an image from <name>.BIF, or from "ALL FILES.BIF" in its
-	// directory: MIP_MAPS, RECOMMEND_COMPRESSION, ALLOW_COMPRESSION, ALPHA_CHANNEL.
+	// directory: "MIP MAPS", "RECOMMEND COMPRESSION", "ALLOW COMPRESSION", "ALPHA CHANNEL".
 	int result = 0;
 	char path[0x104];
 	strcpy(path, p_name);
@@ -1134,42 +1134,43 @@ int FUN_004da9f0(const char* p_name, sMipOptions* p_options)
 			break;
 		}
 	} while (path[i] != '.');
-	if (i <= 0) {
-		return result;
-	}
-	strcpy(&path[i], ".BIF");
-	if (!cFile::FUN_004a2300(path)) {
-		for (i = strlen(path) + 1; i - 1 >= 0; i--) {
-			if (path[i - 1] == '\\') {
-				break;
-			}
+	if (i > 0) {
+		strcpy(&path[i], ".BIF");
+		if (!cFile::FUN_004a2300(path)) {
+			i = strlen(path) + 1;
+			do {
+				i--;
+				if (i < 0) {
+					break;
+				}
+			} while (path[i] != '\\');
+			strcpy(&path[i + 1], "ALL FILES.BIF");
 		}
-		strcpy(&path[i], "ALL FILES.BIF");
-	}
-	if (cFile::FUN_004a2300(path) == 1) {
-		int ok;
-		cFile file(path, 0, &ok);
-		if (ok == 1) {
-			int size = file.FUN_004a22c0();
-			char* text = (char*) cMemManager::GetInstance()->FUN_004a40d0(size + 1, "Temporary bitmap info");
-			file.FUN_004a2290(text, size, 0);
-			text[size] = 0;
-			_strupr(text);
-			int value;
-			if (FUN_004dabe0(text, "MIP_MAPS", &value) == 1) {
-				p_options->m_maxLevel = value;
+		if (cFile::FUN_004a2300(path) == 1) {
+			int ok;
+			cFile file(path, 0, &ok);
+			if (ok == 1) {
+				int size = file.FUN_004a22c0();
+				char* text = (char*) cMemManager::GetInstance()->FUN_004a40d0(size + 1, "Temporary bitmap info");
+				file.FUN_004a2290(text, size, 0);
+				text[size] = 0;
+				_strupr(text);
+				int value;
+				if (FUN_004dabe0(text, "MIP MAPS", &value) == 1) {
+					p_options->m_maxLevel = value;
+				}
+				if (FUN_004dabe0(text, "RECOMMEND COMPRESSION", &value) == 1) {
+					p_options->m_recommend = value;
+				}
+				if (FUN_004dabe0(text, "ALLOW COMPRESSION", &value) == 1) {
+					p_options->m_allow = value;
+				}
+				if (FUN_004dabe0(text, "ALPHA CHANNEL", &value) == 1) {
+					p_options->m_alpha = value;
+				}
+				cMemManager::GetInstance()->Free(text);
+				result = 1;
 			}
-			if (FUN_004dabe0(text, "RECOMMEND_COMPRESSION", &value) == 1) {
-				p_options->m_recommend = value;
-			}
-			if (FUN_004dabe0(text, "ALLOW_COMPRESSION", &value) == 1) {
-				p_options->m_allow = value;
-			}
-			if (FUN_004dabe0(text, "ALPHA_CHANNEL", &value) == 1) {
-				p_options->m_alpha = value;
-			}
-			cMemManager::GetInstance()->Free(text);
-			result = 1;
 		}
 	}
 	return result;

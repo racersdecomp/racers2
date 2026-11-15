@@ -112,8 +112,7 @@ sUnk0x554474::~sUnk0x554474()
 void sUnk0x554474::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
-	sObjectDescHeader desc(2, sName24("Start of Race Manager"), sName24(g_unk0x553888));
-	m_unk0x6c = FUN_inline_NewStartLightsManager(desc);
+	m_unk0x6c = FUN_inline_NewStartLightsManager(sObjectDescHeader(2, sName24("Start of Race Manager"), sName24(g_unk0x553888)));
 	m_unk0x6c->FUN_004a2f10();
 	unsigned int& flags = m_unk0x6c->m_flags;
 	flags |= 0x400000;
@@ -698,8 +697,10 @@ void sUnk0x554474::FUN_0040e730(int p_flag)
 
 	sGmTextList* list = g_unk0x5543f8.m_unk0xd8;
 	if (list != 0 && list->m_active != 0) {
-		for (i = 0; i < list->m_count; i++) {
-			list->m_items[i]->FUN_004b3920();
+		cOverlayText** p = list->m_items;
+		int k;
+		for (k = 0; k < list->m_count; k++, p++) {
+			(*p)->FUN_004b3920();
 		}
 
 		list->m_active = 0;
@@ -788,9 +789,10 @@ void sUnk0x554474::FUN_0040e970(int p_a)
 	FUN_0040e730(1);
 	g_unk0x53e3c0->m_unk0x10 = p_a + 1;
 	g_unk0x53e3c0->m_unk0x08 = 4;
+	int v = g_unk0x53e3c0->m_unk0x0c;
 	g_unk0x554450 = 2;
 	g_unk0x554454 = 0;
-	g_unk0x554458 = g_unk0x53e3c0->m_unk0x0c;
+	g_unk0x554458 = v;
 }
 
 // FUNCTION: LEGORACERS2 0x40e9c0
