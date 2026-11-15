@@ -20,7 +20,16 @@ class cUnk0x505300 {
 public:
 	cUnk0x505300(); // 0x505300
 
-	void FUN_00506e60(int p_a, int p_b, int p_c, int p_d);
+	void FUN_00505370(float* p_dir, float* p_out);        // support point: centre + sign-selected half-axes
+	void FUN_005054d0(float* p_dir, float* p_out);        // the opposite corner
+	int FUN_00505630(float* p_sphere, int p_flag);        // box vs sphere (x, y, z, radius, radius^2): adds a contact
+	int FUN_00505ae0(cUnk0x505300* p_other, float* p_rel, float* p_axes, float* p_depths); // box vs box SAT, 15 axes
+	int FUN_00506580(cUnk0x505300* p_other, float* p_rel, float* p_axis, float* p_depth, int* p_index);
+	int FUN_005066f0(cUnk0x505300* p_other);              // box vs box: adds a contact
+	void FUN_00506a30(float* p_out);                      // minimum corner of the axis-aligned bounds
+	void FUN_00506b90(float* p_out);                      // maximum corner
+	float FUN_00506cf0(float* p_origin, float* p_dir);    // ray distance to the box faces
+	void FUN_00506e60(int p_a, int p_b, int p_c, int p_d); // bounds of a list of bodies (list, count, min, max)
 
 	sVec3 m_centre;  // 0x00
 	sVec3 m_axis[3]; // 0x0c
