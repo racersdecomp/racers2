@@ -127,7 +127,7 @@ public:
 
 	void FUN_004451e0();
 	void FUN_00445210();
-	void FUN_00445240(int p_count, cLegoShellBrick** p_bricks);
+	void FUN_00445240(cLegoShellBrick** p_bricks, int p_count);
 	void FUN_004452e0();
 	void FUN_004452f0(cLegoCar* p_car);
 	void FUN_004453f0();
