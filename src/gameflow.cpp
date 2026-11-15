@@ -44,15 +44,6 @@ inline void FUN_00494e20() { ((cNetSession*) g_unk0x5544b0)->FUN_00494e20(); }
 inline void FUN_00494de0() { ((cNetSession*) g_unk0x5544b0)->FUN_00494de0(); }
 
 
-// The progress display's "set value" is folded with cVizBatch::FUN_00502a10 (annotated there; the
-// same inline as in gamemgr.cpp).
-typedef void (cUnk0x4338c0::*tGmSetFloat)(float);
-inline void cUnk0x4338c0::FUN_00502a10(float p_a)
-{
-	void (cVizBatch::*set)(void*) = &cVizBatch::FUN_00502a10;
-	(this->*(*(tGmSetFloat*) &set))(p_a);
-}
-
 // Compiler-generated static initialisers of this unit: 0x426d40/0x426d50 (2 pi, maths.h),
 // 0x426d60/0x426d70 (g_noname), 0x426d80/0x426d90 and 0x426db0/0x426dc0 (gamestatics.h),
 // 0x426de0/0x426df0, 0x426e10/0x426e20, 0x426e40/0x426e50 (the sound names) and 0x426ef0/0x426f00.

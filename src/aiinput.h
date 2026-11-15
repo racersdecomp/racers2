@@ -4,7 +4,7 @@
 // Four bytes of control state (0x5c..0x5f of the AI objects: cBonusAIObject, cCarAIObject, ...): the flag byte at +1 is written through
 // separate one-bit setters (direct bitfield assignments would merge into one read-modify-write).
 struct sAIInput {
-	sAIInput();                                  // 0x427470 (not in this unit)
+	sAIInput();                                  // 0x427470: inline below
 
 	void SetBit0(int p_v)
 	{
@@ -69,5 +69,10 @@ struct sAIInput {
 	};
 	unsigned char m_unk0x03;         // 0x03
 };
+
+// 0x427470 is gameflow.cpp's sRawInput::FUN_00427470 (the same four bytes of control state); every
+// constructor goes through this inline so that none binds to an empty generated stub.
+#include "inputstate.h"
+inline sAIInput::sAIInput() { ((sRawInput*) this)->FUN_00427470(); }
 
 #endif // AIINPUT_H

@@ -11,7 +11,6 @@
 #include "bergai.h"
 #include "bonusai.h"
 #include "bonusmars.h"
-#include "bonussupport.h"
 #include "camera.h"
 #include "camerarig.h"
 #include "carbuilderbrick.h"
@@ -32,7 +31,6 @@
 #include "fade.h"
 #include "gameflow.h"
 #include "gamemanager.h"
-#include "gamemgr.h"
 #include "gamenet.h"
 #include "gameview.h"
 #include "generalmobile.h"
@@ -47,7 +45,6 @@
 #include "minifig.h"
 #include "mobilebody.h"
 #include "model.h"
-#include "name.h"
 #include "objectlist.h"
 #include "overlay.h"
 #include "pickup.h"
@@ -62,7 +59,6 @@
 #include "terrain2.h"
 #include "textbox.h"
 #include "uniquebricks.h"
-#include "unk4337b0.h"
 #include "unk463b60.h"
 #include "unk679e34.h"
 #include "voiceplayer.h"
@@ -522,18 +518,6 @@ sVec2::sVec2()
 {
 }
 
-// autostub: ?FUN_0042d270@cHudManager@@QAEXXZ
-// STUB: LEGORACERS2 0x42d270
-void cHudManager::FUN_0042d270()
-{
-}
-
-// autostub: ?FUN_0042d6e0@cHud@@QAEXXZ
-// STUB: LEGORACERS2 0x42d6e0
-void cHud::FUN_0042d6e0()
-{
-}
-
 // autostub: ?FUN_00438540@cUnk0x438fd0Bubble@@QAEXXZ
 // STUB: LEGORACERS2 0x438540
 void cUnk0x438fd0Bubble::FUN_00438540()
@@ -642,24 +626,6 @@ cGmMoviePlayer* FUN_0049a390()
 	return 0;
 }
 
-// autostub: ?FUN_0049b190@cGmWorld@@QAEXABUsName24@@H@Z
-// STUB: LEGORACERS2 0x49b190
-void cGmWorld::FUN_0049b190(const sName24&, int)
-{
-}
-
-// autostub: ?FUN_0049b340@cGmWorld@@QAEXMM@Z
-// STUB: LEGORACERS2 0x49b340
-void cGmWorld::FUN_0049b340(float, float)
-{
-}
-
-// autostub: ?FUN_0049b4d0@cGmWorld@@QAEXXZ
-// STUB: LEGORACERS2 0x49b4d0
-void cGmWorld::FUN_0049b4d0()
-{
-}
-
 // autostub: ??1CBaseDispatch@@QAE@XZ
 // ctlutil.cpp
 // STUB: LEGORACERS2 0x4a0c50
@@ -737,6 +703,31 @@ void cGfDisplayView::FUN_004bec30(int, int, int)
 // autostub: ?FUN_004c80d0@cLegoCarBody@@QAEXXZ
 // STUB: LEGORACERS2 0x4c80d0
 void cLegoCarBody::FUN_004c80d0()
+// autostub: ??0cUnk0x4c3540@@QAE@HPBD0HH@Z
+// Font (other cluster); signatures from g25.
+// STUB: LEGORACERS2 0x4c3540
+cUnk0x4c3540::cUnk0x4c3540(int, const char*, const char*, int, int)
+{
+}
+
+// autostub: ?FUN_004c3db0@sFont@@QAEHHPAUsOverlaySpriteDesc@@PAM@Z
+// sFont::FUN_004c3db0: not referenced by our code, but names a call target in the original
+// STUB: LEGORACERS2 0x4c3db0
+int sFont::FUN_004c3db0(int, sOverlaySpriteDesc*, float*)
+{
+	return 0;
+}
+
+// autostub: ?FUN_004c3e30@sFont@@QAEHPBGPAHPAM@Z
+// STUB: LEGORACERS2 0x4c3e30
+int sFont::FUN_004c3e30(const unsigned short*, int*, float*)
+{
+	return 0;
+}
+
+// autostub: ??0cUnk0x4c3540@@QAE@HPAV0@@Z
+// STUB: LEGORACERS2 0x4c3ed0
+cUnk0x4c3540::cUnk0x4c3540(int, cUnk0x4c3540*)
 {
 }
 
@@ -849,11 +840,6 @@ void cBonusMars::VTable0x60()
 {
 }
 
-// autostub: ?FUN_00452a40@cBonusPerson@@QAEXPAUsQuat@@@Z - 0x452a40 is annotated at src/skelmobile.cpp:115
-void cBonusPerson::FUN_00452a40(sQuat*)
-{
-}
-
 // autostub: ?VTable0x04@cCineController@@UAEXXZ - not annotated (tools/stub_addresses.txt)
 // Slots 1 and 2 of cCineController are the shared empty function 0x479030.
 void cCineController::VTable0x04()
@@ -869,12 +855,6 @@ void cCineController::VTable0x08()
 // 0x479030 is the shared bare ret, annotated as cSecondaryFXManager::FUN_004aa790 (secondaryfxmanager.cpp); these copies are folded into it in the original.
 void cControllerRecord::FUN_00479030()
 {
-}
-
-// autostub: ?FUN_004fb880@cDisplay@@QAEHPAUsOverlaySpriteDesc@@@Z - 0x4fb880 is annotated at src/spriteclip.cpp:7
-int cDisplay::FUN_004fb880(sOverlaySpriteDesc*)
-{
-	return 0;
 }
 
 // autostub: ?VTable0x014@cDisplay@@UAEXXZ
@@ -948,16 +928,6 @@ int cDisplay::VTable0x164(int, int, int)
 	return 0;
 }
 
-// autostub: ?FUN_0045f610@cGameManager@@QAEXXZ - 0x45f610 is annotated at src/materialfx.cpp:598
-void cGameManager::FUN_0045f610()
-{
-}
-
-// autostub: ?FUN_0045f6c0@cGameManager@@QAEXXZ - 0x45f6c0 is annotated at src/materialfx.cpp:612
-void cGameManager::FUN_0045f6c0()
-{
-}
-
 // autostub: ?VTable0x58@cIceCrystal@@UAEXH@Z - not annotated (tools/stub_addresses.txt)
 // 0x488b00 is cOilSlick::VTable0x58 (oilslick.cpp).
 void cIceCrystal::VTable0x58(int)
@@ -972,26 +942,6 @@ void cLR2App::VTable0x44()
 
 // autostub: ?VTable0x48@cLR2App@@UAEXXZ
 void cLR2App::VTable0x48()
-{
-}
-
-// autostub: ?FUN_004524c0@cMiniFigPart@@QAEXPAVcMiniFigCar@@H@Z - 0x4524c0 is annotated at src/skelmobile.cpp:92
-void cMiniFigPart::FUN_004524c0(cMiniFigCar*, int)
-{
-}
-
-// autostub: ?FUN_004525b0@cMiniFigPart@@QAEXMH@Z - 0x4525b0 is annotated at src/skelmobile.cpp:109
-void cMiniFigPart::FUN_004525b0(float, int)
-{
-}
-
-// autostub: ?FUN_00452a80@cMiniFigPart@@QAEXM@Z - 0x452a80 is annotated at src/skelmobile.cpp:128
-void cMiniFigPart::FUN_00452a80(float)
-{
-}
-
-// autostub: ?FUN_00453210@cMiniFigPart@@QAEXH@Z - 0x453210 is annotated at src/skelmobile.cpp:274
-void cMiniFigPart::FUN_00453210(int)
 {
 }
 
@@ -1106,11 +1056,6 @@ void cTexture::VTable0x20()
 
 // autostub: ?VTable0x24@cTexture@@UAEXPAUsTgaImage@@@Z
 void cTexture::VTable0x24(sTgaImage*)
-{
-}
-
-// autostub: ?FUN_00502a10@cUnk0x4338c0@@QAEXM@Z - 0x502a10 is annotated at src/vizshapes.cpp:422
-void cUnk0x4338c0::FUN_00502a10(float)
 {
 }
 

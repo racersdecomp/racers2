@@ -10,6 +10,7 @@
 #include "terrain.h"
 #include "menulist.h" // FUN_inline_AbsBits
 #include "pausemode.h" // cUnk0x679f88::FUN_00434150
+#include "vizshapes.h" // cVizBatch::FUN_00502a10
 
 // Unit 0x4337b0 - 0x4341a0: a five-bar animated overlay display (bars that drift to random
 // targets, drawn with 18 overlay sprites). Its purpose and name are unknown; it is probably a
@@ -61,6 +62,15 @@ public:
 	float m_rate[5];         // 0x3c
 	sOverlaySprite* m_sprites[18]; // 0x50
 };
+
+// The "set value" is folded with cVizBatch::FUN_00502a10 (annotated there): every caller goes
+// through this inline so that none binds to an empty generated stub of cUnk0x4338c0::FUN_00502a10.
+typedef void (cUnk0x4338c0::*tUnk0x4338c0SetFloat)(float);
+inline void cUnk0x4338c0::FUN_00502a10(float p_a)
+{
+	void (cVizBatch::*set)(void*) = &cVizBatch::FUN_00502a10;
+	(this->*(*(tUnk0x4338c0SetFloat*) &set))(p_a);
+}
 
 
 // One step of the float generator m_float1: a value in [1, 2).

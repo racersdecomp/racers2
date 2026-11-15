@@ -167,7 +167,6 @@ g_unk0x6ff038 0x6ff038
 g_unk0x6ff03c 0x6ff03c
 g_unk0x6ff040 0x6ff040
 g_unk0x6ff400 0x6ff400 [0x40]
-sAIInput::sAIInput() 0x427470
 sCineEntry::sCineEntry() 0x45c660
 sCineSlot::sCineSlot() 0x45c6b0
 sCineSlot::~sCineSlot() -  # Also 0x479030 (folded into the annotated copy, cSecondaryFXManager::FUN_004aa790).
