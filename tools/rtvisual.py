@@ -28,10 +28,13 @@ MIN_PIXELS = 40   # differing pixels (outside the unstable mask) for a shot to c
 DEFAULT_BURST = "8:125"  # ~1 s of frames per time point: covers the menu highlight pulse
 # time points (s) per scenario; the default is a few points before the scenario's timeout
 VISUAL_SHOTS = {"boot": [6, 12, 20], "menu": [40, 46, 52], "intro": [5, 9, 13, 17]}
-# Extra scenarios for visual checks (args, keys, timeout, description); the rt.py scenarios are used as they are
-# (`menu` skips the movies with ESC/A = GetAsyncKeyState only, so the front end, up at ~30 s with and without
-# hooks, is never touched by a key and stays still).
+# Visual scenarios (args, keys, timeout, description[, options]) override/extend the rt.py ones. `menu` runs with
+# LR2HOOK_NOMOVIES=1 (lr2hook makes the movie player 0x499500 return at once, in every run alike) and no input:
+# the intro movies were the non-deterministic part (start-up load decides when ESC can skip them; with keys a
+# zero-hook reference was still in intro 3 at 40 s, another stalled on a black frame after a skip), and the main
+# menu then comes up at a stable time and is never touched.
 VISUAL_SCENARIOS = {
+    "menu": ("/windowed", "", 40, "main menu, movies off, no input", {"nomovies": True}),
     "intro": ("/windowed", "", 20, "intro movies, no input"),
 }
 
@@ -145,6 +148,8 @@ def shot_env(spec, rd):
                "LR2HOOK_SHOT_BURST": spec.get("burst") or "1:100"}
         if spec.get("every"):
             env["LR2HOOK_SHOT_EVERY"] = f"{spec['every']:g}"
+    if spec.get("nomovies"):
+        env["LR2HOOK_NOMOVIES"] = "1"
     if spec.get("trace_at") or spec.get("trace_frames"):
         env["LR2HOOK_TRACE_DIR"] = str(rd)
         env["LR2HOOK_TRACE_AT"] = ",".join(f"{t:g}" for t in spec.get("trace_at", ()))
@@ -442,6 +447,7 @@ def scenario_conf(a):
     if a.scenario not in known:
         rt.die(f"unknown scenario {a.scenario}; known: {', '.join(known)}")
     args, keys, timeout, what = known[a.scenario][:4]
+    opts = known[a.scenario][4] if len(known[a.scenario]) > 4 else {}
     timeout = getattr(a, "timeout", 0) or timeout
     if getattr(a, "shots", None):
         times = [float(x) for x in a.shots.split(",")]
@@ -450,6 +456,8 @@ def scenario_conf(a):
     oracle = getattr(a, "oracle", None) or "both"
     spec = {"times": times if oracle != "trace" else [], "burst": getattr(a, "burst", None) or DEFAULT_BURST,
             "trace_at": times if oracle != "pixels" else [], "trace_n": TRACE_N}
+    if opts.get("nomovies"):
+        spec["nomovies"] = True
     return {"name": a.scenario, "args": args.split(), "keys": keys, "timeout": timeout, "spec": spec,
             "oracle": oracle, "ignore_states": bool(getattr(a, "ignore_states", False))}
 
@@ -490,7 +498,12 @@ def reference(syms, conf, fresh=False):
         text = rt.list_text("deny")
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
             rs = list(ex.map(lambda i: _launch(syms, conf, text + f"# visual ref {i}\n", f"vref{i}"), range(2)))
+        want = (len(conf["spec"]["times"]) * int(conf["spec"]["burst"].split(":")[0])
+                + len(conf["spec"]["trace_at"]) * TRACE_N)
         for i, r in enumerate(rs):
+            got = len(r.get("shots", [])) + len(r.get("traces", []))
+            if r["verdict"] != "pass" or got < want:  # one retry: a slow start-up or a stalled frame loop
+                rs[i] = r = _launch(syms, conf, text + f"# visual ref {i} retry\n", f"vref{i}r")
             if r["verdict"] != "pass" or not (r.get("shots") or r.get("traces")):
                 rt.die(f"zero-hook reference run {i} did not pass with captures ({r['verdict']} {r['outcome']}, "
                        f"{len(r.get('shots', []))} shots, {len(r.get('traces', []))} traces): harness problem. "
@@ -512,6 +525,16 @@ def reference(syms, conf, fresh=False):
     tb = group_traces([str(p) for p in sorted((d / "B").glob("trace-*.txt"))])
     for ms in sorted(set(ta) & set(tb)):
         ref["traces"][ms] = ([read_trace(p) for p in ta[ms]], [read_trace(p) for p in tb[ms]])
+    # the two zero-hook runs must agree, or every verdict is noise (typically one run still in a movie)
+    bad = [f"t={ms / 1000:g}s pixels {100.0 * len(u) * CELL * CELL / (ref['frames'][ms][0][0].w * ref['frames'][ms][0][0].h):.0f}% unstable"
+           for ms, u in ref["unstable"].items()
+           if len(u) * CELL * CELL > 0.25 * ref["frames"][ms][0][0].w * ref["frames"][ms][0][0].h]
+    for ms, (ta_, tb_) in ref["traces"].items():
+        if abs(len(ta_[0][1]) - len(tb_[0][1])) > 5 or len(ta_[0][1]) < 3:
+            bad.append(f"t={ms / 1000:g}s trace {len(ta_[0][1])} vs {len(tb_[0][1])} calls")
+    if bad:
+        print(f"rt: WARNING: the zero-hook reference runs disagree or show no scene ({'; '.join(bad)}): verdicts are "
+              f"unreliable; check the shots in {d} and rerun with --fresh")
     return ref
 
 

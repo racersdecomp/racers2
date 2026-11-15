@@ -1669,6 +1669,16 @@ void Apply()
 		Log("lr2hook: debug tap at %08x", DEBUG_WRITE);
 	if (*(BYTE*) 0x51a443 == 0x83 && WriteJmp(0x51a443, (DWORD) TapAmsgExit)) // `cmp dword [..], 1`
 		Log("lr2hook: _amsg_exit tap at 0051a443");
+	// (rt3) LR2HOOK_NOMOVIES=1: the movie player 0x499500 (file, skippable) returns 1 at once, ours or the
+	// original alike. The intro movies are the least deterministic phase (start-up load decides when ESC can
+	// skip them; a zero-hook run sometimes stalled on a black frame after a skip), so visual checks of the front
+	// end use this to reach the main menu at a stable time.
+	char nm[8];
+	if (GetEnvironmentVariableA("LR2HOOK_NOMOVIES", nm, sizeof(nm)) && nm[0] == '1') {
+		static const BYTE c_ret1[6] = {0xb8, 0x01, 0x00, 0x00, 0x00, 0xc3}; // mov eax, 1; ret
+		if (WriteBytes((void*) 0x499500, c_ret1, sizeof(c_ret1)))
+			Log("lr2hook: LR2HOOK_NOMOVIES=1: movie player 00499500 returns at once");
+	}
 	g_rt->stage = 2;
 	Log("lr2hook: %d game functions hooked, %d dll bodies sent back to the original, %d crt bodies unified, "
 		"%d references to globals/vtables redirected, %d skipped (under 5 bytes), %d failed",
