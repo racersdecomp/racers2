@@ -865,7 +865,8 @@ unscaled:
 				if (scaled) {
 					width = width * scale2;
 					quad.m_rect[1].m_x = quad.m_rect[0].m_x + (quad.m_rect[1].m_x - quad.m_rect[0].m_x) * scale2;
-					quad.m_rect[1].m_y = (quad.m_rect[1].m_y - rectY) * scale + rectY;
+					// relative to the quad's top: a special glyph (FUN_004c4fc0) has moved it down to centre itself
+					quad.m_rect[1].m_y = (quad.m_rect[1].m_y - quad.m_rect[0].m_y) * scale + quad.m_rect[0].m_y;
 				}
 
 				float advance;
