@@ -387,6 +387,39 @@ void FUN_004ddeb0(float* p_a, const float* p_b)
 	COPY_MEMORY(p_a, tmp, 0x40, copy)
 }
 
+// FUNCTION: LEGORACERS2 0x4ddf30
+void cDisplay::VTable0x02c(const float* p_quat, const float* p_pos)
+{
+	float w2 = p_quat[3] + p_quat[3];
+	float xx = (p_quat[0] * p_quat[0]) + (p_quat[0] * p_quat[0]);
+	float yy = (p_quat[1] * p_quat[1]) + (p_quat[1] * p_quat[1]);
+	float zz = (p_quat[2] * p_quat[2]) + (p_quat[2] * p_quat[2]);
+	float wx = w2 * p_quat[0];
+	float wy = w2 * p_quat[1];
+	float wz = w2 * p_quat[2];
+	float xy = (p_quat[0] * p_quat[1]) + (p_quat[0] * p_quat[1]);
+	float xz = (p_quat[2] * p_quat[0]) + (p_quat[2] * p_quat[0]);
+	float yz = (p_quat[2] * p_quat[1]) + (p_quat[2] * p_quat[1]);
+	m_matrices[1].m_m[0] = 1.0f - yy - zz;
+	m_matrices[1].m_m[4] = xy - wz;
+	m_matrices[1].m_m[8] = xz + wy;
+	m_matrices[1].m_m[1] = xy + wz;
+	m_matrices[1].m_m[5] = 1.0f - xx - zz;
+	m_matrices[1].m_m[9] = yz - wx;
+	m_matrices[1].m_m[2] = xz - wy;
+	m_matrices[1].m_m[6] = yz + wx;
+	m_matrices[1].m_m[10] = 1.0f - xx - yy;
+	m_matrices[1].m_m[12] = p_pos[0];
+	m_matrices[1].m_m[13] = p_pos[1];
+	m_matrices[1].m_m[14] = p_pos[2];
+	m_matrices[1].m_m[15] = 1.0f;
+	m_matrices[1].m_m[11] = 0.0f;
+	m_matrices[1].m_m[7] = 0.0f;
+	m_matrices[1].m_m[3] = 0.0f;
+	m_device->SetTransform(D3DTS_WORLD, (D3DMATRIX*) m_matrices[1].m_m);
+	m_unk0x788 = 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4de080
 void cDisplay::VTable0x030(const sMatrix33* p_rot, const sVec3* p_pos)
 {
