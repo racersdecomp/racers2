@@ -1020,18 +1020,18 @@ void cScrollingMenu::FUN_00461c20(int p_row, int p_id, unsigned int p_set, int p
 }
 
 // FUNCTION: LEGORACERS2 0x461cc0
-char cScrollingMenu::FUN_00461cc0(cMouseCursor* p_in)
+int cScrollingMenu::FUN_00461cc0(cMouseCursor* p_in)
 {
 	int i = 0;
 	if ((p_in == 0) || (p_in->m_enabled == 0)) {
 		return 0;
 	}
 	p_in->FUN_00424160(0);
-	unsigned int pressed = p_in->m_pressed;
-	char result = 0;
+	unsigned int pressed = p_in->m_pressed & 1;
+	int result = 0;
 	sOverlaySprite** arrow = m_arrows;
 	do {
-		if ((p_in->FUN_00424220(*arrow) != 0) && (p_in->FUN_00424160(1), (pressed & 1) != 0)) {
+		if ((p_in->FUN_00424220(*arrow) != 0) && (p_in->FUN_00424160(1), pressed != 0)) {
 			result = (i != 0) + 1;
 		}
 		i++;
@@ -1042,9 +1042,9 @@ char cScrollingMenu::FUN_00461cc0(cMouseCursor* p_in)
 	float x1 = c_unk0x5326a8 + x0;
 	float y0 = c_unk0x5326bc - half;
 	float y1 = c_unk0x5326a8 + y0;
-	sVec2 pos;
-	p_in->FUN_00424130(&pos);
-	if ((((x0 <= pos.m_x) && (pos.m_x <= x1)) && (y0 <= pos.m_y)) && ((pos.m_y <= y1 && (p_in->FUN_00424160(1), (pressed & 1) != 0)))) {
+	sMenuPairRaw pos;
+	p_in->FUN_00424130((sVec2*) &pos);
+	if ((((x0 <= pos.m_x) && (pos.m_x <= x1)) && (y0 <= pos.m_y)) && ((pos.m_y <= y1 && (p_in->FUN_00424160(1), pressed != 0)))) {
 		return 3;
 	}
 	return result;
