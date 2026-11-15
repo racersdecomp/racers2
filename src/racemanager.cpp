@@ -560,9 +560,11 @@ float sGmTextSlot::FUN_0040e430()
 // FUNCTION: LEGORACERS2 0x40e450
 void sGmTextSlot::FUN_0040e450()
 {
-	if (m_text != 0 && 0.9f < m_text->m_width) {
+	if (m_text != 0) {
 		float width = m_text->m_width;
-		m_text->FUN_004b3e50((m_text->FUN_004b3ea0() / width) * 0.9f);
+		if (width > 0.9f) {
+			m_text->FUN_004b3e50((m_text->FUN_004b3ea0() / width) * 0.9f);
+		}
 	}
 }
 
