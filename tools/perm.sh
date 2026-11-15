@@ -13,12 +13,12 @@ py=(python "$root/tools/permuter/main.py")
 cmd="$1"
 case "$cmd" in
   run|batch)
-    jobs=$(( $(nproc) - 2 )); [ "$jobs" -lt 1 ] && jobs=1
+    jobs=6  # permuter is background filler: default 6 jobs, at most one batch at a time
     args=("$@")
     for ((i = 0; i < ${#args[@]}; i++)); do
       [ "${args[$i]}" = "--jobs" ] && jobs="${args[$((i + 1))]}"
     done
-    max="${LR2_PERM_SLOTS:-$(( $(nproc) - 2 ))}"
+    max="${LR2_PERM_SLOTS:-6}"
     [ "$jobs" -gt "$max" ] && jobs="$max"
     bmax=$(( ${LR2_CPU_BUDGET:-20} - 8 )); [ "$jobs" -gt "$bmax" ] && jobs="$bmax"   # permuter = background filler (tools/slots.py CPU budget)
     if [ -x "$root/tools/slots.sh" ] || [ -f "$root/tools/slots.sh" ]; then

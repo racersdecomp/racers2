@@ -101,9 +101,11 @@ void cUnk0x53180c::FUN_004a2f10()
 	m_unk0x1fc = 0;
 	m_unk0x200 = 0;
 	if (m_unk0x64 == 1 || m_unk0x64 == 5 || m_unk0x64 == 6) {
-		m_unk0x90 = sName24("cCarAIObject");
+		sName24 name("cCarAIObject");
+		m_unk0x90 = name;
 	} else if (m_unk0x64 == 3) {
-		m_unk0x90 = sName24("cBonusAIObject");
+		sName24 name("cBonusAIObject");
+		m_unk0x90 = name;
 	}
 	cAIObject::FUN_004a2f10();
 	VTable0x70();
