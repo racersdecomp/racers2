@@ -15,7 +15,7 @@
 class cObject;
 
 // Sound output back end (cSoundDevice, sounddevice.h), chosen by cSoundManager's mode: cSoundMono
-// (0x4f0aa0), cSoundStereo (0x4f04e0) or the 3D device cSoundDriver0x4ef930.
+// (0x4f0aa0), cSoundStereo (0x4f04e0) or the 3D device cSound3D (sound3d.h).
 class cSoundDevice;
 
 // Loaded sound sample, 0x100 of them in cSoundManager (methods at 0x4b0a20 - 0x4b0bd0).
@@ -308,6 +308,7 @@ public:
 	void FUN_004b0d80();
 	void FUN_004b0df0(const sVec3* p_pos, sVec3* p_out);
 	void FUN_004b0ed0(const sVec3* p_pos, struct sSoundListener** p_out); // nearest listener to a position?
+	int FUN_004b0f90();                 // true while m_unk0x24b9c is positive (listener count?)
 	int FUN_004ee880(int p_b, int p_a); // queue a commentary sample
 	int FUN_004ee900();                 // play the next queued sample
 	void FUN_004eec30();

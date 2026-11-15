@@ -1334,11 +1334,6 @@ HWND FUN_004ee6d0()
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4ef930
-cSoundDriver0x4ef930::cSoundDriver0x4ef930(HWND p_hwnd)
-{
-}
-
 // STUB: LEGORACERS2 0x4f50e0
 cUnk0x4f50e0::cUnk0x4f50e0()
 {
@@ -1544,11 +1539,6 @@ int cLR2App::VTable0x7c()
 
 
 
-void cSoundDriver0x4ef930::Init(HWND p_hwnd) {}
-void cSoundDriver0x4ef930::DestroyBuffer(IDirectSoundBuffer** p_buf) {}
-void cSoundDriver0x4ef930::ReleaseSound(cSoundInstance* p_sound) {}
-void cSoundDriver0x4ef930::VTable0x1c() {}
-void cSoundDriver0x4ef930::Update(cSoundInstance* p_sound) {}
 
 // Virtual slots of cBonusGame that nothing in the decompiled code calls directly.
 void cBonusGame::VTable0x5c() {}
