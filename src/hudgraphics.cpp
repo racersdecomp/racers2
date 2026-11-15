@@ -54,7 +54,7 @@ cGmObj0x90::cGmObj0x90()
 }
 
 // FUNCTION: LEGORACERS2 0x4342a0
-void cGmObj0x90::FUN_004342a0()
+void cGmObj0x90::FUN_004342a0(void* p_owner)
 {
 	int tex;
 
@@ -312,7 +312,7 @@ void sHudSprite::FUN_00434b00()
 }
 
 // FUNCTION: LEGORACERS2 0x434b20
-void cGmObj0x90::FUN_00434b20()
+void cGmObj0x90::FUN_00434b20(void* p_owner)
 {
 	if (m_flags & 1) {
 		m_flags &= 0xfffffffe;

@@ -175,7 +175,7 @@ public:
 // The effects manager's cUnk0x4731f0 (flare.h: g_unk0x55449c->m_unk0x64) with the spawner this unit calls.
 class cTBEffects : public cUnk0x4731f0 {
 public:
-	void FUN_00474010(const sVec3* p_pos, float p_a, float p_b, float p_c, int p_d, unsigned int p_c0, unsigned int p_c1, int p_e)
+	void FUN_00474010(const sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, unsigned int p_c0, unsigned int p_c1, int p_e)
 	{
 		cUnk0x4731f0::FUN_00474010((sVec3*) p_pos, p_a, p_b, p_c, p_d, p_c0, p_c1, p_e); // effectspawner.cpp
 	}

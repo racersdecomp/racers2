@@ -155,7 +155,7 @@ public:
 	void VTable0x10() {}
 	void VTable0x14() {}
 
-	void FUN_00471f40(sVec3* p_pos, float p_a, float p_b, float p_c, int p_d, float p_e, int p_f, int p_g,
+	void FUN_00471f40(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
 					  unsigned int p_col1, unsigned int p_col2, sVec3* p_follow);
 
 	char m_unk0x08[4];                    // 0x08

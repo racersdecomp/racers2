@@ -392,7 +392,7 @@ int cTBWeapon::VTable0x18(float p_time)
 		return r;
 	}
 	case 3:
-		((cTBEffects*) g_unk0x55449c->m_unk0x64)->FUN_00474010(&m_pos, 1.0f, 15.0f, 2.65f, 0, m_blastColor0, m_blastColor1, 0);
+		((cTBEffects*) g_unk0x55449c->m_unk0x64)->FUN_00474010(&m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_blastColor0, m_blastColor1, 0);
 		if (dev) {
 			dev->VTable0x34(1.0f);
 		}
