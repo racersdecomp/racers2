@@ -1481,7 +1481,7 @@ void cGameFlow::FUN_00429580()
 
 	FUN_00427910();
 	FUN_00427970();
-	((cGfDisplayView*) g_unk0x549dfc)
+	((cDisplay*) g_unk0x549dfc)
 		->FUN_004bec30(((sGfSettings*) g_unk0x53e3bc)->m_unk0x20c, ((sGfSettings*) g_unk0x53e3bc)->m_unk0x210, ((sGfSettings*) g_unk0x53e3bc)->m_unk0x214);
 
 	int value;
@@ -2209,10 +2209,4 @@ int FUN_0042af30()
 	}
 
 	return 0;
-}
-
-// The renderer's detail-level setter (cDisplay, display.cpp).
-void cGfDisplayView::FUN_004bec30(int p_a, int p_b, int p_c)
-{
-	((cDisplay*) this)->FUN_004bec30(p_a, p_b, p_c);
 }

@@ -7,7 +7,6 @@
 #include "aicommon.h"
 #include "aisupervisor.h"
 #include "app.h"
-#include "bergai.h"
 #include "bonusai.h"
 #include "bonusmars.h"
 #include "camera.h"
@@ -58,7 +57,6 @@
 #include "textbox.h"
 #include "uniquebricks.h"
 #include "unk463b60.h"
-#include "unk679e34.h"
 #include "voiceplayer.h"
 #include <streams.h>
 
@@ -394,11 +392,6 @@ int g_unk0x56b94c;
 // GLOBAL: LEGORACERS2 0x56b950
 int g_unk0x56b950;
 
-// autostub: ?g_unk0x56cdb8@@3UsGeneralMobileDesc@@A
-// w/g12: the Berg's body description (filled by the static initialiser 0x43dee0, not written yet).
-// GLOBAL: LEGORACERS2 0x56cdb8
-sGeneralMobileDesc g_unk0x56cdb8;
-
 // autostub: ?g_unk0x56fb34@@3PAVcCineController@@A
 // GLOBAL: LEGORACERS2 0x56fb34
 cCineController* g_unk0x56fb34;
@@ -414,11 +407,6 @@ float g_unk0x572b58;
 // autostub: ?g_unk0x572f94@@3HA
 // GLOBAL: LEGORACERS2 0x572f94
 int g_unk0x572f94;
-
-// autostub: ?g_unk0x5780e0@@3UsGeneralMobileDesc@@A
-// Description of the bonus pickup's child model (dynamic initialiser 0x495b90 / 0x495ba0, not decompiled).
-// GLOBAL: LEGORACERS2 0x5780e0
-sGeneralMobileDesc g_unk0x5780e0;
 
 // autostub: ?g_unk0x653080@@3VcInputManager@@A
 // GLOBAL: LEGORACERS2 0x653080
@@ -489,12 +477,6 @@ void cCarBuilderBrick::FUN_004037b0(int, int, cModel*)
 cModel* cCarBuilderBrick::FUN_004037e0()
 {
 	return 0;
-}
-
-// autostub: ?FUN_004037f0@cCarBuilderBrick@@QAEXPBUsVec3@@@Z
-// STUB: LEGORACERS2 0x4037f0
-void cCarBuilderBrick::FUN_004037f0(const sVec3*)
-{
 }
 
 // autostub: ?FUN_00403850@cCarBuilderBrick@@QAEXPBUsVec3@@@Z
@@ -686,18 +668,6 @@ void cUnk0x54a330::FUN_004b9030()
 {
 }
 
-// autostub: ?FUN_004b95e0@@YAXXZ
-// STUB: LEGORACERS2 0x4b95e0
-void FUN_004b95e0()
-{
-}
-
-// autostub: ?FUN_004bec30@cGfDisplayView@@QAEXHHH@Z
-// STUB: LEGORACERS2 0x4bec30
-void cGfDisplayView::FUN_004bec30(int, int, int)
-{
-}
-
 // autostub: ?FUN_004f60f0@sSkelBone@@QAEXPBFPAVcSkeleton@@@Z
 // STUB: LEGORACERS2 0x4f60f0
 void sSkelBone::FUN_004f60f0(const short*, cSkeleton*)
@@ -708,13 +678,6 @@ void sSkelBone::FUN_004f60f0(const short*, cSkeleton*)
 // STUB: LEGORACERS2 0x4f61a0
 void sSkelBone::FUN_004f61a0()
 {
-}
-
-// autostub: ?FUN_004f6310@@YAHXZ
-// STUB: LEGORACERS2 0x4f6310
-int FUN_004f6310()
-{
-	return 0;
 }
 
 // autostub: ?FUN_004f6360@@YAXXZ
@@ -729,22 +692,9 @@ void cTerrain2::FUN_004f6df0()
 {
 }
 
-// autostub: ?FUN_004f8470@@YAHPAM0000000@Z
-// STUB: LEGORACERS2 0x4f8470
-int FUN_004f8470(float*, float*, float*, float*, float*, float*, float*, float*)
-{
-	return 0;
-}
-
 // autostub: ??1sCollisionEntry@@QAE@XZ
 // STUB: LEGORACERS2 0x4fb680
 sCollisionEntry::~sCollisionEntry()
-{
-}
-
-// autostub: ?FUN_004fb7f0@sUnk0x4c06d0@@QAEXPAX@Z
-// STUB: LEGORACERS2 0x4fb7f0
-void sUnk0x4c06d0::FUN_004fb7f0(void*)
 {
 }
 

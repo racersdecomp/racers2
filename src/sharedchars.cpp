@@ -217,7 +217,7 @@ struct sMartianBodyDesc : public sMiniFigBodyDesc {
 };
 
 // GLOBAL: LEGORACERS2 0x572850
-sMartianBodyDesc g_unk0x572850("game data\\animation\\martian\\martian.skn", "game data\\animation\\theberg\\theberg.bsb", "game data\\animation\\theberg\\theberg.md2");
+sMartianBodyDesc g_unk0x572850 = sMartianBodyDesc("game data\\animation\\martian\\martian.skn", "game data\\animation\\theberg\\theberg.bsb", "game data\\animation\\theberg\\theberg.md2");
 
 // FUNCTION: LEGORACERS2 0x47bdf0
 cStaticChar* cUnk0x572748::FUN_0047bdf0()
