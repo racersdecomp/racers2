@@ -401,7 +401,7 @@ int g_unk0x6fc17c;
 // GLOBAL: LEGORACERS2 0x653010
 int g_unk0x653010;
 
-// STUB: LEGORACERS2 0x401410
+// FUNCTION: LEGORACERS2 0x401410
 cTypeId::cTypeId(int p_category)
 {
 	m_id = p_category << 8;
