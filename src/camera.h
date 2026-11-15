@@ -13,7 +13,7 @@
 // Probably the real sVec3 has these constructors (see also the temporaries in 0x4b9d50 and
 // 0x4b9e40); maths.h's sVec3 has none yet.
 struct sVec3C : public sVec3 {
-	sVec3C(); // 0x409190, not inline
+	sVec3C() {} // 0x409190 when emitted (folded with every empty constructor)
 	sVec3C(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -280,8 +280,10 @@ public:
 	int m_unk0x1cc;             // 0x1cc
 	float m_unk0x1d0;           // 0x1d0 horizontal field of view, radians
 	float m_unk0x1d4;           // 0x1d4 vertical field of view, radians
-	sCameraFrustum m_unk0x1d8;  // 0x1d8 camera space
-	sCameraFrustum m_unk0x270;  // 0x270 world space
+	// Arrays of one: the original builds each frustum with the vector constructor iterator for its
+	// points (a plain member is expanded to nothing).
+	sCameraFrustum m_unk0x1d8[1]; // 0x1d8 camera space
+	sCameraFrustum m_unk0x270[1]; // 0x270 world space
 	sVec3 m_unk0x308;           // 0x308 view direction
 	int m_unk0x314;             // 0x314
 	int m_unk0x318;             // 0x318

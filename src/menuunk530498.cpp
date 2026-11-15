@@ -122,15 +122,8 @@ void cMenuPair::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 // FUNCTION: LEGORACERS2 0x4266d0
 void cMenuPair::VTable0x00()
 {
-	{
-		sPoint2 t;
-		t.m_x = 1.0f;
-		t.m_y = 1.0f;
-		m_boundsMin = t;
-		t.m_x = 0.0f;
-		t.m_y = 0.0f;
-		m_boundsMax = t;
-	}
+	m_boundsMin = sVec2(1.0f, 1.0f);
+	m_boundsMax = sVec2(0.0f, 0.0f);
 	sPoint2 min;
 	sPoint2 max;
 	cOverlayText** text = m_texts;

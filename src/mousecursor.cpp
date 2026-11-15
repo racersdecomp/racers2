@@ -30,7 +30,8 @@ void cMouseCursor::FUN_00423ec0()
 	sSpriteDescPod desc;
 	desc.m_rect[1] = desc.m_rect[0] = *(sPoint2*) &g_cursorStart;
 	desc.m_rect[1].m_x = g_cursorSize.m_x + g_cursorStart.m_x;
-	desc.m_rect[1].m_y = desc.m_rect[1].m_y + g_cursorSize.m_y;
+	float ry = desc.m_rect[1].m_y;
+	desc.m_rect[1].m_y = ry + g_cursorSize.m_y;
 	*(sSpriteTexEntry*) &desc.m_texture = table->m_entries[0x10d];
 	desc.m_layer = 0xf;
 	m_sprite = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);

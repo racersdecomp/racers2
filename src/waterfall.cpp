@@ -779,7 +779,7 @@ void cWaterFall::FUN_004aa790()
 	if (m_target) {
 		float distance = g_unk0x679ef0->FUN_004ba370(&m_centre);
 		if (distance + m_radius > 0.1f) {
-			if (!g_unk0x679ef0->m_unk0x270.FUN_inline_IsVisibleXYZ(&m_centre, m_radius)) {
+			if (!g_unk0x679ef0->m_unk0x270[0].FUN_inline_IsVisibleXYZ(&m_centre, m_radius)) {
 				return;
 			}
 
@@ -928,9 +928,10 @@ void cSteamPoint::FUN_004a2f10()
 	m_texture = FUN_inline_EffectView()->FUN_004c0b70("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
 	cMemManager* mm = cMemManager::GetInstance();
 	m_particles = (sUnk0x67a318Node**) mm->Alloc(m_numParticles << 2, "Steam point particles");
-	int i;
-	for (i = 0; i < m_numParticles; i++) {
-		m_particles[i] = 0;
+	int i = 0;
+	sUnk0x67a318Node** p = m_particles;
+	for (; i < m_numParticles; i++, p++) {
+		*p = 0;
 	}
 
 	sName24 empty(g_unk0x553888);
@@ -1078,7 +1079,7 @@ void cSteamPoint::FUN_004aa790()
 {
 	float distance = g_unk0x679ef0->FUN_004ba370(&m_centre);
 	if (distance + m_radius > 0.1f) {
-		if (!g_unk0x679ef0->m_unk0x270.FUN_inline_IsVisible(&m_centre, m_radius)) {
+		if (!g_unk0x679ef0->m_unk0x270[0].FUN_inline_IsVisible(&m_centre, m_radius)) {
 			return;
 		}
 

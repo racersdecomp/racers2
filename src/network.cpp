@@ -1154,14 +1154,13 @@ int cNetwork::FUN_004f47c0(int p_unused)
 	}
 
 	unsigned int frame = m_waitFrame;
-	int n = 0x3f;
 	volatile unsigned int* seq = (unsigned int*) ((char*) player + 0x144);
-	do {
+	for (int n = 0x3f; n >= 0; n--, seq--) {
 		if (*seq == frame) {
-			goto found;
+			m_waitPlayer = 0;
+			return 1;
 		}
-		seq--;
-	} while (n-- != 0);
+	}
 
 	unsigned int seconds;
 	unsigned int micros;

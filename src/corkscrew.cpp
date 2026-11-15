@@ -710,7 +710,12 @@ void cCorkscrew::FUN_00485240()
 void cCorkscrew::FUN_00485270()
 {
 	int texture = m_unk0x218[0];
-	unsigned int white = 0xffffffff;
+	sCorkColour col;
+	col.m_r = 0xff;
+	col.m_g = 0xff;
+	col.m_b = 0xff;
+	col.m_a = 0xff;
+	unsigned int white = *(unsigned int*) &col;
 	sCorkQuad* quad = m_unk0x22c;
 
 	for (int i = 8; i != 0; i--) {

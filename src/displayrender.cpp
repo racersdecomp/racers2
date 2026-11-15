@@ -1277,6 +1277,10 @@ void cDisplay::VTable0x090(unsigned int p_func)
 void cDisplay::VTable0x094(int p_which, unsigned int p_op, int p_ref)
 {
 	if (m_unk0x24570 == 1) {
+		// match-only: the original has no default case. For p_which > 2 VC6 coalesces the
+		// unassigned `state` with the switch temporary and reloads p_which (0x4df029), so the
+		// shipped code behaves as `default: state = p_which`; writing that default out keeps
+		// p_which live in eax and dispatches on an ecx copy instead (86%).
 		int state;
 		switch (p_which) {
 		case 0:
@@ -1287,9 +1291,6 @@ void cDisplay::VTable0x094(int p_which, unsigned int p_op, int p_ref)
 			break;
 		case 2:
 			state = 0x37;
-			break;
-		default:
-			state = p_which;
 			break;
 		}
 		switch (p_op) {

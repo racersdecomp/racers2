@@ -653,7 +653,12 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
         modrm, sib = mem[site - 2], mem[site - 1]
         indexed = (modrm & 7) == 4 and (modrm >> 6) == 0 and (sib & 7) == 5 and ((sib >> 3) & 7) != 4
         own = in_ranges(v, ranges, rstarts)
-        scalar = own is not None and own[1] - own[0] <= 8
+        # "scalar" = our object holds at most ONE element of the indexed stride (an `int` indexed by reg*4 is
+        # not the array). (vis1) Was `size <= 8`: that also caught 2-element arrays - cFrontEnd::FUN_0041dec0's
+        # `&g_unk0x561748.m_v[style]` (sFeColourPair, 2 colours, `lea [eax*4 + 0x561748]` in the original too)
+        # was moved to 0x561750 (g_unk0x561750 = {0.7f, 0.5f}): the main-menu title text got colour 0x3f333333.
+        scale = 1 << (sib >> 6)
+        scalar = own is not None and own[1] - own[0] <= scale
         if struct.pack("<I", new) in ob and not (indexed and scalar):
             return None
         i = bisect.bisect_right(rstarts, v)

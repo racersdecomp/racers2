@@ -375,7 +375,7 @@ void cLightningBolt::FUN_004fd400()
 // FUNCTION: LEGORACERS2 0x4fd580
 void cLightningBolt::FUN_004fd580()
 {
-	if (g_unk0x679ef0->m_unk0x270.FUN_inline_IsVisible(&m_unk0x7a8, m_unk0x7b4)) {
+	if (g_unk0x679ef0->m_unk0x270[0].FUN_inline_IsVisible(&m_unk0x7a8, m_unk0x7b4)) {
 		FUN_004fd400();
 		cLightningRenderer* renderer = (cLightningRenderer*) g_unk0x549dfc;
 		renderer->VTable0x4c(m_unk0x7c8);

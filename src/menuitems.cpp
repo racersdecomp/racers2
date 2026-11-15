@@ -292,7 +292,7 @@ void cMenuVolume::FUN_00419cb0(int p_id, const sVec2* p_pos, float p_value, int 
 	textPos += g_volumeTextOffset;
 	m_text->FUN_004b3d40(&textPos, -1);
 
-	sMenuSpriteDesc desc;
+	sOverlaySpriteDesc desc;
 	desc.m_layer = 9;
 	desc.m_mode = 1;
 	sUnk0x554488* table = g_unk0x554488;
@@ -767,6 +767,12 @@ int cMenuSlider::FUN_0041abf0(float p_value, float* p_out)
 }
 
 
+// GLOBAL: LEGORACERS2 0x5301f4
+const float c_sliderLabelScale = 0.35f;
+
+// GLOBAL: LEGORACERS2 0x5301f8
+const float c_sliderLabelOffset = 0.0f;
+
 // FUNCTION: LEGORACERS2 0x41ac50
 void cMenuSlider::FUN_0041ac50()
 {
@@ -774,10 +780,10 @@ void cMenuSlider::FUN_0041ac50()
 		float unused;
 		int index = FUN_0041abf0(m_value, &unused);
 		m_texts[2]->FUN_004b3b70(m_labels + index * 0x18, 1, 0);
-		m_texts[2]->FUN_004b3e50(0.35f);
+		m_texts[2]->FUN_004b3e50(c_sliderLabelScale);
 		sPoint2 pos;
 		pos = *(sPoint2*) &m_x;
-		pos.m_y += g_sliderThumbSize.m_y * 0.5f + 0.0f;
+		pos.m_y += g_sliderThumbSize.m_y * 0.5f + c_sliderLabelOffset;
 		m_texts[2]->FUN_004b3d40((sVec2*) &pos, -1);
 	}
 }

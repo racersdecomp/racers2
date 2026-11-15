@@ -748,7 +748,8 @@ void cCarBuilder::FUN_00402350(int p_brick, int p_rot, sBrickCell* p_cell, int p
 			if (i != m_current) {
 				cCarBuilderBrick* other = *bricks;
 				if (other->m_state & 0x10) {
-					int id = other->m_unk0xcc;
+					int id;
+					id = other->m_unk0xcc;
 					int rot = other->m_unk0xd0;
 					int box2[6];
 					FUN_00402680(id, rot, cell, box2);

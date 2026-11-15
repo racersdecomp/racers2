@@ -361,7 +361,7 @@ int cWaterCourse::VTable0x18(float p_time)
 			seg->m_v1 = m_desc.m_scrollSpeed1 * 0.001f + seg->m_v1;
 		}
 		else {
-			seg->m_v0 -= a;
+			seg->m_v0 -= m_desc.m_scrollSpeed0 * 0.001f;
 			seg->m_v1 -= m_desc.m_scrollSpeed1 * 0.001f;
 		}
 
@@ -476,7 +476,7 @@ void cWaterCourse::VTable0x34(int p_unused)
 
 	sWaterSegment* seg = m_segments;
 	for (int i = 0; i < m_desc.m_numPoints; i++, seg++) {
-		if (g_unk0x679ef0->m_unk0x270.FUN_004aa730(&seg->m_centre, seg->m_radius) &&
+		if (g_unk0x679ef0->m_unk0x270[0].FUN_004aa730(&seg->m_centre, seg->m_radius) &&
 			(!map || seg->m_cell < 0 ||
 			 ((map->m_unk0xb0[seg->m_cell].m_cells[seg->m_offset] >> seg->m_shift) & 3) != 2)) {
 			seg->FUN_00500f30(0, i, m_frame, amplitude);

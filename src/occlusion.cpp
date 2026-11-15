@@ -963,7 +963,7 @@ int cUnk0x67bafc::FUN_004d46a0(cCamera* p_camera)
 	int i = 0;
 	m_frustum.m_count = 5;
 	m_frustum.m_normalsEnd = &m_frustum.m_normals[5];
-	sVec3* normals = (sVec3*) &p_camera->m_unk0x1d8;
+	sVec3* normals = (sVec3*) &p_camera->m_unk0x1d8[0];
 	if (0 < m_frustum.m_count) {
 		while (1) {
 			sVec3 normal = normals[i];
@@ -1552,7 +1552,8 @@ int cUnk0x67bafc::FUN_004d5720(int p_quad, float* p_point)
 sVec3Cross* sVec3Cross::FUN_004d5be0(const sVec3* p_a, const sVec3* p_b)
 {
 	float x = p_b->m_z * p_a->m_y - p_b->m_y * p_a->m_z;
-	float y = p_b->m_x * p_a->m_z - p_a->m_x * p_b->m_z;
+	float bx = p_b->m_x;
+	float y = bx * p_a->m_z - p_a->m_x * p_b->m_z;
 	m_z = p_a->m_x * p_b->m_y - p_b->m_x * p_a->m_y;
 	m_y = y;
 	m_x = x;
@@ -1744,7 +1745,8 @@ int sUnk0x4faef0Owner::FUN_004d6160(float* p_a, float* p_end, float* p_t, float*
 	}
 	float scaleX = 1.0f / TERRAIN_FLOAT(this, 0x138);
 	float scaleZ = 1.0f / TERRAIN_FLOAT(this, 0x140);
-	FUN_004f88f0(p_a[0] * scaleX + TERRAIN_FLOAT(this, 0x164), p_a[2] * scaleZ + TERRAIN_FLOAT(this, 0x168),
+	float az = p_a[2];
+	FUN_004f88f0(p_a[0] * scaleX + TERRAIN_FLOAT(this, 0x164), az * scaleZ + TERRAIN_FLOAT(this, 0x168),
 		g_unk0x67baf0.m_x * scaleX, g_unk0x67baf0.m_z * scaleZ, TERRAIN_INT(this, 0x15c), TERRAIN_INT(this, 0x160),
 		FUN_004d60e0);
 	return g_unk0x67ba68;

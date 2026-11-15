@@ -90,9 +90,9 @@ void cPointLight::FUN_004bee30()
 
 	GetDisplay()->FUN_004bf7a0(m_unk0x38, &light);
 	FUN_004beef0(light, this);
+	light->Type = D3DLIGHT_POINT;
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
-	light->Type = D3DLIGHT_POINT;
 	zero.m_z = 0.0f;
 	light->Range = m_unk0xa0.m_x;
 	light->Attenuation0 = 0.0f;

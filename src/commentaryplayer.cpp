@@ -53,12 +53,13 @@ cUnk0x4f2110::cUnk0x4f2110(int p_file, LPDIRECTSOUND p_dsound, int p_rate, int p
 
 	m_unk0x1c = 0;
 	WAVEFORMATEX format;
+	memset(&format, 0, sizeof(format));
 	format.wFormatTag = WAVE_FORMAT_PCM;
 	format.nChannels = (WORD) p_channels;
-	format.nSamplesPerSec = p_rate;
-	format.nBlockAlign = (WORD) (p_channels * 2);
-	format.wBitsPerSample = 16;
 	format.cbSize = 0;
+	format.nSamplesPerSec = p_rate;
+	format.wBitsPerSample = 16;
+	format.nBlockAlign = (WORD) (p_channels * 2);
 	format.nAvgBytesPerSec = format.nBlockAlign * p_rate;
 
 	DSBUFFERDESC desc;
@@ -74,14 +75,7 @@ cUnk0x4f2110::cUnk0x4f2110(int p_file, LPDIRECTSOUND p_dsound, int p_rate, int p
 	void* ptr = NULL;
 	DWORD size = 0;
 	if (m_buffer->Lock(0, 0, &ptr, &size, NULL, NULL, DSBLOCK_ENTIREBUFFER) == DS_OK) {
-		DWORD* words = (DWORD*) ptr;
-		for (DWORD n = size >> 2; n != 0; n--) {
-			*words++ = 0;
-		}
-		BYTE* bytes = (BYTE*) words;
-		for (DWORD m = size & 3; m != 0; m--) {
-			*bytes++ = 0;
-		}
+		memset(ptr, 0, size);
 		m_buffer->Unlock(ptr, size, NULL, 0);
 	}
 }

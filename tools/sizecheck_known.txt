@@ -1,0 +1,3 @@
+# Known sizecheck offenders: `0xADDR  CLASS  reason`. See tools/sizecheck.py (load_known).
+# LIBRARY: CRT function linked from our libc; the original carries 9 more bytes after the ret (not game code).
+0x51b2a0  LIBRARY  __CIpow: original has `lea edx,[esp+0xc]; call 0x51d225` (9 bytes) after the ret

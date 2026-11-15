@@ -813,19 +813,10 @@ void cNameEntry::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 // FUNCTION: LEGORACERS2 0x425610
 void cNameEntry::VTable0x00()
 {
-	sPoint2 v;
-	v.m_x = 1.0f;
-	v.m_y = 1.0f;
-	m_boundsMin = v;
-	v.m_x = 0.0f;
-	v.m_y = 0.0f;
-	m_boundsMax = v;
-	v.m_x = 1.0f;
-	v.m_y = 1.0f;
-	m_unk0x38 = v;
-	v.m_x = 0.0f;
-	v.m_y = 0.0f;
-	m_unk0x40 = v;
+	m_boundsMin = sVec2(1.0f, 1.0f);
+	m_boundsMax = sVec2(0.0f, 0.0f);
+	m_unk0x38 = sVec2(1.0f, 1.0f);
+	m_unk0x40 = sVec2(0.0f, 0.0f);
 
 	sPoint2 lo;
 	sPoint2 hi;

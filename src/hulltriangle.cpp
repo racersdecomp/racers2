@@ -55,8 +55,8 @@ int sHullTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 		edge.m_y = vi->m_unk0x00.m_y - vp->m_unk0x00.m_y;
 		edge.m_z = vi->m_unk0x00.m_z - vp->m_unk0x00.m_z;
 		cross = (edge.m_y * m_normal.m_z - edge.m_z * m_normal.m_y) * rel.m_x +
-				(edge.m_z * m_normal.m_x - edge.m_x * m_normal.m_z) * rel.m_y +
-				(edge.m_x * m_normal.m_y - edge.m_y * m_normal.m_x) * rel.m_z;
+				((edge.m_z * m_normal.m_x - edge.m_x * m_normal.m_z) * rel.m_y +
+				 (edge.m_x * m_normal.m_y - edge.m_y * m_normal.m_x) * rel.m_z);
 		if (cross > 0.0f) {
 			break;
 		}
@@ -619,10 +619,10 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 	float h1 = b[13];
 	float h2 = b[14];
 
-	p_out[0].m_radius = h1 * FUN_inline_AbsBits(nz * b[8] + nx * A1[0] + ny * b[7]) +
-						h2 * FUN_inline_AbsBits(nz * b[11] + nx * b[9] + ny * b[10]) +
-						h0 * FUN_inline_AbsBits(ny * b[4] + nx * A0[0] + nz * b[5]);
-	float dist = m_d - (nz * b[2] + ny * b[1] + nx * b[0]);
+	p_out[0].m_radius = h1 * FUN_inline_AbsBits(nz * b[8] + (ny * b[7] + nx * A1[0])) +
+						h2 * FUN_inline_AbsBits(nz * b[11] + (ny * b[10] + nx * b[9])) +
+						h0 * FUN_inline_AbsBits(ny * b[4] + (nz * b[5] + nx * A0[0]));
+	float dist = m_d - (nz * b[2] + (nx * b[0] + ny * b[1]));
 	p_out[0].m_min = dist;
 	if (FUN_inline_AbsBits(dist) > p_out[0].m_radius) {
 		return 0;
@@ -648,7 +648,7 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 	base.m_y -= b[1];
 	base.m_z -= b[2];
 
-	float e01a0 = e01.m_z * b[5] + e01.m_y * b[4] + e01.m_x * A0[0];
+	float e01a0 = e01.m_z * b[5] + (e01.m_x * A0[0] + e01.m_y * b[4]);
 	float e02a0 = e02.m_z * b[5] + e02.m_y * b[4] + e02.m_x * A0[0];
 
 	// Axis 1: the box's first axis.
@@ -892,7 +892,7 @@ int sHullTriangle::FUN_0050cba0(cUnk0x505300* p_box, float* p_axis, float* p_dep
 		float radA = a->m_radius;
 		float radB = a->m_radius;
 		float minE = a->m_min;
-		if (a->m_axis.m_y * m_normal.m_y + a->m_axis.m_z * m_normal.m_z + a->m_axis.m_x * m_normal.m_x <= 0.0f) {
+		if ((a->m_axis.m_x * m_normal.m_x + a->m_axis.m_z * m_normal.m_z) + a->m_axis.m_y * m_normal.m_y <= 0.0f) {
 			if (radB - minE < *p_depth - 0.001f) {
 				*p_index = i;
 				*p_depth = radB - minE;

@@ -616,7 +616,7 @@ int cUnk0x505300::FUN_005066f0(cUnk0x505300* p_other)
 		float cy = c[4] * ea[2] - ea[1] * c[5];
 		float cz = ea[0] * c[5] - ea[2] * n[0];
 		float* eb = (float*) this + 3 + ib * 3;
-		float denom = cy * eb[0] + cz * eb[1] + cx * eb[2];
+		float denom = cy * eb[0] + (cx * eb[2] + cz * eb[1]);
 		if (FUN_inline_Abs(denom) < 1e-7f) {
 			return 0;
 		}
@@ -698,12 +698,12 @@ float cUnk0x505300::FUN_00506cf0(float* p_origin, float* p_dir)
 		float nx = ax[3];
 		float ny = ax[4];
 		float nz = ax[5];
-		if (0.0f < ny * p_dir[1] + nx * p_dir[0] + nz * p_dir[2]) {
+		if (0.0f < ny * p_dir[1] + (nx * p_dir[0] + nz * p_dir[2])) {
 			nx = nx * -1.0f;
 			ny = ny * -1.0f;
 			nz = nz * -1.0f;
 		}
-		float dn = ny * p_dir[1] + nx * p_dir[0] + nz * p_dir[2];
+		float dn = ny * p_dir[1] + (nx * p_dir[0] + nz * p_dir[2]);
 		if (dn <= -1e-6f) {
 			dn = (-*h - ((p_origin[0] - f[0]) * nx + (p_origin[1] - f[1]) * ny + (p_origin[2] - f[2]) * nz)) / dn;
 			if (dn < best) {

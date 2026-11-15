@@ -74,6 +74,9 @@ def search_flags(ap):
     ap.add_argument("--no-pch", action="store_true", help="do not use the precompiled-header fast path")
     ap.add_argument("--no-guide", action="store_true", help="uniform pass choice (ignore the diff-driven guidance)")
     ap.add_argument("--no-macros", action="store_true", help="do not expand macros in bodies that fail to parse")
+    ap.add_argument("--route", action="store_true",
+                    help="diff-class routing (classify.py of the current build): boost the passes of the function's class, "
+                         "enable --fp for x87 diffs, constructors get ctor_init_split")
     ap.add_argument("--perturb", type=int, default=0,
                     help="self-test on a 100%% function: start from N random rewrites, try to get back "
                          "(use a separate --state-root)")
@@ -103,12 +106,40 @@ def run_one(prj, scorer, tinfo, addr, args, ann=None):
     os.makedirs(sd, exist_ok=True)
     log = Logger(os.path.join(sd, "log.txt"))
     scorer.target_for(addr, prj.obj_of(loc.path))
+    route = None
+    if getattr(args, "classes", None) is not None and addr in args.classes:
+        from permuter import routing
+        cls, kinds = args.classes[addr]
+        is_ctor = False
+        names, want_fp = routing.plan(cls, kinds, is_ctor)
+        if want_fp and not args.fp:
+            import copy
+            args = copy.copy(args)
+            args.fp = True
+        route = (cls, names)
+        log("route: class %s%s -> boost %s" % (cls, " (+fp)" if args.fp else "", ",".join(sorted(names))))
     s = Search(prj, scorer, tinfo, addr, loc, args, log)
+    if route:
+        s.route = set(route[1])
+        s.cls = route[0]
     return s.run()
+
+
+def load_route(prj, args):
+    args.classes = None
+    if getattr(args, "route", False):
+        import subprocess as sp
+        from permuter import routing
+        tsv = os.path.join(args.state_root, "classes.tsv")
+        js = os.path.join(args.build, "reccmp.json")
+        sp.run([sys.executable, os.path.join(HERE, "classify.py"), js, "--src", prj.src, "--out", tsv, "--lo", "0.5"],
+               stdout=sp.DEVNULL, check=False)
+        args.classes = routing.load_classes(tsv)
 
 
 def cmd_run(args):
     prj = setup(args)
+    load_route(prj, args)
     log = Logger()
     scorer = load_scorer(args.build, log)
     tinfo = TI.TypeInfo([prj.src])
@@ -157,6 +188,7 @@ def cmd_list(args):
 
 def cmd_batch(args):
     prj = setup(args)
+    load_route(prj, args)
     if args.file:
         addrs = [parse_addr(l.split()[0]) for l in open(args.file) if l.strip() and not l.startswith("#")]
     else:
@@ -345,6 +377,104 @@ def cmd_calibrate(args):
     print("calibration: %d agree, %d differ, %d errors" % (agree, mism, err))
 
 
+def cmd_scoretest(args):
+    """Scorer thread-safety self-test: score the same (function, object) candidates serially and from
+    many threads at once; every result must be identical. With --unlocked the lock is off: the test then
+    normally FAILS (that is the sched1 bug: one shared overlay slot)."""
+    import concurrent.futures as cf
+    from permuter import coff
+    from permuter.score import Scorer
+    prj = setup(args)
+    sc = Scorer(args.build, locked=not args.unlocked)
+    ann = S.annotation_index(prj.src)
+    data = prj.reccmp_json()
+    rnd = random.Random(args.seed)
+    pool = [e for e in data if e.get("type") == 1 and not e.get("library") and int(e["address"], 16) in ann
+            and ann[int(e["address"], 16)][1] == "FUNCTION" and e.get("matching", 0) > 0.5]
+    near = [e for e in pool if e["matching"] < 1.0]
+    perf = [e for e in pool if e["matching"] == 1.0]
+    sel = rnd.sample(near, min(args.sample, len(near))) + rnd.sample(perf, min(args.sample, len(perf)))
+    jobs = []
+    for e in sel:
+        a = int(e["address"], 16)
+        op = prj.obj_of(ann[a][0])
+        try:
+            t = sc.target_for(a, op)
+            jobs.append((a, t, coff.Obj(op)))
+        except Exception:  # pylint: disable=broad-except
+            pass
+
+    def one(j):
+        r = sc.score_obj(j[1], obj=j[2])
+        return None if r is None else (round(r["ratio"], 9), r["perfect"], r["size"])
+    serial = [one(j) for j in jobs]
+    order = list(range(len(jobs))) * args.rounds
+    rnd.shuffle(order)
+    with cf.ThreadPoolExecutor(args.threads) as ex:
+        res = list(ex.map(lambda i: (i, one(jobs[i])), order))
+    bad = [(jobs[i][0], serial[i], r) for i, r in res if r != serial[i]]
+    print("scoretest: %d candidates, %d concurrent scorings on %d threads (%s): %d mismatches" % (
+        len(jobs), len(res), args.threads, "unlocked" if args.unlocked else "locked", len(bad)))
+    for a, x, y in bad[:5]:
+        print("  0x%x serial %s concurrent %s" % (a, x, y))
+    return 1 if bad else 0
+
+
+NEG_CASES = [
+    "{ m_a = 1; return; m_b = 2; }",
+    "{ while (c) { m_a = 1; if (d) break; m_b = 2; } }",
+    "{ m_a = 1; if (c) return; m_b = 2; }",
+    "{ goto L; m_a = 1; L: m_b = 2; }",
+    "{ delete p; *p = 0; }",
+    "{ *p = 0; delete p; }",
+    "{ m_a = 1.0f; m_b = 1.0f - m_a; }",
+    "{ m_b = m_a * 2; m_a = 1; }",
+    "{ x = Compute(); m_a = x; }",
+    "{ m_a = 0; Call(); m_b = 1; }",
+    "{ Call(); m_a = 0; }",
+    "{ Call1(); Call2(); }",
+    "{ *p = 3; p++; }",
+    "{ p++; *p = 3; }",
+    "{ m_a = 1; m_a = 2; }",
+    "{ m_a = 1; m_b = m_a; }",
+    "{ i++; m_a[i] = 1; }",
+    "{ q->m_a = 1; r = p->m_a; }",
+    "{ a[0] = 1; r = b[1]; }",
+]
+
+
+def cmd_negtest(args):
+    """Mandatory negative cases for statement-moving passes (coordinator list, from the k1/k3/r3 reports):
+    a move may raise the reccmp score while changing behaviour. None of these may be rewritten by
+    stmt_move / stmt_move_far / reorder_stmts / temp_sink_move."""
+    from permuter import passes as P
+    prj = setup(args)
+    tinfo = TI.TypeInfo([prj.src])
+    rnd = random.Random(1)
+    names = ("stmt_move", "stmt_move_far", "reorder_stmts", "temp_sink_move", "ctor_init_split")
+    bad = 0
+    for text in NEG_CASES:
+        toks = S.tokenize(text)[0]
+        loc = dict(m_a="int", m_b="int", c="int", d="int", x="int", p="ptr", q="ptr", r="int", i="int", a="ptr", b="ptr")
+        for nm in names:
+            fn = next(p for p in P.PASSES if p.name == nm).fn
+            for _ in range(20):
+                try:
+                    out = fn(P.Ctx(toks, tinfo, rnd, loc))
+                except Exception:  # pylint: disable=broad-except
+                    out = None
+                if out is not None:
+                    bad += 1
+                    print("FAIL %s rewrote: %s -> %s" % (nm, text, S.render(out)))
+                    break
+    # positive control: independent adjacent stores must be movable by stmt_move
+    toks = S.tokenize("{ m_a = 1; m_b = 2; }")[0]
+    fn = next(p for p in P.PASSES if p.name == "stmt_move").fn
+    pos = any(fn(P.Ctx(toks, tinfo, rnd, dict(m_a="int", m_b="int"))) is not None for _ in range(10))
+    print("negtest: %d cases x %d passes, %d violations; positive control %s" % (len(NEG_CASES), len(names), bad, "ok" if pos else "MISSING"))
+    return 1 if bad or not pos else 0
+
+
 def cmd_selftest(args):
     """Parse every annotated function and apply each pass a few times: counts per pass."""
     from permuter import passes as P
@@ -418,13 +548,22 @@ def main():
     p.add_argument("--sample", type=int, default=0)
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--verbose", action="store_true")
+    p = sub.add_parser("negtest")
+    common(p)
+    p = sub.add_parser("scoretest")
+    common(p)
+    p.add_argument("--sample", type=int, default=40)
+    p.add_argument("--threads", type=int, default=8)
+    p.add_argument("--rounds", type=int, default=3)
+    p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--unlocked", action="store_true")
     p = sub.add_parser("selftest")
     common(p)
     p.add_argument("--limit", type=int, default=0)
     p.add_argument("--fp", action="store_true")
     args = ap.parse_args()
     fn = {"list": cmd_list, "run": cmd_run, "batch": cmd_batch, "status": cmd_status, "verify": cmd_verify,
-          "apply": cmd_apply, "calibrate": cmd_calibrate, "selftest": cmd_selftest}[args.cmd]
+          "apply": cmd_apply, "calibrate": cmd_calibrate, "scoretest": cmd_scoretest, "negtest": cmd_negtest, "selftest": cmd_selftest}[args.cmd]
     sys.exit(fn(args) or 0)
 
 

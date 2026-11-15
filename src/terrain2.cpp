@@ -1280,7 +1280,7 @@ void FUN_004cab90(sTerrainMip* p_dst, sTerrainMip* p_src, int p_x, int p_y)
 		for (dy = 0; dy < 3; dy++) {
 			int px = dx + -1 + p_x * 2;
 			int py = dy + -1 + p_y * 2;
-			if (-1 < px && -1 < py && px < p_src->m_width && py < p_src->m_height
+			if (px >= 0 && py >= 0 && px < p_src->m_width && py < p_src->m_height
 				&& ((p_x != 0 && p_x != p_dst->m_width - 1) || dx == 1)
 				&& ((p_y != 0 && p_y != p_dst->m_height - 1) || dy == 1)) {
 				if (dx == 1 && dy == 1) {

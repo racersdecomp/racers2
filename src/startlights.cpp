@@ -154,7 +154,7 @@ void cStartLightSet::FUN_0040ef50()
 		int dist = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&m_nodes[0]->m_unk0x10);
 
 		if (m_count == 6 && (float) dist + 10.0f > 0.1f) {
-			sCameraFrustum* frustum = &g_unk0x679ef0->m_unk0x270;
+			sCameraFrustum* frustum = &g_unk0x679ef0->m_unk0x270[0];
 			sVec3* pos = &m_nodes[0]->m_unk0x10;
 			sVec3* normal = frustum->m_normals;
 			sVec3* end = frustum->m_normalsEnd;

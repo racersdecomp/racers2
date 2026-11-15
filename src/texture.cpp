@@ -41,16 +41,16 @@ int cTextureItem::FUN_004bf920(char* p_name, sTgaImage* p_image)
 	char* suffix = name + len - 4;
 	strcpy(suffix, "_NM");
 	strcat(suffix, ".MIP");
-	if (p_image->FUN_004f54a0(name, 0) != 0) {
-		return 1;
+	if (p_image->FUN_004f54a0(name, 0) == 0) {
+		if (p_image->FUN_004f54a0(p_name, 0) == 0) {
+			return 0;
+		}
+		strcpy(suffix, "_NM.TGA");
+		g_renderer->VTable0xdc(name, p_image);
+		p_image->FUN_004f59c0();
+		return FUN_004bfa60(name, p_image);
 	}
-	if (p_image->FUN_004f54a0(p_name, 0) == 0) {
-		return 0;
-	}
-	strcpy(suffix, "_NM.TGA");
-	g_renderer->VTable0xdc(name, p_image);
-	p_image->FUN_004f59c0();
-	return FUN_004bfa60(name, p_image);
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4bfa60

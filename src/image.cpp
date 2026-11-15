@@ -171,50 +171,49 @@ int sTgaImage::FUN_004f5a10(const char* p_name)
 	if (len > 4 && strcmp(p_name + len - 4, ".MIP") == 0) {
 		mip = 1;
 	}
-	if (result != 1) {
-		return 0;
-	}
-
-	if (mip == 1) {
-		header.m_mapEntrySize = 0x20;
-		header.m_idLength = 0x14;
-	}
-	else {
-		header.m_mapEntrySize = 0x18;
-		header.m_idLength = 0;
-	}
-	header.m_mapLength = m_flagBits & 0x1ff;
-	header.m_descriptor = 0;
-	header.m_yOrigin = 0;
-	header.m_xOrigin = 0;
-	header.m_mapFirst = 0;
-	header.m_bpp = m_unk0x0c;
-	header.m_width = m_width;
-	header.m_height = m_height;
-	if (header.m_bpp == 8) {
-		header.m_colourMapType = 1;
-		header.m_imageType = 1;
-	}
-	else {
-		header.m_colourMapType = 0;
-		header.m_imageType = 2;
-	}
-	file.Write(&header, 0x12);
-	if (mip == 1) {
-		unsigned int flags = m_flagBits;
-		info.m_flag9 = (flags >> 9) & 1;
-		info.m_flag10 = (flags >> 0xa) & 1;
-		info.m_flag11 = (flags >> 0xb) & 1;
-		info.m_levels = m_unk0x0d;
-		file.Write(&info, 0x14);
-	}
-	if (header.m_colourMapType == 1) {
-		for (int i = 0; i < (m_flagBits & 0x1ff); i++) {
-			file.Write(m_palette + i * 4, header.m_mapEntrySize >> 3);
+	if (result == 1) {
+		if (mip == 1) {
+			header.m_mapEntrySize = 0x20;
+			header.m_idLength = 0x14;
 		}
+		else {
+			header.m_mapEntrySize = 0x18;
+			header.m_idLength = 0;
+		}
+		header.m_mapLength = m_flagBits & 0x1ff;
+		header.m_descriptor = 0;
+		header.m_yOrigin = 0;
+		header.m_xOrigin = 0;
+		header.m_mapFirst = 0;
+		header.m_bpp = m_unk0x0c;
+		header.m_width = m_width;
+		header.m_height = m_height;
+		if (header.m_bpp == 8) {
+			header.m_colourMapType = 1;
+			header.m_imageType = 1;
+		}
+		else {
+			header.m_colourMapType = 0;
+			header.m_imageType = 2;
+		}
+		file.Write(&header, 0x12);
+		if (mip == 1) {
+			unsigned int flags = m_flagBits;
+			info.m_flag9 = (flags >> 9) & 1;
+			info.m_flag10 = (flags >> 0xa) & 1;
+			info.m_flag11 = (flags >> 0xb) & 1;
+			info.m_levels = m_unk0x0d;
+			file.Write(&info, 0x14);
+		}
+		if (header.m_colourMapType == 1) {
+			for (int i = 0; i < (m_flagBits & 0x1ff); i++) {
+				file.Write(m_palette + i * 4, header.m_mapEntrySize >> 3);
+			}
+		}
+		file.Write(m_data, FUN_inline_DataSize());
+		return 1;
 	}
-	file.Write(m_data, FUN_inline_DataSize());
-	return 1;
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4f5c40

@@ -136,8 +136,7 @@ static inline float FUN_inline_AbsBitsFx(float p_x)
 int cUnk0x5331f0::VTable0x18(float p_dt)
 {
 	if (m_active != 0) {
-		float& arg = *(float*) &p_dt;
-		m_time = arg + m_time;
+		m_time = p_dt + m_time;
 		float phase = FUN_inline_AbsBitsFx((float) sin(m_time * g_unk0x5331e4 * 0.25f) * 0.05f) + m_phase;
 		m_phase = phase;
 		if (phase < 0.0f) {
@@ -146,16 +145,16 @@ int cUnk0x5331f0::VTable0x18(float p_dt)
 			m_phase = phase - 1.0f;
 		}
 
-		arg = m_phase;
+		float t = m_phase;
 		sOverlaySprite** sprite = m_sprites;
 		for (int i = 3; i != 0; i--) {
 			sPoint2 pos;
 			pos.m_x = 0.0f;
-			*(int*) &pos.m_y = *(int*) &p_dt;
+			*(int*) &pos.m_y = *(int*) &t;
 			(*sprite)->FUN_004b2e40((sVec2*) &pos);
-			arg += 0.33333334f;
-			if (arg > 1.0f) {
-				arg -= 1.0f;
+			t += 0.33333334f;
+			if (t > 1.0f) {
+				t -= 1.0f;
 			}
 
 			sprite++;

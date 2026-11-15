@@ -80,6 +80,22 @@ in our image. Data layout can still leak into scores: an operand that points pas
 empty placeholder object aliases whatever global follows it in *our* `.bss`. The project's rule is to
 fix the placeholder, not to shuffle the layout.
 
+### How the byte-identical count is verified
+
+reccmp has no size for an *original* function, so it reads the original over the length of *our*
+function (bounded by the next annotated entity), and it stops disassembling at the first `int3`.
+A function that is only a prefix of the original, or whose original continues after an `int3`, can
+therefore score 100%. `tools/sizecheck.py` (run by `tools/precheck.sh` and `tools/ship.py`) does not
+rely on that window. For every function reccmp reports at 100% it measures the original's true
+extent (distance to the next function start, trailing `0x90`/`0xCC` padding trimmed), walks our code
+with a disassembler comparing the original's bytes over the same length (absolute address operands
+and external call targets masked, internal branches compared as offsets), and compares everything
+after that (jump tables, tails) with function-internal dwords turned into offsets. A function counts
+as byte-identical only if the two extents have the same length and every compared byte agrees; a new
+failure fails the gate, and known ones are listed in `tools/sizecheck_known.txt`. Two causes of
+disagreement are not code differences: Ghidra sometimes splits one function in two (the piece
+after the split has no callers), and the CRT is linked from our libc rather than the original's.
+
 ## Stubs
 
 Early in a decompilation most callees do not exist yet. Instead of hand-written placeholder

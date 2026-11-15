@@ -94,12 +94,11 @@ cMobileBody::cMobileBody(cObject* p_owner, sUnk0x535398Desc* p_desc)
 	m_unk0xa1 = 0;
 	m_unk0x9c = g_unk0x549bb4;
 	g_unk0x549bb4 = g_unk0x549bb4 + 1;
-	m_unk0x120 = p_desc->m_unk0x28;
+	float mass = p_desc->m_unk0x28;
+	m_unk0x120 = mass;
 	m_unk0x124 = 1.0f / m_unk0x120;
 	m_unk0x114 = *(sVec3*) &p_desc->m_unk0x2c;
-	m_unk0x114.m_y = m_unk0x124 * m_unk0x114.m_y;
-	m_unk0x114.m_x = m_unk0x124 * m_unk0x114.m_x;
-	m_unk0x114.m_z = m_unk0x124 * m_unk0x114.m_z;
+	m_unk0x114 *= m_unk0x124;
 	m_unk0x78 = p_desc;
 	FUN_004a61d0(p_owner);
 }
@@ -426,13 +425,14 @@ void cUnk0x54::FUN_004a6c30(int p_flag)
 sVec3* cMobileBody::FUN_004a6e00()
 {
 	// Statics with a (trivial) destructor: guard bit + atexit stub (0x4a6eb0).
-	static cVec3Static s_pos;
 	sVec3 rel = m_unk0x7c;
 	rel.FUN_004a4e00(*m_unk0xa4->GetMatrix());
 	sVec3* parentPos = m_unk0xa4->GetPos();
-	s_pos.m_z = rel.m_z + parentPos->m_z;
-	s_pos.m_x = rel.m_x + parentPos->m_x;
-	s_pos.m_y = rel.m_y + parentPos->m_y;
+	rel.m_x = rel.m_x + parentPos->m_x;
+	rel.m_y = rel.m_y + parentPos->m_y;
+	rel.m_z = rel.m_z + parentPos->m_z;
+	static cVec3Static s_pos;
+	(sVec3&) s_pos = rel;
 	return &s_pos;
 }
 
