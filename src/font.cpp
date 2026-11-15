@@ -115,7 +115,7 @@ int FUN_004c3460(int p_bpp, unsigned char* p_data, int p_rowStep, int p_rows, in
 }
 
 // FUNCTION: LEGORACERS2 0x4c3540
-sFont::sFont(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode)
+int sFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode)
 {
 	int maxCell = 0;
 	int numGlyphs = 0;
@@ -274,7 +274,7 @@ sFont::sFont(int p_id, const char* p_file, const char* p_charset, int p_cellWidt
 			ok = FONT_DISPLAY->VTable0x0d4(surf.m_kind, tex, surf.m_width, surf.m_height, 1, &outId, 0);
 			if (!ok) {
 				((sTgaImage*) &image)->~sTgaImage();
-				return;
+				return 0;
 			}
 			FONT_DISPLAY->GetTexture(tex)->VTable0x24((sTgaImage*) &surf);
 			MemSet(bitmap, 0, m_texSize * m_texSize * bytes);
@@ -322,7 +322,7 @@ sFont::sFont(int p_id, const char* p_file, const char* p_charset, int p_cellWidt
 		ok = FONT_DISPLAY->VTable0x0d4(surf.m_kind, tex, surf.m_width, surf.m_height, 1, &outId, 0);
 		if (!ok) {
 			((sTgaImage*) &image)->~sTgaImage();
-			return;
+			return 0;
 		}
 		FONT_DISPLAY->GetTexture(tex)->VTable0x24((sTgaImage*) &surf);
 	}
@@ -369,6 +369,7 @@ sFont::sFont(int p_id, const char* p_file, const char* p_charset, int p_cellWidt
 
 	MemCopy(m_charmap, charmap, 0x100);
 	((sTgaImage*) &image)->~sTgaImage();
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4c3d70
@@ -429,7 +430,7 @@ int sFont::FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width)
 
 // A font that shares the textures of p_parent (their use counts go up).
 // FUNCTION: LEGORACERS2 0x4c3ed0
-sFont::sFont(int p_id, sFont* p_parent)
+void sFont::FUN_004c3ed0(int p_id, sFont* p_parent)
 {
 	*this = *p_parent;
 	m_id = p_id;

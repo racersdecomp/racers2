@@ -60,9 +60,12 @@ cForceEffect::cForceEffect(LPDIRECTINPUTDEVICE8 p_device, unsigned int p_type, u
 	}
 }
 
+// The DIEFFECT builders write every field through the static pointer (reloaded per store, as the
+// original does) and clear the effect with a hand-written dword/byte fill.
 // The DIEFFECT builders. Each keeps its effect structure in a static buffer reached through a data
 // pointer plus an "initialise once" flag, with the type-specific parameters placed behind the
 // 0x38-byte (DX5-sized) effect. rgdwAxes is shared (X, Y).
+// GLOBAL: LEGORACERS2 0x54b0fc
 static DWORD s_effectAxes[2] = {0, 4};
 
 // round-to-nearest float -> int with a bare fistp, as the original does
@@ -99,39 +102,38 @@ LPCDIEFFECT FUN_004ec820(int p_type, float p_a, float p_b)
 
 	if (s_init) {
 		s_init = 0;
-		DIEFFECT_DX5* e = (DIEFFECT_DX5*) s_eff;
-		memset(e, 0, 0x38);
-		e->dwSize = 0x38;
-		e->dwFlags = 0x12;
-		e->dwDuration = -1;
-		e->dwSamplePeriod = 0;
-		e->dwGain = 10000;
-		e->dwTriggerButton = -1;
-		e->dwTriggerRepeatInterval = 0;
-		e->lpEnvelope = NULL;
-		*(DWORD*) ((char*) e + 0x34) = 0; // dwStartDelay
-		e->lpvTypeSpecificParams = s_mag;
-		e->cbTypeSpecificParams = 4;
-		e->rgdwAxes = s_effectAxes;
-		e->cAxes = 0;
-		e->rglDirection = s_dir;
+		__asm mov edx, 0x38 __asm mov eax, 0 __asm mov ecx, edx __asm mov edi, s_eff __asm shr ecx, 2
+		__asm jecxz fill4ec820_1_bytes __asm rep stosd __asm fill4ec820_1_bytes: __asm mov ecx, edx __asm and ecx, 3 __asm je fill4ec820_1_done __asm rep stosb __asm fill4ec820_1_done:
+		((DIEFFECT_DX5*) s_eff)->dwSize = 0x38;
+		((DIEFFECT_DX5*) s_eff)->dwFlags = 0x12;
+		((DIEFFECT_DX5*) s_eff)->dwDuration = -1;
+		((DIEFFECT_DX5*) s_eff)->dwSamplePeriod = 0;
+		((DIEFFECT_DX5*) s_eff)->dwGain = 10000;
+		((DIEFFECT_DX5*) s_eff)->dwTriggerButton = -1;
+		((DIEFFECT_DX5*) s_eff)->dwTriggerRepeatInterval = 0;
+		((DIEFFECT_DX5*) s_eff)->lpEnvelope = NULL;
+		*(DWORD*) ((char*) s_eff + 0x34) = 0; // dwStartDelay
+		((DIEFFECT_DX5*) s_eff)->lpvTypeSpecificParams = s_mag;
+		((DIEFFECT_DX5*) s_eff)->cbTypeSpecificParams = 4;
+		((DIEFFECT_DX5*) s_eff)->rgdwAxes = s_effectAxes;
+		((DIEFFECT_DX5*) s_eff)->cAxes = 0;
+		((DIEFFECT_DX5*) s_eff)->rglDirection = s_dir;
 	}
 
-	DIEFFECT_DX5* e = (DIEFFECT_DX5*) s_eff;
 	if (p_type == 1) {
 		p_a = p_a * 10000.0f;
-		e->cAxes = p_type;
-		e->rglDirection[0] = 0;
+		((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
+		((DIEFFECT_DX5*) s_eff)->rglDirection[0] = 0;
 		FIST(*s_mag, p_a);
 		return (LPCDIEFFECT) s_eff;
 	}
-	e->cAxes = p_type;
+	((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
 	float x = p_a * 10000.0f;
 	FIST(p_type, (float) sqrt(p_b * p_b + p_a * p_a) * 10000.0f);
 	p_b = p_b * 10000.0f;
 	*s_mag = p_type;
-	FIST(e->rglDirection[0], x);
-	FIST(e->rglDirection[1], p_b);
+	FIST(((DIEFFECT_DX5*) s_eff)->rglDirection[0], x);
+	FIST(((DIEFFECT_DX5*) s_eff)->rglDirection[1], p_b);
 	return (LPCDIEFFECT) s_eff;
 }
 
@@ -146,22 +148,22 @@ LPCDIEFFECT FUN_004eca50(int p_type, float p_a)
 
 	if (s_init) {
 		s_init = 0;
-		DIEFFECT_DX5* e = (DIEFFECT_DX5*) s_eff;
-		memset(e, 0, 0x38);
-		e->dwSize = 0x38;
-		e->dwFlags = 0x12;
-		e->dwDuration = -1;
-		e->dwSamplePeriod = 0;
-		e->dwGain = 10000;
-		e->dwTriggerButton = -1;
-		e->dwTriggerRepeatInterval = 0;
-		e->rglDirection = s_dir;
-		e->rgdwAxes = s_effectAxes;
-		e->cAxes = p_type;
-		e->lpEnvelope = NULL;
-		*(DWORD*) ((char*) e + 0x34) = 0; // dwStartDelay
-		e->lpvTypeSpecificParams = s_cond;
-		e->cbTypeSpecificParams = 0x18;
+		__asm mov edx, 0x38 __asm mov eax, 0 __asm mov ecx, edx __asm mov edi, s_eff __asm shr ecx, 2
+		__asm jecxz fill4eca50_1_bytes __asm rep stosd __asm fill4eca50_1_bytes: __asm mov ecx, edx __asm and ecx, 3 __asm je fill4eca50_1_done __asm rep stosb __asm fill4eca50_1_done:
+		((DIEFFECT_DX5*) s_eff)->dwSize = 0x38;
+		((DIEFFECT_DX5*) s_eff)->dwFlags = 0x12;
+		((DIEFFECT_DX5*) s_eff)->dwDuration = -1;
+		((DIEFFECT_DX5*) s_eff)->dwSamplePeriod = 0;
+		((DIEFFECT_DX5*) s_eff)->dwGain = 10000;
+		((DIEFFECT_DX5*) s_eff)->dwTriggerButton = -1;
+		((DIEFFECT_DX5*) s_eff)->dwTriggerRepeatInterval = 0;
+		((DIEFFECT_DX5*) s_eff)->rglDirection = s_dir;
+		((DIEFFECT_DX5*) s_eff)->rgdwAxes = s_effectAxes;
+		((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
+		((DIEFFECT_DX5*) s_eff)->lpEnvelope = NULL;
+		*(DWORD*) ((char*) s_eff + 0x34) = 0; // dwStartDelay
+		((DIEFFECT_DX5*) s_eff)->lpvTypeSpecificParams = s_cond;
+		((DIEFFECT_DX5*) s_eff)->cbTypeSpecificParams = 0x18;
 		s_cond[0] = 0;
 		s_cond[5] = 0;
 		s_cond[1] = 0;
@@ -169,9 +171,9 @@ LPCDIEFFECT FUN_004eca50(int p_type, float p_a)
 		s_cond[3] = 10000;
 		s_cond[4] = 10000;
 	}
-	p_a = p_a * 10000.0f;
-	FIST(s_cond[1], p_a);
-	FIST(s_cond[2], p_a);
+	float a = p_a * 10000.0f;
+	FIST(s_cond[1], a);
+	FIST(s_cond[2], a);
 	return (LPCDIEFFECT) s_eff;
 }
 
@@ -186,22 +188,22 @@ LPCDIEFFECT FUN_004ecbe0(int p_type, float p_a)
 
 	if (s_init) {
 		s_init = 0;
-		DIEFFECT_DX5* e = (DIEFFECT_DX5*) s_eff;
-		memset(e, 0, 0x38);
-		e->dwSize = 0x38;
-		e->dwFlags = 0x12;
-		e->dwDuration = -1;
-		e->dwSamplePeriod = 0;
-		e->dwGain = 10000;
-		e->dwTriggerButton = -1;
-		e->dwTriggerRepeatInterval = 0;
-		e->rglDirection = s_dir;
-		e->rgdwAxes = s_effectAxes;
-		e->cAxes = p_type;
-		e->lpEnvelope = NULL;
-		*(DWORD*) ((char*) e + 0x34) = 0; // dwStartDelay
-		e->lpvTypeSpecificParams = s_cond;
-		e->cbTypeSpecificParams = 0x18;
+		__asm mov edx, 0x38 __asm mov eax, 0 __asm mov ecx, edx __asm mov edi, s_eff __asm shr ecx, 2
+		__asm jecxz fill4ecbe0_1_bytes __asm rep stosd __asm fill4ecbe0_1_bytes: __asm mov ecx, edx __asm and ecx, 3 __asm je fill4ecbe0_1_done __asm rep stosb __asm fill4ecbe0_1_done:
+		((DIEFFECT_DX5*) s_eff)->dwSize = 0x38;
+		((DIEFFECT_DX5*) s_eff)->dwFlags = 0x12;
+		((DIEFFECT_DX5*) s_eff)->dwDuration = -1;
+		((DIEFFECT_DX5*) s_eff)->dwSamplePeriod = 0;
+		((DIEFFECT_DX5*) s_eff)->dwGain = 10000;
+		((DIEFFECT_DX5*) s_eff)->dwTriggerButton = -1;
+		((DIEFFECT_DX5*) s_eff)->dwTriggerRepeatInterval = 0;
+		((DIEFFECT_DX5*) s_eff)->rglDirection = s_dir;
+		((DIEFFECT_DX5*) s_eff)->rgdwAxes = s_effectAxes;
+		((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
+		((DIEFFECT_DX5*) s_eff)->lpEnvelope = NULL;
+		*(DWORD*) ((char*) s_eff + 0x34) = 0; // dwStartDelay
+		((DIEFFECT_DX5*) s_eff)->lpvTypeSpecificParams = s_cond;
+		((DIEFFECT_DX5*) s_eff)->cbTypeSpecificParams = 0x18;
 		s_cond[0] = 0;
 		s_cond[5] = 0;
 		s_cond[1] = 0;
@@ -209,9 +211,9 @@ LPCDIEFFECT FUN_004ecbe0(int p_type, float p_a)
 		s_cond[3] = 10000;
 		s_cond[4] = 10000;
 	}
-	p_a = p_a * 10000.0f;
-	FIST(s_cond[1], p_a);
-	FIST(s_cond[2], p_a);
+	float a = p_a * 10000.0f;
+	FIST(s_cond[1], a);
+	FIST(s_cond[2], a);
 	return (LPCDIEFFECT) s_eff;
 }
 
@@ -240,23 +242,24 @@ LPCDIEFFECT FUN_004ecd70(int p_type, float p_a, float p_b)
 
 	if (s_init) {
 		s_init = 0;
-		DIEFFECT_DX5* e = (DIEFFECT_DX5*) s_eff;
-		memset(e, 0, 0x38);
-		e->dwSize = 0x38;
-		e->dwFlags = 0x12;
-		e->dwDuration = 100000;
-		e->dwSamplePeriod = 0;
-		e->dwGain = 10000;
-		e->dwTriggerButton = -1;
-		e->dwTriggerRepeatInterval = 0;
-		e->lpEnvelope = NULL;
-		*(DWORD*) ((char*) e + 0x34) = 0; // dwStartDelay
-		e->lpvTypeSpecificParams = s_mag;
-		e->cbTypeSpecificParams = 4;
-		e->rgdwAxes = s_effectAxes;
-		e->cAxes = 0;
-		e->rglDirection = s_dir;
-		memset(s_env, 0, 0x14);
+		__asm mov edx, 0x38 __asm mov eax, 0 __asm mov ecx, edx __asm mov edi, s_eff __asm shr ecx, 2
+		__asm jecxz fill4ecd70_1_bytes __asm rep stosd __asm fill4ecd70_1_bytes: __asm mov ecx, edx __asm and ecx, 3 __asm je fill4ecd70_1_done __asm rep stosb __asm fill4ecd70_1_done:
+		((DIEFFECT_DX5*) s_eff)->dwSize = 0x38;
+		((DIEFFECT_DX5*) s_eff)->dwFlags = 0x12;
+		((DIEFFECT_DX5*) s_eff)->dwDuration = 100000;
+		((DIEFFECT_DX5*) s_eff)->dwSamplePeriod = 0;
+		((DIEFFECT_DX5*) s_eff)->dwGain = 10000;
+		((DIEFFECT_DX5*) s_eff)->dwTriggerButton = -1;
+		((DIEFFECT_DX5*) s_eff)->dwTriggerRepeatInterval = 0;
+		((DIEFFECT_DX5*) s_eff)->lpEnvelope = NULL;
+		*(DWORD*) ((char*) s_eff + 0x34) = 0; // dwStartDelay
+		((DIEFFECT_DX5*) s_eff)->lpvTypeSpecificParams = s_mag;
+		((DIEFFECT_DX5*) s_eff)->cbTypeSpecificParams = 4;
+		((DIEFFECT_DX5*) s_eff)->rgdwAxes = s_effectAxes;
+		((DIEFFECT_DX5*) s_eff)->cAxes = 0;
+		((DIEFFECT_DX5*) s_eff)->rglDirection = s_dir;
+		__asm mov edx, 0x14 __asm mov eax, 0 __asm mov ecx, edx __asm mov edi, s_env __asm shr ecx, 2
+		__asm jecxz fill4ecd70_2_bytes __asm rep stosd __asm fill4ecd70_2_bytes: __asm mov ecx, edx __asm and ecx, 3 __asm je fill4ecd70_2_done __asm rep stosb __asm fill4ecd70_2_done:
 		s_env[0] = 0x14;
 		s_env[1] = 10000;
 		s_env[2] = 100000;
@@ -264,21 +267,20 @@ LPCDIEFFECT FUN_004ecd70(int p_type, float p_a, float p_b)
 		s_env[3] = 100;
 	}
 
-	DIEFFECT_DX5* e = (DIEFFECT_DX5*) s_eff;
 	if (p_type == 1) {
 		p_a = p_a * 10000.0f;
-		e->cAxes = p_type;
-		e->rglDirection[0] = 0;
+		((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
+		((DIEFFECT_DX5*) s_eff)->rglDirection[0] = 0;
 		FIST(*s_mag, p_a);
 		return (LPCDIEFFECT) s_eff;
 	}
-	e->cAxes = p_type;
+	((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
 	float x = p_a * 10000.0f;
 	FIST(p_type, (float) sqrt(p_b * p_b + p_a * p_a) * 10000.0f);
 	p_b = p_b * 10000.0f;
 	*s_mag = p_type;
-	FIST(e->rglDirection[0], x);
-	FIST(e->rglDirection[1], p_b);
+	FIST(((DIEFFECT_DX5*) s_eff)->rglDirection[0], x);
+	FIST(((DIEFFECT_DX5*) s_eff)->rglDirection[1], p_b);
 	return (LPCDIEFFECT) s_eff;
 }
 
@@ -293,26 +295,27 @@ LPCDIEFFECT FUN_004ed030(int p_type, float p_a, float p_b)
 
 	if (s_init) {
 		s_init = 0;
-		DIEFFECT_DX5* e = (DIEFFECT_DX5*) s_eff;
-		memset(e, 0, 0x38);
-		e->dwSize = 0x38;
-		e->dwFlags = 0x12;
-		e->dwDuration = -1;
-		e->dwSamplePeriod = 0;
-		e->dwGain = 10000;
-		e->dwTriggerButton = -1;
-		e->dwTriggerRepeatInterval = 0;
-		e->rglDirection = s_dir;
-		e->rgdwAxes = s_effectAxes;
-		e->cAxes = p_type;
-		e->lpEnvelope = NULL;
-		*(DWORD*) ((char*) e + 0x34) = 0; // dwStartDelay
-		e->lpvTypeSpecificParams = s_per;
-		e->cbTypeSpecificParams = 0x10;
+		__asm mov edx, 0x38 __asm mov eax, 0 __asm mov ecx, edx __asm mov edi, s_eff __asm shr ecx, 2
+		__asm jecxz fill4ed030_1_bytes __asm rep stosd __asm fill4ed030_1_bytes: __asm mov ecx, edx __asm and ecx, 3 __asm je fill4ed030_1_done __asm rep stosb __asm fill4ed030_1_done:
+		((DIEFFECT_DX5*) s_eff)->dwSize = 0x38;
+		((DIEFFECT_DX5*) s_eff)->dwFlags = 0x12;
+		((DIEFFECT_DX5*) s_eff)->dwDuration = -1;
+		((DIEFFECT_DX5*) s_eff)->dwSamplePeriod = 0;
+		((DIEFFECT_DX5*) s_eff)->dwGain = 10000;
+		((DIEFFECT_DX5*) s_eff)->dwTriggerButton = -1;
+		((DIEFFECT_DX5*) s_eff)->dwTriggerRepeatInterval = 0;
+		((DIEFFECT_DX5*) s_eff)->rglDirection = s_dir;
+		((DIEFFECT_DX5*) s_eff)->rgdwAxes = s_effectAxes;
+		((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
+		((DIEFFECT_DX5*) s_eff)->lpEnvelope = NULL;
+		*(DWORD*) ((char*) s_eff + 0x34) = 0; // dwStartDelay
+		((DIEFFECT_DX5*) s_eff)->lpvTypeSpecificParams = s_per;
+		((DIEFFECT_DX5*) s_eff)->cbTypeSpecificParams = 0x10;
 		s_dir[2] = 1;
 		s_dir[1] = 1;
 		s_dir[0] = 1;
-		memset(s_per, 0, 0x10);
+		__asm mov edx, 0x10 __asm mov eax, 0 __asm mov ecx, edx __asm mov edi, s_per __asm shr ecx, 2
+		__asm jecxz fill4ed030_2_bytes __asm rep stosd __asm fill4ed030_2_bytes: __asm mov ecx, edx __asm and ecx, 3 __asm je fill4ed030_2_done __asm rep stosb __asm fill4ed030_2_done:
 		s_per[3] = 0;
 		s_per[0] = 0;
 		s_per[1] = 0;
@@ -345,38 +348,38 @@ LPCDIEFFECT FUN_004ed250(int p_type, float p_a, float p_b, float p_c)
 
 	if (s_init) {
 		s_init = 0;
-		DIEFFECT_DX5* e = (DIEFFECT_DX5*) s_eff;
-		memset(e, 0, 0x38);
-		e->dwSize = 0x38;
-		e->dwFlags = 0x12;
-		e->dwDuration = -1;
-		e->dwSamplePeriod = 0;
-		e->dwGain = 10000;
-		e->dwTriggerButton = -1;
-		e->dwTriggerRepeatInterval = 0;
-		e->rglDirection = s_dir;
-		e->rgdwAxes = s_effectAxes;
-		e->cAxes = p_type;
-		*(DWORD*) ((char*) e + 0x34) = 0; // dwStartDelay
-		e->lpEnvelope = NULL;
-		e->lpvTypeSpecificParams = s_per;
-		e->cbTypeSpecificParams = 0x10;
+		__asm mov edx, 0x38 __asm mov eax, 0 __asm mov ecx, edx __asm mov edi, s_eff __asm shr ecx, 2
+		__asm jecxz fill4ed250_1_bytes __asm rep stosd __asm fill4ed250_1_bytes: __asm mov ecx, edx __asm and ecx, 3 __asm je fill4ed250_1_done __asm rep stosb __asm fill4ed250_1_done:
+		((DIEFFECT_DX5*) s_eff)->dwSize = 0x38;
+		((DIEFFECT_DX5*) s_eff)->dwFlags = 0x12;
+		((DIEFFECT_DX5*) s_eff)->dwDuration = -1;
+		((DIEFFECT_DX5*) s_eff)->dwSamplePeriod = 0;
+		((DIEFFECT_DX5*) s_eff)->dwGain = 10000;
+		((DIEFFECT_DX5*) s_eff)->dwTriggerButton = -1;
+		((DIEFFECT_DX5*) s_eff)->dwTriggerRepeatInterval = 0;
+		((DIEFFECT_DX5*) s_eff)->rglDirection = s_dir;
+		((DIEFFECT_DX5*) s_eff)->rgdwAxes = s_effectAxes;
+		((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
+		*(DWORD*) ((char*) s_eff + 0x34) = 0; // dwStartDelay
+		((DIEFFECT_DX5*) s_eff)->lpEnvelope = NULL;
+		((DIEFFECT_DX5*) s_eff)->lpvTypeSpecificParams = s_per;
+		((DIEFFECT_DX5*) s_eff)->cbTypeSpecificParams = 0x10;
 		s_dir[2] = 1;
 		s_dir[1] = 1;
 		s_dir[0] = 1;
-		memset(s_per, 0, 0x10);
+		__asm mov edx, 0x10 __asm mov eax, 0 __asm mov ecx, edx __asm mov edi, s_per __asm shr ecx, 2
+		__asm jecxz fill4ed250_2_bytes __asm rep stosd __asm fill4ed250_2_bytes: __asm mov ecx, edx __asm and ecx, 3 __asm je fill4ed250_2_done __asm rep stosb __asm fill4ed250_2_done:
 		s_per[3] = 0;
 		s_per[0] = 0;
 		s_per[1] = 0;
 		s_per[2] = 0;
-		e->lpEnvelope = (LPDIENVELOPE) s_env;
+		((DIEFFECT_DX5*) s_eff)->lpEnvelope = (LPDIENVELOPE) s_env;
 		s_env[0] = 0x14;
 		s_env[1] = 100;
 		s_env[2] = 100000;
 		s_env[4] = 300000;
 		s_env[3] = 100;
 	}
-	DIEFFECT_DX5* e = (DIEFFECT_DX5*) s_eff;
 	if (p_a > 300.0f) {
 		p_a = 300.0f;
 	}
@@ -391,7 +394,7 @@ LPCDIEFFECT FUN_004ed250(int p_type, float p_a, float p_b, float p_c)
 	p_c = p_c * 1000000.0f;
 	FIST(s_per[0], p_b);
 	float attack = p_c * 0.2f;
-	FIST(e->dwDuration, p_c);
+	FIST(((DIEFFECT_DX5*) s_eff)->dwDuration, p_c);
 	p_c = p_c * 0.33333334f;
 	FIST(s_env[2], attack);
 	FIST(s_env[4], p_c);

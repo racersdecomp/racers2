@@ -104,7 +104,7 @@ void cFxFlipbook::VTable0x08()
 void cFxFlipbook::FUN_004712c0(sVec3* p_pos, float p_speed, int p_frames, int p_tex)
 {
 	m_age = 0;
-	float time = (float) p_frames * p_speed * c_fxTimeScale;
+	float time = (p_speed * (float) p_frames) * c_fxTimeScale;
 	m_pos = *p_pos;
 	int life = FUN_inline_FxFloatToInt(time * (int) g_unk0x579140);
 	m_phase = 0;
@@ -218,7 +218,7 @@ void cFxBurst::VTable0x08()
 		sUnk0x67a318Node* node = m_nodes[0];
 		delta -= node->m_unk0x10;
 		float size = node->m_unk0x3c < node->m_unk0x38 ? node->m_unk0x38 : node->m_unk0x3c;
-		float radius = -(sqrt(delta.m_z * delta.m_z + delta.m_y * delta.m_y + delta.m_x * delta.m_x) + size);
+		float radius = -(sqrt((delta.m_x * delta.m_x) + ((delta.m_y * delta.m_y) + (delta.m_z * delta.m_z))) + size);
 		sCameraFrustum* frustum = &g_unk0x679ef0->m_unk0x270[0]; // world space
 		for (sVec3* normal = frustum->m_normals; normal < frustum->m_normalsEnd; normal++) {
 			sVec3* point = normal + 6;
@@ -316,7 +316,7 @@ void cFxBurst::FUN_004718d0(sVec3* p_pos, float p_a, float p_b, int p_tex, int p
 	((unsigned char*) &m_color)[3] = 0xff;
 	*(int*) &m_time = 0;
 	*(int*) &m_phase = 0;
-	m_phaseStep = g_pi * 4.0f * g_unk0x5790d0;
+	m_phaseStep = (g_pi * 4.0f) * g_unk0x5790d0;
 	int detail = ((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x4d0;
 	if (detail < 8) {
 		p_d = FUN_inline_FxFloatToInt((1.0f - (float) (8 - detail) * 0.09f) * (float) p_d);

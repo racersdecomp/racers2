@@ -32,6 +32,16 @@ inline int FUN_inline_DisplayFloatToInt(float p_f)
 		__asm and ecx, 3 __asm je p_label##_done __asm rep stosb __asm p_label##_done:             \
 	}
 
+// Same fill with a global destination named directly in the asm (`mov edi, offset g`), no local.
+#define FILL_MEMORY_GLOBAL(p_dst, p_value, p_size, p_label)                                       \
+	{                                                                                              \
+		__asm mov edx, p_size __asm mov ecx, p_value __asm and ecx, 0xff __asm mov eax, ecx       \
+		__asm shl ecx, 8 __asm or eax, ecx __asm shl ecx, 8 __asm or eax, ecx __asm shl ecx, 8     \
+		__asm or eax, ecx __asm mov ecx, edx __asm mov edi, offset p_dst __asm shr ecx, 2         \
+		__asm jecxz p_label##_bytes __asm rep stosd __asm p_label##_bytes: __asm mov ecx, edx      \
+		__asm and ecx, 3 __asm je p_label##_done __asm rep stosb __asm p_label##_done:             \
+	}
+
 // Hand-written copy: the source pointer lives in a local (which the compiler puts in a dead
 // parameter slot), the size is an immediate, dwords first and then the remaining bytes.
 #define COPY_MEMORY(p_dst, p_src, p_size, p_label)                                               \
@@ -445,7 +455,7 @@ void cUnk0x245e8::FUN_004dd240(sDisplayStats* p_out)
 {
 	DWORD now = timeGetTime();
 	if (g_unk0x67bd5c == 0) {
-		FILL_MEMORY(&g_unk0x67bc78, 0, 0x18, fill)
+		FILL_MEMORY_GLOBAL(g_unk0x67bc78, 0, 0x18, fill)
 	}
 	if (now - g_unk0x67bd5c > 1000) {
 		if (g_unk0x67bd5c != 0) {

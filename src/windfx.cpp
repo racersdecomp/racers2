@@ -30,7 +30,7 @@ void cUnk0x47b230::FUN_0047b260()
 	m_oldPos = m_pos;
 	m_timer = m_timer - g_unk0x5790d0;
 	if (m_timer <= 0.0f) {
-		float range = m_strength * 0.01f * g_unk0x5790d0;
+		float range = (0.01f * m_strength) * g_unk0x5790d0;
 		float wide = range + range;
 		float x = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * wide;
 		float y = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * range;

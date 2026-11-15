@@ -222,7 +222,7 @@ void cBonusAIObject::FUN_00455070(float p_time)
 		dot = -1.0f;
 	}
 	volatile float k90 = 90.0f; // keeps (pi * (1/180)) * 90 unfolded, like the original (folding gives pi * 0.5)
-	float steer = (float) (acos(dot) / (g_pi * 0.0055555557f * k90));
+	float steer = (float) (acos(dot) / ((g_pi * 0.0055555557f) * k90));
 
 	m = m_unk0x58->m_body.VTable0x18();
 	heading.m_x = m->m_m[0][0];

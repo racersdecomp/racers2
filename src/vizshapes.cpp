@@ -125,7 +125,12 @@ int FUN_00501e70(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 		p_vertices[i] = s_vertices[i];
 	}
 
-	memcpy(p_indices, s_indices, (*p_indexCount / 2) * 4);
+	// hand-written dword copy (the count goes through a local in a dead parameter slot)
+	int n = *p_indexCount / 2;
+	__asm mov ecx, n
+	__asm mov edi, p_indices
+	__asm mov esi, offset s_indices
+	__asm rep movsd
 
 	return 1;
 }
