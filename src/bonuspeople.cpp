@@ -273,7 +273,7 @@ void cBonusPeople::FUN_00498b60(float p_time)
 
 		if (p_time > k_unk0x534750) {
 			if (m_unk0x1ac) {
-				m_unk0x1ac->FUN_0047fa00(m_unk0xe0, 1);
+				m_unk0x1ac->FUN_0047fa00((cCutsceneTarget*) m_unk0xe0, 1);
 				g_unk0x5544a0->m_unk0x58->FUN_00478dd0(1, 0);
 				g_unk0x554490->FUN_0045ffb0(g_unk0x534760[m_unk0x1f8], m_unk0x1f8 + 0x121, g_unk0x534758, 0);
 				FUN_00499100();
@@ -310,7 +310,7 @@ void cBonusPeople::FUN_00498c80(float p_time)
 
 		if (p_time > k_unk0x534750) {
 			if (m_unk0x1b0) {
-				m_unk0x1b0->FUN_0047fa00(m_unk0xe0, 1);
+				m_unk0x1b0->FUN_0047fa00((cCutsceneTarget*) m_unk0xe0, 1);
 				g_unk0x5544a0->m_unk0x58->FUN_00478dd0(1, 0);
 				g_unk0x554490->FUN_0045ffb0(g_unk0x534760[m_unk0x1f8], 0x128, g_unk0x53475c, 0);
 				FUN_00499140();

@@ -131,6 +131,7 @@ public:
 class cCameraRig {
 public:
 	cCameraRig();
+	~cCameraRig() {} // (the cutscene deletes an array of them)
 	void FUN_0047c090();
 	void FUN_0047c1f0();
 	void FUN_0047c280();
@@ -145,7 +146,7 @@ public:
 	void FUN_0047c9c0(cCamTarget* p_target, const sVec3* p_offset);
 	void FUN_0047ca00();
 
-	void FUN_0047c260(sCamOwner* p_owner) { m_owner = p_owner; }
+	void FUN_0047c260(sCamOwner* p_owner); // out of line (called by the cutscene)
 	void FUN_0047c270() { m_unk0x24 = 1; }
 
 	sCamOwner* m_owner;      // 0x00

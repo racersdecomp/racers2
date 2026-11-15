@@ -142,7 +142,7 @@ int cScriptTrigger::VTable0x18(float p_dt)
 		switch (m_state) {
 		case 0:
 			m_unk0x17c = 0;
-			target = m_cutscene1->FUN_004801e0();
+			target = (cObject*) m_cutscene1->FUN_004801e0();
 			if (inside != 0 && target->FUN_004aa540() != 0) {
 				unsigned char* bytes = (unsigned char*) &p_dt;
 				*(unsigned short*) (bytes + 2) = 0;
@@ -191,20 +191,20 @@ void cScriptTrigger::FUN_0047ec70()
 	void* player = marker->m_unk0x5c;
 	if (arg != 0) {
 		if (checker->FUN_004119b0(arg) != 0) {
-			m_cutscene1->FUN_0047fa00(player, 1);
+			m_cutscene1->FUN_0047fa00((cCutsceneTarget*) player, 1);
 			m_state = 1;
 			m_active = m_cutscene1;
 			return;
 		}
 
 		if (m_cutscene2 != 0) {
-			m_cutscene2->FUN_0047fa00(player, 1);
+			m_cutscene2->FUN_0047fa00((cCutsceneTarget*) player, 1);
 			m_state = 1;
 			m_active = m_cutscene2;
 			return;
 		}
 	} else {
-		m_cutscene1->FUN_0047fa00(player, 1);
+		m_cutscene1->FUN_0047fa00((cCutsceneTarget*) player, 1);
 		m_state = 1;
 		m_active = m_cutscene1;
 	}
@@ -217,7 +217,7 @@ void cScriptTrigger::FUN_004aa790()
 		cUnk0x5331f0* marker = FUN_0047e360();
 		sFlagBits* flags = (sFlagBits*) &marker->m_flags;
 		if ((flags->m_bit3 | flags->m_bit4) == 0) {
-			cObject* object = m_cutscene1->FUN_004801e0();
+			cObject* object = (cObject*) m_cutscene1->FUN_004801e0();
 			sVec3* p = object->m_unk0x54->VTable0x14();
 			sVec3 pos = *p;
 			pos.m_y = g_unk0x53325c + pos.m_y;

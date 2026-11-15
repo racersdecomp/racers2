@@ -130,7 +130,8 @@ extern sUnk0x554474* g_unk0x554474;
 
 int FUN_004b4a60(const char* p_switch);
 int FUN_004b4a80(const char* p_switch, char* p_value, int p_size);
-void* FUN_0047f990(const char* p_name);
+class cCutscene;
+cCutscene* FUN_0047f990(const char* p_name); // (cutscene.h)
 class cUnk0x554484 {
 public:
 	int FUN_00411c80(int p_a);

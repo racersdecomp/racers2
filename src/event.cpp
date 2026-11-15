@@ -1,4 +1,5 @@
 #include "event.h"
+#include "cutscene.h"
 
 #include "gamestatics.h"
 

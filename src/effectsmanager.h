@@ -129,24 +129,10 @@ inline cUnk0x549dfcEffectView* FUN_inline_EffectView()
 // Effects owned by cEffectsManager that are not decompiled yet (named by constructor or vtable).
 // ---------------------------------------------------------------------------
 
-// Unit 0x4700f0. Constructed inline by the effects manager.
-// SIZE 0x40c
-// VTABLE: LEGORACERS2 0x532d28
-class cUnk0x532d28 : public cUnk0x67a318Client {
-public:
-	void FUN_00470630(sVec3* p_pos); // (event.cpp)
-	cUnk0x532d28() : m_unk0x404(0) {}
-
-	void VTable0x00();
-	int VTable0x04();
-	void VTable0x08();
-	void VTable0x0c(int p_a);
-	void VTable0x10();
-
-	char m_unk0x04[0x400]; // 0x004
-	int m_unk0x404;        // 0x404
-	int m_unk0x408;        // 0x408
-};
+// Unit 0x4700f0: the smoke particles (cSmokeParticles, smokeparticles.h). Constructed inline by the
+// effects manager.
+class cSmokeParticles;
+typedef cSmokeParticles cUnk0x532d28;
 
 // Unit 0x47b210.
 // SIZE 0x3c
@@ -154,8 +140,11 @@ class cUnk0x47b230 {
 public:
 	cUnk0x47b230();
 	void FUN_0047b260(); // update
+	sVec3* FUN_0047b400(float p_scale); // a random offset vector scaled by p_scale (smokeparticles.cpp)
 
-	char m_unk0x00[0x3c]; // 0x00
+	sVec3 m_pos;          // 0x00 (smokeparticles.cpp: the particles move by m_pos - m_oldPos)
+	sVec3 m_oldPos;       // 0x0c
+	char m_unk0x18[0x24]; // 0x18
 };
 
 // Unit 0x47a9c0. Constructed inline by the effects manager.
@@ -186,6 +175,7 @@ public:
 	void FUN_00473c80(); // shut down
 	void FUN_00473f80(sVec3* p_pos, float p_scale);
 	void FUN_00473fb0(sVec3* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d);
+	void FUN_00474170(sVec3* p_pos, int p_a, int p_b, cModel* p_model); // spawn rock particles (boulderspitter.cpp)
 
 	char m_unk0x00[0xd0]; // 0x00
 };

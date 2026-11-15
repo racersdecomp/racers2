@@ -13,6 +13,7 @@
 #include "cinematiccamera.h"
 #include "cinematicmanager.h"
 #include "effectsmanager.h"
+#include "smokeparticles.h"
 #include "flare.h"
 #include "generalmobile.h"
 #include "localisation.h"
@@ -122,26 +123,9 @@ struct sEventPlayerRec {
 	char m_unk0x60[0x344 - 0x60];
 };
 
-struct sEventListInner {
-	char m_unk0x00[0x58];
-	int m_unk0x58;
-};
-
-// The event list the parser fills ("cEventList" in the script source).
-class cEventList {
-public:
-	void FUN_0047fe40(int p_a);
-	cEventObject* FUN_004801a0(int p_index);
-	float FUN_0047d0b0(float p_a, int p_b);
-	void FUN_00480060();
-	void FUN_004800f0();
-	void FUN_00480140(int p_a, int p_b, int p_c, int p_d, float p_e);
-	void FUN_00480210(float p_a, float p_b);
-	void FUN_00480270(float p_a, float p_b, float p_c);
-
-	char m_unk0x00[0x60];
-	sEventListInner* m_unk0x60; // 0x60
-};
+// The event list the parser fills ("cEventList" in the script source): the cutscene (cutscene.h).
+class cCutscene;
+typedef cCutscene cEventList;
 
 
 

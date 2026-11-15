@@ -10,20 +10,8 @@
 // m_name2) and shows the singleton's marker light above the cutscene's actor. Names of the members
 // are guesses.
 
-// Provisional declarations of what the unit calls in the cutscene unit (cutscene.h of the worker
-// that owns 0x47ee30 - 0x480360).
-class cCutscene {
-public:
-	int FUN_004801c0();
-	cObject* FUN_004801e0();
-	int FUN_00480200();
-	void FUN_0047fa00(void* p_target, int p_a);
-
-	char m_unk0x00[0xad8];
-	int m_unk0xad8; // 0xad8
-};
-cCutscene* FUN_0047f820(const char* p_name);
-void FUN_0047f910(const char* p_name);
+// The cutscene unit 0x47ee30 - 0x480360 (cCutscene, FUN_0047f820, FUN_0047f910).
+#include "cutscene.h"
 
 // Something with a vtable whose slot 5 returns a position (the body at +0x58 of the player's
 // +0x1e8 object, and the cUnk0x54 of an object).
@@ -53,13 +41,8 @@ public:
 	cTriggerPlayerObj* m_unk0x1e8;   // 0x1e8
 };
 
-// The game state object at 0x554470 (only +0x58 is read here).
-struct sUnk0x554470 {
-	char m_unk0x00[0x58];
-	int m_unk0x58; // 0x58 game mode, 9 = racing
-};
-extern sUnk0x554470* g_unk0x554470;
-extern int g_unk0x572f94;
+// The game state object at 0x554470 (cutscene.h; +0x58 is the game mode, 9 = racing).
+typedef cUnk0x554470 sUnk0x554470;
 
 // The object at 0x554484 (FUN_004119b0): startlights.h.
 

@@ -181,44 +181,17 @@ void* g_unk0x5435c4;
 // GLOBAL: LEGORACERS2 0x55448c
 cUnk0x55448c* g_unk0x55448c;
 
-// STUB: LEGORACERS2 0x47fe40
-void cEventList::FUN_0047fe40(int p_a) {}
-
-// STUB: LEGORACERS2 0x4801a0
-cEventObject* cEventList::FUN_004801a0(int p_index)
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x47d0b0
-float cEventList::FUN_0047d0b0(float p_a, int p_b)
+float cCutscene::FUN_0047d0b0(float p_a, int p_b)
 {
 	return 0;
 }
-
-// STUB: LEGORACERS2 0x480060
-void cEventList::FUN_00480060() {}
-
-// STUB: LEGORACERS2 0x4800f0
-void cEventList::FUN_004800f0() {}
-
-// STUB: LEGORACERS2 0x480140
-void cEventList::FUN_00480140(int p_a, int p_b, int p_c, int p_d, float p_e) {}
-
-// STUB: LEGORACERS2 0x480210
-void cEventList::FUN_00480210(float p_a, float p_b) {}
-
-// STUB: LEGORACERS2 0x480270
-void cEventList::FUN_00480270(float p_a, float p_b, float p_c) {}
 
 // STUB: LEGORACERS2 0x439060
 float cUnk0x55448c::FUN_00439060()
 {
 	return 0;
 }
-
-// STUB: LEGORACERS2 0x470630
-void cUnk0x532d28::FUN_00470630(sVec3* p_pos) {}
 
 // STUB: LEGORACERS2 0x46ff90
 void cUnk0x684::FUN_0046ff90(float p_a, float p_b, int p_c) {}
@@ -228,24 +201,6 @@ int FUN_0045fe80(int p_a)
 {
 	return 0;
 }
-
-// STUB: LEGORACERS2 0x4801c0
-int cCutscene::FUN_004801c0() { return 0; }
-
-// STUB: LEGORACERS2 0x4801e0
-cObject* cCutscene::FUN_004801e0() { return 0; }
-
-// STUB: LEGORACERS2 0x480200
-int cCutscene::FUN_00480200() { return 0; }
-
-// STUB: LEGORACERS2 0x47fa00
-void cCutscene::FUN_0047fa00(void* p_target, int p_a) {}
-
-// STUB: LEGORACERS2 0x47f820
-cCutscene* FUN_0047f820(const char* p_name) { return 0; }
-
-// STUB: LEGORACERS2 0x47f910
-void FUN_0047f910(const char* p_name) {}
 
 // STUB: LEGORACERS2 0x4119b0
 int cUnk0x554484::FUN_004119b0(int p_a) { return 0; }
@@ -338,3 +293,81 @@ sVec3* cOilOwner::VTable0x54()
 {
 	return 0;
 }
+
+// ---------------------------------------------------------------------------
+// g13 support: cutscene.cpp, boulderspitter.cpp, smokeparticles.cpp
+// ---------------------------------------------------------------------------
+#include "boulderspitter.h"
+#include "cutscene.h"
+
+// GLOBAL: LEGORACERS2 0x579114
+float g_unk0x579114;
+
+// GLOBAL: LEGORACERS2 0x554480
+cUnk0x554480* g_unk0x554480;
+
+// GLOBAL: LEGORACERS2 0x5544a8
+cUnk0x5544a8* g_unk0x5544a8;
+
+// STUB: LEGORACERS2 0x41de70
+void cUnk0x5544a8::FUN_0041de70(int p_a) {}
+
+// STUB: LEGORACERS2 0x427d90
+void cUnk0x554470::FUN_00427d90(int p_a) {}
+
+// STUB: LEGORACERS2 0x427e40
+void cUnk0x554470::FUN_00427e40(float* p_a, int p_b, int p_c, int p_d, int p_e, int p_f) {}
+
+// STUB: LEGORACERS2 0x427e90
+int cUnk0x554470::FUN_00427e90() { return 0; }
+
+// STUB: LEGORACERS2 0x427ea0
+int cUnk0x554470::FUN_00427ea0() { return 0; }
+
+// STUB: LEGORACERS2 0x42b330
+unsigned int cUnk0x42b330::FUN_0042b330() { return 0; }
+
+// STUB: LEGORACERS2 0x4330c0
+void cUnk0x554480::FUN_004330c0(cCutsceneTarget* p_target, int p_a) {}
+
+// STUB: LEGORACERS2 0x43b000
+void cUnk0x55447c::FUN_0043b000(int p_a) {}
+
+// STUB: LEGORACERS2 0x43bcb0
+float cRandomFloat::FUN_0043bcb0()
+{
+	return 0.0f;
+}
+
+// STUB: LEGORACERS2 0x447990
+void cCutsceneTarget::FUN_00447990() {}
+
+// STUB: LEGORACERS2 0x44a4c0
+void cCutsceneTarget::FUN_0044a4c0() {}
+
+// STUB: LEGORACERS2 0x44a4e0
+void cCutsceneTarget::FUN_0044a4e0() {}
+
+// STUB: LEGORACERS2 0x45fad0
+void cUnk0x554490::FUN_0045fad0(float p_a) {}
+
+// STUB: LEGORACERS2 0x460070
+void cUnk0x554490::FUN_00460070() {}
+
+// STUB: LEGORACERS2 0x474170
+void cUnk0x4731f0::FUN_00474170(sVec3* p_pos, int p_a, int p_b, cModel* p_model) {}
+
+// STUB: LEGORACERS2 0x47b400
+sVec3* cUnk0x47b230::FUN_0047b400(float p_scale)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4d7260
+void cUnk0x4d6b00::FUN_004d7260(float p_a) {}
+
+// STUB: LEGORACERS2 0x4d7270
+void cUnk0x4d6b00::FUN_004d7270(int p_a, int p_b, int p_c, float p_d) {}
+
+// STUB: LEGORACERS2 0x4d7300
+void cUnk0x4d6b00::FUN_004d7300() {}

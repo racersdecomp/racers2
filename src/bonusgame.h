@@ -14,6 +14,8 @@ public:
 	void FUN_0045ffb0(int p_a, int p_b, float p_c, int p_d);
 	void FUN_0045feb0(int p_a, const sName24& p_name, float p_time, int p_b);
 	void FUN_00460050(int p_a);
+	void FUN_0045fad0(float p_a); // (cutscene.cpp)
+	void FUN_00460070();          // (cutscene.cpp)
 
 	char m_unk0x00[0x6c]; // 0x00
 	int m_unk0x6c;        // 0x6c (event.cpp)

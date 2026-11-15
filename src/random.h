@@ -12,6 +12,7 @@
 class cRandomFloat {
 public:
 	cRandomFloat();
+	float FUN_0043bcb0(); // next value in [0, 1)
 
 	// Next value in [1, 2): random mantissa bits under m_scale's exponent.
 	float FUN_inline_Next()

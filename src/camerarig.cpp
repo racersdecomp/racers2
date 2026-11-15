@@ -98,6 +98,11 @@ void cCameraRig::FUN_0047c1f0()
 }
 
 // FUNCTION: LEGORACERS2 0x47c260
+void cCameraRig::FUN_0047c260(sCamOwner* p_owner)
+{
+	m_owner = p_owner;
+}
+
 // FUNCTION: LEGORACERS2 0x47c270
 // (inline in camerarig.h)
 
