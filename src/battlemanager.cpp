@@ -44,6 +44,9 @@ cBattleManager::cBattleManager(sObjectDescHeader* p_desc) : cObject(9, (sObjectD
 {
 }
 
+// SYNTHETIC: LEGORACERS2 0x406080
+// cBattleManager::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x4060a0
 cBattleManager::~cBattleManager()
 {
