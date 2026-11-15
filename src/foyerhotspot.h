@@ -26,8 +26,10 @@ public:
 	static float FUN_inline_Square(float p_x) { return p_x * p_x; }
 
 	void FUN_004a2f10();
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	void FUN_004a2fe0();
+	// FUNCTION: LEGORACERS2 0x42d260 FOLDED
 	int VTable0x50() { return sizeof(*this); } // 0x42d260 (shared with another 0x6c-byte class)
 
 	int FUN_0043c330(const sVec3* p_pos);

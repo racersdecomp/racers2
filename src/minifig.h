@@ -214,6 +214,7 @@ public:
 
 	virtual int VTable0x20();                         // 0x4518d0 (and 0x451a80, the thunk for the body's slot)
 	virtual void VTable0x3c(const sName24* p_name, void* p_value); // 0x451960 (cObject slot 15)
+	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
 	virtual int VTable0x50() { return sizeof(*this); } // 0x445ee0
 
 	// Body slot 4 (0x451640): compiled with this = the body, like the original.

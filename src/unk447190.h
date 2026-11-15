@@ -124,6 +124,7 @@ public:
 	virtual void VTable0x70();                     // 0x447920
 	virtual void VTable0x74(int p_a);              // 0x447b20
 	virtual void VTable0x78();                     // 0x447b70
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x7c(int) {}                // 0x446630 (not decompiled)
 	virtual void VTable0x80(int p_a, float p_b, int* p_c); // 0x447e50
 

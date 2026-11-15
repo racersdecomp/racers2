@@ -12,7 +12,11 @@ endif()
 # /Z7 + /debug gives reccmp the PDB it needs without affecting code generation.
 set(CMAKE_C_FLAGS "/W3 /DWIN32 /D_WINDOWS")
 set(CMAKE_CXX_FLAGS "/W3 /DWIN32 /D_WINDOWS")
-set(LR2_OPT "/O2" CACHE STRING "Optimisation flags (for experiments)")
+# /Ox /Gf is VC6's /O2 without /Gy (cl 12.00 has no /Gy-): the original's out-of-line functions are not
+# COMDATs, so the linker's identical-COMDAT folding only merges inline/template/compiler-generated functions
+# (docs/toolchain/building.md "COMDAT folding"). Code generation is the same as /O2.
+set(LR2_COPT "/Ox /Gf" CACHE STRING "Optimisation flags (for experiments)")
+set(LR2_OPT "${LR2_COPT}")
 foreach(lang C CXX)
   set(CMAKE_${lang}_FLAGS_DEBUG "/Od /Z7 /D_DEBUG")
   set(CMAKE_${lang}_FLAGS_RELEASE "${LR2_OPT} /DNDEBUG")
@@ -68,7 +72,12 @@ set_source_files_properties("${LR2_SRC_DIR}/ctlutil.cpp" "${LR2_SRC_DIR}/wxlist.
   PROPERTIES COMPILE_OPTIONS "/GX")
 target_link_directories(lr2 PRIVATE "${DX8SDK_DIR}/lib")
 target_link_libraries(lr2 PRIVATE strmiids dsound d3d8)
-target_link_options(lr2 PRIVATE "/OPT:NOREF" "/MAP")
+# The original was linked without /debug, i.e. with LINK 6.00's default /OPT:REF, which implies /OPT:ICF.
+# /debug (needed for reccmp's PDB) would switch both off, so they are given explicitly.
+set(LR2_LINKOPT "/OPT:REF /OPT:ICF" CACHE STRING "Linker /OPT flags (for experiments)")
+set(LR2_LINK_OPT "${LR2_LINKOPT}")
+separate_arguments(LR2_LINK_OPT_LIST WINDOWS_COMMAND "${LR2_LINK_OPT}")
+target_link_options(lr2 PRIVATE ${LR2_LINK_OPT_LIST} "/MAP")
 # tools/equiv.py needs our image clear of the original's data sections: LR2_LINK_BASE=0x10000000 relocates it.
 if(LR2_LINK_BASE)
   target_link_options(lr2 PRIVATE "/BASE:${LR2_LINK_BASE}")

@@ -31,6 +31,8 @@
 #include "maths.h"
 #include "mobilebody.h"
 #include "objectlist.h"
+#include "model.h"
+#include "overlay.h"
 #include "pickup.h"
 #include "skeleton.h"
 #include "skidmark.h"
@@ -293,17 +295,6 @@ void cLR2App::VTable0x48()
 {
 }
 
-// autostub: ?Body0x3c@cMobileBody@@UAEXHH@Z - not annotated (tools/stub_addresses.txt)
-// Unannotated placeholder virtual (cMobileBody 0x3c = 0x4038e0), moved from stubs.cpp with g42's signature (cUnk0x54::VTable0x24 is real in mobilebody.cpp).
-void cMobileBody::Body0x3c(int, int)
-{
-}
-
-// autostub: ?VTable0x10@cMobileBody@@UAEXH@Z
-void cMobileBody::VTable0x10(int)
-{
-}
-
 // autostub: ?VTable0x20@cMobileBody@@UAEHXZ
 int cMobileBody::VTable0x20()
 {
@@ -339,6 +330,8 @@ void cObject::VTable0x0c()
 
 // autostub: ?VTable0x18@cObject@@UAEHM@Z
 int cObject::VTable0x18(float)
+// autostub: ?VTable0x28@cMobileBody@@UAEHXZ
+int cMobileBody::VTable0x28()
 {
 	return 0;
 }

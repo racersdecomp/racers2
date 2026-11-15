@@ -110,6 +110,7 @@ class cKillSphereSupervisor : public cObject {
 public:
 	cKillSphereSupervisor(sObjectDesc* p_desc);
 
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; } // 0x403910
 	virtual int VTable0x50() { return sizeof(*this); } // 0x48e510 (shared)
 
@@ -256,7 +257,9 @@ class cAISupervisor : public cObject {
 public:
 	cAISupervisor(sObjectDesc* p_desc); // 0x4b5ff0
 
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; } // 0x403910
+	// FUNCTION: LEGORACERS2 0x403900 FOLDED
 	int VTable0x18(float p_time) { return 0; } // 0x4047a0
 
 	// FUNCTION: LEGORACERS2 0x4b6050

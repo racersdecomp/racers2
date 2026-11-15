@@ -26,6 +26,7 @@ public:
 
 	virtual void VTable0x00();                                              // 0x425610: bounds
 	virtual void VTable0x04(sFont* p_font) { m_font = p_font; }             // 0x416b80
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                            // 0x479030
 	virtual void VTable0x0c();                                              // 0x424b10: shut down
 	virtual int VTable0x10(int* p_changed, sInputDeviceRecord* p_input);   // 0x424d70

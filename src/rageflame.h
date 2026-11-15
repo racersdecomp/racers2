@@ -16,6 +16,7 @@ extern float g_unk0x579114; // (defined in stubs_game.cpp until its owner is mer
 // the folded empty constructor).
 // SIZE 0x20
 struct sRageFlamePoint {
+	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sRageFlamePoint() {}
 
 	sVec3 m_pos;  // 0x00

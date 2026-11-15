@@ -41,8 +41,10 @@ extern cSurfaceManagerBase* g_surfaceManager;
 
 // Abstract base of the surface manager, 0xb58 bytes (a cObject followed by the surface table). Its constructor records the
 // instance in g_surfaceManager.
+// 0x4e7e90 is cSurfaceManagerBase's and cSurfaceManager's scalar deleting destructor, folded into one body (in the
+// original and in our link); reccmp names the folded body after the first symbol in the PDB.
 // SYNTHETIC: LEGORACERS2 0x4e7e90
-// cSurfaceManagerBase::`scalar deleting destructor'
+// cSurfaceManager::`scalar deleting destructor'
 
 // VTABLE: LEGORACERS2 0x536d64
 class cSurfaceManagerBase : public cObject {

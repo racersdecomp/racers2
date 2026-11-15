@@ -39,8 +39,10 @@ public:
 	virtual int VTable0x50();
 	virtual float VTable0x54(); // 0x4ba130 (folded: return 0.0f)
 	virtual void VTable0x58(int p_a);
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x5c() {}
 	virtual void VTable0x60();
+	// FUNCTION: LEGORACERS2 0x403900 FOLDED
 	virtual int VTable0x64(int* p_out) { return 0; } // 0x403900 (the bloodhound overrides it: writes its target through p_out)
 
 	void FUN_00481450();
