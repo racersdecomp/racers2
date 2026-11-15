@@ -34,6 +34,11 @@ int cDisplay::FUN_004aeaf0(IDirect3DSurface8* p_surface)
 	return 0;
 }
 
+// STUB: LEGORACERS2 0x4be5e0
+void cUnk0x549dfcView::FUN_004be5e0(cObject* p_object)
+{
+}
+
 // STUB: LEGORACERS2 0x4d8c90
 void cDisplay::FUN_004d8c90(int p_a, int p_b, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect)
 {

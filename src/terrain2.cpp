@@ -1,0 +1,1064 @@
+#include "terrain2.h"
+
+#include "file.h"
+#include "maths.h"
+#include "memmanager.h"
+#include "model.h"
+#include "profile.h"
+
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+// Unit 0x4c8160 - 0x4cc800: the static initialisers are the 2 pi pair (0x4c8160 / 0x4c8170) and the
+// factory (0x4c8180 / 0x4c8190). The shared trivial virtuals are folded in the original.
+
+// STUB: LEGORACERS2 0x4c81e0
+cTerrain2::cTerrain2(sObjectDesc* p_desc)
+	: cObject(9, p_desc, this), cUnk0x54(this, &p_desc->m_placement)
+{
+}
+
+// STUB: LEGORACERS2 0x4c84c0
+void cTerrain2::FUN_004a2f10()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4c8f90
+void cTerrain2Unk0x5367f0::FUN_004a9bd0()
+{
+	sName24 name(m_unk0xe4->m_name.m_name);
+	int handle = FUN_004e71c0(name);
+	g_renderer->VTable0xf8(m_unk0xe4);
+	FUN_004e77f0(handle);
+}
+
+// FUNCTION: LEGORACERS2 0x4c8fe0
+void cTerrain2::FUN_004a2fe0()
+{
+	cObject::FUN_004a2fe0();
+	if ((m_flags & 1) == 0) {
+		g_renderer->FUN_004be5e0(this);
+		sTerrainFreed* shell = m_unk0x4a84;
+		if (shell != 0) {
+			delete shell;
+			m_unk0x4a84 = 0;
+		}
+
+		if (m_unk0x4a80 == 0) {
+			FUN_004ab2a0("Terrain should have a collision shell.");
+		}
+
+		FUN_004b9870(&cObject::m_unk0x54->m_unk0x08);
+		FUN_004b9890(&m_unk0x4a80);
+		int* link = (int*) &m_meshes[1].m_mesh.m_unk0x10;
+		int i = 0xff;
+		do {
+			*link = 0;
+			link += 0x12;
+			i--;
+		} while (i != 0);
+
+		cVertexBufferView** vb = &m_meshes[0xff].m_mesh.m_unk0x0c;
+		i = 0x100;
+		do {
+			(*vb)->VTable0x00();
+			*vb = 0;
+			vb -= 0x12;
+			i--;
+		} while (i != 0);
+
+		g_renderer->FUN_004c1050(m_unk0x4a10);
+		m_meshes[0].m_mesh.m_unk0x10->VTable0x00();
+		m_meshes[0].m_mesh.m_unk0x10 = 0;
+		i = m_unk0x4ae8 - 1;
+		if (i >= 0) {
+			int offset = i * 0x20;
+			int count = i + 1;
+			do {
+				sTerrainMip* mip = (sTerrainMip*) ((char*) m_tiles + offset + 0x90);
+				cMemManager* mm = cMemManager::GetInstance();
+				mm->Free(mip->m_edges);
+				offset -= 0x20;
+				count--;
+			} while (count != 0);
+		}
+
+		i = m_unk0x4aec - 1;
+		if (i >= 1) {
+			int offset = i * 0x20;
+			int count = i;
+			do {
+				cMemManager::GetInstance()->Free(*(void**) ((char*) m_tiles + offset + 0x90));
+				offset -= 0x20;
+				count--;
+			} while (count != 0);
+		}
+
+		cMemManager* mm = cMemManager::GetInstance();
+		mm->Free(m_unk0x4a7c);
+		mm = cMemManager::GetInstance();
+		mm->Free(m_unk0x4ae4);
+		delete m_tiles;
+		i = m_unk0x134 - 1;
+		if (i >= 0) {
+			int* id = &m_layerIds[i];
+			int count = i + 1;
+			do {
+				g_renderer->FUN_004c0ee0(*id, 1);
+				id--;
+				count--;
+			} while (count != 0);
+		}
+
+		g_renderer->FUN_004c0ee0(m_unk0x4a58, 1);
+		if (m_unk0x4a8c != 0) {
+			if (m_unk0x4ad8 != 0) {
+				FUN_004f6eb0(0);
+			}
+
+			mm = cMemManager::GetInstance();
+			mm->Free(m_unk0x4a8c);
+			m_unk0x4a8c = 0;
+		}
+
+		if (m_unk0x4a88 != 0) {
+			mm = cMemManager::GetInstance();
+			mm->Free(m_unk0x4a88);
+			m_unk0x4a88 = 0;
+		}
+
+		sModelMesh* mesh = m_unk0x4a08;
+		if (mesh != 0) {
+			delete mesh;
+		}
+
+		g_renderer->FUN_004c1050(m_unk0x4a0c);
+	}
+
+	FUN_004aa530();
+}
+
+// FUNCTION: LEGORACERS2 0x4c9210
+cTerrain2::~cTerrain2()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4c9260
+void cTerrain2::FUN_004c9260(sVec3* p_out, unsigned int p_x, int p_y)
+{
+	int x = p_x;
+	sTerrainPoint* p = m_points + (m_width * p_y + p_x);
+	unsigned int centre = p->m_height;
+	unsigned int up;
+	unsigned int right;
+
+	if (p_x == 0) {
+		p_x = centre;
+	}
+	else {
+		p_x = p[-1].m_height;
+	}
+
+	if (p_y == 0) {
+		up = centre;
+	}
+	else {
+		up = p[-m_height].m_height;
+	}
+
+	if (x == m_width - 1) {
+		right = centre;
+	}
+	else {
+		right = p[1].m_height;
+	}
+
+	if (p_y != m_height - 1) {
+		centre = p[m_height].m_height;
+	}
+
+	int dz = centre - up;
+	int dx = right - p_x;
+	float sx = m_scaleX + m_scaleX;
+	float sz = m_scaleZ + m_scaleZ;
+	p_out->m_z = -((float) dz * m_scaleY * sx);
+	p_out->m_x = -((float) dx * m_scaleY * sz);
+	p_out->m_y = sz * sx;
+	p_out->FUN_004a4c80();
+	if (p_out->m_y < 0.0f) {
+		FUN_004ab2a0("Negative y?");
+	}
+}
+
+// GLOBAL: LEGORACERS2 0x5367f8
+const float g_terrain2Levels = 15.5f;
+
+// FUNCTION: LEGORACERS2 0x4c9370
+void cTerrain2::FUN_004c9370(unsigned char** p_out)
+{
+	sTgaImage layers[16];
+	int i = 0;
+	if (m_unk0x134 > 0) {
+		sTgaImage* image = layers;
+		do {
+			char name[0x80];
+			i++;
+			sprintf(name, "Alpha%i.tga", i);
+			sFileName path;
+			m_dir.FUN_004a2480(&path, name);
+			image->FUN_004f54a0(&path, 1);
+			image++;
+		} while (i < m_unk0x134);
+	}
+
+	int x = 0;
+	if (m_width > 0) {
+		do {
+			int y = 0;
+			if (m_height > 0) {
+				do {
+					float weights[16];
+					int k = 0;
+					int j;
+					for (j = 0; j < 16; j++) {
+						weights[j] = 0.0f;
+					}
+
+					int count = m_unk0x134;
+					if (count > 0) {
+						sTgaImage* image = layers;
+						float* w = weights;
+						do {
+							unsigned int index = image->m_data[m_width * y + x];
+							unsigned char* colour = image->m_palette + index * 4;
+							float value = (float) (colour[2] + colour[1] + colour[0]) * (1.0f / 3.0f) * (1.0f / 255.0f);
+							*w = value;
+							if (k > 0) {
+								float* earlier = weights;
+								int n = k;
+								do {
+									n--;
+									*earlier = (1.0f - value) * *earlier;
+									earlier++;
+								} while (n != 0);
+							}
+
+							k++;
+							image++;
+							w++;
+						} while (k < count);
+					}
+
+					j = 16;
+					unsigned char** out = p_out;
+					do {
+						unsigned char* plane = *out;
+						out++;
+						plane[m_width * y + x] = (unsigned char) (weights[16 - j] * g_terrain2Levels);
+						j--;
+					} while (j != 0);
+
+					y++;
+				} while (y < m_height);
+			}
+
+			x++;
+		} while (x < m_width);
+	}
+}
+
+// STUB: LEGORACERS2 0x4c95b0
+void cTerrain2::FUN_004c95b0()
+{
+}
+
+// STUB: LEGORACERS2 0x4c9fa0
+void cTerrain2::FUN_004c9fa0()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4ca630
+void cTerrain2::FUN_004ca630(int p_x, int p_y, unsigned short p_h, sVec3* p_out)
+{
+	p_out->m_x = (float) (p_x - (m_width >> 1));
+	p_out->m_z = (float) (p_y - (m_height >> 1));
+	p_out->m_y = (float) p_h;
+	p_out->m_x = m_scaleX * p_out->m_x;
+	p_out->m_y = (float) p_h * m_scaleY;
+	p_out->m_z = m_scaleZ * p_out->m_z;
+}
+
+// FUNCTION: LEGORACERS2 0x4ca6a0
+void cTerrain2::FUN_004ca6a0()
+{
+	int level = 1;
+	int offset = 0x20;
+
+	do {
+		sTerrainMip* prev = &m_tiles[0].m_mip[level - 1];
+		if ((prev->m_width - 1) * (prev->m_height - 1) < 5) {
+			m_unk0x4aec = level;
+			return;
+		}
+
+		if (m_unk0x1d4 <= level) {
+			m_unk0x1d4 = level + 1;
+		}
+
+		int w = (prev->m_width - 1) / 2 + 1;
+		int h = (prev->m_height - 1) / 2 + 1;
+		cMemManager* mm = cMemManager::GetInstance();
+		sTerrainPoint* data = (sTerrainPoint*) mm->Alloc(h * w * m_tileCount * 8, "MipX sHMapPoint Data");
+		int t = 0;
+		if (m_tileCount > 0) {
+			sTerrainTile* tile = m_tiles;
+			do {
+				sTerrainMip* mip = &tile->m_mip[level];
+				mip->m_width = (short) w;
+				mip->m_height = (short) h;
+				mip->m_data = data;
+				mip->m_edges = 0;
+				short* p = &mip->m_unk0x0c;
+				int k = 4;
+				do {
+					p[4] = 0;
+					*p = 0;
+					p++;
+					k--;
+				} while (k != 0);
+				int x = 0;
+				if (w > 0) {
+					do {
+						int y = 0;
+						if (h > 0) {
+							do {
+								FUN_004cab90(mip, mip - 1, x, y);
+								y++;
+							} while (y < h);
+						}
+						x++;
+					} while (x < w);
+				}
+
+				data += h * w;
+				t++;
+				tile++;
+			} while (t < m_tileCount);
+		}
+
+		offset += 0x20;
+		level++;
+	} while (offset < 0x80);
+
+	m_unk0x4aec = level;
+}
+
+// FUNCTION: LEGORACERS2 0x4ca850
+sTerrainTile* cTerrain2::FUN_004ca850(int p_x, int p_y)
+{
+	return &m_tiles[m_tilesY * p_x + p_y];
+}
+
+// STUB: LEGORACERS2 0x4ca880
+void cTerrain2::FUN_004ca880()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4cab90
+void FUN_004cab90(sTerrainMip* p_dst, sTerrainMip* p_src, int p_x, int p_y)
+{
+	int kernel[9];
+	int weights[9];
+	sTerrainPoint* points[9];
+	int count = 0;
+	int centre;
+
+	kernel[0] = 1;
+	kernel[1] = 2;
+	kernel[2] = 1;
+	kernel[3] = 2;
+	kernel[4] = 4;
+	kernel[5] = 2;
+	kernel[6] = 1;
+	kernel[7] = 2;
+	kernel[8] = 1;
+	centre = 1;
+	int dx;
+	int dy;
+	for (dx = 0; dx < 3; dx++) {
+		for (dy = 0; dy < 3; dy++) {
+			int px = dx + -1 + p_x * 2;
+			int py = dy + -1 + p_y * 2;
+			if (-1 < px && -1 < py && px < p_src->m_width && py < p_src->m_height
+				&& ((p_x != 0 && p_x != p_dst->m_width - 1) || dx == 1)
+				&& ((p_y != 0 && p_y != p_dst->m_height - 1) || dy == 1)) {
+				if (dx == 1 && dy == 1) {
+					centre = count;
+				}
+
+				points[count] = &p_src->m_data[p_src->m_width * py + dx + -1 + p_x * 2];
+				weights[count] = kernel[dy + dx * 3];
+				count++;
+			}
+
+		}
+	}
+
+	FUN_004cace0(&p_dst->m_data[p_dst->m_width * p_y + p_x], points, weights, count, centre);
+}
+
+// FUNCTION: LEGORACERS2 0x4cace0
+void FUN_004cace0(sTerrainPoint* p_out, sTerrainPoint** p_points, int* p_weights, int p_count, int p_centre)
+{
+	int sumHeight = 0;
+	int total = 0;
+	int sum2 = 0;
+	int sum3 = 0;
+	int sum4 = 0;
+	int n0 = 0;
+	int n1 = 0;
+	int n2 = 0;
+	int n3 = 0;
+
+	if (p_count > 0) {
+		sTerrainPoint** pp = p_points;
+		do {
+			int weight = *(int*) ((char*) p_weights - (char*) p_points + (char*) pp);
+			sTerrainPoint* pt = *pp;
+			total += weight;
+			sumHeight += pt->m_height * weight;
+			pp++;
+			sum2 += pt->m_unk0x02 * weight;
+			sum3 += pt->m_unk0x03 * weight;
+			sum4 += pt->m_unk0x04 * weight;
+			unsigned int nib = pt->m_nibbles;
+			n0 += (nib & 0xf) * weight;
+			n1 += (nib >> 4 & 0xf) * weight;
+			n2 += (nib >> 8 & 0xf) * weight;
+			n3 += (nib >> 12) * weight;
+			p_count--;
+		} while (p_count != 0);
+	}
+
+	p_out->m_height = (unsigned short) (sumHeight / total);
+	p_out->m_unk0x02 = (char) (sum2 / total);
+	p_out->m_unk0x03 = (char) (sum3 / total);
+	p_out->m_unk0x04 = (char) (sum4 / total);
+	p_out->m_nibbles = (unsigned short) (((n3 / total << 4 | n2 / total & 0xf) << 4 | n1 / total & 0xf) << 4) | (unsigned short) (n0 / total) & 0xf;
+	p_out->m_flags = (p_points[p_centre]->m_flags ^ p_out->m_flags) & 0x7f ^ p_points[p_centre]->m_flags;
+}
+
+// FUNCTION: LEGORACERS2 0x4cae70
+void FUN_004cae70(unsigned short* p_out, const unsigned short* p_in, const int* p_weights, int p_count)
+{
+	int sum = 0;
+	int total = 0;
+
+	if (p_count > 0) {
+		do {
+			total += *p_weights;
+			sum += *p_in * *p_weights;
+			p_in++;
+			p_weights++;
+			p_count--;
+		} while (p_count != 0);
+	}
+
+	*p_out = (unsigned short) (sum / total);
+}
+
+// GLOBAL: LEGORACERS2 0x67b68c
+sTerrainEdgeFlags g_terrainNoEdges;
+
+// FUNCTION: LEGORACERS2 0x4caeb0
+void cTerrain2::FUN_004caeb0()
+{
+	int offset = 0;
+	int level = 0;
+
+	do {
+		int next = level + 1;
+		if (m_unk0x1d4 <= next) {
+			break;
+		}
+
+		short height = ((sTerrainMip*) ((char*) m_tiles + 0x90 + offset))->m_height;
+		level = height + ((sTerrainMip*) ((char*) m_tiles + 0x90 + offset))->m_width;
+		int size = m_tileCount * level * 2 * 2;
+		cMemManager* mm = cMemManager::GetInstance();
+		char* edges = (char*) mm->Alloc(size, "Terrain Edge Mip Data");
+		int tileIndex = 0;
+		int x = 0;
+		if (m_tilesX > 0) {
+			do {
+				int y = 0;
+				if (m_tilesY > 0) {
+					short total = (short) level + height;
+					int tileOffset = tileIndex * 0x120;
+					char* cursor = edges + tileIndex * level * 2 * 2;
+					do {
+						sTerrainTile* tile = (sTerrainTile*) ((char*) m_tiles + tileOffset);
+						FUN_004ca850(x, y);
+						sTerrainMip* left = 0;
+						sTerrainMip* up = 0;
+						if (x > 0) {
+							left = (sTerrainMip*) ((char*) FUN_004ca850(x - 1, y) + 0x90 + offset);
+						}
+
+						if (y > 0) {
+							up = (sTerrainMip*) ((char*) FUN_004ca850(x, y - 1) + 0x90 + offset);
+						}
+
+						sTerrainMip* mip = (sTerrainMip*) ((char*) tile + 0x90 + offset);
+						mip->m_unk0x12 = height;
+						mip->m_unk0x16 = -1;
+						mip->m_unk0x14 = -1;
+						mip->m_unk0x0e = -1;
+						mip->m_unk0x0c = -1;
+						mip->m_unk0x18 = (short) level;
+						mip->m_edges = (unsigned short*) cursor;
+						mip->m_unk0x10 = 0;
+						mip->m_unk0x1a = total;
+						if (left != 0) {
+							mip->m_unk0x0c = (short) (((left->m_unk0x10 * 2 - (int) cursor) + (int) left->m_edges) >> 1);
+							mip->m_unk0x14 = (short) (((left->m_unk0x18 * 2 - (int) cursor) + (int) left->m_edges) >> 1);
+						}
+
+						if (up != 0) {
+							mip->m_unk0x0e = (short) (((up->m_unk0x12 * 2 - (int) cursor) + (int) up->m_edges) >> 1);
+							mip->m_unk0x16 = (short) (((up->m_unk0x1a * 2 - (int) cursor) + (int) up->m_edges) >> 1);
+						}
+
+						mip->FUN_004cb100(mip + 1);
+						y++;
+						cursor += level * 4;
+						tileIndex++;
+						tileOffset += 0x120;
+					} while (y < m_tilesY);
+				}
+
+				x++;
+			} while (x < m_tilesX);
+		}
+
+		offset += 0x20;
+	} while (offset < 0x80);
+
+	m_unk0x4ae8 = level;
+}
+
+// FUNCTION: LEGORACERS2 0x4cb100
+void sTerrainMip::FUN_004cb100(sTerrainMip* p_next)
+{
+	m_flags.m_unk0x03 = 0;
+	m_flags.m_unk0x02 = 0;
+	m_flags.m_unk0x01 = 0;
+	m_flags.m_unk0x00 = 0;
+	int i = 0;
+	if (m_height > 0) {
+		do {
+			int next = i + 1;
+			m_edges[m_unk0x10 + i] = m_data[m_width * next - 1].m_height;
+			i = next;
+		} while (i < m_height);
+	}
+
+	int w = m_width;
+	i = 0;
+	if (w > 0) {
+		do {
+			w = (m_height - 1) * w + i;
+			int index = m_unk0x12 + i;
+			i++;
+			m_edges[index] = m_data[w].m_height;
+			w = m_width;
+		} while (i < w);
+	}
+
+	unsigned short* edge = m_edges + m_unk0x18;
+	i = 0;
+	if (m_height > 0) {
+		unsigned short* cursor = edge;
+		do {
+			short value = p_next->m_data[(i / 2 + 1) * p_next->m_width - 1].m_height;
+			*cursor = value;
+			if (i != 0 && i + 2 < m_height) {
+				*cursor = value + 1;
+			}
+
+			i += 2;
+			cursor += 2;
+		} while (i < m_height);
+	}
+
+	i = 1;
+	if (1 < m_height) {
+		edge++;
+		do {
+			int weights[2];
+			unsigned short pair[2];
+			weights[0] = 1;
+			weights[1] = 1;
+			pair[0] = p_next->m_data[(i / 2 + 1) * p_next->m_width - 1].m_height;
+			pair[1] = p_next->m_data[((i + 1) / 2 + 1) * p_next->m_width - 1].m_height;
+			FUN_004cae70(edge, pair, weights, 2);
+			*edge = *edge + 1;
+			i += 2;
+			edge += 2;
+		} while (i < m_height);
+	}
+
+	i = 0;
+	edge = m_edges + m_unk0x1a;
+	unsigned short* cursor = edge;
+	if (m_width > 0) {
+		do {
+			short value = p_next->m_data[(p_next->m_height - 1) * p_next->m_width + i / 2].m_height;
+			*cursor = value;
+			if (i != 0 && i + 2 < m_width) {
+				*cursor = value + 1;
+			}
+
+			i += 2;
+			cursor += 2;
+		} while (i < m_width);
+	}
+
+	i = 1;
+	if (1 < m_width) {
+		edge++;
+		do {
+			int weights[2];
+			unsigned short pair[2];
+			int row = (p_next->m_height - 1) * p_next->m_width;
+			weights[0] = 1;
+			weights[1] = 1;
+			pair[0] = p_next->m_data[i / 2 + row].m_height;
+			pair[1] = p_next->m_data[(i + 1) / 2 + row].m_height;
+			FUN_004cae70(edge, pair, weights, 2);
+			*edge = *edge + 1;
+			i += 2;
+			edge += 2;
+		} while (i < m_width);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4cb340
+void sTerrainMip::FUN_004cb340(const sTerrainEdgeFlags* p_flags)
+{
+	if (*(const int*) p_flags != *(const int*) &m_flags) {
+		char c = p_flags->m_unk0x00;
+		if (c != m_flags.m_unk0x00) {
+			int offset = m_unk0x0c;
+			if (c != 0) {
+				offset = m_unk0x14;
+			}
+
+			int i = 0;
+			unsigned short* src = m_edges + offset;
+			m_flags.m_unk0x00 = c;
+			if (m_height > 0) {
+				do {
+					int index = m_width * i;
+					unsigned short v = *src;
+					i++;
+					src++;
+					m_data[index].m_height = v;
+				} while (i < m_height);
+			}
+		}
+
+		c = p_flags->m_unk0x02;
+		if (c != m_flags.m_unk0x02) {
+			int offset = m_unk0x10;
+			if (c != 0) {
+				offset = m_unk0x18;
+			}
+
+			int i = 0;
+			unsigned short* src = m_edges + offset;
+			m_flags.m_unk0x02 = c;
+			if (m_height > 0) {
+				do {
+					i++;
+					unsigned short v = *src;
+					src++;
+					m_data[m_width * i - 1].m_height = v;
+				} while (i < m_height);
+			}
+		}
+
+		c = p_flags->m_unk0x01;
+		if (c != m_flags.m_unk0x01) {
+			int offset = m_unk0x0e;
+			if (c != 0) {
+				offset = m_unk0x16;
+			}
+
+			int i = 0;
+			unsigned short* src = m_edges + offset;
+			m_flags.m_unk0x01 = c;
+			if (m_width > 0) {
+				do {
+					unsigned short v = *src;
+					src++;
+					m_data[i].m_height = v;
+					i++;
+				} while (i < m_width);
+			}
+		}
+
+		c = p_flags->m_unk0x03;
+		if (c != m_flags.m_unk0x03) {
+			int offset = m_unk0x12;
+			if (c != 0) {
+				offset = m_unk0x1a;
+			}
+
+			m_flags.m_unk0x03 = c;
+			int w = m_width;
+			unsigned short* src = m_edges + offset;
+			int i = 0;
+			if (w > 0) {
+				do {
+					unsigned short v = *src;
+					w = (m_height - 1) * w + i;
+					i++;
+					src++;
+					m_data[w].m_height = v;
+					w = m_width;
+				} while (i < w);
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4cb470
+void cTerrain2::FUN_004cb470()
+{
+	int count = m_tileCount;
+	float diagonal = 0.0f;
+	float flat = 0.0f;
+	if (count > 0) {
+		float* p = &m_tiles->m_min.m_x;
+		do {
+			float dx = p[0x1c] - p[0];
+			float dy = p[0x1d] - p[1];
+			float dz = p[0x1e] - p[2];
+			float z2 = dz * dz;
+			float x2 = dx * dx;
+			float len = (float) sqrt(dy * dy + x2 + z2);
+			if (diagonal < len) {
+				diagonal = len;
+			}
+
+			len = (float) sqrt(x2 + z2);
+			if (flat < len) {
+				flat = len;
+			}
+
+			p += 0x48;
+			count--;
+		} while (count != 0);
+	}
+
+	m_unk0x1f4 = flat;
+	float half = diagonal * 0.5f;
+	m_unk0x1f0 = diagonal;
+	m_unk0x1ec = -half;
+	FUN_004cb530();
+}
+
+// GLOBAL: LEGORACERS2 0x5367fc
+const float g_terrain2Base = 68.0f;
+
+// FUNCTION: LEGORACERS2 0x4cb530
+void cTerrain2::FUN_004cb530()
+{
+	float size = g_renderer->VTable0x58(max(m_scaleX, m_scaleZ), 1.0f);
+	int detail = g_renderer->m_unk0x4d0;
+	float scale;
+	if (detail >= 8) {
+		scale = (detail - 8) * 30.0f + g_terrain2Base;
+	}
+	else {
+		scale = g_terrain2Base - (8 - detail) * 8.0f;
+	}
+
+	float result = size / (2.0f / scale);
+	float minimum = m_unk0x1f0 * 0.5f;
+	minimum = minimum * 1.1f;
+	if (minimum > result) {
+		result = minimum;
+	}
+
+	m_unk0x1dc[0] = result;
+	float* p = &m_unk0x1dc[1];
+	int i = 3;
+	do {
+		i--;
+		*p = p[-1] + p[-1];
+		p++;
+	} while (i != 0);
+
+	i = 4;
+	p = m_unk0x1dc;
+	do {
+		i--;
+		*p = *p * *p;
+		p++;
+	} while (i != 0);
+}
+
+// FUNCTION: LEGORACERS2 0x4cb630
+sTerrainPoint* cTerrain2::FUN_004cb630(int p_x, int p_y)
+{
+	sTerrainTile* tile = FUN_004cb680(p_x, p_y);
+	sTerrainMip* mip = &tile->m_mip[0];
+	int dx = p_x - tile->m_originX;
+	int dy = p_y - tile->m_originY;
+	mip->FUN_004cb340(&g_terrainNoEdges);
+	return &mip->m_data[mip->m_width * dy + dx];
+}
+
+// FUNCTION: LEGORACERS2 0x4cb680
+sTerrainTile* cTerrain2::FUN_004cb680(int p_x, int p_y)
+{
+	int tx = m_tilesX * p_x / m_width;
+	return &m_tiles[tx * m_tilesY + m_tilesY * p_y / m_height];
+}
+
+// STUB: LEGORACERS2 0x4cb6d0
+// A cUnk0x54 virtual (slot 3 of vtable 0x536744) taking the cUnk0x54 part (this - 0x58 is the terrain).
+void cTerrain2::FUN_004cb6d0(int p_a, const sVec3* p_pos, int p_b)
+{
+}
+
+// STUB: LEGORACERS2 0x4cb780
+void cTerrain2::FUN_004cb780(int p_a, int p_b, int p_c, int p_d, int p_e)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4cbaa0
+void cTerrain2::FUN_004cbaa0(sTgaImage* p_image, int p_index, unsigned char p_value)
+{
+	int tilesX = m_tilesX;
+	int width = p_image->m_width;
+	unsigned int w = (width - 1) / tilesX;
+	int h = (p_image->m_height - 1) / m_tilesY;
+	unsigned char* p = (unsigned char*) ((p_index / tilesX) * w + (int) p_image->m_data + width * (p_index % tilesX) * h);
+	if (h > 0) {
+		p_index = h;
+		do {
+			if ((int) w > 0) {
+				memset(p, p_value, w);
+			}
+
+			p += p_image->m_width;
+			p_index--;
+		} while (p_index != 0);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4cbb50
+int FUN_004cbb50(unsigned short* p_value, short p_delta)
+{
+	int sum = *p_value + p_delta;
+	if (sum < 0) {
+		return 0;
+	}
+
+	if (sum > 0xffff) {
+		sum = 0xffff;
+	}
+
+	return sum;
+}
+
+// FUNCTION: LEGORACERS2 0x4cbb80
+void cTerrain2::FUN_004cbb80()
+{
+	sFileName path;
+	m_dir.FUN_004a2480(&path, "ModData.hmd");
+	if (m_unk0x4adc != 0) {
+		path.FUN_004a2380();
+	}
+
+	int size = m_width * m_height * 2;
+	m_unk0x4a88 = (unsigned short*) cMemManager::GetInstance()->Alloc(size, "Terrain Mod Data");
+	int result = 1;
+	cFile file(path.m_name, 0, &result);
+	if (result != 0) {
+		file.FUN_004a2290(m_unk0x4a88, size, 1);
+		int x = 0;
+		if (m_width > 0) {
+			do {
+				int y = 0;
+				if (m_height > 0) {
+					do {
+						int index = m_width * y + x;
+						unsigned short* point = &m_points[index].m_height;
+						*point = (unsigned short) FUN_004cbb50(point, m_unk0x4a88[index]);
+						y++;
+					} while (y < m_height);
+				}
+
+				x++;
+			} while (x < m_width);
+		}
+	}
+	else {
+		if (FUN_0049a760()->VTable0x14() != 0) {
+			unsigned short* p = m_unk0x4a88;
+			int x = 0;
+			if (m_width > 0) {
+				do {
+					int y = 0;
+					if (m_height > 0) {
+						do {
+							*p = 0;
+							p++;
+							y++;
+						} while (y < m_height);
+					}
+
+					x++;
+				} while (x < m_width);
+			}
+		}
+	}
+
+	if (FUN_0049a760()->VTable0x14() == 0) {
+		cMemManager* mm = cMemManager::GetInstance();
+		mm->Free(m_unk0x4a88);
+		m_unk0x4a88 = 0;
+	}
+}
+
+// GLOBAL: LEGORACERS2 0x536800
+const float g_terrain2Inv765 = 1.0f / 765.0f;
+
+// FUNCTION: LEGORACERS2 0x4cbd10
+void cTerrain2::FUN_004cbd10()
+{
+	sFileName path;
+	m_dir.FUN_004a2480(&path, "newholes.tga");
+	if (m_unk0x4ae0 != 0) {
+		path.FUN_004a2380();
+	}
+
+	sTgaImage image;
+	if (image.FUN_004f54a0(&path, 0) == 0) {
+		int x = 0;
+		if (m_width > 0) {
+			do {
+				int y = 0;
+				if (m_height > 0) {
+					do {
+						unsigned char* flags = &m_points[m_width * y + x].m_flags;
+						y++;
+						*flags = *flags & 0x7e;
+					} while (y < m_height);
+				}
+
+				x++;
+			} while (x < m_width);
+		}
+	}
+	else {
+		int w = m_width;
+		int xScale = (w - 1) / image.m_width;
+		int h = m_height;
+		int yScale = (h - 1) / image.m_height;
+		if (xScale == 8) {
+			m_unk0x1d8 = 3;
+		}
+		else if (xScale == 4) {
+			m_unk0x1d8 = 2;
+		}
+		else if (xScale == 2) {
+			m_unk0x1d8 = 1;
+		}
+
+		int x = 0;
+		if (w > 0) {
+			do {
+				int y = 0;
+				if (h > 0) {
+					do {
+						sTerrainPoint* point = &m_points[m_width * y + x];
+						unsigned char flags;
+						if (x == 0 || y == 0) {
+							flags = point->m_flags & 0x7e;
+						}
+						else {
+							unsigned char pixel[4];
+							unsigned char* rgba = image.FUN_004f5cc0(pixel, (x - 1) / xScale, (y - 1) / yScale);
+							flags = point->m_flags;
+							if ((float) (rgba[2] + rgba[1] + rgba[0]) * g_terrain2Inv765 * ((float) rgba[3] * (1.0f / 255.0f)) < 0.5f) {
+								flags = flags & 0x7e;
+							}
+							else {
+								flags = flags | 0x81;
+							}
+						}
+
+						point->m_flags = flags;
+						h = m_height;
+						y++;
+					} while (y < h);
+				}
+
+				x++;
+			} while (x < m_width);
+		}
+	}
+}
+
+// STUB: LEGORACERS2 0x4cbf30
+void cTerrain2::FUN_004cbf30()
+{
+}
+
+// STUB: LEGORACERS2 0x4cc300
+void cTerrain2::FUN_004cc300()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4cc7b0
+void cTerrain2::FUN_004cc7b0()
+{
+	sFileName path;
+	m_dir.FUN_004a2480(&path, "TerrData.tdf");
+	cFile::FUN_004a2300(path.m_name);
+}
+
+// Placeholders for the image loader (0x4f54a0 - 0x4f5a00, not decompiled yet).
+// STUB: LEGORACERS2 0x4f54a0
+int sTgaImage::FUN_004f54a0(const sFileName* p_name, int p_flag)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4f5cc0
+unsigned char* sTgaImage::FUN_004f5cc0(unsigned char* p_out, int p_x, int p_y)
+{
+	return p_out;
+}
+
+// STUB: LEGORACERS2 0x4f59c0
+sTgaImage::~sTgaImage()
+{
+}
+
+
+// STUB: LEGORACERS2 0x4d34d0
+sTerrainFreed::~sTerrainFreed()
+{
+}
+
+// STUB: LEGORACERS2 0x4f6eb0
+void cTerrain2::FUN_004f6eb0(int p_a)
+{
+}
