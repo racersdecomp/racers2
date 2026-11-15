@@ -1,3 +1,4 @@
+#include "display.h"
 #include "window.h"
 #include "skeleton.h"
 #include "frontend.h"
@@ -2208,4 +2209,10 @@ int FUN_0042af30()
 	}
 
 	return 0;
+}
+
+// The renderer's detail-level setter (cDisplay, display.cpp).
+void cGfDisplayView::FUN_004bec30(int p_a, int p_b, int p_c)
+{
+	((cDisplay*) this)->FUN_004bec30(p_a, p_b, p_c);
 }

@@ -7,6 +7,21 @@
 
 // g_noname: gamestatics.h.
 
+sBergBodyDesc::sBergBodyDesc(const char* p_skn, const char* p_bsb, const char* p_md2)
+	: sMiniFigBodyDesc(p_skn, p_bsb, p_md2)
+{
+	m_name = sName24("BIG BERG RACER");
+	m_placement.m_unk0x1c = 0.8f;
+	m_placement.m_unk0x20 = 0.1f;
+	((float*) m_unk0x5c)[0] = 1000.0f;
+	((float*) m_unk0x60)[0] = 0.005f;
+	((float*) m_unk0x60)[1] = 0.005f;
+	((float*) m_unk0x60)[2] = 0.005f;
+}
+
+// GLOBAL: LEGORACERS2 0x56cdb8
+sBergBodyDesc g_unk0x56cdb8("game data\\animation\\theberg\\theberg.skn", "game data\\animation\\theberg\\theberg.bsb", "game data\\animation\\theberg\\theberg.md2");
+
 // Per-unit constants (loaded from this unit's .rdata, not folded).
 static const float g_half = 0.5f;
 static float g_invHalf = 1.0f / g_half; // 0x56cfac

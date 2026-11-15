@@ -91,8 +91,8 @@ struct sIceCrystalDesc : public sGeneralMobileDesc {
 		m_placement.m_rot.m_y = 0.0f;
 		m_placement.m_rot.m_z = 0.0f;
 		m_placement.m_rot.m_w = 1.0f;
-		m_placement.m_unk0x1c = 0.0f;
-		m_placement.m_unk0x20 = 1.0f;
+		m_placement.m_unk0x1c = 0.5f;
+		m_placement.m_unk0x20 = 0.5f;
 		m_placement.m_unk0x24 = 0.0f;
 		*(float*) &m_unk0x5c[0] = 10.0f;
 		*(float*) &m_unk0x60[0] = 0.1f;

@@ -4,8 +4,104 @@
 #include "collisiongrid.h"
 #include "flare.h"
 
+#include <math.h>
+
 // Compilation unit 0x4f8450 - 0x4f8e00. 0x4f8450 (jmp thunk) / 0x4f8460: compiler-generated
 // dynamic initialiser of this unit's copy of g_twoPi, from maths.h. Not annotated.
+
+// Sweeps the segment p_start + t * p_dir, t in [0, *p_t], against the triangle p_v0 p_v1 p_v2. On a hit
+// the face normal goes to p_normal, the start to p_hit, which is advanced to the hit point, and *p_t
+// becomes the fraction of the original length at which it was hit.
+// FUNCTION: LEGORACERS2 0x4f8470
+int __cdecl FUN_004f8470(float* p_start, float* p_dir, float* p_v0, float* p_v1, float* p_v2, float* p_t,
+	float* p_normal, float* p_hit)
+{
+	float e1x = p_v1[0] - p_v0[0];
+	float e1y = p_v1[1] - p_v0[1];
+	float e1z = p_v1[2] - p_v0[2];
+	float e2x = p_v2[0] - p_v1[0];
+	float e2y = p_v2[1] - p_v1[1];
+	float e2z = p_v2[2] - p_v1[2];
+
+	float nz = e2y * e1x - e1y * e2x;
+	p_normal[2] = nz;
+	float nx = e2z * e1y - e2y * e1z;
+	p_normal[0] = nx;
+	float ny = e1z * e2x - e2z * e1x;
+	p_normal[1] = ny;
+
+	float lo = nz * p_start[2] + nx * p_start[0] + ny * p_start[1];
+	float hi = (ny * p_dir[1] + nz * p_dir[2] + nx * p_dir[0]) * *p_t + lo;
+	float plane = nz * p_v0[2] + ny * p_v0[1] + nx * p_v0[0];
+	if (hi < lo) {
+		float swap = hi;
+		hi = lo;
+		lo = swap;
+	}
+
+	if (lo <= plane && plane <= hi) {
+		float cz = e1y * p_dir[0] - e1x * p_dir[1];
+		float cx = e1z * p_dir[1] - e1y * p_dir[2];
+		float cy = e1x * p_dir[2] - e1z * p_dir[0];
+		float s = cx * p_start[0] + cz * p_start[2] + cy * p_start[1];
+		lo = cz * p_v0[2] + cy * p_v0[1] + cx * p_v0[0];
+		hi = cz * p_v2[2] + cx * p_v2[0] + cy * p_v2[1];
+		if (hi < lo) {
+			float swap = hi;
+			hi = lo;
+			lo = swap;
+		}
+
+		if (lo <= s && s <= hi) {
+			cz = e2y * p_dir[0] - e2x * p_dir[1];
+			cx = e2z * p_dir[1] - e2y * p_dir[2];
+			cy = e2x * p_dir[2] - e2z * p_dir[0];
+			s = cx * p_start[0] + cz * p_start[2] + cy * p_start[1];
+			lo = cz * p_v1[2] + cy * p_v1[1] + cx * p_v1[0];
+			hi = cz * p_v0[2] + cy * p_v0[1] + cx * p_v0[0];
+			if (hi < lo) {
+				float swap = hi;
+				hi = lo;
+				lo = swap;
+			}
+
+			if (lo <= s && s <= hi) {
+				sVec3 e3;
+				e3.m_x = p_v0[0];
+				e3.m_y = p_v0[1];
+				e3.m_z = p_v0[2] - p_v2[2];
+				sVec3 cross;
+				cross.m_z = (e3.m_y - p_v2[1]) * p_dir[0] - (e3.m_x - p_v2[0]) * p_dir[1];
+				cross.m_x = e3.m_z * p_dir[1] - (e3.m_y - p_v2[1]) * p_dir[2];
+				cross.m_y = (e3.m_x - p_v2[0]) * p_dir[2] - e3.m_z * p_dir[0];
+				s = cross.m_x * p_start[0] + cross.m_z * p_start[2] + cross.m_y * p_start[1];
+				lo = ((sVec3*) p_v2)->FUN_00431ef0(cross);
+				hi = ((sVec3*) p_v0)->FUN_00431ef0(cross);
+				if (hi < lo) {
+					float swap = hi;
+					hi = lo;
+					lo = swap;
+				}
+
+				if (lo <= s && s <= hi) {
+					float startDot = ((sVec3*) p_start)->FUN_00431ef0(*(sVec3*) p_normal);
+					float dirDot = ((sVec3*) p_dir)->FUN_00431ef0(*(sVec3*) p_normal);
+					if (fabs(dirDot) >= 0.00001f) {
+						p_hit[0] = p_start[0];
+						p_hit[1] = p_start[1];
+						p_hit[2] = p_start[2];
+						float f = (plane - startDot) / dirDot;
+						((sGridVec3*) p_hit)->FUN_004f88c0(f, (sGridVec3*) p_dir);
+						*p_t = f / *p_t;
+						return 1;
+					}
+				}
+			}
+		}
+	}
+
+	return 0;
+}
 
 // FUNCTION: LEGORACERS2 0x4f88c0
 sGridVec3& sGridVec3::FUN_004f88c0(float p_scale, const sGridVec3* p_other)

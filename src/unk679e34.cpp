@@ -2,6 +2,7 @@
 
 #include "collisiongrid.h"
 #include "mobilebody.h"
+#include "collisionworld.h"
 
 // Reverses a contact: the contact point moves along the normal by the penetration depth, both
 // normals are negated, the two bodies are swapped, and the offset between the bodies' positions
@@ -38,6 +39,27 @@ void sContact::FUN_004b96f0(const sVec3* p_offset, cMobileBody* p_a, cMobileBody
 	m_unk0x00.m_x = offset.m_x + m_unk0x00.m_x;
 	m_unk0x00.m_y = offset.m_y + m_unk0x00.m_y;
 	m_unk0x00.m_z = offset.m_z + m_unk0x00.m_z;
+}
+
+// Creates the three singletons the first time one of them is needed.
+// FUNCTION: LEGORACERS2 0x4b95e0
+void FUN_004b95e0()
+{
+	if (!g_unk0x679e34) {
+		g_unk0x679e34 = new cUnk0x535fa0;
+	}
+
+	if (!g_unk0x679e38) {
+		sVec3 centre;
+		centre.m_x = 0.0f;
+		centre.m_y = 0.0f;
+		centre.m_z = 0.0f;
+		g_unk0x679e38 = new cUnk0x679e38(0x20, &centre, 725.0f, 15000, 0x100, 0x80);
+	}
+
+	if (!g_unk0x679e30) {
+		g_unk0x679e30 = new cContactBuffer;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b97f0
