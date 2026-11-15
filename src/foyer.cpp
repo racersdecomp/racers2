@@ -5,6 +5,10 @@
 #include "cutscene.h"
 #include "startlights.h"
 #include "gameview.h" // cUnk0x5544a0
+#include "aisupervisor.h" // cAIObject
+#include "unk554470.h"
+#include "inputstate.h"
+#include "screenprinter.h"
 
 inline void cUnk0x55447c::FUN_inline_SetMode(int p_mode, float p_time)
 {
@@ -15,6 +19,8 @@ inline void cUnk0x55447c::FUN_inline_SetMode(int p_mode, float p_time)
 
 #include <stdio.h>
 #include <string.h>
+
+inline unsigned int cUnk0x42b330::FUN_0042b330() { return ((cInputState*) this)->FUN_0042b330(); }
 
 // The foyer target is the cutscene target (cutscene.h), which forwards to the AI object.
 inline void cFoyerTarget::FUN_004496a0(int p_a) { ((cCutsceneTarget*) this)->FUN_004496a0(p_a); }
@@ -191,10 +197,223 @@ void cUnk0x55447c::FUN_0043a460(cFoyerStartPos* p_pos)
 	}
 }
 
-// 0x43a480 (1402 bytes) is the state machine, slot 6 of the vtable.
-// STUB: LEGORACERS2 0x43a480
+// FUNCTION: LEGORACERS2 0x43a480
 int cUnk0x55447c::VTable0x18(float p_time)
 {
+	cAIObject* target = (cAIObject*) m_unk0x64;
+
+	switch (m_state) {
+	case 0: {
+		m_unk0x60 = -1;
+		int slot;
+		if (g_unk0x53e3c0->m_unk0x04 == 0 || m_unk0xe4 != 0) {
+			slot = 8;
+		}
+		else {
+			slot = g_unk0x554484->m_unk0x1df0;
+		}
+
+		cFoyerStartPos* start = m_startPos[slot];
+		target->VTable0x5c(&start->m_pos, 1);
+		target->VTable0x60(&start->m_rot, 1);
+		g_unk0x554480->FUN_00433050((cHudCar*) m_unk0x64);
+		FUN_0043ac30(1);
+		m_unk0x150 = 0;
+		int scene = g_unk0x554484->FUN_00411a30(g_unk0x53e3c0->m_unk0x0c);
+		m_unk0x154 = scene;
+		if (scene != -1) {
+			const char* name;
+			if (scene == 0xc) {
+				name = "foyer_intro";
+			}
+			else if (scene == 0xd) {
+				name = "world_completed";
+			}
+			else {
+				name = g_progressScriptNames[scene].m_name;
+			}
+
+			m_unk0x150 = (cCutscene*) FUN_0047f990(name);
+			if (m_unk0x150) {
+				m_unk0x150->FUN_0047fa00((cCutsceneTarget*) m_unk0x64, 1);
+				m_state = 2;
+				FUN_0043ac30(0);
+			}
+			else {
+				m_unk0x154 = -1;
+			}
+		}
+
+		if (m_unk0x150 == 0) {
+			m_state = 1;
+		}
+
+		FUN_004af2f0(1)->VTable0x2c(0);
+		g_unk0x5543f8.FUN_0040a290(2, 1);
+		g_unk0x549e80->VTable0x00(1);
+		FUN_0043b070();
+		if (g_unk0x53e3c0->m_unk0x0c == 0) {
+			FUN_0043b1f0(g_unk0x554484->m_unk0x1de4);
+		}
+
+		static cFrameTimer s_timer;
+		s_timer.FUN_004a3810(0);
+		return 1;
+	}
+	case 1: {
+		int spot = -1;
+		for (int i = 0; i < 13; i++) {
+			if (m_hotSpots[i]) {
+				if (m_hotSpots[i]->FUN_0043c330(target->VTable0x54())) {
+					spot = m_hotSpots[i]->m_index;
+					break;
+				}
+			}
+		}
+
+		if (m_unk0x60 != spot) {
+			switch (spot) {
+			case 0:
+			case 1:
+			case 2:
+			case 3:
+			case 4: {
+				sRaceBits bits = g_unk0x554484->m_raceBits;
+				if (bits.FUN_0040b0f0(g_unk0x53e3c0->m_unk0x0c, spot + 1) || g_unk0x53e3c0->m_unk0x04 == 0) {
+					FUN_0043aaf0(spot + 1);
+					m_unk0x60 = spot;
+					return 1;
+				}
+				break;
+			}
+			case 5:
+			case 6:
+			case 7:
+				break;
+			case 8: {
+				int index = g_unk0x554484->FUN_00411cb0(0);
+				cCutscene* scene = ((cCutscene**) ((char*) this + 0xd0))[index];
+				if (scene) {
+					scene->FUN_0047fa00((cCutsceneTarget*) m_unk0x64, 1);
+					m_unk0x154 = index;
+					m_unk0x150 = scene;
+					m_state = 2;
+					FUN_0043ac30(0);
+					m_unk0x60 = spot;
+					return 1;
+				}
+				break;
+			}
+			default:
+				g_unk0x55dfd4->FUN_0045f930(0);
+			}
+		}
+
+		m_unk0x60 = spot;
+		return 1;
+	}
+	case 2: {
+		if (m_unk0x150->FUN_004801c0()) {
+			break;
+		}
+
+		cCutscene* scene = m_unk0x150;
+		m_unk0x150 = 0;
+		switch (m_unk0x154) {
+		case 3:
+		case 4:
+		case 5:
+		case 6:
+			FUN_0043aaf0(m_unk0x154 - 2);
+			break;
+		case 7:
+		case 8: {
+			int result = scene->m_unk0xa3c;
+			if (result == 2) {
+				FUN_0043aac0(m_unk0x60 - 8);
+			}
+			else if (result == 3) {
+				g_unk0x554484->FUN_00411e50();
+				m_state = 1;
+			}
+			else {
+				FUN_0043ac30(1);
+				m_state = 1;
+			}
+			break;
+		}
+		case 9:
+		case 10:
+		case 11:
+			g_unk0x554484->FUN_00411e50();
+			m_state = 1;
+			break;
+		default:
+			m_state = 1;
+			FUN_0043ac30(1);
+			if (g_unk0x53e3c0->m_unk0x0c == 0) {
+				FUN_0043b1f0(m_unk0x154 + 1);
+			}
+		}
+
+		if (m_unk0x150 == 0) {
+			m_unk0x154 = -1;
+			return 1;
+		}
+		break;
+	}
+	case 3:
+		if (*(int*) g_unk0x5544a0->m_unk0x58 == 0) {
+			m_state = m_nextState;
+			m_nextState = 9;
+			return 1;
+		}
+		break;
+	case 4:
+		FUN_0043aa60();
+		g_unk0x53e3c0->m_unk0x08 = 6;
+		FUN_inline_Unk554470()->FUN_00428650();
+		g_unk0x554450 = 2;
+		g_unk0x554458 = g_unk0x53e3c0->m_unk0x0c;
+		g_unk0x554454 = 0;
+		return 1;
+	case 5:
+		FUN_0043aa60();
+		g_unk0x554484->FUN_00411db0(m_unk0xe0);
+		m_unk0xe0 = -1;
+		return 1;
+	case 6:
+		FUN_0043aa60();
+		g_unk0x53e3c0->m_unk0x08 = 4;
+		FUN_inline_Unk554470()->FUN_00428650();
+		g_unk0x554450 = 2;
+		g_unk0x554458 = g_unk0x53e3c0->m_unk0x0c;
+		g_unk0x554454 = 0;
+		return 1;
+	case 7: {
+		unsigned int buttons = FUN_inline_Unk554470()->m_unk0x78->FUN_0042b330();
+		m_unk0x158 = m_unk0x158 - p_time;
+		if (m_unk0x158 < 0.0f || (buttons & 0x202) != 0) {
+			g_unk0x554490->FUN_00460070();
+			FUN_0043aba0(0);
+			m_state = 1;
+			return 1;
+		}
+		break;
+	}
+	case 8:
+		FUN_0043aa60();
+		if (m_unk0xe4 == 0 && m_unk0xe8 == 0) {
+			g_unk0x554450 = 2;
+			g_unk0x554454 = 0;
+			return 1;
+		}
+
+		g_unk0x554458 = g_unk0x53e3c0->m_unk0x0c;
+		g_unk0x554450 = 2;
+		g_unk0x554454 = 0;
+	}
+
 	return 1;
 }
 
