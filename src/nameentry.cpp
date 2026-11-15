@@ -51,6 +51,23 @@ sVec2 g_unk0x5619e0(0.25f, 1.0f / 24.0f); // size of the first button
 // GLOBAL: LEGORACERS2 0x5619f8
 sVec2 g_unk0x5619f8(1.0f / 16.0f, 1.0f / 12.0f); // size of the other two
 
+// Sprite description without constructors (layout of sOverlaySpriteDesc): the original builds it
+// field by field.
+struct sKeySpriteDesc {
+	sPoint2 m_rect[2];     // 0x00
+	sPoint2 m_clip[2];     // 0x10
+	float m_tileW;         // 0x20
+	float m_tileH;         // 0x24
+	unsigned int m_color;  // 0x28
+	int m_texture;         // 0x2c
+	sPoint2 m_uv[2];       // 0x30
+	int m_unk0x40;         // 0x40
+	int m_unk0x44;         // 0x44
+	int m_mode;            // 0x48
+	int m_viewport;        // 0x4c
+	int m_layer;           // 0x50
+};
+
 // FUNCTION: LEGORACERS2 0x4243b0
 cNameEntry::cNameEntry()
     : cMenuItem(-1), m_mouseX(-1.0f), m_mouseY(-1.0f), m_hoverRow(-1), m_hoverCol(-1), m_lastKey(-1)
@@ -77,7 +94,11 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 	m_id = p_id;
 	m_wrap = p_wrap;
 
-	sOverlayTextDesc desc;
+	sMenuTextDesc desc;
+	desc.m_clip[0].m_x = 0.0f;
+	desc.m_clip[0].m_y = 0.0f;
+	desc.m_clip[1].m_x = 1.0f;
+	desc.m_clip[1].m_y = 1.0f;
 	desc.m_font = m_font;
 	desc.m_color = 0xffffffff;
 	desc.m_flags = 0;
@@ -88,12 +109,12 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 
 	int i;
 	for (i = 0; i < 8; i++) {
-		m_nameText[i] = g_overlayManager.FUN_004b3470(&desc, -1);
-		m_cursorText[i] = g_overlayManager.FUN_004b3470(&desc, -1);
+		m_nameText[i] = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
+		m_cursorText[i] = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
 	}
 	for (i = 0; i < 5; i++) {
 		for (int j = 0; j < 10; j++) {
-			m_keys[i][j] = g_overlayManager.FUN_004b3470(&desc, -1);
+			m_keys[i][j] = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
 		}
 	}
 
@@ -171,9 +192,22 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 
 		sUnk0x554488* table = g_unk0x554488;
 		for (i = 0; i < 3; i++) {
-			sMenuSpriteDesc spriteDesc;
+			sKeySpriteDesc spriteDesc;
+			spriteDesc.m_rect[0].m_x = 0.0f;
+			spriteDesc.m_rect[0].m_y = 0.0f;
+			spriteDesc.m_rect[1].m_x = 0.0f;
+			spriteDesc.m_rect[1].m_y = 0.0f;
+			spriteDesc.m_clip[0].m_x = 0.0f;
+			spriteDesc.m_clip[0].m_y = 0.0f;
+			spriteDesc.m_clip[1].m_x = 1.0f;
+			spriteDesc.m_clip[1].m_y = 1.0f;
+			spriteDesc.m_color = 0xffffffff;
+			spriteDesc.m_texture = 0;
+			spriteDesc.m_unk0x40 = 0;
 			spriteDesc.m_unk0x44 = 7;
 			spriteDesc.m_mode = 1;
+			spriteDesc.m_viewport = 0;
+			spriteDesc.m_layer = 0;
 			sOverlaySprite* sprite = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &spriteDesc);
 			m_sprites[i] = sprite;
 			*(sSpriteTexEntry*) &sprite->m_desc.m_texture = table->m_entries[0xaf + i];
