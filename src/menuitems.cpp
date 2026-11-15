@@ -762,9 +762,9 @@ int cMenuSlider::FUN_0041abf0(float p_value, float* p_out)
 {
 	float v = 0.0f;
 	int i = 0;
+	float* out = p_out;
 	int best = 0;
 	float& bestDist = *(float*) &p_out;
-	float* out = p_out;
 	bestDist = 1000.0f;
 	*out = 0.0f;
 	do {
@@ -922,10 +922,10 @@ void cMenuToggle::VTable0x00()
 	if (min.m_y < m_boundsMin.m_y) {
 		m_boundsMin.m_y = min.m_y;
 	}
-	if (m_boundsMax.m_x < max.m_x) {
+	if (max.m_x > m_boundsMax.m_x) {
 		m_boundsMax.m_x = max.m_x;
 	}
-	if (m_boundsMax.m_y < max.m_y) {
+	if (max.m_y > m_boundsMax.m_y) {
 		m_boundsMax.m_y = max.m_y;
 	}
 }

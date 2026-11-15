@@ -1099,8 +1099,9 @@ float cControlConfig::FUN_00416780()
 			text->FUN_004b3d00("1", 1);
 		}
 
-		if (text->m_width > width) {
-			width = text->m_width;
+		float w = text->m_width;
+		if (w > width) {
+			width = w;
 		}
 	}
 
