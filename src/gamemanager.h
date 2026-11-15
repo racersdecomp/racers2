@@ -214,7 +214,8 @@ class cEffectsManager;
 class cSecondaryFXManager;
 class cAttractMode;
 class cLocalisation;
-class cGmObj0x7c;
+struct sUnk0x554474;
+typedef sUnk0x554474 cGmObj0x7c; // the Race Manager (racemanager.h)
 class cGmObj0x80;
 class cUnk0x55447c;
 class cPickupManager;

@@ -68,10 +68,7 @@ public:
 	// 0x43c060: draws one shard: temporarily installs the brick's own instance (m_inst) as m_unk0x48,
 	// places it at p_pos with rotation p_rot and the model p_model, and queues the model.
 	void FUN_0043c060(const sVec3* p_pos, const sQuat* p_rot, cModel* p_model);
-	// 0x439b50 (in the neighbouring cBonusVortex unit, a cObject-level helper that clears or sets the
-	// render/active flag bits 1, 2, 3 (and 0x2000000 when re-enabling)). Called with 0 to hide the brick
-	// and with 1 to show it... see stubs_u11.cpp for the implementation used until that unit lands.
-	void FUN_00439b50(int p_param);
+	// FUN_00439b50 (a cObject member, bonusvortex.cpp) sets or clears the render/active flag bits.
 
 	int m_state;                 // 0xb4
 	float m_fade;                // 0xb8 1 = fully shown
