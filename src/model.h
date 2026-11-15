@@ -736,7 +736,7 @@ public:
 	void FUN_004c6980(cUnk0x48* p_inst);                              // draw the shadow volume, shadow unit
 	void FUN_004c6e80(cFile* p_file, int p_tag, unsigned int p_size); // "SHA0" chunk, shadow unit
 
-	int m_magic;                 // 0x00 "MDL2"
+	unsigned int m_magic;                // 0x00 "MDL2"
 	int m_unk0x04;               // 0x04
 	float m_radius;              // 0x08
 	sModelGroup* m_groups;       // 0x0c

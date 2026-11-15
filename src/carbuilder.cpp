@@ -330,7 +330,7 @@ int cCarBuilder::FUN_00401830(int p_brick, int p_rot)
 	if (m_numBricks < 1) {
 		return 0;
 	}
-	while (bricks[i]->m_state & 0x10) {
+	while ((*bricks)->m_state & 0x10) {
 		i++;
 		bricks++;
 		if (i >= m_numBricks) {

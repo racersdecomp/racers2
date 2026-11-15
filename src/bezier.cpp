@@ -33,7 +33,7 @@ void FUN_0050d890(const sVec3* p_points, int p_count, float p_t, sVec3* p_out)
 	int i;
 	for (i = 0; i < degree + 1; i++) {
 		float coef = FUN_0050d860(degree) / FUN_0050d860(i) / FUN_0050d860(degree - i);
-		float w = coef * pow(p_t, i) * pow(1.0f - p_t, degree - i);
+		float w = coef * (float) pow(p_t, i) * (float) pow(1.0f - p_t, degree - i);
 		p_out->m_x = w * p_points[i].m_x + p_out->m_x;
 		p_out->m_y = w * p_points[i].m_y + p_out->m_y;
 		p_out->m_z = w * p_points[i].m_z + p_out->m_z;

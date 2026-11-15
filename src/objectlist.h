@@ -66,7 +66,7 @@ public:
 	virtual void VTable0x3c(const sName24* p_event, void* p_data) {} // event notification (0x4038e0): data is the sender or a value
 	virtual int VTable0x40() { return 0; }
 	virtual int VTable0x44(int, int) { return 0; }
-	virtual void VTable0x48(int) {}
+	virtual void VTable0x48(int p_a); // 0x4a30e0: add the model's bounding sphere to an occlusion map (objectlist.cpp)
 	virtual void VTable0x4c(int) {}
 
 	void FUN_004a3040(cObject* p_parent, int p_flag);

@@ -133,7 +133,7 @@ public:
 };
 
 typedef void (__cdecl* tAppPrint)(cApp* p_app, const char* p_format, ...);
-#define APP_PRINT ((tAppPrint) (*(void***) FUN_0049a760())[0x10 / 4])
+#define APP_PRINT(app) ((tAppPrint) (*(void***) (app))[0x10 / 4])
 
 // GLOBAL: LEGORACERS2 0x67bafc
 cUnk0x67bafc* g_unk0x67bafc;
@@ -1046,7 +1046,7 @@ void cUnk0x67bafc::FUN_004d48e0(int p_level, int p_x, int p_y)
 void cUnk0x67bafc::FUN_004d4a50(cTerrain2* p_terrain)
 {
 	cApp* app = FUN_0049a760();
-	APP_PRINT(app, "Generating occlusion information, please wait ...");
+	APP_PRINT(app)(app, "Generating occlusion information, please wait ...");
 	float start = (float) (int) FUN_004b2960()->VTable0x08();
 
 	m_vbB = FUN_inline_NewVertexBuffer(1, 0x1000);
@@ -1079,12 +1079,12 @@ void cUnk0x67bafc::FUN_004d4a50(cTerrain2* p_terrain)
 					float minutes = ((float) (int) FUN_004b2960()->VTable0x08() - start) * 1.6666667e-05f;
 					if (minutes <= 5.0f || progress <= 0.0f) {
 						cApp* printer = FUN_0049a760();
-						APP_PRINT(printer, "Generating occlusion information, %0.1f%% complete", progress * 100.0);
+						APP_PRINT(printer)(printer, "Generating occlusion information, %0.1f%% complete", progress * 100.0);
 					}
 					else {
 						minutes = (1.0f / progress) * minutes;
 						cApp* printer = FUN_0049a760();
-						APP_PRINT(printer, "Generating occlusion information, %0.1f%% complete, %0.0f minutes left",
+						APP_PRINT(printer)(printer, "Generating occlusion information, %0.1f%% complete, %0.0f minutes left",
 							progress * 100.0, minutes - minutes * progress);
 					}
 					width = m_width;
@@ -1448,21 +1448,55 @@ int cUnk0x67bafc::FUN_004d5720(int p_quad, float* p_point)
 	float* v2 = (float*) (vb->m_stride * (base + 2) + vb->m_data + vb->m_posOffset);
 	float* v3 = (float*) (vb->m_stride * (base + 3) + vb->m_data + vb->m_posOffset);
 
-	float bx = v0[0];
-	float by = v0[1];
-	float bz = v0[2];
-	if (0.0f <= ((v1[2] - bz) * (v2[1] - by) - (v1[1] - by) * (v2[2] - bz)) * (p_point[0] - bx) +
-				((v2[2] - bz) * (v1[0] - bx) - (v1[2] - bz) * (v2[0] - bx)) * (p_point[1] - by) +
-				((v1[1] - by) * (v2[0] - bx) - (v2[1] - by) * (v1[0] - bx)) * (p_point[2] - bz)) {
-		return 0;
+	{
+		sVec3 origin;
+		origin.m_x = v0[0];
+		origin.m_y = v0[1];
+		origin.m_z = v0[2];
+		sVec3 a;
+		a.m_x = v1[0] - origin.m_x;
+		a.m_y = v1[1] - origin.m_y;
+		a.m_z = v1[2] - origin.m_z;
+		sVec3 b;
+		b.m_x = v2[0] - origin.m_x;
+		b.m_y = v2[1] - origin.m_y;
+		b.m_z = v2[2] - origin.m_z;
+		sVec3 d;
+		d.m_x = p_point[0] - origin.m_x;
+		d.m_y = p_point[1] - origin.m_y;
+		d.m_z = p_point[2] - origin.m_z;
+		sVec3 n;
+		n.m_z = a.m_y * b.m_x - b.m_y * a.m_x;
+		n.m_x = a.m_z * b.m_y - a.m_y * b.m_z;
+		n.m_y = b.m_z * a.m_x - a.m_z * b.m_x;
+		if (0.0f <= n.m_z * d.m_z + n.m_y * d.m_y + n.m_x * d.m_x) {
+			return 0;
+		}
 	}
-	bx = v1[0];
-	by = v1[1];
-	bz = v1[2];
-	if (0.0f <= ((v3[2] - bz) * (v0[1] - by) - (v3[1] - by) * (v0[2] - bz)) * (p_point[0] - bx) +
-				((v0[2] - bz) * (v3[0] - bx) - (v3[2] - bz) * (v0[0] - bx)) * (p_point[1] - by) +
-				((v3[1] - by) * (v0[0] - bx) - (v0[1] - by) * (v3[0] - bx)) * (p_point[2] - bz)) {
-		return 0;
+	{
+		sVec3 origin;
+		origin.m_x = v1[0];
+		origin.m_y = v1[1];
+		origin.m_z = v1[2];
+		sVec3 a;
+		a.m_x = v3[0] - origin.m_x;
+		a.m_y = v3[1] - origin.m_y;
+		a.m_z = v3[2] - origin.m_z;
+		sVec3 b;
+		b.m_x = v0[0] - origin.m_x;
+		b.m_y = v0[1] - origin.m_y;
+		b.m_z = v0[2] - origin.m_z;
+		sVec3 d;
+		d.m_x = p_point[0] - origin.m_x;
+		d.m_y = p_point[1] - origin.m_y;
+		d.m_z = p_point[2] - origin.m_z;
+		sVec3 n;
+		n.m_z = a.m_y * b.m_x - b.m_y * a.m_x;
+		n.m_x = a.m_z * b.m_y - a.m_y * b.m_z;
+		n.m_y = b.m_z * a.m_x - a.m_z * b.m_x;
+		if (0.0f <= n.m_z * d.m_z + n.m_y * d.m_y + n.m_x * d.m_x) {
+			return 0;
+		}
 	}
 
 	sVec3 origin;

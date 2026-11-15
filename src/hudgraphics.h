@@ -53,7 +53,7 @@ public:
 	void FUN_00437380();                // load the cursors
 	void FUN_00437400();                // release them
 	void FUN_00437430(int p_world);     // load the loading screen for a world
-	void FUN_00437770();                // release it
+	void FUN_00437770(int p_unused);              // release it
 
 	unsigned int m_flags; // 0x00
 	sHudSprite m_s[280];  // 0x04

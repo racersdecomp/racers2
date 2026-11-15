@@ -144,7 +144,7 @@ public:
 // 15 of the cMobileBody vtable 0x533590 (the vtable of this class is not wired to it).
 class cBloodhoundBody : public cMobileBody {
 public:
-	void FUN_00483460(sContact* p_contact);
+	void FUN_00483460(sContact* p_contact, int p_unused);
 };
 
 #endif // BLOODHOUND_H

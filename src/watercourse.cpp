@@ -461,7 +461,7 @@ void cWaterCourse::FUN_004aa790()
 	}
 
 	sWaterCourseRenderSub* sub = (sWaterCourseRenderSub*) g_renderer->m_unk0x7c;
-	g_renderer->m_unk0x7c->VTable0x00(5, (cUnk0x48*) this, 0, (sub->m_unk0x1c - 2) << sub->m_unk0x14);
+	g_renderer->m_unk0x7c->VTable0x00(5, 0, (sModelMesh*) this, (sub->m_unk0x1c - 2) << sub->m_unk0x14);
 }
 
 // FUNCTION: LEGORACERS2 0x501270

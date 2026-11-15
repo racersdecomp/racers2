@@ -725,7 +725,7 @@ void cWaterFall::FUN_004cf900()
 					vx = vx * scale;
 					vy = vy * scale;
 					float vz = (a->m_dir.m_z * 0.15f + ((random - 1.0f) * 0.05f - 0.025f)) * scale;
-					node->m_unk0x20 = sUnk0x67a318Tex(m_texDrop, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
+					node->m_unk0x20 = sUnk0x67a318Tex(m_texDrop, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 					node->m_unk0x10.m_x = px;
 					node->m_unk0x10.m_y = py;
 					node->m_unk0x10.m_z = pz;
@@ -1055,7 +1055,7 @@ int cSteamPoint::VTable0x18(float p_time)
 					node->m_unk0x38 = size;
 					node->m_unk0x3c = size;
 					int spin = FUN_inline_FloatToInt(m_desc.m_unk0x70 * *(float*) &node->m_unk0x4c * (256.0f / (g_pi + g_pi)));
-					*(float*) &node->m_unk0x40 = (float) (spin & 0xff);
+					node->m_unk0x40 = spin & 0xff;
 					node->m_unk0x10.m_y = *(float*) &node->m_unk0x54 + node->m_unk0x10.m_y;
 				}
 				else {

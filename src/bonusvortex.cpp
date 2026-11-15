@@ -327,7 +327,7 @@ int cBonusVortex::VTable0x34(sContact* p_contact)
 			other = p_contact->m_shapeB->m_owner;
 		}
 
-		other->VTable0x3c(&g_hitAGoldenBrick, this);
+		other->VTable0x3c(&g_hitABonusVortex, this);
 	}
 
 	return 1;

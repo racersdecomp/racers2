@@ -1641,7 +1641,7 @@ void cGmObj0x90::FUN_00437430(int p_world)
 
 
 // FUNCTION: LEGORACERS2 0x437770
-void cGmObj0x90::FUN_00437770()
+void cGmObj0x90::FUN_00437770(int p_unused)
 {
 	if (m_flags & 0x200) {
 		m_flags &= 0xfffffdff;

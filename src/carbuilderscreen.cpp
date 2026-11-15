@@ -1347,7 +1347,7 @@ void cCarBuilderScreen::FUN_00468f40()
 }
 
 // FUNCTION: LEGORACERS2 0x469450
-void FUN_00469450(int p_a, sCarBuilderItemDesc* p_desc)
+void __stdcall FUN_00469450(int p_a, sCarBuilderItemDesc* p_desc)
 {
 	p_desc->m_type = p_a;
 	p_desc->m_unk0x04 = 9;
@@ -1365,7 +1365,7 @@ void FUN_00469450(int p_a, sCarBuilderItemDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4694b0
-void FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemDesc* p_desc)
+void __stdcall FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemDesc* p_desc)
 {
 	if (p_b > 0x25) {
 		p_b = 0x25;
@@ -1386,7 +1386,7 @@ void FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x469530
-void FUN_00469530(int p_a, int p_b, sCarBuilderItemDesc* p_desc)
+void __stdcall FUN_00469530(int p_a, int p_b, sCarBuilderItemDesc* p_desc)
 {
 	p_desc->m_id = p_a;
 	p_desc->m_unk0x0c = 0;

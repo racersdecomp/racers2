@@ -159,9 +159,9 @@ public:
 };
 
 // Free helpers that fill a menu item description.
-void FUN_00469450(int p_a, sCarBuilderItemDesc* p_desc);
-void FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemDesc* p_desc);
-void FUN_00469530(int p_a, int p_b, sCarBuilderItemDesc* p_desc);
+void __stdcall FUN_00469450(int p_a, sCarBuilderItemDesc* p_desc);
+void __stdcall FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemDesc* p_desc);
+void __stdcall FUN_00469530(int p_a, int p_b, sCarBuilderItemDesc* p_desc);
 int FUN_004059a0(const char* p_a, const char* p_b);
 
 #endif // CARBUILDERSCREEN_H
