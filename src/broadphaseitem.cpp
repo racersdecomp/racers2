@@ -96,17 +96,13 @@ void sCollisionEntry::FUN_004fb710()
 void sCollisionEntry::FUN_004fb740(int* p_flag)
 {
 	if (m_index != -1) {
-		if ((*p_flag == 0) == (m_type == 0)) {
-			m_type = *p_flag;
-		} else {
+		if ((*p_flag == 0) ^ (m_type == 0)) {
 			FUN_004fb690();
 			m_type = *p_flag;
 			FUN_004fb710();
-			m_type = *p_flag;
 		}
-	} else {
-		m_type = *p_flag;
 	}
+	m_type = *p_flag;
 }
 
 // FUNCTION: LEGORACERS2 0x4fb7a0
