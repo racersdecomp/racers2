@@ -340,18 +340,25 @@ class Model:
         # the original linker folded identical small bodies; calls to any of them are the same call
         bodies = {}
         self.fold = {}
+        groups = defaultdict(list)
         for a in self.ostarts:
             n = self.ofuncs[a]
             if 0 < n <= 0x300 and self.orig.in_text(a):
                 b = self.orig.read(a, n)
+                # same size and same bytes except the rel32 operands of E8 / E9: candidates for folding
+                groups[(n, re.sub(rb"[\xe8\xe9]....", b"\xe8", b, flags=re.S))].append((a, b))
+        for (n, _), cand in groups.items():
+            if len(cand) < 2:
+                continue
+            for a, b in cand:
                 if n > 64 or bytes([0xE8]) in b or bytes([0xE9]) in b:
                     # relative calls/jumps: identical bodies with the same absolute targets
                     canon = []
-                    for ia, i in sorted(descend(self.orig, a, a, a + n).items()):
-                        if i.kind in ("call", "jmp") and i.target is not None and not a <= i.target < a + n:
-                            canon.append((i.mn, i.target))
+                    for ci in _CS.disasm(b, a):
+                        if ci.mnemonic in ("call", "jmp") and ci.operands and ci.operands[0].type == cx.X86_OP_IMM                                 and not a <= u32(ci.operands[0].imm) < a + n:
+                            canon.append((ci.mnemonic, u32(ci.operands[0].imm)))
                         else:
-                            canon.append(i.raw)
+                            canon.append(bytes(ci.bytes))
                     b = repr(canon).encode()
                 if b in bodies:
                     self.fold[a] = bodies[b]
@@ -537,6 +544,18 @@ class Model:
         return res
 
     RUN_MAX_BYTES = 0x500
+
+    def member_info(self, a):
+        """(code bytes, [(offset, Ins)] of the call / icall sites) of a for-real helper, decoded once."""
+        key = ("member", a)
+        r = self.retn_cache.get(key)
+        if r is None:
+            size = self.ofuncs[a]
+            code = self.orig.read(a, size)
+            sites = [(ia - a, i) for ia, i in sorted(descend(self.orig, a, a, a + size).items())
+                     if i.kind in ("call", "icall")]
+            r = self.retn_cache[key] = (code, sites)
+        return r
 
     def runnable(self, addr):
         """closure (list of original addresses, addr first) of small original functions that can run for
@@ -1257,6 +1276,8 @@ class Run:
         uc.hook_add(UC_HOOK_MEM_WRITE, self._on_write)
         uc.hook_add(UC_HOOK_INTR, self._on_intr)
         uc.hook_add(UC_HOOK_MEM_READ, self._on_read, begin=m.orig.base, end=m.orig.data_lo - 1)
+        if s.name == "ours" and m.dshift:
+            uc.hook_add(UC_HOOK_MEM_READ, self._on_win_read, begin=m.sh_lo, end=m.sh_hi - 1)
         uc.hook_add(UC_HOOK_BLOCK, self._on_block, begin=s.lo, end=s.hi - 1)
         if self.sniff:
             uc.hook_add(UC_HOOK_CODE, self._on_sniff, begin=s.lo, end=s.hi - 1)
@@ -1269,7 +1290,7 @@ class Run:
             return True
         if m.orig.base <= p < m.orig.base + m.orig.size or m.ours.base <= p < m.ours.base + m.ours.size:
             return True
-        if m.dshift and m.sh_lo - PAGE <= p < m.sh_hi:
+        if self.s.name == "ours" and m.dshift and m.sh_lo - PAGE <= p < m.sh_hi:
             return True
         return False
 
@@ -1369,6 +1390,14 @@ class Run:
         if self.s.lo <= pc < self.s.hi:
             self.wild = address
 
+    def _on_win_read(self, uc, access, address, size, value, user):
+        """a load through a register from our moved .rdata/.data (see _on_write)."""
+        if self.garbage is None:
+            pc = uc.reg_read(R.UC_X86_REG_EIP)
+            ins = self.s.ins.get(pc) if self.s.lo <= pc < self.s.hi else None
+            if ins is not None and not ins.absv:
+                self.garbage, self.garb_ev, self.garb_w = "wild load from our moved data", len(self.events), len(self.wranges)
+
     def _on_write(self, uc, access, address, size, value, user):
         if STACK_LO <= address < STACK_HI or TEB <= address < TEB + PAGE or THUNK <= address < THUNK + PAGE:
             return
@@ -1380,6 +1409,13 @@ class Run:
             self.selfmod = True
         elif inside and self.wild is None and self._is_wild(address):
             self.wild = address     # a random pointer into the image range
+        if inside and self.garbage is None and self.s.name == "ours" and self.m.shifted(address):
+            # a store through a register into our moved .rdata/.data: unless the instruction names a global
+            # itself this is a wild pointer that happens to land in the window (the original's side sees
+            # plain memory there, ours would alias a paired global when translated back)
+            ins = self.s.ins.get(pc)
+            if ins is not None and not ins.absv:
+                self.garbage, self.garb_ev, self.garb_w = "wild store into our moved data", len(self.events), len(self.wranges)
         self.wranges.append((address, size))
 
     # calls ----------------------------------------------------------------------------------
@@ -1441,14 +1477,11 @@ class Run:
 
     def _closure_sites(self, a, base):
         """register the call sites inside a for-real callee (original body at `a`, running from `base`)."""
-        size = self.m.ofuncs[a]
-        code = self.m.orig.read(a, size)
-        for ia, i in descend(self.m.orig, a, a, a + size).items():
-            if i.kind in ("call", "icall") and (base + (ia - a)) not in self.extra:
-                ni = decode_at(self.m.orig, ia, code, a)
-                ni.addr = base + (ia - a)
-                self.extra[base + (ia - a)] = ni
-                self.uc.hook_add(UC_HOOK_CODE, self._on_site, begin=base + (ia - a), end=base + (ia - a))
+        code, sites = self.m.member_info(a)
+        for off, i in sites:
+            if i.kind == "icall" and (base + off) not in self.extra:
+                self.extra[base + off] = i
+                self.uc.hook_add(UC_HOOK_CODE, self._on_site, begin=base + off, end=base + off)
 
     def _run_trivial(self, address, ins, o):
         """execute the ORIGINAL body of a small callee (and the small functions it calls) on both sides:
@@ -1471,21 +1504,17 @@ class Run:
             if a in self.triv_done:
                 continue
             self.triv_done.add(a)
-            size = self.m.ofuncs[a]
-            code = bytearray(self.m.orig.read(a, size))
+            codeb, sites = self.m.member_info(a)
+            code = bytearray(codeb)
             at = self.triv_at[a]
-            for ia, i in descend(self.m.orig, a, a, a + size).items():
+            for off, i in sites:
                 if i.kind == "call":
                     t = self.m.fold.get(i.target, i.target)
                     new_t = self.triv_at.get(t)
                     if new_t is not None and i.size == 5:
-                        code[ia - a + 1:ia - a + 5] = struct.pack("<i", new_t - (at + (ia - a) + 5))
+                        code[off + 1:off + 5] = struct.pack("<i", new_t - (at + off + 5))
             uc.mem_write(at, bytes(code))
-            for ia, i in descend(self.m.orig, a, a, a + size).items():
-                if i.kind == "icall":
-                    ni = decode_at(self.m.orig, ia, code, a)
-                    self.extra[at + (ia - a)] = ni
-                    uc.hook_add(UC_HOOK_CODE, self._on_site, begin=at + (ia - a), end=at + (ia - a))
+            self._closure_sites(a, at)
         esp = uc.reg_read(R.UC_X86_REG_ESP) - 4
         uc.mem_write(esp, struct.pack("<I", address + ins.size))
         uc.reg_write(R.UC_X86_REG_ESP, esp)
@@ -1967,7 +1996,7 @@ def garbage_taints(ro, rr, what, info):
     Return value, esp, x87, how the run ended: any garbage touch."""
     if what == "write":
         for r in (ro, rr):
-            if r.garbage and r.garb_w is not None and r.wlast.get(info["ad"], -1) >= r.garb_w:
+            if r.garbage and r.garb_w is not None and r.wlast.get(info["ad"], -1) >= r.garb_w - 1:
                 return True
         return False
     if what in ("call", "arg", "ecx"):
