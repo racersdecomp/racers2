@@ -4,6 +4,7 @@
   fixledger.py --land BASE HEAD [--tag w/x] [--json-base F] [--json-head F] [--wt DIR]   append the records of one land
   fixledger.py --backfill [--dry]      walk notes/landq/ledger.md + cached commits (notes/reccmp_cache), add worker-note negatives
   fixledger.py --stats [--readme]      counts by category x outcome, edit shapes per category, thin categories, hold-out
+  fixledger.py --reshape               recompute edit_shapes of all stored records from their hunks
   fixledger.py --holdout [-n 40]       leave-one-out test of --similar-fixes against triage's own rule list
   (lookup: tools/triage.sh --similar-fixes 0xADDR [-k 5], implemented here as similar_main())
 
@@ -45,6 +46,8 @@ FIXES = os.path.join(FDIR, 'fixes.jsonl')
 CACHE = os.path.join(SHARED, 'notes', 'reccmp_cache')
 SCHEMA = 1
 GENERIC_SHAPES = {'replace', 'add-lines', 'remove-lines', 'whitespace', 'comment-only'}
+MAX_EXAMPLE_LINES = 24   # worked examples: at most this many added+removed code lines
+HOLDOUT_MAX_LINES = 8    # hold-out targets: small focused edits with at most 2 non-generic shapes
 MIN_EXAMPLES = 5   # categories with fewer successful examples than this are "too few to say anything"
 
 _triage = None
@@ -178,9 +181,13 @@ def edit_shapes(removed, added):
         sh.append('ternary')
     if cnt(r'\b(if|else)\b', jr) != cnt(r'\b(if|else)\b', ja):
         sh.append('branch-form')
-    if collections.Counter(CMP_RE.findall(jr)) != collections.Counter(CMP_RE.findall(ja)):
+    cmpx = lambda t: CMP_RE.findall(t.replace('->', '.').replace('<<', ' ').replace('>>', ' '))
+    if collections.Counter(cmpx(jr)) != collections.Counter(cmpx(ja)):
         sh.append('compare-form')
-    if collections.Counter(TYPE_RE.findall(jr)) != collections.Counter(TYPE_RE.findall(ja)):
+    tys = lambda L: collections.Counter(t for x in L for t in
+                                        re.findall(r'^(?:const |static |unsigned |signed )*(%s)\b' % TYPE_RE.pattern[3:-3], x) +
+                                        re.findall(r'\((%s)\s*\**\)' % TYPE_RE.pattern[3:-3], x))
+    if tys(r) != tys(a):
         sh.append('type-change')
     if not sh:
         sh.append('add-lines' if not r else 'remove-lines' if not a else 'replace')
@@ -554,6 +561,8 @@ def is_example(r):
     if r.get('kind') != 'fix' or not r.get('triage_before') or not r.get('hunks'):
         return False
     sb, sa = r.get('score_before'), r.get('score_after')
+    if (r.get('lines_added') or 0) + (r.get('lines_removed') or 0) > MAX_EXAMPLE_LINES:
+        return False   # a focused edit is a worked example; a rewrite of the function is not
     return bool(r.get('reached_100')) or (sb is not None and sa is not None and sa - sb >= 0.10)
 
 
@@ -597,7 +606,7 @@ def similar_main(args, entries_json, lines_obj):
             print('\n#%d  %s %s  %s -> %s  [%s]  sim %s%.2f  shapes %s' % (
                 i, r['address'], r['name'][:50], fmt_score(r['score_before']), fmt_score(r['score_after']), r.get('unit') or '?',
                 'dom+' if sc[0] else '', sc[1], ','.join(r['edit_shapes'])))
-            print('    %s: %s' % (r.get('agent') or '?', (r.get('subject') or '')[:110]))
+            print('    land by %s; commit subject (best guess): %s' % (r.get('agent') or '?', (r.get('subject') or '')[:110]))
             for h in r['hunks'][:2]:
                 for ln in h.splitlines()[:24]:
                     print('    | ' + ln)
@@ -609,7 +618,8 @@ def similar_main(args, entries_json, lines_obj):
 def holdout(n=40, seed=7, recs=None):
     recs = recs or load_records()
     pool = [r for r in recs if is_example(r) and r.get('reached_100')]
-    cand = [r for r in pool if set(r['edit_shapes']) - GENERIC_SHAPES]
+    cand = [r for r in pool if set(r['edit_shapes']) - GENERIC_SHAPES and len(set(r['edit_shapes']) - GENERIC_SHAPES) <= 2
+            and (r['lines_added'] or 0) + (r['lines_removed'] or 0) <= HOLDOUT_MAX_LINES]
     random.Random(seed).shuffle(cand)
     sample = cand[:n]
     res = {'n': len(sample), 'pool': len(pool), 'eligible': len(cand)}
@@ -617,7 +627,7 @@ def holdout(n=40, seed=7, recs=None):
              'lenient (hide only the record)': lambda r, s: r is s}
     allex = [r for r in recs if is_example(r)]
     for name, ex in modes.items():
-        hit_sim = hit_base = hit_base_all = hit_rand = hit_sim_dom = 0
+        hit_sim = hit_base = hit_base_all = hit_rand = hit_sim_dom = hit_exact = hit_rand_exact = 0
         rng = random.Random(seed)
         for s in sample:
             want = set(s['edit_shapes']) - GENERIC_SHAPES
@@ -636,19 +646,24 @@ def holdout(n=40, seed=7, recs=None):
                         hit_base += 1
                     else:
                         hit_base_all += 1
+            if any(want == (set(r['edit_shapes']) - GENERIC_SHAPES) for _, r in top):
+                hit_exact += 1
             others = [r for r in allex if not ex(r, s)]
             pick = rng.sample(others, min(5, len(others)))
             if any(want & (set(r['edit_shapes']) - GENERIC_SHAPES) for r in pick):
                 hit_rand += 1
+            if any(want == (set(r['edit_shapes']) - GENERIC_SHAPES) for r in pick):
+                hit_rand_exact += 1
         res[name] = {'similar-fixes top5': hit_sim, 'similar-fixes top5, same dominant only': hit_sim_dom,
                      'triage rule list top5 (via RULE_SHAPES)': hit_base, 'triage rule list all (<=8)': hit_base_all,
-                     'random 5 examples': hit_rand}
+                     'random 5 examples': hit_rand,
+                     'similar-fixes top5, EXACT same shape set': hit_exact, 'random 5 examples, EXACT same shape set': hit_rand_exact}
     return res
 
 
 def fmt_holdout(res):
-    L = ['Hold-out: %d positive ledger records (reached 100%%, non-generic edit shape; pool %d, eligible %d), fixed seed.' % (
-        res['n'], res['pool'], res['eligible'])]
+    L = ['Hold-out: %d positive ledger records (reached 100%%, small focused edit: <= %d changed lines and 1-2 non-generic shapes; pool %d, eligible %d), fixed seed.' % (
+        res['n'], HOLDOUT_MAX_LINES, res['pool'], res['eligible'])]
     L.append('Hit = the top-5 contains a fix sharing at least one non-generic edit shape (reorder-lines, reorder-tokens, literal, add-local, ...)')
     L.append('with the held-out fix. Baseline = the triage tool\'s candidate-rule list for the same before-state, each rule mapped to the shapes')
     L.append('its fix normally has (RULE_SHAPES in tools/fixledger.py); that mapping is hand-made, so the baseline is only indicative.')
@@ -763,6 +778,23 @@ def cmd_stats(a):
     return 0
 
 
+def cmd_reshape():
+    """recompute edit_shapes of every stored record from its hunks (after a change of edit_shapes())"""
+    recs = load_records()
+    for r in recs:
+        if r.get('kind') == 'fix' and r.get('via') == 'function-source':
+            lines = [ln for h in r['hunks'] for ln in h.splitlines()]
+            rem = [ln[2:] for ln in lines if ln.startswith('- ')]
+            add = [ln[2:] for ln in lines if ln.startswith('+ ')]
+            r['edit_shapes'] = edit_shapes(rem, add)
+    with open(FIXES + '.tmp', 'w', encoding='utf-8') as fh:
+        for r in recs:
+            fh.write(json.dumps(r, separators=(',', ':'), default=str) + chr(10))
+    os.replace(FIXES + '.tmp', FIXES)
+    print('reshaped %d records' % len(recs))
+    return 0
+
+
 def main():
     a = sys.argv[1:]
     if not a or a[0] in ('-h', '--help'):
@@ -774,6 +806,8 @@ def main():
         return cmd_land(a[:i] + a[i + 1:])
     if '--backfill' in a:
         return cmd_backfill(a, wt)
+    if '--reshape' in a:
+        return cmd_reshape()
     if '--stats' in a:
         return cmd_stats(a)
     if '--holdout' in a:
