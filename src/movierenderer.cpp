@@ -2,25 +2,26 @@
 // CBaseVideoRenderer, which is in the strmbase code at 0x49b000 and later: its constructor is
 // 0x49d070, its destructor 0x49d130, and the 49 slots of its primary vtable at 0x53489c, with the
 // IBaseFilter / IAMovieSetup / IQualProp / IQualityControl subobject vtables at 0x534860 /
-// 0x53484c / 0x534828 / 0x534814, are the SDK's, with the game's overrides at 0x499500 ... 0x499d30).
+// 0x53484c / 0x534828 / 0x534814, are the SDK's, with the game's overrides at 0x499a70, 0x499ac0
+// and 0x499d30). The class follows the DX8 SDK's texture3d sample (CTextureRenderer) but cuts the
+// picture into a grid of small textures, because the display's textures are limited in size.
 // 0x4994e0 / 0x4994f0 are the compiler-generated initialiser of this unit's g_twoPi (not annotated).
 // 0x4999c0 / 0x4999d0 are the SDK's DECLARE_IUNKNOWN AddRef / Release for the IBaseFilter subobject
 // (return GetOwner()->AddRef() / Release(), this adjusted by 8: m_pUnknown); 0x49a300 .. 0x49a360
 // are the compiler's adjustor thunks (sub [esp+4], N; jmp) into them and into 0x49d220.
 //
-// Not decompiled (STUBs in spirit; no annotation because no body exists): the constructor 0x499920,
-// the destructor 0x499a00, the deleting destructor 0x4999e0 and the overrides 0x499500 (1046
-// bytes), 0x499ac0 (619), 0x499d30 (1200), 0x49a1e0 and 0x49a210. Matching them needs the derived
-// class and with it the whole CBaseVideoRenderer vtable (about 50 strmbase functions) defined,
-// which nobody has done yet. Layout of the derived class as far as seen: members start at 0x148
-// (CBaseVideoRenderer is 0x148 in this SDK); IUnknown* m_a[8] at 0x154 and m_b[8] at 0x174 (the
-// destructor releases m_b[i] then m_a[i] for i = count - 1 down to 0); int m_count at 0x194; four
-// records of 0x20 bytes from 0x1b8 (an int, then eight zeroed bytes at +8); sizes at 0x1a8 / 0x1ac /
-// 0x24c. The constructor is CBaseVideoRenderer(CLSID at 0x549770, NULL, pUnk, phr) followed by
-// these member initialisations, then `*phr = 0`.
-#include <streams.h>
+// The members start at 0x148 (CBaseVideoRenderer is 0x148 in this SDK) and the object is 0x278
+// bytes. Each video frame is split into tiles; every tile has a system-memory texture (locked and
+// filled with the converted pixels) and a default-pool texture that UpdateTexture copies it into
+// and that is drawn as a screen-space quad.
+#include "movierenderer.h"
 
-#include <d3d8.h>
+#include "display.h"
+#include "model.h"
+
+#include <stdlib.h>
+
+#pragma comment(lib, "ole32.lib")
 
 #include "display.h"
 
@@ -34,12 +35,43 @@
 // GLOBAL: LEGORACERS2 0x534ce8
 // MEDIASUBTYPE_RGB24
 
-// A virtual of the derived class (CheckMediaType-like: 0 = RGB24 video, 1 = refuse); `this` is unused,
-// so it is written as a __stdcall function here.
-// FUNCTION: LEGORACERS2 0x499a70
-int __stdcall FUN_00499a70(const AM_MEDIA_TYPE* p_type)
+// The class id of the renderer filter (0x549770); the media control and event interface ids used
+// by the player function (0x5496a8 / 0x549698) are __uuidof of the interfaces.
+struct __declspec(uuid("{71771540-2017-11cf-ae26-0020afd79767}")) CLSID_MovieRenderer;
+
+// The Direct3D device (0x58b8f0).
+
+// FUNCTION: LEGORACERS2 0x499920
+cMovieRenderer::cMovieRenderer(LPUNKNOWN p_unknown, HRESULT* p_result)
+	: CBaseVideoRenderer(__uuidof(CLSID_MovieRenderer), NULL, p_unknown, p_result), m_numTextures(0)
 {
-	int result = 1;
+	for (int i = 0; i < 8; i++) {
+		m_sysTextures[i] = NULL;
+		m_textures[i] = NULL;
+	}
+
+	*p_result = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x499a00
+cMovieRenderer::~cMovieRenderer()
+{
+	for (int i = m_numTextures - 1; i >= 0; i--) {
+		if (m_textures[i] != NULL) {
+			m_textures[i]->Release();
+		}
+
+		if (m_sysTextures[i] != NULL) {
+			m_sysTextures[i]->Release();
+		}
+	}
+}
+
+// CheckMediaType-like (0 = RGB24 video, 1 = refuse); `this` is unused.
+// FUNCTION: LEGORACERS2 0x499a70
+HRESULT cMovieRenderer::CheckMediaType(const CMediaType* p_type)
+{
+	HRESULT result = 1;
 
 	if (p_type->formattype == FORMAT_VideoInfo) {
 		if (p_type->majortype == MEDIATYPE_Video) {
@@ -51,11 +83,334 @@ int __stdcall FUN_00499a70(const AM_MEDIA_TYPE* p_type)
 	return result;
 }
 
+// Picks the texture format and builds the tile grid for the video's size.
+// FUNCTION: LEGORACERS2 0x499ac0
+HRESULT cMovieRenderer::SetMediaType(const CMediaType* p_type)
+{
+	VIDEOINFO* info = (VIDEOINFO*) p_type->pbFormat;
+	IDirect3DDevice8* device = g_display.m_device;
+	int i = 0;
+
+	m_ready = 0;
+
+	if (info->bmiHeader.biBitCount == 0x18) {
+		m_bytesPerPixel = 3;
+	}
+	else {
+		if (info->bmiHeader.biBitCount != 0x20) {
+			return 0;
+		}
+
+		m_bytesPerPixel = 4;
+	}
+
+	int formats[7];
+	formats[0] = D3DFMT_X8R8G8B8;
+	formats[1] = D3DFMT_A8R8G8B8;
+	formats[2] = D3DFMT_R5G6B5;
+	formats[3] = D3DFMT_X1R5G5B5;
+	formats[4] = D3DFMT_A1R5G5B5;
+	formats[5] = D3DFMT_A4R4G4B4;
+	formats[6] = D3DFMT_X4R4G4B4;
+
+	int* candidate = formats;
+	do {
+		if (g_display.FUN_004dc210((D3DFORMAT) *candidate) == 1) {
+			m_format = (D3DFORMAT) formats[i];
+			break;
+		}
+
+		i++;
+		candidate++;
+	} while (i < 7);
+
+	if (i == 7) {
+		return 0;
+	}
+
+	m_formatInfo.FUN_004ae660(m_format);
+	m_width = info->bmiHeader.biWidth;
+	m_height = abs(info->bmiHeader.biHeight);
+	m_tileWidth = m_width;
+	m_pitch = (m_bytesPerPixel * m_width + 3) & ~3;
+	m_tileHeight = m_height;
+	g_display.FUN_004d9ae0(&m_tileWidth, &m_tileHeight, 0);
+
+	m_rows = 0;
+	m_cols = 0;
+	if (m_width > 0) {
+		int x = 0;
+		do {
+			m_cols++;
+			x += m_tileWidth;
+		} while (x < m_width);
+	}
+
+	if (m_height > 0) {
+		int y = 0;
+		do {
+			m_rows++;
+			y += m_tileHeight;
+		} while (y < m_height);
+	}
+
+	m_numTextures = m_rows * m_cols;
+
+	int n = 0;
+	if (m_numTextures > 0) {
+		IDirect3DTexture8** texture = m_textures;
+		do {
+			device->CreateTexture(m_tileWidth, m_tileHeight, 1, 0, m_format, D3DPOOL_SYSTEMMEM, texture - 8);
+			device->CreateTexture(m_tileWidth, m_tileHeight, 1, 0, m_format, D3DPOOL_DEFAULT, texture);
+			n++;
+			texture++;
+		} while (n < m_numTextures);
+	}
+
+	IDirect3DSurface8* surface = NULL;
+	device->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &surface);
+	surface->GetDesc(&m_desc);
+	surface->Release();
+
+	unsigned char specular[4];
+	specular[0] = 0;
+	specular[1] = 0;
+	specular[2] = 0;
+	specular[3] = 0;
+	unsigned int specularColour = *(unsigned int*) specular;
+
+	for (int v = 0; v < 4; v++) {
+		m_vertices[v].m_z = 0.5f;
+		m_vertices[v].m_rhw = 2.0f;
+		m_vertices[v].m_diffuse = 0xffffffff;
+		m_vertices[v].m_specular = specularColour;
+	}
+
+	m_ready = 1;
+	return 0;
+}
+
+// A new frame: converts it into the system textures, draws the tiles and copies the system textures
+// to the default-pool ones.
+// FUNCTION: LEGORACERS2 0x499d30
+HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
+{
+	IDirect3DTexture8** sysTextures = m_sysTextures;
+
+	if (m_sysTextures[0] != NULL) {
+		int bytesPerPixel = m_bytesPerPixel;
+		cTextureEntrySub info = m_formatInfo;
+		IDirect3DDevice8* device = g_display.m_device;
+		unsigned char* source;
+		D3DLOCKED_RECT locked;
+		int index = 0;
+		int row = 0;
+
+		p_sample->GetPointer(&source);
+
+		if (m_rows > 0) {
+			do {
+				int col = 0;
+
+				if (m_cols > 0) {
+					IDirect3DTexture8** texture = &m_sysTextures[index];
+					do {
+						if ((*texture)->LockRect(0, &locked, NULL, 0) != 0) {
+							return E_FAIL;
+						}
+
+						int tileWidth = m_tileWidth;
+						unsigned char* src = source + (m_width * m_tileHeight * row + tileWidth * col) * bytesPerPixel;
+						unsigned char* dst = (unsigned char*) locked.pBits;
+						int textureBpp = info.m_bytes;
+
+						int width = tileWidth;
+						int remainingWidth = m_width - tileWidth * col;
+						if (remainingWidth < tileWidth) {
+							width = remainingWidth;
+						}
+
+						int tileHeight = m_tileHeight;
+						int height = m_height - tileHeight * row;
+						if (!(height < tileHeight)) {
+							height = tileHeight;
+						}
+
+						int srcPad = m_pitch - bytesPerPixel * width;
+						int dstPad = locked.Pitch - textureBpp * width;
+
+						if (bytesPerPixel >= 3) {
+							if (textureBpp == 4) {
+								unsigned int pixel = 0;
+								width--;
+								srcPad += bytesPerPixel;
+								dstPad += textureBpp;
+
+								do {
+									int count = width;
+									do {
+										pixel = *(unsigned int*) src;
+										src += bytesPerPixel;
+										*(unsigned int*) dst = pixel;
+										dst += 4;
+										count--;
+									} while (count != 0);
+
+									// the last pixel of the row is read as 3 bytes so that nothing
+									// past the end of the sample is touched
+									pixel = (pixel & 0xffffff00) | src[2];
+									pixel = pixel << 16;
+									pixel = (pixel & 0xffff0000) | *(unsigned short*) src;
+									src += srcPad;
+									*(unsigned int*) dst = pixel;
+									dst += dstPad;
+									height--;
+								} while (height != 0);
+							}
+							else if (textureBpp == 2) {
+								do {
+									int count = width;
+									do {
+										unsigned int blue = ((unsigned int) src[0] >> info.m_bBits) << info.m_bShift;
+										unsigned int green = ((unsigned int) src[1] >> info.m_gBits) << info.m_gShift;
+										unsigned int red = ((unsigned int) src[2] >> info.m_rBits) << info.m_rShift;
+										*(unsigned short*) dst = (unsigned short) (blue | green | red);
+										src += bytesPerPixel;
+										dst += 2;
+										count--;
+									} while (count != 0);
+
+									src += srcPad;
+									dst += dstPad;
+									height--;
+								} while (height != 0);
+							}
+						}
+
+						if ((*texture)->UnlockRect(0) != 0) {
+							return E_FAIL;
+						}
+
+						col++;
+						index++;
+						texture++;
+					} while (col < m_cols);
+				}
+
+				row++;
+			} while (row < m_rows);
+		}
+
+		if (device->BeginScene() == 0) {
+			g_display.VTable0x098(0);
+			g_display.VTable0x0c8(0);
+
+			if (g_display.m_renderStates[D3DRS_ALPHATESTENABLE] != 0) {
+				g_display.m_renderStates[D3DRS_ALPHATESTENABLE] = 0;
+				device->SetRenderState(D3DRS_ALPHATESTENABLE, 0);
+			}
+
+			g_display.m_unk0xc761c = 0;
+			if (g_display.m_unk0xc7620 != 0x1c4) {
+				g_display.m_unk0xc7620 = 0x1c4;
+				device->SetVertexShader(0x1c4);
+			}
+
+			float scaleX = (float) m_desc.Width / (float) m_width;
+			float scaleY = (float) m_desc.Height / (float) m_height;
+			float top = 0.0f;
+			int tileRow = 0;
+
+			if (m_rows > 0) {
+				do {
+					int tileHeight = m_tileHeight;
+					int bottomRow = m_rows - tileRow - 1;
+					int remainingHeight = m_height - bottomRow * tileHeight;
+					float left = 0.0f;
+					float vFraction;
+
+					if (remainingHeight < tileHeight) {
+						vFraction = (float) remainingHeight / (float) tileHeight;
+					}
+					else {
+						vFraction = 1.0f;
+					}
+
+					float quadHeight = (float) tileHeight * vFraction * scaleY;
+					int tileCol = 0;
+
+					if (m_cols > 0) {
+						float bottom = quadHeight + top;
+						IDirect3DTexture8** texture = &m_textures[bottomRow * m_cols];
+
+						do {
+							int tileWidth = m_tileWidth;
+							int remainingWidth = m_width - tileWidth * tileCol;
+							float uFraction;
+
+							if (remainingWidth < tileWidth) {
+								uFraction = (float) remainingWidth / (float) tileWidth;
+							}
+							else {
+								uFraction = 1.0f;
+							}
+
+							float right = (float) tileWidth * uFraction * scaleX + left;
+
+							m_vertices[2].m_x = left;
+							m_vertices[0].m_x = left;
+							m_vertices[1].m_y = top;
+							m_vertices[3].m_y = bottom;
+							m_vertices[0].m_y = top;
+							m_vertices[2].m_y = bottom;
+							m_vertices[0].m_tu = 0.0f;
+							m_vertices[2].m_tu = 0.0f;
+							m_vertices[2].m_tv = 0.0f;
+							m_vertices[3].m_x = right;
+							m_vertices[1].m_x = right;
+							m_vertices[3].m_tv = 0.0f;
+							m_vertices[0].m_tv = vFraction;
+							m_vertices[1].m_tv = vFraction;
+							m_vertices[3].m_tu = uFraction;
+							m_vertices[1].m_tu = uFraction;
+
+							device->SetTexture(0, *texture);
+							device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, m_vertices, sizeof(sMovieVertex));
+
+							left = right;
+							tileCol++;
+							texture++;
+						} while (tileCol < m_cols);
+					}
+
+					top = quadHeight + top;
+					tileRow++;
+				} while (tileRow < m_rows);
+			}
+
+			device->SetTexture(0, NULL);
+		}
+
+		device->EndScene();
+		g_renderer->VTable0x24();
+
+		int n = 0;
+		if (m_numTextures > 0) {
+			do {
+				device->UpdateTexture(sysTextures[0], sysTextures[8]);
+				n++;
+				sysTextures++;
+			} while (n < m_numTextures);
+		}
+	}
+
+	return 0;
+}
+
 // Polls the filter graph's event queue: true unless the event is EC_COMPLETE (the code is stored in
-// the parameter's own slot, see idioms: spilled locals in parameter slots). The caller has not been
-// identified.
+// the parameter's own slot, see idioms: spilled locals in parameter slots).
 // FUNCTION: LEGORACERS2 0x49a1e0
-int __stdcall FUN_0049a1e0(IMediaEvent* p_events)
+int cMovieRenderer::FUN_0049a1e0(IMediaEvent* p_events)
 {
 	LONG_PTR param2;
 	LONG_PTR param1;
@@ -75,26 +430,9 @@ int __stdcall FUN_0049a1e0(IMediaEvent* p_events)
 		__asm p_label##_done:                                                                      \
 	}
 
-
-// The part of the derived renderer that 0x49a210 touches (a view: the real class derives from
-// CBaseVideoRenderer).
-class cMovieRendererView {
-public:
-	void FUN_0049a210(); // clears every video texture to black and uploads it
-
-	char m_unk0x00[0x154];
-	IDirect3DTexture8* m_sysTextures[8]; // 0x154 locked and cleared
-	IDirect3DTexture8* m_textures[8];    // 0x174 the textures they are uploaded to
-	int m_numTextures;                   // 0x194
-	char m_unk0x198[0x10];
-	int m_unk0x1a8;                      // 0x1a8 bytes per pixel
-	int m_rows;                          // 0x1ac
-	char m_unk0x1b0[0x24c - 0x1b0];
-	int m_width;                         // 0x24c
-};
-
+// Clears every video texture to black and uploads it.
 // FUNCTION: LEGORACERS2 0x49a210
-void cMovieRendererView::FUN_0049a210()
+void cMovieRenderer::FUN_0049a210()
 {
 	IDirect3DTexture8** tex = m_sysTextures;
 	int index;
@@ -105,7 +443,7 @@ void cMovieRendererView::FUN_0049a210()
 
 	if (m_sysTextures[0] != 0) {
 		index = 0;
-		rowBytes = m_width * m_unk0x1a8;
+		rowBytes = m_formatInfo.m_bytes * m_tileWidth;
 		if (m_numTextures > 0) {
 			do {
 				if ((*tex)->LockRect(0, &locked, 0, 0) != 0) {
@@ -113,12 +451,12 @@ void cMovieRendererView::FUN_0049a210()
 				}
 				row = 0;
 				dst = (char*) locked.pBits;
-				if (m_rows > 0) {
+				if (m_tileHeight > 0) {
 					do {
 						ZERO_MEMORY(dst, rowBytes, row_clear);
 						dst += locked.Pitch;
 						row++;
-					} while (row < m_rows);
+					} while (row < m_tileHeight);
 				}
 				if ((*tex)->UnlockRect(0) != 0) {
 					return;
@@ -129,4 +467,136 @@ void cMovieRendererView::FUN_0049a210()
 			} while (index < m_numTextures);
 		}
 	}
+}
+
+// Plays the movie file p_file in a filter graph of its own (MPEG splitter -> the game's audio and
+// video renderers) and returns when it ends; with p_skippable (or the cheat command-line switch)
+// Escape ends it early.
+// FUNCTION: LEGORACERS2 0x499500
+int FUN_00499500(const char* p_file, int p_skippable)
+{
+	IGraphBuilder* graph = NULL;
+	IBaseFilter* splitter = NULL;
+	IBaseFilter* audioRenderer = NULL;
+	IBaseFilter* source;
+	IMediaControl* control = NULL;
+	IMediaEvent* events = NULL;
+	IEnumPins* enumPins;
+	IPin* pin = NULL;
+	IPin* sourceOut = NULL;
+	IPin* splitterIn = NULL;
+	IPin* splitterAudio = NULL;
+	IPin* splitterVideo = NULL;
+	IPin* audioIn = NULL;
+	IPin* rendererIn = NULL;
+	PIN_INFO pinInfo;
+	HRESULT hr;
+	WCHAR wideName[0x104];
+
+	MultiByteToWideChar(0, 0, p_file, -1, wideName, 0x104);
+
+	if (FUN_004b4a60(g_cheatSwitch)) {
+		p_skippable = 1;
+	}
+
+	if (CoCreateInstance(CLSID_FilterGraph, NULL, CLSCTX_INPROC_SERVER, IID_IGraphBuilder, (void**) &graph) == 0) {
+		if (CoCreateInstance(CLSID_MPEG1Splitter, NULL, CLSCTX_INPROC_SERVER, IID_IBaseFilter, (void**) &splitter) == 0) {
+			if (CoCreateInstance(CLSID_DSoundRender, NULL, CLSCTX_INPROC_SERVER, IID_IBaseFilter, (void**) &audioRenderer) == 0) {
+				if (graph->AddFilter(splitter, L"MPEGSPLITTER") == 0) {
+					if (graph->AddFilter(audioRenderer, L"ATDAUDIORENDERER") == 0) {
+						cMovieRenderer* renderer = new cMovieRenderer(NULL, &hr);
+						IBaseFilter* rendererFilter = renderer;
+
+						if (graph->AddFilter(rendererFilter, L"ATDTEXTURERENDERER") == 0) {
+							if (graph->AddSourceFilter(wideName, L"SOURCE", &source) == 0) {
+								// the audio renderer's input pin, found by its name
+								audioRenderer->EnumPins(&enumPins);
+								while (enumPins->Next(1, &pin, NULL) == 0) {
+									pin->QueryPinInfo(&pinInfo);
+									pin->Release();
+									if (pinInfo.dir == PINDIR_INPUT) {
+										break;
+									}
+								}
+								enumPins->Release();
+
+								hr = splitter->FindPin(L"Input", &splitterIn);
+								hr = rendererFilter->FindPin(L"In", &rendererIn);
+								hr = audioRenderer->FindPin(pinInfo.achName, &audioIn);
+								hr = source->FindPin(L"Output", &sourceOut);
+								hr = graph->Connect(sourceOut, splitterIn);
+								hr = splitter->FindPin(L"Audio", &splitterAudio);
+								hr = splitter->FindPin(L"Video", &splitterVideo);
+								hr = graph->Connect(splitterAudio, audioIn);
+								hr = graph->Connect(splitterVideo, rendererIn);
+
+								if (graph->QueryInterface(__uuidof(IMediaControl), (void**) &control) == 0) {
+									if (graph->QueryInterface(__uuidof(IMediaEvent), (void**) &events) == 0) {
+										renderer->FUN_0049a210();
+										control->Run();
+										GetAsyncKeyState(VK_ESCAPE);
+
+										if (renderer->FUN_0049a1e0(events) == 1) {
+											do {
+												Sleep(100);
+												if (p_skippable == 1 && (GetAsyncKeyState(VK_ESCAPE) & 1)) {
+													break;
+												}
+											} while (renderer->FUN_0049a1e0(events) == 1);
+										}
+
+										control->Stop();
+										events->Release();
+									}
+
+									control->Release();
+								}
+
+								if (sourceOut != NULL) {
+									sourceOut->Release();
+								}
+
+								if (rendererIn != NULL) {
+									rendererIn->Release();
+								}
+
+								if (audioIn != NULL) {
+									audioIn->Release();
+								}
+
+								if (splitterVideo != NULL) {
+									splitterVideo->Release();
+								}
+
+								if (splitterAudio != NULL) {
+									splitterAudio->Release();
+								}
+
+								if (splitterIn != NULL) {
+									splitterIn->Release();
+								}
+
+								graph->RemoveFilter(source);
+								source->Release();
+							}
+
+							graph->RemoveFilter(rendererFilter);
+						}
+
+						graph->RemoveFilter(audioRenderer);
+					}
+
+					graph->RemoveFilter(splitter);
+				}
+
+				audioRenderer->Release();
+			}
+
+			splitter->Release();
+		}
+
+		graph->Release();
+	}
+
+	return 1;
 }
