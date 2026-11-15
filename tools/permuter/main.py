@@ -74,6 +74,9 @@ def search_flags(ap):
     ap.add_argument("--no-pch", action="store_true", help="do not use the precompiled-header fast path")
     ap.add_argument("--no-guide", action="store_true", help="uniform pass choice (ignore the diff-driven guidance)")
     ap.add_argument("--no-macros", action="store_true", help="do not expand macros in bodies that fail to parse")
+    ap.add_argument("--route", action="store_true",
+                    help="diff-class routing (classify.py of the current build): boost the passes of the function's class, "
+                         "enable --fp for x87 diffs, constructors get ctor_init_split")
     ap.add_argument("--perturb", type=int, default=0,
                     help="self-test on a 100%% function: start from N random rewrites, try to get back "
                          "(use a separate --state-root)")
@@ -103,12 +106,40 @@ def run_one(prj, scorer, tinfo, addr, args, ann=None):
     os.makedirs(sd, exist_ok=True)
     log = Logger(os.path.join(sd, "log.txt"))
     scorer.target_for(addr, prj.obj_of(loc.path))
+    route = None
+    if getattr(args, "classes", None) is not None and addr in args.classes:
+        from permuter import routing
+        cls, kinds = args.classes[addr]
+        is_ctor = False
+        names, want_fp = routing.plan(cls, kinds, is_ctor)
+        if want_fp and not args.fp:
+            import copy
+            args = copy.copy(args)
+            args.fp = True
+        route = (cls, names)
+        log("route: class %s%s -> boost %s" % (cls, " (+fp)" if args.fp else "", ",".join(sorted(names))))
     s = Search(prj, scorer, tinfo, addr, loc, args, log)
+    if route:
+        s.route = set(route[1])
+        s.cls = route[0]
     return s.run()
+
+
+def load_route(prj, args):
+    args.classes = None
+    if getattr(args, "route", False):
+        import subprocess as sp
+        from permuter import routing
+        tsv = os.path.join(args.state_root, "classes.tsv")
+        js = os.path.join(args.build, "reccmp.json")
+        sp.run([sys.executable, os.path.join(HERE, "classify.py"), js, "--src", prj.src, "--out", tsv, "--lo", "0.5"],
+               stdout=sp.DEVNULL, check=False)
+        args.classes = routing.load_classes(tsv)
 
 
 def cmd_run(args):
     prj = setup(args)
+    load_route(prj, args)
     log = Logger()
     scorer = load_scorer(args.build, log)
     tinfo = TI.TypeInfo([prj.src])
@@ -157,6 +188,7 @@ def cmd_list(args):
 
 def cmd_batch(args):
     prj = setup(args)
+    load_route(prj, args)
     if args.file:
         addrs = [parse_addr(l.split()[0]) for l in open(args.file) if l.strip() and not l.startswith("#")]
     else:
