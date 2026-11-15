@@ -1455,3 +1455,30 @@ sName24 g_unk0x576f98;
 
 // GLOBAL: LEGORACERS2 0x576fb0
 sName24 g_unk0x576fb0;
+
+// GLOBAL: LEGORACERS2 0x5544b4
+cUnk0x5544b4* g_unk0x5544b4;
+
+// GLOBAL: LEGORACERS2 0x554450
+int g_unk0x554450;
+
+// GLOBAL: LEGORACERS2 0x579118
+float g_unk0x579118;
+
+// GLOBAL: LEGORACERS2 0x5790cc
+float g_unk0x5790cc;
+
+// GLOBAL: LEGORACERS2 0x53e3c0
+char* g_unk0x53e3c0;
+
+// STUB: LEGORACERS2 0x44afb0
+void sLegoCarParams::FUN_0044afb0(float p_a) {}
+
+// STUB: LEGORACERS2 0x4a6440
+void cMobileBody::FUN_004a6440() {}
+
+// GLOBAL: LEGORACERS2 0x549bb8
+unsigned int g_unk0x549bb8;
+
+// GLOBAL: LEGORACERS2 0x5544c8
+cImpactSounds* g_unk0x5544c8;

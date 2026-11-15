@@ -96,6 +96,7 @@ public:
 	virtual void VTable0x4c();                       // 0x4c: 0x42f240
 
 	void FUN_004a61d0(cObject* p_owner);
+	void FUN_004a6440();
 	int FUN_004a6620();
 	int FUN_004a67b0();
 	sVec3* FUN_004a6e00();

@@ -3,6 +3,8 @@
 
 #include "car.h"
 #include "factoryrefs.h"
+#include "impactsounds.h"
+#include "random.h"
 #include "model.h"
 #include "soundmanager.h"
 #include "unk679e34.h"
@@ -55,6 +57,7 @@ public:
 
 	void FUN_00449750(int p_a, int p_b, float p_c, float p_d);
 	int FUN_0044b060(); // 0x44b060 (another unit)
+	void FUN_0044afb0(float p_a); // 0x44afb0 (another unit)
 
 	char m_unk0x04[0x58 - 0x04];
 	int m_unk0x58;         // 0x58 car index
@@ -92,10 +95,89 @@ public:
 
 // Contact record passed to the body's slot 13 (0x34): the two bodies involved.
 struct sLegoCarContact {
-	char m_unk0x00[0x28];  // 0x00
+	char m_unk0x00[0x0c];  // 0x00
+	sVec3 m_normal;        // 0x0c
+	char m_unk0x18[0x28 - 0x18]; // 0x18
 	cMobileBody* m_a;      // 0x28
 	cMobileBody* m_b;      // 0x2c
+	sVec3 m_unk0x30;       // 0x30 relative velocity
 };
+
+// Field at a byte offset (the layouts of the parameter blocks are not worked out).
+template <class T> inline T& FUN_inline_At(void* p_base, int p_offset)
+{
+	return *(T*) ((char*) p_base + p_offset);
+}
+
+// A virtual object at 0x5544b4 (slot 0x74 returns a float); provisional.
+class cUnk0x5544b4 {
+public:
+	virtual void VTable0x00();
+	virtual void VTable0x04();
+	virtual void VTable0x08();
+	virtual void VTable0x0c();
+	virtual void VTable0x10();
+	virtual void VTable0x14();
+	virtual void VTable0x18();
+	virtual void VTable0x1c();
+	virtual void VTable0x20();
+	virtual void VTable0x24();
+	virtual void VTable0x28();
+	virtual void VTable0x2c();
+	virtual void VTable0x30();
+	virtual void VTable0x34();
+	virtual void VTable0x38();
+	virtual void VTable0x3c();
+	virtual void VTable0x40();
+	virtual void VTable0x44();
+	virtual void VTable0x48();
+	virtual void VTable0x4c();
+	virtual void VTable0x50();
+	virtual void VTable0x54();
+	virtual void VTable0x58();
+	virtual void VTable0x5c();
+	virtual void VTable0x60();
+	virtual void VTable0x64();
+	virtual void VTable0x68();
+	virtual void VTable0x6c();
+	virtual void VTable0x70(float p_speed);
+	virtual float VTable0x74();
+};
+extern cUnk0x5544b4* g_unk0x5544b4;
+extern int g_unk0x554450;
+extern char g_unk0x553888[];
+extern char* g_unk0x53e3c0; // car type table (0x344-byte entries)
+extern float g_unk0x579118;
+extern float g_unk0x5790cc;
+
+// The engine sound object of a car type (sLegoCarParams + 0x1f0); provisional.
+class cLegoEngineSound {
+public:
+	virtual void VTable0x00();
+	virtual void VTable0x04();
+	virtual void VTable0x08();
+	virtual void VTable0x0c();
+	virtual void VTable0x10();
+	virtual void VTable0x14();
+	virtual void VTable0x18();
+	virtual void VTable0x1c();
+	virtual void VTable0x20();
+	virtual void VTable0x24();
+	virtual void VTable0x28();
+	virtual void VTable0x2c(float p_a);
+	virtual void VTable0x30(float p_a);
+	virtual void VTable0x34(float p_a);
+	virtual void VTable0x38(float p_a, float p_b);
+	virtual void VTable0x3c();
+	virtual void VTable0x40();
+	virtual void VTable0x44();
+	virtual void VTable0x48();
+	virtual void VTable0x4c();
+	virtual void VTable0x50();
+	virtual void VTable0x54();
+};
+extern unsigned int g_unk0x549bb8; // frame counter
+extern cImpactSounds* g_unk0x5544c8;
 
 // Name strings in the table at 0x576f50 (another unit).
 extern sName24 g_unk0x577030;
@@ -116,7 +198,7 @@ public:
 	void FUN_004c80d0();        // cCar's slot 19 body (0x4c80d0, in car.cpp's unit; not decompiled)
 	void FUN_00445990(int p_a); // slot 4 (0x10): contact response, not matched (STUB)
 	void VTable0x4c();          // 0x4449a0
-	void FUN_00444a00(float p_a, int p_b); // slot 15 (0x3c): STUB
+	void FUN_00444a00(sLegoCarContact* p_contact, void* p_impact); // slot 15 (0x3c)
 	int VTable0x34(int p_a);    // 0x444d30
 };
 
@@ -160,7 +242,7 @@ public:
 };
 
 // 0x443360 (816 bytes, static-initialiser heavy like 0x4409a0; its calling convention is not known).
-void FUN_00443360(int p_a, int p_b, int* p_c);
+void FUN_00443360(sLegoCarParams* p_params, const char* p_name, sVec3* p_pos);
 
 // SIZE 0x2d0
 // VTABLE: LEGORACERS2 0x531604 cObject
@@ -174,7 +256,7 @@ public:
 	int VTable0x24(); // slot 9: 0x442f20 (STUB, 628 bytes)
 	void FUN_00443cd0();  // STUB, 1456 bytes
 	void FUN_00444db0();  // STUB, 943 bytes
-	unsigned int FUN_00445640(float p_a); // STUB, 843 bytes
+	void FUN_00445640(float p_a); // 0x445640
 	void VTable0x54(float p_value);   // 0x4449e0
 	int VTable0x50(); // 0x440950
 
