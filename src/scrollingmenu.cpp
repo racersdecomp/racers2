@@ -1549,7 +1549,7 @@ void cScrollingMenu::FUN_00463060()
 {
 	float t = m_invTime * m_time;
 
-	FUN_004626e0(m_row, m_current, -((c_unk0x5326b0 + c_unk0x5326a4) * m_speed * t), 0.0f);
+	FUN_004626e0(m_row, m_current, -((c_unk0x5326a4 + c_unk0x5326b0) * m_speed * t), 0.0f);
 	FUN_00463310(t);
 }
 
@@ -1558,7 +1558,7 @@ void cScrollingMenu::FUN_004630c0()
 {
 	float t = m_invTime * m_time;
 
-	FUN_004626e0(m_row, m_current, (c_unk0x5326b0 + c_unk0x5326a4) * m_speed * t, 0.0f);
+	FUN_004626e0(m_row, m_current, (c_unk0x5326a4 + c_unk0x5326b0) * m_speed * t, 0.0f);
 	FUN_00463310(t);
 }
 

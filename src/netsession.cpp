@@ -448,9 +448,9 @@ void cNetwork::FUN_004b1ee0()
 	FUN_004b1f80();
 	zeroDst = &desc;
 	ZERO_ASM(0x48, zeroA);
+	desc.dwSize = sizeof(DPN_APPLICATION_DESC);
 	desc.guidApplication = g_appGuid;
 	m_enumCounter++;
-	desc.dwSize = sizeof(DPN_APPLICATION_DESC);
 	m_numSessions = 0;
 	m_peer->EnumHosts(&desc, m_addrA, m_addrB, NULL, 0, -1, 0, -1, (void*) m_enumCounter, &m_enumHandle, 0);
 }

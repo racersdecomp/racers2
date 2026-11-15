@@ -62,8 +62,8 @@ void cCarBrickDisplay::FUN_0046a4a0()
 		}
 	}
 
-	for (i = 0x8c; i >= 0; i -= 4) {
-		FUN_004042a0(*(cObject**) (i + (int) m_bricks));
+	for (i = 35; i >= 0; i--) {
+		FUN_004042a0(((cObject**) m_bricks)[i]);
 	}
 
 	cMemManager* mm = cMemManager::GetInstance();

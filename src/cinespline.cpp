@@ -18,7 +18,8 @@ sVec3* cUnk0x45dc40::FUN_0045db10(float p_t)
 		FUN_0045db50();
 	}
 	sCineSpline* spline = m_unk0x00;
-	spline->FUN_004d1d90(&m_unk0x04, spline->m_length * p_t, (int*) &unused);
+	float sxl = spline->m_length;
+	spline->FUN_004d1d90(&m_unk0x04, sxl * p_t, (int*) &unused);
 	return &m_unk0x04;
 }
 
