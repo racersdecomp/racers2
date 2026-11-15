@@ -244,8 +244,7 @@ cCinematicCamera* sCineState::FUN_0045bdd0(sCineEntry* p_entry)
 void sCineState::FUN_0045bfb0()
 {
 	if (m_sortedCount > 1) {
-		int i = 1;
-		do {
+		for (int i = 1; i < m_sortedCount; i++) {
 			sCineEntry* key = m_sorted[i];
 			int j = i;
 			for (; j > 0; j--) {
@@ -257,8 +256,7 @@ void sCineState::FUN_0045bfb0()
 				}
 			}
 			m_sorted[j] = key;
-			i++;
-		} while (i < m_sortedCount);
+		}
 	}
 }
 
