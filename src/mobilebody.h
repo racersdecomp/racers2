@@ -85,7 +85,7 @@ public:
 	virtual int VTable0x24();                        // 0x30: 0x403910
 	virtual int VTable0x34(struct sContact* p_contact); // 0x34: 0x403900, collision response (collisiongrid.h)
 	virtual void VTable0x38(int p_a);                // 0x38: 0x403930
-	virtual void VTable0x3c(int p_a, int p_b);       // 0x3c: 0x4038e0
+	virtual void Body0x3c(int p_a, int p_b);         // 0x3c: 0x4038e0 (named apart from cObject::VTable0x3c so a subclass can override only one)
 	virtual void FUN_0042f190()                      // 0x40: 0x42f190, store the current state
 	{
 		m_unk0x5c = *GetPos();
@@ -119,10 +119,12 @@ public:
 	float m_unk0x58;                    // 0x58
 	sVec3 m_unk0x5c;                    // 0x5c position stored by VTable0x40
 	sQuat m_unk0x68;                    // 0x68 rotation stored by VTable0x40
-	char m_unk0x78[0xa4 - 0x78];        // 0x78
+	char m_unk0x78[0x9c - 0x78];        // 0x78
+	int m_unk0x9c;                      // 0x9c
+	int m_unk0xa0;                      // 0xa0
 	cMobileBody* m_unk0xa4;            // 0xa4 parent body?
 	sVec3 m_unk0xa8;                    // 0xa8
-	char m_unk0xb4[0xc0 - 0xb4];        // 0xb4
+	sVec3 m_unk0xb4;                    // 0xb4
 	sVec3 m_unk0xc0;                    // 0xc0 velocity
 	char m_unk0xcc[0x128 - 0xcc];       // 0xcc
 };

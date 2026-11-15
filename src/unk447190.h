@@ -7,6 +7,7 @@
 #include "light.h"
 #include "aisupervisor.h"
 #include "legocar.h"
+#include "minifig.h"
 
 // Unit 0x447190 - 0x4483b0: an AI-controlled object (the string "cBonusAIObject" / "cCarAIObject"
 // are the names it gives its car). All class names here are guesses.
@@ -61,17 +62,18 @@ public:
 	sVec3 m_unk0x208;             // 0x208
 };
 
-// The object at +0x1f4.
+// The object at +0x1f4: a cMiniFig (minifig.h) viewed; the methods forward to it.
 class cUnk0x1f4Obj : public cObject {
 public:
-	void FUN_0044f570(int p_a);
-	void FUN_0044f5d0(int p_a, int p_b);
-	void FUN_0044f610(int p_a);
-	void FUN_0044f650(int p_a) { ((sCamSub*) this)->FUN_0044f650(p_a); } // (camerarig.h stub)
-	void FUN_0044f690(int p_a);
-	void FUN_00450300(const char* p_name, float p_a, int p_b);
-	void FUN_0044f6e0(int p_a);
-	void FUN_0044f7c0(sVec3* p_a);
+	cMiniFig* FUN_inline_Fig() { return (cMiniFig*) this; }
+	void FUN_0044f570(int p_a) { FUN_inline_Fig()->FUN_0044f570(p_a); }
+	void FUN_0044f5d0(int p_a, int p_b) { FUN_inline_Fig()->FUN_0044f5d0(p_a, p_b); }
+	void FUN_0044f610(int p_a) { FUN_inline_Fig()->FUN_0044f610(p_a); }
+	void FUN_0044f650(int p_a) { FUN_inline_Fig()->FUN_0044f650(p_a); }
+	void FUN_0044f690(int p_a) { FUN_inline_Fig()->FUN_0044f690(p_a); }
+	void FUN_00450300(const char* p_name, float p_a, int p_b) { FUN_inline_Fig()->FUN_00450300(p_name, p_a, p_b); }
+	void FUN_0044f6e0(int p_a) { FUN_inline_Fig()->FUN_0044f6e0(p_a); }
+	void FUN_0044f7c0(sVec3* p_a) { FUN_inline_Fig()->FUN_0044f7c0(p_a); }
 
 	char m_unk0x58[0x64 - 0x58]; // 0x58
 	void* m_unk0x64;             // 0x64

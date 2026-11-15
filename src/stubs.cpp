@@ -566,16 +566,6 @@ int cUnk0x554494::FUN_0044dec0(const char* p_name)
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x44e420
-sMiniFigDesc::sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const sName24& p_name)
-{
-}
-
-// STUB: LEGORACERS2 0x44f450
-cMiniFig::cMiniFig(sMiniFigDesc* p_desc) : cObject(10, (sObjectDesc*) p_desc, 0)
-{
-}
-
 // STUB: LEGORACERS2 0x45c660
 sCineEntry::sCineEntry()
 {
@@ -1482,7 +1472,6 @@ int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
 
 void cUnk0x54::VTable0x0c() {}
 void cUnk0x54::VTable0x20(const sVec3* p_pos) {}
-void cUnk0x54::VTable0x24() {}
 
 // cLR2App slots whose functions (0x479030, 0x486a70) are shared with other classes.
 void cLR2App::VTable0x44() {}
@@ -1557,7 +1546,6 @@ int cMobileBody::VTable0x34(sContact* p_contact)
 	return 0;
 }
 void cMobileBody::VTable0x38(int p_a) {}
-void cMobileBody::VTable0x3c(int p_a, int p_b) {}
 void cMobileBody::VTable0x44(sVec3* p_pos, sQuat* p_rot) {}
 void cMobileBody::VTable0x4c() {}
 

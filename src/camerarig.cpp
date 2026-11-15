@@ -5,6 +5,7 @@
 
 // The player is the AI object (cUnk0x53180c, unk447190.h).
 inline void cCamPlayer::FUN_00447a00() { ((cUnk0x53180c*) this)->FUN_00447a00(); }
+inline void sCamSub::FUN_0044f650(int p_a) { ((cMiniFig*) this)->FUN_0044f650(p_a); }
 #include "random.h"
 
 // Unit 0x47bf90 - 0x47ca60. 0x47bf90 / 0x47bfa0 is the 2 pi initialiser pair; 0x47bfb0 / 0x47bfc0,

@@ -103,9 +103,6 @@ sSlizerVecPair::sSlizerVecPair()
 // STUB: LEGORACERS2 0x44e190
 void cUnk0x554494::FUN_0044e190(int p_a, int p_b, int p_c) {}
 
-// STUB: LEGORACERS2 0x44f650
-void sCamSub::FUN_0044f650(int p_a) {}
-
 // STUB: LEGORACERS2 0x47b590
 cUnk0x47b590* __stdcall FUN_0047b590(int p_id)
 {
@@ -392,27 +389,6 @@ void cBonusRecords::FUN_0040af90(int p_a, int p_b, sBonusRecord* p_record) {}
 #include "unk447190.h"
 #include "unk463b60.h"
 
-// STUB: LEGORACERS2 0x44f570
-void cUnk0x1f4Obj::FUN_0044f570(int p_a) {}
-
-// STUB: LEGORACERS2 0x44f5d0
-void cUnk0x1f4Obj::FUN_0044f5d0(int p_a, int p_b) {}
-
-// STUB: LEGORACERS2 0x44f610
-void cUnk0x1f4Obj::FUN_0044f610(int p_a) {}
-
-// STUB: LEGORACERS2 0x44f690
-void cUnk0x1f4Obj::FUN_0044f690(int p_a) {}
-
-// STUB: LEGORACERS2 0x44f6e0
-void cUnk0x1f4Obj::FUN_0044f6e0(int p_a) {}
-
-// STUB: LEGORACERS2 0x44f7c0
-void cUnk0x1f4Obj::FUN_0044f7c0(sVec3* p_a) {}
-
-// STUB: LEGORACERS2 0x450300
-void cUnk0x1f4Obj::FUN_00450300(const char* p_name, float p_a, int p_b) {}
-
 // STUB: LEGORACERS2 0x460680
 cUnk0x460680::cUnk0x460680() {}
 
@@ -691,12 +667,6 @@ void sAIAnalog::FUN_004b92b0(const sAIInput* p_state) {}
 // STUB: LEGORACERS2 0x4c04e0
 void sAIShieldName::FUN_004c04e0(const char* p_name) {}
 
-// STUB: LEGORACERS2 0x4c0770
-int cAIRenderer::FUN_004c0770(sAIShieldDesc* p_desc, int p_flag)
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x445ef0
 cAIObject0x445ef0::cAIObject0x445ef0(sObjectDesc* p_desc) : cAIObject(p_desc) {}
 
@@ -787,3 +757,119 @@ int cUnk0x4c4200::FUN_004c4200(sVec3* p_pos, void* p_out, sVec3* p_normal)
 
 // cGameManager member (unannotated, see worktree_brief.md).
 cImpactSounds* g_unk0x5544c8;
+
+// ---------------------------------------------------------------------------
+// g42 support: minifig.cpp (cMiniFig, cMiniFigPart)
+// ---------------------------------------------------------------------------
+#include "minifig.h"
+
+// STUB: LEGORACERS2 0x46a100
+void cUnk0x46a100::FUN_0046a100(sVec3* p_out)
+{
+}
+
+// STUB: LEGORACERS2 0x44d8c0
+int cUnk0x554494::FUN_0044d8c0(int p_a, int p_b)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x44d920
+int cUnk0x554494::FUN_0044d920(int p_a)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x44d940
+int cUnk0x554494::FUN_0044d940(int p_a, int p_b)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x44da70
+int cUnk0x554494::FUN_0044da70(int p_a)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x44dfe0
+void cUnk0x554494::FUN_0044dfe0(int p_a, int p_b)
+{
+}
+
+// STUB: LEGORACERS2 0x44e060
+void cUnk0x554494::FUN_0044e060(int p_a, int p_b, int p_c)
+{
+}
+
+// STUB: LEGORACERS2 0x43abf0
+int cUnk0x55447c::FUN_0043abf0(sVec3* p_out)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4525b0
+void cMiniFigPart::FUN_004525b0(float p_a, int p_b)
+{
+}
+
+// STUB: LEGORACERS2 0x452fc0
+int cMiniFigPart::FUN_00452fc0()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4c2b60
+void cMiniFigPart::FUN_004c2b60(sVec3* p_pos, sQuat* p_rot)
+{
+}
+
+// STUB: LEGORACERS2 0x452460
+cMiniFigBase::cMiniFigBase(sGeneralMobileDesc* p_desc) : cUnk0x5308d0(0, p_desc) {}
+
+// STUB: LEGORACERS2 0x44d870
+const sFileName* cUnk0x554494::FUN_0044d870(int p_a, int p_b)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4524c0
+void cMiniFigPart::FUN_004524c0(cMiniFigCar* p_car, int p_a) {}
+
+// STUB: LEGORACERS2 0x452a80
+void cMiniFigPart::FUN_00452a80(float p_a) {}
+
+// STUB: LEGORACERS2 0x453210
+void cMiniFigPart::FUN_00453210(int p_a) {}
+
+// STUB: LEGORACERS2 0x4c75d0
+void cUnk0x38::FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b) {}
+
+// STUB: LEGORACERS2 0x4403a0
+float cUnk0x4403a0::FUN_004403a0()
+{
+	return 0.0f;
+}
+
+// STUB: LEGORACERS2 0x4403f0
+void cUnk0x5430f8::FUN_004403f0(const sMiniFigColour* p_colour, float p_strength) {}
+
+// STUB: LEGORACERS2 0x4766c0
+void cUnk0x4766c0::FUN_004766c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag) {}
+
+// STUB: LEGORACERS2 0x4c0770
+int cUnk0x549dfcView::FUN_004c0770(void* p_desc, int p_a)
+{
+	return 0;
+}
+
+// GLOBAL: LEGORACERS2 0x5430f8
+cUnk0x5430f8* g_unk0x5430f8;
+
+// GLOBAL: LEGORACERS2 0x579128
+float g_unk0x579128;
+
+// Unannotated placeholder virtuals (cUnk0x54 0x24 = 0x4a63f0, cMobileBody 0x3c = 0x4038e0), moved from stubs.cpp with
+// g42's signatures.
+void cUnk0x54::VTable0x24(const sQuat* p_rot) {}
+void cMobileBody::Body0x3c(int p_a, int p_b) {}

@@ -245,7 +245,7 @@ struct sAIShieldDesc {
 // The renderer at 0x549dfc as the shield code uses it.
 class cAIRenderer {
 public:
-	int FUN_004c0770(sAIShieldDesc* p_desc, int p_flag); // 0x4c0770: create a material
+	int FUN_004c0770(sAIShieldDesc* p_desc, int p_flag) { return ((cUnk0x549dfcView*) this)->FUN_004c0770(p_desc, p_flag); } // 0x4c0770: create a material (model.h)
 	int FUN_004c0b70(const char* p_path, int p_a, int p_b, int p_c, int p_d) // 0x4c0b70: load a texture (model.h)
 	{
 		return ((cUnk0x549dfcView*) this)->FUN_004c0b70(p_path, p_a, p_b, p_c, p_d);

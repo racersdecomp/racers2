@@ -705,7 +705,7 @@ sModelMesh& sModelMesh::operator=(const sModelMesh& p_other)
 }
 
 // FUNCTION: LEGORACERS2 0x4a95b0
-void cModel::FUN_004a95b0(int p_old, short p_new)
+void cModel::FUN_004a95b0(int p_old, int p_new)
 {
 	for (int i = 0; i < m_numGroups; i++) {
 		int count = m_groups[i].m_numMeshes;

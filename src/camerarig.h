@@ -53,7 +53,7 @@ public:
 };
 
 struct sCamSub {
-	void FUN_0044f650(int p_a);
+	void FUN_0044f650(int p_a); // cMiniFig's (minifig.h; inline in camerarig.cpp)
 
 	char m_unk0x00[0x84];
 	int m_unk0x84; // 0x84
