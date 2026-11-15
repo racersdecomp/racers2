@@ -51,10 +51,13 @@ struct sRect {
 
 // Source description of a texture upload (only the bytes the texture code reads are known).
 struct sTextureSource {
-	char m_unk0x00[0x0c];
+	char m_unk0x00[4];
+	void* m_data;               // 0x04 pixels
+	short m_width;              // 0x08
+	short m_height;             // 0x0a
 	unsigned char m_bpp;        // 0x0c 8, 16, 24 or 32
-	char m_unk0x0d[2];
-	unsigned char m_unk0x0f;    // 0x0f bit 3: has alpha
+	unsigned char m_levels;     // 0x0d mip level count
+	unsigned short m_unk0x0e;   // 0x0e bit 11 (0x800 of the high byte, read as byte 0x0f bit 3): has alpha
 };
 
 // Entry of cDisplay's table at 0x23960 (0x40 of them, count at 0x2395c), 0x28 bytes. The name is a guess.
@@ -95,8 +98,7 @@ public:
 	void FUN_004dbfb0(int p_index);
 
 	unsigned short m_unk0x04;             // 0x04
-	unsigned char m_flags;                // 0x06 bit 0: in use
-	unsigned char m_unk0x07;              // 0x07
+	unsigned short m_flags;               // 0x06 bit 0: in use
 	char m_unk0x08[0x88 - 0x08];          // 0x08
 	short m_width;                        // 0x88
 	short m_height;                       // 0x8a
@@ -228,13 +230,13 @@ public:
 	virtual void VTable0x0c8(int);                                      // 0x0c8: 0x4dccc0
 	virtual void VTable0x0cc();                                         // 0x0cc: 0x4df230
 	virtual void VTable0x0d0();                                         // 0x0d0: 0x4df250
-	virtual void VTable0x0d4(int, int, int, int, int, void*, int);      // 0x0d4: 0x4d9f20
+	virtual int VTable0x0d4(int p_mode, int p_id, unsigned int p_width, unsigned int p_height, unsigned int p_levels, int* p_out, unsigned int p_flag); // 0x0d4: 0x4d9f20
 	virtual void VTable0x0d8();                                         // 0x0d8: 0x4da5e0
 	virtual void VTable0x0dc();                                         // 0x0dc: 0x4db650
-	virtual void VTable0x0e0();                                         // 0x0e0: 0x4d9cb0
+	virtual int VTable0x0e0(int p_id, sTextureSource* p_source, int, int); // 0x0e0: 0x4d9cb0
 	virtual void VTable0x0e4(int p_index);                              // 0x0e4: 0x4da1e0
 	virtual void VTable0x0e8();                                         // 0x0e8: 0x4aeb30
-	virtual void VTable0x0ec();                                         // 0x0ec: 0x4d9dc0
+	virtual int VTable0x0ec(int p_id, sTextureSource* p_source, int p_mode, int); // 0x0ec: 0x4d9dc0
 	virtual void VTable0x0f0();                                         // 0x0f0: 0x4dfd80
 	virtual void VTable0x0f4(void*, void*);                             // 0x0f4: 0x4df260
 	virtual void VTable0x0f8();                                         // 0x0f8: 0x4ea690
@@ -294,6 +296,8 @@ public:
 	void FUN_004bf6e0();
 	void FUN_004dfec0(float* p_colour);
 	void FUN_004d8800(int p_value);
+	int FUN_004d92a0(cTexture* p_texture, sTextureSource* p_source, int p_mode);
+	void FUN_004d9b70(sTextureSource* p_source);
 	int FUN_004d9030(unsigned int p_a, unsigned int p_b);
 	void FUN_004d9ae0(int* p_width, int* p_height, int p_unused);
 	int FUN_004d9970(cTexture* p_texture, unsigned int p_width, unsigned int p_height, unsigned int p_levels, unsigned int p_flag1,

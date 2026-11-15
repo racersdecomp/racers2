@@ -232,6 +232,129 @@ chosen:
 	return 1;
 }
 
+// FUNCTION: LEGORACERS2 0x4d9cb0
+int cDisplay::VTable0x0e0(int p_id, sTextureSource* p_source, int, int)
+{
+	VTable0x11c(p_id, p_id);
+	cTexture* texture = &m_textures[p_id];
+	if (!FUN_004d9970(texture, p_source->m_width, p_source->m_height, p_source->m_levels, 0, p_source->m_bpp, 0)) {
+		return 0;
+	}
+	texture->FUN_004db920(p_source, m_totalPhys);
+	unsigned short bits;
+	if (GetUnk0x7ec() < 5 && m_unk0x4d8 < 6) {
+		bits = p_source->m_unk0x0e >> 9;
+	}
+	else {
+		bits = p_source->m_unk0x0e >> 10;
+	}
+	bits &= 1;
+	if (m_unk0x4d8 == 1) {
+		if (GetUnk0x7ec() <= 1) {
+			bits = 0;
+		}
+	}
+	if (!FUN_004d9050(texture, bits)) {
+		texture->VTable0x0c();
+		texture->m_flags &= 0xfffe;
+		return 0;
+	}
+	if (m_unk0xc7ed4 == 1) {
+		FUN_004d9160(texture);
+	}
+	FUN_004d9b70(p_source);
+	if (!FUN_004d92a0(texture, p_source, 0)) {
+		return 0;
+	}
+	texture->FUN_004da020();
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4d9dc0
+int cDisplay::VTable0x0ec(int p_id, sTextureSource* p_source, int p_mode, int)
+{
+	VTable0x11c(p_id, p_id);
+	cTexture* texture;
+	if (p_mode == 0) {
+		texture = &m_textures[p_id];
+		if (!FUN_004d9970(texture, p_source->m_width, p_source->m_height, p_source->m_levels, 0, p_source->m_bpp, 1)) {
+			return 0;
+		}
+		short width = texture->m_width;
+		if (texture->m_height < width) {
+			texture->m_height = width;
+		}
+		if (width < texture->m_height) {
+			texture->m_width = texture->m_height;
+		}
+		texture->FUN_004db920(p_source, m_totalPhys);
+		unsigned short bits;
+		if (GetUnk0x7ec() < 5 && m_unk0x4d8 < 6) {
+			bits = p_source->m_unk0x0e >> 9;
+		}
+		else {
+			bits = p_source->m_unk0x0e >> 10;
+		}
+		bits &= 1;
+		if (m_unk0x4d8 == 1) {
+			if (GetUnk0x7ec() <= 1) {
+				bits = 0;
+			}
+		}
+		if (!FUN_004d9050(texture, bits)) {
+			texture->VTable0x0c();
+			texture->m_flags &= 0xfffe;
+			return 0;
+		}
+		if (m_unk0xc7ed4 == 1) {
+			FUN_004d9160(texture);
+		}
+	}
+	else {
+		texture = &m_textures[p_id];
+	}
+	FUN_004d9b70(p_source);
+	if (!FUN_004d92a0(texture, p_source, p_mode)) {
+		return 0;
+	}
+	texture->FUN_004da020();
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4d9f20
+int cDisplay::VTable0x0d4(int p_mode, int p_id, unsigned int p_width, unsigned int p_height, unsigned int p_levels, int* p_out, unsigned int p_flag)
+{
+	VTable0x11c(p_id, p_id);
+	cTexture* texture = &m_textures[p_id];
+	if (!FUN_004d9970(texture, p_width, p_height, p_levels, p_flag, 0, 0)) {
+		return 0;
+	}
+	*p_out = 0;
+	switch (p_mode) {
+	case 0:
+		texture->m_d3dFlags = (texture->m_d3dFlags & 0xffc001ff) | 0x1c0;
+		break;
+	case 1:
+		texture->m_d3dFlags = (texture->m_d3dFlags & 0xffc001ff) | 0x1c0;
+		if (m_unk0x824[(texture->m_d3dFlags >> 6) & 0xffff]->m_unk0x00 == 0x15) {
+			*p_out = 1;
+		}
+		break;
+	case 2:
+		texture->m_d3dFlags = (texture->m_d3dFlags & 0xffc000ff) | 0xc0;
+		break;
+	}
+	if (!FUN_004d9050(texture, 0)) {
+		texture->VTable0x0c();
+		texture->m_flags &= 0xfffe;
+		return 0;
+	}
+	if (m_unk0xc7ed4 == 1) {
+		FUN_004d9160(texture);
+	}
+	return 1;
+}
+
 // FUNCTION: LEGORACERS2 0x4da1e0
 void cDisplay::VTable0x0e4(int p_index)
 {
@@ -385,7 +508,7 @@ void cTexture::FUN_004db920(const sTextureSource* p_source, int p_totalPhys)
 			m_d3dFlags = (m_d3dFlags & 0xffc0007f) | 0x40;
 		}
 	}
-	if (p_source->m_unk0x0f & 8) {
+	if ((p_source->m_unk0x0e >> 8) & 8) {
 		m_d3dFlags |= 0x100;
 	}
 }

@@ -1395,3 +1395,14 @@ void cUnk0x8a1e8::FUN_004ea340()
 void cUnk0x8b3e8::FUN_004e9f20()
 {
 }
+
+// STUB: LEGORACERS2 0x4d92a0
+int cDisplay::FUN_004d92a0(cTexture* p_texture, sTextureSource* p_source, int p_mode)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4d9b70
+void cDisplay::FUN_004d9b70(sTextureSource* p_source)
+{
+}
