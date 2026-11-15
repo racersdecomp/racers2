@@ -1205,45 +1205,6 @@ void FUN_004b95e0()
 {
 }
 
-// autostub: ?VTable0x04@cRenderGroupCacheC@@UAEXXZ
-// cRenderGroupCacheC::VTable0x04: not referenced by our code, but names a call target in the original
-// STUB: LEGORACERS2 0x4bd900
-void cRenderGroupCacheC::VTable0x04()
-{
-}
-
-// autostub: ?FUN_004bda20@cUnk0x549dfcRenderGroupView@@QAEXPAUsRenderGroupEntry@@@Z
-// STUB: LEGORACERS2 0x4bda20
-void cUnk0x549dfcRenderGroupView::FUN_004bda20(sRenderGroupEntry*)
-{
-}
-
-// autostub: ?FUN_004bdf00@cUnk0x549dfcView@@QAEHPAUsVec3@@@Z
-// STUB: LEGORACERS2 0x4bdf00
-int cUnk0x549dfcView::FUN_004bdf00(sVec3*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004bdf30@cUnk0x549dfcView@@QAEHM@Z
-// STUB: LEGORACERS2 0x4bdf30
-int cUnk0x549dfcView::FUN_004bdf30(float)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004be5b0@cUnk0x549dfcView@@QAEXPAVcObject@@@Z
-// STUB: LEGORACERS2 0x4be5b0
-void cUnk0x549dfcView::FUN_004be5b0(cObject*)
-{
-}
-
-// autostub: ?FUN_004be5e0@cUnk0x549dfcView@@QAEXPAVcObject@@@Z
-// STUB: LEGORACERS2 0x4be5e0
-void cUnk0x549dfcView::FUN_004be5e0(cObject*)
-{
-}
-
 // autostub: ?FUN_004bec30@cGfDisplayView@@QAEXHHH@Z
 // STUB: LEGORACERS2 0x4bec30
 void cGfDisplayView::FUN_004bec30(int, int, int)
