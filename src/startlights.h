@@ -122,6 +122,8 @@ public:
 
 // The global at 0x554474 (only the field at 0x60 is used here).
 struct sUnk0x554474 {
+	void FUN_0040e8e0(int p_a); // (gamenet.cpp)
+
 	char m_unk0x00[0x60]; // 0x00
 	int m_unk0x60;        // 0x60
 };

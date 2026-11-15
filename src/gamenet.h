@@ -1,0 +1,264 @@
+#ifndef GAMENET_H
+#define GAMENET_H
+
+#include "chatbox.h"
+#include "factoryrefs.h"
+#include "objectlist.h"
+#include "overlay.h"
+#include "random.h"
+#include "startlights.h"
+#include "terrain.h"
+#include "unk554470.h"
+#include "unk5544a8.h"
+
+// Game-side network session / lobby object (unit 0x493450 - 0x494ea0). The object is created
+// elsewhere (its constructor has no caller in the code) and the global at 0x5544b0 points at it.
+// It talks to the engine's network layer through g_unk0x549fbc (cControllerSync in controller.h,
+// slots 0x04 - 0x68 typed there). The name cNetSession is a guess from the strings ("TEST SERVER",
+// "xxx's Game", "TESTNAME", "Server thinks there are %d laps").
+
+// Player name, wide characters (filled with '-' by the constructor at 0x40aef0).
+// SIZE 0x14
+struct sNetName {
+	sNetName(); // 0x40aef0, not in this unit
+
+	wchar_t m_name[10]; // 0x00
+};
+
+// 4 dwords, cleared by the constructor.
+// SIZE 0x10
+struct sNetVec4 {
+	sNetVec4() : m_a(0), m_b(0), m_c(0), m_d(0) {}
+
+	int m_a; // 0x00
+	int m_b; // 0x04
+	int m_c; // 0x08
+	int m_d; // 0x0c
+};
+
+// 0x14 bytes with an empty out-of-line constructor (shared with sVec2, 0x409190).
+// SIZE 0x14
+struct sNetRec {
+	sNetRec(); // 0x409190
+
+	int m_data[5]; // 0x00
+};
+
+// The settings copied between a settings record and a player slot (0xbd dwords).
+// SIZE 0x2f4
+struct sNetBlob {
+	int m_data[0xbd]; // 0x00
+};
+
+// One player slot. m_id is the network id, -1 for an empty slot.
+// SIZE 0x334
+struct sNetPlayer {
+	sNetPlayer() {}
+
+	int m_id;                // 0x00
+	sNetName m_name;         // 0x04
+	int m_unk0x18;           // 0x18
+	int m_unk0x1c;           // 0x1c
+	unsigned int m_flags;    // 0x20 bits 0, 1, 2: ready flags
+	float m_unk0x24;         // 0x24
+	int m_unk0x28;           // 0x28
+	unsigned int m_unk0x2c;  // 0x2c deadline (frame)
+	sNetVec4 m_unk0x30;      // 0x30
+	int m_unk0x40[9];        // 0x40 first part of the blob
+	sNetRec m_recs[36];      // 0x64
+};
+
+// A racer, as far as the session uses it.
+class cNetRacer {
+public:
+	void FUN_00449640(int p_a);
+
+	char m_unk0x00[0x5c];
+	int m_playerId; // 0x5c
+};
+
+// The settings record the pointer at 0x53e3c0 points at, as far as this unit uses it.
+struct sNetSettings {
+	char m_unk0x00[8];
+	int m_unk0x08;                // 0x08
+	int m_unk0x0c;                // 0x0c
+	int m_unk0x10;                // 0x10
+	char m_unk0x14[4];
+	int m_numRacers;              // 0x18
+	char m_unk0x1c[0xc];
+	cNetRacer* m_racers[1];       // 0x28
+	char m_unk0x2c[0x40];
+	sNetBlob m_blob;              // 0x6c
+	char m_unk0x360[0x10];
+	sNetVec4 m_unk0x370;          // 0x370
+	char m_unk0x380[0x16ec];
+	int m_unk0x1a6c;              // 0x1a6c
+	char m_unk0x1a70[8];
+	int m_unk0x1a78[10];          // 0x1a78
+	int m_unk0x1aa0[10];          // 0x1aa0
+	int m_unk0x1ac8[10];          // 0x1ac8
+};
+
+// The player profile record at 0x53e3bc: a wide-character name at +4 and a table of lap counts.
+struct sNetProfile {
+	int m_unk0x00;      // 0x00
+	sNetName m_name;    // 0x04
+};
+
+// Network messages built by the session.
+struct sNetMessage19 {
+	int m_type;  // 0x00 0x19
+	int m_id;    // 0x04
+	int m_frame; // 0x08
+};
+
+struct sNetMessage29 {
+	int m_type;  // 0x00
+	int m_value; // 0x04
+};
+
+struct sNetMessage4 {
+	int m_type;      // 0x00 4
+	sNetName m_name; // 0x04
+	int m_flag;      // 0x18
+};
+
+struct sNetMessage3 {
+	int m_type;      // 0x00 3
+	sNetVec4 m_vec;  // 0x04
+	int m_flag;      // 0x14
+};
+
+struct sNetMessage2 {
+	int m_type;      // 0x00 2
+	sNetBlob m_blob; // 0x04
+	int m_flag;      // 0x2f8
+};
+
+// Sent by FUN_00494420 (0xbc bytes).
+struct sNetMessage16 {
+	int m_type;        // 0x00 0x16
+	int m_unk0x04;     // 0x04
+	int m_unk0x08;     // 0x08
+	int m_unk0x0c;     // 0x0c
+	int m_laps;        // 0x10
+	int m_count;       // 0x14
+	int m_ids[8];      // 0x18
+	int m_numRecs;     // 0x38
+	int m_recsA[10];   // 0x3c
+	int m_recsB[10];   // 0x64
+	int m_recsC[10];   // 0x8c
+	int m_frames;      // 0xb4
+	int m_timer;       // 0xb8
+};
+
+// The sound / event object at +0x8c of the global at 0x554470.
+class cNetSound {
+public:
+	void FUN_00423a00();
+	void FUN_00423a30(int p_id, sVec2* p_pos, float p_volume);
+};
+
+// The global at 0x554470 is cUnk0x554470 (unk554470.h; m_unk0x8c is the cNetSound).
+
+// Three screen / menu objects the session pokes (globals at 0x554478, 0x554474, 0x5544a8).
+class cNetScreenA {
+public:
+	void FUN_00406960();
+};
+
+typedef sUnk0x554474 cNetScreenB; // (startlights.h)
+
+typedef cUnk0x5544a8 cNetScreenC; // (unk5544a8.h)
+
+extern cNetScreenA* g_unk0x554478;
+// 0x53e3c0 (sGameState, terrain.h) and 0x53e3bc (sUnk0x53e3bc, bonusgame.h) as this unit sees them.
+struct sUnk0x53e3bc;
+extern sUnk0x53e3bc* g_unk0x53e3bc;
+inline sNetSettings* FUN_inline_NetSettings() { return (sNetSettings*) g_unk0x53e3c0; }
+inline sNetProfile* FUN_inline_NetProfile() { return (sNetProfile*) g_unk0x53e3bc; }
+
+// VTABLE: LEGORACERS2 0x5342bc
+// SIZE 0x2b0c
+class cNetSession : public cObject {
+public:
+	cNetSession(sObjectDesc* p_desc);
+	// 0x493690 is the scalar deleting destructor with this inline body expanded; not annotated
+	~cNetSession() { ((cUnk0x5543f8*) &m_chat.m_keys)->FUN_00479030(); }
+
+	int VTable0x18(float p_time);                  // 0x493a40
+	int VTable0x50() { return sizeof(*this); }     // 0x493680
+
+	void FUN_004936d0();
+	void FUN_00493760(int p_id, int p_frames);
+	int FUN_004937f0();
+	void FUN_004938b0();
+	int FUN_004938f0();
+	void FUN_00493930();
+	void FUN_00493970();
+	void FUN_00493990();
+	int FUN_004939c0(int p_index);
+	void FUN_00493c40(float p_time);
+	void FUN_004942f0(int p_to);
+	void FUN_00494330(int p_to);
+	void FUN_00494370(int p_to);
+	void FUN_004940c0(int p_to);
+	void FUN_00494170(int p_to);
+	void FUN_00494220(int p_to);
+	void FUN_004943b0();
+	void FUN_00494420();
+	void FUN_00493dd0(float p_time);
+	void FUN_00494670(float p_time);
+	int FUN_004949a0(float p_time);
+	void FUN_00494a50();
+	void FUN_00494ae0();
+	void FUN_00494b20();
+	sNetName* FUN_00494cd0(int p_index);
+	void FUN_00494d10(int p_id);
+	int FUN_00494d80();
+	void FUN_00494de0();
+	void FUN_00494e20();
+	void FUN_00494e60();
+
+	int FUN_inline_FindPlayer(int p_id)
+	{
+		for (int i = 0; i < 8; i++) {
+			if (m_players[i].m_id == p_id) {
+				return i;
+			}
+		}
+
+		return -1;
+	}
+
+	int m_state;                  // 0x58
+	int m_mode;                   // 0x5c 1 = server, 2 = client, 3 = none
+	int m_serverState;            // 0x60
+	int m_clientState;            // 0x64
+	float m_timer;                // 0x68
+	char m_unk0x6c[0x830];        // 0x6c
+	char m_sessions[0x2bc];       // 0x89c session list
+	int m_maxSessions;            // 0xb58
+	sName24 m_gameName;           // 0xb5c
+	cChatBox m_chat;              // 0xb74
+	float m_countdown;            // 0xe4c
+	sNetPlayer m_players[8];      // 0xe50
+	int m_unk0x27f0;              // 0x27f0
+	int m_unk0x27f4;              // 0x27f4
+	int m_unk0x27f8;              // 0x27f8
+	int m_laps;                   // 0x27fc
+	int m_numPlayers;             // 0x2800
+	cSlotPool m_pool;             // 0x2804
+	int m_unk0x2a84;              // 0x2a84
+	int m_unk0x2a88;              // 0x2a88
+	int m_numRecs;                // 0x2a8c
+	int m_unk0x2a90[10];          // 0x2a90
+	int m_unk0x2ab8[10];          // 0x2ab8
+	int m_unk0x2ae0[10];          // 0x2ae0
+	int m_unk0x2b08;              // 0x2b08
+};
+
+// The global at 0x5544b0 (declared as chatbox.h's view sUnk0x5544b0) is this session.
+inline cNetSession* FUN_inline_Session() { return (cNetSession*) g_unk0x5544b0; }
+
+#endif // GAMENET_H

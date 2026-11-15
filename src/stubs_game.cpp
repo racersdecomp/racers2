@@ -595,3 +595,43 @@ int cCarBuilderChassis::FUN_0046a200(sFileName* p_name)
 {
 	return 0;
 }
+
+// ---------------------------------------------------------------------------
+// g19 support: gamenet.cpp (cNetSession), fxclients.cpp
+// ---------------------------------------------------------------------------
+#include "gamenet.h"
+
+// GLOBAL: LEGORACERS2 0x554478
+cNetScreenA* g_unk0x554478;
+
+// STUB: LEGORACERS2 0x406960
+void cNetScreenA::FUN_00406960() {}
+
+// STUB: LEGORACERS2 0x40e8e0
+void cNetScreenB::FUN_0040e8e0(int p_a) {}
+
+// STUB: LEGORACERS2 0x41dcc0
+void cNetScreenC::FUN_0041dcc0(int p_a, int p_b) {}
+
+// STUB: LEGORACERS2 0x40aef0
+sNetName::sNetName()
+{
+}
+
+// STUB: LEGORACERS2 0x449640
+void cNetRacer::FUN_00449640(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x423a00
+void cNetSound::FUN_00423a00()
+{
+}
+
+// STUB: LEGORACERS2 0x423a30
+void cNetSound::FUN_00423a30(int p_id, sVec2* p_pos, float p_volume)
+{
+}
+
+// 0x409190 (the shared empty constructor) is annotated as sVec2::sVec2.
+sNetRec::sNetRec() {}

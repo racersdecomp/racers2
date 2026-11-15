@@ -6,6 +6,7 @@
 #include "overlay.h" // sObjectDescHead
 #include "objflags.h"
 #include "unk554470.h"
+#include "unk5544a8.h"
 #include "event.h"
 #include "animmaster.h"
 #include "foyerhotspot.h"
@@ -143,10 +144,7 @@ inline void FUN_inline_ClearFlag(unsigned int* p_flags, unsigned int p_flag)
 
 // cUnk0x554480 (g_unk0x554480, the game manager): bonusgame.h.
 
-class cUnk0x5544a8 {
-public:
-	void FUN_0041de70(int p_a);
-};
+// cUnk0x5544a8: unk5544a8.h.
 
 extern const float g_unk0x52f2f0;
 extern cUnk0x554480* g_unk0x554480;

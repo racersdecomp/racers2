@@ -794,12 +794,6 @@ void cUnk0x5544a4::FUN_004917c0(cObject* p_object)
 {
 }
 
-// STUB: LEGORACERS2 0x493550
-int cLR2App::VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x49b5a0
 void cLR2App::SetDisplayMode(const sDisplayMode* p_mode, int p_save)
 {

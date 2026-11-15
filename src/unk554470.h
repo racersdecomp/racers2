@@ -6,6 +6,7 @@
 // cameras, models, scenes and lights by handle (the character builder, unk463b60.cpp).
 class cUnk0x42b330;
 class cCarBuilderChassis; // carbuilder.h
+class cNetSound;          // gamenet.h
 
 class cUnk0x554470 {
 public:
@@ -30,6 +31,8 @@ public:
 	cCarBuilderChassis* m_unk0x6c; // 0x6c (carbuilder.cpp)
 	char m_unk0x70[0x8];
 	cUnk0x42b330* m_unk0x78; // 0x78
+	char m_unk0x7c[0x10];
+	cNetSound* m_unk0x8c;    // 0x8c sound / event object (gamenet.cpp)
 };
 
 class cUnk0x42b330 {
