@@ -11,6 +11,15 @@
 
 #include <math.h>
 
+// A colour argument built in the call expression (the original passes the scale and the bytes through a
+// temporary: 0x4402b0 / 0x44c630).
+struct sMiniFigColourTemp : sMiniFigColour {
+	sMiniFigColourTemp(const unsigned char* p_bytes, float p_scale) : sMiniFigColour(p_bytes)
+	{
+		m_scale = p_scale;
+	}
+};
+
 // Unit 0x44b260 - 0x44ca50. Static initialisers in order: 2 pi (0x44b260, maths.h, not annotated),
 // g_unk0x56eca0 (0x44b280), g_unk0x56ec90 (0x44b2a0) and g_unk0x56ec94 (0x44b2d0); the jmp thunks in
 // front of each are compiler generated. 0x44ca10 / 0x44ca20 / 0x44ca30 (sub ecx, 0x58; jmp) and
@@ -586,9 +595,7 @@ void cLegoWheel::VTable0x10(int p_contact_arg)
 			else {
 				vel = m_unk0xc0;
 			}
-			sWheelSparkColour colour(surface->m_colour, surface->m_unk0x08);
-			float strength = ((cUnk0x4403a0*) &vel)->FUN_004403a0();
-			g_unk0x5430f8->FUN_004403f0(&p, strength, *(sMiniFigColour*) &colour);
+			g_unk0x5430f8->FUN_004403f0(&p, ((cUnk0x4403a0*) &vel)->FUN_004403a0(), sMiniFigColourTemp(surface->m_colour, surface->m_unk0x08));
 		}
 	}
 }

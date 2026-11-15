@@ -25,8 +25,8 @@ static inline void SetPoint(sPoint2* p_p, sVec2 p_v)
 
 static inline float AbsF(float p_x)
 {
-	*(unsigned int*) &p_x &= 0x7fffffff;
-	return p_x;
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
 }
 
 // FUNCTION: LEGORACERS2 0x4196f0
@@ -424,10 +424,10 @@ void cMenuVolume::VTable0x00()
 	if (y < m_boundsMin.m_y) {
 		m_boundsMin.m_y = y;
 	}
-	if (m_boundsMax.m_x < right) {
+	if (right > m_boundsMax.m_x) {
 		m_boundsMax.m_x = right;
 	}
-	if (m_boundsMax.m_y < height + y) {
+	if (height + y > m_boundsMax.m_y) {
 		m_boundsMax.m_y = height + y;
 	}
 
@@ -444,10 +444,10 @@ void cMenuVolume::VTable0x00()
 		if (py < m_boundsMin.m_y) {
 			m_boundsMin.m_y = py;
 		}
-		if (m_boundsMax.m_x < size.m_x + px) {
+		if (size.m_x + px > m_boundsMax.m_x) {
 			m_boundsMax.m_x = size.m_x + px;
 		}
-		if (m_boundsMax.m_y < size.m_y + py) {
+		if (size.m_y + py > m_boundsMax.m_y) {
 			m_boundsMax.m_y = size.m_y + py;
 		}
 		sprite++;
@@ -1100,7 +1100,7 @@ int cMenuChoice2::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 		}
 		sPoint2 mouse;
 		cursor->FUN_00424130((sVec2*) &mouse);
-		if (0.0001f < AbsF(m_mouseX - mouse.m_x) || 0.0001f < AbsF(m_mouseY - mouse.m_y)) {
+		if (AbsF(m_mouseX - mouse.m_x) > 0.0001f || AbsF(m_mouseY - mouse.m_y) > 0.0001f) {
 			if (*hover != -1) {
 				m_selected = *hover;
 			}
@@ -1206,10 +1206,11 @@ int cMenuNumber::FUN_0041b840()
 		m_digits[1] = 0;
 		return value / 10;
 	}
+	int tens = value / 10;
 	m_digits[1] = digit + '0';
 	m_digits[2] = 0;
-	m_digits[0] = (char) ((value / 10) % 10) + '0';
-	return (value / 10) / 10;
+	m_digits[0] = (char) (tens % 10) + '0';
+	return tens / 10;
 }
 
 // FUNCTION: LEGORACERS2 0x41b8a0
@@ -1319,10 +1320,10 @@ void cMenuNumber::VTable0x00()
 	if (y < m_boundsMin.m_y) {
 		m_boundsMin.m_y = y;
 	}
-	if (m_boundsMax.m_x < right) {
+	if (right > m_boundsMax.m_x) {
 		m_boundsMax.m_x = right;
 	}
-	if (m_boundsMax.m_y < height + y) {
+	if (height + y > m_boundsMax.m_y) {
 		m_boundsMax.m_y = height + y;
 	}
 	m_value = saved;
@@ -1470,10 +1471,10 @@ void cMenuChoice::VTable0x00()
 			if (y < m_boundsMin.m_y) {
 				m_boundsMin.m_y = y;
 			}
-			if (m_boundsMax.m_x < width + x) {
+			if (width + x > m_boundsMax.m_x) {
 				m_boundsMax.m_x = width + x;
 			}
-			if (m_boundsMax.m_y < y + height) {
+			if (y + height > m_boundsMax.m_y) {
 				m_boundsMax.m_y = y + height;
 			}
 			i++;

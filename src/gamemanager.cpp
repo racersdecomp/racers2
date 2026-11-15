@@ -314,11 +314,9 @@ void sUnlockSet::FUN_0040b000()
 {
 	m_unk0x00 = 0;
 	m_unk0x04 = 0;
-	m_ids[0] = -1;
-	m_ids[1] = -1;
-	m_ids[2] = -1;
-	m_ids[3] = -1;
-	m_ids[4] = -1;
+	for (int i = 0; i < 5; i++) {
+		m_ids[i] = -1;
+	}
 	m_unk0x1c = 0;
 }
 
