@@ -581,7 +581,7 @@ void cTBWeapon::FUN_0048f850(float p_radius, int p_mode)
 // FUNCTION: LEGORACERS2 0x48fbf0
 void cTBWeapon::FUN_004aa790()
 {
-	if (g_unk0x679ef0->m_unk0x270.FUN_inline_IsVisible(&m_pos, m_radius)) {
+	if (g_unk0x679ef0->m_unk0x270[0].FUN_inline_IsVisible(&m_pos, m_radius)) {
 		int n = ((cRendererView*) g_unk0x549dfc)->FUN_004bdf00(&m_pos) - 10;
 		if (n < 0) {
 			n = 0;
