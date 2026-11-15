@@ -13,7 +13,7 @@
 // 0x439520/0x439530, 0x439550/0x439560 (the factory). 0x43a0a0 / 0x43a0b0 / 0x43a0c0 are the
 // empty destructors of three function-local statics in FUN_00439bd0.
 
-// This unit's own constants (.rdata 0x530b90 - 0x530b9c; loaded, not folded). 0x530c54 (2.6),
+// This unit's own constants (.rdata 0x530b90 - 0x530b98; loaded, not folded). 0x530b9c (0.0625) is shared and a literal. 0x530c54 (2.6),
 // 0x530c58 (1/180) and 0x530c5c (1.2) are shared with other units and are left as literals.
 // GLOBAL: LEGORACERS2 0x530b90
 const float c_unk0x530b90 = 0.8f;
@@ -21,8 +21,6 @@ const float c_unk0x530b90 = 0.8f;
 const float c_unk0x530b94 = 0.25f;
 // GLOBAL: LEGORACERS2 0x530b98
 const float c_unk0x530b98 = 1.0f;
-// GLOBAL: LEGORACERS2 0x530b9c
-const float c_unk0x530b9c = 0.0625f;
 
 // GLOBAL: LEGORACERS2 0x56c338
 float g_unk0x56c338 = c_unk0x530b90 * 3.0f - c_unk0x530b90;
@@ -59,7 +57,7 @@ sVortexColour g_unk0x56cb20(0xff, 0x00, 0xff, 0x80);
 sVortexColour g_unk0x56c344(0x00, 0xff, 0xff, 0x80);
 
 // GLOBAL: LEGORACERS2 0x56c340
-float g_unk0x56c340 = (g_pi + g_pi) * c_unk0x530b9c;
+float g_unk0x56c340 = (g_pi + g_pi) * 0.0625f;
 
 // GLOBAL: LEGORACERS2 0x56c318
 cBonusVortexFactory g_bonusVortexFactory("cBonusVortex");
