@@ -291,7 +291,7 @@ def cache_put(key, r):
     os.replace(tmp, CACHE_DIR / f"{key}.json")
 
 
-def prune_runs(keep=40):
+def prune_runs(keep=150):
     try:
         dirs = sorted(RUNS.iterdir(), key=lambda d: d.stat().st_mtime)
     except OSError:
@@ -445,6 +445,20 @@ def cmd_run(a):
     r = launch(syms, text, a.timeout, tag="run", shot=a.shot, nodll=a.nodll, use_cache=not a.fresh)
     L = describe(syms, r, out=RTDIR / "run.summary.txt")
     print("\n".join(L[:30]))
+    if a.units:
+        per = {}
+        for o, n in r["hits"].items():
+            e = syms.fn.get(o)
+            u = e[4] if e else "?"
+            c = per.setdefault(u, [0, 0])
+            c[0] += 1
+            c[1] += n
+        units = syms.units()
+        rows = sorted(per.items(), key=lambda kv: -kv[1][0])
+        out = RTDIR / "run.units.txt"
+        out.write_text("".join(f"{u} {c[0]}/{len(units.get(u, []))} functions hit, {c[1]} calls\n" for u, c in rows))
+        print(f"units hit: {len(per)} of {len(units)} hooked units; top: " + ", ".join(
+            f"{u} {c[0]}/{len(units.get(u, []))}" for u, c in rows[:12]) + f" (all: {out})")
     return {"pass": 0, "fail": 1}.get(r["verdict"], 2)
 
 
@@ -660,6 +674,11 @@ def cmd_show(a):
     r["verdict"] = verdict(r)
     r["paths"] = {"dir": str(d)}
     print("\n".join(describe(syms, r, top=a.top)))
+    if a.unit:
+        want = set(a.unit.split(","))
+        rows = sorted(((n, o) for o, n in r["hits"].items() if o in syms.fn and syms.fn[o][4] in want), reverse=True)
+        for n, o in rows:
+            print(f"  hit {n:>10} {o:#x} {syms.fn[o][5]} ({syms.fn[o][4]})")
     return 0
 
 
@@ -709,6 +728,7 @@ def main():
     p.add_argument("--shot", action="store_true", help="screenshot of the game window at the timeout (PNG)")
     p.add_argument("--nodll", action="store_true")
     p.add_argument("--fresh", action="store_true", help="ignore the result cache")
+    p.add_argument("--units", action="store_true", help="per-unit hit summary (build-hook/rt/run.units.txt)")
     p = sub.add_parser("bisect")
     p.add_argument("--args", default=None, help="game command line (default: $LR2_GAME_ARGS or /windowed)")
     p.add_argument("--from", dest="frm", default="known-good")
@@ -729,6 +749,7 @@ def main():
     p.add_argument("--args", default=None)
     p = sub.add_parser("show")
     p.add_argument("run", help="a directory under build-hook/rt/runs (name or path)")
+    p.add_argument("--unit", default=None, help="list the hit functions of these units (comma-separated)")
     p.add_argument("--top", type=int, default=8)
     p = sub.add_parser("addr")
     p.add_argument("addresses", nargs="+")

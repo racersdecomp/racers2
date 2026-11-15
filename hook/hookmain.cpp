@@ -387,15 +387,36 @@ int WINAPI TapMessageBoxA(HWND, LPCSTR p_text, LPCSTR p_caption, UINT p_type)
 	return r;
 }
 
-// WinMain's single-instance check is CreateMutexA("Saracen II") + ERROR_ALREADY_EXISTS; under the
-// harness each instance gets its own name, so several test instances (and a user's own game) can run.
+// The game's two named (session-wide) mutexes get a per-process name under the harness, so several test
+// instances (and a user's own game) never share them:
+// - "Saracen II": WinMain's single-instance check (CreateMutexA + ERROR_ALREADY_EXISTS);
+// - "ATDControlInterfacePollMutex": the controller poll lock (created by 0x4b9500, try-locked with
+//   OpenMutexA by 0x4f4bb0). Shared between instances, one instance's lock made another's main-thread
+//   first poll skip constructing s_timer, and its poll thread then divided by the half-built timer's 0
+//   ticks-per-second (0xc0000094 in 0x4b2c40) - the "timer race" seen only with parallel launches.
+const char* PerProcessName(const char* p_name, char* p_buf)
+{
+	if (p_name && (StrEqI(p_name, "Saracen II") || StrEqI(p_name, "ATDControlInterfacePollMutex"))) {
+		wsprintfA(p_buf, "%s lr2hook %lu", p_name, GetCurrentProcessId());
+		return p_buf;
+	}
+	return p_name;
+}
+
+HANDLE WINAPI TapOpenMutexA(DWORD p_access, BOOL p_inherit, LPCSTR p_name)
+{
+	char name[128];
+	typedef HANDLE(WINAPI * tOpenMutexA)(DWORD, BOOL, LPCSTR);
+	static tOpenMutexA real = 0;
+	if (!real)
+		real = (tOpenMutexA) GetProcAddress(GetModuleHandleA("kernel32.dll"), "OpenMutexA");
+	return real(p_access, p_inherit, PerProcessName(p_name, name));
+}
+
 HANDLE WINAPI TapCreateMutexA(LPSECURITY_ATTRIBUTES p_sa, BOOL p_owner, LPCSTR p_name)
 {
-	char name[96];
-	if (p_name && StrEqI(p_name, "Saracen II")) {
-		wsprintfA(name, "Saracen II lr2hook %lu", GetCurrentProcessId());
-		p_name = name;
-	}
+	char name[128];
+	p_name = PerProcessName(p_name, name);
 	typedef HANDLE(WINAPI * tCreateMutexA)(LPSECURITY_ATTRIBUTES, BOOL, LPCSTR);
 	static tCreateMutexA real = 0; // not through our own (patched) import slot
 	if (!real)
@@ -468,6 +489,8 @@ void InstallTaps()
 	n += PatchIat(game, "user32.dll", "MessageBoxA", (void*) TapMessageBoxA);
 	n += PatchIat(game, "kernel32.dll", "CreateMutexA", (void*) TapCreateMutexA);
 	n += PatchIat(g_base, "kernel32.dll", "CreateMutexA", (void*) TapCreateMutexA);
+	n += PatchIat(game, "kernel32.dll", "OpenMutexA", (void*) TapOpenMutexA);
+	n += PatchIat(g_base, "kernel32.dll", "OpenMutexA", (void*) TapOpenMutexA);
 	n += PatchIat(g_base, "user32.dll", "MessageBoxA", (void*) TapMessageBoxA);
 	// AddVectoredExceptionHandler is XP+ and not in the VC6 headers.
 	tAddVeh add = (tAddVeh) GetProcAddress(GetModuleHandleA("kernel32.dll"), "AddVectoredExceptionHandler");
