@@ -5,6 +5,18 @@
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "pickup.h"
 #include "weaponpickup.h"
+#include "tornado.h"
+#include "shockwave.h"
+#include "tbweapon.h"
+#include "corkscrew.h"
+#include "bloodhound.h"
+#include "stealth.h"
+#include "oilslick.h"
+#include "icecrystal.h"
+#include "rendergroupcache.h"
+#include "maths.h"
+#include <math.h>
+#include <string.h>
 inline void cPickupItem::FUN_004814f0() { ((cPickup*) this)->FUN_004814f0(); }
 inline void cPickupWeaponUser::FUN_004896e0(int p_a) { ((cWeaponPickup*) this)->FUN_004896e0(p_a); }
 inline void cPickupWeaponUser::FUN_00489850() { ((cWeaponPickup*) this)->FUN_00489850(); }
@@ -244,10 +256,88 @@ void cPickupManager::FUN_00490250(cPickupItem* p_item, cObject* p_racer)
 	}
 }
 
-// 0x490290 (736 bytes) creates the pickups.
-// STUB: LEGORACERS2 0x490290
+// The descriptions the pickups are created from (their definitions are in the weapons' units).
+extern sPickupDesc g_unk0x572fc0;
+extern sCorkMobileDesc g_unk0x573fb0;
+extern sPickupDesc g_unk0x573580;
+struct sSlizerDiskDesc;
+extern sSlizerDiskDesc g_unk0x576490;
+extern sGeneralMobileDesc g_unk0x5740a8;
+
+// FUNCTION: LEGORACERS2 0x490290
 void cPickupManager::FUN_00490290()
 {
+	int i;
+	cObject* object;
+	for (i = 2; i != 0; i--) {
+		object = new cTornado(&g_unk0x572fc0);
+		object->m_flags |= 0x400000;
+		m_items[m_count] = (cPickupItem*) object;
+		m_count++;
+	}
+
+	for (i = 2; i != 0; i--) {
+		object = new cShockwave(&g_unk0x572fc0);
+		object->m_flags |= 0x400000;
+		m_items[m_count] = (cPickupItem*) object;
+		m_count++;
+	}
+
+	for (i = 4; i != 0; i--) {
+		object = new cTBWeapon(&g_unk0x572fc0);
+		object->m_flags |= 0x400000;
+		m_items[m_count] = (cPickupItem*) object;
+		m_count++;
+	}
+
+	const char* suffixes[2] = {"1", "2"};
+	const char** suffix = suffixes;
+	int n = 2;
+	do {
+		strcpy((char*) &g_unk0x573fb0.m_name, "CorkScrew");
+		strcat((char*) &g_unk0x573fb0.m_name, *suffix);
+		object = new cCorkscrew(&g_unk0x573fb0);
+		suffix++;
+		object->m_flags |= 0x400000;
+		m_items[m_count] = (cPickupItem*) object;
+		n--;
+		m_count++;
+	} while (n != 0);
+
+	for (i = 8; i != 0; i--) {
+		object = new cSlizerDisk((sGeneralMobileDesc*) &g_unk0x576490);
+		object->m_flags |= 0x400000;
+		m_items[m_count] = (cPickupItem*) object;
+		m_count++;
+	}
+
+	for (i = 4; i != 0; i--) {
+		object = new cBloodhound(&g_unk0x573580);
+		object->m_flags |= 0x400000;
+		m_items[m_count] = (cPickupItem*) object;
+		m_count++;
+	}
+
+	for (i = 4; i != 0; i--) {
+		object = new cStealth(&g_unk0x572fc0);
+		object->m_flags |= 0x400000;
+		m_items[m_count] = (cPickupItem*) object;
+		m_count++;
+	}
+
+	for (i = 8; i != 0; i--) {
+		object = new cOilSlick(&g_unk0x572fc0);
+		object->m_flags |= 0x400000;
+		m_items[m_count] = (cPickupItem*) object;
+		m_count++;
+	}
+
+	for (i = 8; i != 0; i--) {
+		object = new cIceCrystal(&g_unk0x5740a8);
+		object->m_flags |= 0x400000;
+		m_items[m_count] = (cPickupItem*) object;
+		m_count++;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x490570
@@ -385,6 +475,154 @@ void cPickupManager::FUN_004907f0()
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x490830
+void cPickupFxA::VTable0x00()
+{
+	sVec3 v;
+	m_unk0x10 = 0;
+	v.m_x = 0.0f;
+	v.m_y = 0.0f;
+	v.m_z = 0.0f;
+	m_unk0x18 = v;
+	sMaterialInfo material;
+	material.m_unk0x4c = 0;
+	material.m_unk0x54 = 0;
+	m_unk0x14 = 0x1680000 / (int) (g_unk0x579140 * 5);
+	v.m_x = g_pi;
+	v.m_y = g_pi * -2.0f;
+	v.m_z = 0.0f;
+	m_unk0x24 = v;
+	float k = 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
+	m_unk0x24.m_x = k * m_unk0x24.m_x;
+	m_unk0x24.m_y = k * m_unk0x24.m_y;
+	m_unk0x24.m_z = k * m_unk0x24.m_z;
+	m_unk0x04 = 0x20;
+	m_unk0x78 = 0xb40000;
+	m_unk0xd4 = 0.0f;
+	v.m_x = 0.0f;
+	v.m_y = 0.0f;
+	v.m_z = 0.0f;
+	m_unk0x80 = v;
+	m_unk0x7c = 0x1680000 / (int) (g_unk0x579140 * 5);
+	v.m_x = -g_pi;
+	v.m_y = g_pi + g_pi;
+	v.m_z = 0.0f;
+	m_unk0x8c = v;
+	material.m_diffuse.m_r = 0.0f;
+	material.m_diffuse.m_g = 0.0f;
+	material.m_diffuse.m_b = 0.0f;
+	material.m_diffuse.m_a = 0.0f;
+	material.m_ambient.m_r = 0.6f;
+	material.m_ambient.m_g = 0.6f;
+	material.m_ambient.m_b = 0.6f;
+	material.m_ambient.m_a = 0.0f;
+	material.m_specular.m_r = 0.0f;
+	material.m_specular.m_g = 0.0f;
+	material.m_specular.m_b = 0.0f;
+	material.m_specular.m_a = 0.0f;
+	material.m_emissive.m_r = 0.0f;
+	material.m_emissive.m_g = 0.0f;
+	material.m_emissive.m_b = 0.0f;
+	material.m_emissive.m_a = 0.0f;
+	material.m_power = 0.0f;
+	material.m_unk0x44 = 0.0f;
+	material.m_unk0x48 = 1;
+	k = 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
+	m_unk0x8c.m_x = k * m_unk0x8c.m_x;
+	m_unk0x8c.m_y = k * m_unk0x8c.m_y;
+	m_unk0x8c.m_z = k * m_unk0x8c.m_z;
+	m_unk0x08 = g_renderer->FUN_004c0770(&material, 0);
+	m_unk0x58 = g_renderer->FUN_004c06d0(m_unk0x08);
+	m_unk0x0c = g_renderer->FUN_004c0b70("game data\\common\\textures\\pickup band.tga", 0, -1, 1, 1);
+	sModelMesh* mesh = new sModelMesh;
+	int segments = m_unk0x04;
+	m_unk0x54 = mesh;
+	mesh->m_unk0x04 = m_unk0x08;
+	m_unk0x54->m_layers.m_mask = 0;
+	m_unk0x54->m_layers.m_count = 0;
+	m_unk0x54->m_layers.m_unk0x07 = 1;
+	int n = segments * 2;
+	m_unk0x54->m_unk0x00 = n - 2;
+	m_unk0x54->m_unk0x02 = n;
+	m_unk0x54->m_unk0x0c = g_renderer->VTable0x44(0xb, n, 1, 0);
+	m_unk0x54->m_unk0x10 = g_renderer->VTable0x100(1, n);
+	{
+		sUnk0x08 layer;
+		layer.m_unk0x00 = 0;
+		layer.m_unk0x04.m_unk0x00 = m_unk0x0c;
+		layer.m_unk0x04.m_unk0x02 = 0;
+		layer.m_unk0x04.m_unk0x03 = 3;
+		m_unk0x54->m_layers.FUN_inline_Add(layer);
+	}
+
+	cVertexBufferView* vertices = m_unk0x54->m_unk0x0c;
+	if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
+		float angleStep = (g_pi + g_pi) / (float) m_unk0x04;
+		float angle = 0.0f;
+		float v = 1.0f;
+		float vStep = -2.0f / (float) m_unk0x04;
+		vertices->VTable0x4c(0);
+		int i = 0;
+		if (m_unk0x04 > 0) {
+			do {
+				float c = (float) cos(angle);
+				sVec3 normal;
+				normal.m_x = -c;
+				normal.m_y = 0.0f;
+				float s = (float) sin(angle);
+				normal.m_z = s;
+				sVec3 pos;
+				pos.m_x = c * -0.95f;
+				pos.m_y = 0.15f;
+				pos.m_z = s * 0.95f;
+				vertices->VTable0x78(&pos);
+				vertices->VTable0x80(&normal);
+				float uv[2];
+				uv[0] = 0.0f;
+				uv[1] = v;
+				vertices->VTable0x90(0, uv);
+				vertices->VTable0x50();
+				pos.m_y = -0.15f;
+				vertices->VTable0x78(&pos);
+				vertices->VTable0x80(&normal);
+				uv[0] = 1.0f;
+				uv[1] = v;
+				vertices->VTable0x90(0, uv);
+				vertices->VTable0x50();
+				v = vStep + v;
+				i++;
+				angle = angleStep + angle;
+			} while (i < m_unk0x04);
+		}
+
+		vertices->VTable0x08(1);
+	}
+
+	cIndexBufferView* indices = m_unk0x54->m_unk0x10;
+	if (indices->VTable0x04(0, 0, 1) == 1) {
+		int bytes = n * 2;
+		short* temp = (short*) cMemManager::GetInstance()->FUN_004a40d0(bytes, "Temp indices");
+		short* p = temp;
+		for (int j = 0; j < n; j++) {
+			*p = (short) j;
+			p++;
+		}
+
+		FUN_inline_Memcpy(indices->m_unk0x14, temp, bytes);
+		indices->m_unk0x14 = (short*) ((char*) indices->m_unk0x14 + bytes);
+		cMemManager::GetInstance()->Free(temp);
+		indices->VTable0x08(1, 1);
+	}
+
+	g_renderer->VTable0x48(m_unk0x54);
+	material.m_unk0x48 = 2;
+	m_unk0x70 = g_renderer->FUN_004c0770(&material, 0);
+	m_unk0xc0 = g_renderer->FUN_004c06d0(m_unk0x70);
+	m_unk0x74 = g_renderer->FUN_004c0b70("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
+	FUN_004be8d0(&m_unk0xbc, (short) m_unk0x70, (short) m_unk0x74, (((g_renderer->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
+	VTable0x04();
+}
+
 // FUNCTION: LEGORACERS2 0x490dc0
 void cPickupFxA::VTable0x10()
 {
@@ -401,6 +639,80 @@ void cPickupFxA::VTable0x10()
 		delete m_unk0x54;
 		m_unk0x54 = 0;
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x490e50
+int cPickupFxA::VTable0x04()
+{
+	unsigned char buffer[4];
+	m_unk0x10 += m_unk0x14;
+	if (m_unk0x10 >= 0x1680000) {
+		m_unk0x10 -= 0x1680000;
+	}
+
+	sVec3* euler = &m_unk0x18;
+	euler->m_x = m_unk0x24.m_x + euler->m_x;
+	euler->m_y = m_unk0x24.m_y + euler->m_y;
+	euler->m_z = m_unk0x24.m_z + euler->m_z;
+	m_unk0x30.FUN_004a4f60(*euler);
+	unsigned char* c = g_renderer->FUN_004be460(buffer, m_unk0x10 >> 16, 0x3ff, 0x3ff);
+	m_unk0x5c.m_r = c[2] * (1.0f / 255.0f);
+	m_unk0x5c.m_g = c[1] * (1.0f / 255.0f);
+	m_unk0x5c.m_b = c[0] * (1.0f / 255.0f);
+	m_unk0x5c.m_a = c[3] * (1.0f / 255.0f);
+	sMaterialColourValue* emissive = &m_unk0x58->m_emissive;
+	emissive->m_r = m_unk0x5c.m_r;
+	emissive->m_g = m_unk0x5c.m_g;
+	emissive->m_b = m_unk0x5c.m_b;
+	emissive->m_a = m_unk0x5c.m_a;
+	m_unk0x78 += m_unk0x7c;
+	if (m_unk0x78 >= 0x1680000) {
+		m_unk0x78 -= 0x1680000;
+	}
+
+	euler = &m_unk0x80;
+	euler->m_x = m_unk0x8c.m_x + euler->m_x;
+	euler->m_y = m_unk0x8c.m_y + euler->m_y;
+	euler->m_z = m_unk0x8c.m_z + euler->m_z;
+	m_unk0x98.FUN_004a4f60(*euler);
+	c = g_renderer->FUN_004be460(buffer, m_unk0x78 >> 16, 0x3ff, 0x3ff);
+	m_unk0xc4.m_r = c[2] * (1.0f / 255.0f);
+	m_unk0xc4.m_g = c[1] * (1.0f / 255.0f);
+	m_unk0xc4.m_b = c[0] * (1.0f / 255.0f);
+	m_unk0xc4.m_a = c[3] * (1.0f / 255.0f);
+	m_unk0xd4 = (float) sin(m_unk0x80.m_y) * 0.25f + 0.75f;
+	m_unk0x6c = (float) cos(m_unk0x80.m_y) * 0.25f + 0.75f;
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x491040
+void cPickupFxA::VTable0x0c(cObject* p_object)
+{
+	float fade = ((cGeneralMobile*) p_object)->m_unk0x48->m_fade;
+	float f = 1.0f - fade;
+	float shell = f * m_unk0xd4;
+	sMaterialColourValue colour = m_unk0xc4;
+	sMaterialColourValue* emissive = &m_unk0xc0->m_emissive;
+	emissive->m_r = colour.m_r * shell;
+	emissive->m_g = colour.m_g * shell;
+	emissive->m_b = colour.m_b * shell;
+	emissive->m_a = colour.m_a * shell;
+	cMobileBody* body = (cGeneralMobile*) p_object;
+	cUnk0x549dfcView* renderer = g_renderer;
+	renderer->VTable0x30(&m_unk0x98, body->GetPos());
+	g_renderer->VTable0x4c(m_unk0xbc);
+	float band = f * m_unk0x6c;
+	colour = m_unk0x5c;
+	emissive = &m_unk0xc0->m_emissive;
+	emissive->m_r = colour.m_r * band;
+	emissive->m_g = colour.m_g * band;
+	emissive->m_b = colour.m_b * band;
+	emissive->m_a = colour.m_a * band;
+	renderer = g_renderer;
+	renderer->VTable0x30(&m_unk0x30, body->GetPos());
+	g_renderer->VTable0x4c(m_unk0xbc);
+	m_unk0x58->m_unk0x44 = fade;
+	g_renderer->VTable0x4c(m_unk0x54);
 }
 
 // FUNCTION: LEGORACERS2 0x4911e0
@@ -431,6 +743,99 @@ void cPickupManager::FUN_004917c0(cObject* p_object)
 	g_renderer->m_unk0x7c->VTable0x00(4, (cUnk0x48*) p_object, (sModelMesh*) &m_fxB, light);
 }
 
+
+// FUNCTION: LEGORACERS2 0x491220
+void cPickupFxB::VTable0x00()
+{
+	sVec3 v;
+	m_angle = 0xb40000;
+	v.m_x = 0.0f;
+	v.m_y = 0.0f;
+	v.m_z = 0.0f;
+	m_rot = v;
+	sMaterialInfo material;
+	material.m_unk0x4c = 0;
+	material.m_unk0x54 = 0;
+	m_angleSpeed = 0x1680000 / (int) (g_unk0x579140 * 5);
+	v.m_x = 0.0f;
+	v.m_y = g_pi + g_pi;
+	v.m_z = g_pi;
+	m_rotSpeed = v;
+	float k = 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
+	m_rotSpeed.m_x = k * m_rotSpeed.m_x;
+	m_rotSpeed.m_y = k * m_rotSpeed.m_y;
+	m_rotSpeed.m_z = k * m_rotSpeed.m_z;
+	material.m_diffuse.m_r = 0.0f;
+	material.m_diffuse.m_g = 0.0f;
+	material.m_diffuse.m_b = 0.0f;
+	material.m_diffuse.m_a = 0.0f;
+	material.m_ambient.m_r = 0.0f;
+	material.m_ambient.m_g = 0.0f;
+	material.m_ambient.m_b = 0.0f;
+	material.m_ambient.m_a = 0.0f;
+	material.m_specular.m_r = 0.0f;
+	material.m_specular.m_g = 0.0f;
+	material.m_specular.m_b = 0.0f;
+	material.m_specular.m_a = 0.0f;
+	material.m_emissive.m_r = 0.0f;
+	material.m_emissive.m_g = 0.0f;
+	material.m_emissive.m_b = 0.0f;
+	material.m_emissive.m_a = 0.0f;
+	material.m_power = 0.0f;
+	material.m_unk0x44 = 0.5f;
+	material.m_unk0x48 = 2;
+	m_unk0x04 = g_renderer->FUN_004c0770(&material, 0);
+	m_unk0x78 = g_renderer->FUN_004c06d0(m_unk0x04);
+	m_unk0x08 = g_renderer->FUN_004c0b70("game data\\common\\textures\\bonus game pickup.tga", 0, -1, 1, 1);
+	FUN_004be8d0(&m_unk0x74, (short) m_unk0x04, (short) m_unk0x08, (((g_renderer->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.5f);
+	cVertexBufferView* vertices = m_unk0x74->m_unk0x0c;
+	if (vertices->VTable0x04(0, 0, 0, 0) == 1) {
+		vertices->VTable0x4c(0);
+		int count = vertices->VTable0x30();
+		if (count > 0) {
+			do {
+				sVec3* pos = vertices->VTable0x58();
+				pos->m_x = pos->m_x * 1.5f;
+				pos = vertices->VTable0x58();
+				pos->m_y = pos->m_y * 0.8f;
+				pos = vertices->VTable0x58();
+				pos->m_z = pos->m_z * 1.5f;
+				vertices->VTable0x50();
+				count--;
+			} while (count != 0);
+		}
+
+		vertices->VTable0x08(1);
+	}
+
+	g_renderer->VTable0x48(m_unk0x74);
+	VTable0x04();
+}
+
+// FUNCTION: LEGORACERS2 0x491650
+void cPickupFxB::VTable0x0c(cObject* p_object)
+{
+	cMobileBody* body = (cGeneralMobile*) p_object;
+	float f = 1.0f - ((cGeneralMobile*) p_object)->m_unk0x48->m_fade;
+	sMaterialColourValue colour = *(sMaterialColourValue*) m_colourA;
+	sMaterialColourValue* emissive = &m_unk0x78->m_emissive;
+	emissive->m_r = colour.m_r * f;
+	emissive->m_g = colour.m_g * f;
+	emissive->m_b = colour.m_b * f;
+	emissive->m_a = colour.m_a * f;
+	cUnk0x549dfcView* renderer = g_renderer;
+	renderer->VTable0x30(&m_matrixA, body->GetPos());
+	g_renderer->VTable0x4c(m_unk0x74);
+	colour = *(sMaterialColourValue*) m_colourB;
+	emissive = &m_unk0x78->m_emissive;
+	emissive->m_r = colour.m_r * f;
+	emissive->m_g = colour.m_g * f;
+	emissive->m_b = colour.m_b * f;
+	emissive->m_a = colour.m_a * f;
+	renderer = g_renderer;
+	renderer->VTable0x30(&m_matrixB, body->GetPos());
+	g_renderer->VTable0x4c(m_unk0x74);
+}
 
 // FUNCTION: LEGORACERS2 0x4914b0
 int cPickupFxB::VTable0x04()
