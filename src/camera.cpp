@@ -244,30 +244,30 @@ void cCamera::FUN_004ba3b0()
 	int i;
 	if (m_unk0x314) {
 		float c = cos(halfX);
-		m_unk0x1d8.m_normals[1] = sVec3C(c, 0.0f, sin(halfX));
-		m_unk0x1d8.m_normals[2] = sVec3C(-c, 0.0f, sin(halfX));
+		m_unk0x1d8[0].m_normals[1] = sVec3C(c, 0.0f, sin(halfX));
+		m_unk0x1d8[0].m_normals[2] = sVec3C(-c, 0.0f, sin(halfX));
 		c = cos(halfY);
-		m_unk0x1d8.m_normals[3] = sVec3C(0.0f, c, sin(halfY));
-		m_unk0x1d8.m_normals[4] = sVec3C(0.0f, -c, sin(halfY));
+		m_unk0x1d8[0].m_normals[3] = sVec3C(0.0f, c, sin(halfY));
+		m_unk0x1d8[0].m_normals[4] = sVec3C(0.0f, -c, sin(halfY));
 
 		for (i = 1; i < 5; i++) {
-			m_unk0x1d8.m_points[i] = sVec3C(0.0f, 0.0f, 0.0f);
+			m_unk0x1d8[0].m_points[i] = sVec3C(0.0f, 0.0f, 0.0f);
 		}
 	}
 	else {
 		for (i = 1; i < 5; i++) {
-			m_unk0x1d8.m_normals[i] = sVec3C(0.0f, 0.0f, 1.0f);
-			m_unk0x1d8.m_points[i] = sVec3C(0.0f, 0.0f, m_near);
+			m_unk0x1d8[0].m_normals[i] = sVec3C(0.0f, 0.0f, 1.0f);
+			m_unk0x1d8[0].m_points[i] = sVec3C(0.0f, 0.0f, m_near);
 		}
 	}
 
-	sCameraFrustum* local = &m_unk0x1d8;
+	sCameraFrustum* local = &m_unk0x1d8[0];
 	local->m_normals[0] = sVec3C(0.0f, 0.0f, 1.0f);
-	m_unk0x1d8.m_points[0] = sVec3C(0.0f, 0.0f, m_near);
-	m_unk0x1d8.m_normals[5] = sVec3C(0.0f, 0.0f, -1.0f);
-	m_unk0x1d8.m_points[5] = sVec3C(0.0f, 0.0f, m_far);
+	m_unk0x1d8[0].m_points[0] = sVec3C(0.0f, 0.0f, m_near);
+	m_unk0x1d8[0].m_normals[5] = sVec3C(0.0f, 0.0f, -1.0f);
+	m_unk0x1d8[0].m_points[5] = sVec3C(0.0f, 0.0f, m_far);
 
-	sCameraFrustum* world = &m_unk0x270;
+	sCameraFrustum* world = &m_unk0x270[0];
 	world->m_normalsEnd = &world->m_normals[5];
 	world->m_count = 5;
 
