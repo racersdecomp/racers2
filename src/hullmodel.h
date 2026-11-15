@@ -12,6 +12,7 @@
 
 struct cUnk0x4fa9a0;
 struct cUnk0x4faef0;
+struct sUnk0x50b380; // hullquery.h
 
 // Vector that zeroes itself; the vertex constructor copies two of these.
 struct sVec3Zero : public sVec3 {
@@ -134,6 +135,8 @@ struct cUnk0x4fa9a0 {
 	int FUN_004fa9a0(int p_base);
 	void FUN_00508ee0();
 	int FUN_004facd0(int p_dst, int* p_size, int p_arg);
+	void FUN_0050ad20(void* p_a, void* p_b, sUnk0x50b380* p_c); // hullquery.cpp
+	void FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c); // hullquery.cpp (stub)
 
 	unsigned short* m_unk0x00; // 0x00
 	int m_unk0x04;             // 0x04
