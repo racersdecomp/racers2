@@ -410,7 +410,8 @@ int sFont::FUN_004c3db0(int p_char, sOverlaySpriteDesc* p_quad, float* p_width)
 int sFont::FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width)
 {
 	if (*p_text == ' ') {
-		*p_width = m_unk0x28 * m_unk0x14;
+		float w = m_unk0x28 * m_unk0x14;
+		*p_width = w;
 		return 1;
 	}
 

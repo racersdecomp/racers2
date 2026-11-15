@@ -752,8 +752,8 @@ int cSaveGame::FUN_00411a30(int p_i)
 		}
 	} else if (!m_raceBits.FUN_0040b140(p_i)) {
 		if (p_i == 0) {
-			m_unk0x1de4 = 1;
 			r = 0;
+			m_unk0x1de4 = 1;
 		} else {
 			r = 0xc;
 		}

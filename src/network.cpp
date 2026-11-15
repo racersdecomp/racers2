@@ -673,8 +673,8 @@ void cNetSendTable::FUN_004f3dd0()
 			if (oldest == -1) {
 				break;
 			}
-			entry = &m_entries[oldest];
 			m_used--;
+			entry = &m_entries[oldest];
 			entry->m_id = 0;
 			entry->m_handle = 0;
 			entry->m_state = 0;

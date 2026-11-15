@@ -661,7 +661,8 @@ void* sD3DVertexBuffer::FUN_004ea220(int p_first, int p_count, int p_write, int 
 		return data;
 	}
 
-	return (m_buffer->Lock(m_stride * p_first, m_stride * p_count, &data, lockFlags & ~D3DLOCK_DISCARD) == 0) ? data : 0;
+	lockFlags &= ~D3DLOCK_DISCARD;
+	return (m_buffer->Lock(m_stride * p_first, m_stride * p_count, &data, lockFlags) == 0) ? data : 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4ea2d0

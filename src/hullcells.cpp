@@ -68,9 +68,9 @@ int cUnk0x4fa9a0::FUN_00509c40(float* p_sphere, void* p_out)
 	lo.m_x -= p_sphere[3];
 	lo.m_y -= p_sphere[3];
 	lo.m_z -= p_sphere[3];
-	hi.m_z += p_sphere[3];
 	hi.m_x += p_sphere[3];
 	hi.m_y += p_sphere[3];
+	hi.m_z += p_sphere[3];
 
 	if (!FUN_00509d00((float*) &lo, (float*) &hi)) {
 		return 0;

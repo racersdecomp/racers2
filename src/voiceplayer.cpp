@@ -43,11 +43,9 @@ int g_unk0x543d34 = 16;
 int g_unk0x543d38 = 1;
 
 // FUNCTION: LEGORACERS2 0x45f9e0
-cVoicePlayer::cVoicePlayer(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cVoicePlayer::cVoicePlayer(sObjectDesc* p_desc)
+	: cObject(9, p_desc, 0), m_manager(0), m_id(-1), m_unk0x6c(0)
 {
-	m_manager = 0;
-	m_id = -1;
-	m_unk0x6c = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x45fa20

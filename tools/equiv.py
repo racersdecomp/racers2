@@ -2423,6 +2423,15 @@ def main():
         ap.error("no functions given")
     t0 = time.time()
     results = []
+    try:   # draw our threads from the machine-wide CPU budget (tools/slots.py, class "equiv")
+        import atexit
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import slots
+        _held = slots.acquire("-", 0, 0, a.jobs if len(addrs) > 1 else 1, "equiv", quiet=True, cmd="equiv.py")
+        if _held:
+            atexit.register(_held.release)
+    except Exception:
+        pass
     if a.jobs > 1 and len(addrs) > 1:
         Model(bdir, a.bss)          # fail here, not in every respawned worker
         with multiprocessing.Pool(a.jobs, initializer=_init, initargs=(str(bdir), a.bss, os.getpid())) as pool:

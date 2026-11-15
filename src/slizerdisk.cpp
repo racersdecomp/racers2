@@ -741,8 +741,8 @@ void cSlizerDisk::FUN_0048c910()
 	for (int i = 0x30; i != 0; i--) {
 		sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
 		if (node) {
-			node->m_unk0x48 = 2;
 			node->m_unk0x0c = g_unk0x576220;
+			node->m_unk0x48 = 2;
 			FUN_inline_Set((sVec2*) &node->m_unk0x38, g_unk0x533bb4, g_unk0x533bb4);
 			*(sSlizerTex*) &node->m_unk0x20 = tex;
 			*(int*) ((char*) node + 0x58) = 0;

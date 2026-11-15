@@ -502,9 +502,8 @@ void cSpline::FUN_004d1390(sVec3* p_out, int p_index, float p_t)
 
 // FUNCTION: LEGORACERS2 0x4d15e0
 cSplineBasis::cSplineBasis(int p_type, float p_param)
+	: m_param(p_param), m_type(p_type)
 {
-	m_type = p_type;
-	m_param = p_param;
 	FUN_004d1610();
 }
 

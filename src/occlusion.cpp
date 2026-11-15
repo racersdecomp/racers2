@@ -1570,16 +1570,14 @@ int cUnk0x67bafc::FUN_004d5c30(int p_x, int p_y, float* p_out)
 {
 	int shift = m_unk0xf4;
 	m_grid[0][((p_y >> shift) << m_log2Width) + (p_x >> shift)].FUN_004d5da0(p_out, m_unk0xcc);
-	float* corner = p_out;
 	int i;
-	for (i = 8; i != 0; i--) {
+	for (i = 0; i < 8; i++) {
 		sMatrix33 matrix;
 		matrix.FUN_004a4d30(&m_rot);
-		((sVec3*) corner)->FUN_004a4e00(matrix);
-		corner[0] = corner[0] + m_origin.m_x;
-		corner[1] = corner[1] + m_origin.m_y;
-		corner[2] = corner[2] + m_origin.m_z;
-		corner += 3;
+		((sVec3*) (p_out + i * 3))->FUN_004a4e00(matrix);
+		p_out[i * 3] = p_out[i * 3] + m_origin.m_x;
+		p_out[i * 3 + 1] = p_out[i * 3 + 1] + m_origin.m_y;
+		p_out[i * 3 + 2] = p_out[i * 3 + 2] + m_origin.m_z;
 	}
 	return 1;
 }
@@ -1694,8 +1692,8 @@ int cUnk0x67bafc::FUN_004d5f30(const char* p_file)
 			int i;
 			for (i = 0; i < m_numLevels; i++) {
 				file.FUN_004a2290(m_grid[i], height * width * 0x20, 1);
-				height = height >> 1;
 				width = width >> 1;
+				height = height >> 1;
 			}
 			return 1;
 		}

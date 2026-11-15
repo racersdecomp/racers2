@@ -190,7 +190,8 @@ int cInputState::FUN_0042b300()
 	}
 	FUN_0042b220(4);
 	signed char* pressed = (signed char*) &m_devices[2].m_pressed;
-	return (unsigned int) (*pressed & 0x40) >> 6;
+	unsigned int b = *pressed;
+	return (b & 0x40) >> 6;
 }
 
 // FUNCTION: LEGORACERS2 0x42b330
