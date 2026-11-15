@@ -500,8 +500,8 @@ void cTerrain2::FUN_004c9260(sVec3* p_out, unsigned int p_x, int p_y)
 	int dx = right - p_x;
 	float sx = m_scaleX + m_scaleX;
 	float sz = m_scaleZ + m_scaleZ;
-	p_out->m_z = -((float) dz * m_scaleY * sx);
 	p_out->m_x = -((float) dx * m_scaleY * sz);
+	p_out->m_z = -((float) dz * m_scaleY * sx);
 	p_out->m_y = sz * sx;
 	p_out->FUN_004a4c80();
 	if (p_out->m_y < 0.0f) {

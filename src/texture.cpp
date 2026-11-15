@@ -141,8 +141,8 @@ int cTextureItem::FUN_004bfd70()
 {
 	m_unk0x06 &= 0xfffd;
 	if (m_name[0] != 0) {
-		sTgaImage image;
 		int len = strlen(m_name);
+		sTgaImage image;
 		if (m_unk0x8c == 9) {
 			int i;
 			for (i = len; i >= 0 && m_name[i] != '\\'; i--) {
@@ -910,12 +910,12 @@ void sUnk0x4c06d0::FUN_004fb7f0(void* p_out)
 	out[0xd] = in[0xd];
 	float emissiveBlue = in[0xe];
 	out[0xf] = alpha;
+	out[2] = blue;
 	out[0xe] = emissiveBlue;
 	out[8] = in[8];
 	out[9] = in[9];
 	float specularBlue = in[10];
 	out[0xb] = alpha;
-	out[2] = blue;
 	out[10] = specularBlue;
 	out[0x10] = in[0x10];
 }

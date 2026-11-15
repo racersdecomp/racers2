@@ -36,8 +36,8 @@ cLocalisation::cLocalisation()
 // FUNCTION: LEGORACERS2 0x4b75c0
 void cLocalisation::FUN_004b75c0(sFileName* p_name, char (*p_extensions)[4], int p_numLanguages)
 {
-	m_fileName = *p_name;
 	m_numLanguages = p_numLanguages;
+	m_fileName = *p_name;
 	char(*extensions)[4] = (char(*)[4]) cMemManager::GetInstance()->Alloc(
 		p_numLanguages * 4,
 		"Localisation - File extension array space"

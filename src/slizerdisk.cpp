@@ -338,8 +338,8 @@ void cSlizerDisk::FUN_004aa790()
 	sSlizerVertex* v = m_unk0x10a4;
 	sSlizerTrail* trail = m_unk0x2a4;
 	for (i = 0; i < 0x40; i++, v++, trail++) {
-		if (trail->m_unk0x34 > g_unk0x52f2f0) {
-			unsigned char c = (unsigned char) (int) (trail->m_unk0x34 * g_unk0x52f89c);
+		if (trail->m_unk0x34 > 0.0f) {
+			unsigned char c = (unsigned char) (int) (trail->m_unk0x34 * 255.0f);
 			unsigned char bytes[4];
 			bytes[0] = c;
 			bytes[1] = c;
@@ -352,13 +352,13 @@ void cSlizerDisk::FUN_004aa790()
 			v->m_unk0x10[1].m_unk0x0c = colour;
 			int prevIndex = i == 0 ? 0x3f : i - 1;
 			sSlizerTrail* prev = &m_unk0x2a4[prevIndex];
-			if (prev->m_unk0x34 == g_unk0x52f2f0 || prevIndex == m_unk0x2ca4) {
+			if (prev->m_unk0x34 == 0.0f || prevIndex == m_unk0x2ca4) {
 				v->m_unk0x10[2].m_unk0x00 = trail->m_unk0x0c;
 				v->m_unk0x10[3].m_unk0x00 = trail->m_unk0x18;
 				v->m_unk0x10[2].m_unk0x0c = colour;
 				v->m_unk0x10[3].m_unk0x0c = colour;
 			} else {
-				unsigned char c2 = (unsigned char) (int) (trail->m_unk0x34 * g_unk0x52f89c);
+				unsigned char c2 = (unsigned char) (int) (trail->m_unk0x34 * 255.0f);
 				unsigned char bytes2[4];
 				bytes2[0] = c2;
 				bytes2[1] = c2;
@@ -414,7 +414,7 @@ int cSlizerDisk::VTable0x20()
 	if (m_unk0x184 == 4) {
 		sVec3 diff = m_unk0x1c0;
 		diff -= m_unk0xc0;
-		float k = g_unk0x5790d4 * g_unk0x52f3e4;
+		float k = g_unk0x5790d4 * 10.0f;
 		diff *= k;
 		m_unk0xc0 += diff;
 		m_pos.m_x = g_unk0x5790d4 * m_unk0xc0.m_x + m_pos.m_x;
@@ -536,7 +536,7 @@ float cSlizerDisk::FUN_0048bee0()
 	if (m_unk0x190->FUN_0044a4f0(1)->m_unk0x01 & 0x40) {
 		return -g_pi;
 	}
-	return g_unk0x52f2f0;
+	return 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x48c880
@@ -886,9 +886,9 @@ int cDiskSensorBody::FUN_0048d6c0(sContact* p_contact)
 		if (!other->m_unk0x54->VTable0x00(0)) {
 			if (((cMobileBody*) ((char*) other + 0x58))->VTable0x34(p_contact) != 1) {
 				m_unk0x128++;
-				sVec3 v = *(sVec3*) p_contact;
 				sQuat q;
 				FUN_inline_Conjugate(&q, &m_rot, -m_rot.m_x, -m_rot.m_y, -m_rot.m_z);
+				sVec3 v = *(sVec3*) p_contact;
 				sMatrix33 m;
 				m.FUN_004a4d30(&q);
 				v.FUN_004a4e00(m);
@@ -897,8 +897,8 @@ int cDiskSensorBody::FUN_0048d6c0(sContact* p_contact)
 					m_unk0x138 = dist;
 					sVec3* n = &m_unk0x12c;
 					*n = p_contact->m_unk0x0c;
-					if ((m_unk0x13c.m_z * n->m_z) + (m_unk0x13c.m_y * n->m_y) + (m_unk0x13c.m_x * n->m_x) < g_unk0x52f2f0) {
-						*n *= g_unk0x52f2d4;
+					if ((m_unk0x13c.m_z * n->m_z) + (m_unk0x13c.m_y * n->m_y) + (m_unk0x13c.m_x * n->m_x) < 0.0f) {
+						*n *= (-1.0f);
 					}
 				}
 			}

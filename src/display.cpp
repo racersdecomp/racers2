@@ -523,8 +523,8 @@ cVertexBuffer::cVertexBuffer()
 	m_stride = 0x20;
 	m_data = 0;
 	m_entry = 0;
-	m_unk0x3c = 0;
 	m_flagsRaw &= 0xffffffcc;
+	m_unk0x3c = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4abe30
@@ -1855,10 +1855,13 @@ int cDisplay::VTable0x0e8()
 // FUNCTION: LEGORACERS2 0x4aeb50
 unsigned int cDisplay::VTable0x110(unsigned char p_flags)
 {
-	if ((p_flags & 8) && FUN_004e6380() == 1) {
-		return 0x10;
+	unsigned int result = 0;
+	if (p_flags & 8) {
+		if (FUN_004e6380() == 1) {
+			result = 0x10;
+		}
 	}
-	return 0;
+	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x4aeb70

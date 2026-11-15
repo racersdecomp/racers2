@@ -197,7 +197,7 @@ struct sHudMeshFlags {
 // SIZE 0x194
 // VTABLE: LEGORACERS2 0x530830 cObject
 // VTABLE: LEGORACERS2 0x5307e0 cMobileBody
-class cHudArrow : public cUnk0x5308d0 {
+class cHudArrow : public cGeneralMobile {
 public:
 	cHudArrow(cTypeId p_type, sGeneralMobileDesc* p_desc); // 0x42f140
 
@@ -206,6 +206,9 @@ public:
 	void FUN_004aa790();   // 0x4332d0
 	void FUN_00433400(int p_a);
 
+	float m_unk0x180;
+	int m_unk0x184;
+	cCamera* m_unk0x188;
 	int m_unk0x18c; // 0x18c
 	int m_unk0x190; // 0x190
 };

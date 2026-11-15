@@ -239,8 +239,9 @@ public:
 void cFxHost::Body0x3c(int p_a, int p_b)
 {
 	sContact* contact = (sContact*) p_a;
+	void* self = (void*) cObject::m_unk0x54;
 	void* other = contact->m_shapeA;
-	if (other == (void*) cObject::m_unk0x54) {
+	if (other == self) {
 		other = contact->m_shapeB;
 	}
 
@@ -286,6 +287,31 @@ void cUnk0x4731f0::FUN_00473c60()
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x473ec0
+void sFxPool::FUN_00473ec0()
+{
+	if (m_data != 0) {
+		for (int i = m_count - 1; i >= 0; i--) {
+			FUN_00473b30(i)->VTable0x10();
+		}
+		operator delete(m_data);
+		m_data = 0;
+	}
+}
+
+// The pool shut-down as the spawner's destructor expands it (the original inlined it there; the
+// out-of-line copy 0x473ec0 has no caller).
+inline void FUN_inline_PoolShutdown(sFxPool* p_pool)
+{
+	if (p_pool->m_data != 0) {
+		for (int i = p_pool->m_count - 1; i >= 0; i--) {
+			p_pool->FUN_00473b30(i)->VTable0x10();
+		}
+		operator delete(p_pool->m_data);
+		p_pool->m_data = 0;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x473c80
 void cUnk0x4731f0::FUN_00473c80()
 {
@@ -309,31 +335,19 @@ void cUnk0x4731f0::FUN_00473c80()
 	FUN_inline_EffectView()->FUN_004c0ee0(m_unk0xc0, 1);
 	FUN_inline_EffectView()->FUN_004c0ee0(m_unk0xbc, 1);
 
-	m_unk0x6c.FUN_00473ec0();
-	m_unk0x5c.FUN_00473ec0();
-	m_unk0x4c.FUN_00473ec0();
-	m_unk0x3c.FUN_00473ec0();
-	m_unk0x2c.FUN_00473ec0();
-	m_unk0x1c.FUN_00473ec0();
-	m_unk0x0c.FUN_00473ec0();
+	FUN_inline_PoolShutdown(&m_unk0x6c);
+	FUN_inline_PoolShutdown(&m_unk0x5c);
+	FUN_inline_PoolShutdown(&m_unk0x4c);
+	FUN_inline_PoolShutdown(&m_unk0x3c);
+	FUN_inline_PoolShutdown(&m_unk0x2c);
+	FUN_inline_PoolShutdown(&m_unk0x1c);
+	FUN_inline_PoolShutdown(&m_unk0x0c);
 
 	if (m_unk0x00 != 0) {
 		operator delete(m_unk0x00);
 		m_unk0x00 = 0;
 	}
 	m_unk0xcc = 0;
-}
-
-// FUNCTION: LEGORACERS2 0x473ec0
-void sFxPool::FUN_00473ec0()
-{
-	if (m_data != 0) {
-		for (int i = m_count - 1; i >= 0; i--) {
-			FUN_00473b30(i)->VTable0x10();
-		}
-		operator delete(m_data);
-		m_data = 0;
-	}
 }
 
 // FUNCTION: LEGORACERS2 0x473f00
@@ -427,11 +441,12 @@ void cUnk0x4731f0::FUN_00474070(sVec3* p_pos, float p_a, int p_count, cModel* p_
 // FUNCTION: LEGORACERS2 0x474120
 void cUnk0x4731f0::FUN_00474120(unsigned int p_colour, sVec3* p_pos, float p_speed, float p_range)
 {
-	cFxSprite* sprite = (cFxSprite*) FUN_00473f00(&m_unk0x5c);
+	sFxPool* pool = &m_unk0x5c;
+	cFxSprite* sprite = (cFxSprite*) FUN_00473f00(pool);
 	if (sprite == 0) {
-		sprite = (cFxSprite*) (m_unk0x5c.m_count > 0 ? m_unk0x5c.m_data : 0);
+		sprite = (cFxSprite*) (pool->m_count <= 0 ? 0 : pool->m_data);
 	}
-	sprite->FUN_004730e0(p_colour, 1.0f, g_unk0x52f2d0 / ((float) (int) g_unk0x579140 * p_speed), p_pos, p_range);
+	sprite->FUN_004730e0(p_colour, 1.0f, 1.0f / ((float) (int) g_unk0x579140 * p_speed), p_pos, p_range);
 }
 
 // FUNCTION: LEGORACERS2 0x474170

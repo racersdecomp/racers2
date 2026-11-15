@@ -126,8 +126,8 @@ void sUnk0x4cdd70::FUN_004ce300(sMatrix33* p_out)
 		return;
 	}
 
-	cUnk0x54RigidView* body = m_body;
 	sVec3 r = m_unk0x1c;
+	cUnk0x54RigidView* body = m_body;
 	sMatrix33 k;
 	k.FUN_004a5080(r);
 	p_out->FUN_004a4ea0(body->m_unk0xd8, k);
