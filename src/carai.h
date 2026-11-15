@@ -147,6 +147,7 @@ public:
 	void FUN_004590b0(int p_flag);
 	void FUN_00459160(int p_flag);
 	void FUN_00459180();
+	int FUN_00458680();   // ignores this
 	void FUN_00458540();
 	void FUN_00458be0();
 	void FUN_004595c0(float p_time);

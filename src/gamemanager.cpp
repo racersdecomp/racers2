@@ -130,7 +130,7 @@ void cGameManager::FUN_0040abc0()
 }
 
 // FUNCTION: LEGORACERS2 0x40ac30
-void FUN_0040ac30()
+void cGameManager::FUN_0040ac30()
 {
 	for (int i = 0; i < 8; i++) {
 		sGamePlayerSlot* slot = &g_unk0x53e3c0->m_slots[i];

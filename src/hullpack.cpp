@@ -82,12 +82,14 @@ int cUnk0x4fb040::FUN_004fad40(int p_dst, int* p_size, int p_arg)
 {
 	int dst = p_dst;
 	int count = m_numTris * 0x1c;
-	COPY_ASM(dst, m_tris, count, copy0);
+	const void* src = m_tris;
+	COPY_VARS(dst, src, count, copy0);
 	dst += count;
 	*p_size += count;
 
 	count = m_numVerts * 0x18;
-	COPY_ASM(dst, m_verts, count, copy1);
+	p_dst = (int) m_verts;
+	COPY_VARS(dst, p_dst, count, copy1);
 	*p_size += count;
 	return dst + count;
 }

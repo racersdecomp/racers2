@@ -286,7 +286,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 		if (m_unk0x60 == 0) {
 			m_time = 0;
 			m_unk0x78 = FUN_0040ea20();
-			m_unk0x70 = (sUnk0x554474Sub0x70*) FUN_0042a7e0();
+			m_unk0x70 = (sUnk0x554474Sub0x70*) g_unk0x554470->FUN_0042a7e0();
 		}
 		else {
 			g_unk0x554470->FUN_00427d90(0x29);
