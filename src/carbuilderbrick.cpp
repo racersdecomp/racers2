@@ -229,6 +229,23 @@ void cCarBuilderBrick::FUN_00403ea0(const sVec3* p_target, const sVec3* p_from, 
 	m_speed = (FUN_inline_GoalY() - m_curY) * scale;
 }
 
+// FUNCTION: LEGORACERS2 0x4037b0
+void cCarBuilderBrick::FUN_004037b0(int p_a, int p_b, cModel* p_model)
+{
+	if (p_model != 0) {
+		m_unk0x48->m_unk0x08 = p_model;
+		m_model = p_model;
+		m_unk0xcc = p_a;
+		m_unk0xd0 = p_b;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4037e0
+cModel* cCarBuilderBrick::FUN_004037e0()
+{
+	return m_unk0x48->m_unk0x08;
+}
+
 // FUNCTION: LEGORACERS2 0x4037f0
 void cCarBuilderBrick::FUN_004037f0(const sVec3* p_delta)
 {
@@ -239,6 +256,13 @@ void cCarBuilderBrick::FUN_004037f0(const sVec3* p_delta)
 	target.m_y = pos->m_y + p_delta->m_y;
 	target.m_z = pos->m_z + p_delta->m_z;
 	base->VTable0x20(&target);
+}
+
+// FUNCTION: LEGORACERS2 0x403850
+void cCarBuilderBrick::FUN_00403850(const sVec3* p_pos)
+{
+	cUnk0x54* base = (cUnk0x54*) ((char*) this + 0x58);
+	base->VTable0x20((sVec3*) p_pos);
 }
 
 // FUNCTION: LEGORACERS2 0x403f90

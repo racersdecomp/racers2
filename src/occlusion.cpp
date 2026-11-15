@@ -1448,21 +1448,55 @@ int cUnk0x67bafc::FUN_004d5720(int p_quad, float* p_point)
 	float* v2 = (float*) (vb->m_stride * (base + 2) + vb->m_data + vb->m_posOffset);
 	float* v3 = (float*) (vb->m_stride * (base + 3) + vb->m_data + vb->m_posOffset);
 
-	float bx = v0[0];
-	float by = v0[1];
-	float bz = v0[2];
-	if (0.0f <= ((v1[2] - bz) * (v2[1] - by) - (v1[1] - by) * (v2[2] - bz)) * (p_point[0] - bx) +
-				((v2[2] - bz) * (v1[0] - bx) - (v1[2] - bz) * (v2[0] - bx)) * (p_point[1] - by) +
-				((v1[1] - by) * (v2[0] - bx) - (v2[1] - by) * (v1[0] - bx)) * (p_point[2] - bz)) {
-		return 0;
+	{
+		sVec3 origin;
+		origin.m_x = v0[0];
+		origin.m_y = v0[1];
+		origin.m_z = v0[2];
+		sVec3 a;
+		a.m_x = v1[0] - origin.m_x;
+		a.m_y = v1[1] - origin.m_y;
+		a.m_z = v1[2] - origin.m_z;
+		sVec3 b;
+		b.m_x = v2[0] - origin.m_x;
+		b.m_y = v2[1] - origin.m_y;
+		b.m_z = v2[2] - origin.m_z;
+		sVec3 d;
+		d.m_x = p_point[0] - origin.m_x;
+		d.m_y = p_point[1] - origin.m_y;
+		d.m_z = p_point[2] - origin.m_z;
+		sVec3 n;
+		n.m_z = a.m_y * b.m_x - b.m_y * a.m_x;
+		n.m_x = a.m_z * b.m_y - a.m_y * b.m_z;
+		n.m_y = b.m_z * a.m_x - a.m_z * b.m_x;
+		if (0.0f <= n.m_z * d.m_z + n.m_y * d.m_y + n.m_x * d.m_x) {
+			return 0;
+		}
 	}
-	bx = v1[0];
-	by = v1[1];
-	bz = v1[2];
-	if (0.0f <= ((v3[2] - bz) * (v0[1] - by) - (v3[1] - by) * (v0[2] - bz)) * (p_point[0] - bx) +
-				((v0[2] - bz) * (v3[0] - bx) - (v3[2] - bz) * (v0[0] - bx)) * (p_point[1] - by) +
-				((v3[1] - by) * (v0[0] - bx) - (v0[1] - by) * (v3[0] - bx)) * (p_point[2] - bz)) {
-		return 0;
+	{
+		sVec3 origin;
+		origin.m_x = v1[0];
+		origin.m_y = v1[1];
+		origin.m_z = v1[2];
+		sVec3 a;
+		a.m_x = v3[0] - origin.m_x;
+		a.m_y = v3[1] - origin.m_y;
+		a.m_z = v3[2] - origin.m_z;
+		sVec3 b;
+		b.m_x = v0[0] - origin.m_x;
+		b.m_y = v0[1] - origin.m_y;
+		b.m_z = v0[2] - origin.m_z;
+		sVec3 d;
+		d.m_x = p_point[0] - origin.m_x;
+		d.m_y = p_point[1] - origin.m_y;
+		d.m_z = p_point[2] - origin.m_z;
+		sVec3 n;
+		n.m_z = a.m_y * b.m_x - b.m_y * a.m_x;
+		n.m_x = a.m_z * b.m_y - a.m_y * b.m_z;
+		n.m_y = b.m_z * a.m_x - a.m_z * b.m_x;
+		if (0.0f <= n.m_z * d.m_z + n.m_y * d.m_y + n.m_x * d.m_x) {
+			return 0;
+		}
 	}
 
 	sVec3 origin;
