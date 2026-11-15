@@ -153,7 +153,30 @@ class cHudCar : public cObject {
 public:
 	virtual int VTable0x50() = 0;
 	virtual float VTable0x54() = 0;
+
+	char m_unk0x58[0xa8 - 0x58]; // 0x58
+	cCamera* m_unk0xa8;          // 0xa8
+	char m_unk0xac[0x190 - 0xac]; // 0xac
+	float m_unk0x190;            // 0x190
+	char m_unk0x194[0x1e8 - 0x194]; // 0x194
+	int m_unk0x1e8;              // 0x1e8
 };
+
+// The table of racers: the record at +0x64 of the global 0x554474.
+struct sHudRacerTable {
+	char m_unk0x00[0x138]; // 0x00
+	int m_count;           // 0x138
+	char m_unk0x13c[4];    // 0x13c
+	sHudRacer m_racers[1]; // 0x140
+};
+
+// The global at 0x554474 (only +0x64 is used here).
+struct sUnk0x554474 {
+	char m_unk0x00[0x64]; // 0x00
+	sHudRacerTable* m_unk0x64; // 0x64
+};
+extern sUnk0x554474* g_unk0x554474;
+extern int g_unk0x554450;
 
 // Bit fields of cObject::m_flags used by the HUD.
 struct sObjectFlags {
@@ -199,6 +222,12 @@ public:
 	int m_unk0x190; // 0x190
 };
 
+inline void FUN_inline_SetArrowCamera(cHudArrow* p_arrow, int p_visible, cCamera* p_camera)
+{
+	p_arrow->m_unk0x184 = p_visible;
+	p_arrow->m_unk0x188 = p_camera;
+}
+
 // The HUD object, one per player. SIZE 0x208.
 // VTABLE: LEGORACERS2 0x530788
 class cHud : public cObject {
@@ -211,7 +240,7 @@ public:
 	void FUN_004a2fe0();          // 0x42f3f0: shut down
 	virtual int VTable0x50() { return sizeof(*this); } // 0x4472f0 (shared with another class of size 0x208)
 
-	void FUN_0042f490(cObject* p_car); // 0x42f490: attach to a car
+	void FUN_0042f490(cHudCar* p_car); // 0x42f490: attach to a car
 	void FUN_0042f600();               // 0x42f600
 	void FUN_004302c0(int p_value);    // 0x4302c0
 	void FUN_00430090();               // 0x430090: show the lap / position text of all three players
@@ -272,7 +301,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x432e80
 	virtual int VTable0x50() { return sizeof(*this); }
 
-	void FUN_00433050(cObject* p_car); // 0x433050: attach the first HUD of type 7 to a car
+	void FUN_00433050(cHudCar* p_car); // 0x433050: attach the first HUD of type 7 to a car
 	void FUN_00433090();               // 0x433090
 	void FUN_004330c0(cObject* p_car, int p_flag); // 0x4330c0
 	void FUN_00433130();               // 0x433130

@@ -3,6 +3,7 @@
 #include "camera.h"
 #include "maths.h"
 
+#include <math.h>
 #include <stdio.h>
 
 // 0x42dd50 / 0x42dd60: g_twoPi initialiser from maths.h. The other compiler-generated initialiser
@@ -168,8 +169,63 @@ void cHud::FUN_004a2fe0()
 }
 
 // STUB: LEGORACERS2 0x42f490
-void cHud::FUN_0042f490(cObject* p_car)
+void cHud::FUN_0042f490(cHudCar* p_car)
 {
+	int i;
+	sHudRacer* racer;
+	cCamera* camera;
+	cHudArrow* arrow;
+	sHudRacerTable* table;
+	float height;
+	int count;
+	int key;
+	if (m_manager->m_unk0x3d0 == 0 && g_unk0x554450 == 4) {
+		table = g_unk0x554474->m_unk0x64;
+		if (!table) {
+			return;
+		}
+		count = table->m_count;
+		key = p_car->m_unk0x1e8;
+		for (i = 0; i < count; i++) {
+			if (table->m_racers[i].m_key == key) {
+				goto found;
+			}
+		}
+		racer = 0;
+	store:
+		m_unk0x68 = racer;
+	}
+	m_unk0x64 = p_car;
+	camera = p_car->m_unk0xa8;
+	m_unk0x6c = camera;
+	FUN_004302c0(camera->m_unk0x1c8);
+	arrow = m_arrow;
+	if (arrow) {
+		FUN_inline_SetArrowCamera(arrow, 0, m_unk0x6c);
+	}
+	m_unk0x1f4 = 0.0f;
+	m_unk0x1f8 = 1.0f;
+	m_unk0x200 = 0.5f / (float) tan(m_unk0x6c->m_unk0x1d0 * 0.5f);
+	m_unk0x58 = 0;
+	m_unk0x5c = 0;
+	m_unk0x204 = 0.5f / (float) tan(m_unk0x6c->m_unk0x1d4 * 0.5f);
+	height = m_unk0x64->m_unk0x190;
+	m_unk0x1bc = height;
+	m_unk0x1a4 = 0;
+	m_unk0x1a8 = 0;
+	if (g_unk0x53e3c0->m_mode == 5) {
+		sHudRecord* record = g_unk0x53e3bc->m_unk0x244.FUN_0040afc0(g_unk0x53e3c0->m_unk0x0c, g_unk0x53e3c0->m_unk0x10);
+		m_unk0x1c0 = record->m_unk0x14;
+		m_unk0x1c4 = -1.0f;
+	}
+	m_unk0x1d0 = -1;
+	if (m_flags & 4) {
+		m_flags &= ~4;
+	}
+	return;
+found:
+	racer = &table->m_racers[i];
+	goto store;
 }
 
 // FUNCTION: LEGORACERS2 0x42f600
@@ -346,7 +402,7 @@ void cHudManager::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x433050
-void cHudManager::FUN_00433050(cObject* p_car)
+void cHudManager::FUN_00433050(cHudCar* p_car)
 {
 	for (int i = 0; i < m_count; i++) {
 		if (m_huds[i]->m_unk0x58 == 7) {
