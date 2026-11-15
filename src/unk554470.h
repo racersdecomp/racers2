@@ -5,6 +5,7 @@
 // +0x58 is the game mode (9 = racing). The resource methods 0x4290b0 - 0x429320 load and release
 // cameras, models, scenes and lights by handle (the character builder, unk463b60.cpp).
 class cUnk0x42b330;
+class cCarBuilderChassis; // carbuilder.h
 
 class cUnk0x554470 {
 public:
@@ -25,7 +26,9 @@ public:
 
 	char m_unk0x00[0x58];
 	int m_unk0x58;  // 0x58
-	char m_unk0x5c[0x1c];
+	char m_unk0x5c[0x10];
+	cCarBuilderChassis* m_unk0x6c; // 0x6c (carbuilder.cpp)
+	char m_unk0x70[0x8];
 	cUnk0x42b330* m_unk0x78; // 0x78
 };
 

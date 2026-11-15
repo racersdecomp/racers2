@@ -38,6 +38,8 @@ struct sUniqueBrick {
 	int m_unk0x138;                      // 0x138
 };
 
+class cModel;
+
 // The list of LEGO bricks the car builder can use ("game data\objects\bricks\UniqueBricks.txt",
 // "invalid name ID in uniqueblocknames"). Its constructor is inlined at 0x408ec2 and 0x42a11d.
 // The name is a guess.
@@ -62,6 +64,8 @@ public:
 
 	void FUN_00404a40(int p_a); // next unit
 	void FUN_00404e00();        // next unit
+	cModel* FUN_00404fd0(int p_brick, int p_rot); // next unit: the model of a brick in a rotation (carbuilder.cpp)
+	int FUN_00405cf0(int p_brick, int p_rot, sVec3* p_out, int p_flag); // next unit (carbuilder.cpp)
 
 	float m_unk0x58;                     // 0x58 0.4
 	float m_unk0x5c;                     // 0x5c 0.16

@@ -563,3 +563,38 @@ int g_unk0x5454f8;
 
 // GLOBAL: LEGORACERS2 0x544bf0
 sUnk0x544bf0 g_unk0x544bf0[4];
+
+// ---------------------------------------------------------------------------
+// g20 support: carbuilder.cpp
+// ---------------------------------------------------------------------------
+#include "carbuilder.h"
+
+// STUB: LEGORACERS2 0x402d70
+int cCarBuilder::FUN_00402d70(int p_brick, int p_rot, sBrickCell* p_cell, int p_unk)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x402eb0
+int cCarBuilder::FUN_00402eb0(int p_brick, int p_rot, sBrickCell* p_cell)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x404fd0
+sUnk0x48Inner* cUniqueBricks::FUN_00404fd0(int p_brick, int p_rot)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x405cf0
+int cUniqueBricks::FUN_00405cf0(int p_brick, int p_rot, sVec3* p_out, int p_flag)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x46a200
+int cCarBuilderChassis::FUN_0046a200(sFileName* p_name)
+{
+	return 0;
+}

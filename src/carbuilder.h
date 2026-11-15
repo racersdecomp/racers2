@@ -1,0 +1,168 @@
+#ifndef CARBUILDER_H
+#define CARBUILDER_H
+
+#include "carbuilderbrick.h"
+#include "carbuildercollision.h"
+#include "name.h"
+#include "objectlist.h"
+#include "uniquebricks.h"
+#include "unk554470.h"
+
+void FUN_004042a0(cObject* p_object); // free a brick (carbuilderwheel.h)
+
+// The lists of bricks that make up one world's brick set ("UniqueBricks<World>.txt"), one file name
+// per world. The static initialiser at 0x4010f0 builds the five normal lists (consecutive in
+// memory, indexed by the bits of cCarBuilder::m_worlds), the one at 0x401150 the five "Special"
+// lists. Each is a single global with a constructor, which is why each gets one initialiser.
+// SIZE 0x280
+struct sBrickFileList {
+	sBrickFileList()
+		: m_sandy("game data\\objects\\bricks\\UniqueBricksSandy.txt"),
+		  m_arctic("game data\\objects\\bricks\\UniqueBricksArctic.txt"),
+		  m_adventure("game data\\objects\\bricks\\UniqueBricksAdventure.txt"),
+		  m_mars("game data\\objects\\bricks\\UniqueBricksMars.txt"),
+		  m_carCraze("game data\\objects\\bricks\\UniqueBricksCarCraze.txt")
+	{
+	}
+
+	sFileName m_sandy;     // 0x000
+	sFileName m_arctic;    // 0x080
+	sFileName m_adventure; // 0x100
+	sFileName m_mars;      // 0x180
+	sFileName m_carCraze;  // 0x200
+};
+
+// SIZE 0x280
+struct sSpecialBrickFileList {
+	sSpecialBrickFileList()
+		: m_sandy("game data\\objects\\bricks\\UniqueBricksSpecialSandy.txt"),
+		  m_arctic("game data\\objects\\bricks\\UniqueBricksSpecialArctic.txt"),
+		  m_adventure("game data\\objects\\bricks\\UniqueBricksSpecialAdventure.txt"),
+		  m_mars("game data\\objects\\bricks\\UniqueBricksSpecialMars.txt"),
+		  m_carCraze("game data\\objects\\bricks\\UniqueBricksSpecialCarCraze.txt")
+	{
+	}
+
+	sFileName m_sandy;     // 0x000
+	sFileName m_arctic;    // 0x080
+	sFileName m_adventure; // 0x100
+	sFileName m_mars;      // 0x180
+	sFileName m_carCraze;  // 0x200
+};
+
+// A car saved by the car builder ("Game Data\Car Builder\saved.ccd", 0x2f4 bytes) - also the
+// working copy kept in cCarBuilder::m_saved. The name is a guess.
+// SIZE 0x2f4
+struct sSavedCarBrick {
+	sVec3 m_pos;    // 0x00 position relative to the first brick
+	int m_brick;    // 0x0c brick id
+	int m_rot;      // 0x10 rotation, 0-3
+};
+
+// SIZE 0x2f4
+struct sSavedCar {
+	int m_count;                // 0x00 number of bricks
+	int m_version;              // 0x04 0x13
+	int m_chassis;              // 0x08 result of FUN_0046a200 on the first brick's model
+	sVec3 m_min;                // 0x0c bounding box
+	sVec3 m_max;                // 0x18
+	sSavedCarBrick m_bricks[0x24]; // 0x24
+};
+
+// One rotation of a brick in cUniqueBricks (the 0x28-byte records at sUniqueBrick::m_unk0x8c): the
+// model and the model's bounding box and offset (seen through the car builder only).
+// SIZE 0x28
+struct sUniqueBrickRot {
+	sUnk0x48Inner* m_model; // 0x00
+	sVec3 m_min;            // 0x04
+	sVec3 m_max;            // 0x10
+	sVec3 m_offset;         // 0x1c
+};
+
+// Controller state passed to FUN_00401490.
+struct sBrickInput {
+	int m_unk0x00;          // 0x00
+	unsigned int m_buttons; // 0x04 0x120 = rotate one way, 0x90 = the other
+	int m_unk0x08;          // 0x08
+	unsigned int m_dpad;    // 0x0c bits 1/2 = x -1/+1, 4/8 = z -1/+1
+};
+
+// Chassis lookup, a member object of the game state (0x554470 + 0x6c); the name is a guess.
+class cCarBuilderChassis {
+public:
+	int FUN_0046a200(sFileName* p_name); // 0x46a200: chassis id of a model file
+};
+
+// Hot state of the game that the builder reads (the object at 0x554470): cUnk0x554470 (unk554470.h).
+typedef cUnk0x554470 sCarBuilderGame;
+
+// The car builder: a cObject that lets the player pick up, move, rotate and drop bricks on a grid
+// of "voxels" (a byte per cell, "Voxel array for brick builder collision"), holds up to 0x24
+// bricks ("lego brick array in brickmanager") and saves the result. The name is a guess;
+// the constructor (0x467cc9) and destructor (0x467db0) are in the unit at 0x467xxx.
+// SIZE 0x550
+// VTABLE: LEGORACERS2 0x532930
+class cCarBuilder : public cObject {
+public:
+	void FUN_004a2f10();                  // 0x4011b0 slot 4: create the bricks
+	void FUN_004a2fe0();                  // 0x401420 slot 7: destroy the bricks
+
+	void FUN_00401490(int p_unused, sBrickInput* p_input);
+	int FUN_004016c0(int p_brick, int p_rot);
+	int FUN_00401830(int p_brick, int p_rot);
+	void FUN_00401b80();
+	int FUN_00401bd0();
+	void FUN_00401cb0(int p_step);
+	void FUN_00401db0(const sVec3* p_pos, int p_offset);
+	void FUN_00401e00(int p_dx, int p_dy, int p_dz);
+	void FUN_00401e90(int p_step);
+	void FUN_00401ee0();
+	int FUN_00401f80(sVec3* p_out, int p_absolute);
+	int FUN_00402050();
+	void FUN_00402070();
+	void FUN_004020c0();
+	void FUN_004020f0();
+	int FUN_00402110();
+	void FUN_004021d0();
+	void FUN_00402220(const sVec3* p_pos, int p_flag);
+	void FUN_00402350(int p_brick, int p_rot, sBrickCell* p_cell, int p_add);
+	int FUN_00402470(int p_brickA, int p_rotA, sBrickCell* p_cellA, int p_brickB, int p_rotB, sBrickCell* p_cellB);
+	void FUN_00402680(int p_brick, int p_rot, sBrickCell* p_cell, int* p_out);
+	void FUN_00402770(const sVec3* p_pos, sBrickCell* p_cell);
+	void FUN_00402820(sVec3* p_pos, sBrickCell* p_cell);
+	void FUN_004028b0(int p_brick, int p_rot, sBrickCell* p_cell);
+	void FUN_00402a10(int p_brick, int p_rot, sBrickCell* p_cell);
+	int FUN_00402b70(int p_brick, int p_rot, sBrickCell* p_cell);
+	int FUN_00402d70(int p_brick, int p_rot, sBrickCell* p_cell, int p_unk);
+	int FUN_00402eb0(int p_brick, int p_rot, sBrickCell* p_cell);
+	void FUN_00403060(int p_save);
+	void FUN_004031e0(sSavedCar* p_car);
+	void FUN_004033c0();
+
+	// cCarBuilderBrick methods used by the builder are in carbuilderbrick.h.
+	float m_cellSize;                          // 0x58 horizontal size of a cell
+	float m_cellHeight;                        // 0x5c vertical size of a cell
+	unsigned int m_worlds;                     // 0x60 bit mask of the worlds whose brick lists are loaded
+	int m_numBricks;                           // 0x64 bricks in m_bricks (0x24)
+	int m_numActive;                           // 0x68 bricks placed
+	cCarBuilderBrick** m_bricks;               // 0x6c array of 0x24 bricks
+	sBrickCell m_cells[0x24];                  // 0x70 grid position of each brick
+	int m_current;                             // 0x100 index of the brick being moved, or -1
+	cCarBuilderBrick* m_currentBrick;          // 0x104
+	cCarBuilderBrick* m_pegs[9][4];            // 0x108 the 36 "peg" bricks of the base plate
+	int m_held;                                // 0x198 index of the brick the player holds, or -1
+	cCarBuilderBrick* m_heldBrick;             // 0x19c
+	cUniqueBricks* m_uniqueBricks;             // 0x1a0
+	int m_unk0x1a4;                            // 0x1a4
+	sSavedCar m_saved;                         // 0x1a8
+	int m_hasCar;                              // 0x49c
+	int m_carCount;                            // 0x4a0
+	cCarBuilderBrick* m_car[0x24];             // 0x4a4
+	sVec3 m_origin;                            // 0x534
+	sBrickCell m_originCell;                   // 0x540
+	sBrickCell m_dims;                         // 0x544 size of the voxel grid
+	int m_voxelCount;                          // 0x548
+	unsigned char* m_voxels;                   // 0x54c
+};
+
+#endif // CARBUILDER_H
