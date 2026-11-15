@@ -1,3 +1,4 @@
+#define LR2_MODEL_UNIT // match-only: the original calls the sModelMesh constructor out of line from array new (see model.cpp)
 #include "aicontroller.h"
 #include "aitrack.h"
 #include "engineconsts.h"

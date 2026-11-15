@@ -209,7 +209,7 @@ void cBonusPickup::FUN_00495ff0(float p_time)
 		FUN_00496250(0, 0, 0);
 
 		cMobileBody& body = *m_unk0x184;
-		g_unk0x5543f8.FUN_00496120()->FUN_00496130()->FUN_00473fb0(body.GetPos(), 0.75f, 3.0f, 0x50, sColour(0xffff00), 1.0f);
+		g_unk0x5543f8.FUN_00496120()->FUN_00496130()->FUN_00473fb0(body.GetPos(), 0.75f, 3.0f, 0x50, 0xffff00, 1.0f);
 		return;
 	}
 
