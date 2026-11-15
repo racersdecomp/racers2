@@ -196,7 +196,7 @@ public:
 	int m_unk0x2ec;              // 0x2ec
 	float m_unk0x2f0;            // 0x2f0
 	float m_unk0x2f4;            // 0x2f4
-	int m_unk0x2f8;              // 0x2f8
+	float m_unk0x2f8;            // 0x2f8 timer
 	int m_unk0x2fc;              // 0x2fc
 	int m_unk0x300;              // 0x300
 	int m_unk0x304;              // 0x304

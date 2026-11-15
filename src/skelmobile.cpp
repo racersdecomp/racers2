@@ -280,7 +280,7 @@ int cSkelMobile::Body0x34(sSkelContact* p_contact)
 	}
 	float d = up.m_x * m_unk0x2ac.m_x + up.m_y * m_unk0x2ac.m_y + up.m_z * m_unk0x2ac.m_z;
 	if (d < 0.2f) {
-		m_unk0x2f8 = (int) 0.5f;
+		m_unk0x2f8 = 0.0f;
 		if (d < k_unk0x52f2f0) {
 			d = k_unk0x52f2f0;
 		}

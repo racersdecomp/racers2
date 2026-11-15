@@ -6,7 +6,6 @@
 
 #include "aicommon.h"
 #include "aisupervisor.h"
-#include "anmcache.h"
 #include "app.h"
 #include "bergai.h"
 #include "bonusai.h"
@@ -808,36 +807,6 @@ void FUN_004f6360()
 {
 }
 
-// autostub: ??0cAnimTrack@@QAE@H@Z
-// STUB: LEGORACERS2 0x4f6840
-cAnimTrack::cAnimTrack(int)
-{
-}
-
-// autostub: ??1cAnimTrack@@QAE@XZ
-// STUB: LEGORACERS2 0x4f68a0
-cAnimTrack::~cAnimTrack()
-{
-}
-
-// autostub: ?FUN_004f68c0@cAnimTrack@@QAEXPAUsAnmEntry@@MM@Z
-// STUB: LEGORACERS2 0x4f68c0
-void cAnimTrack::FUN_004f68c0(sAnmEntry*, float, float)
-{
-}
-
-// autostub: ?FUN_004f68f0@cAnimTrack@@QAEXMH@Z
-// STUB: LEGORACERS2 0x4f68f0
-void cAnimTrack::FUN_004f68f0(float, int)
-{
-}
-
-// autostub: ?FUN_004f6dc0@cAnimTrack@@QAEXXZ
-// STUB: LEGORACERS2 0x4f6dc0
-void cAnimTrack::FUN_004f6dc0()
-{
-}
-
 // autostub: ?FUN_004f6df0@cTerrain2@@QAEXXZ
 // STUB: LEGORACERS2 0x4f6df0
 void cTerrain2::FUN_004f6df0()
@@ -892,7 +861,7 @@ void cBonusMars::VTable0x60()
 {
 }
 
-// autostub: ?FUN_00452a40@cBonusPerson@@QAEXPAUsQuat@@@Z - 0x452a40 is annotated at src/skelmobile.cpp:115
+// autostub: ?FUN_00452a40@cBonusPerson@@QAEXPAUsQuat@@@Z - 0x452a40 is annotated at src/skelmobile.cpp:204
 void cBonusPerson::FUN_00452a40(sQuat*)
 {
 }
@@ -927,11 +896,6 @@ void cDisplay::VTable0x014()
 
 // autostub: ?VTable0x018@cDisplay@@UAEXXZ
 void cDisplay::VTable0x018()
-{
-}
-
-// autostub: ?VTable0x03c@cDisplay@@UAEXPBUsVec3@@MHPBH@Z
-void cDisplay::VTable0x03c(const sVec3*, float, int, const int*)
 {
 }
 
@@ -1018,22 +982,22 @@ void cLR2App::VTable0x48()
 {
 }
 
-// autostub: ?FUN_004524c0@cMiniFigPart@@QAEXPAVcMiniFigCar@@H@Z - 0x4524c0 is annotated at src/skelmobile.cpp:92
+// autostub: ?FUN_004524c0@cMiniFigPart@@QAEXPAVcMiniFigCar@@H@Z - 0x4524c0 is annotated at src/skelmobile.cpp:94
 void cMiniFigPart::FUN_004524c0(cMiniFigCar*, int)
 {
 }
 
-// autostub: ?FUN_004525b0@cMiniFigPart@@QAEXMH@Z - 0x4525b0 is annotated at src/skelmobile.cpp:109
+// autostub: ?FUN_004525b0@cMiniFigPart@@QAEXMH@Z - 0x4525b0 is annotated at src/skelmobile.cpp:115
 void cMiniFigPart::FUN_004525b0(float, int)
 {
 }
 
-// autostub: ?FUN_00452a80@cMiniFigPart@@QAEXM@Z - 0x452a80 is annotated at src/skelmobile.cpp:128
+// autostub: ?FUN_00452a80@cMiniFigPart@@QAEXM@Z - 0x452a80 is annotated at src/skelmobile.cpp:217
 void cMiniFigPart::FUN_00452a80(float)
 {
 }
 
-// autostub: ?FUN_00453210@cMiniFigPart@@QAEXH@Z - 0x453210 is annotated at src/skelmobile.cpp:274
+// autostub: ?FUN_00453210@cMiniFigPart@@QAEXH@Z - 0x453210 is annotated at src/skelmobile.cpp:363
 void cMiniFigPart::FUN_00453210(int)
 {
 }
