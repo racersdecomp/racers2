@@ -327,7 +327,7 @@ int cBloodhound::VTable0x18(float p_time)
 		m_unk0x188 = 2;
 	}
 	case 2:
-		if (g_unk0x573790 < m_unk0x1d4) {
+		if (m_unk0x1d4 > g_unk0x573790) {
 			m_unk0x1ec = p_time + m_unk0x1ec;
 			if (m_unk0x1ec > g_unk0x533574) {
 				m_unk0x1ec = g_unk0x533574;
