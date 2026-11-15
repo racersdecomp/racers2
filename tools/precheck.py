@@ -1,0 +1,428 @@
+#!/usr/bin/env python
+"""Pre-report gate for workers and integrators (run through tools/precheck.sh from a worktree root).
+
+  tools/precheck.sh [--base REF] [--notes FILE] [--no-build] [--static] [--all-low]
+
+Checks (each prints PASS / FAIL / INFO with file:line details; the exit code is 1 if any FAILs):
+  a  no address annotated twice in src/ and third_party/ (duplicates marked FOLDED are allowed)
+  b  no // GLOBAL: inside the cGameManager object (0x5543f8-0x55dfd8), on the shared float pool
+     (0x52f2d0-0x52f408) or on any constant of tools/shared_constants.txt
+  c  no collapsed backslashes in string literals that look like file paths (checked against the
+     original's strings in <shared>/notes/exe_strings.txt when that file exists)
+  d  no empty placeholder class (sizeof 1) that is allocated with new or embedded by value
+  e  regression gate: every function at 100% on the base (default: merge-base with integration)
+     is still at 100%. The base is built once per commit in a temporary git worktree and its
+     reccmp JSON cached in <shared>/notes/reccmp_cache/<commit>.json
+  f  functions below 70% that this branch annotates (lines added since the base; --all-low: all)
+     and that have no CLOSE-REVIEWED / REVIEWED-OK mark in the --notes file (INFO without --notes)
+--static runs a-d only; --no-build reuses the exe in build/ for e and f.
+"""
+import argparse
+import bisect
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lr2ann   # noqa: E402
+
+ROOT = os.getcwd()
+SHARED = os.environ.get('LR2_SHARED', ROOT)
+GM = (0x5543f8, 0x55dfd8)            # cGameManager object, size 0x9be0
+FLOAT_POOL = (0x52f2d0, 0x52f408)    # inclusive
+results = []
+
+
+def report(check, status, title, details=()):
+	results.append(status)
+	print('[%s] %s  %s' % (status, check, title))
+	for d in list(details)[:60]:
+		print('       ' + d)
+	if len(details) > 60:
+		print('       ... and %d more' % (len(details) - 60))
+	sys.stdout.flush()
+
+
+def rel(p):
+	return os.path.relpath(p, ROOT).replace('\\', '/')
+
+
+def git(*a, check=True):
+	p = subprocess.run(['git'] + list(a), capture_output=True, text=True, errors='replace')
+	if check and p.returncode:
+		raise RuntimeError('git %s: %s' % (' '.join(a), p.stderr.strip()))
+	return p.stdout.strip()
+
+
+# ----------------------------------------------------------------------------------- a: duplicates
+
+def check_a(anns):
+	cat = {'FUNCTION': 'code', 'STUB': 'code', 'LIBRARY': 'code', 'TEMPLATE': 'code', 'SYNTHETIC': 'code',
+	       'GLOBAL': 'data', 'STRING': 'data', 'VTABLE': 'vtable'}
+	groups = {}
+	for p, n, kind, addr, rest in anns:
+		groups.setdefault((cat[kind], addr), []).append((p, n, kind, rest))
+	bad = []
+	for (c, addr), g in sorted(groups.items(), key=lambda x: x[0][1]):
+		if len(g) < 2:
+			continue
+		if len([x for x in g if 'FOLDED' not in x[3].split()]) <= 1:
+			continue
+		bad.append('0x%x: %s' % (addr, '; '.join('%s:%d %s' % (rel(p), n, k) for p, n, k, _ in g)))
+	report('a', 'FAIL' if bad else 'PASS', 'addresses annotated twice: %d' % len(bad), bad)
+
+
+# ------------------------------------------------------------------------------ b: forbidden GLOBALs
+
+def load_shared_constants():
+	p = os.path.join(ROOT, 'tools', 'shared_constants.txt')
+	if not os.path.exists(p):
+		return None
+	out = {}
+	for l in open(p):
+		if l.strip() and not l.startswith('#'):
+			w = l.split()
+			out[int(w[0], 16)] = int(w[1])
+	return out
+
+
+def check_b(anns):
+	shared = load_shared_constants()
+	bad, note = [], []
+	for p, n, kind, addr, rest in anns:
+		if kind != 'GLOBAL':
+			continue
+		why = None
+		if GM[0] <= addr < GM[1]:
+			why = 'inside the cGameManager object 0x5543f8-0x55dfd8 (+0x%x)' % (addr - GM[0])
+		elif FLOAT_POOL[0] <= addr <= FLOAT_POOL[1]:
+			units = shared.get(addr) if shared is not None else None
+			if units is None and shared is not None:
+				note.append('%s:%d GLOBAL 0x%x in the float pool, not referenced as a memory operand by the original' % (rel(p), n, addr))
+			elif units is not None and units <= 1:
+				note.append('%s:%d GLOBAL 0x%x in the float pool, used by 1 unit only (its own constant): allowed' % (rel(p), n, addr))
+			else:
+				why = 'in the shared float pool 0x52f2d0-0x52f408%s' % (' (%d units)' % units if units else '')
+		elif shared and shared.get(addr, 0) >= 3:
+			why = 'shared constant used by %d units (tools/shared_constants.txt)' % shared[addr]
+		if why:
+			bad.append('%s:%d GLOBAL 0x%x %s' % (rel(p), n, addr, why))
+	if shared is None:
+		note.append('tools/shared_constants.txt missing: only the fixed ranges were checked')
+	report('b', 'FAIL' if bad else 'PASS', 'forbidden GLOBAL annotations: %d' % len(bad), bad + note)
+
+
+# ---------------------------------------------------------------------------- c: collapsed slashes
+
+ESC = {'n': '\n', 't': '\t', 'r': '\r', 'a': '\a', 'b': '\b', 'f': '\f', 'v': '\v', '0': '\0',
+       '\\': '\\', '"': '"', "'": "'", '?': '?'}
+
+
+def c_decode(lit):
+	out, i = [], 0
+	while i < len(lit):
+		c = lit[i]
+		if c == '\\' and i + 1 < len(lit):
+			d = lit[i + 1]
+			if d == 'x':
+				m = re.match(r'[0-9a-fA-F]+', lit[i + 2:])
+				out.append(chr(int(m.group(0), 16) & 0xff) if m else 'x')
+				i += 2 + (len(m.group(0)) if m else 0)
+				continue
+			if d in '01234567':
+				m = re.match(r'[0-7]{1,3}', lit[i + 1:])
+				out.append(chr(int(m.group(0), 8)))
+				i += 1 + len(m.group(0))
+				continue
+			out.append(ESC.get(d, d))
+			i += 2
+			continue
+		out.append(c)
+		i += 1
+	return ''.join(out)
+
+
+def literals(path):
+	raw = open(path, encoding='latin-1').read()
+	code = lr2ann.strip_code(raw)
+	i = 0
+	while True:
+		i = code.find('"', i)
+		if i < 0:
+			return
+		j = code.find('"', i + 1)
+		if j < 0:
+			return
+		if i > 0 and code[i - 1] == "'":     # the character literal '"'
+			i += 1
+			continue
+		yield raw.count('\n', 0, i) + 1, raw[i + 1:j]
+		i = j + 1
+
+
+def check_c(src_files):
+	sp = os.path.join(SHARED, 'notes', 'exe_strings.txt')
+	exe = None
+	if os.path.exists(sp):
+		exe = '\0'.join(l.rstrip('\n').split(' ', 1)[1] for l in open(sp, encoding='latin-1') if ' ' in l)
+	bad = []
+	for p in src_files:
+		for line, lit in literals(p):
+			escs = re.findall(r'\\(.)', lit.replace('\\\\', ''))
+			if not [e for e in escs if e not in '"\'?x01234567']:
+				continue
+			pathlike = re.search(r'(?i)\\\\|/|:\\|\.[a-z0-9]{3}\b|game ?data', lit) is not None
+			verdict = None
+			if exe is not None:
+				pieces = [x for x in re.split(r'[\x00-\x1f]', c_decode(lit)) if len(x) >= 4]
+				literal_bs = lit.replace('\\\\', '\\')       # what the source means if every \ were literal
+				if len(literal_bs) >= 4 and literal_bs in exe:
+					verdict = 'the original has "%s" (backslashes lost)' % literal_bs
+				elif not pieces or all(x in exe for x in pieces):
+					continue
+			if verdict is None and pathlike and re.search(r'\\[A-Za-z0-9 ]', lit.replace('\\\\', '')):
+				verdict = 'path-like literal with a single-backslash escape'
+			if verdict:
+				bad.append('%s:%d "%s": %s' % (rel(p), line, lit, verdict))
+	report('c', 'FAIL' if bad else 'PASS', 'collapsed backslashes in string literals: %d' % len(bad), bad)
+
+
+# --------------------------------------------------------------------------- d: empty placeholders
+
+DECL_KW = re.compile(r'^(typedef|enum|friend|static|using|template|operator|virtual\b.*\()')
+
+
+def class_is_empty(body):
+	"""No data members, no virtuals (body is comment/string-stripped text between the braces)."""
+	if re.search(r'\bvirtual\b', body):
+		return False
+	out, i, n = [], 0, len(body)
+	while i < n:
+		c = body[i]
+		if c == '{':
+			d, j = 1, i + 1
+			while j < n and d:
+				d += {'{': 1, '}': -1}.get(body[j], 0)
+				j += 1
+			before = ''.join(out).rstrip()
+			if before.endswith(')') or before.endswith('const') or re.search(r'\)\s*:[^;]*$', before):
+				out.append(';')          # inline function body
+			else:
+				out.append(' {} ')       # nested aggregate
+			i = j
+			continue
+		out.append(c)
+		i += 1
+	text = re.sub(r'\b(public|private|protected)\s*:', ';', ''.join(out))
+	for st in text.split(';'):
+		st = ' '.join(st.split())
+		if not st:
+			continue
+		if re.match(r'^(class|struct|union)\b', st):
+			if '{}' in st and (re.match(r'^(class|struct|union)\s*\{\}', st) or re.search(r'\{\}\s*\**\s*\w', st)):
+				return False         # anonymous aggregate or member of a nested type
+			continue
+		if DECL_KW.match(st):
+			continue
+		if '(' in st and not re.search(r'\(\s*\*', st):
+			continue                 # member function / constructor declaration
+		return False                 # a data member
+	return True
+
+
+def check_d(src_files):
+	defs, typedefs, texts = {}, {}, {}
+	for p in src_files:
+		raw = open(p, encoding='latin-1').read()
+		code = lr2ann.strip_code(raw)
+		texts[p] = (raw, code)
+		for m in lr2ann.CLASS_DEF.finditer(code):
+			k, d = m.end(), 1
+			while k < len(code) and d:
+				d += {'{': 1, '}': -1}.get(code[k], 0)
+				k += 1
+			bases = [b.split()[-1] for b in m.group(3)[1:].split(',')] if m.group(3) else []
+			line = raw.count('\n', 0, m.start()) + 1
+			above = '\n'.join(raw.split('\n')[max(0, line - 4):line])
+			if 'EMPTY-OK' in above or '(empty)' in above:
+				bases = bases + ['<intentionally empty>']    # documented empty instance: never flagged
+			defs.setdefault(m.group(2), []).append((p, line, bases, code[m.end():k - 1]))
+		for m in re.finditer(r'\btypedef\s+(?:class\s+|struct\s+)?(\w+)\s+(\w+)\s*;', code):
+			typedefs[m.group(2)] = m.group(1)
+	memo = {}
+
+	def empty(name, depth=0):
+		if name in memo:
+			return memo[name]
+		if depth > 20 or name not in defs:
+			return False
+		memo[name] = False
+		r = all(class_is_empty(body) and all(empty(b, depth + 1) for b in bases) for _, _, bases, body in defs[name])
+		memo[name] = r
+		return r
+
+	names = {n for n in defs if empty(n)}
+	names |= {a for a, t in typedefs.items() if t in names}
+	if not names:
+		report('d', 'PASS', 'empty placeholder classes allocated or embedded: 0')
+		return
+	pat = re.compile(r'(?<![\w:~])(new\s+)?(%s)\b(?!\s*::)' % '|'.join(sorted(map(re.escape, names), key=len, reverse=True)))
+	bad = []
+	for p, (raw, code) in texts.items():
+		for m in pat.finditer(code):
+			cls = m.group(2)
+			after = code[m.end():m.end() + 80]
+			before = code[max(0, m.start() - 20):m.start()]
+			if m.group(1):
+				if re.match(r'\s*\*', after):
+					continue
+				what = 'new ' + cls
+			else:
+				if re.search(r'\b(class|struct|union|typedef|friend|sizeof|return|enum|extern)\s*$', before) or before.rstrip().endswith(('<', ',', '(')):
+					continue
+				mm = re.match(r'\s+([A-Za-z_]\w*)\s*(\[[^\]]*\]\s*)*(;|=)', after)
+				if not mm or mm.group(1) in ('const', 'operator'):
+					continue
+				what = '%s %s (by value)' % (cls, mm.group(1))
+			real = typedefs.get(cls, cls)
+			dp, dl = defs[real][0][0], defs[real][0][1]
+			bad.append('%s:%d %s - %s is empty (sizeof 1), defined at %s:%d' % (
+				rel(p), raw.count('\n', 0, m.start()) + 1, what, real, rel(dp), dl))
+	report('d', 'FAIL' if bad else 'PASS', 'empty placeholder classes allocated or embedded: %d' % len(bad), bad)
+
+
+# ------------------------------------------------------------------------------- e/f: build checks
+
+def reccmp_json(bdir, out):
+	p = subprocess.run(['reccmp-reccmp', '--target', 'LEGORACERS2', '--json', out, '--silent'], cwd=bdir,
+	                   capture_output=True, text=True, errors='replace')
+	if not os.path.exists(out):
+		raise RuntimeError('reccmp failed in %s: %s' % (bdir, (p.stdout + p.stderr)[-500:]))
+
+
+def build_base(sha, cache):
+	"""Build `sha` in a temporary worktree (its own tools/cmp.sh) and cache its reccmp JSON."""
+	os.makedirs(os.path.dirname(cache), exist_ok=True)
+	lock = cache + '.lock'
+	try:
+		os.mkdir(lock)
+	except FileExistsError:
+		raise RuntimeError('another precheck is building %s (remove %s if stale)' % (sha[:10], lock))
+	wt = os.path.join(ROOT, 'build', 'precheck-base-' + sha[:10])
+	try:
+		if os.path.exists(wt):
+			git('worktree', 'remove', '--force', wt, check=False)
+			shutil.rmtree(wt, ignore_errors=True)
+		git('worktree', 'add', '--detach', wt, sha)
+		print('       building base %s in %s (once per commit) ...' % (sha[:10], rel(wt)), flush=True)
+		log = os.path.join(ROOT, 'build', 'precheck_base_%s.log' % sha[:10])
+		with open(log, 'w') as f:
+			r = subprocess.run(['bash', 'tools/cmp.sh'], cwd=wt, stdout=f, stderr=subprocess.STDOUT)
+		if r.returncode:
+			raise RuntimeError('base %s does not build (see %s)' % (sha[:10], rel(log)))
+		tmp = cache + '.tmp'
+		reccmp_json(os.path.join(wt, 'build'), tmp)
+		os.replace(tmp, cache)
+	finally:
+		git('worktree', 'remove', '--force', wt, check=False)
+		shutil.rmtree(wt, ignore_errors=True)
+		git('worktree', 'prune', check=False)
+		os.rmdir(lock)
+
+
+def load_funcs(path):
+	out = {}
+	for e in json.load(open(path))['data']:
+		if e.get('type') == 1 and not e.get('stub') and not e.get('library'):
+			out[int(e['address'], 16)] = (e.get('name'), e.get('matching', 0.0))
+	return out
+
+
+def check_e(base_sha, cur_json):
+	cache = os.path.join(SHARED, 'notes', 'reccmp_cache', base_sha + '.json')
+	if not os.path.exists(cache):
+		build_base(base_sha, cache)
+	base, cur = load_funcs(cache), load_funcs(cur_json)
+	full_b = {a for a, (_, m) in base.items() if m >= 1.0}
+	full_c = {a for a, (_, m) in cur.items() if m >= 1.0}
+	drops = []
+	for a in sorted(full_b - full_c):
+		now = cur.get(a)
+		drops.append('0x%x %s: 100%% -> %s' % (a, base[a][0], 'not compared (removed / stub)' if now is None else '%.2f%%' % (now[1] * 100)))
+	report('e', 'FAIL' if drops else 'PASS', 'regressions vs base %s: %d dropped from 100%% (%d -> %d at 100%%, +%d new)' % (
+		base_sha[:10], len(drops), len(full_b), len(full_c), len(full_c - full_b)), drops)
+
+
+def branch_functions(base_sha):
+	"""Addresses whose // FUNCTION: line was added since the base."""
+	diff = git('diff', '-U0', base_sha, '--', 'src', 'third_party', check=False)
+	return {int(m, 16) for m in re.findall(r'^\+\s*// FUNCTION: LEGORACERS2 (0x[0-9a-fA-F]+)', diff, re.M)}
+
+
+def check_f(base_sha, cur_json, notes, all_low):
+	cur = load_funcs(cur_json)
+	scope = set(cur) if all_low else branch_functions(base_sha)
+	low = sorted(a for a in scope if a in cur and cur[a][1] < 0.70)
+	marked = set()
+	if notes:
+		for line in open(notes, encoding='utf-8', errors='replace'):
+			if re.search(r'CLOSE-REVIEWED|REVIEWED-OK', line):
+				for m in re.findall(r'0x0*([0-9a-fA-F]{5,8})', line):
+					marked.add(int(m, 16))
+				for a in low:
+					if cur[a][0] and re.search(r'\b%s\b' % re.escape(cur[a][0]), line):
+						marked.add(a)
+	rows = ['0x%x %s %.2f%%' % (a, cur[a][0], cur[a][1] * 100) for a in low if a not in marked]
+	what = 'all functions' if all_low else 'functions annotated on this branch'
+	if not notes:
+		report('f', 'INFO', '%s below 70%%: %d (pass --notes to require CLOSE-REVIEWED / REVIEWED-OK marks)' % (what, len(rows)), rows)
+	else:
+		report('f', 'FAIL' if rows else 'PASS', '%s below 70%% without a review mark in %s: %d' % (what, rel(notes), len(rows)), rows)
+
+
+def main():
+	ap = argparse.ArgumentParser(description='pre-report gate')
+	ap.add_argument('--base', help='base ref for e/f (default: merge-base of HEAD and integration)')
+	ap.add_argument('--notes', help='worker notes file for f')
+	ap.add_argument('--no-build', action='store_true', help='reuse the exe in build/ (no tools/cmp.sh run)')
+	ap.add_argument('--static', action='store_true', help='source checks a-d only')
+	ap.add_argument('--all-low', action='store_true', help='f: consider every function, not just this branch\'s')
+	args = ap.parse_args()
+	if not os.path.exists(os.path.join(ROOT, 'tools', 'cmp.sh')):
+		sys.exit('run from a worktree root')
+	src = [os.path.join(ROOT, 'src'), os.path.join(ROOT, 'third_party')]
+	anns = lr2ann.scan(src)
+	files = lr2ann.source_files([os.path.join(ROOT, 'src')])
+	print('precheck %s @ %s' % (ROOT, git('rev-parse', '--short', 'HEAD')))
+	check_a(anns)
+	check_b(anns)
+	check_c(files)
+	check_d(files)
+	if not args.static:
+		try:
+			base_ref = args.base or git('merge-base', 'HEAD', 'integration')
+			base_sha = git('rev-parse', base_ref + '^{commit}')
+			bdir = os.path.join(ROOT, 'build')
+			if not args.no_build:
+				with open(os.path.join(bdir, 'precheck_cmp.txt') if os.path.isdir(bdir) else os.devnull, 'w') as f:
+					r = subprocess.run(['bash', 'tools/cmp.sh'], stdout=f, stderr=subprocess.STDOUT)
+				if r.returncode:
+					raise RuntimeError('the tree does not build (see build/precheck_cmp.txt)')
+			cur_json = os.path.join(bdir, 'precheck_cur.json')
+			if os.path.exists(cur_json):
+				os.remove(cur_json)
+			reccmp_json(bdir, cur_json)
+			check_e(base_sha, cur_json)
+			check_f(base_sha, cur_json, args.notes, args.all_low)
+		except RuntimeError as e:
+			report('e', 'FAIL', str(e))
+	n = results.count('FAIL')
+	print('precheck: %s (%d FAIL)' % ('FAIL' if n else 'PASS', n))
+	return 1 if n else 0
+
+
+if __name__ == '__main__':
+	sys.exit(main())
