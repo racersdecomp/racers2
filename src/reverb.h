@@ -1,0 +1,216 @@
+#ifndef REVERB_H
+#define REVERB_H
+
+#include "gamestatics.h"
+#include "hud.h"
+#include "objectlist.h"
+
+class cReverbArea;
+class cReverbGateway;
+
+// Parameters of a cReverbArea / cReverbGateway in their descriptions (overlaying sPlacementDesc).
+struct sReverbAreaParams {
+	float m_unk0x34;     // 0x34 reverb parameter (passed to the sound manager)
+	float m_unk0x38;     // 0x38 reverb parameter
+	int m_effect;      // 0x3c reverb effect
+	int m_unk0x40;     // 0x40 matched against the camera test (see cReverbManager::FUN_0043dc40)
+};
+
+// Parameters of a cReverbInit in its description.
+struct sReverbInitParams {
+	char m_unk0x00[0x4c]; // 0x00
+	int m_effect;        // 0x4c default reverb effect
+	float m_unk0x50;       // 0x50 default reverb parameter
+	float m_unk0x54;       // 0x54 default reverb parameter
+};
+
+// Sound manager (FUN_004af2f0(1)): slot 0x28 sets the reverb. cSoundManager, soundmanager.h.
+
+// Bit set with one bit (or all bits for 0xfc) set. Constructor 0x43d260; probably cBitSet's own.
+struct sBitSetInit : public cBitSet {
+	sBitSetInit(unsigned char p_group);
+};
+
+// A quad that the listener crosses to enter or leave a reverb area (0xa8 bytes).
+// SIZE 0xa8
+// VTABLE: LEGORACERS2 0x5311f8
+class cReverbGateway : public cObject {
+public:
+	cReverbGateway(sObjectDesc* p_desc);
+	~cReverbGateway();
+
+	int VTable0x18(float) { return 1; }
+
+	int FUN_0043d2d0(const sVec3* p_start, const sVec3* p_dir, const sVec3* p_end, float* p_t);
+	int FUN_0043d5d0(const sVec3* p_pos);
+
+	sVec3 m_pos;         // 0x58 centre
+	sVec3 m_corners[4];  // 0x64
+	sVec3 m_normal;      // 0x94
+	int m_unk0xa0;       // 0xa0 1 = never crossed, 2 = always inside
+	float m_radiusSq;    // 0xa4 squared radius around the centre outside of which the quad is not tested
+};
+
+// A reverb region with the gateways that bound it (0x8c bytes).
+// SIZE 0x8c
+// VTABLE: LEGORACERS2 0x531188
+class cReverbArea : public cObject {
+public:
+	cReverbArea(sObjectDesc* p_desc);
+	~cReverbArea();
+
+	int FUN_0043d660(const sVec3* p_pos, int p_flag);
+	int FUN_0043d6c0(const sVec3* p_start, const sVec3* p_dir, const sVec3* p_end, float* p_t);
+
+	float m_unk0x58;                 // 0x58
+	float m_unk0x5c;                 // 0x5c
+	int m_effect;                  // 0x60
+	int m_unk0x64;                 // 0x64
+	int m_numGateways;             // 0x68
+	cReverbGateway* m_gateways[8]; // 0x6c
+};
+
+// The position source embedded at +0x58 of the objects in the object list (its vtable slot 5 returns the position).
+class sPosSource {
+public:
+	virtual void VTable0x00() = 0;
+	virtual void VTable0x04() = 0;
+	virtual void VTable0x08() = 0;
+	virtual void VTable0x0c() = 0;
+	virtual void VTable0x10() = 0;
+	virtual const sVec3* VTable0x14() = 0;
+};
+
+// Keeps track of the reverb areas and which one each listener is in (the object at 0x5544bc).
+// The name is a guess.
+// SIZE 0xbc
+// VTABLE: LEGORACERS2 0x531248
+class cReverbManager : public cObject {
+public:
+	cReverbManager(sObjectDesc* p_desc);
+
+	void FUN_0043d750();
+	void FUN_0043d7b0(int p_effect, float p_a, float p_b);
+	int FUN_0043d830(cObject* p_listener);
+	int FUN_0043d870(int p_index, sVec3 p_pos);
+	int VTable0x18(float p_time);
+	void FUN_0043dad0(int p_index, cReverbArea* p_area);
+	void FUN_0043db30(int p_index, int p_flag);
+	void FUN_0043dba0();
+	void FUN_0043dbc0();
+	void FUN_0043dbf0(int p_index, const sVec3* p_pos);
+	void FUN_0043dc30();
+	cReverbArea* FUN_0043dc40(const sVec3* p_pos);
+
+	int m_numAreas;               // 0x58
+	cReverbArea* m_areas[8];      // 0x5c
+	float m_unk0x7c;                // 0x7c default reverb parameter
+	float m_unk0x80;                // 0x80 default reverb parameter
+	int m_defaultEffect;          // 0x84
+	int m_currentEffect;          // 0x88
+	cReverbArea* m_current[2];    // 0x8c area each listener is in
+	sVec3 m_lastPos[2];           // 0x94
+	cObject* m_listeners[2];      // 0xac
+	int m_unk0xb4;                // 0xb4
+	int m_unk0xb8;                // 0xb8
+};
+
+extern cReverbManager* g_unk0x5544bc;
+
+// Sets the default reverb when the world starts and clears it when it ends (0x58 bytes).
+// SIZE 0x58
+// VTABLE: LEGORACERS2 0x5312a8
+class cReverbInit : public cObject {
+public:
+	cReverbInit(sObjectDesc* p_desc) : cObject(10, p_desc, 0) {}
+
+	void FUN_004a2f10();
+	void FUN_004a2fe0();
+};
+
+inline cReverbArea::~cReverbArea()
+{
+	g_unk0x5544bc->FUN_0043d750();
+}
+
+inline cReverbGateway::~cReverbGateway()
+{
+	g_unk0x5544bc->FUN_0043d750();
+}
+
+inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
+	: cObject(9, p_desc, 0), m_pos(p_desc->m_placement.m_pos),
+	  m_unk0xa0(*(int*) &p_desc->m_placement.m_unk0x24),
+	  m_radiusSq(-1.0f)
+{
+	sMatrix33 m;
+	m.FUN_004a4d30(&p_desc->m_placement.m_rot);
+
+	sVec3 c0;
+	c0.m_x = m.m_m[0][0];
+	c0.m_y = m.m_m[1][0];
+	c0.m_z = m.m_m[2][0];
+	c0 *= p_desc->m_placement.m_unk0x1c * 0.5f;
+	sVec3 c1;
+	c1.m_x = m.m_m[0][1];
+	c1.m_y = m.m_m[1][1];
+	c1.m_z = m.m_m[2][1];
+	c1 *= p_desc->m_placement.m_unk0x20 * 0.5f;
+
+	m_normal.m_x = m.m_m[0][2];
+	m_normal.m_y = m.m_m[1][2];
+	m_normal.m_z = m.m_m[2][2];
+	m_normal *= -1.0f;
+
+	m_corners[0] = m_pos;
+	m_corners[0] += c1;
+	m_corners[1] = m_corners[0];
+	m_corners[0] -= c0;
+	m_corners[1] += c0;
+	m_corners[2] = m_pos;
+	m_corners[2] -= c1;
+	m_corners[3] = m_corners[2];
+	m_corners[2] += c0;
+	m_corners[3] -= c0;
+
+	sVec3 t = m_corners[0];
+	t -= m_pos;
+	t *= 1.5f;
+	m_radiusSq = t.FUN_00431ef0(t) + 5.0f;
+
+	if (p_desc->m_parentName.m_name[0]) {
+		unsigned char group = p_desc->m_flags >> 5;
+		cReverbArea* area = (cReverbArea*) FUN_004a37f0(&p_desc->m_parentName, 1, &sBitSetInit(group));
+		area->m_gateways[area->m_numGateways] = this;
+		area->m_numGateways++;
+	}
+}
+
+// VTABLE: LEGORACERS2 0x5311d8
+class cReverbAreaFactory : public cObjectFactory {
+public:
+	cReverbAreaFactory(const char* p_name) : cObjectFactory(p_name) {}
+
+	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+};
+
+// VTABLE: LEGORACERS2 0x5311e8
+class cReverbGatewayFactory : public cObjectFactory {
+public:
+	cReverbGatewayFactory(const char* p_name) : cObjectFactory(p_name) {}
+
+	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+};
+
+// VTABLE: LEGORACERS2 0x531298
+class cReverbInitFactory : public cObjectFactory {
+public:
+	cReverbInitFactory(const char* p_name) : cObjectFactory(p_name) {}
+
+	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+};
+
+// Current reverb effect (the manager's, else the default); called by the sound manager.
+int FUN_0043dcd0();
+
+#endif // REVERB_H

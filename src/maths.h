@@ -24,6 +24,7 @@ struct sVec3 {
 	// Inline helpers. Their exact shapes are what reproduces the original's FPU code (an inlined
 	// call keeps its by-value float parameters on the FPU stack, and the cross product stores z
 	// before x and y).
+	// FUNCTION: LEGORACERS2 0x43d200
 	sVec3& operator+=(const sVec3& p_other)
 	{
 		m_x += p_other.m_x;
@@ -38,6 +39,7 @@ struct sVec3 {
 		m_z -= p_other.m_z;
 		return *this;
 	}
+	// FUNCTION: LEGORACERS2 0x43d1d0
 	sVec3& operator*=(float p_s)
 	{
 		m_x *= p_s;

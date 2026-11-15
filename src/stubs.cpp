@@ -109,14 +109,6 @@
 // GLOBAL: LEGORACERS2 0x53ef20
 extern const char g_unk0x53ef20[] = "Saved Games";
 
-// cMapMarker factory
-// GLOBAL: LEGORACERS2 0x53fb90
-cObjectFactory* g_unk0x53fb90;
-
-// cAwardDisplay factory
-// GLOBAL: LEGORACERS2 0x541b64
-cObjectFactory* g_unk0x541b64;
-
 // cBonusVortex factory
 // GLOBAL: LEGORACERS2 0x541b78
 cObjectFactory* g_unk0x541b78;
@@ -124,18 +116,6 @@ cObjectFactory* g_unk0x541b78;
 // cGoldenBrick factory
 // GLOBAL: LEGORACERS2 0x541e68
 cObjectFactory* g_unk0x541e68;
-
-// cReverbArea factory
-// GLOBAL: LEGORACERS2 0x542260
-cObjectFactory* g_unk0x542260;
-
-// cReverbGateway factory
-// GLOBAL: LEGORACERS2 0x542264
-cObjectFactory* g_unk0x542264;
-
-// cReverbInit factory
-// GLOBAL: LEGORACERS2 0x542268
-cObjectFactory* g_unk0x542268;
 
 // cLegoTerrain factory
 // GLOBAL: LEGORACERS2 0x542ee0
@@ -538,12 +518,6 @@ void cUnk0x55447c::FUN_0043a420(cFoyerHotSpot* p_spot)
 // STUB: LEGORACERS2 0x43d230
 void sVec3Sub::FUN_0043d230(const sVec3& p_other)
 {
-}
-
-// STUB: LEGORACERS2 0x43dcd0
-int FUN_0043dcd0()
-{
-	return 0;
 }
 
 // STUB: LEGORACERS2 0x43f200

@@ -1,0 +1,39 @@
+#ifndef MAPMARKER_H
+#define MAPMARKER_H
+
+#include "hud.h"
+
+// Parameters of a cMapMarker in its description (overlaying sPlacementDesc::m_rot).
+struct sMapMarkerParams {
+	int m_unk0x40;  // 0x40 compared with the game state's field 0x10
+	int m_index;    // 0x44 marker number
+};
+
+// Position marker used by the HUD map ("cMapMarker1" ... "cMapMarker4": the first three give the
+// corners of the map).
+// SIZE 0x6c
+// VTABLE: LEGORACERS2 0x5306c4
+class cMapMarker : public cPosObject {
+public:
+	cMapMarker(sObjectDesc* p_desc)
+		: cPosObject(p_desc), m_unk0x64(((sMapMarkerParams*) &p_desc->m_placement.m_rot)->m_unk0x40),
+		  m_index(((sMapMarkerParams*) &p_desc->m_placement.m_rot)->m_index)
+	{
+	}
+
+	// FUNCTION: LEGORACERS2 0x42d260
+	int VTable0x50() { return sizeof(*this); }
+
+	int m_unk0x64; // 0x64
+	int m_index;   // 0x68
+};
+
+// VTABLE: LEGORACERS2 0x5306b4
+class cMapMarkerFactory : public cObjectFactory {
+public:
+	cMapMarkerFactory(const char* p_name) : cObjectFactory(p_name) {}
+
+	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+};
+
+#endif // MAPMARKER_H

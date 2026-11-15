@@ -5,9 +5,15 @@
 #include "hudwidget.h"
 #include "sharedchars.h"
 #include "eventlist.h"
+#include "hud.h"
+#include "awarddisplay.h"
+#include "reverb.h"
 
 // GLOBAL: LEGORACERS2 0x53fa10
 extern const float g_unk0x53fa10 = 0.5f;
+
+// LIBRARY: LEGORACERS2 0x51a000
+// _strncmp
 
 // LIBRARY: LEGORACERS2 0x51a2c2
 // _atof
@@ -15,6 +21,24 @@ extern const float g_unk0x53fa10 = 0.5f;
 // GLOBAL: LEGORACERS2 0x554470
 cHudResources* g_unk0x554470;
 
+
+// STUB: LEGORACERS2 0x410d70
+int sUnk0x554484Pair::FUN_00410d70(int p_a, int p_b)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x410dc0
+int sUnk0x554484Pair::FUN_00410dc0(int p_a, int p_b)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x410eb0
+int sUnk0x554484Pair::FUN_00410eb0(int p_a)
+{
+	return 0;
+}
 
 // STUB: LEGORACERS2 0x4196f0
 cHudWidget::cHudWidget(int p_id)
@@ -134,6 +158,12 @@ void cHudSprite::FUN_0044f690(int p_a)
 // STUB: LEGORACERS2 0x44f6e0
 void cHudSprite::FUN_0044f6e0(int p_a)
 {
+}
+
+// STUB: LEGORACERS2 0x45dcb0
+unsigned int FUN_0045dcb0(char** p_cursor, char* p_end)
+{
+	return 0;
 }
 
 // STUB: LEGORACERS2 0x45de20
@@ -287,5 +317,17 @@ void cHudLight::FUN_004bef60()
 cStaticChar::cStaticChar(sUnk0x56e2a0* p_desc) : cObject(9, 0, 0)
 {
 }
+
+// STUB: LEGORACERS2 0x4c4200
+void sUnk0x4faef0Owner::FUN_004c4200(const sVec3* p_pos, sVec3* p_a, sVec3* p_b) {}
 // GLOBAL: LEGORACERS2 0x56e2a0
 sUnk0x56e2a0 g_unk0x56e2a0;
+
+// GLOBAL: LEGORACERS2 0x53e3bc
+sGameSettings* g_unk0x53e3bc;
+
+// GLOBAL: LEGORACERS2 0x554450
+int g_unk0x554450;
+
+// GLOBAL: LEGORACERS2 0x5544bc
+cReverbManager* g_unk0x5544bc;
