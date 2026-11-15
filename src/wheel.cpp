@@ -407,9 +407,10 @@ void cWheel::FUN_004cd3e0(float p_compression, float p_torque)
 	m_unk0x7c.m_y = m_unk0x204.m_y * offset + m_unk0x268.m_y;
 	m_unk0x7c.m_z = offset * m_unk0x204.m_z + m_unk0x268.m_z;
 
+	// Rolling rotation about the wheel's local x axis (the axle): (sin, 0, 0, cos).
 	sQuat spinQuat;
-	spinQuat.m_x = 0.0f;
-	spinQuat.m_y = (float) sin(angle * 0.5f);
+	spinQuat.m_x = (float) sin(angle * 0.5f);
+	spinQuat.m_y = 0.0f;
 	spinQuat.m_z = 0.0f;
 	spinQuat.m_w = (float) cos(angle * 0.5f);
 
