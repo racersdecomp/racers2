@@ -1,0 +1,178 @@
+#ifndef CAMERARIG_H
+#define CAMERARIG_H
+
+#include "stubs.h"
+#include "minifigfactory.h" // cUnk0x554494 (g_unk0x554494)
+#include "terrain.h"
+#include "animmaster.h"
+
+// Unit 0x47bf90 - 0x47ca60: a camera director that owns a camera object (0x4d62b0, type 7), cross
+// fades between two views and follows a target. All class names are guesses; the only strings are
+// "NoName" and "noname". Callees that are not decompiled yet are declared here and given stubs
+// in stubs.cpp.
+
+struct sCamInfo {
+	char m_unk0x00[0x144];
+	float m_unk0x144; // 0x144
+};
+
+// The owner's animation master (*(owner + 0x1e4)): cAnimMaster (animmaster.h). The track's
+// m_unk0x04 is read as the playing animation's info.
+typedef cAnimMaster cUnk0x4c55f0;
+inline sCamInfo* FUN_inline_TrackInfo(cAnimTrack* p_track)
+{
+	return (sCamInfo*) p_track->m_unk0x04;
+}
+
+// Second base of the owner (at +0x58): slots 8 and 9 position and orient it.
+class cUnk0x47c940Host {
+public:
+	virtual void VTable0x00() {}
+	virtual void VTable0x04() {}
+	virtual void VTable0x08() {}
+	virtual void VTable0x0c() {}
+	virtual void VTable0x10() {}
+	virtual void VTable0x14() {}
+	virtual void VTable0x18() {}
+	virtual void VTable0x1c() {}
+	virtual void FUN_SetPos(const sVec3* p_pos) {} // 0x20
+	virtual void FUN_SetRot(const sQuat* p_rot) {} // 0x24
+};
+
+// The thing the camera follows: slot 5 returns its position, slot 7 its rotation.
+class cCamTarget {
+public:
+	virtual void VTable0x00() {}
+	virtual void VTable0x04() {}
+	virtual void VTable0x08() {}
+	virtual void VTable0x0c() {}
+	virtual void VTable0x10() {}
+	virtual const sVec3* FUN_GetPos() { return 0; } // 0x14
+	virtual void VTable0x18() {}
+	virtual sQuat* FUN_GetRot() { return 0; }       // 0x1c
+};
+
+struct sCamSub {
+	void FUN_0044f650(int p_a);
+
+	char m_unk0x00[0x84];
+	int m_unk0x84; // 0x84
+};
+
+struct sCamPlayerInfo {
+	char m_unk0x00[0x3c];
+	int m_unk0x3c; // 0x3c
+};
+
+struct sCamPlayerSub {
+	char m_unk0x00[0x64];
+	struct sCamOwner* m_owner; // 0x64
+};
+
+// A player object (0x447a00 is one of its methods).
+class cCamPlayer {
+public:
+	void FUN_00447a00();
+
+	char m_unk0x00[0x120];
+	sCamPlayerInfo* m_info;    // 0x120
+	char m_unk0x124[0x1f4 - 0x124];
+	sCamPlayerSub* m_sub;      // 0x1f4
+};
+
+// Game parameters (pointer at 0x53e3c0): sGameState (terrain.h) has the list of players.
+typedef sGameState sCamParams;
+
+class cUnk0x47b590 {
+public:
+	struct sCamOwner* FUN_0047b610();
+	void FUN_0047b670();
+};
+
+cUnk0x47b590* __stdcall FUN_0047b590(int p_id);
+
+// The owner (the first member of the director).
+struct sCamOwner {
+	void FUN_004c26e0(int p_a);
+
+	char m_unk0x00[0x58];
+	cUnk0x47c940Host m_host;       // 0x58
+	char m_unk0x5c[0x18c - 0x5c];
+	unsigned int m_flags;          // 0x18c
+	char m_unk0x190[0x1e4 - 0x190];
+	cUnk0x4c55f0* m_display;       // 0x1e4
+	char m_unk0x1e8[0x39c - 0x1e8];
+	sCamSub* m_unk0x39c;           // 0x39c
+};
+
+// The camera object created at 0x4d62b0 (0xc0 bytes, type 7, vtable 0x536a54).
+class cUnk0x4d62b0 {
+public:
+	virtual void VTable0x00(int p_free) {}
+	virtual void VTable0x04() {}
+	virtual void VTable0x08() {}
+	virtual void VTable0x0c() {}
+	virtual void FUN_004d6350() {} // 0x10
+	virtual void VTable0x14() {}
+	virtual void VTable0x18() {}
+	virtual void FUN_004a2fe0() {} // 0x1c
+
+	void FUN_004d64d0(int p_a, sCamOwner* p_owner);
+	void FUN_004d6530();
+	void FUN_004d65a0();
+
+	int m_unk0x04;
+	unsigned int m_flags; // 0x08
+	char m_unk0x0c[0x90];
+	unsigned int m_unk0x9c; // 0x9c
+};
+
+// SIZE 0x94 or more
+class cCameraRig {
+public:
+	cCameraRig();
+	void FUN_0047c090();
+	void FUN_0047c1f0();
+	void FUN_0047c280();
+	void FUN_0047c370();
+	void FUN_0047c3d0(float p_dt);
+	void FUN_0047c780(sName24* p_name, float p_a, float p_b);
+	void FUN_0047c870(int p_state, float p_length);
+	void FUN_0047c900(int p_a);
+	void FUN_0047c930();
+	void FUN_0047c940(const sVec3* p_pos);
+	void FUN_0047c970(const sQuat* p_rot);
+	void FUN_0047c9c0(cCamTarget* p_target, const sVec3* p_offset);
+	void FUN_0047ca00();
+
+	void FUN_0047c260(sCamOwner* p_owner) { m_owner = p_owner; }
+	void FUN_0047c270() { m_unk0x24 = 1; }
+
+	sCamOwner* m_owner;      // 0x00
+	int m_mode;              // 0x04 7 and 8 look for a human player
+	sCamSub* m_unk0x08;      // 0x08
+	sName24 m_nameA;         // 0x0c
+	int m_unk0x24;           // 0x24
+	sName24 m_nameB;         // 0x28
+	float m_unk0x40;         // 0x40
+	float m_unk0x44;         // 0x44
+	int m_unk0x48;           // 0x48 a switch is pending
+	float m_elapsed;         // 0x4c
+	float m_duration;        // 0x50
+	int m_slot;              // 0x54
+	float m_scale[2];        // 0x58
+	float m_rate[2];         // 0x60
+	int m_state;             // 0x68 10 = idle
+	float m_stateTime;       // 0x6c
+	float m_stateLength;     // 0x70
+	int m_toggle;            // 0x74
+	float m_nextTime;        // 0x78
+	cUnk0x4d62b0* m_camera;  // 0x7c
+	int m_following;         // 0x80
+	cCamTarget* m_target;    // 0x84
+	sVec3 m_offset;          // 0x88
+};
+
+extern float g_unk0x572b58; // written by another unit
+
+#endif // CAMERARIG_H

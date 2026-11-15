@@ -782,11 +782,6 @@ void cUnk0x478bc0::FUN_00478be0()
 {
 }
 
-// STUB: LEGORACERS2 0x478d20
-void cUnk0x478bc0::FUN_00478d20(float p_time)
-{
-}
-
 // STUB: LEGORACERS2 0x47a2d0
 cUnk0x47a2d0::cUnk0x47a2d0(int p_type, int p_count, int p_size)
 {

@@ -155,3 +155,74 @@ cWeaponOwner::sUnk0x44a4f0* cWeaponOwner::FUN_0044a4f0(int p_a)
 {
 	return 0;
 }
+
+// ---------------------------------------------------------------------------
+// g24 support: camerarig.cpp, icecrystal.cpp
+// ---------------------------------------------------------------------------
+#include "camerarig.h"
+#include "icecrystal.h"
+// cUnk0x4d62b0 is the engine cluster's cSplineSkeleton (splineskeleton.h): drop these 3 stubs there.
+// STUB: LEGORACERS2 0x44e190
+void cUnk0x554494::FUN_0044e190(int p_a, int p_b, int p_c) {}
+
+// STUB: LEGORACERS2 0x44f650
+void sCamSub::FUN_0044f650(int p_a) {}
+
+// STUB: LEGORACERS2 0x447a00
+void cCamPlayer::FUN_00447a00() {}
+
+// STUB: LEGORACERS2 0x47b590
+cUnk0x47b590* __stdcall FUN_0047b590(int p_id)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x47b610
+sCamOwner* cUnk0x47b590::FUN_0047b610()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x47b670
+void cUnk0x47b590::FUN_0047b670() {}
+
+// STUB: LEGORACERS2 0x4c26e0
+void sCamOwner::FUN_004c26e0(int p_a) {}
+
+// STUB: LEGORACERS2 0x4d64d0
+void cUnk0x4d62b0::FUN_004d64d0(int p_a, sCamOwner* p_owner) {}
+
+// STUB: LEGORACERS2 0x4d6530
+void cUnk0x4d62b0::FUN_004d6530() {}
+
+// STUB: LEGORACERS2 0x4d65a0
+void cUnk0x4d62b0::FUN_004d65a0() {}
+
+// GLOBAL: LEGORACERS2 0x572b58
+float g_unk0x572b58;
+
+// STUB: LEGORACERS2 0x488b00
+void cIceCrystal::VTable0x58(int p_a) {}
+
+// STUB: LEGORACERS2 0x481450
+void cIceCrystal::FUN_00481450() {}
+
+// STUB: LEGORACERS2 0x481460
+void cIceCrystal::FUN_00481460() {}
+
+// STUB: LEGORACERS2 0x486700
+void cIceCrystal::FUN_00486700() {}
+
+sIceVecPair::sIceVecPair() {}
+
+// STUB: LEGORACERS2 0x43e9b0
+sVec3* cWeaponOwner::FUN_0043e9b0()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x43e9c0
+sVec3* cWeaponOwner::FUN_0043e9c0()
+{
+	return 0;
+}

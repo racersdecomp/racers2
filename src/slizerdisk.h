@@ -108,7 +108,7 @@ public:
 	void FUN_004a2fe0();
 	int VTable0x20();
 	int VTable0x24();
-	void VTable0x30();
+	void FUN_004aa790();
 	int VTable0x50();
 	void VTable0x58(int p_a);
 	void VTable0x5c();

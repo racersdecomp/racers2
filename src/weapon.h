@@ -19,6 +19,8 @@ public:
 		unsigned char m_unk0x01;
 	};
 	sUnk0x44a4f0* FUN_0044a4f0(int p_a);
+	sVec3* FUN_0043e9b0();
+	sVec3* FUN_0043e9c0();
 
 	char m_unk0x58[0x70 - 0x58];
 	float FUN_inline_Unk0x70() { return m_unk0x70; }

@@ -232,7 +232,7 @@ int cSlizerDisk::VTable0x18(float p_time)
 }
 
 // STUB: LEGORACERS2 0x48c340
-void cSlizerDisk::VTable0x30()
+void cSlizerDisk::FUN_004aa790()
 {
 }
 

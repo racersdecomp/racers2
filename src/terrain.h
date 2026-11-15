@@ -27,7 +27,10 @@ struct sGameState {
 	int m_unk0x08;                // 0x08
 	int m_unk0x0c;                // 0x0c
 	int m_unk0x10;                // 0x10
-	char m_unk0x14[0x48 - 0x14];  // 0x14
+	int m_unk0x14;                // 0x14
+	int m_count;                  // 0x18 number of players (camerarig.cpp)
+	char m_unk0x1c[0x28 - 0x1c];  // 0x1c
+	class cCamPlayer* m_players[8]; // 0x28 (camerarig.h view)
 	cObject* m_unk0x48;           // 0x48
 };
 

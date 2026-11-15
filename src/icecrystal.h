@@ -1,0 +1,101 @@
+#ifndef ICECRYSTAL_H
+#define ICECRYSTAL_H
+
+#include "weapon.h"
+#include "model.h" // g_renderer
+#include "eventnames.h"
+
+// Unit 0x485a10 - 0x486a90: the ice crystal weapon (texture "game data\arctic\textures\icecrystal.tga",
+// kind 9 at +0x180). It is built like the slizer disk: created by hand (not through a factory),
+// a cWeapon subclass of 0x9f8 bytes with a ring of 16 shards, each of them a small particle
+// record. Everything about the class is provisional.
+
+// Two vectors (0x18 bytes); arrays of them are built by the vector constructor iterator, the
+// default constructor being the empty out-of-line 0x409190.
+struct sIceVecPair {
+	sIceVecPair();
+	sVec3 m_unk0x00;
+	sVec3 m_unk0x0c;
+};
+
+// First 0x10 bytes of a shard; the constructor at 0x485d00 takes the first field.
+// SIZE 0x10
+struct sIceShardHead {
+	sIceShardHead(int p_a); // 0x485d00
+
+	int m_unk0x00;   // 0x00
+	int m_unk0x04;   // 0x04
+	short m_unk0x08; // 0x08
+	short m_unk0x0a; // 0x0a
+	int m_unk0x0c;   // 0x0c
+};
+
+// One of the 16 shards (0x84 bytes).
+// SIZE 0x84
+struct sIceShard {
+	sIceShard() : m_unk0x00(0) {}
+
+	sIceShardHead m_unk0x00;     // 0x00
+	sIceVecPair m_unk0x10[3];    // 0x10
+	char m_unk0x58[0x84 - 0x58]; // 0x58
+};
+
+// One side of a collision contact: the object is at +4.
+struct sIceContactSide {
+	int m_unk0x00;
+	cObject* m_unk0x04;
+};
+
+// Contact record passed to the body's collision callback (provisional).
+struct sIceContact {
+	char m_unk0x00[0x28];
+	sIceContactSide* m_unk0x28;
+	sIceContactSide* m_unk0x2c;
+};
+
+// SIZE 0x9f8
+// VTABLE: LEGORACERS2 0x5337b4 cObject
+// VTABLE: LEGORACERS2 0x533764 cMobileBody
+class cIceCrystal : public cWeapon {
+public:
+	cIceCrystal(sGeneralMobileDesc* p_desc); // 0x485c90
+
+	void FUN_004a2f10();           // slot 4: 0x485d40
+	int VTable0x18(float p_time);  // slot 6: 0x486080
+	void FUN_004a2fe0();           // slot 7: 0x485f90
+	int VTable0x20();              // slot 8: 0x486a70
+	void FUN_004aa790();             // slot 12: 0x4864c0
+	virtual int VTable0x50();      // 0x485d20
+	virtual float VTable0x54();    // 0x485d30
+	virtual void VTable0x58(int p_a); // 0x488b00 (not in this unit)
+	virtual void VTable0x5c();     // 0x485fb0
+	virtual void VTable0x60();     // 0x486030
+
+	int FUN_00486510();
+	void FUN_00481450();
+	void FUN_00481460();
+	void FUN_00486700();
+
+	int m_unk0x188;            // 0x188 phase
+	float m_unk0x18c;          // 0x18c time in the phase
+	cWeaponOwner* m_unk0x190;  // 0x190 the kart
+	int m_unk0x194;            // 0x194 texture handle
+	sIceShard m_unk0x198[16];  // 0x198
+	float m_unk0x9d8;          // 0x9d8
+	sVec3 m_unk0x9dc;          // 0x9dc
+	sVec3 m_unk0x9e8;          // 0x9e8
+	int m_unk0x9f4;            // 0x9f4
+};
+
+// Body-side view of a cIceCrystal (this = the cMobileBody part, object + 0x58): 0x486a20 is slot 13
+// of the cMobileBody vtable 0x533764. Declared separately so that its this-pointer matches.
+class cIceCrystalBody : public cMobileBody {
+public:
+	int FUN_00486a20(sIceContact* p_contact);
+
+	inline cIceCrystal* FUN_inline_Crystal() { return (cIceCrystal*) ((char*) this - 0x58); }
+};
+
+// 0x576f98 is g_hitAnIceSpike (eventnames.h).
+
+#endif // ICECRYSTAL_H
