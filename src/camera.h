@@ -177,6 +177,22 @@ struct sCameraFrustum {
 	int FUN_004a74b0(const sVec3* p_pos, float p_radius); // model.cpp
 	int FUN_004aa730(const sVec3* p_pos, float p_radius); // objectrender.cpp
 
+	// Inline copy of FUN_004aa730 as written in the real function (x, y, z evaluation order; used by cWaterFall::FUN_004aa790).
+	int FUN_inline_IsVisibleXYZ(const sVec3* p_pos, float p_radius)
+	{
+		p_radius = -p_radius;
+		for (sVec3* normal = m_normals; normal < m_normalsEnd; normal++) {
+			sVec3* point = normal + 6;
+			if ((p_pos->m_z - point->m_z) * normal->m_z +
+					((p_pos->m_y - point->m_y) * normal->m_y + (p_pos->m_x - point->m_x) * normal->m_x) <=
+				p_radius) {
+				return 0;
+			}
+		}
+
+		return 1;
+	}
+
 	// Inline copy of FUN_004aa730 (used by cModel::FUN_004a9680).
 	int FUN_inline_IsVisible(const sVec3* p_pos, float p_radius)
 	{

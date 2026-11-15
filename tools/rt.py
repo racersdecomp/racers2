@@ -48,6 +48,12 @@ CACHE_DIR = RTDIR / "cache"
 RUNS = RTDIR / "runs"
 # Machine-wide pool of concurrent game launches (named mutexes in lr2launch, released by the kernel if
 # a launcher dies). Measured ceiling: notes/tooling.md "Runtime check". Override with $RT_SLOTS.
+def _cpu_hold():  # one game instance = ~2 threads of the machine-wide CPU budget (tools/slots.py, class "game")
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import slots
+    return slots.hold(2, "game", timeout=SLOT_WAIT + 600)
+
+
 SLOTS = int(os.environ.get("RT_SLOTS", "8"))
 SLOT_WAIT = int(os.environ.get("RT_SLOT_WAIT", "1800"))
 HISTORY = RTDIR / "history.jsonl"
@@ -56,6 +62,10 @@ DEFAULT_TIMEOUT = 15
 GAME_ARGS = os.environ.get("LR2_GAME_ARGS", "/windowed").split()
 # Screenshot spec for lr2hook's Present tap ("5,12.5,30" seconds or "every:N"); set by --shots.
 SHOTS = os.environ.get("LR2HOOK_SHOTS", "")
+# Game-state check at the timeout (launcher --probe; "A" = dword at A, "A>OFF" = dword at [A]+OFF) and the values
+# a pass requires ("0x554450=4"): a run that is alive but did not get there is a FAIL with outcome NOT-REACHED.
+PROBE = ""
+EXPECT = []
 
 
 def die(msg, code=2):
@@ -236,6 +246,9 @@ def parse_result(path):
             r["laststack"] = [int(x, 16) for x in rest.split()]
         elif k == "shot":
             r["shot"] = rest
+        elif k == "probe":
+            e, v = rest.rsplit(" ", 1)
+            r.setdefault("probe", {})[e] = None if v == "?" else int(v, 16)
         elif k == "close":  # launcher --close: state, exit code, ms, exceptions recorded before the close
             t = rest.split()
             r["close"] = {"state": t[0], "code": int(t[1], 16), "ms": int(t[2]), "exc": int(t[3])}
@@ -246,6 +259,17 @@ def parse_result(path):
     return r
 
 
+def expect_ok(r):
+    """All EXPECT conditions hold for the probed values ("expr=value" / "expr!=value")."""
+    for cond in r.get("expect", []):
+        neg = "!=" in cond
+        e, v = cond.split("!=" if neg else "=", 1)
+        got = r.get("probe", {}).get(e)
+        if got is None or (got == int(v, 0)) == neg:
+            return False
+    return True
+
+
 def verdict(r):
     """pass = alive at the timeout, the game window visible, no dialog box up, no unhandled exception
     (exceptions during the clean-close phase are reported separately as EXIT-CRASH)."""
@@ -253,6 +277,9 @@ def verdict(r):
     dialog = any(" #32770 visible " in w for w in r["windows"])
     if r["outcome"] == "ALIVE" and game_win and not dialog and not any(e["unhandled"] and not e.get("at_close")
                                                                         for e in r["exc"]):
+        if not expect_ok(r):
+            r["outcome"] = "NOT-REACHED"
+            return "fail"
         return "pass"
     if r["outcome"] in ("ALIVE", "CRASH", "EXIT", "RTERR"):
         return "fail"
@@ -354,6 +381,8 @@ def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=Tr
     key = cache_key(syms, text, timeout, nodll, args_game) + ("" if keys is None else "-" + hashlib.sha1(keys.encode()).hexdigest()[:8])
     if close is not None:
         key += f"-close{close}"
+    if PROBE or EXPECT:
+        key += "-p" + hashlib.sha1((PROBE + "|" + ",".join(EXPECT)).encode()).hexdigest()[:8]
     if use_cache and not shot and not SHOTS:
         r = cache_get(key)
         if r:
@@ -373,6 +402,8 @@ def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=Tr
         env["LR2HOOK_SHOTDIR"] = str(rd)
     cmd = [str(BDIR / "lr2launch.exe"), "--timeout", str(timeout), "--result", str(res), "--lockwait",
            str(SLOT_WAIT), "--slots", str(SLOTS)]
+    if PROBE:
+        cmd += ["--probe", PROBE]
     if shot:
         cmd += ["--shot", str(bmp)]
     if close is not None:
@@ -382,7 +413,8 @@ def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=Tr
     cmd.append(GAME)
     cmd += list(GAME_ARGS if args_game is None else args_game)
     try:
-        p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=timeout + SLOT_WAIT + 150)
+        with _cpu_hold():
+            p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=timeout + SLOT_WAIT + 150)
     except subprocess.TimeoutExpired:
         # the launcher was killed; its job object takes the game down with it
         die("launcher did not return in time (killed; its job object kills the game)")
@@ -394,6 +426,7 @@ def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=Tr
     if "STILL RUNNING" in p.stdout:
         die("the game was not reaped: " + p.stdout.strip())
     r = parse_result(res)
+    r["expect"] = list(EXPECT)
     r["verdict"] = verdict(r)
     r["key"] = key
     r["list"] = text
@@ -773,12 +806,35 @@ def _every(key, start, end, step):
 
 
 _SKIP_MOVIES = _every("ESC/A", 3, 40, 1.5)  # /A: GetAsyncKeyState only, so the menus never see it
+# Front end -> arcade race (zero-hook walk checked with screenshots, fast start; the main menu is up at ~10 s):
+# 1 PLAYER, DOWN to ARCADE, world SANDY BAY, track DIG-A-BRICK, LAPS 2, ENTER NAME (the tick is preselected),
+# CHOOSE RACER, car, -> loading -> race (racing at ~50 s). /D = DirectInput only.
+# Times are ACTIVE time (LR2HOOK_KEYCLOCK=active: frames, <= 50 ms each; ~ wall time - 7 s here), so slower
+# loading (all hooks, 8 parallel instances in a bisect) stretches the script instead of breaking it. Two spare
+# ENTERs (34, 37) cover a late "ARE YOU HAPPY WITH YOUR CHOICES"; they are harmless in the race.
+_TO_RACE = ("6:ENTER/D,8:DOWN/D,10:ENTER/D,13:ENTER/D,16:ENTER/D,19:ENTER/D,22:ENTER/D,25:ENTER/D,28:ENTER/D,"
+            "31:ENTER/D,34:ENTER/D,37:ENTER/D")
+# In a race: g_unk0x554450 (game mode) = 4 and the race manager's state [[0x554474]+0x58] = 2 (arcade, racing).
+_RACE_PROBE = ("0x554450;0x554474>0x58", ["0x554450=4", "0x554474>0x58=2"])
+# name: (game command line, scripted keys, timeout s, what "reached" means, fast start)
 SCENARIOS = {
-    "boot": ("/windowed", "", 25, "start-up and intro movies, no input"),
-    "menu": ("/windowed", _SKIP_MOVIES, 55, "skip the intro movies, reach the front end"),
-    "race": ("/windowed", _SKIP_MOVIES + "," + _every("ENTER", 45, 75, 2.5), 90,
-             "front end, then ENTER through the menus towards a race"),
+    "boot": ("/windowed", "", 25, "start-up and the intro movies (DirectShow), no input", False),
+    "intro": ("/windowed", _SKIP_MOVIES, 55, "intro movies skipped with ESC, front end", False),
+    "menu": ("/windowed", "", 20, "front end main menu (fast start)", True),
+    "race": ("/windowed", _TO_RACE + ",42:UP/D:20000", 70, "arcade race Sandy Bay, accelerating 20 s", True),
 }
+
+
+def set_clock(speed=None, fixed_step=None, fast=None):
+    """Clock / fast-start options for lr2hook.dll (env vars, part of the result-cache key)."""
+    for k, v in (("LR2HOOK_SPEED", speed), ("LR2HOOK_FIXEDSTEP", fixed_step)):
+        if v is not None:
+            os.environ[k] = str(v)
+    if fast is not None:
+        if fast:
+            os.environ["LR2HOOK_FASTSTART"] = "1"
+        else:
+            os.environ.pop("LR2HOOK_FASTSTART", None)
 
 
 def cmd_scenario(a):
@@ -786,7 +842,14 @@ def cmd_scenario(a):
         print("scenarios: " + "; ".join(f"{k}: {v[3]}" for k, v in SCENARIOS.items()))
         return 2 if a.name != "list" else 0
     global GAME_ARGS
-    args, keys, timeout, what = SCENARIOS[a.name]
+    args, keys, timeout, what, fast = SCENARIOS[a.name]
+    if a.fast is None:
+        set_clock(fast=fast)
+    global PROBE, EXPECT
+    if a.name == "race":
+        os.environ["LR2HOOK_KEYCLOCK"] = "active"
+        if not EXPECT:
+            PROBE, EXPECT = _RACE_PROBE[0], list(_RACE_PROBE[1])
     if a.keys:
         keys = ",".join(k for k in (keys, a.keys) if k)
     GAME_ARGS = args.split()
@@ -814,33 +877,55 @@ def cmd_scenario(a):
     out.write_text("".join(f"{u} {n}/{len(units.get(u, []))}\n" for u, n in sorted(per.items(), key=lambda kv: -kv[1])))
     print(f"per-unit coverage: {out}")
     if not a.zero and not r.get("cached"):
-        reached = what if r["verdict"] == "pass" else f"FAIL {r['outcome']} after {r.get('elapsed_ms', 0) / 1000:.0f} s"
-        if exit_state not in ("-", "CLEAN"):
-            reached += f"; exit {exit_state}"
+        secs = r.get("elapsed_ms", 0) / 1000
+        if r["verdict"] == "pass":
+            outcome = {"CLEAN": "clean exit", "EXIT-CRASH": "crash on exit", "HANG": "hang on exit"}.get(exit_state, "ok")
+        elif r["outcome"] in ("CRASH", "RTERR"):
+            outcome = f"crash after {secs:.0f} s"
+        elif r["outcome"] == "NOT-REACHED":
+            outcome = "timeout"
+        else:
+            outcome = f"{r['outcome'].lower()} after {secs:.0f} s"
         bad = {x for x, _ in read_known_bad()}
-        runtime_row(a.name, reached, nh=r.get("hooks", 0), fh=len(r["hits"]),
+        runtime_row(a.name, r["verdict"] == "pass", outcome, nh=r.get("hooks", 0), fh=len(r["hits"]),
                     uh=len([u for u in units if u not in bad]), uhit=len(per))
     return {"pass": 0, "fail": 1}.get(r["verdict"], 2)
 
 
-CLOSE_WAIT = 30  # scenarios end with a normal close (WM_CLOSE) and wait this long before the kill
+CLOSE_WAIT = 60  # scenarios end with a normal close (WM_CLOSE) and wait this long before the kill
 
 
-def runtime_row(name, reached, nh, fh, uh, uhit):
-    """Append/update this scenario's row in $LR2_SHARED/notes/progress/runtime.json (read by the dashboard)."""
+# Dashboard rows (PUBLIC page: "our code runs as far as the <reached>"): unique order, short title, `reached` = plain
+# noun phrase of the furthest point (no status words), result in `outcome`.
+RUNTIME_ROWS = {  # scenario: (order, title, reached when the scenario passes)
+    "boot": (1, "Boot, 20 seconds", "intro videos"),
+    "menu": (2, "Menu", "front-end main menu"),
+    "race": (3, "Towards a race", "race start on an arcade track"),
+    "intro": (4, "Intro videos skipped", "front-end main menu"),
+}
+
+
+def runtime_row(name, passed, outcome, nh, fh, uh, uhit):
+    """Update this scenario's row (by order) in $LR2_SHARED/notes/progress/runtime.json (read by the dashboard).
+    A failed run keeps the previous `reached` (the furthest point is not known automatically)."""
+    if name not in RUNTIME_ROWS:
+        return
+    order, title, target = RUNTIME_ROWS[name]
     path = SHARED / "notes" / "progress" / "runtime.json"
     try:
         rows = json.loads(path.read_text()) if path.exists() else []
     except ValueError:
         rows = []
-    order = list(SCENARIOS).index(name) if name in SCENARIOS else len(SCENARIOS)
-    row = {"order": order, "scenario": name, "reached": reached, "functions_hooked": nh, "functions_hit": fh,
-           "units_hooked": uh, "units_hit": uhit, "time": datetime.datetime.now().isoformat(timespec="seconds")}
-    rows = [x for x in rows if x.get("scenario") != name] + [row]
+    old = next((x for x in rows if x.get("order") == order), {})
+    reached = target if passed else old.get("reached", "start-up")
+    row = {"order": order, "scenario": title, "reached": reached, "outcome": outcome, "functions_hooked": nh,
+           "functions_hit": fh, "units_hooked": uh, "units_hit": uhit,
+           "time": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    rows = [x for x in rows if x.get("order") != order] + [row]
     rows.sort(key=lambda x: x.get("order", 99))
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(rows, indent=1) + "\n")
-    print(f"runtime.json: {name}: {reached}; {fh}/{nh} functions, {uhit}/{uh} units")
+    path.write_text("[\n" + ",\n".join(" " + json.dumps(x) for x in rows) + "\n]\n")  # one row per line
+    print(f"runtime.json: {title}: {reached} ({outcome}); {fh}/{nh} functions, {uhit}/{uh} units")
 
 
 def cmd_play(a):
@@ -894,8 +979,22 @@ def cmd_status(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+
+    def clock_args(p):
+        p.add_argument("--speed", default=None, help="game clocks run X times faster than wall time (e.g. 4)")
+        p.add_argument("--fixed-step", dest="fixed_step", default=None,
+                       help="deterministic fake clock: microseconds of game time per presented frame (e.g. 16667)")
+        p.add_argument("--fast", dest="fast", action="store_true", default=None,
+                       help="fast start: the movie player returns at once (no intro movies)")
+        p.add_argument("--no-fast", dest="fast", action="store_false")
+        p.add_argument("--keyclock", default=None, help="active: key times count frames (<= 50 ms each), robust to "
+                       "load speed; game (default): game time")
+        p.add_argument("--probe", default=None, help='game memory read at the timeout, e.g. "0x554450;0x554474>0x58"')
+        p.add_argument("--expect", action="append", default=None,
+                       help='pass also requires a probed value, e.g. 0x554450=4 (else outcome NOT-REACHED)')
     sub.add_parser("build")
     p = sub.add_parser("run")
+    clock_args(p)
     p.add_argument("--keys", default=None, help='scripted input, e.g. "3:ESC,6.5:ENTER,8:DOWN:500" (seconds:key[:hold ms])')
     p.add_argument("--args", default=None, help="game command line (default: $LR2_GAME_ARGS or /windowed)")
     p.add_argument("--all", action="store_true", help="default allow (every hookable function)")
@@ -909,6 +1008,7 @@ def main():
     p.add_argument("--fresh", action="store_true", help="ignore the result cache")
     p.add_argument("--units", action="store_true", help="per-unit hit summary (build-hook/rt/run.units.txt)")
     p = sub.add_parser("bisect")
+    clock_args(p)
     p.add_argument("--keys", default=None, help='scripted input, e.g. "3:ESC,6.5:ENTER,8:DOWN:500" (seconds:key[:hold ms])')
     p.add_argument("--args", default=None, help="game command line (default: $LR2_GAME_ARGS or /windowed)")
     p.add_argument("--from", dest="frm", default="known-good")
@@ -917,6 +1017,7 @@ def main():
     p.add_argument("--reset", action="store_true", help="drop the result cache first")
     p.add_argument("--repeat", type=int, default=1, help="launches per configuration (fails if any fails)")
     p = sub.add_parser("unit")
+    clock_args(p)
     p.add_argument("--keys", default=None, help='scripted input, e.g. "3:ESC,6.5:ENTER,8:DOWN:500" (seconds:key[:hold ms])')
     p.add_argument("--args", default=None, help="game command line (default: $LR2_GAME_ARGS or /windowed)")
     p.add_argument("unit")
@@ -934,13 +1035,15 @@ def main():
     p.add_argument("--unit", default=None, help="list the hit functions of these units (comma-separated)")
     p.add_argument("--top", type=int, default=8)
     p = sub.add_parser("scenario")
-    p.add_argument("name", help="boot | menu | race | list")
+    clock_args(p)
+    p.add_argument("name", help="boot | intro | menu | race | list")
     p.add_argument("--timeout", type=int, default=0)
     p.add_argument("--zero", action="store_true", help="zero hooks (original code) for comparison")
     p.add_argument("--shots", default=None, help='back-buffer screenshots: "5,12.5,30" (seconds) or "every:N"')
     p.add_argument("--keys", default=None, help="extra scripted keys appended to the scenario's own")
     p.add_argument("--fresh", action="store_true")
     p = sub.add_parser("play", help="interactive: all hooks, real keyboard/mouse, long timeout, normal close")
+    clock_args(p)
     p.add_argument("--zero", action="store_true", help="zero hooks (original code)")
     p.add_argument("--minutes", type=int, default=60)
     p.add_argument("--args", default=None)
@@ -956,6 +1059,16 @@ def main():
         GAME_ARGS = a.args.split()
     if getattr(a, "keys", None):
         os.environ["LR2HOOK_KEYS"] = a.keys  # read by lr2hook.dll; part of the result-cache key
+    set_clock(getattr(a, "speed", None), getattr(a, "fixed_step", None), getattr(a, "fast", None))
+    global PROBE, EXPECT
+    if getattr(a, "keyclock", None):
+        os.environ["LR2HOOK_KEYCLOCK"] = a.keyclock
+    if getattr(a, "probe", None):
+        PROBE = a.probe
+    if getattr(a, "expect", None):
+        EXPECT = a.expect
+        if not PROBE:
+            PROBE = ";".join(c.split("=")[0].rstrip("!") for c in EXPECT)
     return {"build": cmd_build, "run": cmd_run, "bisect": cmd_bisect, "unit": cmd_unit, "status": cmd_status, "addr": cmd_addr, "ramp": cmd_ramp, "show": cmd_show, "scenario": cmd_scenario, "play": cmd_play, "interactive": cmd_play}[a.cmd](a)
 
 

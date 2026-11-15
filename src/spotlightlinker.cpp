@@ -3,12 +3,8 @@
 
 // FUNCTION: LEGORACERS2 0x501b40
 cSpotLightLinker::cSpotLightLinker(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_unk0x58(g_unk0x553888)
+	: cObject(9, p_desc, 0), m_unk0x58(g_unk0x553888), m_unk0x7c(*(float*) ((char*) p_desc + 0x4c)), m_unk0x80(0), m_unk0x84(*(float*) ((char*) p_desc + 0x50)), m_unk0x88(0)
 {
-	m_unk0x7c = *(float*) ((char*) p_desc + 0x4c);
-	m_unk0x80 = 0;
-	m_unk0x84 = *(float*) ((char*) p_desc + 0x50);
-	m_unk0x88 = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x501ba0

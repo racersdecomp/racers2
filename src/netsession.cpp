@@ -288,14 +288,12 @@ found:
 // FUNCTION: LEGORACERS2 0x4b1910
 sNetSession* cNetwork::FUN_004b1910()
 {
-	if (m_numSessions < m_maxSessions) {
-		m_sessions[m_numSessions].m_host = 0;
-		m_sessions[m_numSessions].m_device = 0;
-		int index = m_numSessions;
-		m_numSessions = index + 1;
-		return &m_sessions[index];
+	if (m_numSessions >= m_maxSessions) {
+		return 0;
 	}
-	return 0;
+	m_sessions[m_numSessions].m_host = 0;
+	m_sessions[m_numSessions].m_device = 0;
+	return &m_sessions[m_numSessions++];
 }
 
 // Removes a session from the list, releasing its addresses.
@@ -412,7 +410,8 @@ int cNetwork::FUN_004b1db0(int p_provider)
 	int offset;
 	int i;
 
-	buffer = cMemManager::GetInstance()->FUN_004a40d0(size, "Temporary network devices");
+	cMemManager* mm = cMemManager::GetInstance();
+	buffer = mm->FUN_004a40d0(size, "Temporary network devices");
 	if (m_peer->EnumServiceProviders(&m_providers[p_provider].m_guid, NULL, (DPN_SERVICE_PROVIDER_INFO*) buffer, &size,
 									 &count, 0) != 0) {
 		cMemManager::GetInstance()->Free(buffer);
@@ -448,9 +447,9 @@ void cNetwork::FUN_004b1ee0()
 	FUN_004b1f80();
 	zeroDst = &desc;
 	ZERO_ASM(0x48, zeroA);
+	desc.dwSize = sizeof(DPN_APPLICATION_DESC);
 	desc.guidApplication = g_appGuid;
 	m_enumCounter++;
-	desc.dwSize = sizeof(DPN_APPLICATION_DESC);
 	m_numSessions = 0;
 	m_peer->EnumHosts(&desc, m_addrA, m_addrB, NULL, 0, -1, 0, -1, (void*) m_enumCounter, &m_enumHandle, 0);
 }
@@ -786,18 +785,10 @@ void cNetwork::FUN_004b2730(char* p_name)
 // FUNCTION: LEGORACERS2 0x4b2790
 void cNetwork::FUN_004b2790(int p_dpnid, int p_id)
 {
-	int i = 0;
-
-	if (0 < m_numPlayers) {
-		int offset = 0;
-		do {
-			sNetPlayer* player = (sNetPlayer*) ((char*) m_players + offset);
-			if (player->m_dpnid == p_dpnid) {
-				player->m_playerId = p_id;
-			}
-			i++;
-			offset += sizeof(sNetPlayer);
-		} while (i < m_numPlayers);
+	for (int i = 0; i < m_numPlayers; i++) {
+		if (m_players[i].m_dpnid == p_dpnid) {
+			m_players[i].m_playerId = p_id;
+		}
 	}
 }
 
@@ -865,13 +856,13 @@ void cNetwork::FUN_004b2870(int p_id, cControllerRecord* p_record)
 	if (0 < m_numPlayers) {
 		int offset = 0;
 		do {
-			sNetPlayer* player = (sNetPlayer*) ((char*) m_players + offset);
+			sNetPlayer* player = (sNetPlayer*) (offset + (char*) m_players);
 			if (player->m_playerId == p_id) {
 				player->m_record = p_record;
-				if (p_id == FUN_004b27d0()) {
-					p_record->m_unk0x178 = 0;
-				} else {
+				if (p_id != FUN_004b27d0()) {
 					p_record->m_unk0x178 = 1;
+				} else {
+					p_record->m_unk0x178 = 0;
 				}
 			}
 			i++;

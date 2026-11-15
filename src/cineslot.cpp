@@ -97,9 +97,7 @@ sCineEntry::sCineEntry()
 sCineSlot::sCineSlot() : m_unk0x04(0), m_unk0x08(0)
 {
 	m_unk0x8c = 1.0f;
-	m_unk0xdc.m_x = 0;
-	m_unk0xdc.m_y = 0;
-	m_unk0xdc.m_z = 1.0f;
+	m_unk0xdc.FUN_inline_Set(0, 0, 1.0f);
 	m_unk0xe8.m_x = 0;
 	m_unk0xe8.m_y = 0;
 	m_unk0xe8.m_z = 1.0f;

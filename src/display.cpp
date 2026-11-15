@@ -1576,8 +1576,10 @@ void cDisplay::FUN_004ae480(int* p_viewport)
 	m_unk0x78c[1] = (float) p_viewport[1];
 	m_unk0x78c[4] = (float) p_viewport[2];
 	m_unk0x78c[5] = (float) p_viewport[3];
-	*(int*) &m_unk0x78c[6] = *(int*) &m_unk0x78c[4];
-	*(int*) &m_unk0x78c[7] = *(int*) &m_unk0x78c[5];
+	struct sPair {
+		int a, b;
+	};
+	*(sPair*) &m_unk0x78c[6] = *(sPair*) &m_unk0x78c[4];
 	m_unk0x78c[6] *= 0.5f;
 	m_unk0x78c[7] *= 0.5f;
 	m_unk0x78c[2] = m_unk0x78c[4] + m_unk0x78c[0];
@@ -1588,8 +1590,10 @@ void cDisplay::FUN_004ae480(int* p_viewport)
 	*(int*) &m_matrices[4].m_m[10] = 0x3f800000;
 	*(int*) &m_matrices[4].m_m[15] = 0x3f800000;
 	*(int*) &m_matrices[4].m_m[0] = *(int*) &m_unk0x78c[6];
-	m_matrices[4].m_m[12] = m_unk0x78c[0] + m_unk0x78c[6];
-	m_matrices[4].m_m[13] = m_unk0x78c[1] + m_unk0x78c[7];
+	float vx = m_unk0x78c[0];
+	m_matrices[4].m_m[12] = vx + m_unk0x78c[6];
+	float vy = m_unk0x78c[1];
+	m_matrices[4].m_m[13] = vy + m_unk0x78c[7];
 }
 
 // FUNCTION: LEGORACERS2 0x4ae5a0
@@ -1822,10 +1826,10 @@ unsigned int FUN_004ae9d0(unsigned int p_max)
 // FUNCTION: LEGORACERS2 0x4aeac0
 int cDisplay::FUN_004aeac0(int p_rect, IDirect3DSurface8* p_surface, D3DLOCKED_RECT* p_out)
 {
-	if (!p_surface) {
-		return 0;
+	if (p_surface) {
+		return p_surface->LockRect(p_out, (const RECT*) p_rect, 0) == 0;
 	}
-	return p_surface->LockRect(p_out, (const RECT*) p_rect, 0) == 0;
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4aeaf0
@@ -1930,13 +1934,14 @@ void cDisplay::FUN_004bec30(int p_level, int p_b, int p_c)
 	m_unk0x4d4 = p_b;
 	m_unk0x4d8 = p_c;
 	cUnk0x48::FUN_004aa300(p_level);
-	if (m_unk0x4d0 <= 2) {
+	int level = m_unk0x4d0;
+	if (level <= 2) {
 		g_unk0x549bd8 = 2147483648.0f;
 		g_unk0x58a170 = 1;
 	}
 	else {
 		g_unk0x549bd8 = 0.2f;
-		if (m_unk0x4d0 > 8) {
+		if (level > 8) {
 			g_unk0x549bd8 = 0.0f;
 		}
 

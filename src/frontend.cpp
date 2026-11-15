@@ -1035,8 +1035,8 @@ void cFrontEnd::FUN_0041ddb0(int p_flag, int p_screen)
 	m_timer = 0;
 	if (m_depth > 0) {
 		int screen = Level(m_depth).m_screen;
-		m_unk0x1a4 = 0;
 		m_target = screen;
+		m_unk0x1a4 = 0;
 		return;
 	}
 	m_target = -1;
@@ -1629,11 +1629,9 @@ int cFrontEnd::FUN_00423200()
 int cFrontEnd::FUN_00423230()
 {
 	int depth = m_depth;
-	int* transient_ptr = &Level(depth + 1).m_transient;
 	while (depth > 0) {
-		transient_ptr -= 5;
 		depth--;
-		if (*transient_ptr != 0) {
+		if (Level(depth + 1).m_transient != 0) {
 			goto found;
 		}
 	}

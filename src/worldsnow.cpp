@@ -556,9 +556,9 @@ void cSnow::FUN_0046e770()
 }
 
 // FUNCTION: LEGORACERS2 0x46e920
-cWorldSnow::cWorldSnow(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cWorldSnow::cWorldSnow(sObjectDesc* p_desc)
+	: cObject(9, p_desc, 0), m_count(0)
 {
-	m_count = 0;
 	m_desc = *(sWorldSnowDesc*) p_desc;
 }
 

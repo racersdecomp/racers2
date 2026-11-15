@@ -781,11 +781,11 @@ int cGmObj0x90::FUN_004359a0(int* p_pos)
 	table[5] = 5;
 	table[6] = 1;
 	table[7] = 8;
-	if (x < 0 || x > 7) {
+	if (x < 0 || x >= 8) {
 		x = 0;
 	}
 
-	if (y < 0 || y > 7) {
+	if (y < 0 || y >= 8) {
 		y = 0;
 	}
 

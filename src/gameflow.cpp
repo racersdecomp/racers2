@@ -1471,13 +1471,9 @@ int cGameFlow::FUN_00429400()
 // FUNCTION: LEGORACERS2 0x429580
 void cGameFlow::FUN_00429580()
 {
-	int i = 0;
-	int offset = 0;
-	do {
-		((sControlSetup*) g_unk0x53e3bc)->FUN_0040ad30((const sWideName*) ((char*) ((sGfSettings*) g_unk0x53e3bc) + offset + 4), i);
-		offset += 0x14;
-		i++;
-	} while (offset < 0x28);
+	for (int i = 0; i < 2; i++) {
+		((sControlSetup*) g_unk0x53e3bc)->FUN_0040ad30((const sWideName*) (((sGfSettings*) g_unk0x53e3bc)->m_unk0x04 + i * 0x14), i);
+	}
 
 	FUN_00427910();
 	FUN_00427970();
