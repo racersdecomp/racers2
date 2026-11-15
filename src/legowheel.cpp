@@ -232,7 +232,7 @@ int cLegoWheel::VTable0x20()
 		sideForce.m_x = t * rel.m_x;
 		sideForce.m_y = rel.m_y * t;
 		sideForce.m_z = rel.m_z * t;
-		torque = -((sideForce.m_y * spinAxis.m_y + sideForce.m_z * spinAxis.m_z + sideForce.m_x * spinAxis.m_x)
+		torque = -(((sideForce.m_x * spinAxis.m_x + sideForce.m_z * spinAxis.m_z) + sideForce.m_y * spinAxis.m_y)
 			* m_unk0x21c);
 	}
 
