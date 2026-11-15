@@ -7,6 +7,7 @@
 #include "profile.h"
 
 #include <math.h>
+#include <string.h>
 
 // Unit 0x4c8160 - 0x4cc800: the static initialisers are the 2 pi pair (0x4c8160 / 0x4c8170) and the
 // factory (0x4c8180 / 0x4c8190). The shared trivial virtuals are folded in the original.
@@ -28,7 +29,7 @@ void cTerrain2::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x4c8f90
-void cTerrain2Unk0x5367f0::FUN_004c8f90()
+void cTerrain2Unk0x5367f0::FUN_004a9bd0()
 {
 	sName24 name(m_unk0xe4->m_name.m_name);
 	int handle = FUN_004e71c0(name);
@@ -632,6 +633,27 @@ sTerrainTile* cTerrain2::FUN_004cb680(int p_x, int p_y)
 	return &m_tiles[tx * m_tilesY + m_tilesY * p_y / m_height];
 }
 
+// FUNCTION: LEGORACERS2 0x4cbaa0
+void cTerrain2::FUN_004cbaa0(sTgaImage* p_image, int p_index, unsigned char p_value)
+{
+	int tilesX = m_tilesX;
+	int width = p_image->m_width;
+	unsigned int w = (width - 1) / tilesX;
+	int h = (p_image->m_height - 1) / m_tilesY;
+	unsigned char* p = (unsigned char*) ((p_index / tilesX) * w + (int) p_image->m_data + width * (p_index % tilesX) * h);
+	if (h > 0) {
+		p_index = h;
+		do {
+			if ((int) w > 0) {
+				memset(p, p_value, w);
+			}
+
+			p += p_image->m_width;
+			p_index--;
+		} while (p_index != 0);
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4cbb50
 int FUN_004cbb50(unsigned short* p_value, short p_delta)
 {
@@ -647,6 +669,146 @@ int FUN_004cbb50(unsigned short* p_value, short p_delta)
 	return sum;
 }
 
+// FUNCTION: LEGORACERS2 0x4cbb80
+void cTerrain2::FUN_004cbb80()
+{
+	sFileName path;
+	m_dir.FUN_004a2480(&path, "ModData.hmd");
+	if (m_unk0x4adc != 0) {
+		path.FUN_004a2380();
+	}
+
+	int size = m_width * m_height * 2;
+	m_unk0x4a88 = (unsigned short*) cMemManager::GetInstance()->Alloc(size, "Terrain Mod Data");
+	int result = 1;
+	cFile file(path.m_name, 0, &result);
+	if (result != 0) {
+		file.FUN_004a2290(m_unk0x4a88, size, 1);
+		int x = 0;
+		if (m_width > 0) {
+			do {
+				int y = 0;
+				if (m_height > 0) {
+					do {
+						int index = m_width * y + x;
+						unsigned short* point = &m_points[index].m_height;
+						*point = (unsigned short) FUN_004cbb50(point, m_unk0x4a88[index]);
+						y++;
+					} while (y < m_height);
+				}
+
+				x++;
+			} while (x < m_width);
+		}
+	}
+	else {
+		if (FUN_0049a760()->VTable0x14() != 0) {
+			unsigned short* p = m_unk0x4a88;
+			int x = 0;
+			if (m_width > 0) {
+				do {
+					int y = 0;
+					if (m_height > 0) {
+						do {
+							*p = 0;
+							p++;
+							y++;
+						} while (y < m_height);
+					}
+
+					x++;
+				} while (x < m_width);
+			}
+		}
+	}
+
+	if (FUN_0049a760()->VTable0x14() == 0) {
+		cMemManager* mm = cMemManager::GetInstance();
+		mm->Free(m_unk0x4a88);
+		m_unk0x4a88 = 0;
+	}
+}
+
+// GLOBAL: LEGORACERS2 0x536800
+const float g_terrain2Inv765 = 1.0f / 765.0f;
+
+// FUNCTION: LEGORACERS2 0x4cbd10
+void cTerrain2::FUN_004cbd10()
+{
+	sFileName path;
+	m_dir.FUN_004a2480(&path, "newholes.tga");
+	if (m_unk0x4ae0 != 0) {
+		path.FUN_004a2380();
+	}
+
+	sTgaImage image;
+	if (image.FUN_004f54a0(&path, 0) == 0) {
+		int x = 0;
+		if (m_width > 0) {
+			do {
+				int y = 0;
+				if (m_height > 0) {
+					do {
+						unsigned char* flags = &m_points[m_width * y + x].m_flags;
+						y++;
+						*flags = *flags & 0x7e;
+					} while (y < m_height);
+				}
+
+				x++;
+			} while (x < m_width);
+		}
+	}
+	else {
+		int w = m_width;
+		int xScale = (w - 1) / image.m_width;
+		int h = m_height;
+		int yScale = (h - 1) / image.m_height;
+		if (xScale == 8) {
+			m_unk0x1d8 = 3;
+		}
+		else if (xScale == 4) {
+			m_unk0x1d8 = 2;
+		}
+		else if (xScale == 2) {
+			m_unk0x1d8 = 1;
+		}
+
+		int x = 0;
+		if (w > 0) {
+			do {
+				int y = 0;
+				if (h > 0) {
+					do {
+						sTerrainPoint* point = &m_points[m_width * y + x];
+						unsigned char flags;
+						if (x == 0 || y == 0) {
+							flags = point->m_flags & 0x7e;
+						}
+						else {
+							unsigned char pixel[4];
+							unsigned char* rgba = image.FUN_004f5cc0(pixel, (x - 1) / xScale, (y - 1) / yScale);
+							flags = point->m_flags;
+							if ((float) (rgba[2] + rgba[1] + rgba[0]) * g_terrain2Inv765 * ((float) rgba[3] * (1.0f / 255.0f)) < 0.5f) {
+								flags = flags & 0x7e;
+							}
+							else {
+								flags = flags | 0x81;
+							}
+						}
+
+						point->m_flags = flags;
+						h = m_height;
+						y++;
+					} while (y < h);
+				}
+
+				x++;
+			} while (x < m_width);
+		}
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4cc7b0
 void cTerrain2::FUN_004cc7b0()
 {
@@ -654,3 +816,22 @@ void cTerrain2::FUN_004cc7b0()
 	m_dir.FUN_004a2480(&path, "TerrData.tdf");
 	cFile::FUN_004a2300(path.m_name);
 }
+
+// Placeholders for the image loader (0x4f54a0 - 0x4f5a00, not decompiled yet).
+// STUB: LEGORACERS2 0x4f54a0
+int sTgaImage::FUN_004f54a0(const sFileName* p_name, int p_flag)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4f5cc0
+unsigned char* sTgaImage::FUN_004f5cc0(unsigned char* p_out, int p_x, int p_y)
+{
+	return p_out;
+}
+
+// STUB: LEGORACERS2 0x4f59c0
+sTgaImage::~sTgaImage()
+{
+}
+

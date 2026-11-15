@@ -2,7 +2,47 @@
 #define TERRAIN2_H
 
 #include "model.h"
+#include "modelinstance.h"
 #include "objectlist.h"
+
+// Image loaded from a .tga file (0x14 bytes; the loader is 0x4f54a0, the pixel lookup 0x4f5cc0,
+// the destructor 0x4f59c0 / 0x4f5a00). The name and the layout are guesses.
+struct sTgaImageFlags {
+	unsigned short m_unk0 : 8;
+	unsigned short m_bit8 : 1;
+	unsigned short m_bit9 : 1;
+	unsigned short m_bit10 : 1;
+};
+
+struct sTgaImage {
+	sTgaImage()
+	{
+		m_palette = 0;
+		m_data = 0;
+		m_width = 0;
+		m_height = 0;
+		m_unk0x0c = 0;
+		m_unk0x0d = 1;
+		m_flags.m_unk0 = 0;
+		m_flags.m_bit8 = 1;
+		m_flags.m_bit9 = 0;
+		m_flags.m_bit10 = 1;
+		m_unk0x10 = -1;
+	}
+	~sTgaImage(); // 0x4f59c0
+
+	int FUN_004f54a0(const sFileName* p_name, int p_flag);                      // load
+	unsigned char* FUN_004f5cc0(unsigned char* p_out, int p_x, int p_y); // 0x4f5cc0, returns p_out
+
+	unsigned char* m_palette; // 0x00
+	unsigned char* m_data;    // 0x04
+	short m_width;            // 0x08
+	short m_height;           // 0x0a
+	unsigned char m_unk0x0c;  // 0x0c bits per pixel
+	unsigned char m_unk0x0d;  // 0x0d
+	sTgaImageFlags m_flags;   // 0x0e
+	int m_unk0x10;            // 0x10
+};
 
 // One cell of the height map: 8 bytes (unit 0x4c8160 - 0x4cc7f8, "cTerrain2").
 struct sTerrainPoint {
@@ -65,16 +105,15 @@ struct sTerrainMeshSlot {
 	char m_unk0x3c[0xc];
 };
 
-// Object with a two-slot vtable (0x5367f0: 0x43b8a0, 0x4c8f90) that holds a pointer to a render
-// object at +0xe4. The name is unknown.
+// The model instance the terrain draws with: a cUnk0x48 (vtable 0x530f98) whose draw slot is
+// overridden (vtable 0x5367f0: 0x43b8a0, 0x4c8f90). The base constructor 0x4c8e90 is an out-of-line
+// copy of cUnk0x48's inline constructor. The name is unknown.
 // VTABLE: LEGORACERS2 0x5367f0
-class cTerrain2Unk0x5367f0 {
+class cTerrain2Unk0x5367f0 : public cUnk0x48 {
 public:
-	virtual void FUN_0043b8a0();
-	virtual void FUN_004c8f90();
+	virtual void FUN_004a9bd0(); // 0x4c8f90 draw
 
-	char m_unk0x04[0xe0];
-	cObject* m_unk0xe4;
+	cObject* m_unk0xe4; // 0xe4
 };
 
 // Engine terrain object: a cObject part and a cUnk0x54 part at +0x58, 0x4af0 bytes. Only what the
@@ -101,7 +140,7 @@ public:
 	sTerrainPoint* FUN_004cb630(int p_x, int p_y);
 	sTerrainTile* FUN_004cb680(int p_x, int p_y);
 	void FUN_004cb780(int p_a, int p_b, int p_c, int p_d, int p_e);
-	void FUN_004cbaa0(sTerrainMip* p_mip, int p_index, unsigned char p_value);
+	void FUN_004cbaa0(sTgaImage* p_image, int p_index, unsigned char p_value);
 	void FUN_004cbb80();
 	void FUN_004cbd10();
 	void FUN_004cbaa0_();
