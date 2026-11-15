@@ -414,50 +414,50 @@ void cUnk0x554494::FUN_0044df70(const char* p_name, void* p_indices)
 // FUNCTION: LEGORACERS2 0x44dfe0
 void cUnk0x554494::FUN_0044dfe0(int p_index, int p_load)
 {
-	if (p_load == 0) {
+	if (p_load != 0) {
+		m_unk0x46c[p_index].m_texture = g_renderer->FUN_004c0b70(m_unk0x46c[p_index].m_name.m_name, 0, -1, 1, 1);
+	} else {
 		g_renderer->FUN_004c0ee0(m_unk0x46c[p_index].m_texture, 1);
-		return;
 	}
-	m_unk0x46c[p_index].m_texture = g_renderer->FUN_004c0b70(m_unk0x46c[p_index].m_name.m_name, 0, -1, 1, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x44e060
 void cUnk0x554494::FUN_0044e060(int p_index, int p_kind, int p_load)
 {
-	if (p_load == 0) {
-		sCharTexturePart* parts;
+	if (p_load != 0) {
 		if (p_kind == 1) {
-			parts = m_unk0x488;
+			m_unk0x488[p_index].m_texture = g_renderer->FUN_004c0b70(m_unk0x488[p_index].m_name.m_name, 0, -1, 1, 1);
+			return;
 		}
-		else if (p_kind == 2) {
-			parts = m_unk0x498;
+		if (p_kind == 2) {
+			m_unk0x498[p_index].m_texture = g_renderer->FUN_004c0b70(m_unk0x498[p_index].m_name.m_name, 0, -1, 1, 1);
+			return;
 		}
-		else {
-			parts = m_unk0x464;
-		}
-		g_renderer->FUN_004c0ee0(parts[p_index].m_texture, 1);
+		m_unk0x464[p_index].m_texture = g_renderer->FUN_004c0b70(m_unk0x464[p_index].m_name.m_name, 0, -1, 1, 1);
 		return;
 	}
+	int tex;
 	if (p_kind == 1) {
-		m_unk0x488[p_index].m_texture = g_renderer->FUN_004c0b70(m_unk0x488[p_index].m_name.m_name, 0, -1, 1, 1);
-		return;
+		tex = m_unk0x488[p_index].m_texture;
 	}
-	if (p_kind == 2) {
-		m_unk0x498[p_index].m_texture = g_renderer->FUN_004c0b70(m_unk0x498[p_index].m_name.m_name, 0, -1, 1, 1);
-		return;
+	else if (p_kind == 2) {
+		tex = m_unk0x498[p_index].m_texture;
 	}
-	m_unk0x464[p_index].m_texture = g_renderer->FUN_004c0b70(m_unk0x464[p_index].m_name.m_name, 0, -1, 1, 1);
+	else {
+		tex = m_unk0x464[p_index].m_texture;
+	}
+	g_renderer->FUN_004c0ee0(tex, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x44e190
 void cUnk0x554494::FUN_0044e190(int p_group, int p_index, int p_load)
 {
-	p_index = m_unk0x474 * p_group + p_index;
-	if (p_load == 0) {
-		g_renderer->FUN_004c0ee0(m_unk0x478[p_index].m_texture, 1);
-		return;
+	int idx = m_unk0x474 * p_group + p_index;
+	if (p_load != 0) {
+		m_unk0x478[idx].m_texture = g_renderer->FUN_004c0b70(m_unk0x478[idx].m_name.m_name, 0, -1, 1, 1);
+	} else {
+		g_renderer->FUN_004c0ee0(m_unk0x478[idx].m_texture, 1);
 	}
-	m_unk0x478[p_index].m_texture = g_renderer->FUN_004c0b70(m_unk0x478[p_index].m_name.m_name, 0, -1, 1, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x44e210
@@ -483,16 +483,17 @@ void cUnk0x554494::FUN_0044e210()
 void cUnk0x554494::FUN_0044e290()
 {
 	int i;
+	int end1;
 
-	for (i = m_unk0x470 - 1; i >= m_unk0x470 - 9; i--) {
+	for (i = m_unk0x470 - 1, end1 = m_unk0x470 - 9; i >= end1; i--) {
 		FUN_0044e190(i, 6, 0);
 		FUN_0044e190(i, 1, 0);
 		FUN_0044e190(i, 0, 0);
 	}
-	for (i = m_unk0x468 - 1; i >= m_unk0x468 - 9; i--) {
+	for (i = m_unk0x468 - 1, end1 = m_unk0x468 - 9; i >= end1; i--) {
 		FUN_0044dfe0(i, 0);
 	}
-	for (i = m_unk0x460 - 1; i >= m_unk0x460 - 9; i--) {
+	for (i = m_unk0x460 - 1, end1 = m_unk0x460 - 9; i >= end1; i--) {
 		FUN_0044e060(i, 0, 0);
 	}
 	FUN_0044d9e0();

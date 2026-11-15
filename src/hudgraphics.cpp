@@ -394,11 +394,10 @@ void cGmObj0x90::FUN_00434d90(int p_x0, int p_y0, int p_x1, int p_y1, int p_idx,
 // FUNCTION: LEGORACERS2 0x434e00
 void cGmObj0x90::FUN_00434e00(int p_idx)
 {
-	sHudSprite* sprite = &m_s[p_idx];
-	sprite->m_uv[0].m_x = 0.0f;
-	sprite->m_uv[0].m_y = 1.0f;
-	sprite->m_uv[1].m_x = 1.0f;
-	sprite->m_uv[1].m_y = 0.0f;
+	m_s[p_idx].m_uv[0].m_x = 0.0f;
+	m_s[p_idx].m_uv[0].m_y = 1.0f;
+	m_s[p_idx].m_uv[1].m_x = 1.0f;
+	m_s[p_idx].m_uv[1].m_y = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x434e30
