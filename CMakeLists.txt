@@ -50,7 +50,7 @@ target_include_directories(lr2 PRIVATE "${LR2_SRC_DIR}" "${DX8SDK_DIR}/include"
 set_source_files_properties("${LR2_SRC_DIR}/ctlutil.cpp" "${LR2_SRC_DIR}/wxlist.cpp" "${LR2_SRC_DIR}/mtype.cpp"
   PROPERTIES COMPILE_OPTIONS "/GX")
 target_link_directories(lr2 PRIVATE "${DX8SDK_DIR}/lib")
-target_link_libraries(lr2 PRIVATE strmiids dsound)
+target_link_libraries(lr2 PRIVATE strmiids dsound d3d8)
 target_link_options(lr2 PRIVATE "/OPT:NOREF" "/MAP")
 
 # --- Xiph (vendored libvorbis 1.0rc1 + libogg 1.0rc2, see third_party/xiph/README.md) ---
@@ -68,6 +68,22 @@ if(NOT LR2_ONLY)
   target_sources(lr2 PRIVATE ${XIPH_SOURCES})
   set_source_files_properties(${XIPH_SOURCES} PROPERTIES COMPILE_OPTIONS
     "/I${XIPH_DIR}/vorbis/include;/I${XIPH_DIR}/vorbis/lib;/I${XIPH_DIR}/ogg/include")
+endif()
+# --- strmbase (DirectShow base classes), the rest of the statically linked library ---
+# Compiled straight from the local DX8 SDK sample source (not copied into the repo), with the SDK's
+# own release flags (/O2 /GX /MT, same as ctlutil.cpp/wxlist.cpp/mtype.cpp above), in the original
+# link order of the objects that are not reproduced in src/ (renbase, amfilter, combase, wxutil;
+# transfrm/transip/winutil etc. are not in the binary). Skipped for LR2_ONLY builds.
+# third_party/strmbase/library_annotations.h carries the reccmp LIBRARY entries.
+if(NOT LR2_ONLY)
+  set(STRM_DIR "${DX8SDK_DIR}/samples/multimedia/directshow/baseclasses")
+  set(STRM_SOURCES "")
+  foreach(f renbase amfilter combase wxutil)
+    list(APPEND STRM_SOURCES "${STRM_DIR}/${f}.cpp")
+  endforeach()
+  target_sources(lr2 PRIVATE ${STRM_SOURCES})
+  set_source_files_properties(${STRM_SOURCES} PROPERTIES COMPILE_OPTIONS "/GX")
+  set_source_files_properties("${STRM_DIR}/wxutil.cpp" PROPERTIES COMPILE_DEFINITIONS "_WIN32_DCOM")
 endif()
 # Game code (commentaryplayer.cpp) uses the public Xiph headers.
 target_include_directories(lr2 PRIVATE "${CMAKE_SOURCE_DIR}/third_party/xiph/vorbis/include"

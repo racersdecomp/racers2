@@ -17,17 +17,15 @@
 		__asm p_label##_done:                                                                      \
 	}
 
-// The device inside the display instance at 0x58b140.
-extern IDirect3DDevice8* g_unk0x58b8f0;
 
 inline cDisplay* GetDisplay()
 {
-	return (cDisplay*) &g_unk0x58b140;
+	return &g_display;
 }
 
 inline void sLightSlot::FUN_inline_SwitchOn()
 {
-	IDirect3DDevice8* device = g_unk0x58b8f0;
+	IDirect3DDevice8* device = g_display.m_device;
 	device->LightEnable(m_id, 1);
 	m_flags |= 8;
 }
@@ -41,7 +39,7 @@ void cLightData::FUN_004bece0()
 // FUNCTION: LEGORACERS2 0x4bed00
 cLightData::~cLightData()
 {
-	if (m_unk0x38 != -1 && g_unk0x58b8f0) {
+	if (m_unk0x38 != -1 && g_display.m_device) {
 		GetDisplay()->FUN_004bf0f0(m_unk0x38);
 		m_unk0x38 = -1;
 	}
@@ -53,7 +51,7 @@ void cLightData::FUN_004bed30(int p_enable)
 	if (p_enable == 1) {
 		sLightSlot* slot = GetDisplay()->FUN_004bf840(m_unk0x38);
 		if (!(slot->m_flags & 8)) {
-			g_unk0x58b8f0->LightEnable(slot->m_id, 1);
+			g_display.m_device->LightEnable(slot->m_id, 1);
 			slot->m_flags |= 8;
 		}
 		slot->m_flags |= 2;
@@ -61,7 +59,7 @@ void cLightData::FUN_004bed30(int p_enable)
 	else {
 		sLightSlot* slot = GetDisplay()->FUN_004bf840(m_unk0x38);
 		if (slot->m_flags & 8) {
-			g_unk0x58b8f0->LightEnable(slot->m_id, 0);
+			g_display.m_device->LightEnable(slot->m_id, 0);
 			slot->m_flags &= 0xfff7;
 		}
 		slot->m_flags &= 0xfffd;
@@ -176,7 +174,7 @@ void cDisplay::FUN_004bf0f0(int p_id)
 {
 	sLightSlot* slot = &m_lights[p_id];
 	if (slot->m_flags & 8) {
-		g_unk0x58b8f0->LightEnable(slot->m_id, 0);
+		g_display.m_device->LightEnable(slot->m_id, 0);
 		slot->m_flags &= 0xfff7;
 	}
 	slot->m_flags = 0;
@@ -190,12 +188,12 @@ void sLightSlot::FUN_004bf680(int p_enable)
 {
 	if (p_enable == 0) {
 		if (m_flags & 8) {
-			g_unk0x58b8f0->LightEnable(m_id, 0);
+			g_display.m_device->LightEnable(m_id, 0);
 			m_flags &= 0xfff7;
 		}
 	}
 	else if (!(m_flags & 8)) {
-		g_unk0x58b8f0->LightEnable(m_id, 1);
+		g_display.m_device->LightEnable(m_id, 1);
 		m_flags |= 8;
 	}
 }
@@ -212,7 +210,7 @@ void cDisplay::FUN_004bf6e0()
 			if (slot->m_flags & 2) {
 				slot->m_flags |= 4;
 				if (!(slot->m_flags & 8)) {
-					g_unk0x58b8f0->LightEnable(slot->m_id, 1);
+					g_display.m_device->LightEnable(slot->m_id, 1);
 					slot->m_flags |= 8;
 				}
 			}

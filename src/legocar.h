@@ -3,6 +3,7 @@
 
 #include "gmglobals.h"
 #include "car.h"
+#include "legowheel.h"
 #include "factoryrefs.h"
 #include "impactsounds.h"
 #include "random.h"
@@ -12,6 +13,7 @@
 #include "aisupervisor.h"
 #include "eventnames.h"
 #include "terrain.h"
+#include "legobrick.h"
 
 // Unit 0x440610 - 0x445bd0: cLegoCar (factory name "cLegoCar"), a cCar (car.h) with four wheel
 // objects and a sub-object; the static wheel model names; and the car shell manager.
@@ -78,34 +80,7 @@ public:
 	sQuat m_unk0x13c;      // 0x13c
 };
 
-// A wheel: a cUnk0x5308d0 (0x2c8 bytes, constructor 0x44b2f0 in another unit).
-class cLegoWheel : public cUnk0x5308d0 {
-public:
-	cLegoWheel(sObjectDesc* p_desc); // 0x44b2f0 (another unit)
-
-	float FUN_inline_Slip() { return m_unk0x260; }
-	sVec3& FUN_inline_Vec0xd4() { return *(sVec3*) ((char*) this + 0xd4); }
-
-	char m_unk0x18c[0x260 - 0x18c];
-	float m_unk0x260; // 0x260
-	char m_unk0x264[0x284 - 0x264];
-	float m_unk0x284; // 0x284
-	char m_unk0x288[0x2c8 - 0x288];
-};
-
-// Object at cLegoCar::m_unk0x298 (constructor 0x43eb40 in another unit, 0x78 bytes).
-class cUnk0x43eb40 : public cObject {
-public:
-	cUnk0x43eb40(sObjectDesc* p_desc); // 0x43eb40 (another unit)
-
-	void FUN_0043f4a0(float p_a);
-	void FUN_0043f4e0(float p_a);
-	int FUN_0043f520(float p_a);
-
-	char m_unk0x58[0x70 - 0x58];
-	int m_unk0x70; // 0x70
-	char m_unk0x74[4];
-};
+// A wheel (cLegoWheel, legowheel.h): a cWheel of 0x2c8 bytes, constructor 0x44b2f0.
 
 // Contact record passed to the body's slot 13 (0x34): the two bodies involved.
 struct sLegoCarContact {
@@ -213,13 +188,8 @@ public:
 
 class cLegoCar;
 
-// A brick object handed to the shell manager (a cCarBuilderBrick-like object; 0x440060 and
-// 0x440070 are in the unit before this one).
-class cLegoShellBrick : public cObject {
-public:
-	int FUN_00440060();   // returns the int at 0x190
-	sQuat* FUN_00440070(); // returns a rotation
-};
+// A brick object handed to the shell manager: a cLegoBrick (legobrick.h).
+typedef cLegoBrick cLegoShellBrick;
 
 // Collision shell of a car, built from the parts of a car (m_unk0x29c of cLegoCar, allocated
 // with 0x34 bytes by the car's slot 4). The name is the one in the assertion strings.
@@ -274,6 +244,8 @@ public:
 	int VTable0x20(); // slot 8: 0x4431a0
 	void VTable0x3c(const sName24* p_name, void* p_data); // slot 15: 0x4439f0 (cObject's event slot)
 	void FUN_00445a80(int p_a, cUnk0x48* p_model);
+	void FUN_004447d0(); // 0x4447d0: slot 0x34 of the object at 0x284
+	void FUN_004447e0(); // 0x4447e0: slot 0x34 of the object at 0x288
 	void FUN_00443790(float p_a);
 	void FUN_00443830(sVec3* p_out);
 	void FUN_004438b0(sVec3* p_out);

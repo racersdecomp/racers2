@@ -39,6 +39,17 @@ struct sUniqueBrick {
 };
 
 class cModel;
+struct sModelMesh;
+
+// One rotation of a brick (the 0x28-byte records of sUniqueBrick::m_unk0x8c): the model, its bounding
+// box and the offset of the model's origin from the brick's grid.
+// SIZE 0x28
+struct sUniqueBrickVariant {
+	cModel* m_model;   // 0x00 (rotation 0 comes from the model cache, the others are copies)
+	sVec3 m_min;       // 0x04
+	sVec3 m_max;       // 0x10
+	sVec3 m_offset;    // 0x1c
+};
 
 // What the brick list's constructor copies in (w/g38).
 struct sUniqueBricksInit {
@@ -93,6 +104,14 @@ public:
 	float FUN_004049a0(int p_id);
 	int FUN_004049e0(int p_id);
 
+	int FUN_00404e70(const char* p_name, unsigned int* p_mask, int p_slot); // marks the bricks listed in a file
+	void FUN_00404ff0(sUniqueBrick* p_brick, int p_rot);  // turn the copy of the model, rotate its box
+	void FUN_00405330(sUniqueBrick* p_brick, int p_rot);  // snap the box to the grid, work out the offset
+	void FUN_00405820(sUniqueBrick* p_brick);             // bounding box of rotation 0
+	int FUN_00405a00(sModelMesh* p_mesh);                 // vertex count of a pin / hole mesh, else 0
+	int FUN_00405ab0(sModelMesh* p_mesh, float* p_out);   // a mesh's stud position
+	int FUN_00405ed0(sModelMesh* p_mesh);                 // vertex count of the SEAT_POS mesh, else 0
+	void FUN_00404f90(int p_world, sFileName* p_generic, sFileName* p_list, sFileName* p_extra); // next unit: loads the lists of a world
 	void FUN_00404a40(int p_a); // next unit
 	void FUN_00404e00();        // next unit
 	cModel* FUN_00404fd0(int p_brick, int p_rot); // next unit: the model of a brick in a rotation (carbuilder.cpp)
@@ -119,5 +138,7 @@ public:
 };
 
 extern sFileName g_uniqueBricksFile;
+
+int FUN_004059a0(const char* p_needle, const char* p_haystack); // substring test
 
 #endif // UNIQUEBRICKS_H

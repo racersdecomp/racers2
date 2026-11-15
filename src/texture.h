@@ -35,9 +35,23 @@ public:
 };
 
 // Animated texture / IFL sequence (vtable 0x536394): frame ids at +0x88, frame count at +0x188.
+// VTABLE: LEGORACERS2 0x536394
 // SIZE 0x194
 class cTextureSequence : public cTextureObject {
 public:
+	// The constructor is inlined where the renderer creates its 0x20 sequences (0x4be0a0): the base
+	// constructor (0x4be2f0), then this class's vtable, then the fields.
+	cTextureSequence() : cTextureObject(1), m_frameCount(0), m_pos(0), m_length(0) {}
+
+	// Slots 4 and 6 return 1 and 0 (shared stubs 0x403920 / 0x403910 in the original).
+	virtual int VTable0x00(char* p_name) { return FUN_004c0070(p_name); }
+	virtual int VTable0x04() { return FUN_004c00c0(); }
+	virtual void VTable0x08() { FUN_004c03c0(); }
+	virtual void VTable0x0c() { FUN_004c0450(); }
+	virtual int VTable0x10() { return 1; }
+	virtual void VTable0x14(unsigned int p_pos) { FUN_004c04a0(p_pos); }
+	virtual int VTable0x18() { return 0; }
+
 	int FUN_004c0070(char* p_name); // init (vtable slot 0)
 	int FUN_004c00c0(); // load the .IFL file (vtable slot 1)
 	void FUN_004c03c0();

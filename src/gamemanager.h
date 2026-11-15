@@ -5,6 +5,7 @@
 #include "objectlist.h"
 #include "specialglyphs.h"
 #include "gmglobals.h"
+#include "carbuilderentry.h"
 #include "inputstate.h"
 
 // Parts of the "Game Manager" object (g_unk0x5543f8, a cObject built at 0x406fa0 in the unit
@@ -214,7 +215,8 @@ class cEffectsManager;
 class cSecondaryFXManager;
 class cAttractMode;
 class cLocalisation;
-class cGmObj0x7c;
+struct sUnk0x554474;
+typedef sUnk0x554474 cGmObj0x7c; // the Race Manager (racemanager.h)
 class cGmObj0x80;
 class cUnk0x55447c;
 class cPickupManager;
@@ -465,7 +467,7 @@ public:
 
 extern const int g_unk0x53ee68[25];      // default values of the table at 0x15c
 extern const char* g_unk0x53ed7c[8];     // car file names of the eight default players
-extern char g_unk0x570e08[];             // address stored in a player slot
+extern sCarBuilderEntry g_unk0x570e08[41];  // wheel placement table (carbuilderscreen.cpp); the address is stored in a player slot
 void FUN_00403380(const char* p_name, void* p_buf); // carbuilder.cpp (reads 0x2f4 bytes)
 inline void FUN_00403380(const sFileName& p_src, sFileName* p_dst) { FUN_00403380((const char*) &p_src, (void*) p_dst); }
 

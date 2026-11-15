@@ -7,10 +7,12 @@
 #include "objectlist.h"
 
 #include "occlusion.h"
+#include "surfacemanager.h"
 
 // sTgaImage (the .tga loader, unit 0x4f5480 - 0x4f5d40): image.h.
 
 class cSourceVertexBuffer;
+void FUN_004e7b50(const char* p_message);
 struct cUnk0x4faef0;
 
 // The 0x4a84 member's class is the occlusion map (occlusion.h), destroyed with delete.
@@ -23,7 +25,15 @@ struct sTerrainPoint {
 	char m_unk0x03;           // 0x03
 	char m_unk0x04;           // 0x04
 	unsigned char m_flags;    // 0x05
-	unsigned short m_nibbles; // 0x06 four 4-bit values
+	union {
+		unsigned short m_nibbles; // 0x06 four 4-bit values
+		struct {
+			unsigned short m_n0 : 4;
+			unsigned short m_n1 : 4;
+			unsigned short m_n2 : 4;
+			unsigned short m_n3 : 4;
+		} m_bits;
+	};
 };
 
 // Four edge flags (compared and stored as one int).
@@ -59,22 +69,37 @@ void FUN_004cace0(sTerrainPoint* p_out, sTerrainPoint** p_points, int* p_weights
 void FUN_004cae70(unsigned short* p_out, const unsigned short* p_in, const int* p_weights, int p_count);
 
 // A tile of the terrain, 0x120 bytes. Only the parts the functions here use are named.
-struct sTerrainTile {
-	char m_unk0x00[0xc];
-	short m_originX;      // 0x0c
-	short m_originY;      // 0x0e
-	sVec3 m_min;          // 0x10
-	char m_unk0x1c[0x64];
-	sVec3 m_max;          // 0x80
-	char m_unk0x8c[4];
-	sTerrainMip m_mip[4]; // 0x90
-	char m_unk0x110[0x10];
+struct sTerrainCorner {
+	sVec3 m_pos;
+	float m_unk0x0c;
 };
 
-// A model mesh followed by 12 more bytes, 0x48.
+struct sTerrainTile {
+	sVec3 m_centre;       // 0x00
+	short m_originX;      // 0x0c
+	short m_originY;      // 0x0e
+	union {
+		struct {
+			sVec3 m_min;          // 0x10
+			char m_unk0x1c[0x64];
+			sVec3 m_max;          // 0x80
+			char m_unk0x8c[4];
+		};
+		sTerrainCorner m_corner[8]; // 0x10 the eight corners (low and high of the four cell corners)
+	};
+	sTerrainMip m_mip[4]; // 0x90
+	char m_unk0x110[8];
+	signed char m_layers[4]; // 0x118 texture layer ids, -1 ends the list
+	char m_unk0x11c[2];
+	unsigned char m_flags;      // 0x11e bit 0: same layers as the previous tile in the order
+	unsigned char m_layerCount; // 0x11f
+};
+
+// A cell rectangle, a model mesh and 4 more bytes, 0x48.
 struct sTerrainMeshSlot {
-	sModelMesh m_mesh;
-	char m_unk0x3c[0xc];
+	short m_rect[4];  // 0x00 the cells of the terrain this mesh covers: x0, z0, x1, z1
+	sModelMesh m_mesh; // 0x08
+	int m_unk0x44;     // 0x44
 };
 
 // The model instance the terrain draws with: a cUnk0x48 (vtable 0x530f98) whose draw slot is
@@ -85,11 +110,40 @@ class cTerrain2Unk0x5367f0 : public cUnk0x48 {
 public:
 	virtual void FUN_004a9bd0(); // 0x4c8f90 draw
 
+	cTerrain2Unk0x5367f0(cObject* p_owner, const sFileName& p_name, const sVec3& p_pos, const sQuat& p_rot, int p_flag)
+		: cUnk0x48(p_owner, p_name, p_pos, p_rot, p_flag)
+	{
+		m_unk0xe4 = p_owner;
+	}
+
 	cObject* m_unk0xe4; // 0xe4
+};
+
+// The terrain's description (an sObjectDesc followed by the terrain's own fields, 0x164 bytes
+// at least). Read through a cast of the sObjectDesc.
+struct sTerrainDesc {
+	char m_head[0x5c];            // 0x00 sObjectDesc head
+	sFileName m_dir;              // 0x5c
+	char m_unk0xdc[4];            // 0xdc
+	float m_scale[3];             // 0xe0
+	int m_tilesX;                 // 0xec
+	int m_tilesY;                 // 0xf0
+	int m_unk0xf4[4];             // 0xf4
+	sMaterialParams m_material;   // 0x104
+	unsigned int m_flags;         // 0x120
+	int m_unk0x124[16];           // 0x124
 };
 
 // Engine terrain object: a cObject part and a cUnk0x54 part at +0x58, 0x4af0 bytes. Only what the
 // functions here use is declared. The name comes from the factory string "cTerrain2".
+// VTABLE: LEGORACERS2 0x536734
+class cTerrain2Factory : public cObjectFactory {
+public:
+	cTerrain2Factory(const char* p_name) : cObjectFactory(p_name) {}
+
+	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc); // 0x4c81b0
+};
+
 // VTABLE: LEGORACERS2 0x536794 cObject
 // VTABLE: LEGORACERS2 0x536744 cUnk0x54
 class cTerrain2 : public cObject, public cUnk0x54 {
@@ -116,20 +170,21 @@ public:
 	void FUN_004cb530();
 	sTerrainPoint* FUN_004cb630(int p_x, int p_y);
 	sTerrainTile* FUN_004cb680(int p_x, int p_y);
-	void FUN_004cb780(int p_a, int p_b, int p_c, int p_d, int p_e);
+	void FUN_004cb780(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSurface* p_out);
 	void FUN_004cbaa0(sTgaImage* p_image, int p_index, unsigned char p_value);
 	void FUN_004cbb80();
 	void FUN_004cbd10();
 	void FUN_004cbaa0_();
 	void FUN_004cc7b0_();
 	void FUN_004cc300();
-	void FUN_004c95b0();
-	void FUN_004c9fa0();
+	void FUN_004c95b0(unsigned char** p_levels);
+	void FUN_004c9fa0(class cFile* p_file);
 	void FUN_004ca880(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int* p_width, int* p_height); // grid vertices of a tile
-	void FUN_004cb6d0(int p_a, const sVec3* p_pos, int p_b);
+	virtual sSurface VTable0x0c(int p_pos, int p_radius);                       // 0x4cb6d0: the surface under a sphere (cUnk0x54 slot 3)
 	void FUN_004cbf30();
 	void FUN_004f6eb0(int p_a);
-	void FUN_004cc7b0();
+	void FUN_004f6df0();
+	int FUN_004cc7b0();
 
 	sFileName m_dir;                  // 0xb4
 	int m_unk0x134;                   // 0x134 number of texture layers
@@ -137,16 +192,23 @@ public:
 	float m_scaleY;                   // 0x13c
 	float m_scaleZ;                   // 0x140
 	float m_unk0x144;                 // 0x144 1 / m_scaleX
-	char m_unk0x148[4];
+	float m_unk0x148;                 // 0x148 1 / m_scaleY (before the height scale)
 	float m_unk0x14c;                 // 0x14c 1 / m_scaleZ
-	char m_unk0x150[0x15c - 0x150];
+	float m_unk0x150;                 // 0x150 the scale before the height scale
+	float m_unk0x154;                 // 0x154
+	float m_unk0x158;                 // 0x158
 	int m_width;                      // 0x15c
 	int m_height;                     // 0x160
 	float m_unk0x164;                 // 0x164 offset of the grid origin
 	float m_unk0x168;                 // 0x168
 	int m_unk0x16c;                   // 0x16c lowest height (bounds)
 	int m_unk0x170;                   // 0x170 highest height (bounds)
-	char m_unk0x174[0x1bc - 0x174];
+	int m_rotated;                    // 0x174 the terrain is rotated in the world
+	sVec3 m_origin;                   // 0x178 corner of the map in the world
+	sVec3 m_offset;                   // 0x184 half the map size
+	sMatrix33 m_matrix;               // 0x190 inverse rotation
+	float m_unk0x1b4;                 // 0x1b4 1 / tile width
+	float m_unk0x1b8;                 // 0x1b8 1 / tile height
 	int m_tilesX;                     // 0x1bc
 	int m_tilesY;                     // 0x1c0
 	int m_tileCount;                  // 0x1c4
@@ -159,23 +221,24 @@ public:
 	float m_unk0x1ec;                 // 0x1ec
 	float m_unk0x1f0;                 // 0x1f0
 	float m_unk0x1f4;                 // 0x1f4
-	char m_unk0x1f8[0x200 - 0x1f8];
-	sTerrainMeshSlot m_meshes[0x100];     // 0x200
-	char m_unk0x4a00[8];
+	sTerrainMeshSlot m_meshes[0x100];     // 0x1f8
+	int m_unk0x49f8[4];               // 0x49f8 copied from the description
 	sModelMesh* m_unk0x4a08;          // 0x4a08
 	int m_unk0x4a0c;                  // 0x4a0c renderer handle
 	int m_unk0x4a10;                  // 0x4a10 renderer handle
-	char m_unk0x4a14[4];
+	int m_unk0x4a14;                  // 0x4a14
 	int m_layerIds[16];               // 0x4a18 renderer handles, one per texture layer
 	int m_unk0x4a58;                  // 0x4a58 renderer handle
-	char m_unk0x4a5c[0x4a78 - 0x4a5c];
+	sMaterialParams m_material;       // 0x4a5c
 	sTerrainPoint* m_points;          // 0x4a78
-	void* m_unk0x4a7c;                // 0x4a7c
+	void* m_unk0x4a7c;                // 0x4a7c texture ordering (one tile pointer per tile)
 	cUnk0x4fa8f0* m_unk0x4a80;        // 0x4a80 collision shell
 	sTerrainFreed* m_unk0x4a84;       // 0x4a84
 	unsigned short* m_unk0x4a88;      // 0x4a88
 	void* m_unk0x4a8c;                // 0x4a8c
-	char m_unk0x4a90[0x4ad8 - 0x4a90];
+	int m_unk0x4a90[16];              // 0x4a90
+	int m_unk0x4ad0;                  // 0x4ad0
+	int m_unk0x4ad4;                  // 0x4ad4
 	int m_unk0x4ad8;                  // 0x4ad8
 	int m_unk0x4adc;                  // 0x4adc
 	int m_unk0x4ae0;                  // 0x4ae0

@@ -1,6 +1,13 @@
 #include "startlights.h"
 
+// The statics of gamestatics.h (which the AI headers include) are written out below, in this unit's
+// own order; keep the header from adding a second copy.
+#define GAMESTATICS_H
 #include "factoryrefs.h"
+#include "cutscene.h"
+#include "flare.h"
+#include "gamemanager.h"
+#include "aisupervisor.h"
 
 #include <math.h>
 
@@ -23,6 +30,21 @@ const float g_k0x52f7d4 = 1.0f;
 const float g_k0x52f7d8 = 0.25f;
 // GLOBAL: LEGORACERS2 0x55e1b8
 const float g_unk0x55e1b8 = 1.0f / g_k0x52f7d0;
+
+// This unit's own constants (rdata 0x52f7b8 - 0x52f7e0). 0x52f89c (255.0), 0x52f8a4 (2.0) and 0x52f8a8 (0.6)
+// are shared with other units and stay literals.
+// GLOBAL: LEGORACERS2 0x52f7b8
+const float g_k0x52f7b8 = 0.0f;
+// GLOBAL: LEGORACERS2 0x52f7bc
+const float g_k0x52f7bc = 5.0f;
+// GLOBAL: LEGORACERS2 0x52f7c4
+const float g_k0x52f7c4 = 4.0f;
+// GLOBAL: LEGORACERS2 0x52f7c8
+const float g_k0x52f7c8 = 2.0f;
+// GLOBAL: LEGORACERS2 0x52f7cc
+const float g_k0x52f7cc = 2.0f;
+// GLOBAL: LEGORACERS2 0x52f7e0
+const float g_k0x52f7e0 = 5.0f;
 
 // GLOBAL: LEGORACERS2 0x55e408
 sName24 g_noname("noname");
@@ -69,6 +91,59 @@ void cStartLightSet::FUN_0040ed60()
 	}
 
 	m_flag = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x40edb0
+int cStartLightSet::FUN_0040edb0()
+{
+	if (m_count >= 6) {
+		unsigned int red = 0xffff0000;
+		unsigned int green = 0xff00ff00;
+
+		unsigned int v = (unsigned int) FUN_inline_FloatToInt(m_unk0x28 * 255.0f);
+		if (v & 0x80000000) {
+			v = 0;
+		}
+		else if (v > 0xff) {
+			v = 0xff;
+		}
+		((sColorBGRA*) &red)->FUN_inline_Scale(v);
+
+		v = (unsigned int) FUN_inline_FloatToInt(m_unk0x28 * 255.0f);
+		if (v & 0x80000000) {
+			v = 0;
+		}
+		else if (v > 0xff) {
+			v = 0xff;
+		}
+		((sColorBGRA*) &green)->FUN_inline_Scale(v);
+
+		switch (m_owner->m_unk0x98) {
+		case 1:
+			m_nodes[0]->m_unk0x1c = red;
+			m_nodes[1]->m_unk0x1c = red;
+			return 1;
+		case 2:
+			m_nodes[2]->m_unk0x1c = red;
+			m_nodes[3]->m_unk0x1c = red;
+			return 1;
+		case 3:
+			m_nodes[4]->m_unk0x1c = red;
+			m_nodes[5]->m_unk0x1c = red;
+			return 1;
+		case 4:
+		case 5:
+		case 6:
+			m_nodes[0]->m_unk0x1c = green;
+			m_nodes[1]->m_unk0x1c = green;
+			m_nodes[2]->m_unk0x1c = green;
+			m_nodes[3]->m_unk0x1c = green;
+			m_nodes[4]->m_unk0x1c = green;
+			m_nodes[5]->m_unk0x1c = green;
+		}
+	}
+
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x40ef50
@@ -133,6 +208,66 @@ void cStartLightSet::FUN_0040f0a0()
 	m_count = 0;
 }
 
+// FUNCTION: LEGORACERS2 0x40f0e0
+void cStartLightSet::FUN_0040f0e0()
+{
+	sVec3 ofs;
+	ofs.m_x = 0.0f;
+	ofs.m_y = 0.3f;
+	ofs.m_z = -2.6f;
+
+	int tex = m_owner->m_unk0xb0;
+	sUnk0x53e3c0* game = g_unk0x53e3c0;
+	if (game->m_unk0x0c == 3 && game->m_unk0x10 == 5) {
+		ofs.m_x = 0.0f;
+		ofs.m_y = 2.4f;
+		ofs.m_z = -1.3f;
+	}
+
+	cStartLightsCar* car = m_owner->m_unk0x58;
+	sVec3 carPos = car->m_unk0x168;
+	sMatrix33 matrix = *car->m_unk0x54->VTable0x18();
+
+	sUnk0x67a318Node** p = m_nodes;
+	for (int i = 0; i < m_count; i++) {
+		sVec3 v = ofs;
+		if (i & 1) {
+			v.m_y = ofs.m_y - 0.6f;
+		}
+		else {
+			v.m_y = ofs.m_y + 0.6f;
+		}
+
+		if (i < 2) {
+			v.m_x = v.m_x - 2.0f;
+		}
+
+		if (i > 3) {
+			v.m_x = v.m_x + 2.0f;
+		}
+
+		v.FUN_004a4e00(matrix);
+		v.m_x = carPos.m_x + v.m_x;
+		v.m_y = carPos.m_y + v.m_y;
+		v.m_z = v.m_z + carPos.m_z;
+
+		sUnk0x67a318Node* node = *p;
+		if (node) {
+			node->m_unk0x1c = 0;
+			node->m_unk0x10 = v;
+			node->m_unk0x38 = 1.2f;
+			node->m_unk0x3c = 1.2f;
+			node->m_unk0x20 = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+			node->m_unk0x48 = 4;
+			*(float*) &node->m_unk0x44 = -0.001f;
+		}
+
+		p++;
+	}
+
+	m_flag = 1;
+}
+
 // FUNCTION: LEGORACERS2 0x40f320
 cStartLights::cStartLights(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_unk0x58(0), m_lights(this), m_unk0x98(-1), m_unk0xa0(0), m_unk0xa4(0),
@@ -146,6 +281,43 @@ cStartLights::cStartLights(sObjectDesc* p_desc)
 // FUNCTION: LEGORACERS2 0x40f3c0
 cStartLights::~cStartLights()
 {
+}
+
+// FUNCTION: LEGORACERS2 0x40f3d0
+void cStartLights::FUN_004a2f10()
+{
+	if (!(m_flags & 0x800000)) {
+		m_unk0xb0 = g_renderer->FUN_004c0b70("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", 0, -1, 1, 1);
+
+		sLightDesc desc;
+		desc.m_flags = 0;
+		desc.m_name = sName24("Start Light Source");
+		desc.m_parentName = sName24(g_unk0x553888);
+		sVec4 zero4;
+		zero4.m_x = 0.0f;
+		zero4.m_y = 0.0f;
+		zero4.m_z = 0.0f;
+		zero4.m_w = 0.0f;
+		desc.m_ambient = zero4;
+		desc.m_diffuse = zero4;
+		desc.m_specular = zero4;
+		desc.m_unk0x64.m_x = 0.0f;
+		desc.m_unk0x64.m_y = 0.0f;
+		desc.m_unk0x64.m_z = 0.0f;
+		desc.m_unk0x70.m_x = 30.0f;
+		desc.m_unk0x70.m_y = 0.0f;
+		desc.m_unk0x70.m_z = 1.0f;
+		desc.m_unk0x70.m_w = 0.0f;
+		m_unk0xac = new cPointLight((sObjectDesc*) &desc);
+		m_unk0xac->FUN_004a2f10();
+	}
+
+	cObject::FUN_004a2f10();
+	m_unk0xac->FUN_004bed30(0);
+	m_unk0x8c[0] = 0;
+	m_unk0x8c[1] = 0;
+	m_unk0x8c[2] = 0;
+	m_unk0xb4 = 1.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x40f740
@@ -176,6 +348,28 @@ void cStartLights::FUN_004a2fe0()
 	((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c0ee0(m_unk0xb0, 1);
 }
 
+// FUNCTION: LEGORACERS2 0x40f7e0
+void cStartLights::FUN_0040f7e0()
+{
+	if (m_unk0xa0 == 0 && m_unk0xa4 == 0) {
+		cSoundManager* sound = FUN_004af2f0(1);
+		sName24 name321("321");
+		sName24 nameGo("Go");
+		// GLOBAL: LEGORACERS2 0x55e268
+		static sFileName s_file321("Game Data\\sounds\\common\\321.vag");
+		// GLOBAL: LEGORACERS2 0x55e1c0
+		static sFileName s_fileGo("Game Data\\sounds\\common\\Go.vag");
+		// GLOBAL: LEGORACERS2 0x55e2e8
+		static sSoundDesc s_desc321(m_name, name321, s_file321);
+		// GLOBAL: LEGORACERS2 0x55e420
+		static sSoundDesc s_descGo(m_name, nameGo, s_fileGo);
+		sound->VTable0x34(&s_desc321, this, 0);
+		sound->VTable0x34(&s_descGo, this, 0);
+		m_unk0xa0 = sound->VTable0x44(this, &name321);
+		m_unk0xa4 = sound->VTable0x44(this, &nameGo);
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x40fb70
 void cStartLights::FUN_0040fb70()
 {
@@ -192,6 +386,147 @@ void cStartLights::FUN_0040fb70()
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x40fbc0
+void cStartLights::FUN_0040fbc0(int p_a)
+{
+	if (p_a != 0) {
+		sStartLightsCars* cars = (sStartLightsCars*) g_unk0x554474->m_unk0x64;
+		m_unk0x58 = cars->m_cars[cars->m_index];
+
+		sMatrix33 matrix = *m_unk0x58->m_unk0x54->VTable0x18();
+		sVec3 v;
+		v.m_x = 0.0f;
+		v.m_y = 0.1f;
+		v.m_z = -2.0f;
+		v.FUN_004a4e00(matrix);
+
+		cStartLightSource* light = m_unk0xac;
+		v.m_x = v.m_x + m_unk0x58->m_unk0x168.m_x;
+		v.m_y = v.m_y + m_unk0x58->m_unk0x168.m_y;
+		v.m_z = v.m_z + m_unk0x58->m_unk0x168.m_z;
+		light->m_position = v;
+		light->FUN_004bee30();
+
+		m_unk0x98 = 0;
+		m_unk0x9c = g_k0x52f7c0;
+		cStartLightSet* lights = &m_lights;
+		lights->FUN_0040ed60();
+		m_lights.FUN_0040f0e0();
+		return;
+	}
+
+	m_unk0x8c[0] = g_renderer->FUN_004c06f0("LIGHT1");
+	m_unk0x8c[1] = g_renderer->FUN_004c06f0("LIGHT2");
+	m_unk0x8c[2] = g_renderer->FUN_004c06f0("LIGHT3");
+
+	sUnk0x4c06d0** p = m_unk0x8c;
+	for (int i = 0; i < 3; i++, p++) {
+		sUnk0x4c06d0* material = *p;
+		if (material) {
+			material->m_diffuse.m_r = 0.0f;
+			material->m_diffuse.m_g = 0.0f;
+			material->m_diffuse.m_b = 0.0f;
+			material->m_diffuse.m_a = 0.0f;
+			material->m_ambient.m_r = 0.0f;
+			material->m_ambient.m_g = 0.0f;
+			material->m_ambient.m_b = 0.0f;
+			material->m_ambient.m_a = 0.0f;
+			material->m_emissive.m_r = 0.1f;
+			material->m_emissive.m_g = 0.1f;
+			material->m_emissive.m_b = 0.1f;
+			material->m_emissive.m_a = 0.0f;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x40fdd0
+int cStartLights::VTable0x18(float p_time)
+{
+	m_unk0xb4 = 1.0f;
+	if (m_unk0xa8 == 0) {
+		sStartLightsCars* cars = (sStartLightsCars*) g_unk0x554474->m_unk0x64;
+		if (cars == 0) {
+			return 0;
+		}
+
+		m_unk0x58 = cars->m_cars[cars->m_index];
+		FUN_00410090(0, 0);
+		FUN_00410090(1, 0);
+		FUN_00410090(2, 0);
+		m_unk0xa8 = 1;
+	}
+
+	int state = m_unk0x98;
+	if (state == -1 || state == 6) {
+		m_unk0xb4 = 0.0f;
+		m_lights.m_unk0x28 = 0.0f;
+		cStartLightSet* lights = &m_lights;
+		lights->FUN_0040edb0();
+		return 0;
+	}
+
+	float t = m_unk0x9c - p_time;
+	m_unk0x9c = t;
+	if (0.0f < t) {
+		if (state == 5) {
+			cStartLightSource* light = m_unk0xac;
+			float f = (1.0f / g_k0x52f7c8) * t * g_k0x52f7e0;
+			m_unk0xb4 = f;
+			light->m_diffuse.m_x = 0.0f;
+			light->m_diffuse.m_y = f;
+			light->m_diffuse.m_z = 0.0f;
+			light->m_diffuse.m_w = 0.0f;
+			light->FUN_004bee30();
+			m_unk0xb4 = m_unk0xb4 / g_k0x52f7e0;
+			FUN_00410090(0, 2);
+			FUN_00410090(1, 2);
+			FUN_00410090(2, 2);
+		}
+	}
+	else {
+		m_unk0x98 = state + 1;
+		m_unk0x9c = g_k0x52f7c0;
+		cStartLightsVoice* voice;
+		switch (state) {
+		case 0:
+			voice = m_unk0xa0;
+			FUN_00410090(0, 1);
+			goto play;
+		case 1:
+			voice = m_unk0xa0;
+			FUN_00410090(1, 1);
+			goto play;
+		case 2:
+			voice = m_unk0xa0;
+			FUN_00410090(2, 1);
+			goto play;
+		case 3:
+			voice = m_unk0xa4;
+			FUN_00410090(0, 2);
+			FUN_00410090(1, 2);
+			FUN_00410090(2, 2);
+			m_unk0x9c = g_k0x52f7c4;
+		play:
+			if (voice) {
+				voice->VTable0x34();
+			}
+			break;
+		case 4:
+			m_unk0x9c = g_k0x52f7c8;
+			break;
+		case 5:
+			m_unk0xb4 = 0.0f;
+			m_unk0xac->FUN_004bed30(0);
+			break;
+		}
+	}
+
+	m_lights.m_unk0x28 = m_unk0xb4;
+	cStartLightSet* lights = &m_lights;
+	lights->FUN_0040edb0();
+	return 1;
+}
+
 // FUNCTION: LEGORACERS2 0x410040
 void cStartLights::FUN_00410040()
 {
@@ -202,6 +537,58 @@ void cStartLights::FUN_00410040()
 	m_lights.FUN_0040f0a0();
 	m_unk0xa0->VTable0x38();
 	m_unk0xa4->VTable0x38();
+}
+
+// FUNCTION: LEGORACERS2 0x410090
+void cStartLights::FUN_00410090(int p_which, int p_mode)
+{
+	float r;
+	float g;
+	float b;
+	float a;
+	int enable;
+
+	if (p_mode == 0) {
+		r = 0.1f;
+		g = 0.1f;
+		b = 0.1f;
+		a = 0.0f;
+		enable = 0;
+	}
+	else {
+		cStartLightSource* light = m_unk0xac;
+		if (p_mode == 2) {
+			g = 1.0f;
+			r = 0.0f;
+			light->m_diffuse.m_x = 0.0f;
+			light->m_diffuse.m_y = g_k0x52f7e0;
+			light->m_diffuse.m_z = 0.0f;
+			light->m_diffuse.m_w = 0.0f;
+		}
+		else {
+			g = 0.0f;
+			r = 1.0f;
+			light->m_diffuse.m_x = g_k0x52f7e0;
+			light->m_diffuse.m_y = 0.0f;
+			light->m_diffuse.m_z = 0.0f;
+			light->m_diffuse.m_w = 0.0f;
+		}
+
+		a = 0.0f;
+		b = 0.0f;
+		light->FUN_004bee30();
+		enable = 1;
+	}
+
+	m_unk0xac->FUN_004bed30(enable);
+	sUnk0x4c06d0* material = m_unk0x8c[p_which];
+	if (material) {
+		float scale = m_unk0xb4;
+		material->m_emissive.m_r = scale * r;
+		material->m_emissive.m_g = g * scale;
+		material->m_emissive.m_b = b * scale;
+		material->m_emissive.m_a = a * scale;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x410280
@@ -239,27 +626,6 @@ void cStartLights::FUN_00410330()
 	m_lights.FUN_0040ef50();
 }
 
-// STUB: LEGORACERS2 0x40edb0
-int cStartLightSet::FUN_0040edb0()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x40f3d0
-void cStartLights::FUN_004a2f10()
-{
-}
-
-// STUB: LEGORACERS2 0x40fdd0
-int cStartLights::VTable0x18(float p_time)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x410090
-void cStartLights::FUN_00410090(int p_which, int p_unused)
-{
-}
 
 // FUNCTION: LEGORACERS2 0x410340
 cStartLightsManager::cStartLightsManager(sObjectDesc* p_desc)
@@ -305,10 +671,113 @@ void cStartLightsManager::FUN_004a2fe0()
 	cObject::FUN_004a2fe0();
 }
 
-// STUB: LEGORACERS2 0x4104a0
+// FUNCTION: LEGORACERS2 0x4104a0
 int cStartLightsManager::VTable0x18(float p_time)
 {
-	return 0;
+	int result = 1;
+	int i;
+
+	switch (m_state) {
+	case 0:
+		for (i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
+			cAIObject* player = (cAIObject*) g_unk0x53e3c0->m_players[i];
+			player->VTable0x7c(0);
+			player->VTable0x74(1);
+		}
+
+		m_lights->FUN_0040fbc0(0);
+		m_state = 1;
+		m_time = 0.0f;
+		return 1;
+	case 1:
+		m_time = p_time + m_time;
+		if (m_time >= g_k0x52f7b8) {
+			g_unk0x5543f8.FUN_004095b0();
+			m_time = 0.0f;
+			if (g_unk0x554474->m_unk0x60 == 0) {
+				m_unk0x64 = (void*) FUN_00410810();
+				if (m_unk0x64 != 0) {
+					((cCutscene*) m_unk0x64)->FUN_0047fa00((cCutsceneTarget*) g_unk0x53e3c0->m_players[0], 1);
+					m_state = 2;
+					return 1;
+				}
+			}
+
+			m_state = 3;
+			FUN_004107c0();
+			return 1;
+		}
+		break;
+	case 2:
+		if (((cCutscene*) m_unk0x64)->FUN_004801c0() == 0) {
+			for (i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
+				cAIObject* player = (cAIObject*) g_unk0x53e3c0->m_players[i];
+				if (player->m_unk0xa8) {
+					player->m_unk0xac = 1;
+				}
+			}
+
+			m_state = 3;
+			FUN_004107c0();
+			return 1;
+		}
+		break;
+	case 3:
+		m_time = p_time + m_time;
+		if (m_time >= g_k0x52f7bc) {
+			m_lights->FUN_0040fbc0(1);
+			m_state = 4;
+			m_time = 0.0f;
+			for (i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
+				((cAIObject*) g_unk0x53e3c0->m_players[i])->FUN_00449730();
+			}
+
+			return 1;
+		}
+		break;
+	case 4:
+		for (i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
+			cAIObject* player = (cAIObject*) g_unk0x53e3c0->m_players[i];
+			float* t = (float*) ((char*) player + 0x124);
+			if (*t == 0.0f) {
+				if (player->FUN_0044a4f0(0)->m_flags & 1) {
+					*t = m_lights->FUN_00410280();
+				}
+			}
+			else {
+				if (!(player->FUN_0044a4f0(0)->m_flags & 1)) {
+					*t = 0.0f;
+				}
+			}
+		}
+
+		if (m_lights->m_unk0x98 >= 4) {
+			for (i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
+				cAIObject* player = (cAIObject*) g_unk0x53e3c0->m_players[i];
+				player->FUN_004496a0(0);
+				float t = *(float*) ((char*) player + 0x124);
+				if (t > 0.0f) {
+					player->VTable0x6c(t);
+				}
+			}
+
+			m_time = 0.0f;
+			m_state = 5;
+			return 1;
+		}
+		break;
+	case 5:
+		m_time = p_time + m_time;
+		if (m_time > g_k0x52f7cc) {
+			m_state = 6;
+			return 1;
+		}
+		break;
+	case 6:
+		result = 0;
+	}
+
+	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x4107b0

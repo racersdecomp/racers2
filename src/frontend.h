@@ -9,6 +9,7 @@
 #include "random.h"
 #include "gmglobals.h"
 #include "menuitems.h"
+#include "nameentry.h"
 #include "menuscreens.h"  // cMenuPair (0x426430), cMenuUnk530460 (0x4258d0)
 #include "menulist.h"     // cMenuList (0x416b20)
 #include "hudiconselect.h" // cHudIconSelect (0x42c410)
@@ -26,14 +27,8 @@
 
 // The two page classes of other units that are not decompiled yet (padded to the sizes the original
 // passes to operator new; stubs in stubs_ui.cpp).
-// 0x1fc bytes, built by 0x4243b0
-class sPageFlag : public cMenuItem {
-public:
-	sPageFlag(); // 0x4243b0
-	void FUN_00424430(int p_a, sVec2* p_pos, const void* p_data, int p_b);
-	int FUN_00425460();
-	char m_unk0x48[0x1fc - 0x48];
-};
+// The on-screen keyboard (nameentry.h), 0x1fc bytes, built by 0x4243b0.
+typedef cNameEntry sPageFlag;
 // 0x18c bytes, built by 0x415760
 class sPageMode : public cMenuItem {
 public:

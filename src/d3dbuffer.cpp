@@ -371,7 +371,7 @@ void cVertexBuffer::FUN_004e9d80(int p_a)
 	m_flags.m_bit0 = p_a & 1;
 	m_flags.m_bit1 = p_a & 1;
 
-	if (!g_unk0x653010) {
+	if (!g_display.m_unk0xc7ed0) {
 		m_flags.m_bit1 = 0;
 	}
 }
@@ -388,14 +388,14 @@ void cVertexBuffer::FUN_004e9df0(int p_a)
 void cDisplay::FUN_004e9db0(sVertexBufferInfo* p_info)
 {
 	if (p_info->m_unk0x14 & 8) {
-		VTable0x084(p_info);
+		VTable0x084((sDrawCall*) p_info); // sVertexBufferInfo is a view of sDrawCall
 	}
 
 	if (p_info->m_unk0x0c->VTable0x28() & 4) {
 		p_info->m_unk0x07 |= 2;
 	}
 
-	VTable0x080(p_info);
+	VTable0x080((sModelMesh*) p_info); // sVertexBufferInfo is the head of a sModelMesh
 }
 
 // FUNCTION: LEGORACERS2 0x4e9e10
@@ -465,7 +465,7 @@ int sD3DIndexBuffer::FUN_004e9ef0()
 		return 1;
 	}
 
-	g_unk0x58b8f0->CreateIndexBuffer(m_count * 2, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &m_buffer);
+	g_display.m_device->CreateIndexBuffer(m_count * 2, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &m_buffer);
 	return 1;
 }
 
@@ -495,7 +495,7 @@ void sD3DIndexBuffer::FUN_004e9fa0(int p_a)
 	m_flags.m_bit1 = p_a & 1;
 	m_flags.m_bit2 = p_a & 1;
 
-	if (!g_unk0x653010) {
+	if (!g_display.m_unk0xc7ed0) {
 		m_flags.m_bit2 = 0;
 	}
 }
@@ -613,7 +613,7 @@ int sD3DVertexBuffer::FUN_004ea130()
 		return 1;
 	}
 
-	return g_unk0x58b8f0->CreateVertexBuffer(m_size, usage, m_fvf, D3DPOOL_DEFAULT, &m_buffer) == 0;
+	return g_display.m_device->CreateVertexBuffer(m_size, usage, m_fvf, D3DPOOL_DEFAULT, &m_buffer) == 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4ea180
