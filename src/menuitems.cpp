@@ -1184,19 +1184,11 @@ void cMenuChoice2::VTable0x00()
 			if (min.m_y < m_boundsMin.m_y) {
 				m_boundsMin.m_y = min.m_y;
 			}
-<<<<<<< HEAD
-			if (right > m_boundsMax.m_x) {
-				m_boundsMax.m_x = right;
-			}
-			if (height + y > m_boundsMax.m_y) {
-				m_boundsMax.m_y = height + y;
-=======
 			if (max.m_x > m_boundsMax.m_x) {
 				m_boundsMax.m_x = max.m_x;
 			}
 			if (max.m_y > m_boundsMax.m_y) {
 				m_boundsMax.m_y = max.m_y;
->>>>>>> integration
 			}
 		}
 		text++;
