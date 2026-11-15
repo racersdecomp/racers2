@@ -1095,10 +1095,11 @@ def main():
     p.add_argument("--oracle", default="both", choices=["trace", "pixels", "both"])
     p.add_argument("--only", default=None, help="--visual trace oracle: only these categories count, e.g. pos,col")
     p.add_argument("--ignore-states", action="store_true", help="--visual: state-only differences do not count")
-    p.add_argument("--state", default=None, choices=["exact", "coarse", "speed"],
+    p.add_argument("--state", default=None,
                    help="rt4: fail = the race trace deviates from the zero-hook reference (exact: any field beyond "
                         "the zero-hook spread; coarse: player position/velocity beyond 3 m or 3 m/s; speed: the player's top speed "
-                        "> 1.3 x the reference's + 10 mph); use with --scenario race")
+                        "> 1.3 x the reference's + 10 mph; field:NAME[,NAME]: these trace columns differ, e.g. field:r0.place); "
+                        "use with --scenario race")
     p.add_argument("--scenario", default=None, help="take keys / args / clock / timeout from this scenario (race)")
     p.add_argument("--ref-runs", dest="ref_runs", type=int, default=2, help="zero-hook reference runs (--state)")
     p = sub.add_parser("unit")
@@ -1241,6 +1242,45 @@ def state_oracle(syms, a, bis):
           f"{len(noisy)} float columns vary between them"
           + (f" (max {max(noisy.values()):.4g})" if noisy else " (bit-identical)"), flush=True)
     cols = rs.columns(fields)
+    if a.state == "first":
+        # the earliest divergence of the whole hook set (absolute frames, runs are deterministic); a configuration
+        # fails when it diverges at that frame or earlier: bisects to the function behind the FIRST difference
+        items = resolve_set(syms, a.frm)
+        full = launch(syms, list_text("deny", items, (), True, except_items=items), a.timeout, "first")
+        d, _ = rs.diff(tr[0], rs.load(full.get("trace", ""), fields), fields, tol=tol, align="frame")
+        if not d or d["kind"] != "value":
+            die(f"the full set does not diverge from the reference ({d})")
+        limit = d["frame_ref"]
+        print(f"first-divergence oracle: the full set diverges at frame {limit}: {_fmt_div(d)}", flush=True)
+
+        def dev_first(r):
+            e, _ = rs.diff(tr[0], rs.load(r.get("trace", ""), fields), fields, tol=tol, align="frame")
+            if e and (e["kind"] != "value" or e["frame_ref"] <= limit):
+                print("  deviates: " + _fmt_div(e), flush=True)
+                return True
+            return False
+        return dev_first
+    if a.state.startswith("field:"):
+        want = set(a.state[6:].split(","))
+        names = {c for c, _ in cols}
+        if not want <= names:
+            die(f"unknown trace columns: {sorted(want - names)}")
+        # rtstate.diff: a float column may differ by its tol; an int column may differ only when it has a tol key
+        ftol = {}
+        for c, t in cols:
+            if c in want:
+                if t == "f":
+                    ftol[c] = tol.get(c, 0.0)
+            else:
+                ftol[c] = float("inf") if t == "f" else 0
+
+        def dev_field(r):
+            t = rs.load(r.get("trace", ""), fields)
+            d, _ = rs.diff(tr[0], t, fields, tol=ftol)
+            if d:
+                print("  deviates: " + _fmt_div(d), flush=True)
+            return d is not None
+        return dev_field
     if a.state == "speed":
         ix = rs.col_index(fields)
 
