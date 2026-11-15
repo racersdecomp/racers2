@@ -811,12 +811,6 @@ void cGmWorld::FUN_0049b190(const sName24&, int)
 {
 }
 
-// autostub: ?FUN_0049b2e0@cGmWorld@@QAEXABUsName24@@@Z
-// STUB: LEGORACERS2 0x49b2e0
-void cGmWorld::FUN_0049b2e0(const sName24&)
-{
-}
-
 // autostub: ?FUN_0049b340@cGmWorld@@QAEXMM@Z
 // STUB: LEGORACERS2 0x49b340
 void cGmWorld::FUN_0049b340(float, float)
@@ -826,24 +820,6 @@ void cGmWorld::FUN_0049b340(float, float)
 // autostub: ?FUN_0049b4d0@cGmWorld@@QAEXXZ
 // STUB: LEGORACERS2 0x49b4d0
 void cGmWorld::FUN_0049b4d0()
-{
-}
-
-// autostub: ?SetDisplayMode@cLR2App@@UAEXPBUsDisplayMode@@H@Z
-// STUB: LEGORACERS2 0x49b5a0
-void cLR2App::SetDisplayMode(const sDisplayMode*, int)
-{
-}
-
-// autostub: ?VTable0x00@cLR2App@@UAEXXZ
-// STUB: LEGORACERS2 0x49b5d0
-void cLR2App::VTable0x00()
-{
-}
-
-// autostub: ?VTable0x04@cLR2App@@UAEXXZ
-// STUB: LEGORACERS2 0x49b780
-void cLR2App::VTable0x04()
 {
 }
 

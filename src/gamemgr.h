@@ -367,8 +367,26 @@ public:
 	void FUN_0049b340(float p_a, float p_b);
 	void FUN_0049b2e0(const sName24& p_name);
 	void FUN_0049b4d0();
+	void FUN_0049b120(); // shut down: destroys the world object and frees the description buffer
 
-	char m_unk0x58[0x345c - 0x58];
+	// One frame of the nested load stack (0x24 bytes): the name, then the first object it owns.
+	struct sFrame {
+		sName24 m_name; // 0x00
+		int m_first;    // 0x18 index of its first object in the object list
+		int m_count;    // 0x1c number of objects it owns
+		int m_unk0x20;  // 0x20
+	};
+
+	char m_unk0x58[0x80];      // 0x58 copy of the description (the world's name first)
+	void* m_unk0xd8;           // 0xd8 copy of the world file's description blocks
+	int m_unk0xdc;             // 0xdc number of blocks
+	void* m_unk0xe0[0xc80];    // 0xe0 pointers to the blocks
+	cObject* m_unk0x32e0;      // 0x32e0 the world object created from the layer manager block
+	int m_unk0x32e4;           // 0x32e4 object count
+	cObject** m_unk0x32e8;     // 0x32e8 object list
+	cObject** m_unk0x32ec;     // 0x32ec sorted copy of the object list
+	int m_unk0x32f0;           // 0x32f0 frame count
+	sFrame m_unk0x32f4[10];    // 0x32f4
 };
 
 void FUN_0042a860();

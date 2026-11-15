@@ -8,6 +8,12 @@
 #include "app.h"
 
 #include "display.h"
+#include "file.h"
+#include "filecat.h"
+#include "gamemanager.h"
+#include "gmglobals.h"
+#include "name.h"
+#include <string.h>
 
 #include "stubs.h"
 #include "window.h"
@@ -218,4 +224,94 @@ void FUN_0049adc0(float* p_size, int* p_unk, sFileName* p_name)
 	*p_unk = 0;
 	*p_size = 66.666664f;
 	*p_name = sFileName("game data\\fonts\\print_font.tga");
+}
+
+// FUNCTION: LEGORACERS2 0x49b5a0
+void cLR2App::SetDisplayMode(const sDisplayMode* p_mode, int p_save)
+{
+	m_mode = *p_mode;
+
+	if (p_save) {
+		VTable0x04();
+	}
+}
+
+// Loads the display mode from <user directory>\<g_unk0x549788>\LR2.cfg: a 16-byte record (magic,
+// width, height, bits per pixel). Defaults to 640x480x16 when the file is missing or invalid.
+// FUNCTION: LEGORACERS2 0x49b5d0
+void cLR2App::VTable0x00()
+{
+	m_mode.m_width = 640;
+	m_mode.m_height = 480;
+	m_mode.m_bpp = 16;
+
+	cFileCat::FUN_004a2500()->FUN_004a2d80(1, 1);
+
+	sFileName path;
+	g_unk0x5543f8.FUN_0040a7d0(path.m_name, 0);
+	strcat(path.m_name, "\\");
+	strcat(path.m_name, g_unk0x549788);
+	strcat(path.m_name, "\\");
+	strcat(path.m_name, g_unk0x54978c);
+
+	if (cFile::FUN_004a2300(path.m_name)) {
+		cFile file(path.m_name, 0, 0);
+
+		int size = file.FUN_004a22c0();
+		if (size == 0x10) {
+			int record[4];
+			record[1] = 640;
+			record[2] = 480;
+			record[3] = 32;
+			file.FUN_004a2290(record, size, 1);
+			file.FUN_004a22b0();
+
+			if (record[0] == 0xc0f1c0f1) {
+				m_mode.m_width = record[1];
+				m_mode.m_height = record[2];
+				m_mode.m_bpp = record[3];
+			}
+		}
+	}
+
+	cFileCat::FUN_004a2500()->FUN_004a2d80(1, 0);
+}
+
+// The record that is written to LR2.cfg (a function-local static in the original).
+struct sAppSettingsRecord {
+	sAppSettingsRecord()
+	{
+		m_mode.m_width = 640;
+		m_mode.m_height = 480;
+		m_mode.m_bpp = 32;
+	}
+	~sAppSettingsRecord() {}
+
+	int m_magic;
+	sDisplayMode m_mode;
+};
+
+// Saves the display mode to LR2.cfg (creating the directory first).
+// FUNCTION: LEGORACERS2 0x49b780
+void cLR2App::VTable0x04()
+{
+	cFileCat::FUN_004a2500()->FUN_004a2d80(1, 1);
+
+	sFileName path;
+	g_unk0x5543f8.FUN_0040a7d0(path.m_name, 0);
+	strcat(path.m_name, "\\");
+	strcat(path.m_name, g_unk0x549788);
+	CreateDirectoryA(path.m_name, NULL);
+	strcat(path.m_name, "\\");
+	strcat(path.m_name, g_unk0x54978c);
+
+	static sAppSettingsRecord s_record;
+	s_record.m_magic = 0xc0f1c0f1;
+	s_record.m_mode = m_mode;
+
+	cFile file(path.m_name, 1, 0);
+	file.Write(&s_record, 0x10);
+	file.FUN_004a22b0();
+
+	cFileCat::FUN_004a2500()->FUN_004a2d80(1, 0);
 }
