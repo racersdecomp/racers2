@@ -37,9 +37,6 @@ cObject* cGeyserFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 // FUNCTION: LEGORACERS2 0x477550
 cGeyser::cGeyser() : m_maxAge(4.0f)
 {
-	for (int i = 0; i < 4; i++) {
-		m_tex[i].m_unk0x00 = 0;
-	}
 }
 
 // FUNCTION: LEGORACERS2 0x4775a0
@@ -392,8 +389,7 @@ void cUnk0x477fd0::FUN_004780b0(const sVec3* p_pos, const int* p_color, float p_
 {
 	cGeyser* geyser;
 
-	m_count++;
-	geyser = m_geyser[m_count - 1];
+	geyser = m_geyser[m_count++];
 	if (m_count == 8) {
 		FUN_004ab2a0("Trying to allocate Too many Geysers\r\n");
 	}

@@ -1442,29 +1442,17 @@ void cTerrain2::FUN_004caeb0()
 // FUNCTION: LEGORACERS2 0x4cb100
 void sTerrainMip::FUN_004cb100(sTerrainMip* p_next)
 {
+	int i = 0;
 	m_flags.m_unk0x03 = 0;
 	m_flags.m_unk0x02 = 0;
 	m_flags.m_unk0x01 = 0;
 	m_flags.m_unk0x00 = 0;
-	int i = 0;
-	if (m_height > 0) {
-		do {
-			int next = i + 1;
-			m_edges[m_unk0x10 + i] = m_data[m_width * next - 1].m_height;
-			i = next;
-		} while (i < m_height);
+	for (i = 0; i < m_height; i++) {
+		m_edges[m_unk0x10 + i] = m_data[m_width * (i + 1) - 1].m_height;
 	}
 
-	int w = m_width;
-	i = 0;
-	if (w > 0) {
-		do {
-			w = (m_height - 1) * w + i;
-			int index = m_unk0x12 + i;
-			i++;
-			m_edges[index] = m_data[w].m_height;
-			w = m_width;
-		} while (i < w);
+	for (i = 0; i < m_width; i++) {
+		m_edges[m_unk0x12 + i] = m_data[(m_height - 1) * m_width + i].m_height;
 	}
 
 	unsigned short* edge = m_edges + m_unk0x18;

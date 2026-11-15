@@ -502,24 +502,20 @@ void cWaterFall::FUN_004cf1f0(float p_distance, int* p_segment, float* p_fractio
 		p_distance = 0.0f;
 	}
 
-	if (m_length < p_distance) {
+	if (p_distance > m_length) {
 		p_distance = m_length;
 	}
 
+	float acc = 0.0f;
 	int i = 1;
-	if (1 < m_numPoints) {
-		float acc = 0.0f;
-		do {
-			acc = acc + m_points[i].m_dist;
-			if (p_distance <= acc) {
-				*p_segment = i - 1;
-				float start = acc - m_points[i].m_dist;
-				*p_fraction = (p_distance - start) / (acc - start);
-				return;
-			}
-
-			i++;
-		} while (i < m_numPoints);
+	for (; i < m_numPoints; i++) {
+		acc = acc + m_points[i].m_dist;
+		if (acc >= p_distance) {
+			*p_segment = i - 1;
+			float start = acc - m_points[i].m_dist;
+			*p_fraction = (p_distance - start) / (acc - start);
+			return;
+		}
 	}
 
 	*p_segment = 0;
@@ -640,20 +636,21 @@ void cWaterFall::FUN_004cf2b0()
 // FUNCTION: LEGORACERS2 0x4cf740
 void cWaterFall::FUN_004cf740()
 {
+	int j;
 	int i = 0;
 	sUnk0x67a318Node** slot = m_spray;
 	if (0 < m_numSpray) {
 		do {
 			sUnk0x67a318Node* node = *slot;
 			if (node) {
-				int age = node->m_unk0x4c + *(int*) &node->m_unk0x50;
-				node->m_unk0x4c = age;
+				node->m_unk0x4c += *(int*) &node->m_unk0x50;
+				int age = node->m_unk0x4c;
 				sColorBGRA color = m_color;
 				if (age < 0x8000) {
 					color.FUN_inline_Scale((age * 0x1fe) >> 16);
 				}
-				else if (0x17fff < age) {
-					if (0x27fff < age) {
+				else if (age >= 0x18000) {
+					if (age >= 0x28000) {
 						g_unk0x67a318.FUN_004bd590(node);
 						*slot = 0;
 						goto next;
@@ -675,7 +672,7 @@ void cWaterFall::FUN_004cf740()
 		} while (i < m_numSpray);
 	}
 
-	int j = 0;
+	j = 0;
 	slot = m_drops;
 	if (0 < m_numDrops) {
 		do {
@@ -683,7 +680,8 @@ void cWaterFall::FUN_004cf740()
 			if (node) {
 				unsigned int age = node->m_unk0x4c + *(int*) &node->m_unk0x50;
 				node->m_unk0x4c = age;
-				float size = (FUN_inline_SineTable()[(age >> 16) & 0xff] + *(float*) &node->m_unk0x54) * m_desc.m_scale;
+				unsigned char index = ((unsigned char*) &age)[2];
+				float size = (FUN_inline_SineTable()[index] + *(float*) &node->m_unk0x54) * m_desc.m_scale;
 				node->m_unk0x38 = size;
 				node->m_unk0x3c = size;
 			}
@@ -1124,9 +1122,7 @@ void cSteamPoint::FUN_004d0a00()
 {
 	sVec3* pos = &m_desc.m_pos;
 	sQuat* rot = m_attached->VTable0x1c();
-	pos->m_x = m_desc.m_offset.m_x;
-	pos->m_y = m_desc.m_offset.m_y;
-	pos->m_z = m_desc.m_offset.m_z;
+	*pos = m_desc.m_offset;
 	sMatrix33 matrix;
 	matrix.FUN_004a4d30(rot);
 	pos->FUN_004a4e00(matrix);
@@ -1134,12 +1130,8 @@ void cSteamPoint::FUN_004d0a00()
 	pos->m_x = attachedPos->m_x + pos->m_x;
 	pos->m_y = attachedPos->m_y + pos->m_y;
 	pos->m_z = attachedPos->m_z + pos->m_z;
-	m_centre.m_x = pos->m_x;
-	m_centre.m_y = pos->m_y;
-	m_centre.m_z = pos->m_z;
-	m_velocity.m_x = m_velocity2.m_x;
-	m_velocity.m_y = m_velocity2.m_y;
-	m_velocity.m_z = m_velocity2.m_z;
+	m_centre = *pos;
+	m_velocity = m_velocity2;
 	matrix.FUN_004a4d30(rot);
 	m_velocity.FUN_004a4e00(matrix);
 	float speed = m_desc.m_unk0x6c;
