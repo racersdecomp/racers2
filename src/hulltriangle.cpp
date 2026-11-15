@@ -55,8 +55,8 @@ int sHullTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 		edge.m_y = vi->m_unk0x00.m_y - vp->m_unk0x00.m_y;
 		edge.m_z = vi->m_unk0x00.m_z - vp->m_unk0x00.m_z;
 		cross = (edge.m_y * m_normal.m_z - edge.m_z * m_normal.m_y) * rel.m_x +
-				(edge.m_z * m_normal.m_x - edge.m_x * m_normal.m_z) * rel.m_y +
-				(edge.m_x * m_normal.m_y - edge.m_y * m_normal.m_x) * rel.m_z;
+				((edge.m_z * m_normal.m_x - edge.m_x * m_normal.m_z) * rel.m_y +
+				 (edge.m_x * m_normal.m_y - edge.m_y * m_normal.m_x) * rel.m_z);
 		if (cross > 0.0f) {
 			break;
 		}
@@ -892,7 +892,7 @@ int sHullTriangle::FUN_0050cba0(cUnk0x505300* p_box, float* p_axis, float* p_dep
 		float radA = a->m_radius;
 		float radB = a->m_radius;
 		float minE = a->m_min;
-		if (a->m_axis.m_y * m_normal.m_y + a->m_axis.m_z * m_normal.m_z + a->m_axis.m_x * m_normal.m_x <= 0.0f) {
+		if ((a->m_axis.m_x * m_normal.m_x + a->m_axis.m_z * m_normal.m_z) + a->m_axis.m_y * m_normal.m_y <= 0.0f) {
 			if (radB - minE < *p_depth - 0.001f) {
 				*p_index = i;
 				*p_depth = radB - minE;

@@ -39,9 +39,9 @@ cUnk0x505300::cUnk0x505300()
 void cUnk0x505300::FUN_00505370(float* p_dir, float* p_out)
 {
 	float* f = (float*) this;
-	float a = *p_dir * f[3] + f[4] * p_dir[1] + f[5] * p_dir[2];
-	float b = *p_dir * f[6] + f[7] * p_dir[1] + f[8] * p_dir[2];
-	float c = *p_dir * f[9] + f[10] * p_dir[1] + f[11] * p_dir[2];
+	float a = *p_dir * f[3] + (f[4] * p_dir[1] + f[5] * p_dir[2]);
+	float b = *p_dir * f[6] + (f[7] * p_dir[1] + f[8] * p_dir[2]);
+	float c = *p_dir * f[9] + (f[10] * p_dir[1] + f[11] * p_dir[2]);
 
 	if (-0.05f <= a) {
 		if (a <= 0.05f) {
@@ -95,9 +95,9 @@ void cUnk0x505300::FUN_00505370(float* p_dir, float* p_out)
 void cUnk0x505300::FUN_005054d0(float* p_dir, float* p_out)
 {
 	float* f = (float*) this;
-	float a = *p_dir * f[3] + f[4] * p_dir[1] + f[5] * p_dir[2];
-	float b = *p_dir * f[6] + f[7] * p_dir[1] + f[8] * p_dir[2];
-	float c = *p_dir * f[9] + f[10] * p_dir[1] + f[11] * p_dir[2];
+	float a = *p_dir * f[3] + (f[4] * p_dir[1] + f[5] * p_dir[2]);
+	float b = *p_dir * f[6] + (f[7] * p_dir[1] + f[8] * p_dir[2]);
+	float c = *p_dir * f[9] + (f[10] * p_dir[1] + f[11] * p_dir[2]);
 
 	if (-0.05f <= a) {
 		if (a <= 0.05f) {
