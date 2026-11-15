@@ -12,6 +12,7 @@ public:
 	void FUN_0045edf0(int p_a, cMobileBody* p_b, int p_c);
 	void FUN_0045ee30(int p_a);
 	void FUN_0045e9b0(cUnk0x48* p_model, float p_a);
+	void FUN_0045e930(cUnk0x48* p_model, int p_a);
 };
 
 extern cUnk0x5543f8 g_unk0x5543f8;

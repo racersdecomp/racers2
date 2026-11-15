@@ -1511,3 +1511,18 @@ void cUnk0x48::FUN_0043ff70()
 		m_flags |= 0x10;
 	}
 }
+
+// STUB: LEGORACERS2 0x45e930
+void cUnk0x5543f8::FUN_0045e930(cUnk0x48* p_model, int p_a) {}
+
+// STUB: LEGORACERS2 0x44b2f0
+cLegoWheel::cLegoWheel(sObjectDesc* p_desc)
+	: cUnk0x5308d0(9, (sGeneralMobileDesc*) p_desc)
+{
+}
+
+// STUB: LEGORACERS2 0x43eb40
+cUnk0x43eb40::cUnk0x43eb40(sObjectDesc* p_desc)
+	: cObject(9, p_desc, 0)
+{
+}

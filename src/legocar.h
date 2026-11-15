@@ -73,6 +73,8 @@ public:
 // A wheel: a cUnk0x5308d0 (0x2c8 bytes, constructor 0x44b2f0 in another unit).
 class cLegoWheel : public cUnk0x5308d0 {
 public:
+	cLegoWheel(sObjectDesc* p_desc); // 0x44b2f0 (another unit)
+
 	float FUN_inline_Slip() { return m_unk0x260; }
 	sVec3& FUN_inline_Vec0xd4() { return *(sVec3*) ((char*) this + 0xd4); }
 
@@ -86,6 +88,8 @@ public:
 // Object at cLegoCar::m_unk0x298 (constructor 0x43eb40 in another unit, 0x78 bytes).
 class cUnk0x43eb40 : public cObject {
 public:
+	cUnk0x43eb40(sObjectDesc* p_desc); // 0x43eb40 (another unit)
+
 	void FUN_0043f4a0(float p_a);
 	void FUN_0043f4e0(float p_a);
 	int FUN_0043f520(float p_a);
@@ -266,7 +270,7 @@ class cLegoCar : public cCar {
 public:
 	cLegoCar(sLegoCarDesc* p_desc); // 0x4408a0, out of line
 
-	void FUN_004a2f10(); // slot 4: 0x4409a0 (STUB, 6916 bytes)
+	void FUN_004a2f10(); // slot 4: 0x4409a0
 	int VTable0x18(float p_time); // slot 6: 0x442730
 	int VTable0x24(); // slot 9: 0x442f20 (STUB, 628 bytes)
 	void FUN_00443cd0();  // STUB, 1456 bytes
