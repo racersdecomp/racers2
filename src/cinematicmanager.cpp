@@ -1,4 +1,5 @@
 #include "cinematicmanager.h"
+#include "cineslot.h"
 
 #include "maths.h"
 

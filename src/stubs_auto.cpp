@@ -24,7 +24,6 @@
 #include "corkscrew.h"
 #include "d3dbuffer.h"
 #include "display.h"
-#include "effectsmanager.h"
 #include "enginefactoryrefs.h"
 #include "fade.h"
 #include "gameflow.h"
@@ -53,7 +52,6 @@
 #include "specialglyphs.h"
 #include "stubs.h"
 #include "stubs_g6.h"
-#include "terrain2.h"
 #include "textbox.h"
 #include "uniquebricks.h"
 #include "unk463b60.h"
@@ -562,25 +560,6 @@ void cScreenFade::FUN_00478be0()
 {
 }
 
-// autostub: ??0cUnk0x47b230@@QAE@XZ
-// STUB: LEGORACERS2 0x47b230
-cUnk0x47b230::cUnk0x47b230()
-{
-}
-
-// autostub: ?FUN_0047b260@cUnk0x47b230@@QAEXXZ
-// STUB: LEGORACERS2 0x47b260
-void cUnk0x47b230::FUN_0047b260()
-{
-}
-
-// autostub: ?FUN_0047b400@cUnk0x47b230@@QAEPAUsVec3@@M@Z
-// STUB: LEGORACERS2 0x47b400
-sVec3* cUnk0x47b230::FUN_0047b400(float)
-{
-	return 0;
-}
-
 // autostub: ?FUN_00489970@cAIManager@@QAEXPAXH@Z
 // STUB: LEGORACERS2 0x489970
 void cAIManager::FUN_00489970(void*, int)
@@ -643,40 +622,9 @@ int FUN_004aed00(IDirectInputDevice8A*, long, const char*)
 	return 0;
 }
 
-// autostub: ?VTable0x04@cInputManager@@UAEHXZ
-// STUB: LEGORACERS2 0x4aed30
-int cInputManager::VTable0x04()
-{
-	return 0;
-}
-
 // autostub: ?FUN_004b9030@cUnk0x54a330@@QAEXXZ
 // STUB: LEGORACERS2 0x4b9030
 void cUnk0x54a330::FUN_004b9030()
-{
-}
-
-// autostub: ?FUN_004f60f0@sSkelBone@@QAEXPBFPAVcSkeleton@@@Z
-// STUB: LEGORACERS2 0x4f60f0
-void sSkelBone::FUN_004f60f0(const short*, cSkeleton*)
-{
-}
-
-// autostub: ?FUN_004f61a0@sSkelBone@@QAEXXZ
-// STUB: LEGORACERS2 0x4f61a0
-void sSkelBone::FUN_004f61a0()
-{
-}
-
-// autostub: ?FUN_004f6360@@YAXXZ
-// STUB: LEGORACERS2 0x4f6360
-void FUN_004f6360()
-{
-}
-
-// autostub: ?FUN_004f6df0@cTerrain2@@QAEXXZ
-// STUB: LEGORACERS2 0x4f6df0
-void cTerrain2::FUN_004f6df0()
 {
 }
 
