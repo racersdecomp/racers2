@@ -74,9 +74,9 @@ cNameEntry::cNameEntry()
 			m_keys[i][j] = 0;
 		}
 	}
-	m_sprites[0] = 0;
-	m_sprites[1] = 0;
-	m_sprites[2] = 0;
+	for (i = 0; i < 3; i++) {
+		m_sprites[i] = 0;
+	}
 	for (i = 0; i < 8; i++) {
 		m_nameText[i] = 0;
 		m_cursorText[i] = 0;
