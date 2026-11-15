@@ -47,6 +47,13 @@ struct sGameState {
 
 typedef sGameState sUnk0x53e3c0;
 
+// The terrain object at sGameState::m_unk0x48 as the car and oil slick code use it: 0x4c4200 probes
+// the ground below a point (legocar.cpp, oilslick.cpp; not decompiled).
+class cUnk0x4c4200 {
+public:
+	int FUN_004c4200(sVec3* p_pos, void* p_out, sVec3* p_normal);
+};
+
 extern sGameState* g_unk0x53e3c0;
 
 #endif // TERRAIN_H

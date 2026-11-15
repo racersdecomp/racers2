@@ -9,6 +9,7 @@
 #include "uniquebricks.h"
 #include "model.h"
 #include "cinematicmanager.h"
+#include "factoryrefs.h"
 
 class cGeneralMobile;
 class cCheckPointSupervisor;
@@ -154,7 +155,10 @@ class cAIRegistry {
 public:
 	void FUN_00409fc0(cObject* p_object); // 0x409fc0: add to the list
 	void FUN_00409fe0(cObject* p_object); // 0x409fe0: remove from the list
-	void FUN_0045e9b0(cUnk0x48* p_model, int p_fade); // 0x45e9b0: set the fade (a float as raw bits)
+	void FUN_0045e9b0(cUnk0x48* p_model, int p_fade) // 0x45e9b0 (factoryrefs.h): set the fade (a float as raw bits)
+	{
+		((cUnk0x5543f8*) this)->FUN_0045e9b0(p_model, *(float*) &p_fade);
+	}
 };
 
 // The object whose +0x70 the replay sets.
@@ -288,7 +292,7 @@ public:
 	virtual void VTable0x5c(sVec3* p_pos, int p_flag) = 0;
 	virtual void VTable0x60(sQuat* p_rot, int p_flag) = 0;
 	virtual void VTable0x64() = 0;
-	virtual void VTable0x68(int p_a) = 0;   // (0x447c10 in cUnk0x53180c)
+	virtual void VTable0x68(float p_a) = 0; // (0x447c10 in cUnk0x53180c: passed on to cLegoCar::FUN_004445e0)
 	virtual void VTable0x6c(float p_a) = 0; // (0x447bb0 in cUnk0x53180c)
 	virtual void VTable0x70() = 0;
 	virtual void VTable0x74(int p_flag) = 0;
@@ -321,7 +325,7 @@ public:
 	void FUN_0044ad40();
 	void FUN_0044ae80();
 	void FUN_0044aec0();
-	void FUN_0044afb0(int p_unused);
+	void FUN_0044afb0(float p_unused);
 	int FUN_0044b060();
 
 	char m_unk0x58[0x64 - 0x58];       // 0x58
@@ -399,7 +403,7 @@ public:
 	virtual void VTable0x5c(sVec3*, int) {}
 	virtual void VTable0x60(sQuat*, int) {}
 	virtual void VTable0x64() {}
-	virtual void VTable0x68(int) {}
+	virtual void VTable0x68(float) {}
 	virtual void VTable0x6c(float) {}
 	virtual void VTable0x70() {}
 	virtual void VTable0x74(int) {}
@@ -416,7 +420,7 @@ public:
 	virtual void VTable0x5c(sVec3*, int) {}
 	virtual void VTable0x60(sQuat*, int) {}
 	virtual void VTable0x64() {}
-	virtual void VTable0x68(int) {}
+	virtual void VTable0x68(float) {}
 	virtual void VTable0x6c(float) {}
 	virtual void VTable0x70() {}
 	virtual void VTable0x74(int) {}

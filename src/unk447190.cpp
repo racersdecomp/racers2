@@ -189,7 +189,7 @@ void cUnk0x53180c::VTable0x6c(float p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x447c10
-void cUnk0x53180c::VTable0x68(int p_a)
+void cUnk0x53180c::VTable0x68(float p_a)
 {
 	m_unk0x1f8->FUN_004445e0(p_a);
 	if (m_unk0x1a4 == 0.0f) {

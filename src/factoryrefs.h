@@ -5,6 +5,8 @@
 
 // Global object at 0x5543f8 (also used by cLR2App's settings code, 0x40a7d0). Not decompiled.
 class cUnk0x496120;
+class cUnk0x48;
+class cMobileBody;
 
 class cUnk0x5543f8 {
 public:
@@ -13,6 +15,11 @@ public:
 	void FUN_00409e50();
 	void FUN_0040a290(int p_a, int p_b);
 	void FUN_0040a3b0();
+	void FUN_0045e960(cUnk0x48* p_model);                     // used by the car (legocar.cpp)
+	void FUN_0045edf0(int p_a, cMobileBody* p_b, int p_c);
+	void FUN_0045ee30(int p_a);
+	void FUN_0045e9b0(cUnk0x48* p_model, float p_a);
+	void FUN_0045e930(cUnk0x48* p_model, int p_a);
 
 	// Empty: 0x479030, the shared bare ret the original link folded many empty functions into.
 	// It is annotated as cSecondaryFXManager::FUN_004aa790, so call that copy.

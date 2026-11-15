@@ -53,7 +53,7 @@ void cUnk0x1e4::VTable0x1c() {}
 // Unit 0x4c77b0 (car.cpp) support
 #include "car.h"
 
-// GLOBAL: LEGORACERS2 0x530928
+// 0x530928 (not annotated: legocar.cpp uses 12.0f literals that the original reads from here)
 float g_unk0x530928 = 12.0f;
 
 // ---------------------------------------------------------------------------
@@ -251,11 +251,6 @@ void cUnk0x554490::FUN_0045ffb0(int p_a, int p_b, float p_c, int p_d)
 {
 }
 
-// STUB: LEGORACERS2 0x4c4200
-void FUN_004c4200(sVec3* p_from, sVec3* p_to, sVec3* p_normal)
-{
-}
-
 int cOilOwner::VTable0x50()
 {
 	return 0;
@@ -396,27 +391,6 @@ void cBonusRecords::FUN_0040af90(int p_a, int p_b, sBonusRecord* p_record) {}
 // ---------------------------------------------------------------------------
 #include "unk447190.h"
 #include "unk463b60.h"
-
-// STUB: LEGORACERS2 0x443790
-void cUnk0x1f8Obj::FUN_00443790(float p_a) {}
-
-// STUB: LEGORACERS2 0x443930
-void cUnk0x1f8Obj::FUN_00443930(sVec3* p_a, sQuat* p_b) {}
-
-// STUB: LEGORACERS2 0x444370
-void cUnk0x1f8Obj::FUN_00444370() {}
-
-// STUB: LEGORACERS2 0x444440
-void cUnk0x1f8Obj::FUN_00444440() {}
-
-// STUB: LEGORACERS2 0x444580
-void cUnk0x1f8Obj::FUN_00444580(float p_a) {}
-
-// STUB: LEGORACERS2 0x4445a0
-void cUnk0x1f8Obj::FUN_004445a0() {}
-
-// STUB: LEGORACERS2 0x4445e0
-void cUnk0x1f8Obj::FUN_004445e0(int p_a) {}
 
 // STUB: LEGORACERS2 0x44f570
 void cUnk0x1f4Obj::FUN_0044f570(int p_a) {}
@@ -639,9 +613,6 @@ void cCarAIPaths::FUN_004b6930(sCarAITrack** p_track, int* p_index, sVec3* p_pos
 // STUB: LEGORACERS2 0x409fe0
 void cAIRegistry::FUN_00409fe0(cObject* p_object) {}
 
-// STUB: LEGORACERS2 0x45e9b0
-void cAIRegistry::FUN_0045e9b0(cUnk0x48* p_model, int p_fade) {}
-
 // STUB: LEGORACERS2 0x489970
 void cAIManager::FUN_00489970(void* p_a, int p_flag) {}
 
@@ -693,9 +664,6 @@ int cCarAIObject::FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c)
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x444960
-void cCarAICar::FUN_00444960() {}
-
 // STUB: LEGORACERS2 0x43dc40
 int cAIZone::FUN_0043dc40(const sVec3* p_pos)
 {
@@ -740,3 +708,82 @@ cAIWorld* g_unk0x5544b8;
 cAIZone* g_unk0x5544bc;
 cAIGlobal* g_unk0x554498;
 sObjectDesc* g_unk0x554508[8];
+
+// ---------------------------------------------------------------------------
+// g43 support: legocar.cpp (cLegoCar, cCarShellManager)
+// ---------------------------------------------------------------------------
+#include "legocar.h"
+
+// STUB: LEGORACERS2 0x4c80d0
+void cLegoCarBody::FUN_004c80d0() {}
+
+// STUB: LEGORACERS2 0x43f4a0
+void cUnk0x43eb40::FUN_0043f4a0(float p_a) {}
+
+// STUB: LEGORACERS2 0x43f4e0
+void cUnk0x43eb40::FUN_0043f4e0(float p_a) {}
+
+// STUB: LEGORACERS2 0x43f520
+int cUnk0x43eb40::FUN_0043f520(float p_a) { return 0; }
+
+// STUB: LEGORACERS2 0x440060
+int cLegoShellBrick::FUN_00440060() { return 0; }
+
+// STUB: LEGORACERS2 0x440070
+sQuat* cLegoShellBrick::FUN_00440070() { return 0; }
+
+// STUB: LEGORACERS2 0x45e960
+void cUnk0x5543f8::FUN_0045e960(cUnk0x48* p_model) {}
+
+// STUB: LEGORACERS2 0x45edf0
+void cUnk0x5543f8::FUN_0045edf0(int p_a, cMobileBody* p_b, int p_c) {}
+
+// STUB: LEGORACERS2 0x45ee30
+void cUnk0x5543f8::FUN_0045ee30(int p_a) {}
+
+// STUB: LEGORACERS2 0x4a6440
+void cMobileBody::FUN_004a6440() {}
+
+// STUB: LEGORACERS2 0x43ff70
+void cUnk0x48::FUN_0043ff70()
+{
+	if (m_unk0xa8 == -1 && *(int*) ((char*) this + 0xac) == -1) {
+		m_flags &= ~0x10;
+	}
+	else {
+		m_flags |= 0x10;
+	}
+}
+
+// STUB: LEGORACERS2 0x45e930
+void cUnk0x5543f8::FUN_0045e930(cUnk0x48* p_model, int p_a) {}
+
+// STUB: LEGORACERS2 0x44b2f0
+cLegoWheel::cLegoWheel(sObjectDesc* p_desc)
+	: cUnk0x5308d0(9, (sGeneralMobileDesc*) p_desc)
+{
+}
+
+// STUB: LEGORACERS2 0x43eb40
+cUnk0x43eb40::cUnk0x43eb40(sObjectDesc* p_desc)
+	: cObject(9, p_desc, 0)
+{
+}
+
+// STUB: LEGORACERS2 0x45e9b0
+void cUnk0x5543f8::FUN_0045e9b0(cUnk0x48* p_model, float p_a) {}
+
+// GLOBAL: LEGORACERS2 0x579118
+float g_unk0x579118;
+
+// GLOBAL: LEGORACERS2 0x549bb8
+unsigned int g_unk0x549bb8;
+
+// STUB: LEGORACERS2 0x4c4200
+int cUnk0x4c4200::FUN_004c4200(sVec3* p_pos, void* p_out, sVec3* p_normal)
+{
+	return 0;
+}
+
+// cGameManager member (unannotated, see worktree_brief.md).
+cImpactSounds* g_unk0x5544c8;

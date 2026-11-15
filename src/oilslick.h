@@ -32,7 +32,7 @@ struct sOilQuad {
 };
 
 // What the oil slick's owner (the racer that dropped it) looks like from here. Provisional.
-void FUN_004c4200(sVec3* p_from, sVec3* p_to, sVec3* p_normal); // 0x4c4200
+// 0x4c4200 is a method of the terrain object (terrain.h cUnk0x4c4200).
 
 class cOilOwnerPart {
 public:

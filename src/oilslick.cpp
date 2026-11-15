@@ -207,7 +207,7 @@ int cOilSlick::FUN_00488d90()
 		return 0;
 	}
 
-	FUN_004c4200(&from, &hit, &n);
+	((cUnk0x4c4200*) g_unk0x53e3c0->m_unk0x48)->FUN_004c4200(&from, &hit, &n);
 
 	sVec3* pos = &m_unk0x208;
 	*pos = n;

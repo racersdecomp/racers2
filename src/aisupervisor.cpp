@@ -452,7 +452,7 @@ void cAIObject::FUN_0044aec0()
 				m_unk0x1b0 = (limit - m_unk0x1a8) / limit;
 			}
 		}
-		((cAIRegistry*) &g_unk0x5543f8)->FUN_0045e9b0(m_unk0x48, *(int*) &m_unk0x1b0);
+		g_unk0x5543f8.FUN_0045e9b0(m_unk0x48, m_unk0x1b0);
 		m_unk0x1a8 = m_unk0x1a8 - g_unk0x5790d0;
 		if (m_unk0x1a8 < 0.0f) {
 			m_unk0x1a8 = 0.0f;
@@ -463,7 +463,7 @@ void cAIObject::FUN_0044aec0()
 }
 
 // FUNCTION: LEGORACERS2 0x44afb0
-void cAIObject::FUN_0044afb0(int p_unused)
+void cAIObject::FUN_0044afb0(float p_unused)
 {
 	if (m_unk0x1b4 != -1 && FUN_inline_AIGame()->m_unk0x04 != 0) {
 		cAIHud* hud = FUN_inline_AIHud();

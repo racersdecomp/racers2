@@ -18,6 +18,6 @@ void FUN_004b9830(cUnk0x4d7eb0* p_body);
 int FUN_004b9890(cUnk0x4fa8f0** p_buffer);
 cUnk0x4fa8f0* FUN_004b98b0(int p_source);
 void FUN_004b98d0(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_c, int p_d);
-void __stdcall FUN_004b9900(int* p_out, int p_value);
+// FUN_004b9900: cUnk0x535fa0::FUN_004b9900 (collision.h)
 
 #endif // UNK679E34_H

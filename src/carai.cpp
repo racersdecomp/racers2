@@ -4,6 +4,9 @@
 #include "maths.h"
 #include <math.h>
 #include "objectfactory.h"
+#include "legocar.h"
+
+inline void cCarAICar::FUN_00444960() { ((cLegoCar*) this)->FUN_00444960(); }
 
 extern float g_unk0x5790d4; // frame time (camera.h)
 

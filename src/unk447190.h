@@ -6,6 +6,7 @@
 #include "camerarig.h"
 #include "light.h"
 #include "aisupervisor.h"
+#include "legocar.h"
 
 // Unit 0x447190 - 0x4483b0: an AI-controlled object (the string "cBonusAIObject" / "cCarAIObject"
 // are the names it gives its car). All class names here are guesses.
@@ -35,7 +36,7 @@ public:
 	virtual void VTable0x24(sQuat* p_a);
 };
 
-// The car (+0x1f8): a mobile object with its body at +0x58, derived classes not decompiled.
+// The car (+0x1f8): a cLegoCar (legocar.h) viewed with its body at +0x58; the methods forward to cLegoCar's.
 class cUnk0x1f8Obj : public cObject {
 public:
 	virtual int VTable0x50();
@@ -43,13 +44,14 @@ public:
 
 	cUnk0x58Body* FUN_inline_Body() { return (cUnk0x58Body*) ((char*) this + 0x58); }
 
-	void FUN_00443790(float p_a);
-	void FUN_00443930(sVec3* p_a, sQuat* p_b);
-	void FUN_00444370();
-	void FUN_00444440();
-	void FUN_00444580(float p_a);
-	void FUN_004445a0();
-	void FUN_004445e0(int p_a);
+	cLegoCar* FUN_inline_Car() { return (cLegoCar*) this; }
+	void FUN_00443790(float p_a) { FUN_inline_Car()->FUN_00443790(p_a); }
+	void FUN_00443930(sVec3* p_a, sQuat* p_b) { FUN_inline_Car()->FUN_00443930(p_a, p_b); }
+	void FUN_00444370() { FUN_inline_Car()->FUN_00444370(); }
+	void FUN_00444440() { FUN_inline_Car()->FUN_00444440(); }
+	void FUN_00444580(float p_a) { FUN_inline_Car()->FUN_00444580(p_a); }
+	void FUN_004445a0() { FUN_inline_Car()->FUN_004445a0(); }
+	void FUN_004445e0(float p_a) { FUN_inline_Car()->FUN_004445e0(p_a); }
 
 	char m_unk0x58[0x1ac - 0x58]; // 0x58
 	unsigned int m_unk0x1ac;      // 0x1ac
@@ -113,7 +115,7 @@ public:
 	virtual void VTable0x5c(sVec3* p_a, int p_b);  // 0x447a40
 	virtual void VTable0x60(sQuat* p_a, int p_b);  // 0x447ac0
 	virtual void VTable0x64();                     // 0x447b90
-	virtual void VTable0x68(int p_a);              // 0x447c10
+	virtual void VTable0x68(float p_a);            // 0x447c10
 	virtual void VTable0x6c(float p_a);            // 0x447bb0
 	virtual void VTable0x70();                     // 0x447920
 	virtual void VTable0x74(int p_a);              // 0x447b20
