@@ -473,6 +473,42 @@ What it would take: instrumenting `C2.DLL`'s scheduler and register colouring to
 tie-breaks, as the Black & White project did for the same `C2.DLL` build. Without that, the
 alternative is to accept these as non-matching but [tested equivalent](../tooling/equivalence-testing.md).
 
+## Inside the back end (sched2)
+
+We did not build the live scheduler log this round, but we read the same back end statically from our
+own copy of `C2.DLL` and measured its register and inliner behaviour on our `cl.exe`. This explains
+the mechanism behind several of the "unsteerable" rows above.
+
+Tools: `tools/c2log/c2dis.py 0xVA [n]` disassembles `C2.DLL` read-only (image base `0x10700000`;
+`--xref 0xVA` lists references); `tools/c2log/backend_model.py` holds the verified addresses and
+offsets; `tools/inlinecheck.py 0xADDR` explains an inline-vs-call difference. Credit for the hook
+addresses, IL-node offsets and the priority-formula shape goes to the Black & White decomp project
+(`docs/msvc6_scheduler.md`, `docs/msvc6_inliner.md`); we re-checked each against our copy and measured
+the colouring and budget numbers ourselves (`notes/scratch_keep/sched2/`).
+
+**Scheduler.** Per basic block, windows of at most 81 IL nodes (`0x10737a43`). Priority (`0x1073a684`)
+is `(height << w_h) + (out_degree << w_d) + (mem << w_m) + (crit << w_c) + (top << w_t)` with shifts
+from the model weight row (`[0x10799204]`); the ready list (`0x1073b0ad`) is sorted by priority and
+**ties break to the earlier IL node**. That single tie-break is why statement order (section 1) and
+loop form (section 7) are the only reorder levers, and why the stuck ctor-constant case (0x41b080)
+and batched struct copy (0x45d480) differ by *height*, not by a tie: a constant store with no later
+reference has minimal height and sinks, so matching needs the member actually referenced later (or
+the init-list split), not a neighbour swap.
+
+**Register colouring** (`esi, edi, ebx, ebp` then spill). Candidates are ranked by a weighted
+reference count: a read, write or compare each weigh 1; a reference inside a loop is multiplied by
+roughly 6-8 per enclosing loop level; address-taken forces memory. Equal weights break to the
+variable whose **first store is emitted earliest** (assignment order, not declaration). So a pure
+register swap of two equally-weighted locals is fixed by reordering their initialisers; if the
+original makes one heavier, add or remove a reference. This is the mechanism behind
+[section 2](#2-one-value-in-another-register).
+
+**Inliner** (checker: `tools/inlinecheck.py`). Free threshold ~40 IL (always inlines, uncharged);
+per-caller budget `max(1000, 2 x caller_IL)`; `2 x caller_IL > 35000` disables inlining; charged
+callees taken greedily in source order. A bigger caller inlines *more*; one statement near the edge
+flips the last site (`0x4adba0`). When ours keeps a call the original inlined, the callee is usually
+out-of-line in our tree but inline in a header originally (`0x50a280`): make it inline/file-local.
+
 ## Prior art
 
 The findings above were compared with what other VC6 matching projects have published. Their claims
