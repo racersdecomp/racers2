@@ -85,10 +85,6 @@ void cBonusKart::FUN_004496a0(int p_a) {}
 // STUB: LEGORACERS2 0x44a550
 void cBonusKart::FUN_0044a550(int p_a) {}
 
-// STUB: LEGORACERS2 0x4c4140
-sVec3* cBonusBounds::FUN_004c4140(sVec3* p_out) { return p_out; }
-// STUB: LEGORACERS2 0x4c41a0
-sVec3* cBonusBounds::FUN_004c41a0(sVec3* p_out) { return p_out; }
 
 // STUB: LEGORACERS2 0x40afe0
 sBonusRecord* cBonusRecords::FUN_0040afe0(int p_a, int p_b) { return 0; }

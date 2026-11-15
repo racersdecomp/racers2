@@ -53,14 +53,14 @@ void cUnk0x4faef0::FUN_004faef0(sUnk0x4faef0Owner* p_owner)
 // FUNCTION: LEGORACERS2 0x4faf20
 int cUnk0x4faef0::FUN_004faf20(int p_a)
 {
-	m_unk0x00->FUN_004c4140(p_a);
+	m_unk0x00->FUN_004c4140((sVec3*) p_a);
 	return p_a;
 }
 
 // FUNCTION: LEGORACERS2 0x4faf40
 int cUnk0x4faef0::FUN_004faf40(int p_a)
 {
-	m_unk0x00->FUN_004c41a0(p_a);
+	m_unk0x00->FUN_004c41a0((sVec3*) p_a);
 	return p_a;
 }
 

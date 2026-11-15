@@ -879,13 +879,15 @@ void sFont::FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width)
 }
 
 // STUB: LEGORACERS2 0x4c4140
-void sUnk0x4faef0Owner::FUN_004c4140(int p_a)
+sVec3* sUnk0x4faef0Owner::FUN_004c4140(sVec3* p_out)
 {
+	return p_out;
 }
 
 // STUB: LEGORACERS2 0x4c41a0
-void sUnk0x4faef0Owner::FUN_004c41a0(int p_a)
+sVec3* sUnk0x4faef0Owner::FUN_004c41a0(sVec3* p_out)
 {
+	return p_out;
 }
 
 // STUB: LEGORACERS2 0x4c4cb0

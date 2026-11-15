@@ -5,6 +5,7 @@
 #include "controller.h"
 #include "factoryrefs.h"
 #include "generalmobile.h"
+#include "hullmodel.h"
 #include "objectlist.h"
 #include "overlay.h"
 #include "soundmanager.h"
@@ -124,13 +125,6 @@ public:
 	cGeneralMobile* m_unk0x1f8;  // 0x1f8: the driver
 };
 
-// Bounds source (+0x48 of the structure at 0x53e3c0): the level's extents.
-class cBonusBounds {
-public:
-	sVec3* FUN_004c4140(sVec3* p_out);
-	sVec3* FUN_004c41a0(sVec3* p_out);
-};
-
 struct sUnk0x53e3c0 {
 	char m_unk0x00[0x04];          // 0x00
 	int m_unk0x04;                 // 0x04
@@ -138,7 +132,7 @@ struct sUnk0x53e3c0 {
 	int m_unk0x0c;                 // 0x0c
 	char m_unk0x10[0x28 - 0x10];   // 0x10
 	cBonusKart* m_unk0x28[8];      // 0x28
-	cBonusBounds* m_unk0x48;       // 0x48
+	sUnk0x4faef0Owner* m_unk0x48; // the level extents (hull model owner)       // 0x48
 };
 
 // One record of the table behind g_unk0x53e3bc + 0x244: five ints and a time.

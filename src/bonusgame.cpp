@@ -60,6 +60,10 @@ struct sBonusColour {
 	unsigned char m_a;
 };
 
+// The constructor arguments are a macro because reccmp takes the last identifier followed by a
+// parenthesis in a GLOBAL declaration as the variable's name.
+#define BONUS_DESC_ARGS 2, sName24("NoName"), sName24(g_unk0x553888)
+
 // Statics with dynamic initialisers, in the order of their initialiser functions (jmp thunk +
 // 0x496500, 0x496520, 0x496550, 0x496580, 0x4965b0, 0x4965e0, 0x496610, 0x496640, 0x496670 and
 // 0x4966a0; the thunks and initialisers are compiler-generated).
@@ -83,8 +87,7 @@ sBonusColour g_unk0x578498;
 sBonusColour g_unk0x57849c;
 // Description of every bonus game object (only the head is read by cObject's constructor).
 // GLOBAL: LEGORACERS2 0x578218
-// ?g_unk0x578218@@3UsObjectDescHead@@A
-sObjectDescHead g_unk0x578218(2, sName24("NoName"), sName24(g_unk0x553888));
+sObjectDescHead g_unk0x578218(BONUS_DESC_ARGS);
 
 // FUNCTION: LEGORACERS2 0x496700
 cBonusGame::cBonusGame()
@@ -175,17 +178,26 @@ int cBonusGame::VTable0x18(float p_time)
 		return FUN_004978b0(p_time);
 	case 4:
 		return FUN_004979d0(p_time);
-	default:
-		return 0;
+	case 5:
+		break;
 	case 6:
 		return FUN_00497a50(p_time);
+	case 7:
+		break;
 	}
+	return 0;
+}
+
+// Inline wrapper: its float parameter stays on the FPU stack until the call.
+inline void FUN_inline_BonusHud(int p_a, float p_b)
+{
+	g_unk0x5544a0->m_unk0x58->FUN_00478dd0(p_a, p_b);
 }
 
 // FUNCTION: LEGORACERS2 0x496f00
 void cBonusGame::VTable0x54(int p_flag)
 {
-	g_unk0x5544a0->m_unk0x58->FUN_00478dd0(2, c_unk0x534558);
+	FUN_inline_BonusHud(2, c_unk0x534558);
 	FUN_004af2f0(1)->VTable0x2c(0);
 	m_unk0xfc = 0;
 	m_unk0x6c = 0;
@@ -235,7 +247,7 @@ void cBonusGame::VTable0x58()
 {
 	g_unk0x5543f8.FUN_0040a3b0();
 	g_unk0x554480->FUN_00433090();
-	g_unk0x5544a0->m_unk0x58->FUN_00478dd0(2, c_unk0x534558);
+	FUN_inline_BonusHud(2, c_unk0x534558);
 	FUN_004af2f0(1)->VTable0x50(2);
 	m_unk0xfc = 0;
 	m_unk0x6c = 0;
@@ -275,9 +287,10 @@ void cBonusGame::VTable0x5c(int p_a)
 
 	g_unk0x53e3c0->m_unk0x08 = 7;
 	g_unk0x554470->FUN_00428650();
+	int pending = g_unk0x53e3c0->m_unk0x0c;
 	g_unk0x554450 = 2;
 	g_unk0x554454 = 0;
-	g_unk0x554458 = g_unk0x53e3c0->m_unk0x0c;
+	g_unk0x554458 = pending;
 	m_unk0xf8 = 8;
 }
 
@@ -302,14 +315,18 @@ int cBonusGame::FUN_004972a0(float p_time)
 	return 0;
 }
 
+inline int FUN_inline_ButtonBits(sControllerState* p_state)
+{
+	return (p_state->m_buttonsHi << 8) | p_state->m_buttonsLo;
+}
+
 // FUNCTION: LEGORACERS2 0x497300
 int cBonusGame::FUN_00497300(float p_time)
 {
 	sControllerState state;
 	g_unk0x54a330->FUN_004b8250(m_unk0xe0, &state, 0, 1);
-	int buttons = (state.m_buttonsHi << 8) | state.m_buttonsLo;
 
-	if (buttons == 0) {
+	if (FUN_inline_ButtonBits(&state) == 0) {
 		if (m_unk0x158 == 0) {
 			m_unk0x158 = 1;
 			return 1;
@@ -342,7 +359,7 @@ int cBonusGame::VTable0x7c(float p_time)
 		FUN_00497820(0x8b);
 	}
 
-	if (m_unk0x58 <= m_unk0x74) {
+	if (m_unk0x74 >= m_unk0x58) {
 		m_unk0x5c = 1;
 		FUN_00497820(0x23);
 	}
@@ -352,8 +369,8 @@ int cBonusGame::VTable0x7c(float p_time)
 		sVec3* pos = m_unk0xe0->VTable0x54();
 		float dx = target.m_x - pos->m_x;
 		float dy = target.m_y - pos->m_y;
-		float dz = target.m_z - pos->m_z;
-		if (dx * dx + dy * dy + dz * dz < c_unk0x534568) {
+		target.m_z = target.m_z - pos->m_z;
+		if (dx * dx + dy * dy + target.m_z * target.m_z < c_unk0x534568) {
 			m_unk0x6c = m_unk0x6c - p_time;
 			if (m_unk0x6c < 0.0f) {
 				m_unk0x6c = c_unk0x53456c;
@@ -367,32 +384,28 @@ int cBonusGame::VTable0x7c(float p_time)
 // FUNCTION: LEGORACERS2 0x4974f0
 void cBonusGame::VTable0x78()
 {
-	int i = 0;
 	cBonusPickup** pickups = m_unk0x98;
+	cBonusPickup* pickup;
+	int i;
 
-	if (0 < m_unk0xd8) {
-		do {
-			cBonusPickup* pickup = *pickups;
-			if (pickup->m_unk0x180 == 2) {
-				m_unk0xe4->VTable0x34();
-				sVec3* pos = m_unk0xe0->VTable0x54();
-				sVec3 from;
-				from.m_x = pos->m_x;
-				from.m_y = pos->m_y + 2.0f;
-				from.m_z = pos->m_z;
-				sVec3 to;
-				to.m_x = m_unk0x88.m_x;
-				to.m_y = m_unk0x88.m_y + 6.0f;
-				to.m_z = m_unk0x88.m_z;
-				pickup->FUN_00496250(3, &from, &to);
-				m_unk0x78--;
-				m_unk0x74++;
-				return;
-			}
-			i++;
-			pickups++;
-		} while (i < m_unk0xd8);
+	for (i = 0; i < m_unk0xd8; i++, pickups++) {
+		pickup = *pickups;
+		if (pickup->m_unk0x180 == 2) {
+			goto found;
+		}
 	}
+	return;
+
+found:
+	m_unk0xe4->VTable0x34();
+	sVec3* pos = m_unk0xe0->VTable0x54();
+	sVec3 from = *pos;
+	sVec3 to = m_unk0x88;
+	from.m_y = from.m_y + 2.0f;
+	to.m_y = to.m_y + 6.0f;
+	pickup->FUN_00496250(3, &from, &to);
+	m_unk0x78--;
+	m_unk0x74++;
 }
 
 // Random float in [-10, 10): the generator's float state is stepped and its mantissa bits
@@ -498,21 +511,22 @@ int cBonusGame::FUN_004978b0(float p_time)
 
 	m_unk0xf4 = 0;
 	if (g_unk0x53e3c0->m_unk0x04 != 0) {
-		const char* name;
-		if (m_unk0x5c == 0) {
-			name = "bonus_lose";
+		if (m_unk0x5c != 0) {
+			m_unk0x60 = g_unk0x554484->FUN_004114a0();
+			if (m_unk0x60 != 0) {
+				m_unk0xf4 = FUN_0047f990("bonus_win");
+			}
 		}
 		else {
-			m_unk0x60 = g_unk0x554484->FUN_004114a0();
-			if (m_unk0x60 == 0) {
-				goto next;
-			}
-			name = "bonus_win";
+			m_unk0xf4 = FUN_0047f990("bonus_lose");
 		}
-		m_unk0xf4 = FUN_0047f990(name);
 	}
-next:
-	if (m_unk0xf4 == 0) {
+
+	if (m_unk0xf4 != 0) {
+		m_unk0xf4->FUN_0047fa00(m_unk0xe0, 1);
+		m_unk0xf8 = 4;
+	}
+	else {
 		if (m_unk0x5c == 0 || m_unk0x60 == 0) {
 			g_unk0x554470->FUN_00427d90(0x29);
 			m_unk0xf8 = 7;
@@ -524,10 +538,6 @@ next:
 			m_unk0xe0->VTable0x74(1);
 		}
 	}
-	else {
-		m_unk0xf4->FUN_0047fa00(m_unk0xe0, 1);
-		m_unk0xf8 = 4;
-	}
 	m_unk0x100->FUN_004b3950(0);
 	return 1;
 }
@@ -535,20 +545,19 @@ next:
 // FUNCTION: LEGORACERS2 0x4979d0
 int cBonusGame::FUN_004979d0(float p_time)
 {
-	if (m_unk0xf4->FUN_004801c0() != 0) {
-		return 0;
-	}
-
-	m_unk0xe0->FUN_0044a550(1);
-	m_unk0xe0->VTable0x74(1);
-	if (m_unk0x5c == 0 || m_unk0x60 == 0) {
-		g_unk0x554470->FUN_00427d90(0x29);
-		m_unk0xf8 = 7;
+	if (m_unk0xf4->FUN_004801c0() == 0) {
+		m_unk0xe0->FUN_0044a550(1);
+		m_unk0xe0->VTable0x74(1);
+		if (m_unk0x5c == 0 || m_unk0x60 == 0) {
+			g_unk0x554470->FUN_00427d90(0x29);
+			m_unk0xf8 = 7;
+			return 1;
+		}
+		m_unk0xf8 = 5;
+		g_unk0x554470->FUN_00427d90(0x30);
 		return 1;
 	}
-	m_unk0xf8 = 5;
-	g_unk0x554470->FUN_00427d90(0x30);
-	return 1;
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x497a50
@@ -556,7 +565,7 @@ int cBonusGame::FUN_00497a50(float p_time)
 {
 	p_time = p_time + m_unk0xfc;
 	m_unk0xfc = p_time;
-	if (c_unk0x534560 < p_time) {
+	if (p_time > c_unk0x534560) {
 		g_unk0x554470->FUN_00427d90(0x29);
 		m_unk0xf8 = 7;
 	}
@@ -584,15 +593,16 @@ void cBonusGame::FUN_00497a90(sBonusHudSetup* p_setup)
 void cBonusGame::FUN_00497b10()
 {
 	cBonusConfig* config = &g_unk0x554480->m_unk0x64;
-	int* p = config->FUN_0042dd40(0x41);
-	m_unk0x12c = *(float*) &p[0];
-	m_unk0x130 = *(float*) &p[1];
-	p = config->FUN_0042dd40(0x42);
-	m_unk0x134 = *(float*) &p[0];
-	m_unk0x138 = *(float*) &p[1];
+	float* p = (float*) config->FUN_0042dd40(0x41);
+	m_unk0x12c = p[0];
+	m_unk0x130 = p[1];
+	p = (float*) config->FUN_0042dd40(0x42);
+	m_unk0x134 = p[0];
+	m_unk0x138 = p[1];
 
 	sVec3 extent;
-	cBonusBounds* bounds = g_unk0x53e3c0->m_unk0x48;
+	sUnk0x4faef0Owner* bounds;
+	bounds = g_unk0x53e3c0->m_unk0x48;
 	m_unk0x13c = bounds->FUN_004c4140(&extent)->m_x;
 	m_unk0x140 = bounds->FUN_004c4140(&extent)->m_z;
 	m_unk0x144 = 1.0f / (bounds->FUN_004c41a0(&extent)->m_x - m_unk0x13c);
@@ -605,9 +615,11 @@ void cBonusGame::FUN_00497be0()
 {
 	cBonusConfig* config = &g_unk0x554480->m_unk0x64;
 	m_unk0x11c->FUN_004b3d40((sVec2*) config->FUN_0042dd40(0x45), -1);
-	m_unk0x11c->FUN_004b3e40(g_unk0x5544c4->m_unk0x0c);
+	sFont* font = g_unk0x5544c4->m_unk0x0c;
+	m_unk0x11c->FUN_004b3e40(font);
 	m_unk0x11c->FUN_004b3e10(4);
-	m_unk0x120 = *(float*) config->FUN_0042dd40(0x46);
+	float* scale = (float*) config->FUN_0042dd40(0x46);
+	m_unk0x120 = *scale;
 	m_unk0x118->FUN_004b2e40((sVec2*) config->FUN_0042dd40(0x43));
 	m_unk0x118->FUN_004b2f30((sVec2*) config->FUN_0042dd40(0x44));
 	m_unk0x118->FUN_004b3030(m_unk0x84);
@@ -637,7 +649,7 @@ void cBonusGame::VTable0x80()
 		sprite->FUN_004b2e40((sVec2*) step.m_pos);
 		sprite->FUN_004b2f30((sVec2*) step.m_size);
 		sprite->FUN_004b2e20(0);
-		step.m_pos[0] = c_unk0x534564 + step.m_pos[0] + step.m_size[0];
+		step.m_pos[0] = c_unk0x534564 + step.m_size[0] + step.m_pos[0];
 	}
 }
 
@@ -784,12 +796,17 @@ void cBonusGame::VTable0x8c()
 // FUNCTION: LEGORACERS2 0x4981d0
 void cBonusGame::FUN_004981d0(sVec2* p_out, sVec3* p_pos)
 {
-	float z = (-(((1.0f - (p_pos->m_z - m_unk0x140) * m_unk0x148) - 0.5f)) + 0.5f) * 0.8f + 0.05f;
-	float x = ((((p_pos->m_x - m_unk0x13c) * m_unk0x144) - 0.5f) + 0.5f) * 0.8f + 0.05f;
+	float z = (1.0f - (p_pos->m_z - m_unk0x140) * m_unk0x148) - 0.5f;
+	z = -z;
+	z = (z + 0.5f) * 0.8f + 0.05f;
+	float a = z * m_unk0x134;
+	float x = (((p_pos->m_x - m_unk0x13c) * m_unk0x144) - 0.5f) + 0.5f;
+	x = x * 0.8f + 0.05f;
+	float b = x * m_unk0x138;
 	p_out->m_x = m_unk0x12c;
 	p_out->m_y = m_unk0x130;
-	p_out->m_x = z * m_unk0x134 + p_out->m_x;
-	p_out->m_y = x * m_unk0x138 + p_out->m_y;
+	p_out->m_x = a + p_out->m_x;
+	p_out->m_y = b + p_out->m_y;
 }
 
 // Returns 8 for every index below 5. The name is a guess.
