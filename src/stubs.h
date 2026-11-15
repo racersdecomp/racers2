@@ -158,7 +158,7 @@ public:
 	virtual const char* GetName() { return m_name.m_name; }                     // 0x40ec90
 	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc) = 0;        // create
 	virtual int VTable0x08() { return 0; }                                      // 0x403910
-	virtual int VTable0x0c(int p_a, int p_b, int p_c, int p_d) { return 0; }    // 0x40eca0
+	virtual int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize) { return 0; } // 0x40eca0: fix up a description
 
 	sName24 m_name; // 0x04
 };

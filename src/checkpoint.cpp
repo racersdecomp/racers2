@@ -607,10 +607,10 @@ cObject* cCheckPointSupervisorFactory::FUN_004a3e60(int p_unused, sObjectDesc* p
 }
 
 // FUNCTION: LEGORACERS2 0x4bcc70
-int cCheckPointSupervisorFactory::VTable0x0c(int p_a, int p_b, int p_c, int p_d)
+int cCheckPointSupervisorFactory::VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
 {
 	if (p_c < 2) {
-		sObjectDesc* desc = (sObjectDesc*) p_a;
+		sObjectDesc* desc = (sObjectDesc*) p_buffer;
 		sprintf(desc->m_name.m_name, "CP Supervisor %i", (desc->m_flags >> 5) & 0xff);
 		return 1;
 	}
@@ -625,17 +625,17 @@ cObject* cCheckPointFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4bcd10
-int cCheckPointFactory::VTable0x0c(int p_a, int p_b, int p_c, int p_d)
+int cCheckPointFactory::VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
 {
-	if (p_c || *(int*) p_b != 0x3c || (unsigned int) p_d < 0xfc) {
+	if (p_c || *p_size != 0x3c || p_bufferSize < 0xfc) {
 		return 0;
 	}
 
-	sName24* names = (sName24*) (p_a + 0x3c);
+	sName24* names = (sName24*) ((char*) p_buffer + 0x3c);
 	for (int i = 0; i < 8; i++) {
 		names[i] = sName24();
 	}
 
-	*(int*) p_b = 0xfc;
+	*p_size = 0xfc;
 	return 1;
 }

@@ -152,7 +152,7 @@ public:
 
 	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
 	int VTable0x08() { return 3; } // 0x4ba110 (shared)
-	int VTable0x0c(int p_a, int p_b, int p_c, int p_d);
+	int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize);
 };
 
 // VTABLE: LEGORACERS2 0x536238
@@ -161,7 +161,7 @@ public:
 	cCheckPointFactory(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
-	int VTable0x0c(int p_a, int p_b, int p_c, int p_d);
+	int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize);
 };
 
 #endif // CHECKPOINT_H
