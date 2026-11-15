@@ -160,6 +160,7 @@ def fmtnum(v):
 COMM = {'+', '*'}
 FULL = False  # --full: also list events that follow from an inner difference
 OUTIDX = True  # out-parameter slots named by element (out0/out1/out2)
+PHI = False  # --phi: joins keep their inputs (see Interp.phi)
 LOOSE = True  # memory leaves by offset only (base pointer tracking differs too often between the two sides)
 
 
@@ -202,10 +203,10 @@ class Interp:
         """Join of the fall-through state and a jump's state: values that differ become 'phi'."""
         m = Interp.copy(s)
         if len(s['st']) == len(t['st']):
-            m['st'] = [x if x == y else 'phi' for x, y in zip(s['st'], t['st'])]
+            m['st'] = [x if x == y else Interp.phi(x, y) for x, y in zip(s['st'], t['st'])]
         for k in set(s['slot']) | set(t['slot']):
             if s['slot'].get(k) != t['slot'].get(k):
-                m['slot'][k] = 'phi'
+                m['slot'][k] = Interp.phi(s['slot'].get(k), t['slot'].get(k))
         for k in set(s['mem']) | set(t['mem']):
             if s['mem'].get(k) != t['mem'].get(k):
                 m['mem'].pop(k, None)
@@ -213,6 +214,16 @@ class Interp:
             if s['reg'].get(k) != t['reg'].get(k):
                 m['reg'][k] = 'phi'
         return m
+
+    @staticmethod
+    def phi(x, y):
+        """(rt6) --phi: a join keeps its two inputs (short ones), so a sum over loop-carried values (phi leaves)
+        still shows its grouping: plain 'phi' made sum.x / sum.y / sum.z indistinguishable (0x443cd0)."""
+        if not PHI or x is None or y is None or not isinstance(x, str) or not isinstance(y, str):
+            return 'phi'
+        if 'phi' in x or 'phi' in y or len(x) + len(y) > 160:
+            return 'phi'
+        return 'phi{%s}' % '|'.join(sorted((x, y)))
 
     def regval(self, s, r):
         r = {'cx': 'ecx', 'cl': 'ecx', 'ax': 'eax', 'al': 'eax', 'dx': 'edx', 'dl': 'edx'}.get(r, r)
@@ -646,13 +657,15 @@ def main():
     ap.add_argument('--show', action='store_true')
     ap.add_argument('--build', default=os.path.join(ROOT, 'build'))
     ap.add_argument('--json', help='write results as JSON')
+    ap.add_argument('--phi', action='store_true', help='joins keep their two inputs (finds groupings over loop-carried values)')
     ap.add_argument('--strict', action='store_true', help='memory leaves keep their base pointer expression')
     ap.add_argument('--full', action='store_true', help='list every differing event, not only the innermost')
     ap.add_argument('--obj', help='take OUR side from this .obj (scratch compile) instead of the build')
     ap.add_argument('--sym', help='with --obj: substring of the function mangled name')
     a = ap.parse_args()
-    global LOOSE, FULL
+    global LOOSE, FULL, PHI
     LOOSE = not a.strict
+    PHI = a.phi
     FULL = a.full
     shared = os.environ.get('LR2_SHARED') or ROOT
     if not os.path.exists(os.path.join(shared, 'iso')):
