@@ -796,9 +796,9 @@ void cDisplay::VTable0x02c(const float* p_quat, const float* p_pos)
 {
 	float w2 = p_quat[3] + p_quat[3];
 	float xx = (p_quat[0] * p_quat[0]) + (p_quat[0] * p_quat[0]);
+	float wx = w2 * p_quat[0];
 	float yy = (p_quat[1] * p_quat[1]) + (p_quat[1] * p_quat[1]);
 	float zz = (p_quat[2] * p_quat[2]) + (p_quat[2] * p_quat[2]);
-	float wx = w2 * p_quat[0];
 	float wy = w2 * p_quat[1];
 	float wz = w2 * p_quat[2];
 	float xy = (p_quat[0] * p_quat[1]) + (p_quat[0] * p_quat[1]);
@@ -1447,9 +1447,9 @@ unsigned char* cDisplay::FUN_004df720()
 	if (m_unk0xc7ef4 + 4 > 0x800) {
 		FUN_004df760();
 	}
-	int n = m_unk0xc7ef4;
-	m_unk0xc7ef4 = n + 4;
-	return m_unk0xc7f00 + n * 0x20;
+	unsigned char* p = m_unk0xc7f00 + m_unk0xc7ef4 * 0x20;
+	m_unk0xc7ef4 += 4;
+	return p;
 }
 
 // FUNCTION: LEGORACERS2 0x4df760

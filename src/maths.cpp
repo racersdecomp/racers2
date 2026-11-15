@@ -293,13 +293,13 @@ sQuat& sQuat::FUN_004a5440(const sPackedQuat& p_packed)
 sQuat& sQuat::FUN_004a5500(const sQuat& p_other)
 {
 	sVec3 a = p_other;
-	a *= m_w;
 	sVec3 b = *this;
+	a *= m_w;
 	b *= p_other.m_w;
 	m_w = (p_other.m_w * m_w) - ((m_x * p_other.m_x) + (m_y * p_other.m_y) + (m_z * p_other.m_z));
 	FUN_inline_Cross(*this, p_other);
-	*this += b;
 	*this += a;
+	*this += b;
 	return *this;
 }
 

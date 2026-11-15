@@ -240,7 +240,7 @@ int cStealth::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x48e360
 float cStealth::FUN_0048e360(float p_a, float p_b, float p_t)
 {
-	return (float) sin((p_t - g_unk0x52f408) * 3.1415927f) * ((p_b - p_a) * g_unk0x52f408) + (p_a + p_b) * g_unk0x52f408;
+	return (float) sin((p_t - 0.5f) * 3.1415927f) * ((p_b - p_a) * 0.5f) + (p_a + p_b) * 0.5f;
 }
 
 // FUNCTION: LEGORACERS2 0x48e3a0
