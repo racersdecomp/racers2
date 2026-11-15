@@ -5,10 +5,6 @@
 #include "maths.h"
 #include "hullquery.h"
 
-// The triangle cell the search leaves its result in.
-// GLOBAL: LEGORACERS2 0x6fdfd8
-sTriCell g_unk0x6fdfd8;
-
 // FUNCTION: LEGORACERS2 0x50ad20
 void cUnk0x4fa9a0::FUN_0050ad20(void* p_a, void* p_b, sUnk0x50b380* p_c)
 {
