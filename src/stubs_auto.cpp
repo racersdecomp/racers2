@@ -1204,26 +1204,6 @@ void cLR2App::VTable0x04()
 {
 }
 
-// autostub: ??1CBaseObject@@QAE@XZ
-// STUB: LEGORACERS2 0x4a03f0
-CBaseObject::~CBaseObject()
-{
-}
-
-// autostub: ?NonDelegatingAddRef@CUnknown@@UAGKXZ
-// STUB: LEGORACERS2 0x4a04d0
-unsigned long __stdcall CUnknown::NonDelegatingAddRef()
-{
-	return 0;
-}
-
-// autostub: ?NonDelegatingRelease@CUnknown@@UAGKXZ
-// STUB: LEGORACERS2 0x4a04f0
-unsigned long __stdcall CUnknown::NonDelegatingRelease()
-{
-	return 0;
-}
-
 // autostub: ??1CBaseDispatch@@QAE@XZ
 // ctlutil.cpp
 // STUB: LEGORACERS2 0x4a0c50
@@ -1768,10 +1748,21 @@ int sHullTriangle::FUN_0050c410(void*, int)
 	return 0;
 }
 
-// autostub: ??0CBaseObject@@QAE@PBD@Z - not annotated (tools/stub_addresses.txt)
-// DirectShow base classes (strmbase) called by ctlutil.cpp / wxlist.cpp / mtype.cpp. combase.cpp
-CBaseObject::CBaseObject(const char*)
+// autostub: ?RemoveHeadI@CBaseList@@IAEPAXXZ
+void* CBaseList::RemoveHeadI()
 {
+	return 0;
+}
+
+// autostub: ??0CMediaType@@QAE@ABU_AMMediaType@@@Z
+CMediaType::CMediaType(const _AMMediaType&)
+{
+}
+
+// autostub: ?CreateMediaType@@YGPAU_AMMediaType@@PBU1@@Z
+_AMMediaType* __stdcall CreateMediaType(const _AMMediaType*)
+{
+	return 0;
 }
 
 // autostub: ?VTable0x54@cBonusAIObject@@UAEXXZ - not annotated (tools/stub_addresses.txt)
