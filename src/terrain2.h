@@ -1,48 +1,12 @@
 #ifndef TERRAIN2_H
 #define TERRAIN2_H
 
+#include "image.h"
 #include "model.h"
 #include "modelinstance.h"
 #include "objectlist.h"
 
-// Image loaded from a .tga file (0x14 bytes; the loader is 0x4f54a0, the pixel lookup 0x4f5cc0,
-// the destructor 0x4f59c0 / 0x4f5a00). The name and the layout are guesses.
-struct sTgaImageFlags {
-	unsigned short m_unk0 : 8;
-	unsigned short m_bit8 : 1;
-	unsigned short m_bit9 : 1;
-	unsigned short m_bit10 : 1;
-};
-
-struct sTgaImage {
-	sTgaImage()
-	{
-		m_palette = 0;
-		m_data = 0;
-		m_width = 0;
-		m_height = 0;
-		m_unk0x0c = 0;
-		m_unk0x0d = 1;
-		m_flags.m_unk0 = 0;
-		m_flags.m_bit8 = 1;
-		m_flags.m_bit9 = 0;
-		m_flags.m_bit10 = 1;
-		m_unk0x10 = -1;
-	}
-	~sTgaImage(); // 0x4f59c0
-
-	int FUN_004f54a0(const sFileName* p_name, int p_flag);                      // load
-	unsigned char* FUN_004f5cc0(unsigned char* p_out, int p_x, int p_y); // 0x4f5cc0, returns p_out
-
-	unsigned char* m_palette; // 0x00
-	unsigned char* m_data;    // 0x04
-	short m_width;            // 0x08
-	short m_height;           // 0x0a
-	unsigned char m_unk0x0c;  // 0x0c bits per pixel
-	unsigned char m_unk0x0d;  // 0x0d
-	sTgaImageFlags m_flags;   // 0x0e
-	int m_unk0x10;            // 0x10
-};
+// sTgaImage (the .tga loader, unit 0x4f5480 - 0x4f5d40): image.h.
 
 // The 0x4a84 member's class: destroyed with delete, destructor 0x4d34d0 (placeholder).
 struct sTerrainFreed {

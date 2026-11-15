@@ -1167,17 +1167,6 @@ int cUnk0x549dfcView::FUN_004bdf30(float p_dist)
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4c0b70
-int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4c0ee0
-void cUnk0x549dfcView::FUN_004c0ee0(int p_id, int p_flag)
-{
-}
-
 // STUB: LEGORACERS2 0x4c3db0
 int sFont::FUN_004c3db0(int p_char, sOverlaySpriteDesc* p_quad, float* p_width)
 {

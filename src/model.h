@@ -70,21 +70,88 @@ public:
 // Material returned by the renderer's FUN_004c06d0. The name is a guess.
 struct sUnk0x4c06d0;
 typedef void (*tMaterialCallback)(sUnk0x4c06d0* p_material, int p_mode);
+struct sTgaImage; // image.h
 
-struct sUnk0x4c06d0 {
-	void FUN_004fb7f0(void* p_out); // copies the material into a D3DMATERIAL8
+// Four colour bytes (passed by value inside sMaterialParams).
+struct sMaterialColour {
+	unsigned char m_r;
+	unsigned char m_g;
+	unsigned char m_b;
+	unsigned char m_a;
+};
+
+// Compact material description, passed by value (0x1c bytes) to sMaterialInfo::FUN_004c11e0
+// (call sites 0x4be050, 0x4ec2c0, 0x4f82c0, 0x4a8140).
+// SIZE 0x1c
+struct sMaterialParams {
+	int m_blend;                // 0x00
+	sMaterialColour m_diffuse;  // 0x04
+	sMaterialColour m_ambient;  // 0x08
+	sMaterialColour m_specular; // 0x0c
+	float m_emissive;           // 0x10 scale of the ambient colour
+	float m_power;              // 0x14
+	float m_opacity;            // 0x18
+};
+
+// Colour value (D3DCOLORVALUE layout), copied as one block.
+struct sMaterialColourValue {
+	float m_r;
+	float m_g;
+	float m_b;
+	float m_a;
+};
+
+// Material description handed to the renderer's FUN_004c0770 (create a material): a
+// D3DMATERIAL8 (0x44 bytes) followed by the opacity, the blend flag, a name and a callback. The
+// callers build it on the stack (0x58 bytes); the inline constructor clears the three fields
+// 0x4be050 clears.
+// SIZE 0x58
+struct sMaterialInfo {
+	sMaterialInfo() : m_unk0x48(0), m_unk0x54(0), m_unk0x4c(0) {}
+
 	void FUN_004c04e0(char* p_name);
+	void FUN_004c11e0(sMaterialParams p_params);
+
+	sMaterialColourValue m_diffuse;  // 0x00
+	sMaterialColourValue m_ambient;  // 0x10
+	sMaterialColourValue m_specular; // 0x20
+	sMaterialColourValue m_emissive; // 0x30
+	float m_power;                   // 0x40
+	float m_unk0x44;                 // 0x44 opacity
+	int m_unk0x48;                   // 0x48 nonzero = blended
+	char m_unk0x4c;                  // 0x4c name (8 bytes); nonzero = in the list at 0xa0
+	char m_unk0x4d[7];
+	tMaterialCallback m_unk0x54;     // 0x54 callback
+};
+
+// A material slot of the renderer (0x7d of them at cUnk0x549dfcView::m_unk0x88).
+// SIZE 0x5c
+struct sUnk0x4c06d0 : public sMaterialInfo {
+	void FUN_004fb7f0(void* p_out); // copies the material into a D3DMATERIAL8
+	void FUN_004c0510(sMaterialInfo* p_desc, unsigned char p_shared);
+	int FUN_004c05e0(sMaterialInfo* p_desc);
 	int FUN_004c0670(tMaterialCallback p_callback);
 	int FUN_004c06a0(tMaterialCallback p_callback);
 
-	char m_unk0x00[0x44];
-	float m_unk0x44; // 0x44 opacity
-	int m_unk0x48;   // 0x48 nonzero = blended
-	char m_unk0x4c;  // 0x4c name (8 bytes); nonzero = in the list at 0xa0
-	char m_unk0x4d[7];
-	tMaterialCallback m_unk0x54; // 0x54 callback
+	// Address of the first dword of the D3DMATERIAL8 part that differs from p_desc, or 0.
+	int* FUN_inline_FindDifference(sMaterialInfo* p_desc)
+	{
+		int* a = (int*) this;
+		int* end = (int*) &m_unk0x4c;
+		if (a != end) {
+			int diff = (char*) p_desc - (char*) this;
+			do {
+				if (*a != *(int*) ((char*) a + diff)) {
+					return a;
+				}
+				a++;
+			} while (a != end);
+		}
+		return 0;
+	}
+
 	char m_unk0x58;  // 0x58 in use
-	char m_unk0x59;
+	char m_unk0x59;  // 0x59 shared (may be returned for an identical description)
 	short m_unk0x5a; // 0x5a reference count
 };
 
@@ -94,16 +161,25 @@ struct sMaterialHook {
 	char m_name[8];               // 0x04
 };
 
-// Texture object listed by the renderer (vtable at 0: slot 1 = +4, slot 2 = +8, slot 4 = +0x10).
+// Texture object listed by the renderer: the base of the renderer's 800 texture slots (cTexture in
+// display.h, cTextureItem in texture.h, vtable 0x5358e4) and of the 0x20 animated sequences
+// (cTextureSequence, vtable 0x536394).
 class cTextureObject {
 public:
-	virtual void VTable0x00() = 0;
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
-	virtual void VTable0x0c() = 0;
-	virtual int VTable0x10() = 0;
-	short m_id;            // 0x04
-	unsigned char m_flags; // 0x06 bit 1: needs a call on VTable0x04 when the flag is cleared
+	virtual int VTable0x00(char* p_name) = 0;        // init (0x49a640 / 0x4c0070)
+	virtual int VTable0x04() = 0;                    // load (0x4bfd70 / 0x4c00c0)
+	virtual void VTable0x08() = 0;                   // per-frame update (- / 0x4c03c0)
+	virtual void VTable0x0c() = 0;                   // release (0x4c0050 / 0x4c0450)
+	virtual int VTable0x10() = 0;                    // animated (0 / 1)
+	virtual void VTable0x14(unsigned int p_pos) = 0; // set the position (- / 0x4c04a0)
+	virtual int VTable0x18() = 0;                    // returns 0
+
+	short m_id; // 0x04
+	union {
+		unsigned char m_flags;    // 0x06 bit 1: needs a call on VTable0x04 when the flag is cleared
+		unsigned short m_unk0x06; // 0x06 bit 0 in use, bit 1 load pending, bits 6-13 name hash
+	};
+	char m_name[0x80]; // 0x08
 };
 
 // Entry of the renderer's texture list (0x8c), 8 bytes.
@@ -144,7 +220,7 @@ public:
 	virtual void VTable0x60() = 0;
 	virtual void VTable0x64() = 0;
 	virtual void VTable0x68() = 0;
-	virtual void VTable0x6c() = 0;
+	virtual int VTable0x6c(int p_type) = 0; // texture type kept in a renderer slot
 	virtual void VTable0x70() = 0;
 	virtual void VTable0x74() = 0;
 	virtual void VTable0x78() = 0;
@@ -171,12 +247,12 @@ public:
 	virtual void VTable0xcc() = 0;
 	virtual void VTable0xd0() = 0;
 	virtual void VTable0xd4() = 0;
-	virtual void VTable0xd8() = 0;
-	virtual void VTable0xdc() = 0;
-	virtual void VTable0xe0() = 0;
-	virtual void VTable0xe4() = 0;
-	virtual void VTable0xe8() = 0;
-	virtual void VTable0xec() = 0;
+	virtual void VTable0xd8(char* p_name, const char* p_ext, sTgaImage* p_image) = 0; // write the .MIP file
+	virtual void VTable0xdc(char* p_name, sTgaImage* p_image) = 0; // write the normal map
+	virtual int VTable0xe0(int p_id, sTgaImage* p_image, int p_type, char* p_name) = 0; // upload
+	virtual void VTable0xe4(int p_id) = 0; // release a texture slot
+	virtual int VTable0xe8() = 0; // cube maps supported
+	virtual int VTable0xec(int p_id, sTgaImage* p_image, char* p_name, int p_face) = 0; // upload a cube face
 	virtual void VTable0xf0() = 0;
 	virtual void VTable0xf4() = 0;
 	virtual void VTable0xf8(void* p_a) = 0;
@@ -186,9 +262,9 @@ public:
 	virtual void VTable0x108() = 0;
 	virtual void VTable0x10c() = 0;
 	virtual void VTable0x110() = 0;
-	virtual void VTable0x114() = 0;
-	virtual void VTable0x118() = 0;
-	virtual void VTable0x11c() = 0;
+	virtual cTextureObject* VTable0x114(int p_index) = 0; // texture slot
+	virtual cTextureObject* VTable0x118(char* p_name, int p_load) = 0; // .AVI texture
+	virtual void VTable0x11c(int p_id, int p_frame) = 0;
 	virtual void VTable0x120(sUnk0x08* p_state, int p_unk) = 0;
 	virtual void VTable0x124(int p_state) = 0; // set render state
 	virtual void VTable0x128() = 0;
@@ -211,7 +287,7 @@ public:
 	virtual void VTable0x16c() = 0;
 	virtual void VTable0x170() = 0;
 	virtual void VTable0x174() = 0;
-	virtual void VTable0x178() = 0;
+	virtual int VTable0x178() = 0; // high-res textures
 	virtual void VTable0x17c() = 0;
 	virtual void VTable0x180() = 0;
 	virtual void VTable0x184() = 0;
@@ -224,7 +300,12 @@ public:
 	int FUN_004bdf00(sVec3* p_pos);
 	int FUN_004bdf30(float p_dist);
 	sUnk0x4c06d0* FUN_004c06d0(int p_id);
+	cTextureObject* FUN_004bfb50(char* p_name, int p_type, int p_index, int p_mode, int p_flags, int p_load);
+	int FUN_004be050(sMaterialParams* p_params, int p_shared); // create a material from sMaterialParams
+	int FUN_004c0770(sMaterialInfo* p_desc, int p_shared);      // create a material; returns its id
+	cTextureObject* FUN_004c09a0(char* p_name, int p_load);     // find or create an .IFL sequence
 	int FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
+	void FUN_004c1540(struct sModelResources* p_resources, int p_value); // find the six sky box faces
 	sUnk0x4c06d0* FUN_004c06f0(char* p_name);
 	void FUN_004c10d0(char* p_name, tMaterialCallback p_callback);
 	void FUN_004c1150(tMaterialCallback p_callback);
@@ -244,17 +325,23 @@ public:
 	sUnk0x4c06d0* m_unk0x88;    // 0x88 materials, 0x5c each
 	sModelTextureEntry* m_unk0x8c;   // 0x8c texture list
 	int m_unk0x90;              // 0x90 count
-	int m_unk0x94;              // 0x94
+	int m_unk0x94;              // 0x94 the 0x20 cTextureSequence (texture.h), 0x194 bytes each
 	sModelTextureEntry** m_unk0x98;  // 0x98 entries whose object has VTable0x10 nonzero
 	int m_unk0x9c;              // 0x9c count
 	sUnk0x4c06d0** m_unk0xa0;   // 0xa0
 	int m_unk0xa4;              // 0xa4 count
 	sMaterialHook* m_unk0xa8;   // 0xa8
 	int m_unk0xac;              // 0xac count
-	int m_unk0xb0;              // 0xb0
-	char m_unk0xb4[0x418];      // 0xb4
+	int m_unk0xb0;              // 0xb0 1: defer loading textures
+	cTextureObject* m_unk0xb4[0x100]; // 0xb4 last texture created per name hash
+	char m_unk0x4b4[0x18];      // 0x4b4
 	cUnk0x48* m_unk0x4cc;       // 0x4cc instance being drawn
 	int m_unk0x4d0;             // 0x4d0 detail level
+	int m_unk0x4d4;             // 0x4d4
+	int m_unk0x4d8;             // 0x4d8
+	int m_unk0x4dc;             // 0x4dc 1: sky box faces found
+	int m_unk0x4e0[6];          // 0x4e0 sky box face texture ids
+	int m_unk0x4f8;             // 0x4f8
 };
 
 // g_unk0x549dfc seen through cUnk0x549dfcView (a macro, not an inline function, so that the
