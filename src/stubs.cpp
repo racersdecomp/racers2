@@ -1157,11 +1157,6 @@ void cObjectList::FUN_004e67c0(float p_time)
 {
 }
 
-// STUB: LEGORACERS2 0x4ec2c0
-void cDisplay::FUN_004ec2c0(int p_value)
-{
-}
-
 // STUB: LEGORACERS2 0x4ee6d0
 HWND FUN_004ee6d0()
 {

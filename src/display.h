@@ -6,6 +6,9 @@
 #include "d3dbuffer.h"
 struct sMatrix33;
 struct sVec3;
+class cTerrain2;
+struct sTerrainMip;
+struct sUnk0x4c06d0;
 
 // Direct3D 8 display / renderer. One instance lives at 0x58b140 (constructed by the static
 // initialiser 0x4ab450 -> 0x4ab9e0, destroyed by 0x4ab470). The constructor first sets the
@@ -131,6 +134,16 @@ public:
 	virtual void VTable0x24();
 	virtual void VTable0x28();
 	virtual int VTable0x2c();
+	virtual int VTable0x30();
+	virtual void VTable0x34();
+	virtual void VTable0x38();
+	virtual void VTable0x3c();
+	virtual void VTable0x40();
+	virtual void VTable0x44();
+	virtual void VTable0x48();
+	virtual void VTable0x4c(int p_first);
+	virtual void VTable0x50();
+	virtual float* VTable0x54(int p_first);
 
 	void FUN_004dd8d0(sSurfaceInfo* p_out);
 
@@ -149,7 +162,7 @@ public:
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
 	virtual void VTable0x14();
-	virtual void* VTable0x18(int);
+	virtual void* VTable0x18(); // no arguments: the caller pushes SetIndices' base first
 
 	char m_unk0x04[0x0c - 0x04]; // 0x04
 	int m_unk0x0c;               // 0x0c index into g_unk0x536bac
@@ -286,7 +299,7 @@ public:
 	virtual void VTable0x030(const sMatrix33*, const sVec3*);                                         // 0x030: 0x4de080
 	virtual void VTable0x034();                                         // 0x034: 0x4de110
 	virtual void VTable0x038(const sMatrix33*, const sVec3*);                                         // 0x038: 0x4de160
-	virtual void VTable0x03c();                                         // 0x03c: 0x4bf150
+	virtual void VTable0x03c(const sVec3* p_pos, float p_range, int p_unused, const int* p_colour); // 0x03c: 0x4bf150
 	virtual void* VTable0x040();                                        // 0x040: 0x4abef0
 	virtual cVertexBuffer* FUN_004e94b0(int p_flags, int p_count, int p_texCount, int p_dynamic); // 0x044
 	virtual void FUN_004e9db0(sVertexBufferInfo* p_info);               // 0x048
@@ -294,7 +307,7 @@ public:
 	virtual void VTable0x050();                                         // 0x050: 0x4dd900
 	virtual void VTable0x054();                                         // 0x054: 0x4dd9f0
 	virtual void VTable0x058();                                         // 0x058: 0x4ddb30
-	virtual void VTable0x05c();                                         // 0x05c: 0x4ddb70
+	virtual void VTable0x05c(const float* p_in, float* p_out);            // 0x05c: 0x4ddb70
 	virtual float VTable0x060(const float* p_in, float* p_out);                                         // 0x060: 0x4ddc00
 	virtual float VTable0x064(const float* p_in, float* p_out);                                         // 0x064: 0x4ddce0
 	virtual void VTable0x068();                                         // 0x068: 0x4abf00
@@ -333,8 +346,8 @@ public:
 	virtual int VTable0x0ec(int p_id, sTextureSource* p_source, int p_mode, int); // 0x0ec: 0x4d9dc0
 	virtual void VTable0x0f0(cTexture*);                                         // 0x0f0: 0x4dfd80
 	virtual void VTable0x0f4(void*, void*);                             // 0x0f4: 0x4df260
-	virtual void VTable0x0f8();                                         // 0x0f8: 0x4ea690
-	virtual void VTable0x0fc();                                         // 0x0fc: 0x4eb9d0
+	virtual void FUN_004ea690(cTerrain2* p_terrain);                      // 0x0f8: draw the terrain tiles
+	virtual void FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, sDrawCall* p_call, int p_mode); // 0x0fc: build a mesh of the terrain under a set of points
 	virtual sD3DIndexBuffer* FUN_004e9e10(void* p_data, int p_count);  // 0x100
 	virtual void VTable0x104(int);                                         // 0x104: 0x4dc6e0
 	virtual void VTable0x108(sColour3 p_colour);                                         // 0x108: 0x4dc740
@@ -428,6 +441,7 @@ public:
 	int FUN_004dc000();
 	void FUN_004dc590(int p_value);
 	void FUN_004ec2c0(int p_value);
+	void FUN_004eb530(char** p_cursor, sTerrainMip* p_mip, int p_level, int* p_indexPos, int* p_vertexBase, int p_mode);
 
 	// Vertex / index buffer management (0x4e9400 - 0x4ea420, d3dbuffer.cpp).
 	int FUN_004e9420(int p_flags, int p_count, int p_texCount, int p_dynamic, cVertexBuffer* p_vertexBuffer);
@@ -524,11 +538,11 @@ public:
 	int m_unk0xc7ecc;                             // 0xc7ecc
 	int m_unk0xc7ed0;                             // 0xc7ed0
 	int m_unk0xc7ed4;                             // 0xc7ed4
-	char m_unk0xc7ed8[0xc7edc - 0xc7ed8];         // 0xc7ed8
+	int m_unk0xc7ed8;                             // 0xc7ed8 material id of the terrain
 	int m_numVertices;                            // 0xc7edc
 	IDirect3DVertexBuffer8* m_unk0xc7ee0;         // 0xc7ee0
 	IDirect3DVertexBuffer8* m_unk0xc7ee4;         // 0xc7ee4
-	int m_unk0xc7ee8;                             // 0xc7ee8
+	sD3DIndexBuffer* m_unk0xc7ee8;                // 0xc7ee8 index buffer of the terrain
 	int m_unk0xc7eec;                             // 0xc7eec
 	int m_unk0xc7ef0;                             // 0xc7ef0
 	int m_unk0xc7ef4;                             // 0xc7ef4

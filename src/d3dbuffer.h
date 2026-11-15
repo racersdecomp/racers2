@@ -63,12 +63,12 @@ struct sD3DIndexBufferFlags {
 class sD3DIndexBuffer {
 public:
 	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
+	virtual int VTable0x04(int p_a, int p_b, int p_c);
+	virtual void VTable0x08(int p_a, int p_b);
 	virtual void VTable0x0c();
 	virtual void FUN_004e9fa0(int p_a);
 	virtual void VTable0x14();
-	virtual void VTable0x18();
+	virtual void* VTable0x18(); // 0x4ab850: return m_buffer (no arguments, plain ret)
 
 	int FUN_004e9ef0();
 	void FUN_004e9f20();

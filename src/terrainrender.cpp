@@ -1,0 +1,1087 @@
+#include "terrainrender.h"
+
+#include "app.h"
+#include "camera.h"
+#include "checkpoint.h"
+#include "display.h"
+#include "maths.h"
+#include "model.h"
+#include "terrain2.h"
+
+// The thunk at 0x4ea530 and the 2 pi initialiser at 0x4ea540 are compiler-generated.
+
+// Raw access to the members of cTerrain2 and its tiles that terrain2.h does not name.
+#define FIELD(p_type, p_base, p_offset) (*(p_type*) ((char*) (p_base) + (p_offset)))
+#define TILE_LOD(p_tile) FIELD(signed char, p_tile, 0x11c)
+
+// One terrain vertex, 0x24 bytes.
+struct sTerrainVertex {
+	float m_x;           // 0x00
+	float m_y;           // 0x04
+	float m_z;           // 0x08
+	float m_nx;          // 0x0c
+	float m_ny;          // 0x10
+	float m_nz;          // 0x14
+	unsigned int m_diffuse; // 0x18
+	float m_u;           // 0x1c
+	float m_v;           // 0x20
+};
+
+// GLOBAL: LEGORACERS2 0x54b07c
+const unsigned int g_unk0x54b07c[16] = {0xff000000, 0xff101010, 0xff202020, 0xff303030, 0xff404040, 0xff505050,
+										0xff606060, 0xff707070, 0xff808080, 0xff909090, 0xffa0a0a0, 0xffb0b0b0,
+										0xffc0c0c0, 0xffd0d0d0, 0xffe0e0e0, 0xfff0f0f0};
+
+// GLOBAL: LEGORACERS2 0x54b0bc
+const unsigned int g_unk0x54b0bc[16] = {0xff000000, 0xff101010, 0xff202020, 0xff303030, 0xff404040, 0xff505050,
+										0xff606060, 0xff707070, 0xff808080, 0xff909090, 0xffa0a0a0, 0xffb0b0b0,
+										0xffc0c0c0, 0xffd0d0d0, 0xffe0e0e0, 0xfff0f0f0};
+
+// GLOBAL: LEGORACERS2 0x6e4518
+float g_unk0x6e4518;
+
+// GLOBAL: LEGORACERS2 0x6e451c
+float g_unk0x6e451c;
+
+// GLOBAL: LEGORACERS2 0x6e4520
+float g_unk0x6e4520;
+
+// GLOBAL: LEGORACERS2 0x6e4524
+float g_unk0x6e4524;
+
+// GLOBAL: LEGORACERS2 0x6e4528
+float g_unk0x6e4528;
+
+// GLOBAL: LEGORACERS2 0x6e452c
+float g_unk0x6e452c;
+
+// GLOBAL: LEGORACERS2 0x6e4530
+float g_unk0x6e4530;
+
+// GLOBAL: LEGORACERS2 0x6e4534
+float g_unk0x6e4534;
+
+// GLOBAL: LEGORACERS2 0x6e4538
+float g_unk0x6e4538;
+
+// GLOBAL: LEGORACERS2 0x6e453c
+float g_unk0x6e453c;
+
+// GLOBAL: LEGORACERS2 0x6e4540
+float g_unk0x6e4540;
+
+// GLOBAL: LEGORACERS2 0x6e4544
+float g_unk0x6e4544;
+
+// GLOBAL: LEGORACERS2 0x6e4548
+float g_unk0x6e4548;
+
+// GLOBAL: LEGORACERS2 0x6e454c
+float g_unk0x6e454c;
+
+// FUNCTION: LEGORACERS2 0x4ea550
+void FUN_004ea550(cTerrain2* p_terrain)
+{
+	int x = 0;
+	int tilesY = p_terrain->m_tilesY;
+	char* tile = (char*) p_terrain->m_tiles;
+	int rows = tilesY;
+	sTerrainEdgeFlags flags;
+
+	if (0 < p_terrain->m_tilesX) {
+		do {
+			int y = 0;
+
+			if (0 < rows) {
+				do {
+					int lod = TILE_LOD(tile);
+
+					if (lod != -1 && lod < p_terrain->m_unk0x1d4 - 1) {
+						int other;
+
+						flags.m_unk0x00 = 0;
+						flags.m_unk0x01 = 0;
+						flags.m_unk0x02 = 0;
+						flags.m_unk0x03 = 0;
+
+						if (0 < x) {
+							other = TILE_LOD(tile - tilesY * 0x120);
+
+							if (other != -1 && lod < other) {
+								flags.m_unk0x00 = 1;
+							}
+						}
+
+						if (x < p_terrain->m_tilesX - 1) {
+							other = TILE_LOD(tile + tilesY * 0x120);
+
+							if (other != -1 && lod < other) {
+								flags.m_unk0x02 = 1;
+							}
+						}
+
+						if (0 < y) {
+							other = TILE_LOD(tile - 0x120);
+
+							if (other != -1 && lod < other) {
+								flags.m_unk0x01 = 1;
+							}
+						}
+
+						if (y < rows - 1) {
+							other = TILE_LOD(tile + 0x120);
+
+							if (other != -1 && lod < other) {
+								flags.m_unk0x03 = 1;
+							}
+						}
+
+						((sTerrainMip*) (tile + 0x90 + lod * 0x20))->FUN_004cb340(&flags);
+					}
+
+					rows = p_terrain->m_tilesY;
+					y++;
+					tile += 0x120;
+				} while (y < rows);
+			}
+
+			x++;
+		} while (x < p_terrain->m_tilesX);
+	}
+}
+
+// Binds the Direct3D texture of the cDisplay texture slot p_index to stage 0, unless it is already bound.
+inline void FUN_inline_BindTexture(cDisplay* p_display, int p_index)
+{
+	if ((int) p_display->m_stageTextures[0] != p_index) {
+		p_display->m_stageTextures[0] = (IDirect3DBaseTexture8*) p_index;
+		p_display->m_device->SetTexture(0, p_display->m_textures[p_index].m_d3dTextures[1]);
+	}
+}
+
+// Draws the visible tiles of the terrain: chooses a level of detail for each tile, then batches the tiles
+// that share a texture layer into the vertex and index buffers and draws them once per layer.
+// FUNCTION: LEGORACERS2 0x4ea690
+void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
+{
+	sFloat4 saved = *(sFloat4*) m_unk0x24578;
+	int lightColour[4];
+	float colour[4];
+	int layerIds[16];
+	char* batch[32];
+	float distance[3];
+	float material[4];
+	int i;
+
+	lightColour[0] = -1;
+	lightColour[1] = 0;
+	lightColour[2] = 0;
+	lightColour[3] = 0;
+	colour[3] = 1.0f;
+	colour[0] = (float) FIELD(unsigned char, p_terrain, 0x4a60) * 0.003921569f;
+	colour[1] = (float) FIELD(unsigned char, p_terrain, 0x4a61) * 0.003921569f;
+	colour[2] = (float) FIELD(unsigned char, p_terrain, 0x4a62) * 0.003921569f;
+
+	sVec3* pos = p_terrain->cObject::m_unk0x54->VTable0x14();
+	sMatrix33* rot = p_terrain->cObject::m_unk0x54->VTable0x18();
+	VTable0x030(rot, pos);
+	VTable0x068();
+	FUN_004dd0b0(m_unk0xc7ed8);
+	FUN_004dfec0(colour);
+	VTable0x098(1);
+	SetRenderState((D3DRENDERSTATETYPE) 0x93, 1);
+	SetRenderState((D3DRENDERSTATETYPE) 0x91, 1);
+	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 1);
+	FUN_004e0d40((int) m_unk0xc7ee0, 0x24, 0x152);
+
+	m_device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ee8->VTable0x18(), 0);
+	FUN_004e1e60(-1);
+
+	for (i = 0; i < 8; i++) {
+		SetTextureStageState(i, (D3DTEXTURESTAGESTATETYPE) 0xd, 1);
+		SetTextureStageState(i, (D3DTEXTURESTAGESTATETYPE) 0xe, 1);
+	}
+
+	cUnk0x54* camera = (cUnk0x54*) ((char*) g_unk0x679ef0 + 0x58);
+	VTable0x03c(camera->VTable0x14(), 1000.0f, 0, lightColour);
+
+	if (IsHardwareTnL() == 0) {
+		float intensity = FUN_004bf860();
+
+		material[0] = 1.0f;
+		material[1] = 1.0f;
+		material[2] = 1.0f;
+		material[3] = 1.0f;
+		sUnk0x4c06d0* mat = ((cUnk0x549dfcView*) this)->FUN_004c06d0(m_unk0xc7ed8);
+
+		if (1.0f < intensity) {
+			material[0] = intensity;
+			material[1] = intensity;
+			material[2] = intensity;
+			material[3] = intensity;
+		}
+
+		float* diffuse = (float*) ((char*) mat + 0x10);
+		diffuse[0] = material[0];
+		diffuse[1] = material[1];
+		diffuse[2] = material[2];
+		diffuse[3] = material[3];
+	}
+
+	g_unk0x6e4520 = p_terrain->m_scaleZ;
+	g_unk0x6e451c = p_terrain->m_scaleY;
+	g_unk0x6e4518 = p_terrain->m_scaleX;
+	g_unk0x6e4524 = 0;
+	g_unk0x6e4530 = 0;
+	g_unk0x6e4534 = 0;
+	g_unk0x6e4528 = (FIELD(float, p_terrain, 0x4a00) - FIELD(float, p_terrain, 0x49f8)) * (1.0f / (float) (FIELD(int, p_terrain, 0x1c8) - 1));
+	g_unk0x6e4538 = 0.007874016f;
+	g_unk0x6e453c = 0.007874016f;
+	g_unk0x6e4540 = 0.007874016f;
+	g_unk0x6e4544 = 0;
+	g_unk0x6e452c = (FIELD(float, p_terrain, 0x4a04) - FIELD(float, p_terrain, 0x49fc)) * (1.0f / (float) (FIELD(int, p_terrain, 0x1cc) - 1));
+
+	int visible = 0;
+	int lodBias = 0;
+	char* tile = (char*) p_terrain->m_tiles;
+	int indexLimit = m_unk0xc7ee8->m_count;
+	sTerrainVisibility* grid = (sTerrainVisibility*) p_terrain->m_unk0x4a84;
+	int maxLod = p_terrain->m_unk0x1d4 - 1;
+	float depthBias = m_matrices[5].m_m[14] - p_terrain->m_unk0x1ec;
+	float* thresholds = (float*) ((char*) p_terrain + 0x1d8 + maxLod * 4);
+	char* cursor = tile;
+	int tileIndex;
+
+	p_terrain->FUN_004cb530();
+
+	if (m_unk0x4d0 < 4) {
+		maxLod--;
+		thresholds--;
+		indexLimit = indexLimit >> 3;
+		lodBias = 1;
+	}
+
+	tileIndex = 0;
+	if (0 < p_terrain->m_tileCount) {
+		do {
+			float depth = ((float*) cursor)[2] * m_matrices[5].m_m[10] + ((float*) cursor)[1] * m_matrices[5].m_m[6] +
+						  ((float*) cursor)[0] * m_matrices[5].m_m[2] + depthBias;
+
+			if (((*(unsigned int*) &depth & 0x80000000) == 0) &&
+				(grid->FUN_004d42e0(tileIndex >> (grid->m_log2Height & 0x1f), grid->m_unk0xec & tileIndex) & 7) == 0) {
+				int lod = maxLod;
+				float* threshold = thresholds;
+
+				VTable0x05c((float*) cursor, distance);
+				float distSq = distance[0] * distance[0] + distance[2] * distance[2] + distance[1] * distance[1];
+
+				while (distSq < *threshold) {
+					lod--;
+					threshold--;
+
+					if (lod < 1) {
+						break;
+					}
+				}
+
+				signed char maxLevel = FIELD(signed char, cursor, 0x11e) >> 1;
+				signed char level = (signed char) (lodBias + lod);
+
+				if (maxLevel <= level) {
+					level = maxLevel;
+				}
+
+				TILE_LOD(cursor) = level;
+				visible++;
+			}
+			else {
+				TILE_LOD(cursor) = -1;
+			}
+
+			tileIndex++;
+			cursor += 0x120;
+		} while (tileIndex < p_terrain->m_tileCount);
+
+		if (0 < visible) {
+			FUN_004ea550(p_terrain);
+
+			int tileCount = p_terrain->m_tileCount;
+			int halfWidth = p_terrain->m_width >> 1;
+			int maxVertices = m_numVertices - 0x121;
+			char** order = (char**) p_terrain->m_unk0x4a7c;
+			int halfHeight = p_terrain->m_height >> 1;
+			int count = 0;
+			int vertexBase = 0;
+			int indexPos = 0;
+			int vertexCount = 0;
+			int mode = -1;
+			char* current = 0;
+			int n;
+
+			if (0 < p_terrain->m_unk0x134) {
+				for (n = 0; n < p_terrain->m_unk0x134; n++) {
+					layerIds[n] = p_terrain->m_layerIds[n];
+				}
+			}
+
+			i = 0;
+			if (-1 < tileCount) {
+				do {
+					if (i < tileCount) {
+						current = *order;
+
+						if (TILE_LOD(current) < 0) {
+							mode = mode & ((signed char) (FIELD(char, current, 0x11e) << 7) >> 7);
+							goto next;
+						}
+
+						if (mode == -1) {
+							mode = (signed char) (FIELD(char, current, 0x11e) << 7) >> 7;
+						}
+
+						if (mode == 0 || count == 0x20 || maxVertices < vertexCount) {
+							goto flush;
+						}
+
+						goto add;
+					}
+
+				flush:
+					if (0 < count) {
+						int layerCount = FIELD(signed char, batch[0], 0x11f);
+						char** batchEnd = batch + count;
+						char** it;
+
+						if (m_unk0xc7ee8->VTable0x04(0, indexLimit, 1) == 1) {
+							FUN_inline_BindTexture(this, m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118)]]);
+							int bytes = vertexCount * 0x24;
+							char* data;
+
+							if (m_unk0xc7ee0->Lock(0, bytes, (BYTE**) &data, 0x2800) == 0) {
+								char* write = data;
+
+								for (it = batch; it < batchEnd; it++) {
+									char* t = *it;
+
+									g_unk0x6e4548 = (float) (FIELD(short, t, 0xc) - halfWidth);
+									g_unk0x6e454c = (float) (FIELD(short, t, 0xe) - halfHeight);
+									FUN_004eb530(&write, (sTerrainMip*) (t + TILE_LOD(t) * 0x20 + 0x90), TILE_LOD(t), &indexPos, &vertexBase,
+												 FIELD(signed char, t, 0x11e) >> 1);
+								}
+
+								m_unk0xc7ee0->Unlock();
+							}
+
+							m_unk0xc7ee8->VTable0x08(1, 1);
+							int primitives = indexPos - 3;
+
+							if (0 < primitives) {
+								int k;
+
+								if (IsHardwareTnL() == 1) {
+									SetRenderState((D3DRENDERSTATETYPE) 0x1b, 0);
+									m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
+									SetRenderState((D3DRENDERSTATETYPE) 0x1b, 1);
+
+									for (k = 1; k < layerCount; k++) {
+										FUN_inline_BindTexture(this, m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118 + k)]]);
+
+										if (m_unk0xc7ee0->Lock(0, bytes, (BYTE**) &data, 0x800) == 0) {
+											char* write = data;
+
+											for (it = batch; it < batchEnd; it++) {
+												sTerrainMip* mip = (sTerrainMip*) (*it + TILE_LOD(*it) * 0x20 + 0x90);
+												sTerrainPoint* point = mip->m_data;
+												char* end = write + mip->m_height * mip->m_width * 0x24;
+
+												while (write < end) {
+													((sTerrainVertex*) write)->m_diffuse = g_unk0x54b07c[(point->m_nibbles >> (k * 4)) & 0xf];
+													write += 0x24;
+													point++;
+												}
+											}
+
+											m_unk0xc7ee0->Unlock();
+											m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
+										}
+									}
+								}
+								else {
+									m_device->ProcessVertices(0, 0, vertexBase, (IDirect3DVertexBuffer8*) m_unk0xc7ee4, 0);
+									FUN_004e0d40((int) m_unk0xc7ee4, 0x1c, 0x144);
+									SetRenderState((D3DRENDERSTATETYPE) 0x14, 1);
+									m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
+									SetRenderState((D3DRENDERSTATETYPE) 0x14, 2);
+
+									int bytes2 = vertexCount * 0x1c;
+
+									for (k = 1; k < layerCount; k++) {
+										FUN_inline_BindTexture(this, m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118 + k)]]);
+
+										if (m_unk0xc7ee4->Lock(0, bytes2, (BYTE**) &data, 0x800) == 0) {
+											char* write = data;
+
+											for (it = batch; it < batchEnd; it++) {
+												sTerrainMip* mip = (sTerrainMip*) (*it + TILE_LOD(*it) * 0x20 + 0x90);
+												sTerrainPoint* point = mip->m_data;
+												char* end = write + mip->m_height * mip->m_width * 0x1c;
+
+												while (write < end) {
+													FIELD(char, write, 0x13) = (char) ((point->m_nibbles >> (k * 4)) << 4);
+													write += 0x1c;
+													point++;
+												}
+											}
+
+											m_unk0xc7ee4->Unlock();
+											m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
+										}
+									}
+
+									FUN_004e0d40((int) m_unk0xc7ee0, 0x24, 0x152);
+								}
+
+								if (FUN_0049a760()->VTable0x30() != 0) {
+									SetRenderState((D3DRENDERSTATETYPE) 8, 2);
+									sColour4 wire = {0xff, 0xff, 0x00, 0xff};
+									VTable0x0c0(wire);
+									FUN_004dd0b0(m_unk0xc7ed8);
+									SetRenderState((D3DRENDERSTATETYPE) 0x1b, 0);
+									FUN_inline_BindTexture(this, m_unk0x22cd8);
+									VTable0x09c(2);
+									m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
+									VTable0x09c(0);
+									VTable0x0c4();
+									FUN_004dd0b0(m_unk0xc7ed8);
+									SetRenderState((D3DRENDERSTATETYPE) 0x8d, 1);
+									VTable0x098(1);
+									SetRenderState((D3DRENDERSTATETYPE) 8, m_fillMode);
+								}
+							}
+						}
+
+						count = 0;
+						vertexCount = 0;
+						indexPos = 0;
+						vertexBase = 0;
+					}
+
+					mode = -1;
+
+				add:
+					batch[count] = current;
+					count++;
+					vertexCount += ((sTerrainMip*) (current + TILE_LOD(current) * 0x20 + 0x90))->m_height *
+								   ((sTerrainMip*) (current + TILE_LOD(current) * 0x20 + 0x90))->m_width;
+
+				next:
+					i++;
+					order++;
+				} while (i <= tileCount);
+			}
+		}
+	}
+
+	VTable0x0c8(0);
+	SetRenderState((D3DRENDERSTATETYPE) 0x93, 0);
+	SetRenderState((D3DRENDERSTATETYPE) 0x91, 0);
+	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
+	FUN_004dfec0((float*) &saved);
+}
+
+// Writes the vertices and the triangle strip indices of one terrain tile (level p_level) at the write
+// cursors; p_mode is the tile's flag byte shifted right once (7 = regular grid strip).
+// FUNCTION: LEGORACERS2 0x4eb530
+void cDisplay::FUN_004eb530(char** p_cursor, sTerrainMip* p_mip, int p_level, int* p_indexPos, int* p_vertexBase, int p_mode)
+{
+	int width = p_mip->m_width;
+	int height = p_mip->m_height;
+	int count = height * width;
+	int lastRow = height - 1;
+	sTerrainPoint* point = p_mip->m_data;
+	unsigned int base = (unsigned short) *p_vertexBase;
+	int next = width + base;
+	int rows = height << (p_level & 0x1f);
+	unsigned short* indices = (unsigned short*) ((char*) m_unk0xc7ee8->m_data + *p_indexPos * 2);
+	int step = 1 << (p_level & 0x1f);
+	int cols = width << (p_level & 0x1f);
+	int row;
+	int col;
+
+	if (IsHardwareTnL() == 1) {
+		for (row = 0; row < rows; row += step) {
+			float z = ((float) row + g_unk0x6e454c) * g_unk0x6e4520;
+			float v = (float) row * g_unk0x6e452c;
+
+			for (col = 0; col < cols; col += step) {
+				sTerrainVertex* vertex = (sTerrainVertex*) *p_cursor;
+
+				vertex->m_u = (float) col * g_unk0x6e4528;
+				vertex->m_x = ((float) col + g_unk0x6e4548) * g_unk0x6e4520;
+				vertex->m_y = (float) (short) point->m_height * g_unk0x6e451c;
+				vertex->m_nx = (float) point->m_unk0x02 * g_unk0x6e4538;
+				vertex->m_ny = (float) point->m_unk0x03 * g_unk0x6e453c;
+				vertex->m_nz = (float) point->m_unk0x04 * g_unk0x6e4540;
+				vertex->m_diffuse = g_unk0x54b0bc[point->m_nibbles & 0xf];
+				vertex->m_z = z;
+				vertex->m_v = v;
+				point++;
+				*p_cursor += 0x24;
+			}
+		}
+	}
+	else {
+		for (row = 0; row < rows; row += step) {
+			float z = ((float) row + g_unk0x6e454c) * g_unk0x6e4520;
+			float v = (float) row * g_unk0x6e452c;
+
+			for (col = 0; col < cols; col += step) {
+				sTerrainVertex* vertex = (sTerrainVertex*) *p_cursor;
+
+				vertex->m_u = (float) col * g_unk0x6e4528;
+				vertex->m_x = ((float) col + g_unk0x6e4548) * g_unk0x6e4520;
+				vertex->m_y = (float) (short) point->m_height * g_unk0x6e451c;
+				vertex->m_nx = (float) point->m_unk0x02 * g_unk0x6e4538;
+				vertex->m_ny = (float) point->m_unk0x03 * g_unk0x6e453c;
+				vertex->m_nz = (float) point->m_unk0x04 * g_unk0x6e4540;
+				vertex->m_diffuse = ((unsigned int) point->m_nibbles << 0x1c) | 0xffffff;
+				vertex->m_z = z;
+				vertex->m_v = v;
+				point++;
+				*p_cursor += 0x24;
+			}
+		}
+	}
+
+	int prefix;
+
+	if (*p_indexPos == 0) {
+		prefix = 0;
+	}
+	else {
+		prefix = 2;
+		indices[0] = indices[-1];
+		indices[1] = (unsigned short) base;
+		indices += 2;
+	}
+
+	if (p_mode == 7) {
+		unsigned int a = (unsigned short) base;
+		unsigned int pairs = (unsigned int) lastRow >> 1;
+		unsigned int b = (unsigned short) next;
+		int n;
+
+		do {
+			n = width;
+
+			do {
+				*(unsigned int*) indices = a;
+				*(unsigned int*) (indices + 1) = b;
+				a++;
+				n--;
+				b++;
+				indices += 2;
+			} while (n != 0);
+
+			b--;
+			*(unsigned int*) indices = b;
+			indices += 1;
+			a = b;
+			b += width;
+			n = width;
+
+			do {
+				*(unsigned int*) indices = a;
+				*(unsigned int*) (indices + 1) = b;
+				a--;
+				b--;
+				n--;
+				indices += 2;
+			} while (n != 0);
+
+			b++;
+			*(unsigned int*) indices = b;
+			indices += 1;
+			a = b;
+			b += width;
+			pairs--;
+		} while (pairs != 0);
+
+		*p_indexPos += prefix + (width * 2 + 1) * lastRow;
+	}
+	else {
+		unsigned short* limit;
+		unsigned short* cur = indices;
+		unsigned int a = base;
+		unsigned int b = next;
+
+		if (prefix == 0) {
+			limit = indices;
+		}
+		else {
+			limit = indices - 1;
+		}
+
+		sTerrainPoint* cell = p_mip->m_data + width + 1;
+		unsigned int prev = (cell->m_flags >> 7) & 1;
+
+		if (0 < lastRow) {
+			int rowsLeft = lastRow;
+
+			do {
+				if (0 < width - 1) {
+					int n = width - 1;
+
+					do {
+						unsigned int flag = (cell->m_flags >> 7) & 1;
+
+						if (prev == flag) {
+							if (prev != 0) {
+								goto step;
+							}
+						}
+						else {
+							prev = flag;
+
+							if (flag != 0) {
+								*cur++ = (unsigned short) a;
+								*cur++ = (unsigned short) b;
+								goto step;
+							}
+
+							if (limit < cur) {
+								*cur = cur[-1];
+								cur++;
+								*cur++ = (unsigned short) a;
+								*cur++ = (unsigned short) a;
+								*cur++ = (unsigned short) a;
+							}
+						}
+
+						*cur++ = (unsigned short) a;
+						*cur++ = (unsigned short) b;
+
+					step:
+						cell++;
+						a++;
+						b++;
+						n--;
+					} while (n != 0);
+				}
+
+				if (prev == 0) {
+					*cur++ = (unsigned short) a;
+					*cur++ = (unsigned short) b;
+				}
+
+				cell++;
+				a++;
+				b++;
+				rowsLeft--;
+				prev = 1;
+			} while (rowsLeft != 0);
+		}
+
+		// Counted from after the 2-index join prefix (the original keeps that pointer, not the entry one).
+		int emitted = cur - indices;
+
+		if (0 < emitted) {
+			*cur = cur[-1];
+			cur++;
+			*cur = cur[-1];
+			*p_indexPos += prefix + emitted + 2;
+			*p_vertexBase += count;
+			return;
+		}
+
+		*p_indexPos += 0;
+	}
+
+	*p_vertexBase += count;
+}
+
+// Builds a triangle list of the terrain cells under the bounding box of p_count points into the vertex
+// and index buffers of p_call, and returns in p_out the point of the terrain below the box's centre.
+// FUNCTION: LEGORACERS2 0x4eb9d0
+void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, sDrawCall* p_call, int p_mode)
+{
+	int vertexCount = 0;
+	int halfWidth = p_terrain->m_width >> 1;
+	int halfHeight = p_terrain->m_height >> 1;
+	float minX = 2147483648.0f;
+	float minY = 2147483648.0f;
+	float minZ = 2147483648.0f;
+	float maxX = -2147483648.0f;
+	float maxY = -2147483648.0f;
+	float maxZ = -2147483648.0f;
+	float scaleX = p_terrain->m_scaleX;
+	float scaleY = p_terrain->m_scaleY;
+	float scaleZ = p_terrain->m_scaleZ;
+	cRenderSource* source = p_call->m_source;
+	char* indexObject = (char*) p_call->m_indices;
+	int capacity = source->VTable0x30();
+	int stride = source->VTable0x2c();
+
+	p_call->m_unk0x00 = 0;
+	p_call->m_unk0x02 = 0;
+
+	unsigned short* indices = FIELD(unsigned short*, indexObject, 0x10);
+	char* origin = (char*) p_terrain->FUN_004ca850(0, 0);
+	float invX = 1.0f / (FIELD(float, origin, 0x30) - FIELD(float, origin, 0x10));
+	float invZ = 1.0f / (FIELD(float, origin, 0x58) - FIELD(float, origin, 0x18));
+	float lift;
+	int i;
+
+	if (0 < p_count) {
+		for (i = p_count; i != 0; i--) {
+			sVec3Sub v;
+
+			v.m_x = p_points[0];
+			v.m_y = p_points[1];
+			v.m_z = p_points[2];
+
+			if (FIELD(int, p_terrain, 0x174) == 1) {
+				sVec3* pos = p_terrain->cObject::m_unk0x54->VTable0x14();
+
+				v.m_x = v.m_x - pos->m_x;
+				v.m_y = v.m_y - pos->m_y;
+				v.m_z = v.m_z - pos->m_z;
+				v.FUN_004a4e00(FIELD(sMatrix33, p_terrain, 0x190));
+			}
+
+			v.FUN_0043d230(FIELD(sVec3, p_terrain, 0x178));
+
+			if (v.m_x < minX) {
+				minX = v.m_x;
+			}
+
+			if (v.m_y < minY) {
+				minY = v.m_y;
+			}
+
+			if (v.m_z < minZ) {
+				minZ = v.m_z;
+			}
+
+			if (maxX < v.m_x) {
+				maxX = v.m_x;
+			}
+
+			if (maxY < v.m_y) {
+				maxY = v.m_y;
+			}
+
+			if (maxZ < v.m_z) {
+				maxZ = v.m_z;
+			}
+
+			p_points += 3;
+		}
+	}
+
+	float tileScaleX = FIELD(float, p_terrain, 0x1b4);
+	float tileScaleZ = FIELD(float, p_terrain, 0x1b8);
+	int tilesX = p_terrain->m_tilesX;
+	int tilesY = p_terrain->m_tilesY;
+	bool lowInside = true;
+	int x0 = FUN_inline_FloatToInt(minX * tileScaleX - 0.5f);
+	int z0 = FUN_inline_FloatToInt(minZ * tileScaleZ - 0.5f);
+	int x1 = 0;
+
+	if (x0 < 0) {
+		x0 = 0;
+		lowInside = false;
+	}
+	else if (tilesX <= x0) {
+		x0 = tilesX - 1;
+		lowInside = false;
+	}
+
+	if (z0 < 0) {
+		z0 = 0;
+		lowInside = false;
+	}
+	else if (tilesY <= z0) {
+		z0 = tilesY - 1;
+		lowInside = false;
+	}
+
+	bool highInside = true;
+	int ix1 = FUN_inline_FloatToInt(maxX * tileScaleX - 0.5f);
+	float fz1 = maxZ * tileScaleZ - 0.5f;
+	int z1 = FUN_inline_FloatToInt(fz1);
+
+	// The original keeps the 0.01 height lift in the stack slot of this temporary and only stores
+	// 0.01 there once a tile is processed; when no tile is (all hidden), the centre point is lifted by fz1.
+	lift = fz1;
+
+	if (ix1 < 0) {
+		highInside = false;
+	}
+	else {
+		x1 = ix1;
+
+		if (tilesX <= ix1) {
+			x1 = tilesX - 1;
+			highInside = false;
+		}
+	}
+
+	if (z1 < 0) {
+		z1 = 0;
+		highInside = false;
+	}
+	else if (tilesY <= z1) {
+		z1 = tilesY - 1;
+		highInside = false;
+	}
+
+	if (highInside || lowInside) {
+		float centreX = (maxX + minX) * 0.5f;
+		float centreZ = (minZ + maxZ) * 0.5f;
+		float offsetX = FIELD(float, p_terrain, 0x184);
+		float offsetZ = FIELD(float, p_terrain, 0x18c);
+		unsigned short* out = indices;
+		int tz;
+		int tx;
+
+		for (tz = z0; tz <= z1; tz++) {
+			for (tx = x0; tx <= x1; tx++) {
+				char* tile = (char*) p_terrain->FUN_004ca850(tx, tz);
+				int level;
+
+				if (p_mode == 1) {
+					level = 0;
+				}
+				else {
+					level = TILE_LOD(tile);
+
+					if (level < 0) {
+						continue;
+					}
+				}
+
+				sTerrainMip* mip = (sTerrainMip*) (tile + level * 0x20 + 0x90);
+				int lastX = mip->m_width - 1;
+				int lastZ = mip->m_height - 1;
+				int cx0 = FUN_inline_FloatToInt(((minX - offsetX) - FIELD(float, tile, 0x10)) * invX * (float) lastX - 0.5f);
+				int cz0 = FUN_inline_FloatToInt(((minZ - offsetZ) - FIELD(float, tile, 0x18)) * invZ * (float) lastZ - 0.5f);
+				int cx1 = FUN_inline_FloatToInt(((maxX - offsetX) - FIELD(float, tile, 0x10)) * invX * (float) lastX + 0.5f);
+				int cz1 = FUN_inline_FloatToInt(((maxZ - offsetZ) - FIELD(float, tile, 0x18)) * invZ * (float) lastZ + 0.5f);
+				short originX = FIELD(short, tile, 0xc);
+				short originY = FIELD(short, tile, 0xe);
+
+				lift = 0.01f;
+
+				if (cx0 < 0) {
+					cx0 = 0;
+				}
+
+				if (cz0 < 0) {
+					cz0 = 0;
+				}
+
+				if (lastX < cx1) {
+					cx1 = lastX;
+				}
+
+				if (lastZ < cz1) {
+					cz1 = lastZ;
+				}
+
+				int dx = cx1 - cx0;
+				int needed = ((cz1 - cz0) + 1) * (dx + 1) + vertexCount;
+
+				if (needed <= capacity) {
+					float* vertex = source->VTable0x54(vertexCount);
+					int z;
+
+					source->VTable0x4c(vertexCount);
+
+					for (z = cz0; z <= cz1; z++) {
+						sTerrainPoint* point = mip->m_data + (mip->m_width * z + cx0);
+						int xx = cx0 << (level & 0x1f);
+
+						do {
+							vertex[1] = (float) (short) point->m_height * scaleY + lift;
+							vertex[0] = ((float) xx + (float) (originX - halfWidth)) * scaleX;
+							vertex[2] = ((float) (int) (z << (level & 0x1f)) + (float) (originY - halfHeight)) * scaleZ;
+							xx += 1 << (level & 0x1f);
+							vertex = (float*) ((char*) vertex + stride);
+							point++;
+						} while (xx <= cx1 << (level & 0x1f));
+					}
+
+					z = cz0;
+
+					if ((FIELD(unsigned char, tile, 0x11e) & 0xfe) == 0xe) {
+						for (; z < cz1; z++) {
+							int a = (z - cz0) * (dx + 1) + vertexCount;
+							int b = dx + 1 + a;
+
+							if ((z & 1) == 0) {
+								if (cx0 < cx1) {
+									int n = dx;
+
+									do {
+										*out = (short) a;
+										a++;
+										out[1] = (short) b;
+										out[2] = (short) a;
+										out[3] = (short) b;
+										b++;
+										out[4] = (short) b;
+										out[5] = (short) a;
+										out += 6;
+										n--;
+									} while (n != 0);
+								}
+							}
+							else if (cx0 < cx1) {
+								int n = dx;
+
+								do {
+									*out = (short) a;
+									out[1] = (short) b;
+									b++;
+									out[2] = (short) b;
+									out[3] = (short) a;
+									a++;
+									out[4] = (short) b;
+									out[5] = (short) a;
+									out += 6;
+									n--;
+								} while (n != 0);
+							}
+						}
+					}
+					else {
+						while (z < cz1) {
+							int a = (z - cz0) * (dx + 1) + vertexCount;
+							int b = dx + 1 + a;
+
+							z++;
+
+							if (cx0 < cx1) {
+								unsigned char* flags = (unsigned char*) ((char*) mip->m_data + (mip->m_width * z + cx0) * 8 + 0xd);
+								int a1 = a;
+								int n = dx;
+
+								do {
+									a1++;
+
+									if ((*flags & 0x80) == 0) {
+										short bs;
+
+										*out = (short) a;
+										bs = (short) b;
+										out[1] = bs;
+										out[2] = (short) a1;
+										out[3] = bs;
+										out[4] = bs + 1;
+										out[5] = (short) a1;
+										out += 6;
+									}
+
+									a++;
+									b++;
+									flags += 8;
+									n--;
+								} while (n != 0);
+							}
+						}
+					}
+
+					vertexCount = needed;
+				}
+			}
+		}
+
+		p_call->m_unk0x00 = (unsigned short) (((int) ((char*) out - (char*) indices) >> 1) / 3);
+		p_call->m_unk0x02 = (unsigned short) vertexCount;
+
+		int cx = FUN_inline_FloatToInt(((centreX * tileScaleX) - 0.5f));
+		int cz = FUN_inline_FloatToInt(((centreZ * tileScaleZ) - 0.5f));
+
+		if (cx < 0) {
+			cx = 0;
+		}
+		else if (tilesX <= cx) {
+			cx = tilesX - 1;
+		}
+
+		if (cz < 0) {
+			cz = 0;
+		}
+		else if (tilesY <= cz) {
+			cz = tilesY - 1;
+		}
+
+		char* tile = (char*) p_terrain->FUN_004ca850(cx, cz);
+		int lastX = FIELD(short, tile, 0x94) - 1;
+		int lastZ = FIELD(short, tile, 0x96) - 1;
+		int px = FUN_inline_FloatToInt(((centreX - offsetX) - FIELD(float, tile, 0x10)) * invX * (float) lastX);
+		int pz = FUN_inline_FloatToInt(((centreZ - offsetZ) - FIELD(float, tile, 0x18)) * invZ * (float) lastZ);
+		short originX = FIELD(short, tile, 0xc);
+		short originY = FIELD(short, tile, 0xe);
+
+		if (px < 0) {
+			px = 0;
+		}
+
+		if (pz < 0) {
+			pz = 0;
+		}
+
+		if (lastX < px) {
+			px = lastX;
+		}
+
+		if (lastZ < pz) {
+			pz = lastZ;
+		}
+
+		p_out[1] = (float) (short) FIELD(sTerrainPoint*, tile, 0x90)[FIELD(short, tile, 0x94) * pz + px].m_height * scaleY + lift;
+		p_out[0] = ((float) px + (float) (originX - halfWidth)) * scaleX;
+		p_out[2] = ((float) pz + (float) (originY - halfHeight)) * scaleZ;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ec2c0
+void cDisplay::FUN_004ec2c0(int p_value)
+{
+	if (p_value != 1) {
+		m_unk0xc7ee8->FUN_004e9fa0(0);
+		m_unk0xc7ee8->VTable0x00();
+		return;
+	}
+
+	sUnk0x4c06d0 material;
+	sMaterialParams params;
+
+	FIELD(int, &material, 0x48) = 0;
+	FIELD(int, &material, 0x54) = 0;
+	FIELD(char, &material, 0x4c) = 0;
+	p_value = 0;
+	unsigned char black = FUN_inline_FloatToInt(*(float*) &p_value);
+	params.m_colour1[0] = black;
+	params.m_colour1[1] = black;
+	params.m_colour1[2] = black;
+	params.m_colour1[3] = black;
+	params.m_unk0x08 = -1;
+	params.m_unk0x10 = 0;
+	params.m_unk0x14 = 0;
+	p_value = 0;
+	black = FUN_inline_FloatToInt(*(float*) &p_value);
+	params.m_colour2[0] = black;
+	params.m_colour2[1] = black;
+	params.m_colour2[2] = black;
+	params.m_colour2[3] = black;
+	params.m_unk0x18 = 0;
+	params.m_type = 4 - (IsHardwareTnL() != 1);
+	material.FUN_004c11e0(params);
+	m_unk0xc7ed8 = ((cUnk0x549dfcView*) this)->FUN_004c0770(&material, 0);
+	m_numVertices = 0x2420;
+	m_unk0xc7ee8 = FUN_004e9e10((void*) 1, 0x4a60);
+	m_unk0xc7ee8->FUN_004e9fa0(1);
+}
