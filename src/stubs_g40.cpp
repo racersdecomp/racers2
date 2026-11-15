@@ -80,3 +80,6 @@ void cUnk0x554488::FUN_004342a0(void* p_owner)
 void cHudManager::FUN_0042d270()
 {
 }
+
+// GLOBAL: LEGORACERS2 0x5544c4
+sHudFonts* g_unk0x5544c4;

@@ -54,7 +54,8 @@ struct sHudRacer {
 	int m_key;            // 0x00 matches cObject +0x1e8 of the car
 	char m_unk0x04[0x28]; // 0x04
 	int m_unk0x2c;        // 0x2c
-	char m_unk0x30[0x0c]; // 0x30
+	char m_unk0x30[0x08]; // 0x30
+	unsigned int m_flags; // 0x38
 	int m_unk0x3c;        // 0x3c finishing place
 	sHudStats* m_unk0x40; // 0x40
 };
@@ -105,7 +106,7 @@ struct sHudTimeText {
 // 0x18-byte record returned by the table at +0x244 of the global 0x53e3bc (0x40afc0).
 // SIZE 0x18
 struct sHudRecord {
-	char m_unk0x00[0x14]; // 0x00
+	wchar_t m_name[0x0a]; // 0x00 (a text)
 	float m_unk0x14;      // 0x14
 };
 
@@ -150,6 +151,13 @@ inline float FUN_inline_Float(float p_f)
 	return p_f;
 }
 
+// The font table global at 0x5544c4 (only the font at +0x0c is used here).
+struct sHudFonts {
+	char m_unk0x00[0x0c]; // 0x00
+	sFont* m_unk0x0c;     // 0x0c
+};
+extern sHudFonts* g_unk0x5544c4;
+
 // The car object as far as the HUD uses it: slot 0x54 returns a float.
 class cHudCar : public cObject {
 public:
@@ -158,7 +166,9 @@ public:
 
 	char m_unk0x58[0xa8 - 0x58]; // 0x58
 	cCamera* m_unk0xa8;          // 0xa8
-	char m_unk0xac[0x190 - 0xac]; // 0xac
+	char m_unk0xac[0x120 - 0xac]; // 0xac
+	sHudRacer* m_unk0x120;       // 0x120
+	char m_unk0x124[0x190 - 0x124]; // 0x124
 	float m_unk0x190;            // 0x190
 	char m_unk0x194[0x1e8 - 0x194]; // 0x194
 	int m_unk0x1e8;              // 0x1e8

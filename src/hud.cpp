@@ -64,6 +64,9 @@ const float g_unk0x530758 = 1.0f;
 // GLOBAL: LEGORACERS2 0x56bc78
 float g_unk0x56bc78 = 1.0f / g_unk0x530758;
 
+// GLOBAL: LEGORACERS2 0x53075c
+const float g_unk0x53075c = 3.83f;
+
 // GLOBAL: LEGORACERS2 0x53076c
 const float g_unk0x53076c = 0.3f;
 
@@ -302,6 +305,72 @@ void cHud::FUN_00430b80()
 	time.FUN_004c16a0(FUN_inline_Float(g_unk0x5544b4->m_unk0x64));
 	m_texts[5]->FUN_004b3b70(time.m_text, 4, 0);
 	m_texts[5]->FUN_004b3e50(FUN_inline_Float(m_manager->m_layout.FUN_0042dd40(0x3e)->m_x));
+}
+
+// FUNCTION: LEGORACERS2 0x430bf0
+void cHud::FUN_00430bf0(float p_time)
+{
+	if (g_unk0x53e3c0->m_mode == 5) {
+		if (m_unk0x1c4 < 0.0f) {
+			sHudRacer* racer = m_unk0x64->m_unk0x120;
+			unsigned int flags = racer->m_flags;
+			if ((flags & 4) && (flags & 8)) {
+				float best = racer->m_unk0x40->m_unk0x6c;
+				if (m_unk0x1c0 < 0.0f || best < m_unk0x1c0) {
+					m_unk0x1c0 = best;
+					m_unk0x1c4 = g_unk0x53075c;
+					cOverlayText* text = m_texts[14];
+					text->FUN_004b3e40(g_unk0x5544c4->m_unk0x0c);
+					text->FUN_004b3e10(4);
+					text->FUN_004b3e50(m_manager->m_layout.FUN_0042dd40(0x26)->m_x);
+					text->FUN_004b3b10(0x140, 0x49, 0);
+					text->FUN_004b3d40(m_manager->m_layout.FUN_0042dd40(0x25), -1);
+				}
+			}
+		}
+		else {
+			p_time = m_unk0x1c4 - p_time;
+			m_unk0x1c4 = p_time;
+			if (p_time < 0.0f) {
+				m_texts[14]->FUN_004b3b10(-1, 0, 0);
+				FUN_00430d20();
+				return;
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x430d20
+void cHud::FUN_00430d20()
+{
+	if (g_unk0x53e3c0->m_mode == 5) {
+		sFont* font = g_unk0x5544c4->m_unk0x0c;
+		m_texts[12]->FUN_004b3e40(font);
+		m_texts[13]->FUN_004b3e40(font);
+		m_texts[12]->FUN_004b3e10(4);
+		m_texts[13]->FUN_004b3e10(4);
+		sVec2 start = *m_manager->m_layout.FUN_0042dd40(0x23);
+		sVec2 end = *m_manager->m_layout.FUN_0042dd40(0x24);
+		m_texts[12]->FUN_004b3d40(&start, -1);
+		m_texts[13]->FUN_004b3d40(&end, -1);
+		float scale = m_manager->m_layout.FUN_0042dd40(0x1e)->m_x;
+		m_texts[12]->FUN_004b3e50(scale);
+		m_texts[13]->FUN_004b3e50(scale);
+		sHudRecord record = *g_unk0x53e3bc->m_unk0x244.FUN_0040afc0(g_unk0x53e3c0->m_unk0x0c, g_unk0x53e3c0->m_unk0x10);
+		sHudTimeText time(record.m_unk0x14, 0x3a);
+		m_texts[13]->FUN_004b3b70(time.m_text, 0xc, 0);
+		m_texts[12]->FUN_004b3980((const wchar_t*) &record, 8, 0);
+		float width = m_texts[12]->m_width;
+		float available = (end.m_x - start.m_x) - 0.01f;
+		if (width > available) {
+			scale = (available / width) * scale;
+		}
+		m_texts[12]->FUN_004b3e50(scale);
+		m_texts[12]->FUN_004b3b10(-1, 0, 0);
+		if (!(record.m_unk0x14 < 0.0f)) {
+			m_texts[12]->FUN_004b3980((const wchar_t*) &record, 8, 0);
+		}
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x430ee0
