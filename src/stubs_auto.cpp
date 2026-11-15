@@ -551,9 +551,6 @@ cUnk0x4d7eb0* g_unk0x6ff040;
 // GLOBAL: LEGORACERS2 0x6ff400
 wchar_t g_unk0x6ff400[0x40];
 
-// autostub: ?g_unk0x530c58@@3MA
-float g_unk0x530c58;
-
 // ---- Functions ----
 
 // autostub: ?FUN_00402d70@cCarBuilder@@QAEHHHPAUsBrickCell@@H@Z

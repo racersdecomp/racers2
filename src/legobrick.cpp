@@ -35,7 +35,6 @@ const float g_unk0x531564 = 360.0f;
 // GLOBAL: LEGORACERS2 0x531568
 const float g_unk0x531568 = 0.6f;
 
-extern float g_unk0x530c58; // 1 / 180
 extern const float g_unk0x531174; // 0.05
 
 // The shell files of the car chassis models that get a shadow ("fly_shadow.tga").
