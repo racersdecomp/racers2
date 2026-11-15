@@ -419,6 +419,22 @@ class Model:
         self.retn_cache[key] = res
         return res
 
+    def trivial(self, side, addr):
+        """a tiny leaf (<= 32 bytes, no calls/jumps out, no absolute operands, e.g. `mov eax, ecx;
+        ret`, getters, empty constructors): run for real, since one build may inline it."""
+        key = ("triv", side, addr)
+        if key in self.retn_cache:
+            return self.retn_cache[key]
+        img = self.orig if side == "orig" else self.ours
+        size = self.ofuncs.get(addr) if side == "orig" else self.rsize.get(addr)
+        res = False
+        if size and size <= 32 and img.in_text(addr):
+            ins = descend(img, addr, addr, addr + size)
+            res = bool(ins) and all(i.kind in ("other", "ret", "jcc") and not i.absv and not i.mn.startswith("f")
+                                    for i in ins.values()) and any(i.kind == "ret" for i in ins.values())
+        self.retn_cache[key] = res
+        return res
+
     def retn(self, side, addr):
         """bytes the callee pops (ret N), from the callee's own code."""
         key = (side, addr)
@@ -1117,6 +1133,13 @@ class Run:
             return self.m.oname.get(target)
         return self.m.our_fname.get(target)
 
+    def _trivial_callee(self, target):
+        """tiny leaf in the ORIGINAL (and, on our side, ours too: our stubs are tiny as well)."""
+        if self.s.name == "orig":
+            return self.m.trivial("orig", target)
+        o = self.m.tr(target)
+        return o is not None and self.m.trivial("orig", o) and self.m.trivial("ours", target)
+
     def _on_site(self, uc, address, size, user):
         ins = self.s.sites[address]
         esp = uc.reg_read(R.UC_X86_REG_ESP)
@@ -1135,7 +1158,7 @@ class Run:
         if ins.kind == "ijmp" and self.s.lo <= target < self.s.hi:
             return  # switch jump inside the function
         name = self._callee_name(target, ins.kind in ("call", "jmp"))
-        if name in REAL_EXEC:
+        if name in REAL_EXEC or (ins.kind == "call" and self._trivial_callee(target)):
             if ins.kind == "ijmp" or ins.kind == "jmp":
                 self.end = ("tail", name)
             return
@@ -1383,6 +1406,23 @@ def fmtv(v):
 def compare_runs(model, ro, rr, proto, opts):
     """list of (class, text) differences between the orig run ro and our run rr."""
     diffs = []
+    m = model
+
+    def cw(x, y):
+        """classify_word, plus: an original constant address vs one of OUR unpaired constants
+        (string literal, vtable, float table) is equal when the contents are (our code pointers
+        inside translated); unequal or writable -> 'unpaired' (no original counterpart)."""
+        c = classify_word(x, y)
+        if c == "eq" or not (isinstance(x, int) and isinstance(y, int)):
+            return c
+        if m.orig.in_data(x) and m.ours.in_data(y) and m.tr(y) is None:
+            if m.ours.secs[".data"][0] <= y:
+                return "unpaired"
+            a = [struct.unpack_from("<I", m.orig.read(x, 32), 4 * i)[0] for i in range(8)]
+            b = [struct.unpack_from("<I", m.ours.read(y, 32), 4 * i)[0] for i in range(8)]
+            b = [m.tr(v) if m.tr(v) is not None else v for v in b]
+            return "eq" if a == b or m.orig.read(x, 16) == m.ours.read(y, 16) else "unpaired"
+        return c
     if ro.selfmod or rr.selfmod:
         return [("skip", "self-modifying code (write into .text)")]
     if ro.wild is not None or rr.wild is not None:
@@ -1419,7 +1459,7 @@ def compare_runs(model, ro, rr, proto, opts):
                     cls.append(("local", f"call #{k} {fmt_callee(a)} {what}: first dword of the local differs: "
                                          f"orig {x[1]} / ours {y[1]}"))
                 continue
-            c = classify_word(x, y) if x is not None and y is not None else ("eq" if x == y else "hard")
+            c = cw(x, y) if x is not None and y is not None else ("eq" if x == y else "hard")
             if c != "eq":
                 cls.append((c, f"call #{k} {fmt_callee(a)} {what}: orig {fmtv(x)} / ours {fmtv(y)}"))
         if a["slot"] != b["slot"] and a["slot"] is not None and b["slot"] is not None:
@@ -1455,9 +1495,10 @@ def compare_runs(model, ro, rr, proto, opts):
             continue
         x, y = int.from_bytes(bytes(bo), "little"), int.from_bytes(bytes(br), "little")
         if n == 4:
-            c = classify_word(x, y)
+            c = cw(x, y)
             if c != "eq":
-                diffs.append((c, f"write {where(model, ad)}: orig {fmtv(x)} / ours {fmtv(y)}"))
+                diffs.append((c, f"write {where(model, ad)}: orig {fmtv(x)} / ours {fmtv(y)}"
+                              + (" (our unpaired constant)" if c == "unpaired" else "")))
         elif n == 8:
             fx, fy = struct.unpack("<d", bytes(bo))[0], struct.unpack("<d", bytes(br))[0]
             c = classify_float(fx, fy, 53)
@@ -1473,7 +1514,7 @@ def compare_runs(model, ro, rr, proto, opts):
         if rk in ("eax", "edx:eax", "al", "ax"):
             mask = {"al": 0xFF, "ax": 0xFFFF}.get(rk, 0xFFFFFFFF)
             x, y = ro.norm(ro.regs_out["eax"] & mask), rr.norm(rr.regs_out["eax"] & mask)
-            c = classify_word(x, y)
+            c = cw(x, y)
             if c != "eq":
                 diffs.append((c, f"return {rk}: orig {fmtv(x)} / ours {fmtv(y)}"))
             if rk == "edx:eax" and ro.regs_out["edx"] != rr.regs_out["edx"]:
