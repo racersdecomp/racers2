@@ -7,6 +7,7 @@
 #include "platform.h"
 #include "renderstate.h"
 #include "model.h"
+#include "overlay.h"
 #include "stubs.h"
 #include "window.h"
 
@@ -1314,7 +1315,14 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 			m_device->TestCooperativeLevel();
 			ResetStates();
 
-			float rect[4] = { 0.375f, 0.47f, 0.625f, 0.53f };
+			// 0x54-byte sprite description at esp+0x7c in the original: rect, clip (0,0)-(1,1), colour -1,
+			// then texture / uv block copied from esp+0x40 ({m_unk0x810, (0,1), (1,0)}), +0x40..+0x50 zero.
+			sOverlaySpriteDesc desc;
+			desc.m_texture = m_unk0x810;
+			desc.m_uv[0] = sVec2(0.0f, 1.0f);
+			desc.m_uv[1] = sVec2(1.0f, 0.0f);
+			desc.m_rect[0] = sVec2(0.375f, 0.47f);
+			desc.m_rect[1] = sVec2(0.625f, 0.53f);
 			sModelMeshLayers state;
 			sUnk0x08 stateLayer;
 			stateLayer.m_unk0x00 = 0;
@@ -1332,7 +1340,7 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 				VTable0x020(7);
 				if (m_unk0x810 != -1) {
 					VTable0x124(9);
-					VTable0x0f4((sOverlaySpriteDesc*) rect, (sTexSet*) &state); // w2: the original passes a 0x54-byte sprite description here; only 4 floats are known
+					VTable0x0f4(&desc, (sTexSet*) &state);
 					VTable0x124(10);
 				}
 				VTable0x024();
