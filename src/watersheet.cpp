@@ -49,8 +49,8 @@ cWaterSheet::cWaterSheet(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	int h = 1 << (m_desc.m_unk0x154 + 3);
 	m_desc.m_unk0x150 = w;
 	h++;
-	m_desc.m_unk0x154 = h;
 	m_unk0x74 = h * w;
+	m_desc.m_unk0x154 = h;
 	m_unk0x80 = m_desc.m_unk0x16c;
 	m_unk0x78 = w - 1;
 	m_unk0x6c = (float) w / (float) h;

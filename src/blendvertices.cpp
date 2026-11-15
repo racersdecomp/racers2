@@ -123,8 +123,8 @@ void cUnk0x4e7f10::FUN_004e82b0()
 
 			for (int j = count; j > 0; j--) {
 				*(sVec3*) dst = *(sVec3*) (blend + *lookup * 0x30 + 0x20);
-				lookup++;
 				dst += stride;
+				lookup++;
 			}
 
 			vb->VTable0x08(1);

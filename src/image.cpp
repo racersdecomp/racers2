@@ -203,8 +203,8 @@ int sTgaImage::FUN_004f5a10(const char* p_name)
 	if (mip == 1) {
 		unsigned int flags = m_flagBits;
 		info.m_flag9 = (flags >> 9) & 1;
-		info.m_flag11 = (flags >> 0xb) & 1;
 		info.m_flag10 = (flags >> 0xa) & 1;
+		info.m_flag11 = (flags >> 0xb) & 1;
 		info.m_levels = m_unk0x0d;
 		file.Write(&info, 0x14);
 	}

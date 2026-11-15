@@ -1952,8 +1952,8 @@ void cLegoCar::FUN_00445a80(int p_a, cUnk0x48* p_model)
 {
 	int count;
 	char* base = *(char**) ((char*) p_model + 8);
-	char tracks[] = "TRACKS";
 	count = *(int*) (base + 0x20);
+	char tracks[] = "TRACKS";
 	for (int i = 0; i < count; i++) {
 		char* group = *(char**) (base + 0xc) + i * 0x14;
 		int n = *(int*) (group + 8);

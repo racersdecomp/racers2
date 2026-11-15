@@ -79,8 +79,8 @@ sGridCell* cCollisionGrid::GetCell(int p_x, int p_z)
 // FUNCTION: LEGORACERS2 0x508520
 void cCollisionGrid::FUN_00508520(sCollisionEntry* p_entry)
 {
-	float inv = m_invCellSize;
 	cUnk0x4d7eb0* body = p_entry->m_body;
+	float inv = m_invCellSize;
 	int cells = m_cells;
 	int seen = 0;
 
@@ -114,8 +114,8 @@ void cCollisionGrid::FUN_00508520(sCollisionEntry* p_entry)
 			for (sListNode* node = GetCell(x, z)->m_head; node; node = node->m_next) {
 				sCollisionEntry* other = (sCollisionEntry*) node->m_data;
 				int index = other->m_index;
-				int i = seen;
 				int* p = g_unk0x6fd7c4;
+				int i = seen;
 
 				while (i > 0 && *p != index) {
 					i--;
@@ -153,8 +153,8 @@ cCollisionGrid::cCollisionGrid(int p_cells, const sVec3* p_center, float p_halfS
 // FUNCTION: LEGORACERS2 0x508740
 void cCollisionGrid::Add(sCollisionEntry* p_entry)
 {
-	float inv = m_invCellSize;
 	int cells = m_cells;
+	float inv = m_invCellSize;
 
 	p_entry->m_cellX0 = FUN_inline_GridFloatToInt((p_entry->m_minX - m_origin.m_x) * inv - 0.5f);
 	p_entry->m_cellZ0 = FUN_inline_GridFloatToInt((p_entry->m_minZ - m_origin.m_z) * inv - 0.5f);

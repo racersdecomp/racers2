@@ -71,8 +71,8 @@ void cModel::FUN_004a7250(cUnk0x48* p_inst)
 		}
 
 		sModelMesh* mesh = group->m_meshes;
-		sVec3* offset = group->m_unk0x0c;
 		sModelMesh* end = mesh + group->m_numMeshes;
+		sVec3* offset = group->m_unk0x0c;
 
 		if (offset) {
 			for (; mesh < end; mesh++, offset++) {

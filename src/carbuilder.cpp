@@ -1205,14 +1205,13 @@ void cCarBuilder::FUN_004031e0(sSavedCar* p_car)
 	hi.m_x = -3.4028235e+38f;
 	hi.m_y = -3.4028235e+38f;
 	hi.m_z = -3.4028235e+38f;
-	int* p = (int*) p_car + 0xd;
-	for (int i = 0; i < n; i++, p += 5) {
-		char* base = (char*) m_uniqueBricks + p[0] * 0x28 + p[-1] * 0x13c;
-		sVec3* pos = (sVec3*) (p - 4);
+	for (int i = 0; i < n; i++) {
+		sSavedCarBrick& b = p_car->m_bricks[i];
+		char* base = (char*) m_uniqueBricks + b.m_brick * 0x13c + b.m_rot * 0x28;
 		sVec3 mn = *(sVec3*) (base + 0x28c);
-		mn += *pos;
+		mn += b.m_pos;
 		sVec3 mx = *(sVec3*) (base + 0x298);
-		mx += *pos;
+		mx += b.m_pos;
 		if (mn.m_x < lo.m_x) {
 			lo.m_x = mn.m_x;
 		}

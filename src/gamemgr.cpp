@@ -1346,10 +1346,10 @@ void cGameManager::FUN_0040a000(sControllerConfig* p_config, int p_mode, int p_i
 	p_config->m_unk0x64[5][1] = 1;
 	p_config->m_unk0x64[7][1] = 1;
 	p_config->m_unk0x64[8][1] = 1;
-	p_config->m_unk0x64[8][0] = 1;
 	p_config->m_unk0x64[0][1] = 0;
 	p_config->m_unk0x64[1][1] = 3;
 	p_config->m_unk0x64[2][1] = 4;
+	p_config->m_unk0x64[8][0] = 1;
 	p_config->m_unk0x64[3][1] = 6;
 	p_config->m_unk0x64[4][1] = 7;
 	p_config->m_unk0x64[6][1] = 2;
