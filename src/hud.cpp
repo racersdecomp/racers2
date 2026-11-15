@@ -1598,9 +1598,6 @@ float sVec3::FUN_00431ef0(const sVec3& p_other) const
 // GLOBAL: LEGORACERS2 0x530754
 const float g_unk0x530754 = 1.0f;
 
-// GLOBAL: LEGORACERS2 0x530930
-const float g_unk0x530930 = 5.0f;
-
 // FUNCTION: LEGORACERS2 0x431f10
 void cHud::FUN_00431f10(float p_time)
 {
@@ -1632,7 +1629,7 @@ void cHud::FUN_00431f10(float p_time)
 			sOverlaySprite* sprite = m_sprites[3 + i];
 			if (fill < 0.2f) {
 				if (0.0f < fill) {
-					float f = fill * g_unk0x530930;
+					float f = fill * 5.0f;
 					sVec2 part(f * size.m_x, size.m_y);
 					sprite->FUN_004b2f30(&part);
 					sHudTexRect rect = *table->FUN_inline_Rect(22 + i);
