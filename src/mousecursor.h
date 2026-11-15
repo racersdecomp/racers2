@@ -65,6 +65,8 @@ struct sSpriteTexEntry {
 class sUnk0x554488 {
 public:
 	sUnk0x554488(); // 0x434240
+	void FUN_004360d0(int p_a); // (w/u28)
+	void FUN_00436af0(int p_a); // (w/u28)
 	void FUN_00436e10(); // acquire
 	void FUN_00436f20(); // release
 	void FUN_00434bc0();

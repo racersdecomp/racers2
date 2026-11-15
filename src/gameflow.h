@@ -11,6 +11,7 @@
 #include "factoryrefs.h"
 #include "objectlist.h"
 #include "gmglobals.h"
+#include "tipbox.h"
 #include "gamemanager.h"
 #include "terrain.h"
 #include "light.h"
@@ -415,13 +416,7 @@ public:
 // 0x80 is backdrop.h cBackdrop.
 class cBackdrop;
 typedef cBackdrop cGfMenuA;
-class cGfMenuB { // 0x84
-public:
-	void FUN_00419520(float p_time);
-	void FUN_00419410();
-	void FUN_00419680(int p_a);
-	void FUN_00419470();
-};
+// 0x84 is tipbox.h cGfMenuB.
 class cGfMenuC { // 0x88
 public:
 	char m_size[0xac]; // allocation size of the real class

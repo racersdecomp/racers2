@@ -126,26 +126,6 @@ void cGfMenuC::FUN_00412f20(int p_a)
 {
 }
 
-// STUB: LEGORACERS2 0x419410
-void cGfMenuB::FUN_00419410()
-{
-}
-
-// STUB: LEGORACERS2 0x419470
-void cGfMenuB::FUN_00419470()
-{
-}
-
-// STUB: LEGORACERS2 0x419520
-void cGfMenuB::FUN_00419520(float p_time)
-{
-}
-
-// STUB: LEGORACERS2 0x419680
-void cGfMenuB::FUN_00419680(int p_a)
-{
-}
-
 // STUB: LEGORACERS2 0x41c310
 cGmObj0xb0::cGmObj0xb0(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
 

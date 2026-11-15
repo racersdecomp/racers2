@@ -146,15 +146,31 @@ extern sIdleDemo g_unk0x53e390[];
 // The object at 0x554470 (state, timer, options): cHudResources (hudwidget.h).
 
 class cOverlayText;
+class cMenuItem;
 class cUnk0x5544a8 {
 public:
 	void FUN_0041de70(int p_a);
 	float FUN_00423100(int p_unk, cOverlayText* p_text); // width of a text (w/g11)
+	int FUN_00423090(sVec2* p_min, sVec2* p_max);        // bounds of the page (0 = none) (w/u28)
+	void FUN_004230d0(sVec2* p_min, sVec2* p_max);       // bounds of the extra (w/u28)
+	void FUN_004236a0(const sVec2* p_min, const sVec2* p_max); // clip rectangle (w/u28)
+	void FUN_00423710(const sVec2* p_min, const sVec2* p_max); // clip rectangle of the extra (w/u28)
 
-	char m_unk0x00[0x1a0];
+	char m_unk0x00[0x19c];
+	int m_unk0x19c;                // 0x19c
 	int m_unk0x1a0;                // 0x1a0
-	char m_unk0x1a4[0x218 - 0x1a4];
+	int m_unk0x1a4;                // 0x1a4
+	char m_unk0x1a8[0x1dc - 0x1a8];
+	int m_unk0x1dc;                // 0x1dc
+	char m_unk0x1e0[0x1ec - 0x1e0];
+	int m_unk0x1ec;                // 0x1ec
+	char m_unk0x1f0[0x208 - 0x1f0];
+	int m_unk0x208;                // 0x208
+	int m_unk0x20c;                // 0x20c
+	char m_unk0x210[0x218 - 0x210];
 	unsigned int m_unk0x218;       // 0x218 (menuitems.cpp, w/g21)
+	char m_unk0x21c[0x26c - 0x21c];
+	cMenuItem* m_unk0x26c[18];     // 0x26c
 };
 
 // The mode-4 object at 0x554474: sUnk0x554474 (startlights.h).
