@@ -299,7 +299,7 @@ public:
 	virtual int FUN_004b27f0();                          // 0x64 host game player id
 	virtual void FUN_004b2830(int* p_ids, int* p_count); // 0x68 player ids
 	virtual void FUN_004b2870(int p_id, cControllerRecord* p_record); // 0x6c attach a controller record
-	virtual void FUN_004f4190(int p_a, unsigned int* p_b, unsigned int p_c); // 0x70 (not decompiled)
+	virtual void FUN_004f4190(cControllerRecord* p_record, sControllerState* p_state, unsigned int p_frame); // 0x70 send input
 	virtual void FUN_004f4450(cControllerRecord* p_record, int p_value); // 0x74
 	virtual int FUN_004f46a0(cControllerRecord* p_record, unsigned int p_frame); // 0x78
 	virtual void FUN_004f4710(cControllerRecord* p_record, unsigned int p_frame); // 0x7c
