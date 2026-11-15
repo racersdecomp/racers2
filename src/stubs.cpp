@@ -941,12 +941,6 @@ void cTexture::FUN_004da020()
 {
 }
 
-// STUB: LEGORACERS2 0x4dc000
-int cDisplay::FUN_004dc000()
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x4dc590
 void cDisplay::FUN_004dc590(int p_value)
 {
@@ -1404,5 +1398,27 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, sTextureSource* p_source, int p_
 
 // STUB: LEGORACERS2 0x4d9b70
 void cDisplay::FUN_004d9b70(sTextureSource* p_source)
+{
+}
+
+// STUB: LEGORACERS2 0x4ea130
+int cUnk0x8a1e8::FUN_004ea130()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4ea180
+void cUnk0x8a1e8::FUN_004ea180()
+{
+}
+
+// STUB: LEGORACERS2 0x4e9ef0
+int cUnk0x8b3e8::FUN_004e9ef0()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4e9f40
+void cUnk0x8b3e8::FUN_004e9f40()
 {
 }

@@ -1,5 +1,6 @@
 #include "display.h"
 #include "maths.h"
+#include "model.h"
 #include "renderstate.h"
 
 #include <stdlib.h>
@@ -569,6 +570,81 @@ void cTexture::FUN_004dbfb0(int p_index)
 		object->Release();
 		m_d3dTextures[p_index] = 0;
 	}
+}
+
+// Restores the device resources after a reset.
+// FUNCTION: LEGORACERS2 0x4dc000
+int cDisplay::FUN_004dc000()
+{
+	int a = 0;
+	int b = 0;
+	int i;
+	for (i = 0; i < 800; i++) {
+		if (m_textures[i].m_flags & 1) {
+			if ((m_textures[i].m_d3dFlags & 4) == 4) {
+				if (!FUN_004d9160(&m_textures[i])) {
+					return 0;
+				}
+			}
+			else if ((m_textures[i].m_d3dFlags & 1) == 1) {
+				if (!FUN_004d9160(&m_textures[i])) {
+					return 0;
+				}
+				m_textures[i].FUN_004da020();
+			}
+		}
+	}
+	for (i = 0; i < 0x80; i++) {
+		if ((m_unk0x8a1e8[i].m_flags & 1) && (m_unk0x8a1e8[i].m_flags & 2) == 2) {
+			if (!m_unk0x8a1e8[i].FUN_004ea130()) {
+				return 0;
+			}
+			m_unk0x8a1e8[i].FUN_004ea180();
+			a++;
+		}
+	}
+	for (a = 0; a < 5000; a++) {
+		if ((m_unk0x8b3e8[a].m_flags_raw & 1) && (m_unk0x8b3e8[a].m_flags_raw & 0x10) == 0x10) {
+			if (!m_unk0x8b3e8[a].FUN_004e9ef0()) {
+				return 0;
+			}
+			m_unk0x8b3e8[a].FUN_004e9f40();
+			m_unk0x8b3e8[a].m_flags_raw = ((m_unk0x8b3e8[a].m_flags_raw & 2) << 1) | (m_unk0x8b3e8[a].m_flags_raw & 0xfffffffb);
+			b++;
+		}
+	}
+	for (a = 0; a < 800; a++) {
+		if ((m_textures[a].m_flags & 1) && (m_textures[a].m_d3dFlags & 5) == 0) {
+			if (!FUN_004d9160(&m_textures[a])) {
+				return 0;
+			}
+			m_textures[a].FUN_004da020();
+		}
+	}
+	for (i = 0; i < 0x80; i++) {
+		if ((m_unk0x8a1e8[i].m_flags & 1) && !(m_unk0x8a1e8[i].m_flags & 2)) {
+			if (!m_unk0x8a1e8[i].FUN_004ea130()) {
+				return 0;
+			}
+			m_unk0x8a1e8[i].FUN_004ea180();
+		}
+	}
+	for (a = 0; a < 5000; a++) {
+		if ((m_unk0x8b3e8[a].m_flags_raw & 1) && !(m_unk0x8b3e8[a].m_flags_raw & 0x10)) {
+			if (!m_unk0x8b3e8[a].FUN_004e9ef0()) {
+				return 0;
+			}
+			m_unk0x8b3e8[a].FUN_004e9f40();
+			m_unk0x8b3e8[a].m_flags_raw = ((m_unk0x8b3e8[a].m_flags_raw & 2) << 1) | (m_unk0x8b3e8[a].m_flags_raw & 0xfffffffb);
+		}
+	}
+	for (i = 0; i < 0x7d; i++) {
+		((cUnk0x549dfcView*) this)->FUN_004c06d0(i);
+	}
+	for (i = 0; i < 5000; i++) {
+		m_unk0x28768[i].m_flags = ((m_unk0x28768[i].m_flags & 1) << 1) | (m_unk0x28768[i].m_flags & 0xfffffffd);
+	}
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4dc210

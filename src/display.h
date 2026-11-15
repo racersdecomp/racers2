@@ -133,6 +133,8 @@ struct sUnk0x8b3e8Flags {
 class cUnk0x8a1e8 {
 public:
 	void FUN_004ea340();
+	int FUN_004ea130();
+	void FUN_004ea180();
 
 	char m_unk0x00[4];
 	unsigned int m_flags; // 0x04 bit 0: in use
@@ -146,9 +148,14 @@ class cUnk0x8b3e8 {
 public:
 	virtual void VTable0x00(); // 0x4ab860
 	void FUN_004e9f20();
+	int FUN_004e9ef0();
+	void FUN_004e9f40();
 
 	char m_unk0x04[0x2c - 0x04]; // 0x04
-	sUnk0x8b3e8Flags m_flags;    // 0x2c
+	union {
+		sUnk0x8b3e8Flags m_flags; // 0x2c
+		unsigned int m_flags_raw;
+	};
 };
 
 struct sVec3;
