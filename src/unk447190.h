@@ -89,7 +89,6 @@ struct sUnk0xa8 {
 };
 
 // The base class is cAIObject (aisupervisor.h, constructor 0x4484b0, 0x1f4 bytes).
-typedef cAIObject cUnk0x4484b0;
 
 struct sUnk0x490130 {
 	char m_unk0x00[0x180];

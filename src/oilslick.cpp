@@ -161,7 +161,7 @@ int cOilSlick::VTable0x18(float p_dt)
 			for (i = 0; i < count; i++) {
 				cBonusKart* kart = g_unk0x53e3c0->m_karts[i];
 				if (kart->m_unk0xdc == 1 && (int) kart != (int) m_unk0x190) {
-					sVec3 p = *kart->m_unk0x1e8->m_body.VTable0x14();
+					sVec3 p = *kart->m_unk0x1e8->GetPos();
 					float dx = p.m_x - m_unk0x208.m_x;
 					float dy = p.m_y - m_unk0x208.m_y;
 					p.m_z -= m_unk0x208.m_z;

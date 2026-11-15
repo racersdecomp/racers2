@@ -9,13 +9,15 @@
 #include "hullmodel.h"
 #include "overlay.h"
 #include "gmglobals.h"
+#include "gamemanager.h" // sWideName, sGameSettings (the record table)
 
 #include "objectlist.h"
 #include "soundmanager.h"
 #include "unk554490.h"
 #include "window.h" // FUN_004b4a60 / FUN_004b4a80 (command-line switches)
 
-class cBonusPerson; // bonussupport.h
+class cSkelMobile; // skelmobile.h
+typedef cSkelMobile cBonusPerson; // (bonussupport.h)
 #include "weapon.h"
 // The object behind g_unk0x554490 is cVoicePlayer (voiceplayer.h).
 
@@ -53,27 +55,8 @@ struct sUnk0x5544c4 {
 
 // One record of the table behind g_unk0x53e3bc + 0x244: five ints and a time.
 struct sBonusRecord {
-	int m_unk0x00[5]; // 0x00
-	float m_unk0x14;  // 0x14
-};
-
-// Five ints copied out of g_unk0x53e3bc + 4 (the default record head).
-struct sBonusRecordHead {
-	int m_unk0x00[5];
-};
-
-class cBonusRecords {
-public:
-	// = sEntryTable (gamemanager.h; inline in bonusgame.cpp)
-	inline sBonusRecord* FUN_0040afe0(int p_a, int p_b);
-	inline void FUN_0040af90(int p_a, int p_b, sBonusRecord* p_record);
-};
-
-struct sUnk0x53e3bc {
-	char m_unk0x00[0x04];               // 0x00
-	sBonusRecordHead m_unk0x04;         // 0x04
-	char m_unk0x18[0x244 - 0x18];       // 0x18
-	cBonusRecords m_unk0x244;           // 0x244
+	sWideName m_name; // 0x00 the player's name (sGameSettings::m_controls.m_names[0])
+	float m_unk0x14;  // 0x14 best time
 };
 
 class cBonusPickup; // bonuspickup.h
@@ -202,7 +185,6 @@ struct sHudFontHolder; // gameview.h
 inline sUnk0x5544c4* FUN_inline_FontHolder() { return (sUnk0x5544c4*) g_unk0x5544c4; }
 struct sGameSettings; // gamesettings.h
 extern sGameSettings* g_unk0x53e3bc;
-inline sUnk0x53e3bc* FUN_inline_Settings() { return (sUnk0x53e3bc*) g_unk0x53e3bc; }
 extern float g_unk0x54934c[]; // warning times (bonusgame.cpp)
 
 #endif // BONUSGAME_H

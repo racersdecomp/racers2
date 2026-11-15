@@ -101,7 +101,7 @@ cObject* cMechAIObjectFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x459910
-cMechAIObject::cMechAIObject(sObjectDesc* p_desc) : cAIController(p_desc, 0)
+cMechAIObject::cMechAIObject(sObjectDesc* p_desc) : cAIAgent(p_desc)
 {
 }
 
@@ -447,7 +447,7 @@ void cMechAIObject::FUN_00459ed0(float p_time)
 // State 7 (recovering): steer towards the centre of the current quad until the car is within the
 // quad's width again, then go back to state 1. Called from the update of both classes.
 // FUNCTION: LEGORACERS2 0x45a4e0
-void cAIController::FUN_0045a4e0()
+void cAIAgent::FUN_0045a4e0()
 {
 	if (m_supervisor->m_count > 0 && m_section != 0) {
 		sAIQuadRec* quad = &m_section->m_quads[m_quad];

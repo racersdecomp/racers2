@@ -291,7 +291,7 @@ int cUnk0x55447c::VTable0x18(float p_time)
 				break;
 			case 8: {
 				int index = g_unk0x554484->FUN_00411cb0(0);
-				cCutscene* scene = ((cCutscene**) ((char*) this + 0xd0))[index];
+				cCutscene* scene = m_jumps[0][index - 7]; // FUN_00411cb0 returns 7 - 11
 				if (scene) {
 					scene->FUN_0047fa00((cCutsceneTarget*) m_unk0x64, 1);
 					m_unk0x154 = index;
@@ -620,7 +620,7 @@ void cUnk0x55447c::FUN_0043afb0(int p_i)
 void cUnk0x55447c::FUN_0043b000(int p_i)
 {
 	int j = g_unk0x554484->FUN_00411cb0(p_i);
-	cCutscene* cutscene = *(cCutscene**) ((char*) this + 0xd0 + (j + p_i * 5) * 4);
+	cCutscene* cutscene = m_jumps[p_i][j - 7]; // FUN_00411cb0 returns 7 - 11
 	if (cutscene) {
 		if (!cutscene->FUN_004801c0()) {
 			cutscene->FUN_0047fa00((cCutsceneTarget*) m_unk0x64, 1);

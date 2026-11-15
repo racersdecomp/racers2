@@ -127,32 +127,14 @@ public:
 	virtual void VTable0x6c();
 };
 
-// The sub-object at +0x1dfc of the object at 0x554484.
-class cAIHudSub {
-public:
-	int FUN_00410e70(int p_a); // 0x410e70
-};
-
-// The object at 0x554484.
-class cAIHud {
-public:
-	void FUN_00411260(void* p_data); // 0x411260
-	void FUN_004113e0(void* p_data); // 0x4113e0
-
-	char m_unk0x00[0x1dfc];
-	cAIHudSub m_unk0x1dfc; // 0x1dfc
-};
-
 // Message record: the sender and the data.
 struct sAIMessage {
 	void* m_unk0x00; // 0x00
 	void* m_unk0x04; // 0x04
 };
 
-// 0x554484 is startlights.h's cUnk0x554484 and 0x5544b4 bonusgame.h's cBonusGame, viewed here.
-class cUnk0x554484;
+// 0x554484 is the cSaveGame (gameprogress.h, used directly); 0x5544b4 bonusgame.h's cBonusGame, viewed here.
 class cBonusGame;
-inline cAIHud* FUN_inline_AIHud() { return (cAIHud*) g_unk0x554484; }
 inline cAIOverlay* FUN_inline_AIOverlay() { return (cAIOverlay*) g_unk0x5544b4; }
 // 0x56ec44 / 0x56ec48 / 0x56ec4c: the strongest sound being played, its volume and the object
 extern float g_unk0x56ec44;
@@ -358,7 +340,10 @@ public:
 	unsigned int m_unk0xd8;            // 0xd8
 	int m_unk0xdc;                     // 0xdc
 	int m_unk0xe0;                     // 0xe0
-	char m_unk0xe4[0x11c - 0xe4];      // 0xe4
+	int m_unk0xe4[5];                  // 0xe4 surface record (5 dwords; the short at 0xf4 is its type), written by cSkelMobile 0x452b30
+	char m_unk0xf8[0xfc - 0xf8];       // 0xf8
+	float m_unk0xfc;                   // 0xfc read by cSkelMobile 0x452dd0
+	char m_unk0x100[0x11c - 0x100];    // 0x100
 	cAIReplay* m_unk0x11c;             // 0x11c
 	struct sAIState* m_unk0x120;       // 0x120
 	char m_unk0x124[0x130 - 0x124];    // 0x124
@@ -409,7 +394,7 @@ struct sAIState {
 // The big stompy mech racer (unit 0x445bd0, mech.cpp / mech.h): the AI object of the "BIG STOMPY MECH RACER" (vtable 0x53175c).
 // SIZE 0x228 (0x445ef0)
 class cMechBody;
-class cUnk0x4c5560;
+class cAnimMaster; // animmaster.h
 // VTABLE: LEGORACERS2 0x53175c
 class cAIObject0x445ef0 : public cAIObject {
 public:
@@ -439,7 +424,7 @@ public:
 	void FUN_00447120();
 
 	cMechBody* m_unk0x1f4;           // 0x1f4 the body (a skeleton mobile)
-	cUnk0x4c5560* m_unk0x1f8;        // 0x1f8 its animation controller
+	cAnimMaster* m_unk0x1f8;         // 0x1f8 the body's animation master
 	int m_unk0x1fc;                  // 0x1fc IDLE_LOOP animation
 	int m_unk0x200;                  // 0x200
 	int m_unk0x204;                  // 0x204 SUPERRUN_LOOP animation

@@ -118,7 +118,7 @@ void cSkeleton::FUN_004a2f10()
 		}
 
 		cAnimMaster* master = new cAnimMaster((sAnimOwner*) this, header);
-		m_unk0x1e4 = (cUnk0x1e4*) master;
+		m_unk0x1e4 = master;
 		master->FUN_004a2f10();
 		master->m_flags |= 0x400000;
 
@@ -168,7 +168,7 @@ void cSkeleton::FUN_004a2f10()
 void cSkeleton::FUN_004a2fe0()
 {
 	cGeneralMobile::FUN_004a2fe0();
-	m_unk0x1e4->VTable0x1c();
+	m_unk0x1e4->FUN_004a2fe0();
 	delete m_unk0x1e4;
 	delete m_unk0x194;
 }

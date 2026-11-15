@@ -172,7 +172,7 @@ typedef sUnk0x554474 cNetScreenB; // (startlights.h)
 
 typedef cUnk0x5544a8 cNetScreenC; // (unk5544a8.h)
 
-// 0x53e3c0 (sGameState, terrain.h) and 0x53e3bc (sUnk0x53e3bc, bonusgame.h) as this unit sees them.
+// 0x53e3c0 (sGameState, terrain.h) and 0x53e3bc (sGameSettings, gamemanager.h) as this unit sees them.
 struct sGameSettings; // gamesettings.h
 extern sGameSettings* g_unk0x53e3bc;
 inline sNetSettings* FUN_inline_NetSettings() { return (sNetSettings*) g_unk0x53e3c0; }

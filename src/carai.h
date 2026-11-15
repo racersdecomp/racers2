@@ -160,11 +160,12 @@ public:
 	int FUN_00458340();
 	void FUN_00458a70(float p_time);
 
-	// Members of the same family at 0x4b6fa0 / 0x4b7250 / 0x4b73d0 (another unit, not decompiled).
-	// = sAIAgent / cAISupervisor (aitrack.h, r9 cluster)
+	// cAIAgent's members 0x4b6fa0 / 0x4b7250 / 0x4b73d0 (aitrack.cpp). This class shares cAIAgent's layout up to 0x2a8
+	// but not beyond (0x2a8 is an id here), and its members 0x58 - 0x2a4 have their own names / view types: rebasing
+	// it onto a common 0x2a8 base (split out of cAIAgent) means renaming them in carai.cpp. Until then: forwarders.
 	void FUN_004b6fa0() { ((sAIAgent*) this)->FUN_004b6fa0(); }
 	float FUN_004b7250(sVec3* p_pos, float p_radius) { return ((sAIAgent*) this)->FUN_004b7250(p_pos, p_radius); }
-	int FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c) { return ((cAIController*) this)->FUN_004b73d0(p_a, p_b, p_c); }
+	int FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c) { return ((sAIAgent*) this)->FUN_004b73d0(p_a, p_b, p_c); }
 	void FUN_00457670(float p_time);
 	void FUN_00459460();
 

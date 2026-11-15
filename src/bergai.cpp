@@ -44,12 +44,12 @@ const float g_unk0x531318 = 0.05f;
 const float g_unk0x53131c = 1.2f;
 
 // FUNCTION: LEGORACERS2 0x43e0c0
-cBergBody::cBergBody(sGeneralMobileDesc* p_desc) : cSkelMobile(p_desc)
+cBergBody::cBergBody(sSkeletonDesc* p_desc) : cSkelMobile(p_desc)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x43e0e0
-cBergAIObject::cBergAIObject(sObjectDesc* p_desc) : cUnk0x4484b0(p_desc)
+cBergAIObject::cBergAIObject(sObjectDesc* p_desc) : cAIObject(p_desc)
 {
 }
 
@@ -76,7 +76,7 @@ void cBergAIObject::FUN_004a2f10()
 	*(int*) ((char*) m_body + 0xf4) = m_unk0x60;
 	unsigned int* flags = &m_body->m_flags;
 	*flags = (*flags & 0xffe0dfff) | 0xc000;
-	FUN_004b9850(((cMobileBody*) (cSkelBodyBase*) m_body)->m_unk0x08);
+	FUN_004b9850(m_body->cMobileBody::m_unk0x08);
 	{
 		sName24 name("cBergAIObject");
 		m_unk0x90 = name;

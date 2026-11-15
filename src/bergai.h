@@ -11,11 +11,13 @@
 #include "aisupervisor.h"
 
 // Unit 0x43ddd0 - 0x43e9f0: "The Berg" (theberg.skn / .bsb / .md2, "BIG BERG RACER"), a character that
-// is driven by the AI object base class (constructor 0x4484b0, declared by another worker in
-// unk447190.h as cUnk0x4484b0 - this is a provisional copy, fold the two together when merging).
-// The AI object (cBergAIObject, name from the string) owns a body object (cBergBody, 0x3a0 bytes)
-// that it creates, plus two animation loops (IDLE_LOOP, RUN_LOOP) it blends between.
-// All class names other than cBergAIObject are guesses.
+// is driven by an AI object derived from cAIObject (aisupervisor.h, constructor 0x4484b0, vtable 0x5318b0, 0x1f4
+// bytes; 0x43e0e0 calls 0x4484b0, and its vtable 0x5313c4 keeps cAIObject's slots 15 and 20 - 22 like the mech
+// driver cAIObject0x445ef0's 0x53175c). The AI object (cBergAIObject: 0x43e100 names the object "cBergAIObject")
+// owns a body object (cBergBody, a cSkelMobile, 0x3a0 bytes) that it creates, plus two animation loops (IDLE_LOOP,
+// RUN_LOOP) it blends between. The factory registered under the same string (0x543564) creates the racing driver
+// cAIController (aicontroller.h), a different class: which of the two the original called cBergAIObject is open.
+// All other class names are guesses.
 
 
 // The animation controller at body+0x1e4 (also AI object +0x1f8; skelmobile.h m_unk0x1e4).
@@ -65,25 +67,21 @@ extern sBergBodyDesc g_unk0x56cdb8;
 // The Berg's body is a cSkelMobile (constructor 0x452460, skelmobile.h); 0x3a0 bytes in total.
 // SIZE 0x3a0
 // VTABLE: LEGORACERS2 0x531370 cObject
-// VTABLE: LEGORACERS2 0x531320 cSkelBodyBase
+// VTABLE: LEGORACERS2 0x531320 cMobileBody
 class cBergBody : public cSkelMobile {
 public:
-	cBergBody(sGeneralMobileDesc* p_desc);                    // 0x43e0c0
+	cBergBody(sSkeletonDesc* p_desc);                         // 0x43e0c0
 	int VTable0x44(int p_a, int p_b);                         // 0x43e450
 
 	// The footstep sound state overlays cSkelMobile's 0x304 - 0x354.
-	sBergVoice* FUN_inline_Voice() { return (sBergVoice*) &m_unk0x304; }
+	sBergVoice* FUN_inline_Voice() { return (sBergVoice*) &m_footsteps; }
 
 	cBergAIObject* m_ai; // 0x39c
 };
 
-// The base class of the AI objects (constructor 0x4484b0, vtable 0x5318b0, 0x1f4 bytes) is aisupervisor.h's
-// cAIObject (unk447190.h calls it cUnk0x4484b0 too).
-typedef cAIObject cUnk0x4484b0;
-
 // SIZE 0x228
 // VTABLE: LEGORACERS2 0x5313c4
-class cBergAIObject : public cUnk0x4484b0 {
+class cBergAIObject : public cAIObject {
 public:
 	cBergAIObject(sObjectDesc* p_desc);            // 0x43e0e0
 	void FUN_004a2f10();                           // slot 4 (0x43e100): create the body
