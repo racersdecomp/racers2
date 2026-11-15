@@ -268,6 +268,66 @@ cMenuVolume::cMenuVolume() : cMenuItem(-1)
 	m_sprites[3] = 0;
 }
 
+// GLOBAL: LEGORACERS2 0x53023c
+const float c_volumeDefaultStep = 1.0f / 31.0f;
+
+// GLOBAL: LEGORACERS2 0x530238
+const float c_volumeBracketY = 0.145f;
+
+// Creates the volume slider: the label, the four sprites of the bar (bar, knob and the end markers)
+// and the brackets.
+// FUNCTION: LEGORACERS2 0x419cb0
+void cMenuVolume::FUN_00419cb0(int p_id, const sVec2* p_pos, float p_value, int p_flags, float p_step)
+{
+	FUN_00419740();
+	if (p_step <= 0.0f) {
+		p_step = c_volumeDefaultStep;
+	}
+	m_id = p_id;
+	m_value = p_value;
+	m_step = p_step;
+	m_flags = p_flags;
+	m_x = p_pos->m_x;
+	m_y = p_pos->m_y;
+	m_y = g_volumeSizes[0].m_y * 0.5f + m_y;
+
+	sMenuTextDesc textDesc;
+	textDesc.m_font = m_font;
+	textDesc.m_color = 0xffffffff;
+	textDesc.m_clip[0] = sVec2(0.0f, 0.0f);
+	textDesc.m_clip[1] = sVec2(1.0f, 1.0f);
+	textDesc.m_flags = 0;
+	textDesc.m_layer = 9;
+	textDesc.m_scale = 1.0f;
+	textDesc.m_speed = 0;
+	textDesc.m_viewport = 0;
+	m_text = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &textDesc, -1);
+	m_text->FUN_004b3b10(0x1a, 1, 0);
+	sVec2 textPos(m_x + g_volumeTextOffset.m_x, m_y + g_volumeTextOffset.m_y);
+	m_text->FUN_004b3d40(&textPos, -1);
+
+	sMenuSpriteDesc desc;
+	desc.m_layer = 9;
+	desc.m_mode = 1;
+	sUnk0x554488* table = g_unk0x554488;
+	int i = 0;
+	do {
+		sOverlaySprite* sprite = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+		m_sprites[i] = sprite;
+		sVec2 pos(m_x + g_volumeOffsets[i].m_x, m_y + g_volumeOffsets[i].m_y);
+		sprite->FUN_004b2e40(&pos);
+		sprite->FUN_004b2f30(&g_volumeSizes[i]);
+		*(sSpriteTexEntry*) &sprite->m_desc.m_texture = table->m_entries[0xa4 + i];
+		sprite->FUN_004b2e20(1);
+		i++;
+	} while (i < 4);
+	m_sprites[1]->FUN_004b3070(10);
+	FUN_0041a0c0();
+	sVec2 bracketPos(m_x, m_y + c_volumeBracketY);
+	FUN_00419780(&bracketPos, m_text->m_width * 0.5f, -1, 1.0f);
+	VTable0x00();
+}
+
 // FUNCTION: LEGORACERS2 0x419fa0
 void cMenuVolume::VTable0x0c()
 {
