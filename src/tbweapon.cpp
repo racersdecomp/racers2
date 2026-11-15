@@ -581,7 +581,7 @@ void cTBWeapon::VTable0x34(int p_a)
 	sMatrix33 rot;
 	rot.FUN_004a4f60(m_angle);
 	sVec3 pos;
-	if (m_phase == 1 || m_state > 2) {
+	if (m_phase == 1 || m_state >= 3) {
 		pos = m_pos;
 	} else {
 		pos = ((cUnk0x48View*) ((cAIObject*) m_unk0x190)->m_unk0x1e8->m_unk0x48)->m_pos;

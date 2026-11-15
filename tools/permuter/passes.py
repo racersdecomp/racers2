@@ -602,19 +602,26 @@ def p_compound_assign(ctx):
     for root, _ in ctx.all_exprs():
         for n, _p in root.walk():
             if n.kind == "bin" and n.op in ("+=", "-=", "*=", "&=", "|=", "^=", "<<=", ">>=") and ctx.pure(n.kids[0]) \
-                    and (ctx.kind(n.kids[0]) in ("int", "ptr") or ctx.allow_fp):
+                    and ctx.kind(n.kids[0]) in ("int", "ptr", "fp"):
                 sites.append(("expand", n))
             if n.kind == "bin" and n.op == "=" and n.kids[1].kind == "bin" and n.kids[1].op in ("+", "-", "*", "&", "|", "^", "<<", ">>"):
                 a = n.kids[0]
                 l = n.kids[1].kids[0]
                 if S.text_of(ctx.toks, a.lo, a.hi) == S.text_of(ctx.toks, l.lo, l.hi) and ctx.pure(a) and \
-                        (ctx.kind(a) in ("int", "ptr") or ctx.allow_fp):
+                        ctx.kind(a) in ("int", "ptr", "fp"):
                     sites.append(("contract", n))
+                rr = n.kids[1].kids[1]
+                if n.kids[1].op in ("+", "*", "&", "|", "^") and S.text_of(ctx.toks, a.lo, a.hi) == S.text_of(ctx.toks, rr.lo, rr.hi) \
+                        and ctx.pure(a) and ctx.kind(a) == "int" and ctx.pure(l):
+                    sites.append(("contract_r", n))
     s = ctx.pick(sites)
     if s is None:
         return None
     how, n = s
     a = n.kids[0]
+    if how == "contract_r":
+        r = n.kids[1]
+        return ctx.splice(n.lo, n.hi, ctx.sub(a.lo, a.hi) + T(r.op + "=") + paren_if(ctx, r.kids[0], BINP(r.op)))
     if how == "expand":
         op = n.op[:-1]
         new = ctx.sub(a.lo, a.hi) + T("=") + ctx.sub(a.lo, a.hi) + T(op) + paren_if(ctx, n.kids[1], BINP(op))
@@ -969,3 +976,6 @@ def enabled(allow_fp=False, allow_unsafe=False, only=None):
             continue
         out.append(p)
     return out
+
+
+from . import passes2  # noqa: E402,F401  (registers the perm2 passes)

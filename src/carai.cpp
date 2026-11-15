@@ -1568,14 +1568,14 @@ int cCarAIObject::FUN_00458160()
 	int result = 0;
 	sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
 	sVec3 right;
-	right.m_x = matrix->m_m[0][2];
-	right.m_y = matrix->m_m[1][2];
-	right.m_z = matrix->m_m[2][2];
+	{ float t = matrix->m_m[0][2]; right.m_x = t; }
+	{ float t = matrix->m_m[1][2]; right.m_y = t; }
+	{ float t = matrix->m_m[2][2]; right.m_z = t; }
 	matrix = m_unk0x58->m_body.VTable0x18();
 	sVec3 up;
-	up.m_x = matrix->m_m[0][1];
-	up.m_y = matrix->m_m[1][1];
-	up.m_z = matrix->m_m[2][1];
+	{ float t = matrix->m_m[0][1]; up.m_x = t; }
+	{ float t = matrix->m_m[1][1]; up.m_y = t; }
+	{ float t = matrix->m_m[2][1]; up.m_z = t; }
 	sVec3 d = *m_unk0x284->VTable0x14();
 	sVec3* position = m_unk0x58->m_body.VTable0x14();
 	d.m_x = d.m_x - position->m_x;
@@ -1584,13 +1584,13 @@ int cCarAIObject::FUN_00458160()
 	if (FUN_004b73d0(&right, &d, &up) == 0) {
 		matrix = m_unk0x284->VTable0x18();
 		sVec3 right2;
-		right2.m_x = matrix->m_m[0][2];
-		right2.m_y = matrix->m_m[1][2];
-		right2.m_z = matrix->m_m[2][2];
+		{ float t = matrix->m_m[0][2]; right2.m_x = t; }
+		{ float t = matrix->m_m[1][2]; right2.m_y = t; }
+		{ float t = matrix->m_m[2][2]; right2.m_z = t; }
 		matrix = m_unk0x284->VTable0x18();
-		up.m_x = matrix->m_m[0][1];
-		up.m_y = matrix->m_m[1][1];
-		up.m_z = matrix->m_m[2][1];
+		{ float t = matrix->m_m[0][1]; up.m_x = t; }
+		{ float t = matrix->m_m[1][1]; up.m_y = t; }
+		{ float t = matrix->m_m[2][1]; up.m_z = t; }
 		if (m_unk0x2b0 != 0) {
 			right2.m_x = -right2.m_x;
 			right2.m_y = -right2.m_y;
