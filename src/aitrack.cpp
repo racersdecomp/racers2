@@ -336,39 +336,38 @@ int cKillSphereSupervisor::FUN_004b55c0(float* p_pos)
 	int found = 0;
 	int i = 0;
 	cKillSphere** sphere = m_spheres;
-	do {
-		if (found) {
-			break;
-		}
-
+	while (!found) {
 		cKillSphere* s = *sphere;
 		if (s) {
-			float dx = p_pos[0] - s->m_pos.m_x;
-			float dy = p_pos[1] - s->m_pos.m_y;
-			float dz = p_pos[2] - s->m_pos.m_z;
-			if (dx * dx + dy * dy + dz * dz < s->m_radiusSq) {
+			sVec3 d = *(sVec3*) p_pos;
+			d.m_x = d.m_x - s->m_pos.m_x;
+			d.m_y = d.m_y - s->m_pos.m_y;
+			d.m_z = d.m_z - s->m_pos.m_z;
+			if (d.FUN_inline_LengthSqZyx() < s->m_radiusSq) {
 				found = 1;
 			}
 		}
 
 		i++;
 		sphere++;
-	} while (i < 0x40);
+		if (i >= 0x40) {
+			break;
+		}
+	}
 
 	i = 0;
 	cKillBox** box = m_boxes;
-	do {
-		if (found) {
-			return found;
-		}
-
+	while (!found) {
 		if (*box && (*box)->FUN_004b53a0(p_pos)) {
 			found = 1;
 		}
 
 		i++;
 		box++;
-	} while (i < 0x40);
+		if (i >= 0x40) {
+			break;
+		}
+	}
 
 	return found;
 }
@@ -1382,10 +1381,11 @@ void cAIAgent::FUN_004b6fa0()
 // FUNCTION: LEGORACERS2 0x4b7250
 float cAIAgent::FUN_004b7250(sVec3* p_target, float p_radius)
 {
-	cGeneralMobile& car = *m_car;
-	float radius = p_radius * 0.5f + car.cObject::m_unk0x50 * 0.5f;
+	float rhalf = p_radius * 0.5f;
+	float chalf = m_car->cObject::m_unk0x50 * 0.5f;
+	float radius = rhalf + chalf;
 	sVec3 d = *p_target;
-	sVec3* pos = car.GetPos();
+	sVec3* pos = m_car->GetPos();
 	d.m_x = d.m_x - pos->m_x;
 	d.m_y = d.m_y - pos->m_y;
 	d.m_z = d.m_z - pos->m_z;
@@ -1393,7 +1393,7 @@ float cAIAgent::FUN_004b7250(sVec3* p_target, float p_radius)
 		return 255.0f;
 	}
 
-	sVec3 velocity = car.m_unk0xc0;
+	sVec3 velocity = m_car->m_unk0xc0;
 	if (velocity.m_x == 0.0f && velocity.m_z == 0.0f) {
 		return 255.0f;
 	}

@@ -627,15 +627,14 @@ int cBloodhound::FUN_00483030()
 		return 1;
 	}
 	sVec3* tp = BhField<cGeneralMobile*>(m_unk0x4cc, 0x1e8)->GetPos();
-	sVec3 aim;
-	aim.m_x = tp->m_x;
-	aim.m_y = tp->m_y + 1.5f;
-	aim.m_z = tp->m_z;
+	sVec3 aim = *tp;
+	aim.m_y = aim.m_y + 1.5f;
 	FUN_00483110(&aim, 1);
-	float dx = aim.m_x - m_pos.m_x;
-	float dy = aim.m_y - m_pos.m_y;
-	float dz = aim.m_z - m_pos.m_z;
-	if (dx * dx + dy * dy + dz * dz < 3.0f) {
+	sVec3 d = aim;
+	d.m_x = d.m_x - m_pos.m_x;
+	d.m_y = d.m_y - m_pos.m_y;
+	d.m_z = d.m_z - m_pos.m_z;
+	if (d.FUN_inline_LengthSqZyx() < 3.0f) {
 		m_unk0x188 = 5;
 		m_unk0x4cc->VTable0x3c(&g_hitByBloodhound, this);
 	}
