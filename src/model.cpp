@@ -546,7 +546,7 @@ int cModel::FUN_004a80c0(cFile* p_file, int p_tag, unsigned int p_size)
 // The vertex header read from the model file (0x28 bytes) and handed to the vertex buffer.
 struct sModelVertexHeader {
 	char m_unk0x00[8];
-	int m_unk0x08;            // 0x08 set to the vertex count after reading
+	int m_unk0x08;            // 0x08 as read from the file (the loader only keeps a running total of the counts)
 	int m_unk0x0c;            // 0x0c
 	int m_stride;             // 0x10 bytes per vertex
 	char m_unk0x14[4];        // 0x14
@@ -572,7 +572,7 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 {
 	cFile* file = p_file;
 	int streamed = 0;
-	int local84 = 0;
+	int local84 = 0; // running vertex total (never read)
 	int totalMeshes = 0;
 	int ignored;
 	int boundsFlag;
@@ -829,7 +829,7 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 					header.m_unk0x1c = 0;
 					file->FUN_004a2290(header.m_data, header.m_count * header.m_stride, 1);
 					unsigned int format = g_renderer->VTable0x110(mesh->m_layers.m_mask);
-					header.m_unk0x08 = local84 + header.m_count;
+					local84 += header.m_count;
 					mesh->m_unk0x0c = g_renderer->VTable0x44(header.m_flags | format, header.m_count, (signed char) mesh->m_layers.m_unk0x07, unique);
 					mesh->m_unk0x0c->VTable0x10(&header, 0);
 					cMemManager::GetInstance()->Free(header.m_data);
