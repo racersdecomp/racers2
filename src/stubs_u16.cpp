@@ -3,8 +3,6 @@
 #include "gmglobals.h"
 #include "textbox.h"
 
-// The object at 0x554488 (the HUD resources). Unannotated: 0x554488 is inside the cGameManager.
-
 // The speaker table (0x543728) and the voice sets (0x5436e0).
 // GLOBAL: LEGORACERS2 0x543728
 sTextBoxSpeaker g_textBoxSpeakers[63] = {

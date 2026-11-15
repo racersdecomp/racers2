@@ -1,0 +1,221 @@
+# Addresses for tools/autostub.py (stubs it generates in src/stubs_auto.cpp).
+#   <signature or mangled name>  <0xADDR | ->  [# comment, copied above the stub]
+# Signature = the stub's qualified name and argument types exactly as autostub prints them
+# (see <build>/autostub_report.txt), e.g.  cFoo::cFoo(int, cBar*)  or  cFoo::Get() const;
+# data symbols are listed by name (g_unk0x5790d0). 0xADDR annotates the stub (// STUB: for functions,
+# // GLOBAL: for data); '-' leaves it unannotated even when its name carries an address.
+# Functions named FUN_xxxxxxxx are annotated automatically and need no entry. Data is only
+# annotated when listed here - never list addresses inside the cGameManager object
+# (0x5543f8-0x55dfd8) or the shared float constants (tools/shared_constants.txt).
+CBaseDispatch::~CBaseDispatch() 0x4a0c50  # ctlutil.cpp
+CBaseObject::CBaseObject(const char*) -  # DirectShow base classes (strmbase) called by ctlutil.cpp / wxlist.cpp / mtype.cpp. combase.cpp
+CBaseObject::~CBaseObject() 0x4a03f0
+CMediaPosition::GetIDsOfNames(const _GUID&, unsigned short**, unsigned int, unsigned long, long*) 0x4a0eb0
+CMediaPosition::GetTypeInfo(unsigned int, unsigned long, ITypeInfo**) 0x4a0e80
+CMediaPosition::GetTypeInfoCount(unsigned int*) 0x4a0e60
+CMediaPosition::Invoke(long, const _GUID&, unsigned long, unsigned short, tagDISPPARAMS*, tagVARIANT*, tagEXCEPINFO*, unsigned int*) 0x4a0ee0
+CMediaPosition::NonDelegatingQueryInterface(const _GUID&, void**) 0x4a0e10
+cAnimTrack::cAnimTrack(int) 0x4f6840
+cAnimTrack::~cAnimTrack() 0x4f68a0
+cBonusMars::VTable0x60() -  # Slot 0x60 of cBonusMars is cBonusXalax::VTable0x60 (0x4983b0) in the original.
+cCineController::VTable0x04() -  # Slots 1 and 2 of cCineController are the shared empty function 0x479030.
+cControllerRecord::FUN_00479030() -  # 0x479030 is the shared bare ret, annotated as cSecondaryFXManager::FUN_004aa790 (secondaryfxmanager.cpp); these copies are folded into it in the original.
+cDisplay::ResetTextureStages() 0x4ae010
+cHudWidget::cHudWidget(int) 0x4196f0
+cIceCrystal::VTable0x58(int) -  # 0x488b00 is cOilSlick::VTable0x58 (oilslick.cpp).
+cInputManager::VTable0x04() 0x4aed30
+cLR2App::SetDisplayMode(const sDisplayMode*, int) 0x49b5a0
+cLR2App::VTable0x00() 0x49b5d0
+cLR2App::VTable0x04() 0x49b780
+cLR2App::VTable0x44() -  # Placeholder virtual functions (unannotated, see above). cLR2App slots whose functions (0x479030, 0x486a70) are shared with other classes.
+cMobileBody::Body0x3c(int, int) -  # Unannotated placeholder virtual (cMobileBody 0x3c = 0x4038e0), moved from stubs.cpp with g42's signature (cUnk0x54::VTable0x24 is real in mobilebody.cpp).
+cMobileBody::VTable0x00(int) -  # cMobileBody's virtual functions that are not inline (placeholders, unannotated).
+cPickup::VTable0x54() -  # 0x4ba130 (folded with cCamera::VTable0x58: return 0.0f).
+cSaveGame::FUN_004111b0(cGoldenBrick*) 0x4111b0  # Stand-ins for code outside the golden brick unit (0x43b370). Remove each when its real unit lands. cSaveGame::FUN_004111b0 (gameprogress.cpp in worktree g15): returns 1 when the brick is not yet in the save game. Returns 0 here, so no brick is created until the real one is linked in.
+cScrollingMenu::cScrollingMenu(int) 0x4609e0
+cScrollingMenu::~cScrollingMenu() 0x460a50
+cSoundSample::cSoundSample() 0x4b0a20
+cSoundSample::~cSoundSample() 0x4b0a80
+cSoundUnk0x34::cSoundUnk0x34() 0x4b0fa0
+cSoundUnk0x34::~cSoundUnk0x34() 0x4b1000
+cUnk0x460680::cUnk0x460680() 0x460680
+cUnk0x4731f0::cUnk0x4731f0() 0x4731f0
+cUnk0x475a50::cUnk0x475a50() 0x475a50
+cUnk0x475a50::~cUnk0x475a50() 0x475a90
+cUnk0x477fd0::cUnk0x477fd0() 0x477fd0
+cUnk0x477fd0::~cUnk0x477fd0() 0x478010
+cUnk0x47b230::cUnk0x47b230() 0x47b230
+cUnk0x4c3540::cUnk0x4c3540(int, cUnk0x4c3540*) 0x4c3ed0
+cUnk0x4c3540::cUnk0x4c3540(int, const char*, const char*, int, int) 0x4c3540  # Font (other cluster); signatures from g25.
+cUnk0x4f9100::cUnk0x4f9100() 0x4f9100
+cUnk0x4f9100::cUnk0x4f9100(int) 0x4f9110
+cUnk0x4f9100::~cUnk0x4f9100() 0x4f9640
+cUnk0x554494::FUN_0044e190(int, int, int) 0x44e190  # cUnk0x4d62b0 is the engine cluster's cSplineSkeleton (splineskeleton.h): drop these 3 stubs there.
+cUnk0x5544a4::FUN_00490130(int) 0x490130  # g_unk0x53156c (30.0) is defined (annotated) in legocar.cpp.
+cUnk0x67a090::~cUnk0x67a090() -  # The 0x479030 copy (empty, shared): not annotated twice.
+g_unk0x53e390 0x53e390 [5]  # Globals of the attract mode / Game Manager / pause screen units (w/g2). The two tables are placeholders without the original data.
+g_unk0x53e3bc 0x53e3bc
+g_unk0x53e3c0 0x53e3c0  # Bonus games / chat box (sg7). Provisional.
+g_unk0x53ed7c 0x53ed7c
+g_unk0x541b78 0x541b78  # cBonusVortex factory
+g_unk0x541e68 0x541e68  # cGoldenBrick factory
+g_unk0x542ee0 0x542ee0  # cLegoTerrain factory
+g_unk0x5430f8 0x5430f8
+g_unk0x543508 0x543508  # cThePits factory
+g_unk0x543518 0x543518  # cThrusterMobile factory
+g_unk0x543560 0x543560  # cBergAIObject factory
+g_unk0x543578 0x543578  # cBonusAIObject factory
+g_unk0x543590 0x543590  # cCarAIObject factory
+g_unk0x5435a8 0x5435a8  # cMechAIObject factory
+g_unk0x5435bc 0x5435bc  # cCinematicCamera factory
+g_unk0x5435c0 0x5435c0  # cCinematicTarget factory
+g_unk0x5435c4 0x5435c4
+g_unk0x544b98 0x544b98 [4]
+g_unk0x544be8 0x544be8
+g_unk0x544bf0 0x544bf0 [4]
+g_unk0x5454f8 0x5454f8
+g_unk0x546fb8 0x546fb8  # cClouds factory
+g_unk0x546fc4 0x546fc4  # cWorldRain factory
+g_unk0x54714c 0x54714c  # cWorldSnow factory
+g_unk0x547248 0x547248  # cSunFlare factory
+g_unk0x547358 0x547358  # cBoulderSpitter factory
+g_unk0x5475d0 0x5475d0  # cFireWork factory
+g_unk0x5477e0 0x5477e0  # cGeyser factory
+g_unk0x5478ec 0x5478ec  # cLaser factory
+g_unk0x5478f8 0x5478f8  # cShootingStars factory
+g_unk0x54868c 0x54868c  # cScriptTrigger factory
+g_unk0x5490ec 0x5490ec  # cLegoStomperMech factory
+g_unk0x549334 0x549334  # cBonusPickup factory
+g_unk0x549a74 0x549a74
+g_unk0x549a78 0x549a78
+g_unk0x549bb8 0x549bb8
+g_unk0x549dfc 0x549dfc
+g_unk0x549e80 0x549e80
+g_unk0x54a3dc 0x54a3dc
+g_unk0x54a3e0 0x54a3e0
+g_unk0x54a430 0x54a430
+g_unk0x54a620 0x54a620
+g_unk0x54aa94 0x54aa94
+g_unk0x54aaa0 0x54aaa0
+g_unk0x54ab28 0x54ab28
+g_unk0x54aca4 0x54aca4
+g_unk0x54acb8 0x54acb8
+g_unk0x54af24 0x54af24
+g_unk0x54af40 0x54af40
+g_unk0x54aff4 0x54aff4
+g_unk0x54b940 0x54b940
+g_unk0x54b974 0x54b974
+g_unk0x54b9ac 0x54b9ac
+g_unk0x54b9cc 0x54b9cc
+g_unk0x54b9d8 0x54b9d8
+g_unk0x54b9dc 0x54b9dc
+g_unk0x54b9e0 0x54b9e0
+g_unk0x54b9e4 0x54b9e4
+g_unk0x54ba5c 0x54ba5c
+g_unk0x54ba8c 0x54ba8c
+g_unk0x54baa4 0x54baa4  # Vertex and index tables for the shapes drawn by the visualisation code (initialised data).
+g_unk0x54baa8 0x54baa8
+g_unk0x54babc 0x54babc
+g_unk0x54bac0 0x54bac0
+g_unk0x553888 0x553888 [0x80]
+g_unk0x5543f8 0x5543f8
+g_unk0x554450 0x554450
+g_unk0x554454 0x554454
+g_unk0x554458 0x554458
+g_unk0x55446c 0x55446c  # Localisation used by the glyph table (0x55446c).
+g_unk0x554474 0x554474  # Start lights (g16). Provisional.
+g_unk0x554478 0x554478
+g_unk0x55447c 0x55447c
+g_unk0x554480 0x554480
+g_unk0x554484 0x554484
+g_unk0x554488 -  # The object at 0x554488 (the HUD resources). Unannotated: 0x554488 is inside the cGameManager.
+g_unk0x55448c 0x55448c
+g_unk0x554490 0x554490
+g_unk0x554494 0x554494
+g_unk0x55449c 0x55449c
+g_unk0x5544a0 0x5544a0
+g_unk0x5544a8 0x5544a8
+g_unk0x5544b0 0x5544b0
+g_unk0x5544b4 0x5544b4
+g_unk0x5544b8 -  # cGameManager members (0x5543f8 - 0x55dfd8): never annotated, see worktree_brief.md.
+g_unk0x5544bc 0x5544bc
+g_unk0x5544c4 0x5544c4
+g_unk0x5544c8 -  # cGameManager member (unannotated, see worktree_brief.md).
+g_unk0x5544dc 0x5544dc [16]  # Cinematics / the pits (sg5). Provisional.
+g_unk0x561238 0x561238
+g_unk0x561714 0x561714
+g_unk0x56e2a0 0x56e2a0
+g_unk0x56fa28 0x56fa28
+g_unk0x56fb34 0x56fb34
+g_unk0x570e08 0x570e08 [4]
+g_unk0x572b58 0x572b58
+g_unk0x572f94 0x572f94
+g_unk0x5780e0 0x5780e0  # Description of the bonus pickup's child model (dynamic initialiser 0x495b90 / 0x495ba0, not decompiled).
+g_unk0x58b8f0 0x58b8f0  # Direct3D device (screenshot.cpp); inside the display object at 0x58b140. Provisional.
+g_unk0x653010 0x653010  # D3D buffer code (d3dbuffer.cpp): nonzero while the device is lost? Provisional.
+g_unk0x653080 0x653080
+g_unk0x653114 0x653114
+g_unk0x679b6c 0x679b6c
+g_unk0x679b70 0x679b70
+g_unk0x679b74 0x679b74
+g_unk0x679e30 0x679e30
+g_unk0x679e34 0x679e34
+g_unk0x679e38 0x679e38
+g_unk0x679fe0 0x679fe0
+g_unk0x6fc160 0x6fc160
+g_unk0x6fc164 0x6fc164
+g_unk0x6fc178 0x6fc178
+g_unk0x6fc17c 0x6fc17c
+g_unk0x6ff034 0x6ff034
+g_unk0x6ff038 0x6ff038
+g_unk0x6ff03c 0x6ff03c
+g_unk0x6ff040 0x6ff040
+g_unk0x6ff400 0x6ff400 [0x40]
+sAIInput::sAIInput() 0x427470
+sCineEntry::sCineEntry() 0x45c660
+sCineSlot::sCineSlot() 0x45c6b0
+sCineSlot::~sCineSlot() -  # Also 0x479030 (folded into the annotated copy, cSecondaryFXManager::FUN_004aa790).
+sCollisionEntry::~sCollisionEntry() 0x4fb680
+sColour::sColour(unsigned int) 0x474280
+sCorkVertex::sCorkVertex() -  # The shared empty constructor 0x409190 (folded; not annotated).
+sNetRec::sNetRec() -  # 0x409190 (the shared empty constructor) is annotated as sVec2::sVec2.
+sRacerProgress::~sRacerProgress() -  # 0x479030 again (shared bare ret).
+sVec2::sVec2() 0x409190
+sVec3C::sVec3C() -  # 0x409190 (the shared empty constructor) is annotated as sVec2::sVec2.
+g_unk0x554508 - [8]
+CUnknown::NonDelegatingAddRef() 0x4a04d0
+CUnknown::NonDelegatingRelease() 0x4a04f0
+g_unk0x554470 0x554470
+??0sSkidStage@@QAE@XZ 0x43b860 keep  # sSkidStage::sSkidStage: not referenced by our code, but names a call target in the original
+?FUN_004aebb0@cDisplay@@QAEXXZ 0x4aebb0 keep  # cDisplay::FUN_004aebb0: not referenced by our code, but names a call target in the original
+?FUN_004b0fc0@cSoundUnk0x34@@QAEXXZ 0x4b0fc0 keep  # cSoundUnk0x34::FUN_004b0fc0: not referenced by our code, but names a call target in the original
+?VTable0x04@cRenderGroupCacheC@@UAEXXZ 0x4bd900 keep  # cRenderGroupCacheC::VTable0x04: not referenced by our code, but names a call target in the original
+?FUN_004c3db0@sFont@@QAEHHPAUsOverlaySpriteDesc@@PAM@Z 0x4c3db0 keep  # sFont::FUN_004c3db0: not referenced by our code, but names a call target in the original
+cBonusAIObject::VTable0x54() -  # 0x41c3f0 is cFrontEnd::VTable0x50 (frontend.cpp; this slot points at the same folded body): unannotated.
+cBonusAIObject::VTable0x68() 0x4534b0
+cGfMenuB::FUN_004194c0(int) 0x4194c0  # Callees of the front-end unit (w/g36, frontend.cpp) that are not decompiled yet.
+cGfMenuC::cGfMenuC() 0x4122d0
+cPickupFxA::VTable0x00() -  # w/g49: the pickup effect slots that are not decompiled yet (unannotated placeholders; the vtables 0x5341b8 / 0x5341a4 are annotated in pickupmanager.h).
+cUnk0x554478::FUN_00406980(cObject*) 0x406980  # Callees of the HUD unit (w/g40, hud.cpp) that are not decompiled yet.
+g_cheatSequences 0x53ec88  # ---- w/g11 (menu list, cheat input) ---- The cheat button sequences (0x53ec88) - the real table data is not extracted yet (all zero).
+g_unk0x543c14 0x543c14  # w/g12's voice tables 0x5436e0 / 0x543730 are u16's g_textBoxVoices / g_textBoxSpeakers (stubs_u16.cpp, voiceplayer.h).
+g_unk0x543c80 0x543c80
+g_unk0x543c84 0x543c84
+g_unk0x543ca8 0x543ca8
+g_unk0x543cac 0x543cac
+g_unk0x543ccc 0x543ccc
+g_unk0x543cd0 0x543cd0
+g_unk0x543cf0 0x543cf0
+g_unk0x543cf4 0x543cf4
+g_unk0x543d34 0x543d34
+g_unk0x543d38 0x543d38
+g_unk0x561b60 0x561b60  # w/g38: .bss of the game flow unit (save buffer, checksums) and other units' globals it reads.
+g_unk0x569b14 0x569b14
+g_unk0x569b18 0x569b18
+g_unk0x569b1c 0x569b1c
+g_unk0x56b94c 0x56b94c
+g_unk0x56b950 0x56b950
+g_unk0x56cdb8 0x56cdb8  # w/g12: the Berg's body description (filled by the static initialiser 0x43dee0, not written yet).
+g_unk0x570c54 0x570c54
+sCineSlot::FUN_00479030() -  # Shared bare ret at 0x479030 (annotated elsewhere).
+sUniqueBrickUnk0x28::sUniqueBrickUnk0x28() -  # The four 0x28-byte records of a brick: the shared empty constructor 0x409190 (annotated as sVec2::sVec2 in stubs.cpp).

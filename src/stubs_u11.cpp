@@ -1,7 +1,5 @@
 #include "goldenbrick.h"
 
-// Stand-ins for code outside the golden brick unit (0x43b370). Remove each when its real unit lands.
-
 // Lives in the cBonusVortex unit (0x439380). Faithful to the Ghidra decompilation: p_param == 0 sets
 // the flag bits (1 << 1, 1 << 3 and 1 << 2 of m_flags, and 0x2000000 with bit 3), non-zero clears them.
 // STUB: LEGORACERS2 0x439b50
