@@ -420,10 +420,6 @@ cCineController* g_unk0x56fb34;
 // GLOBAL: LEGORACERS2 0x570c54
 int g_unk0x570c54[1];
 
-// autostub: ?g_unk0x570e08@@3PADA
-// GLOBAL: LEGORACERS2 0x570e08
-char g_unk0x570e08[4];
-
 // autostub: ?g_unk0x572b58@@3MA
 // GLOBAL: LEGORACERS2 0x572b58
 float g_unk0x572b58;
@@ -733,25 +729,6 @@ int cGfScreen70::FUN_00464240(float, cInputState*)
 // STUB: LEGORACERS2 0x4644d0
 void cGfScreen70::FUN_004644d0(int)
 {
-}
-
-// autostub: ?FUN_00467ba0@cCarBuilderScreen@@QAEXPAUsFont@@H@Z
-// STUB: LEGORACERS2 0x467ba0
-void cCarBuilderScreen::FUN_00467ba0(sFont*, int)
-{
-}
-
-// autostub: ?FUN_00467ff0@cCarBuilderScreen@@QAEXHHH@Z
-// STUB: LEGORACERS2 0x467ff0
-void cCarBuilderScreen::FUN_00467ff0(int, int, int)
-{
-}
-
-// autostub: ?FUN_00468350@cCarBuilderScreen@@QAEHMPAVcInputState@@@Z
-// STUB: LEGORACERS2 0x468350
-int cCarBuilderScreen::FUN_00468350(float, cInputState*)
-{
-	return 0;
 }
 
 // autostub: ?FUN_00473140@@YAPBUDIEFFECT@@HMMM@Z

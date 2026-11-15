@@ -2,6 +2,7 @@
 #define CARBUILDER_H
 
 #include "carbuilderbrick.h"
+#include "carbuilderwheel.h"
 #include "carbuildercollision.h"
 #include "name.h"
 #include "objectlist.h"
@@ -102,8 +103,35 @@ typedef cUnk0x554470 sCarBuilderGame;
 // the constructor (0x467cc9) and destructor (0x467db0) are in the unit at 0x467xxx.
 // SIZE 0x550
 // VTABLE: LEGORACERS2 0x532930
+// The description of a car builder (built by cCarBuilderScreen::FUN_00467ba0): the common head,
+// then the world mask, the origin and two cell sizes.
+// SIZE 0x4c
+struct sCarBuilderDesc {
+	sCarBuilderDesc(const sObjectDescHeadCB& p_head, unsigned int p_worlds, const sVec3& p_origin, const sBrickCell& p_dims, const sBrickCell& p_cell)
+		: m_head(p_head), m_worlds(p_worlds), m_origin(p_origin), m_dims(p_dims), m_cell(p_cell)
+	{
+	}
+
+	sObjectDescHeadCB m_head; // 0x00
+	unsigned int m_worlds;    // 0x34
+	sVec3 m_origin;           // 0x38
+	sBrickCell m_dims;        // 0x44 size of the voxel grid
+	sBrickCell m_cell;        // 0x48 size of the origin cell
+};
+
 class cCarBuilder : public cObject {
 public:
+	// INLINE (the only construction is in cCarBuilderScreen::FUN_00467ba0)
+	cCarBuilder(sObjectDesc* p_desc)
+		: cObject(9, p_desc, 0), m_cellSize(0.4f), m_cellHeight(0.16f), m_worlds(((sCarBuilderDesc*) p_desc)->m_worlds),
+		  m_hasCar(0), m_origin(((sCarBuilderDesc*) p_desc)->m_origin), m_originCell(((sCarBuilderDesc*) p_desc)->m_cell),
+		  m_dims(((sCarBuilderDesc*) p_desc)->m_dims)
+	{
+	}
+	virtual ~cCarBuilder();                    // 0x467db0 (scalar deleting), carbuilderscreen.cpp
+	// FUNCTION: LEGORACERS2 0x467da0
+	virtual int VTable0x50() { return sizeof(*this); }
+
 	void FUN_004a2f10();                  // 0x4011b0 slot 4: create the bricks
 	void FUN_004a2fe0();                  // 0x401420 slot 7: destroy the bricks
 
