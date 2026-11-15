@@ -1594,9 +1594,72 @@ float sVec3::FUN_00431ef0(const sVec3& p_other) const
 	return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
 }
 
-// STUB: LEGORACERS2 0x431f10
+// GLOBAL: LEGORACERS2 0x530754
+const float g_unk0x530754 = 1.0f;
+
+// GLOBAL: LEGORACERS2 0x530930
+const float g_unk0x530930 = 5.0f;
+
+// FUNCTION: LEGORACERS2 0x431f10
 void cHud::FUN_00431f10(float p_time)
 {
+	if (g_unk0x53e3c0->m_mode != 5) {
+		float target = m_unk0x64->m_unk0x190;
+		if (target <= m_unk0x1bc) {
+			if (target < m_unk0x1bc) {
+				float value = m_unk0x1bc - g_unk0x530754 * p_time;
+				m_unk0x1bc = value;
+				if (value < target) {
+					m_unk0x1bc = target;
+				}
+			}
+		}
+		else {
+			float value = g_unk0x530754 * p_time + m_unk0x1bc;
+			m_unk0x1bc = value;
+			if (target < value) {
+				m_unk0x1bc = target;
+			}
+		}
+		float fill = m_unk0x1bc;
+		sVec2 pos = *m_manager->m_layout.FUN_0042dd40(6);
+		sVec2* base = m_manager->m_layout.FUN_0042dd40(7);
+		sVec2 size(base->m_x * 0.2f, base->m_y);
+		m_sprites[8]->FUN_004b2e20(0);
+		cUnk0x554488* table = g_unk0x554488;
+		for (int i = 0; i < 5; i++) {
+			sOverlaySprite* sprite = m_sprites[3 + i];
+			if (fill < 0.2f) {
+				if (0.0f < fill) {
+					float f = fill * g_unk0x530930;
+					sVec2 part(f * size.m_x, size.m_y);
+					sprite->FUN_004b2f30(&part);
+					sHudTexRect rect = *table->FUN_inline_Rect(22 + i);
+					rect.m_uv[1].m_x = rect.m_uv[0].m_x + (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * f;
+					*(sHudTexRect*) &sprite->m_desc.m_texture = rect;
+					sVec2 rest(f * size.m_x + pos.m_x, pos.m_y);
+					m_sprites[8]->FUN_004b2e40(&rest);
+					sVec2 restSize(size.m_x - part.m_x, size.m_y);
+					m_sprites[8]->FUN_004b2f30(&restSize);
+					rect = *table->FUN_inline_Rect(21);
+					rect.m_uv[0].m_x = (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * f + rect.m_uv[0].m_x;
+					*(sHudTexRect*) &m_sprites[8]->m_desc.m_texture = rect;
+					m_sprites[8]->FUN_004b2e20(1);
+				}
+				else {
+					sprite->FUN_004b2f30(&size);
+					*(sHudTexRect*) &sprite->m_desc.m_texture = *table->FUN_inline_Rect(21);
+				}
+			}
+			else {
+				sprite->FUN_004b2f30(&size);
+				*(sHudTexRect*) &sprite->m_desc.m_texture = *table->FUN_inline_Rect(22 + i);
+			}
+			sprite->FUN_004b2e20(1);
+			pos.m_x += size.m_x;
+			fill -= 0.2f;
+		}
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4321f0
