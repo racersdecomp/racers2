@@ -29,7 +29,7 @@ def main():
         if e.get('type') != 1 or e.get('stub') or m is None:
             continue
         score[a] = m
-        if m == 1.0 or e.get('effective'):
+        if m == 1.0:   # exact only, the same rule as the headline count
             exact.add(a)
     equiv = set()
     for name in ('equiv_full4.json', 'equiv_full3.json', 'equiv_full2.json'):
