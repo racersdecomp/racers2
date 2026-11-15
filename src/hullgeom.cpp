@@ -104,30 +104,27 @@ sVec3* cUnk0x4f9100::FUN_004f91f0(sVec3* p_out)
 	min.m_y = 1e8f;
 	min.m_z = 1e8f;
 	sVec3 v;
+	sVec3 corner;
 	int i;
 
 	for (i = 0; i < m_unk0x10; i++) {
 		float* s = (float*) ((char*) m_unk0x08 + i * 0x14);
-		v.m_z = s[2] - s[3];
-		v.m_y = s[1] - s[3];
-		v.m_x = s[0] - s[3];
+		v.FUN_inline_Set(s[0] - s[3], s[1] - s[3], s[2] - s[3]);
 		FUN_004f9170((float*) &min, (float*) &v);
 	}
 	for (i = 0; i < m_unk0x14; i++) {
-		sVec3 corner;
 		m_unk0x0c[i].FUN_00506a30((float*) &corner);
 		FUN_004f9170((float*) &min, (float*) &corner);
 	}
 	cUnk0x4fa9a0* hull = m_unk0x00;
 	if (hull) {
-		v.m_x = hull->m_unk0x18.m_x - hull->m_unk0x24.m_x;
-		v.m_y = hull->m_unk0x18.m_y - hull->m_unk0x24.m_y;
-		v.m_z = hull->m_unk0x18.m_z - hull->m_unk0x24.m_z;
-		FUN_004f9170((float*) &min, (float*) &v);
+		v = hull->m_unk0x18;
+		v -= hull->m_unk0x24;
+		corner = v;
+		FUN_004f9170((float*) &min, (float*) &corner);
 	}
 	if (m_unk0x04) {
-		sVec3 b;
-		FUN_004f9170((float*) &min, (float*) m_unk0x04->FUN_004faf20((int) &b));
+		FUN_004f9170((float*) &min, (float*) m_unk0x04->FUN_004faf20((int) &corner));
 	}
 	*p_out = min;
 	return p_out;
@@ -141,30 +138,27 @@ sVec3* cUnk0x4f9100::FUN_004f9340(sVec3* p_out)
 	max.m_y = -1e8f;
 	max.m_z = -1e8f;
 	sVec3 v;
+	sVec3 corner;
 	int i;
 
 	for (i = 0; i < m_unk0x10; i++) {
 		float* s = (float*) ((char*) m_unk0x08 + i * 0x14);
-		v.m_z = s[2] + s[3];
-		v.m_y = s[1] + s[3];
-		v.m_x = s[0] + s[3];
+		v.FUN_inline_Set(s[3] + s[0], s[1] + s[3], s[2] + s[3]);
 		FUN_004f91b0((float*) &max, (float*) &v);
 	}
 	for (i = 0; i < m_unk0x14; i++) {
-		sVec3 corner;
 		m_unk0x0c[i].FUN_00506b90((float*) &corner);
 		FUN_004f91b0((float*) &max, (float*) &corner);
 	}
 	cUnk0x4fa9a0* hull = m_unk0x00;
 	if (hull) {
-		v.m_x = hull->m_unk0x18.m_x + hull->m_unk0x24.m_x;
-		v.m_y = hull->m_unk0x18.m_y + hull->m_unk0x24.m_y;
-		v.m_z = hull->m_unk0x18.m_z + hull->m_unk0x24.m_z;
-		FUN_004f91b0((float*) &max, (float*) &v);
+		v = hull->m_unk0x18;
+		v += hull->m_unk0x24;
+		corner = v;
+		FUN_004f91b0((float*) &max, (float*) &corner);
 	}
 	if (m_unk0x04) {
-		sVec3 b;
-		FUN_004f91b0((float*) &max, (float*) m_unk0x04->FUN_004faf40((int) &b));
+		FUN_004f91b0((float*) &max, (float*) m_unk0x04->FUN_004faf40((int) &corner));
 	}
 	*p_out = max;
 	return p_out;
