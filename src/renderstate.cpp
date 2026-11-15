@@ -268,10 +268,10 @@ int cMaterialList::FUN_004e1e20(sTexSet* p_tex, int p_pass)
 	if (material == 0) {
 		return 0;
 	}
-	if (p_pass < material->m_numPasses) {
-		return material->m_passes[p_pass].FUN_004e2160(p_tex);
+	if (p_pass >= material->m_numPasses) {
+		return 0;
 	}
-	return 0;
+	return material->m_passes[p_pass].FUN_004e2160(p_tex);
 }
 
 // FUNCTION: LEGORACERS2 0x4e1e60

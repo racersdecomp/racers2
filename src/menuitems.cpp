@@ -589,8 +589,8 @@ int cMenuSlider::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 	if (cursor && cursor->m_enabled) {
 		int any = 0;
 		int hits[4];
-		int* hit = hits;
 		sOverlaySprite** sprite = m_sprites;
+		int* hit = hits;
 		int i = 4;
 		do {
 			if (cursor->FUN_00424220(*sprite)) {
@@ -1171,21 +1171,32 @@ void cMenuChoice2::VTable0x00()
 	do {
 		cOverlayText* t = *text;
 		if (t->m_text[0] != 0) {
-			float x = t->m_desc.m_x;
-			float y = t->m_desc.m_y;
-			float right = x + t->m_width;
-			float height = t->FUN_004b3ec0();
-			if (x < m_boundsMin.m_x) {
-				m_boundsMin.m_x = x;
+			sPoint2 min;
+			sPoint2 max;
+			float width = t->m_width;
+			max.m_x = min.m_x = t->m_desc.m_x;
+			max.m_y = min.m_y = t->m_desc.m_y;
+			max.m_x = max.m_x + width;
+			max.m_y = max.m_y + t->FUN_004b3ec0();
+			if (min.m_x < m_boundsMin.m_x) {
+				m_boundsMin.m_x = min.m_x;
 			}
-			if (y < m_boundsMin.m_y) {
-				m_boundsMin.m_y = y;
+			if (min.m_y < m_boundsMin.m_y) {
+				m_boundsMin.m_y = min.m_y;
 			}
+<<<<<<< HEAD
 			if (right > m_boundsMax.m_x) {
 				m_boundsMax.m_x = right;
 			}
 			if (height + y > m_boundsMax.m_y) {
 				m_boundsMax.m_y = height + y;
+=======
+			if (max.m_x > m_boundsMax.m_x) {
+				m_boundsMax.m_x = max.m_x;
+			}
+			if (max.m_y > m_boundsMax.m_y) {
+				m_boundsMax.m_y = max.m_y;
+>>>>>>> integration
 			}
 		}
 		text++;

@@ -647,8 +647,8 @@ void cBonusGame::FUN_00497b10()
 void cBonusGame::FUN_00497be0()
 {
 	cBonusConfig* config = (cBonusConfig*) &g_unk0x554480->m_positions;
-	m_unk0x11c->FUN_004b3d40((sVec2*) config->FUN_0042dd40(0x45), -1);
 	sFont* font = FUN_inline_FontHolder()->m_unk0x0c;
+	m_unk0x11c->FUN_004b3d40((sVec2*) config->FUN_0042dd40(0x45), -1);
 	m_unk0x11c->FUN_004b3e40(font);
 	m_unk0x11c->FUN_004b3e10(4);
 	float* scale = (float*) config->FUN_0042dd40(0x46);

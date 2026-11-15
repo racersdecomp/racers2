@@ -545,8 +545,7 @@ void cUnk0x55447c::FUN_0043ad60(int p_a)
 {
 	int count = p_a ? 1 : 5;
 	sFileName name;
-	cCutscene** row = &m_jumps[0][0];
-	for (int i = 0; i < count; i++, row += 5) {
+	for (int i = 0; i < count; i++) {
 		if (i != p_a) {
 			int n = 1;
 			if (p_a == 0) {
@@ -556,10 +555,9 @@ void cUnk0x55447c::FUN_0043ad60(int p_a)
 				}
 			}
 
-			cCutscene** entry = row;
-			for (int j = 0; j < n; j++, entry++) {
+			for (int j = 0; j < n; j++) {
 				FUN_0043aec0(&name, p_a, i, j);
-				*entry = FUN_0047f820(name.m_name);
+				m_jumps[i][j] = FUN_0047f820(name.m_name);
 			}
 		}
 	}

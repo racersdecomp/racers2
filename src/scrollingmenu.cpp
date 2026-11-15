@@ -552,7 +552,7 @@ void cScrollingMenu::FUN_00460fd0()
 	sVec3 target = g_unk0x570cc8;
 	sVec3 position = g_unk0x570cc8;
 
-	target.m_x = g_unk0x570cd8.m_x + target.m_x;
+	target.m_x = g_unk0x570cd8.m_x + g_unk0x570cc8.m_x;
 	target.m_y = g_unk0x570cd8.m_y + target.m_y;
 	target.m_z = g_unk0x570cd8.m_z + target.m_z;
 	m_camera->FUN_004bb120(&target, &position, &g_unk0x570c70);
@@ -1877,17 +1877,12 @@ void cMenuText::FUN_004639d0(int p_id, unsigned int p_flags, float p_speed)
 // FUNCTION: LEGORACERS2 0x463a60
 void cMenuText::FUN_00463a60(const wchar_t* p_text, unsigned int p_flags, float p_speed)
 {
-	int count = 0;
-
 	m_text->FUN_004b3980(p_text, p_flags, p_speed);
 	m_text->FUN_004b3e50(m_scale);
 
 	float width = m_text->m_width;
 	m_width = width;
-
-	if (width > 0.0001f) {
-		count = FUN_inline_FloatToInt(1.0f / width + c_unk0x5326f8);
-	}
+	int count = width > 0.0001f ? FUN_inline_FloatToInt(1.0f / width + c_unk0x5326f8) : 0;
 
 	while (count > 0) {
 		m_text->FUN_004b3bb0(p_text, 0);

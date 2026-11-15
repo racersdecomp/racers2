@@ -147,18 +147,18 @@ void cMiniFig::FUN_004a2f10()
 	int created = 0;
 	if (!(m_flags & 0x800000)) {
 		created = 1;
-		if (!m_unk0x5c) {
+		if (m_unk0x5c) {
+			int idx = m_unk0x5c->m_unk0x58;
+			m_unk0x84 = FUN_inline_MiniFigTable()->m_entries[idx].m_unk0x10;
+			m_unk0x90 = FUN_inline_MiniFigTable()->m_entries[idx].m_unk0x14;
+			m_unk0x88 = FUN_inline_MiniFigTable()->m_entries[idx].m_unk0x18;
+			m_unk0x8c = FUN_inline_MiniFigTable()->m_entries[idx].m_unk0x1c;
+		}
+		else {
 			m_unk0x84 = m_unk0x70;
 			m_unk0x90 = m_unk0x74;
 			m_unk0x88 = m_unk0x78;
 			m_unk0x8c = m_unk0x7c;
-		}
-		else {
-			sUnk0x53e3c0Entry* entry = &FUN_inline_MiniFigTable()->m_entries[m_unk0x5c->m_unk0x58];
-			m_unk0x84 = entry->m_unk0x10;
-			m_unk0x90 = entry->m_unk0x14;
-			m_unk0x88 = entry->m_unk0x18;
-			m_unk0x8c = entry->m_unk0x1c;
 		}
 
 		sMiniFigBodyDesc* desc;
@@ -234,8 +234,8 @@ void cMiniFig::FUN_004a2f10()
 	m_unk0x68->FUN_inline_Flags()->FUN_inline_SetHead();
 	if (m_unk0x80 == 0) {
 		m_unk0x98 = m_unk0xd8;
-		m_unk0x9c = m_unk0xe0;
 		m_unk0xa0 = m_unk0xdc;
+		m_unk0x9c = m_unk0xe0;
 		FUN_0044f690(m_unk0x90);
 		FUN_0044f650(0);
 		FUN_0044f5d0(m_unk0x88, 0);

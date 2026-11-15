@@ -82,8 +82,8 @@ int cTerrain2::FUN_004c3f40(int p_x, int p_z, float* p_out)
 		p11 = mip->m_data + i1 + 1;
 	}
 
-	p_out[2] = z0;
 	p_out[0] = x0;
+	p_out[2] = z0;
 	p_out[1] = (float) p00->m_height * m_scaleY;
 	p_out[3] = x0;
 	p_out[5] = z1;
