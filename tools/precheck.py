@@ -14,13 +14,20 @@ Checks (each prints PASS / FAIL / INFO with file:line details; the exit code is 
   e  regression gate: every function at 100% on the base (default: merge-base with integration)
      is still at 100%. The base is built once per commit in a temporary git worktree and its
      reccmp JSON cached in <shared>/notes/reccmp_cache/<commit>.json
+  s  independent full-extent test of every function reccmp reports at 100% (tools/sizecheck.py; with --quick
+     only the in-scope functions): reccmp reads the original over OUR function's length, so a function that is
+     a prefix of the original, or whose original continues after an int3, can score 100% falsely
   g  no generated stub (src/stubs_auto.cpp) named FUN_<address> for an address that a FUNCTION annotation
      implements elsewhere ("view class shadowing": the stub silently replaces the real function for
      callers that use the view class)
   f  functions below 70% that this branch annotates (lines added since the base; --all-low: all)
      and that have no CLOSE-REVIEWED / REVIEWED-OK mark in the --notes file (INFO without --notes)
+  order  (WARN only, never FAILs) tools/ordercheck.py on the functions whose source changed vs the base and are
+     below 100%: a memory load/store that crossed a call in a different direction than in the original (automated
+     statement moves can raise the score while contradicting the original's order; equiv.py cannot see it).
 --equiv (needs a build): run tools/equiv.py on the functions this branch changed (FUNCTION lines
-added, or similarity different from the base) and FAIL on DIFFERENT.
+added, or similarity different from the base) and FAIL on DIFFERENT. Part of the default FULL precheck
+(skipped by --quick; --no-equiv turns it off).
 --static runs a-d and g only; --no-build reuses the exe in build/ for e and f.
 """
 import argparse
@@ -462,6 +469,24 @@ def check_e(base_sha, cur_json, scope=None):
 		base_sha[:10], '' if scope is None else ' [quick: %d functions of the changed units]' % len(scope), len(drops), len(full_b), len(full_c), len(full_c - full_b)), drops)
 
 
+def check_s(bdir, cur_json, scope=None):
+	"""Independent full-extent test of every function at 100% (tools/sizecheck.py): reccmp reads the ORIGINAL over
+	OUR function's length, so a prefix of the original (or code after an int3) can score 100%."""
+	cmd = [sys.executable, os.path.join(ROOT, 'tools', 'sizecheck.py'), '--build', bdir, '--json', cur_json]
+	if scope is not None and not scope:
+		report('s', 'PASS', 'sizecheck: no function in scope')
+		return
+	if scope is not None:
+		cmd += ['--only'] + ['0x%x' % a for a in scope]
+	p = subprocess.run(cmd, capture_output=True, text=True, errors='replace')
+	lines = [l for l in p.stdout.splitlines() if l.strip()]
+	if p.returncode == 0:
+		report('s', 'PASS', lines[0] if lines else 'sizecheck ran', [l for l in lines[1:] if 'KNOWN' in l][:6])
+	else:
+		report('s', 'FAIL', 'sizecheck: functions at 100%% that fail the independent full-extent test (tools/sizecheck.py)',
+		       [l for l in lines if 'FAIL' in l][:40] or (lines + p.stderr.splitlines())[-10:])
+
+
 def branch_functions(base_sha):
 	"""Addresses whose // FUNCTION: line was added since the base."""
 	diff = git('diff', '-U0', base_sha, '--', 'src', 'third_party', check=False)
@@ -489,7 +514,38 @@ def check_f(base_sha, cur_json, notes, all_low):
 		report('f', 'FAIL' if rows else 'PASS', '%s below 70%% without a review mark in %s: %d' % (what, rel(notes), len(rows)), rows)
 
 
-def check_equiv(base_sha, cur_json, bdir):
+def check_order(base_sha, cur_json):
+    """tools/ordercheck.py on the functions whose source changed since the base: WARN, never FAIL."""
+    import ordercheck
+    changed = ordercheck.source_changed(base_sha)
+    n, res = ordercheck.run(cur_json, scope=changed)
+    res = [r for r in res if r[2] * 100 >= ordercheck.MIN_SCORE]
+    rows = []
+    for addr, name, sc, ws in sorted(res, key=lambda x: -x[2]):
+        for w in ws[:3]:
+            rows.append('%s %s (%.1f%%): %s' % (addr, name, sc * 100, w))
+        if len(ws) > 3:
+            rows.append('%s ... and %d more' % (addr, len(ws) - 3))
+    nw = sum(len(r[3]) for r in res)
+    st = 'WARN' if nw else 'PASS'
+    report('order', st, 'moved loads/stores across calls vs the original: %d in %d of %d changed function(s) below 100%% '
+           '(read the original disassembly: tools/ordercheck.py --addr 0xADDR --trace)' % (nw, len(res), n), rows)
+    return nw, [r[0] for r in res]
+
+
+def load_equiv_known():
+	"""address -> description of the DIFFERENT verdicts that were read and judged ARTEFACT (tools/equiv_known.txt)"""
+	out = {}
+	p = os.path.join(ROOT, 'tools', 'equiv_known.txt')
+	if os.path.exists(p):
+		for l in open(p, encoding='utf-8', errors='replace'):
+			if l.strip() and not l.startswith('#'):
+				a, _, d = l.rstrip('\r\n').partition(' ')
+				out[a.lower()] = d
+	return out
+
+
+def check_equiv(base_sha, cur_json, bdir, limit=None):
 	cache = os.path.join(SHARED, 'notes', 'reccmp_cache', base_sha + '.json')
 	cur = load_funcs(cur_json)
 	base = load_funcs(cache) if os.path.exists(cache) else {}
@@ -498,6 +554,10 @@ def check_equiv(base_sha, cur_json, bdir):
 	scope = sorted(a for a in scope if a in cur and cur[a][1] < 1.0)    # 100% needs no test
 	if not scope:
 		report('equiv', 'PASS', 'no changed function below 100%')
+		return
+	if limit is not None and len(scope) > limit:
+		report('equiv', 'INFO', 'default full precheck runs equiv on at most %d changed functions (20-50 s each); this branch has %d: '
+		       'run `tools/precheck.sh --equiv` to force it' % (limit, len(scope)))
 		return
 	out = os.path.join(bdir, 'precheck_equiv.json')
 	if os.path.exists(out):
@@ -513,14 +573,22 @@ def check_equiv(base_sha, cur_json, bdir):
 	res = json.load(open(out))
 	res = res['results'] if isinstance(res, dict) and 'results' in res else res
 	items = [(r.get('address'), r) for r in res]
-	counts, bad = {}, []
+	known = load_equiv_known()
+	counts, bad, judged = {}, [], []
 	for k, r in items:
 		v = r.get('verdict', '?')
 		counts[v] = counts.get(v, 0) + 1
 		if v == 'DIFFERENT':
-			bad.append('%s %s: %s' % (k, r.get('name', ''), r.get('description', r.get('reason', ''))))
-	report('equiv', 'FAIL' if bad else 'PASS', 'equiv on %d changed functions: %s' % (
-		len(scope), ', '.join('%s %d' % kv for kv in sorted(counts.items()))), bad)
+			desc = r.get('description', r.get('reason', ''))
+			line = '%s %s: %s' % (k, r.get('name', ''), desc)
+			rec = known.get(str(k).lower())
+			if rec and (desc.startswith(rec[:60]) or rec.startswith(desc[:60])):
+				judged.append(line + '   [hand-judged ARTEFACT, tools/equiv_known.txt]')
+			else:
+				bad.append(line)
+	report('equiv', 'FAIL' if bad else 'PASS', 'equiv on %d changed functions: %s%s' % (
+		len(scope), ', '.join('%s %d' % kv for kv in sorted(counts.items())),
+		(' (%d DIFFERENT already hand-judged)' % len(judged)) if judged else ''), bad + judged)
 
 
 def quick_scope(base_sha):
@@ -549,7 +617,9 @@ def main():
 	ap.add_argument('--static', action='store_true', help='source checks a-d only')
 	ap.add_argument('--quick', action='store_true', help='e only for the functions of the .cpp units this branch changed; incremental build in build/, '
 	                'and an uncached base is not built (e skipped with INFO) - the real gate is the full run')
-	ap.add_argument('--equiv', action='store_true', help='run tools/equiv.py on the functions changed since the base; FAIL on DIFFERENT')
+	ap.add_argument('--equiv', action='store_true', help='run tools/equiv.py on the functions changed since the base; FAIL on DIFFERENT '
+	                '(already part of the full precheck; this flag also forces it with --quick)')
+	ap.add_argument('--no-equiv', action='store_true', help='skip the equiv check of the full precheck')
 	ap.add_argument('--all-low', action='store_true', help='f: consider every function, not only this branch')
 	args = ap.parse_args()
 	if not os.path.exists(os.path.join(ROOT, 'tools', 'cmp.sh')):
@@ -596,10 +666,17 @@ def main():
 			save_head_cache(cur_json)
 			with stage('regression check e (base build if uncached)'):
 				check_e(base_sha, cur_json, scope)
+			with stage('sizecheck s (full original extent)'):
+				check_s(bdir, cur_json, scope)
 			check_f(base_sha, cur_json, args.notes, args.all_low)
-			if args.equiv:
+			try:
+				with stage('order check'):
+					check_order(base_sha, cur_json)
+			except Exception as ex:          # advisory check: never break the gate
+				print('[INFO] order  ordercheck failed: %s' % ex)
+			if args.equiv or not (args.quick or args.no_equiv):
 				with stage('equiv'):
-					check_equiv(base_sha, cur_json, bdir)
+					check_equiv(base_sha, cur_json, bdir, None if args.equiv else 8)
 		except StopIteration:
 			pass
 		except RuntimeError as e:

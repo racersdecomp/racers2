@@ -58,22 +58,16 @@ public:
 // (cUnk0x40b840, profile.h). Same layout as sOverlaySpriteDesc.
 // SIZE 0x54
 struct sMenuSpriteDesc {
-	sMenuSpriteDesc() : m_color(0xffffffff)
+	sMenuSpriteDesc() : m_color(0xffffffff), m_unk0x40(0)
 	{
-		sPoint2 v;
-		v.m_x = 0.0f;
-		v.m_y = 0.0f;
-		m_rect[0] = v;
-		m_rect[1] = v;
-		m_clip[0] = v;
-		v.m_x = 1.0f;
-		v.m_y = 1.0f;
-		m_clip[1] = v;
-		m_unk0x40 = 0;
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
 		m_unk0x44 = 0;
 		m_mode = 0;
 		m_viewport = 0;
 		m_layer = 0;
+		m_rect[0] = sVec2(0.0f, 0.0f);
+		m_rect[1] = sVec2(0.0f, 0.0f);
 	}
 
 	sPoint2 m_rect[2];       // 0x00

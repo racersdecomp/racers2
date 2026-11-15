@@ -1,3 +1,4 @@
+#define LR2_MODEL_UNIT // match-only: the original calls the sModelMesh constructor out of line from array new (see model.cpp)
 #include "aicontroller.h"
 #include "aitrack.h"
 #include "engineconsts.h"
@@ -464,8 +465,11 @@ void cAIQuad::FUN_004a2f10()
 		}
 
 		m_unk0x8c = desc->m_unk0x64;
-		float zero[3] = {0.0f, 0.0f, 0.0f};
+		float zero[3];
 		m_model = 0;
+		zero[0] = 0.0f;
+		zero[1] = 0.0f;
+		zero[2] = 0.0f;
 		FUN_004aa410(g_aiQuadModelName.m_name, zero, (float*) &g_splineIdentity, 1);
 		m_model = new cModel;
 		FUN_004b5a60();
@@ -729,14 +733,18 @@ void cAISupervisor::FUN_004b61b0(int p_car, int p_newCar)
 // FUNCTION: LEGORACERS2 0x4b61f0
 sAIAgent* cAISupervisor::FUN_004b61f0(int p_car)
 {
+	sAIAgent* r = 0;
+	int i = 0;
 	sAIAgent** agent = m_agents;
-	for (int i = 0; i < 0x20; i++, agent++) {
-		if (*agent && (int) (*agent)->m_car == p_car) {
-			return m_agents[i];
+	for (; i < 0x20; i++, agent++) {
+		sAIAgent* a = *agent;
+		if (a && (int) a->m_car == p_car) {
+			r = m_agents[i];
+			break;
 		}
 	}
 
-	return 0;
+	return r;
 }
 
 // FUNCTION: LEGORACERS2 0x4b6230
@@ -783,7 +791,7 @@ void cAISupervisor::FUN_004b6230(cAISection** p_section, int* p_quad, float* p_p
 			float cx = p_pos[0];
 			float cy = p_pos[1];
 			float cz = p_pos[2] - next->m_pos.m_z;
-			if (!(distSq <= (cx - next->m_pos.m_x) * (cx - next->m_pos.m_x) + (cy - next->m_pos.m_y) * (cy - next->m_pos.m_y) + cz * cz)) {
+			if (!(distSq <= (cx - next->m_pos.m_x) * (cx - next->m_pos.m_x) + ((cy - next->m_pos.m_y) * (cy - next->m_pos.m_y) + cz * cz))) {
 				continue;
 			}
 		}
@@ -1057,9 +1065,10 @@ void cAISupervisor::FUN_004b6930(cAISection** p_section, int* p_quad, float* p_p
 	int quad = *p_quad;
 	sAIQuadRec* rec = &section->m_quads[quad];
 	int count = m_count;
-	float bestDistSq = (p_pos[0] - rec->m_pos.m_x) * (p_pos[0] - rec->m_pos.m_x) +
-					   (p_pos[1] - rec->m_pos.m_y) * (p_pos[1] - rec->m_pos.m_y) +
-					   (p_pos[2] - rec->m_pos.m_z) * (p_pos[2] - rec->m_pos.m_z);
+	float bx = p_pos[0] - rec->m_pos.m_x;
+	float by = p_pos[1] - rec->m_pos.m_y;
+	float bz = p_pos[2] - rec->m_pos.m_z;
+	float bestDistSq = bx * bx + (by * by + bz * bz);
 	if (count < 1) {
 		*p_section = section;
 		*p_quad = quad;
@@ -1071,9 +1080,10 @@ void cAISupervisor::FUN_004b6930(cAISection** p_section, int* p_quad, float* p_p
 		int j = 0;
 		sAIQuadRec* r = &(*list)->m_quads[0];
 		do {
-			float distSq = (p_pos[0] - r->m_pos.m_x) * (p_pos[0] - r->m_pos.m_x) +
-						   (p_pos[1] - r->m_pos.m_y) * (p_pos[1] - r->m_pos.m_y) +
-						   (p_pos[2] - r->m_pos.m_z) * (p_pos[2] - r->m_pos.m_z);
+			float dx = p_pos[0] - r->m_pos.m_x;
+			float dy = p_pos[1] - r->m_pos.m_y;
+			float dz = p_pos[2] - r->m_pos.m_z;
+			float distSq = dx * dx + (dy * dy + dz * dz);
 			if (distSq < bestDistSq) {
 				section = *list;
 				quad = j;

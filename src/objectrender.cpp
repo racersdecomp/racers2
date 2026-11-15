@@ -83,7 +83,7 @@ int cObject::FUN_004aa540()
 		return 0;
 	}
 
-	if (!g_unk0x679ef0->m_unk0x270.FUN_004aa730(&m_unk0x48->m_pos, m_unk0x50)) {
+	if (!g_unk0x679ef0->m_unk0x270[0].FUN_004aa730(&m_unk0x48->m_pos, m_unk0x50)) {
 		return 0;
 	}
 
@@ -99,14 +99,14 @@ int cObject::FUN_004aa540()
 	sModelBounds* bounds = m_unk0x48->m_bounds;
 	if (bounds) {
 		float radius = bounds->m_radius;
-		if (!g_unk0x679ef0->m_unk0x270.FUN_004aa730(&bounds->m_centre, radius)) {
+		if (!g_unk0x679ef0->m_unk0x270[0].FUN_004aa730(&bounds->m_centre, radius)) {
 			return 0;
 		}
 
 		if (!bounds->m_unk0x60) {
 			int outside = -1;
 			for (sVec3* corner = bounds->m_corners; corner != (sVec3*) &bounds->m_unk0x60; corner++) {
-				outside &= g_unk0x679ef0->m_unk0x270.FUN_inline_Outcode(corner);
+				outside &= g_unk0x679ef0->m_unk0x270[0].FUN_inline_Outcode(corner);
 			}
 
 			if (outside) {

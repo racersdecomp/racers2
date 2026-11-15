@@ -327,8 +327,9 @@ void cCharBuilder::FUN_004644d0(int p_player)
 	m_unk0x2778->FUN_004b3b10(0x396, 10, 0);
 	m_unk0x277c->FUN_004b3b10(0x397, 10, 0);
 	m_unk0x2780->FUN_004b3b10(0x397, 10, 0);
-	float x = m_unk0x2774->m_width * 0.5f + (k_unk0x532730 - m_unk0x277c->m_width);
-	if (g_unk0x570d80 < x) {
+	float w = m_unk0x277c->m_width;
+	float x = m_unk0x2774->m_width * 0.5f + (k_unk0x532730 - w);
+	if (x > g_unk0x570d80) {
 		x = g_unk0x570d80;
 	}
 	float minX = m_unk0x2774->m_width + k_unk0x532734;
@@ -348,7 +349,7 @@ void cCharBuilder::FUN_004644d0(int p_player)
 	pos.m_x = k_unk0x532738 + k_unk0x532730;
 	pos.m_y = k_unk0x53272c + k_unk0x532738;
 	m_unk0x2780->FUN_004b3d40(&pos, -1);
-	m_unk0x2784->FUN_004b3980((const wchar_t*) ((char*) g_unk0x53e3bc + p_player * 0x14 + 4), 9, 0);
+	m_unk0x2784->FUN_004b3980((const wchar_t*) ((char*) g_unk0x53e3bc + m_unk0x04 * 0x14 + 4), 9, 0);
 	m_unk0x27ac = 1;
 }
 

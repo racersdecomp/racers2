@@ -1225,27 +1225,17 @@ void cControlConfig::FUN_00416a80(sCtlConfig* p_out)
 int cControlConfig::FUN_00416aa0(int p_value, int p_kind, int p_type)
 {
 	if (p_type != 3) {
-		int i = 0;
-		int* base = (int*) m_other->m_pairs0;
-		int* p = base;
-		do {
-			if (p[1] == p_value && p[0] == p_kind) {
+		int i;
+		for (i = 0; i < 2; i++) {
+			if (m_other->m_pairs0[i].m_value == p_value && m_other->m_pairs0[i].m_kind == p_kind) {
 				return 1;
 			}
-
-			i++;
-			p += 2;
-		} while (i < 2);
-
-		i = 0;
-		do {
-			if (base[5] == p_value && base[0] == p_kind) {
+		}
+		for (i = 0; i < 9; i++) {
+			if (m_other->m_pairs0[i + 2].m_value == p_value && m_other->m_pairs0[i].m_kind == p_kind) {
 				return 1;
 			}
-
-			i++;
-			base += 2;
-		} while (i < 9);
+		}
 	}
 
 	return 0;

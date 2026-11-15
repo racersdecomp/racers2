@@ -219,7 +219,7 @@ void cFxBurst::VTable0x08()
 		delta -= node->m_unk0x10;
 		float size = node->m_unk0x3c < node->m_unk0x38 ? node->m_unk0x38 : node->m_unk0x3c;
 		float radius = -(sqrt(delta.m_z * delta.m_z + delta.m_y * delta.m_y + delta.m_x * delta.m_x) + size);
-		sCameraFrustum* frustum = &g_unk0x679ef0->m_unk0x270; // world space
+		sCameraFrustum* frustum = &g_unk0x679ef0->m_unk0x270[0]; // world space
 		for (sVec3* normal = frustum->m_normals; normal < frustum->m_normalsEnd; normal++) {
 			sVec3* point = normal + 6;
 			float dist = (m_pos.m_x - point->m_x) * normal->m_x;
@@ -703,7 +703,7 @@ void cFxHosted::VTable0x0c(int p_a)
 	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x124(5);
 	int i = 0;
 	sUnk0x67a318Node** node = m_nodes;
-	do {
+	while (i < 110) {
 		if (*node != 0) {
 			sUnk0x67a318Node* first = *node;
 			float b = first->m_unk0x38;
@@ -714,7 +714,7 @@ void cFxHosted::VTable0x0c(int p_a)
 
 		i++;
 		node++;
-	} while (i < 110);
+	}
 
 	if (m_unk0x1dc == 0) {
 		if (i < 110) {

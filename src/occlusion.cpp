@@ -963,7 +963,7 @@ int cUnk0x67bafc::FUN_004d46a0(cCamera* p_camera)
 	int i = 0;
 	m_frustum.m_count = 5;
 	m_frustum.m_normalsEnd = &m_frustum.m_normals[5];
-	sVec3* normals = (sVec3*) &p_camera->m_unk0x1d8;
+	sVec3* normals = (sVec3*) &p_camera->m_unk0x1d8[0];
 	if (0 < m_frustum.m_count) {
 		while (1) {
 			sVec3 normal = normals[i];

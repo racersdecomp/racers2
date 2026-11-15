@@ -17,17 +17,8 @@ int __stdcall FUN_004fb880(sSpriteQuad* p_quad)
 		return 0;
 	}
 
-	if (width > 0.0f) {
-		invWidth = 1.0f / width;
-	} else {
-		invWidth = 0.0f;
-	}
-
-	if (height > 0.0f) {
-		invHeight = 1.0f / height;
-	} else {
-		invHeight = 0.0f;
-	}
+	invWidth = width <= 0.0f ? 0.0f : 1.0f / width;
+	invHeight = height <= 0.0f ? 0.0f : 1.0f / height;
 
 	if (p_quad->m_x0 < p_quad->m_clipX0) {
 		t = (p_quad->m_clipX0 - p_quad->m_x0) * invWidth;

@@ -154,7 +154,8 @@ int cBonusArctic::VTable0x7c(float p_time)
 		case 0:
 			if (m_unk0x160 > 1.0f) {
 				m_unk0x164 = 1;
-				g_unk0x554490->FUN_0045feb0(0, sName24("BONUS_ARC1"), 7.0f, 0);
+				cVoicePlayer* voice = g_unk0x554490;
+				voice->FUN_0045feb0(0, sName24("BONUS_ARC1"), 7.5f, 0);
 				return 1;
 			}
 			break;

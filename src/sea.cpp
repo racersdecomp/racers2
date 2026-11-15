@@ -193,7 +193,8 @@ int cSea::VTable0x18(float p_time)
 	}
 
 	m_unk0x230 = (float) sin(m_unk0x22c) * m_desc.m_depth;
-	m_unk0x238 = (float) sin(m_unk0x22c) * g_unk0x537300;
+	phase = m_unk0x22c; // match-only: the original reloads the phase and takes sin() again
+	m_unk0x238 = (float) sin(phase) * g_unk0x537300;
 	m_unk0x23c = (float) sin(m_unk0x22c + 1.0f) * 0.15f;
 	return 0;
 }

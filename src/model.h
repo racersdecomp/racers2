@@ -478,7 +478,12 @@ struct sModelMeshFlags {
 
 // SIZE 0x3c
 struct sModelMesh {
+#ifdef LR2_MODEL_UNIT
 	sModelMesh();
+#else
+	// match-only: the original inlines this constructor in every unit except model.cpp (see model.cpp)
+	sModelMesh() : m_unk0x00(0), m_unk0x02(0), m_unk0x04(0), m_unk0x06(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x10(0) {}
+#endif
 	~sModelMesh();
 	sModelMesh& FUN_004a9300(const sModelMesh& p_other, const sVec3& p_offset);
 	sModelMesh& operator=(const sModelMesh& p_other);

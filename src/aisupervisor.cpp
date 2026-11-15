@@ -1141,7 +1141,7 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 				}
 			}
 			sVec3 target = position;
-			float distance = (float) sqrt(car->m_unk0x118.FUN_00431ef0(car->m_unk0x118)) * 2.2374146f * 0.4f + 24.0f;
+			float distance = ((float) sqrt(car->m_unk0x118.FUN_00431ef0(car->m_unk0x118)) * 2.2374146f) * 0.4f + 24.0f;
 			p_distance = distance;
 			if (FUN_inline_AIGame()->m_unk0x0c == 2 && 32.0f < p_distance) {
 				p_distance = 32.0f;
@@ -1300,7 +1300,7 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 		p_camera->m_fov = 90.0f;
 	}
 	else {
-		float speed = (float) sqrt(car->m_unk0x118.FUN_00431ef0(car->m_unk0x118)) * 2.2374146f * 0.0076923077f;
+		float speed = ((float) sqrt(car->m_unk0x118.FUN_inline_LengthSqXyz()) * 2.2374146f) * 0.0076923077f;
 		if (1.0f < speed) {
 			speed = 1.0f;
 		}

@@ -424,7 +424,7 @@ void cWaterSheet::FUN_004f7d10()
 void cWaterSheet::VTable0x30()
 {
 	float radius = m_unk0x68;
-	if (g_unk0x679ef0->m_unk0x270.FUN_004aa730(&m_desc.m_pos, radius) == 1) {
+	if (g_unk0x679ef0->m_unk0x270[0].FUN_004aa730(&m_desc.m_pos, radius) == 1) {
 		m_unk0xb4 = 1;
 		sVec3 pos = m_desc.m_pos;
 		float thr = 2.0f;

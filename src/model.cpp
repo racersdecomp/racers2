@@ -1,3 +1,4 @@
+#define LR2_MODEL_UNIT
 #include "app.h"
 #include "model.h"
 #include "modelinstance.h"
@@ -21,7 +22,7 @@ int g_unk0x58a170;
 
 inline int FUN_inline_IsVisible(float p_radius, const sVec3* p_pos)
 {
-	return g_unk0x679ef0->m_unk0x270.FUN_004a74b0(p_pos, p_radius);
+	return g_unk0x679ef0->m_unk0x270[0].FUN_004a74b0(p_pos, p_radius);
 }
 
 inline int FUN_inline_Light(float p_value)
@@ -1137,7 +1138,7 @@ void cModel::FUN_004a9630(int p_a, int p_b, int p_c)
 void cModel::FUN_004a9680(cUnk0x48* p_instance)
 {
 	if (m_shadow) {
-		if (g_unk0x679ef0->m_unk0x270.FUN_inline_IsVisible(&p_instance->m_pos, m_radius + 50.0f)) {
+		if (g_unk0x679ef0->m_unk0x270[0].FUN_inline_IsVisible(&p_instance->m_pos, m_radius + 50.0f)) {
 			g_renderer->m_unk0x84->VTable0x00(1, p_instance, 0, 0);
 		}
 	}

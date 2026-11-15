@@ -59,6 +59,25 @@ def parse(out):
     return res
 
 
+def record_fixes(wt, orig, head, tag):
+    """append the per-function fix records of this land to notes/fixledger/fixes.jsonl (tools/fixledger.py); never fails a land"""
+    try:
+        script = os.path.join(ROOT, 'tools', 'fixledger.py')
+        bj = os.path.join(SHARED, 'notes', 'reccmp_cache', orig + '.json')
+        hj = os.path.join(SHARED, 'notes', 'reccmp_cache', head + '.json')
+        if not (os.path.exists(script) and os.path.exists(bj) and os.path.exists(hj)):
+            print('  fixledger: skipped (script or cached JSON missing)')
+            return
+        p = subprocess.run([sys.executable, script, '--land', orig, head, '--tag', tag, '--wt', wt],
+                           capture_output=True, text=True, errors='replace', timeout=300)
+        print('  ' + ((p.stdout or '') + (p.stderr or '')).strip().splitlines()[-1][:200] if (p.stdout or p.stderr).strip() else '  fixledger: no output')
+    except Exception as ex:   # never fail a land for the dataset
+        try:
+            print('  fixledger: skipped (%r)' % (ex,))
+        except Exception:
+            pass
+
+
 def main():
     a = sys.argv[1:]
     wt = os.environ.get('LR2_INTEGRATOR') or os.path.join(os.path.dirname(SHARED), 'lr2-wt', 'integrator')
@@ -123,6 +142,7 @@ def main():
 
     problems = []
     delta = ''
+    order_note, order_detail, equiv_note = '', [], ''
     if not nobuild:
         out = precheck(wt, '--base', orig)
         after = parse(out)
@@ -138,9 +158,19 @@ def main():
             problems.append('precheck produced no build check:\n' + out[-800:])
         elif e[0] == 'FAIL':
             problems.append('build/regression: ' + '; '.join(sorted(e[1]))[:1500] if e[1] else 'build/regression check failed:\n' + out[-800:])
-        for line in out.splitlines():
+        lines = out.splitlines()
+        for i, line in enumerate(lines):
             if line.startswith('[PASS] e') or line.startswith('[FAIL] e'):
                 delta = line[9:].strip()
+            # advisory ordercheck result (tools/ordercheck.py): shown in the ledger line, never blocks the land
+            m = re.match(r'\[(?:WARN|PASS)\] order\s+moved loads/stores across calls vs the original: (\d+) in (\d+)', line)
+            if m:
+                order_note = 'ordercheck %s WARN in %s fn' % (m.group(1), m.group(2))
+                if m.group(1) != '0':
+                    order_detail = [x.strip() for x in lines[i + 1:i + 41] if x.startswith('       ')]
+            m = re.match(r'\[(?:FAIL|PASS)\] equiv\s+equiv on (\d+) changed functions: (.*)', line)
+            if m:
+                equiv_note = 'equiv %s: %s' % (m.group(1), m.group(2)[:60])
     else:
         before = {}
     if problems:
@@ -171,8 +201,14 @@ def main():
             os.replace(cache + '.tmp', cache)
         except OSError:
             pass
+    if not nobuild:
+        record_fixes(wt, orig, git(wt, 'rev-parse', 'HEAD'), name or branch)
+    extra = '; '.join(x for x in (order_note, equiv_note) if x)
+    if order_detail:
+        print('ordercheck WARNs (advisory: a load/store crossed a call differently from the original; read the original order):')
+        print(chr(10).join('  ' + x for x in order_detail))
     print('land OK: %s -> %s  %s' % (orig[:7], git(wt, 'rev-parse', '--short', 'HEAD'), delta))
-    print('LAND-RESULT: OK %s' % delta)
+    print('LAND-RESULT: OK %s%s' % (delta, ('  [' + extra + ']') if extra else ''))
     return 0
 
 
