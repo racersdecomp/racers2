@@ -255,25 +255,23 @@ int cUnk0x4731f0::FUN_00473bf0()
 {
 	sFxActive* cur = m_unk0x00;
 	sFxActive* end = cur + m_unk0x08;
-	if (end <= cur) {
-		return 0;
-	}
-
-	sFxActive* last = end - 1;
-	do {
-		if (cur->m_item->VTable0x04() == 0) {
-			cur->m_item->m_unk0x04 = 0;
-			cur->m_pool->m_used--;
-			if (cur < end - 1) {
-				*cur = *last;
+	if (cur < end) {
+		sFxActive* last = end - 1;
+		do {
+			if (cur->m_item->VTable0x04() == 0) {
+				cur->m_item->m_unk0x04 = 0;
+				cur->m_pool->m_used--;
+				if (cur < end - 1) {
+					*cur = *last;
+				}
+				m_unk0x08--;
+				end--;
+				last--;
+			} else {
+				cur++;
 			}
-			end--;
-			last--;
-			m_unk0x08--;
-		} else {
-			cur++;
-		}
-	} while (cur < end);
+		} while (cur < end);
+	}
 	return 0;
 }
 

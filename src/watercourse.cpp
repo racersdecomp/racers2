@@ -507,21 +507,26 @@ void cWaterCourse::VTable0x34(int p_unused)
 // FUNCTION: LEGORACERS2 0x501460
 void cWaterCourse::FUN_00501460(sWaterCourseDesc* p_desc, sVec3* p_pos, float* p_width, float p_t)
 {
-	int count = p_desc->m_numPoints;
-	p_pos->m_x = 0.0f;
-	p_pos->m_y = 0.0f;
-	p_pos->m_z = 0.0f;
+	sVec3 zero;
+	zero.m_x = 0.0f;
+	zero.m_y = 0.0f;
+	zero.m_z = 0.0f;
+	*p_pos = zero;
 	*p_width = 0.0f;
-	int n = count - 1;
-	float omt = 1.0f - p_t;
-	for (int i = 0; i < count; i++) {
-		float binomial = FUN_0050d860(n) / FUN_0050d860(i) / FUN_0050d860(n - i);
-		float w = binomial * (float) pow(p_t, i) * (float) pow(omt, n - i);
-		sWaterPoint* point = &p_desc->m_points[i];
-		p_pos->m_x = w * point->m_x + p_pos->m_x;
-		p_pos->m_y = w * point->m_y + p_pos->m_y;
-		p_pos->m_z = w * point->m_z + p_pos->m_z;
-		*p_width = w * point->m_width + *p_width;
+	int n = p_desc->m_numPoints - 1;
+	int i = 0;
+	if (0 < n + 1) {
+		float omt = 1.0f - p_t;
+		do {
+			float binomial = FUN_0050d860(n) / FUN_0050d860(i) / FUN_0050d860(n - i);
+			float w = binomial * (float) pow(p_t, i) * (float) pow(omt, n - i);
+			sWaterPoint* point = &p_desc->m_points[i];
+			p_pos->m_x = w * point->m_x + p_pos->m_x;
+			p_pos->m_y = w * point->m_y + p_pos->m_y;
+			p_pos->m_z = w * point->m_z + p_pos->m_z;
+			*p_width = w * point->m_width + *p_width;
+			i++;
+		} while (i < n + 1);
 	}
 }
 
@@ -621,15 +626,15 @@ void sWaterSegment::FUN_00501880(const sVec3* p_offset)
 		m_vertices->VTable0x4c(0);
 		for (int n = count; n > 0; n--) {
 			sVec3* p = m_vertices->VTable0x58();
-			if (p->m_x < min.m_x) {
+			if (min.m_x > p->m_x) {
 				min.m_x = p->m_x;
 			}
 
-			if (p->m_y < min.m_y) {
+			if (min.m_y > p->m_y) {
 				min.m_y = p->m_y;
 			}
 
-			if (p->m_z < min.m_z) {
+			if (min.m_z > p->m_z) {
 				min.m_z = p->m_z;
 			}
 
@@ -648,22 +653,16 @@ void sWaterSegment::FUN_00501880(const sVec3* p_offset)
 			m_vertices->VTable0x50();
 		}
 
-		float ex = max.m_x - min.m_x;
-		float ey = max.m_y - min.m_y;
-		float ez = max.m_z - min.m_z;
-		float hx = ex * 0.5f;
-		float hy = ey * 0.5f;
-		float hz = ez * 0.5f;
-		float cx = hx + min.m_x;
-		float cy = hy + min.m_y;
-		float cz = hz + min.m_z;
+		max -= min;
+		max *= 0.5f;
+		min += max;
 
 		m_vertices->VTable0x4c(0);
 		for (int n = count; n > 0; n--) {
 			sVec3* p = m_vertices->VTable0x58();
-			p->m_x = p->m_x - cx;
-			p->m_y = p->m_y - cy;
-			p->m_z = p->m_z - cz;
+			p->m_x = p->m_x - min.m_x;
+			p->m_y = p->m_y - min.m_y;
+			p->m_z = p->m_z - min.m_z;
 			m_vertices->VTable0x50();
 		}
 
@@ -671,13 +670,12 @@ void sWaterSegment::FUN_00501880(const sVec3* p_offset)
 			m_heights[i] = m_vertices->VTable0x54(m_grid * i)->m_y;
 		}
 
-		m_centre.m_x = cx;
-		m_centre.m_y = cy;
-		m_centre.m_z = cz;
-		m_centre.m_x = m_centre.m_x + p_offset->m_x;
-		m_centre.m_y = p_offset->m_y + m_centre.m_y;
-		m_centre.m_z = p_offset->m_z + m_centre.m_z;
-		m_radius = (float) sqrt(hz * hz + hy * hy + hx * hx) * 1.2f;
+		sVec3* centre = &m_centre;
+		*centre = min;
+		centre->m_x = centre->m_x + p_offset->m_x;
+		centre->m_y = p_offset->m_y + centre->m_y;
+		centre->m_z = p_offset->m_z + centre->m_z;
+		m_radius = (float) sqrt(max.FUN_inline_LengthSqZyx()) * 1.2f;
 		m_vertices->VTable0x08(1);
 	}
 }

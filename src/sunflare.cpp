@@ -161,7 +161,7 @@ int cSunFlare::VTable0x18(float p_time)
 	float step = (1.0f / (150.0f / g_unk0x579114)) * m_maxFade;
 
 	if (m_visible == 0) {
-		if (0.0f < m_fade) {
+		if (m_fade > 0.0f) {
 			m_fade = m_fade - step;
 		}
 		if (m_fade < 0.0f) {
@@ -173,7 +173,7 @@ int cSunFlare::VTable0x18(float p_time)
 		if (m_fade < m_maxFade) {
 			m_fade = step + m_fade;
 		}
-		if (m_maxFade < m_fade) {
+		if (m_fade > m_maxFade) {
 			m_fade = m_maxFade;
 		}
 	}

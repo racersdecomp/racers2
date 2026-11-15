@@ -552,7 +552,7 @@ void cScrollingMenu::FUN_00460fd0()
 	sVec3 target = g_unk0x570cc8;
 	sVec3 position = g_unk0x570cc8;
 
-	target.m_x = g_unk0x570cd8.m_x + target.m_x;
+	target.m_x = g_unk0x570cd8.m_x + g_unk0x570cc8.m_x;
 	target.m_y = g_unk0x570cd8.m_y + target.m_y;
 	target.m_z = g_unk0x570cd8.m_z + target.m_z;
 	m_camera->FUN_004bb120(&target, &position, &g_unk0x570c70);
@@ -1139,43 +1139,39 @@ void cScrollingMenu::FUN_004621e0(int p_row, sMenuItem* p_item, unsigned int p_m
 
 	for (dir = 0; dir < 5; dir++) {
 		if ((1 << dir) & p_mask) {
-			int index = p_row * 0x1d + dir;
-			int* table = (int*) this;
+			if (m_table[p_row][ROW_COUNT + dir] == 0) {
+				m_table[p_row][ROW_HEAD + dir] = (int) p_item;
+				m_table[p_row][ROW_TAIL + dir] = (int) p_item;
 
-			if (table[ROW_COUNT + index] == 0) {
-				table[ROW_HEAD + index] = (int) p_item;
-				table[ROW_TAIL + index] = (int) p_item;
-
-				if (m_table[p_row][ROW_LOOP] == 0) {
-					p_item->m_next[dir] = 0;
-					p_item->m_prev[dir] = 0;
-				}
-				else {
+				if (m_table[p_row][ROW_LOOP] != 0) {
 					p_item->m_next[dir] = p_item;
 					p_item->m_prev[dir] = p_item;
 				}
+				else {
+					p_item->m_next[dir] = 0;
+					p_item->m_prev[dir] = 0;
+				}
 			}
 			else {
-				sMenuItem* head = (sMenuItem*) table[ROW_HEAD + index];
-				int* tail = &table[ROW_TAIL + index];
-				sMenuItem* last = (sMenuItem*) *tail;
+				sMenuItem* head = (sMenuItem*) m_table[p_row][ROW_HEAD + dir];
+				sMenuItem* last = (sMenuItem*) m_table[p_row][ROW_TAIL + dir];
 
 				last->m_next[dir] = p_item;
 				p_item->m_prev[dir] = last;
 
-				if (m_table[p_row][ROW_LOOP] == 0) {
-					p_item->m_next[dir] = 0;
-				}
-				else {
+				if (m_table[p_row][ROW_LOOP] != 0) {
 					head->m_prev[dir] = p_item;
 					p_item->m_next[dir] = head;
 				}
+				else {
+					p_item->m_next[dir] = 0;
+				}
 
-				*tail = (int) p_item;
+				m_table[p_row][ROW_TAIL + dir] = (int) p_item;
 			}
 
-			table[ROW_COUNT + index]++;
-			table[ROW_ACTIVE + index]++;
+			m_table[p_row][ROW_COUNT + dir]++;
+			m_table[p_row][ROW_ACTIVE + dir]++;
 		}
 	}
 }
@@ -1881,17 +1877,12 @@ void cMenuText::FUN_004639d0(int p_id, unsigned int p_flags, float p_speed)
 // FUNCTION: LEGORACERS2 0x463a60
 void cMenuText::FUN_00463a60(const wchar_t* p_text, unsigned int p_flags, float p_speed)
 {
-	int count = 0;
-
 	m_text->FUN_004b3980(p_text, p_flags, p_speed);
 	m_text->FUN_004b3e50(m_scale);
 
 	float width = m_text->m_width;
 	m_width = width;
-
-	if (width > 0.0001f) {
-		count = FUN_inline_FloatToInt(1.0f / width + c_unk0x5326f8);
-	}
+	int count = width > 0.0001f ? FUN_inline_FloatToInt(1.0f / width + c_unk0x5326f8) : 0;
 
 	while (count > 0) {
 		m_text->FUN_004b3bb0(p_text, 0);

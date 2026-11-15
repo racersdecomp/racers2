@@ -74,19 +74,7 @@ struct sWheelEffect {
 
 // The spark spawner at 0x5430f8 (minifig.h calls it as cUnk0x5430f8): here the arguments are the
 // point, the strength and an 8-byte colour (the four colour bytes and the surface's amount).
-struct sWheelSparkColour {
-	sWheelSparkColour(const unsigned char* p_bytes, float p_amount)
-	{
-		m_bytes[2] = p_bytes[0];
-		m_bytes[1] = p_bytes[1];
-		m_bytes[0] = p_bytes[2];
-		m_bytes[3] = p_bytes[3];
-		m_amount = p_amount;
-	}
-
-	unsigned char m_bytes[4];
-	float m_amount;
-};
+// (sMiniFigColourTemp, minifig.h.)
 
 // The 0x18c constraint part's vtable in a cLegoWheel (slot 0 = the thunk 0x44ca40 to the wheel's destructor).
 // VTABLE: LEGORACERS2 0x531a34

@@ -354,22 +354,24 @@ void cNameEntry::FUN_00424c80(int p_on)
 {
 	unsigned int colour = 0xffffffff;
 	if (p_on != 0) {
-		colour = *(unsigned int*) &g_unk0x561714;
-		if ((~g_unk0x5544a8->m_unk0x218 & 1) != 0) {
+		if ((~g_unk0x5544a8->m_unk0x218 & 1) == 0) {
+			colour = *(unsigned int*) &g_unk0x561714;
+		}
+		else {
 			colour = *(unsigned int*) &g_unk0x561238;
 		}
 	}
 
-	if (m_row != 5) {
-		m_keys[m_row][m_col]->FUN_004b3df0(&colour);
+	if (m_row == 5) {
+		sOverlaySprite* sprite = m_sprites[m_col];
+		if (m_col == 2) {
+			sprite->FUN_004b3050((p_on != 0) ? 0xff : 0x7f);
+			return;
+		}
+		sprite->FUN_004b3040(&colour);
 		return;
 	}
-
-	if (m_col == 2) {
-		m_sprites[m_col]->FUN_004b3050((p_on != 0) ? 0xff : 0x7f);
-		return;
-	}
-	m_sprites[m_col]->FUN_004b3040(&colour);
+	m_keys[m_row][m_col]->FUN_004b3df0(&colour);
 }
 
 // FUNCTION: LEGORACERS2 0x424d10
@@ -762,14 +764,17 @@ void cNameEntry::FUN_00425480(int* p_row, int* p_col, cMouseCursor* p_cursor)
 	for (int i = 0; i < 3; i++) {
 		sOverlaySprite* sprite = m_sprites[i];
 		if (sprite != 0) {
-			int check;
 			if (i == 0) {
-				check = (m_len < 8);
+				if (m_len >= 8) {
+					continue;
+				}
 			}
-			else {
-				check = (i != 2 || m_len != 0);
+			else if (i == 2) {
+				if (m_len == 0) {
+					continue;
+				}
 			}
-			if (check && p_cursor->FUN_00424220(sprite)) {
+			if (p_cursor->FUN_00424220(sprite)) {
 				*p_row = 5;
 				*p_col = i;
 				return;

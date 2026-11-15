@@ -26,14 +26,22 @@ cThrusterMobile::~cThrusterMobile()
 // Creates the two thruster steam points (first time only), puts the object into the "always
 // update" state, and on the first call adds the thruster flares at THRUSTERPOS01/02 and the
 // engine flare at FLAREPOS01 (positions come from the model's meshes of those names).
+static inline sQuat FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
+{
+	sQuat q;
+	q.m_x = p_x;
+	q.m_y = p_y;
+	q.m_z = p_z;
+	q.m_w = p_w;
+	return q;
+}
+
 // FUNCTION: LEGORACERS2 0x451d80
 void cThrusterMobile::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		sSteamPointDesc desc;
 		*(unsigned int*) desc.m_color = m_unk0x190;
-		desc.m_rot.FUN_inline_Set(0.0f, 0.0f, 0.0f);
-		desc.m_rot.m_w = 1.0f;
 		desc.m_unk0x54 = 0.5f;
 		desc.m_unk0x58 = -0.45f;
 		desc.m_unk0x5c = 0.75f;
@@ -43,6 +51,7 @@ void cThrusterMobile::FUN_004a2f10()
 		desc.m_unk0x6c = 0.15f;
 		desc.m_unk0x70 = 0.5f;
 		desc.m_unk0x74 = 1.0f;
+		desc.m_rot = FUN_inline_Quat(0.0f, 0.0f, 0.0f, 1.0f);
 		m_unk0x184 = new cSteamPoint((sObjectDesc*) &desc);
 		m_unk0x184->FUN_004a2f10();
 		m_unk0x188 = new cSteamPoint((sObjectDesc*) &desc);
