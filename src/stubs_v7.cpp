@@ -18,3 +18,7 @@ int cUnk0x4fa9a0::FUN_00509d00(float* p_min, float* p_max)
 {
 	return 0;
 }
+
+// Shared engine constant 0.01 (0x52f3bc); not annotated (see the shared constants note).
+extern const float g_unk0x52f3bc;
+const float g_unk0x52f3bc = 0.01f;
