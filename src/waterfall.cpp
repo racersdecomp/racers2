@@ -781,7 +781,7 @@ void cWaterFall::FUN_004aa790()
 	if (m_target) {
 		float distance = g_unk0x679ef0->FUN_004ba370(&m_centre);
 		if (distance + m_radius > 0.1f) {
-			if (!g_unk0x679ef0->m_unk0x270.FUN_inline_IsVisible(&m_centre, m_radius)) {
+			if (!g_unk0x679ef0->m_unk0x270.FUN_inline_IsVisibleXYZ(&m_centre, m_radius)) {
 				return;
 			}
 
@@ -794,7 +794,7 @@ void cWaterFall::FUN_004aa790()
 
 			if (second) {
 				int limit = ((cWaterSheet*) second)->FUN_004f81b0();
-				if (limit - 1 < detail) {
+				if (detail > limit - 1) {
 					detail = limit - 1;
 				}
 			}
