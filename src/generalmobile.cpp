@@ -12,6 +12,9 @@ cUnk0x67a090 g_unk0x67a090;
 // GLOBAL: LEGORACERS2 0x67a070
 cGeneralMobileFactory g_generalMobileFactory = cGeneralMobileFactory("cGeneralMobile");
 
+// GLOBAL: LEGORACERS2 0x54a430
+cObjectFactory* g_unk0x54a430 = &g_generalMobileFactory;
+
 // FUNCTION: LEGORACERS2 0x4bcdb0
 cUnk0x67a090::cUnk0x67a090()
 {

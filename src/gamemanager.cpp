@@ -6,6 +6,19 @@
 // followed by compiler-generated initialisers of derived constants and of a static sName24
 // ("noname", 0x40a900), not reproduced.
 
+// The car file of each of the eight default players.
+// GLOBAL: LEGORACERS2 0x53ed7c
+const char* g_unk0x53ed7c[8] = {
+	"Game Data\\Car Builder\\Sandy\\Police car.ccd",
+	"Game Data\\Car Builder\\Sandy\\Beach Buggy.ccd",
+	"Game Data\\Car Builder\\Sandy\\CG4x4.ccd",
+	"Game Data\\Car Builder\\Sandy\\Dump Truck.ccd",
+	"Game Data\\Car Builder\\Sandy\\Fire Truck.ccd",
+	"Game Data\\Car Builder\\Sandy\\Post Van.ccd",
+	"Game Data\\Car Builder\\Sandy\\Digger.ccd",
+	"Game Data\\Car Builder\\Arctic\\Snow buggy.ccd"
+};
+
 // FUNCTION: LEGORACERS2 0x40a970
 void cGameManager::FUN_0040a970()
 {

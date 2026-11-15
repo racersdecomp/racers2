@@ -25,6 +25,9 @@ const float c_boulderPi = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x571c40
 cBoulderSpitterFactory g_boulderSpitterFactory = cBoulderSpitterFactory("cBoulderSpitter");
 
+// GLOBAL: LEGORACERS2 0x547358
+cObjectFactory* g_unk0x547358 = &g_boulderSpitterFactory;
+
 // FUNCTION: LEGORACERS2 0x46f740
 cBoulderSpitter::cBoulderSpitter(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_desc2(0, sName24("NoName"), sName24(g_unk0x553888))

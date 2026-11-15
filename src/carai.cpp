@@ -125,6 +125,9 @@ public:
 // GLOBAL: LEGORACERS2 0x56f7e0
 cCarAIObjectFactory g_carAIObjectFactory = cCarAIObjectFactory("cCarAIObject");
 
+// GLOBAL: LEGORACERS2 0x543590
+cObjectFactory* g_unk0x543590 = &g_carAIObjectFactory;
+
 // GLOBAL: LEGORACERS2 0x56f818
 int cCarAIObject::s_count = 0;
 

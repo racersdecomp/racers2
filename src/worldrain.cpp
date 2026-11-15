@@ -879,6 +879,9 @@ void cWorldRain::FUN_004aa790()
 // GLOBAL: LEGORACERS2 0x5719f0
 cWorldRainFactory g_worldRainFactory = cWorldRainFactory("cWorldRain");
 
+// GLOBAL: LEGORACERS2 0x546fc4
+cObjectFactory* g_unk0x546fc4 = &g_worldRainFactory;
+
 // FUNCTION: LEGORACERS2 0x46d7a0
 cObject* cWorldRainFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {

@@ -23,6 +23,9 @@ float g_stomperQuarterInv = 1.0f / 0.25f;
 // GLOBAL: LEGORACERS2 0x5773d8
 cLegoStomperMechFactory g_legoStomperMechFactory = cLegoStomperMechFactory("cLegoStomperMech");
 
+// GLOBAL: LEGORACERS2 0x5490ec
+cObjectFactory* g_unk0x5490ec = &g_legoStomperMechFactory;
+
 // View of the animation state at cSkeleton::m_unk0x1e4 + 0x90 (the current animation).
 struct sStomperAnimSrc {
 	char m_unk0x00[0x138];

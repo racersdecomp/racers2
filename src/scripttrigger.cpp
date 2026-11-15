@@ -44,6 +44,9 @@ float g_unk0x572d10
 // GLOBAL: LEGORACERS2 0x572d20
 cScriptTriggerFactory g_scriptTriggerFactory = cScriptTriggerFactory("cScriptTrigger");
 
+// GLOBAL: LEGORACERS2 0x54868c
+cObjectFactory* g_unk0x54868c = &g_scriptTriggerFactory;
+
 // FUNCTION: LEGORACERS2 0x47e8d0
 cScriptTrigger::cScriptTrigger(sScriptTriggerDesc* p_desc)
 	: cObject(11, (sObjectDesc*) p_desc, 0), m_pos(p_desc->m_pos), m_radiusSq(p_desc->m_radius * p_desc->m_radius),

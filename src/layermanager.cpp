@@ -16,6 +16,9 @@
 // GLOBAL: LEGORACERS2 0x67dd20
 cLayerManagerFactory g_layerManagerFactory;
 
+// GLOBAL: LEGORACERS2 0x54af24
+cObjectFactory* g_unk0x54af24 = &g_layerManagerFactory;
+
 // FUNCTION: LEGORACERS2 0x4e63b0
 void cUnk0x534b18::FUN_004a2f10()
 {

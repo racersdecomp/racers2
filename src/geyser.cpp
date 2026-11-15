@@ -19,6 +19,9 @@ const float c_geyserPi = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x5726a8
 cGeyserFactory g_geyserFactory = cGeyserFactory("cGeyser");
 
+// GLOBAL: LEGORACERS2 0x5477e0
+cObjectFactory* g_unk0x5477e0 = &g_geyserFactory;
+
 // Counts the updates; selects the texture of a new particle.
 // GLOBAL: LEGORACERS2 0x5726c4
 int g_geyserTick;

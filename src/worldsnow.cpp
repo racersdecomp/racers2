@@ -629,6 +629,9 @@ void cWorldSnow::FUN_004a2fe0()
 // GLOBAL: LEGORACERS2 0x571ba0
 cWorldSnowFactory g_worldSnowFactory = cWorldSnowFactory("cWorldSnow");
 
+// GLOBAL: LEGORACERS2 0x54714c
+cObjectFactory* g_unk0x54714c = &g_worldSnowFactory;
+
 // FUNCTION: LEGORACERS2 0x46eb70
 cObject* cWorldSnowFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {

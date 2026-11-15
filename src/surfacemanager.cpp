@@ -38,6 +38,9 @@ public:
 // GLOBAL: LEGORACERS2 0x6843c0
 cSurfaceManagerFactory g_surfaceManagerFactory;
 
+// GLOBAL: LEGORACERS2 0x54af40
+cObjectFactory* g_unk0x54af40 = &g_surfaceManagerFactory;
+
 // FUNCTION: LEGORACERS2 0x4e7e20
 cObject* cSurfaceManagerFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {

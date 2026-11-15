@@ -11,6 +11,10 @@ const float g_attractDelay = 45.0f;
 // GLOBAL: LEGORACERS2 0x554280
 sModeObjectDesc g_attractDesc = sModeObjectDesc(10, sName24("NoName"), sName24(g_unk0x553888));
 
+// The idle demo table (see gameview.h sIdleDemo).
+// GLOBAL: LEGORACERS2 0x53e390
+sIdleDemo g_unk0x53e390[5] = { { 0, 1 }, { 1, 1 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
+
 // FUNCTION: LEGORACERS2 0x406ab0
 cAttractMode::cAttractMode()
 	: cObject(9, (sObjectDesc*) &g_attractDesc, 0), m_state(0), m_text(0)

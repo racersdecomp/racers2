@@ -5,6 +5,9 @@
 // GLOBAL: LEGORACERS2 0x6844e0
 cSkyBoxFactory g_skyBoxFactory = cSkyBoxFactory("cSkyBox");
 
+// GLOBAL: LEGORACERS2 0x54aff4
+cObjectFactory* g_unk0x54aff4 = &g_skyBoxFactory;
+
 // FUNCTION: LEGORACERS2 0x4e8ea0
 cSkyBox::cSkyBox(sObjectDesc* p_desc) : cObject(2, p_desc, 0), m_unk0x58(-1)
 {

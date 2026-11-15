@@ -5,6 +5,40 @@
 
 // Static initialisers of this unit: 0x45f9c0/0x45f9d0 (2 pi, from maths.h).
 
+// The voice sample indices per speaker (index 0 of each list is the "no sample" entry) and their counts.
+// GLOBAL: LEGORACERS2 0x543c14
+int g_unk0x543c14[27] = { 0, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 38, 60, 46 };
+
+// GLOBAL: LEGORACERS2 0x543c80
+int g_unk0x543c80 = 27;
+
+// GLOBAL: LEGORACERS2 0x543c84
+int g_unk0x543c84[9] = { 0, 38, 39, 40, 41, 42, 43, 44, 45 };
+
+// GLOBAL: LEGORACERS2 0x543ca8
+int g_unk0x543ca8 = 9;
+
+// GLOBAL: LEGORACERS2 0x543cac
+int g_unk0x543cac[8] = { 0, 31, 32, 33, 34, 35, 36, 37 };
+
+// GLOBAL: LEGORACERS2 0x543ccc
+int g_unk0x543ccc = 8;
+
+// GLOBAL: LEGORACERS2 0x543cd0
+int g_unk0x543cd0[8] = { 0, 46, 47, 48, 49, 50, 51, 52 };
+
+// GLOBAL: LEGORACERS2 0x543cf0
+int g_unk0x543cf0 = 8;
+
+// GLOBAL: LEGORACERS2 0x543cf4
+int g_unk0x543cf4[16] = { 0, 54, 55, 56, 57, 58, 59, 60, 38, 46, 53, 8, 9, 10, 11, 31 };
+
+// GLOBAL: LEGORACERS2 0x543d34
+int g_unk0x543d34 = 16;
+
+// GLOBAL: LEGORACERS2 0x543d38
+int g_unk0x543d38 = 1;
+
 // FUNCTION: LEGORACERS2 0x45f9e0
 cVoicePlayer::cVoicePlayer(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 {

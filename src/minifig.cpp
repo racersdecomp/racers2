@@ -1283,6 +1283,9 @@ void cMiniFig::FUN_00451540(float p_a)
 // GLOBAL: LEGORACERS2 0x56f638
 cUnk0x54 g_unk0x56f638;
 
+// GLOBAL: LEGORACERS2 0x5430f8
+cUnk0x5430f8* g_unk0x5430f8 = (cUnk0x5430f8*) &g_unk0x56f638;
+
 // FUNCTION: LEGORACERS2 0x451640
 void cMiniFigPart::VTable0x10(int p_contact_arg)
 {

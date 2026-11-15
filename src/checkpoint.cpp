@@ -10,8 +10,14 @@
 // GLOBAL: LEGORACERS2 0x67a028
 cCheckPointSupervisorFactory g_checkPointSupervisorFactory = cCheckPointSupervisorFactory("cCheckPointSupervisor");
 
+// GLOBAL: LEGORACERS2 0x54a3dc
+cObjectFactory* g_unk0x54a3dc = &g_checkPointSupervisorFactory;
+
 // GLOBAL: LEGORACERS2 0x67a008
 cCheckPointFactory g_checkPointFactory = cCheckPointFactory("cCheckPoint");
+
+// GLOBAL: LEGORACERS2 0x54a3e0
+cObjectFactory* g_unk0x54a3e0 = &g_checkPointFactory;
 
 // Racer indices in race order (s_order[place - 1]), rebuilt by cCheckPointSupervisor::VTable0x18.
 // GLOBAL: LEGORACERS2 0x67a048

@@ -137,3 +137,9 @@ void cInputDevice::FUN_004af1e0()
 		m_name[0] = '\0';
 	}
 }
+
+extern cInputManager g_unk0x653080; // 0x653080 (joystick.h)
+class cControllerInputManager;       // controller.h's view of the same object
+
+// GLOBAL: LEGORACERS2 0x549e80
+cControllerInputManager* g_unk0x549e80 = (cControllerInputManager*) &g_unk0x653080;

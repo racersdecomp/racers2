@@ -13,6 +13,9 @@ public:
 
 static cDirectionalLightFactory g_directionalLightFactory; // 0x6f9b60
 
+// GLOBAL: LEGORACERS2 0x54b9d8
+cObjectFactory* g_unk0x54b9d8 = &g_directionalLightFactory;
+
 // FUNCTION: LEGORACERS2 0x4ff9c0
 cObject* cDirectionalLightFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
@@ -38,6 +41,9 @@ public:
 
 static cPointLightFactory g_pointLightFactory; // 0x6f9b00
 
+// GLOBAL: LEGORACERS2 0x54b9dc
+cObjectFactory* g_unk0x54b9dc = &g_pointLightFactory;
+
 // FUNCTION: LEGORACERS2 0x4ffaf0
 cObject* cPointLightFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
@@ -51,6 +57,9 @@ public:
 };
 
 static cSpotLightFactory g_spotLightFactory; // 0x6f9b80
+
+// GLOBAL: LEGORACERS2 0x54b9e0
+cObjectFactory* g_unk0x54b9e0 = &g_spotLightFactory;
 
 // FUNCTION: LEGORACERS2 0x4ffc10
 cObject* cSpotLightFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
@@ -71,6 +80,9 @@ public:
 };
 
 static cModelAndSpotLightFactory g_modelAndSpotLightFactory; // 0x6f9b40
+
+// GLOBAL: LEGORACERS2 0x54b9e4
+cObjectFactory* g_unk0x54b9e4 = &g_modelAndSpotLightFactory;
 
 // FUNCTION: LEGORACERS2 0x4ffde0
 cObject* cModelAndSpotLightFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
