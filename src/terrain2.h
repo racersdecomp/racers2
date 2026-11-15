@@ -5,6 +5,10 @@
 #include "modelinstance.h"
 #include "objectlist.h"
 
+#include "occlusion.h"
+
+class cSourceVertexBuffer;
+
 // Image loaded from a .tga file (0x14 bytes; the loader is 0x4f54a0, the pixel lookup 0x4f5cc0,
 // the destructor 0x4f59c0 / 0x4f5a00). The name and the layout are guesses.
 struct sTgaImageFlags {
@@ -44,10 +48,8 @@ struct sTgaImage {
 	int m_unk0x10;            // 0x10
 };
 
-// The 0x4a84 member's class: destroyed with delete, destructor 0x4d34d0 (placeholder).
-struct sTerrainFreed {
-	~sTerrainFreed(); // 0x4d34d0
-};
+// The 0x4a84 member's class is the occlusion map (occlusion.h), destroyed with delete.
+typedef cUnk0x67bafc sTerrainFreed;
 
 // One cell of the height map: 8 bytes (unit 0x4c8160 - 0x4cc7f8, "cTerrain2").
 struct sTerrainPoint {
@@ -153,7 +155,8 @@ public:
 	void FUN_004cc300();
 	void FUN_004c95b0();
 	void FUN_004c9fa0();
-	void FUN_004ca880();
+	void FUN_004ca880(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int* p_width, int* p_height); // grid vertices of a tile
+	int FUN_004c3f40(int p_x, int p_y, float* p_quad); // 4 corners of a cell (stubs_u2.cpp)
 	void FUN_004cb6d0(int p_a, const sVec3* p_pos, int p_b);
 	void FUN_004cbf30();
 	void FUN_004f6eb0(int p_a);

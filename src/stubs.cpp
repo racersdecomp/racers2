@@ -404,9 +404,6 @@ int g_unk0x6fc17c;
 // GLOBAL: LEGORACERS2 0x653010
 int g_unk0x653010;
 
-// GLOBAL: LEGORACERS2 0x67bafc
-cUnk0x67bafc* g_unk0x67bafc;
-
 // STUB: LEGORACERS2 0x401410
 cTypeId::cTypeId(int p_category)
 {
@@ -1135,22 +1132,6 @@ void cModel::FUN_004c6e80(cFile* p_file, int p_tag, unsigned int p_size)
 
 // STUB: LEGORACERS2 0x4d1d90
 float cUnk0x4d1d90::FUN_004d1d90(sVec3* p_position, float p_t, float* p_unused)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4d3a60
-void cUnk0x67bafc::FUN_004d3a60(cCamera* p_camera)
-{
-}
-
-// STUB: LEGORACERS2 0x4d40a0
-void cUnk0x4d40a0::FUN_004d40a0(sVec3* p_pos, float p_a, unsigned char* p_b)
-{
-}
-
-// STUB: LEGORACERS2 0x4d6160
-int sUnk0x4faef0Owner::FUN_004d6160(float* p_a, float* p_end, float* p_t, float* p_out1, float* p_out2)
 {
 	return 0;
 }
