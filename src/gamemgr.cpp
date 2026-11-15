@@ -1519,10 +1519,11 @@ int cGameManager::FUN_0040a600(char** p_path, int p_cd)
 
 	HKEY key = 0;
 	DWORD disposition = 0;
-	int ok = 0;
+	int ok;
 
 	RegCreateKeyExA(HKEY_LOCAL_MACHINE, "SOFTWARE\\LEGO media\\games\\LEGO Racers 2", 0, 0, 0, KEY_ALL_ACCESS, 0, &key,
 					&disposition);
+	ok = 0;
 	if (disposition == REG_OPENED_EXISTING_KEY) {
 		DWORD size = 0x100;
 		if (RegQueryValueExA(key, name, 0, 0, (BYTE*) g_unk0x5542f4, &size) == 0) {

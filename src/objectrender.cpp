@@ -131,8 +131,9 @@ int sCameraFrustum::FUN_004aa730(const sVec3* p_pos, float p_radius)
 	p_radius = -p_radius;
 	for (sVec3* normal = m_normals; normal < m_normalsEnd; normal++) {
 		sVec3* point = normal + 6;
+		float nx = normal->m_x;
 		if ((p_pos->m_z - point->m_z) * normal->m_z +
-				((p_pos->m_y - point->m_y) * normal->m_y + (p_pos->m_x - point->m_x) * normal->m_x) <=
+				((p_pos->m_y - point->m_y) * normal->m_y + (p_pos->m_x - point->m_x) * nx) <=
 			p_radius) {
 			return 0;
 		}

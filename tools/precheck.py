@@ -5,7 +5,8 @@
 
 Checks (each prints PASS / FAIL / INFO with file:line details; the exit code is 1 if any FAILs):
   a  no address annotated twice in src/ and third_party/ (duplicates marked FOLDED are allowed)
-  b  no // GLOBAL: inside the cGameManager object (0x5543f8-0x55dfd8), on the shared float pool
+  b  no // GLOBAL: on a MEMBER inside the cGameManager object (0x5543f8-0x55dfd8; the object's own
+     annotation at exactly 0x5543f8 is allowed), on the shared float pool
      (0x52f2d0-0x52f408) or on any constant of tools/shared_constants.txt
   c  no collapsed backslashes in string literals that look like file paths (checked against the
      original's strings in <shared>/notes/exe_strings.txt when that file exists)
@@ -41,6 +42,23 @@ GM = (0x5543f8, 0x55dfd8)            # cGameManager object, size 0x9be0
 FLOAT_POOL = (0x52f2d0, 0x52f408)    # inclusive
 LOCK_STALE_S = 20 * 60
 results = []
+timings = []
+
+
+class stage:
+	"""with stage('name'): ... prints and records the wall time of a precheck stage."""
+	def __init__(self, name):
+		self.name = name
+
+	def __enter__(self):
+		self.t = time.time()
+		return self
+
+	def __exit__(self, *a):
+		d = time.time() - self.t
+		timings.append((self.name, d))
+		print('[TIME] %-28s %6.1f s' % (self.name, d))
+		sys.stdout.flush()
 
 
 def report(check, status, title, details=()):
@@ -116,7 +134,9 @@ def check_b(anns):
 		if kind != 'GLOBAL':
 			continue
 		why = None
-		if GM[0] <= addr < GM[1]:
+		if addr == GM[0]:
+			note.append('%s:%d GLOBAL 0x%x is the cGameManager object itself (its base address): allowed' % (rel(p), n, addr))
+		elif GM[0] <= addr < GM[1]:
 			why = 'inside the cGameManager object 0x5543f8-0x55dfd8 (+0x%x)' % (addr - GM[0])
 		elif FLOAT_POOL[0] <= addr <= FLOAT_POOL[1]:
 			units = shared.get(addr) if shared is not None else None
@@ -345,29 +365,43 @@ def reccmp_json(bdir, out):
 
 
 def build_base(sha, cache):
-	"""Build `sha` in a temporary worktree (its own tools/cmp.sh) and cache its reccmp JSON."""
+	"""Build `sha` in a temporary worktree (its own tools/cmp.sh) and cache its reccmp JSON.
+	If another precheck is already building the same commit we wait for its result instead of failing."""
 	os.makedirs(os.path.dirname(cache), exist_ok=True)
 	lock = cache + '.lock'
-	try:
-		os.mkdir(lock)
-	except FileExistsError:
-		# a killed run leaves its lock behind and would block everyone: take over locks older than 20 min
-		age = time.time() - os.path.getmtime(lock)
-		if age < LOCK_STALE_S:
-			raise RuntimeError('another precheck is building %s (lock %s is %d min old; taken over after %d min)' % (
-				sha[:10], lock, age // 60, LOCK_STALE_S // 60))
-		print('       taking over stale lock %s (%d min old)' % (lock, age // 60), flush=True)
-		os.utime(lock, None)
+	waited = 0
+	while True:
+		try:
+			os.mkdir(lock)
+			break
+		except FileExistsError:
+			if os.path.exists(cache):
+				return
+			# a killed run leaves its lock behind and would block everyone: take over locks older than 20 min
+			age = time.time() - os.path.getmtime(lock)
+			if age >= LOCK_STALE_S:
+				print('       taking over stale lock %s (%d min old)' % (lock, age // 60), flush=True)
+				os.utime(lock, None)
+				break
+			if not waited:
+				print('       another precheck is building base %s (lock %d s old); waiting for its result ...' % (sha[:10], age), flush=True)
+			waited += 1
+			time.sleep(5)
+	if os.path.exists(cache):          # finished while we were taking the lock
+		os.rmdir(lock)
+		return
 	wt = os.path.join(ROOT, 'build', 'precheck-base-' + sha[:10])
 	try:
 		if os.path.exists(wt):
 			git('worktree', 'remove', '--force', wt, check=False)
 			shutil.rmtree(wt, ignore_errors=True)
 		git('worktree', 'add', '--detach', wt, sha)
-		print('       building base %s in %s (once per commit) ...' % (sha[:10], rel(wt)), flush=True)
+		print('       building base %s%s in %s (once per commit, cached for all worktrees) ...' % (
+			sha[:10], '', rel(wt)), flush=True)
 		log = os.path.join(ROOT, 'build', 'precheck_base_%s.log' % sha[:10])
+		env = dict(os.environ)
 		with open(log, 'w') as f:
-			r = subprocess.run(['bash', 'tools/cmp.sh'], cwd=wt, stdout=f, stderr=subprocess.STDOUT)
+			r = subprocess.run(['bash', 'tools/cmp.sh'], cwd=wt, stdout=f, stderr=subprocess.STDOUT, env=env)
 		if r.returncode:
 			raise RuntimeError('base %s does not build (see %s)' % (sha[:10], rel(log)))
 		tmp = cache + '.tmp'
@@ -377,7 +411,26 @@ def build_base(sha, cache):
 		git('worktree', 'remove', '--force', wt, check=False)
 		shutil.rmtree(wt, ignore_errors=True)
 		git('worktree', 'prune', check=False)
-		os.rmdir(lock)
+		try:
+			os.rmdir(lock)
+		except OSError:
+			pass
+
+
+def save_head_cache(cur_json):
+	"""The tree we just built is HEAD when only generated stubs differ: keep its JSON as the base cache of
+	HEAD, so whoever merges/lands on top of this commit never has to rebuild it."""
+	try:
+		dirty = [l for l in git('status', '--porcelain', '--untracked-files=no').splitlines() if not l.endswith('src/stubs_auto.cpp')]
+		if dirty:
+			return
+		cache = os.path.join(SHARED, 'notes', 'reccmp_cache', git('rev-parse', 'HEAD') + '.json')
+		if not os.path.exists(cache):
+			os.makedirs(os.path.dirname(cache), exist_ok=True)
+			shutil.copyfile(cur_json, cache + '.tmp')
+			os.replace(cache + '.tmp', cache)
+	except Exception:
+		pass
 
 
 def load_funcs(path):
@@ -388,19 +441,25 @@ def load_funcs(path):
 	return out
 
 
-def check_e(base_sha, cur_json):
+def check_e(base_sha, cur_json, scope=None):
+	"""scope: set of addresses (--quick: functions annotated in the changed units); None = everything.
+	In quick mode an uncached base is NOT built (that is the slow part): e is skipped with an INFO line."""
 	cache = os.path.join(SHARED, 'notes', 'reccmp_cache', base_sha + '.json')
 	if not os.path.exists(cache):
+		if scope is not None:
+			report('e', 'INFO', 'quick: base %s has no cached reccmp JSON (nobody built/landed it yet); regression check skipped - '
+			       'run the full precheck once to create it' % base_sha[:10])
+			return
 		build_base(base_sha, cache)
 	base, cur = load_funcs(cache), load_funcs(cur_json)
-	full_b = {a for a, (_, m) in base.items() if m >= 1.0}
-	full_c = {a for a, (_, m) in cur.items() if m >= 1.0}
+	full_b = {a for a, (_, m) in base.items() if m >= 1.0 and (scope is None or a in scope)}
+	full_c = {a for a, (_, m) in cur.items() if m >= 1.0 and (scope is None or a in scope)}
 	drops = []
 	for a in sorted(full_b - full_c):
 		now = cur.get(a)
 		drops.append('0x%x %s: 100%% -> %s' % (a, base[a][0], 'not compared (removed / stub)' if now is None else '%.2f%%' % (now[1] * 100)))
-	report('e', 'FAIL' if drops else 'PASS', 'regressions vs base %s: %d dropped from 100%% (%d -> %d at 100%%, +%d new)' % (
-		base_sha[:10], len(drops), len(full_b), len(full_c), len(full_c - full_b)), drops)
+	report('e', 'FAIL' if drops else 'PASS', 'regressions vs base %s%s: %d dropped from 100%% (%d -> %d at 100%%, +%d new)' % (
+		base_sha[:10], '' if scope is None else ' [quick: %d functions of the changed units]' % len(scope), len(drops), len(full_b), len(full_c), len(full_c - full_b)), drops)
 
 
 def branch_functions(base_sha):
@@ -464,46 +523,88 @@ def check_equiv(base_sha, cur_json, bdir):
 		len(scope), ', '.join('%s %d' % kv for kv in sorted(counts.items()))), bad)
 
 
+def quick_scope(base_sha):
+	"""(addresses annotated in the .cpp files changed since the base or in the working tree - at HEAD/working tree
+	or at the base -, those files, changed headers)"""
+	names = set(git('diff', '--name-only', base_sha, 'HEAD', check=False).splitlines())
+	names |= set(git('diff', '--name-only', 'HEAD', check=False).splitlines())
+	cpp = sorted(n for n in names if n.startswith('src/') and n.endswith('.cpp') and not n.endswith('stubs_auto.cpp'))
+	hdr = sorted(n for n in names if n.endswith('.h'))
+	pat = re.compile(r'^\s*// (?:FUNCTION|STUB): LEGORACERS2 (0x[0-9a-fA-F]+)', re.M)
+	addrs = set()
+	for n in cpp:
+		texts = [git('show', base_sha + ':' + n, check=False)]
+		if os.path.exists(os.path.join(ROOT, n)):
+			texts.append(open(os.path.join(ROOT, n), encoding='latin-1').read())
+		for t in texts:
+			addrs |= {int(m, 16) for m in pat.findall(t)}
+	return addrs, cpp, hdr
+
+
 def main():
 	ap = argparse.ArgumentParser(description='pre-report gate')
 	ap.add_argument('--base', help='base ref for e/f (default: merge-base of HEAD and integration)')
 	ap.add_argument('--notes', help='worker notes file for f')
 	ap.add_argument('--no-build', action='store_true', help='reuse the exe in build/ (no tools/cmp.sh run)')
 	ap.add_argument('--static', action='store_true', help='source checks a-d only')
+	ap.add_argument('--quick', action='store_true', help='e only for the functions of the .cpp units this branch changed; incremental build in build/, '
+	                'and an uncached base is not built (e skipped with INFO) - the real gate is the full run')
 	ap.add_argument('--equiv', action='store_true', help='run tools/equiv.py on the functions changed since the base; FAIL on DIFFERENT')
-	ap.add_argument('--all-low', action='store_true', help='f: consider every function, not just this branch\'s')
+	ap.add_argument('--all-low', action='store_true', help='f: consider every function, not only this branch')
 	args = ap.parse_args()
 	if not os.path.exists(os.path.join(ROOT, 'tools', 'cmp.sh')):
 		sys.exit('run from a worktree root')
+	t_all = time.time()
 	src = [os.path.join(ROOT, 'src'), os.path.join(ROOT, 'third_party')]
-	anns = lr2ann.scan(src)
-	files = lr2ann.source_files([os.path.join(ROOT, 'src')])
 	print('precheck %s @ %s' % (ROOT, git('rev-parse', '--short', 'HEAD')))
-	check_a(anns)
-	check_b(anns)
-	check_c(files)
-	check_d(files)
-	check_g(anns, os.path.join(ROOT, 'src'))
+	with stage('static checks a-d,g'):
+		anns = lr2ann.scan(src)
+		files = lr2ann.source_files([os.path.join(ROOT, 'src')])
+		check_a(anns)
+		check_b(anns)
+		check_c(files)
+		check_d(files)
+		check_g(anns, os.path.join(ROOT, 'src'))
 	if not args.static:
 		try:
 			base_ref = args.base or git('merge-base', 'HEAD', 'integration')
 			base_sha = git('rev-parse', base_ref + '^{commit}')
+			scope = None
 			bdir = os.path.join(ROOT, 'build')
+			if args.quick:
+				scope, cpp, hdr = quick_scope(base_sha)
+				if hdr:
+					print('[INFO] quick  %d header(s) changed (%s): functions of units that merely include them are not checked' % (
+						len(hdr), ', '.join(hdr[:5])))
+				if not cpp:
+					report('e', 'PASS', 'quick: no .cpp unit changed since base %s' % base_sha[:10])
+					raise StopIteration
+				print('[INFO] quick  %d changed unit(s), %d functions in scope: %s' % (len(cpp), len(scope), ', '.join(cpp[:8])))
 			if not args.no_build:
-				with open(os.path.join(bdir, 'precheck_cmp.txt') if os.path.isdir(bdir) else os.devnull, 'w') as f:
-					r = subprocess.run(['bash', 'tools/cmp.sh'], stdout=f, stderr=subprocess.STDOUT)
-				if r.returncode:
-					raise RuntimeError('the tree does not build (see build/precheck_cmp.txt)')
+				os.makedirs(bdir, exist_ok=True)
+				env = dict(os.environ)
+				with stage('current build (cmp.sh)'):
+					with open(os.path.join(bdir, 'precheck_cmp.txt'), 'w') as f:
+						r = subprocess.run(['bash', 'tools/cmp.sh'], stdout=f, stderr=subprocess.STDOUT, env=env)
+					if r.returncode:
+						raise RuntimeError('the tree does not build (see build/precheck_cmp.txt)')
 			cur_json = os.path.join(bdir, 'precheck_cur.json')
 			if os.path.exists(cur_json):
 				os.remove(cur_json)
-			reccmp_json(bdir, cur_json)
-			check_e(base_sha, cur_json)
+			with stage('reccmp (current)'):
+				reccmp_json(bdir, cur_json)
+			save_head_cache(cur_json)
+			with stage('regression check e (base build if uncached)'):
+				check_e(base_sha, cur_json, scope)
 			check_f(base_sha, cur_json, args.notes, args.all_low)
 			if args.equiv:
-				check_equiv(base_sha, cur_json, bdir)
+				with stage('equiv'):
+					check_equiv(base_sha, cur_json, bdir)
+		except StopIteration:
+			pass
 		except RuntimeError as e:
 			report('e', 'FAIL', str(e))
+	print('[TIME] total %.1f s' % (time.time() - t_all))
 	n = results.count('FAIL')
 	print('precheck: %s (%d FAIL)' % ('FAIL' if n else 'PASS', n))
 	return 1 if n else 0

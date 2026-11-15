@@ -382,8 +382,7 @@ void sUnk0x4faef0Owner::FUN_004c4cb0(cUnk0x4faef0* p_hull, void* p_a, int p_b)
 		return;
 	}
 
-	p_hull->m_mesh.m_numTris = 0;
-	p_hull->m_mesh.m_numVerts = 0;
+	p_hull->m_mesh.m_numVerts = 0; p_hull->m_mesh.m_numTris = 0;
 }
 
 // The terrain surface under a point: p_a gets the point moved onto the surface, p_b the surface

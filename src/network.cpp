@@ -464,8 +464,9 @@ char* cNetPacketPool::FUN_004f3a30(int p_size)
 	}
 
 	for (; slot < end; slot++) {
-		if (slot->m_inUse != 1 && slot->m_size >= p_size) {
-			slot->m_inUse = 1;
+		int & ref0 = slot->m_inUse;
+		if (1 != ref0 && slot->m_size >= p_size) {
+			ref0 = 1;
 			result = slot->m_data;
 			break;
 		}
@@ -535,22 +536,18 @@ void cNetSendTable::FUN_004f3b40(int p_count)
 
 // FUNCTION: LEGORACERS2 0x4f3ba0
 void cNetSendTable::FUN_004f3ba0(IDirectPlay8Peer* p_peer)
-{
-	while (m_lock == 1) {
-	}
-	m_lock = 1;
-
-	sNetSendEntry* entry = m_entries;
-	int i;
-	for (i = 0; i < m_count; i++) {
-		if (entry->m_state != 0) {
+{ sNetSendEntry* entry;
+	if (m_lock == (unsigned int) 1) do {
+	} while ((unsigned int) 1 == m_lock);
+	m_lock = 1; long i; entry = m_entries;
+	{ i = 0; if (i < m_count) do {
+		if (entry->m_state != (short) 0) {
 			entry->FUN_004f3b00(p_peer);
 			entry->m_id = 0;
 			entry->m_handle = 0;
 			entry->m_state = 0;
 		}
-		entry++;
-	}
+		i += 1; entry += 1; } while (i < m_count); }
 
 	p_peer->CancelAsyncOperation(0, 4);
 	delete m_entries;
@@ -676,8 +673,8 @@ void cNetSendTable::FUN_004f3dd0()
 			if (oldest == -1) {
 				break;
 			}
-			entry = &m_entries[oldest];
 			m_used--;
+			entry = &m_entries[oldest];
 			entry->m_id = 0;
 			entry->m_handle = 0;
 			entry->m_state = 0;

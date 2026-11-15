@@ -355,9 +355,10 @@ cUnk0x477fd0::~cUnk0x477fd0()
 // FUNCTION: LEGORACERS2 0x478030
 void cUnk0x477fd0::FUN_00478030()
 {
+	cGeyser** g = m_geyser;
 	m_count = 0;
 	for (int i = 0; i < 8; i++) {
-		m_geyser[i]->VTable0x00();
+		g[i]->VTable0x00();
 	}
 }
 

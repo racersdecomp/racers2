@@ -57,7 +57,7 @@ int cForceConstraint::FUN_004fbab0()
 	sVec3 sep;
 	FUN_004cd870(&sep);
 	sVec3* dir = &m_unk0xc0;
-	float dist = sep.m_x * dir->m_x + sep.m_z * dir->m_z + sep.m_y * dir->m_y;
+	float dist = sep.m_y * dir->m_y + sep.m_z * dir->m_z + sep.m_x * dir->m_x;
 	if (0.0f <= dist) {
 		sVec3 rel;
 		FUN_004cd8c0(&rel);
@@ -66,7 +66,7 @@ int cForceConstraint::FUN_004fbab0()
 		push.m_x = 0.0f;
 		push.m_y = 0.0f;
 		push.m_z = 0.0f;
-		float v = rel.m_x * dir->m_x + rel.m_y * dir->m_y + rel.m_z * dir->m_z;
+		float v = rel.m_z * dir->m_z + rel.m_y * dir->m_y + rel.m_x * dir->m_x;
 		sep.m_x = dir->m_x * v;
 		sep.m_y = dir->m_y * v;
 		sep.m_z = dir->m_z * v;
