@@ -633,3 +633,25 @@ void cMiniFig::FUN_00450d60()
 // four are not matched.
 // GLOBAL: LEGORACERS2 0x56f638
 cUnk0x54 g_unk0x56f638;
+
+// FUNCTION: LEGORACERS2 0x451960
+void cMiniFigPart::FUN_00451960(const sName24* p_name, int* p_value)
+{
+	if (p_name->FUN_inline_Equals((const sName24*) g_unk0x576fb0)) {
+		m_unk0x39c->m_unk0x5c->VTable0x68(*p_value);
+	}
+	else if (p_name->FUN_inline_Equals((const sName24*) g_unk0x577078)) {
+	}
+	else if (p_name->FUN_inline_Equals((const sName24*) g_unk0x577030)) {
+		cMiniFigCar* car = m_unk0x39c->m_unk0x5c;
+		if (car) {
+			car->VTable0x3c((int) g_unk0x577030, (int) p_value);
+		}
+	}
+	else if (p_name->FUN_inline_Equals((const sName24*) g_unk0x577060)) {
+		m_unk0x39c->m_unk0x5c->VTable0x3c((int) g_unk0x577060, (int) p_value);
+	}
+	else if (p_name->FUN_inline_Equals((const sName24*) g_unk0x576f50)) {
+		m_unk0x39c->m_unk0x5c->VTable0x3c((int) g_unk0x576f50, (int) p_value);
+	}
+}

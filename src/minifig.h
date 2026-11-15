@@ -134,6 +134,7 @@ public:
 	sMiniFigFlags* FUN_inline_Flags() { return (sMiniFigFlags*) &m_flags; }
 
 	void FUN_00451800(float p_speed);
+	void FUN_00451960(const sName24* p_name, int* p_value);
 	void FUN_004518d0();
 	void FUN_00452fc0();
 	void FUN_004c1e10(int p_a);
@@ -186,6 +187,11 @@ public:
 extern cUnk0x554470* g_unk0x554470;
 extern int g_unk0x572f94;
 extern int g_unk0x554450;
+extern char g_unk0x576f50[];
+extern char g_unk0x576fb0[];
+extern char g_unk0x577030[];
+extern char g_unk0x577060[];
+extern char g_unk0x577078[];
 
 class cUnk0x5544b4 {
 public:
@@ -282,6 +288,10 @@ public:
 	virtual int VTable0x50() { return 0; }          // 0x50
 	virtual sVec3* VTable0x54() { return 0; }       // 0x54
 	virtual sQuat* VTable0x58() { return 0; }       // 0x58
+	virtual void VTable0x5c() {}                    // 0x5c
+	virtual void VTable0x60() {}                    // 0x60
+	virtual void VTable0x64() {}                    // 0x64
+	virtual void VTable0x68(int p_a) {}             // 0x68
 
 	void FUN_00449750(int p_a, int p_b, float p_c, float p_d);
 
