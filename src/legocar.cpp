@@ -94,6 +94,12 @@ inline float FUN_inline_AbsBits(float p_value)
 	return *(float*) &bits;
 }
 
+// STUB: LEGORACERS2 0x4409a0
+void cLegoCar::FUN_004a2f10()
+{
+	// 6916 bytes: builds the car (wheels, sounds, shell manager) from the description
+}
+
 // FUNCTION: LEGORACERS2 0x4425a0
 void cLegoCar::FUN_004a2fe0()
 {
@@ -149,6 +155,18 @@ void cLegoCar::FUN_004a2fe0()
 	} while (n2 != 0);
 }
 
+// STUB: LEGORACERS2 0x442730
+int cLegoCar::VTable0x18(float p_time)
+{
+	return 0; // 2022 bytes: per-frame update
+}
+
+// STUB: LEGORACERS2 0x442f20
+int cLegoCar::VTable0x24()
+{
+	return 0; // 628 bytes
+}
+
 // FUNCTION: LEGORACERS2 0x4431a0
 int cLegoCar::VTable0x20()
 {
@@ -165,6 +183,12 @@ int cLegoCar::VTable0x20()
 		flags |= 8;
 	}
 	return cGeneralMobile::VTable0x20();
+}
+
+// STUB: LEGORACERS2 0x443360
+void FUN_00443360(int p_a, int p_b, int* p_c)
+{
+	// 816 bytes
 }
 
 // FUNCTION: LEGORACERS2 0x4436e0
@@ -398,6 +422,12 @@ void cLegoCar::FUN_00444440()
 	VTable0x54(g_unk0x5790d0 * 4.0f);
 }
 
+// STUB: LEGORACERS2 0x443cd0
+void cLegoCar::FUN_00443cd0()
+{
+	// 1456 bytes
+}
+
 // FUNCTION: LEGORACERS2 0x444280
 void cLegoCar::FUN_00444280()
 {
@@ -586,6 +616,12 @@ void cLegoCar::VTable0x54(float p_value)
 	FUN_inline_BodyOf(this)->VTable0x4c();
 }
 
+// STUB: LEGORACERS2 0x444a00
+void cLegoCarBody::FUN_00444a00(float p_a, int p_b)
+{
+	// 815 bytes
+}
+
 // FUNCTION: LEGORACERS2 0x444d30
 int cLegoCarBody::VTable0x34(int p_a)
 {
@@ -609,6 +645,12 @@ float cLegoCar::FUN_00444d70()
 		v = 1.2f;
 	}
 	return v;
+}
+
+// STUB: LEGORACERS2 0x444db0
+void cLegoCar::FUN_00444db0()
+{
+	// 943 bytes
 }
 
 // FUNCTION: LEGORACERS2 0x445160
@@ -742,6 +784,18 @@ void cCarShellManager::FUN_00445560()
 		b = a;
 	}
 	m_unk0x30 = (float) sqrt(b);
+}
+
+// STUB: LEGORACERS2 0x445640
+unsigned int cLegoCar::FUN_00445640(float p_a)
+{
+	return 0; // 843 bytes
+}
+
+// STUB: LEGORACERS2 0x445990
+void cLegoCarBody::FUN_00445990(int p_a)
+{
+	// 228 bytes: contact response (impulse along the contact normal, impact info for the other body)
 }
 
 // FUNCTION: LEGORACERS2 0x445a80

@@ -114,7 +114,9 @@ extern sName24 g_unk0x576fb0;
 class cLegoCarBody : public cMobileBody {
 public:
 	void FUN_004c80d0();        // cCar's slot 19 body (0x4c80d0, in car.cpp's unit; not decompiled)
+	void FUN_00445990(int p_a); // slot 4 (0x10): contact response, not matched (STUB)
 	void VTable0x4c();          // 0x4449a0
+	void FUN_00444a00(float p_a, int p_b); // slot 15 (0x3c): STUB
 	int VTable0x34(int p_a);    // 0x444d30
 };
 
@@ -157,6 +159,9 @@ public:
 	float m_unk0x30;       // 0x30
 };
 
+// 0x443360 (816 bytes, static-initialiser heavy like 0x4409a0; its calling convention is not known).
+void FUN_00443360(int p_a, int p_b, int* p_c);
+
 // SIZE 0x2d0
 // VTABLE: LEGORACERS2 0x531604 cObject
 // VTABLE: LEGORACERS2 0x5315b4 cMobileBody
@@ -164,6 +169,12 @@ class cLegoCar : public cCar {
 public:
 	cLegoCar(sLegoCarDesc* p_desc); // 0x4408a0, out of line
 
+	void FUN_004a2f10(); // slot 4: 0x4409a0 (STUB, 6916 bytes)
+	int VTable0x18(float p_time); // slot 6: 0x442730 (STUB, 2022 bytes)
+	int VTable0x24(); // slot 9: 0x442f20 (STUB, 628 bytes)
+	void FUN_00443cd0();  // STUB, 1456 bytes
+	void FUN_00444db0();  // STUB, 943 bytes
+	unsigned int FUN_00445640(float p_a); // STUB, 843 bytes
 	void VTable0x54(float p_value);   // 0x4449e0
 	int VTable0x50(); // 0x440950
 
