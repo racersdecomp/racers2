@@ -344,8 +344,9 @@ int cNetwork::FUN_004b19f0()
 		return 0;
 	}
 
+	cMemManager* memManager = cMemManager::GetInstance();
 	DPN_SERVICE_PROVIDER_INFO* buffer =
-		(DPN_SERVICE_PROVIDER_INFO*) cMemManager::GetInstance()->FUN_004a40d0(size, "DirectPlay service providers");
+		(DPN_SERVICE_PROVIDER_INFO*) memManager->FUN_004a40d0(size, "DirectPlay service providers");
 	result = m_peer->EnumServiceProviders(NULL, NULL, buffer, &size, &count, 0);
 	if (result != 0) {
 		cMemManager::GetInstance()->Free(buffer);
@@ -468,7 +469,7 @@ void cNetwork::FUN_004b1f80()
 // FUNCTION: LEGORACERS2 0x4b1fa0
 int cNetwork::FUN_004b1fa0(int p_provider, int p_count, char** p_values)
 {
-	char text[0xf4];
+	char text[0x104];
 
 	if (p_provider >= m_numProviders) {
 		return 0;
