@@ -77,7 +77,7 @@ public:
 	void FUN_00437380() { FUN_inline_Gfx()->FUN_00437380(); } // (w/g38)
 	void FUN_00437400() { FUN_inline_Gfx()->FUN_00437400(); }
 	void FUN_00437430(int p_a) { FUN_inline_Gfx()->FUN_00437430(p_a); }
-	void FUN_00437770(int p_a) { FUN_inline_Gfx()->FUN_00437770(); }
+	void FUN_00437770(int p_a) { FUN_inline_Gfx()->FUN_00437770(p_a); }
 	void FUN_00434ed0(int p_speaker) { FUN_inline_Gfx()->FUN_00434ed0(p_speaker); }
 	void FUN_00435870(int p_speaker) { FUN_inline_Gfx()->FUN_00435870(p_speaker); }
 	void FUN_00434b20(void* p_owner) { FUN_inline_Gfx()->FUN_00434b20(p_owner); } // (hud.cpp)

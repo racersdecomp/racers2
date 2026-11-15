@@ -133,7 +133,7 @@ public:
 };
 
 typedef void (__cdecl* tAppPrint)(cApp* p_app, const char* p_format, ...);
-#define APP_PRINT ((tAppPrint) (*(void***) FUN_0049a760())[0x10 / 4])
+#define APP_PRINT(app) ((tAppPrint) (*(void***) (app))[0x10 / 4])
 
 // GLOBAL: LEGORACERS2 0x67bafc
 cUnk0x67bafc* g_unk0x67bafc;
@@ -1046,7 +1046,7 @@ void cUnk0x67bafc::FUN_004d48e0(int p_level, int p_x, int p_y)
 void cUnk0x67bafc::FUN_004d4a50(cTerrain2* p_terrain)
 {
 	cApp* app = FUN_0049a760();
-	APP_PRINT(app, "Generating occlusion information, please wait ...");
+	APP_PRINT(app)(app, "Generating occlusion information, please wait ...");
 	float start = (float) (int) FUN_004b2960()->VTable0x08();
 
 	m_vbB = FUN_inline_NewVertexBuffer(1, 0x1000);
@@ -1079,12 +1079,12 @@ void cUnk0x67bafc::FUN_004d4a50(cTerrain2* p_terrain)
 					float minutes = ((float) (int) FUN_004b2960()->VTable0x08() - start) * 1.6666667e-05f;
 					if (minutes <= 5.0f || progress <= 0.0f) {
 						cApp* printer = FUN_0049a760();
-						APP_PRINT(printer, "Generating occlusion information, %0.1f%% complete", progress * 100.0);
+						APP_PRINT(printer)(printer, "Generating occlusion information, %0.1f%% complete", progress * 100.0);
 					}
 					else {
 						minutes = (1.0f / progress) * minutes;
 						cApp* printer = FUN_0049a760();
-						APP_PRINT(printer, "Generating occlusion information, %0.1f%% complete, %0.0f minutes left",
+						APP_PRINT(printer)(printer, "Generating occlusion information, %0.1f%% complete, %0.0f minutes left",
 							progress * 100.0, minutes - minutes * progress);
 					}
 					width = m_width;
