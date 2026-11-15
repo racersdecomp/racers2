@@ -6,6 +6,8 @@
 // vtables, and many of the original slots point at shared trivial functions (0x4038d0 ...).
 
 #include "aiinput.h"
+#include "aisupervisor.h"
+#include "carai.h"
 #include "app.h"
 #include "checkpoint.h"
 #include "collisionupdate.h"
@@ -1366,3 +1368,109 @@ int cObject::VTable0x18(float p_time)
 
 // STUB: LEGORACERS2 0x427470
 sAIInput::sAIInput() {}
+
+// Globals of the AI units (0x4483b0 and 0x455ae0).
+// GLOBAL: LEGORACERS2 0x554450
+int g_unk0x554450;
+
+// GLOBAL: LEGORACERS2 0x554474
+sAIMode* g_unk0x554474;
+
+// GLOBAL: LEGORACERS2 0x5544a4
+cAIEvents* g_unk0x5544a4;
+
+// GLOBAL: LEGORACERS2 0x53e3c0
+sAIGame* g_unk0x53e3c0;
+
+// GLOBAL: LEGORACERS2 0x554484
+cAIHud* g_unk0x554484;
+
+// GLOBAL: LEGORACERS2 0x5544b4
+cAIOverlay* g_unk0x5544b4;
+
+// GLOBAL: LEGORACERS2 0x56ec44
+float g_unk0x56ec44;
+
+// GLOBAL: LEGORACERS2 0x56ec48
+float g_unk0x56ec48;
+
+// GLOBAL: LEGORACERS2 0x56ec4c
+int g_unk0x56ec4c;
+
+// GLOBAL: LEGORACERS2 0x576f50
+sName24 g_unk0x576f50;
+
+// GLOBAL: LEGORACERS2 0x576f68
+sName24 g_unk0x576f68;
+
+// GLOBAL: LEGORACERS2 0x576f80
+sName24 g_unk0x576f80;
+
+// GLOBAL: LEGORACERS2 0x576f98
+sName24 g_unk0x576f98;
+
+// GLOBAL: LEGORACERS2 0x576fc8
+sName24 g_unk0x576fc8;
+
+// GLOBAL: LEGORACERS2 0x576fe0
+sName24 g_unk0x576fe0;
+
+// GLOBAL: LEGORACERS2 0x576ff8
+sName24 g_unk0x576ff8;
+
+// GLOBAL: LEGORACERS2 0x577010
+sName24 g_unk0x577010;
+
+// GLOBAL: LEGORACERS2 0x577030
+sName24 g_unk0x577030;
+
+// GLOBAL: LEGORACERS2 0x577048
+sName24 g_unk0x577048;
+
+// GLOBAL: LEGORACERS2 0x577060
+sName24 g_unk0x577060;
+
+// GLOBAL: LEGORACERS2 0x577078
+sName24 g_unk0x577078;
+
+// STUB: LEGORACERS2 0x490130
+cAIEntity* cAIEvents::FUN_00490130(void* p_key)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b6930
+void cCarAIPaths::FUN_004b6930(sCarAITrack** p_track, int* p_index, sVec3* p_pos) {}
+
+// STUB: LEGORACERS2 0x409fe0
+void cAIRegistry::FUN_00409fe0(cObject* p_object) {}
+
+// STUB: LEGORACERS2 0x45e9b0
+void cAIRegistry::FUN_0045e9b0(cUnk0x48* p_model, int p_fade) {}
+
+// STUB: LEGORACERS2 0x489970
+void cAIManager::FUN_00489970(void* p_a, int p_flag) {}
+
+// STUB: LEGORACERS2 0x4b61f0
+cAIEntity* cAIManager::FUN_004b61f0(void* p_key)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b61b0
+void cAIManager::FUN_004b61b0(void* p_a, void* p_b) {}
+
+// STUB: LEGORACERS2 0x4bc690
+void cAIModeSub::FUN_004bc690(cObject* p_a, cObject* p_b) {}
+
+// STUB: LEGORACERS2 0x411260
+void cAIHud::FUN_00411260(void* p_data) {}
+
+// STUB: LEGORACERS2 0x4113e0
+void cAIHud::FUN_004113e0(void* p_data) {}
+
+// STUB: LEGORACERS2 0x410e70
+int cAIHudSub::FUN_00410e70(int p_a)
+{
+	return 0;
+}

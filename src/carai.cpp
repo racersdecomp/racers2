@@ -85,24 +85,6 @@ static inline float FUN_inline_RandFloatB(cRandom* p_random)
 	return u.m_float - 1.0f;
 }
 
-// GLOBAL: LEGORACERS2 0x554450
-int g_unk0x554450;
-
-// GLOBAL: LEGORACERS2 0x554474
-sCarAIMode* g_unk0x554474;
-
-// GLOBAL: LEGORACERS2 0x5544a4
-cCarAIEvents* g_unk0x5544a4;
-
-// GLOBAL: LEGORACERS2 0x576ff8
-sName24 g_unk0x576ff8;
-
-// GLOBAL: LEGORACERS2 0x577010
-sName24 g_unk0x577010;
-
-// GLOBAL: LEGORACERS2 0x53e3c0
-sCarAIGame* g_unk0x53e3c0;
-
 class cCarAIObjectFactory : public cObjectFactory {
 public:
 	cCarAIObjectFactory(const char* p_name) : cObjectFactory(p_name) {}
@@ -194,9 +176,9 @@ int FUN_00458680()
 // FUNCTION: LEGORACERS2 0x458be0
 void cCarAIObject::FUN_00458be0()
 {
-	cCarAIEvents* events = g_unk0x5544a4;
+	cAIEvents* events = g_unk0x5544a4;
 	cCarAICar* car = m_unk0x58;
-	cCarAIAux* aux = events->FUN_00490130(car->m_unk0x1bc);
+	cAIEntity* aux = events->FUN_00490130(car->m_unk0x1bc);
 	if (aux && aux->m_unk0x180 == 4 && (m_unk0x5c.m_flags & 8)) {
 		cRandom* r = FUN_004b99b0();
 		float f = 0.0f;
@@ -273,7 +255,7 @@ void cCarAIObject::FUN_00458d70()
 }
 
 // FUNCTION: LEGORACERS2 0x458dc0
-void cCarAIObject::FUN_00458dc0(cCarAIAux* p_aux)
+void cCarAIObject::FUN_00458dc0(cAIEntity* p_aux)
 {
 	if (!(m_unk0x5c.m_flags & 8)) {
 		int big = m_unk0x24c > 0.6f;
@@ -461,12 +443,3 @@ void cCarAIObject::FUN_00458e70(int p_flag) {}
 
 // STUB: LEGORACERS2 0x459180
 void cCarAIObject::FUN_00459180() {}
-
-// STUB: LEGORACERS2 0x4b6930
-void cCarAIPaths::FUN_004b6930(sCarAITrack** p_track, int* p_index, sVec3* p_pos) {}
-
-// STUB: LEGORACERS2 0x490130
-cCarAIAux* cCarAIEvents::FUN_00490130(void* p_key)
-{
-	return 0;
-}

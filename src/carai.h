@@ -4,6 +4,7 @@
 #include "objectlist.h"
 #include "random.h"
 #include "aiinput.h"
+#include "aicommon.h"
 
 // Unit 0x455ae0 - 0x4597b0: an AI-controlled car (the factory name is "cCarAIObject"). A sibling
 // of cBonusAIObject (0x454be0): it drives a car (+0x58) along a path (+0x68). All member names
@@ -20,21 +21,12 @@ public:
 	virtual sVec3* VTable0x14(); // position
 };
 
-// Object at car+0x1bc.
-class cCarAIAux {
-public:
-	char m_unk0x00[0x180];
-	int m_unk0x180; // 0x180
-	char m_unk0x184[0x190 - 0x184];
-	float m_unk0x190; // 0x190
-};
-
 // The car, a cObject with a body at +0x58.
 class cCarAICar : public cObject {
 public:
 	cCarAIBody m_body;              // 0x58
 	char m_unk0x5c[0x1bc - 0x5c];   // 0x5c
-	cCarAIAux* m_unk0x1bc;          // 0x1bc
+	cAIEntity* m_unk0x1bc;          // 0x1bc
 };
 
 // One node of a path, 0x24 bytes.
@@ -63,18 +55,9 @@ public:
 
 // Record passed to the event hub: an object and a code.
 struct sCarAIEventRecord {
-	cCarAIAux* m_unk0x00; // 0x00
+	cAIEntity* m_unk0x00; // 0x00
 	int m_unk0x04;        // 0x04
 };
-
-// The mode-4 object at 0x554474 (only +0x58 is used here).
-struct sCarAIMode {
-	char m_unk0x00[0x58];
-	int m_unk0x58; // 0x58
-};
-
-extern int g_unk0x554450; // current game mode
-extern sCarAIMode* g_unk0x554474;
 
 // One entry of the list of nearby objects at +0x74 (12 bytes).
 class cCarAIOther {
@@ -95,43 +78,6 @@ struct sCarAINear {
 	cCarAIOther* m_unk0x08; // 0x08
 };
 
-// Listener list at 0x5544a4 and the object at 0x5544b4 (virtual 0x3c takes a name and a pointer
-// to a two-int record).
-class cCarAIEvents {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-	virtual void VTable0x38();
-	virtual void VTable0x3c(sName24* p_name, void* p_data);
-
-	cCarAIAux* FUN_00490130(void* p_key); // look up (by key) an entry of the table at +0x19c
-};
-
-extern cCarAIEvents* g_unk0x5544a4;
-extern sName24 g_unk0x576ff8;
-extern sName24 g_unk0x577010;
-
-// The game state object that 0x53e3c0 points at. Only the used fields are named.
-struct sCarAIGame {
-	char m_unk0x00[8];
-	int m_unk0x08;  // 0x08
-	int m_unk0x0c;  // 0x0c
-	int m_unk0x10;  // 0x10
-};
-
-extern sCarAIGame* g_unk0x53e3c0;
 
 // SIZE 0x32c
 // VTABLE: LEGORACERS2 0x532180
@@ -152,7 +98,7 @@ public:
 	virtual int VTable0x6c();                    // 0x455d10
 
 	void FUN_00458d70();
-	void FUN_00458dc0(cCarAIAux* p_aux);
+	void FUN_00458dc0(cAIEntity* p_aux);
 	void FUN_00458e70(int p_flag);
 	void FUN_00458e60(int p_flag);
 	void FUN_00458fc0(int p_flag);
