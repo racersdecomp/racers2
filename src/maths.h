@@ -142,6 +142,13 @@ int FUN_004a5dc0(int p_n);
 int FUN_004a5df0(int p_n);
 void FUN_004a5e10(float* p_table, int p_count);
 
+// The shared 256-entry sine table (bss 0x578cc0, directly after this unit's g_twoPi at 0x578cbc)
+// and its ready flag (0x5790c0, directly after the table). Several units fill it lazily inline:
+// `if (!g_sineTableReady) { FUN_004a5e10(g_sineTable, 256); g_sineTableReady = 1; }` and then read
+// g_sineTable[i] (i = a byte). Defined in maths.cpp.
+extern float g_sineTable[256];
+extern int g_sineTableReady;
+
 // Converts with the FPU's current rounding mode (hand-written fistp, which is why the callers
 // have an ebp frame).
 inline int FUN_inline_FloatToInt(float p_f)

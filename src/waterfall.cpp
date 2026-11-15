@@ -13,18 +13,16 @@
 // 0x4cfe00 (jmp thunk) / 0x4cfe10 is the static initialiser of g_waterFallFactory and 0x4d0ae0 /
 // 0x4d0af0 that of g_steamPointFactory.
 
-// The sine table the original builds on first use (0x578cc0, guard 0x5790c0; shared with other units).
-static int s_sineTableReady;
-static float s_sineTable[0x100];
+// The shared sine table the original builds on first use (g_sineTable 0x578cc0, guard 0x5790c0; maths.cpp).
 
 inline float* FUN_inline_SineTable()
 {
-	if (!s_sineTableReady) {
-		FUN_004a5e10(s_sineTable, 0x100);
-		s_sineTableReady = 1;
+	if (!g_sineTableReady) {
+		FUN_004a5e10(g_sineTable, 0x100);
+		g_sineTableReady = 1;
 	}
 
-	return s_sineTable;
+	return g_sineTable;
 }
 
 // FUNCTION: LEGORACERS2 0x4ce3c0
