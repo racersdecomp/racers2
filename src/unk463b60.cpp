@@ -130,7 +130,7 @@ void cCharBuilder::FUN_00463f40(int p_font)
 	m_unk0x2760 = g_overlayManager.FUN_004b33b0(&spriteDesc);
 	m_unk0x275c->FUN_004b3070(6);
 	m_unk0x2760->FUN_004b3070(6);
-	m_unk0x276c = ((cUnk0x549dfcB*) g_unk0x549dfc)->FUN_004c0b70("Game Data\Frontend\Ch Builder Bits\red_peg_tile.tga", 0, -1, 1, 1);
+	m_unk0x276c = ((cUnk0x549dfcB*) g_unk0x549dfc)->FUN_004c0b70("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0, -1, 1, 1);
 	FUN_00464700();
 }
 
