@@ -1,7 +1,9 @@
 #include "minifig.h"
 #include "camerarig.h"
 
-inline void cMiniFigPart::FUN_004c26e0(int p_a) { ((sCamOwner*) this)->FUN_004c26e0(p_a); }
+#include "skeleton.h"
+inline void cMiniFigPart::FUN_004c26e0(int p_a) { ((cSkeleton*) this)->FUN_004c26e0(p_a); }
+inline void cMiniFigPart::FUN_004c2b60(sVec3* p_pos, sQuat* p_rot) { ((cSkeleton*) this)->FUN_004c2b60(p_pos, p_rot); }
 
 #include "flare.h"
 #include "rageflame.h"

@@ -1,5 +1,9 @@
 #include "skeleton.h"
 #include "unk5370a4.h"
+#include "animmaster.h"
+#include "engineconsts.h"
+#include "file.h"
+#include "memmanager.h"
 
 #include <math.h>
 
@@ -86,10 +90,75 @@ int cSkeleton::VTable0x50()
 	return sizeof(cSkeleton);
 }
 
-// STUB: LEGORACERS2 0x4c1f50
+// FUNCTION: LEGORACERS2 0x4c1f50
 void cSkeleton::FUN_004a2f10()
 {
-	// 806 bytes: load the skeleton, allocate the buffer at 0x194 and the object at 0x1e4
+	sSkelBone* bones;
+
+	if ((m_flags & 0x800000) == 0) {
+		cFile file((const char*) &m_params, 0, 0);
+		int size = file.FUN_004a22c0();
+		sSkelFileHeader* header = (sSkelFileHeader*) cMemManager::GetInstance()->FUN_004a40d0(size, "skeleton buffer space");
+		file.FUN_004a2290(header, size, 1);
+
+		int count = header->m_numBones;
+		m_unk0x190 = count;
+		m_unk0x198 = header->m_root;
+		bones = new sSkelBone[count];
+		m_unk0x194 = bones;
+
+		const short* entry = (const short*) ((char*) header + header->m_boneOffset);
+		for (int i = m_unk0x190; i > 0; i--) {
+			bones->FUN_004f60f0(entry, this);
+			bones++;
+			entry += 0x10;
+		}
+
+		cAnimMaster* master = new cAnimMaster((sAnimOwner*) this, header);
+		m_unk0x1e4 = (cUnk0x1e4*) master;
+		master->FUN_004a2f10();
+		master->m_flags |= 0x400000;
+
+		cMemManager::GetInstance()->Free(header);
+	}
+
+	cGeneralMobile::FUN_004a2f10();
+	m_unk0x18c &= ~1;
+	m_unk0x1ec = FUN_inline_Vec3(0, 0, 0);
+	m_unk0x1f8 = FUN_inline_Vec3(0, 0, 0);
+	FUN_004c22c0();
+
+	m_unk0x284 = (cUnk0x284*) m_unk0x48->m_unk0x08->m_unk0x18;
+	if (m_unk0x284) {
+		m_unk0x284->m_unk0x00 = (int) this;
+		m_unk0x284->m_unk0x14 = 1;
+		m_unk0x18c |= 0x1000;
+	}
+
+	if (m_unk0x198 > 0) {
+		sSkelBone* root = &m_unk0x194[m_unk0x198];
+		sMatrix33 matrix;
+		matrix.FUN_004a4d30(&root->m_worldRot);
+		sVec3 axis = FUN_inline_Vec3(matrix.m_m[0][0], matrix.m_m[1][0], matrix.m_m[2][0]);
+
+		sQuat parentInv = root->m_parent->m_worldRot;
+		parentInv.m_x = -parentInv.m_x;
+		parentInv.m_y = -parentInv.m_y;
+		parentInv.m_z = -parentInv.m_z;
+		matrix.FUN_004a4d30(&parentInv);
+		axis.FUN_004a4e00(matrix);
+
+		m_unk0x1cc = 0.0f;
+		m_unk0x1a8 = axis;
+		m_unk0x1b8 = 0.0f;
+		m_unk0x1b4 = 0;
+		m_unk0x1d0 = 0;
+		m_unk0x19c = FUN_inline_Vec3(0, 0, 0);
+		m_unk0x1bc.m_x = 0.0f;
+		m_unk0x1bc.m_y = 0.0f;
+		m_unk0x1bc.m_z = 0.0f;
+		m_unk0x1bc.m_w = 1.0f;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4c2280
@@ -101,10 +170,43 @@ void cSkeleton::FUN_004a2fe0()
 	delete m_unk0x194;
 }
 
-// STUB: LEGORACERS2 0x4c22c0
+// FUNCTION: LEGORACERS2 0x4c22c0
 void cSkeleton::FUN_004c22c0()
 {
-	// 484 bytes
+	sSkelBone* bones = m_unk0x194;
+	sVec3 offset = bones[0].m_offset;
+	sQuat rot = bones[0].m_rot;
+	offset.m_x += m_unk0x1ec.m_x;
+	offset.m_y += m_unk0x1ec.m_y;
+	offset.m_z += m_unk0x1ec.m_z;
+	bones[0].m_worldRot = rot;
+	bones[0].m_worldPos = offset;
+	sVec3 pos = offset;
+
+	int i = 1;
+	if (m_unk0x190 > i) {
+		sSkelBone* bone = bones + 1;
+		do {
+			offset = bone->m_offset;
+			if (bone->m_parentIndex != i - 1) {
+				sSkelBone* parent = &m_unk0x194[bone->m_parentIndex];
+				rot = parent->m_worldRot;
+				pos = parent->m_worldPos;
+			}
+			sMatrix33 matrix;
+			matrix.FUN_004a4d30(&rot);
+			offset.FUN_004a4e00(matrix);
+			offset.m_x = pos.m_x + offset.m_x;
+			offset.m_y = pos.m_y + offset.m_y;
+			offset.m_z = pos.m_z + offset.m_z;
+			rot.FUN_004a5500(bone->m_rot);
+			i++;
+			bone->m_worldRot = rot;
+			bone->m_worldPos = offset;
+			pos = offset;
+			bone++;
+		} while (i < m_unk0x190);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4c24b0
@@ -114,10 +216,57 @@ void cSkeleton::FUN_004c24b0(const sVec3* p_vec)
 	m_unk0x18c |= 0x20000;
 }
 
-// STUB: LEGORACERS2 0x4c24e0
+// FUNCTION: LEGORACERS2 0x4c24e0
 int cSkeleton::VTable0x20()
 {
-	return 0; // 470 bytes
+	if (m_unk0x18c & 0x400) {
+		if (!(m_unk0x18c & 0x10000)) {
+			m_unk0x18c |= 0x10000;
+			sVec3* p = cObject::m_unk0x54->VTable0x14();
+			m_unk0x298 = *p;
+			m_unk0x294 = 0;
+		}
+
+		sVec3 pos = *((cMobileBody*) this)->GetPos();
+		sVec3 vel = m_unk0x1f8;
+		sMatrix33 matrix;
+		matrix.FUN_004a4d30(((cMobileBody*) this)->GetRot());
+		vel.FUN_004a4e00(matrix);
+		pos.m_x += vel.m_x * g_unk0x5790d4;
+		pos.m_y += vel.m_y * g_unk0x5790d4;
+		pos.m_z += vel.m_z * g_unk0x5790d4;
+		cObject::m_unk0x54->VTable0x20(&pos);
+		return 1;
+	}
+
+	if (m_unk0x18c & 0x40000) {
+		m_unk0x18c &= ~0x40000;
+		((cMobileBody*) this)->m_unk0xfc = FUN_inline_Vec3(0, 0, 0);
+	}
+
+	if (m_unk0x18c & 0x20000) {
+		((cMobileBody*) this)->m_unk0xfc += m_unk0x288;
+		m_unk0x18c &= ~0x20000;
+	}
+
+	return ((cMobileBody*) this)->FUN_004a67b0();
+}
+
+// FUNCTION: LEGORACERS2 0x4c26e0
+void cSkeleton::FUN_004c26e0(int p_a)
+{
+	if (m_unk0x198 >= 0) {
+		if (p_a) {
+			m_unk0x1bc.m_x = 0.0f;
+			m_unk0x1bc.m_y = 0.0f;
+			m_unk0x1b4 = 1;
+			m_unk0x1cc = 1.0f;
+			m_unk0x1bc.m_z = 0.0f;
+			m_unk0x1bc.m_w = 1.0f;
+			return;
+		}
+		m_unk0x1b4 = 0;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4c26c0
@@ -136,10 +285,120 @@ void cSkeleton::FUN_004c2770(float p_angle)
 	m_unk0x1b8 = (float) cos((g_skeletonPi * p_angle) * 0.0055555557f);
 }
 
-// STUB: LEGORACERS2 0x4c2790
+// FUNCTION: LEGORACERS2 0x4c2790
 void cSkeleton::FUN_004c2790(float p_time)
 {
-	// 971 bytes
+	if (m_unk0x198 < 0) {
+		return;
+	}
+
+	sSkelBone* root = &m_unk0x194[m_unk0x198];
+	sSkelBone* parent = &m_unk0x194[root->m_parentIndex];
+	cMobileBody* body = (cMobileBody*) this;
+
+	sVec3 target = m_unk0x19c;
+	sVec3* pos = body->GetPos();
+	target.m_x -= pos->m_x;
+	target.m_y -= pos->m_y;
+	target.m_z -= pos->m_z;
+
+	sQuat inv = *body->GetRot();
+	inv.m_x = -inv.m_x;
+	inv.m_y = -inv.m_y;
+	inv.m_z = -inv.m_z;
+	sMatrix33 matrix;
+	matrix.FUN_004a4d30(&inv);
+	target.FUN_004a4e00(matrix);
+
+	sQuat result;
+	result.m_x = 0.0f;
+	result.m_y = 0.0f;
+	result.m_z = 0.0f;
+	result.m_w = 1.0f;
+
+	sQuat parentInv = parent->m_worldRot;
+	parentInv.m_x = -parentInv.m_x;
+	parentInv.m_y = -parentInv.m_y;
+	parentInv.m_z = -parentInv.m_z;
+	matrix.FUN_004a4d30(&parentInv);
+	target.FUN_004a4e00(matrix);
+	target.FUN_004a4c80();
+
+	sVec3 zero = FUN_inline_Vec3(0, 0, 0);
+	result.FUN_004a5850(target, zero, m_unk0x1a8, 1);
+
+	sVec3 forward = FUN_inline_Vec3(0, 0, 1.0f);
+	matrix.FUN_004a4d30(&parentInv);
+	forward.FUN_004a4e00(matrix);
+
+	float dot = (target.m_z * forward.m_z) + (target.m_y * forward.m_y) + (forward.m_x * target.m_x);
+	if (dot < m_unk0x1b8) {
+		if (m_unk0x1d0 & 1) {
+			m_unk0x1cc = 0.0f;
+			m_unk0x1d0 &= ~1;
+		}
+
+		float t = m_unk0x1cc;
+		if (t < 1.0f) {
+			sQuat last = m_unk0x1bc;
+			result.FUN_004a5780(root->m_rot, last, t);
+			m_unk0x1cc = p_time + m_unk0x1cc;
+		}
+		else {
+			result = root->m_rot;
+		}
+	}
+	else if (m_unk0x1cc > 0.0f) {
+		m_unk0x1cc = m_unk0x1cc - p_time;
+		if (m_unk0x1cc < 0.0f) {
+			m_unk0x1cc = 0.0f;
+		}
+		sQuat last = m_unk0x1bc;
+		sQuat current = result;
+		result.FUN_004a5780(last, current, m_unk0x1cc);
+	}
+
+	root->m_rot = result;
+	root->FUN_004f61a0();
+	m_unk0x1d4 = result;
+	m_unk0x1bc = result;
+}
+
+// FUNCTION: LEGORACERS2 0x4c2b60
+void cSkeleton::FUN_004c2b60(sVec3* p_pos, sQuat* p_rot)
+{
+	cMobileBody* body = (cMobileBody*) this;
+
+	sQuat bodyRot = *body->GetRot();
+	sSkelBone* root = &m_unk0x194[m_unk0x198];
+	sQuat boneRot = root->m_worldRot;
+	sQuat combined = bodyRot;
+	combined.FUN_004a5500(boneRot);
+
+	sVec3 offset = root->m_worldPos;
+	sMatrix33 matrix;
+	matrix.FUN_004a4d30(&bodyRot);
+	offset.FUN_004a4e00(matrix);
+	sVec3* pos = body->GetPos();
+	offset.m_x += pos->m_x;
+	offset.m_y += pos->m_y;
+	offset.m_z += pos->m_z;
+
+	sMatrix33 m;
+	m.FUN_004a4d30(&combined);
+	sMatrix33 n;
+	n.m_m[0][0] = m.m_m[0][1];
+	n.m_m[1][0] = m.m_m[1][1];
+	n.m_m[2][0] = m.m_m[2][1];
+	n.m_m[0][1] = m.m_m[0][0];
+	n.m_m[1][1] = m.m_m[1][0];
+	n.m_m[2][1] = m.m_m[2][0];
+	n.m_m[0][2] = m.m_m[0][2] * -1.0f;
+	n.m_m[1][2] = m.m_m[1][2] * -1.0f;
+	n.m_m[2][2] = m.m_m[2][2] * -1.0f;
+
+	*p_pos = offset;
+	p_rot->FUN_004a55f0(n);
 }
 
 // FUNCTION: LEGORACERS2 0x4c2d90

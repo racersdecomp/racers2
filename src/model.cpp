@@ -3,6 +3,9 @@
 #include "modelinstance.h"
 
 #include "memmanager.h"
+#include "carbuilderwheel.h"
+#include "file.h"
+#include <math.h>
 
 #include <string.h>
 
@@ -521,7 +524,397 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 	return model;
 }
 
-// ---- 0x4a8140 - 0x4a8e70 not decompiled yet; the tail of the unit follows. ----
+// FUNCTION: LEGORACERS2 0x4a80c0
+int cModel::FUN_004a80c0(cFile* p_file, int p_tag, unsigned int p_size)
+{
+	FUN_004a7d00(0, 0);
+	if (p_tag != 0x444c4f43) {
+		return 0;
+	}
+
+	m_unk0x44 = p_size;
+	if (p_size == 0) {
+		m_unk0x40 = 0;
+		return 2;
+	}
+
+	m_unk0x40 = (cUnk0x4fa8f0*) cMemManager::GetInstance()->Alloc(m_unk0x44, "New Collision Data");
+	p_file->FUN_004a2290(m_unk0x40, m_unk0x44, 1);
+	return FUN_004b97f0(m_unk0x40) != 0;
+}
+
+// The vertex header read from the model file (0x28 bytes) and handed to the vertex buffer.
+struct sModelVertexHeader {
+	char m_unk0x00[8];
+	int m_unk0x08;            // 0x08 set to the vertex count after reading
+	int m_unk0x0c;            // 0x0c
+	int m_stride;             // 0x10 bytes per vertex
+	char m_unk0x14[4];        // 0x14
+	unsigned short m_flags;   // 0x18 vertex format bits
+	unsigned short m_count;   // 0x1a number of vertices
+	unsigned short m_unk0x1c; // 0x1c cleared after reading
+	unsigned short m_unk0x1e; // 0x1e
+	void* m_data;             // 0x20 the vertices (a temporary buffer)
+	int m_unk0x24;            // 0x24
+};
+
+// Info read before the indices of a mesh (MDL1 and later).
+struct sModelIndexInfo {
+	int m_unk0x00;
+	int m_type;  // 0: triangle list, 1 / 2: strips, 3: lines, 4: line strip, 5: points
+	int m_count; // number of indices
+};
+
+// Reads the model (MDL0 / MDL1 / MDL2) from the file: header, bounds, the bitmap and material
+// tables, then the geometry groups with their meshes (vertex and index buffers).
+// FUNCTION: LEGORACERS2 0x4a8140
+void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p_unk)
+{
+	cFile* file = p_file;
+	int streamed = 0;
+	int local84 = 0;
+	int totalMeshes = 0;
+	int ignored;
+	int boundsFlag;
+	int chunkSize;
+	int numBitmaps;
+	int numMaterials;
+	int geoTag;
+	int i;
+	int bitmapIndex;
+
+	file->FUN_004a2290(&m_magic, 4, 1);
+	if (m_magic >= 0x314c444d) {
+		file->FUN_004a2290(&ignored, 4, 1);
+	}
+
+	file->FUN_004a2290(&m_unk0x34, 0xc, 1);
+	file->FUN_004a2290(&m_radius, 4, 1);
+
+	if (m_magic < 0x314c444d) {
+		m_unk0x24 = 0;
+	}
+	else {
+		file->FUN_004a2290(&m_unk0x24, 4, 1);
+		file->FUN_004a2290(&boundsFlag, 4, 1);
+		if (boundsFlag != 0) {
+			sModelBounds* bounds = new sModelBounds;
+			m_bounds = bounds;
+
+			float box[9];
+			float angle;
+			file->FUN_004a2290(box, 0x24, 1);
+			file->FUN_004a2290(&angle, 4, 1);
+
+			sVec3 euler = FUN_inline_Vec3(0.0f, angle, 0.0f);
+			sMatrix33 matrix;
+			matrix.FUN_004a4f60(euler);
+
+			bounds = m_bounds;
+			bounds->m_corners[0] = FUN_inline_Vec3(box[0], box[4], box[2]);
+			bounds->m_corners[1] = sVec3InitCB(box[0], box[1], box[2]);
+			bounds->m_corners[2] = sVec3InitCB(box[3], box[4], box[2]);
+			bounds->m_corners[3] = sVec3InitCB(box[3], box[1], box[2]);
+			bounds->m_corners[4] = sVec3InitCB(box[0], box[4], box[5]);
+			bounds->m_corners[5] = sVec3InitCB(box[0], box[1], box[5]);
+			bounds->m_corners[6] = sVec3InitCB(box[3], box[4], box[5]);
+			bounds->m_corners[7] = sVec3InitCB(box[3], box[1], box[5]);
+
+			sVec3 translation = FUN_inline_Vec3(box[6], box[7], box[8]);
+			for (i = 0; i < 8; i++) {
+				bounds->m_corners[i].FUN_004a4e00(matrix);
+				bounds->m_corners[i] += translation;
+			}
+
+			bounds->m_centre = bounds->m_corners[6];
+			bounds->m_centre -= bounds->m_corners[1];
+			bounds->m_centre *= 0.5f;
+			if (bounds->m_centre.FUN_00431ef0(bounds->m_centre) <= 0.0f) {
+				bounds->m_radius = 0.0f;
+			}
+			else {
+				bounds->m_radius = (float) sqrt(bounds->m_centre.FUN_00431ef0(bounds->m_centre));
+			}
+			bounds->m_centre += bounds->m_corners[1];
+			bounds->FUN_004a8ed0();
+		}
+
+		char skip[0x40];
+		file->FUN_004a2290(skip, 0x40, 1);
+	}
+
+	// Bitmaps: names and flags, loaded through the renderer.
+	file->FUN_004a2290(&numBitmaps, 4, 1);
+	char* bitmaps = (char*) cMemManager::GetInstance()->FUN_004a40d0(numBitmaps * 0x108, "Temporary model bitmaps");
+	int* indices = (int*) cMemManager::GetInstance()->FUN_004a40d0(numBitmaps * 4, "Temporary model bitmap indices");
+	file->FUN_004a2290(bitmaps, numBitmaps * 0x108, 1);
+
+	for (bitmapIndex = 0; bitmapIndex < numBitmaps; bitmapIndex++) {
+		char* bitmap = bitmaps + bitmapIndex * 0x108;
+		int type = *(int*) (bitmap + 0x100);
+		int shared = *(int*) (bitmap + 0x104);
+		if (g_renderer->VTable0x78(type) == 1) {
+			if (shared == bitmapIndex) {
+				indices[bitmapIndex] = g_renderer->FUN_004c0b70(bitmap, type, -1, 1, 1);
+			}
+			else {
+				indices[bitmapIndex] = g_renderer->FUN_004c0b70(bitmap, type, indices[shared], 1, 1);
+			}
+		}
+		else {
+			indices[bitmapIndex] = -1;
+		}
+	}
+
+	file->FUN_004a2290(&numMaterials, 4, 1);
+	m_resources.FUN_004a9710(numBitmaps, numMaterials);
+	for (i = 0; i < numBitmaps; i++) {
+		m_resources.FUN_004a9810(i, indices[i]);
+	}
+
+	cMemManager::GetInstance()->Free(indices);
+	cMemManager::GetInstance()->Free(bitmaps);
+
+	// Materials
+	for (i = 0; i < numMaterials; i++) {
+		sMaterialInfo material;
+		if (m_magic >= 0x324c444d) {
+			file->FUN_004a2290(&material, 0x58, 1);
+		}
+		else {
+			sMaterialParams params;
+			file->FUN_004a2290(&params, 0x1c, 1);
+			material.FUN_004c11e0(params);
+		}
+		int id = g_renderer->FUN_004c0770(&material, 1);
+		m_resources.FUN_004a9830(i, id);
+	}
+
+	if (m_magic < 0x314c444d) {
+		geoTag = 0x304f4547;
+	}
+	else {
+		file->FUN_004a2290(&geoTag, 4, 1);
+		file->FUN_004a2290(&chunkSize, 4, 1);
+		if (geoTag == 0x30473250) {
+			if (g_renderer->VTable0x15c(file, this, 0x30473250, chunkSize, p_unique, p_unk) == 0) {
+				file->FUN_004a22e0(chunkSize);
+			}
+			else {
+				streamed = 1;
+			}
+			file->FUN_004a2290(&geoTag, 4, 1);
+			file->FUN_004a2290(&chunkSize, 4, 1);
+		}
+	}
+
+	if (geoTag == 0x304f4547 || geoTag == 0x314f4547) {
+		file->FUN_004a2290(&m_numGroups, 4, 1);
+		int numGroups = m_numGroups;
+		m_groups = new sModelGroup[numGroups];
+		for (i = 0; i < numGroups; i++) {
+			m_groups[i].m_unk0x00 = i + 1;
+		}
+
+		int group;
+		for (group = 0; group < m_numGroups; group++) {
+			int numMeshes;
+			if (geoTag == 0x314f4547) {
+				file->FUN_004a2290(&m_groups[group], 0x14, 1);
+				numMeshes = m_groups[group].m_numMeshes;
+				if (m_groups[group].m_unk0x0c != 0) {
+					m_groups[group].m_unk0x0c = new sVec3[numMeshes];
+					file->FUN_004a2290(m_groups[group].m_unk0x0c, numMeshes * 0xc, 1);
+				}
+			}
+			else {
+				file->FUN_004a2290(&numMeshes, 4, 1);
+				m_groups[group].m_numMeshes = numMeshes;
+			}
+
+			sModelMesh* meshes = new sModelMesh[numMeshes];
+			m_groups[group].m_meshes = meshes;
+			sModelMesh* mesh = m_groups[group].m_meshes;
+			totalMeshes += numMeshes;
+
+			int meshIndex;
+			for (meshIndex = 0; meshIndex < numMeshes; meshIndex++, mesh++) {
+				int unique = p_unique;
+				int usesLayers = 0;
+				int j;
+
+				file->FUN_004a2290(mesh, 0x3c, 1);
+				mesh->m_unk0x08 = 0;
+				mesh->m_unk0x0c = 0;
+				mesh->m_unk0x10 = 0;
+
+				short count = mesh->m_layers.m_count;
+				for (j = 0; j < count; j++) {
+					sUnk0x08* layer = &mesh->m_layers.m_layers[j];
+					if (g_renderer->VTable0x74(layer->m_unk0x00) == 1) {
+						usesLayers = 1;
+					}
+					if (layer->m_unk0x04.m_unk0x00 != -1) {
+						layer->m_unk0x04.m_unk0x00 = (short) m_resources.FUN_004a97e0(layer->m_unk0x04.m_unk0x00);
+					}
+				}
+				if (usesLayers == 1) {
+					unique = 1;
+				}
+
+				mesh->m_unk0x04 = (short) m_resources.FUN_004a97f0(mesh->m_unk0x04);
+
+				for (j = 0; j < mesh->m_layers.m_count; j++) {
+					sUnk0x08* layer = &mesh->m_layers.m_layers[j];
+					if (g_renderer->VTable0x70(layer->m_unk0x00) == 0) {
+						layer->m_unk0x04.m_unk0x02 = 0xf;
+					}
+				}
+
+				int maxValue = 0;
+				for (j = 0; j < mesh->m_layers.m_count; j++) {
+					int value = mesh->m_layers.m_layers[j].m_unk0x04.m_unk0x02 & 0xf;
+					if (value != 0xf && value > maxValue) {
+						maxValue = value;
+					}
+				}
+				mesh->m_layers.m_unk0x07 = (unsigned char) (maxValue + 1);
+
+				for (j = 0; j < mesh->m_layers.m_count; j++) {
+					sUnk0x08* layer = &mesh->m_layers.m_layers[j];
+					int value = 0;
+					if (g_renderer->VTable0x70(layer->m_unk0x00) == 1) {
+						value = layer->m_unk0x04.m_unk0x02 & 0xf;
+						if (value == 0xf) {
+							int n = mesh->m_layers.m_count;
+							value = 0;
+							do {
+								int k = 0;
+								if (n > 0) {
+									do {
+										if ((mesh->m_layers.m_layers[k].m_unk0x04.m_unk0x02 & 0xf) == value) {
+											break;
+										}
+										k++;
+									} while (k < n);
+								}
+								if (k == n) {
+									break;
+								}
+								value++;
+							} while (value < 4);
+
+							if (value >= (signed char) mesh->m_layers.m_unk0x07) {
+								mesh->m_layers.m_unk0x07 = (unsigned char) (value + 1);
+							}
+						}
+					}
+					layer->m_unk0x04.m_unk0x02 = (unsigned char) value;
+				}
+
+				// The vertices
+				sModelVertexHeader header;
+				header.m_count = 0;
+				header.m_data = 0;
+				file->FUN_004a2290(&header, 0x28, 1);
+				if (streamed == 1) {
+					file->FUN_004a22e0(header.m_count * header.m_stride);
+					mesh->m_unk0x0c = 0;
+					header.m_data = 0;
+					header.m_unk0x1c = 0;
+				}
+				else {
+					int stride = header.m_stride;
+					header.m_data = cMemManager::GetInstance()->FUN_004a40d0(header.m_count * stride, "Temporary vertex buffer");
+					header.m_unk0x1c = 0;
+					file->FUN_004a2290(header.m_data, header.m_count * header.m_stride, 1);
+					unsigned int format = g_renderer->VTable0x110(mesh->m_layers.m_mask);
+					header.m_unk0x08 = local84 + header.m_count;
+					mesh->m_unk0x0c = g_renderer->VTable0x44(header.m_flags | format, header.m_count, (signed char) mesh->m_layers.m_unk0x07, unique);
+					mesh->m_unk0x0c->VTable0x10(&header, 0);
+					cMemManager::GetInstance()->Free(header.m_data);
+				}
+
+				// The indices
+				int type;
+				int numIndices;
+				if (m_magic >= 0x314c444d) {
+					sModelIndexInfo info;
+					file->FUN_004a2290(&info, 0xc, 1);
+					type = info.m_type;
+					numIndices = info.m_count;
+					switch (type) {
+					case 0:
+						mesh->m_unk0x00 = (unsigned short) (numIndices / 3);
+						break;
+					case 1:
+					case 2:
+						mesh->m_unk0x00 = (unsigned short) (numIndices - 2);
+						break;
+					case 3:
+						mesh->m_unk0x00 = (unsigned short) (numIndices / 2);
+						break;
+					case 4:
+						mesh->m_unk0x00 = (unsigned short) (numIndices - 1);
+						break;
+					case 5:
+						mesh->m_unk0x00 = (unsigned short) numIndices;
+						break;
+					}
+				}
+				else {
+					file->FUN_004a2290(&type, 4, 1);
+					numIndices = 0;
+					switch (type) {
+					case 0:
+						numIndices = (unsigned short) mesh->m_unk0x00 * 3;
+						break;
+					case 1:
+					case 2:
+						numIndices = (unsigned short) mesh->m_unk0x00 + 2;
+						break;
+					case 3:
+						numIndices = (unsigned short) mesh->m_unk0x00 << 1;
+						break;
+					case 4:
+						numIndices = (unsigned short) mesh->m_unk0x00 + 1;
+						break;
+					case 5:
+						numIndices = (unsigned short) mesh->m_unk0x00;
+						break;
+					}
+				}
+
+				if (streamed == 1) {
+					int handle = g_renderer->VTable0x164(m_unk0x1c, group, meshIndex);
+					file->FUN_004a22e0(numIndices * 2);
+					cIndexBufferView* indexBuffer = g_renderer->VTable0x100(6, 0);
+					mesh->m_unk0x10 = indexBuffer;
+					indexBuffer->m_unk0x10 = (short*) handle;
+				}
+				else {
+					cIndexBufferView* indexBuffer = g_renderer->VTable0x100(type, numIndices);
+					mesh->m_unk0x10 = indexBuffer;
+					if (indexBuffer->VTable0x04(0, numIndices, 1) == 1) {
+						indexBuffer->FUN_004be020(file, numIndices);
+						indexBuffer->VTable0x08(1, 1);
+					}
+				}
+
+				g_renderer->VTable0x48(mesh);
+				if (mesh->m_layers.m_mask & 8) {
+					m_unk0x04 = 1;
+				}
+
+				if (header.m_unk0x1c != 0 && header.m_data != 0) {
+					cMemManager::GetInstance()->Free(header.m_data);
+				}
+			}
+		}
+	}
+
+	m_unk0x10 = FUN_inline_FindGroup(3);
+}
 
 // FUNCTION: LEGORACERS2 0x4a8e70
 sModelMesh::sModelMesh()

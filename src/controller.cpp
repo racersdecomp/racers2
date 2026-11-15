@@ -1,5 +1,8 @@
 #include "controller.h"
 
+#include <math.h>
+#include "file.h"
+#include "inputstate.h"
 #include "maths.h"
 #include "memmanager.h"
 #include "timer.h"
@@ -473,8 +476,441 @@ int cUnk0x54a330::FUN_004b85a0(int p_force)
 // m_buttonsLo, 8 - 15 in m_buttonsHi) against a 0.5 threshold. Axes without input return to centre
 // (m_unk0x28 == 1: by the return step, == 2: halved), then are stored as (char) (value * 127).
 // Recording records copy the manager's m_frame into m_lastFrame. Returns 1.
-// STUB: LEGORACERS2 0x4b86f0
+// Helpers of FUN_004b86f0 (compiler-inlined in the original).
+static inline void FUN_inline_SetButton(cControllerRecord* p_record, int p_index, int p_on)
+{
+	if (p_index < 8) {
+		if (p_on) {
+			p_record->m_state.m_buttonsLo |= (unsigned char) (1 << p_index);
+		}
+		else {
+			p_record->m_state.m_buttonsLo &= ~(unsigned char) (1 << p_index);
+		}
+	}
+	else {
+		if (p_on) {
+			p_record->m_state.m_buttonsHi |= (unsigned char) (1 << (p_index - 8));
+		}
+		else {
+			p_record->m_state.m_buttonsHi &= ~(unsigned char) (1 << (p_index - 8));
+		}
+	}
+}
+
+static inline void FUN_inline_SetAxis(cControllerRecord* p_record, int p_index, float p_value)
+{
+	if (p_value < -1.0f) {
+		p_value = -1.0f;
+	}
+	else if (p_value > 1.0f) {
+		p_value = 1.0f;
+	}
+	p_record->m_state.m_axis[p_index] = (signed char) (int) (p_value * 127.0f);
+}
+
+// Key press on an axis: ramp towards p_limit (snap when p_snap).
+static inline void FUN_inline_KeyDown(float* p_axis, float p_step, int p_snap)
+{
+	if (p_snap) {
+		*p_axis = 1.0f;
+	}
+	else {
+		float v = p_step + *p_axis;
+		if (v >= 1.0f) {
+			v = 1.0f;
+		}
+		*p_axis = v;
+	}
+}
+
+static inline void FUN_inline_KeyUp(float* p_axis, float p_step, int p_snap)
+{
+	if (p_snap) {
+		*p_axis = -1.0f;
+	}
+	else {
+		float v = *p_axis - p_step;
+		if (v <= -1.0f) {
+			v = -1.0f;
+		}
+		*p_axis = v;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4b86f0
 int cUnk0x54a330::FUN_004b86f0(cControllerRecord* p_record, int p_frames)
 {
-	return 0;
+	cUnk0x54a330* mgr = this;
+	sControllerState latest = *p_record->FUN_004b7eb0();
+	float frames = (float) p_frames;
+	float rampStep = frames * m_unk0x20;
+	float returnStep = frames * m_unk0x24;
+
+	if (p_record->m_unk0x178 != 0) {
+		return 0;
+	}
+
+	// flags: bit 0 = the axis has a bound input, bit 1 = a key drove it this frame
+	unsigned int flags[2];
+	float value[2];
+	flags[0] = 0;
+	flags[1] = 0;
+	unsigned int i;
+	for (i = 0; i < 2; i++) {
+		value[i] = (float) latest.m_axis[i] * 0.007874016f;
+	}
+
+	int snap;
+	if (p_record->m_unk0x174 == 0 && g_unk0x54a330->m_paused == 0) {
+		snap = 0;
+	}
+	else {
+		snap = 1;
+	}
+
+	for (unsigned int n = 0; n < (unsigned int) p_record->m_numBindings; n++) {
+		sControllerBinding* binding = p_record->FUN_004b7e30(n);
+		cControllerInputDevice* device = p_record->m_unk0x168;
+		if (!device) {
+			if (binding->m_deviceType == 1) {
+				device = mgr->m_unk0x5c;
+			}
+			else if (binding->m_deviceType == 2) {
+				device = mgr->m_unk0x60;
+			}
+			else if (binding->m_deviceType == 3) {
+				device = g_unk0x549e80->VTable0x10(binding->m_deviceId, 3);
+			}
+			else {
+				continue;
+			}
+			if (!device) {
+				continue;
+			}
+		}
+
+		int target = binding->m_target;
+		int ti = binding->m_targetIndex;
+		float v;
+
+		switch (binding->m_inputType) {
+		case 0:
+			v = device->VTable0x0c(binding->m_inputIndex);
+			if (target == 0) {
+				flags[ti] |= 1;
+				if (v >= 0.5f) {
+					flags[ti] |= 2;
+					FUN_inline_KeyDown(&value[ti], rampStep, snap);
+				}
+				else if (v <= -0.5f) {
+					flags[ti] |= 2;
+					FUN_inline_KeyUp(&value[ti], rampStep, snap);
+				}
+			}
+			else if (target == 3 || target == 4) {
+				FUN_inline_SetButton(p_record, ti, fabs(v) >= 0.5f);
+			}
+			break;
+		case 1:
+			v = device->VTable0x0c(binding->m_inputIndex);
+			if (target == 0) {
+				flags[ti] |= 1;
+				if (v <= -0.5f) {
+					flags[ti] |= 2;
+					FUN_inline_KeyUp(&value[ti], rampStep, snap);
+				}
+			}
+			else if (target > 2 && target < 5) {
+				if (v <= -0.5f) {
+					FUN_inline_SetButton(p_record, ti, 1);
+				}
+			}
+			break;
+		case 2:
+			v = device->VTable0x0c(binding->m_inputIndex);
+			if (target == 0) {
+				flags[ti] |= 1;
+				if (v >= 0.5f) {
+					flags[ti] |= 2;
+					FUN_inline_KeyDown(&value[ti], rampStep, snap);
+				}
+			}
+			else if (target > 2 && target < 5) {
+				if (v >= 0.5f) {
+					FUN_inline_SetButton(p_record, ti, 1);
+				}
+			}
+			break;
+		case 3:
+			v = device->VTable0x0c(binding->m_inputIndex);
+			if (target == 0) {
+				FUN_inline_SetAxis(p_record, ti, v);
+			}
+			else if (target > 2 && target < 5) {
+				FUN_inline_SetButton(p_record, ti, !((v * 0.5f + 1.0f) < 0.5f));
+			}
+			break;
+		case 4:
+			v = device->VTable0x0c(binding->m_inputIndex);
+			if (v < 0.0f) {
+				if (target == 0) {
+					FUN_inline_SetAxis(p_record, ti, v);
+				}
+				else if (target > 2 && target < 5) {
+					FUN_inline_SetButton(p_record, ti, !((v * -1.0f) < 0.5f));
+				}
+			}
+			break;
+		case 5:
+			v = device->VTable0x0c(binding->m_inputIndex);
+			if (!(v < 0.0f)) {
+				if (target == 0) {
+					FUN_inline_SetAxis(p_record, ti, v);
+				}
+				else if (target > 2 && target < 5) {
+					FUN_inline_SetButton(p_record, ti, !(v < 0.5f));
+				}
+			}
+			break;
+		case 6:
+			v = device->VTable0x08(binding->m_inputIndex);
+			if (target == 1) {
+				flags[ti] |= 1;
+				if (v >= 0.5f) {
+					flags[ti] |= 2;
+					FUN_inline_KeyUp(&value[ti], rampStep, snap);
+				}
+			}
+			else if (target == 2) {
+				flags[ti] |= 1;
+				if (v >= 0.5f) {
+					flags[ti] |= 2;
+					FUN_inline_KeyDown(&value[ti], rampStep, snap);
+				}
+			}
+			else if (target == 3 || target == 4) {
+				FUN_inline_SetButton(p_record, ti, !(v < 0.5f));
+			}
+			break;
+		case 7:
+			v = device->VTable0x08(binding->m_inputIndex);
+			if (target == 1) {
+				FUN_inline_SetAxis(p_record, ti, v * -1.0f);
+			}
+			else if (target == 2) {
+				FUN_inline_SetAxis(p_record, ti, v);
+			}
+			else if (target == 3 || target == 4) {
+				FUN_inline_SetButton(p_record, ti, !(v < 0.5f));
+			}
+			break;
+		}
+	}
+
+	for (i = 0; i < 2; i++) {
+		unsigned int f = flags[i];
+		if (f == 1) {
+			if (snap) {
+				value[i] = 0.0f;
+			}
+			else if (mgr->m_unk0x28 == 1) {
+				if (value[i] < 0.0f) {
+					float v = returnStep + value[i];
+					if (!(v < 0.0f)) {
+						v = 0.0f;
+					}
+					value[i] = v;
+				}
+				else if (value[i] > 0.0f) {
+					float v = value[i] - returnStep;
+					if (v <= 0.0f) {
+						v = 0.0f;
+					}
+					value[i] = v;
+				}
+			}
+			else if (mgr->m_unk0x28 == 2) {
+				value[i] = value[i] * 0.5f;
+			}
+		}
+
+		if (f != 0) {
+			FUN_inline_SetAxis(p_record, i, value[i]);
+		}
+	}
+
+	if (p_record->m_record != 0) {
+		p_record->m_lastFrame = mgr->m_frame;
+	}
+
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4b8f40
+void cUnk0x54a330::FUN_004b8f40(int p_paused)
+{
+	if (m_paused == p_paused) {
+		return;
+	}
+
+	if (p_paused == 1) {
+		FUN_004b8460(&m_pauseTime);
+		m_paused = p_paused;
+		return;
+	}
+
+	sControllerTime now;
+	now.m_real.m_sec = 0;
+	now.m_real.m_usec = 0;
+	now.m_game.m_sec = 0;
+	now.m_game.m_usec = 0;
+	now.m_ticks = 0;
+	now.m_gameTicks = 0;
+	FUN_004b8460(&now);
+
+	// time spent paused = now - the time the pause started
+	unsigned int usec = now.m_real.m_usec - m_pauseTime.m_real.m_usec;
+	while (usec & 0x80000000) {
+		usec += 1000000;
+		now.m_real.m_sec--;
+	}
+
+	m_pausedTime.m_usec += usec;
+	while (m_pausedTime.m_usec >= 1000000) {
+		m_pausedTime.m_usec -= 1000000;
+		m_pausedTime.m_sec++;
+	}
+
+	m_pausedTime.m_sec += now.m_real.m_sec - m_pauseTime.m_real.m_sec;
+	m_pausedTicks += now.m_ticks - m_pauseTime.m_ticks;
+	m_paused = p_paused;
+}
+
+// FUNCTION: LEGORACERS2 0x4b9040
+void cUnk0x54a330::FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec)
+{
+	unsigned int* sec = (unsigned int*) &m_unk0xb4;
+	unsigned int* usec = (unsigned int*) &m_unk0xb8;
+	FUN_004b2960()->VTable0x0c(sec, usec);
+	*usec -= m_unk0x9c.m_real.m_usec;
+	while (*usec & 0x80000000) {
+		*usec += 1000000;
+		(*sec)--;
+	}
+
+	*sec -= m_unk0x9c.m_real.m_sec;
+	*p_sec = *sec;
+	*p_usec = *usec;
+}
+
+// FUNCTION: LEGORACERS2 0x4b90b0
+void cUnk0x54a330::FUN_004b90b0(int p_a, const char* p_name)
+{
+	int result;
+	cFile file(p_name, 1, &result);
+	if (result != 0) {
+		int header[4];
+		header[0] = 0x12344321;
+		header[1] = 1;
+		if (m_frame == -1) {
+			header[2] = 0;
+			header[3] = 0;
+		}
+		else {
+			header[2] = m_numRecords;
+			header[3] = m_frame + 1;
+		}
+		file.Write(header, 0x10);
+
+		for (int i = 0; i < m_numRecords; i++) {
+			int flag;
+			cControllerRecord* record = m_records[i];
+			if (record->m_valid == 1 && record->m_history != 0) {
+				flag = 1;
+				file.Write(&flag, 4);
+				file.Write(record->m_history, 0x10000);
+			}
+			else {
+				flag = 0;
+				file.Write(&flag, 4);
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4b9190
+void cUnk0x54a330::FUN_004b9190(int p_a, const char* p_name)
+{
+	int result;
+	cFile file(p_name, 0, &result);
+	if (result != 0) {
+		int header[4];
+		file.FUN_004a2290(header, 0x10, 1);
+		if (header[0] == 0x12344321 && header[1] == 1 && header[2] == m_numRecords) {
+			FUN_004b7c70(0);
+			for (int i = 0; i < m_numRecords; i++) {
+				int flag;
+				file.FUN_004a2290(&flag, 4, 1);
+				if (flag == 1) {
+					m_records[i]->m_record = 0;
+					file.FUN_004a2290(m_records[i]->m_history, 0x10000, 1);
+				}
+			}
+		}
+
+		if (header[3] == 0) {
+			m_frame = -1;
+		}
+		else {
+			m_frame = header[3] - 1;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4b9280
+int cUnk0x54a330::FUN_004b9280()
+{
+	int ok = 1;
+	for (int i = 0; i < m_numRecords; i++) {
+		if (m_records[i]->m_valid == 0) {
+			ok = 0;
+		}
+	}
+	return ok;
+}
+
+// FUNCTION: LEGORACERS2 0x4b92b0
+void sInputDeviceRecord::FUN_004b92b0(const sRawInput* p_raw)
+{
+	unsigned int oldButtons = m_buttons;
+	unsigned int oldStick = m_stick;
+	m_buttons = (p_raw->m_buttons[0] << 8) | p_raw->m_buttons[1];
+	float x = (float) p_raw->m_d[0] * 0.007874016f;
+	m_stick = 0;
+	float y = (float) p_raw->m_d[1] * 0.007874016f;
+	if (x < -0.5f) {
+		m_stick = 1;
+	}
+	else if (x > 0.5f) {
+		m_stick = 2;
+	}
+
+	if (y < -0.5f) {
+		m_stick |= 4;
+	}
+	else if (y > 0.5f) {
+		m_stick |= 8;
+	}
+
+	m_stickPressed = ~oldStick & m_stick;
+	m_pressed = ~oldButtons & m_buttons;
+}
+
+// FUNCTION: LEGORACERS2 0x4b9370
+void sInputDeviceRecord::FUN_004b9370(const sInputDeviceRecord* p_other)
+{
+	m_buttons |= p_other->m_buttons;
+	m_pressed |= p_other->m_pressed;
+	m_stick |= p_other->m_stick;
+	m_stickPressed |= p_other->m_stickPressed;
 }
