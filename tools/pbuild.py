@@ -19,6 +19,7 @@ import threading
 def main():
     jobs = os.cpu_count() or 4
     log = None
+    count_only = False
     a = sys.argv[1:]
     while a:
         x = a.pop(0)
@@ -26,6 +27,8 @@ def main():
             jobs = int(a.pop(0))
         elif x == '-l':
             log = open(a.pop(0), 'w')
+        elif x == '--count':  # print the number of out-of-date objects and exit (callers size their slot)
+            count_only = True
     bdir = os.getcwd()
     tmp0 = os.path.join(bdir, 'pbuild-tmp', 'depend')
     os.makedirs(tmp0, exist_ok=True)
@@ -52,6 +55,9 @@ def main():
             except OSError:
                 size = 0
             work.append((rel, m.group(1), size))
+    if count_only:
+        print(len(work))
+        return 0
     work.sort(key=lambda w: -w[2])  # biggest first: best packing at the tail
     lock = threading.Lock()
     failed = []

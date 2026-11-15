@@ -179,9 +179,8 @@ float cCinematicCamera::FUN_0045b660(const sVec3* p_pos)
 
 // FUNCTION: LEGORACERS2 0x45b6f0
 cCinematicTarget::cCinematicTarget(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0)
+	: cObject(9, p_desc, 0), m_unk0x58(p_desc->m_placement.m_pos)
 {
-	m_unk0x58 = p_desc->m_placement.m_pos;
 	if ((m_flags & 4) != 4) {
 		m_flags |= 4;
 	}

@@ -86,7 +86,7 @@ void cBackdrop::FUN_00426820(float p_dt)
 				}
 			}
 			if (m_current != -1) {
-				if (0.0f <= m_timer) {
+				if (m_timer >= 0.0f) {
 					p_dt = (g_backdropFadeTime - m_timer) * (1.0f / g_backdropFadeTime);
 				}
 				else {

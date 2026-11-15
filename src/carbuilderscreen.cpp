@@ -494,16 +494,14 @@ void cCarBuilderScreen::FUN_00467de0()
 // FUNCTION: LEGORACERS2 0x467e50
 void cCarBuilderScreen::FUN_00467e50()
 {
-	int offset = 0x34;
-	do {
-		cModel* model = *(cModel**) ((char*) m_wheelModels + offset);
+	for (int i = 13; i >= 0; i--) {
+		cModel* model = ((cModel**) m_wheelModels)[i];
 		if (model) {
 			if (g_modelCache.FUN_004a7a70(model)) {
-				*(cModel**) ((char*) m_wheelModels + offset) = 0;
+				((cModel**) m_wheelModels)[i] = 0;
 			}
 		}
-		offset -= 4;
-	} while (offset >= 0);
+	}
 	cMemManager* mm = cMemManager::GetInstance();
 	mm->Free(m_wheelModels);
 }
@@ -1603,9 +1601,10 @@ void cCarBuilderScreen::FUN_00469a30()
 	do {
 		if (*handle != -1) {
 			cHudResources* mgr = g_unk0x554470;
-			mgr->FUN_00429320((cObject**) (handle - 3), *handle);
+			cObject** slot = (cObject**) (handle - 3);
+			mgr->FUN_00429320(slot, *handle);
 			*handle = -1;
-			*(void**) (handle - 3) = 0;
+			*slot = 0;
 		}
 		handle--;
 		i--;
@@ -1652,7 +1651,7 @@ void cCarBuilderScreen::FUN_00469aa0()
 	int y0 = FUN_inline_FloatToInt(g_unk0x5327b4 * height);
 	int x0 = FUN_inline_FloatToInt(g_unk0x5327b0 * width);
 	camera->FUN_004ba810(sHudRect(x0, y0, x1, y1));
-	camera->m_unk0x1a4 = g_unk0x53291c;
+	{ float fov = g_unk0x53291c; camera->m_unk0x1a4 = fov; }
 	camera->FUN_004ba3b0();
 
 	camera = (cHudCamera*) m_ptrs2[1];
@@ -1661,7 +1660,7 @@ void cCarBuilderScreen::FUN_00469aa0()
 	y0 = FUN_inline_FloatToInt(g_unk0x5327c4 * height);
 	x0 = FUN_inline_FloatToInt(g_unk0x5327c0 * width);
 	camera->FUN_004ba810(sHudRect(x0, y0, x1, y1));
-	camera->m_unk0x1a4 = g_unk0x532920;
+	{ float fov = g_unk0x532920; camera->m_unk0x1a4 = fov; }
 	camera->FUN_004ba3b0();
 
 	m_unk0x27b0 = 0.0f;
@@ -1837,7 +1836,9 @@ void cCarBuilderScreen::FUN_0046a100(sVec3* p_out)
 		if ((info[0] == 0xb) && (info[5] != 0)) {
 			sCarBuilderListEntry* entry = (sCarBuilderListEntry*) info[5];
 			sCarBuilderRec* rec = &entry->m_recs[entry->m_index];
-			ok = m_object->m_unk0x1a0->FUN_00405cf0(rec->m_a, rec->m_b, p_out, 1);
+			int a = rec->m_a;
+			int b = rec->m_b;
+			ok = m_object->m_unk0x1a0->FUN_00405cf0(a, b, p_out, 1);
 		}
 		else {
 			ok = m_object->FUN_00401f80(p_out, 1);
@@ -1855,7 +1856,9 @@ void cCarBuilderScreen::FUN_0046a100(sVec3* p_out)
 			goto fallback;
 		}
 		sCarBuilderRec* rec = &entry->m_recs[entry->m_index];
-		ok = m_object->m_unk0x1a0->FUN_00405cf0(rec->m_a, rec->m_b, p_out, 1);
+		int a = rec->m_a;
+		int b = rec->m_b;
+		ok = m_object->m_unk0x1a0->FUN_00405cf0(a, b, p_out, 1);
 		p_out->m_x = g_unk0x5715e8.m_x + p_out->m_x;
 		p_out->m_y = g_unk0x5715e8.m_y + p_out->m_y;
 		p_out->m_z = g_unk0x5715e8.m_z + p_out->m_z;

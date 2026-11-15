@@ -122,12 +122,15 @@ struct sNetMessage29 {
 };
 
 struct sNetMessage4 {
+	sNetMessage4() : m_type(4) {}
 	int m_type;      // 0x00 4
 	sNetName m_name; // 0x04
 	int m_flag;      // 0x18
 };
 
 struct sNetMessage3 {
+	sNetMessage3() : m_type(3) {}
+
 	int m_type;      // 0x00 3
 	sNetVec4 m_vec;  // 0x04
 	int m_flag;      // 0x14

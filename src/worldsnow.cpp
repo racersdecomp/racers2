@@ -13,6 +13,8 @@
 
 extern float g_unk0x579128; // frame time scale (mobilebody.cpp)
 
+static const float c_snowPi = 3.1415927f;
+
 // Next random value in [1, 2) from the second generator of the global random object.
 inline float FUN_inline_Rand()
 {
@@ -74,7 +76,7 @@ void sSnowSlot::FUN_0046d880(float p_aspect)
 	sVec2 extent(size, size * p_aspect);
 	m_sprite->FUN_004b2f30(&extent);
 
-	float twoPi = g_pi + g_pi;
+	float twoPi = c_snowPi + c_snowPi;
 	FUN_inline_SetSpriteSpin(m_sprite, (FUN_inline_Rand() - 1.0f) * twoPi);
 
 	m_life = FUN_inline_FloatToInt((FUN_inline_Rand() - 1.0f) * 100.0f + 150.0f);
@@ -554,9 +556,9 @@ void cSnow::FUN_0046e770()
 }
 
 // FUNCTION: LEGORACERS2 0x46e920
-cWorldSnow::cWorldSnow(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cWorldSnow::cWorldSnow(sObjectDesc* p_desc)
+	: cObject(9, p_desc, 0), m_count(0)
 {
-	m_count = 0;
 	m_desc = *(sWorldSnowDesc*) p_desc;
 }
 

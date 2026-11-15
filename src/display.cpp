@@ -1822,10 +1822,10 @@ unsigned int FUN_004ae9d0(unsigned int p_max)
 // FUNCTION: LEGORACERS2 0x4aeac0
 int cDisplay::FUN_004aeac0(int p_rect, IDirect3DSurface8* p_surface, D3DLOCKED_RECT* p_out)
 {
-	if (!p_surface) {
-		return 0;
+	if (p_surface) {
+		return p_surface->LockRect(p_out, (const RECT*) p_rect, 0) == 0;
 	}
-	return p_surface->LockRect(p_out, (const RECT*) p_rect, 0) == 0;
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4aeaf0

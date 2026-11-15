@@ -55,8 +55,10 @@ void sRainSplash::FUN_0046b310(float p_aspect)
 
 // FUNCTION: LEGORACERS2 0x46b470
 cRain::cRain(sWorldRainDesc* p_desc, cObject* p_owner)
-	: m_drops(0), m_flash(0), m_lines(0), m_quads(0), m_numDrops(p_desc->m_numDrops), m_owner((cCamera*) p_owner)
+	: m_drops(0), m_flash(0), m_lines(0), m_quads(0)
 {
+	m_numDrops = p_desc->m_numDrops;
+	m_owner = (cCamera*) p_owner;
 }
 
 // The thunder sounds are shared by all rains (function-local statics of cRain::VTable0x00 in
@@ -309,7 +311,7 @@ int cRain::VTable0x04()
 			if (m_intensity < 1.0f) {
 				m_intensity = g_unk0x579128 * 0.008333334f + m_intensity;
 			}
-			if (1.0f < m_intensity) {
+			if (m_intensity > 1.0f) {
 				m_intensity = 1.0f;
 			}
 		}
@@ -319,7 +321,7 @@ int cRain::VTable0x04()
 	}
 
 	if (fade) {
-		if (0.0f < m_intensity) {
+		if (m_intensity > 0.0f) {
 			m_intensity = m_intensity - g_unk0x579128 * 0.06666667f;
 		}
 		if (m_intensity < 0.0f) {
@@ -510,28 +512,28 @@ splashes:
 void cRain::VTable0x08()
 {
 	int i;
-	if (m_owner == g_unk0x679ef0) {
+	if (m_owner != g_unk0x679ef0) {
+		for (i = 0; i < 32; i++) {
+			m_splash[i].m_a->FUN_004b2e20(0);
+			m_splash[i].m_b->FUN_004b2e20(0);
+		}
+	}
+	else {
 		for (i = 0; i < 32; i++) {
 			m_splash[i].m_a->FUN_004b2e20(m_splash[i].m_active);
 			m_splash[i].m_b->FUN_004b2e20(m_splash[i].m_active);
 		}
 		FUN_inline_EffectView()->m_unk0x7c->VTable0x00(4, 0, this, 1);
 	}
-	else {
-		for (i = 0; i < 32; i++) {
-			m_splash[i].m_a->FUN_004b2e20(0);
-			m_splash[i].m_b->FUN_004b2e20(0);
-		}
-	}
 
 	int t = m_thunderTimer;
-	if (0 < t || t < -0x31 || m_flashing != 1) {
+	if (0 < t || t <= -0x32 || m_flashing != 1) {
 		m_flash->FUN_004b2e20(0);
 		return;
 	}
 
 	int alpha = t * 4 + 200;
-	if (0xfe < alpha) {
+	if (alpha >= 0xff) {
 		alpha = 0xff;
 	}
 	m_flash->FUN_004b3050(alpha);
@@ -804,9 +806,9 @@ void cRain::FUN_0046d3c0()
 }
 
 // FUNCTION: LEGORACERS2 0x46d540
-cWorldRain::cWorldRain(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cWorldRain::cWorldRain(sObjectDesc* p_desc)
+	: cObject(9, p_desc, 0), m_count(0)
 {
-	m_count = 0;
 	m_desc = *(sWorldRainDesc*) p_desc;
 }
 

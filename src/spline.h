@@ -60,7 +60,7 @@ public:
 	void FUN_004d1390(sVec3* p_out, int p_index, float p_t);              // the up vector
 	void FUN_004d1980(int* p_cursor, int p_index);                        // add the model samples of a segment
 	float FUN_004d1a20();                                                 // m_length from the real segment lengths
-	void FUN_004d1a70();                                                  // m_length from the stored lengths
+	float FUN_004d1a70();                                                 // m_length from the stored lengths
 	float FUN_004d1aa0(int p_index, float p_t, float p_t0, int p_store);  // length of a segment up to t
 	float FUN_004d1d90(sVec3* p_out, float p_distance, int* p_index);     // point at a distance along the spline
 	void FUN_004d1f70(int* p_cursor);                                     // the start cap of the model

@@ -552,10 +552,12 @@ void cModel::FUN_004c6e80(cFile* p_file, int p_tag, unsigned int p_size)
 			g_renderer->FUN_004be650();
 			m_shadow = new cUnk0x38;
 			p_file->FUN_004a2290(&m_shadow->m_unk0x0c, 4, 1);
-			m_shadow->m_unk0x04 = (char*) cMemManager::GetInstance()->Alloc(m_shadow->m_unk0x0c * 12, "Shadow face info");
+			cMemManager* mm = cMemManager::GetInstance();
+			m_shadow->m_unk0x04 = (char*) mm->Alloc(m_shadow->m_unk0x0c * 12, "Shadow face info");
 			p_file->FUN_004a2290(m_shadow->m_unk0x04, m_shadow->m_unk0x0c * 12, 1);
 			p_file->FUN_004a2290(&m_shadow->m_unk0x08, 4, 1);
-			m_shadow->m_unk0x00 = (char*) cMemManager::GetInstance()->Alloc(m_shadow->m_unk0x08 * 0x24, "Shadow edge info");
+			mm = cMemManager::GetInstance();
+			m_shadow->m_unk0x00 = (char*) mm->Alloc(m_shadow->m_unk0x08 * 0x24, "Shadow edge info");
 			p_file->FUN_004a2290(m_shadow->m_unk0x00, m_shadow->m_unk0x08 * 0x24, 1);
 			m_shadow->m_unk0x30 |= 1 << m_shadow->m_unk0x34;
 			m_shadow->m_unk0x34++;

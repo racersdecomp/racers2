@@ -80,10 +80,8 @@ void cSkeleton::VTable0x2c()
 
 // FUNCTION: LEGORACERS2 0x4c1ee0
 cSkeleton::cSkeleton(sSkeletonDesc* p_desc)
-	: cUnk0x5308d0(9, p_desc)
+	: cUnk0x5308d0(9, p_desc), m_unk0x1e4(0), m_params(*p_desc->FUN_inline_Params())
 {
-	m_unk0x1e4 = 0;
-	m_params = *p_desc->FUN_inline_Params();
 	m_unk0x18c = 0;
 }
 

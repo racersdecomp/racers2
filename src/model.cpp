@@ -538,7 +538,8 @@ int cModel::FUN_004a80c0(cFile* p_file, int p_tag, unsigned int p_size)
 		return 2;
 	}
 
-	m_unk0x40 = (cUnk0x4fa8f0*) cMemManager::GetInstance()->Alloc(m_unk0x44, "New Collision Data");
+	cMemManager* mm = cMemManager::GetInstance();
+	m_unk0x40 = (cUnk0x4fa8f0*) mm->Alloc(m_unk0x44, "New Collision Data");
 	p_file->FUN_004a2290(m_unk0x40, m_unk0x44, 1);
 	return FUN_004b97f0(m_unk0x40) != 0;
 }

@@ -866,14 +866,14 @@ void cCorkscrew::Body0x3c(int p_a, int p_b)
 int cCorkscrew::VTable0x34(sContact* p_contact)
 {
 	cObject* other = p_contact->m_shapeA->m_owner;
-	if (other == this) {
+	if (this == other) {
 		other = p_contact->m_shapeB->m_owner;
 	}
 
 	other->VTable0x3c(&g_hitByCorkScrew, this);
 
 	if (other->m_unk0x54->VTable0x00(0)) {
-		return ~other->m_unk0x54->m_unk0x0c.m_bit0 & 1;
+		return (char) ~*(int*) &other->m_unk0x54->m_unk0x0c & 1;
 	}
 
 	return 0;

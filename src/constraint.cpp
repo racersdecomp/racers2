@@ -83,14 +83,12 @@ void cUnk0x531adc::FUN_004cd910(int p_reverse)
 			}
 		}
 	}
-	int static1 = m_ends[1].m_static;
 	int static0 = m_ends[0].m_static;
-	if (!static0) {
-		if (static1) {
-			((cUnk0x54*) m_ends[0].m_body)->FUN_004a6a60();
-		}
+	int static1 = m_ends[1].m_static;
+	if (!static0 && static1) {
+		((cUnk0x54*) m_ends[0].m_body)->FUN_004a6a60();
 	}
-	else if (!static1) {
+	else if (static0 && !static1) {
 		((cUnk0x54*) m_ends[1].m_body)->FUN_004a6a60();
 	}
 }

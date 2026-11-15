@@ -200,8 +200,8 @@ void cReverbManager::FUN_0043d750()
 		m_listeners[i] = 0;
 	}
 
-	m_unk0xb4 = 1;
 	m_currentEffect = g_unk0x54225c;
+	m_unk0xb4 = 1;
 	m_unk0xb8 = 8;
 }
 

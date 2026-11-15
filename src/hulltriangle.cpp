@@ -534,10 +534,10 @@ void sHullHits::FUN_0050cad0(sHullTriangle* p_tri)
 // FUNCTION: LEGORACERS2 0x50d740
 int sSatAxis::FUN_0050d740()
 {
-	if (m_min <= m_radius && -m_radius <= m_max) {
-		return 0;
+	if (m_radius < m_min || -m_radius > m_max) {
+		return 1;
 	}
-	return 1;
+	return 0;
 }
 
 // this = the axis a x b; its extents are the projections of p_p and p_q (ordered).

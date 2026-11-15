@@ -98,7 +98,8 @@ int cUnk0x4fb040::FUN_004fb2c0(float* p_sphere, int p_arg)
 	if (tri != end) {
 		float* plane = &tri->m_normal.m_y;
 		do {
-			float d = plane[1] * p_sphere[2] + plane[-1] * p_sphere[0] + plane[0] * p_sphere[1] - plane[2];
+			float nz = plane[1];
+			float d = nz * p_sphere[2] + plane[-1] * p_sphere[0] + plane[0] * p_sphere[1] - plane[2];
 			float a = d;
 			unsigned int bits = *(unsigned int*) &a;
 			bits &= 0x7fffffff;
