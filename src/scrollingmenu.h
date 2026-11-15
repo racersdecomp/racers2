@@ -190,6 +190,18 @@ inline void FUN_inline_HideObject(cObject* p_object)
 	}
 }
 
+// Show an object again the way the menu does.
+inline void FUN_inline_ShowObject(cObject* p_object)
+{
+	if (p_object->m_flags & 8) {
+		p_object->m_flags &= ~8;
+
+		if (!(p_object->m_flags & 8)) {
+			p_object->m_flags |= 0x2000000;
+		}
+	}
+}
+
 // A vector global with a constructor (the original's sVec3 has one).
 struct sMenuVec3 : public sVec3 {
 	sMenuVec3(float p_x, float p_y, float p_z)
@@ -257,8 +269,50 @@ public:
 	void FUN_00461b80(int p_row, int p_id, int p_dir);
 	void FUN_00461be0(int p_row, int p_dir);
 	void FUN_00461c20(int p_row, int p_id, unsigned int p_set, int p_dir);
-	char FUN_00461cc0(int* p_in);
+	char FUN_00461cc0(class cMouseCursor* p_in);
 	int FUN_00461de0(float p_dt);
+	__forceinline void FUN_inline_HideUnused()  // hide everything not drawn this frame
+	{
+		int i;
+		if (m_numSprites < 0x20) {
+			sOverlaySprite** s = &m_sprites[m_numSprites];
+			for (i = 0x20 - m_numSprites; i != 0; i--) {
+				(*s)->FUN_004b2e20(0);
+				s++;
+			}
+		}
+		i = m_numObjects;
+		if (i < 0x32) {
+			cObject** o = &m_objects[i];
+			for (i = 0x32 - i; i != 0; i--) {
+				if (*o) {
+					FUN_inline_HideObject(*o);
+				}
+				o++;
+			}
+		}
+		i = m_numUnk0x1e60;
+		if (i < 8) {
+			cMenuEffect** e = &m_unk0x1e60[i];
+			for (i = 8 - i; i != 0; i--) {
+				if (*e) {
+					(*e)->FUN_0046a880();
+				}
+				e++;
+			}
+		}
+		i = m_numTexts;
+		if (i < 8) {
+			cOverlayText** t = &m_texts[i];
+			for (i = 8 - i; i != 0; i--) {
+				if (*t) {
+					(*t)->FUN_004b3920();
+					*t = 0;
+				}
+				t++;
+			}
+		}
+	}
 	sMenuItem* FUN_004621b0();
 	void FUN_004621e0(int p_row, sMenuItem* p_item, unsigned int p_mask);
 	sMenuItem* FUN_00462310(int p_row, int p_id, int p_dir);

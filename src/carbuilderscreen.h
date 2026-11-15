@@ -2,6 +2,7 @@
 #define CARBUILDERSCREEN_H
 
 #include "model.h"
+#include "carbuilderentry.h"
 #include "objectlist.h"
 #include "overlay.h"
 #include "uniquebricks.h"
@@ -12,18 +13,6 @@
 
 // Car builder front-end screen (unit 0x4663c0 - 0x46a240). The class name is a guess. Its
 // layout is only known where a function in this unit touches it; the rest is padding.
-
-// 0x28 bytes: a type and three vectors (built by the big initialiser 0x466470).
-// SIZE 0x28
-struct sCarBuilderEntry {
-	sCarBuilderEntry();
-	sCarBuilderEntry(int p_type, const sVec3* p_a, const sVec3* p_b, const sVec3* p_c);
-
-	int m_type;   // 0x00
-	sVec3 m_a;    // 0x04
-	sVec3 m_b;    // 0x10
-	sVec3 m_c;    // 0x1c
-};
 
 // A saved car (0x2f4 bytes) as kept in the per-player data; copied as a whole.
 // SIZE 0x2f4

@@ -447,10 +447,6 @@ cCineController* g_unk0x56fb34;
 // GLOBAL: LEGORACERS2 0x570c54
 int g_unk0x570c54[1];
 
-// autostub: ?g_unk0x570e08@@3PADA
-// GLOBAL: LEGORACERS2 0x570e08
-char g_unk0x570e08[4];
-
 // autostub: ?g_unk0x572b58@@3MA
 // GLOBAL: LEGORACERS2 0x572b58
 float g_unk0x572b58;
