@@ -928,9 +928,10 @@ void cSteamPoint::FUN_004a2f10()
 	m_texture = FUN_inline_EffectView()->FUN_004c0b70("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
 	cMemManager* mm = cMemManager::GetInstance();
 	m_particles = (sUnk0x67a318Node**) mm->Alloc(m_numParticles << 2, "Steam point particles");
-	int i;
-	for (i = 0; i < m_numParticles; i++) {
-		m_particles[i] = 0;
+	int i = 0;
+	sUnk0x67a318Node** p = m_particles;
+	for (; i < m_numParticles; i++, p++) {
+		*p = 0;
 	}
 
 	sName24 empty(g_unk0x553888);

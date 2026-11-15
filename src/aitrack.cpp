@@ -464,8 +464,11 @@ void cAIQuad::FUN_004a2f10()
 		}
 
 		m_unk0x8c = desc->m_unk0x64;
-		float zero[3] = {0.0f, 0.0f, 0.0f};
+		float zero[3];
 		m_model = 0;
+		zero[0] = 0.0f;
+		zero[1] = 0.0f;
+		zero[2] = 0.0f;
 		FUN_004aa410(g_aiQuadModelName.m_name, zero, (float*) &g_splineIdentity, 1);
 		m_model = new cModel;
 		FUN_004b5a60();
@@ -729,14 +732,18 @@ void cAISupervisor::FUN_004b61b0(int p_car, int p_newCar)
 // FUNCTION: LEGORACERS2 0x4b61f0
 sAIAgent* cAISupervisor::FUN_004b61f0(int p_car)
 {
+	sAIAgent* r = 0;
+	int i = 0;
 	sAIAgent** agent = m_agents;
-	for (int i = 0; i < 0x20; i++, agent++) {
-		if (*agent && (int) (*agent)->m_car == p_car) {
-			return m_agents[i];
+	for (; i < 0x20; i++, agent++) {
+		sAIAgent* a = *agent;
+		if (a && (int) a->m_car == p_car) {
+			r = m_agents[i];
+			break;
 		}
 	}
 
-	return 0;
+	return r;
 }
 
 // FUNCTION: LEGORACERS2 0x4b6230
