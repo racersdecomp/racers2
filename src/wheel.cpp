@@ -235,7 +235,7 @@ int cWheel::VTable0x20()
 	normalForce.m_x = axis.m_x * force;
 	normalForce.m_y = axis.m_y * force;
 	normalForce.m_z = axis.m_z * force;
-	if (normalForce.m_x * m_unk0x240.m_x + normalForce.m_y * m_unk0x240.m_y + normalForce.m_z * m_unk0x240.m_z <= 0.0f) {
+	if (normalForce.FUN_inline_Dot(m_unk0x240) <= 0.0f) {
 		normalForce = sVec3Init(0, 0, 0);
 		compression = m_unk0x228;
 		force = 0.0f;
@@ -259,17 +259,12 @@ int cWheel::VTable0x20()
 	spinAxis.FUN_004a4e00(m);
 	float spin = m_unk0x260 * m_unk0x21c;
 	m_unk0x288 = spinAxis;
-	m_unk0x288.m_x = spin * m_unk0x288.m_x;
-	m_unk0x288.m_y = spin * m_unk0x288.m_y;
-	m_unk0x288.m_z = spin * m_unk0x288.m_z;
-
-	rel.m_x = rel.m_x + m_unk0x288.m_x;
-	rel.m_y = rel.m_y + m_unk0x288.m_y;
+	m_unk0x288 *= spin;
+	rel += m_unk0x288;
 	sVec3 sideForce = sVec3Init(0, 0, 0);
 	float torque = 0.0f;
-	rel.m_z = rel.m_z + m_unk0x288.m_z;
 
-	float normalPart = -(rel.m_x * m_unk0x240.m_x + rel.m_y * m_unk0x240.m_y + rel.m_z * m_unk0x240.m_z);
+	float normalPart = -rel.FUN_inline_Dot(m_unk0x240);
 	rel.m_x = normalPart * m_unk0x240.m_x + rel.m_x;
 	rel.m_y = normalPart * m_unk0x240.m_y + rel.m_y;
 	rel.m_z = normalPart * m_unk0x240.m_z + rel.m_z;
@@ -323,13 +318,10 @@ int cWheel::VTable0x20()
 // FUNCTION: LEGORACERS2 0x4cd2d0
 void cWheel::FUN_004cd2d0(sQuat* p_out, int p_relative)
 {
+	float angle = 0.0f;
 	cCar* car = FUN_004cca50();
-	float angle;
 	if (car) {
 		angle = car->FUN_004c8010(m_unk0x1f8);
-	}
-	else {
-		angle = 0.0f;
 	}
 
 	if (p_relative) {
@@ -337,20 +329,24 @@ void cWheel::FUN_004cd2d0(sQuat* p_out, int p_relative)
 			angle = angle + g_wheelPi;
 		}
 		angle = angle * 0.5f;
-		p_out->m_x = 0.0f;
-		p_out->m_y = (float) sin(angle);
-		p_out->m_z = 0.0f;
-		p_out->m_w = (float) cos(angle);
+		sQuat q;
+		q.m_x = 0.0f;
+		q.m_y = (float) sin(angle);
+		q.m_z = 0.0f;
+		q.m_w = (float) cos(angle);
+		*p_out = q;
 		return;
 	}
 
 	angle = angle * 0.5f;
 	float s = (float) sin(angle);
 	sMatrix33* m = car->GetMatrix();
-	p_out->m_x = m->m_m[0][1] * s;
-	p_out->m_y = m->m_m[1][1] * s;
-	p_out->m_z = m->m_m[2][1] * s;
-	p_out->m_w = (float) cos(angle);
+	sQuat q;
+	q.m_x = m->m_m[0][1] * s;
+	q.m_y = m->m_m[1][1] * s;
+	q.m_z = m->m_m[2][1] * s;
+	q.m_w = (float) cos(angle);
+	*p_out = q;
 }
 
 // FUNCTION: LEGORACERS2 0x4cd3e0
@@ -426,18 +422,14 @@ void cWheel::FUN_004cd3e0(float p_compression, float p_torque)
 // FUNCTION: LEGORACERS2 0x4cd6a0
 void cWheel::VTable0x4c()
 {
-	m_unk0xcc.m_x = 0;
-	m_unk0xcc.m_y = 0;
-	m_unk0xcc.m_z = 0;
-	m_unk0xc0.m_x = 0;
-	m_unk0xc0.m_y = 0;
-	m_unk0xc0.m_z = 0;
-	m_unk0xb4.m_x = 0;
-	m_unk0xb4.m_y = 0;
-	m_unk0xb4.m_z = 0;
-	m_unk0xa8.m_x = 0;
-	m_unk0xa8.m_y = 0;
-	m_unk0xa8.m_z = 0;
+	sVec3 zero;
+	zero.m_x = 0;
+	zero.m_y = 0;
+	zero.m_z = 0;
+	m_unk0xcc = zero;
+	m_unk0xc0 = zero;
+	m_unk0xb4 = zero;
+	m_unk0xa8 = zero;
 	m_unk0x260 = 0;
 }
 

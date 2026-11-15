@@ -209,6 +209,11 @@ void cStartLightSet::FUN_0040f0a0()
 	m_count = 0;
 }
 
+struct sSlColor {
+	unsigned char m_b, m_g, m_r, m_a;
+	sSlColor(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a) : m_b(p_b), m_g(p_g), m_r(p_r), m_a(p_a) {}
+};
+
 // FUNCTION: LEGORACERS2 0x40f0e0
 void cStartLightSet::FUN_0040f0e0()
 {
@@ -220,9 +225,7 @@ void cStartLightSet::FUN_0040f0e0()
 	int tex = m_owner->m_unk0xb0;
 	sUnk0x53e3c0* game = g_unk0x53e3c0;
 	if (game->m_unk0x0c == 3 && game->m_unk0x10 == 5) {
-		ofs.m_x = 0.0f;
-		ofs.m_y = 2.4f;
-		ofs.m_z = -1.3f;
+		ofs = sVec3C(0.0f, 2.4f, -1.3f);
 	}
 
 	cStartLightsCar* car = m_owner->m_unk0x58;
@@ -254,7 +257,7 @@ void cStartLightSet::FUN_0040f0e0()
 
 		sUnk0x67a318Node* node = *p;
 		if (node) {
-			node->m_unk0x1c = 0;
+			node->m_unk0x1c = *(unsigned int*) &sSlColor(0, 0, 0, 0);
 			node->m_unk0x10 = v;
 			node->m_unk0x38 = 1.2f;
 			node->m_unk0x3c = 1.2f;
@@ -284,31 +287,41 @@ cStartLights::~cStartLights()
 {
 }
 
+struct sSlVec4 : public sVec4 {
+	sSlVec4(float p_x, float p_y, float p_z, float p_w)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+		m_w = p_w;
+	}
+};
+
+struct sSlLightDesc {
+	char m_head[0x34];
+	sVec4 m_ambient;
+	sVec4 m_diffuse;
+	sVec4 m_specular;
+	sVec3 m_unk0x64;
+	sVec4 m_unk0x70;
+	sVec3 m_unk0x80;
+	sVec3 m_unk0x8c;
+	char m_model[4];
+};
+
 // FUNCTION: LEGORACERS2 0x40f3d0
 void cStartLights::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		m_unk0xb0 = g_renderer->FUN_004c0b70("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", 0, -1, 1, 1);
 
-		sLightDesc desc;
-		desc.m_flags = 0;
-		desc.m_name = sName24("Start Light Source");
-		desc.m_parentName = sName24(g_unk0x553888);
-		sVec4 zero4;
-		zero4.m_x = 0.0f;
-		zero4.m_y = 0.0f;
-		zero4.m_z = 0.0f;
-		zero4.m_w = 0.0f;
-		desc.m_ambient = zero4;
-		desc.m_diffuse = zero4;
-		desc.m_specular = zero4;
-		desc.m_unk0x64.m_x = 0.0f;
-		desc.m_unk0x64.m_y = 0.0f;
-		desc.m_unk0x64.m_z = 0.0f;
-		desc.m_unk0x70.m_x = 30.0f;
-		desc.m_unk0x70.m_y = 0.0f;
-		desc.m_unk0x70.m_z = 1.0f;
-		desc.m_unk0x70.m_w = 0.0f;
+		sSlLightDesc desc;
+		*(sObjectDescHeader*) desc.m_head = sObjectDescHeader(0, sName24("Start Light Source"), sName24(g_unk0x553888));
+		desc.m_ambient = sSlVec4(0.0f, 0.0f, 0.0f, 0.0f);
+		desc.m_diffuse = sSlVec4(0.0f, 0.0f, 0.0f, 0.0f);
+		desc.m_specular = sSlVec4(0.0f, 0.0f, 0.0f, 0.0f);
+		desc.m_unk0x64 = sVec3C(0.0f, 0.0f, 0.0f);
+		desc.m_unk0x70 = sSlVec4(30.0f, 0.0f, 1.0f, 0.0f);
 		m_unk0xac = new cPointLight((sObjectDesc*) &desc);
 		m_unk0xac->FUN_004a2f10();
 	}
@@ -387,56 +400,56 @@ void cStartLights::FUN_0040fb70()
 	}
 }
 
+struct sSlVec4B : public sVec4 {
+	sSlVec4B(float p_x, float p_y, float p_z, float p_w)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+		m_w = p_w;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x40fbc0
 void cStartLights::FUN_0040fbc0(int p_a)
 {
-	if (p_a != 0) {
-		sStartLightsCars* cars = (sStartLightsCars*) g_unk0x554474->m_unk0x64;
-		m_unk0x58 = cars->m_cars[cars->m_index];
+	if (p_a == 0) {
+		m_unk0x8c[0] = g_renderer->FUN_004c06f0("LIGHT1");
+		m_unk0x8c[1] = g_renderer->FUN_004c06f0("LIGHT2");
+		m_unk0x8c[2] = g_renderer->FUN_004c06f0("LIGHT3");
 
-		sMatrix33 matrix = *m_unk0x58->m_unk0x54->VTable0x18();
-		sVec3 v;
-		v.m_x = 0.0f;
-		v.m_y = 0.1f;
-		v.m_z = -2.0f;
-		v.FUN_004a4e00(matrix);
-
-		cStartLightSource* light = m_unk0xac;
-		v.m_x = v.m_x + m_unk0x58->m_unk0x168.m_x;
-		v.m_y = v.m_y + m_unk0x58->m_unk0x168.m_y;
-		v.m_z = v.m_z + m_unk0x58->m_unk0x168.m_z;
-		light->m_position = v;
-		light->FUN_004bee30();
-
-		m_unk0x98 = 0;
-		m_unk0x9c = g_k0x52f7c0;
-		cStartLightSet* lights = &m_lights;
-		lights->FUN_0040ed60();
-		m_lights.FUN_0040f0e0();
-		return;
-	}
-
-	m_unk0x8c[0] = g_renderer->FUN_004c06f0("LIGHT1");
-	m_unk0x8c[1] = g_renderer->FUN_004c06f0("LIGHT2");
-	m_unk0x8c[2] = g_renderer->FUN_004c06f0("LIGHT3");
-
-	sUnk0x4c06d0** p = m_unk0x8c;
-	for (int i = 0; i < 3; i++, p++) {
-		sUnk0x4c06d0* material = *p;
-		if (material) {
-			material->m_diffuse.m_r = 0.0f;
-			material->m_diffuse.m_g = 0.0f;
-			material->m_diffuse.m_b = 0.0f;
-			material->m_diffuse.m_a = 0.0f;
-			material->m_ambient.m_r = 0.0f;
-			material->m_ambient.m_g = 0.0f;
-			material->m_ambient.m_b = 0.0f;
-			material->m_ambient.m_a = 0.0f;
-			material->m_emissive.m_r = 0.1f;
-			material->m_emissive.m_g = 0.1f;
-			material->m_emissive.m_b = 0.1f;
-			material->m_emissive.m_a = 0.0f;
+		sUnk0x4c06d0** p = m_unk0x8c;
+		for (int i = 0; i < 3; i++, p++) {
+			sUnk0x4c06d0* material = *p;
+			if (material) {
+				*(sVec4*) &(*p)->m_diffuse = sSlVec4B(0.0f, 0.0f, 0.0f, 0.0f);
+				*(sVec4*) &(*p)->m_ambient = sSlVec4B(0.0f, 0.0f, 0.0f, 0.0f);
+				*(sVec4*) &(*p)->m_emissive = sSlVec4B(0.1f, 0.1f, 0.1f, 0.0f);
+			}
 		}
+	}
+	else {
+			sStartLightsCars* cars = (sStartLightsCars*) g_unk0x554474->m_unk0x64;
+			m_unk0x58 = cars->m_cars[cars->m_index];
+
+			sMatrix33 matrix = *m_unk0x58->m_unk0x54->VTable0x18();
+			sVec3 v;
+			v.m_x = 0.0f;
+			v.m_y = 0.1f;
+			v.m_z = -2.0f;
+			v.FUN_004a4e00(matrix);
+
+			sVec3* carPos = &m_unk0x58->m_unk0x168;
+			v.m_x = v.m_x + carPos->m_x;
+			v.m_y = v.m_y + carPos->m_y;
+			v.m_z = v.m_z + carPos->m_z;
+			m_unk0xac->m_position = v;
+			m_unk0xac->FUN_004bee30();
+
+			m_unk0x98 = 0;
+			m_unk0x9c = g_k0x52f7c0;
+			m_lights.FUN_0040ed60();
+			m_lights.FUN_0040f0e0();
 	}
 }
 
@@ -540,55 +553,47 @@ void cStartLights::FUN_00410040()
 	m_unk0xa4->VTable0x38();
 }
 
+struct sSlVec4C : public sVec4 {
+	sSlVec4C(float p_x, float p_y, float p_z, float p_w)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+		m_w = p_w;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x410090
 void cStartLights::FUN_00410090(int p_which, int p_mode)
 {
-	float r;
-	float g;
-	float b;
-	float a;
-	int enable;
+	sVec4 col;
 
 	if (p_mode == 0) {
-		r = 0.1f;
-		g = 0.1f;
-		b = 0.1f;
-		a = 0.0f;
-		enable = 0;
+		col = sSlVec4C(0.1f, 0.1f, 0.1f, 0.0f);
+		m_unk0xac->FUN_004bed30(0);
 	}
 	else {
-		cStartLightSource* light = m_unk0xac;
 		if (p_mode == 2) {
-			g = 1.0f;
-			r = 0.0f;
-			light->m_diffuse.m_x = 0.0f;
-			light->m_diffuse.m_y = g_k0x52f7e0;
-			light->m_diffuse.m_z = 0.0f;
-			light->m_diffuse.m_w = 0.0f;
+			col = sSlVec4C(0.0f, 1.0f, 0.0f, 0.0f);
+			m_unk0xac->m_diffuse = sSlVec4C(0.0f, g_k0x52f7e0, 0.0f, 0.0f);
 		}
 		else {
-			g = 0.0f;
-			r = 1.0f;
-			light->m_diffuse.m_x = g_k0x52f7e0;
-			light->m_diffuse.m_y = 0.0f;
-			light->m_diffuse.m_z = 0.0f;
-			light->m_diffuse.m_w = 0.0f;
+			col = sSlVec4C(1.0f, 0.0f, 0.0f, 0.0f);
+			m_unk0xac->m_diffuse = sSlVec4C(g_k0x52f7e0, 0.0f, 0.0f, 0.0f);
 		}
 
-		a = 0.0f;
-		b = 0.0f;
-		light->FUN_004bee30();
-		enable = 1;
+		m_unk0xac->FUN_004bee30();
+		m_unk0xac->FUN_004bed30(1);
 	}
 
-	m_unk0xac->FUN_004bed30(enable);
 	sUnk0x4c06d0* material = m_unk0x8c[p_which];
 	if (material) {
 		float scale = m_unk0xb4;
-		material->m_emissive.m_r = scale * r;
-		material->m_emissive.m_g = g * scale;
-		material->m_emissive.m_b = b * scale;
-		material->m_emissive.m_a = a * scale;
+		col.m_x = col.m_x * scale;
+		col.m_y = col.m_y * scale;
+		col.m_z = col.m_z * scale;
+		col.m_w = col.m_w * scale;
+		*(sVec4*) &material->m_emissive = col;
 	}
 }
 
@@ -796,7 +801,7 @@ void FUN_004107c0()
 }
 
 // FUNCTION: LEGORACERS2 0x410810
-int FUN_00410810()
+int cStartLightsManager::FUN_00410810()
 {
 	char buf[16];
 

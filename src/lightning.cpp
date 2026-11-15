@@ -41,7 +41,7 @@ void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_
 
 	random = FUN_004b99b0();
 	float r = random->m_float1.FUN_inline_Next() - 1.0f;
-	m_unk0x7c0 = ((r + r + 1.0f) * g_pi) / (float) m_desc->m_numPoints;
+	m_unk0x7c0 = ((r + r + 1.0f) * 3.1415927f) / (float) m_desc->m_numPoints;
 
 	cLightningRenderer* renderer;
 	sModelMesh* mesh = new sModelMesh;
@@ -360,8 +360,8 @@ void cLightningBolt::FUN_004fd400()
 					*(float*) (out + 4) = point->m_y - m_unk0x79c.m_y;
 					*(float*) (out + 8) = point->m_z - m_unk0x79c.m_z;
 					out += stride;
-					n--;
 					point++;
+					n--;
 				} while (n != 0);
 			}
 
@@ -540,12 +540,8 @@ void cLightning::VTable0x34(int p_a)
 // FUNCTION: LEGORACERS2 0x4fdc10
 void cLightning::FUN_004a2fe0()
 {
-	int i = m_desc.m_numBolts - 1;
-	if (i >= 0) {
-		do {
-			m_unk0x058[i].FUN_004fd600();
-			i--;
-		} while (i >= 0);
+	for (int i = m_desc.m_numBolts - 1; i >= 0; i--) {
+		m_unk0x058[i].FUN_004fd600();
 	}
 
 	if (m_unk0x20b8[1]) {

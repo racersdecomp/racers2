@@ -178,7 +178,7 @@ int cShockwave::VTable0x18(float p_time)
 		switch (m_unk0x188) {
 		case 1:
 			for (i = 0; i < 6; i++) {
-				m_unk0x670[i] = (float) i * g_unk0x52f3e4 + 80.0f;
+				m_unk0x670[i] = (float) i * 10.0f + 80.0f;
 				m_unk0x688[i] = 0;
 			}
 
@@ -270,7 +270,7 @@ void cShockwave::FUN_004aa790()
 		sVec3* owner = (sVec3*) (body + 0x9c);
 		sVec3 raw = *owner;
 		sVec3 top = raw;
-		top.m_y = raw.m_y + g_unk0x52f2d0;
+		top.m_y = raw.m_y + 1.0f;
 
 		for (int i = 0; i < 6; i++) {
 			m_ring.FUN_0048ad00(m_unk0x670[i], (((m_unk0x670[i] * 0.0125f) * g_unk0x52f408) + g_unk0x52f408) * 30.0f, FUN_0048ada0(m_unk0x670[i]), m_unk0x688[i], &top);
@@ -488,18 +488,18 @@ void cShockRing::FUN_0048ad00(float p_a, float p_b, float p_c, unsigned int p_d,
 float __stdcall FUN_0048ada0(float p_a)
 {
 	if (p_a > 80.0f) {
-		return g_unk0x52f2f0;
+		return 0.0f;
 	}
 
 	if (p_a < 5.0f) {
-		return g_unk0x52f2f0;
+		return 0.0f;
 	}
 
 	if (p_a > 20.0f) {
-		return g_unk0x52f2d0 - (p_a - 20.0f) * 0.016666668f;
+		return 1.0f - (p_a - 20.0f) * 0.016666668f;
 	}
 
-	return g_unk0x52f2d0 - (20.0f - p_a) * g_unk0x533b9c;
+	return 1.0f - (20.0f - p_a) * g_unk0x533b9c;
 }
 
 // FUNCTION: LEGORACERS2 0x48ae20
@@ -524,7 +524,7 @@ void cShockSparks::FUN_0048ae20(float p_a, float p_b)
 
 		float a = FUN_004b99b0()->m_float1.FUN_0043bcb0() * (g_pi + g_pi);
 		float b = FUN_004b99b0()->m_float1.FUN_0043bcb0() * (g_pi + g_pi);
-		float speed = FUN_004b99b0()->m_float1.FUN_0043bcb0() * 5.0f + g_unk0x52f3e4;
+		float speed = FUN_004b99b0()->m_float1.FUN_0043bcb0() * 5.0f + 1e+01f;
 		float* f = (float*) node;
 		sVec3 v;
 		v.m_x = (float) (sin(a) * sin(b) * speed);
@@ -546,7 +546,7 @@ void cShockSparks::FUN_0048ae20(float p_a, float p_b)
 		v.m_x = v.m_x - unit.m_x;
 		v.m_y = v.m_y - unit.m_y;
 		v.m_z = v.m_z - unit.m_z;
-		float k = g_unk0x52f2d0 / (p_b / p_a);
+		float k = 1.0f / (p_b / p_a);
 		f[0] = k * v.m_x;
 		f[1] = k * v.m_y;
 		f[2] = k * v.m_z;
@@ -580,12 +580,12 @@ int cShockSparks::FUN_0048b0d0(float p_t, float p_total)
 	if (p_t < rise) {
 		f = p_t / rise;
 	} else if (p_t < fall) {
-		f = g_unk0x52f2d0;
+		f = 1.0f;
 	} else {
 		f = (p_total - p_t) / (p_total - fall);
 	}
 
-	f = f * g_unk0x52f89c;
+	f = f * 255.0f;
 	unsigned int scale = FUN_inline_ClampByte(FUN_inline_FloatToInt(f));
 	for (int c = 0; c < 4; c++) {
 		((sColorBGRA*) &colors[c])->FUN_inline_Scale(scale);

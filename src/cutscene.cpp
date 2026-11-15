@@ -210,10 +210,10 @@ int cCutscene::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x47f4b0
 int cCutscene::FUN_0047f4b0(float p_time)
 {
-	if (m_time < g_unk0x52f2f0) {
+	if (m_time < 0.0f) {
 		float t = p_time + m_time;
 		m_time = t;
-		if (t >= g_unk0x52f2f0) {
+		if (t >= 0.0f) {
 			if (m_unk0x9f0 != 0) {
 				sVec3* pos = m_unk0x60->VTable0x54();
 				m_unk0x9f4 = *pos;
@@ -705,7 +705,7 @@ void cCutscene::FUN_004800f0()
 // FUNCTION: LEGORACERS2 0x480140
 void cCutscene::FUN_00480140(int p_i, int p_a, int p_b, int p_c, float p_f)
 {
-	if (p_f != g_unk0x52f2f0) {
+	if (p_f != 0.0f) {
 		m_unk0xa24[p_i] = p_f;
 		m_overlays[p_i]->FUN_004d7270(p_b, p_a, p_c, p_f * m_unk0xa14);
 	}
@@ -776,8 +776,9 @@ void cCutscene::FUN_00480270(float p_from, float p_to, float p_new)
 		cCutsceneEvent* event = m_events[i];
 		cCutsceneEvent** slot = &m_events[i];
 		float scale = (p_new - p_from) / (p_to - p_from);
-		while (event->m_time < p_to) {
-			event->m_time = (event->m_time - p_from) * scale + p_from;
+		float t = event->m_time;
+		while (t < p_to) {
+			event->m_time = (t - p_from) * scale + p_from;
 			event->VTable0x0c(scale);
 			i++;
 			slot++;
@@ -786,6 +787,7 @@ void cCutscene::FUN_00480270(float p_from, float p_to, float p_new)
 			}
 
 			event = *slot;
+			t = event->m_time;
 		}
 	}
 }

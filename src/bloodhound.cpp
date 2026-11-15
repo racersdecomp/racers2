@@ -448,9 +448,7 @@ void cBloodhound::FUN_004827c0(int p_direction)
 int cBloodhound::VTable0x24()
 {
 	if (m_unk0x188 < 3) {
-		BhField<float>(this, 0x154) = 0;
-		BhField<float>(this, 0x158) = 0;
-		BhField<float>(this, 0x15c) = 0;
+		BhField<sVec3>(this, 0x154) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		return 0;
 	}
 	float k = g_unk0x579118;
@@ -474,18 +472,10 @@ int cBloodhound::VTable0x20()
 		m_unk0xc0.m_x = t * m_unk0x1dc.m_x + m_unk0xc0.m_x;
 		m_unk0xc0.m_y = t * m_unk0x1dc.m_y + m_unk0xc0.m_y;
 		m_unk0xc0.m_z = t * m_unk0x1dc.m_z + m_unk0xc0.m_z;
-		BhField<float>(this, 0x154) = 0;
-		BhField<float>(this, 0x158) = 0;
-		BhField<float>(this, 0x15c) = 0;
-		BhField<float>(this, 0x160) = 0;
-		BhField<float>(this, 0x164) = 0;
-		BhField<float>(this, 0x168) = 0;
-		BhField<float>(this, 0x10c) = 0;
-		BhField<float>(this, 0x110) = 0;
-		BhField<float>(this, 0x114) = 0;
-		BhField<float>(this, 0x124) = 0;
-		BhField<float>(this, 0x128) = 0;
-		BhField<float>(this, 0x12c) = 0;
+		BhField<sVec3>(this, 0x154) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		BhField<sVec3>(this, 0x160) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		BhField<sVec3>(this, 0x10c) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		BhField<sVec3>(this, 0x124) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	}
 	return cGeneralMobile::VTable0x20();
 }
@@ -627,15 +617,14 @@ int cBloodhound::FUN_00483030()
 		return 1;
 	}
 	sVec3* tp = BhField<cGeneralMobile*>(m_unk0x4cc, 0x1e8)->GetPos();
-	sVec3 aim;
-	aim.m_x = tp->m_x;
-	aim.m_y = tp->m_y + 1.5f;
-	aim.m_z = tp->m_z;
+	sVec3 aim = *tp;
+	aim.m_y = aim.m_y + 1.5f;
 	FUN_00483110(&aim, 1);
-	float dx = aim.m_x - m_pos.m_x;
-	float dy = aim.m_y - m_pos.m_y;
-	float dz = aim.m_z - m_pos.m_z;
-	if (dx * dx + dy * dy + dz * dz < 3.0f) {
+	sVec3 d = aim;
+	d.m_x = d.m_x - m_pos.m_x;
+	d.m_y = d.m_y - m_pos.m_y;
+	d.m_z = d.m_z - m_pos.m_z;
+	if (d.FUN_inline_LengthSqZyx() < 3.0f) {
 		m_unk0x188 = 5;
 		m_unk0x4cc->VTable0x3c(&g_hitByBloodhound, this);
 	}

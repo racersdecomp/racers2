@@ -250,8 +250,8 @@ int cNetSession::VTable0x18(float p_time)
 				unsigned int offset = g_unk0x54a330->m_frameOffset;
 				if (m_players[index].m_unk0x2c <= g_unk0x54a330->FUN_004b8570() - offset) {
 					FUN_inline_NetSettings()->m_racers[i]->FUN_00449640(2);
-					m_players[index].m_unk0x2c = -1;
 					FILL_MEMORY(&m_players[index], 0, 0x334, fill);
+					m_players[index].m_unk0x2c = -1;
 					m_players[index].m_id = -1;
 					m_players[index].m_unk0x28 = 0;
 					m_players[index].m_unk0x2c = -1;
@@ -733,9 +733,9 @@ void cNetSession::FUN_00494420()
 	int frames = FUN_inline_FloatToInt(maxTime);
 	msg.m_frames = frames + 5;
 	msg.m_unk0x0c = m_unk0x27f8;
+	msg.m_unk0x04 = m_unk0x27f0;
 	msg.m_unk0x08 = m_unk0x27f4;
 	msg.m_laps = m_laps;
-	msg.m_unk0x04 = m_unk0x27f0;
 	msg.m_count = count;
 	if (msg.m_unk0x04 == 2) {
 		msg.m_numRecs = m_numRecs;
@@ -794,7 +794,7 @@ void cNetSession::FUN_00494670(float p_time)
 
 			float absent = *(float*) &player->m_unk0x18;
 			*(float*) &player->m_unk0x18 = p_time + absent;
-			if (!(2.0f < p_time + absent)) {
+			if (p_time + absent <= 2.0f) {
 				continue;
 			}
 
@@ -840,7 +840,8 @@ void cNetSession::FUN_00494670(float p_time)
 				FILL_MEMORY(player, 0, 0x334, fillB);
 				player->m_id = ids[n];
 				player->m_unk0x28 = 0;
-				player->m_unk0x2c = -1;
+				// The original stores -1 into the +0x2c field of slot n, not of the new slot.
+				m_players[n].m_unk0x2c = -1;
 				break;
 			}
 		}

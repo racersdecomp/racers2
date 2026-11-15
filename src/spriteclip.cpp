@@ -47,8 +47,8 @@ int __stdcall FUN_004fb880(sSpriteQuad* p_quad)
 			return 0;
 		}
 
-		p_quad->m_x1 = p_quad->m_clipX1;
 		p_quad->m_u1 = p_quad->m_u1 - (p_quad->m_u1 - p_quad->m_u0) * t;
+		p_quad->m_x1 = p_quad->m_clipX1;
 	}
 
 	if (p_quad->m_y0 < p_quad->m_clipY0) {

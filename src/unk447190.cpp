@@ -32,6 +32,9 @@ static const float k_unk0x5317f4 = 0.25f;
 // GLOBAL: LEGORACERS2 0x531808
 static const float k_unk0x531808 = 0.5f;
 
+// GLOBAL: LEGORACERS2 0x531804
+static const float k_unk0x531804 = 5.0f;
+
 // GLOBAL: LEGORACERS2 0x531800
 static const float k_unk0x531800 = 0.2f;
 
@@ -173,15 +176,14 @@ int cUnk0x53180c::VTable0x18(float p_time)
 				int zMin;
 				int xMax;
 				int zMax;
-				sVec3* pos = ((cUnk0x1f8Obj*) m_unk0x1e8)->FUN_inline_Body()->VTable0x14();
-				if (!terrain->FUN_004c4d30(pos, 6.0f, &xMin, &zMin, &xMax, &zMax)) {
+				if (!terrain->FUN_004c4d30(((cUnk0x1f8Obj*) m_unk0x1e8)->FUN_inline_Body()->VTable0x14(), 6.0f, &xMin, &zMin, &xMax, &zMax)) {
 					driver->VTable0x60();
 				}
 			}
 		}
 		int state = m_unk0xdc;
 		if (state == 2) {
-			if (FUN_inline_At<float>(m_unk0x1f8, 0x2bc) / FUN_inline_At<float>(m_unk0x1f8, 0x2b0) != 0.0f) {
+			if (FUN_inline_At<float>(m_unk0x1f8, 0x2bc) / FUN_inline_At<float>(m_unk0x1f8, 0x2b0) == 0.0f) {
 				FUN_00447990();
 			}
 			if (FUN_0044a4f0(0)->m_flags & 0x10) {
@@ -342,7 +344,7 @@ void cUnk0x53180c::VTable0x6c(float p_a)
 		car->m_unk0x1f4 = 1.0f;
 	}
 	m_unk0x1f8->FUN_00443790(p_a);
-	FUN_00447c50(5.0f * p_a);
+	FUN_00447c50(k_unk0x531804 * p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x447c10

@@ -24,14 +24,10 @@ struct sMenuString {
 	{
 		if (p_text != 0) {
 			wchar_t* dest = m_text;
-			const char* src = p_text;
-			char c;
 			do {
-				*dest = *src;
-				c = *src;
+				*dest = *p_text;
 				dest++;
-				src++;
-			} while (c != 0);
+			} while (*p_text++ != 0);
 			m_id = p_id;
 			return;
 		}
@@ -61,8 +57,8 @@ struct sKeyMap {
 	// FUNCTION: LEGORACERS2 0x4153d0
 	sKeyMap(int p_key, unsigned char p_c0, unsigned char p_c1, unsigned char p_c2, unsigned char p_c3,
 	        unsigned char p_c4, unsigned char p_c5, unsigned char p_c6, unsigned char p_c7, unsigned char p_c8)
+	    : m_key(p_key)
 	{
-		m_key = p_key;
 		m_chars[0] = sKeyChar(p_c0);
 		m_chars[1] = sKeyChar(p_c1);
 		m_chars[2] = sKeyChar(p_c2);

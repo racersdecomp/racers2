@@ -216,9 +216,8 @@ void cPickupManager::FUN_004901b0(cPickupItem* p_item, int p_unused)
 {
 	int count = m_pairCount;
 	int i = 0;
-	sPickupPair* pair = m_pairs;
-	for (; i < count; i++, pair++) {
-		if (pair->m_item == p_item) {
+	for (; i < count; i++) {
+		if (m_pairs[i].m_item == p_item) {
 			goto found;
 		}
 	}
@@ -489,7 +488,7 @@ void cPickupFxA::VTable0x00()
 	material.m_unk0x4c = 0;
 	material.m_unk0x54 = 0;
 	m_unk0x14 = 0x1680000 / (int) (g_unk0x579140 * 5);
-	v.m_x = g_pi;
+	v.m_x = 3.1415927f;
 	v.m_y = g_pi * -2.0f;
 	v.m_z = 0.0f;
 	m_unk0x24 = v;
@@ -760,7 +759,7 @@ void cPickupFxB::VTable0x00()
 	m_angleSpeed = 0x1680000 / (int) (g_unk0x579140 * 5);
 	v.m_x = 0.0f;
 	v.m_y = g_pi + g_pi;
-	v.m_z = g_pi;
+	v.m_z = 3.1415927f;
 	m_rotSpeed = v;
 	float k = 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
 	m_rotSpeed.m_x = k * m_rotSpeed.m_x;

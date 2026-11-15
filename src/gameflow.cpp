@@ -152,21 +152,22 @@ void cGameFlow::FUN_004a2f10()
 	m_unk0x7c = new cGfObj7c;
 	FUN_inline_Empty(m_unk0x7c);
 
-	sCameraDesc desc;
-	desc.m_parentName = sName24(g_unk0x553888);
-	desc.m_name = sName24("NoName");
-	desc.m_flags = 0;
-	desc.m_viewport = sViewport(0, 0, 0, 0);
-	desc.m_rot.m_x = 0.0f;
-	desc.m_rot.m_y = 0.0f;
-	desc.m_rot.m_z = 0.0f;
-	desc.m_rot.m_w = 1.0f;
-	desc.m_pos.m_x = 0.0f;
-	desc.m_pos.m_y = 0.0f;
-	desc.m_pos.m_z = 0.0f;
-	desc.m_unk0x60 = 0x80;
+	sObjectDescHeader camHead(0, sName24("NoName"), sName24(g_unk0x553888));
+	sGmCameraDesc desc;
+	*(sObjectDescHeader*) desc.m_head = camHead;
+	desc.m_rot = sQuatC(0.0f, 0.0f, 0.0f, 1.0f);
+	desc.m_viewport[0] = 0;
+	desc.m_viewport[1] = 0;
+	desc.m_viewport[2] = 0;
+	desc.m_viewport[3] = 0;
+	desc.m_pos = sVec3C(0.0f, 0.0f, 0.0f);
+	desc.m_bits.m_camera = 0;
+	desc.m_bits.m_b3 = 0;
+	desc.m_bits.m_b4 = 0;
+	desc.m_bits.m_b56 = 0;
+	desc.m_bits.m_b7 = 1;
 	desc.m_unk0x64 = 0.01f;
-	m_unk0x110 = new cCamera(&desc);
+	m_unk0x110 = new cCamera((sCameraDesc*) &desc);
 	m_unk0x110->FUN_004a2f10();
 	m_unk0x110->m_flags |= 0x400000;
 	m_unk0x110->m_unk0x1cc = 0;
@@ -970,10 +971,10 @@ void cGameFlow::FUN_00428650()
 			if (humans) {
 				for (i = 0; i < humans; i++) {
 					GfPlayer(i)->m_type = 1;
-					GfPlayer(i)->m_unk0x00 = 1;
-					GfPlayer(i)->m_unk0x10 = 0;
+					GfPlayer(i)->m_unk0x08 = 1;
+					GfPlayer(i)->m_unk0x18 = 0;
 					if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 5) {
-						GfPlayer(i)->m_unk0x10 = 9;
+						GfPlayer(i)->m_unk0x18 = 9;
 					}
 				}
 
@@ -983,41 +984,41 @@ void cGameFlow::FUN_00428650()
 			for (i = next; i < ((sGfRace*) g_unk0x53e3c0)->m_unk0x18; i++) {
 				if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 5) {
 					GfPlayer(i)->m_type = 4;
-					GfPlayer(i)->m_unk0x10 = 0x10;
+					GfPlayer(i)->m_unk0x18 = 0x10;
 				}
 				else {
 					GfPlayer(i)->m_type = 2;
-					GfPlayer(i)->m_unk0x10 = 0;
+					GfPlayer(i)->m_unk0x18 = 0;
 				}
 
 				if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 4) {
-					GfPlayer(i)->m_unk0x00 = 3;
+					GfPlayer(i)->m_unk0x08 = 3;
 				}
 				else if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 6) {
 					int kind = 1;
 					if (((sGfRace*) g_unk0x53e3c0)->m_unk0x10 != 5) {
-						GfPlayer(i)->m_unk0x00 = kind;
+						GfPlayer(i)->m_unk0x08 = kind;
 					}
 					else {
 						switch (((sGfRace*) g_unk0x53e3c0)->m_unk0x0c) {
 						case 1:
-							GfPlayer(i)->m_unk0x00 = 4;
+							GfPlayer(i)->m_unk0x08 = 4;
 							break;
 						case 2:
-							GfPlayer(i)->m_unk0x00 = 5;
+							GfPlayer(i)->m_unk0x08 = 5;
 							break;
 						case 3:
-							GfPlayer(i)->m_unk0x00 = 2;
+							GfPlayer(i)->m_unk0x08 = 2;
 							break;
 						case 4:
 							kind = 6;
 						default:
-							GfPlayer(i)->m_unk0x00 = kind;
+							GfPlayer(i)->m_unk0x08 = kind;
 						}
 					}
 				}
 				else {
-					GfPlayer(i)->m_unk0x00 = 1;
+					GfPlayer(i)->m_unk0x08 = 1;
 				}
 			}
 		}
@@ -1027,13 +1028,13 @@ void cGameFlow::FUN_00428650()
 	int slot = 0;
 	for (i = 0; i < ((sGfRace*) g_unk0x53e3c0)->m_unk0x18; i++) {
 		if (GfPlayer(i)->m_type == 1 && offset < 0xb0) {
-			GfPlayer(i)->m_unk0x14 = *(int*) ((char*) ((sGfSettings*) g_unk0x53e3bc) + offset);
+			GfPlayer(i)->m_unk0x1c = *(int*) ((char*) ((sGfSettings*) g_unk0x53e3bc) + offset);
 			((sControllerConfig*) ((char*) ((sGfSettings*) g_unk0x53e3bc) + 0xb4 + slot))->FUN_0040ad60((cControlSink*) g_unk0x5544e8[i]);
 			offset += 4;
 			slot += 0xac;
 		}
 		else {
-			GfPlayer(i)->m_unk0x14 = 0;
+			GfPlayer(i)->m_unk0x1c = 0;
 		}
 	}
 
@@ -1051,7 +1052,7 @@ void cGameFlow::FUN_00428650()
 			index = 0;
 		}
 
-		GfPlayer(i)->m_unk0x318 = &g_gfTable570e08[index];
+		GfPlayer(i)->m_unk0x320 = &g_gfTable570e08[index];
 	}
 
 	for (i = 0; i < ((sGfRace*) g_unk0x53e3c0)->m_unk0x18; i++) {
@@ -1059,57 +1060,57 @@ void cGameFlow::FUN_00428650()
 		if (player->m_type == 1) {
 			if (((sGfRace*) g_unk0x53e3c0)->m_unk0x04 == 0) {
 				if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 5) {
-					player->m_unk0x32c[1] = 0.4f;
-					player->m_unk0x32c[2] = 0.0f;
-					player->m_unk0x32c[3] = 0.4f;
+					player->m_unk0x334[1] = 0.4f;
+					player->m_unk0x334[2] = 0.0f;
+					player->m_unk0x334[3] = 0.4f;
 				}
 				else {
-					player->m_unk0x32c[1] = 0.0f;
-					player->m_unk0x32c[2] = 0.0f;
-					player->m_unk0x32c[3] = 0.0f;
+					player->m_unk0x334[1] = 0.0f;
+					player->m_unk0x334[2] = 0.0f;
+					player->m_unk0x334[3] = 0.0f;
 				}
 			}
 			else {
 				sMedals* sub = &g_unk0x554484->m_medals;
-				player->m_unk0x32c[1] = sub->FUN_00410f70(0);
-				player->m_unk0x32c[2] = sub->FUN_00410f70(1);
-				player->m_unk0x32c[3] = sub->FUN_00410f70(2);
+				player->m_unk0x334[1] = sub->FUN_00410f70(0);
+				player->m_unk0x334[2] = sub->FUN_00410f70(1);
+				player->m_unk0x334[3] = sub->FUN_00410f70(2);
 			}
 
 			if (m_unk0x17c->m_active & 0x2000) {
-				player->m_unk0x32c[3] = 1.0f;
-				player->m_unk0x32c[1] = 1.0f;
+				player->m_unk0x334[3] = 1.0f;
+				player->m_unk0x334[1] = 1.0f;
 			}
 		}
-		else if (player->m_unk0x00 == 5) {
-			player->m_unk0x32c[1] = 1.0f;
-			player->m_unk0x32c[2] = 0.0f;
-			player->m_unk0x32c[3] = 0.1f;
+		else if (player->m_unk0x08 == 5) {
+			player->m_unk0x334[1] = 1.0f;
+			player->m_unk0x334[2] = 0.0f;
+			player->m_unk0x334[3] = 0.1f;
 		}
-		else if (player->m_unk0x00 == 6) {
-			player->m_unk0x32c[1] = 1.0f;
-			player->m_unk0x32c[2] = 0.5f;
-			player->m_unk0x32c[3] = 0.6f;
+		else if (player->m_unk0x08 == 6) {
+			player->m_unk0x334[1] = 1.0f;
+			player->m_unk0x334[2] = 0.5f;
+			player->m_unk0x334[3] = 0.6f;
 		}
 		else {
-			player->m_unk0x32c[1] = 0.0f;
-			player->m_unk0x32c[2] = 0.0f;
-			player->m_unk0x32c[3] = 0.0f;
+			player->m_unk0x334[1] = 0.0f;
+			player->m_unk0x334[2] = 0.0f;
+			player->m_unk0x334[3] = 0.0f;
 		}
 	}
 
 	for (i = 0; i < ((sGfRace*) g_unk0x53e3c0)->m_unk0x18; i++) {
-		if (GfPlayer(i)->m_unk0x00 == 2 && GfPlayer(i)->m_type != 1) {
-			GfPlayer(i)->m_unk0x0c = 6;
+		if (GfPlayer(i)->m_unk0x08 == 2 && GfPlayer(i)->m_type != 1) {
+			GfPlayer(i)->m_unk0x14 = 6;
 		}
 		else {
-			GfPlayer(i)->m_unk0x0c = i + 1;
+			GfPlayer(i)->m_unk0x14 = i + 1;
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x428bf0
-int FUN_00428bf0()
+int cGameFlow::FUN_00428bf0()
 {
 	int result = 8;
 	if (((sGfSettings*) g_unk0x53e3bc)->m_unk0x20c <= 2) {
@@ -1148,7 +1149,7 @@ void cGameFlow::FUN_00428c50()
 		int type = player->m_type;
 		if (type == 1 && forced == 0) {
 			if (((sGfRace*) g_unk0x53e3c0)->m_unk0x04) {
-				player->m_color = *(sGfColor*) g_unk0x554484->FUN_00410c10(i != 0, (int*) player->m_unk0x32c);
+				player->m_color = *(sGfColor*) g_unk0x554484->FUN_00410c10(i != 0, (int*) player->m_unk0x334);
 				if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 4 && ((sGfRace*) g_unk0x53e3c0)->m_unk0x0c == 0) {
 					player->m_car = *(sGfCarData*) m_unk0x180[0x2d];
 				}
@@ -1162,7 +1163,7 @@ void cGameFlow::FUN_00428c50()
 			player->m_color = colors[i];
 		}
 		else if (type == 4) {
-			sGfPlayer* source = GfPlayer(player->m_unk0x10 & 3);
+			sGfPlayer* source = GfPlayer(player->m_unk0x18 & 3);
 			player->m_car = source->m_car;
 			player->m_color = source->m_color;
 		}
@@ -1923,7 +1924,7 @@ void cGameFlow::FUN_0042a770(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x42a7e0
-sGfRaceCar* FUN_0042a7e0()
+sGfRaceCar* cGameFlow::FUN_0042a7e0()
 {
 	sGfRace* race = ((sGfRace*) g_unk0x53e3c0);
 	sGfRaceCar* result = 0;
@@ -2015,16 +2016,16 @@ void cGameFlow::FUN_0042a870()
 						n = 0x31;
 					}
 
-					step = -1;
 					dst = &m_unk0x264[n];
 					src = dst - 1;
 					moves = n - j;
+					step = -1;
 				}
 				else {
-					step = 1;
 					dst = &m_unk0x264[0];
 					src = dst + 1;
 					moves = j;
+					step = 1;
 				}
 
 				for (; moves > 0; moves--) {
@@ -2035,9 +2036,9 @@ void cGameFlow::FUN_0042a870()
 
 				sDisplayMode* slot = &m_unk0x264[j];
 				slot->m_width = mode.m_width;
-				slot->m_height = mode.m_height;
 				slot->m_bpp = mode.m_bpp;
 				m_unk0x4bc++;
+				slot->m_height = mode.m_height;
 				if (m_unk0x4bc > 0x32) {
 					m_unk0x4bc = 0x32;
 				}
@@ -2137,7 +2138,7 @@ int cGameFlow::FUN_0042ac90(int p_a)
 		}
 	}
 
-	int result = FUN_0040a6d0();
+	int result = g_unk0x5543f8.FUN_0040a6d0();
 	if (p_a) {
 		if (result) {
 			cOverlayText** texts = (cOverlayText**) m_unk0x4c4;

@@ -547,6 +547,12 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
                     e = rent_at(ov)
                     if (e and e[2] in HARMLESS) or orig_harmless(tv):
                         continue
+                    # (rt3) read-only data (constants) pairs only with the same bytes: a misaligned pair had
+                    # mapped our 0.5f (g_unk0x52f408, stubs_game.cpp) to the original's 1/3 at 0x5314b4, so every
+                    # hooked `* 0.5f` through it computed `/ 3` (main-menu carousel icons off their ring places)
+                    if secs[".rdata"][0] <= ov < secs[".rdata"][1] and \
+                            bytes(mem[ov - base:ov - base + 4]) != orig_bytes[tv - obase:tv - obase + 4]:
+                        continue
                     obs[ov][tv] += 1
                     obs_fn[ov].add(orig)
     try:
@@ -608,6 +614,13 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
             rr = rends.get(v - d)
             if rr is None:
                 continue
+            # (rt3) never for a vtable's end (no loop runs over a vtable) or an x87 memory operand (`fadd qword
+            # [end]` reads a float constant that merely follows the object): cOverlayText::VTable0x08's 160.0
+            # (a double in ours) sat right after cOverlayManager's vftable, the original's 160.0f right after the
+            # original vftable, so ours read 8 bytes of the original's float pair -> the pulsing menu highlight
+            # got alpha 0 (the selected main-menu item was invisible with all hooks).
+            if "vftable" in rr[3] or 0xD8 <= mem[site - 2] <= 0xDF:
+                continue
             # past the end by a field offset: only a loop bound (cmp reg, imm) over a data array
             if d and not (is_cmp and "vftable" not in rr[3] and rr[1] - rr[0] >= 0x20):
                 continue
@@ -615,6 +628,43 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
             if struct.pack("<I", oend) in orig_bytes[o - obase:o - obase + osz]:
                 report.append(f"  one-past-end {v:#x} ({rr[3]} {rr[0]:#x}-{rr[1]:#x} -> {rr[2]:#x}, {rr[4]}, +{d}) -> {oend:#x} in {fn[1]}")
                 return oend
+        return None
+    def before_start(v, new, site_abs, maxd=16):
+        """(rt4) `&array[i - 1]` / `array[place - 1]` compiles to `[reg*4 + array - 4]`: the operand points up to a
+        few bytes BEFORE the array, i.e. into whatever object our linker put in front of it, and was redirected as a
+        reference to THAT object (cCheckPointSupervisor::VTable0x18's place table g_unk0x67a048 written through
+        g_unk0x67a068's redirect: the race places were garbage and 8 bytes after 0x67a068 were overwritten).
+        If the original function does not use `new` but uses the same offset before the next object's original
+        start, take that."""
+        # Only an existing redirect the original does not confirm, of writable data: an unredirected value is
+        # usually one of our own constants (a __real before a vtable) and a loop bound `cmp reg, end` is the
+        # one-past-end rule's business.
+        if new is None or not secs[".data"][0] <= v < secs[".data"][1]:
+            return None
+        site = site_abs - base
+        if mem[site - 1] == 0x3D or (mem[site - 2] == 0x81 and mem[site - 1] >= 0xF8) or 0xD8 <= mem[site - 2] <= 0xDF:
+            return None
+        fn = map_owner(site_abs, fn=True)
+        if fn is None or fn[0] not in o_fn_of:
+            return None
+        o, osz = o_fn_of[fn[0]]
+        ob = orig_bytes[o - obase:o - obase + osz]
+        # `[index*scale + disp32]` (SIB, no base) on a scalar: an array indexed from before its start
+        modrm, sib = mem[site - 2], mem[site - 1]
+        indexed = (modrm & 7) == 4 and (modrm >> 6) == 0 and (sib & 7) == 5 and ((sib >> 3) & 7) != 4
+        own = in_ranges(v, ranges, rstarts)
+        scalar = own is not None and own[1] - own[0] <= 8
+        if struct.pack("<I", new) in ob and not (indexed and scalar):
+            return None
+        i = bisect.bisect_right(rstarts, v)
+        for rr in ranges[i:i + 2]:
+            d = rr[0] - v
+            if 0 < d <= maxd:
+                cand = rr[2] - d
+                if struct.pack("<I", cand) in ob:
+                    report.append(f"  before-start {v:#x} ({rr[3]} {rr[0]:#x} -> {rr[2]:#x}, -{d}) -> {cand:#x} "
+                                  f"(was {new if new is None else hex(new)}) in {fn[1]}")
+                    return cand
         return None
     gaps = defaultdict(lambda: {"refs": 0, "users": set(), "cat": "", "obj": "", "inferred": None})
     for blk in pe.DIRECTORY_ENTRY_BASERELOC:
@@ -637,6 +687,11 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
                     if struct.pack("<I", new) not in orig_bytes[o - obase:o - obase + osz]:
                         new = alt
                         n_past_end += 1
+            if t_lo <= site_abs < t_hi:
+                alt = before_start(val, new, site_abs)
+                if alt is not None:
+                    new = alt
+                    n_past_end += 1
             if new is None and t_lo <= site_abs < t_hi:
                 new = one_past_end(val, site_abs, 16)  # not inside any object: may be a field past the end
                 if new is not None:

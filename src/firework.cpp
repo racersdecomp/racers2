@@ -35,8 +35,8 @@ cObjectFactory* g_unk0x5475d0 = &g_fireWorkFactory;
 // FUNCTION: LEGORACERS2 0x474300
 cObject* cFireWorkFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
-	float* placement = (float*) &p_desc->m_placement;
-	g_unk0x55449c->m_unk0x80->FUN_00475b40((sVec3*) placement, placement[3]);
+	char* desc = (char*) p_desc;
+	g_unk0x55449c->m_unk0x80->FUN_00475b40((sVec3*) (desc + 0x34), *(float*) (desc + 0x40));
 	return (cObject*) 1;
 }
 
@@ -103,7 +103,7 @@ void cFireWork::VTable0x00()
 
 	m_texture = FUN_inline_EffectView()->FUN_004c0b70("game data\\common\\textures\\Firework_ember.tga", 0, -1, 1, 1);
 	sUnk0x67a318Tex tex(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-	m_tex = tex;
+	*(sUnk0x67a318Tex*) &m_tex = tex;
 	sVec3 zero;
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
@@ -119,13 +119,13 @@ void cFireWork::VTable0x00()
 // FUNCTION: LEGORACERS2 0x474d20
 void cFireWork::VTable0x10()
 {
+	sFireWorkNode** slot = m_particles;
 	cSoundManager* sm = FUN_004af2f0(1);
 	sm->VTable0x3c(m_voices[4]);
 	sm->VTable0x3c(m_voices[3]);
 	sm->VTable0x3c(m_voices[2]);
 	sm->VTable0x3c(m_voices[1]);
 	sm->VTable0x3c(m_voices[0]);
-	sFireWorkNode** slot = m_particles;
 	for (int i = 0x100; i != 0; i--) {
 		g_unk0x67a318.FUN_004bd590((sUnk0x67a318Node*) *slot);
 		*slot = 0;
@@ -158,9 +158,7 @@ void cFireWork::FUN_00474db0(sVec3 p_pos)
 		node->m_delay = g_unk0x5790d4;
 		node->m_flag = 0;
 		node->m_pos = p_pos;
-		node->m_vel.m_x = 0.0f;
-		node->m_vel.m_y = 0.0f;
-		node->m_vel.m_z = 0.0f;
+		node->m_vel = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		node->m_state = 1;
 		node->m_size = 0.15f;
 	}
@@ -183,7 +181,7 @@ int cFireWork::VTable0x04()
 
 	switch (m_state) {
 	case 1: {
-		if (0.0f < m_delay) {
+		if (m_delay > 0.0f) {
 			m_delay -= g_unk0x5790d4;
 			return 0;
 		}
@@ -256,7 +254,7 @@ int cFireWork::VTable0x04()
 		if (burst) {
 			unsigned int colour = m_colour;
 			float step2 = (g_pi + g_pi) * 0.0625f;
-			float step1 = g_pi * 0.0625f;
+			float step1 = 3.1415927f * 0.0625f;
 			for (int i = 0; i < 16; i++) {
 				float angle1 = i * step1;
 				float s1 = (float) sin(angle1);
@@ -567,8 +565,8 @@ void cFireWork::FUN_004759a0(sVec3* p_pos)
 	m_stage = 0;
 	m_next = 0;
 	m_crackle = 0;
-	sFireWorkNode** slot = m_particles;
-	if (!*slot) {
+	if (!m_particles[0]) {
+		sFireWorkNode** slot = m_particles;
 		for (int i = 0x100; i != 0; i--) {
 			sFireWorkNode* node = (sFireWorkNode*) g_unk0x67a318.FUN_004bd4f0();
 			*slot = node;
@@ -580,7 +578,7 @@ void cFireWork::FUN_004759a0(sVec3* p_pos)
 				node->m_unk0x5c = 0;
 				node->m_unk0x48 = 4;
 				node->m_unk0x34 = 1.0f;
-				node->m_tex = m_tex;
+				node->m_tex = *(sUnk0x67a318Tex*) &m_tex;
 			}
 
 			slot++;
@@ -607,9 +605,10 @@ cUnk0x475a50::~cUnk0x475a50()
 // FUNCTION: LEGORACERS2 0x475ab0
 void cUnk0x475a50::FUN_00475ab0()
 {
+	cFireWork** p = m_fireworks;
 	m_enabled = 0;
-	for (int i = 0; i < 4; i++) {
-		m_fireworks[i]->VTable0x00();
+	for (int i = 0; i < 4; i++, p++) {
+		(*p)->VTable0x00();
 	}
 }
 
@@ -648,10 +647,11 @@ void cUnk0x475a50::FUN_00475b20()
 // FUNCTION: LEGORACERS2 0x475b40
 void cUnk0x475a50::FUN_00475b40(sVec3* p_pos, float p_delay)
 {
-	for (int i = 0; i < 4; i++) {
-		if (m_fireworks[i]->m_state == 0) {
-			m_fireworks[i]->m_delay = p_delay;
-			m_fireworks[i]->FUN_004759a0(p_pos);
+	cFireWork** p = m_fireworks;
+	for (int i = 0; i < 4; i++, p++) {
+		if ((*p)->m_state == 0) {
+			(*p)->m_delay = p_delay;
+			(*p)->FUN_004759a0(p_pos);
 			return;
 		}
 	}

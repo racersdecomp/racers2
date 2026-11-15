@@ -341,7 +341,7 @@ int cIceCrystal::VTable0x18(float p_time)
 		case 2: {
 			float t = p_time + m_unk0x18c;
 			m_unk0x18c = t;
-			m_unk0x9d8 = (g_unk0x52f2d0 / g_unk0x53373c) * t * g_unk0x53374c;
+			m_unk0x9d8 = (1.0f / g_unk0x53373c) * t * g_unk0x53374c;
 
 			if (g_unk0x53373c < t) {
 				m_unk0x18c = 0.0f;
@@ -366,7 +366,7 @@ int cIceCrystal::VTable0x18(float p_time)
 		case 4: {
 			float t = p_time + m_unk0x18c;
 			m_unk0x18c = t;
-			m_unk0x9d8 = (g_unk0x52f2d0 - (g_unk0x52f2d0 / g_unk0x533744) * t) * g_unk0x53374c;
+			m_unk0x9d8 = (1.0f - (1.0f / g_unk0x533744) * t) * g_unk0x53374c;
 
 			if (g_unk0x533744 < t) {
 				VTable0x60();
@@ -376,10 +376,10 @@ int cIceCrystal::VTable0x18(float p_time)
 		case 5: {
 			float t = p_time + m_unk0x18c;
 			m_unk0x18c = t;
-			float h = (g_unk0x52f2d0 - (2.0f / g_unk0x533744) * t) * g_unk0x53374c;
+			float h = (1.0f - (2.0f / g_unk0x533744) * t) * g_unk0x53374c;
 			m_unk0x9d8 = h;
 
-			if (h < g_unk0x52f2f0) {
+			if (h < 0.0f) {
 				m_unk0x9d8 = 0.0f;
 			}
 
@@ -389,7 +389,7 @@ int cIceCrystal::VTable0x18(float p_time)
 
 			float fade = 2.0f - (2.0f / g_unk0x533744) * m_unk0x18c;
 			if (g_unk0x52f2d0 < fade) {
-				fade = g_unk0x52f2d0;
+				fade = 1.0f;
 			}
 
 			float scaled = fade * g_unk0x52f89c;

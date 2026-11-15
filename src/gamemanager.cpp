@@ -96,10 +96,10 @@ void cGameManager::FUN_0040a970()
 	}
 
 	for (int n = 0; n < 2; n++) {
-		m_unk0x809c.m_v[n][0] = -1;
 		m_unk0x809c.m_v[n][1] = -1;
 		m_unk0x809c.m_v[n][2] = -1;
 		m_unk0x809c.m_v[n][3] = -1;
+		m_unk0x809c.m_v[n][0] = -1;
 	}
 
 	FUN_0040a290(0, -1);
@@ -130,7 +130,7 @@ void cGameManager::FUN_0040abc0()
 }
 
 // FUNCTION: LEGORACERS2 0x40ac30
-void FUN_0040ac30()
+void cGameManager::FUN_0040ac30()
 {
 	for (int i = 0; i < 8; i++) {
 		sGamePlayerSlot* slot = &g_unk0x53e3c0->m_slots[i];
@@ -173,9 +173,9 @@ void sControlSetup::FUN_0040ad30(const sWideName* p_name, int p_index)
 void sControllerConfig::FUN_0040ad60(cControlSink* p_sink)
 {
 	sInputEvent event;
-	int i = 0;
 	p_sink->m_unk0x14 = 0;
 	event.FUN_inline_Init(m_mode, m_unk0x00);
+	int i = 0;
 
 	if (m_mode == 3) {
 		event.m_unk0x00 = 0;
@@ -216,8 +216,8 @@ void sControllerConfig::FUN_0040ad60(cControlSink* p_sink)
 
 	do {
 		event.m_unk0x00 = 3;
-		event.m_unk0x14 = pair[1];
 		event.m_unk0x04 = i;
+		event.m_unk0x14 = pair[1];
 		switch (*pair) {
 		case 1:
 			event.m_unk0x10 = (m_unk0x08 ? 3 : 0) + 2;
@@ -252,10 +252,8 @@ void sControllerConfig::FUN_0040ad60(cControlSink* p_sink)
 
 inline void FUN_inline_Fill4(unsigned int* p_dst, unsigned int p_value)
 {
-	p_dst[0] = p_value;
-	p_dst[1] = p_value;
-	p_dst[2] = p_value;
-	p_dst[3] = p_value;
+	for (int i = 0; i < 4; i++)
+		p_dst[i] = p_value;
 }
 
 // FUNCTION: LEGORACERS2 0x40aef0
@@ -316,11 +314,9 @@ void sUnlockSet::FUN_0040b000()
 {
 	m_unk0x00 = 0;
 	m_unk0x04 = 0;
-	m_ids[0] = -1;
-	m_ids[1] = -1;
-	m_ids[2] = -1;
-	m_ids[3] = -1;
-	m_ids[4] = -1;
+	for (int i = 0; i < 5; i++) {
+		m_ids[i] = -1;
+	}
 	m_unk0x1c = 0;
 }
 

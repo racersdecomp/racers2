@@ -207,8 +207,10 @@ void cLapTimes::FUN_004a2fe0()
 // FUNCTION: LEGORACERS2 0x4c1be0
 cLapTimer* cLapTimes::FUN_004c1be0(int p_maxLaps, int p_maxBest)
 {
-	for (int i = 0; i < 8; i++) {
-		cLapTimer* timer = m_timers[i];
+	cLapTimer** p = m_timers;
+	int i = 0;
+	for (; i < 8; i++, p++) {
+		cLapTimer* timer = *p;
 		if (((timer->m_flags >> 2) & 4) | (timer->m_flags & 4)) {
 			FUN_004c1c50(timer, p_maxLaps, p_maxBest);
 			timer->m_total.m_frac = 0;

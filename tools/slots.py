@@ -19,6 +19,12 @@ class that can run gets freed units before any lower class; same class is FIFO. 
 most budget-8 threads. Pool "-" = budget only (no pool). Callers declare real thread use. In python:
 `with slots.hold(cpu=8, cls="equiv"): ...`. LR2_NOSLOT=1 skips everything.
 Environment: LR2_SLOTS_TIMEOUT (default 5400 s), LR2_SLOTS_DIR (override the state root).
+STALL WATCHDOG: if nothing was granted anywhere for LR2_SLOTS_STALL_S (default 120) seconds, a waiter that has waited that
+long and is the highest-priority oldest waiter that fits is granted regardless of the ordering rules; the line
+"slots: broke a stall" goes to stderr and to <state root>/stalls.log. `status` prints a STALL line for waiters + no holder.
+LIVE COPY: unless LR2_SLOTS_NOLIVE=1, this file adopts the definitions of the integrator worktree's tools/slots.py
+(<repo parent>/lr2-wt/integrator/tools/slots.py, or LR2_SLOTS_LIVE=<path>) when it exists, so a scheduler fix reaches
+every worktree at once. `slots.sh selftest` runs the scheduler regression tests (tools/slots_selftest.py).
 """
 import ctypes
 import json
@@ -157,10 +163,88 @@ class _Null:
         pass
 
 
-def try_take(d, mx, w, me, ticket):
+def base_dir():
+    return os.environ.get('LR2_SLOTS_DIR') or os.path.join(shared_root(), 'notes', 'slots')
+
+
+def stall_s():
+    return float(os.environ.get('LR2_SLOTS_STALL_S', '120'))
+
+
+def note_grant():
+    """Stamp 'something was granted somewhere' (the stall watchdog's progress clock)."""
+    p = os.path.join(base_dir(), 'last_grant')
+    try:
+        with open(p, 'a'):
+            pass
+        os.utime(p, None)
+    except OSError:
+        pass
+
+
+def since_grant():
+    try:
+        return time.time() - os.path.getmtime(os.path.join(base_dir(), 'last_grant'))
+    except OSError:
+        return 1e9
+
+
+def log_stall(msg):
+    line = '%s slots: broke a stall: %s' % (time.strftime('%Y-%m-%dT%H:%M:%S'), msg)
+    print(line, file=sys.stderr, flush=True)
+    try:
+        with open(os.path.join(base_dir(), 'stalls.log'), 'a') as f:
+            f.write(line + chr(10))
+    except OSError:
+        pass
+
+
+def fits(x, cd):
+    """Could waiter x run right now (capacity only)?"""
+    cfree = cpu_budget() - sum(int(h['cpu']) for h in scan(cd, 'h-'))
+    if int(x.get('cpu', 0)) > cfree:
+        return False
+    if x['pool'] == '-':
+        return True
+    hs = scan(pool_dir(x['pool']), 'h-')
+    free = int(x['max']) - sum(int(h.get('weight', 1)) for h in hs)
+    w = int(x.get('weight', 1))
+    return w <= free or (not hs and w > int(x['max']))
+
+
+def break_stall(d, mx, w, me, ticket, waited):
+    """Watchdog: waiters exist, nothing was granted anywhere for stall_s() seconds and we have waited that long.
+    If we are the highest-priority oldest waiter that fits (rank, then age; across this pool and the cpu budget),
+    take the slot regardless of the ordering rules. Returns the holder paths or None."""
+    n = stall_s()
+    if waited < n or since_grant() < n:
+        return None
+    cd = pool_dir(CPU_POOL)
+    cands = {}
+    for dd in ([d] if d else []) + [cd]:
+        for x in scan(dd, 'w-'):
+            cands[x['id']] = x
+    cands[me['id']] = me
+    for x in sorted(cands.values(), key=lambda x: (int(x.get('rank', 1)), x['seq'])):
+        if fits(x, cd):
+            if x['id'] != me['id']:
+                return None  # that waiter breaks the stall (its own watchdog), or the normal rules serve it now
+            break
+    else:
+        return None
+    paths = try_take(d, mx, w, me, ticket, force=True)
+    if paths is not None:
+        log_stall('pid %s (%s, class %s, pool %s) granted after %d s with no grant anywhere for %d s; waiters: %s' % (
+            me['pid'], me['cwd'], me['cls'], me['pool'], waited, n,
+            ', '.join('%s/%s/w%s' % (x['pid'], x['cls'], x.get('weight', 1)) for x in cands.values())))
+    return paths
+
+
+def try_take(d, mx, w, me, ticket, force=False):
     """Under the locks: take w pool units and me['cpu'] budget threads if free and no waiter that should go first
     (an older waiter of the same pool that fits; any higher-priority cpu waiter that could run; an older same-class
-    cpu waiter that fits) is ahead of us. Returns the holder file paths or None."""
+    cpu waiter that fits) is ahead of us. force=True (the stall watchdog) skips those ordering rules and keeps only the
+    capacity checks. Returns the holder file paths or None."""
     cpu = int(me.get('cpu', 0))
     cd = pool_dir(CPU_POOL) if cpu else None
     with (Lock(cd) if cd else _Null()):
@@ -170,8 +254,8 @@ def try_take(d, mx, w, me, ticket):
                 used = sum(int(h.get('weight', 1)) for h in holders)
                 waiters = [x for x in scan(d, 'w-') if x['_file'] != ticket]
                 free = mx - used
-                for x in waiters:
-                    if x['seq'] < me['seq'] and int(x.get('weight', 1)) <= free:
+                for x in ([] if force else waiters):
+                    if x['seq'] < me['seq'] and int(x.get('weight', 1)) <= free and int(x.get('rank', 0)) <= int(me.get('rank', 0)):  # a lower-priority older waiter must not block (deadlocks with the cpu rule below)
                         return None  # an older waiter will take what is free
                 if not (w <= free or (not holders and w > mx)):  # an oversized job may run alone
                     return None
@@ -183,7 +267,7 @@ def try_take(d, mx, w, me, ticket):
                     return None
                 if cpu > cfree:
                     return None
-                for x in scan(cd, 'w-'):
+                for x in ([] if force else scan(cd, 'w-')):
                     if x['_file'] == ticket:
                         continue
                     if x['rank'] < me['rank'] and pool_free(x['pool'], int(x['max'])) >= int(x['weight']):
@@ -197,6 +281,7 @@ def try_take(d, mx, w, me, ticket):
                     with open(path, 'w') as f:
                         json.dump(me, f)
                     paths.append(path)
+            note_grant()
             return paths
 
 
@@ -259,7 +344,7 @@ def acquire(pool, mx, w=1, cpu=0, cls='build', timeout=None, quiet=False, cmd=''
     told = False
     try:
         while True:
-            paths = try_take(d, mx, w, me, ticket)
+            paths = try_take(d, mx, w, me, ticket) or break_stall(d, mx, w, me, ticket, time.time() - t0)
             if paths is not None:
                 break
             if time.time() - t0 > timeout:
@@ -357,6 +442,9 @@ def cmd_status(args):
         d = pool_dir(pool)
         hs, ws = scan(d, 'h-'), scan(d, 'w-')
         if pool == CPU_POOL:
+            if ws and not hs and max(time.time() - x['since'] for x in ws) > 30:
+                print('STALL: the CPU budget has %d waiter(s), no holder and %d threads free; the watchdog grants after %d s'
+                      ' without any grant (LR2_SLOTS_STALL_S)' % (len(ws), cpu_budget(), stall_s()))
             print('CPU budget: %d/%d threads in use, %d waiting (LR2_CPU_BUDGET)' % (sum(int(h['cpu']) for h in hs), cpu_budget(), len(ws)))
             for cl in ('verify', 'build', 'game', 'equiv', 'perm'):
                 mine = [h for h in hs if _cls_match(h, cl)]
@@ -367,6 +455,13 @@ def cmd_status(args):
             for x in ws:
                 print('  wait  pid %-6s cpu=%-2s %-6s %4d s  %s' % (x['pid'], x['cpu'], x['cls'], time.time() - x['since'], x['cmd'][:50]))
             continue
+        if ws and not hs and (pool != CPU_POOL or True):
+            old = max(time.time() - x['since'] for x in ws)
+            cfree = cpu_budget() - sum(int(h['cpu']) for h in scan(pool_dir(CPU_POOL), 'h-'))
+            if old > 30 and (pool == CPU_POOL or cfree > 0):
+                print('STALL: pool %s has %d waiter(s) (oldest %d s) and no holder while CPU budget is free (%d of %d); the watchdog'
+                      ' grants after %d s without any grant (LR2_SLOTS_STALL_S); see notes/slots/stalls.log' % (
+                          pool, len(ws), old, cfree, cpu_budget(), stall_s()))
         print('pool %s: %d units held by %d, %d waiting' % (pool, sum(int(h.get('weight', 1)) for h in hs), len(hs), len(ws)))
         for h in hs:
             print('  held  pid %-6s w=%s %4d s  %s  [%s]' % (h['pid'], h.get('weight', 1), time.time() - h['since'], h['cmd'][:60], h['cwd']))
@@ -382,6 +477,9 @@ def main():
         return 2
     if a[0] == 'run':
         return cmd_run(a[1:])
+    if a[0] == 'selftest':
+        import slots_selftest
+        return slots_selftest.run()
     if a[0] == 'status':
         return cmd_status(a[1:])
     if a[0] == 'clean':
@@ -393,6 +491,28 @@ def main():
         return 0
     print(__doc__)
     return 2
+
+
+def _adopt_live():
+    """Every worktree runs the scheduler of the integrator worktree when it exists (the fix of a scheduler bug reaches
+    all agents at once, without merging): this module's definitions are replaced by the live copy's. Falls back to
+    this file when the live one is missing, unreadable or does not compile. LR2_SLOTS_NOLIVE=1 disables it
+    (the self-test); LR2_SLOTS_LIVE=<path> overrides the location."""
+    if os.environ.get('LR2_SLOTS_NOLIVE') or globals().get('_IS_LIVE') or sys.argv[1:2] == ['selftest']:
+        return
+    live = os.environ.get('LR2_SLOTS_LIVE') or os.path.join(os.path.dirname(shared_root()), 'lr2-wt', 'integrator', 'tools', 'slots.py')
+    try:
+        if not os.path.exists(live) or os.path.samefile(live, os.path.abspath(__file__)):
+            return
+        code = compile(open(live, encoding='utf-8').read(), live, 'exec')
+        g = dict(globals(), _IS_LIVE=True, __name__='lr2_slots_live')
+        exec(code, g)
+        globals().update({k: v for k, v in g.items() if not k.startswith('__')})
+    except Exception:
+        pass
+
+
+_adopt_live()
 
 
 if __name__ == '__main__':

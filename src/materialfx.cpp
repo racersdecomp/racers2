@@ -296,9 +296,10 @@ void cGameManager::FUN_0045e930(cUnk0x48* p_model, int p_a)
 {
 	int count = g_unk0x570c20;
 	if (count != 0xbe) {
-		g_unk0x570c20 = count + 1;
-		g_unk0x570490[count].m_key = p_model;
-		*(int*) &g_unk0x570490[count].m_value = p_a;
+		sFxFade* e = &g_unk0x570490[count];
+		g_unk0x570c20++;
+		e->m_key = p_model;
+		*(int*) &e->m_value = p_a;
 	}
 }
 
@@ -309,8 +310,8 @@ void cGameManager::FUN_0045e960(cUnk0x48* p_model)
 	int i;
 	for (i = 0; i < g_unk0x570c20; i++) {
 		if (g_unk0x570490[i].m_key == p_model) {
-			g_unk0x570490[i] = g_unk0x570490[g_unk0x570c20 - 1];
 			g_unk0x570c20--;
+			g_unk0x570490[i] = g_unk0x570490[g_unk0x570c20];
 			i--;
 		}
 	}
@@ -323,7 +324,7 @@ void cGameManager::FUN_0045e9b0(cUnk0x48* p_model, float p_a)
 	int i;
 	for (i = 0; i < g_unk0x570c20; i++) {
 		if (g_unk0x570490[i].m_key == p_model) {
-			*(int*) &g_unk0x570490[i].m_value = *(int*) &p_a;
+			g_unk0x570490[i].m_value = p_a;
 		}
 	}
 }
@@ -596,7 +597,7 @@ int FUN_0045ee90(sUnk0x4c06d0* p_material, int p_mode)
 
 // Registers the callbacks.
 // FUNCTION: LEGORACERS2 0x45f610
-void FUN_0045f610()
+void cGameManager::FUN_0045f610()
 {
 	g_renderer->FUN_004c10d0("CRYSTL", (tMaterialCallback) FUN_0045e090);
 	g_renderer->FUN_004c10d0("CRYSTL1", (tMaterialCallback) FUN_0045e2b0);
@@ -610,7 +611,7 @@ void FUN_0045f610()
 
 // Unregisters them.
 // FUNCTION: LEGORACERS2 0x45f6c0
-void FUN_0045f6c0()
+void cGameManager::FUN_0045f6c0()
 {
 	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045ee90);
 	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045ec40);

@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "legocar.h"
+#include "camera.h"
 #include "gamestatics.h"
 #include "engineconsts.h"
 #include "memmanager.h"
@@ -13,6 +14,15 @@
 #include "uniquebricks.h"
 #include "starfx.h"
 #include "flare.h"
+
+// A colour argument built in the call expression (the original passes the scale and the bytes through a
+// temporary: 0x4402b0 / 0x44c630).
+struct sMiniFigColourTemp : sMiniFigColour {
+	sMiniFigColourTemp(const unsigned char* p_bytes, float p_scale) : sMiniFigColour(p_bytes)
+	{
+		m_scale = p_scale;
+	}
+};
 #include "dustpuffs.h"
 
 // Unit 0x43e9f0 - 0x440610: the bricks that fly off a damaged car. Static initialisers: 2 pi
@@ -117,13 +127,13 @@ void sBrickRing::FUN_0043eb10(cLegoBrick* p_brick)
 	// The original does not advance the slot (it only ever looks at the oldest entry).
 	int i = 0;
 	cLegoBrick** slot = &m_items[m_head];
-	do {
+	while (i < 16) {
 		if (*slot == p_brick) {
 			*slot = 0;
 			return;
 		}
 		i++;
-	} while (i < 16);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x43eb40
@@ -212,7 +222,7 @@ void cUnk0x43eb40::FUN_004a2f10()
 						depth = 5.0f;
 					}
 					model->m_shadow->FUN_004c75d0(model->m_bounds, 2.0f - (width - 2.0f) * g_unk0x5314b4,
-												  1.5f - (depth - 2.0f) * g_unk0x5314b4 * g_unk0x52f408);
+												  1.5f - (depth - 2.0f) * g_unk0x5314b4 * 0.5f);
 				}
 				else {
 					char name[0x80];
@@ -363,18 +373,19 @@ int cUnk0x43eb40::VTable0x18(float p_time)
 	int count = m_unk0x60;
 	cLegoBrick** slot = m_unk0x64;
 	if (count > 0) {
+		int n = count;
 		do {
 			cLegoBrick* brick = *slot;
 			if ((brick->m_unk0x1b0 & 2) != 0) {
 				brick->m_unk0x1b8 -= p_time;
-				if (brick->m_unk0x1b8 < g_unk0x52f2f0) {
+				if (brick->m_unk0x1b8 < 0.0f) {
 					brick->m_unk0x1b0 = (brick->m_unk0x1b0 & ~2) | 1;
 					m_unk0x58->FUN_004447d0();
 				}
 			}
 			slot++;
-			count--;
-		} while (count != 0);
+			n--;
+		} while (n != 0);
 	}
 	return 1;
 }
@@ -392,17 +403,11 @@ void cUnk0x43eb40::FUN_0043f4a0(float p_a)
 // FUNCTION: LEGORACERS2 0x43f4e0
 int cUnk0x43eb40::FUN_0043f4e0(float p_a)
 {
-	int i = 0;
-	if (i < m_unk0x60) {
-		cLegoBrick** slot = m_unk0x64;
-		do {
-			if ((((*slot)->m_unk0x1b0) & 1) != 0) {
-				FUN_0043f560(i, p_a);
-				return 1;
-			}
-			i++;
-			slot++;
-		} while (i < m_unk0x60);
+	for (int i = 0; i < m_unk0x60; i++) {
+		if (((m_unk0x64[i]->m_unk0x1b0) & 1) != 0) {
+			FUN_0043f560(i, p_a);
+			return 1;
+		}
 	}
 	return 0;
 }
@@ -410,17 +415,11 @@ int cUnk0x43eb40::FUN_0043f4e0(float p_a)
 // FUNCTION: LEGORACERS2 0x43f520
 int cUnk0x43eb40::FUN_0043f520(float p_a)
 {
-	int i = m_unk0x60;
-	if (i > 0) {
-		cLegoBrick** slot = &m_unk0x64[i - 1];
-		do {
-			if (((*slot)->m_unk0x1b0 & 4) != 0) {
-				FUN_0043f710(i - 1, p_a);
-				return 1;
-			}
-			i--;
-			slot--;
-		} while (i > 0);
+	for (int i = m_unk0x60; i > 0; i--) {
+		if ((m_unk0x64[i - 1]->m_unk0x1b0 & 4) != 0) {
+			FUN_0043f710(i - 1, p_a);
+			return 1;
+		}
 	}
 	return 0;
 }
@@ -444,9 +443,9 @@ void cUnk0x43eb40::FUN_0043f560(int p_index, float p_unused)
 	brick->m_unk0x1b0 = (brick->m_unk0x1b0 & ~1) | 4;
 	FUN_004b9850(brick->m_unk0x08);
 	brick->m_unk0x9c = *(int*) ((char*) m_unk0x58->m_unk0x1bc + 0x60) + 2;
-	float x = FUN_inline_BrickRandom() - g_unk0x52f408;
+	float x = FUN_inline_BrickRandom() - 0.5f;
 	float y = FUN_inline_BrickRandom();
-	float z = FUN_inline_BrickRandom() - g_unk0x52f408;
+	float z = FUN_inline_BrickRandom() - 0.5f;
 	cLegoCar* car = m_unk0x58;
 	x = x * g_unk0x5314b8;
 	y = y * g_unk0x5314b8;
@@ -484,9 +483,9 @@ void cUnk0x43eb40::FUN_0043f710(int p_index, float p_time)
 		brick->m_flags &= ~4;
 	}
 	brick->FUN_0043ffe0();
-	unsigned int state = brick->m_unk0x1b0 & ~4;
-	brick->m_unk0x1b0 = state;
-	if (p_time == g_unk0x52f2f0) {
+	brick->m_unk0x1b0 &= ~4;
+	unsigned int state = brick->m_unk0x1b0;
+	if (p_time == 0.0f) {
 		brick->m_unk0x1b0 = state | 1;
 	}
 	else {
@@ -542,6 +541,24 @@ void cLegoBrick::FUN_004a2fe0()
 	cGeneralMobile::FUN_004a2fe0();
 }
 
+// The statics of 0x43f9b0 / 0x440070: four quaternions built from constant temporaries.
+struct sBrickRotations2 {
+	sBrickRotations2()
+	{
+		*(sVec3*) &m_q[0] = sVec3C(0.0f, 0.0f, 0.0f);
+		m_q[0].m_w = 1.0f;
+		*(sVec3*) &m_q[1] = sVec3C(0.0f, 0.70711f, 0.0f);
+		m_q[1].m_w = 0.70711f;
+		*(sVec3*) &m_q[2] = sVec3C(0.0f, 1.0f, 0.0f);
+		m_q[2].m_w = 0.0f;
+		*(sVec3*) &m_q[3] = sVec3C(0.0f, 0.70711f, 0.0f);
+		m_q[3].m_w = -0.70711f;
+	}
+	~sBrickRotations2() {}
+
+	sQuat m_q[4];
+};
+
 // FUNCTION: LEGORACERS2 0x43f9b0
 int cLegoBrick::VTable0x18(float p_time)
 {
@@ -558,10 +575,9 @@ int cLegoBrick::VTable0x18(float p_time)
 		}
 		FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
 		{
-			float elapsed = m_unk0x1b4 - g_unk0x531458;
-			float span = g_unk0x53145c - g_unk0x531458;
+			p_time = (m_unk0x1b4 - g_unk0x531458) / (g_unk0x53145c - g_unk0x531458);
 			FUN_004a3120(0);
-			m_unk0x180 = elapsed / span;
+			m_unk0x180 = p_time;
 		}
 		if ((m_flags & 2) != 2) {
 			m_flags |= 2;
@@ -594,7 +610,7 @@ int cLegoBrick::VTable0x18(float p_time)
 		if ((state & 8) != 0) {
 			return 1;
 		}
-		static sBrickRotations s_rotations;
+		static sBrickRotations2 s_rotations;
 		cLegoCar* car = m_unk0x18c->m_unk0x58;
 		sLegoCarParams* params = car->m_unk0x1bc;
 		cMobileBody* body = (cMobileBody*) ((char*) car + 0x58);
@@ -669,7 +685,7 @@ int cLegoBrick::VTable0x18(float p_time)
 		float angle = (g_pi * g_unk0x530c58) * (t * g_unk0x531564);
 		offset.m_x = cos(angle) * g_unk0x531560 * t;
 		offset.m_z = sin(angle) * g_unk0x531560 * t;
-		float half = angle * t * g_unk0x52f408;
+		float half = angle * t * 0.5f;
 		sQuat spin;
 		spin.m_x = 0.0f;
 		spin.m_y = sin(half);
@@ -712,13 +728,9 @@ int cLegoBrick::VTable0x24()
 // FUNCTION: LEGORACERS2 0x43ffe0
 void cLegoBrick::FUN_0043ffe0()
 {
-	m_unk0x194.m_x = 0.0f;
+	m_unk0x194 = sVec3C(0.0f, 0.0f, 0.0f);
+	m_unk0x1a0 = sVec3C(0.0f, 0.0f, 0.0f);
 	m_unk0x1ac = 0;
-	m_unk0x194.m_y = 0.0f;
-	m_unk0x194.m_z = 0.0f;
-	m_unk0x1a0.m_x = 0.0f;
-	m_unk0x1a0.m_y = 0.0f;
-	m_unk0x1a0.m_z = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x440060
@@ -730,9 +742,9 @@ int cLegoBrick::FUN_00440060()
 // FUNCTION: LEGORACERS2 0x440070
 sQuat* cLegoBrick::FUN_00440070()
 {
-	static sBrickRotations s_rotations;
+	static sBrickRotations2 s_rotations;
 	int index = m_unk0x190->m_rot;
-	if (index < 0 || index > 3) {
+	if (index < 0 || index >= 4) {
 		return &s_rotations.m_q[0];
 	}
 	return &s_rotations.m_q[index];
@@ -790,9 +802,7 @@ void cLegoBrick::VTable0x10(int p_contact)
 	params.m_flags.m_bit0 = 0;
 	params.m_flags.m_bit1 = 1;
 	((cMobileBodySurfaceView*) other)->VTable0x0c((int) &params, (int) &point, 0x3f800000);
-	sMiniFigColour colour(params.m_colour);
-	colour.m_scale = *(float*) &params.m_unk0x08;
-	g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0(), colour);
+	g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0(), sMiniFigColourTemp(params.m_colour, *(float*) &params.m_unk0x08));
 }
 
 // FUNCTION: LEGORACERS2 0x4403a0
@@ -829,7 +839,7 @@ void cUnk0x5430f8::FUN_004403f0(const sVec3* p_pos, float p_strength, sMiniFigCo
 			p_colour.m_scale = 0.5f;
 		}
 		float scaled = p_colour.m_scale * 0.4f;
-		p_colour.m_scale = scaled * g_unk0x52f89c;
+		p_colour.m_scale = scaled * 255.0f;
 		unsigned int alpha = FUN_inline_FloatToInt(p_colour.m_scale);
 		if ((alpha & 0x80000000) != 0) {
 			alpha = 0;

@@ -169,13 +169,14 @@ int cAIObject0x445ef0::VTable0x18(float p_time)
 		FUN_004464d0(p_time);
 		break;
 	case 8:
-		// 0x4ef550 (an empty function shared with other classes)
+		((cSoundManager*) this)->FUN_004ef550(*(int*) &p_time); // empty, shared with other classes
 		break;
 	}
 
-	int analog = (signed char) (*(unsigned int*) FUN_0044a4f0(0) >> 16);
-	float steer = 0.0f;
+	unsigned int bits = *(unsigned int*) FUN_0044a4f0(0);
+	int analog = ((signed char*) &bits)[2];
 	float value = analog * 0.007874016f;
+	float steer = 0.0f;
 	if (value > 0.1f) {
 		steer = 100.0f;
 	}
@@ -421,10 +422,11 @@ void cAIObject0x445ef0::FUN_00447120()
 {
 	cSoundManager* sound = FUN_004af2f0(1);
 	cMechBody* body = m_unk0x1f4;
-	sound->VTable0x3c(body->m_footsteps.m_voices[5]);
-	sound->VTable0x3c(body->m_footsteps.m_voices[4]);
-	sound->VTable0x3c(body->m_footsteps.m_voices[3]);
-	sound->VTable0x3c(body->m_footsteps.m_voices[2]);
-	sound->VTable0x3c(body->m_footsteps.m_voices[1]);
-	sound->VTable0x3c(body->m_footsteps.m_voices[0]);
+	sSkelFootsteps* steps = &body->m_footsteps;
+	sound->VTable0x3c(steps->m_voices[5]);
+	sound->VTable0x3c(steps->m_voices[4]);
+	sound->VTable0x3c(steps->m_voices[3]);
+	sound->VTable0x3c(steps->m_voices[2]);
+	sound->VTable0x3c(steps->m_voices[1]);
+	sound->VTable0x3c(steps->m_voices[0]);
 }

@@ -58,8 +58,8 @@ void cOilSlick::FUN_004a2f10()
 	m_quad.m_v[3].m_uv[0].m_x = 1.0f;
 	m_quad.m_v[2].m_uv[0].m_y = 1.0f;
 	m_quad.m_v[3].m_uv[0].m_y = 1.0f;
-	m_quad.m_v[0].m_uv[0].m_x = 0;
 	m_quad.m_v[2].m_uv[0].m_x = 0;
+	m_quad.m_v[0].m_uv[0].m_x = 0;
 	m_quad.m_v[0].m_uv[0].m_y = 0;
 	m_quad.m_v[1].m_uv[0].m_y = 0;
 	m_quad.m_unk0x04 = 5;

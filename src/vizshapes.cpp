@@ -135,15 +135,15 @@ int FUN_00501e70(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 // FUNCTION: LEGORACERS2 0x502000
 int FUN_00502000(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_indices, int* p_indexCount)
 {
-	float angle = g_unk0x52f2f0;
+	float angle = 0.0f;
 	*p_indexCount = 0;
 	*p_vertexCount = 0;
 	do {
 		sVizVertex* vertex = &p_vertices[*p_vertexCount];
+		(*p_vertexCount)++;
 		vertex->m_x = (float) cos(angle);
 		vertex->m_y = g_unk0x52f2f0;
 		vertex->m_z = (float) sin(angle);
-		(*p_vertexCount)++;
 		angle = g_pi * 0.25f + angle;
 	} while (*p_vertexCount < 8);
 
@@ -164,8 +164,8 @@ int FUN_00502000(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 			FUN_004ab2a0("Wrong Number Of Indices.");
 		}
 
-		int next = (i + 1) % 8;
 		p_indices[(*p_indexCount)++] = (unsigned short) i;
+		int next = (i + 1) % 8;
 		p_indices[(*p_indexCount)++] = (unsigned short) next;
 		p_indices[(*p_indexCount)++] = 8;
 		p_indices[(*p_indexCount)++] = (unsigned short) next;
@@ -183,10 +183,10 @@ int FUN_00502180(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 {
 	int ring;
 	int segment;
-	float segmentStep = (g_pi + g_pi) * 0.0625f;
+	float segmentStep = (3.1415927f + g_pi) * 0.0625f;
 	float ringStep = g_pi * 0.125f;
-	*p_vertexCount = 0;
 	*p_indexCount = 0;
+	*p_vertexCount = 0;
 	for (ring = 0; ring < 9; ring++) {
 		float ringAngle = (float) ring * ringStep;
 		float ringSin = (float) sin(ringAngle);
@@ -248,10 +248,10 @@ int FUN_00502340(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 		coneVertices[i].m_x = coneVertices[i].m_x * 0.05f;
 		coneVertices[i].m_y = coneVertices[i].m_y * 0.2f;
 		coneVertices[i].m_z = coneVertices[i].m_z * 0.05f;
-		coneVertices[i].m_y = coneVertices[i].m_y + g_unk0x52f3f8;
+		coneVertices[i].m_y = coneVertices[i].m_y + 0.8f;
 		p_vertices[*p_vertexCount].m_x = coneVertices[i].m_x;
-		p_vertices[*p_vertexCount].m_y = coneVertices[i].m_y;
 		p_vertices[*p_vertexCount].m_z = coneVertices[i].m_z;
+		p_vertices[*p_vertexCount].m_y = coneVertices[i].m_y;
 		(*p_vertexCount)++;
 	}
 
@@ -262,8 +262,8 @@ int FUN_00502340(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 		boxVertices[i].m_z = boxVertices[i].m_z * 0.01f;
 		boxVertices[i].m_y = boxVertices[i].m_y + 0.4f;
 		p_vertices[*p_vertexCount].m_x = boxVertices[i].m_x;
-		p_vertices[*p_vertexCount].m_y = boxVertices[i].m_y;
 		p_vertices[*p_vertexCount].m_z = boxVertices[i].m_z;
+		p_vertices[*p_vertexCount].m_y = boxVertices[i].m_y;
 		(*p_vertexCount)++;
 	}
 
@@ -298,10 +298,10 @@ int FUN_00502550(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 		sVizVertex* vertex = &p_vertices[*p_vertexCount];
 		vertex->m_x = (float) cos(angle);
 		vertex->m_y = g_unk0x52f2f0;
+		last = *p_vertexCount;
 		vertex->m_z = (float) sin(angle);
 		p_vertices[*p_vertexCount + 0x10] = p_vertices[*p_vertexCount];
-		p_vertices[*p_vertexCount + 0x10].m_y = p_vertices[*p_vertexCount + 0x10].m_y + g_unk0x52f2d0;
-		last = *p_vertexCount;
+		p_vertices[*p_vertexCount + 0x10].m_y = p_vertices[*p_vertexCount + 0x10].m_y + 1.0f;
 		(*p_vertexCount)++;
 		angle = g_pi * 0.125f + angle;
 	} while (*p_vertexCount < 0x10);
@@ -342,9 +342,9 @@ int FUN_00502550(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 			FUN_004ab2a0("Too Many Indices in VizCylinder.");
 		}
 
-		int next = (i + 1) % 16;
 		p_indices[*p_indexCount] = (unsigned short) i;
 		(*p_indexCount)++;
+		int next = (i + 1) % 16;
 		p_indices[*p_indexCount] = (unsigned short) next;
 		(*p_indexCount)++;
 		p_indices[*p_indexCount] = 0x20;

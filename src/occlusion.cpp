@@ -178,7 +178,7 @@ struct sOcclusionCorners {
 
 // Cross product helper (0x4d5be0, a plain function in this unit).
 struct sVec3Cross : public sVec3 {
-	void FUN_004d5be0(const sVec3* p_a, const sVec3* p_b);
+	sVec3Cross* FUN_004d5be0(const sVec3* p_a, const sVec3* p_b);
 };
 
 // Triangle test in another unit (0x4f8470, stubs_u2.cpp).
@@ -669,12 +669,10 @@ int cUnk0x67bafc::FUN_004d3a60(cCamera* p_camera)
 int cUnk0x67bafc::FUN_004d3e10(int p_x, int p_y)
 {
 	int i;
-	sOcclusionGrid* entry = m_invisible;
 	for (i = 0; i < m_invisibleCount; i++) {
-		if (entry->m_x == p_x && entry->m_y == p_y) {
+		if (m_invisible[i].m_x == p_x && m_invisible[i].m_y == p_y) {
 			return m_invisible[i].m_id;
 		}
-		entry++;
 	}
 	return 0;
 }
@@ -683,11 +681,11 @@ int cUnk0x67bafc::FUN_004d3e10(int p_x, int p_y)
 // FUNCTION: LEGORACERS2 0x4d3e60
 int __cdecl FUN_004d3e60(int p_x, int p_y)
 {
-	cUnk0x67bafc* self = g_unk0x67b854;
-	int shift = self->m_unk0xf4;
-	sTerrainTile* tile = self->m_terrain->FUN_004ca850(p_x << shift, p_y << shift);
+	int shift = g_unk0x67b854->m_unk0xf4;
+	cTerrain2* terrain = g_unk0x67b854->m_terrain;
+	sTerrainTile* tile = terrain->FUN_004ca850(p_x << shift, p_y << shift);
 	if ((TILE_TYPE(tile) & 0xfe) == 0xe) {
-		sOcclusionCell* cell = &self->m_grid[0][(p_y << self->m_log2Width) + p_x];
+		sOcclusionCell* cell = &g_unk0x67b854->m_grid[0][(p_y << g_unk0x67b854->m_log2Width) + p_x];
 		float top = cell->m_half.m_y + cell->m_centre.m_y;
 		if (g_unk0x67ba70 < top) {
 			g_unk0x67ba70 = top;
@@ -695,7 +693,7 @@ int __cdecl FUN_004d3e60(int p_x, int p_y)
 		}
 	}
 	else {
-		if (self->FUN_004d3e10(p_x, p_y) != g_unk0x67b85c) {
+		if (g_unk0x67b854->FUN_004d3e10(p_x, p_y) != g_unk0x67b85c) {
 			g_unk0x67ba70 = 2.1474836e+09f;
 			return 0;
 		}
@@ -1551,19 +1549,14 @@ int cUnk0x67bafc::FUN_004d5720(int p_quad, float* p_point)
 }
 
 // FUNCTION: LEGORACERS2 0x4d5be0
-void sVec3Cross::FUN_004d5be0(const sVec3* p_a, const sVec3* p_b)
+sVec3Cross* sVec3Cross::FUN_004d5be0(const sVec3* p_a, const sVec3* p_b)
 {
-	float bz = p_b->m_z;
-	float ay = p_a->m_y;
-	float by = p_b->m_y;
-	float az = p_a->m_z;
-	float ax = p_a->m_x;
-	float by2 = p_b->m_y;
-	float bx = p_b->m_x;
-	float ay2 = p_a->m_y;
-	m_y = p_b->m_x * p_a->m_z - p_a->m_x * p_b->m_z;
-	m_z = ax * by2 - bx * ay2;
-	m_x = bz * ay - by * az;
+	float x = p_b->m_z * p_a->m_y - p_b->m_y * p_a->m_z;
+	float y = p_b->m_x * p_a->m_z - p_a->m_x * p_b->m_z;
+	m_z = p_a->m_x * p_b->m_y - p_b->m_x * p_a->m_y;
+	m_y = y;
+	m_x = x;
+	return this;
 }
 
 // The 8 corners of the cell (p_x, p_y)'s box, rotated into the world.

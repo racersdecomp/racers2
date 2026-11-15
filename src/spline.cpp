@@ -617,9 +617,7 @@ void cSplineBasis::FUN_004d17d0()
 // FUNCTION: LEGORACERS2 0x4d1800
 void FUN_004d1800(sVec3* p_tangent, sVec3* p_up)
 {
-	float ox = p_up->m_x;
-	float oy = p_up->m_y;
-	float oz = p_up->m_z;
+	sVec3 saved = *p_up;
 	float c1 = p_up->m_y * p_tangent->m_x - p_tangent->m_y * p_up->m_x;
 	float c2 = p_up->m_z * p_tangent->m_y - p_up->m_y * p_tangent->m_z;
 	float c3 = p_up->m_x * p_tangent->m_z - p_up->m_z * p_tangent->m_x;
@@ -630,9 +628,7 @@ void FUN_004d1800(sVec3* p_tangent, sVec3* p_up)
 	p_up->m_z = nz;
 	p_up->m_y = ny;
 	if (nx * nx + ny * ny + p_up->m_z * p_up->m_z == 0.0f) {
-		p_up->m_x = ox;
-		p_up->m_y = oy;
-		p_up->m_z = oz;
+		*p_up = saved;
 		return;
 	}
 
@@ -876,14 +872,12 @@ float cSpline::FUN_004d1d90(sVec3* p_out, float p_distance, int* p_index)
 		}
 
 		older = t;
-		if (0.0f <= next) {
-			t = next;
-			if (1.0f < next) {
-				t = 1.0f;
-			}
-		}
-		else {
+		t = next;
+		if (t < 0.0f) {
 			t = 0.0f;
+		}
+		else if (1.0f < t) {
+			t = 1.0f;
 		}
 
 		got = FUN_004d1aa0(index, t, 0.0f, 0);

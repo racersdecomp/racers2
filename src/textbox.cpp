@@ -67,10 +67,9 @@ cTextBox::cTextBox(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_active(0), m_speaker(-1), m_done(0), m_player(0), m_speed(1.0f), m_voice(0),
 	  m_variant(-1), m_voiceTime(0), m_text(0)
 {
-	m_lineTexts[0] = 0;
-	m_lineTexts[1] = 0;
-	m_lineTexts[2] = 0;
-	m_lineTexts[3] = 0;
+	for (int k = 0; k < 4; k++) {
+		m_lineTexts[k] = 0;
+	}
 	for (int i = 0; i < 11; i++) {
 		m_sprites[i] = 0;
 	}
@@ -413,8 +412,8 @@ float cTextBox::FUN_004385c0(const wchar_t* p_text, float* p_width)
 		return 0.0f;
 	}
 
-	sFont* font = *(sFont**) g_unk0x5544c4;
 	float maxWidth = ((*p_width - (g_unk0x56c2d0.m_x + g_unk0x56c2d0.m_x)) - g_unk0x56c020.m_x) - g_unk0x56c2d8.m_x;
+	sFont* font = *(sFont**) g_unk0x5544c4;
 	float lineHeight = font->m_unk0x20 * font->m_unk0x18 + g_unk0x530a00;
 	float spaceWidth = font->m_unk0x28 * font->m_unk0x14;
 
@@ -449,8 +448,8 @@ float cTextBox::FUN_004385c0(const wchar_t* p_text, float* p_width)
 			const wchar_t* text = 0;
 			int length = FUN_00438ac0(src, &text);
 			if (length != 0) {
-				saved = src + length;
 				inMacro = 1;
+				saved = src + length;
 				src = (wchar_t*) text;
 				goto check;
 			}
@@ -512,8 +511,8 @@ float cTextBox::FUN_004385c0(const wchar_t* p_text, float* p_width)
 				m_numLines++;
 				lineWidth = wordWidth;
 				numWords = 0;
-				newLine = 0;
 				line = m_lines[m_numLines];
+				newLine = 0;
 			} else {
 				finished = 1;
 			}
@@ -701,17 +700,13 @@ void cTextBox::FUN_00438b50(float p_speed)
 int cTextBox::FUN_00438be0()
 {
 	if (g_unk0x554450 != 0) {
-		int i = 0;
-		if (g_unk0x53e3c0->m_numPlayers > 0) {
-			do {
-				if (g_unk0x53e3c0->m_slots[i].m_unk0x0c == 1) {
-					sPlayerInfo* info = g_unk0x53e3c0->m_players[i]->FUN_0044a520(0);
-					if ((*((unsigned char*) info + 8) & 8) != 0) {
-						return 1;
-					}
+		for (int i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
+			if (g_unk0x53e3c0->m_slots[i].m_unk0x0c == 1) {
+				unsigned char* info = (unsigned char*) ((cAIObject*) g_unk0x53e3c0->m_players[i])->FUN_0044a520(0);
+				if ((info[8] & 8) != 0) {
+					return 1;
 				}
-				i++;
-			} while (i < g_unk0x53e3c0->m_numPlayers);
+			}
 		}
 	}
 	return 0;
@@ -820,7 +815,8 @@ void cTextBoxManager::FUN_004a2f10()
 		desc.m_name = sName24(buffer);
 		m_boxes[0] = new cTextBox((sObjectDesc*) &desc);
 		m_boxes[0]->FUN_004a2f10();
-		m_boxes[0]->m_flags |= 0x400000;
+		unsigned int* boxFlags = &m_boxes[0]->m_flags;
+		*boxFlags |= 0x400000;
 	}
 	cObject::FUN_004a2f10();
 }

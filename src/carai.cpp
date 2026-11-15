@@ -194,7 +194,7 @@ void cCarAIObject::VTable0x5c()
 }
 
 // FUNCTION: LEGORACERS2 0x458680
-int FUN_00458680()
+int cCarAIObject::FUN_00458680()
 {
 	if (FUN_inline_AIGame()->m_unk0x08 != 6) {
 		return 0;
@@ -747,7 +747,7 @@ int cCarAIObject::VTable0x18(float p_time)
 		facing.m_z = matrix->m_m[2][2];
 		sVec3* velocity = &F(sVec3, 0x2ec);
 		*velocity = m_unk0x58->m_unk0x118;
-		if (0.0001f <= velocity->FUN_inline_LengthSq()) {
+		if (0.0001f <= velocity->FUN_inline_LengthSqXyz()) {
 			float speed = velocity->FUN_004a4c80();
 			facing = *velocity;
 			F(float, 0x2cc) = speed;
@@ -1014,7 +1014,7 @@ void cCarAIObject::FUN_00456a00(float p_time)
 		target.m_y = 0.0f;
 		target.m_z = 1.0f;
 	}
-	if (side.FUN_inline_LengthSq() < 0.001f) {
+	if (side.FUN_inline_LengthSqXzy() < 0.001f) {
 		aux.m_x = 0.0f;
 		aux.m_y = 0.0f;
 		aux.m_z = 1.0f;
@@ -1039,7 +1039,7 @@ void cCarAIObject::FUN_00456a00(float p_time)
 	right.m_x = matrix->m_m[0][0];
 	right.m_y = matrix->m_m[1][0];
 	right.m_z = matrix->m_m[2][0];
-	if (right.FUN_inline_LengthSq() < 0.001f) {
+	if (right.FUN_inline_LengthSqXzy() < 0.001f) {
 		right.m_x = 1.0f;
 		right.m_y = 0.0f;
 		right.m_z = 0.0f;
@@ -1070,7 +1070,7 @@ void cCarAIObject::FUN_00456a00(float p_time)
 		}
 		sVec3 cross;
 		cross.FUN_inline_Cross(up, dir);
-		if (0.001f <= cross.FUN_inline_LengthSq()) {
+		if (0.001f <= cross.FUN_inline_LengthSqXzy()) {
 			cross.FUN_004a4c80();
 		}
 		else {
@@ -1270,14 +1270,9 @@ void cCarAIObject::FUN_00457430()
 		float* n = (float*) node;
 		sVec3* target = &m_unk0x278;
 		*target = node->m_pos;
-		sVec3* position = m_unk0x58->m_body.VTable0x14();
-		target->m_x = target->m_x - position->m_x;
-		target->m_y = target->m_y - position->m_y;
-		target->m_z = target->m_z - position->m_z;
+		*target -= *m_unk0x58->m_body.VTable0x14();
 		if (target->FUN_inline_LengthSq() < 0.001f) {
-			target->m_x = 0.0f;
-			target->m_y = 0.0f;
-			target->m_z = 1.0f;
+			*target = sVec3C(0.0f, 0.0f, 1.0f);
 		}
 		float dist = target->FUN_004a4c80();
 		float smaller;
@@ -1291,20 +1286,13 @@ void cCarAIObject::FUN_00457430()
 			if (dist < smaller * 4.0f) {
 				float t = (dist - smaller) / (smaller * 3.0f);
 				sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
-				sVec3 ref;
-				ref.m_x = matrix->m_m[0][2];
-				ref.m_y = matrix->m_m[1][2];
-				ref.m_z = matrix->m_m[2][2];
 				sVec3 out;
 				m_unk0x60->FUN_004b67f0(&m_unk0x68, &m_unk0x6c, m_unk0x58->m_body.VTable0x14(), F(int, 0x2b0), &out, 0,
-										ref);
+										FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]));
 				float rest = 1.0f - t;
-				target->m_x = t * target->m_x;
-				target->m_y = t * target->m_y;
-				target->m_z = t * target->m_z;
-				target->m_x = rest * out.m_x + target->m_x;
-				target->m_y = out.m_y * rest + target->m_y;
-				target->m_z = rest * out.m_z + target->m_z;
+				out *= rest;
+				*target *= t;
+				*target += out;
 			}
 		}
 		else {
@@ -1627,44 +1615,44 @@ int cCarAIObject::FUN_00458340()
 	if (m_unk0x60->FUN_004b6a60(m_unk0x68, m_unk0x6c, track, index, m_unk0x2b0, 1) == 0) {
 		return 0;
 	}
-	float* n = (float*) &track->m_nodes[index];
-	sVec3 d;
-	d.m_y = n[1];
-	d.m_x = n[0] - position.m_x;
-	d.m_z = n[2] - position.m_z;
-	float a = n[3];
-	float b = n[5];
+	sCarAINode* node = &track->m_nodes[index];
+	sVec3 d = node->m_pos;
+	d.m_x = d.m_x - position.m_x;
+	d.m_z = d.m_z - position.m_z;
+	sVec3 t = node->m_dir;
 	if (m_unk0x2b0 == 0) {
-		a = -a;
-		b = -b;
+		t.m_x = -t.m_x;
+		t.m_z = -t.m_z;
 	}
-	sVec3 t;
-	t.m_x = b - 0.0f;
-	t.m_y = 0.0f;
+	float a = t.m_x;
+	float b = t.m_z;
 	t.m_z = 0.0f - a;
+	t.m_y = 0.0f;
+	t.m_x = b - 0.0f;
 	if (0.001f <= t.FUN_inline_LengthSq()) {
 		t.FUN_004a4c80();
 	}
 	else {
-		t.m_x = 0.0f;
-		t.m_z = 0.0f;
+		t = sVec3C(0.0f, 1.0f, 0.0f);
 	}
-	float v = t.m_x * d.m_x + t.m_z * d.m_z;
+	float v = t.m_z * d.m_z + t.m_x * d.m_x;
+	float k6 = node->m_unk0x18;
+	float k7 = node->m_unk0x1c;
 	if (v < 0.0f) {
 		if (m_unk0x2b0 != 0) {
-			v = v / n[7];
+			v = v / k7;
 			F(float, 0x314) = v;
 			m_unk0x26c = 1;
 			return 1;
 		}
 	}
 	else if (m_unk0x2b0 == 0) {
-		v = v / n[7];
+		v = v / k7;
 		F(float, 0x314) = v;
 		m_unk0x26c = 1;
 		return 1;
 	}
-	v = v / n[6];
+	v = v / k6;
 	F(float, 0x314) = v;
 	m_unk0x26c = 1;
 	return 1;

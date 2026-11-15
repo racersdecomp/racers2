@@ -203,8 +203,8 @@ int sTgaImage::FUN_004f5a10(const char* p_name)
 	if (mip == 1) {
 		unsigned int flags = m_flagBits;
 		info.m_flag9 = (flags >> 9) & 1;
-		info.m_flag11 = (flags >> 0xb) & 1;
 		info.m_flag10 = (flags >> 0xa) & 1;
+		info.m_flag11 = (flags >> 0xb) & 1;
 		info.m_levels = m_unk0x0d;
 		file.Write(&info, 0x14);
 	}
@@ -241,11 +241,11 @@ unsigned int sTgaImage::FUN_004f5c40(int p_x, int p_y)
 unsigned char* sTgaImage::FUN_004f5cc0(unsigned char* p_out, int p_x, int p_y)
 {
 	int bytes = m_unk0x0c >> 3;
-	if (bytes == 1) {
-		*(unsigned int*) p_out = ((unsigned int*) m_palette)[FUN_004f5c40(p_x, p_y)];
-		return p_out;
-	}
-	if (bytes <= 2 || bytes > 4) {
+	if (bytes != 1) {
+		if (bytes > 2 && bytes <= 4) {
+			*(unsigned int*) p_out = FUN_004f5c40(p_x, p_y);
+			return p_out;
+		}
 		FUN_004ab2a0("Type of bitmap Unknown.");
 		p_out[0] = 0xff;
 		p_out[1] = 0xff;
@@ -253,6 +253,6 @@ unsigned char* sTgaImage::FUN_004f5cc0(unsigned char* p_out, int p_x, int p_y)
 		p_out[3] = 0xff;
 		return p_out;
 	}
-	*(unsigned int*) p_out = FUN_004f5c40(p_x, p_y);
+	*(unsigned int*) p_out = ((unsigned int*) m_palette)[FUN_004f5c40(p_x, p_y)];
 	return p_out;
 }

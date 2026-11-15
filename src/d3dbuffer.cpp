@@ -229,8 +229,8 @@ void cVertexBuffer::FUN_004e9810(int p_flag)
 
 					for (int i = 0; i < m_count; i++) {
 						MemCopy(data, source, row);
-						source += row;
 						data += destinationStride;
+						source += row;
 					}
 				}
 
@@ -324,8 +324,8 @@ void cVertexBuffer::FUN_004e9b20(cVertexBuffer* p_other, int p_first)
 
 		int count = p_other->VTable0x30();
 		if (count > 0) {
-			int hasNormal = flags & 2;
 			int hasPosition = flags & 1;
+			int hasNormal = flags & 2;
 			int hasDiffuse = flags & 0x14;
 			int hasTexCoords = flags & 8;
 
@@ -444,11 +444,11 @@ sD3DIndexBuffer* cDisplay::FUN_004e9e10(void* p_data, int p_count)
 			buffer->m_count = p_count;
 			buffer->m_unk0x14 = allocation;
 			buffer->m_data = allocation;
+			buffer->m_buffer = 0;
+			buffer->m_alloc = alloc;
 			buffer->m_flags.m_bit1 = 0;
 			buffer->m_flags.m_bit2 = 0;
 			buffer->m_flags.m_bit0 = 1;
-			buffer->m_buffer = 0;
-			buffer->m_alloc = alloc;
 
 			if (m_unk0xc7ed4 == 1) {
 				buffer->FUN_004e9ef0();

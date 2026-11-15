@@ -97,8 +97,8 @@ cMobileBody::cMobileBody(cObject* p_owner, sUnk0x535398Desc* p_desc)
 	m_unk0x120 = p_desc->m_unk0x28;
 	m_unk0x124 = 1.0f / m_unk0x120;
 	m_unk0x114 = *(sVec3*) &p_desc->m_unk0x2c;
-	m_unk0x114.m_x = m_unk0x124 * m_unk0x114.m_x;
 	m_unk0x114.m_y = m_unk0x124 * m_unk0x114.m_y;
+	m_unk0x114.m_x = m_unk0x124 * m_unk0x114.m_x;
 	m_unk0x114.m_z = m_unk0x124 * m_unk0x114.m_z;
 	m_unk0x78 = p_desc;
 	FUN_004a61d0(p_owner);
@@ -178,7 +178,8 @@ void cUnk0x54::VTable0x24(const sQuat* p_rot)
 // FUNCTION: LEGORACERS2 0x4a6440
 sSurface* cUnk0x54::FUN_004a6440()
 {
-	return g_surfaceManager->GetSurface(*(int*) &m_unk0x58);
+	cSurfaceManagerBase* manager = g_surfaceManager;
+	return manager->GetSurface(*(int*) &m_unk0x58);
 }
 
 // FUNCTION: LEGORACERS2 0x4a6460
@@ -242,17 +243,18 @@ int cMobileBody::FUN_004a6620()
 		// the original calls 0x473140 (xor eax, eax; ret) here
 		return 0;
 	}
-	m_unk0x108.m_x = g_unk0x579118 * m_unk0xb4.m_x;
-	m_unk0x108.m_y = g_unk0x579118 * m_unk0xb4.m_y;
-	m_unk0x108.m_z = g_unk0x579118 * m_unk0xb4.m_z;
-	m_unk0xfc.m_x = g_unk0x579118 * m_unk0xa8.m_x;
-	m_unk0xfc.m_y = g_unk0x579118 * m_unk0xa8.m_y;
-	m_unk0xfc.m_z = g_unk0x579118 * m_unk0xa8.m_z;
+	float k = g_unk0x579118;
+	m_unk0x108.m_x = k * m_unk0xb4.m_x;
+	m_unk0x108.m_y = k * m_unk0xb4.m_y;
+	m_unk0x108.m_z = k * m_unk0xb4.m_z;
+	k = g_unk0x579118;
+	m_unk0xfc.m_x = k * m_unk0xa8.m_x;
+	m_unk0xfc.m_y = k * m_unk0xa8.m_y;
+	m_unk0xfc.m_z = k * m_unk0xa8.m_z;
 	m_unk0xfc.m_y = g_unk0x5790cc * m_unk0x120 + m_unk0xfc.m_y;
 	if (m_unk0x0c & 1) {
-		sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-		m_unk0x108 = zero;
-		m_unk0xfc = zero;
+		m_unk0x108 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		m_unk0xfc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	}
 	return 0;
 }
@@ -327,14 +329,8 @@ int cMobileBody::FUN_004a67b0()
 	torqueQuat.m_z = torqueQuat.m_z * halfSq;
 	torqueQuat.m_w = torqueQuat.m_w * halfSq;
 
-	m_rot.m_x = torqueQuat.m_x + m_rot.m_x;
-	m_rot.m_y = torqueQuat.m_y + m_rot.m_y;
-	m_rot.m_z = torqueQuat.m_z + m_rot.m_z;
-	m_rot.m_w = torqueQuat.m_w + m_rot.m_w;
-	m_rot.m_x = spinQuat.m_x + m_rot.m_x;
-	m_rot.m_y = spinQuat.m_y + m_rot.m_y;
-	m_rot.m_z = spinQuat.m_z + m_rot.m_z;
-	m_rot.m_w = spinQuat.m_w + m_rot.m_w;
+	m_rot.FUN_inline_Add(torqueQuat);
+	m_rot.FUN_inline_Add(spinQuat);
 	m_rot.FUN_004a5310();
 	m_matrix.FUN_004a4d30(&m_rot);
 	FUN_004a6480();
@@ -451,14 +447,16 @@ void cUnk0x54::FUN_004a6ec0(sVec3* p_out)
 // FUNCTION: LEGORACERS2 0x4a6f00
 void cMobileBody::FUN_004a6f00(const sVec3* p_rel, sVec3* p_out)
 {
-	cMobileBody* parent = m_unk0xa4;
-	if (!parent->VTable0x00(0)) {
-		p_out->m_x = 0.0f;
-		p_out->m_y = 0.0f;
-		p_out->m_z = 0.0f;
+	sVec3 r;
+	if (!m_unk0xa4->VTable0x00(0)) {
+		r.m_x = 0.0f;
+		r.m_y = 0.0f;
+		r.m_z = 0.0f;
+		*p_out = r;
 		return;
 	}
-	sVec3 r = *p_rel;
+	cMobileBody* parent = m_unk0xa4;
+	r = *p_rel;
 	r.FUN_004a4e00(*parent->GetMatrix());
 	// p_out = parent velocity + parent angular velocity x r
 	float x = r.m_z * parent->m_unk0xcc.m_y - r.m_y * parent->m_unk0xcc.m_z;
@@ -508,14 +506,15 @@ void cMobileBody::FUN_004a70c0(const sVec3* p_pos)
 // FUNCTION: LEGORACERS2 0x4a7130
 void cMobileBody::FUN_004a7130(const sQuat* p_rot)
 {
+	sQuat* q = &m_unk0x88;
 	sQuat* parentRot = m_unk0xa4->GetRot();
-	m_unk0x88.m_x = parentRot->m_x;
-	m_unk0x88.m_y = parentRot->m_y;
-	m_unk0x88.m_z = parentRot->m_z;
-	m_unk0x88.m_w = parentRot->m_w;
-	m_unk0x88.m_x = -m_unk0x88.m_x;
-	m_unk0x88.m_y = -m_unk0x88.m_y;
-	m_unk0x88.m_z = -m_unk0x88.m_z;
-	m_unk0x88.m_w = m_unk0x88.m_w;
-	m_unk0x88.FUN_004a5500(*p_rot);
+	q->m_x = parentRot->m_x;
+	q->m_y = parentRot->m_y;
+	q->m_z = parentRot->m_z;
+	q->m_w = parentRot->m_w;
+	q->m_x = -q->m_x;
+	q->m_y = -q->m_y;
+	q->m_z = -q->m_z;
+	q->m_w = q->m_w;
+	q->FUN_004a5500(*p_rot);
 }

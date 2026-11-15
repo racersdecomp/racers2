@@ -29,6 +29,8 @@
 
 #include "rtshared.h"
 
+#include <d3d8.h>
+
 extern "C" BOOL WINAPI _DllMainCRTStartup(HANDLE p_inst, DWORD p_reason, LPVOID p_reserved);
 typedef void(__cdecl* PVFV)(void);
 extern "C" PVFV __xc_a[], __xc_z[]; // the CRT's C++ initialiser table (crt0init)
@@ -526,8 +528,17 @@ void ParseKeys()
 bool g_activeClock = false;
 DWORD g_activeMs = 0, g_lastFrameMs = 0;
 
+extern DWORD g_fixedStep; // the clock section below
+
 void ActiveFrame()
 {
+	if (g_fixedStep) { // rt4: exactly one step per frame (no dependence on clock reads)
+		static DWORD s_us = 0;
+		s_us += g_fixedStep < 50000 ? g_fixedStep : 50000;
+		g_activeMs += s_us / 1000;
+		s_us %= 1000;
+		return;
+	}
 	DWORD now = GetTickCount();
 	if (g_lastFrameMs) {
 		DWORD dt = now - g_lastFrameMs;
@@ -573,6 +584,18 @@ SHORT WINAPI TapGetAsyncKeyState(int p_vk)
 	static tGAKS real = 0;
 	if (!real)
 		real = (tGAKS) GetProcAddress(GetModuleHandleA("user32.dll"), "GetAsyncKeyState");
+	// rt4: a WM_CLOSE waiting in the main thread's queue (the launcher's --close) while the movie player runs:
+	// its loop (0x499500: Sleep(100), GetAsyncKeyState(VK_ESCAPE)) pumps no messages, so the close was never seen
+	// until all intro movies had played (boot scenario: "hang on exit"). Report ESC so skippable movies end.
+	if (p_vk == VK_ESCAPE) {
+		MSG m;
+		if (PeekMessageA(&m, 0, WM_CLOSE, WM_CLOSE, PM_NOREMOVE)) {
+			static int s_logged = 0;
+			if (!s_logged++)
+				Log("CLOSE WM_CLOSE pending: ESC reported to the movie player");
+			return (SHORT) 0x8001;
+		}
+	}
 	bool first = false;
 	if (g_nKeys && ScriptedDown(p_vk, -1, &first))
 		return (SHORT) (0x8000 | (first ? 1 : 0));
@@ -582,6 +605,8 @@ SHORT WINAPI TapGetAsyncKeyState(int p_vk)
 typedef HRESULT(STDMETHODCALLTYPE* tGetDeviceState)(void*, DWORD, LPVOID);
 tGetDeviceState g_realGetDeviceState = 0;
 
+extern DWORD g_fixedStep; // the clock section below
+
 HRESULT STDMETHODCALLTYPE TapGetDeviceState(void* p_this, DWORD p_size, LPVOID p_data)
 {
 	HRESULT hr = g_realGetDeviceState(p_this, p_size, p_data);
@@ -590,10 +615,21 @@ HRESULT STDMETHODCALLTYPE TapGetDeviceState(void* p_this, DWORD p_size, LPVOID p
 		s_logged++;
 		Log("KEYS  GetDeviceState(%08x, size %lu) -> %08x", (DWORD) p_this, p_size, hr);
 	}
-	if (p_size != 256 || !g_nKeys)
+	if (!g_nKeys)
 		return hr;
 	BYTE* keys = (BYTE*) p_data;
-	if (hr) // a background window has no device access: scripted keys only (a focused window adds the real keys)
+	if (p_size != 256) {
+		// rt4, fixed step: other devices (the mouse, 16 bytes) report no input and success, focused or not: the
+		// user's mouse must not reach a deterministic run, and focus must not change the game's code path
+		if (!g_fixedStep)
+			return hr;
+		for (DWORD i = 0; i < p_size; i++)
+			keys[i] = 0;
+		return 0;
+	}
+	// a background window has no device access: scripted keys only (a focused window adds the real keys, except
+	// with a fixed step: deterministic runs see the script only)
+	if (hr || g_fixedStep)
 		for (int i = 0; i < 256; i++)
 			keys[i] = 0;
 	for (int k = 0; k < g_nKeys; k++)
@@ -636,195 +672,1008 @@ HRESULT WINAPI TapDirectInput8Create(HINSTANCE p_inst, DWORD p_version, REFIID p
 	return hr;
 }
 
-// --- screenshots: LR2HOOK_SHOTS="5,12.5,30" (seconds since the DLL loaded) or "every:N" (every N seconds),
-// LR2HOOK_SHOTDIR = output directory (default: next to the log). IDirect3DDevice8::Present is tapped and the
-// back buffer is copied to shot-<ms>.bmp (24-bit) just before the real Present. The device is created with
-// D3DPRESENTFLAG_LOCKABLE_BACKBUFFER so the back buffer can be locked. Raw vtable slots, no D3D headers:
-// IDirect3D8 15 CreateDevice; IDirect3DDevice8 14 Reset, 15 Present, 16 GetBackBuffer;
-// IDirect3DSurface8 2 Release, 8 GetDesc, 9 LockRect, 10 UnlockRect.
-DWORD g_shotAt[64];
-int g_nShots = 0, g_nextShot = 0;
-DWORD g_shotEvery = 0, g_shotLast = 0;
+int PatchIat(char* p_image, const char* p_dll, const char* p_func, void* p_new);
+
+// --- screenshot tap (rt3; absorbs rt2's first version): LR2HOOK_SHOT_DIR (or LR2HOOK_SHOTDIR) = output dir;
+// LR2HOOK_SHOTS="20,30,45" (seconds since the DLL loaded) or "every:N", LR2HOOK_SHOT_EVERY=<s>, LR2HOOK_SHOT_BURST="<n>:<ms>" (n frames per time point, ms apart; default 1).
+// Window capture is black for this D3D8 renderer, so Direct3DCreate8 is tapped, CreateDevice/Reset ask for a
+// lockable back buffer, and IDirect3DDevice8::Present copies the back buffer to <dir>\shot-<ms>-<k>.bmp (24-bit,
+// the time label is the requested time point, not the frame's actual time) before presenting it.
+struct sShotPoint {
+	DWORD at;
+	int taken;
+};
+sShotPoint g_shots[128];
+int g_nShots = 0, g_burstN = 1;
+DWORD g_burstMs = 100;
 char g_shotDir[MAX_PATH];
 
-void ParseShots()
+typedef IDirect3D8*(WINAPI* tDirect3DCreate8)(UINT);
+typedef HRESULT(STDMETHODCALLTYPE* tCreateDevice8)(IDirect3D8*, UINT, D3DDEVTYPE, HWND, DWORD, D3DPRESENT_PARAMETERS*,
+	IDirect3DDevice8**);
+typedef HRESULT(STDMETHODCALLTYPE* tReset8)(IDirect3DDevice8*, D3DPRESENT_PARAMETERS*);
+typedef HRESULT(STDMETHODCALLTYPE* tPresent8)(IDirect3DDevice8*, CONST RECT*, CONST RECT*, HWND, CONST RGNDATA*);
+tCreateDevice8 g_realCreateDevice8 = 0;
+tReset8 g_realReset8 = 0;
+tPresent8 g_realPresent8 = 0;
+
+void AddShot(DWORD p_ms)
 {
-	char buf[512];
-	if (!GetEnvironmentVariableA("LR2HOOK_SHOTS", buf, sizeof(buf)))
-		return;
-	if (!GetEnvironmentVariableA("LR2HOOK_SHOTDIR", g_shotDir, sizeof(g_shotDir)))
+	for (int i = 0; i < g_nShots; i++)
+		if (g_shots[i].at == p_ms)
+			return;
+	if (g_nShots < (int) (sizeof(g_shots) / sizeof(g_shots[0]))) {
+		g_shots[g_nShots].at = p_ms;
+		g_shots[g_nShots++].taken = 0;
+	}
+}
+
+bool ParseShots()
+{
+	char buf[1024];
+	bool any = GetEnvironmentVariableA("LR2HOOK_SHOTS", buf, sizeof(buf)) > 0;
+	if (!GetEnvironmentVariableA("LR2HOOK_SHOT_DIR", g_shotDir, sizeof(g_shotDir))
+		&& !GetEnvironmentVariableA("LR2HOOK_SHOTDIR", g_shotDir, sizeof(g_shotDir))) { // (rt2's name)
+		if (!any)
+			return false;
 		lstrcpyA(g_shotDir, ".");
-	if (buf[0] == 'e') { // every:N
-		const char* p = buf;
+	}
+	if (any && buf[0] == 'e') { // "every:N" (rt2's form) = LR2HOOK_SHOT_EVERY=N
+		char* p = buf;
 		while (*p && *p != ':')
 			p++;
-		if (*p == ':')
-			g_shotEvery = ParseMs(p + 1);
-		if (g_shotEvery < 200)
-			g_shotEvery = 200;
+		DWORD every = *p ? ParseMs(p + 1) : 0;
+		if (every < 200)
+			every = 200;
+		for (DWORD t = every; t <= 600000; t += every)
+			AddShot(t);
 	}
-	else {
-		const char* p = buf;
-		while (*p && g_nShots < 64) {
-			g_shotAt[g_nShots++] = ParseMs(p);
+	else if (any) {
+		for (char* p = buf; *p;) {
+			AddShot(ParseMs(p));
 			while (*p && *p != ',')
 				p++;
 			if (*p == ',')
 				p++;
 		}
 	}
-	Log("SHOTS %d times, every %lu ms, dir %s", g_nShots, g_shotEvery, g_shotDir);
+	if (GetEnvironmentVariableA("LR2HOOK_SHOT_EVERY", buf, sizeof(buf))) {
+		DWORD every = ParseMs(buf);
+		for (DWORD t = every; every && t <= 600000; t += every)
+			AddShot(t);
+	}
+	if (GetEnvironmentVariableA("LR2HOOK_SHOT_BURST", buf, sizeof(buf))) {
+		char* p = buf;
+		g_burstN = 0;
+		for (; *p >= '0' && *p <= '9'; p++)
+			g_burstN = g_burstN * 10 + (*p - '0');
+		if (g_burstN < 1)
+			g_burstN = 1;
+		if (g_burstN > 16)
+			g_burstN = 16;
+		if (*p == ':')
+			g_burstMs = ParseMs(p + 1) / 1000;
+	}
+	Log("SHOTS %d time points, burst %d x %lu ms, dir %s", g_nShots, g_burstN, g_burstMs, g_shotDir);
+	return true;
 }
 
-bool ShotDue(DWORD p_now)
+// One pixel of a locked surface row -> 8-bit r, g, b.
+void ToRgb(D3DFORMAT p_fmt, const BYTE* p_src, int p_x, BYTE* p_out)
 {
-	if (g_shotEvery)
-		return p_now >= g_shotLast + g_shotEvery;
-	return g_nextShot < g_nShots && p_now >= g_shotAt[g_nextShot];
+	if (p_fmt == D3DFMT_A8R8G8B8 || p_fmt == D3DFMT_X8R8G8B8) {
+		const BYTE* s = p_src + p_x * 4;
+		p_out[0] = s[0];
+		p_out[1] = s[1];
+		p_out[2] = s[2];
+		return;
+	}
+	if (p_fmt == D3DFMT_R8G8B8) {
+		const BYTE* s = p_src + p_x * 3;
+		p_out[0] = s[0];
+		p_out[1] = s[1];
+		p_out[2] = s[2];
+		return;
+	}
+	WORD v = ((const WORD*) p_src)[p_x];
+	int r, g, b;
+	if (p_fmt == D3DFMT_R5G6B5) {
+		r = v >> 11;
+		g = (v >> 5) & 63;
+		b = v & 31;
+		g = (g << 2) | (g >> 4);
+	}
+	else { // X1R5G5B5 / A1R5G5B5
+		r = (v >> 10) & 31;
+		g = (v >> 5) & 31;
+		b = v & 31;
+		g = (g << 3) | (g >> 2);
+	}
+	p_out[0] = (BYTE) ((b << 3) | (b >> 2)); // BMP order: b, g, r
+	p_out[1] = (BYTE) g;
+	p_out[2] = (BYTE) ((r << 3) | (r >> 2));
 }
 
-typedef HRESULT(STDMETHODCALLTYPE* tSurfGetDesc)(void*, void*);
-typedef HRESULT(STDMETHODCALLTYPE* tSurfLock)(void*, void*, const RECT*, DWORD);
-typedef HRESULT(STDMETHODCALLTYPE* tSurfUnlock)(void*);
-typedef ULONG(STDMETHODCALLTYPE* tRelease)(void*);
-typedef HRESULT(STDMETHODCALLTYPE* tGetBackBuffer)(void*, UINT, DWORD, void**);
-
-void SaveBackBuffer(void* p_device, DWORD p_now)
+bool SaveSurface(IDirect3DSurface8* p_surf, const char* p_path)
 {
-	void* surf = 0;
-	void** dv = *(void***) p_device;
-	HRESULT hr = ((tGetBackBuffer) dv[16])(p_device, 0, 0, &surf);
-	if (hr || !surf) {
-		Log("SHOT  GetBackBuffer failed %08x", hr);
-		return;
+	D3DSURFACE_DESC d;
+	if (FAILED(p_surf->GetDesc(&d)))
+		return false;
+	if (d.Format != D3DFMT_A8R8G8B8 && d.Format != D3DFMT_X8R8G8B8 && d.Format != D3DFMT_R8G8B8
+		&& d.Format != D3DFMT_R5G6B5 && d.Format != D3DFMT_X1R5G5B5 && d.Format != D3DFMT_A1R5G5B5) {
+		Log("SHOT  back buffer format %d not supported", d.Format);
+		return false;
 	}
-	void** sv = *(void***) surf;
-	DWORD desc[8]; // D3DSURFACE_DESC (D3D8): Format, Type, Usage, Pool, Size, MultiSampleType, Width, Height
-	struct {
-		INT pitch;
-		BYTE* bits;
-	} lr;
-	hr = ((tSurfGetDesc) sv[8])(surf, desc);
-	DWORD fmt = desc[0], w = desc[6], h = desc[7];
-	if (!hr)
-		hr = ((tSurfLock) sv[9])(surf, &lr, 0, 0x10 /* D3DLOCK_READONLY */);
-	if (hr) {
-		Log("SHOT  LockRect failed %08x (format %lu %lux%lu)", hr, fmt, w, h);
-		((tRelease) sv[2])(surf);
-		return;
+	D3DLOCKED_RECT lr;
+	HRESULT hr = p_surf->LockRect(&lr, 0, D3DLOCK_READONLY);
+	if (FAILED(hr)) {
+		Log("SHOT  LockRect failed %08x", hr);
+		return false;
 	}
-	DWORD stride = (w * 3 + 3) & ~3;
-	BYTE* img = (BYTE*) VirtualAlloc(0, stride * h + 54, MEM_COMMIT, PAGE_READWRITE);
-	if (img) {
-		BYTE* px = img + 54;
-		for (DWORD y = 0; y < h; y++) {
-			BYTE* src = lr.bits + lr.pitch * y;
-			BYTE* dst = px + stride * (h - 1 - y); // bottom-up
-			for (DWORD x = 0; x < w; x++) {
-				BYTE r, g, b;
-				if (fmt == 21 || fmt == 22) { // A8R8G8B8 / X8R8G8B8
-					b = src[x * 4], g = src[x * 4 + 1], r = src[x * 4 + 2];
-				}
-				else if (fmt == 20) { // R8G8B8
-					b = src[x * 3], g = src[x * 3 + 1], r = src[x * 3 + 2];
-				}
-				else if (fmt == 23) { // R5G6B5
-					WORD v = ((WORD*) src)[x];
-					r = (BYTE) ((v >> 11) << 3), g = (BYTE) (((v >> 5) & 0x3f) << 2), b = (BYTE) ((v & 0x1f) << 3);
-				}
-				else { // X1R5G5B5 / A1R5G5B5 and anything else 16-bit
-					WORD v = ((WORD*) src)[x];
-					r = (BYTE) (((v >> 10) & 0x1f) << 3), g = (BYTE) (((v >> 5) & 0x1f) << 3), b = (BYTE) ((v & 0x1f) << 3);
-				}
-				dst[x * 3] = b, dst[x * 3 + 1] = g, dst[x * 3 + 2] = r;
-			}
+	int w = d.Width, h = d.Height, stride = (w * 3 + 3) & ~3;
+	DWORD size = 54 + stride * h;
+	BYTE* buf = (BYTE*) VirtualAlloc(0, size, MEM_COMMIT, PAGE_READWRITE);
+	bool ok = false;
+	if (buf) {
+		BITMAPFILEHEADER* fh = (BITMAPFILEHEADER*) buf;
+		BITMAPINFOHEADER* ih = (BITMAPINFOHEADER*) (buf + 14);
+		fh->bfType = 'MB';
+		fh->bfSize = size;
+		fh->bfOffBits = 54;
+		ih->biSize = sizeof(*ih);
+		ih->biWidth = w;
+		ih->biHeight = h; // bottom-up
+		ih->biPlanes = 1;
+		ih->biBitCount = 24;
+		for (int y = 0; y < h; y++) {
+			const BYTE* src = (const BYTE*) lr.pBits + y * lr.Pitch;
+			BYTE* dst = buf + 54 + (h - 1 - y) * stride;
+			for (int x = 0; x < w; x++)
+				ToRgb(d.Format, src, x, dst + x * 3);
 		}
-		DWORD size = stride * h + 54;
-		BYTE* hd = img;
-		hd[0] = 'B', hd[1] = 'M';
-		*(DWORD*) (hd + 2) = size;
-		*(DWORD*) (hd + 10) = 54;
-		*(DWORD*) (hd + 14) = 40;
-		*(LONG*) (hd + 18) = w;
-		*(LONG*) (hd + 22) = h;
-		*(WORD*) (hd + 26) = 1;
-		*(WORD*) (hd + 28) = 24;
-		char path[MAX_PATH + 32];
-		wsprintfA(path, "%s\\shot-%06lu.bmp", g_shotDir, p_now);
-		HANDLE f = CreateFileA(path, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, 0, 0);
-		DWORD wr = 0;
+		HANDLE f = CreateFileA(p_path, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, 0, 0);
 		if (f != INVALID_HANDLE_VALUE) {
-			WriteFile(f, img, size, &wr, 0);
+			DWORD wr;
+			ok = WriteFile(f, buf, size, &wr, 0) && wr == size;
 			CloseHandle(f);
 		}
-		Log("SHOT  %s (%lux%lu format %lu) %s", path, w, h, fmt, wr == size ? "ok" : "WRITE FAILED");
-		if (g_rt) {
-			DWORD m = InterlockedIncrement((LONG*) &g_rt->nMsg) - 1;
-			wsprintfA(g_rt->msg[m % RT_MAX_MSG], "shot at %lu ms (active %lu)", p_now, g_activeMs);
-		}
-		VirtualFree(img, 0, MEM_RELEASE);
+		VirtualFree(buf, 0, MEM_RELEASE);
 	}
-	((tSurfUnlock) sv[10])(surf);
-	((tRelease) sv[2])(surf);
+	p_surf->UnlockRect();
+	return ok;
 }
 
-typedef HRESULT(STDMETHODCALLTYPE* tPresent)(void*, const RECT*, const RECT*, HWND, const void*);
-tPresent g_realPresent = 0;
+// --- state trace (rt4): LR2HOOK_TRACE=<spec file>, LR2HOOK_TRACEOUT=<output file>, LR2HOOK_TRACE_EVERY=N (frames,
+// default 1). Spec: one item per line "<name> <expr> [count]"; expr as the launcher's --probe: "A" = address A,
+// "A>OFF>OFF2" = dword at A, + OFF, dword there, + OFF2 ...; count dwords are read at the final address.
+// Every N presented frames (Present tap, main thread, between two game frames) one line is appended:
+// "<frame> <key clock ms> <hex dword>..." ("?" = unreadable). tools/rt.py statediff decodes and compares them.
+struct sStateItem {
+	DWORD base;
+	DWORD offs[8];
+	int nOffs;
+	int count;
+};
+sStateItem g_stItems[96];
+int g_nTrace = 0, g_traceDwords = 0;
+DWORD g_traceEvery = 1, g_stFrame = 0;
+HANDLE g_traceOut = INVALID_HANDLE_VALUE;
 
+// Committed, readable memory (VirtualQuery: no exception, so the vectored handler records nothing).
+bool Readable(DWORD p_addr, DWORD p_len)
+{
+	static DWORD s_lo = 0, s_hi = 0; // last readable region (cache)
+	if (p_addr >= s_lo && p_addr + p_len <= s_hi && p_addr + p_len >= p_addr)
+		return true;
+	MEMORY_BASIC_INFORMATION mbi;
+	if (p_addr < 0x10000 || !VirtualQuery((void*) p_addr, &mbi, sizeof(mbi)) || mbi.State != MEM_COMMIT)
+		return false;
+	if ((mbi.Protect & (PAGE_NOACCESS | PAGE_GUARD)) || !mbi.Protect)
+		return false;
+	DWORD lo = (DWORD) mbi.BaseAddress, hi = lo + mbi.RegionSize;
+	if (p_addr + p_len > hi)
+		return false;
+	s_lo = lo;
+	s_hi = hi;
+	return true;
+}
+
+DWORD ParseMs(const char* p);
+
+void ParseStateTrace()
+{
+	char path[MAX_PATH], out[MAX_PATH], buf[16];
+	if (!GetEnvironmentVariableA("LR2HOOK_TRACE", path, sizeof(path)) ||
+		!GetEnvironmentVariableA("LR2HOOK_TRACEOUT", out, sizeof(out)))
+		return;
+	if (GetEnvironmentVariableA("LR2HOOK_TRACE_EVERY", buf, sizeof(buf)))
+		g_traceEvery = ParseMs(buf) / 1000;
+	if (!g_traceEvery)
+		g_traceEvery = 1;
+	const char* p = ReadWholeFile(path);
+	for (; p && *p && g_nTrace < 96; p = NextLine(p)) {
+		char name[64], expr[160], cnt[16];
+		const char* q = Token(p, name, sizeof(name));
+		if (!name[0] || name[0] == '#')
+			continue;
+		q = Token(q, expr, sizeof(expr));
+		Token(q, cnt, sizeof(cnt));
+		sStateItem* t = &g_stItems[g_nTrace];
+		t->nOffs = 0;
+		t->count = cnt[0] ? (int) (ParseMs(cnt) / 1000) : 1;
+		if (t->count < 1 || t->count > 64)
+			t->count = 1;
+		char* e = expr;
+		char* gt = e;
+		while (*gt && *gt != '>')
+			gt++;
+		char c = *gt;
+		*gt = 0;
+		if (!ParseHex(e, &t->base))
+			continue;
+		while (c == '>' && t->nOffs < 8) {
+			e = gt + 1;
+			for (gt = e; *gt && *gt != '>'; gt++)
+				;
+			c = *gt;
+			*gt = 0;
+			if (!ParseHex(e, &t->offs[t->nOffs++]))
+				break;
+		}
+		g_traceDwords += t->count;
+		g_nTrace++;
+	}
+	g_traceOut = CreateFileA(out, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS, 0, 0);
+	Log("TRACE %d items (%d dwords) every %lu frames -> %s", g_nTrace, g_traceDwords, g_traceEvery, out);
+}
+
+DWORD KeyClockMs();
+
+void StateTraceFrame()
+{
+	g_stFrame++;
+	if (g_traceOut == INVALID_HANDLE_VALUE || g_stFrame % g_traceEvery)
+		return;
+	static char line[96 * 64 * 9 + 64];
+	char* o = line + wsprintfA(line, "%lu %lu", g_stFrame, KeyClockMs());
+	for (int i = 0; i < g_nTrace; i++) {
+		sStateItem* t = &g_stItems[i];
+		DWORD a = t->base;
+		bool ok = true;
+		for (int k = 0; k < t->nOffs; k++) {
+			if (!Readable(a, 4)) {
+				ok = false;
+				break;
+			}
+			a = *(DWORD*) a + t->offs[k];
+		}
+		for (int j = 0; j < t->count; j++) {
+			if (ok && Readable(a + j * 4, 4))
+				o += wsprintfA(o, " %lx", *(DWORD*) (a + j * 4));
+			else {
+				*o++ = ' ';
+				*o++ = '?';
+			}
+		}
+	}
+	*o++ = '\n';
+	DWORD w;
+	WriteFile(g_traceOut, line, (DWORD) (o - line), &w, 0);
+}
+
+// Capture clock: ms since the DLL loaded, or, with LR2HOOK_SCENE_DRAWS=K, ms since the first frame that had at
+// least K draw calls (the scene came up: loading time varies a lot between runs and with machine load, so time
+// points relative to the scene are far more repeatable). False while waiting for the scene.
+DWORD g_sceneDraws = 0, g_sceneT0 = 0, g_frameDraws = 0;
+bool g_sceneUp = false;
+
+bool CaptureClock(DWORD* p_now)
+{
+	DWORD now = GetTickCount() - g_t0;
+	if (!g_sceneDraws) {
+		*p_now = now;
+		return true;
+	}
+	if (!g_sceneUp)
+		return false;
+	*p_now = now - g_sceneT0;
+	return true;
+}
+
+// Called at every Present, before the captures: closes the draw count of the frame being presented.
+DWORD g_probeNext = 5000, g_maxDraws = 0;
+
+void SceneFrameEnd()
+{
+	if (g_frameDraws > g_maxDraws)
+		g_maxDraws = g_frameDraws;
+	if (g_sceneDraws && !g_sceneUp && g_frameDraws >= g_sceneDraws) {
+		g_sceneUp = true;
+		g_sceneT0 = GetTickCount() - g_t0;
+		Log("SCENE up at %lu ms (frame with %lu draws >= %lu): capture times count from here", g_sceneT0, g_frameDraws,
+			g_sceneDraws);
+	}
+	g_frameDraws = 0;
+}
+
+void MaybeShoot(IDirect3DDevice8* p_dev)
+{
+	DWORD now;
+	if (!CaptureClock(&now)) {
+		// waiting for the scene: a probe shot every 5 s shows what is on screen instead (diagnosis)
+		DWORD abs = GetTickCount() - g_t0;
+		if (abs >= g_probeNext && g_shotDir[0]) {
+			g_probeNext = abs + 5000;
+			char path[MAX_PATH + 64];
+			wsprintfA(path, "%s\\probe-%06lu.bmp", g_shotDir, abs);
+			IDirect3DSurface8* bb = 0;
+			if (SUCCEEDED(p_dev->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &bb)) && bb) {
+				SaveSurface(bb, path);
+				bb->Release();
+			}
+			Log("SCENE not up at %lu ms (most draws in one frame so far: %lu): probe %s", abs, g_maxDraws, path);
+		}
+		return;
+	}
+	for (int i = 0; i < g_nShots; i++) {
+		sShotPoint* s = &g_shots[i];
+		if (s->taken >= g_burstN || now < s->at + s->taken * g_burstMs)
+			continue;
+		char path[MAX_PATH + 64];
+		wsprintfA(path, "%s\\shot-%06lu-%d.bmp", g_shotDir, s->at, s->taken);
+		s->taken++;
+		IDirect3DSurface8* bb = 0;
+		HRESULT hr = p_dev->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &bb);
+		bool ok = SUCCEEDED(hr) && bb && SaveSurface(bb, path);
+		if (bb)
+			bb->Release();
+		Log("SHOT  %s at %lu ms: %s", path, now, ok ? "ok" : "FAILED");
+		return; // at most one per frame
+	}
+}
+
+void TraceFrameBoundary();
 void ClockFrame();
 
-HRESULT STDMETHODCALLTYPE TapPresent(void* p_this, const RECT* p_src, const RECT* p_dst, HWND p_wnd, const void* p_dirty)
+HRESULT STDMETHODCALLTYPE TapPresent8(IDirect3DDevice8* p_this, CONST RECT* p_src, CONST RECT* p_dst, HWND p_wnd,
+	CONST RGNDATA* p_dirty)
 {
+	StateTraceFrame(); // rt4 state trace: before the clock moves, the state the game just presented
 	ClockFrame();
 	ActiveFrame();
-	DWORD now = GetTickCount() - g_t0;
-	if (ShotDue(now)) {
-		g_shotLast = now;
-		g_nextShot++;
-		SaveBackBuffer(p_this, now);
-	}
-	return g_realPresent(p_this, p_src, p_dst, p_wnd, p_dirty);
+	SceneFrameEnd();
+	if (g_nShots)
+		MaybeShoot(p_this);
+	TraceFrameBoundary();
+	return g_realPresent8(p_this, p_src, p_dst, p_wnd, p_dirty);
 }
 
-typedef HRESULT(STDMETHODCALLTYPE* tReset)(void*, DWORD*);
-tReset g_realReset = 0;
+// --- draw-call trace (rt3): LR2HOOK_TRACE_DIR=<dir> enables it; LR2HOOK_TRACE_AT="45,50" (seconds since the DLL
+// loaded) and/or LR2HOOK_TRACE_FRAMES="600,601" (Present count), LR2HOOK_TRACE_N=<consecutive frames per point,
+// default 1>. A traced frame (Present to Present) goes to <dir>\trace-t<ms>-<k>.txt / trace-f<n>-<k>.txt, one line
+// per call that matters:
+//   clear <flags> <colour> <z> <stencil> / vp x y w h / xf <type> <16 floats> (changed transforms, at the next draw)
+//   rs <state> <value> / ts <stage> <type> <value> (state CHANGED since the previous draw of the frame, at a draw)
+//   tex <stage> <id>   (id = WxH/format/levels:content hash, never a pointer; "-" = none)
+//   draw <DP|DIP|DPUP|DIPUP> prim <type> n <count> fvf <fvf> verts <n> bbox x0 y0 x1 y1 pos <h> col <h> uv <h>
+//     v x,y,z|colour|u,v ... (the first 4 vertices; hashes cover every vertex the draw reads, positions
+//     rounded to 1/4)
+// The device's state is shadowed all the time (cheap) so each frame file is self-contained.
+#define TR_BUF (8 << 20)
+char* g_trBuf = 0;
+DWORD g_trLen = 0;
+bool g_trOn = false, g_trEnabled = false;
+DWORD g_frame = 0;
+struct sTracePoint {
+	DWORD at; // ms or frame number
+	int isFrame;
+	int taken;
+};
+sTracePoint g_trPts[64];
+int g_nTrPts = 0, g_trN = 1;
+char g_trDir[MAX_PATH], g_trPath[MAX_PATH + 64];
 
-HRESULT STDMETHODCALLTYPE TapReset(void* p_this, DWORD* p_pp)
+DWORD g_rs[256], g_rsP[256];
+DWORD g_ts[4][32], g_tsP[4][32];
+IDirect3DBaseTexture8* g_tex[4];
+IDirect3DBaseTexture8* g_texP[4];
+D3DMATRIX g_xf[4], g_xfP[4]; // world, view, projection, texture0
+bool g_xfSet[4];
+DWORD g_shader = 0, g_shaderP = 0xffffffff;
+IDirect3DVertexBuffer8* g_vb = 0;
+UINT g_vbStride = 0;
+IDirect3DIndexBuffer8* g_ib = 0;
+UINT g_ibBase = 0;
+D3DVIEWPORT8 g_vp, g_vpP;
+const DWORD UNSEEN = 0xfeedf00d;
+IDirect3DDevice8* g_dev = 0;
+
+struct sTexId {
+	void* p;
+	char id[64];
+};
+sTexId g_texIds[512];
+int g_nTexIds = 0;
+
+void TrAdd(const char* p_s)
 {
-	if (p_pp && p_pp[4] == 0) // MultiSampleType none: a lockable back buffer is allowed
-		p_pp[10] |= 1;        // Flags |= D3DPRESENTFLAG_LOCKABLE_BACKBUFFER
-	return g_realReset(p_this, p_pp);
+	int n = lstrlenA(p_s);
+	if (!g_trBuf || g_trLen + n + 2 > TR_BUF)
+		return;
+	CopyMemory(g_trBuf + g_trLen, p_s, n);
+	g_trLen += n;
+	g_trBuf[g_trLen++] = '\n';
 }
 
-typedef HRESULT(STDMETHODCALLTYPE* tD3DCreateDevice)(void*, UINT, DWORD, HWND, DWORD, DWORD*, void**);
-tD3DCreateDevice g_realD3DCreateDevice = 0;
-
-bool PatchVtableSlot(void* p_obj, int p_slot, void* p_new, void** p_old);
-
-HRESULT STDMETHODCALLTYPE TapD3DCreateDevice(void* p_this, UINT p_adapter, DWORD p_type, HWND p_wnd, DWORD p_flags,
-	DWORD* p_pp, void** p_device)
+// float -> "%.<dec>f" without the CRT ("nan", "big" outside +-1e8).
+char* FmtF(char* p_out, float p_v, int p_dec)
 {
-	if (p_pp && p_pp[4] == 0)
-		p_pp[10] |= 1;
-	HRESULT hr = g_realD3DCreateDevice(p_this, p_adapter, p_type, p_wnd, p_flags, p_pp, p_device);
-	if (hr == 0 && p_device && *p_device) {
-		PatchVtableSlot(*p_device, 15, (void*) TapPresent, (void**) &g_realPresent);
-		PatchVtableSlot(*p_device, 14, (void*) TapReset, (void**) &g_realReset);
+	if (p_v != p_v) {
+		lstrcpyA(p_out, "nan");
+		return p_out + 3;
 	}
-	Log("SHOTS CreateDevice -> %08x (back buffer %lux%lu format %lu, flags %lx)", hr, p_pp ? p_pp[0] : 0,
-		p_pp ? p_pp[1] : 0, p_pp ? p_pp[2] : 0, p_pp ? p_pp[10] : 0);
+	if (p_v > 1e8f || p_v < -1e8f) {
+		lstrcpyA(p_out, p_v > 0 ? "big" : "-big");
+		return p_out + lstrlenA(p_out);
+	}
+	char* o = p_out;
+	if (p_v < 0) {
+		*o++ = '-';
+		p_v = -p_v;
+	}
+	DWORD scale = 1;
+	for (int i = 0; i < p_dec; i++)
+		scale *= 10;
+	double r = (double) p_v * scale + 0.5;
+	unsigned __int64 q = (unsigned __int64) r;
+	DWORD ip = (DWORD) (q / scale), fp = (DWORD) (q % scale);
+	o += wsprintfA(o, "%lu", ip);
+	if (p_dec) {
+		*o++ = '.';
+		char tmp[16];
+		wsprintfA(tmp, "%09lu", fp);
+		lstrcpyA(o, tmp + 9 - p_dec);
+		o += p_dec;
+	}
+	*o = 0;
+	if (p_out[0] == '-' && ip == 0 && fp == 0) { // no "-0.00"
+		lstrcpyA(p_out, p_out + 1);
+		o--;
+	}
+	return o;
+}
+
+DWORD Fnv(DWORD p_h, const BYTE* p, DWORD p_n)
+{
+	for (DWORD i = 0; i < p_n; i++)
+		p_h = (p_h ^ p[i]) * 16777619u;
+	return p_h;
+}
+
+const char* TexId(IDirect3DBaseTexture8* p_t)
+{
+	if (!p_t)
+		return "-";
+	for (int i = 0; i < g_nTexIds; i++)
+		if (g_texIds[i].p == p_t)
+			return g_texIds[i].id;
+	sTexId* e = &g_texIds[g_nTexIds < 512 ? g_nTexIds++ : 511];
+	e->p = p_t;
+	if (p_t->GetType() != D3DRTYPE_TEXTURE) {
+		wsprintfA(e->id, "type%d/levels%lu", p_t->GetType(), p_t->GetLevelCount());
+		return e->id;
+	}
+	IDirect3DTexture8* t = (IDirect3DTexture8*) p_t;
+	D3DSURFACE_DESC d;
+	t->GetLevelDesc(0, &d);
+	D3DLOCKED_RECT lr;
+	char h[16] = "nolock";
+	IDirect3DSurface8* copy = 0;
+	bool locked = SUCCEEDED(t->LockRect(0, &lr, 0, D3DLOCK_READONLY));
+	if (!locked && g_dev) {
+		// a D3DPOOL_DEFAULT texture: copy level 0 into a system-memory surface and hash that
+		IDirect3DSurface8* src = 0;
+		if (SUCCEEDED(t->GetSurfaceLevel(0, &src)) && SUCCEEDED(g_dev->CreateImageSurface(d.Width, d.Height, d.Format, &copy))
+			&& SUCCEEDED(g_dev->CopyRects(src, 0, 0, copy, 0)) && SUCCEEDED(copy->LockRect(&lr, 0, D3DLOCK_READONLY)))
+			locked = true;
+		if (src)
+			src->Release();
+	}
+	if (locked) {
+		int bpp = (d.Format == D3DFMT_A8R8G8B8 || d.Format == D3DFMT_X8R8G8B8) ? 4
+			: (d.Format == D3DFMT_DXT1 || d.Format == D3DFMT_DXT2 || d.Format == D3DFMT_DXT3 || d.Format == D3DFMT_DXT4
+				|| d.Format == D3DFMT_DXT5) ? 0 : (d.Format == D3DFMT_P8 || d.Format == D3DFMT_A8 || d.Format == D3DFMT_L8) ? 1 : 2;
+		DWORD hv = 2166136261u;
+		if (bpp)
+			for (UINT y = 0; y < d.Height; y++)
+				hv = Fnv(hv, (const BYTE*) lr.pBits + y * lr.Pitch, d.Width * bpp);
+		else
+			hv = Fnv(hv, (const BYTE*) lr.pBits, d.Size < 0x100000 ? d.Size : 0x100000);
+		if (copy)
+			copy->UnlockRect();
+		else
+			t->UnlockRect(0);
+		wsprintfA(h, "%08lx", hv);
+	}
+	if (copy)
+		copy->Release();
+	wsprintfA(e->id, "%lux%lu/f%d/l%lu:%s", d.Width, d.Height, d.Format, t->GetLevelCount(), h);
+	return e->id;
+}
+
+int VertsFor(D3DPRIMITIVETYPE p_type, UINT p_count)
+{
+	switch (p_type) {
+	case D3DPT_POINTLIST: return p_count;
+	case D3DPT_LINELIST: return p_count * 2;
+	case D3DPT_LINESTRIP: return p_count + 1;
+	case D3DPT_TRIANGLELIST: return p_count * 3;
+	default: return p_count + 2; // strip, fan
+	}
+}
+
+// Logs the changed state, then the draw. p_vtx: vertex data (base of vertex 0) or 0; p_idx: indices or 0.
+void TrDraw(const char* p_kind, D3DPRIMITIVETYPE p_type, UINT p_count, const BYTE* p_vtx, UINT p_stride, DWORD p_nVtxData,
+	const void* p_idx, int p_idx32, UINT p_first)
+{
+	char line[1024];
+	char* o;
+	for (int i = 0; i < 256; i++)
+		if (g_rs[i] != g_rsP[i]) {
+			wsprintfA(line, "rs %d %08lx", i, g_rs[i]);
+			TrAdd(line);
+			g_rsP[i] = g_rs[i];
+		}
+	for (int s = 0; s < 4; s++) {
+		for (int i = 0; i < 32; i++)
+			if (g_ts[s][i] != g_tsP[s][i]) {
+				wsprintfA(line, "ts %d %d %08lx", s, i, g_ts[s][i]);
+				TrAdd(line);
+				g_tsP[s][i] = g_ts[s][i];
+			}
+		if (g_tex[s] != g_texP[s]) {
+			wsprintfA(line, "tex %d %s", s, TexId(g_tex[s]));
+			TrAdd(line);
+			g_texP[s] = g_tex[s];
+		}
+	}
+	for (int m = 0; m < 4; m++)
+		if (g_xfSet[m] && !RtlEqualMemory(&g_xf[m], &g_xfP[m], sizeof(D3DMATRIX))) {
+			o = line + wsprintfA(line, "xf %d", m);
+			for (int k = 0; k < 16; k++) {
+				*o++ = ' ';
+				o = FmtF(o, (&g_xf[m]._11)[k], 3);
+			}
+			TrAdd(line);
+			g_xfP[m] = g_xf[m];
+		}
+	if (!RtlEqualMemory(&g_vp, &g_vpP, sizeof(g_vp))) {
+		wsprintfA(line, "vp %lu %lu %lu %lu", g_vp.X, g_vp.Y, g_vp.Width, g_vp.Height);
+		TrAdd(line);
+		g_vpP = g_vp;
+	}
+	DWORD fvf = g_shader;
+	int nv = VertsFor(p_type, p_count);
+	o = line + wsprintfA(line, "draw %s prim %d n %u fvf %08lx verts %d", p_kind, p_type, p_count, fvf, nv);
+	bool isFvf = (fvf & 0xffff0000) == 0 && (fvf & D3DFVF_POSITION_MASK);
+	if (p_vtx && isFvf && p_stride) {
+		int posN = (fvf & D3DFVF_POSITION_MASK) == D3DFVF_XYZRHW ? 4 : 3;
+		int off = posN * 4;
+		if (fvf & D3DFVF_NORMAL)
+			off += 12;
+		if (fvf & D3DFVF_PSIZE)
+			off += 4;
+		int colOff = (fvf & D3DFVF_DIFFUSE) ? off : -1;
+		if (fvf & D3DFVF_DIFFUSE)
+			off += 4;
+		if (fvf & D3DFVF_SPECULAR)
+			off += 4;
+		int uvOff = ((fvf & D3DFVF_TEXCOUNT_MASK) >> D3DFVF_TEXCOUNT_SHIFT) ? off : -1;
+		float x0 = 1e30f, y0 = 1e30f, x1 = -1e30f, y1 = -1e30f;
+		DWORD hp = 2166136261u, hc = hp, hu = hp;
+		char vs[400];
+		char* vo = vs;
+		*vo = 0;
+		int shown = 0;
+		for (int i = 0; i < nv; i++) {
+			UINT vi;
+			if (p_idx)
+				vi = p_idx32 ? ((const DWORD*) p_idx)[p_first + i] : ((const WORD*) p_idx)[p_first + i];
+			else
+				vi = p_first + i;
+			if ((vi + 1) * p_stride > p_nVtxData)
+				continue;
+			const BYTE* v = p_vtx + vi * p_stride;
+			const float* pos = (const float*) v;
+			if (pos[0] < x0) x0 = pos[0];
+			if (pos[0] > x1) x1 = pos[0];
+			if (pos[1] < y0) y0 = pos[1];
+			if (pos[1] > y1) y1 = pos[1];
+			for (int k = 0; k < 3; k++) {
+				int q = (int) (pos[k] * 4.0f + (pos[k] < 0 ? -0.5f : 0.5f));
+				hp = Fnv(hp, (const BYTE*) &q, 4);
+			}
+			if (colOff >= 0)
+				hc = Fnv(hc, v + colOff, 4);
+			if (uvOff >= 0) {
+				const float* uv = (const float*) (v + uvOff);
+				for (int k = 0; k < 2; k++) {
+					int q = (int) (uv[k] * 4096.0f + (uv[k] < 0 ? -0.5f : 0.5f));
+					hu = Fnv(hu, (const BYTE*) &q, 4);
+				}
+			}
+			if (shown < 4) {
+				shown++;
+				*vo++ = ' ';
+				vo = FmtF(vo, pos[0], 1);
+				*vo++ = ',';
+				vo = FmtF(vo, pos[1], 1);
+				*vo++ = ',';
+				vo = FmtF(vo, pos[2], 2);
+				if (colOff >= 0)
+					vo += wsprintfA(vo, "|%08lx", *(const DWORD*) (v + colOff));
+				if (uvOff >= 0) {
+					const float* uv = (const float*) (v + uvOff);
+					*vo++ = '|';
+					vo = FmtF(vo, uv[0], 3);
+					*vo++ = ',';
+					vo = FmtF(vo, uv[1], 3);
+				}
+			}
+		}
+		o += wsprintfA(o, " bbox ");
+		o = FmtF(o, x0, 1);
+		*o++ = ' ';
+		o = FmtF(o, y0, 1);
+		*o++ = ' ';
+		o = FmtF(o, x1, 1);
+		*o++ = ' ';
+		o = FmtF(o, y1, 1);
+		o += wsprintfA(o, " pos %08lx col %08lx uv %08lx v%s", hp, colOff >= 0 ? hc : 0, uvOff >= 0 ? hu : 0, vs);
+	}
+	else
+		o += wsprintfA(o, " (vertices not read)");
+	TrAdd(line);
+}
+
+typedef HRESULT(STDMETHODCALLTYPE* tSetRS8)(IDirect3DDevice8*, D3DRENDERSTATETYPE, DWORD);
+typedef HRESULT(STDMETHODCALLTYPE* tSetTSS8)(IDirect3DDevice8*, DWORD, D3DTEXTURESTAGESTATETYPE, DWORD);
+typedef HRESULT(STDMETHODCALLTYPE* tSetTex8)(IDirect3DDevice8*, DWORD, IDirect3DBaseTexture8*);
+typedef HRESULT(STDMETHODCALLTYPE* tSetXf8)(IDirect3DDevice8*, D3DTRANSFORMSTATETYPE, CONST D3DMATRIX*);
+typedef HRESULT(STDMETHODCALLTYPE* tSetVS8)(IDirect3DDevice8*, DWORD);
+typedef HRESULT(STDMETHODCALLTYPE* tSetSS8)(IDirect3DDevice8*, UINT, IDirect3DVertexBuffer8*, UINT);
+typedef HRESULT(STDMETHODCALLTYPE* tSetIdx8)(IDirect3DDevice8*, IDirect3DIndexBuffer8*, UINT);
+typedef HRESULT(STDMETHODCALLTYPE* tSetVp8)(IDirect3DDevice8*, CONST D3DVIEWPORT8*);
+typedef HRESULT(STDMETHODCALLTYPE* tClear8)(IDirect3DDevice8*, DWORD, CONST D3DRECT*, DWORD, D3DCOLOR, float, DWORD);
+typedef HRESULT(STDMETHODCALLTYPE* tDP8)(IDirect3DDevice8*, D3DPRIMITIVETYPE, UINT, UINT);
+typedef HRESULT(STDMETHODCALLTYPE* tDIP8)(IDirect3DDevice8*, D3DPRIMITIVETYPE, UINT, UINT, UINT, UINT);
+typedef HRESULT(STDMETHODCALLTYPE* tDPUP8)(IDirect3DDevice8*, D3DPRIMITIVETYPE, UINT, CONST void*, UINT);
+typedef HRESULT(STDMETHODCALLTYPE* tDIPUP8)(IDirect3DDevice8*, D3DPRIMITIVETYPE, UINT, UINT, UINT, CONST void*, D3DFORMAT,
+	CONST void*, UINT);
+tSetRS8 g_rSetRS = 0;
+tSetTSS8 g_rSetTSS = 0;
+tSetTex8 g_rSetTex = 0;
+tSetXf8 g_rSetXf = 0;
+tSetVS8 g_rSetVS = 0;
+tSetSS8 g_rSetSS = 0;
+tSetIdx8 g_rSetIdx = 0;
+tSetVp8 g_rSetVp = 0;
+tClear8 g_rClear = 0;
+tDP8 g_rDP = 0;
+tDIP8 g_rDIP = 0;
+tDPUP8 g_rDPUP = 0;
+tDIPUP8 g_rDIPUP = 0;
+
+HRESULT STDMETHODCALLTYPE TapSetRS(IDirect3DDevice8* p_d, D3DRENDERSTATETYPE p_s, DWORD p_v)
+{
+	if ((DWORD) p_s < 256)
+		g_rs[p_s] = p_v;
+	return g_rSetRS(p_d, p_s, p_v);
+}
+
+HRESULT STDMETHODCALLTYPE TapSetTSS(IDirect3DDevice8* p_d, DWORD p_st, D3DTEXTURESTAGESTATETYPE p_t, DWORD p_v)
+{
+	if (p_st < 4 && (DWORD) p_t < 32)
+		g_ts[p_st][p_t] = p_v;
+	return g_rSetTSS(p_d, p_st, p_t, p_v);
+}
+
+HRESULT STDMETHODCALLTYPE TapSetTex(IDirect3DDevice8* p_d, DWORD p_st, IDirect3DBaseTexture8* p_t)
+{
+	if (p_st < 4)
+		g_tex[p_st] = p_t;
+	return g_rSetTex(p_d, p_st, p_t);
+}
+
+HRESULT STDMETHODCALLTYPE TapSetXf(IDirect3DDevice8* p_d, D3DTRANSFORMSTATETYPE p_t, CONST D3DMATRIX* p_m)
+{
+	int m = p_t == D3DTS_WORLD ? 0 : p_t == D3DTS_VIEW ? 1 : p_t == D3DTS_PROJECTION ? 2 : p_t == D3DTS_TEXTURE0 ? 3 : -1;
+	if (m >= 0 && p_m) {
+		g_xf[m] = *p_m;
+		g_xfSet[m] = true;
+	}
+	return g_rSetXf(p_d, p_t, p_m);
+}
+
+HRESULT STDMETHODCALLTYPE TapSetVS(IDirect3DDevice8* p_d, DWORD p_h)
+{
+	g_shader = p_h;
+	return g_rSetVS(p_d, p_h);
+}
+
+HRESULT STDMETHODCALLTYPE TapSetSS(IDirect3DDevice8* p_d, UINT p_n, IDirect3DVertexBuffer8* p_vb, UINT p_stride)
+{
+	if (p_n == 0) {
+		g_vb = p_vb;
+		g_vbStride = p_stride;
+	}
+	return g_rSetSS(p_d, p_n, p_vb, p_stride);
+}
+
+HRESULT STDMETHODCALLTYPE TapSetIdx(IDirect3DDevice8* p_d, IDirect3DIndexBuffer8* p_ib, UINT p_base)
+{
+	g_ib = p_ib;
+	g_ibBase = p_base;
+	return g_rSetIdx(p_d, p_ib, p_base);
+}
+
+HRESULT STDMETHODCALLTYPE TapSetVp(IDirect3DDevice8* p_d, CONST D3DVIEWPORT8* p_vp)
+{
+	if (p_vp)
+		g_vp = *p_vp;
+	return g_rSetVp(p_d, p_vp);
+}
+
+HRESULT STDMETHODCALLTYPE TapClear(IDirect3DDevice8* p_d, DWORD p_n, CONST D3DRECT* p_r, DWORD p_f, D3DCOLOR p_c, float p_z,
+	DWORD p_s)
+{
+	if (g_trOn) {
+		char line[128];
+		char* o = line + wsprintfA(line, "clear %lu %08lx %08lx ", p_n, p_f, p_c);
+		o = FmtF(o, p_z, 3);
+		wsprintfA(o, " %lu", p_s);
+		TrAdd(line);
+	}
+	return g_rClear(p_d, p_n, p_r, p_f, p_c, p_z, p_s);
+}
+
+HRESULT STDMETHODCALLTYPE TapDP(IDirect3DDevice8* p_d, D3DPRIMITIVETYPE p_t, UINT p_start, UINT p_count)
+{
+	g_frameDraws++;
+	if (g_trOn) {
+		BYTE* data = 0;
+		D3DVERTEXBUFFER_DESC d;
+		d.Size = 0;
+		if (g_vb && SUCCEEDED(g_vb->GetDesc(&d)) && FAILED(g_vb->Lock(0, 0, &data, D3DLOCK_READONLY)))
+			data = 0;
+		TrDraw("DP", p_t, p_count, data, g_vbStride, d.Size, 0, 0, p_start);
+		if (data)
+			g_vb->Unlock();
+	}
+	return g_rDP(p_d, p_t, p_start, p_count);
+}
+
+HRESULT STDMETHODCALLTYPE TapDIP(IDirect3DDevice8* p_d, D3DPRIMITIVETYPE p_t, UINT p_min, UINT p_nv, UINT p_start, UINT p_count)
+{
+	g_frameDraws++;
+	if (g_trOn) {
+		BYTE* data = 0;
+		BYTE* idx = 0;
+		D3DVERTEXBUFFER_DESC d;
+		D3DINDEXBUFFER_DESC id;
+		d.Size = 0;
+		if (g_vb && SUCCEEDED(g_vb->GetDesc(&d)) && FAILED(g_vb->Lock(0, 0, &data, D3DLOCK_READONLY)))
+			data = 0;
+		if (g_ib && SUCCEEDED(g_ib->GetDesc(&id)) && FAILED(g_ib->Lock(0, 0, &idx, D3DLOCK_READONLY)))
+			idx = 0;
+		// the base vertex index offsets every index: shift the vertex data pointer instead
+		if (data && idx) {
+			DWORD shift = g_ibBase * g_vbStride;
+			TrDraw("DIP", p_t, p_count, data + shift, g_vbStride, d.Size > shift ? d.Size - shift : 0, idx,
+				id.Format == D3DFMT_INDEX32, p_start);
+		}
+		else
+			TrDraw("DIP", p_t, p_count, 0, 0, 0, 0, 0, 0);
+		if (data)
+			g_vb->Unlock();
+		if (idx)
+			g_ib->Unlock();
+	}
+	return g_rDIP(p_d, p_t, p_min, p_nv, p_start, p_count);
+}
+
+HRESULT STDMETHODCALLTYPE TapDPUP(IDirect3DDevice8* p_d, D3DPRIMITIVETYPE p_t, UINT p_count, CONST void* p_v, UINT p_stride)
+{
+	g_frameDraws++;
+	if (g_trOn)
+		TrDraw("DPUP", p_t, p_count, (const BYTE*) p_v, p_stride, 0xffffffff, 0, 0, 0);
+	return g_rDPUP(p_d, p_t, p_count, p_v, p_stride);
+}
+
+HRESULT STDMETHODCALLTYPE TapDIPUP(IDirect3DDevice8* p_d, D3DPRIMITIVETYPE p_t, UINT p_min, UINT p_nv, UINT p_count,
+	CONST void* p_idx, D3DFORMAT p_fmt, CONST void* p_v, UINT p_stride)
+{
+	g_frameDraws++;
+	if (g_trOn)
+		TrDraw("DIPUP", p_t, p_count, (const BYTE*) p_v, p_stride, (p_min + p_nv) * p_stride, p_idx, p_fmt == D3DFMT_INDEX32, 0);
+	return g_rDIPUP(p_d, p_t, p_min, p_nv, p_count, p_idx, p_fmt, p_v, p_stride);
+}
+
+bool ParseTrace()
+{
+	char buf[1024];
+	if (!GetEnvironmentVariableA("LR2HOOK_TRACE_DIR", g_trDir, sizeof(g_trDir)))
+		return false;
+	for (int pass = 0; pass < 2; pass++) {
+		if (!GetEnvironmentVariableA(pass ? "LR2HOOK_TRACE_FRAMES" : "LR2HOOK_TRACE_AT", buf, sizeof(buf)))
+			continue;
+		for (char* p = buf; *p && g_nTrPts < 64;) {
+			DWORD v = ParseMs(p);
+			g_trPts[g_nTrPts].at = pass ? v / 1000 : v;
+			g_trPts[g_nTrPts].isFrame = pass;
+			g_trPts[g_nTrPts++].taken = 0;
+			while (*p && *p != ',')
+				p++;
+			if (*p == ',')
+				p++;
+		}
+	}
+	if (GetEnvironmentVariableA("LR2HOOK_TRACE_N", buf, sizeof(buf))) {
+		g_trN = ParseMs(buf) / 1000;
+		if (g_trN < 1)
+			g_trN = 1;
+	}
+	g_trBuf = (char*) VirtualAlloc(0, TR_BUF, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+	g_trEnabled = g_trBuf != 0;
+	Log("TRACE %d points x %d frames, dir %s", g_nTrPts, g_trN, g_trDir);
+	return g_trEnabled;
+}
+
+// At each Present: finish a traced frame (write its file), then decide whether the next frame is traced.
+void TraceFrameBoundary()
+{
+	if (!g_trEnabled)
+		return;
+	g_frame++;
+	if (g_trOn) {
+		g_trOn = false;
+		HANDLE f = CreateFileA(g_trPath, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, 0, 0);
+		if (f != INVALID_HANDLE_VALUE) {
+			DWORD wr;
+			WriteFile(f, g_trBuf, g_trLen, &wr, 0);
+			CloseHandle(f);
+		}
+		Log("TRACE %s: %lu bytes", g_trPath, g_trLen);
+	}
+	DWORD now = 0;
+	bool clock = CaptureClock(&now);
+	for (int i = 0; i < g_nTrPts; i++) {
+		sTracePoint* s = &g_trPts[i];
+		if (s->taken >= g_trN || (s->isFrame ? g_frame < s->at + s->taken : !clock || now < s->at))
+			continue;
+		if (s->isFrame)
+			wsprintfA(g_trPath, "%s\\trace-f%06lu-%d.txt", g_trDir, s->at, s->taken);
+		else
+			wsprintfA(g_trPath, "%s\\trace-t%06lu-%d.txt", g_trDir, s->at, s->taken);
+		s->taken++;
+		g_trOn = true;
+		g_trLen = 0;
+		g_nTexIds = 0;
+		char line[128];
+		wsprintfA(line, "frame %lu at %lu ms", g_frame, now);
+		TrAdd(line);
+		for (int k = 0; k < 256; k++)
+			g_rsP[k] = UNSEEN;
+		for (int st = 0; st < 4; st++) {
+			for (int k = 0; k < 32; k++)
+				g_tsP[st][k] = UNSEEN;
+			g_texP[st] = (IDirect3DBaseTexture8*) UNSEEN;
+		}
+		for (int m = 0; m < 4; m++)
+			FillMemory(&g_xfP[m], sizeof(D3DMATRIX), 0xff);
+		FillMemory(&g_vpP, sizeof(g_vpP), 0xff);
+		return;
+	}
+}
+
+void InstallTraceTaps(IDirect3DDevice8* p_dev)
+{
+	g_dev = p_dev;
+	for (int i = 0; i < 256; i++)
+		g_rs[i] = UNSEEN;
+	for (int s = 0; s < 4; s++)
+		for (int i = 0; i < 32; i++)
+			g_ts[s][i] = UNSEEN;
+	PatchVtableSlot(p_dev, 36, (void*) TapClear, (void**) &g_rClear);
+	PatchVtableSlot(p_dev, 37, (void*) TapSetXf, (void**) &g_rSetXf);
+	PatchVtableSlot(p_dev, 40, (void*) TapSetVp, (void**) &g_rSetVp);
+	PatchVtableSlot(p_dev, 50, (void*) TapSetRS, (void**) &g_rSetRS);
+	PatchVtableSlot(p_dev, 61, (void*) TapSetTex, (void**) &g_rSetTex);
+	PatchVtableSlot(p_dev, 63, (void*) TapSetTSS, (void**) &g_rSetTSS);
+	PatchVtableSlot(p_dev, 70, (void*) TapDP, (void**) &g_rDP);
+	PatchVtableSlot(p_dev, 71, (void*) TapDIP, (void**) &g_rDIP);
+	PatchVtableSlot(p_dev, 72, (void*) TapDPUP, (void**) &g_rDPUP);
+	PatchVtableSlot(p_dev, 73, (void*) TapDIPUP, (void**) &g_rDIPUP);
+	PatchVtableSlot(p_dev, 76, (void*) TapSetVS, (void**) &g_rSetVS);
+	PatchVtableSlot(p_dev, 83, (void*) TapSetSS, (void**) &g_rSetSS);
+	PatchVtableSlot(p_dev, 85, (void*) TapSetIdx, (void**) &g_rSetIdx);
+	Log("TRACE device %08x tapped", (DWORD) p_dev);
+}
+
+HRESULT STDMETHODCALLTYPE TapReset8(IDirect3DDevice8* p_this, D3DPRESENT_PARAMETERS* p_pp)
+{
+	if (p_pp && p_pp->MultiSampleType == D3DMULTISAMPLE_NONE)
+		p_pp->Flags |= D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
+	return g_realReset8(p_this, p_pp);
+}
+
+HRESULT STDMETHODCALLTYPE TapCreateDevice8(IDirect3D8* p_this, UINT p_adapter, D3DDEVTYPE p_type, HWND p_wnd,
+	DWORD p_flags, D3DPRESENT_PARAMETERS* p_pp, IDirect3DDevice8** p_dev)
+{
+	if (p_pp && p_pp->MultiSampleType == D3DMULTISAMPLE_NONE)
+		p_pp->Flags |= D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
+	HRESULT hr = g_realCreateDevice8(p_this, p_adapter, p_type, p_wnd, p_flags, p_pp, p_dev);
+	if (SUCCEEDED(hr) && p_dev && *p_dev) { // IDirect3DDevice8 slot 14 = Reset, 15 = Present
+		PatchVtableSlot(*p_dev, 14, (void*) TapReset8, (void**) &g_realReset8);
+		PatchVtableSlot(*p_dev, 15, (void*) TapPresent8, (void**) &g_realPresent8);
+		if (g_trEnabled || g_sceneDraws) // (draw counting for LR2HOOK_SCENE_DRAWS uses the same taps)
+			InstallTraceTaps(*p_dev);
+	}
+	unsigned short fpucw;
+	__asm fnstcw fpucw
+	Log("SHOTS CreateDevice -> %08x, back buffer %ux%u format %d, Present tapped; flags %08x, FPU cw %04x after", hr,
+		p_pp ? p_pp->BackBufferWidth : 0, p_pp ? p_pp->BackBufferHeight : 0, p_pp ? p_pp->BackBufferFormat : 0, p_flags,
+		fpucw);
 	return hr;
 }
 
-void* WINAPI TapDirect3DCreate8(UINT p_version)
+IDirect3D8* WINAPI TapDirect3DCreate8(UINT p_version)
 {
-	typedef void*(WINAPI * tD3DC8)(UINT);
-	tD3DC8 real = (tD3DC8) GetProcAddress(LoadLibraryA("d3d8.dll"), "Direct3DCreate8");
-	void* d3d = real(p_version);
-	if (d3d)
-		PatchVtableSlot(d3d, 15, (void*) TapD3DCreateDevice, (void**) &g_realD3DCreateDevice);
-	Log("SHOTS Direct3DCreate8 tapped");
+	tDirect3DCreate8 real = (tDirect3DCreate8) GetProcAddress(LoadLibraryA("d3d8.dll"), "Direct3DCreate8");
+	IDirect3D8* d3d = real(p_version);
+	if (d3d) // IDirect3D8 slot 15 = CreateDevice
+		PatchVtableSlot(d3d, 15, (void*) TapCreateDevice8, (void**) &g_realCreateDevice8);
 	return d3d;
+}
+
+// (rt3) CreateFileA tap. The game opens its music streams (game data\music\menu.1 ...) read-only but with share
+// mode 0; a second instance started at the same moment then fails to open the menu music and sits on black frames
+// with no draw call for good (seen as "the zero-hook reference never reaches the menu" under parallel launches).
+// Read-only opens get FILE_SHARE_READ (no effect on a single instance; nothing is written). Failures are logged.
+HANDLE WINAPI TapCreateFileA(LPCSTR p_name, DWORD p_access, DWORD p_share, LPSECURITY_ATTRIBUTES p_sa, DWORD p_disp,
+	DWORD p_flags, HANDLE p_template)
+{
+	typedef HANDLE(WINAPI * tCreateFileA)(LPCSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
+	static tCreateFileA real = 0;
+	if (!real)
+		real = (tCreateFileA) GetProcAddress(GetModuleHandleA("kernel32.dll"), "CreateFileA");
+	if (!(p_access & (GENERIC_WRITE | GENERIC_ALL)) && p_disp == OPEN_EXISTING)
+		p_share |= FILE_SHARE_READ;
+	HANDLE h = real(p_name, p_access, p_share, p_sa, p_disp, p_flags, p_template);
+	if (h == INVALID_HANDLE_VALUE) {
+		DWORD err = GetLastError();
+		Log("FILE  CreateFileA(\"%s\", access %08lx, share %lx, disp %lu) failed: error %lu", p_name ? p_name : "", p_access,
+			p_share, p_disp, err);
+		SetLastError(err);
+	}
+	return h;
+}
+
+int InstallShotTaps()
+{
+	PatchIat((char*) 0x400000, "kernel32.dll", "CreateFileA", (void*) TapCreateFileA);
+	PatchIat(g_base, "kernel32.dll", "CreateFileA", (void*) TapCreateFileA);
+	bool shots = ParseShots();
+	bool trace = ParseTrace();
+	if (!shots && !trace)
+		return 0;
+	char buf[16];
+	if (GetEnvironmentVariableA("LR2HOOK_SCENE_DRAWS", buf, sizeof(buf))) {
+		g_sceneDraws = ParseMs(buf) / 1000;
+		Log("SCENE capture times count from the first frame with >= %lu draw calls", g_sceneDraws);
+	}
+	return PatchIat((char*) 0x400000, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8)
+		+ PatchIat(g_base, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8);
 }
 
 // Replaces the game's CRT _amsg_exit (0x51a443): a CRT runtime error R60nn. The original then exits
@@ -890,6 +1739,10 @@ int g_speedMilli = 1000;   // speed x 1000
 DWORD g_fixedStep = 0;     // us per frame, 0 = off
 DWORD g_mainThread = 0;
 LONGLONG g_qpcFreq = 1, g_qpcBase = 0, g_fakeUs = 0;
+DWORD g_readsInFrame = 0;
+DWORD g_clockReads = 0, g_busyReads = 0, g_sleeps = 0, g_sleepMs = 0; // fixed-step diagnostics (CLOCK log lines)
+void RunSyncTimers();
+extern bool g_syncTimersOn;
 DWORD g_msBase = 0;
 
 typedef BOOL(WINAPI* tQPC)(LARGE_INTEGER*);
@@ -905,8 +1758,16 @@ tTimeSetEvent g_realTse = 0;
 LONGLONG ClockUs()
 {
 	if (g_fixedStep) {
-		if (GetCurrentThreadId() == g_mainThread)
-			return ++g_fakeUs; // main thread only: deterministic sequence
+		// main thread only: deterministic sequence. The first 4096 reads of a frame see the frame's time (so
+		// the code may read the clock a different number of times without changing what it computes, rt4);
+		// after that +1 us per read so busy-wait loops end.
+		if (GetCurrentThreadId() == g_mainThread) {
+			g_clockReads++;
+			if (++g_readsInFrame > 4096) {
+				g_busyReads++;
+				return ++g_fakeUs;
+			}
+		}
 		return g_fakeUs;
 	}
 	LARGE_INTEGER q;
@@ -930,7 +1791,11 @@ void WINAPI TapSleep(DWORD p_ms)
 	if (g_fixedStep) {
 		if (GetCurrentThreadId() == g_mainThread) {
 			g_fakeUs += (LONGLONG) p_ms * 1000;
+			g_sleeps++;
+			g_sleepMs += p_ms;
 			p_ms = 0;
+			if (g_syncTimersOn)
+				RunSyncTimers(); // a main-thread wait for the poll (start-up) must see it run
 		}
 	}
 	else if (p_ms != INFINITE && p_ms)
@@ -938,8 +1803,67 @@ void WINAPI TapSleep(DWORD p_ms)
 	g_realSleep(p_ms);
 }
 
+// Fixed step (rt4): multimedia timers (the controller poll, FUN_004b95b0) do not get a thread of their own;
+// their callbacks run on the main thread from the Present tap, once per period of fake time that elapsed.
+// Input is then sampled at the same game frames on every run. LR2HOOK_SYNCTIMERS=0 keeps real timers.
+struct sSyncTimer {
+	LPTIMECALLBACK cb;
+	DWORD user, periodUs, flags;
+	LONGLONG next;
+	bool live;
+};
+sSyncTimer g_syncTimers[8];
+bool g_syncTimersOn = false;
+
+UINT WINAPI TapTimeKillEvent(UINT p_id)
+{
+	if (p_id >= 0x7f000001 && p_id <= 0x7f000008) {
+		g_syncTimers[p_id - 0x7f000001].live = false;
+		return 0;
+	}
+	typedef UINT(WINAPI * tTke)(UINT);
+	static tTke real = 0;
+	if (!real)
+		real = (tTke) GetProcAddress(LoadLibraryA("winmm.dll"), "timeKillEvent");
+	return real(p_id);
+}
+
+void RunSyncTimers()
+{
+	static bool s_in = false; // a callback that sleeps must not re-enter
+	if (s_in)
+		return;
+	s_in = true;
+	for (int i = 0; i < 8; i++) {
+		sSyncTimer* t = &g_syncTimers[i];
+		for (int n = 0; t->live && g_fakeUs >= t->next && n < 16; n++) {
+			t->next += t->periodUs;
+			if (!(t->flags & TIME_PERIODIC))
+				t->live = false;
+			t->cb(0x7f000001 + i, 0, t->user, 0, 0);
+		}
+		if (t->live && g_fakeUs >= t->next) // more than 16 periods behind: drop them
+			t->next = g_fakeUs + t->periodUs;
+	}
+	s_in = false;
+}
+
 UINT WINAPI TapTimeSetEvent(UINT p_delay, UINT p_res, LPTIMECALLBACK p_cb, DWORD p_user, UINT p_flags)
 {
+	if (g_syncTimersOn && !(p_flags & TIME_CALLBACK_EVENT_SET) && !(p_flags & TIME_CALLBACK_EVENT_PULSE)) {
+		for (int i = 0; i < 8; i++)
+			if (!g_syncTimers[i].live) {
+				sSyncTimer* t = &g_syncTimers[i];
+				t->cb = p_cb;
+				t->user = p_user;
+				t->periodUs = (p_delay ? p_delay : 1) * 1000;
+				t->flags = p_flags;
+				t->next = g_fakeUs + t->periodUs;
+				t->live = true;
+				Log("CLOCK timeSetEvent(%u ms, flags %x) runs on the main thread (sync timer %d)", p_delay, p_flags, i);
+				return 0x7f000001 + i;
+			}
+	}
 	if (!g_fixedStep && g_speedMilli > 1000) {
 		p_delay = (UINT) ((LONGLONG) p_delay * 1000 / g_speedMilli);
 		if (p_delay < 1)
@@ -951,8 +1875,17 @@ UINT WINAPI TapTimeSetEvent(UINT p_delay, UINT p_res, LPTIMECALLBACK p_cb, DWORD
 // Called once per presented frame (Present tap).
 void ClockFrame()
 {
-	if (g_fixedStep)
+	if (g_fixedStep) {
 		g_fakeUs += g_fixedStep;
+		g_readsInFrame = 0;
+		static DWORD s_frames = 0;
+		s_frames++;
+		if (s_frames <= 64 || !(s_frames % 250))
+			Log("CLOCK frame %lu fake %lu us, reads %lu (busy %lu), sleeps %lu (%lu ms)", s_frames, (DWORD) g_fakeUs,
+				g_clockReads, g_busyReads, g_sleeps, g_sleepMs);
+		if (g_syncTimersOn)
+			RunSyncTimers();
+	}
 }
 
 // "8" -> 8000, "0.5" -> 500
@@ -984,6 +1917,10 @@ int InstallClock(char* p_game)
 	g_qpcFreq = f.QuadPart ? f.QuadPart : 1;
 	g_qpcBase = q.QuadPart;
 	g_msBase = g_realTgt();
+	if (g_fixedStep) { // rt4: the same absolute clock values on every run (time-seeded state)
+		g_qpcBase = (LONGLONG) 1000 * g_qpcFreq;
+		g_msBase = 1000000;
+	}
 	g_mainThread = GetCurrentThreadId();
 	int n = 0;
 	char* images[2] = {p_game, g_base};
@@ -993,7 +1930,10 @@ int InstallClock(char* p_game)
 		n += PatchIat(images[i], "kernel32.dll", "Sleep", (void*) TapSleep);
 		n += PatchIat(images[i], "winmm.dll", "timeGetTime", (void*) TapTimeGetTime);
 		n += PatchIat(images[i], "winmm.dll", "timeSetEvent", (void*) TapTimeSetEvent);
+		n += PatchIat(images[i], "winmm.dll", "timeKillEvent", (void*) TapTimeKillEvent);
 	}
+	if (g_fixedStep && !(GetEnvironmentVariableA("LR2HOOK_SYNCTIMERS", buf, sizeof(buf)) && buf[0] == '0'))
+		g_syncTimersOn = true;
 	Log("CLOCK speed x%d/1000, fixed step %lu us per frame, %d import slots", g_speedMilli, g_fixedStep, n);
 	return n;
 }
@@ -1014,23 +1954,25 @@ void InstallTaps()
 	n += InstallClock(game);
 	g_t0 = GetTickCount(); // through the clock tap when one is installed: key and shot times are game time
 	ParseKeys();
+	// GetAsyncKeyState always (without a script it passes the real key through, plus the pending-close ESC)
+	n += PatchIat(game, "user32.dll", "GetAsyncKeyState", (void*) TapGetAsyncKeyState);
+	n += PatchIat(g_base, "user32.dll", "GetAsyncKeyState", (void*) TapGetAsyncKeyState);
 	if (g_nKeys) {
-		n += PatchIat(game, "user32.dll", "GetAsyncKeyState", (void*) TapGetAsyncKeyState);
-		n += PatchIat(g_base, "user32.dll", "GetAsyncKeyState", (void*) TapGetAsyncKeyState);
 		n += PatchIat(game, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
 		n += PatchIat(g_base, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
 	}
-	ParseShots();
+	ParseStateTrace(); // rt4 state trace
 	char kc[16];
 	g_activeClock = g_nKeys && GetEnvironmentVariableA("LR2HOOK_KEYCLOCK", kc, sizeof(kc)) && kc[0] == 'a';
 	if (g_activeClock)
 		Log("KEYS  key times are active time (frames, at most 50 ms each)");
 	// the Present tap also drives the fixed-step and the active key clocks
-	if (g_nShots || g_shotEvery || g_fixedStep || g_activeClock) {
+	if (g_fixedStep || g_activeClock || g_traceOut != INVALID_HANDLE_VALUE) { // (screenshots / draw trace: InstallShotTaps)
 		n += PatchIat(game, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8);
 		n += PatchIat(g_base, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8);
 	}
 	n += PatchIat(g_base, "user32.dll", "MessageBoxA", (void*) TapMessageBoxA);
+	n += InstallShotTaps();
 	// AddVectoredExceptionHandler is XP+ and not in the VC6 headers.
 	tAddVeh add = (tAddVeh) GetProcAddress(GetModuleHandleA("kernel32.dll"), "AddVectoredExceptionHandler");
 	if (add)
@@ -1063,6 +2005,54 @@ void InstallFastStart()
 	bool a = WriteJmp(MOVIE_PLAY, (DWORD) TapMovieSkip);
 	bool b = g_moviePlayOurs && WriteJmp(g_moviePlayOurs, (DWORD) TapMovieSkip);
 	Log("lr2hook: fast start: movie player skipped (original %s, ours %s)", a ? "ok" : "FAILED", b ? "ok" : "-");
+}
+
+// --- fake time-stamp counter (rt4). The game clock is cTimer (timer.cpp), which reads RDTSC directly
+// (0x4b2b90 push a start mark, 0x4b2bc0 pop it and return the ticks since, 0x4b2c00 read the counter); only its
+// calibration uses QueryPerformanceCounter. With LR2HOOK_FIXEDSTEP the three are replaced (at the original
+// address and at our copy, our code calls its copies directly) by versions that read the fake clock as a
+// 1 GHz counter, so the game's frame time is exactly the fixed step.
+const DWORD TSC_PUSH = 0x4b2b90, TSC_POP = 0x4b2bc0, TSC_READ = 0x4b2c00;
+const DWORD c_fixedAt[3] = {TSC_PUSH, TSC_POP, TSC_READ};
+DWORD g_tscOurs[3] = {0, 0, 0};
+
+LONGLONG ClockUs();
+
+__int64 FakeTsc()
+{
+	return (__int64) ClockUs() * 1000;
+}
+
+// thiscall without stack arguments == fastcall with `this` in ecx; edx:eax return in both.
+void __fastcall FakeTscPush(char* p_this)
+{
+	int depth = (*(int*) (p_this + 4))++;
+	*(__int64*) (p_this + 8 + depth * 8) = FakeTsc();
+}
+
+__int64 __fastcall FakeTscPop(char* p_this)
+{
+	int depth = --(*(int*) (p_this + 4));
+	return FakeTsc() - *(__int64*) (p_this + 8 + depth * 8);
+}
+
+__int64 __fastcall FakeTscRead(char*)
+{
+	return FakeTsc();
+}
+
+void InstallFakeTsc()
+{
+	if (!g_fixedStep)
+		return;
+	DWORD to[3] = {(DWORD) FakeTscPush, (DWORD) FakeTscPop, (DWORD) FakeTscRead};
+	int n = 0;
+	for (int i = 0; i < 3; i++) {
+		n += WriteJmp(c_fixedAt[i], to[i]);
+		if (g_tscOurs[i])
+			n += WriteJmp(g_tscOurs[i], to[i]);
+	}
+	Log("CLOCK cTimer RDTSC reads replaced by the fixed-step clock (%d entry points)", n);
 }
 
 struct sCounts {
@@ -1194,6 +2184,9 @@ void Apply()
 			ParseHex(a3, &v3);
 			ParseHex(a4, &v4);
 			DWORD orig = v1, ours = (DWORD) g_base + v2;
+			for (int ti = 0; ti < 3; ti++) // rt4 fixed step: our copies of the replaced functions
+				if (orig == c_fixedAt[ti])
+					g_tscOurs[ti] = ours;
 			if (orig == MOVIE_PLAY)
 				g_moviePlayOurs = ours;
 			// F <orig> <our rva> <hookable 1/0> <our size> <unit> <name>
@@ -1245,6 +2238,7 @@ void Apply()
 	if (*(BYTE*) 0x51a443 == 0x83 && WriteJmp(0x51a443, (DWORD) TapAmsgExit)) // `cmp dword [..], 1`
 		Log("lr2hook: _amsg_exit tap at 0051a443");
 	InstallFastStart();
+	InstallFakeTsc();
 	g_rt->stage = 2;
 	Log("lr2hook: %d game functions hooked, %d dll bodies sent back to the original, %d crt bodies unified, "
 		"%d references to globals/vtables redirected, %d skipped (under 5 bytes), %d failed",

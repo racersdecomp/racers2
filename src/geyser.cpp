@@ -37,9 +37,6 @@ cObject* cGeyserFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 // FUNCTION: LEGORACERS2 0x477550
 cGeyser::cGeyser() : m_maxAge(4.0f)
 {
-	for (int i = 0; i < 4; i++) {
-		m_tex[i].m_unk0x00 = 0;
-	}
 }
 
 // FUNCTION: LEGORACERS2 0x4775a0
@@ -316,19 +313,19 @@ void cGeyser::VTable0x08()
 // FUNCTION: LEGORACERS2 0x477f50
 void cGeyser::VTable0x0c(int p_a)
 {
-	bool first = false;
+	int first = 0;
 
 	if (m_part[0] != 0) {
 		FUN_inline_EffectView()->VTable0x124(5);
 		for (int i = 0; i < 0x80; i++) {
 			sUnk0x67a318Node* node = m_part[i];
 			if (node != 0 && ((sGeyserParticle*) node)->m_life > 0.0f) {
-				if (first) {
-					FUN_inline_EffectView()->VTable0x148(node);
+				if (!first) {
+					FUN_inline_EffectView()->VTable0x14c(node);
+					first = 1;
 				}
 				else {
-					FUN_inline_EffectView()->VTable0x14c(node);
-					first = true;
+					FUN_inline_EffectView()->VTable0x148(node);
 				}
 			}
 		}
@@ -392,8 +389,7 @@ void cUnk0x477fd0::FUN_004780b0(const sVec3* p_pos, const int* p_color, float p_
 {
 	cGeyser* geyser;
 
-	m_count++;
-	geyser = m_geyser[m_count - 1];
+	geyser = m_geyser[m_count++];
 	if (m_count == 8) {
 		FUN_004ab2a0("Trying to allocate Too many Geysers\r\n");
 	}

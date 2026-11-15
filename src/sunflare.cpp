@@ -83,10 +83,7 @@ cObjectFactory* g_unk0x547248 = &g_sunFlareFactory;
 cSunFlare::cSunFlare(sObjectDesc* p_desc) : cObject(0xd, p_desc, 0)
 {
 	const sQuat* q = (const sQuat*) &p_desc->m_placement;
-	m_rot.m_x = q->m_x;
-	m_rot.m_y = q->m_y;
-	m_rot.m_z = q->m_z;
-	m_rot.m_w = q->m_w;
+	m_rot = *q;
 }
 
 // FUNCTION: LEGORACERS2 0x46ec10
@@ -164,7 +161,7 @@ int cSunFlare::VTable0x18(float p_time)
 	float step = (1.0f / (150.0f / g_unk0x579114)) * m_maxFade;
 
 	if (m_visible == 0) {
-		if (0.0f < m_fade) {
+		if (m_fade > 0.0f) {
 			m_fade = m_fade - step;
 		}
 		if (m_fade < 0.0f) {
@@ -176,7 +173,7 @@ int cSunFlare::VTable0x18(float p_time)
 		if (m_fade < m_maxFade) {
 			m_fade = step + m_fade;
 		}
-		if (m_maxFade < m_fade) {
+		if (m_fade > m_maxFade) {
 			m_fade = m_maxFade;
 		}
 	}

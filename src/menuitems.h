@@ -274,6 +274,7 @@ public:
 class cMenuChoice : public cMenuItem {
 public:
 	cMenuChoice() : cMenuItem(-1), m_count(0), m_selected(0), m_text(0) {} // inline in the front-end (0x41c890)
+	~cMenuChoice() {}
 	void FUN_0041bbc0(int p_index);                      // show an entry
 	void FUN_0041bc20(int p_id, const sVec2* p_pos, int* p_labels, int p_count, int p_selected,
 		int* p_numbers, int p_noCentre, float p_scale, float p_width, int p_wrap);

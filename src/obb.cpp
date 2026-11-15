@@ -39,42 +39,36 @@ cUnk0x505300::cUnk0x505300()
 void cUnk0x505300::FUN_00505370(float* p_dir, float* p_out)
 {
 	float* f = (float*) this;
-	float a = *p_dir * f[3] + f[4] * p_dir[1] + f[5] * p_dir[2];
-	float b = *p_dir * f[6] + f[7] * p_dir[1] + f[8] * p_dir[2];
-	float c = *p_dir * f[9] + f[10] * p_dir[1] + f[11] * p_dir[2];
+	float a = *p_dir * f[3] + (f[5] * p_dir[2] + f[4] * p_dir[1]);
+	float b = *p_dir * f[6] + (f[8] * p_dir[2] + f[7] * p_dir[1]);
+	float c = *p_dir * f[9] + (f[11] * p_dir[2] + f[10] * p_dir[1]);
 
-	if (-0.05f <= a) {
-		if (a <= 0.05f) {
-			a = 0.0f;
-		}
-		else {
-			a = -f[12];
-		}
-	}
-	else {
+	if (a < -0.05f) {
 		a = f[12];
 	}
-	if (-0.05f <= b) {
-		if (b <= 0.05f) {
-			b = 0.0f;
-		}
-		else {
-			b = -f[13];
-		}
+	else if (a > 0.05f) {
+		a = -f[12];
 	}
 	else {
+		a = 0.0f;
+	}
+	if (b < -0.05f) {
 		b = f[13];
 	}
-	if (-0.05f <= c) {
-		if (c <= 0.05f) {
-			c = 0.0f;
-		}
-		else {
-			c = -f[14];
-		}
+	else if (b > 0.05f) {
+		b = -f[13];
 	}
 	else {
+		b = 0.0f;
+	}
+	if (c < -0.05f) {
 		c = f[14];
+	}
+	else if (c > 0.05f) {
+		c = -f[14];
+	}
+	else {
+		c = 0.0f;
 	}
 
 	p_out[0] = f[0];
@@ -95,42 +89,36 @@ void cUnk0x505300::FUN_00505370(float* p_dir, float* p_out)
 void cUnk0x505300::FUN_005054d0(float* p_dir, float* p_out)
 {
 	float* f = (float*) this;
-	float a = *p_dir * f[3] + f[4] * p_dir[1] + f[5] * p_dir[2];
-	float b = *p_dir * f[6] + f[7] * p_dir[1] + f[8] * p_dir[2];
-	float c = *p_dir * f[9] + f[10] * p_dir[1] + f[11] * p_dir[2];
+	float a = *p_dir * f[3] + (f[5] * p_dir[2] + f[4] * p_dir[1]);
+	float b = *p_dir * f[6] + (f[8] * p_dir[2] + f[7] * p_dir[1]);
+	float c = *p_dir * f[9] + (f[11] * p_dir[2] + f[10] * p_dir[1]);
 
-	if (-0.05f <= a) {
-		if (a <= 0.05f) {
-			a = 0.0f;
-		}
-		else {
-			a = f[12];
-		}
-	}
-	else {
+	if (a < -0.05f) {
 		a = -f[12];
 	}
-	if (-0.05f <= b) {
-		if (b <= 0.05f) {
-			b = 0.0f;
-		}
-		else {
-			b = f[13];
-		}
+	else if (a > 0.05f) {
+		a = f[12];
 	}
 	else {
+		a = 0.0f;
+	}
+	if (b < -0.05f) {
 		b = -f[13];
 	}
-	if (-0.05f <= c) {
-		if (c <= 0.05f) {
-			c = 0.0f;
-		}
-		else {
-			c = f[14];
-		}
+	else if (b > 0.05f) {
+		b = f[13];
 	}
 	else {
+		b = 0.0f;
+	}
+	if (c < -0.05f) {
 		c = -f[14];
+	}
+	else if (c > 0.05f) {
+		c = f[14];
+	}
+	else {
+		c = 0.0f;
 	}
 
 	p_out[0] = f[0];
@@ -658,9 +646,7 @@ void sUnk0x5069e0Obj::FUN_005069e0(sUnk0x4faea0Arg* p_out)
 {
 	float* f = (float*) this;
 	float* o = (float*) p_out;
-	o[0] = f[0];
-	o[1] = f[1];
-	o[2] = f[2];
+	*(sVec3*) o = *(sVec3*) f;
 	o[3] = sqrtf(f[14] * f[14] + f[13] * f[13] + f[12] * f[12]);
 }
 
@@ -842,13 +828,13 @@ void FUN_00507120(sVec3* p_dst, sVec3 p_v)
 // FUNCTION: LEGORACERS2 0x507170
 void FUN_00507170(sVec3* p_dst, sVec3 p_v)
 {
-	if (p_dst->m_x < p_v.m_x) {
+	if (p_v.m_x > p_dst->m_x) {
 		p_dst->m_x = p_v.m_x;
 	}
-	if (p_dst->m_y < p_v.m_y) {
+	if (p_v.m_y > p_dst->m_y) {
 		p_dst->m_y = p_v.m_y;
 	}
-	if (p_dst->m_z < p_v.m_z) {
+	if (p_v.m_z > p_dst->m_z) {
 		p_dst->m_z = p_v.m_z;
 	}
 }

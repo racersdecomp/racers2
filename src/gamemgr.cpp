@@ -30,7 +30,7 @@
 #include "gamenet.h"
 #include "aitrack.h"
 #include "minifig.h"
-#include "materialfx.h" // FUN_0045f610 / FUN_0045f6c0 (free functions)
+#include "materialfx.h"
 #include "unk5331f0.h" // (also stubs_g6.h: FUN_0045ba20)
 inline void cGmObj0xb8::FUN_00494a50() { ((cNetSession*) this)->FUN_00494a50(); }
 
@@ -1029,7 +1029,8 @@ void cGameManager::FUN_004095e0()
 	sGmHudDesc hudDesc(sObjectDescHeader(2, sName24("HUD Manager"), sName24(g_unk0x553888)), 2);
 	m_unk0x88 = new cHudManager((sObjectDesc*) &hudDesc);
 	m_unk0x88->FUN_004a2f10();
-	m_unk0x88->m_flags |= 0x400000;
+	unsigned int* hudFlags = &m_unk0x88->m_flags;
+	*hudFlags |= 0x400000;
 	m_unk0xd4->FUN_00502a10(0.9f);
 	m_unk0xd4->FUN_004339e0(0);
 	GmPlayerInt(0, 0x5c) = 0;
@@ -1049,7 +1050,8 @@ void cGameManager::FUN_004095e0()
 	mode->m_unk0x5c = g_gmData->m_unk0x28[0];
 	m_unk0xd4->FUN_00502a10(0.99f);
 	m_unk0xd4->FUN_004339e0(0);
-	m_unk0xa4->m_unk0x80->FUN_00475b80((int) m_unk0x8c->FUN_00411760());
+	cUnk0x475a50* effects = m_unk0xa4->m_unk0x80;
+	effects->FUN_00475b80((int) m_unk0x8c->FUN_00411760());
 	m_unk0xd4->FUN_00502a10(1.0f);
 	m_unk0xd4->FUN_004339e0(0);
 	g_unk0x5544cc->FUN_004339a0();
@@ -1345,10 +1347,10 @@ void cGameManager::FUN_0040a000(sControllerConfig* p_config, int p_mode, int p_i
 	p_config->m_unk0x64[5][1] = 1;
 	p_config->m_unk0x64[7][1] = 1;
 	p_config->m_unk0x64[8][1] = 1;
-	p_config->m_unk0x64[8][0] = 1;
 	p_config->m_unk0x64[0][1] = 0;
 	p_config->m_unk0x64[1][1] = 3;
 	p_config->m_unk0x64[2][1] = 4;
+	p_config->m_unk0x64[8][0] = 1;
 	p_config->m_unk0x64[3][1] = 6;
 	p_config->m_unk0x64[4][1] = 7;
 	p_config->m_unk0x64[6][1] = 2;
@@ -1543,7 +1545,7 @@ int cGameManager::FUN_0040a600(char** p_path, int p_cd)
 }
 
 // FUNCTION: LEGORACERS2 0x40a6d0
-int FUN_0040a6d0()
+int cGameManager::FUN_0040a6d0()
 {
 	char* base;
 	int ok = 0;

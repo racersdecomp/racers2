@@ -75,7 +75,7 @@ done:
 	float bz = 1.0f;
 	float cx = 2.0f;
 	float cz = 2.0f;
-	float bx = g_unk0x52f2d0;
+	float bx = 1.0f;
 	if (g_unk0x53e3c0->m_unk0x48) {
 		sVec3 extent;
 		sUnk0x4faef0Owner* bounds = (sUnk0x4faef0Owner*) g_unk0x53e3c0->m_unk0x48;
@@ -109,7 +109,7 @@ done:
 	float lenAB = sqrtf((ax - bx) * (ax - bx) + dz * dz + 0.0f);
 	float dx = cx - ax;
 	float dy = cz - az;
-	float inv = g_unk0x52f2d0 / (dx * dx + dy * dy);
+	float inv = 1.0f / (dx * dx + dy * dy);
 	m_unk0x3d4 = (dx * lenBC - dy * lenAB) * inv;
 	m_unk0x3d8 = (dy * lenBC + dx * lenAB) * inv;
 	float ratio = lenAB / lenBC;

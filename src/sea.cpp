@@ -188,12 +188,13 @@ int cSea::VTable0x18(float p_time)
 {
 	float phase = g_unk0x579128 * 0.02f + m_unk0x22c;
 	m_unk0x22c = phase;
-	if (g_pi + g_pi < phase) {
+	if (phase > g_pi + g_pi) {
 		m_unk0x22c = phase - (g_pi + g_pi);
 	}
 
 	m_unk0x230 = (float) sin(m_unk0x22c) * m_desc.m_depth;
-	m_unk0x238 = (float) sin(m_unk0x22c) * g_unk0x537300;
+	phase = m_unk0x22c; // match-only: the original reloads the phase and takes sin() again
+	m_unk0x238 = (float) sin(phase) * g_unk0x537300;
 	m_unk0x23c = (float) sin(m_unk0x22c + 1.0f) * 0.15f;
 	return 0;
 }
@@ -260,15 +261,11 @@ void cSea::FUN_004fe600()
 	if (m_unk0x21c > 0) {
 		m_unk0x1c4->VTable0x08(1, 0);
 		m_unk0x1c0->VTable0x08(1);
-		m_unk0x1bc->m_unk0x02 = (short) m_unk0x214;
-		m_unk0x1bc->m_unk0x00 = (short) m_unk0x21c - 3;
+		m_unk0x1bc->m_unk0x02 = m_unk0x214;
+		m_unk0x1bc->m_unk0x00 = m_unk0x21c - 3;
 		sMatrix33* matrix = m_unk0x248->cObject::m_unk0x54->VTable0x18();
-		cSeaRenderer* renderer = (cSeaRenderer*) g_unk0x549dfc;
-		cUnk0x54* body = m_unk0x248;
-		sVec3* pos = body->VTable0x14();
-		renderer->VTable0x30(matrix, pos);
-		renderer = (cSeaRenderer*) g_unk0x549dfc;
-		renderer->VTable0x4c(m_unk0x1bc);
+		((cSeaRenderer*) g_unk0x549dfc)->VTable0x30(matrix, ((cUnk0x54&) *m_unk0x248).VTable0x14());
+		((cSeaRenderer*) g_unk0x549dfc)->VTable0x4c(m_unk0x1bc);
 		m_unk0x1c0->VTable0x04(0, 0, 1, 0);
 		m_unk0x1c4->VTable0x04(0, 0, 1);
 	}
@@ -781,11 +778,11 @@ cObject* cSeaFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 // FUNCTION: LEGORACERS2 0x4ff8b0
 int cSeaFactory::VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
 {
-	if (p_c >= 2) {
-		return 0;
+	if (p_c < 2) {
+		sObjectDesc* desc = (sObjectDesc*) p_buffer;
+		desc->m_parentName = ((sSeaDesc*) desc)->m_terrainName;
+		return 1;
 	}
 
-	sObjectDesc* desc = (sObjectDesc*) p_buffer;
-	desc->m_parentName = ((sSeaDesc*) desc)->m_terrainName;
-	return 1;
+	return 0;
 }

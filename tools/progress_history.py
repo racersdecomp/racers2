@@ -93,6 +93,12 @@ def main():
     head = PUSHES[-1]
     exact = head[1]
     eq = {}
+    exact_now = set()
+    rc = os.path.join(SHARED, 'notes', 'reccmp.json')
+    if os.path.exists(rc):
+        for e in json.load(open(rc))['data']:
+            if e.get('matching') == 1.0 and not e.get('stub'):
+                exact_now.add(int(e['address'], 16))
     for name in ('equiv_full3.json', 'equiv_full2.json'):
         p = os.path.join(SHARED, 'notes', name)
         if os.path.exists(p):
@@ -104,7 +110,7 @@ def main():
                 a = r.get('address', r.get('addr'))
                 a = int(a, 16) if isinstance(a, str) else a
                 v = str(r.get('verdict', r.get('status', ''))).upper()
-                if a in fns:
+                if a in fns and a not in exact_now:   # a function that matches byte-for-byte today counts once, as exact
                     eq[a] = v
             break
     count = lambda pred: sum(1 for v in eq.values() if pred(v))

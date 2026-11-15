@@ -232,8 +232,8 @@ int cGoldenBrick::VTable0x18(float p_time)
 
 			sUnk0x67a318Node* node = *slot;
 			if (node) {
-				float phi = FUN_004b99b0()->m_float1.FUN_0043bcb0() * (g_pi * 2.0f);
-				float theta = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * (g_pi * 2.0f);
+				float phi = FUN_004b99b0()->m_float1.FUN_0043bcb0() * (3.1415927f * 2.0f);
+				float theta = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * (3.1415927f * 2.0f);
 				float sinTheta = (float) sin(theta);
 
 				sVec3 offset;
@@ -354,19 +354,17 @@ void cGoldenBrick::VTable0x34(int p_a)
 	sUnk0x67a318Node** p = m_nodes;
 	int i = 0;
 	for (; i < m_count; i++, p++) {
-		sUnk0x67a318Node* node = *p;
-		if (node) {
-			FUN_inline_EffectView()->FUN_inline_SetSprite(node->m_unk0x20.m_unk0x00, node->m_unk0x48, node->m_unk0x38, node->m_unk0x34);
+		if (*p) {
+			FUN_inline_EffectView()->FUN_inline_SetSprite((*p)->m_unk0x20.m_unk0x00, (*p)->m_unk0x48, (*p)->m_unk0x38, (*p)->m_unk0x34);
 			break;
 		}
 	}
 
 	for (; i < m_count; i++, p++) {
-		sUnk0x67a318Node* node = *p;
-		if (node) {
-			int age = node->m_unk0x4c;
+		if (*p) {
+			int age = (*p)->m_unk0x4c;
 			if (age > 0) {
-				sColorBGRA color = *(sColorBGRA*) &node->m_unk0x0c;
+				sColorBGRA color = *(sColorBGRA*) &(*p)->m_unk0x0c;
 				float* table = FUN_inline_SineTable();
 				unsigned int alpha = FUN_inline_ClampByte(FUN_inline_FloatToInt(table[(age >> 16) & 0xff] * 255.0f));
 				color.FUN_inline_Scale(alpha);

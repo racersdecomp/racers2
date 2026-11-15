@@ -286,7 +286,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 		if (m_unk0x60 == 0) {
 			m_time = 0;
 			m_unk0x78 = FUN_0040ea20();
-			m_unk0x70 = (sUnk0x554474Sub0x70*) FUN_0042a7e0();
+			m_unk0x70 = (sUnk0x554474Sub0x70*) g_unk0x554470->FUN_0042a7e0();
 		}
 		else {
 			g_unk0x554470->FUN_00427d90(0x29);
@@ -518,15 +518,15 @@ void sGmTextList::FUN_0040c460()
 // FUNCTION: LEGORACERS2 0x40e360
 void sGmTextSlot::FUN_0040e360(int p_id, const sOverlayTextDesc* p_desc, float p_delta, int p_flag)
 {
-	sVec2 pos(p_desc->m_x, p_desc->m_y);
+	float width;
+	sVec2 pos = *(const sVec2*) &p_desc->m_x;
 	float y;
 	if (p_flag == 0) {
-		cOverlayText* prev = ((sGmTextSlot*) this)[-1].m_text;
-		if (prev == 0) {
+		if (((sGmTextSlot*) this)[-1].m_text == 0) {
 			y = 0.0f;
 		}
 		else {
-			y = prev->FUN_004b3ec0() + prev->m_desc.m_y;
+			y = ((sGmTextSlot*) this)[-1].m_text->FUN_004b3ec0() + ((sGmTextSlot*) this)[-1].m_text->m_desc.m_y;
 		}
 	}
 	else {
@@ -535,9 +535,11 @@ void sGmTextSlot::FUN_0040e360(int p_id, const sOverlayTextDesc* p_desc, float p
 
 	pos.m_y = y + p_delta;
 	m_text = g_overlayManager.FUN_004b3470(p_desc, p_id);
-	if (m_text != 0 && 0.9f < m_text->m_width) {
-		float width = m_text->m_width;
-		m_text->FUN_004b3e50((m_text->FUN_004b3ea0() / width) * 0.9f);
+	if (m_text != 0) {
+		width = m_text->m_width;
+		if (width > 0.9f) {
+			m_text->FUN_004b3e50((m_text->FUN_004b3ea0() / width) * 0.9f);
+		}
 	}
 
 	m_text->FUN_004b3b10(p_id, 9, 0);
@@ -560,9 +562,11 @@ float sGmTextSlot::FUN_0040e430()
 // FUNCTION: LEGORACERS2 0x40e450
 void sGmTextSlot::FUN_0040e450()
 {
-	if (m_text != 0 && 0.9f < m_text->m_width) {
+	if (m_text != 0) {
 		float width = m_text->m_width;
-		m_text->FUN_004b3e50((m_text->FUN_004b3ea0() / width) * 0.9f);
+		if (width > 0.9f) {
+			m_text->FUN_004b3e50((m_text->FUN_004b3ea0() / width) * 0.9f);
+		}
 	}
 }
 
@@ -659,7 +663,7 @@ void sUnk0x554474::FUN_0040e640()
 			for (i = 0; i < count; i++) {
 				sRaceCarState* state = FUN_inline_RaceState(i);
 				float progress = (float) state->m_lap + state->m_unk0x34;
-				if (high < progress) {
+				if (progress > high) {
 					high = progress;
 				}
 
@@ -669,22 +673,20 @@ void sUnk0x554474::FUN_0040e640()
 			}
 		}
 
-		float middle = (low + high) * 0.5f;
+		high = (low + high) * 0.5f;
 		if (0 < count) {
 			for (i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
 				cAIObject* racer = FUN_inline_Racer(i);
 				sRaceCarState* state = (sRaceCarState*) racer->m_unk0x120;
-				float diff = middle - ((float) state->m_lap + state->m_unk0x34);
-				if (g_k0x52f7a4 <= diff) {
-					if (0.25f < diff) {
-						diff = 0.25f;
-					}
-				}
-				else {
+				float diff = high - ((float) state->m_lap + state->m_unk0x34);
+				if (diff < g_k0x52f7a4) {
 					diff = g_k0x52f7a4;
 				}
+				else if (diff > 0.25f) {
+					diff = 0.25f;
+				}
 
-				*(float*) ((char*) racer + 0x128) = diff * 0.8f + g_k0x52f7a0;
+				*(float*) ((char*) racer + 0x128) = diff * 0.8f + 1.1f;
 			}
 		}
 	}
@@ -763,24 +765,22 @@ void sUnk0x554474::FUN_0040e870(int p_a, int p_b, int p_c)
 // FUNCTION: LEGORACERS2 0x40e8e0
 void sUnk0x554474::FUN_0040e8e0(int p_a)
 {
-	int state = m_state;
+	int eight = m_state == 8;
 	FUN_0040e730(1);
-	if (g_unk0x53e3c0->m_unk0x08 != 6) {
+	if (g_unk0x53e3c0->m_unk0x08 == 6) {
+		if (eight && p_a != 0) {
+			g_unk0x554450 = 2;
+			g_unk0x554454 = 0;
+			return;
+		}
+		g_unk0x53e3c0->m_unk0x08 = 7;
 		g_unk0x554450 = 2;
 		g_unk0x554454 = 0;
+		g_unk0x554458 = g_unk0x53e3c0->m_unk0x0c;
 		return;
 	}
-
-	if (state == 8 && p_a != 0) {
-		g_unk0x554450 = 2;
-		g_unk0x554454 = 0;
-		return;
-	}
-
-	g_unk0x53e3c0->m_unk0x08 = 7;
 	g_unk0x554450 = 2;
 	g_unk0x554454 = 0;
-	g_unk0x554458 = g_unk0x53e3c0->m_unk0x0c;
 }
 
 // FUNCTION: LEGORACERS2 0x40e970
@@ -816,13 +816,14 @@ cCutscene* sUnk0x554474::FUN_0040e9c0(int p_won)
 int sUnk0x554474::FUN_0040ea20()
 {
 	sGameState* gs = g_unk0x53e3c0;
+	cSaveGame* save = g_unk0x554484;
 	if (gs->m_unk0x04 != 0) {
 		if (gs->m_unk0x0c == 0) {
-			return g_unk0x554484->m_unlocks.FUN_00410d70(0, gs->m_unk0x10) == 0;
+			return save->m_unlocks.FUN_00410d70(0, gs->m_unk0x10) == 0;
 		}
 
 		if (gs->m_unk0x10 == 5) {
-			if (g_unk0x554484->FUN_00411c80(gs->m_unk0x0c) != 0 && g_unk0x53e3c0->m_unk0x0c != 4) {
+			if (save->FUN_00411c80(gs->m_unk0x0c) != 0 && g_unk0x53e3c0->m_unk0x0c != 4) {
 				return 0;
 			}
 		}
@@ -830,6 +831,16 @@ int sUnk0x554474::FUN_0040ea20()
 
 	return 1;
 }
+
+// An sVec3 temporary built in an argument list (the original passes &sVec3(0, 0, 0)).
+struct sVec3Temp : public sVec3 {
+	sVec3Temp(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
 
 // FUNCTION: LEGORACERS2 0x40ea80
 void sUnk0x554474::FUN_0040ea80()
@@ -839,11 +850,7 @@ void sUnk0x554474::FUN_0040ea80()
 		cAIObject* racer = FUN_inline_Racer(i);
 		racer->VTable0x64();
 		racer->FUN_004496a0(1);
-		sVec3 zero;
-		zero.m_x = 0;
-		zero.m_y = 0;
-		zero.m_z = 0;
-		racer->VTable0x5c(&zero, 1);
+		racer->VTable0x5c(&sVec3Temp(0, 0, 0), 1);
 	}
 }
 

@@ -77,18 +77,19 @@ int cUnk0x4fa5e0::FUN_004fa790(int p_base)
 		return p_base;
 	}
 
-	m_unk0x00 = (cUnk0x4f50e0*) p_base;
-	p_base += m_unk0x08 * 0x30;
-	m_unk0x04 = (int*) p_base;
-	p_base += m_unk0x08 * 4;
-	m_unk0x0c = (cUnk0x4d7bc0**) p_base;
-	p_base += m_unk0x10 * 4;
+	int base = p_base;
+	m_unk0x00 = (cUnk0x4f50e0*) base;
+	base += m_unk0x08 * 0x30;
+	m_unk0x04 = (int*) base;
+	base += m_unk0x08 * 4;
+	m_unk0x0c = (cUnk0x4d7bc0**) base;
+	base += m_unk0x10 * 4;
 	for (int i = 0; i < m_unk0x10; i++) {
-		m_unk0x0c[i] = (cUnk0x4d7bc0*) p_base;
-		p_base = m_unk0x0c[i]->FUN_004fa8f0(p_base);
+		m_unk0x0c[i] = (cUnk0x4d7bc0*) base;
+		base = m_unk0x0c[i]->FUN_004fa8f0(base);
 	}
 
-	return p_base;
+	return base;
 }
 
 // FUNCTION: LEGORACERS2 0x4fa7f0
@@ -99,10 +100,12 @@ cUnk0x4d7eb0** cUnk0x4fa5e0::FUN_004fa7f0(cUnk0x4d7eb0* p_owner, int* p_count)
 		return 0;
 	}
 
-	*p_count = m_unk0x08;
-	cUnk0x4d7eb0** objects = (cUnk0x4d7eb0**) operator new(m_unk0x08 * 4);
+	int count = m_unk0x08;
+	*p_count = count;
+	cUnk0x4d7eb0** objects = (cUnk0x4d7eb0**) operator new(count * 4);
 	for (int i = 0; i < m_unk0x08; i++) {
-		cUnk0x4d7eb0* object = (cUnk0x4d7eb0*) FUN_004b9810((int) m_unk0x0c[m_unk0x04[i]], p_owner->m_owner);
+		int index = m_unk0x04[i];
+		cUnk0x4d7eb0* object = (cUnk0x4d7eb0*) FUN_004b9810((int) m_unk0x0c[index], p_owner->m_owner);
 		objects[i] = object;
 		object->m_parent = p_owner;
 		((sUnk0x88Bits*) &object->m_unk0x88)->m_index = i;

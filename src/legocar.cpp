@@ -656,7 +656,7 @@ int cLegoCar::VTable0x18(float p_time)
 	signed char steer = (signed char) (input >> 16);
 	unsigned char bits = (unsigned char) (input >> 8);
 	float oldSteer = m_unk0x190;
-	m_unk0x190 = (s * 0.3f + 0.5f) * m_unk0x198 * (float) (int) steer * 0.007874016f;
+	m_unk0x190 = (((s * 0.3f + 0.5f) * m_unk0x198) * (float) (int) steer) * 0.007874016f;
 	if ((FUN_inline_At<int>(m_unk0x1bc, 0xd8) & 1) == 1) {
 		m_unk0x190 = 0.0f;
 	}
@@ -665,7 +665,7 @@ int cLegoCar::VTable0x18(float p_time)
 		m_unk0x18c = 0.0f;
 	}
 	else {
-		float limit = s * 10000.0f + 10000.0f;
+		float limit = (s * 10000.0f) + 10000.0f;
 		m_unk0x1a0 = limit;
 		float f1 = FUN_inline_At<float>(m_unk0x1bc, 0x194);
 		float f3 = (float) ((bits >> 2) & 1) * 0.1f + (float) (bits & 1) * -0.1f;
@@ -675,10 +675,10 @@ int cLegoCar::VTable0x18(float p_time)
 		}
 		else {
 			m_unk0x214 |= 4;
-			f12 = f1 + f1 + f12;
+			f12 = (f1 + f1) + f12;
 		}
-		float f13 = f12 * (FUN_inline_At<float>(this, 0x1f4) + 1.0f) * limit;
-		float w = f12 * m_unk0x1a4 * f3 * f13;
+		float f13 = f12 * ((FUN_inline_At<float>(this, 0x1f4) + 1.0f) * limit);
+		float w = ((f12 * m_unk0x1a4) * f3) * f13;
 		if ((m_unk0x18c > 0.0f && w < 0.0f) || (m_unk0x18c < 0.0f && w > 0.0f)) {
 			m_unk0x18c = 0.0f;
 		}
@@ -810,11 +810,9 @@ int cLegoCar::VTable0x24()
 		force->m_y = g * velocity->m_y;
 		force->m_z = g * velocity->m_z;
 		float f4 = g_unk0x5790cc * FUN_inline_At<float>(this, 0x178);
-		float f5 = f4 * k;
-		force->m_x = f5 * sum.m_x + force->m_x;
-		force->m_y = sum.m_y * f5 + force->m_y;
-		force->m_z = f5 * sum.m_z + force->m_z;
-		force->m_y = (1.0f - k) * f4 + force->m_y;
+		sum *= f4 * k;
+		*force += sum;
+		FUN_inline_At<float>(this, 0x158) = (1.0f - k) * f4 + FUN_inline_At<float>(this, 0x158);
 		return 0;
 	}
 	if (g_unk0x554450 == 6 && FUN_inline_At<int>(params, 0x58) == 0) {
@@ -1477,16 +1475,19 @@ void cLegoCarBody::FUN_00444a00(sLegoCarContact* p_contact, void* p_impact)
 		scale = 1.0f;
 	}
 	float ratio = 1.0f;
-	for (int i = 0x14; i <= 0x28; i += 4) {
-		FUN_inline_At<float>(p_impact, i) = scale * FUN_inline_At<float>(p_impact, i);
-	}
+	FUN_inline_At<float>(p_impact, 0x14) = scale * FUN_inline_At<float>(p_impact, 0x14);
+	FUN_inline_At<float>(p_impact, 0x18) = scale * FUN_inline_At<float>(p_impact, 0x18);
+	FUN_inline_At<float>(p_impact, 0x1c) = scale * FUN_inline_At<float>(p_impact, 0x1c);
+	FUN_inline_At<float>(p_impact, 0x20) = scale * FUN_inline_At<float>(p_impact, 0x20);
+	FUN_inline_At<float>(p_impact, 0x24) = scale * FUN_inline_At<float>(p_impact, 0x24);
+	FUN_inline_At<float>(p_impact, 0x28) = scale * FUN_inline_At<float>(p_impact, 0x28);
 	if (other->VTable0x00(0) != 0) {
 		float sum = FUN_inline_At<float>(this, 0x120) + FUN_inline_At<float>(other, 0x120);
 		if (sum > 0.1f) {
 			ratio = FUN_inline_At<float>(other, 0x120) / sum;
 		}
 	}
-	float speed = (float) sqrt(p_contact->m_unk0x30.FUN_inline_LengthSq()) * ratio;
+	float speed = (float) sqrt(p_contact->m_unk0x30.FUN_00431ef0(p_contact->m_unk0x30)) * ratio;
 	if (FUN_inline_At<int>(car->m_unk0x1bc, 0x1b4) != -1 && other->VTable0x00(0) != 0 && speed > g_unk0x5315a0) {
 		car->m_unk0x1bc->FUN_0044afb0(5.0f);
 	}
@@ -1572,6 +1573,8 @@ const float g_unk0x53166c = 0.0078125f;
 const float g_unk0x531670 = 0.005f;
 // GLOBAL: LEGORACERS2 0x531674
 const float g_unk0x531674 = 0.011764706f;
+// 0x531678 (not annotated: a second 0.2f of this unit; the sound mixes multiply by it after a pooled 0.2f / 0.1f)
+const float g_unk0x531678 = 0.2f;
 // GLOBAL: LEGORACERS2 0x53167c
 const float g_unk0x53167c = 0.011111111f;
 // 0x531680 (not annotated: other units use the same pooled constant as a literal)
@@ -1596,15 +1599,15 @@ void cLegoCar::FUN_00444db0()
 		m_voices[1]->VTable0x1c(t + 0.3f);
 	}
 	else if (mode == 6) {
-		c = (FUN_inline_At<float>(this, 0x224) * 0.1f) * 0.2f + b * 0.016666668f;
+		c = (FUN_inline_At<float>(this, 0x224) * 0.1f) * g_unk0x531678 + a * 0.016666668f;
 		local10 = 0.0f;
 		m_voices[0]->VTable0x1c(a * g_unk0x531674 + 0.8f);
 		m_voices[1]->VTable0x1c(a * g_unk0x53167c + 0.5f);
 	}
 	else {
 		if (mode == 5) {
-			local10 = FUN_inline_At<float>(this, 0x224) * 0.2f * 0.2f + a * g_unk0x531670;
-			local14 = FUN_inline_At<float>(this, 0x224) * 0.1f * 0.2f + a * g_unk0x53166c;
+			local10 = (FUN_inline_At<float>(this, 0x224) * 0.2f) * g_unk0x531678 + a * g_unk0x531670;
+			local14 = (FUN_inline_At<float>(this, 0x224) * 0.1f) * g_unk0x531678 + a * g_unk0x53166c;
 		}
 		m_voices[0]->VTable0x1c(a * g_unk0x531674 + 0.8f);
 		m_voices[1]->VTable0x1c(t + 0.5f);
@@ -1952,8 +1955,8 @@ void cLegoCar::FUN_00445a80(int p_a, cUnk0x48* p_model)
 {
 	int count;
 	char* base = *(char**) ((char*) p_model + 8);
-	char tracks[] = "TRACKS";
 	count = *(int*) (base + 0x20);
+	char tracks[] = "TRACKS";
 	for (int i = 0; i < count; i++) {
 		char* group = *(char**) (base + 0xc) + i * 0x14;
 		int n = *(int*) (group + 8);
