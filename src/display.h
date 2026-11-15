@@ -168,6 +168,11 @@ struct sFloat4 {
 	float m_v[4];
 };
 
+// SIZE 0x1c
+struct sViewportRecord {
+	char m_unk0x00[0x1c];
+};
+
 struct sRect {
 	int m_left;   // 0x00
 	int m_top;    // 0x04
@@ -299,7 +304,7 @@ public:
 	virtual void VTable0x0e4();                                         // 0x0e4: 0x4da1e0
 	virtual void VTable0x0e8();                                         // 0x0e8: 0x4aeb30
 	virtual void VTable0x0ec();                                         // 0x0ec: 0x4d9dc0
-	virtual void VTable0x0f0();                                         // 0x0f0: 0x4dfd80
+	virtual void VTable0x0f0(cTexture*);                                         // 0x0f0: 0x4dfd80
 	virtual void VTable0x0f4(void*, void*);                             // 0x0f4: 0x4df260
 	virtual void VTable0x0f8();                                         // 0x0f8: 0x4ea690
 	virtual void VTable0x0fc();                                         // 0x0fc: 0x4eb9d0
@@ -357,6 +362,7 @@ public:
 	void FUN_004bf6e0();
 	void FUN_004d9160(cTexture* p_texture);
 	void FUN_004db9c0();
+	void FUN_004ae480(int* p_viewport);
 	void FUN_004dcf30(sTextureRef* p_ref);
 	void FUN_004dfb60(sTextureRef* p_ref, int p_stage);
 	void FUN_004dd900(sDrawCall* p_call);
@@ -410,9 +416,11 @@ public:
 	cTexture m_textures[800];                     // 0x38d8
 	int m_unk0x22cd8;                             // 0x22cd8
 	int m_unk0x22cdc[800];                        // 0x22cdc
-	char m_unk0x2395c[0x24520 - 0x2395c];         // 0x2395c
+	char m_unk0x2395c[0x24364 - 0x2395c];         // 0x2395c
+	sViewportRecord m_unk0x24364[15];             // 0x24364 saved viewports
+	char m_unk0x24508[0x24520 - 0x24508];         // 0x24508
 	int m_unk0x24520;                             // 0x24520
-	char m_unk0x24524[0x24528 - 0x24524];         // 0x24524
+	int m_unk0x24524;                             // 0x24524 index into m_unk0x24364
 	float m_unk0x24528[4];                        // 0x24528 D3DMATERIAL8 Diffuse
 	float m_unk0x24538[4];                        // 0x24538 Ambient
 	float m_unk0x24548[4];                        // 0x24548 Specular
@@ -493,6 +501,8 @@ inline void cDisplay::SetTextureStageState(DWORD p_stage, D3DTEXTURESTAGESTATETY
 }
 
 extern const int g_unk0x536bac[6];
+extern IDirect3DSurface8* g_unk0x67bd68;
+extern sViewportRecord* g_unk0x67bd6c;
 extern HWND g_unk0x67a4a0;
 extern HRESULT g_unk0x653078;
 extern sDisplayOptions* g_unk0x65307c;

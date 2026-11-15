@@ -965,6 +965,11 @@ void cDisplay::FUN_004e1fa0()
 // GLOBAL: LEGORACERS2 0x67a4a0
 HWND g_unk0x67a4a0;
 
+// STUB: LEGORACERS2 0x4ae480
+void cDisplay::FUN_004ae480(int* p_viewport)
+{
+}
+
 // STUB: LEGORACERS2 0x4e1e60
 void cDisplay::FUN_004e1e60(int p_value)
 {

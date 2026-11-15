@@ -51,6 +51,12 @@ float g_unk0x54ae70[16] = {0.5f, 0, 0, 0, 0, 0.5f, 0, 0, 0, 0, 1.0f, 0, 0.5f, 0.
 // GLOBAL: LEGORACERS2 0x536bac
 const int g_unk0x536bac[6] = {4, 5, 6, 2, 3, 1};
 
+// GLOBAL: LEGORACERS2 0x67bd68
+IDirect3DSurface8* g_unk0x67bd68;
+
+// GLOBAL: LEGORACERS2 0x67bd6c
+sViewportRecord* g_unk0x67bd6c;
+
 // GLOBAL: LEGORACERS2 0x67bd58
 HRESULT g_unk0x67bd58;
 
@@ -639,6 +645,42 @@ int cDisplay::VTable0x120(sTextureRef* p_ref, int p_flag)
 	}
 	p_ref->m_flags = (p_ref->m_flags & 0xf) | bits;
 	return bits;
+}
+
+// FUNCTION: LEGORACERS2 0x4dfd80
+void cDisplay::VTable0x0f0(cTexture* p_texture)
+{
+	IDirect3DSurface8* depth;
+	m_device->GetDepthStencilSurface(&depth);
+	cTexture* texture = p_texture;
+	if (texture == 0) {
+		m_device->SetRenderTarget(g_unk0x67bd68, depth);
+		m_device->SetViewport((D3DVIEWPORT8*) g_unk0x67bd6c);
+		FUN_004ae480((int*) g_unk0x67bd6c);
+		g_unk0x67bd68 = 0;
+		g_unk0x67bd6c = 0;
+		return;
+	}
+	if (g_unk0x67bd68 == 0) {
+		m_device->GetRenderTarget(&g_unk0x67bd68);
+	}
+	if (g_unk0x67bd6c == 0) {
+		g_unk0x67bd6c = &m_unk0x24364[m_unk0x24524];
+	}
+	// The surface goes into the (now dead) parameter slot.
+	((IDirect3DTexture8*) texture->m_d3dTexture)->GetSurfaceLevel(0, (IDirect3DSurface8**) &p_texture);
+	m_device->SetRenderTarget((IDirect3DSurface8*) p_texture, depth);
+	D3DVIEWPORT8 viewport;
+	int width = *(short*) ((char*) texture + 0x88);
+	int height = *(short*) ((char*) texture + 0x8a);
+	viewport.Width = width;
+	viewport.Height = height;
+	viewport.X = 0;
+	viewport.Y = 0;
+	viewport.MinZ = 0.0f;
+	viewport.MaxZ = 1.0f;
+	m_device->SetViewport(&viewport);
+	FUN_004ae480((int*) &viewport);
 }
 
 // FUNCTION: LEGORACERS2 0x4dfec0
