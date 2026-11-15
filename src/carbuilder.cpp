@@ -79,9 +79,9 @@ inline char FUN_inline_ToCell(float p_v, float p_inv)
 
 inline void FUN_inline_Negate(sVec3* p_v)
 {
-	p_v->m_x *= g_unk0x52f2d4;
-	p_v->m_y *= g_unk0x52f2d4;
-	p_v->m_z *= g_unk0x52f2d4;
+	p_v->m_x *= -1.0f;
+	p_v->m_y *= -1.0f;
+	p_v->m_z *= -1.0f;
 }
 
 // The footprint scratch map of the collision test (14 x 30 bytes).

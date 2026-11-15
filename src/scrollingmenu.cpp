@@ -1576,9 +1576,9 @@ void cScrollingMenu::FUN_00463120()
 		other = (1.0f - local) * (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8;
 	}
 	else {
-		double s = sin((t * g_pi) * c_unk0x5326d8);
-		local = (float) (s * 0.03f);
-		value = (float) -(s * 0.03f);
+		float s = (float) sin((t * 3.1415927f) * c_unk0x5326d8);
+		local = s * 0.03f;
+		value = -(s * 0.03f);
 		other = (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8 + local;
 	}
 
@@ -1601,9 +1601,9 @@ void cScrollingMenu::FUN_00463200()
 		second = (1.0f - local) * (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8;
 	}
 	else {
-		double s = sin((t * g_pi) * c_unk0x5326d8);
-		local = (float) (s * 0.03f);
-		first = (float) -(s * 0.03f);
+		float s = (float) sin((t * 3.1415927f) * c_unk0x5326d8);
+		local = s * 0.03f;
+		first = -(s * 0.03f);
 		second = (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8 + local;
 	}
 
