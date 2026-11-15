@@ -9,7 +9,6 @@
 #include "app.h"
 #include "bonusai.h"
 #include "bonusmars.h"
-#include "camera.h"
 #include "camerarig.h"
 #include "checkpoint.h"
 #include "cinematicmanager.h"
@@ -540,11 +539,5 @@ sSlizerVecPair::sSlizerVecPair()
 // autostub: ??0sUniqueBrickUnk0x28@@QAE@XZ - not annotated (tools/stub_addresses.txt)
 // The four 0x28-byte records of a brick: the shared empty constructor 0x409190 (annotated as sVec2::sVec2 in stubs.cpp).
 sUniqueBrickUnk0x28::sUniqueBrickUnk0x28()
-{
-}
-
-// autostub: ??0sVec3C@@QAE@XZ - not annotated (tools/stub_addresses.txt)
-// 0x409190 (the shared empty constructor) is annotated as sVec2::sVec2.
-sVec3C::sVec3C()
 {
 }
