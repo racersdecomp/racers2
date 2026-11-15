@@ -518,7 +518,6 @@ void sGmTextList::FUN_0040c460()
 // FUNCTION: LEGORACERS2 0x40e360
 void sGmTextSlot::FUN_0040e360(int p_id, const sOverlayTextDesc* p_desc, float p_delta, int p_flag)
 {
-	float width;
 	sVec2 pos = *(const sVec2*) &p_desc->m_x;
 	float y;
 	if (p_flag == 0) {
@@ -536,9 +535,10 @@ void sGmTextSlot::FUN_0040e360(int p_id, const sOverlayTextDesc* p_desc, float p
 	pos.m_y = y + p_delta;
 	m_text = g_overlayManager.FUN_004b3470(p_desc, p_id);
 	if (m_text != 0) {
-		width = m_text->m_width;
-		if (width > 0.9f) {
-			m_text->FUN_004b3e50((m_text->FUN_004b3ea0() / width) * 0.9f);
+		// match-only: the original keeps the width in the (dead) p_delta slot
+		p_delta = m_text->m_width;
+		if (p_delta > 0.9f) {
+			m_text->FUN_004b3e50((m_text->FUN_004b3ea0() / p_delta) * 0.9f);
 		}
 	}
 

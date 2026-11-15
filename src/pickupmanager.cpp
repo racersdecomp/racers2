@@ -854,7 +854,8 @@ int cPickupFxB::VTable0x04()
 
 	sVec3* rot = &m_rot;
 	rot->m_x = m_rotSpeed.m_x + rot->m_x;
-	rot->m_y = m_rotSpeed.m_y + rot->m_y;
+	float sy = m_rotSpeed.m_y;
+	rot->m_y = sy + rot->m_y;
 	rot->m_z = m_rotSpeed.m_z + rot->m_z;
 	m_matrixA.FUN_004a4f60(*rot);
 	sVec3 flipped;
