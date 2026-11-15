@@ -280,6 +280,12 @@ class Normaliser:
     def __init__(self, bdir):
         self.bdir = os.path.normpath(bdir)
         self.base = os.path.normcase(os.path.dirname(self.bdir))
+        # CMake names the object of a source outside its own tree after the mangled absolute path
+        # (CMakeFiles/lr2hook.dir/C_/Users/.../<worktree>/src/x.cpp.obj): that is the worktree, not the code
+        self.mangled = os.path.dirname(self.bdir).replace(':', '_', 1).lower()
+
+    def key_args(self, args):
+        return [t.lower().replace(self.mangled, '<WT>') if t[:3] in ('/Fo', '/Fd') else t for t in args]
 
     def path(self, p):
         q = os.path.normpath(p)
@@ -458,7 +464,7 @@ def main():
         if cache.enabled:
             dirs = [os.path.normpath(os.path.join(bdir, t[2:])) for t in w.args if t.startswith('-I') and not os.path.isabs(t[2:])]
             dirs.append(os.path.dirname(os.path.normpath(os.path.join(bdir, w.args[w.args.index('-c') + 1]))))
-            k1 = sha('k1', cache.compiler_id(w.cl), w.cl.lower(), ' '.join(w.args), clenv, *[cache.dir_sig(d) for d in dirs])
+            k1 = sha('k1', cache.compiler_id(w.cl), w.cl.lower(), ' '.join(norm.key_args(w.args)), clenv, *[cache.dir_sig(d) for d in dirs])
             for e in cache.load_manifest(k1):
                 try:
                     if all(cache.hash_file(os.path.normpath(os.path.join(bdir, p))) == h for p, h in e['inc']):
@@ -475,7 +481,7 @@ def main():
             with lock:
                 cache.stat['pp_secs'] += time.time() - t0
             if p.returncode == 0:
-                k2 = sha('k2', cache.compiler_id(w.cl), w.cl.lower(), ' '.join(w.args), clenv, p.stdout)
+                k2 = sha('k2', cache.compiler_id(w.cl), w.cl.lower(), ' '.join(norm.key_args(w.args)), clenv, p.stdout)
                 try:
                     ent = {'k2': k2, 'inc': [[i, cache.hash_file(os.path.normpath(os.path.join(bdir, i)))] for i in includes_of(p.stdout)]}
                 except OSError:
