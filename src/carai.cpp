@@ -621,7 +621,7 @@ void cCarAIObject::VTable0x50()
 	F(float, 0x2e0) = 0.0f;
 	F(float, 0x2d0) = 0.0f;
 	F(float, 0x2e4) = 0.0f;
-	F(float, 0x254) = f * scale + f;
+	F(float, 0x254) = (f * scale) + f;
 	F(int, 0x2c8) = 0;
 	F(float, 0x2c0) = 10000.0f;
 	F(float, 0x278) = 0.0f;
