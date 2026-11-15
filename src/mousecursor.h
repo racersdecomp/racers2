@@ -77,6 +77,8 @@ public:
 	void FUN_00437770(int p_a);
 	void FUN_00434ed0(int p_speaker);
 	void FUN_00435870(int p_speaker);
+	void FUN_00434b20(void* p_owner); // (hud.cpp)
+	void FUN_004342a0(void* p_owner); // (hud.cpp)
 
 	sSpriteTexEntry* FUN_inline_Entry(int p_index) { return &m_entries[p_index]; }
 

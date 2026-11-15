@@ -137,7 +137,9 @@ struct sUnk0x554474 {
 	int m_state;          // 0x58 (pausescreen.cpp, attractmode.cpp)
 	char m_unk0x5c[0x04]; // 0x5c
 	int m_unk0x60;        // 0x60
-	char m_unk0x64[0x70 - 0x64];
+	class cCheckPointSupervisor* m_unk0x64; // 0x64 (hud.cpp)
+	int m_unk0x68;                          // 0x68
+	struct sHudRaceMode* m_unk0x6c;          // 0x6c (hud.h)
 	sUnk0x554474Sub0x70* m_unk0x70; // 0x70 (w/g15)
 };
 

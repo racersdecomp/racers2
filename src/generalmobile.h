@@ -82,6 +82,8 @@ public:
 	{
 	}
 
+	~cUnk0x5308d0() {} // inline; its scalar deleting destructor is at 0x42f3a0 (HUD unit)
+
 	void FUN_004aa790();
 
 	float m_unk0x180; // 0x180 fade

@@ -130,6 +130,8 @@ struct sHudSpriteDesc {
 struct sHudFontHolder {
 	sHudFont* m_unk0x00; // 0x00 (the screen printer's font)
 	sHudFont* m_font; // 0x04
+	sHudFont* m_unk0x08; // 0x08
+	sHudFont* m_unk0x0c; // 0x0c (hud.cpp)
 };
 
 // sInt4 and sGamePlayerSlot (the player slots of the game data): terrain.h.
@@ -289,6 +291,9 @@ struct sGamePlayer {
 // The mode objects at 0x554478, 0x55447c, 0x5544a0, 0x5544b0, 0x5544b4 and 0x5544bc (only the
 // members used here).
 struct cUnk0x554478 {
+	int FUN_00406980(cObject* p_car);
+	class cHudCar* FUN_004067e0(cObject* p_car); // the car ahead of p_car (mode 3; hud.cpp)
+
 	char m_unk0x00[0x58];
 	int m_state; // 0x58
 };

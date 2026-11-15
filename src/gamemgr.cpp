@@ -1,5 +1,6 @@
 #include "cheatinput.h"
 #include "gamemgr.h"
+#include "hud.h"
 
 #include "attractmode.h"
 #include "cinematicmanager.h"
@@ -1021,7 +1022,7 @@ void cGameManager::FUN_004095e0()
 	m_unk0xdc->FUN_0049b340(0.25f, 0.8f);
 
 	sGmHudDesc hudDesc(sObjectDescHeader(2, sName24("HUD Manager"), sName24(g_unk0x553888)), 2);
-	m_unk0x88 = new cGmObj0x88(&hudDesc);
+	m_unk0x88 = new cHudManager((sObjectDesc*) &hudDesc);
 	m_unk0x88->FUN_004a2f10();
 	m_unk0x88->m_flags |= 0x400000;
 	m_unk0xd4->FUN_00502a10(0.9f);
@@ -1096,7 +1097,7 @@ void cGameManager::FUN_00409950()
 	m_unk0xdc->FUN_0049b340(0.25f, 0.85f);
 
 	sGmHudDesc hudDesc(sObjectDescHeader(2, sName24("HUD Manager"), sName24(g_unk0x553888)), m_unk0x58 == 6);
-	m_unk0x88 = new cGmObj0x88(&hudDesc);
+	m_unk0x88 = new cHudManager((sObjectDesc*) &hudDesc);
 	m_unk0x88->FUN_004a2f10();
 	m_unk0x88->m_flags |= 0x400000;
 	m_unk0xd4->FUN_00502a10(0.9f);

@@ -36,7 +36,7 @@ public:
 	char m_unk0x58[0x5c - 0x58];
 };
 
-// The HUD manager g_unk0x554480 (cHud, hud.h), the localisation g_unk0x55446c: gmglobals.h.
+// The HUD manager g_unk0x554480 (cHudManager, hud.h), the localisation g_unk0x55446c: gmglobals.h.
 
 // Tables of voice sample indices per speaker (data at 0x543c14 - 0x543d38).
 extern int g_unk0x543c14[];

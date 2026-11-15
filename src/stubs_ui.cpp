@@ -22,6 +22,7 @@
 #include "carbuilderscreen.h"
 #include "foyer.h"
 #include "pickupmanager.h"
+#include "hud.h"
 
 
 
@@ -214,14 +215,6 @@ void cGmObj0xcc::FUN_0042cef0(int p_a) {}
 
 // STUB: LEGORACERS2 0x42d020
 void cGmObj0xcc::FUN_0042d020(int p_a) {}
-
-// STUB: LEGORACERS2 0x432e40
-cGmObj0x88::cGmObj0x88(sGmHudDesc* p_desc) : cObject(9, (sObjectDesc*) &p_desc->m_head, 0) {}
-
-// STUB: LEGORACERS2 0x433090
-void cHud::FUN_00433090()
-{
-}
 
 // STUB: LEGORACERS2 0x4334c0
 void cGmObj0xb4::VTable0x00() {}
@@ -746,9 +739,6 @@ const char* g_progressMovies[5] = {
 // STUB: LEGORACERS2 0x43c190
 void cSaveTracked::FUN_0043c190() {}
 
-// STUB: LEGORACERS2 0x433130
-void cHud::FUN_00433130() {}
-
 // STUB: LEGORACERS2 0x40e970
 void sUnk0x554474::FUN_0040e970(int p_a) {}
 
@@ -981,3 +971,41 @@ int cUniqueBricks::VTable0x50()
 // The four 0x28-byte records of a brick: the shared empty constructor 0x409190 (annotated as
 // sVec2::sVec2 in stubs.cpp).
 sUniqueBrickUnk0x28::sUniqueBrickUnk0x28() {}
+
+// Callees of the HUD unit (w/g40, hud.cpp) that are not decompiled yet.
+
+// STUB: LEGORACERS2 0x434b20
+void sUnk0x554488::FUN_00434b20(void* p_owner) {}
+
+// STUB: LEGORACERS2 0x4342a0
+void sUnk0x554488::FUN_004342a0(void* p_owner) {}
+
+// STUB: LEGORACERS2 0x406980
+int cUnk0x554478::FUN_00406980(cObject* p_car)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4067e0
+cHudCar* cUnk0x554478::FUN_004067e0(cObject* p_car)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x497a90
+void cBonusGame::FUN_00497a90(void* p_desc) {}
+
+// STUB: LEGORACERS2 0x498100
+void cBonusGame::FUN_00498100() {}
+
+// STUB: LEGORACERS2 0x4c0770
+int cUnk0x549dfcView::FUN_004c0770(void* p_desc, int p_a)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x42d270
+void cHudManager::FUN_0042d270() {}
+
+// STUB: LEGORACERS2 0x42d6e0
+void cHud::FUN_0042d6e0() {}

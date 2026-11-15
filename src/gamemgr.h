@@ -232,13 +232,7 @@ struct sGmHudDesc {
 	int m_mode;               // 0x34
 };
 
-// SIZE 0x3f4
-class cGmObj0x88 : public cObject {
-public:
-	cGmObj0x88(sGmHudDesc* p_desc); // 0x432e40
-
-	char m_unk0x58[0x3f4 - 0x58];
-};
+// The HUD Manager (0x88) is hud.h cHudManager (SIZE 0x3f4, ctor 0x432e40 takes sGmHudDesc as sObjectDesc).
 
 // The "CP Supervisor" (an object found by name).
 class cGmCpSupervisor : public cObject {

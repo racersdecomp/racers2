@@ -428,6 +428,7 @@ struct sGameSettings {
 	char m_unk0x21c[0x04];
 	sUnlockSet m_unlocks;     // 0x220 (manager 0x350; w/g11 called it the input manager)
 	sTrackFlags m_trackFlags; // 0x240 (manager 0x370)
+	sEntryTable m_records;    // 0x244 (manager 0x374; hud.cpp reads a 0x18-byte record)
 };
 
 extern sGameSettings* g_unk0x53e3bc;

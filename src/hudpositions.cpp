@@ -174,7 +174,7 @@ float cHudPositions::FUN_0042dcb0(const char* p_str)
 }
 
 // FUNCTION: LEGORACERS2 0x42dd40
-sHudPos* cHudPositions::FUN_0042dd40(int p_index)
+sVec2* cHudPositions::FUN_0042dd40(int p_index)
 {
-	return m_pos + p_index;
+	return (sVec2*) (m_pos + p_index);
 }

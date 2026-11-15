@@ -443,12 +443,6 @@ sVec2::sVec2()
 {
 }
 
-// STUB: LEGORACERS2 0x431ef0
-float sVec3::FUN_00431ef0(const sVec3& p_other) const
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x43d230
 void sVec3Sub::FUN_0043d230(const sVec3& p_other)
 {
@@ -1578,14 +1572,6 @@ cUnk0x67a090::~cUnk0x67a090()
 }
 
 // cMobileBody's virtual functions that are not inline (placeholders, unannotated).
-int cMobileBody::VTable0x00(int p_a)
-{
-	return 0;
-}
-int cMobileBody::VTable0x04()
-{
-	return 0;
-}
 int cMobileBody::VTable0x08()
 {
 	return 0;
@@ -1610,8 +1596,6 @@ int cMobileBody::VTable0x34(sContact* p_contact)
 }
 void cMobileBody::VTable0x38(int p_a) {}
 void cMobileBody::VTable0x3c(int p_a, int p_b) {}
-void cMobileBody::VTable0x44(sVec3* p_pos, sQuat* p_rot) {}
-void cMobileBody::VTable0x4c() {}
 
 // 0x409190 (the shared empty constructor) is annotated as sVec2::sVec2.
 sVec3C::sVec3C() {}

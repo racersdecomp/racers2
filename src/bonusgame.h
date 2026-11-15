@@ -64,6 +64,8 @@ public:
 	virtual void VTable0x8c();
 
 	void FUN_00497820(int p_a); // 0x497820
+	void FUN_00497a90(void* p_desc); // set up the bonus map (hud.cpp)
+	void FUN_00498100();             // (hud.cpp)
 
 	int m_unk0x58;              // 0x58
 	int m_unk0x5c;              // 0x5c

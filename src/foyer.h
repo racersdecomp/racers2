@@ -20,7 +20,7 @@ class cCutscene;
 
 // Pieces of other units: the game state g_unk0x53e3c0 (terrain.h sGameState), the saved game
 // g_unk0x554484 (gameprogress.h cSaveGame), the SecondaryFX manager g_unk0x5544a0 (gameview.h view;
-// its +0x58 is secondaryfxmanager.h cUnk0x478bc0) and the HUD manager g_unk0x554480 (hud.h cHud)
+// its +0x58 is secondaryfxmanager.h cUnk0x478bc0) and the HUD manager g_unk0x554480 (hud.h cHudManager)
 // are Game Manager members (gmglobals.h).
 
 // The object at +0x64 of the controller (a camera or script target; not decompiled).
