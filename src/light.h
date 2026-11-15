@@ -74,6 +74,9 @@ public:
 	{
 	}
 
+	void FUN_004a2f10(); // vtable+0x10: 0x40f740 (startlights.cpp, g16's cStartLightSource)
+	void FUN_004bee30();
+
 	sVec3 m_position;   // 0x94
 	sVec4 m_unk0xa0;    // 0xa0
 };

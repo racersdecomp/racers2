@@ -20,11 +20,18 @@ public:
 };
 
 // Pointed to by g_unk0x53e3c0; m_unk0x48 is set to the current terrain object. The name is unknown.
+// sg7 (sUnk0x53e3c0) and g16 (start lights) use the same global; g16 reads 0x00 - 0x10.
 struct sGameState {
-	int m_unk0x00;
-	char m_unk0x04[0x48 - 0x04];
-	cObject* m_unk0x48; // 0x48
+	int m_unk0x00;                // 0x00 (1: cinecontroller.cpp)
+	int m_unk0x04;                // 0x04
+	int m_unk0x08;                // 0x08
+	int m_unk0x0c;                // 0x0c
+	int m_unk0x10;                // 0x10
+	char m_unk0x14[0x48 - 0x14];  // 0x14
+	cObject* m_unk0x48;           // 0x48
 };
+
+typedef sGameState sUnk0x53e3c0;
 
 extern sGameState* g_unk0x53e3c0;
 

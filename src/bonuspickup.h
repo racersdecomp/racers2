@@ -35,7 +35,6 @@ public:
 // (FUN_004c4140 / FUN_004c41a0 fill and return the bounds corners).
 typedef sUnk0x4faef0Owner cUnk0x4c4140;
 
-typedef sGameState sUnk0x53e3c0; // terrain.h
 
 extern cUnk0x5544a4* g_unk0x5544a4;
 

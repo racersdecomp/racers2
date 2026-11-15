@@ -151,7 +151,7 @@ public:
 	virtual void VTable0x118() = 0;
 	virtual void VTable0x11c() = 0;
 	virtual void VTable0x120(sUnk0x08* p_state, int p_unk) = 0;
-	virtual void VTable0x124() = 0;
+	virtual void VTable0x124(int p_state) = 0; // set render state
 	virtual void VTable0x128() = 0;
 	virtual void VTable0x12c() = 0;
 	virtual void VTable0x130() = 0;
@@ -159,8 +159,8 @@ public:
 	virtual void VTable0x138() = 0;
 	virtual void VTable0x13c() = 0;
 	virtual void VTable0x140() = 0;
-	virtual void VTable0x144() = 0;
-	virtual void VTable0x148() = 0;
+	virtual void VTable0x144(int p_a, int p_b, float p_c, float p_d) = 0;
+	virtual void VTable0x148(struct sUnk0x67a318Node* p_node) = 0;
 	virtual void VTable0x14c() = 0;
 	virtual void VTable0x150() = 0;
 	virtual void VTable0x154() = 0;

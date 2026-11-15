@@ -48,6 +48,7 @@
 #include "renderstate.h"
 #include "sounddevice.h"
 #include "soundmanager.h"
+#include "startlights.h"
 #include "spotlightlinker.h"
 #include "wavstream.h"
 #include "unk679e34.h"
@@ -393,6 +394,13 @@ sGeneralMobileDesc g_unk0x5780e0;
 // GLOBAL: LEGORACERS2 0x5790cc
 float g_unk0x5790cc;
 
+// Start lights (g16). Provisional.
+// GLOBAL: LEGORACERS2 0x554474
+sUnk0x554474* g_unk0x554474;
+
+// GLOBAL: LEGORACERS2 0x554484
+cUnk0x554484* g_unk0x554484;
+
 // Cinematics / the pits (sg5). Provisional.
 // GLOBAL: LEGORACERS2 0x5544dc
 int g_unk0x5544dc[16];
@@ -478,6 +486,11 @@ void cUniqueBricks::FUN_00404e00()
 {
 }
 
+// STUB: LEGORACERS2 0x4086e0
+void cUnk0x5543f8::FUN_004086e0()
+{
+}
+
 // STUB: LEGORACERS2 0x409190
 sVec2::sVec2()
 {
@@ -492,6 +505,12 @@ void cUnk0x478bc0::FUN_0040b340()
 cUnk0x40b840::cUnk0x40b840()
 {
 	m_unk0x00 = 0;
+}
+
+// STUB: LEGORACERS2 0x411c80
+int cUnk0x554484::FUN_00411c80(int p_a)
+{
+	return 0;
 }
 
 // STUB: LEGORACERS2 0x431ef0
@@ -838,6 +857,12 @@ cUnk0x47b230::cUnk0x47b230()
 // STUB: LEGORACERS2 0x47b260
 void cUnk0x47b230::FUN_0047b260()
 {
+}
+
+// STUB: LEGORACERS2 0x47f990
+void* FUN_0047f990(const char* p_name)
+{
+	return 0;
 }
 
 // STUB: LEGORACERS2 0x4917c0
@@ -1194,6 +1219,11 @@ cLightData::~cLightData()
 
 // STUB: LEGORACERS2 0x4bed30
 void cLightData::FUN_004bed30(int p_enable)
+{
+}
+
+// STUB: LEGORACERS2 0x4bee30
+void cPointLight::FUN_004bee30()
 {
 }
 

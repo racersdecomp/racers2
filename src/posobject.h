@@ -14,6 +14,7 @@ public:
 	cPosObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_pos(p_desc->m_placement.m_pos) {}
 
 	// Returns sizeof(*this); every subclass overrides it (0x40ed40 here).
+	// FUNCTION: LEGORACERS2 0x40ed40
 	virtual int VTable0x50() { return sizeof(*this); }
 
 	sVec3 m_pos; // 0x58
