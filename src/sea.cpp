@@ -260,15 +260,11 @@ void cSea::FUN_004fe600()
 	if (m_unk0x21c > 0) {
 		m_unk0x1c4->VTable0x08(1, 0);
 		m_unk0x1c0->VTable0x08(1);
-		m_unk0x1bc->m_unk0x02 = (short) m_unk0x214;
-		m_unk0x1bc->m_unk0x00 = (short) m_unk0x21c - 3;
+		m_unk0x1bc->m_unk0x02 = m_unk0x214;
+		m_unk0x1bc->m_unk0x00 = m_unk0x21c - 3;
 		sMatrix33* matrix = m_unk0x248->cObject::m_unk0x54->VTable0x18();
-		cSeaRenderer* renderer = (cSeaRenderer*) g_unk0x549dfc;
-		cUnk0x54* body = m_unk0x248;
-		sVec3* pos = body->VTable0x14();
-		renderer->VTable0x30(matrix, pos);
-		renderer = (cSeaRenderer*) g_unk0x549dfc;
-		renderer->VTable0x4c(m_unk0x1bc);
+		((cSeaRenderer*) g_unk0x549dfc)->VTable0x30(matrix, ((cUnk0x54&) *m_unk0x248).VTable0x14());
+		((cSeaRenderer*) g_unk0x549dfc)->VTable0x4c(m_unk0x1bc);
 		m_unk0x1c0->VTable0x04(0, 0, 1, 0);
 		m_unk0x1c4->VTable0x04(0, 0, 1);
 	}

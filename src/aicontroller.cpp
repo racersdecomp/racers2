@@ -141,8 +141,8 @@ void cAIController::VTable0x50()
 	}
 
 	float f = g_unk42 * 0.5f;
-	m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	m_unk0x2a8 = 10000.0f;
+	m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	m_forward = 1;
 	m_unk0x26c = 1;
 	m_unk0x2a4 = 1;
@@ -169,9 +169,9 @@ void cAIController::VTable0x50()
 	}
 
 	m_nearCount = 0;
-	m_input.m_flags &= 0xfe;
-	m_input.m_flags &= 0xfd;
-	m_input.m_flags &= 0xfb;
+	*(volatile unsigned char*) &m_input.m_flags &= 0xfe;
+	*(volatile unsigned char*) &m_input.m_flags &= 0xfd;
+	*(volatile unsigned char*) &m_input.m_flags &= 0xfb;
 	m_input.m_steer = 0;
 	m_input.m_unk0x03 = 0;
 }
@@ -790,7 +790,7 @@ void cAIController::FUN_00454990(float p_time)
 	int quad = m_quad;
 	cAISection* sec = section;
 	cCheckPoint* cp = race->m_checkPoints[next - 1];
-	sVec3 pos = *((cUnk0x54&) *cp).VTable0x14();
+	sVec3 pos = *((cUnk0x54*) ((char*) cp + 0x58))->VTable0x14();
 	m_supervisor->FUN_004b6930(&sec, &quad, (float*) &pos);
 	int r = m_supervisor->FUN_004b6a60(m_section, m_quad, sec, quad, m_forward, 0);
 	int forward = m_forward;

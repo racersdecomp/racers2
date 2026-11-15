@@ -22,8 +22,8 @@ int sSkidQuad::FUN_00479bc0(sSkidMesh* p_mesh)
 	vb->VTable0x4c(bytes);
 
 	const sVec3* pos = m_pos;
-	const unsigned int* color = m_color;
 	const sSkidUV* uv = m_uv;
+	const unsigned int* color = m_color;
 	for (int i = 4; i != 0; i--) {
 		vb->VTable0x78(pos);
 		vb->VTable0x88(color);
@@ -44,9 +44,9 @@ int sSkidSegment::FUN_00479ca0(const sVec3* p_pos, const sVec3* p_dir, sVec3* p_
 	*p_delta -= m_last;
 	float x = (p_dir->m_z * p_delta->m_y) - (p_delta->m_z * p_dir->m_y);
 	float y = (p_delta->m_z * p_dir->m_x) - (p_dir->m_z * p_delta->m_x);
+	p_side->m_z = (p_delta->m_x * p_dir->m_y) - (p_dir->m_x * p_delta->m_y);
 	p_side->m_x = x;
 	p_side->m_y = y;
-	p_side->m_z = (p_delta->m_x * p_dir->m_y) - (p_dir->m_x * p_delta->m_y);
 	float len = (float) sqrt(x * x + y * y + p_side->m_z * p_side->m_z);
 	if (len < 0.0001f) {
 		return 0;
@@ -58,8 +58,10 @@ int sSkidSegment::FUN_00479ca0(const sVec3* p_pos, const sVec3* p_dir, sVec3* p_
 	p_side->m_y = y;
 	p_side->m_z = len * p_side->m_z;
 	float half = m_width * 0.5f;
-	p_side->m_x = x * half;
-	p_side->m_y = y * half;
+	float hx = x;
+	float hy = y;
+	p_side->m_x = hx * half;
+	p_side->m_y = hy * half;
 	p_side->m_z = p_side->m_z * half;
 	if (m_side.m_x * m_side.m_x + m_side.m_y * m_side.m_y + m_side.m_z * m_side.m_z < 0.00001f) {
 		m_a = m_last;
@@ -132,8 +134,8 @@ int FUN_0047a2b0(int p_n)
 cSkidmark::cSkidmark(int p_type, int p_maxQuads, int p_capacity)
 	: m_type(p_type)
 {
-	m_capacity = p_capacity;
 	m_flags = 0;
+	m_capacity = p_capacity;
 	m_used = 0;
 	m_counter = 0;
 	m_maxQuads = p_maxQuads;
@@ -161,8 +163,12 @@ void cSkidmark::FUN_0047a330()
 			pos.m_y = 0;
 			pos.m_z = 0;
 			vb->VTable0x78(&pos);
-			unsigned int color = 0;
-			vb->VTable0x88(&color);
+			sSkidColor color;
+			color.m_b = 0;
+			color.m_g = 0;
+			color.m_r = 0;
+			color.m_a = 0;
+			vb->VTable0x88((const unsigned int*) &color);
 			sSkidUV uv;
 			uv.m_u = 0;
 			uv.m_v = 0;

@@ -130,9 +130,9 @@ void sCineSlot::FUN_0045c920()
 		m_entry.m_unk0x18 = 8;
 	}
 	else if (m_entry.m_unk0x18 == 9) {
-		m_unk0xd8 = 0.25f;
 		m_unk0xc0 = m_entry.m_unk0x1c;
 		m_unk0xcc = m_entry.m_unk0x28;
+		m_unk0xd8 = 0.25f;
 		return;
 	}
 	m_unk0xd8 = 0.25f;
@@ -142,9 +142,9 @@ void sCineSlot::FUN_0045c920()
 void sCineSlot::FUN_0045c990()
 {
 	m_entry.m_unk0x50 = g_unk0x56fa88;
-	m_unk0xd8 = 0.25f;
 	m_unk0xc0 = m_entry.m_unk0x1c;
 	m_unk0xcc = m_entry.m_unk0x28;
+	m_unk0xd8 = 0.25f;
 }
 
 // FUNCTION: LEGORACERS2 0x45c9e0
@@ -532,8 +532,8 @@ void sCineSlot::FUN_0045d480(float p_dt)
 // Absolute value by clearing the sign bit.
 inline float FUN_inline_CineAbs(float p_x)
 {
-	int bits = *reinterpret_cast<int*>(&p_x) & 0x7fffffff;
-	*reinterpret_cast<int*>(&p_x) = bits;
+	unsigned int bits = *reinterpret_cast<unsigned int*>(&p_x) & 0x7fffffff;
+	*reinterpret_cast<unsigned int*>(&p_x) = bits;
 	return p_x;
 }
 
