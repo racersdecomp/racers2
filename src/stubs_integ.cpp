@@ -1,0 +1,162 @@
+// Placeholder definitions added by the integrator for branches merged after the cluster split
+// (g3, g10, g4, g2). Same rules as stubs.cpp: remove a stub when the real function arrives.
+// Kept apart from stubs.cpp so that the cluster branches' stubs.cpp edits merge cleanly.
+
+#include "hudwidget.h"
+
+// GLOBAL: LEGORACERS2 0x53fa10
+extern const float g_unk0x53fa10 = 0.5f;
+
+// GLOBAL: LEGORACERS2 0x554470
+cHudResources* g_unk0x554470;
+
+
+// STUB: LEGORACERS2 0x4196f0
+cHudWidget::cHudWidget(int p_id)
+{
+}
+
+// STUB: LEGORACERS2 0x419720
+void cHudWidget::FUN_00419720(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x419740
+void cHudWidget::FUN_00419740()
+{
+}
+
+// STUB: LEGORACERS2 0x419760
+void cHudWidget::FUN_00419760()
+{
+}
+
+// STUB: LEGORACERS2 0x419780
+void cHudWidget::FUN_00419780(sHudVec2* p_pos, float p_a, int p_b, float p_c)
+{
+}
+
+// STUB: LEGORACERS2 0x419910
+void cHudWidget::FUN_00419910()
+{
+}
+
+// STUB: LEGORACERS2 0x419940
+int cHudWidget::FUN_00419940(int p_a, int p_b)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x419a00
+void cHudWidget::FUN_00419a00(float* p_a, float* p_b)
+{
+}
+
+// STUB: LEGORACERS2 0x419a30
+void cHudWidget::FUN_00419a30()
+{
+}
+
+// STUB: LEGORACERS2 0x4290b0
+int cHudResources::FUN_004290b0(cHudCamera** p_slot)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x429130
+void cHudResources::FUN_00429130(cHudCamera** p_slot, int p_handle)
+{
+}
+
+// STUB: LEGORACERS2 0x429180
+int cHudResources::FUN_00429180(cHudSprite** p_slot)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4291e0
+void cHudResources::FUN_004291e0(cHudSprite** p_slot, int p_handle)
+{
+}
+
+// STUB: LEGORACERS2 0x429220
+int cHudResources::FUN_00429220(cHudScene** p_slot)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x429280
+void cHudResources::FUN_00429280(cHudScene** p_slot, int p_handle)
+{
+}
+
+// STUB: LEGORACERS2 0x4292a0
+int cHudResources::FUN_004292a0(cHudLight** p_slot)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x429320
+void cHudResources::FUN_00429320(cHudLight** p_slot, int p_handle)
+{
+}
+
+// STUB: LEGORACERS2 0x44f570
+void cHudSprite::FUN_0044f570(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x44f5d0
+void cHudSprite::FUN_0044f5d0(int p_a, int p_b)
+{
+}
+
+// STUB: LEGORACERS2 0x44f610
+void cHudSprite::FUN_0044f610(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x44f650
+void cHudSprite::FUN_0044f650(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x44f690
+void cHudSprite::FUN_0044f690(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x44f6e0
+void cHudSprite::FUN_0044f6e0(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x46a2e0
+void cHudView::FUN_0046a2e0()
+{
+}
+
+// STUB: LEGORACERS2 0x46a4a0
+void cHudView::FUN_0046a4a0()
+{
+}
+
+// STUB: LEGORACERS2 0x46a880
+void cHudView::FUN_0046a880()
+{
+}
+
+// STUB: LEGORACERS2 0x46a8e0
+void cHudView::FUN_0046a8e0(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x4bedb0
+void cHudScene::FUN_004bedb0()
+{
+}
+
+// STUB: LEGORACERS2 0x4bef60
+void cHudLight::FUN_004bef60()
+{
+}
