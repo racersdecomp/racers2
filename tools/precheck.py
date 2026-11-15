@@ -25,7 +25,6 @@ added, or similarity different from the base) and FAIL on DIFFERENT.
 """
 import argparse
 import bisect
-import hashlib
 import json
 import os
 import re
@@ -365,9 +364,8 @@ def reccmp_json(bdir, out):
 		raise RuntimeError('reccmp failed in %s: %s' % (bdir, (p.stdout + p.stderr)[-500:]))
 
 
-def build_base(sha, cache, only=None):
+def build_base(sha, cache):
 	"""Build `sha` in a temporary worktree (its own tools/cmp.sh) and cache its reccmp JSON.
-	only: list of src files -> LR2_ONLY subset build (quick mode; the cache name encodes the subset).
 	If another precheck is already building the same commit we wait for its result instead of failing."""
 	os.makedirs(os.path.dirname(cache), exist_ok=True)
 	lock = cache + '.lock'
@@ -399,11 +397,9 @@ def build_base(sha, cache, only=None):
 			shutil.rmtree(wt, ignore_errors=True)
 		git('worktree', 'add', '--detach', wt, sha)
 		print('       building base %s%s in %s (once per commit, cached for all worktrees) ...' % (
-			sha[:10], ' [quick subset]' if only else '', rel(wt)), flush=True)
+			sha[:10], '', rel(wt)), flush=True)
 		log = os.path.join(ROOT, 'build', 'precheck_base_%s.log' % sha[:10])
 		env = dict(os.environ)
-		if only:
-			env['LR2_ONLY'] = ';'.join(f for f in only if os.path.exists(os.path.join(wt, f)))
 		with open(log, 'w') as f:
 			r = subprocess.run(['bash', 'tools/cmp.sh'], cwd=wt, stdout=f, stderr=subprocess.STDOUT, env=env)
 		if r.returncode:
@@ -445,22 +441,25 @@ def load_funcs(path):
 	return out
 
 
-def check_e(base_sha, cur_json, only=None):
-	name = base_sha
-	if only:
-		name = 'quick-%s-%s' % (base_sha[:10], hashlib.sha1(','.join(sorted(only)).encode()).hexdigest()[:10])
-	cache = os.path.join(SHARED, 'notes', 'reccmp_cache', name + '.json')
+def check_e(base_sha, cur_json, scope=None):
+	"""scope: set of addresses (--quick: functions annotated in the changed units); None = everything.
+	In quick mode an uncached base is NOT built (that is the slow part): e is skipped with an INFO line."""
+	cache = os.path.join(SHARED, 'notes', 'reccmp_cache', base_sha + '.json')
 	if not os.path.exists(cache):
-		build_base(base_sha, cache, only)
+		if scope is not None:
+			report('e', 'INFO', 'quick: base %s has no cached reccmp JSON (nobody built/landed it yet); regression check skipped - '
+			       'run the full precheck once to create it' % base_sha[:10])
+			return
+		build_base(base_sha, cache)
 	base, cur = load_funcs(cache), load_funcs(cur_json)
-	full_b = {a for a, (_, m) in base.items() if m >= 1.0}
-	full_c = {a for a, (_, m) in cur.items() if m >= 1.0}
+	full_b = {a for a, (_, m) in base.items() if m >= 1.0 and (scope is None or a in scope)}
+	full_c = {a for a, (_, m) in cur.items() if m >= 1.0 and (scope is None or a in scope)}
 	drops = []
 	for a in sorted(full_b - full_c):
 		now = cur.get(a)
 		drops.append('0x%x %s: 100%% -> %s' % (a, base[a][0], 'not compared (removed / stub)' if now is None else '%.2f%%' % (now[1] * 100)))
-	report('e', 'FAIL' if drops else 'PASS', 'regressions vs base %s: %d dropped from 100%% (%d -> %d at 100%%, +%d new)' % (
-		base_sha[:10], len(drops), len(full_b), len(full_c), len(full_c - full_b)), drops)
+	report('e', 'FAIL' if drops else 'PASS', 'regressions vs base %s%s: %d dropped from 100%% (%d -> %d at 100%%, +%d new)' % (
+		base_sha[:10], '' if scope is None else ' [quick: %d functions of the changed units]' % len(scope), len(drops), len(full_b), len(full_c), len(full_c - full_b)), drops)
 
 
 def branch_functions(base_sha):
@@ -524,14 +523,22 @@ def check_equiv(base_sha, cur_json, bdir):
 		len(scope), ', '.join('%s %d' % kv for kv in sorted(counts.items()))), bad)
 
 
-def changed_units(base_sha):
-	"""(.cpp files under src/ changed since the base or in the working tree, changed headers)"""
+def quick_scope(base_sha):
+	"""(addresses annotated in the .cpp files changed since the base or in the working tree - at HEAD/working tree
+	or at the base -, those files, changed headers)"""
 	names = set(git('diff', '--name-only', base_sha, 'HEAD', check=False).splitlines())
 	names |= set(git('diff', '--name-only', 'HEAD', check=False).splitlines())
-	cpp = sorted(n for n in names if n.startswith('src/') and n.endswith('.cpp') and not n.endswith('stubs_auto.cpp')
-	             and os.path.exists(os.path.join(ROOT, n)))
+	cpp = sorted(n for n in names if n.startswith('src/') and n.endswith('.cpp') and not n.endswith('stubs_auto.cpp'))
 	hdr = sorted(n for n in names if n.endswith('.h'))
-	return cpp, hdr
+	pat = re.compile(r'^\s*// (?:FUNCTION|STUB): LEGORACERS2 (0x[0-9a-fA-F]+)', re.M)
+	addrs = set()
+	for n in cpp:
+		texts = [git('show', base_sha + ':' + n, check=False)]
+		if os.path.exists(os.path.join(ROOT, n)):
+			texts.append(open(os.path.join(ROOT, n), encoding='latin-1').read())
+		for t in texts:
+			addrs |= {int(m, 16) for m in pat.findall(t)}
+	return addrs, cpp, hdr
 
 
 def main():
@@ -540,8 +547,8 @@ def main():
 	ap.add_argument('--notes', help='worker notes file for f')
 	ap.add_argument('--no-build', action='store_true', help='reuse the exe in build/ (no tools/cmp.sh run)')
 	ap.add_argument('--static', action='store_true', help='source checks a-d only')
-	ap.add_argument('--quick', action='store_true', help='e/f only for the .cpp units this branch changed (subset build in build-quick/; '
-	                'much faster, does not see header dependents - the real gate is the full run)')
+	ap.add_argument('--quick', action='store_true', help='e only for the functions of the .cpp units this branch changed; incremental build in build/, '
+	                'and an uncached base is not built (e skipped with INFO) - the real gate is the full run')
 	ap.add_argument('--equiv', action='store_true', help='run tools/equiv.py on the functions changed since the base; FAIL on DIFFERENT')
 	ap.add_argument('--all-low', action='store_true', help='f: consider every function, not only this branch')
 	args = ap.parse_args()
@@ -562,38 +569,33 @@ def main():
 		try:
 			base_ref = args.base or git('merge-base', 'HEAD', 'integration')
 			base_sha = git('rev-parse', base_ref + '^{commit}')
-			only = None
-			bname = 'build'
+			scope = None
+			bdir = os.path.join(ROOT, 'build')
 			if args.quick:
-				only, hdr = changed_units(base_sha)
-				bname = 'build-quick'
+				scope, cpp, hdr = quick_scope(base_sha)
 				if hdr:
-					print('[INFO] quick  %d header(s) changed (%s): units that merely include them are not rebuilt in --quick' % (
+					print('[INFO] quick  %d header(s) changed (%s): functions of units that merely include them are not checked' % (
 						len(hdr), ', '.join(hdr[:5])))
-				if not only:
+				if not cpp:
 					report('e', 'PASS', 'quick: no .cpp unit changed since base %s' % base_sha[:10])
 					raise StopIteration
-				print('[INFO] quick  building %d changed unit(s): %s' % (len(only), ', '.join(only[:8])))
-			bdir = os.path.join(ROOT, bname)
+				print('[INFO] quick  %d changed unit(s), %d functions in scope: %s' % (len(cpp), len(scope), ', '.join(cpp[:8])))
 			if not args.no_build:
 				os.makedirs(bdir, exist_ok=True)
-				env = dict(os.environ, LR2_BUILD=bname)
-				if only:
-					env['LR2_ONLY'] = ';'.join(only)
+				env = dict(os.environ)
 				with stage('current build (cmp.sh)'):
 					with open(os.path.join(bdir, 'precheck_cmp.txt'), 'w') as f:
 						r = subprocess.run(['bash', 'tools/cmp.sh'], stdout=f, stderr=subprocess.STDOUT, env=env)
 					if r.returncode:
-						raise RuntimeError('the tree does not build (see %s/precheck_cmp.txt)' % bname)
+						raise RuntimeError('the tree does not build (see build/precheck_cmp.txt)')
 			cur_json = os.path.join(bdir, 'precheck_cur.json')
 			if os.path.exists(cur_json):
 				os.remove(cur_json)
 			with stage('reccmp (current)'):
 				reccmp_json(bdir, cur_json)
-			if not only:
-				save_head_cache(cur_json)
+			save_head_cache(cur_json)
 			with stage('regression check e (base build if uncached)'):
-				check_e(base_sha, cur_json, only)
+				check_e(base_sha, cur_json, scope)
 			check_f(base_sha, cur_json, args.notes, args.all_low)
 			if args.equiv:
 				with stage('equiv'):
