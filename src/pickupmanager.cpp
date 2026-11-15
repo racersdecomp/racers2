@@ -362,7 +362,8 @@ int cPickupManager::FUN_004905a0(cObject* p_racer)
 		roll = 0.0f;
 	} else {
 		cRandomFloat* r = &random->m_float0;
-		r->m_seed = r->m_add + r->m_seed * r->m_mul;
+		r->m_seed = r->m_seed * r->m_mul;
+		r->m_seed += r->m_add;
 		union {
 			unsigned int u;
 			float f;
