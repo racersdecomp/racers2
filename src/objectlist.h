@@ -76,6 +76,7 @@ public:
 	void FUN_004aa410(char* p_a, float* p_b, float* p_c, int p_d);
 	void FUN_004aa530();
 	int FUN_004aa540();  // objectrender.cpp: visibility test, also sets the fade
+	void FUN_00439b50(int p_param); // bonusvortex.cpp: 0 sets the render/active flag bits 1-3, non-zero clears them
 
 	cTypeId m_type;            // 0x04
 	unsigned int m_flags;      // 0x08

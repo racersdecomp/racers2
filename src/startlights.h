@@ -9,6 +9,7 @@
 #include "particlepool.h"
 #include "name.h"
 #include "light.h"
+#include "soundmanager.h"
 #include "posobject.h"
 #include "terrain.h"
 
@@ -35,24 +36,21 @@ public:
 
 class cStartLights;
 
-// A sound voice, as far as the start lights use it (vtable+0x38: stop).
-class cStartLightsVoice {
+// A sound voice (soundmanager.h).
+typedef cSoundVoice cStartLightsVoice;
+
+// The car the lights are for: a cObject whose +0x54 part is the body and whose +0x168 is its position.
+class cStartLightsCar : public cObject {
 public:
-	virtual void VTable0x00() = 0;
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
-	virtual void VTable0x14() = 0;
-	virtual void VTable0x18() = 0;
-	virtual void VTable0x1c() = 0;
-	virtual void VTable0x20() = 0;
-	virtual void VTable0x24() = 0;
-	virtual void VTable0x28() = 0;
-	virtual void VTable0x2c() = 0;
-	virtual void VTable0x30() = 0;
-	virtual void VTable0x34() = 0;
-	virtual void VTable0x38() = 0;
+	char m_unk0x58[0x168 - 0x58]; // 0x58
+	sVec3 m_unk0x168;             // 0x168
+};
+
+// The race manager's cars (0x554474 +0x64): the one the camera follows is m_cars[m_index].
+struct sStartLightsCars {
+	char m_unk0x00[0x68];        // 0x00
+	cStartLightsCar* m_cars[51]; // 0x68
+	int m_index;                 // 0x134
 };
 
 // The six particle nodes that make up the lights of a cStartLights; embedded at 0x5c in it and
@@ -73,6 +71,8 @@ public:
 	virtual void FUN_0040ef50(); // 0x08: draw the first node if it is in view
 	virtual void FUN_0040f010(int p_unused); // 0x0c: draw the nodes
 	virtual void FUN_0040f0a0(); // 0x10: give the nodes back
+
+	void FUN_0040f0e0();         // not virtual: place the six lights around the car
 
 	sUnk0x67a318Node* m_nodes[6]; // 0x04
 	int m_count;                  // 0x1c
@@ -103,19 +103,19 @@ public:
 	void FUN_00410040();
 	void FUN_00410090(int p_which, int p_unused);
 	float FUN_00410280();
-	void FUN_0040f7e0();
 	void FUN_0040fb70();
 	void FUN_0040fbc0(int p_a);
+	void FUN_0040f7e0();          // creates the two sounds ("321" and "Go")
 
-	int m_unk0x58;                  // 0x58
+	cStartLightsCar* m_unk0x58;     // 0x58 the car
 	cStartLightSet m_lights;        // 0x5c
-	sUnk0x67a318Node* m_unk0x8c[3]; // 0x8c
+	sUnk0x4c06d0* m_unk0x8c[3];     // 0x8c the materials "LIGHT1" - "LIGHT3"
 	int m_unk0x98;                  // 0x98 state, -1 = none
 	float m_unk0x9c;                // 0x9c
 	cStartLightsVoice* m_unk0xa0;   // 0xa0
 	cStartLightsVoice* m_unk0xa4;   // 0xa4
 	int m_unk0xa8;                  // 0xa8
-	cObject* m_unk0xac;             // 0xac light source (cStartLightSource)
+	cStartLightSource* m_unk0xac;   // 0xac light source
 	int m_unk0xb0;                  // 0xb0 texture handle
 	float m_unk0xb4;                // 0xb4
 };

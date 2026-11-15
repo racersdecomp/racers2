@@ -66,7 +66,6 @@
 #include "skidmark.h"
 #include "slizerdisk.h"
 #include "specialglyphs.h"
-#include "startlights.h"
 #include "stubs.h"
 #include "stubs_g6.h"
 #include "textbox.h"
@@ -91,11 +90,6 @@ const sComboStep** g_cheatSequences;
 // autostub: ?g_unk0x53ed7c@@3PAPBDA
 // GLOBAL: LEGORACERS2 0x53ed7c
 const char* g_unk0x53ed7c[8];
-
-// autostub: ?g_unk0x541b78@@3PAVcObjectFactory@@A
-// cBonusVortex factory
-// GLOBAL: LEGORACERS2 0x541b78
-cObjectFactory* g_unk0x541b78;
 
 // autostub: ?g_unk0x541e68@@3PAVcObjectFactory@@A
 // cGoldenBrick factory
@@ -619,12 +613,6 @@ int cUnk0x554478::FUN_00406980(cObject*)
 // autostub: ??0sVec2@@QAE@XZ
 // STUB: LEGORACERS2 0x409190
 sVec2::sVec2()
-{
-}
-
-// autostub: ?FUN_0040f7e0@cStartLights@@QAEXXZ
-// STUB: LEGORACERS2 0x40f7e0
-void cStartLights::FUN_0040f7e0()
 {
 }
 
