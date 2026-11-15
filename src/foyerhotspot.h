@@ -11,6 +11,7 @@ class cUnk0x55447c {
 public:
 	void FUN_0043a410(cFoyerHotSpot* p_spot); // m_spots[p_spot->m_index] = p_spot
 	void FUN_0043a420(cFoyerHotSpot* p_spot); // m_spots[p_spot->m_index] = 0
+	int FUN_0043abf0(sVec3* p_out);
 };
 
 extern cUnk0x55447c* g_unk0x55447c;

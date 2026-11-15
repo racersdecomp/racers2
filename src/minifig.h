@@ -5,6 +5,7 @@
 #include "objectlist.h"
 #include "factoryrefs.h"
 #include "controller.h"
+#include "foyerhotspot.h"
 #include "random.h"
 #include "soundmanager.h"
 #include "unk679e34.h"
@@ -136,6 +137,7 @@ public:
 	void FUN_004518d0();
 	void FUN_00452fc0();
 	void FUN_004c1e10(int p_a);
+	void FUN_004525b0(float p_a, int p_b);
 	void FUN_004c26e0(int p_a);
 	void FUN_004c24b0(const sVec3* p_a);
 	void FUN_00452a40(const sQuat* p_a);
@@ -183,6 +185,36 @@ public:
 
 extern cUnk0x554470* g_unk0x554470;
 extern int g_unk0x572f94;
+extern int g_unk0x554450;
+
+class cUnk0x5544b4 {
+public:
+	char m_unk0x00[0xf8]; // 0x00
+	int m_unk0xf8;        // 0xf8
+};
+
+extern cUnk0x5544b4* g_unk0x5544b4;
+
+// Provisional: the tracks table g_unk0x554474 points at (checkpoint positions per index).
+struct sUnk0x554474Entry {
+	char m_unk0x00[0x168]; // 0x00
+	sVec3 m_unk0x168;      // 0x168
+};
+
+struct sUnk0x554474Inner {
+	char m_unk0x00[0x68];             // 0x00
+	sUnk0x554474Entry* m_unk0x68[8];  // 0x68
+	char m_unk0x88[0x134 - 0x88];     // 0x88
+	int m_unk0x134;                   // 0x134
+};
+
+class cUnk0x554474 {
+public:
+	char m_unk0x00[0x64];       // 0x00
+	sUnk0x554474Inner* m_unk0x64; // 0x64
+};
+
+extern cUnk0x554474* g_unk0x554474;
 extern float g_unk0x579128;
 
 // Per-character table entry of the table g_unk0x53e3c0 points at (entries 0x344 bytes apart,
@@ -204,6 +236,12 @@ public:
 };
 
 extern cUnk0x53e3c0* g_unk0x53e3c0;
+
+// Provisional: object the car links to (m_unk0x14 is an index into g_unk0x554474's table).
+struct sCarLink {
+	char m_unk0x00[0x14]; // 0x00
+	int m_unk0x14;        // 0x14
+};
 
 // Provisional: the car's physics state, only the velocity.
 struct sCarPhysics {
@@ -257,7 +295,9 @@ public:
 	float m_unk0xe8;               // 0xe8
 	char m_unk0xec[0xf4 - 0xec];   // 0xec
 	short m_unk0xf4;               // 0xf4
-	char m_unk0xf6[0x194 - 0xf6];  // 0xf6
+	char m_unk0xf6[0x120 - 0xf6];  // 0xf6
+	sCarLink* m_unk0x120;          // 0x120
+	char m_unk0x124[0x194 - 0x124]; // 0x124
 	float m_unk0x194;              // 0x194
 	char m_unk0x198[0x1e8 - 0x198]; // 0x198
 	sCarPhysics* m_unk0x1e8;       // 0x1e8
@@ -313,6 +353,8 @@ public:
 	void FUN_00450c30();
 	void FUN_0044fe60(const sVec3* p_vec);
 	void FUN_00450c10();
+	void FUN_00450d10(int p_a);
+	void FUN_00450d60();
 	void FUN_00451440();
 	void FUN_004504a0(float p_a);
 	void FUN_004513f0();

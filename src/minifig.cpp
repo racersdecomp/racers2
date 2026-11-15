@@ -577,3 +577,50 @@ void cMiniFigPart::FUN_004518d0()
 
 	FUN_00452fc0();
 }
+
+// FUNCTION: LEGORACERS2 0x450d10
+void cMiniFig::FUN_00450d10(int p_a)
+{
+	FUN_0044f920();
+	if (g_unk0x554450 == 6) {
+		cUnk0x53e3c0* manager = g_unk0x53e3c0;
+		int value = g_unk0x5544b4->m_unk0xf8;
+		if (manager->m_unk0x0c == 0 && m_unk0x5c == 0) {
+			if (value == 1 || value == 2) {
+				m_unk0x64->FUN_004525b0(1.0f, 1);
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x450d60
+void cMiniFig::FUN_00450d60()
+{
+	m_unk0x64->FUN_004c26e0(0);
+	if (g_unk0x554450 == 3) {
+		sVec3 v;
+		if (g_unk0x55447c->FUN_0043abf0(&v)) {
+			cMiniFigPart* part = m_unk0x64;
+			part->m_unk0x19c = v;
+			part->m_unk0x1cc = 1.0f;
+			part->FUN_004c26e0(1);
+		}
+	}
+	else if (g_unk0x554450 == 4) {
+		sCarLink* link = m_unk0x5c->m_unk0x120;
+		if (link) {
+			int index = link->m_unk0x14;
+			cUnk0x554474* tracks = g_unk0x554474;
+			if (!index) {
+				index = tracks->m_unk0x64->m_unk0x134;
+			}
+
+			sVec3* p = &tracks->m_unk0x64->m_unk0x68[index]->m_unk0x168;
+			sVec3 v = *p;
+			m_unk0x64->FUN_004c26e0(1);
+			cMiniFigPart* part = m_unk0x64;
+			part->m_unk0x1cc = 1.0f;
+			part->m_unk0x19c = v;
+		}
+	}
+}

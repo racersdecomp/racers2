@@ -539,6 +539,26 @@ void cUnk0x554494::FUN_0044e190(int p_a, int p_b, int p_c)
 // GLOBAL: LEGORACERS2 0x554470
 cUnk0x554470* g_unk0x554470;
 
+// GLOBAL: LEGORACERS2 0x554450
+int g_unk0x554450;
+
+// GLOBAL: LEGORACERS2 0x5544b4
+cUnk0x5544b4* g_unk0x5544b4;
+
+// GLOBAL: LEGORACERS2 0x554474
+cUnk0x554474* g_unk0x554474;
+
+// STUB: LEGORACERS2 0x43abf0
+int cUnk0x55447c::FUN_0043abf0(sVec3* p_out)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4525b0
+void cMiniFigPart::FUN_004525b0(float p_a, int p_b)
+{
+}
+
 // GLOBAL: LEGORACERS2 0x572f94
 int g_unk0x572f94;
 
