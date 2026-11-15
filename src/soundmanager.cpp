@@ -3,6 +3,7 @@
 #include "debug.h"
 #include "memmanager.h"
 #include "objectaccess.h"
+#include "sound3d.h"
 #include "sounddevice.h"
 #include "soundmono.h"
 #include "soundstereo.h"
@@ -134,7 +135,7 @@ void cSoundManager::FUN_004af4e0()
 		}
 		break;
 	case 2:
-		g_soundDriver = new cSoundDriver0x4ef930(g_soundHwnd);
+		g_soundDriver = new cSound3D(g_soundHwnd);
 		if (!g_soundDriver->m_ok) {
 			VTable0x14(1);
 		}
@@ -865,4 +866,10 @@ void cSoundManager::FUN_004b07e0()
 	for (int i = 0; i < 0x100; i++) {
 		m_samples[i].FUN_004b0a90();
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x4b0f90
+int cSoundManager::FUN_004b0f90()
+{
+	return m_unk0x24b9c > 0;
 }

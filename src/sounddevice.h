@@ -36,23 +36,14 @@ public:
 	int m_ok;                          // 0x0c
 };
 
-// Not decompiled yet (placeholders in stubs.cpp); all cdecl. FUN_005033c0 / FUN_00503390 (zero /
+// Sound file helpers (oggutil.cpp); all cdecl. FUN_005033c0 / FUN_00503390 (zero /
 // copy memory) and FUN_00503340 (linear volume to a log scale): soundmanager.h.
 int FUN_00502fc0(void* p_wav, WAVEFORMATEX** p_format, void** p_data, int* p_length, int* p_bits); // parse a WAV/AIFF image
 void FUN_00502f40(void* p_dst, const void* p_src, int p_count, int p_bits);                       // copy samples (8-bit: sign flip, 16: byte swap)
 
-// DirectSound 3D device (0x4ef910 - 0x4f04c0, not decompiled; placeholders in stubs.cpp).
-// SIZE 0x24
-class cSoundDriver0x4ef930 : public cSoundDevice {
-public:
-	cSoundDriver0x4ef930(HWND p_hwnd);
-	void Init(HWND p_hwnd);
-	void DestroyBuffer(IDirectSoundBuffer** p_buf);
-	void ReleaseSound(cSoundInstance* p_sound);
-	void VTable0x1c();
-	void Update(cSoundInstance* p_sound);
+// DirectX error reporting (0x5032f0): debug-prints the formatted message, the code and its text.
+void FUN_005032f0(int p_result, const char* p_format, ...);
 
-	int m_unk0x10[5]; // 0x10
-};
+// The DirectSound 3D device is cSound3D (sound3d.h).
 
 #endif // SOUNDDEVICE_H

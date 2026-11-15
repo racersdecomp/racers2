@@ -52,3 +52,23 @@ set_source_files_properties("${LR2_SRC_DIR}/ctlutil.cpp" "${LR2_SRC_DIR}/wxlist.
 target_link_directories(lr2 PRIVATE "${DX8SDK_DIR}/lib")
 target_link_libraries(lr2 PRIVATE strmiids dsound)
 target_link_options(lr2 PRIVATE "/OPT:NOREF" "/MAP")
+
+# --- Xiph (vendored libvorbis 1.0rc1 + libogg 1.0rc2, see third_party/xiph/README.md) ---
+# Plain C with the game's /O2 /MT (no /GX), listed in the original link order. Skipped for LR2_ONLY builds.
+if(NOT LR2_ONLY)
+  set(XIPH_DIR "${CMAKE_SOURCE_DIR}/third_party/xiph")
+  set(XIPH_SOURCES "")
+  foreach(f vorbis/lib/block vorbis/lib/info ogg/src/framing vorbis/lib/synthesis ogg/src/bitwise
+      vorbis/lib/envelope vorbis/lib/sharedbook vorbis/lib/window vorbis/lib/mdct vorbis/lib/lpc
+      vorbis/lib/psy vorbis/lib/codebook vorbis/lib/mapping0 vorbis/lib/res0 vorbis/lib/floor1
+      vorbis/lib/floor0 vorbis/lib/time0 vorbis/lib/smallft vorbis/lib/lsp vorbis/lib/analysis
+      vorbis/lib/registry)
+    list(APPEND XIPH_SOURCES "${XIPH_DIR}/${f}.c")
+  endforeach()
+  target_sources(lr2 PRIVATE ${XIPH_SOURCES})
+  set_source_files_properties(${XIPH_SOURCES} PROPERTIES COMPILE_OPTIONS
+    "/I${XIPH_DIR}/vorbis/include;/I${XIPH_DIR}/vorbis/lib;/I${XIPH_DIR}/ogg/include")
+endif()
+# Game code (commentaryplayer.cpp) uses the public Xiph headers.
+target_include_directories(lr2 PRIVATE "${CMAKE_SOURCE_DIR}/third_party/xiph/vorbis/include"
+  "${CMAKE_SOURCE_DIR}/third_party/xiph/ogg/include")

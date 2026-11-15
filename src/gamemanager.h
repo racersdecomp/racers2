@@ -3,6 +3,7 @@
 
 #include "gameview.h"
 #include "objectlist.h"
+#include "specialglyphs.h"
 
 // Parts of the "Game Manager" object (g_unk0x5543f8, a cObject built at 0x406fa0 in the unit
 // before this one) and of the structures it contains that the unit at 0x40a870 - 0x40b3e0
@@ -302,7 +303,10 @@ public:
 // names use it.
 class cUnk0x679b74Names {
 public:
-	void FUN_00433750(const sWideName* p_name, int p_index);
+	void FUN_00433750(const sWideName* p_name, int p_index)
+	{
+		((cUnk0x679b74*) this)->FUN_00433750((const wchar_t*) p_name, p_index);
+	}
 };
 
 extern const int g_unk0x53ee68[25];      // default values of the table at 0x15c

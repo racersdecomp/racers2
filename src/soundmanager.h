@@ -15,7 +15,7 @@
 class cObject;
 
 // Sound output back end (cSoundDevice, sounddevice.h), chosen by cSoundManager's mode: cSoundMono
-// (0x4f0aa0), cSoundStereo (0x4f04e0) or the 3D device cSoundDriver0x4ef930.
+// (0x4f0aa0), cSoundStereo (0x4f04e0) or the 3D device cSound3D (sound3d.h).
 class cSoundDevice;
 
 // Loaded sound sample, 0x100 of them in cSoundManager (methods at 0x4b0a20 - 0x4b0bd0).
@@ -185,20 +185,9 @@ struct sSoundDesc {
 
 class cWavStream; // streamed music player (0xb0 bytes, 0x4f13e0 - 0x4f2110): wavstream.h
 
-// Speech commentary player (0x42f8 bytes, 0x4f2110 - ~0x4f2590), cSoundManager::m_unk0x24ba4.
-class cUnk0x4f2110 {
-public:
-	cUnk0x4f2110(int p_a, LPDIRECTSOUND p_dsound, int p_b, int p_c); // 0x4f2110
-	~cUnk0x4f2110();                                                 // 0x4f2250
-
-	void FUN_004f2450(int p_a, int p_b); // play a sample
-	void FUN_004f24e0();                 // stop
-	void FUN_004f2560(int p_a);
-	int FUN_004f2590();                  // busy
-
-	int m_unk0x00;          // 0x00
-	char m_unk0x04[0x42f4]; // 0x04
-};
+// Speech commentary player (Ogg Vorbis stream, 0x42f8 bytes, 0x4f2110 - 0x4f2ec0),
+// cSoundManager::m_unk0x24ba4: commentaryplayer.h.
+class cUnk0x4f2110;
 
 // Entry of the table that cSoundManager::FUN_004b0ed0 searches (a listener?). Only the object is
 // known.
@@ -239,8 +228,8 @@ public:
 	virtual void VTable0x64(int p_pause) = 0;
 	virtual void VTable0x68(float p_left, float p_right) = 0;
 	virtual void VTable0x6c(float* p_left, float* p_right) = 0;
-	virtual void VTable0x70() = 0;
-	virtual void VTable0x74() = 0;
+	virtual void VTable0x70(sName24* p_name, cObject* p_owner) = 0; // registers a camera as listener
+	virtual void VTable0x74(void* p_object) = 0; // takes the camera that was registered
 	virtual void VTable0x78() = 0;
 	virtual void VTable0x7c() = 0;
 	virtual void VTable0x80() = 0;
@@ -291,8 +280,8 @@ public:
 	void VTable0x64(int p_pause);                                         // vtable+0x64 pause / resume CD
 	void VTable0x68(float p_left, float p_right);                         // vtable+0x68 set CD volume
 	void VTable0x6c(float* p_left, float* p_right);                       // vtable+0x6c get CD volume
-	void VTable0x70() {}
-	void VTable0x74() {}
+	void VTable0x70(sName24* p_name, cObject* p_owner) {}
+	void VTable0x74(void* p_object) {}
 	void VTable0x78() {}
 	void VTable0x7c() {}
 	void VTable0x80() {}
@@ -319,6 +308,7 @@ public:
 	void FUN_004b0d80();
 	void FUN_004b0df0(const sVec3* p_pos, sVec3* p_out);
 	void FUN_004b0ed0(const sVec3* p_pos, struct sSoundListener** p_out); // nearest listener to a position?
+	int FUN_004b0f90();                 // true while m_unk0x24b9c is positive (listener count?)
 	int FUN_004ee880(int p_b, int p_a); // queue a commentary sample
 	int FUN_004ee900();                 // play the next queued sample
 	void FUN_004eec30();

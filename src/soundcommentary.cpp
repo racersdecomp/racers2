@@ -1,3 +1,4 @@
+#include "commentaryplayer.h"
 #include "maths.h"
 #include "sounddevice.h"
 #include "soundmanager.h"

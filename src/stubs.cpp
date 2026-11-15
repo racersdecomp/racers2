@@ -1181,11 +1181,6 @@ void cUnk0x549dfcView::FUN_004c0ee0(int p_id, int p_flag)
 {
 }
 
-// STUB: LEGORACERS2 0x4c3540
-cUnk0x4c3540::cUnk0x4c3540(int p_a, sFileName* p_name, int p_b, int p_c, int p_d)
-{
-}
-
 // STUB: LEGORACERS2 0x4c3db0
 int sFont::FUN_004c3db0(int p_char, sOverlaySpriteDesc* p_quad, float* p_width)
 {
@@ -1284,42 +1279,6 @@ void cDisplay::FUN_004ec2c0(int p_value)
 
 // STUB: LEGORACERS2 0x4ee6d0
 HWND FUN_004ee6d0()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4ef930
-cSoundDriver0x4ef930::cSoundDriver0x4ef930(HWND p_hwnd)
-{
-}
-
-// STUB: LEGORACERS2 0x4f2110
-cUnk0x4f2110::cUnk0x4f2110(int p_a, LPDIRECTSOUND p_dsound, int p_b, int p_c)
-{
-}
-
-// STUB: LEGORACERS2 0x4f2250
-cUnk0x4f2110::~cUnk0x4f2110()
-{
-}
-
-// STUB: LEGORACERS2 0x4f2450
-void cUnk0x4f2110::FUN_004f2450(int p_a, int p_b)
-{
-}
-
-// STUB: LEGORACERS2 0x4f24e0
-void cUnk0x4f2110::FUN_004f24e0()
-{
-}
-
-// STUB: LEGORACERS2 0x4f2560
-void cUnk0x4f2110::FUN_004f2560(int p_a)
-{
-}
-
-// STUB: LEGORACERS2 0x4f2590
-int cUnk0x4f2110::FUN_004f2590()
 {
 	return 0;
 }
@@ -1431,33 +1390,6 @@ sCollisionEntry::~sCollisionEntry()
 {
 }
 
-// STUB: LEGORACERS2 0x502f40
-void FUN_00502f40(void* p_dst, const void* p_src, int p_count, int p_bits)
-{
-}
-
-// STUB: LEGORACERS2 0x502fc0
-int FUN_00502fc0(void* p_wav, WAVEFORMATEX** p_format, void** p_data, int* p_length, int* p_bits)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x503340
-float FUN_00503340(float p_volume)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x503390
-void FUN_00503390(void* p_dst, const void* p_src, int p_size)
-{
-}
-
-// STUB: LEGORACERS2 0x5033c0
-void FUN_005033c0(void* p_dst, int p_size)
-{
-}
-
 // STUB: LEGORACERS2 0x505300
 cUnk0x505300::cUnk0x505300()
 {
@@ -1512,11 +1444,6 @@ int cLR2App::VTable0x7c()
 
 
 
-void cSoundDriver0x4ef930::Init(HWND p_hwnd) {}
-void cSoundDriver0x4ef930::DestroyBuffer(IDirectSoundBuffer** p_buf) {}
-void cSoundDriver0x4ef930::ReleaseSound(cSoundInstance* p_sound) {}
-void cSoundDriver0x4ef930::VTable0x1c() {}
-void cSoundDriver0x4ef930::Update(cSoundInstance* p_sound) {}
 
 // Also 0x479030 (folded into the annotated copy, cSecondaryFXManager::FUN_004aa790).
 sCineSlot::~sCineSlot() {}

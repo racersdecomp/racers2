@@ -4,6 +4,7 @@
 #include "posobject.h"
 #include "bonuspickup.h"
 #include "terrain.h"
+#include "gamesettings.h"
 
 // cUnk0x4c4140 (the terrain bounds object, typedef of sUnk0x4faef0Owner): bonuspickup.h.
 
@@ -12,12 +13,6 @@ class cHud;
 // The global game state at 0x53e3c0 (sGameState): terrain.h.
 
 // Pointed to by the variable at 0x53e3bc; +0xb0 is the language index.
-struct sGameSettings {
-	char m_unk0x00[0xb0];
-	int m_language; // 0xb0
-};
-
-extern sGameSettings* g_unk0x53e3bc;
 
 extern int g_unk0x554450;
 

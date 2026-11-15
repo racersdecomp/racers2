@@ -2,6 +2,7 @@
 #define SPECIALGLYPHS_H
 
 #include "overlay.h"
+#include "gamesettings.h"
 
 #include <stddef.h>
 
@@ -37,6 +38,11 @@ struct sSpecialString {
 
 class cUnk0x679b74 {
 public:
+	void FUN_004334c0();                                               // fill from the tables at 0x53fcf0 / 0x53fe10 (glyphtable.cpp)
+	void FUN_00433640();                                               // reset and free
+	void FUN_00433680();                                               // load the glyph textures
+	void FUN_00433700();                                               // release the glyph textures
+	void FUN_00433750(const wchar_t* p_text, int p_index);             // set string p_index's replacement
 	void FUN_004c4eb0(sSpecialGlyph* p_glyph);                         // add a glyph
 	void FUN_004c4ed0(int p_glyph, const sGlyphTexture* p_texture);    // set its texture
 	int FUN_004c4ef0(int p_glyph);                                     // its texture
@@ -61,6 +67,13 @@ public:
 	int m_numGlyphs;                // 0x54
 	sSpecialString* m_strings[16];  // 0x58
 	int m_numStrings;               // 0x98
+	sSpecialGlyph* m_glyphStore;    // 0x9c storage allocated by FUN_004334c0
+	sSpecialString* m_stringStore;  // 0xa0
 };
+
+// The object behind the pointer at 0x53e3bc: sGameSettings (gamesettings.h).
+typedef sGameSettings sUnk0x53e3bcNames;
+class cLocalisation;
+extern cLocalisation* g_unk0x55446c;
 
 #endif // SPECIALGLYPHS_H

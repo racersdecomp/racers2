@@ -181,9 +181,6 @@ int sUnk0x554470Timer::FUN_0042b300()
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x433750
-void cUnk0x679b74Names::FUN_00433750(const sWideName* p_name, int p_index) {}
-
 // STUB: LEGORACERS2 0x44a520
 sPlayerInfo* sGamePlayer::FUN_0044a520(int p_a)
 {
