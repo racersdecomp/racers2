@@ -161,12 +161,12 @@ unsigned int cMaterialList::FUN_004e1c30(unsigned int p_mask)
 	unsigned int bestPriority = 0;
 	unsigned int i;
 	for (i = 0; i < 10; i++) {
-		if (bestPriority <= (unsigned int) m_tiers[i].m_priority && (p_mask & (1 << (i & 0x1f))) != 0) {
-			best = i;
+		if (bestPriority <= (unsigned int) m_tiers[i].m_priority && (p_mask & (1 << i)) != 0) {
 			bestPriority = m_tiers[i].m_priority;
+			best = i;
 		}
 	}
-	return ~(1 << (best & 0x1f)) & p_mask;
+	return ~(1 << best) & p_mask;
 }
 
 // FUNCTION: LEGORACERS2 0x4e1c80
@@ -362,10 +362,10 @@ void sRenderPass::FUN_004e2490()
 sMaterial* cMaterialList::FUN_004e24c0(int p_id)
 {
 	signed char index = (signed char) m_index[p_id];
-	if (index == -1) {
-		return 0;
+	if (index != -1) {
+		return &m_materials[index];
 	}
-	return &m_materials[index];
+	return 0;
 }
 
 // Finds a material for the description; when the hardware cannot do it, textures are dropped from
@@ -392,7 +392,7 @@ void cDisplay::FUN_004e24f0(sMaterialDesc* p_desc)
 		short j;
 		for (j = 0; j < tex->m_count; j++) {
 			int id = tex->m_entries[j].m_id;
-			if ((mask & (1 << (id & 0x1f))) == 0) {
+			if ((mask & (1 << id)) == 0) {
 				tex->FUN_004e2750(id);
 			}
 		}
@@ -401,7 +401,7 @@ void cDisplay::FUN_004e24f0(sMaterialDesc* p_desc)
 		mask = mask & 0xfffffffd;
 		for (j = 0; j < tex->m_count; j++) {
 			int id = tex->m_entries[j].m_id;
-			if ((mask & (1 << (id & 0x1f))) == 0) {
+			if ((mask & (1 << id)) == 0) {
 				tex->FUN_004e2750(id);
 			}
 		}
@@ -426,7 +426,7 @@ void cDisplay::FUN_004e24f0(sMaterialDesc* p_desc)
 		short k;
 		for (k = 0; k < count; k++) {
 			int id = tex->m_entries[k].m_id;
-			if ((kept & (1 << (id & 0x1f))) == 0) {
+			if ((kept & (1 << id)) == 0) {
 				short m = 0;
 				if (count > 0) {
 					do {
@@ -445,7 +445,7 @@ void cDisplay::FUN_004e24f0(sMaterialDesc* p_desc)
 						m++;
 					} while (m < count);
 				}
-				*pMask = *pMask & ~(1 << (id & 0x1f));
+				*pMask = *pMask & ~(1 << id);
 			}
 			count = tex->m_count;
 		}
@@ -475,26 +475,23 @@ sTexEntry& sTexEntry::FUN_004e2730(const sTexEntry& p_other)
 void sTexSet::FUN_004e2750(unsigned int p_id)
 {
 	short count = m_count;
-	short i = 0;
-	if (count > 0) {
-		do {
-			if ((unsigned int) m_entries[i].m_id == p_id) {
-				int n = i;
-				if (n < count - 1) {
-					do {
-						i++;
-						m_entries[n].m_id = m_entries[n + 1].m_id;
-						*(int*) &m_entries[n].m_index = *(int*) &m_entries[n + 1].m_index;
-						n = i;
-					} while (n < m_count - 1);
-				}
-				m_count--;
-				break;
+	short i;
+	for (i = 0; i < count; i++) {
+		if ((unsigned int) m_entries[i].m_id == p_id) {
+			int n = i;
+			if (n < count - 1) {
+				do {
+					i++;
+					m_entries[n].m_id = m_entries[n + 1].m_id;
+					*(int*) &m_entries[n].m_index = *(int*) &m_entries[n + 1].m_index;
+					n = i;
+				} while (n < m_count - 1);
 			}
-			i++;
-		} while (i < count);
+			m_count--;
+			break;
+		}
 	}
-	m_mask = m_mask & ~(1 << (p_id & 0x1f));
+	m_mask = m_mask & ~(1 << p_id);
 }
 
 // FUNCTION: LEGORACERS2 0x4e27c0

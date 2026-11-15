@@ -21,6 +21,9 @@ static const float s_unk0x537048 = 200.0f;
 // FUNCTION: LEGORACERS2 0x4f0aa0
 cSoundMono::cSoundMono(HWND p_hwnd)
 {
+	m_ok = 0;
+	m_primary = 0;
+	m_ds = 0;
 	Init(p_hwnd);
 }
 
