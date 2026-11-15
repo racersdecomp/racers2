@@ -404,11 +404,12 @@ def _dkey(e):
     return (e[0], e[1].i if e[1] else ("x", e[2].sig))
 
 
-def trace_compare(tests, refs_a, refs_b, ignore_states=False):
+def trace_compare(tests, refs_a, refs_b, only=None):
     """Best (fewest differences) pairing of test frames with reference frames; differences that also occur
-    between the two zero-hook runs at the same reference draw are dropped as unstable (animation)."""
+    between the two zero-hook runs at the same reference draw are dropped as unstable (animation). only: a set of
+    categories (missing extra draw pos col uv tex state) to keep; None = all."""
     def count(diffs):
-        return sum(1 for e in diffs if not (ignore_states and e[0] == "state"))
+        return len(diffs)
     best = None
     for side, refs, others in (("A", refs_a, refs_b), ("B", refs_b, refs_a)):
         for ri, r in enumerate(refs):
@@ -419,8 +420,8 @@ def trace_compare(tests, refs_a, refs_b, ignore_states=False):
             noise = noise or set()
             for ti, t in enumerate(tests):
                 d = [e for e in trace_diff(r[1], t[1]) if _dkey(e) not in noise]
-                if ignore_states:
-                    d = [e for e in d if e[0] != "state"]
+                if only:
+                    d = [e for e in d if e[0] in only]
                 if best is None or count(d) < count(best[0]):
                     best = (d, f"{side}{ri}", ti, len(noise), len(r[1]), len(t[1]))
     return best
@@ -469,7 +470,21 @@ def scenario_conf(a):
     if opts.get("scene_draws"):
         spec["scene_draws"] = opts["scene_draws"]
     return {"name": a.scenario, "args": args.split(), "keys": keys, "timeout": timeout, "spec": spec,
-            "oracle": oracle, "ignore_states": bool(getattr(a, "ignore_states", False))}
+            "oracle": oracle, "only": _only(a)}
+
+
+def _only(a):
+    """--only pos,col / --ignore-states -> the trace categories that count (None = all)."""
+    cats = ["missing", "extra", "draw", "pos", "col", "uv", "tex", "state"]
+    if getattr(a, "only", None):
+        want = set(a.only.split(","))
+        bad = want - set(cats)
+        if bad:
+            rt.die(f"--only: unknown categories {sorted(bad)}; known: {', '.join(cats)}")
+        return sorted(want)
+    if getattr(a, "ignore_states", False):
+        return [c for c in cats if c != "state"]
+    return None
 
 
 TRACE_N = 3  # consecutive frames traced per time point
@@ -592,7 +607,7 @@ def judge(conf, ref, r, out_dir=None, detail=8):
             lines.append(f"trace t={ms / 1000:g}s: NO TRACE in the test run")
             continue
         tests = [read_trace(p) for p in gt[ms]]
-        diffs, which, ti, noise, nref, ntest = trace_compare(tests, ra, rb, conf.get("ignore_states"))
+        diffs, which, ti, noise, nref, ntest = trace_compare(tests, ra, rb, set(conf["only"]) if conf.get("only") else None)
         vis = [e for e in diffs if e[0] in VISIBLE]
         if diffs:
             differs = True
@@ -648,7 +663,7 @@ class VisualBisector:
         self.vcache.mkdir(parents=True, exist_ok=True)
 
     def _vkey(self, text):
-        return hashlib.sha1(f"{self.ref["ident"]}|{text}".encode()).hexdigest()[:16]
+        return hashlib.sha1(f"{self.ref['ident']}|{self.conf['oracle']}|{self.conf['only']}|{text}".encode()).hexdigest()[:16]
 
     def test_many(self, configs):
         jobs = []
@@ -744,3 +759,5 @@ def add_args(sub):
     p.add_argument("--trace", dest="oracle", action="store_const", const="trace", help="= --oracle trace")
     p.add_argument("--ignore-states", action="store_true", help="trace: render/texture-stage state differences "
                    "alone do not count")
+    p.add_argument("--only", default=None, help="trace: only these categories count (missing,extra,draw,pos,col,"
+                   "uv,tex,state), e.g. to bisect one symptom at a time")

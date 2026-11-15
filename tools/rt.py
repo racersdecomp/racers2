@@ -947,6 +947,8 @@ def main():
     p.add_argument("--shots", default=None)
     p.add_argument("--burst", default=None)
     p.add_argument("--oracle", default="trace", choices=["trace", "pixels", "both"])
+    p.add_argument("--only", default=None, help="--visual trace oracle: only these categories count, e.g. pos,col")
+    p.add_argument("--ignore-states", action="store_true", help="--visual: state-only differences do not count")
     p = sub.add_parser("unit")
     p.add_argument("--keys", default=None, help='scripted input, e.g. "3:ESC,6.5:ENTER,8:DOWN:500" (seconds:key[:hold ms])')
     p.add_argument("--args", default=None, help="game command line (default: $LR2_GAME_ARGS or /windowed)")
