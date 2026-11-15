@@ -63,13 +63,11 @@ const float g_k0x52f73c = 1.0f;
 
 // The vtable of sUnk0x554474 (0x52f740) comes between these two groups of constants.
 
-// GLOBAL: LEGORACERS2 0x52f794
 const float g_k0x52f794 = 60.0f;
 // GLOBAL: LEGORACERS2 0x52f798
 const float g_k0x52f798 = 120.0f;
 // GLOBAL: LEGORACERS2 0x52f79c
 const float g_k0x52f79c = 1e+11f;
-// GLOBAL: LEGORACERS2 0x52f7a0
 const float g_k0x52f7a0 = 1.1f;
 // GLOBAL: LEGORACERS2 0x52f7a4
 const float g_k0x52f7a4 = -0.25f;
