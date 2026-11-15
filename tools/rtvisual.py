@@ -27,14 +27,14 @@ CELL = 8          # grid cell (pixels) for masks and regions
 MIN_PIXELS = 40   # differing pixels (outside the unstable mask) for a shot to count as DIFFERENT
 DEFAULT_BURST = "8:125"  # ~1 s of frames per time point: covers the menu highlight pulse
 # time points (s) per scenario; the default is a few points before the scenario's timeout
-VISUAL_SHOTS = {"boot": [6, 12, 20], "menu": [40, 46, 52], "intro": [5, 9, 13, 17]}
+VISUAL_SHOTS = {"boot": [6, 12, 20], "menu": [10, 14, 18], "intro": [5, 9, 13, 17]}
 # Visual scenarios (args, keys, timeout, description[, options]) override/extend the rt.py ones. `menu` runs with
 # LR2HOOK_NOMOVIES=1 (lr2hook makes the movie player 0x499500 return at once, in every run alike) and no input:
 # the intro movies were the non-deterministic part (start-up load decides when ESC can skip them; with keys a
 # zero-hook reference was still in intro 3 at 40 s, another stalled on a black frame after a skip), and the main
 # menu then comes up at a stable time and is never touched.
 VISUAL_SCENARIOS = {
-    "menu": ("/windowed", "", 40, "main menu, movies off, no input", {"nomovies": True}),
+    "menu": ("/windowed", "", 20, "main menu, movies off, no input", {"nomovies": True}),
     "intro": ("/windowed", "", 20, "intro movies, no input"),
 }
 

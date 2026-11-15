@@ -1491,6 +1491,8 @@ void InstallTaps()
 }
 
 const DWORD DEBUG_WRITE = 0x4ab310;
+const DWORD MOVIE_PLAYER = 0x499500; // (rt3) FUN_00499500(file, skippable): LR2HOOK_NOMOVIES
+DWORD g_moviePlayerOurs = 0;
 
 struct sCounts {
 	int hooked, backToOrig, skipped, relocs, crt, failed;
@@ -1621,6 +1623,8 @@ void Apply()
 			ParseHex(a3, &v3);
 			ParseHex(a4, &v4);
 			DWORD orig = v1, ours = (DWORD) g_base + v2;
+			if (orig == MOVIE_PLAYER)
+				g_moviePlayerOurs = ours;
 			// F <orig> <our rva> <hookable 1/0> <our size> <unit> <name>
 			//   hookable && enabled: game -> trampoline -> ours. Otherwise ours -> game (so our callers
 			//   and our vtables still reach the original) when our body has room.
@@ -1675,9 +1679,11 @@ void Apply()
 	// end use this to reach the main menu at a stable time.
 	char nm[8];
 	if (GetEnvironmentVariableA("LR2HOOK_NOMOVIES", nm, sizeof(nm)) && nm[0] == '1') {
+		// both entries: the original (game callers) and our copy (our cGmMoviePlayer calls it directly)
 		static const BYTE c_ret1[6] = {0xb8, 0x01, 0x00, 0x00, 0x00, 0xc3}; // mov eax, 1; ret
-		if (WriteBytes((void*) 0x499500, c_ret1, sizeof(c_ret1)))
-			Log("lr2hook: LR2HOOK_NOMOVIES=1: movie player 00499500 returns at once");
+		if (WriteBytes((void*) MOVIE_PLAYER, c_ret1, sizeof(c_ret1))
+			&& (!g_moviePlayerOurs || WriteBytes((void*) g_moviePlayerOurs, c_ret1, sizeof(c_ret1))))
+			Log("lr2hook: LR2HOOK_NOMOVIES=1: movie player 00499500 (and ours %08x) returns at once", g_moviePlayerOurs);
 	}
 	g_rt->stage = 2;
 	Log("lr2hook: %d game functions hooked, %d dll bodies sent back to the original, %d crt bodies unified, "
