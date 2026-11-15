@@ -1,0 +1,481 @@
+#include "effectsmanager.h"
+#include "fxclients.h"
+
+#include "maths.h"
+
+#include "engineconsts.h"
+#include "collisiongrid.h"
+#include "random.h"
+#include "sounddesc.h"
+#include "terrain.h"
+
+#include <stdio.h>
+
+// Unit 0x473150 - 0x4742b0: the effect spawner cUnk0x4731f0 (effectsmanager.h) and the pool of
+// idle clients it creates. The statics at 0x571ca8 - 0x571e60 are this unit's.
+
+// The description of the rock the explosion boulders are built from: the head of a
+// sGeneralMobileDesc up to and including the mobile flags (0xf0 bytes; the static ends at 0x571e3c).
+// SIZE 0xf0
+struct sBoulderDesc {
+	sBoulderDesc() : m_name("Explosion Object"), m_parentName(""), m_model("game data\\common\\effects\\explosions\\models\\rock.md2")
+	{
+		m_flags = 2;
+		m_f[0] = 0.0f;
+		m_f[1] = 0.0f;
+		m_f[2] = 0.0f;
+		m_f[3] = 0.0f;
+		m_f[4] = 0.0f;
+		m_f[5] = 1.0f;
+		m_f[6] = 2.0f;
+		m_f[7] = 0.8f;
+		m_f[8] = 0.0f;
+		m_f[10] = 1.0f;
+		m_f[11] = 1000.0f;
+		m_f[12] = 1.0f;
+		m_f[13] = 1.0f;
+		m_mobileFlags = 0;
+	}
+
+	unsigned int m_flags;       // 0x00
+	sName24 m_name;             // 0x04 (overwritten with "Explosion Boulder %d")
+	sName24 m_parentName;       // 0x1c
+	float m_f[14];              // 0x34 placement and the fields up to the model name
+	sFileName m_model;          // 0x6c
+	unsigned int m_mobileFlags; // 0xec
+};
+
+// Idle clients (vtables 0x532d98 and 0x532d68): every slot does nothing and the update ends the
+// effect.
+// VTABLE: LEGORACERS2 0x532d98
+class cFxIdleA : public cFxClient {
+public:
+	void VTable0x00() {}
+	int VTable0x04() { return 0; }
+	void VTable0x08() {}
+	void VTable0x0c(int p_a) {}
+	void VTable0x10() {}
+	void VTable0x14() {}
+};
+
+// VTABLE: LEGORACERS2 0x532d68
+class cFxIdleB : public cFxIdleA {
+};
+
+// Own-unit constants.
+// GLOBAL: LEGORACERS2 0x532d64
+const float c_unk0x532d64 = 0.25f;
+// GLOBAL: LEGORACERS2 0x547488
+const float c_unk0x547488 = 0.5f;
+
+// Compiler-generated: the maths.h 2 pi initialiser pair (0x473150 thunk, 0x473160).
+
+// GLOBAL: LEGORACERS2 0x571e48
+sName24 g_unk0x571e48("noname");
+
+// GLOBAL: LEGORACERS2 0x571ca8
+float g_unk0x571ca8 = g_unk0x52f2d0 / c_unk0x547488;
+
+// GLOBAL: LEGORACERS2 0x571cb0
+float g_unk0x571cb0 = g_unk0x52f2d0 / c_unk0x532d64;
+
+// FUNCTION: LEGORACERS2 0x4731f0
+cUnk0x4731f0::cUnk0x4731f0()
+{
+	m_unk0x00 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x473210
+void cUnk0x4731f0::FUN_00473210(int p_count, sFxPool* p_pool)
+{
+	for (int i = 0; i < p_count; i++) {
+		p_pool->FUN_00473b30(i)->VTable0x14();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x473250
+void cUnk0x4731f0::FUN_00473250()
+{
+	int i;
+
+	m_unk0xcc = 0;
+	if (m_unk0x00 != 0) {
+		// Already built: shut every client down again and clear the active list.
+		FUN_00473210(0x20, &m_unk0x0c);
+		FUN_00473210(8, &m_unk0x1c);
+		FUN_00473210(8, &m_unk0x2c);
+		FUN_00473210(0x10, &m_unk0x3c);
+		FUN_00473210(0x20, &m_unk0x4c);
+		FUN_00473210(1, &m_unk0x5c);
+		FUN_00473210(8, &m_unk0x6c);
+
+		sFxActive* cur = m_unk0x00;
+		sFxActive* end = cur + m_unk0x08;
+		if (cur < end) {
+			sFxActive* last = end - 1;
+			do {
+				cur->m_item->m_unk0x04 = 0;
+				cur->m_pool->m_used--;
+				if (cur < end - 1) {
+					*cur = *last;
+				}
+				m_unk0x08--;
+				end--;
+				last--;
+			} while (cur < end);
+		}
+		return;
+	}
+
+	static sBoulderDesc s_desc;
+
+	m_unk0x08 = 0;
+	m_unk0x04 = 0x69;
+	m_unk0x00 = (sFxActive*) operator new(0x348);
+
+	m_unk0x0c.m_data = new cFxFlipbook[0x20];
+	m_unk0x0c.m_stride = 0x30;
+	m_unk0x0c.m_count = 0x20;
+	m_unk0x0c.m_used = 0;
+	for (i = 0; i < m_unk0x0c.m_count; i++) {
+		m_unk0x0c.FUN_00473b30(i)->VTable0x00();
+	}
+
+	m_unk0x1c.m_data = new cFxBurst[8];
+	m_unk0x1c.m_stride = 0xfcc;
+	m_unk0x1c.m_count = 8;
+	m_unk0x1c.m_used = 0;
+	for (i = 0; i < m_unk0x1c.m_count; i++) {
+		m_unk0x1c.FUN_00473b30(i)->VTable0x00();
+	}
+
+	m_unk0x2c.m_data = new cFxTrail[8];
+	m_unk0x2c.m_stride = 0xac8;
+	m_unk0x2c.m_count = 8;
+	m_unk0x2c.m_used = 0;
+	for (i = 0; i < m_unk0x2c.m_count; i++) {
+		m_unk0x2c.FUN_00473b30(i)->VTable0x00();
+	}
+
+	m_unk0x3c.m_data = new cFxIdleA[0x10];
+	m_unk0x3c.m_stride = 8;
+	m_unk0x3c.m_count = 0x10;
+	m_unk0x3c.m_used = 0;
+	for (i = 0; i < m_unk0x3c.m_count; i++) {
+		m_unk0x3c.FUN_00473b30(i)->VTable0x00();
+	}
+
+	m_unk0x4c.m_data = new cFxHosted[0x20];
+	m_unk0x4c.m_stride = 0x1fc;
+	m_unk0x4c.m_count = 0x20;
+	m_unk0x4c.m_used = 0;
+	for (i = 0; i < m_unk0x4c.m_count; i++) {
+		m_unk0x4c.FUN_00473b30(i)->VTable0x00();
+	}
+
+	m_unk0x5c.m_data = new cFxSprite;
+	m_unk0x5c.m_stride = 0x28;
+	m_unk0x5c.m_count = 1;
+	m_unk0x5c.m_used = 0;
+	for (i = 0; i < m_unk0x5c.m_count; i++) {
+		m_unk0x5c.FUN_00473b30(i)->VTable0x00();
+	}
+
+	m_unk0x6c.m_data = new cFxIdleB[8];
+	m_unk0x6c.m_stride = 8;
+	m_unk0x6c.m_count = 8;
+	m_unk0x6c.m_used = 0;
+	for (i = 0; i < m_unk0x6c.m_count; i++) {
+		m_unk0x6c.FUN_00473b30(i)->VTable0x00();
+	}
+
+	cUnk0x549dfcEffectView* renderer = FUN_inline_EffectView();
+	m_unk0xbc = renderer->FUN_004c0b70("game data\\common\\textures\\explosion2\\combined.tga", 0, -1, 1, 1);
+	renderer = FUN_inline_EffectView();
+	m_unk0xc0 = renderer->FUN_004c0b70("game data\\common\\effects\\common\\textures\\fireball\\combined.tga", 0, -1, 1, 1);
+	renderer = FUN_inline_EffectView();
+	m_unk0xc4 = renderer->FUN_004c0b70("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
+
+	for (i = 0; i < 0x10;) {
+		char path[0x100];
+		i++;
+		sprintf(path, "game data\\common\\effects\\explosions\\textures\\ring%02d.tga", i);
+		m_unk0x7c[i - 1] = FUN_inline_EffectView()->FUN_004c0b70(path, 0, -1, 1, 1);
+	}
+
+	static sName24 s_lavaName("Lava Fire");
+	static sFileName s_lavaFile("Game Data\\sounds\\common\\lavashot.vag");
+
+	cSoundManager* sm = FUN_004af2f0(1);
+	for (i = 0; i < 0x20; i++) {
+		cFxHosted* item = (cFxHosted*) m_unk0x4c.FUN_00473b30(i);
+		sprintf(s_desc.m_name.m_name, "Explosion Boulder %d", i);
+		item->m_host = new cFxHost(8, (sGeneralMobileDesc*) &s_desc);
+		item->m_host->FUN_004a2f10();
+		item->m_host->m_flags |= 0x400000;
+		item->FUN_00472c80(0);
+
+		sWeaponSoundDesc sound(s_desc.m_name, s_lavaName, s_lavaFile);
+		sm->VTable0x34((sSoundDesc*) &sound, item->m_host, 0);
+		item->m_sound = sm->VTable0x44(item->m_host, &s_lavaName);
+		item->m_sound->VTable0x08(0x180);
+		item->m_sound->VTable0x2c(150.0f, 250.0f);
+	}
+
+	cFxHosted* first = (cFxHosted*) (m_unk0x4c.m_count > 0 ? m_unk0x4c.m_data : 0);
+	m_unk0xc8 = first->m_host->m_unk0x48->m_unk0x08;
+}
+
+// (0x473ab0 cFxHost::cFxHost, cFxClient::cFxClient 0x473aa0, cFxTrail::cFxTrail 0x473b80 and cFxHosted's 0x473be0 are
+// inline constructors the compiler emits here: see fxclients.h.)
+
+// The collision shape's slot 0, as the boulder asks it.
+class cFxShapeView {
+public:
+	virtual int VTable0x00(int p_a) = 0;
+};
+
+// FUNCTION: LEGORACERS2 0x473ae0
+void cFxHost::Body0x3c(int p_a, int p_b)
+{
+	sContact* contact = (sContact*) p_a;
+	void* other = contact->m_shapeA;
+	if (other == (void*) cObject::m_unk0x54) {
+		other = contact->m_shapeB;
+	}
+
+	if (((cFxShapeView*) other)->VTable0x00(0) == 0) {
+		m_unk0x180 = 1;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x473bf0
+int cUnk0x4731f0::FUN_00473bf0()
+{
+	sFxActive* cur = m_unk0x00;
+	sFxActive* end = cur + m_unk0x08;
+	if (end <= cur) {
+		return 0;
+	}
+
+	sFxActive* last = end - 1;
+	do {
+		if (cur->m_item->VTable0x04() == 0) {
+			cur->m_item->m_unk0x04 = 0;
+			cur->m_pool->m_used--;
+			if (cur < end - 1) {
+				*cur = *last;
+			}
+			end--;
+			last--;
+			m_unk0x08--;
+		} else {
+			cur++;
+		}
+	} while (cur < end);
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x473c60
+void cUnk0x4731f0::FUN_00473c60()
+{
+	sFxActive* cur = m_unk0x00;
+	sFxActive* end = cur + m_unk0x08;
+	for (; cur < end; cur++) {
+		cur->m_item->VTable0x08();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x473c80
+void cUnk0x4731f0::FUN_00473c80()
+{
+	int i;
+	cSoundManager* sm = FUN_004af2f0(1);
+	for (i = 0x1f; i >= 0; i--) {
+		cFxHosted* item = (cFxHosted*) m_unk0x4c.FUN_00473b30(i);
+		sm->VTable0x3c(item->m_sound);
+		item->m_host->m_unk0x48->m_unk0x08 = m_unk0xc8;
+		item->m_host->FUN_004a2fe0();
+		if (item->m_host) {
+			delete item->m_host;
+		}
+		item->m_host = 0;
+	}
+
+	for (i = 0xf; i >= 0; i--) {
+		FUN_inline_EffectView()->FUN_004c0ee0(m_unk0x7c[i], 1);
+	}
+	FUN_inline_EffectView()->FUN_004c0ee0(m_unk0xc4, 1);
+	FUN_inline_EffectView()->FUN_004c0ee0(m_unk0xc0, 1);
+	FUN_inline_EffectView()->FUN_004c0ee0(m_unk0xbc, 1);
+
+	m_unk0x6c.FUN_00473ec0();
+	m_unk0x5c.FUN_00473ec0();
+	m_unk0x4c.FUN_00473ec0();
+	m_unk0x3c.FUN_00473ec0();
+	m_unk0x2c.FUN_00473ec0();
+	m_unk0x1c.FUN_00473ec0();
+	m_unk0x0c.FUN_00473ec0();
+
+	if (m_unk0x00 != 0) {
+		operator delete(m_unk0x00);
+		m_unk0x00 = 0;
+	}
+	m_unk0xcc = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x473ec0
+void sFxPool::FUN_00473ec0()
+{
+	if (m_data != 0) {
+		for (int i = m_count - 1; i >= 0; i--) {
+			FUN_00473b30(i)->VTable0x10();
+		}
+		operator delete(m_data);
+		m_data = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x473f00
+cFxClient* cUnk0x4731f0::FUN_00473f00(sFxPool* p_pool)
+{
+	if (m_unk0x08 == m_unk0x04) {
+		return 0;
+	}
+
+	int count = p_pool->m_count;
+	cFxClient* item = (cFxClient*) p_pool->m_data;
+	if (p_pool->m_used == count) {
+		return 0;
+	}
+
+	for (int i = 0; i < count; i++) {
+		if (item->m_unk0x04 == 0) {
+			item->m_unk0x04 = 1;
+			if (item != 0) {
+				m_unk0x00[m_unk0x08].m_pool = p_pool;
+				m_unk0x00[m_unk0x08].m_item = item;
+				m_unk0x08++;
+			}
+			return item;
+		}
+		item = (cFxClient*) ((char*) item + p_pool->m_stride);
+	}
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x473f80
+void cUnk0x4731f0::FUN_00473f80(sVec3* p_pos, float p_scale)
+{
+	cFxFlipbook* flip = (cFxFlipbook*) FUN_00473f00(&m_unk0x0c);
+	if (flip != 0) {
+		flip->FUN_004712c0(p_pos, 80.0f, 0x10, m_unk0xbc);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x473fb0
+void cUnk0x4731f0::FUN_00473fb0(sVec3* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d)
+{
+	cFxBurst* burst = (cFxBurst*) FUN_00473f00(&m_unk0x1c);
+	if (burst != 0) {
+		burst->FUN_004718d0(p_pos, p_a * 0.15f, (float) (int) g_unk0x579140 * p_b, m_unk0xc4, p_c, *(int*) &p_colour, p_d);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x474010
+void cUnk0x4731f0::FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, int p_d, unsigned int p_colour1, unsigned int p_colour2, int p_e)
+{
+	cFxTrail* trail = (cFxTrail*) FUN_00473f00(&m_unk0x2c);
+	if (trail != 0) {
+		trail->FUN_00471f40(p_pos, p_a * 50.0f, p_b, (float) (int) g_unk0x579140 * p_c, p_d, 60.0f, 0x10, (int) m_unk0x7c, p_colour1, p_colour2, (sVec3*) p_e);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x474070
+void cUnk0x4731f0::FUN_00474070(sVec3* p_pos, float p_a, int p_count, cModel* p_model)
+{
+	cModel* model = p_model;
+	if (model == 0) {
+		model = m_unk0xc8;
+	}
+
+	if (FUN_004b99b0()->m_unk0x48 != 0) {
+		if (m_unk0xcc == 0) {
+			cObject* terrain = g_unk0x53e3c0->m_unk0x48;
+			m_unk0xcc = 1;
+			if (terrain != 0) {
+				int id = *(int*) ((char*) terrain + 0x4a58);
+				if (id != -1) {
+					m_unk0xc8->FUN_004a95b0(-1, id);
+				}
+			}
+		}
+
+		if (p_count > 0) {
+			int n = p_count;
+			do {
+				cFxHosted* item = (cFxHosted*) FUN_00473f00(&m_unk0x4c);
+				if (item != 0) {
+					item->FUN_004725d0(p_pos, model, 0.0f, 1, m_unk0xc4, 20.0f, 1.0f);
+				}
+				n--;
+			} while (n != 0);
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x474120
+void cUnk0x4731f0::FUN_00474120(unsigned int p_colour, sVec3* p_pos, float p_speed, float p_range)
+{
+	cFxSprite* sprite = (cFxSprite*) FUN_00473f00(&m_unk0x5c);
+	if (sprite == 0) {
+		sprite = (cFxSprite*) (m_unk0x5c.m_count > 0 ? m_unk0x5c.m_data : 0);
+	}
+	sprite->FUN_004730e0(p_colour, 1.0f, g_unk0x52f2d0 / ((float) (int) g_unk0x579140 * p_speed), p_pos, p_range);
+}
+
+// FUNCTION: LEGORACERS2 0x474170
+void cUnk0x4731f0::FUN_00474170(sVec3* p_pos, int p_a, int p_b, cModel* p_model)
+{
+	if (FUN_004b99b0()->m_unk0x48 != 0) {
+		cModel* model = p_model;
+		if (model == 0) {
+			model = m_unk0xc8;
+		}
+
+		cFxHosted* item = (cFxHosted*) FUN_00473f00(&m_unk0x4c);
+		if (item != 0) {
+			item->FUN_004725d0(p_pos, model, 100.0f, 8, m_unk0xc0, *(float*) &p_a, *(float*) &p_b);
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4741d0
+void cUnk0x4731f0::FUN_004741d0(sVec3* p_pos, float p_scale, int p_type)
+{
+	unsigned char type = p_type;
+	if (type & 1) {
+		FUN_00473f80(p_pos, p_scale);
+	}
+	if (type & 2) {
+		FUN_00473fb0(p_pos, p_scale, 3.0f, 1000, sColour(0xffff00), 1.0f);
+	}
+	if (type & 4) {
+		FUN_00474010(p_pos, p_scale, 15.0f, 2.0f, 0, 0, 0, 0);
+	}
+	if (type & 0x10) {
+		FUN_00474070(p_pos, p_scale, 5, 0);
+	}
+	if (type & 0x20) {
+		FUN_00474120(0xffff8000, 0, 1.0f, 1.0f);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x474280
+sColour::sColour(unsigned int p_rgb)
+{
+	m_r = (unsigned char) p_rgb;
+	m_g = (unsigned char) (p_rgb >> 8);
+	m_b = (unsigned char) (p_rgb >> 16);
+	m_a = (unsigned char) (p_rgb >> 24);
+}

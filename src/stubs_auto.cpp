@@ -12,6 +12,7 @@
 #include "bergai.h"
 #include "bonusai.h"
 #include "bonusmars.h"
+#include "bonussupport.h"
 #include "camera.h"
 #include "camerarig.h"
 #include "carbuilder.h"
@@ -77,7 +78,6 @@
 #include "uniquebricks.h"
 #include "unk463b60.h"
 #include "unk679e34.h"
-#include "visualise.h"
 #include "voiceplayer.h"
 #include <streams.h>
 
@@ -976,72 +976,6 @@ const DIEFFECT* FUN_00473140(int, float, float, float)
 	return 0;
 }
 
-// autostub: ??0cUnk0x4731f0@@QAE@XZ
-// STUB: LEGORACERS2 0x4731f0
-cUnk0x4731f0::cUnk0x4731f0()
-{
-}
-
-// autostub: ?FUN_00473250@cUnk0x4731f0@@QAEXXZ
-// STUB: LEGORACERS2 0x473250
-void cUnk0x4731f0::FUN_00473250()
-{
-}
-
-// autostub: ?FUN_00473bf0@cUnk0x4731f0@@QAEXXZ
-// STUB: LEGORACERS2 0x473bf0
-void cUnk0x4731f0::FUN_00473bf0()
-{
-}
-
-// autostub: ?FUN_00473c60@cUnk0x4731f0@@QAEXXZ
-// STUB: LEGORACERS2 0x473c60
-void cUnk0x4731f0::FUN_00473c60()
-{
-}
-
-// autostub: ?FUN_00473c80@cUnk0x4731f0@@QAEXXZ
-// STUB: LEGORACERS2 0x473c80
-void cUnk0x4731f0::FUN_00473c80()
-{
-}
-
-// autostub: ?FUN_00473f80@cUnk0x4731f0@@QAEXPAUsVec3@@M@Z
-// STUB: LEGORACERS2 0x473f80
-void cUnk0x4731f0::FUN_00473f80(sVec3*, float)
-{
-}
-
-// autostub: ?FUN_00473fb0@cUnk0x4731f0@@QAEXPAUsVec3@@MMHUsColour@@M@Z
-// STUB: LEGORACERS2 0x473fb0
-void cUnk0x4731f0::FUN_00473fb0(sVec3*, float, float, int, sColour, float)
-{
-}
-
-// autostub: ?FUN_00474010@cUnk0x4731f0@@QAEXPAUsVec3@@MMMHIIH@Z
-// STUB: LEGORACERS2 0x474010
-void cUnk0x4731f0::FUN_00474010(sVec3*, float, float, float, int, unsigned int, unsigned int, int)
-{
-}
-
-// autostub: ?FUN_00474170@cUnk0x4731f0@@QAEXPAUsVec3@@HHPAVcModel@@@Z
-// STUB: LEGORACERS2 0x474170
-void cUnk0x4731f0::FUN_00474170(sVec3*, int, int, cModel*)
-{
-}
-
-// autostub: ?FUN_004741d0@cUnk0x4731f0@@QAEXPAUsVec3@@MH@Z
-// STUB: LEGORACERS2 0x4741d0
-void cUnk0x4731f0::FUN_004741d0(sVec3*, float, int)
-{
-}
-
-// autostub: ??0sColour@@QAE@I@Z
-// STUB: LEGORACERS2 0x474280
-sColour::sColour(unsigned int)
-{
-}
-
 // autostub: ??0cUnk0x475a50@@QAE@XZ
 // STUB: LEGORACERS2 0x475a50
 cUnk0x475a50::cUnk0x475a50()
@@ -1800,6 +1734,11 @@ void cBonusMars::VTable0x60()
 {
 }
 
+// autostub: ?FUN_00452a40@cBonusPerson@@QAEXPAUsQuat@@@Z - 0x452a40 is annotated at src/skelmobile.cpp:115
+void cBonusPerson::FUN_00452a40(sQuat*)
+{
+}
+
 // autostub: ?VTable0x04@cCineController@@UAEXXZ - not annotated (tools/stub_addresses.txt)
 // Slots 1 and 2 of cCineController are the shared empty function 0x479030.
 void cCineController::VTable0x04()
@@ -1831,6 +1770,26 @@ void cLR2App::VTable0x44()
 
 // autostub: ?VTable0x48@cLR2App@@UAEXXZ
 void cLR2App::VTable0x48()
+{
+}
+
+// autostub: ?FUN_004524c0@cMiniFigPart@@QAEXPAVcMiniFigCar@@H@Z - 0x4524c0 is annotated at src/skelmobile.cpp:92
+void cMiniFigPart::FUN_004524c0(cMiniFigCar*, int)
+{
+}
+
+// autostub: ?FUN_004525b0@cMiniFigPart@@QAEXMH@Z - 0x4525b0 is annotated at src/skelmobile.cpp:109
+void cMiniFigPart::FUN_004525b0(float, int)
+{
+}
+
+// autostub: ?FUN_00452a80@cMiniFigPart@@QAEXM@Z - 0x452a80 is annotated at src/skelmobile.cpp:128
+void cMiniFigPart::FUN_00452a80(float)
+{
+}
+
+// autostub: ?FUN_00453210@cMiniFigPart@@QAEXH@Z - 0x453210 is annotated at src/skelmobile.cpp:274
+void cMiniFigPart::FUN_00453210(int)
 {
 }
 

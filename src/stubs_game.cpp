@@ -75,8 +75,6 @@ sSkidMesh::~sSkidMesh() { ((sModelMesh*) this)->~sModelMesh(); }
 #include "aisupervisor.h"
 #include "carai.h"
 
-// STUB: LEGORACERS2 0x445ef0
-cAIObject0x445ef0::cAIObject0x445ef0(sObjectDesc* p_desc) : cAIObject(p_desc) {}
 
 // ---------------------------------------------------------------------------
 // g43 support: legocar.cpp (cLegoCar, cCarShellManager)
