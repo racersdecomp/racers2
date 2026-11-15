@@ -477,6 +477,36 @@ int cUnk0x554494::FUN_0044dec0(const char* p_name)
 // GLOBAL: LEGORACERS2 0x53e3c0
 cUnk0x53e3c0* g_unk0x53e3c0;
 
+// STUB: LEGORACERS2 0x45e930
+void cUnk0x5543f8::FUN_0045e930(cUnk0x48* p_a, int p_b)
+{
+}
+
+// STUB: LEGORACERS2 0x45e960
+void cUnk0x5543f8::FUN_0045e960(cUnk0x48* p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x45e9b0
+void cUnk0x5543f8::FUN_0045e9b0(cUnk0x48* p_a, float p_b)
+{
+}
+
+// STUB: LEGORACERS2 0x46a100
+void cUnk0x46a100::FUN_0046a100(sVec3* p_out)
+{
+}
+
+// STUB: LEGORACERS2 0x4c0ee0
+void cUnk0x549dfc::FUN_004c0ee0(int p_a, int p_b)
+{
+}
+
+// STUB: LEGORACERS2 0x4c1050
+void cUnk0x549dfc::FUN_004c1050(int p_a)
+{
+}
+
 // STUB: LEGORACERS2 0x44d8c0
 int cUnk0x554494::FUN_0044d8c0(int p_a, int p_b)
 {
@@ -515,6 +545,15 @@ void cUnk0x554494::FUN_0044e060(int p_a, int p_b, int p_c)
 void cUnk0x554494::FUN_0044e190(int p_a, int p_b, int p_c)
 {
 }
+
+// GLOBAL: LEGORACERS2 0x554470
+cUnk0x554470* g_unk0x554470;
+
+// GLOBAL: LEGORACERS2 0x572f94
+int g_unk0x572f94;
+
+// GLOBAL: LEGORACERS2 0x579128
+float g_unk0x579128;
 
 // STUB: LEGORACERS2 0x449750
 void cMiniFigCar::FUN_00449750(int p_a, int p_b, float p_c, float p_d)

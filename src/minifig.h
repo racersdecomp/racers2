@@ -3,6 +3,7 @@
 
 #include "modelinstance.h"
 #include "objectlist.h"
+#include "factoryrefs.h"
 #include "random.h"
 #include "soundmanager.h"
 #include "unk679e34.h"
@@ -159,6 +160,22 @@ public:
 	cSoundVoice* m_unk0x304[4];        // 0x304
 };
 
+// Tracked point the characters walk to (g_unk0x554470->m_unk0x6c). Provisional.
+class cUnk0x46a100 {
+public:
+	void FUN_0046a100(sVec3* p_out);
+};
+
+class cUnk0x554470 {
+public:
+	char m_unk0x00[0x6c];     // 0x00
+	cUnk0x46a100* m_unk0x6c;  // 0x6c
+};
+
+extern cUnk0x554470* g_unk0x554470;
+extern int g_unk0x572f94;
+extern float g_unk0x579128;
+
 // Per-character table entry of the table g_unk0x53e3c0 points at (entries 0x344 bytes apart,
 // starting at 0x360). Provisional.
 struct sUnk0x53e3c0Entry {
@@ -241,7 +258,12 @@ public:
 	void FUN_00450c30();
 	void FUN_0044fe60(const sVec3* p_vec);
 	void FUN_00450c10();
+	void FUN_00451440();
+	void FUN_004504a0(float p_a);
+	void FUN_004513f0();
+	void FUN_00451540(float p_a);
 	void FUN_00451210();
+
 	void FUN_00451250(const sUnk0x08* p_a);
 	void FUN_00451270(int p_a);
 	void FUN_00451280();
@@ -300,7 +322,10 @@ public:
 	int m_unk0x164;               // 0x164
 	float m_unk0x168;             // 0x168
 	int m_unk0x16c;               // 0x16c
-	char m_unk0x170[0x180 - 0x170]; // 0x170
+	float m_unk0x170;             // 0x170
+	float m_unk0x174;             // 0x174
+	int m_unk0x178;               // 0x178
+	int m_unk0x17c;               // 0x17c
 	sUnk0x08 m_unk0x180;          // 0x180
 	int m_unk0x188;               // 0x188
 	char m_unk0x18c[0x198 - 0x18c]; // 0x18c

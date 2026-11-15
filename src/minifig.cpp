@@ -380,8 +380,8 @@ void cMiniFig::FUN_004503e0()
 // FUNCTION: LEGORACERS2 0x450500
 void cMiniFig::FUN_00450500()
 {
-	cUnk0x4c5560* anim = m_unk0x64->m_unk0x1e4;
 	m_state = 2;
+	cUnk0x4c5560* anim = m_unk0x64->m_unk0x1e4;
 	anim->m_unk0x84 = 1;
 	anim->FUN_004c55f0("IDLE_LOOP", 0);
 	anim->FUN_004c55f0("INAIR_LOOP", 1);
@@ -398,17 +398,21 @@ void cMiniFig::FUN_00450500()
 	sMatrix33 matrix;
 	matrix.FUN_004a4d30(&rot);
 	sVec3 dir;
-	dir.m_x = matrix.m_m[0][2];
+	float x = matrix.m_m[0][2];
+	dir.m_x = x;
 	dir.m_z = matrix.m_m[2][2];
 	dir.m_y = 0.0f;
-	if (dir.m_x == 0.0f && dir.m_z == 0.0f) {
+	if (x == 0.0f && dir.m_z == 0.0f) {
 		dir.m_z = 1.0f;
 	}
 
 	dir.FUN_004a4c80();
 	m_unk0x64->m_unk0x2b8 = dir;
 	m_unk0x64->m_unk0x18c |= 0x60000;
-	sVec3 up = FUN_inline_Vec3(0.0f, 20000.0f, 0.0f);
+	sVec3 up;
+	up.m_x = 0.0f;
+	up.m_y = 20000.0f;
+	up.m_z = 0.0f;
 	m_unk0x64->FUN_004c24b0(&up);
 	sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_unk0x64->m_unk0x118 = zero;
@@ -438,4 +442,85 @@ void cMiniFig::FUN_00450c30()
 	body->m_unk0x0c.m_bit0 = ok;
 	m_unk0x64->FUN_inline_Flags()->FUN_inline_SetBit2();
 	m_unk0x64->FUN_00452a40(&m_unk0xc8);
+}
+
+// GLOBAL: LEGORACERS2 0x531c38
+const float g_unk0x531c38 = 0.16f;
+
+// FUNCTION: LEGORACERS2 0x4504a0
+void cMiniFig::FUN_004504a0(float p_a)
+{
+	sVec3 v;
+	g_unk0x554470->m_unk0x6c->FUN_0046a100(&v);
+	v.m_y += g_unk0x531c38;
+	v.m_z -= 0.1f;
+	m_unk0x64->FUN_inline_Body()->VTable0x20(&v);
+	FUN_0044f920();
+}
+
+// FUNCTION: LEGORACERS2 0x4513f0
+void cMiniFig::FUN_004513f0()
+{
+	g_unk0x5543f8.FUN_0045e960(m_unk0x64->m_unk0x48);
+	g_unk0x5543f8.FUN_0045e960(m_unk0x68->m_unk0x48);
+	g_unk0x549dfc->FUN_004c0ee0(m_unk0x178, 1);
+	g_unk0x549dfc->FUN_004c1050(m_unk0x17c);
+}
+
+struct sMiniFigAnimId {
+	int m_unk0x00;
+	short m_unk0x04;
+	char m_unk0x06;
+	char m_unk0x07;
+};
+
+// FUNCTION: LEGORACERS2 0x451540
+void cMiniFig::FUN_00451540(float p_a)
+{
+	if (g_unk0x572f94 != 1 && m_unk0x170 <= 0.0f) {
+		sMiniFigAnimId id;
+		id.m_unk0x00 = 1;
+		id.m_unk0x04 = (short) m_unk0x178;
+		id.m_unk0x06 = 0;
+		id.m_unk0x07 = 0;
+		FUN_00451250((const sUnk0x08*) &id);
+		FUN_00451270(m_unk0x17c);
+		FUN_00451440();
+		m_unk0x170 = p_a;
+		m_unk0x174 = p_a;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x451440
+void cMiniFig::FUN_00451440()
+{
+	if (m_unk0x170 > 0.0f) {
+		if (g_unk0x572f94 != 1) {
+			float t;
+			if (m_unk0x174 - 0.2f < m_unk0x170) {
+				t = 1.0f - (m_unk0x174 - m_unk0x170) * 5.0f;
+			}
+			else {
+				float h = m_unk0x174 - 2.0f;
+				if (h < m_unk0x170) {
+					t = 0.0f;
+				}
+				else {
+					t = (h - m_unk0x170) / h;
+				}
+			}
+
+			g_unk0x5543f8.FUN_0045e9b0(m_unk0x68->m_unk0x48, t);
+			g_unk0x5543f8.FUN_0045e9b0(m_unk0x64->m_unk0x48, t);
+			m_unk0x170 = m_unk0x170 - g_unk0x579128 * 0.033333335f;
+			if (m_unk0x170 >= 0.0f) {
+				return;
+			}
+
+			m_unk0x170 = 0.0f;
+		}
+
+		FUN_00451280();
+		FUN_00451290();
+	}
 }
