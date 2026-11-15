@@ -67,7 +67,6 @@
 #include "renderstate.h"
 #include "sclist32.h"
 #include "scrollingmenu.h"
-#include "sharedchars.h"
 #include "skidmark.h"
 #include "slizerdisk.h"
 #include "soundmanager.h"
@@ -440,10 +439,6 @@ int g_unk0x56b950;
 // w/g12: the Berg's body description (filled by the static initialiser 0x43dee0, not written yet).
 // GLOBAL: LEGORACERS2 0x56cdb8
 sGeneralMobileDesc g_unk0x56cdb8;
-
-// autostub: ?g_unk0x56e2a0@@3UsUnk0x56e2a0@@A
-// GLOBAL: LEGORACERS2 0x56e2a0
-sUnk0x56e2a0 g_unk0x56e2a0;
 
 // autostub: ?g_unk0x56fb34@@3PAVcCineController@@A
 // GLOBAL: LEGORACERS2 0x56fb34
@@ -1017,12 +1012,6 @@ void cGfG554494::FUN_0044e210()
 // autostub: ?FUN_0044e290@cGfG554494@@QAEXXZ
 // STUB: LEGORACERS2 0x44e290
 void cGfG554494::FUN_0044e290()
-{
-}
-
-// autostub: ?VTable0x68@cBonusAIObject@@UAEXXZ
-// STUB: LEGORACERS2 0x4534b0
-void cBonusAIObject::VTable0x68()
 {
 }
 

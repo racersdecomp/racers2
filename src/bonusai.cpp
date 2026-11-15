@@ -9,6 +9,9 @@
 // 0x455d60 / 0x455d10 are carai.cpp's cCarAIObject slots (the vtable at 0x531fd4 shares them).
 inline void cBonusAIObject::FUN_004a2f10() { ((cCarAIObject*) this)->cCarAIObject::FUN_004a2f10(); }
 inline void cBonusAIObject::VTable0x6c() { ((cCarAIObject*) this)->cCarAIObject::VTable0x6c(); }
+#include "aicontroller.h"
+// 0x4534b0 is cAIController::VTable0x68 (the vtable at 0x531fd4 shares it).
+inline void cBonusAIObject::VTable0x68() { ((cAIController*) this)->cAIController::VTable0x68(); }
 inline void cBonusAIObject::FUN_004b6fa0() { ((sAIAgent*) this)->FUN_004b6fa0(); }
 inline int cBonusAIObject::FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c) { return ((cAIController*) this)->FUN_004b73d0(p_a, p_b, p_c); }
 inline void cBonusAIPaths::FUN_004b6230(sBonusAITrack** p_track, int* p_index, sVec3* p_pos, sVec3* p_dir, int p_a, int p_b, int p_c)

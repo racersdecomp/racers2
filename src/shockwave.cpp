@@ -556,9 +556,9 @@ void cShockSparks::FUN_0048ae20(float p_a, float p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x48b0c0
-void sShockNode::FUN_0048b0c0(unsigned int p_color)
+void sUnk0x67a318Node::FUN_0048b0c0(sColorBGRA p_color)
 {
-	m_unk0x1c = p_color;
+	m_unk0x1c = *(unsigned int*) &p_color;
 }
 
 // FUNCTION: LEGORACERS2 0x48b0d0

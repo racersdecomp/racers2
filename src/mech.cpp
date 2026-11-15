@@ -55,8 +55,7 @@ struct sMechBodyDesc : public sMiniFigBodyDesc {
 };
 
 // GLOBAL: LEGORACERS2 0x56e2a0
-sMechBodyDesc g_unk0x56e2a0("game data\\animation\\bluemech\\bluemech.skn", "game data\\animation\\bluemech\\bluemech.bsb",
-	"game data\\animation\\bluemech\\bluemech.md2");
+sMechBodyDesc g_unk0x56e2a0("game data\\animation\\bluemech\\bluemech.skn", "game data\\animation\\bluemech\\bluemech.bsb", "game data\\animation\\bluemech\\bluemech.md2");
 
 // FUNCTION: LEGORACERS2 0x445ec0
 cMechBody::cMechBody(sGeneralMobileDesc* p_desc) : cMiniFigBase(p_desc)
