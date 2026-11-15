@@ -128,12 +128,8 @@ void sBrickRing::FUN_0043eb10(cLegoBrick* p_brick)
 
 // FUNCTION: LEGORACERS2 0x43eb40
 cUnk0x43eb40::cUnk0x43eb40(sObjectDesc* p_desc)
-	: cObject(10, p_desc, 0)
+	: cObject(10, p_desc, 0), m_unk0x58(*(cLegoCar**) ((char*) p_desc + 0x38)), m_unk0x5c(*(sBrickList**) ((char*) p_desc + 0x34)), m_unk0x68(0), m_unk0x6c(0)
 {
-	m_unk0x58 = *(cLegoCar**) ((char*) p_desc + 0x38);
-	m_unk0x5c = *(sBrickList**) ((char*) p_desc + 0x34);
-	m_unk0x68 = 0;
-	m_unk0x6c = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x43eb90
@@ -495,10 +491,8 @@ void cUnk0x43eb40::FUN_0043f710(int p_index, float p_time)
 
 // FUNCTION: LEGORACERS2 0x43f870
 cLegoBrick::cLegoBrick(sGeneralMobileDesc* p_desc)
-	: cUnk0x5308d0(11, p_desc)
+	: cUnk0x5308d0(11, p_desc), m_unk0x18c((cUnk0x43eb40*) p_desc->m_unk0xf0), m_unk0x190((sBrickEntry*) p_desc->m_unk0xf4)
 {
-	m_unk0x18c = (cUnk0x43eb40*) p_desc->m_unk0xf0;
-	m_unk0x190 = (sBrickEntry*) p_desc->m_unk0xf4;
 	m_unk0x1ac = 0;
 	m_unk0x1bc = 0;
 }

@@ -12,9 +12,11 @@ cmake "$root/hook" -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DDX8
 # time with tools/pbuild.py (same cl command lines as nmake), then link with cmake --build. A rebuild after a
 # header change (most of src/) takes minutes instead of tens of minutes. LR2_NOSLOT=1 skips the pool.
 pj="${LR2_PJOBS:-4}"; units="${LR2_BUILD_UNITS:-8}"
+# an incremental rebuild of a few objects takes one unit of the pool, not LR2_PJOBS (no long queue for a one-unit change)
+if [ -f "$bdir/lr2hook.dll" ] && [ "$(python "$root/tools/pbuild.py" --count 2>/dev/null || echo 99)" -le 1 ]; then pj=1; fi
 build_cmd() { mkdir -p "$bdir/tmp"; export TEMP="$(cygpath -w "$bdir/tmp")" TMP="$(cygpath -w "$bdir/tmp")"; if [ "$pj" -gt 1 ]; then python "$root/tools/pbuild.py" -j "$pj" -l "$bdir/pbuild.log" > /dev/null; fi; cmake --build . > build.log 2>&1; }
 export -f build_cmd; export pj bdir root
-if [ -n "$LR2_NOSLOT" ] || [ ! -f "$root/tools/slots.py" ]; then build_cmd; else python "$root/tools/slots.py" run build "$units" --weight "$pj" -- bash -c build_cmd; fi
+if [ -n "$LR2_NOSLOT" ] || [ ! -f "$root/tools/slots.py" ]; then build_cmd; else python "$root/tools/slots.py" run build "$units" --weight "$pj" --cpu "$((pj > 1 ? pj : 2))" --class "${LR2_CPU_CLASS:-build}" -- bash -c build_cmd; fi
 if [ $? != 0 ]; then grep -E "error|Error|fatal" build.log; echo "BUILD FAILED (see $bdir/build.log)"; exit 1; fi
 t1=$(date +%s); echo "timing: compile+link $((t1 - t0)) s"
 [ -f "$bdir/lr2hook.txt" ] || cp "$root/hook/lr2hook.txt" "$bdir/lr2hook.txt"

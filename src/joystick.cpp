@@ -894,7 +894,8 @@ void cJoystickAxis::FUN_004edfc0()
 		float v = ((float) *m_value - m_min) / m_range;
 		v = (v + v) - 1.0f;
 		if (v > 0.5f) {
-			m_max += m_range;
+			float max = m_max;
+			m_max = max + m_range;
 			m_range = m_max - m_min;
 		}
 		else if (v < -0.5f) {

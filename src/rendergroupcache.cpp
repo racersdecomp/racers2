@@ -370,14 +370,15 @@ const float g_unk0x536390 = 8192.0f;
 // FUNCTION: LEGORACERS2 0x4bdf30
 int cUnk0x549dfcView::FUN_004bdf30(float p_dist)
 {
-	if ((*(unsigned int*) &p_dist & 0x80000000) == 0) {
-		float diff = g_unk0x536390 - p_dist;
-		float square = diff * diff;
-		p_dist = g_unk0x536390 - square * square * g_unk0x53638c;
-		return FUN_inline_FloatToInt(p_dist);
+	if (*(unsigned int*) &p_dist & 0x80000000) {
+		return 0;
 	}
 
-	return 0;
+	float diff = g_unk0x536390 - p_dist;
+	float square = diff * diff;
+	float quad = square * square;
+	p_dist = g_unk0x536390 - quad * g_unk0x53638c;
+	return FUN_inline_FloatToInt(p_dist);
 }
 
 // Triangle strip over a p_width x p_height grid of vertices, two rows per pass, with a repeated
@@ -532,12 +533,12 @@ void cUnk0x549dfcView::FUN_004be330()
 
 	for (i = 0; i < 800; i++) {
 		if ((VTable0x114(i)->m_flags & 1) != 0) {
-			if (FUN_004c0ae0(i, 1) == 0) {
-				VTable0x114(i)->VTable0x0c();
-				VTable0x114(i)->m_unk0x06 &= 0xfffe;
+			if (FUN_004c0ae0(i, 1) != 0) {
+				FUN_004c0ee0(i, 1);
 			}
 			else {
-				FUN_004c0ee0(i, 1);
+				VTable0x114(i)->VTable0x0c();
+				VTable0x114(i)->m_unk0x06 &= ~1;
 			}
 		}
 	}

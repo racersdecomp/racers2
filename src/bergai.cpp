@@ -90,8 +90,8 @@ void cBergAIObject::FUN_004a2f10()
 	m_anim->FUN_004c56a0(0, 1.0f, 1.0f, 0);
 	m_anim->FUN_004c56a0(1, 1.0f, 0.0f, 0);
 	m_unk0x220 = g_unk0x531310;
-	m_unk0x214 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_unk0x224 = 0.0f;
+	m_unk0x214 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_body->FUN_004524c0(0, 0);
 	cAIObject::FUN_004a2f10();
 	VTable0x70();

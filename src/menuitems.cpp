@@ -31,13 +31,8 @@ static inline float AbsF(float p_x)
 
 // FUNCTION: LEGORACERS2 0x4196f0
 cMenuItem::cMenuItem(int p_id)
+	: m_active(0), m_id(p_id), m_wrap(0), m_unk0x1c(0), m_unk0x20(0), m_unk0x24(0)
 {
-	m_active = 0;
-	m_id = p_id;
-	m_wrap = 0;
-	m_unk0x1c = 0;
-	m_unk0x20 = 0;
-	m_unk0x24 = 0;
 	m_brackets[0] = 0;
 	m_brackets[1] = 0;
 }

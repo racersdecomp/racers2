@@ -55,9 +55,13 @@ struct sKillBoxDesc {
 class cKillSphere : public cObject {
 public:
 	cKillSphere(sKillSphereDesc* p_desc)
-		: cObject(9, (sObjectDesc*) p_desc, 0), m_pos(p_desc->m_pos), m_radius(p_desc->m_radius),
-		  m_radiusSq(p_desc->m_radius * p_desc->m_radius), m_group((unsigned char) (p_desc->m_flags >> 5))
+		: cObject(9, (sObjectDesc*) p_desc, 0)
 	{
+		m_pos = p_desc->m_pos;
+		float r = p_desc->m_radius;
+		m_radius = r;
+		m_radiusSq = r * r;
+		m_group = (unsigned char) (p_desc->m_flags >> 5);
 	}
 
 	virtual int VTable0x50() { return sizeof(*this); } // 0x45fa20 (shared)

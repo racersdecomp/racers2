@@ -257,8 +257,8 @@ void cBattleManager::FUN_00406710()
 		for (j = 0; j < g_unk0x53e3c0->m_numPlayers; j++) {
 			if (m_slots[j].m_rank < 0 && top < m_slots[j].m_score) {
 				top = m_slots[j].m_score;
-				found = 1;
 				best = j;
+				found = 1;
 			}
 		}
 

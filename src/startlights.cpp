@@ -109,7 +109,8 @@ int cStartLightSet::FUN_0040edb0()
 		}
 		((sColorBGRA*) &red)->FUN_inline_Scale(v);
 
-		v = (unsigned int) FUN_inline_FloatToInt(m_unk0x28 * 255.0f);
+		float level = m_unk0x28;
+		v = (unsigned int) FUN_inline_FloatToInt(level * 255.0f);
 		if (v & 0x80000000) {
 			v = 0;
 		}

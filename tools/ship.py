@@ -21,6 +21,7 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.environ.setdefault('LR2_CPU_CLASS', 'verify')   # CPU budget class of the clean build (tools/slots.py)
 SHARED = os.environ.get('LR2_SHARED', ROOT)
 NOTES = os.path.join(SHARED, 'notes')
 LEDGER = os.path.join(NOTES, 'progress', 'ships.json')

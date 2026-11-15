@@ -70,7 +70,7 @@ public:
 	virtual void VTable0x4c();                   // 0x4cd6a0, cMobileBody slot 0x4c
 	virtual int VTable0x50();                    // 0x4cc930 size getter
 
-	cMobileBody& FUN_inline_Body() { return *this; }
+	cMobileBody& FUN_inline_Body() { return *(cMobileBody*) ((char*) this + 0x58); } // no null check, as in the original
 	cCar* FUN_004cca50(); // the car (m_parent)
 	void FUN_004cd2d0(sQuat* p_out, int p_relative);
 	void FUN_004cd3e0(float p_compression, float p_torque);
