@@ -171,11 +171,8 @@ def try_take(d, mx, w, me, ticket):
                 waiters = [x for x in scan(d, 'w-') if x['_file'] != ticket]
                 free = mx - used
                 for x in waiters:
-                    # an older waiter will take what is free - unless it ranks BELOW us: it is itself held back by
-                    # "a higher class is waiting" (cpu check below), so deferring to it deadlocks both (seen
-                    # 2026-11-15: an older build waiter and a newer verify waiter waited on each other for ever)
-                    if x['seq'] < me['seq'] and int(x.get('weight', 1)) <= free and int(x.get('rank', 1)) <= int(me.get('rank', 1)):
-                        return None
+                    if x['seq'] < me['seq'] and int(x.get('weight', 1)) <= free and int(x.get('rank', 0)) <= int(me.get('rank', 0)):  # a lower-priority older waiter must not block (deadlocks with the cpu rule below)
+                        return None  # an older waiter will take what is free
                 if not (w <= free or (not holders and w > mx)):  # an oversized job may run alone
                     return None
             if cpu:
