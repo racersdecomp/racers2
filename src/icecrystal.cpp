@@ -325,7 +325,7 @@ static inline float FUN_inline_IceWobble()
 	if (r->m_unk0x48 == 0) {
 		return g_unk0x52f2f0;
 	}
-	return (r->m_float0.FUN_inline_Next() - g_unk0x52f2d0) * 0.1f - g_unk0x52fae0;
+	return (r->m_float0.FUN_inline_Next() - g_unk0x52f2d0) * 0.1f - 0.05f;
 }
 
 // FUNCTION: LEGORACERS2 0x486080
