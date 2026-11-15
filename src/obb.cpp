@@ -328,39 +328,41 @@ int cUnk0x505300::FUN_00505ae0(cUnk0x505300* p_other, float* p_rel, float* p_axe
 	rel[1] = rel[1] - a[1];
 	rel[2] = rel[2] - a[2];
 
+	// rt6: every float chain below is written with the original's grouping (read from its x87 code; it was the
+	// race culprit at frame 30: VC6 regrouped the unparenthesised chains). Dots are (z*z' + y*y') + x*x'.
 	// absolute dot products of A's axes with B's axes: cNM = |A_n . B_m|
-	float c00 = FUN_inline_Abs(b[3] * a[3] + a[4] * b[4] + a[5] * b[5]);
-	float c01 = FUN_inline_Abs(b[6] * a[3] + b[7] * a[4] + b[8] * a[5]);
-	float c02 = FUN_inline_Abs(a[3] * b[9] + b[10] * a[4] + b[11] * a[5]);
+	float c00 = FUN_inline_Abs(((a[5] * b[5]) + (a[4] * b[4])) + (b[3] * a[3]));
+	float c01 = FUN_inline_Abs(((b[8] * a[5]) + (b[7] * a[4])) + (b[6] * a[3]));
+	float c02 = FUN_inline_Abs(((b[11] * a[5]) + (b[10] * a[4])) + (a[3] * b[9]));
 	ax[0] = a[3];
 	ax[1] = a[4];
 	ax[2] = a[5];
-	dp[0] = (c00 * b[12] + c01 * b[13] + c02 * b[14] + a[12]) -
-			FUN_inline_Abs(rel[0] * ax[0] + ax[1] * rel[1] + ax[2] * rel[2]);
+	dp[0] = ((((c02 * b[14]) + (c01 * b[13])) + (c00 * b[12])) + a[12]) -
+			FUN_inline_Abs(((ax[2] * rel[2]) + (ax[1] * rel[1])) + (rel[0] * ax[0]));
 	if (dp[0] < 0.0f) {
 		return 0;
 	}
 
-	float c10 = FUN_inline_Abs(b[3] * a[6] + a[7] * b[4] + a[8] * b[5]);
-	float c11 = FUN_inline_Abs(a[6] * b[6] + a[7] * b[7] + a[8] * b[8]);
-	float c12 = FUN_inline_Abs(b[9] * a[6] + a[7] * b[10] + a[8] * b[11]);
+	float c10 = FUN_inline_Abs(((a[8] * b[5]) + (a[7] * b[4])) + (b[3] * a[6]));
+	float c11 = FUN_inline_Abs(((a[8] * b[8]) + (a[7] * b[7])) + (a[6] * b[6]));
+	float c12 = FUN_inline_Abs(((a[8] * b[11]) + (a[7] * b[10])) + (b[9] * a[6]));
 	ax[3] = a[6];
 	ax[4] = a[7];
 	ax[5] = a[8];
-	dp[1] = (c10 * b[12] + c11 * b[13] + c12 * b[14] + a[13]) -
-			FUN_inline_Abs(rel[0] * ax[3] + ax[4] * rel[1] + ax[5] * rel[2]);
+	dp[1] = ((((c12 * b[14]) + (c11 * b[13])) + (c10 * b[12])) + a[13]) -
+			FUN_inline_Abs(((ax[5] * rel[2]) + (ax[4] * rel[1])) + (rel[0] * ax[3]));
 	if (dp[1] < 0.0f) {
 		return 0;
 	}
 
-	float c20 = FUN_inline_Abs(b[3] * a[9] + a[10] * b[4] + a[11] * b[5]);
-	float c21 = FUN_inline_Abs(a[9] * b[6] + a[10] * b[7] + a[11] * b[8]);
-	float c22 = FUN_inline_Abs(a[9] * b[9] + a[10] * b[10] + a[11] * b[11]);
+	float c20 = FUN_inline_Abs(((a[11] * b[5]) + (a[10] * b[4])) + (b[3] * a[9]));
+	float c21 = FUN_inline_Abs(((a[11] * b[8]) + (a[10] * b[7])) + (a[9] * b[6]));
+	float c22 = FUN_inline_Abs(((a[11] * b[11]) + (a[10] * b[10])) + (a[9] * b[9]));
 	ax[6] = a[9];
 	ax[7] = a[10];
 	ax[8] = a[11];
-	dp[2] = (c20 * b[12] + c21 * b[13] + c22 * b[14] + a[14]) -
-			FUN_inline_Abs(rel[0] * ax[6] + ax[7] * rel[1] + ax[8] * rel[2]);
+	dp[2] = ((((c22 * b[14]) + (c21 * b[13])) + (c20 * b[12])) + a[14]) -
+			FUN_inline_Abs(((ax[8] * rel[2]) + (ax[7] * rel[1])) + (rel[0] * ax[6]));
 	if (dp[2] < 0.0f) {
 		return 0;
 	}
@@ -368,8 +370,8 @@ int cUnk0x505300::FUN_00505ae0(cUnk0x505300* p_other, float* p_rel, float* p_axe
 	ax[9] = b[3];
 	ax[10] = b[4];
 	ax[11] = b[5];
-	dp[3] = (c10 * a[13] + c20 * a[14] + c00 * a[12] + b[12]) -
-			FUN_inline_Abs(rel[0] * ax[9] + ax[10] * rel[1] + ax[11] * rel[2]);
+	dp[3] = ((((c00 * a[12]) + (c20 * a[14])) + (c10 * a[13])) + b[12]) -
+			FUN_inline_Abs(((ax[11] * rel[2]) + (ax[10] * rel[1])) + (rel[0] * ax[9]));
 	if (dp[3] < 0.0f) {
 		return 0;
 	}
@@ -377,8 +379,8 @@ int cUnk0x505300::FUN_00505ae0(cUnk0x505300* p_other, float* p_rel, float* p_axe
 	ax[12] = b[6];
 	ax[13] = b[7];
 	ax[14] = b[8];
-	dp[4] = (c11 * a[13] + c21 * a[14] + c01 * a[12] + b[13]) -
-			FUN_inline_Abs(rel[0] * ax[12] + ax[13] * rel[1] + ax[14] * rel[2]);
+	dp[4] = ((((c01 * a[12]) + (c21 * a[14])) + (c11 * a[13])) + b[13]) -
+			FUN_inline_Abs(((ax[14] * rel[2]) + (ax[13] * rel[1])) + (rel[0] * ax[12]));
 	if (dp[4] < 0.0f) {
 		return 0;
 	}
@@ -386,8 +388,8 @@ int cUnk0x505300::FUN_00505ae0(cUnk0x505300* p_other, float* p_rel, float* p_axe
 	ax[15] = b[9];
 	ax[16] = b[10];
 	ax[17] = b[11];
-	dp[5] = (c12 * a[13] + c22 * a[14] + c02 * a[12] + b[14]) -
-			FUN_inline_Abs(rel[0] * ax[15] + ax[16] * rel[1] + ax[17] * rel[2]);
+	dp[5] = ((((c02 * a[12]) + (c22 * a[14])) + (c12 * a[13])) + b[14]) -
+			FUN_inline_Abs(((ax[17] * rel[2]) + (ax[16] * rel[1])) + (rel[0] * ax[15]));
 	if (dp[5] < 0.0f) {
 		return 0;
 	}
@@ -400,8 +402,8 @@ int cUnk0x505300::FUN_00505ae0(cUnk0x505300* p_other, float* p_rel, float* p_axe
 	ax[20] = b[3] * a[4] - a[3] * b[4];
 	ax[18] = x;
 	ax[19] = y;
-	dp[6] = (c20 * a[13] + c10 * a[14] + c02 * b[13] + c01 * b[14]) -
-			FUN_inline_Abs(x * rel[0] + rel[2] * ax[20] + y * rel[1]);
+	dp[6] = (((c01 * b[14]) + (c02 * b[13])) + ((c10 * a[14]) + (c20 * a[13]))) -
+			FUN_inline_Abs(((y * rel[1]) + (rel[2] * ax[20])) + (x * rel[0]));
 	if (dp[6] < 0.0f) {
 		return 0;
 	}
@@ -411,8 +413,8 @@ int cUnk0x505300::FUN_00505ae0(cUnk0x505300* p_other, float* p_rel, float* p_axe
 	ax[23] = b[3] * a[7] - b[4] * a[6];
 	ax[21] = x;
 	ax[22] = y;
-	dp[7] = (c00 * a[14] + c20 * a[12] + c12 * b[13] + c11 * b[14]) -
-			FUN_inline_Abs(x * rel[0] + rel[2] * ax[23] + y * rel[1]);
+	dp[7] = (((c11 * b[14]) + (c12 * b[13])) + ((c20 * a[12]) + (c00 * a[14]))) -
+			FUN_inline_Abs(((y * rel[1]) + (rel[2] * ax[23])) + (x * rel[0]));
 	if (dp[7] < 0.0f) {
 		return 0;
 	}
@@ -422,8 +424,8 @@ int cUnk0x505300::FUN_00505ae0(cUnk0x505300* p_other, float* p_rel, float* p_axe
 	ax[26] = b[3] * a[10] - b[4] * a[9];
 	ax[24] = x;
 	ax[25] = y;
-	dp[8] = (c22 * b[13] + c21 * b[14] + c00 * a[13] + c10 * a[12]) -
-			FUN_inline_Abs(x * rel[0] + rel[2] * ax[26] + y * rel[1]);
+	dp[8] = (((c10 * a[12]) + (c00 * a[13])) + ((c21 * b[14]) + (c22 * b[13]))) -
+			FUN_inline_Abs(((y * rel[1]) + (rel[2] * ax[26])) + (x * rel[0]));
 	if (dp[8] < 0.0f) {
 		return 0;
 	}
@@ -433,8 +435,8 @@ int cUnk0x505300::FUN_00505ae0(cUnk0x505300* p_other, float* p_rel, float* p_axe
 	ax[29] = a[4] * b[6] - b[7] * a[3];
 	ax[27] = x;
 	ax[28] = y;
-	dp[9] = (c21 * a[13] + c11 * a[14] + c02 * b[12] + c00 * b[14]) -
-			FUN_inline_Abs(x * rel[0] + rel[2] * ax[29] + y * rel[1]);
+	dp[9] = (((c00 * b[14]) + (c02 * b[12])) + ((c11 * a[14]) + (c21 * a[13]))) -
+			FUN_inline_Abs(((y * rel[1]) + (rel[2] * ax[29])) + (x * rel[0]));
 	if (dp[9] < 0.0f) {
 		return 0;
 	}
@@ -444,8 +446,8 @@ int cUnk0x505300::FUN_00505ae0(cUnk0x505300* p_other, float* p_rel, float* p_axe
 	ax[32] = b[6] * a[7] - a[6] * b[7];
 	ax[30] = x;
 	ax[31] = y;
-	dp[10] = (c01 * a[14] + c21 * a[12] + c12 * b[12] + c10 * b[14]) -
-			 FUN_inline_Abs(rel[2] * ax[32] + x * rel[0] + y * rel[1]);
+	dp[10] = (((c10 * b[14]) + (c12 * b[12])) + ((c21 * a[12]) + (c01 * a[14]))) -
+			 FUN_inline_Abs(((y * rel[1]) + (x * rel[0])) + (rel[2] * ax[32]));
 	if (dp[10] < 0.0f) {
 		return 0;
 	}
@@ -455,8 +457,8 @@ int cUnk0x505300::FUN_00505ae0(cUnk0x505300* p_other, float* p_rel, float* p_axe
 	ax[35] = b[6] * a[10] - b[7] * a[9];
 	ax[33] = x;
 	ax[34] = y;
-	dp[11] = (c22 * b[12] + c20 * b[14] + c01 * a[13] + c11 * a[12]) -
-			 FUN_inline_Abs(rel[2] * ax[35] + x * rel[0] + y * rel[1]);
+	dp[11] = (((c11 * a[12]) + (c01 * a[13])) + ((c20 * b[14]) + (c22 * b[12]))) -
+			 FUN_inline_Abs(((y * rel[1]) + (x * rel[0])) + (rel[2] * ax[35]));
 	if (dp[11] < 0.0f) {
 		return 0;
 	}
@@ -466,8 +468,8 @@ int cUnk0x505300::FUN_00505ae0(cUnk0x505300* p_other, float* p_rel, float* p_axe
 	ax[38] = b[9] * a[4] - a[3] * b[10];
 	ax[36] = x;
 	ax[37] = y;
-	dp[12] = (c22 * a[13] + c12 * a[14] + c00 * b[13] + c01 * b[12]) -
-			 FUN_inline_Abs(rel[2] * ax[38] + x * rel[0] + y * rel[1]);
+	dp[12] = (((c01 * b[12]) + (c00 * b[13])) + ((c12 * a[14]) + (c22 * a[13]))) -
+			 FUN_inline_Abs(((y * rel[1]) + (x * rel[0])) + (rel[2] * ax[38]));
 	if (dp[12] < 0.0f) {
 		return 0;
 	}
@@ -477,8 +479,8 @@ int cUnk0x505300::FUN_00505ae0(cUnk0x505300* p_other, float* p_rel, float* p_axe
 	ax[41] = b[9] * a[7] - b[10] * a[6];
 	ax[39] = x;
 	ax[40] = y;
-	dp[13] = (c11 * b[12] + c10 * b[13] + c02 * a[14] + c22 * a[12]) -
-			 FUN_inline_Abs(rel[2] * ax[41] + x * rel[0] + y * rel[1]);
+	dp[13] = (((c22 * a[12]) + (c02 * a[14])) + ((c10 * b[13]) + (c11 * b[12]))) -
+			 FUN_inline_Abs(((y * rel[1]) + (x * rel[0])) + (rel[2] * ax[41]));
 	if (dp[13] < 0.0f) {
 		return 0;
 	}
@@ -488,8 +490,8 @@ int cUnk0x505300::FUN_00505ae0(cUnk0x505300* p_other, float* p_rel, float* p_axe
 	ax[44] = b[9] * a[10] - a[9] * b[10];
 	ax[42] = x;
 	ax[43] = y;
-	dp[14] = (c21 * b[12] + c20 * b[13] + c02 * a[13] + c12 * a[12]) -
-			 FUN_inline_Abs(rel[2] * ax[44] + x * rel[0] + y * rel[1]);
+	dp[14] = (((c12 * a[12]) + (c02 * a[13])) + ((c20 * b[13]) + (c21 * b[12]))) -
+			 FUN_inline_Abs(((y * rel[1]) + (x * rel[0])) + (rel[2] * ax[44]));
 	if (dp[14] < 0.0f) {
 		return 0;
 	}

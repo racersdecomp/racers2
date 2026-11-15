@@ -463,6 +463,12 @@ class Interp:
             elif isinstance(v, str):
                 s['reg'][r] = ('ptr', v, d)
             return
+        if mn == 'and' and len(ops) == 2 and ops[0].type == X.X86_OP_REG and ops[1].type == X.X86_OP_IMM                 and ops[1].imm & 0xffffffff == 0x7fffffff:
+            # (rt6) integer fabs of a float moved through a register (FUN_inline_Abs): keep the expression
+            r = ins.reg_name(ops[0].reg)
+            v = s['reg'].get(r, '?')
+            s['reg'][r] = 'abs(%s)' % v if isinstance(v, str) and not v.startswith('?') else '?'
+            return
         if mn == 'xor' and ops[0].type == X.X86_OP_REG and ops[1].type == X.X86_OP_REG and ops[0].reg == ops[1].reg:
             s['reg'][ins.reg_name(ops[0].reg)] = 'c(0)'
             return
