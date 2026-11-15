@@ -887,6 +887,51 @@ void cGfG554494::FUN_0044e210()
 // autostub: ?FUN_0044e290@cGfG554494@@QAEXXZ
 // STUB: LEGORACERS2 0x44e290
 void cGfG554494::FUN_0044e290()
+// autostub: ?VTable0x68@cBonusAIObject@@UAEXXZ
+// STUB: LEGORACERS2 0x4534b0
+void cBonusAIObject::VTable0x68()
+{
+}
+
+// autostub: ?FUN_0045e930@cGameManager@@QAEXPAVcUnk0x48@@H@Z
+// STUB: LEGORACERS2 0x45e930
+void cGameManager::FUN_0045e930(cUnk0x48*, int)
+{
+}
+
+// autostub: ?FUN_0045e960@cGameManager@@QAEXPAVcUnk0x48@@@Z
+// STUB: LEGORACERS2 0x45e960
+void cGameManager::FUN_0045e960(cUnk0x48*)
+{
+}
+
+// autostub: ?FUN_0045e9b0@cGameManager@@QAEXPAVcUnk0x48@@M@Z
+// STUB: LEGORACERS2 0x45e9b0
+void cGameManager::FUN_0045e9b0(cUnk0x48*, float)
+{
+}
+
+// autostub: ?FUN_0045edf0@cGameManager@@QAEXHPAVcMobileBody@@H@Z
+// STUB: LEGORACERS2 0x45edf0
+void cGameManager::FUN_0045edf0(int, cMobileBody*, int)
+{
+}
+
+// autostub: ?FUN_0045ee30@cGameManager@@QAEXH@Z
+// STUB: LEGORACERS2 0x45ee30
+void cGameManager::FUN_0045ee30(int)
+{
+}
+
+// autostub: ?FUN_0045f610@cGameManager@@QAEXXZ
+// STUB: LEGORACERS2 0x45f610
+void cGameManager::FUN_0045f610()
+{
+}
+
+// autostub: ?FUN_0045f6c0@cGameManager@@QAEXXZ
+// STUB: LEGORACERS2 0x45f6c0
+void cGameManager::FUN_0045f6c0()
 {
 }
 
