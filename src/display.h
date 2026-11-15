@@ -542,7 +542,7 @@ public:
 	virtual void VTable0x030(const sMatrix33*, const sVec3*);                                         // 0x030: 0x4de080
 	virtual void VTable0x034();                                         // 0x034: 0x4de110
 	virtual void VTable0x038(const sMatrix33*, const sVec3*);                                         // 0x038: 0x4de160
-	virtual void VTable0x03c(const sVec3* p_pos, float p_range, int p_unused, const int* p_colour); // 0x03c: 0x4bf150
+	virtual void VTable0x03c(const sVec3* p_pos, float p_range, int p_computeDir, unsigned int* p_state); // 0x03c: 0x4bf150 (lightdata.cpp)
 	virtual void* VTable0x040();                                        // 0x040: 0x4abef0
 	virtual cVertexBuffer* FUN_004e94b0(int p_flags, int p_count, int p_texCount, int p_dynamic); // 0x044
 	virtual void FUN_004e9db0(sVertexBufferInfo* p_info);               // 0x048
@@ -785,7 +785,7 @@ public:
 	int m_unk0xc628c;                             // 0xc628c
 	sLightSlot m_lights[32];                      // 0xc6290
 	int m_numLights;                              // 0xc7090 highest used slot + 1
-	char m_unk0xc7094[0xc70a0 - 0xc7094];         // 0xc7094
+	sVec3 m_lightDir;                             // 0xc7094 direction the lighting comes from (VTable0x03c)
 	int m_unk0xc70a0;                             // 0xc70a0
 	sMatrixSlot m_unk0xc70a4[9];                  // 0xc70a4
 	char m_unk0xc7308[0xc734c - 0xc7308];         // 0xc7308

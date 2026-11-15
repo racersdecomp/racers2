@@ -1,17 +1,50 @@
 #include "carbrickdisplay.h"
 #include "maths.h"
+#include "carbuilderentry.h"
+#include "generalstatic.h"
+#include "uniquebricks.h"
+#include "file.h"
 
 // Static initialisers (not reproduced): 0x46a240/0x46a250 (2 pi, from maths.h), 0x46a260/0x46a270
 // (a "noname" sName24 global at 0x571628), 0x46a280 - 0x46a2c0 (float globals computed at start-up,
 // e.g. 0x571618 = 1.0 / the constant at 0x546f84).
 
+extern sFileName g_wheelModels[]; // legocar.cpp
+
 // This unit's pi (0x532990); the copy maths.h makes is only used by its 2 pi initialiser.
 // GLOBAL: LEGORACERS2 0x532990
 const float c_carBrickPi = 3.1415927f;
 
-// STUB: LEGORACERS2 0x46a2e0
+// FUNCTION: LEGORACERS2 0x46a2e0
 void cCarBrickDisplay::FUN_0046a2e0()
 {
+	m_bricks = (cObject**) cMemManager::GetInstance()->Alloc(0x90, "lego brick array in Car Display in car builder");
+	int n = 0;
+	do {
+		*(cCarBrick**) ((char*) m_bricks + n) = FUN_00403fd0();
+		n += 4;
+	} while (n < 0x90);
+
+	sObjectDescModel desc;
+	desc.m_flags = 0xe;
+	desc.m_name = sName24("NoName");
+	desc.m_parentName = sName24(g_unk0x553888);
+	desc.m_placement.m_pos.FUN_inline_Set(0.0f, 0.0f, 0.0f);
+	desc.m_placement.m_rot.FUN_inline_Set(0.0f, 0.0f, 0.0f);
+	desc.m_placement.m_rot.m_w = 1.0f;
+	desc.m_placement.m_unk0x1c = 0.0f;
+	desc.m_placement.m_unk0x20 = 0.0f;
+	desc.m_placement.m_unk0x24 = 0.0f;
+	cObject** peg = m_objs;
+	for (int w = 0; w < 9; w++) {
+		*(sFileName*) desc.m_unk0x5c = g_wheelModels[w];
+		for (int k = 0; k < 4; k++, peg++) {
+			cGeneralStatic* object = new cGeneralStatic(9, &desc);
+			*peg = object;
+			object->FUN_004a2f10();
+			(*peg)->m_flags |= 0x400000;
+		}
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x46a4a0
@@ -37,9 +70,127 @@ void cCarBrickDisplay::FUN_0046a4a0()
 	mm->Free(m_bricks);
 }
 
-// STUB: LEGORACERS2 0x46a500
-void cCarBrickDisplay::FUN_0046a500(int* p_data, float* p_pos, int p_c, int p_d)
+// Places the bricks of a car (p_data) in the display: each brick object is given its model and
+// moved to the entry's position (rotated by p_rot, offset so that the car's bounding box is
+// centred on p_pos), then the four pegs under the chassis are shown at the chassis' wheel places.
+// FUNCTION: LEGORACERS2 0x46a500
+void cCarBrickDisplay::FUN_0046a500(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, int p_d)
 {
+	sVec3 off;
+	sVec3 origin;
+	origin.m_x = p_pos->m_x;
+	origin.m_y = p_pos->m_y;
+	origin.m_z = p_pos->m_z;
+	if (p_d == 0) {
+		sCarBrickEntry* last = &p_data->m_entries[p_data->m_count - 1];
+		sVec3* base = (sVec3*) (m_unk0x04 + last->m_brick * 0x13c + last->m_rot * 0x28 + 0x2a4);
+		sVec3 v = *base;
+		off.m_x = v.m_x + origin.m_x;
+		off.m_y = v.m_y + origin.m_y;
+		off.m_z = v.m_z + origin.m_z;
+	}
+	else {
+		sVec3 v = p_data->m_min;
+		float cx = (v.m_x + p_data->m_max.m_x) * 0.5f;
+		float cz = (v.m_z + p_data->m_max.m_z) * 0.5f;
+		off.m_x = origin.m_x - cx;
+		off.m_y = origin.m_y - p_data->m_min.m_y;
+		off.m_z = origin.m_z - cz;
+	}
+
+	int i;
+	m_count = p_data->m_count;
+	sCarBrickEntry* entry = p_data->m_entries;
+	for (i = 0; i < m_count; i++, entry++) {
+		cCarBrick* brick = (cCarBrick*) m_bricks[i];
+		brick->FUN_004037b0(entry->m_brick, entry->m_rot, ((cUniqueBricks*) m_unk0x04)->FUN_00404fd0(entry->m_brick, entry->m_rot));
+		sVec3 v = entry->m_pos;
+		sMatrix33 m;
+		m.FUN_004a4d30(p_rot);
+		v.FUN_004a4e00(m);
+		v.m_x += off.m_x;
+		v.m_y += off.m_y;
+		v.m_z += off.m_z;
+		cUnk0x54* base = (cUnk0x54*) ((char*) brick + 0x58);
+		base->VTable0x20(&v);
+		base->VTable0x24(p_rot);
+		brick->FUN_00403d10();
+	}
+
+	int chassis = p_data->m_chassis;
+	if (p_data->m_numA < 3) {
+		chassis = 0;
+	}
+	sCarBuilderEntry* info = &g_unk0x570e08[chassis];
+	cObject** p = m_objs;
+	for (i = 9; i != 0; i--) {
+		for (int j = 4; j != 0; j--, p++) {
+			FUN_inline_SetFlagNotify(&(*p)->m_flags, 8);
+		}
+	}
+
+	if (info->m_type <= 8) {
+		sQuat flipped;
+		flipped.FUN_inline_Set(0.0f, 1.0f, 0.0f);
+		flipped.m_w = 0.0f;
+		flipped.FUN_004a5500(*p_rot);
+		for (int j = 0; j < 4; j++) {
+			sVec3 v;
+			if (info->m_type >= 2 && info->m_type <= 8) {
+				switch (j) {
+				case 0:
+					v.m_x = info->m_b.m_x + info->m_a.m_x;
+					v.m_z = info->m_b.m_z + info->m_a.m_z;
+					break;
+				case 1:
+					v.m_x = info->m_a.m_x - info->m_b.m_x;
+					v.m_z = info->m_b.m_z + info->m_a.m_z;
+					break;
+				case 2:
+					v.m_x = info->m_b.m_x + info->m_a.m_x;
+					v.m_z = info->m_a.m_z - info->m_b.m_z;
+					break;
+				default:
+					v.m_x = info->m_a.m_x - info->m_b.m_x;
+					v.m_z = info->m_a.m_z - info->m_b.m_z;
+					break;
+				}
+			}
+			else {
+				switch (j) {
+				case 1:
+					v.m_x = info->m_b.m_x + info->m_a.m_x;
+					v.m_z = info->m_b.m_z + info->m_a.m_z;
+					break;
+				case 2:
+					v.m_x = info->m_a.m_x - info->m_b.m_x;
+					v.m_z = info->m_a.m_z - info->m_b.m_z;
+					break;
+				case 3:
+					v.m_x = info->m_b.m_x + info->m_a.m_x;
+					v.m_z = info->m_a.m_z - info->m_b.m_z;
+					break;
+				default:
+					v.m_x = info->m_a.m_x - info->m_b.m_x;
+					v.m_z = info->m_b.m_z + info->m_a.m_z;
+					break;
+				}
+			}
+
+			v.m_y = info->m_a.m_y;
+			sMatrix33 m;
+			m.FUN_004a4d30(p_rot);
+			v.FUN_004a4e00(m);
+			v.m_x += off.m_x;
+			v.m_y += off.m_y;
+			v.m_z += off.m_z;
+			cObject* peg = m_objs[info->m_type * 4 + j];
+			cUnk0x54* pegBase = (cUnk0x54*) ((char*) peg + 0x58);
+			pegBase->VTable0x20(&v);
+			pegBase->VTable0x24((j & 1) ? p_rot : &flipped);
+			FUN_inline_ClearFlagNotify(&peg->m_flags, 8);
+		}
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x46a880
@@ -63,12 +214,12 @@ void cCarBrickDisplay::FUN_0046a880()
 }
 
 // FUNCTION: LEGORACERS2 0x46a8e0
-void cCarBrickDisplay::FUN_0046a8e0(int* p_data, float* p_pos, int p_c, int p_d)
+void cCarBrickDisplay::FUN_0046a8e0(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, int p_d)
 {
 	if (m_count > 0) {
 		FUN_0046a880();
 	}
 
-	FUN_0046a500(p_data, p_pos, p_c, p_d);
+	FUN_0046a500(p_data, p_pos, p_rot, p_d);
 	m_unk0x0c = p_data;
 }

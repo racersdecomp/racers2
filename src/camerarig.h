@@ -22,7 +22,7 @@ struct sCamInfo {
 typedef cAnimMaster cUnk0x4c55f0;
 inline sCamInfo* FUN_inline_TrackInfo(cAnimTrack* p_track)
 {
-	return (sCamInfo*) p_track->m_unk0x04;
+	return (sCamInfo*) p_track->m_entry;
 }
 
 // Second base of the owner (at +0x58): slots 8 and 9 position and orient it.

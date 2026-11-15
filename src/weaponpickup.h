@@ -2,6 +2,8 @@
 #define WEAPONPICKUP_H
 
 #include "generalstatic.h"
+#include "generalmobile.h"
+#include "soundmanager.h"
 #include "objectfactory.h"
 #include "bonuspickup.h"
 #include "eventnames.h"
@@ -9,26 +11,6 @@
 
 // Unit 0x489060 - 0x489a10: cWeaponPickup, the floating weapon brick ("PowerupBrick").
 // It is a cGeneralStatic (constructor 0x489220 calls 0x4a3cd0) that overrides a few slots.
-
-// Sound/voice object held at +0xcc (created by FUN_004af2f0(1) slot 0x44). Names are guesses.
-class cPickupSound {
-public:
-	virtual void VTable0x00() {}
-	virtual void VTable0x04() {}
-	virtual void VTable0x08(int p_a) {}
-	virtual void VTable0x0c() {}
-	virtual void VTable0x10() {}
-	virtual void VTable0x14() {}
-	virtual void VTable0x18(float p_a, float p_b) {}
-	virtual void VTable0x1c(float p_a) {}
-	virtual void VTable0x20() {}
-	virtual void VTable0x24() {}
-	virtual void VTable0x28() {}
-	virtual void VTable0x2c() {}
-	virtual void VTable0x30() {}
-	virtual void VTable0x34() {}
-	virtual void VTable0x38() {}
-};
 
 // Object at 0x5544a4 (pickup manager): cUnk0x5544a4 (bonuspickup.h); slot 4 of 0x4892a0 registers,
 // 0x4911e0 draws a pickup. FUN_004b9830: unk679e34.h (frees a collision body).
@@ -76,10 +58,10 @@ public:
 	int m_state;      // 0xb4
 	float m_timer;    // 0xb8
 	int m_unk0xbc;    // 0xbc
-	cGeneralStatic* m_child; // 0xc0
+	cGeneralMobile* m_child; // 0xc0 the spinning brick model
 	float m_unk0xc4;  // 0xc4
 	float m_unk0xc8;  // 0xc8
-	cPickupSound* m_sound; // 0xcc
+	cSoundVoice* m_sound; // 0xcc
 };
 
 // VTABLE: LEGORACERS2 0x533a8c
