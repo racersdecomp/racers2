@@ -3,12 +3,23 @@
 #include "model.h"
 #include "renderstate.h"
 
+#include "memmanager.h"
+
+#include <d3dx8tex.h>
 #include <stdlib.h>
 #include <string.h>
 
 // Texture management of the display (0x4d87e0 - 0x4dc570): texture slots (cTexture), the table of
 // texture entries at cDisplay+0x23960, size and format choices. The class is declared in display.h.
 
+
+#pragma comment(lib, "d3dx8.lib")
+
+// GLOBAL: LEGORACERS2 0x54acdc
+const D3DCUBEMAP_FACES g_unk0x54acdc[6] = {
+	D3DCUBEMAP_FACE_POSITIVE_X, D3DCUBEMAP_FACE_NEGATIVE_X, D3DCUBEMAP_FACE_POSITIVE_Y,
+	D3DCUBEMAP_FACE_NEGATIVE_Y, D3DCUBEMAP_FACE_POSITIVE_Z, D3DCUBEMAP_FACE_NEGATIVE_Z
+};
 
 // GLOBAL: LEGORACERS2 0x67bb6c
 HRESULT g_unk0x67bb6c;
@@ -52,6 +63,209 @@ int cDisplay::FUN_004d8840()
 		m_unk0x824[i] = &m_entries[r];
 	}
 	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4d8950
+void cDisplay::FUN_004d8950(const sTextureSource* p_src, sTextureSource* p_dst)
+{
+	// Point-sampled resize of every mip level of p_src into p_dst (8 or 32 bits per pixel).
+	int levels = p_dst->m_levels;
+	if (p_src->m_levels < p_dst->m_levels) {
+		levels = p_src->m_levels;
+	}
+	int level;
+	int i;
+	if (p_src->m_bpp == 8) {
+		for (level = 0; level < levels; level++) {
+			unsigned char* dst;
+			if (p_dst->m_levels < 2) {
+				dst = (unsigned char*) p_dst->m_data;
+			}
+			else {
+				unsigned int offset = 0;
+				for (i = 0; i < level; i++) {
+					offset += (p_dst->m_width >> i) * (p_dst->m_height >> i) * (p_dst->m_bpp >> 3);
+				}
+				dst = (unsigned char*) p_dst->m_data + offset;
+			}
+			unsigned char* src;
+			if (p_src->m_levels < 2) {
+				src = (unsigned char*) p_src->m_data;
+			}
+			else {
+				int offset = 0;
+				for (i = 0; i < level; i++) {
+					offset += (p_src->m_width >> i) * (p_src->m_height >> i) * (p_src->m_bpp >> 3);
+				}
+				src = (unsigned char*) p_src->m_data + offset;
+			}
+			int srcWidth = p_src->m_width;
+			int dstWidth = p_dst->m_width;
+			int rows = p_dst->m_height >> level;
+			int stepY = ((p_src->m_height >> level) << 16) / rows;
+			unsigned int y = 0;
+			for (; rows > 0; rows--) {
+				int rowWidth = p_src->m_width >> level;
+				unsigned int x = 0;
+				for (int n = p_dst->m_width >> level; n > 0; n--) {
+					*dst++ = src[(x >> 16) + rowWidth * (y >> 16)];
+					x += ((srcWidth >> level) << 16) / (dstWidth >> level);
+				}
+				y += stepY;
+			}
+		}
+	}
+	else {
+		for (level = 0; level < levels; level++) {
+			unsigned int* dst;
+			if (p_dst->m_levels < 2) {
+				dst = (unsigned int*) p_dst->m_data;
+			}
+			else {
+				int offset = 0;
+				for (i = 0; i < level; i++) {
+					offset += (p_dst->m_width >> i) * (p_dst->m_height >> i) * (p_dst->m_bpp >> 3);
+				}
+				dst = (unsigned int*) ((char*) p_dst->m_data + offset);
+			}
+			unsigned int* src;
+			if (p_src->m_levels < 2) {
+				src = (unsigned int*) p_src->m_data;
+			}
+			else {
+				int offset = 0;
+				for (i = 0; i < level; i++) {
+					offset += (p_src->m_width >> i) * (p_src->m_height >> i) * (p_src->m_bpp >> 3);
+				}
+				src = (unsigned int*) ((char*) p_src->m_data + offset);
+			}
+			int srcWidth = p_src->m_width;
+			int dstWidth = p_dst->m_width;
+			int rows = p_dst->m_height >> level;
+			int stepY = ((p_src->m_height >> level) << 16) / rows;
+			unsigned int y = 0;
+			for (; rows > 0; rows--) {
+				int rowWidth = p_src->m_width >> level;
+				unsigned int x = 0;
+				for (int n = p_dst->m_width >> level; n > 0; n--) {
+					*dst++ = src[rowWidth * (y >> 16) + (x >> 16)];
+					x += ((srcWidth >> level) << 16) / (dstWidth >> level);
+				}
+				y += stepY;
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4d8c90
+void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect)
+{
+	// Converts one mip level of a 32-bit (RGBA or BGRA byte order) or 8-bit palettised source
+	// image into the locked surface, in the 16- or 32-bit format described by p_entry.
+	cTextureEntrySub* f = &p_entry->m_sub;
+	unsigned int rShift = f->m_rShift;
+	unsigned int gShift = f->m_gShift;
+	unsigned int bShift = f->m_bShift;
+	unsigned int aShift = f->m_aShift;
+	unsigned int rPos = f->m_rPos;
+	unsigned int gPos = f->m_gPos;
+	unsigned int bPos = f->m_bPos;
+	unsigned int aPos = f->m_aPos;
+	int bytes = f->m_bytes;
+	int rows = p_source->m_height >> p_level;
+	int width = p_source->m_width >> p_level;
+	unsigned char* src;
+	if (p_source->m_levels < 2) {
+		src = (unsigned char*) p_source->m_data;
+	}
+	else {
+		int offset = 0;
+		for (int i = 0; i < p_level; i++) {
+			offset += (p_source->m_width >> i) * (p_source->m_height >> i) * (p_source->m_bpp >> 3);
+		}
+		src = (unsigned char*) p_source->m_data + offset;
+	}
+	unsigned char* dst = (unsigned char*) p_rect->pBits;
+	int skip = p_rect->Pitch - width * bytes;
+	int n;
+	switch (p_source->m_kind) {
+	case 0:
+		if (bytes == 2) {
+			do {
+				for (n = width; n != 0; n--) {
+					*(unsigned short*) dst = (unsigned short) ((src[0] >> rShift) << rPos | (src[1] >> gShift) << gPos
+															  | (src[2] >> bShift) << bPos | (src[3] >> aShift) << aPos);
+					src += 4;
+					dst += 2;
+				}
+				dst += skip;
+			} while (--rows);
+		}
+		else if (bytes == 4) {
+			do {
+				for (n = width; n != 0; n--) {
+					*(unsigned int*) dst = (src[0] >> rShift) << rPos | (src[1] >> gShift) << gPos | (src[2] >> bShift) << bPos
+										   | (src[3] >> aShift) << aPos;
+					src += 4;
+					dst += 4;
+				}
+				dst += skip;
+			} while (--rows);
+		}
+		break;
+	case 1:
+		if (bytes == 2) {
+			do {
+				for (n = width; n != 0; n--) {
+					*(unsigned short*) dst = (unsigned short) ((src[2] >> rShift) << rPos | (src[1] >> gShift) << gPos
+															  | (src[0] >> bShift) << bPos | (src[3] >> aShift) << aPos);
+					src += 4;
+					dst += 2;
+				}
+				dst += skip;
+			} while (--rows);
+		}
+		else if (bytes == 4) {
+			do {
+				for (n = width; n != 0; n--) {
+					*(unsigned int*) dst = (src[2] >> rShift) << rPos | (src[1] >> gShift) << gPos | (src[0] >> bShift) << bPos
+										   | (src[3] >> aShift) << aPos;
+					src += 4;
+					dst += 4;
+				}
+				dst += skip;
+			} while (--rows);
+		}
+		break;
+	case 2: {
+		unsigned int palette[256];
+		unsigned char* entry = (unsigned char*) p_source->m_palette;
+		for (n = 0; n < 256; n++) {
+			palette[n] = (entry[0] >> bShift) << bPos | (entry[1] >> gShift) << gPos | (entry[2] >> rShift) << rPos
+						 | (entry[3] >> aShift) << aPos;
+			entry += 4;
+		}
+		if (bytes == 2) {
+			do {
+				for (n = width; n != 0; n--) {
+					*(unsigned short*) dst = (unsigned short) palette[*src++];
+					dst += 2;
+				}
+				dst += skip;
+			} while (--rows);
+		}
+		else if (bytes == 4) {
+			do {
+				for (n = width; n != 0; n--) {
+					*(unsigned int*) dst = palette[*src++];
+					dst += 4;
+				}
+				dst += skip;
+			} while (--rows);
+		}
+		break;
+	}
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4d9030
@@ -147,6 +361,195 @@ int cDisplay::FUN_004d9160(cTexture* p_texture)
 	return 1;
 }
 
+// FUNCTION: LEGORACERS2 0x4d92a0
+int cDisplay::FUN_004d92a0(cTexture* p_texture, sTextureSource* p_source, int p_mode)
+{
+	// Uploads the image into every mip level of the texture (or of cube face p_mode). When no
+	// source mip level has the texture's size, the image is first rescaled into a temporary copy.
+	sTextureSource image = *p_source;
+	int levels = p_source->m_levels;
+	int start = 0;
+	if ((p_texture->m_d3dFlags & 0x20) == 0x20) {
+		start = 1;
+	}
+	short width = p_texture->m_width;
+	if (width != p_source->m_width >> start || p_texture->m_height != p_source->m_height >> start) {
+		int i;
+		int shift = start;
+		for (i = 0; i < levels; i++, shift++) {
+			if (width == p_source->m_width >> shift && p_texture->m_height == p_source->m_height >> shift) {
+				start += i;
+				break;
+			}
+		}
+		if (i == levels) {
+			short w = width << start;
+			short h = p_texture->m_height << start;
+			image.m_width = w;
+			image.m_height = h;
+			int n = 0;
+			for (int s = w < h ? w : h; s > 0; s >>= 1) {
+				n++;
+			}
+			n &= 0xff;
+			if (levels > n) {
+				levels = n;
+			}
+			image.m_levels = levels;
+			unsigned int bytes = image.m_bpp >> 3;
+			unsigned int size = 0;
+			for (i = 0; i < (levels & 0xff); i++) {
+				size += (h >> i) * (w >> i) * bytes;
+			}
+			image.m_data = cMemManager::GetInstance()->FUN_004a40d0(size, "Temporary scaled bitmap");
+			FUN_004d8950(p_source, &image);
+		}
+	}
+	IDirect3DSurface8* surface;
+	D3DLOCKED_RECT rect;
+	int level;
+	if ((p_texture->m_d3dFlags & 8) == 8) {
+		D3DCUBEMAP_FACES face;
+		switch (p_mode) {
+		case 1:
+			face = D3DCUBEMAP_FACE_NEGATIVE_X;
+			break;
+		case 2:
+			face = D3DCUBEMAP_FACE_POSITIVE_Y;
+			break;
+		case 3:
+			face = D3DCUBEMAP_FACE_NEGATIVE_Y;
+			break;
+		case 4:
+			face = D3DCUBEMAP_FACE_POSITIVE_Z;
+			break;
+		case 5:
+			face = D3DCUBEMAP_FACE_NEGATIVE_Z;
+			break;
+		default:
+			face = D3DCUBEMAP_FACE_POSITIVE_X;
+			break;
+		}
+		for (level = 0; level < (p_texture->m_unk0x90 >> 9); level++) {
+			((IDirect3DCubeTexture8*) p_texture->m_d3dTextures[0])->GetCubeMapSurface(face, level, &surface);
+			if (FUN_004aeac0(0, surface, &rect) == 1) {
+				FUN_004d8c90(level + start, &image, m_unk0x824[(p_texture->m_d3dFlags >> 6) & 0xffff], &rect);
+				FUN_004aeaf0(surface);
+			}
+			surface->Release();
+		}
+	}
+	else {
+		for (level = 0; level < (p_texture->m_unk0x90 >> 9); level++) {
+			((IDirect3DTexture8*) p_texture->m_d3dTextures[0])->GetSurfaceLevel(level, &surface);
+			if (FUN_004aeac0(0, surface, &rect) == 1) {
+				FUN_004d8c90(level + start, &image, m_unk0x824[(p_texture->m_d3dFlags >> 6) & 0xffff], &rect);
+				FUN_004aeaf0(surface);
+			}
+			surface->Release();
+		}
+	}
+	if (image.m_data != p_source->m_data) {
+		cMemManager::GetInstance()->Free(image.m_data);
+	}
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4d9610
+void cTexture::FUN_004d9610()
+{
+	// Drops the largest mip level: recreates the Direct3D texture at half size and copies mip
+	// levels 1.. of the old texture into levels 0.. of the new one.
+	unsigned int flags = m_d3dFlags;
+	if ((flags & 0x20) == 0x20) {
+		return;
+	}
+	unsigned short levels = m_unk0x90 & 0xfe00;
+	if (levels < 0x400) {
+		return;
+	}
+	m_width >>= 1;
+	m_height >>= 1;
+	IDirect3DBaseTexture8* old = m_d3dTextures[0];
+	m_unk0x90 = (levels - 0x200) | (m_unk0x90 & 0x1ff);
+	m_d3dFlags = flags | 0x20;
+	IDirect3DSurface8* src;
+	IDirect3DSurface8* dst;
+	D3DLOCKED_RECT srcRect;
+	D3DLOCKED_RECT dstRect;
+	int level;
+	int y;
+	if ((flags & 8) == 8) {
+		IDirect3DCubeTexture8* oldCube = (IDirect3DCubeTexture8*) old;
+		GetDisplay()->FUN_004d9050(this, (flags & 0x10) >> 4);
+		if (oldCube == 0) {
+			return;
+		}
+		for (int face = 0; face < 6; face++) {
+			D3DCUBEMAP_FACES d3dFace;
+			switch (face) {
+			case 1:
+				d3dFace = D3DCUBEMAP_FACE_NEGATIVE_X;
+				break;
+			case 2:
+				d3dFace = D3DCUBEMAP_FACE_POSITIVE_Y;
+				break;
+			case 3:
+				d3dFace = D3DCUBEMAP_FACE_NEGATIVE_Y;
+				break;
+			case 4:
+				d3dFace = D3DCUBEMAP_FACE_POSITIVE_Z;
+				break;
+			case 5:
+				d3dFace = D3DCUBEMAP_FACE_NEGATIVE_Z;
+				break;
+			default:
+				d3dFace = D3DCUBEMAP_FACE_POSITIVE_X;
+				break;
+			}
+			for (level = 0; level < (m_unk0x90 >> 9); level++) {
+				oldCube->GetCubeMapSurface(d3dFace, level + 1, &src);
+				((IDirect3DCubeTexture8*) m_d3dTextures[0])->GetCubeMapSurface(d3dFace, level, &dst);
+				if (GetDisplay()->FUN_004aeac0(0, src, &srcRect) == 1) {
+					if (GetDisplay()->FUN_004aeac0(0, dst, &dstRect) == 1) {
+						for (y = (m_height >> level) - 1; y >= 0; y--) {
+							memcpy((char*) dstRect.pBits + dstRect.Pitch * y, (char*) srcRect.pBits + srcRect.Pitch * y, srcRect.Pitch);
+						}
+						GetDisplay()->FUN_004aeaf0(dst);
+					}
+					GetDisplay()->FUN_004aeaf0(src);
+				}
+				dst->Release();
+				src->Release();
+			}
+		}
+		oldCube->Release();
+	}
+	else {
+		IDirect3DTexture8* oldTexture = (IDirect3DTexture8*) old;
+		GetDisplay()->FUN_004d9050(this, (flags & 0x10) >> 4);
+		if (oldTexture == 0) {
+			return;
+		}
+		for (level = 0; level < (m_unk0x90 >> 9); level++) {
+			oldTexture->GetSurfaceLevel(level + 1, &src);
+			((IDirect3DTexture8*) m_d3dTextures[0])->GetSurfaceLevel(level, &dst);
+			if (GetDisplay()->FUN_004aeac0(0, src, &srcRect) == 1) {
+				if (GetDisplay()->FUN_004aeac0(0, dst, &dstRect) == 1) {
+					for (y = (m_height >> level) - 1; y >= 0; y--) {
+						memcpy((char*) dstRect.pBits + dstRect.Pitch * y, (char*) srcRect.pBits + srcRect.Pitch * y, srcRect.Pitch);
+					}
+					GetDisplay()->FUN_004aeaf0(dst);
+				}
+				GetDisplay()->FUN_004aeaf0(src);
+			}
+			dst->Release();
+			src->Release();
+		}
+		oldTexture->Release();
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4d9ae0
 void cDisplay::FUN_004d9ae0(int* p_width, int* p_height, int p_unused)
 {
@@ -230,6 +633,47 @@ chosen:
 	p_texture->m_unk0x90 = (((p_byte & 0x7f) | (levels << 7)) << 2) | (p_texture->m_unk0x90 & 3);
 	p_texture->m_d3dFlags = ((((halved << 2) | (p_flag2 & 1)) << 1 | (p_flag1 & 1)) << 2) | (p_texture->m_d3dFlags & 0xffffffd3);
 	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4d9b70
+void cDisplay::FUN_004d9b70(sTextureSource* p_source)
+{
+	// Expands 16-bit (X1R5G5B5, bit 15 set = transparent) or 24-bit pixels to 32 bits in place,
+	// all mip levels, working backwards from the end of the buffer.
+	int count;
+	short i;
+	switch (p_source->m_bpp) {
+	case 16: {
+		count = 0;
+		for (i = 0; i < p_source->m_levels; i++) {
+			count += (p_source->m_height >> i) * (p_source->m_width >> i);
+		}
+		short* src = (short*) p_source->m_data + count - 1;
+		unsigned int* dst = (unsigned int*) p_source->m_data + count - 1;
+		do {
+			unsigned int c = *src--;
+			*dst-- = (c & 0x7c00) << 9 | (c & 0x3e0) << 6 | (c & 0x1f) << 3 | (~c & 0xff000000);
+		} while (--count);
+		break;
+	}
+	case 24: {
+		count = 0;
+		for (i = 0; i < p_source->m_levels; i++) {
+			count += (p_source->m_width >> i) * (p_source->m_height >> i);
+		}
+		unsigned char* src = (unsigned char*) p_source->m_data + count * 3 - 3;
+		unsigned int* dst = (unsigned int*) p_source->m_data + count - 1;
+		do {
+			unsigned int c = *(unsigned int*) src;
+			src -= 3;
+			*dst-- = c | 0xff000000;
+		} while (--count);
+		break;
+	}
+	}
+	if (p_source->m_bpp != 8) {
+		p_source->m_bpp = 32;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4d9cb0
@@ -355,6 +799,58 @@ int cDisplay::VTable0x0d4(int p_mode, int p_id, unsigned int p_width, unsigned i
 	return 1;
 }
 
+// FUNCTION: LEGORACERS2 0x4da020
+void cTexture::FUN_004da020()
+{
+	// Pushes the system-memory copy (m_d3dTextures[0]) to the video-memory texture
+	// (m_d3dTextures[1]). With flag 0x10 the levels go through a temporary system texture in the
+	// video texture's format (D3DXLoadSurfaceFromSurface converts them).
+	if (m_d3dTextures[1] == 0 || (m_d3dFlags & 4)) {
+		return;
+	}
+	if ((m_d3dFlags & 8) == 8) {
+		for (const D3DCUBEMAP_FACES* face = g_unk0x54acdc; face < g_unk0x54acdc + 6; face++) {
+			((IDirect3DCubeTexture8*) m_d3dTextures[0])->AddDirtyRect(*face, NULL);
+		}
+	}
+	else {
+		((IDirect3DTexture8*) m_d3dTextures[0])->AddDirtyRect(NULL);
+	}
+	if ((m_d3dFlags & 0x10) == 0x10) {
+		IDirect3DSurface8* surface;
+		D3DSURFACE_DESC desc;
+		IDirect3DTexture8* temp;
+		((IDirect3DTexture8*) m_d3dTextures[1])->GetSurfaceLevel(0, &surface);
+		surface->GetDesc(&desc);
+		surface->Release();
+		HRESULT result;
+		if ((m_d3dFlags & 8) == 8) {
+			result = GetDisplay()->m_device->CreateCubeTexture(m_width, m_unk0x90 >> 9, 0, desc.Format, D3DPOOL_SYSTEMMEM,
+															   (IDirect3DCubeTexture8**) &temp);
+		}
+		else {
+			result = GetDisplay()->m_device->CreateTexture(m_width, m_height, m_unk0x90 >> 9, 0, desc.Format, D3DPOOL_SYSTEMMEM, &temp);
+		}
+		if (result != 0) {
+			return;
+		}
+		for (int level = 0; level < (m_unk0x90 >> 9); level++) {
+			IDirect3DSurface8* src;
+			IDirect3DSurface8* dst;
+			((IDirect3DTexture8*) m_d3dTextures[0])->GetSurfaceLevel(level, &src);
+			temp->GetSurfaceLevel(level, &dst);
+			D3DXLoadSurfaceFromSurface(dst, NULL, NULL, src, NULL, NULL, D3DX_FILTER_NONE, 0);
+			dst->Release();
+			src->Release();
+		}
+		GetDisplay()->m_device->UpdateTexture(temp, m_d3dTextures[1]);
+		temp->Release();
+	}
+	else {
+		GetDisplay()->m_device->UpdateTexture(m_d3dTextures[0], m_d3dTextures[1]);
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4da1e0
 void cDisplay::VTable0x0e4(int p_index)
 {
@@ -375,6 +871,97 @@ void cDisplay::VTable0x0e4(int p_index)
 			slot++;
 		}
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x4da240
+int cDisplay::FUN_004da240(int p_flags, int p_compressed, int p_exact)
+{
+	// Chooses the texture format (index into m_entries). p_flags bits 0-1: wanted depth (16, 16,
+	// 24, 32), bit 2: needs alpha. p_compressed 1: prefer a DXTn format the device offers.
+	int best = 0;
+	int index = 0;
+	unsigned int bestAlpha = 0;
+	int i;
+	int bits = 0x20;
+	switch (p_flags & 3) {
+	case 0:
+	case 1:
+		bits = 0x10;
+		break;
+	case 2:
+		bits = 0x18;
+		break;
+	case 3:
+		bits = 0x20;
+		break;
+	}
+	if (p_compressed == 0) {
+		if (p_exact == 1) {
+			bits = 0x20;
+			goto search;
+		}
+	}
+	else if (p_compressed == 1) {
+		int opaque[5];
+		int alpha[5];
+		opaque[0] = MAKEFOURCC('D', 'X', 'T', '3');
+		opaque[1] = MAKEFOURCC('D', 'X', 'T', '1');
+		opaque[2] = MAKEFOURCC('D', 'X', 'T', '5');
+		opaque[3] = MAKEFOURCC('D', 'X', 'T', '2');
+		opaque[4] = MAKEFOURCC('D', 'X', 'T', '4');
+		alpha[0] = MAKEFOURCC('D', 'X', 'T', '3');
+		alpha[1] = MAKEFOURCC('D', 'X', 'T', '5');
+		alpha[2] = MAKEFOURCC('D', 'X', 'T', '2');
+		alpha[3] = MAKEFOURCC('D', 'X', 'T', '4');
+		alpha[4] = MAKEFOURCC('D', 'X', 'T', '4');
+		int* formats = alpha;
+		if ((p_flags & 4) == 0) {
+			formats = opaque;
+		}
+		for (int f = 0; f < 5; f++, formats++) {
+			sTextureEntry* entry = m_entries;
+			for (i = 0; i < m_numEntries; i++, entry++) {
+				if (entry->m_unk0x00 == *formats) {
+					entry->m_unk0x04 = 1;
+					return i;
+				}
+			}
+		}
+	}
+	if (p_exact == 0 && (GetUnk0x7ec() >= 5 || m_unk0x4d8 >= 6) && bits > 0x10) {
+		bits = 0x10;
+	}
+search:
+	if ((p_flags & 4) && bits <= 0x20) {
+		// With alpha: the most alpha bits that do not exceed the green bits.
+		for (int b = bits; b <= 0x20; b += 8) {
+			if (bestAlpha != 0) {
+				return index;
+			}
+			for (i = 0; i < m_numEntries; i++) {
+				cTextureEntrySub* f = &m_entries[i].m_sub;
+				unsigned int a = f->m_aMask >> f->m_aPos;
+				if (a != 0 && a > bestAlpha && f->m_bits <= b && a <= f->m_gMask >> f->m_gPos) {
+					bestAlpha = a;
+					index = i;
+				}
+			}
+		}
+		if (bestAlpha != 0) {
+			return index;
+		}
+	}
+	for (; bits <= 0x20 && best == 0; bits += 8) {
+		for (i = 0; i < m_numEntries; i++) {
+			cTextureEntrySub* f = &m_entries[i].m_sub;
+			if (f->m_bits <= bits && (f->m_gMask >> f->m_gPos) > (unsigned int) best && f->m_aMask != 0
+				&& ((unsigned int) MaskToBits(f->m_gMask >> f->m_gPos) >= 8 || (f->m_aMask >> f->m_aPos) < 0x20)) {
+				index = i;
+				best = f->m_gMask >> f->m_gPos;
+			}
+		}
+	}
+	return index;
 }
 
 // FUNCTION: LEGORACERS2 0x4da490
@@ -418,7 +1005,7 @@ void cTexture::FUN_004da540(int p_unused)
 		flag = 1;
 	}
 	if (GetDisplay()->FUN_004aeac0(0, surface, &rect) == 1) {
-		GetDisplay()->FUN_004d8c90(flag, p_unused, table, &rect);
+		GetDisplay()->FUN_004d8c90(flag, (sTextureSource*) p_unused, table, &rect);
 		GetDisplay()->FUN_004aeaf0(surface);
 	}
 	surface->Release();

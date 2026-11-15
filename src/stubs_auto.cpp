@@ -1548,38 +1548,6 @@ void cLegoCarBody::FUN_004c80d0()
 {
 }
 
-// autostub: ?FUN_004d8c90@cDisplay@@QAEXHHPAUsTextureEntry@@PAU_D3DLOCKED_RECT@@@Z
-// STUB: LEGORACERS2 0x4d8c90
-void cDisplay::FUN_004d8c90(int, int, sTextureEntry*, _D3DLOCKED_RECT*)
-{
-}
-
-// autostub: ?FUN_004d92a0@cDisplay@@QAEHPAVcTexture@@PAUsTextureSource@@H@Z
-// STUB: LEGORACERS2 0x4d92a0
-int cDisplay::FUN_004d92a0(cTexture*, sTextureSource*, int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004d9b70@cDisplay@@QAEXPAUsTextureSource@@@Z
-// STUB: LEGORACERS2 0x4d9b70
-void cDisplay::FUN_004d9b70(sTextureSource*)
-{
-}
-
-// autostub: ?FUN_004da020@cTexture@@QAEXXZ
-// STUB: LEGORACERS2 0x4da020
-void cTexture::FUN_004da020()
-{
-}
-
-// autostub: ?FUN_004da240@cDisplay@@QAEHHHH@Z
-// STUB: LEGORACERS2 0x4da240
-int cDisplay::FUN_004da240(int, int, int)
-{
-	return 0;
-}
-
 // autostub: ?FUN_004dbbe0@cDisplay@@QAEXXZ
 // STUB: LEGORACERS2 0x4dbbe0
 void cDisplay::FUN_004dbbe0()

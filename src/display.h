@@ -345,22 +345,41 @@ struct sRect {
 };
 
 // Source description of a texture upload (only the bytes the texture code reads are known).
+// Same layout as image.h's sTgaImage (m_palette, m_data, m_width, m_height, m_unk0x0c = bpp,
+// m_unk0x0d = levels, m_flags, m_unk0x10 = m_kind); TODO: use sTgaImage.
+// SIZE 0x14
 struct sTextureSource {
-	char m_unk0x00[4];
+	void* m_palette;            // 0x00 256 x 4 bytes (b, g, r, a) for m_kind 2
 	void* m_data;               // 0x04 pixels
 	short m_width;              // 0x08
 	short m_height;             // 0x0a
 	unsigned char m_bpp;        // 0x0c 8, 16, 24 or 32
 	unsigned char m_levels;     // 0x0d mip level count
 	unsigned short m_unk0x0e;   // 0x0e bit 11 (0x800 of the high byte, read as byte 0x0f bit 3): has alpha
+	int m_kind;                 // 0x10 pixel layout: 0 RGBA bytes, 1 BGRA bytes, 2 palettised
 };
 
 // Entry of cDisplay's table at 0x23960 (0x40 of them, count at 0x2395c), 0x28 bytes. The name is a guess.
+// SIZE 0x20
 class cTextureEntrySub {
 public:
 	void FUN_004ae660(int p_format); // fills the channel masks for a D3DFORMAT
 
-	char m_unk0x00[0x20];
+	// 8-bit source channel -> pixel: (c >> shift) << pos.
+	unsigned char m_rShift; // 0x00
+	unsigned char m_rPos;   // 0x01
+	unsigned char m_gShift; // 0x02
+	unsigned char m_gPos;   // 0x03
+	unsigned char m_bShift; // 0x04
+	unsigned char m_bPos;   // 0x05
+	unsigned char m_aShift; // 0x06
+	unsigned char m_aPos;   // 0x07
+	DWORD m_rMask;          // 0x08
+	DWORD m_gMask;          // 0x0c
+	DWORD m_bMask;          // 0x10
+	DWORD m_aMask;          // 0x14
+	int m_bits;             // 0x18 bits per pixel
+	int m_bytes;            // 0x1c bytes per pixel
 };
 
 struct sTextureEntry {
@@ -385,6 +404,7 @@ public:
 	virtual void VTable0x20();
 	virtual void VTable0x24();
 
+	void FUN_004d9610(); // drop the largest mip level
 	void FUN_004da020();
 	int FUN_004da490(void** p_bits, int p_unused, int* p_pitch);
 	void FUN_004da500(int p_unused);
@@ -590,10 +610,11 @@ public:
 	int FUN_004d9970(cTexture* p_texture, unsigned int p_width, unsigned int p_height, unsigned int p_levels, unsigned int p_flag1,
 					 unsigned int p_byte, unsigned int p_flag2);
 	int FUN_004dc210(D3DFORMAT p_format);
-	int FUN_004da240(int p_a, int p_b, int p_c);
+	int FUN_004da240(int p_flags, int p_compressed, int p_exact);
 	int FUN_004aeac0(int p_rect, IDirect3DSurface8* p_surface, D3DLOCKED_RECT* p_out);
 	int FUN_004aeaf0(IDirect3DSurface8* p_surface);
-	void FUN_004d8c90(int p_a, int p_b, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect);
+	void FUN_004d8950(const sTextureSource* p_src, sTextureSource* p_dst);
+	void FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect);
 	void FUN_004bf7a0(int p_id, D3DLIGHT8** p_out);
 	void FUN_004bf7c0(int p_id, const sVec3* p_position, const sVec3* p_direction, float p_range);
 	sLightSlot* FUN_004bf840(int p_id);
