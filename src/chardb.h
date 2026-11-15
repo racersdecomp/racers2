@@ -4,6 +4,7 @@
 #include "objectlist.h"
 #include "name.h"
 #include "model.h"
+#include "textparse.h" // FUN_0045dcb0 / FUN_0045de20 (list parser), FUN_0045df40 (prepend), FUN_0045dfd0 (append)
 
 // Unit 0x44cc60 - 0x44e320: the character part database (g_unk0x554494). Eight text lists
 // ("head model names", "torso texture names", ...) name the files of the minifig parts; the loader
@@ -52,7 +53,7 @@ public:
 	int FUN_0044db00(const char* p_name, int* p_result);   // find a head
 	int FUN_0044dcf0(const char* p_name, int* p_result);   // find a torso
 	int FUN_0044dec0(const char* p_name);                  // find legs
-	void FUN_0044df70(const char* p_name, sCharPartIndices* p_out);
+	void FUN_0044df70(const char* p_name, void* p_out);      // p_out is an sCharPartIndices
 	void FUN_0044dfe0(int p_index, int p_load);            // legs texture load / release
 	void FUN_0044e060(int p_index, int p_kind, int p_load); // torso texture load / release
 	void FUN_0044e190(int p_group, int p_index, int p_load); // face texture load / release
@@ -79,9 +80,5 @@ public:
 	int m_unk0x494;                   // 0x494 number of Rama torsos
 	sCharTexturePart* m_unk0x498;     // 0x498
 };
-
-// File name helpers of the list parser (0x45df40: p_name = p_prefix + p_name; 0x45dfd0: append).
-void FUN_0045df40(char* p_name, const char* p_prefix);
-void FUN_0045dfd0(char* p_name, const char* p_suffix);
 
 #endif // CHARDB_H

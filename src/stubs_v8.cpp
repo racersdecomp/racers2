@@ -1,23 +1,6 @@
 // Stubs for code outside the v8 units (0x43e9f0 and 0x44cc60). Remove an entry when the real
 // function is merged.
 
-#include <string.h>
-#include "chardb.h"
-
-// STUB: LEGORACERS2 0x45df40
-void FUN_0045df40(char* p_name, const char* p_prefix)
-{
-	char tmp[256];
-	strcpy(tmp, p_prefix);
-	strcat(tmp, p_name);
-	strcpy(p_name, tmp);
-}
-
-// STUB: LEGORACERS2 0x45dfd0
-void FUN_0045dfd0(char* p_name, const char* p_suffix)
-{
-	strcat(p_name, p_suffix);
-}
 
 // Two tiny virtual forwards of the cLegoCar unit (0x440610 - 0x445bd0), used by legobrick.cpp.
 #include "legocar.h"

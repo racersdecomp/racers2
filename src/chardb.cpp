@@ -10,9 +10,6 @@
 // Unit 0x44cc60 - 0x44e320. Static initialisers: 2 pi (0x44cc60/0x44cc70, maths.h) and the
 // statics of gamestatics.h (0x44cc80 - 0x44cce0).
 
-unsigned int FUN_0045dcb0(char** p_cursor, char* p_end);
-void FUN_0045de20(char** p_cursor, char* p_end, char* p_out, int p_a, int p_b, int p_c);
-
 // FUNCTION: LEGORACERS2 0x44cd00
 void cUnk0x554494::FUN_004a2f10()
 {
@@ -395,8 +392,9 @@ int cUnk0x554494::FUN_0044dec0(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x44df70
-void cUnk0x554494::FUN_0044df70(const char* p_name, sCharPartIndices* p_out)
+void cUnk0x554494::FUN_0044df70(const char* p_name, void* p_indices)
 {
+	sCharPartIndices* p_out = (sCharPartIndices*) p_indices;
 	int kind;
 
 	p_out->m_unk0x00 = FUN_0044db00(p_name, &kind);
