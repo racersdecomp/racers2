@@ -41,6 +41,9 @@ const float g_unk0x55e188 = 1.0f / g_k0x52f728;
 // GLOBAL: LEGORACERS2 0x55e1a0
 sName24 g_unk0x55e1a0("noname");
 
+// GLOBAL: LEGORACERS2 0x52f72c
+const float g_k0x52f72c = 5.0f;
+
 // GLOBAL: LEGORACERS2 0x53e958
 const float g_k0x53e958 = 0.5f;
 // GLOBAL: LEGORACERS2 0x55e18c
@@ -50,6 +53,28 @@ const float g_unk0x55e18c = 1.0f / g_k0x53e958;
 const float g_k0x52f730 = 0.25f;
 // GLOBAL: LEGORACERS2 0x55e194
 const float g_unk0x55e194 = 1.0f / g_k0x52f730;
+
+// GLOBAL: LEGORACERS2 0x52f734
+const float g_k0x52f734 = 0.03f;
+// GLOBAL: LEGORACERS2 0x52f738
+const float g_k0x52f738 = 3.0f;
+// GLOBAL: LEGORACERS2 0x52f73c
+const float g_k0x52f73c = 1.0f;
+
+// The vtable of sUnk0x554474 (0x52f740) comes between these two groups of constants.
+
+// GLOBAL: LEGORACERS2 0x52f794
+const float g_k0x52f794 = 60.0f;
+// GLOBAL: LEGORACERS2 0x52f798
+const float g_k0x52f798 = 120.0f;
+// GLOBAL: LEGORACERS2 0x52f79c
+const float g_k0x52f79c = 1e+11f;
+// GLOBAL: LEGORACERS2 0x52f7a0
+const float g_k0x52f7a0 = 1.1f;
+// GLOBAL: LEGORACERS2 0x52f7a4
+const float g_k0x52f7a4 = -0.25f;
+// GLOBAL: LEGORACERS2 0x52f7a8
+const float g_k0x52f7a8 = 99999.9f;
 
 extern cUnk0x67a090 g_unk0x67a090;
 
@@ -122,7 +147,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 	sGmTextList* list = g_unk0x5543f8.m_unk0xd8;
 	switch (m_state) {
 	case 0: {
-		g_unk0x5544a0->m_unk0x58->FUN_00478dd0(2, 1.0f);
+		g_unk0x5544a0->m_unk0x58->FUN_00478dd0(2, g_k0x52f73c);
 		sGameState* gs = g_unk0x53e3c0;
 		int kind = gs->m_unk0x08;
 		m_unk0x64->m_laps = gs->m_unk0x14;
@@ -268,7 +293,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 		else {
 			g_unk0x554470->FUN_00427d90(0x29);
 			m_state = 8;
-			m_time = 5.0f;
+			m_time = g_k0x52f72c;
 		}
 
 		if (g_unk0x53e3c0->m_unk0x00 == 2 && g_unk0x53e3c0->m_numPlayers > 0) {
@@ -286,11 +311,11 @@ int sUnk0x554474::VTable0x18(float p_time)
 	}
 	case 3:
 		FUN_0040e640();
-		if (g_unk0x554470->FUN_00429060(0xffffffff) != 0 || 60.0f < m_time ||
+		if (g_unk0x554470->FUN_00429060(0xffffffff) != 0 || g_k0x52f794 < m_time ||
 			FUN_inline_RaceState(0)->m_laps < FUN_inline_RaceState(0)->m_lap) {
 			m_time = 0;
 			m_state = 9;
-			g_unk0x5544a0->m_unk0x58->FUN_00478dd0(3, 3.0f);
+			g_unk0x5544a0->m_unk0x58->FUN_00478dd0(3, g_k0x52f738);
 			g_unk0x5544c0->FUN_00406d60();
 			return 1;
 		}
@@ -298,7 +323,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 		break;
 	case 4:
 		FUN_0040e640();
-		if (5.0f <= m_time) {
+		if (g_k0x52f72c <= m_time) {
 			if (g_unk0x53e3c0->m_unk0x00 == 2 && FUN_inline_Session()->m_mode == 2) {
 				m_state = 8;
 				m_unk0x60 = 0;
@@ -373,7 +398,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 		FUN_0040e640();
 		return 1;
 	case 9:
-		if (3.0f < p_time) {
+		if (g_k0x52f738 < p_time) {
 			FUN_0040e8e0(1);
 		}
 
@@ -489,7 +514,7 @@ void sGmTextList::FUN_0040c460()
 	}
 
 	float fps = (float) (int) g_unk0x579140;
-	m_unk0x2e8 = -((((sGmTextSlot*) &m_items[m_count - 1])->FUN_0040e430() + 0.5f) / (fps * 120.0f));
+	m_unk0x2e8 = -((((sGmTextSlot*) &m_items[m_count - 1])->FUN_0040e430() + 0.5f) / (fps * g_k0x52f798));
 }
 
 // FUNCTION: LEGORACERS2 0x40e360
@@ -567,7 +592,7 @@ void sUnk0x554474::FUN_0040e490()
 				float high = 0.0f;
 				if (0 < laps) {
 					sets++;
-					float low = 99999997952.0f;
+					float low = g_k0x52f79c;
 					if (0 < laps) {
 						float* time = record->m_unk0x7c;
 						do {
@@ -611,11 +636,11 @@ void sUnk0x554474::FUN_0040e490()
 				if (lowSum / (float) sets <= sum / (float) laps) {
 					change = 0.0f;
 					if (highSum / (float) sets < sum / (float) laps) {
-						change = -0.03f;
+						change = -g_k0x52f734;
 					}
 				}
 				else {
-					change = 0.03f;
+					change = g_k0x52f734;
 				}
 
 				g_unk0x554484->m_unk0x1e28 = change + g_unk0x554484->m_unk0x1e28;
@@ -630,7 +655,7 @@ void sUnk0x554474::FUN_0040e640()
 	if (g_unk0x53e3c0->m_unk0x24 != 0) {
 		int count = g_unk0x53e3c0->m_numPlayers;
 		float high = -1.0f;
-		float low = 99999.9f;
+		float low = g_k0x52f7a8;
 		int i;
 		if (0 < count) {
 			for (i = 0; i < count; i++) {
@@ -652,16 +677,16 @@ void sUnk0x554474::FUN_0040e640()
 				cAIObject* racer = FUN_inline_Racer(i);
 				sRaceCarState* state = (sRaceCarState*) racer->m_unk0x120;
 				float diff = middle - ((float) state->m_lap + state->m_unk0x34);
-				if (-0.25f <= diff) {
+				if (g_k0x52f7a4 <= diff) {
 					if (0.25f < diff) {
 						diff = 0.25f;
 					}
 				}
 				else {
-					diff = -0.25f;
+					diff = g_k0x52f7a4;
 				}
 
-				*(float*) ((char*) racer + 0x128) = diff * 0.8f + 1.1f;
+				*(float*) ((char*) racer + 0x128) = diff * 0.8f + g_k0x52f7a0;
 			}
 		}
 	}
