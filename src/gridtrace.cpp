@@ -30,9 +30,9 @@ int __cdecl FUN_004f8470(float* p_start, float* p_dir, float* p_v0, float* p_v1,
 	float ny = e1z * e2x - e2z * e1x;
 	p_normal[1] = ny;
 
-	float lo = ny * p_start[1] + nx * p_start[0] + nz * p_start[2];
-	float hi = (nx * p_dir[0] + nz * p_dir[2] + ny * p_dir[1]) * *p_t + lo;
-	float plane = nx * p_v0[0] + ny * p_v0[1] + nz * p_v0[2];
+	float lo = (ny * p_start[1] + nx * p_start[0]) + nz * p_start[2];
+	float hi = ((nx * p_dir[0] + nz * p_dir[2]) + ny * p_dir[1]) * *p_t + lo;
+	float plane = (nx * p_v0[0] + ny * p_v0[1]) + nz * p_v0[2];
 	if (hi < lo) {
 		float swap = hi;
 		hi = lo;
@@ -43,7 +43,7 @@ int __cdecl FUN_004f8470(float* p_start, float* p_dir, float* p_v0, float* p_v1,
 		float cz = e1y * p_dir[0] - e1x * p_dir[1];
 		float cx = e1z * p_dir[1] - e1y * p_dir[2];
 		float cy = e1x * p_dir[2] - e1z * p_dir[0];
-		float s = cy * p_start[1] + cz * p_start[2] + cx * p_start[0];
+		float s = (cz * p_start[2] + cx * p_start[0]) + cy * p_start[1];
 		lo = cx * p_v0[0] + cy * p_v0[1] + cz * p_v0[2];
 		hi = cy * p_v2[1] + cx * p_v2[0] + cz * p_v2[2];
 		if (hi < lo) {

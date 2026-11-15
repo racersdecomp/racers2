@@ -77,7 +77,7 @@ int cForceConstraint::FUN_004fbab0()
 		if (v < g_unk0x5368dc) {
 			sVec3 accel;
 			FUN_004cdc10(&accel);
-			float along = accel.m_x * dir->m_x + accel.m_z * dir->m_z + accel.m_y * dir->m_y;
+			float along = (accel.m_y * dir->m_y + accel.m_z * dir->m_z) + accel.m_x * dir->m_x;
 			if (along < 0.0f) {
 				along = -along;
 				push.m_x = dir->m_x * along;
@@ -113,7 +113,7 @@ int cForceConstraint::FUN_004fbab0()
 			mass0 = mass;
 		}
 
-		float lengthSq = rel.m_x * rel.m_x + rel.m_y * rel.m_y + rel.m_z * rel.m_z;
+		float lengthSq = (rel.m_z * rel.m_z + rel.m_y * rel.m_y) + rel.m_x * rel.m_x;
 		if (lengthSq < 0.001f) {
 			FUN_004cd910(0);
 			return 0;
