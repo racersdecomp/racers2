@@ -30,14 +30,29 @@ struct sIceShardHead {
 	int m_unk0x0c;   // 0x0c
 };
 
+// A vertex of a shard's triangle (0x18 bytes): position, colour, texture coordinates. Overlays
+// sIceShard::m_unk0x10 (whose constructor-iterator type is sIceVecPair).
+struct sIceVertex {
+	sVec3 m_pos;
+	unsigned int m_color;
+	float m_u;
+	float m_v;
+};
+
 // One of the 16 shards (0x84 bytes).
 // SIZE 0x84
 struct sIceShard {
 	sIceShard() : m_unk0x00(0) {}
 
-	sIceShardHead m_unk0x00;     // 0x00
-	sIceVecPair m_unk0x10[3];    // 0x10
-	char m_unk0x58[0x84 - 0x58]; // 0x58
+	sIceShardHead m_unk0x00;  // 0x00
+	sIceVecPair m_unk0x10[3]; // 0x10
+	sVec3 m_unk0x58;          // 0x58 centre
+	char m_unk0x64[0x0c];     // 0x64
+	sVec3 m_unk0x70;          // 0x70 velocity
+	float m_unk0x7c;          // 0x7c sin of the spin step
+	float m_unk0x80;          // 0x80 cos of the spin step
+
+	sIceVertex* FUN_inline_Vertices() { return (sIceVertex*) m_unk0x10; }
 };
 
 // One side of a collision contact: the object is at +4.

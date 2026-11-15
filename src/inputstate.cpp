@@ -9,7 +9,6 @@
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "aisupervisor.h"
-inline void sInputDeviceRecord::FUN_004b92b0(const sRawInput* p_raw) { ((sAIAnalog*) this)->FUN_004b92b0((const sAIInput*) p_raw); }
 
 // 0x42af50 (jmp thunk) / 0x42af60: dynamic initialiser of this unit's g_twoPi (0x56b954), from
 // maths.h. Not annotated.

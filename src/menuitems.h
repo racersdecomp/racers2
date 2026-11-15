@@ -172,9 +172,8 @@ class cMenuSlider : public cMenuItem {
 public:
 	cMenuSlider();
 
-	// 0x41a340 (ret 0x20: eight arguments, as the front-end passes them; not decompiled, stub in stubs_ui.cpp)
 	void FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, float p_step, const void* p_labels,
-		int p_leftText, int p_rightText, float p_speed);
+		int p_leftText, int p_rightText, float p_width);
 	void FUN_0041a7c0();                      // place the thumb
 	float FUN_0041ab60();                     // mouse position on the track, 0 - 1
 	int FUN_0041abf0(float p_value, float* p_out); // nearest step
@@ -228,7 +227,6 @@ public:
 	cMenuChoice2();
 	~cMenuChoice2();
 
-	// 0x41b0d0 (ret 0x28: ten arguments, as the front-end passes them; not decompiled, stub in stubs_ui.cpp)
 	void FUN_0041b0d0(int p_id, const sVec2* p_pos, int p_selected, int p_a, int p_b, int p_textA,
 		int p_textB, float p_width, int p_d, int p_wrap);
 	void FUN_0041b6f0(int* p_out, cMouseCursor* p_cursor); // which option the pointer is over

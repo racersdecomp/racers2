@@ -1,5 +1,7 @@
 #include "joystick.h"
 #include "maths.h"
+#include <math.h>
+#include <string.h>
 
 #pragma comment(lib, "dinput8.lib")
 #pragma comment(lib, "dxguid.lib")
@@ -58,40 +60,342 @@ cForceEffect::cForceEffect(LPDIRECTINPUTDEVICE8 p_device, unsigned int p_type, u
 	}
 }
 
-// STUB: LEGORACERS2 0x4ec820
+// The DIEFFECT builders. Each keeps its effect structure in a static buffer reached through a data
+// pointer plus an "initialise once" flag, with the type-specific parameters placed behind the
+// 0x38-byte (DX5-sized) effect. rgdwAxes is shared (X, Y).
+static DWORD s_effectAxes[2] = {0, 4};
+
+// round-to-nearest float -> int with a bare fistp, as the original does
+#define FIST(dst, expr)                                                                                                \
+	{                                                                                                                  \
+		float fist_f = (expr);                                                                                         \
+		int fist_i;                                                                                                    \
+		__asm { fld fist_f }                                                                                           \
+		__asm { fistp fist_i }                                                                                         \
+		dst = fist_i;                                                                                                  \
+	}
+
+// FUNCTION: LEGORACERS2 0x4ec820
 LPCDIEFFECT FUN_004ec820(int p_type, float p_a, float p_b)
 {
-	return NULL;
+	static char s_buf[0x44];
+	static char* s_eff = s_buf;
+	static int s_init = 1;
+	static LONG* s_mag = (LONG*) (s_eff + 0x38);
+	static LONG* s_dir = s_mag + 1;
+
+	if (p_a < -0.99f) {
+		p_a = -0.99f;
+	}
+	else if (p_b > 0.99f) {
+		p_a = 0.99f;
+	}
+	if (p_b < -0.99f) {
+		p_b = -0.99f;
+	}
+	else if (p_b > 0.99f) {
+		p_b = 0.99f;
+	}
+
+	if (s_init) {
+		s_init = 0;
+		DIEFFECT_DX5* e = (DIEFFECT_DX5*) s_eff;
+		memset(e, 0, 0x38);
+		e->dwSize = 0x38;
+		e->dwFlags = 0x12;
+		e->dwDuration = -1;
+		e->dwSamplePeriod = 0;
+		e->dwGain = 10000;
+		e->dwTriggerButton = -1;
+		e->dwTriggerRepeatInterval = 0;
+		e->lpEnvelope = NULL;
+		*(DWORD*) ((char*) e + 0x34) = 0; // dwStartDelay
+		e->lpvTypeSpecificParams = s_mag;
+		e->cbTypeSpecificParams = 4;
+		e->rgdwAxes = s_effectAxes;
+		e->cAxes = 0;
+		e->rglDirection = s_dir;
+	}
+
+	DIEFFECT_DX5* e = (DIEFFECT_DX5*) s_eff;
+	if (p_type == 1) {
+		p_a = p_a * 10000.0f;
+		e->cAxes = p_type;
+		e->rglDirection[0] = 0;
+		FIST(*s_mag, p_a);
+		return (LPCDIEFFECT) s_eff;
+	}
+	e->cAxes = p_type;
+	float x = p_a * 10000.0f;
+	FIST(p_type, (float) sqrt(p_b * p_b + p_a * p_a) * 10000.0f);
+	p_b = p_b * 10000.0f;
+	*s_mag = p_type;
+	FIST(e->rglDirection[0], x);
+	FIST(e->rglDirection[1], p_b);
+	return (LPCDIEFFECT) s_eff;
 }
 
-// STUB: LEGORACERS2 0x4eca50
+// FUNCTION: LEGORACERS2 0x4eca50
 LPCDIEFFECT FUN_004eca50(int p_type, float p_a)
 {
-	return NULL;
+	static char s_buf[0x58];
+	static char* s_eff = s_buf;
+	static int s_init = 1;
+	static LONG* s_cond = (LONG*) (s_eff + 0x38);
+	static LONG* s_dir = s_cond + 6;
+
+	if (s_init) {
+		s_init = 0;
+		DIEFFECT_DX5* e = (DIEFFECT_DX5*) s_eff;
+		memset(e, 0, 0x38);
+		e->dwSize = 0x38;
+		e->dwFlags = 0x12;
+		e->dwDuration = -1;
+		e->dwSamplePeriod = 0;
+		e->dwGain = 10000;
+		e->dwTriggerButton = -1;
+		e->dwTriggerRepeatInterval = 0;
+		e->rglDirection = s_dir;
+		e->rgdwAxes = s_effectAxes;
+		e->cAxes = p_type;
+		e->lpEnvelope = NULL;
+		*(DWORD*) ((char*) e + 0x34) = 0; // dwStartDelay
+		e->lpvTypeSpecificParams = s_cond;
+		e->cbTypeSpecificParams = 0x18;
+		s_cond[0] = 0;
+		s_cond[5] = 0;
+		s_cond[1] = 0;
+		s_cond[2] = 0;
+		s_cond[3] = 10000;
+		s_cond[4] = 10000;
+	}
+	p_a = p_a * 10000.0f;
+	FIST(s_cond[1], p_a);
+	FIST(s_cond[2], p_a);
+	return (LPCDIEFFECT) s_eff;
 }
 
-// STUB: LEGORACERS2 0x4ecbe0
+// FUNCTION: LEGORACERS2 0x4ecbe0
 LPCDIEFFECT FUN_004ecbe0(int p_type, float p_a)
 {
-	return NULL;
+	static char s_buf[0x58];
+	static char* s_eff = s_buf;
+	static int s_init = 1;
+	static LONG* s_cond = (LONG*) (s_eff + 0x38);
+	static LONG* s_dir = s_cond + 6;
+
+	if (s_init) {
+		s_init = 0;
+		DIEFFECT_DX5* e = (DIEFFECT_DX5*) s_eff;
+		memset(e, 0, 0x38);
+		e->dwSize = 0x38;
+		e->dwFlags = 0x12;
+		e->dwDuration = -1;
+		e->dwSamplePeriod = 0;
+		e->dwGain = 10000;
+		e->dwTriggerButton = -1;
+		e->dwTriggerRepeatInterval = 0;
+		e->rglDirection = s_dir;
+		e->rgdwAxes = s_effectAxes;
+		e->cAxes = p_type;
+		e->lpEnvelope = NULL;
+		*(DWORD*) ((char*) e + 0x34) = 0; // dwStartDelay
+		e->lpvTypeSpecificParams = s_cond;
+		e->cbTypeSpecificParams = 0x18;
+		s_cond[0] = 0;
+		s_cond[5] = 0;
+		s_cond[1] = 0;
+		s_cond[2] = 0;
+		s_cond[3] = 10000;
+		s_cond[4] = 10000;
+	}
+	p_a = p_a * 10000.0f;
+	FIST(s_cond[1], p_a);
+	FIST(s_cond[2], p_a);
+	return (LPCDIEFFECT) s_eff;
 }
 
-// STUB: LEGORACERS2 0x4ecd70
+// FUNCTION: LEGORACERS2 0x4ecd70
 LPCDIEFFECT FUN_004ecd70(int p_type, float p_a, float p_b)
 {
-	return NULL;
+	static char s_buf[0x38 + 4 + 0x14 + 8];
+	static char* s_eff = s_buf;
+	static int s_init = 1;
+	static LONG* s_mag = (LONG*) (s_eff + 0x38);
+	static LONG* s_env = s_mag + 1;
+	static LONG* s_dir = s_env + 5;
+
+	if (p_a < -0.99f) {
+		p_a = -0.99f;
+	}
+	else if (p_b > 0.99f) {
+		p_a = 0.99f;
+	}
+	if (p_b < -0.99f) {
+		p_b = -0.99f;
+	}
+	else if (p_b > 0.99f) {
+		p_b = 0.99f;
+	}
+
+	if (s_init) {
+		s_init = 0;
+		DIEFFECT_DX5* e = (DIEFFECT_DX5*) s_eff;
+		memset(e, 0, 0x38);
+		e->dwSize = 0x38;
+		e->dwFlags = 0x12;
+		e->dwDuration = 100000;
+		e->dwSamplePeriod = 0;
+		e->dwGain = 10000;
+		e->dwTriggerButton = -1;
+		e->dwTriggerRepeatInterval = 0;
+		e->lpEnvelope = NULL;
+		*(DWORD*) ((char*) e + 0x34) = 0; // dwStartDelay
+		e->lpvTypeSpecificParams = s_mag;
+		e->cbTypeSpecificParams = 4;
+		e->rgdwAxes = s_effectAxes;
+		e->cAxes = 0;
+		e->rglDirection = s_dir;
+		memset(s_env, 0, 0x14);
+		s_env[0] = 0x14;
+		s_env[1] = 10000;
+		s_env[2] = 100000;
+		s_env[4] = 300000;
+		s_env[3] = 100;
+	}
+
+	DIEFFECT_DX5* e = (DIEFFECT_DX5*) s_eff;
+	if (p_type == 1) {
+		p_a = p_a * 10000.0f;
+		e->cAxes = p_type;
+		e->rglDirection[0] = 0;
+		FIST(*s_mag, p_a);
+		return (LPCDIEFFECT) s_eff;
+	}
+	e->cAxes = p_type;
+	float x = p_a * 10000.0f;
+	FIST(p_type, (float) sqrt(p_b * p_b + p_a * p_a) * 10000.0f);
+	p_b = p_b * 10000.0f;
+	*s_mag = p_type;
+	FIST(e->rglDirection[0], x);
+	FIST(e->rglDirection[1], p_b);
+	return (LPCDIEFFECT) s_eff;
 }
 
-// STUB: LEGORACERS2 0x4ed030
+// FUNCTION: LEGORACERS2 0x4ed030
 LPCDIEFFECT FUN_004ed030(int p_type, float p_a, float p_b)
 {
-	return NULL;
+	static char s_buf[0x38 + 0x10 + 0xc];
+	static char* s_eff = s_buf;
+	static int s_init = 1;
+	static LONG* s_per = (LONG*) (s_eff + 0x38);
+	static LONG* s_dir = s_per + 4;
+
+	if (s_init) {
+		s_init = 0;
+		DIEFFECT_DX5* e = (DIEFFECT_DX5*) s_eff;
+		memset(e, 0, 0x38);
+		e->dwSize = 0x38;
+		e->dwFlags = 0x12;
+		e->dwDuration = -1;
+		e->dwSamplePeriod = 0;
+		e->dwGain = 10000;
+		e->dwTriggerButton = -1;
+		e->dwTriggerRepeatInterval = 0;
+		e->rglDirection = s_dir;
+		e->rgdwAxes = s_effectAxes;
+		e->cAxes = p_type;
+		e->lpEnvelope = NULL;
+		*(DWORD*) ((char*) e + 0x34) = 0; // dwStartDelay
+		e->lpvTypeSpecificParams = s_per;
+		e->cbTypeSpecificParams = 0x10;
+		s_dir[2] = 1;
+		s_dir[1] = 1;
+		s_dir[0] = 1;
+		memset(s_per, 0, 0x10);
+		s_per[3] = 0;
+		s_per[0] = 0;
+		s_per[1] = 0;
+		s_per[2] = 0;
+	}
+	if (p_a > 300.0f) {
+		p_a = 300.0f;
+	}
+	else if (p_a < 1.0f) {
+		p_a = 1.0f;
+	}
+	p_b = p_b * 10000.0f;
+	{
+		float period = (1.0f / p_a) * 1000.0f;
+		FIST(s_per[3], period * 10000.0f);
+	}
+	FIST(s_per[0], p_b);
+	return (LPCDIEFFECT) s_eff;
 }
 
-// STUB: LEGORACERS2 0x4ed250
+// FUNCTION: LEGORACERS2 0x4ed250
 LPCDIEFFECT FUN_004ed250(int p_type, float p_a, float p_b, float p_c)
 {
-	return NULL;
+	static char s_buf[0x38 + 0x10 + 0x14 + 0xc];
+	static char* s_eff = s_buf;
+	static int s_init = 1;
+	static LONG* s_per = (LONG*) (s_eff + 0x38);
+	static LONG* s_env = s_per + 4;
+	static LONG* s_dir = s_env + 5;
+
+	if (s_init) {
+		s_init = 0;
+		DIEFFECT_DX5* e = (DIEFFECT_DX5*) s_eff;
+		memset(e, 0, 0x38);
+		e->dwSize = 0x38;
+		e->dwFlags = 0x12;
+		e->dwDuration = -1;
+		e->dwSamplePeriod = 0;
+		e->dwGain = 10000;
+		e->dwTriggerButton = -1;
+		e->dwTriggerRepeatInterval = 0;
+		e->rglDirection = s_dir;
+		e->rgdwAxes = s_effectAxes;
+		e->cAxes = p_type;
+		*(DWORD*) ((char*) e + 0x34) = 0; // dwStartDelay
+		e->lpEnvelope = NULL;
+		e->lpvTypeSpecificParams = s_per;
+		e->cbTypeSpecificParams = 0x10;
+		s_dir[2] = 1;
+		s_dir[1] = 1;
+		s_dir[0] = 1;
+		memset(s_per, 0, 0x10);
+		s_per[3] = 0;
+		s_per[0] = 0;
+		s_per[1] = 0;
+		s_per[2] = 0;
+		e->lpEnvelope = (LPDIENVELOPE) s_env;
+		s_env[0] = 0x14;
+		s_env[1] = 100;
+		s_env[2] = 100000;
+		s_env[4] = 300000;
+		s_env[3] = 100;
+	}
+	DIEFFECT_DX5* e = (DIEFFECT_DX5*) s_eff;
+	if (p_a > 300.0f) {
+		p_a = 300.0f;
+	}
+	else if (p_a < 1.0f) {
+		p_a = 1.0f;
+	}
+	p_b = p_b * 10000.0f;
+	{
+		float period = (1.0f / p_a) * 1000.0f;
+		FIST(s_per[3], period * 10000.0f);
+	}
+	p_c = p_c * 1000000.0f;
+	FIST(s_per[0], p_b);
+	float attack = p_c * 0.2f;
+	FIST(e->dwDuration, p_c);
+	p_c = p_c * 0.33333334f;
+	FIST(s_env[2], attack);
+	FIST(s_env[4], p_c);
+	return (LPCDIEFFECT) s_eff;
 }
 
 cForceEffect::~cForceEffect()

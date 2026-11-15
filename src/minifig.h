@@ -216,8 +216,11 @@ struct sUnk0x55449cView {
 struct sMiniFigBodyDesc : public sGeneralMobileDesc {
 	sMiniFigBodyDesc(const char* p_skn, const char* p_bsb, const char* p_md2);
 
-	sFileName m_bsb; // 0xf0
-	sFileName m_skn; // 0x170
+	// The "bsb" name starts at 0xf0, inside sGeneralMobileDesc's m_unk0xf0 - m_unk0xfc (the original's
+	// description of a general mobile is 0xf0 bytes long).
+	sFileName& FUN_inline_Bsb() { return *(sFileName*) &m_unk0xf0; } // 0xf0
+	char m_unk0x100[0x170 - 0x100];                                   // the rest of the bsb name
+	sFileName m_skn;                                                   // 0x170
 };
 
 // Description of the head of a character (SIZE 0xf0).
@@ -596,5 +599,9 @@ public:
 	int m_unk0x188;               // 0x188
 	sVec3 m_unk0x18c;             // 0x18c
 };
+
+// cMiniFigPart is really a cSkelMobile: its FUN_<addr> methods forward inline (skelfwd.h).
+#define MINIFIG_H_DONE
+#include "skelfwd.h" // (emitted once skelmobile.h is also included)
 
 #endif // MINIFIG_H

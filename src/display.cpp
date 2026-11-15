@@ -7,6 +7,7 @@
 #include "platform.h"
 #include "renderstate.h"
 #include "model.h"
+#include "modelinstance.h"
 #include "overlay.h"
 #include "stubs.h"
 #include "window.h"
@@ -579,7 +580,7 @@ sMaterial::sMaterial()
 // FUNCTION: LEGORACERS2 0x4abef0
 void* cDisplay::VTable0x040()
 {
-	return &m_unk0xc7094;
+	return &m_lightDir;
 }
 
 // Recomputes the cached matrix products when they are stale: [5] = world * view,
@@ -1914,3 +1915,29 @@ const sDepthFormats g_unk0x549e00 = { { 0x50, 0x49, 0x4b, 0x4f, 0x47, 0x4d }, 6 
 
 // GLOBAL: LEGORACERS2 0x549e1c
 const sDepthFormats g_unk0x549e1c = { { 0x4b, 0x4f, 0x47, 0x4d, 0x50, 0x49 }, 6 };
+
+extern float g_unk0x549bd8;
+extern int g_unk0x58a170;
+
+// FUNCTION: LEGORACERS2 0x4bec30
+void cDisplay::FUN_004bec30(int p_level, int p_b, int p_c)
+{
+	m_unk0x4d0 = p_level;
+	m_unk0x4d4 = p_b;
+	m_unk0x4d8 = p_c;
+	cUnk0x48::FUN_004aa300(p_level);
+	if (m_unk0x4d0 <= 2) {
+		g_unk0x549bd8 = 2147483648.0f;
+		g_unk0x58a170 = 1;
+	}
+	else {
+		g_unk0x549bd8 = 0.2f;
+		if (m_unk0x4d0 > 8) {
+			g_unk0x549bd8 = 0.0f;
+		}
+
+		g_unk0x58a170 = 0;
+	}
+
+	VTable0x188(GetUnk0x7ec());
+}

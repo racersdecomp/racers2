@@ -14,6 +14,10 @@
 #include "unk554470.h"
 #include "unk554490.h"
 #include "scrollingmenu.h"
+#include "gameflow.h"
+#include "inputstate.h"
+#include "mousecursor.h"
+#include "voiceplayer.h"
 
 // Unit 0x463b60 - 0x4654b0: the front-end character builder ("Game Data\Frontend\Ch Builder Bits",
 // "CB_HEAD", "CB_HAT", "CB_TORSO", "CB_LEGS"). All class names are guesses.
@@ -114,6 +118,11 @@ public:
 	cCharBuilder();
 	~cCharBuilder();
 
+	void FUN_00463f40(int p_font);
+	int FUN_00464240(float p_time, class cInputState* p_input);
+	void FUN_004644d0(int p_player);
+	void FUN_00464d70(float p_time);
+	void FUN_00464ff0(sOverlaySprite* p_sprite);
 	void FUN_00464700();
 	void FUN_004647c0();
 	void FUN_00464840();
@@ -142,16 +151,16 @@ public:
 	int m_unk0x273c[2];             // 0x273c
 	int m_unk0x2744;                // 0x2744
 	int m_unk0x2748;                // 0x2748
-	int m_unk0x274c;                // 0x274c
-	int m_unk0x2750;                // 0x2750
-	int m_unk0x2754;                // 0x2754
+	float m_unk0x274c;              // 0x274c time left of the slide
+	float m_unk0x2750;              // 0x2750 duration of the slide
+	float m_unk0x2754;              // 0x2754 1 / duration
 	float m_unk0x2758;              // 0x2758
 	sOverlaySprite* m_unk0x275c;    // 0x275c
 	sOverlaySprite* m_unk0x2760;    // 0x2760
-	char m_unk0x2764[0x2768 - 0x2764]; // 0x2764
+	int m_unk0x2764;                // 0x2764
 	int m_unk0x2768;                // 0x2768
 	int m_unk0x276c;                // 0x276c
-	char m_unk0x2770[0x2774 - 0x2770]; // 0x2770
+	int m_unk0x2770;                // 0x2770
 	cOverlayText* m_unk0x2774;      // 0x2774
 	cOverlayText* m_unk0x2778;      // 0x2778
 	cOverlayText* m_unk0x277c;      // 0x277c
@@ -167,7 +176,7 @@ public:
 	int m_unk0x27a4;                // 0x27a4
 	int m_unk0x27a8;                // 0x27a8
 	int m_unk0x27ac;                // 0x27ac
-	int m_unk0x27b0;                // 0x27b0
+	float m_unk0x27b0;              // 0x27b0
 };
 
 #endif // UNK463B60_H

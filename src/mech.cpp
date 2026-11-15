@@ -1,4 +1,5 @@
 #include "mech.h"
+#include "skelmobile.h" // with minifig.h: the cMiniFigPart -> cSkelMobile forwarders (skelfwd.h)
 
 #include "eventnames.h"
 #include "gamestatics.h"
@@ -51,6 +52,10 @@ struct sMechBodyDesc : public sMiniFigBodyDesc {
 	sMechBodyDesc(const char* p_skn, const char* p_bsb, const char* p_md2) : sMiniFigBodyDesc(p_skn, p_bsb, p_md2)
 	{
 		m_name = sName24("BIG STOMPY MECH RACER");
+		((float*) m_unk0x5c)[0] = 2000.0f;
+		((float*) m_unk0x60)[0] = 0.005f;
+		((float*) m_unk0x60)[1] = 0.005f;
+		((float*) m_unk0x60)[2] = 0.005f;
 	}
 };
 

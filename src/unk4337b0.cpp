@@ -242,7 +242,66 @@ float cUnk0x679f88::FUN_00434150()
 	return (float) (int) (sec * 1000000 + usec) * 1e-6f;
 }
 
-// STUB: LEGORACERS2 0x433c50
+// FUNCTION: LEGORACERS2 0x433c50
 void cUnk0x4338c0::FUN_00433c50()
 {
+	sUnk0x554488* table = g_unk0x554488;
+	sOverlaySpriteDesc desc;
+	sOverlaySprite* sprite;
+	sVec2 pos;
+	int i;
+
+	// The four corner tiles of the background.
+	desc.m_layer = 6;
+	sVec2 half(0.5f, 0.5f);
+	for (i = 0; i < 4; i++) {
+		sprite = g_overlayManager.FUN_004b33b0(&desc);
+		m_sprites[i] = sprite;
+		*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + i);
+		int row = (i >> 1) & 1;
+		pos.m_x = (float) (i & 1) * half.m_x;
+		pos.m_y = (float) row * half.m_y;
+		sprite->FUN_004b2e40(&pos);
+		sprite->FUN_004b2f30(&half);
+		sprite->FUN_004b2e20(1);
+	}
+
+	// The frame, its fill and its end.
+	desc.m_layer = 7;
+	for (i = 0; i < 3; i++) {
+		sprite = g_overlayManager.FUN_004b33b0(&desc);
+		m_sprites[4 + i] = sprite;
+		*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 4 + i);
+		pos.m_x = 0.0f;
+		pos.m_y = 0.0f;
+		sprite->FUN_004b2e40(&pos);
+		sprite->FUN_004b2f30(&g_unk0x56be60);
+		sprite->FUN_004b2e20(1);
+	}
+
+	desc.m_layer = 8;
+	sprite = g_overlayManager.FUN_004b33b0(&desc);
+	m_sprites[7] = sprite;
+	*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 7);
+	pos.m_x = (g_unk0x5309bc * 0.5f + g_unk0x56be60.m_x + g_unk0x56be80.m_x) - g_unk0x56be58.m_x * 0.5f;
+	pos.m_y = (g_unk0x56be60.m_y * 0.5f + g_unk0x56be80.m_y) - g_unk0x56be58.m_y * 0.5f;
+	sprite->FUN_004b2e40(&pos);
+	sprite->FUN_004b2f30(&g_unk0x56be58);
+	sprite->FUN_004b2e20(1);
+
+	// The five bars, each a body and a cap.
+	desc.m_layer = 7;
+	for (i = 0; i < 5; i++) {
+		sprite = g_overlayManager.FUN_004b33b0(&desc);
+		m_sprites[8 + i * 2] = sprite;
+		*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 8);
+		sprite->FUN_004b2e20(1);
+
+		sprite = g_overlayManager.FUN_004b33b0(&desc);
+		m_sprites[9 + i * 2] = sprite;
+		*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 9);
+		sprite->FUN_004b2e20(1);
+
+		FUN_00434060(i, m_level[i]);
+	}
 }

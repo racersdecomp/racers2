@@ -1,4 +1,6 @@
+#include "display.h"
 #include "window.h"
+#include "skeleton.h"
 #include "frontend.h"
 #include "unk53648c.h"
 #include "vizshapes.h"
@@ -10,6 +12,7 @@
 #include "cheatinput.h"
 #include "carbuilderscreen.h"
 #include "gameflow.h"
+#include "battlemanager.h"
 
 #include "gamestatics.h"
 #include <stdio.h>
@@ -31,23 +34,16 @@
 inline void cGfScreen70::FUN_00463f20() { ((cCharBuilder*) this)->~cCharBuilder(); }
 inline void cGfScreen70::FUN_00464700() { ((cCharBuilder*) this)->FUN_00464700(); }
 inline void cGfScreen70::FUN_004647c0() { ((cCharBuilder*) this)->FUN_004647c0(); }
-inline void cGfG554478::FUN_00406960() { ((cNetScreenA*) this)->FUN_00406960(); }
+inline void cGfScreen70::FUN_00463f40(sFont* p_font) { ((cCharBuilder*) this)->FUN_00463f40((int) p_font); }
+inline int cGfScreen70::FUN_00464240(float p_time, cGfInput* p_input) { return ((cCharBuilder*) this)->FUN_00464240(p_time, (cInputState*) p_input); }
+inline void cGfScreen70::FUN_004644d0(int p_a) { ((cCharBuilder*) this)->FUN_004644d0(p_a); }
 inline void cGfG5544b4::FUN_00497280() { ((cBonusGame*) this)->FUN_00497280(); }
-inline void cGfSub64::FUN_004c26e0(int p_a) { ((sCamOwner*) this)->FUN_004c26e0(p_a); }
+inline void cGfSub64::FUN_004c26e0(int p_a) { ((cSkeleton*) this)->FUN_004c26e0(p_a); }
 inline void cHudSprite::FUN_0044f6e0(int p_a) { ((cMiniFig*) this)->FUN_0044f6e0(p_a); }
 inline void FUN_00494e60() { ((cNetSession*) g_unk0x5544b0)->FUN_00494e60(); }
 inline void FUN_00494e20() { ((cNetSession*) g_unk0x5544b0)->FUN_00494e20(); }
 inline void FUN_00494de0() { ((cNetSession*) g_unk0x5544b0)->FUN_00494de0(); }
 
-
-// The progress display's "set value" is folded with cVizBatch::FUN_00502a10 (annotated there; the
-// same inline as in gamemgr.cpp).
-typedef void (cUnk0x4338c0::*tGmSetFloat)(float);
-inline void cUnk0x4338c0::FUN_00502a10(float p_a)
-{
-	void (cVizBatch::*set)(void*) = &cVizBatch::FUN_00502a10;
-	(this->*(*(tGmSetFloat*) &set))(p_a);
-}
 
 // Compiler-generated static initialisers of this unit: 0x426d40/0x426d50 (2 pi, maths.h),
 // 0x426d60/0x426d70 (g_noname), 0x426d80/0x426d90 and 0x426db0/0x426dc0 (gamestatics.h),
@@ -653,7 +649,7 @@ void cGameFlow::FUN_00427eb0(int p_a, float p_time)
 
 		if (((cGfG5544b0*) g_unk0x5544b0)->m_unk0x5c == 3) {
 			if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 3) {
-				((cGfG554478*) g_unk0x554478)->FUN_00406930();
+				g_unk0x554478->FUN_00406930();
 			}
 			else if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 4) {
 				((cGfG5544b4*) g_unk0x5544b4)->VTable0x58();
@@ -728,7 +724,7 @@ void cGameFlow::FUN_00427eb0(int p_a, float p_time)
 
 		if (((cGfG5544b0*) g_unk0x5544b0)->m_unk0x5c == 3) {
 			if (g_unk0x554450 == 5) {
-				((cGfG554478*) g_unk0x554478)->FUN_00406960();
+				g_unk0x554478->FUN_00406960();
 			}
 			else if (g_unk0x554450 == 4) {
 				((cGfG554474*) g_unk0x554474)->FUN_0040e8e0(1);
@@ -2213,4 +2209,10 @@ int FUN_0042af30()
 	}
 
 	return 0;
+}
+
+// The renderer's detail-level setter (cDisplay, display.cpp).
+void cGfDisplayView::FUN_004bec30(int p_a, int p_b, int p_c)
+{
+	((cDisplay*) this)->FUN_004bec30(p_a, p_b, p_c);
 }

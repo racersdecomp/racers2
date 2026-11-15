@@ -263,9 +263,9 @@ class Model:
         self.shared = find_shared(self.root)
         self.orig = Image(tgt.original_path)
         self.ours = Image(tgt.recompiled_path)
-        # Our image may reach into the original's .rdata/.data (the integrated .text is larger): the original's
-        # data is written over ours in the ours-side run, so only unpaired read-only constants of ours are
-        # affected (they read original bytes).
+        if any(va < self.orig.data_hi and va + len(b) > self.orig.data_lo for va, b in self.ours.chunks):
+            raise SystemExit("our image overlaps the original's data sections; the shared address space "
+                             "layout used by this tool does not work for this build")
         cmp = Compare.from_target(tgt)
         db = cmp._db  # pylint: disable=protected-access
         # functions
@@ -350,25 +350,6 @@ class Model:
             if i >= 0 and v - self.ranges[i][0] > 0x100000:
                 break
         return None
-
-    RELOC_BASE = 0x7d000000
-    RELOC_SIZE = 0x1000
-
-    def relocate(self, v):
-        """our unpaired read-only data (it shares addresses with the original's .rdata/.data): a private copy."""
-        if not hasattr(self, "reloc"):
-            self.reloc = {}
-        k = v & ~0xff
-        if k not in self.reloc:
-            self.reloc[k] = self.RELOC_BASE + len(self.reloc) * self.RELOC_SIZE
-        return self.reloc[k] + (v - k)
-
-    def unreloc(self, y):
-        if isinstance(y, int) and self.RELOC_BASE <= y < self.RELOC_BASE + len(getattr(self, "reloc", {})) * self.RELOC_SIZE:
-            for k, base in self.reloc.items():
-                if base <= y < base + self.RELOC_SIZE:
-                    return k + (y - base)
-        return y
 
     def tr(self, v):
         """our absolute value -> original value, or None if it is not one of our image addresses we can pair."""
@@ -746,10 +727,7 @@ def pair_operands(model, ours, orig):
             if t is None:
                 if wlo <= v < m.ours.data_hi:
                     unpaired.append(v)
-                elif m.ours.secs[".rdata"][0] <= v < wlo:
-                    t = m.relocate(v)
-                if t is None:
-                    continue
+                continue
             p = a - ours.addr + off
             if 0 <= p and p + 4 <= len(ours.code):
                 ours.code[p:p + 4] = struct.pack("<I", t)
@@ -956,8 +934,6 @@ class Run:
                 for va, b in m.orig.chunks:
                     if va == lo:
                         self._write(va, b)
-            for k, base in getattr(m, "reloc", {}).items():
-                self._write(base, m.ours.read(k, self.m.RELOC_SIZE))
             self._write(s.addr, s.code)        # patched copy of our function
         self.bss = []
         for img in [m.orig, m.ours] if s.name == "ours" else [m.orig]:
@@ -1460,7 +1436,6 @@ def compare_runs(model, ro, rr, proto, opts):
         """classify_word, plus: an original constant address vs one of OUR unpaired constants
         (string literal, vtable, float table) is equal when the contents are (our code pointers
         inside translated); unequal or writable -> 'unpaired' (no original counterpart)."""
-        y = m.unreloc(y)
         c = classify_word(x, y)
         if c == "eq" or not (isinstance(x, int) and isinstance(y, int)):
             return c

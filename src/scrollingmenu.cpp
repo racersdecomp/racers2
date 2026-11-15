@@ -22,7 +22,7 @@
 inline void cHudView::FUN_0046a2e0() { ((cCarBrickDisplay*) this)->FUN_0046a2e0(); }
 inline void cHudView::FUN_0046a4a0() { ((cCarBrickDisplay*) this)->FUN_0046a4a0(); }
 inline void cHudView::FUN_0046a880() { ((cCarBrickDisplay*) this)->FUN_0046a880(); }
-inline void cHudView::FUN_0046a8e0(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a) { ((cCarBrickDisplay*) this)->FUN_0046a8e0((int*) p_model, (float*) p_pos, (int) p_rot, p_a); }
+inline void cHudView::FUN_0046a8e0(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a) { ((cCarBrickDisplay*) this)->FUN_0046a8e0((sCarBrickData*) p_model, (sVec3*) p_pos, p_rot, p_a); }
 
 // 0x4604c0 / 0x4604d0: compiler-generated dynamic initialiser (pi + pi, from maths.h).
 
@@ -62,13 +62,13 @@ const float c_unk0x5326b0 = 0.07f;
 const float c_unk0x5326b4 = 0.025f;
 
 // GLOBAL: LEGORACERS2 0x5326b8
-const float c_unk0x5326b8 = 1.3333334f;
+extern const float c_unk0x5326b8 = 1.3333334f;
 
 // GLOBAL: LEGORACERS2 0x5326bc
 const float c_unk0x5326bc = 0.19f;
 
 // GLOBAL: LEGORACERS2 0x5326c0
-const float c_unk0x5326c0 = 0.3f;
+extern const float c_unk0x5326c0 = 0.3f;
 
 // GLOBAL: LEGORACERS2 0x5326c4
 extern const float c_unk0x5326c4 = 0.4f; // also read by unk463b60.cpp

@@ -2,6 +2,10 @@
 #include "frontend.h"
 
 #include "maths.h"
+#include "chatbox.h"
+#include "gamenet.h"
+#include "model.h"
+#include "mousecursor.h"
 
 // Compilation unit 0x425820 - 0x426410. It starts with the maths.h 2 pi initialiser
 // (0x425820 / 0x425830). The three dynamic initialisers 0x425850 / 0x425880 / 0x4258b0 set the
@@ -31,6 +35,15 @@ static const float k_unk0x53043c = 0.05f;
 // GLOBAL: LEGORACERS2 0x53044c
 static const float k_unk0x53044c = 0.5f;
 
+// GLOBAL: LEGORACERS2 0x530438
+static const float k_unk0x530438 = 0.5f;
+
+// GLOBAL: LEGORACERS2 0x530440
+static const float k_unk0x530440 = 0.75f;
+
+// GLOBAL: LEGORACERS2 0x530444
+static const float k_unk0x530444 = 0.65f;
+
 // GLOBAL: LEGORACERS2 0x530450
 static const float k_unk0x530450 = 0.5f;
 
@@ -47,9 +60,123 @@ cMenuUnk530460::cMenuUnk530460() : cMenuItem(-1)
 	m_sprite = 0;
 }
 
-// STUB: LEGORACERS2 0x425900
+// FUNCTION: LEGORACERS2 0x425900
 void cMenuUnk530460::FUN_00425900(int p_id, const sVec2* p_pos, int p_state)
 {
+	FUN_00419740();
+	m_id = p_id;
+	m_state = p_state;
+	m_pos.m_x = p_pos->m_x;
+	m_pos.m_y = p_pos->m_y;
+
+	sMenuTextDesc textDesc;
+	textDesc.m_color = 0xffffffff;
+	textDesc.m_clip[0].m_x = 0.0f;
+	textDesc.m_clip[0].m_y = 0.0f;
+	textDesc.m_flags = 0;
+	textDesc.m_clip[1].m_x = 1.0f;
+	textDesc.m_clip[1].m_y = 1.0f;
+	textDesc.m_scale = 1.0f;
+	textDesc.m_speed = 0;
+	textDesc.m_viewport = 0;
+	textDesc.m_font = m_font;
+	textDesc.m_layer = 9;
+	cOverlayText** slot = m_texts;
+	int i = 12;
+	do {
+		*slot = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &textDesc, -1);
+		slot++;
+		i--;
+	} while (i);
+
+	sMenuSpriteDesc spriteDesc;
+	spriteDesc.m_mode = 1;
+	m_sprite = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &spriteDesc);
+	m_sprite->FUN_004b2e20(0);
+	m_sprite->FUN_004b3070(8);
+
+	switch (m_state) {
+	case 2: {
+		sVec2 pos = *p_pos;
+		slot = m_texts;
+		i = 10;
+		do {
+			(*slot)->FUN_004b3e50(k_unk0x530444);
+			(*slot)->FUN_004b3d40(&pos, -1);
+			pos.m_y = k_unk0x53043c + pos.m_y;
+			slot++;
+			i--;
+		} while (i);
+
+		VTable0x00();
+		return;
+	}
+	case 1:
+		m_texts[0]->FUN_004b3d40(p_pos, -1);
+		m_texts[0]->FUN_004b3df0((const unsigned int*) &g_unk0x561714);
+		m_texts[0]->FUN_004b3e50(k_unk0x530440);
+		m_texts[1]->FUN_004b3d40(p_pos, -1);
+		m_texts[1]->FUN_004b3df0((const unsigned int*) &g_unk0x561714);
+		m_texts[1]->FUN_004b3e50(k_unk0x530440);
+		VTable0x00();
+		return;
+	case 0: {
+		sVec2 pos = *p_pos;
+		pos.m_x = k_unk0x53042c + pos.m_x;
+		slot = m_texts;
+		i = 8;
+		do {
+			(*slot)->FUN_004b3d40(&pos, -1);
+			pos.m_y = k_unk0x530430 + pos.m_y;
+			slot++;
+			i--;
+		} while (i);
+
+		sVec2 spritePos = *p_pos;
+		spritePos.m_x = spritePos.m_x + g_unk0x561a10.m_x;
+		spritePos.m_y = spritePos.m_y + g_unk0x561a10.m_y;
+		spritePos.m_x = spritePos.m_x + g_unk0x561758.m_x;
+		spritePos.m_y = spritePos.m_y + g_unk0x561758.m_y;
+		m_sprite->FUN_004b2e40(&spritePos);
+		sVec2 spriteSize(0.125f, 0.16666667f);
+		m_sprite->FUN_004b2f30(&spriteSize);
+
+		sVec2 textPos = *p_pos;
+		textPos.m_x = textPos.m_x + g_unk0x561a20.m_x;
+		textPos.m_y = textPos.m_y + g_unk0x561a20.m_y;
+		textPos.m_x = textPos.m_x + g_unk0x561758.m_x;
+		textPos.m_y = textPos.m_y + g_unk0x561758.m_y;
+		cOverlayText** text = &m_texts[8];
+		(*text)->FUN_004b3d40(&textPos, -1);
+		(*text)->FUN_004b3e50(k_unk0x530434);
+
+		sVec2 labelPos = *p_pos;
+		labelPos.m_x = labelPos.m_x + g_unk0x561a08.m_x;
+		labelPos.m_y = labelPos.m_y + g_unk0x561a08.m_y;
+		labelPos.m_x = labelPos.m_x + g_unk0x561758.m_x;
+		labelPos.m_y = labelPos.m_y + g_unk0x561758.m_y;
+		m_texts[9]->FUN_004b3d40(&labelPos, -1);
+		m_texts[9]->FUN_004b3e50(k_unk0x530438);
+
+		VTable0x00();
+
+		sVec2 centre = m_sprite->m_desc.m_rect[0];
+		float x = (m_unk0x40.m_x - m_unk0x38.m_x) * 0.5f + m_boundsMax.m_x + g_unk0x561758.m_x;
+		centre.m_x = x;
+		centre.m_y = spriteSize.m_y * 0.5f + centre.m_y;
+		m_sprite->FUN_004b2e40(&centre);
+
+		i = 2;
+		do {
+			sVec2 pos2(x, (*text)->m_desc.m_y);
+			(*text)->FUN_004b3d40(&pos2, -1);
+			text++;
+			i--;
+		} while (i);
+	}
+	}
+
+	VTable0x00();
 }
 
 // FUNCTION: LEGORACERS2 0x425d70
@@ -72,9 +199,103 @@ void cMenuUnk530460::VTable0x0c()
 	cMenuItem::VTable0x0c();
 }
 
-// STUB: LEGORACERS2 0x425dc0
+// FUNCTION: LEGORACERS2 0x425dc0
 int cMenuUnk530460::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 {
+	int i;
+	int n;
+	unsigned int canAdd;
+	cNetSession* session = FUN_inline_Session();
+
+	*p_changed = -1;
+	i = 0;
+	switch (m_state) {
+	case 2:
+		for (n = 0; n < 10; n++) {
+			m_texts[n]->FUN_004b3980((const wchar_t*) session->m_chat.FUN_00495100(n), 8, 0);
+		}
+
+		return 0;
+	case 1: {
+		m_texts[0]->FUN_004b3980((const wchar_t*) session->m_chat.FUN_00495130(&canAdd), 8, 0);
+		if (canAdd != 0 && (FUN_inline_Session()->m_serverState == 2 || FUN_inline_Session()->m_clientState == 4) &&
+			FUN_inline_Session()->m_unk0x2a84 != 0) {
+			cOverlayText* line = m_texts[1];
+			sVec2 pos(m_texts[0]->m_desc.m_x + m_texts[0]->m_width, m_texts[0]->m_desc.m_y);
+			if (line->m_text[0] == '-' && FUN_inline_Abs(line->m_desc.m_x - pos.m_x) <= 0.0001f &&
+				FUN_inline_Abs(line->m_desc.m_y - pos.m_y) <= 0.0001f) {
+				return 0;
+			}
+
+			line->FUN_004b3d40(&pos, -1);
+			m_texts[1]->FUN_004b3b70("-", 0x48, 0);
+			return 0;
+		}
+
+		m_texts[1]->FUN_004b3b10(-1, 0, 0);
+		return 0;
+	}
+	case 0: {
+		for (n = 0; n < 8; n++) {
+			sNetName* name = session->FUN_00494cd0(n);
+			if (name) {
+				m_texts[i]->FUN_004b3980((const wchar_t*) name, 1, 0);
+			}
+			else {
+				m_texts[i]->FUN_004b3b70("---", 1, 0);
+			}
+
+			i++;
+		}
+
+		int team = session->m_unk0x27f4;
+		int rank = session->m_unk0x27f8;
+		if (team >= 0 && team < 5 && rank >= 1 && rank <= 5) {
+			*(sSpriteTexEntry*) &m_sprite->m_desc.m_texture = g_unk0x554488->m_entries[262 + team];
+			m_sprite->FUN_004b2e20(1);
+			int base;
+			switch (team) {
+			case 1:
+				base = 0x8d;
+				break;
+			case 2:
+				base = 0x97;
+				break;
+			case 3:
+				base = 0x9c;
+				break;
+			case 4:
+				base = 0xa1;
+				break;
+			default:
+				base = 0x92;
+			}
+
+			m_texts[i]->FUN_004b3b10(base + rank - 1, 9, 0);
+			i++;
+			switch (session->m_unk0x27f0) {
+			case 0:
+				m_texts[i]->FUN_004b3b10(0x68, 9, 0);
+				return 0;
+			case 2:
+				m_texts[i]->FUN_004b3b10(0x78, 9, 0);
+				return 0;
+			case 3:
+				m_texts[i]->FUN_004b3b10(0x79, 9, 0);
+				return 0;
+			default:
+				m_texts[i]->FUN_004b3b10(-1, 9, 0);
+				return 0;
+			}
+		}
+
+		m_sprite->FUN_004b2e20(0);
+		m_texts[i]->FUN_004b3b10(-1, 0, 0);
+		m_texts[i + 1]->FUN_004b3b10(-1, 0, 0);
+		return 0;
+	}
+	}
+
 	return 0;
 }
 

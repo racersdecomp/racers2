@@ -26,7 +26,7 @@ public:
 	virtual int VTable0x04(int p_start, int p_count, int p_flags, int p_unk) = 0; // lock
 	virtual void VTable0x08(int p_flag) = 0;                                     // unlock
 	virtual void VTable0x0c(cVertexBufferView* p_other, int p_unk) = 0;         // copy from
-	virtual void VTable0x10() = 0;
+	virtual void VTable0x10(void* p_header, int p_flag) = 0; // fill from the model file's vertex header (sModelVertexHeader, model.cpp)
 	virtual void VTable0x14() = 0;
 	virtual void VTable0x18(int p_unk) = 0;
 	virtual void VTable0x1c(int p_flag) = 0;
@@ -245,9 +245,9 @@ public:
 	virtual void VTable0x64() = 0;
 	virtual void VTable0x68() = 0;
 	virtual int VTable0x6c(int p_type) = 0; // texture type kept in a renderer slot
-	virtual void VTable0x70() = 0;
-	virtual void VTable0x74() = 0;
-	virtual void VTable0x78() = 0;
+	virtual int VTable0x70(int p_layer) = 0; // 1: the layer uses a texture stage
+	virtual int VTable0x74(int p_layer) = 0; // 1: the layer needs ...
+	virtual int VTable0x78(int p_type) = 0;  // 1: this bitmap type is loaded
 	virtual void VTable0x7c() = 0;
 	virtual void VTable0x80(sModelMesh* p_mesh) = 0; // apply the mesh's layers
 	virtual void VTable0x84() = 0;
@@ -285,7 +285,7 @@ public:
 	virtual void VTable0x104() = 0;
 	virtual void VTable0x108() = 0;
 	virtual void VTable0x10c() = 0;
-	virtual void VTable0x110() = 0;
+	virtual unsigned int VTable0x110(unsigned int p_layerMask) = 0; // vertex format flags for a layer mask
 	virtual cTextureObject* VTable0x114(int p_index) = 0; // texture slot
 	virtual cTextureObject* VTable0x118(char* p_name, int p_load) = 0; // .AVI texture
 	virtual void VTable0x11c(int p_id, int p_frame) = 0;
@@ -304,9 +304,9 @@ public:
 	virtual void VTable0x150(int p_count) = 0; // draw the vertex buffer of VTable0x158
 	virtual void VTable0x154() = 0;
 	virtual cVertexBufferView* VTable0x158() = 0; // the shared dynamic vertex buffer
-	virtual void VTable0x15c() = 0;
+	virtual int VTable0x15c(cFile* p_file, cModel* p_model, int p_tag, int p_size, int p_unique, int p_unk) = 0; // load a model chunk (P2G0) in the renderer's format
 	virtual void VTable0x160(cModel* p_model) = 0; // forget a model that is being destroyed
-	virtual void VTable0x164() = 0;
+	virtual int VTable0x164(int p_a, int p_group, int p_mesh) = 0;
 	virtual void VTable0x168(int p_slot, const sMatrix33* p_matrix, const sVec3* p_offset) = 0; // set a texture transform (cDisplay::VTable0x168)
 	virtual void VTable0x16c() = 0;
 	virtual void VTable0x170() = 0;

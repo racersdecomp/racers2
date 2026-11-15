@@ -46,6 +46,34 @@ public:
 	static cUnk0x4f5d60* FUN_004f5d60();
 };
 
+// Header of the skeleton file (loaded into "skeleton buffer space").
+struct sSkelFileHeader {
+	char m_unk0x00[0x10];
+	int m_numBones;   // 0x10
+	int m_boneOffset; // 0x14 offset of the bone table (0x20 bytes per entry)
+	char m_unk0x18[8];
+	int m_root;       // 0x20 index of the controlled bone
+};
+
+class cSkeleton;
+
+// A bone (0x48 bytes). The constructor is empty and out of line (0x460680, shared with other
+// classes by the linker).
+struct sSkelBone {
+	sSkelBone();
+	void FUN_004f60f0(const short* p_entry, cSkeleton* p_owner); // init from a file entry
+	void FUN_004f61a0();                                          // compute the world rotation / position
+
+	cSkeleton* m_owner;   // 0x00
+	sSkelBone* m_parent;  // 0x04
+	int m_index;          // 0x08
+	int m_parentIndex;    // 0x0c -1 = the root of the skeleton
+	sVec3 m_offset;       // 0x10 offset from the parent
+	sQuat m_rot;          // 0x1c local rotation
+	sQuat m_worldRot;     // 0x2c
+	sVec3 m_worldPos;     // 0x3c
+};
+
 // Tail of the description (copied into the object at 0x204).
 struct sSkeletonParams {
 	int m_data[0x20];
@@ -78,24 +106,34 @@ public:
 	void FUN_004c22c0();
 	void FUN_004c24b0(const sVec3* p_vec);
 	void FUN_004c2770(float p_angle);
+	void FUN_004c26e0(int p_a);
+	void FUN_004c2b60(sVec3* p_pos, sQuat* p_rot);
 	void FUN_004c2790(float p_time);
 
 	// Slot 20 (0x4c1f40): size getter
 	virtual int VTable0x50();
 
 	unsigned int m_unk0x18c;     // 0x18c flags
-	int m_unk0x190;              // 0x190
-	void* m_unk0x194;            // 0x194 allocated buffer
-	char m_unk0x198[0x1b4 - 0x198]; // 0x198
-	int m_unk0x1b4;              // 0x1b4
-	float m_unk0x1b8;            // 0x1b8
-	char m_unk0x1bc[0x1e4 - 0x1bc]; // 0x1bc
-	cUnk0x1e4* m_unk0x1e4;       // 0x1e4
-	char m_unk0x1e8[0x204 - 0x1e8]; // 0x1e8
+	int m_unk0x190;              // 0x190 number of bones
+	sSkelBone* m_unk0x194;       // 0x194 bones (array of 0x48 byte entries)
+	int m_unk0x198;              // 0x198 index of the controlled bone, -1 = none
+	sVec3 m_unk0x19c;            // 0x19c target point
+	sVec3 m_unk0x1a8;            // 0x1a8 up vector for the look-at
+	int m_unk0x1b4;              // 0x1b4 look-at enabled
+	float m_unk0x1b8;            // 0x1b8 cos of the look-at limit angle
+	sQuat m_unk0x1bc;            // 0x1bc last orientation of the controlled bone
+	float m_unk0x1cc;            // 0x1cc blend time
+	unsigned int m_unk0x1d0;     // 0x1d0 bit 0: restart the blend
+	sQuat m_unk0x1d4;            // 0x1d4
+	cUnk0x1e4* m_unk0x1e4;       // 0x1e4 the cAnimMaster (animmaster.h)
+	int m_unk0x1e8;              // 0x1e8
+	sVec3 m_unk0x1ec;            // 0x1ec position offset of the root bone
+	sVec3 m_unk0x1f8;            // 0x1f8 velocity (in the body frame)
 	sSkeletonParams m_params;    // 0x204
 	cUnk0x284* m_unk0x284;       // 0x284
 	sVec3 m_unk0x288;            // 0x288
-	char m_unk0x294[0x2a4 - 0x294]; // 0x294
+	int m_unk0x294;              // 0x294
+	sVec3 m_unk0x298;            // 0x298
 };
 
 // VTABLE: LEGORACERS2 0x5365a4

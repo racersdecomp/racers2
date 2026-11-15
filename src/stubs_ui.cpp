@@ -25,14 +25,8 @@
 #include "hud.h"
 #include "frontend.h"
 
-// STUB: LEGORACERS2 0x406040
-cGmObj0x80::cGmObj0x80(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
-
 // STUB: LEGORACERS2 0x438e50
 cTextBoxManager::cTextBoxManager(sObjectDesc* p_desc) : cObject(9, p_desc, 0) {}
-
-// STUB: LEGORACERS2 0x49ae10
-cGmWorld::cGmWorld(const char* p_name) : cObject(9, 0, 0) {}
 
 // The command line switch tested by cCheatInput::FUN_004178a0 (right after the sequence table).
 // GLOBAL: LEGORACERS2 0x53ecc8

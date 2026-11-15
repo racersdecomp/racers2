@@ -30,17 +30,11 @@
 #include "gamenet.h"
 #include "aitrack.h"
 #include "minifig.h"
+#include "materialfx.h" // FUN_0045f610 / FUN_0045f6c0 (free functions)
 #include "unk5331f0.h" // (also stubs_g6.h: FUN_0045ba20)
 inline void cGmObj0xb8::FUN_00494a50() { ((cNetSession*) this)->FUN_00494a50(); }
 inline void cGmObj0x9c::FUN_0044e190(int p_a, int p_b, int p_c) { ((cUnk0x554494*) this)->FUN_0044e190(p_a, p_b, p_c); }
 
-// The progress display's "set value" is folded with cVizBatch::FUN_00502a10 (annotated there).
-typedef void (cUnk0x4338c0::*tGmSetFloat)(float);
-inline void cUnk0x4338c0::FUN_00502a10(float p_a)
-{
-	void (cVizBatch::*set)(void*) = &cVizBatch::FUN_00502a10;
-	(this->*(*(tGmSetFloat*) &set))(p_a);
-}
 
 // Unit 0x406dd0 - 0x40a870. Compiler-generated static initialisers, in order: 0x406dd0/0x406de0
 // (maths.h 2 pi, pi at 0x52f510), 0x406e00, 0x406e30, 0x406e60 (g_unk0x55e0f0), 0x406e80, 0x406eb0,
@@ -219,7 +213,7 @@ void cGameManager::FUN_004a2f10()
 		m_unk0xc4->FUN_004a2f10();
 
 		sObjectDescHeader battleDesc(2, sName24("Battle Manager"), sName24(g_unk0x553888));
-		m_unk0x80 = new cGmObj0x80(&battleDesc);
+		m_unk0x80 = new cBattleManager(&battleDesc);
 		m_unk0x80->m_flags |= 0x400000;
 		m_unk0x80->FUN_004a2f10();
 
@@ -592,7 +586,7 @@ int cGameManager::VTable0x18(float p_time)
 		FUN_00409950();
 		FUN_inline_GetFrameTimer()->FUN_004a3810(0);
 		if (m_unk0xb8->m_unk0x5c == 3) {
-			m_unk0x80->m_unk0x58 = 0;
+			m_unk0x80->m_state = 0;
 		}
 
 		break;

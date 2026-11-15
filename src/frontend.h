@@ -220,6 +220,17 @@ struct sFeColour {
 		b[3] = p_3;
 	}
 };
+// A pair of floats with a constructor (the original initialises these dynamically).
+struct sFeCtorPoint {
+	float m_x;
+	float m_y;
+	sFeCtorPoint(float p_x, float p_y)
+	{
+		m_x = p_x;
+		m_y = p_y;
+	}
+};
+extern sFeCtorPoint g_unk0x561758; // offset added to the positions of the menu texts
 extern sFeColour g_unk0x561714; // selected item colour (menuitems.cpp g_menuSelectedColor)
 extern sFeColour g_unk0x561238;
 

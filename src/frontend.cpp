@@ -46,16 +46,7 @@ inline void sGamePlayer::FUN_0044abd0(int p_a)
 	((cAIObject*) this)->FUN_0044abd0(p_a);
 }
 
-// A pair of floats with a constructor (the original initialises these dynamically).
-struct sFeCtorPoint {
-	float m_x;
-	float m_y;
-	sFeCtorPoint(float p_x, float p_y)
-	{
-		m_x = p_x;
-		m_y = p_y;
-	}
-};
+// sFeCtorPoint (a pair of floats with a constructor): frontend.h.
 
 // sFeColour (a colour with a byte-wise constructor): frontend.h.
 

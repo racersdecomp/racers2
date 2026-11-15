@@ -1,7 +1,9 @@
 #include "minifig.h"
 #include "camerarig.h"
 
-inline void cMiniFigPart::FUN_004c26e0(int p_a) { ((sCamOwner*) this)->FUN_004c26e0(p_a); }
+#include "skeleton.h"
+inline void cMiniFigPart::FUN_004c26e0(int p_a) { ((cSkeleton*) this)->FUN_004c26e0(p_a); }
+inline void cMiniFigPart::FUN_004c2b60(sVec3* p_pos, sQuat* p_rot) { ((cSkeleton*) this)->FUN_004c2b60(p_pos, p_rot); }
 
 #include "flare.h"
 #include "rageflame.h"
@@ -14,11 +16,7 @@ inline void cMiniFigPart::FUN_004c26e0(int p_a) { ((sCamOwner*) this)->FUN_004c2
 #include "skelmobile.h"
 #include "carbuilderscreen.h"
 inline int cMiniFigPart::FUN_00452fc0() { return ((cSkelMobile*) this)->cSkelMobile::VTable0x20(); }
-inline void cMiniFigPart::FUN_004524c0(cMiniFigCar* p_car, int p_a) { ((cSkelMobile*) this)->FUN_004524c0((cSkelOwner*) p_car, p_a); }
-inline void cMiniFigPart::FUN_004525b0(float p_a, int p_b) { ((cSkelMobile*) this)->FUN_004525b0(p_a, p_b); }
-inline void cMiniFigPart::FUN_00452a80(float p_a) { ((cSkelMobile*) this)->FUN_00452a80(p_a); }
-inline void cMiniFigPart::FUN_00453210(int p_a) { ((cSkelMobile*) this)->FUN_00453210(p_a); }
-inline void cBonusPerson::FUN_00452a40(sQuat* p_rot) { ((cSkelMobile*) this)->FUN_00452a40(p_rot); }
+// (FUN_004524c0 / 0x4525b0 / 0x452a80 / 0x453210 forward in minifig.h, cBonusPerson's in bonussupport.h)
 inline void cUnk0x46a100::FUN_0046a100(sVec3* p_out) { ((cCarBuilderScreen*) this)->FUN_0046a100(p_out); }
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
@@ -76,8 +74,9 @@ sMiniFigDesc::sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const sN
 }
 
 sMiniFigBodyDesc::sMiniFigBodyDesc(const char* p_skn, const char* p_bsb, const char* p_md2)
-	: m_bsb(p_bsb), m_skn(p_skn)
+	: m_skn(p_skn)
 {
+	FUN_inline_Bsb() = sFileName(p_bsb);
 	m_flags = 0;
 	m_name = sName24("NoName");
 	m_parentName = sName24(g_unk0x553888);

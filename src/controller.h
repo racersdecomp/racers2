@@ -58,13 +58,17 @@ public:
 	virtual float VTable0x0c(int p_index); // analogue input
 	virtual int VTable0x10();
 	virtual int VTable0x14();              // number of axes
+	virtual void VTable0x18();
+	virtual void VTable0x1c();
+	virtual void VTable0x20();
+	virtual int VTable0x24();              // has force feedback
 };
 
 // The input manager g_unk0x549e80 points at (0x653080), as this unit uses it.
 class cControllerInputManager {
 public:
 	virtual void VTable0x00(int p_a);                                            // 1: input enabled (pause mode)
-	virtual void VTable0x04();
+	virtual int VTable0x04();
 	virtual void VTable0x08();
 	virtual void VTable0x0c();                                                   // poll
 	virtual cControllerInputDevice* VTable0x10(int p_id, int p_type);            // find device
@@ -101,7 +105,7 @@ public:
 	virtual void VTable0x58(const char* p_name);                                 // set the local player name
 	virtual void VTable0x5c();
 	virtual int VTable0x60();                                                    // local player id
-	virtual void VTable0x64();
+	virtual int VTable0x64();
 	virtual void VTable0x68(int* p_ids, int* p_count);
 	virtual void VTable0x6c(int p_a, cControllerRecord* p_record);
 	virtual void VTable0x70(cControllerRecord* p_record, sControllerState* p_state, unsigned int p_frame);
@@ -163,6 +167,24 @@ struct sControllerTime {
 // VTABLE: LEGORACERS2 0x535f84
 class cUnk0x54a330 {
 public:
+	// The inline constructor the static initialiser 0x4b93e0 runs on g_unk0x679d48.
+	cUnk0x54a330()
+	{
+		m_frame = (unsigned int) -1;
+		m_rate = 0;
+		m_ticksPerFrame = 0;
+		m_numRecords = 0;
+		m_unk0x14 = 0;
+		m_unk0x18 = 0;
+		m_unk0x20 = 0.1f;
+		m_unk0x24 = 0.1f;
+		m_unk0x28 = 2;
+		for (int i = 0; i < 12; i++) {
+			m_records[i] = 0;
+		}
+		m_paused = 0;
+		m_unk0x68 = 0;
+	}
 	int FUN_004b9280(); // (w/g36 frontend.cpp)
 	virtual int VTable0x00();              // 0x4b9500 start
 	virtual void VTable0x04();             // 0x4b9560 stop

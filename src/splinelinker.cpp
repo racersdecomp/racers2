@@ -1,6 +1,8 @@
 #include "maths.h"
 #include "splinelinker.h"
 
+#define AT(T, p, off) (*(T*) ((char*) (p) + (off)))
+
 // Static initialisers: 0x4d6ae0/0x4d6af0 (2 pi, from maths.h), 0x4d7330/0x4d7340 (the factory).
 
 // GLOBAL: LEGORACERS2 0x67bb20
@@ -110,10 +112,113 @@ int cSplineLinker::VTable0x18(float p_time)
 	return 1;
 }
 
-// 0x4d6e60 (1021 bytes): not decompiled yet.
-// STUB: LEGORACERS2 0x4d6e60
-void __stdcall FUN_004d6e60(cSplineObject* p_spline, cGeneralStatic* p_target, float p_time)
+// FUNCTION: LEGORACERS2 0x4d6e60
+void cSplineLinker::FUN_004d6e60(cSplineObject* p_spline, cGeneralStatic* p_target, float p_time)
 {
+	float t = p_time * m_unk0x94 + m_unk0x98;
+	if (t < m_length) {
+		if (t < 0.0f) {
+			t = t + m_length;
+		}
+	}
+	else {
+		t = t - m_length;
+	}
+
+	sVec3 point;
+	int segment;
+	float fraction = p_spline->FUN_004d1d90(&point, t, &segment);
+	m_unk0x98 = t;
+
+	sQuat rot;
+	rot.m_x = 0.0f;
+	rot.m_y = 0.0f;
+	rot.m_z = 0.0f;
+	rot.m_w = 1.0f;
+
+	if (m_unk0x9c & 4) {
+		sVec3 from;
+		sVec3 to;
+		sVec3 up;
+
+		// The original leaves 'to' unset when bit 3 is set.
+		to.m_x = 0.0f;
+		to.m_y = 0.0f;
+		to.m_z = 0.0f;
+		if (!(m_unk0x9c & 8)) {
+			p_spline->FUN_004d11c0(&from, segment, fraction);
+		}
+		else {
+			p_spline->FUN_004d1d90(&from, t, &segment);
+		}
+
+		p_spline->FUN_004d1390(&up, segment, fraction);
+		if (m_unk0x94 < 0.0f) {
+			up.m_x = up.m_x * -1.0f;
+			up.m_y = up.m_y * -1.0f;
+			up.m_z = up.m_z * -1.0f;
+		}
+
+		rot.FUN_004a5850(from, to, up, 0);
+	}
+
+	sVec3 offset;
+	offset.m_x = m_unk0xa8;
+	offset.m_y = m_unk0xac;
+	offset.m_z = 0.0f;
+	sMatrix33 matrix;
+	matrix.FUN_004a4d30(&rot);
+	offset.FUN_004a4e00(matrix);
+
+	sVec3 pos;
+	pos.m_x = point.m_x + offset.m_x;
+	pos.m_y = offset.m_y + point.m_y;
+	pos.m_z = offset.m_z + point.m_z;
+	if (m_unk0x9c & 0x10) {
+		pos.m_x = pos.m_x + m_unk0xb4.m_x;
+		pos.m_y = pos.m_y + m_unk0xb4.m_y;
+		pos.m_z = pos.m_z + m_unk0xb4.m_z;
+	}
+
+	cUnk0x54* body = p_target;
+	if (body->VTable0x00(0)) {
+		sVec3 target = pos;
+		sVec3* current = body->VTable0x14();
+		sVec3 delta;
+		delta.m_x = target.m_x - current->m_x;
+		delta.m_y = target.m_y - current->m_y;
+		delta.m_z = target.m_z - current->m_z;
+		float inverse = 1.0f / p_time;
+		AT(float, p_target, 0x118) = inverse * delta.m_x;
+		AT(float, p_target, 0x11c) = delta.m_y * inverse;
+		AT(float, p_target, 0x120) = delta.m_z * inverse;
+		AT(float, p_target, 0x124) = 0.0f;
+		AT(float, p_target, 0x128) = 0.0f;
+		AT(float, p_target, 0x12c) = 0.0f;
+		float mass = AT(float, p_target, 0x178);
+		AT(float, p_target, 0x10c) = mass * AT(float, p_target, 0x118);
+		AT(float, p_target, 0x110) = mass * AT(float, p_target, 0x11c);
+		AT(float, p_target, 0x114) = mass * AT(float, p_target, 0x120);
+		AT(float, p_target, 0x100) = 0.0f;
+		AT(float, p_target, 0x104) = 0.0f;
+		AT(float, p_target, 0x108) = 0.0f;
+	}
+
+	sVec3 target = pos;
+	sVec3* current = body->VTable0x14();
+	sVec3 delta;
+	delta.m_x = target.m_x - current->m_x;
+	delta.m_y = target.m_y - current->m_y;
+	delta.m_z = target.m_z - current->m_z;
+	float inverse = 1.0f / p_time;
+	AT(float, p_target, 0x118) = inverse * delta.m_x;
+	AT(float, p_target, 0x11c) = delta.m_y * inverse;
+	AT(float, p_target, 0x120) = delta.m_z * inverse;
+
+	body->VTable0x20(&pos);
+	if (m_unk0x9c & 4) {
+		body->VTable0x24(&rot);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4d7260

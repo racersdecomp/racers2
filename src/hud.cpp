@@ -1,5 +1,7 @@
 #include "hud.h"
 
+#include "battlemanager.h"
+
 #include "camera.h"
 #include "checkpoint.h"
 #include "foyerhotspot.h"

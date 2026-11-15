@@ -1,4 +1,6 @@
 #include "aisupervisor.h"
+#include "inputstate.h"
+inline void sAIAnalog::FUN_004b92b0(const sAIInput* p_state) { ((sInputDeviceRecord*) this)->FUN_004b92b0((const sRawInput*) p_state); }
 #include "bergai.h"
 
 #include <math.h>

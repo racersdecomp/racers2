@@ -71,7 +71,7 @@ sCorkSpinnerDesc g_unk0x573a80;
 
 // Static description of the drill model (0x573eb8).
 // GLOBAL: LEGORACERS2 0x573eb8
-sCorkMobileDesc g_unk0x573eb8(2.68f, 0.5f, "game data\\common\\weapons\\corkscrew\\models\\corkscrew_drill.md2", "NoName");
+sCorkMobileDesc g_unk0x573eb8(2.67f, 0.5f, "game data\\common\\weapons\\corkscrew\\models\\corkscrew_drill.md2", "NoName");
 
 // The description the weapon pool creates the corkscrews from (0x573fb0).
 // GLOBAL: LEGORACERS2 0x573fb0
