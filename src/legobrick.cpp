@@ -15,14 +15,6 @@
 #include "starfx.h"
 #include "flare.h"
 
-// A colour argument built in the call expression (the original passes the scale and the bytes through a
-// temporary: 0x4402b0 / 0x44c630).
-struct sMiniFigColourTemp : sMiniFigColour {
-	sMiniFigColourTemp(const unsigned char* p_bytes, float p_scale) : sMiniFigColour(p_bytes)
-	{
-		m_scale = p_scale;
-	}
-};
 #include "dustpuffs.h"
 
 // Unit 0x43e9f0 - 0x440610: the bricks that fly off a damaged car. Static initialisers: 2 pi
@@ -429,7 +421,7 @@ inline float FUN_inline_BrickRandom()
 {
 	cRandom* r = FUN_004b99b0();
 	if (r->m_unk0x48 == 0) {
-		return g_unk0x52f2f0;
+		return 0.0f;
 	}
 	return r->m_float0.FUN_inline_Next01();
 }
@@ -446,16 +438,8 @@ void cUnk0x43eb40::FUN_0043f560(int p_index, float p_unused)
 	float x = FUN_inline_BrickRandom() - 0.5f;
 	float y = FUN_inline_BrickRandom();
 	float z = FUN_inline_BrickRandom() - 0.5f;
-	cLegoCar* car = m_unk0x58;
-	x = x * g_unk0x5314b8;
-	y = y * g_unk0x5314b8;
-	brick->m_unk0x1a0.m_x = FUN_inline_At<float>(car, 0x118);
-	brick->m_unk0x1a0.m_y = FUN_inline_At<float>(car, 0x11c);
-	brick->m_unk0x1a0.m_z = FUN_inline_At<float>(car, 0x120);
-	z = z * g_unk0x5314b8;
-	brick->m_unk0x194.m_x = x;
-	brick->m_unk0x194.m_y = y;
-	brick->m_unk0x194.m_z = z;
+	brick->m_unk0x1a0 = FUN_inline_At<sVec3>(m_unk0x58, 0x118);
+	brick->m_unk0x194 = FUN_inline_Vec3(x * g_unk0x5314b8, y * g_unk0x5314b8, z * g_unk0x5314b8);
 	brick->m_unk0x1ac |= 3;
 	m_unk0x58->m_unk0x29c->FUN_00445450(p_index);
 	g_brickRing.FUN_0043eae0(brick);
@@ -801,8 +785,9 @@ void cLegoBrick::VTable0x10(int p_contact)
 	params.m_unk0x10 = 0;
 	params.m_flags.m_bit0 = 0;
 	params.m_flags.m_bit1 = 1;
+	params.m_flags.m_unk2 = 0;
 	((cMobileBodySurfaceView*) other)->VTable0x0c((int) &params, (int) &point, 0x3f800000);
-	g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0(), sMiniFigColourTemp(params.m_colour, *(float*) &params.m_unk0x08));
+	g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0(), sMiniFigColour(params.m_colour), *(float*) &params.m_unk0x08);
 }
 
 // FUNCTION: LEGORACERS2 0x4403a0
@@ -822,7 +807,7 @@ sMiniFigColour::sMiniFigColour(const unsigned char* p_bytes)
 }
 
 // FUNCTION: LEGORACERS2 0x4403f0
-void cUnk0x5430f8::FUN_004403f0(const sVec3* p_pos, float p_strength, sMiniFigColour p_colour)
+void cUnk0x5430f8::FUN_004403f0(const sVec3* p_pos, float p_strength, sMiniFigColour p_colour, float p_scale)
 {
 	if (p_strength >= 10.0f) {
 		if (p_strength > 30.0f) {
@@ -835,12 +820,12 @@ void cUnk0x5430f8::FUN_004403f0(const sVec3* p_pos, float p_strength, sMiniFigCo
 					* ((p_strength - 10.0f) * 0.05f) * g_unk0x531568
 				+ 0.4f;
 		p_strength = size;
-		if (p_colour.m_scale > 0.5f) {
-			p_colour.m_scale = 0.5f;
+		if (p_scale > 0.5f) {
+			p_scale = 0.5f;
 		}
-		float scaled = p_colour.m_scale * 0.4f;
-		p_colour.m_scale = scaled * 255.0f;
-		unsigned int alpha = FUN_inline_FloatToInt(p_colour.m_scale);
+		float scaled = p_scale * 0.4f;
+		p_scale = scaled * 255.0f;
+		unsigned int alpha = FUN_inline_FloatToInt(p_scale);
 		if ((alpha & 0x80000000) != 0) {
 			alpha = 0;
 		}

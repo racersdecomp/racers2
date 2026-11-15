@@ -523,7 +523,7 @@ void cOverlayText::FUN_004b3980(const wchar_t* p_text, unsigned int p_flags, flo
 		src += length;
 	} while (!done);
 
-	sVec2 pos(m_desc.m_x, m_desc.m_y);
+	sVec2 pos = *(sVec2*) &m_desc.m_x; // copied as two dwords
 	if (oldFlags & 1) {
 		pos.m_x += m_width * 0.5f;
 	}

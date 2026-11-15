@@ -1912,11 +1912,13 @@ struct sLegoCarImpact {
 	float m_unk0x00;
 	int m_unk0x04;
 	int m_unk0x08;
-	short m_amount;            // 0x0c
-	unsigned char m_unk0x0e;
-	unsigned char m_unk0x0f;
-	short m_unk0x10;
-	unsigned short m_unk0x12; // bit fields: bit 0 clear, bit 1 set
+	unsigned char m_colour[4]; // 0x0c
+	short m_amount;            // 0x10
+	struct {
+		unsigned short m_bit0 : 1;
+		unsigned short m_bit1 : 1;
+		unsigned short m_unk2 : 14;
+	} m_flags;                 // 0x12
 };
 
 // FUNCTION: LEGORACERS2 0x445990
@@ -1932,18 +1934,22 @@ void cLegoCarBody::FUN_00445990(int p_a)
 	*(float*) ((char*) this + 0x270) = impact + *(float*) ((char*) this + 0x270);
 	if (other->VTable0x00(0) != 0) {
 		float otherMass = *(float*) ((char*) other + 0x120);
-		impact = (otherMass / (*(float*) ((char*) this + 0x120) + otherMass)) * impact;
+		float myMass = *(float*) ((char*) this + 0x120);
+		impact = (otherMass / (myMass + otherMass)) * impact;
 	}
 	*(float*) ((char*) this + 0x26c) = impact + *(float*) ((char*) this + 0x26c);
 	sLegoCarImpact rec;
 	rec.m_unk0x00 = 1.0f;
 	rec.m_unk0x04 = 0;
 	rec.m_unk0x08 = 0;
+	rec.m_colour[0] = 0;
+	rec.m_colour[1] = 0;
+	rec.m_colour[2] = 0;
+	rec.m_colour[3] = 0;
 	rec.m_amount = 0;
-	rec.m_unk0x0e = 0;
-	rec.m_unk0x0f = 0;
-	rec.m_unk0x10 = 0;
-	rec.m_unk0x12 = 2;
+	rec.m_flags.m_bit0 = 0;
+	rec.m_flags.m_bit1 = 1;
+	rec.m_flags.m_unk2 = 0;
 	((cMobileBodySurfaceView*) other)->VTable0x0c((int) &rec, (int) ((char*) this + 0x20), 0x3f800000);
 	if (rec.m_amount > 0) {
 		*(int*) ((char*) this + 0x274) = rec.m_amount;
