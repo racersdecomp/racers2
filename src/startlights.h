@@ -133,7 +133,6 @@ cCutscene* FUN_0047f990(const char* p_name); // (cutscene.h)
 // The global at 0x554484 is the saved game cSaveGame (gameprogress.h; awarddisplay.cpp reads its
 // unlock sets at +0x1df4 / +0x1dfc).
 void FUN_004107c0();
-int FUN_00410810();
 
 // Runs the countdown of the race start ("Start Lights Manager"); owns the cStartLights.
 // SIZE 0x68
@@ -145,6 +144,7 @@ public:
 
 	void FUN_004a2f10();           // 0x4103c0
 	int VTable0x18(float p_time);  // 0x4104a0
+	int FUN_00410810();            // starts the "/script" cutscene (ignores this)
 	void FUN_004a2fe0();           // 0x410470
 	// FUNCTION: LEGORACERS2 0x410380
 	virtual int VTable0x50() { return sizeof(*this); }
