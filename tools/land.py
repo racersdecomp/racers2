@@ -33,7 +33,11 @@ def git(wt, *a):
 
 
 def precheck(wt, *args):
-    p = sh(['bash', os.path.join(ROOT, 'tools', 'precheck.sh')] + list(args), wt)
+    # the target worktree's own precheck (precheck.sh builds in the tree its script lives in)
+    script = os.path.join(wt, 'tools', 'precheck.sh')
+    if not os.path.exists(script):
+        script = os.path.join(ROOT, 'tools', 'precheck.sh')
+    p = sh(['bash', script] + list(args), wt)
     return p.stdout + p.stderr
 
 
