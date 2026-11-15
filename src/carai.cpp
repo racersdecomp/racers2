@@ -38,8 +38,8 @@ static const float k_unk0x532084 = 1.0f;
 // GLOBAL: LEGORACERS2 0x53208c
 static const float k_unk0x53208c = 10.0f;
 
-// GLOBAL: LEGORACERS2 0x533838
-extern const float g_unk0x533838 = 6.0f;
+// 0x533838 (6.0) is the tornado unit's constant (tornado.cpp).
+extern const float g_unk0x533838;
 
 // GLOBAL: LEGORACERS2 0x5320ac
 static const float k_unk0x5320ac = 6.0f;
