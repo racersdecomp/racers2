@@ -92,11 +92,6 @@ const sComboStep** g_cheatSequences;
 // GLOBAL: LEGORACERS2 0x53ed7c
 const char* g_unk0x53ed7c[8];
 
-// autostub: ?g_unk0x541b78@@3PAVcObjectFactory@@A
-// cBonusVortex factory
-// GLOBAL: LEGORACERS2 0x541b78
-cObjectFactory* g_unk0x541b78;
-
 // autostub: ?g_unk0x541e68@@3PAVcObjectFactory@@A
 // cGoldenBrick factory
 // GLOBAL: LEGORACERS2 0x541e68
