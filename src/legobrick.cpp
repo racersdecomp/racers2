@@ -480,7 +480,7 @@ void cUnk0x43eb40::FUN_0043f710(int p_index, float p_time)
 	}
 	if (brick->m_flags & 8) {
 		brick->m_flags &= ~8;
-		if (brick->m_flags & 8) {
+		if (!(brick->m_flags & 8)) {
 			brick->m_flags |= 0x2000000;
 		}
 	}
