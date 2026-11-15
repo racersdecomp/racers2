@@ -496,9 +496,20 @@ def vdir():
     return d
 
 
+BLACK_RETRIES = 2
+
+
 def _launch(syms, conf, text, tag):
-    return rt.launch(syms, text, conf["timeout"], tag=tag, use_cache=False, args_game=conf["args"],
-                     keys=conf["keys"] or "", shots=conf["spec"])
+    """One capture launch. With a scene clock (LR2HOOK_SCENE_DRAWS) a run that passes but never shows the scene
+    (no capture at all: the intermittent black start, zero hooks included, see notes/workers/rt3.md) is relaunched
+    up to BLACK_RETRIES times instead of counting as a visual difference."""
+    for attempt in range(BLACK_RETRIES + 1):
+        r = rt.launch(syms, text + ("" if not attempt else f"# black-start retry {attempt}\n"), conf["timeout"],
+                      tag=tag, use_cache=False, args_game=conf["args"], keys=conf["keys"] or "", shots=conf["spec"])
+        if not conf["spec"].get("scene_draws") or r["verdict"] != "pass" or r.get("shots") or r.get("traces"):
+            return r
+        print(f"rt: {tag}: the scene never came up (black start, {r['paths']['result']}); relaunching", flush=True)
+    return r
 
 
 def group_traces(paths):
