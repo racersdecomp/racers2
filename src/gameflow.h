@@ -3,6 +3,7 @@
 
 #include "camera.h"
 #include "file.h"
+#include "gfmenuc.h"
 #include "memmanager.h"
 #include "minifigfactory.h"
 #include "localisation.h"
@@ -418,17 +419,7 @@ public:
 class cBackdrop;
 typedef cBackdrop cGfMenuA;
 // 0x84 is tipbox.h cGfMenuB.
-class cGfMenuC { // 0x88
-public:
-	char m_size[0xac]; // allocation size of the real class
-	void FUN_00412390();
-	void FUN_00412770(float p_time);
-	cGfMenuC(); // 0x4122d0
-	void FUN_00412300();
-	void FUN_00412f20(int p_a);
-	void FUN_004123b0();
-	void FUN_00412360();
-};
+// 0x88 is gfmenuc.h cGfMenuC (0xac bytes).
 // 0x8c is textpair.h cTextPair.
 class cTextPair;
 typedef cTextPair cGfMenuD;

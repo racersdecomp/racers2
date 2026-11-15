@@ -112,7 +112,7 @@
 // GLOBAL: LEGORACERS2 0x53ef20
 extern const char g_unk0x53ef20[] = "Saved Games";
 
-// STUB: LEGORACERS2 0x401410
+// FUNCTION: LEGORACERS2 0x401410
 cTypeId::cTypeId(int p_category)
 {
 	m_id = p_category << 8;
@@ -133,18 +133,6 @@ CMediaPosition::CMediaPosition(const TCHAR* name, LPUNKNOWN pUnk) : CUnknown(nam
 CPosPassThru::CPosPassThru(const TCHAR* pName, LPUNKNOWN pUnk, HRESULT* phr, IPin* pPin)
 	: CMediaPosition(pName, pUnk), m_pPin(pPin)
 {
-}
-
-// STUB: LEGORACERS2 0x4f91f0
-sVec3* cUnk0x4f9100::FUN_004f91f0(sVec3* p_out)
-{
-	return p_out;
-}
-
-// STUB: LEGORACERS2 0x4f9340
-sVec3* cUnk0x4f9100::FUN_004f9340(sVec3* p_out)
-{
-	return p_out;
 }
 
 int cLR2App::VTable0x7c()
