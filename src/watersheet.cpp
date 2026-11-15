@@ -109,7 +109,7 @@ void cWaterSheet::FUN_004a2f10()
 
 	m_unk0xb8 = (sWaterSheetSample*) operator new(m_unk0x74 << 3);
 	MemSet(m_unk0xb8, 0, m_unk0x74 << 3);
-	m_unk0xa4 = 0.01f <= m_desc.m_material.m_unk0x44;
+	m_desc.m_material.m_unk0x48 = 0.01f <= m_desc.m_material.m_unk0x44;
 	m_unk0xa8 = g_renderer->FUN_004c0770(&m_desc.m_material, 1);
 	sModelMesh* mesh = new sModelMesh;
 	m_unk0xd0 = mesh;
@@ -119,10 +119,10 @@ void cWaterSheet::FUN_004a2f10()
 	m_unk0xcc->VTable0x1c(1);
 	m_unk0xd0->m_unk0x0c = m_unk0xcc;
 	m_unk0xd0->m_unk0x10 = m_unk0xbc[0];
-	m_unk0xd0->m_unk0x00 = (short) (m_unk0x84[0] - 2);
-	m_unk0xd0->m_unk0x02 = (short) m_unk0x94[0];
+	m_unk0xd0->m_unk0x00 = m_unk0x84[0] - 2;
+	m_unk0xd0->m_unk0x02 = m_unk0x94[0];
 	m_unk0xac = g_renderer->FUN_004c0b70(m_desc.m_unk0x34.m_name, 0, -1, 1, 1);
-	m_unk0xd0->m_unk0x04 = (short) m_unk0xa8;
+	m_unk0xd0->m_unk0x04 = m_unk0xa8;
 	sModelMeshLayers& layers = m_unk0xd0->m_layers;
 	layers.m_mask = 0;
 	layers.m_count = 0;
@@ -130,20 +130,17 @@ void cWaterSheet::FUN_004a2f10()
 	{
 		sUnk0x08 layer;
 		layer.m_unk0x00 = 0;
-		layer.m_unk0x04.m_unk0x00 = (short) m_unk0xac;
+		layer.m_unk0x04.m_unk0x00 = m_unk0xac;
 		layer.m_unk0x04.m_unk0x02 = 0;
 		layer.m_unk0x04.m_unk0x03 = 3;
 		m_unk0xd0->m_layers.FUN_inline_Add(layer);
 	}
 
-	if (m_desc.m_unk0x1cc < 0.05f) {
+	if (m_desc.m_unk0x1cc < g_unk0x52fae0) {
 		m_desc.m_unk0xb4.m_name[0] = 0;
 	}
 
-	if (m_desc.m_unk0xb4.m_name[0] == 0) {
-		m_desc.m_unk0x1cc = 1.0f;
-	}
-	else {
+	if (m_desc.m_unk0xb4.m_name[0] != 0) {
 		m_unk0xb0 = g_renderer->FUN_004c0b70(m_desc.m_unk0xb4.m_name, 9, m_unk0xac, 1, 1);
 		sUnk0x08 layer;
 		layer.m_unk0x00 = 9;
@@ -158,10 +155,13 @@ void cWaterSheet::FUN_004a2f10()
 		layer2.m_unk0x04.m_unk0x03 = 0;
 		m_unk0xd0->m_layers.FUN_inline_Add(layer2);
 	}
+	else {
+		m_desc.m_unk0x1cc = 1.0f;
+	}
 
 	g_renderer->VTable0x48(m_unk0xd0);
 	for (i = 0; i < 0x100; i++) {
-		m_unk0x2a8[i] = (unsigned char) (int) ((float) ((i * i) >> 8) * m_desc.m_unk0x1cc);
+		m_unk0x2a8[i] = (unsigned char) FUN_inline_FloatToInt((float) ((i * i) >> 8) * m_desc.m_unk0x1cc);
 	}
 
 	for (i = 0; i < (int) g_unk0x579140; i++) {
@@ -202,11 +202,11 @@ void cWaterSheet::FUN_004f7690()
 {
 	unsigned int bits;
 	if (m_unk0x6c <= 2.0f) {
-		if (0.5f <= m_unk0x6c) {
-			bits = FUN_004b99b0()->m_int1.FUN_inline_Next();
+		if (m_unk0x6c < 0.5f) {
+			bits = 0;
 		}
 		else {
-			bits = 0;
+			bits = FUN_004b99b0()->m_int1.FUN_inline_Next();
 		}
 	}
 	else {
@@ -218,11 +218,11 @@ void cWaterSheet::FUN_004f7690()
 	if ((bits & 1) == 0) {
 		x = 2;
 		float range = (float) m_desc.m_unk0x154 - 3.1f;
-		y = (int) ((FUN_004b99b0()->m_float1.FUN_inline_Next() - g_unk0x52f2d0) * range + 1.1f);
+		y = FUN_inline_FloatToInt((FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
 	}
 	else {
 		float range = (float) m_desc.m_unk0x150 - 3.1f;
-		x = (int) ((FUN_004b99b0()->m_float1.FUN_inline_Next() - g_unk0x52f2d0) * range + 1.1f);
+		x = FUN_inline_FloatToInt((FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
 		y = 2;
 	}
 
@@ -335,24 +335,33 @@ void cWaterSheet::FUN_004f7d10()
 		int normalOff = m_unk0xcc->VTable0x40();
 		int colourOff = m_unk0xcc->VTable0x44();
 		int uvOff = m_unk0xcc->VTable0x48();
-		float r = m_desc.m_material.m_ambient.m_r;
-		if (r > 1.0f) {
+		float r;
+		if (m_desc.m_material.m_ambient.m_r <= 1.0f) {
+			r = m_desc.m_material.m_ambient.m_r;
+		}
+		else {
 			r = 1.0f;
 		}
 
-		float g = m_desc.m_material.m_ambient.m_g;
-		if (g > 1.0f) {
+		float g;
+		if (m_desc.m_material.m_ambient.m_g <= 1.0f) {
+			g = m_desc.m_material.m_ambient.m_g;
+		}
+		else {
 			g = 1.0f;
 		}
 
-		unsigned char g8 = (unsigned char) (int) (g * 255.0f);
-		unsigned char r8 = (unsigned char) (int) (r * 255.0f);
-		float b = m_desc.m_material.m_ambient.m_b;
-		if (b > 1.0f) {
+		unsigned char g8 = (unsigned char) FUN_inline_FloatToInt(g * 255.0f);
+		unsigned char r8 = (unsigned char) FUN_inline_FloatToInt(r * 255.0f);
+		float b;
+		if (m_desc.m_material.m_ambient.m_b <= 1.0f) {
+			b = m_desc.m_material.m_ambient.m_b;
+		}
+		else {
 			b = 1.0f;
 		}
 
-		unsigned char b8 = (unsigned char) (int) (b * 255.0f);
+		unsigned char b8 = (unsigned char) FUN_inline_FloatToInt(b * 255.0f);
 		unsigned int rgb = ((unsigned int) r8 << 16) | ((unsigned int) g8 << 8) | b8;
 		float z = m_unk0x5c * -0.5f;
 		float v = 0.0f;
@@ -370,8 +379,8 @@ void cWaterSheet::FUN_004f7d10()
 				float h1 = m_unk0xb8[cur + xi].m_unk0x00;
 				float gx = h - h1;
 				float gy = h - m_unk0xb8[next + xi].m_unk0x00;
-				float inv = g_unk0x52f2d0 / sqrt(gx * gx + gy * gy + g_unk0x52f2d0);
-				unsigned int alpha = m_unk0x2a8[(int) (inv * g_unk0x52f89c)];
+				float inv = 1.0f / sqrt(gx * gx + gy * gy + 1.0f);
+				unsigned int alpha = m_unk0x2a8[FUN_inline_FloatToInt(inv * 255.0f)];
 				unsigned int argb = (alpha << 24) | rgb;
 				float uOff = inv * gx * -0.05f;
 				pos[0] = x;
@@ -496,22 +505,22 @@ int cWaterSheetFactory::VTable0x0c(sWaterSheetDesc* p_desc, int* p_size, int p_m
 	d[0x164 / 4] = w[0x188 / 4];
 	d[0x154 / 4] = w[0x18c / 4];
 	p_desc->m_material.FUN_004c11e0(*(sMaterialParams*) &w[0x154 / 4]);
-	d[0x140 / 4] = w[0x15c / 4];
-	d[0x144 / 4] = w[0x160 / 4];
-	d[0x148 / 4] = w[0x164 / 4];
-	d[0x14c / 4] = w[0x168 / 4];
-	d[0x134 / 4] = w[0x118 / 4];
-	d[0x138 / 4] = w[0x11c / 4];
-	d[0x13c / 4] = w[0x120 / 4];
-	d[0x1d0 / 4] = w[0x158 / 4];
-	d[0x1cc / 4] = w[0x154 / 4];
-	d[0x168 / 4] = w[0x12c / 4];
+	d[0x140 / 4] = w[0x178 / 4];
+	d[0x144 / 4] = w[0x17c / 4];
+	d[0x148 / 4] = w[0x180 / 4];
+	d[0x14c / 4] = w[0x184 / 4];
+	d[0x134 / 4] = w[0x134 / 4];
+	d[0x138 / 4] = w[0x138 / 4];
+	d[0x13c / 4] = w[0x13c / 4];
+	d[0x1d0 / 4] = w[0x174 / 4];
+	d[0x1cc / 4] = w[0x170 / 4];
+	d[0x168 / 4] = w[0x148 / 4];
 	for (int j = 0; j < 0x20; j++) {
-		d[0xb4 / 4 + j] = w[0x98 / 4 + j];
+		d[0xb4 / 4 + j] = w[0xb4 / 4 + j];
 	}
 
-	d[0x158 / 4] = w[0x128 / 4];
-	d[0x170 / 4] = w[0x134 / 4];
-	d[0x15c / 4] = w[0x174 / 4];
+	d[0x158 / 4] = w[0x144 / 4];
+	d[0x170 / 4] = w[0x150 / 4];
+	d[0x15c / 4] = w[0x190 / 4];
 	return 1;
 }
