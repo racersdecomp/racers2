@@ -11,7 +11,6 @@
 #include "bonusmars.h"
 #include "camera.h"
 #include "camerarig.h"
-#include "carbuilderbrick.h"
 #include "checkpoint.h"
 #include "cinematicmanager.h"
 #include "collision.h"
@@ -153,25 +152,6 @@ wchar_t g_unk0x6ff400[0x40];
 
 // ---- Functions ----
 
-// autostub: ?FUN_004037b0@cCarBuilderBrick@@QAEXHHPAVcModel@@@Z
-// STUB: LEGORACERS2 0x4037b0
-void cCarBuilderBrick::FUN_004037b0(int, int, cModel*)
-{
-}
-
-// autostub: ?FUN_004037e0@cCarBuilderBrick@@QAEPAVcModel@@XZ
-// STUB: LEGORACERS2 0x4037e0
-cModel* cCarBuilderBrick::FUN_004037e0()
-{
-	return 0;
-}
-
-// autostub: ?FUN_00403850@cCarBuilderBrick@@QAEXPBUsVec3@@@Z
-// STUB: LEGORACERS2 0x403850
-void cCarBuilderBrick::FUN_00403850(const sVec3*)
-{
-}
-
 // autostub: ?FUN_004047a0@cUnk0x535fa0@@QAEHPAUsUnk0x4f4eb0@@@Z
 // STUB: LEGORACERS2 0x4047a0
 int cUnk0x535fa0::FUN_004047a0(sUnk0x4f4eb0*)
@@ -257,19 +237,6 @@ long __stdcall CMediaPosition::GetIDsOfNames(const _GUID&, unsigned short**, uns
 long __stdcall CMediaPosition::Invoke(long, const _GUID&, unsigned long, unsigned short, tagDISPPARAMS*, tagVARIANT*, tagEXCEPINFO*, unsigned int*)
 {
 	return 0;
-}
-
-// autostub: ?FUN_004aed00@@YAHPAUIDirectInputDevice8A@@JPBD@Z
-// STUB: LEGORACERS2 0x4aed00
-int FUN_004aed00(IDirectInputDevice8A*, long, const char*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004b9030@cUnk0x54a330@@QAEXXZ
-// STUB: LEGORACERS2 0x4b9030
-void cUnk0x54a330::FUN_004b9030()
-{
 }
 
 // autostub: ??1sCollisionEntry@@QAE@XZ

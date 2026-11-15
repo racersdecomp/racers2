@@ -786,6 +786,12 @@ void cUnk0x54a330::FUN_004b8f40(int p_paused)
 	m_paused = p_paused;
 }
 
+// FUNCTION: LEGORACERS2 0x4b9030
+void cUnk0x54a330::FUN_004b9030()
+{
+	FUN_004b8460(&m_unk0x9c);
+}
+
 // FUNCTION: LEGORACERS2 0x4b9040
 void cUnk0x54a330::FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec)
 {
