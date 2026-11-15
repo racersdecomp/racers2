@@ -170,10 +170,10 @@ struct sFxPool {
 	// item p_index, or 0 (0x473b30 where the compiler does not inline it)
 	cFxClient* FUN_00473b30(int p_index)
 	{
-		if (p_index < m_count) {
-			return (cFxClient*) ((char*) m_data + m_stride * p_index);
+		if (p_index >= m_count) {
+			return 0;
 		}
-		return 0;
+		return (cFxClient*) ((char*) m_data + m_stride * p_index);
 	}
 	void FUN_00473ec0();                  // shut down every item (slot 4) and free the storage
 

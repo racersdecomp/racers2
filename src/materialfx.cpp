@@ -309,8 +309,8 @@ void cGameManager::FUN_0045e960(cUnk0x48* p_model)
 	int i;
 	for (i = 0; i < g_unk0x570c20; i++) {
 		if (g_unk0x570490[i].m_key == p_model) {
-			g_unk0x570490[i] = g_unk0x570490[g_unk0x570c20 - 1];
 			g_unk0x570c20--;
+			g_unk0x570490[i] = g_unk0x570490[g_unk0x570c20];
 			i--;
 		}
 	}
@@ -323,7 +323,7 @@ void cGameManager::FUN_0045e9b0(cUnk0x48* p_model, float p_a)
 	int i;
 	for (i = 0; i < g_unk0x570c20; i++) {
 		if (g_unk0x570490[i].m_key == p_model) {
-			*(int*) &g_unk0x570490[i].m_value = *(int*) &p_a;
+			g_unk0x570490[i].m_value = p_a;
 		}
 	}
 }

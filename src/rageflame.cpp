@@ -83,8 +83,8 @@ int cRageFlame::VTable0x04()
 	sRageFlameTrail* trail = m_trails;
 	if (m_count > 0) {
 		do {
-			int n = 0;
 			unsigned int alive = 0;
+			int n = 0;
 			float* life = &trail->m_points[0].m_life;
 			for (; n < trail->m_count; n++) {
 				*life = *life - dt;
@@ -92,9 +92,8 @@ int cRageFlame::VTable0x04()
 					*(unsigned int*) life = 0;
 				}
 
-				unsigned int bits = *(unsigned int*) life;
+				alive |= *(unsigned int*) life;
 				life += 8;
-				alive |= bits;
 			}
 
 			if (alive == 0) {
@@ -127,8 +126,8 @@ int cRageFlame::VTable0x04()
 					*trail = *last;
 				}
 
-				m_count--;
 				i--;
+				m_count--;
 				trail--;
 			}
 
