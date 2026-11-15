@@ -78,8 +78,9 @@ sMiniFigDesc::sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const sN
 }
 
 sMiniFigBodyDesc::sMiniFigBodyDesc(const char* p_skn, const char* p_bsb, const char* p_md2)
-	: m_bsb(p_bsb), m_skn(p_skn)
+	: m_skn(p_skn)
 {
+	FUN_inline_Bsb() = sFileName(p_bsb);
 	m_flags = 0;
 	m_name = sName24("NoName");
 	m_parentName = sName24(g_unk0x553888);

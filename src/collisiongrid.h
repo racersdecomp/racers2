@@ -61,6 +61,13 @@ struct sContact {
 // Contact buffer (0x4c70 bytes); the instance is at *g_unk0x679e30, created by 0x4b95e0.
 class cContactBuffer {
 public:
+	cContactBuffer()
+	{
+		m_count = 0;
+		m_a = 0;
+		m_b = 0;
+	}
+
 	int FUN_00508a10(cUnk0x4d7eb0* p_a, cUnk0x4d7eb0* p_b);
 	int FUN_00508ca0(cUnk0x4f9100* p_shape, cUnk0x505300* p_template);
 
@@ -69,7 +76,7 @@ public:
 	cUnk0x4d7eb0* m_a;         // 0x4c04
 	cUnk0x4d7eb0* m_b;         // 0x4c08
 	cUnk0x4f50e0 m_rel;        // 0x4c0c m_b relative to m_a, in m_a's frame
-	char m_unk0x4c3c[0x30];    // 0x4c3c
+	cUnk0x4f50e0 m_unk0x4c3c;     // 0x4c3c
 	int m_unk0x4c6c;           // 0x4c6c
 };
 

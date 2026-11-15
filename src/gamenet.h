@@ -76,6 +76,9 @@ public:
 
 	char m_unk0x00[0x5c];
 	int m_playerId; // 0x5c
+	int m_unk0x60;  // 0x60
+	int m_unk0x64;  // 0x64
+	int m_unk0x68;  // 0x68
 };
 
 // The settings record the pointer at 0x53e3c0 points at, as far as this unit uses it.

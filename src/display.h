@@ -626,6 +626,7 @@ public:
 	virtual void SetUnk0x810(int p_value);                              // 0x180: 0x4ac100
 	virtual int GetUnk0x7ec();                                          // 0x184: 0x4ac110
 	virtual void VTable0x188(int p_value);                              // 0x188: 0x4dc510
+	void FUN_004bec30(int p_level, int p_b, int p_c);                    // 0x4bec30: set the detail level and what depends on it
 	virtual int VTable0x18c();                                          // 0x18c: 0x4dc250
 	virtual int VTable0x190();                                          // 0x190: 0x4aeb70
 	virtual int VTable0x194();                                          // 0x194: 0x4aec60 (texture memory in MB)
