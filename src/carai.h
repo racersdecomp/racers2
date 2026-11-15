@@ -74,7 +74,7 @@ public:
 
 struct sCarAINear {
 	float m_unk0x00;        // 0x00
-	int m_unk0x04;          // 0x04
+	float m_unk0x04;        // 0x04
 	cCarAIOther* m_unk0x08; // 0x08
 };
 
@@ -109,6 +109,8 @@ public:
 	void FUN_00459180();
 	void FUN_00458540();
 	void FUN_00458be0();
+	void FUN_004595c0(int p_unused);
+	void FUN_00457ab0();
 	void FUN_00459460();
 
 	cCarAICar* m_unk0x58;            // 0x58
@@ -133,7 +135,7 @@ public:
 	int m_unk0x26c;                  // 0x26c
 	int m_unk0x270;                  // 0x270
 	int m_unk0x274;                  // 0x274
-	char m_unk0x278[0x284 - 0x278];  // 0x278
+	sVec3 m_unk0x278;                // 0x278
 	int m_unk0x284;                  // 0x284
 	sVec3 m_unk0x288;                // 0x288
 	sVec3 m_unk0x294;                // 0x294
@@ -147,7 +149,8 @@ public:
 	float m_unk0x2c0;                // 0x2c0
 	char m_unk0x2c4[4];              // 0x2c4
 	int m_unk0x2c8;                  // 0x2c8
-	char m_unk0x2cc[0x2d8 - 0x2cc];  // 0x2cc
+	float m_unk0x2cc;                // 0x2cc
+	char m_unk0x2d0[0x2d8 - 0x2d0];  // 0x2d0
 	int m_unk0x2d8;                  // 0x2d8
 	char m_unk0x2dc[4];              // 0x2dc
 	float m_unk0x2e0;                // 0x2e0

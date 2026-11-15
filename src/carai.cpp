@@ -453,6 +453,63 @@ void cCarAIObject::FUN_00458540()
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x4595c0
+void cCarAIObject::FUN_004595c0(int p_unused)
+{
+	float low;
+	float high;
+	sVec3* target = &m_unk0x278;
+	if (m_unk0x2a0 != 0) {
+		low = 12.0f;
+		high = 17.0f;
+		*target = m_unk0x294;
+	}
+	else {
+		low = 7.0f;
+		high = 12.0f;
+		*target = m_unk0x288;
+	}
+	sVec3 position = *m_unk0x58->m_body.VTable0x14();
+	target->m_x = target->m_x - position.m_x;
+	target->m_z = target->m_z - position.m_z;
+	if (target->FUN_inline_LengthSq() < 0.001f) {
+		*target = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+	}
+	float dist = target->FUN_004a4c80();
+	m_unk0x5c.SetBit0(1);
+	m_unk0x5c.SetBit1(0);
+	m_unk0x5c.SetBit2(0);
+	int i = 0;
+	if (0 < m_unk0x1f4) {
+		sCarAINear* entry = m_unk0x74;
+		do {
+			if (entry->m_unk0x04 > g_unk0x56f7dc && entry->m_unk0x00 < dist) {
+				m_unk0x284 = (int) entry->m_unk0x08;
+				FUN_00457ab0();
+			}
+			i++;
+			entry++;
+		} while (i < m_unk0x1f4);
+	}
+	if (m_unk0x2cc > high) {
+		m_unk0x5c.m_flags = m_unk0x5c.m_flags | 2;
+	}
+	else if (m_unk0x2cc > low) {
+		m_unk0x5c.m_flags = m_unk0x5c.m_flags & 0xfe;
+	}
+	if (m_unk0x2a0 != 0) {
+		if (dist < 8.0f) {
+			m_unk0x2a0 = 0;
+		}
+	}
+	else {
+		if (dist < 4.0f) {
+			m_unk0x5c.SetBit1(1);
+			m_unk0x2a4 = 1;
+		}
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4594f0
 void cCarAIObject::VTable0x64(sVec3* p_a, sVec3* p_b)
 {
@@ -484,6 +541,9 @@ int cCarAIObject::VTable0x18(float p_time)
 
 // STUB: LEGORACERS2 0x4586b0
 void cCarAIObject::VTable0x60() {}
+
+// STUB: LEGORACERS2 0x457ab0
+void cCarAIObject::FUN_00457ab0() {}
 
 // STUB: LEGORACERS2 0x459180
 void cCarAIObject::FUN_00459180() {}

@@ -6,6 +6,33 @@
 struct sAIInput {
 	sAIInput();                                  // 0x427470 (not in this unit)
 
+	void SetBit0(int p_v)
+	{
+		if (p_v) {
+			m_bit0 = 1;
+		}
+		else {
+			m_bit0 = 0;
+		}
+	}
+	void SetBit1(int p_v)
+	{
+		if (p_v) {
+			m_bit1 = 1;
+		}
+		else {
+			m_bit1 = 0;
+		}
+	}
+	void SetBit2(int p_v)
+	{
+		if (p_v) {
+			m_bit2 = 1;
+		}
+		else {
+			m_bit2 = 0;
+		}
+	}
 	void SetBit3(int p_v)
 	{
 		if (p_v) {
