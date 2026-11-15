@@ -1195,6 +1195,8 @@ class Run:
     def __init__(self, model, side, trial, opts):
         self.m, self.s, self.t, self.o = model, side, trial, opts
         self.events = []
+        self.clobbered = False  # a callee window was overwritten behind a local passed by address
+        self.snap = None        # stack contents at the previous call event (locals' freshness)
         self.aligned_code = side.aligned_code
         self.written = {}       # address -> written by tested code (True) ; collected per byte range
         self.wranges = []
@@ -1473,7 +1475,8 @@ class Run:
         v = u32(v)
         if STACK_LO <= v < STACK_HI:
             # the frames differ, so only the first dword behind a local's address is compared
-            return ("stack", self._rd(v, 4).hex(), self._window(v))
+            win, fresh = self._window(v)
+            return ("stack", self._rd(v, 4).hex(), win, fresh)
         # no translation here: our absolute operands were already rewritten to original addresses,
         # and those can fall inside our own image's range (it overlaps the original .text)
         return v
@@ -1483,10 +1486,19 @@ class Run:
         the return address (saved-register slots skipped), None for a dword still holding the fill
         pattern (uninitialised padding)."""
         out = []
+        fresh = []
         for a in range(p, min(p + self.o.lwin, ESP0) - 3, 4):
             w = self._rd32(a)
             out.append(None if w == self.fillw or a in self.s.saved else w)
-        return tuple(out)
+            # written since the previous call event: a dword nobody touched since is a neighbouring
+            # local from earlier work (the frames differ), not part of what was just built for this call
+            fresh.append(self.snap is None or self.snap.get(a) != w)
+        return tuple(out), tuple(fresh)
+
+    def _snapshot(self):
+        base = ESP0 - 0x800
+        raw = bytes(self.uc.mem_read(base, 0x800))
+        self.snap = {base + 4 * k: struct.unpack_from("<I", raw, 4 * k)[0] for k in range(0x200)}
 
     def _key(self, target, direct=True):
         """callee key in ORIGINAL address space (direct: target is one of our own code addresses)."""
@@ -1651,6 +1663,7 @@ class Run:
         self.ordinals[str(ordkey)] += 1
         eax, edx, ecx2, fval = ret_values(self.t.seed, str(ordkey), ordn)
         self._fill_outputs(raw + [self._reg("ecx")], str(ordkey), ordn)
+        self._snapshot()
         if self.o.clobber:
             self._clobber(raw + [self._reg("ecx")], str(ordkey), ordn)
         if known and self.m.returns_this(okey):
@@ -1667,6 +1680,10 @@ class Run:
             nxt = address + ins.size
         uc.reg_write(R.UC_X86_REG_ESP, new_esp)
         if fret:
+            if proto.ret != "double":
+                # the callee returns a float: its st0 already holds a float32 value (a double here would make
+                # `x + call()` round once on one side and twice on the other, which no real call can show)
+                fval = struct.unpack("<f", struct.pack("<f", fval))[0]
             uc.mem_write(FCELL, struct.pack("<d", fval))
             uc.mem_write(RCELL, struct.pack("<I", nxt))
             uc.reg_write(R.UC_X86_REG_EIP, THUNK)
@@ -1715,6 +1732,7 @@ class Run:
                     # the function set before the call is changed by the callee too), paired by offset
                     # behind the argument, identical on both sides
                     self.uc.mem_write(a, struct.pack("<I", smart_word(r2)))
+                    self.clobbered = True
                     continue
                 # only still-uninitialised dwords: a neighbouring local that already holds a value
                 # (and sits at a different offset in the other build) is left alone
@@ -1955,7 +1973,8 @@ def compare_runs(model, ro, rr, proto, opts):
             if isinstance(x, tuple) and isinstance(y, tuple):
                 # both pass a local's address: the pointee is only informative (frames and slot reuse
                 # differ, and the callee is not run), so it does not decide the verdict
-                bad = [i for i, (u, v) in enumerate(zip(x[2], y[2])) if u is not None and v is not None and u != v]
+                bad = [i for i, (u, v) in enumerate(zip(x[2], y[2])) if u is not None and v is not None and u != v
+                       and (x[3][i] or y[3][i])]
                 if bad and opts.lwin:
                     i = bad[0]
                     # the window can be wider than the struct the callee really takes (a 12-byte vector
@@ -2070,7 +2089,7 @@ def garbage_taints(ro, rr, what, info):
     """does the garbage state (a null / wild pointer already dereferenced, or a fault) explain this
     difference? Calls: only those made after the first touch. Stores: only a store made after it.
     Return value, esp, x87, how the run ended: any garbage touch."""
-    if (ro.garbage or "").startswith("touched") and (rr.garbage or "").startswith("touched")             and sorted(set(ro.wild_pages)) == sorted(set(rr.wild_pages)) and ro.end[0] == rr.end[0] == "ret":
+    if (ro.garbage or "").startswith("touched") and (rr.garbage or "").startswith("touched")             and sorted(set(ro.wild_pages)) == sorted(set(rr.wild_pages)) and ro.end[0] == rr.end[0] == "ret" and what == "write" and ro.clobbered and rr.clobbered:
         # both sides touched exactly the same wild pages (their contents are keyed by seed and page, so
         # both read identical data): the random state is shared, a later difference is not its doing
         return False
