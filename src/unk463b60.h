@@ -157,7 +157,7 @@ public:
 	float m_unk0x2758;              // 0x2758
 	sOverlaySprite* m_unk0x275c;    // 0x275c
 	sOverlaySprite* m_unk0x2760;    // 0x2760
-	char m_unk0x2764[0x2768 - 0x2764]; // 0x2764
+	int m_unk0x2764;                // 0x2764
 	int m_unk0x2768;                // 0x2768
 	int m_unk0x276c;                // 0x276c
 	int m_unk0x2770;                // 0x2770

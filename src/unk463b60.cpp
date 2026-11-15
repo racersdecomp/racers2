@@ -235,6 +235,68 @@ int cCharBuilder::FUN_00464240(float p_time, cInputState* p_input)
 	return result;
 }
 
+// GLOBAL: LEGORACERS2 0x532728
+static const float k_unk0x532728 = 0.009f;
+
+// GLOBAL: LEGORACERS2 0x53272c
+static const float k_unk0x53272c = 0.055f;
+
+// GLOBAL: LEGORACERS2 0x532734
+static const float k_unk0x532734 = 0.5f;
+
+// GLOBAL: LEGORACERS2 0x532738
+static const float k_unk0x532738 = 0.005f;
+
+// Starts the screen for player p_player: shows the sprites, builds the character, selects the first
+// item and lays the five texts out around the 3D view.
+// FUNCTION: LEGORACERS2 0x4644d0
+void cCharBuilder::FUN_004644d0(int p_player)
+{
+	m_unk0x00 = 0;
+	m_unk0x04 = p_player;
+	g_unk0x554490->FUN_0045faf0(0, 2, -1.0f, p_player);
+	m_unk0x0c.FUN_004608a0();
+	FUN_00464c20();
+	FUN_00464aa0();
+	FUN_004648c0();
+	m_unk0x410.FUN_00460e20(m_unk0x276c, 0);
+	m_unk0x275c->FUN_004b2e20(1);
+	m_unk0x274c = 0;
+	sMenuSelection selection;
+	m_unk0x410.FUN_00461b10(&selection);
+	m_unk0x2764 = selection.m_unk0x0c;
+	m_unk0x2768 = -1;
+	m_unk0x275c->FUN_004b3030(selection.m_unk0x0c);
+	FUN_00464d70(0);
+	m_unk0x2774->FUN_004b3b10(0x396, 10, 0);
+	m_unk0x2778->FUN_004b3b10(0x396, 10, 0);
+	m_unk0x277c->FUN_004b3b10(0x397, 10, 0);
+	m_unk0x2780->FUN_004b3b10(0x397, 10, 0);
+	float x = m_unk0x2774->m_width * 0.5f + (k_unk0x532730 - m_unk0x277c->m_width);
+	if (g_unk0x570d80 < x) {
+		x = g_unk0x570d80;
+	}
+	float minX = m_unk0x2774->m_width + k_unk0x532734;
+	if (x < minX) {
+		x = minX;
+	}
+	sVec2 pos;
+	pos.m_x = x;
+	pos.m_y = k_unk0x532728;
+	m_unk0x2774->FUN_004b3d40(&pos, -1);
+	pos.m_x = k_unk0x532738 + x;
+	pos.m_y = k_unk0x532738 + k_unk0x532728;
+	m_unk0x2778->FUN_004b3d40(&pos, -1);
+	pos.m_x = k_unk0x532730;
+	pos.m_y = k_unk0x53272c;
+	m_unk0x277c->FUN_004b3d40(&pos, -1);
+	pos.m_x = k_unk0x532738 + k_unk0x532730;
+	pos.m_y = k_unk0x53272c + k_unk0x532738;
+	m_unk0x2780->FUN_004b3d40(&pos, -1);
+	m_unk0x2784->FUN_004b3980((const wchar_t*) ((char*) g_unk0x53e3bc + p_player * 0x14 + 4), 9, 0);
+	m_unk0x27ac = 1;
+}
+
 // FUNCTION: LEGORACERS2 0x464700
 void cCharBuilder::FUN_00464700()
 {
