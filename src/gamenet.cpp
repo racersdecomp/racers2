@@ -794,7 +794,7 @@ void cNetSession::FUN_00494670(float p_time)
 
 			float absent = *(float*) &player->m_unk0x18;
 			*(float*) &player->m_unk0x18 = p_time + absent;
-			if (!(2.0f < p_time + absent)) {
+			if (p_time + absent <= 2.0f) {
 				continue;
 			}
 
@@ -840,7 +840,8 @@ void cNetSession::FUN_00494670(float p_time)
 				FILL_MEMORY(player, 0, 0x334, fillB);
 				player->m_id = ids[n];
 				player->m_unk0x28 = 0;
-				player->m_unk0x2c = -1;
+				// The original stores -1 into the +0x2c field of slot n, not of the new slot.
+				m_players[n].m_unk0x2c = -1;
 				break;
 			}
 		}

@@ -173,15 +173,14 @@ int cUnk0x53180c::VTable0x18(float p_time)
 				int zMin;
 				int xMax;
 				int zMax;
-				sVec3* pos = ((cUnk0x1f8Obj*) m_unk0x1e8)->FUN_inline_Body()->VTable0x14();
-				if (!terrain->FUN_004c4d30(pos, 6.0f, &xMin, &zMin, &xMax, &zMax)) {
+				if (!terrain->FUN_004c4d30(((cUnk0x1f8Obj*) m_unk0x1e8)->FUN_inline_Body()->VTable0x14(), 6.0f, &xMin, &zMin, &xMax, &zMax)) {
 					driver->VTable0x60();
 				}
 			}
 		}
 		int state = m_unk0xdc;
 		if (state == 2) {
-			if (FUN_inline_At<float>(m_unk0x1f8, 0x2bc) / FUN_inline_At<float>(m_unk0x1f8, 0x2b0) != 0.0f) {
+			if (FUN_inline_At<float>(m_unk0x1f8, 0x2bc) / FUN_inline_At<float>(m_unk0x1f8, 0x2b0) == 0.0f) {
 				FUN_00447990();
 			}
 			if (FUN_0044a4f0(0)->m_flags & 0x10) {
