@@ -139,7 +139,7 @@ def cmd_submit(a):
             e['status'], e['reason'] = 'SUPERSEDED', 'resubmitted at %s' % sha[:7]
             save(e)
     seq = time.time_ns()
-    e = {'id': '%d' % seq, 'seq': seq, 'branch': branch, 'commit': sha, 'time': now(), 'note': note,
+    e = {'id': '%d' % (seq // 1000), 'seq': seq, 'branch': branch, 'commit': sha, 'time': now(), 'note': note,
          'status': 'PENDING', 'reason': '', 'from': os.path.basename(ROOT)}
     save(e)
     pos = len([x for x in es if x['status'] == 'PENDING' and x['branch'] != branch]) + 1

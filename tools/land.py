@@ -147,8 +147,7 @@ def main():
         print('land FAILED, tree reset to %s (nothing kept):' % orig[:7])
         for p in problems:
             print('  - ' + p)
-        print('LAND-RESULT: REGRESSION ' + ' | '.join(problems)[:300].replace('
-', ' '))
+        print('LAND-RESULT: REGRESSION ' + ' | '.join(problems)[:300].replace(chr(10), ' '))
         return 1
     # regenerated stubs
     dirty = git(wt, 'status', '--porcelain', '--untracked-files=no').splitlines()
