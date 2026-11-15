@@ -51,9 +51,6 @@ cUnk0x4e7f10::~cUnk0x4e7f10()
 // Skinning update: when m_unk0x14 is set, clears it, builds a 3x3 matrix (from the quaternion at
 // +0x2c) and a translation (+0x3c) for each bone of the skeleton, then for each skin vertex writes
 // the weighted sum of matrix[bone] * pos + translation[bone] to its output.
-// GLOBAL: LEGORACERS2 0x5309ec
-const float g_unk0x5309ec = 0.00390625f;
-
 // FUNCTION: LEGORACERS2 0x4e8090
 void cUnk0x4e7f10::FUN_004e8090()
 {
@@ -78,7 +75,7 @@ void cUnk0x4e7f10::FUN_004e8090()
 		sMatrix33& r = rots[inf->m_bone];
 		sVec3& t = trans[inf->m_bone];
 		vertex->m_unk0x2e = 0;
-		float w = (float) inf->m_weight * g_unk0x5309ec;
+		float w = (float) inf->m_weight * 0.00390625f;
 		float x = inf->m_y * r.m_m[0][1] + inf->m_z * r.m_m[0][2] + inf->m_x * r.m_m[0][0] + t.m_x;
 		float y = inf->m_x * r.m_m[1][0] + inf->m_y * r.m_m[1][1] + inf->m_z * r.m_m[1][2] + t.m_y;
 		float z = inf->m_x * r.m_m[2][0] + inf->m_y * r.m_m[2][1] + inf->m_z * r.m_m[2][2] + t.m_z;
@@ -96,7 +93,7 @@ void cUnk0x4e7f10::FUN_004e8090()
 				sSkinInfluence* cur = prev + 1;
 				sMatrix33& cr = rots[prev[1].m_bone];
 				sVec3& ct = trans[prev[1].m_bone];
-				w = (float) prev[1].m_weight * g_unk0x5309ec;
+				w = (float) prev[1].m_weight * 0.00390625f;
 				vertex->m_out[0] = (cur->m_x * cr.m_m[0][0] + cur->m_y * cr.m_m[0][1] + cur->m_z * cr.m_m[0][2] + ct.m_x) * w + vertex->m_out[0];
 				vertex->m_out[1] = (cur->m_x * cr.m_m[1][0] + cur->m_y * cr.m_m[1][1] + cur->m_z * cr.m_m[1][2] + ct.m_y) * w + vertex->m_out[1];
 				vertex->m_out[2] = (cur->m_x * cr.m_m[2][0] + cur->m_y * cr.m_m[2][1] + cur->m_z * cr.m_m[2][2] + ct.m_z) * w + vertex->m_out[2];
