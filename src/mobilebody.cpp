@@ -329,14 +329,8 @@ int cMobileBody::FUN_004a67b0()
 	torqueQuat.m_z = torqueQuat.m_z * halfSq;
 	torqueQuat.m_w = torqueQuat.m_w * halfSq;
 
-	m_rot.m_x = torqueQuat.m_x + m_rot.m_x;
-	m_rot.m_y = torqueQuat.m_y + m_rot.m_y;
-	m_rot.m_z = torqueQuat.m_z + m_rot.m_z;
-	m_rot.m_w = torqueQuat.m_w + m_rot.m_w;
-	m_rot.m_x = spinQuat.m_x + m_rot.m_x;
-	m_rot.m_y = spinQuat.m_y + m_rot.m_y;
-	m_rot.m_z = spinQuat.m_z + m_rot.m_z;
-	m_rot.m_w = spinQuat.m_w + m_rot.m_w;
+	m_rot.FUN_inline_Add(torqueQuat);
+	m_rot.FUN_inline_Add(spinQuat);
 	m_rot.FUN_004a5310();
 	m_matrix.FUN_004a4d30(&m_rot);
 	FUN_004a6480();

@@ -681,13 +681,28 @@ class Bisector:
         self.launches += new
         fails = [False] * len(configs)
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, SLOTS)) as ex:
-            futs = {ex.submit(launch, self.syms, t, self.timeout, "bisect"): ci for ci, t in jobs}
+            futs = {ex.submit(launch, self.syms, t, self.timeout, "bisect"): (ci, t) for ci, t in jobs}
             for f in concurrent.futures.as_completed(futs):
                 r = f.result()
                 if r["verdict"] == "error":
                     die("harness error during bisect: " + r["outcome"])
-                if r["verdict"] == "fail" or (self.oracle and r["verdict"] == "pass" and self.oracle(r)):
-                    fails[futs[f]] = True
+                # (rt5) an oracle may answer None = inconclusive (e.g. the trace ends before the frame that
+                # decides, because the machine was busy): relaunch that configuration fresh, twice at most. With a
+                # state oracle a NOT-REACHED run (race not reached in time) goes to the oracle too.
+                def judged(r):
+                    return self.oracle and (r["verdict"] == "pass" or "NOT-REACHED" in r["outcome"])
+                verdict = self.oracle(r) if judged(r) else None
+                for _retry in range(2):
+                    if not (judged(r) and verdict is None):
+                        break
+                    print("  inconclusive run, relaunching it", flush=True)
+                    r = launch(self.syms, futs[f][1], self.timeout, "bisect",
+                               use_cache=False)
+                    verdict = self.oracle(r) if judged(r) else None
+                if judged(r) and verdict is None:
+                    die("bisect: a configuration stays inconclusive after 2 relaunches (machine too busy?)")
+                if (r["verdict"] == "fail" and not judged(r)) or (judged(r) and verdict):
+                    fails[futs[f][0]] = True
                     self.last = r
                 elif self.last is None:
                     self.last = r
@@ -765,9 +780,14 @@ def cmd_bisect(a):
     print(f"culprit functions ({len(culprits)}): " + ", ".join(
         f"{c} {syms.fn[int(c, 16)][5]} ({syms.fn[int(c, 16)][4]})" for c in culprits))
     b.last = None
-    b.test([], culprits)  # reproduce with only the culprits
-    L = describe(syms, b.last, top=0, out=RTDIR / "bisect.summary.txt")
-    print("\n".join(L[:20]))
+    try:
+        b.max += 1  # (rt5) the reproduce launch must not die on a used-up budget once the culprits are known
+        b.test([], culprits)  # reproduce with only the culprits
+    except StopIteration:
+        pass
+    if b.last is not None:
+        L = describe(syms, b.last, top=0, out=RTDIR / "bisect.summary.txt")
+        print("\n".join(L[:20]))
     print(f"launches {b.launches} (+ cached), {SLOTS} in parallel; log: {state}")
     state.write_text("\n".join(b.log) + "\nculprits " + " ".join(culprits) + "\n")
     return 1
@@ -1254,7 +1274,12 @@ def state_oracle(syms, a, bis):
         print(f"first-divergence oracle: the full set diverges at frame {limit}: {_fmt_div(d)}", flush=True)
 
         def dev_first(r):
-            e, _ = rs.diff(tr[0], rs.load(r.get("trace", ""), fields), fields, tol=tol, align="frame")
+            t = rs.load(r.get("trace", ""), fields)
+            if not t or t[-1][0] < limit:
+                # (rt5) the run ended (timeout on a busy machine) before the deciding frame: not an answer
+                print(f"  inconclusive: trace ends at frame {t[-1][0] if t else None} < {limit}", flush=True)
+                return None
+            e, _ = rs.diff(tr[0], t, fields, tol=tol, align="frame")
             if e and (e["kind"] != "value" or e["frame_ref"] <= limit):
                 print("  deviates: " + _fmt_div(e), flush=True)
                 return True
