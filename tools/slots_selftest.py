@@ -1,0 +1,165 @@
+"""Self-test of the slot scheduler (tools/slots.py): `python tools/slots.py selftest` (or tools/slots.sh selftest).
+
+Simulates waiters and holders with fake tickets in a private state directory (LR2_SLOTS_DIR, never the real one) and
+checks the grant rules, including the 2026-11-15 deadlock (an older lower-class waiter vs a newer higher-class
+waiter in one pool, each deferring to the other) and its mirror images across pools and classes, plus the stall
+watchdog. Exit 0 = all passed.
+"""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import time
+
+_seq = [0]
+
+
+def run():
+    tmp = tempfile.mkdtemp(prefix='slots-selftest-')
+    os.environ['LR2_SLOTS_DIR'] = tmp
+    os.environ['LR2_SLOTS_NOLIVE'] = '1'
+    os.environ['LR2_CPU_BUDGET'] = '20'
+    os.environ.pop('LR2_SLOTS_STALL_S', None)
+    import slots
+    fails = []
+    n = [0]
+
+    def check(name, cond):
+        n[0] += 1
+        if not cond:
+            fails.append(name)
+            print('FAIL', name)
+
+    def reset():
+        for sub in os.listdir(tmp):
+            shutil.rmtree(os.path.join(tmp, sub), ignore_errors=True)
+            if os.path.isfile(os.path.join(tmp, sub)):
+                os.remove(os.path.join(tmp, sub))
+
+    def mk(pool, mx, w, cpu, cls, kind='w', label=''):
+        """A fake waiter ('w') or holder ('h') with a live pid (this process) and a fresh heartbeat."""
+        _seq[0] += 1
+        ident = '%d-%s%d' % (os.getpid(), label, _seq[0])
+        me = {'id': ident, 'pid': os.getpid(), 'weight': w, 'cmd': 'fake ' + label, 'cwd': 'x', 'since': time.time() - 500,
+              'seq': 1000 + _seq[0], 'cpu': cpu, 'cls': cls, 'rank': slots.RANKS[cls], 'pool': pool, 'max': mx}
+        dirs = ([slots.pool_dir(pool)] if pool != '-' else []) + ([slots.pool_dir(slots.CPU_POOL)] if cpu else [])
+        for d in dirs:
+            with open(os.path.join(d, '%s-%s.json' % (kind, ident)), 'w') as f:
+                json.dump(me, f)
+        return me, 'w-%s.json' % ident
+
+    def release(paths):
+        for p in paths or []:
+            os.remove(p)
+
+    def take(me, ticket, force=False):
+        p = slots.try_take(None if me['pool'] == '-' else slots.pool_dir(me['pool']), me['max'], me['weight'], me, ticket, force)
+        return p
+
+    def granted(me, ticket):
+        p = take(me, ticket)
+        release(p)
+        return p is not None
+
+    # 1. the deadlock: older build waiter A, newer verify waiter V, same pool, nothing held
+    reset()
+    a, ta = mk('build', 8, 1, 2, 'build', label='A')
+    v, tv = mk('build', 8, 4, 4, 'verify', label='V')
+    check('deadlock: newer verify is granted', granted(v, tv))
+    check('deadlock: older build waits for the verify waiter', not granted(a, ta))
+    # 2. mirror: older verify, newer build
+    reset()
+    v, tv = mk('build', 8, 4, 4, 'verify', label='V')
+    a, ta = mk('build', 8, 1, 2, 'build', label='A')
+    check('mirror: older verify granted', granted(v, tv))
+    check('mirror: newer build waits for the verify waiter', not granted(a, ta))
+    # 3. same class is FIFO
+    reset()
+    a, ta = mk('build', 8, 2, 2, 'build', label='A')
+    b, tb = mk('build', 8, 2, 2, 'build', label='B')
+    check('fifo: newer same-class waits for the older one', not granted(b, tb))
+    check('fifo: older same-class granted', granted(a, ta))
+    # 4. across pools: older build waiter in pool x, newer verify in pool build
+    reset()
+    a, ta = mk('x', 8, 1, 2, 'build', label='A')
+    v, tv = mk('build', 8, 4, 4, 'verify', label='V')
+    check('cross-pool: newer verify granted', granted(v, tv))
+    check('cross-pool: older build waits for a verify waiter that can run', not granted(a, ta))
+    # 5. across pools, mirror
+    reset()
+    v, tv = mk('x', 8, 4, 4, 'verify', label='V')
+    a, ta = mk('build', 8, 1, 2, 'build', label='A')
+    check('cross-pool mirror: older verify granted', granted(v, tv))
+    check('cross-pool mirror: newer build waits', not granted(a, ta))
+    # 6. a higher class that cannot run (its pool is full) does not block a lower one
+    reset()
+    mk('x', 4, 4, 0, 'build', kind='h', label='H')           # pool x full
+    v, tv = mk('x', 4, 2, 2, 'verify', label='V')
+    a, ta = mk('build', 8, 1, 2, 'build', label='A')
+    check('higher class stuck on a full pool does not block others', granted(a, ta))
+    # 7. three classes, oldest is the lowest
+    reset()
+    p, tp = mk('build', 8, 1, 2, 'game', label='P')
+    a, ta = mk('build', 8, 1, 2, 'build', label='A')
+    v, tv = mk('build', 8, 1, 2, 'verify', label='V')
+    check('three classes: verify first', not granted(p, tp) and not granted(a, ta) and granted(v, tv))
+    # 8. capacity
+    reset()
+    mk('build', 8, 8, 4, 'build', kind='h', label='H')
+    a, ta = mk('build', 8, 1, 2, 'build', label='A')
+    check('full pool: nobody is granted', not granted(a, ta))
+    reset()
+    mk('-', 0, 0, 19, 'build', kind='h', label='H')           # budget nearly used up
+    a, ta = mk('build', 8, 1, 2, 'build', label='A')
+    check('budget exhausted: not granted', not granted(a, ta))
+
+    # watchdog
+    def stamp(age):
+        p = os.path.join(tmp, 'last_grant')
+        open(p, 'a').close()
+        os.utime(p, (time.time() - age, time.time() - age))
+    os.environ['LR2_SLOTS_STALL_S'] = '120'
+    reset()
+    a, ta = mk('build', 8, 1, 2, 'build', label='A')
+    v, tv = mk('build', 8, 4, 4, 'verify', label='V')
+    d = slots.pool_dir('build')
+    stamp(5)
+    check('watchdog: quiet while grants are recent', slots.break_stall(d, 8, 4, v, tv, 500) is None)
+    stamp(1000)
+    check('watchdog: quiet before we have waited long enough', slots.break_stall(d, 8, 4, v, tv, 10) is None)
+    check('watchdog: lower class does not jump ahead of the verify waiter', slots.break_stall(d, 8, 1, a, ta, 500) is None)
+    p = slots.break_stall(d, 8, 4, v, tv, 500)
+    check('watchdog: highest-priority waiter is granted after the stall', p is not None)
+    release(p)
+    log = os.path.join(tmp, 'stalls.log')
+    check('watchdog: stalls.log has the loud line', os.path.exists(log) and 'broke a stall' in open(log).read())
+
+    # end to end: acquire() with the normal rules broken (always refuses) is rescued by the watchdog
+    reset()
+    os.environ['LR2_SLOTS_STALL_S'] = '1'
+    orig = slots.try_take
+    slots.try_take = lambda d_, mx, w, me, ticket, force=False: orig(d_, mx, w, me, ticket, True) if force else None
+    stamp(1000)
+    t0 = time.time()
+    h = slots.acquire('build', 8, 1, 2, 'build', timeout=30, quiet=True, cmd='selftest')
+    slots.try_take = orig
+    check('acquire: stalled waiter is rescued by the watchdog', h is not None and time.time() - t0 < 15)
+    if h:
+        h.release()
+
+    # status prints the STALL warning
+    reset()
+    import io
+    a, ta = mk('build', 8, 1, 2, 'build', label='A')
+    buf, old = io.StringIO(), sys.stdout
+    sys.stdout = buf
+    try:
+        slots.cmd_status([])
+    finally:
+        sys.stdout = old
+    check('status: STALL warning for waiters with no holder', 'STALL' in buf.getvalue())
+
+    shutil.rmtree(tmp, ignore_errors=True)
+    print('slots selftest: %d checks, %d failed' % (n[0], len(fails)))
+    return 1 if fails else 0
