@@ -864,28 +864,6 @@ void FUN_004b95e0()
 {
 }
 
-// STUB: LEGORACERS2 0x4bd900
-void cRenderGroupCacheC::VTable0x04()
-{
-}
-
-// STUB: LEGORACERS2 0x4bda20
-void cUnk0x549dfcRenderGroupView::FUN_004bda20(sRenderGroupEntry* p_entry)
-{
-}
-
-// STUB: LEGORACERS2 0x4bdf00
-int cUnk0x549dfcView::FUN_004bdf00(sVec3* p_pos)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4bdf30
-int cUnk0x549dfcView::FUN_004bdf30(float p_dist)
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x4c3db0
 int sFont::FUN_004c3db0(int p_char, sOverlaySpriteDesc* p_quad, float* p_width)
 {

@@ -46,11 +46,6 @@ void cUnk0x54a330::FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec)
 {
 }
 
-// STUB: LEGORACERS2 0x4be5e0
-void cUnk0x549dfcView::FUN_004be5e0(cObject* p_object)
-{
-}
-
 // STUB: LEGORACERS2 0x4d8c90
 void cDisplay::FUN_004d8c90(int p_a, int p_b, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect)
 {
