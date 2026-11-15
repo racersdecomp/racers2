@@ -241,9 +241,136 @@ int cSound3D::SetFrequency(IDirectSoundBuffer* p_buffer, int p_frequency)
 	return result;
 }
 
-// STUB: LEGORACERS2 0x4efee0
+// GLOBAL: LEGORACERS2 0x6e47e8
+static cSoundManager* s_updateManager;
+
+static inline long VolumeToDb(float p_volume)
+{
+	return (long) ((FUN_00503340(p_volume) * 4.0f - 4.0f) * 1000.0f);
+}
+
+// FUNCTION: LEGORACERS2 0x4efee0
 void cSound3D::Update(cSoundInstance* p_sound)
 {
+	IDirectSoundBuffer* buffer = p_sound->m_buffer;
+	if (!buffer) {
+		return;
+	}
+
+	if (!s_updateManager) {
+		s_updateManager = FUN_004af2f0(1);
+	}
+
+	if (!p_sound->m_unk0xc4) {
+		FUN_004f02f0(p_sound);
+	}
+
+	IDirectSound3DBuffer* buf3d = (IDirectSound3DBuffer*) p_sound->m_unk0xc4;
+	cSoundUnk0x34* first;
+
+	if (!(p_sound->m_flags & 0x80)) {
+		if (!buf3d) {
+			return;
+		}
+
+		first = &s_updateManager->m_unk0x249fc[0];
+		if (first && first->m_unk0x00) {
+			sVec3 pos;
+			FUN_004f11e0(first->m_unk0x24, &pos);
+			buf3d->SetPosition(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
+			FUN_004f1240(first->m_unk0x24, &pos);
+			buf3d->SetVelocity(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
+		}
+	}
+	else {
+		if (!buf3d) {
+			return;
+		}
+
+		sVec3 pos;
+		if (!p_sound->m_unk0x48) {
+			pos = p_sound->m_unk0x10;
+		}
+		else if (FUN_004f11c0(p_sound->m_owner)) {
+			FUN_004f11e0(p_sound->m_owner, &pos);
+		}
+		else {
+			pos = p_sound->m_unk0x10;
+		}
+
+		sSoundListener* listener = 0;
+		s_updateManager->FUN_004b0ed0(&pos, &listener);
+
+		if (listener) {
+			sVec3 listenerPos;
+
+			if (!((cSoundUnk0x34*) listener)->m_unk0x08) {
+				buf3d->SetPosition(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
+				FUN_004f11e0(listener->m_object, &listenerPos);
+				pos.m_x = pos.m_x - listenerPos.m_x;
+				pos.m_y = pos.m_y - listenerPos.m_y;
+				pos.m_z = pos.m_z - listenerPos.m_z;
+
+				float ratio = (pos.FUN_004af2b0() - p_sound->m_unk0x88) * 0.02f;
+				if (ratio > 1.0f) {
+					ratio = 1.0f;
+				}
+				else if (ratio < 0.0f) {
+					ratio = 0.0f;
+				}
+
+				p_sound->m_unk0xb4 = (1.0f - ratio) * p_sound->m_unk0xb4;
+			}
+			else {
+				sVec3 mainPos;
+				FUN_004f11e0(s_updateManager->m_unk0x249fc[0].m_unk0x24, &mainPos);
+				FUN_004f11e0(listener->m_object, &listenerPos);
+				pos.m_x = mainPos.m_x + (pos.m_x - listenerPos.m_x);
+				pos.m_y = mainPos.m_y + (pos.m_y - listenerPos.m_y);
+				pos.m_z = mainPos.m_z + (pos.m_z - listenerPos.m_z);
+				buf3d->SetPosition(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
+				pos.m_x = pos.m_x - mainPos.m_x;
+				pos.m_y = pos.m_y - mainPos.m_y;
+				pos.m_z = pos.m_z - mainPos.m_z;
+
+				float range = p_sound->m_unk0x8c + p_sound->m_unk0x88;
+				float ratio = (range - pos.FUN_004af2b0()) / range;
+				if (ratio > 1.0f) {
+					ratio = 1.0f;
+				}
+				else if (ratio < 0.0f) {
+					ratio = 0.0f;
+				}
+
+				p_sound->m_unk0xb4 = ratio * p_sound->m_unk0xb4;
+			}
+
+			if (!p_sound->m_unk0x48) {
+				pos = p_sound->m_pos;
+				buf3d->SetVelocity(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
+			}
+			else if (FUN_004f11c0(p_sound->m_owner)) {
+				cObject* source;
+				if (p_sound->m_flags & 0x40) {
+					source = p_sound->m_owner;
+				}
+				else {
+					first = &s_updateManager->m_unk0x249fc[0];
+					if (!first || !first->m_unk0x00) {
+						goto volume;
+					}
+
+					source = first->m_unk0x24;
+				}
+
+				FUN_004f1240(source, &pos);
+				buf3d->SetVelocity(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
+			}
+		}
+	}
+
+volume:
+	buffer->SetVolume(VolumeToDb(s_updateManager->m_unk0x28 * p_sound->m_unk0xb4 * p_sound->m_pan));
 }
 
 // FUNCTION: LEGORACERS2 0x4f02f0

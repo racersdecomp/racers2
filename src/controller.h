@@ -58,6 +58,10 @@ public:
 	virtual float VTable0x0c(int p_index); // analogue input
 	virtual int VTable0x10();
 	virtual int VTable0x14();              // number of axes
+	virtual void VTable0x18();
+	virtual void VTable0x1c();
+	virtual void VTable0x20();
+	virtual int VTable0x24();              // has force feedback
 };
 
 // The input manager g_unk0x549e80 points at (0x653080), as this unit uses it.
