@@ -114,6 +114,11 @@ public:
 	cCharBuilder();
 	~cCharBuilder();
 
+	void FUN_00463f40(int p_font);
+	int FUN_00464240(float p_time, int p_flag);
+	void FUN_004644d0(int p_player);
+	void FUN_00464d70(float p_time);
+	void FUN_00464ff0();
 	void FUN_00464700();
 	void FUN_004647c0();
 	void FUN_00464840();
@@ -151,7 +156,7 @@ public:
 	char m_unk0x2764[0x2768 - 0x2764]; // 0x2764
 	int m_unk0x2768;                // 0x2768
 	int m_unk0x276c;                // 0x276c
-	char m_unk0x2770[0x2774 - 0x2770]; // 0x2770
+	int m_unk0x2770;                // 0x2770
 	cOverlayText* m_unk0x2774;      // 0x2774
 	cOverlayText* m_unk0x2778;      // 0x2778
 	cOverlayText* m_unk0x277c;      // 0x277c
