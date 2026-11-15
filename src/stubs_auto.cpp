@@ -31,8 +31,6 @@
 #include "effectsmanager.h"
 #include "enginefactoryrefs.h"
 #include "fade.h"
-#include "frontend.h"
-#include "file.h"
 #include "gameflow.h"
 #include "gamemanager.h"
 #include "gamemgr.h"
@@ -856,61 +854,6 @@ long __stdcall CMediaPosition::GetIDsOfNames(const _GUID&, unsigned short**, uns
 long __stdcall CMediaPosition::Invoke(long, const _GUID&, unsigned long, unsigned short, tagDISPPARAMS*, tagVARIANT*, tagEXCEPINFO*, unsigned int*)
 {
 	return 0;
-}
-
-// autostub: ?ResetTextureStages@cDisplay@@QAEXXZ
-// STUB: LEGORACERS2 0x4ae010
-void cDisplay::ResetTextureStages()
-{
-}
-
-// autostub: ?FUN_004ae480@cDisplay@@QAEXPAH@Z
-// STUB: LEGORACERS2 0x4ae480
-void cDisplay::FUN_004ae480(int*)
-{
-}
-
-// autostub: ?FUN_004ae660@cTextureEntrySub@@QAEXH@Z
-// STUB: LEGORACERS2 0x4ae660
-void cTextureEntrySub::FUN_004ae660(int)
-{
-}
-
-// autostub: ?FUN_004aeac0@cDisplay@@QAEHHPAUIDirect3DSurface8@@PAU_D3DLOCKED_RECT@@@Z
-// STUB: LEGORACERS2 0x4aeac0
-int cDisplay::FUN_004aeac0(int, IDirect3DSurface8*, _D3DLOCKED_RECT*)
-// autostub: ?FUN_004a80c0@cModel@@QAEHPAVcFile@@HI@Z
-// STUB: LEGORACERS2 0x4a80c0
-int cModel::FUN_004a80c0(cFile*, int, unsigned int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004aeaf0@cDisplay@@QAEHPAUIDirect3DSurface8@@@Z
-// STUB: LEGORACERS2 0x4aeaf0
-int cDisplay::FUN_004aeaf0(IDirect3DSurface8*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004aebb0@cDisplay@@QAEXXZ
-// cDisplay::FUN_004aebb0: not referenced by our code, but names a call target in the original
-// STUB: LEGORACERS2 0x4aebb0
-void cDisplay::FUN_004aebb0()
-{
-}
-
-// autostub: ?FUN_004aec70@cDisplay@@QAEHXZ
-// STUB: LEGORACERS2 0x4aec70
-int cDisplay::FUN_004aec70()
-{
-	return 0;
-}
-
-// autostub: ?FUN_004a8140@cModel@@QAEXPBDPAVcFile@@HH@Z
-// STUB: LEGORACERS2 0x4a8140
-void cModel::FUN_004a8140(const char*, cFile*, int, int)
-{
 }
 
 // autostub: ?FUN_004aed00@@YAHPAUIDirectInputDevice8A@@JPBD@Z
