@@ -1365,16 +1365,16 @@ sTerrainEdgeFlags g_terrainNoEdges;
 void cTerrain2::FUN_004caeb0()
 {
 	int offset = 0;
-	int level = 0;
+	int count = 0;
 
 	do {
-		int next = level + 1;
+		int next = count + 1;
 		if (m_unk0x1d4 <= next) {
 			break;
 		}
 
 		short height = ((sTerrainMip*) ((char*) m_tiles + 0x90 + offset))->m_height;
-		level = height + ((sTerrainMip*) ((char*) m_tiles + 0x90 + offset))->m_width;
+		int level = height + ((sTerrainMip*) ((char*) m_tiles + 0x90 + offset))->m_width;
 		int size = m_tileCount * level * 2 * 2;
 		cMemManager* mm = cMemManager::GetInstance();
 		char* edges = (char*) mm->Alloc(size, "Terrain Edge Mip Data");
@@ -1432,10 +1432,11 @@ void cTerrain2::FUN_004caeb0()
 			} while (x < m_tilesX);
 		}
 
+		count = next;
 		offset += 0x20;
 	} while (offset < 0x80);
 
-	m_unk0x4ae8 = level;
+	m_unk0x4ae8 = count;
 }
 
 // FUNCTION: LEGORACERS2 0x4cb100

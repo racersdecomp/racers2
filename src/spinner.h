@@ -56,7 +56,7 @@ public:
 	cSpinner(sObjectDesc* p_desc);
 
 	void FUN_004a2f10();         // vtable+0x10
-	void VTable0x18(int p_time); // vtable+0x18; really int (float p_dt), see spinner.cpp
+	int VTable0x18(float p_dt); // vtable+0x18: the per-frame update, returns 1
 
 	void FUN_004d7460();
 

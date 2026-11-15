@@ -26,6 +26,17 @@ inline float FUN_inline_FxNextFloat(cRandomFloat* p_rf)
 	return *(float*) &bits;
 }
 
+// A random value scaled by p_scale, 0 while the generator is disabled.
+inline float FUN_inline_FxRandScaled(float p_scale)
+{
+	cRandom* r = FUN_004b99b0();
+	if (r->m_unk0x48 == 0) {
+		return 0.0f;
+	}
+
+	return r->m_float0.FUN_0043bcb0() * p_scale;
+}
+
 // Own-unit constants.
 // GLOBAL: LEGORACERS2 0x532d48
 const float c_fxTimeScale = 0.001f;
@@ -222,14 +233,142 @@ void cFxBurst::VTable0x08()
 	}
 }
 
-// STUB: LEGORACERS2 0x4718d0
-void cFxBurst::FUN_004718d0(sVec3* p_pos, float p_a, float p_b, int p_tex, int p_d, int p_e, float p_f)
-{
-}
-
-// STUB: LEGORACERS2 0x4716e0
+// FUNCTION: LEGORACERS2 0x4716e0
 void cFxBurst::VTable0x0c(int p_a)
 {
+	unsigned char colours[0x40];
+	float half = m_duration * 0.25f;
+	float phase = m_phase;
+	float a;
+	float b;
+	float scale;
+	float f;
+	if (half > m_time) {
+		a = m_time / half;
+		scale = 1.0f;
+		f = 1.0f - a;
+	}
+	else {
+		float holdEnd = m_duration * 0.65f;
+		if (holdEnd > m_time) {
+			f = 0.0f;
+			a = 1.0f;
+		}
+		else {
+			scale = 0.0f;
+			f = (m_time - holdEnd) / (m_duration * 0.35f);
+			a = 1.0f - f;
+		}
+	}
+
+	b = f * scale;
+	unsigned char* c = colours + 1;
+	for (int i = 16; i != 0; i--) {
+		float s = (float) sin(phase);
+		*(int*) (c - 1) = m_color;
+		float level = ((s * 0.5f + 0.5f) * a + b) * 255.0f;
+		unsigned int v = FUN_inline_FxFloatToInt(level);
+		if ((v & 0x80000000) == 0) {
+			if (v > 0xff) {
+				v = 0xff;
+			}
+		}
+		else {
+			v = 0;
+		}
+
+		c[1] = (unsigned char) (c[1] * v >> 8);
+		c[0] = (unsigned char) (c[0] * v >> 8);
+		c[-1] = (unsigned char) (c[-1] * v >> 8);
+		c[2] = (unsigned char) (c[2] * v >> 8);
+		phase = (g_pi + g_pi) * 0.0625f + phase;
+		c += 4;
+	}
+
+	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x124(5);
+	sUnk0x67a318Node** node = m_nodes;
+	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x144(*(int*) &(*node)->m_unk0x20, (*node)->m_unk0x48, (*node)->m_unk0x38, (*node)->m_unk0x34);
+	unsigned int idx = 0;
+	if (m_count > 0) {
+		do {
+			(*node)->m_unk0x1c = *(unsigned int*) (colours + (idx & 0xf) * 4);
+			((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x148(*node);
+			idx++;
+			node++;
+		} while ((int) idx < m_count);
+	}
+
+	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x124(6);
+}
+
+// FUNCTION: LEGORACERS2 0x4718d0
+void cFxBurst::FUN_004718d0(sVec3* p_pos, float p_a, float p_b, int p_tex, int p_d, int p_e, float p_f)
+{
+	float speed = p_a * 0.2f;
+	p_f = p_f * 0.25f;
+	m_pos = *p_pos;
+	m_color = p_e;
+	m_duration = p_b;
+	((unsigned char*) &m_color)[3] = 0xff;
+	*(int*) &m_time = 0;
+	*(int*) &m_phase = 0;
+	m_phaseStep = g_pi * 4.0f * g_unk0x5790d0;
+	int detail = ((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x4d0;
+	if (detail < 8) {
+		p_d = FUN_inline_FxFloatToInt((1.0f - (float) (8 - detail) * 0.09f) * (float) p_d);
+	}
+
+	if (p_d > 1000) {
+		p_d = 1000;
+	}
+
+	int i = 0;
+	sUnk0x67a318Node** np = m_nodes;
+	if (p_d > 0) {
+		do {
+			*np = g_unk0x67a318.FUN_004bd4f0();
+			if (*np == 0) {
+				break;
+			}
+
+			cRandom* rnd = FUN_004b99b0();
+			float v0 = FUN_004b99b0()->m_float1.FUN_0043bcb0() * speed;
+			float v1 = FUN_004b99b0()->m_float1.FUN_0043bcb0() * speed;
+			float v2 = rnd->m_float1.FUN_0043bcb0() * speed;
+			sUnk0x67a318Node* node = *np;
+			node->m_unk0x38 = p_f;
+			node->m_unk0x3c = p_f;
+			node->m_unk0x34 = 0.05f;
+			node->m_unk0x10 = *(sVec3*) &m_pos;
+			sVec2 a(0.0f, 1.0f);
+			sVec2 b(1.0f, 0.0f);
+			sFxTex tex;
+			tex.m_tex = p_tex;
+			tex.m_u0 = a.m_x;
+			tex.m_v0 = a.m_y;
+			tex.m_u1 = b.m_x;
+			tex.m_v1 = b.m_y;
+			*(sFxTex*) &(*np)->m_unk0x20 = tex;
+			(*np)->m_unk0x48 = 4;
+			cRandomFloat* rf = &FUN_004b99b0()->m_float1;
+			float t1 = (FUN_inline_FxNextFloat(rf) - 1.0f) * (g_pi + g_pi);
+			rf = &FUN_004b99b0()->m_float1;
+			float t2 = (FUN_inline_FxNextFloat(rf) - 1.0f) * (g_pi + g_pi);
+			float s2 = (float) sin(t2);
+			float x = (float) sin(t1) * s2 * p_a;
+			float y = -((float) cos(t2) * p_a);
+			float z = (float) cos(t1) * s2 * p_a;
+			sUnk0x67a318Node* out = *np;
+			np++;
+			out->m_unk0x00.m_x = v1 + x;
+			out->m_unk0x00.m_y = v0 + y;
+			out->m_unk0x00.m_z = v2 + z;
+			i++;
+		} while (i < p_d);
+	}
+
+	m_count = i;
+	VTable0x04();
 }
 
 // FUNCTION: LEGORACERS2 0x471b80
@@ -267,9 +406,102 @@ int cFxTrail::VTable0x04()
 	return 1;
 }
 
-// STUB: LEGORACERS2 0x471c30
+// FUNCTION: LEGORACERS2 0x471c30
 void cFxTrail::VTable0x08()
 {
+	sVec3 points[50];
+	float angleStep = (g_pi + g_pi) * 0.041666668f;
+	float total = m_unk0xa9c + m_unk0xa94;
+	int tex = ((int*) m_unk0xab8)[m_unk0xaac >> 16];
+	float half = m_unk0xa98 * 0.5f;
+	sVec3* pos = (sVec3*) ((char*) this + 0xa88);
+	if (m_unk0xac4 != 0) {
+		*pos = *m_unk0xac4;
+	}
+
+	float angle = 0.0f;
+	sVec3* p = points;
+	for (int n = 25; n != 0; n--) {
+		float s = (float) sin(angle);
+		p[0] = *pos;
+		p[0].m_y = p[0].m_y;
+		float c = (float) cos(angle);
+		float cr = c * m_unk0xa94;
+		p[0].m_x = s * m_unk0xa94 + p[0].m_x;
+		p[0].m_z = cr + p[0].m_z;
+		p[1] = *pos;
+		p[1].m_y = p[1].m_y;
+		float cs = c * total;
+		p[1].m_x = s * total + p[1].m_x;
+		p[1].m_z = cs + p[1].m_z;
+		angle = angleStep + angle;
+		p += 2;
+	}
+
+	float fade;
+	if (m_unk0xa94 < half) {
+		fade = 1.0f;
+	}
+	else {
+		fade = 1.0f - (m_unk0xa94 - half) / half;
+	}
+
+	fade = fade * 255.0f;
+	unsigned char col1[4];
+	unsigned char col2[4];
+	*(unsigned int*) col1 = m_unk0xabc;
+	*(unsigned int*) col2 = m_unk0xac0;
+	unsigned int v = FUN_inline_FxFloatToInt(fade);
+	if ((v & 0x80000000) == 0) {
+		if (v > 0xff) {
+			v = 0xff;
+		}
+	}
+	else {
+		v = 0;
+	}
+
+	col1[2] = (unsigned char) (col1[2] * v >> 8);
+	col1[1] = (unsigned char) (col1[1] * v >> 8);
+	col1[0] = (unsigned char) (col1[0] * v >> 8);
+	col1[3] = (unsigned char) (col1[3] * v >> 8);
+	v = FUN_inline_FxFloatToInt(fade);
+	if ((v & 0x80000000) == 0) {
+		if (v > 0xff) {
+			v = 0xff;
+		}
+	}
+	else {
+		v = 0;
+	}
+
+	col2[2] = (unsigned char) (col2[2] * v >> 8);
+	col2[1] = (unsigned char) (col2[1] * v >> 8);
+	col2[0] = (unsigned char) (col2[0] * v >> 8);
+	col2[3] = (unsigned char) (col2[3] * v >> 8);
+	sFxTrailQuad* quad = (sFxTrailQuad*) ((char*) this + 8);
+	sVec3* q = points;
+	for (int i = 24; i != 0; i--, quad++, q += 2) {
+		quad->m_v[0].m_pos = q[1];
+		quad->m_v[1].m_pos = q[3];
+		quad->m_v[2].m_pos = q[0];
+		quad->m_v[3].m_pos = q[2];
+		quad->m_tex = tex;
+		for (unsigned int j = 0; (int) j < 4; j++) {
+			unsigned char* col = col2;
+			if ((j & 2) == 0) {
+				col = col2;
+			}
+			else {
+				col = col1;
+			}
+
+			quad->m_v[j].m_colour = *(unsigned int*) col;
+		}
+
+		int key = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&quad->m_v[0].m_pos);
+		((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) quad, key);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x471f40
@@ -362,10 +594,96 @@ void cFxHosted::VTable0x14()
 	FUN_00472c80(0);
 }
 
-// STUB: LEGORACERS2 0x4721b0
+// FUNCTION: LEGORACERS2 0x4721b0
 int cFxHosted::VTable0x04()
 {
-	return 0;
+	if (m_host->m_unk0x180 == 0) {
+		if (m_unk0x1dc != 0) {
+			sVec3* pos = m_host->FUN_inline_GetPos();
+			float dx = pos->m_x - m_unk0x1e8.m_x;
+			float dy = pos->m_y - m_unk0x1e8.m_y;
+			float dz = pos->m_z - m_unk0x1e8.m_z;
+			if (0.25f < dx * dx + dy * dy + dz * dz) {
+				FUN_00472900();
+				m_unk0x1e8 = *m_host->FUN_inline_GetPos();
+			}
+		}
+		else {
+			m_unk0x1d0 = g_unk0x579114 + m_unk0x1d0;
+			if (m_unk0x1c8 < m_unk0x1d0) {
+				do {
+					FUN_00472900();
+					m_unk0x1c8 = m_unk0x1cc + m_unk0x1c8;
+				} while (m_unk0x1c8 < m_unk0x1d0);
+			}
+		}
+	}
+
+	float age = m_unk0x1c0 + 1.0f;
+	m_unk0x1c0 = age;
+	if (age >= m_unk0x1c4) {
+		sUnk0x67a318Node** freeNode = m_nodes;
+		for (int k = 110; k != 0; k--, freeNode++) {
+			if (*freeNode != 0) {
+				g_unk0x67a318.FUN_004bd590(*freeNode);
+				*freeNode = 0;
+			}
+		}
+
+		FUN_00472c80(0);
+		return 0;
+	}
+
+	float fadeStart = m_unk0x1c4 - 60.0f;
+	if (fadeStart < age) {
+		*(float*) &m_host->m_unk0x184 = (age - fadeStart) * 0.016666668f;
+	}
+
+	sUnk0x67a318Node** np = m_nodes;
+	for (int n = 110; n != 0; n--, np++) {
+		sUnk0x67a318Node* node = *np;
+		if (node != 0) {
+			node->m_unk0x4c++;
+			if (node->m_unk0x4c >= 0x1e) {
+				g_unk0x67a318.FUN_004bd590(*np);
+				*np = 0;
+			}
+			else {
+				if (m_unk0x1dc == 0) {
+					node->m_unk0x10.m_x = node->m_unk0x00.m_x + node->m_unk0x10.m_x;
+					node->m_unk0x10.m_y = node->m_unk0x00.m_y + node->m_unk0x10.m_y;
+					node->m_unk0x10.m_z = node->m_unk0x00.m_z + node->m_unk0x10.m_z;
+					node->m_unk0x00.m_y = node->m_unk0x00.m_y - 0.001f;
+				}
+				else {
+					node->m_unk0x54 = (*(int*) &node->m_unk0x58[0] + node->m_unk0x54) & m_unk0x1e0;
+				}
+
+				int ramp;
+				int life = node->m_unk0x4c;
+				if (life < 3) {
+					ramp = (life * 0x5500) >> 8;
+				}
+				else if (life < 0xf) {
+					ramp = 0x100;
+				}
+				else {
+					ramp = 0x100 - (((life - 0xf) * 0x1100) >> 8);
+				}
+
+				unsigned int colour = m_unk0x1d4;
+				int level = (*(int*) &node->m_unk0x50 * ramp) >> 8;
+				unsigned char* b = (unsigned char*) &colour;
+				b[2] = (unsigned char) (b[2] * level >> 8);
+				b[1] = (unsigned char) (b[1] * level >> 8);
+				b[0] = (unsigned char) (b[0] * level >> 8);
+				b[3] = (unsigned char) (b[3] * level >> 8);
+				node->m_unk0x1c = colour;
+			}
+		}
+	}
+
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x472490
@@ -429,15 +747,151 @@ void cFxHosted::VTable0x10()
 	}
 }
 
-// STUB: LEGORACERS2 0x4725d0
+// FUNCTION: LEGORACERS2 0x4725d0
 void cFxHosted::FUN_004725d0(sVec3* p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e)
 {
+	float scale = p_d * 0.2f;
+	m_unk0x1d8 = 0;
+	int rate;
+	if (p_b > 0.0f) {
+		p_b = (g_unk0x579114 / p_b) * 65536.0f;
+		rate = FUN_inline_FxFloatToInt(p_b);
+	}
+	else {
+		rate = 0;
+	}
+
+	m_unk0x1dc = rate;
+	m_unk0x1e0 = (p_c << 16) - 1;
+	m_unk0x1e4 = p_tex;
+	m_unk0x1c0 = 0.0f;
+	*(int*) &m_unk0x1c8 = 0;
+	*(int*) &m_unk0x1d0 = 0;
+	if (rate != 0) {
+		m_unk0x1cc = 60.0f;
+		m_unk0x1d4 = 0xffffffff;
+		m_unk0x1c4 = (float) (int) g_unk0x579140 * 20.0f;
+		m_sound->VTable0x34();
+	}
+	else {
+		m_unk0x1cc = 10.0f;
+		m_unk0x1d4 = 0xffff8000;
+		m_unk0x1c4 = (float) (int) g_unk0x579140 * 10.0f;
+	}
+
+	float a = FUN_inline_FxRandScaled(g_pi + g_pi);
+	float b = FUN_inline_FxRandScaled(p_e) + g_pi;
+	float r3 = FUN_inline_FxRandScaled(scale);
+	float r4 = FUN_inline_FxRandScaled(scale);
+	float r5 = FUN_inline_FxRandScaled(scale);
+	float sb = (float) sin(b);
+	cMobileBody* body = m_host;
+	float x = (float) sin(a) * sb * p_d;
+	float y = -((float) cos(b) * p_d);
+	float z = (float) cos(a) * sb * p_d;
+	body->m_unk0xa8.m_x = r5 + x;
+	body->m_unk0xa8.m_y = r4 + y;
+	body->m_unk0xa8.m_z = r3 + z;
+	body->m_unk0xa8 *= body->m_unk0x120;
+	body->FUN_004a64c0();
+	float s6 = FUN_inline_FxRandScaled(10.0f);
+	float s7 = FUN_inline_FxRandScaled(10.0f);
+	float s8 = FUN_inline_FxRandScaled(10.0f);
+	body = m_host;
+	body->m_unk0xb4.m_x = s8;
+	body->m_unk0xb4.m_y = s7;
+	body->m_unk0xb4.m_z = s6;
+	sMatrix33 inverse;
+	inverse.FUN_004a5150(body->m_unk0xd8);
+	body->m_unk0xb4.FUN_004a4e00(inverse);
+	body->FUN_004a64c0();
+	body = m_host;
+	body->SetPos(p_pos);
+	m_host->m_unk0x48->m_unk0x08 = p_model;
+	m_host->cObject::m_unk0x50 = m_host->m_unk0x48->m_unk0x08->m_radius;
+	FUN_00472c80(1);
+	for (int i = 0; i < 110; i++) {
+		m_nodes[i] = 0;
+	}
+
+	m_unk0x1e8 = *p_pos;
+	VTable0x04();
 }
 
-// STUB: LEGORACERS2 0x472900
+// FUNCTION: LEGORACERS2 0x472900
 sUnk0x67a318Node* cFxHosted::FUN_00472900()
 {
-	return 0;
+	int i = 0;
+	sUnk0x67a318Node** slot = m_nodes;
+	do {
+		if (*slot == 0) {
+			break;
+		}
+
+		i++;
+		slot++;
+	} while (i < 110);
+
+	if (i == 110) {
+		return 0;
+	}
+
+	sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
+	if (node == 0) {
+		return 0;
+	}
+
+	m_nodes[i] = node;
+	float x;
+	float y;
+	float z;
+	float size;
+	if (m_unk0x1dc != 0) {
+		cRandom* first = FUN_004b99b0();
+		float r1 = FUN_004b99b0()->m_float1.FUN_0043bcb0() * 0.8f - 0.4f;
+		float r2 = FUN_004b99b0()->m_float1.FUN_0043bcb0() * 0.8f - 0.4f;
+		float r3 = first->m_float1.FUN_0043bcb0() * 0.8f - 0.4f;
+		x = r2;
+		y = r1;
+		z = r3;
+		size = 1.0f;
+	}
+	else {
+		cRandom* first = FUN_004b99b0();
+		float r1 = FUN_004b99b0()->m_float1.FUN_0043bcb0() * 0.6f - 0.3f;
+		float r2 = FUN_004b99b0()->m_float1.FUN_0043bcb0() * 0.6f - 0.3f;
+		float r3 = first->m_float1.FUN_0043bcb0() * 0.6f - 0.3f;
+		x = r2;
+		y = r1;
+		z = r3;
+		size = 0.25f;
+	}
+
+	node->m_unk0x38 = size;
+	node->m_unk0x3c = size;
+	sVec3* pos = m_host->FUN_inline_GetPos();
+	x = x + pos->m_x;
+	y = y + pos->m_y;
+	z = z + pos->m_z;
+	sColor clear(0, 0, 0, 0);
+	node->m_unk0x10.m_x = x;
+	node->m_unk0x1c = *(unsigned int*) &clear;
+	node->m_unk0x10.m_y = y;
+	node->m_unk0x34 = 0.5f;
+	node->m_unk0x48 = 4;
+	node->m_unk0x10.m_z = z;
+	cRandomFloat* rf = &FUN_004b99b0()->m_float1;
+	float vy = -((FUN_inline_FxNextFloat(rf) - 1.0f) * 0.03f);
+	node->m_unk0x00.m_x = 0.0f;
+	node->m_unk0x4c = 0;
+	node->m_unk0x00.m_y = vy;
+	node->m_unk0x00.m_z = 0.0f;
+	rf = &FUN_004b99b0()->m_float1;
+	*(int*) &node->m_unk0x50 = FUN_inline_FxFloatToInt((FUN_inline_FxNextFloat(rf) - 1.0f) * 127.0f + 128.0f);
+	node->m_unk0x54 = 0;
+	*(int*) &node->m_unk0x58[0] = m_unk0x1dc;
+	FUN_00472b70(node);
+	return node;
 }
 
 // FUNCTION: LEGORACERS2 0x472b70

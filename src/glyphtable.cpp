@@ -159,9 +159,9 @@ void cUnk0x679b74::FUN_00433680()
 
 	tex.m_texture = 0;
 	tex.m_u0 = 0.0f;
-	tex.m_v0 = 0.0f;
+	tex.m_v0 = 1.0f;
 	tex.m_u1 = 1.0f;
-	tex.m_v1 = 1.0f;
+	tex.m_v1 = 0.0f;
 	for (i = 0; i < g_unk0x53fe08; i++) {
 		tex.m_texture = g_renderer->FUN_004c0b70(g_unk0x53fcf0[i].m_file, 0, -1, 1, 1);
 		FUN_004c4ed0(i, &tex);

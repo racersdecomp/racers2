@@ -22,5 +22,5 @@ extern const float g_unk0x53fa10 = 0.5f;
 // _atof
 
 // GLOBAL: LEGORACERS2 0x53ee68
-const int g_unk0x53ee68[25] = {0};
+const int g_unk0x53ee68[25] = {2, 3, 3, 3, 0, 2, 3, 3, 3, 2, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 3, 4, 3};
 

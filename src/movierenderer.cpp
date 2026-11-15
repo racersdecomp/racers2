@@ -22,6 +22,8 @@
 
 #include <d3d8.h>
 
+#include "display.h"
+
 // GUIDs from strmiids.lib referenced by this unit:
 // GLOBAL: LEGORACERS2 0x534c88
 // FORMAT_VideoInfo
@@ -73,8 +75,6 @@ int __stdcall FUN_0049a1e0(IMediaEvent* p_events)
 		__asm p_label##_done:                                                                      \
 	}
 
-// The Direct3D device (0x58b8f0).
-extern IDirect3DDevice8* g_unk0x58b8f0;
 
 // The part of the derived renderer that 0x49a210 touches (a view: the real class derives from
 // CBaseVideoRenderer).
@@ -123,7 +123,7 @@ void cMovieRendererView::FUN_0049a210()
 				if ((*tex)->UnlockRect(0) != 0) {
 					return;
 				}
-				g_unk0x58b8f0->UpdateTexture(*tex, tex[8]);
+				g_display.m_device->UpdateTexture(*tex, tex[8]);
 				index++;
 				tex++;
 			} while (index < m_numTextures);

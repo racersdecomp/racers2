@@ -54,7 +54,6 @@
 #include "objectlist.h"
 #include "overlay.h"
 #include "pickup.h"
-#include "pickupmanager.h"
 #include "profile.h"
 #include "racemanager.h"
 #include "sclist32.h"
@@ -431,16 +430,6 @@ int g_unk0x572f94;
 // GLOBAL: LEGORACERS2 0x5780e0
 sGeneralMobileDesc g_unk0x5780e0;
 
-// autostub: ?g_unk0x58b8f0@@3PAUIDirect3DDevice8@@A
-// Direct3D device (screenshot.cpp); inside the display object at 0x58b140. Provisional.
-// GLOBAL: LEGORACERS2 0x58b8f0
-IDirect3DDevice8* g_unk0x58b8f0;
-
-// autostub: ?g_unk0x653010@@3HA
-// D3D buffer code (d3dbuffer.cpp): nonzero while the device is lost? Provisional.
-// GLOBAL: LEGORACERS2 0x653010
-int g_unk0x653010;
-
 // autostub: ?g_unk0x653080@@3VcInputManager@@A
 // GLOBAL: LEGORACERS2 0x653080
 cInputManager g_unk0x653080;
@@ -496,6 +485,9 @@ cUnk0x4d7eb0* g_unk0x6ff040;
 // autostub: ?g_unk0x6ff400@@3PAGA
 // GLOBAL: LEGORACERS2 0x6ff400
 wchar_t g_unk0x6ff400[0x40];
+
+// autostub: ?g_unk0x5740a8@@3UsGeneralMobileDesc@@A
+sGeneralMobileDesc g_unk0x5740a8;
 
 // ---- Functions ----
 
@@ -952,50 +944,6 @@ void cLegoCarBody::FUN_004c80d0()
 {
 }
 
-// autostub: ?FUN_004d8c90@cDisplay@@QAEXHHPAUsTextureEntry@@PAU_D3DLOCKED_RECT@@@Z
-// STUB: LEGORACERS2 0x4d8c90
-void cDisplay::FUN_004d8c90(int, int, sTextureEntry*, _D3DLOCKED_RECT*)
-{
-}
-
-// autostub: ?FUN_004d92a0@cDisplay@@QAEHPAVcTexture@@PAUsTextureSource@@H@Z
-// STUB: LEGORACERS2 0x4d92a0
-int cDisplay::FUN_004d92a0(cTexture*, sTextureSource*, int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004d9b70@cDisplay@@QAEXPAUsTextureSource@@@Z
-// STUB: LEGORACERS2 0x4d9b70
-void cDisplay::FUN_004d9b70(sTextureSource*)
-{
-}
-
-// autostub: ?FUN_004da020@cTexture@@QAEXXZ
-// STUB: LEGORACERS2 0x4da020
-void cTexture::FUN_004da020()
-{
-}
-
-// autostub: ?FUN_004da240@cDisplay@@QAEHHHH@Z
-// STUB: LEGORACERS2 0x4da240
-int cDisplay::FUN_004da240(int, int, int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004dbbe0@cDisplay@@QAEXXZ
-// STUB: LEGORACERS2 0x4dbbe0
-void cDisplay::FUN_004dbbe0()
-{
-}
-
-// autostub: ?FUN_004dd240@cUnk0x245e8@@QAEXH@Z
-// STUB: LEGORACERS2 0x4dd240
-void cUnk0x245e8::FUN_004dd240(int)
-{
-}
-
 // autostub: ?FUN_004f6310@@YAHXZ
 // STUB: LEGORACERS2 0x4f6310
 int FUN_004f6310()
@@ -1115,6 +1063,12 @@ void cControllerRecord::FUN_00479030()
 {
 }
 
+// autostub: ?FUN_004fb880@cDisplay@@QAEHPAUsOverlaySpriteDesc@@@Z - 0x4fb880 is annotated at src/spriteclip.cpp:7
+int cDisplay::FUN_004fb880(sOverlaySpriteDesc*)
+{
+	return 0;
+}
+
 // autostub: ?VTable0x014@cDisplay@@UAEXXZ
 void cDisplay::VTable0x014()
 {
@@ -1125,18 +1079,8 @@ void cDisplay::VTable0x018()
 {
 }
 
-// autostub: ?VTable0x020@cDisplay@@UAEXH@Z
-void cDisplay::VTable0x020(int)
-{
-}
-
 // autostub: ?VTable0x03c@cDisplay@@UAEXPBUsVec3@@MHPBH@Z
 void cDisplay::VTable0x03c(const sVec3*, float, int, const int*)
-{
-}
-
-// autostub: ?VTable0x04c@cDisplay@@UAEXXZ
-void cDisplay::VTable0x04c()
 {
 }
 
@@ -1152,11 +1096,6 @@ void cDisplay::VTable0x054()
 
 // autostub: ?VTable0x058@cDisplay@@UAEXXZ
 void cDisplay::VTable0x058()
-{
-}
-
-// autostub: ?VTable0x05c@cDisplay@@UAEXPBMPAM@Z
-void cDisplay::VTable0x05c(const float*, float*)
 {
 }
 
@@ -1185,58 +1124,8 @@ void cDisplay::VTable0x080(sModelMesh*)
 {
 }
 
-// autostub: ?VTable0x084@cDisplay@@UAEXPAUsVertexBufferInfo@@@Z
-void cDisplay::VTable0x084(sVertexBufferInfo*)
-{
-}
-
-// autostub: ?VTable0x0c0@cDisplay@@UAEXUsColour4@@@Z
-void cDisplay::VTable0x0c0(sColour4)
-{
-}
-
-// autostub: ?VTable0x0c8@cDisplay@@UAEXH@Z
-void cDisplay::VTable0x0c8(int)
-{
-}
-
-// autostub: ?VTable0x0d8@cDisplay@@UAEXXZ
-void cDisplay::VTable0x0d8()
-{
-}
-
-// autostub: ?VTable0x0dc@cDisplay@@UAEXXZ
-void cDisplay::VTable0x0dc()
-{
-}
-
-// autostub: ?VTable0x0f4@cDisplay@@UAEXPAX0@Z
-void cDisplay::VTable0x0f4(void*, void*)
-{
-}
-
 // autostub: ?VTable0x118@cDisplay@@UAEXXZ
 void cDisplay::VTable0x118()
-{
-}
-
-// autostub: ?VTable0x124@cDisplay@@UAEXH@Z
-void cDisplay::VTable0x124(int)
-{
-}
-
-// autostub: ?VTable0x140@cDisplay@@UAEXXZ
-void cDisplay::VTable0x140()
-{
-}
-
-// autostub: ?VTable0x148@cDisplay@@UAEXPAUsRenderItem@@@Z
-void cDisplay::VTable0x148(sRenderItem*)
-{
-}
-
-// autostub: ?VTable0x154@cDisplay@@UAEXXZ
-void cDisplay::VTable0x154()
 {
 }
 
@@ -1247,12 +1136,6 @@ void cDisplay::VTable0x160()
 
 // autostub: ?VTable0x164@cDisplay@@UAEHHHH@Z
 int cDisplay::VTable0x164(int, int, int)
-{
-	return 0;
-}
-
-// autostub: ?VTable0x18c@cDisplay@@UAEHXZ
-int cDisplay::VTable0x18c()
 {
 	return 0;
 }
@@ -1373,27 +1256,6 @@ float cPickup::VTable0x54()
 	return 0;
 }
 
-// autostub: ?VTable0x00@cPickupFxA@@UAEXXZ - not annotated (tools/stub_addresses.txt)
-// w/g49: the pickup effect slots that are not decompiled yet (unannotated placeholders; the vtables 0x5341b8 / 0x5341a4 are annotated in pickupmanager.h).
-void cPickupFxA::VTable0x00()
-{
-}
-
-// autostub: ?VTable0x0c@cPickupFxA@@UAEXPAVcObject@@@Z
-void cPickupFxA::VTable0x0c(cObject*)
-{
-}
-
-// autostub: ?VTable0x00@cPickupFxB@@UAEXXZ
-void cPickupFxB::VTable0x00()
-{
-}
-
-// autostub: ?VTable0x0c@cPickupFxB@@UAEXPAVcObject@@@Z
-void cPickupFxB::VTable0x0c(cObject*)
-{
-}
-
 // autostub: ?VTable0x00@cTexture@@UAEXXZ
 void cTexture::VTable0x00()
 {
@@ -1487,6 +1349,11 @@ sIceVecPair::sIceVecPair()
 // autostub: ??0sNetRec@@QAE@XZ - not annotated (tools/stub_addresses.txt)
 // 0x409190 (the shared empty constructor) is annotated as sVec2::sVec2.
 sNetRec::sNetRec()
+{
+}
+
+// autostub: ??0sPrimVertex@@QAE@XZ
+sPrimVertex::sPrimVertex()
 {
 }
 
