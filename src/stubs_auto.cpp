@@ -47,6 +47,7 @@
 #include "inputtail.h"
 #include "joystick.h"
 #include "legocar.h"
+#include "legowheel.h"
 #include "localisation.h"
 #include "maths.h"
 #include "menuitems.h"
@@ -509,6 +510,9 @@ cUnk0x4d7eb0* g_unk0x6ff040;
 // GLOBAL: LEGORACERS2 0x6ff400
 wchar_t g_unk0x6ff400[0x40];
 
+// autostub: ?g_unk0x542ef4@@3MB
+extern const float g_unk0x542ef4 = 0;
+
 // ---- Functions ----
 
 // autostub: ?FUN_004037b0@cCarBuilderBrick@@QAEXHHPAVcModel@@@Z
@@ -789,12 +793,6 @@ sQuat* cLegoShellBrick::FUN_00440070()
 float cUnk0x4403a0::FUN_004403a0()
 {
 	return 0;
-}
-
-// autostub: ?FUN_004403f0@cUnk0x5430f8@@QAEXPBUsMiniFigColour@@M@Z
-// STUB: LEGORACERS2 0x4403f0
-void cUnk0x5430f8::FUN_004403f0(const sMiniFigColour*, float)
-{
 }
 
 // autostub: ?FUN_0044d870@cUnk0x554494@@QAEPBUsFileName@@HH@Z
@@ -1600,9 +1598,19 @@ void cPickupFxB::VTable0x0c(cObject*)
 {
 }
 
+// autostub: ?FUN_004403f0@cUnk0x5430f8@@QAEXPBUsMiniFigColour@@M@Z - 0x4403f0 is claimed by 2 stubs
+void cUnk0x5430f8::FUN_004403f0(const sMiniFigColour*, float)
+{
+}
+
 // autostub: ??1cUnk0x67a090@@QAE@XZ - not annotated (tools/stub_addresses.txt)
 // The 0x479030 copy (empty, shared): not annotated twice.
 cUnk0x67a090::~cUnk0x67a090()
+{
+}
+
+// autostub: ?FUN_004403f0@cWheelSparkView@@QAEXPBUsVec3@@MUsWheelSparkColour@@@Z - 0x4403f0 is claimed by 2 stubs
+void cWheelSparkView::FUN_004403f0(const sVec3*, float, sWheelSparkColour)
 {
 }
 

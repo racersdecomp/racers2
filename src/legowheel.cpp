@@ -60,6 +60,7 @@ struct sWheelContact {
 cLegoWheel::cLegoWheel(sObjectDesc* p_desc)
 	: cWheel((sWheelDesc*) p_desc), m_unk0x2ac(0), m_unk0x2b0(0.3f, 0.8f, 8.0f, 15.0f)
 {
+	new (m_link) cLegoWheelLink();
 }
 
 // FUNCTION: LEGORACERS2 0x44b350
@@ -84,7 +85,8 @@ int cLegoWheel::VTable0x20()
 	sWheelSurface* surface = (sWheelSurface*) ((char*) params + 0xe4);
 
 	if (car->m_unk0x1b0 > 0.0f) {
-		FUN_inline_Body().VTable0x4c();
+		cMobileBody& selfBody = *this;
+		selfBody.VTable0x4c();
 	}
 	if (m_unk0x2ac > 0) {
 		m_unk0x2ac--;
@@ -102,7 +104,8 @@ int cLegoWheel::VTable0x20()
 	sMatrix33* bodyMatrix = body->GetMatrix();
 	sVec3 axis = m_unk0x204;
 	axis.FUN_004a4e00(*bodyMatrix);
-	sVec3 carPos = *((cMobileBody*) car)->GetPos();
+	cMobileBody& carBody = *car;
+	sVec3 carPos = *carBody.GetPos();
 	cUnk0x531adc* link = FUN_inline_Link();
 	unsigned int other = link->m_ends[0].m_body == (cUnk0x54RigidView*) body;
 	sUnk0x4cdd70* ground = &link->m_ends[other];
@@ -263,9 +266,11 @@ int cLegoWheel::VTable0x20()
 		unsigned int fast = 0;
 		int moving = FUN_inline_At<float>(params, 0x194) != 0.0f;
 		int go = 1;
+		sVec3* driverVel = &((cMobileBody*) FUN_inline_At<cObject*>(params, 0x1e8))->m_unk0xc0;
 		if (FUN_inline_At<float>(car, 0x218) == 0.0f
-			|| (float) sqrt(((cMobileBody*) FUN_inline_At<cObject*>(params, 0x1e8))->m_unk0xc0.FUN_00431ef0(
-				((cMobileBody*) FUN_inline_At<cObject*>(params, 0x1e8))->m_unk0xc0)) * g_unk0x531a28 <= 50.0f) {
+			|| (float) sqrt(driverVel->m_z * driverVel->m_z + driverVel->m_y * driverVel->m_y + driverVel->m_x * driverVel->m_x)
+					* g_unk0x531a28
+				<= 50.0f) {
 			if (!moving) {
 				go = 0;
 			}

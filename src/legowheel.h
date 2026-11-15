@@ -93,6 +93,13 @@ public:
 	void FUN_004403f0(const sVec3* p_pos, float p_strength, sWheelSparkColour p_colour);
 };
 
+// The 0x18c constraint part's vtable in a cLegoWheel (slot 0 = the thunk 0x44ca40 to the wheel's destructor).
+// VTABLE: LEGORACERS2 0x531a34
+class cLegoWheelLink {
+public:
+	virtual ~cLegoWheelLink() {}
+};
+
 // SIZE 0x2c8
 // VTABLE: LEGORACERS2 0x531a88 cObject
 // VTABLE: LEGORACERS2 0x531a38 cMobileBody
