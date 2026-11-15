@@ -1,5 +1,5 @@
 // lr2hook.dll runtime: applies the patch table produced by tools/hook_gen.py.
-// Design notes: the comments below, launcher.cpp and tools/hook_gen.py.
+// Design notes: the comments below, launcher.cpp, tools/hook_gen.py and notes/hook_harness.md.
 //
 // Order of events (HookEntry is the linker /ENTRY):
 //   1. The launcher starts the game suspended and makes its main thread call LoadLibraryA(lr2hook.dll)
@@ -8,14 +8,30 @@
 //      our TLS, and our C++ static initialisers. Nothing is patched yet, so those initialisers only
 //      touch the DLL's own copies of globals (which become dead once redirected).
 //   3. Patch: global/vtable references are rewritten, CRT/stub/library/denied bodies in the DLL get
-//      `jmp original`, enabled game functions get `jmp ours`.
+//      `jmp original`, enabled game functions get `jmp trampoline` (the trampoline counts the call
+//      in shared memory and jumps to ours).
 //   From step 3 on this file must not call the C runtime: its functions are now jumps into the
 //   game's CRT, which is not initialised until the game's entry point runs. Only Win32 is used.
 //   4. PROCESS_DETACH does not run the DLL's CRT shutdown (its free() is the game's by then).
+//
+// Runtime instrumentation (read by lr2launch through the shared mapping, see rtshared.h):
+//   - hit counters per hooked function (calls entering through the original address);
+//   - a vectored exception handler recording every error-class exception (EIP, registers, stack
+//     words pointing into code), and a top-level filter that marks the fatal one and terminates the
+//     process with the exception code (no WER dialog, no game crash handler);
+//   - MessageBoxA (game and DLL imports) is answered automatically and logged, so a fatal error
+//     never blocks a timed run;
+//   - the game's debug-file writer 0x4ab310 (used by both Fatal and the debug printf) is replaced by
+//     a tap that logs the message (the DBUG file is not written).
 
 #include <windows.h>
+#include <stdlib.h>
+
+#include "rtshared.h"
 
 extern "C" BOOL WINAPI _DllMainCRTStartup(HANDLE p_inst, DWORD p_reason, LPVOID p_reserved);
+typedef void(__cdecl* PVFV)(void);
+extern "C" PVFV __xc_a[], __xc_z[]; // the CRT's C++ initialiser table (crt0init)
 
 extern "C" BOOL WINAPI DllMain(HINSTANCE, DWORD, LPVOID)
 {
@@ -26,6 +42,9 @@ namespace {
 
 HANDLE g_log = INVALID_HANDLE_VALUE;
 char* g_base = 0;
+sRtShared* g_rt = 0;
+DWORD g_gameTextLo, g_gameTextHi, g_dllTextLo, g_dllTextHi;
+CRITICAL_SECTION g_logLock;
 
 void Log(const char* p_fmt, ...)
 {
@@ -39,9 +58,11 @@ void Log(const char* p_fmt, ...)
 	buf[n++] = '\r';
 	buf[n++] = '\n';
 	DWORD w;
-	if (g_log != INVALID_HANDLE_VALUE)
+	if (g_log != INVALID_HANDLE_VALUE) {
+		EnterCriticalSection(&g_logLock);
 		WriteFile(g_log, buf, n, &w, 0);
-	OutputDebugStringA(buf);
+		LeaveCriticalSection(&g_logLock);
+	}
 }
 
 // --- small string helpers (no CRT) ---
@@ -179,33 +200,550 @@ bool WriteBytes(void* p_at, const void* p_src, int p_len)
 	return true;
 }
 
+void PutJmp(BYTE* p_at, DWORD p_from, DWORD p_to)
+{
+	DWORD rel = p_to - (p_from + 5);
+	p_at[0] = 0xe9;
+	p_at[1] = (BYTE) rel;
+	p_at[2] = (BYTE) (rel >> 8);
+	p_at[3] = (BYTE) (rel >> 16);
+	p_at[4] = (BYTE) (rel >> 24);
+}
+
 bool WriteJmp(DWORD p_from, DWORD p_to)
 {
 	BYTE j[5];
-	DWORD rel = p_to - (p_from + 5);
-	j[0] = 0xe9;
-	j[1] = (BYTE) rel;
-	j[2] = (BYTE) (rel >> 8);
-	j[3] = (BYTE) (rel >> 16);
-	j[4] = (BYTE) (rel >> 24);
+	PutJmp(j, p_from, p_to);
 	return WriteBytes((void*) p_from, j, 5);
 }
+
+// Counting trampolines: 32 bytes each. Flags are not live at a function entry under any of the
+// calling conventions used, so the inc is safe.
+//   MakeTrampoline:     inc dword [hits]; jmp ours            (the game's entry jumps here)
+//   MakeCopyTrampoline: inc dword [hits]; <our first N bytes>; jmp ours+N
+//                       (our own entry jumps here, so our code's direct calls are counted too;
+//                       N comes from the table: whole, position-independent instructions)
+#define TRAMP_SIZE 32
+BYTE* g_tramp = 0;
+
+DWORD MakeCopyTrampoline(int p_slot, DWORD p_ours, DWORD p_len)
+{
+	BYTE* t = g_tramp + p_slot * TRAMP_SIZE;
+	DWORD hits = (DWORD) &g_rt->hooks[p_slot].hits;
+	t[0] = 0xff;
+	t[1] = 0x05;
+	*(DWORD*) (t + 2) = hits;
+	for (DWORD i = 0; i < p_len; i++)
+		t[6 + i] = ((BYTE*) p_ours)[i];
+	PutJmp(t + 6 + p_len, (DWORD) (t + 6 + p_len), p_ours + p_len);
+	return (DWORD) t;
+}
+
+DWORD MakeTrampoline(int p_slot, DWORD p_ours)
+{
+	BYTE* t = g_tramp + p_slot * TRAMP_SIZE;
+	DWORD hits = (DWORD) &g_rt->hooks[p_slot].hits;
+	t[0] = 0xff;
+	t[1] = 0x05;
+	*(DWORD*) (t + 2) = hits;
+	PutJmp(t + 6, (DWORD) (t + 6), p_ours);
+	return (DWORD) t;
+}
+
+// --- shared state ---
+void CreateShared()
+{
+	char name[64];
+	wsprintfA(name, "Local\\lr2hook_%lu", GetCurrentProcessId());
+	HANDLE h = CreateFileMappingA(INVALID_HANDLE_VALUE, 0, PAGE_READWRITE, 0, sizeof(sRtShared), name);
+	if (h)
+		g_rt = (sRtShared*) MapViewOfFile(h, FILE_MAP_ALL_ACCESS, 0, 0, sizeof(sRtShared));
+	if (!g_rt) // still count, just not visible to the launcher
+		g_rt = (sRtShared*) VirtualAlloc(0, sizeof(sRtShared), MEM_COMMIT, PAGE_READWRITE);
+	g_rt->magic = RT_MAGIC;
+	g_rt->dllBase = (DWORD) g_base;
+	g_rt->stage = 1;
+}
+
+void TextRange(char* p_image, DWORD* p_lo, DWORD* p_hi)
+{
+	IMAGE_NT_HEADERS* nt = (IMAGE_NT_HEADERS*) (p_image + ((IMAGE_DOS_HEADER*) p_image)->e_lfanew);
+	IMAGE_SECTION_HEADER* s = IMAGE_FIRST_SECTION(nt);
+	*p_lo = *p_hi = 0;
+	for (int i = 0; i < nt->FileHeader.NumberOfSections; i++, s++) {
+		if (s->Characteristics & IMAGE_SCN_MEM_EXECUTE) {
+			DWORD lo = (DWORD) p_image + s->VirtualAddress, hi = lo + s->Misc.VirtualSize;
+			if (!*p_lo || lo < *p_lo) *p_lo = lo;
+			if (hi > *p_hi) *p_hi = hi;
+		}
+	}
+}
+
+// --- exceptions ---
+bool IsErrorCode(DWORD p_code)
+{
+	if (p_code == 0xe06d7363) // C++ throw
+		return false;
+	return (p_code & 0xf0000000) == 0xc0000000 || p_code == EXCEPTION_BREAKPOINT;
+}
+
+bool InCode(DWORD p_v)
+{
+	return (p_v >= g_gameTextLo && p_v < g_gameTextHi) || (p_v >= g_dllTextLo && p_v < g_dllTextHi);
+}
+
+DWORD StackBase()
+{
+	DWORD v;
+	__asm {
+		mov eax, fs:[4]
+		mov v, eax
+	}
+	return v;
+}
+
+sRtCrash* Record(EXCEPTION_POINTERS* p_ep)
+{
+	DWORD n = InterlockedIncrement((LONG*) &g_rt->nCrash) - 1;
+	sRtCrash* c = &g_rt->crash[n < RT_MAX_CRASH ? n : RT_MAX_CRASH - 1];
+	EXCEPTION_RECORD* er = p_ep->ExceptionRecord;
+	CONTEXT* cx = p_ep->ContextRecord;
+	c->code = er->ExceptionCode;
+	c->eip = cx->Eip;
+	c->info0 = er->NumberParameters > 0 ? (DWORD) er->ExceptionInformation[0] : 0;
+	c->info1 = er->NumberParameters > 1 ? (DWORD) er->ExceptionInformation[1] : 0;
+	c->eax = cx->Eax; c->ebx = cx->Ebx; c->ecx = cx->Ecx; c->edx = cx->Edx;
+	c->esi = cx->Esi; c->edi = cx->Edi; c->ebp = cx->Ebp; c->esp = cx->Esp; c->eflags = cx->EFlags;
+	c->thread = GetCurrentThreadId();
+	c->unhandled = 0;
+	c->nstack = 0;
+	if (c->code != EXCEPTION_STACK_OVERFLOW) {
+		DWORD* p = (DWORD*) cx->Esp;
+		DWORD* end = (DWORD*) StackBase();
+		for (int i = 0; p < end && i < 4096 && c->nstack < RT_STACK; p++, i++) {
+			if (InCode(*p))
+				c->stack[c->nstack++] = *p;
+		}
+	}
+	Log("EXC   %08x at eip %08x info %x %08x thread %lu (exception #%lu)", c->code, c->eip, c->info0, c->info1,
+		c->thread, n + 1);
+	return c;
+}
+
+LONG CALLBACK Veh(EXCEPTION_POINTERS* p_ep)
+{
+	if (g_rt && IsErrorCode(p_ep->ExceptionRecord->ExceptionCode))
+		Record(p_ep);
+	return EXCEPTION_CONTINUE_SEARCH;
+}
+
+LONG WINAPI TopFilter(EXCEPTION_POINTERS* p_ep)
+{
+	if (g_rt) {
+		sRtCrash* c = 0;
+		DWORD n = g_rt->nCrash;
+		if (n) {
+			c = &g_rt->crash[n <= RT_MAX_CRASH ? n - 1 : RT_MAX_CRASH - 1];
+			if (c->code != p_ep->ExceptionRecord->ExceptionCode || c->eip != p_ep->ContextRecord->Eip)
+				c = 0;
+		}
+		if (!c)
+			c = Record(p_ep);
+		c->unhandled = 1;
+	}
+	Log("CRASH unhandled %08x at eip %08x: terminating", p_ep->ExceptionRecord->ExceptionCode,
+		p_ep->ContextRecord->Eip);
+	if (g_log != INVALID_HANDLE_VALUE)
+		FlushFileBuffers(g_log);
+	TerminateProcess(GetCurrentProcess(), p_ep->ExceptionRecord->ExceptionCode);
+	return EXCEPTION_EXECUTE_HANDLER;
+}
+
+// --- import taps ---
+LPTOP_LEVEL_EXCEPTION_FILTER WINAPI TapSetUnhandledExceptionFilter(LPTOP_LEVEL_EXCEPTION_FILTER p_filter)
+{
+	Log("TAP   SetUnhandledExceptionFilter(%08x) ignored (lr2hook keeps its own)", (DWORD) p_filter);
+	return 0;
+}
+
+int WINAPI TapMessageBoxA(HWND, LPCSTR p_text, LPCSTR p_caption, UINT p_type)
+{
+	int r;
+	bool def2 = (p_type & 0xf00) == MB_DEFBUTTON2;
+	switch (p_type & 0xf) {
+	case MB_OKCANCEL: r = def2 ? IDCANCEL : IDOK; break;
+	case MB_ABORTRETRYIGNORE: r = IDABORT; break;
+	case MB_YESNOCANCEL: case MB_YESNO: r = def2 ? IDNO : IDYES; break;
+	case MB_RETRYCANCEL: r = IDCANCEL; break;
+	default: r = IDOK; break;
+	}
+	if (g_rt) {
+		g_rt->nMsgBox++;
+		lstrcpynA(g_rt->lastMsgBox, p_text ? p_text : "", RT_MSG_LEN);
+	}
+	Log("MSGBOX \"%s\": \"%s\" type %x -> answered %d", p_caption ? p_caption : "", p_text ? p_text : "", p_type, r);
+	if (g_log != INVALID_HANDLE_VALUE)
+		FlushFileBuffers(g_log);
+	return r;
+}
+
+// The game's two named (session-wide) mutexes get a per-process name under the harness, so several test
+// instances (and a user's own game) never share them:
+// - "Saracen II": WinMain's single-instance check (CreateMutexA + ERROR_ALREADY_EXISTS);
+// - "ATDControlInterfacePollMutex": the controller poll lock (created by 0x4b9500, try-locked with
+//   OpenMutexA by 0x4f4bb0). Shared between instances, one instance's lock made another's main-thread
+//   first poll skip constructing s_timer, and its poll thread then divided by the half-built timer's 0
+//   ticks-per-second (0xc0000094 in 0x4b2c40) - the "timer race" seen only with parallel launches.
+const char* PerProcessName(const char* p_name, char* p_buf)
+{
+	if (p_name && (StrEqI(p_name, "Saracen II") || StrEqI(p_name, "ATDControlInterfacePollMutex"))) {
+		wsprintfA(p_buf, "%s lr2hook %lu", p_name, GetCurrentProcessId());
+		return p_buf;
+	}
+	return p_name;
+}
+
+HANDLE WINAPI TapOpenMutexA(DWORD p_access, BOOL p_inherit, LPCSTR p_name)
+{
+	char name[128];
+	typedef HANDLE(WINAPI * tOpenMutexA)(DWORD, BOOL, LPCSTR);
+	static tOpenMutexA real = 0;
+	if (!real)
+		real = (tOpenMutexA) GetProcAddress(GetModuleHandleA("kernel32.dll"), "OpenMutexA");
+	return real(p_access, p_inherit, PerProcessName(p_name, name));
+}
+
+HANDLE WINAPI TapCreateMutexA(LPSECURITY_ATTRIBUTES p_sa, BOOL p_owner, LPCSTR p_name)
+{
+	char name[128];
+	p_name = PerProcessName(p_name, name);
+	typedef HANDLE(WINAPI * tCreateMutexA)(LPSECURITY_ATTRIBUTES, BOOL, LPCSTR);
+	static tCreateMutexA real = 0; // not through our own (patched) import slot
+	if (!real)
+		real = (tCreateMutexA) GetProcAddress(GetModuleHandleA("kernel32.dll"), "CreateMutexA");
+	return real(p_sa, p_owner, p_name);
+}
+
+// --- scripted input: LR2HOOK_KEYS="3:ESC,6.5:ENTER,8:DOWN:500" (seconds since the DLL loaded : key [: hold ms,
+// default 250]). Each key is reported held during its window to GetAsyncKeyState (with the "pressed since the
+// last call" bit on the first query) and to keyboard IDirectInputDevice8::GetDeviceState (DIK code). A failed
+// GetDeviceState (a background window has no foreground DirectInput access) is turned into success with the
+// scripted keys only, so background test instances can be driven.
+struct sKey {
+	DWORD at, until;
+	BYTE vk, dik;
+	BYTE reported;
+	char name[12];
+};
+sKey g_keys[64];
+int g_nKeys = 0;
+DWORD g_t0 = 0;
+
+struct sKeyName {
+	const char* name;
+	BYTE vk, dik;
+};
+const sKeyName c_keyNames[] = {
+	{"ESC", 0x1b, 0x01}, {"ENTER", 0x0d, 0x1c}, {"SPACE", 0x20, 0x39}, {"UP", 0x26, 0xc8}, {"DOWN", 0x28, 0xd0},
+	{"LEFT", 0x25, 0xcb}, {"RIGHT", 0x27, 0xcd}, {"TAB", 0x09, 0x0f}, {"BACK", 0x08, 0x0e}, {"Y", 'Y', 0x15},
+	{"N", 'N', 0x31}, {"F1", 0x70, 0x3b}, {"CTRL", 0x11, 0x1d}, {"SHIFT", 0x10, 0x2a}, {"ALT", 0x12, 0x38},
+};
+
+// "12.5" -> 12500
+DWORD ParseMs(const char* p)
+{
+	DWORD v = 0, frac = 0, scale = 1000;
+	for (; *p >= '0' && *p <= '9'; p++)
+		v = v * 10 + (*p - '0');
+	if (*p == '.') {
+		for (p++; *p >= '0' && *p <= '9' && scale > 1; p++) {
+			scale /= 10;
+			frac += (*p - '0') * scale;
+		}
+	}
+	return v * 1000 + frac;
+}
+
+void ParseKeys()
+{
+	char buf[1024];
+	if (!GetEnvironmentVariableA("LR2HOOK_KEYS", buf, sizeof(buf)))
+		return;
+	char* p = buf;
+	while (*p && g_nKeys < 64) {
+		char item[64];
+		int n = 0;
+		while (*p && *p != ',' && n < 63)
+			item[n++] = *p++;
+		item[n] = 0;
+		if (*p == ',')
+			p++;
+		char* f[3] = {item, 0, 0};
+		int nf = 1;
+		for (char* q = item; *q && nf < 3; q++)
+			if (*q == ':') {
+				*q = 0;
+				f[nf++] = q + 1;
+			}
+		if (nf < 2)
+			continue;
+		const sKeyName* k = 0;
+		for (int i = 0; i < (int) (sizeof(c_keyNames) / sizeof(c_keyNames[0])); i++)
+			if (StrEqI(f[1], c_keyNames[i].name))
+				k = &c_keyNames[i];
+		DWORD raw = 0;
+		if (!k && !(f[1][0] == '0' && (f[1][1] == 'x' || f[1][1] == 'X') && ParseHex(f[1], &raw) && raw < 256)) {
+			Log("KEYS  unknown key \"%s\" ignored", f[1]);
+			continue;
+		}
+		sKey* e = &g_keys[g_nKeys++];
+		e->at = ParseMs(f[0]);
+		e->until = e->at + (nf > 2 ? ParseMs(f[2]) / 1000 : 250);
+		e->vk = k ? k->vk : 0;          // raw "0xNN" = a DirectInput DIK code (keyboard device only)
+		e->dik = k ? k->dik : (BYTE) raw;
+		e->reported = 0;
+		lstrcpynA(e->name, k ? k->name : f[1], sizeof(e->name));
+	}
+	Log("KEYS  %d scripted key presses", g_nKeys);
+}
+
+// Is the key down now (by VK when p_vk, else by DIK)? Logs each press once.
+bool ScriptedDown(int p_vk, int p_dik, bool* p_first)
+{
+	DWORD now = GetTickCount() - g_t0;
+	for (int i = 0; i < g_nKeys; i++) {
+		sKey* e = &g_keys[i];
+		if (now < e->at || now >= e->until)
+			continue;
+		if ((p_vk >= 0 && e->vk == p_vk) || (p_dik >= 0 && e->dik == p_dik)) {
+			if (!(e->reported & 3)) {
+				Log("KEY   %s down at %lu ms", e->name, now);
+				if (g_rt) {
+					DWORD m = InterlockedIncrement((LONG*) &g_rt->nMsg) - 1;
+					wsprintfA(g_rt->msg[m % RT_MAX_MSG], "key %s at %lu ms", e->name, now);
+				}
+			}
+			int bit = p_vk >= 0 ? 1 : 2;
+			if (p_first)
+				*p_first = !(e->reported & bit);
+			e->reported |= bit;
+			return true;
+		}
+	}
+	return false;
+}
+
+SHORT WINAPI TapGetAsyncKeyState(int p_vk)
+{
+	typedef SHORT(WINAPI * tGAKS)(int);
+	static tGAKS real = 0;
+	if (!real)
+		real = (tGAKS) GetProcAddress(GetModuleHandleA("user32.dll"), "GetAsyncKeyState");
+	bool first = false;
+	if (g_nKeys && ScriptedDown(p_vk, -1, &first))
+		return (SHORT) (0x8000 | (first ? 1 : 0));
+	return g_nKeys ? 0 : real(p_vk); // scripted runs ignore the real keyboard (the user's typing)
+}
+
+typedef HRESULT(STDMETHODCALLTYPE* tGetDeviceState)(void*, DWORD, LPVOID);
+tGetDeviceState g_realGetDeviceState = 0;
+
+HRESULT STDMETHODCALLTYPE TapGetDeviceState(void* p_this, DWORD p_size, LPVOID p_data)
+{
+	HRESULT hr = g_realGetDeviceState(p_this, p_size, p_data);
+	static int s_logged = 0;
+	if (s_logged < 4) {
+		s_logged++;
+		Log("KEYS  GetDeviceState(%08x, size %lu) -> %08x", (DWORD) p_this, p_size, hr);
+	}
+	if (p_size != 256 || !g_nKeys)
+		return hr;
+	BYTE* keys = (BYTE*) p_data;
+	for (int i = 0; i < 256; i++) // scripted runs ignore the real keyboard
+		keys[i] = 0;
+	for (int k = 0; k < g_nKeys; k++)
+		if (ScriptedDown(-1, g_keys[k].dik, 0))
+			keys[g_keys[k].dik] = 0x80;
+	return 0; // DI_OK even when the background window has no device access
+}
+
+typedef HRESULT(STDMETHODCALLTYPE* tCreateDevice)(void*, REFGUID, void**, void*);
+tCreateDevice g_realCreateDevice = 0;
+
+bool PatchVtableSlot(void* p_obj, int p_slot, void* p_new, void** p_old)
+{
+	void** vtbl = *(void***) p_obj;
+	if (vtbl[p_slot] == p_new)
+		return true;
+	if (p_old && !*p_old)
+		*p_old = vtbl[p_slot];
+	return WriteBytes(&vtbl[p_slot], &p_new, 4);
+}
+
+HRESULT STDMETHODCALLTYPE TapCreateDevice(void* p_this, REFGUID p_guid, void** p_device, void* p_outer)
+{
+	HRESULT hr = g_realCreateDevice(p_this, p_guid, p_device, p_outer);
+	if (hr == 0 && p_device && *p_device) // IDirectInputDevice8A slot 9 = GetDeviceState
+		PatchVtableSlot(*p_device, 9, (void*) TapGetDeviceState, (void**) &g_realGetDeviceState);
+	Log("KEYS  CreateDevice(guid %08x) -> %08x device %08x", ((const DWORD*) &p_guid)[0], hr,
+		p_device ? (DWORD) *p_device : 0);
+	return hr;
+}
+
+HRESULT WINAPI TapDirectInput8Create(HINSTANCE p_inst, DWORD p_version, REFIID p_iid, LPVOID* p_out, LPUNKNOWN p_outer)
+{
+	typedef HRESULT(WINAPI * tDI8C)(HINSTANCE, DWORD, REFIID, LPVOID*, LPUNKNOWN);
+	tDI8C real = (tDI8C) GetProcAddress(LoadLibraryA("dinput8.dll"), "DirectInput8Create");
+	HRESULT hr = real(p_inst, p_version, p_iid, p_out, p_outer);
+	if (hr == 0 && p_out && *p_out) // IDirectInput8A slot 3 = CreateDevice
+		PatchVtableSlot(*p_out, 3, (void*) TapCreateDevice, (void**) &g_realCreateDevice);
+	Log("KEYS  DirectInput8Create tapped (keyboard state scripted)");
+	return hr;
+}
+
+// Replaces the game's CRT _amsg_exit (0x51a443): a CRT runtime error R60nn. The original then exits
+// through a path that re-runs the C++ initialisers (seen as 3x hit counts and a factory-list overflow),
+// so the harness logs the number and terminates cleanly with 0xE2000000 | nn.
+void __cdecl TapAmsgExit(int p_rterr)
+{
+	Log("CRTERR runtime error R60%02d (_amsg_exit): terminating with %08x", p_rterr, 0xe2000000 | p_rterr);
+	if (g_rt) {
+		lstrcpynA(g_rt->lastMsgBox, "CRT runtime error (_amsg_exit)", RT_MSG_LEN);
+		g_rt->exitCode = 0xe2000000 | p_rterr;
+	}
+	if (g_log != INVALID_HANDLE_VALUE)
+		FlushFileBuffers(g_log);
+	TerminateProcess(GetCurrentProcess(), 0xe2000000 | p_rterr);
+}
+
+// Replaces the game's 0x4ab310 (debug-file writer: message, fatal flag).
+void __cdecl TapDebugWrite(const char* p_msg, int p_fatal)
+{
+	if (g_rt) {
+		DWORD n = InterlockedIncrement((LONG*) &g_rt->nMsg) - 1;
+		lstrcpynA(g_rt->msg[n % RT_MAX_MSG], p_msg ? p_msg : "", RT_MSG_LEN);
+	}
+	Log("%s %s", p_fatal ? "FATAL" : "DBG  ", p_msg ? p_msg : "");
+	if (p_fatal && g_log != INVALID_HANDLE_VALUE)
+		FlushFileBuffers(g_log);
+}
+
+// Points an IAT entry of p_image (import p_func from p_dll) at p_new. Returns the number patched.
+int PatchIat(char* p_image, const char* p_dll, const char* p_func, void* p_new)
+{
+	IMAGE_NT_HEADERS* nt = (IMAGE_NT_HEADERS*) (p_image + ((IMAGE_DOS_HEADER*) p_image)->e_lfanew);
+	IMAGE_DATA_DIRECTORY* dd = &nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+	if (!dd->VirtualAddress)
+		return 0;
+	int n = 0;
+	for (IMAGE_IMPORT_DESCRIPTOR* d = (IMAGE_IMPORT_DESCRIPTOR*) (p_image + dd->VirtualAddress); d->Name; d++) {
+		if (!StrEqI(p_image + d->Name, p_dll) || !d->OriginalFirstThunk)
+			continue;
+		IMAGE_THUNK_DATA* names = (IMAGE_THUNK_DATA*) (p_image + (DWORD) d->OriginalFirstThunk);
+		IMAGE_THUNK_DATA* iat = (IMAGE_THUNK_DATA*) (p_image + d->FirstThunk);
+		for (; names->u1.AddressOfData; names++, iat++) {
+			if ((DWORD) names->u1.Ordinal & IMAGE_ORDINAL_FLAG)
+				continue;
+			IMAGE_IMPORT_BY_NAME* ibn = (IMAGE_IMPORT_BY_NAME*) (p_image + (DWORD) names->u1.AddressOfData);
+			if (StrEqI((const char*) ibn->Name, p_func)) {
+				DWORD v = (DWORD) p_new;
+				if (WriteBytes(&iat->u1.Function, &v, 4))
+					n++;
+			}
+		}
+	}
+	return n;
+}
+
+typedef PVOID(WINAPI* tAddVeh)(ULONG, LONG(CALLBACK*)(EXCEPTION_POINTERS*));
+
+void InstallTaps()
+{
+	char* game = (char*) 0x400000;
+	int n = 0;
+	n += PatchIat(game, "kernel32.dll", "SetUnhandledExceptionFilter", (void*) TapSetUnhandledExceptionFilter);
+	n += PatchIat(g_base, "kernel32.dll", "SetUnhandledExceptionFilter", (void*) TapSetUnhandledExceptionFilter);
+	n += PatchIat(game, "user32.dll", "MessageBoxA", (void*) TapMessageBoxA);
+	n += PatchIat(game, "kernel32.dll", "CreateMutexA", (void*) TapCreateMutexA);
+	n += PatchIat(g_base, "kernel32.dll", "CreateMutexA", (void*) TapCreateMutexA);
+	n += PatchIat(game, "kernel32.dll", "OpenMutexA", (void*) TapOpenMutexA);
+	n += PatchIat(g_base, "kernel32.dll", "OpenMutexA", (void*) TapOpenMutexA);
+	g_t0 = GetTickCount();
+	ParseKeys();
+	if (g_nKeys) {
+		n += PatchIat(game, "user32.dll", "GetAsyncKeyState", (void*) TapGetAsyncKeyState);
+		n += PatchIat(g_base, "user32.dll", "GetAsyncKeyState", (void*) TapGetAsyncKeyState);
+		n += PatchIat(game, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
+		n += PatchIat(g_base, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
+	}
+	n += PatchIat(g_base, "user32.dll", "MessageBoxA", (void*) TapMessageBoxA);
+	// AddVectoredExceptionHandler is XP+ and not in the VC6 headers.
+	tAddVeh add = (tAddVeh) GetProcAddress(GetModuleHandleA("kernel32.dll"), "AddVectoredExceptionHandler");
+	if (add)
+		add(1, Veh);
+	SetUnhandledExceptionFilter(TopFilter);
+	Log("lr2hook: taps: %d import slots patched, vectored handler %s", n, add ? "installed" : "MISSING");
+}
+
+const DWORD DEBUG_WRITE = 0x4ab310;
 
 struct sCounts {
 	int hooked, backToOrig, skipped, relocs, crt, failed;
 };
 
-void Apply()
+int TryInit(PVFV p_fn, DWORD* p_code, DWORD* p_eip)
+{
+	__try {
+		p_fn();
+	}
+	__except (*p_code = GetExceptionCode(), *p_eip = ((EXCEPTION_POINTERS*) GetExceptionInformation())->ContextRecord->Eip,
+		EXCEPTION_EXECUTE_HANDLER) {
+		return 0;
+	}
+	return 1;
+}
+
+void RunInitialisers(PVFV* p_fns, int p_n)
+{
+	int run = 0, failed = 0;
+	for (int i = 0; i < p_n; i++) {
+		if (!p_fns[i])
+			continue;
+		DWORD code = 0, eip = 0;
+		if (TryInit(p_fns[i], &code, &eip))
+			run++;
+		else {
+			failed++;
+			Log("INIT  static initialiser %08x (rva %08x) faulted: %08x at rva %08x; skipped", (DWORD) p_fns[i],
+				(DWORD) p_fns[i] - (DWORD) g_base, code, eip - (DWORD) g_base);
+		}
+	}
+	Log("lr2hook: %d C++ static initialisers run, %d faulted (dead copies only unless the global is a source gap)", run,
+		failed);
+}
+
+void OpenLog()
 {
 	char path[MAX_PATH];
+	InitializeCriticalSection(&g_logLock);
 	ConfigPath("LR2HOOK_LOG", "lr2hook.log", path);
 	g_log = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS, 0, 0);
 	Log("lr2hook: dll at 0x%08x", (DWORD) g_base);
+}
+
+void Apply()
+{
+	char path[MAX_PATH];
+	CreateShared();
 
 	if (*(WORD*) 0x400000 != 'ZM') {
 		Log("lr2hook: no image at 0x400000, nothing patched");
 		return;
 	}
+	TextRange((char*) 0x400000, &g_gameTextLo, &g_gameTextHi);
+	TextRange(g_base, &g_dllTextLo, &g_dllTextHi);
+	InstallTaps();
+
 	ConfigPath("LR2HOOK_LIST", "lr2hook.txt", path);
 	g_list = ReadWholeFile(path);
 	Log("lr2hook: list %s%s", path, g_list ? "" : " (missing: every function stays original)");
@@ -216,6 +754,11 @@ void Apply()
 		return;
 	}
 	Log("lr2hook: table %s", path);
+	char env[8];
+	bool noCopy = GetEnvironmentVariableA("LR2HOOK_NOCOPY", env, sizeof(env)) && env[0] == '1';
+	if (noCopy)
+		Log("lr2hook: LR2HOOK_NOCOPY=1: only calls entering via the original address are counted");
+	g_tramp =(BYTE*) VirtualAlloc(0, RT_MAX_HOOKS * TRAMP_SIZE, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
 
 	// The table's checksum line must match this DLL's link timestamp, or every RVA is stale.
 	IMAGE_NT_HEADERS* nt = (IMAGE_NT_HEADERS*) (g_base + ((IMAGE_DOS_HEADER*) g_base)->e_lfanew);
@@ -261,6 +804,12 @@ void Apply()
 			q = Token(q, a2, sizeof(a2));
 			q = Token(q, a3, sizeof(a3));
 			q = Token(q, a4, sizeof(a4));
+			DWORD prologue = 0;
+			if (kind[0] == 'F') {
+				char a5[16];
+				q = Token(q, a5, sizeof(a5));
+				ParseHex(a5, &prologue);
+			}
 			q = Token(q, unit, sizeof(unit));
 			Token(q, name, sizeof(name));
 			ParseHex(a2, &v2);
@@ -268,11 +817,25 @@ void Apply()
 			ParseHex(a4, &v4);
 			DWORD orig = v1, ours = (DWORD) g_base + v2;
 			// F <orig> <our rva> <hookable 1/0> <our size> <unit> <name>
-			//   hookable && enabled: game -> ours. Otherwise ours -> game (so our callers and our
-			//   vtables still reach the original) when our body has room.
+			//   hookable && enabled: game -> trampoline -> ours. Otherwise ours -> game (so our callers
+			//   and our vtables still reach the original) when our body has room.
 			// S <orig> <our rva> 0 <our size> <unit> <name> : stub, library, CRT: ours -> game.
-			if (kind[0] == 'F' && v3 && Enabled(orig, unit)) {
-				if (WriteJmp(orig, ours)) {
+			if (kind[0] == 'F' && v3 && orig != DEBUG_WRITE && Enabled(orig, unit) && g_tramp
+				&& g_rt->nHooks < RT_MAX_HOOKS) {
+				int slot = g_rt->nHooks;
+				g_rt->hooks[slot].orig = orig;
+				g_rt->hooks[slot].hits = 0;
+				bool ok;
+				if (!noCopy && prologue >= 5 && prologue <= 16) {
+					// count at our own entry (also our code's direct calls): game -> ours,
+					// ours -> trampoline (inc; copied prologue; jmp back)
+					DWORD t = MakeCopyTrampoline(slot, ours, prologue);
+					ok = WriteJmp(orig, ours) && WriteJmp(ours, t);
+				}
+				else
+					ok = WriteJmp(orig, MakeTrampoline(slot, ours));
+				if (ok) {
+					g_rt->nHooks++;
 					n.hooked++;
 					Log("HOOK  %08x -> %08x %s %s", orig, ours, unit, name);
 				}
@@ -284,14 +847,11 @@ void Apply()
 			}
 			if (v4 < 5) {
 				n.skipped++;
-				Log("SKIP  %08x ours %08x has %d bytes, cannot redirect to the original %s", orig, ours, v4, name);
 				continue;
 			}
 			if (WriteJmp(ours, orig)) {
 				if (kind[0] == 'C') n.crt++;
 				else n.backToOrig++;
-				if (kind[0] != 'C')
-					Log("ORIG  %08x <- %08x %s %s%s", orig, ours, unit, name, kind[0] == 'F' ? (v3 ? " (disabled)" : " (not hookable)") : "");
 			}
 			else {
 				n.failed++;
@@ -299,8 +859,14 @@ void Apply()
 			}
 		}
 	}
+	// The debug-file writer is replaced by the tap (after the table, so it wins over a hook).
+	if (WriteJmp(DEBUG_WRITE, (DWORD) TapDebugWrite))
+		Log("lr2hook: debug tap at %08x", DEBUG_WRITE);
+	if (*(BYTE*) 0x51a443 == 0x83 && WriteJmp(0x51a443, (DWORD) TapAmsgExit)) // `cmp dword [..], 1`
+		Log("lr2hook: _amsg_exit tap at 0051a443");
+	g_rt->stage = 2;
 	Log("lr2hook: %d game functions hooked, %d dll bodies sent back to the original, %d crt bodies unified, "
-		"%d references to globals/vtables redirected, %d skipped, %d failed",
+		"%d references to globals/vtables redirected, %d skipped (under 5 bytes), %d failed",
 		n.hooked, n.backToOrig, n.crt, n.relocs, n.skipped, n.failed);
 }
 
@@ -310,14 +876,60 @@ extern "C" BOOL WINAPI HookEntry(HINSTANCE p_inst, DWORD p_reason, LPVOID p_rese
 {
 	if (p_reason == DLL_PROCESS_ATTACH) {
 		g_base = (char*) p_inst;
-		if (!_DllMainCRTStartup(p_inst, p_reason, p_reserved))
+		OpenLog();
+		// Our C++ static initialisers only build the DLL's own copies of globals, which are dead once
+		// redirected; some of them fault because they allocate through our (unpatched, uninitialised)
+		// copy of the game's memory manager. So the CRT start-up runs with the C++ initialiser table
+		// emptied, and each initialiser is then run on its own under SEH; faults are logged and skipped.
+		int nInit = __xc_z - __xc_a;
+		PVFV* saved = (PVFV*) VirtualAlloc(0, (nInit + 1) * sizeof(PVFV), MEM_COMMIT, PAGE_READWRITE);
+		for (int i = 0; i < nInit; i++) {
+			saved[i] = __xc_a[i];
+			PVFV none = 0;
+			WriteBytes(&__xc_a[i], &none, sizeof(none));
+		}
+		// While our initialisers run, our operator new/delete (the game's cMemManager, which needs the
+		// game's app object to size its heap) go to our CRT's malloc/free; restored before patching.
+		void* (*pNew)(size_t) = &::operator new;
+		void (*pDelete)(void*) = &::operator delete;
+		BYTE savedNew[5], savedDelete[5];
+		CopyMemory(savedNew, (void*) pNew, 5);
+		CopyMemory(savedDelete, (void*) pDelete, 5);
+		WriteJmp((DWORD) pNew, (DWORD) &malloc);
+		WriteJmp((DWORD) pDelete, (DWORD) &free);
+		BOOL ok = FALSE;
+		DWORD code = 0, eip = 0;
+		__try {
+			ok = _DllMainCRTStartup(p_inst, p_reason, p_reserved);
+			char want[8];
+			if (ok && GetEnvironmentVariableA("LR2HOOK_RUN_INIT", want, sizeof(want)) && want[0] == '1')
+				RunInitialisers(saved, nInit);
+			else if (ok)
+				Log("lr2hook: our %d C++ static initialisers NOT run (they only build dead copies; "
+					"LR2HOOK_RUN_INIT=1 runs them under SEH)", nInit);
+		}
+		__except (code = GetExceptionCode(), eip = ((EXCEPTION_POINTERS*) GetExceptionInformation())->ContextRecord->Eip, EXCEPTION_EXECUTE_HANDLER) {
+			ok = FALSE;
+		}
+		if (!ok) {
+			// a static initialiser of ours failed: the DLL is not loaded (the launcher reports the
+			// load error); look the address up in build-hook/lr2hook.map
+			Log("lr2hook: our CRT start-up failed: exception %08x at %08x (dll rva %08x)", code, eip,
+				eip - (DWORD) g_base);
+			FlushFileBuffers(g_log);
 			return FALSE;
+		}
+		WriteBytes((void*) pNew, savedNew, 5);
+		WriteBytes((void*) pDelete, savedDelete, 5);
 		Apply();
 		if (g_log != INVALID_HANDLE_VALUE)
 			FlushFileBuffers(g_log);
 		return TRUE;
 	}
 	if (p_reason == DLL_PROCESS_DETACH) {
+		if (g_rt)
+			g_rt->stage = 9;
+		Log("lr2hook: process detach");
 		if (g_log != INVALID_HANDLE_VALUE)
 			CloseHandle(g_log);
 		return TRUE;

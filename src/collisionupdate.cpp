@@ -26,13 +26,6 @@ extern const float g_unk0x5368dc;  // 0.3 (wheel.cpp)
 // GLOBAL: LEGORACERS2 0x67dd40
 cForceList g_forceList;
 
-// FUNCTION: LEGORACERS2 0x4e66c0
-cForceList::cForceList()
-	: cObject(14, 0, 0)
-{
-	m_count = 0;
-}
-
 // FUNCTION: LEGORACERS2 0x4e6730
 int cForceList::VTable0x50()
 {

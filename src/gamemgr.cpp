@@ -33,7 +33,6 @@
 #include "materialfx.h" // FUN_0045f610 / FUN_0045f6c0 (free functions)
 #include "unk5331f0.h" // (also stubs_g6.h: FUN_0045ba20)
 inline void cGmObj0xb8::FUN_00494a50() { ((cNetSession*) this)->FUN_00494a50(); }
-inline void cGmObj0x9c::FUN_0044e190(int p_a, int p_b, int p_c) { ((cUnk0x554494*) this)->FUN_0044e190(p_a, p_b, p_c); }
 
 
 // Unit 0x406dd0 - 0x40a870. Compiler-generated static initialisers, in order: 0x406dd0/0x406de0
@@ -287,7 +286,7 @@ cUnk0x52f63c::cUnk0x52f63c(sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x407f30
-int FUN_00407f30()
+int cUnk0x554494::VTable0x50()
 {
 	return 0x49c;
 }
