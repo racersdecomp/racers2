@@ -874,7 +874,7 @@ void cControlConfig::VTable0x00()
 	m_extentL = (width * 0.5f + margin) - diff;
 	m_extentR = height * 0.5f + margin + diff;
 	m_boundsMin.m_x = m_boundsMin.m_x - ((margin + width) - diff);
-	m_boundsMax.m_x = margin + diff + height + m_boundsMax.m_x;
+	m_boundsMax.m_x = ((margin + diff) + height) + m_boundsMax.m_x;
 	m_boundsMax.m_y = g_unk0x55e898 * 15.0f + m_boundsMax.m_y;
 	m_boundsMax.m_y = m_boundsMax.m_y + g_unk0x52fa84;
 }
@@ -897,7 +897,7 @@ void cControlConfig::FUN_00416210()
 	number[0] = m_index + 0x31;
 	number[1] = 0;
 	sHudVec2 pos;
-	pos.m_y = g_unk0x52fa84 + m_posY + g_unk0x55e898;
+	pos.m_y = (g_unk0x52fa84 + m_posY) + g_unk0x55e898;
 	pos.m_x = left;
 	m_texts[0]->FUN_004b3b10(0xa9, 0xd, 0);
 	m_texts[0]->FUN_004b3bb0(number, 1);

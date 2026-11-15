@@ -309,7 +309,7 @@ int cSlizerDisk::VTable0x18(float p_time)
 			VTable0x60();
 		}
 		float t = m_unk0x194f < g_unk0x57621c ? m_unk0x194f : g_unk0x57621c;
-		m_unk0x1bc = g_unk0x533bd4 - g_unk0x576358 * g_unk0x576488 * t;
+		m_unk0x1bc = g_unk0x533bd4 - (g_unk0x576358 * g_unk0x576488) * t;
 		return 1;
 	}
 	if (m_unk0x184 == 5) {

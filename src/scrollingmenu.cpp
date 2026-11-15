@@ -1442,7 +1442,7 @@ void cScrollingMenu::FUN_004626e0(int p_row, sMenuItem* p_item, float p_x, float
 				v[2] = v[2] - cam[2];
 				sVec3 center;
 				FUN_00463550((sMenuBox*) item->m_unk0x30, &center);
-				s = (1.0f - (size - c_unk0x5326a4) * (1.0f - 1.0f / c_unk0x53269c) * g_unk0x570cc0) * 8.0f * item->m_scale - 1.0f;
+				s = ((1.0f - (size - c_unk0x5326a4) * (1.0f - 1.0f / c_unk0x53269c) * g_unk0x570cc0) * 8.0f) * item->m_scale - 1.0f;
 				v[0] = v[0] * s;
 				v[1] = v[1] * s;
 				v[2] = s * v[2];

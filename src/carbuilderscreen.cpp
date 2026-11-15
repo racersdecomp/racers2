@@ -1712,7 +1712,7 @@ void cCarBuilderScreen::FUN_00469c50(float p_dt)
 			}
 			float h = box[8] - box[5];
 			if (h > 6.0f) {
-				scale = h * (1.0f / 6.0f) * scale;
+				scale = (h * (1.0f / 6.0f)) * scale;
 			}
 			zoom = (box[5] + box[8]) * 0.5f + 0.2f;
 			if (dist < 1.0f) {

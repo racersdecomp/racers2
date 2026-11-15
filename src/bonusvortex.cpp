@@ -373,8 +373,8 @@ void cBonusVortex::FUN_004aa790()
 			int j = i;
 			i++;
 			float a = j * 0.6f + m_angleA;
-			pt->m_x = cos(a) * i * 0.2f;
-			pt->m_z = sin(a) * i * 0.2f;
+			pt->m_x = (0.2f * i) * cos(a);
+			pt->m_z = (0.2f * i) * sin(a);
 			pt->m_y = j * m_scale * 0.8f;
 			pt->m_x = cx + pt->m_x;
 			pt->m_y = cy + pt->m_y;

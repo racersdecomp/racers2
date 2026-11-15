@@ -683,8 +683,8 @@ int cLegoBrick::VTable0x18(float p_time)
 		sVec3 offset;
 		offset.m_y = t * 1.5f;
 		float angle = (g_pi * g_unk0x530c58) * (t * g_unk0x531564);
-		offset.m_x = cos(angle) * g_unk0x531560 * t;
-		offset.m_z = sin(angle) * g_unk0x531560 * t;
+		offset.m_x = (g_unk0x531560 * cos(angle)) * t;
+		offset.m_z = (g_unk0x531560 * sin(angle)) * t;
 		float half = angle * t * 0.5f;
 		sQuat spin;
 		spin.m_x = 0.0f;
