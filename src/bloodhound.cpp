@@ -747,7 +747,7 @@ int cBloodhound::VTable0x64(int* p_out)
 	if (BhField<int>(m_unk0x190, 0xdc) != 1) {
 		return 0;
 	}
-	if (m_unk0x184 < 3) {
+	if (!(m_unk0x184 > 2)) {
 		return 0;
 	}
 	if (m_unk0x4cc == 0) {

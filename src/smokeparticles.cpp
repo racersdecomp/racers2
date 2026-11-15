@@ -85,7 +85,7 @@ int cSmokeParticles::VTable0x04()
 
 		if (state->m_phase == 1) {
 			state->m_time = state->m_time - g_unk0x5790d0;
-			if (state->m_time <= g_unk0x52f2f0) {
+			if (state->m_time <= 0.0f) {
 				state->m_phase = 2;
 				state->m_time = state->m_duration;
 			}
@@ -93,7 +93,7 @@ int cSmokeParticles::VTable0x04()
 		else if (state->m_phase == 2) {
 			float t = state->m_time - g_unk0x5790d0;
 			state->m_time = t;
-			if (t <= g_unk0x52f2f0) {
+			if (t <= 0.0f) {
 				m_count--;
 				*slot = m_particles[m_count];
 				g_unk0x67a318.FUN_004bd590(node);

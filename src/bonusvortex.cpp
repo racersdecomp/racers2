@@ -302,11 +302,11 @@ int cBonusVortex::VTable0x18(float p_time)
 		float* w = &m_whisp[4];
 		do {
 			float sign;
-			if ((i & 1) == 0) {
-				sign = -1.0f;
+			if (i & 1) {
+				sign = 1.0f;
 			}
 			else {
-				sign = 1.0f;
+				sign = -1.0f;
 			}
 
 			int k = i + 3;
