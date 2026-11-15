@@ -526,8 +526,17 @@ void ParseKeys()
 bool g_activeClock = false;
 DWORD g_activeMs = 0, g_lastFrameMs = 0;
 
+extern DWORD g_fixedStep; // the clock section below
+
 void ActiveFrame()
 {
+	if (g_fixedStep) { // rt4: exactly one step per frame (no dependence on clock reads)
+		static DWORD s_us = 0;
+		s_us += g_fixedStep < 50000 ? g_fixedStep : 50000;
+		g_activeMs += s_us / 1000;
+		s_us %= 1000;
+		return;
+	}
 	DWORD now = GetTickCount();
 	if (g_lastFrameMs) {
 		DWORD dt = now - g_lastFrameMs;
@@ -582,6 +591,8 @@ SHORT WINAPI TapGetAsyncKeyState(int p_vk)
 typedef HRESULT(STDMETHODCALLTYPE* tGetDeviceState)(void*, DWORD, LPVOID);
 tGetDeviceState g_realGetDeviceState = 0;
 
+extern DWORD g_fixedStep; // the clock section below
+
 HRESULT STDMETHODCALLTYPE TapGetDeviceState(void* p_this, DWORD p_size, LPVOID p_data)
 {
 	HRESULT hr = g_realGetDeviceState(p_this, p_size, p_data);
@@ -590,10 +601,21 @@ HRESULT STDMETHODCALLTYPE TapGetDeviceState(void* p_this, DWORD p_size, LPVOID p
 		s_logged++;
 		Log("KEYS  GetDeviceState(%08x, size %lu) -> %08x", (DWORD) p_this, p_size, hr);
 	}
-	if (p_size != 256 || !g_nKeys)
+	if (!g_nKeys)
 		return hr;
 	BYTE* keys = (BYTE*) p_data;
-	if (hr) // a background window has no device access: scripted keys only (a focused window adds the real keys)
+	if (p_size != 256) {
+		// rt4, fixed step: other devices (the mouse, 16 bytes) report no input and success, focused or not: the
+		// user's mouse must not reach a deterministic run, and focus must not change the game's code path
+		if (!g_fixedStep)
+			return hr;
+		for (DWORD i = 0; i < p_size; i++)
+			keys[i] = 0;
+		return 0;
+	}
+	// a background window has no device access: scripted keys only (a focused window adds the real keys, except
+	// with a fixed step: deterministic runs see the script only)
+	if (hr || g_fixedStep)
 		for (int i = 0; i < 256; i++)
 			keys[i] = 0;
 	for (int k = 0; k < g_nKeys; k++)
@@ -768,6 +790,124 @@ void SaveBackBuffer(void* p_device, DWORD p_now)
 	((tRelease) sv[2])(surf);
 }
 
+// --- state trace (rt4): LR2HOOK_TRACE=<spec file>, LR2HOOK_TRACEOUT=<output file>, LR2HOOK_TRACE_EVERY=N (frames,
+// default 1). Spec: one item per line "<name> <expr> [count]"; expr as the launcher's --probe: "A" = address A,
+// "A>OFF>OFF2" = dword at A, + OFF, dword there, + OFF2 ...; count dwords are read at the final address.
+// Every N presented frames (Present tap, main thread, between two game frames) one line is appended:
+// "<frame> <key clock ms> <hex dword>..." ("?" = unreadable). tools/rt.py statediff decodes and compares them.
+struct sTraceItem {
+	DWORD base;
+	DWORD offs[8];
+	int nOffs;
+	int count;
+};
+sTraceItem g_trace[96];
+int g_nTrace = 0, g_traceDwords = 0;
+DWORD g_traceEvery = 1, g_frame = 0;
+HANDLE g_traceOut = INVALID_HANDLE_VALUE;
+
+// Committed, readable memory (VirtualQuery: no exception, so the vectored handler records nothing).
+bool Readable(DWORD p_addr, DWORD p_len)
+{
+	static DWORD s_lo = 0, s_hi = 0; // last readable region (cache)
+	if (p_addr >= s_lo && p_addr + p_len <= s_hi && p_addr + p_len >= p_addr)
+		return true;
+	MEMORY_BASIC_INFORMATION mbi;
+	if (p_addr < 0x10000 || !VirtualQuery((void*) p_addr, &mbi, sizeof(mbi)) || mbi.State != MEM_COMMIT)
+		return false;
+	if ((mbi.Protect & (PAGE_NOACCESS | PAGE_GUARD)) || !mbi.Protect)
+		return false;
+	DWORD lo = (DWORD) mbi.BaseAddress, hi = lo + mbi.RegionSize;
+	if (p_addr + p_len > hi)
+		return false;
+	s_lo = lo;
+	s_hi = hi;
+	return true;
+}
+
+DWORD ParseMs(const char* p);
+
+void ParseTrace()
+{
+	char path[MAX_PATH], out[MAX_PATH], buf[16];
+	if (!GetEnvironmentVariableA("LR2HOOK_TRACE", path, sizeof(path)) ||
+		!GetEnvironmentVariableA("LR2HOOK_TRACEOUT", out, sizeof(out)))
+		return;
+	if (GetEnvironmentVariableA("LR2HOOK_TRACE_EVERY", buf, sizeof(buf)))
+		g_traceEvery = ParseMs(buf) / 1000;
+	if (!g_traceEvery)
+		g_traceEvery = 1;
+	const char* p = ReadWholeFile(path);
+	for (; p && *p && g_nTrace < 96; p = NextLine(p)) {
+		char name[64], expr[160], cnt[16];
+		const char* q = Token(p, name, sizeof(name));
+		if (!name[0] || name[0] == '#')
+			continue;
+		q = Token(q, expr, sizeof(expr));
+		Token(q, cnt, sizeof(cnt));
+		sTraceItem* t = &g_trace[g_nTrace];
+		t->nOffs = 0;
+		t->count = cnt[0] ? (int) (ParseMs(cnt) / 1000) : 1;
+		if (t->count < 1 || t->count > 64)
+			t->count = 1;
+		char* e = expr;
+		char* gt = e;
+		while (*gt && *gt != '>')
+			gt++;
+		char c = *gt;
+		*gt = 0;
+		if (!ParseHex(e, &t->base))
+			continue;
+		while (c == '>' && t->nOffs < 8) {
+			e = gt + 1;
+			for (gt = e; *gt && *gt != '>'; gt++)
+				;
+			c = *gt;
+			*gt = 0;
+			if (!ParseHex(e, &t->offs[t->nOffs++]))
+				break;
+		}
+		g_traceDwords += t->count;
+		g_nTrace++;
+	}
+	g_traceOut = CreateFileA(out, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS, 0, 0);
+	Log("TRACE %d items (%d dwords) every %lu frames -> %s", g_nTrace, g_traceDwords, g_traceEvery, out);
+}
+
+DWORD KeyClockMs();
+
+void TraceFrame()
+{
+	g_frame++;
+	if (g_traceOut == INVALID_HANDLE_VALUE || g_frame % g_traceEvery)
+		return;
+	static char line[96 * 64 * 9 + 64];
+	char* o = line + wsprintfA(line, "%lu %lu", g_frame, KeyClockMs());
+	for (int i = 0; i < g_nTrace; i++) {
+		sTraceItem* t = &g_trace[i];
+		DWORD a = t->base;
+		bool ok = true;
+		for (int k = 0; k < t->nOffs; k++) {
+			if (!Readable(a, 4)) {
+				ok = false;
+				break;
+			}
+			a = *(DWORD*) a + t->offs[k];
+		}
+		for (int j = 0; j < t->count; j++) {
+			if (ok && Readable(a + j * 4, 4))
+				o += wsprintfA(o, " %lx", *(DWORD*) (a + j * 4));
+			else {
+				*o++ = ' ';
+				*o++ = '?';
+			}
+		}
+	}
+	*o++ = '\n';
+	DWORD w;
+	WriteFile(g_traceOut, line, (DWORD) (o - line), &w, 0);
+}
+
 typedef HRESULT(STDMETHODCALLTYPE* tPresent)(void*, const RECT*, const RECT*, HWND, const void*);
 tPresent g_realPresent = 0;
 
@@ -775,6 +915,7 @@ void ClockFrame();
 
 HRESULT STDMETHODCALLTYPE TapPresent(void* p_this, const RECT* p_src, const RECT* p_dst, HWND p_wnd, const void* p_dirty)
 {
+	TraceFrame(); // rt4 state trace: before the clock moves, the state the game just presented
 	ClockFrame();
 	ActiveFrame();
 	DWORD now = GetTickCount() - g_t0;
@@ -890,6 +1031,10 @@ int g_speedMilli = 1000;   // speed x 1000
 DWORD g_fixedStep = 0;     // us per frame, 0 = off
 DWORD g_mainThread = 0;
 LONGLONG g_qpcFreq = 1, g_qpcBase = 0, g_fakeUs = 0;
+DWORD g_readsInFrame = 0;
+DWORD g_clockReads = 0, g_busyReads = 0, g_sleeps = 0, g_sleepMs = 0; // fixed-step diagnostics (CLOCK log lines)
+void RunSyncTimers();
+extern bool g_syncTimersOn;
 DWORD g_msBase = 0;
 
 typedef BOOL(WINAPI* tQPC)(LARGE_INTEGER*);
@@ -905,8 +1050,16 @@ tTimeSetEvent g_realTse = 0;
 LONGLONG ClockUs()
 {
 	if (g_fixedStep) {
-		if (GetCurrentThreadId() == g_mainThread)
-			return ++g_fakeUs; // main thread only: deterministic sequence
+		// main thread only: deterministic sequence. The first 4096 reads of a frame see the frame's time (so
+		// the code may read the clock a different number of times without changing what it computes, rt4);
+		// after that +1 us per read so busy-wait loops end.
+		if (GetCurrentThreadId() == g_mainThread) {
+			g_clockReads++;
+			if (++g_readsInFrame > 4096) {
+				g_busyReads++;
+				return ++g_fakeUs;
+			}
+		}
 		return g_fakeUs;
 	}
 	LARGE_INTEGER q;
@@ -930,7 +1083,11 @@ void WINAPI TapSleep(DWORD p_ms)
 	if (g_fixedStep) {
 		if (GetCurrentThreadId() == g_mainThread) {
 			g_fakeUs += (LONGLONG) p_ms * 1000;
+			g_sleeps++;
+			g_sleepMs += p_ms;
 			p_ms = 0;
+			if (g_syncTimersOn)
+				RunSyncTimers(); // a main-thread wait for the poll (start-up) must see it run
 		}
 	}
 	else if (p_ms != INFINITE && p_ms)
@@ -938,8 +1095,67 @@ void WINAPI TapSleep(DWORD p_ms)
 	g_realSleep(p_ms);
 }
 
+// Fixed step (rt4): multimedia timers (the controller poll, FUN_004b95b0) do not get a thread of their own;
+// their callbacks run on the main thread from the Present tap, once per period of fake time that elapsed.
+// Input is then sampled at the same game frames on every run. LR2HOOK_SYNCTIMERS=0 keeps real timers.
+struct sSyncTimer {
+	LPTIMECALLBACK cb;
+	DWORD user, periodUs, flags;
+	LONGLONG next;
+	bool live;
+};
+sSyncTimer g_syncTimers[8];
+bool g_syncTimersOn = false;
+
+UINT WINAPI TapTimeKillEvent(UINT p_id)
+{
+	if (p_id >= 0x7f000001 && p_id <= 0x7f000008) {
+		g_syncTimers[p_id - 0x7f000001].live = false;
+		return 0;
+	}
+	typedef UINT(WINAPI * tTke)(UINT);
+	static tTke real = 0;
+	if (!real)
+		real = (tTke) GetProcAddress(LoadLibraryA("winmm.dll"), "timeKillEvent");
+	return real(p_id);
+}
+
+void RunSyncTimers()
+{
+	static bool s_in = false; // a callback that sleeps must not re-enter
+	if (s_in)
+		return;
+	s_in = true;
+	for (int i = 0; i < 8; i++) {
+		sSyncTimer* t = &g_syncTimers[i];
+		for (int n = 0; t->live && g_fakeUs >= t->next && n < 16; n++) {
+			t->next += t->periodUs;
+			if (!(t->flags & TIME_PERIODIC))
+				t->live = false;
+			t->cb(0x7f000001 + i, 0, t->user, 0, 0);
+		}
+		if (t->live && g_fakeUs >= t->next) // more than 16 periods behind: drop them
+			t->next = g_fakeUs + t->periodUs;
+	}
+	s_in = false;
+}
+
 UINT WINAPI TapTimeSetEvent(UINT p_delay, UINT p_res, LPTIMECALLBACK p_cb, DWORD p_user, UINT p_flags)
 {
+	if (g_syncTimersOn && !(p_flags & TIME_CALLBACK_EVENT_SET) && !(p_flags & TIME_CALLBACK_EVENT_PULSE)) {
+		for (int i = 0; i < 8; i++)
+			if (!g_syncTimers[i].live) {
+				sSyncTimer* t = &g_syncTimers[i];
+				t->cb = p_cb;
+				t->user = p_user;
+				t->periodUs = (p_delay ? p_delay : 1) * 1000;
+				t->flags = p_flags;
+				t->next = g_fakeUs + t->periodUs;
+				t->live = true;
+				Log("CLOCK timeSetEvent(%u ms, flags %x) runs on the main thread (sync timer %d)", p_delay, p_flags, i);
+				return 0x7f000001 + i;
+			}
+	}
 	if (!g_fixedStep && g_speedMilli > 1000) {
 		p_delay = (UINT) ((LONGLONG) p_delay * 1000 / g_speedMilli);
 		if (p_delay < 1)
@@ -951,8 +1167,17 @@ UINT WINAPI TapTimeSetEvent(UINT p_delay, UINT p_res, LPTIMECALLBACK p_cb, DWORD
 // Called once per presented frame (Present tap).
 void ClockFrame()
 {
-	if (g_fixedStep)
+	if (g_fixedStep) {
 		g_fakeUs += g_fixedStep;
+		g_readsInFrame = 0;
+		static DWORD s_frames = 0;
+		s_frames++;
+		if (s_frames <= 64 || !(s_frames % 250))
+			Log("CLOCK frame %lu fake %lu us, reads %lu (busy %lu), sleeps %lu (%lu ms)", s_frames, (DWORD) g_fakeUs,
+				g_clockReads, g_busyReads, g_sleeps, g_sleepMs);
+		if (g_syncTimersOn)
+			RunSyncTimers();
+	}
 }
 
 // "8" -> 8000, "0.5" -> 500
@@ -984,6 +1209,10 @@ int InstallClock(char* p_game)
 	g_qpcFreq = f.QuadPart ? f.QuadPart : 1;
 	g_qpcBase = q.QuadPart;
 	g_msBase = g_realTgt();
+	if (g_fixedStep) { // rt4: the same absolute clock values on every run (time-seeded state)
+		g_qpcBase = (LONGLONG) 1000 * g_qpcFreq;
+		g_msBase = 1000000;
+	}
 	g_mainThread = GetCurrentThreadId();
 	int n = 0;
 	char* images[2] = {p_game, g_base};
@@ -993,7 +1222,10 @@ int InstallClock(char* p_game)
 		n += PatchIat(images[i], "kernel32.dll", "Sleep", (void*) TapSleep);
 		n += PatchIat(images[i], "winmm.dll", "timeGetTime", (void*) TapTimeGetTime);
 		n += PatchIat(images[i], "winmm.dll", "timeSetEvent", (void*) TapTimeSetEvent);
+		n += PatchIat(images[i], "winmm.dll", "timeKillEvent", (void*) TapTimeKillEvent);
 	}
+	if (g_fixedStep && !(GetEnvironmentVariableA("LR2HOOK_SYNCTIMERS", buf, sizeof(buf)) && buf[0] == '0'))
+		g_syncTimersOn = true;
 	Log("CLOCK speed x%d/1000, fixed step %lu us per frame, %d import slots", g_speedMilli, g_fixedStep, n);
 	return n;
 }
@@ -1021,12 +1253,13 @@ void InstallTaps()
 		n += PatchIat(g_base, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
 	}
 	ParseShots();
+	ParseTrace();
 	char kc[16];
 	g_activeClock = g_nKeys && GetEnvironmentVariableA("LR2HOOK_KEYCLOCK", kc, sizeof(kc)) && kc[0] == 'a';
 	if (g_activeClock)
 		Log("KEYS  key times are active time (frames, at most 50 ms each)");
 	// the Present tap also drives the fixed-step and the active key clocks
-	if (g_nShots || g_shotEvery || g_fixedStep || g_activeClock) {
+	if (g_nShots || g_shotEvery || g_fixedStep || g_activeClock || g_traceOut != INVALID_HANDLE_VALUE) {
 		n += PatchIat(game, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8);
 		n += PatchIat(g_base, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8);
 	}
@@ -1063,6 +1296,83 @@ void InstallFastStart()
 	bool a = WriteJmp(MOVIE_PLAY, (DWORD) TapMovieSkip);
 	bool b = g_moviePlayOurs && WriteJmp(g_moviePlayOurs, (DWORD) TapMovieSkip);
 	Log("lr2hook: fast start: movie player skipped (original %s, ours %s)", a ? "ok" : "FAILED", b ? "ok" : "-");
+}
+
+// --- fake time-stamp counter (rt4). The game clock is cTimer (timer.cpp), which reads RDTSC directly
+// (0x4b2b90 push a start mark, 0x4b2bc0 pop it and return the ticks since, 0x4b2c00 read the counter); only its
+// calibration uses QueryPerformanceCounter. With LR2HOOK_FIXEDSTEP the three are replaced (at the original
+// address and at our copy, our code calls its copies directly) by versions that read the fake clock as a
+// 1 GHz counter, so the game's frame time is exactly the fixed step.
+// Also 0x4f1bc0 (cWavStream stop: `while (m_busy == 1) {}` waits for the stream's worker thread): with the fast
+// fixed-step main thread it sometimes waited for ever (2 of 3 zero-hook races hung there); the replacement
+// yields while it waits and gives up after 1 s of real time (logged as WAVSTOP).
+const DWORD TSC_PUSH = 0x4b2b90, TSC_POP = 0x4b2bc0, TSC_READ = 0x4b2c00, WAV_STOP = 0x4f1bc0, WAV_PAUSE = 0x4f19b0;
+const DWORD c_fixedAt[4] = {TSC_PUSH, TSC_POP, TSC_READ, WAV_STOP};
+DWORD g_tscOurs[4] = {0, 0, 0, 0};
+
+LONGLONG ClockUs();
+
+__int64 FakeTsc()
+{
+	return (__int64) ClockUs() * 1000;
+}
+
+// thiscall without stack arguments == fastcall with `this` in ecx; edx:eax return in both.
+void __fastcall FakeTscPush(char* p_this)
+{
+	int depth = (*(int*) (p_this + 4))++;
+	*(__int64*) (p_this + 8 + depth * 8) = FakeTsc();
+}
+
+__int64 __fastcall FakeTscPop(char* p_this)
+{
+	int depth = --(*(int*) (p_this + 4));
+	return FakeTsc() - *(__int64*) (p_this + 8 + depth * 8);
+}
+
+__int64 __fastcall FakeTscRead(char*)
+{
+	return FakeTsc();
+}
+
+void __fastcall TapWavStop(char* p_this)
+{
+	DWORD pause = WAV_PAUSE;
+	__asm {
+		mov ecx, p_this
+		call pause
+	}
+	volatile LONG* busy = (volatile LONG*) (p_this + 0x90);
+	DWORD t0 = g_realGtc ? g_realGtc() : 0;
+	int spins = 0;
+	while (*busy == 1) {
+		if (++spins > 1000) {
+			g_realSleep(1);
+			if (g_realGtc && g_realGtc() - t0 > 1000) {
+				Log("WAVSTOP stream %08x: worker still busy after 1 s, not waiting any longer", (DWORD) p_this);
+				break;
+			}
+		}
+	}
+	IUnknown** buffer = (IUnknown**) (p_this + 0x70);
+	if (*buffer) {
+		(*buffer)->Release();
+		*buffer = 0;
+	}
+}
+
+void InstallFakeTsc()
+{
+	if (!g_fixedStep)
+		return;
+	DWORD to[4] = {(DWORD) FakeTscPush, (DWORD) FakeTscPop, (DWORD) FakeTscRead, (DWORD) TapWavStop};
+	int n = 0;
+	for (int i = 0; i < 4; i++) {
+		n += WriteJmp(c_fixedAt[i], to[i]);
+		if (g_tscOurs[i])
+			n += WriteJmp(g_tscOurs[i], to[i]);
+	}
+	Log("CLOCK cTimer RDTSC reads replaced by the fixed-step clock (%d entry points)", n);
 }
 
 struct sCounts {
@@ -1194,6 +1504,9 @@ void Apply()
 			ParseHex(a3, &v3);
 			ParseHex(a4, &v4);
 			DWORD orig = v1, ours = (DWORD) g_base + v2;
+			for (int ti = 0; ti < 4; ti++) // rt4 fixed step: our copies of the replaced functions
+				if (orig == c_fixedAt[ti])
+					g_tscOurs[ti] = ours;
 			if (orig == MOVIE_PLAY)
 				g_moviePlayOurs = ours;
 			// F <orig> <our rva> <hookable 1/0> <our size> <unit> <name>
@@ -1245,6 +1558,7 @@ void Apply()
 	if (*(BYTE*) 0x51a443 == 0x83 && WriteJmp(0x51a443, (DWORD) TapAmsgExit)) // `cmp dword [..], 1`
 		Log("lr2hook: _amsg_exit tap at 0051a443");
 	InstallFastStart();
+	InstallFakeTsc();
 	g_rt->stage = 2;
 	Log("lr2hook: %d game functions hooked, %d dll bodies sent back to the original, %d crt bodies unified, "
 		"%d references to globals/vtables redirected, %d skipped (under 5 bytes), %d failed",
