@@ -65,7 +65,7 @@ struct sGameState {
 	int m_unk0x14;                // 0x14
 	int m_numPlayers;             // 0x18
 	int m_splitMode;              // 0x1c 1 = horizontal split, 2 = ... (hudpositions.cpp)
-	int m_unk0x20;                // 0x20
+	float m_unk0x20;              // 0x20 (a time scale: bonusai.cpp)
 	int m_unk0x24;                // 0x24
 	struct sGamePlayer* m_players[8]; // 0x28 (gameview.h)
 	cObject* m_unk0x48;           // 0x48 (a cUnk0x4c4140 to the reverb manager)

@@ -1,11 +1,19 @@
 // Stubs and placeholder globals the ui cluster (w/ci-ui) needs for code that other units / clusters
 // own. Only this cluster appends here; src/stubs.cpp only shrinks (notes/cluster_brief.md).
+
 #include "gamemgr.h"
 #include "gameview.h"
-
 #include "effectsmanager.h"
 #include "secondaryfxmanager.h"
 #include "stubs.h"
+#include "cheatinput.h"
+#include "menulist.h"
+#include "skelmobile.h"
+#include "bonusai.h"
+#include "menuscreens.h"
+#include "textpair.h"
+#include "camera.h"
+
 
 
 
@@ -41,6 +49,9 @@ int cUnk0x554484::FUN_00411eb0(int p_code)
 
 // STUB: LEGORACERS2 0x41c310
 cGmObj0xb0::cGmObj0xb0(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
+
+// STUB: LEGORACERS2 0x41c3f0
+void cBonusAIObject::VTable0x54() {}
 
 // STUB: LEGORACERS2 0x41c500
 void cGmObj0xb0::FUN_0041c500(int p_a) {}
@@ -181,6 +192,15 @@ cGmPlayer* FUN_004487b0(int p_index)
 // STUB: LEGORACERS2 0x44e190
 void cGmObj0x9c::FUN_0044e190(int p_a, int p_b, int p_c) {}
 
+// STUB: LEGORACERS2 0x4534b0
+void cBonusAIObject::VTable0x68() {}
+
+// STUB: LEGORACERS2 0x455d10
+void cBonusAIObject::VTable0x6c() {}
+
+// STUB: LEGORACERS2 0x455d60
+void cBonusAIObject::FUN_004a2f10() {}
+
 // STUB: LEGORACERS2 0x45f610
 void cGameManager::FUN_0045f610() {}
 
@@ -260,6 +280,21 @@ void cGmWorld::FUN_0049b4d0() {}
 // STUB: LEGORACERS2 0x4b5460
 cGmObj0xc0::cGmObj0xc0(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
 
+// STUB: LEGORACERS2 0x4b6230
+void cBonusAIPaths::FUN_004b6230(sBonusAITrack** p_track, int* p_index, sVec3* p_pos, sVec3* p_dir, int p_a, int p_b, int p_c) {}
+
+// STUB: LEGORACERS2 0x4b6930
+void cBonusAIPaths::FUN_004b6930(sBonusAITrack** p_track, int* p_index, sVec3* p_pos) {}
+
+// STUB: LEGORACERS2 0x4b6fa0
+void cBonusAIObject::FUN_004b6fa0() {}
+
+// STUB: LEGORACERS2 0x4b73d0
+int cBonusAIObject::FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c)
+{
+	return 0;
+}
+
 // STUB: LEGORACERS2 0x4b92b0
 void sInputDeviceRecord::FUN_004b92b0(const sRawInput* p_raw)
 {
@@ -270,8 +305,6 @@ void sInputDeviceRecord::FUN_004b9370(const sInputDeviceRecord* p_other)
 {
 }
 // ---- w/g11 (menu list, cheat input) ----
-#include "cheatinput.h"
-#include "menulist.h"
 
 // The cheat button sequences (0x53ec88) - the real table data is not extracted yet (all zero).
 // GLOBAL: LEGORACERS2 0x53ec88
@@ -290,3 +323,35 @@ unsigned int g_menuSelectedColor;
 // Colour table (0x561238) of the front-end unit; its static initialiser is in w/g36's unit.
 // GLOBAL: LEGORACERS2 0x561238
 unsigned int g_unk0x561238;
+
+// ---- w/g22 (cSkelMobile stand-ins for g27 / g17 classes, ci-game) ----
+
+// Provisional stand-ins for code of other units (g17 / g27's generalmobile and skeleton units);
+// see skelmobile.h.
+
+// (stand-in for 0x4c1ee0, annotated elsewhere: cSkeleton / cMobileBody / sUnk0x4faef0Owner)
+cSkelBase::cSkelBase(void* p_desc) : cObject(9, 0, 0)
+{
+}
+
+// GLOBAL: LEGORACERS2 0x579118
+float g_unk0x579118;
+
+
+// STUB: LEGORACERS2 0x45f950
+void FUN_0045f950(void* p_a, int p_b, char* p_c)
+{
+}
+
+// STUB: LEGORACERS2 0x4a6440
+sSkelRecord* cSkelUnk54::FUN_004a6440()
+{
+	return 0;
+}
+
+// (0x4c1f50 ..: the skeleton base class virtuals are inline in skelmobile.h)
+
+// STUB: LEGORACERS2 0x448750
+void sUnk0x448750::FUN_00448750(int p_index, float p_value)
+{
+}

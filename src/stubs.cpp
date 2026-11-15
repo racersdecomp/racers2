@@ -484,11 +484,6 @@ void sVec3Ext::FUN_0043f200(const sVec3& p_other)
 {
 }
 
-// STUB: LEGORACERS2 0x448750
-void sUnk0x448750::FUN_00448750(int p_index, int p_value)
-{
-}
-
 // STUB: LEGORACERS2 0x44db00
 int cUnk0x554494::FUN_0044db00(const char* p_name, int* p_result)
 {

@@ -416,7 +416,8 @@ public:
 // The settings part of the Game Manager (+0x130; the initialised pointer at 0x53e3bc, gamemgr.cpp).
 // Offsets here are relative to +0x130 (0x98 = manager 0x1c8, 0x220 = manager 0x350).
 struct sGameSettings {
-	char m_unk0x00[0x98];
+	sControlSetup m_controls; // 0x00 (manager 0x130; m_names: menuunk530498.cpp)
+	char m_unk0x2c[0x98 - 0x2c];
 	float m_musicVolume;      // 0x98
 	char m_unk0x9c[0x14];
 	int m_language;           // 0xb0

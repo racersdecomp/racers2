@@ -17,6 +17,7 @@ extern cGameManager g_unk0x5543f8;
 
 #define LR2_GM_MEMBER(type, offset) (*(type*) ((char*) &g_unk0x5543f8 + (offset)))
 
+class cLocalisation;     // 0x74 the localisation object
 class cHudResources;     // 0x78 the front-end / game flow manager (ctor 0x426f20)
 struct sUnk0x554474;     // 0x7c "Race Manager" (ctor 0x40b9c0)
 struct cUnk0x554478;     // 0x80 "Battle Manager" (ctor 0x406040)
@@ -39,7 +40,10 @@ class cGmObj0x5544cc;    // 0xd4 loading progress display (ctor 0x4338c0)
 // cars, read as an int array).
 #define g_unk0x554450 LR2_GM_MEMBER(int, 0x58)
 #define g_unk0x5544dc ((int*) ((char*) &g_unk0x5543f8 + 0xe4))
+// 0x55dfd4 = +0x9bdc, the "ScreenPrinter" (ctor 0x45f770; read as a plain pointer).
+#define g_unk0x55dfd4 LR2_GM_MEMBER(void*, 0x9bdc)
 
+#define g_unk0x55446c LR2_GM_MEMBER(cLocalisation*, 0x74)
 #define g_unk0x554470 LR2_GM_MEMBER(cHudResources*, 0x78)
 #define g_unk0x554474 LR2_GM_MEMBER(sUnk0x554474*, 0x7c)
 #define g_unk0x554478 LR2_GM_MEMBER(cUnk0x554478*, 0x80)
