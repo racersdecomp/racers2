@@ -4,23 +4,10 @@
 #include "generalmobile.h"
 #include "model.h"
 #include "objectfactory.h"
+#include "animmaster.h"
 
 // Unit 0x4c1d80 - 0x4c2e00: cSkeleton ("skeleton buffer space"), its factory and the static factory
 // object g_skeletonFactory (0x67a3f8).
-
-// The object at cSkeleton+0x1e4 (created in the big slot 4 function). Provisional: only slot 0
-// (deleting destructor) and slot 7 (0x1c) are used here.
-class cUnk0x1e4 {
-public:
-	virtual ~cUnk0x1e4() {}
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c();
-};
 
 // The object at cSkeleton+0x284 (provisional; 0x4e8090 and 0x4e82b0 are in the engine).
 class cUnk0x284 {
@@ -125,7 +112,7 @@ public:
 	float m_unk0x1cc;            // 0x1cc blend time
 	unsigned int m_unk0x1d0;     // 0x1d0 bit 0: restart the blend
 	sQuat m_unk0x1d4;            // 0x1d4
-	cUnk0x1e4* m_unk0x1e4;       // 0x1e4 the cAnimMaster (animmaster.h)
+	cAnimMaster* m_unk0x1e4;     // 0x1e4 the animation master (made by slot 4)
 	int m_unk0x1e8;              // 0x1e8
 	sVec3 m_unk0x1ec;            // 0x1ec position offset of the root bone
 	sVec3 m_unk0x1f8;            // 0x1f8 velocity (in the body frame)

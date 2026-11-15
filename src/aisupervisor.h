@@ -358,7 +358,10 @@ public:
 	unsigned int m_unk0xd8;            // 0xd8
 	int m_unk0xdc;                     // 0xdc
 	int m_unk0xe0;                     // 0xe0
-	char m_unk0xe4[0x11c - 0xe4];      // 0xe4
+	int m_unk0xe4[5];                  // 0xe4 surface record (5 dwords; the short at 0xf4 is its type), written by cSkelMobile 0x452b30
+	char m_unk0xf8[0xfc - 0xf8];       // 0xf8
+	float m_unk0xfc;                   // 0xfc read by cSkelMobile 0x452dd0
+	char m_unk0x100[0x11c - 0x100];    // 0x100
 	cAIReplay* m_unk0x11c;             // 0x11c
 	struct sAIState* m_unk0x120;       // 0x120
 	char m_unk0x124[0x130 - 0x124];    // 0x124
@@ -409,7 +412,7 @@ struct sAIState {
 // The big stompy mech racer (unit 0x445bd0, mech.cpp / mech.h): the AI object of the "BIG STOMPY MECH RACER" (vtable 0x53175c).
 // SIZE 0x228 (0x445ef0)
 class cMechBody;
-class cUnk0x4c5560;
+class cAnimMaster; // animmaster.h
 // VTABLE: LEGORACERS2 0x53175c
 class cAIObject0x445ef0 : public cAIObject {
 public:
@@ -439,7 +442,7 @@ public:
 	void FUN_00447120();
 
 	cMechBody* m_unk0x1f4;           // 0x1f4 the body (a skeleton mobile)
-	cUnk0x4c5560* m_unk0x1f8;        // 0x1f8 its animation controller
+	cAnimMaster* m_unk0x1f8;         // 0x1f8 the body's animation master
 	int m_unk0x1fc;                  // 0x1fc IDLE_LOOP animation
 	int m_unk0x200;                  // 0x200
 	int m_unk0x204;                  // 0x204 SUPERRUN_LOOP animation

@@ -8,11 +8,41 @@ extern float g_unk0x579118;
 extern float g_unk0x5790cc;
 #include "gmglobals.h" // g_unk0x55dfd4
 #include "screenprinter.h"
-#include "skeleton.h"
+#include "bonusai.h"
+#include "aisupervisor.h"
+#include "collisiongrid.h"
+#include "hullmodel.h"
 
-// ci-ui merge: views of other units forward inline to the real classes.
-inline sSkelRecord* cSkelUnk54::FUN_004a6440() { return (sSkelRecord*) ((cUnk0x54*) this)->FUN_004a6440(); }
-inline void cSkelBase::FUN_004c24b0(const sVec3* p_vec) { ((cSkeleton*) this)->FUN_004c24b0(p_vec); }
+// What FUN_004a6440 returns (copied into the owner at 0xe4 as five dwords).
+struct sSkelRecord {
+	int m_unk0x00[4];
+	short m_type; // 0x10
+	short m_unk0x12;
+};
+
+class cSkelUnk54 {
+public:
+	sSkelRecord* FUN_004a6440() { return (sSkelRecord*) ((cUnk0x54*) this)->FUN_004a6440(); }
+};
+
+// The object the global at 0x53e3c0+0x48 points to (a cObject with a body at +0x58).
+class cSkelPlayerBody {
+public:
+	virtual void VTable0x00();
+	virtual void VTable0x04();
+	virtual void VTable0x08();
+	virtual void VTable0x0c(void* p_a, sVec3* p_b, float p_c);
+};
+
+// The object the global at 0x53e3c0+0x48 points to (a cObject with a body at +0x58).
+class cSkelPlayer : public cObject {
+public:
+	// 0x4c4200 (hullmodel.h sUnk0x4faef0Owner)
+	void FUN_004c4200(sVec3* p_a, sVec3* p_b, sVec3* p_c) { ((sUnk0x4faef0Owner*) this)->FUN_004c4200(p_a, p_b, p_c); }
+
+	cSkelPlayerBody m_body; // 0x58
+};
+
 extern char g_unk0x553888[];
 
 
@@ -80,9 +110,13 @@ static inline void Scale(sVec3* p_dest, float p_s, const sVec3& p_v)
 static const float k_unk0x530c58 = 1.0f / 180.0f;
 
 // FUNCTION: LEGORACERS2 0x452460
-cSkelMobile::cSkelMobile(void* p_desc)
-	: cSkelBase(p_desc), m_unk0x2e8(1), m_unk0x2a4(0), m_unk0x304(0), m_unk0x32c(0), m_unk0x334(0), m_unk0x308(0)
+cSkelMobile::cSkelMobile(sSkeletonDesc* p_desc)
+	: cSkeleton(p_desc), m_unk0x2e8(1), m_unk0x2a4(0)
 {
+	m_footsteps.m_on = 0;
+	m_footsteps.m_next = 0;
+	m_footsteps.m_wrapped = 0;
+	m_footsteps.m_numVoices = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4524b0
@@ -92,7 +126,7 @@ int cSkelMobile::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x4524c0
-void cSkelMobile::FUN_004524c0(cSkelOwner* p_owner, int p_a)
+void cSkelMobile::FUN_004524c0(cAIObject* p_owner, int p_a)
 {
 	m_unk0x2ac = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
 	m_unk0x2c4 = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
@@ -115,9 +149,9 @@ void cSkelMobile::FUN_004524c0(cSkelOwner* p_owner, int p_a)
 // FUNCTION: LEGORACERS2 0x4525b0
 void cSkelMobile::FUN_004525b0(float p_time, int p_a)
 {
-	sVec3 v = *(sVec3*) ((char*) this + 0x1f8);
+	sVec3 v = m_unk0x1f8;
 	sMatrix33 mat;
-	mat.FUN_004a4d30(Body0x1c());
+	mat.FUN_004a4d30(GetRot());
 	v.FUN_004a4e00(mat);
 	m_unk0x2a8 &= 0xfffffff7;
 	if (v.m_y * v.m_y + v.m_z * v.m_z + v.m_x * v.m_x < 0.001f) {
@@ -126,9 +160,9 @@ void cSkelMobile::FUN_004525b0(float p_time, int p_a)
 
 	float scale = m_unk0x2f4;
 	sVec3 d;
-	d.m_x = v.m_x * p_time * scale - m_unk0x118.m_x;
-	d.m_y = v.m_y * p_time * scale - m_unk0x118.m_y;
-	d.m_z = v.m_z * p_time * scale - m_unk0x118.m_z;
+	d.m_x = v.m_x * p_time * scale - m_unk0xc0.m_x;
+	d.m_y = v.m_y * p_time * scale - m_unk0xc0.m_y;
+	d.m_z = v.m_z * p_time * scale - m_unk0xc0.m_z;
 	float dot = d.m_z * m_unk0x2ac.m_z + d.m_y * m_unk0x2ac.m_y + d.m_x * m_unk0x2ac.m_x;
 	sVec3 e = d;
 	if (dot != 0.0f && sqrt(e.FUN_00431ef0(e)) != 0.0f) {
@@ -146,7 +180,7 @@ void cSkelMobile::FUN_004525b0(float p_time, int p_a)
 	w.m_x = inv * d.m_x;
 	w.m_y = inv * d.m_y;
 	w.m_z = inv * d.m_z;
-	float f = m_unk0x178 * 0.4f;
+	float f = m_unk0x120 * 0.4f;
 	w.m_x = f * w.m_x;
 	w.m_y = w.m_y * f;
 	w.m_z = w.m_z * f;
@@ -192,7 +226,7 @@ void cSkelMobile::FUN_004525b0(float p_time, int p_a)
 		zero.m_z = 0.0f;
 		sQuat q;
 		q.FUN_004a5850(m_unk0x2b8, zero, m_unk0x2c4, 0);
-		Body0x24(&q);
+		SetRot(&q);
 	}
 
 	m_unk0x2f8 = m_unk0x2f8 - g_unk0x5790d4;
@@ -231,21 +265,21 @@ void cSkelMobile::FUN_00452a80(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x452b30
-int cSkelMobile::Body0x34(sSkelContact* p_contact)
+int cSkelMobile::VTable0x34(sContact* p_contact)
 {
-	sSkelContactBody* side = p_contact->m_a;
-	if (side->m_owner == (cObject*) m_unk0x54) {
-		side = p_contact->m_b;
+	sCollisionShape* side = p_contact->m_shapeA;
+	if (side->m_owner == (cObject*) cObject::m_unk0x54) {
+		side = p_contact->m_shapeB;
 	}
 	cObject* other = side->m_owner;
 	m_unk0x300 = (int) other;
 	m_unk0x2a8 |= 1;
 	m_unk0x2ac = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
 	if (m_unk0x2a4) {
-		int* record = m_unk0x2a4->m_record;
+		int* record = m_unk0x2a4->m_unk0xe4;
 		g_unk0x55dfd4->FUN_0045f950(0, g_unk0x553888);
 		if (other == g_unk0x53e3c0->m_unk0x48) {
-			sVec3 pos = *Body0x14();
+			sVec3 pos = *GetPos();
 			sVec3 out;
 			char scratch[12];
 			((cSkelPlayer*) g_unk0x53e3c0->m_unk0x48)->FUN_004c4200(&pos, (sVec3*) scratch, &out);
@@ -262,8 +296,8 @@ int cSkelMobile::Body0x34(sSkelContact* p_contact)
 		else if (other->m_unk0x54) {
 			sSkelRecord* rec = ((cSkelUnk54*) other->m_unk0x54)->FUN_004a6440();
 			if (rec && rec->m_type == 100) {
-				m_unk0x2c4 = p_contact->m_pos;
-				m_unk0x2ac = p_contact->m_pos;
+				m_unk0x2c4 = p_contact->m_unk0x0c;
+				m_unk0x2ac = p_contact->m_unk0x0c;
 				m_unk0x2a8 |= 2;
 				if (m_unk0x2a4) {
 					for (int i = 0; i < 5; i++) {
@@ -274,8 +308,8 @@ int cSkelMobile::Body0x34(sSkelContact* p_contact)
 		}
 	}
 	sVec3 up = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
-	m_unk0x2dc = *Body0x14();
-	if (m_unk0x2a4 && (m_unk0x2a4->m_flags & 4)) {
+	m_unk0x2dc = *GetPos();
+	if (m_unk0x2a4 && (m_unk0x2a4->m_unk0xd8 & 4)) {
 		up = m_unk0x2ac;
 	}
 	float d = up.m_x * m_unk0x2ac.m_x + up.m_y * m_unk0x2ac.m_y + up.m_z * m_unk0x2ac.m_z;
@@ -292,27 +326,27 @@ int cSkelMobile::Body0x34(sSkelContact* p_contact)
 // FUNCTION: LEGORACERS2 0x452dd0
 int cSkelMobile::VTable0x24()
 {
-	m_unk0x160 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_unk0x124 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_unk0x10c = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_unk0x108 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_unk0xcc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_unk0xb4 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	if (m_unk0x2a8 & 2) {
 		m_unk0x18c |= 0x40000;
 		return 0;
 	}
-	cSkelOwner* owner = m_unk0x2a4;
-	if (owner == 0 || !(owner->m_flags & 4)) {
+	cAIObject* owner = m_unk0x2a4;
+	if (owner == 0 || !(owner->m_unk0xd8 & 4)) {
 		FUN_004a6620();
 		return 0;
 	}
-	m_unk0x154 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	float mass = owner->m_mass;
-	Scale(&m_unk0x160, g_unk0x579118, m_unk0x10c);
-	Scale(&m_unk0x154, g_unk0x579118, m_unk0x100);
-	float s = g_unk0x5790cc * m_unk0x178;
+	m_unk0xfc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	float mass = owner->m_unk0xfc;
+	Scale(&m_unk0x108, g_unk0x579118, m_unk0xb4);
+	Scale(&m_unk0xfc, g_unk0x579118, m_unk0xa8);
+	float s = g_unk0x5790cc * m_unk0x120;
 	sVec3 t = m_unk0x2c4;
 	t *= s * mass;
-	m_unk0x154 += t;
-	m_unk0x154.m_y = (1.0f - mass) * s + m_unk0x154.m_y;
+	m_unk0xfc += t;
+	m_unk0xfc.m_y = (1.0f - mass) * s + m_unk0xfc.m_y;
 	return 0;
 }
 
@@ -321,17 +355,17 @@ int cSkelMobile::VTable0x20()
 {
 	if (m_unk0x18c & 0x40000) {
 		m_unk0x18c &= ~0x40000;
-		m_unk0x154.m_x = 0.0f;
-		m_unk0x154.m_y = 0.0f;
-		m_unk0x154.m_z = 0.0f;
+		m_unk0xfc.m_x = 0.0f;
+		m_unk0xfc.m_y = 0.0f;
+		m_unk0xfc.m_z = 0.0f;
 	}
 	if (m_unk0x18c & 0x20000) {
-		m_unk0x154 = Add(m_unk0x154, m_unk0x288);
+		m_unk0xfc = Add(m_unk0xfc, m_unk0x288);
 		m_unk0x18c &= ~0x20000;
 	}
-	if ((m_unk0x2a8 & 8) && m_unk0x118.FUN_inline_LengthSq() < 0.1f) {
-		m_unk0x118 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-		m_unk0x100 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	if ((m_unk0x2a8 & 8) && m_unk0xc0.FUN_inline_LengthSq() < 0.1f) {
+		m_unk0xc0 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		m_unk0xa8 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	}
 	unsigned int flags = m_unk0x2a8 & ~4;
 	m_unk0x2a8 = flags;
@@ -363,35 +397,35 @@ int cSkelMobile::VTable0x20()
 // FUNCTION: LEGORACERS2 0x453210
 void cSkelMobile::FUN_00453210(int p_index)
 {
-	if (m_unk0x304 != 0) {
-		sSkelTrack* track = m_unk0x1e4->m_tracks[p_index];
-		float time = track->m_time;
+	if (m_footsteps.m_on != 0) {
+		cAnimTrack* track = m_unk0x1e4->m_tracks[p_index];
+		float time = track->m_pose.m_frame;
 		float rate;
-		if (track->m_info) {
-			rate = track->m_info->m_rate;
+		if (track->m_entry) {
+			rate = track->m_entry->m_unk0x138;
 		}
 		else {
 			rate = 30.0f;
 		}
 		float& t = *(float*) &p_index;
 		t = (30.0f / rate) * time;
-		if (m_unk0x334 != 0 && t < m_unk0x330) {
-			m_unk0x334 = 0;
+		if (m_footsteps.m_wrapped != 0 && t < m_footsteps.m_lastFrame) {
+			m_footsteps.m_wrapped = 0;
 		}
-		float* entry = m_unk0x33c[m_unk0x32c];
+		sSkelStep* entry = &m_footsteps.m_steps[m_footsteps.m_next];
 		FloatToInt(t);
-		if (!(t < entry[0]) && m_unk0x334 == 0) {
-			Body0x14();
-			m_unk0x32c++;
-			if (m_unk0x32c >= m_unk0x338) {
-				m_unk0x32c = 0;
-				m_unk0x334 = 1;
-				m_unk0x330 = t;
+		if (!(t < entry->m_unk0x00) && m_footsteps.m_wrapped == 0) {
+			GetPos();
+			m_footsteps.m_next++;
+			if (m_footsteps.m_next >= m_footsteps.m_numSteps) {
+				m_footsteps.m_next = 0;
+				m_footsteps.m_wrapped = 1;
+				m_footsteps.m_lastFrame = t;
 			}
 			if (m_unk0x2fc != 0) {
-				int v = ((int*) entry)[2];
+				int v = entry->m_unk0x08;
 				if (v >= 0) {
-					m_unk0x30c[v]->VTable0x34();
+					m_footsteps.m_voices[v]->VTable0x34();
 				}
 			}
 		}

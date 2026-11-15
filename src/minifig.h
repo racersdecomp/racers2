@@ -12,7 +12,7 @@
 #include "unk679e34.h"
 #include "generalmobile.h"
 #include "animmaster.h"
-#include "skeleton.h"
+#include "skelmobile.h"
 #include "aisupervisor.h"
 #include "bonussupport.h"
 #include "chardb.h"
@@ -54,37 +54,6 @@ struct sMiniFigDesc {
 	int m_unk0x64;              // 0x64 (globals of this type are 0x68 apart, sharedchars.cpp)
 };
 
-// Animation controller of a character part (cMiniFigPart::m_unk0x1e4). Provisional; the methods
-// are at 0x4c5560 - 0x4c5720.
-struct sUnk0x4c5560Inner {
-	char m_unk0x00[0x144]; // 0x00
-	float m_unk0x144;      // 0x144
-};
-
-struct sUnk0x4c5560Slot {
-	int m_unk0x00;                // 0x00
-	sUnk0x4c5560Inner* m_unk0x04; // 0x04
-};
-
-// It is a cAnimMaster (animmaster.h): the methods forward to it.
-class cUnk0x4c5560 {
-public:
-	cAnimMaster* FUN_inline_Master() { return (cAnimMaster*) this; }
-	int FUN_004c5560(const char* p_name, int p_slot) { return FUN_inline_Master()->FUN_004c5560(p_name, p_slot); }
-	void FUN_004c55f0(const char* p_name, int p_slot) { FUN_inline_Master()->FUN_004c55f0(p_name, p_slot); }
-	void FUN_004c5640(int p_id, int p_slot) { FUN_inline_Master()->FUN_004c5640(p_id, p_slot); }
-	void FUN_004c56a0(int p_slot, float p_a, float p_b, int p_c) { FUN_inline_Master()->FUN_004c56a0(p_slot, p_a, p_b, p_c); }
-	void FUN_004c56c0(int p_slot, float p_a) { FUN_inline_Master()->FUN_004c56c0(p_slot, p_a); }
-	void FUN_004c5720(float p_a) { FUN_inline_Master()->FUN_004c5720(p_a); }
-	void FUN_004c5680(int p_slot) { FUN_inline_Master()->FUN_004c5680(p_slot); }
-	void FUN_004c56e0(float p_a, int p_slot) { FUN_inline_Master()->FUN_004c56e0(p_a, p_slot); }
-	float FUN_004c5700(int p_slot) { return FUN_inline_Master()->FUN_004c5700(p_slot); }
-
-	char m_unk0x00[0x84];         // 0x00
-	int m_unk0x84;                // 0x84
-	char m_unk0x88[0x90 - 0x88];  // 0x88
-	sUnk0x4c5560Slot* m_unk0x90[4]; // 0x90
-};
 
 // cObject::m_flags viewed on its own: bit 3 (0x08) is "visible"; 0x2000000 is set whenever it is
 // cleared.
@@ -210,10 +179,11 @@ struct sUnk0x55449cView {
 	cUnk0x4766c0* m_unk0x88;    // 0x88
 };
 
-// Description of the body of a character (model, skeleton and animation files): sGeneralMobileDesc
-// plus two file names (0xf0: "bsb", 0x170: "skn"; the model is the "md2" in sGeneralMobileDesc).
+// Description of the body of a character (model, skeleton and animation files): a cSkeleton
+// description (sSkeletonDesc, skeleton.h: its 0x80 bytes at 0xf0 are the "bsb" skeleton file name)
+// plus the "skn" name at 0x170; the model is the "md2" in sGeneralMobileDesc.
 // SIZE 0x1f0
-struct sMiniFigBodyDesc : public sGeneralMobileDesc {
+struct sMiniFigBodyDesc : public sSkeletonDesc {
 	sMiniFigBodyDesc(const char* p_skn, const char* p_bsb, const char* p_md2);
 
 	// The "bsb" name starts at 0xf0, inside sGeneralMobileDesc's m_unk0xf0 - m_unk0xfc (the original's
@@ -228,23 +198,15 @@ struct sMiniFigHeadDesc : public sGeneralMobileDesc {
 	sMiniFigHeadDesc(const char* p_md2);
 };
 
-// Stand-in for cSkelMobile (0x452460, unit 0x452360, size 0x39c) and its bases: its constructor
-// is out of line and not decompiled in this tree. cSkelMobile is cluster ci-ui's (g22): at the final
-// merge derive cMiniFigPart from it and drop this class and its 0x452460 stub (stubs_game.cpp).
-// cMiniFigPart declares the members from 0x18c on, so the allocated size (0x3a0) is right.
-class cMiniFigBase : public cUnk0x5308d0 {
-public:
-	cMiniFigBase(sGeneralMobileDesc* p_desc); // 0x452460
-};
-
-// One model of a character (body, with an animated skeleton), size 0x3a0. Like cGeneralMobile it
-// has two vtables: 0x531b90 at +0 (cObject) and 0x531b40 at +0x58 (cMobileBody). The head is a
-// plain cUnk0x5308d0, which cMiniFig also types as cMiniFigPart (provisional).
+// One model of a character (body, with an animated skeleton): a cSkelMobile (skelmobile.h) plus
+// the character that owns it, 0x3a0 bytes. The head is a plain cUnk0x5308d0, which cMiniFig also
+// types as cMiniFigPart (provisional).
+// SIZE 0x3a0
 // VTABLE: LEGORACERS2 0x531b90 cObject
 // VTABLE: LEGORACERS2 0x531b40 cMobileBody
-class cMiniFigPart : public cMiniFigBase {
+class cMiniFigPart : public cSkelMobile {
 public:
-	cMiniFigPart(sGeneralMobileDesc* p_desc); // 0x44ec20
+	cMiniFigPart(sSkeletonDesc* p_desc); // 0x44ec20
 
 	cUnk0x54* FUN_inline_Body() { return (cUnk0x54*) ((char*) this + 0x58); }
 
@@ -258,50 +220,7 @@ public:
 	virtual void VTable0x10(int p_contact);
 
 	void FUN_00451800(float p_speed);
-	int FUN_00452fc0();
-	// cSkeleton's (skeleton.h), sCamOwner's (camerarig.h) and cBonusPerson's (bonussupport.h) methods.
-	void FUN_004c1e10(int p_a) { ((cSkeleton*) this)->FUN_004c1e10(p_a); }
-	void FUN_004525b0(float p_a, int p_b);
-	void FUN_004c26e0(int p_a); // (sCamOwner's stub, camerarig.h; inline in minifig.cpp)
-	void FUN_004c24b0(const sVec3* p_a) { ((cSkeleton*) this)->FUN_004c24b0(p_a); }
-	void FUN_00452a40(const sQuat* p_a) { ((cBonusPerson*) this)->FUN_00452a40((sQuat*) p_a); }
-	void FUN_004c2b60(sVec3* p_pos, sQuat* p_rot);
-	void FUN_004c2770(float p_angle) { ((cSkeleton*) this)->FUN_004c2770(p_angle); }
-	void FUN_004524c0(cMiniFigCar* p_car, int p_a);
-	void FUN_00452a80(float p_a);
-	void FUN_00453210(int p_a);
 
-	unsigned int m_unk0x18c;           // 0x18c
-	char m_unk0x190[0x19c - 0x190];    // 0x190
-	sVec3 m_unk0x19c;                  // 0x19c
-	char m_unk0x1a8[0x1cc - 0x1a8];    // 0x1a8
-	float m_unk0x1cc;                  // 0x1cc
-	char m_unk0x1d0[0x1e4 - 0x1d0];    // 0x1d0
-	cUnk0x4c5560* m_unk0x1e4;          // 0x1e4
-	char m_unk0x1e8[0x2a8 - 0x1e8];    // 0x1e8
-	unsigned int m_unk0x2a8;           // 0x2a8
-	char m_unk0x2ac[0x2b8 - 0x2ac];    // 0x2ac
-	sVec3 m_unk0x2b8;                  // 0x2b8
-	char m_unk0x2c4[0x300 - 0x2c4];    // 0x2c4
-	int m_unk0x300;                    // 0x300
-	union {
-		struct {
-			int m_unk0x304;            // 0x304
-			int m_unk0x308;            // 0x308
-			cSoundVoice* m_unk0x30c;   // 0x30c
-			cSoundVoice* m_unk0x310;   // 0x310
-		};
-		cSoundVoice* m_unk0x304v[4];   // 0x304 (the footstep voices are the last two)
-	};
-	char m_unk0x314[0x338 - 0x314];    // 0x314
-	int m_unk0x338;                    // 0x338
-	float m_unk0x33c;                  // 0x33c
-	int m_unk0x340;                    // 0x340
-	int m_unk0x344;                    // 0x344
-	float m_unk0x348;                  // 0x348
-	int m_unk0x34c;                    // 0x34c
-	int m_unk0x350;                    // 0x350
-	char m_unk0x354[0x39c - 0x354];    // 0x354
 	cMiniFig* m_unk0x39c;              // 0x39c
 };
 
@@ -599,9 +518,5 @@ public:
 	int m_unk0x188;               // 0x188
 	sVec3 m_unk0x18c;             // 0x18c
 };
-
-// cMiniFigPart is really a cSkelMobile: its FUN_<addr> methods forward inline (skelfwd.h).
-#define MINIFIG_H_DONE
-#include "skelfwd.h" // (emitted once skelmobile.h is also included)
 
 #endif // MINIFIG_H

@@ -1,5 +1,4 @@
 #include "mech.h"
-#include "skelmobile.h" // with minifig.h: the cMiniFigPart -> cSkelMobile forwarders (skelfwd.h)
 
 #include "eventnames.h"
 #include "gamestatics.h"
@@ -63,7 +62,7 @@ struct sMechBodyDesc : public sMiniFigBodyDesc {
 sMechBodyDesc g_unk0x56e2a0 = sMechBodyDesc("game data\\animation\\bluemech\\bluemech.skn", "game data\\animation\\bluemech\\bluemech.bsb", "game data\\animation\\bluemech\\bluemech.md2");
 
 // FUNCTION: LEGORACERS2 0x445ec0
-cMechBody::cMechBody(sGeneralMobileDesc* p_desc) : cMiniFigBase(p_desc)
+cMechBody::cMechBody(sSkeletonDesc* p_desc) : cSkelMobile(p_desc)
 {
 }
 
@@ -103,7 +102,7 @@ void cAIObject0x445ef0::FUN_004a2f10()
 	FUN_004b9850(m_unk0x1f4->cMobileBody::m_unk0x08);
 	m_unk0x90 = sName24("cMechAIObject");
 	m_unk0x1f8 = m_unk0x1f4->m_unk0x1e4;
-	m_unk0x1f8->m_unk0x84 = 1;
+	m_unk0x1f8->m_mode = 1;
 	m_unk0x1fc = m_unk0x1f8->FUN_004c5560("IDLE_LOOP", 1);
 	m_unk0x204 = m_unk0x1f8->FUN_004c5560("SUPERRUN_LOOP", 1);
 	m_unk0x1f8->FUN_004c5640(m_unk0x1fc, 0);
@@ -113,7 +112,7 @@ void cAIObject0x445ef0::FUN_004a2f10()
 	m_unk0x220 = k_unk0x5316a8;
 	m_unk0x214 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_unk0x224 = 0.0f;
-	m_unk0x1f4->FUN_inline_Part()->FUN_004524c0((cMiniFigCar*) this, 1);
+	m_unk0x1f4->FUN_004524c0(this, 1);
 	cAIObject::FUN_004a2f10();
 	if (FUN_0044b060() == 1) {
 		g_unk0x5543f8.FUN_0045e930(m_unk0x1f4->m_unk0x48, 0);
@@ -183,8 +182,8 @@ int cAIObject0x445ef0::VTable0x18(float p_time)
 		steer = -100.0f;
 	}
 
-	m_unk0x1f4->FUN_inline_Part()->FUN_00452a80(steer);
-	m_unk0x1f4->FUN_inline_Part()->FUN_004525b0(1.0f, 0);
+	m_unk0x1f4->FUN_00452a80(steer);
+	m_unk0x1f4->FUN_004525b0(1.0f, 0);
 	return result;
 }
 
@@ -208,7 +207,7 @@ void cAIObject0x445ef0::FUN_00446380(int p_mode)
 void cAIObject0x445ef0::VTable0x70()
 {
 	sQuat rot = *VTable0x58();
-	m_unk0x1f4->FUN_inline_Part()->FUN_00452a40(&rot);
+	m_unk0x1f4->FUN_00452a40(&rot);
 	FUN_004496d0((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_unk0x1f4);
 	FUN_00446410();
 }
@@ -278,7 +277,7 @@ void cAIObject0x445ef0::FUN_004464d0(float p_time)
 
 	m_unk0x1f8->FUN_004c56a0(1, m_unk0x220, m_unk0x224, 0);
 	if (m_unk0x220 > 0.0f) {
-		m_unk0x1f4->FUN_inline_Part()->FUN_00453210(1);
+		m_unk0x1f4->FUN_00453210(1);
 	}
 }
 
@@ -357,7 +356,7 @@ void cMechBody::VTable0x3c(const sName24* p_name, void* p_data)
 void cAIObject0x445ef0::FUN_00446790()
 {
 	cMechBody* body = m_unk0x1f4;
-	body->m_unk0x304 = 1;
+	body->m_footsteps.m_on = 1;
 	cSoundManager* sound = FUN_004af2f0(1);
 	static sSoundDesc thud(body->m_name, sName24("Thud"), sFileName("game data\\sounds\\mars\\bluemech\\foot.vag"));
 	static sSoundDesc piston(body->m_name, sName24("Piston"), sFileName("game data\\sounds\\mars\\bluemech\\pressure.vag"));
@@ -372,19 +371,19 @@ void cAIObject0x445ef0::FUN_00446790()
 	sound->VTable0x34(&piston2, m_unk0x1f4, 0);
 	sound->VTable0x34(&swivel2, m_unk0x1f4, 0);
 	sName24 nameA("Thud");
-	body->m_unk0x30c[0] = sound->VTable0x44(m_unk0x1f4, &nameA);
+	body->m_footsteps.m_voices[0] = sound->VTable0x44(m_unk0x1f4, &nameA);
 	sName24 nameB("Piston");
-	body->m_unk0x30c[1] = sound->VTable0x44(m_unk0x1f4, &nameB);
+	body->m_footsteps.m_voices[1] = sound->VTable0x44(m_unk0x1f4, &nameB);
 	sName24 nameC("Swivel");
-	body->m_unk0x30c[2] = sound->VTable0x44(m_unk0x1f4, &nameC);
+	body->m_footsteps.m_voices[2] = sound->VTable0x44(m_unk0x1f4, &nameC);
 	sName24 nameD("Thud2");
-	body->m_unk0x30c[3] = sound->VTable0x44(m_unk0x1f4, &nameD);
+	body->m_footsteps.m_voices[3] = sound->VTable0x44(m_unk0x1f4, &nameD);
 	sName24 nameE("Piston2");
-	body->m_unk0x30c[4] = sound->VTable0x44(m_unk0x1f4, &nameE);
+	body->m_footsteps.m_voices[4] = sound->VTable0x44(m_unk0x1f4, &nameE);
 	sName24 nameF("Swivel2");
-	body->m_unk0x30c[5] = sound->VTable0x44(m_unk0x1f4, &nameF);
-	body->m_unk0x308 = 6;
-	cSoundVoice** voice = &body->m_unk0x30c[0];
+	body->m_footsteps.m_voices[5] = sound->VTable0x44(m_unk0x1f4, &nameF);
+	body->m_footsteps.m_numVoices = 6;
+	cSoundVoice** voice = &body->m_footsteps.m_voices[0];
 	int i = 6;
 	do {
 		(*voice)->VTable0x18(0.5f, 0.5f);
@@ -395,25 +394,25 @@ void cAIObject0x445ef0::FUN_00446790()
 		i--;
 	} while (i != 0);
 
-	body->m_unk0x338 = 6;
-	body->m_unk0x33c[0].m_unk0x00 = 0.0f;
-	body->m_unk0x33c[0].m_unk0x04 = 8.0f;
-	body->m_unk0x33c[0].m_unk0x08 = 0;
-	body->m_unk0x33c[1].m_unk0x00 = 2.0f;
-	body->m_unk0x33c[1].m_unk0x04 = 0.0f;
-	body->m_unk0x33c[1].m_unk0x08 = 1;
-	body->m_unk0x33c[2].m_unk0x00 = 5.0f;
-	body->m_unk0x33c[2].m_unk0x04 = 0.0f;
-	body->m_unk0x33c[2].m_unk0x08 = 2;
-	body->m_unk0x33c[3].m_unk0x00 = 15.0f;
-	body->m_unk0x33c[3].m_unk0x04 = 8.0f;
-	body->m_unk0x33c[3].m_unk0x08 = 3;
-	body->m_unk0x33c[4].m_unk0x00 = 17.0f;
-	body->m_unk0x33c[4].m_unk0x04 = 0.0f;
-	body->m_unk0x33c[4].m_unk0x08 = 4;
-	body->m_unk0x33c[5].m_unk0x00 = 20.0f;
-	body->m_unk0x33c[5].m_unk0x04 = 0.0f;
-	body->m_unk0x33c[5].m_unk0x08 = 5;
+	body->m_footsteps.m_numSteps = 6;
+	body->m_footsteps.m_steps[0].m_unk0x00 = 0.0f;
+	body->m_footsteps.m_steps[0].m_unk0x04 = 8.0f;
+	body->m_footsteps.m_steps[0].m_unk0x08 = 0;
+	body->m_footsteps.m_steps[1].m_unk0x00 = 2.0f;
+	body->m_footsteps.m_steps[1].m_unk0x04 = 0.0f;
+	body->m_footsteps.m_steps[1].m_unk0x08 = 1;
+	body->m_footsteps.m_steps[2].m_unk0x00 = 5.0f;
+	body->m_footsteps.m_steps[2].m_unk0x04 = 0.0f;
+	body->m_footsteps.m_steps[2].m_unk0x08 = 2;
+	body->m_footsteps.m_steps[3].m_unk0x00 = 15.0f;
+	body->m_footsteps.m_steps[3].m_unk0x04 = 8.0f;
+	body->m_footsteps.m_steps[3].m_unk0x08 = 3;
+	body->m_footsteps.m_steps[4].m_unk0x00 = 17.0f;
+	body->m_footsteps.m_steps[4].m_unk0x04 = 0.0f;
+	body->m_footsteps.m_steps[4].m_unk0x08 = 4;
+	body->m_footsteps.m_steps[5].m_unk0x00 = 20.0f;
+	body->m_footsteps.m_steps[5].m_unk0x04 = 0.0f;
+	body->m_footsteps.m_steps[5].m_unk0x08 = 5;
 }
 
 // FUNCTION: LEGORACERS2 0x447120
@@ -421,10 +420,10 @@ void cAIObject0x445ef0::FUN_00447120()
 {
 	cSoundManager* sound = FUN_004af2f0(1);
 	cMechBody* body = m_unk0x1f4;
-	sound->VTable0x3c(body->m_unk0x30c[5]);
-	sound->VTable0x3c(body->m_unk0x30c[4]);
-	sound->VTable0x3c(body->m_unk0x30c[3]);
-	sound->VTable0x3c(body->m_unk0x30c[2]);
-	sound->VTable0x3c(body->m_unk0x30c[1]);
-	sound->VTable0x3c(body->m_unk0x30c[0]);
+	sound->VTable0x3c(body->m_footsteps.m_voices[5]);
+	sound->VTable0x3c(body->m_footsteps.m_voices[4]);
+	sound->VTable0x3c(body->m_footsteps.m_voices[3]);
+	sound->VTable0x3c(body->m_footsteps.m_voices[2]);
+	sound->VTable0x3c(body->m_footsteps.m_voices[1]);
+	sound->VTable0x3c(body->m_footsteps.m_voices[0]);
 }

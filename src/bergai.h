@@ -65,14 +65,14 @@ extern sBergBodyDesc g_unk0x56cdb8;
 // The Berg's body is a cSkelMobile (constructor 0x452460, skelmobile.h); 0x3a0 bytes in total.
 // SIZE 0x3a0
 // VTABLE: LEGORACERS2 0x531370 cObject
-// VTABLE: LEGORACERS2 0x531320 cSkelBodyBase
+// VTABLE: LEGORACERS2 0x531320 cMobileBody
 class cBergBody : public cSkelMobile {
 public:
-	cBergBody(sGeneralMobileDesc* p_desc);                    // 0x43e0c0
+	cBergBody(sSkeletonDesc* p_desc);                         // 0x43e0c0
 	int VTable0x44(int p_a, int p_b);                         // 0x43e450
 
 	// The footstep sound state overlays cSkelMobile's 0x304 - 0x354.
-	sBergVoice* FUN_inline_Voice() { return (sBergVoice*) &m_unk0x304; }
+	sBergVoice* FUN_inline_Voice() { return (sBergVoice*) &m_footsteps; }
 
 	cBergAIObject* m_ai; // 0x39c
 };

@@ -39,18 +39,6 @@ char g_cheatSwitch[] = "fol";
 char g_menuWidthText[] = " 99";
 
 // Colour table (0x561238) of the front-end unit; its static initialiser is in w/g36's unit.
-// ---- w/g22 (cSkelMobile stand-ins for g27 / g17 classes, ci-game) ----
-
-// Provisional stand-ins for code of other units (g17 / g27's generalmobile and skeleton units);
-// see skelmobile.h.
-
-// (stand-in for 0x4c1ee0, annotated elsewhere: cSkeleton / cMobileBody / sUnk0x4faef0Owner)
-cSkelBase::cSkelBase(void* p_desc) : cObject(9, 0, 0)
-{
-}
-
-// (0x4c1f50 ..: the skeleton base class virtuals are inline in skelmobile.h)
-
 // ---- w/g15 (gameprogress.cpp, cineslot.cpp, cinespline.cpp) ----
 // GLOBAL: LEGORACERS2 0x53eb08
 const char* g_progressMovies[5] = {
@@ -235,7 +223,3 @@ int sFeObj78::FUN_00406cd0(int p_a)
 	return 1;
 }
 
-// DEBT (ci-ui merge): minifig.h's cMiniFigBase stands in for skelmobile.h cSkelMobile, whose real
-// constructor is 0x452460 (annotated in skelmobile.cpp). Until cMiniFigPart derives from cSkelMobile
-// this unannotated stand-in only runs the cUnk0x5308d0 part.
-cMiniFigBase::cMiniFigBase(sGeneralMobileDesc* p_desc) : cUnk0x5308d0(0, p_desc) {}

@@ -5,7 +5,7 @@
 #include "objectlist.h"
 #include "animmaster.h"
 #include "secondaryfxmanager.h"
-#include "skeleton.h"
+#include "skelmobile.h"
 #include "startlights.h"
 #include "terrain.h"
 #include "aisupervisor.h"
@@ -140,8 +140,6 @@ public:
 
 // g_unk0x53e3c0: sGameState (terrain.h; m_count, m_karts, m_unk0x360).
 
-// cBonusPerson is a cSkelMobile: FUN_00452a40 forwards inline (skelfwd.h).
-#define BONUSSUPPORT_H_DONE
-#include "skelfwd.h" // (emitted once skelmobile.h is also included)
+inline void cBonusPerson::FUN_00452a40(sQuat* p_rot) { ((cSkelMobile*) this)->FUN_00452a40(p_rot); } // TEMP
 
 #endif // BONUSSUPPORT_H

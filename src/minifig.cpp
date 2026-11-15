@@ -1,9 +1,6 @@
 #include "minifig.h"
 #include "camerarig.h"
 
-#include "skeleton.h"
-inline void cMiniFigPart::FUN_004c26e0(int p_a) { ((cSkeleton*) this)->FUN_004c26e0(p_a); }
-inline void cMiniFigPart::FUN_004c2b60(sVec3* p_pos, sQuat* p_rot) { ((cSkeleton*) this)->FUN_004c2b60(p_pos, p_rot); }
 
 #include "flare.h"
 #include "rageflame.h"
@@ -13,10 +10,7 @@ inline void cMiniFigPart::FUN_004c2b60(sVec3* p_pos, sQuat* p_rot) { ((cSkeleton
 #include <math.h>
 
 // ci-ui merge: views of other units forward inline to the real classes.
-#include "skelmobile.h"
 #include "carbuilderscreen.h"
-inline int cMiniFigPart::FUN_00452fc0() { return ((cSkelMobile*) this)->cSkelMobile::VTable0x20(); }
-// (FUN_004524c0 / 0x4525b0 / 0x452a80 / 0x453210 forward in minifig.h, cBonusPerson's in bonussupport.h)
 inline void cUnk0x46a100::FUN_0046a100(sVec3* p_out) { ((cCarBuilderScreen*) this)->FUN_0046a100(p_out); }
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
@@ -142,7 +136,7 @@ sMiniFigBodyDesc g_unk0x56f218 = sMiniFigBodyDesc("game data\\ramas\\rama bodies
 	"game data\\ramas\\rama bodies\\models\\rama body.md2");
 
 // FUNCTION: LEGORACERS2 0x44ec20
-cMiniFigPart::cMiniFigPart(sGeneralMobileDesc* p_desc) : cMiniFigBase(p_desc), m_unk0x39c(0)
+cMiniFigPart::cMiniFigPart(sSkeletonDesc* p_desc) : cSkelMobile(p_desc), m_unk0x39c(0)
 {
 }
 
@@ -234,7 +228,7 @@ void cMiniFig::FUN_004a2f10()
 	m_unk0x64->m_unk0x39c = this;
 	m_unk0x64->FUN_inline_Body()->VTable0x20(&m_unk0xbc);
 	m_unk0x64->FUN_inline_Body()->VTable0x24(&m_unk0xc8);
-	m_unk0x64->FUN_004524c0(m_unk0x5c, 0);
+	m_unk0x64->FUN_004524c0((cAIObject*) m_unk0x5c, 0); // (cMiniFigCar is a view of the AI object)
 	m_unk0x68->FUN_004a2f10();
 	m_unk0x68->FUN_inline_Flags()->FUN_inline_SetHead();
 	if (m_unk0x80 == 0) {
@@ -553,8 +547,8 @@ void cMiniFig::FUN_0044f960()
 	m_unk0xe8 = 0.0f;
 	m_unk0x10c = 0.0f;
 	m_unk0x108 = 0.0f;
-	cUnk0x4c5560* anim = m_unk0x64->m_unk0x1e4;
-	anim->m_unk0x84 = 1;
+	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
+	anim->m_mode = 1;
 	m_unk0xf8 = anim->FUN_004c5560("CRASH_FRONT", 1);
 	m_unk0xfc = anim->FUN_004c5560("CRASH_REAR", 1);
 	m_unk0x100 = anim->FUN_004c5560("DRIVE_LEFT", 1);
@@ -596,7 +590,7 @@ void cMiniFig::FUN_0044fac0(float p_time)
 		}
 	}
 
-	cUnk0x4c5560* anim = m_unk0x64->m_unk0x1e4;
+	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
 	if (m_unk0xe4 < 0.0f) {
 		if (m_unk0xf4 != 0) {
 			anim->FUN_004c5640(m_unk0x100, 1);
@@ -705,8 +699,8 @@ void cMiniFig::FUN_0044fe60(const sVec3* p_vec)
 void cMiniFig::FUN_0044fec0()
 {
 	m_state = 3;
-	cUnk0x4c5560* anim = m_unk0x64->m_unk0x1e4;
-	anim->m_unk0x84 = 1;
+	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
+	anim->m_mode = 1;
 	anim->FUN_004c55f0("IDLE_LOOP", 0);
 	anim->FUN_004c56a0(0, 1.0f, 0.0f, 0);
 	anim->FUN_004c56a0(1, 1.0f, 1.0f, 0);
@@ -812,7 +806,7 @@ void cMiniFig::FUN_00450300(const char* p_name, float p_a, int p_b)
 		return;
 	}
 
-	cUnk0x4c5560* anim = m_unk0x64->m_unk0x1e4;
+	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
 	anim->FUN_004c55f0(p_name, m_unk0x144);
 	float on = 1.0f;
 	if (m_unk0x144 != 1) {
@@ -821,7 +815,7 @@ void cMiniFig::FUN_00450300(const char* p_name, float p_a, int p_b)
 
 	anim->FUN_004c5720(on);
 	m_unk0x138 = 0.0f;
-	m_unk0x13c = anim->m_unk0x90[m_unk0x144]->m_unk0x04->m_unk0x144 / p_a - 0.25f;
+	m_unk0x13c = anim->m_tracks[m_unk0x144]->m_entry->m_unk0x144 / p_a - 0.25f;
 	anim->FUN_004c56c0(m_unk0x144, p_a);
 	m_unk0x144 = m_unk0x144 == 0;
 	if (p_b != m_unk0x16c) {
@@ -833,9 +827,9 @@ void cMiniFig::FUN_00450300(const char* p_name, float p_a, int p_b)
 // FUNCTION: LEGORACERS2 0x4503e0
 void cMiniFig::FUN_004503e0()
 {
-	cUnk0x4c5560* anim = m_unk0x64->m_unk0x1e4;
+	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
 	m_state = 4;
-	anim->m_unk0x84 = 1;
+	anim->m_mode = 1;
 	anim->FUN_004c55f0("DRIVE_CENTRE", 0);
 	anim->FUN_004c56a0(0, 1.0f, 1.0f, 0);
 	anim->FUN_004c56a0(1, 1.0f, 0.0f, 0);
@@ -871,8 +865,8 @@ void cMiniFig::FUN_004504a0(float p_time)
 void cMiniFig::FUN_00450500()
 {
 	m_state = 2;
-	cUnk0x4c5560* anim = m_unk0x64->m_unk0x1e4;
-	anim->m_unk0x84 = 1;
+	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
+	anim->m_mode = 1;
 	anim->FUN_004c55f0("IDLE_LOOP", 0);
 	anim->FUN_004c55f0("INAIR_LOOP", 1);
 	anim->FUN_004c56a0(0, 1.0f, 1.0f, 0);
@@ -915,7 +909,7 @@ void cMiniFig::FUN_00450720(float p_time)
 {
 	float steer = 0.0f;
 	unsigned int input = *m_unk0x5c->FUN_0044a4f0(0);
-	cUnk0x4c5560* anim = m_unk0x64->m_unk0x1e4;
+	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
 	if (m_unk0x11c == 2) {
 		m_unk0x120 = p_time * 3.0f + m_unk0x120;
 		anim->FUN_004c5720(m_unk0x120);
@@ -1054,9 +1048,9 @@ void cMiniFig::FUN_00450c10()
 // FUNCTION: LEGORACERS2 0x450c30
 void cMiniFig::FUN_00450c30()
 {
-	cUnk0x4c5560* anim = m_unk0x64->m_unk0x1e4;
+	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
 	m_state = 6;
-	anim->m_unk0x84 = 1;
+	anim->m_mode = 1;
 	anim->FUN_004c55f0("IDLE_LOOP", 0);
 	anim->FUN_004c55f0("IDLE_LOOP", 1);
 	anim->FUN_004c55f0("IDLE_LOOP", 2);
@@ -1133,41 +1127,41 @@ int cMiniFig::VTable0x44(int p_a, int p_b)
 void cMiniFig::FUN_00450e70()
 {
 	cMiniFigPart* part = m_unk0x64;
-	part->m_unk0x304 = 1;
+	part->m_footsteps.m_on = 1;
 	cSoundManager* sound = FUN_004af2f0(1);
 	static sSoundDesc stepA(part->m_name, sName24("MFStep1"), sFileName("game data\\sounds\\footstep\\grass04.vag"));
 	static sSoundDesc stepB(part->m_name, sName24("MFStep2"), sFileName("game data\\sounds\\footstep\\grass05.vag"));
 	sound->VTable0x34(&stepA, part, 0);
 	sound->VTable0x34(&stepB, part, 0);
 	sName24 nameA("MFStep1");
-	part->m_unk0x30c = sound->VTable0x44(part, &nameA);
+	part->m_footsteps.m_voices[0] = sound->VTable0x44(part, &nameA);
 	sName24 nameB("MFStep2");
-	part->m_unk0x310 = sound->VTable0x44(part, &nameB);
-	part->m_unk0x30c->VTable0x18(0.5f, 0.5f);
-	part->m_unk0x30c->VTable0x1c(1.0f);
-	part->m_unk0x30c->VTable0x08(0x80);
-	part->m_unk0x30c->VTable0x38();
-	part->m_unk0x310->VTable0x18(0.5f, 0.5f);
-	part->m_unk0x310->VTable0x1c(1.0f);
-	part->m_unk0x310->VTable0x08(0x80);
-	part->m_unk0x310->VTable0x38();
-	part->m_unk0x308 = 2;
-	part->m_unk0x338 = 2;
-	part->m_unk0x33c = 6.0f;
-	part->m_unk0x340 = 0;
-	part->m_unk0x344 = 0;
-	part->m_unk0x348 = 16.0f;
-	part->m_unk0x34c = 0;
-	part->m_unk0x350 = 1;
+	part->m_footsteps.m_voices[1] = sound->VTable0x44(part, &nameB);
+	part->m_footsteps.m_voices[0]->VTable0x18(0.5f, 0.5f);
+	part->m_footsteps.m_voices[0]->VTable0x1c(1.0f);
+	part->m_footsteps.m_voices[0]->VTable0x08(0x80);
+	part->m_footsteps.m_voices[0]->VTable0x38();
+	part->m_footsteps.m_voices[1]->VTable0x18(0.5f, 0.5f);
+	part->m_footsteps.m_voices[1]->VTable0x1c(1.0f);
+	part->m_footsteps.m_voices[1]->VTable0x08(0x80);
+	part->m_footsteps.m_voices[1]->VTable0x38();
+	part->m_footsteps.m_numVoices = 2;
+	part->m_footsteps.m_numSteps = 2;
+	part->m_footsteps.m_steps[0].m_unk0x00 = 6.0f;
+	part->m_footsteps.m_steps[0].m_unk0x04 = 0;
+	part->m_footsteps.m_steps[0].m_unk0x08 = 0;
+	part->m_footsteps.m_steps[1].m_unk0x00 = 16.0f;
+	part->m_footsteps.m_steps[1].m_unk0x04 = 0;
+	part->m_footsteps.m_steps[1].m_unk0x08 = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x451210
 void cMiniFig::FUN_00451210()
 {
 	cUnk0x4af2f0* sound = FUN_004af2f0(1);
-	cSoundVoice** p = &m_unk0x64->m_unk0x304v[0];
-	sound->VTable0x3c(p[3]);
-	sound->VTable0x3c(p[2]);
+	sSkelFootsteps* steps = &m_unk0x64->m_footsteps;
+	sound->VTable0x3c(steps->m_voices[1]);
+	sound->VTable0x3c(steps->m_voices[0]);
 }
 
 // FUNCTION: LEGORACERS2 0x451250
@@ -1389,7 +1383,7 @@ int cMiniFigPart::VTable0x20()
 		}
 	}
 
-	return FUN_00452fc0();
+	return cSkelMobile::VTable0x20();
 }
 
 // FUNCTION: LEGORACERS2 0x451960
