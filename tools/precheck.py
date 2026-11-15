@@ -452,14 +452,14 @@ def check_equiv(base_sha, cur_json, bdir):
 		report('equiv', 'FAIL', 'tools/equiv.py produced no result (run it by hand: python tools/equiv.py %s)' % ' '.join('0x%x' % a for a in scope[:3]))
 		return
 	res = json.load(open(out))
-	res = res.get('functions', res) if isinstance(res, dict) else res
-	items = res.items() if isinstance(res, dict) else [(r.get('addr'), r) for r in res]
+	res = res['results'] if isinstance(res, dict) and 'results' in res else res
+	items = [(r.get('address'), r) for r in res]
 	counts, bad = {}, []
 	for k, r in items:
 		v = r.get('verdict', '?')
 		counts[v] = counts.get(v, 0) + 1
 		if v == 'DIFFERENT':
-			bad.append('%s %s: %s' % (k, r.get('name', ''), r.get('reason', r.get('first', ''))))
+			bad.append('%s %s: %s' % (k, r.get('name', ''), r.get('description', r.get('reason', ''))))
 	report('equiv', 'FAIL' if bad else 'PASS', 'equiv on %d changed functions: %s' % (
 		len(scope), ', '.join('%s %d' % kv for kv in sorted(counts.items()))), bad)
 
