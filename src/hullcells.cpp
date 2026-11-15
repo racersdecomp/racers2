@@ -451,8 +451,7 @@ void sNodeQueue::FUN_0050a280(float p_a, float p_b, float p_c)
 	m_ring[0].m_pos[1] = p_b;
 	m_ring[0].m_pos[2] = p_c;
 	m_ring[0].m_scale = 1;
-	m_tail++;
-	m_next = &m_ring[m_tail & 0xff];
+	FUN_0050a890();
 }
 
 // FUNCTION: LEGORACERS2 0x50a2e0
