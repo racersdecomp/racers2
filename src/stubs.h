@@ -55,6 +55,11 @@ class cUnk0x48;
 // Data part of cUnk0x54. Its constructor copies the placement before cUnk0x54's vtable pointer
 // is stored, as the original does (cGeneralStatic's constructor, 0x4a3cd0).
 struct sUnk0x54Data {
+	sUnk0x54Data() : m_owner(0), m_unk0x08(0)
+	{
+		m_unk0x0c.m_bit0 = 0;
+		m_unk0x0c.m_bit1 = 0;
+	}
 	sUnk0x54Data(cObject* p_owner, sPlacementDesc* p_desc)
 		: m_owner(p_owner), m_unk0x08(0)
 	{
@@ -82,6 +87,7 @@ struct sUnk0x54Data {
 // VTABLE: LEGORACERS2 0x531c3c
 class cUnk0x54 : public sUnk0x54Data {
 public:
+	cUnk0x54() {}
 	cUnk0x54(cObject* p_owner, sPlacementDesc* p_desc) : sUnk0x54Data(p_owner, p_desc)
 	{
 		m_rot.FUN_004a5310();

@@ -624,3 +624,12 @@ void cMiniFig::FUN_00450d60()
 		}
 	}
 }
+
+// SYNTHETIC: LEGORACERS2 0x451600
+// cUnk0x54::`scalar deleting destructor'
+
+// The default cUnk0x54. The original has the initialiser 0x4515c0 (call 0x4515d0, then atexit
+// through 0x451620 with 0x451630 as the destructor); our build inlines the constructor, so those
+// four are not matched.
+// GLOBAL: LEGORACERS2 0x56f638
+cUnk0x54 g_unk0x56f638;
