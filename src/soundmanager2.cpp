@@ -78,7 +78,7 @@ cSoundSample* cSoundManager::FUN_004b08a0(const char* p_file)
 
 // Copies a file name and changes its extension to "aif", in lower case.
 // FUNCTION: LEGORACERS2 0x4b09b0
-void __stdcall FUN_004b09b0(char* p_dest, const char* p_src)
+void cSoundManager::FUN_004b09b0(char* p_dest, const char* p_src)
 {
 	char* extension = 0;
 	memcpy(p_dest, p_src, 0x80);
