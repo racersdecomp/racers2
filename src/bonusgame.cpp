@@ -665,12 +665,10 @@ void cBonusGame::VTable0x80()
 {
 	cBonusConfig* config = (cBonusConfig*) &g_unk0x554480->m_positions;
 	sBonusSpriteStep step;
-	float* p = (float*) config->FUN_0042dd40(0x47);
-	step.m_pos[0] = p[0];
-	step.m_pos[1] = p[1];
-	p = (float*) config->FUN_0042dd40(0x48);
-	step.m_size[0] = p[0];
-	step.m_size[1] = p[1];
+	sVec2* p = (sVec2*) config->FUN_0042dd40(0x47);
+	*(sVec2*) step.m_pos = *p;
+	p = (sVec2*) config->FUN_0042dd40(0x48);
+	*(sVec2*) step.m_size = *p;
 
 	for (int i = 0; i < 5; i++) {
 		sOverlaySprite* sprite = m_unk0x104[i];
@@ -678,7 +676,7 @@ void cBonusGame::VTable0x80()
 		sprite->FUN_004b2e40((sVec2*) step.m_pos);
 		sprite->FUN_004b2f30((sVec2*) step.m_size);
 		sprite->FUN_004b2e20(0);
-		step.m_pos[0] = c_unk0x534564 + step.m_size[0] + step.m_pos[0];
+		step.m_pos[0] = step.m_size[0] + step.m_pos[0] + c_unk0x534564;
 	}
 }
 

@@ -221,8 +221,9 @@ int cLegoStomperMech::VTable0x18(float p_time)
 	int result = cSkeleton::VTable0x18(p_time);
 	if (m_type) {
 		sStomperAnim* anim = *(sStomperAnim**) ((char*) m_unk0x1e4 + 0x90);
+		float frame = anim->m_frame;
 		float rate = anim->m_src ? anim->m_src->m_rate : 30.0f;
-		float t = (30.0f / rate) * anim->m_frame;
+		float t = (30.0f / rate) * frame;
 		if (m_wrapped && t < m_wrapTime) {
 			m_wrapped = 0;
 		}
@@ -244,7 +245,7 @@ int cLegoStomperMech::VTable0x18(float p_time)
 			}
 
 			float dust = step->m_dust;
-			if (dust != g_unk0x52f2f0) {
+			if (dust != 0.0f) {
 				g_unk0x55449c->m_unk0x68->FUN_00470000(3, &pos, 0.2f, 45.0f, dust, 0);
 			}
 		}
