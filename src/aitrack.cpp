@@ -1,3 +1,4 @@
+#include "aicontroller.h"
 #include "aitrack.h"
 
 #include "d3dbuffer.h"
@@ -1287,7 +1288,7 @@ cObject* cKillSphereSupervisorFactory::FUN_004a3e60(int p_unused, sObjectDesc* p
 // ---------------------------------------------------------------------------
 
 // FUNCTION: LEGORACERS2 0x4b6fa0
-void sAIAgent::FUN_004b6fa0()
+void cAIController::FUN_004b6fa0()
 {
 	cGeneralMobile& car = *m_car;
 	sVec3* carPos = car.GetPos();
@@ -1380,7 +1381,7 @@ void sAIAgent::FUN_004b6fa0()
 }
 
 // FUNCTION: LEGORACERS2 0x4b7250
-float sAIAgent::FUN_004b7250(sVec3* p_target, float p_radius)
+float cAIController::FUN_004b7250(sVec3* p_target, float p_radius)
 {
 	cGeneralMobile& car = *m_car;
 	float radius = p_radius * 0.5f + car.cObject::m_unk0x50 * 0.5f;
@@ -1418,7 +1419,7 @@ float sAIAgent::FUN_004b7250(sVec3* p_target, float p_radius)
 }
 
 // FUNCTION: LEGORACERS2 0x4b73d0
-int cAISupervisor::FUN_004b73d0(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis)
+int cAIController::FUN_004b73d0(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis)
 {
 	sVec3 v = *p_pos;
 	float angle = g_pi * (1.0f / 180.0f) * g_aiTurnDegrees;
