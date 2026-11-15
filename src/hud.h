@@ -412,12 +412,17 @@ public:
 	float m_unk0x1bc;           // 0x1bc
 	float m_unk0x1c0;           // 0x1c0
 	float m_unk0x1c4;           // 0x1c4
-	int m_unk0x1c8;             // 0x1c8
-	int m_unk0x1cc;             // 0x1cc
-	int m_unk0x1d0;            // 0x1d0
-	int m_unk0x1d4[4];          // 0x1d4
+	float m_unk0x1c8;           // 0x1c8 time in the place display state
+	float m_unk0x1cc;           // 0x1cc
+	int m_unk0x1d0;             // 0x1d0 state of the place display (-1: idle)
+	int m_unk0x1d4;             // 0x1d4
+	int m_unk0x1d8;             // 0x1d8
+	float m_unk0x1dc;           // 0x1dc
+	float m_unk0x1e0;           // 0x1e0
 	int m_unk0x1e4;             // 0x1e4
-	int m_unk0x1e8[3];          // 0x1e8
+	float m_unk0x1e8;           // 0x1e8
+	float m_unk0x1ec;           // 0x1ec
+	int m_unk0x1f0;             // 0x1f0
 	float m_unk0x1f4;           // 0x1f4
 	float m_unk0x1f8;           // 0x1f8
 	cSoundVoice* m_unk0x1fc;    // 0x1fc sound playing for this HUD

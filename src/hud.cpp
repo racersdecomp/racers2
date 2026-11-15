@@ -4,6 +4,7 @@
 #include "checkpoint.h"
 #include "foyerhotspot.h"
 #include "maths.h"
+#include "random.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -1699,9 +1700,222 @@ float cHud::FUN_004322a0(cHudCar* p_car)
 	return (((value - (count * twice)) / count) + twice) * 0.5f;
 }
 
-// STUB: LEGORACERS2 0x432310
+// GLOBAL: LEGORACERS2 0x530760
+const float g_unk0x530760 = 0.1f;
+
+// GLOBAL: LEGORACERS2 0x530764
+const float g_unk0x530764 = 0.3f;
+
+// GLOBAL: LEGORACERS2 0x530768
+const float g_unk0x530768 = 0.7f;
+
+// GLOBAL: LEGORACERS2 0x530770
+const float g_unk0x530770 = 0.7f;
+
+// GLOBAL: LEGORACERS2 0x530774
+const float g_unk0x530774 = 1.1f;
+
+// GLOBAL: LEGORACERS2 0x530934
+const float g_unk0x530934 = 5.0f;
+
+// FUNCTION: LEGORACERS2 0x432310
 void cHud::FUN_00432310(float p_time)
 {
+	if (g_unk0x53e3c0->m_mode == 5) {
+		return;
+	}
+	sHudPlayer* player = g_unk0x5544a4->FUN_00490130(m_unk0x64);
+	int flag = 0;
+	int icon = 0;
+	int kind = -1;
+	if (player) {
+		icon = player->m_unk0x180;
+		switch (player->m_unk0x184) {
+		case 2:
+			kind = 0;
+			break;
+		case 3:
+			kind = 1;
+			break;
+		case 4:
+			kind = -1;
+			break;
+		case 5:
+			kind = 2;
+			break;
+		}
+	}
+	// The two sprites of the place display: the rectangle of each (-1: unchanged), its alpha and scale.
+	int rectA = -1;
+	int rectB = -1;
+	float alphaA;
+	float alphaB = 0.0f;
+	float scaleA = 1.0f;
+	float scaleB = 1.0f;
+	switch (m_unk0x1d0) {
+	case 0:
+		if (m_unk0x1d8 > 10) {
+			m_unk0x1dc = p_time * 0.1f + m_unk0x1dc;
+			if (g_unk0x530764 < m_unk0x1dc) {
+				m_unk0x1dc = g_unk0x530764;
+			}
+		}
+		if (kind != 0 && m_unk0x1dc < m_unk0x1c8) {
+			if (m_unk0x1d4 == icon) {
+				alphaA = 1.0f;
+				rectA = icon + 7;
+				m_unk0x1d0 = 1;
+				m_unk0x1c8 = 0.0f;
+				goto apply;
+			}
+			flag = 1;
+		}
+		if (m_unk0x1c8 <= m_unk0x1dc) {
+			alphaA = g_unk0x530768 / m_unk0x1dc * m_unk0x1c8;
+			alphaB = g_unk0x530768 - alphaA;
+			m_unk0x1c8 = p_time + m_unk0x1c8;
+			goto alpha;
+		}
+		else {
+			int old = m_unk0x1d4;
+			m_unk0x1c8 = 0.0f;
+			m_unk0x1d8 = m_unk0x1d8 + 1;
+			rectB = old + 7;
+			alphaB = g_unk0x530768;
+			if (flag) {
+				m_unk0x1d4 = icon;
+			}
+			else {
+				int limit = 7;
+				if (old != 0) {
+					limit = 6;
+				}
+				cRandom* random = FUN_004b99b0();
+				unsigned int next = random->m_int1.m_add + random->m_int1.m_seed * random->m_int1.m_mul;
+				random->m_int1.m_seed = next;
+				int value = (int) ((next >> 8) * limit) >> 0x18;
+				value = value + 1;
+				if (!(value < old) && old != 0) {
+					value = value + 1;
+				}
+				m_unk0x1d4 = value;
+			}
+			rectA = m_unk0x1d4 + 7;
+			alphaA = 0.0f;
+			p_time = 0.0f;
+			if (m_unk0x1fc) {
+				m_unk0x1fc->VTable0x38();
+				m_unk0x1fc->VTable0x34();
+			}
+		}
+		break;
+	case 1:
+		if (kind != 1) {
+			m_unk0x1d0 = 2;
+			m_unk0x1c8 = 0.0f;
+			m_unk0x1e4 = 0;
+			m_unk0x1cc = 0.0f;
+			m_unk0x1e0 = FUN_00432260((cHudCar*) player);
+			float step = FUN_004322a0((cHudCar*) player);
+			m_unk0x1e8 = step;
+			if (step > 0.0f) {
+				m_unk0x1ec = 1.0f / step;
+			}
+		}
+		alphaA = 1.0f;
+		goto alpha;
+	case 2: {
+		flag = 0;
+		if (m_unk0x1e8 + m_unk0x1e8 < m_unk0x1c8) {
+			m_unk0x1c8 = 0.0f;
+			flag = 1;
+			m_unk0x1f0 = m_unk0x1f0 + 1;
+			if (kind != 2) {
+				m_unk0x1cc = 0.0f;
+				m_unk0x1e0 = g_unk0x53076c;
+				m_unk0x1e8 = g_unk0x53076c;
+				m_unk0x1ec = 1.0f / g_unk0x53076c;
+			}
+		}
+		if (m_unk0x1cc <= 0.0f) {
+			int number = m_unk0x1e4;
+			if (number <= 6) {
+				rectA = 7;
+				if (number != 6) {
+					rectA = number + 0xf;
+				}
+				if (number == 0) {
+					rectB = m_unk0x1d4 + 7;
+				}
+				else {
+					rectB = number + 0xe;
+				}
+				m_unk0x1cc = m_unk0x1e0;
+				m_unk0x1e4 = number + 1;
+				m_unk0x1f0 = 0;
+			}
+		}
+		float phase = m_unk0x1ec * m_unk0x1c8 * 0.5f;
+		float wave = phase + phase;
+		if (wave > 1.0f) {
+			wave = 2.0f - wave;
+		}
+		scaleA = scaleB = (g_unk0x530774 - 1.0f) * wave + 1.0f;
+		if (m_unk0x1f0 == 0) {
+			alphaA = g_unk0x530770 * phase;
+			alphaB = (1.0f - phase) * g_unk0x530770;
+		}
+		else {
+			alphaA = g_unk0x530770;
+			alphaB = 0.0f;
+		}
+		m_unk0x1cc = m_unk0x1cc - p_time;
+		m_unk0x1c8 = p_time + m_unk0x1c8;
+		if (m_unk0x1e4 > 6 && flag) {
+			m_unk0x1d0 = 3;
+			m_unk0x1c8 = 0.0f;
+			m_unk0x1cc = 0.0f;
+		}
+		break;
+	}
+	case 3:
+		if (m_unk0x1c8 > 0.2f) {
+			alphaA = 1.0f;
+			m_unk0x1d0 = -1;
+			m_unk0x1c8 = 0.0f;
+		}
+		else {
+			alphaA = m_unk0x1c8 * g_unk0x530934 * (1.0f - g_unk0x530770) + g_unk0x530770;
+			m_unk0x1c8 = p_time + m_unk0x1c8;
+		}
+		goto alpha;
+	default:
+		alphaA = 1.0f;
+		rectA = 7;
+		if (kind != -1) {
+			m_unk0x1d0 = 0;
+			m_unk0x1c8 = 100.0f;
+			m_unk0x1d4 = 0;
+			m_unk0x1d8 = 0;
+			m_unk0x1dc = g_unk0x530760;
+		}
+		goto apply;
+	}
+apply:
+	if (rectA != -1) {
+		*(sHudTexRect*) &m_sprites[14]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Rect(rectA);
+	}
+	if (rectB != -1) {
+		*(sHudTexRect*) &m_sprites[15]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Rect(rectB);
+	}
+alpha:
+	m_sprites[14]->FUN_004b3050((int) (alphaA * 255.0f));
+	m_sprites[15]->FUN_004b3050((int) (alphaB * 255.0f));
+	sVec2* base = m_manager->m_layout.FUN_0042dd40(0xd);
+	sVec2 sizeA(base->m_x * scaleA, base->m_y * scaleA);
+	sVec2 sizeB(base->m_x * scaleB, base->m_y * scaleB);
+	m_sprites[14]->FUN_004b2f30(&sizeA);
+	m_sprites[15]->FUN_004b2f30(&sizeB);
 }
 
 // GLOBAL: LEGORACERS2 0x530778
