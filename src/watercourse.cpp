@@ -104,7 +104,7 @@ cWaterCourse::cWaterCourse(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_pathMesh = 0;
 	m_gridMesh = 0;
 	m_segments = 0;
-	if (g_renderer->m_unk0x4d0 < 5) {
+	if (g_renderer->m_unk0x4d0 <= 4) {
 		if (--m_desc.m_detail < 1) {
 			m_desc.m_detail = 1;
 		}

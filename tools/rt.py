@@ -54,6 +54,8 @@ HISTORY = RTDIR / "history.jsonl"
 DEFAULT_TIMEOUT = 15
 # Game command line for every launch: windowed, so the desktop stays usable and screenshots work.
 GAME_ARGS = os.environ.get("LR2_GAME_ARGS", "/windowed").split()
+# Screenshot spec for lr2hook's Present tap ("5,12.5,30" seconds or "every:N"); set by --shots.
+SHOTS = os.environ.get("LR2HOOK_SHOTS", "")
 
 
 def die(msg, code=2):
@@ -234,14 +236,23 @@ def parse_result(path):
             r["laststack"] = [int(x, 16) for x in rest.split()]
         elif k == "shot":
             r["shot"] = rest
+        elif k == "close":  # launcher --close: state, exit code, ms, exceptions recorded before the close
+            t = rest.split()
+            r["close"] = {"state": t[0], "code": int(t[1], 16), "ms": int(t[2]), "exc": int(t[3])}
+    if "close" in r:  # exception slots filled during the close (8 slots; the last one is overwritten when full)
+        n0, n = r["close"]["exc"], r.get("exceptions", 0)
+        for i, e in enumerate(r["exc"]):
+            e["at_close"] = i >= n0 or (n0 >= len(r["exc"]) and i == len(r["exc"]) - 1 and n > n0)
     return r
 
 
 def verdict(r):
-    """pass = alive at the timeout, the game window visible, no dialog box up, no unhandled exception."""
+    """pass = alive at the timeout, the game window visible, no dialog box up, no unhandled exception
+    (exceptions during the clean-close phase are reported separately as EXIT-CRASH)."""
     game_win = any(" Saracen II visible " in w for w in r["windows"])
     dialog = any(" #32770 visible " in w for w in r["windows"])
-    if r["outcome"] == "ALIVE" and game_win and not dialog and not any(e["unhandled"] for e in r["exc"]):
+    if r["outcome"] == "ALIVE" and game_win and not dialog and not any(e["unhandled"] and not e.get("at_close")
+                                                                        for e in r["exc"]):
         return "pass"
     if r["outcome"] in ("ALIVE", "CRASH", "EXIT", "RTERR"):
         return "fail"
@@ -333,13 +344,17 @@ def disc_state():
     return _disc[0]
 
 
-def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=True, args_game=None, keys=None):
+def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=True, args_game=None, keys=None,
+           close=None):
     """One launch with the given list text -> result dict. Cached by (table, list, timeout, args, env).
     Thread-safe: every launch has its own directory under build-hook/rt/runs/, the launcher waits for a
-    free machine-wide game slot (RT_SLOTS)."""
+    free machine-wide game slot (RT_SLOTS). close=S: at the timeout close the game normally (WM_CLOSE) and
+    wait S seconds before killing it (result "close" = CLEAN / EXIT-CRASH / HANG)."""
     RTDIR.mkdir(parents=True, exist_ok=True)
     key = cache_key(syms, text, timeout, nodll, args_game) + ("" if keys is None else "-" + hashlib.sha1(keys.encode()).hexdigest()[:8])
-    if use_cache and not shot:
+    if close is not None:
+        key += f"-close{close}"
+    if use_cache and not shot and not SHOTS:
         r = cache_get(key)
         if r:
             return r
@@ -353,10 +368,15 @@ def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=Tr
     env = dict(os.environ, LR2HOOK_LIST=str(lst), LR2HOOK_LOG=str(log), LR2HOOK_TABLE=str(BDIR / "lr2hook.tbl"))
     if keys is not None:
         env["LR2HOOK_KEYS"] = keys  # per launch (parallel probes with different scripts)
+    if SHOTS:  # back-buffer screenshots by lr2hook's Present tap (shot-<ms>.bmp in the run dir)
+        env["LR2HOOK_SHOTS"] = SHOTS
+        env["LR2HOOK_SHOTDIR"] = str(rd)
     cmd = [str(BDIR / "lr2launch.exe"), "--timeout", str(timeout), "--result", str(res), "--lockwait",
            str(SLOT_WAIT), "--slots", str(SLOTS)]
     if shot:
         cmd += ["--shot", str(bmp)]
+    if close is not None:
+        cmd += ["--close", str(close)]
     if nodll:
         cmd.append("--nodll")
     cmd.append(GAME)
@@ -387,6 +407,18 @@ def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=Tr
             r["paths"]["shot"] = str(bmp)
         else:
             bmp.unlink()
+    shots = []
+    for b in sorted(rd.glob("shot-*.bmp")):
+        png = b.with_suffix(".png")
+        try:
+            bmp_to_png(b, png, scale=1)
+        except (OSError, struct.error, ValueError):
+            shots.append(str(b))
+        else:
+            b.unlink()
+            shots.append(str(png))
+    if shots:
+        r["paths"]["shots"] = shots
     if r["verdict"] in ("pass", "fail"):  # harness errors are never cached
         cache_put(key, r)
     prune_runs()
@@ -421,6 +453,9 @@ def describe(syms, r, top=8, out=None):
         L.append(f"last msgbox {r['msgbox']}")
     for m in r["msgs"][-3:]:
         L.append(f"dbg {m}")
+    if r.get("paths", {}).get("shots"):
+        sh = r["paths"]["shots"]
+        L.append(f"screenshots {len(sh)}: {sh[0]}" + (f" ... {Path(sh[-1]).name}" if len(sh) > 1 else ""))
     if r.get("samples"):
         def fn_of(a):
             if not (0x401000 <= a < 0x530000 or base <= a < base + 0x2000000):
@@ -439,8 +474,8 @@ def describe(syms, r, top=8, out=None):
                      and syms.is_return(a, base)]
             L.append("  now in " + fn_of(r["laststack"][0]) + "; called from: " + " <- ".join(
                 fn_of(a).split(" (")[0] for a in chain[:8]))
-    for e in fatal[:1]:
-        L.append(f"CRASH code {e['code']:#010x} eip {e['eip']:#010x} = {syms.owner(e['eip'], base)}")
+    def crash_lines(e, what):
+        L.append(f"{what} code {e['code']:#010x} eip {e['eip']:#010x} = {syms.owner(e['eip'], base)}")
         if e["code"] == 0xC0000005:
             L.append(f"  access violation {['reading', 'writing'][e['info0'] & 1] if e['info0'] in (0, 1) else 'dep'} "
                      f"{e['info1']:#010x}")
@@ -448,6 +483,15 @@ def describe(syms, r, top=8, out=None):
         rets = [a for a in e["stack"] if syms.is_return(a, base)]
         for a in rets[:10]:
             L.append(f"  ret {a:#010x} {syms.owner(a, base)}")
+    for e in [e for e in fatal if not e.get("at_close")][:1]:
+        crash_lines(e, "CRASH")
+    c = r.get("close")
+    if c:
+        L.append(f"exit (WM_CLOSE at the timeout): {c['state']} exit code {c['code']:#x} after {c['ms']} ms")
+        late = [e for e in r["exc"] if e.get("at_close") and e["unhandled"]] or \
+               ([e for e in r["exc"] if e.get("at_close")][-1:] if c["state"] == "EXIT-CRASH" else [])
+        for e in late[:1]:
+            crash_lines(e, "EXIT-CRASH")
     for k, v in r.get("paths", {}).items():
         L.append(f"{k}: {v}")
     if out:
@@ -461,8 +505,8 @@ def cmd_build(a):
     RTDIR.mkdir(parents=True, exist_ok=True)
     (RTDIR / "build.out.txt").write_text(p.stdout + p.stderr)
     keep = [l for l in p.stdout.splitlines() if l.startswith(("functions:", "self-check", "BUILD", "lr2hook table", "annotated",
-                                                               "references", "source gaps"))]
-    print("\n".join(keep[:12]))
+                                                               "references", "source gaps", "timing:"))]
+    print("\n".join(keep[:16]))
     print(f"details: {RTDIR / 'build.out.txt'}, {BDIR / 'hook_report.txt'}")
     if p.returncode != 0:
         print("rt: BUILD/SELF-CHECK FAILED")
@@ -728,7 +772,7 @@ def _every(key, start, end, step):
     return ",".join(out)
 
 
-_SKIP_MOVIES = _every("ESC", 3, 40, 1.5)
+_SKIP_MOVIES = _every("ESC/A", 3, 40, 1.5)  # /A: GetAsyncKeyState only, so the menus never see it
 SCENARIOS = {
     "boot": ("/windowed", "", 25, "start-up and intro movies, no input"),
     "menu": ("/windowed", _SKIP_MOVIES, 55, "skip the intro movies, reach the front end"),
@@ -743,6 +787,8 @@ def cmd_scenario(a):
         return 2 if a.name != "list" else 0
     global GAME_ARGS
     args, keys, timeout, what = SCENARIOS[a.name]
+    if a.keys:
+        keys = ",".join(k for k in (keys, a.keys) if k)
     GAME_ARGS = args.split()
     if keys:
         os.environ["LR2HOOK_KEYS"] = keys
@@ -750,7 +796,9 @@ def cmd_scenario(a):
         os.environ.pop("LR2HOOK_KEYS", None)
     syms = Syms()
     text = list_text("allow" if not a.zero else "deny", (), (), not a.zero)
-    r = launch(syms, text, a.timeout or timeout, tag=f"sc-{a.name}", use_cache=not a.fresh)
+    t0 = datetime.datetime.now()
+    r = launch(syms, text, a.timeout or timeout, tag=f"sc-{a.name}", use_cache=not a.fresh, close=CLOSE_WAIT)
+    wall = (datetime.datetime.now() - t0).total_seconds()
     units = syms.units()
     per = {}
     for o, n in r["hits"].items():
@@ -758,13 +806,57 @@ def cmd_scenario(a):
         if e:
             per[e[4]] = per.get(e[4], 0) + 1
     total = sum(len(v) for v in units.values())
-    print(f"scenario {a.name} ({what}): {r['verdict'].upper()} {r['outcome']}; coverage: {len(r['hits'])}/{total} "
-          f"hookable functions, {len(per)}/{len(units)} units")
-    print("\n".join(describe(syms, r, top=6)[:16]))
+    exit_state = r.get("close", {}).get("state", "-")
+    print(f"scenario {a.name} ({what}): {r['verdict'].upper()} {r['outcome']}; exit {exit_state}; coverage: "
+          f"{len(r['hits'])}/{total} hookable functions, {len(per)}/{len(units)} units; wall {wall:.0f} s")
+    print("\n".join([L for L in describe(syms, r, top=6) if not L.startswith(("list:", "shots:"))][:40]))
     out = RTDIR / f"scenario-{a.name}.units.txt"
     out.write_text("".join(f"{u} {n}/{len(units.get(u, []))}\n" for u, n in sorted(per.items(), key=lambda kv: -kv[1])))
     print(f"per-unit coverage: {out}")
+    if not a.zero and not r.get("cached"):
+        reached = what if r["verdict"] == "pass" else f"FAIL {r['outcome']} after {r.get('elapsed_ms', 0) / 1000:.0f} s"
+        if exit_state not in ("-", "CLEAN"):
+            reached += f"; exit {exit_state}"
+        bad = {x for x, _ in read_known_bad()}
+        runtime_row(a.name, reached, nh=r.get("hooks", 0), fh=len(r["hits"]),
+                    uh=len([u for u in units if u not in bad]), uhit=len(per))
     return {"pass": 0, "fail": 1}.get(r["verdict"], 2)
+
+
+CLOSE_WAIT = 30  # scenarios end with a normal close (WM_CLOSE) and wait this long before the kill
+
+
+def runtime_row(name, reached, nh, fh, uh, uhit):
+    """Append/update this scenario's row in $LR2_SHARED/notes/progress/runtime.json (read by the dashboard)."""
+    path = SHARED / "notes" / "progress" / "runtime.json"
+    try:
+        rows = json.loads(path.read_text()) if path.exists() else []
+    except ValueError:
+        rows = []
+    order = list(SCENARIOS).index(name) if name in SCENARIOS else len(SCENARIOS)
+    row = {"order": order, "scenario": name, "reached": reached, "functions_hooked": nh, "functions_hit": fh,
+           "units_hooked": uh, "units_hit": uhit, "time": datetime.datetime.now().isoformat(timespec="seconds")}
+    rows = [x for x in rows if x.get("scenario") != name] + [row]
+    rows.sort(key=lambda x: x.get("order", 99))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(rows, indent=1) + "\n")
+    print(f"runtime.json: {name}: {reached}; {fh}/{nh} functions, {uhit}/{uh} units")
+
+
+def cmd_play(a):
+    """Interactive session for a human: every hookable function (minus known-bad) or --zero, NO scripted
+    input (the real keyboard and mouse go to the game untouched), long timeout, normal close at the end."""
+    global GAME_ARGS
+    os.environ.pop("LR2HOOK_KEYS", None)
+    if a.args is not None:
+        GAME_ARGS = a.args.split()
+    syms = Syms()
+    text = list_text("allow" if not a.zero else "deny", (), (), not a.zero)
+    print(f"rt: play: {'zero hooks' if a.zero else 'all hooks minus known-bad'}; the window is yours for up to "
+          f"{a.minutes} min (close it to end; a crash is captured)")
+    r = launch(syms, text, a.minutes * 60, tag="play", use_cache=False, close=CLOSE_WAIT)
+    print("\n".join(describe(syms, r)[:40]))
+    return 0
 
 
 def cmd_addr(a):
@@ -812,6 +904,7 @@ def main():
     p.add_argument("--known-bad", action="store_true", help="deny everything on hook/lr2hook_known_bad.txt")
     p.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     p.add_argument("--shot", action="store_true", help="screenshot of the game window at the timeout (PNG)")
+    p.add_argument("--shots", default=None, help='back-buffer screenshots: "5,12.5,30" (seconds) or "every:N"')
     p.add_argument("--nodll", action="store_true")
     p.add_argument("--fresh", action="store_true", help="ignore the result cache")
     p.add_argument("--units", action="store_true", help="per-unit hit summary (build-hook/rt/run.units.txt)")
@@ -844,18 +937,26 @@ def main():
     p.add_argument("name", help="boot | menu | race | list")
     p.add_argument("--timeout", type=int, default=0)
     p.add_argument("--zero", action="store_true", help="zero hooks (original code) for comparison")
+    p.add_argument("--shots", default=None, help='back-buffer screenshots: "5,12.5,30" (seconds) or "every:N"')
+    p.add_argument("--keys", default=None, help="extra scripted keys appended to the scenario's own")
     p.add_argument("--fresh", action="store_true")
+    p = sub.add_parser("play", help="interactive: all hooks, real keyboard/mouse, long timeout, normal close")
+    p.add_argument("--zero", action="store_true", help="zero hooks (original code)")
+    p.add_argument("--minutes", type=int, default=60)
+    p.add_argument("--args", default=None)
     p = sub.add_parser("addr")
     p.add_argument("addresses", nargs="+")
     p = sub.add_parser("status")
     p.add_argument("--last", type=int, default=10)
     a = ap.parse_args()
-    global GAME_ARGS
+    global GAME_ARGS, SHOTS
+    if getattr(a, "shots", None):
+        SHOTS = a.shots
     if getattr(a, "args", None) is not None:
         GAME_ARGS = a.args.split()
     if getattr(a, "keys", None):
         os.environ["LR2HOOK_KEYS"] = a.keys  # read by lr2hook.dll; part of the result-cache key
-    return {"build": cmd_build, "run": cmd_run, "bisect": cmd_bisect, "unit": cmd_unit, "status": cmd_status, "addr": cmd_addr, "ramp": cmd_ramp, "show": cmd_show, "scenario": cmd_scenario}[a.cmd](a)
+    return {"build": cmd_build, "run": cmd_run, "bisect": cmd_bisect, "unit": cmd_unit, "status": cmd_status, "addr": cmd_addr, "ramp": cmd_ramp, "show": cmd_show, "scenario": cmd_scenario, "play": cmd_play, "interactive": cmd_play}[a.cmd](a)
 
 
 if __name__ == "__main__":

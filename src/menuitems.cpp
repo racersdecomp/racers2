@@ -1342,7 +1342,7 @@ void cMenuChoice::FUN_0041bbc0(int p_index)
 {
 	m_text->FUN_004b3b10(m_labels[p_index], 0xd, 0);
 	int number = m_numbers[p_index];
-	if (number > -1) {
+	if (number >= 0) {
 		sName24 buf;
 		sprintf(buf.m_name, "%d", number);
 		m_text->FUN_004b3d00(buf.m_name, 1);

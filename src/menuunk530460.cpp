@@ -331,7 +331,7 @@ void cMenuUnk530460::FUN_00426130(sVec2* p_min, sVec2* p_max)
 		text->FUN_004b3f30((sVec2*) &tmin, (sVec2*) &tmax);
 		GrowBounds((sPoint2*) p_min, (sPoint2*) p_max, tmin, tmax);
 		id++;
-	} while (id < &k_unk0x530454[3]);
+	} while ((int) id < (int) &k_unk0x530454[3]);
 	text->FUN_004b3b10(-1, 0, 0);
 
 	text = m_texts[9];

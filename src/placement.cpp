@@ -16,9 +16,9 @@ cUnk0x4f50e0::cUnk0x4f50e0()
 	for (unsigned int base = 0; base < 9; base += 3) {
 		for (unsigned int j = 0; j < 3; j++) {
 			if (i == j) {
-				((float*) &m_rot)[base + j] = 1.0f;
+				((float*) &m_rot)[j + base] = 1.0f;
 			} else {
-				((float*) &m_rot)[base + j] = 0.0f;
+				((float*) &m_rot)[j + base] = 0.0f;
 			}
 		}
 

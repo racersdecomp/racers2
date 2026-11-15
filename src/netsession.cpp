@@ -565,7 +565,7 @@ int cNetwork::FUN_004b22c0(int p_session)
 	if (m_selectedProvider == -1) {
 		return 0;
 	}
-	if (m_numSessions <= p_session) {
+	if (p_session >= m_numSessions) {
 		return 0;
 	}
 

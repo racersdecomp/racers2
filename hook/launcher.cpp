@@ -20,6 +20,9 @@
 // --result F: machine-readable result file (outcome, exit code, windows seen, hook hit counts,
 // exception records, debug messages; read by tools/rt.py). It is read from the shared mapping the
 // DLL creates (hook/rtshared.h), which the launcher keeps open so it survives the game.
+// --close S: at the timeout first close the game normally (WM_CLOSE to its window = the game's own quit
+// path) and wait up to S seconds; result line `close CLEAN|EXIT-CRASH|HANG <exit code> <ms> <exceptions
+// recorded before the close>`. The outcome stays ALIVE (alive at the timeout); a hang is killed as before.
 // --shot F: a 24-bit BMP of the game's largest visible window just before the kill.
 // Exit code: 0 the run completed (whatever the game did), 2 harness error, 3 lock not obtained.
 // The working directory is the exe's directory. No network code.
@@ -276,6 +279,9 @@ static void PollThreads(DWORD p_pid)
 	CloseHandle(snap);
 }
 
+static const char* g_closeState = 0;
+static DWORD g_closeCode = 0, g_closeMs = 0, g_closeExc = 0;
+
 static void WriteResult(const char* p_path, const char* p_outcome, DWORD p_code, DWORD p_ms, sRtShared* rt,
 	const char* p_shot)
 {
@@ -283,6 +289,8 @@ static void WriteResult(const char* p_path, const char* p_outcome, DWORD p_code,
 	if (!f)
 		return;
 	fprintf(f, "outcome %s\nexitcode 0x%08lx\nelapsed_ms %lu\n", p_outcome, p_code, p_ms);
+	if (g_closeState)
+		fprintf(f, "close %s 0x%08lx %lu %lu\n", g_closeState, g_closeCode, g_closeMs, g_closeExc);
 	for (int t = 0; t < g_nThr; t++)
 		fprintf(f, "thread %lu start 0x%08lx at_ms %lu\n", g_thr[t].id, g_thr[t].start, g_thr[t].firstMs);
 	// main-thread samples (every 100 ms): eip and time; then the last sample's raw stack
@@ -362,7 +370,7 @@ int main(int argc, char** argv)
 	char* slash = strrchr(dll, '\\');
 	strcpy(slash ? slash + 1 : dll, "lr2hook.dll");
 	bool noDll = false;
-	int timeout = -1, lockWait = 600, slots = 1;
+	int timeout = -1, lockWait = 600, slots = 1, closeWait = -1;
 	bool noSample = GetEnvironmentVariableA("LR2LAUNCH_NOSAMPLE", 0, 0) > 0;
 	const char* resultPath = 0;
 	const char* shotPath = 0;
@@ -374,6 +382,8 @@ int main(int argc, char** argv)
 			noDll = true;
 		else if (!strcmp(argv[i], "--timeout") && i + 1 < argc)
 			timeout = atoi(argv[++i]);
+		else if (!strcmp(argv[i], "--close") && i + 1 < argc)
+			closeWait = atoi(argv[++i]);
 		else if (!strcmp(argv[i], "--lockwait") && i + 1 < argc)
 			lockWait = atoi(argv[++i]);
 		else if (!strcmp(argv[i], "--slots") && i + 1 < argc)
@@ -603,6 +613,20 @@ int main(int argc, char** argv)
 			best = b;
 		if (shotPath && SaveShot(best, shotPath))
 			shot = shotPath;
+		if (closeWait >= 0 && best) {
+			// the game's own quit path (WndProc WM_CLOSE): exercises the shutdown code and atexit destructors
+			g_closeExc = rt && rt->magic == RT_MAGIC ? rt->nCrash : 0;
+			DWORD c0 = GetTickCount();
+			PostMessageA(best, WM_CLOSE, 0, 0);
+			if (WaitForSingleObject(pi.hProcess, (DWORD) closeWait * 1000) == WAIT_OBJECT_0) {
+				GetExitCodeProcess(pi.hProcess, &g_closeCode);
+				g_closeState = g_closeCode >= 0x80000000 ? "EXIT-CRASH" : "CLEAN";
+			}
+			else
+				g_closeState = "HANG";
+			g_closeMs = GetTickCount() - c0;
+			printf("lr2launch: close %s exit 0x%08lx after %lu ms\n", g_closeState, g_closeCode, g_closeMs);
+		}
 		TerminateProcess(pi.hProcess, 0xdead);
 		// several instances tearing down Direct3D / DirectSound at once can take tens of seconds
 		WaitForSingleObject(pi.hProcess, 90000);

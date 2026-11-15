@@ -659,7 +659,7 @@ void FUN_004d18c0(short* p_material, short* p_texture)
 // FUNCTION: LEGORACERS2 0x4d1980
 void cSpline::FUN_004d1980(int* p_cursor, int p_index)
 {
-	for (int i = 1; i < 9; i++) {
+	for (int i = 1; i <= 8; i++) {
 		float t = (float) i * 0.125f;
 		sVec3 pos;
 		sVec3 up;
