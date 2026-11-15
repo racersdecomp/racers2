@@ -185,7 +185,7 @@ void cGfMenuC::FUN_004123e0(int p_fade)
 
 	int created = 0;
 	for (int i = 0; i < 6; i++) {
-		if (m_angles[i] >= g_unk0x52f2f0) {
+		if (m_angles[i] >= 0.0f) {
 			if (p_fade == 0) {
 				m_icons[i] = g_overlayManager.FUN_004b33b0(&desc);
 				m_icons[i]->FUN_004b3070(4);
@@ -349,7 +349,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 
 			float diff = m_target - m_angle;
 			float away = FUN_inline_AbsBits(diff);
-			if (away > g_pi) {
+			if (away > 3.1415927f) {
 				away = (g_pi + g_pi) - away;
 			}
 
@@ -372,7 +372,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 						} while (target < m_angle);
 					}
 					float dir;
-					if (g_pi <= target - m_angle) {
+					if (3.1415927f <= target - m_angle) {
 						dir = -1.0f;
 					}
 					else {
@@ -486,12 +486,12 @@ void cGfMenuC::FUN_00412dd0(int p_old)
 	if (p_old != -1) {
 		FUN_004123e0(1);
 		for (int i = 0; i < 6; i++) {
-			if (m_angles[i] >= g_unk0x52f2f0) {
+			if (m_angles[i] >= 0.0f) {
 				sOverlaySprite* icon = m_icons[i];
 				sVec2 size;
 				icon->FUN_004b2fb0(&size);
 				m_fadeIcons[i]->FUN_004b2f30(&size);
-				sVec2 half(size.m_x * g_unk0x52f408, size.m_y * g_unk0x52f408);
+				sVec2 half(size.m_x * 0.5f, size.m_y * 0.5f);
 				sVec2 pos(icon->m_desc.m_rect[0].m_x, icon->m_desc.m_rect[0].m_y);
 				pos.m_y = pos.m_y + half.m_y;
 				pos.m_x = pos.m_x + half.m_x;
