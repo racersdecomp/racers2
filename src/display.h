@@ -92,6 +92,90 @@ struct sMaterialBinding {
 };
 
 // One of nine slots at cDisplay+0xc70a4, set by VTable0x168.
+// Vertex of an untransformed single-texture primitive (sPrimitive types 0, 2, 4, 6).
+// SIZE 0x18
+struct sPrimVertex {
+	sPrimVertex(); // the shared empty constructor 0x409190
+
+	float m_x;       // 0x00
+	float m_y;       // 0x04
+	float m_z;       // 0x08
+	DWORD m_colour;  // 0x0c
+	float m_u;       // 0x10
+	float m_v;       // 0x14
+};
+
+// Vertex of a two-texture primitive (sPrimitive types 1, 3, 5, 7).
+// SIZE 0x20
+struct sPrimVertex2 {
+	float m_x;       // 0x00
+	float m_y;       // 0x04
+	float m_z;       // 0x08
+	DWORD m_colour;  // 0x0c
+	float m_u0;      // 0x10
+	float m_v0;      // 0x14
+	float m_u1;      // 0x18
+	float m_v1;      // 0x1c
+};
+
+// Screen-space vertices built by VTable0x140 for types 4 - 7 (D3DFVF_XYZRHW). Function-local
+// static arrays of these register atexit destructors (the empty 0x4e1860 - 0x4e1890).
+// SIZE 0x1c
+struct sScreenVertex {
+	~sScreenVertex() {}
+
+	float m_x;       // 0x00
+	float m_y;       // 0x04
+	float m_z;       // 0x08
+	float m_rhw;     // 0x0c
+	DWORD m_colour;  // 0x10
+	float m_u;       // 0x14
+	float m_v;       // 0x18
+};
+
+// SIZE 0x24
+struct sScreenVertex2 {
+	~sScreenVertex2() {}
+
+	float m_x;       // 0x00
+	float m_y;       // 0x04
+	float m_z;       // 0x08
+	float m_rhw;     // 0x0c
+	DWORD m_colour;  // 0x10
+	float m_u0;      // 0x14
+	float m_v0;      // 0x18
+	float m_u1;      // 0x1c
+	float m_v1;      // 0x20
+};
+
+// A triangle or quad handed to cDisplay::VTable0x140. m_type: 0 triangle, 2 quad (3 / 4
+// sPrimVertex, D3DFVF 0x142); 1 / 3 the same with two textures (sPrimitive2); 4 / 6 and 5 / 7 the
+// same in screen space (z is turned into a depth and 1/z with the projection).
+// SIZE 0x70
+struct sPrimitive {
+	sPrimitive() : m_type(2), m_flags(0) {}
+
+	int m_type;                  // 0x00
+	int m_blend;                 // 0x04 VTable0x0c8 mode
+	unsigned short m_flags;      // 0x08 bit 7: m_texture is a raw texture slot
+	short m_unk0x0a;             // 0x0a
+	int m_texture;               // 0x0c
+	sPrimVertex m_vertices[4];   // 0x10
+};
+
+// Layout of the two-texture types.
+// SIZE 0x94
+struct sPrimitive2 {
+	int m_type;                  // 0x00
+	int m_blend;                 // 0x04
+	unsigned short m_flags;      // 0x08
+	short m_unk0x0a;             // 0x0a
+	short m_texture0;            // 0x0c
+	short m_texture1;            // 0x0e
+	int m_unk0x10;               // 0x10 stored as the type of the second stage of the binding
+	sPrimVertex2 m_vertices[4];  // 0x14
+};
+
 // SIZE 0x44
 struct sMatrixSlot {
 	int m_valid;       // 0x00
@@ -282,12 +366,36 @@ struct sLightSlot {
 	D3DLIGHT8 m_light;      // 0x08
 };
 
-// Sub-object at cDisplay+0x245e8.
+// Six rates computed once a second by cUnk0x245e8::FUN_004dd240 (per elapsed unit of m_unk0x04).
+// SIZE 0x18
+struct sDisplayStats {
+	float m_unk0x00[6];
+};
+
+// SIZE 0x08
+struct sCounterPair {
+	unsigned int m_count; // 0x00
+	int m_unk0x04;        // 0x04
+};
+
+// Counters of the renderer (what they count is not identified).
+// SIZE 0x5b0
+struct sDisplayCounters {
+	int m_unk0x00;                // 0x000
+	int m_unk0x04;                // 0x004
+	char m_unk0x08[0x560];        // 0x008
+	sCounterPair m_unk0x568[8];   // 0x568
+	unsigned int m_unk0x5a8[2];   // 0x5a8
+};
+
+// Sub-object at cDisplay+0x245e8: current counters and the copy taken at the last rate update.
+// SIZE 0xb60
 class cUnk0x245e8 {
 public:
-	void FUN_004dd240(int p_value);
+	void FUN_004dd240(sDisplayStats* p_out);
 
-	int m_unk0x00; // 0x00
+	sDisplayCounters m_cur;  // 0x000
+	sDisplayCounters m_prev; // 0x5b0
 };
 
 // VTABLE: LEGORACERS2 0x535554
@@ -302,7 +410,7 @@ public:
 	virtual void VTable0x014();                                         // 0x014: 0x4038d0
 	virtual void VTable0x018();                                         // 0x018: 0x4038d0
 	virtual void VTable0x01c(int);                                      // 0x01c: 0x4ae5c0
-	virtual void VTable0x020(int);                                      // 0x020: 0x4dc9b0
+	virtual int VTable0x020(int p_flags);                               // 0x020: 0x4dc9b0 clear (bit 3: by drawing a quad)
 	virtual int VTable0x024();                                          // 0x024: 0x4dfb20
 	virtual void VTable0x028(float, float, float, float, float, int);                                         // 0x028: 0x4de2e0
 	virtual void VTable0x02c(const float*, const float*);                                         // 0x02c: 0x4ddf30
@@ -370,11 +478,11 @@ public:
 	virtual void VTable0x124(int);                                      // 0x124: 0x4e0560
 	virtual float GetUnk0xc7a2c();                                      // 0x128: 0x4ac060
 	virtual void SetUnk0xc7a2c(float p_value);                          // 0x12c: 0x4ac070
-	virtual void VTable0x130(int p_value);                              // 0x130: 0x4ac080
+	virtual void VTable0x130(sDisplayStats* p_out);                     // 0x130: 0x4ac080
 	virtual UINT GetMaxTextureSize();                                   // 0x134: 0x4ac0a0
 	virtual void VTable0x138(const void*, int);                                         // 0x138: 0x4e02d0
 	virtual void VTable0x13c(const void*, int);                                         // 0x13c: 0x4e03d0
-	virtual void VTable0x140();                                         // 0x140: 0x4e0db0
+	virtual void VTable0x140(sPrimitive* p_prim);                       // 0x140: 0x4e0db0
 	virtual void VTable0x144(int, int, float, float);                                         // 0x144: 0x4df6b0
 	virtual void VTable0x148(sRenderItem*);                                         // 0x148: 0x4df7d0
 	virtual void VTable0x14c(sRenderItem*);                                         // 0x14c: 0x4df6e0
@@ -446,6 +554,8 @@ public:
 	void FUN_004df760();
 	void FUN_004e0d40(int p_buffer, int p_stride, int p_shader);
 	void FUN_004e1e60(int p_value);
+	void FUN_inline_SetFormat(int p_format, DWORD p_fvf);
+	void FUN_inline_SetStageTexture(int p_stage, int p_index);
 	void FUN_004e1fa0();
 	int FUN_004dff90();
 	unsigned int FUN_004dffa0();
@@ -519,9 +629,10 @@ public:
 	char m_unk0x24588[0x24598 - 0x24588];         // 0x24588
 	int m_unk0x24598;                             // 0x24598
 	int m_unk0x2459c;                             // 0x2459c
-	char m_unk0x245a0[0x245e8 - 0x245a0];         // 0x245a0
+	char m_unk0x245a0[0x245b0 - 0x245a0];         // 0x245a0
+	float m_clearColour[4];                       // 0x245b0 r, g, b, a (0..1)
+	char m_unk0x245c0[0x245e8 - 0x245c0];         // 0x245c0
 	cUnk0x245e8 m_unk0x245e8;                     // 0x245e8
-	char m_unk0x245ec[0x25148 - 0x245ec];         // 0x245ec
 	cMaterialList m_materialList;                 // 0x25148
 	char m_unk0x285d8[0x28768 - 0x285d8];         // 0x285d8
 	cVertexBuffer m_vertexBufferObjects[5000];    // 0x28768
@@ -546,7 +657,9 @@ public:
 	int m_unk0xc761c;                             // 0xc761c
 	int m_unk0xc7620;                             // 0xc7620
 	DWORD m_stageStates[8][32];                   // 0xc7624 cache, [stage][D3DTEXTURESTAGESTATETYPE]
-	char m_unk0xc7a24[0xc7a2c - 0xc7a24];         // 0xc7a24
+	int m_unk0xc7a24;                             // 0xc7a24 vertex format of the last VTable0x140 primitive
+	unsigned short m_unk0xc7a28;                  // 0xc7a28 flags of the draw call VTable0x04c is drawing
+	char m_unk0xc7a2a[0xc7a2c - 0xc7a2a];         // 0xc7a2a
 	float m_unk0xc7a2c;                           // 0xc7a2c
 	char m_unk0xc7a30[0xc7ec4 - 0xc7a30];         // 0xc7a30
 	int m_nvidia;                                 // 0xc7ec4 NVIDIA chip with a known device id

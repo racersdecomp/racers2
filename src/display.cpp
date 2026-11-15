@@ -74,9 +74,9 @@ void cDisplay::SetUnk0xc7a2c(float p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4ac080
-void cDisplay::VTable0x130(int p_value)
+void cDisplay::VTable0x130(sDisplayStats* p_out)
 {
-	m_unk0x245e8.FUN_004dd240(p_value);
+	m_unk0x245e8.FUN_004dd240(p_out);
 }
 
 // FUNCTION: LEGORACERS2 0x4ac0a0

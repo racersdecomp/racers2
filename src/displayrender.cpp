@@ -95,6 +95,12 @@ sViewportRecord* g_unk0x67bd6c;
 // GLOBAL: LEGORACERS2 0x67bd58
 HRESULT g_unk0x67bd58;
 
+// GLOBAL: LEGORACERS2 0x67bc78
+sDisplayStats g_unk0x67bc78;
+
+// GLOBAL: LEGORACERS2 0x67bd5c
+DWORD g_unk0x67bd5c;
+
 // Second part of the Direct3D renderer, 0x4dc570 - 0x4e1930: render-state helpers, the matrix
 // stack, projection setup and the sprite vertex batch. Starts with the maths.h thunk (0x4dc570)
 // and initialiser (0x4dc580), which are not annotated. Functions of more than 600 bytes are left
@@ -200,6 +206,131 @@ int cDisplay::VTable0x0a8()
 	return m_unk0xc6268 > 0;
 }
 
+// FUNCTION: LEGORACERS2 0x4dc9b0
+int cDisplay::VTable0x020(int p_flags)
+{
+	if (p_flags & 8) {
+		// Clear by drawing a black screen-space quad over the whole render target.
+		sPrimitive prim;
+		IDirect3DSurface8* target;
+		D3DSURFACE_DESC desc;
+		m_device->GetRenderTarget(&target);
+		target->GetDesc(&desc);
+		VTable0x124(7);
+		VTable0x098(0);
+		SetRenderState(D3DRS_ZWRITEENABLE, (p_flags >> 1) & 1);
+		if ((p_flags & 4) && m_unk0x24570 == 1) {
+			SetRenderState(D3DRS_STENCILENABLE, 1);
+			SetRenderState(D3DRS_STENCILFUNC, D3DCMP_ALWAYS);
+			SetRenderState(D3DRS_STENCILPASS, D3DSTENCILOP_ZERO);
+		}
+		else {
+			SetRenderState(D3DRS_STENCILENABLE, 0);
+		}
+		float z = m_unk0x780;
+		prim.m_vertices[0].m_z = z;
+		prim.m_vertices[1].m_z = z;
+		prim.m_vertices[2].m_z = z;
+		prim.m_vertices[3].m_z = z;
+		float width = (float) (int) desc.Width;
+		float height = (float) (int) desc.Height;
+		prim.m_vertices[0].m_colour = 0xff000000;
+		prim.m_vertices[1].m_colour = 0xff000000;
+		prim.m_vertices[2].m_colour = 0xff000000;
+		prim.m_vertices[3].m_colour = 0xff000000;
+		prim.m_type = 6;
+		prim.m_vertices[1].m_x = width;
+		prim.m_vertices[3].m_x = width;
+		prim.m_vertices[2].m_y = height;
+		prim.m_vertices[3].m_y = height;
+		prim.m_blend = 0;
+		prim.m_vertices[0].m_x = 0.0f;
+		prim.m_vertices[2].m_x = 0.0f;
+		prim.m_vertices[0].m_y = 0.0f;
+		prim.m_vertices[1].m_y = 0.0f;
+		prim.m_texture = -1;
+		prim.m_vertices[0].m_u = 0.0f;
+		prim.m_vertices[1].m_u = 0.0f;
+		prim.m_vertices[2].m_u = 0.0f;
+		prim.m_vertices[3].m_u = 0.0f;
+		prim.m_vertices[0].m_v = 0.0f;
+		prim.m_vertices[1].m_v = 0.0f;
+		prim.m_vertices[2].m_v = 0.0f;
+		prim.m_vertices[3].m_v = 0.0f;
+		VTable0x140(&prim);
+		VTable0x098(1);
+		VTable0x124(8);
+	}
+	else {
+		DWORD flags = 0;
+		if (p_flags & 1) {
+			flags = D3DCLEAR_TARGET;
+		}
+		if (p_flags & 2) {
+			flags |= D3DCLEAR_ZBUFFER;
+		}
+		if ((p_flags & 4) && m_unk0x24570 == 1) {
+			flags |= D3DCLEAR_STENCIL;
+		}
+		if (flags) {
+			VTable0x0b8(m_unk0x24520);
+			int b = FUN_inline_DisplayFloatToInt(m_clearColour[2] * 255.0f);
+			int g = FUN_inline_DisplayFloatToInt(m_clearColour[1] * 255.0f);
+			int r = FUN_inline_DisplayFloatToInt(m_clearColour[0] * 255.0f);
+			int a = FUN_inline_DisplayFloatToInt(m_clearColour[3] * 255.0f);
+			g_unk0x67bd58 = m_device->Clear(0, NULL, flags, ((a << 8 | r) << 8 | g) << 8 | b, 1.0f, 0);
+			if (g_unk0x67bd58 != 0) {
+				return 0;
+			}
+		}
+	}
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4dccc0
+void cDisplay::VTable0x0c8(int p_mode)
+{
+	if (m_unk0xc6288 == 1) {
+		p_mode = m_unk0xc628c;
+	}
+	if (p_mode == 0) {
+		SetRenderState(D3DRS_ALPHABLENDENABLE, 0);
+		SetRenderState(D3DRS_ALPHATESTENABLE, 1);
+		SetRenderState(D3DRS_ZWRITEENABLE, 1);
+		return;
+	}
+	switch (p_mode) {
+	case 1:
+	case 7:
+		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+		break;
+	case 2:
+		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ONE);
+		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCCOLOR);
+		break;
+	case 3:
+		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_ONE);
+		break;
+	case 4:
+		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ONE);
+		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_ONE);
+		break;
+	case 5:
+		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ZERO);
+		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+		break;
+	case 6:
+		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ZERO);
+		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCCOLOR);
+		break;
+	}
+	SetRenderState(D3DRS_ALPHABLENDENABLE, 1);
+	SetRenderState(D3DRS_ALPHATESTENABLE, 0);
+	SetRenderState(D3DRS_ZWRITEENABLE, 0);
+}
+
 // FUNCTION: LEGORACERS2 0x4dcf30
 void cDisplay::FUN_004dcf30(sTextureRef* p_ref)
 {
@@ -294,6 +425,49 @@ void cDisplay::VTable0x010()
 	m_device->EndScene();
 }
 
+// FUNCTION: LEGORACERS2 0x4dd240
+void cUnk0x245e8::FUN_004dd240(sDisplayStats* p_out)
+{
+	DWORD now = timeGetTime();
+	if (g_unk0x67bd5c == 0) {
+		FILL_MEMORY(&g_unk0x67bc78, 0, 0x18, fill)
+	}
+	if (now - g_unk0x67bd5c > 1000) {
+		if (g_unk0x67bd5c != 0) {
+			g_unk0x67bc78.m_unk0x00[0] = (float) (m_cur.m_unk0x04 - m_prev.m_unk0x04);
+			float count = (float) (m_cur.m_unk0x00 - m_prev.m_unk0x00);
+			g_unk0x67bc78.m_unk0x00[1] = count;
+			if (g_unk0x67bc78.m_unk0x00[0] > 0.0f) {
+				count /= g_unk0x67bc78.m_unk0x00[0];
+			}
+			g_unk0x67bc78.m_unk0x00[2] = count;
+			unsigned int sum = 0;
+			for (int i = 0; i < 8; i++) {
+				sum += m_cur.m_unk0x568[i].m_count - m_prev.m_unk0x568[i].m_count;
+			}
+			if (g_unk0x67bc78.m_unk0x00[0] > 0.0f) {
+				g_unk0x67bc78.m_unk0x00[3] = sum / g_unk0x67bc78.m_unk0x00[0];
+			}
+			else {
+				g_unk0x67bc78.m_unk0x00[3] = sum;
+			}
+			if (g_unk0x67bc78.m_unk0x00[0] > 0.0f) {
+				g_unk0x67bc78.m_unk0x00[5] = (unsigned int) (m_cur.m_unk0x5a8[0] - m_prev.m_unk0x5a8[0]) / g_unk0x67bc78.m_unk0x00[0];
+			}
+			else {
+				g_unk0x67bc78.m_unk0x00[5] = (unsigned int) (m_cur.m_unk0x5a8[0] - m_prev.m_unk0x5a8[0]);
+			}
+		}
+		m_prev.m_unk0x00 = m_cur.m_unk0x00;
+		m_prev.m_unk0x04 = m_cur.m_unk0x04;
+		COPY_MEMORY2(m_prev.m_unk0x08, m_cur.m_unk0x08, 0x560, copy1)
+		COPY_MEMORY2(m_prev.m_unk0x568, m_cur.m_unk0x568, 0x40, copy2)
+		COPY_MEMORY2(m_prev.m_unk0x5a8, m_cur.m_unk0x5a8, 8, copy3)
+		g_unk0x67bd5c = now;
+	}
+	*p_out = g_unk0x67bc78;
+}
+
 // FUNCTION: LEGORACERS2 0x4dd8d0
 void cRenderSource::FUN_004dd8d0(sSurfaceInfo* p_out)
 {
@@ -365,6 +539,55 @@ float cDisplay::FUN_004ddb30(float p_a, float p_b)
 	}
 	return f / p_b * p_a;
 }
+
+// Hand-written x87 code in the original (ebp frame, three interleaved dot products): transforms
+// p_in by the world * view matrix (m_matrices[5]) of the display object, not of this.
+// FUNCTION: LEGORACERS2 0x4ddb70
+void cDisplay::VTable0x05c(const float* p_in, float* p_out)
+{
+	__asm {
+		mov edx, p_in
+		mov eax, p_out
+		fld dword ptr [edx]
+		fmul dword ptr [g_display.m_matrices + 5 * 0x40 + 0x00]
+		fld dword ptr [edx]
+		fmul dword ptr [g_display.m_matrices + 5 * 0x40 + 0x04]
+		fld dword ptr [edx]
+		fmul dword ptr [g_display.m_matrices + 5 * 0x40 + 0x08]
+		fld dword ptr [edx + 4]
+		fmul dword ptr [g_display.m_matrices + 5 * 0x40 + 0x10]
+		fld dword ptr [edx + 4]
+		fmul dword ptr [g_display.m_matrices + 5 * 0x40 + 0x14]
+		fld dword ptr [edx + 4]
+		fmul dword ptr [g_display.m_matrices + 5 * 0x40 + 0x18]
+		fxch st(2)
+		faddp st(5), st
+		faddp st(3), st
+		faddp st(1), st
+		fld dword ptr [edx + 8]
+		fmul dword ptr [g_display.m_matrices + 5 * 0x40 + 0x20]
+		fld dword ptr [edx + 8]
+		fmul dword ptr [g_display.m_matrices + 5 * 0x40 + 0x24]
+		fld dword ptr [edx + 8]
+		fmul dword ptr [g_display.m_matrices + 5 * 0x40 + 0x28]
+		fxch st(2)
+		faddp st(5), st
+		faddp st(3), st
+		faddp st(1), st
+		fxch st(2)
+		fadd dword ptr [g_display.m_matrices + 5 * 0x40 + 0x30]
+		fxch st(1)
+		fadd dword ptr [g_display.m_matrices + 5 * 0x40 + 0x34]
+		fxch st(2)
+		fadd dword ptr [g_display.m_matrices + 5 * 0x40 + 0x38]
+		fxch st(1)
+		fstp dword ptr [eax]
+		fstp dword ptr [eax + 8]
+		fstp dword ptr [eax + 4]
+	}
+}
+
+
 
 // FUNCTION: LEGORACERS2 0x4ddc00
 float cDisplay::VTable0x060(const float* p_in, float* p_out)
@@ -721,6 +944,16 @@ void cDisplay::VTable0x094(int p_which, unsigned int p_op, int p_ref)
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x4df190
+void cDisplay::VTable0x0c0(sColour4 p_colour)
+{
+	m_unk0xc6274 = 1;
+	m_unk0xc6278[0] = (int) p_colour.m_r * 0.003921569f; // 1 / 255 (0x5325a0)
+	m_unk0xc6278[1] = (int) p_colour.m_g * 0.003921569f; // 1 / 255 (0x5325a0)
+	m_unk0xc6278[2] = (int) p_colour.m_b * 0.003921569f; // 1 / 255 (0x5325a0)
+	m_unk0xc6278[3] = (int) p_colour.m_a * 0.003921569f; // 1 / 255 (0x5325a0)
+}
+
 // FUNCTION: LEGORACERS2 0x4df220
 void cDisplay::VTable0x0c4()
 {
@@ -983,6 +1216,208 @@ void cDisplay::FUN_004e0d40(int p_buffer, int p_stride, int p_shader)
 			m_unk0xc7620 = p_shader;
 			m_device->SetVertexShader(p_shader);
 		}
+	}
+}
+
+inline void cDisplay::FUN_inline_SetFormat(int p_format, DWORD p_fvf)
+{
+	if (m_unk0xc7a24 != p_format) {
+		m_unk0xc7a24 = p_format;
+		m_unk0xc761c = 0;
+		if (m_unk0xc7620 != (int) p_fvf) {
+			m_unk0xc7620 = p_fvf;
+			m_device->SetVertexShader(p_fvf);
+		}
+	}
+}
+
+inline void cDisplay::FUN_inline_SetStageTexture(int p_stage, int p_index)
+{
+	int slot = m_unk0x22cdc[p_index];
+	if ((int) m_stageTextures[p_stage] != slot) {
+		m_stageTextures[p_stage] = (IDirect3DBaseTexture8*) slot;
+		m_device->SetTexture(p_stage, m_textures[slot].m_d3dTextures[1]);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4e0db0
+void cDisplay::VTable0x140(sPrimitive* p_prim)
+{
+	sPrimitive2* prim2 = (sPrimitive2*) p_prim;
+	int pass;
+	int i;
+	switch (p_prim->m_type) {
+	case 0:
+		if (p_prim->m_flags & 0x80) {
+			FUN_inline_SetStageTexture(0, p_prim->m_texture);
+		}
+		else {
+			VTable0x0c8(p_prim->m_blend);
+			FUN_004e1e60(p_prim->m_texture);
+		}
+		FUN_inline_SetFormat(4, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1);
+		m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, p_prim->m_vertices, sizeof(sPrimVertex));
+		return;
+	case 1:
+		FUN_inline_SetFormat(5, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX2);
+		if (prim2->m_flags & 0x80) {
+			FUN_inline_SetStageTexture(0, prim2->m_texture0);
+			FUN_inline_SetStageTexture(1, prim2->m_texture1);
+			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, prim2->m_vertices, sizeof(sPrimVertex2));
+			return;
+		}
+		VTable0x0c8(prim2->m_blend);
+		m_unk0xc7f04.m_stages[0].m_index = prim2->m_texture0;
+		m_unk0xc7f04.m_stages[1].m_index = prim2->m_texture1;
+		m_unk0xc7f04.m_stages[1].m_type = prim2->m_unk0x10;
+		pass = 1;
+		if (m_materialList.FUN_004e1e20(&m_unk0xc7f04, 0) == 1) {
+			do {
+				m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, prim2->m_vertices, sizeof(sPrimVertex2));
+			} while (m_materialList.FUN_004e1e20(&m_unk0xc7f04, pass++) == 1);
+		}
+		break;
+	case 2:
+		if (p_prim->m_flags & 0x80) {
+			FUN_inline_SetStageTexture(0, p_prim->m_texture);
+		}
+		else {
+			VTable0x0c8(p_prim->m_blend);
+			FUN_004e1e60(p_prim->m_texture);
+		}
+		FUN_inline_SetFormat(4, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1);
+		m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, p_prim->m_vertices, sizeof(sPrimVertex));
+		return;
+	case 3:
+		FUN_inline_SetFormat(5, D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX2);
+		if (prim2->m_flags & 0x80) {
+			FUN_inline_SetStageTexture(0, prim2->m_texture0);
+			FUN_inline_SetStageTexture(1, prim2->m_texture1);
+			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, prim2->m_vertices, sizeof(sPrimVertex2));
+			return;
+		}
+		VTable0x0c8(prim2->m_blend);
+		m_unk0xc7f04.m_stages[0].m_index = prim2->m_texture0;
+		m_unk0xc7f04.m_stages[1].m_index = prim2->m_texture1;
+		m_unk0xc7f04.m_stages[1].m_type = prim2->m_unk0x10;
+		pass = 1;
+		if (m_materialList.FUN_004e1e20(&m_unk0xc7f04, 0) == 1) {
+			do {
+				m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, prim2->m_vertices, sizeof(sPrimVertex2));
+			} while (m_materialList.FUN_004e1e20(&m_unk0xc7f04, pass++) == 1);
+		}
+		break;
+	case 4: {
+		static sScreenVertex vertices[3];
+		if (p_prim->m_flags & 0x80) {
+			FUN_inline_SetStageTexture(0, p_prim->m_texture);
+		}
+		else {
+			VTable0x0c8(p_prim->m_blend);
+			FUN_004e1e60(p_prim->m_texture);
+		}
+		FUN_inline_SetFormat(0, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
+		for (i = 0; i < 3; i++) {
+			sPrimVertex* in = &p_prim->m_vertices[i];
+			vertices[i].m_x = in->m_x;
+			vertices[i].m_y = in->m_y;
+			vertices[i].m_z = (1.0f - m_unk0x77c / in->m_z) * m_matrices[3].m_m[10];
+			vertices[i].m_rhw = 1.0f / in->m_z;
+			vertices[i].m_colour = in->m_colour;
+			vertices[i].m_u = in->m_u;
+			vertices[i].m_v = in->m_v;
+		}
+		m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, vertices, sizeof(sScreenVertex));
+		return;
+	}
+	case 5: {
+		static sScreenVertex2 vertices[3];
+		FUN_inline_SetFormat(1, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX2);
+		for (i = 0; i < 3; i++) {
+			sPrimVertex2* in = &prim2->m_vertices[i];
+			vertices[i].m_x = in->m_x;
+			vertices[i].m_y = in->m_y;
+			vertices[i].m_z = (1.0f - m_unk0x77c / in->m_z) * m_matrices[3].m_m[10];
+			vertices[i].m_rhw = 1.0f / in->m_z;
+			vertices[i].m_colour = in->m_colour;
+			vertices[i].m_u0 = in->m_u0;
+			vertices[i].m_v0 = in->m_v0;
+			vertices[i].m_u1 = in->m_u1;
+			vertices[i].m_v1 = in->m_v1;
+		}
+		if (prim2->m_flags & 0x80) {
+			FUN_inline_SetStageTexture(0, prim2->m_texture0);
+			FUN_inline_SetStageTexture(1, prim2->m_texture1);
+			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, vertices, sizeof(sScreenVertex2));
+			return;
+		}
+		VTable0x0c8(prim2->m_blend);
+		m_unk0xc7f04.m_stages[0].m_index = prim2->m_texture0;
+		m_unk0xc7f04.m_stages[1].m_index = prim2->m_texture1;
+		m_unk0xc7f04.m_stages[1].m_type = prim2->m_unk0x10;
+		pass = 1;
+		if (m_materialList.FUN_004e1e20(&m_unk0xc7f04, 0) == 1) {
+			do {
+				m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, vertices, sizeof(sScreenVertex2));
+			} while (m_materialList.FUN_004e1e20(&m_unk0xc7f04, pass++) == 1);
+		}
+		break;
+	}
+	case 6: {
+		static sScreenVertex vertices[4];
+		if (p_prim->m_flags & 0x80) {
+			FUN_inline_SetStageTexture(0, p_prim->m_texture);
+		}
+		else {
+			VTable0x0c8(p_prim->m_blend);
+			FUN_004e1e60(p_prim->m_texture);
+		}
+		FUN_inline_SetFormat(0, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
+		for (i = 0; i < 4; i++) {
+			sPrimVertex* in = &p_prim->m_vertices[i];
+			vertices[i].m_x = in->m_x;
+			vertices[i].m_y = in->m_y;
+			vertices[i].m_z = (1.0f - m_unk0x77c / in->m_z) * m_matrices[3].m_m[10];
+			vertices[i].m_rhw = 1.0f / in->m_z;
+			vertices[i].m_colour = in->m_colour;
+			vertices[i].m_u = in->m_u;
+			vertices[i].m_v = in->m_v;
+		}
+		m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(sScreenVertex));
+		return;
+	}
+	case 7: {
+		static sScreenVertex2 vertices[4];
+		FUN_inline_SetFormat(1, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX2);
+		for (i = 0; i < 4; i++) {
+			sPrimVertex2* in = &prim2->m_vertices[i];
+			vertices[i].m_x = in->m_x;
+			vertices[i].m_y = in->m_y;
+			vertices[i].m_z = (1.0f - m_unk0x77c / in->m_z) * m_matrices[3].m_m[10];
+			vertices[i].m_rhw = 1.0f / in->m_z;
+			vertices[i].m_colour = in->m_colour;
+			vertices[i].m_u0 = in->m_u0;
+			vertices[i].m_v0 = in->m_v0;
+			vertices[i].m_u1 = in->m_u1;
+			vertices[i].m_v1 = in->m_v1;
+		}
+		if (prim2->m_flags & 0x80) {
+			FUN_inline_SetStageTexture(0, prim2->m_texture0);
+			FUN_inline_SetStageTexture(1, prim2->m_texture1);
+			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(sScreenVertex2));
+			return;
+		}
+		VTable0x0c8(prim2->m_blend);
+		m_unk0xc7f04.m_stages[0].m_index = prim2->m_texture0;
+		m_unk0xc7f04.m_stages[1].m_index = prim2->m_texture1;
+		m_unk0xc7f04.m_stages[1].m_type = prim2->m_unk0x10;
+		pass = 1;
+		while (m_materialList.FUN_004e1e20(&m_unk0xc7f04, pass - 1) == 1) {
+			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(sScreenVertex2));
+			pass++;
+		}
+		break;
+	}
 	}
 }
 

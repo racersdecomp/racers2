@@ -1586,15 +1586,16 @@ void cDisplay::FUN_004dbbe0()
 {
 }
 
-// autostub: ?FUN_004dd240@cUnk0x245e8@@QAEXH@Z
-// STUB: LEGORACERS2 0x4dd240
-void cUnk0x245e8::FUN_004dd240(int)
-{
-}
-
 // autostub: ?FUN_004e1c80@cMaterialList@@QAEHH@Z
 // STUB: LEGORACERS2 0x4e1c80
 int cMaterialList::FUN_004e1c80(int)
+{
+	return 0;
+}
+
+// autostub: ?FUN_004e1e20@cMaterialList@@QAEHPAUsMaterialBinding@@H@Z
+// STUB: LEGORACERS2 0x4e1e20
+int cMaterialList::FUN_004e1e20(sMaterialBinding*, int)
 {
 	return 0;
 }
@@ -1813,11 +1814,6 @@ void cDisplay::VTable0x01c(int)
 {
 }
 
-// autostub: ?VTable0x020@cDisplay@@UAEXH@Z
-void cDisplay::VTable0x020(int)
-{
-}
-
 // autostub: ?VTable0x03c@cDisplay@@UAEXPBUsVec3@@MHPBH@Z
 void cDisplay::VTable0x03c(const sVec3*, float, int, const int*)
 {
@@ -1846,11 +1842,6 @@ void cDisplay::VTable0x054()
 
 // autostub: ?VTable0x058@cDisplay@@UAEXXZ
 void cDisplay::VTable0x058()
-{
-}
-
-// autostub: ?VTable0x05c@cDisplay@@UAEXPBMPAM@Z
-void cDisplay::VTable0x05c(const float*, float*)
 {
 }
 
@@ -1916,16 +1907,6 @@ void cDisplay::VTable0x0bc(int)
 {
 }
 
-// autostub: ?VTable0x0c0@cDisplay@@UAEXUsColour4@@@Z
-void cDisplay::VTable0x0c0(sColour4)
-{
-}
-
-// autostub: ?VTable0x0c8@cDisplay@@UAEXH@Z
-void cDisplay::VTable0x0c8(int)
-{
-}
-
 // autostub: ?VTable0x0d8@cDisplay@@UAEXXZ
 void cDisplay::VTable0x0d8()
 {
@@ -1958,11 +1939,6 @@ void cDisplay::VTable0x118()
 
 // autostub: ?VTable0x124@cDisplay@@UAEXH@Z
 void cDisplay::VTable0x124(int)
-{
-}
-
-// autostub: ?VTable0x140@cDisplay@@UAEXXZ
-void cDisplay::VTable0x140()
 {
 }
 
@@ -2420,6 +2396,11 @@ sIceVecPair::sIceVecPair()
 // autostub: ??0sNetRec@@QAE@XZ - not annotated (tools/stub_addresses.txt)
 // 0x409190 (the shared empty constructor) is annotated as sVec2::sVec2.
 sNetRec::sNetRec()
+{
+}
+
+// autostub: ??0sPrimVertex@@QAE@XZ
+sPrimVertex::sPrimVertex()
 {
 }
 
