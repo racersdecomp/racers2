@@ -86,11 +86,11 @@ void cBackdrop::FUN_00426820(float p_dt)
 				}
 			}
 			if (m_current != -1) {
-				if (m_timer >= 0.0f) {
-					p_dt = (g_backdropFadeTime - m_timer) * (1.0f / g_backdropFadeTime);
+				if (m_timer < 0.0f) {
+					p_dt = 1.0f;
 				}
 				else {
-					p_dt = 1.0f;
+					p_dt = (g_backdropFadeTime - m_timer) * (1.0f / g_backdropFadeTime);
 				}
 				p_dt = p_dt * 255.0f;
 				int alpha = FUN_inline_FloatToInt(p_dt);

@@ -1044,7 +1044,7 @@ int cScrollingMenu::FUN_00461cc0(cMouseCursor* p_in)
 	float y1 = c_unk0x5326a8 + y0;
 	sMenuPairRaw pos;
 	p_in->FUN_00424130((sVec2*) &pos);
-	if ((((x0 <= pos.m_x) && (pos.m_x <= x1)) && (y0 <= pos.m_y)) && ((pos.m_y <= y1 && (p_in->FUN_00424160(1), pressed != 0)))) {
+	if ((((pos.m_x >= x0) && (pos.m_x <= x1)) && (pos.m_y >= y0)) && ((pos.m_y <= y1 && (p_in->FUN_00424160(1), pressed != 0)))) {
 		return 3;
 	}
 	return result;
