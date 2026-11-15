@@ -651,10 +651,7 @@ void cFrontEnd::FUN_0041d1e0(int p_flag)
 		pos[1] = m_unk0x1bc;
 		pos[0] = g_unk0x561758.m_x + pos[0];
 		pos[1] = g_unk0x561758.m_y + pos[1];
-		if (p_flag == 0) {
-			size[0] = m_unk0x1d0 - m_unk0x1c8;
-			size[1] = m_unk0x1d4 - m_unk0x1cc;
-		} else {
+		if (p_flag != 0) {
 			widest = 0.0f;
 			tallest = 0.0f;
 			for (int i = 0; i <= 5; i++) {
@@ -676,6 +673,9 @@ void cFrontEnd::FUN_0041d1e0(int p_flag)
 			size[1] = tallest;
 			m_unk0x1d0 = widest + m_unk0x1d0;
 			m_unk0x1d4 = tallest + m_unk0x1d4;
+		} else {
+			size[0] = m_unk0x1d0 - m_unk0x1c8;
+			size[1] = m_unk0x1d4 - m_unk0x1cc;
 		}
 		FUN_0041d360(1, m_screen, Selected(m_depth), pos, size);
 	}

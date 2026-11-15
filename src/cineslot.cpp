@@ -532,8 +532,8 @@ void sCineSlot::FUN_0045d480(float p_dt)
 // Absolute value by clearing the sign bit.
 inline float FUN_inline_CineAbs(float p_x)
 {
-	int bits = *reinterpret_cast<int*>(&p_x) & 0x7fffffff;
-	*reinterpret_cast<int*>(&p_x) = bits;
+	unsigned int bits = *reinterpret_cast<unsigned int*>(&p_x) & 0x7fffffff;
+	*reinterpret_cast<unsigned int*>(&p_x) = bits;
 	return p_x;
 }
 
