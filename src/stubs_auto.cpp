@@ -1741,11 +1741,6 @@ CBaseObject::CBaseObject(const char*)
 {
 }
 
-// autostub: ?FUN_004a7cc0@@YAXXZ - 0x4a7cc0 is annotated at src/model.cpp:377
-void FUN_004a7cc0()
-{
-}
-
 // autostub: ?VTable0x54@cBonusAIObject@@UAEXXZ - not annotated (tools/stub_addresses.txt)
 // 0x41c3f0 is cFrontEnd::VTable0x50 (frontend.cpp; this slot points at the same folded body): unannotated.
 void cBonusAIObject::VTable0x54()

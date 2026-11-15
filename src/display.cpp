@@ -1030,7 +1030,6 @@ int cDisplay::Init()
 	if (m_unk0xc7ed4 == 1) {
 		CreateVertexBuffers();
 	}
-	FUN_004a7cc0();
 	return 1;
 }
 

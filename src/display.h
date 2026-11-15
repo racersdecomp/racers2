@@ -644,6 +644,5 @@ extern sViewportRecord* g_unk0x67bd6c;
 extern HRESULT g_unk0x653078;
 extern HRESULT g_unk0x67bb6c;
 extern sDisplayOptions* g_unk0x65307c;
-void FUN_004a7cc0();
 
 #endif // DISPLAY_H
