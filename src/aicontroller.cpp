@@ -329,10 +329,7 @@ void cAIController::FUN_00453a60(float p_time)
 	sVec3 target;
 	if (m_state == 1) {
 		sMatrix33* matrix = m_car->GetMatrix();
-		sVec3 forward;
-		forward.m_x = matrix->m_m[0][2];
-		forward.m_y = matrix->m_m[1][2];
-		forward.m_z = matrix->m_m[2][2];
+		sVec3 forward = FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		if (m_supervisor->m_count > 0 && m_section != 0) {
 			m_supervisor->FUN_004b67f0(&m_section, &m_quad, (float*) m_car->GetPos(), m_forward, (float*) &target, 0, forward);
 		}
@@ -345,10 +342,7 @@ void cAIController::FUN_00453a60(float p_time)
 	}
 
 	sMatrix33* matrix = m_car->GetMatrix();
-	sVec3 fwd;
-	fwd.m_x = matrix->m_m[0][2];
-	fwd.m_y = matrix->m_m[1][2];
-	fwd.m_z = matrix->m_m[2][2];
+	sVec3 fwd = FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	fwd.m_y = 0.0f;
 	target.m_y = 0.0f;
 	if (target.m_z * target.m_z + target.m_x * target.m_x < 0.001f) {
@@ -371,10 +365,7 @@ void cAIController::FUN_00453a60(float p_time)
 
 	float steer = (float) sqrt(1.0f - dot);
 	matrix = m_car->GetMatrix();
-	sVec3 right;
-	right.m_x = matrix->m_m[0][0];
-	right.m_y = matrix->m_m[1][0];
-	right.m_z = matrix->m_m[2][0];
+	sVec3 right = FUN_inline_Vec3(matrix->m_m[0][0], matrix->m_m[1][0], matrix->m_m[2][0]);
 	right.m_y = 0.0f;
 	if (right.m_z * right.m_z + right.m_x * right.m_x < 0.001f) {
 		right = FUN_inline_Vec3(1.0f, 0.0f, 0.0f);

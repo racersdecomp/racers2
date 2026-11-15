@@ -14,18 +14,12 @@ cScreenPrinter::cScreenPrinter(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 
 // sOverlayTextDesc as the original builds it here: the clip rectangle is two plain pairs, so no
 // vector constructor iterator runs.
-struct sPair {
-	sPair() {}
-	sPair(float p_x, float p_y) : m_x(p_x), m_y(p_y) {}
-	float m_x;
-	float m_y;
-};
 
 struct sRawTextDesc {
 	sRawTextDesc() : m_font(0), m_color(0xffffffff)
 	{
-		m_clipMin = sPair(0.0f, 0.0f);
-		m_clipMax = sPair(1.0f, 1.0f);
+		m_clipMin = sVec2(0.0f, 0.0f);
+		m_clipMax = sVec2(1.0f, 1.0f);
 		m_flags = 0;
 		m_layer = 0;
 		m_scale = 1.0f;
@@ -35,16 +29,14 @@ struct sRawTextDesc {
 
 	void FUN_inline_SetPos(float p_x, float p_y)
 	{
-		m_x = p_x;
-		m_y = p_y;
+		m_pos = sVec2(p_x, p_y);
 	}
 
 	struct sFont* m_font;
 	unsigned int m_color;
-	float m_x;
-	float m_y;
-	sPair m_clipMin;
-	sPair m_clipMax;
+	sVec2 m_pos;
+	sVec2 m_clipMin;
+	sVec2 m_clipMax;
 	unsigned int m_flags;
 	int m_layer;
 	float m_scale;
