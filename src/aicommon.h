@@ -68,17 +68,12 @@ struct sAIGame {
 
 extern sAIGame* g_unk0x53e3c0;
 
-class cAIModeSub {
-public:
-	void FUN_004bc690(cObject* p_a, cObject* p_b); // 0x4bc690
-};
-
 // The mode-4 object at 0x554474 (only some fields are used here).
 struct sAIMode {
 	char m_unk0x00[0x58];
 	int m_unk0x58;            // 0x58
 	char m_unk0x5c[8];
-	cAIModeSub* m_unk0x64;    // 0x64
+	class cCheckPointSupervisor* m_unk0x64; // 0x64
 };
 
 extern int g_unk0x554450; // current game mode

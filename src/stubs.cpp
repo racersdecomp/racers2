@@ -1460,9 +1460,6 @@ cAIEntity* cAIManager::FUN_004b61f0(void* p_key)
 // STUB: LEGORACERS2 0x4b61b0
 void cAIManager::FUN_004b61b0(void* p_a, void* p_b) {}
 
-// STUB: LEGORACERS2 0x4bc690
-void cAIModeSub::FUN_004bc690(cObject* p_a, cObject* p_b) {}
-
 // STUB: LEGORACERS2 0x411260
 void cAIHud::FUN_00411260(void* p_data) {}
 

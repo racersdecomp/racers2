@@ -6,6 +6,9 @@
 #include "objectlist.h"
 #include "soundmanager.h"
 
+class cGeneralMobile;
+class cCheckPointSupervisor;
+
 // Unit 0x4483b0 - 0x44b0d0: the abstract base of the AI driver objects (derived classes include
 // the cBonusAIObject of 0x447190, vtables 0x5313c4 / 0x53175c / 0x53180c; its own vtable is
 // 0x5318b0, shared slot 15 = 0x44a280). Together with the replay recorder cAIReplay. All names
@@ -160,7 +163,7 @@ struct sAIReplayEntry {
 // SIZE 0x46538
 class cAIReplay {
 public:
-	void FUN_0044a590(unsigned int p_flags);       // constructor
+	cAIReplay* FUN_0044a590(unsigned int p_flags); // constructor
 	void FUN_0044a5c0(sAIReplayTarget* p_object);  // restart
 	void FUN_0044a5f0(sAIReplayTarget* p_object);          // play back one frame
 	void FUN_0044a710();                           // record one frame
@@ -206,7 +209,7 @@ public:
 
 	void FUN_00449640(int p_mode);
 	void FUN_004496a0(int p_flag);
-	void FUN_004496d0(cObject* p_a, cObject* p_b);
+	void FUN_004496d0(cGeneralMobile* p_a, cGeneralMobile* p_b);
 	void FUN_00449730();
 	void FUN_0044a160(float p_time);
 	void FUN_0044a1b0(float p_time);

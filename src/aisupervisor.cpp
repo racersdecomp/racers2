@@ -1,6 +1,7 @@
 #include "aisupervisor.h"
 
 #include "camera.h"
+#include "checkpoint.h"
 #include "controller.h"
 #include "factoryrefs.h"
 #include "maths.h"
@@ -88,15 +89,13 @@ void cAIObject::FUN_004496a0(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4496d0
-void cAIObject::FUN_004496d0(cObject* p_a, cObject* p_b)
+void cAIObject::FUN_004496d0(cGeneralMobile* p_a, cGeneralMobile* p_b)
 {
-	if (g_unk0x554450 == 3) {
-		m_unk0x1e8 = p_b;
-		return;
-	}
-	m_unk0x88->FUN_004b61b0(p_a, p_b);
-	if (g_unk0x554450 == 4) {
-		g_unk0x554474->m_unk0x64->FUN_004bc690(p_a, p_b);
+	if (g_unk0x554450 != 3) {
+		m_unk0x88->FUN_004b61b0(p_a, p_b);
+		if (g_unk0x554450 == 4) {
+			g_unk0x554474->m_unk0x64->FUN_004bc690(p_a, p_b);
+		}
 	}
 	m_unk0x1e8 = p_b;
 }
@@ -125,28 +124,28 @@ void cAIObject::FUN_0044a160(float p_time)
 // FUNCTION: LEGORACERS2 0x44a1b0
 void cAIObject::FUN_0044a1b0(float p_time)
 {
-	if (m_unk0x198 == 0.0f) {
-		m_unk0x194 = 0.0f;
+	if (m_unk0x198 != 0.0f) {
+		if (m_unk0x190 != 0.0f && m_unk0x194 == 0.0f) {
+			if (*(int*) &m_unk0x190 == 0x3f800000) {
+				m_unk0x194 = 0.5f;
+			}
+			else {
+				m_unk0x194 = 0.25f;
+			}
+		}
+		if (m_unk0x190 > 0.0f) {
+			m_unk0x190 = m_unk0x190 - p_time * 0.2f;
+			if (m_unk0x190 <= 0.0f) {
+				m_unk0x190 = 0.0f;
+				m_unk0x194 = 0.0f;
+				m_unk0x198 = 0.0f;
+				return;
+			}
+		}
 		m_unk0x198 = 0.0f;
 		return;
 	}
-	if (m_unk0x190 != 0.0f && m_unk0x194 == 0.0f) {
-		if (*(int*) &m_unk0x190 == 0x3f800000) {
-			m_unk0x194 = 0.5f;
-		}
-		else {
-			m_unk0x194 = 0.25f;
-		}
-	}
-	if (m_unk0x190 > 0.0f) {
-		m_unk0x190 = m_unk0x190 - p_time * 0.2f;
-		if (m_unk0x190 <= 0.0f) {
-			m_unk0x190 = 0.0f;
-			m_unk0x194 = 0.0f;
-			m_unk0x198 = 0.0f;
-			return;
-		}
-	}
+	m_unk0x194 = 0.0f;
 	m_unk0x198 = 0.0f;
 }
 
@@ -240,11 +239,11 @@ sAIInput* cAIObject::FUN_0044a520(int p_flag)
 // FUNCTION: LEGORACERS2 0x44a550
 void cAIObject::FUN_0044a550(int p_flag)
 {
-	if (p_flag == 0) {
-		m_unk0xd8 = m_unk0xd8 & 0xfffffffe;
+	if (p_flag != 0) {
+		m_unk0xd8 = m_unk0xd8 | 1;
 	}
 	else {
-		m_unk0xd8 = m_unk0xd8 | 1;
+		m_unk0xd8 = m_unk0xd8 & 0xfffffffe;
 	}
 	if (g_unk0x554450 != 3) {
 		m_unk0x88->FUN_00489970(m_unk0x1e8, p_flag);
@@ -252,7 +251,7 @@ void cAIObject::FUN_0044a550(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x44a590
-void cAIReplay::FUN_0044a590(unsigned int p_flags)
+cAIReplay* cAIReplay::FUN_0044a590(unsigned int p_flags)
 {
 	m_unk0x00 = 0;
 	m_unk0x46530 = (p_flags >> 3) & 3;
@@ -260,6 +259,7 @@ void cAIReplay::FUN_0044a590(unsigned int p_flags)
 	m_unk0x08 = 0;
 	m_unk0x0c = 0;
 	m_unk0x04 = 0;
+	return this;
 }
 
 // FUNCTION: LEGORACERS2 0x44a5c0
