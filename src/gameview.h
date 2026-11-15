@@ -268,7 +268,7 @@ struct sPlayerInfo {
 };
 
 struct sGamePlayer {
-	inline sPlayerInfo* FUN_0044a520(int p_a); // = cAIObject::FUN_0044a520 (inline in pausescreen.cpp)
+	inline sPlayerInfo* FUN_0044a520(int p_a); // = cAIObject::FUN_0044a520 (inline in pausescreen.cpp, textbox.cpp)
 
 	char m_unk0x00[0x6c];
 	int m_unk0x6c; // 0x6c

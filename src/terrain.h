@@ -3,6 +3,7 @@
 
 #include "objectlist.h"
 #include "terrain2.h"
+#include "hullmodel.h" // sUnk0x4faef0Owner
 
 // Engine terrain object: cTerrain2 (terrain2.h, ci-engine g-unit).
 typedef cTerrain2 cTerrain;
@@ -82,7 +83,10 @@ typedef sGameState sUnk0x53e3c0;
 // the ground below a point (legocar.cpp, oilslick.cpp; not decompiled).
 class cUnk0x4c4200 {
 public:
-	int FUN_004c4200(sVec3* p_pos, void* p_out, sVec3* p_normal);
+	int FUN_004c4200(sVec3* p_pos, void* p_out, sVec3* p_normal)
+	{
+		return ((sUnk0x4faef0Owner*) this)->FUN_004c4200(p_pos, (sVec3*) p_out, p_normal); // terrainquery.cpp
+	}
 };
 
 extern sGameState* g_unk0x53e3c0;

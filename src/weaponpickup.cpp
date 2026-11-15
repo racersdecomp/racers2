@@ -1,4 +1,5 @@
 #include "weaponpickup.h"
+#include "engineconsts.h"
 #include <math.h>
 
 // Static initialisers: 0x489070 (2 pi, from maths.h), 0x489090 (builds the pickup's object and
@@ -91,8 +92,8 @@ int cWeaponPickup::VTable0x18(float p_time)
 		FUN_004898a0(p_time);
 		p_time = p_time + m_timer;
 		m_timer = p_time;
-		if (p_time > 0.05f) {
-			m_timer = p_time - 0.05f;
+		if (p_time > g_unk0x52fae0) {
+			m_timer = p_time - g_unk0x52fae0;
 			return 0;
 		}
 		break;

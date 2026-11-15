@@ -5,6 +5,7 @@
 #include "random.h"
 #include "aiinput.h"
 #include "aicommon.h"
+#include "aitrack.h"
 
 // Unit 0x455ae0 - 0x4597b0: an AI-controlled car (the factory name is "cCarAIObject"). A sibling
 // of cBonusAIObject (0x454be0): it drives a car (+0x58) along a path (+0x68). All member names
@@ -67,10 +68,24 @@ struct sCarAITrack {
 // Path follower at +0x60.
 class cCarAIPaths {
 public:
-	void FUN_004b6930(sCarAITrack** p_track, int* p_index, sVec3* p_pos);
-	void FUN_004b67f0(sCarAITrack** p_track, int* p_index, sVec3* p_pos, int p_dir, sVec3* p_out, int p_flag, sVec3 p_ref);
-	void FUN_004b6230(sCarAITrack** p_track, int* p_index, sVec3* p_pos, sVec3* p_dir, int p_a, int p_b, int p_c);
-	int FUN_004b6a60(sCarAITrack* p_a, int p_ia, sCarAITrack* p_b, int p_ib, int p_dir, int p_flag);
+	// = cAISupervisor (aitrack.h, r9 cluster); sCarAITrack is its cAISection.
+	cAISupervisor* FUN_inline_Sup() { return (cAISupervisor*) this; }
+	void FUN_004b6930(sCarAITrack** p_track, int* p_index, sVec3* p_pos)
+	{
+		FUN_inline_Sup()->FUN_004b6930((cAISection**) p_track, p_index, (float*) p_pos);
+	}
+	void FUN_004b67f0(sCarAITrack** p_track, int* p_index, sVec3* p_pos, int p_dir, sVec3* p_out, int p_flag, sVec3 p_ref)
+	{
+		FUN_inline_Sup()->FUN_004b67f0((cAISection**) p_track, p_index, (float*) p_pos, p_dir, (float*) p_out, p_flag, p_ref);
+	}
+	void FUN_004b6230(sCarAITrack** p_track, int* p_index, sVec3* p_pos, sVec3* p_dir, int p_a, int p_b, int p_c)
+	{
+		FUN_inline_Sup()->FUN_004b6230((cAISection**) p_track, p_index, (float*) p_pos, (float*) p_dir, p_a, p_b, p_c);
+	}
+	int FUN_004b6a60(sCarAITrack* p_a, int p_ia, sCarAITrack* p_b, int p_ib, int p_dir, int p_flag)
+	{
+		return FUN_inline_Sup()->FUN_004b6a60((cAISection*) p_a, p_ia, (cAISection*) p_b, p_ib, p_dir, p_flag);
+	}
 
 	char m_unk0x00[0x58]; // 0x00
 	int m_unk0x58;        // 0x58
@@ -145,9 +160,10 @@ public:
 	void FUN_00458a70(float p_time);
 
 	// Members of the same family at 0x4b6fa0 / 0x4b7250 / 0x4b73d0 (another unit, not decompiled).
-	void FUN_004b6fa0();
-	float FUN_004b7250(sVec3* p_pos, float p_radius);
-	int FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c);
+	// = sAIAgent / cAISupervisor (aitrack.h, r9 cluster)
+	void FUN_004b6fa0() { ((sAIAgent*) this)->FUN_004b6fa0(); }
+	float FUN_004b7250(sVec3* p_pos, float p_radius) { return ((sAIAgent*) this)->FUN_004b7250(p_pos, p_radius); }
+	int FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c) { return ((cAISupervisor*) this)->FUN_004b73d0(p_a, p_b, p_c); }
 	void FUN_00457670(float p_time);
 	void FUN_00459460();
 

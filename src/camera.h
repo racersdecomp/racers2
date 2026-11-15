@@ -310,21 +310,8 @@ struct sUnk0x448750 {
 
 class cCamera;
 
-// Map of g_unk0x67bafc: 2-bit cells per object (value 2 = hidden).
-struct sUnk0x67bafcRow {
-	unsigned char* m_cells; // 0x00
-	int m_unk0x04;          // 0x04
-};
-
-class cUnk0x67bafc {
-public:
-	void FUN_004d3a60(cCamera* p_camera);
-
-	char m_unk0x00[0xb0];        // 0x00
-	sUnk0x67bafcRow* m_unk0xb0;  // 0xb0
-};
-
-extern cUnk0x67bafc* g_unk0x67bafc;
+// The occlusion map g_unk0x67bafc (cUnk0x67bafc): occlusion.h.
+#include "occlusion.h"
 extern float g_unk0x5790d4; // frame time
 
 

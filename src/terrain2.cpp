@@ -208,7 +208,7 @@ void cTerrain2::FUN_004c9370(unsigned char** p_out)
 			sprintf(name, "Alpha%i.tga", i);
 			sFileName path;
 			m_dir.FUN_004a2480(&path, name);
-			image->FUN_004f54a0(&path, 1);
+			image->FUN_004f54a0(path.m_name, 1);
 			image++;
 		} while (i < m_unk0x134);
 	}
@@ -362,7 +362,7 @@ sTerrainTile* cTerrain2::FUN_004ca850(int p_x, int p_y)
 }
 
 // STUB: LEGORACERS2 0x4ca880
-void cTerrain2::FUN_004ca880()
+void cTerrain2::FUN_004ca880(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int* p_width, int* p_height)
 {
 }
 
@@ -950,7 +950,7 @@ void cTerrain2::FUN_004cbd10()
 	}
 
 	sTgaImage image;
-	if (image.FUN_004f54a0(&path, 0) == 0) {
+	if (image.FUN_004f54a0(path.m_name, 0) == 0) {
 		int x = 0;
 		if (m_width > 0) {
 			do {
@@ -1033,30 +1033,6 @@ void cTerrain2::FUN_004cc7b0()
 	sFileName path;
 	m_dir.FUN_004a2480(&path, "TerrData.tdf");
 	cFile::FUN_004a2300(path.m_name);
-}
-
-// Placeholders for the image loader (0x4f54a0 - 0x4f5a00, not decompiled yet).
-// STUB: LEGORACERS2 0x4f54a0
-int sTgaImage::FUN_004f54a0(const sFileName* p_name, int p_flag)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4f5cc0
-unsigned char* sTgaImage::FUN_004f5cc0(unsigned char* p_out, int p_x, int p_y)
-{
-	return p_out;
-}
-
-// STUB: LEGORACERS2 0x4f59c0
-sTgaImage::~sTgaImage()
-{
-}
-
-
-// STUB: LEGORACERS2 0x4d34d0
-sTerrainFreed::~sTerrainFreed()
-{
 }
 
 // STUB: LEGORACERS2 0x4f6eb0

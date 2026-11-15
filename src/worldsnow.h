@@ -1,0 +1,106 @@
+#ifndef WORLDSNOW_H
+#define WORLDSNOW_H
+
+#include "effectsmanager.h"
+#include "mobilebody.h"
+#include "overlay.h"
+#include "particlepool.h"
+
+// Unit 0x46d7d0 - 0x46eba0: the snow weather effect (factory string "cWorldSnow", textures
+// "game data\arctic\textures\snowflakes\snowflake1.tga" / "snowflake2.tga", the pool block is
+// tagged "Snow particles"). cWorldSnow (vtable 0x532af4) is a game object that makes one cSnow per
+// active camera (up to four), exactly like the rain's cWorldRain (worktree u4, worldrain.h); each
+// cSnow keeps a cloud of flakes taken from the particle pool (g_unk0x67a318) in a 50 unit box
+// around the camera, drawn as pool sprites in two halves (one texture per half), plus 15
+// screen-space overlay sprites ("snow on the lens") that spin and fade. The class names are guesses.
+
+class cCamera;
+extern char g_unk0x553888[];
+
+// One lens sprite.
+// SIZE 0x1c
+struct sSnowSlot {
+	sSnowSlot() : m_sprite(0) {}
+
+	void FUN_0046d880(float p_aspect); // restart at a random position
+	float FUN_0046d7f0();              // random screen coordinate
+
+	sOverlaySprite* m_sprite; // 0x00
+	int m_age;                // 0x04 updates since the last change of m_target
+	int m_cur;                // 0x08 current sideways drift
+	int m_target;             // 0x0c
+	int m_life;               // 0x10 remaining updates, also the sprite alpha
+	int m_active;             // 0x14
+	float m_spin;             // 0x18 rotation speed factor, -1 - 1
+};
+
+// Description of a cWorldSnow record: the common head followed by the number of flakes and a mode.
+// SIZE 0x3c
+struct sWorldSnowDesc : public sObjectDescHeader {
+	sWorldSnowDesc() : sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)) {}
+
+	int m_numFlakes; // 0x34
+	int m_mode;      // 0x38 copied to cSnow::m_mode
+};
+
+// VTABLE: LEGORACERS2 0x532ad8 (0x532a3c is the base's)
+// SIZE 0x200
+class cSnow : public cUnk0x67a318Client {
+public:
+	cSnow(sWorldSnowDesc* p_desc, cObject* p_owner);
+	~cSnow() {}
+
+	void VTable0x00();        // 0x46da20 init
+	int VTable0x04();         // 0x46dcd0 update
+	void VTable0x08();        // 0x46e340 queue for drawing
+	void VTable0x0c(int p_a); // 0x46e3a0 draw
+	void VTable0x10();        // 0x46e5c0 shut down
+
+	void FUN_0046e650(sVec3* p_out); // random flake velocity
+	void FUN_0046e770();             // scatter all flakes around the camera
+	float FUN_0046d9e0();            // random flake offset
+
+	cCamera* m_owner;            // 0x004 the camera this snow is drawn for
+	sUnk0x67a318Node** m_flakes; // 0x008 array of m_numFlakes pool nodes
+	int m_numFlakes;             // 0x00c always even
+	int m_tex1;                  // 0x010 "snowflake1.tga", first half of the flakes
+	int m_tex2;                  // 0x014 "snowflake2.tga", second half
+	sVec3 m_pos;                 // 0x018 centre of the box (25 units ahead of the camera)
+	sVec3 m_prevPos;             // 0x024 camera position at the last update
+	sVec3 m_vel;                 // 0x030 wind
+	sVec3 m_gust;                // 0x03c change of m_vel per update while a gust lasts
+	int m_gustTimer;             // 0x048 -300 = idle, counts down from 200
+	int m_mode;                  // 0x04c 1 = heavier snow (gusts are stronger, flakes fall straight)
+	int m_outside;               // 0x050 not in a covered area
+	float m_intensity;           // 0x054 0 - 1
+	float m_aspect;              // 0x058 camera aspect ratio
+	sSnowSlot m_slots[15];       // 0x05c
+};
+
+// VTABLE: LEGORACERS2 0x532af4
+// SIZE 0xa8
+class cWorldSnow : public cObject {
+public:
+	cWorldSnow(sObjectDesc* p_desc);
+
+	void FUN_004a2f10();          // slot 4 (0x46e9b0): create the cSnows
+	int VTable0x18(float p_time); // slot 6 (0x46d6f0 in the rain unit, same code): update them
+	void FUN_004a2fe0();          // slot 7 (0x46eb00): destroy them
+	void FUN_004aa790();          // slot 12 (0x46ead0, shared with the rain): queue them for drawing
+
+	cSnow* m_snow[4];       // 0x58
+	int m_count;            // 0x68
+	sWorldSnowDesc m_desc;  // 0x6c
+};
+
+// VTABLE: LEGORACERS2 0x532b44
+class cWorldSnowFactory : public cObjectFactory {
+public:
+	cWorldSnowFactory(const char* p_name) : cObjectFactory(p_name) {}
+
+	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc); // 0x46eb70
+};
+
+extern cWorldSnowFactory g_worldSnowFactory; // 0x571ba0
+
+#endif // WORLDSNOW_H

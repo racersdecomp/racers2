@@ -294,12 +294,6 @@ cUnk0x554494* g_unk0x554494;
 // GLOBAL: LEGORACERS2 0x55449c
 cUnk0x55449c* g_unk0x55449c;
 
-// GLOBAL: LEGORACERS2 0x5790d0
-float g_unk0x5790d0;
-
-// GLOBAL: LEGORACERS2 0x579140
-unsigned int g_unk0x579140;
-
 // GLOBAL: LEGORACERS2 0x58b140
 cUnk0x58b140 g_unk0x58b140;
 
@@ -339,10 +333,6 @@ cUnk0x679e38* g_unk0x679e38;
 // GLOBAL: LEGORACERS2 0x679fe0
 int g_unk0x679fe0;
 
-// Frame time (camera.cpp). Provisional.
-// GLOBAL: LEGORACERS2 0x5790d4
-float g_unk0x5790d4;
-
 // Direct3D device (screenshot.cpp); inside the display object at 0x58b140. Provisional.
 // GLOBAL: LEGORACERS2 0x58b8f0
 IDirect3DDevice8* g_unk0x58b8f0;
@@ -364,9 +354,6 @@ cBonusGame* g_unk0x5544b4;
 // decompiled).
 // GLOBAL: LEGORACERS2 0x5780e0
 sGeneralMobileDesc g_unk0x5780e0;
-
-// GLOBAL: LEGORACERS2 0x5790cc
-float g_unk0x5790cc;
 
 // Start lights (g16). Provisional.
 // GLOBAL: LEGORACERS2 0x554474
@@ -413,9 +400,6 @@ int g_unk0x6fc17c;
 // D3D buffer code (d3dbuffer.cpp): nonzero while the device is lost? Provisional.
 // GLOBAL: LEGORACERS2 0x653010
 int g_unk0x653010;
-
-// GLOBAL: LEGORACERS2 0x67bafc
-cUnk0x67bafc* g_unk0x67bafc;
 
 // STUB: LEGORACERS2 0x401410
 cTypeId::cTypeId(int p_category)
@@ -781,86 +765,6 @@ CPosPassThru::CPosPassThru(const TCHAR* pName, LPUNKNOWN pUnk, HRESULT* phr, IPi
 {
 }
 
-// STUB: LEGORACERS2 0x4a6020
-void FUN_004a6020(float p_gravity)
-{
-}
-
-// STUB: LEGORACERS2 0x4a6070
-cMobileBody::cMobileBody(cObject* p_owner, sUnk0x535398Desc* p_desc)
-{
-}
-
-// STUB: LEGORACERS2 0x4a6190
-void FUN_004a6190()
-{
-}
-
-// STUB: LEGORACERS2 0x4a61d0
-void cMobileBody::FUN_004a61d0(cObject* p_owner)
-{
-}
-
-// STUB: LEGORACERS2 0x4a6620
-int cMobileBody::FUN_004a6620()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4a67b0
-int cMobileBody::FUN_004a67b0()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4a6a60
-void cUnk0x54::FUN_004a6a60()
-{
-}
-
-// STUB: LEGORACERS2 0x4a6bb0
-void cUnk0x54::FUN_004a6bb0(cUnk0x54* p_other, int p_flag)
-{
-}
-
-// STUB: LEGORACERS2 0x4a6c30
-void cUnk0x54::FUN_004a6c30(int p_flag)
-{
-}
-
-// STUB: LEGORACERS2 0x4a6e00
-sVec3* cMobileBody::FUN_004a6e00()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4a6ec0
-void cUnk0x54::FUN_004a6ec0(sVec3* p_out)
-{
-}
-
-// STUB: LEGORACERS2 0x4a6ff0
-sMatrix33* cMobileBody::FUN_004a6ff0()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4a7040
-sQuat* cMobileBody::FUN_004a7040()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4a70c0
-void cMobileBody::FUN_004a70c0(const sVec3* p_pos)
-{
-}
-
-// STUB: LEGORACERS2 0x4a7130
-void cMobileBody::FUN_004a7130(const sQuat* p_rot)
-{
-}
-
 // STUB: LEGORACERS2 0x4a80c0
 int cModel::FUN_004a80c0(cFile* p_file, int p_tag, unsigned int p_size)
 {
@@ -982,17 +886,6 @@ int cUnk0x549dfcView::FUN_004bdf30(float p_dist)
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4c0b70
-int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4c0ee0
-void cUnk0x549dfcView::FUN_004c0ee0(int p_id, int p_flag)
-{
-}
-
 // STUB: LEGORACERS2 0x4c3db0
 int sFont::FUN_004c3db0(int p_char, sOverlaySpriteDesc* p_quad, float* p_width)
 {
@@ -1000,25 +893,9 @@ int sFont::FUN_004c3db0(int p_char, sOverlaySpriteDesc* p_quad, float* p_width)
 }
 
 // STUB: LEGORACERS2 0x4c3e30
-void sFont::FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width)
+int sFont::FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width)
 {
-}
-
-// STUB: LEGORACERS2 0x4c4140
-sVec3* sUnk0x4faef0Owner::FUN_004c4140(sVec3* p_out)
-{
-	return p_out;
-}
-
-// STUB: LEGORACERS2 0x4c41a0
-sVec3* sUnk0x4faef0Owner::FUN_004c41a0(sVec3* p_out)
-{
-	return p_out;
-}
-
-// STUB: LEGORACERS2 0x4c4cb0
-void sUnk0x4faef0Owner::FUN_004c4cb0(cUnk0x4faef0* p_hull, void* p_a, int p_b)
-{
+	return 0;
 }
 
 // STUB: LEGORACERS2 0x4c5bb0
@@ -1041,28 +918,6 @@ void cModel::FUN_004c6e80(cFile* p_file, int p_tag, unsigned int p_size)
 {
 }
 
-// STUB: LEGORACERS2 0x4d1d90
-float cUnk0x4d1d90::FUN_004d1d90(sVec3* p_position, float p_t, float* p_unused)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4d3a60
-void cUnk0x67bafc::FUN_004d3a60(cCamera* p_camera)
-{
-}
-
-// STUB: LEGORACERS2 0x4d40a0
-void cUnk0x4d40a0::FUN_004d40a0(sVec3* p_pos, float p_a, unsigned char* p_b)
-{
-}
-
-// STUB: LEGORACERS2 0x4d6160
-int sUnk0x4faef0Owner::FUN_004d6160(float* p_a, float* p_end, float* p_t, float* p_out1, float* p_out2)
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x4da020
 void cTexture::FUN_004da020()
 {
@@ -1081,22 +936,6 @@ int cMaterialList::FUN_004e1c80(int p_type)
 
 // STUB: LEGORACERS2 0x4e67c0
 void cObjectList::FUN_004e67c0(float p_time)
-{
-}
-
-// STUB: LEGORACERS2 0x4ec2c0
-void cDisplay::FUN_004ec2c0(int p_value)
-{
-}
-
-// STUB: LEGORACERS2 0x4ee6d0
-HWND FUN_004ee6d0()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4f50e0
-cUnk0x4f50e0::cUnk0x4f50e0()
 {
 }
 
@@ -1202,26 +1041,6 @@ sCollisionEntry::~sCollisionEntry()
 {
 }
 
-// STUB: LEGORACERS2 0x505300
-cUnk0x505300::cUnk0x505300()
-{
-}
-
-// STUB: LEGORACERS2 0x5069e0
-void sUnk0x5069e0Obj::FUN_005069e0(sUnk0x4faea0Arg* p_out)
-{
-}
-
-// STUB: LEGORACERS2 0x506e60
-void cUnk0x505300::FUN_00506e60(int p_a, int p_b, int p_c, int p_d)
-{
-}
-
-// STUB: LEGORACERS2 0x508ee0
-void cUnk0x4fa9a0::FUN_00508ee0()
-{
-}
-
 // STUB: LEGORACERS2 0x50b4a0
 int sHullTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 {
@@ -1242,8 +1061,6 @@ int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
 
 // Placeholder virtual functions (unannotated, see above).
 
-void cUnk0x54::VTable0x0c() {}
-void cUnk0x54::VTable0x20(const sVec3* p_pos) {}
 
 // cLR2App slots whose functions (0x479030, 0x486a70) are shared with other classes.
 void cLR2App::VTable0x44() {}
@@ -1294,7 +1111,6 @@ int cMobileBody::VTable0x08()
 {
 	return 0;
 }
-void cMobileBody::VTable0x0c(int p_a, int p_b, int p_c) {}
 void cMobileBody::VTable0x10(int p_a) {}
 int cMobileBody::VTable0x28()
 {

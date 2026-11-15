@@ -230,12 +230,6 @@ void cUnk0x554480::FUN_004330c0(cCutsceneTarget* p_target, int p_a) {}
 // STUB: LEGORACERS2 0x43b000
 void cUnk0x55447c::FUN_0043b000(int p_a) {}
 
-// STUB: LEGORACERS2 0x43bcb0
-float cRandomFloat::FUN_0043bcb0()
-{
-	return 0.0f;
-}
-
 // STUB: LEGORACERS2 0x45fad0
 void cUnk0x554490::FUN_0045fad0(float p_a) {}
 
@@ -448,23 +442,11 @@ void cUnk0x5544a4::FUN_004911e0(cObject* p_object)
 // STUB: LEGORACERS2 0x427470
 sAIInput::sAIInput() {}
 
-// STUB: LEGORACERS2 0x4b6930
-void cCarAIPaths::FUN_004b6930(sCarAITrack** p_track, int* p_index, sVec3* p_pos) {}
-
 // STUB: LEGORACERS2 0x409fe0
 void cAIRegistry::FUN_00409fe0(cObject* p_object) {}
 
 // STUB: LEGORACERS2 0x489970
 void cAIManager::FUN_00489970(void* p_a, int p_flag) {}
-
-// STUB: LEGORACERS2 0x4b61f0
-cAIEntity* cAIManager::FUN_004b61f0(void* p_key)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4b61b0
-void cAIManager::FUN_004b61b0(void* p_a, void* p_b) {}
 
 // STUB: LEGORACERS2 0x411260
 void cAIHud::FUN_00411260(void* p_data) {}
@@ -474,45 +456,6 @@ void cAIHud::FUN_004113e0(void* p_data) {}
 
 // STUB: LEGORACERS2 0x410e70
 int cAIHudSub::FUN_00410e70(int p_a)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4b67f0
-void cCarAIPaths::FUN_004b67f0(sCarAITrack** p_track, int* p_index, sVec3* p_pos, int p_dir, sVec3* p_out, int p_flag, sVec3 p_ref) {}
-
-// STUB: LEGORACERS2 0x4b6230
-void cCarAIPaths::FUN_004b6230(sCarAITrack** p_track, int* p_index, sVec3* p_pos, sVec3* p_dir, int p_a, int p_b, int p_c) {}
-
-// STUB: LEGORACERS2 0x4b6a60
-int cCarAIPaths::FUN_004b6a60(sCarAITrack* p_a, int p_ia, sCarAITrack* p_b, int p_ib, int p_dir, int p_flag)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4b6fa0
-void cCarAIObject::FUN_004b6fa0() {}
-
-// STUB: LEGORACERS2 0x4b7250
-float cCarAIObject::FUN_004b7250(sVec3* p_pos, float p_radius)
-{
-	return 2.0f;
-}
-
-// STUB: LEGORACERS2 0x4b73d0
-int cCarAIObject::FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4b55c0
-int cAIWorld::FUN_004b55c0(sVec3* p_pos)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4b60d0
-cObject* cAIManager::FUN_004b60d0(void* p_key, sName24 p_name, int p_flag)
 {
 	return 0;
 }
@@ -566,9 +509,6 @@ void cUnk0x5543f8::FUN_0045edf0(int p_a, cMobileBody* p_b, int p_c) {}
 // STUB: LEGORACERS2 0x45ee30
 void cUnk0x5543f8::FUN_0045ee30(int p_a) {}
 
-// STUB: LEGORACERS2 0x4a6440
-void cMobileBody::FUN_004a6440() {}
-
 // STUB: LEGORACERS2 0x43ff70
 void cUnk0x48::FUN_0043ff70()
 {
@@ -598,17 +538,8 @@ cUnk0x43eb40::cUnk0x43eb40(sObjectDesc* p_desc)
 // STUB: LEGORACERS2 0x45e9b0
 void cUnk0x5543f8::FUN_0045e9b0(cUnk0x48* p_model, float p_a) {}
 
-// GLOBAL: LEGORACERS2 0x579118
-float g_unk0x579118;
-
 // GLOBAL: LEGORACERS2 0x549bb8
 unsigned int g_unk0x549bb8;
-
-// STUB: LEGORACERS2 0x4c4200
-int cUnk0x4c4200::FUN_004c4200(sVec3* p_pos, void* p_out, sVec3* p_normal)
-{
-	return 0;
-}
 
 // cGameManager member (unannotated, see worktree_brief.md).
 cImpactSounds* g_unk0x5544c8;
@@ -712,21 +643,11 @@ void cUnk0x5430f8::FUN_004403f0(const sMiniFigColour* p_colour, float p_strength
 // STUB: LEGORACERS2 0x4766c0
 void cUnk0x4766c0::FUN_004766c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag) {}
 
-// STUB: LEGORACERS2 0x4c0770
-int cUnk0x549dfcView::FUN_004c0770(void* p_desc, int p_a)
-{
-	return 0;
-}
-
 // GLOBAL: LEGORACERS2 0x5430f8
 cUnk0x5430f8* g_unk0x5430f8;
 
-// GLOBAL: LEGORACERS2 0x579128
-float g_unk0x579128;
-
-// Unannotated placeholder virtuals (cUnk0x54 0x24 = 0x4a63f0, cMobileBody 0x3c = 0x4038e0), moved from stubs.cpp with
-// g42's signatures.
-void cUnk0x54::VTable0x24(const sQuat* p_rot) {}
+// Unannotated placeholder virtual (cMobileBody 0x3c = 0x4038e0), moved from stubs.cpp with g42's signature
+// (cUnk0x54::VTable0x24 is real in mobilebody.cpp).
 void cMobileBody::Body0x3c(int p_a, int p_b) {}
 
 // ---------------------------------------------------------------------------

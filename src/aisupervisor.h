@@ -10,6 +10,12 @@
 #include "model.h"
 #include "cinematicmanager.h"
 #include "factoryrefs.h"
+#include "aitrack.h"
+
+inline int cAIWorld::FUN_004b55c0(sVec3* p_pos)
+{
+	return ((cKillSphereSupervisor*) this)->FUN_004b55c0((float*) p_pos);
+}
 
 class cGeneralMobile;
 class cCheckPointSupervisor;
@@ -23,9 +29,14 @@ class cCamera;
 // The manager at +0x88 of the AI object.
 class cAIManager {
 public:
-	cAIEntity* FUN_004b61f0(void* p_key);          // 0x4b61f0: the entity registered for a key
-	cObject* FUN_004b60d0(void* p_key, sName24 p_name, int p_flag); // 0x4b60d0: make the object for a key
-	void FUN_004b61b0(void* p_a, void* p_b);       // 0x4b61b0
+	// 0x4b60d0 - 0x4b61f0 are cAISupervisor's (aitrack.h, r9 cluster).
+	cAISupervisor* FUN_inline_Sup() { return (cAISupervisor*) this; }
+	cAIEntity* FUN_004b61f0(void* p_key) { return (cAIEntity*) FUN_inline_Sup()->FUN_004b61f0((int) p_key); }
+	cObject* FUN_004b60d0(void* p_key, sName24 p_name, int p_flag)
+	{
+		return FUN_inline_Sup()->FUN_004b60d0((int) p_key, p_name, p_flag);
+	}
+	void FUN_004b61b0(void* p_a, void* p_b) { FUN_inline_Sup()->FUN_004b61b0((int) p_a, (int) p_b); }
 	void FUN_00489970(void* p_a, int p_flag);      // 0x489970
 };
 

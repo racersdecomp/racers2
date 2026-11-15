@@ -130,7 +130,7 @@ extern cReverbManager* g_unk0x5544bc;
 // The track object at 0x5544b8 (0x4b55c0 tests whether a point is blocked).
 class cAIWorld {
 public:
-	int FUN_004b55c0(struct sVec3* p_pos); // 0x4b55c0
+	inline int FUN_004b55c0(struct sVec3* p_pos); // 0x4b55c0 = cKillSphereSupervisor's (aitrack.h; defined in aisupervisor.h)
 };
 extern cAIWorld* g_unk0x5544b8; // (defined unannotated in stubs_game.cpp: a cGameManager member)
 

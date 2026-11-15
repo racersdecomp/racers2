@@ -148,7 +148,7 @@ struct sOverlayTextDesc {
 // Font used by cOverlayText (not decompiled).
 struct sFont {
 	int FUN_004c3db0(int p_char, sOverlaySpriteDesc* p_quad, float* p_width);
-	void FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width);
+	int FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width);
 
 	char m_unk0x00[0x14];
 	float m_unk0x14; // 0x14

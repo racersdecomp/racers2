@@ -1,0 +1,77 @@
+#include "maths.h"
+#include "spriteclip.h"
+
+// Compilation unit 0x4fb860 - 0x4fba10. 0x4fb860 (jmp thunk) / 0x4fb870: compiler-generated
+// initialiser of this unit's g_twoPi (0x6f9984), from maths.h. Not annotated.
+
+// FUNCTION: LEGORACERS2 0x4fb880
+int __stdcall FUN_004fb880(sSpriteQuad* p_quad)
+{
+	float width = p_quad->m_x1 - p_quad->m_x0;
+	float height = p_quad->m_y1 - p_quad->m_y0;
+	float invWidth;
+	float invHeight;
+	float t;
+
+	if (p_quad->m_unk0x40 != 0.0f) {
+		return 0;
+	}
+
+	if (width > 0.0f) {
+		invWidth = 1.0f / width;
+	} else {
+		invWidth = 0.0f;
+	}
+
+	if (height > 0.0f) {
+		invHeight = 1.0f / height;
+	} else {
+		invHeight = 0.0f;
+	}
+
+	if (p_quad->m_x0 < p_quad->m_clipX0) {
+		t = (p_quad->m_clipX0 - p_quad->m_x0) * invWidth;
+
+		if (t <= 0.0f) {
+			return 0;
+		}
+
+		p_quad->m_x0 = p_quad->m_clipX0;
+		p_quad->m_u0 = (p_quad->m_u1 - p_quad->m_u0) * t + p_quad->m_u0;
+	}
+
+	if (p_quad->m_x1 > p_quad->m_clipX1) {
+		t = (p_quad->m_x1 - p_quad->m_clipX1) * invWidth;
+
+		if (t <= 0.0f) {
+			return 0;
+		}
+
+		p_quad->m_x1 = p_quad->m_clipX1;
+		p_quad->m_u1 = p_quad->m_u1 - (p_quad->m_u1 - p_quad->m_u0) * t;
+	}
+
+	if (p_quad->m_y0 < p_quad->m_clipY0) {
+		t = (p_quad->m_clipY0 - p_quad->m_y0) * invHeight;
+
+		if (t <= 0.0f) {
+			return 0;
+		}
+
+		p_quad->m_y0 = p_quad->m_clipY0;
+		p_quad->m_v0 = (p_quad->m_v1 - p_quad->m_v0) * t + p_quad->m_v0;
+	}
+
+	if (p_quad->m_y1 > p_quad->m_clipY1) {
+		t = (p_quad->m_y1 - p_quad->m_clipY1) * invHeight;
+
+		if (t <= 0.0f) {
+			return 0;
+		}
+
+		p_quad->m_y1 = p_quad->m_clipY1;
+		p_quad->m_v1 = p_quad->m_v1 - (p_quad->m_v1 - p_quad->m_v0) * t;
+	}
+
+	return 1;
+}

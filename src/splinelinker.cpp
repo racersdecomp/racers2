@@ -177,8 +177,3 @@ int cSplineLinkerFactory::VTable0x0c(int p_a, int p_b, int p_c, int p_d)
 
 	return 0;
 }
-
-// STUB: LEGORACERS2 0x4d0f60
-void cSplineObject::FUN_004d0f60(sVec3* p_out, int p_a, int p_b)
-{
-}

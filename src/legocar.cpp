@@ -1495,7 +1495,7 @@ void cLegoCarBody::FUN_00444a00(sLegoCarContact* p_contact, void* p_impact)
 		car->m_unk0x1bc->FUN_0044afb0(5.0f);
 	}
 	p_contact->m_a->GetPos();
-	other->FUN_004a6440();
+	((cUnk0x54*) other)->FUN_004a6440(); // mobilebody.cpp
 	if ((g_unk0x554450 == 6 || speed >= g_unk0x5315a0) && g_unk0x554450 != 3 && FUN_inline_At<float>(this, 0x1d4) == 0.0f) {
 		sVec3 normal = p_contact->m_normal;
 		sVec3 vel = FUN_inline_At<sVec3>(this, 0xc0);
@@ -1947,7 +1947,7 @@ void cLegoCarBody::FUN_00445990(int p_a)
 	rec.m_unk0x0f = 0;
 	rec.m_unk0x10 = 0;
 	rec.m_unk0x12 = 2;
-	other->VTable0x0c((int) &rec, (int) ((char*) this + 0x20), 0x3f800000);
+	((cMobileBodySurfaceView*) other)->VTable0x0c((int) &rec, (int) ((char*) this + 0x20), 0x3f800000);
 	if (rec.m_amount > 0) {
 		*(int*) ((char*) this + 0x274) = rec.m_amount;
 	}

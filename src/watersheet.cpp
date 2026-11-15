@@ -128,7 +128,7 @@ void cWaterSheet::VTable0x30()
 			VTable0x34(0);
 		}
 		else {
-			g_renderer->m_unk0x7c->VTable0x00(5, (cUnk0x48*) this, 0, FUN_004f81b0());
+			g_renderer->m_unk0x7c->VTable0x00(5, 0, (sModelMesh*) this, FUN_004f81b0());
 		}
 	}
 }

@@ -63,12 +63,12 @@ struct sD3DIndexBufferFlags {
 class sD3DIndexBuffer {
 public:
 	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
+	virtual int VTable0x04(int p_a, int p_b, int p_c);
+	virtual void VTable0x08(int p_a, int p_b);
 	virtual void VTable0x0c();
 	virtual void FUN_004e9fa0(int p_a);
 	virtual void VTable0x14();
-	virtual void VTable0x18();
+	virtual void* VTable0x18(); // 0x4ab850: return m_buffer (no arguments, plain ret)
 
 	int FUN_004e9ef0();
 	void FUN_004e9f20();
@@ -106,6 +106,8 @@ struct sD3DSource {
 
 // Description of vertex data in memory, read by FUN_004e9960.
 struct sVertexSource {
+	void FUN_004b5f10(unsigned short p_flags, short p_count, int p_texCount, int p_align); // lay out the vertex (aitrack.cpp)
+
 	int m_positionOffset;       // 0x00
 	int m_normalOffset;         // 0x04
 	int m_diffuseOffset;        // 0x08

@@ -1,10 +1,4 @@
 #include "reverb.h"
-#include "terrain.h"
-
-inline void sUnk0x4faef0Owner::FUN_004c4200(const sVec3* p_pos, sVec3* p_a, sVec3* p_b)
-{
-	((cUnk0x4c4200*) this)->FUN_004c4200((sVec3*) p_pos, p_a, p_b);
-}
 
 // Static initialisers: 0x43cd60/0x43cd70 (2 pi, from maths.h), 0x43cd80/0x43cd90, 0x43cda0/0x43cdb0
 // and 0x43cdd0/0x43cde0 (gamestatics.h), 0x43cea0/0x43ceb0 (cReverbArea factory), 0x43cf10/0x43cf20

@@ -1300,7 +1300,7 @@ void cMiniFigPart::VTable0x10(int p_contact_arg)
 		point.m_x = point.m_x + pos->m_x;
 		point.m_y = point.m_y + pos->m_y;
 		point.m_z = point.m_z + pos->m_z;
-		other->VTable0x0c((int) &params, (int) &point, 0x3f800000);
+		((cMobileBodySurfaceView*) other)->VTable0x0c((int) &params, (int) &point, 0x3f800000);
 		sMiniFigColour colour(params.m_colour);
 		g_unk0x5430f8->FUN_004403f0(&colour, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0());
 		if (m_unk0x39c) {

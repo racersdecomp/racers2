@@ -2,6 +2,7 @@
 
 #include "aisupervisor.h"
 #include "maths.h"
+#include "engineconsts.h"
 #include <math.h>
 #include "objectfactory.h"
 #include "legocar.h"
@@ -436,7 +437,7 @@ void cCarAIObject::FUN_00459460()
 		FUN_inline_AIEvents()->VTable0x3c(&g_playerDemandsWeapon, &rec);
 		FUN_inline_AIEvents()->VTable0x3c(&g_playerFiresWeapon, m_unk0x58->m_unk0x1bc);
 	}
-	float f = m_unk0x320 - 0.05f;
+	float f = m_unk0x320 - g_unk0x52fae0;
 	m_unk0x31c = 0;
 	m_unk0x320 = f;
 	if (f < 1.0f) {

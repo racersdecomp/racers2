@@ -1,6 +1,7 @@
 #include "rendergroupcache.h"
 
 #include "memmanager.h"
+#include "model.h"
 
 // The unit starts with the maths.h 2 pi initialiser (0x4bd5d0/0x4bd5e0, g_twoPi at 0x67a3cc).
 
@@ -123,4 +124,13 @@ void cRenderGroupCacheB::VTable0x04()
 
 		FUN_004bd710();
 	}
+}
+
+// Create a material from compact parameters (see sMaterialInfo::FUN_004c11e0); returns its id.
+// FUNCTION: LEGORACERS2 0x4be050
+int cUnk0x549dfcView::FUN_004be050(sMaterialParams* p_params, int p_shared)
+{
+	sMaterialInfo desc;
+	desc.FUN_004c11e0(*p_params);
+	return FUN_004c0770(&desc, p_shared);
 }

@@ -1,0 +1,94 @@
+#ifndef SPLINE_H
+#define SPLINE_H
+
+#include "maths.h"
+#include "name.h"
+#include "objectlist.h"
+
+class cModel;
+
+// Weight matrix of a spline segment ("cubic basis"). Type 1, 2 and 4 are fixed matrices, any other
+// type (3 is what cSpline uses) is a cardinal spline with the tension m_param. The second matrix
+// is the derivative (used for the tangent).
+// SIZE 0x88
+class cSplineBasis {
+public:
+	cSplineBasis(int p_type, float p_param); // 0x4d15e0
+
+	void FUN_004d1610(); // fill m_m / m_d from m_type and m_param
+	void FUN_004d17d0(); // fill m_d from m_m
+
+	float m_m[16]; // 0x00 4 rows of cubic coefficients (constant, t, t^2, t^3)
+	float m_d[16]; // 0x40 derivative rows (0, c1, 2 c2, 3 c3)
+	int m_type;    // 0x80
+	float m_param; // 0x84
+};
+
+// One control point of a spline (0x20 bytes, also the layout in the object description).
+// SIZE 0x20
+struct sSplinePoint {
+	sVec3 m_pos;            // 0x00
+	sVec3 m_up;             // 0x0c second curve interpolated like the position (an up vector)
+	float m_length;         // 0x18 length of the segment starting here
+	unsigned int m_flags;   // 0x1c bit 0: the segment is a straight line
+};
+
+// Object description of a cSpline: from 0x34 on, not the sObjectDesc placement.
+// SIZE 0x44 + 0x20 per point
+struct sSplineDescView {
+	char m_head[0x34];
+	int m_closed;           // 0x34
+	int m_count;            // 0x38
+	int m_unk0x3c;          // 0x3c
+	float m_tension;        // 0x40
+	sSplinePoint m_points[1]; // 0x44
+};
+
+// A spline through control points (the editor's "Control Point" objects), used as a path by
+// cSplineSkeleton, cSplineLinker and cSpotLightLinker. In a development build (app slot 5) it
+// builds a model of the path to draw.
+// SIZE 0x17c
+// VTABLE: LEGORACERS2 0x5369e8
+class cSpline : public cObject {
+public:
+	cSpline(sObjectDesc* p_desc); // 0x4d0c80, out of line
+	virtual ~cSpline();           // 0x4d0e70 (scalar deleting) / 0x4d0ee0
+	virtual void FUN_004a2f10();  // 0x4d0e90
+
+	void FUN_004d0f60(sVec3* p_out, int p_index, float p_t);              // position on a segment
+	void FUN_004d11c0(sVec3* p_out, int p_index, float p_t);              // tangent
+	void FUN_004d1390(sVec3* p_out, int p_index, float p_t);              // the up vector
+	void FUN_004d1980(int* p_cursor, int p_index);                        // add the model samples of a segment
+	float FUN_004d1a20();                                                 // m_length from the real segment lengths
+	void FUN_004d1a70();                                                  // m_length from the stored lengths
+	float FUN_004d1aa0(int p_index, float p_t, float p_t0, int p_store);  // length of a segment up to t
+	float FUN_004d1d90(sVec3* p_out, float p_distance, int* p_index);     // point at a distance along the spline
+	void FUN_004d1f70(int* p_cursor);                                     // the start cap of the model
+	void FUN_004d1fc0(int* p_cursor, sVec3* p_pos, sVec3* p_tangent, sVec3* p_up); // 8 model vertices
+	void FUN_004d2670(cModel* p_model);                                   // build the model of the path
+
+	sSplinePoint* m_points; // 0x58
+	int m_closed;           // 0x5c
+	int m_count;            // 0x60
+	float m_tension;        // 0x64
+	float m_length;         // 0x68
+	int m_unk0x6c;          // 0x6c segment of the cached samples, -1 = none
+	int m_unk0x70;          // 0x70 number of valid cached samples, -1 = none
+	sVec3 m_cache[16];      // 0x74 points sampled along m_unk0x6c in steps of 1/16
+	float m_cacheLen[16];   // 0x134 distance from the previous sample
+	cSplineBasis* m_basis;  // 0x174
+	cModel* m_model;        // 0x178 model drawn in the editor
+};
+
+// VTABLE: LEGORACERS2 0x5369d8
+class cSplineFactory : public cObjectFactory {
+public:
+	cSplineFactory(const char* p_name) : cObjectFactory(p_name) {}
+
+	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+};
+
+void FUN_004d1800(sVec3* p_tangent, sVec3* p_up); // makes p_up perpendicular to p_tangent (keeps it if degenerate), normalised
+void FUN_004d18c0(short* p_material, short* p_texture);
+
+#endif // SPLINE_H

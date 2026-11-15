@@ -273,6 +273,7 @@ public:
 	virtual int FUN_004038f0(int* p_out, int p_a) { return 0; } // 0x10 input
 	virtual void FUN_00419a00(float* p_a, float* p_b);        // 0x14 clip
 
+	void FUN_00419730();
 	void FUN_00419740();
 	void FUN_00419780(sHudVec2* p_pos, float p_a, int p_b, float p_c);
 	void FUN_00419910();

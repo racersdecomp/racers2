@@ -4,14 +4,10 @@
 #include "animmaster.h"
 #include "objectlist.h"
 #include "maths.h"
+#include "spline.h"
 
-// Spline object referenced by name; only the length at 0x68 is used here. Provisional.
-struct cSplineObject : public cObject {
-	char m_unk0x58[0x10]; // 0x58
-	float m_length;       // 0x68
-
-	void FUN_004d0f60(sVec3* p_out, int p_a, int p_b); // not decompiled yet
-};
+// Spline object referenced by name (spline.h).
+typedef cSpline cSplineObject;
 
 inline void FUN_inline_SyncBody(cUnk0x54* p_body)
 {

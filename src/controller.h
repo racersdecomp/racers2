@@ -53,9 +53,11 @@ struct sControllerBinding {
 class cControllerInputDevice {
 public:
 	virtual void VTable0x00();
-	virtual void VTable0x04();
+	virtual int VTable0x04(int p_index);   // button pressed
 	virtual float VTable0x08(int p_index); // digital input
 	virtual float VTable0x0c(int p_index); // analogue input
+	virtual int VTable0x10();
+	virtual int VTable0x14();              // number of axes
 };
 
 // The input manager g_unk0x549e80 points at (0x653080), as this unit uses it.
