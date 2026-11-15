@@ -1,0 +1,694 @@
+#include "maths.h"
+#include "watercourse.h"
+
+#include "bezier.h"
+#include "camera.h"
+#include "generalmobile.h"
+#include "memmanager.h"
+#include <math.h>
+#include <string.h>
+
+// VC6 leaks the variable of a for loop into the enclosing scope; give it standard scoping.
+#define for if (0) {} else for
+
+// Compilation unit 0x500280 - 0x501b20. 0x500270 (jmp thunk) / 0x500280 is the compiler-generated
+// dynamic initialiser of this unit's copy of g_twoPi, from maths.h (not annotated).
+// 0x501ac0 (jmp thunk) / 0x501ad0 is the static initialiser of g_waterCourseFactory.
+
+// Scale of each of the four ripple octaves (16.16 fixed point multipliers).
+// GLOBAL: LEGORACERS2 0x54ba4c
+static int g_waterOctaves[4] = {65536, 32768, 16384, 50000};
+
+// GLOBAL: LEGORACERS2 0x537488
+const float g_unk0x537488 = 0.99f;
+
+// Shared sine table (256 entries over a full turn), filled on first use.
+static inline float FUN_inline_SinTable(int p_index)
+{
+	if (g_sineTableReady == 0) {
+		FUN_004a5e10(g_sineTable, 0x100);
+		g_sineTableReady = 1;
+	}
+
+	return g_sineTable[p_index];
+}
+
+// Render queue object at g_unk0x549dfc + 0x7c, as far as FUN_004aa790 reads it.
+struct sWaterCourseRenderSub {
+	int m_unk0x00;
+	char m_unk0x04[0x10];
+	int m_unk0x14; // 0x14 shift
+	int m_unk0x18;
+	int m_unk0x1c; // 0x1c
+};
+
+// FUNCTION: LEGORACERS2 0x500290
+sWaterCourseDesc::sWaterCourseDesc()
+{
+	sName24 parent(g_unk0x553888);
+	sName24 name("NoName");
+	m_flags = 0;
+	m_name = name;
+	m_parentName = parent;
+
+	m_origin.FUN_inline_Set(0.0f, 0.0f, 0.0f);
+	m_unk0x188 = 0;
+	m_unk0x194 = 0;
+	m_unk0x18c = 0;
+	m_numPoints = 8;
+
+	float x = -15.0f;
+	for (int i = 0; i < m_numPoints; i++) {
+		m_points[i].m_x = x;
+		m_points[i].m_y = 0.0f;
+		m_points[i].m_z = 0.0f;
+		m_points[i].m_length = 1.0f;
+		m_points[i].m_width = 5.0f;
+		x += 10.0f;
+	}
+
+	m_colour0[0] = 0.5f;
+	m_colour0[1] = 0.5f;
+	m_colour0[2] = 0.5f;
+	m_colour0[3] = 0.0f;
+	m_unk0x150[0] = 1.0f;
+	m_unk0x150[1] = 1.0f;
+	m_unk0x150[2] = 1.0f;
+	m_unk0x150[3] = 0.0f;
+	m_unk0x160[0] = 0.2f;
+	m_unk0x160[1] = 0.2f;
+	m_unk0x160[2] = 0.2f;
+	m_unk0x160[3] = 0.0f;
+	m_unk0x170[0] = 0.0f;
+	m_unk0x170[1] = 0.0f;
+	m_unk0x170[2] = 0.0f;
+	m_unk0x170[3] = 0.0f;
+	m_unk0x180 = 10.0f;
+	m_unk0x184 = 0;
+	m_unk0x188 = 0;
+	m_texture0.m_name[0] = 0;
+	m_scrollSpeed0 = 1.0f;
+	m_scrollSpeed1 = 1.0f;
+	m_rippleScale = 1.0f;
+	m_rippleBuild = 1.0f;
+	m_unk0x1a8 = 0;
+	m_texture1.m_name[0] = 0;
+	m_detail = 1;
+	m_reverse = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x5004e0
+cWaterCourse::cWaterCourse(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+{
+	memcpy(&m_desc, p_desc, sizeof(m_desc));
+	m_pathMesh = 0;
+	m_gridMesh = 0;
+	m_segments = 0;
+	if (g_renderer->m_unk0x4d0 < 5) {
+		if (--m_desc.m_detail < 1) {
+			m_desc.m_detail = 1;
+		}
+	}
+
+	m_grid = (1 << (m_desc.m_detail + 2)) + 1;
+}
+
+// FUNCTION: LEGORACERS2 0x500580
+void cWaterCourse::FUN_004a2f10()
+{
+	cObject::FUN_004a2f10();
+
+	int count = m_desc.m_numPoints;
+	m_texture1 = -1;
+	m_texture0 = -1;
+	m_frame = 0;
+
+	sWaterSegment* segments = (sWaterSegment*) operator new(count * 0x3c);
+	if (segments) {
+		for (int i = 0; i < count; i++) {
+			segments[i].FUN_00500d20();
+		}
+	}
+
+	m_segments = segments;
+	m_material = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c0770((sMaterialInfo*) m_desc.m_colour0, 1);
+	if (m_desc.m_texture0.m_name[0]) {
+		m_texture0 = g_renderer->FUN_004c0b70(m_desc.m_texture0.m_name, 0, -1, 1, 1);
+	}
+
+	if (m_desc.m_texture1.m_name[0]) {
+		m_texture1 = g_renderer->FUN_004c0b70(m_desc.m_texture1.m_name, 4, -1, 1, 1);
+	}
+
+	// The curve itself: one vertex per control point, drawn in the development build.
+	m_pathMesh = new sModelMesh;
+	int segCount = m_desc.m_numPoints - 1;
+	cWaterVertexBuffer* pathVertices = g_waterRenderer->VTable0x44(0xb, m_desc.m_numPoints, 1, 1);
+	cWaterIndexBuffer* pathIndices = g_waterRenderer->VTable0x100(0, segCount * 3);
+	m_pathMesh->m_unk0x0c = (cVertexBufferView*) pathVertices;
+	m_pathMesh->m_unk0x10 = pathIndices;
+	m_pathMesh->m_unk0x00 = (short) segCount;
+	m_pathMesh->m_unk0x02 = (short) m_desc.m_numPoints;
+	m_pathMesh->m_unk0x04 = (short) m_material;
+	m_pathMesh->m_layers.m_mask = 0;
+	m_pathMesh->m_layers.m_count = 0;
+	m_pathMesh->m_layers.m_unk0x07 = 1;
+	{
+		sUnk0x08 layer;
+		layer.m_unk0x00 = 0;
+		layer.m_unk0x04.m_unk0x00 = (short) m_texture0;
+		layer.m_unk0x04.m_unk0x02 = 0;
+		layer.m_unk0x04.m_unk0x03 = 3;
+		m_pathMesh->m_layers.FUN_inline_Add(layer);
+	}
+
+	if (pathVertices->VTable0x04(0, 0, 1, 0) == 1) {
+		for (int i = 0; i < m_desc.m_numPoints; i++) {
+			pathVertices->VTable0x74(i, (const sVec3*) &m_desc.m_points[i]);
+			sVec3 normal;
+			normal.FUN_inline_Set(0.0f, 0.0f, -1.0f);
+			pathVertices->VTable0x7c(i, &normal);
+			float uv[2];
+			uv[0] = 0.0f;
+			uv[1] = 0.0f;
+			pathVertices->VTable0x8c(i, 0, uv);
+		}
+
+		pathVertices->VTable0x08(1);
+	}
+
+	if (pathIndices->VTable0x04(0, 0, 1) == 1) {
+		int size = segCount * 6;
+		short* temp = (short*) cMemManager::GetInstance()->FUN_004a40d0(size, "Temp indices");
+		short* p = temp;
+		for (int i = 0; i < segCount; i++) {
+			p[0] = (short) i;
+			p[1] = (short) (i + 1);
+			p[2] = (short) (i + 1);
+			p += 3;
+		}
+
+		memcpy(pathIndices->m_unk0x14, temp, size);
+		pathIndices->m_unk0x14 = (short*) ((char*) pathIndices->m_unk0x14 + size);
+		cMemManager::GetInstance()->Free(temp);
+		pathIndices->VTable0x08(1, 1);
+	}
+
+	((unsigned char*) &m_pathMesh->m_unk0x06)[0] |= 4;
+	((unsigned char*) &m_pathMesh->m_unk0x06)[0] |= 2;
+	((unsigned char*) &m_pathMesh->m_unk0x06)[0] |= 0x20;
+	g_waterRenderer->VTable0x48(m_pathMesh);
+
+	// The mesh every segment is drawn through: it shares one index buffer for the grid, the
+	// vertex buffer is replaced by the segment's at draw time.
+	m_gridMesh = new sModelMesh;
+	int grid = m_grid;
+	int indexCount = (grid * 2 + 1) * (grid - 1);
+	int vertexCount = grid * grid;
+	cWaterIndexBuffer* gridIndices = g_waterRenderer->VTable0x100(1, indexCount);
+	if (gridIndices->VTable0x04(0, 0, 1) == 1) {
+		gridIndices->FUN_004bdf80(m_grid, m_grid);
+		gridIndices->VTable0x08(1, 1);
+	}
+
+	m_gridMesh->m_unk0x10 = gridIndices;
+	m_gridMesh->m_unk0x00 = (short) (indexCount - 2);
+	m_gridMesh->m_unk0x02 = (short) vertexCount;
+	m_gridMesh->m_unk0x04 = (short) m_material;
+	m_gridMesh->m_layers.m_mask = 0;
+	m_gridMesh->m_layers.m_count = 0;
+	m_gridMesh->m_layers.m_unk0x07 = 2;
+	{
+		sUnk0x08 layer;
+		layer.m_unk0x00 = 0;
+		layer.m_unk0x04.m_unk0x00 = (short) m_texture0;
+		layer.m_unk0x04.m_unk0x02 = 0;
+		layer.m_unk0x04.m_unk0x03 = 3;
+		m_gridMesh->m_layers.FUN_inline_Add(layer);
+	}
+
+	if (m_texture1 != -1) {
+		sUnk0x08 layer;
+		layer.m_unk0x00 = 4;
+		layer.m_unk0x04.m_unk0x00 = (short) m_texture1;
+		layer.m_unk0x04.m_unk0x02 = 1;
+		layer.m_unk0x04.m_unk0x03 = 3;
+		m_gridMesh->m_layers.FUN_inline_Add(layer);
+	}
+
+	// One grid per curve segment.
+	float u = 0.0f;
+	float v = 0.0f;
+	float prevT = 0.0f;
+	for (int i = 0; i < m_desc.m_numPoints; i++) {
+		sWaterSegment* seg = &m_segments[i];
+		seg->m_heights = (float*) cMemManager::GetInstance()->Alloc(m_grid * 4, "Water course grid heights");
+		cWaterVertexBuffer* vb = g_waterRenderer->VTable0x44(0xb, vertexCount, 2, 1);
+		seg->m_vertices = vb;
+		seg->m_u1 = u;
+		seg->m_u0 = u;
+		seg->m_v1 = v;
+		seg->m_v0 = v;
+		seg->m_extentU = 0.0f;
+		seg->m_extentV = m_desc.m_points[i].m_length;
+
+		float step = ((1.0f / (float) m_desc.m_numPoints) * (float) (i + 1) - prevT) / (float) (m_grid - 1);
+		float t = prevT;
+		if (vb->VTable0x04(0, 0, 1, 0) == 1) {
+			vb->VTable0x4c(0);
+			for (int row = 0; row < m_grid; row++) {
+				sVec3 edges[2];
+				FUN_00501580(t, edges);
+				float k = 1.0f / (float) (m_grid - 1);
+				sVec3 delta;
+				delta.m_x = (edges[1].m_x - edges[0].m_x) * k;
+				delta.m_y = (edges[1].m_y - edges[0].m_y) * k;
+				delta.m_z = (edges[1].m_z - edges[0].m_z) * k;
+				for (int col = 0; col < m_grid; col++) {
+					vb->VTable0x78(&edges[0]);
+					sVec3 normal;
+					normal.FUN_inline_Set(0.0f, 1.0f, 0.0f);
+					vb->VTable0x80(&normal);
+					vb->VTable0x50();
+					edges[0].m_x = delta.m_x + edges[0].m_x;
+					edges[0].m_y = delta.m_y + edges[0].m_y;
+					edges[0].m_z = delta.m_z + edges[0].m_z;
+				}
+
+				prevT = t;
+				t = step + t;
+			}
+
+			vb->VTable0x08(1);
+		}
+
+		u = u + seg->m_extentU;
+		v = v + seg->m_extentV;
+		seg->m_grid = m_grid;
+		seg->m_built = 0;
+		seg->FUN_00501880(&m_desc.m_origin);
+		seg->FUN_00500f30(1, i, 0, m_desc.m_rippleBuild * 0.05f);
+	}
+
+	m_gridMesh->m_unk0x0c = (cVertexBufferView*) m_segments[0].m_vertices;
+	g_waterRenderer->VTable0x48(m_gridMesh);
+}
+
+// FUNCTION: LEGORACERS2 0x500d20
+sWaterSegment& sWaterSegment::FUN_00500d20()
+{
+	m_vertices = 0;
+	m_heights = 0;
+	m_cell = -1;
+	m_shift = 0;
+	m_offset = 0;
+	m_radius = 0.0f;
+	m_built = 0;
+	return *this;
+}
+
+// FUNCTION: LEGORACERS2 0x500d40
+void cWaterCourse::FUN_004a2fe0()
+{
+	if (m_segments) {
+		for (int i = m_desc.m_numPoints - 1; i >= 0; i--) {
+			sWaterSegment* seg = &m_segments[i];
+			if (seg->m_vertices) {
+				seg->m_vertices->VTable0x00();
+			}
+
+			if (m_segments[i].m_heights) {
+				cMemManager::GetInstance()->Free(m_segments[i].m_heights);
+				m_segments[i].m_heights = 0;
+			}
+		}
+	}
+
+	if (m_gridMesh) {
+		m_gridMesh->m_unk0x0c = 0;
+		if (m_gridMesh) {
+			delete m_gridMesh;
+		}
+
+		m_gridMesh = 0;
+	}
+
+	if (m_pathMesh) {
+		delete m_pathMesh;
+		m_pathMesh = 0;
+	}
+
+	g_renderer->FUN_004c0ee0(m_texture1, 1);
+	g_renderer->FUN_004c0ee0(m_texture0, 1);
+	g_renderer->FUN_004c1050(m_material);
+	if (m_segments) {
+		delete m_segments;
+		m_segments = 0;
+	}
+
+	cObject::FUN_004a2fe0();
+}
+
+// FUNCTION: LEGORACERS2 0x500e60
+int cWaterCourse::VTable0x18(float p_time)
+{
+	m_frame++;
+	for (int i = 0; i < m_desc.m_numPoints; i++) {
+		sWaterSegment* seg = (sWaterSegment*) ((char*) m_segments + i * 0x3c);
+		float a = m_desc.m_scrollSpeed0 * 0.001f;
+		float b;
+		if (m_desc.m_reverse == 0) {
+			seg->m_v0 = a + seg->m_v0;
+			b = m_desc.m_scrollSpeed1 * 0.001f + seg->m_v1;
+		}
+		else {
+			seg->m_v0 = seg->m_v0 - a;
+			b = seg->m_v1 - m_desc.m_scrollSpeed1 * 0.001f;
+		}
+
+		seg->m_v1 = b;
+		if (8.0f <= seg->m_v0) {
+			seg->m_v0 = seg->m_v0 - 8.0f;
+		}
+
+		if (8.0f <= seg->m_v1) {
+			seg->m_v1 = seg->m_v1 - 8.0f;
+		}
+
+		seg->m_built = 0;
+	}
+
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x500f30
+void sWaterSegment::FUN_00500f30(int p_mode, int p_index, int p_frame, float p_amplitude)
+{
+	if (p_mode == 1) {
+		// Texture coordinates of both layers, with a ripple in u.
+		if (m_vertices->VTable0x04(0, 0, 0, 0) == 1) {
+			float v0 = m_v0;
+			float v1 = m_v1;
+			float du = 1.0f / (float) (m_grid - 1);
+			float dv = m_extentV / (float) (m_grid - 1);
+			m_vertices->VTable0x4c(0);
+			for (int row = 0; row < m_grid; row++) {
+				float u0 = m_u0;
+				float u1 = m_u1;
+				for (int col = 0; col < m_grid;) {
+					float uv[2];
+					uv[1] = v0;
+					uv[0] = (float) sin((float) g_waterOctaves[col & 3] * 1.52587890625e-05f *
+										(float) ((m_grid - 1) * p_index + row)) * p_amplitude + u0;
+					m_vertices->VTable0x90(0, uv);
+					col++;
+					uv[1] = v1;
+					uv[0] = (float) sin((float) g_waterOctaves[col & 3] * 1.52587890625e-05f *
+										(float) ((m_grid - 1) * p_index + row)) * p_amplitude + u1;
+					m_vertices->VTable0x90(1, uv);
+					m_vertices->VTable0x50();
+					u0 = du + u0;
+					u1 = du + u1;
+				}
+
+				v0 = dv + v0;
+				v1 = dv + v1;
+			}
+
+			m_vertices->VTable0x08(1);
+			return;
+		}
+	}
+	else if (m_built == 0) {
+		// Heights, and the scrolled texture coordinates of the second vertex stream.
+		if (m_vertices->VTable0x04(0, 0, 0, 0) == 1) {
+			float x = m_v0;
+			float z = m_v1;
+			float dv = m_extentV / (float) (m_grid - 1);
+			char* a = m_vertices->VTable0x38(0);
+			char* b = m_vertices->VTable0x38(0) + m_vertices->VTable0x48() + 4;
+			int stride = m_vertices->VTable0x2c();
+			float base = (float) ((m_grid - 1) * p_index) + (float) p_frame * 0.05f;
+			for (int row = 0; row < m_grid; row++) {
+				float height = m_heights[row];
+				int phase = FUN_inline_FloatToInt(256.0f / (g_pi + g_pi) * ((float) row + base));
+				for (int col = 0; col < m_grid; col++) {
+					int index = ((g_waterOctaves[col & 3] * phase) >> 16) & 0xff;
+					*(float*) (a + 4) = FUN_inline_SinTable(index) * p_amplitude + height;
+					*(float*) b = x;
+					*(float*) (b + 8) = z;
+					b += stride;
+					a += stride;
+				}
+
+				x = dv + x;
+				z = dv + z;
+			}
+
+			m_vertices->VTable0x08(1);
+		}
+
+		m_built = 1;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x501230
+void cWaterCourse::FUN_004aa790()
+{
+	if (m_desc.m_unk0x188 == 0) {
+		VTable0x34(0);
+		return;
+	}
+
+	sWaterCourseRenderSub* sub = (sWaterCourseRenderSub*) g_renderer->m_unk0x7c;
+	g_renderer->m_unk0x7c->VTable0x00(5, (cUnk0x48*) this, 0, (sub->m_unk0x1c - 2) << sub->m_unk0x14);
+}
+
+// FUNCTION: LEGORACERS2 0x501270
+void cWaterCourse::VTable0x34(int p_unused)
+{
+	cUnk0x67bafc* map = g_unk0x67bafc;
+	float amplitude = m_desc.m_rippleScale * 0.1f;
+	if (map && m_segments[0].m_cell == -1) {
+		for (int i = 0; i < m_desc.m_numPoints; i++) {
+			sWaterSegment* seg = &m_segments[i];
+			((cUnk0x4d40a0*) map)->FUN_004d40a0(&seg->m_centre, seg->m_radius, (unsigned char*) &seg->m_cell);
+		}
+	}
+
+	sWaterSegment* seg = m_segments;
+	for (int i = 0; i < m_desc.m_numPoints; i++, seg++) {
+		if (g_unk0x679ef0->m_unk0x270.FUN_004aa730(&seg->m_centre, seg->m_radius) &&
+			(!map || seg->m_cell < 0 ||
+			 ((map->m_unk0xb0[seg->m_cell].m_cells[seg->m_offset] >> seg->m_shift) & 3) != 2)) {
+			seg->FUN_00500f30(0, i, m_frame, amplitude);
+			m_gridMesh->m_unk0x0c = (cVertexBufferView*) seg->m_vertices;
+			sQuat rot;
+			rot.m_x = 0.0f;
+			rot.m_y = 0.0f;
+			rot.m_z = 0.0f;
+			rot.m_w = 1.0f;
+			g_waterRenderer->VTable0x2c(&rot, &seg->m_centre);
+			g_waterRenderer->VTable0x4c(m_gridMesh);
+		}
+	}
+
+	m_gridMesh->m_unk0x0c = 0;
+	if (FUN_0049a760()->VTable0x14()) {
+		sQuat rot;
+		rot.m_x = 0.0f;
+		rot.m_y = 0.0f;
+		rot.m_z = 0.0f;
+		rot.m_w = 1.0f;
+		g_waterRenderer->VTable0x2c(&rot, &m_desc.m_origin);
+		g_waterRenderer->VTable0x4c(m_pathMesh);
+	}
+}
+
+// Point on the Bezier curve at p_t (0 - 1) and the width of the ribbon there.
+// FUNCTION: LEGORACERS2 0x501460
+void cWaterCourse::FUN_00501460(sWaterCourseDesc* p_desc, sVec3* p_pos, float* p_width, float p_t)
+{
+	int count = p_desc->m_numPoints;
+	p_pos->m_x = 0.0f;
+	p_pos->m_y = 0.0f;
+	p_pos->m_z = 0.0f;
+	*p_width = 0.0f;
+	int n = count - 1;
+	float omt = 1.0f - p_t;
+	for (int i = 0; i < count; i++) {
+		float binomial = FUN_0050d860(n) / FUN_0050d860(i) / FUN_0050d860(n - i);
+		float w = binomial * (float) pow(p_t, i) * (float) pow(omt, n - i);
+		sWaterPoint* point = &p_desc->m_points[i];
+		p_pos->m_x = w * point->m_x + p_pos->m_x;
+		p_pos->m_y = w * point->m_y + p_pos->m_y;
+		p_pos->m_z = w * point->m_z + p_pos->m_z;
+		*p_width = w * point->m_width + *p_width;
+	}
+}
+
+// Left and right edge of the ribbon at p_t: p_edges[0] and p_edges[1].
+// FUNCTION: LEGORACERS2 0x501580
+void cWaterCourse::FUN_00501580(float p_t, sVec3* p_edges)
+{
+	sVec3 p0;
+	sVec3 p1;
+	sVec3 p2;
+	sVec3 dir;
+	float width;
+	float unused;
+	int mode;
+
+	if (p_t < 0.0f) {
+		p_t = 0.0f;
+		mode = 0;
+	}
+	else if (!(p_t <= 1.0f)) {
+		p_t = 1.0f;
+		mode = 2;
+	}
+	else if (p_t < 0.01f) {
+		mode = 0;
+	}
+	else if (p_t <= g_unk0x537488) {
+		mode = 1;
+	}
+	else {
+		mode = 2;
+	}
+
+	if (mode == 0) {
+		// start of the curve: forward difference
+		FUN_00501460(&m_desc, &p0, &width, p_t);
+		FUN_00501460(&m_desc, &p1, &unused, p_t + 0.01f);
+		dir.m_x = p1.m_x - p0.m_x;
+		dir.m_y = p1.m_y - p0.m_y;
+		dir.m_z = p1.m_z - p0.m_z;
+	}
+	else if (mode == 2) {
+		// end of the curve: backward difference
+		FUN_00501460(&m_desc, &p0, &width, p_t);
+		FUN_00501460(&m_desc, &p1, &unused, p_t - 0.01f);
+		dir.m_x = p0.m_x - p1.m_x;
+		dir.m_y = p0.m_y - p1.m_y;
+		dir.m_z = p0.m_z - p1.m_z;
+	}
+	else {
+		// middle: central difference
+		FUN_00501460(&m_desc, &p0, &width, p_t);
+		FUN_00501460(&m_desc, &p1, &unused, p_t - 0.01f);
+		FUN_00501460(&m_desc, &p2, &unused, p_t + 0.01f);
+		sVec3 back;
+		back.m_x = p0.m_x - p1.m_x;
+		back.m_y = p0.m_y - p1.m_y;
+		back.m_z = p0.m_z - p1.m_z;
+		dir.m_x = (p2.m_x - p0.m_x) + back.m_x;
+		dir.m_y = (p2.m_y - p0.m_y) + back.m_y;
+		dir.m_z = (p2.m_z - p0.m_z) + back.m_z;
+	}
+
+	dir.FUN_004a4c80();
+	float half = width * 0.5f;
+	sVec3 side;
+	side.m_x = dir.m_z * half;
+	side.m_y = 0.0f * half;
+	side.m_z = -dir.m_x * half;
+	p_edges[1] = p0;
+	p_edges[0] = p0;
+	p_edges[0].m_x = p_edges[0].m_x - side.m_x;
+	p_edges[0].m_y = p_edges[0].m_y - side.m_y;
+	p_edges[0].m_z = p_edges[0].m_z - side.m_z;
+	p_edges[1].m_x = side.m_x + p_edges[1].m_x;
+	p_edges[1].m_y = side.m_y + p_edges[1].m_y;
+	p_edges[1].m_z = side.m_z + p_edges[1].m_z;
+	p_edges[1].m_y = p0.m_y;
+	p_edges[0].m_y = p0.m_y;
+}
+
+// Centres the grid's vertices on their bounding box, keeps the heights and the bounding sphere.
+// FUNCTION: LEGORACERS2 0x501880
+void sWaterSegment::FUN_00501880(const sVec3* p_offset)
+{
+	sVec3 min;
+	sVec3 max;
+	min.m_x = 2147483648.0f;
+	min.m_y = 2147483648.0f;
+	min.m_z = 2147483648.0f;
+	max.m_x = -2147483648.0f;
+	max.m_y = -2147483648.0f;
+	max.m_z = -2147483648.0f;
+
+	int count = m_vertices->VTable0x30();
+	if (m_vertices->VTable0x04(0, 0, 0, 0) == 1) {
+		m_vertices->VTable0x4c(0);
+		for (int n = count; n > 0; n--) {
+			sVec3* p = m_vertices->VTable0x58();
+			if (p->m_x < min.m_x) {
+				min.m_x = p->m_x;
+			}
+
+			if (p->m_y < min.m_y) {
+				min.m_y = p->m_y;
+			}
+
+			if (p->m_z < min.m_z) {
+				min.m_z = p->m_z;
+			}
+
+			if (max.m_x < p->m_x) {
+				max.m_x = p->m_x;
+			}
+
+			if (max.m_y < p->m_y) {
+				max.m_y = p->m_y;
+			}
+
+			if (max.m_z < p->m_z) {
+				max.m_z = p->m_z;
+			}
+
+			m_vertices->VTable0x50();
+		}
+
+		float ex = max.m_x - min.m_x;
+		float ey = max.m_y - min.m_y;
+		float ez = max.m_z - min.m_z;
+		float hx = ex * 0.5f;
+		float hy = ey * 0.5f;
+		float hz = ez * 0.5f;
+		float cx = hx + min.m_x;
+		float cy = hy + min.m_y;
+		float cz = hz + min.m_z;
+
+		m_vertices->VTable0x4c(0);
+		for (int n = count; n > 0; n--) {
+			sVec3* p = m_vertices->VTable0x58();
+			p->m_x = p->m_x - cx;
+			p->m_y = p->m_y - cy;
+			p->m_z = p->m_z - cz;
+			m_vertices->VTable0x50();
+		}
+
+		for (int i = 0; i < m_grid; i++) {
+			m_heights[i] = m_vertices->VTable0x54(m_grid * i)->m_y;
+		}
+
+		m_centre.m_x = cx;
+		m_centre.m_y = cy;
+		m_centre.m_z = cz;
+		m_centre.m_x = m_centre.m_x + p_offset->m_x;
+		m_centre.m_y = p_offset->m_y + m_centre.m_y;
+		m_centre.m_z = p_offset->m_z + m_centre.m_z;
+		m_radius = (float) sqrt(hz * hz + hy * hy + hx * hx) * 1.2f;
+		m_vertices->VTable0x08(1);
+	}
+}
+
+// GLOBAL: LEGORACERS2 0x6f9ba8
+cWaterCourseFactory g_waterCourseFactory("cWaterCourse");
+
+// FUNCTION: LEGORACERS2 0x501af0
+cObject* cWaterCourseFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	return new cWaterCourse(p_desc);
+}
