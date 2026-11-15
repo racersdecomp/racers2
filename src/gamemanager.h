@@ -315,8 +315,6 @@ public:
 	int FUN_0040a600(char** p_path, int p_cd);
 	void FUN_0040a760();
 	void FUN_0040a7d0(char* p_path, int p_create);
-	void FUN_0045f610();
-	void FUN_0045f6c0();
 	void FUN_004095e0();
 	void FUN_00409950();
 	void FUN_00408bf0(float p_a, float p_b);

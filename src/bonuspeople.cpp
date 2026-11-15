@@ -9,9 +9,7 @@
 #include <math.h>
 #include <stdio.h>
 
-// ci-ui merge: views of other units forward inline to the real classes.
 #include "skelmobile.h"
-inline void cBonusPerson::FUN_00452a40(sQuat* p_rot) { ((cSkelMobile*) this)->FUN_00452a40(p_rot); }
 
 // Unit 0x498540-0x4994e0. 0x498540/0x498550 are the maths.h initialiser; 0x498560/0x498570
 // (g_noName), 0x498580/0x498590 and 0x4985b0/0x4985c0 are further dynamic initialisers.

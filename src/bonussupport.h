@@ -140,4 +140,8 @@ public:
 
 // g_unk0x53e3c0: sGameState (terrain.h; m_count, m_karts, m_unk0x360).
 
+// cBonusPerson is a cSkelMobile: FUN_00452a40 forwards inline (skelfwd.h).
+#define BONUSSUPPORT_H_DONE
+#include "skelfwd.h" // (emitted once skelmobile.h is also included)
+
 #endif // BONUSSUPPORT_H
