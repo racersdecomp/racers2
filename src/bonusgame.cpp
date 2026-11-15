@@ -469,19 +469,20 @@ void cBonusGame::VTable0x6c()
 // FUNCTION: LEGORACERS2 0x497780
 int cBonusGame::FUN_00497780()
 {
+	int result = 0;
 	sBonusRecord* record = g_unk0x53e3bc->m_unk0x244.FUN_0040afe0(g_unk0x53e3c0->m_unk0x0c, m_unk0x7c);
+	int bits = *(int*) &record->m_unk0x14;
+	float time = *(float*) &bits;
 	float limit = m_unk0x68 - m_unk0x64;
-	float time = record->m_unk0x14;
 
-	if (0.0f <= time && time <= limit) {
-		return 0;
+	if (time < 0.0f || limit < time) {
+		sBonusRecord copy;
+		result = 1;
+		*(sBonusRecordHead*) &copy = g_unk0x53e3bc->m_unk0x04;
+		copy.m_unk0x14 = limit;
+		g_unk0x53e3bc->m_unk0x244.FUN_0040af90(g_unk0x53e3c0->m_unk0x0c, m_unk0x7c, &copy);
 	}
-
-	sBonusRecord copy;
-	*(sBonusRecordHead*) &copy = g_unk0x53e3bc->m_unk0x04;
-	copy.m_unk0x14 = limit;
-	g_unk0x53e3bc->m_unk0x244.FUN_0040af90(g_unk0x53e3c0->m_unk0x0c, m_unk0x7c, &copy);
-	return 1;
+	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x497820
