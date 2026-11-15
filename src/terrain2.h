@@ -12,6 +12,7 @@
 // sTgaImage (the .tga loader, unit 0x4f5480 - 0x4f5d40): image.h.
 
 class cSourceVertexBuffer;
+void FUN_004e7b50(const char* p_message);
 struct cUnk0x4faef0;
 
 // The 0x4a84 member's class is the occlusion map (occlusion.h), destroyed with delete.
@@ -24,7 +25,15 @@ struct sTerrainPoint {
 	char m_unk0x03;           // 0x03
 	char m_unk0x04;           // 0x04
 	unsigned char m_flags;    // 0x05
-	unsigned short m_nibbles; // 0x06 four 4-bit values
+	union {
+		unsigned short m_nibbles; // 0x06 four 4-bit values
+		struct {
+			unsigned short m_n0 : 4;
+			unsigned short m_n1 : 4;
+			unsigned short m_n2 : 4;
+			unsigned short m_n3 : 4;
+		} m_bits;
+	};
 };
 
 // Four edge flags (compared and stored as one int).
@@ -60,24 +69,37 @@ void FUN_004cace0(sTerrainPoint* p_out, sTerrainPoint** p_points, int* p_weights
 void FUN_004cae70(unsigned short* p_out, const unsigned short* p_in, const int* p_weights, int p_count);
 
 // A tile of the terrain, 0x120 bytes. Only the parts the functions here use are named.
+struct sTerrainCorner {
+	sVec3 m_pos;
+	float m_unk0x0c;
+};
+
 struct sTerrainTile {
-	char m_unk0x00[0xc];
+	sVec3 m_centre;       // 0x00
 	short m_originX;      // 0x0c
 	short m_originY;      // 0x0e
-	sVec3 m_min;          // 0x10
-	char m_unk0x1c[0x64];
-	sVec3 m_max;          // 0x80
-	char m_unk0x8c[4];
+	union {
+		struct {
+			sVec3 m_min;          // 0x10
+			char m_unk0x1c[0x64];
+			sVec3 m_max;          // 0x80
+			char m_unk0x8c[4];
+		};
+		sTerrainCorner m_corner[8]; // 0x10 the eight corners (low and high of the four cell corners)
+	};
 	sTerrainMip m_mip[4]; // 0x90
 	char m_unk0x110[8];
 	signed char m_layers[4]; // 0x118 texture layer ids, -1 ends the list
-	char m_unk0x11c[4];
+	char m_unk0x11c[2];
+	unsigned char m_flags;      // 0x11e bit 0: same layers as the previous tile in the order
+	unsigned char m_layerCount; // 0x11f
 };
 
-// A model mesh followed by 12 more bytes, 0x48.
+// A cell rectangle, a model mesh and 4 more bytes, 0x48.
 struct sTerrainMeshSlot {
-	sModelMesh m_mesh;
-	char m_unk0x3c[0xc];
+	short m_rect[4];  // 0x00 the cells of the terrain this mesh covers: x0, z0, x1, z1
+	sModelMesh m_mesh; // 0x08
+	int m_unk0x44;     // 0x44
 };
 
 // The model instance the terrain draws with: a cUnk0x48 (vtable 0x530f98) whose draw slot is
@@ -114,8 +136,7 @@ struct sTerrainDesc {
 
 // Engine terrain object: a cObject part and a cUnk0x54 part at +0x58, 0x4af0 bytes. Only what the
 // functions here use is declared. The name comes from the factory string "cTerrain2".
-// VTABLE: LEGORACERS2 0x536794 cObject
-// VTABLE: LEGORACERS2 0x536744 cUnk0x54
+// VTABLE: LEGORACERS2 0x536734
 class cTerrain2Factory : public cObjectFactory {
 public:
 	cTerrain2Factory(const char* p_name) : cObjectFactory(p_name) {}
@@ -123,6 +144,8 @@ public:
 	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc); // 0x4c81b0
 };
 
+// VTABLE: LEGORACERS2 0x536794 cObject
+// VTABLE: LEGORACERS2 0x536744 cUnk0x54
 class cTerrain2 : public cObject, public cUnk0x54 {
 public:
 	cTerrain2(sObjectDesc* p_desc);                            // 0x4c81e0
@@ -155,7 +178,7 @@ public:
 	void FUN_004cc7b0_();
 	void FUN_004cc300();
 	void FUN_004c95b0(unsigned char** p_levels);
-	void FUN_004c9fa0(int p_a);
+	void FUN_004c9fa0(class cFile* p_file);
 	void FUN_004ca880(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int* p_width, int* p_height); // grid vertices of a tile
 	virtual sSurface VTable0x0c(int p_pos, int p_radius);                       // 0x4cb6d0: the surface under a sphere (cUnk0x54 slot 3)
 	void FUN_004cbf30();
@@ -198,9 +221,8 @@ public:
 	float m_unk0x1ec;                 // 0x1ec
 	float m_unk0x1f0;                 // 0x1f0
 	float m_unk0x1f4;                 // 0x1f4
-	char m_unk0x1f8[0x200 - 0x1f8];
-	sTerrainMeshSlot m_meshes[0x100];     // 0x200
-	char m_unk0x4a00[8];
+	sTerrainMeshSlot m_meshes[0x100];     // 0x1f8
+	int m_unk0x49f8[4];               // 0x49f8 copied from the description
 	sModelMesh* m_unk0x4a08;          // 0x4a08
 	int m_unk0x4a0c;                  // 0x4a0c renderer handle
 	int m_unk0x4a10;                  // 0x4a10 renderer handle
@@ -209,7 +231,7 @@ public:
 	int m_unk0x4a58;                  // 0x4a58 renderer handle
 	sMaterialParams m_material;       // 0x4a5c
 	sTerrainPoint* m_points;          // 0x4a78
-	void* m_unk0x4a7c;                // 0x4a7c
+	void* m_unk0x4a7c;                // 0x4a7c texture ordering (one tile pointer per tile)
 	cUnk0x4fa8f0* m_unk0x4a80;        // 0x4a80 collision shell
 	sTerrainFreed* m_unk0x4a84;       // 0x4a84
 	unsigned short* m_unk0x4a88;      // 0x4a88

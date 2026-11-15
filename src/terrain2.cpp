@@ -66,8 +66,8 @@ cTerrain2::cTerrain2(sObjectDesc* p_desc)
 	m_tilesX = desc->m_tilesX;
 	m_tilesY = desc->m_tilesY;
 	m_tileCount = m_tilesY * m_tilesX;
-	*(sVec3*) ((char*) this + 0x49f8) = *(sVec3*) &desc->m_unk0xf4[0];
-	*(int*) ((char*) this + 0x4a04) = desc->m_unk0xf4[3];
+	*(sVec3*) &m_unk0x49f8[0] = *(sVec3*) &desc->m_unk0xf4[0];
+	m_unk0x49f8[3] = desc->m_unk0xf4[3];
 	m_dir = desc->m_dir;
 	m_material = desc->m_material;
 	m_material.m_blend = (m_material.m_opacity != 0.0f);
@@ -586,14 +586,531 @@ void cTerrain2::FUN_004c9370(unsigned char** p_out)
 	}
 }
 
-// STUB: LEGORACERS2 0x4c95b0
+// Builds the tiles from the height map: bounds, per-tile texture layers, the level 0 mip data, and
+// the tile order (tiles with the same layers are grouped). p_levels are the 16 alpha level buffers.
+// FUNCTION: LEGORACERS2 0x4c95b0
 void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 {
+	int overflow = 0;
+	m_tiles = new sTerrainTile[m_tileCount];
+	int lastX = m_width - 1;
+	int lastZ = m_height - 1;
+	int cellsX = lastX / m_tilesX;
+	int cellsZ = lastZ / m_tilesY;
+
+	sTgaImage alpha;
+	char path[0x200];
+	strcpy(path, m_dir.m_name);
+	strcat(path, "\\alpha1.tga");
+	alpha.FUN_004f54a0(path, 1);
+	unsigned int i;
+	i = 0;
+	do {
+		unsigned char value = (unsigned char) (i * 30);
+		sMaterialColour colour;
+		colour.m_r = value;
+		colour.m_g = value;
+		colour.m_b = value;
+		colour.m_a = 0xff;
+		*(sMaterialColour*) (alpha.m_palette + i * 4) = colour;
+		i++;
+	} while (i < 5);
+
+	if (i < 0x10) {
+		do {
+			sMaterialColour colour;
+			colour.m_r = 0;
+			colour.m_g = 0;
+			colour.m_a = 0xff;
+			colour.m_b = (unsigned char) (i * 30);
+			*(sMaterialColour*) (alpha.m_palette + i * 4) = colour;
+			i++;
+		} while (i < 0x10);
+	}
+
+	m_tileW = cellsX + 1;
+	m_tileH = cellsZ + 1;
+
+	int index = 0;
+	int x;
+	int z;
+	if (lastX > 0) {
+		x = 0;
+		do {
+			z = 0;
+			if (lastZ > 0) {
+				do {
+					sTerrainTile* tile = &m_tiles[index];
+					tile->m_originX = (short) x;
+					tile->m_originY = (short) z;
+					tile->m_flags = (tile->m_flags & 1) | 0xe;
+					index++;
+					z += cellsZ;
+				} while (z < lastZ);
+			}
+
+			x += cellsX;
+		} while (x < lastX);
+	}
+
+	sTerrainTile* tile = m_tiles;
+	unsigned int t = 0;
+	if (m_tileCount != 0) {
+		do {
+			int minH = 0xffff;
+			int maxH = 0;
+			for (x = tile->m_originX; x < tile->m_originX + m_tileW; x++) {
+				for (z = tile->m_originY; z < tile->m_originY + m_tileH; z++) {
+					sTerrainPoint* point = &m_points[z * m_width + x];
+					unsigned short h = point->m_height;
+					if (h > maxH) {
+						maxH = h;
+					}
+
+					if (h < minH) {
+						minH = h;
+					}
+
+					if (x != tile->m_originX && z != tile->m_originY && (point->m_flags & 0x80) != 0) {
+						tile->m_flags = (m_unk0x1d8 << 1) | (tile->m_flags & 1);
+					}
+				}
+			}
+
+			int x0 = tile->m_originX;
+			int z0 = tile->m_originY;
+			FUN_004ca630(x0, z0, minH, &tile->m_corner[0].m_pos);
+			FUN_004ca630(x0, z0, maxH, &tile->m_corner[1].m_pos);
+			FUN_004ca630(x0 + cellsX, z0, minH, &tile->m_corner[2].m_pos);
+			FUN_004ca630(x0 + cellsX, z0, maxH, &tile->m_corner[3].m_pos);
+			FUN_004ca630(x0, z0 + cellsZ, minH, &tile->m_corner[4].m_pos);
+			FUN_004ca630(x0, z0 + cellsZ, maxH, &tile->m_corner[5].m_pos);
+			FUN_004ca630(x0 + cellsX, z0 + cellsZ, minH, &tile->m_corner[6].m_pos);
+			FUN_004ca630(x0 + cellsX, z0 + cellsZ, maxH, &tile->m_corner[7].m_pos);
+			FUN_004ca630(m_tileW / 2 + x0, m_tileH / 2 + z0, (minH + maxH) / 2, &tile->m_centre);
+			t++;
+			tile++;
+		} while (t < (unsigned int) m_tileCount);
+	}
+
+	int cells = m_tileH * m_tileW;
+	sTerrainTile* tiles = m_tiles;
+	sTerrainPoint* dest = (sTerrainPoint*) cMemManager::GetInstance()->Alloc(cells * m_tileCount * 8, "Mip0 sHMapPoint Data");
+	m_unk0x4ae4 = dest;
+	t = 0;
+	if (m_tileCount != 0) {
+		tile = tiles;
+		do {
+			int used[16];
+			for (i = 0; i < 16; i++) {
+				used[i] = 0;
+			}
+
+			for (x = tile->m_originX; x < tile->m_originX + m_tileW; x++) {
+				for (z = tile->m_originY; z < tile->m_originY + m_tileH; z++) {
+					int l;
+					for (l = 0; l < m_unk0x134; l++) {
+						if (p_levels[l][z * m_width + x] > 1) {
+							used[l] = 1;
+						}
+					}
+				}
+			}
+
+			*(int*) tile->m_layers = -1;
+			int count = 0;
+			int l;
+			if (m_unk0x134 > 0) {
+				for (l = 0; l < m_unk0x134; l++) {
+					if (used[l] != 0) {
+						if (count < 4) {
+							tile->m_layers[count] = (signed char) l;
+						} else {
+							overflow++;
+						}
+
+						count++;
+					}
+				}
+
+				if (count > 4) {
+					FUN_004ab3b0("Too many layers in grid box %d:", t);
+					for (l = 0; l < m_unk0x134; l++) {
+						if (used[l] != 0) {
+							FUN_004ab3b0("\tlayer %d", l);
+						}
+					}
+				}
+			}
+
+			FUN_004cbaa0(&alpha, t, count);
+			tile->m_mip[0].m_data = dest;
+			tile->m_mip[0].m_width = (short) m_tileW;
+			tile->m_mip[0].m_height = (short) m_tileH;
+			for (z = tile->m_originY; z < tile->m_originY + m_tileH; z++) {
+				for (x = tile->m_originX; x < tile->m_originX + m_tileW; x++) {
+					sTerrainPoint* source = &m_points[z * m_width + x];
+					*(int*) dest = *(int*) source;
+					*((int*) dest + 1) = *((int*) source + 1);
+					int n = 0;
+					do {
+						int layer = tile->m_layers[n];
+						if (layer == -1) {
+							break;
+						}
+
+						unsigned char* pixel = p_levels[layer] + z * m_width + x;
+						switch (n) {
+						case 0:
+							dest->m_bits.m_n0 = *pixel;
+							break;
+						case 1:
+							dest->m_bits.m_n1 = *pixel;
+							break;
+						case 2:
+							dest->m_bits.m_n2 = *pixel;
+							break;
+						case 3:
+							dest->m_bits.m_n3 = *pixel;
+						}
+
+						n++;
+					} while (n < 4);
+					dest++;
+				}
+			}
+
+			t++;
+			tile++;
+		} while (t < (unsigned int) m_tileCount);
+	}
+
+	char savePath[0x200];
+	strcpy(savePath, m_dir.m_name);
+	strcat(savePath, "\\terrain layers.tga");
+	alpha.FUN_004f5a10(savePath);
+	if (overflow > 0) {
+		FUN_004e7b50("Too many layers in a grid");
+	}
+
+	alpha.FUN_004f59c0();
+
+	sTerrainTile* firstTile = m_tiles;
+	unsigned int* order = (unsigned int*) cMemManager::GetInstance()->Alloc(m_tileCount * 4, "Texture ordering for terrain");
+	m_unk0x4a7c = order;
+	order[0] = (unsigned int) firstTile;
+	unsigned int o = 0;
+	if (m_tileCount != 0) {
+		int offset = 0;
+		do {
+			((int*) m_unk0x4a7c)[o] = offset + (int) m_tiles;
+			offset += 0x120;
+			o++;
+		} while (o < (unsigned int) m_tileCount);
+	}
+
+	if (m_tileCount - 1 != 0) {
+		unsigned int a = 1;
+		int* slot = (int*) m_unk0x4a7c + 1;
+		do {
+			int* table = (int*) m_unk0x4a7c;
+			char* previous = (char*) slot[-1];
+			unsigned int b = a;
+			if (b < (unsigned int) m_tileCount) {
+				int* scan = slot;
+				do {
+					char* current = (char*) *scan;
+					unsigned int k = 0;
+					char* pa = previous + 0x118;
+					do {
+						if (*pa != pa[current - previous]) {
+							break;
+						}
+
+						k++;
+						pa++;
+					} while (k < 4);
+					if (k == 4) {
+						break;
+					}
+
+					b++;
+					scan++;
+				} while (b < (unsigned int) m_tileCount);
+			}
+
+			if (b < (unsigned int) m_tileCount && b != a) {
+				int swap = table[b];
+				int other = *slot;
+				*slot = swap;
+				((int*) m_unk0x4a7c)[b] = other;
+			}
+
+			slot++;
+			a++;
+		} while (a - 1 < (unsigned int) m_tileCount - 1);
+	}
+
+	sTerrainTile* head = ((sTerrainTile**) m_unk0x4a7c)[0];
+	head->m_flags = head->m_flags & 0xfe;
+	unsigned int k = 0;
+	do {
+		if (head->m_layers[k] == -1) {
+			break;
+		}
+
+		k++;
+	} while (k < 4);
+	head->m_layerCount = (unsigned char) k;
+
+	unsigned int u = 1;
+	if (u < (unsigned int) m_tileCount) {
+		do {
+			sTerrainTile** table = (sTerrainTile**) m_unk0x4a7c;
+			sTerrainTile* previous = table[u - 1];
+			sTerrainTile* current = table[u];
+			k = 0;
+			do {
+				if (previous->m_layers[k] != current->m_layers[k]) {
+					break;
+				}
+
+				k++;
+			} while (k < 4);
+			current->m_flags = (current->m_flags & 0xfe) | (k == 4);
+			k = 0;
+			do {
+				if (current->m_layers[k] == -1) {
+					break;
+				}
+
+				k++;
+			} while (k < 4);
+			current->m_layerCount = (unsigned char) k;
+			u++;
+		} while (u < (unsigned int) m_tileCount);
+	}
 }
 
-// STUB: LEGORACERS2 0x4c9fa0
-void cTerrain2::FUN_004c9fa0(int p_a)
+// FUNCTION: LEGORACERS2 0x4c9fa0
+void cTerrain2::FUN_004c9fa0(cFile* p_file)
 {
+	int a;
+	int b;
+	int sx = m_tilesX / 16;
+	int sy = m_tilesY / 16;
+	sTerrainMeshSlot* slot = m_meshes;
+	for (a = 0; a < 16; a++) {
+		int x0 = sx * a;
+		for (b = 0; b < 16; b++) {
+			int y0 = b * sy;
+			slot->m_rect[0] = x0;
+			slot->m_rect[1] = y0;
+			slot->m_rect[2] = sx + x0;
+			slot->m_rect[3] = y0 + sy;
+			slot++;
+		}
+	}
+
+	int cols = ((m_width / 16) / 8) + 1;
+	int rows = ((m_height / 16) / 8) + 1;
+	int indexCount = (cols * 2 + 1) * (rows - 1) - 1;
+	cIndexBufferView* ib = g_renderer->VTable0x100(1, indexCount);
+	short* indices = (short*) cMemManager::GetInstance()->FUN_004a40d0(indexCount * 2, "Temp Mip4Accel PrimBuffer");
+
+	int rowPairs = rows >> 1;
+	int written = 0;
+	short* p = indices;
+	a = 0;
+	b = cols;
+	while (rowPairs > 0) {
+		if (cols > 0) {
+			written += cols * 2;
+			int n = cols;
+			do {
+				*p++ = (short) a;
+				a++;
+				*p++ = (short) b;
+				b++;
+				n--;
+			} while (n != 0);
+		}
+
+		*p = p[-1];
+		p++;
+		written++;
+		b = (b - 1) & 0xffff;
+		a = (cols + b) & 0xffff;
+		if (cols > 0) {
+			written += cols * 2;
+			int n = cols;
+			do {
+				*p++ = (short) b;
+				b--;
+				*p++ = (short) a;
+				a--;
+				n--;
+			} while (n != 0);
+		}
+
+		if (rowPairs == 1) {
+			*p = p[-1];
+			p++;
+			written++;
+		}
+
+		a = (a + 1) & 0xffff;
+		b = (cols + a) & 0xffff;
+		rowPairs--;
+	}
+
+	if (written != indexCount) {
+		FUN_004ab2a0("Wrong amount of indices allocated");
+	}
+
+	ib->VTable0x04(0, 0, 1);
+	short* dest = ib->m_unk0x14;
+	memcpy(dest, indices, indexCount * 2);
+	ib->m_unk0x14 += indexCount;
+	ib->VTable0x08(1, 1);
+	cMemManager::GetInstance()->Free(indices);
+
+	sMaterialParams params;
+	params.m_blend = 0;
+	params.m_diffuse.m_r = 0;
+	params.m_diffuse.m_g = 0;
+	params.m_diffuse.m_b = 0;
+	params.m_diffuse.m_a = 0;
+	params.m_ambient.m_r = 0x70;
+	params.m_ambient.m_g = 0x70;
+	params.m_ambient.m_b = 0x70;
+	params.m_ambient.m_a = 0x70;
+	params.m_specular.m_r = 0;
+	params.m_specular.m_g = 0;
+	params.m_specular.m_b = 0;
+	params.m_specular.m_a = 0;
+	params.m_emissive = 0.0f;
+	params.m_power = 0.0f;
+	params.m_opacity = 0.0f;
+	m_unk0x4a10 = g_renderer->FUN_004be050(&params, 0);
+
+	char name[0x80];
+	strcpy(name, "TerrainMipped.tga");
+	sFileName path;
+	m_dir.FUN_004a2480(&path, name);
+
+	char* data = 0;
+	char* cursor = 0;
+	if (p_file != 0) {
+		int size = rows * cols << 13;
+		data = (char*) cMemManager::GetInstance()->FUN_004a40d0(size, "Temporary file Mip4 data");
+		p_file->FUN_004a2290(data, size, 1);
+		cursor = data;
+	}
+
+	int vertexCount = rows * cols;
+	int quadCount = indexCount - 2;
+	slot = m_meshes;
+	int n = 0x100;
+	do {
+		sModelMesh* mesh = &slot->m_mesh;
+		mesh->m_unk0x02 = (short) vertexCount;
+		mesh->m_unk0x00 = (short) quadCount;
+		mesh->m_unk0x04 = (short) m_unk0x4a10;
+		mesh->m_unk0x0c = g_renderer->VTable0x44(0xb, (unsigned short) mesh->m_unk0x02, 1, 0);
+		mesh->m_unk0x10 = ib;
+		mesh->m_layers.m_mask = 0;
+		mesh->m_layers.m_count = 0;
+		mesh->m_layers.m_unk0x07 = 1;
+		sUnk0x08 layer;
+		layer.m_unk0x00 = 0;
+		layer.m_unk0x04.m_unk0x00 = (short) m_unk0x4a14;
+		layer.m_unk0x04.m_unk0x02 = 0;
+		layer.m_unk0x04.m_unk0x03 = 0;
+		mesh->m_layers.FUN_inline_Add(layer);
+
+		cVertexBufferView* vb = mesh->m_unk0x0c;
+		vb->VTable0x04(0, 0, 1, 0);
+		vb->VTable0x4c(0);
+		int ci;
+		for (ci = 0; ci < cols; ci++) {
+			int ri;
+			for (ri = 0; ri < rows; ri++) {
+				if (p_file == 0) {
+					int tx = slot->m_rect[0];
+					int tz = slot->m_rect[1];
+					int xi = ci;
+					int zi = ri;
+					sTerrainTile* tile;
+					int ok;
+					while (1) {
+						tile = FUN_004ca850(tx, tz);
+						int w = tile->m_mip[3].m_width;
+						ok = 1;
+						if (xi >= w) {
+							ok = 0;
+							tx++;
+							xi += 1 - w;
+						}
+
+						int h = tile->m_mip[3].m_height;
+						if (zi >= h) {
+							tz++;
+							zi += 1 - h;
+							continue;
+						}
+
+						if (ok == 0) {
+							continue;
+						}
+
+						break;
+					}
+
+					sTerrainPoint* point = tile->m_mip[3].m_data + tile->m_mip[3].m_width * zi + xi;
+					int x = tile->m_originX + xi * 8;
+					int z = tile->m_originY + zi * 8;
+					sVec3 pos;
+					FUN_004ca630(x, z, point->m_height, &pos);
+					vb->VTable0x78(&pos);
+					sVec3 normal;
+					normal.m_x = (float) point->m_unk0x02 * 127.0f;
+					normal.m_y = (float) point->m_unk0x03 * 127.0f;
+					normal.m_z = (float) point->m_unk0x04 * 127.0f;
+					normal.FUN_004a4c80();
+					vb->VTable0x80(&normal);
+					float uv[2];
+					uv[0] = (float) x / m_width;
+					uv[1] = (float) z / m_height;
+					vb->VTable0x90(0, uv);
+				} else {
+					sVec3 pos;
+					sVec3 normal;
+					float uv[2];
+					memcpy(&pos, cursor, 0xc);
+					cursor += 0xc;
+					memcpy(&normal, cursor, 0xc);
+					cursor += 0xc;
+					memcpy(uv, cursor, 8);
+					cursor += 8;
+					vb->VTable0x78(&pos);
+					vb->VTable0x80(&normal);
+					vb->VTable0x90(0, uv);
+				}
+
+				vb->VTable0x50();
+			}
+		}
+
+		vb->VTable0x08(1);
+		g_renderer->VTable0x48(mesh);
+		slot++;
+		n--;
+	} while (n != 0);
+
+	if (p_file != 0) {
+		cMemManager::GetInstance()->Free(data);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ca630
@@ -678,9 +1195,64 @@ sTerrainTile* cTerrain2::FUN_004ca850(int p_x, int p_y)
 	return &m_tiles[m_tilesY * p_x + p_y];
 }
 
-// STUB: LEGORACERS2 0x4ca880
+// FUNCTION: LEGORACERS2 0x4ca880
 void cTerrain2::FUN_004ca880(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int* p_width, int* p_height)
 {
+	sTerrainTile* tile = FUN_004ca850(p_x, p_y);
+	unsigned int level = p_level & ((p_level < 0) - 1);
+	sTerrainMip* mip = &tile->m_mip[level];
+	int originX = tile->m_originX - (m_width >> 1);
+	unsigned short* points = (unsigned short*) mip->m_data;
+	int originZ = tile->m_originY - (m_height >> 1);
+	*p_width = mip->m_width;
+	*p_height = mip->m_height;
+	p_out->m_cursor = p_out->m_data;
+	if (p_level == -1) {
+		float* v = (float*) (p_out->m_posOffset + (int) p_out->m_cursor);
+		v[0] = (float) originX * m_scaleX;
+		v[1] = (float) *(unsigned short*) mip->m_data * m_scaleY;
+		v[2] = (float) originZ * m_scaleZ;
+		p_out->m_cursor += p_out->m_stride;
+
+		v = (float*) (p_out->m_posOffset + (int) p_out->m_cursor);
+		v[0] = (float) (originX - 1 + *p_width) * m_scaleX;
+		v[1] = (float) *(unsigned short*) ((char*) mip->m_data - 8 + *p_width * 8) * m_scaleY;
+		v[2] = (float) originZ * m_scaleZ;
+		p_out->m_cursor += p_out->m_stride;
+
+		v = (float*) (p_out->m_posOffset + (int) p_out->m_cursor);
+		v[0] = (float) originX * m_scaleX;
+		v[1] = (float) *(unsigned short*) ((char*) mip->m_data + (*p_height - 1) * *p_width * 8) * m_scaleY;
+		v[2] = (float) (*p_height - 1 + originZ) * m_scaleZ;
+		p_out->m_cursor += p_out->m_stride;
+
+		v = (float*) (p_out->m_posOffset + (int) p_out->m_cursor);
+		v[0] = (float) (*p_width - 1 + originX) * m_scaleX;
+		v[1] = (float) *(unsigned short*) ((char*) mip->m_data - 8 + *p_height * *p_width * 8) * m_scaleY;
+		v[2] = (float) (*p_height - 1 + originZ) * m_scaleZ;
+		return;
+	}
+
+	int z = 0;
+	if (0 < *p_height) {
+		do {
+			int x = 0;
+			if (0 < *p_width) {
+				do {
+					unsigned short height = *points;
+					points += 4;
+					float* v = (float*) (p_out->m_posOffset + (int) p_out->m_cursor);
+					v[0] = (float) ((x << level) + originX) * m_scaleX;
+					v[1] = (float) height * m_scaleY;
+					v[2] = (float) ((z << level) + originZ) * m_scaleZ;
+					x++;
+					p_out->m_cursor += p_out->m_stride;
+				} while (x < *p_width);
+			}
+
+			z++;
+		} while (z < *p_height);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4cab90
@@ -1471,7 +2043,7 @@ void cTerrain2::FUN_004cbf30()
 	file.Write(&m_unk0x4ae8, 4);
 
 	int levelData[4] = {(int) m_unk0x4ae4, 0, 0, 0};
-	file.Write(m_unk0x4ae4, ((m_height / m_tileH) + 1) * ((m_width / m_tileW) + 1) * m_tileCount * 8);
+	file.Write(m_unk0x4ae4, ((m_height / m_tilesY) + 1) * ((m_width / m_tilesX) + 1) * m_tileCount * 8);
 
 	int i = 1;
 	if (i < m_unk0x4aec) {
@@ -1488,10 +2060,11 @@ void cTerrain2::FUN_004cbf30()
 
 	int edgeData[4] = {0, 0, 0, 0};
 	int offset = 0;
+	int k = 0;
 	int* edgeSlot = edgeData;
 	do {
-		i++;
-		if (m_unk0x1d4 <= i) {
+		k++;
+		if (m_unk0x1d4 <= k) {
 			break;
 		}
 
@@ -1564,9 +2137,117 @@ void cTerrain2::FUN_004cbf30()
 	}
 }
 
-// STUB: LEGORACERS2 0x4cc300
+// Loads TerrData.tdf (the file written by FUN_004cbf30) and builds the tiles and the meshes from it.
+// FUNCTION: LEGORACERS2 0x4cc300
 void cTerrain2::FUN_004cc300()
 {
+	int levelData[4] = {0, 0, 0, 0};
+	sFileName path;
+	m_dir.FUN_004a2480(&path, "TerrData.tdf");
+	cFile file(path.m_name, 0, 0);
+
+	int magic = 0;
+	file.FUN_004a2290(&magic, 4, 1);
+	file.FUN_004a2290(&m_unk0x134, 4, 1);
+	file.FUN_004a2290(&m_width, 4, 1);
+	file.FUN_004a2290(&m_height, 4, 1);
+	m_unk0x164 = (float) (m_width >> 1);
+	m_unk0x168 = (float) (m_height >> 1);
+	m_tileW = (m_width - 1) / m_tilesX + 1;
+	m_tileH = (m_height - 1) / m_tilesY + 1;
+	float ratio;
+	file.FUN_004a2290(&ratio, 4, 1);
+	*(sVec3*) &m_unk0x150 = *(sVec3*) &m_scaleX;
+	ratio = ratio * m_scaleY;
+	m_scaleY = ratio;
+	m_unk0x148 = 1.0f / ratio;
+	file.FUN_004a2290(&m_unk0x4aec, 4, 1);
+	file.FUN_004a2290(&m_unk0x1d4, 4, 1);
+	file.FUN_004a2290(&m_unk0x4ae8, 4, 1);
+
+	int tilesSize = m_tileCount * 0x120;
+	m_tiles = new sTerrainTile[m_tileCount];
+
+	int mip0Size = ((m_height / m_tilesY) + 1) * ((m_width / m_tilesX) + 1) * m_tileCount * 8;
+	m_unk0x4ae4 = cMemManager::GetInstance()->Alloc(mip0Size, "Mip0 sHMapPoint Data - loaded");
+	m_unk0x4a7c = cMemManager::GetInstance()->Alloc(m_tileCount * 4, "Texture ordering for terrain - loaded");
+
+	int w = m_width / m_tilesX + 1;
+	int h = m_height / m_tilesY + 1;
+	int k = 1;
+	if (k < m_unk0x4aec) {
+		int* slot = &levelData[1];
+		do {
+			w = (w - 1) / 2 + 1;
+			h = (h - 1) / 2 + 1;
+			*slot = (int) cMemManager::GetInstance()->Alloc(m_tileCount * h * w * 8, "MipX sHMapPoint Data - loaded");
+			k++;
+			slot++;
+		} while (k < m_unk0x4aec);
+	}
+
+	levelData[0] = (int) m_unk0x4ae4;
+	file.FUN_004a2290(m_unk0x4ae4, mip0Size, 1);
+
+	k = 1;
+	w = m_width / m_tilesX + 1;
+	h = m_height / m_tilesY + 1;
+	if (k < m_unk0x4aec) {
+		int* slot = &levelData[1];
+		do {
+			w = (w - 1) / 2 + 1;
+			h = (h - 1) / 2 + 1;
+			file.FUN_004a2290((void*) *slot, m_tileCount * h * w * 8, 1);
+			k++;
+			slot++;
+		} while (k < m_unk0x4aec);
+	}
+
+	w = m_width / m_tilesX;
+	int edgeData[4] = {0, 0, 0, 0};
+	h = m_height / m_tilesY;
+	w++;
+	h++;
+	int* edgeSlot = edgeData;
+	k = 0;
+	do {
+		k++;
+		if (m_unk0x1d4 <= k) {
+			break;
+		}
+
+		int size = (w + h) * m_tileCount * 4;
+		void* edges = cMemManager::GetInstance()->Alloc(size, "Terrain Edge Mip Data - loaded");
+		*edgeSlot = (int) edges;
+		file.FUN_004a2290(edges, size, 1);
+		w = (w - 1) / 2 + 1;
+		h = (h - 1) / 2 + 1;
+		edgeSlot++;
+	} while (k < 4);
+
+	file.FUN_004a2290(m_tiles, tilesSize, 1);
+
+	int j;
+	for (j = 0; j < m_unk0x1d4; j++) {
+		int data = levelData[j];
+		int edges = edgeData[j];
+		sTerrainMip* mip = &m_tiles->m_mip[j];
+		int t;
+		for (t = 0; t < m_tileCount; t++) {
+			*(int*) &mip->m_data += data;
+			*(int*) &mip->m_edges += edges;
+			mip = (sTerrainMip*) ((char*) mip + 0x120);
+		}
+	}
+
+	file.FUN_004a2290(m_unk0x4a7c, m_tileCount * 4, 1);
+	int base = (int) m_tiles;
+	int* table = (int*) m_unk0x4a7c;
+	for (j = 0; j < m_tileCount; j++) {
+		table[j] = table[j] + base;
+	}
+
+	FUN_004c9fa0(&file);
 }
 
 // FUNCTION: LEGORACERS2 0x4cc7b0
