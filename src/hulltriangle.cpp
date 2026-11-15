@@ -619,10 +619,10 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 	float h1 = b[13];
 	float h2 = b[14];
 
-	p_out[0].m_radius = h1 * FUN_inline_AbsBits(nz * b[8] + nx * A1[0] + ny * b[7]) +
-						h2 * FUN_inline_AbsBits(nz * b[11] + nx * b[9] + ny * b[10]) +
-						h0 * FUN_inline_AbsBits(ny * b[4] + nx * A0[0] + nz * b[5]);
-	float dist = m_d - (nz * b[2] + ny * b[1] + nx * b[0]);
+	p_out[0].m_radius = h1 * FUN_inline_AbsBits(nz * b[8] + (ny * b[7] + nx * A1[0])) +
+						h2 * FUN_inline_AbsBits(nz * b[11] + (ny * b[10] + nx * b[9])) +
+						h0 * FUN_inline_AbsBits(ny * b[4] + (nz * b[5] + nx * A0[0]));
+	float dist = m_d - (nz * b[2] + (nx * b[0] + ny * b[1]));
 	p_out[0].m_min = dist;
 	if (FUN_inline_AbsBits(dist) > p_out[0].m_radius) {
 		return 0;
@@ -648,7 +648,7 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 	base.m_y -= b[1];
 	base.m_z -= b[2];
 
-	float e01a0 = e01.m_z * b[5] + e01.m_y * b[4] + e01.m_x * A0[0];
+	float e01a0 = e01.m_z * b[5] + (e01.m_x * A0[0] + e01.m_y * b[4]);
 	float e02a0 = e02.m_z * b[5] + e02.m_y * b[4] + e02.m_x * A0[0];
 
 	// Axis 1: the box's first axis.
