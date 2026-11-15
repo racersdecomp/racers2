@@ -4,6 +4,7 @@
 #include "maths.h"
 
 #include <string.h>
+#include "mobilebody.h"
 #include "terrain2.h"
 #include "terrain.h"
 #include "aicommon.h"
@@ -33,6 +34,18 @@ static const float k_unk0x531808 = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x531800
 static const float k_unk0x531800 = 0.2f;
+
+// GLOBAL: LEGORACERS2 0x5317f8
+static const float k_unk0x5317f8 = 8.0f;
+
+// GLOBAL: LEGORACERS2 0x5317fc
+static const float k_unk0x5317fc = 20.0f;
+
+// GLOBAL: LEGORACERS2 0x531890
+static const float k_unk0x531890 = 0.029297162f;
+
+// GLOBAL: LEGORACERS2 0x531894
+static const float k_unk0x531894 = 20.0f;
 
 // GLOBAL: LEGORACERS2 0x56eb58
 static float g_unk0x56eb58 = 1.0f / k_unk0x542c54;
@@ -386,8 +399,148 @@ void cUnk0x53180c::FUN_00447c80(float p_a)
 	}
 }
 
-// STUB: LEGORACERS2 0x447e50
-void cUnk0x53180c::VTable0x80(int p_a, float p_b, int* p_c) {}
+// The sound object at +0x1f0 (only slot 0x40 is used here; the name is a guess).
+class cAIEngineSound {
+public:
+	virtual void VTable0x00();
+	virtual void VTable0x04();
+	virtual void VTable0x08();
+	virtual void VTable0x0c();
+	virtual void VTable0x10();
+	virtual void VTable0x14();
+	virtual void VTable0x18();
+	virtual void VTable0x1c();
+	virtual void VTable0x20();
+	virtual void VTable0x24();
+	virtual void VTable0x28();
+	virtual void VTable0x2c();
+	virtual void VTable0x30();
+	virtual void VTable0x34();
+	virtual void VTable0x38();
+	virtual void VTable0x3c();
+	virtual void VTable0x40(float p_a, float p_b, float p_c);
+};
+
+// Applies an impulse to the car (p_a is the kind of event; p_c is its data: for kind 1 the first int
+// is a mode, the floats from +4 are a scale and a direction). The momentum is velocity * mass.
+// FUNCTION: LEGORACERS2 0x447e50
+void cUnk0x53180c::VTable0x80(int p_a, float p_b, int* p_c)
+{
+	if (m_unk0x19c <= 0.0f) {
+		switch (p_a) {
+		case 1: {
+			cUnk0x1f8Obj* car = m_unk0x1f8;
+			if (m_unk0x1e8 == car) {
+				cMobileBody* body = (cMobileBody*) ((char*) car + 0x58);
+				float* data = (float*) p_c;
+				if (p_c[0] == 1) {
+					float x = FUN_inline_At<float>(car, 0x118) * 0.5f;
+					float y = FUN_inline_At<float>(car, 0x11c) * 0.5f + k_unk0x531894;
+					float z = FUN_inline_At<float>(car, 0x120) * 0.5f;
+					body->m_unk0xa8.m_x = x;
+					body->m_unk0xa8.m_y = y;
+					body->m_unk0xa8.m_z = z;
+					float mass = body->m_unk0x120;
+					body->m_unk0xa8.m_x = mass * body->m_unk0xa8.m_x;
+					body->m_unk0xa8.m_y = mass * body->m_unk0xa8.m_y;
+					body->m_unk0xa8.m_z = mass * body->m_unk0xa8.m_z;
+					body->FUN_004a64c0();
+					m_unk0x19c = m_unk0x19c + 2.0f;
+					m_unk0xd8 |= 2;
+					return;
+				}
+				float scale = data[1];
+				float x = FUN_inline_At<float>(car, 0x118) + data[2] * scale;
+				float y = FUN_inline_At<float>(car, 0x11c) + data[3] * scale;
+				float z = FUN_inline_At<float>(car, 0x120) + scale * data[4];
+				body->m_unk0xa8.m_x = x;
+				body->m_unk0xa8.m_y = y;
+				body->m_unk0xa8.m_z = z;
+				float mass = body->m_unk0x120;
+				body->m_unk0xa8.m_x = mass * body->m_unk0xa8.m_x;
+				body->m_unk0xa8.m_y = mass * body->m_unk0xa8.m_y;
+				body->m_unk0xa8.m_z = mass * body->m_unk0xa8.m_z;
+				body->FUN_004a64c0();
+				return;
+			}
+			break;
+		}
+		default:
+			if (m_unk0x1e8 == m_unk0x1f8) {
+				m_unk0x1f8->FUN_inline_Car()->FUN_004447f0(1.0f);
+			}
+			break;
+		case 3:
+		case 4:
+		case 6:
+			if (m_unk0x1f0) {
+				((cAIEngineSound*) m_unk0x1f0)->VTable0x40(80.0f, 1.0f, 1.0f);
+			}
+			if (m_unk0x1e8 == m_unk0x1f8) {
+				cUnk0x1f8Obj* car = m_unk0x1f8;
+				p_b = p_b * k_unk0x531890;
+				sVec3 vel = FUN_inline_At<sVec3>(car, 0x118);
+				car->FUN_inline_Car()->FUN_004447f0(p_b);
+				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->FUN_0044afb0(0.0f);
+				vel.m_x = vel.m_x * 0.5f;
+				cMobileBody* body = (cMobileBody*) ((char*) m_unk0x1f8 + 0x58);
+				vel.m_y = (p_b + p_b) + vel.m_y;
+				vel.m_z = vel.m_z * 0.5f;
+				m_unk0x19c = m_unk0x19c + 2.0f;
+				body->m_unk0xa8 = vel;
+				float mass = body->m_unk0x120;
+				body->m_unk0xa8.m_x = mass * body->m_unk0xa8.m_x;
+				body->m_unk0xa8.m_y = mass * body->m_unk0xa8.m_y;
+				body->m_unk0xa8.m_z = mass * body->m_unk0xa8.m_z;
+				body->FUN_004a64c0();
+				return;
+			}
+			break;
+		case 5:
+			if (m_unk0x1e8 == m_unk0x1f8) {
+				cUnk0x1f8Obj* car = m_unk0x1f8;
+				sVec3 vel = FUN_inline_At<sVec3>(car, 0x118);
+				car->FUN_inline_Car()->FUN_004447f0(k_unk0x5317f8);
+				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->FUN_0044afb0(0.0f);
+				vel.m_x = vel.m_x * 0.5f;
+				cMobileBody* body = (cMobileBody*) ((char*) m_unk0x1f8 + 0x58);
+				vel.m_z = vel.m_z * 0.5f;
+				vel.m_y = vel.m_y + k_unk0x5317fc;
+				body->m_unk0xa8 = vel;
+				float mass = body->m_unk0x120;
+				body->m_unk0xa8.m_x = mass * body->m_unk0xa8.m_x;
+				body->m_unk0xa8.m_y = mass * body->m_unk0xa8.m_y;
+				body->m_unk0xa8.m_z = mass * body->m_unk0xa8.m_z;
+				body->FUN_004a64c0();
+				m_unk0x19c = m_unk0x19c + 2.0f;
+				m_unk0xd8 |= 2;
+				return;
+			}
+			break;
+		case 9:
+			if (m_unk0x1e8 == m_unk0x1f8) {
+				cUnk0x1f8Obj* car = m_unk0x1f8;
+				p_b = p_b * k_unk0x531890;
+				sVec3 vel = FUN_inline_At<sVec3>(car, 0x118);
+				car->FUN_inline_Car()->FUN_004447f0(p_b * 0.1f);
+				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->FUN_0044afb0(0.0f);
+				vel.m_x = vel.m_x * 0.5f;
+				cMobileBody* body = (cMobileBody*) ((char*) m_unk0x1f8 + 0x58);
+				vel.m_y = (p_b + p_b) + vel.m_y;
+				vel.m_z = vel.m_z * 0.5f;
+				m_unk0x19c = m_unk0x19c + 2.0f;
+				body->m_unk0xa8 = vel;
+				float mass = body->m_unk0x120;
+				body->m_unk0xa8.m_x = mass * body->m_unk0xa8.m_x;
+				body->m_unk0xa8.m_y = mass * body->m_unk0xa8.m_y;
+				body->m_unk0xa8.m_z = mass * body->m_unk0xa8.m_z;
+				body->FUN_004a64c0();
+				return;
+			}
+			break;
+		}
+	}
+}
 
 // FUNCTION: LEGORACERS2 0x448330
 void cUnk0x53180c::FUN_00448330()
