@@ -263,7 +263,7 @@ class Model:
         self.shared = find_shared(self.root)
         self.orig = Image(tgt.original_path)
         self.ours = Image(tgt.recompiled_path)
-        if max(va + len(b) for va, b in self.ours.chunks) > self.orig.data_lo:
+        if any(va < self.orig.data_hi and va + len(b) > self.orig.data_lo for va, b in self.ours.chunks):
             raise SystemExit("our image overlaps the original's data sections; the shared address space "
                              "layout used by this tool does not work for this build")
         cmp = Compare.from_target(tgt)
