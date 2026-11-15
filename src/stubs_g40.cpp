@@ -5,41 +5,41 @@
 // GLOBAL: LEGORACERS2 0x554488
 cUnk0x554488* g_unk0x554488;
 
-// Placeholder for 0x434b20
+// STUB: LEGORACERS2 0x434b20
 void cUnk0x554488::FUN_00434b20(void* p_owner)
 {
 }
 
 
-// Placeholder for 0x42dd40
+// STUB: LEGORACERS2 0x42dd40
 sVec2* sHudLayout::FUN_0042dd40(int p_index)
 {
 	return (sVec2*) this + p_index;
 }
 
-// Placeholder for 0x410cb0
+// STUB: LEGORACERS2 0x410cb0
 int sHudPair::FUN_00410cb0()
 {
 	return 0;
 }
 
-// Placeholder for 0x4c1650
+// STUB: LEGORACERS2 0x4c1650
 sHudTimeText::sHudTimeText(float p_time, int p_separator)
 {
 }
 
-// Placeholder for 0x4c16a0
+// STUB: LEGORACERS2 0x4c16a0
 void sHudTimeText::FUN_004c16a0(float p_time)
 {
 }
 
-// Placeholder for 0x40afc0
+// STUB: LEGORACERS2 0x40afc0
 sHudRecord* sHudRecordTable::FUN_0040afc0(int p_a, int p_b)
 {
 	return 0;
 }
 
-// Placeholder for 0x406980
+// STUB: LEGORACERS2 0x406980
 int sUnk0x554478::FUN_00406980(cObject* p_car)
 {
 	return 0;
@@ -66,17 +66,17 @@ sUnk0x554474* g_unk0x554474;
 // GLOBAL: LEGORACERS2 0x554450
 int g_unk0x554450;
 
-// Placeholder for 0x42d9c0
+// STUB: LEGORACERS2 0x42d9c0
 void sHudLayout::FUN_0042d9c0()
 {
 }
 
-// Placeholder for 0x4342a0
+// STUB: LEGORACERS2 0x4342a0
 void cUnk0x554488::FUN_004342a0(void* p_owner)
 {
 }
 
-// Placeholder for 0x42d270
+// STUB: LEGORACERS2 0x42d270
 void cHudManager::FUN_0042d270()
 {
 }
@@ -84,13 +84,13 @@ void cHudManager::FUN_0042d270()
 // GLOBAL: LEGORACERS2 0x5544c4
 sHudFonts* g_unk0x5544c4;
 
-// Placeholder for 0x410e70
+// STUB: LEGORACERS2 0x410e70
 int sHudCount::FUN_00410e70(int p_index)
 {
 	return 0;
 }
 
-// Placeholder for 0x410f50
+// STUB: LEGORACERS2 0x410f50
 int sHudCount::FUN_00410f50(int p_index)
 {
 	return 0;
