@@ -11,7 +11,7 @@
 // TEXTURETRANSFORMFLAGS ...) for type 1.
 // SIZE 0x10
 struct sRenderState {
-	sRenderState() : m_type(7) {}                       // inline in sRenderStateNode's constructor 0x4abea0 (cDisplay ctor)
+	sRenderState() : m_type(7) {} // the state of a fresh list node (0x4abea0)
 	sRenderState(int p_state, int p_value);              // 0x4e4e60: render state
 	sRenderState(int p_state, int p_value, int p_stage); // 0x4e4e80: texture stage state
 	~sRenderState() {} // see renderstate.cpp: the static arrays of 0x4e2850 / 0x4e4fd0 register atexit destructors
@@ -24,6 +24,8 @@ struct sRenderState {
 
 // SIZE 0x14
 struct sRenderStateNode {
+	sRenderStateNode(); // 0x4abea0: default state, constructed by the material list
+
 	sRenderState m_state;     // 0x00
 	sRenderStateNode* m_next; // 0x10
 };
@@ -47,6 +49,8 @@ struct sRenderPass {
 
 // SIZE 0xc4
 struct sMaterial {
+	sMaterial(); // 0x4abeb0: called by the display constructor
+
 	sRenderPass m_passes[4]; // 0x00
 	int m_numPasses;         // 0xc0
 };
@@ -104,6 +108,13 @@ struct sMaterialSlot {
 // SIZE 0x35dc
 class cMaterialList {
 public:
+	// The material and node constructors run first (0x4abeb0, 0x4abea0), then this body.
+	cMaterialList()
+	{
+		m_numMaterials = 0;
+		m_numNodes = 0;
+	}
+
 	void FUN_004e1960();           // initialises the index table and the capability tables
 	unsigned int FUN_004e1c30(unsigned int p_mask); // drops the best supported tier from the mask
 	int FUN_004e1c80(int p_type);  // is the texture operation supported by the current adapter

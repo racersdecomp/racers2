@@ -875,59 +875,6 @@ void cModel::FUN_004a8140(const char*, cFile*, int, int)
 {
 }
 
-// autostub: ?ResetTextureStages@cDisplay@@QAEXXZ
-// STUB: LEGORACERS2 0x4ae010
-void cDisplay::ResetTextureStages()
-{
-}
-
-// autostub: ?FUN_004ae480@cDisplay@@QAEXPAH@Z
-// STUB: LEGORACERS2 0x4ae480
-void cDisplay::FUN_004ae480(int*)
-{
-}
-
-// autostub: ?FUN_004ae660@cTextureEntrySub@@QAEXH@Z
-// STUB: LEGORACERS2 0x4ae660
-void cTextureEntrySub::FUN_004ae660(int)
-{
-}
-
-// autostub: ?FUN_004aeac0@cDisplay@@QAEHHPAUIDirect3DSurface8@@PAU_D3DLOCKED_RECT@@@Z
-// STUB: LEGORACERS2 0x4aeac0
-int cDisplay::FUN_004aeac0(int, IDirect3DSurface8*, _D3DLOCKED_RECT*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004aeaf0@cDisplay@@QAEHPAUIDirect3DSurface8@@@Z
-// STUB: LEGORACERS2 0x4aeaf0
-int cDisplay::FUN_004aeaf0(IDirect3DSurface8*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004aeb10@cDisplay@@QAEHPAU_D3DSURFACE_DESC@@PAUIDirect3DSurface8@@@Z
-// STUB: LEGORACERS2 0x4aeb10
-int cDisplay::FUN_004aeb10(_D3DSURFACE_DESC*, IDirect3DSurface8*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004aebb0@cDisplay@@QAEXXZ
-// cDisplay::FUN_004aebb0: not referenced by our code, but names a call target in the original
-// STUB: LEGORACERS2 0x4aebb0
-void cDisplay::FUN_004aebb0()
-{
-}
-
-// autostub: ?FUN_004aec70@cDisplay@@QAEHXZ
-// STUB: LEGORACERS2 0x4aec70
-int cDisplay::FUN_004aec70()
-{
-	return 0;
-}
-
 // autostub: ?FUN_004aed00@@YAHPAUIDirectInputDevice8A@@JPBD@Z
 // STUB: LEGORACERS2 0x4aed00
 int FUN_004aed00(IDirectInputDevice8A*, long, const char*)
@@ -1226,20 +1173,9 @@ void cDisplay::VTable0x018()
 {
 }
 
-// autostub: ?VTable0x01c@cDisplay@@UAEXH@Z
-void cDisplay::VTable0x01c(int)
-{
-}
-
 // autostub: ?VTable0x03c@cDisplay@@UAEXPBUsVec3@@MHPBH@Z
 void cDisplay::VTable0x03c(const sVec3*, float, int, const int*)
 {
-}
-
-// autostub: ?VTable0x040@cDisplay@@UAEPAXXZ
-void* cDisplay::VTable0x040()
-{
-	return 0;
 }
 
 // autostub: ?VTable0x050@cDisplay@@UAEXXZ
@@ -1254,11 +1190,6 @@ void cDisplay::VTable0x054()
 
 // autostub: ?VTable0x058@cDisplay@@UAEXXZ
 void cDisplay::VTable0x058()
-{
-}
-
-// autostub: ?VTable0x068@cDisplay@@UAEXXZ
-void cDisplay::VTable0x068()
 {
 }
 
@@ -1282,46 +1213,8 @@ void cDisplay::VTable0x078()
 {
 }
 
-// autostub: ?VTable0x080@cDisplay@@UAEXPAUsVertexBufferInfo@@@Z
-void cDisplay::VTable0x080(sVertexBufferInfo*)
-{
-}
-
-// autostub: ?VTable0x0ac@cDisplay@@UAEHHHH@Z
-int cDisplay::VTable0x0ac(int, int, int)
-{
-	return 0;
-}
-
-// autostub: ?VTable0x0b0@cDisplay@@UAEHHHHH@Z
-int cDisplay::VTable0x0b0(int, int, int, int)
-{
-	return 0;
-}
-
-// autostub: ?VTable0x0b4@cDisplay@@UAEXHUsRect@@@Z
-void cDisplay::VTable0x0b4(int, sRect)
-{
-}
-
-// autostub: ?VTable0x0b8@cDisplay@@UAEXH@Z
-void cDisplay::VTable0x0b8(int)
-{
-}
-
-// autostub: ?VTable0x0bc@cDisplay@@UAEXH@Z
-void cDisplay::VTable0x0bc(int)
-{
-}
-
-// autostub: ?VTable0x0e8@cDisplay@@UAEHXZ
-int cDisplay::VTable0x0e8()
-{
-	return 0;
-}
-
-// autostub: ?VTable0x110@cDisplay@@UAEXXZ
-void cDisplay::VTable0x110()
+// autostub: ?VTable0x080@cDisplay@@UAEXPAUsModelMesh@@@Z
+void cDisplay::VTable0x080(sModelMesh*)
 {
 }
 
@@ -1339,21 +1232,6 @@ void cDisplay::VTable0x160()
 int cDisplay::VTable0x164(int, int, int)
 {
 	return 0;
-}
-
-// autostub: ?VTable0x190@cDisplay@@UAEXXZ
-void cDisplay::VTable0x190()
-{
-}
-
-// autostub: ?VTable0x194@cDisplay@@UAEXXZ
-void cDisplay::VTable0x194()
-{
-}
-
-// autostub: ??0cDisplay@@QAE@XZ
-cDisplay::cDisplay()
-{
 }
 
 // autostub: ?FUN_0045f610@cGameManager@@QAEXXZ - 0x45f610 is annotated at src/materialfx.cpp:598
@@ -1523,12 +1401,6 @@ void cTexture::VTable0x14()
 {
 }
 
-// autostub: ?VTable0x18@cTexture@@UAEHXZ
-int cTexture::VTable0x18()
-{
-	return 0;
-}
-
 // autostub: ?VTable0x1c@cTexture@@UAEXXZ
 void cTexture::VTable0x1c()
 {
@@ -1550,158 +1422,10 @@ cUnk0x67a090::~cUnk0x67a090()
 {
 }
 
-// autostub: ?VTable0x20@cVertexBuffer@@UAEXXZ
-void cVertexBuffer::VTable0x20()
-{
-}
-
-// autostub: ?VTable0x24@cVertexBuffer@@UAEXXZ
-void cVertexBuffer::VTable0x24()
-{
-}
-
-// autostub: ?VTable0x28@cVertexBuffer@@UAEHXZ
-int cVertexBuffer::VTable0x28()
+// autostub: ?VTable0x44@cVertexBuffer@@UAEHXZ
+int cVertexBuffer::VTable0x44()
 {
 	return 0;
-}
-
-// autostub: ?VTable0x2c@cVertexBuffer@@UAEHXZ
-int cVertexBuffer::VTable0x2c()
-{
-	return 0;
-}
-
-// autostub: ?VTable0x30@cVertexBuffer@@UAEHXZ
-int cVertexBuffer::VTable0x30()
-{
-	return 0;
-}
-
-// autostub: ?VTable0x34@cVertexBuffer@@UAEHXZ
-int cVertexBuffer::VTable0x34()
-{
-	return 0;
-}
-
-// autostub: ?VTable0x38@cVertexBuffer@@UAEPAXH@Z
-void* cVertexBuffer::VTable0x38(int)
-{
-	return 0;
-}
-
-// autostub: ?VTable0x3c@cVertexBuffer@@UAEXXZ
-void cVertexBuffer::VTable0x3c()
-{
-}
-
-// autostub: ?VTable0x40@cVertexBuffer@@UAEXXZ
-void cVertexBuffer::VTable0x40()
-{
-}
-
-// autostub: ?VTable0x44@cVertexBuffer@@UAEXXZ
-void cVertexBuffer::VTable0x44()
-{
-}
-
-// autostub: ?VTable0x48@cVertexBuffer@@UAEXXZ
-void cVertexBuffer::VTable0x48()
-{
-}
-
-// autostub: ?VTable0x4c@cVertexBuffer@@UAEXH@Z
-void cVertexBuffer::VTable0x4c(int)
-{
-}
-
-// autostub: ?VTable0x50@cVertexBuffer@@UAEXXZ
-void cVertexBuffer::VTable0x50()
-{
-}
-
-// autostub: ?VTable0x54@cVertexBuffer@@UAEXXZ
-void cVertexBuffer::VTable0x54()
-{
-}
-
-// autostub: ?VTable0x58@cVertexBuffer@@UAEPAXXZ
-void* cVertexBuffer::VTable0x58()
-{
-	return 0;
-}
-
-// autostub: ?VTable0x5c@cVertexBuffer@@UAEXXZ
-void cVertexBuffer::VTable0x5c()
-{
-}
-
-// autostub: ?VTable0x60@cVertexBuffer@@UAEPAXXZ
-void* cVertexBuffer::VTable0x60()
-{
-	return 0;
-}
-
-// autostub: ?VTable0x64@cVertexBuffer@@UAEXXZ
-void cVertexBuffer::VTable0x64()
-{
-}
-
-// autostub: ?VTable0x68@cVertexBuffer@@UAEPAXXZ
-void* cVertexBuffer::VTable0x68()
-{
-	return 0;
-}
-
-// autostub: ?VTable0x6c@cVertexBuffer@@UAEXXZ
-void cVertexBuffer::VTable0x6c()
-{
-}
-
-// autostub: ?VTable0x70@cVertexBuffer@@UAEPAXH@Z
-void* cVertexBuffer::VTable0x70(int)
-{
-	return 0;
-}
-
-// autostub: ?VTable0x74@cVertexBuffer@@UAEXXZ
-void cVertexBuffer::VTable0x74()
-{
-}
-
-// autostub: ?VTable0x78@cVertexBuffer@@UAEXPAX@Z
-void cVertexBuffer::VTable0x78(void*)
-{
-}
-
-// autostub: ?VTable0x7c@cVertexBuffer@@UAEXXZ
-void cVertexBuffer::VTable0x7c()
-{
-}
-
-// autostub: ?VTable0x80@cVertexBuffer@@UAEXPAX@Z
-void cVertexBuffer::VTable0x80(void*)
-{
-}
-
-// autostub: ?VTable0x84@cVertexBuffer@@UAEXXZ
-void cVertexBuffer::VTable0x84()
-{
-}
-
-// autostub: ?VTable0x88@cVertexBuffer@@UAEXPAX@Z
-void cVertexBuffer::VTable0x88(void*)
-{
-}
-
-// autostub: ?VTable0x8c@cVertexBuffer@@UAEXXZ
-void cVertexBuffer::VTable0x8c()
-{
-}
-
-// autostub: ?VTable0x90@cVertexBuffer@@UAEXHPAX@Z
-void cVertexBuffer::VTable0x90(int, void*)
-{
 }
 
 // autostub: ?FUN_00479030@sCineSlot@@QAEXXZ - not annotated (tools/stub_addresses.txt)
@@ -1722,36 +1446,9 @@ sCorkVertex::sCorkVertex()
 {
 }
 
-// autostub: ?VTable0x00@sD3DIndexBuffer@@UAEXXZ
-void sD3DIndexBuffer::VTable0x00()
-{
-}
-
-// autostub: ?VTable0x04@sD3DIndexBuffer@@UAEHHHH@Z
-int sD3DIndexBuffer::VTable0x04(int, int, int)
-{
-	return 0;
-}
-
-// autostub: ?VTable0x08@sD3DIndexBuffer@@UAEXHH@Z
-void sD3DIndexBuffer::VTable0x08(int, int)
-{
-}
-
-// autostub: ?VTable0x0c@sD3DIndexBuffer@@UAEXXZ
-void sD3DIndexBuffer::VTable0x0c()
-{
-}
-
 // autostub: ?VTable0x14@sD3DIndexBuffer@@UAEXXZ
 void sD3DIndexBuffer::VTable0x14()
 {
-}
-
-// autostub: ?VTable0x18@sD3DIndexBuffer@@UAEPAXXZ
-void* sD3DIndexBuffer::VTable0x18()
-{
-	return 0;
 }
 
 // autostub: ??0sIceVecPair@@QAE@XZ

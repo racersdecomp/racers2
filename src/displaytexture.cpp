@@ -168,14 +168,14 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 	// Converts one mip level of a 32-bit (RGBA or BGRA byte order) or 8-bit palettised source
 	// image into the locked surface, in the 16- or 32-bit format described by p_entry.
 	cTextureEntrySub* f = &p_entry->m_sub;
-	unsigned int rShift = f->m_rShift;
-	unsigned int gShift = f->m_gShift;
-	unsigned int bShift = f->m_bShift;
-	unsigned int aShift = f->m_aShift;
-	unsigned int rPos = f->m_rPos;
-	unsigned int gPos = f->m_gPos;
-	unsigned int bPos = f->m_bPos;
-	unsigned int aPos = f->m_aPos;
+	unsigned int rShift = f->m_rBits;
+	unsigned int gShift = f->m_gBits;
+	unsigned int bShift = f->m_bBits;
+	unsigned int aShift = f->m_aBits;
+	unsigned int rPos = f->m_rShift;
+	unsigned int gPos = f->m_gShift;
+	unsigned int bPos = f->m_bShift;
+	unsigned int aPos = f->m_aShift;
 	int bytes = f->m_bytes;
 	int rows = p_source->m_height >> p_level;
 	int width = p_source->m_width >> p_level;
@@ -945,8 +945,8 @@ search:
 			}
 			for (i = 0; i < m_numEntries; i++) {
 				cTextureEntrySub* f = &m_entries[i].m_sub;
-				unsigned int a = f->m_aMask >> f->m_aPos;
-				if (a != 0 && a > bestAlpha && f->m_bits <= b && a <= f->m_gMask >> f->m_gPos) {
+				unsigned int a = f->m_aMask >> f->m_aShift;
+				if (a != 0 && a > bestAlpha && f->m_bpp <= b && a <= f->m_gMask >> f->m_gShift) {
 					bestAlpha = a;
 					index = i;
 				}
@@ -959,10 +959,10 @@ search:
 	for (; bits <= 0x20 && best == 0; bits += 8) {
 		for (i = 0; i < m_numEntries; i++) {
 			cTextureEntrySub* f = &m_entries[i].m_sub;
-			if (f->m_bits <= bits && (f->m_gMask >> f->m_gPos) > (unsigned int) best && f->m_aMask != 0
-				&& ((unsigned int) MaskToBits(f->m_gMask >> f->m_gPos) >= 8 || (f->m_aMask >> f->m_aPos) < 0x20)) {
+			if (f->m_bpp <= bits && (f->m_gMask >> f->m_gShift) > (unsigned int) best && f->m_aMask != 0
+				&& ((unsigned int) MaskToBits(f->m_gMask >> f->m_gShift) >= 8 || (f->m_aMask >> f->m_aShift) < 0x20)) {
 				index = i;
-				best = f->m_gMask >> f->m_gPos;
+				best = f->m_gMask >> f->m_gShift;
 			}
 		}
 	}
