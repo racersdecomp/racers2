@@ -4,6 +4,8 @@
 #include <d3d8.h>
 
 #include "d3dbuffer.h"
+struct sMatrix33;
+struct sVec3;
 
 // Direct3D 8 display / renderer. One instance lives at 0x58b140 (constructed by the static
 // initialiser 0x4ab450 -> 0x4ab9e0, destroyed by 0x4ab470). The constructor first sets the
@@ -42,6 +44,134 @@ struct sAdapterInfo {
 	char m_driver[0x200];      // 0x004 D3DADAPTER_IDENTIFIER8::Driver
 	char m_description[0x200]; // 0x204 D3DADAPTER_IDENTIFIER8::Description
 	D3DCAPS8 m_caps;           // 0x404
+};
+
+// Three colour bytes passed by value (one stack slot).
+struct sColour3 {
+	unsigned char m_r;
+	unsigned char m_g;
+	unsigned char m_b;
+};
+
+// Four colour bytes passed by value (one stack slot).
+struct sColour4 {
+	unsigned char m_r;
+	unsigned char m_g;
+	unsigned char m_b;
+	unsigned char m_a;
+};
+
+// Vertex batch item handed to cDisplay::VTable0x14c / 0x148 (a sprite).
+struct sRenderItem {
+	char m_unk0x00[0x20];
+	int m_unk0x20;
+	char m_unk0x24[0x34 - 0x24];
+	float m_unk0x34;
+	float m_unk0x38;
+	char m_unk0x3c[0x48 - 0x3c];
+	int m_unk0x48;
+};
+
+// Texture / material reference with a type (1 or 9) and an index into cDisplay::m_textures.
+struct sTextureRef {
+	int m_type;                    // 0x00
+	short m_index;                 // 0x04
+	unsigned char m_flags;         // 0x06
+};
+
+// One of nine slots at cDisplay+0xc70a4, set by VTable0x168.
+// SIZE 0x44
+struct sMatrixSlot {
+	int m_valid;       // 0x00
+	float m_m[16];     // 0x04
+};
+
+// SIZE 0x40
+struct sMatrix44 {
+	void FUN_004ddad0(float* p_dst, const float* p_a, const float* p_b); // dst = a * b (does not use this)
+
+	float m_m[16];
+};
+
+// Small table of (key, value) pairs; its owner is not identified (see FUN_004dede0 callers).
+struct sKeyEntry {
+	int m_key;   // 0x00
+	int m_value; // 0x04
+};
+
+struct sKeyTable {
+	sKeyEntry* FUN_004dede0(int p_key);
+
+	int m_unk0x00;           // 0x00
+	short m_count;           // 0x04
+	short m_unk0x06;         // 0x06
+	sKeyEntry m_entries[1];  // 0x08
+};
+
+// Four values read from a cRenderSource.
+struct sSurfaceInfo {
+	int m_unk0x00; // 0x00
+	int m_unk0x04; // 0x04
+	int m_unk0x08; // 0x08
+	int m_unk0x0c; // 0x0c
+};
+
+// Vertex source of a draw call (class not identified; only the members the renderer reads).
+class cRenderSource {
+public:
+	virtual void VTable0x00();
+	virtual void VTable0x04();
+	virtual void VTable0x08();
+	virtual void VTable0x0c();
+	virtual void VTable0x10();
+	virtual void VTable0x14();
+	virtual void VTable0x18();
+	virtual void VTable0x1c();
+	virtual void VTable0x20();
+	virtual void VTable0x24();
+	virtual void VTable0x28();
+	virtual int VTable0x2c();
+
+	void FUN_004dd8d0(sSurfaceInfo* p_out);
+
+	char m_unk0x04[0x30 - 0x04]; // 0x04
+	int* m_unk0x30;              // 0x30
+	char m_unk0x34[0x48 - 0x34]; // 0x34
+	int m_unk0x48;               // 0x48
+};
+
+// Index source of a draw call (class not identified).
+class cRenderIndices {
+public:
+	virtual void VTable0x00();
+	virtual void VTable0x04();
+	virtual void VTable0x08();
+	virtual void VTable0x0c();
+	virtual void VTable0x10();
+	virtual void VTable0x14();
+	virtual void* VTable0x18(int);
+
+	char m_unk0x04[0x0c - 0x04]; // 0x04
+	int m_unk0x0c;               // 0x0c index into g_unk0x536bac
+};
+
+// SIZE 0x14
+struct sDrawCall {
+	unsigned short m_unk0x00;    // 0x00 primitive count
+	unsigned short m_unk0x02;    // 0x02 vertex count
+	char m_unk0x04[0x0c - 0x04]; // 0x04
+	cRenderSource* m_source;     // 0x0c
+	cRenderIndices* m_indices;   // 0x10
+};
+
+// Four floats copied as one block.
+struct sFloat4 {
+	float m_v[4];
+};
+
+// SIZE 0x1c
+struct sViewportRecord {
+	char m_unk0x00[0x1c];
 };
 
 struct sRect {
@@ -94,18 +224,18 @@ public:
 	virtual int Init();                                                 // 0x000: 0x4ac130
 	virtual void Shutdown();                                            // 0x004: 0x4ad060
 	virtual void VTable0x008();                                         // 0x008: 0x4dbab0
-	virtual void VTable0x00c();                                         // 0x00c: 0x4dd130
+	virtual int VTable0x00c();                                         // 0x00c: 0x4dd130
 	virtual void VTable0x010();                                         // 0x010: 0x4dd230
 	virtual void VTable0x014();                                         // 0x014: 0x4038d0
 	virtual void VTable0x018();                                         // 0x018: 0x4038d0
 	virtual void VTable0x01c(int);                                      // 0x01c: 0x4ae5c0
 	virtual void VTable0x020(int);                                      // 0x020: 0x4dc9b0
-	virtual void VTable0x024();                                         // 0x024: 0x4dfb20
-	virtual void VTable0x028();                                         // 0x028: 0x4de2e0
-	virtual void VTable0x02c();                                         // 0x02c: 0x4ddf30
-	virtual void VTable0x030();                                         // 0x030: 0x4de080
+	virtual int VTable0x024();                                          // 0x024: 0x4dfb20
+	virtual void VTable0x028(float, float, float, float, float, int);                                         // 0x028: 0x4de2e0
+	virtual void VTable0x02c(const float*, const float*);                                         // 0x02c: 0x4ddf30
+	virtual void VTable0x030(const sMatrix33*, const sVec3*);                                         // 0x030: 0x4de080
 	virtual void VTable0x034();                                         // 0x034: 0x4de110
-	virtual void VTable0x038();                                         // 0x038: 0x4de160
+	virtual void VTable0x038(const sMatrix33*, const sVec3*);                                         // 0x038: 0x4de160
 	virtual void VTable0x03c();                                         // 0x03c: 0x4bf150
 	virtual void* VTable0x040();                                        // 0x040: 0x4abef0
 	virtual cVertexBuffer* FUN_004e94b0(int p_flags, int p_count, int p_texCount, int p_dynamic); // 0x044
@@ -115,8 +245,8 @@ public:
 	virtual void VTable0x054();                                         // 0x054: 0x4dd9f0
 	virtual void VTable0x058();                                         // 0x058: 0x4ddb30
 	virtual void VTable0x05c();                                         // 0x05c: 0x4ddb70
-	virtual void VTable0x060();                                         // 0x060: 0x4ddc00
-	virtual void VTable0x064();                                         // 0x064: 0x4ddce0
+	virtual float VTable0x060(const float* p_in, float* p_out);                                         // 0x060: 0x4ddc00
+	virtual float VTable0x064(const float* p_in, float* p_out);                                         // 0x064: 0x4ddce0
 	virtual void VTable0x068();                                         // 0x068: 0x4abf00
 	virtual void VTable0x06c();                                         // 0x06c: 0x4e1f20
 	virtual void VTable0x070();                                         // 0x070: 0x4e1f50
@@ -125,24 +255,24 @@ public:
 	virtual int GetUnk0x24570();                                        // 0x07c: 0x4ac030
 	virtual void VTable0x080(sVertexBufferInfo* p_info);                // 0x080: 0x4e24f0
 	virtual void VTable0x084(sVertexBufferInfo* p_info);                // 0x084: 0x4de460
-	virtual void VTable0x088();                                         // 0x088: 0x4dee20
-	virtual void VTable0x08c();                                         // 0x08c: 0x4dee90
-	virtual void VTable0x090();                                         // 0x090: 0x4deed0
-	virtual void VTable0x094();                                         // 0x094: 0x4deff0
+	virtual void VTable0x088(int);                                         // 0x088: 0x4dee20
+	virtual void VTable0x08c(int);                                         // 0x08c: 0x4dee90
+	virtual void VTable0x090(unsigned int);                                         // 0x090: 0x4deed0
+	virtual void VTable0x094(int, unsigned int, int);                                         // 0x094: 0x4deff0
 	virtual void VTable0x098(int);                                      // 0x098: 0x4dc7f0
-	virtual void VTable0x09c();                                         // 0x09c: 0x4dc8c0
+	virtual void VTable0x09c(unsigned int);                                         // 0x09c: 0x4dc8c0
 	virtual void VTable0x0a0();                                         // 0x0a0: 0x4dc900
-	virtual void VTable0x0a4();                                         // 0x0a4: 0x4dc960
-	virtual void VTable0x0a8();                                         // 0x0a8: 0x4dc990
+	virtual void VTable0x0a4(int);                                         // 0x0a4: 0x4dc960
+	virtual int VTable0x0a8();                                         // 0x0a8: 0x4dc990
 	virtual int VTable0x0ac(int, int, int);                             // 0x0ac: 0x4abdd0
 	virtual int VTable0x0b0(int, int, int, int);                        // 0x0b0: 0x4ae360
 	virtual void VTable0x0b4(int, sRect);                               // 0x0b4: 0x4ae3d0
 	virtual void VTable0x0b8(int);                                      // 0x0b8: 0x4ae430
 	virtual void VTable0x0bc(int);                                      // 0x0bc: 0x4ae5a0
-	virtual void VTable0x0c0();                                         // 0x0c0: 0x4df190
+	virtual void VTable0x0c0(sColour4 p_colour);                                         // 0x0c0: 0x4df190
 	virtual void VTable0x0c4();                                         // 0x0c4: 0x4df220
 	virtual void VTable0x0c8(int);                                      // 0x0c8: 0x4dccc0
-	virtual void VTable0x0cc();                                         // 0x0cc: 0x4df230
+	virtual void VTable0x0cc(int);                                         // 0x0cc: 0x4df230
 	virtual void VTable0x0d0();                                         // 0x0d0: 0x4df250
 	virtual void VTable0x0d4(int, int, int, int, int, void*, int);      // 0x0d4: 0x4d9f20
 	virtual void VTable0x0d8();                                         // 0x0d8: 0x4da5e0
@@ -151,37 +281,37 @@ public:
 	virtual void VTable0x0e4();                                         // 0x0e4: 0x4da1e0
 	virtual void VTable0x0e8();                                         // 0x0e8: 0x4aeb30
 	virtual void VTable0x0ec();                                         // 0x0ec: 0x4d9dc0
-	virtual void VTable0x0f0();                                         // 0x0f0: 0x4dfd80
+	virtual void VTable0x0f0(cTexture*);                                         // 0x0f0: 0x4dfd80
 	virtual void VTable0x0f4(void*, void*);                             // 0x0f4: 0x4df260
 	virtual void VTable0x0f8();                                         // 0x0f8: 0x4ea690
 	virtual void VTable0x0fc();                                         // 0x0fc: 0x4eb9d0
 	virtual sD3DIndexBuffer* FUN_004e9e10(void* p_data, int p_count);  // 0x100
-	virtual void VTable0x104();                                         // 0x104: 0x4dc6e0
-	virtual void VTable0x108();                                         // 0x108: 0x4dc740
-	virtual void VTable0x10c();                                         // 0x10c: 0x4dc790
+	virtual void VTable0x104(int);                                         // 0x104: 0x4dc6e0
+	virtual void VTable0x108(sColour3 p_colour);                                         // 0x108: 0x4dc740
+	virtual void VTable0x10c(int, int);                                         // 0x10c: 0x4dc790
 	virtual void VTable0x110();                                         // 0x110: 0x4aeb50
 	virtual cTexture* GetTexture(int p_index);                          // 0x114: 0x4ac040
 	virtual void VTable0x118();                                         // 0x118: 0x4ea460
 	virtual void VTable0x11c();                                         // 0x11c: 0x4db900
-	virtual void VTable0x120();                                         // 0x120: 0x4dfd10
+	virtual int VTable0x120(sTextureRef*, int);                                         // 0x120: 0x4dfd10
 	virtual void VTable0x124(int);                                      // 0x124: 0x4e0560
 	virtual float GetUnk0xc7a2c();                                      // 0x128: 0x4ac060
 	virtual void SetUnk0xc7a2c(float p_value);                          // 0x12c: 0x4ac070
 	virtual void VTable0x130(int p_value);                              // 0x130: 0x4ac080
 	virtual UINT GetMaxTextureSize();                                   // 0x134: 0x4ac0a0
-	virtual void VTable0x138();                                         // 0x138: 0x4e02d0
-	virtual void VTable0x13c();                                         // 0x13c: 0x4e03d0
+	virtual void VTable0x138(const void*, int);                                         // 0x138: 0x4e02d0
+	virtual void VTable0x13c(const void*, int);                                         // 0x13c: 0x4e03d0
 	virtual void VTable0x140();                                         // 0x140: 0x4e0db0
-	virtual void VTable0x144();                                         // 0x144: 0x4df6b0
-	virtual void VTable0x148();                                         // 0x148: 0x4df7d0
-	virtual void VTable0x14c();                                         // 0x14c: 0x4df6e0
-	virtual void VTable0x150();                                         // 0x150: 0x4dffb0
+	virtual void VTable0x144(int, int, float, float);                                         // 0x144: 0x4df6b0
+	virtual void VTable0x148(sRenderItem*);                                         // 0x148: 0x4df7d0
+	virtual void VTable0x14c(sRenderItem*);                                         // 0x14c: 0x4df6e0
+	virtual void VTable0x150(int);                                         // 0x150: 0x4dffb0
 	virtual void VTable0x154();                                         // 0x154: 0x4e00d0
 	virtual int GetUnk0xc7eec();                                        // 0x158: 0x4ac0d0
 	virtual int VTable0x15c(int, int, int, int, int, int);              // 0x15c: 0x4ac0e0
 	virtual void VTable0x160();                                         // 0x160: 0x403930
 	virtual int VTable0x164(int, int, int);                             // 0x164: 0x4abdd0
-	virtual void VTable0x168();                                         // 0x168: 0x4e18a0
+	virtual void VTable0x168(int, const sMatrix33*, const sVec3*);                                         // 0x168: 0x4e18a0
 	virtual UINT GetModeCount();                                        // 0x16c: 0x4ad5a0
 	virtual void GetMode(UINT p_mode, int* p_width, int* p_height, int* p_bpp, int* p_refresh); // 0x170: 0x4ad5c0
 	virtual int SetMode(int p_width, int p_height, int p_bpp, int p_refresh); // 0x174: 0x4ad640
@@ -203,11 +333,27 @@ public:
 	int FindMode(int* p_width, int* p_height, int* p_bpp, int* p_refresh);
 	void ResetStates();
 	void SetRenderState(D3DRENDERSTATETYPE p_state, DWORD p_value);
+	void SetTextureStageState(DWORD p_stage, D3DTEXTURESTAGESTATETYPE p_type, DWORD p_value);
 	void ResetTextureStages();                                          // 0x4ae010
 	void FUN_004aebb0();
 	void FUN_004bf6e0();
 	void FUN_004d9160(cTexture* p_texture);
 	void FUN_004db9c0();
+	void FUN_004ae480(int* p_viewport);
+	void FUN_004dcf30(sTextureRef* p_ref);
+	void FUN_004dfb60(sTextureRef* p_ref, int p_stage);
+	void FUN_004dd900(sDrawCall* p_call);
+	int FUN_004dd9f0(const float* p_in, float* p_out);
+	void FUN_004dd0b0(int p_index);
+	float FUN_004ddb30(float p_a, float p_b);
+	unsigned char* FUN_004df720();
+	void FUN_004df760();
+	void FUN_004dfec0(float* p_colour);
+	void FUN_004e0d40(int p_buffer, int p_stride, int p_shader);
+	void FUN_004e1e60(int p_value);
+	void FUN_004e1fa0();
+	int FUN_004dff90();
+	unsigned int FUN_004dffa0();
 	int FUN_004dc000();
 	void FUN_004dc590(int p_value);
 	void FUN_004ec2c0(int p_value);
@@ -218,9 +364,20 @@ public:
 	unsigned int FUN_004e9fd0(unsigned int p_flags, int p_texCount); // FVF for the flags
 	int FUN_004ea000(unsigned int p_fvf);                             // vertex size of an FVF
 
-	char m_unk0x04[0x73c - 0x04];                 // 0x0004
+	char m_unk0x04[0x30 - 0x04];                  // 0x0004
+	int* m_unk0x30;                               // 0x0030
+	char m_unk0x34[0x48 - 0x34];                  // 0x0034
+	int m_unk0x48;                                // 0x0048
+	char m_unk0x4c[0x4d0 - 0x4c];                 // 0x004c
+	int m_unk0x4d0;                               // 0x04d0
+	char m_unk0x4d4[0x53c - 0x4d4];               // 0x04d4
+	sMatrix44 m_matrices[8];                      // 0x053c 4x4 matrices: 1 world (0x57c), 2 view (0x5bc), 3 projection (0x5fc), 6 and 7 products
 	float m_unk0x73c[16];                         // 0x073c identity matrix
-	char m_unk0x77c[0x7ac - 0x77c];               // 0x077c
+	float m_unk0x77c;                             // 0x077c
+	float m_unk0x780;                             // 0x0780
+	float m_unk0x784;                             // 0x0784
+	int m_unk0x788;                               // 0x0788 matrix products need recomputing when 0
+	char m_unk0x78c[0x7ac - 0x78c];               // 0x078c
 	IDirect3D8* m_d3d;                            // 0x07ac
 	IDirect3DDevice8* m_device;                   // 0x07b0
 	int m_adapter;                                // 0x07b4 -1 = not chosen
@@ -242,23 +399,41 @@ public:
 	cTexture m_textures[800];                     // 0x38d8
 	int m_unk0x22cd8;                             // 0x22cd8
 	int m_unk0x22cdc[800];                        // 0x22cdc
-	char m_unk0x2395c[0x24520 - 0x2395c];         // 0x2395c
+	char m_unk0x2395c[0x24364 - 0x2395c];         // 0x2395c
+	sViewportRecord m_unk0x24364[15];             // 0x24364 saved viewports
+	char m_unk0x24508[0x24520 - 0x24508];         // 0x24508
 	int m_unk0x24520;                             // 0x24520
-	char m_unk0x24524[0x2456c - 0x24524];         // 0x24524
+	int m_unk0x24524;                             // 0x24524 index into m_unk0x24364
+	float m_unk0x24528[4];                        // 0x24528 D3DMATERIAL8 Diffuse
+	float m_unk0x24538[4];                        // 0x24538 Ambient
+	float m_unk0x24548[4];                        // 0x24548 Specular
+	float m_unk0x24558[4];                        // 0x24558 Emissive
+	int m_unk0x24568;                             // 0x24568 Power
 	DWORD m_vbUsage;                              // 0x2456c 0 or D3DUSAGE_WRITEONLY
 	int m_unk0x24570;                             // 0x24570
-	char m_unk0x24574[0x24598 - 0x24574];         // 0x24574
+	char m_unk0x24574[0x24578 - 0x24574];         // 0x24574
+	float m_unk0x24578[4];                        // 0x24578
+	char m_unk0x24588[0x24598 - 0x24588];         // 0x24588
 	int m_unk0x24598;                             // 0x24598
-	char m_unk0x2459c[0x245e8 - 0x2459c];         // 0x2459c
+	int m_unk0x2459c;                             // 0x2459c
+	char m_unk0x245a0[0x245e8 - 0x245a0];         // 0x245a0
 	cUnk0x245e8 m_unk0x245e8;                     // 0x245e8
 	char m_unk0x245ec[0x28768 - 0x245ec];         // 0x245ec
 	cVertexBuffer m_vertexBufferObjects[5000];    // 0x28768
 	sD3DVertexBuffer m_vertexBuffers[0x80];       // 0x8a1e8
 	sD3DIndexBuffer m_indexBuffers[5000];         // 0x8b3e8
 	sD3DAlloc m_allocs[0x40];                     // 0xc5d68
-	char m_unk0xc6268[0xc626c - 0xc6268];         // 0xc6268
+	unsigned int m_unk0xc6268;                    // 0xc6268
 	int m_fillMode;                               // 0xc626c D3DFILL_SOLID, D3DFILL_WIREFRAME with "/wireframe"
-	char m_unk0xc6270[0xc734c - 0xc6270];         // 0xc6270
+	int m_unk0xc6270;                             // 0xc6270
+	int m_unk0xc6274;                             // 0xc6274
+	float m_unk0xc6278[4];                        // 0xc6278
+	int m_unk0xc6288;                             // 0xc6288
+	int m_unk0xc628c;                             // 0xc628c
+	char m_unk0xc6290[0xc70a0 - 0xc6290];         // 0xc6290
+	int m_unk0xc70a0;                             // 0xc70a0
+	sMatrixSlot m_unk0xc70a4[9];                  // 0xc70a4
+	char m_unk0xc7308[0xc734c - 0xc7308];         // 0xc7308
 	DWORD m_renderStates[0xac];                   // 0xc734c cache, indexed by D3DRENDERSTATETYPE
 	IDirect3DBaseTexture8* m_stageTextures[8];    // 0xc75fc cache
 	int m_unk0xc761c;                             // 0xc761c
@@ -268,7 +443,9 @@ public:
 	float m_unk0xc7a2c;                           // 0xc7a2c
 	char m_unk0xc7a30[0xc7ec4 - 0xc7a30];         // 0xc7a30
 	int m_nvidia;                                 // 0xc7ec4 NVIDIA chip with a known device id
-	char m_unk0xc7ec8[0xc7ed4 - 0xc7ec8];         // 0xc7ec8
+	int m_unk0xc7ec8;                             // 0xc7ec8
+	char m_unk0xc7ecc[0xc7ed0 - 0xc7ecc];         // 0xc7ecc
+	int m_unk0xc7ed0;                             // 0xc7ed0
 	int m_unk0xc7ed4;                             // 0xc7ed4
 	char m_unk0xc7ed8[0xc7edc - 0xc7ed8];         // 0xc7ed8
 	int m_numVertices;                            // 0xc7edc
@@ -279,7 +456,9 @@ public:
 	int m_unk0xc7ef0;                             // 0xc7ef0
 	int m_unk0xc7ef4;                             // 0xc7ef4
 	IDirect3DVertexBuffer8* m_unk0xc7ef8;         // 0xc7ef8
-	char m_unk0xc7efc[0xc7f14 - 0xc7efc];         // 0xc7efc
+	char m_unk0xc7efc[0xc7f00 - 0xc7efc];         // 0xc7efc
+	unsigned char* m_unk0xc7f00;                  // 0xc7f00 locked vertex data
+	char m_unk0xc7f04[0xc7f14 - 0xc7f04];         // 0xc7f04
 };
 
 // Out-of-line copy at 0x4adfe0, emitted after its first user (0x4adba0), where VC6 stopped
@@ -299,6 +478,21 @@ class cUnk0x58b140;
 extern cUnk0x58b140 g_unk0x58b140;
 #define g_display (*(cDisplay*) &g_unk0x58b140)
 
+void FUN_004dddc0(const sVec3* p_angles, float* p_out); // 4x4 rotation matrix from Euler angles
+void FUN_004ddeb0(float* p_a, const float* p_b); // a = a * b (4x4 matrices)
+
+inline void cDisplay::SetTextureStageState(DWORD p_stage, D3DTEXTURESTAGESTATETYPE p_type, DWORD p_value)
+{
+	DWORD* state = &((DWORD*) m_stageStates)[p_stage << 5 | p_type];
+	if (*state != p_value) {
+		*state = p_value;
+		m_device->SetTextureStageState(p_stage, p_type, p_value);
+	}
+}
+
+extern const int g_unk0x536bac[6];
+extern IDirect3DSurface8* g_unk0x67bd68;
+extern sViewportRecord* g_unk0x67bd6c;
 extern HRESULT g_unk0x653078;
 extern sDisplayOptions* g_unk0x65307c;
 

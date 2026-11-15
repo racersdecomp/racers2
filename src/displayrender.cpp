@@ -1,0 +1,1017 @@
+#include "app.h"
+#include "display.h"
+#include "maths.h"
+#include "model.h"
+#include "window.h"
+
+#include <math.h>
+#include <string.h>
+#include <windows.h>
+
+// Rounds with the FPU's current rounding mode (hand-written fistp, which is why the callers have
+// an ebp frame).
+inline int FUN_inline_DisplayFloatToInt(float p_f)
+{
+	int i;
+	__asm fld p_f
+	__asm fistp i
+	return i;
+}
+
+// Hand-written fill (same macro as in display.cpp): constant size, value replicated into bytes.
+#define FILL_MEMORY(p_dst, p_value, p_size, p_label)                                              \
+	{                                                                                              \
+		void* fillDst = (p_dst);                                                                   \
+		__asm mov edx, p_size __asm mov ecx, p_value __asm and ecx, 0xff __asm mov eax, ecx       \
+		__asm shl ecx, 8 __asm or eax, ecx __asm shl ecx, 8 __asm or eax, ecx __asm shl ecx, 8     \
+		__asm or eax, ecx __asm mov ecx, edx __asm mov edi, fillDst __asm shr ecx, 2              \
+		__asm jecxz p_label##_bytes __asm rep stosd __asm p_label##_bytes: __asm mov ecx, edx      \
+		__asm and ecx, 3 __asm je p_label##_done __asm rep stosb __asm p_label##_done:             \
+	}
+
+// Hand-written copy: the source pointer lives in a local (which the compiler puts in a dead
+// parameter slot), the size is an immediate, dwords first and then the remaining bytes.
+#define COPY_MEMORY(p_dst, p_src, p_size, p_label)                                               \
+	{                                                                                              \
+		void* copySrc = (p_src);                                                                   \
+		__asm mov edx, p_size __asm mov edi, p_dst __asm mov ecx, edx __asm mov esi, copySrc       \
+		__asm shr ecx, 2 __asm jecxz p_label##_bytes __asm rep movsd __asm p_label##_bytes:        \
+		__asm mov ecx, edx __asm and ecx, 3 __asm je p_label##_done __asm rep movsb                \
+		__asm p_label##_done:                                                                      \
+	}
+
+// As COPY_MEMORY, but the destination is also kept in a local.
+#define COPY_MEMORY2(p_dst, p_src, p_size, p_label)                                              \
+	{                                                                                              \
+		void* copySrc = (p_src);                                                                   \
+		void* copyDst = (p_dst);                                                                   \
+		__asm mov edx, p_size __asm mov edi, copyDst __asm mov ecx, edx __asm mov esi, copySrc     \
+		__asm shr ecx, 2 __asm jecxz p_label##_bytes __asm rep movsd __asm p_label##_bytes:        \
+		__asm mov ecx, edx __asm and ecx, 3 __asm je p_label##_done __asm rep movsb                \
+		__asm p_label##_done:                                                                      \
+	}
+
+// As COPY_MEMORY2 with a global as the source.
+#define COPY_GLOBAL(p_dst, p_src, p_size, p_label)                                                \
+	{                                                                                              \
+		void* copyDst = (p_dst);                                                                   \
+		__asm mov edx, p_size __asm mov edi, copyDst __asm mov ecx, edx __asm mov esi, offset p_src \
+		__asm shr ecx, 2 __asm jecxz p_label##_bytes __asm rep movsd __asm p_label##_bytes:        \
+		__asm mov ecx, edx __asm and ecx, 3 __asm je p_label##_done __asm rep movsb                \
+		__asm p_label##_done:                                                                      \
+	}
+
+// By-value float parameters of an inlined call stay on the FPU stack, which gives the original's
+// fld / fstp copies.
+inline void FUN_inline_SetFloat(float* p_dst, float p_value)
+{
+	*p_dst = p_value;
+}
+
+// The material of FUN_004c06d0 with its callback (called with the material and 0 before use).
+struct sMaterialView : public sUnk0x4c06d0 {
+	char m_unk0x4c[0x54 - 0x4c];
+	void (*m_unk0x54)(sMaterialView*, int);
+};
+
+// GLOBAL: LEGORACERS2 0x54add0
+float g_unk0x54add0[16] = {1.0f, 0, 0, 0, 0, -1.0f, 0, 0, 0, 0, 1.0f, 0, 0, 0, 0, 1.0f};
+
+// GLOBAL: LEGORACERS2 0x54ae10
+int g_unk0x54ae10[8] = {0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17}; // D3DTS_TEXTURE0 + stage
+
+// GLOBAL: LEGORACERS2 0x54ae30
+float g_unk0x54ae30[16] = {0.25f, 0, 0, 0, 0, 0.25f, 0, 0, 0, 0, 1.0f, 0, 0.5f, 0.5f, 0, 1.0f};
+
+// GLOBAL: LEGORACERS2 0x54ae70
+float g_unk0x54ae70[16] = {0.5f, 0, 0, 0, 0, 0.5f, 0, 0, 0, 0, 1.0f, 0, 0.5f, 0.5f, 0, 1.0f};
+
+// GLOBAL: LEGORACERS2 0x536bc4
+const float g_unk0x536bc4 = 400.0f;
+
+// GLOBAL: LEGORACERS2 0x536bac
+const int g_unk0x536bac[6] = {4, 5, 6, 2, 3, 1};
+
+// GLOBAL: LEGORACERS2 0x67bd68
+IDirect3DSurface8* g_unk0x67bd68;
+
+// GLOBAL: LEGORACERS2 0x67bd6c
+sViewportRecord* g_unk0x67bd6c;
+
+// GLOBAL: LEGORACERS2 0x67bd58
+HRESULT g_unk0x67bd58;
+
+// Second part of the Direct3D renderer, 0x4dc570 - 0x4e1930: render-state helpers, the matrix
+// stack, projection setup and the sprite vertex batch. Starts with the maths.h thunk (0x4dc570)
+// and initialiser (0x4dc580), which are not annotated. Functions of more than 600 bytes are left
+// as stubs elsewhere. Names are guesses.
+
+// FUNCTION: LEGORACERS2 0x4dc590
+void cDisplay::FUN_004dc590(int p_linear)
+{
+	unsigned int i;
+	if (p_linear == 1) {
+		for (i = 0; i < 8; i++) {
+			if ((m_curAdapter->m_caps.TextureFilterCaps & D3DPTFILTERCAPS_MAGFLINEAR) != 0) {
+				SetTextureStageState(i, D3DTSS_MAGFILTER, 2);
+			}
+			if ((m_curAdapter->m_caps.TextureFilterCaps & D3DPTFILTERCAPS_MINFLINEAR) != 0) {
+				SetTextureStageState(i, D3DTSS_MINFILTER, 2);
+			}
+		}
+	}
+	else {
+		for (i = 0; i < 8; i++) {
+			if ((m_curAdapter->m_caps.TextureFilterCaps & D3DPTFILTERCAPS_MAGFPOINT) != 0) {
+				SetTextureStageState(i, D3DTSS_MAGFILTER, 1);
+			}
+			if ((m_curAdapter->m_caps.TextureFilterCaps & D3DPTFILTERCAPS_MINFPOINT) != 0) {
+				SetTextureStageState(i, D3DTSS_MINFILTER, 1);
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4dc6e0
+void cDisplay::VTable0x104(int p_value)
+{
+	if (p_value == 1) {
+		SetRenderState(D3DRS_FOGENABLE, 1);
+	}
+	else {
+		SetRenderState(D3DRS_FOGENABLE, 0);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4dc740
+void cDisplay::VTable0x108(sColour3 p_colour)
+{
+	SetRenderState(D3DRS_FOGCOLOR, (p_colour.m_r << 8 | p_colour.m_g) << 8 | p_colour.m_b);
+}
+
+// FUNCTION: LEGORACERS2 0x4dc790
+void cDisplay::VTable0x10c(int p_start, int p_end)
+{
+	SetRenderState(D3DRS_FOGSTART, p_start);
+	SetRenderState(D3DRS_FOGEND, p_end);
+}
+
+// FUNCTION: LEGORACERS2 0x4dc7f0
+void cDisplay::VTable0x098(int p_value)
+{
+	if (p_value == 1) {
+		SetRenderState(D3DRS_ZENABLE, 1);
+		SetRenderState(D3DRS_ZWRITEENABLE, 1);
+		SetRenderState(D3DRS_ZFUNC, 4);
+	}
+	else {
+		SetRenderState(D3DRS_ZENABLE, 0);
+		SetRenderState(D3DRS_ZWRITEENABLE, 0);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4dc8c0
+void cDisplay::VTable0x09c(unsigned int p_value)
+{
+	if (p_value > 0x10) {
+		p_value = 0x10;
+	}
+	SetRenderState((D3DRENDERSTATETYPE) 0x2f, p_value);
+}
+
+// FUNCTION: LEGORACERS2 0x4dc900
+void cDisplay::VTable0x0a0()
+{
+	SetRenderState(D3DRS_ZWRITEENABLE, 1);
+	SetRenderState(D3DRS_ZFUNC, 8);
+}
+
+// FUNCTION: LEGORACERS2 0x4dc960
+void cDisplay::VTable0x0a4(int p_value)
+{
+	if (p_value) {
+		m_unk0xc6268++;
+	}
+	else {
+		m_unk0xc6268--;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4dc990
+int cDisplay::VTable0x0a8()
+{
+	if (m_fillMode != 3) {
+		return 0;
+	}
+	return m_unk0xc6268 > 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4dcf30
+void cDisplay::FUN_004dcf30(sTextureRef* p_ref)
+{
+	sMaterialView* material = (sMaterialView*) ((cUnk0x549dfcView*) this)->FUN_004c06d0(p_ref->m_index);
+	if (m_unk0xc70a0 == 1) {
+		sMatrixSlot* slot = m_unk0xc70a4;
+		for (int i = 0; i < 9; i++, slot++) {
+			slot->m_valid = 0;
+		}
+		m_unk0xc70a0 = 0;
+	}
+	if (material->m_unk0x54 != 0) {
+		material->m_unk0x54(material, 0);
+	}
+	material->FUN_004fb7f0(m_unk0x24528);
+	if (m_unk0xc6274 == 1) {
+		m_unk0x24568 = 0;
+		*(sFloat4*) m_unk0x24538 = *(sFloat4*) m_unk0xc6278;
+		*(sFloat4*) m_unk0x24528 = *(sFloat4*) m_unk0xc6278;
+		*(sFloat4*) m_unk0x24558 = *(sFloat4*) m_unk0xc6278;
+		SetRenderState((D3DRENDERSTATETYPE) 0x94, 0);
+		SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
+	}
+	m_device->SetMaterial((D3DMATERIAL8*) m_unk0x24528);
+	int value;
+	if (m_unk0x24568 == 0) {
+		value = 0;
+	}
+	else {
+		value = m_unk0xc6270;
+	}
+	SetRenderState((D3DRENDERSTATETYPE) 0x1d, value);
+	VTable0x0c8(material->m_unk0x48);
+}
+
+// FUNCTION: LEGORACERS2 0x4dd0b0
+void cDisplay::FUN_004dd0b0(int p_index)
+{
+	sUnk0x4c06d0* material = ((cUnk0x549dfcView*) this)->FUN_004c06d0(p_index);
+	material->FUN_004fb7f0(m_unk0x24528);
+	m_device->SetMaterial((D3DMATERIAL8*) m_unk0x24528);
+	int value;
+	if (m_unk0x24568 == 0) {
+		value = 0;
+	}
+	else {
+		value = m_unk0xc6270;
+	}
+	SetRenderState((D3DRENDERSTATETYPE) 0x1d, value);
+	VTable0x0c8(material->m_unk0x48);
+}
+
+// FUNCTION: LEGORACERS2 0x4dd130
+int cDisplay::VTable0x00c()
+{
+	if (m_unk0xc7ed0 != 0) {
+		cApp* app = FUN_0049a760();
+		if (app->VTable0x94() != 0 || (GetActiveWindow() == g_unk0x67a4a0.m_hwnd && IsIconic(g_unk0x67a4a0.m_hwnd) == 0)) {
+			HRESULT result = m_device->TestCooperativeLevel();
+			if (result != D3DERR_DEVICELOST) {
+				if (result == D3DERR_DEVICENOTRESET) {
+					FUN_004db9c0();
+					if (m_device->Reset(&m_presentParams) == 0) {
+						FUN_004bf6e0();
+						CreateVertexBuffers();
+						FUN_004dc000();
+					}
+					m_device->TestCooperativeLevel();
+					ResetStates();
+				}
+				if (m_device->BeginScene() == 0) {
+					int value;
+					if (m_unk0x4d0 <= 3 && IsHardwareTnL() != 1) {
+						value = 0;
+					}
+					else {
+						value = 1;
+					}
+					m_unk0xc6270 = value;
+					FUN_004e1fa0();
+					return 1;
+				}
+			}
+		}
+	}
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4dd230
+void cDisplay::VTable0x010()
+{
+	m_device->EndScene();
+}
+
+// FUNCTION: LEGORACERS2 0x4dd8d0
+void cRenderSource::FUN_004dd8d0(sSurfaceInfo* p_out)
+{
+	p_out->m_unk0x00 = m_unk0x30[0];
+	p_out->m_unk0x04 = m_unk0x48;
+	p_out->m_unk0x08 = VTable0x2c();
+	p_out->m_unk0x0c = m_unk0x30[2];
+}
+
+// FUNCTION: LEGORACERS2 0x4dd900
+void cDisplay::FUN_004dd900(sDrawCall* p_call)
+{
+	cRenderSource* source = p_call->m_source;
+	cRenderIndices* indices = p_call->m_indices;
+	int buffer = source->m_unk0x30[0];
+	int base = source->m_unk0x48;
+	int stride = source->VTable0x2c();
+	int shader = source->m_unk0x30[2];
+	if (m_unk0xc761c != buffer) {
+		m_unk0xc761c = buffer;
+		m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) buffer, stride);
+		if (m_unk0xc7620 != shader) {
+			m_unk0xc7620 = shader;
+			m_device->SetVertexShader(shader);
+		}
+	}
+	m_device->SetIndices((IDirect3DIndexBuffer8*) indices->VTable0x18(base), base);
+	g_unk0x67bd58 = m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_unk0x0c], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
+}
+
+// FUNCTION: LEGORACERS2 0x4dd9f0
+int cDisplay::FUN_004dd9f0(const float* p_in, float* p_out)
+{
+	sMatrix44* m = m_matrices;
+	if (m_unk0x788 == 0) {
+		m->FUN_004ddad0(m[5].m_m, m[1].m_m, m[2].m_m);
+		m->FUN_004ddad0(m[6].m_m, m[5].m_m, m[3].m_m);
+		m->FUN_004ddad0(m[7].m_m, m[6].m_m, m[4].m_m);
+		*(int*) ((char*) m + 0x24c) = 1;
+	}
+	if (VTable0x064(p_in, p_out) > 0.0f && p_out[0] >= 0.0f && p_out[1] >= 0.0f && g_unk0x65307c->m_width > p_out[0] && g_unk0x65307c->m_height > p_out[1]) {
+		return 1;
+	}
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4ddad0
+void sMatrix44::FUN_004ddad0(float* p_dst, const float* p_a, const float* p_b)
+{
+	for (int i = 0; i < 4; i++) {
+		for (int j = 0; j < 4; j++) {
+			p_dst[i * 4 + j] = p_a[i * 4 + 0] * p_b[0 + j];
+			p_dst[i * 4 + j] += p_a[i * 4 + 1] * p_b[4 + j];
+			p_dst[i * 4 + j] += p_a[i * 4 + 2] * p_b[8 + j];
+			p_dst[i * 4 + j] += p_a[i * 4 + 3] * p_b[12 + j];
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4ddb30
+float cDisplay::FUN_004ddb30(float p_a, float p_b)
+{
+	if (p_b < m_unk0x77c) {
+		p_b = m_unk0x77c;
+	}
+	float f = m_matrices[3].m_m[0];
+	if (m_unk0x80c == 1) {
+		f = -f;
+	}
+	return f / p_b * p_a;
+}
+
+// FUNCTION: LEGORACERS2 0x4ddc00
+float cDisplay::VTable0x060(const float* p_in, float* p_out)
+{
+	float* m = m_matrices[6].m_m;
+	p_out[0] = ((m[8] * p_in[2]) + (m[0] * p_in[0])) + (m[4] * p_in[1]);
+	p_out[1] = ((m[9] * p_in[2]) + (m[1] * p_in[0])) + (m[5] * p_in[1]);
+	p_out[2] = ((m[10] * p_in[2]) + (m[2] * p_in[0])) + (m[6] * p_in[1]);
+	float w = ((m[11] * p_in[2]) + (m[3] * p_in[0])) + (m[7] * p_in[1]);
+	p_out[0] += m[12];
+	p_out[1] += m[13];
+	p_out[2] += m[14];
+	w += m[15];
+	if (w > 0.0f) {
+		w = 1.0f / w;
+		p_out[0] *= w;
+		p_out[1] *= w;
+		p_out[2] *= w;
+	}
+	return w;
+}
+
+// FUNCTION: LEGORACERS2 0x4ddce0
+float cDisplay::VTable0x064(const float* p_in, float* p_out)
+{
+	float* m = m_matrices[7].m_m;
+	p_out[0] = ((m[8] * p_in[2]) + (m[0] * p_in[0])) + (m[4] * p_in[1]);
+	p_out[1] = ((m[9] * p_in[2]) + (m[1] * p_in[0])) + (m[5] * p_in[1]);
+	p_out[2] = ((m[10] * p_in[2]) + (m[2] * p_in[0])) + (m[6] * p_in[1]);
+	float w = ((m[11] * p_in[2]) + (m[3] * p_in[0])) + (m[7] * p_in[1]);
+	p_out[0] += m[12];
+	p_out[1] += m[13];
+	p_out[2] += m[14];
+	w += m[15];
+	if (w > 0.0f) {
+		w = 1.0f / w;
+		p_out[0] *= w;
+		p_out[1] *= w;
+		p_out[2] *= w;
+	}
+	return w;
+}
+
+// FUNCTION: LEGORACERS2 0x4dddc0
+void FUN_004dddc0(const sVec3* p_angles, float* p_out)
+{
+	float sx = sin(p_angles->m_x);
+	float cx = cos(p_angles->m_x);
+	float sy = sin(p_angles->m_y);
+	float cy = cos(p_angles->m_y);
+	float sz = sin(p_angles->m_z);
+	float cz = cos(p_angles->m_z);
+	float sysx = sy * sx;
+	float sycx = sy * cx;
+
+	p_out[0] = cz * cy;
+	p_out[1] = -(sz * cy);
+	p_out[2] = sy;
+	p_out[4] = (sysx * cz) + (sz * cx);
+	p_out[5] = (-sysx * sz) + (cz * cx);
+	p_out[6] = -(cy * sx);
+	p_out[8] = (-sycx * cz) + (sz * sx);
+	p_out[9] = (sycx * sz) + (cz * sx);
+	p_out[15] = 1.0f;
+	p_out[3] = 0.0f;
+	p_out[7] = 0.0f;
+	p_out[11] = 0.0f;
+	p_out[12] = 0.0f;
+	p_out[10] = cy * cx;
+	p_out[13] = 0.0f;
+	p_out[14] = 0.0f;
+}
+
+// FUNCTION: LEGORACERS2 0x4ddeb0
+void FUN_004ddeb0(float* p_a, const float* p_b)
+{
+	float tmp[4][4];
+	float (*a)[4] = (float (*)[4]) p_a;
+	const float (*b)[4] = (const float (*)[4]) p_b;
+	for (int i = 0; i < 4; i++) {
+		for (int j = 0; j < 4; j++) {
+			tmp[i][j] = a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j] + a[i][3] * b[3][j];
+		}
+	}
+	COPY_MEMORY(p_a, tmp, 0x40, copy)
+}
+
+// FUNCTION: LEGORACERS2 0x4ddf30
+void cDisplay::VTable0x02c(const float* p_quat, const float* p_pos)
+{
+	float w2 = p_quat[3] + p_quat[3];
+	float xx = (p_quat[0] * p_quat[0]) + (p_quat[0] * p_quat[0]);
+	float yy = (p_quat[1] * p_quat[1]) + (p_quat[1] * p_quat[1]);
+	float zz = (p_quat[2] * p_quat[2]) + (p_quat[2] * p_quat[2]);
+	float wx = w2 * p_quat[0];
+	float wy = w2 * p_quat[1];
+	float wz = w2 * p_quat[2];
+	float xy = (p_quat[0] * p_quat[1]) + (p_quat[0] * p_quat[1]);
+	float xz = (p_quat[2] * p_quat[0]) + (p_quat[2] * p_quat[0]);
+	float yz = (p_quat[2] * p_quat[1]) + (p_quat[2] * p_quat[1]);
+	m_matrices[1].m_m[0] = 1.0f - yy - zz;
+	m_matrices[1].m_m[4] = xy - wz;
+	m_matrices[1].m_m[8] = xz + wy;
+	m_matrices[1].m_m[1] = xy + wz;
+	m_matrices[1].m_m[5] = 1.0f - xx - zz;
+	m_matrices[1].m_m[9] = yz - wx;
+	m_matrices[1].m_m[2] = xz - wy;
+	m_matrices[1].m_m[6] = yz + wx;
+	m_matrices[1].m_m[10] = 1.0f - xx - yy;
+	m_matrices[1].m_m[12] = p_pos[0];
+	m_matrices[1].m_m[13] = p_pos[1];
+	m_matrices[1].m_m[14] = p_pos[2];
+	m_matrices[1].m_m[15] = 1.0f;
+	m_matrices[1].m_m[11] = 0.0f;
+	m_matrices[1].m_m[7] = 0.0f;
+	m_matrices[1].m_m[3] = 0.0f;
+	m_device->SetTransform(D3DTS_WORLD, (D3DMATRIX*) m_matrices[1].m_m);
+	m_unk0x788 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4de080
+void cDisplay::VTable0x030(const sMatrix33* p_rot, const sVec3* p_pos)
+{
+	float* m = m_matrices[1].m_m;
+	FUN_inline_SetFloat(&m[0], p_rot->m_m[0][0]);
+	FUN_inline_SetFloat(&m[1], p_rot->m_m[1][0]);
+	FUN_inline_SetFloat(&m[2], p_rot->m_m[2][0]);
+	FUN_inline_SetFloat(&m[4], p_rot->m_m[0][1]);
+	FUN_inline_SetFloat(&m[5], p_rot->m_m[1][1]);
+	FUN_inline_SetFloat(&m[6], p_rot->m_m[2][1]);
+	FUN_inline_SetFloat(&m[8], p_rot->m_m[0][2]);
+	FUN_inline_SetFloat(&m[9], p_rot->m_m[1][2]);
+	FUN_inline_SetFloat(&m[10], p_rot->m_m[2][2]);
+	m[12] = p_pos->m_x;
+	m[13] = p_pos->m_y;
+	m[14] = p_pos->m_z;
+	m[11] = 0.0f;
+	m[7] = 0.0f;
+	m[3] = 0.0f;
+	m[15] = 1.0f;
+	m_device->SetTransform(D3DTS_WORLD, (D3DMATRIX*) m);
+	m_unk0x788 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4de110
+void cDisplay::VTable0x034()
+{
+	float* src = m_unk0x73c;
+	float* dst = m_matrices[1].m_m;
+	__asm mov ecx, 0x10 __asm mov edi, dst __asm mov esi, src __asm rep movsd
+	m_device->SetTransform(D3DTS_WORLD, (D3DMATRIX*) m_matrices[1].m_m);
+	m_unk0x788 = 0;
+}
+
+inline float FUN_inline_Cot(float p_angle)
+{
+	return cos(p_angle) / sin(p_angle);
+}
+
+// FUNCTION: LEGORACERS2 0x4de160
+void cDisplay::VTable0x038(const sMatrix33* p_rot, const sVec3* p_pos)
+{
+	sMatrix33 transposed;
+	transposed.FUN_004a5040(*p_rot);
+	sVec3 negPos;
+	negPos.m_x = -p_pos->m_x;
+	negPos.m_y = -p_pos->m_y;
+	negPos.m_z = -p_pos->m_z;
+	negPos.FUN_004a4e00(transposed);
+	float* view = m_matrices[2].m_m;
+	FUN_inline_SetFloat(&view[0], transposed.m_m[0][0]);
+	FUN_inline_SetFloat(&view[1], transposed.m_m[1][0]);
+	FUN_inline_SetFloat(&view[2], transposed.m_m[2][0]);
+	FUN_inline_SetFloat(&view[4], transposed.m_m[0][1]);
+	FUN_inline_SetFloat(&view[5], transposed.m_m[1][1]);
+	FUN_inline_SetFloat(&view[6], transposed.m_m[2][1]);
+	FUN_inline_SetFloat(&view[8], transposed.m_m[0][2]);
+	FUN_inline_SetFloat(&view[9], transposed.m_m[1][2]);
+	FUN_inline_SetFloat(&view[10], transposed.m_m[2][2]);
+	view[12] = negPos.m_x;
+	view[13] = negPos.m_y;
+	view[14] = negPos.m_z;
+	view[11] = 0.0f;
+	view[7] = 0.0f;
+	view[3] = 0.0f;
+	view[15] = 1.0f;
+	m_device->SetTransform(D3DTS_VIEW, (D3DMATRIX*) view);
+	float* world = m_matrices[0].m_m;
+	sVec3 zero = {0.0f, 0.0f, 0.0f};
+	sVec3 angles = {0.0f, 0.0f, 0.0f};
+	FUN_inline_SetFloat(&world[0], p_rot->m_m[0][0]);
+	FUN_inline_SetFloat(&world[1], p_rot->m_m[1][0]);
+	FUN_inline_SetFloat(&world[2], p_rot->m_m[2][0]);
+	FUN_inline_SetFloat(&world[4], p_rot->m_m[0][1]);
+	FUN_inline_SetFloat(&world[5], p_rot->m_m[1][1]);
+	FUN_inline_SetFloat(&world[6], p_rot->m_m[2][1]);
+	FUN_inline_SetFloat(&world[8], p_rot->m_m[0][2]);
+	FUN_inline_SetFloat(&world[9], p_rot->m_m[1][2]);
+	FUN_inline_SetFloat(&world[10], p_rot->m_m[2][2]);
+	world[12] = 0.0f;
+	world[13] = 0.0f;
+	world[14] = 0.0f;
+	world[11] = 0.0f;
+	world[7] = 0.0f;
+	world[3] = 0.0f;
+	world[15] = 1.0f;
+	angles.m_x = zero.m_x;
+	angles.m_y = g_pi * 0.5f;
+	angles.m_z = zero.m_z;
+	float rotation[16];
+	FUN_004dddc0(&angles, rotation);
+	FUN_004ddeb0(world, rotation);
+	FUN_004ddeb0(world, g_unk0x54add0);
+}
+
+// FUNCTION: LEGORACERS2 0x4de2e0
+void cDisplay::VTable0x028(float p_scale, float p_fovX, float p_fovY, float p_near, float p_far, int p_perspective)
+{
+	float* projection = m_matrices[3].m_m;
+	FILL_MEMORY(projection, 0, 0x40, fill)
+	m_unk0x77c = p_near;
+	m_unk0x780 = p_far;
+	if (p_perspective != 0) {
+		m_matrices[3].m_m[11] = 1.0f;
+		p_far = p_far / (p_far - p_near);
+		projection[0] = FUN_inline_Cot(p_fovX * 0.5f);
+		m_matrices[3].m_m[5] = FUN_inline_Cot(p_fovY * 0.5f);
+		m_matrices[3].m_m[10] = p_far;
+		m_matrices[3].m_m[14] = -(p_near * p_far);
+	}
+	else {
+		float aspect = g_unk0x65307c->m_aspect;
+		m_matrices[3].m_m[5] = p_scale;
+		m_matrices[3].m_m[10] = 0.0001f;
+		m_matrices[3].m_m[15] = 1.0f;
+		projection[0] = aspect * p_scale;
+	}
+	SetRenderState(D3DRS_CULLMODE, m_unk0x80c ? 2 : 3);
+	m_unk0x784 = (float) (unsigned int) g_unk0x65307c->m_width * 0.0015625f * g_unk0x536bc4 * projection[0];
+	if (m_unk0x80c == 1) {
+		projection[0] = projection[0] * -1.0f;
+	}
+	m_device->SetTransform(D3DTS_PROJECTION, (D3DMATRIX*) projection);
+}
+
+// FUNCTION: LEGORACERS2 0x4dede0
+sKeyEntry* sKeyTable::FUN_004dede0(int p_key)
+{
+	for (short i = 0; i < m_count; i++) {
+		if (m_entries[i].m_key == p_key) {
+			return &m_entries[i];
+		}
+	}
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4dee20
+void cDisplay::VTable0x088(int p_value)
+{
+	if (p_value == 1 && m_unk0x24570 == 1) {
+		SetRenderState((D3DRENDERSTATETYPE) 0x34, 1);
+	}
+	else {
+		SetRenderState((D3DRENDERSTATETYPE) 0x34, 0);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4dee90
+void cDisplay::VTable0x08c(int)
+{
+	if (m_unk0x24570 == 1) {
+		VTable0x094(0, 0, 0);
+		VTable0x094(1, 0, 0);
+		VTable0x094(2, 0, 0);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4deed0
+void cDisplay::VTable0x090(unsigned int p_func)
+{
+	if (m_unk0x24570 == 1) {
+		switch (p_func) {
+		case 0:
+			SetRenderState((D3DRENDERSTATETYPE) 0x38, 1);
+			break;
+		case 1:
+			SetRenderState((D3DRENDERSTATETYPE) 0x38, 2);
+			break;
+		case 2:
+			SetRenderState((D3DRENDERSTATETYPE) 0x38, 3);
+			break;
+		case 3:
+			SetRenderState((D3DRENDERSTATETYPE) 0x38, 4);
+			break;
+		case 4:
+			SetRenderState((D3DRENDERSTATETYPE) 0x38, 5);
+			break;
+		case 5:
+			SetRenderState((D3DRENDERSTATETYPE) 0x38, 6);
+			break;
+		case 6:
+			SetRenderState((D3DRENDERSTATETYPE) 0x38, 7);
+			break;
+		case 7:
+			SetRenderState((D3DRENDERSTATETYPE) 0x38, 8);
+			break;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4deff0
+void cDisplay::VTable0x094(int p_which, unsigned int p_op, int p_ref)
+{
+	if (m_unk0x24570 == 1) {
+		int state = p_which;
+		switch (state) {
+		case 0:
+			state = 0x35;
+			break;
+		case 1:
+			state = 0x36;
+			break;
+		case 2:
+			state = 0x37;
+			break;
+		}
+		switch (p_op) {
+		case 0:
+			SetRenderState((D3DRENDERSTATETYPE) state, 1);
+			break;
+		case 1:
+			SetRenderState((D3DRENDERSTATETYPE) state, 2);
+			break;
+		case 2:
+			SetRenderState((D3DRENDERSTATETYPE) state, 3);
+			SetRenderState((D3DRENDERSTATETYPE) 0x39, p_ref);
+			break;
+		case 3:
+			SetRenderState((D3DRENDERSTATETYPE) state, 4);
+			break;
+		case 4:
+			SetRenderState((D3DRENDERSTATETYPE) state, 5);
+			break;
+		case 5:
+			SetRenderState((D3DRENDERSTATETYPE) state, 6);
+			break;
+		case 6:
+			SetRenderState((D3DRENDERSTATETYPE) state, 7);
+			break;
+		case 7:
+			SetRenderState((D3DRENDERSTATETYPE) state, 8);
+			break;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4df220
+void cDisplay::VTable0x0c4()
+{
+	m_unk0xc6274 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4df230
+void cDisplay::VTable0x0cc(int p_value)
+{
+	m_unk0xc6288 = 1;
+	m_unk0xc628c = p_value;
+}
+
+// FUNCTION: LEGORACERS2 0x4df250
+void cDisplay::VTable0x0d0()
+{
+	m_unk0xc6288 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4df6b0
+void cDisplay::VTable0x144(int p_a, int p_b, float, float)
+{
+	FUN_004df760();
+	VTable0x0c8(p_b);
+	FUN_004e1e60(p_a);
+}
+
+inline float FUN_inline_Pass(float p_value)
+{
+	return p_value;
+}
+
+// FUNCTION: LEGORACERS2 0x4df6e0
+void cDisplay::VTable0x14c(sRenderItem* p_item)
+{
+	VTable0x144(p_item->m_unk0x20, p_item->m_unk0x48, FUN_inline_Pass(p_item->m_unk0x38), FUN_inline_Pass(p_item->m_unk0x34));
+	VTable0x148(p_item);
+}
+
+// FUNCTION: LEGORACERS2 0x4df720
+unsigned char* cDisplay::FUN_004df720()
+{
+	if (m_unk0xc7ef4 + 4 > 0x800) {
+		FUN_004df760();
+	}
+	int n = m_unk0xc7ef4;
+	m_unk0xc7ef4 = n + 4;
+	return m_unk0xc7f00 + n * 0x20;
+}
+
+// FUNCTION: LEGORACERS2 0x4df760
+void cDisplay::FUN_004df760()
+{
+	if (m_unk0xc7ef4 != 0) {
+		m_unk0xc7ef8->Unlock();
+		g_unk0x67bd58 = m_device->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, m_unk0xc7ef4, 0, m_unk0xc7ef4 >> 1);
+		m_unk0xc7ef4 = 0;
+		m_unk0xc7ef8->Lock(0, 0x10000, &m_unk0xc7f00, 0x2800);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4dfb20
+int cDisplay::VTable0x024()
+{
+	m_device->Present(0, 0, 0, 0);
+	for (int i = 0; i < 8; i++) {
+		m_stageTextures[i] = (IDirect3DBaseTexture8*) 0x12345678;
+	}
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4dfb60
+void cDisplay::FUN_004dfb60(sTextureRef* p_ref, int p_stage)
+{
+	float local[16];
+	sMatrixSlot* slot = 0;
+	if (m_unk0xc70a0 == 1) {
+		slot = &m_unk0xc70a4[p_ref->m_type];
+		slot->m_valid = 1;
+	}
+	if (p_ref->m_type == 1 || p_ref->m_type == 9) {
+		if ((m_textures[p_ref->m_index].m_d3dFlags & 8) == 8) {
+			if (slot != 0) {
+				COPY_MEMORY2(local, m_matrices, 0x40, copy1)
+				FUN_004ddeb0(local, slot->m_m);
+				m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_unk0x54ae10[p_stage], (D3DMATRIX*) local);
+				return;
+			}
+			m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_unk0x54ae10[p_stage], (D3DMATRIX*) m_matrices);
+			return;
+		}
+		if (slot != 0) {
+			COPY_GLOBAL(local, g_unk0x54ae70, 0x40, copy2)
+			FUN_004ddeb0(local, slot->m_m);
+			m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_unk0x54ae10[p_stage], (D3DMATRIX*) local);
+			return;
+		}
+		m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_unk0x54ae10[p_stage], (D3DMATRIX*) g_unk0x54ae30);
+	}
+	else if (slot != 0) {
+		m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_unk0x54ae10[p_stage], (D3DMATRIX*) slot->m_m);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4dfd10
+int cDisplay::VTable0x120(sTextureRef* p_ref, int p_flag)
+{
+	int bits = 0;
+	if (p_ref->m_type == 1 || p_ref->m_type == 9) {
+		if (p_ref->m_type == 9 && (m_textures[p_ref->m_index].m_d3dFlags & 8) == 8) {
+			bits = (p_flag == 1) ? 0x10 : 0x30;
+			p_ref->m_flags = (p_ref->m_flags & 0xf) | bits;
+			return bits;
+		}
+		bits = 0x30;
+	}
+	p_ref->m_flags = (p_ref->m_flags & 0xf) | bits;
+	return bits;
+}
+
+// FUNCTION: LEGORACERS2 0x4dfd80
+void cDisplay::VTable0x0f0(cTexture* p_texture)
+{
+	IDirect3DSurface8* depth;
+	m_device->GetDepthStencilSurface(&depth);
+	cTexture* texture = p_texture;
+	if (texture == 0) {
+		m_device->SetRenderTarget(g_unk0x67bd68, depth);
+		m_device->SetViewport((D3DVIEWPORT8*) g_unk0x67bd6c);
+		FUN_004ae480((int*) g_unk0x67bd6c);
+		g_unk0x67bd68 = 0;
+		g_unk0x67bd6c = 0;
+		return;
+	}
+	if (g_unk0x67bd68 == 0) {
+		m_device->GetRenderTarget(&g_unk0x67bd68);
+	}
+	if (g_unk0x67bd6c == 0) {
+		g_unk0x67bd6c = &m_unk0x24364[m_unk0x24524];
+	}
+	// The surface goes into the (now dead) parameter slot.
+	((IDirect3DTexture8*) texture->m_d3dTexture)->GetSurfaceLevel(0, (IDirect3DSurface8**) &p_texture);
+	m_device->SetRenderTarget((IDirect3DSurface8*) p_texture, depth);
+	D3DVIEWPORT8 viewport;
+	viewport.Width = *(short*) ((char*) texture + 0x88);
+	viewport.Height = *(short*) ((char*) texture + 0x8a);
+	viewport.X = 0;
+	viewport.Y = 0;
+	viewport.MinZ = 0.0f;
+	viewport.MaxZ = 1.0f;
+	m_device->SetViewport(&viewport);
+	FUN_004ae480((int*) &viewport);
+}
+
+// FUNCTION: LEGORACERS2 0x4dfec0
+void cDisplay::FUN_004dfec0(float* p_colour)
+{
+	memcpy(m_unk0x24578, p_colour, 0x10);
+	unsigned char* c = (unsigned char*) &m_unk0x24598;
+	c[2] = (unsigned char) FUN_inline_DisplayFloatToInt(p_colour[0] * 255.0f);
+	c[1] = (unsigned char) FUN_inline_DisplayFloatToInt(p_colour[1] * 255.0f);
+	c[0] = (unsigned char) FUN_inline_DisplayFloatToInt(p_colour[2] * 255.0f);
+	c[3] = (unsigned char) FUN_inline_DisplayFloatToInt(p_colour[3] * 255.0f);
+	SetRenderState((D3DRENDERSTATETYPE) 0x8b, m_unk0x24598);
+}
+
+// FUNCTION: LEGORACERS2 0x4dff90
+int cDisplay::FUN_004dff90()
+{
+	return m_unk0x2459c;
+}
+
+// FUNCTION: LEGORACERS2 0x4dffa0
+unsigned int cDisplay::FUN_004dffa0()
+{
+	return ~m_unk0x2459c & 0xffffff;
+}
+
+// FUNCTION: LEGORACERS2 0x4dffb0
+void cDisplay::VTable0x150(int p_count)
+{
+	if (m_unk0x24570 == 1) {
+		g_unk0x67bd58 = m_device->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, p_count, 0, p_count >> 1);
+		SetRenderState(D3DRS_CULLMODE, (m_unk0x80c != 0) + 2);
+		if (m_unk0xc7ec8 == 0) {
+			SetRenderState((D3DRENDERSTATETYPE) 0x37, 8);
+		}
+		g_unk0x67bd58 = m_device->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, p_count, 0, p_count >> 1);
+		SetRenderState(D3DRS_CULLMODE, m_unk0x80c ? 2 : 3);
+		if (m_unk0xc7ec8 == 0) {
+			SetRenderState((D3DRENDERSTATETYPE) 0x37, 7);
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4e02d0
+void cDisplay::VTable0x138(const void* p_vertices, int p_count)
+{
+	int shader = m_unk0xc7620;
+	m_unk0xc761c = 0;
+	if (shader != 2) {
+		m_unk0xc7620 = 2;
+		m_device->SetVertexShader(2);
+	}
+	FUN_004e1e60(-1);
+	SetRenderState(D3DRS_ALPHABLENDENABLE, 0);
+	SetRenderState((D3DRENDERSTATETYPE) 0x89, 0);
+	VTable0x09c(2);
+	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_LINELIST, p_count / 2, p_vertices, 12);
+	VTable0x09c(0);
+	SetRenderState((D3DRENDERSTATETYPE) 0x89, 1);
+}
+
+// FUNCTION: LEGORACERS2 0x4e03d0
+void cDisplay::VTable0x13c(const void* p_vertices, int p_count)
+{
+	int shader = m_unk0xc7620;
+	m_unk0xc761c = 0;
+	if (shader != 0x12) {
+		m_unk0xc7620 = 0x12;
+		m_device->SetVertexShader(0x12);
+	}
+	FUN_004e1e60(-1);
+	sMaterialView* material = (sMaterialView*) ((cUnk0x549dfcView*) this)->FUN_004c06d0(0);
+	material->FUN_004fb7f0(m_unk0x24528);
+	sFloat4 zero;
+	zero.m_v[0] = 0.0f;
+	zero.m_v[1] = 0.0f;
+	zero.m_v[2] = 0.0f;
+	zero.m_v[3] = 0.0f;
+	*(sFloat4*) m_unk0x24538 = zero;
+	sFloat4 one;
+	one.m_v[0] = 1.0f;
+	one.m_v[1] = 1.0f;
+	one.m_v[2] = 1.0f;
+	one.m_v[3] = 1.0f;
+	*(sFloat4*) m_unk0x24528 = one;
+	*(sFloat4*) m_unk0x24558 = zero;
+	m_device->SetMaterial((D3DMATERIAL8*) m_unk0x24528);
+	SetRenderState((D3DRENDERSTATETYPE) 0x1d, 0);
+	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
+	VTable0x0c8(0);
+	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, p_count / 3, p_vertices, 0x18);
+}
+
+// FUNCTION: LEGORACERS2 0x4e0d40
+void cDisplay::FUN_004e0d40(int p_buffer, int p_stride, int p_shader)
+{
+	if (p_buffer == 0) {
+		m_unk0xc761c = 0;
+		if (m_unk0xc7620 != p_shader) {
+			m_unk0xc7620 = p_shader;
+			m_device->SetVertexShader(p_shader);
+		}
+	}
+	else if (m_unk0xc761c != p_buffer) {
+		m_unk0xc761c = p_buffer;
+		m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) p_buffer, p_stride);
+		if (m_unk0xc7620 != p_shader) {
+			m_unk0xc7620 = p_shader;
+			m_device->SetVertexShader(p_shader);
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4e18a0
+void cDisplay::VTable0x168(int p_index, const sMatrix33* p_rot, const sVec3* p_pos)
+{
+	sMatrixSlot* slot = &m_unk0xc70a4[p_index];
+	FUN_inline_SetFloat(&slot->m_m[0], p_rot->m_m[0][0]);
+	FUN_inline_SetFloat(&slot->m_m[1], p_rot->m_m[1][0]);
+	FUN_inline_SetFloat(&slot->m_m[2], p_rot->m_m[2][0]);
+	FUN_inline_SetFloat(&slot->m_m[4], p_rot->m_m[0][1]);
+	FUN_inline_SetFloat(&slot->m_m[5], p_rot->m_m[1][1]);
+	FUN_inline_SetFloat(&slot->m_m[6], p_rot->m_m[2][1]);
+	FUN_inline_SetFloat(&slot->m_m[8], p_rot->m_m[0][2]);
+	FUN_inline_SetFloat(&slot->m_m[9], p_rot->m_m[1][2]);
+	FUN_inline_SetFloat(&slot->m_m[10], p_rot->m_m[2][2]);
+	slot->m_m[12] = p_pos->m_x;
+	slot->m_m[13] = p_pos->m_y;
+	slot->m_m[14] = p_pos->m_z;
+	slot->m_m[11] = 0.0f;
+	slot->m_m[7] = 0.0f;
+	slot->m_m[3] = 0.0f;
+	slot->m_m[15] = 1.0f;
+	slot->m_valid = 1;
+	m_unk0xc70a0 = 1;
+}
