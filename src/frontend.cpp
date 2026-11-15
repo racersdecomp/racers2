@@ -1,4 +1,5 @@
 #include "frontend.h"
+#include "display.h"
 #include "maths.h"
 #include "app.h"
 #include <math.h>
@@ -46,16 +47,7 @@ inline void sGamePlayer::FUN_0044abd0(int p_a)
 	((cAIObject*) this)->FUN_0044abd0(p_a);
 }
 
-// A pair of floats with a constructor (the original initialises these dynamically).
-struct sFeCtorPoint {
-	float m_x;
-	float m_y;
-	sFeCtorPoint(float p_x, float p_y)
-	{
-		m_x = p_x;
-		m_y = p_y;
-	}
-};
+// sFeCtorPoint (a pair of floats with a constructor): frontend.h.
 
 // sFeColour (a colour with a byte-wise constructor): frontend.h.
 
@@ -1213,7 +1205,7 @@ void cFrontEnd::FUN_00422710()
 			changed = 1;
 			g_unk0x53e3bc->m_unk0x210 = b;
 			g_unk0x53e3bc->m_unk0x214 = c;
-			((cGfDisplayView*) g_unk0x549dfc)->FUN_004bec30(g_unk0x53e3bc->m_unk0x20c, g_unk0x53e3bc->m_unk0x210, g_unk0x53e3bc->m_unk0x214);
+			((cDisplay*) g_unk0x549dfc)->FUN_004bec30(g_unk0x53e3bc->m_unk0x20c, g_unk0x53e3bc->m_unk0x210, g_unk0x53e3bc->m_unk0x214);
 		}
 		int count = g_unk0x554470->m_unk0x4bc;
 		if (count > 1) {

@@ -10,7 +10,7 @@
 // factory object g_soundFactory. Not annotated.
 
 // GLOBAL: LEGORACERS2 0x6f9ae0
-cSoundFactory g_soundFactory("Sound");
+cSoundFactory g_soundFactory = cSoundFactory("Sound");
 
 // FUNCTION: LEGORACERS2 0x4ff930
 cObject* cSoundFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

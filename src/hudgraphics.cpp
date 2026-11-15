@@ -17,7 +17,7 @@ extern const float g_unk0x540108;
 extern const float g_unk0x5309e8;
 
 // GLOBAL: LEGORACERS2 0x56bf98
-sName24 g_unk0x56bf98("noname");
+sName24 g_unk0x56bf98 = sName24("noname");
 // GLOBAL: LEGORACERS2 0x56be88
 const float g_unk0x56be88 = 1.0f / g_unk0x540108;
 // GLOBAL: LEGORACERS2 0x56be8c
@@ -54,7 +54,7 @@ cGmObj0x90::cGmObj0x90()
 }
 
 // FUNCTION: LEGORACERS2 0x4342a0
-void cGmObj0x90::FUN_004342a0()
+void cGmObj0x90::FUN_004342a0(void* p_owner)
 {
 	int tex;
 
@@ -312,7 +312,7 @@ void sHudSprite::FUN_00434b00()
 }
 
 // FUNCTION: LEGORACERS2 0x434b20
-void cGmObj0x90::FUN_00434b20()
+void cGmObj0x90::FUN_00434b20(void* p_owner)
 {
 	if (m_flags & 1) {
 		m_flags &= 0xfffffffe;

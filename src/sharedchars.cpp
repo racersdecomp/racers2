@@ -1,5 +1,6 @@
 #include "maths.h"
 #include "sharedchars.h"
+#include "minifig.h"
 
 // Static initialisers: 0x47b4f0/0x47b500 (2 pi, from maths.h), 0x47b510/0x47b520 (g_noName),
 // 0x47b530/0x47b540, 0x47b560/0x47b570, 0x47b7a0/0x47b7b0, 0x47b960/0x47b970, 0x47bab0/0x47bac0,
@@ -7,7 +8,7 @@
 // belongs to the instance in FUN_0047b590.
 
 // GLOBAL: LEGORACERS2 0x572a48
-sName24 g_noName("noname");
+sName24 g_noName = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x547aa8
 float g_unk0x547aa8 = 0.5f;
@@ -204,8 +205,19 @@ int cUnk0x572748::FUN_0047bae0()
 	return (int) m_obj4->m_unk0x64;
 }
 
+// The description of the static character in slot 5 (filled by the static initialiser 0x47bc10): a
+// character body description with the martian skeleton and the Berg's animation files.
+struct sMartianBodyDesc : public sMiniFigBodyDesc {
+	sMartianBodyDesc(const char* p_skn, const char* p_bsb, const char* p_md2) : sMiniFigBodyDesc(p_skn, p_bsb, p_md2)
+	{
+		m_flags = 2;
+		m_placement.m_unk0x1c = 5.0f;
+		m_placement.m_unk0x20 = 0.3f;
+	}
+};
+
 // GLOBAL: LEGORACERS2 0x572850
-sUnk0x56e2a0 g_unk0x572850;
+sMartianBodyDesc g_unk0x572850 = sMartianBodyDesc("game data\\animation\\martian\\martian.skn", "game data\\animation\\theberg\\theberg.bsb", "game data\\animation\\theberg\\theberg.md2");
 
 // FUNCTION: LEGORACERS2 0x47bdf0
 cStaticChar* cUnk0x572748::FUN_0047bdf0()

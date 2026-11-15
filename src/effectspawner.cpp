@@ -71,7 +71,7 @@ const float c_unk0x547488 = 0.5f;
 // Compiler-generated: the maths.h 2 pi initialiser pair (0x473150 thunk, 0x473160).
 
 // GLOBAL: LEGORACERS2 0x571e48
-sName24 g_unk0x571e48("noname");
+sName24 g_unk0x571e48 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x571ca8
 float g_unk0x571ca8 = g_unk0x52f2d0 / c_unk0x547488;
@@ -383,7 +383,7 @@ void cUnk0x4731f0::FUN_00473fb0(sVec3* p_pos, float p_a, float p_b, int p_c, sCo
 }
 
 // FUNCTION: LEGORACERS2 0x474010
-void cUnk0x4731f0::FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, int p_d, unsigned int p_colour1, unsigned int p_colour2, int p_e)
+void cUnk0x4731f0::FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, unsigned int p_colour1, unsigned int p_colour2, int p_e)
 {
 	cFxTrail* trail = (cFxTrail*) FUN_00473f00(&m_unk0x2c);
 	if (trail != 0) {
@@ -461,7 +461,7 @@ void cUnk0x4731f0::FUN_004741d0(sVec3* p_pos, float p_scale, int p_type)
 		FUN_00473fb0(p_pos, p_scale, 3.0f, 1000, sColour(0xffff00), 1.0f);
 	}
 	if (type & 4) {
-		FUN_00474010(p_pos, p_scale, 15.0f, 2.0f, 0, 0, 0, 0);
+		FUN_00474010(p_pos, p_scale, 15.0f, 2.0f, 0.0f, 0, 0, 0);
 	}
 	if (type & 0x10) {
 		FUN_00474070(p_pos, p_scale, 5, 0);

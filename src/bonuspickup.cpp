@@ -14,10 +14,36 @@
 // 5-byte-thunk + initialiser pairs (0x495a30 ... 0x495af0) are dynamic initialisers of the globals
 // below (not annotated). 0x495b90 + 0x495ba0 is the dynamic initialiser of g_unk0x5780e0.
 
-extern sGeneralMobileDesc g_unk0x5780e0;
+// The description of the pickup's child objects (the model name is set when it is used).
+struct sBonusPickupDesc : public sGeneralMobileDesc {
+	sBonusPickupDesc()
+	{
+		m_flags = 2;
+		m_name = sName24("NoName");
+		m_parentName = sName24(g_unk0x553888);
+		m_placement.m_pos.m_x = 0.0f;
+		m_placement.m_pos.m_y = 0.0f;
+		m_placement.m_pos.m_z = 0.0f;
+		m_placement.m_rot.m_x = 0.0f;
+		m_placement.m_rot.m_y = 0.0f;
+		m_placement.m_rot.m_z = 0.0f;
+		m_placement.m_rot.m_w = 1.0f;
+		m_placement.m_unk0x1c = 0.5f;
+		m_placement.m_unk0x20 = 0.5f;
+		m_placement.m_unk0x24 = 0.0f;
+		((float*) m_unk0x5c)[0] = 1.0f;
+		((float*) m_unk0x60)[0] = 1.0f;
+		((float*) m_unk0x60)[1] = 1.0f;
+		((float*) m_unk0x60)[2] = 1.0f;
+		m_mobileFlags = 0;
+	}
+};
+
+// GLOBAL: LEGORACERS2 0x5780e0
+sBonusPickupDesc g_unk0x5780e0;
 
 // GLOBAL: LEGORACERS2 0x5781d8
-static sName24 g_noName("noname");
+static sName24 g_noName = sName24("noname");
 
 static const float k_unk0x549330 = 0.5f;
 static const float k_unk0x53447c = 0.25f;

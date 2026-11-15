@@ -1,6 +1,7 @@
 #include "bonusai.h"
 
 #include "maths.h"
+#include <math.h>
 #include "objectfactory.h"
 
 // ci-ui merge: views of other units forward inline to the real classes.
@@ -23,17 +24,28 @@ inline void cBonusAIPaths::FUN_004b6930(sBonusAITrack** p_track, int* p_index, s
 	((cAISupervisor*) this)->FUN_004b6930((cAISection**) p_track, p_index, (float*) p_pos);
 }
 
+inline void cBonusAIPaths::FUN_004b67f0(sBonusAITrack** p_track, int* p_index, sVec3* p_pos, int p_forward, sVec3* p_out, int p_a6, sVec3 p_dir)
+{
+	((cAISupervisor*) this)->FUN_004b67f0((cAISection**) p_track, p_index, (float*) p_pos, p_forward, (float*) p_out, p_a6, p_dir);
+}
+
 // Unit 0x454be0 - 0x455ae0. 0x454be0 / 0x454bf0 are the maths.h initialiser; 0x454c00 .. 0x454c80
 // are the dynamic initialisers of the globals below.
 
 // GLOBAL: LEGORACERS2 0x56f7a8
-static sName24 g_unk0x56f7a8("noname");
+static sName24 g_unk0x56f7a8 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x543574
 static const float k_unk0x543574 = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x531fb4
 static const float k_unk0x531fb4 = 0.25f;
+
+// GLOBAL: LEGORACERS2 0x531fb8
+static const float k_unk0x531fb8 = 0.7f;
+
+// GLOBAL: LEGORACERS2 0x531fc0
+static const float k_unk0x531fc0 = 0.6f;
 
 // GLOBAL: LEGORACERS2 0x531fbc
 static const float k_unk0x531fbc = 18.0f;
@@ -51,7 +63,7 @@ public:
 };
 
 // GLOBAL: LEGORACERS2 0x56f788
-cBonusAIObjectFactory g_bonusAIObjectFactory("cBonusAIObject");
+cBonusAIObjectFactory g_bonusAIObjectFactory = cBonusAIObjectFactory("cBonusAIObject");
 
 // GLOBAL: LEGORACERS2 0x56f7c0
 int cBonusAIObject::s_count = 0;
@@ -162,9 +174,112 @@ int cBonusAIObject::VTable0x18(float p_time)
 	return 1;
 }
 
-// STUB: LEGORACERS2 0x455070
+// Steering. Works out the direction the car should head in (towards the path ahead, or the stored
+// target direction), the angle between that and the car's heading (scaled to -1 .. 1 over 90
+// degrees, signed by which side the target is on), corrects it by how far the car is to either side
+// of the current node's line, sets the control bits and writes the steering axis (-127 .. 127).
+// FUNCTION: LEGORACERS2 0x455070
 void cBonusAIObject::FUN_00455070(float p_time)
 {
+	sBonusAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];
+	sVec3 target;
+	sMatrix33* m;
+	sVec3 heading;
+	if (m_unk0x260 == 1) {
+		m = m_unk0x58->m_body.VTable0x18();
+		sVec3 fwd;
+		fwd.m_x = m->m_m[0][2];
+		fwd.m_y = m->m_m[1][2];
+		fwd.m_z = m->m_m[2][2];
+		m_unk0x60->FUN_004b67f0(&m_unk0x68, &m_unk0x6c, m_unk0x58->m_body.VTable0x14(), 1, &target, 0, fwd);
+	}
+	else {
+		target = m_unk0x278;
+	}
+
+	m = m_unk0x58->m_body.VTable0x18();
+	heading.m_x = m->m_m[0][2];
+	heading.m_y = m->m_m[1][2];
+	heading.m_z = m->m_m[2][2];
+	heading.m_y = 0.0f;
+	target.m_y = 0.0f;
+	if (target.m_z * target.m_z + target.m_x * target.m_x < 0.001f) {
+		target = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+	}
+	if (heading.m_z * heading.m_z + heading.m_x * heading.m_x < 0.001f) {
+		heading = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+	}
+	heading.FUN_004a4c80();
+	target.FUN_004a4c80();
+	float dot = target.m_z * heading.m_z + target.m_x * heading.m_x + target.m_y * heading.m_y;
+	if (dot > 1.0f) {
+		dot = 1.0f;
+	}
+	else if (dot < -1.0f) {
+		dot = -1.0f;
+	}
+	float steer = (float) (acos(dot) / (g_pi * 0.0055555557f * 90.0f));
+
+	m = m_unk0x58->m_body.VTable0x18();
+	heading.m_x = m->m_m[0][0];
+	heading.m_y = m->m_m[1][0];
+	heading.m_z = m->m_m[2][0];
+	heading.m_y = 0.0f;
+	if (heading.m_z * heading.m_z + heading.m_x * heading.m_x < 0.001f) {
+		heading = FUN_inline_Vec3(1.0f, 0.0f, 0.0f);
+	}
+	heading.FUN_004a4c80();
+	if (target.m_z * heading.m_z + target.m_x * heading.m_x + target.m_y * heading.m_y < 0.0f) {
+		steer = -steer;
+	}
+
+	if (m_unk0x260 == 1) {
+		sVec3 toNode = node->m_pos;
+		toNode -= *m_unk0x58->m_body.VTable0x14();
+		toNode.m_y = 0.0f;
+		sVec3 side;
+		side.m_x = node->m_dir.m_z - 0.0f;
+		side.m_y = 0.0f;
+		side.m_z = 0.0f - node->m_dir.m_x;
+		side.FUN_004a4c80();
+		float lateral = side.m_z * toNode.m_z + side.m_x * toNode.m_x + side.m_y * toNode.m_y;
+		if (lateral >= 0.0f) {
+			float t = lateral / node->m_unk0x18;
+			steer = steer + (t - k_unk0x531fb8 * t);
+		}
+		else {
+			float t = -lateral / node->m_unk0x1c;
+			steer = steer - (t - k_unk0x531fb8 * t);
+		}
+		m_unk0x5c.SetBit1(0);
+		m_unk0x5c.SetBit0(1);
+		m_unk0x5c.SetBit2(0);
+		m_unk0x258 = 0;
+		if (m_unk0x254 < m_unk0x264) {
+			m_unk0x5c.SetBit1(1);
+		}
+	}
+
+	if (m_unk0x58->m_unk0x1d8 == 0) {
+		p_time = p_time + m_unk0x268;
+		m_unk0x268 = p_time;
+		if (k_unk0x531fc0 < p_time) {
+			m_unk0x5c.SetBit1(1);
+			steer = 0.0f;
+		}
+	}
+	else {
+		m_unk0x268 = 0;
+	}
+
+	float out = steer;
+	if (out < -1.0f) {
+		out = -1.0f;
+	}
+	else if (out > 1.0f) {
+		out = 1.0f;
+	}
+	m_unk0x5c.m_unk0x02 = (unsigned char) (int) (out * 127.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x4554e0

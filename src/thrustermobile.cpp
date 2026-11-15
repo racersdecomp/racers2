@@ -1,6 +1,11 @@
 #include "thrustermobile.h"
 
 #include "maths.h"
+#include "flarelist.h"
+#include "gmglobals.h"
+#include "model.h"
+#include "waterfall.h"
+#include <string.h>
 
 // Unit 0x451cb0 - 0x452360. The 2 pi initialiser is 0x451cb0/0x451cc0 and the factory's is
 // 0x452320/0x452330. 0x452350 is the compiler's this-adjusting thunk for the destructor in the
@@ -18,9 +23,67 @@ cThrusterMobile::~cThrusterMobile()
 {
 }
 
-// STUB: LEGORACERS2 0x451d80
+// Creates the two thruster steam points (first time only), puts the object into the "always
+// update" state, and on the first call adds the thruster flares at THRUSTERPOS01/02 and the
+// engine flare at FLAREPOS01 (positions come from the model's meshes of those names).
+// FUNCTION: LEGORACERS2 0x451d80
 void cThrusterMobile::FUN_004a2f10()
 {
+	if (!(m_flags & 0x800000)) {
+		sSteamPointDesc desc;
+		*(unsigned int*) desc.m_color = m_unk0x190;
+		desc.m_rot.FUN_inline_Set(0.0f, 0.0f, 0.0f);
+		desc.m_rot.m_w = 1.0f;
+		desc.m_unk0x54 = 0.5f;
+		desc.m_unk0x58 = -0.45f;
+		desc.m_unk0x5c = 0.75f;
+		desc.m_unk0x60 = 0.5f;
+		desc.m_unk0x64 = 0.25f;
+		desc.m_unk0x68 = 1.0f;
+		desc.m_unk0x6c = 0.15f;
+		desc.m_unk0x70 = 0.5f;
+		desc.m_unk0x74 = 1.0f;
+		m_unk0x184 = new cSteamPoint((sObjectDesc*) &desc);
+		m_unk0x184->FUN_004a2f10();
+		m_unk0x188 = new cSteamPoint((sObjectDesc*) &desc);
+		m_unk0x188->FUN_004a2f10();
+	}
+
+	cGeneralMobile::FUN_004a2f10();
+	m_flags = (m_flags & 0xffe03fff) | 0x2000;
+	if (m_unk0x180 == 0) {
+		m_unk0x180 = 1;
+		sFlareDesc flare;
+		unsigned char* thruster = (unsigned char*) &m_unk0x18c;
+		flare.m_color.m_value = 0xffffffff;
+		flare.m_color.m_bytes.m_r = thruster[0];
+		flare.m_color.m_bytes.m_g = thruster[1];
+		flare.m_color.m_bytes.m_b = thruster[2];
+		flare.m_color.m_bytes.m_a = thruster[3];
+		flare.m_attach = this;
+		flare.m_texture = 0;
+		flare.m_size = 1.25f;
+		sVec3 pos;
+		FUN_00452110(&pos, "THRUSTERPOS01");
+		flare.m_pos = pos;
+		g_unk0x55449c->m_unk0x84->FUN_00477170(&flare);
+		((cSteamPoint*) m_unk0x184)->FUN_004d09d0((cUnk0x54*) (cMobileBody*) this, &pos);
+		FUN_00452110(&pos, "THRUSTERPOS02");
+		flare.m_pos = pos;
+		g_unk0x55449c->m_unk0x84->FUN_00477170(&flare);
+		((cSteamPoint*) m_unk0x188)->FUN_004d09d0((cUnk0x54*) (cMobileBody*) this, &pos);
+		if (FUN_00452110(&pos, "FLAREPOS01")) {
+			flare.m_pos = pos;
+			unsigned char* engine = (unsigned char*) &m_unk0x194;
+			flare.m_color.m_bytes.m_r = engine[0];
+			flare.m_color.m_bytes.m_g = engine[1];
+			flare.m_color.m_bytes.m_b = engine[2];
+			flare.m_color.m_bytes.m_a = engine[3];
+			flare.m_size = 6.0f;
+			flare.m_texture = m_unk0x198;
+			g_unk0x55449c->m_unk0x84->FUN_00477170(&flare);
+		}
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4520d0
@@ -33,9 +96,62 @@ void cThrusterMobile::FUN_004a2fe0()
 	delete m_unk0x184;
 }
 
-// STUB: LEGORACERS2 0x452110
+// Finds the mesh of the model whose material texture has the base name p_name and returns the
+// average of its vertices in p_out (0 when there is no such mesh).
+// FUNCTION: LEGORACERS2 0x452110
 int cThrusterMobile::FUN_00452110(sVec3* p_out, const char* p_name)
 {
+	sVec3 zero;
+	zero.m_x = 0.0f;
+	zero.m_y = 0.0f;
+	zero.m_z = 0.0f;
+	*p_out = zero;
+	cModel* model = m_unk0x48->m_unk0x08;
+	int count = model->m_groups->m_numMeshes;
+	int i;
+	int offset = 0;
+	for (i = 0; i < count; i++, offset += 0x3c) {
+		sModelMesh* mesh = (sModelMesh*) ((char*) model->m_groups->m_meshes + offset);
+		sUnk0x08* layer = mesh->FUN_inline_FindLayer(0);
+		int id;
+		if (!layer) {
+			id = -1;
+		}
+		else {
+			id = layer->m_unk0x04.m_unk0x00;
+		}
+
+		cTextureObject* texture = g_renderer->VTable0x114(id);
+		sFileName file(texture->m_name);
+		sName24 base;
+		file.FUN_004a2420(&base);
+		if (strcmp(p_name, base.m_name) == 0) {
+			cVertexBufferView* verts = mesh->m_unk0x0c;
+			int n = verts->VTable0x30();
+			verts->VTable0x04(0, n, 0, 0);
+			verts->VTable0x4c(0);
+			int left = n;
+			if (n > 0) {
+				do {
+					sVec3* v = verts->VTable0x58();
+					p_out->m_x = p_out->m_x + v->m_x;
+					p_out->m_y = v->m_y + p_out->m_y;
+					p_out->m_z = v->m_z + p_out->m_z;
+					verts->VTable0x50();
+					left--;
+				} while (left != 0);
+			}
+
+			verts->VTable0x08(0);
+			g_renderer->FUN_004c06d0(mesh->m_unk0x04)->m_unk0x44 = 2.0f;
+			float scale = 1.0f / (float) n;
+			p_out->m_x = scale * p_out->m_x;
+			p_out->m_y = scale * p_out->m_y;
+			p_out->m_z = scale * p_out->m_z;
+			return 1;
+		}
+	}
+
 	return 0;
 }
 

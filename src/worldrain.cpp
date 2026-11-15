@@ -877,7 +877,7 @@ void cWorldRain::FUN_004aa790()
 
 // 0x46d770 / 0x46d780: compiler-generated static initialiser of the factory below.
 // GLOBAL: LEGORACERS2 0x5719f0
-cWorldRainFactory g_worldRainFactory("cWorldRain");
+cWorldRainFactory g_worldRainFactory = cWorldRainFactory("cWorldRain");
 
 // FUNCTION: LEGORACERS2 0x46d7a0
 cObject* cWorldRainFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

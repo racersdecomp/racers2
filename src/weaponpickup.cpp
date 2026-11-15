@@ -38,7 +38,7 @@ inline void FUN_inline_SetHidden(unsigned int* p_flags)
 // 0x577078: g_hitAPickup (eventnames.cpp).
 
 // GLOBAL: LEGORACERS2 0x575900
-cWeaponPickupFactory g_weaponPickupFactory("cWeaponPickup");
+cWeaponPickupFactory g_weaponPickupFactory = cWeaponPickupFactory("cWeaponPickup");
 
 // FUNCTION: LEGORACERS2 0x489220
 cWeaponPickup::cWeaponPickup(sObjectDesc* p_desc)
@@ -57,9 +57,88 @@ cWeaponPickup::~cWeaponPickup()
 {
 }
 
-// STUB: LEGORACERS2 0x4892a0
+// The description of the brick model child (the original is 0xf0 bytes: an sGeneralMobileDesc up to its
+// m_mobileFlags). Built at start-up by 0x489090 (no callers: a compiler-generated dynamic
+// initialiser): flags 2, name "PowerupBrick", no parent, placement at the origin facing straight,
+// scale 1.
+struct sWeaponPickupDesc {
+	sWeaponPickupDesc()
+	{
+		m_flags = 2;
+		m_name = sName24("PowerupBrick");
+		m_parentName = sName24(g_unk0x553888);
+		m_placement.m_pos.FUN_inline_Set(0.0f, 0.0f, 0.0f);
+		m_placement.m_rot.FUN_inline_Set(0.0f, 0.0f, 0.0f);
+		m_placement.m_rot.m_w = 1.0f;
+		m_placement.m_unk0x1c = 0.5f;
+		m_placement.m_unk0x20 = 0.5f;
+		m_placement.m_unk0x24 = 0.0f;
+		m_scale[0] = 1.0f;
+		m_scale[1] = 1.0f;
+		m_scale[2] = 1.0f;
+		m_scale[3] = 1.0f;
+		m_model = sFileName("game data\\common\\models\\pickups\\yellow_brick.md2");
+		m_mobileFlags = 0;
+	}
+
+	unsigned int m_flags;       // 0x00
+	sName24 m_name;             // 0x04
+	sName24 m_parentName;       // 0x1c
+	sPlacementDesc m_placement; // 0x34
+	float m_scale[4];           // 0x5c
+	sFileName m_model;          // 0x6c
+	unsigned int m_mobileFlags; // 0xec
+};
+
+// GLOBAL: LEGORACERS2 0x575920
+sWeaponPickupDesc g_unk0x575920;
+
+// Creates the brick model (a cGeneralMobile made from the description above) and the pickup sound
+// the first time, registers the pickup with the pickup manager, and starts in state 2 (hidden,
+// waiting) - or state 0 in the "race" game state.
+// FUNCTION: LEGORACERS2 0x4892a0
 void cWeaponPickup::FUN_004a2f10()
 {
+	int zero = 0;
+	if (!(m_flags & 0x800000)) {
+		m_child = new cGeneralMobile(8, (sGeneralMobileDesc*) &g_unk0x575920);
+		m_child->m_flags |= 0x400000;
+		cSoundManager* sound = FUN_004af2f0(1);
+		// GLOBAL: LEGORACERS2 0x575a18
+		static sName24 s_name = sName24("Rev");
+		// GLOBAL: LEGORACERS2 0x575a30
+		static sFileName s_file = sFileName("Game Data\\sounds\\common\\weppick.vag");
+		sSoundDesc desc(m_name, s_name, s_file);
+		sound->VTable0x34(&desc, this, zero);
+		m_sound = sound->VTable0x44(this, &s_name);
+		m_sound->VTable0x18(1.0f, 1.0f);
+		m_sound->VTable0x1c(1.0f);
+		m_sound->VTable0x08(0x80);
+		m_sound->VTable0x38();
+		sVec3* p = ((cUnk0x54*) ((char*) this + 0x58))->VTable0x14();
+		sVec3 pos;
+		pos.m_x = p->m_x;
+		pos.m_y = p->m_y;
+		pos.m_z = p->m_z;
+		pos.m_y = pos.m_y + 0.5f;
+		((cUnk0x54*) ((char*) this + 0x58))->VTable0x20(&pos);
+	}
+
+	cGeneralStatic::FUN_004a2f10();
+	cObject::m_unk0x50 = 1.0f;
+	g_unk0x5544a4->FUN_004900a0((int) this);
+	m_flags = (m_flags & 0xffe05fff) | 0x4000;
+	m_child->FUN_004a2f10();
+	FUN_004b9830((cUnk0x4d7eb0*) *(int*) ((char*) m_child + 0x60));
+	m_unk0xbc = zero;
+	m_unk0xc4 = (float) zero;
+	m_unk0xc8 = (float) zero;
+	if (g_unk0x53e3c0->m_unk0x08 == 5) {
+		FUN_004896e0(zero);
+	}
+	else {
+		FUN_004896e0(2);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4895b0
@@ -68,7 +147,7 @@ void cWeaponPickup::FUN_004a2fe0()
 	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
 	m_child->FUN_004a2fe0();
 	cGeneralStatic::FUN_004a2fe0();
-	FUN_004af2f0(1)->VTable0x3c((cSoundVoice*) m_sound);
+	FUN_004af2f0(1)->VTable0x3c(m_sound);
 	if (m_child) {
 		delete m_child;
 	}

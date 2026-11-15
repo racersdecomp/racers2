@@ -78,10 +78,150 @@ cWavStream::~cWavStream()
 	}
 }
 
-// STUB: LEGORACERS2 0x4f14e0
+// Opens the file and walks its RIFF chunks (fmt, fact, data; the data chunk's position is kept for
+// rewinding), then allocates the decoder state and creates the streaming buffer. The chunk tag is
+// read into the p_name parameter's own stack slot.
+// FUNCTION: LEGORACERS2 0x4f14e0
 int cWavStream::FUN_004f14e0(const char* p_name, int p_loop, IDirectSound* p_ds)
 {
-	return 0;
+	int flags = 0;
+	DWORD chunkSize;
+	DWORD riffSize;
+
+	m_file = CreateFileA(p_name, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, 0);
+	if (m_file == (HANDLE) -1) {
+		return 0;
+	}
+
+	m_filePos = 0;
+	FUN_004f2070(&p_name, 4);
+	if ((DWORD) p_name != 0x46464952) {
+		return 0;
+	}
+
+	FUN_004f2070(&riffSize, 4);
+	FUN_004f2070(&p_name, 4);
+	if ((DWORD) p_name != 0x45564157) {
+		return 0;
+	}
+
+	int ok = FUN_004f2070(&p_name, 4);
+	while (ok) {
+		if ((DWORD) p_name == 0x20746d66) {
+			FUN_004f2070(&chunkSize, 4);
+			if (chunkSize <= 0xe) {
+				if (chunkSize == 0xe) {
+					FUN_004f2070(&m_formatTag, 0xe);
+					m_extraBytes = 0;
+					m_bitsPerSample = 0;
+					m_extraSize = 0;
+				}
+				else {
+					FUN_004f20c0(chunkSize);
+				}
+			}
+			else {
+				FUN_005033c0(&m_formatTag, 0x34);
+				if (chunkSize < 0x34) {
+					FUN_004f2070(&m_formatTag, chunkSize);
+					m_extraBytes = 0;
+				}
+				else {
+					FUN_004f2070(&m_formatTag, 0x34);
+					m_extraBytes = chunkSize - 0x34;
+				}
+
+				if (m_extraBytes > 0) {
+					m_extra = GlobalAlloc(0, m_extraBytes);
+					if (!m_extra) {
+						m_extraBytes = 0;
+						FUN_004f20c0(0);
+					}
+					else {
+						FUN_004f2070(m_extra, m_extraBytes);
+					}
+				}
+
+				if (m_bitsPerSample != 4) {
+					return 0;
+				}
+
+				if (m_channels < 1) {
+					return 0;
+				}
+
+				if (m_channels > 2) {
+					return 0;
+				}
+
+				if (m_numCoef > 7) {
+					m_numCoef = 7;
+				}
+			}
+
+			flags |= 1;
+		}
+		else if ((DWORD) p_name == 0x61746164) {
+			FUN_004f2070(&m_dataSize, 4);
+			if (m_formatTag == 2) {
+				if (m_dataSize % 2 != 0) {
+					m_dataSize++;
+				}
+			}
+
+			flags |= 2;
+			m_dataStart = m_filePos;
+			if (flags == 3) {
+				break;
+			}
+
+			FUN_004f20c0(m_dataSize);
+		}
+		else if ((DWORD) p_name == 0x74636166) {
+			FUN_004f2070(&chunkSize, 4);
+			if (chunkSize != 4) {
+				FUN_004f20c0(chunkSize);
+			}
+			else {
+				FUN_004f2070(&m_factSamples, chunkSize);
+			}
+		}
+
+		if (flags == 3) {
+			break;
+		}
+
+		ok = FUN_004f2070(&p_name, 4);
+	}
+
+	int samplesPerBlock = m_samplesPerBlock;
+	m_unk0xa0 = m_blockAlign - samplesPerBlock;
+	m_unk0xa4 = samplesPerBlock * 2;
+	int bytes = m_blockAlign + 0x1c + samplesPerBlock * 4;
+	m_decoder = (sAdpcmState*) GlobalAlloc(0, bytes);
+	if (!m_decoder) {
+		return 0;
+	}
+
+	FUN_005033c0(m_decoder, bytes);
+	FUN_004f1970();
+	m_decoder->m_compressed = (unsigned char*) m_decoder + 0x18;
+	m_decoder->m_decoded = (short*) ((char*) m_decoder + m_blockAlign + 0x18);
+	int size = m_dataSize;
+	int blocks = size / m_blockAlign;
+	m_unk0xa8 = blocks;
+	if (size % m_blockAlign != 0) {
+		m_unk0xa8 = blocks + 1;
+	}
+
+	m_unk0xac = (size - m_unk0xa8 * m_unk0xa0) * 2;
+	m_wasPlaying = 0;
+	m_playing = 0;
+	FUN_004f1c00(p_ds, 0x5622, 1);
+	m_loop = p_loop;
+	m_busy = 0;
+	m_pending = 0;
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4f1800
@@ -347,9 +487,104 @@ void cWavStream::FUN_004f1d40(float p_volume)
 	}
 }
 
-// STUB: LEGORACERS2 0x4f1d70
+// Tables of the MS ADPCM decoder (step adaptation, then the two prediction coefficient sets).
+// GLOBAL: LEGORACERS2 0x54b6b0
+static const int g_adpcmAdapt[16] = {230, 230, 230, 230, 307, 409, 512, 614, 768, 614, 512, 409, 307, 230, 230, 230};
+// GLOBAL: LEGORACERS2 0x54b6f0
+static const int g_adpcmCoef1[7] = {256, 512, 0, 192, 240, 460, 392};
+// GLOBAL: LEGORACERS2 0x54b70c
+static const int g_adpcmCoef2[7] = {0, -256, 0, 64, 0, -208, -232};
+
+// Reads and decodes one ADPCM block into m_decoder->m_decoded (16-bit samples, channels
+// interleaved): the block header gives the predictor, step and the first two samples of each
+// channel, the 4-bit codes follow.
+// FUNCTION: LEGORACERS2 0x4f1d70
 void cWavStream::FUN_004f1d70()
 {
+	int st[4];
+	int channels = m_channels;
+	int mask = channels - 1;
+	int total = m_unk0xac - m_decoder->m_samplesDecoded;
+	int count = m_unk0xa4;
+	if (count >= total) {
+		count = total;
+	}
+
+	int back = channels * -2;
+	int bytes = count / channels + m_unk0xa0;
+	FUN_004f2070(m_decoder->m_compressed, bytes);
+	unsigned char* block = m_decoder->m_compressed;
+	int header;
+	if (m_channels == 1) {
+		st[0] = block[0];
+		st[3] = 0;
+		st[2] = *(short*) (block + 1);
+		m_decoder->m_decoded[1] = *(short*) (block + 3);
+		m_decoder->m_decoded[0] = *(short*) (block + 5);
+		header = 7;
+	}
+	else {
+		st[0] = block[0];
+		st[1] = block[1];
+		st[2] = *(short*) (block + 2);
+		st[3] = *(short*) (block + 4);
+		m_decoder->m_decoded[2] = *(short*) (block + 6);
+		m_decoder->m_decoded[3] = *(short*) (block + 8);
+		m_decoder->m_decoded[0] = *(short*) (block + 10);
+		m_decoder->m_decoded[1] = *(short*) (block + 12);
+		header = 14;
+	}
+
+	if (st[2] & 0x8000) {
+		st[2] -= 0x10000;
+	}
+
+	if (st[3] & 0x8000) {
+		st[3] -= 0x10000;
+	}
+
+	bytes -= header;
+	unsigned char* src = m_decoder->m_compressed + header;
+	short* cur = m_decoder->m_decoded + m_channels * 2;
+	unsigned int* out = (unsigned int*) cur - 1;
+	do {
+		unsigned int b = *src++;
+		out++;
+		*out = (b >> 4) | ((b & 0xf) << 16);
+		bytes--;
+	} while (bytes != 0);
+
+	for (int n = m_channels * 2; n < count; n++, cur++) {
+		int idx = n & mask;
+		int nibble = *cur;
+		int delta = st[idx + 2];
+		int step = (g_adpcmAdapt[nibble] * delta) >> 8;
+		st[idx + 2] = step;
+		if (step < 0x10) {
+			st[idx + 2] = 0x10;
+		}
+
+		if (nibble & 8) {
+			nibble -= 0x10;
+		}
+
+		int pred = st[idx];
+		int s2 = cur[back];
+		int s1 = *(short*) ((char*) cur + back);
+		int value = ((s2 * g_adpcmCoef2[pred] + s1 * g_adpcmCoef1[pred]) >> 8) + delta * nibble;
+		if (value > 0x7fff) {
+			value = 0x7fff;
+		}
+		else if (value < -0x8000) {
+			value = -0x8000;
+		}
+
+		*cur = (short) value;
+	}
+
+	m_decoder->m_blocks++;
+	m_decoder->m_samplesDecoded += count;
+	m_decoder->m_samplesInBlock = count;
 }
 
 // FUNCTION: LEGORACERS2 0x4f1fa0

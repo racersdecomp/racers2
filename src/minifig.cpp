@@ -16,11 +16,7 @@ inline void cMiniFigPart::FUN_004c2b60(sVec3* p_pos, sQuat* p_rot) { ((cSkeleton
 #include "skelmobile.h"
 #include "carbuilderscreen.h"
 inline int cMiniFigPart::FUN_00452fc0() { return ((cSkelMobile*) this)->cSkelMobile::VTable0x20(); }
-inline void cMiniFigPart::FUN_004524c0(cMiniFigCar* p_car, int p_a) { ((cSkelMobile*) this)->FUN_004524c0((cSkelOwner*) p_car, p_a); }
-inline void cMiniFigPart::FUN_004525b0(float p_a, int p_b) { ((cSkelMobile*) this)->FUN_004525b0(p_a, p_b); }
-inline void cMiniFigPart::FUN_00452a80(float p_a) { ((cSkelMobile*) this)->FUN_00452a80(p_a); }
-inline void cMiniFigPart::FUN_00453210(int p_a) { ((cSkelMobile*) this)->FUN_00453210(p_a); }
-inline void cBonusPerson::FUN_00452a40(sQuat* p_rot) { ((cSkelMobile*) this)->FUN_00452a40(p_rot); }
+// (FUN_004524c0 / 0x4525b0 / 0x452a80 / 0x453210 forward in minifig.h, cBonusPerson's in bonussupport.h)
 inline void cUnk0x46a100::FUN_0046a100(sVec3* p_out) { ((cCarBuilderScreen*) this)->FUN_0046a100(p_out); }
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
@@ -78,8 +74,9 @@ sMiniFigDesc::sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const sN
 }
 
 sMiniFigBodyDesc::sMiniFigBodyDesc(const char* p_skn, const char* p_bsb, const char* p_md2)
-	: m_bsb(p_bsb), m_skn(p_skn)
+	: m_skn(p_skn)
 {
+	FUN_inline_Bsb() = sFileName(p_bsb);
 	m_flags = 0;
 	m_name = sName24("NoName");
 	m_parentName = sName24(g_unk0x553888);
@@ -127,20 +124,20 @@ sMiniFigHeadDesc::sMiniFigHeadDesc(const char* p_md2)
 // Initialisers 0x44e4c0 (body), 0x44e6b0 (head), 0x44e850 (alien body) and 0x44ea40 (rama body). The
 // original builds these through stack temporaries; the values are the same.
 // GLOBAL: LEGORACERS2 0x56f020
-sMiniFigBodyDesc g_unk0x56f020("game data\\characters\\bodies\\models\\minifig body.skn",
+sMiniFigBodyDesc g_unk0x56f020 = sMiniFigBodyDesc("game data\\characters\\bodies\\models\\minifig body.skn",
 	"game data\\characters\\bodies\\models\\minifig body.bsb",
 	"game data\\characters\\bodies\\models\\minifig body.md2");
 
 // GLOBAL: LEGORACERS2 0x56f530
-sMiniFigHeadDesc g_unk0x56f530("game data\\characters\\heads\\models\\alexis.md2");
+sMiniFigHeadDesc g_unk0x56f530 = sMiniFigHeadDesc("game data\\characters\\heads\\models\\alexis.md2");
 
 // GLOBAL: LEGORACERS2 0x56ed10
-sMiniFigBodyDesc g_unk0x56ed10("game data\\aliens\\alien bodies\\models\\alien body.skn",
+sMiniFigBodyDesc g_unk0x56ed10 = sMiniFigBodyDesc("game data\\aliens\\alien bodies\\models\\alien body.skn",
 	"game data\\aliens\\alien bodies\\models\\alien body.bsb",
 	"game data\\aliens\\alien bodies\\models\\alien body.md2");
 
 // GLOBAL: LEGORACERS2 0x56f218
-sMiniFigBodyDesc g_unk0x56f218("game data\\ramas\\rama bodies\\models\\rama body.skn",
+sMiniFigBodyDesc g_unk0x56f218 = sMiniFigBodyDesc("game data\\ramas\\rama bodies\\models\\rama body.skn",
 	"game data\\ramas\\rama bodies\\models\\rama body.bsb",
 	"game data\\ramas\\rama bodies\\models\\rama body.md2");
 

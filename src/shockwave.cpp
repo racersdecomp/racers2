@@ -215,7 +215,7 @@ int cShockwave::VTable0x18(float p_time)
 				up.m_z = 0;
 				char* body2 = *(char**) (*(char**) ((char*) m_unk0x190 + 0x1e8) + 0x48);
 				// effectspawner.cpp types the 5th argument int (0x3c23d70a = 0.01f) and the last one int (a position).
-				((cUnk0x4731f0*) g_unk0x55449c->m_unk0x64)->FUN_00474010((sVec3*) &up, 2.5f, 15.0f, 3.0f, 0x3c23d70a, 0xffffff00, 0xffff4000, (int) (body2 + 0x9c));
+				((cUnk0x4731f0*) g_unk0x55449c->m_unk0x64)->FUN_00474010((sVec3*) &up, 2.5f, 15.0f, 3.0f, 0.01f, 0xffffff00, 0xffff4000, (int) (body2 + 0x9c));
 				((cUnk0x4731f0*) g_unk0x55449c->m_unk0x64)->FUN_00474120(0xffffff00, (sVec3*) &pos, 2.0f, 500.0f);
 				m_sparks.VTable0x10();
 				m_unk0x6b4->VTable0x34();

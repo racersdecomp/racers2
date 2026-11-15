@@ -145,19 +145,45 @@ struct sOverlayTextDesc {
 	int m_viewport;        // 0x30
 };
 
-// Font used by cOverlayText (not decompiled).
+// One glyph of a font: its place in a font texture. The u / v / du / dv values are texture
+// coordinates after the constructor has finished; w / h are pixel sizes.
+// SIZE 0x1c
+struct sFontGlyph {
+	int m_texture; // 0x00
+	float m_u;     // 0x04
+	float m_v;     // 0x08
+	float m_w;     // 0x0c
+	float m_h;     // 0x10
+	float m_du;    // 0x14
+	float m_dv;    // 0x18
+};
+
+// Font used by cOverlayText and the on-screen fonts (unit 0x4c3450, font.cpp). Built from a .tga
+// strip of glyph cells that is repacked into one or more power-of-two textures.
+// SIZE 0x1d54
 struct sFont {
+	sFont(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode); // 0x4c3540
+	sFont(int p_id, sFont* p_parent);                                                         // 0x4c3ed0 derived font
+
 	int FUN_004c3db0(int p_char, sOverlaySpriteDesc* p_quad, float* p_width);
 	int FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width);
 
-	char m_unk0x00[0x14];
-	float m_unk0x14; // 0x14
-	float m_unk0x18; // 0x18
-	float m_unk0x1c; // 0x1c
-	float m_unk0x20; // 0x20
-	float m_unk0x24; // 0x24
-	float m_unk0x28; // 0x28
-	float m_unk0x2c; // 0x2c
+	int m_id;                       // 0x00
+	int m_bits;                     // 0x04 bits per pixel of the glyph bitmaps
+	int m_numGlyphs;                // 0x08
+	int m_unk0x0c;                  // 0x0c
+	int m_texSize;                  // 0x10 width and height of each font texture
+	float m_unk0x14;                // 0x14 character width scale
+	float m_unk0x18;                // 0x18 character height scale
+	float m_unk0x1c;                // 0x1c widest glyph - 2
+	float m_unk0x20;                // 0x20 glyph row height
+	float m_unk0x24;                // 0x24 widest digit
+	float m_unk0x28;                // 0x28 width of a space
+	float m_unk0x2c;                // 0x2c 1.0 (gap added to every width)
+	sFontGlyph m_glyphs[0x100];     // 0x30
+	unsigned char m_charmap[0x100]; // 0x1c30 character -> glyph index (0xff: none)
+	int m_ids[8];                   // 0x1d30 texture ids
+	int m_numIds;                   // 0x1d50
 };
 
 // SIZE 0x254

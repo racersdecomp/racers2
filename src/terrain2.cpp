@@ -17,7 +17,7 @@
 // factory (0x4c8180 / 0x4c8190). The shared trivial virtuals are folded in the original.
 
 // GLOBAL: LEGORACERS2 0x67b670
-cTerrain2Factory g_terrain2Factory("cTerrain2");
+cTerrain2Factory g_terrain2Factory = cTerrain2Factory("cTerrain2");
 
 // GLOBAL: LEGORACERS2 0x5367e8
 const float g_terrain2HeightScale = 0.015564915f;

@@ -6,11 +6,15 @@
 #include "maths.h"
 #include "forcespring.h"
 
+#include <math.h>
+
+#define AT(T, p, off) (*(T*) ((char*) (p) + (off)))
+
 // GLOBAL: LEGORACERS2 0x6f99b0
-cForceSpringFactory g_forceSpringFactory("cForceSpring");
+cForceSpringFactory g_forceSpringFactory = cForceSpringFactory("cForceSpring");
 
 // GLOBAL: LEGORACERS2 0x6f9990
-cForceUniJointFactory g_forceUniJointFactory("cForceUniJoint");
+cForceUniJointFactory g_forceUniJointFactory = cForceUniJointFactory("cForceUniJoint");
 
 // FUNCTION: LEGORACERS2 0x4fba30
 int cForceConstraint::FUN_004fba30()
@@ -34,9 +38,98 @@ int cForceConstraint::FUN_004fba30()
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4fbab0
+// 0.3 (wheel.cpp)
+extern const float g_unk0x5368dc;
+
+// FUNCTION: LEGORACERS2 0x4fbab0
 int cForceConstraint::FUN_004fbab0()
 {
+	if (FUN_004cd820()) {
+		return 0;
+	}
+
+	if (m_unk0xbc == 0) {
+		FUN_004cd910(1);
+	}
+
+	m_unk0xbc = 0;
+
+	sVec3 sep;
+	FUN_004cd870(&sep);
+	sVec3* dir = &m_unk0xc0;
+	float dist = sep.m_x * dir->m_x + sep.m_z * dir->m_z + sep.m_y * dir->m_y;
+	if (0.0f <= dist) {
+		sVec3 rel;
+		FUN_004cd8c0(&rel);
+
+		sVec3 push;
+		push.m_x = 0.0f;
+		push.m_y = 0.0f;
+		push.m_z = 0.0f;
+		float v = rel.m_x * dir->m_x + rel.m_y * dir->m_y + rel.m_z * dir->m_z;
+		sep.m_x = dir->m_x * v;
+		sep.m_y = dir->m_y * v;
+		sep.m_z = dir->m_z * v;
+		rel.m_x = rel.m_x - sep.m_x;
+		rel.m_y = rel.m_y - sep.m_y;
+		rel.m_z = rel.m_z - sep.m_z;
+
+		if (v < g_unk0x5368dc) {
+			sVec3 accel;
+			FUN_004cdc10(&accel);
+			float along = accel.m_x * dir->m_x + accel.m_z * dir->m_z + accel.m_y * dir->m_y;
+			if (along < 0.0f) {
+				along = -along;
+				push.m_x = dir->m_x * along;
+				push.m_y = dir->m_y * along;
+				push.m_z = dir->m_z * along;
+			}
+		}
+
+		float k = (0.03f * 0.5f - dist) * -16.0f;
+		float px;
+		float py;
+		float pz;
+		if (g_unk0x5368dc <= v) {
+			float c = g_unk0x5368dc * -7.0f;
+			px = dir->m_x * c;
+			py = dir->m_y * c;
+			pz = dir->m_z * c;
+		}
+		else {
+			px = sep.m_x * -7.0f;
+			py = sep.m_y * -7.0f;
+			pz = sep.m_z * -7.0f;
+		}
+
+		push.m_x = px + dir->m_x * k + push.m_x;
+		push.m_y = push.m_y + dir->m_y * k + py;
+		push.m_z = k * dir->m_z + push.m_z + pz;
+		FUN_004cdc60(&m_unk0x5c, &push, dir);
+
+		float mass = AT(float, m_ends[1].m_body, 0x50);
+		float mass0 = AT(float, m_ends[0].m_body, 0x50);
+		if (mass < mass0) {
+			mass0 = mass;
+		}
+
+		float lengthSq = rel.m_x * rel.m_x + rel.m_y * rel.m_y + rel.m_z * rel.m_z;
+		if (lengthSq < 0.001f) {
+			FUN_004cd910(0);
+			return 0;
+		}
+
+		float scale = (float) sqrt((m_unk0x5c.m_z * m_unk0x5c.m_z + m_unk0x5c.m_y * m_unk0x5c.m_y + m_unk0x5c.m_x * m_unk0x5c.m_x) / lengthSq) * mass0;
+		rel.m_x = scale * rel.m_x;
+		rel.m_y = rel.m_y * scale;
+		rel.m_z = rel.m_z * scale;
+		m_unk0x5c.m_x = m_unk0x5c.m_x - rel.m_x;
+		m_unk0x5c.m_y = m_unk0x5c.m_y - rel.m_y;
+		m_unk0x5c.m_z = m_unk0x5c.m_z - rel.m_z;
+		FUN_004cd910(0);
+		return 0;
+	}
+
 	return 0;
 }
 

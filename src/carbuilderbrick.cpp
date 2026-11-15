@@ -229,6 +229,18 @@ void cCarBuilderBrick::FUN_00403ea0(const sVec3* p_target, const sVec3* p_from, 
 	m_speed = (FUN_inline_GoalY() - m_curY) * scale;
 }
 
+// FUNCTION: LEGORACERS2 0x4037f0
+void cCarBuilderBrick::FUN_004037f0(const sVec3* p_delta)
+{
+	cUnk0x54* base = (cUnk0x54*) ((char*) this + 0x58);
+	sVec3* pos = base->VTable0x14();
+	sVec3 target;
+	target.m_x = pos->m_x + p_delta->m_x;
+	target.m_y = pos->m_y + p_delta->m_y;
+	target.m_z = pos->m_z + p_delta->m_z;
+	base->VTable0x20(&target);
+}
+
 // FUNCTION: LEGORACERS2 0x403f90
 void cCarBuilderBrick::FUN_00403f90()
 {

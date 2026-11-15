@@ -26,7 +26,7 @@ struct sFlareCircleParams {
 // factory), 0x43c720/0x43c730 (cFlareCircle factory).
 
 // GLOBAL: LEGORACERS2 0x56ccf0
-cFlareFactory g_flareFactory("cFlare");
+cFlareFactory g_flareFactory = cFlareFactory("cFlare");
 
 // FUNCTION: LEGORACERS2 0x43c600
 cObject* cFlareFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
@@ -74,7 +74,7 @@ void cFlare::FUN_004a2fe0()
 }
 
 // GLOBAL: LEGORACERS2 0x56ccd0
-cFlareCircleFactory g_flareCircleFactory("cFlareCircle");
+cFlareCircleFactory g_flareCircleFactory = cFlareCircleFactory("cFlareCircle");
 
 // FUNCTION: LEGORACERS2 0x43c750
 cObject* cFlareCircleFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

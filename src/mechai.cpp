@@ -1,4 +1,5 @@
 #include "mechai.h"
+#include <new.h>
 
 #include "aitrack.h" // (u12's aisupervisor.h)
 #include "terrain.h"
@@ -71,7 +72,7 @@ const float g_unk5 = 5.0f;
 const int g_unk0x532254[2] = {5, 0};
 
 // GLOBAL: LEGORACERS2 0x56f850
-sName24 g_unk0x56f850("noname");
+sName24 g_unk0x56f850 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x56f824
 float g_unk0x56f824 = 1.0f / 0.5f;
@@ -86,16 +87,18 @@ float g_unk0x56f844 = g_unk0x0800 * 3.0f - g_unk0x0800;
 float g_unk0x56f820 = 1.0f / g_unk0x0251;
 
 // GLOBAL: LEGORACERS2 0x56f828
-cMechAIObjectFactory g_mechAIObjectFactory("cMechAIObject");
+cMechAIObjectFactory g_mechAIObjectFactory = cMechAIObjectFactory("cMechAIObject");
 
 // FUNCTION: LEGORACERS2 0x4598e0
 cObject* cMechAIObjectFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
-	return new cMechAIObject(p_desc);
+	// The original object is 0x2e0 bytes (no weapon timer / threshold at 0x2e0 / 0x2e4).
+	void* mem = operator new(0x2e0);
+	return mem ? new (mem) cMechAIObject(p_desc) : 0;
 }
 
 // FUNCTION: LEGORACERS2 0x459910
-cMechAIObject::cMechAIObject(sObjectDesc* p_desc) : cAIController(p_desc)
+cMechAIObject::cMechAIObject(sObjectDesc* p_desc) : cAIController(p_desc, 0)
 {
 }
 

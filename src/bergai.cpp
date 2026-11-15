@@ -7,6 +7,21 @@
 
 // g_noname: gamestatics.h.
 
+sBergBodyDesc::sBergBodyDesc(const char* p_skn, const char* p_bsb, const char* p_md2)
+	: sMiniFigBodyDesc(p_skn, p_bsb, p_md2)
+{
+	m_name = sName24("BIG BERG RACER");
+	m_placement.m_unk0x1c = 0.8f;
+	m_placement.m_unk0x20 = 0.1f;
+	((float*) m_unk0x5c)[0] = 1000.0f;
+	((float*) m_unk0x60)[0] = 0.005f;
+	((float*) m_unk0x60)[1] = 0.005f;
+	((float*) m_unk0x60)[2] = 0.005f;
+}
+
+// GLOBAL: LEGORACERS2 0x56cdb8
+sBergBodyDesc g_unk0x56cdb8 = sBergBodyDesc("game data\\animation\\theberg\\theberg.skn", "game data\\animation\\theberg\\theberg.bsb", "game data\\animation\\theberg\\theberg.md2");
+
 // Per-unit constants (loaded from this unit's .rdata, not folded).
 static const float g_half = 0.5f;
 static float g_invHalf = 1.0f / g_half; // 0x56cfac
@@ -158,7 +173,7 @@ void cBergAIObject::FUN_0043e500()
 void cBergAIObject::FUN_0043e510(float p_time)
 {
 	unsigned int input = FUN_0044a4f0(0)->m_flags;
-	if (input & 0x100) {
+	if (input & 1) {
 		FUN_0043e480(10);
 	}
 	if (m_unk0x224 > 0.0f) {
@@ -188,9 +203,9 @@ void cBergAIObject::FUN_0043e5c0(float p_time)
 		m_anim->FUN_004c56a0(0, 1.0f, 1.0f - m_unk0x224, 0);
 	}
 	unsigned int flags = FUN_0044a4f0(0)->m_flags;
-	if (flags & 0x200) {
+	if (flags & 2) {
 		m_unk0x220 = m_unk0x220 - g_unk0x531318 * 3.0f;
-	} else if (flags & 0x100) {
+	} else if (flags & 1) {
 		if (m_unk0x220 < g_unk0x531314) {
 			m_unk0x220 = g_unk0x531318 + m_unk0x220;
 			if (m_unk0x220 > g_unk0x531314) {

@@ -7,7 +7,7 @@ inline void cHudView::FUN_0046a4a0() { ((cCarBrickDisplay*) this)->FUN_0046a4a0(
 inline void cHudView::FUN_0046a880() { ((cCarBrickDisplay*) this)->FUN_0046a880(); }
 inline void cHudView::FUN_0046a8e0(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a)
 {
-	((cCarBrickDisplay*) this)->FUN_0046a8e0((int*) p_model, (float*) p_pos, (int) p_rot, p_a);
+	((cCarBrickDisplay*) this)->FUN_0046a8e0((sCarBrickData*) p_model, (sVec3*) p_pos, p_rot, p_a);
 }
 
 // 0x42b3a0 (jmp thunk) / 0x42b3b0: compiler-generated dynamic initialiser of this unit's copy of
@@ -23,7 +23,7 @@ sHudVec3 g_unk0x56b9d0(100.0f, 0.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56b9c0
 sHudVec3 g_unk0x56b9c0(116.0f, 8.4f, 10.0f);
 // GLOBAL: LEGORACERS2 0x56ba10
-sHudVec3 g_unk0x56ba10((-16.2f), -6.0f, -10.0f);
+sHudVec3 g_unk0x56ba10 = sHudVec3((-16.2f), -6.0f, -10.0f);
 // GLOBAL: LEGORACERS2 0x56b968
 sHudColour g_unk0x56b968(150, 150, 150, 255);
 // GLOBAL: LEGORACERS2 0x56b998
@@ -41,7 +41,7 @@ sHudVec4 g_unk0x56b9f0(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b9a8
 sHudVec4 g_unk0x56b9a8(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56ba00
-sHudVec3 g_unk0x56ba00(-0.70710677f, 0.0f, -0.70710677f);
+sHudVec3 g_unk0x56ba00 = sHudVec3(-0.70710677f, 0.0f, -0.70710677f);
 
 // FUNCTION: LEGORACERS2 0x42b690
 cHudModelSelect::cHudModelSelect()

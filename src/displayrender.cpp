@@ -4,6 +4,7 @@
 #include "memmanager.h"
 #include "model.h"
 #include "overlay.h"
+#include "spriteclip.h" // FUN_004fb880
 #include "window.h"
 
 #include <math.h>
@@ -1348,7 +1349,7 @@ void cDisplay::VTable0x0f4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex)
 	if (sprite->m_rect[0].m_x < sprite->m_clip[0].m_x || sprite->m_rect[0].m_y < sprite->m_clip[0].m_y
 		|| sprite->m_clip[1].m_x < sprite->m_rect[1].m_x || sprite->m_clip[1].m_y < sprite->m_rect[1].m_y) {
 		clipped = *p_sprite;
-		if (FUN_004fb880(&clipped) == 0) {
+		if (FUN_004fb880((sSpriteQuad*) &clipped) == 0) {
 			return;
 		}
 		sprite = &clipped;

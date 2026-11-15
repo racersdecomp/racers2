@@ -1,4 +1,5 @@
 #include "mech.h"
+#include "skelmobile.h" // with minifig.h: the cMiniFigPart -> cSkelMobile forwarders (skelfwd.h)
 
 #include "eventnames.h"
 #include "gamestatics.h"
@@ -8,7 +9,7 @@
 // pairs (0x445bf0 ... 0x445cd0) initialise the globals below, 0x445cd0 / 0x445ce0 the description of the body.
 
 // GLOBAL: LEGORACERS2 0x56e900
-static sName24 g_unk0x56e900("noname");
+static sName24 g_unk0x56e900 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x542aec
 static const float k_unk0x542aec = 0.5f;
@@ -51,11 +52,15 @@ struct sMechBodyDesc : public sMiniFigBodyDesc {
 	sMechBodyDesc(const char* p_skn, const char* p_bsb, const char* p_md2) : sMiniFigBodyDesc(p_skn, p_bsb, p_md2)
 	{
 		m_name = sName24("BIG STOMPY MECH RACER");
+		((float*) m_unk0x5c)[0] = 2000.0f;
+		((float*) m_unk0x60)[0] = 0.005f;
+		((float*) m_unk0x60)[1] = 0.005f;
+		((float*) m_unk0x60)[2] = 0.005f;
 	}
 };
 
 // GLOBAL: LEGORACERS2 0x56e2a0
-sMechBodyDesc g_unk0x56e2a0("game data\\animation\\bluemech\\bluemech.skn", "game data\\animation\\bluemech\\bluemech.bsb", "game data\\animation\\bluemech\\bluemech.md2");
+sMechBodyDesc g_unk0x56e2a0 = sMechBodyDesc("game data\\animation\\bluemech\\bluemech.skn", "game data\\animation\\bluemech\\bluemech.bsb", "game data\\animation\\bluemech\\bluemech.md2");
 
 // FUNCTION: LEGORACERS2 0x445ec0
 cMechBody::cMechBody(sGeneralMobileDesc* p_desc) : cMiniFigBase(p_desc)

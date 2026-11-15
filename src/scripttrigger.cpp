@@ -23,7 +23,7 @@ const float g_unk0x53325c = 3.0f;
 float g_unk0x548688 = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x572d40
-sName24 g_unk0x572d40("noname");
+sName24 g_unk0x572d40 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x572d14
 float g_unk0x572d14
@@ -42,7 +42,7 @@ float g_unk0x572d10
 	= 1.0f / g_unk0x533254;
 
 // GLOBAL: LEGORACERS2 0x572d20
-cScriptTriggerFactory g_scriptTriggerFactory("cScriptTrigger");
+cScriptTriggerFactory g_scriptTriggerFactory = cScriptTriggerFactory("cScriptTrigger");
 
 // FUNCTION: LEGORACERS2 0x47e8d0
 cScriptTrigger::cScriptTrigger(sScriptTriggerDesc* p_desc)

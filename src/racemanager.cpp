@@ -1,5 +1,7 @@
 #include "racemanager.h"
 
+#include "battlemanager.h"
+
 #include "aisupervisor.h"
 #include "checkpoint.h"
 #include "cinematicmanager.h"
@@ -39,7 +41,7 @@ const float g_k0x52f728 = 0.25f;
 const float g_unk0x55e188 = 1.0f / g_k0x52f728;
 
 // GLOBAL: LEGORACERS2 0x55e1a0
-sName24 g_unk0x55e1a0("noname");
+sName24 g_unk0x55e1a0 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x52f72c
 const float g_k0x52f72c = 5.0f;
@@ -347,7 +349,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 		break;
 	case 6:
 		FUN_0040e640();
-		if (FUN_00406810(0xffff) != 0) {
+		if (((cBattleManager*) this)->FUN_00406810(-1) != 0) { // 0x406810 ignores its this
 			if (m_unk0x60 == 0) {
 				FUN_0040e490();
 			}

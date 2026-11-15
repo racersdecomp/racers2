@@ -22,7 +22,7 @@
 inline void cHudView::FUN_0046a2e0() { ((cCarBrickDisplay*) this)->FUN_0046a2e0(); }
 inline void cHudView::FUN_0046a4a0() { ((cCarBrickDisplay*) this)->FUN_0046a4a0(); }
 inline void cHudView::FUN_0046a880() { ((cCarBrickDisplay*) this)->FUN_0046a880(); }
-inline void cHudView::FUN_0046a8e0(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a) { ((cCarBrickDisplay*) this)->FUN_0046a8e0((int*) p_model, (float*) p_pos, (int) p_rot, p_a); }
+inline void cHudView::FUN_0046a8e0(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a) { ((cCarBrickDisplay*) this)->FUN_0046a8e0((sCarBrickData*) p_model, (sVec3*) p_pos, p_rot, p_a); }
 
 // 0x4604c0 / 0x4604d0: compiler-generated dynamic initialiser (pi + pi, from maths.h).
 
@@ -114,7 +114,7 @@ const float c_unk0x5326f8 = 0.49999f;
 
 // 0x4604e0 / 0x4604f0: initialiser of g_unk0x570ca8.
 // GLOBAL: LEGORACERS2 0x570ca8
-sName24 g_unk0x570ca8("noname");
+sName24 g_unk0x570ca8 = sName24("noname");
 
 // .data of this unit.
 // GLOBAL: LEGORACERS2 0x543e44
@@ -135,7 +135,7 @@ sMenuVec3 g_unk0x570cc8(100.0f, -100.0f, 0.0f);
 
 // 0x460590 / 0x4605a0
 // GLOBAL: LEGORACERS2 0x570cd8
-sMenuVec3 g_unk0x570cd8(-6.25f, 5.0f, 0.0f);
+sMenuVec3 g_unk0x570cd8 = sMenuVec3(-6.25f, 5.0f, 0.0f);
 
 // 0x4605c0 / 0x4605d0
 // GLOBAL: LEGORACERS2 0x570c98

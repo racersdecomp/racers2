@@ -276,11 +276,7 @@ public:
 // Objects of other units that the flow's menu handler calls into (placeholders).
 struct sUnk0x554474;
 typedef sUnk0x554474 cGfG554474; // the Race Manager (racemanager.h)
-class cGfG554478 {
-public:
-	void FUN_00406930();
-	void FUN_00406960();
-};
+// The battle manager (0x554478) is battlemanager.h cBattleManager.
 // The foyer controller (0x55447c) is foyer.h cUnk0x55447c.
 class cGfG5544b0 {
 public:
@@ -452,7 +448,7 @@ typedef cGameManager cGfSaveSystem;
 // slots used here).
 class cGfDisplayView {
 public:
-	void FUN_004bec30(int p_a, int p_b, int p_c);
+	// 0x4bec30 (set the detail level): call it as cDisplay::FUN_004bec30 (display.h).
 	virtual void VTable0x00() = 0;
 	virtual void VTable0x04() = 0;
 	virtual int VTable0x08(int p_a) = 0; // 0x8

@@ -2,6 +2,7 @@
 #define BERGAI_H
 
 #include "generalmobile.h"
+#include "minifig.h"
 #include "animmaster.h"
 #include "skelmobile.h"
 #include "model.h"
@@ -53,7 +54,13 @@ struct sBergVoice {
 };
 
 class cBergAIObject;
-extern sGeneralMobileDesc g_unk0x56cdb8;
+// The Berg's body description (filled by the static initialiser 0x43dee0): a character body
+// description with its own scale values.
+struct sBergBodyDesc : public sMiniFigBodyDesc {
+	sBergBodyDesc(const char* p_skn, const char* p_bsb, const char* p_md2);
+};
+
+extern sBergBodyDesc g_unk0x56cdb8;
 
 // The Berg's body is a cSkelMobile (constructor 0x452460, skelmobile.h); 0x3a0 bytes in total.
 // SIZE 0x3a0

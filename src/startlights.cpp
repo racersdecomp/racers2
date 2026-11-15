@@ -47,7 +47,7 @@ const float g_k0x52f7cc = 2.0f;
 const float g_k0x52f7e0 = 5.0f;
 
 // GLOBAL: LEGORACERS2 0x55e408
-sName24 g_noname("noname");
+sName24 g_noname = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x53e9f4
 const float g_k0x53e9f4 = 0.5f;
@@ -60,7 +60,7 @@ const float g_k0x52f7dc = 0.25f;
 const float g_unk0x55e264 = 1.0f / g_k0x52f7dc;
 
 // GLOBAL: LEGORACERS2 0x55e248
-cRaceStartPosFactory g_raceStartPosFactory("cRaceStartPos");
+cRaceStartPosFactory g_raceStartPosFactory = cRaceStartPosFactory("cRaceStartPos");
 
 // FUNCTION: LEGORACERS2 0x40ecb0
 cObject* cRaceStartPosFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
@@ -356,9 +356,9 @@ void cStartLights::FUN_0040f7e0()
 		sName24 name321("321");
 		sName24 nameGo("Go");
 		// GLOBAL: LEGORACERS2 0x55e268
-		static sFileName s_file321("Game Data\\sounds\\common\\321.vag");
+		static sFileName s_file321 = sFileName("Game Data\\sounds\\common\\321.vag");
 		// GLOBAL: LEGORACERS2 0x55e1c0
-		static sFileName s_fileGo("Game Data\\sounds\\common\\Go.vag");
+		static sFileName s_fileGo = sFileName("Game Data\\sounds\\common\\Go.vag");
 		// GLOBAL: LEGORACERS2 0x55e2e8
 		static sSoundDesc s_desc321(m_name, name321, s_file321);
 		// GLOBAL: LEGORACERS2 0x55e420

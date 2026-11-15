@@ -76,6 +76,9 @@ public:
 
 	char m_unk0x00[0x5c];
 	int m_playerId; // 0x5c
+	int m_unk0x60;  // 0x60
+	int m_unk0x64;  // 0x64
+	int m_unk0x68;  // 0x68
 };
 
 // The settings record the pointer at 0x53e3c0 points at, as far as this unit uses it.
@@ -162,18 +165,13 @@ public:
 
 // The global at 0x554470 is cUnk0x554470 (unk554470.h; m_unk0x8c is the cNetSound).
 
-// Three screen / menu objects the session pokes (globals at 0x554478, 0x554474, 0x5544a8).
-class cNetScreenA {
-public:
-	void FUN_00406960();
-};
+// Screen / menu objects the session pokes (globals at 0x554478 is battlemanager.h cBattleManager,
+// 0x554474, 0x5544a8).
 
 typedef sUnk0x554474 cNetScreenB; // (startlights.h)
 
 typedef cUnk0x5544a8 cNetScreenC; // (unk5544a8.h)
 
-struct cUnk0x554478; // gameview.h
-inline cNetScreenA* FUN_inline_NetScreenA() { return (cNetScreenA*) g_unk0x554478; }
 // 0x53e3c0 (sGameState, terrain.h) and 0x53e3bc (sUnk0x53e3bc, bonusgame.h) as this unit sees them.
 struct sGameSettings; // gamesettings.h
 extern sGameSettings* g_unk0x53e3bc;

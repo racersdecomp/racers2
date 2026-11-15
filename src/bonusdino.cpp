@@ -7,7 +7,7 @@
 // (g_noName), 0x495420/0x495430 and 0x495450/0x495460 are further dynamic initialisers.
 
 // GLOBAL: LEGORACERS2 0x578090
-static sName24 g_noName("noname");
+static sName24 g_noName = sName24("noname");
 
 static const float k_unk0x549278 = 0.5f;
 static const float k_unk0x534330 = 0.25f;

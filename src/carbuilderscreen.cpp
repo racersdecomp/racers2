@@ -28,7 +28,7 @@ inline void cHudSprite::FUN_0044f610(int p_a) { ((cMiniFig*) this)->FUN_0044f610
 inline void cHudSprite::FUN_0044f650(int p_a) { ((cMiniFig*) this)->FUN_0044f650(p_a); }
 inline void cHudSprite::FUN_0044f690(int p_a) { ((cMiniFig*) this)->FUN_0044f690(p_a); }
 inline void cHudSprite::FUN_0044f6e0(int p_a) { ((cMiniFig*) this)->FUN_0044f6e0(p_a); }
-inline void cHudView::FUN_0046a8e0(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a) { ((cCarBrickDisplay*) this)->FUN_0046a8e0((int*) p_model, (float*) p_pos, (int) p_rot, p_a); }
+inline void cHudView::FUN_0046a8e0(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a) { ((cCarBrickDisplay*) this)->FUN_0046a8e0((sCarBrickData*) p_model, (sVec3*) p_pos, p_rot, p_a); }
 inline void cHudView::FUN_0046a2e0() { ((cCarBrickDisplay*) this)->FUN_0046a2e0(); }
 inline void cHudView::FUN_0046a4a0() { ((cCarBrickDisplay*) this)->FUN_0046a4a0(); }
 inline void cHudView::FUN_0046a880() { ((cCarBrickDisplay*) this)->FUN_0046a880(); }
@@ -145,7 +145,7 @@ float g_unk0x546b90 = 0.5f;
 
 // 0x4663f0
 // GLOBAL: LEGORACERS2 0x5715a0
-sName24 g_unk0x5715a0("noname");
+sName24 g_unk0x5715a0 = sName24("noname");
 
 // 0x466410
 // GLOBAL: LEGORACERS2 0x57147c
@@ -260,7 +260,7 @@ sCbVec3Init g_unk0x571488(0.0f, 34.0f, 0.0f);
 
 // 0x4675b0
 // GLOBAL: LEGORACERS2 0x5715c0
-sCbVec3Init g_unk0x5715c0(-0.2f, 0.0f, 0.4f);
+sCbVec3Init g_unk0x5715c0 = sCbVec3Init(-0.2f, 0.0f, 0.4f);
 
 // 0x4675e0
 // GLOBAL: LEGORACERS2 0x571470
@@ -268,7 +268,7 @@ sCbVec3Init g_unk0x571470(0.0f, 0.0f, 0.0f);
 
 // 0x467610
 // GLOBAL: LEGORACERS2 0x5714b8
-sCbVec3Init g_unk0x5714b8(-1.0f, 0.0f, 0.0f);
+sCbVec3Init g_unk0x5714b8 = sCbVec3Init(-1.0f, 0.0f, 0.0f);
 
 // 0x467640
 // GLOBAL: LEGORACERS2 0x5714d8
@@ -366,15 +366,15 @@ sItemDesc g_unk0x545c50[13] = {
 	{ 0, 1, 0, 0, "Game Data\\Frontend\\Car Builder Bits\\Meshes for headers\\garage.MD2", 0, 1, 96, -1, 1.4f, 225, 0.0f, { -1, -1, -1, -1, -1 } },
 	{ 9, -1, 0, "Game Data\\Frontend\\Ch Builder Bits\\tick.tga", 0, 0, 0, 87, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
 	{ 9, -1, 1, "Game Data\\Frontend\\Ch Builder Bits\\cross2.tga", 0, 0, 0, 88, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 2, 3, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0, 0.0f, { 0, 0, 0, 0, 0 } },
-	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0, 0.0f, { 0, 0, 0, 0, 0 } },
-	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0, 0.0f, { 0, 0, 0, 0, 0 } },
-	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0, 0.0f, { 0, 0, 0, 0, 0 } },
-	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0, 0.0f, { 0, 0, 0, 0, 0 } },
-	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0, 0.0f, { 0, 0, 0, 0, 0 } },
-	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0, 0.0f, { 0, 0, 0, 0, 0 } },
-	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0, 0.0f, { 0, 0, 0, 0, 0 } },
-	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0, 0.0f, { 0, 0, 0, 0, 0 } }
+	{ 2, 3, 0, 0, "Game Data\\Frontend\\Car Builder Bits\\Meshes for headers\\car icon.MD2", 0, 1, -1, -1, 1.5f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 2, 4, 1, "Game Data\\Frontend\\Car Builder Bits\\square brick logo PC.tga", 0, 0, 0, -1, -1, 1.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 2, 5, 2, "Game Data\\Frontend\\Car Builder Bits\\sloped brick logo PC.tga", 0, 0, 0, -1, -1, 2.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 2, 6, 3, "Game Data\\Frontend\\Car Builder Bits\\weird brick logo PC.tga", 0, 0, 0, -1, -1, 2.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 2, 7, 4, "Game Data\\Frontend\\Car Builder Bits\\windows logo PC.tga", 0, 0, 0, -1, -1, 1.5f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 2, 8, 5, "Game Data\\Frontend\\Car Builder Bits\\trim logo PC.tga", 0, 0, 0, -1, -1, 2.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 2, 9, 999, "Game Data\\Frontend\\Ch Builder Bits\\tick.tga", 0, 0, 0, 87, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 10, -1, 0, "Game Data\\Frontend\\Ch Builder Bits\\tick.tga", 0, 0, 0, 535, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 10, -1, 1, "Game Data\\Frontend\\Ch Builder Bits\\cross2.tga", 0, 0, 0, 536, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } }
 };
 
 // GLOBAL: LEGORACERS2 0x545fc4

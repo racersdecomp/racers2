@@ -29,7 +29,7 @@ struct sLaserQuadDefaults {
 sLaserQuadDefaults g_laserQuadDefaults(sLaserUVRect(0.0f, 1.0f, 1.0f, 0.0f));
 
 // GLOBAL: LEGORACERS2 0x5726c8
-cLaserFactory g_laserFactory("cLaser");
+cLaserFactory g_laserFactory = cLaserFactory("cLaser");
 
 // FUNCTION: LEGORACERS2 0x478110
 cLaser::cLaser(sLaserDesc* p_desc)
@@ -62,9 +62,72 @@ cLaser::~cLaser()
 {
 }
 
-// STUB: LEGORACERS2 0x4782a0
+// FUNCTION: LEGORACERS2 0x4782a0
 void cLaser::FUN_004a2f10()
 {
+	if (!(m_flags & 0x800000)) {
+		m_bolts = new sLaserBolt[m_count];
+
+		sVec3 delta;
+		delta.m_x = m_end.m_x - m_start.m_x;
+		delta.m_y = m_end.m_y - m_start.m_y;
+		delta.m_z = m_end.m_z - m_start.m_z;
+		float step = g_twoPi * m_unk0xbc / m_count;
+
+		sVec3 perp;
+		FUN_00478a70(&perp, &m_dir);
+
+		float angle = 0.0f;
+		for (int i = 0; i < m_count; i++) {
+			float f1 = (float) i / (float) m_count;
+			float f2 = (float) (i + 1) / (float) m_count;
+
+			sVec3 offsetA = perp;
+			sVec3 centreA;
+			centreA.m_x = delta.m_x * f1 + m_start.m_x;
+			centreA.m_y = delta.m_y * f1 + m_start.m_y;
+			centreA.m_z = delta.m_z * f1 + m_start.m_z;
+			FUN_004a5d20(&offsetA, &m_dir, angle, 0);
+			offsetA.m_x = offsetA.m_x * m_unk0xb8;
+			offsetA.m_y = m_unk0xb8 * offsetA.m_y;
+			offsetA.m_z = offsetA.m_z * m_unk0xb8;
+			centreA.m_x = offsetA.m_x + centreA.m_x;
+			centreA.m_y = centreA.m_y + offsetA.m_y;
+			centreA.m_z = centreA.m_z + offsetA.m_z;
+
+			sVec3 offsetB = perp;
+			sVec3 centreB;
+			centreB.m_x = delta.m_x * f2 + m_start.m_x;
+			centreB.m_y = delta.m_y * f2 + m_start.m_y;
+			centreB.m_z = delta.m_z * f2 + m_start.m_z;
+			float nextAngle = angle + step;
+			FUN_004a5d20(&offsetB, &m_dir, nextAngle, 0);
+			offsetB.m_x = offsetB.m_x * m_unk0xb8;
+			offsetB.m_y = offsetB.m_y * m_unk0xb8;
+			offsetB.m_z = offsetB.m_z * m_unk0xb8;
+			centreB.m_x = offsetB.m_x + centreB.m_x;
+			centreB.m_y = centreB.m_y + offsetB.m_y;
+			centreB.m_z = centreB.m_z + offsetB.m_z;
+
+			sLaserRing ringA;
+			sLaserRing ringB;
+			ringA.FUN_004789b0(&centreA, &m_dir, m_unk0xb4);
+			ringB.FUN_004789b0(&centreB, &m_dir, m_unk0xb4);
+			m_bolts[i].FUN_00478890(ringA.m_pts, ringB.m_pts, &m_color);
+			angle = nextAngle;
+		}
+
+		if (m_unk0xac) {
+			float half = (float) m_count * 0.5f;
+			m_curve.m_offset = half;
+			m_curve.m_amplitude = half;
+		}
+
+		m_curveObj = FUN_0047ad80(&m_curve);
+	}
+
+	cObject::FUN_004a2f10();
+	m_time = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x478620

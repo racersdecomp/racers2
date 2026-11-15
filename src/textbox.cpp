@@ -17,7 +17,7 @@ inline sPlayerInfo* sGamePlayer::FUN_0044a520(int p_a)
 // (0x4377d0 - 0x437950, one jmp thunk and one initialiser each).
 
 // GLOBAL: LEGORACERS2 0x56c2b8
-sName24 g_unk0x56c2b8("noname");
+sName24 g_unk0x56c2b8 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x541b18
 const float g_unk0x541b18 = 0.5f;

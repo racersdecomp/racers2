@@ -23,7 +23,7 @@ struct sBoulderSpitterParams {
 const float c_boulderPi = 3.1415927f;
 
 // GLOBAL: LEGORACERS2 0x571c40
-cBoulderSpitterFactory g_boulderSpitterFactory("cBoulderSpitter");
+cBoulderSpitterFactory g_boulderSpitterFactory = cBoulderSpitterFactory("cBoulderSpitter");
 
 // FUNCTION: LEGORACERS2 0x46f740
 cBoulderSpitter::cBoulderSpitter(sObjectDesc* p_desc)

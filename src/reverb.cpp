@@ -23,7 +23,7 @@ cReverbArea::cReverbArea(sObjectDesc* p_desc)
 // cReverbArea::`scalar deleting destructor'
 
 // GLOBAL: LEGORACERS2 0x56cd58
-cReverbAreaFactory g_reverbAreaFactory("cReverbArea");
+cReverbAreaFactory g_reverbAreaFactory = cReverbAreaFactory("cReverbArea");
 // GLOBAL: LEGORACERS2 0x542260
 cObjectFactory* g_unk0x542260 = &g_reverbAreaFactory;
 
@@ -38,7 +38,7 @@ cObject* cReverbAreaFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 }
 
 // GLOBAL: LEGORACERS2 0x56cd38
-cReverbGatewayFactory g_reverbGatewayFactory("cReverbGateway");
+cReverbGatewayFactory g_reverbGatewayFactory = cReverbGatewayFactory("cReverbGateway");
 // GLOBAL: LEGORACERS2 0x542264
 cObjectFactory* g_unk0x542264 = &g_reverbGatewayFactory;
 
@@ -357,7 +357,7 @@ int FUN_0043dcd0()
 }
 
 // GLOBAL: LEGORACERS2 0x56cd98
-cReverbInitFactory g_reverbInitFactory("cReverbInit");
+cReverbInitFactory g_reverbInitFactory = cReverbInitFactory("cReverbInit");
 // GLOBAL: LEGORACERS2 0x542268
 cObjectFactory* g_unk0x542268 = &g_reverbInitFactory;
 

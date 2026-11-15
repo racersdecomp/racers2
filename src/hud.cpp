@@ -1,5 +1,7 @@
 #include "hud.h"
 
+#include "battlemanager.h"
+
 #include "camera.h"
 #include "checkpoint.h"
 #include "foyerhotspot.h"
@@ -34,7 +36,7 @@ inline sHudStats* FUN_inline_Stats(sRacerProgress* p_racer)
 // the globals below in the order they are declared.
 
 // GLOBAL: LEGORACERS2 0x56bc80
-sName24 g_unk0x56bc80("noname");
+sName24 g_unk0x56bc80 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x53fc48
 const float g_unk0x53fc48 = 0.5f;

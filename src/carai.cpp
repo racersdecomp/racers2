@@ -9,8 +9,6 @@
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "inputstate.h"
-// 0x427470 is gameflow.cpp's sRawInput::FUN_00427470 (the same four bytes of control state).
-inline sAIInput::sAIInput() { ((sRawInput*) this)->FUN_00427470(); }
 
 inline void cCarAICar::FUN_00444960() { ((cLegoCar*) this)->FUN_00444960(); }
 
@@ -24,7 +22,7 @@ extern float g_unk0x5790d4; // frame time (camera.h)
 // are the dynamic initialisers of the globals below.
 
 // GLOBAL: LEGORACERS2 0x56f800
-static sName24 g_unk0x56f800("noname");
+static sName24 g_unk0x56f800 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x54358c
 static float g_unk0x54358c = 0.5f;
@@ -125,7 +123,7 @@ public:
 };
 
 // GLOBAL: LEGORACERS2 0x56f7e0
-cCarAIObjectFactory g_carAIObjectFactory("cCarAIObject");
+cCarAIObjectFactory g_carAIObjectFactory = cCarAIObjectFactory("cCarAIObject");
 
 // GLOBAL: LEGORACERS2 0x56f818
 int cCarAIObject::s_count = 0;

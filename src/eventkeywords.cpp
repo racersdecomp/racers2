@@ -8,7 +8,7 @@
 // 0x47cb30/0x47cb40. The keyword tables are initialised data.
 
 // GLOBAL: LEGORACERS2 0x572b78
-sName24 g_unk0x572b78("noname");
+sName24 g_unk0x572b78 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x547ad8
 float g_unk0x547ad8 = 0.5f;
