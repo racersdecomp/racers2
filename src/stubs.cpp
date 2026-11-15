@@ -1267,16 +1267,6 @@ void cObjectList::FUN_004e67c0(float p_time)
 {
 }
 
-// STUB: LEGORACERS2 0x4e7f10
-cUnk0x4e7f10::cUnk0x4e7f10(cModel* p_model, cFile* p_file)
-{
-}
-
-// STUB: LEGORACERS2 0x4e8030
-cUnk0x4e7f10::~cUnk0x4e7f10()
-{
-}
-
 // STUB: LEGORACERS2 0x4ec2c0
 void cDisplay::FUN_004ec2c0(int p_value)
 {
