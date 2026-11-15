@@ -37,6 +37,16 @@ const float g_unk0x52f7a4 = -0.25f;
 const float g_unk0x52f89c = 255.0f;
 const float g_unk0x52fb14 = -0.5f;
 
+// cOverlayText::VTable0x08's pulse (alpha = sin(...) * 95 + 160) reads these through memory (fmul/fadd dword):
+// they are overlay.cpp's own .rdata, right after cOverlayManager's vftable. Defined here (not in overlay.cpp) so
+// that VC6 does not fold them into double literals there.
+extern const float g_unk0x535d00;
+extern const float g_unk0x535d04;
+// GLOBAL: LEGORACERS2 0x535d00
+const float g_unk0x535d00 = 160.0f;
+// GLOBAL: LEGORACERS2 0x535d04
+const float g_unk0x535d04 = 95.0f;
+
 #include "camerarig.h"
 #include "icecrystal.h"
 #include "event.h"

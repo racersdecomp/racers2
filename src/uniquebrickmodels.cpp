@@ -528,22 +528,20 @@ void cUniqueBricks::FUN_00405820(sUniqueBrick* p_brick)
 int FUN_004059a0(const char* p_needle, const char* p_haystack)
 {
 	int needleLength = (int) strlen(p_needle);
-	int start = 0;
 	int matched = 0;
+	int start = 0;
 	int length = (int) strlen(p_haystack);
-	if (length > 0) {
-		do {
-			if (p_needle[matched] == p_haystack[matched + start]) {
-				matched++;
-			}
-			else {
-				start = matched + start + 1;
-				matched = 0;
-			}
-			if (matched == needleLength) {
-				return 1;
-			}
-		} while (start < length);
+	for (; start < length;) {
+		if (p_needle[matched] == p_haystack[matched + start]) {
+			matched++;
+		}
+		else {
+			start = matched + start + 1;
+			matched = 0;
+		}
+		if (matched == needleLength) {
+			return 1;
+		}
 	}
 	return 0;
 }

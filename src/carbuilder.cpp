@@ -760,9 +760,9 @@ void cCarBuilder::FUN_00402350(int p_brick, int p_rot, sBrickCell* p_cell, int p
 				}
 			}
 
-			bricks++;
-			cell++;
 			i++;
+			cell++;
+			bricks++;
 		} while (i < m_numBricks);
 	}
 }
@@ -861,8 +861,8 @@ void cCarBuilder::FUN_00402770(const sVec3* p_pos, sBrickCell* p_cell)
 {
 	sVec3 d = *p_pos;
 	d -= m_origin;
-	float invx = g_unk0x52f2d0 / m_cellSize;
-	float invy = g_unk0x52f2d0 / m_cellHeight;
+	float invx = 1.0f / m_cellSize;
+	float invy = 1.0f / m_cellHeight;
 	char x = FUN_inline_ToCell(d.m_x, invx);
 	char y = FUN_inline_ToCell(d.m_y, invy);
 	char z = FUN_inline_ToCell(d.m_z, invx);

@@ -292,6 +292,10 @@ public:
 
 	void FUN_0040a970();  // reset the whole manager
 	void FUN_0040abc0();  // reset the race state
+	void FUN_0040ac30();  // set up the eight default players in the data at 0x53e3c0 (ignores this)
+	void FUN_0045f610();  // register the animated material callbacks (materialfx.cpp; ignores this)
+	void FUN_0045f6c0();  // unregister them
+	int FUN_0040a6d0();   // ask for the save path (ignores this)
 	void FUN_004086e0();
 	void FUN_00409550();
 	void FUN_004095b0();
@@ -469,7 +473,7 @@ extern sCarBuilderEntry g_unk0x570e08[41];  // wheel placement table (carbuilder
 void FUN_00403380(const char* p_name, void* p_buf); // carbuilder.cpp (reads 0x2f4 bytes)
 inline void FUN_00403380(const sFileName& p_src, sFileName* p_dst) { FUN_00403380((const char*) &p_src, (void*) p_dst); }
 
-// Sets up the eight default players in the "Game Manager" data (0x53e3c0).
-void FUN_0040ac30();
+
+
 
 #endif // GAMEMANAGER_H

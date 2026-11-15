@@ -77,18 +77,19 @@ int cUnk0x4fa5e0::FUN_004fa790(int p_base)
 		return p_base;
 	}
 
-	m_unk0x00 = (cUnk0x4f50e0*) p_base;
-	p_base += m_unk0x08 * 0x30;
-	m_unk0x04 = (int*) p_base;
-	p_base += m_unk0x08 * 4;
-	m_unk0x0c = (cUnk0x4d7bc0**) p_base;
-	p_base += m_unk0x10 * 4;
+	int base = p_base;
+	m_unk0x00 = (cUnk0x4f50e0*) base;
+	base += m_unk0x08 * 0x30;
+	m_unk0x04 = (int*) base;
+	base += m_unk0x08 * 4;
+	m_unk0x0c = (cUnk0x4d7bc0**) base;
+	base += m_unk0x10 * 4;
 	for (int i = 0; i < m_unk0x10; i++) {
-		m_unk0x0c[i] = (cUnk0x4d7bc0*) p_base;
-		p_base = m_unk0x0c[i]->FUN_004fa8f0(p_base);
+		m_unk0x0c[i] = (cUnk0x4d7bc0*) base;
+		base = m_unk0x0c[i]->FUN_004fa8f0(base);
 	}
 
-	return p_base;
+	return base;
 }
 
 // FUNCTION: LEGORACERS2 0x4fa7f0

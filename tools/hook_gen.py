@@ -547,6 +547,12 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
                     e = rent_at(ov)
                     if (e and e[2] in HARMLESS) or orig_harmless(tv):
                         continue
+                    # (rt3) read-only data (constants) pairs only with the same bytes: a misaligned pair had
+                    # mapped our 0.5f (g_unk0x52f408, stubs_game.cpp) to the original's 1/3 at 0x5314b4, so every
+                    # hooked `* 0.5f` through it computed `/ 3` (main-menu carousel icons off their ring places)
+                    if secs[".rdata"][0] <= ov < secs[".rdata"][1] and \
+                            bytes(mem[ov - base:ov - base + 4]) != orig_bytes[tv - obase:tv - obase + 4]:
+                        continue
                     obs[ov][tv] += 1
                     obs_fn[ov].add(orig)
     try:
@@ -607,6 +613,13 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
         for d in range(0, maxd + 1):
             rr = rends.get(v - d)
             if rr is None:
+                continue
+            # (rt3) never for a vtable's end (no loop runs over a vtable) or an x87 memory operand (`fadd qword
+            # [end]` reads a float constant that merely follows the object): cOverlayText::VTable0x08's 160.0
+            # (a double in ours) sat right after cOverlayManager's vftable, the original's 160.0f right after the
+            # original vftable, so ours read 8 bytes of the original's float pair -> the pulsing menu highlight
+            # got alpha 0 (the selected main-menu item was invisible with all hooks).
+            if "vftable" in rr[3] or 0xD8 <= mem[site - 2] <= 0xDF:
                 continue
             # past the end by a field offset: only a loop bound (cmp reg, imm) over a data array
             if d and not (is_cmp and "vftable" not in rr[3] and rr[1] - rr[0] >= 0x20):

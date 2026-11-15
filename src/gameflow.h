@@ -340,8 +340,6 @@ cGmMoviePlayer* FUN_0049a390();
 // FUN_00403380 (load a file into a buffer): gamemanager.h.
 int FUN_004b4b30(const char* p_switch);
 // 0x427e90 / 0x427ea0: cGameFlow methods (they ignore this; callers pass the flow object).
-int FUN_00428bf0();
-struct sGfRaceCar* FUN_0042a7e0();
 void FUN_0042a860();
 int FUN_0042af30();
 
@@ -623,6 +621,8 @@ public:
 	cGameFlow(sObjectDesc* p_desc);
 	int FUN_00427e90();
 	int FUN_00427ea0();
+	int FUN_00428bf0();                // ignores this
+	struct sGfRaceCar* FUN_0042a7e0(); // ignores this
 	~cGameFlow();
 
 	void FUN_004a2f10();

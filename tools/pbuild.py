@@ -1,70 +1,423 @@
 #!/usr/bin/env python
-"""Compile a configured CMake/NMake build directory's objects in parallel, then let `cmake --build`
-link. Object code is identical to the sequential build: each object is built by nmake from the
-generated build.make with exactly the same cl command line (VC6 has no /MP; nmake has no -j).
+"""Compile a configured CMake/NMake build directory's objects in parallel, through a machine-wide object cache,
+then let `cmake --build` link. (VC6 has no /MP; nmake has no -j.)
 
-usage (from the build directory): pbuild.py [-j N] [-l LOGFILE]
+usage (from the build directory):
+  pbuild.py [-j N] [-l LOGFILE] [--stats FILE] [--no-cache]    restore from cache / compile every out-of-date object
+  pbuild.py --restore-only [-j N] ...   only restore objects from the cache (cheap, no compiler); run this BEFORE
+                                        taking a build slot, then `--count` tells how many objects still need cl
+  pbuild.py --count                     print the number of out-of-date objects and exit (callers size their slot)
+  pbuild.py --cache-info | --cache-clear | --cache-evict      maintenance (see notes/tooling.md "Object cache")
 Exit 0 when every object is up to date / built; otherwise prints the compile errors and exits 1.
 Incremental: nmake still decides per object whether it is out of date (depend.make, headers).
+
+Object cache (ccache style; design and proof in notes/tooling.md): the cl command from build.make is rewritten so that
+every path inside the worktree is RELATIVE to the build directory (`..\\src\\x.cpp`, `-I..\\src`), which makes the
+object (its /Z7 debug info names the source and header paths) identical in every worktree. Key = sha1(compiler
+identity, normalised command line, `cl /E` preprocessed text). A first-level "direct" manifest keyed by the command
+and the headers' names lists the include files of the last compile with their content hashes, so most hits never run
+the preprocessor. Env: LR2_NOCACHE=1 compile everything, read/write nothing (objects are still built the same way);
+LR2_OBJCACHE=<dir> location (default $LR2_SHARED/notes/objcache); LR2_OBJCACHE_GB size cap (default 20);
+LR2_PBUILD_NMAKE=1 the old behaviour (one nmake per object, absolute paths, no cache).
 """
 import concurrent.futures
 import glob
+import hashlib
+import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
+import time
 
+VERSION = 'pb1'
+CACHE_GB = float(os.environ.get('LR2_OBJCACHE_GB', '20'))
+HDR_EXT = ('.h', '.hpp', '.hxx', '.inl')
+COMPILER_FILES = ('cl.exe', 'c1.dll', 'c1xx.dll', 'c2.dll', 'mspdb60.dll', 'mspdb50.dll', 'c1.exe', 'c1xx.exe', 'c2.exe')
+
+
+def cache_dir():
+    d = os.environ.get('LR2_OBJCACHE')
+    if d:
+        return d
+    sh = os.environ.get('LR2_SHARED')
+    return os.path.join(sh, 'notes', 'objcache') if sh else None
+
+
+def sha(*parts):
+    h = hashlib.sha1()
+    for p in parts:
+        if isinstance(p, str):
+            p = p.encode('utf-8', 'replace')
+        h.update(p)
+        h.update(b'\0')
+    return h.hexdigest()
+
+
+def file_sha(path):
+    h = hashlib.sha1()
+    with open(path, 'rb') as f:
+        for blk in iter(lambda: f.read(1 << 20), b''):
+            h.update(blk)
+    return h.hexdigest()
+
+
+def replace(tmp, path):
+    for i in range(6):
+        try:
+            os.replace(tmp, path)
+            return True
+        except OSError:
+            time.sleep(0.05 * (i + 1))
+    try:
+        os.remove(tmp)
+    except OSError:
+        pass
+    return os.path.exists(path)  # a concurrent writer stored the same content; that is fine
+
+
+def atomic_write(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = '%s.tmp%d.%d' % (path, os.getpid(), threading.get_ident())
+    with open(tmp, 'wb') as f:
+        f.write(data)
+    replace(tmp, path)
+
+
+class Cache:
+    def __init__(self, root, enabled):
+        self.root = root
+        self.enabled = enabled and bool(root)
+        self.lock = threading.Lock()
+        self.stat = dict(hit_direct=0, hit_pp=0, miss=0, saved=0.0, pp_secs=0.0, compile_secs=0.0, stored=0)
+        self._hash = {}
+        self._dirsig = {}
+        self._compid = {}
+
+    # ---- keys
+    def compiler_id(self, cl):
+        d = os.path.dirname(cl)
+        if d in self._compid:
+            return self._compid[d]
+        idx = os.path.join(self.root, 'compid.json') if self.root else None
+        known = {}
+        try:
+            known = json.load(open(idx))
+        except Exception:
+            pass
+        parts = []
+        changed = False
+        for n in COMPILER_FILES:
+            p = os.path.join(d, n)
+            if not os.path.exists(p):
+                continue
+            st = os.stat(p)
+            sig = '%d:%d' % (st.st_size, st.st_mtime_ns)
+            ent = known.get(p.lower())
+            if not ent or ent[0] != sig:
+                ent = [sig, file_sha(p)]
+                known[p.lower()] = ent
+                changed = True
+            parts.append(n + '=' + ent[1])
+        if idx and self.enabled and changed:
+            try:
+                atomic_write(idx, json.dumps(known).encode())
+            except OSError:
+                pass
+        self._compid[d] = sha(VERSION, *parts)
+        return self._compid[d]
+
+    def hash_file(self, path):
+        h = self._hash.get(path)
+        if h is None:
+            h = file_sha(path)
+            self._hash[path] = h
+        return h
+
+    def dir_sig(self, d):
+        """Names of the headers in a directory: a new header that could shadow an included one changes the key."""
+        s = self._dirsig.get(d)
+        if s is None:
+            try:
+                s = sha(*sorted(n.lower() for n in os.listdir(d) if n.lower().endswith(HDR_EXT)))
+            except OSError:
+                s = 'none'
+            self._dirsig[d] = s
+        return s
+
+    # ---- storage
+    def obj_path(self, k2):
+        return os.path.join(self.root, 'o', k2[:2], k2 + '.obj')
+
+    def man_path(self, k1):
+        return os.path.join(self.root, 'm', k1[:2], k1 + '.json')
+
+    def load_manifest(self, k1):
+        try:
+            return json.load(open(self.man_path(k1)))['entries']
+        except Exception:
+            return []
+
+    def add_manifest(self, k1, ent):
+        old = [e for e in self.load_manifest(k1) if e['k2'] != ent['k2']]
+        atomic_write(self.man_path(k1), json.dumps({'v': 1, 'entries': ([ent] + old)[:12]}).encode())
+
+    def restore(self, k2, dst):
+        """Copy the cached object to dst (touched: newer than its sources). Returns the recorded compile seconds, or None."""
+        src = self.obj_path(k2)
+        if not os.path.exists(src):
+            return None
+        os.makedirs(os.path.dirname(dst) or '.', exist_ok=True)
+        tmp = dst + '.pbtmp%d' % threading.get_ident()
+        try:
+            shutil.copyfile(src, tmp)
+            os.replace(tmp, dst)
+            os.utime(dst, None)
+            os.utime(src, None)  # LRU stamp
+        except OSError:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+            return None
+        try:
+            return float(open(src[:-4] + '.t').read())
+        except Exception:
+            return 0.0
+
+    def store(self, k2, obj, secs):
+        dst = self.obj_path(k2)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        tmp = '%s.tmp%d.%d' % (dst, os.getpid(), threading.get_ident())
+        shutil.copyfile(obj, tmp)
+        atomic_write(dst[:-4] + '.t', ('%.3f' % secs).encode())
+        replace(tmp, dst)
+        with self.lock:
+            self.stat['stored'] += 1
+
+    # ---- maintenance
+    def entries(self):
+        out = []
+        for sub in ('o', 'm'):
+            for dp, _, fns in os.walk(os.path.join(self.root, sub)):
+                for n in fns:
+                    p = os.path.join(dp, n)
+                    try:
+                        st = os.stat(p)
+                    except OSError:
+                        continue
+                    out.append((st.st_mtime, st.st_size, p))
+        return out
+
+    def evict(self, force=False):
+        """LRU eviction (mtime = last use) down to 90% of the cap when over it. At most every 10 minutes per machine."""
+        stamp = os.path.join(self.root, 'evict.stamp')
+        if not force:
+            try:
+                if time.time() - os.path.getmtime(stamp) < 600:
+                    return None
+            except OSError:
+                pass
+        lock = os.path.join(self.root, 'evict.lock')
+        try:
+            os.mkdir(lock)
+        except FileExistsError:
+            try:
+                if time.time() - os.path.getmtime(lock) > 1800:
+                    os.rmdir(lock)
+            except OSError:
+                pass
+            return None
+        except OSError:
+            return None
+        try:
+            open(stamp, 'w').close()
+            ents = self.entries()
+            now = time.time()
+            for e in ents:
+                if '.tmp' in e[2] and now - e[0] > 86400:
+                    os.remove(e[2])
+            total = sum(e[1] for e in ents)
+            cap = CACHE_GB * (1 << 30)
+            freed = 0
+            if total > cap:
+                for mt, sz, p in sorted(ents):
+                    if total - freed <= cap * 0.9:
+                        break
+                    try:
+                        os.remove(p)
+                        freed += sz
+                    except OSError:
+                        pass
+            return total, freed
+        finally:
+            try:
+                os.rmdir(lock)
+            except OSError:
+                pass
+
+
+# ---------------------------------------------------------------------------------------- command handling
+
+def split_args(s):
+    return [m.group(1) if m.group(1) is not None else m.group(2) for m in re.finditer(r'"([^"]*)"|(\S+)', s)]
+
+
+def load_flags(path):
+    d = {}
+    for line in open(path, errors='replace'):
+        m = re.match(r'^(\w+) = (.*)$', line.rstrip('\n'))
+        if m:
+            d[m.group(1)] = m.group(2)
+    return d
+
+
+class Normaliser:
+    """Paths inside the worktree (the build directory's parent) become relative to the build directory."""
+
+    def __init__(self, bdir):
+        self.bdir = os.path.normpath(bdir)
+        self.base = os.path.normcase(os.path.dirname(self.bdir))
+        # CMake names the object of a source outside its own tree after the mangled absolute path
+        # (CMakeFiles/lr2hook.dir/C_/Users/.../<worktree>/src/x.cpp.obj): that is the worktree, not the code
+        self.mangled = os.path.dirname(self.bdir).replace(':', '_', 1).lower()
+
+    def key_args(self, args):
+        return [t.lower().replace(self.mangled, '<WT>') if t[:3] in ('/Fo', '/Fd') else t for t in args]
+
+    def path(self, p):
+        q = os.path.normpath(p)
+        n = os.path.normcase(q)
+        if os.path.isabs(q) and (n == self.base or n.startswith(self.base + os.sep)):
+            return os.path.relpath(q, self.bdir)
+        return q
+
+    def args(self, toks):
+        out = []
+        i = 0
+        while i < len(toks):
+            t = toks[i]
+            if t[:2] in ('-I', '/I') and len(t) > 2:
+                out.append('-I' + self.path(t[2:]))
+            elif t in ('-c', '/c') and i + 1 < len(toks):
+                out += ['-c', self.path(toks[i + 1])]
+                i += 1
+            else:
+                out.append(t)
+            i += 1
+        return out
+
+
+class Item:
+    def __init__(self, mk, obj, src, size, cl, args):
+        self.mk, self.obj, self.src, self.size, self.cl, self.args = mk, obj, src, size, cl, args
+
+
+def parse_items(mk_rel, norm):
+    """Items (obj, source, normalised cl command) of one build.make; args None when the command is not understood."""
+    text = open(mk_rel, errors='replace').read()
+    flags = load_flags(os.path.join(os.path.dirname(mk_rel), 'flags.make'))
+    pat = re.compile(r'^(CMakeFiles\\[^\s:]+\.obj): (\S+\.(?:cpp|c))[ \t]*\n(?:\t[^\n]*\n)*?\t(\S*CL\.EXE) @<<\n(.*?)\n<<',
+                     re.M | re.S | re.I)
+    items = []
+    for m in pat.finditer(text):
+        obj, src, cl, body = m.group(1), m.group(2), m.group(3), m.group(4)
+        try:
+            size = os.path.getsize(src)
+        except OSError:
+            size = 0
+        ok = [True]
+
+        def sub(mm):
+            if mm.group(1) not in flags:
+                ok[0] = False
+                return ''
+            return flags[mm.group(1)]
+        body = re.sub(r'\$\((\w+)\)', sub, body.replace('\n', ' '))
+        args = norm.args(split_args(body)) if ok[0] and '/Fo' in body and ' -c ' in body else None
+        items.append(Item(mk_rel, obj, src, size, cl, args))
+    return items
+
+
+def preprocess_args(args):
+    return [t for t in args if t != '-c' and not t.lower().startswith(('/fo', '/fd'))] + ['/E']
+
+
+def includes_of(pp):
+    seen = {}
+    for m in re.finditer(rb'^#line \d+ "([^"\n]+)"', pp, re.M):
+        seen.setdefault(m.group(1).decode('utf-8', 'replace').replace('\\\\', '\\'), None)
+    return list(seen)
+
+
+# ---------------------------------------------------------------------------------------- main
 
 def main():
     jobs = os.cpu_count() or 4
     log = None
-    count_only = False
+    count_only = restore_only = False
+    stats_file = None
+    nocache = bool(os.environ.get('LR2_NOCACHE'))
+    maint = None
     a = sys.argv[1:]
     while a:
         x = a.pop(0)
         if x == '-j':
             jobs = int(a.pop(0))
         elif x == '-l':
-            log = open(a.pop(0), 'w')
+            log = open(a.pop(0), 'a')
         elif x == '--count':  # print the number of out-of-date objects and exit (callers size their slot)
             count_only = True
+        elif x == '--restore-only':
+            restore_only = True
+        elif x == '--stats':
+            stats_file = a.pop(0)
+        elif x == '--no-cache':
+            nocache = True
+        elif x in ('--cache-info', '--cache-clear', '--cache-evict'):
+            maint = x
+    croot = cache_dir()
+    if maint:
+        return maintenance(maint, croot)
     bdir = os.getcwd()
     tmp0 = os.path.join(bdir, 'pbuild-tmp', 'depend')
     os.makedirs(tmp0, exist_ok=True)
     denv = dict(os.environ, TEMP=tmp0, TMP=tmp0)
-    makes = glob.glob(os.path.join(bdir, 'CMakeFiles', '*.dir', 'build.make'))
-    work = []  # (build.make rel path, obj target, source size)
-    for mk in makes:
+    norm = Normaliser(bdir)
+    work = []
+    for mk in glob.glob(os.path.join(bdir, 'CMakeFiles', '*.dir', 'build.make')):
         rel = os.path.relpath(mk, bdir)
         td = os.path.dirname(rel)
-        subprocess.run(['nmake', '/nologo', '/f', rel, td + '\\depend'], capture_output=True, env=denv)
-        # One dry run of the whole target (~1 s) names the out-of-date objects; only those get an nmake each
-        # (one nmake per object just to find it up to date cost ~45 s for 600 objects).
-        dry = subprocess.run(['nmake', '/nologo', '/n', '/f', rel, td + '\\build'], capture_output=True, text=True,
-                             errors='replace', env=denv)
-        stale = None
-        if dry.returncode == 0:
-            stale = {s.replace('/', '\\') for s in re.findall(r'Building (?:CXX|C) object (\S+\.obj)', dry.stdout)}
-        text = open(mk, errors='replace').read()
-        for m in re.finditer(r'^(CMakeFiles\\[^\s:]+\.obj): (\S+\.(?:cpp|c))\s*$', text, re.M):
-            if stale is not None and m.group(1) not in stale:
-                continue
-            try:
-                size = os.path.getsize(m.group(2))
-            except OSError:
-                size = 0
-            work.append((rel, m.group(1), size))
+        items = parse_items(rel, norm)
+        # Objects that do not exist are stale without asking nmake (a fresh worktree skips the dependency scan and
+        # the dry run entirely); only when some exist does nmake decide which of those are out of date.
+        stale = {i.obj for i in items if not os.path.exists(i.obj)}
+        if len(stale) < len(items):
+            subprocess.run(['nmake', '/nologo', '/f', rel, td + '\\depend'], capture_output=True, env=denv)
+            # One dry run of the whole target (~1 s) names the out-of-date objects.
+            dry = subprocess.run(['nmake', '/nologo', '/n', '/f', rel, td + '\\build'], capture_output=True, text=True,
+                                 errors='replace', env=denv)
+            if dry.returncode == 0:
+                stale |= {s.replace('/', '\\') for s in re.findall(r'Building (?:CXX|C) object (\S+\.obj)', dry.stdout)}
+            else:
+                stale |= {i.obj for i in items}
+        work += [i for i in items if i.obj in stale]
     if count_only:
         print(len(work))
         return 0
-    work.sort(key=lambda w: -w[2])  # biggest first: best packing at the tail
+    work.sort(key=lambda w: -w.size)  # biggest first: best packing at the tail
     lock = threading.Lock()
     failed = []
-
     tmproot = os.path.join(bdir, 'pbuild-tmp')
     os.makedirs(tmproot, exist_ok=True)
     local = threading.local()
+    use_nmake = bool(os.environ.get('LR2_PBUILD_NMAKE'))
+    cache = Cache(croot, not nocache and not use_nmake)
+    if not nocache and not croot:
+        print('pbuild: LR2_SHARED not set (source tools/env.sh): object cache disabled', file=sys.stderr)
+    clenv = os.environ.get('CL', '') + '|' + os.environ.get('_CL_', '')
 
     def env():
         # nmake names its inline (@<<) files from the PID in %TEMP% and fails with U1054 when many run at
@@ -75,28 +428,150 @@ def main():
             local.env = dict(os.environ, TEMP=d, TMP=d)
         return local.env
 
-    def build(w):
-        for attempt in range(3):
-            if failed:
-                return
-            p = subprocess.run(['nmake', '/nologo', '/f', w[0], w[1]], capture_output=True, text=True, errors='replace', env=env())
-            out = (p.stdout + p.stderr)
-            if p.returncode and 'U1054' in out and attempt < 2:
-                continue
-            break
+    def emit(out, bad=False):
         with lock:
             if log:
                 log.write(out)
                 log.flush()
-            if p.returncode:
-                failed.append(w[1])
+            if bad:
                 sys.stdout.write(out)
 
+    def run_nmake(w):
+        for attempt in range(3):
+            p = subprocess.run(['nmake', '/nologo', '/f', w.mk, w.obj], capture_output=True, text=True, errors='replace', env=env())
+            out = p.stdout + p.stderr
+            if p.returncode and 'U1054' in out and attempt < 2:
+                continue
+            break
+        emit(out, p.returncode != 0)
+        if p.returncode:
+            failed.append(w.obj)
+
+    def hit(w, kind, ct):
+        with lock:
+            cache.stat[kind] += 1
+            cache.stat['saved'] += ct
+        emit('cache hit (%s) %s\n' % (kind, w.obj))
+
+    def build(w):
+        if failed:
+            return
+        if w.args is None or use_nmake:
+            if not restore_only:
+                run_nmake(w)
+            return
+        k1 = k2 = ent = None
+        if cache.enabled:
+            dirs = [os.path.normpath(os.path.join(bdir, t[2:])) for t in w.args if t.startswith('-I') and not os.path.isabs(t[2:])]
+            dirs.append(os.path.dirname(os.path.normpath(os.path.join(bdir, w.args[w.args.index('-c') + 1]))))
+            k1 = sha('k1', cache.compiler_id(w.cl), w.cl.lower(), ' '.join(norm.key_args(w.args)), clenv, *[cache.dir_sig(d) for d in dirs])
+            for e in cache.load_manifest(k1):
+                try:
+                    if all(cache.hash_file(os.path.normpath(os.path.join(bdir, p))) == h for p, h in e['inc']):
+                        ct = cache.restore(e['k2'], w.obj)
+                        if ct is not None:
+                            return hit(w, 'hit_direct', ct)
+                except OSError:
+                    continue
+        if restore_only:
+            return
+        if cache.enabled:
+            t0 = time.time()
+            p = subprocess.run([w.cl, '/nologo'] + preprocess_args(w.args), capture_output=True, env=env(), cwd=bdir)
+            with lock:
+                cache.stat['pp_secs'] += time.time() - t0
+            if p.returncode == 0:
+                k2 = sha('k2', cache.compiler_id(w.cl), w.cl.lower(), ' '.join(norm.key_args(w.args)), clenv, p.stdout)
+                try:
+                    ent = {'k2': k2, 'inc': [[i, cache.hash_file(os.path.normpath(os.path.join(bdir, i)))] for i in includes_of(p.stdout)]}
+                except OSError:
+                    ent = None
+                ct = cache.restore(k2, w.obj)
+                if ct is not None:
+                    if ent:
+                        cache.add_manifest(k1, ent)
+                    return hit(w, 'hit_pp', ct)
+        t0 = time.time()
+        for attempt in range(3):
+            p = subprocess.run([w.cl, '/nologo'] + w.args, capture_output=True, text=True, errors='replace', env=env(), cwd=bdir)
+            out = p.stdout + p.stderr
+            if p.returncode and any(c in out for c in ('U1054', 'C1033', 'C1041')) and attempt < 2:
+                time.sleep(1 + attempt)
+                continue
+            break
+        secs = time.time() - t0
+        emit('Building %s\n%s' % (w.obj, out), p.returncode != 0)
+        if p.returncode:
+            failed.append(w.obj)
+            try:
+                os.remove(w.obj)
+            except OSError:
+                pass
+            return
+        with lock:
+            cache.stat['miss'] += 1
+            cache.stat['compile_secs'] += secs
+        if k2:
+            try:
+                cache.store(k2, w.obj, secs)
+                if ent:
+                    cache.add_manifest(k1, ent)
+            except OSError as e:
+                emit('cache store failed for %s: %s\n' % (w.obj, e))
+
+    t_start = time.time()
     with concurrent.futures.ThreadPoolExecutor(jobs) as ex:
         list(ex.map(build, work))
     if failed:
         print('pbuild: %d object(s) failed: %s' % (len(failed), ' '.join(failed)))
         return 1
+    st = dict(cache.stat)
+    if restore_only:
+        print('remaining %d' % (len(work) - st['hit_direct']))
+    if stats_file:  # accumulate across the --restore-only and the compile invocation of one build
+        try:
+            old = json.load(open(stats_file))
+        except Exception:
+            old = {}
+        for k, v in cache.stat.items():
+            old[k] = old.get(k, 0) + v
+        old['wall'] = old.get('wall', 0) + time.time() - t_start
+        json.dump(old, open(stats_file, 'w'))
+        st = old
+    if not restore_only and (work or st['hit_direct'] + st['hit_pp'] + st['miss']):
+        print(stat_line(st, cache.enabled))
+    if cache.enabled and not restore_only:
+        try:
+            cache.evict()
+        except Exception:
+            pass
+    return 0
+
+
+def stat_line(st, enabled):
+    hits = st['hit_direct'] + st['hit_pp']
+    if not enabled:
+        return 'objcache: OFF: compiled %d object(s), %.0f s of cl time' % (st['miss'], st['compile_secs'])
+    return ('objcache: %d/%d hits (%d without preprocessing), %d compiled (%.0f s of cl, %.0f s preprocessing); ~%.0f s of compile avoided'
+            % (hits, hits + st['miss'], st['hit_direct'], st['miss'], st['compile_secs'], st['pp_secs'], st['saved']))
+
+
+def maintenance(what, croot):
+    if not croot or not os.path.isdir(croot):
+        print('no object cache at', croot)
+        return 0
+    c = Cache(croot, True)
+    if what == '--cache-clear':
+        for sub in ('o', 'm'):
+            shutil.rmtree(os.path.join(croot, sub), ignore_errors=True)
+        print('object cache cleared:', croot)
+        return 0
+    if what == '--cache-evict':
+        print('evict:', c.evict(force=True))
+    ents = c.entries()
+    objs = [e for e in ents if e[2].endswith('.obj')]
+    print('%s: %d objects, %.2f GB (+%d manifests), cap %.0f GB'
+          % (croot, len(objs), sum(e[1] for e in objs) / 2 ** 30, len([e for e in ents if e[2].endswith('.json')]), CACHE_GB))
     return 0
 
 

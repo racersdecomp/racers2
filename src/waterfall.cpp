@@ -70,18 +70,18 @@ void cWaterFall::FUN_004a2f10()
 		m_splash[i] = 0;
 	}
 
-	if (m_desc.m_source.m_name[0] == '\0') {
-		m_target = 0;
-	}
-	else {
+	if (m_desc.m_source.m_name[0] != '\0') {
 		m_target = FUN_004a37f0(&m_desc.m_source, 1, 0);
 	}
+	else {
+		m_target = 0;
+	}
 
-	if (m_desc.m_second.m_name[0] == '\0') {
-		m_target2 = 0;
+	if (m_desc.m_second.m_name[0] != '\0') {
+		m_target2 = FUN_004a37f0(&m_desc.m_second, 1, 0);
 	}
 	else {
-		m_target2 = FUN_004a37f0(&m_desc.m_second, 1, 0);
+		m_target2 = 0;
 	}
 
 	FUN_004ce7a0(m_desc.m_mode);
@@ -137,20 +137,20 @@ int cWaterFall::VTable0x18(float p_time)
 {
 	cObject* oldTarget = m_target;
 	if (!oldTarget || m_unk0x4d8 != 0) {
-		if (m_desc.m_source.m_name[0] == '\0') {
-			m_target = 0;
+		if (m_desc.m_source.m_name[0] != '\0') {
+			m_target = FUN_004a37f0(&m_desc.m_source, 1, 0);
 		}
 		else {
-			m_target = FUN_004a37f0(&m_desc.m_source, 1, 0);
+			m_target = 0;
 		}
 	}
 
 	if (!m_target2 || m_unk0x4d8 != 0) {
-		if (m_desc.m_second.m_name[0] == '\0') {
-			m_target2 = 0;
+		if (m_desc.m_second.m_name[0] != '\0') {
+			m_target2 = FUN_004a37f0(&m_desc.m_second, 1, 0);
 		}
 		else {
-			m_target2 = FUN_004a37f0(&m_desc.m_second, 1, 0);
+			m_target2 = 0;
 		}
 	}
 
@@ -815,22 +815,25 @@ void cWaterFall::VTable0x34(int p_a)
 	g_renderer->VTable0x144(m_texSmoke, 2, 1.0f, 1.0f);
 
 	int i;
-	for (i = 0; i < m_numDrops; i++) {
-		if (m_drops[i]) {
-			g_renderer->VTable0x148(m_drops[i]);
+	sUnk0x67a318Node** p = m_drops;
+	for (i = 0; i < m_numDrops; i++, p++) {
+		if (*p) {
+			g_renderer->VTable0x148(*p);
 		}
 	}
 
-	for (i = 0; i < m_numSpray; i++) {
-		if (m_spray[i]) {
-			g_renderer->VTable0x148(m_spray[i]);
+	p = m_spray;
+	for (i = 0; i < m_numSpray; i++, p++) {
+		if (*p) {
+			g_renderer->VTable0x148(*p);
 		}
 	}
 
 	g_renderer->VTable0x144(m_texDrop, 2, 1.0f, 1.0f);
-	for (i = 0; i < m_numSplash; i++) {
-		if (m_splash[i]) {
-			g_renderer->VTable0x148(m_splash[i]);
+	p = m_splash;
+	for (i = 0; i < m_numSplash; i++, p++) {
+		if (*p) {
+			g_renderer->VTable0x148(*p);
 		}
 	}
 

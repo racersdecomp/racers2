@@ -701,17 +701,13 @@ void cTextBox::FUN_00438b50(float p_speed)
 int cTextBox::FUN_00438be0()
 {
 	if (g_unk0x554450 != 0) {
-		int i = 0;
-		if (g_unk0x53e3c0->m_numPlayers > 0) {
-			do {
-				if (g_unk0x53e3c0->m_slots[i].m_unk0x0c == 1) {
-					sPlayerInfo* info = g_unk0x53e3c0->m_players[i]->FUN_0044a520(0);
-					if ((*((unsigned char*) info + 8) & 8) != 0) {
-						return 1;
-					}
+		for (int i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
+			if (g_unk0x53e3c0->m_slots[i].m_unk0x0c == 1) {
+				unsigned char* info = (unsigned char*) ((cAIObject*) g_unk0x53e3c0->m_players[i])->FUN_0044a520(0);
+				if ((info[8] & 8) != 0) {
+					return 1;
 				}
-				i++;
-			} while (i < g_unk0x53e3c0->m_numPlayers);
+			}
 		}
 	}
 	return 0;
@@ -820,7 +816,8 @@ void cTextBoxManager::FUN_004a2f10()
 		desc.m_name = sName24(buffer);
 		m_boxes[0] = new cTextBox((sObjectDesc*) &desc);
 		m_boxes[0]->FUN_004a2f10();
-		m_boxes[0]->m_flags |= 0x400000;
+		unsigned int* boxFlags = &m_boxes[0]->m_flags;
+		*boxFlags |= 0x400000;
 	}
 	cObject::FUN_004a2f10();
 }

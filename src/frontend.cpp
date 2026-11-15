@@ -615,6 +615,7 @@ finish:
 // FUNCTION: LEGORACERS2 0x41d100
 int cFrontEnd::FUN_0041d100(float p_dt)
 {
+	int result = 0;
 	p_dt = p_dt + m_timer;
 	m_timer = p_dt;
 	if (m_state == 1 && p_dt >= g_unk0x530284 * 0.5f) {
@@ -630,13 +631,12 @@ int cFrontEnd::FUN_0041d100(float p_dt)
 	}
 
 	if (m_state == 2 && g_unk0x530284 * 0.5f <= m_timer) {
-		int result = m_unk0x1d8;
+		result = m_unk0x1d8;
 		m_state = 0;
 		m_timer = 0;
 		m_unk0x1d8 = 0;
-		return result;
 	}
-	return 0;
+	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x41d1e0

@@ -5,6 +5,10 @@
 
 #include <math.h>
 
+// The pulse constants 160.0f / 95.0f (stubs_game.cpp): the original reads them as floats from memory.
+extern const float g_unk0x535d00;
+extern const float g_unk0x535d04;
+
 // 0x4b2d10 (jmp thunk) / 0x4b2d20: compiler-generated dynamic initialiser of this unit's copy of
 // g_twoPi (0x655220), from maths.h. Not annotated.
 
@@ -805,7 +809,7 @@ unscaled:
 	}
 
 	if (m_desc.m_flags & 0x40) {
-		float v = sin(g_pi * m_time * 3.0f) * 95.0f + 160.0f;
+		float v = sin(g_pi * m_time * 3.0f) * g_unk0x535d04 + g_unk0x535d00;
 		quad.m_color = (quad.m_color & 0xffffff) | ((unsigned int) FUN_inline_FloatToInt(v) << 24);
 	}
 
@@ -861,7 +865,8 @@ unscaled:
 				if (scaled) {
 					width = width * scale2;
 					quad.m_rect[1].m_x = quad.m_rect[0].m_x + (quad.m_rect[1].m_x - quad.m_rect[0].m_x) * scale2;
-					quad.m_rect[1].m_y = (quad.m_rect[1].m_y - rectY) * scale + rectY;
+					// relative to the quad's top: a special glyph (FUN_004c4fc0) has moved it down to centre itself
+					quad.m_rect[1].m_y = (quad.m_rect[1].m_y - quad.m_rect[0].m_y) * scale + quad.m_rect[0].m_y;
 				}
 
 				float advance;

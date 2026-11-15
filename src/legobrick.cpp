@@ -363,18 +363,19 @@ int cUnk0x43eb40::VTable0x18(float p_time)
 	int count = m_unk0x60;
 	cLegoBrick** slot = m_unk0x64;
 	if (count > 0) {
+		int n = count;
 		do {
 			cLegoBrick* brick = *slot;
 			if ((brick->m_unk0x1b0 & 2) != 0) {
 				brick->m_unk0x1b8 -= p_time;
-				if (brick->m_unk0x1b8 < g_unk0x52f2f0) {
+				if (brick->m_unk0x1b8 < 0.0f) {
 					brick->m_unk0x1b0 = (brick->m_unk0x1b0 & ~2) | 1;
 					m_unk0x58->FUN_004447d0();
 				}
 			}
 			slot++;
-			count--;
-		} while (count != 0);
+			n--;
+		} while (n != 0);
 	}
 	return 1;
 }
@@ -392,17 +393,11 @@ void cUnk0x43eb40::FUN_0043f4a0(float p_a)
 // FUNCTION: LEGORACERS2 0x43f4e0
 int cUnk0x43eb40::FUN_0043f4e0(float p_a)
 {
-	int i = 0;
-	if (i < m_unk0x60) {
-		cLegoBrick** slot = m_unk0x64;
-		do {
-			if ((((*slot)->m_unk0x1b0) & 1) != 0) {
-				FUN_0043f560(i, p_a);
-				return 1;
-			}
-			i++;
-			slot++;
-		} while (i < m_unk0x60);
+	for (int i = 0; i < m_unk0x60; i++) {
+		if (((m_unk0x64[i]->m_unk0x1b0) & 1) != 0) {
+			FUN_0043f560(i, p_a);
+			return 1;
+		}
 	}
 	return 0;
 }
@@ -410,17 +405,11 @@ int cUnk0x43eb40::FUN_0043f4e0(float p_a)
 // FUNCTION: LEGORACERS2 0x43f520
 int cUnk0x43eb40::FUN_0043f520(float p_a)
 {
-	int i = m_unk0x60;
-	if (i > 0) {
-		cLegoBrick** slot = &m_unk0x64[i - 1];
-		do {
-			if (((*slot)->m_unk0x1b0 & 4) != 0) {
-				FUN_0043f710(i - 1, p_a);
-				return 1;
-			}
-			i--;
-			slot--;
-		} while (i > 0);
+	for (int i = m_unk0x60; i > 0; i--) {
+		if ((m_unk0x64[i - 1]->m_unk0x1b0 & 4) != 0) {
+			FUN_0043f710(i - 1, p_a);
+			return 1;
+		}
 	}
 	return 0;
 }
@@ -484,8 +473,8 @@ void cUnk0x43eb40::FUN_0043f710(int p_index, float p_time)
 		brick->m_flags &= ~4;
 	}
 	brick->FUN_0043ffe0();
-	unsigned int state = brick->m_unk0x1b0 & ~4;
-	brick->m_unk0x1b0 = state;
+	brick->m_unk0x1b0 &= ~4;
+	unsigned int state = brick->m_unk0x1b0;
 	if (p_time == g_unk0x52f2f0) {
 		brick->m_unk0x1b0 = state | 1;
 	}

@@ -286,7 +286,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 		if (m_unk0x60 == 0) {
 			m_time = 0;
 			m_unk0x78 = FUN_0040ea20();
-			m_unk0x70 = (sUnk0x554474Sub0x70*) FUN_0042a7e0();
+			m_unk0x70 = (sUnk0x554474Sub0x70*) g_unk0x554470->FUN_0042a7e0();
 		}
 		else {
 			g_unk0x554470->FUN_00427d90(0x29);
@@ -560,9 +560,11 @@ float sGmTextSlot::FUN_0040e430()
 // FUNCTION: LEGORACERS2 0x40e450
 void sGmTextSlot::FUN_0040e450()
 {
-	if (m_text != 0 && 0.9f < m_text->m_width) {
+	if (m_text != 0) {
 		float width = m_text->m_width;
-		m_text->FUN_004b3e50((m_text->FUN_004b3ea0() / width) * 0.9f);
+		if (width > 0.9f) {
+			m_text->FUN_004b3e50((m_text->FUN_004b3ea0() / width) * 0.9f);
+		}
 	}
 }
 
@@ -831,6 +833,16 @@ int sUnk0x554474::FUN_0040ea20()
 	return 1;
 }
 
+// An sVec3 temporary built in an argument list (the original passes &sVec3(0, 0, 0)).
+struct sVec3Temp : public sVec3 {
+	sVec3Temp(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x40ea80
 void sUnk0x554474::FUN_0040ea80()
 {
@@ -839,11 +851,7 @@ void sUnk0x554474::FUN_0040ea80()
 		cAIObject* racer = FUN_inline_Racer(i);
 		racer->VTable0x64();
 		racer->FUN_004496a0(1);
-		sVec3 zero;
-		zero.m_x = 0;
-		zero.m_y = 0;
-		zero.m_z = 0;
-		racer->VTable0x5c(&zero, 1);
+		racer->VTable0x5c(&sVec3Temp(0, 0, 0), 1);
 	}
 }
 

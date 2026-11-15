@@ -216,9 +216,8 @@ void cPickupManager::FUN_004901b0(cPickupItem* p_item, int p_unused)
 {
 	int count = m_pairCount;
 	int i = 0;
-	sPickupPair* pair = m_pairs;
-	for (; i < count; i++, pair++) {
-		if (pair->m_item == p_item) {
+	for (; i < count; i++) {
+		if (m_pairs[i].m_item == p_item) {
 			goto found;
 		}
 	}
