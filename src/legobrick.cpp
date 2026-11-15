@@ -421,7 +421,7 @@ inline float FUN_inline_BrickRandom()
 {
 	cRandom* r = FUN_004b99b0();
 	if (r->m_unk0x48 == 0) {
-		return g_unk0x52f2f0;
+		return 0.0f;
 	}
 	return r->m_float0.FUN_inline_Next01();
 }
@@ -438,16 +438,8 @@ void cUnk0x43eb40::FUN_0043f560(int p_index, float p_unused)
 	float x = FUN_inline_BrickRandom() - 0.5f;
 	float y = FUN_inline_BrickRandom();
 	float z = FUN_inline_BrickRandom() - 0.5f;
-	cLegoCar* car = m_unk0x58;
-	x = x * g_unk0x5314b8;
-	y = y * g_unk0x5314b8;
-	brick->m_unk0x1a0.m_x = FUN_inline_At<float>(car, 0x118);
-	brick->m_unk0x1a0.m_y = FUN_inline_At<float>(car, 0x11c);
-	brick->m_unk0x1a0.m_z = FUN_inline_At<float>(car, 0x120);
-	z = z * g_unk0x5314b8;
-	brick->m_unk0x194.m_x = x;
-	brick->m_unk0x194.m_y = y;
-	brick->m_unk0x194.m_z = z;
+	brick->m_unk0x1a0 = FUN_inline_At<sVec3>(m_unk0x58, 0x118);
+	brick->m_unk0x194 = FUN_inline_Vec3(x * g_unk0x5314b8, y * g_unk0x5314b8, z * g_unk0x5314b8);
 	brick->m_unk0x1ac |= 3;
 	m_unk0x58->m_unk0x29c->FUN_00445450(p_index);
 	g_brickRing.FUN_0043eae0(brick);

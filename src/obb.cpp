@@ -851,6 +851,13 @@ void FUN_00507170(sVec3* p_dst, sVec3 p_v)
 	}
 }
 
+// Length from three by-value floats (the original loads z, y, x onto the FPU and keeps the root
+// unrounded for the reciprocal).
+inline float FUN_inline_Len3(float p_x, float p_y, float p_z)
+{
+	return (float) sqrt(p_x * p_x + p_y * p_y + p_z * p_z);
+}
+
 // FUNCTION: LEGORACERS2 0x5071c0
 int sUnk0x5071c0::FUN_005071c0(cUnk0x505300* p_box, sContact* p_out)
 {
@@ -858,44 +865,24 @@ int sUnk0x5071c0::FUN_005071c0(cUnk0x505300* p_box, sContact* p_out)
 		return 0;
 	}
 
-	float* src;
-	float* dst = (float*) &p_out->m_unk0x0c;
-	float* add;
-	float x;
+	sVec3* n = &p_out->m_unk0x0c;
 	if (m_d == 0 || m_c == 0) {
-		src = (float*) &m_a->m_unk0x0c;
-		dst[0] = src[0];
-		dst[1] = src[1];
-		dst[2] = src[2];
-		add = (float*) &m_b->m_unk0x0c;
-		x = dst[0] + add[0];
+		*n = m_a->m_unk0x0c;
+		*n += m_b->m_unk0x0c;
 	}
 	else {
-		src = (float*) &m_c->m_normal;
-		dst[0] = src[0];
-		dst[1] = src[1];
-		dst[2] = src[2];
-		add = (float*) &m_d->m_normal;
-		x = add[0] + dst[0];
+		*n = m_c->m_normal;
+		n->m_x = m_d->m_normal.m_x + n->m_x;
+		n->m_y = m_d->m_normal.m_y + n->m_y;
+		n->m_z = m_d->m_normal.m_z + n->m_z;
 	}
-	dst[0] = x;
-	dst[1] = add[1] + dst[1];
-	dst[2] = add[2] + dst[2];
-
-	float len = sqrtf(dst[2] * dst[2] + dst[1] * dst[1] + dst[0] * dst[0]);
+	float len = FUN_inline_Len3(n->m_x, n->m_y, n->m_z);
 	if (len < 1e-4f) {
 		return 0;
 	}
-	len = 1.0f / len;
-	dst[0] = len * dst[0];
-	dst[1] = len * dst[1];
-	dst[2] = len * dst[2];
-	dst[0] = dst[0] * -1.0f;
-	dst[1] = dst[1] * -1.0f;
-	dst[2] = dst[2] * -1.0f;
-	p_out->m_unk0x18.m_x = dst[0];
-	p_out->m_unk0x18.m_y = dst[1];
-	p_out->m_unk0x18.m_z = dst[2];
-	p_out->m_unk0x24 = p_box->FUN_00506cf0((float*) p_out, dst);
+	*n *= 1.0f / len;
+	*n *= -1.0f;
+	p_out->m_unk0x18 = *n;
+	p_out->m_unk0x24 = p_box->FUN_00506cf0((float*) p_out, (float*) n);
 	return 1;
 }
