@@ -27,6 +27,8 @@ public:
 
 	void FUN_004b0a40(); // reset
 	void FUN_004b0a90(); // release
+	int FUN_004b0ad0(sFileName p_name); // load the file into m_unk0x8c (the name is passed by value)
+	void FUN_004b0bd0(); // free the loaded file
 
 	int m_refCount;      // 0x00
 	sFileName m_name;    // 0x04
@@ -49,9 +51,9 @@ public:
 	int m_unk0x04;     // 0x04
 	int m_unk0x08;     // 0x08
 	sName24 m_name;    // 0x0c
-	int m_unk0x24;     // 0x24
-	int m_unk0x28;     // 0x28
-	int m_unk0x2c;     // 0x2c
+	cObject* m_unk0x24; // 0x24 the object the listener follows
+	float m_unk0x28;   // 0x28
+	float m_unk0x2c;   // 0x2c
 	int m_unk0x30;     // 0x30
 };
 
@@ -229,10 +231,10 @@ public:
 	virtual void VTable0x68(float p_left, float p_right) = 0;
 	virtual void VTable0x6c(float* p_left, float* p_right) = 0;
 	virtual void VTable0x70(sName24* p_name, cObject* p_owner) = 0; // registers a camera as listener
-	virtual void VTable0x74(void* p_object) = 0; // takes the camera that was registered
-	virtual void VTable0x78() = 0;
-	virtual void VTable0x7c() = 0;
-	virtual void VTable0x80() = 0;
+	virtual void VTable0x74(cObject* p_object) = 0; // takes the camera that was registered
+	virtual void VTable0x78(cObject* p_object, int p_value) = 0;
+	virtual void VTable0x7c(cObject* p_object, int p_value) = 0;
+	virtual void VTable0x80(cObject* p_object, float p_a, float p_b) = 0;
 	virtual void VTable0x84(int p_a, int p_unused1, int p_unused2) = 0;
 	virtual void VTable0x88(int p_a) = 0;
 	virtual void VTable0x8c(int p_a, int p_b) = 0;
@@ -253,9 +255,10 @@ public:
 
 	// Slots 0x04 - 0x0c, 0x70 - 0x80 and 0x98 are outside 0x4af000 - 0x4b0800 and 0x4ee700 - 0x4ef630;
 	// placeholder bodies.
-	void VTable0x04() {}                                                  // vtable+0x04 0x4b1020
-	int VTable0x08() { return 0; }                                        // vtable+0x08 0x4b13d0
-	void VTable0x0c() {}                                                  // vtable+0x0c 0x4b1150
+	void VTable0x04();                                                    // vtable+0x04 0x4b1020 shut the driver down
+	// FUNCTION: LEGORACERS2 0x4b13d0
+	int VTable0x08() { return m_unk0x08; }                                // vtable+0x08 0x4b13d0
+	void VTable0x0c();                                                    // vtable+0x0c 0x4b1150 (re)create the driver and the buffers
 	void VTable0x10(int* p_mode);                                         // vtable+0x10
 	void VTable0x14(int p_mode);                                          // vtable+0x14
 	void VTable0x18() {}                                                  // vtable+0x18
@@ -280,11 +283,11 @@ public:
 	void VTable0x64(int p_pause);                                         // vtable+0x64 pause / resume CD
 	void VTable0x68(float p_left, float p_right);                         // vtable+0x68 set CD volume
 	void VTable0x6c(float* p_left, float* p_right);                       // vtable+0x6c get CD volume
-	void VTable0x70(sName24* p_name, cObject* p_owner) {}
-	void VTable0x74(void* p_object) {}
-	void VTable0x78() {}
-	void VTable0x7c() {}
-	void VTable0x80() {}
+	void VTable0x70(sName24* p_name, cObject* p_owner);                   // vtable+0x70 0x4b0c20 add a listener
+	void VTable0x74(cObject* p_object);                                   // vtable+0x74 0x4b0c60 remove it
+	void VTable0x78(cObject* p_object, int p_value);                      // vtable+0x78 0x4b0ca0
+	void VTable0x7c(cObject* p_object, int p_value);                      // vtable+0x7c 0x4b0cc0
+	void VTable0x80(cObject* p_object, float p_a, float p_b);             // vtable+0x80 0x4b0ce0
 	void VTable0x84(int p_a, int p_unused1, int p_unused2);               // vtable+0x84 start commentary
 	void VTable0x88(int p_a);                                             // vtable+0x88
 	void VTable0x8c(int p_a, int p_b);                                    // vtable+0x8c queue a sample
@@ -304,7 +307,11 @@ public:
 	cSoundVoice* FUN_004b0320(); // free voice
 	void FUN_004b07c0();
 	void FUN_004b07e0();
+	cSoundSample* FUN_004b0800(const char* p_name); // the loaded sample of that file name
+	cSoundSample* FUN_004b0870();                   // a free sample slot
 	cSoundSample* FUN_004b08a0(const char* p_file); // find or load a sample
+	cSoundUnk0x34* FUN_004b0da0();                  // a free listener slot
+	cSoundUnk0x34* FUN_004b0dc0(cObject* p_object); // the listener slot of an object
 	void FUN_004b0d80();
 	void FUN_004b0df0(const sVec3* p_pos, sVec3* p_out);
 	void FUN_004b0ed0(const sVec3* p_pos, struct sSoundListener** p_out); // nearest listener to a position?
@@ -376,5 +383,8 @@ void FUN_005033c0(void* p_dst, int p_size);
 float FUN_00503340(float p_volume);
 
 extern char g_unk0x553888[];
+
+// Copies a file name and gives it the extension "aif" in lower case (stdcall, 0x4b09b0).
+void __stdcall FUN_004b09b0(char* p_dest, const char* p_src);
 
 #endif // SOUNDMANAGER_H

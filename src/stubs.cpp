@@ -773,62 +773,6 @@ int cInputManager::VTable0x04()
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4b08a0
-cSoundSample* cSoundManager::FUN_004b08a0(const char* p_file)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4b0a20
-cSoundSample::cSoundSample()
-{
-}
-
-// STUB: LEGORACERS2 0x4b0a40
-void cSoundSample::FUN_004b0a40()
-{
-}
-
-// STUB: LEGORACERS2 0x4b0a80
-cSoundSample::~cSoundSample()
-{
-}
-
-// STUB: LEGORACERS2 0x4b0a90
-void cSoundSample::FUN_004b0a90()
-{
-}
-
-// STUB: LEGORACERS2 0x4b0d80
-void cSoundManager::FUN_004b0d80()
-{
-}
-
-// STUB: LEGORACERS2 0x4b0df0
-void cSoundManager::FUN_004b0df0(const sVec3* p_pos, sVec3* p_out)
-{
-}
-
-// STUB: LEGORACERS2 0x4b0ed0
-void cUnk0x4af2f0::FUN_004b0ed0(const sVec3* p_pos, sSoundListener** p_out)
-{
-}
-
-// STUB: LEGORACERS2 0x4b0fa0
-cSoundUnk0x34::cSoundUnk0x34()
-{
-}
-
-// STUB: LEGORACERS2 0x4b0fc0
-void cSoundUnk0x34::FUN_004b0fc0()
-{
-}
-
-// STUB: LEGORACERS2 0x4b1000
-cSoundUnk0x34::~cSoundUnk0x34()
-{
-}
-
 // STUB: LEGORACERS2 0x4b8f40
 void cUnk0x54a330::FUN_004b8f40(int p_paused)
 {
