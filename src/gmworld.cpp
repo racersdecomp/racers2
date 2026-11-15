@@ -13,14 +13,6 @@
 // (.WRL) and creates, initialises, shuts down and deletes its objects layer by layer. The file
 // format and the load order are described in notes/workers/z1.md.
 
-// The progress display's "set value" is folded with cVizBatch::FUN_00502a10 (annotated there);
-// calling the real function, not the empty generated stub of cUnk0x4338c0::FUN_00502a10.
-typedef void (cUnk0x4338c0::*tGmWorldSetFloat)(float);
-inline void cUnk0x4338c0::FUN_00502a10(float p_a)
-{
-	void (cVizBatch::*set)(void*) = &cVizBatch::FUN_00502a10;
-	(this->*(*(tGmWorldSetFloat*) &set))(p_a);
-}
 
 // FUNCTION: LEGORACERS2 0x49ae10
 cGmWorld::cGmWorld(const char* p_name)

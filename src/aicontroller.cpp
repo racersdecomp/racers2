@@ -2,8 +2,6 @@
 
 #include "aitrack.h" // (u12's aisupervisor.h)
 #include "inputstate.h"
-// 0x427470 is gameflow.cpp's sRawInput::FUN_00427470 (the same four bytes of control state).
-inline sAIInput::sAIInput() { ((sRawInput*) this)->FUN_00427470(); }
 #include "eventnames.h"
 #include "terrain.h"
 

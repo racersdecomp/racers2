@@ -209,4 +209,7 @@ public:
 	float m_unk0x33c[8][3];      // 0x33c
 };
 
+#define SKELMOBILE_H_DONE
+#include "skelfwd.h" // the cMiniFigPart / cBonusPerson forwarders, if their headers are complete
+
 #endif // SKELMOBILE_H

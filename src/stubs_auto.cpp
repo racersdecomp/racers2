@@ -10,7 +10,6 @@
 #include "bergai.h"
 #include "bonusai.h"
 #include "bonusmars.h"
-#include "bonussupport.h"
 #include "camera.h"
 #include "camerarig.h"
 #include "carbuilderbrick.h"
@@ -60,7 +59,6 @@
 #include "terrain2.h"
 #include "textbox.h"
 #include "uniquebricks.h"
-#include "unk4337b0.h"
 #include "unk463b60.h"
 #include "unk679e34.h"
 #include "voiceplayer.h"
@@ -554,18 +552,6 @@ sVec2::sVec2()
 {
 }
 
-// autostub: ?FUN_0042d270@cHudManager@@QAEXXZ
-// STUB: LEGORACERS2 0x42d270
-void cHudManager::FUN_0042d270()
-{
-}
-
-// autostub: ?FUN_0042d6e0@cHud@@QAEXXZ
-// STUB: LEGORACERS2 0x42d6e0
-void cHud::FUN_0042d6e0()
-{
-}
-
 // autostub: ?FUN_00438540@cUnk0x438fd0Bubble@@QAEXXZ
 // STUB: LEGORACERS2 0x438540
 void cUnk0x438fd0Bubble::FUN_00438540()
@@ -776,12 +762,6 @@ cUnk0x4c3540::cUnk0x4c3540(int, cUnk0x4c3540*)
 {
 }
 
-// autostub: ?FUN_004c80d0@cLegoCarBody@@QAEXXZ
-// STUB: LEGORACERS2 0x4c80d0
-void cLegoCarBody::FUN_004c80d0()
-{
-}
-
 // autostub: ?FUN_004f60f0@sSkelBone@@QAEXPBFPAVcSkeleton@@@Z
 // STUB: LEGORACERS2 0x4f60f0
 void sSkelBone::FUN_004f60f0(const short*, cSkeleton*)
@@ -883,12 +863,6 @@ void cControllerRecord::FUN_00479030()
 {
 }
 
-// autostub: ?FUN_004fb880@cDisplay@@QAEHPAUsOverlaySpriteDesc@@@Z - 0x4fb880 is annotated at src/spriteclip.cpp:7
-int cDisplay::FUN_004fb880(sOverlaySpriteDesc*)
-{
-	return 0;
-}
-
 // autostub: ?VTable0x014@cDisplay@@UAEXXZ
 void cDisplay::VTable0x014()
 {
@@ -953,16 +927,6 @@ void cDisplay::VTable0x160()
 int cDisplay::VTable0x164(int, int, int)
 {
 	return 0;
-}
-
-// autostub: ?FUN_0045f610@cGameManager@@QAEXXZ - 0x45f610 is annotated at src/materialfx.cpp:598
-void cGameManager::FUN_0045f610()
-{
-}
-
-// autostub: ?FUN_0045f6c0@cGameManager@@QAEXXZ - 0x45f6c0 is annotated at src/materialfx.cpp:612
-void cGameManager::FUN_0045f6c0()
-{
 }
 
 // autostub: ?VTable0x58@cIceCrystal@@UAEXH@Z - not annotated (tools/stub_addresses.txt)
@@ -1113,11 +1077,6 @@ void cTexture::VTable0x20()
 
 // autostub: ?VTable0x24@cTexture@@UAEXXZ
 void cTexture::VTable0x24()
-{
-}
-
-// autostub: ?FUN_00502a10@cUnk0x4338c0@@QAEXM@Z - 0x502a10 is annotated at src/vizshapes.cpp:422
-void cUnk0x4338c0::FUN_00502a10(float)
 {
 }
 

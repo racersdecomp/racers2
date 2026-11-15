@@ -597,4 +597,8 @@ public:
 	sVec3 m_unk0x18c;             // 0x18c
 };
 
+// cMiniFigPart is really a cSkelMobile: its FUN_<addr> methods forward inline (skelfwd.h).
+#define MINIFIG_H_DONE
+#include "skelfwd.h" // (emitted once skelmobile.h is also included)
+
 #endif // MINIFIG_H
