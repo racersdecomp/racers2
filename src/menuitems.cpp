@@ -292,7 +292,7 @@ void cMenuVolume::FUN_00419cb0(int p_id, const sVec2* p_pos, float p_value, int 
 	textPos += g_volumeTextOffset;
 	m_text->FUN_004b3d40(&textPos, -1);
 
-	sMenuSpriteDesc desc;
+	sOverlaySpriteDesc desc;
 	desc.m_layer = 9;
 	desc.m_mode = 1;
 	sUnk0x554488* table = g_unk0x554488;
