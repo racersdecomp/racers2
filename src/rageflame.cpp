@@ -83,8 +83,8 @@ int cRageFlame::VTable0x04()
 	sRageFlameTrail* trail = m_trails;
 	if (m_count > 0) {
 		do {
-			int n = 0;
 			unsigned int alive = 0;
+			int n = 0;
 			float* life = &trail->m_points[0].m_life;
 			for (; n < trail->m_count; n++) {
 				*life = *life - dt;
@@ -92,9 +92,8 @@ int cRageFlame::VTable0x04()
 					*(unsigned int*) life = 0;
 				}
 
-				unsigned int bits = *(unsigned int*) life;
+				alive |= *(unsigned int*) life;
 				life += 8;
-				alive |= bits;
 			}
 
 			if (alive == 0) {
@@ -127,8 +126,8 @@ int cRageFlame::VTable0x04()
 					*trail = *last;
 				}
 
-				m_count--;
 				i--;
+				m_count--;
 				trail--;
 			}
 
@@ -571,16 +570,13 @@ void cRageFlame::FUN_00476dd0(sVec3* p_dir, sRageFlameTrail* p_trail)
 // FUNCTION: LEGORACERS2 0x476d40
 int cRageFlame::FUN_00476d40(sVec3 p_dir)
 {
-	sVec3* dir = &p_dir;
-	float lenSq = dir->m_y * dir->m_y + dir->m_z * dir->m_z + dir->m_x * dir->m_x;
+	float lenSq = p_dir.m_x * p_dir.m_x + (p_dir.m_z * p_dir.m_z + p_dir.m_y * p_dir.m_y);
 	if (lenSq > 0.0001f) {
 		float inv = 1.0f / (float) sqrt(lenSq);
-		dir->m_x *= inv;
-		dir->m_y *= inv;
-		dir->m_z *= inv;
-		dir->m_x = dir->m_y;
-		*(unsigned int*) &dir->m_x = *(unsigned int*) &dir->m_x & 0x7fffffff;
-		if (dir->m_x > 0.75f) {
+		p_dir.m_x *= inv;
+		p_dir.m_y *= inv;
+		p_dir.m_z *= inv;
+		if (FUN_inline_Abs(p_dir.m_y) > 0.75f) {
 			return 1;
 		}
 	}

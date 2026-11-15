@@ -148,6 +148,10 @@ class Search:
         self.params = self._params()
         self.ti.helpers = H.collect(project, loc.path, tinfo.type_names)
         self.ti.cur_class = self._class()
+        self.ti.cur_members = {}
+        self.init_mode = False
+        self.route = set()
+        self.boost_route = 4.0
 
     def _params(self):
         """parameter kinds from the signature tokens"""
@@ -219,7 +223,52 @@ class Search:
         self.log("macros expanded in the scratch body (%d invocations); the diff shows the expansion" % count)
         self.body0 = new
 
+    def split_init(self):
+        """Constructors: the member-initialiser list becomes the pseudo statement `__init__( items );` at the
+        top of the mutable body, so ctor_init_split can move members between list and body. text_of()
+        renders it back as `: items` after the parameter list (the list is verbatim, the colon keeps its
+        original whitespace)."""
+        loc, toks = self.loc, self.loc.toks
+        cls = self.ti.cur_class
+        if not cls or loc.name != cls or toks[loc.body_lo].text != "{":
+            return
+        q = loc.sig_lo
+        while q < loc.body_lo and toks[q].text != "(":
+            q += 1
+        if q >= loc.body_lo:
+            return
+        rp = S.match_brace(toks, q)
+        items = []
+        colon_ws = "\n\t"
+        if rp + 1 < loc.body_lo:
+            if toks[rp + 1].text != ":":
+                return
+            colon_ws = toks[rp + 1].ws
+            items = [S.clone(t) for t in toks[rp + 2:loc.body_lo]]
+            if items and items[-1].text != ")":
+                return
+        self.prefix = toks[:rp + 1]
+        self.colon_ws = colon_ws
+        self.ti.cur_members = self.ti.class_members(cls)
+        pseudo = [S.Tok("id", "__init__", "\n\t"), S.Tok("p", "(", "")] + items + [S.Tok("p", ")", ""), S.Tok("p", ";", "")]
+        self.body0 = [self.body0[0]] + pseudo + self.body0[1:]
+        self.body_orig = self.body0
+        self.init_mode = True
+
     def text_of(self, body):
+        if self.init_mode and len(body) > 3 and body[1].text == "__init__" and body[2].text == "(":
+            try:
+                e = S.match_brace(body, 2)
+            except S.ParseError:
+                e = None
+            if e is not None and e + 1 < len(body) and body[e + 1].text == ";":
+                items = [S.clone(t) for t in body[3:e]]
+                if items:
+                    items[0].ws = " "
+                    pre = self.prefix + [S.Tok("p", ":", self.colon_ws)] + items
+                else:
+                    pre = list(self.prefix)
+                return S.render(pre + body[:1] + body[e + 2:] + self.suffix, self.loc.tail)
         return S.render(self.prefix + body + self.suffix, self.loc.tail)
 
     # ---- state
@@ -333,6 +382,8 @@ class Search:
             weights = [p.weight * G.boost(cats, p.name) for p in self.passes]
         else:
             weights = [p.weight for p in self.passes]
+        if self.route:
+            weights = [w * (self.boost_route if p.name in self.route else 1.0) for w, p in zip(weights, self.passes)]
         for _ in range(n):
             p = self.rng.choices(self.passes, weights)[0]
             st = self.pass_stats[p.name]
@@ -386,6 +437,10 @@ class Search:
         try:
             if not getattr(a, "no_macros", False):
                 self.maybe_expand_macros()
+            self.split_init()
+            if self.init_mode:
+                from . import routing
+                self.route |= set(routing.CTOR.split())
             base = self.evaluate_base(comp)
             if not getattr(a, "no_pch", False):
                 self.try_pch(comp, base)

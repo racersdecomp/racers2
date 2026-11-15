@@ -5,19 +5,9 @@
 #include "overlay.h"
 #include "hudgraphics.h" // cGmObj0x90
 
-// Plain two floats; sVec2's default constructor is out of line, so locals that the original
-// built without calling it use this.
-struct sPoint2 {
-	sPoint2& operator=(const sVec2& p_v)
-	{
-		m_x = p_v.m_x;
-		m_y = p_v.m_y;
-		return *this;
-	}
-
-	float m_x;
-	float m_y;
-};
+// Formerly a separate plain struct (sVec2's default constructor was out of line); the original's
+// default constructor is inline and empty, so these are plain sVec2.
+typedef sVec2 sPoint2;
 
 // The description of a sprite as the front-end code builds it. The original's rectangles and clip
 // are plain floats (only the uv pair is built by the sVec2 constructor), so the layout of

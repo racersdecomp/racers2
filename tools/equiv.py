@@ -1611,6 +1611,8 @@ class Run:
         self.ordinals[str(ordkey)] += 1
         eax, edx, ecx2, fval = ret_values(self.t.seed, str(ordkey), ordn)
         self._fill_outputs(raw + [self._reg("ecx")], str(ordkey), ordn)
+        if self.o.clobber:
+            self._clobber(raw + [self._reg("ecx")], str(ordkey), ordn)
         if known and self.m.returns_this(okey):
             eax = self._reg("ecx")      # a constructor: returns this
         uc.reg_write(R.UC_X86_REG_EAX, eax)
@@ -1634,6 +1636,22 @@ class Run:
             self.end = ("tail", ev["name"])
             if not fret:
                 uc.emu_stop()
+
+    def _clobber(self, vals, key, ordn):
+        """--clobber N: the callee is assumed to write the first N bytes (after the vptr) of every arena
+        object it receives (this / pointer arguments), identically on both sides. A load or store moved
+        across a call then shows as a different value; plain runs cannot see it."""
+        seen = set()
+        for k, p in enumerate(vals):
+            if not (ARENA <= p < ARENA + (ARENA_PAGES + 64) * PAGE) or (p & ~3) in seen:
+                continue
+            seen.add(p & ~3)
+            r = rng_for("clob", self.t.seed, key, ordn, k)
+            for a in range(p + 4, p + self.o.clobber, 4):
+                w = smart_word(r)
+                if ARENA <= w < ARENA + (ARENA_PAGES + 64) * PAGE and r.random() < 0.7:
+                    w = r.randrange(8)
+                self.uc.mem_write(a, struct.pack("<I", w))
 
     def _fill_outputs(self, vals, key, ordn):
         """the callee is not run, so a local passed by address (an out-parameter, or a temporary
@@ -2108,6 +2126,7 @@ class Opts:
         self.fpcw = 0x27F     # 53-bit precision (0x7f = 24-bit, as Direct3D 8 leaves it in the game)
         self.harness = None
         self.fillvar = 0
+        self.clobber = 0
         self.__dict__.update(kw)
 
 
@@ -2387,10 +2406,12 @@ def main():
     ap.add_argument("--verbose", metavar="ADDR", nargs="+", help="dump the first differing trial of each address")
     ap.add_argument("--fpcw", type=lambda x: int(x, 0), default=0x27F,
                     help="x87 control word (default 0x27f, 53-bit precision; 0x7f = 24-bit as under Direct3D)")
+    ap.add_argument("--clobber", type=lambda x: int(x, 0), default=0, metavar="N",
+                    help="every call event overwrites N bytes of each arena object it receives (finds loads/stores moved across calls)")
     a = ap.parse_args()
     bdir = Path(a.build).resolve()
     opts = Opts(trials=a.trials, seed=a.seed, nargs=a.nargs, ret=a.ret, harness=a.harness, timeout=a.timeout, budget=a.budget,
-                fpcw=a.fpcw)
+                fpcw=a.fpcw, clobber=a.clobber)
     if a.verbose:
         model = Model(bdir, a.bss)
         for v in a.verbose + a.addrs:

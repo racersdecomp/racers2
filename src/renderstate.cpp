@@ -268,10 +268,10 @@ int cMaterialList::FUN_004e1e20(sTexSet* p_tex, int p_pass)
 	if (material == 0) {
 		return 0;
 	}
-	if (p_pass < material->m_numPasses) {
-		return material->m_passes[p_pass].FUN_004e2160(p_tex);
+	if (p_pass >= material->m_numPasses) {
+		return 0;
 	}
-	return 0;
+	return material->m_passes[p_pass].FUN_004e2160(p_tex);
 }
 
 // FUNCTION: LEGORACERS2 0x4e1e60
@@ -373,7 +373,7 @@ int sRenderPass::FUN_004e2160(sTexSet* p_tex)
 				value = display->FUN_004dffa0();
 				break;
 			case 4:
-				value = RoundToInt(display->m_unk0x24538[3] * g_unk0x52f89c) << 24 | 0xffffff;
+				value = RoundToInt(display->m_unk0x24538[3] * 255.0f) << 24 | 0xffffff;
 				break;
 			case 5:
 				value = RoundToInt(display->m_unk0x24538[3] * display->m_unk0xc7a2c * g_unk0x52f89c) << 24 | 0xffffff;

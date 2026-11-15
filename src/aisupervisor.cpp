@@ -500,12 +500,12 @@ int __fastcall FUN_0044b0a0(cAIObject* p_object)
 {
 	cAIEntity* entity = FUN_inline_AIEvents()->FUN_00490130(p_object);
 	if (entity == 0) {
-		return (int) entity;
+		return 0;
 	}
-	if (entity->m_unk0x180 == 7) {
-		return entity->m_unk0x184 == 5;
+	if (entity->m_unk0x180 != 7) {
+		return 0;
 	}
-	return 0;
+	return entity->m_unk0x184 == 5;
 }
 
 // FUNCTION: LEGORACERS2 0x44a5f0
@@ -517,7 +517,7 @@ void cAIReplay::FUN_0044a5f0(sAIReplayTarget* p_object)
 		p_object->m_unk0x70 = 1.0f;
 	}
 	else {
-		unsigned int step = count < m_unk0x04 - 1 ? 3 : m_unk0x10;
+		unsigned int step = count >= m_unk0x04 - 1 ? m_unk0x10 : 3;
 		if (m_unk0x08 % step == 0) {
 			sVec3* position = (sVec3*) ((char*) this + count * 16 + 0x14);
 			m_unk0x46514 = *position;

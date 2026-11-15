@@ -581,8 +581,9 @@ void cUnk0x549dfcView::FUN_004be330()
 void cUnk0x549dfcView::FUN_004be5b0(cObject* p_object)
 {
 	sSimpleList* list = m_unk0x4c4;
-	int index = list->m_count++;
-	*(cObject**) (list->m_elemSize * index + list->m_data) = p_object;
+	char* slot = list->m_data + list->m_elemSize * list->m_count;
+	list->m_count++;
+	*(cObject**) slot = p_object;
 }
 
 // Removes an object from the renderer's list, shifting the rest down.
@@ -731,7 +732,7 @@ void __stdcall FUN_004be8d0(sModelMesh** p_out, short p_material, short p_textur
 		float fsegments = (float) segments;
 		float azimuthStep = (g_pi + g_pi) / fsegments;
 		float frings = (float) (int) rings;
-		float ringStep = g_pi / frings;
+		float ringStep = 3.1415927f / frings;
 		vertices->VTable0x4c(0);
 		for (int ring = 0; ring <= (int) rings; ring++) {
 			float angle = (float) ring * ringStep;

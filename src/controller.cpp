@@ -782,8 +782,8 @@ void cUnk0x54a330::FUN_004b8f40(int p_paused)
 		m_pausedTime.m_sec++;
 	}
 
-	m_pausedTime.m_sec += dsec;
 	m_pausedTicks += now.m_ticks - m_pauseTime.m_ticks;
+	m_pausedTime.m_sec += dsec;
 	m_paused = p_paused;
 }
 

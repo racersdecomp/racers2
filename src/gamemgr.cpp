@@ -1050,7 +1050,8 @@ void cGameManager::FUN_004095e0()
 	mode->m_unk0x5c = g_gmData->m_unk0x28[0];
 	m_unk0xd4->FUN_00502a10(0.99f);
 	m_unk0xd4->FUN_004339e0(0);
-	m_unk0xa4->m_unk0x80->FUN_00475b80((int) m_unk0x8c->FUN_00411760());
+	cUnk0x475a50* effects = m_unk0xa4->m_unk0x80;
+	effects->FUN_00475b80((int) m_unk0x8c->FUN_00411760());
 	m_unk0xd4->FUN_00502a10(1.0f);
 	m_unk0xd4->FUN_004339e0(0);
 	g_unk0x5544cc->FUN_004339a0();
@@ -1172,7 +1173,8 @@ void cGameManager::FUN_00409950()
 		mode->m_unk0x5c = g_gmData->m_unk0x28[0];
 	}
 
-	m_unk0xa4->m_unk0x80->FUN_00475b80((int) m_unk0x8c->FUN_00411760());
+	cUnk0x475a50* effects = m_unk0xa4->m_unk0x80;
+	effects->FUN_00475b80((int) m_unk0x8c->FUN_00411760());
 	if (m_unk0xb8->m_unk0x5c != 3) {
 		m_unk0xb8->FUN_00494a50();
 	}
@@ -1346,10 +1348,10 @@ void cGameManager::FUN_0040a000(sControllerConfig* p_config, int p_mode, int p_i
 	p_config->m_unk0x64[5][1] = 1;
 	p_config->m_unk0x64[7][1] = 1;
 	p_config->m_unk0x64[8][1] = 1;
-	p_config->m_unk0x64[8][0] = 1;
 	p_config->m_unk0x64[0][1] = 0;
 	p_config->m_unk0x64[1][1] = 3;
 	p_config->m_unk0x64[2][1] = 4;
+	p_config->m_unk0x64[8][0] = 1;
 	p_config->m_unk0x64[3][1] = 6;
 	p_config->m_unk0x64[4][1] = 7;
 	p_config->m_unk0x64[6][1] = 2;

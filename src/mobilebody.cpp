@@ -97,8 +97,8 @@ cMobileBody::cMobileBody(cObject* p_owner, sUnk0x535398Desc* p_desc)
 	m_unk0x120 = p_desc->m_unk0x28;
 	m_unk0x124 = 1.0f / m_unk0x120;
 	m_unk0x114 = *(sVec3*) &p_desc->m_unk0x2c;
-	m_unk0x114.m_x = m_unk0x124 * m_unk0x114.m_x;
 	m_unk0x114.m_y = m_unk0x124 * m_unk0x114.m_y;
+	m_unk0x114.m_x = m_unk0x124 * m_unk0x114.m_x;
 	m_unk0x114.m_z = m_unk0x124 * m_unk0x114.m_z;
 	m_unk0x78 = p_desc;
 	FUN_004a61d0(p_owner);
@@ -243,17 +243,18 @@ int cMobileBody::FUN_004a6620()
 		// the original calls 0x473140 (xor eax, eax; ret) here
 		return 0;
 	}
-	m_unk0x108.m_x = g_unk0x579118 * m_unk0xb4.m_x;
-	m_unk0x108.m_y = g_unk0x579118 * m_unk0xb4.m_y;
-	m_unk0x108.m_z = g_unk0x579118 * m_unk0xb4.m_z;
-	m_unk0xfc.m_x = g_unk0x579118 * m_unk0xa8.m_x;
-	m_unk0xfc.m_y = g_unk0x579118 * m_unk0xa8.m_y;
-	m_unk0xfc.m_z = g_unk0x579118 * m_unk0xa8.m_z;
+	float k = g_unk0x579118;
+	m_unk0x108.m_x = k * m_unk0xb4.m_x;
+	m_unk0x108.m_y = k * m_unk0xb4.m_y;
+	m_unk0x108.m_z = k * m_unk0xb4.m_z;
+	k = g_unk0x579118;
+	m_unk0xfc.m_x = k * m_unk0xa8.m_x;
+	m_unk0xfc.m_y = k * m_unk0xa8.m_y;
+	m_unk0xfc.m_z = k * m_unk0xa8.m_z;
 	m_unk0xfc.m_y = g_unk0x5790cc * m_unk0x120 + m_unk0xfc.m_y;
 	if (m_unk0x0c & 1) {
-		sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-		m_unk0x108 = zero;
-		m_unk0xfc = zero;
+		m_unk0x108 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		m_unk0xfc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	}
 	return 0;
 }
@@ -425,13 +426,14 @@ void cUnk0x54::FUN_004a6c30(int p_flag)
 sVec3* cMobileBody::FUN_004a6e00()
 {
 	// Statics with a (trivial) destructor: guard bit + atexit stub (0x4a6eb0).
-	static cVec3Static s_pos;
 	sVec3 rel = m_unk0x7c;
 	rel.FUN_004a4e00(*m_unk0xa4->GetMatrix());
 	sVec3* parentPos = m_unk0xa4->GetPos();
-	s_pos.m_z = rel.m_z + parentPos->m_z;
-	s_pos.m_x = rel.m_x + parentPos->m_x;
-	s_pos.m_y = rel.m_y + parentPos->m_y;
+	rel.m_x = rel.m_x + parentPos->m_x;
+	rel.m_y = rel.m_y + parentPos->m_y;
+	rel.m_z = rel.m_z + parentPos->m_z;
+	static cVec3Static s_pos;
+	(sVec3&) s_pos = rel;
 	return &s_pos;
 }
 

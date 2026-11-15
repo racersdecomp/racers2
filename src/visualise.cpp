@@ -197,8 +197,8 @@ void FUN_004e8b60(int p_flag)
 void FUN_004e8b80(int p_flag)
 {
 	if (FUN_004e86b0()) {
-		g_unk0x6844c8 = g_unk0x6844d8;
 		g_unk0x684400 = g_unk0x684440;
+		g_unk0x6844c8 = g_unk0x6844d8;
 		g_unk0x6844c4 = g_unk0x6844a4;
 
 		if (p_flag) {

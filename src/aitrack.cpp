@@ -224,22 +224,23 @@ int cKillBox::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x4b53a0
 int cKillBox::FUN_004b53a0(float* p_pos)
 {
-	float dx = p_pos[0] - m_pos.m_x;
-	float dy = p_pos[1] - m_pos.m_y;
-	float dz = p_pos[2] - m_pos.m_z;
-	if (dx < 0.0f) {
-		dx = -dx;
+	sVec3 d = *(sVec3*) p_pos;
+	d.m_x -= m_pos.m_x;
+	d.m_y -= m_pos.m_y;
+	d.m_z -= m_pos.m_z;
+	if (d.m_x < 0.0f) {
+		d.m_x = -d.m_x;
 	}
 
-	if (dy < 0.0f) {
-		dy = -dy;
+	if (d.m_y < 0.0f) {
+		d.m_y = -d.m_y;
 	}
 
-	if (dz < 0.0f) {
-		dz = -dz;
+	if (d.m_z < 0.0f) {
+		d.m_z = -d.m_z;
 	}
 
-	if (dx < m_halfSize.m_x && dy < m_halfSize.m_y && dz < m_halfSize.m_z) {
+	if (d.m_x < m_halfSize.m_x && d.m_y < m_halfSize.m_y && d.m_z < m_halfSize.m_z) {
 		return 1;
 	}
 
@@ -463,8 +464,11 @@ void cAIQuad::FUN_004a2f10()
 		}
 
 		m_unk0x8c = desc->m_unk0x64;
-		float zero[3] = {0.0f, 0.0f, 0.0f};
+		float zero[3];
 		m_model = 0;
+		zero[0] = 0.0f;
+		zero[1] = 0.0f;
+		zero[2] = 0.0f;
 		FUN_004aa410(g_aiQuadModelName.m_name, zero, (float*) &g_splineIdentity, 1);
 		m_model = new cModel;
 		FUN_004b5a60();
@@ -728,14 +732,18 @@ void cAISupervisor::FUN_004b61b0(int p_car, int p_newCar)
 // FUNCTION: LEGORACERS2 0x4b61f0
 sAIAgent* cAISupervisor::FUN_004b61f0(int p_car)
 {
+	sAIAgent* r = 0;
+	int i = 0;
 	sAIAgent** agent = m_agents;
-	for (int i = 0; i < 0x20; i++, agent++) {
-		if (*agent && (int) (*agent)->m_car == p_car) {
-			return m_agents[i];
+	for (; i < 0x20; i++, agent++) {
+		sAIAgent* a = *agent;
+		if (a && (int) a->m_car == p_car) {
+			r = m_agents[i];
+			break;
 		}
 	}
 
-	return 0;
+	return r;
 }
 
 // FUNCTION: LEGORACERS2 0x4b6230

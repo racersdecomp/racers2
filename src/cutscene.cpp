@@ -776,8 +776,9 @@ void cCutscene::FUN_00480270(float p_from, float p_to, float p_new)
 		cCutsceneEvent* event = m_events[i];
 		cCutsceneEvent** slot = &m_events[i];
 		float scale = (p_new - p_from) / (p_to - p_from);
-		while (event->m_time < p_to) {
-			event->m_time = (event->m_time - p_from) * scale + p_from;
+		float t = event->m_time;
+		while (t < p_to) {
+			event->m_time = (t - p_from) * scale + p_from;
 			event->VTable0x0c(scale);
 			i++;
 			slot++;
@@ -786,6 +787,7 @@ void cCutscene::FUN_00480270(float p_from, float p_to, float p_new)
 			}
 
 			event = *slot;
+			t = event->m_time;
 		}
 	}
 }

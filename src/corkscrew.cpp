@@ -37,6 +37,7 @@ public:
 #define CS_F32(off) (*(float*) ((char*) this + (off)))
 #define CS_I32(off) (*(int*) ((char*) this + (off)))
 #define CS_V3(off) (*(sVec3*) ((char*) this + (off)))
+#define CS_BODY (*(cMobileBody*) ((char*) this + 0x58)) // the cMobileBody base without the null check
 
 // GLOBAL: LEGORACERS2 0x573ea0
 sName24 g_unk0x573ea0 = sName24("noname");
@@ -472,7 +473,9 @@ int cCorkscrew::VTable0x18(float p_time)
 
 	m_unk0x190->FUN_0044a4f0(0);
 
-	if (m_unk0x190->m_unk0x68 == 1) {
+	if (m_unk0x190->m_unk0x68 != 1) {
+		device = 0;
+	} else {
 		cControllerRecord* record = g_unk0x54a330->FUN_004b7f60(m_unk0x190, 0, 0, 1);
 		if (!record) {
 			device = 0;
@@ -480,12 +483,10 @@ int cCorkscrew::VTable0x18(float p_time)
 			device = (cCorkInputDevice*) record->FUN_004b7dd0();
 			if (!device) {
 				device = 0;
-			} else if (!device->VTable0x24()) {
-				device = 0;
+			} else {
+				device = device->VTable0x24() ? device : 0;
 			}
 		}
-	} else {
-		device = 0;
 	}
 
 	m_unk0x19c = p_time + m_unk0x19c;
@@ -500,7 +501,7 @@ int cCorkscrew::VTable0x18(float p_time)
 
 	switch (m_unk0x1a0) {
 	case 1:
-		((cMobileBody&) *this).SetRot(m_unk0x190->VTable0x58());
+		CS_BODY.SetRot(m_unk0x190->VTable0x58());
 		m_unk0x1a0 = 2;
 		if (device) {
 			device->VTable0x34(1.0f);
@@ -508,20 +509,21 @@ int cCorkscrew::VTable0x18(float p_time)
 		*(int*) ((char*) m_unk0x208 + 0xf4) = m_unk0x190->m_unk0x60;
 		// fall through
 	case 2: {
-		m_pos = m_unk0x1d0;
+		sVec3* pos = &m_pos;
+		*pos = m_unk0x1d0;
 
 		sMatrix33 ownerMat;
 		ownerMat.FUN_004a4d30(m_unk0x190->VTable0x58());
-		m_pos.FUN_004a4e00(ownerMat);
+		pos->FUN_004a4e00(ownerMat);
 
 		sVec3* ownerPos = m_unk0x190->VTable0x54();
-		m_pos.m_x = m_pos.m_x + ownerPos->m_x;
-		m_pos.m_y = ownerPos->m_y + m_pos.m_y;
-		m_pos.m_z = ownerPos->m_z + m_pos.m_z;
+		pos->m_x = pos->m_x + ownerPos->m_x;
+		pos->m_y = ownerPos->m_y + pos->m_y;
+		pos->m_z = ownerPos->m_z + pos->m_z;
 		m_unk0x1d0.m_y = m_unk0x1d0.m_y + 0.1f;
 
 		if (m_unk0x19c < 0.5f) {
-			return result;
+			return 1;
 		}
 
 		if (device) {
@@ -548,47 +550,51 @@ int cCorkscrew::VTable0x18(float p_time)
 		// fall through
 	case 3: {
 		cWeaponOwner::sUnk0x44a4f0* flags = m_unk0x190->FUN_0044a4f0(0);
-		unsigned int keys = flags->m_unk0x01 | (flags->m_unk0x00 << 8);
+		unsigned int keys = flags->m_unk0x01 | ((unsigned char) flags->m_unk0x00 << 8);
 
 		m_unk0x1ac.m_x = (m_unk0x1b8.m_x - m_unk0x1ac.m_x) * p_time * 10.0f + m_unk0x1ac.m_x;
 		m_unk0x1ac.m_y = (m_unk0x1b8.m_y - m_unk0x1ac.m_y) * p_time * 10.0f + m_unk0x1ac.m_y;
 		m_unk0x1ac.m_z = (m_unk0x1b8.m_z - m_unk0x1ac.m_z) * p_time * 10.0f + m_unk0x1ac.m_z;
-		m_unk0x1ac.FUN_004a4c80();
+		sVec3* dir = &m_unk0x1ac;
+		dir->FUN_004a4c80();
 
 		// Steer: take the heading in the body's frame without its sideways part, and rebuild the
 		// orientation from it.
-		sMatrix33 mat = *((cMobileBody&) *this).GetMatrix();
-		m_unk0x1ac.FUN_004a4e50(mat);
-		m_unk0x1ac.m_x = 0.0f;
-		m_unk0x1ac.FUN_004a4e00(mat);
-		m_unk0x1ac.FUN_004a4c80();
+		sMatrix33 mat = *CS_BODY.GetMatrix();
+		dir->FUN_004a4e50(mat);
+		dir->m_x = 0.0f;
+		dir->FUN_004a4e00(mat);
+		dir->FUN_004a4c80();
 
 		float m2 = mat.m_m[0][2];
 		float m5 = mat.m_m[1][2];
 		float m8 = mat.m_m[2][2];
 		sVec3 side;
-		side.m_x = m8 * m_unk0x1ac.m_y - m5 * m_unk0x1ac.m_z;
-		side.m_y = m2 * m_unk0x1ac.m_z - m8 * m_unk0x1ac.m_x;
-		side.m_z = m5 * m_unk0x1ac.m_x - m2 * m_unk0x1ac.m_y;
+		side.m_x = m8 * dir->m_y - m5 * dir->m_z;
+		side.m_y = m2 * dir->m_z - m8 * dir->m_x;
+		side.m_z = m5 * dir->m_x - m2 * dir->m_y;
 		side.FUN_004a4c80();
 
-		mat.m_m[2][2] = side.m_x * m_unk0x1ac.m_y - side.m_y * m_unk0x1ac.m_x;
-		mat.m_m[0][2] = side.m_y * m_unk0x1ac.m_z - side.m_z * m_unk0x1ac.m_y;
-		mat.m_m[1][2] = side.m_z * m_unk0x1ac.m_x - side.m_x * m_unk0x1ac.m_z;
-		mat.m_m[0][1] = m_unk0x1ac.m_x;
-		mat.m_m[1][1] = m_unk0x1ac.m_y;
-		mat.m_m[2][1] = m_unk0x1ac.m_z;
+		float cz = side.m_x * dir->m_y - side.m_y * dir->m_x;
+		float cx = side.m_y * dir->m_z - side.m_z * dir->m_y;
+		float cy = side.m_z * dir->m_x - side.m_x * dir->m_z;
 		mat.m_m[0][0] = side.m_x;
 		mat.m_m[1][0] = side.m_y;
 		mat.m_m[2][0] = side.m_z;
+		mat.m_m[0][1] = dir->m_x;
+		mat.m_m[1][1] = dir->m_y;
+		mat.m_m[2][1] = dir->m_z;
+		mat.m_m[0][2] = cx;
+		mat.m_m[1][2] = cy;
+		mat.m_m[2][2] = cz;
 
 		sQuat rot;
 		rot.FUN_004a55f0(mat);
-		((cMobileBody&) *this).SetRot(&rot);
+		CS_BODY.SetRot(&rot);
 
 		if (keys & 8) {
 			if (m_unk0x19c > 0.6 && m_unk0x1a8 == 0) {
-				sQuat* current = ((cMobileBody&) *this).GetRot();
+				sQuat* current = CS_BODY.GetRot();
 				sQuat saved = *current;
 
 				sVec3 back;
@@ -597,7 +603,7 @@ int cCorkscrew::VTable0x18(float p_time)
 				back.m_z = -2.0f;
 				back.FUN_004a4e00(mat);
 
-				sVec3* pos = ((cMobileBody&) *this).GetPos();
+				sVec3* pos = CS_BODY.GetPos();
 				back.m_x = back.m_x + pos->m_x;
 				back.m_y = back.m_y + pos->m_y;
 				back.m_z = back.m_z + pos->m_z;
@@ -654,6 +660,18 @@ void cCorkscrew::FUN_004aa790()
 	}
 }
 
+// 4-byte colour built on the stack (R, G, B, A).
+struct sCorkColourT {
+	sCorkColourT(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
+	{
+		m_r = p_r;
+		m_g = p_g;
+		m_b = p_b;
+		m_a = p_a;
+	}
+	unsigned char m_r, m_g, m_b, m_a;
+};
+
 // FUNCTION: LEGORACERS2 0x485160
 void cCorkscrew::FUN_00485160(sVec3* p_pos, int p_flag)
 {
@@ -661,20 +679,21 @@ void cCorkscrew::FUN_00485160(sVec3* p_pos, int p_flag)
 	cCorkTrailView* trails = (cCorkTrailView*) g_unk0x55449c->m_unk0x70;
 
 	if (m_unk0x204 == -1) {
-		unsigned int colour = 0x20101010;
-		m_unk0x204 = trails->FUN_0047a780(1.5f, &pos, &m_unk0x1dc, &colour);
+		m_unk0x204 = trails->FUN_0047a780(1.5f, &pos, &m_unk0x1dc, (unsigned int*) &sCorkColourT(0x10, 0x10, 0x10, 0x20));
 		m_unk0x5ac[3]->VTable0x34();
 		return;
 	}
 
-	unsigned int colour;
+	unsigned int* colour;
 	if (!p_flag) {
-		colour = 0xff808080;
+		sCorkColourT grey(0x80, 0x80, 0x80, 0xff);
+		colour = (unsigned int*) &grey;
 	} else {
-		colour = 0x20101010;
+		sCorkColourT dark(0x10, 0x10, 0x10, 0x20);
+		colour = (unsigned int*) &dark;
 	}
 
-	trails->FUN_0047a820(m_unk0x204, &pos, &m_unk0x1dc, &colour);
+	trails->FUN_0047a820(m_unk0x204, &pos, &m_unk0x1dc, colour);
 	m_unk0x5ac[3]->VTable0x34();
 }
 
@@ -691,7 +710,12 @@ void cCorkscrew::FUN_00485240()
 void cCorkscrew::FUN_00485270()
 {
 	int texture = m_unk0x218[0];
-	unsigned int white = 0xffffffff;
+	sCorkColour col;
+	col.m_r = 0xff;
+	col.m_g = 0xff;
+	col.m_b = 0xff;
+	col.m_a = 0xff;
+	unsigned int white = *(unsigned int*) &col;
 	sCorkQuad* quad = m_unk0x22c;
 
 	for (int i = 8; i != 0; i--) {
@@ -716,7 +740,7 @@ void cCorkscrew::FUN_00485270()
 // FUNCTION: LEGORACERS2 0x4852e0
 void cCorkscrew::FUN_004852e0()
 {
-	sMatrix33 mat = *((cMobileBody&) *this).GetMatrix();
+	sMatrix33 mat = *CS_BODY.GetMatrix();
 	unsigned int r = rand();
 	float half = 0.75f;
 	float depth = g_unk0x533728;

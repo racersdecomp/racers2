@@ -365,9 +365,9 @@ const wchar_t* __stdcall FUN_00415570(sCtlConfig* p_config, int p_index)
 // FUNCTION: LEGORACERS2 0x4155b0
 const wchar_t* FUN_004155b0(int p_type, sCtlPair* p_binding)
 {
-	sMenuString* table = g_unk0x55ed50;
-	if (p_type == 3) {
-		table = g_unk0x55e658;
+	sMenuString* table = g_unk0x55e658;
+	if (p_type != 3) {
+		table = g_unk0x55ed50;
 	}
 
 	int index = p_binding->m_value;
@@ -863,25 +863,20 @@ void cControlConfig::VTable0x14(const sVec2* p_a, const sVec2* p_b)
 // FUNCTION: LEGORACERS2 0x416130
 void cControlConfig::VTable0x00()
 {
-	m_unk0x38.m_x = 1.0f;
-	m_unk0x38.m_y = 1.0f;
-	m_unk0x40.m_x = 0.0f;
-	m_unk0x40.m_y = 0.0f;
+	m_unk0x38 = sVec2(1.0f, 1.0f);
+	m_unk0x40 = sVec2(0.0f, 0.0f);
 	float width = FUN_00416780();
 	float height = FUN_004167e0();
 	float diff = (width - height) * 0.5f;
 	float margin = g_unk0x52fa88 * 0.5f;
-	m_boundsMin.m_x = m_posX;
-	m_boundsMin.m_y = m_posY;
-	m_boundsMax.m_x = m_posX;
-	m_boundsMax.m_y = m_posY;
+	m_boundsMin = *(sVec2*) &m_posX;
+	m_boundsMax = *(sVec2*) &m_posX;
 	m_extentL = (width * 0.5f + margin) - diff;
 	m_extentR = height * 0.5f + margin + diff;
 	m_boundsMin.m_x = m_boundsMin.m_x - ((margin + width) - diff);
 	m_boundsMax.m_x = margin + diff + height + m_boundsMax.m_x;
-	float y = g_unk0x55e898 * 15.0f + m_boundsMax.m_y;
-	m_boundsMax.m_y = y;
-	m_boundsMax.m_y = y + g_unk0x52fa84;
+	m_boundsMax.m_y = g_unk0x55e898 * 15.0f + m_boundsMax.m_y;
+	m_boundsMax.m_y = m_boundsMax.m_y + g_unk0x52fa84;
 }
 
 // FUNCTION: LEGORACERS2 0x416210
@@ -1230,27 +1225,17 @@ void cControlConfig::FUN_00416a80(sCtlConfig* p_out)
 int cControlConfig::FUN_00416aa0(int p_value, int p_kind, int p_type)
 {
 	if (p_type != 3) {
-		int i = 0;
-		int* base = (int*) m_other->m_pairs0;
-		int* p = base;
-		do {
-			if (p[1] == p_value && p[0] == p_kind) {
+		int i;
+		for (i = 0; i < 2; i++) {
+			if (m_other->m_pairs0[i].m_value == p_value && m_other->m_pairs0[i].m_kind == p_kind) {
 				return 1;
 			}
-
-			i++;
-			p += 2;
-		} while (i < 2);
-
-		i = 0;
-		do {
-			if (base[5] == p_value && base[0] == p_kind) {
+		}
+		for (i = 0; i < 9; i++) {
+			if (m_other->m_pairs0[i + 2].m_value == p_value && m_other->m_pairs0[i].m_kind == p_kind) {
 				return 1;
 			}
-
-			i++;
-			base += 2;
-		} while (i < 9);
+		}
 	}
 
 	return 0;

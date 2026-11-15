@@ -14,6 +14,9 @@ Checks (each prints PASS / FAIL / INFO with file:line details; the exit code is 
   e  regression gate: every function at 100% on the base (default: merge-base with integration)
      is still at 100%. The base is built once per commit in a temporary git worktree and its
      reccmp JSON cached in <shared>/notes/reccmp_cache/<commit>.json
+  s  independent full-extent test of every function reccmp reports at 100% (tools/sizecheck.py; with --quick
+     only the in-scope functions): reccmp reads the original over OUR function's length, so a function that is
+     a prefix of the original, or whose original continues after an int3, can score 100% falsely
   g  no generated stub (src/stubs_auto.cpp) named FUN_<address> for an address that a FUNCTION annotation
      implements elsewhere ("view class shadowing": the stub silently replaces the real function for
      callers that use the view class)
@@ -462,6 +465,24 @@ def check_e(base_sha, cur_json, scope=None):
 		base_sha[:10], '' if scope is None else ' [quick: %d functions of the changed units]' % len(scope), len(drops), len(full_b), len(full_c), len(full_c - full_b)), drops)
 
 
+def check_s(bdir, cur_json, scope=None):
+	"""Independent full-extent test of every function at 100% (tools/sizecheck.py): reccmp reads the ORIGINAL over
+	OUR function's length, so a prefix of the original (or code after an int3) can score 100%."""
+	cmd = [sys.executable, os.path.join(ROOT, 'tools', 'sizecheck.py'), '--build', bdir, '--json', cur_json]
+	if scope is not None and not scope:
+		report('s', 'PASS', 'sizecheck: no function in scope')
+		return
+	if scope is not None:
+		cmd += ['--only'] + ['0x%x' % a for a in scope]
+	p = subprocess.run(cmd, capture_output=True, text=True, errors='replace')
+	lines = [l for l in p.stdout.splitlines() if l.strip()]
+	if p.returncode == 0:
+		report('s', 'PASS', lines[0] if lines else 'sizecheck ran', [l for l in lines[1:] if 'KNOWN' in l][:6])
+	else:
+		report('s', 'FAIL', 'sizecheck: functions at 100%% that fail the independent full-extent test (tools/sizecheck.py)',
+		       [l for l in lines if 'FAIL' in l][:40] or (lines + p.stderr.splitlines())[-10:])
+
+
 def branch_functions(base_sha):
 	"""Addresses whose // FUNCTION: line was added since the base."""
 	diff = git('diff', '-U0', base_sha, '--', 'src', 'third_party', check=False)
@@ -596,6 +617,8 @@ def main():
 			save_head_cache(cur_json)
 			with stage('regression check e (base build if uncached)'):
 				check_e(base_sha, cur_json, scope)
+			with stage('sizecheck s (full original extent)'):
+				check_s(bdir, cur_json, scope)
 			check_f(base_sha, cur_json, args.notes, args.all_low)
 			if args.equiv:
 				with stage('equiv'):

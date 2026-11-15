@@ -188,16 +188,18 @@ int cFxBurst::VTable0x04()
 		return 0;
 	}
 
+	sUnk0x67a318Node** p = m_nodes;
 	for (int i = 0; i < m_count; i++) {
-		sUnk0x67a318Node* node = m_nodes[i];
-		node->m_unk0x10.m_x += node->m_unk0x00.m_x;
+		sUnk0x67a318Node* node = *p++;
+		float x = node->m_unk0x10.m_x;
+		node->m_unk0x10.m_x = x + node->m_unk0x00.m_x;
 		node->m_unk0x10.m_y = node->m_unk0x00.m_y + node->m_unk0x10.m_y;
 		node->m_unk0x10.m_z = node->m_unk0x00.m_z + node->m_unk0x10.m_z;
-		node = m_nodes[i];
+		node = p[-1];
 		node->m_unk0x00.m_x = node->m_unk0x00.m_x * 0.99f;
 		node->m_unk0x00.m_y = node->m_unk0x00.m_y * 0.99f;
 		node->m_unk0x00.m_z = node->m_unk0x00.m_z * 0.99f;
-		node = m_nodes[i];
+		node = p[-1];
 		float y = node->m_unk0x00.m_y - 0.0005f;
 		*(volatile int*) &node->m_unk0x00.m_x = *(volatile int*) &node->m_unk0x00.m_x;
 		*(volatile int*) &node->m_unk0x00.m_z = *(volatile int*) &node->m_unk0x00.m_z;
@@ -281,13 +283,15 @@ void cFxBurst::VTable0x0c(int p_a)
 		c[0] = (unsigned char) (c[0] * v >> 8);
 		c[-1] = (unsigned char) (c[-1] * v >> 8);
 		c[2] = (unsigned char) (c[2] * v >> 8);
-		phase = (g_pi + g_pi) * 0.0625f + phase;
+		phase = (3.1415927f + g_pi) * 0.0625f + phase;
 		c += 4;
 	}
 
 	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x124(5);
 	sUnk0x67a318Node** node = m_nodes;
-	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x144(*(int*) &(*node)->m_unk0x20, (*node)->m_unk0x48, (*node)->m_unk0x38, (*node)->m_unk0x34);
+	float sb = (*node)->m_unk0x38;
+	float sc = (*node)->m_unk0x34;
+	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x144(*(int*) &(*node)->m_unk0x20, (*node)->m_unk0x48, sb, sc);
 	unsigned int idx = 0;
 	if (m_count > 0) {
 		do {
@@ -702,7 +706,9 @@ void cFxHosted::VTable0x0c(int p_a)
 	do {
 		if (*node != 0) {
 			sUnk0x67a318Node* first = *node;
-			((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x144(m_unk0x1e4, first->m_unk0x48, first->m_unk0x38, first->m_unk0x34);
+			float b = first->m_unk0x38;
+			float c = first->m_unk0x34;
+			((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x144(m_unk0x1e4, first->m_unk0x48, b, c);
 			break;
 		}
 
@@ -780,7 +786,7 @@ void cFxHosted::FUN_004725d0(sVec3* p_pos, cModel* p_model, float p_b, int p_c, 
 	}
 
 	float a = FUN_inline_FxRandScaled(g_pi + g_pi);
-	float b = FUN_inline_FxRandScaled(p_e) + g_pi;
+	float b = FUN_inline_FxRandScaled(p_e) + 3.1415927f;
 	float r3 = FUN_inline_FxRandScaled(scale);
 	float r4 = FUN_inline_FxRandScaled(scale);
 	float r5 = FUN_inline_FxRandScaled(scale);
@@ -977,7 +983,8 @@ void cFxHost::FUN_004aa790()
 {
 	if (FUN_004aa540() == 1) {
 		cUnk0x48View* inst = (cUnk0x48View*) m_unk0x48;
-		*(float*) &inst->m_unk0xc0 = *(float*) &m_unk0x184;
+		float opacity = *(float*) &m_unk0x184;
+		*(float*) &inst->m_unk0xc0 = opacity;
 		cUnk0x48View* view = (cUnk0x48View*) m_unk0x48;
 		float distance = view->m_unk0xb8;
 		float radius = view->m_model->m_radius;
@@ -1080,9 +1087,9 @@ void cFxSprite::VTable0x10()
 void cFxSprite::FUN_004730e0(unsigned int p_color, float p_alpha, float p_fade, sVec3* p_pos, float p_range)
 {
 	m_sprite->FUN_004b3040(&p_color);
-	m_range = p_range;
 	m_alpha = p_alpha;
 	m_fade = p_fade;
+	m_range = p_range;
 	if (p_pos != 0) {
 		m_pos = *p_pos;
 		m_hasPos = 1;

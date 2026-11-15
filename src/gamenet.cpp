@@ -250,8 +250,8 @@ int cNetSession::VTable0x18(float p_time)
 				unsigned int offset = g_unk0x54a330->m_frameOffset;
 				if (m_players[index].m_unk0x2c <= g_unk0x54a330->FUN_004b8570() - offset) {
 					FUN_inline_NetSettings()->m_racers[i]->FUN_00449640(2);
-					m_players[index].m_unk0x2c = -1;
 					FILL_MEMORY(&m_players[index], 0, 0x334, fill);
+					m_players[index].m_unk0x2c = -1;
 					m_players[index].m_id = -1;
 					m_players[index].m_unk0x28 = 0;
 					m_players[index].m_unk0x2c = -1;
@@ -733,9 +733,9 @@ void cNetSession::FUN_00494420()
 	int frames = FUN_inline_FloatToInt(maxTime);
 	msg.m_frames = frames + 5;
 	msg.m_unk0x0c = m_unk0x27f8;
+	msg.m_unk0x04 = m_unk0x27f0;
 	msg.m_unk0x08 = m_unk0x27f4;
 	msg.m_laps = m_laps;
-	msg.m_unk0x04 = m_unk0x27f0;
 	msg.m_count = count;
 	if (msg.m_unk0x04 == 2) {
 		msg.m_numRecs = m_numRecs;

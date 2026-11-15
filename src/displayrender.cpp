@@ -796,9 +796,9 @@ void cDisplay::VTable0x02c(const float* p_quat, const float* p_pos)
 {
 	float w2 = p_quat[3] + p_quat[3];
 	float xx = (p_quat[0] * p_quat[0]) + (p_quat[0] * p_quat[0]);
+	float wx = w2 * p_quat[0];
 	float yy = (p_quat[1] * p_quat[1]) + (p_quat[1] * p_quat[1]);
 	float zz = (p_quat[2] * p_quat[2]) + (p_quat[2] * p_quat[2]);
-	float wx = w2 * p_quat[0];
 	float wy = w2 * p_quat[1];
 	float wz = w2 * p_quat[2];
 	float xy = (p_quat[0] * p_quat[1]) + (p_quat[0] * p_quat[1]);
@@ -1267,6 +1267,10 @@ void cDisplay::VTable0x090(unsigned int p_func)
 void cDisplay::VTable0x094(int p_which, unsigned int p_op, int p_ref)
 {
 	if (m_unk0x24570 == 1) {
+		// match-only: the original has no default case. For p_which > 2 VC6 coalesces the
+		// unassigned `state` with the switch temporary and reloads p_which (0x4df029), so the
+		// shipped code behaves as `default: state = p_which`; writing that default out keeps
+		// p_which live in eax and dispatches on an ecx copy instead (86%).
 		int state;
 		switch (p_which) {
 		case 0:
@@ -1277,9 +1281,6 @@ void cDisplay::VTable0x094(int p_which, unsigned int p_op, int p_ref)
 			break;
 		case 2:
 			state = 0x37;
-			break;
-		default:
-			state = p_which;
 			break;
 		}
 		switch (p_op) {
@@ -1447,9 +1448,9 @@ unsigned char* cDisplay::FUN_004df720()
 	if (m_unk0xc7ef4 + 4 > 0x800) {
 		FUN_004df760();
 	}
-	int n = m_unk0xc7ef4;
-	m_unk0xc7ef4 = n + 4;
-	return m_unk0xc7f00 + n * 0x20;
+	unsigned char* p = m_unk0xc7f00 + m_unk0xc7ef4 * 0x20;
+	m_unk0xc7ef4 += 4;
+	return p;
 }
 
 // FUNCTION: LEGORACERS2 0x4df760

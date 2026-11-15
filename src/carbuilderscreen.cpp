@@ -1405,11 +1405,11 @@ void __stdcall FUN_00469530(int p_a, int p_b, sCarBuilderItemDesc* p_desc)
 void cCarBuilderScreen::FUN_00469590(cUniqueBricks* p_bricks, const char* p_name, int p_flag, int p_id, sCarBuilderItemDesc* p_desc)
 {
 	p_desc->m_type = p_flag + 3;
-	p_desc->m_unk0x10 = (int) p_name;
 	p_desc->m_unk0x04 = 9;
 	p_desc->m_id = p_id;
 	p_desc->m_unk0x1c = -1;
 	p_desc->m_unk0x0c = 0;
+	p_desc->m_unk0x10 = (int) p_name;
 	p_desc->m_unk0x14 = 0;
 	p_desc->m_unk0x18 = 1;
 	*(float*) &p_desc->m_unk0x24 = p_bricks->FUN_00404920(p_id);
@@ -1421,7 +1421,9 @@ void cCarBuilderScreen::FUN_00469590(cUniqueBricks* p_bricks, const char* p_name
 	else {
 		p_desc->m_unk0x20 = -1;
 	}
-	sCarBuilderIds::FUN_inline_Clear(&p_desc->m_unk0x30);
+	for (int i = 0; i < 5; i++) {
+		p_desc->m_unk0x30.m_ids[i] = -1;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x469630
@@ -1568,16 +1570,14 @@ void cCarBuilderScreen::FUN_00469920()
 	if (m_unk0x27bc == -1) {
 		m_unk0x27bc = g_unk0x554470->FUN_00429220((cObject**) &m_unk0x27b8);
 	}
-	cHudScene* scene = (cHudScene*) m_unk0x27b8;
-	scene->m_ambient = *(sHudColour*) &g_unk0x5714b0;
-	scene->FUN_004bedb0();
+	((cHudScene*) m_unk0x27b8)->m_ambient = *(sHudColour*) &g_unk0x5714b0;
+	((cHudScene*) m_unk0x27b8)->FUN_004bedb0();
 
 	sCbLight* lt = g_unk0x5714e8;
 	void** ptr = &m_ptrs3[0];
-	int* handle = &m_handles3[0];
 	do {
-		if (*handle == -1) {
-			*handle = g_unk0x554470->FUN_004292a0((cObject**) ptr);
+		if (((int*) ptr)[3] == -1) {
+			((int*) ptr)[3] = g_unk0x554470->FUN_004292a0((cObject**) ptr);
 			((sVec3*) lt->m_dir)->FUN_004a4c80();
 			cHudLight* light = (cHudLight*) *ptr;
 			light->m_params.m_ambient = *(sHudVec4*) lt->m_a;
@@ -1589,26 +1589,20 @@ void cCarBuilderScreen::FUN_00469920()
 		}
 		lt++;
 		ptr++;
-		handle++;
-	} while (lt < g_unk0x5714e8 + 3);
+	} while (lt->m_dir < g_unk0x5714e8[3].m_dir);
 }
 
 // FUNCTION: LEGORACERS2 0x469a30
 void cCarBuilderScreen::FUN_00469a30()
 {
-	int* handle = &m_handles3[2];
-	int i = 3;
-	do {
-		if (*handle != -1) {
+	for (int i = 2; i >= 0; i--) {
+		if (m_handles3[i] != -1) {
 			cHudResources* mgr = g_unk0x554470;
-			cObject** slot = (cObject**) (handle - 3);
-			mgr->FUN_00429320(slot, *handle);
-			*handle = -1;
-			*slot = 0;
+			mgr->FUN_00429320((cObject**) &m_ptrs3[i], m_handles3[i]);
+			m_handles3[i] = -1;
+			m_ptrs3[i] = 0;
 		}
-		handle--;
-		i--;
-	} while (i);
+	}
 	if (m_unk0x27bc != -1) {
 		cHudResources* mgr = g_unk0x554470;
 		mgr->FUN_00429280((cObject**) &m_unk0x27b8, m_unk0x27bc);
@@ -1620,18 +1614,14 @@ void cCarBuilderScreen::FUN_00469a30()
 // FUNCTION: LEGORACERS2 0x469c10
 void cCarBuilderScreen::FUN_00469c10()
 {
-	int* handle = &m_handles2[1];
-	int i = 2;
-	do {
-		if (*handle != -1) {
+	for (int i = 1; i >= 0; i--) {
+		if (m_handles2[i] != -1) {
 			cHudResources* mgr = g_unk0x554470;
-			mgr->FUN_00429130((cObject**) (handle + 2), *handle);
-			*handle = -1;
-			*(void**) (handle + 2) = 0;
+			mgr->FUN_00429130((cObject**) &m_ptrs2[i], m_handles2[i]);
+			m_handles2[i] = -1;
+			m_ptrs2[i] = 0;
 		}
-		handle--;
-		i--;
-	} while (i);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x469aa0

@@ -228,8 +228,8 @@ int cCar::VTable0x18(float p_time)
 float cCar::FUN_004c7fd0(float p_a, float p_b)
 {
 	p_b = FUN_inline_Abs(p_b);
-	if (p_b < g_unk0x530928) {
-		p_b = g_unk0x530928;
+	if (p_b < 12.0f) {
+		p_b = 12.0f;
 	}
 
 	return m_unk0x18c / p_b * p_a;

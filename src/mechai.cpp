@@ -115,6 +115,7 @@ void cMechAIObject::VTable0x50()
 	}
 
 	float f = g_unk45 * 0.5f;
+	float scaled = f * *(float*) &g_unk0x53e3c0->m_unk0x20;
 	m_state = 0;
 	m_unk0x2a8 = 10000.0f;
 	m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
@@ -122,7 +123,6 @@ void cMechAIObject::VTable0x50()
 	m_unk0x26c = 1;
 	m_unk0x2a4 = 1;
 	m_tick = 1;
-	float scaled = f * *(float*) &g_unk0x53e3c0->m_unk0x20;
 	m_unk0x254 = scaled + f;
 	m_speed = 0.0f;
 	m_unk0x2c0 = 0.0f;
@@ -141,9 +141,9 @@ void cMechAIObject::VTable0x50()
 	}
 
 	m_nearCount = 0;
-	m_input.m_flags &= 0xfe;
-	m_input.m_flags &= 0xfd;
-	m_input.m_flags &= 0xfb;
+	*(volatile unsigned char*) &m_input.m_flags &= 0xfe;
+	*(volatile unsigned char*) &m_input.m_flags &= 0xfd;
+	*(volatile unsigned char*) &m_input.m_flags &= 0xfb;
 	m_input.m_steer = 0;
 	m_input.m_unk0x03 = 0;
 }
@@ -291,10 +291,7 @@ void cMechAIObject::FUN_00459ed0(float p_time)
 	sVec3 target;
 	if (m_state == 1) {
 		sMatrix33* matrix = m_car->GetMatrix();
-		sVec3 forward;
-		forward.m_x = matrix->m_m[0][2];
-		forward.m_y = matrix->m_m[1][2];
-		forward.m_z = matrix->m_m[2][2];
+		sVec3 forward = FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		if (m_supervisor->m_count > 0 && m_section != 0) {
 			m_supervisor->FUN_004b67f0(&m_section, &m_quad, (float*) m_car->GetPos(), m_forward, (float*) &target, 0, forward);
 		}
@@ -307,10 +304,7 @@ void cMechAIObject::FUN_00459ed0(float p_time)
 	}
 
 	sMatrix33* matrix = m_car->GetMatrix();
-	sVec3 fwd;
-	fwd.m_x = matrix->m_m[0][2];
-	fwd.m_y = matrix->m_m[1][2];
-	fwd.m_z = matrix->m_m[2][2];
+	sVec3 fwd = FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	fwd.m_y = 0.0f;
 	target.m_y = 0.0f;
 	if (target.m_z * target.m_z + target.m_x * target.m_x < 0.001f) {
@@ -333,10 +327,7 @@ void cMechAIObject::FUN_00459ed0(float p_time)
 
 	float steer = (float) sqrt(1.0f - dot);
 	matrix = m_car->GetMatrix();
-	sVec3 right;
-	right.m_x = matrix->m_m[0][0];
-	right.m_y = matrix->m_m[1][0];
-	right.m_z = matrix->m_m[2][0];
+	sVec3 right = FUN_inline_Vec3(matrix->m_m[0][0], matrix->m_m[1][0], matrix->m_m[2][0]);
 	right.m_y = 0.0f;
 	if (right.m_z * right.m_z + right.m_x * right.m_x < 0.001f) {
 		right = FUN_inline_Vec3(1.0f, 0.0f, 0.0f);
@@ -816,7 +807,7 @@ void cMechAIObject::FUN_0045b060(float p_time)
 	int quad = m_quad;
 	cAISection* sec = section;
 	cCheckPoint* cp = race->m_checkPoints[next - 1];
-	sVec3 pos = *((cUnk0x54&) *cp).VTable0x14();
+	sVec3 pos = *((cUnk0x54*) ((char*) cp + 0x58))->VTable0x14();
 	m_supervisor->FUN_004b6930(&sec, &quad, (float*) &pos);
 	int r = m_supervisor->FUN_004b6a60(m_section, m_quad, sec, quad, m_forward, 0);
 	int forward = m_forward;
