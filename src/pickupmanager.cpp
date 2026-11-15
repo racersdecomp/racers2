@@ -697,9 +697,9 @@ void cPickupFxA::VTable0x0c(cObject* p_object)
 	emissive->m_g = colour.m_g * shell;
 	emissive->m_b = colour.m_b * shell;
 	emissive->m_a = colour.m_a * shell;
-	cMobileBody* body = (cGeneralMobile*) p_object;
+	cMobileBody& body = *(cGeneralMobile*) p_object;
 	cUnk0x549dfcView* renderer = g_renderer;
-	renderer->VTable0x30(&m_unk0x98, body->GetPos());
+	renderer->VTable0x30(&m_unk0x98, body.GetPos());
 	g_renderer->VTable0x4c(m_unk0xbc);
 	float band = f * m_unk0x6c;
 	colour = m_unk0x5c;
@@ -709,7 +709,7 @@ void cPickupFxA::VTable0x0c(cObject* p_object)
 	emissive->m_b = colour.m_b * band;
 	emissive->m_a = colour.m_a * band;
 	renderer = g_renderer;
-	renderer->VTable0x30(&m_unk0x30, body->GetPos());
+	renderer->VTable0x30(&m_unk0x30, body.GetPos());
 	g_renderer->VTable0x4c(m_unk0xbc);
 	m_unk0x58->m_unk0x44 = fade;
 	g_renderer->VTable0x4c(m_unk0x54);
@@ -815,7 +815,7 @@ void cPickupFxB::VTable0x00()
 // FUNCTION: LEGORACERS2 0x491650
 void cPickupFxB::VTable0x0c(cObject* p_object)
 {
-	cMobileBody* body = (cGeneralMobile*) p_object;
+	cMobileBody& body = *(cGeneralMobile*) p_object;
 	float f = 1.0f - ((cGeneralMobile*) p_object)->m_unk0x48->m_fade;
 	sMaterialColourValue colour = *(sMaterialColourValue*) m_colourA;
 	sMaterialColourValue* emissive = &m_unk0x78->m_emissive;
@@ -824,7 +824,7 @@ void cPickupFxB::VTable0x0c(cObject* p_object)
 	emissive->m_b = colour.m_b * f;
 	emissive->m_a = colour.m_a * f;
 	cUnk0x549dfcView* renderer = g_renderer;
-	renderer->VTable0x30(&m_matrixA, body->GetPos());
+	renderer->VTable0x30(&m_matrixA, body.GetPos());
 	g_renderer->VTable0x4c(m_unk0x74);
 	colour = *(sMaterialColourValue*) m_colourB;
 	emissive = &m_unk0x78->m_emissive;
@@ -833,7 +833,7 @@ void cPickupFxB::VTable0x0c(cObject* p_object)
 	emissive->m_b = colour.m_b * f;
 	emissive->m_a = colour.m_a * f;
 	renderer = g_renderer;
-	renderer->VTable0x30(&m_matrixB, body->GetPos());
+	renderer->VTable0x30(&m_matrixB, body.GetPos());
 	g_renderer->VTable0x4c(m_unk0x74);
 }
 
