@@ -32,6 +32,9 @@ static const float k_unk0x5317f4 = 0.25f;
 // GLOBAL: LEGORACERS2 0x531808
 static const float k_unk0x531808 = 0.5f;
 
+// GLOBAL: LEGORACERS2 0x531804
+static const float k_unk0x531804 = 5.0f;
+
 // GLOBAL: LEGORACERS2 0x531800
 static const float k_unk0x531800 = 0.2f;
 
@@ -341,7 +344,7 @@ void cUnk0x53180c::VTable0x6c(float p_a)
 		car->m_unk0x1f4 = 1.0f;
 	}
 	m_unk0x1f8->FUN_00443790(p_a);
-	FUN_00447c50(5.0f * p_a);
+	FUN_00447c50(k_unk0x531804 * p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x447c10

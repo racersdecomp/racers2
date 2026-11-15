@@ -760,9 +760,9 @@ void cCarBuilder::FUN_00402350(int p_brick, int p_rot, sBrickCell* p_cell, int p
 				}
 			}
 
-			bricks++;
-			cell++;
 			i++;
+			cell++;
+			bricks++;
 		} while (i < m_numBricks);
 	}
 }

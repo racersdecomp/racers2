@@ -473,8 +473,8 @@ void cUnk0x43eb40::FUN_0043f710(int p_index, float p_time)
 		brick->m_flags &= ~4;
 	}
 	brick->FUN_0043ffe0();
-	unsigned int state = brick->m_unk0x1b0 & ~4;
-	brick->m_unk0x1b0 = state;
+	brick->m_unk0x1b0 &= ~4;
+	unsigned int state = brick->m_unk0x1b0;
 	if (p_time == g_unk0x52f2f0) {
 		brick->m_unk0x1b0 = state | 1;
 	}
