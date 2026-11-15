@@ -2029,9 +2029,8 @@ int cHud::FUN_00432c30(cObject* p_object, sVec2* p_screen, float* p_distance)
 			if (g_unk0x554470->m_unk0x17c->m_flags & 0x800) {
 				x = x * -1.0f;
 			}
-			// The original multiplies the unflipped x by the vertical scale as well (not local.m_y).
 			p_screen->m_x = x * m_unk0x200 * inverse + 0.5f;
-			p_screen->m_y = 0.5f - local.m_x * m_unk0x204 * inverse;
+			p_screen->m_y = 0.5f - local.m_y * m_unk0x204 * inverse;
 			*p_distance = (float) sqrt(delta.m_x * delta.m_x + delta.m_y * delta.m_y + delta.m_z * delta.m_z);
 			return 1;
 		}
@@ -2215,9 +2214,9 @@ void cHudArrow::FUN_004aa790()
 				sVec3 saved = *centre;
 				sMatrix33 matrix;
 				matrix.FUN_004a4d30(&g_unk0x679ef0->m_rot);
-				float dx = matrix.m_m[0][1];
-				float dy = matrix.m_m[1][1];
-				float dz = matrix.m_m[2][1];
+				float dx = matrix.m_m[0][2];
+				float dy = matrix.m_m[1][2];
+				float dz = matrix.m_m[2][2];
 				sVec3 pos = g_unk0x679ef0->m_pos;
 				centre = &m_unk0x48->m_bounds->m_centre;
 				centre->m_x = pos.m_x + dx;
