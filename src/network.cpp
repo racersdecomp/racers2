@@ -256,33 +256,35 @@ void cNetPacketPool::FUN_004f3930()
 // FUNCTION: LEGORACERS2 0x4f3980
 char* cNetPacketPool::FUN_004f3980(const void* p_data, unsigned int p_size)
 {
+	unsigned int total = p_size + 8;
+
 	while (m_lock == 1) {
 	}
 	m_lock = 1;
 
-	char* buffer = FUN_004f3a30(p_size + 8);
-	if (!buffer) {
+	char* buffer = FUN_004f3a30(total);
+	if (buffer) {
+		m_nextId++;
+		if (m_nextId < 0x10) {
+			m_nextId = 0x10;
+		}
+		*(unsigned short*) (buffer + 6) = m_nextId;
+		*(unsigned int*) buffer = total;
+
+		char* dst = buffer + 8;
+		COPY_VARS(dst, p_data, p_size, copy);
+
+		int i;
+		unsigned short sum = 0;
+		*(unsigned short*) (buffer + 4) = 0;
+		for (i = 0; i < *(int*) buffer; i++) {
+			sum += (unsigned char) buffer[i];
+		}
+		*(unsigned short*) (buffer + 4) = sum;
+
 		m_lock = 0;
-		return 0;
+		return buffer;
 	}
-
-	m_nextId++;
-	if (m_nextId < 0x10) {
-		m_nextId = 0x10;
-	}
-	*(unsigned short*) (buffer + 6) = m_nextId;
-	*(unsigned int*) buffer = p_size + 8;
-
-	char* dst = buffer + 8;
-	COPY_ASM(dst, p_data, p_size, copy);
-
-	int i;
-	unsigned short sum = 0;
-	*(unsigned short*) (buffer + 4) = 0;
-	for (i = 0; i < *(int*) buffer; i++) {
-		sum += (unsigned char) buffer[i];
-	}
-	*(unsigned short*) (buffer + 4) = sum;
 
 	m_lock = 0;
 	return buffer;
@@ -295,22 +297,19 @@ char* cNetPacketPool::FUN_004f3a30(int p_size)
 	sNetPoolSlot* end = slot + m_numSlots;
 	char* result = 0;
 
-	if (m_sizeA < p_size) {
+	if (p_size > m_sizeA) {
 		slot += m_numA;
 	}
-	if (m_sizeB < p_size) {
+	if (p_size > m_sizeB) {
 		slot += m_numB;
 	}
 
-	if (slot < end) {
-		while (slot->m_inUse == 1 || slot->m_size < p_size) {
-			slot++;
-			if (end <= slot) {
-				return result;
-			}
+	for (; slot < end; slot++) {
+		if (slot->m_inUse != 1 && slot->m_size >= p_size) {
+			slot->m_inUse = 1;
+			result = slot->m_data;
+			break;
 		}
-		slot->m_inUse = 1;
-		result = slot->m_data;
 	}
 
 	return result;
@@ -405,42 +404,42 @@ void cNetSendTable::FUN_004f3ba0(IDirectPlay8Peer* p_peer)
 // FUNCTION: LEGORACERS2 0x4f3c20
 sNetSendEntry* cNetSendTable::FUN_004f3c20(short p_id)
 {
+	sNetSendEntry* result = 0;
+
 	while (m_lock == 1) {
 	}
 	m_lock = 1;
 
 	sNetSendEntry* entry = m_entries;
-	int i;
-	for (i = 0; i < m_count; i++) {
+	for (int i = 0; i < m_count; i++, entry++) {
 		if (entry->m_state == 0) {
 			m_used++;
 			entry->FUN_004f3b20(p_id);
-			m_lock = 0;
-			return entry;
+			result = entry;
+			break;
 		}
-		entry++;
 	}
 
 	m_lock = 0;
-	return 0;
+	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x4f3c90
 int cNetSendTable::FUN_004f3c90(short p_id, int p_ok)
 {
+	int state = (p_ok != 0) + 2;
+
 	while (m_lock == 1) {
 	}
 	m_lock = 1;
 
 	sNetSendEntry* entry = m_entries;
-	int i;
-	for (i = 0; i < m_count; i++) {
+	for (int i = 0; i < m_count; i++, entry++) {
 		if (entry->m_id == p_id) {
-			entry->m_state = (p_ok != 0) + 2;
+			entry->m_state = state;
 			m_lock = 0;
 			return 1;
 		}
-		entry++;
 	}
 
 	m_lock = 0;
@@ -457,17 +456,11 @@ int cNetSendTable::FUN_004f3d00(short p_id)
 	m_lock = 1;
 
 	sNetSendEntry* entry = m_entries;
-	int i = 0;
-	if (0 < m_count) {
-		while (entry->m_id != p_id) {
-			i++;
-			entry++;
-			if (m_count <= i) {
-				m_lock = 0;
-				return result;
-			}
+	for (int i = 0; i < m_count; i++, entry++) {
+		if (entry->m_id == p_id) {
+			result = entry->m_state;
+			break;
 		}
-		result = entry->m_state;
 	}
 
 	m_lock = 0;
@@ -482,20 +475,14 @@ void cNetSendTable::FUN_004f3d60(short p_id)
 	m_lock = 1;
 
 	sNetSendEntry* entry = m_entries;
-	int i = 0;
-	if (0 < m_count) {
-		while (entry->m_id != p_id) {
-			i++;
-			entry++;
-			if (m_count <= i) {
-				m_lock = 0;
-				return;
-			}
+	for (int i = 0; i < m_count; i++, entry++) {
+		if (entry->m_id == p_id) {
+			m_used--;
+			entry->m_id = 0;
+			entry->m_handle = 0;
+			entry->m_state = 0;
+			break;
 		}
-		m_used--;
-		entry->m_id = 0;
-		entry->m_handle = 0;
-		entry->m_state = 0;
 	}
 
 	m_lock = 0;
@@ -510,19 +497,19 @@ void cNetSendTable::FUN_004f3dd0()
 	}
 	m_lock = 1;
 
-	if (m_limit < m_used) {
+	if (m_used > m_limit) {
 		while (1) {
 			int oldest = -1;
 			unsigned int oldestAge = 0;
 			int i = 0;
-			if (m_count < 1) {
+			sNetSendEntry* entry = m_entries;
+			if (m_count <= 0) {
 				break;
 			}
-			sNetSendEntry* entry = m_entries;
 			do {
 				if (entry->m_state != 0 && oldestAge < now - entry->m_time) {
-					oldest = i;
 					oldestAge = now - entry->m_time;
+					oldest = i;
 				}
 				i++;
 				entry++;
@@ -548,8 +535,7 @@ void cNetSendTable::FUN_004f3dd0()
 // FUNCTION: LEGORACERS2 0x4f3e70
 void cNetQueue::FUN_004f3e70(int p_size)
 {
-	cMemManager* memManager = cMemManager::GetInstance();
-	char* buffer = (char*) memManager->Alloc(p_size, "Network receive buffer");
+	char* buffer = (char*) cMemManager::GetInstance()->Alloc(p_size, "Network receive buffer");
 	m_write = buffer;
 	m_read = buffer;
 	m_buffer = buffer;
@@ -575,12 +561,12 @@ void cNetQueue::FUN_004f3eb0()
 // FUNCTION: LEGORACERS2 0x4f3ef0
 int cNetQueue::FUN_004f3ef0(int p_amount, int* p_total)
 {
-	if (m_size < *p_total + p_amount) {
-		return 0;
+	if (*p_total + p_amount <= m_size) {
+		*p_total += p_amount;
+		return 1;
 	}
 
-	*p_total += p_amount;
-	return 1;
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4f3f20
