@@ -1,6 +1,6 @@
 // DirectPlay networking, compilation unit 0x4f2fb0 - 0x4f4910 (strings "DirectPlay peer info",
 // "Asked to become the new host", "Network packets", "Network receive buffer"). The cNetwork
-// class continues in the unit at 0x4b14e0 - 0x4b2870 (not decompiled). 0x4f2fb0 (jmp thunk) /
+// class continues in the unit at 0x4b13e0 - 0x4b2940 (netsession.cpp). 0x4f2fb0 (jmp thunk) /
 // 0x4f2fc0: compiler-generated dynamic initialiser of this unit's copy of g_twoPi (0x6e4e18),
 // from maths.h. Not annotated.
 //
@@ -22,13 +22,13 @@ int WINAPI FUN_004f3080(DWORD p_type, int p_flag);
 // FUNCTION: LEGORACERS2 0x4f2fd0
 HRESULT WINAPI FUN_004f2fd0(PVOID p_context, DWORD p_type, PVOID p_message)
 {
-	return ((cNetwork*) g_unk0x654768)->FUN_004f3010(p_context, p_type, p_message, 0);
+	return g_network.FUN_004f3010(p_context, p_type, p_message, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4f2ff0
 HRESULT WINAPI FUN_004f2ff0(PVOID p_context, DWORD p_type, PVOID p_message)
 {
-	((cNetwork*) g_unk0x654768)->FUN_004f3010(p_context, p_type, p_message, 1);
+	g_network.FUN_004f3010(p_context, p_type, p_message, 1);
 	return 0;
 }
 
@@ -716,7 +716,7 @@ void cNetwork::FUN_004f4450(cControllerRecord* p_record, int p_value)
 	return;
 
 found:
-	FUN_004f3670(packet, 8, 2, m_players[i].m_id, (DPNHANDLE*) &p_value);
+	FUN_004f3670(packet, 8, 2, m_players[i].m_playerId, (DPNHANDLE*) &p_value);
 }
 
 // FUNCTION: LEGORACERS2 0x4f44c0
@@ -730,7 +730,7 @@ void cNetwork::FUN_004f44c0(int* p_packet, int p_unused)
 	if (0 < count) {
 		sNetPlayer* search = m_players;
 		do {
-			if (search->m_id == packet[1]) {
+			if (search->m_playerId == packet[1]) {
 				player = &m_players[i];
 				p_packet = (int*) player->m_record;
 				goto found;
