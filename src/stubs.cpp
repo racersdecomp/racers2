@@ -1185,8 +1185,9 @@ int sFont::FUN_004c3db0(int p_char, sOverlaySpriteDesc* p_quad, float* p_width)
 }
 
 // STUB: LEGORACERS2 0x4c3e30
-void sFont::FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width)
+int sFont::FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width)
 {
+	return 0;
 }
 
 // STUB: LEGORACERS2 0x4c4140
