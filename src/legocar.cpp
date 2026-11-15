@@ -854,7 +854,7 @@ int cLegoCar::VTable0x20()
 // p_name. The original builds the description in function-local statics (initialised once, guarded
 // by the bit mask at 0x56e290); here the statics are plain buffers filled on the first call.
 // FUNCTION: LEGORACERS2 0x443360
-void FUN_00443360(sLegoCarParams* p_params, const char* p_name, sVec3* p_pos)
+cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, sVec3* p_pos)
 {
 	static char s_template[0x104]; // 0x56d370: the car description before the extension
 	static char s_desc[0x110];     // 0x56d758
@@ -903,7 +903,7 @@ void FUN_00443360(sLegoCarParams* p_params, const char* p_name, sVec3* p_pos)
 	FUN_inline_At<float>(s_template, 0xf0) = 10000.0f;
 	FUN_inline_At<void*>(s_desc, 0x108) = entry;
 	FUN_inline_At<sLegoCarParams*>(s_desc, 0x104) = p_params;
-	g_objectFactoryList.FUN_004bd1b0("cLegoCar", 0x110, (sObjectDesc*) s_desc, 1);
+	return g_objectFactoryList.FUN_004bd1b0("cLegoCar", 0x110, (sObjectDesc*) s_desc, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4436e0

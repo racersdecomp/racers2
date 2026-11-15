@@ -233,7 +233,7 @@ public:
 };
 
 // 0x443360 (816 bytes, static-initialiser heavy like 0x4409a0; its calling convention is not known).
-void FUN_00443360(sLegoCarParams* p_params, const char* p_name, sVec3* p_pos);
+cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, sVec3* p_pos);
 
 // SIZE 0x2d0
 // VTABLE: LEGORACERS2 0x531604 cObject

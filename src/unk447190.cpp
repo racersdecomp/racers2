@@ -3,6 +3,8 @@
 
 #include "maths.h"
 
+#include <string.h>
+
 // Unit 0x447190 - 0x4483b0. 0x447190 / 0x4471a0 are the maths.h initialiser; the following
 // 5-byte-thunk + initialiser pairs (0x4471b0 ... 0x4472a0) are dynamic initialisers of the globals
 // below. The next unit's initialiser pair starts at 0x4483b0.
@@ -55,8 +57,41 @@ int cUnk0x53180c::VTable0x50()
 	return 0x208;
 }
 
-// STUB: LEGORACERS2 0x447300
-void cUnk0x53180c::FUN_004a2f10() {}
+// FUNCTION: LEGORACERS2 0x447300
+void cUnk0x53180c::FUN_004a2f10()
+{
+	if (!(m_flags & 0x800000)) {
+		sMiniFigDesc desc((int) this, 1, 0, 0, 0, g_unk0x56eb68);
+		m_unk0x1f4 = (cUnk0x1f4Obj*) new cMiniFig(&desc);
+		char name[24];
+		strcpy(name, m_name.m_name);
+		strcat(name, " Car");
+		sVec3 pos;
+		pos.m_x = 0.0f;
+		pos.m_y = 0.0f;
+		pos.m_z = 7.0f;
+		cObject* car = FUN_00443360((sLegoCarParams*) this, name, &pos);
+		m_unk0x1f8 = (cUnk0x1f8Obj*) car;
+		m_unk0x1e8 = car;
+	}
+	m_unk0x1f4->FUN_004a2f10();
+	m_unk0x1f4->m_flags |= 0x400000;
+	m_unk0x1f8->FUN_004a2f10();
+	m_unk0x1f8->m_flags |= 0x400000;
+	m_unk0x1f8->m_flags = (m_unk0x1f8->m_flags & 0xffe07fff) | 0x6000;
+	*(int*) ((char*) m_unk0x1f8 + 0x264) = 0;
+	m_unk0x1e8 = m_unk0x1f8;
+	m_unk0x1fc = 0;
+	m_unk0x200 = 0;
+	if (m_unk0x64 == 1 || m_unk0x64 == 5 || m_unk0x64 == 6) {
+		m_unk0x90 = sName24("cCarAIObject");
+	} else if (m_unk0x64 == 3) {
+		m_unk0x90 = sName24("cBonusAIObject");
+	}
+	cAIObject::FUN_004a2f10();
+	VTable0x70();
+}
+
 
 // FUNCTION: LEGORACERS2 0x4474d0
 void cUnk0x53180c::FUN_004a2fe0()
