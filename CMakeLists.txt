@@ -52,6 +52,10 @@ set_source_files_properties("${LR2_SRC_DIR}/ctlutil.cpp" "${LR2_SRC_DIR}/wxlist.
 target_link_directories(lr2 PRIVATE "${DX8SDK_DIR}/lib")
 target_link_libraries(lr2 PRIVATE strmiids dsound d3d8)
 target_link_options(lr2 PRIVATE "/OPT:NOREF" "/MAP")
+# tools/equiv.py needs our image clear of the original's data sections: LR2_LINK_BASE=0x10000000 relocates it.
+if(LR2_LINK_BASE)
+  target_link_options(lr2 PRIVATE "/BASE:${LR2_LINK_BASE}")
+endif()
 
 # --- Xiph (vendored libvorbis 1.0rc1 + libogg 1.0rc2, see third_party/xiph/README.md) ---
 # Plain C with the game's /O2 /MT (no /GX), listed in the original link order. Skipped for LR2_ONLY builds.
