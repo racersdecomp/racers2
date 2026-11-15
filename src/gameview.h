@@ -279,15 +279,8 @@ struct sGamePlayer {
 	int m_unk0x6c; // 0x6c
 };
 
-// The mode objects at 0x554478, 0x55447c, 0x5544a0, 0x5544b0, 0x5544b4 and 0x5544bc (only the
-// members used here).
-struct cUnk0x554478 {
-	int FUN_00406980(cObject* p_car);
-	class cHudCar* FUN_004067e0(cObject* p_car); // the car ahead of p_car (mode 3; hud.cpp)
-
-	char m_unk0x00[0x58];
-	int m_state; // 0x58
-};
+// The mode objects at 0x55447c, 0x5544a0, 0x5544b0, 0x5544b4 and 0x5544bc (only the members used
+// here); 0x554478 is battlemanager.h cBattleManager (typedef cUnk0x554478 in gmglobals.h).
 
 // cUnk0x55447c (0x55447c, state at 0x58): foyerhotspot.h.
 

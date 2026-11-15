@@ -217,7 +217,7 @@ class cAttractMode;
 class cLocalisation;
 struct sUnk0x554474;
 typedef sUnk0x554474 cGmObj0x7c; // the Race Manager (racemanager.h)
-class cGmObj0x80;
+class cBattleManager;
 class cUnk0x55447c;
 class cPickupManager;
 class cSaveGame;
@@ -341,7 +341,7 @@ public:
 	cLocalisation* m_unk0x74;    // 0x74
 	cHudResources* m_unk0x78;    // 0x78 (0x554470)
 	cGmObj0x7c* m_unk0x7c;       // 0x7c
-	cGmObj0x80* m_unk0x80;       // 0x80
+	cBattleManager* m_unk0x80;       // 0x80
 	cUnk0x55447c* m_unk0x84;       // 0x84
 	cObject* m_unk0x88;          // 0x88
 	cSaveGame* m_unk0x8c;       // 0x8c

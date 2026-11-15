@@ -1,5 +1,6 @@
 #include "cheatinput.h"
 #include "pausescreen.h"
+#include "battlemanager.h"
 
 #include "inputstate.h"
 

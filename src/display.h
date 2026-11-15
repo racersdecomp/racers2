@@ -432,7 +432,7 @@ public:
 	virtual int VTable0x18(); // 0x4abe80
 	virtual void VTable0x1c();
 	virtual void VTable0x20();
-	virtual void VTable0x24();
+	virtual void VTable0x24(sTgaImage* p_image); // upload the pixels
 
 	void FUN_004d9610(); // drop the largest mip level
 	void FUN_004da020();
@@ -710,7 +710,10 @@ public:
 	cRenderGroupCacheA m_cacheA;                  // 0x0004
 	cRenderGroupCacheB m_cacheB;                  // 0x002c
 	cRenderGroupCacheC m_cacheC;                  // 0x0054
-	char m_unk0x7c[0x4d0 - 0x7c];                 // 0x007c
+	cRenderGroupCache* m_caches[3];               // 0x007c the caches above (flushed in the order 1, 2, 0)
+	char m_unk0x88[0x4c8 - 0x88];                 // 0x0088
+	int m_unk0x4c8;                               // 0x04c8 current draw mode (0: none)
+	int m_unk0x4cc;                               // 0x04cc
 	int m_unk0x4d0;                               // 0x04d0
 	int m_unk0x4d4;                               // 0x04d4
 	int m_unk0x4d8;                               // 0x04d8

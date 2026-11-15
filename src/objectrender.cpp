@@ -1,6 +1,17 @@
 #include "modelinstance.h"
 #include "objectlist.h"
 
+#include "app.h"
+#include "camera.h"
+#include "display.h"
+#include "mousecursor.h"
+#include "model.h"
+#include "occlusion.h"
+#include "overlay.h"
+#include "profile.h"
+#include "skybox.h"
+#include "stubs.h"
+
 // Object drawing: cObject's model instance and the per-frame draw of the object list.
 // The unit's maths.h 2 pi initialiser is at 0x4aa3f0 / 0x4aa400 (compiler-generated); it ends
 // before the debug output unit at 0x4ab280.
@@ -10,6 +21,7 @@ extern cObject** g_objectList;
 extern int g_objectCount;
 extern int g_physicalCount;
 extern cObject** g_physicalList;
+extern int g_unk0x5499b8; // set when the objects need to be told about the occlusion map
 
 // Physical part of an object (cUnk0x54 in stubs.h), with the slot types used here.
 class cUnk0x54View {
@@ -180,10 +192,249 @@ void cObjectList::FUN_004aa7b0(float p_dt)
 	}
 }
 
-// Draws all objects ("Begin Rendering", "Rendering Time"); 2264 bytes, not decompiled yet.
-// STUB: LEGORACERS2 0x4aa8e0
+// The display g_unk0x549dfc.
+#define RENDER_DISPLAY ((cDisplay*) g_unk0x549dfc)
+
+// Resets the draw state, flushes one of the render group caches and restores the state.
+static inline void FUN_inline_FlushCache(int p_index)
+{
+	cDisplay* display = RENDER_DISPLAY;
+	display->VTable0x124(0);
+	display->m_unk0x4c8 = 0;
+	display->m_unk0x4cc = 0;
+	display->m_caches[p_index]->VTable0x04();
+	if (display->m_unk0x4c8 != 0) {
+		display->VTable0x124(0xe);
+	}
+}
+
+// Debug display of the application (cApp::VTable0x34): a strip of 32 bars (VTable0x094 selects the
+// sampler states per bar) and a ring of colour bars over the view.
+static void FUN_DrawDebugBars()
+{
+	int i;
+	int j;
+	sOverlaySpriteDesc quad;
+	sModelMeshLayers state;
+	sUnk0x08 layer;
+	sSpriteTexEntry texture;
+
+	texture.m_texture = -1;
+	texture.m_uv[0] = sVec2(0.0f, 0.0f);
+	texture.m_uv[1] = sVec2(1.0f, 1.0f);
+	layer.m_unk0x00 = 0;
+	layer.m_unk0x04.m_unk0x02 = 0;
+	layer.m_unk0x04.m_unk0x03 = 0;
+	state.FUN_inline_Add(layer);
+	*(sSpriteTexEntry*) &quad.m_texture = texture;
+	quad.m_color = 0xffffffff;
+
+	RENDER_DISPLAY->VTable0x098(0);
+	for (i = 0; i < 32; i++) {
+		quad.m_rect[0].m_x = 0.0f;
+		quad.m_rect[1].m_x = 0.02349624f;
+		quad.m_clip[0].m_x = (float) i * 0.03125f;
+		quad.m_clip[1].m_x = (float) (i + 1) * 0.03125f;
+		RENDER_DISPLAY->VTable0x094(2, 2, i);
+		RENDER_DISPLAY->VTable0x094(1, 2, i);
+		RENDER_DISPLAY->VTable0x094(0, 2, i);
+		RENDER_DISPLAY->VTable0x0f4(&quad, (sTexSet*) &state);
+	}
+
+	RENDER_DISPLAY->VTable0x094(2, 0, i);
+	RENDER_DISPLAY->VTable0x094(1, 0, i);
+	RENDER_DISPLAY->VTable0x094(0, 0, i);
+
+	quad.m_rect[0] = sVec2(0.0f, 0.0f);
+	quad.m_rect[1] = sVec2(1.0f, 1.0f);
+	RENDER_DISPLAY->VTable0x124(0xb);
+	for (j = 0x90; j < 400; j += 8) {
+		unsigned char scratch[4];
+		unsigned char* colour = g_renderer->FUN_004be460(scratch, j % 0x168, 0x3ff, 0x3ff);
+		quad.m_color = *(unsigned int*) colour;
+		RENDER_DISPLAY->VTable0x0f4(&quad, (sTexSet*) &state);
+		RENDER_DISPLAY->VTable0x124(0xc);
+	}
+
+	RENDER_DISPLAY->VTable0x124(0xd);
+	RENDER_DISPLAY->VTable0x098(1);
+}
+
+// Draws all objects ("Begin Rendering", "Rendering Time"). The scene is drawn once per camera
+// (category 3 objects): the three render group caches are cleared, the sky box (category 2 objects)
+// is placed at the camera, the first drawable object is drawn alone (when the display asks for it),
+// then all of them, and the caches are flushed in three passes before the camera's overlay layers
+// are drawn. With the debug flag of the application on, a strip of 32 and a ring of colour bars is
+// drawn over the view. (The original reuses the stack slot of the "Rendering Time" timer handle
+// for a temporary in that debug code, so the timer ends with handle 0 there; not reproduced.)
+// FUNCTION: LEGORACERS2 0x4aa8e0
 void cObjectList::FUN_004aa8e0(float p_dt)
 {
+	unsigned int i;
+	unsigned int idx;
+	unsigned int first;
+	int canRender;
+	int begin;
+	int timer;
+	int finish;
+
+	if (g_unk0x5499b8 != 0) {
+		cUnk0x67bafc* map = g_unk0x67bafc;
+		if (map != 0) {
+			for (i = 0; i < g_objectCount; i++) {
+				g_objectList[i]->VTable0x48((int) map);
+			}
+		}
+
+		g_unk0x5499b8 = 0;
+	}
+
+	begin = FUN_004e71c0(sName24("Begin Rendering"));
+	canRender = RENDER_DISPLAY->VTable0x00c();
+	FUN_004e77f0(begin);
+	timer = FUN_004e71c0(sName24("Rendering Time"));
+	FUN_004aa7b0(p_dt);
+
+	if (canRender == 1) {
+		first = -1;
+		for (idx = 0; idx < g_objectCount; idx++) {
+			cObject* object = g_objectList[idx];
+
+			if ((int) (object->m_type.m_id & 0xffffff00) < 0x300) {
+				continue;
+			}
+
+			if ((object->m_type.m_id & 0xffffff00) != 0x300) {
+				break;
+			}
+
+			cCamera* camera = (cCamera*) object;
+			if (camera->m_unk0x1c0 == 0 || (camera->m_flags & 1)) {
+				continue;
+			}
+
+			if (first == -1) {
+				first = idx;
+			}
+
+			camera->FUN_004ba280();
+			if (camera->m_unk0x1cc == 0) {
+				if (FUN_0049a760()->VTable0x34()) {
+					RENDER_DISPLAY->VTable0x088(1);
+					RENDER_DISPLAY->VTable0x090(7);
+					RENDER_DISPLAY->VTable0x094(2, 6, 0);
+					RENDER_DISPLAY->VTable0x094(1, 6, 0);
+				}
+			}
+			else {
+				int j;
+				int drawn = 0;
+				cObject** list;
+				cObject** end;
+
+				for (j = 0; j < 3; j++) {
+					RENDER_DISPLAY->m_caches[j]->FUN_004bd710();
+				}
+
+				for (j = 0; j < g_objectCount; j++) {
+					int category = (int) g_objectList[j]->m_type.m_id >> 8;
+					if (category > 2) {
+						break;
+					}
+
+					if (category == 2) {
+						((cSkyBox*) g_objectList[j])->FUN_004e9390((int) &camera->m_pos);
+					}
+				}
+
+				if (RENDER_DISPLAY->VTable0x0a8()) {
+					cObject* firstObject;
+					for (j = 0; j < g_objectCount; j++) {
+						firstObject = g_objectList[j];
+						if (!(((firstObject->m_flags >> 1) & 8) | (firstObject->m_flags & 8)) && firstObject->m_unk0x48 != 0) {
+							break;
+						}
+					}
+
+					RENDER_DISPLAY->VTable0x0a0();
+					RENDER_DISPLAY->VTable0x088(1);
+					RENDER_DISPLAY->VTable0x090(7);
+					RENDER_DISPLAY->VTable0x094(2, 1, 0);
+					firstObject->FUN_004aa790();
+					FUN_inline_FlushCache(1);
+					RENDER_DISPLAY->VTable0x088(0);
+					RENDER_DISPLAY->VTable0x098(1);
+					drawn = j + 1;
+				}
+
+				if (FUN_0049a760()->VTable0x34()) {
+					RENDER_DISPLAY->VTable0x088(1);
+					RENDER_DISPLAY->VTable0x090(7);
+					RENDER_DISPLAY->VTable0x094(2, 6, 0);
+					RENDER_DISPLAY->VTable0x094(1, 6, 0);
+				}
+
+				list = &g_objectList[drawn];
+				end = &g_objectList[g_objectCount];
+				do {
+					cObject* drawable = *list;
+					if (!(((drawable->m_flags >> 1) & 8) | (drawable->m_flags & 8))) {
+						drawable->FUN_004aa790();
+					}
+
+					list++;
+				} while (list != end);
+
+				FUN_inline_FlushCache(1);
+				RENDER_DISPLAY->VTable0x014();
+				FUN_inline_FlushCache(2);
+				RENDER_DISPLAY->VTable0x014();
+				FUN_inline_FlushCache(0);
+			}
+
+			RENDER_DISPLAY->VTable0x018();
+			if (camera->m_unk0x1c8 != -1) {
+				g_overlayManager.FUN_004b3540(0);
+			}
+
+			if (FUN_0049a760()->VTable0x34()) {
+				FUN_DrawDebugBars();
+			}
+		}
+
+		if (first < g_objectCount) {
+			do {
+				cObject* object = g_objectList[first];
+				if ((object->m_type.m_id & 0xffffff00) != 0x300) {
+					break;
+				}
+
+				cCamera* camera = (cCamera*) object;
+				if (camera->m_unk0x1c0 != 0 && !(camera->m_flags & 1)) {
+					camera->FUN_004ba280();
+					if (camera->m_unk0x1c8 != -1) {
+						g_overlayManager.FUN_004b3540(1);
+					}
+				}
+
+				first++;
+			} while (first < g_objectCount);
+		}
+	}
+
+	FUN_004e77f0(timer);
+	finish = FUN_004e71c0(sName24("Finish Rendering"));
+	if (canRender == 1) {
+		RENDER_DISPLAY->VTable0x010();
+	}
+
+	RENDER_DISPLAY->VTable0x024();
+	if (!RENDER_DISPLAY->VTable0x0a8()) {
+		RENDER_DISPLAY->VTable0x020(7);
+	}
+
+	FUN_004e77f0(finish);
+	FUN_004e8830();
 }
 
 // FUNCTION: LEGORACERS2 0x4ab1c0
