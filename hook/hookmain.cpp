@@ -804,8 +804,12 @@ bool CaptureClock(DWORD* p_now)
 }
 
 // Called at every Present, before the captures: closes the draw count of the frame being presented.
+DWORD g_probeNext = 5000, g_maxDraws = 0;
+
 void SceneFrameEnd()
 {
+	if (g_frameDraws > g_maxDraws)
+		g_maxDraws = g_frameDraws;
 	if (g_sceneDraws && !g_sceneUp && g_frameDraws >= g_sceneDraws) {
 		g_sceneUp = true;
 		g_sceneT0 = GetTickCount() - g_t0;
@@ -818,8 +822,22 @@ void SceneFrameEnd()
 void MaybeShoot(IDirect3DDevice8* p_dev)
 {
 	DWORD now;
-	if (!CaptureClock(&now))
+	if (!CaptureClock(&now)) {
+		// waiting for the scene: a probe shot every 5 s shows what is on screen instead (diagnosis)
+		DWORD abs = GetTickCount() - g_t0;
+		if (abs >= g_probeNext && g_shotDir[0]) {
+			g_probeNext = abs + 5000;
+			char path[MAX_PATH + 64];
+			wsprintfA(path, "%s\\probe-%06lu.bmp", g_shotDir, abs);
+			IDirect3DSurface8* bb = 0;
+			if (SUCCEEDED(p_dev->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &bb)) && bb) {
+				SaveSurface(bb, path);
+				bb->Release();
+			}
+			Log("SCENE not up at %lu ms (most draws in one frame so far: %lu): probe %s", abs, g_maxDraws, path);
+		}
 		return;
+	}
 	for (int i = 0; i < g_nShots; i++) {
 		sShotPoint* s = &g_shots[i];
 		if (s->taken >= g_burstN || now < s->at + s->taken * g_burstMs)
@@ -1434,8 +1452,29 @@ IDirect3D8* WINAPI TapDirect3DCreate8(UINT p_version)
 	return d3d;
 }
 
+// (rt3) Logs every CreateFileA of the game that fails (path, access, share, error): parallel instances that never
+// show a frame were suspected of a sharing violation.
+HANDLE WINAPI TapCreateFileA(LPCSTR p_name, DWORD p_access, DWORD p_share, LPSECURITY_ATTRIBUTES p_sa, DWORD p_disp,
+	DWORD p_flags, HANDLE p_template)
+{
+	typedef HANDLE(WINAPI * tCreateFileA)(LPCSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
+	static tCreateFileA real = 0;
+	if (!real)
+		real = (tCreateFileA) GetProcAddress(GetModuleHandleA("kernel32.dll"), "CreateFileA");
+	HANDLE h = real(p_name, p_access, p_share, p_sa, p_disp, p_flags, p_template);
+	if (h == INVALID_HANDLE_VALUE) {
+		DWORD err = GetLastError();
+		Log("FILE  CreateFileA(\"%s\", access %08lx, share %lx, disp %lu) failed: error %lu", p_name ? p_name : "", p_access,
+			p_share, p_disp, err);
+		SetLastError(err);
+	}
+	return h;
+}
+
 int InstallShotTaps()
 {
+	PatchIat((char*) 0x400000, "kernel32.dll", "CreateFileA", (void*) TapCreateFileA);
+	PatchIat(g_base, "kernel32.dll", "CreateFileA", (void*) TapCreateFileA);
 	bool shots = ParseShots();
 	bool trace = ParseTrace();
 	if (!shots && !trace)
