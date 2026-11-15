@@ -13,14 +13,8 @@
 // for a while and loads the voice sound files ("Game Data\Sounds\Voices\%s0%d.vag"). The names
 // are guesses from behaviour; the classes it uses are not decompiled yet.
 
-// A bubble created by the speech bubble system; +0x58 is non-zero while it exists.
-class cUnk0x438fd0Bubble {
-public:
-	char m_unk0x00[0x58];
-	int m_unk0x58; // 0x58
-
-	void FUN_00438540(); // free
-};
+// A bubble created by the speech bubble system: the text box (textbox.h); m_active is non-zero while it exists.
+typedef cTextBox cUnk0x438fd0Bubble;
 
 // The speech bubble system: the Game Manager's "Text Box Manager" (m_unk0x94, g_unk0x55448c;
 // 0x5c bytes, ctor 0x438e50).

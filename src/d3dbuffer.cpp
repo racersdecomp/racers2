@@ -6,6 +6,9 @@
 #include "maths.h"
 #include "memmanager.h"
 #include "memops.h"
+#include "model.h"
+#include "texture.h"
+#include <string.h>
 
 // The thunk at 0x4e9400 and the 2 pi initialiser at 0x4e9410 are compiler-generated.
 
@@ -726,4 +729,35 @@ void sD3DAlloc::FUN_004ea3e0()
 			m_base = 0;
 		}
 	}
+}
+
+// Find the texture of this name among the 4 slots at 0xc7a30 (0x124 bytes each), or set up a free
+// slot for it (and load it when p_load is set); 0 when all four are in use.
+// FUNCTION: LEGORACERS2 0x4ea460
+cTextureObject* cDisplay::VTable0x118(char* p_name, int p_load)
+{
+	int i;
+	for (i = 0; i < 4; i++) {
+		char* slot = m_unk0xc7a30 + i * 0x124;
+		if ((*(unsigned char*) (slot + 6) & 1) != 0) {
+			if (strcmp(p_name, slot + 8) == 0) {
+				return (cTextureObject*) slot;
+			}
+		}
+	}
+
+	for (i = 0; i < 4; i++) {
+		char* slot = m_unk0xc7a30 + i * 0x124;
+		if ((*(unsigned char*) (slot + 6) & 1) == 0) {
+			*(unsigned char*) (slot + 6) |= 3;
+			cTextureSequence* sequence = (cTextureSequence*) slot;
+			sequence->FUN_004c0070(p_name);
+			if (p_load != 0) {
+				sequence->VTable0x04();
+			}
+			return (cTextureObject*) slot;
+		}
+	}
+
+	return 0;
 }

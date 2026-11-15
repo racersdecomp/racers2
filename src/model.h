@@ -225,7 +225,7 @@ public:
 	virtual void VTable0x14() = 0;
 	virtual void VTable0x18() = 0;
 	virtual void VTable0x1c() = 0;
-	virtual void VTable0x20() = 0;
+	virtual void VTable0x20(int p_flag) = 0; // (7) clear the buffers? (0x4a3 movie player)
 	virtual void VTable0x24() = 0;
 	virtual void VTable0x28() = 0;
 	virtual void VTable0x2c(sQuat* p_rot, sVec3* p_pos) = 0; // set the world transform

@@ -262,7 +262,7 @@ void cVoicePlayer::FUN_00460050(int p_id)
 void cVoicePlayer::FUN_00460070()
 {
 	if (m_id != -1) {
-		if (m_bubble && m_bubble->m_unk0x58) {
+		if (m_bubble && m_bubble->m_active) {
 			m_bubble->FUN_00438540();
 			m_bubble = 0;
 		}

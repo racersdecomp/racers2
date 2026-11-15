@@ -52,7 +52,6 @@
 #include "specialglyphs.h"
 #include "stubs.h"
 #include "stubs_g6.h"
-#include "textbox.h"
 #include "uniquebricks.h"
 #include "unk463b60.h"
 #include "voiceplayer.h"
@@ -496,44 +495,6 @@ sVec2::sVec2()
 {
 }
 
-// autostub: ?FUN_00438540@cUnk0x438fd0Bubble@@QAEXXZ
-// STUB: LEGORACERS2 0x438540
-void cUnk0x438fd0Bubble::FUN_00438540()
-{
-}
-
-// autostub: ?FUN_00438fd0@cTextBoxManager@@QAEPAVcUnk0x438fd0Bubble@@PBGPAUsVec2@@1HHHH@Z
-// STUB: LEGORACERS2 0x438fd0
-cUnk0x438fd0Bubble* cTextBoxManager::FUN_00438fd0(const unsigned short*, sVec2*, sVec2*, int, int, int, int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_00439030@cTextBoxManager@@QAEXXZ
-// STUB: LEGORACERS2 0x439030
-void cTextBoxManager::FUN_00439030()
-{
-}
-
-// autostub: ?FUN_00439040@cTextBoxManager@@QAEXM@Z
-// STUB: LEGORACERS2 0x439040
-void cTextBoxManager::FUN_00439040(float)
-{
-}
-
-// autostub: ?FUN_00439050@cTextBoxManager@@QAEXM@Z
-// STUB: LEGORACERS2 0x439050
-void cTextBoxManager::FUN_00439050(float)
-{
-}
-
-// autostub: ?FUN_00439060@cTextBoxManager@@QAEMXZ
-// STUB: LEGORACERS2 0x439060
-float cTextBoxManager::FUN_00439060()
-{
-	return 0;
-}
-
 // autostub: ??0sSkidStage@@QAE@XZ
 // sSkidStage::sSkidStage: not referenced by our code, but names a call target in the original
 // STUB: LEGORACERS2 0x43b860
@@ -564,13 +525,6 @@ void cScreenFade::FUN_00478be0()
 // STUB: LEGORACERS2 0x489970
 void cAIManager::FUN_00489970(void*, int)
 {
-}
-
-// autostub: ?FUN_0049a390@@YAPAVcGmMoviePlayer@@XZ
-// STUB: LEGORACERS2 0x49a390
-cGmMoviePlayer* FUN_0049a390()
-{
-	return 0;
 }
 
 // autostub: ??1CBaseDispatch@@QAE@XZ
@@ -727,11 +681,6 @@ void cDisplay::VTable0x078()
 
 // autostub: ?VTable0x080@cDisplay@@UAEXPAUsModelMesh@@@Z
 void cDisplay::VTable0x080(sModelMesh*)
-{
-}
-
-// autostub: ?VTable0x118@cDisplay@@UAEXXZ
-void cDisplay::VTable0x118()
 {
 }
 
