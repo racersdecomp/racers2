@@ -1138,8 +1138,6 @@ void cLegoCar::FUN_00444440()
 	VTable0x54(g_unk0x5790d0 * 4.0f);
 }
 
-// GLOBAL: LEGORACERS2 0x5303a0
-const float g_unk0x5303a0 = 0.08f;
 
 // FUNCTION: LEGORACERS2 0x443cd0
 void cLegoCar::FUN_00443cd0()
@@ -1243,7 +1241,7 @@ void cLegoCar::FUN_00443cd0()
 		if (d < 0.0f) {
 			d = 0.0f;
 		}
-		t = (1.0f - d) * g_unk0x5303a0;
+		t = (1.0f - d) * 0.08f;
 	}
 	else {
 		if (state == 1) {
@@ -1576,8 +1574,6 @@ const float g_unk0x53166c = 0.0078125f;
 const float g_unk0x531670 = 0.005f;
 // GLOBAL: LEGORACERS2 0x531674
 const float g_unk0x531674 = 0.011764706f;
-// GLOBAL: LEGORACERS2 0x531678
-const float g_unk0x531678 = 0.2f;
 // GLOBAL: LEGORACERS2 0x53167c
 const float g_unk0x53167c = 0.011111111f;
 // 0x531680 (not annotated: other units use the same pooled constant as a literal)
@@ -1602,15 +1598,15 @@ void cLegoCar::FUN_00444db0()
 		m_voices[1]->VTable0x1c(t + 0.3f);
 	}
 	else if (mode == 6) {
-		c = (FUN_inline_At<float>(this, 0x224) * 0.1f) * g_unk0x531678 + b * 0.016666668f;
+		c = (FUN_inline_At<float>(this, 0x224) * 0.1f) * 0.2f + b * 0.016666668f;
 		local10 = 0.0f;
 		m_voices[0]->VTable0x1c(a * g_unk0x531674 + 0.8f);
 		m_voices[1]->VTable0x1c(a * g_unk0x53167c + 0.5f);
 	}
 	else {
 		if (mode == 5) {
-			local10 = FUN_inline_At<float>(this, 0x224) * 0.2f * g_unk0x531678 + a * g_unk0x531670;
-			local14 = FUN_inline_At<float>(this, 0x224) * 0.1f * g_unk0x531678 + a * g_unk0x53166c;
+			local10 = FUN_inline_At<float>(this, 0x224) * 0.2f * 0.2f + a * g_unk0x531670;
+			local14 = FUN_inline_At<float>(this, 0x224) * 0.1f * 0.2f + a * g_unk0x53166c;
 		}
 		m_voices[0]->VTable0x1c(a * g_unk0x531674 + 0.8f);
 		m_voices[1]->VTable0x1c(t + 0.5f);

@@ -15,8 +15,6 @@ cUnk0x5308d0::cUnk0x5308d0(cTypeId p_type, sGeneralMobileDesc* p_desc)
 {
 }
 
-// GLOBAL: LEGORACERS2 0x530c58
-float g_unk0x530c58 = 0.0055555557f;
 
 // Unit 0x4c77b0 (car.cpp) support
 #include "car.h"

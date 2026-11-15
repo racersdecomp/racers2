@@ -72,10 +72,10 @@ int cFxFlipbook::VTable0x04()
 	}
 
 	tex.m_tex = m_tex;
-	tex.m_u0 = (float) ((m_phase >> 16) & 3) * g_unk0x52f49c;
-	tex.m_v0 = 1.0f - (float) (m_phase >> 18) * g_unk0x52f49c;
-	tex.m_u1 = tex.m_u0 + g_unk0x52f49c;
-	tex.m_v1 = tex.m_v0 - g_unk0x52f49c;
+	tex.m_u0 = (float) ((m_phase >> 16) & 3) * 0.25f;
+	tex.m_v0 = 1.0f - (float) (m_phase >> 18) * 0.25f;
+	tex.m_u1 = tex.m_u0 + 0.25f;
+	tex.m_v1 = tex.m_v0 - 0.25f;
 	*(sFxTex*) &node->m_unk0x20 = tex;
 	return 1;
 }
