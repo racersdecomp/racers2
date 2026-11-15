@@ -337,7 +337,7 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 				}
 
 				for (j = 0; j < g_objectCount; j++) {
-					int category = g_objectList[j]->m_type.m_id >> 8;
+					int category = (int) g_objectList[j]->m_type.m_id >> 8;
 					if (category > 2) {
 						break;
 					}
@@ -405,7 +405,7 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 		if (first < g_objectCount) {
 			do {
 				cObject* object = g_objectList[first];
-				if ((object->m_type.m_id >> 8) != 3) {
+				if ((object->m_type.m_id & 0xffffff00) != 0x300) {
 					break;
 				}
 

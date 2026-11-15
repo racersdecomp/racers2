@@ -214,7 +214,7 @@ int cBattleManager::VTable0x18(float p_dt)
 
 		break;
 	case 6:
-		if (FUN_00406810(0xffff) != 0) {
+		if (FUN_00406810(-1) != 0) {
 			g_unk0x554470->m_unk0x8c->FUN_00423a00();
 			g_unk0x554480->FUN_00433090();
 			g_unk0x554470->FUN_00427d90(0x29);
@@ -286,7 +286,7 @@ cHudCar* cBattleManager::FUN_004067e0(cObject* p_car)
 }
 
 // FUNCTION: LEGORACERS2 0x406810
-int cBattleManager::FUN_00406810(unsigned short p_mask)
+int cBattleManager::FUN_00406810(int p_mask)
 {
 	for (int i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
 		if (g_unk0x53e3c0->m_slots[i].m_unk0x0c == 1) {

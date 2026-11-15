@@ -31,7 +31,7 @@ public:
 
 	void FUN_00406710();                  // score and rank the players
 	cHudCar* FUN_004067e0(cObject* p_car); // the other player (the last one that is not p_car)
-	int FUN_00406810(unsigned short p_mask); // true when a button of the mask is held (does not use this)
+	int FUN_00406810(int p_mask); // true when a button of the mask is held (does not use this)
 	void FUN_00406880(int p_flag);        // shut the round down
 	void FUN_00406930();                  // shut down and go back to state 0
 	void FUN_00406960();                  // shut down (network) and tell the front end to go on

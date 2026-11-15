@@ -95,60 +95,9 @@ void cMenuUnk530460::FUN_00425900(int p_id, const sVec2* p_pos, int p_state)
 	m_sprite->FUN_004b2e20(0);
 	m_sprite->FUN_004b3070(8);
 
-	if (m_state == 0) {
-		sVec2 pos(k_unk0x53042c + p_pos->m_x, p_pos->m_y);
-		i = 8;
-		slot = m_texts;
-		do {
-			(*slot)->FUN_004b3d40(&pos, -1);
-			pos.m_y = k_unk0x530430 + pos.m_y;
-			slot++;
-			i--;
-		} while (i);
-
-		sVec2 spritePos(p_pos->m_x + g_unk0x561a10.m_x + g_unk0x561758.m_x, p_pos->m_y + g_unk0x561a10.m_y + g_unk0x561758.m_y);
-		m_sprite->FUN_004b2e40(&spritePos);
-		sVec2 spriteSize(0.125f, 0.16666667f);
-		m_sprite->FUN_004b2f30(&spriteSize);
-
-		sVec2 textPos(p_pos->m_x + g_unk0x561a20.m_x + g_unk0x561758.m_x, p_pos->m_y + g_unk0x561a20.m_y + g_unk0x561758.m_y);
-		m_texts[8]->FUN_004b3d40(&textPos, -1);
-		m_texts[8]->FUN_004b3e50(k_unk0x530434);
-
-		sVec2 labelPos(p_pos->m_x + g_unk0x561a08.m_x + g_unk0x561758.m_x, p_pos->m_y + g_unk0x561a08.m_y + g_unk0x561758.m_y);
-		m_texts[9]->FUN_004b3d40(&labelPos, -1);
-		m_texts[9]->FUN_004b3e50(k_unk0x530438);
-
-		VTable0x00();
-
-		sVec2 centre(0.0f, 0.0f);
-		centre.m_x = (m_unk0x40.m_x - m_unk0x38.m_x) * 0.5f + m_boundsMax.m_x + g_unk0x561758.m_x;
-		centre.m_y = m_sprite->m_desc.m_rect[0].m_y;
-		float x = centre.m_x;
-		centre.m_y = spriteSize.m_y * 0.5f + centre.m_y;
-		m_sprite->FUN_004b2e40(&centre);
-
-		slot = &m_texts[8];
-		i = 2;
-		do {
-			sVec2 pos2(x, (*slot)->m_desc.m_y);
-			(*slot)->FUN_004b3d40(&pos2, -1);
-			slot++;
-			i--;
-		} while (i);
-	}
-	else if (m_state == 1) {
-		m_texts[0]->FUN_004b3d40(p_pos, -1);
-		m_texts[0]->FUN_004b3df0((const unsigned int*) &g_unk0x561714);
-		m_texts[0]->FUN_004b3e50(k_unk0x530440);
-		m_texts[1]->FUN_004b3d40(p_pos, -1);
-		m_texts[1]->FUN_004b3df0((const unsigned int*) &g_unk0x561714);
-		m_texts[1]->FUN_004b3e50(k_unk0x530440);
-		VTable0x00();
-		return;
-	}
-	else if (m_state == 2) {
-		sVec2 pos(p_pos->m_x, p_pos->m_y);
+	switch (m_state) {
+	case 2: {
+		sVec2 pos = *p_pos;
 		slot = m_texts;
 		i = 10;
 		do {
@@ -161,6 +110,70 @@ void cMenuUnk530460::FUN_00425900(int p_id, const sVec2* p_pos, int p_state)
 
 		VTable0x00();
 		return;
+	}
+	case 1:
+		m_texts[0]->FUN_004b3d40(p_pos, -1);
+		m_texts[0]->FUN_004b3df0((const unsigned int*) &g_unk0x561714);
+		m_texts[0]->FUN_004b3e50(k_unk0x530440);
+		m_texts[1]->FUN_004b3d40(p_pos, -1);
+		m_texts[1]->FUN_004b3df0((const unsigned int*) &g_unk0x561714);
+		m_texts[1]->FUN_004b3e50(k_unk0x530440);
+		VTable0x00();
+		return;
+	case 0: {
+		sVec2 pos = *p_pos;
+		pos.m_x = k_unk0x53042c + pos.m_x;
+		slot = m_texts;
+		i = 8;
+		do {
+			(*slot)->FUN_004b3d40(&pos, -1);
+			pos.m_y = k_unk0x530430 + pos.m_y;
+			slot++;
+			i--;
+		} while (i);
+
+		sVec2 spritePos = *p_pos;
+		spritePos.m_x = spritePos.m_x + g_unk0x561a10.m_x;
+		spritePos.m_y = spritePos.m_y + g_unk0x561a10.m_y;
+		spritePos.m_x = spritePos.m_x + g_unk0x561758.m_x;
+		spritePos.m_y = spritePos.m_y + g_unk0x561758.m_y;
+		m_sprite->FUN_004b2e40(&spritePos);
+		sVec2 spriteSize(0.125f, 0.16666667f);
+		m_sprite->FUN_004b2f30(&spriteSize);
+
+		sVec2 textPos = *p_pos;
+		textPos.m_x = textPos.m_x + g_unk0x561a20.m_x;
+		textPos.m_y = textPos.m_y + g_unk0x561a20.m_y;
+		textPos.m_x = textPos.m_x + g_unk0x561758.m_x;
+		textPos.m_y = textPos.m_y + g_unk0x561758.m_y;
+		cOverlayText** text = &m_texts[8];
+		(*text)->FUN_004b3d40(&textPos, -1);
+		(*text)->FUN_004b3e50(k_unk0x530434);
+
+		sVec2 labelPos = *p_pos;
+		labelPos.m_x = labelPos.m_x + g_unk0x561a08.m_x;
+		labelPos.m_y = labelPos.m_y + g_unk0x561a08.m_y;
+		labelPos.m_x = labelPos.m_x + g_unk0x561758.m_x;
+		labelPos.m_y = labelPos.m_y + g_unk0x561758.m_y;
+		m_texts[9]->FUN_004b3d40(&labelPos, -1);
+		m_texts[9]->FUN_004b3e50(k_unk0x530438);
+
+		VTable0x00();
+
+		sVec2 centre = m_sprite->m_desc.m_rect[0];
+		float x = (m_unk0x40.m_x - m_unk0x38.m_x) * 0.5f + m_boundsMax.m_x + g_unk0x561758.m_x;
+		centre.m_x = x;
+		centre.m_y = spriteSize.m_y * 0.5f + centre.m_y;
+		m_sprite->FUN_004b2e40(&centre);
+
+		i = 2;
+		do {
+			sVec2 pos2(x, (*text)->m_desc.m_y);
+			(*text)->FUN_004b3d40(&pos2, -1);
+			text++;
+			i--;
+		} while (i);
+	}
 	}
 
 	VTable0x00();
@@ -190,13 +203,40 @@ void cMenuUnk530460::VTable0x0c()
 int cMenuUnk530460::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 {
 	int i;
+	int n;
 	unsigned int canAdd;
 	cNetSession* session = FUN_inline_Session();
 
 	*p_changed = -1;
 	i = 0;
-	if (m_state == 0) {
-		for (int n = 0; n < 8; n++) {
+	switch (m_state) {
+	case 2:
+		for (n = 0; n < 10; n++) {
+			m_texts[n]->FUN_004b3980((const wchar_t*) session->m_chat.FUN_00495100(n), 8, 0);
+		}
+
+		return 0;
+	case 1: {
+		m_texts[0]->FUN_004b3980((const wchar_t*) session->m_chat.FUN_00495130(&canAdd), 8, 0);
+		if (canAdd != 0 && (FUN_inline_Session()->m_serverState == 2 || FUN_inline_Session()->m_clientState == 4) &&
+			FUN_inline_Session()->m_unk0x2a84 != 0) {
+			cOverlayText* line = m_texts[1];
+			sVec2 pos(m_texts[0]->m_desc.m_x + m_texts[0]->m_width, m_texts[0]->m_desc.m_y);
+			if (line->m_text[0] == '-' && FUN_inline_Abs(line->m_desc.m_x - pos.m_x) <= 0.0001f &&
+				FUN_inline_Abs(line->m_desc.m_y - pos.m_y) <= 0.0001f) {
+				return 0;
+			}
+
+			line->FUN_004b3d40(&pos, -1);
+			m_texts[1]->FUN_004b3b70("-", 0x48, 0);
+			return 0;
+		}
+
+		m_texts[1]->FUN_004b3b10(-1, 0, 0);
+		return 0;
+	}
+	case 0: {
+		for (n = 0; n < 8; n++) {
 			sNetName* name = session->FUN_00494cd0(n);
 			if (name) {
 				m_texts[i]->FUN_004b3980((const wchar_t*) name, 1, 0);
@@ -252,29 +292,8 @@ int cMenuUnk530460::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 		m_sprite->FUN_004b2e20(0);
 		m_texts[i]->FUN_004b3b10(-1, 0, 0);
 		m_texts[i + 1]->FUN_004b3b10(-1, 0, 0);
+		return 0;
 	}
-	else if (m_state == 1) {
-		m_texts[0]->FUN_004b3980((const wchar_t*) session->m_chat.FUN_00495130(&canAdd), 8, 0);
-		if (canAdd != 0 && (FUN_inline_Session()->m_serverState == 2 || FUN_inline_Session()->m_clientState == 4) &&
-			FUN_inline_Session()->m_unk0x2a84 != 0) {
-			cOverlayText* line = m_texts[1];
-			sVec2 pos(m_texts[0]->m_desc.m_x + m_texts[0]->m_width, m_texts[0]->m_desc.m_y);
-			if (line->m_text[0] == '-' && FUN_inline_Abs(line->m_desc.m_x - pos.m_x) <= 0.0001f &&
-				FUN_inline_Abs(line->m_desc.m_y - pos.m_y) <= 0.0001f) {
-				return 0;
-			}
-
-			line->FUN_004b3d40(&pos, -1);
-			m_texts[1]->FUN_004b3b70("-", 0x48, 0);
-			return 0;
-		}
-
-		m_texts[1]->FUN_004b3b10(-1, 0, 0);
-	}
-	else if (m_state == 2) {
-		for (int n = 0; n < 10; n++) {
-			m_texts[n]->FUN_004b3980((const wchar_t*) session->m_chat.FUN_00495100(n), 8, 0);
-		}
 	}
 
 	return 0;
