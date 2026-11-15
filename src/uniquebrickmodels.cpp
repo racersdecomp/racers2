@@ -557,13 +557,7 @@ int cUniqueBricks::FUN_00405a00(sModelMesh* p_mesh)
 		id = layer->m_unk0x04.m_unk0x00;
 	}
 	char* name = ((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x114(id)->m_name;
-	if (FUN_004059a0("PIN", name) && !FUN_004059a0("PINK", name)) {
-		return p_mesh->m_unk0x0c->VTable0x30();
-	}
-	if (FUN_004059a0("HOLE", name)) {
-		return p_mesh->m_unk0x0c->VTable0x30();
-	}
-	if (FUN_004059a0("UND", name)) {
+	if ((FUN_004059a0("PIN", name) && !FUN_004059a0("PINK", name)) || FUN_004059a0("HOLE", name) || FUN_004059a0("UND", name)) {
 		return p_mesh->m_unk0x0c->VTable0x30();
 	}
 	return 0;

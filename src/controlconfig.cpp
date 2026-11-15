@@ -365,9 +365,9 @@ const wchar_t* __stdcall FUN_00415570(sCtlConfig* p_config, int p_index)
 // FUNCTION: LEGORACERS2 0x4155b0
 const wchar_t* FUN_004155b0(int p_type, sCtlPair* p_binding)
 {
-	sMenuString* table = g_unk0x55ed50;
-	if (p_type == 3) {
-		table = g_unk0x55e658;
+	sMenuString* table = g_unk0x55e658;
+	if (p_type != 3) {
+		table = g_unk0x55ed50;
 	}
 
 	int index = p_binding->m_value;
