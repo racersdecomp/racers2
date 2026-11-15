@@ -71,7 +71,19 @@ public:
 struct sUnk0x4c06d0;
 typedef void (*tMaterialCallback)(sUnk0x4c06d0* p_material, int p_mode);
 
+// Seven dwords passed by value to sUnk0x4c06d0::FUN_004c11e0 (set up by cDisplay::FUN_004ec2c0).
+struct sMaterialParams {
+	int m_type;                  // 0x00
+	unsigned char m_colour1[4];  // 0x04
+	int m_unk0x08;               // 0x08
+	unsigned char m_colour2[4];  // 0x0c
+	int m_unk0x10;               // 0x10
+	int m_unk0x14;               // 0x14
+	int m_unk0x18;               // 0x18
+};
+
 struct sUnk0x4c06d0 {
+	void FUN_004c11e0(sMaterialParams p_params); // 0x4c11e0
 	void FUN_004fb7f0(void* p_out); // copies the material into a D3DMATERIAL8
 	void FUN_004c04e0(char* p_name);
 	int FUN_004c0670(tMaterialCallback p_callback);
@@ -224,6 +236,7 @@ public:
 	int FUN_004bdf00(sVec3* p_pos);
 	int FUN_004bdf30(float p_dist);
 	sUnk0x4c06d0* FUN_004c06d0(int p_id);
+	int FUN_004c0770(sUnk0x4c06d0* p_material, int p_flag); // 0x4c0770: register a material, returns its id
 	int FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
 	sUnk0x4c06d0* FUN_004c06f0(char* p_name);
 	void FUN_004c10d0(char* p_name, tMaterialCallback p_callback);
