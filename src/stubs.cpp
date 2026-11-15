@@ -581,36 +581,6 @@ sColour::sColour(unsigned int p_rgb)
 {
 }
 
-// STUB: LEGORACERS2 0x475a50
-cUnk0x475a50::cUnk0x475a50()
-{
-}
-
-// STUB: LEGORACERS2 0x475a90
-cUnk0x475a50::~cUnk0x475a50()
-{
-}
-
-// STUB: LEGORACERS2 0x475ab0
-void cUnk0x475a50::FUN_00475ab0()
-{
-}
-
-// STUB: LEGORACERS2 0x475ad0
-void cUnk0x475a50::FUN_00475ad0()
-{
-}
-
-// STUB: LEGORACERS2 0x475af0
-void cUnk0x475a50::FUN_00475af0()
-{
-}
-
-// STUB: LEGORACERS2 0x475b20
-void cUnk0x475a50::FUN_00475b20()
-{
-}
-
 // STUB: LEGORACERS2 0x477fd0
 cUnk0x477fd0::cUnk0x477fd0()
 {

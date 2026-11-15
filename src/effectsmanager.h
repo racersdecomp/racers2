@@ -10,6 +10,7 @@
 #include "skidmark.h"
 #include "starfx.h"
 #include "visualise.h"
+#include "firework.h"
 
 // ---------------------------------------------------------------------------
 // The renderer g_unk0x549dfc as the effects use it.
@@ -201,18 +202,7 @@ public:
 	char m_unk0x00[0x24]; // 0x00
 };
 
-// SIZE 0x14
-class cUnk0x475a50 {
-public:
-	cUnk0x475a50();
-	~cUnk0x475a50();     // 0x475a90
-	void FUN_00475ab0(); // init
-	void FUN_00475ad0(); // shut down
-	void FUN_00475af0(); // update
-	void FUN_00475b20(); // draw
-
-	char m_unk0x00[0x14]; // 0x00
-};
+// Unit 0x4742b0: the fireworks (cUnk0x475a50, firework.h).
 
 // Unit 0x475bb0: the rage flame (cRageFlame, rageflame.h).
 class cRageFlame;
