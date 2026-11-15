@@ -60,6 +60,7 @@ TEB = 0x7FFD0000
 GDT = 0x7FFC0000
 THUNK = 0x7FFE0000           # code: fld qword [FCELL]; jmp dword [RCELL]
 FCELL, RCELL = THUNK + 0x100, THUNK + 0x108
+TRIV = THUNK + 0x400         # copies of tiny original leaf callees run on our side
 SENTINEL = 0x7FFF0000        # return address of the tested function
 MAX_INSNS = 200000
 MIN_CONCLUSIVE = 20          # fewer conclusive trials than this (or 10%) -> SKIPPED
@@ -892,6 +893,7 @@ class Run:
         self.selfmod = False
         self.unknown_block = None
         self.ninsn_calls = 0
+        self.triv_at = {}
         self.wild = None
         self.scale = 1          # instruction / time limit multiplier
         self.sniff = False      # re-run mode: watch the x87 stack for NaN / unordered compares
@@ -1134,11 +1136,29 @@ class Run:
         return self.m.our_fname.get(target)
 
     def _trivial_callee(self, target):
-        """tiny leaf in the ORIGINAL (and, on our side, ours too: our stubs are tiny as well)."""
+        """original address of a tiny leaf callee (judged on the ORIGINAL's body), else None."""
+        o = self._key(target, True)
+        if not isinstance(o, int) or not self.m.trivial("orig", o):
+            return None
+        return o if o in self.triv_at or len(self.triv_at) < 40 else None
+
+    def _run_trivial(self, address, ins, o):
+        """execute the ORIGINAL body of a tiny leaf callee on both sides (position independent:
+        no absolute operands, no calls): copied to a scratch page on our side, so a callee our
+        build implements differently (or as a stub) cannot make the sides diverge."""
+        uc = self.uc
         if self.s.name == "orig":
-            return self.m.trivial("orig", target)
-        o = self.m.tr(target)
-        return o is not None and self.m.trivial("orig", o) and self.m.trivial("ours", target)
+            return          # let the call run the original body in place
+        at = self.triv_at.get(o)
+        if at is None:
+            # one fixed slot per callee: rewriting a slot would leave unicorn a stale translation
+            at = TRIV + len(self.triv_at) * 0x40
+            self.triv_at[o] = at
+            uc.mem_write(at, self.m.orig.read(o, self.m.ofuncs[o]))
+        esp = uc.reg_read(R.UC_X86_REG_ESP) - 4
+        uc.mem_write(esp, struct.pack("<I", address + ins.size))
+        uc.reg_write(R.UC_X86_REG_ESP, esp)
+        uc.reg_write(R.UC_X86_REG_EIP, at)
 
     def _on_site(self, uc, address, size, user):
         ins = self.s.sites[address]
@@ -1158,9 +1178,13 @@ class Run:
         if ins.kind == "ijmp" and self.s.lo <= target < self.s.hi:
             return  # switch jump inside the function
         name = self._callee_name(target, ins.kind in ("call", "jmp"))
-        if name in REAL_EXEC or (ins.kind == "call" and self._trivial_callee(target)):
+        if name in REAL_EXEC:
             if ins.kind == "ijmp" or ins.kind == "jmp":
                 self.end = ("tail", name)
+            return
+        triv = self._trivial_callee(target) if ins.kind == "call" else None
+        if triv is not None:
+            self._run_trivial(address, ins, triv)
             return
         self.ninsn_calls += 1
         if self.ninsn_calls > 5000:
