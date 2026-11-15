@@ -94,6 +94,12 @@ void cCutscene::FUN_004a2f10()
 	if (!(m_flags & 0x800000)) {
 		m_unk0x6c = new cUnk0x47c060[12];
 
+		// The guard of s_desc.
+		// GLOBAL: LEGORACERS2 0x572ddc
+		// ?$S23@?4??FUN_004a2f10@cCutscene@@UAEXXZ@4EA
+
+		// GLOBAL: LEGORACERS2 0x572d58
+		// ?s_desc@?4??FUN_004a2f10@cCutscene@@UAEXXZ@4UsCutsceneOverlayDesc@@A
 		static sCutsceneOverlayDesc s_desc;
 
 		int i;

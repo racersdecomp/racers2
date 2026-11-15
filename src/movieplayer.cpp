@@ -13,7 +13,12 @@
 // FUNCTION: LEGORACERS2 0x49a390
 cGmMoviePlayer* FUN_0049a390()
 {
+	// The guard of s_player.
+	// GLOBAL: LEGORACERS2 0x578620
+	// ?$S12@?1??FUN_0049a390@@YAPAVcGmMoviePlayer@@XZ@4EA
+
 	// GLOBAL: LEGORACERS2 0x578624
+	// ?s_player@?1??FUN_0049a390@@YAPAVcGmMoviePlayer@@XZ@4V2@A
 	static cGmMoviePlayer s_player;
 	return &s_player;
 }
