@@ -254,8 +254,9 @@ void cSoundManager::VTable0x80(cObject* p_object, float p_a, float p_b)
 // FUNCTION: LEGORACERS2 0x4b0d80
 void cSoundManager::FUN_004b0d80()
 {
+	int i = 0;
 	cSoundUnk0x34* p = m_unk0x249fc;
-	for (int i = 0; i < 8; i++, p++) {
+	for (; i < 8; i++, p++) {
 		p->FUN_004b0fc0();
 		p->m_unk0x08 = i;
 	}
