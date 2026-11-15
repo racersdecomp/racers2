@@ -6,6 +6,7 @@
 #include "particlepool.h"
 #include "random.h"
 #include "secondaryfxmanager.h"
+#include "visualise.h"
 
 // ---------------------------------------------------------------------------
 // The renderer g_unk0x549dfc as the effects use it.
@@ -182,6 +183,8 @@ public:
 	void FUN_00473bf0(); // update
 	void FUN_00473c60(); // draw
 	void FUN_00473c80(); // shut down
+	void FUN_00473f80(sVec3* p_pos, float p_scale);
+	void FUN_00473fb0(sVec3* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d);
 
 	char m_unk0x00[0xd0]; // 0x00
 };

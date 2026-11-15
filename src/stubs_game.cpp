@@ -55,3 +55,103 @@ void cUnk0x1e4::VTable0x1c() {}
 
 // GLOBAL: LEGORACERS2 0x530928
 float g_unk0x530928 = 12.0f;
+
+// ---------------------------------------------------------------------------
+// Weapon units (g17: stealth.cpp, slizerdisk.cpp) support
+// ---------------------------------------------------------------------------
+#include "engineconsts.h"
+#include "slizerdisk.h"
+#include "stealth.h"
+
+// STUB: LEGORACERS2 0x473f80
+void cUnk0x4731f0::FUN_00473f80(sVec3* p_pos, float p_scale)
+{
+}
+
+// Shared engine float constants (0x52f2d0 ...): deliberately NOT annotated (annotating them
+// regresses other units, see worktree_brief.md).
+const float g_unk0x52f2d0 = 1.0f;
+const float g_unk0x52f2d4 = -1.0f;
+const float g_unk0x52f2f0 = 0.0f;
+const float g_unk0x52f3e4 = 10.0f;
+const float g_unk0x52f3f8 = 0.8f;
+const float g_unk0x52f408 = 0.5f;
+const float g_unk0x52f440 = 3.0f;
+const float g_unk0x52f49c = 0.25f;
+const float g_unk0x52f7a4 = -0.25f;
+const float g_unk0x52f89c = 255.0f;
+const float g_unk0x52fb14 = -0.5f;
+const float g_unk0x53156c = 30.0f;
+
+// STUB: LEGORACERS2 0x481470
+int cWeapon::VTable0x18(float p_time)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x481410
+void cWeapon::FUN_004a2f10()
+{
+}
+
+// STUB: LEGORACERS2 0x4813c0
+cWeapon::cWeapon(sGeneralMobileDesc* p_desc) : cGeneralMobile(11, p_desc)
+{
+	m_unk0x184 = 0;
+}
+
+int cWeapon::VTable0x50()
+{
+	return 0;
+}
+
+float cWeapon::VTable0x54()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4814b0
+void cWeapon::VTable0x58(int)
+{
+}
+
+void cWeapon::VTable0x5c()
+{
+}
+
+// STUB: LEGORACERS2 0x481500
+void cWeapon::VTable0x60()
+{
+}
+
+int cWeapon::VTable0x64(float)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x490130
+cStealthVictim* cUnk0x5544a4::FUN_00490130(int p_a)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x481570
+void cStealthVictim::FUN_00481570(cWeaponOwner* p_owner)
+{
+}
+
+// STUB: LEGORACERS2 0x481540
+int cStealthVictim::FUN_00481540()
+{
+	return 0;
+}
+
+sSlizerVecPair::sSlizerVecPair()
+{
+}
+
+// STUB: LEGORACERS2 0x44a4f0
+cWeaponOwner::sUnk0x44a4f0* cWeaponOwner::FUN_0044a4f0(int p_a)
+{
+	return 0;
+}

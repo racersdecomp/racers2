@@ -6,14 +6,13 @@
 #include "hullmodel.h"
 #include "terrain.h"
 #include "visualise.h"
+#include "effectsmanager.h"
 
 // sColour (4-byte colour passed by value; constructor from 0xRRGGBB at 0x474280): visualise.h.
 
-// Draws something at a position (0x473fb0). The chain g_unk0x5543f8 -> 0xa4 -> 0x64 reaches it.
-class cUnk0x496130 {
-public:
-	void FUN_00473fb0(sVec3* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d);
-};
+// Draws something at a position (0x473fb0). The chain g_unk0x5543f8 -> 0xa4 -> 0x64 reaches it:
+// the effects manager's cUnk0x4731f0 (effectsmanager.h).
+typedef cUnk0x4731f0 cUnk0x496130;
 
 class cUnk0x496120 {
 public:
@@ -29,6 +28,7 @@ public:
 class cUnk0x5544a4 {
 public:
 	void FUN_004917c0(cObject* p_object);
+	class cStealthVictim* FUN_00490130(int p_a); // looks a racer up (stealth.h)
 };
 
 // Bounds source behind the structure at 0x53e3c0 (+0x48): hullmodel.h's sUnk0x4faef0Owner
