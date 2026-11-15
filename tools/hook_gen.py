@@ -467,6 +467,28 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
     # (3) walk the relocations
     nrel = 0
     dead = 0
+    n_past_end = 0
+    rends = {}
+    for rr in ranges:
+        rends.setdefault(rr[1], rr)
+    o_fn_of = {base + fe["rva"]: (o, fe["osize"]) for o, fe in fentries.items()}
+
+    def one_past_end(v, site_abs):
+        """A loop bound `&array[N]` is one past the end of a redirected object, so it is not inside any
+        range. Redirect it to the original's end, but only if the original of the function holding
+        the reference uses exactly that address (else it may be a reference to the next object)."""
+        rr = rends.get(v)
+        if rr is None:
+            return None
+        fn = map_owner(site_abs, fn=True)
+        if fn is None or fn[0] not in o_fn_of:
+            return None
+        o, osz = o_fn_of[fn[0]]
+        oend = rr[2] + (rr[1] - rr[0])
+        if struct.pack("<I", oend) in orig_bytes[o - obase:o - obase + osz]:
+            report.append(f"  one-past-end {v:#x} ({rr[3]} {rr[0]:#x}-{rr[1]:#x} -> {rr[2]:#x}, {rr[4]}) -> {oend:#x} in {fn[1]}")
+            return oend
+        return None
     gaps = defaultdict(lambda: {"refs": 0, "users": set(), "cat": "", "obj": "", "inferred": None})
     for blk in pe.DIRECTORY_ENTRY_BASERELOC:
         for ent in blk.entries:
@@ -475,8 +497,29 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
             site = ent.rva
             val = struct.unpack_from("<I", mem, site)[0]
             r = in_ranges(val, ranges, rstarts)
-            new = (r[2] + val - r[0]) if r else inferred.get(val)
+            new = (r[2] + val - r[0]) if r else None
             site_abs = base + site
+            if r and r[0] == val and val in rends and t_lo <= site_abs < t_hi:
+                # our object B starts exactly where object A ends (in the original they need not be
+                # adjacent): `&A[N]` and `&B[0]` are the same value here. Take A's end if the original
+                # of this function uses A's original end and not B's start.
+                alt = one_past_end(val, site_abs)
+                if alt is not None:
+                    fn = map_owner(site_abs, fn=True)
+                    o, osz = o_fn_of[fn[0]]
+                    if struct.pack("<I", new) not in orig_bytes[o - obase:o - obase + osz]:
+                        new = alt
+                        n_past_end += 1
+            if new is None and t_lo <= site_abs < t_hi:
+                new = one_past_end(val, site_abs)
+                if new is not None:
+                    n_past_end += 1
+            if new is None and val in rends:
+                # one past a known object but not confirmed by the original: an operand-pairing
+                # inference here is not trusted (it once turned a loop bound into another table's end)
+                report.append(f"  not redirected: {val:#x} one past {rends[val][3]} (inferred {inferred.get(val, 0):#x})")
+            elif new is None:
+                new = inferred.get(val)
             if new is not None:
                 if in_ranges(site_abs, ranges, rstarts):
                     dead += 1  # inside our own (dead) copy of a redirected object
@@ -577,7 +620,8 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
     out.append(f"crt functions unified with the game's by name: {crt_n}")
     out += [f"redirect ranges: {k}: {v}" for k, v in sorted(src_count.items())]
     out.append(f"redirect ranges: inferred by operand pairing: {n_inferred_ranges}; single inferred addresses: {len(inferred)}")
-    out.append(f"references redirected: {nrel} (plus {dead} inside dead copies, left alone)")
+    out.append(f"references redirected: {nrel} (plus {dead} inside dead copies, left alone); "
+               f"{n_past_end} of them one-past-the-end loop bounds")
     out.append(f"source gaps (un-redirected game data used by our code): {len(gaps)}; "
                f"{len(only_init)} more only touched by our static initialisers (harmless)")
     out.append(f"annotated functions that are CRT dynamic initialisers in the original (not hooked, source bugs): "

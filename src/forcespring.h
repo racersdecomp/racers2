@@ -50,7 +50,10 @@ public:
 // VTABLE: LEGORACERS2 0x536c50
 class cForceList : public cObject {
 public:
-	cForceList(); // 0x4e66c0 (collisionupdate.cpp)
+	// Inline: the original has no out-of-line constructor. 0x4e66c0 is g_forceList's compiler-generated
+	// dynamic initialiser (this constructor inlined, absolute this = 0x67dd40), which the CRT calls with
+	// no this; a thiscall constructor annotated there made the hook harness construct at ecx garbage.
+	cForceList() : cObject(14, 0, 0) { m_count = 0; }
 	virtual int VTable0x50(); // 0x4e6730: size getter
 	void FUN_004fbe50();                                           // empty the list
 	void FUN_004fbe60(sContact* p_contacts, int p_count);   // add constraints for the contacts
