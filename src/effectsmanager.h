@@ -7,6 +7,8 @@
 #include "random.h"
 #include "secondaryfxmanager.h"
 #include "unk0x684.h"
+#include "skidmark.h"
+#include "starfx.h"
 #include "visualise.h"
 
 // ---------------------------------------------------------------------------
@@ -148,23 +150,8 @@ public:
 	char m_unk0x18[0x24]; // 0x18
 };
 
-// Unit 0x47a9c0. Constructed inline by the effects manager.
-// SIZE 0x7dc
-// VTABLE: LEGORACERS2 0x532d14
-class cUnk0x532d14 : public cUnk0x67a318Client {
-public:
-	cUnk0x532d14() : m_unk0x7d4(0) {}
-
-	void VTable0x00();
-	int VTable0x04();
-	void VTable0x08();
-	void VTable0x0c(int p_a);
-	void VTable0x10();
-
-	char m_unk0x04[0x7d0]; // 0x004
-	int m_unk0x7d4;        // 0x7d4
-	int m_unk0x7d8;        // 0x7d8
-};
+// Unit 0x47a9c0: the star effect (cStarFx, starfx.h). Constructed inline by the effects manager.
+typedef cStarFx cUnk0x532d14;
 
 // SIZE 0xd0
 class cUnk0x4731f0 {
@@ -183,22 +170,8 @@ public:
 
 // No vtable: cUnk0x684 (unk0x684.h), unit 0x46fab0.
 
-// Unit 0x47a2d0 (vtable set by its constructor).
-// SIZE 0x34
-class cUnk0x47a2d0 : public cUnk0x67a318Client {
-public:
-	cUnk0x47a2d0(int p_type, int p_count, int p_size);
-
-	void VTable0x00();
-	int VTable0x04();
-	void VTable0x08();
-	void VTable0x0c(int p_a);
-	void VTable0x10();
-
-	void FUN_0047a330(); // after the manager's init
-
-	char m_unk0x04[0x30]; // 0x04
-};
+// Unit 0x479ba0: the skid marks (cSkidmark, skidmark.h; vtable set by its constructor 0x47a2d0).
+typedef cSkidmark cUnk0x47a2d0;
 
 // Subclasses without overrides, constructed inline by the effects manager.
 // VTABLE: LEGORACERS2 0x532d00

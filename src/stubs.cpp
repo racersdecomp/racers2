@@ -717,65 +717,8 @@ void cUnk0x478bc0::FUN_00478be0()
 {
 }
 
-// STUB: LEGORACERS2 0x47a2d0
-cUnk0x47a2d0::cUnk0x47a2d0(int p_type, int p_count, int p_size)
-{
-}
-
 // STUB: LEGORACERS2 0x47a330
 void cUnk0x47a2d0::FUN_0047a330()
-{
-}
-
-// STUB: LEGORACERS2 0x47a3f0
-void cUnk0x47a2d0::VTable0x00()
-{
-}
-
-// STUB: LEGORACERS2 0x47a6d0
-void cUnk0x47a2d0::VTable0x10()
-{
-}
-
-// STUB: LEGORACERS2 0x47a8d0
-int cUnk0x47a2d0::VTable0x04()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x47a8e0
-void cUnk0x47a2d0::VTable0x08()
-{
-}
-
-// STUB: LEGORACERS2 0x47a920
-void cUnk0x47a2d0::VTable0x0c(int p_a)
-{
-}
-
-// STUB: LEGORACERS2 0x47a9e0
-void cUnk0x532d14::VTable0x00()
-{
-}
-
-// STUB: LEGORACERS2 0x47aa10
-void cUnk0x532d14::VTable0x10()
-{
-}
-
-// STUB: LEGORACERS2 0x47aa60
-int cUnk0x532d14::VTable0x04()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x47aba0
-void cUnk0x532d14::VTable0x08()
-{
-}
-
-// STUB: LEGORACERS2 0x47abc0
-void cUnk0x532d14::VTable0x0c(int p_a)
 {
 }
 

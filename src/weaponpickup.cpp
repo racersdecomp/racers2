@@ -1,0 +1,220 @@
+#include "weaponpickup.h"
+#include <math.h>
+
+// Static initialisers: 0x489070 (2 pi, from maths.h), 0x489090 (builds the pickup's object and
+// sound descriptions into globals at 0x575920..; not reproduced), 0x4899b0 (the factory),
+// 0x489a20 (a second copy of the 2 pi initialiser).
+// 0x489590 / 0x4895a0 are the atexit destructors of the two function-local statics in 0x4892a0.
+
+// Seconds spent in states 1 and 3.
+// GLOBAL: LEGORACERS2 0x5339e0
+const float g_weaponPickupTime1 = 2.0f;
+// GLOBAL: LEGORACERS2 0x5339e4
+const float g_weaponPickupTime3 = 10.0f;
+
+// Show/hide flag handling used on the pickup and on its child object.
+inline void FUN_inline_SetShown(unsigned int* p_flags)
+{
+	if ((*p_flags & 8) != 8) {
+		*p_flags |= 8;
+		if ((*p_flags & 8) == 0) {
+			*p_flags |= 0x2000000;
+		}
+	}
+}
+
+inline void FUN_inline_SetHidden(unsigned int* p_flags)
+{
+	if ((*p_flags & 8) != 0) {
+		*p_flags &= ~8;
+		if ((*p_flags & 8) == 0) {
+			*p_flags |= 0x2000000;
+		}
+	}
+}
+
+// 0x577078: g_hitAPickup (eventnames.cpp).
+
+// GLOBAL: LEGORACERS2 0x575900
+cWeaponPickupFactory g_weaponPickupFactory("cWeaponPickup");
+
+// FUNCTION: LEGORACERS2 0x489220
+cWeaponPickup::cWeaponPickup(sObjectDesc* p_desc)
+	: cGeneralStatic(9, p_desc)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x489250
+int cWeaponPickup::VTable0x50()
+{
+	return 0xd0;
+}
+
+// FUNCTION: LEGORACERS2 0x489280
+cWeaponPickup::~cWeaponPickup()
+{
+}
+
+// STUB: LEGORACERS2 0x4892a0
+void cWeaponPickup::FUN_004a2f10()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4895b0
+void cWeaponPickup::FUN_004a2fe0()
+{
+	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
+	m_child->FUN_004a2fe0();
+	cGeneralStatic::FUN_004a2fe0();
+	FUN_004af2f0(1)->VTable0x3c((cSoundVoice*) m_sound);
+	if (m_child) {
+		delete m_child;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x489600
+int cWeaponPickup::VTable0x18(float p_time)
+{
+	switch (m_state) {
+	case 0:
+		return 0;
+	case 1:
+		p_time = m_timer - p_time;
+		m_timer = p_time;
+		if (p_time < 0.0f) {
+			m_timer = 0.0f;
+			FUN_004896e0(2);
+			return 0;
+		}
+		break;
+	case 2:
+		FUN_004898a0(p_time);
+		p_time = p_time + m_timer;
+		m_timer = p_time;
+		if (p_time > 0.05f) {
+			m_timer = p_time - 0.05f;
+			return 0;
+		}
+		break;
+	case 3:
+		p_time = m_timer - p_time;
+		m_timer = p_time;
+		if (p_time < 0.0f) {
+			FUN_004896e0(1);
+			return 0;
+		}
+		break;
+	}
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4896e0
+void cWeaponPickup::FUN_004896e0(int p_state)
+{
+	int handle = m_unk0x08;
+	switch (p_state) {
+	default:
+		m_state = 0;
+		m_timer = 0.0f;
+		FUN_inline_SetShown(&m_flags);
+		FUN_inline_SetShown(&m_child->m_flags);
+		FUN_004b9830((cUnk0x4d7eb0*) handle);
+		return;
+	case 3:
+		FUN_inline_SetShown(&m_flags);
+		FUN_inline_SetShown(&m_child->m_flags);
+		m_timer = g_weaponPickupTime3;
+		m_state = 3;
+		FUN_004b9830((cUnk0x4d7eb0*) handle);
+		return;
+	case 2:
+		FUN_inline_SetHidden(&m_flags);
+		FUN_inline_SetHidden(&m_child->m_flags);
+		m_timer = 0.0f;
+		m_state = 2;
+		FUN_004b9850(handle);
+		FUN_004898a0(0.0f);
+		return;
+	case 1:
+		m_state = 1;
+		m_timer = g_weaponPickupTime1;
+		return;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x489850
+void cWeaponPickup::FUN_00489850()
+{
+	m_sound->VTable0x34();
+}
+
+struct sPickupRot {
+	float m_a;
+	float m_b;
+	float m_c;
+	float m_d;
+};
+
+// Slot 13 (0x34) of the cUnk0x54 vtable at 0x5339e8, called with this = the object + 0x58 and the
+// two parties of a collision: tells the other party about the pickup.
+// FUNCTION: LEGORACERS2 0x489860
+int sWeaponPickupHook::FUN_00489860(sHitInfo* p_hit)
+{
+	cObject* other = p_hit->m_a->m_owner;
+	if ((cObject*) ((char*) this - 0x58) == other) {
+		other = p_hit->m_b->m_owner;
+	}
+	other->VTable0x3c(&g_hitAPickup, (char*) this - 0x58);
+	return 1;
+}
+
+// The child's body (cUnk0x54 at +0x58) with slot 0x24 typed: it sets the rotation (stubs.h
+// declares cUnk0x54::VTable0x24 without a parameter).
+class cPickupBodyView {
+public:
+	virtual void VTable0x00();
+	virtual void VTable0x04();
+	virtual void VTable0x08();
+	virtual void VTable0x0c();
+	virtual void VTable0x10();
+	virtual void VTable0x14();
+	virtual void VTable0x18();
+	virtual void VTable0x1c();
+	virtual void VTable0x20();
+	virtual void VTable0x24(const void* p_rot);
+};
+
+// FUNCTION: LEGORACERS2 0x4898a0
+void cWeaponPickup::FUN_004898a0(float p_dt)
+{
+	sVec3* p = ((cUnk0x54*) ((char*) this + 0x58))->VTable0x14();
+	sVec3 pos;
+	pos.m_x = p->m_x;
+	m_unk0xc8 = p_dt + m_unk0xc8;
+	pos.m_y = p->m_y;
+	pos.m_z = p->m_z;
+	p_dt = p_dt + m_unk0xc4;
+	m_unk0xc4 = p_dt;
+	pos.m_y = (float) sin(m_unk0xc8 * 3.0f) * 0.2f + pos.m_y;
+	sPickupRot rot;
+	rot.m_a = 0.0f;
+	rot.m_c = 0.0f;
+	rot.m_b = (float) cos(p_dt);
+	rot.m_d = (float) sin(p_dt);
+	((cUnk0x54*) ((char*) m_child + 0x58))->VTable0x20(&pos);
+	((cPickupBodyView*) ((char*) m_child + 0x58))->VTable0x24(&rot);
+}
+
+// FUNCTION: LEGORACERS2 0x489980
+void cWeaponPickup::FUN_004aa790()
+{
+	if (FUN_004aa540() != 0) {
+		g_unk0x5544a4->FUN_004911e0(this);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4899d0
+cObject* cWeaponPickupFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	return new cWeaponPickup(p_desc);
+}

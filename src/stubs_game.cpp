@@ -635,3 +635,33 @@ void cNetSound::FUN_00423a30(int p_id, sVec2* p_pos, float p_volume)
 
 // 0x409190 (the shared empty constructor) is annotated as sVec2::sVec2.
 sNetRec::sNetRec() {}
+
+// ---------------------------------------------------------------------------
+// g9 support: laser.cpp, skidmark.cpp, starfx.cpp, weaponpickup.cpp
+// ---------------------------------------------------------------------------
+#include "laser.h"
+#include "skidmark.h"
+#include "starfx.h"
+#include "weaponpickup.h"
+#include "clouds.h"
+
+// STUB: LEGORACERS2 0x43b860
+sSkidStage::sSkidStage()
+{
+}
+
+// The real constructor is sCloudMesh::sCloudMesh (0x46ae60, clouds.cpp); the same body.
+sLaserQuad::sLaserQuad() : m_type(2), m_unk0x08(0) {}
+
+// The real destructor is sModelMesh::~sModelMesh (0x4a7cc0, model.cpp).
+sSkidMesh::~sSkidMesh() { ((sModelMesh*) this)->~sModelMesh(); }
+
+// ---------------------------------------------------------------------------
+// g9 support (cont.)
+// ---------------------------------------------------------------------------
+#include "bonuspickup.h"
+
+// STUB: LEGORACERS2 0x4911e0
+void cUnk0x5544a4::FUN_004911e0(cObject* p_object)
+{
+}

@@ -28,6 +28,7 @@ public:
 class cUnk0x5544a4 {
 public:
 	void FUN_004917c0(cObject* p_object);
+	void FUN_004911e0(cObject* p_object); // draws a pickup (weaponpickup.cpp)
 	class cPickup* FUN_00490130(int p_a); // looks a racer's pickup up (stealth.cpp)
 	// Told about a pickup's state changes (pickup.cpp).
 	void FUN_00490170(cObject* p_pickup, int p_a);
