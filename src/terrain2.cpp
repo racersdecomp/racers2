@@ -23,9 +23,110 @@ void cTerrain2::FUN_004a2f10()
 {
 }
 
-// STUB: LEGORACERS2 0x4c8fe0
+// FUNCTION: LEGORACERS2 0x4c8fe0
 void cTerrain2::FUN_004a2fe0()
 {
+	cObject::FUN_004a2fe0();
+	if ((m_flags & 1) == 0) {
+		g_renderer->FUN_004be5e0(this);
+		sTerrainFreed* shell = m_unk0x4a84;
+		if (shell != 0) {
+			delete shell;
+			m_unk0x4a84 = 0;
+		}
+
+		if (m_unk0x4a80 == 0) {
+			FUN_004ab2a0("Terrain should have a collision shell.");
+		}
+
+		FUN_004b9870(&cObject::m_unk0x54->m_unk0x08);
+		FUN_004b9890(&m_unk0x4a80);
+		int* link = (int*) &m_meshes[1].m_mesh.m_unk0x10;
+		int i = 0xff;
+		do {
+			*link = 0;
+			link += 0x12;
+			i--;
+		} while (i != 0);
+
+		cVertexBufferView** vb = &m_meshes[0xff].m_mesh.m_unk0x0c;
+		i = 0x100;
+		do {
+			(*vb)->VTable0x00();
+			*vb = 0;
+			vb -= 0x12;
+			i--;
+		} while (i != 0);
+
+		g_renderer->FUN_004c1050(m_unk0x4a10);
+		m_meshes[0].m_mesh.m_unk0x10->VTable0x00();
+		m_meshes[0].m_mesh.m_unk0x10 = 0;
+		i = m_unk0x4ae8 - 1;
+		if (i >= 0) {
+			int offset = i * 0x20;
+			int count = i + 1;
+			do {
+				sTerrainMip* mip = (sTerrainMip*) ((char*) m_tiles + offset + 0x90);
+				cMemManager* mm = cMemManager::GetInstance();
+				mm->Free(mip->m_edges);
+				offset -= 0x20;
+				count--;
+			} while (count != 0);
+		}
+
+		i = m_unk0x4aec - 1;
+		if (i >= 1) {
+			int offset = i * 0x20;
+			int count = i;
+			do {
+				cMemManager::GetInstance()->Free(*(void**) ((char*) m_tiles + offset + 0x90));
+				offset -= 0x20;
+				count--;
+			} while (count != 0);
+		}
+
+		cMemManager* mm = cMemManager::GetInstance();
+		mm->Free(m_unk0x4a7c);
+		mm = cMemManager::GetInstance();
+		mm->Free(m_unk0x4ae4);
+		delete m_tiles;
+		i = m_unk0x134 - 1;
+		if (i >= 0) {
+			int* id = &m_layerIds[i];
+			int count = i + 1;
+			do {
+				g_renderer->FUN_004c0ee0(*id, 1);
+				id--;
+				count--;
+			} while (count != 0);
+		}
+
+		g_renderer->FUN_004c0ee0(m_unk0x4a58, 1);
+		if (m_unk0x4a8c != 0) {
+			if (m_unk0x4ad8 != 0) {
+				FUN_004f6eb0(0);
+			}
+
+			mm = cMemManager::GetInstance();
+			mm->Free(m_unk0x4a8c);
+			m_unk0x4a8c = 0;
+		}
+
+		if (m_unk0x4a88 != 0) {
+			mm = cMemManager::GetInstance();
+			mm->Free(m_unk0x4a88);
+			m_unk0x4a88 = 0;
+		}
+
+		sModelMesh* mesh = m_unk0x4a08;
+		if (mesh != 0) {
+			delete mesh;
+		}
+
+		g_renderer->FUN_004c1050(m_unk0x4a0c);
+	}
+
+	FUN_004aa530();
 }
 
 // FUNCTION: LEGORACERS2 0x4c8f90
@@ -835,3 +936,13 @@ sTgaImage::~sTgaImage()
 {
 }
 
+
+// STUB: LEGORACERS2 0x4d34d0
+sTerrainFreed::~sTerrainFreed()
+{
+}
+
+// STUB: LEGORACERS2 0x4f6eb0
+void cTerrain2::FUN_004f6eb0(int p_a)
+{
+}

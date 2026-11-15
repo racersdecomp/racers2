@@ -817,6 +817,11 @@ void cUnk0x549dfcView::FUN_004c0ee0(int p_id, int p_flag)
 {
 }
 
+// STUB: LEGORACERS2 0x4be5e0
+void cUnk0x549dfcView::FUN_004be5e0(cObject* p_object)
+{
+}
+
 // STUB: LEGORACERS2 0x4c1050
 void cUnk0x549dfcView::FUN_004c1050(int p_id)
 {

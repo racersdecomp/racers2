@@ -44,6 +44,11 @@ struct sTgaImage {
 	int m_unk0x10;            // 0x10
 };
 
+// The 0x4a84 member's class: destroyed with delete, destructor 0x4d34d0 (placeholder).
+struct sTerrainFreed {
+	~sTerrainFreed(); // 0x4d34d0
+};
+
 // One cell of the height map: 8 bytes (unit 0x4c8160 - 0x4cc7f8, "cTerrain2").
 struct sTerrainPoint {
 	unsigned short m_height;  // 0x00
@@ -146,6 +151,7 @@ public:
 	void FUN_004cbaa0_();
 	void FUN_004cc7b0_();
 	void FUN_004cc300();
+	void FUN_004f6eb0(int p_a);
 	void FUN_004cc7b0();
 
 	sFileName m_dir;                  // 0xb4
@@ -170,14 +176,25 @@ public:
 	float m_unk0x1f4;                 // 0x1f4
 	char m_unk0x1f8[0x200 - 0x1f8];
 	sTerrainMeshSlot m_meshes[0x100];     // 0x200
-	char m_unk0x4a00[0x4a78 - 0x4a00];
+	char m_unk0x4a00[8];
+	sModelMesh* m_unk0x4a08;          // 0x4a08
+	int m_unk0x4a0c;                  // 0x4a0c renderer handle
+	int m_unk0x4a10;                  // 0x4a10 renderer handle
+	char m_unk0x4a14[4];
+	int m_layerIds[16];               // 0x4a18 renderer handles, one per texture layer
+	int m_unk0x4a58;                  // 0x4a58 renderer handle
+	char m_unk0x4a5c[0x4a78 - 0x4a5c];
 	sTerrainPoint* m_points;          // 0x4a78
-	char m_unk0x4a7c[0x4a88 - 0x4a7c];
+	void* m_unk0x4a7c;                // 0x4a7c
+	cUnk0x4fa8f0* m_unk0x4a80;        // 0x4a80 collision shell
+	sTerrainFreed* m_unk0x4a84;       // 0x4a84
 	unsigned short* m_unk0x4a88;      // 0x4a88
-	char m_unk0x4a8c[0x4adc - 0x4a8c];
+	void* m_unk0x4a8c;                // 0x4a8c
+	char m_unk0x4a90[0x4ad8 - 0x4a90];
+	int m_unk0x4ad8;                  // 0x4ad8
 	int m_unk0x4adc;                  // 0x4adc
 	int m_unk0x4ae0;                  // 0x4ae0
-	char m_unk0x4ae4[4];
+	void* m_unk0x4ae4;                // 0x4ae4
 
 	int m_unk0x4ae8;                  // 0x4ae8
 	int m_unk0x4aec;                  // 0x4aec

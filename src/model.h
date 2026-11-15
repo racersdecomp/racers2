@@ -187,6 +187,7 @@ public:
 	sUnk0x4c06d0* FUN_004c06d0(int p_id);
 	void FUN_004c0ee0(int p_id, int p_flag);
 	void FUN_004c1050(int p_id);
+	void FUN_004be5e0(cObject* p_object);
 	void FUN_004c14f0(int p_flag);
 
 	char m_unk0x04[0x78];       // 0x04
