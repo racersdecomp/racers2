@@ -27,6 +27,9 @@ inline void FUN_inline_SetFloat(float* p_dst, float p_value)
 	*p_dst = p_value;
 }
 
+// GLOBAL: LEGORACERS2 0x536bac
+const int g_unk0x536bac[6] = {4, 5, 6, 2, 3, 1};
+
 // GLOBAL: LEGORACERS2 0x67bd58
 HRESULT g_unk0x67bd58;
 
@@ -168,6 +171,36 @@ void cDisplay::VTable0x010()
 	m_device->EndScene();
 }
 
+// FUNCTION: LEGORACERS2 0x4dd8d0
+void cRenderSource::FUN_004dd8d0(sSurfaceInfo* p_out)
+{
+	p_out->m_unk0x00 = m_unk0x30[0];
+	p_out->m_unk0x04 = m_unk0x48;
+	p_out->m_unk0x08 = VTable0x2c();
+	p_out->m_unk0x0c = m_unk0x30[2];
+}
+
+// FUNCTION: LEGORACERS2 0x4dd900
+void cDisplay::FUN_004dd900(sDrawCall* p_call)
+{
+	cRenderSource* source = p_call->m_source;
+	cRenderIndices* indices = p_call->m_indices;
+	int buffer = source->m_unk0x30[0];
+	int base = source->m_unk0x48;
+	int stride = source->VTable0x2c();
+	int shader = source->m_unk0x30[2];
+	if (m_unk0xc761c != buffer) {
+		m_unk0xc761c = buffer;
+		m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) buffer, stride);
+		if (m_unk0xc7620 != shader) {
+			m_unk0xc7620 = shader;
+			m_device->SetVertexShader(shader);
+		}
+	}
+	m_device->SetIndices((IDirect3DIndexBuffer8*) indices->VTable0x18(base), base);
+	g_unk0x67bd58 = m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_unk0x0c], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
+}
+
 // FUNCTION: LEGORACERS2 0x4dd9f0
 int cDisplay::FUN_004dd9f0(const float* p_in, float* p_out)
 {
@@ -298,6 +331,17 @@ void cDisplay::VTable0x034()
 	__asm mov ecx, 0x10 __asm mov edi, dst __asm mov esi, src __asm rep movsd
 	m_device->SetTransform(D3DTS_WORLD, (D3DMATRIX*) m_matrices[1].m_m);
 	m_unk0x788 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4dede0
+sKeyEntry* sKeyTable::FUN_004dede0(int p_key)
+{
+	for (short i = 0; i < m_count; i++) {
+		if (m_entries[i].m_key == p_key) {
+			return &m_entries[i];
+		}
+	}
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4dee20

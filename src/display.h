@@ -92,6 +92,77 @@ struct sMatrix44 {
 	float m_m[16];
 };
 
+// Small table of (key, value) pairs; its owner is not identified (see FUN_004dede0 callers).
+struct sKeyEntry {
+	int m_key;   // 0x00
+	int m_value; // 0x04
+};
+
+struct sKeyTable {
+	sKeyEntry* FUN_004dede0(int p_key);
+
+	int m_unk0x00;           // 0x00
+	short m_count;           // 0x04
+	short m_unk0x06;         // 0x06
+	sKeyEntry m_entries[1];  // 0x08
+};
+
+// Four values read from a cRenderSource.
+struct sSurfaceInfo {
+	int m_unk0x00; // 0x00
+	int m_unk0x04; // 0x04
+	int m_unk0x08; // 0x08
+	int m_unk0x0c; // 0x0c
+};
+
+// Vertex source of a draw call (class not identified; only the members the renderer reads).
+class cRenderSource {
+public:
+	virtual void VTable0x00();
+	virtual void VTable0x04();
+	virtual void VTable0x08();
+	virtual void VTable0x0c();
+	virtual void VTable0x10();
+	virtual void VTable0x14();
+	virtual void VTable0x18();
+	virtual void VTable0x1c();
+	virtual void VTable0x20();
+	virtual void VTable0x24();
+	virtual void VTable0x28();
+	virtual int VTable0x2c();
+
+	void FUN_004dd8d0(sSurfaceInfo* p_out);
+
+	char m_unk0x04[0x30 - 0x04]; // 0x04
+	int* m_unk0x30;              // 0x30
+	char m_unk0x34[0x48 - 0x34]; // 0x34
+	int m_unk0x48;               // 0x48
+};
+
+// Index source of a draw call (class not identified).
+class cRenderIndices {
+public:
+	virtual void VTable0x00();
+	virtual void VTable0x04();
+	virtual void VTable0x08();
+	virtual void VTable0x0c();
+	virtual void VTable0x10();
+	virtual void VTable0x14();
+	virtual void* VTable0x18(int);
+
+	char m_unk0x04[0x0c - 0x04]; // 0x04
+	int m_unk0x0c;               // 0x0c index into g_unk0x536bac
+};
+
+// SIZE 0x14
+struct sDrawCall {
+	unsigned short m_unk0x00;    // 0x00 primitive count
+	unsigned short m_unk0x02;    // 0x02 vertex count
+	char m_unk0x04[0x0c - 0x04]; // 0x04
+	cRenderSource* m_source;     // 0x0c
+	cRenderIndices* m_indices;   // 0x10
+};
+
 struct sRect {
 	int m_left;   // 0x00
 	int m_top;    // 0x04
@@ -280,6 +351,7 @@ public:
 	void FUN_004bf6e0();
 	void FUN_004d9160(cTexture* p_texture);
 	void FUN_004db9c0();
+	void FUN_004dd900(sDrawCall* p_call);
 	int FUN_004dd9f0(const float* p_in, float* p_out);
 	void FUN_004dd0b0(int p_index);
 	float FUN_004ddb30(float p_a, float p_b);
@@ -402,6 +474,7 @@ inline void cDisplay::SetRenderState(D3DRENDERSTATETYPE p_state, DWORD p_value)
 
 void FUN_004ddeb0(float* p_a, const float* p_b); // a = a * b (4x4 matrices)
 
+extern const int g_unk0x536bac[6];
 extern HWND g_unk0x67a4a0;
 extern HRESULT g_unk0x653078;
 extern sDisplayOptions* g_unk0x65307c;
