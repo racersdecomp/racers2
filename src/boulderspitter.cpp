@@ -78,7 +78,7 @@ int cBoulderSpitter::VTable0x18(float p_time)
 				r = FUN_004b99b0();
 				float f = params->m_rate;
 				if (r->m_unk0x48 == 0) {
-					f = g_unk0x52f2f0;
+					f = 0.0f;
 				}
 				else {
 					f = FUN_inline_RandomFloat(&r->m_float0) * f;
