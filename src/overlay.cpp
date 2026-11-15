@@ -561,11 +561,11 @@ void cOverlayText::FUN_004b3b70(const char* p_text, unsigned int p_flags, float 
 // FUNCTION: LEGORACERS2 0x4b3bb0
 void cOverlayText::FUN_004b3bb0(const wchar_t* p_text, int p_space)
 {
+	wchar_t* src = m_text;
+	wchar_t* dst = g_unk0x655020;
 	const wchar_t* suffix = p_text;
 	int marker = 0;
 	int next = -1;
-	wchar_t* src = m_text;
-	wchar_t* dst = g_unk0x655020;
 	int i = 0;
 
 	if (m_numMarkers) {

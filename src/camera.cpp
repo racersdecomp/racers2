@@ -355,8 +355,8 @@ void cCamera::FUN_004ba9f0()
 	delta.m_z -= m_unk0x5c.m_z;
 	float scale = 1.0f / g_unk0x5790d4;
 	delta.m_x = scale * delta.m_x;
-	delta.m_y = delta.m_y * scale;
-	delta.m_z = delta.m_z * scale;
+	float dy = delta.m_y; delta.m_y = dy * scale;
+	float dz = delta.m_z; delta.m_z = dz * scale;
 	m_unk0xc0 = delta;
 }
 
@@ -504,9 +504,9 @@ int cCamera::FUN_004baf90(cMobileBody* p_other, cMobileBody* p_target)
 		sMatrix33 matrix;
 		matrix.FUN_004a4d30(p_other->GetRot());
 		offset.FUN_004a4e00(matrix);
-		pos.m_x += offset.m_x;
+		pos.m_x = pos.m_x + offset.m_x;
 		pos.m_y += offset.m_y;
-		pos.m_z = pos.m_z + offset.m_z;
+		pos.m_z += offset.m_z;
 	}
 
 	SetPos(&pos);

@@ -103,7 +103,8 @@ void cKillSphere::FUN_004a2f10()
 				m_flags |= 4;
 			}
 
-			FIND_KILL_SUPERVISOR()->FUN_004b5510(this);
+			cKillSphereSupervisor* sup = FIND_KILL_SUPERVISOR();
+			sup->FUN_004b5510(this);
 			cObject::FUN_004a2f10();
 			return;
 		}
@@ -378,13 +379,8 @@ int cKillSphereSupervisor::FUN_004b55c0(float* p_pos)
 // ---------------------------------------------------------------------------
 
 // FUNCTION: LEGORACERS2 0x4b5680
-cAISection::cAISection(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cAISection::cAISection(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_index(((sAISectionDesc*) p_desc)->m_index), m_unk0xa0(((sAISectionDesc*) p_desc)->m_unk0x78), m_unk0xa2(((sAISectionDesc*) p_desc)->m_unk0x7a), m_unk0xa4(((sAISectionDesc*) p_desc)->m_unk0x7c)
 {
-	sAISectionDesc* desc = (sAISectionDesc*) p_desc;
-	m_index = desc->m_index;
-	m_unk0xa0 = desc->m_unk0x78;
-	m_unk0xa2 = desc->m_unk0x7a;
-	m_unk0xa4 = desc->m_unk0x7c;
 }
 
 // FUNCTION: LEGORACERS2 0x4b56e0
