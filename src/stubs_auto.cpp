@@ -464,11 +464,6 @@ int g_unk0x572f94;
 // GLOBAL: LEGORACERS2 0x5780e0
 sGeneralMobileDesc g_unk0x5780e0;
 
-// autostub: ?g_unk0x653010@@3HA
-// D3D buffer code (d3dbuffer.cpp): nonzero while the device is lost? Provisional.
-// GLOBAL: LEGORACERS2 0x653010
-int g_unk0x653010;
-
 // autostub: ?g_unk0x653080@@3VcInputManager@@A
 // GLOBAL: LEGORACERS2 0x653080
 cInputManager g_unk0x653080;

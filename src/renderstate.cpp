@@ -109,7 +109,7 @@ void cMaterialList::FUN_004e6360(int p_id, int p_other)
 }
 
 // FUNCTION: LEGORACERS2 0x4e6380
-int cUnk0x535554::FUN_004e6380()
+int cDisplay::FUN_004e6380()
 {
 	return m_materialList.FUN_004e1c80(0x18);
 }

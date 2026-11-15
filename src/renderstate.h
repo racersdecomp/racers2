@@ -11,6 +11,7 @@
 // TEXTURETRANSFORMFLAGS ...) for type 1.
 // SIZE 0x10
 struct sRenderState {
+	sRenderState() : m_type(7) {}                       // inline in sRenderStateNode's constructor 0x4abea0 (cDisplay ctor)
 	sRenderState(int p_state, int p_value);              // 0x4e4e60: render state
 	sRenderState(int p_state, int p_value, int p_stage); // 0x4e4e80: texture stage state
 	~sRenderState() {} // see renderstate.cpp: the static arrays of 0x4e2850 / 0x4e4fd0 register atexit destructors
@@ -58,6 +59,7 @@ struct sMaterialDesc {
 class cMaterialList {
 public:
 	int FUN_004e1c80(int p_type); // not in this file
+	int FUN_004e1e20(struct sMaterialBinding* p_binding, int p_pass); // not in this file
 	sMaterial* FUN_004e27c0(int p_id); // not in this file
 	int FUN_004e4fd0(sMaterialDesc* p_desc, int p_unk);
 	void FUN_004e5eb0(sMaterial* p_material, int p_pass, const sRenderState* p_states, int p_count);
@@ -72,15 +74,5 @@ public:
 	int m_savedNumMaterials;         // 0x3488
 	int m_savedNumNodes;             // 0x348c
 };
-
-// Class with vtable 0x535554 (37 slots); only its member at 0x25148 is used here.
-class cUnk0x535554 {
-public:
-	int FUN_004e6380();
-
-	char m_unk0x00[0x25148];         // 0x00000
-	cMaterialList m_materialList;    // 0x25148
-};
-
 
 #endif // RENDERSTATE_H

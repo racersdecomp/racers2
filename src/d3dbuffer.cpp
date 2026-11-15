@@ -371,7 +371,7 @@ void cVertexBuffer::FUN_004e9d80(int p_a)
 	m_flags.m_bit0 = p_a & 1;
 	m_flags.m_bit1 = p_a & 1;
 
-	if (!g_unk0x653010) {
+	if (!g_display.m_unk0xc7ed0) {
 		m_flags.m_bit1 = 0;
 	}
 }
@@ -495,7 +495,7 @@ void sD3DIndexBuffer::FUN_004e9fa0(int p_a)
 	m_flags.m_bit1 = p_a & 1;
 	m_flags.m_bit2 = p_a & 1;
 
-	if (!g_unk0x653010) {
+	if (!g_display.m_unk0xc7ed0) {
 		m_flags.m_bit2 = 0;
 	}
 }

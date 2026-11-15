@@ -206,6 +206,5 @@ struct sVertexBufferInfo {
 // buffer objects, D3D vertex buffers, index buffers and allocation blocks, and the methods
 // 0x4e9420 - 0x4e9640, 0x4e9db0, 0x4e9e10, 0x4e9fd0 and 0x4ea000.
 
-extern int g_unk0x653010;
 
 #endif // D3DBUFFER_H

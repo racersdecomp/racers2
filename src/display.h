@@ -4,13 +4,12 @@
 #include <d3d8.h>
 
 #include "d3dbuffer.h"
+#include "renderstate.h"
 struct sMatrix33;
 struct sVec3;
 class cTerrain2;
 struct sTerrainMip;
 struct sUnk0x4c06d0;
-struct sMaterial;
-struct sMaterialDesc;
 
 // Direct3D 8 display / renderer. One instance lives at 0x58b140 (constructed by the static
 // initialiser 0x4ab450 -> 0x4ab9e0, destroyed by 0x4ab470). The constructor first sets the
@@ -82,6 +81,14 @@ struct sTextureRef {
 	int m_type;                    // 0x00
 	short m_index;                 // 0x04
 	unsigned char m_flags;         // 0x06
+	unsigned char m_unk0x07;       // 0x07
+};
+
+// Material plus up to four texture stages (cDisplay+0xc7f04, used by cMaterialList::FUN_004e1e20).
+// SIZE 0x28
+struct sMaterialBinding {
+	sTextureRef m_material; // 0x00 m_type = material id
+	sTextureRef m_stages[4]; // 0x08
 };
 
 // One of nine slots at cDisplay+0xc70a4, set by VTable0x168.
@@ -284,6 +291,7 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x535554
+// SIZE 0xc7f2c
 class cDisplay {
 public:
 	virtual int Init();                                                 // 0x000: 0x4ac130
@@ -393,6 +401,7 @@ public:
 	cDisplay(); // 0x4ab9e0 (not decompiled yet)
 
 	int FUN_004e5f90(sMaterial* p_material, sMaterialDesc* p_desc, int p_flag); // renderstate.cpp
+	int FUN_004e6380(); // renderstate.cpp
 	void CheckNVidia();
 	int CreateVertexBuffers();
 	int MaskToBits(DWORD p_mask);
@@ -512,7 +521,9 @@ public:
 	int m_unk0x2459c;                             // 0x2459c
 	char m_unk0x245a0[0x245e8 - 0x245a0];         // 0x245a0
 	cUnk0x245e8 m_unk0x245e8;                     // 0x245e8
-	char m_unk0x245ec[0x28768 - 0x245ec];         // 0x245ec
+	char m_unk0x245ec[0x25148 - 0x245ec];         // 0x245ec
+	cMaterialList m_materialList;                 // 0x25148
+	char m_unk0x285d8[0x28768 - 0x285d8];         // 0x285d8
 	cVertexBuffer m_vertexBufferObjects[5000];    // 0x28768
 	sD3DVertexBuffer m_vertexBuffers[0x80];       // 0x8a1e8
 	sD3DIndexBuffer m_indexBuffers[5000];         // 0x8b3e8
@@ -554,7 +565,7 @@ public:
 	IDirect3DVertexBuffer8* m_unk0xc7ef8;         // 0xc7ef8
 	char m_unk0xc7efc[0xc7f00 - 0xc7efc];         // 0xc7efc
 	unsigned char* m_unk0xc7f00;                  // 0xc7f00 locked vertex data
-	char m_unk0xc7f04[0xc7f14 - 0xc7f04];         // 0xc7f04
+	sMaterialBinding m_unk0xc7f04;                // 0xc7f04
 };
 
 // Out-of-line copy at 0x4adfe0, emitted after its first user (0x4adba0), where VC6 stopped
