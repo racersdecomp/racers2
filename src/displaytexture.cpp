@@ -55,7 +55,7 @@ int cDisplay::FUN_004d8840()
 }
 
 // FUNCTION: LEGORACERS2 0x4d9030
-int __stdcall FUN_004d9030(unsigned int p_a, unsigned int p_b)
+int cDisplay::FUN_004d9030(unsigned int p_a, unsigned int p_b)
 {
 	if (p_a < p_b) {
 		p_b = p_a;
@@ -148,7 +148,7 @@ int cDisplay::FUN_004d9160(cTexture* p_texture)
 }
 
 // FUNCTION: LEGORACERS2 0x4d9ae0
-void cDisplay::FUN_004d9ae0(int* p_width, int* p_height)
+void cDisplay::FUN_004d9ae0(int* p_width, int* p_height, int p_unused)
 {
 	unsigned int limit = m_curAdapter->m_caps.MaxTextureHeight;
 	if (limit >= 0x400) {
@@ -183,6 +183,53 @@ void cDisplay::FUN_004d9ae0(int* p_width, int* p_height)
 		*p_height = b;
 		*p_width = b;
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x4d9970
+int cDisplay::FUN_004d9970(cTexture* p_texture, unsigned int p_width, unsigned int p_height, unsigned int p_levels, unsigned int p_flag1,
+						   unsigned char p_byte, unsigned int p_flag2)
+{
+	int halved = 0;
+	if (p_width < 4 || p_height < 4) {
+		return 0;
+	}
+	unsigned int caps = m_curAdapter->m_caps.TextureCaps;
+	unsigned int levels;
+	if (p_flag2 == 0) {
+		if (!(caps & D3DPTEXTURECAPS_MIPMAP)) {
+			levels = 1;
+			goto chosen;
+		}
+	}
+	else {
+		levels = 1;
+		if (!(caps & D3DPTEXTURECAPS_MIPCUBEMAP)) {
+			goto chosen;
+		}
+	}
+	levels = p_levels;
+chosen:
+	FUN_004d9ae0((int*) &p_width, (int*) &p_height, p_flag2);
+	if (levels == 0) {
+		levels = 100;
+	}
+	if (levels >= (unsigned int) FUN_004d9030(p_width, p_height)) {
+		levels = FUN_004d9030(p_width, p_height);
+	}
+	if ((GetUnk0x7ec() >= 7 || m_unk0x4d8 >= 8) && levels > 4) {
+		p_width = (int) p_width >> 1;
+		p_height = (int) p_height >> 1;
+		levels--;
+		halved = 1;
+	}
+	p_texture->m_d3dTextures[1] = 0;
+	p_texture->m_d3dTextures[0] = 0;
+	p_texture->m_unk0x8e = 0;
+	p_texture->m_width = (short) p_width;
+	p_texture->m_height = (short) p_height;
+	p_texture->m_unk0x90 = (((p_byte & 0x7f) | (levels << 7)) << 2) | (p_texture->m_unk0x90 & 3);
+	p_texture->m_d3dFlags = ((((halved << 2) | (p_flag2 & 1)) << 1 | (p_flag1 & 1)) << 2) | (p_texture->m_d3dFlags & 0xffffffd3);
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4da1e0
