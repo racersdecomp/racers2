@@ -15,7 +15,10 @@ Table lines (all numbers hex; read by hook/hookmain.cpp):
   T <dll TimeDateStamp>                       guard: the table belongs to this exact DLL
   R <site rva> <new value>                    absolute reference in the DLL to a game global or
                                               vtable: rewritten to the original's address
-  F <orig> <our rva> <hookable> <our size> <unit> <name>
+  F <orig> <our rva> <hookable> <our size> <prologue> <unit> <name>
+                                              (prologue: bytes of whole instructions at our function's
+                                              start that the runtime may copy into a counting trampoline;
+                                              0 = count only calls that enter via the original address)
                                               implemented function. hookable && allowed by the
                                               list: `jmp ours` at orig; else `jmp orig` at ours
   S <orig> <our rva> 0 <our size> <unit> <name>
@@ -111,6 +114,61 @@ def load_library_csv(path: Path):
             if row["match"] in ("exact", "near") and row["kind"] == "code":
                 by_name.setdefault(row["name"], set()).add(int(row["address"], 16))
     return {k: next(iter(v)) for k, v in by_name.items() if len(v) == 1}  # ambiguous names left out
+
+
+def crt_init_targets(orig_pe, orig_bytes):
+    """Functions the original's CRT start-up calls through its `_initterm` tables (the compiler-generated
+    dynamic initialisers of globals; incremental-link thunks followed). They take no `this` and no
+    arguments, so an annotated thiscall constructor at one of these addresses is a source bug."""
+    img = orig_pe.get_memory_mapped_image()
+    base = orig_pe.OPTIONAL_HEADER.ImageBase
+    out = set()
+    for m in re.finditer(rb"\x68(....)\x68(....)\xe8", img[0x1000:0x12E000], re.S):
+        end, beg = struct.unpack("<II", m.group(1) + m.group(2))
+        if 0x530000 <= beg < end <= 0x700000 and (end - beg) % 4 == 0 and end - beg >= 16:
+            for a in range(beg, end, 4):
+                v = struct.unpack_from("<I", img, a - base)[0]
+                if 0x401000 <= v < 0x530000:
+                    t = v
+                    if img[v - base] == 0xE9:
+                        t = v + 5 + struct.unpack_from("<i", img, v + 1 - base)[0]
+                    out.add(t)
+    # An entry is typically `call $E1 ; jmp $E2` (construct, then register the atexit destructor):
+    # $E1/$E2 are also called with no this. A call preceded by `mov ecx, imm` is a real thiscall.
+    cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    for t in list(out):
+        ecx_set = False
+        for ins in cs.disasm(img[t - base:t - base + 0x40], t):
+            if ins.mnemonic in ("call", "jmp") and ins.op_str.startswith("0x"):
+                if not ecx_set:
+                    out.add(int(ins.op_str, 16))
+                ecx_set = False
+            elif ins.op_str.startswith("ecx,"):
+                ecx_set = True
+            if ins.mnemonic in ("ret", "jmp"):
+                break
+    return out
+
+
+def prologue_len(cs, code: bytes, addr: int) -> int:
+    """Length of whole instructions at the start of our function that can be copied into a counting
+    trampoline: >= 5 bytes, no relative branch/call among them, no ret, and no branch in the function
+    that targets the inside of that range. 0 if not possible."""
+    n = 0
+    for ins in cs.disasm(code[:32], addr):
+        if ins.mnemonic.startswith(("j", "call", "loop", "ret")) or ins.mnemonic in ("int3",):
+            return 0
+        n += ins.size
+        if n >= 5:
+            break
+    if n < 5:
+        return 0
+    for ins in cs.disasm(code, addr):
+        if (ins.mnemonic.startswith(("j", "loop")) or ins.mnemonic == "call") and ins.op_str.startswith("0x"):
+            t = int(ins.op_str, 16)
+            if addr < t < addr + n:
+                return 0
+    return n
 
 
 def classify(name: str) -> str:
@@ -243,7 +301,22 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
     r2o = {m.recomp_addr: m.orig_addr for ms in orig_to_recomp.values() for m in ms}
     fentries = {}  # orig -> dict
     nstub = 0
+    init_targets = crt_init_targets(pefile.PE(args.orig), orig_bytes)
+    init_annotated = []
+    dll_entry = base + pe.OPTIONAL_HEADER.AddressOfEntryPoint
+
+    def harness_code(a):
+        """The harness runtime itself (hookmain.cpp, the DLL entry point) must never be patched: reccmp
+        pairs the two images' entry points, which once made `S 0051a33b HookEntry` send every
+        DLL_THREAD_ATTACH into the game's CRT start-up."""
+        o = map_owner(a, fn=True)
+        return a == dll_entry or (o is not None and o[2].startswith("hookmain"))
+
     for orig, ms in sorted(orig_to_recomp.items()):
+        ms = [x for x in ms if not harness_code(x.recomp_addr)]
+        if not ms:
+            report.append(f"  skipped reccmp pairing {orig:#x} -> harness code (entry point / hookmain.cpp)")
+            continue
         m = ms[0]
         rva = m.recomp_addr - base
         size = m.get("recomp_size") or 0
@@ -267,6 +340,9 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
             why = "folded body shared by several functions"
         elif len(code) > 1 or len(ms) > 1:
             why = f"annotated {len(code)} times / matched {len(ms)} times"
+        elif orig in init_targets and "::" in name:
+            why = "the original is a CRT dynamic initialiser (called with no this/arguments): source bug"
+            init_annotated.append(f"  {orig:#x} {unit} {name}")
         elif osize < 5:
             why = f"original is {osize} bytes, no room for a jmp"
         else:
@@ -456,12 +532,17 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
 
     nf = defaultdict(int)
     not_hookable = []
+    pcs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     for orig, fe in sorted(fentries.items()):
         hookable = 0 if fe["why"] else 1
         nf["implemented, hookable" if hookable else "implemented, not hookable"] += 1
         if fe["why"]:
             not_hookable.append(f"  {orig:#x} {fe['unit']} {fe['name']}: {fe['why']}")
-        table.append(f"F {orig:08x} {fe['rva']:08x} {hookable} {fe['size']:x} {fe['unit']} {fe['name']}")
+        pl = prologue_len(pcs, bytes(mem[fe["rva"]:fe["rva"] + fe["size"]]), base + fe["rva"]) if hookable else 0
+        if hookable:
+            nf["hookable, every entry counted (prologue relocatable)" if pl else
+               "hookable, only entries via the original address counted"] += 1
+        table.append(f"F {orig:08x} {fe['rva']:08x} {hookable} {fe['size']:x} {pl:x} {fe['unit']} {fe['name']}")
 
     Path(args.out).write_text("\n".join(table) + "\n")
 
@@ -473,6 +554,8 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
             o, r = int(p[1], 16), int(p[2], 16)
             if not t_lo <= base + r < t_hi:
                 errors.append(f"{line}: our address not in the DLL .text")
+            if harness_code(base + r):
+                errors.append(f"{line}: patches the harness runtime (DLL entry point / hookmain.cpp)")
             if not otext_lo <= o < otext_hi:
                 errors.append(f"{line}: original address not in the game .text")
             if p[0] == "F" and p[3] == "1":
@@ -497,6 +580,8 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
     out.append(f"references redirected: {nrel} (plus {dead} inside dead copies, left alone)")
     out.append(f"source gaps (un-redirected game data used by our code): {len(gaps)}; "
                f"{len(only_init)} more only touched by our static initialisers (harmless)")
+    out.append(f"annotated functions that are CRT dynamic initialisers in the original (not hooked, source bugs): "
+               f"{len(init_annotated)}")
     out.append(f"self-check errors: {len(errors)}")
     out += ["  " + e for e in errors]
     out.append(f"\nSOURCE GAPS ({len(gaps)}): our code uses its own copy; if the game also uses the object it needs a "
@@ -505,6 +590,10 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
         us = sorted(f"{r2o[a]:#x}" if a in r2o else n for a, n in g["users"])
         out.append(f"  [{g['cat']}] {g['obj']}: {name} ({g['refs']} refs; used by {', '.join(us[:5])}"
                    f"{' ...' if len(us) > 5 else ''})")
+    out.append(f"\nFUNCTION annotations on CRT dynamic initialisers of the original ({len(init_annotated)}): the "
+               "original at that address is the compiler-generated `$E` initialiser of a global (constructor "
+               "inlined, absolute this); annotate nothing there and let our global's initialiser do it")
+    out += init_annotated
     out.append(f"\nannotations not paired with anything in the DLL ({len(unpaired)}):")
     out += unpaired
     out.append(f"\nimplemented but not hookable ({len(not_hookable)}):")
