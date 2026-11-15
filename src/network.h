@@ -145,10 +145,10 @@ struct sNetPlayer {
 	int m_unk0x28;                   // 0x28 set when the player is the host
 	char m_unk0x2c[0x18];            // 0x2c
 	cControllerRecord* m_record;     // 0x44
-	unsigned int m_seqA[64];         // 0x48
-	unsigned int m_seqB[64];         // 0x148
-	int m_seqBIndex;                 // 0x248
-	int m_seqAIndex;                 // 0x24c
+	volatile unsigned int m_seqA[64]; // 0x48
+	volatile unsigned int m_seqB[64]; // 0x148
+	volatile int m_seqBIndex;        // 0x248
+	volatile int m_seqAIndex;        // 0x24c
 };
 
 class cNetwork {

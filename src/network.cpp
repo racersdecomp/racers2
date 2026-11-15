@@ -752,7 +752,7 @@ found:
 
 		if (FUN_004b27f0() == FUN_004b27d0()) {
 			int n = 0x3f;
-			unsigned int* seq = &player->m_seqB[63];
+			volatile unsigned int* seq = &player->m_seqB[63];
 			do {
 				if (*seq == (unsigned int) packet[3]) {
 					return;
@@ -781,20 +781,19 @@ void cNetwork::FUN_004f4600(int* p_packet, int p_sender)
 	sNetInputPacket packet;
 	DPNHANDLE handle;
 
-	unsigned int latest = 0;
-	unsigned int* seq = &FUN_004b26f0()->m_seqB[63];
+	volatile unsigned int* seq = &FUN_004b26f0()->m_seqB[63];
 	unsigned int n = 0x40;
+	unsigned int latest = 0;
 	do {
 		if (*seq > latest && *seq != 0xffffffff) {
 			latest = *seq;
 		}
 		n--;
 		seq--;
-	} while (n != 0);
+	} while (n > 0);
 
-	unsigned int frame = p_packet[1];
-	if (latest >= frame) {
-		packet.m_frame = frame;
+	packet.m_frame = p_packet[1];
+	if (packet.m_frame <= latest) {
 		packet.m_state = *FUN_004b26f0()->m_record->FUN_004b7e40(p_packet[1]);
 		packet.m_playerId = FUN_004b27d0();
 		FUN_004f3670(&packet, 0x10, 2, p_sender, &handle);
@@ -817,7 +816,7 @@ int cNetwork::FUN_004f46a0(cControllerRecord* p_record, unsigned int p_frame)
 		return result;
 
 	found:
-		unsigned int* seq = &players[i].m_seqA[63];
+		volatile unsigned int* seq = &players[i].m_seqA[63];
 		int n = 0x3f;
 		do {
 			if (*seq == p_frame) {
@@ -870,7 +869,7 @@ int cNetwork::FUN_004f47c0(int p_unused)
 
 	unsigned int frame = m_waitFrame;
 	int n = 0x3f;
-	unsigned int* seq = (unsigned int*) ((char*) player + 0x144);
+	volatile unsigned int* seq = (unsigned int*) ((char*) player + 0x144);
 	do {
 		if (*seq == frame) {
 			goto found;
