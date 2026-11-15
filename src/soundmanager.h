@@ -228,8 +228,8 @@ public:
 	virtual void VTable0x64(int p_pause) = 0;
 	virtual void VTable0x68(float p_left, float p_right) = 0;
 	virtual void VTable0x6c(float* p_left, float* p_right) = 0;
-	virtual void VTable0x70() = 0;
-	virtual void VTable0x74() = 0;
+	virtual void VTable0x70(sName24* p_name, cObject* p_owner) = 0; // registers a camera as listener
+	virtual void VTable0x74(void* p_object) = 0; // takes the camera that was registered
 	virtual void VTable0x78() = 0;
 	virtual void VTable0x7c() = 0;
 	virtual void VTable0x80() = 0;
@@ -280,8 +280,8 @@ public:
 	void VTable0x64(int p_pause);                                         // vtable+0x64 pause / resume CD
 	void VTable0x68(float p_left, float p_right);                         // vtable+0x68 set CD volume
 	void VTable0x6c(float* p_left, float* p_right);                       // vtable+0x6c get CD volume
-	void VTable0x70() {}
-	void VTable0x74() {}
+	void VTable0x70(sName24* p_name, cObject* p_owner) {}
+	void VTable0x74(void* p_object) {}
 	void VTable0x78() {}
 	void VTable0x7c() {}
 	void VTable0x80() {}
