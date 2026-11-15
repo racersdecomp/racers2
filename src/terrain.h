@@ -19,6 +19,12 @@ public:
 	char m_unk0xb4[0x4af0 - 0xb4];
 };
 
+// Per-player record in sGameState (bonuspeople.cpp).
+struct sBonusPlayerSlot {
+	sVec3 m_unk0x00;              // 0x00
+	char m_unk0x0c[0x344 - 0x0c]; // 0x0c
+};
+
 // Pointed to by g_unk0x53e3c0; m_unk0x48 is set to the current terrain object. The name is unknown.
 // sg7 (sUnk0x53e3c0) and g16 (start lights) use the same global; g16 reads 0x00 - 0x10.
 struct sGameState {
@@ -30,8 +36,13 @@ struct sGameState {
 	int m_unk0x14;                // 0x14
 	int m_count;                  // 0x18 number of players (camerarig.cpp)
 	char m_unk0x1c[0x28 - 0x1c];  // 0x1c
-	class cCamPlayer* m_players[8]; // 0x28 (camerarig.h view)
+	union {
+		class cCamPlayer* m_players[8]; // 0x28 (camerarig.h view)
+		class cBonusKart* m_karts[8];   // 0x28 (bonussupport.h view)
+	};
 	cObject* m_unk0x48;           // 0x48
+	char m_unk0x4c[0x360 - 0x4c]; // 0x4c
+	sBonusPlayerSlot m_unk0x360[8]; // 0x360 (the real extent is not known)
 };
 
 typedef sGameState sUnk0x53e3c0;

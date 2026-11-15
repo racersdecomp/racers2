@@ -146,7 +146,7 @@ void cUnk0x4d62b0::FUN_004d65a0() {}
 // GLOBAL: LEGORACERS2 0x572b58
 float g_unk0x572b58;
 
-// STUB: LEGORACERS2 0x488b00
+// 0x488b00 is cOilSlick::VTable0x58 (oilslick.cpp).
 void cIceCrystal::VTable0x58(int p_a) {}
 
 
@@ -283,4 +283,58 @@ void cUnk0x5544a4::FUN_00490210(cObject* p_pickup, int p_a)
 // STUB: LEGORACERS2 0x490250
 void cUnk0x5544a4::FUN_00490250(cObject* p_pickup, int p_a)
 {
+}
+
+// ---------------------------------------------------------------------------
+// g14 support: bonus games (bonuspeople/mars/xalax), oil slick
+// ---------------------------------------------------------------------------
+#include "bonusgame.h"
+#include "bonusmars.h"
+#include "bonuspeople.h"
+#include "oilslick.h"
+
+// Slot 0x60 of cBonusMars is cBonusXalax::VTable0x60 (0x4983b0) in the original.
+void cBonusMars::VTable0x60()
+{
+}
+
+
+// STUB: LEGORACERS2 0x4981d0
+void cBonusPeople::FUN_004981d0(sVec2* p_out, sVec3* p_pos)
+{
+}
+
+// STUB: LEGORACERS2 0x452a40
+void cBonusPerson::FUN_00452a40(sQuat* p_rot)
+{
+}
+
+// STUB: LEGORACERS2 0x45ffb0
+void cUnk0x554490::FUN_0045ffb0(int p_a, int p_b, float p_c, int p_d)
+{
+}
+
+// STUB: LEGORACERS2 0x4496a0
+void cUnk0xe0::FUN_004496a0(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x44a550
+void cUnk0xe0::FUN_0044a550(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x4c4200
+void FUN_004c4200(sVec3* p_from, sVec3* p_to, sVec3* p_normal)
+{
+}
+
+int cOilOwner::VTable0x50()
+{
+	return 0;
+}
+
+sVec3* cOilOwner::VTable0x54()
+{
+	return 0;
 }

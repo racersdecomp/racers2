@@ -150,7 +150,7 @@ void sOverlaySprite::FUN_004b3050(unsigned char p_alpha)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3060
-void sOverlaySprite::FUN_004b3060(int p_unk)
+void sOverlaySprite::FUN_004b3060(float p_unk)
 {
 	m_desc.m_unk0x40 = p_unk;
 }

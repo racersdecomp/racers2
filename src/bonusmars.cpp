@@ -1,0 +1,65 @@
+#include "bonusmars.h"
+#include "bonuspickup.h"
+
+#include "maths.h"
+
+// Unit 0x498400-0x498540. 0x498400/0x498410 are the maths.h initialiser.
+
+// FUNCTION: LEGORACERS2 0x498420
+cBonusMars::cBonusMars()
+{
+	m_unk0xdc = "game data\\common\\models\\pickups\\bonus_mars.md2";
+}
+
+// The deleting destructor 0x498440 is compiler-generated.
+// FUNCTION: LEGORACERS2 0x498460
+cBonusMars::~cBonusMars()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x498470
+void cBonusMars::VTable0x54(int p_flag)
+{
+	cBonusGame::VTable0x54(p_flag);
+
+	if (p_flag) {
+		m_unk0x68 = 240.0f;
+	}
+	else {
+		m_unk0x68 = 300.0f;
+	}
+
+	m_unk0x58 = 10;
+	m_unk0x64 = m_unk0x68;
+	m_unk0x70 = 5;
+	m_unk0x94 = 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4984c0
+void cBonusMars::VTable0x58()
+{
+	cBonusGame::VTable0x58();
+
+	if (m_unk0x7c) {
+		m_unk0x58 = 10;
+	}
+	else {
+		m_unk0x58 = 10;
+	}
+
+	m_unk0x70 = 5;
+	m_unk0x64 = m_unk0x68;
+	m_unk0x94 = 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4984f0
+void cBonusCollectGame::VTable0x68(cBonusPickup* p_pickup)
+{
+	if (m_unk0x78 < m_unk0x70 && p_pickup->m_unk0x180 == 1) {
+		if (!p_pickup->FUN_00496430()) {
+			m_unk0x78++;
+			p_pickup->FUN_00496250(2, 0, 0);
+			m_unk0xe4->VTable0x34();
+		}
+	}
+}
