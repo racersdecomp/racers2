@@ -10,6 +10,9 @@ class cUnk0x5543f8 {
 public:
 	cUnk0x496120* FUN_00496120(); // 0x496120: returns m_unk0xa4 (bonuspickup.h)
 	void FUN_004086e0();
+	void FUN_00409e50();
+	void FUN_0040a290(int p_a, int p_b);
+	void FUN_0040a3b0();
 
 	// Empty: 0x479030, the shared bare ret the original link folded many empty functions into.
 	// It is annotated as cSecondaryFXManager::FUN_004aa790, so call that copy.

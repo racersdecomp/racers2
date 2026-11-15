@@ -48,9 +48,7 @@ static int g_unk0x534760[7] = {30, 18, 23, 12, 14, 29, 26};
 // GLOBAL: LEGORACERS2 0x53477c
 static const float k_unk0x53477c = 3.0f;
 
-// Indexed by m_unk0xf0.
-// GLOBAL: LEGORACERS2 0x54934c
-static const float k_unk0x54934c[6] = {30.0f, 25.0f, 20.0f, 15.0f, 13.0f, 11.0f};
+// Indexed by m_unk0xf0: g_unk0x54934c (bonusgame.cpp).
 
 // FUNCTION: LEGORACERS2 0x4985e0
 cBonusPeople::cBonusPeople()
@@ -138,7 +136,7 @@ int cBonusPeople::VTable0x7c(float p_time)
 	float r = m_unk0x64 - p_time;
 	m_unk0x64 = r;
 
-	if (r < k_unk0x54934c[m_unk0xf0]) {
+	if (r < g_unk0x54934c[m_unk0xf0]) {
 		m_unk0xec->VTable0x1c(2.0f);
 		m_unk0xec->VTable0x34();
 		m_unk0xf0++;
@@ -197,7 +195,7 @@ void cBonusPeople::FUN_004988d0(float p_time)
 			for (; i < m_unk0xd8; i++) {
 				if (m_unk0x1b8[i] == 0 || m_unk0x1b8[i] == 1) {
 					sVec3 pos = *m_unk0xe0->VTable0x54();
-					sVec3* q = m_unk0x98[i]->m_body.VTable0x14();
+					sVec3* q = m_people[i]->m_body.VTable0x14();
 					sVec3 d;
 					d.m_x = pos.m_x - q->m_x;
 					d.m_y = pos.m_y - q->m_y;
@@ -343,7 +341,7 @@ void cBonusPeople::VTable0x8c()
 		o = FUN_004a37f0(&(const sName24&) sName24(name), 0, 0);
 
 		if (o) {
-			m_unk0x98[m_unk0xd8] = (cBonusPerson*) o;
+			m_people[m_unk0xd8] = (cBonusPerson*) o;
 			sprintf(name, "target%i", m_unk0xd8);
 			o = FUN_004a37f0(&(const sName24&) sName24(name), 0, 0);
 			m_unk0x15c[m_unk0xd8] = (cBonusPerson*) o;
@@ -369,7 +367,7 @@ void cBonusPeople::VTable0x84()
 			sOverlaySprite* marker = m_unk0x10c[i];
 
 			if (m_unk0x1b8[i] == 0 || m_unk0x1b8[i] == 1) {
-				FUN_004981d0(pos, m_unk0x98[i]->m_body.VTable0x14());
+				FUN_004981d0(pos, m_people[i]->m_body.VTable0x14());
 				marker->FUN_004b2e40(pos);
 				marker->FUN_004b2e20(1);
 			}
@@ -400,7 +398,7 @@ void cBonusPeople::VTable0x84()
 // FUNCTION: LEGORACERS2 0x498fe0
 void cBonusPeople::FUN_00498fe0()
 {
-	cBonusPerson* person = m_unk0x98[m_unk0x1f8];
+	cBonusPerson* person = m_people[m_unk0x1f8];
 	sQuat* rot = m_unk0xe0->m_unk0x1f8->m_body.VTable0x1c();
 	sBonusPlayerSlot* slot = &g_unk0x53e3c0->m_unk0x360[m_unk0xe0->m_unk0x58];
 	sVec3 v = slot->m_unk0x00;
@@ -426,7 +424,7 @@ void cBonusPeople::FUN_00498fe0()
 // FUNCTION: LEGORACERS2 0x499100
 void cBonusPeople::FUN_00499100()
 {
-	cBonusLoops* loops = m_unk0x98[m_unk0x1f8]->m_unk0x1e4;
+	cBonusLoops* loops = m_people[m_unk0x1f8]->m_unk0x1e4;
 
 	loops->FUN_004c55f0("DRIVE_CENTRE", 0);
 	loops->FUN_004c55f0("DRIVE_CENTRE", 1);
@@ -436,7 +434,7 @@ void cBonusPeople::FUN_00499100()
 // FUNCTION: LEGORACERS2 0x499140
 void cBonusPeople::FUN_00499140()
 {
-	cBonusPerson* person = m_unk0x98[m_unk0x1f8];
+	cBonusPerson* person = m_people[m_unk0x1f8];
 
 	cBonusBody* body = &person->m_body;
 	int on;
@@ -476,7 +474,7 @@ void cBonusPeople::FUN_004991c0()
 	v.m_y = v.m_y + pos->m_y;
 	v.m_z = v.m_z + pos->m_z;
 
-	cBonusPerson* person = m_unk0x98[m_unk0x1f8];
+	cBonusPerson* person = m_people[m_unk0x1f8];
 
 	person->m_body.VTable0x20(&v);
 	person->m_body.VTable0x24(target->m_body.VTable0x1c());
@@ -491,7 +489,7 @@ void cBonusPeople::FUN_00499280()
 	v.m_x = 0;
 	v.m_y = 0;
 	v.m_z = 0;
-	m_unk0x98[m_unk0x1f8]->m_body.VTable0x20(&v);
+	m_people[m_unk0x1f8]->m_body.VTable0x20(&v);
 	m_unk0x1f8 = -1;
 	m_unk0x78 = 0;
 	m_unk0x74++;
@@ -500,7 +498,7 @@ void cBonusPeople::FUN_00499280()
 // FUNCTION: LEGORACERS2 0x4992e0
 void cBonusPeople::FUN_004992e0()
 {
-	cBonusPerson* person = m_unk0x98[m_unk0x1f8];
+	cBonusPerson* person = m_people[m_unk0x1f8];
 	cBonusLoops* loops = person->m_unk0x1e4;
 
 	FUN_004b9850(person->m_body.m_unk0x08);
@@ -558,7 +556,7 @@ void cBonusPeople::VTable0x6c()
 void cBonusPeople::FUN_004aa790()
 {
 	if (m_unk0x204 != -1) {
-		sVec3 v = *m_unk0x98[m_unk0x204]->m_unk0x54->VTable0x14();
+		sVec3 v = *m_people[m_unk0x204]->m_unk0x54->VTable0x14();
 
 		v.m_y = k_unk0x53477c + v.m_y;
 

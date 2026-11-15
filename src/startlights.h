@@ -136,6 +136,7 @@ class cUnk0x554484 {
 public:
 	int FUN_00411c80(int p_a);
 	int FUN_004119b0(int p_a); // tests a cutscene's +0xad8 field (scripttrigger.cpp)
+	int FUN_004114a0();        // (bonusgame.cpp)
 };
 extern cUnk0x554484* g_unk0x554484;
 void FUN_004107c0();

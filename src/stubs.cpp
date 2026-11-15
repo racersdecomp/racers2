@@ -836,37 +836,6 @@ int cLR2App::VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lPara
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x496700
-cBonusGame::cBonusGame()
-	: cObject(0, 0, 0)
-{
-}
-
-// STUB: LEGORACERS2 0x496750
-cBonusGame::~cBonusGame()
-{
-}
-
-// STUB: LEGORACERS2 0x496f00
-void cBonusGame::VTable0x54(int p_flag)
-{
-}
-
-// STUB: LEGORACERS2 0x497090
-void cBonusGame::VTable0x58()
-{
-}
-
-// STUB: LEGORACERS2 0x497820
-void cBonusGame::FUN_00497820(int p_a)
-{
-}
-
-// STUB: LEGORACERS2 0x497f50
-void cBonusGame::VTable0x60()
-{
-}
-
 // STUB: LEGORACERS2 0x49b5a0
 void cLR2App::SetDisplayMode(const sDisplayMode* p_mode, int p_save)
 {
@@ -1641,21 +1610,6 @@ sCineSlot::~sCineSlot() {}
 // Slots 1 and 2 of cCineController are the shared empty function 0x479030.
 void cCineController::VTable0x04() {}
 void cCineController::VTable0x08() {}
-
-// Virtual slots of cBonusGame that nothing in the decompiled code calls directly.
-void cBonusGame::VTable0x5c() {}
-void cBonusGame::VTable0x64() {}
-void cBonusGame::VTable0x6c() {}
-void cBonusGame::VTable0x70() {}
-void cBonusGame::VTable0x78() {}
-int cBonusGame::VTable0x7c(float p_time)
-{
-	return 0;
-}
-void cBonusGame::VTable0x80() {}
-void cBonusGame::VTable0x84() {}
-void cBonusGame::VTable0x88() {}
-void cBonusGame::VTable0x8c() {}
 
 // 0x479030 is the shared bare ret, annotated as cSecondaryFXManager::FUN_004aa790
 // (secondaryfxmanager.cpp); these copies are folded into it in the original.

@@ -21,7 +21,6 @@ public:
 	virtual void VTable0x84();            // 0x498e70
 	virtual void VTable0x8c();            // 0x498db0
 
-	void FUN_004981d0(sVec2* p_out, sVec3* p_pos);
 	void FUN_004988d0(float p_time);
 	void FUN_00498a70(float p_time);
 	void FUN_00498b60(float p_time);

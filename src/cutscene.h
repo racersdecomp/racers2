@@ -75,6 +75,7 @@ public:
 	int FUN_00427e90();
 	int FUN_00427ea0();
 	void FUN_00427d90(int p_a);
+	void FUN_00428650(); // (bonusgame.cpp)
 	void FUN_00427e40(float* p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
 
 	char m_unk0x00[0x58];
@@ -158,10 +159,7 @@ inline void FUN_inline_ClearFlag(unsigned int* p_flags, unsigned int p_flag)
 	}
 }
 
-class cUnk0x554480 {
-public:
-	void FUN_004330c0(cCutsceneTarget* p_target, int p_a);
-};
+// cUnk0x554480 (g_unk0x554480, the game manager): bonusgame.h.
 
 class cUnk0x5544a8 {
 public:
