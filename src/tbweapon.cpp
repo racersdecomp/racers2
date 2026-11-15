@@ -1,0 +1,591 @@
+#include "tbweapon.h"
+
+#include "engineconsts.h"
+#include "maths.h"
+
+#include <math.h>
+
+// Unit 0x48e470 - 0x48fd30: the "TB" weapon (see tbweapon.h). The 2 pi initialiser is
+// 0x48e470/0x48e480; the globals below each have their own jmp thunk and initialiser. 0x48ef60 -
+// 0x48efb0 are the atexit destructors of the statics in FUN_004a2f10, 0x48fd20 is the compiler's
+// this-adjusting thunk for the destructor in the cMobileBody vtable.
+
+// Shared constant (0x530b9c, 1/16): not annotated, defined in stubs_u23.cpp.
+extern const float g_u23_0x530b9c;
+
+// GLOBAL: LEGORACERS2 0x533e64
+const float g_unk0x533e64 = 4.5f;
+// GLOBAL: LEGORACERS2 0x533e68
+const float g_unk0x533e68 = 0.0f;
+// GLOBAL: LEGORACERS2 0x533e80
+const float g_unk0x533e80 = 0.058823529f;
+// GLOBAL: LEGORACERS2 0x533e84
+const float g_unk0x533e84 = 0.058823529f;
+// GLOBAL: LEGORACERS2 0x533f40
+const float g_unk0x533f40 = 0.98f;
+// GLOBAL: LEGORACERS2 0x533f44
+const float g_unk0x533f44 = 0.03125f;
+
+// Angle steps of the sphere's grid (a sixteenth of a turn / half turn).
+// GLOBAL: LEGORACERS2 0x576f20
+float g_unk0x576f20 = (g_pi * 2.0f) * g_u23_0x530b9c;
+// GLOBAL: LEGORACERS2 0x576a48
+float g_unk0x576a48 = g_pi * g_u23_0x530b9c;
+
+// Rounds with the FPU's rounding mode (hand-written fistp in the original).
+static inline int FUN_inline_Round(float p_f)
+{
+	int i;
+	__asm fld p_f
+	__asm fistp i
+	return i;
+}
+
+// FUNCTION: LEGORACERS2 0x48e4f0
+cTBWeapon::cTBWeapon(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x48e510
+int cTBWeapon::VTable0x50()
+{
+	return sizeof(cTBWeapon);
+}
+
+// FUNCTION: LEGORACERS2 0x48e520
+float cTBWeapon::VTable0x54()
+{
+	return g_unk0x533e68 + g_unk0x533e64;
+}
+
+// FUNCTION: LEGORACERS2 0x48e550 (the scalar deleting destructor 0x48e530 is generated)
+cTBWeapon::~cTBWeapon()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x48e570
+void cTBWeapon::FUN_004a2f10()
+{
+	if (!(m_flags & 0x800000)) {
+		m_unk0x180 = 6;
+		m_mesh = new sModelMesh;
+
+		m_pos = *GetPos();
+		m_quat.m_x = 0.0f;
+		m_quat.m_y = 0.0f;
+		m_quat.m_z = 0.0f;
+		m_quat.m_w = 1.0f;
+		m_angle.m_x = 0.0f;
+		m_angle.m_y = 0.0f;
+		m_angle.m_z = 0.0f;
+		m_angleSpeed.m_x = 0.0f;
+		m_angleSpeed.m_y = 0.05f;
+		m_angleSpeed.m_z = 0.025f;
+
+		m_tex1 = g_renderer->FUN_004c0b70("game data\\common\\weapons\\common\\textures\\bubble.tga", 0, -1, 1, 1);
+		m_tex2 = g_renderer->FUN_004c0b70("game data\\common\\skybox\\default sky box.tga", 9, m_tex1, 1, 1);
+
+		m_color0[0] = 0.75f;
+		m_color0[1] = 0.75f;
+		m_color0[2] = 0.75f;
+		m_color0[3] = 0.0f;
+		m_color1[0] = 1.0f;
+		m_color1[1] = 1.0f;
+		m_color1[2] = 1.0f;
+		m_color1[3] = 0.0f;
+
+		// The material description: the two colours, flag 2 at 0x48, the rest cleared.
+		sAIShieldDesc desc;
+		int j;
+		for (j = 0; j < 27; j++) {
+			desc.m_unk[j] = 0;
+		}
+		for (j = 0; j < 4; j++) {
+			((float*) desc.m_unk)[j] = m_color0[j];
+			((float*) desc.m_unk)[4 + j] = m_color1[j];
+		}
+		desc.m_unk[18] = 2;
+		m_material = ((cAIRenderer*) g_unk0x549dfc)->FUN_004c0770(&desc, 0);
+
+		m_mesh->m_unk0x04 = (short) m_material;
+		m_mesh->m_unk0x00 = 0x200;
+		m_mesh->m_unk0x02 = 0x121;
+		m_mesh->m_unk0x0c = ((cTBRenderer*) g_unk0x549dfc)->VTable0x44(0xb, 0x121, 1, 1);
+		m_mesh->m_unk0x10 = ((cTBRenderer*) g_unk0x549dfc)->VTable0x100(0, 0x600);
+
+		m_mesh->m_layers.m_mask = 0;
+		m_mesh->m_layers.m_count = 0;
+		m_mesh->m_layers.m_unk0x07 = 1;
+		{
+			sUnk0x08 layer;
+			layer.m_unk0x00 = 0;
+			layer.m_unk0x04.m_unk0x00 = (short) m_tex1;
+			layer.m_unk0x04.m_unk0x02 = 0;
+			layer.m_unk0x04.m_unk0x03 = 3;
+			m_mesh->m_layers.FUN_inline_Add(layer);
+		}
+		{
+			sUnk0x08 layer;
+			layer.m_unk0x00 = 9;
+			layer.m_unk0x04.m_unk0x00 = (short) m_tex2;
+			layer.m_unk0x04.m_unk0x02 = 1;
+			layer.m_unk0x04.m_unk0x03 = 0;
+			m_mesh->m_layers.FUN_inline_Add(layer);
+		}
+		*(unsigned char*) &m_mesh->m_unk0x06 |= 0x20;
+
+		FUN_0048f850(cGeneralMobile::FUN_inline_Unk0x50(), 0);
+
+		cIndexBufferView* ib = m_mesh->m_unk0x10;
+		if (ib->VTable0x04(0, 0x600, 1) == 1) {
+			short* idx = (short*) cMemManager::GetInstance()->FUN_004a40d0(0xc00, "Temp indices");
+			int n = 0;
+			int base = 0;
+			do {
+				int col = 0;
+				do {
+					short* p = &idx[n];
+					*p = (short) (col + base);
+					n++;
+					p++;
+					*p = (short) (col + base + 0x12);
+					n++;
+					p++;
+					*p = (short) (col + base + 1);
+					n++;
+					p++;
+					*p = (short) (col + base);
+					n++;
+					p++;
+					*p = (short) (col + base + 0x11);
+					n++;
+					p++;
+					*p = (short) (col + base + 0x12);
+					n++;
+					col++;
+				} while (col < 0x10);
+				base += 0x11;
+			} while (base < 0x110);
+			FUN_inline_Memcpy(ib->m_unk0x14, idx, 0xc00);
+			ib->m_unk0x14 = (short*) ((char*) ib->m_unk0x14 + 0xc00);
+			cMemManager::GetInstance()->Free(idx);
+			ib->VTable0x08(1, 1);
+		}
+		((cTBRenderer*) g_unk0x549dfc)->VTable0x48(m_mesh);
+
+		cUnk0x4af2f0* sm = FUN_004af2f0(1);
+		sName24 fireName("Fire");
+		sName24 dropName("Drop");
+		sName24 chargeName("Charge");
+		static sFileName fireFile("Game Data\\sounds\\weapons\\tbfire.vag");
+		static sFileName dropFile("Game Data\\sounds\\weapons\\tbdrop.vag");
+		static sFileName chargeFile("Game Data\\sounds\\weapons\\loops\\tbcharge.vag");
+		static sWeaponSoundDesc fireDesc(m_name, fireName, fireFile);
+		static sWeaponSoundDesc dropDesc(m_name, dropName, dropFile);
+		static sWeaponSoundDesc chargeDesc(m_name, chargeName, chargeFile);
+		sm->VTable0x34((sSoundDesc*) &fireDesc, this, 0);
+		sm->VTable0x34((sSoundDesc*) &dropDesc, this, 0);
+		sm->VTable0x34((sSoundDesc*) &chargeDesc, this, 0);
+		m_fire = sm->VTable0x44(this, &fireName);
+		m_fire->VTable0x18(1.0f, 1.0f);
+		m_fire->VTable0x1c(1.0f);
+		m_fire->VTable0x08(0x1c0);
+		m_fire->VTable0x38();
+		m_drop = sm->VTable0x44(this, &dropName);
+		m_drop->VTable0x18(1.0f, 1.0f);
+		m_drop->VTable0x1c(1.0f);
+		m_drop->VTable0x08(0x1c0);
+		m_drop->VTable0x38();
+		m_charge = sm->VTable0x44(this, &chargeName);
+		m_charge->VTable0x18(1.0f, 1.0f);
+		m_charge->VTable0x1c(1.0f);
+		m_charge->VTable0x08(0x5c0);
+		m_charge->VTable0x38();
+	}
+	if ((m_flags & 8) != 8) {
+		m_flags |= 8;
+		if (!(m_flags & 8)) {
+			m_flags |= 0x2000000;
+		}
+	}
+	if ((m_flags & 4) != 4) {
+		m_flags |= 4;
+	}
+	cWeapon::FUN_004a2f10();
+	m_flags &= 0xffe01fff;
+}
+
+// FUNCTION: LEGORACERS2 0x48efc0
+void cTBWeapon::FUN_004a2fe0()
+{
+	cWeapon::FUN_004a2fe0();
+	cUnk0x4af2f0* sm = FUN_004af2f0(1);
+	sm->VTable0x3c(m_fire);
+	sm->VTable0x3c(m_drop);
+	sm->VTable0x3c(m_charge);
+	g_renderer->FUN_004c1050(m_material);
+	g_renderer->FUN_004c0ee0(m_tex2, 1);
+	g_renderer->FUN_004c0ee0(m_tex1, 1);
+	sModelMesh* mesh = m_mesh;
+	if (mesh) {
+		delete mesh;
+		m_mesh = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x48f060
+void cTBWeapon::VTable0x58(int p_a)
+{
+	cWeapon::VTable0x58(p_a);
+	m_radius = 2.0f;
+	m_blastColor1 = 0x801010ff;
+	m_blastColor0 = 0x808080ff;
+	m_wavePhase = 0;
+	m_state = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x48f0d0
+void cTBWeapon::VTable0x5c()
+{
+	m_unk0x184 = 5;
+	if (m_flags & 8) {
+		m_flags &= ~8;
+		if (!(m_flags & 8)) {
+			m_flags |= 0x2000000;
+		}
+	}
+	int i = 0;
+	if (0 < g_unk0x53e3c0->m_count) {
+		int* p = &m_hit[0];
+		do {
+			*p = 0;
+			i++;
+			p++;
+		} while (i < g_unk0x53e3c0->m_count);
+	}
+	m_time = 0.0f;
+	m_state = 2;
+	m_phase = 2;
+	m_charge->VTable0x34();
+	sVec3* pos = ((cCarAICar*) ((cAIObject*) m_unk0x190)->m_unk0x1e8)->m_body.VTable0x14();
+	m_pos = *pos;
+	m_radiusSpeed = 1.2f;
+	m_fade = 0.0f;
+}
+
+// FUNCTION: LEGORACERS2 0x48f190
+void cTBWeapon::VTable0x60()
+{
+	if ((m_flags & 8) != 8) {
+		m_flags |= 8;
+		if (!(m_flags & 8)) {
+			m_flags |= 0x2000000;
+		}
+	}
+	cWeapon::VTable0x60();
+	m_state = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x48f1d0
+int cTBWeapon::VTable0x18(float p_time)
+{
+	int r = cWeapon::VTable0x18(p_time);
+	int hit = 0;
+	cWeaponOwner::sUnk0x44a4f0 inputs = *m_unk0x190->FUN_0044a4f0(0);
+
+	// The owner's input device, if it is a human player's and has force feedback.
+	cTBDevice* dev;
+	if (((cAIObject*) m_unk0x190)->m_unk0x68 == 1) {
+		cControllerRecord* rec = g_unk0x54a330->FUN_004b7f60(m_unk0x190, 0, 0, 1);
+		if (!rec) {
+			dev = 0;
+		} else {
+			cTBDevice* d = (cTBDevice*) rec->FUN_004b7dd0();
+			if (!d) {
+				dev = 0;
+			} else {
+				dev = d->VTable0x24() ? d : 0;
+			}
+		}
+	} else {
+		dev = 0;
+	}
+
+	if (m_phase == 2 && !(inputs.m_unk0x01 & 8)) {
+		if (m_time < g_unk0x52f2d0) {
+			m_phase = 0;
+		} else {
+			m_drop->VTable0x34();
+			m_phase = 1;
+		}
+	}
+	m_time = p_time + m_time;
+	m_angle.m_x = m_angleSpeed.m_x + m_angle.m_x;
+	m_angle.m_y = m_angleSpeed.m_y + m_angle.m_y;
+	m_angle.m_z = m_angleSpeed.m_z + m_angle.m_z;
+
+	switch (m_state) {
+	case 2: {
+		cCarAICar* car = (cCarAICar*) ((cAIObject*) m_unk0x190)->m_unk0x1e8;
+		cTBBody* body = (cTBBody*) (cMobileBody*) this;
+		if (m_phase != 1) {
+			sVec3 vel = car->m_unk0x118;
+			m_pos = *car->m_body.VTable0x14();
+			body->SetPos(&m_pos);
+			body->m_unk0xa8 = vel;
+			float f = body->FUN_inline_Unk0x120();
+			body->m_unk0xa8.m_x = f * body->m_unk0xa8.m_x;
+			body->m_unk0xa8.m_y = f * body->m_unk0xa8.m_y;
+			body->m_unk0xa8.m_z = f * body->m_unk0xa8.m_z;
+			body->FUN_004a64c0();
+			float v = (m_time * g_unk0x52f408) / g_unk0x533e64;
+			if (dev) {
+				if (v < 0.2f) {
+					dev->VTable0x28(0, 0.2f);
+				} else {
+					dev->VTable0x28(0, v);
+				}
+			}
+		} else {
+			if (dev) {
+				dev->VTable0x48();
+			}
+			body->SetPos(&m_pos);
+			body->m_unk0xa8.m_x = 0.0f;
+			body->m_unk0xa8.m_y = 0.0f;
+			body->m_unk0xa8.m_z = 0.0f;
+			float f = body->FUN_inline_Unk0x120();
+			body->m_unk0xa8.m_x = f * body->m_unk0xa8.m_x;
+			body->m_unk0xa8.m_y = f * body->m_unk0xa8.m_y;
+			body->m_unk0xa8.m_z = f * body->m_unk0xa8.m_z;
+			body->FUN_004a64c0();
+			hit = FUN_0048f710(m_state, FUN_inline_Round(m_fade * g_unk0x52f89c));
+		}
+		if (m_time < 2.0f) {
+			float f = m_time * g_unk0x52f49c + g_unk0x52f408;
+			m_charge->VTable0x18(f, f);
+		} else {
+			m_charge->VTable0x18(1.0f, 1.0f);
+		}
+		if (m_time < 4.0f) {
+			m_charge->VTable0x1c(m_time * 0.125f + g_unk0x52f408);
+			m_fire->VTable0x1c(m_time * 0.125f + g_unk0x52f408);
+		} else {
+			m_charge->VTable0x1c(1.0f);
+			m_fire->VTable0x1c(1.0f);
+		}
+		FUN_0048f850(m_radius, 1);
+		if (m_fade < g_unk0x52f2d0) {
+			m_fade = g_unk0x52f2d0 / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140) + m_fade;
+		}
+		if (g_unk0x52f2d0 < m_fade) {
+			m_fade = 1.0f;
+		}
+		m_radius = m_radius + 0.005f;
+		if (m_time >= g_unk0x533e64 || hit) {
+			if (dev) {
+				dev->VTable0x48();
+			}
+			m_state = 3;
+			m_time = g_unk0x533e64;
+		}
+		return r;
+	}
+	case 3:
+		((cTBEffects*) g_unk0x55449c->m_unk0x64)->FUN_00474010(&m_pos, 1.0f, 15.0f, 2.65f, 0, m_blastColor0, m_blastColor1, 0);
+		if (dev) {
+			dev->VTable0x34(1.0f);
+		}
+		m_fire->VTable0x34();
+		m_charge->VTable0x38();
+		if (m_phase == 2) {
+			((cAIObject*) m_unk0x190)->VTable0x80(6, 255.0f, 0);
+		}
+		m_unk0x184 = 4;
+		m_state = 4;
+		// fall through
+	case 4:
+		FUN_0048f850(m_radius, 2);
+		m_radius = m_radius + m_radiusSpeed;
+		m_radiusSpeed = m_radiusSpeed * g_unk0x533f40;
+		if (m_radius > 50.0f) {
+			VTable0x60();
+		}
+		m_fade = g_unk0x52f2d0 - m_radius * 0.02f;
+		FUN_0048f710(m_state, FUN_inline_Round(m_fade * g_unk0x52f89c));
+		return r;
+	}
+	return r;
+}
+
+// FUNCTION: LEGORACERS2 0x48f710
+int cTBWeapon::FUN_0048f710(int p_state, int p_value)
+{
+	int result = 0;
+	int n = g_unk0x53e3c0->m_count;
+	if (n < 1) {
+		return 0;
+	}
+	int i = 0;
+	do {
+		cAIObject* other = (cAIObject*) g_unk0x53e3c0->m_players[i];
+		if (other && other != (cAIObject*) m_unk0x190) {
+			sVec3 mine = m_pos;
+			sVec3* theirs = ((cCarAICar*) other->m_unk0x1e8)->m_body.VTable0x14();
+			float dx = mine.m_x - theirs->m_x;
+			float dy = mine.m_y - theirs->m_y;
+			float dz = mine.m_z - theirs->m_z;
+			if (sqrt(dx * dx + dy * dy + dz * dz) <= m_radius && m_hit[i] == 0) {
+				float amount = (float) p_value;
+				m_hit[i] = 1;
+				if (p_state < 3) {
+					other->VTable0x80(6, amount + amount, 0);
+				} else {
+					other->VTable0x80(6, amount, 0);
+				}
+				result = 1;
+			}
+		}
+		i++;
+		n--;
+	} while (n != 0);
+	return result;
+}
+
+// FUNCTION: LEGORACERS2 0x48f850
+void cTBWeapon::FUN_0048f850(float p_radius, int p_mode)
+{
+	cTBVertexBuffer* vb = (cTBVertexBuffer*) m_mesh->m_unk0x0c;
+	m_params = (float*) g_renderer->FUN_004c06d0(m_material);
+	float* params = m_params;
+	params[0] = m_color0[0] * m_fade;
+	params[1] = m_color0[1] * m_fade;
+	params[2] = m_color0[2] * m_fade;
+	params[3] = m_color0[3] * m_fade;
+	params = m_params + 4;
+	params[0] = m_color1[0] * m_fade;
+	params[1] = m_color1[1] * m_fade;
+	params[2] = m_color1[2] * m_fade;
+	params[3] = m_color1[3] * m_fade;
+
+	if (vb->VTable0x04(0, 0x121, 1, 0) != 1) {
+		return;
+	}
+	vb->VTable0x4c(0);
+	if (p_mode == 0) {
+		// A unit sphere of 17 x 17 vertices, with the normals and the texture coordinates.
+		float v = 0.0f;
+		int i = 0;
+		do {
+			float u = 0.0f;
+			float ring = (float) sin((float) i * g_unk0x576a48) * p_radius;
+			int j = 0;
+			do {
+				sVec3 pos;
+				pos.m_x = (float) sin((float) j * g_unk0x576f20) * ring;
+				pos.m_y = -((float) cos(g_unk0x576a48 * (float) i) * p_radius);
+				pos.m_z = -((float) cos((float) j * g_unk0x576f20) * ring);
+				vb->VTable0x78(&pos);
+				pos.FUN_004a4c80();
+				vb->VTable0x80(&pos);
+				sTBUV uv;
+				uv.m_u = u;
+				uv.m_v = v;
+				vb->VTable0x90(0, &uv);
+				vb->VTable0x50();
+				u = g_unk0x533e80 + u;
+				j++;
+			} while (j <= 0x10);
+			v = g_unk0x533e84 + v;
+			i++;
+		} while (i <= 0x10);
+		vb->VTable0x08(1);
+		return;
+	}
+
+	// Wobble: every vertex is moved along its normal by an amount from a table of 8 steps
+	// rotated by the wave phase.
+	float shrink = p_radius * g_u23_0x530b9c;
+	float step = shrink * g_unk0x533f44;
+	int phase = m_wavePhase;
+	int row = 0;
+	do {
+		int pos0;
+		int first;
+		phase &= 0xf;
+		if (row == 0x10) {
+			pos0 = m_wavePhase;
+			first = 1;
+		} else {
+			pos0 = phase;
+			first = 0;
+			if (row == 0) {
+				first = 1;
+			}
+		}
+		int col = 0;
+		do {
+			int k;
+			if (col == 0x10 || first) {
+				k = pos0;
+			} else {
+				k = phase;
+			}
+			if (k >= 8) {
+				k = 0x10 - k;
+			}
+			sVec3* normal = vb->VTable0x60();
+			sVec3 pos = *normal;
+			float scale;
+			if (p_mode == 2) {
+				scale = p_radius;
+			} else {
+				scale = (float) k * step + (p_radius - shrink);
+			}
+			pos.m_x = pos.m_x * scale;
+			pos.m_y = pos.m_y * scale;
+			pos.m_z = pos.m_z * scale;
+			vb->VTable0x78(&pos);
+			vb->VTable0x50();
+			phase++;
+			phase &= 0xf;
+			col++;
+		} while (col <= 0x10);
+		cRandomInt* rnd = &FUN_004b99b0()->m_int1;
+		rnd->m_seed = rnd->m_mul * rnd->m_seed + rnd->m_add;
+		phase += rnd->m_seed & 7;
+		row++;
+	} while (row <= 0x10);
+	m_wavePhase++;
+	if (m_wavePhase > 0x10) {
+		m_wavePhase = 0;
+	}
+	vb->VTable0x08(1);
+}
+
+// FUNCTION: LEGORACERS2 0x48fbf0
+void cTBWeapon::FUN_004aa790()
+{
+	if (g_unk0x679ef0->m_unk0x270.FUN_inline_IsVisible(&m_pos, m_radius)) {
+		int n = ((cRendererView*) g_unk0x549dfc)->FUN_004bdf00(&m_pos) - 10;
+		if (n < 0) {
+			n = 0;
+		}
+		((cRendererView*) g_unk0x549dfc)->m_drawer->VTable0x00(5, 0, this, n);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x48fc80
+void cTBWeapon::VTable0x34(int p_a)
+{
+	sMatrix33 rot;
+	rot.FUN_004a4f60(m_angle);
+	sVec3 pos;
+	if (m_phase == 1 || m_state > 2) {
+		pos = m_pos;
+	} else {
+		pos = ((cUnk0x48View*) ((cAIObject*) m_unk0x190)->m_unk0x1e8->m_unk0x48)->m_pos;
+	}
+	((cTBRenderer*) g_unk0x549dfc)->VTable0x30(&rot, &pos);
+	((cTBRenderer*) g_unk0x549dfc)->VTable0x4c(m_mesh);
+}
