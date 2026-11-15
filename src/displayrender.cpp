@@ -20,6 +20,12 @@ inline int FUN_inline_DisplayFloatToInt(float p_f)
 // parameter slot), the size is an immediate, dwords first and then the remaining bytes.
 #define COPY_MEMORY(p_dst, p_src, p_size, p_label)                                                	{                                                                                              		void* copySrc = (p_src);                                                                   		__asm mov edx, p_size __asm mov edi, p_dst __asm mov ecx, edx __asm mov esi, copySrc       		__asm shr ecx, 2 __asm jecxz p_label##_bytes __asm rep movsd __asm p_label##_bytes:        		__asm mov ecx, edx __asm and ecx, 3 __asm je p_label##_done __asm rep movsb                		__asm p_label##_done:                                                                      	}
 
+// As COPY_MEMORY, but the destination is also kept in a local.
+#define COPY_MEMORY2(p_dst, p_src, p_size, p_label)                                               	{                                                                                              		void* copySrc = (p_src);                                                                   		void* copyDst = (p_dst);                                                                   		__asm mov edx, p_size __asm mov edi, copyDst __asm mov ecx, edx __asm mov esi, copySrc     		__asm shr ecx, 2 __asm jecxz p_label##_bytes __asm rep movsd __asm p_label##_bytes:        		__asm mov ecx, edx __asm and ecx, 3 __asm je p_label##_done __asm rep movsb                		__asm p_label##_done:                                                                      	}
+
+// As COPY_MEMORY2 with a global as the source.
+#define COPY_GLOBAL(p_dst, p_src, p_size, p_label)                                                	{                                                                                              		void* copyDst = (p_dst);                                                                   		__asm mov edx, p_size __asm mov edi, copyDst __asm mov ecx, edx __asm mov esi, offset p_src 		__asm shr ecx, 2 __asm jecxz p_label##_bytes __asm rep movsd __asm p_label##_bytes:        		__asm mov ecx, edx __asm and ecx, 3 __asm je p_label##_done __asm rep movsb                		__asm p_label##_done:                                                                      	}
+
 // By-value float parameters of an inlined call stay on the FPU stack, which gives the original's
 // fld / fstp copies.
 inline void FUN_inline_SetFloat(float* p_dst, float p_value)
@@ -32,6 +38,15 @@ struct sMaterialView : public sUnk0x4c06d0 {
 	char m_unk0x4c[0x54 - 0x4c];
 	void (*m_unk0x54)(sMaterialView*, int);
 };
+
+// GLOBAL: LEGORACERS2 0x54ae10
+int g_unk0x54ae10[8] = {0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17}; // D3DTS_TEXTURE0 + stage
+
+// GLOBAL: LEGORACERS2 0x54ae30
+float g_unk0x54ae30[16] = {0.25f, 0, 0, 0, 0, 0.25f, 0, 0, 0, 0, 1.0f, 0, 0.5f, 0.5f, 0, 1.0f};
+
+// GLOBAL: LEGORACERS2 0x54ae70
+float g_unk0x54ae70[16] = {0.5f, 0, 0, 0, 0, 0.5f, 0, 0, 0, 0, 1.0f, 0, 0.5f, 0.5f, 0, 1.0f};
 
 // GLOBAL: LEGORACERS2 0x536bac
 const int g_unk0x536bac[6] = {4, 5, 6, 2, 3, 1};
@@ -575,6 +590,39 @@ int cDisplay::VTable0x024()
 		m_stageTextures[i] = (IDirect3DBaseTexture8*) 0x12345678;
 	}
 	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4dfb60
+void cDisplay::FUN_004dfb60(sTextureRef* p_ref, int p_stage)
+{
+	float local[16];
+	sMatrixSlot* slot = 0;
+	if (m_unk0xc70a0 == 1) {
+		slot = &m_unk0xc70a4[p_ref->m_type];
+		slot->m_valid = 1;
+	}
+	if (p_ref->m_type == 1 || p_ref->m_type == 9) {
+		if ((m_textures[p_ref->m_index].m_d3dFlags & 8) == 8) {
+			if (slot != 0) {
+				COPY_MEMORY2(local, m_matrices, 0x40, copy1)
+				FUN_004ddeb0(local, slot->m_m);
+				m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_unk0x54ae10[p_stage], (D3DMATRIX*) local);
+				return;
+			}
+			m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_unk0x54ae10[p_stage], (D3DMATRIX*) m_matrices);
+			return;
+		}
+		if (slot != 0) {
+			COPY_GLOBAL(local, g_unk0x54ae70, 0x40, copy2)
+			FUN_004ddeb0(local, slot->m_m);
+			m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_unk0x54ae10[p_stage], (D3DMATRIX*) local);
+			return;
+		}
+		m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_unk0x54ae10[p_stage], (D3DMATRIX*) g_unk0x54ae30);
+	}
+	else if (slot != 0) {
+		m_device->SetTransform((D3DTRANSFORMSTATETYPE) g_unk0x54ae10[p_stage], (D3DMATRIX*) slot->m_m);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4dfd10

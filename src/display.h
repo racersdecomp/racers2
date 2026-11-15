@@ -358,6 +358,7 @@ public:
 	void FUN_004d9160(cTexture* p_texture);
 	void FUN_004db9c0();
 	void FUN_004dcf30(sTextureRef* p_ref);
+	void FUN_004dfb60(sTextureRef* p_ref, int p_stage);
 	void FUN_004dd900(sDrawCall* p_call);
 	int FUN_004dd9f0(const float* p_in, float* p_out);
 	void FUN_004dd0b0(int p_index);
