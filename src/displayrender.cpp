@@ -17,15 +17,48 @@ inline int FUN_inline_DisplayFloatToInt(float p_f)
 	return i;
 }
 
+// Hand-written fill (same macro as in display.cpp): constant size, value replicated into bytes.
+#define FILL_MEMORY(p_dst, p_value, p_size, p_label)                                              \
+	{                                                                                              \
+		void* fillDst = (p_dst);                                                                   \
+		__asm mov edx, p_size __asm mov ecx, p_value __asm and ecx, 0xff __asm mov eax, ecx       \
+		__asm shl ecx, 8 __asm or eax, ecx __asm shl ecx, 8 __asm or eax, ecx __asm shl ecx, 8     \
+		__asm or eax, ecx __asm mov ecx, edx __asm mov edi, fillDst __asm shr ecx, 2              \
+		__asm jecxz p_label##_bytes __asm rep stosd __asm p_label##_bytes: __asm mov ecx, edx      \
+		__asm and ecx, 3 __asm je p_label##_done __asm rep stosb __asm p_label##_done:             \
+	}
+
 // Hand-written copy: the source pointer lives in a local (which the compiler puts in a dead
 // parameter slot), the size is an immediate, dwords first and then the remaining bytes.
-#define COPY_MEMORY(p_dst, p_src, p_size, p_label)                                                	{                                                                                              		void* copySrc = (p_src);                                                                   		__asm mov edx, p_size __asm mov edi, p_dst __asm mov ecx, edx __asm mov esi, copySrc       		__asm shr ecx, 2 __asm jecxz p_label##_bytes __asm rep movsd __asm p_label##_bytes:        		__asm mov ecx, edx __asm and ecx, 3 __asm je p_label##_done __asm rep movsb                		__asm p_label##_done:                                                                      	}
+#define COPY_MEMORY(p_dst, p_src, p_size, p_label)                                               \
+	{                                                                                              \
+		void* copySrc = (p_src);                                                                   \
+		__asm mov edx, p_size __asm mov edi, p_dst __asm mov ecx, edx __asm mov esi, copySrc       \
+		__asm shr ecx, 2 __asm jecxz p_label##_bytes __asm rep movsd __asm p_label##_bytes:        \
+		__asm mov ecx, edx __asm and ecx, 3 __asm je p_label##_done __asm rep movsb                \
+		__asm p_label##_done:                                                                      \
+	}
 
 // As COPY_MEMORY, but the destination is also kept in a local.
-#define COPY_MEMORY2(p_dst, p_src, p_size, p_label)                                               	{                                                                                              		void* copySrc = (p_src);                                                                   		void* copyDst = (p_dst);                                                                   		__asm mov edx, p_size __asm mov edi, copyDst __asm mov ecx, edx __asm mov esi, copySrc     		__asm shr ecx, 2 __asm jecxz p_label##_bytes __asm rep movsd __asm p_label##_bytes:        		__asm mov ecx, edx __asm and ecx, 3 __asm je p_label##_done __asm rep movsb                		__asm p_label##_done:                                                                      	}
+#define COPY_MEMORY2(p_dst, p_src, p_size, p_label)                                              \
+	{                                                                                              \
+		void* copySrc = (p_src);                                                                   \
+		void* copyDst = (p_dst);                                                                   \
+		__asm mov edx, p_size __asm mov edi, copyDst __asm mov ecx, edx __asm mov esi, copySrc     \
+		__asm shr ecx, 2 __asm jecxz p_label##_bytes __asm rep movsd __asm p_label##_bytes:        \
+		__asm mov ecx, edx __asm and ecx, 3 __asm je p_label##_done __asm rep movsb                \
+		__asm p_label##_done:                                                                      \
+	}
 
 // As COPY_MEMORY2 with a global as the source.
-#define COPY_GLOBAL(p_dst, p_src, p_size, p_label)                                                	{                                                                                              		void* copyDst = (p_dst);                                                                   		__asm mov edx, p_size __asm mov edi, copyDst __asm mov ecx, edx __asm mov esi, offset p_src 		__asm shr ecx, 2 __asm jecxz p_label##_bytes __asm rep movsd __asm p_label##_bytes:        		__asm mov ecx, edx __asm and ecx, 3 __asm je p_label##_done __asm rep movsb                		__asm p_label##_done:                                                                      	}
+#define COPY_GLOBAL(p_dst, p_src, p_size, p_label)                                                \
+	{                                                                                              \
+		void* copyDst = (p_dst);                                                                   \
+		__asm mov edx, p_size __asm mov edi, copyDst __asm mov ecx, edx __asm mov esi, offset p_src \
+		__asm shr ecx, 2 __asm jecxz p_label##_bytes __asm rep movsd __asm p_label##_bytes:        \
+		__asm mov ecx, edx __asm and ecx, 3 __asm je p_label##_done __asm rep movsb                \
+		__asm p_label##_done:                                                                      \
+	}
 
 // By-value float parameters of an inlined call stay on the FPU stack, which gives the original's
 // fld / fstp copies.
@@ -48,6 +81,9 @@ float g_unk0x54ae30[16] = {0.25f, 0, 0, 0, 0, 0.25f, 0, 0, 0, 0, 1.0f, 0, 0.5f, 
 
 // GLOBAL: LEGORACERS2 0x54ae70
 float g_unk0x54ae70[16] = {0.5f, 0, 0, 0, 0, 0.5f, 0, 0, 0, 0, 1.0f, 0, 0.5f, 0.5f, 0, 1.0f};
+
+// GLOBAL: LEGORACERS2 0x536bc4
+const float g_unk0x536bc4 = 400.0f;
 
 // GLOBAL: LEGORACERS2 0x536bac
 const int g_unk0x536bac[6] = {4, 5, 6, 2, 3, 1};
@@ -483,6 +519,41 @@ void cDisplay::VTable0x034()
 	__asm mov ecx, 0x10 __asm mov edi, dst __asm mov esi, src __asm rep movsd
 	m_device->SetTransform(D3DTS_WORLD, (D3DMATRIX*) m_matrices[1].m_m);
 	m_unk0x788 = 0;
+}
+
+inline float FUN_inline_Cot(float p_angle)
+{
+	return cos(p_angle) / sin(p_angle);
+}
+
+// FUNCTION: LEGORACERS2 0x4de2e0
+void cDisplay::VTable0x028(float p_scale, float p_fovX, float p_fovY, float p_near, float p_far, int p_perspective)
+{
+	float* projection = m_matrices[3].m_m;
+	FILL_MEMORY(projection, 0, 0x40, fill)
+	m_unk0x77c = p_near;
+	m_unk0x780 = p_far;
+	if (p_perspective != 0) {
+		m_matrices[3].m_m[11] = 1.0f;
+		p_far = p_far / (p_far - p_near);
+		projection[0] = FUN_inline_Cot(p_fovX * 0.5f);
+		m_matrices[3].m_m[5] = FUN_inline_Cot(p_fovY * 0.5f);
+		m_matrices[3].m_m[10] = p_far;
+		m_matrices[3].m_m[14] = -(p_near * p_far);
+	}
+	else {
+		float aspect = g_unk0x65307c->m_aspect;
+		m_matrices[3].m_m[5] = p_scale;
+		m_matrices[3].m_m[10] = 0.0001f;
+		m_matrices[3].m_m[15] = 1.0f;
+		projection[0] = aspect * p_scale;
+	}
+	SetRenderState(D3DRS_CULLMODE, m_unk0x80c ? 2 : 3);
+	m_unk0x784 = (float) (unsigned int) g_unk0x65307c->m_width * 0.0015625f * g_unk0x536bc4 * projection[0];
+	if (m_unk0x80c == 1) {
+		projection[0] = projection[0] * -1.0f;
+	}
+	m_device->SetTransform(D3DTS_PROJECTION, (D3DMATRIX*) projection);
 }
 
 // FUNCTION: LEGORACERS2 0x4dede0

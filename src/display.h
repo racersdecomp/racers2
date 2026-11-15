@@ -254,7 +254,7 @@ public:
 	virtual void VTable0x01c(int);                                      // 0x01c: 0x4ae5c0
 	virtual void VTable0x020(int);                                      // 0x020: 0x4dc9b0
 	virtual int VTable0x024();                                          // 0x024: 0x4dfb20
-	virtual void VTable0x028();                                         // 0x028: 0x4de2e0
+	virtual void VTable0x028(float, float, float, float, float, int);                                         // 0x028: 0x4de2e0
 	virtual void VTable0x02c(const float*, const float*);                                         // 0x02c: 0x4ddf30
 	virtual void VTable0x030(const sMatrix33*, const sVec3*);                                         // 0x030: 0x4de080
 	virtual void VTable0x034();                                         // 0x034: 0x4de110
