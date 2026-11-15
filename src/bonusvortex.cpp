@@ -339,18 +339,18 @@ void cObject::FUN_00439b50(int p_param)
 {
 	unsigned int set = (p_param == 0);
 	if (((m_flags >> 1) & 1) != set) {
-		m_flags = (set << 1) | (m_flags & ~2u);
+		m_flags = ((set & 1) << 1) | (m_flags & ~2u);
 	}
 
 	if (((m_flags >> 3) & 1) != set) {
-		m_flags = (set << 3) | (m_flags & ~8u);
-		if (set == 0) {
+		m_flags = ((set & 1) << 3) | (m_flags & ~8u);
+		if ((m_flags & 8) == 0) {
 			m_flags |= 0x2000000;
 		}
 	}
 
 	if (((m_flags >> 2) & 1) != set) {
-		m_flags = (set << 2) | (m_flags & ~4u);
+		m_flags = ((set & 1) << 2) | (m_flags & ~4u);
 	}
 }
 

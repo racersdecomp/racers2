@@ -353,7 +353,13 @@ float g_unk0x55e898 = g_unk0x52fa80 * 0.05f;
 // FUNCTION: LEGORACERS2 0x415570
 const wchar_t* __stdcall FUN_00415570(sCtlConfig* p_config, int p_index)
 {
-	return FUN_004155b0(p_config->m_mode, (p_config->m_mode == 3) ? &p_config->m_pairs2[p_index] : &p_config->m_pairs1[p_index]);
+	sCtlPair* pairs;
+	if (p_config->m_mode == 3) {
+		pairs = p_config->m_pairs2;
+	} else {
+		pairs = p_config->m_pairs1;
+	}
+	return FUN_004155b0(p_config->m_mode, pairs + p_index);
 }
 
 // FUNCTION: LEGORACERS2 0x4155b0

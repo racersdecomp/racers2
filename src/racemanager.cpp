@@ -765,24 +765,22 @@ void sUnk0x554474::FUN_0040e870(int p_a, int p_b, int p_c)
 // FUNCTION: LEGORACERS2 0x40e8e0
 void sUnk0x554474::FUN_0040e8e0(int p_a)
 {
-	int state = m_state;
+	int eight = m_state == 8;
 	FUN_0040e730(1);
-	if (g_unk0x53e3c0->m_unk0x08 != 6) {
+	if (g_unk0x53e3c0->m_unk0x08 == 6) {
+		if (eight && p_a != 0) {
+			g_unk0x554450 = 2;
+			g_unk0x554454 = 0;
+			return;
+		}
+		g_unk0x53e3c0->m_unk0x08 = 7;
 		g_unk0x554450 = 2;
 		g_unk0x554454 = 0;
+		g_unk0x554458 = g_unk0x53e3c0->m_unk0x0c;
 		return;
 	}
-
-	if (state == 8 && p_a != 0) {
-		g_unk0x554450 = 2;
-		g_unk0x554454 = 0;
-		return;
-	}
-
-	g_unk0x53e3c0->m_unk0x08 = 7;
 	g_unk0x554450 = 2;
 	g_unk0x554454 = 0;
-	g_unk0x554458 = g_unk0x53e3c0->m_unk0x0c;
 }
 
 // FUNCTION: LEGORACERS2 0x40e970
@@ -818,13 +816,14 @@ cCutscene* sUnk0x554474::FUN_0040e9c0(int p_won)
 int sUnk0x554474::FUN_0040ea20()
 {
 	sGameState* gs = g_unk0x53e3c0;
+	cSaveGame* save = g_unk0x554484;
 	if (gs->m_unk0x04 != 0) {
 		if (gs->m_unk0x0c == 0) {
-			return g_unk0x554484->m_unlocks.FUN_00410d70(0, gs->m_unk0x10) == 0;
+			return save->m_unlocks.FUN_00410d70(0, gs->m_unk0x10) == 0;
 		}
 
 		if (gs->m_unk0x10 == 5) {
-			if (g_unk0x554484->FUN_00411c80(gs->m_unk0x0c) != 0 && g_unk0x53e3c0->m_unk0x0c != 4) {
+			if (save->FUN_00411c80(gs->m_unk0x0c) != 0 && g_unk0x53e3c0->m_unk0x0c != 4) {
 				return 0;
 			}
 		}
