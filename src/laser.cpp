@@ -169,7 +169,8 @@ int cLaser::VTable0x18(float p_time)
 			v = m_count - 1;
 		}
 		int alpha = 255;
-		for (int n = m_count - 1; n != 0; n--) {
+		int n = m_count - 1;
+		while (n--) {
 			v--;
 			if (v < 0) {
 				v = m_count - 1;
@@ -264,7 +265,8 @@ void sLaserRing::FUN_004789b0(const sVec3* p_centre, const sVec3* p_axis, float 
 		e[-1] = p_radius * e[-1];
 		e[0] = p_radius * e[0];
 		p->m_x = p->m_x + p_centre->m_x;
-		e[-1] = (e[-1]) + (p_centre->m_y);
+		float ey = e[-1];
+		e[-1] = ey + p_centre->m_y;
 		e[0] = p_centre->m_z + e[0];
 	}
 }

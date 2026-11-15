@@ -24,27 +24,48 @@ public:
 		return 0.0f;
 	}
 	virtual float VTable0x0c(int p_axis) { return 0.0f; }        // 0x4aeff0
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x10() { return 0; }                       // 0x403910
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x14() { return 0; }                       // 0x403910
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x18(int p_time) {}                       // 0x403930
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x1c() { return 0; }                       // 0x403910
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x20() {}                                 // 0x4038d0
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x24() { return 0; }                       // 0x403910
 	// Force feedback slots; only the joystick implements them.
+	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	virtual void VTable0x28(int p_motor, float p_value) {}       // 0x4038e0
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x2c(float p_a) {}                        // 0x403930
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x30(float p_a) {}                        // 0x403930
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x34(float p_a) {}                        // 0x403930
+	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	virtual void VTable0x38(float p_a, float p_b) {}             // 0x4038e0
+	// FUNCTION: LEGORACERS2 0x4aefe0 FOLDED
 	virtual void VTable0x3c(float p_a, float p_b, float p_c) {}  // 0x4aefe0
+	// FUNCTION: LEGORACERS2 0x4aefe0 FOLDED
 	virtual void VTable0x40(float p_a, float p_b, float p_c) {}  // 0x4aefe0
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x44() {}                                 // 0x4038d0
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x48() {}
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x4c() {}
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x50() {}
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x54() {}
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x58() {}
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x5c() {}
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x60() {}
 
 	void FUN_004af1e0(); // read the product name

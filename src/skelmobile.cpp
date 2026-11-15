@@ -407,8 +407,7 @@ void cSkelMobile::FUN_00453210(int p_index)
 		else {
 			rate = 30.0f;
 		}
-		float& t = *(float*) &p_index;
-		t = (30.0f / rate) * time;
+		float t = (30.0f / rate) * time;
 		if (m_footsteps.m_wrapped != 0 && t < m_footsteps.m_lastFrame) {
 			m_footsteps.m_wrapped = 0;
 		}

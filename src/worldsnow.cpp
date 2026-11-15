@@ -307,13 +307,13 @@ int cSnow::VTable0x04()
 		m_prevPos.m_x = camPos2->m_x;
 		m_prevPos.m_y = camPos2->m_y;
 		m_prevPos.m_z = camPos2->m_z;
-		float speed = (float) sqrt(delta.FUN_00431ef0(delta));
+		float speed = (float) sqrt(delta.FUN_inline_LengthSqXyz());
 
 		cMobileBody* body3 = m_owner;
 		sMatrix33 m = *body3->GetMatrix();
 
 		if (speed <= 0.005f) {
-			if (0.0f <= m.m_m[0][2] * m_vel.m_x + m.m_m[1][2] * m_vel.m_y + m.m_m[2][2] * m_vel.m_z) {
+			if (0.0f <= (m.m_m[1][2] * m_vel.m_y + m.m_m[2][2] * m_vel.m_z) + m.m_m[0][2] * m_vel.m_x) {
 				goto slots;
 			}
 			if (FUN_inline_Rand() - 1.0f <= 0.95f) {
@@ -357,7 +357,7 @@ slots:
 			sVec2 move(0.0f, (float) s->m_cur * 0.000125f);
 			s->m_sprite->FUN_004b2f00(&move);
 			FUN_inline_SetSpriteSpin(s->m_sprite,
-									 (float) s->m_cur * 0.00390625f * s->m_spin + FUN_inline_GetSpriteSpin(s->m_sprite));
+									 (0.00390625f * (float) s->m_cur) * s->m_spin + FUN_inline_GetSpriteSpin(s->m_sprite));
 
 			s->m_life--;
 			if (s->m_life < 1) {
@@ -486,17 +486,13 @@ void cSnow::VTable0x10()
 void cSnow::FUN_0046e650(sVec3* p_out)
 {
 	if (m_mode == 1) {
-		p_out->m_x = 0.0f;
-		p_out->m_y = -0.1f;
-		p_out->m_z = 0.0f;
+		*p_out = sVec3C(0.0f, -0.1f, 0.0f);
 		return;
 	}
 	float z = (FUN_inline_Rand() - 1.0f - 0.5f) * 0.1f;
 	float y = (FUN_inline_Rand() - 1.0f - 0.5f) * 0.05f - 0.1f;
 	float x = (FUN_inline_Rand() - 1.0f - 0.5f) * 0.1f;
-	p_out->m_x = x;
-	p_out->m_y = y;
-	p_out->m_z = z;
+	*p_out = sVec3C(x, y, z);
 }
 
 // FUNCTION: LEGORACERS2 0x46e770

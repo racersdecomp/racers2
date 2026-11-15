@@ -832,10 +832,10 @@ void cBonusGame::FUN_004981d0(sVec2* p_out, sVec3* p_pos)
 	float x = (((p_pos->m_x - m_unk0x13c) * m_unk0x144) - 0.5f) + 0.5f;
 	x = x * 0.8f + 0.05f;
 	float b = x * m_unk0x138;
+	sVec2 off(a, b);
 	p_out->m_x = m_unk0x12c;
 	p_out->m_y = m_unk0x130;
-	p_out->m_x = a + p_out->m_x;
-	p_out->m_y = b + p_out->m_y;
+	*p_out += off;
 }
 
 // Returns 8 for every index below 5. The name is a guess.

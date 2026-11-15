@@ -476,9 +476,11 @@ void cAIObject::FUN_0044aec0()
 void cAIObject::FUN_0044afb0(float p_unused)
 {
 	if (m_unk0x1b4 != -1 && FUN_inline_AIGame()->m_unk0x04 != 0) {
-		cSaveGame* save = g_unk0x554484;
-		if (m_unk0x64 != 2 && save->m_medals.FUN_00410e70(1) == 0) {
-			return;
+		if (m_unk0x64 != 2) {
+			cSaveGame* save = g_unk0x554484;
+			if (save->m_medals.FUN_00410e70(1) == 0) {
+				return;
+			}
 		}
 		if (m_unk0x1a8 <= 0.0f) {
 			sAIVoiceRecord record;
@@ -1139,7 +1141,7 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 				}
 			}
 			sVec3 target = position;
-			float distance = ((float) sqrt(car->m_unk0x118.FUN_00431ef0(car->m_unk0x118)) * 2.2374146f) * 0.4f + 24.0f;
+			float distance = (((float) sqrt(car->m_unk0x118.FUN_00431ef0(car->m_unk0x118)) * 2.2374146f) * 0.4f) + 24.0f;
 			p_distance = distance;
 			if (FUN_inline_AIGame()->m_unk0x0c == 2 && 32.0f < p_distance) {
 				p_distance = 32.0f;

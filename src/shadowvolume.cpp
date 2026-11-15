@@ -796,16 +796,20 @@ void cUnk0x38::FUN_004c7700()
 // FUNCTION: LEGORACERS2 0x4c7740
 void cUnk0x38::FUN_004c7740(sVec3* p_out)
 {
-	p_out[0].m_x = *(float*) &m_unk0x1c - m_unk0x14;
-	p_out[0].m_y = 0;
-	p_out[0].m_z = m_unk0x18 + *(float*) &m_unk0x24;
-	p_out[1].m_x = m_unk0x14 + *(float*) &m_unk0x1c;
-	p_out[1].m_y = 0;
-	p_out[1].m_z = m_unk0x18 + *(float*) &m_unk0x24;
-	p_out[2].m_x = *(float*) &m_unk0x1c - m_unk0x14;
-	p_out[2].m_y = 0;
-	p_out[2].m_z = *(float*) &m_unk0x24 - m_unk0x18;
-	p_out[3].m_x = m_unk0x14 + *(float*) &m_unk0x1c;
-	p_out[3].m_y = 0;
-	p_out[3].m_z = *(float*) &m_unk0x24 - m_unk0x18;
+	sVec3* p = p_out;
+	p->m_x = *(float*) &m_unk0x1c - m_unk0x14;
+	p->m_y = 0;
+	p->m_z = m_unk0x18 + *(float*) &m_unk0x24;
+	p++;
+	p->m_x = m_unk0x14 + *(float*) &m_unk0x1c;
+	p->m_y = 0;
+	p->m_z = m_unk0x18 + *(float*) &m_unk0x24;
+	p++;
+	p->m_x = *(float*) &m_unk0x1c - m_unk0x14;
+	p->m_y = 0;
+	p->m_z = *(float*) &m_unk0x24 - m_unk0x18;
+	p++;
+	p->m_x = m_unk0x14 + *(float*) &m_unk0x1c;
+	p->m_y = 0;
+	p->m_z = *(float*) &m_unk0x24 - m_unk0x18;
 }

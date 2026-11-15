@@ -15,6 +15,11 @@ struct sOilColour {
 };
 
 struct sOilVertex {
+	// Written out (same code as the implicit one) so that the folded empty constructor has source lines when the
+	// linker keeps this copy (tools/icffold.py).
+	// FUNCTION: LEGORACERS2 0x409190 FOLDED
+	sOilVertex() {}
+
 	sVec3 m_pos;         // 0x00
 	sOilColour m_colour; // 0x0c
 	sVec2 m_uv[1];       // 0x10 (an array of one: built through the vector constructor iterator, 0x409190)

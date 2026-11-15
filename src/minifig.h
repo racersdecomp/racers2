@@ -144,16 +144,20 @@ struct sMiniFigImpulse {
 	struct {
 		unsigned short m_bit0 : 1;
 		unsigned short m_bit1 : 1;
+		unsigned short m_unk2 : 14; // cleared too (and ax, 3)
 	} m_flags;                     // 0x12
 };
 
-// 8-byte by-value argument of 0x4403f0: the colour bytes (built by 0x4403d0, the first three bytes
-// reversed) and the scale taken from the surface (+8).
+// 4-byte by-value argument of 0x4403f0: the colour bytes (built by 0x4403d0, the first three bytes
+// reversed). The callers build it in place in the argument slot (push the scale, reserve a dword,
+// mov ecx, esp, call 0x4403d0), so the scale is a separate float argument, not a member.
 struct sMiniFigColour {
-	sMiniFigColour(const unsigned char* p_bytes); // 0x4403d0 (legobrick.cpp); leaves m_scale alone
+	sMiniFigColour(const unsigned char* p_bytes); // 0x4403d0 (legobrick.cpp)
+	// match-only: a user copy constructor makes VC6 build the by-value argument in place (as the
+	// original does) instead of in a local that is then copied (0x44c630, 0x4402b0, 0x451640)
+	sMiniFigColour(const sMiniFigColour& p_other) { *(int*) m_bytes = *(const int*) p_other.m_bytes; }
 
 	unsigned char m_bytes[4];
-	float m_scale;
 };
 
 // Length of a vector (0x4403a0; same as sVec3 in 0x4af2b0, a separate copy).
@@ -165,7 +169,7 @@ public:
 // Effect trigger at the pointer 0x5430f8 (unit around 0x4403f0). Provisional.
 class cUnk0x5430f8 {
 public:
-	void FUN_004403f0(const sVec3* p_pos, float p_strength, sMiniFigColour p_colour); // 0x4403f0 (legobrick.cpp): a spark
+	void FUN_004403f0(const sVec3* p_pos, float p_strength, sMiniFigColour p_colour, float p_scale); // 0x4403f0 (legobrick.cpp): a spark
 };
 
 extern cUnk0x5430f8* g_unk0x5430f8;
@@ -214,6 +218,7 @@ public:
 
 	virtual int VTable0x20();                         // 0x4518d0 (and 0x451a80, the thunk for the body's slot)
 	virtual void VTable0x3c(const sName24* p_name, void* p_value); // 0x451960 (cObject slot 15)
+	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
 	virtual int VTable0x50() { return sizeof(*this); } // 0x445ee0
 
 	// Body slot 4 (0x451640): compiled with this = the body, like the original.

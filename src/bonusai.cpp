@@ -222,7 +222,7 @@ void cBonusAIObject::FUN_00455070(float p_time)
 		dot = -1.0f;
 	}
 	volatile float k90 = 90.0f; // keeps (pi * (1/180)) * 90 unfolded, like the original (folding gives pi * 0.5)
-	float steer = (float) (acos(dot) / (g_pi * 0.0055555557f * k90));
+	float steer = (float) (acos(dot) / ((g_pi * 0.0055555557f) * k90));
 
 	m = m_unk0x58->m_body.VTable0x18();
 	heading.m_x = m->m_m[0][0];
@@ -365,6 +365,7 @@ void cBonusAIObject::FUN_004557a0()
 	if (g_unk0x572f94 == 0 && m_unk0x2b0 <= 0.0f) {
 		m_unk0x284 = (cBonusAIBody*) ((sBonusAIPlayer*) g_unk0x53e3c0->m_players[0])->m_unk0x1e8->m_unk0x54;
 		sVec3* target = m_unk0x284->VTable0x14();
+		sVec3 d;
 		if (FUN_inline_DistSq(*m_unk0x58->m_body.VTable0x14(), target) <= m_unk0x70) {
 			sMatrix33* m = m_unk0x58->m_body.VTable0x18();
 			sVec3 fwd;
@@ -374,7 +375,7 @@ void cBonusAIObject::FUN_004557a0()
 			fwd.m_y = fy;
 			float fz = m->m_m[2][2];
 			fwd.m_z = fz;
-			sVec3 d = *m_unk0x284->VTable0x14();
+			d = *m_unk0x284->VTable0x14();
 			d -= *m_unk0x58->m_body.VTable0x14();
 			sVec3 up;
 			up.m_x = 0.0f;

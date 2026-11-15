@@ -2,6 +2,7 @@
 #include "maths.h"
 #include "model.h"
 #include "renderstate.h"
+#include "texture.h"
 
 #include "file.h"
 #include "image.h"
@@ -690,14 +691,13 @@ int cDisplay::VTable0x0e0(int p_id, sTextureSource* p_source, int, int)
 		return 0;
 	}
 	texture->FUN_004db920(p_source, m_totalPhys);
-	unsigned short bits;
+	unsigned int bits;
 	if (GetUnk0x7ec() < 5 && m_unk0x4d8 < 6) {
-		bits = p_source->m_unk0x0e >> 9;
+		bits = (p_source->m_unk0x0e >> 9) & 1;
 	}
 	else {
-		bits = p_source->m_unk0x0e >> 10;
+		bits = (p_source->m_unk0x0e >> 10) & 1;
 	}
-	bits &= 1;
 	if (m_unk0x4d8 == 1) {
 		if (GetUnk0x7ec() <= 1) {
 			bits = 0;
@@ -730,7 +730,7 @@ int cDisplay::VTable0x0ec(int p_id, sTextureSource* p_source, int, int p_mode)
 			return 0;
 		}
 		short width = texture->m_width;
-		if (texture->m_height < width) {
+		if (width > texture->m_height) {
 			texture->m_height = width;
 		}
 		if (width < texture->m_height) {
@@ -739,13 +739,12 @@ int cDisplay::VTable0x0ec(int p_id, sTextureSource* p_source, int, int p_mode)
 		texture->FUN_004db920(p_source, m_totalPhys);
 		unsigned int bits;
 		if (GetUnk0x7ec() < 5 && m_unk0x4d8 < 6) {
-			bits = p_source->m_unk0x0e >> 9;
+			bits = (p_source->m_unk0x0e >> 9) & 1;
 		}
 		else {
-			bits = p_source->m_unk0x0e >> 10;
+			bits = (p_source->m_unk0x0e >> 10) & 1;
 		}
-		bits &= 1;
-		if (m_unk0x4d8 == 1) {
+			if (m_unk0x4d8 == 1) {
 			if (GetUnk0x7ec() <= 1) {
 				bits = 0;
 			}
@@ -1914,4 +1913,16 @@ void cDisplay::VTable0x188(int p_value)
 		r = FUN_004da240(i, 0, entry->m_unk0x04);
 		m_unk0x824[i] = &m_entries[r];
 	}
+}
+
+// cTexture slots 1 and 3 are cTextureItem's load / release (the two classes are views of one object; the
+// original's vtable 0x5358e4 holds 0x4bfd70 and 0x4c0050 directly). Unannotated forwarders.
+int cTexture::VTable0x04()
+{
+	return ((cTextureItem*) this)->FUN_004bfd70();
+}
+
+void cTexture::VTable0x0c()
+{
+	((cTextureItem*) this)->FUN_004c0050();
 }

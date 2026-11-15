@@ -50,11 +50,17 @@ struct sBoulderDesc {
 // VTABLE: LEGORACERS2 0x532d98
 class cFxIdleA : public cFxClient {
 public:
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x00() {}
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x04() { return 0; }
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x08() {}
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void VTable0x0c(int p_a) {}
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x10() {}
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x14() {}
 };
 

@@ -84,7 +84,7 @@ public:
 	virtual void FUN_004a2f10();             // 0x496860
 	virtual int VTable0x18(float p_time);    // 0x496e70: state machine step
 	virtual void FUN_004a2fe0();             // 0x496e10
-	// FUNCTION: LEGORACERS2 0x4954a0
+	// FUNCTION: LEGORACERS2 0x4954a0 FOLDED
 	virtual int VTable0x50() { return 0x15c; } // (in the first derived unit)
 	virtual void VTable0x54(int p_flag);     // 0x496f00
 	virtual void VTable0x58();               // 0x497090
@@ -93,6 +93,7 @@ public:
 	virtual void VTable0x64();               // 0x498070
 	virtual void VTable0x68(cBonusPickup* p_pickup) = 0;
 	virtual void VTable0x6c();               // 0x4975b0
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x70(int) {}          // 0x403930
 	// FUNCTION: LEGORACERS2 0x4954b0
 	virtual float VTable0x74() { return g_unk0x5790cc; }

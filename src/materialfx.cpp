@@ -382,7 +382,7 @@ int FUN_0045ec40(sUnk0x4c06d0* p_material, int p_mode)
 			for (i = 0; i < g_unk0x570c2c; i++) {
 				cMobileBody* body = g_unk0x570b18[i].m_body;
 				sVec3 v = body->m_unk0xc0;
-				float len2 = v.m_z * v.m_z + v.m_y * v.m_y + v.m_x * v.m_x;
+				float len2 = (v.m_x * v.m_x) + ((v.m_y * v.m_y) + (v.m_z * v.m_z));
 				float speed;
 				if (len2 <= 0.001f) {
 					speed = 0.0f;
@@ -485,9 +485,9 @@ int FUN_0045ee90(sUnk0x4c06d0* p_material, int p_mode)
 			g_unk0x570c34 = twoPi / (float) (int) (g_unk0x579140 * 8) + g_unk0x570c34;
 			g_unk0x570c38 = twoPi / (float) (int) (g_unk0x579140 * 10) + g_unk0x570c38;
 			g_unk0x570c3c = twoPi / (float) (int) (g_unk0x579140 * 14) + g_unk0x570c3c;
-			g_unk0x543640 = ((float) sin(g_unk0x570c34 * 0.5f) * 0.5f + 0.5f) * 0.8f + 0.1f;
-			g_unk0x570c40 = (float) sin(g_unk0x570c38) * 0.5f * (1.0f - g_unk0x543640);
-			g_unk0x570c44 = (float) sin(g_unk0x570c3c) * 0.5f * (1.0f - g_unk0x543640);
+			g_unk0x543640 = (((0.5f * (float) sin(g_unk0x570c34 * 0.5f)) + 0.5f) * 0.8f) + 0.1f;
+			g_unk0x570c40 = (0.5f * (float) sin(g_unk0x570c38)) * (1.0f - g_unk0x543640);
+			g_unk0x570c44 = (0.5f * (float) sin(g_unk0x570c3c)) * (1.0f - g_unk0x543640);
 			p_material->m_unk0x44 = (float) sin(g_unk0x570c34) * 0.2f + 0.4f;
 			return 1;
 		}

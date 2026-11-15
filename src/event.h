@@ -38,8 +38,11 @@ public:
 	cEvent(int p_type, sEventDesc* p_desc) : m_type(p_type), m_time(p_desc->m_time), m_list(p_desc->m_list) {}
 
 	virtual void VTable0x00() = 0; // run
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x04() {}
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x0c(float p_scale) {}
 
 	int m_type;        // 0x04

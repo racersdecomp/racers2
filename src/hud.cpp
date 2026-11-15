@@ -572,7 +572,7 @@ void cHud::FUN_0042f620()
 			float placeScale = m_manager->m_positions.FUN_0042dd40(0x20)->m_x;
 			cOverlayText* last = m_texts[6];
 			float gap = font->m_unk0x28 * font->m_unk0x14 * placeScale;
-			sVec2 pos(last->m_width + last->m_desc.m_x + gap + gap, last->m_desc.m_y);
+			sVec2 pos((gap + gap) + (last->m_width + last->m_desc.m_x), last->m_desc.m_y);
 			m_texts[10]->FUN_004b3e40(font);
 			m_texts[10]->FUN_004b3e10(4);
 			m_texts[10]->FUN_004b3d40(&pos, -1);
@@ -1532,7 +1532,7 @@ void cHud::FUN_004310a0(float p_time)
 			flight.m_x = destination.m_x - arrowPos.m_x;
 			flight.m_y = destination.m_y - arrowPos.m_y;
 			flight.m_z = destination.m_z - arrowPos.m_z;
-			float length = (float) sqrt(flight.m_x * flight.m_x + flight.m_y * flight.m_y + flight.m_z * flight.m_z);
+			float length = (float) sqrt(((flight.m_x * flight.m_x) + (flight.m_z * flight.m_z)) + (flight.m_y * flight.m_y));
 			if (length <= 0.001f) {
 				flight.m_x = 0.0f;
 				flight.m_y = 0.0f;

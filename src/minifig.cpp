@@ -1341,6 +1341,7 @@ void cMiniFigPart::VTable0x10(int p_contact_arg)
 		params.m_unk0x10 = 0;
 		params.m_flags.m_bit0 = 0;
 		params.m_flags.m_bit1 = 1;
+		params.m_flags.m_unk2 = 0;
 		cMobileBody* mine = contact->m_unk0x28;
 		cMobileBody* other = contact->m_unk0x2c;
 		if (other == (cMobileBody*) cObject::m_unk0x54) {
@@ -1354,9 +1355,7 @@ void cMiniFigPart::VTable0x10(int p_contact_arg)
 		point.m_y = point.m_y + pos->m_y;
 		point.m_z = point.m_z + pos->m_z;
 		((cMobileBodySurfaceView*) other)->VTable0x0c((int) &params, (int) &point, 0x3f800000);
-		sMiniFigColour colour(params.m_colour);
-		colour.m_scale = *(float*) &params.m_unk0x08;
-		g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0(), colour);
+		g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0(), sMiniFigColour(params.m_colour), *(float*) &params.m_unk0x08);
 		if (m_unk0x39c) {
 			if (other->VTable0x00(0)
 				&& contact->m_unk0x30.m_z * contact->m_unk0x0c.m_z + contact->m_unk0x30.m_y * contact->m_unk0x0c.m_y

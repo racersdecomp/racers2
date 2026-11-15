@@ -1029,7 +1029,7 @@ int cDisplay::Init()
 	layer.m_unk0x04.m_unk0x02 = 0;
 	layer.m_unk0x04.m_unk0x03 = 0;
 	mesh.m_layers.FUN_inline_Add(layer);
-	VTable0x080(&mesh);
+	FUN_004e24f0((sMaterialDesc*) &mesh);
 
 	if (m_unk0xc7ed4 == 1) {
 		CreateVertexBuffers();

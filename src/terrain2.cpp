@@ -550,7 +550,7 @@ void cTerrain2::FUN_004c9370(unsigned char** p_out)
 						do {
 							unsigned int index = image->m_data[m_width * y + x];
 							unsigned char* colour = image->m_palette + index * 4;
-							float value = (float) (colour[2] + colour[1] + colour[0]) * (1.0f / 3.0f) * (1.0f / 255.0f);
+							float value = ((float) (colour[2] + colour[1] + colour[0]) * (1.0f / 3.0f)) * (1.0f / 255.0f);
 							*w = value;
 							if (k > 0) {
 								float* earlier = weights;
@@ -1311,31 +1311,28 @@ void FUN_004cace0(sTerrainPoint* p_out, sTerrainPoint** p_points, int* p_weights
 	int n2 = 0;
 	int n3 = 0;
 
-	if (p_count > 0) {
-		sTerrainPoint** pp = p_points;
-		do {
-			int weight = *(int*) ((char*) p_weights - (char*) p_points + (char*) pp);
-			sTerrainPoint* pt = *pp;
-			total += weight;
-			sumHeight += pt->m_height * weight;
-			pp++;
-			sum2 += pt->m_unk0x02 * weight;
-			sum3 += pt->m_unk0x03 * weight;
-			sum4 += pt->m_unk0x04 * weight;
-			unsigned int nib = pt->m_nibbles;
-			n0 += (nib & 0xf) * weight;
-			n1 += (nib >> 4 & 0xf) * weight;
-			n2 += (nib >> 8 & 0xf) * weight;
-			n3 += (nib >> 12) * weight;
-			p_count--;
-		} while (p_count != 0);
+	for (int i = 0; i < p_count; i++) {
+		int weight = p_weights[i];
+		sTerrainPoint* pt = p_points[i];
+		total += weight;
+		sumHeight += pt->m_height * weight;
+		sum2 += pt->m_unk0x02 * weight;
+		sum3 += pt->m_unk0x03 * weight;
+		sum4 += pt->m_unk0x04 * weight;
+		n0 += pt->m_bits.m_n0 * weight;
+		n1 += pt->m_bits.m_n1 * weight;
+		n2 += pt->m_bits.m_n2 * weight;
+		n3 += pt->m_bits.m_n3 * weight;
 	}
 
 	p_out->m_height = (unsigned short) (sumHeight / total);
 	p_out->m_unk0x02 = (char) (sum2 / total);
 	p_out->m_unk0x03 = (char) (sum3 / total);
 	p_out->m_unk0x04 = (char) (sum4 / total);
-	p_out->m_nibbles = (unsigned short) (((n3 / total << 4 | n2 / total & 0xf) << 4 | n1 / total & 0xf) << 4) | (unsigned short) (n0 / total) & 0xf;
+	p_out->m_bits.m_n0 = n0 / total;
+	p_out->m_bits.m_n1 = n1 / total;
+	p_out->m_bits.m_n2 = n2 / total;
+	p_out->m_bits.m_n3 = n3 / total;
 	p_out->m_flags = (p_points[p_centre]->m_flags ^ p_out->m_flags) & 0x7f ^ p_points[p_centre]->m_flags;
 }
 
@@ -1992,7 +1989,7 @@ void cTerrain2::FUN_004cbd10()
 							unsigned char pixel[4];
 							unsigned char* rgba = image.FUN_004f5cc0(pixel, (x - 1) / xScale, (y - 1) / yScale);
 							flags = point->m_flags;
-							if ((float) (rgba[2] + rgba[1] + rgba[0]) * g_terrain2Inv765 * ((float) rgba[3] * (1.0f / 255.0f)) < 0.5f) {
+							if (((float) (rgba[2] + rgba[1] + rgba[0]) * g_terrain2Inv765) * ((float) rgba[3] * (1.0f / 255.0f)) < 0.5f) {
 								flags = flags & 0x7e;
 							}
 							else {

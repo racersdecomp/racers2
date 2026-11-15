@@ -135,7 +135,7 @@ void cGoldenBrick::FUN_004a2f10()
 			axis.m_x = 0.0f;
 			axis.m_y = -1.0f;
 			axis.m_z = 0.0f;
-			FUN_0043c1a0(&m_step, &axis, (c_unk0x530ec4 * g_pi + c_unk0x530ec4 * g_pi) * (1.0f / 60.0f) * g_unk0x5790d0);
+			FUN_0043c1a0(&m_step, &axis, (((c_unk0x530ec4 * g_pi) + (c_unk0x530ec4 * g_pi)) * (1.0f / 60.0f)) * g_unk0x5790d0);
 
 			axis.m_x = 1.0f;
 			axis.m_y = 0.0f;
@@ -387,7 +387,8 @@ void cGoldenBrick::FUN_0043c060(const sVec3* p_pos, const sQuat* p_rot, cModel* 
 	m_unk0x48->m_unk0x08 = p_model;
 
 	if (FUN_004aa540() == 1) {
-		m_unk0x48->m_unk0xbc = g_renderer->FUN_inline_Size(m_unk0x48->m_dist, p_model->m_radius);
+		float dist = m_unk0x48->m_dist;
+		m_unk0x48->m_unk0xbc = g_renderer->FUN_inline_Size(dist, p_model->m_radius);
 		m_unk0x48->m_unk0xd4 = -1;
 		p_model->FUN_004a7510(m_unk0x48);
 	}

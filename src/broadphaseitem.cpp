@@ -69,12 +69,18 @@ void sCollisionEntry::FUN_004fb690()
 	}
 }
 
+// match-only: an inline accessor makes the radius the first operand of the subtractions
+static inline float FUN_inline_BodyRadius(cUnk0x4d7eb0* p_body)
+{
+	return p_body->m_model->m_bounds.m_radius;
+}
+
 // FUNCTION: LEGORACERS2 0x4fb6e0
 void sCollisionEntry::FUN_004fb6e0()
 {
 	cUnk0x4d7eb0* o = m_body;
-	m_minX = o->m_placement.m_pos.m_x - o->m_model->m_bounds.m_radius;
-	m_minZ = o->m_placement.m_pos.m_z - o->m_model->m_bounds.m_radius;
+	m_minX = o->m_placement.m_pos.m_x - FUN_inline_BodyRadius(o);
+	m_minZ = o->m_placement.m_pos.m_z - FUN_inline_BodyRadius(o);
 	m_maxX = o->m_model->m_bounds.m_radius + o->m_placement.m_pos.m_x;
 	m_maxZ = o->m_model->m_bounds.m_radius + o->m_placement.m_pos.m_z;
 }

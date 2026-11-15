@@ -454,7 +454,7 @@ int cTornado::VTable0x24()
 			d.m_x = kp->m_x - m_unk0x198.m_x;
 			d.m_y = kp->m_y - m_unk0x198.m_y;
 			d.m_z = kp->m_z - m_unk0x198.m_z;
-			float dist2 = d.m_x * d.m_x + d.m_y * d.m_y + d.m_z * d.m_z;
+			float dist2 = ((d.m_x * d.m_x) + (d.m_y * d.m_y)) + (d.m_z * d.m_z);
 			if (dist2 <= range2) {
 				float& stun = TorField<float>(racer, 0x110);
 				stun = stun + 0.05f;
@@ -524,8 +524,8 @@ int cTornado::VTable0x24()
 					float inv = 1.0f / len;
 					v.m_y = 0.0f;
 					float k = 1.0f / g_unk0x5790d4;
-					float ax = v.m_x * inv * k;
-					float az = inv * v.m_z * k;
+					float ax = (v.m_x * inv) * k;
+					float az = (inv * v.m_z) * k;
 					float fx = ax * t * -10.0f;
 					float fz = t * az * -10.0f;
 					float bz = az * f;

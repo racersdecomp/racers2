@@ -375,8 +375,39 @@ def disc_state():
     return _disc[0]
 
 
+_OURS = {}
+
+
+def _ours():
+    """Standalone build (tools/sb.py): our exe, its symbols and data map (built once per process)."""
+    if not _OURS:
+        import sb
+        if not (sb.SBDIR / "lr2tap.dll").exists() or not (sb.SBDIR / "lr2launch.exe").exists():
+            sb.cmd_build(None)
+        _OURS.update(sb=sb, syms=sb.OursSyms(), data=sb.DataMap())
+        (sb.SBDIR / "lr2tap.syms").write_text(sb.tap_syms(_OURS["syms"]))
+    return _OURS
+
+
+def _ours_trace(spec):
+    """Trace spec lines `name expr count` with original addresses -> our exe's addresses."""
+    dm = _ours()["data"]
+    out = []
+    for line in spec.splitlines():
+        p = line.split()
+        if len(p) >= 2:
+            p[1] = dm.translate_expr(p[1])
+        out.append(" ".join(p))
+    return "\n".join(out) + "\n"
+
+
 def _launch1(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=True, args_game=None, keys=None,
-           close=None, shots=None):
+           close=None, shots=None, exe="orig"):
+    """exe="ours": run OUR standalone exe (build/LEGORacers2.exe; cwd = the install dir) with lr2tap.dll (taps only,
+    tools/sb.py) instead of the original with lr2hook.dll; the list text is ignored, probe / trace addresses are
+    translated to ours through the GLOBAL annotations (sb.DataMap)."""
+    if exe == "ours":
+        return _launch_ours(timeout, tag, shot, use_cache, args_game, keys, close, shots)
     """One launch with the given list text -> result dict. Cached by (table, list, timeout, args, env).
     Thread-safe: every launch has its own directory under build-hook/rt/runs/, the launcher waits for a
     free machine-wide game slot (RT_SLOTS). close=S: at the timeout close the game normally (WM_CLOSE) and
@@ -487,6 +518,99 @@ def _launch1(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=
 
 
 
+def _launch_ours(timeout, tag, shot, use_cache, args_game, keys, close, shots):
+    o = _ours()
+    sb = o["sb"]
+    RTDIR.mkdir(parents=True, exist_ok=True)
+    args_game = list(GAME_ARGS if args_game is None else args_game)
+    env_key = " ".join(f"{k}={v}" for k, v in sorted(os.environ.items()) if k.startswith(("LR2HOOK_", "LR2LAUNCH_")))
+    ident = f"ours|{sb.EXE.stat().st_mtime}|{(sb.SBDIR / 'lr2tap.dll').stat().st_mtime}|{timeout}|{' '.join(args_game)}|{env_key}|{keys}|{close}|{json.dumps(shots, sort_keys=True)}|{PROBE}|{EXPECT}|{TRACE}|{TRACE_EVERY}"
+    key = "ours-" + hashlib.sha1(ident.encode()).hexdigest()[:16]
+    if use_cache and not shot and not SHOTS:
+        r = cache_get(key)
+        if r and all(Path(f).exists() for f in r.get("shots", []) + r.get("traces", [])):
+            return r
+    with _seq_lock:
+        _seq[0] += 1
+        n = _seq[0]
+    rd = RUNS / f"{datetime.datetime.now():%H%M%S}-{tag}-ours-{os.getpid()}-{n}"
+    rd.mkdir(parents=True, exist_ok=True)
+    log, res = rd / "lr2tap.log", rd / "result.txt"
+    env = dict(os.environ, LR2HOOK_LOG=str(log), LR2TAP_SYMS=str(sb.SBDIR / "lr2tap.syms"))
+    if keys is not None:
+        env["LR2HOOK_KEYS"] = keys
+    if shots:
+        import rtvisual
+        env.update(rtvisual.shot_env(shots, rd))
+    elif SHOTS:
+        env["LR2HOOK_SHOTS"] = SHOTS
+        env["LR2HOOK_SHOTDIR"] = str(rd)
+    if TRACE:
+        (rd / "trace.spec").write_text(_ours_trace(TRACE))
+        env.update(LR2HOOK_TRACE=str(rd / "trace.spec"), LR2HOOK_TRACEOUT=str(rd / "trace.txt"),
+                   LR2HOOK_TRACE_EVERY=str(TRACE_EVERY))
+    cmd = [str(sb.SBDIR / "lr2launch.exe"), "--timeout", str(timeout), "--result", str(res), "--lockwait",
+           str(SLOT_WAIT), "--slots", str(SLOTS), "--cwd", str(sb.INSTALL), "--dll", str(sb.SBDIR / "lr2tap.dll")]
+    probe_map = {}
+    if PROBE:
+        tp = o["data"].translate_expr(PROBE)
+        probe_map = dict(zip(tp.split(";"), PROBE.split(";")))
+        cmd += ["--probe", tp]
+    if shot:
+        cmd += ["--shot", str(rd / "shot.bmp")]
+    if close is not None:
+        cmd += ["--close", str(close)]
+    cmd.append(str(sb.EXE))
+    cmd += args_game
+    try:
+        with _cpu_hold():
+            p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=timeout + SLOT_WAIT + 150)
+    except subprocess.TimeoutExpired:
+        die("launcher did not return in time (killed; its job object kills the game)")
+    (rd / "launcher.txt").write_text(p.stdout)
+    if p.returncode == 3:
+        die(f"all {SLOTS} game slots stayed busy for {SLOT_WAIT} s (other agents' launches); try again later")
+    if p.returncode != 0:
+        die(f"launcher failed (rc {p.returncode}): {p.stdout.strip()[-400:]}")
+    r = parse_result(res)
+    if not r["exc"]:
+        r["exc"] = sb.exc_from_log(log, r["outcome"] == "CRASH")
+        r["exceptions"] = len(r["exc"])
+    if "probe" in r:  # report under the original expressions (EXPECT is written with original addresses)
+        r["probe"] = {probe_map.get(k, k): v for k, v in r["probe"].items()}
+    r["exe"] = "ours"
+    r["expect"] = list(EXPECT)
+    r["verdict"] = verdict(r)
+    r["key"] = key
+    r["list"] = "# standalone exe\n"
+    r["paths"] = {"result": str(res), "log": str(log)}
+    if shots:
+        import rtvisual
+        r["shots"] = rtvisual.collect_shots(rd)
+        r["traces"] = sorted(str(f) for f in rd.glob("trace-*.txt"))
+    found = r.get("shots", [])
+    for b in sorted(rd.glob("shot-*.bmp")):
+        png = b.with_suffix(".png")
+        try:
+            bmp_to_png(b, png, scale=1)
+        except (OSError, struct.error, ValueError):
+            found.append(str(b))
+        else:
+            b.unlink()
+            found.append(str(png))
+    if found:
+        r["paths"]["shots"] = found
+    if TRACE and (rd / "trace.txt").exists():
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        tr = CACHE_DIR / f"{key}.trace.txt"
+        shutil.copyfile(rd / "trace.txt", tr)
+        r["trace"] = str(tr)
+    if r["verdict"] in ("pass", "fail"):
+        cache_put(key, r)
+    prune_runs()
+    return r
+
+
 def device_failed(r):
     """The game's D3D device could not be created (D3DERR_NOTAVAILABLE etc. when many instances start at once,
     seen at 8 parallel launches): the game quits at once. A machine problem, not a result (rt4)."""
@@ -518,6 +642,9 @@ def describe(syms, r, top=8, out=None):
     """Compact human/machine-readable summary lines."""
     L = []
     base = r.get("dllbase", 0x10000000)
+    if r.get("exe") == "ours":  # standalone build: addresses are our exe's
+        syms = _ours()["syms"]
+        L.append("exe: OURS (standalone build, lr2tap.dll)")
     ok, msg = disc_state()
     if not ok:
         L.append(msg)
@@ -543,7 +670,7 @@ def describe(syms, r, top=8, out=None):
         L.append(f"screenshots {len(sh)}: {sh[0]}" + (f" ... {Path(sh[-1]).name}" if len(sh) > 1 else ""))
     if r.get("samples"):
         def fn_of(a):
-            if not (0x401000 <= a < 0x530000 or base <= a < base + 0x2000000):
+            if not (0x401000 <= a < 0x548000 or base <= a < base + 0x2000000):
                 return "system dll"
             o = syms.owner(a, base)
             return o.rsplit(" +", 1)[0]
@@ -555,7 +682,7 @@ def describe(syms, r, top=8, out=None):
         L.append(f"main thread, last 5 s ({len(late)} samples): " + "; ".join(
             f"{n * 100 // len(late)}% {f}" for f, n in sorted(cnt.items(), key=lambda kv: -kv[1])[:3]))
         if r["laststack"] and fatal == []:
-            chain = [a for a in r["laststack"][1:] if (0x401000 <= a < 0x530000 or base <= a < base + 0x2000000)
+            chain = [a for a in r["laststack"][1:] if (0x401000 <= a < 0x548000 or base <= a < base + 0x2000000)
                      and syms.is_return(a, base)]
             L.append("  now in " + fn_of(r["laststack"][0]) + "; called from: " + " <- ".join(
                 fn_of(a).split(" (")[0] for a in chain[:8]))
@@ -614,7 +741,8 @@ def cmd_run(a):
                  "trace_at": [float(x) for x in a.trace_at.split(",")] if a.trace_at else [],
                  "trace_frames": [int(x) for x in a.trace_frames.split(",")] if a.trace_frames else [],
                  "trace_n": a.trace_n}
-    r = launch(syms, text, a.timeout, tag="run", shot=a.shot, nodll=a.nodll, use_cache=not a.fresh, shots=shots)
+    r = launch(syms, text, a.timeout, tag="run", shot=a.shot, nodll=a.nodll, use_cache=not a.fresh, shots=shots,
+               exe=a.exe)
     L = describe(syms, r, out=RTDIR / "run.summary.txt")
     print("\n".join(L[:30]))
     for f in r.get("shots", []) + r.get("traces", []):
@@ -972,7 +1100,7 @@ def cmd_scenario(a):
     syms = Syms()
     text = list_text("allow" if not a.zero else "deny", (), (), not a.zero)
     t0 = datetime.datetime.now()
-    r = launch(syms, text, a.timeout or timeout, tag=f"sc-{a.name}", use_cache=not a.fresh, close=CLOSE_WAIT)
+    r = launch(syms, text, a.timeout or timeout, tag=f"sc-{a.name}", use_cache=not a.fresh, close=CLOSE_WAIT, exe=a.exe)
     wall = (datetime.datetime.now() - t0).total_seconds()
     units = syms.units()
     per = {}
@@ -988,7 +1116,7 @@ def cmd_scenario(a):
     out = RTDIR / f"scenario-{a.name}.units.txt"
     out.write_text("".join(f"{u} {n}/{len(units.get(u, []))}\n" for u, n in sorted(per.items(), key=lambda kv: -kv[1])))
     print(f"per-unit coverage: {out}")
-    if not a.zero and not r.get("cached"):
+    if not a.zero and not r.get("cached") and a.exe != "ours":
         secs = r.get("elapsed_ms", 0) / 1000
         if r["verdict"] == "pass":
             outcome = {"CLEAN": "clean exit", "EXIT-CRASH": "crash on exit", "HANG": "hang on exit"}.get(exit_state, "ok")
@@ -1093,6 +1221,10 @@ def cmd_status(a):
     return 0
 
 
+EXE_HELP = ("ours: the test run is OUR standalone exe (build/LEGORacers2.exe, tools/sb.py) instead of the original "
+            "with hooks; references stay the zero-hook original")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1123,6 +1255,7 @@ def main():
     p.add_argument("--nodll", action="store_true")
     p.add_argument("--fresh", action="store_true", help="ignore the result cache")
     p.add_argument("--units", action="store_true", help="per-unit hit summary (build-hook/rt/run.units.txt)")
+    p.add_argument("--exe", default="orig", choices=["orig", "ours"], help=EXE_HELP)
     p.add_argument("--shots", default=None, help='back-buffer screenshots at these times (s), e.g. 20,30,45 (+ at the timeout), or "every:N"')
     p.add_argument("--shot-every", type=float, default=0, help="screenshot every N s")
     p.add_argument("--burst", default=None, help="frames per screenshot time point: n:ms (default 1)")
@@ -1179,6 +1312,7 @@ def main():
     p.add_argument("--shots", default=None, help='back-buffer screenshots: "5,12.5,30" (seconds) or "every:N"')
     p.add_argument("--keys", default=None, help="extra scripted keys appended to the scenario's own")
     p.add_argument("--fresh", action="store_true")
+    p.add_argument("--exe", default="orig", choices=["orig", "ours"], help=EXE_HELP)
     import rtvisual
     rtvisual.add_args(sub)
     p = sub.add_parser("play", help="interactive: all hooks, real keyboard/mouse, long timeout, normal close")
@@ -1198,6 +1332,7 @@ def main():
     p.add_argument("--keys", default=None, help="extra scripted keys appended to the scenario's own")
     p.add_argument("--show", type=float, default=5.0, help="timeline step (s of race time)")
     p.add_argument("--only-zero", action="store_true", help="only the zero-hook runs (determinism)")
+    p.add_argument("--exe", default="orig", choices=["orig", "ours"], help=EXE_HELP)
     p = sub.add_parser("addr")
     p.add_argument("addresses", nargs="+")
     p = sub.add_parser("status")
@@ -1416,9 +1551,9 @@ def cmd_statediff(a):
     allow = sum((x.split(",") for x in a.allow), [])
     deny = sum((x.split(",") for x in a.deny), [])
     text = list_text("deny" if allow else "allow", allow, deny, True, except_items=allow)
-    r = launch(syms, text, timeout, tag="statediff", use_cache=not a.fresh)
+    r = launch(syms, text, timeout, tag="statediff", use_cache=not a.fresh, exe=a.exe)
     t = rs.load(r.get("trace", ""), fields)
-    print(f"hooks ({r.get('hooks', 0)} enabled): {r['verdict'].upper()} {r['outcome']}, {len(t)} samples; trace "
+    print(f"{'OUR STANDALONE EXE' if a.exe == 'ours' else 'hooks'} ({r.get('hooks', 0)} enabled): {r['verdict'].upper()} {r['outcome']}, {len(t)} samples; trace "
           f"{r.get('trace', '-')}")
     print("\n".join(rs.summary(t, fields, every_s=a.show)))
     d, info = rs.diff(tr[0], t, fields, tol=tol or None)

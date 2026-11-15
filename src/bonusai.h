@@ -178,9 +178,12 @@ public:
 	virtual int VTable0x18(float p_time);
 	virtual void VTable0x50();
 	virtual void VTable0x54();   // 0x41c3f0
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x58() {}
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x5c() {}
 	virtual void VTable0x60();
+	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	virtual void VTable0x64(int p_a, int p_b) {}
 	virtual void VTable0x68();   // 0x4534b0
 	virtual void VTable0x6c();   // 0x455d10

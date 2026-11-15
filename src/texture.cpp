@@ -904,18 +904,15 @@ void sUnk0x4c06d0::FUN_004fb7f0(void* p_out)
 	out[7] = alpha;
 	out[0] = in[4];
 	out[1] = in[5];
-	float blue = in[6];
+	out[2] = in[6];
 	out[3] = alpha;
-	out[0xc] = in[0xc];
-	out[0xd] = in[0xd];
-	float emissiveBlue = in[0xe];
-	out[0xf] = alpha;
-	out[2] = blue;
-	out[0xe] = emissiveBlue;
+	out[12] = in[12];
+	out[13] = in[13];
+	out[14] = in[14];
+	out[15] = alpha;
 	out[8] = in[8];
 	out[9] = in[9];
-	float specularBlue = in[10];
-	out[0xb] = alpha;
-	out[10] = specularBlue;
+	out[10] = in[10];
+	out[11] = alpha;
 	out[0x10] = in[0x10];
 }

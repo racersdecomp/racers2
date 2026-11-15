@@ -3,6 +3,7 @@
 
   triage.py 0xADDR [0xADDR ...]     human report per function: regions, source lines, category, candidate rules
   triage.py --json 0xADDR           the same as JSON (for the permuter / sweeps)
+  triage.py --similar-fixes 0xADDR [-k 5]   past fixes (notes/fixledger) whose before-state looked like this function's diff
   triage.py --all                   whole tree: notes/triage/functions.tsv + summary.md (+ cache)
   triage.py --json-file F --pdb P   use another reccmp.json / PDB (validation of an old build)
 
@@ -1415,6 +1416,7 @@ def main():
         print(__doc__)
         return 2
     as_json = '--json' in args
+    similar = '--similar-fixes' in args
     allm = '--all' in args
     build = default_build()
 
@@ -1430,6 +1432,10 @@ def main():
         return 1
     entries = load_entries(jpath)
     lines = Lines(pdb, cache_dir=os.path.join(build, 'tmp'))
+    if similar:   # worked examples of fixes with a similar before-state signature (notes/fixledger, tools/fixledger.py)
+        sys.path.insert(0, HERE)
+        import fixledger
+        return fixledger.similar_main(args, entries, lines)
     src = Src([srcroot])
     if allm:
         t0 = time.time()

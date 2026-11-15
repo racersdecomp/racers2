@@ -94,12 +94,11 @@ cMobileBody::cMobileBody(cObject* p_owner, sUnk0x535398Desc* p_desc)
 	m_unk0xa1 = 0;
 	m_unk0x9c = g_unk0x549bb4;
 	g_unk0x549bb4 = g_unk0x549bb4 + 1;
-	m_unk0x120 = p_desc->m_unk0x28;
+	float mass = p_desc->m_unk0x28;
+	m_unk0x120 = mass;
 	m_unk0x124 = 1.0f / m_unk0x120;
 	m_unk0x114 = *(sVec3*) &p_desc->m_unk0x2c;
-	m_unk0x114.m_y = m_unk0x124 * m_unk0x114.m_y;
-	m_unk0x114.m_x = m_unk0x124 * m_unk0x114.m_x;
-	m_unk0x114.m_z = m_unk0x124 * m_unk0x114.m_z;
+	m_unk0x114 *= m_unk0x124;
 	m_unk0x78 = p_desc;
 	FUN_004a61d0(p_owner);
 }
@@ -518,4 +517,11 @@ void cMobileBody::FUN_004a7130(const sQuat* p_rot)
 	q->m_z = -q->m_z;
 	q->m_w = q->m_w;
 	q->FUN_004a5500(*p_rot);
+}
+
+// cMobileBody slot 0x28 is the shared folded accessor at 0x496120 (`mov eax, [ecx + 0xa4]; ret`; annotated as
+// cGameManager::FUN_00496120 in bonuspickup.cpp): the parent body.
+int cMobileBody::VTable0x28()
+{
+	return (int) m_unk0xa4;
 }

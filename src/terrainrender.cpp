@@ -261,8 +261,8 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	tileIndex = 0;
 	if (0 < p_terrain->m_tileCount) {
 		do {
-			float depth = ((float*) cursor)[2] * m_matrices[5].m_m[10] + ((float*) cursor)[1] * m_matrices[5].m_m[6] +
-						  ((float*) cursor)[0] * m_matrices[5].m_m[2] + depthBias;
+			float depth = ((((float*) cursor)[0] * m_matrices[5].m_m[2] + ((float*) cursor)[1] * m_matrices[5].m_m[6]) +
+						   ((float*) cursor)[2] * m_matrices[5].m_m[10]) + depthBias;
 
 			if (((*(unsigned int*) &depth & 0x80000000) == 0) &&
 				(grid->FUN_004d42e0(tileIndex >> (grid->m_log2Height & 0x1f), grid->m_unk0xec & tileIndex) & 7) == 0) {
@@ -270,7 +270,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 				float* threshold = thresholds;
 
 				VTable0x05c((float*) cursor, distance);
-				float distSq = distance[0] * distance[0] + distance[2] * distance[2] + distance[1] * distance[1];
+				float distSq = (distance[1] * distance[1] + distance[2] * distance[2]) + distance[0] * distance[0];
 
 				while (distSq < *threshold) {
 					lod--;
@@ -861,10 +861,10 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 				sTerrainMip* mip = (sTerrainMip*) (tile + level * 0x20 + 0x90);
 				int lastX = mip->m_width - 1;
 				int lastZ = mip->m_height - 1;
-				int cx0 = FUN_inline_FloatToInt(((minX - offsetX) - FIELD(float, tile, 0x10)) * invX * (float) lastX - 0.5f);
-				int cz0 = FUN_inline_FloatToInt(((minZ - offsetZ) - FIELD(float, tile, 0x18)) * invZ * (float) lastZ - 0.5f);
-				int cx1 = FUN_inline_FloatToInt(((maxX - offsetX) - FIELD(float, tile, 0x10)) * invX * (float) lastX + 0.5f);
-				int cz1 = FUN_inline_FloatToInt(((maxZ - offsetZ) - FIELD(float, tile, 0x18)) * invZ * (float) lastZ + 0.5f);
+				int cx0 = FUN_inline_FloatToInt((((minX - offsetX) - FIELD(float, tile, 0x10)) * invX) * (float) lastX - 0.5f);
+				int cz0 = FUN_inline_FloatToInt((((minZ - offsetZ) - FIELD(float, tile, 0x18)) * invZ) * (float) lastZ - 0.5f);
+				int cx1 = FUN_inline_FloatToInt((((maxX - offsetX) - FIELD(float, tile, 0x10)) * invX) * (float) lastX + 0.5f);
+				int cz1 = FUN_inline_FloatToInt((((maxZ - offsetZ) - FIELD(float, tile, 0x18)) * invZ) * (float) lastZ + 0.5f);
 				short originX = FIELD(short, tile, 0xc);
 				short originY = FIELD(short, tile, 0xe);
 
@@ -1017,8 +1017,8 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 		char* tile = (char*) p_terrain->FUN_004ca850(cx, cz);
 		int lastX = FIELD(short, tile, 0x94) - 1;
 		int lastZ = FIELD(short, tile, 0x96) - 1;
-		int px = FUN_inline_FloatToInt(((centreX - offsetX) - FIELD(float, tile, 0x10)) * invX * (float) lastX);
-		int pz = FUN_inline_FloatToInt(((centreZ - offsetZ) - FIELD(float, tile, 0x18)) * invZ * (float) lastZ);
+		int px = FUN_inline_FloatToInt((((centreX - offsetX) - FIELD(float, tile, 0x10)) * invX) * (float) lastX);
+		int pz = FUN_inline_FloatToInt((((centreZ - offsetZ) - FIELD(float, tile, 0x18)) * invZ) * (float) lastZ);
 		short originX = FIELD(short, tile, 0xc);
 		short originY = FIELD(short, tile, 0xe);
 

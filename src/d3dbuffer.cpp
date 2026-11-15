@@ -398,7 +398,7 @@ void cDisplay::FUN_004e9db0(sVertexBufferInfo* p_info)
 		p_info->m_unk0x07 |= 2;
 	}
 
-	VTable0x080((sModelMesh*) p_info); // sVertexBufferInfo is the head of a sModelMesh
+	FUN_004e24f0((sMaterialDesc*) p_info); // sVertexBufferInfo is the head of a sModelMesh / sMaterialDesc
 }
 
 // FUNCTION: LEGORACERS2 0x4e9e10
