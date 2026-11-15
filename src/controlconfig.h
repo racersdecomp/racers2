@@ -21,21 +21,21 @@ struct sMenuString {
 	// FUNCTION: LEGORACERS2 0x4132c0
 	sMenuString(const char* p_text, int p_id)
 	{
-		if (p_text == 0) {
-			m_text[0] = 0;
+		if (p_text != 0) {
+			wchar_t* dest = m_text;
+			const char* src = p_text;
+			char c;
+			do {
+				*dest = *src;
+				c = *src;
+				dest++;
+				src++;
+			} while (c != 0);
 			m_id = p_id;
 			return;
 		}
 
-		wchar_t* dest = m_text;
-		const char* src = p_text;
-		char c;
-		do {
-			*dest = *src;
-			c = *src;
-			dest++;
-			src++;
-		} while (c != 0);
+		m_text[0] = 0;
 		m_id = p_id;
 	}
 
@@ -188,7 +188,7 @@ public:
 };
 
 const wchar_t* FUN_004155b0(int p_type, sCtlPair* p_binding);
-const wchar_t* FUN_00415570(sCtlConfig* p_config, int p_index);
+const wchar_t* __stdcall FUN_00415570(sCtlConfig* p_config, int p_index);
 
 extern char g_unk0x553888[];
 extern wchar_t g_unk0x6ff400[];

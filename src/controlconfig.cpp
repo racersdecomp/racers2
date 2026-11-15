@@ -350,13 +350,9 @@ sMenuString g_unk0x55e8a0[2] = {
 float g_unk0x55e898 = g_unk0x52fa80 * g_unk0x52fae0;
 
 // FUNCTION: LEGORACERS2 0x415570
-const wchar_t* FUN_00415570(sCtlConfig* p_config, int p_index)
+const wchar_t* __stdcall FUN_00415570(sCtlConfig* p_config, int p_index)
 {
-	if (p_config->m_mode == 3) {
-		return FUN_004155b0(3, &p_config->m_pairs2[p_index]);
-	}
-
-	return FUN_004155b0(p_config->m_mode, &p_config->m_pairs1[p_index]);
+	return FUN_004155b0(p_config->m_mode, (p_config->m_mode == 3) ? &p_config->m_pairs2[p_index] : &p_config->m_pairs1[p_index]);
 }
 
 // FUNCTION: LEGORACERS2 0x4155b0
@@ -370,7 +366,17 @@ const wchar_t* FUN_004155b0(int p_type, sCtlPair* p_binding)
 	int index = p_binding->m_value;
 	int kind = p_binding->m_kind;
 	wchar_t* text = 0;
-	if (kind == 0) {
+	if (kind != 0) {
+		text = 0;
+		sMenuString* entry = &g_unk0x55e8a0[kind - 1];
+		if (entry->m_id == -1) {
+			text = entry->m_text;
+		}
+		else {
+			g_unk0x679b70->FUN_004b78c0(entry->m_id, &text);
+		}
+	}
+	else {
 		if (table != 0) {
 			text = 0;
 			if (table[index].m_id == -1) {
@@ -401,16 +407,6 @@ const wchar_t* FUN_004155b0(int p_type, sCtlPair* p_binding)
 					dest[1] = 0;
 				}
 			}
-		}
-	}
-	else {
-		text = 0;
-		sMenuString* entry = &g_unk0x55e8a0[kind - 1];
-		if (entry->m_id == -1) {
-			text = entry->m_text;
-		}
-		else {
-			g_unk0x679b70->FUN_004b78c0(entry->m_id, &text);
 		}
 	}
 
@@ -703,7 +699,8 @@ int cControlConfig::FUN_004038f0(int* p_out, int p_input)
 			int selected = m_list1->m_unk0x9c;
 			int j = 0;
 			for (int k = 0; k < 3; k++) {
-				if (k == 0) {
+				switch (k) {
+				case 0:
 					if (m_other->m_mode != 3 || m_other->m_device != 0) {
 						if (selected == j) {
 							m_config.m_mode = 3;
@@ -712,8 +709,8 @@ int cControlConfig::FUN_004038f0(int* p_out, int p_input)
 
 						j++;
 					}
-				}
-				else if (k == 1) {
+					break;
+				case 1:
 					if (m_other->m_mode != 3 || m_other->m_device != 1) {
 						if (selected == j) {
 							m_config.m_mode = 3;
@@ -722,14 +719,15 @@ int cControlConfig::FUN_004038f0(int* p_out, int p_input)
 
 						j++;
 					}
-				}
-				else if (k == 2) {
+					break;
+				case 2:
 					if (selected == j) {
 						m_config.m_mode = 1;
 						m_config.m_device = 0;
 					}
 
 					j++;
+					break;
 				}
 			}
 
@@ -896,19 +894,20 @@ void cControlConfig::FUN_00416210()
 	wchar_t number[2];
 	number[0] = m_index + 0x31;
 	number[1] = 0;
-	sVec2 pos;
+	sHudVec2 pos;
 	pos.m_y = g_unk0x52fa84 + m_posY + g_unk0x55e898;
 	pos.m_x = left;
 	m_texts[0]->FUN_004b3b10(0xa9, 0xd, 0);
 	m_texts[0]->FUN_004b3bb0(number, 1);
-	m_texts[0]->FUN_004b3d40(&pos, -1);
+	m_texts[0]->FUN_004b3d40((sVec2*) &pos, -1);
 
 	int vals[3];
 	int ids[3];
 	int count = 0;
 	int selected = 0;
 	for (int k = 0; k < 3; k++) {
-		if (k == 0) {
+		switch (k) {
+		case 0:
 			if (m_other->m_mode != 3 || m_other->m_device != 0) {
 				if (m_config.m_mode == 3 && m_config.m_device == 0) {
 					selected = count;
@@ -918,8 +917,8 @@ void cControlConfig::FUN_00416210()
 				vals[count] = 1;
 				count++;
 			}
-		}
-		else if (k == 1) {
+			break;
+		case 1:
 			if (m_other->m_mode != 3 || m_other->m_device != 1) {
 				if (m_config.m_mode == 3 && m_config.m_device == 1) {
 					selected = count;
@@ -929,8 +928,8 @@ void cControlConfig::FUN_00416210()
 				vals[count] = 2;
 				count++;
 			}
-		}
-		else if (k == 2) {
+			break;
+		case 2:
 			if (m_config.m_mode == 1) {
 				selected = count;
 			}
@@ -938,6 +937,7 @@ void cControlConfig::FUN_00416210()
 			ids[count] = 0xe5;
 			vals[count] = -1;
 			count++;
+			break;
 		}
 	}
 
@@ -946,7 +946,7 @@ void cControlConfig::FUN_00416210()
 		m_list1->FUN_00419760();
 	}
 
-	m_list1->FUN_0041bc20(-1, &pos, ids, count, selected, vals, 1, g_unk0x52fa80, m_unk0x184, 1);
+	m_list1->FUN_0041bc20(-1, (sVec2*) &pos, ids, count, selected, vals, 1, g_unk0x52fa80, m_unk0x184, 1);
 	if (m_list2->m_unk0x0c != 0) {
 		m_list2->FUN_00419760();
 	}
@@ -957,12 +957,12 @@ void cControlConfig::FUN_00416210()
 		pos.m_y = g_unk0x55e898 + pos.m_y;
 		pos.m_x = left;
 		m_texts[1]->FUN_004b3b10(0x33d, 9, 0);
-		m_texts[1]->FUN_004b3d40(&pos, -1);
+		m_texts[1]->FUN_004b3d40((sVec2*) &pos, -1);
 		int ids2[2];
 		ids2[0] = 0xe6;
 		ids2[1] = 0xe7;
 		pos.m_x = right;
-		m_list2->FUN_0041bc20(-1, &pos, ids2, 2, m_config.m_unk0x08 == 0, 0, 1, g_unk0x52fa80, m_unk0x184, 1);
+		m_list2->FUN_0041bc20(-1, (sVec2*) &pos, ids2, 2, m_config.m_unk0x08 == 0, 0, 1, g_unk0x52fa80, m_unk0x184, 1);
 		pairs = m_config.m_pairs2;
 	}
 	else if (type == 1) {
@@ -972,7 +972,7 @@ void cControlConfig::FUN_00416210()
 			text->FUN_004b3b10(label, 9, 0);
 			pos.m_y = g_unk0x55e898 + pos.m_y;
 			pos.m_x = left;
-			text->FUN_004b3d40(&pos, -1);
+			text->FUN_004b3d40((sVec2*) &pos, -1);
 			const wchar_t* name = FUN_004155b0(1, &m_config.m_pairs0[row]);
 			cOverlayText* bind = m_binds[row];
 			if (name != 0) {
@@ -980,7 +980,7 @@ void cControlConfig::FUN_00416210()
 			}
 
 			pos.m_x = right;
-			bind->FUN_004b3d40(&pos, -1);
+			bind->FUN_004b3d40((sVec2*) &pos, -1);
 		}
 
 		pairs = m_config.m_pairs1;
@@ -1028,7 +1028,7 @@ void cControlConfig::FUN_00416210()
 		text->FUN_004b3b10(label, 9, 0);
 		pos.m_y = g_unk0x55e898 + pos.m_y;
 		pos.m_x = left;
-		text->FUN_004b3d40(&pos, -1);
+		text->FUN_004b3d40((sVec2*) &pos, -1);
 		const wchar_t* name = FUN_004155b0(type, pair);
 		cOverlayText* bind = m_binds[row + 2];
 		if (name != 0) {
@@ -1036,19 +1036,19 @@ void cControlConfig::FUN_00416210()
 		}
 
 		pos.m_x = right;
-		bind->FUN_004b3d40(&pos, -1);
+		bind->FUN_004b3d40((sVec2*) &pos, -1);
 	}
 
 	cOverlayText* text = m_texts[13];
 	text->FUN_004b3b10(0x39c, 9, 0);
 	pos.m_y = g_unk0x55e898 + pos.m_y;
 	pos.m_x = left;
-	text->FUN_004b3d40(&pos, -1);
+	text->FUN_004b3d40((sVec2*) &pos, -1);
 	text = m_texts[14];
 	text->FUN_004b3b10(6, 9, 0);
 	pos.m_y = g_unk0x55e898 + pos.m_y;
 	pos.m_x = left;
-	text->FUN_004b3d40(&pos, -1);
+	text->FUN_004b3d40((sVec2*) &pos, -1);
 
 	while (m_texts[m_selected]->m_text[0] == 0) {
 		m_selected = m_selected + 1;
@@ -1069,22 +1069,22 @@ void cControlConfig::FUN_00416700(int p_index, int p_on)
 {
 	cOverlayText* text = m_texts[p_index];
 	unsigned int colour;
-	if (p_on == 0) {
-		colour = 0xffffffff;
+	if (p_on != 0) {
+		if ((~((sCtlPlayerState*) g_unk0x5544a8)->m_flags & 1) == 0) {
+			colour = g_unk0x561714;
+		}
+		else {
+			colour = g_unk0x561238;
+		}
+
 		text->FUN_004b3df0(&colour);
-		text->m_desc.m_flags &= 0xffffffbf;
+		text->m_desc.m_flags |= 0x40;
 		return;
 	}
 
-	if ((~((sCtlPlayerState*) g_unk0x5544a8)->m_flags & 1) == 0) {
-		colour = g_unk0x561714;
-	}
-	else {
-		colour = g_unk0x561238;
-	}
-
+	colour = 0xffffffff;
 	text->FUN_004b3df0(&colour);
-	text->m_desc.m_flags |= 0x40;
+	text->m_desc.m_flags &= 0xffffffbf;
 }
 
 // FUNCTION: LEGORACERS2 0x416780
@@ -1098,7 +1098,7 @@ float cControlConfig::FUN_00416780()
 			text->FUN_004b3d00("1", 1);
 		}
 
-		if (width < text->m_width) {
+		if (text->m_width > width) {
 			width = text->m_width;
 		}
 	}
@@ -1109,7 +1109,7 @@ float cControlConfig::FUN_00416780()
 // FUNCTION: LEGORACERS2 0x4167e0
 float cControlConfig::FUN_004167e0()
 {
-	cOverlayText* measure = m_texts[13];
+	cOverlayText* measure = m_binds[10];
 	float widest = 0.0f;
 	int i;
 	for (i = 0; i < 16; i++) {
@@ -1146,7 +1146,7 @@ float cControlConfig::FUN_004167e0()
 
 		if (*text != 0) {
 			measure->FUN_004b3980(text, 0xc, 0);
-			if (widest < measure->m_width) {
+			if (measure->m_width > widest) {
 				widest = measure->m_width;
 			}
 		}
@@ -1166,7 +1166,7 @@ float cControlConfig::FUN_004167e0()
 
 			if (*text != 0) {
 				measure->FUN_004b3980(text, 8, 0);
-				if (widest < measure->m_width) {
+				if (measure->m_width > widest) {
 					widest = measure->m_width;
 				}
 			}
@@ -1185,7 +1185,7 @@ float cControlConfig::FUN_004167e0()
 
 		if (*text != 0) {
 			measure->FUN_004b3980(text, 0xc, 0);
-			if (widest < measure->m_width) {
+			if (measure->m_width > widest) {
 				widest = measure->m_width;
 			}
 		}
@@ -1199,12 +1199,12 @@ float cControlConfig::FUN_004167e0()
 		}
 
 		float w = measure->m_width;
-		if (m_unk0x184 < w) {
+		if (w > m_unk0x184) {
 			m_unk0x184 = w;
 		}
 
-		w = g_unk0x52fa80 * g_unk0x52fb1c + g_unk0x52fa80 * g_unk0x52fb1c + w;
-		if (widest < w) {
+		w = g_unk0x52fb1c * g_unk0x52fa80 + g_unk0x52fb1c * g_unk0x52fa80 + w;
+		if (w > widest) {
 			widest = w;
 		}
 	}
