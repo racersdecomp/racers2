@@ -33,10 +33,13 @@ import argparse
 import bisect
 import csv
 import difflib
+import hashlib
 import logging
+import pickle
 import re
 import struct
 import sys
+import time
 from collections import defaultdict
 from pathlib import Path
 
@@ -135,14 +138,31 @@ def crt_init_targets(orig_pe, orig_bytes):
                     out.add(t)
     # An entry is typically `call $E1 ; jmp $E2` (construct, then register the atexit destructor):
     # $E1/$E2 are also called with no this. A call preceded by `mov ecx, imm` is a real thiscall.
+    # $E2 is `push $E3 ; call _atexit`: $E3 (the global's destructor) is called by the CRT's exit walker,
+    # also with no this (0x4ab470 display destructor was annotated as a thiscall member: garbage ecx at exit).
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
-    for t in list(out):
+    # Depth 0 = table entries (their no-this callees are added), depth 1 = those callees (only scanned for
+    # the atexit pattern; deeper callees are ordinary functions and may be static members).
+    work, seen = [(t, 0) for t in out], set()
+    while work:
+        t, depth = work.pop()
+        if t in seen or not 0x401000 <= t < 0x530000:
+            continue
+        seen.add(t)
         ecx_set = False
+        pushed = None
         for ins in cs.disasm(img[t - base:t - base + 0x40], t):
             if ins.mnemonic in ("call", "jmp") and ins.op_str.startswith("0x"):
-                if not ecx_set:
+                if pushed is not None and ins.mnemonic == "call":
+                    out.add(pushed)  # atexit target: not followed (it may make real thiscalls)
+                elif not ecx_set and depth == 0:
                     out.add(int(ins.op_str, 16))
+                    work.append((int(ins.op_str, 16), 1))
                 ecx_set = False
+                pushed = None
+            elif ins.mnemonic == "push" and ins.op_str.startswith("0x"):
+                v = int(ins.op_str, 16)
+                pushed = v if 0x401000 <= v < 0x530000 else None
             elif ins.op_str.startswith("ecx,"):
                 ecx_set = True
             if ins.mnemonic in ("ret", "jmp"):
@@ -187,8 +207,58 @@ class Dis:
     def __init__(self):
         self.cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         self.cs.detail = True
+        self.lite = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)  # no detail: ~4x faster
+
+    @staticmethod
+    def _op(mn, op, jump):
+        """(shape, abs value or None) of one operand from capstone's text (same result as stream_detail)."""
+        if "[" in op:
+            inner = op[op.index("[") + 1:op.rindex("]")]
+            disp, base, index = 0, False, False
+            parts = re.split(r" ([+-]) ", inner)
+            for k in range(0, len(parts), 2):
+                term, sign = parts[k], parts[k - 1] if k else "+"
+                if "*" in term:
+                    index = True
+                elif term.lstrip("-")[:1].isdigit():
+                    v = int(term, 0)
+                    disp += -v if sign == "-" else v
+                elif base:
+                    index = True
+                else:
+                    base = True
+            d = disp & 0xFFFFFFFF
+            if not base and not index:
+                return "[abs]", d
+            if not index and base and d > 0x10000:
+                return "[r+abs]", d
+            return "m", None
+        if (op[0].isdigit() or op[0] == "-") and not jump:
+            v = int(op, 0) & 0xFFFFFFFF
+            return ("imm", v) if v > 0x10000 else (str(v), None)
+        return "r", None
 
     def stream(self, code: bytes, addr: int):
+        out = []
+        for _a, _s, mn, ops in self.lite.disasm_lite(code, addr):
+            absv = []
+            shape = [mn]
+            if ops:
+                jump = mn in ("call", "jmp") or mn.startswith("j")
+                ol = ops.split(", ")
+                if len(ol) == 1 and ":" in ol[0] and "[" not in ol[0]:  # far pointer seg:off = two immediates
+                    ol = ol[0].split(":")
+                for op in ol:
+                    sh, v = self._op(mn, op, jump)
+                    shape.append(sh)
+                    if v is not None:
+                        absv.append(v)
+                if mn == "fxch":  # capstone's detail lists the implicit st(0) as a second operand
+                    shape.append("r")
+            out.append((" ".join(shape), absv))
+        return out
+
+    def stream_detail(self, code: bytes, addr: int):
         out = []
         for ins in self.cs.disasm(code, addr):
             absv = []
@@ -228,8 +298,10 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
     root = Path(args.src).resolve().parent
     (bdir / "reccmp-build.yml").write_text(
         f"project: {root}\ntargets:\n  {TARGET}:\n    path: {dll_path.resolve()}\n    pdb: {Path(args.pdb).resolve()}\n")
+    t_start = time.time()
     cmp = Compare.from_target(RecCmpProject.from_directory(bdir).get(TARGET))
     db = cmp._db  # pylint: disable=protected-access
+    t_reccmp = time.time() - t_start
 
     pe = pefile.PE(str(dll_path))
     base = pe.OPTIONAL_HEADER.ImageBase
@@ -305,6 +377,12 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
     init_annotated = []
     dll_entry = base + pe.OPTIONAL_HEADER.AddressOfEntryPoint
 
+    def is_static_member(a):
+        """Our function at DLL address a is a static member (MSVC decoration `@@S`/`@@K`/`@@C`): no this, so it
+        is fine at a CRT initialiser / atexit address."""
+        o = map_owner(a, fn=True)
+        return o is not None and o[0] == a and re.search(r"@@[SKC]", o[1]) is not None
+
     def harness_code(a):
         """The harness runtime itself (hookmain.cpp, the DLL entry point) must never be patched: reccmp
         pairs the two images' entry points, which once made `S 0051a33b HookEntry` send every
@@ -340,7 +418,7 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
             why = "folded body shared by several functions"
         elif len(code) > 1 or len(ms) > 1:
             why = f"annotated {len(code)} times / matched {len(ms)} times"
-        elif orig in init_targets and "::" in name:
+        elif orig in init_targets and "::" in name and not is_static_member(m.recomp_addr):
             why = "the original is a CRT dynamic initialiser (called with no this/arguments): source bug"
             init_annotated.append(f"  {orig:#x} {unit} {name}")
         elif osize < 5:
@@ -418,13 +496,26 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
     dis = Dis()
     obs = defaultdict(lambda: defaultdict(int))  # our value -> {orig value: count}
     obs_fn = defaultdict(set)
+    # Alignments depend only on the instruction shapes (no addresses in them), so they are cached across
+    # builds in <build dir>/hook_gen_align.pickle: after a one-unit change only that unit's are recomputed.
+    align_path = bdir / "hook_gen_align.pickle"
+    try:
+        align_cache = pickle.loads(align_path.read_bytes())
+    except (OSError, pickle.PickleError, EOFError, ValueError):
+        align_cache = {}
+    align_new = {}
     for orig, fe in fentries.items():
         ours = dis.stream(bytes(mem[fe["rva"]:fe["rva"] + fe["size"]]), base + fe["rva"])
         theirs = dis.stream(orig_bytes[orig - obase:orig - obase + fe["osize"]], orig)
-        sm = difflib.SequenceMatcher(None, [s for s, _ in ours], [s for s, _ in theirs], autojunk=False)
-        for blk in sm.get_matching_blocks():
-            for k in range(blk.size):
-                for ov, tv in zip(ours[blk.a + k][1], theirs[blk.b + k][1]):
+        sa, sb = [s for s, _ in ours], [s for s, _ in theirs]
+        akey = hashlib.sha1(("\n".join(sa) + "\0" + "\n".join(sb)).encode()).digest()
+        blocks = align_cache.get(akey)
+        if blocks is None:
+            blocks = [tuple(b) for b in difflib.SequenceMatcher(None, sa, sb, autojunk=False).get_matching_blocks()]
+        align_new[akey] = blocks
+        for ba, bb, bsize in blocks:
+            for k in range(bsize):
+                for ov, tv in zip(ours[ba + k][1], theirs[bb + k][1]):
                     if not (secs[".rdata"][0] <= ov < secs[".data"][1]) or not (odata_lo <= tv < odata_hi):
                         continue
                     if in_ranges(ov, ranges, rstarts):
@@ -434,6 +525,10 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
                         continue
                     obs[ov][tv] += 1
                     obs_fn[ov].add(orig)
+    try:
+        align_path.write_bytes(pickle.dumps(align_new))
+    except OSError:
+        pass
     inferred = {}  # our exact value -> orig value
     conflicts = []
     by_entity = defaultdict(dict)
@@ -654,6 +749,7 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
     Path(args.report).write_text("\n".join(out) + "\n")
     print("\n".join(out[:12 + len(errors)]))
     print(f"full report: {args.report}")
+    print(f"timing: hook_gen reccmp {t_reccmp:.1f} s, analysis {time.time() - t_start - t_reccmp:.1f} s")
     return 1 if errors else 0
 
 

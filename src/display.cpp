@@ -73,14 +73,14 @@ static const float s_oneOver255 = 1.0f / 255.0f;
 // The destructor of the display instance: a compiler-generated function over the global, so it has
 // no this pointer in the original. Releases the Direct3D index buffers and allocations, the vertex
 // buffers and the vertex buffer objects. The vtable stores of the original's inlined member
-// destructors are not reproduced.
+// destructors are not reproduced. Static (no this): the CRT's atexit walker calls it with garbage ecx.
 // FUNCTION: LEGORACERS2 0x4ab470
 void cDisplay::FUN_004ab470()
 {
 	int i;
 
 	for (i = 4999; i >= 0; i--) {
-		sD3DIndexBuffer* indexBuffer = &m_indexBuffers[i];
+		sD3DIndexBuffer* indexBuffer = &g_display.m_indexBuffers[i];
 
 		if (indexBuffer->m_alloc) {
 			indexBuffer->m_alloc->FUN_004ea3e0();
@@ -95,11 +95,11 @@ void cDisplay::FUN_004ab470()
 	}
 
 	for (i = 0x7f; i >= 0; i--) {
-		m_vertexBuffers[i].FUN_004ea2f0();
+		g_display.m_vertexBuffers[i].FUN_004ea2f0();
 	}
 
 	for (i = 4999; i >= 0; i--) {
-		cVertexBuffer* vertexBuffer = &m_vertexBufferObjects[i];
+		cVertexBuffer* vertexBuffer = &g_display.m_vertexBufferObjects[i];
 
 		vertexBuffer->cVertexBuffer::FUN_004e9540();
 		if (vertexBuffer->m_unk0x24 && vertexBuffer->m_data) {
