@@ -15,7 +15,10 @@
 #include "collision.h"
 #include "factoryrefs.h"
 #include "file.h"
+#include "effectsmanager.h"
 #include "flare.h"
+#include "flarelist.h"
+#include "secondaryfxmanager.h"
 #include "foyerhotspot.h"
 #include "generalstatic.h"
 #include "hullmodel.h"
@@ -436,6 +439,11 @@ sVec2::sVec2()
 {
 }
 
+// STUB: LEGORACERS2 0x40b340
+void cUnk0x478bc0::FUN_0040b340()
+{
+}
+
 // STUB: LEGORACERS2 0x40b840
 cUnk0x40b840::cUnk0x40b840()
 {
@@ -513,19 +521,232 @@ cMiniFig::cMiniFig(sMiniFigDesc* p_desc) : cObject(10, (sObjectDesc*) p_desc, 0)
 {
 }
 
-// STUB: LEGORACERS2 0x477170
-int cUnk0x477170::FUN_00477170(sFlareDesc* p_desc)
+// STUB: LEGORACERS2 0x46fb50
+void cUnk0x684::FUN_0046fb50(float p_time)
+{
+}
+
+// STUB: LEGORACERS2 0x470110
+void cUnk0x532d28::VTable0x00()
+{
+}
+
+// STUB: LEGORACERS2 0x470140
+void cUnk0x532d28::VTable0x10()
+{
+}
+
+// STUB: LEGORACERS2 0x470190
+int cUnk0x532d28::VTable0x04()
 {
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x477350
-void cUnk0x477170::FUN_00477350(int p_handle)
+// STUB: LEGORACERS2 0x470390
+void cUnk0x532d28::VTable0x08()
 {
 }
 
-// STUB: LEGORACERS2 0x479030
-void cUnk0x5543f8::FUN_00479030()
+// STUB: LEGORACERS2 0x4703b0
+void cUnk0x532d28::VTable0x0c(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x4731f0
+cUnk0x4731f0::cUnk0x4731f0()
+{
+}
+
+// STUB: LEGORACERS2 0x473250
+void cUnk0x4731f0::FUN_00473250()
+{
+}
+
+// STUB: LEGORACERS2 0x473bf0
+void cUnk0x4731f0::FUN_00473bf0()
+{
+}
+
+// STUB: LEGORACERS2 0x473c60
+void cUnk0x4731f0::FUN_00473c60()
+{
+}
+
+// STUB: LEGORACERS2 0x473c80
+void cUnk0x4731f0::FUN_00473c80()
+{
+}
+
+// STUB: LEGORACERS2 0x475a50
+cUnk0x475a50::cUnk0x475a50()
+{
+}
+
+// STUB: LEGORACERS2 0x475a90
+cUnk0x475a50::~cUnk0x475a50()
+{
+}
+
+// STUB: LEGORACERS2 0x475ab0
+void cUnk0x475a50::FUN_00475ab0()
+{
+}
+
+// STUB: LEGORACERS2 0x475ad0
+void cUnk0x475a50::FUN_00475ad0()
+{
+}
+
+// STUB: LEGORACERS2 0x475af0
+void cUnk0x475a50::FUN_00475af0()
+{
+}
+
+// STUB: LEGORACERS2 0x475b20
+void cUnk0x475a50::FUN_00475b20()
+{
+}
+
+// STUB: LEGORACERS2 0x475c90
+cUnk0x475c90::cUnk0x475c90()
+{
+}
+
+// STUB: LEGORACERS2 0x475ce0
+void cUnk0x475c90::VTable0x00()
+{
+}
+
+// STUB: LEGORACERS2 0x475fe0
+void cUnk0x475c90::VTable0x10()
+{
+}
+
+// STUB: LEGORACERS2 0x476090
+int cUnk0x475c90::VTable0x04()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4761e0
+void cUnk0x475c90::VTable0x08()
+{
+}
+
+// STUB: LEGORACERS2 0x476220
+void cUnk0x475c90::VTable0x0c(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x477fd0
+cUnk0x477fd0::cUnk0x477fd0()
+{
+}
+
+// STUB: LEGORACERS2 0x478010
+cUnk0x477fd0::~cUnk0x477fd0()
+{
+}
+
+// STUB: LEGORACERS2 0x478030
+void cUnk0x477fd0::FUN_00478030()
+{
+}
+
+// STUB: LEGORACERS2 0x478050
+void cUnk0x477fd0::FUN_00478050()
+{
+}
+
+// STUB: LEGORACERS2 0x478070
+void cUnk0x477fd0::FUN_00478070()
+{
+}
+
+// STUB: LEGORACERS2 0x478090
+void cUnk0x477fd0::FUN_00478090()
+{
+}
+
+// STUB: LEGORACERS2 0x478be0
+void cUnk0x478bc0::FUN_00478be0()
+{
+}
+
+// STUB: LEGORACERS2 0x478d20
+void cUnk0x478bc0::FUN_00478d20(float p_time)
+{
+}
+
+// STUB: LEGORACERS2 0x47a2d0
+cUnk0x47a2d0::cUnk0x47a2d0(int p_type, int p_count, int p_size)
+{
+}
+
+// STUB: LEGORACERS2 0x47a330
+void cUnk0x47a2d0::FUN_0047a330()
+{
+}
+
+// STUB: LEGORACERS2 0x47a3f0
+void cUnk0x47a2d0::VTable0x00()
+{
+}
+
+// STUB: LEGORACERS2 0x47a6d0
+void cUnk0x47a2d0::VTable0x10()
+{
+}
+
+// STUB: LEGORACERS2 0x47a8d0
+int cUnk0x47a2d0::VTable0x04()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x47a8e0
+void cUnk0x47a2d0::VTable0x08()
+{
+}
+
+// STUB: LEGORACERS2 0x47a920
+void cUnk0x47a2d0::VTable0x0c(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x47a9e0
+void cUnk0x532d14::VTable0x00()
+{
+}
+
+// STUB: LEGORACERS2 0x47aa10
+void cUnk0x532d14::VTable0x10()
+{
+}
+
+// STUB: LEGORACERS2 0x47aa60
+int cUnk0x532d14::VTable0x04()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x47aba0
+void cUnk0x532d14::VTable0x08()
+{
+}
+
+// STUB: LEGORACERS2 0x47abc0
+void cUnk0x532d14::VTable0x0c(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x47b230
+cUnk0x47b230::cUnk0x47b230()
+{
+}
+
+// STUB: LEGORACERS2 0x47b260
+void cUnk0x47b230::FUN_0047b260()
 {
 }
 
@@ -869,6 +1090,12 @@ sUnk0x4c06d0* cUnk0x549dfcView::FUN_004c06d0(int p_id)
 // STUB: LEGORACERS2 0x4c0910
 void cUnk0x549dfc::FUN_004c0910()
 {
+}
+
+// STUB: LEGORACERS2 0x4c0b70
+int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d)
+{
+	return 0;
 }
 
 // STUB: LEGORACERS2 0x4c0ee0
@@ -1269,8 +1496,10 @@ void cSoundDriver0x4ef930::ReleaseSound(cSoundInstance* p_sound) {}
 void cSoundDriver0x4ef930::VTable0x1c() {}
 void cSoundDriver0x4ef930::Update(cSoundInstance* p_sound) {}
 
-// 0x479030 (the shared bare ret, annotated on cUnk0x5543f8 above).
+// 0x479030 is the shared bare ret, annotated as cSecondaryFXManager::FUN_004aa790
+// (secondaryfxmanager.cpp); these copies are folded into it in the original.
 void cControllerRecord::FUN_00479030() {}
+
 
 // Slot 7 of cGeneralStatic's cObject vtable. The original linker folded it with the identical
 // cGeneralMobile::FUN_004a2fe0 (0x4bcef0, generalmobile.cpp), so it is not annotated here.

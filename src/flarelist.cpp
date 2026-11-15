@@ -1,0 +1,188 @@
+#include "flarelist.h"
+
+#include "maths.h"
+
+// Compiler-generated: the maths.h 2 pi initialiser (0x476f10/0x476f20).
+
+// This unit's copy of maths.h's g_pi.
+// GLOBAL: LEGORACERS2 0x532f54
+// g_pi
+
+// FUNCTION: LEGORACERS2 0x476f30
+void cUnk0x477170::VTable0x00()
+{
+	int i;
+	for (i = 0; i < 3; i++) {
+		FUN_004770d0(i, 1);
+	}
+
+	m_count = 0;
+	m_unk0x1814 = 0;
+
+	sFlareEntry* entry;
+	for (i = 0, entry = m_entries; i < 0x100; i++, entry++) {
+		entry->m_node = 0;
+		entry->m_attach = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x476f70
+void cUnk0x477170::VTable0x10()
+{
+	int i;
+	for (i = 0; i < 0x100; i++) {
+		g_unk0x67a318.FUN_004bd590(m_entries[i].m_node);
+		m_entries[i].m_node = 0;
+	}
+
+	m_count = 0;
+
+	for (i = 2; i >= 0; i--) {
+		FUN_004770d0(i, 0);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x476fc0
+int cUnk0x477170::VTable0x04()
+{
+	sFlareEntry* entry = m_entries;
+	for (int i = 0; i < m_count; entry++) {
+		if (entry->m_node) {
+			i++;
+		}
+	}
+
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x476ff0
+void cUnk0x477170::VTable0x08()
+{
+	if (m_count) {
+		sFlareEntry* entry = m_entries;
+		FUN_inline_EffectView()->VTable0x68();
+
+		for (int i = 0; i != m_count; entry++) {
+			sUnk0x67a318Node* node = entry->m_node;
+			if (node) {
+				if (entry->m_attach) {
+					FUN_00477440(entry);
+				}
+
+				sVec3 screen;
+				FUN_inline_EffectView()->VTable0x60(&node->m_unk0x10, &screen);
+				float angle = (screen.m_x + screen.m_y) * g_pi * 0.5f;
+				node->m_unk0x40 = FUN_inline_FloatToInt(angle * (256.0f / (g_pi * 2.0f))) & 0xff;
+				cUnk0x549dfcEffectView* view = FUN_inline_EffectView();
+				int depth = view->FUN_004bdf00(&node->m_unk0x10);
+				FUN_inline_EffectView()->m_unk0x7c->VTable0x00(2, 0, node, depth);
+				i++;
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4770d0
+void cUnk0x477170::FUN_004770d0(int p_index, int p_load)
+{
+	if (p_load) {
+		switch (p_index) {
+		case 0:
+			m_textures[0] = FUN_inline_EffectView()->FUN_004c0b70("game data\\common\\textures\\bh_flare.tga", 0, -1, 1, 1);
+			break;
+		case 1:
+			m_textures[1] = FUN_inline_EffectView()->FUN_004c0b70("Game Data\\Common\\Effects\\Common\\Textures\\flares\\light_flare.tga", 0, -1, 1, 1);
+			break;
+		case 2:
+			m_textures[2] = FUN_inline_EffectView()->FUN_004c0b70("Game Data\\Common\\Effects\\Common\\Textures\\flares\\floaty_flare.tga", 0, -1, 1, 1);
+			break;
+		}
+	}
+	else {
+		FUN_inline_EffectView()->FUN_004c0ee0(m_textures[p_index], 1);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x477170
+int cUnk0x477170::FUN_00477170(sFlareDesc* p_desc)
+{
+	int i;
+	for (i = 0; i < 0x100; i++) {
+		if (!m_entries[i].m_node) {
+			break;
+		}
+	}
+
+	if (i == 0x100) {
+		return -1;
+	}
+
+	sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
+	if (!node) {
+		return -1;
+	}
+
+	m_count++;
+	sFlareEntry* entry = &m_entries[i];
+	entry->m_node = node;
+	entry->m_attach = p_desc->m_attach;
+
+	if (m_textures[p_desc->m_texture] == -1) {
+		FUN_004770d0(p_desc->m_texture, 1);
+	}
+
+	node->m_unk0x1c = p_desc->m_color.m_value;
+	entry->m_color = p_desc->m_color.m_value;
+	node->m_unk0x48 = 2;
+	node->FUN_inline_SetSize(p_desc->m_size, p_desc->m_size);
+	node->m_unk0x34 = 1.0f;
+	node->m_unk0x20 = sUnk0x67a318Tex(m_textures[p_desc->m_texture], sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+
+	sVec3 zero = {0.0f, 0.0f, 0.0f};
+	node->m_unk0x00 = zero;
+
+	if (p_desc->m_attach) {
+		entry->m_offset = p_desc->m_pos;
+		FUN_00477440(entry);
+	}
+	else {
+		node->m_unk0x10 = p_desc->m_pos;
+	}
+
+	node->m_unk0x4cf = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f;
+	node->m_unk0x50 = 0.5f;
+	node->m_unk0x54 = i;
+	return i;
+}
+
+// FUNCTION: LEGORACERS2 0x477350
+void cUnk0x477170::FUN_00477350(int p_handle)
+{
+	if (p_handle >= 0 && p_handle < 0x100) {
+		g_unk0x67a318.FUN_004bd590(m_entries[p_handle].m_node);
+		m_entries[p_handle].m_node = 0;
+		m_count--;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4773a0
+void cUnk0x477170::FUN_004773a0(int p_handle, float p_alpha)
+{
+	sColorBGRA color = *(sColorBGRA*) &m_entries[p_handle].m_color;
+	color.FUN_inline_Scale(FUN_inline_ClampByte(FUN_inline_FloatToInt(p_alpha * 255.0f)));
+	m_entries[p_handle].m_node->m_unk0x1c = *(unsigned int*) &color;
+}
+
+// FUNCTION: LEGORACERS2 0x477440
+void cUnk0x477170::FUN_00477440(sFlareEntry* p_entry)
+{
+	sVec3 pos = p_entry->m_offset;
+	sMatrix33 matrix;
+	matrix.FUN_004a4d30(&((sUnk0x48Placement*) p_entry->m_attach->m_unk0x48)->m_rot);
+	pos.FUN_004a4e00(matrix);
+
+	sUnk0x67a318Node* node = p_entry->m_node;
+	sUnk0x48Placement* placement = (sUnk0x48Placement*) p_entry->m_attach->m_unk0x48;
+	pos += placement->m_pos;
+	node->m_unk0x10 = pos;
+}

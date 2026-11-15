@@ -1,50 +1,16 @@
 #ifndef FLARE_H
 #define FLARE_H
 
+#include "effectsmanager.h"
+#include "flarelist.h"
 #include "objectlist.h"
 
 #include <math.h>
 #include <string.h>
 
-// Flare description passed to cUnk0x477170::FUN_00477170. Constructed inline.
-// SIZE 0x1c
-struct sFlareDesc {
-	sFlareDesc()
-	{
-		m_unk0x0c = 0;
-		m_color.m_value = 0xffffffff;
-		m_size = 0.5f;
-		m_unk0x18 = 0;
-	}
-
-	sVec3 m_pos;     // 0x00
-	int m_unk0x0c;   // 0x0c
-	union {
-		struct {
-			unsigned char m_b; // 0x10
-			unsigned char m_g; // 0x11
-			unsigned char m_r; // 0x12
-			unsigned char m_a; // 0x13
-		} m_bytes;
-		unsigned int m_value;
-	} m_color;       // 0x10
-	float m_size;    // 0x14
-	int m_unk0x18;   // 0x18
-};
-
-// Flare list (cUnk0x55449c::m_unk0x84; unit around 0x477170). Provisional declaration.
-class cUnk0x477170 {
-public:
-	int FUN_00477170(sFlareDesc* p_desc); // add a flare, returns its handle
-	void FUN_00477350(int p_handle);      // remove a flare
-};
-
-// Owner of the flare list (pointer at 0x55449c). Provisional declaration.
-class cUnk0x55449c {
-public:
-	char m_unk0x00[0x84];         // 0x00
-	cUnk0x477170* m_unk0x84;      // 0x84
-};
+// sFlareDesc and the flare list cUnk0x477170: flarelist.h. The owner of the flare list (pointer at
+// 0x55449c) is the effects manager (effectsmanager.h).
+typedef cEffectsManager cUnk0x55449c;
 
 extern cUnk0x55449c* g_unk0x55449c;
 

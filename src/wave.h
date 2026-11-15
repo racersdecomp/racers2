@@ -1,0 +1,102 @@
+#ifndef WAVE_H
+#define WAVE_H
+
+#include "maths.h"
+#include "random.h"
+#include "stubs.h"
+
+// Unit 0x47ad60 - 0x47b210: periodic wave generators (no strings; names from behaviour). A wave
+// maps a time to m_offset + m_amplitude * shape(frac(time * m_frequency + m_phase)). Created by
+// FUN_0047ad80 from a description; used by the unit at 0x478bc0 (secondary effects).
+
+// SIZE 0x14
+struct sWaveDesc {
+	int m_type;         // 0x00 1 triangle, 2 square, 3 rising saw, 4 falling saw, 5 noisy sine,
+	                    //      anything else sine
+	float m_offset;     // 0x04
+	float m_amplitude;  // 0x08
+	float m_phase;      // 0x0c
+	float m_frequency;  // 0x10
+};
+
+// SIZE 0x18
+// VTABLE: LEGORACERS2 0x533174
+class cWave {
+public:
+	cWave(const sWaveDesc* p_desc)
+		: m_offset(p_desc->m_offset), m_amplitude(p_desc->m_amplitude), m_phase(p_desc->m_phase),
+		  m_frequency(p_desc->m_frequency)
+	{
+	}
+	virtual ~cWave() {} // 0x47aed0, shared by all the subclasses
+
+	virtual float VTable0x04(float p_time) = 0;   // value at p_time (stores the phase)
+	virtual float VTable0x08(float p_offset) = 0; // value at the stored phase + p_offset
+
+	// Stores and returns frac(p_time * m_frequency + m_phase).
+	float FUN_inline_SetPhase(float p_time)
+	{
+		m_current = p_time * m_frequency + m_phase;
+		m_current -= FUN_inline_FloatToInt(m_current - 0.5f);
+		return m_current;
+	}
+
+	float m_offset;    // 0x04
+	float m_amplitude; // 0x08
+	float m_phase;     // 0x0c
+	float m_frequency; // 0x10
+	float m_current;   // 0x14
+};
+
+// VTABLE: LEGORACERS2 0x53312c
+class cWaveSine : public cWave {
+public:
+	cWaveSine(const sWaveDesc* p_desc) : cWave(p_desc) {}
+	float VTable0x04(float p_time);
+	float VTable0x08(float p_offset);
+};
+
+// VTABLE: LEGORACERS2 0x533168
+class cWaveTriangle : public cWave {
+public:
+	cWaveTriangle(const sWaveDesc* p_desc) : cWave(p_desc) {}
+	float VTable0x04(float p_time);
+	float VTable0x08(float p_offset);
+};
+
+// VTABLE: LEGORACERS2 0x53315c
+class cWaveSquare : public cWave {
+public:
+	cWaveSquare(const sWaveDesc* p_desc) : cWave(p_desc) {}
+	float VTable0x04(float p_time);
+	float VTable0x08(float p_offset);
+};
+
+// VTABLE: LEGORACERS2 0x533150
+class cWaveSawUp : public cWave {
+public:
+	cWaveSawUp(const sWaveDesc* p_desc) : cWave(p_desc) {}
+	float VTable0x04(float p_time);
+	float VTable0x08(float p_offset);
+};
+
+// VTABLE: LEGORACERS2 0x533144
+class cWaveSawDown : public cWave {
+public:
+	cWaveSawDown(const sWaveDesc* p_desc) : cWave(p_desc) {}
+	float VTable0x04(float p_time);
+	float VTable0x08(float p_offset);
+};
+
+// Sine scaled by a random value in [0, 1).
+// VTABLE: LEGORACERS2 0x533138
+class cWaveNoisySine : public cWave {
+public:
+	cWaveNoisySine(const sWaveDesc* p_desc) : cWave(p_desc) {}
+	float VTable0x04(float p_time);
+	float VTable0x08(float p_offset);
+};
+
+cWave* FUN_0047ad80(const sWaveDesc* p_desc);
+
+#endif // WAVE_H

@@ -1,0 +1,111 @@
+#include "wave.h"
+
+#include <math.h>
+
+// Compiler-generated: the maths.h 2 pi initialiser (0x47ad60/0x47ad70) and the scalar deleting
+// destructor 0x47aed0 (identical for cWave and all subclasses, folded).
+
+// This unit's copy of maths.h's g_twoPi.
+// GLOBAL: LEGORACERS2 0x572734
+// g_twoPi
+
+// FUNCTION: LEGORACERS2 0x47ad80
+cWave* FUN_0047ad80(const sWaveDesc* p_desc)
+{
+	switch (p_desc->m_type) {
+	case 1:
+		return new cWaveTriangle(p_desc);
+	case 2:
+		return new cWaveSquare(p_desc);
+	case 3:
+		return new cWaveSawUp(p_desc);
+	case 4:
+		return new cWaveSawDown(p_desc);
+	case 5:
+		return new cWaveNoisySine(p_desc);
+	default:
+		return new cWaveSine(p_desc);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x47aef0
+float cWaveSine::VTable0x04(float p_time)
+{
+	return sin(FUN_inline_SetPhase(p_time) * g_twoPi) * m_amplitude + m_offset;
+}
+
+// FUNCTION: LEGORACERS2 0x47af30
+float cWaveSine::VTable0x08(float p_offset)
+{
+	return sin((p_offset + m_current) * g_twoPi) * m_amplitude + m_offset;
+}
+
+// FUNCTION: LEGORACERS2 0x47af50
+float cWaveTriangle::VTable0x04(float p_time)
+{
+	float phase = FUN_inline_SetPhase(p_time);
+	if (phase < 0.5) {
+		return (phase * 2.0f - 1.0f) * m_amplitude + m_offset;
+	}
+	return (1.0f - phase * 2.0f) * m_amplitude + m_offset;
+}
+
+// FUNCTION: LEGORACERS2 0x47afb0
+float cWaveTriangle::VTable0x08(float p_offset)
+{
+	float phase = p_offset + m_current;
+	if (phase < 0.5) {
+		return (phase * 2.0f - 1.0f) * m_amplitude + m_offset;
+	}
+	return (1.0f - phase * 2.0f) * m_amplitude + m_offset;
+}
+
+// FUNCTION: LEGORACERS2 0x47aff0
+float cWaveSquare::VTable0x04(float p_time)
+{
+	return (FUN_inline_SetPhase(p_time) < 0.5f ? -1.0f : 1.0f) * m_amplitude + m_offset;
+}
+
+// FUNCTION: LEGORACERS2 0x47b050
+float cWaveSquare::VTable0x08(float p_offset)
+{
+	return (p_offset + m_current < 0.5f ? -1.0f : 1.0f) * m_amplitude + m_offset;
+}
+
+// FUNCTION: LEGORACERS2 0x47b090
+float cWaveSawUp::VTable0x04(float p_time)
+{
+	return (FUN_inline_SetPhase(p_time) * 2.0f - 1.0f) * m_amplitude + m_offset;
+}
+
+// FUNCTION: LEGORACERS2 0x47b0d0
+float cWaveSawUp::VTable0x08(float p_offset)
+{
+	return ((p_offset + m_current) * 2.0f - 1.0f) * m_amplitude + m_offset;
+}
+
+// FUNCTION: LEGORACERS2 0x47b0f0
+float cWaveSawDown::VTable0x04(float p_time)
+{
+	return (1.0f - FUN_inline_SetPhase(p_time) * 2.0f) * m_amplitude + m_offset;
+}
+
+// FUNCTION: LEGORACERS2 0x47b130
+float cWaveSawDown::VTable0x08(float p_offset)
+{
+	return (1.0f - (p_offset + m_current) * 2.0f) * m_amplitude + m_offset;
+}
+
+// FUNCTION: LEGORACERS2 0x47b150
+float cWaveNoisySine::VTable0x04(float p_time)
+{
+	float value = sin(FUN_inline_SetPhase(p_time) * g_twoPi) * m_amplitude + m_offset;
+	return (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * value;
+}
+
+// FUNCTION: LEGORACERS2 0x47b1c0
+float cWaveNoisySine::VTable0x08(float p_offset)
+{
+	float value = sin((p_offset + m_current) * g_twoPi) * m_amplitude + m_offset;
+	return (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * value;
+}

@@ -13,6 +13,14 @@ class cRandomFloat {
 public:
 	cRandomFloat();
 
+	// Next value in [1, 2): random mantissa bits under m_scale's exponent.
+	float FUN_inline_Next()
+	{
+		m_seed = m_mul * m_seed + m_add;
+		unsigned int bits = (m_seed & m_mask) | *(unsigned int*) &m_scale;
+		return *(float*) &bits;
+	}
+
 	unsigned int m_mul;  // 0x00
 	unsigned int m_add;  // 0x04
 	float m_scale;       // 0x08 1.0f

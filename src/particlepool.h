@@ -14,6 +14,11 @@
 // SIZE 0x14
 struct sUnk0x67a318Tex {
 	sUnk0x67a318Tex() : m_unk0x00(0) {}
+	sUnk0x67a318Tex(int p_tex, const sVec2& p_a, const sVec2& p_b) : m_unk0x00(p_tex)
+	{
+		m_unk0x04[0] = p_a;
+		m_unk0x04[1] = p_b;
+	}
 
 	int m_unk0x00;                 // 0x00
 	sVec2 m_unk0x04[2];            // 0x04 texture coordinates
@@ -23,10 +28,16 @@ struct sUnk0x67a318Tex {
 struct sUnk0x67a318Node {
 	sUnk0x67a318Node() : m_prev(0), m_next(0) {}
 
+	void FUN_inline_SetSize(float p_w, float p_h)
+	{
+		m_unk0x38 = p_w;
+		m_unk0x3c = p_h;
+	}
+
 	sVec3 m_unk0x00;           // 0x00
-	int m_unk0x0c;             // 0x0c
+	unsigned int m_unk0x0c;    // 0x0c base colour (the effects fade it into m_unk0x1c)
 	sVec3 m_unk0x10;           // 0x10
-	int m_unk0x1c;             // 0x1c
+	unsigned int m_unk0x1c;    // 0x1c colour
 	sUnk0x67a318Tex m_unk0x20; // 0x20
 	float m_unk0x34;           // 0x34
 	float m_unk0x38;           // 0x38
@@ -34,18 +45,56 @@ struct sUnk0x67a318Node {
 	int m_unk0x40;             // 0x40
 	int m_unk0x44;             // 0x44
 	int m_unk0x48;             // 0x48
-	char m_unk0x4c[0x14];      // 0x4c
+	union {
+		int m_unk0x4c;         // 0x4c age (dust puffs)
+		float m_unk0x4cf;      // 0x4c (flares)
+	};
+	float m_unk0x50;           // 0x50
+	int m_unk0x54;             // 0x54
+	char m_unk0x58[0x08];      // 0x58
 	sUnk0x67a318Node* m_prev;  // 0x60
 	sUnk0x67a318Node* m_next;  // 0x64
 };
 
-// A registered client (vtable+0x04 update, vtable+0x08 draw).
+// A registered client. The effects share this five-slot interface (vtables 0x532c68, 0x532cd8, ...):
+// the effects manager calls all five, the pool calls slots 1 (update) and 2 (draw).
 class cUnk0x67a318Client {
 public:
-	virtual void VTable0x00() = 0;
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
+	virtual void VTable0x00() = 0;        // init
+	virtual int VTable0x04() = 0;         // update
+	virtual void VTable0x08() = 0;        // queue for drawing
+	virtual void VTable0x0c(int p_a) = 0; // draw (called back by the render queue)
+	virtual void VTable0x10() = 0;        // shut down
 };
+
+// 32-bit particle colour (0xAARRGGBB). profile.h's sColor names the bytes r, g, b, a.
+struct sColorBGRA {
+	// Scales all four channels by p_scale / 256.
+	void FUN_inline_Scale(unsigned int p_scale)
+	{
+		m_r = (m_r * p_scale) >> 8;
+		m_g = (m_g * p_scale) >> 8;
+		m_b = (m_b * p_scale) >> 8;
+		m_a = (m_a * p_scale) >> 8;
+	}
+
+	unsigned char m_b; // 0x00
+	unsigned char m_g; // 0x01
+	unsigned char m_r; // 0x02
+	unsigned char m_a; // 0x03
+};
+
+// Clamps to 0 - 255 (the sign is tested with a mask in the original).
+inline unsigned int FUN_inline_ClampByte(unsigned int p_value)
+{
+	if (p_value & 0x80000000) {
+		return 0;
+	}
+	if (p_value > 0xff) {
+		return 0xff;
+	}
+	return p_value;
+}
 
 // VTABLE: LEGORACERS2 0x53632c
 // SIZE 0xa8

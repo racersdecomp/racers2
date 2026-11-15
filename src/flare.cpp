@@ -47,7 +47,7 @@ void cFlare::FUN_004a2f10()
 		flare.m_color.m_bytes.m_g = params->m_g;
 		flare.m_color.m_bytes.m_b = params->m_b;
 		flare.m_color.m_bytes.m_a = params->m_a;
-		flare.m_unk0x18 = params->m_unk0x48;
+		flare.m_texture = params->m_unk0x48;
 		cUnk0x477170* list = g_unk0x55449c->m_unk0x84;
 		m_handle = list->FUN_00477170(&flare);
 	}
@@ -94,7 +94,7 @@ void cFlareCircle::FUN_004a2f10()
 		flare.m_color.m_bytes.m_g = params->m_g;
 		flare.m_color.m_bytes.m_b = params->m_b;
 		flare.m_color.m_bytes.m_a = params->m_a;
-		flare.m_unk0x18 = params->m_unk0x50;
+		flare.m_texture = params->m_unk0x50;
 
 		int count = params->m_count;
 		m_count = count;

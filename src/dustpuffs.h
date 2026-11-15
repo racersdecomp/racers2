@@ -1,0 +1,44 @@
+#ifndef DUSTPUFFS_H
+#define DUSTPUFFS_H
+
+#include "effectsmanager.h"
+
+// Unit 0x4706f0 - 0x470c60, original file "C:\Dev\Lego Racers 2\Game Code\Effects\Dust Puffs.cpp"
+// (named in its assertion). Smoke puffs: a ring of up to 512 particles from the particle pool,
+// textured with "Smoke\smoke001.tga", that fade in over 5 updates and out over the next 10.
+// Owned by the effects manager (cEffectsManager::m_unk0x78) and updated by the particle pool.
+// SIZE 0x810
+// VTABLE: LEGORACERS2 0x532c68
+class cDustPuffs : public cUnk0x67a318Client {
+public:
+	cDustPuffs();
+
+	void VTable0x00();        // init
+	int VTable0x04();         // update
+	void VTable0x08();        // queue for drawing
+	void VTable0x0c(int p_a); // draw
+	void VTable0x10();        // shut down
+
+	// End of the live range of slots (at most 512 after m_head).
+	unsigned int FUN_inline_End()
+	{
+		unsigned int tail = m_tail;
+		unsigned int head = m_head;
+		return tail - head < 0x200 ? tail : head + 0x200;
+	}
+
+	int FUN_004707b0(); // is initialised
+	void FUN_004707c0(); // remove all puffs
+	int FUN_004708c0(sUnk0x67a318Node* p_node); // update one puff, 0 when it has expired
+	void FUN_00470ad0(const sVec3* p_pos, const unsigned int* p_color, float p_size, int p_unused); // add a puff
+	int FUN_00470ba0(sUnk0x67a318Node* p_node); // node is valid
+	int FUN_00470bb0(unsigned int p_index); // release one slot
+	sUnk0x67a318Node* FUN_00470c00(); // allocate a slot
+
+	sUnk0x67a318Node* m_nodes[0x200]; // 0x004
+	unsigned int m_head;              // 0x804 oldest slot (free running, masked with 0x1ff)
+	unsigned int m_tail;              // 0x808 next slot
+	int m_texture;                    // 0x80c
+};
+
+#endif // DUSTPUFFS_H
