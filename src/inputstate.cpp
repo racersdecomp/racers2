@@ -6,6 +6,7 @@
 #include "gameview.h"
 #include "inputstate.h"
 #include "mousecursor.h"
+#include "controller.h"
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "aisupervisor.h"
@@ -21,9 +22,115 @@ const int g_inputKeysA[11] = { 0xcb, 0xcd, 0xc8, 0xd0, 0x1c, 0x1, 0x50, 0x48, 0x
 // GLOBAL: LEGORACERS2 0x53060c
 const int g_inputKeysB[9] = { 0x0, 0x4, 0x5, 0x2, 0x6, 0x7, 0x8, 0x1, 0x3 };
 
-// STUB: LEGORACERS2 0x42af70
+// Enable the devices that exist (the first two joysticks, the keyboard; the mouse is always) and
+// give each its controller record and its default bindings: joystick = stick axes plus the buttons
+// of g_inputKeysB, keyboard = the arrow keys, enter, escape and keypad keys of g_inputKeysA,
+// mouse = two axes and 12 buttons.
+// FUNCTION: LEGORACERS2 0x42af70
 void cInputState::FUN_0042af70()
 {
+	cHudResources* game = g_unk0x554470;
+	int device;
+
+	if (g_unk0x549e80->VTable0x10(0, 3)) {
+		FUN_0042b1e0(0);
+	}
+	if (g_unk0x549e80->VTable0x10(1, 3)) {
+		FUN_0042b1e0(1);
+	}
+	if (g_unk0x549e80->VTable0x10(0, 1)) {
+		FUN_0042b1e0(2);
+	}
+
+	for (device = 0; device < 4; device++) {
+		if (FUN_0042b200(device)) {
+			if (device == 3) {
+				g_unk0x54a330->FUN_004b8040(game, 3, 1, 0);
+			}
+			else {
+				g_unk0x54a330->FUN_004b8040(game, device, 0, 0);
+				g_unk0x54a330->FUN_004b7f60(game, device, 0, 1)->m_unk0x174 = 1;
+				if (device > 3) {
+					continue;
+				}
+			}
+
+			switch (device) {
+			default: {
+				sControllerBinding binding;
+				binding.m_deviceType = 3;
+				binding.m_deviceId = device;
+				int j = 0;
+				do {
+					if (j < 2) {
+						binding.m_target = 0;
+						binding.m_targetIndex = j & 1;
+						binding.m_inputType = 0;
+						binding.m_inputIndex = j & 1;
+					}
+					else {
+						binding.m_target = 3;
+						binding.m_targetIndex = j - 2;
+						binding.m_inputType = 6;
+						binding.m_inputIndex = g_inputKeysB[j - 2];
+					}
+					g_unk0x54a330->FUN_004b8220(game, device, &binding);
+					j++;
+				} while (j < 11);
+				break;
+			}
+			case 2: {
+				sControllerBinding binding;
+				binding.m_deviceType = 1;
+				binding.m_deviceId = 0;
+				binding.m_inputType = 6;
+				int j = 0;
+				do {
+					if (j < 4) {
+						binding.m_target = 1 + (j & 1);
+						binding.m_targetIndex = (j >> 1) & 1;
+						binding.m_inputIndex = g_inputKeysA[j];
+					}
+					else {
+						binding.m_target = 3;
+						binding.m_targetIndex = j - 4;
+						binding.m_inputIndex = g_inputKeysA[j];
+					}
+					g_unk0x54a330->FUN_004b8220(game, 2, &binding);
+					j++;
+				} while (j < 11);
+				binding.m_target = 3;
+				binding.m_targetIndex = 9;
+				binding.m_inputIndex = 1;
+				g_unk0x54a330->FUN_004b8220(game, 2, &binding);
+				break;
+			}
+			case 3: {
+				sControllerBinding binding;
+				binding.m_deviceType = 2;
+				binding.m_deviceId = 0;
+				int j = 0;
+				do {
+					if (j < 2) {
+						binding.m_target = 0;
+						binding.m_targetIndex = j;
+						binding.m_inputType = 3;
+						binding.m_inputIndex = j;
+					}
+					else {
+						binding.m_target = 3;
+						binding.m_targetIndex = j - 2;
+						binding.m_inputType = 6;
+						binding.m_inputIndex = j - 2;
+					}
+					g_unk0x54a330->FUN_004b8220(game, 3, &binding);
+					j++;
+				} while (j < 14);
+				break;
+			}
+			}
+		}
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x42b1e0

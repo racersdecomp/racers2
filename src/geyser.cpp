@@ -31,6 +31,14 @@ cObject* cGeyserFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 	return (cObject*) 1;
 }
 
+// FUNCTION: LEGORACERS2 0x477550
+cGeyser::cGeyser() : m_maxAge(4.0f)
+{
+	for (int i = 0; i < 4; i++) {
+		m_tex[i].m_unk0x00 = 0;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4775a0
 void cGeyser::VTable0x00()
 {
