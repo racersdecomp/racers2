@@ -37,7 +37,6 @@
 #include "objectlist.h"
 #include "overlay.h"
 #include "pickup.h"
-#include "sclist32.h"
 #include "skeleton.h"
 #include "skidmark.h"
 #include "slizerdisk.h"
