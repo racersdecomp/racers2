@@ -58,6 +58,8 @@ public:
 	void FUN_00449750(int p_a, int p_b, float p_c, float p_d);
 	int FUN_0044b060(); // 0x44b060 (another unit)
 	void FUN_0044afb0(float p_a); // 0x44afb0 (another unit)
+	unsigned int* FUN_0044a4f0(int p_a); // 0x44a4f0 (another unit): controller input
+	void FUN_00447c60(float p_time); // 0x447c60 (another unit)
 
 	char m_unk0x04[0x58 - 0x04];
 	int m_unk0x58;         // 0x58 car index
@@ -145,10 +147,23 @@ public:
 };
 extern cUnk0x5544b4* g_unk0x5544b4;
 extern int g_unk0x554450;
+extern void* g_unk0x554474;
 extern char g_unk0x553888[];
 extern char* g_unk0x53e3c0; // car type table (0x344-byte entries)
 extern float g_unk0x579118;
 extern float g_unk0x5790cc;
+
+// Object at *(g_unk0x53e3c0 + 0x48): ground probe (0x4c4200 is in another unit).
+class cUnk0x4c4200 {
+public:
+	int FUN_004c4200(sVec3* p_pos, void* p_out, sVec3* p_normal);
+};
+
+// Sub-object at sLegoCarParams + 0xf8 (0x44cb90 is in another unit).
+class cUnk0x44cb90 {
+public:
+	void FUN_0044cb90();
+};
 
 // The engine sound object of a car type (sLegoCarParams + 0x1f0); provisional.
 class cLegoEngineSound {
@@ -252,7 +267,7 @@ public:
 	cLegoCar(sLegoCarDesc* p_desc); // 0x4408a0, out of line
 
 	void FUN_004a2f10(); // slot 4: 0x4409a0 (STUB, 6916 bytes)
-	int VTable0x18(float p_time); // slot 6: 0x442730 (STUB, 2022 bytes)
+	int VTable0x18(float p_time); // slot 6: 0x442730
 	int VTable0x24(); // slot 9: 0x442f20 (STUB, 628 bytes)
 	void FUN_00443cd0();  // STUB, 1456 bytes
 	void FUN_00444db0();  // STUB, 943 bytes

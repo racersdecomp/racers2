@@ -1482,3 +1482,32 @@ unsigned int g_unk0x549bb8;
 
 // GLOBAL: LEGORACERS2 0x5544c8
 cImpactSounds* g_unk0x5544c8;
+
+// STUB: LEGORACERS2 0x4c4200
+int cUnk0x4c4200::FUN_004c4200(sVec3* p_pos, void* p_out, sVec3* p_normal) { return 0; }
+
+// GLOBAL: LEGORACERS2 0x554474
+void* g_unk0x554474;
+
+// STUB: LEGORACERS2 0x45e9b0
+void cUnk0x5543f8::FUN_0045e9b0(cUnk0x48* p_model, float p_a) {}
+
+// STUB: LEGORACERS2 0x44a4f0
+unsigned int* sLegoCarParams::FUN_0044a4f0(int p_a) { return 0; }
+
+// STUB: LEGORACERS2 0x447c60
+void sLegoCarParams::FUN_00447c60(float p_time) {}
+
+// STUB: LEGORACERS2 0x44cb90
+void cUnk0x44cb90::FUN_0044cb90() {}
+
+// STUB: LEGORACERS2 0x43ff70
+void cUnk0x48::FUN_0043ff70()
+{
+	if (m_unk0xa8 == -1 && *(int*) ((char*) this + 0xac) == -1) {
+		m_flags &= ~0x10;
+	}
+	else {
+		m_flags |= 0x10;
+	}
+}

@@ -50,6 +50,7 @@ public:
 	void FUN_004a9ff0(int p_rot); // set rotation, p_rot is a const sQuat*
 	void FUN_004aa260(int p_a, int p_b, int p_c);
 	void FUN_004aa2a0(const sUnk0x08* p_state);
+	void FUN_0043ff70(); // 0x43ff70: set or clear flag 0x10 from m_unk0xa8 / m_unk0xac
 	void FUN_004aa360(int p_a);
 
 	static void FUN_004aa300(int p_level);
