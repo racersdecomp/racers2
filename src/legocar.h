@@ -34,6 +34,8 @@ struct sLegoCarParams {
 // A wheel: a cUnk0x5308d0 (0x2c8 bytes, constructor 0x44b2f0 in another unit).
 class cLegoWheel : public cUnk0x5308d0 {
 public:
+	float FUN_inline_Slip() { return m_unk0x260; }
+
 	char m_unk0x18c[0x260 - 0x18c];
 	float m_unk0x260; // 0x260
 	char m_unk0x264[0x284 - 0x264];

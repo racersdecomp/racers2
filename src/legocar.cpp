@@ -98,11 +98,11 @@ void cLegoCar::FUN_00444280()
 	float best = 0;
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
-		float v = FUN_inline_AbsBits((*wheel)->m_unk0x260);
-		if (v < g_unk0x530928) {
-			v = g_unk0x530928;
+		float v = FUN_inline_AbsBits((*wheel)->FUN_inline_Slip());
+		if (v < 12.0f) {
+			v = 12.0f;
 		}
-		if (best < v) {
+		if (v > best) {
 			best = v;
 		}
 	}
@@ -121,7 +121,7 @@ void cLegoCar::FUN_00444310()
 	cLegoWheel** wheel = &m_wheels[2];
 	for (int i = 0; i < 2; i++, wheel++) {
 		float v = (*wheel)->m_unk0x284;
-		if (best < v) {
+		if (v > best) {
 			best = v;
 		}
 	}
@@ -184,11 +184,12 @@ void cLegoCar::FUN_00444650(float p_a)
 			p_a = p_a - step;
 		}
 		if (p_a != 0.0f) {
-			float end = m_unk0x2bc + p_a;
+			float cur = m_unk0x2bc;
+			float end = cur + p_a;
 			if (end > m_unk0x2b0) {
 				end = m_unk0x2b0;
 			}
-			p_a = m_unk0x2bc - m_unk0x2b8;
+			p_a = cur - m_unk0x2b8;
 			float v = 3.0f;
 			float target = end - m_unk0x2b8;
 			float limit = (float) m_unk0x298->m_unk0x70 * m_unk0x2c0;
