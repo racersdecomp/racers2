@@ -59,6 +59,25 @@ def parse(out):
     return res
 
 
+def record_fixes(wt, orig, head, tag):
+    """append the per-function fix records of this land to notes/fixledger/fixes.jsonl (tools/fixledger.py); never fails a land"""
+    try:
+        script = os.path.join(ROOT, 'tools', 'fixledger.py')
+        bj = os.path.join(SHARED, 'notes', 'reccmp_cache', orig + '.json')
+        hj = os.path.join(SHARED, 'notes', 'reccmp_cache', head + '.json')
+        if not (os.path.exists(script) and os.path.exists(bj) and os.path.exists(hj)):
+            print('  fixledger: skipped (script or cached JSON missing)')
+            return
+        p = subprocess.run([sys.executable, script, '--land', orig, head, '--tag', tag, '--wt', wt],
+                           capture_output=True, text=True, errors='replace', timeout=300)
+        print('  ' + ((p.stdout or '') + (p.stderr or '')).strip().splitlines()[-1][:200] if (p.stdout or p.stderr).strip() else '  fixledger: no output')
+    except Exception as ex:   # never fail a land for the dataset
+        try:
+            print('  fixledger: skipped (%r)' % (ex,))
+        except Exception:
+            pass
+
+
 def main():
     a = sys.argv[1:]
     wt = os.environ.get('LR2_INTEGRATOR') or os.path.join(os.path.dirname(SHARED), 'lr2-wt', 'integrator')
@@ -182,6 +201,8 @@ def main():
             os.replace(cache + '.tmp', cache)
         except OSError:
             pass
+    if not nobuild:
+        record_fixes(wt, orig, git(wt, 'rev-parse', 'HEAD'), name or branch)
     extra = '; '.join(x for x in (order_note, equiv_note) if x)
     if order_detail:
         print('ordercheck WARNs (advisory: a load/store crossed a call differently from the original; read the original order):')
