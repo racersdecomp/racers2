@@ -589,7 +589,7 @@ def judge(conf, ref, r, out_dir=None, detail=8):
         n_unst = len(unstable) * CELL * CELL
         masked = f", {min(100.0, 100.0 * n_unst / (res['w'] * res['h'])):.1f}% masked as unstable" if unstable else ""
         if res["pixels"] >= MIN_PIXELS:
-            differs = True
+            differs = differs or not conf.get("only")  # with --only the trace decides; pixels are shown
             boxes = " ".join(f"({x0},{y0})-({x1},{y1}):{n}" for x0, y0, x1, y1, n in res["regions"][:6])
             lines.append(f"pixels t={ms / 1000:g}s: DIFFERENT {res['pixels']} px ({100 * res['frac']:.2f}%) in "
                          f"{len(res['regions'])} regions{masked}: {boxes}")
