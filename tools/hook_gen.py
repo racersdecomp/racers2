@@ -1,0 +1,526 @@
+"""Generate the lr2hook.dll patch table and run the static self-check.
+
+Usage (normally via tools/hook_build.sh):
+  python tools/hook_gen.py --dll build-hook/lr2hook.dll --pdb ... --map ... --orig <exe> --src src
+         --functions ghidra_out2/functions.csv --library notes/library_functions.csv
+         --out build-hook/lr2hook.tbl --report build-hook/hook_report.txt
+
+Annotations are paired with the DLL's symbols by reccmp itself (Compare run with the DLL as the
+"recompiled" binary), so the table uses the pairing reccmp scores. Where reccmp cannot pair a
+GLOBAL/VTABLE (initialisers it does not parse, function-local statics, which VC6 does not put in
+the PDB), the generator falls back to (1) the variable / class name in the map file and (2)
+pairing absolute operands between our function and the original instruction by instruction.
+
+Table lines (all numbers hex; read by hook/hookmain.cpp):
+  T <dll TimeDateStamp>                       guard: the table belongs to this exact DLL
+  R <site rva> <new value>                    absolute reference in the DLL to a game global or
+                                              vtable: rewritten to the original's address
+  F <orig> <our rva> <hookable> <our size> <unit> <name>
+                                              implemented function. hookable && allowed by the
+                                              list: `jmp ours` at orig; else `jmp orig` at ours
+  S <orig> <our rva> 0 <our size> <unit> <name>
+                                              STUB / LIBRARY / reccmp-matched CRT: `jmp orig` at ours
+  C <orig> <our rva> 0 <our size> crt <name>  LIBCMT function our DLL linked that also exists in the
+                                              game (notes/library_functions.csv, exact matches):
+                                              `jmp orig` at ours, so our code uses the game's heap,
+                                              stdio and locale state
+"""
+
+import argparse
+import bisect
+import csv
+import difflib
+import logging
+import re
+import struct
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import capstone
+import pefile
+from reccmp.compare.core import Compare
+from reccmp.project.detect import RecCmpProject
+from reccmp.types import EntityType, ImageId
+
+TARGET = "LEGORACERS2"
+# Bodies the original linker folded (identical code shared by several functions). A `jmp ours`
+# there replaces the body for every function sharing it, so they are not hooked by default; our
+# copies jump to the original instead. Move an address to FORCE_HOOKABLE once someone has checked
+# that our body is right for every sharer.
+FOLDED = {0x4038D0, 0x403910, 0x403920, 0x403930, 0x4038E0, 0x40EC90, 0x479030, 0x409190, 0x4BCEF0}
+FORCE_HOOKABLE: set[int] = set()
+CODE_KINDS = ("FUNCTION", "STUB", "LIBRARY", "SYNTHETIC", "TEMPLATE")
+
+ANNOT = re.compile(r"//\s*(FUNCTION|STUB|LIBRARY|GLOBAL|VTABLE|SYNTHETIC|TEMPLATE|STRING):\s*" + TARGET
+                   + r"\s+(0x[0-9a-fA-F]+)")
+HARMLESS = (EntityType.STRING, EntityType.FLOAT, EntityType.WIDECHAR, EntityType.IMPORT, EntityType.IMPORT_THUNK)
+
+
+def parse_annotations(src: Path):
+    """orig address -> list of (kind, file name, line number, declared name or None)."""
+    out = defaultdict(list)
+    for f in sorted(list(src.glob("*.cpp")) + list(src.glob("*.h"))):
+        lines = f.read_text(encoding="utf-8", errors="replace").splitlines()
+        for n, line in enumerate(lines, 1):
+            m = ANNOT.search(line)
+            if not m:
+                continue
+            kind = m.group(1)
+            decl = None
+            for nxt in lines[n:n + 4]:
+                t = nxt.strip()
+                if not t or t.startswith("//"):
+                    continue
+                if kind == "VTABLE":
+                    c = re.match(r"(?:class|struct)\s+(\w+)", t)
+                    decl = c.group(1) if c else None
+                elif kind == "GLOBAL":
+                    c = re.match(r"[^(=;\[{]*?(\w+)\s*(?:\(|=|;|\[|\{)", t)
+                    decl = c.group(1) if c else None
+                break
+            out[int(m.group(2), 16)].append((kind, f.name, n, decl))
+    return out
+
+
+def parse_map(path: Path):
+    """[(absolute address, decorated name, object, is_function)] for public and static symbols."""
+    syms = []
+    pat = re.compile(r"^\s*([0-9a-f]{4}):([0-9a-f]{8})\s+(\S+)\s+([0-9a-f]{8})\s+(f\s+)?(i\s+)?(\S.*)?$")
+    for line in path.read_text(errors="replace").splitlines():
+        m = pat.match(line)
+        if m and m.group(1) != "0000":
+            syms.append((int(m.group(4), 16), m.group(3), (m.group(7) or "").strip(), bool(m.group(5))))
+    return syms
+
+
+def load_functions_csv(path: Path):
+    starts = {}
+    with open(path, newline="") as fh:
+        for row in csv.DictReader(fh):
+            starts[int(row["address"], 16)] = int(row["size"])
+    return starts
+
+
+def load_library_csv(path: Path):
+    by_name = {}
+    with open(path, newline="") as fh:
+        for row in csv.DictReader(fh):
+            if row["match"] == "exact" and row["kind"] == "code":
+                by_name.setdefault(row["name"], set()).add(int(row["address"], 16))
+    return {k: next(iter(v)) for k, v in by_name.items() if len(v) == 1}  # ambiguous names left out
+
+
+def classify(name: str) -> str:
+    if name.startswith("??_7") or "vftable" in name:
+        return "vtable without VTABLE annotation"
+    if name.startswith("?$S") or name.startswith("$S") or name.startswith("_$S"):
+        return "function-local static guard flag"
+    if name.startswith("<unnamed"):
+        return "unnamed data (function-local static object or compiler temp)"
+    return "global without GLOBAL annotation"
+
+
+class Dis:
+    """Instruction streams with their absolute operands, for operand pairing."""
+
+    def __init__(self):
+        self.cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+        self.cs.detail = True
+
+    def stream(self, code: bytes, addr: int):
+        out = []
+        for ins in self.cs.disasm(code, addr):
+            absv = []
+            shape = [ins.mnemonic]
+            for op in ins.operands:
+                if op.type == capstone.x86.X86_OP_MEM:
+                    if op.mem.base == 0 and op.mem.index == 0:
+                        absv.append(op.mem.disp & 0xFFFFFFFF)
+                        shape.append("[abs]")
+                    elif op.mem.index == 0 and op.mem.base != 0 and op.mem.disp & 0xFFFFFFFF > 0x10000:
+                        absv.append(op.mem.disp & 0xFFFFFFFF)
+                        shape.append("[r+abs]")
+                    else:
+                        shape.append("m")
+                elif op.type == capstone.x86.X86_OP_IMM and ins.mnemonic not in ("call", "jmp") and not ins.mnemonic.startswith("j"):
+                    v = op.imm & 0xFFFFFFFF
+                    if v > 0x10000:
+                        absv.append(v)
+                        shape.append("imm")
+                    else:
+                        shape.append(str(v))
+                else:
+                    shape.append("r")
+            out.append((" ".join(shape), absv))
+        return out
+
+
+def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many-statements
+    ap = argparse.ArgumentParser()
+    for a in ("dll", "pdb", "map", "orig", "src", "functions", "library", "out", "report"):
+        ap.add_argument("--" + a, required=True)
+    args = ap.parse_args()
+    logging.basicConfig(level=logging.ERROR)
+
+    dll_path = Path(args.dll)
+    bdir = dll_path.parent
+    root = Path(args.src).resolve().parent
+    (bdir / "reccmp-build.yml").write_text(
+        f"project: {root}\ntargets:\n  {TARGET}:\n    path: {dll_path.resolve()}\n    pdb: {Path(args.pdb).resolve()}\n")
+    cmp = Compare.from_target(RecCmpProject.from_directory(bdir).get(TARGET))
+    db = cmp._db  # pylint: disable=protected-access
+
+    pe = pefile.PE(str(dll_path))
+    base = pe.OPTIONAL_HEADER.ImageBase
+    stamp = pe.FILE_HEADER.TimeDateStamp
+    mem = pe.get_memory_mapped_image()
+    secs = {s.Name.rstrip(b"\0").decode(): (base + s.VirtualAddress, base + s.VirtualAddress + s.Misc_VirtualSize)
+            for s in pe.sections}
+    t_lo, t_hi = secs[".text"]
+    orig_bytes = Path(args.orig).read_bytes()
+    orig_pe = pefile.PE(args.orig, fast_load=True)
+    obase = orig_pe.OPTIONAL_HEADER.ImageBase
+    if not orig_pe.FILE_HEADER.Characteristics & 1:
+        print("warning: the original exe has relocations; addresses assume its preferred base")
+    osecs = {s.Name.rstrip(b"\0").decode(): (obase + s.VirtualAddress, obase + s.VirtualAddress + s.Misc_VirtualSize)
+             for s in orig_pe.sections}
+    otext_lo, otext_hi = osecs[".text"]
+    odata_lo, odata_hi = osecs[".rdata"][0], osecs[".data"][1]
+
+    annots = parse_annotations(Path(args.src))
+    starts = load_functions_csv(Path(args.functions))
+    sorted_starts = sorted(starts)
+    lib = load_library_csv(Path(args.library))
+    map_syms = sorted(parse_map(Path(args.map)))
+    map_addrs = [s[0] for s in map_syms]
+    map_fn = [s for s in map_syms if s[3]]
+    map_fn_addrs = [s[0] for s in map_fn]
+
+    def map_owner(a, fn=False):
+        lst, addrs = (map_fn, map_fn_addrs) if fn else (map_syms, map_addrs)
+        i = bisect.bisect_right(addrs, a) - 1
+        return lst[i] if i >= 0 else None
+
+    def map_next(a):
+        i = bisect.bisect_right(map_addrs, a)
+        return map_addrs[i] if i < len(map_addrs) else a + 4
+
+    # recomp entities (from the PDB) for sizes and kinds of our data
+    rent = sorted((e.recomp_addr, e.get("recomp_size") or 0, e.entity_type, e.name or e.get("symbol") or "")
+                  for e in db.all(ImageId.RECOMP) if e.recomp_addr is not None)
+    rent_starts = [r[0] for r in rent]
+
+    def rent_at(a):
+        i = bisect.bisect_right(rent_starts, a) - 1
+        if i < 0:
+            return None
+        start = rent[i][0]
+        best = None
+        while i >= 0 and rent[i][0] == start:  # several entities can share a start; take the largest
+            if best is None or rent[i][1] > best[1]:
+                best = rent[i]
+            i -= 1
+        return best if start <= a < start + max(best[1], 1) else None
+
+    oent = sorted((e.orig_addr, e.get("orig_size") or 0, e.entity_type) for e in db.all(ImageId.ORIG)
+                  if e.orig_addr is not None and e.entity_type in HARMLESS)
+    oent_starts = [o[0] for o in oent]
+
+    def orig_harmless(a):
+        i = bisect.bisect_right(oent_starts, a) - 1
+        return i >= 0 and oent[i][0] <= a < oent[i][0] + max(oent[i][1], 1)
+
+    report, table, errors = [], [f"T {stamp:08x}"], []
+    covered_rva = set()
+
+    # ---------------- functions ----------------
+    orig_to_recomp = defaultdict(list)
+    for m in db.get_matches_by_type(EntityType.FUNCTION):
+        orig_to_recomp[m.orig_addr].append(m)
+    r2o = {m.recomp_addr: m.orig_addr for ms in orig_to_recomp.values() for m in ms}
+    fentries = {}  # orig -> dict
+    nstub = 0
+    for orig, ms in sorted(orig_to_recomp.items()):
+        m = ms[0]
+        rva = m.recomp_addr - base
+        size = m.get("recomp_size") or 0
+        code = [a for a in annots.get(orig, []) if a[0] in CODE_KINDS]
+        unit = code[0][1] if code else "crt"
+        name = (m.name or m.get("symbol") or "?").replace(" ", "_")
+        covered_rva.add(rva)
+        implemented = (code and all(a[0] in ("FUNCTION", "SYNTHETIC", "TEMPLATE") for a in code)
+                       and not m.get("stub") and not m.get("library"))
+        if not implemented:
+            nstub += 1
+            table.append(f"S {orig:08x} {rva:08x} 0 {size:x} {unit} {name}")
+            continue
+        why = None
+        osize = starts.get(orig)
+        if not otext_lo <= orig < otext_hi:
+            why = "not in the original .text"
+        elif osize is None:
+            why = "not a function start in functions.csv"
+        elif orig in FOLDED and orig not in FORCE_HOOKABLE:
+            why = "folded body shared by several functions"
+        elif len(code) > 1 or len(ms) > 1:
+            why = f"annotated {len(code)} times / matched {len(ms)} times"
+        elif osize < 5:
+            why = f"original is {osize} bytes, no room for a jmp"
+        else:
+            i = bisect.bisect_right(sorted_starts, orig)
+            if i < len(sorted_starts) and sorted_starts[i] < orig + 5:
+                why = f"next function at {sorted_starts[i]:#x} starts inside the jmp"
+        fentries[orig] = {"rva": rva, "size": size, "unit": unit, "name": name, "why": why, "osize": osize or 0}
+
+    # ---------------- CRT unification ----------------
+    recomp_fn_sizes = {r[0]: r[1] for r in rent if r[2] == EntityType.FUNCTION}
+    crt_n, crt_missing = 0, []
+    for addr, name, obj, is_fn in map_syms:
+        if not is_fn or ":" not in obj or (addr - base) in covered_rva:
+            continue
+        if obj.split(":")[0].upper() not in ("LIBCMT", "D3DX8"):
+            continue
+        o = lib.get(name)
+        if o is None:
+            crt_missing.append(f"{name} ({obj})")
+            continue
+        size = recomp_fn_sizes.get(addr) or (map_next(addr) - addr)
+        covered_rva.add(addr - base)
+        table.append(f"C {o:08x} {addr - base:08x} 0 {size:x} crt {name}")
+        crt_n += 1
+
+    # ---------------- data redirection ----------------
+    # ranges: (our start, our end, orig start, name, source)
+    ranges = []
+    src_count = defaultdict(int)
+    for etype in (EntityType.DATA, EntityType.VTABLE):
+        for m in db.get_matches_by_type(etype):
+            size = m.get("recomp_size") or m.size(ImageId.RECOMP) or 4
+            ranges.append((m.recomp_addr, m.recomp_addr + size, m.orig_addr, m.name, "reccmp"))
+            src_count["reccmp " + etype.name] += 1
+    matched_orig = {r[2] for r in ranges}
+
+    # (1) name fallback for annotations reccmp did not pair
+    unpaired = []
+    for addr, entries in sorted(annots.items()):
+        for kind, f, n, decl in entries:
+            if kind in CODE_KINDS and addr not in orig_to_recomp:
+                unpaired.append(f"  {kind} {addr:#x} {f}:{n}: no function in the DLL (not compiled or name clash)")
+            if kind not in ("GLOBAL", "VTABLE") or addr in matched_orig:
+                continue
+            cands = []
+            if decl:
+                if kind == "VTABLE":
+                    cands = [s for s in map_syms if s[1] == f"??_7{decl}@@6B@"]
+                else:
+                    cands = [s for s in map_syms if s[1].startswith(f"?{decl}@@") and not s[3]]
+                    if len(cands) > 1:
+                        cands = [s for s in cands if s[2].startswith(f.replace(".h", ".cpp"))] or cands
+            if len(cands) == 1:
+                a = cands[0][0]
+                e = rent_at(a)
+                size = e[1] if e and e[0] == a and e[1] else map_next(a) - a
+                ranges.append((a, a + size, addr, cands[0][1], "map-name"))
+                matched_orig.add(addr)
+                src_count["by name from the map (reccmp did not pair)"] += 1
+                report.append(f"  name-paired {kind} {addr:#x} {f}:{n} -> {cands[0][1]} size {size:#x}")
+            else:
+                why = "no DLL symbol (not emitted: unused in the DLL)" if not cands else f"{len(cands)} candidates"
+                unpaired.append(f"  {kind} {addr:#x} {f}:{n} {decl}: {why}")
+
+    def in_ranges(v, rs, starts_):
+        i = bisect.bisect_right(starts_, v) - 1
+        return rs[i] if i >= 0 and rs[i][0] <= v < rs[i][1] else None
+
+    ranges.sort()
+    rstarts = [r[0] for r in ranges]
+
+    # (2) operand pairing between our implemented functions and the originals
+    dis = Dis()
+    obs = defaultdict(lambda: defaultdict(int))  # our value -> {orig value: count}
+    obs_fn = defaultdict(set)
+    for orig, fe in fentries.items():
+        ours = dis.stream(bytes(mem[fe["rva"]:fe["rva"] + fe["size"]]), base + fe["rva"])
+        theirs = dis.stream(orig_bytes[orig - obase:orig - obase + fe["osize"]], orig)
+        sm = difflib.SequenceMatcher(None, [s for s, _ in ours], [s for s, _ in theirs], autojunk=False)
+        for blk in sm.get_matching_blocks():
+            for k in range(blk.size):
+                for ov, tv in zip(ours[blk.a + k][1], theirs[blk.b + k][1]):
+                    if not (secs[".rdata"][0] <= ov < secs[".data"][1]) or not (odata_lo <= tv < odata_hi):
+                        continue
+                    if in_ranges(ov, ranges, rstarts):
+                        continue
+                    e = rent_at(ov)
+                    if (e and e[2] in HARMLESS) or orig_harmless(tv):
+                        continue
+                    obs[ov][tv] += 1
+                    obs_fn[ov].add(orig)
+    inferred = {}  # our exact value -> orig value
+    conflicts = []
+    by_entity = defaultdict(dict)
+    for ov, tvs in obs.items():
+        if len(tvs) > 1:
+            conflicts.append(f"  {ov:#x}: " + ", ".join(f"{t:#x} x{c}" for t, c in tvs.items()))
+            continue
+        tv = next(iter(tvs))
+        e = rent_at(ov)
+        key = e[0] if e else ov
+        by_entity[key][ov] = tv
+    for key, pairs in by_entity.items():
+        deltas = {tv - ov for ov, tv in pairs.items()}
+        if len(deltas) != 1:
+            conflicts.append(f"  entity {key:#x}: inconsistent deltas {sorted(hex(d) for d in deltas)}")
+            continue
+        d = deltas.pop()
+        e = rent_at(key)
+        if e and e[0] == key and e[1]:
+            ranges.append((key, key + e[1], key + d, e[3], "operand-pairing"))
+        else:
+            for ov in pairs:
+                inferred[ov] = ov + d
+    ranges.sort()
+    rstarts = [r[0] for r in ranges]
+    for i in range(1, len(ranges)):
+        if ranges[i][0] < ranges[i - 1][1]:
+            report.append(f"warning: overlapping redirect ranges {ranges[i-1][3]} / {ranges[i][3]}")
+    n_inferred_ranges = sum(1 for r in ranges if r[4] == "operand-pairing")
+
+    # (3) walk the relocations
+    nrel = 0
+    dead = 0
+    gaps = defaultdict(lambda: {"refs": 0, "users": set(), "cat": "", "obj": "", "inferred": None})
+    for blk in pe.DIRECTORY_ENTRY_BASERELOC:
+        for ent in blk.entries:
+            if ent.type != 3:
+                continue
+            site = ent.rva
+            val = struct.unpack_from("<I", mem, site)[0]
+            r = in_ranges(val, ranges, rstarts)
+            new = (r[2] + val - r[0]) if r else inferred.get(val)
+            site_abs = base + site
+            if new is not None:
+                if in_ranges(site_abs, ranges, rstarts):
+                    dead += 1  # inside our own (dead) copy of a redirected object
+                    continue
+                table.append(f"R {site:08x} {new:08x}")
+                nrel += 1
+                continue
+            # not redirected: a reference from game-source code to game-source data?
+            if not t_lo <= site_abs < t_hi or t_lo <= val < t_hi or not secs[".rdata"][0] <= val < secs[".data"][1]:
+                continue
+            fn = map_owner(site_abs, fn=True)
+            if not fn or not fn[2].endswith(".cpp.obj") or fn[2].startswith("hookmain"):
+                continue
+            e = rent_at(val)
+            if e and e[2] in HARMLESS:
+                continue
+            ms = map_owner(val)
+            if e and e[3]:
+                name = e[3]
+            elif ms and ms[0] == val:
+                name = ms[1]
+            else:
+                name = f"<unnamed {val - base:#x} after {ms[1] if ms else '?'}>"
+            if ms and (":" in ms[2] or ms[2] in ("<linker-defined>",)) and not name.startswith("<unnamed"):
+                continue  # CRT / library data
+            if name.startswith("__real") or name.startswith("??_C@") or name.startswith("$SG"):
+                continue  # literal constants: harmless duplicates
+            is_vtable = "vftable" in name or name.startswith("??_7")
+            if secs[".rdata"][0] <= val < secs[".rdata"][1] and not is_vtable:
+                continue  # read-only constant (e.g. a unit's own g_pi): a harmless duplicate
+            g = gaps[name]
+            g["refs"] += 1
+            g["obj"] = ms[2] if ms else "?"
+            g["users"].add((fn[0], fn[1]))
+            g["cat"] = classify(name)
+
+    # References only from static initialisers ($E) touch nothing but our own copies.
+    only_init = [k for k, g in gaps.items() if all(u[1].startswith("_$E") for u in g["users"])]
+    for k in only_init:
+        del gaps[k]
+    # An implemented function that touches a gap is not hooked by default: it would read or write
+    # its own private copy instead of the game's state.
+    o_of_fn = {base + fe["rva"]: o for o, fe in fentries.items()}
+    # An un-annotated vtable only breaks vtable-identity checks (its slots reach our functions,
+    # which jump back to the original when disabled), so it is reported but does not block hooking.
+    for name, g in gaps.items():
+        if g["cat"].startswith("vtable"):
+            continue
+        for ua, un in g["users"]:
+            o = o_of_fn.get(ua)
+            if o is not None and fentries[o]["why"] is None:
+                fentries[o]["why"] = f"uses un-redirected data {name}"
+
+    nf = defaultdict(int)
+    not_hookable = []
+    for orig, fe in sorted(fentries.items()):
+        hookable = 0 if fe["why"] else 1
+        nf["implemented, hookable" if hookable else "implemented, not hookable"] += 1
+        if fe["why"]:
+            not_hookable.append(f"  {orig:#x} {fe['unit']} {fe['name']}: {fe['why']}")
+        table.append(f"F {orig:08x} {fe['rva']:08x} {hookable} {fe['size']:x} {fe['unit']} {fe['name']}")
+
+    Path(args.out).write_text("\n".join(table) + "\n")
+
+    # ---------------- self-check ----------------
+    seen = set()
+    for line in table:
+        p = line.split()
+        if p[0] in ("F", "S", "C"):
+            o, r = int(p[1], 16), int(p[2], 16)
+            if not t_lo <= base + r < t_hi:
+                errors.append(f"{line}: our address not in the DLL .text")
+            if not otext_lo <= o < otext_hi:
+                errors.append(f"{line}: original address not in the game .text")
+            if p[0] == "F" and p[3] == "1":
+                if o in seen:
+                    errors.append(f"{line}: original hooked twice")
+                seen.add(o)
+                if starts.get(o, 0) < 5:
+                    errors.append(f"{line}: hook target not a >=5-byte function start")
+        elif p[0] == "R":
+            site, v = int(p[1], 16), int(p[2], 16)
+            if not any(lo <= base + site < hi for lo, hi in secs.values()):
+                errors.append(f"{line}: site outside the DLL image")
+            if not obase <= v < osecs[".rsrc"][0]:
+                errors.append(f"{line}: new value outside the game image")
+
+    out = [f"lr2hook table: {len(table)} lines, dll timestamp {stamp:08x}, base {base:#x}"]
+    out += [f"functions: {k}: {v}" for k, v in sorted(nf.items())]
+    out.append(f"functions: stub/library/crt matched by reccmp (ours -> orig): {nstub}")
+    out.append(f"crt functions unified with the game's by name: {crt_n}")
+    out += [f"redirect ranges: {k}: {v}" for k, v in sorted(src_count.items())]
+    out.append(f"redirect ranges: inferred by operand pairing: {n_inferred_ranges}; single inferred addresses: {len(inferred)}")
+    out.append(f"references redirected: {nrel} (plus {dead} inside dead copies, left alone)")
+    out.append(f"source gaps (un-redirected game data used by our code): {len(gaps)}; "
+               f"{len(only_init)} more only touched by our static initialisers (harmless)")
+    out.append(f"self-check errors: {len(errors)}")
+    out += ["  " + e for e in errors]
+    out.append(f"\nSOURCE GAPS ({len(gaps)}): our code uses its own copy; if the game also uses the object it needs a "
+               "GLOBAL / VTABLE annotation (function-local statics: move to file scope or accept the operand pairing)")
+    for name, g in sorted(gaps.items(), key=lambda kv: (kv[1]["cat"], kv[1]["obj"], kv[0])):
+        us = sorted(f"{r2o[a]:#x}" if a in r2o else n for a, n in g["users"])
+        out.append(f"  [{g['cat']}] {g['obj']}: {name} ({g['refs']} refs; used by {', '.join(us[:5])}"
+                   f"{' ...' if len(us) > 5 else ''})")
+    out.append(f"\nannotations not paired with anything in the DLL ({len(unpaired)}):")
+    out += unpaired
+    out.append(f"\nimplemented but not hookable ({len(not_hookable)}):")
+    out += not_hookable
+    out.append(f"\noperand-pairing conflicts, not used ({len(conflicts)}):")
+    out += conflicts
+    out.append(f"\nredirections inferred by operand pairing:")
+    out += [f"  {r[3]} {r[0]:#x}-{r[1]:#x} -> {r[2]:#x}" for r in ranges if r[4] == "operand-pairing"]
+    out += [f"  {ov:#x} -> {tv:#x} (functions {', '.join(hex(f) for f in sorted(obs_fn[ov]))})" for ov, tv in sorted(inferred.items())]
+    out += report
+    out.append(f"\nLIBCMT functions in the DLL with no exact game counterpart ({len(crt_missing)}): they use our own"
+               " CRT state (fine if pure; a problem if called with game heap blocks or FILE*s)")
+    out += ["  " + c for c in sorted(crt_missing)]
+    Path(args.report).write_text("\n".join(out) + "\n")
+    print("\n".join(out[:12 + len(errors)]))
+    print(f"full report: {args.report}")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
