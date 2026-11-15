@@ -62,7 +62,7 @@ def common(ap):
 def search_flags(ap):
     ap.add_argument("--budget", type=int, default=0, help="candidates to compile (0 = no limit)")
     ap.add_argument("--time", type=float, default=0, help="seconds (0 = no limit)")
-    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) - 2))
+    ap.add_argument("--jobs", type=int, default=6)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--pop", type=int, default=8, help="population size")
     ap.add_argument("--temp", type=float, default=0.01, help="initial annealing temperature (score units)")

@@ -504,7 +504,8 @@ def p_reassoc(ctx):
         for n, _p in root.walk():
             if n.kind != "bin" or n.op not in REASSOC_OPS or not ctx.pure(n) or ctx.allow_fp is None:
                 continue
-            if not all(ctx.kind(k) == "int" for k in n.kids) or not ctx.int_only(n):
+            okk = ("int", "ptr") if n.op == "+" else ("int",)
+            if not all(ctx.kind(k) in okk for k in n.kids) or not ctx.int_only(n):
                 continue
             l, r = n.kids
             lu = l.kids[0] if l.kind == "paren" else l
@@ -704,8 +705,9 @@ def p_reorder_stmts(ctx):
     if s is None:
         return None
     a, b = s
-    new = ctx.sub(b.lo, b.hi) + ctx.sub(a.lo, a.hi)
-    return ctx.splice(a.lo, b.hi, new)
+    na = ctx.sub(a.lo, a.hi)
+    na[0].ws = ctx.toks[b.lo].ws  # keep one statement per line
+    return ctx.splice(a.lo, b.hi, ctx.sub(b.lo, b.hi) + na)
 
 
 def decl_type_text(ctx, d):
@@ -1115,7 +1117,81 @@ def p_fold_helper(ctx):
 
 # ---------------------------------------------------------------------------------------------- registry
 
+def p_commute_any(ctx):
+    """swap the operands of + * & | ^ == != without the integer/pointer type checks (pure operands
+    only). Exact for integers, pointers and IEEE floats; wrong only for a class with an asymmetric
+    operator, so it is --unsafe and verify (equiv.py) decides."""
+    sites = []
+    for root, _ in ctx.all_exprs():
+        for n, _p in root.walk():
+            if n.kind == "bin" and n.op in P.COMMUTATIVE and ctx.pure(n) and not any(k.kind == "atom" and ctx.toks[k.lo].kind == "str" for k in n.kids):
+                sites.append(n)
+    n = ctx.pick(sites)
+    if n is None:
+        return None
+    a, b = n.kids
+    p = BINP(n.op)
+    new = paren_if(ctx, b, p - 1 if b.kind == "bin" and b.op == n.op and n.op in ("+", "*") else p) + T(n.op) + paren_if(ctx, a, p)
+    return ctx.splice(n.lo, n.hi, new)
+
+
+def p_sink_decl(ctx):
+    """move an initialised scalar declaration (pure initialiser) later, up to its first use, or earlier"""
+    sites = []
+    for blk, _ in ctx.stmts(("block",)):
+        body = blk.body
+        for i, d in enumerate(body):
+            if d.kind != "decl" or len(d.names) != 1 or d.static or not d.names[0]["init"] or d.names[0]["init"][2] != "=":
+                continue
+            if not P.scalar_decl(ctx, d) or ctx.toks[d.names[0]["name_i"] - 1].text == "&":
+                continue
+            nm = d.names[0]["name"]
+            first = None
+            for j in range(i + 1, len(body)):
+                if any(ctx.toks[q].text == nm for q in range(body[j].lo, body[j].hi)):
+                    first = j
+                    break
+            if first is None:
+                continue
+            for p in range(i + 2, first + 1):       # new position: before body[p]
+                if body[p].kind in ("case", "default", "label"):
+                    continue
+                if P.decl_movable(ctx, d, blk, i, p - 1):
+                    sites.append(("down", blk, i, p))
+            for q in range(0, i):                    # earlier: before body[q]
+                if body[q].kind in ("case", "default", "label"):
+                    continue
+                names = {nm}
+                if any(names & P.names_in(ctx, body[k]) for k in range(q, i)):
+                    continue
+                if P.decl_movable(ctx, d, blk, q, i):
+                    sites.append(("up", blk, i, q))
+    s = ctx.pick(sites)
+    if s is None:
+        return None
+    how, blk, i, p = s
+    d = blk.body[i]
+    decl = ctx.sub(d.lo, d.hi)
+    toks = list(ctx.toks)
+    if how == "down":
+        pos = blk.body[p].lo
+        ws = toks[pos].ws
+        decl[0].ws = ws
+        toks[pos] = S.clone(toks[pos], ws)
+        toks = toks[:pos] + decl + toks[pos:]
+        del toks[d.lo:d.hi]
+    else:
+        pos = blk.body[p].lo
+        ws = toks[pos].ws
+        decl[0].ws = ws
+        del toks[d.lo:d.hi]
+        toks = toks[:pos] + decl + toks[pos:]
+    return toks
+
+
 P.PASSES.extend([
+    P.Pass("commute_any", p_commute_any, False, False, 1.0),
+    P.Pass("sink_decl", p_sink_decl, True, False, 2.0),
     P.Pass("hoist_multi", p_hoist_multi, True, False, 1.5),
     P.Pass("unhoist", p_unhoist, True, False, 1.5),
     P.Pass("ref_temp", p_ref_temp, True, False, 1.0),
