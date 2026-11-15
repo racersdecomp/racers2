@@ -381,7 +381,7 @@ void cUnk0x477fd0::FUN_004780b0(const sVec3* p_pos, const int* p_color, float p_
 	cGeyser* geyser;
 
 	m_count++;
-	geyser = m_geyser[m_count];
+	geyser = m_geyser[m_count - 1];
 	if (m_count == 8) {
 		FUN_004ab2a0("Trying to allocate Too many Geysers\r\n");
 	}

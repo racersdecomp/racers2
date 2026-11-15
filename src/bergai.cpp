@@ -158,7 +158,7 @@ void cBergAIObject::FUN_0043e500()
 void cBergAIObject::FUN_0043e510(float p_time)
 {
 	unsigned int input = FUN_0044a4f0(0)->m_flags;
-	if (input & 0x100) {
+	if (input & 1) {
 		FUN_0043e480(10);
 	}
 	if (m_unk0x224 > 0.0f) {
@@ -188,9 +188,9 @@ void cBergAIObject::FUN_0043e5c0(float p_time)
 		m_anim->FUN_004c56a0(0, 1.0f, 1.0f - m_unk0x224, 0);
 	}
 	unsigned int flags = FUN_0044a4f0(0)->m_flags;
-	if (flags & 0x200) {
+	if (flags & 2) {
 		m_unk0x220 = m_unk0x220 - g_unk0x531318 * 3.0f;
-	} else if (flags & 0x100) {
+	} else if (flags & 1) {
 		if (m_unk0x220 < g_unk0x531314) {
 			m_unk0x220 = g_unk0x531318 + m_unk0x220;
 			if (m_unk0x220 > g_unk0x531314) {

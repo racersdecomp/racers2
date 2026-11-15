@@ -604,7 +604,7 @@ int cCorkscrew::VTable0x18(float p_time)
 		if (m_unk0x19c > 5.0f || m_unk0x1a4) {
 			FUN_00485240();
 			VTable0x60();
-			((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->FUN_00474010(&m_pos, 1.0f, 15.0f, 2.7f, 0, m_unk0x1fc, m_unk0x200, 0);
+			((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->FUN_00474010(&m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_unk0x1fc, m_unk0x200, 0);
 			((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->FUN_00473f80(&m_pos, 1.0f);
 
 			if (m_unk0x1a4 && g_unk0x549dfc->m_unk0x4d0 >= 4) {

@@ -62,7 +62,7 @@ class cCorkSpawnerView {
 public:
 	cUnk0x4731f0* FUN_inline_Real() { return (cUnk0x4731f0*) this; }
 	void FUN_00473f80(sVec3* p_pos, float p_scale) { FUN_inline_Real()->FUN_00473f80(p_pos, p_scale); }
-	void FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, int p_d, unsigned int p_colour1, unsigned int p_colour2, int p_e)
+	void FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, unsigned int p_colour1, unsigned int p_colour2, int p_e)
 	{
 		FUN_inline_Real()->FUN_00474010(p_pos, p_a, p_b, p_c, p_d, p_colour1, p_colour2, p_e);
 	}
