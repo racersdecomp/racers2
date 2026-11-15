@@ -792,12 +792,6 @@ sVec3* cUnk0x47b230::FUN_0047b400(float)
 	return 0;
 }
 
-// autostub: ?FUN_00486700@cIceCrystal@@QAEXXZ
-// STUB: LEGORACERS2 0x486700
-void cIceCrystal::FUN_00486700()
-{
-}
-
 // autostub: ?FUN_00489970@cAIManager@@QAEXPAXH@Z
 // STUB: LEGORACERS2 0x489970
 void cAIManager::FUN_00489970(void*, int)
