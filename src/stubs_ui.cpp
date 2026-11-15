@@ -19,9 +19,38 @@
 #include "gameprogress.h"
 #include "cineslot.h"
 #include "foyerhotspot.h"
+#include "carbuilderscreen.h"
 
 
 
+
+// STUB: LEGORACERS2 0x401b80
+void cCarBuilderObject::FUN_00401b80()
+{
+}
+
+// STUB: LEGORACERS2 0x401ee0
+void cCarBuilderObject::FUN_00401ee0()
+{
+}
+
+// STUB: LEGORACERS2 0x401f80
+int cCarBuilderObject::FUN_00401f80(sVec3* p_out, int p_flag)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4059a0
+int FUN_004059a0(const char* p_a, const char* p_b)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x405cf0
+int cCarBuilderPart::FUN_00405cf0(int p_a, int p_b, sVec3* p_out, int p_flag)
+{
+	return 0;
+}
 
 // STUB: LEGORACERS2 0x406040
 cGmObj0x80::cGmObj0x80(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
@@ -267,6 +296,41 @@ void cGameManager::FUN_0045f610() {}
 // STUB: LEGORACERS2 0x45f6c0
 void cGameManager::FUN_0045f6c0() {}
 
+// STUB: LEGORACERS2 0x45faf0
+void cVoicePlayer::FUN_0045faf0(unsigned int p_a, int p_b, float p_c, int p_d)
+{
+}
+
+// STUB: LEGORACERS2 0x466470
+void FUN_00466470()
+{
+}
+
+// STUB: LEGORACERS2 0x4677c0
+void FUN_004677c0()
+{
+}
+
+// STUB: LEGORACERS2 0x467ff0
+void FUN_00467ff0()
+{
+}
+
+// STUB: LEGORACERS2 0x468350
+void FUN_00468350()
+{
+}
+
+// STUB: LEGORACERS2 0x468f40
+void FUN_00468f40()
+{
+}
+
+// STUB: LEGORACERS2 0x469c50
+void FUN_00469c50()
+{
+}
+
 // STUB: LEGORACERS2 0x475b80
 void cUnk0x475a50::FUN_00475b80(void* p_a) {}
 
@@ -485,3 +549,35 @@ float cUnk0x4d1d90::FUN_004d1aa0(int, float, int, int) { return 0; }
 
 // Shared bare ret at 0x479030 (annotated elsewhere).
 void sCineSlot::FUN_00479030() {}
+
+// ---- w/g41 (carbuilderscreen.cpp): data read from the original exe ----
+// GLOBAL: LEGORACERS2 0x53ee34
+int g_unk0x53ee34[5] = { 7, 8, 7, 8, 6 };
+
+// GLOBAL: LEGORACERS2 0x53ee48
+int g_unk0x53ee48[5] = { 0, 7, 16, 23, 31 };
+
+// .bss (filled at run time).
+// GLOBAL: LEGORACERS2 0x56d998
+char g_unk0x56d998[14][0x80];
+
+// Float pairs (copied as raw dwords).
+// GLOBAL: LEGORACERS2 0x5327d0
+int g_unk0x5327d0[74] = {
+	0x3f99999a, 0x0, 0x3f800000, 0x3f000000, 0x3f800000, 0x3f333333, 0x3fb33333, 0x3e4ccccd,
+	0x3f666666, 0x0, 0x3f800000, 0x0, 0x3f666666, 0x3f99999a, 0x3fa66666, 0x3f000000,
+	0x3fa66666, 0x3e4ccccd, 0x3f800000, 0x0, 0x3f800000, 0x0, 0x3f800000, 0x3f19999a,
+	0x3f800000, 0x3f19999a, 0x3f666666, 0x0, 0x3f666666, 0x3fe66666, 0x3fa66666, 0x3e4ccccd,
+	0x3fa66666, 0x3e99999a, 0x3fa66666, 0x3ecccccd, 0x3f800000, 0x3ecccccd, 0x3f800000, 0x0,
+	0x3f8ccccd, 0x3f000000, 0x3f8ccccd, 0x3f800000, 0x3f800000, 0x0, 0x3fb33333, 0x3e4ccccd,
+	0x3fc00000, 0x3f000000, 0x3f99999a, 0x3e4ccccd, 0x3f99999a, 0x0, 0x3f8ccccd, 0xbe99999a,
+	0x3fc00000, 0x0, 0x3f99999a, 0x3e99999a, 0x3f99999a, 0x3ecccccd, 0x3fa66666, 0x3f4ccccd,
+	0x3f99999a, 0x3f000000, 0x3f8ccccd, 0xbdcccccd, 0x3f8ccccd, 0x3e4ccccd, 0x3f8ccccd, 0x3dcccccd,
+	0x3f800000, 0x3e99999a,
+};
+
+// GLOBAL: LEGORACERS2 0x5328f8
+int g_unk0x5328f8 = 0x3f4ccccd; // 0.8f
+
+// GLOBAL: LEGORACERS2 0x5328fc
+int g_unk0x5328fc = 0xbecccccd; // -0.4f

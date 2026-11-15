@@ -112,6 +112,7 @@ struct sIconDesc {
 class cIconSet {
 public:
 	cIconSet();                                       // 0x460680 (out of line)
+	~cIconSet() { ((cGameManager*) this)->FUN_00479030(); } // the shared empty function
 	void FUN_00460690(const sIconDesc* p_descs, int p_count); // build the sprites
 	void FUN_004608a0();                              // show all
 	void FUN_004608d0();                              // hide all
@@ -230,7 +231,7 @@ struct sMenuBox {
 class cScrollingMenu {
 public:
 	cScrollingMenu(int p_capacity);                 // 0x4609e0
-	void FUN_00460a50();                            // destroys m_icons
+	~cScrollingMenu();                              // 0x460a50 (destroys m_icons)
 	void FUN_00460a60();                            // allocate
 	void FUN_00460b10(sRowDesc* p_desc);            // set up a row
 	void FUN_00460b60(sItemDesc* p_desc, int p_mask); // add an item

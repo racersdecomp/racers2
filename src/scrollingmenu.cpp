@@ -283,10 +283,9 @@ cScrollingMenu::cScrollingMenu(int p_capacity)
 }
 
 // FUNCTION: LEGORACERS2 0x460a50
-void cScrollingMenu::FUN_00460a50()
+cScrollingMenu::~cScrollingMenu()
 {
-	// 0x479030 is a bare ret shared by several classes; declared on cGameManager (gamemanager.h).
-	((cGameManager*) &m_icons)->FUN_00479030();
+	// m_icons' destructor is 0x479030, the bare ret shared by several classes.
 }
 
 // FUNCTION: LEGORACERS2 0x460a60
