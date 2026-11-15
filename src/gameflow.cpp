@@ -1,4 +1,5 @@
 #include "window.h"
+#include "skeleton.h"
 #include "frontend.h"
 #include "unk53648c.h"
 #include "vizshapes.h"
@@ -33,7 +34,7 @@ inline void cGfScreen70::FUN_00464700() { ((cCharBuilder*) this)->FUN_00464700()
 inline void cGfScreen70::FUN_004647c0() { ((cCharBuilder*) this)->FUN_004647c0(); }
 inline void cGfG554478::FUN_00406960() { ((cNetScreenA*) this)->FUN_00406960(); }
 inline void cGfG5544b4::FUN_00497280() { ((cBonusGame*) this)->FUN_00497280(); }
-inline void cGfSub64::FUN_004c26e0(int p_a) { ((sCamOwner*) this)->FUN_004c26e0(p_a); }
+inline void cGfSub64::FUN_004c26e0(int p_a) { ((cSkeleton*) this)->FUN_004c26e0(p_a); }
 inline void cHudSprite::FUN_0044f6e0(int p_a) { ((cMiniFig*) this)->FUN_0044f6e0(p_a); }
 inline void FUN_00494e60() { ((cNetSession*) g_unk0x5544b0)->FUN_00494e60(); }
 inline void FUN_00494e20() { ((cNetSession*) g_unk0x5544b0)->FUN_00494e20(); }
