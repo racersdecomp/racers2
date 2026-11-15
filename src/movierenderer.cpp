@@ -37,8 +37,6 @@
 // by the player function (0x5496a8 / 0x549698) are __uuidof of the interfaces.
 struct __declspec(uuid("{71771540-2017-11cf-ae26-0020afd79767}")) CLSID_MovieRenderer;
 
-// The Direct3D device (0x58b8f0).
-extern IDirect3DDevice8* g_unk0x58b8f0;
 
 // FUNCTION: LEGORACERS2 0x499920
 cMovieRenderer::cMovieRenderer(LPUNKNOWN p_unknown, HRESULT* p_result)
@@ -87,7 +85,7 @@ HRESULT cMovieRenderer::CheckMediaType(const CMediaType* p_type)
 HRESULT cMovieRenderer::SetMediaType(const CMediaType* p_type)
 {
 	VIDEOINFO* info = (VIDEOINFO*) p_type->pbFormat;
-	IDirect3DDevice8* device = g_unk0x58b8f0;
+	IDirect3DDevice8* device = g_display.m_device;
 	int i = 0;
 
 	m_ready = 0;
@@ -199,7 +197,7 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 	if (m_sysTextures[0] != NULL) {
 		int bytesPerPixel = m_bytesPerPixel;
 		cTextureEntrySub info = m_formatInfo;
-		IDirect3DDevice8* device = g_unk0x58b8f0;
+		IDirect3DDevice8* device = g_display.m_device;
 		unsigned char* source;
 		D3DLOCKED_RECT locked;
 		int index = 0;
@@ -460,7 +458,7 @@ void cMovieRenderer::FUN_0049a210()
 				if ((*tex)->UnlockRect(0) != 0) {
 					return;
 				}
-				g_unk0x58b8f0->UpdateTexture(*tex, tex[8]);
+				g_display.m_device->UpdateTexture(*tex, tex[8]);
 				index++;
 				tex++;
 			} while (index < m_numTextures);

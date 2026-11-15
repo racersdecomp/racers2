@@ -42,6 +42,12 @@ class cRandomInt {
 public:
 	cRandomInt();
 
+	unsigned int FUN_inline_Next()
+	{
+		m_seed = m_mul * m_seed + m_add;
+		return m_seed;
+	}
+
 	unsigned int m_mul;  // 0x00
 	unsigned int m_add;  // 0x04
 	unsigned int m_seed; // 0x08

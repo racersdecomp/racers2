@@ -59,17 +59,32 @@ public:
 	virtual void VTable0x0c(cObject* p_object); // 0x491040: draw
 	virtual void VTable0x10();             // 0x490dc0: shut down
 
-	int m_unk0x04;                         // 0x04
-	int m_unk0x08;                         // 0x08
-	int m_unk0x0c;                         // 0x0c
-	char m_unk0x10[0x54 - 0x10];           // 0x10
-	sModelMesh* m_unk0x54;              // 0x54
-	char m_unk0x58[0x70 - 0x58];           // 0x58
-	int m_unk0x70;                         // 0x70
-	int m_unk0x74;                         // 0x74
-	char m_unk0x78[0xbc - 0x78];           // 0x78
-	sModelMesh* m_unk0xbc;              // 0xbc
-	char m_unk0xc0[0xd8 - 0xc0];           // 0xc0
+	// Two rings of the same shape: the band (material, texture, angle ... at 0x08) and the shell
+	// (the same fields at 0x70). The euler angles turn by the speed each update, the colour is
+	// looked up from the angle.
+	int m_unk0x04;                         // 0x04 segments of the band
+	int m_unk0x08;                         // 0x08 band material
+	int m_unk0x0c;                         // 0x0c band texture
+	int m_unk0x10;                         // 0x10 hue angle, 0x1680000 = a full turn
+	int m_unk0x14;                         // 0x14 its speed
+	sVec3 m_unk0x18;                       // 0x18 euler angles
+	sVec3 m_unk0x24;                       // 0x24 their speed
+	sMatrix33 m_unk0x30;                   // 0x30
+	sModelMesh* m_unk0x54;                 // 0x54
+	sUnk0x4c06d0* m_unk0x58;               // 0x58 the band's material
+	sMaterialColourValue m_unk0x5c;        // 0x5c colour of the band
+	float m_unk0x6c;                       // 0x6c brightness of the band's colour
+	int m_unk0x70;                         // 0x70 shell material
+	int m_unk0x74;                         // 0x74 shell texture
+	int m_unk0x78;                         // 0x78 hue angle
+	int m_unk0x7c;                         // 0x7c its speed
+	sVec3 m_unk0x80;                       // 0x80 euler angles
+	sVec3 m_unk0x8c;                       // 0x8c their speed
+	sMatrix33 m_unk0x98;                   // 0x98
+	sModelMesh* m_unk0xbc;                 // 0xbc
+	sUnk0x4c06d0* m_unk0xc0;               // 0xc0 the shell's material
+	sMaterialColourValue m_unk0xc4;        // 0xc4 colour of the shell
+	float m_unk0xd4;                       // 0xd4 brightness of the shell
 };
 
 // The "bonus game pickup" sprite.
@@ -94,7 +109,7 @@ public:
 	sMatrix33 m_matrixA;                   // 0x2c
 	sMatrix33 m_matrixB;                   // 0x50
 	sModelMesh* m_unk0x74;                 // 0x74
-	int m_unk0x78;                         // 0x78
+	sUnk0x4c06d0* m_unk0x78;               // 0x78 material
 	float m_colourA[4];                    // 0x7c
 	float m_colourB[4];                    // 0x8c
 };

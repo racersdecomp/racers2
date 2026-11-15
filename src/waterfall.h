@@ -12,27 +12,8 @@
 // "Steam point particles"). Both draw sprites from the particle pool (g_unk0x67a318). The member
 // names are guesses from behaviour.
 
-#ifndef CARBUILDERWHEEL_H
-// sObjectFlags as in carbuilderwheel.h (its constructor is the out-of-line 0x404150).
-struct sObjectFlags {
-	sObjectFlags(int p_a, int p_b, int p_c, int p_d, unsigned char p_e, int p_f, unsigned char p_g, int p_h, int p_i, int p_j);
-
-	unsigned int m_bit0 : 1;
-	unsigned int m_bit1 : 1;
-	unsigned int m_bit2 : 1;
-	unsigned int m_bit3 : 1;
-	unsigned int m_bit4 : 1;
-	unsigned int m_bits5 : 8;
-	unsigned int m_bits13 : 8;
-	unsigned int m_bit21 : 1;
-	unsigned int m_bit22 : 1;
-	unsigned int m_bit23 : 1;
-	unsigned int m_bit24 : 1;
-	unsigned int m_bit25 : 1;
-	unsigned int m_bits26 : 6;
-};
+#include "objflags.h"
 extern char g_unk0x553888[];
-#endif
 
 // Head of the descriptions both classes keep a copy of at +0x58: the default is flags 0, name
 // "NoName", parent "". The constructor is inline (the original copies the pieces).
