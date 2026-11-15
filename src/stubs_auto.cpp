@@ -553,18 +553,6 @@ sVec2::sVec2()
 {
 }
 
-// autostub: ?FUN_0042d270@cHudManager@@QAEXXZ
-// STUB: LEGORACERS2 0x42d270
-void cHudManager::FUN_0042d270()
-{
-}
-
-// autostub: ?FUN_0042d6e0@cHud@@QAEXXZ
-// STUB: LEGORACERS2 0x42d6e0
-void cHud::FUN_0042d6e0()
-{
-}
-
 // autostub: ?FUN_00438540@cUnk0x438fd0Bubble@@QAEXXZ
 // STUB: LEGORACERS2 0x438540
 void cUnk0x438fd0Bubble::FUN_00438540()
@@ -772,12 +760,6 @@ int sFont::FUN_004c3e30(const unsigned short*, int*, float*)
 // autostub: ??0cUnk0x4c3540@@QAE@HPAV0@@Z
 // STUB: LEGORACERS2 0x4c3ed0
 cUnk0x4c3540::cUnk0x4c3540(int, cUnk0x4c3540*)
-{
-}
-
-// autostub: ?FUN_004c80d0@cLegoCarBody@@QAEXXZ
-// STUB: LEGORACERS2 0x4c80d0
-void cLegoCarBody::FUN_004c80d0()
 {
 }
 
