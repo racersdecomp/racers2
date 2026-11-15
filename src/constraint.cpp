@@ -98,10 +98,7 @@ void cUnk0x531adc::FUN_004cdb00(const sUnk0x4cdb00Desc* p_desc)
 {
 	for (int i = 0; i < 2; i++) {
 		cUnk0x54RigidView* body = p_desc->m_body[i];
-		const sVec3* src = &p_desc->m_point0;
-		if (i != 0) {
-			src = &p_desc->m_point1;
-		}
+		const sVec3* src = i == 0 ? &p_desc->m_point0 : &p_desc->m_point1;
 
 		sVec3 point = *src;
 		cUnk0x54RigidView* parent = body->VTable0x28();
