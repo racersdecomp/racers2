@@ -173,8 +173,8 @@ void cGoldenBrick::FUN_004a2fe0()
 		g_unk0x67a318.FUN_004bd590(m_nodes[i]);
 		m_nodes[i] = 0;
 	}
-
-	cMemManager::GetInstance()->Free(m_nodes);
+	cMemManager* mm = cMemManager::GetInstance();
+	mm->Free(m_nodes);
 
 	for (i = 1; i >= 0; i--) {
 		if (m_shards[i]) {

@@ -472,7 +472,7 @@ float cCheckPointSupervisor::FUN_004bc7a0(int p_from, int p_to, float p_dist, in
 				}
 			}
 
-			float t = 1.0f - from->m_weight[i] * p_dist;
+			float t = 1.0f - p_dist * from->m_weight[i];
 			if (t < 0.0f) {
 				t = 0.0f;
 			}

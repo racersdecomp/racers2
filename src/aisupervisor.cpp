@@ -694,10 +694,10 @@ cAIObject* FUN_004487b0(int p_player)
 	desc->m_unk0x38 = AT(int, slot, 4);
 	desc->m_unk0x44 = AT(int, slot, 0x18);
 	desc->m_unk0x4c = AT(int, slot, 0x1c);
-	desc->m_unk0x50 = AT(float, slot, 0x338);
-	desc->m_unk0x54 = AT(float, slot, 0x33c);
-	desc->m_unk0x58 = AT(float, slot, 0x340);
-	cAIObject* object = 0;
+	*(int*) &desc->m_unk0x50 = AT(int, slot, 0x338);
+	*(int*) &desc->m_unk0x54 = AT(int, slot, 0x33c);
+	*(int*) &desc->m_unk0x58 = AT(int, slot, 0x340);
+	cAIObject* object;
 	switch (desc->m_unk0x3c) {
 	case 1:
 	case 3:
@@ -711,9 +711,9 @@ cAIObject* FUN_004487b0(int p_player)
 	case 4:
 		object = new cBergAIObject((sObjectDesc*) desc);
 		break;
-	}
-	if (object == 0) {
-		return 0;
+	default:
+		object = 0;
+		break;
 	}
 	object->m_unk0x11c = 0;
 	if (desc->m_unk0x44 != 0) {

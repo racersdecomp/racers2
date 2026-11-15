@@ -596,9 +596,9 @@ int cMechAIObject::FUN_0045a8c0()
 	tp.m_z = tp.m_z - carPos->m_z;
 	sMatrix33* matrix = m_car->GetMatrix();
 	sVec3 fwd;
-	fwd.m_x = matrix->m_m[0][2];
-	fwd.m_y = matrix->m_m[1][2];
-	fwd.m_z = matrix->m_m[2][2];
+	{ float t = matrix->m_m[0][2]; fwd.m_x = t; }
+	{ float t = matrix->m_m[1][2]; fwd.m_y = t; }
+	{ float t = matrix->m_m[2][2]; fwd.m_z = t; }
 	sVec3 dir;
 	if (m_state == 1 && m_supervisor->m_count > 0 && m_section != 0) {
 		m_supervisor->FUN_004b67f0(&m_section, &m_quad, (float*) m_car->GetPos(), m_forward, (float*) &dir, 0, fwd);

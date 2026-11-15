@@ -330,8 +330,10 @@ int cCamera::VTable0x20()
 				return FUN_004bade0();
 			case 2:
 				return FUN_004bac80(target);
-			case 4:
-				return FUN_004baf90((cMobileBody*) m_unk0x184->m_unk0x54, target);
+			case 4: {
+				cMobileBody* other = (cMobileBody*) m_unk0x184->m_unk0x54;
+				return FUN_004baf90(other, target);
+			}
 			}
 		}
 	}
@@ -502,7 +504,9 @@ int cCamera::FUN_004baf90(cMobileBody* p_other, cMobileBody* p_target)
 		sMatrix33 matrix;
 		matrix.FUN_004a4d30(p_other->GetRot());
 		offset.FUN_004a4e00(matrix);
-		FUN_inline_AddTo(pos, offset);
+		pos.m_x += offset.m_x;
+		pos.m_y += offset.m_y;
+		pos.m_z = pos.m_z + offset.m_z;
 	}
 
 	SetPos(&pos);
