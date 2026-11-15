@@ -1267,8 +1267,8 @@ void cDisplay::VTable0x090(unsigned int p_func)
 void cDisplay::VTable0x094(int p_which, unsigned int p_op, int p_ref)
 {
 	if (m_unk0x24570 == 1) {
-		int state = p_which;
-		switch (state) {
+		int state;
+		switch (p_which) {
 		case 0:
 			state = 0x35;
 			break;
@@ -1277,6 +1277,9 @@ void cDisplay::VTable0x094(int p_which, unsigned int p_op, int p_ref)
 			break;
 		case 2:
 			state = 0x37;
+			break;
+		default:
+			state = p_which;
 			break;
 		}
 		switch (p_op) {
@@ -1778,14 +1781,10 @@ void cDisplay::VTable0x154()
 		v[i].m_u = 0.0f;
 		v[i].m_v = 0.0f;
 	}
-	v[2].m_x = m_unk0x78c[0];
-	v[0].m_x = m_unk0x78c[0];
-	v[3].m_x = m_unk0x78c[4] + m_unk0x78c[0];
-	v[1].m_x = v[3].m_x;
-	v[1].m_y = m_unk0x78c[1];
-	v[0].m_y = m_unk0x78c[1];
-	v[3].m_y = m_unk0x78c[5] + m_unk0x78c[1];
-	v[2].m_y = v[3].m_y;
+	v[0].m_x = v[2].m_x = m_unk0x78c[0];
+	v[1].m_x = v[3].m_x = m_unk0x78c[4] + m_unk0x78c[0];
+	v[0].m_y = v[1].m_y = m_unk0x78c[1];
+	v[2].m_y = v[3].m_y = m_unk0x78c[5] + m_unk0x78c[1];
 	VTable0x098(0);
 	if (m_unk0xc7ec8 == 0) {
 		SetRenderState(D3DRS_STENCILREF, 1);

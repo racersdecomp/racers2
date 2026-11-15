@@ -26,7 +26,7 @@ cWaterSheet::cWaterSheet(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 {
 	m_desc = *(sWaterSheetDesc*) p_desc;
 	int detail = g_renderer->m_unk0x4d0;
-	if (detail < 4) {
+	if (detail <= 3) {
 		if (m_desc.m_unk0x150 > 1 && m_desc.m_unk0x154 > 1) {
 			float damping = m_desc.m_unk0x1d0 * 0.5f;
 			m_desc.m_unk0x150--;
@@ -64,7 +64,7 @@ cWaterSheet::cWaterSheet(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_unk0x5c = desc->m_unk0x15c;
 	m_unk0x64 = desc->m_unk0x164 / desc->m_unk0x15c;
 	float big;
-	if (m_unk0x58 > m_unk0x5c) {
+	if (m_unk0x5c < m_unk0x58) {
 		big = m_unk0x58;
 	}
 	else {
