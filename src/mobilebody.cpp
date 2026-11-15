@@ -243,17 +243,18 @@ int cMobileBody::FUN_004a6620()
 		// the original calls 0x473140 (xor eax, eax; ret) here
 		return 0;
 	}
-	m_unk0x108.m_x = g_unk0x579118 * m_unk0xb4.m_x;
-	m_unk0x108.m_y = g_unk0x579118 * m_unk0xb4.m_y;
-	m_unk0x108.m_z = g_unk0x579118 * m_unk0xb4.m_z;
-	m_unk0xfc.m_x = g_unk0x579118 * m_unk0xa8.m_x;
-	m_unk0xfc.m_y = g_unk0x579118 * m_unk0xa8.m_y;
-	m_unk0xfc.m_z = g_unk0x579118 * m_unk0xa8.m_z;
+	float k = g_unk0x579118;
+	m_unk0x108.m_x = k * m_unk0xb4.m_x;
+	m_unk0x108.m_y = k * m_unk0xb4.m_y;
+	m_unk0x108.m_z = k * m_unk0xb4.m_z;
+	k = g_unk0x579118;
+	m_unk0xfc.m_x = k * m_unk0xa8.m_x;
+	m_unk0xfc.m_y = k * m_unk0xa8.m_y;
+	m_unk0xfc.m_z = k * m_unk0xa8.m_z;
 	m_unk0xfc.m_y = g_unk0x5790cc * m_unk0x120 + m_unk0xfc.m_y;
 	if (m_unk0x0c & 1) {
-		sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-		m_unk0x108 = zero;
-		m_unk0xfc = zero;
+		m_unk0x108 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		m_unk0xfc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	}
 	return 0;
 }

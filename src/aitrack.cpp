@@ -224,22 +224,23 @@ int cKillBox::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x4b53a0
 int cKillBox::FUN_004b53a0(float* p_pos)
 {
-	float dx = p_pos[0] - m_pos.m_x;
-	float dy = p_pos[1] - m_pos.m_y;
-	float dz = p_pos[2] - m_pos.m_z;
-	if (dx < 0.0f) {
-		dx = -dx;
+	sVec3 d = *(sVec3*) p_pos;
+	d.m_x -= m_pos.m_x;
+	d.m_y -= m_pos.m_y;
+	d.m_z -= m_pos.m_z;
+	if (d.m_x < 0.0f) {
+		d.m_x = -d.m_x;
 	}
 
-	if (dy < 0.0f) {
-		dy = -dy;
+	if (d.m_y < 0.0f) {
+		d.m_y = -d.m_y;
 	}
 
-	if (dz < 0.0f) {
-		dz = -dz;
+	if (d.m_z < 0.0f) {
+		d.m_z = -d.m_z;
 	}
 
-	if (dx < m_halfSize.m_x && dy < m_halfSize.m_y && dz < m_halfSize.m_z) {
+	if (d.m_x < m_halfSize.m_x && d.m_y < m_halfSize.m_y && d.m_z < m_halfSize.m_z) {
 		return 1;
 	}
 

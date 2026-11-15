@@ -654,6 +654,18 @@ void cCorkscrew::FUN_004aa790()
 	}
 }
 
+// 4-byte colour built on the stack (R, G, B, A).
+struct sCorkColourT {
+	sCorkColourT(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
+	{
+		m_r = p_r;
+		m_g = p_g;
+		m_b = p_b;
+		m_a = p_a;
+	}
+	unsigned char m_r, m_g, m_b, m_a;
+};
+
 // FUNCTION: LEGORACERS2 0x485160
 void cCorkscrew::FUN_00485160(sVec3* p_pos, int p_flag)
 {
@@ -661,20 +673,21 @@ void cCorkscrew::FUN_00485160(sVec3* p_pos, int p_flag)
 	cCorkTrailView* trails = (cCorkTrailView*) g_unk0x55449c->m_unk0x70;
 
 	if (m_unk0x204 == -1) {
-		unsigned int colour = 0x20101010;
-		m_unk0x204 = trails->FUN_0047a780(1.5f, &pos, &m_unk0x1dc, &colour);
+		m_unk0x204 = trails->FUN_0047a780(1.5f, &pos, &m_unk0x1dc, (unsigned int*) &sCorkColourT(0x10, 0x10, 0x10, 0x20));
 		m_unk0x5ac[3]->VTable0x34();
 		return;
 	}
 
-	unsigned int colour;
+	unsigned int* colour;
 	if (!p_flag) {
-		colour = 0xff808080;
+		sCorkColourT grey(0x80, 0x80, 0x80, 0xff);
+		colour = (unsigned int*) &grey;
 	} else {
-		colour = 0x20101010;
+		sCorkColourT dark(0x10, 0x10, 0x10, 0x20);
+		colour = (unsigned int*) &dark;
 	}
 
-	trails->FUN_0047a820(m_unk0x204, &pos, &m_unk0x1dc, &colour);
+	trails->FUN_0047a820(m_unk0x204, &pos, &m_unk0x1dc, colour);
 	m_unk0x5ac[3]->VTable0x34();
 }
 
