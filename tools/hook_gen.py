@@ -21,7 +21,7 @@ Table lines (all numbers hex; read by hook/hookmain.cpp):
   S <orig> <our rva> 0 <our size> <unit> <name>
                                               STUB / LIBRARY / reccmp-matched CRT: `jmp orig` at ours
   C <orig> <our rva> 0 <our size> crt <name>  LIBCMT function our DLL linked that also exists in the
-                                              game (notes/library_functions.csv, exact matches):
+                                              game (notes/library_functions.csv, exact and near matches):
                                               `jmp orig` at ours, so our code uses the game's heap,
                                               stdio and locale state
 """
@@ -106,7 +106,9 @@ def load_library_csv(path: Path):
     by_name = {}
     with open(path, newline="") as fh:
         for row in csv.DictReader(fh):
-            if row["match"] == "exact" and row["kind"] == "code":
+            # "near" rows are identified by their callers but differ in bytes (the game's heap
+            # functions); calling the game's copy is still what we want, so they are used too.
+            if row["match"] in ("exact", "near") and row["kind"] == "code":
                 by_name.setdefault(row["name"], set()).add(int(row["address"], 16))
     return {k: next(iter(v)) for k, v in by_name.items() if len(v) == 1}  # ambiguous names left out
 
