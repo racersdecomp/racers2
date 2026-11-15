@@ -579,7 +579,7 @@ sMaterial::sMaterial()
 // FUNCTION: LEGORACERS2 0x4abef0
 void* cDisplay::VTable0x040()
 {
-	return &m_unk0xc7094;
+	return &m_lightDir;
 }
 
 // Recomputes the cached matrix products when they are stale: [5] = world * view,

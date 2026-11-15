@@ -165,7 +165,7 @@ inline void FUN_inline_BindTexture(cDisplay* p_display, int p_index)
 void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 {
 	sFloat4 saved = *(sFloat4*) m_unk0x24578;
-	int lightColour[4];
+	unsigned int lightColour[4];
 	float colour[4];
 	int layerIds[16];
 	char* batch[32];

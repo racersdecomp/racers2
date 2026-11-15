@@ -183,6 +183,165 @@ void cDisplay::FUN_004bf0f0(int p_id)
 	}
 }
 
+// Absolute value by clearing the sign bit (same inline as cineslot.cpp).
+inline float FUN_inline_LightAbs(float p_x)
+{
+	int bits = *reinterpret_cast<int*>(&p_x) & 0x7fffffff;
+	*reinterpret_cast<int*>(&p_x) = bits;
+	return p_x;
+}
+
+// Chooses which lights are on for an object at p_pos with a radius p_range, and the direction the
+// lighting comes from. p_state is a cached result {mask of lights on, direction x, y, z}: when its
+// mask is not -1 it is simply applied again; otherwise the mask is rebuilt from the lights that
+// are requested (flag 2) and reach the object (a range of 2^31 means "always"), keeping at most 5
+// and dropping the farthest ones. With p_computeDir == 1 the direction is the normalised sum of
+// the lights' directions, weighted by their falloff, and is stored in p_state and m_lightDir.
+// FUNCTION: LEGORACERS2 0x4bf150
+void cDisplay::VTable0x03c(const sVec3* p_pos, float p_range, int p_computeDir, unsigned int* p_state)
+{
+	int i;
+	if (p_state[0] != 0xffffffff) {
+		sLightSlot* slot = m_lights;
+		for (i = 0; i < m_numLights; i++, slot++) {
+			if ((p_state[0] >> i) & 1) {
+				*(unsigned char*) &slot->m_flags |= 4;
+				slot->FUN_004bf680(1);
+			}
+			else {
+				slot->m_flags &= 0xfffb;
+				slot->FUN_004bf680(0);
+			}
+		}
+
+		m_lightDir = *(sVec3*) (p_state + 1);
+		return;
+	}
+
+	int count = 0;
+	int selected[32];
+	int* out = selected;
+	int numOn = 0;
+	sVec3 sum;
+	sum.m_x = 0.0f;
+	sum.m_y = 0.0f;
+	sum.m_z = 0.0f;
+	p_state[0] = 0;
+	sLightSlot* slot = m_lights;
+	for (i = 0; i < m_numLights; i++, slot++) {
+		if ((slot->m_flags & 2) == 2) {
+			if (slot->m_range == 2147483648.0f) {
+				if (p_computeDir == 1) {
+					sum.m_x += slot->m_light.Direction.x;
+					sum.m_y += slot->m_light.Direction.y;
+					sum.m_z += slot->m_light.Direction.z;
+				}
+
+				p_state[0] |= 1 << i;
+				*(unsigned char*) &slot->m_flags |= 4;
+				slot->FUN_004bf680(1);
+				numOn++;
+			}
+			else {
+				sVec3 d = *p_pos;
+				d.m_x = d.m_x - slot->m_light.Position.x;
+				d.m_y = d.m_y - slot->m_light.Position.y;
+				d.m_z = d.m_z - slot->m_light.Position.z;
+				float distSq = d.m_x * d.m_x + d.m_y * d.m_y + d.m_z * d.m_z;
+				float reach = slot->m_range + p_range;
+				float reachSq = reach * reach;
+				if (reachSq <= distSq) {
+					slot->m_flags &= 0xfffb;
+					slot->FUN_004bf680(0);
+				}
+				else {
+					if (p_computeDir == 1 && distSq > 0.001f) {
+						float weight = 1.0f - distSq / reachSq;
+						if (slot->m_light.Type == 2) {
+							weight = weight * 0.25f;
+						}
+
+						sVec3 dir = d;
+						dir.FUN_004a4c80();
+						dir.m_x = dir.m_x * weight;
+						dir.m_y = dir.m_y * weight;
+						dir.m_z = dir.m_z * weight;
+						sum.m_x += dir.m_x;
+						sum.m_y += dir.m_y;
+						sum.m_z += dir.m_z;
+					}
+
+					if (count < 0x20) {
+						count++;
+						*out = i;
+						out++;
+						p_state[0] |= 1 << i;
+						*(unsigned char*) &slot->m_flags |= 4;
+						slot->FUN_004bf680(1);
+						numOn++;
+					}
+					else {
+						slot->m_flags &= 0xfffb;
+						slot->FUN_004bf680(0);
+					}
+				}
+			}
+		}
+	}
+
+	if (p_computeDir == 1) {
+		if (FUN_inline_LightAbs(-sum.m_x) <= 0.0001f && FUN_inline_LightAbs(-sum.m_y) <= 0.0001f
+			&& FUN_inline_LightAbs(-sum.m_z) <= 0.0001f) {
+			sVec3 fallback;
+			fallback.m_x = 0.35f;
+			fallback.m_y = -1.0f;
+			fallback.m_z = 0.35f;
+			sum = fallback;
+		}
+
+		sum.FUN_004a4c80();
+		sVec3* state = (sVec3*) (p_state + 1);
+		*state = sum;
+		m_lightDir = sum;
+	}
+
+	while (numOn > 4) {
+		int farthest = -1;
+		float best = 0.0f;
+		for (int k = 0; k < count; k++) {
+			sVec3 d = *p_pos;
+			sLightSlot* s = &m_lights[selected[k]];
+			d.m_x = d.m_x - s->m_light.Position.x;
+			d.m_y = d.m_y - s->m_light.Position.y;
+			d.m_z = d.m_z - s->m_light.Position.z;
+			float distSq = d.m_x * d.m_x + d.m_y * d.m_y + d.m_z * d.m_z;
+			if (best < distSq) {
+				best = distSq;
+				farthest = k;
+			}
+		}
+
+		if (farthest == -1) {
+			return;
+		}
+
+		int light = selected[farthest];
+		p_state[0] &= ~(1 << light);
+		slot = &m_lights[light];
+		slot->m_flags &= 0xfffb;
+		if (slot->m_flags & 8) {
+			g_display.m_device->LightEnable(slot->m_id, 0);
+			slot->m_flags &= 0xfff7;
+		}
+
+		count--;
+		numOn--;
+		for (int j = farthest; j < count; j++) {
+			selected[j] = selected[j + 1];
+		}
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4bf680
 void sLightSlot::FUN_004bf680(int p_enable)
 {
