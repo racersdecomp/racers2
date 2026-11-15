@@ -645,9 +645,3 @@ void FUN_004a3ca0()
 {
 	cObjectList::FUN_004a2dd0()->FUN_004a3710();
 }
-
-// cObject slot 0x14 is the shared folded `return 1` at 0x403920 (not annotatable here).
-int cObject::VTable0x14()
-{
-	return 1;
-}

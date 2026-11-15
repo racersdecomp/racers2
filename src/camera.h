@@ -13,6 +13,7 @@
 // Probably the real sVec3 has these constructors (see also the temporaries in 0x4b9d50 and
 // 0x4b9e40); maths.h's sVec3 has none yet.
 struct sVec3C : public sVec3 {
+	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sVec3C() {} // 0x409190 when emitted (folded with every empty constructor)
 	sVec3C(float p_x, float p_y, float p_z)
 	{

@@ -30,9 +30,6 @@
 #include "joystick.h"
 #include "maths.h"
 #include "mobilebody.h"
-#include "objectlist.h"
-#include "model.h"
-#include "overlay.h"
 #include "pickup.h"
 #include "skeleton.h"
 #include "skidmark.h"
@@ -303,35 +300,6 @@ int cMobileBody::VTable0x20()
 
 // autostub: ?VTable0x24@cMobileBody@@UAEHXZ
 int cMobileBody::VTable0x24()
-{
-	return 0;
-}
-
-// autostub: ?VTable0x34@cMobileBody@@UAEHPAUsContact@@@Z
-int cMobileBody::VTable0x34(sContact*)
-{
-	return 0;
-}
-
-// autostub: ?VTable0x38@cMobileBody@@UAEXH@Z
-void cMobileBody::VTable0x38(int)
-{
-}
-
-// autostub: ?VTable0x08@cObject@@UAEXXZ
-void cObject::VTable0x08()
-{
-}
-
-// autostub: ?VTable0x0c@cObject@@UAEXXZ
-void cObject::VTable0x0c()
-{
-}
-
-// autostub: ?VTable0x18@cObject@@UAEHM@Z
-int cObject::VTable0x18(float)
-// autostub: ?VTable0x28@cMobileBody@@UAEHXZ
-int cMobileBody::VTable0x28()
 {
 	return 0;
 }
