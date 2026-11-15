@@ -81,5 +81,8 @@ void sUnk0x4c06d0::FUN_004fb7f0(void* p_out)
 {
 }
 
+// GLOBAL: LEGORACERS2 0x579114
+float g_unk0x579114;
+
 // GLOBAL: LEGORACERS2 0x653080
 cInputManager g_unk0x653080;

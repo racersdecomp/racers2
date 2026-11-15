@@ -1139,17 +1139,6 @@ int cUnk0x549dfcView::FUN_004bdf30(float p_dist)
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4c06d0
-sUnk0x4c06d0* cUnk0x549dfcView::FUN_004c06d0(int p_id)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4c0910
-void cUnk0x549dfc::FUN_004c0910()
-{
-}
-
 // STUB: LEGORACERS2 0x4c0b70
 int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d)
 {
@@ -1158,16 +1147,6 @@ int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c
 
 // STUB: LEGORACERS2 0x4c0ee0
 void cUnk0x549dfcView::FUN_004c0ee0(int p_id, int p_flag)
-{
-}
-
-// STUB: LEGORACERS2 0x4c1050
-void cUnk0x549dfcView::FUN_004c1050(int p_id)
-{
-}
-
-// STUB: LEGORACERS2 0x4c14f0
-void cUnk0x549dfcView::FUN_004c14f0(int p_flag)
 {
 }
 

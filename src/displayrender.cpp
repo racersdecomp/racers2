@@ -68,12 +68,6 @@ inline void FUN_inline_SetFloat(float* p_dst, float p_value)
 	*p_dst = p_value;
 }
 
-// The material of FUN_004c06d0 with its callback (called with the material and 0 before use).
-struct sMaterialView : public sUnk0x4c06d0 {
-	char m_unk0x4c[0x54 - 0x4c];
-	void (*m_unk0x54)(sMaterialView*, int);
-};
-
 // GLOBAL: LEGORACERS2 0x54add0
 float g_unk0x54add0[16] = {1.0f, 0, 0, 0, 0, -1.0f, 0, 0, 0, 0, 1.0f, 0, 0, 0, 0, 1.0f};
 
@@ -209,7 +203,7 @@ int cDisplay::VTable0x0a8()
 // FUNCTION: LEGORACERS2 0x4dcf30
 void cDisplay::FUN_004dcf30(sTextureRef* p_ref)
 {
-	sMaterialView* material = (sMaterialView*) ((cUnk0x549dfcView*) this)->FUN_004c06d0(p_ref->m_index);
+	sUnk0x4c06d0* material = ((cUnk0x549dfcView*) this)->FUN_004c06d0(p_ref->m_index);
 	if (m_unk0xc70a0 == 1) {
 		sMatrixSlot* slot = m_unk0xc70a4;
 		for (int i = 0; i < 9; i++, slot++) {
@@ -950,7 +944,7 @@ void cDisplay::VTable0x13c(const void* p_vertices, int p_count)
 		m_device->SetVertexShader(0x12);
 	}
 	FUN_004e1e60(-1);
-	sMaterialView* material = (sMaterialView*) ((cUnk0x549dfcView*) this)->FUN_004c06d0(0);
+	sUnk0x4c06d0* material = ((cUnk0x549dfcView*) this)->FUN_004c06d0(0);
 	material->FUN_004fb7f0(m_unk0x24528);
 	sFloat4 zero;
 	zero.m_v[0] = 0.0f;
