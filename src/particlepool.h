@@ -24,9 +24,13 @@ struct sUnk0x67a318Tex {
 	sVec2 m_unk0x04[2];            // 0x04 texture coordinates
 };
 
+struct sColorBGRA;
+
 // SIZE 0x68
 struct sUnk0x67a318Node {
 	sUnk0x67a318Node() : m_prev(0), m_next(0) {}
+
+	void FUN_0048b0c0(sColorBGRA p_color); // sets the colour at 0x1c
 
 	void FUN_inline_SetSize(float p_w, float p_h)
 	{
