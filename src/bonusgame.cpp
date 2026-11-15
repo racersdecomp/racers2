@@ -10,15 +10,6 @@
 #include "gamemanager.h"
 #include "hud.h"
 
-inline sBonusRecord* cBonusRecords::FUN_0040afe0(int p_a, int p_b)
-{
-	return (sBonusRecord*) ((sEntryTable*) this)->FUN_0040afe0(p_a, p_b);
-}
-
-inline void cBonusRecords::FUN_0040af90(int p_a, int p_b, sBonusRecord* p_record)
-{
-	((sEntryTable*) this)->FUN_0040af90(p_a, p_b, (const sTableEntry*) p_record);
-}
 
 inline int* cBonusConfig::FUN_0042dd40(int p_id)
 {
@@ -504,7 +495,7 @@ void cBonusGame::VTable0x6c()
 int cBonusGame::FUN_00497780()
 {
 	int result = 0;
-	sBonusRecord* record = FUN_inline_Settings()->m_unk0x244.FUN_0040afe0(g_unk0x53e3c0->m_unk0x0c, m_unk0x7c);
+	sBonusRecord* record = (sBonusRecord*) g_unk0x53e3bc->FUN_inline_Records()->FUN_0040afe0(g_unk0x53e3c0->m_unk0x0c, m_unk0x7c);
 	int bits = *(int*) &record->m_unk0x14;
 	float time = *(float*) &bits;
 	float limit = m_unk0x68 - m_unk0x64;
@@ -512,9 +503,9 @@ int cBonusGame::FUN_00497780()
 	if (time < 0.0f || limit < time) {
 		sBonusRecord copy;
 		result = 1;
-		*(sBonusRecordHead*) &copy = FUN_inline_Settings()->m_unk0x04;
+		copy.m_name = g_unk0x53e3bc->m_controls.m_names[0];
 		copy.m_unk0x14 = limit;
-		FUN_inline_Settings()->m_unk0x244.FUN_0040af90(g_unk0x53e3c0->m_unk0x0c, m_unk0x7c, &copy);
+		g_unk0x53e3bc->FUN_inline_Records()->FUN_0040af90(g_unk0x53e3c0->m_unk0x0c, m_unk0x7c, (const sTableEntry*) &copy);
 	}
 	return result;
 }

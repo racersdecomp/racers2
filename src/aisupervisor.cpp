@@ -22,9 +22,6 @@ inline void sAIAnalog::FUN_004b92b0(const sAIInput* p_state) { ((sInputDeviceRec
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "gameprogress.h"
 #include "gamemanager.h"
-inline int cAIHudSub::FUN_00410e70(int p_a) { return ((sMedals*) this)->FUN_00410e70(p_a); }
-inline void cAIHud::FUN_00411260(void* p_data) { ((cSaveGame*) this)->FUN_00411260((cSaveTracked*) p_data); }
-inline void cAIHud::FUN_004113e0(void* p_data) { ((cSaveGame*) this)->FUN_004113e0((cSaveTracked*) p_data); }
 inline void cAIRegistry::FUN_00409fc0(cObject* p_object) { ((cGameManager*) this)->FUN_00409fc0((cGmPlayerObj*) p_object); }
 inline void cAIRegistry::FUN_00409fe0(cObject* p_object) { ((cGameManager*) this)->FUN_00409fe0((cGmPlayerObj*) p_object); }
 
@@ -214,12 +211,12 @@ void cAIObject::VTable0x3c(const sName24* p_name, void* p_data)
 	if (name->FUN_inline_Equals(&g_hitAGoldenBrick)) {
 		if (m_unk0x68 == 1) {
 			FUN_0044abd0(4);
-			FUN_inline_AIHud()->FUN_00411260((void*) p_data);
+			g_unk0x554484->FUN_00411260((cSaveTracked*) p_data);
 		}
 	}
 	if (name->FUN_inline_Equals(&g_hitABonusVortex)) {
 		if (m_unk0x68 == 1) {
-			FUN_inline_AIHud()->FUN_004113e0((void*) p_data);
+			g_unk0x554484->FUN_004113e0((cSaveTracked*) p_data);
 		}
 	}
 	if (name->FUN_inline_Equals(&g_hitByCorkScrew)) {
@@ -479,8 +476,8 @@ void cAIObject::FUN_0044aec0()
 void cAIObject::FUN_0044afb0(float p_unused)
 {
 	if (m_unk0x1b4 != -1 && FUN_inline_AIGame()->m_unk0x04 != 0) {
-		cAIHud* hud = FUN_inline_AIHud();
-		if (m_unk0x64 != 2 && hud->m_unk0x1dfc.FUN_00410e70(1) == 0) {
+		cSaveGame* save = g_unk0x554484;
+		if (m_unk0x64 != 2 && save->m_medals.FUN_00410e70(1) == 0) {
 			return;
 		}
 		if (m_unk0x1a8 <= 0.0f) {
