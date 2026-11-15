@@ -435,6 +435,7 @@ struct sKey {
 	DWORD at, until;
 	BYTE vk, dik;
 	BYTE reported;
+	BYTE mask; // 1 = GetAsyncKeyState, 2 = DirectInput (key name suffix /A or /D; default both)
 	char name[12];
 };
 sKey g_keys[64];
@@ -489,6 +490,13 @@ void ParseKeys()
 			}
 		if (nf < 2)
 			continue;
+		BYTE mask = 3;
+		for (char* sl = f[1]; *sl; sl++)
+			if (*sl == '/') {
+				mask = (sl[1] == 'A' || sl[1] == 'a') ? 1 : (sl[1] == 'D' || sl[1] == 'd') ? 2 : 3;
+				*sl = 0;
+				break;
+			}
 		const sKeyName* k = 0;
 		for (int i = 0; i < (int) (sizeof(c_keyNames) / sizeof(c_keyNames[0])); i++)
 			if (StrEqI(f[1], c_keyNames[i].name))
@@ -504,6 +512,7 @@ void ParseKeys()
 		e->vk = k ? k->vk : 0;          // raw "0xNN" = a DirectInput DIK code (keyboard device only)
 		e->dik = k ? k->dik : (BYTE) raw;
 		e->reported = 0;
+		e->mask = mask;
 		lstrcpynA(e->name, k ? k->name : f[1], sizeof(e->name));
 	}
 	Log("KEYS  %d scripted key presses", g_nKeys);
@@ -517,7 +526,7 @@ bool ScriptedDown(int p_vk, int p_dik, bool* p_first)
 		sKey* e = &g_keys[i];
 		if (now < e->at || now >= e->until)
 			continue;
-		if ((p_vk >= 0 && e->vk == p_vk) || (p_dik >= 0 && e->dik == p_dik)) {
+		if ((p_vk >= 0 && e->vk == p_vk && (e->mask & 1)) || (p_dik >= 0 && e->dik == p_dik && (e->mask & 2))) {
 			if (!(e->reported & 3)) {
 				Log("KEY   %s down at %lu ms", e->name, now);
 				if (g_rt) {
@@ -561,8 +570,9 @@ HRESULT STDMETHODCALLTYPE TapGetDeviceState(void* p_this, DWORD p_size, LPVOID p
 	if (p_size != 256 || !g_nKeys)
 		return hr;
 	BYTE* keys = (BYTE*) p_data;
-	for (int i = 0; i < 256; i++) // scripted runs ignore the real keyboard
-		keys[i] = 0;
+	if (hr) // a background window has no device access: scripted keys only (a focused window adds the real keys)
+		for (int i = 0; i < 256; i++)
+			keys[i] = 0;
 	for (int k = 0; k < g_nKeys; k++)
 		if (ScriptedDown(-1, g_keys[k].dik, 0))
 			keys[g_keys[k].dik] = 0x80;
@@ -605,8 +615,8 @@ HRESULT WINAPI TapDirectInput8Create(HINSTANCE p_inst, DWORD p_version, REFIID p
 
 int PatchIat(char* p_image, const char* p_dll, const char* p_func, void* p_new);
 
-// --- screenshot tap (rt3):LR2HOOK_SHOT_DIR=<dir> enables it; LR2HOOK_SHOTS="20,30,45" (seconds since the DLL
-// loaded), LR2HOOK_SHOT_EVERY=<s>, LR2HOOK_SHOT_BURST="<n>:<ms>" (n frames per time point, ms apart; default 1).
+// --- screenshot tap (rt3; absorbs rt2's first version): LR2HOOK_SHOT_DIR (or LR2HOOK_SHOTDIR) = output dir;
+// LR2HOOK_SHOTS="20,30,45" (seconds since the DLL loaded) or "every:N", LR2HOOK_SHOT_EVERY=<s>, LR2HOOK_SHOT_BURST="<n>:<ms>" (n frames per time point, ms apart; default 1).
 // Window capture is black for this D3D8 renderer, so Direct3DCreate8 is tapped, CreateDevice/Reset ask for a
 // lockable back buffer, and IDirect3DDevice8::Present copies the back buffer to <dir>\shot-<ms>-<k>.bmp (24-bit,
 // the time label is the requested time point, not the frame's actual time) before presenting it.
@@ -642,9 +652,24 @@ void AddShot(DWORD p_ms)
 bool ParseShots()
 {
 	char buf[1024];
-	if (!GetEnvironmentVariableA("LR2HOOK_SHOT_DIR", g_shotDir, sizeof(g_shotDir)))
-		return false;
-	if (GetEnvironmentVariableA("LR2HOOK_SHOTS", buf, sizeof(buf))) {
+	bool any = GetEnvironmentVariableA("LR2HOOK_SHOTS", buf, sizeof(buf)) > 0;
+	if (!GetEnvironmentVariableA("LR2HOOK_SHOT_DIR", g_shotDir, sizeof(g_shotDir))
+		&& !GetEnvironmentVariableA("LR2HOOK_SHOTDIR", g_shotDir, sizeof(g_shotDir))) { // (rt2's name)
+		if (!any)
+			return false;
+		lstrcpyA(g_shotDir, ".");
+	}
+	if (any && buf[0] == 'e') { // "every:N" (rt2's form) = LR2HOOK_SHOT_EVERY=N
+		char* p = buf;
+		while (*p && *p != ':')
+			p++;
+		DWORD every = *p ? ParseMs(p + 1) : 0;
+		if (every < 200)
+			every = 200;
+		for (DWORD t = every; t <= 600000; t += every)
+			AddShot(t);
+	}
+	else if (any) {
 		for (char* p = buf; *p;) {
 			AddShot(ParseMs(p));
 			while (*p && *p != ',')

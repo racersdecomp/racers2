@@ -25,16 +25,13 @@ rt = None  # tools/rt.py's module (set by rt.py: the running __main__)
 TOL = 40          # per-channel difference that counts as a differing pixel
 CELL = 8          # grid cell (pixels) for masks and regions
 MIN_PIXELS = 40   # differing pixels (outside the unstable mask) for a shot to count as DIFFERENT
-DEFAULT_BURST = "3:120"
+DEFAULT_BURST = "8:125"  # ~1 s of frames per time point: covers the menu highlight pulse
 # time points (s) per scenario; the default is a few points before the scenario's timeout
-VISUAL_SHOTS = {"boot": [6, 12, 20], "menu": [36, 42, 48], "intro": [5, 9, 13, 17]}
-# Visual variants of the rt.py scenarios (args, keys, timeout, description): deterministic input. `menu`: ESC skips
-# the movies until 27 s only, so the front end (up at ~30 s with and without hooks) is never touched by a key and
-# stays still (the rt.py `menu` scenario keeps pressing ESC to 40 s, which selects EXIT / opens the quit dialog at
-# a time that depends on the hook set).
+VISUAL_SHOTS = {"boot": [6, 12, 20], "menu": [40, 46, 52], "intro": [5, 9, 13, 17]}
+# Extra scenarios for visual checks (args, keys, timeout, description); the rt.py scenarios are used as they are
+# (`menu` skips the movies with ESC/A = GetAsyncKeyState only, so the front end, up at ~30 s with and without
+# hooks, is never touched by a key and stays still).
 VISUAL_SCENARIOS = {
-    "menu": ("/windowed", ",".join(f"{3 + 1.5 * i:g}:ESC" for i in range(17)), 50,
-             "front end, untouched after 27 s"),
     "intro": ("/windowed", "", 20, "intro movies, no input"),
 }
 
