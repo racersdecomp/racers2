@@ -934,11 +934,6 @@ int cMaterialList::FUN_004e1c80(int p_type)
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4e67c0
-void cObjectList::FUN_004e67c0(float p_time)
-{
-}
-
 // STUB: LEGORACERS2 0x4f6310
 int FUN_004f6310()
 {
@@ -1107,9 +1102,9 @@ int cMobileBody::VTable0x04()
 {
 	return 0;
 }
-int cMobileBody::VTable0x08()
+int cMobileBody::Body0x08()
 {
-	return 0;
+	return 1; // 0x403920
 }
 void cMobileBody::VTable0x10(int p_a) {}
 int cMobileBody::VTable0x28()

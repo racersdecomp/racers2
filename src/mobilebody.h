@@ -41,7 +41,7 @@ public:
 
 	virtual int VTable0x00(int p_a);                 // 0x00: 0x42f210
 	virtual int VTable0x04();                        // 0x04: 0x42f230
-	virtual int VTable0x08();                        // 0x08: 0x403920
+	virtual int Body0x08();                          // 0x08: 0x403920 (named apart from cObject::VTable0x08 so a subclass can override only one)
 	// Callers (0x4402b0, 0x445990, 0x44b3d0, 0x451640) pass (out buffer, const sVec3* point, 1.0f);
 	// the base version ignores both arguments. Hidden out pointer first, ret 0xc, eax not used.
 	virtual sSurface VTable0x0c(int p_a, int p_b);   // 0x0c: 0x4a6460, returns a copy of the surface m_unk0x58
