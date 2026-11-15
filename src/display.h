@@ -489,6 +489,7 @@ inline void cDisplay::SetRenderState(D3DRENDERSTATETYPE p_state, DWORD p_value)
 	}
 }
 
+void FUN_004dddc0(const sVec3* p_angles, float* p_out); // 4x4 rotation matrix from Euler angles
 void FUN_004ddeb0(float* p_a, const float* p_b); // a = a * b (4x4 matrices)
 
 inline void cDisplay::SetTextureStageState(DWORD p_stage, D3DTEXTURESTAGESTATETYPE p_type, DWORD p_value)

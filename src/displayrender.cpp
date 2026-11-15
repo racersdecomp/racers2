@@ -3,6 +3,7 @@
 #include "maths.h"
 #include "model.h"
 
+#include <math.h>
 #include <string.h>
 #include <windows.h>
 
@@ -371,6 +372,36 @@ float cDisplay::VTable0x064(const float* p_in, float* p_out)
 		p_out[2] *= w;
 	}
 	return w;
+}
+
+// FUNCTION: LEGORACERS2 0x4dddc0
+void FUN_004dddc0(const sVec3* p_angles, float* p_out)
+{
+	float sx = sin(p_angles->m_x);
+	float cx = cos(p_angles->m_x);
+	float sy = sin(p_angles->m_y);
+	float cy = cos(p_angles->m_y);
+	float sz = sin(p_angles->m_z);
+	float cz = cos(p_angles->m_z);
+	float sysx = sy * sx;
+	float sycx = sy * cx;
+
+	p_out[0] = cz * cy;
+	p_out[1] = -(sz * cy);
+	p_out[2] = sy;
+	p_out[4] = (sysx * cz) + (sz * cx);
+	p_out[5] = (-sysx * sz) + (cz * cx);
+	p_out[6] = -(cy * sx);
+	p_out[8] = (-sycx * cz) + (sz * sx);
+	p_out[9] = (sycx * sz) + (cz * sx);
+	p_out[15] = 1.0f;
+	p_out[3] = 0.0f;
+	p_out[7] = 0.0f;
+	p_out[11] = 0.0f;
+	p_out[12] = 0.0f;
+	p_out[10] = cy * cx;
+	p_out[13] = 0.0f;
+	p_out[14] = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x4ddeb0
