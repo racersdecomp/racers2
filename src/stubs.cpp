@@ -118,14 +118,6 @@ cTypeId::cTypeId(int p_category)
 	m_id = p_category << 8;
 }
 
-CUnknown::CUnknown(const TCHAR* pName, LPUNKNOWN pUnk) : CBaseObject(pName), m_pUnknown(pUnk) {}
-
-// STUB: LEGORACERS2 0x4a0530
-STDAPI GetInterface(LPUNKNOWN pUnk, void** ppv)
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x4a0de0
 CMediaPosition::CMediaPosition(const TCHAR* name, LPUNKNOWN pUnk) : CUnknown(name, pUnk) {}
 
