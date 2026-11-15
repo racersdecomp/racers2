@@ -1458,33 +1458,6 @@ sCollisionEntry::~sCollisionEntry()
 {
 }
 
-// STUB: LEGORACERS2 0x502f40
-void FUN_00502f40(void* p_dst, const void* p_src, int p_count, int p_bits)
-{
-}
-
-// STUB: LEGORACERS2 0x502fc0
-int FUN_00502fc0(void* p_wav, WAVEFORMATEX** p_format, void** p_data, int* p_length, int* p_bits)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x503340
-float FUN_00503340(float p_volume)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x503390
-void FUN_00503390(void* p_dst, const void* p_src, int p_size)
-{
-}
-
-// STUB: LEGORACERS2 0x5033c0
-void FUN_005033c0(void* p_dst, int p_size)
-{
-}
-
 // STUB: LEGORACERS2 0x505300
 cUnk0x505300::cUnk0x505300()
 {
