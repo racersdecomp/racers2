@@ -48,6 +48,7 @@ public:
 	sVec3* FUN_004a9d20();        // centre
 	void FUN_004a9d90(int p_pos); // set position, p_pos is a const sVec3*
 	void FUN_004a9ff0(int p_rot); // set rotation, p_rot is a const sQuat*
+	void FUN_0043ff70(); // minifig unit (0x43ff70)
 	void FUN_004aa260(int p_a, int p_b, int p_c);
 	void FUN_004aa2a0(const sUnk0x08* p_state);
 	void FUN_004aa360(int p_a);

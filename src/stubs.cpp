@@ -1548,3 +1548,23 @@ int cObject::VTable0x18(float p_time)
 	return 0;
 }
 
+
+// STUB: LEGORACERS2 0x43ff70
+void cUnk0x48::FUN_0043ff70()
+{
+}
+
+// STUB: LEGORACERS2 0x44fac0
+void cMiniFig::FUN_0044fac0(float p_time)
+{
+}
+
+// STUB: LEGORACERS2 0x450070
+void cMiniFig::FUN_00450070(float p_time)
+{
+}
+
+// STUB: LEGORACERS2 0x450720
+void cMiniFig::FUN_00450720(float p_time)
+{
+}

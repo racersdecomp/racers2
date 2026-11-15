@@ -448,7 +448,7 @@ void cMiniFig::FUN_00450c30()
 const float g_unk0x531c38 = 0.16f;
 
 // FUNCTION: LEGORACERS2 0x4504a0
-void cMiniFig::FUN_004504a0(float p_a)
+void cMiniFig::FUN_004504a0(float p_time)
 {
 	sVec3 v;
 	g_unk0x554470->m_unk0x6c->FUN_0046a100(&v);
@@ -579,7 +579,7 @@ void cMiniFigPart::FUN_004518d0()
 }
 
 // FUNCTION: LEGORACERS2 0x450d10
-void cMiniFig::FUN_00450d10(int p_a)
+void cMiniFig::FUN_00450d10(float p_time)
 {
 	FUN_0044f920();
 	if (g_unk0x554450 == 6) {
@@ -702,5 +702,79 @@ void cMiniFig::FUN_004a2fe0()
 
 	if (m_unk0x64) {
 		delete m_unk0x64;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x44f250
+int cMiniFig::VTable0x18(float p_time)
+{
+	float speed = 0.0f;
+	int a = 0;
+	int b = 1;
+	int c = 1;
+	if (m_unk0x5c) {
+		if (g_unk0x572f94 == 0) {
+			speed = m_unk0x5c->m_unk0x70;
+		}
+
+		int mode = m_unk0x5c->m_unk0xdc;
+		a = m_unk0x5c->m_unk0x84;
+		b = m_unk0x5c->m_unk0x80;
+		if (mode == 1) {
+			c = 0;
+		}
+	}
+
+	m_unk0x64->m_unk0x48->m_unk0x08->m_shadow->m_unk0x10 = c;
+	m_unk0x68->m_unk0x180 = speed;
+	m_unk0x64->m_unk0x180 = speed;
+	m_unk0x68->m_unk0x48->m_unk0xa8 = (short) m_unk0x188;
+	m_unk0x68->m_unk0x48->FUN_0043ff70();
+	m_unk0x68->m_unk0x48->FUN_004aa2a0(&m_unk0x180);
+	m_unk0x68->m_unk0x48->m_flags |= 0x20;
+	cUnk0x48* instance = m_unk0x64->m_unk0x48;
+	int id = (short) m_unk0x188;
+	instance->m_unk0xa8 = id;
+	if (id == -1 && instance->m_unk0xac.m_unk0x00 == -1) {
+		instance->m_flags &= ~0x10;
+	}
+	else {
+		instance->m_flags |= 0x10;
+	}
+
+	m_unk0x64->m_unk0x48->FUN_004aa2a0(&m_unk0x180);
+	m_unk0x64->m_unk0x48->m_flags |= 0x20;
+	FUN_00451440();
+	if (b != 0) {
+		m_unk0x68->m_unk0x184 = 1;
+		m_unk0x64->m_unk0x184 = 1;
+	}
+	else {
+		m_unk0x68->m_unk0x188 = a;
+		m_unk0x68->m_unk0x184 = 0;
+		m_unk0x64->m_unk0x188 = a;
+		m_unk0x64->m_unk0x184 = 0;
+	}
+
+	switch (m_state) {
+	case 1:
+		FUN_0044fac0(p_time);
+		return 1;
+	case 2:
+		FUN_00450070(p_time);
+		return 1;
+	case 3:
+		FUN_004504a0(p_time);
+		return 1;
+	case 4:
+		FUN_00450720(p_time);
+		return 1;
+	case 5:
+		FUN_00450d10(p_time);
+		return 1;
+	case 6:
+	default:
+		((cSoundManager*) this)->FUN_004ef550(*(int*) &p_time);
+		return 1;
 	}
 }

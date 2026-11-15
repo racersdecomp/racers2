@@ -302,7 +302,14 @@ public:
 	int m_unk0x60;                 // 0x60
 	char m_unk0x64[0x68 - 0x64];   // 0x64
 	int m_unk0x68;                 // 0x68
-	char m_unk0x6c[0xe4 - 0x6c];   // 0x6c
+	char m_unk0x6c[0x70 - 0x6c];   // 0x6c
+	float m_unk0x70;               // 0x70
+	char m_unk0x74[0x80 - 0x74];   // 0x74
+	int m_unk0x80;                 // 0x80
+	int m_unk0x84;                 // 0x84
+	char m_unk0x88[0xdc - 0x88];   // 0x88
+	int m_unk0xdc;                 // 0xdc
+	char m_unk0xe0[0xe4 - 0xe0];   // 0xe0
 	float m_unk0xe4;               // 0xe4
 	float m_unk0xe8;               // 0xe8
 	char m_unk0xec[0xf4 - 0xec];   // 0xec
@@ -344,6 +351,7 @@ class cMiniFig : public cObject {
 public:
 	cMiniFig(sMiniFigDesc* p_desc); // 0x44f450
 	~cMiniFig();                    // 0x44f560
+	int VTable0x18(float p_time);   // vtable+0x18 (0x44f250)
 	void FUN_004a2fe0();            // vtable+0x1c (0x44f0d0)
 	int VTable0x44(int p_a, int p_b); // vtable+0x44 (0x450e40)
 	// FUNCTION: LEGORACERS2 0x44f530
@@ -360,16 +368,19 @@ public:
 	void FUN_0044f820(const sVec3* p_pos);
 	void FUN_0044f920();
 	void FUN_0044f960();
+	void FUN_0044fac0(float p_time);
+	void FUN_00450070(float p_time);
+	void FUN_00450720(float p_time);
 	void FUN_0044fec0();
 	void FUN_004503e0();
 	void FUN_00450500();
 	void FUN_00450c30();
 	void FUN_0044fe60(const sVec3* p_vec);
 	void FUN_00450c10();
-	void FUN_00450d10(int p_a);
+	void FUN_00450d10(float p_time);
 	void FUN_00450d60();
 	void FUN_00451440();
-	void FUN_004504a0(float p_a);
+	void FUN_004504a0(float p_time);
 	void FUN_004513f0();
 	void FUN_00451540(float p_a);
 	void FUN_00451210();
