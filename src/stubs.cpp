@@ -936,11 +936,6 @@ int sUnk0x4faef0Owner::FUN_004d6160(float* p_a, float* p_end, float* p_t, float*
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4d9160
-void cDisplay::FUN_004d9160(cTexture* p_texture)
-{
-}
-
 // STUB: LEGORACERS2 0x4da020
 void cTexture::FUN_004da020()
 {

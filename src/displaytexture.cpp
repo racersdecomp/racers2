@@ -103,6 +103,50 @@ int cDisplay::FUN_004d9050(cTexture* p_texture, int p_flag)
 	return 1;
 }
 
+// FUNCTION: LEGORACERS2 0x4d9160
+int cDisplay::FUN_004d9160(cTexture* p_texture)
+{
+	if (p_texture->m_d3dTextures[0] && !p_texture->m_d3dTextures[1]) {
+		unsigned int flags = p_texture->m_d3dFlags;
+		if ((flags & 4) == 4) {
+			int result;
+			if ((flags & 8) == 8) {
+				result = m_device->CreateCubeTexture(p_texture->m_width, p_texture->m_unk0x90 >> 9, D3DUSAGE_RENDERTARGET, m_mode.Format, D3DPOOL_DEFAULT,
+												   (IDirect3DCubeTexture8**) &p_texture->m_d3dTextures[1]);
+			}
+			else {
+				result = m_device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_unk0x90 >> 9, D3DUSAGE_RENDERTARGET, m_mode.Format,
+											   D3DPOOL_DEFAULT, (IDirect3DTexture8**) &p_texture->m_d3dTextures[1]);
+			}
+			if (result != 0) {
+				return 0;
+			}
+		}
+		else {
+			sTextureEntry* entry;
+			if ((flags & 0x10) == 0x10) {
+				entry = m_unk0x824[8 + ((flags >> 6) & 0xffff)];
+			}
+			else {
+				entry = m_unk0x824[(flags >> 6) & 0xffff];
+			}
+			int result;
+			if ((flags & 8) == 8) {
+				result = m_device->CreateCubeTexture(p_texture->m_width, p_texture->m_unk0x90 >> 9, 0, (D3DFORMAT) entry->m_unk0x00, D3DPOOL_DEFAULT,
+												   (IDirect3DCubeTexture8**) &p_texture->m_d3dTextures[1]);
+			}
+			else {
+				result = m_device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_unk0x90 >> 9, 0, (D3DFORMAT) entry->m_unk0x00,
+											   D3DPOOL_DEFAULT, (IDirect3DTexture8**) &p_texture->m_d3dTextures[1]);
+			}
+			if (result != 0) {
+				return 0;
+			}
+		}
+	}
+	return 1;
+}
+
 // FUNCTION: LEGORACERS2 0x4d9ae0
 void cDisplay::FUN_004d9ae0(int* p_width, int* p_height)
 {

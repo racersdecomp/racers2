@@ -303,7 +303,7 @@ public:
 	void FUN_004bf7c0(int p_id, const sVec3* p_position, const sVec3* p_direction, float p_range);
 	sLightSlot* FUN_004bf840(int p_id);
 	float FUN_004bf860();
-	void FUN_004d9160(cTexture* p_texture);
+	int FUN_004d9160(cTexture* p_texture);
 	void FUN_004db9c0();
 	int FUN_004d8840();
 	int FUN_004d9050(cTexture* p_texture, int p_flag);
