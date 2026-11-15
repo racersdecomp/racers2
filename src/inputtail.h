@@ -10,16 +10,18 @@
 
 // Input device. The keyboard (0x1bc bytes, vtable 0x53598c) and mouse (0xcc bytes, vtable
 // 0x535928) derive from it. Only the slots used here are declared.
+// VTABLE: LEGORACERS2 0x536ed4
 class cInputDevice {
 public:
+	cInputDevice() : m_active(0) {}
 	virtual int VTable0x00(int p_flag) = 0;
 	virtual int VTable0x04(unsigned int p_button) = 0;
-	virtual void VTable0x08() = 0;
+	virtual float VTable0x08(int p_button) = 0;
 	virtual float VTable0x0c(int p_axis) = 0;
-	virtual void VTable0x10() = 0;
-	virtual void VTable0x14() = 0;
+	virtual int VTable0x10() = 0;
+	virtual int VTable0x14() = 0;
 	virtual void VTable0x18(int p_time) = 0;
-	virtual void VTable0x1c() = 0;
+	virtual int VTable0x1c() = 0;
 	virtual void VTable0x20() = 0;
 	virtual int VTable0x24() = 0;
 

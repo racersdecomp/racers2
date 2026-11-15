@@ -3,7 +3,14 @@
 // stubs.cpp; kept separate so the cluster branches merge without touching stubs.cpp.
 
 #include "display.h"
+#include "joystick.h"
 #include "model.h"
+
+// STUB: LEGORACERS2 0x473140
+LPCDIEFFECT FUN_00473140(int p_type, float p_a, float p_b, float p_c)
+{
+	return NULL;
+}
 
 // STUB: LEGORACERS2 0x4ae480
 void cDisplay::FUN_004ae480(int* p_viewport)
@@ -68,3 +75,6 @@ void cDisplay::FUN_004e1fa0()
 void sUnk0x4c06d0::FUN_004fb7f0(void* p_out)
 {
 }
+
+// GLOBAL: LEGORACERS2 0x653080
+cInputManager g_unk0x653080;
