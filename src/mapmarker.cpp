@@ -20,7 +20,7 @@ static const float g_unkQuarter2 = 0.25f;
 static float g_unkInvQuarter2 = 1.0f / g_unkQuarter2;
 
 // GLOBAL: LEGORACERS2 0x56bb08
-cMapMarkerFactory g_mapMarkerFactory("cMapMarker");
+cMapMarkerFactory g_mapMarkerFactory = cMapMarkerFactory("cMapMarker");
 
 // GLOBAL: LEGORACERS2 0x53fb90
 cObjectFactory* g_unk0x53fb90 = &g_mapMarkerFactory;

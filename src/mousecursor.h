@@ -80,8 +80,8 @@ public:
 	void FUN_00437770(int p_a) { FUN_inline_Gfx()->FUN_00437770(); }
 	void FUN_00434ed0(int p_speaker) { FUN_inline_Gfx()->FUN_00434ed0(p_speaker); }
 	void FUN_00435870(int p_speaker) { FUN_inline_Gfx()->FUN_00435870(p_speaker); }
-	void FUN_00434b20(void* p_owner) { FUN_inline_Gfx()->FUN_00434b20(); } // (hud.cpp)
-	void FUN_004342a0(void* p_owner) { FUN_inline_Gfx()->FUN_004342a0(); } // (hud.cpp)
+	void FUN_00434b20(void* p_owner) { FUN_inline_Gfx()->FUN_00434b20(p_owner); } // (hud.cpp)
+	void FUN_004342a0(void* p_owner) { FUN_inline_Gfx()->FUN_004342a0(p_owner); } // (hud.cpp)
 	void FUN_00435c40(int p_flag) { FUN_inline_Gfx()->FUN_00435c40(p_flag); } // (frontend.cpp)
 	void FUN_00436070(int p_flag) { FUN_inline_Gfx()->FUN_00436070(p_flag); } // (frontend.cpp)
 	void FUN_004360d0(int p_a) { FUN_inline_Gfx()->FUN_004360d0(p_a); } // (tipbox.cpp)

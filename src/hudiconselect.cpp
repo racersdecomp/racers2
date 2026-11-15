@@ -16,7 +16,7 @@ inline void cHudSprite::FUN_0044f6e0(int p_a) { ((cMiniFig*) this)->FUN_0044f6e0
 extern const float g_unk0x53fa10; // 0.5, stubs.cpp
 
 // GLOBAL: LEGORACERS2 0x56ba88
-sName24 g_unk0x56ba88("noname");
+sName24 g_unk0x56ba88 = sName24("noname");
 // GLOBAL: LEGORACERS2 0x56ba20
 const float g_unk0x56ba20 = 1.0f / g_unk0x53fa10;
 // GLOBAL: LEGORACERS2 0x530668
@@ -28,11 +28,11 @@ const float g_unk0x53066c = 50.0f;
 // GLOBAL: LEGORACERS2 0x56ba58
 sHudVec2 g_unk0x56ba58(0.3f, 0.5f);
 // GLOBAL: LEGORACERS2 0x56ba60
-sHudVec3 g_unk0x56ba60(-100.0f, 0.0f, 0.0f);
+sHudVec3 g_unk0x56ba60 = sHudVec3(-100.0f, 0.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56ba48
-sHudVec3 g_unk0x56ba48(-99.6f, 1.5f, 3.0f);
+sHudVec3 g_unk0x56ba48 = sHudVec3(-99.6f, 1.5f, 3.0f);
 // GLOBAL: LEGORACERS2 0x56ba70
-sHudVec3 g_unk0x56ba70(-0.4f, -0.9f, -3.0f);
+sHudVec3 g_unk0x56ba70 = sHudVec3(-0.4f, -0.9f, -3.0f);
 // GLOBAL: LEGORACERS2 0x56ba7c
 sHudColour g_unk0x56ba7c(150, 150, 150, 255);
 // GLOBAL: LEGORACERS2 0x56bab0
@@ -50,7 +50,7 @@ sHudVec4 g_unk0x56ba38(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56ba28
 sHudVec4 g_unk0x56ba28(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56bad0
-sHudVec3 g_unk0x56bad0(-0.70710677f, 0.0f, -0.70710677f);
+sHudVec3 g_unk0x56bad0 = sHudVec3(-0.70710677f, 0.0f, -0.70710677f);
 
 // FUNCTION: LEGORACERS2 0x42c410
 cHudIconSelect::cHudIconSelect()

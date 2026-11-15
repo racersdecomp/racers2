@@ -41,7 +41,7 @@ const float g_k0x52f728 = 0.25f;
 const float g_unk0x55e188 = 1.0f / g_k0x52f728;
 
 // GLOBAL: LEGORACERS2 0x55e1a0
-sName24 g_unk0x55e1a0("noname");
+sName24 g_unk0x55e1a0 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x52f72c
 const float g_k0x52f72c = 5.0f;

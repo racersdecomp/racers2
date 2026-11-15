@@ -24,7 +24,7 @@ const float g_unk0x531594 = 8.0f;
 const float g_unk0x531598 = 0.3f;
 
 // GLOBAL: LEGORACERS2 0x56d980
-static sName24 g_noname("noname");
+static sName24 g_noname = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x56d998
 sFileName g_wheelModels[14] = {
@@ -44,7 +44,7 @@ sFileName g_wheelModels[14] = {
 	sFileName("Game Data\\Arctic\\Cars\\Models\\buggy_wheel.MD2")};
 
 // GLOBAL: LEGORACERS2 0x56d6b8
-cLegoCarFactory g_legoCarFactory("cLegoCar");
+cLegoCarFactory g_legoCarFactory = cLegoCarFactory("cLegoCar");
 
 // FUNCTION: LEGORACERS2 0x440830
 cObject* cLegoCarFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

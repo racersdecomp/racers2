@@ -124,20 +124,20 @@ sMiniFigHeadDesc::sMiniFigHeadDesc(const char* p_md2)
 // Initialisers 0x44e4c0 (body), 0x44e6b0 (head), 0x44e850 (alien body) and 0x44ea40 (rama body). The
 // original builds these through stack temporaries; the values are the same.
 // GLOBAL: LEGORACERS2 0x56f020
-sMiniFigBodyDesc g_unk0x56f020("game data\\characters\\bodies\\models\\minifig body.skn",
+sMiniFigBodyDesc g_unk0x56f020 = sMiniFigBodyDesc("game data\\characters\\bodies\\models\\minifig body.skn",
 	"game data\\characters\\bodies\\models\\minifig body.bsb",
 	"game data\\characters\\bodies\\models\\minifig body.md2");
 
 // GLOBAL: LEGORACERS2 0x56f530
-sMiniFigHeadDesc g_unk0x56f530("game data\\characters\\heads\\models\\alexis.md2");
+sMiniFigHeadDesc g_unk0x56f530 = sMiniFigHeadDesc("game data\\characters\\heads\\models\\alexis.md2");
 
 // GLOBAL: LEGORACERS2 0x56ed10
-sMiniFigBodyDesc g_unk0x56ed10("game data\\aliens\\alien bodies\\models\\alien body.skn",
+sMiniFigBodyDesc g_unk0x56ed10 = sMiniFigBodyDesc("game data\\aliens\\alien bodies\\models\\alien body.skn",
 	"game data\\aliens\\alien bodies\\models\\alien body.bsb",
 	"game data\\aliens\\alien bodies\\models\\alien body.md2");
 
 // GLOBAL: LEGORACERS2 0x56f218
-sMiniFigBodyDesc g_unk0x56f218("game data\\ramas\\rama bodies\\models\\rama body.skn",
+sMiniFigBodyDesc g_unk0x56f218 = sMiniFigBodyDesc("game data\\ramas\\rama bodies\\models\\rama body.skn",
 	"game data\\ramas\\rama bodies\\models\\rama body.bsb",
 	"game data\\ramas\\rama bodies\\models\\rama body.md2");
 

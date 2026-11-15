@@ -114,7 +114,7 @@ const float c_unk0x5326f8 = 0.49999f;
 
 // 0x4604e0 / 0x4604f0: initialiser of g_unk0x570ca8.
 // GLOBAL: LEGORACERS2 0x570ca8
-sName24 g_unk0x570ca8("noname");
+sName24 g_unk0x570ca8 = sName24("noname");
 
 // .data of this unit.
 // GLOBAL: LEGORACERS2 0x543e44
@@ -135,7 +135,7 @@ sMenuVec3 g_unk0x570cc8(100.0f, -100.0f, 0.0f);
 
 // 0x460590 / 0x4605a0
 // GLOBAL: LEGORACERS2 0x570cd8
-sMenuVec3 g_unk0x570cd8(-6.25f, 5.0f, 0.0f);
+sMenuVec3 g_unk0x570cd8 = sMenuVec3(-6.25f, 5.0f, 0.0f);
 
 // 0x4605c0 / 0x4605d0
 // GLOBAL: LEGORACERS2 0x570c98

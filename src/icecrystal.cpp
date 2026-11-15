@@ -19,7 +19,7 @@ inline sVec3* cWeaponOwner::FUN_0043e9c0() { return (sVec3*) ((cBergAIObject*) t
 // the static description at 0x5740a8 (compiler-generated, not annotated).
 
 // GLOBAL: LEGORACERS2 0x5741a8
-sName24 g_unk0x5741a8("noname");
+sName24 g_unk0x5741a8 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x5489bc
 float g_unk0x5489bc = 0.5f;

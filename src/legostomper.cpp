@@ -12,7 +12,7 @@
 // sound descriptions in the slot 4 function; 0x493420 / 0x493430 / 0x493440 are compiler thunks.
 
 // GLOBAL: LEGORACERS2 0x577df8
-sName24 g_stomperNoName("noname");
+sName24 g_stomperNoName = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x577510
 float g_stomperHalfInv = 1.0f / 0.5f;
@@ -21,7 +21,7 @@ float g_stomperHalfInv = 1.0f / 0.5f;
 float g_stomperQuarterInv = 1.0f / 0.25f;
 
 // GLOBAL: LEGORACERS2 0x5773d8
-cLegoStomperMechFactory g_legoStomperMechFactory("cLegoStomperMech");
+cLegoStomperMechFactory g_legoStomperMechFactory = cLegoStomperMechFactory("cLegoStomperMech");
 
 // View of the animation state at cSkeleton::m_unk0x1e4 + 0x90 (the current animation).
 struct sStomperAnimSrc {

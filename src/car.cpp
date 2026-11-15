@@ -11,7 +11,7 @@
 // Static initialisers: 0x4c77b0/0x4c77c0 (2 pi, from maths.h); 0x4c77d0/0x4c77e0 build the factory.
 
 // GLOBAL: LEGORACERS2 0x67b648
-cCarFactory g_carFactory("cCar");
+cCarFactory g_carFactory = cCarFactory("cCar");
 
 // FUNCTION: LEGORACERS2 0x4c7800
 cObject* cCarFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

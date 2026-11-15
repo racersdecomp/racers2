@@ -9,7 +9,7 @@
 // below.
 
 // GLOBAL: LEGORACERS2 0x570d68
-static sName24 g_unk0x570d68("noname");
+static sName24 g_unk0x570d68 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x545b3c
 static const float k_unk0x545b3c = 0.5f;

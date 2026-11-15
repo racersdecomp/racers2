@@ -15,7 +15,7 @@ const float g_wheelPi = 3.1415927f;
 const float g_wheelMaxForce = 20000.0f;
 
 // GLOBAL: LEGORACERS2 0x67b690
-cWheelFactory g_wheelFactory("cWheel");
+cWheelFactory g_wheelFactory = cWheelFactory("cWheel");
 
 // FUNCTION: LEGORACERS2 0x4cc820
 cWheel::cWheel(sWheelDesc* p_desc)

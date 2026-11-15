@@ -78,7 +78,7 @@ const float g_unk5 = 5.0f;
 const int g_unk0x531f18[2] = {5, 0};
 
 // GLOBAL: LEGORACERS2 0x56f768
-sName24 g_unk0x56f768("noname");
+sName24 g_unk0x56f768 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x56f734
 float g_unk0x56f734 = 1.0f / 0.5f;
@@ -93,7 +93,7 @@ float g_unk0x56f738 = g_unk0x0800 * 3.0f - g_unk0x0800;
 float g_unk0x56f730 = 1.0f / g_unk0x0251;
 
 // GLOBAL: LEGORACERS2 0x56f748
-cAIControllerFactory g_aiControllerFactory("cBergAIObject");
+cAIControllerFactory g_aiControllerFactory = cAIControllerFactory("cBergAIObject");
 
 // FUNCTION: LEGORACERS2 0x453450
 cObject* cAIControllerFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

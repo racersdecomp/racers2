@@ -28,7 +28,7 @@ inline void cCutsceneTarget::FUN_0044a4e0() { ((cAIObject*) this)->FUN_0044a4e0(
 // Description the object is constructed with. (A macro only so that reccmp's GLOBAL parser sees
 // the variable name last on the line.)
 // GLOBAL: LEGORACERS2 0x572de0
-sObjectDescHead g_unk0x572de0(10, sName24("NoName"), sName24(""));
+sObjectDescHead g_unk0x572de0 = sObjectDescHead(10, sName24("NoName"), sName24(""));
 
 // GLOBAL: LEGORACERS2 0x5332d8
 extern const float g_unk0x5332d8 = 0.5f;

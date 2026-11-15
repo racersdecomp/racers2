@@ -199,7 +199,7 @@ void cClouds::VTable0x30()
 }
 
 // GLOBAL: LEGORACERS2 0x571640
-cCloudsFactory g_cloudsFactory("cClouds");
+cCloudsFactory g_cloudsFactory = cCloudsFactory("cClouds");
 
 // FUNCTION: LEGORACERS2 0x46b2c0
 cObject* cCloudsFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

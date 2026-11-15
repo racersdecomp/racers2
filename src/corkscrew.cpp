@@ -39,7 +39,7 @@ public:
 #define CS_V3(off) (*(sVec3*) ((char*) this + (off)))
 
 // GLOBAL: LEGORACERS2 0x573ea0
-sName24 g_unk0x573ea0("noname");
+sName24 g_unk0x573ea0 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x548804
 float g_unk0x548804 = 0.5f;
@@ -71,11 +71,11 @@ sCorkSpinnerDesc g_unk0x573a80;
 
 // Static description of the drill model (0x573eb8).
 // GLOBAL: LEGORACERS2 0x573eb8
-sCorkMobileDesc g_unk0x573eb8(2.67f, 0.5f, "game data\\common\\weapons\\corkscrew\\models\\corkscrew_drill.md2", "NoName");
+sCorkMobileDesc g_unk0x573eb8 = sCorkMobileDesc(2.67f, 0.5f, "game data\\common\\weapons\\corkscrew\\models\\corkscrew_drill.md2", "NoName");
 
 // The description the weapon pool creates the corkscrews from (0x573fb0).
 // GLOBAL: LEGORACERS2 0x573fb0
-sCorkMobileDesc g_unk0x573fb0(0.0f, 1.0f, "game data\\common\\weapons\\corkscrew\\models\\corkscrew_rocket.md2", "Weapon slizer");
+sCorkMobileDesc g_unk0x573fb0 = sCorkMobileDesc(0.0f, 1.0f, "game data\\common\\weapons\\corkscrew\\models\\corkscrew_rocket.md2", "Weapon slizer");
 
 sCorkSpinnerDesc::sCorkSpinnerDesc()
 {
@@ -604,7 +604,7 @@ int cCorkscrew::VTable0x18(float p_time)
 		if (m_unk0x19c > 5.0f || m_unk0x1a4) {
 			FUN_00485240();
 			VTable0x60();
-			((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->FUN_00474010(&m_pos, 1.0f, 15.0f, 2.7f, 0, m_unk0x1fc, m_unk0x200, 0);
+			((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->FUN_00474010(&m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_unk0x1fc, m_unk0x200, 0);
 			((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->FUN_00473f80(&m_pos, 1.0f);
 
 			if (m_unk0x1a4 && g_unk0x549dfc->m_unk0x4d0 >= 4) {

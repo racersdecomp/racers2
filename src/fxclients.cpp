@@ -505,7 +505,7 @@ void cFxTrail::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x471f40
-void cFxTrail::FUN_00471f40(sVec3* p_pos, float p_a, float p_b, float p_c, int p_d, float p_e, int p_f, int p_g,
+void cFxTrail::FUN_00471f40(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
 							unsigned int p_col1, unsigned int p_col2, sVec3* p_follow)
 {
 	m_unk0xac4 = p_follow;
@@ -519,7 +519,7 @@ void cFxTrail::FUN_00471f40(sVec3* p_pos, float p_a, float p_b, float p_c, int p
 	*(int*) &m_unk0xa9c = *(int*) &p_b;
 	m_unk0xaac = 0;
 	m_unk0xaa0 = p_a / p_c;
-	m_unk0xaa8 = (float) p_d;
+	m_unk0xaa8 = p_d;
 	m_unk0xa94 = p_b * 0.1f;
 	int step;
 	if (p_e > 0.0f) {

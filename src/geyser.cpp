@@ -17,7 +17,7 @@ extern float g_unk0x5790d4; // frame time
 const float c_geyserPi = 3.1415927f;
 
 // GLOBAL: LEGORACERS2 0x5726a8
-cGeyserFactory g_geyserFactory("cGeyser");
+cGeyserFactory g_geyserFactory = cGeyserFactory("cGeyser");
 
 // Counts the updates; selects the texture of a new particle.
 // GLOBAL: LEGORACERS2 0x5726c4
@@ -389,7 +389,7 @@ void cUnk0x477fd0::FUN_004780b0(const sVec3* p_pos, const int* p_color, float p_
 	cGeyser* geyser;
 
 	m_count++;
-	geyser = m_geyser[m_count];
+	geyser = m_geyser[m_count - 1];
 	if (m_count == 8) {
 		FUN_004ab2a0("Trying to allocate Too many Geysers\r\n");
 	}

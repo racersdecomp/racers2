@@ -72,7 +72,7 @@ const float g_unk5 = 5.0f;
 const int g_unk0x532254[2] = {5, 0};
 
 // GLOBAL: LEGORACERS2 0x56f850
-sName24 g_unk0x56f850("noname");
+sName24 g_unk0x56f850 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x56f824
 float g_unk0x56f824 = 1.0f / 0.5f;
@@ -87,7 +87,7 @@ float g_unk0x56f844 = g_unk0x0800 * 3.0f - g_unk0x0800;
 float g_unk0x56f820 = 1.0f / g_unk0x0251;
 
 // GLOBAL: LEGORACERS2 0x56f828
-cMechAIObjectFactory g_mechAIObjectFactory("cMechAIObject");
+cMechAIObjectFactory g_mechAIObjectFactory = cMechAIObjectFactory("cMechAIObject");
 
 // FUNCTION: LEGORACERS2 0x4598e0
 cObject* cMechAIObjectFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

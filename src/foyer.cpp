@@ -89,7 +89,7 @@ float g_unk0x56cbac = c_unk0x530c70 * 3.0f - c_unk0x530c70;
 float g_unk0x56cb78 = 1.0f / c_unk0x530c74;
 
 // GLOBAL: LEGORACERS2 0x56cb90
-cFoyerStartPosFactory g_foyerStartPosFactory("cFoyerStartPos");
+cFoyerStartPosFactory g_foyerStartPosFactory = cFoyerStartPosFactory("cFoyerStartPos");
 
 // FUNCTION: LEGORACERS2 0x43a200
 cObject* cFoyerStartPosFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

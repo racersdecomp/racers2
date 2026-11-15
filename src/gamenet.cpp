@@ -50,7 +50,7 @@ static float g_unk0x578048 = k_unk0x5342ac * 3.0f - k_unk0x5342ac;
 static float g_unk0x578040 = 1.0f / k_unk0x5342b0;
 
 // GLOBAL: LEGORACERS2 0x578058
-static sName24 g_unk0x578058("noname");
+static sName24 g_unk0x578058 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x578044
 static float g_unk0x578044 = 1.0f / 0.5f;

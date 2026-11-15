@@ -145,7 +145,7 @@ float g_unk0x546b90 = 0.5f;
 
 // 0x4663f0
 // GLOBAL: LEGORACERS2 0x5715a0
-sName24 g_unk0x5715a0("noname");
+sName24 g_unk0x5715a0 = sName24("noname");
 
 // 0x466410
 // GLOBAL: LEGORACERS2 0x57147c
@@ -260,7 +260,7 @@ sCbVec3Init g_unk0x571488(0.0f, 34.0f, 0.0f);
 
 // 0x4675b0
 // GLOBAL: LEGORACERS2 0x5715c0
-sCbVec3Init g_unk0x5715c0(-0.2f, 0.0f, 0.4f);
+sCbVec3Init g_unk0x5715c0 = sCbVec3Init(-0.2f, 0.0f, 0.4f);
 
 // 0x4675e0
 // GLOBAL: LEGORACERS2 0x571470
@@ -268,7 +268,7 @@ sCbVec3Init g_unk0x571470(0.0f, 0.0f, 0.0f);
 
 // 0x467610
 // GLOBAL: LEGORACERS2 0x5714b8
-sCbVec3Init g_unk0x5714b8(-1.0f, 0.0f, 0.0f);
+sCbVec3Init g_unk0x5714b8 = sCbVec3Init(-1.0f, 0.0f, 0.0f);
 
 // 0x467640
 // GLOBAL: LEGORACERS2 0x5714d8

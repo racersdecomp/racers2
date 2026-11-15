@@ -15,7 +15,7 @@
 // below. The next unit's initialiser pair starts at 0x4483b0.
 
 // GLOBAL: LEGORACERS2 0x56eb68
-static sName24 g_unk0x56eb68("noname");
+static sName24 g_unk0x56eb68 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x542c54
 static const float k_unk0x542c54 = 0.5f;

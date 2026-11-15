@@ -12,7 +12,7 @@
 // 0x46fad0 / 0x46fae0 is the initialiser of the sName24 "noname" at 0x571c70; 0x46faf0 / 0x46fb00
 // and 0x46fb20 / 0x46fb30 initialise the floats at 0x571c60 and 0x571c64.
 // GLOBAL: LEGORACERS2 0x571c70
-sName24 g_unk0x571c70("noname");
+sName24 g_unk0x571c70 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x571c60
 float g_unk0x571c60 = 1.0f / 0.5f;

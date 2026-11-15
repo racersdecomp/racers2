@@ -53,6 +53,12 @@ PAGE = 0x1000
 # pointer read as a float is a harmless 0.5..0.75 (0x3f000000..0x3f3fffff): random structs are read
 # both ways, and tiny/huge "pointer floats" made precision differences flip branches.
 ARENA = 0x3F000000
+DSHIFT_BASE = 0x10000000      # where our .data is mapped when it would overlap the original's data
+
+
+def avoid(v):
+    """random dwords must not land in our moved .rdata/.data (they would be un-shifted when compared)."""
+    return v ^ 0x80000000 if DSHIFT_BASE <= v < DSHIFT_BASE + 0x1000000 else v
 ARENA_PAGES = 1024
 STACK_LO, STACK_HI = 0x7EFC0000, 0x7F000000
 ESP0 = 0x7EFFC000            # [ESP0] = return address; args above
@@ -263,9 +269,21 @@ class Model:
         self.shared = find_shared(self.root)
         self.orig = Image(tgt.original_path)
         self.ours = Image(tgt.recompiled_path)
-        if any(va < self.orig.data_hi and va + len(b) > self.orig.data_lo for va, b in self.ours.chunks):
-            raise SystemExit("our image overlaps the original's data sections; the shared address space "
-                             "layout used by this tool does not work for this build")
+        # Our image sits at 0x400000 like the original and has grown past the original's .rdata
+        # (0x52f000): our .rdata and .data (constants, writable globals, bss) are then
+        # mapped at DSHIFT_BASE instead (the unpaired writable operands of our code are rewritten to
+        # match), so both images coexist whatever our image's size. LR2_EQUIV_SHIFT=1 forces this.
+        self.dshift = 0
+        dlo, dhi = self.ours.secs[".rdata"][0], self.ours.secs[".data"][1]
+        if self.ours.base + self.ours.size > self.orig.data_lo or os.environ.get("LR2_EQUIV_SHIFT"):
+            if self.ours.secs[".text"][0] > self.orig.data_lo:
+                raise SystemExit("our .text starts inside the original's data sections")
+            global DSHIFT_BASE  # pylint: disable=global-statement
+            DSHIFT_BASE = self._free_window(dhi - dlo)
+            if dhi - dlo > 0x1000000:
+                raise SystemExit("our .rdata/.data are too large to move aside")
+            self.dshift = DSHIFT_BASE - dlo
+        self.sh_lo, self.sh_hi = dlo + self.dshift, dhi + self.dshift
         cmp = Compare.from_target(tgt)
         db = cmp._db  # pylint: disable=protected-access
         # functions
@@ -338,6 +356,35 @@ class Model:
                 if m:
                     out.setdefault(int(m.group(2), 16), (m.group(1), f"{f.name}:{n}"))
         return out
+
+    def _free_window(self, size):
+        """a 4 MB-aligned window for our moved sections that no dword of the original's initialised data
+        points into (the data both sides read must not look like a pointer into it)."""
+        vals = set()
+        for va, b in self.orig.chunks:
+            if len(b) >= 4 and va >= self.orig.data_lo:
+                for (v,) in struct.iter_unpack("<I", b[:len(b) & ~3]):
+                    vals.add(v >> 22)
+        need = (size + 0x3FFFFF) >> 22
+        for g in range(0x08000000 >> 22, 0x3E000000 >> 22):
+            if all(g + k not in vals for k in range(need)):
+                return g << 22
+        raise SystemExit("no free address window for our moved data")
+
+    def shifted(self, a):
+        """a lies in our .data as mapped inside the emulator (moved aside by dshift)."""
+        return self.dshift != 0 and self.sh_lo <= a < self.sh_hi
+
+    def unshift(self, a):
+        """runtime value in our moved .data -> its link-time address (other values unchanged)."""
+        return a - self.dshift if self.shifted(a) else a
+
+    def ours_addr(self, a):
+        """a is an address of our image (link-time range) or of our moved .data."""
+        if self.dshift:
+            # our native .data range holds the original's data in the emulator
+            return self.ours.base <= a < self.ours.secs[".rdata"][0] or self.shifted(a)
+        return self.ours.base <= a < self.ours.base + self.ours.size
 
     # address translation ours -> orig
     def tr_data(self, v):
@@ -725,9 +772,13 @@ def pair_operands(model, ours, orig):
             if t is None:
                 t = aligned.get(v)
             if t is None:
-                if wlo <= v < m.ours.data_hi:
-                    unpaired.append(v)
-                continue
+                if m.ours.data_lo <= v < m.ours.data_hi:
+                    if wlo <= v:
+                        unpaired.append(v)
+                    if m.dshift:
+                        t = v + m.dshift       # our .rdata/.data live elsewhere inside the emulator
+                if t is None:
+                    continue
             p = a - ours.addr + off
             if 0 <= p and p + 4 <= len(ours.code):
                 ours.code[p:p + 4] = struct.pack("<I", t)
@@ -772,7 +823,7 @@ def smart_word(r, flavour=0):
         return ARENA + r.randrange(ARENA_PAGES) * PAGE + 4 * r.randrange(0x300)
     v = r.getrandbits(32)
     # never into the images: the original's .text and our image share those addresses
-    return v if not 0x3F0000 <= v < 0x720000 else v ^ 0x80000000
+    return v if not (0x3F0000 <= v < 0x720000 or DSHIFT_BASE <= v < DSHIFT_BASE + 0x1000000) else v ^ 0x80000000
 
 
 def page_content(seed, page, flavour=0):
@@ -803,10 +854,10 @@ def arg_value(r, t, flavour=0):
         return ("double", r.uniform(-8, 8))
     if t in ("bool", "char", "byte", "uchar", "undefined1", "undefined"):
         v = r.choice((0, 1, 1, 2, 3, r.randrange(256)))
-        return v if r.random() < 0.5 else (v | (r.getrandbits(24) << 8))
+        return v if r.random() < 0.5 else avoid(v | (r.getrandbits(24) << 8))
     if t in ("short", "ushort", "undefined2", "word"):
         v = r.choice((0, 1, 2, 3, r.randrange(0x10000)))
-        return v if r.random() < 0.5 else (v | (r.getrandbits(16) << 16))
+        return v if r.random() < 0.5 else avoid(v | (r.getrandbits(16) << 16))
     if t in ("int", "uint", "ulong", "long", "dword"):
         return r.choice((0, 1, 2, 3, 4, 5, 8, 0xFFFFFFFF, r.randrange(32), r.randrange(256)))
     return smart_word(r)
@@ -868,7 +919,7 @@ def ret_values(seed, key, ordinal):
         eax = r.choice((0, 1, 1, 2, 3, 0xFFFFFFFF, r.randrange(16)))
     else:
         eax = smart_word(r)
-    return eax, r.getrandbits(32), r.getrandbits(32), r.uniform(-8, 8)
+    return eax, avoid(r.getrandbits(32)), avoid(r.getrandbits(32)), r.uniform(-8, 8)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -926,6 +977,8 @@ class Run:
         imgs = [m.orig] if s.name == "orig" else [m.ours]
         for img in imgs:
             for va, b in img.chunks:
+                if s.name == "ours" and m.dshift and m.ours.data_lo <= va < m.ours.data_hi:
+                    va += m.dshift
                 self._write(va, b)
         if s.name == "ours":
             # the original's data, so that rewritten absolute operands see the same globals
@@ -937,7 +990,8 @@ class Run:
             self._write(s.addr, s.code)        # patched copy of our function
         self.bss = []
         for img in [m.orig, m.ours] if s.name == "ours" else [m.orig]:
-            self.bss += img.bss
+            self.bss += [(lo + m.dshift, hi + m.dshift) if img is m.ours and m.ours.data_lo <= lo < m.ours.data_hi
+                         else (lo, hi) for lo, hi in img.bss]
         # bss pages that share a page with initialised data: fill their tail
         for lo, hi in self.bss:
             pg = lo & ~(PAGE - 1)
@@ -1310,18 +1364,18 @@ class Run:
         self.unpaired_writes = set()
         for a, n in self.wranges:
             t0 = a
-            if self.s.name == "ours" and self.m.ours.base <= a < self.m.ours.base + self.m.ours.size:
-                t0 = self.m.tr(a)
+            if self.s.name == "ours" and self.m.ours_addr(a):
+                t0 = self.m.tr(self.m.unshift(a))
             if t0 is not None:
                 self.units[t0] = max(self.units.get(t0, 0), n)
             for k in range(n):
                 x = a + k
                 key = x
-                if self.s.name == "ours" and self.m.ours.base <= x < self.m.ours.base + self.m.ours.size:
-                    t = self.m.tr(x)
+                if self.s.name == "ours" and self.m.ours_addr(x):
+                    t = self.m.tr(self.m.unshift(x))
                     if t is None:
-                        self.unpaired_writes.add(x & ~3)
-                        key = ("ours", x)
+                        self.unpaired_writes.add(self.m.unshift(x) & ~3)
+                        key = ("ours", self.m.unshift(x))
                     else:
                         key = t
                 self.mem[key] = x
@@ -1334,7 +1388,7 @@ class Run:
         if isinstance(key, tuple):
             return None
         x = key
-        if self.s.name == "ours" and self.m.ours.base <= x < self.m.ours.base + self.m.ours.size:
+        if self.s.name == "ours" and self.m.ours_addr(x):
             # inside our own image the original address is not visible on our side
             return None
         return self._rd(x, 1)[0]
@@ -1436,6 +1490,8 @@ def compare_runs(model, ro, rr, proto, opts):
         """classify_word, plus: an original constant address vs one of OUR unpaired constants
         (string literal, vtable, float table) is equal when the contents are (our code pointers
         inside translated); unequal or writable -> 'unpaired' (no original counterpart)."""
+        if isinstance(y, int):
+            y = m.unshift(y)           # a pointer into our moved .data: compare by its link-time address
         c = classify_word(x, y)
         if c == "eq" or not (isinstance(x, int) and isinstance(y, int)):
             return c
@@ -1489,6 +1545,10 @@ def compare_runs(model, ro, rr, proto, opts):
         if a["slot"] != b["slot"] and a["slot"] is not None and b["slot"] is not None:
             cls.append(("hard", f"call #{k} {fmt_callee(a)} vtable slot: orig {a['slot']:#x} / ours {b['slot']:#x}"))
         diffs += cls
+    if eo[0] == "exception" and er[0] == "exception":
+        # both ran into a CPU exception (random pointer / garbage callee results): esp, registers and
+        # stores after the last call event depend on frame layout, not on behaviour - events only
+        return diffs
     # memory: compare per write unit (the address and size of each store), so that unaligned and
     # 8-byte stores are judged as the values they are
     keys = set(ro.final) | set(rr.final)
@@ -1607,6 +1667,8 @@ def check_function(model, oaddr, opts, keep=None):
         return dict(res, verdict="SKIPPED", reason="function size unknown")
     if model.rstub.get(oaddr):
         return dict(res, verdict="SKIPPED", reason="stub or library function")
+    if model.dshift and raddr + rsize > model.orig.data_lo:
+        return dict(res, verdict="SKIPPED", reason="our code lies in the original's data address range (%#x)" % raddr)
     orig = Side(model, "orig", oaddr, osize)
     ours = Side(model, "ours", raddr, rsize)
     unpaired = pair_operands(model, ours, orig)
@@ -1747,8 +1809,35 @@ def dump_trial(model, oaddr, opts):
 _MODEL = None
 
 
-def _init(bdir, bss):
+def _parent_alive(pid):
+    if os.name != "nt":
+        return os.getppid() == pid
+    import ctypes
+    k = ctypes.windll.kernel32
+    h = k.OpenProcess(0x1000, False, pid)      # PROCESS_QUERY_LIMITED_INFORMATION
+    if not h:
+        return False
+    code = ctypes.c_ulong()
+    ok = k.GetExitCodeProcess(h, ctypes.byref(code))
+    k.CloseHandle(h)
+    return bool(ok) and code.value == 259      # STILL_ACTIVE
+
+
+def _watch_parent(pid):
+    """a killed parent must not leave workers behind (they keep LEGORacers2.exe open: LNK1104)."""
+    import threading
+    def run():
+        while True:
+            time.sleep(2)
+            if not _parent_alive(pid):
+                os._exit(1)
+    threading.Thread(target=run, daemon=True).start()
+
+
+def _init(bdir, bss, ppid=None):
     global _MODEL  # pylint: disable=global-statement
+    if ppid:
+        _watch_parent(ppid)
     _MODEL = Model(bdir, bss)
 
 
@@ -1787,7 +1876,7 @@ def main():
     ap.add_argument("--bss", choices=("random", "zero"), default="random")
     ap.add_argument("--timeout", type=float, default=0.3, help="seconds per run (default 0.3)")
     ap.add_argument("--budget", type=float, default=120.0, help="seconds per function (default 120)")
-    ap.add_argument("--verbose", metavar="ADDR")
+    ap.add_argument("--verbose", metavar="ADDR", nargs="+", help="dump the first differing trial of each address")
     ap.add_argument("--fpcw", type=lambda x: int(x, 0), default=0x27F,
                     help="x87 control word (default 0x27f, 53-bit precision; 0x7f = 24-bit as under Direct3D)")
     a = ap.parse_args()
@@ -1796,7 +1885,8 @@ def main():
                 fpcw=a.fpcw)
     if a.verbose:
         model = Model(bdir, a.bss)
-        dump_trial(model, int(a.verbose, 16), opts)
+        for v in a.verbose + a.addrs:
+            dump_trial(model, int(v, 16), opts)
         return
     addrs = [int(x, 16) for x in a.addrs]
     sim = {}
@@ -1826,7 +1916,8 @@ def main():
     t0 = time.time()
     results = []
     if a.jobs > 1 and len(addrs) > 1:
-        with multiprocessing.Pool(a.jobs, initializer=_init, initargs=(str(bdir), a.bss)) as pool:
+        Model(bdir, a.bss)          # fail here, not in every respawned worker
+        with multiprocessing.Pool(a.jobs, initializer=_init, initargs=(str(bdir), a.bss, os.getpid())) as pool:
             for r in pool.imap_unordered(_work, [(ad, opts) for ad in addrs]):
                 results.append(r)
                 print(f"  {r['address']:>9} {r['verdict']:<10} {r.get('description') or r.get('reason') or ''}"[:200],
