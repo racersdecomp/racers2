@@ -136,7 +136,7 @@ void cWaterSheet::FUN_004a2f10()
 		m_unk0xd0->m_layers.FUN_inline_Add(layer);
 	}
 
-	if (m_desc.m_unk0x1cc < g_unk0x52fae0) {
+	if (m_desc.m_unk0x1cc < 0.05f) {
 		m_desc.m_unk0xb4.m_name[0] = 0;
 	}
 

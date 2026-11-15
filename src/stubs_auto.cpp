@@ -1375,27 +1375,6 @@ float cPickup::VTable0x54()
 	return 0;
 }
 
-// autostub: ?VTable0x00@cPickupFxA@@UAEXXZ - not annotated (tools/stub_addresses.txt)
-// w/g49: the pickup effect slots that are not decompiled yet (unannotated placeholders; the vtables 0x5341b8 / 0x5341a4 are annotated in pickupmanager.h).
-void cPickupFxA::VTable0x00()
-{
-}
-
-// autostub: ?VTable0x0c@cPickupFxA@@UAEXPAVcObject@@@Z
-void cPickupFxA::VTable0x0c(cObject*)
-{
-}
-
-// autostub: ?VTable0x00@cPickupFxB@@UAEXXZ
-void cPickupFxB::VTable0x00()
-{
-}
-
-// autostub: ?VTable0x0c@cPickupFxB@@UAEXPAVcObject@@@Z
-void cPickupFxB::VTable0x0c(cObject*)
-{
-}
-
 // autostub: ?VTable0x00@cTexture@@UAEXXZ
 void cTexture::VTable0x00()
 {
