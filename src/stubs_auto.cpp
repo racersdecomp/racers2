@@ -34,7 +34,6 @@
 #include "file.h"
 #include "gameflow.h"
 #include "gamemanager.h"
-#include "gamemgr.h"
 #include "gamenet.h"
 #include "gameview.h"
 #include "generalmobile.h"
@@ -50,7 +49,6 @@
 #include "minifig.h"
 #include "mobilebody.h"
 #include "model.h"
-#include "name.h"
 #include "objectlist.h"
 #include "overlay.h"
 #include "pickup.h"
@@ -726,24 +724,6 @@ void cAIManager::FUN_00489970(void*, int)
 cGmMoviePlayer* FUN_0049a390()
 {
 	return 0;
-}
-
-// autostub: ?FUN_0049b190@cGmWorld@@QAEXABUsName24@@H@Z
-// STUB: LEGORACERS2 0x49b190
-void cGmWorld::FUN_0049b190(const sName24&, int)
-{
-}
-
-// autostub: ?FUN_0049b340@cGmWorld@@QAEXMM@Z
-// STUB: LEGORACERS2 0x49b340
-void cGmWorld::FUN_0049b340(float, float)
-{
-}
-
-// autostub: ?FUN_0049b4d0@cGmWorld@@QAEXXZ
-// STUB: LEGORACERS2 0x49b4d0
-void cGmWorld::FUN_0049b4d0()
-{
 }
 
 // autostub: ??1CBaseDispatch@@QAE@XZ
