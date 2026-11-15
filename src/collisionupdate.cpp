@@ -182,12 +182,10 @@ int cObjectList::FUN_004e6ad0(cContactBuffer** p_out)
 			c->m_unk0x3c.m_y = pos->m_y;
 			c->m_unk0x3c.m_z = pos->m_z;
 			pos = b->GetPos();
-			c->m_unk0x3c.m_x = c->m_unk0x3c.m_x - pos->m_x;
-			c->m_unk0x3c.m_y = c->m_unk0x3c.m_y - pos->m_y;
-			c->m_unk0x3c.m_z = c->m_unk0x3c.m_z - pos->m_z;
-			c->m_unk0x3c.m_x = c->m_unk0x00.m_x + c->m_unk0x3c.m_x;
-			c->m_unk0x3c.m_y = c->m_unk0x00.m_y + c->m_unk0x3c.m_y;
-			c->m_unk0x3c.m_z = c->m_unk0x00.m_z + c->m_unk0x3c.m_z;
+			// rt6: three separate stages as in the original (the plain statements were forwarded into one
+			// regrouped sum: race culprit, 1-ulp player rotation at race frame 30)
+			c->m_unk0x3c -= *pos;
+			c->m_unk0x3c += c->m_unk0x00;
 			float depth = c->m_unk0x24;
 			c->m_unk0x3c.m_x = depth * c->m_unk0x0c.m_x + c->m_unk0x3c.m_x;
 			c->m_unk0x3c.m_y = depth * c->m_unk0x0c.m_y + c->m_unk0x3c.m_y;
