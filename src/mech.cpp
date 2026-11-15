@@ -421,10 +421,11 @@ void cAIObject0x445ef0::FUN_00447120()
 {
 	cSoundManager* sound = FUN_004af2f0(1);
 	cMechBody* body = m_unk0x1f4;
-	sound->VTable0x3c(body->m_footsteps.m_voices[5]);
-	sound->VTable0x3c(body->m_footsteps.m_voices[4]);
-	sound->VTable0x3c(body->m_footsteps.m_voices[3]);
-	sound->VTable0x3c(body->m_footsteps.m_voices[2]);
-	sound->VTable0x3c(body->m_footsteps.m_voices[1]);
-	sound->VTable0x3c(body->m_footsteps.m_voices[0]);
+	sSkelFootsteps* steps = &body->m_footsteps;
+	sound->VTable0x3c(steps->m_voices[5]);
+	sound->VTable0x3c(steps->m_voices[4]);
+	sound->VTable0x3c(steps->m_voices[3]);
+	sound->VTable0x3c(steps->m_voices[2]);
+	sound->VTable0x3c(steps->m_voices[1]);
+	sound->VTable0x3c(steps->m_voices[0]);
 }

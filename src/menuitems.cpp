@@ -852,16 +852,16 @@ int cMenuToggle::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 	int dir = FUN_00419940(p_input, 1);
 	if (dir) {
 		unsigned int old = m_state;
-		bool state;
-		if (m_wrap == 0) {
-			state = dir == -1;
-		}
-		else {
+		int state;
+		if (m_wrap != 0) {
 			state = old != 1;
 		}
+		else {
+			state = dir == -1;
+		}
 		m_state = state;
-		if (m_state != old) {
-			m_text->FUN_004b3b10(m_state == 0, 1, 0);
+		if (state != old) {
+			m_text->FUN_004b3b10(state == 0, 1, 0);
 			*p_changed = 3;
 		}
 	}
@@ -1281,17 +1281,18 @@ int cMenuNumber::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 			}
 			m_value = min;
 		}
-		else if (m_max < value) {
-			if (!m_wrap) {
-				m_value = m_max;
+		else if (value > m_max) {
+			if (m_wrap) {
+				m_value = min;
 			}
 			else {
-				m_value = min;
+				m_value = m_max;
 			}
 		}
 		if (m_value != old) {
 			FUN_0041b840();
-			m_text->FUN_004b3b70(m_digits, 1, 0);
+			cOverlayText* text = m_text;
+			text->FUN_004b3b70(m_digits, 1, 0);
 			*p_changed = 3;
 		}
 	}
@@ -1424,17 +1425,17 @@ int cMenuChoice::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 		int selected = dir + old;
 		m_selected = selected;
 		if (selected < 0) {
-			if (m_wrap == 0) {
-				m_selected = 0;
+			if (m_wrap != 0) {
+				m_selected = m_count - 1;
 			}
 			else {
-				m_selected = m_count - 1;
+				m_selected = 0;
 			}
 		}
 		else {
-			unsigned int last = m_count - 1;
-			if ((int) last < selected) {
-				m_selected = ~-(unsigned int) (m_wrap != 0) & last;
+			int last = m_count - 1;
+			if (selected > last) {
+				m_selected = m_wrap ? 0 : last;
 			}
 		}
 		if (m_selected != old) {
