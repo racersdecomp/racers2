@@ -561,17 +561,17 @@ void cDisplay::FUN_004db9c0()
 int cDisplay::VTable0x008(int p_mode)
 {
 	if (m_unk0xc7ed4 == 0) {
-		if (p_mode == 0) {
+		switch (p_mode) {
+		case 0:
 			FUN_004db9c0();
 			m_unk0xc7ecc = 1;
 			m_unk0xc7ed0 = 0;
-		}
-		else if (p_mode == 1) {
+			break;
+		case 1:
 			m_unk0xc7ecc = 1;
 			m_unk0xc7ed0 = 1;
 			return 1;
-		}
-		else if (p_mode == 2) {
+		case 2:
 			if (m_unk0xc7ed0 == 1) {
 				FUN_004db9c0();
 			}
