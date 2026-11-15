@@ -177,6 +177,8 @@ public:
 	unsigned int FUN_004b8570();
 	int FUN_004b85a0(int p_force);
 	void FUN_004b8f40(int p_paused); // pause / resume the game clock (not in this unit)
+	void FUN_004b9030();                                  // restart the interval timer (not in this unit)
+	void FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec); // interval timer elapsed (not in this unit)
 	int FUN_004b86f0(cControllerRecord* p_record, int p_frames);
 
 	volatile unsigned int m_frame;       // 0x04 last sampled frame, -1 for none

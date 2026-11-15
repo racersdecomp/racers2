@@ -252,15 +252,15 @@ void cHudModelSelect::FUN_0042bcb0()
 
 	m_scene->m_ambient = g_unk0x56b968;
 	m_scene->FUN_004bedb0();
-	m_lights[0]->m_params.m_diffuse = g_unk0x56b998;
-	m_lights[0]->m_params.m_specular = g_unk0x56b980;
-	m_lights[0]->m_params.m_ambient = g_unk0x56b970;
+	m_lights[0]->m_params.m_ambient = g_unk0x56b998;
+	m_lights[0]->m_params.m_diffuse = g_unk0x56b980;
+	m_lights[0]->m_params.m_specular = g_unk0x56b970;
 	m_lights[0]->m_params.m_direction = g_unk0x56b9e0;
 	m_lights[0]->m_params.FUN_004bed30(1);
 	m_lights[0]->FUN_004bef60();
-	m_lights[1]->m_params.m_diffuse = g_unk0x56b958;
-	m_lights[1]->m_params.m_specular = g_unk0x56b9f0;
-	m_lights[1]->m_params.m_ambient = g_unk0x56b9a8;
+	m_lights[1]->m_params.m_ambient = g_unk0x56b958;
+	m_lights[1]->m_params.m_diffuse = g_unk0x56b9f0;
+	m_lights[1]->m_params.m_specular = g_unk0x56b9a8;
 	m_lights[1]->m_params.m_direction = g_unk0x56ba00;
 	m_lights[1]->m_params.FUN_004bed30(1);
 	m_lights[1]->FUN_004bef60();

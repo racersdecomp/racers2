@@ -1,0 +1,31 @@
+#ifndef SKYBOX_H
+#define SKYBOX_H
+
+#include "model.h"
+#include "objectfactory.h"
+#include "objectlist.h"
+
+// Sky box object ("cSkyBox"), 0x5c bytes. Unit 0x4e8e80 - 0x4e9400.
+// SIZE 0x5c
+// VTABLE: LEGORACERS2 0x536dd8
+class cSkyBox : public cObject {
+public:
+	cSkyBox(sObjectDesc* p_desc);
+	virtual ~cSkyBox();
+	void FUN_004a2f10();
+	void FUN_004a2fe0();
+
+	void FUN_004e9390(int p_pos);
+
+	int m_unk0x58; // 0x58
+};
+
+// VTABLE: LEGORACERS2 0x536e2c
+class cSkyBoxFactory : public cObjectFactory {
+public:
+	cSkyBoxFactory(const char* p_name) : cObjectFactory(p_name) {}
+
+	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+};
+
+#endif // SKYBOX_H

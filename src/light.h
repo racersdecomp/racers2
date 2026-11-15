@@ -19,9 +19,9 @@ struct sLightDesc {
 	unsigned int m_flags;   // 0x00
 	sName24 m_name;         // 0x04
 	sName24 m_parentName;   // 0x1c
-	sVec4 m_diffuse;        // 0x34
-	sVec4 m_specular;       // 0x44
-	sVec4 m_ambient;        // 0x54
+	sVec4 m_ambient;        // 0x34 (D3DLIGHT8 Ambient, see FUN_004beef0)
+	sVec4 m_diffuse;        // 0x44
+	sVec4 m_specular;       // 0x54
 	sVec3 m_unk0x64;        // 0x64
 	sVec4 m_unk0x70;        // 0x70
 	sVec3 m_unk0x80;        // 0x80
@@ -33,7 +33,7 @@ struct sLightDesc {
 class cLightData {
 public:
 	cLightData(sLightDesc* p_desc)
-		: m_diffuse(p_desc->m_diffuse), m_specular(p_desc->m_specular), m_ambient(p_desc->m_ambient)
+		: m_ambient(p_desc->m_ambient), m_diffuse(p_desc->m_diffuse), m_specular(p_desc->m_specular)
 	{
 		m_unk0x30 = 0;
 		m_unk0x38 = -1;
@@ -43,13 +43,16 @@ public:
 	void FUN_004bece0();
 	void FUN_004bed30(int p_enable);
 
-	sVec4 m_diffuse;  // 0x00
-	sVec4 m_specular; // 0x10
-	sVec4 m_ambient;  // 0x20
+	sVec4 m_ambient;  // 0x00
+	sVec4 m_diffuse;  // 0x10
+	sVec4 m_specular; // 0x20
 	int m_unk0x30;    // 0x30
 	int m_unk0x34;    // 0x34
 	int m_unk0x38;    // 0x38
 };
+
+struct _D3DLIGHT8;
+void FUN_004beef0(_D3DLIGHT8* p_light, cLightData* p_data); // fills a light from the colours of a light object
 
 // cObject (objectlist.h) declares all 20 of its virtual slots; the light classes add slot 20 on.
 
@@ -61,6 +64,8 @@ public:
 	{
 		m_direction.FUN_004a4c80();
 	}
+
+	void FUN_004bef60();
 
 	sVec3 m_direction;  // 0x94
 };
@@ -166,5 +171,13 @@ public:
 };
 
 extern char g_unk0x553888[]; // ""
+// Scene resource (created at 0x429220, not decompiled here); its ambient colour is four bytes at 0x8c.
+class cSceneAmbient {
+public:
+	void FUN_004bedb0(); // sets the display's ambient colour
+
+	char m_unk0x00[0x8c];
+	unsigned char m_ambient[4]; // 0x8c r, g, b, a
+};
 
 #endif // LIGHT_H

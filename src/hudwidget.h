@@ -138,9 +138,10 @@ public:
 };
 
 // Scene and its ambient colour (the resource at 0x429220).
+// A view of cSceneAmbient (light.h).
 class cHudScene {
 public:
-	void FUN_004bedb0();
+	void FUN_004bedb0() { ((cSceneAmbient*) this)->FUN_004bedb0(); }
 
 	char m_unk0x00[0x8c];
 	sHudColour m_ambient; // 0x8c
@@ -151,17 +152,18 @@ public:
 struct sHudLightParams {
 	void FUN_004bed30(int p_enable) { ((cLightData*) this)->FUN_004bed30(p_enable); }
 
-	sHudVec4 m_diffuse;   // 0x00
-	sHudVec4 m_specular;  // 0x10
-	sHudVec4 m_ambient;   // 0x20
+	sHudVec4 m_ambient;   // 0x00 (names as cLightData, fixed by ci-engine g48)
+	sHudVec4 m_diffuse;   // 0x10
+	sHudVec4 m_specular;  // 0x20
 	char m_unk0x30[0x0c];
 	sHudVec3 m_direction; // 0x3c
 };
 
 // Directional light (the resource at 0x4292a0).
+// A view of cDirectionalLight (light.h).
 class cHudLight {
 public:
-	void FUN_004bef60();
+	void FUN_004bef60() { ((cDirectionalLight*) this)->FUN_004bef60(); }
 
 	char m_unk0x00[0x58];
 	sHudLightParams m_params; // 0x58

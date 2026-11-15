@@ -2,22 +2,10 @@
 #define TERRAIN_H
 
 #include "objectlist.h"
+#include "terrain2.h"
 
-// Engine terrain object (0x4c81e0 - 0x4cb6d0, not decompiled), 0x4af0 bytes. Same shape as
-// cGeneralStatic: a cObject part and a cUnk0x54 part at +0x58. Only what the game classes use is
-// declared. Its vtable (0x536794 / 0x536744) has 21 slots; the extra one (slot 20) returns 0.
-// VTABLE: LEGORACERS2 0x536794 cObject
-// VTABLE: LEGORACERS2 0x536744 cUnk0x54
-class cTerrain : public cObject, public cUnk0x54 {
-public:
-	cTerrain(sObjectDesc* p_desc); // 0x4c81e0
-	~cTerrain();                   // 0x4c9210
-	virtual void FUN_004a2f10();   // 0x4c84c0
-	virtual void FUN_004a2fe0();   // 0x4c8fe0
-	virtual int VTable0x50() { return 0; }
-
-	char m_unk0xb4[0x4af0 - 0xb4];
-};
+// Engine terrain object: cTerrain2 (terrain2.h, ci-engine g-unit).
+typedef cTerrain2 cTerrain;
 
 // Four ints cleared together (an inline member function).
 struct sInt4 {

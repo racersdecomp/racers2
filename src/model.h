@@ -27,11 +27,11 @@ public:
 	virtual void VTable0x10() = 0;
 	virtual void VTable0x14() = 0;
 	virtual void VTable0x18(int p_unk) = 0;
-	virtual void VTable0x1c() = 0;
+	virtual void VTable0x1c(int p_flag) = 0;
 	virtual void VTable0x20() = 0;
 	virtual void VTable0x24() = 0;
 	virtual int VTable0x28() = 0;
-	virtual void VTable0x2c() = 0;
+	virtual int VTable0x2c() = 0; // vertex size
 	virtual int VTable0x30() = 0; // vertex count
 	virtual int VTable0x34(int p_unk) = 0;
 	virtual void VTable0x38() = 0;
@@ -68,10 +68,49 @@ public:
 };
 
 // Material returned by the renderer's FUN_004c06d0. The name is a guess.
+struct sUnk0x4c06d0;
+typedef void (*tMaterialCallback)(sUnk0x4c06d0* p_material, int p_mode);
+
 struct sUnk0x4c06d0 {
+	void FUN_004fb7f0(void* p_out); // copies the material into a D3DMATERIAL8
+	void FUN_004c04e0(char* p_name);
+	int FUN_004c0670(tMaterialCallback p_callback);
+	int FUN_004c06a0(tMaterialCallback p_callback);
+
 	char m_unk0x00[0x44];
 	float m_unk0x44; // 0x44 opacity
 	int m_unk0x48;   // 0x48 nonzero = blended
+	char m_unk0x4c;  // 0x4c name (8 bytes); nonzero = in the list at 0xa0
+	char m_unk0x4d[7];
+	tMaterialCallback m_unk0x54; // 0x54 callback
+	char m_unk0x58;  // 0x58 in use
+	char m_unk0x59;
+	short m_unk0x5a; // 0x5a reference count
+};
+
+// Entry of the renderer's list at 0xa8 (12 bytes): a callback and the material name it is bound to.
+struct sMaterialHook {
+	tMaterialCallback m_callback; // 0x00
+	char m_name[8];               // 0x04
+};
+
+// Texture object listed by the renderer (vtable at 0: slot 1 = +4, slot 2 = +8, slot 4 = +0x10).
+class cTextureObject {
+public:
+	virtual void VTable0x00() = 0;
+	virtual void VTable0x04() = 0;
+	virtual void VTable0x08() = 0;
+	virtual void VTable0x0c() = 0;
+	virtual int VTable0x10() = 0;
+	short m_id;            // 0x04
+	unsigned char m_flags; // 0x06 bit 1: needs a call on VTable0x04 when the flag is cleared
+};
+
+// Entry of the renderer's texture list (0x8c), 8 bytes.
+struct sModelTextureEntry {
+	cTextureObject* m_object; // 0x00
+	short m_refs;             // 0x04
+	unsigned short m_flags;   // 0x06
 };
 
 // The renderer object g_unk0x549dfc, as far as this unit uses it. Its class is not decompiled
@@ -119,7 +158,7 @@ public:
 	virtual void VTable0x98() = 0;
 	virtual void VTable0x9c() = 0;
 	virtual void VTable0xa0() = 0;
-	virtual void VTable0xa4() = 0;
+	virtual void VTable0xa4(int p_flag) = 0;
 	virtual void VTable0xa8() = 0;
 	virtual void VTable0xac() = 0;
 	virtual void VTable0xb0() = 0;
@@ -140,7 +179,7 @@ public:
 	virtual void VTable0xec() = 0;
 	virtual void VTable0xf0() = 0;
 	virtual void VTable0xf4() = 0;
-	virtual void VTable0xf8() = 0;
+	virtual void VTable0xf8(void* p_a) = 0;
 	virtual void VTable0xfc() = 0;
 	virtual cIndexBufferView* VTable0x100(int p_a, int p_b) = 0;
 	virtual void VTable0x104() = 0;
@@ -153,7 +192,7 @@ public:
 	virtual void VTable0x120(sUnk0x08* p_state, int p_unk) = 0;
 	virtual void VTable0x124(int p_state) = 0; // set render state
 	virtual void VTable0x128() = 0;
-	virtual void VTable0x12c() = 0;
+	virtual void VTable0x12c(float p_a) = 0;
 	virtual void VTable0x130() = 0;
 	virtual void VTable0x134() = 0;
 	virtual void VTable0x138() = 0;
@@ -186,16 +225,36 @@ public:
 	int FUN_004bdf30(float p_dist);
 	sUnk0x4c06d0* FUN_004c06d0(int p_id);
 	int FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
+	sUnk0x4c06d0* FUN_004c06f0(char* p_name);
+	void FUN_004c10d0(char* p_name, tMaterialCallback p_callback);
+	void FUN_004c1150(tMaterialCallback p_callback);
 	void FUN_004c0ee0(int p_id, int p_flag);
+	sModelTextureEntry* FUN_004c0ae0(int p_id, unsigned int p_flags);
+	sModelTextureEntry* FUN_004c0b30(cTextureObject* p_object);
+	int FUN_004c0a60(cTextureObject* p_object, short p_flags);
+	void FUN_004c0ec0(int p_id);
 	void FUN_004c1050(int p_id);
+	void FUN_004be5e0(cObject* p_object);
 	void FUN_004c14f0(int p_flag);
 
 	char m_unk0x04[0x78];       // 0x04
 	cUnk0x549dfcSub* m_unk0x7c; // 0x7c
 	cUnk0x549dfcSub* m_unk0x80; // 0x80
 	cUnk0x549dfcSub* m_unk0x84; // 0x84
-	char m_unk0x88[0x444];      // 0x88
+	sUnk0x4c06d0* m_unk0x88;    // 0x88 materials, 0x5c each
+	sModelTextureEntry* m_unk0x8c;   // 0x8c texture list
+	int m_unk0x90;              // 0x90 count
+	int m_unk0x94;              // 0x94
+	sModelTextureEntry** m_unk0x98;  // 0x98 entries whose object has VTable0x10 nonzero
+	int m_unk0x9c;              // 0x9c count
+	sUnk0x4c06d0** m_unk0xa0;   // 0xa0
+	int m_unk0xa4;              // 0xa4 count
+	sMaterialHook* m_unk0xa8;   // 0xa8
+	int m_unk0xac;              // 0xac count
+	int m_unk0xb0;              // 0xb0
+	char m_unk0xb4[0x418];      // 0xb4
 	cUnk0x48* m_unk0x4cc;       // 0x4cc instance being drawn
+	int m_unk0x4d0;             // 0x4d0 detail level
 };
 
 // g_unk0x549dfc seen through cUnk0x549dfcView (a macro, not an inline function, so that the
@@ -373,13 +432,33 @@ public:
 	int m_unk0x34;   // 0x34
 };
 
-// Skin of a model (the "SKN0" chunk), 0x20 bytes. The name is a guess.
+// One entry of a skin's blend vertex table: the lookup array (one 16-bit index per blend) and
+// the vector positions. Names after the allocation tags.
+// SIZE 0x0c
+struct sBlendVertex {
+	int m_count;              // 0x00
+	short* m_lookup;          // 0x04 "BlendVertex lookup array"
+	sVec3* m_positions;       // 0x08 "Vector positions"
+};
+
+// Skin of a model (the "SKN0" chunk), 0x20 bytes. Unit 0x4e7ef0 (blendvertices.cpp). The name is
+// a guess.
+// SIZE 0x20
 class cUnk0x4e7f10 {
 public:
 	cUnk0x4e7f10(cModel* p_model, cFile* p_file);
 	~cUnk0x4e7f10();
+	void FUN_004e8090();
+	void FUN_004e82b0();
 
-	char m_unk0x00[0x20]; // 0x00
+	int m_unk0x00;            // 0x00
+	cModel* m_model;          // 0x04
+	int m_unk0x08;            // 0x08
+	int m_unk0x0c;            // 0x0c
+	int m_numVertices;        // 0x10
+	int m_unk0x14;            // 0x14
+	void* m_blend;            // 0x18 "blend vertices"
+	sBlendVertex* m_vertices; // 0x1c
 };
 
 // Two lists of resource ids sharing one allocation ("Model resources").

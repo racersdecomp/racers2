@@ -363,16 +363,6 @@ cEvent0x480fd0::cEvent0x480fd0(sDesc0x480fd0* p_desc)
 {
 }
 
-// STUB: LEGORACERS2 0x4bedb0
-void cHudScene::FUN_004bedb0()
-{
-}
-
-// STUB: LEGORACERS2 0x4bef60
-void cHudLight::FUN_004bef60()
-{
-}
-
 // STUB: LEGORACERS2 0x4c1ee0
 cStaticChar::cStaticChar(sUnk0x56e2a0* p_desc) : cObject(9, 0, 0)
 {

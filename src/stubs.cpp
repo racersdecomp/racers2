@@ -1170,47 +1170,6 @@ int cUnk0x549dfcView::FUN_004bdf30(float p_dist)
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4bece0
-void cLightData::FUN_004bece0()
-{
-}
-
-// STUB: LEGORACERS2 0x4bed00
-cLightData::~cLightData()
-{
-}
-
-// STUB: LEGORACERS2 0x4bed30
-void cLightData::FUN_004bed30(int p_enable)
-{
-}
-
-// STUB: LEGORACERS2 0x4bee30
-void cPointLight::FUN_004bee30()
-{
-}
-
-// STUB: LEGORACERS2 0x4befe0
-void cSpotLight::FUN_004befe0()
-{
-}
-
-// STUB: LEGORACERS2 0x4bf6e0
-void cDisplay::FUN_004bf6e0()
-{
-}
-
-// STUB: LEGORACERS2 0x4c06d0
-sUnk0x4c06d0* cUnk0x549dfcView::FUN_004c06d0(int p_id)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4c0910
-void cUnk0x549dfc::FUN_004c0910()
-{
-}
-
 // STUB: LEGORACERS2 0x4c0b70
 int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d)
 {
@@ -1219,16 +1178,6 @@ int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c
 
 // STUB: LEGORACERS2 0x4c0ee0
 void cUnk0x549dfcView::FUN_004c0ee0(int p_id, int p_flag)
-{
-}
-
-// STUB: LEGORACERS2 0x4c1050
-void cUnk0x549dfcView::FUN_004c1050(int p_id)
-{
-}
-
-// STUB: LEGORACERS2 0x4c14f0
-void cUnk0x549dfcView::FUN_004c14f0(int p_flag)
 {
 }
 
@@ -1285,27 +1234,6 @@ void cModel::FUN_004c6e80(cFile* p_file, int p_tag, unsigned int p_size)
 {
 }
 
-// STUB: LEGORACERS2 0x4c81e0
-cTerrain::cTerrain(sObjectDesc* p_desc)
-	: cObject(9, p_desc, this), cUnk0x54(this, &p_desc->m_placement)
-{
-}
-
-// STUB: LEGORACERS2 0x4c84c0
-void cTerrain::FUN_004a2f10()
-{
-}
-
-// STUB: LEGORACERS2 0x4c8fe0
-void cTerrain::FUN_004a2fe0()
-{
-}
-
-// STUB: LEGORACERS2 0x4c9210
-cTerrain::~cTerrain()
-{
-}
-
 // STUB: LEGORACERS2 0x4d1d90
 float cUnk0x4d1d90::FUN_004d1d90(sVec3* p_position, float p_t, float* p_unused)
 {
@@ -1328,29 +1256,8 @@ int sUnk0x4faef0Owner::FUN_004d6160(float* p_a, float* p_end, float* p_t, float*
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4d9160
-void cDisplay::FUN_004d9160(cTexture* p_texture)
-{
-}
-
 // STUB: LEGORACERS2 0x4da020
 void cTexture::FUN_004da020()
-{
-}
-
-// STUB: LEGORACERS2 0x4db9c0
-void cDisplay::FUN_004db9c0()
-{
-}
-
-// STUB: LEGORACERS2 0x4dc000
-int cDisplay::FUN_004dc000()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4dc590
-void cDisplay::FUN_004dc590(int p_value)
 {
 }
 
@@ -1367,16 +1274,6 @@ int cMaterialList::FUN_004e1c80(int p_type)
 
 // STUB: LEGORACERS2 0x4e67c0
 void cObjectList::FUN_004e67c0(float p_time)
-{
-}
-
-// STUB: LEGORACERS2 0x4e7f10
-cUnk0x4e7f10::cUnk0x4e7f10(cModel* p_model, cFile* p_file)
-{
-}
-
-// STUB: LEGORACERS2 0x4e8030
-cUnk0x4e7f10::~cUnk0x4e7f10()
 {
 }
 
@@ -1465,23 +1362,6 @@ void cAnimTrack::FUN_004f68f0(float p_dt, int p_flag)
 
 // STUB: LEGORACERS2 0x4f6dc0
 void cAnimTrack::FUN_004f6dc0()
-{
-}
-
-// STUB: LEGORACERS2 0x4f8da0
-void FUN_004f8da0(
-	float p_x0,
-	float p_z0,
-	float p_x1,
-	float p_z1,
-	float p_originX,
-	float p_originZ,
-	float p_sizeX,
-	float p_sizeZ,
-	int p_cellsX,
-	int p_cellsZ,
-	int (*p_callback)(int, int)
-)
 {
 }
 
