@@ -319,7 +319,7 @@ void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVe
 		m_sprites[9]->FUN_004b2f30((const sVec2*) &iconSize);
 	}
 
-	// The frame: corners 0 - 3, edges 4 - 7, centre 8.
+	// The frame: corners 0 - 3, top 4, right 5, bottom 6, left 7, centre 8.
 	const float frameX = g_unk0x56c028.m_x;
 	const float frameY = g_unk0x56c028.m_y;
 	sHudVec2 pos(p_pos->m_x, p_pos->m_y);
@@ -338,19 +338,19 @@ void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVe
 	m_sprites[4]->FUN_004b2e40((const sVec2*) &pos);
 	m_sprites[4]->FUN_004b2f30((const sVec2*) &edge);
 	pos.m_y = (size.m_y - frameY) + pos.m_y;
-	m_sprites[5]->FUN_004b2e40((const sVec2*) &pos);
-	m_sprites[5]->FUN_004b2f30((const sVec2*) &edge);
+	m_sprites[6]->FUN_004b2e40((const sVec2*) &pos);
+	m_sprites[6]->FUN_004b2f30((const sVec2*) &edge);
 
 	pos.m_x = p_pos->m_x;
 	pos.m_y = p_pos->m_y;
 	edge.m_x = frameX;
 	edge.m_y = size.m_y - (frameY + frameY);
 	pos.m_y = pos.m_y + frameY;
-	m_sprites[6]->FUN_004b2e40((const sVec2*) &pos);
-	m_sprites[6]->FUN_004b2f30((const sVec2*) &edge);
-	pos.m_x = (size.m_x - frameX) + pos.m_x;
 	m_sprites[7]->FUN_004b2e40((const sVec2*) &pos);
 	m_sprites[7]->FUN_004b2f30((const sVec2*) &edge);
+	pos.m_x = (size.m_x - frameX) + pos.m_x;
+	m_sprites[5]->FUN_004b2e40((const sVec2*) &pos);
+	m_sprites[5]->FUN_004b2f30((const sVec2*) &edge);
 
 	pos.m_x = p_pos->m_x;
 	pos.m_y = p_pos->m_y;
