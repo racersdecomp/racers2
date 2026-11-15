@@ -1,0 +1,243 @@
+#include "cheatinput.h"
+
+#include "maths.h"
+#include "gamemanager.h"
+#include "gameview.h"
+#include "inputstate.h"
+#include "mousecursor.h"
+
+// 0x417550 (jmp thunk) / 0x417560: dynamic initialiser of this unit's g_twoPi (0x56115c), from
+// maths.h. Not annotated. 0x417570 / 0x4175a0 are the thunks of the initialisers 0x417580 and
+// 0x4175b0 of the two globals below; not annotated either.
+
+// GLOBAL: LEGORACERS2 0x52fb6c
+const float g_cheatConstA = 0.8f;
+
+// GLOBAL: LEGORACERS2 0x52fb70
+const float g_cheatConstB = 0.25f;
+
+// GLOBAL: LEGORACERS2 0x561158
+float g_cheatValueA = g_cheatConstA * 3.0f - g_cheatConstA;
+
+// GLOBAL: LEGORACERS2 0x561154
+float g_cheatValueB = 1.0f / g_cheatConstB;
+
+// The 16 sequences (a table in the original's data, followed by a command line switch string).
+extern const sComboStep* g_cheatSequences[16];
+extern char g_cheatSwitch[];
+int FUN_004b4a60(const char* p_switch); // is a command line switch present
+
+// FUNCTION: LEGORACERS2 0x4175d0
+void cCheatInput::FUN_004175d0()
+{
+	const sComboStep** last = &m_patterns[0].m_last;
+	const sComboStep** table = g_cheatSequences;
+	do {
+		if ((int) table >= (int) g_cheatSwitch) {
+			last[-1] = 0;
+			*last = 0;
+		}
+		else {
+			const sComboStep* step = *table;
+			last[-1] = step;
+			if (step->m_key >= 0) {
+				int key;
+				do {
+					key = step[1].m_key;
+					step++;
+				} while (key >= 0);
+			}
+			*last = step;
+		}
+		table++;
+		last += 2;
+	} while ((int) table < (int) g_cheatSwitch);
+	m_active = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x417630
+void cCheatInput::FUN_00417630()
+{
+	m_head = -1;
+	m_tail = -1;
+}
+
+// FUNCTION: LEGORACERS2 0x417640
+void cCheatInput::FUN_00417640(cInputState* p_input)
+{
+	sInputDeviceRecord rec;
+	rec.m_buttons = 0;
+	rec.m_pressed = 0;
+	rec.m_stick = 0;
+	rec.m_stickPressed = 0;
+	if (p_input) {
+		for (int i = 0; i <= 2; i++) {
+			if (p_input->FUN_0042b200(i)) {
+				rec.FUN_004b9370(p_input->FUN_0042b2b0(i));
+			}
+		}
+		if (rec.m_stickPressed != 0) {
+			for (int i = 0; i < 4; i++) {
+				if (rec.m_stickPressed & (1 << i)) {
+					FUN_00417700(i, 1);
+					return;
+				}
+			}
+		}
+		else if (rec.m_pressed != 0) {
+			for (int i = 0; i < 16; i++) {
+				if (rec.m_pressed & (1 << i)) {
+					FUN_00417700(i, 0);
+					return;
+				}
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x417700
+void cCheatInput::FUN_00417700(int p_key, int p_stick)
+{
+	if (m_head == -1) {
+		m_head = 0;
+		m_tail = 0;
+	}
+	else {
+		m_tail++;
+		if (m_tail >= 20) {
+			m_tail = 0;
+		}
+		if (m_tail == m_head) {
+			m_head++;
+		}
+		if (m_head >= 20) {
+			m_head = 0;
+		}
+	}
+	sInputHistoryEntry* entry = &m_history[m_tail];
+	entry->m_key = p_key;
+	entry->m_unk0x04 = p_stick;
+	entry->m_time = FUN_00434150();
+	FUN_00417790();
+}
+
+// FUNCTION: LEGORACERS2 0x417790
+void cCheatInput::FUN_00417790()
+{
+	if (m_tail != -1) {
+		float now = FUN_00434150();
+		const sComboStep** last = &m_patterns[0].m_last;
+		int i = 0;
+		do {
+			if (last[-1] != 0) {
+				int index = m_tail;
+				const sComboStep* step = *last - 1;
+				int repeat = 0;
+				int count = step->m_count;
+				float previous = now;
+				float time;
+				while (1) {
+					if (m_history[index].m_key == step->m_key && m_history[index].m_unk0x04 == step->m_unk0x08
+						&& (time = m_history[index].m_time, now - time <= 10.0f)) {
+						float limit;
+						if (repeat) {
+							limit = 0.3f;
+						}
+						else {
+							limit = 2.0f;
+						}
+						if (previous - time > limit) {
+							break;
+						}
+						previous = time;
+						count--;
+						if (count <= 0) {
+							step--;
+							if (step < last[-1]) {
+								FUN_004178a0(i);
+								return;
+							}
+							count = step->m_count;
+							repeat = 0;
+						}
+						else {
+							repeat = 1;
+						}
+						if (index == m_head) {
+							break;
+						}
+						index--;
+						if (index < 0) {
+							index = 19;
+						}
+					}
+					else {
+						break;
+					}
+				}
+			}
+			i++;
+			last += 2;
+		} while (i < 16);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4178a0
+void cCheatInput::FUN_004178a0(int p_cheat)
+{
+	if (g_unk0x53e3c0->m_unk0x04 != 0 && g_unk0x554484->FUN_00411eb0(p_cheat) != 0) {
+		goto notify;
+	}
+	switch (p_cheat) {
+	case 0:
+	case 1:
+		((sSlotOrder*) &g_unk0x53e3bc->m_unlocks)->FUN_0040b020();
+		if (p_cheat == 0) {
+			g_unk0x53e3bc->m_trackFlags.FUN_0040b350();
+		}
+		m_active |= 1 << p_cheat;
+		break;
+	case 2:
+		g_unk0x53e3bc->m_unlocks.FUN_0040b040();
+		m_active |= 4;
+		break;
+	case 5:
+	case 6:
+	case 7:
+	case 8: {
+		sUnlockSet* manager = &g_unk0x53e3bc->m_unlocks;
+		int device = p_cheat - 4;
+		if (manager->FUN_0042b200(device)) {
+			return;
+		}
+		manager->FUN_0040b0a0(device);
+		manager->FUN_0040b2c0(1, 0);
+		m_active |= 1 << p_cheat;
+		break;
+	}
+	case 9:
+	case 10:
+	case 11:
+	case 12:
+	case 13: {
+		if (p_cheat == 11 && FUN_004b4a60(g_cheatSwitch) == 0) {
+			return;
+		}
+		unsigned int bit = 1 << p_cheat;
+		unsigned int active = m_active;
+		if (bit & active) {
+			m_active = ~bit & active;
+		}
+		else {
+			m_active = active | bit;
+		}
+		break;
+	}
+	default:
+		return;
+	}
+notify:
+	cUnk0x554470Vtbl* ui = g_unk0x554470->m_unk0x164;
+	ui->VTable0x38();
+	ui->VTable0x34();
+}

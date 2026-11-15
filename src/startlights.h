@@ -150,6 +150,7 @@ class cUnk0x554484 {
 public:
 	int FUN_00411c80(int p_a);
 	void FUN_00411110();
+	int FUN_00411eb0(int p_code); // (w/g11)
 
 	char m_unk0x00[0x1df4];
 	sUnk0x554484Pair m_first;  // 0x1df4

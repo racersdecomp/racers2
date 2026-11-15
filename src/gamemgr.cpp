@@ -186,7 +186,7 @@ void cGameManager::FUN_004a2f10()
 		m_unk0x9c->m_flags |= 0x400000;
 		m_unk0x9c->FUN_004a2f10();
 
-		m_unk0x90 = new cGmObj0x90;
+		m_unk0x90 = new sUnk0x554488;
 		m_unk0x8c = new cGmObj0x8c;
 
 		sObjectDescHeader secondaryDesc(2, sName24("Secondary Manager"), sName24(g_unk0x553888));
@@ -800,7 +800,7 @@ void cGameManager::FUN_00408bf0(float p_a, float p_b)
 	m_unk0xd4->FUN_00502a10(span * 0.75f + p_a);
 	m_unk0xd4->FUN_004339e0(0);
 
-	cGmObj0x554488* list = g_unk0x554488;
+	sUnk0x554488* list = g_unk0x554488;
 	for (int j = 0; j < g_gmData->m_unk0x18; j++) {
 		if (GmPlayerInt(j, 0x58) == 1) {
 			list->FUN_00435b40((char*) g_unk0x53e3c0 + j * 0x344 + 0x370);

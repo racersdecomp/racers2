@@ -70,6 +70,11 @@ struct sGameState {
 	struct sGamePlayer* m_players[8]; // 0x28 (gameview.h)
 	cObject* m_unk0x48;           // 0x48 (a cUnk0x4c4140 to the reverb manager)
 	sGamePlayerSlot m_slots[8]; // 0x4c (gameview.h, 0x344 bytes each)
+	int m_unk0x1a6c;            // 0x1a6c number of rows (backdrop.cpp, w/g11)
+	int m_unk0x1a70[2];         // 0x1a70
+	int m_kind[10];             // 0x1a78
+	int m_item[10];             // 0x1aa0
+	int m_value[10];            // 0x1ac8
 };
 
 typedef sGameState sUnk0x53e3c0;
@@ -78,17 +83,6 @@ typedef sGameState sUnk0x53e3c0;
 // gamemanager.h; defined in gamemgr.cpp).
 extern sGameState* g_unk0x53e3c0;
 
-// The settings part of the Game Manager (+0x130; the initialised pointer at 0x53e3bc). Offsets
-// here are relative to +0x130: 0x98 = manager 0x1c8 etc.
-struct sGameSettings {
-	char m_unk0x00[0x98];
-	float m_musicVolume; // 0x98
-	char m_unk0x9c[0x14];
-	int m_language;      // 0xb0
-	char m_unk0xb4[0x164];
-	int m_unk0x218;      // 0x218
-};
-
-extern sGameSettings* g_unk0x53e3bc;
+// sGameSettings (the pointer at 0x53e3bc): gamemanager.h.
 
 #endif // TERRAIN_H

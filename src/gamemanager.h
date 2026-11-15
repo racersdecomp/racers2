@@ -4,6 +4,7 @@
 #include "controller.h"
 #include "objectlist.h"
 #include "gmglobals.h"
+#include "inputstate.h"
 
 // Parts of the "Game Manager" object (g_unk0x5543f8, a cObject built at 0x406fa0 in the unit
 // before this one) and of the structures it contains that the unit at 0x40a870 - 0x40b3e0
@@ -135,7 +136,8 @@ struct sUnlockSet {
 	int FUN_0040b220(int p_a, int p_b);
 	void FUN_0040b250(const sUnlockSet* p_other); // merge
 	void FUN_0040b2c0(int p_a, int p_b);
-	int FUN_0042b200(int p_a);                    // not in this unit
+	// 0x42b200 is cInputState::FUN_0042b200 (inputstate.cpp): the same bit test on the first field.
+	int FUN_0042b200(int p_a) { return ((cInputState*) this)->FUN_0042b200(p_a); }
 
 	unsigned int m_unk0x00; // 0x00
 	unsigned int m_unk0x04; // 0x04
@@ -215,7 +217,7 @@ class cGmObj0x7c;
 class cGmObj0x80;
 class cGmObj0x84;
 class cGmObj0x8c;
-class cGmObj0x90;
+class sUnk0x554488;
 class cGmObj0x94;
 class cGmObj0x98;
 class cGmObj0x9c;
@@ -334,7 +336,7 @@ public:
 	cGmObj0x84* m_unk0x84;       // 0x84
 	cObject* m_unk0x88;          // 0x88
 	cGmObj0x8c* m_unk0x8c;       // 0x8c
-	cGmObj0x90* m_unk0x90;       // 0x90
+	sUnk0x554488* m_unk0x90;     // 0x90
 	cGmObj0x94* m_unk0x94;       // 0x94
 	cGmObj0x98* m_unk0x98;       // 0x98
 	cGmObj0x9c* m_unk0x9c;       // 0x9c
@@ -410,6 +412,22 @@ public:
 	char m_unk0x9b60[0x9bdc - 0x9b60];
 	cGmObj0x9bdc* m_unk0x9bdc;              // 0x9bdc
 };
+
+// The settings part of the Game Manager (+0x130; the initialised pointer at 0x53e3bc, gamemgr.cpp).
+// Offsets here are relative to +0x130 (0x98 = manager 0x1c8, 0x220 = manager 0x350).
+struct sGameSettings {
+	char m_unk0x00[0x98];
+	float m_musicVolume;      // 0x98
+	char m_unk0x9c[0x14];
+	int m_language;           // 0xb0
+	char m_unk0xb4[0x164];
+	int m_unk0x218;           // 0x218
+	char m_unk0x21c[0x04];
+	sUnlockSet m_unlocks;     // 0x220 (manager 0x350; w/g11 called it the input manager)
+	sTrackFlags m_trackFlags; // 0x240 (manager 0x370)
+};
+
+extern sGameSettings* g_unk0x53e3bc;
 
 // A view of the glyph / name table g_unk0x679b74 (cUnk0x679b74, specialglyphs.h) as far as the player
 // names use it.

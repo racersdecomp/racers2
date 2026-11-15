@@ -5,6 +5,7 @@
 #include "hudwidget.h"
 #include "startlights.h"
 #include "terrain.h"
+#include "mousecursor.h"
 
 #include "objectlist.h"
 #include "pausemode.h" // sObjectDescHeader
@@ -243,15 +244,6 @@ public:
 	char m_unk0x00[0x3c74];
 };
 
-// 0x15ec bytes, ctor 0x434240 (no arguments).
-// SIZE 0x15ec
-class cGmObj0x90 {
-public:
-	cGmObj0x90(); // 0x434240
-
-	char m_unk0x00[0x15ec];
-};
-
 // The "ScreenPrinter" (0x68 bytes, ctor 0x45f770).
 // SIZE 0x68
 class cGmObj0x9bdc : public cObject {
@@ -328,15 +320,6 @@ cGmObj0x47e360* FUN_0047e360();
 cGmPlayer* FUN_004487b0(int p_index);
 cGmObj0xbc* FUN_00496760(int p_level);
 int FUN_0042af30();
-
-// The object at g_unk0x554488 (= the manager's m_unk0x90, cGmObj0x90; gmglobals.h).
-class cGmObj0x554488 {
-public:
-	void FUN_00434bc0();
-	void FUN_00434e30();
-	void FUN_00435b40(void* p_flags);
-	void FUN_00435bc0(void* p_flags);
-};
 
 // The object at g_unk0x5544cc: a loading progress display.
 // SIZE 0x98

@@ -11,7 +11,7 @@ class cHud;
 
 // The global game state at 0x53e3c0 (sGameState): terrain.h.
 
-// sGameSettings (pointed to by 0x53e3bc): terrain.h.
+#include "gamemanager.h" // sGameSettings (0x53e3bc)
 
 
 // Text scanning helpers (unit 0x45dc90).

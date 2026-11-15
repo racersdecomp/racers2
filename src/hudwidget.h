@@ -236,8 +236,11 @@ public:
 	int m_unk0x64;                    // 0x64
 	char m_unk0x68[0x74 - 0x68];
 	int m_unk0x74;                    // 0x74
-	struct sUnk0x554470Timer* m_unk0x78; // 0x78
-	char m_unk0x7c[0x17c - 0x7c];
+	class cInputState* m_input;       // 0x78 (inputstate.h)
+	class cMouseCursor* m_cursor;     // 0x7c (mousecursor.h)
+	char m_unk0x80[0x164 - 0x80];
+	class cUnk0x554470Vtbl* m_unk0x164; // 0x164
+	char m_unk0x168[0x17c - 0x168];
 	struct sUnk0x554470Inner* m_unk0x17c; // 0x17c
 	char m_unk0x180[0x4f8 - 0x180];
 };
@@ -247,8 +250,24 @@ struct sUnk0x554470Inner {
 	unsigned int m_unk0x178; // 0x178
 };
 
-struct sUnk0x554470Timer {
-	int FUN_0042b300();
+// The object at +0x164 of the manager at 0x554470 (w/g11; slots 0x34 / 0x38 are called).
+class cUnk0x554470Vtbl {
+public:
+	virtual void VTable0x00();
+	virtual void VTable0x04();
+	virtual void VTable0x08();
+	virtual void VTable0x0c();
+	virtual void VTable0x10();
+	virtual void VTable0x14();
+	virtual void VTable0x18();
+	virtual void VTable0x1c();
+	virtual void VTable0x20();
+	virtual void VTable0x24();
+	virtual void VTable0x28();
+	virtual void VTable0x2c();
+	virtual void VTable0x30();
+	virtual void VTable0x34();
+	virtual void VTable0x38();
 };
 
 

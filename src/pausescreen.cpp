@@ -1,5 +1,7 @@
 #include "pausescreen.h"
 
+#include "inputstate.h"
+
 #include "stubs.h"
 
 // The unit starts with maths.h's g_twoPi initialiser (0x40b3e0 jmp -> 0x40b3f0, not annotated),
@@ -78,7 +80,7 @@ done:
 		}
 
 		sGamePlayer* local = (sGamePlayer*) g_unk0x554470;
-		if (g_unk0x554470->m_unk0x78->FUN_0042b300() != 0) {
+		if (g_unk0x554470->m_input->FUN_0042b300() != 0) {
 			player = local;
 		}
 		else if (!found) {

@@ -1,0 +1,45 @@
+#ifndef INPUTSTATE_H
+#define INPUTSTATE_H
+
+// Input device state (0x42af50 - 0x42b3a0). Four devices (0 - 3); each has a 16 byte record at
+// 0x04 + 0x10 * device. Names are guesses.
+
+// Raw input of one device as delivered by the platform layer (a mouse, or a pad's buttons and stick).
+// SIZE 0x04
+struct sRawInput {
+	unsigned char m_buttons[2]; // 0x00 high byte first
+	union {
+		short m_axes;           // 0x02
+		signed char m_d[2];     // 0x02 dx, dy
+	};
+};
+
+// SIZE 0x10. The methods are in the engine (0x4b92b0, 0x4b9370), not decompiled.
+struct sInputDeviceRecord {
+	void FUN_004b92b0(const sRawInput* p_raw);       // update from the raw input
+	void FUN_004b9370(const sInputDeviceRecord* p_other); // or the other record in
+
+	unsigned int m_buttons;      // 0x00
+	unsigned int m_pressed;      // 0x04 newly pressed buttons
+	unsigned int m_stick;        // 0x08 bits 0 / 1: x < / > 0, 2 / 3: y < / > 0
+	unsigned int m_stickPressed; // 0x0c
+};
+
+class cInputState {
+public:
+	void FUN_0042af70();                        // 0x42af70 (608 bytes): sets up the devices; not decompiled
+	cInputState& FUN_0042b1e0(int p_device);    // enable a device
+	int FUN_0042b200(int p_device);             // is a device enabled
+	void FUN_0042b220(int p_mask);              // poll the devices in the mask
+	sInputDeviceRecord* FUN_0042b2b0(int p_device);
+	int FUN_0042b2c0();                         // any input from an enabled device
+	int FUN_0042b300();                         // bit 6 of device 2's pressed buttons after polling
+	unsigned int FUN_0042b330();                // buttons of the devices 0 - 2 ored
+	int FUN_0042b370(int p_set);         // a count from one of two key tables
+
+	unsigned int m_enabled; // 0x00 bit mask of enabled devices
+	sInputDeviceRecord m_devices[4]; // 0x04
+	sRawInput m_raw3;                // 0x44 raw input of device 3 (the mouse)
+};
+
+#endif // INPUTSTATE_H

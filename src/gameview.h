@@ -145,9 +145,14 @@ extern sIdleDemo g_unk0x53e390[];
 // The game objects at 0x554470 and 0x5544a8 (only the members used here).
 // The object at 0x554470 (state, timer, options): cHudResources (hudwidget.h).
 
+class cOverlayText;
 class cUnk0x5544a8 {
 public:
 	void FUN_0041de70(int p_a);
+	float FUN_00423100(int p_unk, cOverlayText* p_text); // width of a text (w/g11)
+
+	char m_unk0x00[0x1a0];
+	int m_unk0x1a0;                // 0x1a0
 };
 
 // The mode-4 object at 0x554474: sUnk0x554474 (startlights.h).

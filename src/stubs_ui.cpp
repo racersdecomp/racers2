@@ -1,6 +1,7 @@
 // Stubs and placeholder globals the ui cluster (w/ci-ui) needs for code that other units / clusters
 // own. Only this cluster appends here; src/stubs.cpp only shrinks (notes/cluster_brief.md).
 #include "gamemgr.h"
+#include "gameview.h"
 
 #include "effectsmanager.h"
 #include "secondaryfxmanager.h"
@@ -32,6 +33,12 @@ void* cGmObj0x8c::FUN_00411760()
 	return 0;
 }
 
+// STUB: LEGORACERS2 0x411eb0
+int cUnk0x554484::FUN_00411eb0(int p_code)
+{
+	return 0;
+}
+
 // STUB: LEGORACERS2 0x41c310
 cGmObj0xb0::cGmObj0xb0(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
 
@@ -43,6 +50,12 @@ void cGmObj0xb0::FUN_0041c680(int p_a) {}
 
 // STUB: LEGORACERS2 0x41c6d0
 void cGmObj0xb0::FUN_0041c6d0() {}
+
+// STUB: LEGORACERS2 0x423100
+float cUnk0x5544a8::FUN_00423100(int p_unk, cOverlayText* p_text)
+{
+	return 0.0f;
+}
 
 // STUB: LEGORACERS2 0x426f20
 cHudResources::cHudResources(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
@@ -117,19 +130,29 @@ void cGmObj0x5544cc::FUN_004339a0() {}
 void cGmObj0x5544cc::FUN_004339e0(int p_a) {}
 
 // STUB: LEGORACERS2 0x434240
-cGmObj0x90::cGmObj0x90() {}
+sUnk0x554488::sUnk0x554488() {}
 
 // STUB: LEGORACERS2 0x434bc0
-void cGmObj0x554488::FUN_00434bc0() {}
+void sUnk0x554488::FUN_00434bc0() {}
 
 // STUB: LEGORACERS2 0x434e30
-void cGmObj0x554488::FUN_00434e30() {}
+void sUnk0x554488::FUN_00434e30() {}
 
 // STUB: LEGORACERS2 0x435b40
-void cGmObj0x554488::FUN_00435b40(void* p_flags) {}
+void sUnk0x554488::FUN_00435b40(void* p_flags) {}
 
 // STUB: LEGORACERS2 0x435bc0
-void cGmObj0x554488::FUN_00435bc0(void* p_flags) {}
+void sUnk0x554488::FUN_00435bc0(void* p_flags) {}
+
+// STUB: LEGORACERS2 0x436e10
+void sUnk0x554488::FUN_00436e10()
+{
+}
+
+// STUB: LEGORACERS2 0x436f20
+void sUnk0x554488::FUN_00436f20()
+{
+}
 
 // STUB: LEGORACERS2 0x438e50
 cGmObj0x94::cGmObj0x94(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
@@ -236,3 +259,47 @@ void cGmWorld::FUN_0049b4d0() {}
 
 // STUB: LEGORACERS2 0x4b5460
 cGmObj0xc0::cGmObj0xc0(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
+
+// STUB: LEGORACERS2 0x4b92b0
+void sInputDeviceRecord::FUN_004b92b0(const sRawInput* p_raw)
+{
+}
+
+// STUB: LEGORACERS2 0x4b9370
+void sInputDeviceRecord::FUN_004b9370(const sInputDeviceRecord* p_other)
+{
+}
+// ---- w/g11 (menu list, cheat input) ----
+#include "cheatinput.h"
+#include "menulist.h"
+
+// The cheat button sequences (0x53ec88) - the real table data is not extracted yet (all zero).
+// GLOBAL: LEGORACERS2 0x53ec88
+const sComboStep* g_cheatSequences[16];
+
+// The command line switch tested by cCheatInput::FUN_004178a0 (right after the sequence table).
+// GLOBAL: LEGORACERS2 0x53ecc8
+char g_cheatSwitch[] = "fol";
+
+// GLOBAL: LEGORACERS2 0x53ec84
+char g_menuWidthText[] = " 99";
+
+// GLOBAL: LEGORACERS2 0x561714
+unsigned int g_menuSelectedColor;
+
+// Unannotated stand-ins for cMenuBase (= the menu widget base at 0x4196f0, w/g21; hudwidget.h's
+// cHudWidget annotates the same addresses). Replaced at the g21 merge.
+cMenuBase::cMenuBase(int p_unk)
+{
+	m_unk0x04 = 0;
+}
+void cMenuBase::VTable0x00() {}
+void cMenuBase::VTable0x04(sFont* p_font) {}
+void cMenuBase::VTable0x08() {}
+void cMenuBase::VTable0x0c() {}
+int cMenuBase::VTable0x10(int* p_out, sMenuInput* p_input)
+{
+	return 0;
+}
+void cMenuBase::VTable0x14(const sVec2* p_min, const sVec2* p_max) {}
+void cMenuBase::FUN_00419740() {}

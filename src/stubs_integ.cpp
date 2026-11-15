@@ -155,18 +155,6 @@ void cHudResources::FUN_00429320(cHudLight** p_slot, int p_handle)
 // STUB: LEGORACERS2 0x42a770
 void cHudResources::FUN_0042a770(int p_a) {}
 
-// STUB: LEGORACERS2 0x42b200
-int sUnlockSet::FUN_0042b200(int p_a)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x42b300
-int sUnk0x554470Timer::FUN_0042b300()
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x433750
 void cUnk0x679b74Names::FUN_00433750(const sWideName* p_name, int p_index) {}
 
