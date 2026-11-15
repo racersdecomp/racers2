@@ -372,7 +372,7 @@ def disc_state():
 
 
 def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=True, args_game=None, keys=None,
-           close=None):
+           close=None, shots=None):
     """One launch with the given list text -> result dict. Cached by (table, list, timeout, args, env).
     Thread-safe: every launch has its own directory under build-hook/rt/runs/, the launcher waits for a
     free machine-wide game slot (RT_SLOTS). close=S: at the timeout close the game normally (WM_CLOSE) and
@@ -381,11 +381,13 @@ def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=Tr
     key = cache_key(syms, text, timeout, nodll, args_game) + ("" if keys is None else "-" + hashlib.sha1(keys.encode()).hexdigest()[:8])
     if close is not None:
         key += f"-close{close}"
+    if shots:  # screenshots / draw traces (tools/rtvisual.py): part of the key; a hit needs its files
+        key += "-v" + hashlib.sha1(json.dumps(shots, sort_keys=True).encode()).hexdigest()[:8]
     if PROBE or EXPECT:
         key += "-p" + hashlib.sha1((PROBE + "|" + ",".join(EXPECT)).encode()).hexdigest()[:8]
     if use_cache and not shot and not SHOTS:
         r = cache_get(key)
-        if r:
+        if r and all(Path(f).exists() for f in r.get("shots", []) + r.get("traces", [])):
             return r
     with _seq_lock:
         _seq[0] += 1
@@ -397,7 +399,10 @@ def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=Tr
     env = dict(os.environ, LR2HOOK_LIST=str(lst), LR2HOOK_LOG=str(log), LR2HOOK_TABLE=str(BDIR / "lr2hook.tbl"))
     if keys is not None:
         env["LR2HOOK_KEYS"] = keys  # per launch (parallel probes with different scripts)
-    if SHOTS:  # back-buffer screenshots by lr2hook's Present tap (shot-<ms>.bmp in the run dir)
+    if shots:  # screenshots (time points, bursts) and draw-call traces: tools/rtvisual.py
+        import rtvisual
+        env.update(rtvisual.shot_env(shots, rd))
+    elif SHOTS:  # back-buffer screenshots by lr2hook's Present tap (shot-<ms>-0.bmp in the run dir)
         env["LR2HOOK_SHOTS"] = SHOTS
         env["LR2HOOK_SHOTDIR"] = str(rd)
     cmd = [str(BDIR / "lr2launch.exe"), "--timeout", str(timeout), "--result", str(res), "--lockwait",
@@ -431,6 +436,10 @@ def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=Tr
     r["key"] = key
     r["list"] = text
     r["paths"] = {"result": str(res), "log": str(log), "list": str(lst)}
+    if shots:
+        import rtvisual
+        r["shots"] = rtvisual.collect_shots(rd)
+        r["traces"] = sorted(str(f) for f in rd.glob("trace-*.txt"))
     if shot and bmp.exists():
         png = rd / "shot.png"
         try:
@@ -440,18 +449,18 @@ def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=Tr
             r["paths"]["shot"] = str(bmp)
         else:
             bmp.unlink()
-    shots = []
+    found = r.get("shots", [])
     for b in sorted(rd.glob("shot-*.bmp")):
         png = b.with_suffix(".png")
         try:
             bmp_to_png(b, png, scale=1)
         except (OSError, struct.error, ValueError):
-            shots.append(str(b))
+            found.append(str(b))
         else:
             b.unlink()
-            shots.append(str(png))
-    if shots:
-        r["paths"]["shots"] = shots
+            found.append(str(png))
+    if found:
+        r["paths"]["shots"] = found
     if r["verdict"] in ("pass", "fail"):  # harness errors are never cached
         cache_put(key, r)
     prune_runs()
@@ -553,9 +562,20 @@ def cmd_run(a):
     allow = sum((x.split(",") for x in a.allow), [])
     deny = sum((x.split(",") for x in a.deny), [])
     text = list_text("allow" if a.all else "deny", allow, deny, a.known_bad, except_items=allow)
-    r = launch(syms, text, a.timeout, tag="run", shot=a.shot, nodll=a.nodll, use_cache=not a.fresh)
+    shots = None
+    if a.shots and a.shots.startswith("every:"):
+        a.shot_every, a.shots = float(a.shots[6:]), None
+    if a.shots or a.shot_every or a.trace_at or a.trace_frames:
+        shots = {"times": ([float(x) for x in a.shots.split(",")] + [a.timeout - 1]) if a.shots else [],
+                 "every": a.shot_every, "burst": a.burst,
+                 "trace_at": [float(x) for x in a.trace_at.split(",")] if a.trace_at else [],
+                 "trace_frames": [int(x) for x in a.trace_frames.split(",")] if a.trace_frames else [],
+                 "trace_n": a.trace_n}
+    r = launch(syms, text, a.timeout, tag="run", shot=a.shot, nodll=a.nodll, use_cache=not a.fresh, shots=shots)
     L = describe(syms, r, out=RTDIR / "run.summary.txt")
     print("\n".join(L[:30]))
+    for f in r.get("shots", []) + r.get("traces", []):
+        print(f"capture: {f}")
     if a.units:
         per = {}
         for o, n in r["hits"].items():
@@ -1003,10 +1023,15 @@ def main():
     p.add_argument("--known-bad", action="store_true", help="deny everything on hook/lr2hook_known_bad.txt")
     p.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     p.add_argument("--shot", action="store_true", help="screenshot of the game window at the timeout (PNG)")
-    p.add_argument("--shots", default=None, help='back-buffer screenshots: "5,12.5,30" (seconds) or "every:N"')
     p.add_argument("--nodll", action="store_true")
     p.add_argument("--fresh", action="store_true", help="ignore the result cache")
     p.add_argument("--units", action="store_true", help="per-unit hit summary (build-hook/rt/run.units.txt)")
+    p.add_argument("--shots", default=None, help='back-buffer screenshots at these times (s), e.g. 20,30,45 (+ at the timeout), or "every:N"')
+    p.add_argument("--shot-every", type=float, default=0, help="screenshot every N s")
+    p.add_argument("--burst", default=None, help="frames per screenshot time point: n:ms (default 1)")
+    p.add_argument("--trace-at", default=None, help="draw-call trace of the frame after these times (s)")
+    p.add_argument("--trace-frames", default=None, help="draw-call trace of these frames (Present count)")
+    p.add_argument("--trace-n", type=int, default=1, help="consecutive frames per trace point")
     p = sub.add_parser("bisect")
     clock_args(p)
     p.add_argument("--keys", default=None, help='scripted input, e.g. "3:ESC,6.5:ENTER,8:DOWN:500" (seconds:key[:hold ms])')
@@ -1015,7 +1040,15 @@ def main():
     p.add_argument("--max", type=int, default=40, help="launch budget for this invocation")
     p.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     p.add_argument("--reset", action="store_true", help="drop the result cache first")
-    p.add_argument("--repeat", type=int, default=1, help="launches per configuration (fails if any fails)")
+    p.add_argument("--repeat", type=int, default=1, help="launches per configuration (fails if any fails; "
+                   "--visual: differs only if all differ)")
+    p.add_argument("--visual", default=None, metavar="SCENARIO",
+                   help="failure = screenshots/draw trace differ from zero hooks in this scenario (tools/rtvisual.py)")
+    p.add_argument("--shots", default=None)
+    p.add_argument("--burst", default=None)
+    p.add_argument("--oracle", default="both", choices=["trace", "pixels", "both"])
+    p.add_argument("--only", default=None, help="--visual trace oracle: only these categories count, e.g. pos,col")
+    p.add_argument("--ignore-states", action="store_true", help="--visual: state-only differences do not count")
     p = sub.add_parser("unit")
     clock_args(p)
     p.add_argument("--keys", default=None, help='scripted input, e.g. "3:ESC,6.5:ENTER,8:DOWN:500" (seconds:key[:hold ms])')
@@ -1042,6 +1075,8 @@ def main():
     p.add_argument("--shots", default=None, help='back-buffer screenshots: "5,12.5,30" (seconds) or "every:N"')
     p.add_argument("--keys", default=None, help="extra scripted keys appended to the scenario's own")
     p.add_argument("--fresh", action="store_true")
+    import rtvisual
+    rtvisual.add_args(sub)
     p = sub.add_parser("play", help="interactive: all hooks, real keyboard/mouse, long timeout, normal close")
     clock_args(p)
     p.add_argument("--zero", action="store_true", help="zero hooks (original code)")
@@ -1053,7 +1088,7 @@ def main():
     p.add_argument("--last", type=int, default=10)
     a = ap.parse_args()
     global GAME_ARGS, SHOTS
-    if getattr(a, "shots", None):
+    if a.cmd == "scenario" and a.shots:  # (run/visual/bisect --shots: tools/rtvisual.py time points)
         SHOTS = a.shots
     if getattr(a, "args", None) is not None:
         GAME_ARGS = a.args.split()
@@ -1069,7 +1104,11 @@ def main():
         EXPECT = a.expect
         if not PROBE:
             PROBE = ";".join(c.split("=")[0].rstrip("!") for c in EXPECT)
-    return {"build": cmd_build, "run": cmd_run, "bisect": cmd_bisect, "unit": cmd_unit, "status": cmd_status, "addr": cmd_addr, "ramp": cmd_ramp, "show": cmd_show, "scenario": cmd_scenario, "play": cmd_play, "interactive": cmd_play}[a.cmd](a)
+    import rtvisual
+    rtvisual.rt = sys.modules[__name__]
+    if a.cmd == "bisect" and a.visual:
+        return rtvisual.cmd_bisect_visual(a)
+    return {"visual": rtvisual.cmd_visual, "build": cmd_build, "run": cmd_run, "bisect": cmd_bisect, "unit": cmd_unit, "status": cmd_status, "addr": cmd_addr, "ramp": cmd_ramp, "show": cmd_show, "scenario": cmd_scenario, "play": cmd_play, "interactive": cmd_play}[a.cmd](a)
 
 
 if __name__ == "__main__":
