@@ -63,7 +63,10 @@ struct sAIInput {
 			unsigned char m_bit4 : 1;
 		};
 	};
-	unsigned char m_unk0x02;         // 0x02
+	union {
+		unsigned char m_unk0x02;     // 0x02
+		signed char m_steer;         // 0x02 -127 .. 127 (aicontroller.cpp)
+	};
 	unsigned char m_unk0x03;         // 0x03
 };
 

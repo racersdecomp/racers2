@@ -54,6 +54,10 @@ def disasm(d, va, maxbytes=0x600, stop_at_ret=True):
             maxtarget = max(maxtarget, int(ins.op_str, 16))
         if stop_at_ret and ins.mnemonic in ('ret', 'retn') and ins.address >= maxtarget:
             break
+    else:
+        # Ran out of bytes without reaching the function's final ret: say so loudly, because a silently
+        # truncated listing has already caused missed code in large functions.
+        print(f'*** TRUNCATED after {maxbytes:#x} bytes - rerun with a larger maxbytes argument ***')
 
 if __name__ == '__main__':
     d = load(sys.argv[1]); cmd = sys.argv[2]
@@ -62,7 +66,7 @@ if __name__ == '__main__':
             for x in xrefs(d, int(a, 0)):
                 print(f'{x:08x} in func ~{find_func_start(d, x):08x}')
     elif cmd == 'func':
-        disasm(d, int(sys.argv[3], 0), int(sys.argv[4], 0) if len(sys.argv) > 4 else 0x600)
+        disasm(d, int(sys.argv[3], 0), int(sys.argv[4], 0) if len(sys.argv) > 4 else 0x4000)
     elif cmd == 'str':
         for m in re.finditer(re.escape(sys.argv[3].encode()), d):
             print(f'{BASE + m.start():08x}')
