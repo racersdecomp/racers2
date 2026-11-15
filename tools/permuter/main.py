@@ -345,6 +345,49 @@ def cmd_calibrate(args):
     print("calibration: %d agree, %d differ, %d errors" % (agree, mism, err))
 
 
+def cmd_scoretest(args):
+    """Scorer thread-safety self-test: score the same (function, object) candidates serially and from
+    many threads at once; every result must be identical. With --unlocked the lock is off: the test then
+    normally FAILS (that is the sched1 bug: one shared overlay slot)."""
+    import concurrent.futures as cf
+    from permuter import coff
+    from permuter.score import Scorer
+    prj = setup(args)
+    sc = Scorer(args.build, locked=not args.unlocked)
+    ann = S.annotation_index(prj.src)
+    data = prj.reccmp_json()
+    rnd = random.Random(args.seed)
+    pool = [e for e in data if e.get("type") == 1 and not e.get("library") and int(e["address"], 16) in ann
+            and ann[int(e["address"], 16)][1] == "FUNCTION" and e.get("matching", 0) > 0.5]
+    near = [e for e in pool if e["matching"] < 1.0]
+    perf = [e for e in pool if e["matching"] == 1.0]
+    sel = rnd.sample(near, min(args.sample, len(near))) + rnd.sample(perf, min(args.sample, len(perf)))
+    jobs = []
+    for e in sel:
+        a = int(e["address"], 16)
+        op = prj.obj_of(ann[a][0])
+        try:
+            t = sc.target_for(a, op)
+            jobs.append((a, t, coff.Obj(op)))
+        except Exception:  # pylint: disable=broad-except
+            pass
+
+    def one(j):
+        r = sc.score_obj(j[1], obj=j[2])
+        return None if r is None else (round(r["ratio"], 9), r["perfect"], r["size"])
+    serial = [one(j) for j in jobs]
+    order = list(range(len(jobs))) * args.rounds
+    rnd.shuffle(order)
+    with cf.ThreadPoolExecutor(args.threads) as ex:
+        res = list(ex.map(lambda i: (i, one(jobs[i])), order))
+    bad = [(jobs[i][0], serial[i], r) for i, r in res if r != serial[i]]
+    print("scoretest: %d candidates, %d concurrent scorings on %d threads (%s): %d mismatches" % (
+        len(jobs), len(res), args.threads, "unlocked" if args.unlocked else "locked", len(bad)))
+    for a, x, y in bad[:5]:
+        print("  0x%x serial %s concurrent %s" % (a, x, y))
+    return 1 if bad else 0
+
+
 def cmd_selftest(args):
     """Parse every annotated function and apply each pass a few times: counts per pass."""
     from permuter import passes as P
@@ -418,13 +461,20 @@ def main():
     p.add_argument("--sample", type=int, default=0)
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--verbose", action="store_true")
+    p = sub.add_parser("scoretest")
+    common(p)
+    p.add_argument("--sample", type=int, default=40)
+    p.add_argument("--threads", type=int, default=8)
+    p.add_argument("--rounds", type=int, default=3)
+    p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--unlocked", action="store_true")
     p = sub.add_parser("selftest")
     common(p)
     p.add_argument("--limit", type=int, default=0)
     p.add_argument("--fp", action="store_true")
     args = ap.parse_args()
     fn = {"list": cmd_list, "run": cmd_run, "batch": cmd_batch, "status": cmd_status, "verify": cmd_verify,
-          "apply": cmd_apply, "calibrate": cmd_calibrate, "selftest": cmd_selftest}[args.cmd]
+          "apply": cmd_apply, "calibrate": cmd_calibrate, "scoretest": cmd_scoretest, "selftest": cmd_selftest}[args.cmd]
     sys.exit(fn(args) or 0)
 
 

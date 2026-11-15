@@ -19,6 +19,7 @@ import logging
 import os
 import re
 import struct
+import threading
 
 from . import coff
 
@@ -140,8 +141,12 @@ class Target:
 
 
 class Scorer:
-    def __init__(self, bdir):
+    def __init__(self, bdir, locked=True):
         logging.disable(logging.CRITICAL)
+        # compare_bytes keeps the candidate in ONE overlay slot of the shared recomp image: two threads
+        # scoring at once read each other's bytes (phantom 100%s, found by sched1). All scoring goes
+        # through this lock; `locked=False` exists only so the self-test can show the failure mode.
+        self.lock = threading.RLock() if locked else None
         from reccmp.compare.core import Compare
         from reccmp.project.detect import RecCmpProject
         self.bdir = os.path.abspath(bdir)
@@ -170,6 +175,14 @@ class Scorer:
         self.recomp_bin.read = read
 
     def target_for(self, orig_addr, base_obj_path=None):
+        with self._lk():
+            return self._target_for(orig_addr, base_obj_path)
+
+    def _lk(self):
+        import contextlib
+        return self.lock if self.lock is not None else contextlib.nullcontext()
+
+    def _target_for(self, orig_addr, base_obj_path=None):
         if not hasattr(self, "_targets"):
             self._targets = {}
         t = self._targets.get(orig_addr)
@@ -255,6 +268,12 @@ class Scorer:
         return bytes(out), unresolved
 
     def compare_bytes(self, tgt, code):
+        if self.lock is None:
+            return self._compare_bytes(tgt, code)
+        with self.lock:
+            return self._compare_bytes(tgt, code)
+
+    def _compare_bytes(self, tgt, code):
         fm = FakeMatch(tgt.match, len(code))
         self._overlay = (tgt.recomp_addr, code)
         try:
@@ -265,6 +284,10 @@ class Scorer:
 
     def score_obj(self, tgt, objpath=None, obj=None):
         """-> dict(ratio, effective, perfect, unresolved, size) or None if the function is missing."""
+        with self._lk():
+            return self._score_obj(tgt, objpath, obj)
+
+    def _score_obj(self, tgt, objpath=None, obj=None):
         if obj is None:
             obj = coff.Obj(objpath)
         if tgt.section_bases is None:
@@ -279,6 +302,10 @@ class Scorer:
 
     def score_linked(self, tgt):
         """reccmp's own score of the full build (for calibration)."""
+        with self._lk():
+            return self._score_linked(tgt)
+
+    def _score_linked(self, tgt):
         res = self.fc.compare_function(tgt.match)
         return res.match_ratio, bool(res.is_effective_match)
 
