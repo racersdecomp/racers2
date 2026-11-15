@@ -171,7 +171,7 @@ def try_take(d, mx, w, me, ticket):
                 waiters = [x for x in scan(d, 'w-') if x['_file'] != ticket]
                 free = mx - used
                 for x in waiters:
-                    if x['seq'] < me['seq'] and int(x.get('weight', 1)) <= free:
+                    if x['seq'] < me['seq'] and int(x.get('weight', 1)) <= free and int(x.get('rank', 0)) <= int(me.get('rank', 0)):  # a lower-priority older waiter must not block (deadlocks with the cpu rule below)
                         return None  # an older waiter will take what is free
                 if not (w <= free or (not holders and w > mx)):  # an oversized job may run alone
                     return None
