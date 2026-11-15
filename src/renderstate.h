@@ -30,6 +30,7 @@ struct sRenderStateNode {
 
 // SIZE 0x30
 struct sRenderPass {
+	int FUN_004e2160(struct sMaterialBinding* p_binding); // apply the pass, 1 = draw (not in this file)
 	void FUN_004e4ea0(int p_value, int p_index);
 	void FUN_004e5e70(sRenderStateNode* p_node, int p_stage, int p_state, int p_value);
 	void FUN_004e5ea0(sRenderStateNode* p_node); // push front
@@ -60,6 +61,7 @@ class cMaterialList {
 public:
 	int FUN_004e1c80(int p_type); // not in this file
 	int FUN_004e1e20(struct sMaterialBinding* p_binding, int p_pass); // not in this file
+	sMaterial* FUN_004e24c0(int p_id); // not in this file
 	sMaterial* FUN_004e27c0(int p_id); // not in this file
 	int FUN_004e4fd0(sMaterialDesc* p_desc, int p_unk);
 	void FUN_004e5eb0(sMaterial* p_material, int p_pass, const sRenderState* p_states, int p_count);

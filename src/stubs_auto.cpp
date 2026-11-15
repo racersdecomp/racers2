@@ -1612,6 +1612,20 @@ void cDisplay::FUN_004e1fa0()
 {
 }
 
+// autostub: ?FUN_004e2160@sRenderPass@@QAEHPAUsMaterialBinding@@@Z
+// STUB: LEGORACERS2 0x4e2160
+int sRenderPass::FUN_004e2160(sMaterialBinding*)
+{
+	return 0;
+}
+
+// autostub: ?FUN_004e24c0@cMaterialList@@QAEPAUsMaterial@@H@Z
+// STUB: LEGORACERS2 0x4e24c0
+sMaterial* cMaterialList::FUN_004e24c0(int)
+{
+	return 0;
+}
+
 // autostub: ?FUN_004e67c0@cObjectList@@QAEXM@Z
 // STUB: LEGORACERS2 0x4e67c0
 void cObjectList::FUN_004e67c0(float)
@@ -1825,11 +1839,6 @@ void* cDisplay::VTable0x040()
 	return 0;
 }
 
-// autostub: ?VTable0x04c@cDisplay@@UAEXXZ
-void cDisplay::VTable0x04c()
-{
-}
-
 // autostub: ?VTable0x050@cDisplay@@UAEXXZ
 void cDisplay::VTable0x050()
 {
@@ -1872,11 +1881,6 @@ void cDisplay::VTable0x078()
 
 // autostub: ?VTable0x080@cDisplay@@UAEXPAUsVertexBufferInfo@@@Z
 void cDisplay::VTable0x080(sVertexBufferInfo*)
-{
-}
-
-// autostub: ?VTable0x084@cDisplay@@UAEXPAUsVertexBufferInfo@@@Z
-void cDisplay::VTable0x084(sVertexBufferInfo*)
 {
 }
 

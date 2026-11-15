@@ -1,6 +1,7 @@
 #include "app.h"
 #include "display.h"
 #include "maths.h"
+#include "memmanager.h"
 #include "model.h"
 #include "window.h"
 
@@ -100,6 +101,12 @@ sDisplayStats g_unk0x67bc78;
 
 // GLOBAL: LEGORACERS2 0x67bd5c
 DWORD g_unk0x67bd5c;
+
+// GLOBAL: LEGORACERS2 0x67bd60
+float g_unk0x67bd60; // FUN_004de990 normal-colour rotation angle
+
+// GLOBAL: LEGORACERS2 0x67bd64
+float g_unk0x67bd64; // FUN_004de990 texture-scroll rotation angle
 
 // Second part of the Direct3D renderer, 0x4dc570 - 0x4e1930: render-state helpers, the matrix
 // stack, projection setup and the sprite vertex batch. Starts with the maths.h thunk (0x4dc570)
@@ -468,6 +475,107 @@ void cUnk0x245e8::FUN_004dd240(sDisplayStats* p_out)
 	*p_out = g_unk0x67bc78;
 }
 
+// FUNCTION: LEGORACERS2 0x4dd460
+void cDisplay::VTable0x04c(sDrawCall* p_call)
+{
+	cRenderSource* source = p_call->m_source;
+	cRenderIndices* indices = p_call->m_indices;
+	unsigned short flags = p_call->m_flags;
+	m_unk0xc7a28 = flags;
+	if (flags & 0x100) {
+		SetRenderState(D3DRS_CLIPPING, 0);
+	}
+	if (flags & 0xfeff) {
+		if (flags & 0x20) {
+			SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+		}
+		if (flags & 0x40) {
+			SetRenderState(D3DRS_LIGHTING, 0);
+		}
+		if (flags & 8) {
+			SetRenderState(D3DRS_ZFUNC, D3DCMP_ALWAYS);
+		}
+		if (flags & 0x10) {
+			SetRenderState(D3DRS_ZWRITEENABLE, 0);
+		}
+		if (flags & 1) {
+			SetRenderState(D3DRS_ZBIAS, 2);
+		}
+		if (flags & 0x200) {
+			SetRenderState((D3DRENDERSTATETYPE) 0x94, 1);
+			SetRenderState((D3DRENDERSTATETYPE) 0x8d, 1);
+		}
+	}
+	FUN_004dcf30((sTextureRef*) p_call);
+	sSurfaceInfo info;
+	source->FUN_004dd8d0(&info);
+	if (m_unk0xc761c != info.m_unk0x00) {
+		m_unk0xc761c = info.m_unk0x00;
+		m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) info.m_unk0x00, info.m_unk0x08);
+		if (m_unk0xc7620 != info.m_unk0x0c) {
+			m_unk0xc7620 = info.m_unk0x0c;
+			m_device->SetVertexShader(info.m_unk0x0c);
+		}
+	}
+	m_device->SetIndices((IDirect3DIndexBuffer8*) indices->VTable0x18(), info.m_unk0x04);
+	if (!(p_call->m_flags & 4)) {
+		if (p_call->m_binding.m_material.m_type & 8) {
+			FUN_004de990(p_call);
+		}
+		sMaterial* material = m_materialList.FUN_004e24c0(p_call->m_binding.m_material.m_type);
+		int count = material->m_numPasses;
+		if (count > 0) {
+			sRenderPass* pass = material->m_passes;
+			do {
+				if (pass->FUN_004e2160(&p_call->m_binding) == 1) {
+					m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_unk0x0c], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
+				}
+				pass++;
+			} while (--count);
+		}
+	}
+	if (p_call->m_flags & 2) {
+		// Wireframe overlay in the material's emissive colour.
+		sUnk0x4c06d0* material = ((cUnk0x549dfcView*) this)->FUN_004c06d0(p_call->m_material);
+		sMaterialColourValue emissive = material->m_emissive;
+		sColour4 colour;
+		colour.m_r = FUN_inline_DisplayFloatToInt(emissive.m_r * 255.0f);
+		colour.m_g = FUN_inline_DisplayFloatToInt(emissive.m_g * 255.0f);
+		colour.m_b = FUN_inline_DisplayFloatToInt(emissive.m_b * 255.0f);
+		colour.m_a = FUN_inline_DisplayFloatToInt((1.0f - material->m_unk0x44) * 255.0f);
+		VTable0x0c0(colour);
+		SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
+		FUN_004dcf30((sTextureRef*) p_call);
+		FUN_004e1e60(-1);
+		m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_unk0x0c], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
+		VTable0x0c4();
+		VTable0x0d0();
+		SetRenderState(D3DRS_FILLMODE, m_fillMode);
+	}
+	if (m_unk0xc7a28 != 0) {
+		if (m_unk0xc7a28 & 0x20) {
+			SetRenderState(D3DRS_CULLMODE, 3 - (m_unk0x80c != 0));
+		}
+		if (m_unk0xc7a28 & 0x40) {
+			SetRenderState(D3DRS_LIGHTING, 1);
+		}
+		if (m_unk0xc7a28 & 8) {
+			SetRenderState(D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
+		}
+		if (m_unk0xc7a28 & 0x10) {
+			SetRenderState(D3DRS_ZWRITEENABLE, 1);
+		}
+		if (m_unk0xc7a28 & 1) {
+			SetRenderState(D3DRS_ZBIAS, 0);
+		}
+		if (m_unk0xc7a28 & 0x200) {
+			SetRenderState((D3DRENDERSTATETYPE) 0x94, 0);
+			SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
+		}
+	}
+	SetRenderState(D3DRS_CLIPPING, 1);
+}
+
 // FUNCTION: LEGORACERS2 0x4dd8d0
 void cRenderSource::FUN_004dd8d0(sSurfaceInfo* p_out)
 {
@@ -833,12 +941,261 @@ void cDisplay::VTable0x028(float p_scale, float p_fovX, float p_fovY, float p_ne
 	m_device->SetTransform(D3DTS_PROJECTION, (D3DMATRIX*) projection);
 }
 
-// FUNCTION: LEGORACERS2 0x4dede0
-sKeyEntry* sKeyTable::FUN_004dede0(int p_key)
+// FUNCTION: LEGORACERS2 0x4de460
+void cDisplay::VTable0x084(sDrawCall* p_call)
 {
-	for (short i = 0; i < m_count; i++) {
-		if (m_entries[i].m_key == p_key) {
-			return &m_entries[i];
+	// Builds the per-vertex bump map tangent / binormal pairs (p_call->m_unk0x08) of a triangle
+	// list once: per face from the positions and the coordinates of the base texture stage, then
+	// summed per vertex and normalised.
+	if (FUN_004e6380() == 1) {
+		return;
+	}
+	p_call->m_source->VTable0x2c();
+	int set;
+	sTextureRef* stage = 0;
+	for (short i = 0; i < p_call->m_binding.m_material.m_index; i++) {
+		if (p_call->m_binding.m_stages[i].m_type == 0) {
+			stage = &p_call->m_binding.m_stages[i];
+			break;
+		}
+	}
+	if (stage != 0) {
+		set = stage->m_flags & 0xf;
+	}
+	else {
+		set = 0xf;
+	}
+	cRenderIndices* indices = p_call->m_indices;
+	cRenderSource* source = p_call->m_source;
+	if (indices->m_unk0x0c != 0 || p_call->m_unk0x08 != 0) {
+		return;
+	}
+	p_call->m_unk0x08 = (float*) cMemManager::GetInstance()->Alloc(p_call->m_unk0x02 * 0x18, "Bump map vectors");
+	float* faces = (float*) cMemManager::GetInstance()->FUN_004a40d0(p_call->m_unk0x00 * 0x18, "FaceDirections");
+	unsigned short* index = indices->m_unk0x10;
+	unsigned int numFaces = p_call->m_unk0x00;
+	if (source->VTable0x04(0, p_call->m_unk0x02, 0, 0) == 1) {
+		float* tangent = faces;
+		float* binormal = faces + numFaces * 3;
+		for (unsigned int f = 0; f < p_call->m_unk0x00; f++) {
+			float* p0 = source->VTable0x54(index[0]);
+			float* uv0 = source->VTable0x6c(index[0], 0);
+			float* p1 = source->VTable0x54(index[1]);
+			float* uv1 = source->VTable0x6c(index[1], 0);
+			float* p2 = source->VTable0x54(index[2]);
+			float* uv2 = source->VTable0x6c(index[2], 0);
+			index += 3;
+			float du1 = uv0[set * 2] - uv1[set * 2];
+			float dv1 = uv0[set * 2 + 1] - uv1[set * 2 + 1];
+			float du2 = uv1[set * 2] - uv2[set * 2];
+			float dv2 = uv1[set * 2 + 1] - uv2[set * 2 + 1];
+			sVec3 t;
+			t.m_x = dv2 * (p0[0] - p1[0]) - (p1[0] - p2[0]) * dv1;
+			t.m_y = dv2 * (p0[1] - p1[1]) - (p1[1] - p2[1]) * dv1;
+			t.m_z = dv2 * (p0[2] - p1[2]) - (p1[2] - p2[2]) * dv1;
+			sVec3 b;
+			b.m_x = (p1[0] - p2[0]) * du1 - du2 * (p0[0] - p1[0]);
+			b.m_y = (p1[1] - p2[1]) * du1 - du2 * (p0[1] - p1[1]);
+			b.m_z = (p1[2] - p2[2]) * du1 - du2 * (p0[2] - p1[2]);
+			float len = (float) sqrt(t.m_z * t.m_z + t.m_y * t.m_y + t.m_x * t.m_x);
+			if (len > 0.0001f) {
+				len = 1.0f / len;
+				t.m_x = len * t.m_x;
+				t.m_y = len * t.m_y;
+				t.m_z = len * t.m_z;
+			}
+			len = (float) sqrt(b.m_z * b.m_z + b.m_y * b.m_y + b.m_x * b.m_x);
+			if (len > 0.0001f) {
+				len = 1.0f / len;
+				b.m_x = len * b.m_x;
+				b.m_y = len * b.m_y;
+				b.m_z = len * b.m_z;
+			}
+			tangent[0] = t.m_x;
+			tangent[1] = t.m_y;
+			tangent[2] = t.m_z;
+			binormal[0] = b.m_x;
+			binormal[1] = b.m_y;
+			binormal[2] = b.m_z;
+			tangent += 3;
+			binormal += 3;
+		}
+		p_call->m_source->VTable0x08(0);
+	}
+	float* out = p_call->m_unk0x08;
+	for (unsigned int v = 0; v < p_call->m_unk0x02; v++) {
+		sVec3 t;
+		t.m_x = 0.0f;
+		t.m_y = 0.0f;
+		t.m_z = 0.0f;
+		sVec3 b;
+		b.m_x = 0.0f;
+		b.m_y = 0.0f;
+		b.m_z = 0.0f;
+		unsigned short* faceIndex = indices->m_unk0x10;
+		float* tangent = faces;
+		float* binormal = faces + numFaces * 3;
+		for (unsigned int f = p_call->m_unk0x00; f != 0; f--) {
+			for (int corner = 3; corner != 0; corner--) {
+				if (*faceIndex++ == v) {
+					t.m_x += tangent[0];
+					t.m_y += tangent[1];
+					t.m_z += tangent[2];
+					b.m_x += binormal[0];
+					b.m_y += binormal[1];
+					b.m_z += binormal[2];
+				}
+			}
+			tangent += 3;
+			binormal += 3;
+		}
+		float len = (float) sqrt(t.m_z * t.m_z + t.m_y * t.m_y + t.m_x * t.m_x);
+		if (len > 0.0001f) {
+			len = 1.0f / len;
+			t.m_x = len * t.m_x;
+			t.m_y = len * t.m_y;
+			t.m_z = len * t.m_z;
+		}
+		len = (float) sqrt(b.m_z * b.m_z + b.m_y * b.m_y + b.m_x * b.m_x);
+		if (len > 0.0001f) {
+			len = 1.0f / len;
+			b.m_x = len * b.m_x;
+			b.m_y = len * b.m_y;
+			b.m_z = len * b.m_z;
+		}
+		out[0] = t.m_x;
+		out[1] = t.m_y;
+		out[2] = t.m_z;
+		out[3] = b.m_x;
+		out[4] = b.m_y;
+		out[5] = b.m_z;
+		out += 6;
+	}
+	cMemManager::GetInstance()->Free(faces);
+}
+
+// FUNCTION: LEGORACERS2 0x4de990
+void cDisplay::FUN_004de990(sDrawCall* p_call)
+{
+	if (FUN_004e6380() == 1) {
+		// Colour each vertex by its normal turned by a slowly rotating frame (normal map light).
+		cRenderSource* source = p_call->m_source;
+		int count = source->VTable0x30();
+		sMatrix33 world;
+		world.FUN_inline_SetColumn(0, m_matrices[1].m_m[0], m_matrices[1].m_m[1], m_matrices[1].m_m[2]);
+		world.FUN_inline_SetColumn(1, m_matrices[1].m_m[4], m_matrices[1].m_m[5], m_matrices[1].m_m[6]);
+		world.FUN_inline_SetColumn(2, m_matrices[1].m_m[8], m_matrices[1].m_m[9], m_matrices[1].m_m[10]);
+		sVec3 dir;
+		dir.m_x = (float) sin(g_unk0x67bd60);
+		dir.m_y = 1.0f;
+		dir.m_z = (float) cos(g_unk0x67bd60);
+		dir.FUN_004a4c80();
+		g_unk0x67bd60 += 0.02f;
+		sVec3 up;
+		up.m_x = 0.0f;
+		up.m_y = 1.0f;
+		up.m_z = 0.0f;
+		sMatrix33 rot;
+		rot.FUN_004a5290(up, dir);
+		sMatrix33 m;
+		m.FUN_004a4ea0(rot, world);
+		source->VTable0x1c(1);
+		if (source->VTable0x04(0, count, 0, 0) == 1) {
+			source->VTable0x4c(0);
+			for (; count > 0; count--) {
+				sVec3 n = *(sVec3*) source->VTable0x60();
+				n.FUN_004a4e00(m);
+				// The colour is built in the parameter's stack slot; its top byte keeps whatever
+				// was there (the high byte of p_call).
+				unsigned char* colour = (unsigned char*) &p_call;
+				colour[2] = FUN_inline_DisplayFloatToInt(n.m_x * 127.0f + 128.0f);
+				colour[1] = FUN_inline_DisplayFloatToInt(n.m_z * 127.0f + 128.0f);
+				colour[0] = FUN_inline_DisplayFloatToInt(n.m_y * 127.0f + 128.0f);
+				source->VTable0x88((DWORD*) &p_call);
+				source->VTable0x50();
+			}
+			source->VTable0x08(1);
+		}
+		source->VTable0x1c(0);
+		return;
+	}
+
+	// Scroll the texture coordinates of the stage of kind 3 along a slowly rotating direction,
+	// projected on the two per-vertex vectors in m_unk0x08.
+	float* vectors = p_call->m_unk0x08;
+	sTextureRef* stage = p_call->m_binding.FUN_004dede0(0);
+	int baseSet;
+	if (stage == 0) {
+		baseSet = 0xf;
+	}
+	else {
+		baseSet = stage->m_flags & 0xf;
+	}
+	int set;
+	stage = 0;
+	for (short i = 0; i < p_call->m_binding.m_material.m_index; i++) {
+		if (p_call->m_binding.m_stages[i].m_type == 3) {
+			stage = &p_call->m_binding.m_stages[i];
+			break;
+		}
+	}
+	if (stage != 0) {
+		set = stage->m_flags & 0xf;
+	}
+	else {
+		set = 0xf;
+	}
+	sMatrix33 world;
+	world.FUN_inline_SetColumn(0, m_matrices[1].m_m[0], m_matrices[1].m_m[4], m_matrices[1].m_m[8]);
+	world.FUN_inline_SetColumn(1, m_matrices[1].m_m[1], m_matrices[1].m_m[5], m_matrices[1].m_m[9]);
+	world.FUN_inline_SetColumn(2, m_matrices[1].m_m[2], m_matrices[1].m_m[6], m_matrices[1].m_m[10]);
+	cRenderSource* source = p_call->m_source;
+	if (baseSet == 0xf || set == 0xf || vectors == 0) {
+		return;
+	}
+	stage = p_call->m_binding.FUN_004dede0(3);
+	int index;
+	if (stage == 0) {
+		index = -1;
+	}
+	else {
+		index = stage->m_index;
+	}
+	cTexture* texture = &m_textures[m_unk0x22cdc[index]];
+	float scaleU = 1.0f / (float) texture->m_width;
+	float scaleV = 1.0f / (float) texture->m_height;
+	sVec3 dir;
+	dir.m_x = (float) sin(g_unk0x67bd64);
+	dir.m_y = 1.0f;
+	dir.m_z = (float) cos(g_unk0x67bd64);
+	dir.FUN_004a4c80();
+	g_unk0x67bd64 += 0.002f;
+	dir.FUN_004a4e00(world);
+	if (source->VTable0x04(0, p_call->m_unk0x02, 0, 0) == 1) {
+		source->VTable0x4c(0);
+		for (unsigned int v = 0; v < p_call->m_unk0x02; v++) {
+			float s = ((dir.m_z * vectors[2]) + (dir.m_y * vectors[1])) + (dir.m_x * vectors[0]);
+			float t = ((dir.m_z * vectors[5]) + (dir.m_y * vectors[4])) + (dir.m_x * vectors[3]);
+			vectors += 6;
+			float* base = source->VTable0x70(baseSet);
+			float uv[2];
+			uv[0] = base[0];
+			uv[1] = base[1];
+			uv[0] = s * scaleU + uv[0];
+			uv[1] = t * scaleV + uv[1];
+			source->VTable0x90(set, uv);
+			source->VTable0x50();
+		}
+		p_call->m_source->VTable0x08(1);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4dede0
+sTextureRef* sMaterialBinding::FUN_004dede0(int p_type)
+{
+	for (short i = 0; i < m_material.m_index; i++) {
+		if (m_stages[i].m_type == p_type) {
+			return &m_stages[i];
 		}
 	}
 	return 0;

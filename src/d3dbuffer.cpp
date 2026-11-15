@@ -388,7 +388,7 @@ void cVertexBuffer::FUN_004e9df0(int p_a)
 void cDisplay::FUN_004e9db0(sVertexBufferInfo* p_info)
 {
 	if (p_info->m_unk0x14 & 8) {
-		VTable0x084(p_info);
+		VTable0x084((sDrawCall*) p_info); // sVertexBufferInfo is a view of sDrawCall
 	}
 
 	if (p_info->m_unk0x0c->VTable0x28() & 4) {

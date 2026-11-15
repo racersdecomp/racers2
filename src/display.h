@@ -84,10 +84,14 @@ struct sTextureRef {
 	unsigned char m_unk0x07;       // 0x07
 };
 
-// Material plus up to four texture stages (cDisplay+0xc7f04, used by cMaterialList::FUN_004e1e20).
+// Material plus up to four texture stages: cDisplay+0xc7f04, sDrawCall+0x14; read by
+// cMaterialList::FUN_004e1e20 / FUN_004e2160. m_stages[i].m_type is the stage kind (3 = the
+// animated environment / bump stage of FUN_004de990), m_flags & 0xf its texture coordinate set.
 // SIZE 0x28
 struct sMaterialBinding {
-	sTextureRef m_material; // 0x00 m_type = material id
+	sTextureRef* FUN_004dede0(int p_type); // stage of that kind, or 0
+
+	sTextureRef m_material;  // 0x00 m_type = material id (bit 3: FUN_004de990 effect), m_index = stage count
 	sTextureRef m_stages[4]; // 0x08
 };
 
@@ -189,21 +193,6 @@ struct sMatrix44 {
 	float m_m[16];
 };
 
-// Small table of (key, value) pairs; its owner is not identified (see FUN_004dede0 callers).
-struct sKeyEntry {
-	int m_key;   // 0x00
-	int m_value; // 0x04
-};
-
-struct sKeyTable {
-	sKeyEntry* FUN_004dede0(int p_key);
-
-	int m_unk0x00;           // 0x00
-	short m_count;           // 0x04
-	short m_unk0x06;         // 0x06
-	sKeyEntry m_entries[1];  // 0x08
-};
-
 // Four values read from a cRenderSource.
 struct sSurfaceInfo {
 	int m_unk0x00; // 0x00
@@ -216,13 +205,13 @@ struct sSurfaceInfo {
 class cRenderSource {
 public:
 	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
+	virtual int VTable0x04(int p_first, int p_count, int, int); // lock, 1 = ok
+	virtual void VTable0x08(int);                               // unlock
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
 	virtual void VTable0x14();
 	virtual void VTable0x18();
-	virtual void VTable0x1c();
+	virtual void VTable0x1c(int);
 	virtual void VTable0x20();
 	virtual void VTable0x24();
 	virtual void VTable0x28();
@@ -237,6 +226,21 @@ public:
 	virtual void VTable0x4c(int p_first);
 	virtual void VTable0x50();
 	virtual float* VTable0x54(int p_first);
+	virtual void VTable0x58();
+	virtual void VTable0x5c();
+	virtual float* VTable0x60();                    // normal of the current vertex
+	virtual void VTable0x64();
+	virtual void VTable0x68();
+	virtual float* VTable0x6c(int p_index, int); // texture coordinate sets of a vertex (2 floats each)
+	virtual float* VTable0x70(int p_set);           // texture coordinates of the current vertex
+	virtual void VTable0x74();
+	virtual void VTable0x78();
+	virtual void VTable0x7c();
+	virtual void VTable0x80();
+	virtual void VTable0x84();
+	virtual void VTable0x88(const DWORD* p_colour); // set the diffuse colour of the current vertex
+	virtual void VTable0x8c();
+	virtual void VTable0x90(int p_set, const float* p_uv);
 
 	void FUN_004dd8d0(sSurfaceInfo* p_out);
 
@@ -258,16 +262,20 @@ public:
 	virtual void* VTable0x18(); // no arguments: the caller pushes SetIndices' base first
 
 	char m_unk0x04[0x0c - 0x04]; // 0x04
-	int m_unk0x0c;               // 0x0c index into g_unk0x536bac
+	int m_unk0x0c;               // 0x0c index into g_unk0x536bac (0: triangle list)
+	unsigned short* m_unk0x10;   // 0x10 index data
 };
 
-// SIZE 0x14
+// SIZE 0x3c
 struct sDrawCall {
 	unsigned short m_unk0x00;    // 0x00 primitive count
 	unsigned short m_unk0x02;    // 0x02 vertex count
-	char m_unk0x04[0x0c - 0x04]; // 0x04
+	short m_material;            // 0x04 material index (FUN_004dcf30 reads it as a sTextureRef)
+	unsigned short m_flags;      // 0x06 render-state overrides of VTable0x04c
+	float* m_unk0x08;            // 0x08 two vec3 per vertex (FUN_004de990 texture animation)
 	cRenderSource* m_source;     // 0x0c
 	cRenderIndices* m_indices;   // 0x10
+	sMaterialBinding m_binding;  // 0x14
 };
 
 // Four floats copied as one block.
@@ -421,7 +429,7 @@ public:
 	virtual void* VTable0x040();                                        // 0x040: 0x4abef0
 	virtual cVertexBuffer* FUN_004e94b0(int p_flags, int p_count, int p_texCount, int p_dynamic); // 0x044
 	virtual void FUN_004e9db0(sVertexBufferInfo* p_info);               // 0x048
-	virtual void VTable0x04c();                                         // 0x04c: 0x4dd460
+	virtual void VTable0x04c(sDrawCall* p_call);                        // 0x04c: 0x4dd460 draw an indexed mesh
 	virtual void VTable0x050();                                         // 0x050: 0x4dd900
 	virtual void VTable0x054();                                         // 0x054: 0x4dd9f0
 	virtual void VTable0x058();                                         // 0x058: 0x4ddb30
@@ -435,7 +443,7 @@ public:
 	virtual void VTable0x078();                                         // 0x078: 0x406cd0
 	virtual int GetUnk0x24570();                                        // 0x07c: 0x4ac030
 	virtual void VTable0x080(sVertexBufferInfo* p_info);                // 0x080: 0x4e24f0
-	virtual void VTable0x084(sVertexBufferInfo* p_info);                // 0x084: 0x4de460
+	virtual void VTable0x084(sDrawCall* p_call);                        // 0x084: 0x4de460 build bump map vectors
 	virtual void VTable0x088(int);                                         // 0x088: 0x4dee20
 	virtual void VTable0x08c(int);                                         // 0x08c: 0x4dee90
 	virtual void VTable0x090(unsigned int);                                         // 0x090: 0x4deed0
@@ -547,6 +555,7 @@ public:
 	void FUN_004dcf30(sTextureRef* p_ref);
 	void FUN_004dfb60(sTextureRef* p_ref, int p_stage);
 	void FUN_004dd900(sDrawCall* p_call);
+	void FUN_004de990(sDrawCall* p_call);
 	int FUN_004dd9f0(const float* p_in, float* p_out);
 	void FUN_004dd0b0(int p_index);
 	float FUN_004ddb30(float p_a, float p_b);
