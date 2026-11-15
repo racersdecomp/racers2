@@ -40,6 +40,11 @@ IMG_LO, IMG_HI = 0x400000, 0x800000
 BRANCH_GRPS = None
 
 
+# Ghidra splits one original function into two entries; the second piece has 0 callers and our function covers both.
+# The size given to reccmp must be the merged extent (== our code size, verified by the full-extent test).
+SPLIT_SIZES = {0x404e70: 278, 0x419680: 67, 0x42c810: 105, 0x475af0: 43}
+
+
 def trim_cc(b):
 	n = len(b)
 	while n and b[n - 1] in (0xCC, 0x90):
@@ -408,6 +413,7 @@ def main():
 			for m in matches:
 				if m.orig_addr in rep:
 					_, t = ctx.extent('orig', m.orig_addr, ostarts, ctx.cmp.orig_bin)
+					t = SPLIT_SIZES.get(m.orig_addr, t)
 					f.write('0x%x,%d\n' % (m.orig_addr, t))
 	raw = [r for r in res if r['raw100']]
 	eff = [r for r in res if r['effective'] and not r['raw100']]
