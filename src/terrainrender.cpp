@@ -194,7 +194,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 1);
 	FUN_004e0d40((int) m_unk0xc7ee0, 0x24, 0x152);
 
-	m_device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ee8->VTable0x18(0), 0);
+	m_device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ee8->VTable0x18(), 0);
 	FUN_004e1e60(-1);
 
 	for (i = 0; i < 8; i++) {
@@ -505,7 +505,6 @@ void cDisplay::FUN_004eb530(char** p_cursor, sTerrainMip* p_mip, int p_level, in
 	unsigned short* indices = (unsigned short*) ((char*) m_unk0xc7ee8->m_data + *p_indexPos * 2);
 	int step = 1 << (p_level & 0x1f);
 	int cols = width << (p_level & 0x1f);
-	unsigned short* start = indices;
 	int row;
 	int col;
 
@@ -683,7 +682,8 @@ void cDisplay::FUN_004eb530(char** p_cursor, sTerrainMip* p_mip, int p_level, in
 			} while (rowsLeft != 0);
 		}
 
-		int emitted = cur - start;
+		// Counted from after the 2-index join prefix (the original keeps that pointer, not the entry one).
+		int emitted = cur - indices;
 
 		if (0 < emitted) {
 			*cur = cur[-1];
@@ -729,7 +729,7 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 	char* origin = (char*) p_terrain->FUN_004ca850(0, 0);
 	float invX = 1.0f / (FIELD(float, origin, 0x30) - FIELD(float, origin, 0x10));
 	float invZ = 1.0f / (FIELD(float, origin, 0x58) - FIELD(float, origin, 0x18));
-	float lift = 0.01f;
+	float lift;
 	int i;
 
 	if (0 < p_count) {
@@ -811,6 +811,10 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 	float fz1 = maxZ * tileScaleZ - 0.5f;
 	int z1 = FUN_inline_FloatToInt(fz1);
 
+	// The original keeps the 0.01 height lift in the stack slot of this temporary and only stores
+	// 0.01 there once a tile is processed; when no tile is (all hidden), the centre point is lifted by fz1.
+	lift = fz1;
+
 	if (ix1 < 0) {
 		highInside = false;
 	}
@@ -866,6 +870,8 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 				int cz1 = FUN_inline_FloatToInt(((maxZ - offsetZ) - FIELD(float, tile, 0x18)) * invZ * (float) lastZ + 0.5f);
 				short originX = FIELD(short, tile, 0xc);
 				short originY = FIELD(short, tile, 0xe);
+
+				lift = 0.01f;
 
 				if (cx0 < 0) {
 					cx0 = 0;

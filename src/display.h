@@ -162,7 +162,7 @@ public:
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
 	virtual void VTable0x14();
-	virtual void* VTable0x18(int);
+	virtual void* VTable0x18(); // no arguments: the caller pushes SetIndices' base first
 
 	char m_unk0x04[0x0c - 0x04]; // 0x04
 	int m_unk0x0c;               // 0x0c index into g_unk0x536bac

@@ -68,7 +68,7 @@ public:
 	virtual void VTable0x0c();
 	virtual void FUN_004e9fa0(int p_a);
 	virtual void VTable0x14();
-	virtual void* VTable0x18(int p_a);
+	virtual void* VTable0x18(); // 0x4ab850: return m_buffer (no arguments, plain ret)
 
 	int FUN_004e9ef0();
 	void FUN_004e9f20();

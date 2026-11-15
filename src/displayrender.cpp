@@ -320,7 +320,7 @@ void cDisplay::FUN_004dd900(sDrawCall* p_call)
 			m_device->SetVertexShader(shader);
 		}
 	}
-	m_device->SetIndices((IDirect3DIndexBuffer8*) indices->VTable0x18(base), base);
+	m_device->SetIndices((IDirect3DIndexBuffer8*) indices->VTable0x18(), base);
 	g_unk0x67bd58 = m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_unk0x0c], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
 }
 
