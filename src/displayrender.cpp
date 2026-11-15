@@ -3,6 +3,7 @@
 #include "maths.h"
 #include "memmanager.h"
 #include "model.h"
+#include "overlay.h"
 #include "window.h"
 
 #include <math.h>
@@ -1330,6 +1331,86 @@ void cDisplay::VTable0x0d0()
 	m_unk0xc6288 = 0;
 }
 
+// FUNCTION: LEGORACERS2 0x4df260
+void cDisplay::VTable0x0f4(sOverlaySpriteDesc* p_sprite, sMaterialBinding* p_binding)
+{
+	// Draws a screen-space quad (rectangle in screen units, optionally rotated about its
+	// centre), clipped to its clip rectangle first when it is not fully inside.
+	sSpriteVertex v[4];
+	sOverlaySpriteDesc clipped;
+	sOverlaySpriteDesc* sprite = p_sprite;
+	if (sprite->m_rect[0].m_x < sprite->m_clip[0].m_x || sprite->m_rect[0].m_y < sprite->m_clip[0].m_y
+		|| sprite->m_clip[1].m_x < sprite->m_rect[1].m_x || sprite->m_clip[1].m_y < sprite->m_rect[1].m_y) {
+		clipped = *p_sprite;
+		if (FUN_004fb880(&clipped) == 0) {
+			return;
+		}
+		sprite = &clipped;
+	}
+	int blend = sprite->m_unk0x44;
+	if (blend == 7 && (sprite->m_color >> 24) == 0xff) {
+		blend = 0;
+	}
+	VTable0x0c8(blend);
+	SetRenderState(D3DRS_ZWRITEENABLE, 0);
+	m_materialList.FUN_004e1e20(p_binding, 0);
+	if (sprite->m_unk0x40 != 0.0f) {
+		float angle = -sprite->m_unk0x40;
+		float s = (float) sin(angle);
+		float c = (float) cos(angle);
+		float hw = (sprite->m_rect[1].m_x - sprite->m_rect[0].m_x) * 0.5f;
+		float hh = (sprite->m_rect[1].m_y - sprite->m_rect[0].m_y) * 0.5f;
+		float cx = (hw + sprite->m_rect[0].m_x) * m_unk0x79c + m_unk0x78c;
+		float cy = (sprite->m_rect[0].m_y + hh) * m_unk0x7a0 + m_unk0x790;
+		hw = hw * m_unk0x79c;
+		hh = hh * m_unk0x7a0;
+		float a = hw * c;
+		float b = hh * s;
+		float cc = hh * c;
+		float d = hw * s;
+		v[0].m_x = (-a - -b) + cx;
+		v[0].m_y = (-d + -cc) + cy;
+		v[1].m_x = (a - -b) + cx;
+		v[1].m_y = (d - cc) + cy;
+		v[2].m_x = (-a - b) + cx;
+		v[2].m_y = (-d + cc) + cy;
+		v[3].m_x = (a - b) + cx;
+		v[3].m_y = (d + cc) + cy;
+	}
+	else {
+		v[0].m_x = sprite->m_rect[0].m_x * m_unk0x79c + m_unk0x78c;
+		v[0].m_y = sprite->m_rect[0].m_y * m_unk0x7a0 + m_unk0x790;
+		v[1].m_x = sprite->m_rect[1].m_x * m_unk0x79c + m_unk0x78c;
+		v[1].m_y = v[0].m_y;
+		v[3].m_x = v[1].m_x;
+		v[2].m_x = v[0].m_x;
+		v[2].m_y = sprite->m_rect[1].m_y * m_unk0x7a0 + m_unk0x790;
+		v[3].m_y = v[2].m_y;
+	}
+	v[0].m_u = sprite->m_uv[0].m_x;
+	v[0].m_v = sprite->m_uv[0].m_y;
+	v[2].m_u = sprite->m_uv[0].m_x;
+	v[1].m_u = sprite->m_uv[1].m_x;
+	v[3].m_v = sprite->m_uv[1].m_y;
+	v[1].m_v = sprite->m_uv[0].m_y;
+	v[3].m_u = sprite->m_uv[1].m_x;
+	v[2].m_v = sprite->m_uv[1].m_y;
+	DWORD colour = sprite->m_color;
+	sColour specular(0, 0, 0, 0);
+	for (int i = 0; i < 4; i++) {
+		v[i].m_z = 1.0f;
+		v[i].m_rhw = 1.0f;
+		*(DWORD*) &v[i].m_diffuse = colour;
+		v[i].m_specular = specular;
+	}
+	m_unk0xc761c = 0;
+	if (m_unk0xc7620 != 0x1c4) {
+		m_unk0xc7620 = 0x1c4;
+		m_device->SetVertexShader(0x1c4);
+	}
+	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof(sSpriteVertex));
+}
+
 // FUNCTION: LEGORACERS2 0x4df6b0
 void cDisplay::VTable0x144(int p_a, int p_b, float, float)
 {
@@ -1369,6 +1450,170 @@ void cDisplay::FUN_004df760()
 		g_unk0x67bd58 = m_device->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, m_unk0xc7ef4, 0, m_unk0xc7ef4 >> 1);
 		m_unk0xc7ef4 = 0;
 		m_unk0xc7ef8->Lock(0, 0x10000, &m_unk0xc7f00, 0x2800);
+	}
+}
+
+// Float compared through its bit pattern (valid for non-negative values), as the original does.
+#define FLOAT_BITS(p_f) (*(int*) &(p_f))
+
+// Projects a sprite (camera-facing quad) with the world * view * projection matrix
+// (m_matrices[7]) and appends it to the sprite vertex batch; rotation by a 256-step sine table
+// angle. The two transforms are hand-written x87 code in the original.
+// FUNCTION: LEGORACERS2 0x4df7d0
+void cDisplay::VTable0x148(sRenderItem* p_item)
+{
+	float minSize = 0.002f;
+	float* pos = p_item->m_pos;
+	float z;
+	__asm {
+		mov edx, pos
+		mov ecx, p_item
+		fld dword ptr [edx]
+		fmul dword ptr [g_display.m_matrices + 7 * 0x40 + 0x08]
+		fld dword ptr [edx + 4]
+		fmul dword ptr [g_display.m_matrices + 7 * 0x40 + 0x18]
+		fld dword ptr [edx + 8]
+		fmul dword ptr [g_display.m_matrices + 7 * 0x40 + 0x28]
+		fxch st(2)
+		fadd dword ptr [g_display.m_matrices + 7 * 0x40 + 0x38]
+		fxch st(2)
+		fadd dword ptr [ecx + 0x44]
+		fxch st(2)
+		faddp st(1), st
+		faddp st(1), st
+		fstp z
+	}
+	if (FLOAT_BITS(z) < FLOAT_BITS(m_unk0x77c)) {
+		return;
+	}
+	float x;
+	float w;
+	float y;
+	__asm {
+		mov edx, pos
+		fld dword ptr [edx]
+		fmul dword ptr [g_display.m_matrices + 7 * 0x40 + 0x00]
+		fld dword ptr [edx]
+		fmul dword ptr [g_display.m_matrices + 7 * 0x40 + 0x04]
+		fld dword ptr [edx]
+		fmul dword ptr [g_display.m_matrices + 7 * 0x40 + 0x0c]
+		fld dword ptr [edx + 4]
+		fmul dword ptr [g_display.m_matrices + 7 * 0x40 + 0x10]
+		fld dword ptr [edx + 4]
+		fmul dword ptr [g_display.m_matrices + 7 * 0x40 + 0x14]
+		fld dword ptr [edx + 4]
+		fmul dword ptr [g_display.m_matrices + 7 * 0x40 + 0x1c]
+		fxch st(2)
+		faddp st(5), st
+		faddp st(3), st
+		faddp st(1), st
+		fld dword ptr [edx + 8]
+		fmul dword ptr [g_display.m_matrices + 7 * 0x40 + 0x20]
+		fld dword ptr [edx + 8]
+		fmul dword ptr [g_display.m_matrices + 7 * 0x40 + 0x24]
+		fld dword ptr [edx + 8]
+		fmul dword ptr [g_display.m_matrices + 7 * 0x40 + 0x2c]
+		fxch st(2)
+		faddp st(5), st
+		faddp st(3), st
+		faddp st(1), st
+		fxch st(2)
+		fadd dword ptr [g_display.m_matrices + 7 * 0x40 + 0x30]
+		fxch st(1)
+		fadd dword ptr [g_display.m_matrices + 7 * 0x40 + 0x34]
+		fxch st(2)
+		fadd dword ptr [g_display.m_matrices + 7 * 0x40 + 0x3c]
+		fxch st(1)
+		fstp x
+		fstp w
+		fstp y
+	}
+	float rw = 1.0f / w;
+	x = rw * x;
+	y = y * rw;
+	z = rw * z;
+	float scale = rw * m_unk0x784;
+	float halfW = p_item->m_unk0x38 * scale;
+	float halfH = p_item->m_unk0x3c * scale;
+	if (FLOAT_BITS(halfW) < FLOAT_BITS(minSize)) {
+		return;
+	}
+	float maxW = p_item->m_unk0x34 * m_unk0x7a4;
+	if (FLOAT_BITS(halfW) > FLOAT_BITS(maxW)) {
+		float f = maxW / halfW;
+		halfW = f * halfW;
+		halfH = f * halfH;
+	}
+	float right = halfW + x;
+	if (FLOAT_BITS(right) <= FLOAT_BITS(m_unk0x78c)) {
+		return;
+	}
+	float bottom = halfH + y;
+	if (FLOAT_BITS(bottom) <= FLOAT_BITS(m_unk0x790)) {
+		return;
+	}
+	float left = x - halfW;
+	if (FLOAT_BITS(left) >= FLOAT_BITS(m_unk0x794)) {
+		return;
+	}
+	float top = y - halfH;
+	if (FLOAT_BITS(top) >= FLOAT_BITS(m_unk0x798)) {
+		return;
+	}
+	sBatchVertex* v = (sBatchVertex*) FUN_004df720();
+	int angle = p_item->m_unk0x40;
+	if (angle == 0) {
+		v[0].m_x = left;
+		v[0].m_y = top;
+		v[1].m_x = right;
+		v[2].m_y = bottom;
+		v[3].m_x = right;
+		v[1].m_y = top;
+		v[3].m_y = bottom;
+		v[2].m_x = left;
+	}
+	else {
+		if (!g_sineTableReady) {
+			FUN_004a5e10(g_sineTable, 256);
+			g_sineTableReady = 1;
+		}
+		float sn = g_sineTable[angle];
+		angle += 0x40;
+		if (angle > 0xff) {
+			angle -= 0x100;
+		}
+		if (!g_sineTableReady) {
+			FUN_004a5e10(g_sineTable, 256);
+			g_sineTableReady = 1;
+		}
+		float cs = g_sineTable[angle];
+		float a = cs * halfW;
+		float b = sn * halfW;
+		float c = cs * halfH;
+		float d = sn * halfH;
+		v[0].m_x = (d - a) + x;
+		v[0].m_y = (-b - c) + y;
+		v[1].m_x = (d + a) + x;
+		v[1].m_y = (b - c) + y;
+		v[2].m_x = (-a - d) + x;
+		v[2].m_y = (c - b) + y;
+		v[3].m_x = (a - d) + x;
+		v[3].m_y = (c + b) + y;
+	}
+	float rhw = 1.0f / z;
+	DWORD colour = p_item->m_colour;
+	v[0].m_u = p_item->m_uv[0];
+	v[2].m_u = p_item->m_uv[0];
+	v[0].m_v = p_item->m_uv[1];
+	v[1].m_v = p_item->m_uv[1];
+	v[1].m_u = p_item->m_uv[2];
+	v[3].m_u = p_item->m_uv[2];
+	v[2].m_v = p_item->m_uv[3];
+	v[3].m_v = p_item->m_uv[3];
+	for (sBatchVertex* p = &v[3]; p >= v; p--) {
+		p->m_colour = colour;
+		p->m_z = z;
+		p->m_rhw = rhw;
 	}
 }
 

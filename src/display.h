@@ -5,7 +5,9 @@
 
 #include "d3dbuffer.h"
 #include "renderstate.h"
+#include "visualise.h"
 struct sMatrix33;
+struct sOverlaySpriteDesc;
 struct sVec3;
 class cTerrain2;
 struct sTerrainMip;
@@ -67,13 +69,45 @@ struct sColour4 {
 
 // Vertex batch item handed to cDisplay::VTable0x14c / 0x148 (a sprite).
 struct sRenderItem {
-	char m_unk0x00[0x20];
-	int m_unk0x20;
-	char m_unk0x24[0x34 - 0x24];
-	float m_unk0x34;
-	float m_unk0x38;
-	char m_unk0x3c[0x48 - 0x3c];
-	int m_unk0x48;
+	char m_unk0x00[0x10];
+	float m_pos[3];      // 0x10 world position
+	DWORD m_colour;      // 0x1c
+	int m_unk0x20;       // 0x20
+	float m_uv[4];       // 0x24 u0, v0, u1, v1
+	float m_unk0x34;     // 0x34 maximum on-screen size (times cDisplay::m_unk0x7a4)
+	float m_unk0x38;     // 0x38 half width
+	float m_unk0x3c;     // 0x3c half height
+	int m_unk0x40;       // 0x40 rotation, index into the 256-entry sine table
+	float m_unk0x44;     // 0x44 depth bias
+	int m_unk0x48;       // 0x48
+};
+
+// Vertex of the sprite batch at cDisplay::m_unk0xc7f00 (4 per sprite).
+// SIZE 0x20
+struct sBatchVertex {
+	float m_x;           // 0x00
+	float m_y;           // 0x04
+	float m_z;           // 0x08
+	float m_rhw;         // 0x0c
+	DWORD m_colour;      // 0x10
+	DWORD m_unk0x14;     // 0x14
+	float m_u;           // 0x18
+	float m_v;           // 0x1c
+};
+
+// Vertex of VTable0x0f4's screen quad (D3DFVF_XYZRHW | DIFFUSE | SPECULAR | TEX1).
+// SIZE 0x20
+struct sSpriteVertex {
+	sSpriteVertex() : m_z(0), m_diffuse(0, 0, 0, 0), m_specular(0) {}
+
+	float m_x;           // 0x00
+	float m_y;           // 0x04
+	float m_z;           // 0x08
+	float m_rhw;         // 0x0c
+	sColour m_diffuse;   // 0x10
+	sColour m_specular;  // 0x14
+	float m_u;           // 0x18
+	float m_v;           // 0x1c
 };
 
 // Texture / material reference with a type (1 or 9) and an index into cDisplay::m_textures.
@@ -471,7 +505,7 @@ public:
 	virtual void VTable0x0e8();                                         // 0x0e8: 0x4aeb30
 	virtual int VTable0x0ec(int p_id, sTextureSource* p_source, int p_mode, int); // 0x0ec: 0x4d9dc0
 	virtual void VTable0x0f0(cTexture*);                                         // 0x0f0: 0x4dfd80
-	virtual void VTable0x0f4(void*, void*);                             // 0x0f4: 0x4df260
+	virtual void VTable0x0f4(sOverlaySpriteDesc* p_sprite, sMaterialBinding* p_binding); // 0x0f4: 0x4df260 draw a screen quad
 	virtual void FUN_004ea690(cTerrain2* p_terrain);                      // 0x0f8: draw the terrain tiles
 	virtual void FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, sDrawCall* p_call, int p_mode); // 0x0fc: build a mesh of the terrain under a set of points
 	virtual sD3DIndexBuffer* FUN_004e9e10(void* p_data, int p_count);  // 0x100
@@ -556,6 +590,7 @@ public:
 	void FUN_004dfb60(sTextureRef* p_ref, int p_stage);
 	void FUN_004dd900(sDrawCall* p_call);
 	void FUN_004de990(sDrawCall* p_call);
+	int FUN_004fb880(sOverlaySpriteDesc* p_sprite); // clip to m_clip, 0 = nothing left (not in these units)
 	int FUN_004dd9f0(const float* p_in, float* p_out);
 	void FUN_004dd0b0(int p_index);
 	float FUN_004ddb30(float p_a, float p_b);
@@ -597,7 +632,14 @@ public:
 	float m_unk0x780;                             // 0x0780
 	float m_unk0x784;                             // 0x0784
 	int m_unk0x788;                               // 0x0788 matrix products need recomputing when 0
-	char m_unk0x78c[0x7ac - 0x78c];               // 0x078c
+	float m_unk0x78c;                             // 0x078c viewport left (pixels)
+	float m_unk0x790;                             // 0x0790 top
+	float m_unk0x794;                             // 0x0794 right
+	float m_unk0x798;                             // 0x0798 bottom
+	float m_unk0x79c;                             // 0x079c screen units -> pixels, x
+	float m_unk0x7a0;                             // 0x07a0 y
+	float m_unk0x7a4;                             // 0x07a4 sprite size limit factor
+	char m_unk0x7a8[0x7ac - 0x7a8];               // 0x07a8
 	IDirect3D8* m_d3d;                            // 0x07ac
 	IDirect3DDevice8* m_device;                   // 0x07b0
 	int m_adapter;                                // 0x07b4 -1 = not chosen

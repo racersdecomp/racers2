@@ -1813,6 +1813,12 @@ void cControllerRecord::FUN_00479030()
 {
 }
 
+// autostub: ?FUN_004fb880@cDisplay@@QAEHPAUsOverlaySpriteDesc@@@Z - 0x4fb880 is annotated at src/spriteclip.cpp:7
+int cDisplay::FUN_004fb880(sOverlaySpriteDesc*)
+{
+	return 0;
+}
+
 // autostub: ?VTable0x014@cDisplay@@UAEXXZ
 void cDisplay::VTable0x014()
 {
@@ -1926,11 +1932,6 @@ void cDisplay::VTable0x0e8()
 {
 }
 
-// autostub: ?VTable0x0f4@cDisplay@@UAEXPAX0@Z
-void cDisplay::VTable0x0f4(void*, void*)
-{
-}
-
 // autostub: ?VTable0x110@cDisplay@@UAEXXZ
 void cDisplay::VTable0x110()
 {
@@ -1943,11 +1944,6 @@ void cDisplay::VTable0x118()
 
 // autostub: ?VTable0x124@cDisplay@@UAEXH@Z
 void cDisplay::VTable0x124(int)
-{
-}
-
-// autostub: ?VTable0x148@cDisplay@@UAEXPAUsRenderItem@@@Z
-void cDisplay::VTable0x148(sRenderItem*)
 {
 }
 
