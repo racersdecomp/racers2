@@ -133,7 +133,7 @@ int cSkeleton::VTable0x24()
 // FUNCTION: LEGORACERS2 0x4c2770
 void cSkeleton::FUN_004c2770(float p_angle)
 {
-	m_unk0x1b8 = (float) cos((g_skeletonPi * p_angle) * g_unk0x530c58);
+	m_unk0x1b8 = (float) cos((g_skeletonPi * p_angle) * 0.0055555557f);
 }
 
 // STUB: LEGORACERS2 0x4c2790

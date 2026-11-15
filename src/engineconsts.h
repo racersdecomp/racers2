@@ -10,7 +10,6 @@ extern const float g_unk0x52f3e4; // 10.0
 extern const float g_unk0x52f3f8; // 0.8
 extern const float g_unk0x52f408; // 0.5
 extern const float g_unk0x52f440; // 3.0
-extern const float g_unk0x52f49c; // 0.25
 extern const float g_unk0x52f7a4; // -0.25
 extern const float g_unk0x52f89c; // 255.0
 extern const float g_unk0x52fb14; // -0.5

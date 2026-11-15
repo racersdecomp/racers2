@@ -190,9 +190,9 @@ cCinematicTarget::cCinematicTarget(sObjectDesc* p_desc)
 	}
 }
 
-// STUB: LEGORACERS2 0x45b780
 // The original builds a description (name "NoName", parent "", identity placement, id 1) in its
 // own frame without default-constructing it, then calls cCinematicCamera's constructor.
+// STUB: LEGORACERS2 0x45b780
 cCinematicNullCamera::cCinematicNullCamera()
 	: cCinematicCamera(0)
 {

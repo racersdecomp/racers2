@@ -32,8 +32,6 @@ char g_unk0x56bfb0[0x20];
 const float g_unk0x540108 = 0.5f;
 // GLOBAL: LEGORACERS2 0x5309e8
 const float g_unk0x5309e8 = 0.25f;
-// GLOBAL: LEGORACERS2 0x5309ec
-const float g_unk0x5309ec = 1.0f / 256.0f;
 
 // The object behind the pointer at 0x554494, seen only through two fields (a position origin).
 struct sHudPosOrigin {
@@ -803,10 +801,10 @@ void cGmObj0x90::FUN_00435a30(unsigned int p_idx)
 	unsigned char y = (((int) (p_idx & 3) >> 1) & 1) << 7;
 	sHudSprite* sprite = &m_s[p_idx];
 	sprite->m_tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
-	sprite->m_uv[0].m_x = ((float) x + 0.49f) * g_unk0x5309ec;
-	sprite->m_uv[0].m_y = 1.0f - ((float) y + 0.49f) * g_unk0x5309ec;
-	sprite->m_uv[1].m_x = ((float) (unsigned char) (x + 0x7f) - 0.49f) * g_unk0x5309ec;
-	sprite->m_uv[1].m_y = 1.0f - ((float) (unsigned char) (y + 0x7f) - 0.49f) * g_unk0x5309ec;
+	sprite->m_uv[0].m_x = ((float) x + 0.49f) * (1.0f / 256.0f);
+	sprite->m_uv[0].m_y = 1.0f - ((float) y + 0.49f) * (1.0f / 256.0f);
+	sprite->m_uv[1].m_x = ((float) (unsigned char) (x + 0x7f) - 0.49f) * (1.0f / 256.0f);
+	sprite->m_uv[1].m_y = 1.0f - ((float) (unsigned char) (y + 0x7f) - 0.49f) * (1.0f / 256.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x435b40

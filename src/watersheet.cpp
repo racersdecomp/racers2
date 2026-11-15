@@ -72,8 +72,6 @@ int cWaterSheet::VTable0x18(float p_time)
 	return 0;
 }
 
-// GLOBAL: LEGORACERS2 0x52f49c
-const float g_unk0x52f49c = 0.25f;
 
 // FUNCTION: LEGORACERS2 0x4f7c90
 void cWaterSheet::FUN_004f7c90(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
@@ -82,7 +80,7 @@ void cWaterSheet::FUN_004f7c90(int p_a, int p_b, int p_c, int p_d, int p_e, int 
 	float t = m_unk0xb8[(p_e << m_unk0x7c) + p_a].m_unk0x00 + m_unk0xb8[(p_f << m_unk0x7c) + p_a].m_unk0x00 +
 			  m_unk0xb8[row + p_c].m_unk0x00 + m_unk0xb8[row + p_d].m_unk0x00;
 	sWaterSheetSample* cell = &m_unk0xb8[row + p_a];
-	t = (t * g_unk0x52f49c - cell->m_unk0x00) * m_desc.m_unk0x1d0 + cell->m_unk0x04;
+	t = (t * 0.25f - cell->m_unk0x00) * m_desc.m_unk0x1d0 + cell->m_unk0x04;
 	cell->m_unk0x04 = t;
 	t *= m_desc.m_unk0x170;
 	cell->m_unk0x04 = t;

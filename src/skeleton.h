@@ -57,7 +57,6 @@ struct sSkeletonDesc : public sGeneralMobileDesc {
 };
 
 // Engine constant 0x530c58 (1 / 180), defined in another unit.
-extern float g_unk0x530c58;
 
 // SIZE 0x2a4
 // VTABLE: LEGORACERS2 0x536550 cObject
