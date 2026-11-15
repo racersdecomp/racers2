@@ -22,7 +22,9 @@ Annotations:
     shared folded bodies, the method overrides a base-class method of the same name (overrides keep
     the base slot's name), several stubs claim it, or it is not a function start in the original;
   * tools/stub_addresses.txt overrides this per symbol (`<signature or mangled name> <0xaddr | ->
-    [# comment]`) and is the only way data symbols get a `// GLOBAL:` annotation;
+    [[dims]] [keep] [# comment]`) and is the only way data symbols get a `// GLOBAL:` annotation;
+    [dims] sizes an array whose header declaration is `[]`; `keep` (mangled name only) emits the
+    stub even when nothing references it (a STUB that names a call target in the original);
   * everything else is left unannotated and listed as "address unknown" in <build>/autostub_report.txt.
 Output is sorted (data, then functions by address, then by signature) and deterministic.
 """
@@ -328,7 +330,7 @@ def current_entries(path):
 
 
 def write_if_changed(path, text):
-	old = open(path, encoding='latin-1', newline='').read() if os.path.exists(path) else None
+	old = open(path, encoding='latin-1', newline=None).read() if os.path.exists(path) else None
 	if old != text:
 		with open(path, 'w', encoding='latin-1', newline='\n') as f:
 			f.write(text)
@@ -416,7 +418,7 @@ def fast_check(gen, bdir):
 			return False, err
 		entries[s] = e
 	text = gen.render(entries)
-	if text != open(gen.outpath, encoding='latin-1', newline='').read():
+	if text != open(gen.outpath, encoding='latin-1', newline=None).read():
 		return False, 'the generated text changed (annotation table or sources)'
 	return True, entries
 

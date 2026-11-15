@@ -72,7 +72,20 @@ def check_a(anns):
 		if len([x for x in g if 'FOLDED' not in x[3].split()]) <= 1:
 			continue
 		bad.append('0x%x: %s' % (addr, '; '.join('%s:%d %s' % (rel(p), n, k) for p, n, k, _ in g)))
-	report('a', 'FAIL' if bad else 'PASS', 'addresses annotated twice: %d' % len(bad), bad)
+	# A comment between // FUNCTION: / // STUB: and the definition makes reccmp drop the function
+	# (a single name comment followed by a blank line is a name reference and is fine).
+	lost = []
+	cache = {}
+	for p, n, kind, addr, rest in anns:
+		if kind not in ('FUNCTION', 'STUB'):
+			continue
+		lines = cache.setdefault(p, open(p, encoding='latin-1').read().split('\n'))
+		k = n
+		while k < len(lines) and lines[k].strip().startswith('//') and not lr2ann.ANN.match(lines[k]):
+			k += 1
+		if k > n and k < len(lines) and lines[k].strip() and not lines[k].strip().startswith('//'):
+			lost.append('%s:%d %s 0x%x is separated from its definition by a comment: reccmp ignores it' % (rel(p), n, kind, addr))
+	report('a', 'FAIL' if bad or lost else 'PASS', 'addresses annotated twice: %d, annotations reccmp drops: %d' % (len(bad), len(lost)), bad + lost)
 
 
 # ------------------------------------------------------------------------------ b: forbidden GLOBALs

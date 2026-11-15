@@ -57,7 +57,9 @@ with string references annotated; `... xref 0x549b7c` finds code referencing an 
   the method overrides a base-class method of the same name, or two stubs claim it. Anything else
   (constructors, `VTable0xNN`, data) is unannotated unless `tools/stub_addresses.txt` gives it an
   address (`<signature> 0xADDR [dims] # comment`; signatures as printed in
-  `build/autostub_report.txt`). Data is only annotated when listed there.
+  `build/autostub_report.txt`). Data is only annotated when listed there. A stub nothing in our
+  code references is dropped, unless its mangled name is listed with `keep` (useful when the STUB
+  only names a call target in the original's code).
 - Hand-written stubs (`src/stubs.cpp`) are only for what cannot be generated: constructors whose base
   has no default constructor, bodies that must do something (`return p_out;`), C-linkage symbols,
   data with initialisers or a real layout. autostub prints `NEEDS A HAND-WRITTEN STUB` for these.
@@ -65,7 +67,7 @@ with string references annotated; `... xref 0x549b7c` finds code referencing an 
 - Before reporting (workers) and before committing a merge (integrators), run
   `tools/precheck.sh [--notes C:/Users/dcole/src/lr2/notes/workers/<tag>.md] [--base <ref>]` from the
   worktree root. It prints PASS/FAIL with file:line for: (a) addresses annotated twice (FOLDED
-  allowed), (b) `// GLOBAL:` inside cGameManager (0x5543f8-0x55dfd8) or on shared constants
+  allowed) and annotations reccmp drops (a comment between `// FUNCTION:` and the definition), (b) `// GLOBAL:` inside cGameManager (0x5543f8-0x55dfd8) or on shared constants
   (`tools/shared_constants.txt`, regenerate with `tools/shared_constants.py`), (c) collapsed
   backslashes in path literals (checked against the exe's strings), (d) empty placeholder classes
   that are allocated or embedded, (e) every function at 100% on the base (default: merge-base with
