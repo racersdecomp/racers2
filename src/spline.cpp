@@ -877,14 +877,12 @@ float cSpline::FUN_004d1d90(sVec3* p_out, float p_distance, int* p_index)
 		}
 
 		older = t;
-		if (0.0f <= next) {
-			t = next;
-			if (1.0f < next) {
-				t = 1.0f;
-			}
-		}
-		else {
+		t = next;
+		if (t < 0.0f) {
 			t = 0.0f;
+		}
+		else if (1.0f < t) {
+			t = 1.0f;
 		}
 
 		got = FUN_004d1aa0(index, t, 0.0f, 0);

@@ -183,7 +183,7 @@ int cFireWork::VTable0x04()
 
 	switch (m_state) {
 	case 1: {
-		if (0.0f < m_delay) {
+		if (m_delay > 0.0f) {
 			m_delay -= g_unk0x5790d4;
 			return 0;
 		}

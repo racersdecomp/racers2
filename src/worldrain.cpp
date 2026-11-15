@@ -570,7 +570,7 @@ void cRain::VTable0x0c(int p_a)
 		FUN_0046d3c0();
 	}
 
-	if (!(0.0f < m_intensity)) {
+	if (m_intensity <= 0.0f) {
 		return;
 	}
 
