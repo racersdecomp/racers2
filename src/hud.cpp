@@ -64,6 +64,9 @@ const float g_unk0x530758 = 1.0f;
 // GLOBAL: LEGORACERS2 0x56bc78
 float g_unk0x56bc78 = 1.0f / g_unk0x530758;
 
+// GLOBAL: LEGORACERS2 0x530730
+const float g_unk0x530730 = 2.2374146f;
+
 // GLOBAL: LEGORACERS2 0x53075c
 const float g_unk0x53075c = 3.83f;
 
@@ -181,7 +184,7 @@ void cHud::FUN_0042f490(cHudCar* p_car)
 	sHudRacerTable* table;
 	float height;
 	int count;
-	int key;
+	sHudBody* key;
 	if (m_manager->m_unk0x3d0 == 0 && g_unk0x554450 == 4) {
 		table = g_unk0x554474->m_unk0x64;
 		if (!table) {
@@ -389,6 +392,49 @@ void cHud::FUN_00430ee0()
 		m_sprites[13]->FUN_004b2e20(1);
 		int id = FUN_00432e00(index);
 		m_texts[11]->FUN_004b3b10(id, 8, 0);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x430f60
+void cHud::FUN_00430f60()
+{
+	sVec3* velocity = &m_unk0x64->m_unk0x1e8->m_unk0x118;
+	float speed = (float) sqrt(velocity->FUN_inline_LengthSq()) * g_unk0x530730;
+	if (speed < m_unk0x1f4) {
+		m_unk0x1f8 = g_unk0x5790d4 + m_unk0x1f8;
+	}
+	else if (speed > m_unk0x1f4) {
+		m_unk0x1f8 = g_unk0x5790d4 + m_unk0x1f8;
+	}
+	else {
+		m_unk0x1f8 = 0;
+	}
+	if (m_unk0x1f8 > 0.15f) {
+		m_unk0x1f4 = speed;
+		m_unk0x1f8 = 0;
+	}
+	int value;
+	if (m_unk0x64->m_unk0xdc < 4) {
+		value = FUN_inline_FloatToInt(m_unk0x1f4);
+	}
+	else {
+		value = 0;
+	}
+	cUnk0x554488* table = g_unk0x554488;
+	int digit = 2;
+	sOverlaySprite** sprite = &m_sprites[12];
+	while (1) {
+		*(sHudTexRect*) &(*sprite)->m_desc.m_texture = *table->FUN_inline_Rect(30 + value % 10);
+		(*sprite)->FUN_004b2e20(1);
+		if (digit < 1) {
+			break;
+		}
+		sprite--;
+		value /= 10;
+		digit--;
+		if (digit < 0) {
+			break;
+		}
 	}
 }
 
