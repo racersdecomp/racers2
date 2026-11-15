@@ -41,6 +41,7 @@ public:
 class cHud {
 public:
 	void FUN_0042d270();
+	void FUN_00433130(); // (w/g15)
 	void FUN_0042d5f0(const sVec3* p_pos, float* p_out);
 
 	void FUN_inline_Rotate(float p_x, float p_y, float p_z, float* p_out)

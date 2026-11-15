@@ -187,7 +187,7 @@ void cGameManager::FUN_004a2f10()
 		m_unk0x9c->FUN_004a2f10();
 
 		m_unk0x90 = new sUnk0x554488;
-		m_unk0x8c = new cGmObj0x8c;
+		m_unk0x8c = new cSaveGame;
 
 		sObjectDescHeader secondaryDesc(2, sName24("Secondary Manager"), sName24(g_unk0x553888));
 		m_unk0x78 = new cHudResources(&secondaryDesc);
@@ -1042,7 +1042,7 @@ void cGameManager::FUN_004095e0()
 	mode->m_unk0x5c = g_gmData->m_unk0x28[0];
 	m_unk0xd4->FUN_00502a10(0.99f);
 	m_unk0xd4->FUN_004339e0(0);
-	m_unk0xa4->m_unk0x80->FUN_00475b80(m_unk0x8c->FUN_00411760());
+	m_unk0xa4->m_unk0x80->FUN_00475b80((void*) m_unk0x8c->FUN_00411760());
 	m_unk0xd4->FUN_00502a10(1.0f);
 	m_unk0xd4->FUN_004339e0(0);
 	g_unk0x5544cc->FUN_004339a0();
@@ -1164,7 +1164,7 @@ void cGameManager::FUN_00409950()
 		mode->m_unk0x5c = g_gmData->m_unk0x28[0];
 	}
 
-	m_unk0xa4->m_unk0x80->FUN_00475b80(m_unk0x8c->FUN_00411760());
+	m_unk0xa4->m_unk0x80->FUN_00475b80((void*) m_unk0x8c->FUN_00411760());
 	if (m_unk0xb8->m_unk0x5c != 3) {
 		m_unk0xb8->FUN_00494a50();
 	}

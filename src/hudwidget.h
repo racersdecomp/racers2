@@ -213,6 +213,7 @@ public:
 	int FUN_0042ac90(int p_a);
 	void FUN_0042a380(int p_a);
 	void FUN_00428650();
+	void FUN_00429790(const char* p_file); // play a movie (w/g15)
 
 	int FUN_004290b0(cHudCamera** p_slot);
 	void FUN_00429130(cHudCamera** p_slot, int p_handle);

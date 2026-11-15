@@ -14,8 +14,15 @@ public:
 	void FUN_0043a410(cFoyerHotSpot* p_spot); // m_spots[p_spot->m_index] = p_spot
 	void FUN_0043a420(cFoyerHotSpot* p_spot); // m_spots[p_spot->m_index] = 0
 
+	void FUN_0043ab40(int p_a, int p_b); // (w/g15)
+	void FUN_0043aba0(int p_a);
+	void FUN_0043afb0(int p_a);
+
 	char m_unk0x00[0x58];
 	int m_state; // 0x58 (pausescreen.cpp)
+	char m_unk0x5c[0xe4 - 0x5c];
+	int m_unk0xe4; // 0xe4 (w/g15)
+	int m_unk0xe8; // 0xe8
 };
 
 

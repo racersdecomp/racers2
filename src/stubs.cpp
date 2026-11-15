@@ -360,9 +360,6 @@ float g_unk0x5790cc;
 
 // Cinematics / the pits (sg5). Provisional.
 
-// GLOBAL: LEGORACERS2 0x56fa28
-sCineEntry g_unk0x56fa28;
-
 // GLOBAL: LEGORACERS2 0x56fb34
 cCineController* g_unk0x56fb34;
 
@@ -446,12 +443,6 @@ sVec2::sVec2()
 {
 }
 
-// STUB: LEGORACERS2 0x411c80
-int cUnk0x554484::FUN_00411c80(int p_a)
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x431ef0
 float sVec3::FUN_00431ef0(const sVec3& p_other) const
 {
@@ -503,32 +494,6 @@ sMiniFigDesc::sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const sN
 
 // STUB: LEGORACERS2 0x44f450
 cMiniFig::cMiniFig(sMiniFigDesc* p_desc) : cObject(10, (sObjectDesc*) p_desc, 0)
-{
-}
-
-// STUB: LEGORACERS2 0x45c660
-sCineEntry::sCineEntry()
-{
-}
-
-// STUB: LEGORACERS2 0x45c6b0
-sCineSlot::sCineSlot()
-{
-}
-
-// STUB: LEGORACERS2 0x45ca30
-void sCineSlot::FUN_0045ca30()
-{
-}
-
-// STUB: LEGORACERS2 0x45cab0
-int sCineSlot::FUN_0045cab0(int p_arg)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x45dc40
-void cUnk0x45dc40::FUN_0045dc40(cObject* p_spline)
 {
 }
 

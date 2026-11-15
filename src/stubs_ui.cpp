@@ -16,6 +16,9 @@
 #include "bergai.h"
 #include "voiceplayer.h"
 #include "model.h"
+#include "gameprogress.h"
+#include "cineslot.h"
+#include "foyerhotspot.h"
 
 
 
@@ -31,24 +34,6 @@ void cGmObj0x7c::FUN_0040eb40() {}
 
 // STUB: LEGORACERS2 0x40eb50
 void cGmObj0x7c::FUN_0040eb50() {}
-
-// STUB: LEGORACERS2 0x410fc0
-cGmObj0x8c::cGmObj0x8c() {}
-
-// STUB: LEGORACERS2 0x411110
-void cUnk0x554484::FUN_00411110() {}
-
-// STUB: LEGORACERS2 0x411760
-void* cGmObj0x8c::FUN_00411760()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x411eb0
-int cUnk0x554484::FUN_00411eb0(int p_code)
-{
-	return 0;
-}
 
 // STUB: LEGORACERS2 0x41c310
 cGmObj0xb0::cGmObj0xb0(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
@@ -454,3 +439,49 @@ int g_unk0x570c54[1];
 // w/g12: the Berg's body description (filled by the static initialiser 0x43dee0, not written yet).
 // GLOBAL: LEGORACERS2 0x56cdb8
 sGeneralMobileDesc g_unk0x56cdb8;
+
+// ---- w/g15 (gameprogress.cpp, cineslot.cpp, cinespline.cpp) ----
+// GLOBAL: LEGORACERS2 0x53eb08
+const char* g_progressMovies[5] = {
+	"Game Data\Movies\test2.mpg", "Game Data\Movies\ARCTIC.mpg", "Game Data\Movies\DINO.mpg",
+	"Game Data\Movies\MARS.mpg", "Game Data\Movies\XALAX.mpg"
+};
+
+// STUB: LEGORACERS2 0x43c190
+void cSaveTracked::FUN_0043c190() {}
+
+// STUB: LEGORACERS2 0x43ab40
+void cUnk0x55447c::FUN_0043ab40(int p_a, int p_b) {}
+
+// STUB: LEGORACERS2 0x43aba0
+void cUnk0x55447c::FUN_0043aba0(int p_a) {}
+
+// STUB: LEGORACERS2 0x43afb0
+void cUnk0x55447c::FUN_0043afb0(int p_a) {}
+
+// STUB: LEGORACERS2 0x429790
+void cHudResources::FUN_00429790(const char* p_file) {}
+
+// STUB: LEGORACERS2 0x433130
+void cHud::FUN_00433130() {}
+
+// STUB: LEGORACERS2 0x40e970
+void sUnk0x554474::FUN_0040e970(int p_a) {}
+
+// GLOBAL: LEGORACERS2 0x543638
+extern const float g_unk0x543638 = 0.5f;
+
+// GLOBAL: LEGORACERS2 0x5435c4
+cCinematicCamera* g_unk0x5435c4;
+
+// STUB: LEGORACERS2 0x4d1a20
+float cUnk0x4d1d90::FUN_004d1a20() { return 0; }
+
+// STUB: LEGORACERS2 0x4d1a70
+float cUnk0x4d1d90::FUN_004d1a70() { return 0; }
+
+// STUB: LEGORACERS2 0x4d1aa0
+float cUnk0x4d1d90::FUN_004d1aa0(int, float, int, int) { return 0; }
+
+// Shared bare ret at 0x479030 (annotated elsewhere).
+void sCineSlot::FUN_00479030() {}

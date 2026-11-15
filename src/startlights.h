@@ -2,6 +2,7 @@
 #define STARTLIGHTS_H
 
 #include "gmglobals.h"
+#include "gameprogress.h"
 
 #include "camera.h"
 #include "model.h"
@@ -123,39 +124,29 @@ public:
 // The global at 0x53e3c0 (game / mode settings): terrain.h's sGameState (sUnk0x53e3c0).
 
 // The global at 0x554474 (only the field at 0x60 is used here).
+// The record at +0x70 of the Race Manager (a state at 0x6c; w/g15).
+struct sUnk0x554474Sub0x70 {
+	char m_unk0x00[0x6c];
+	int m_unk0x6c; // 0x6c
+};
+
 struct sUnk0x554474 {
+	void FUN_0040e970(int p_a);
+
 	char m_unk0x00[0x58]; // 0x00
 	int m_state;          // 0x58 (pausescreen.cpp, attractmode.cpp)
 	char m_unk0x5c[0x04]; // 0x5c
 	int m_unk0x60;        // 0x60
+	char m_unk0x64[0x70 - 0x64];
+	sUnk0x554474Sub0x70* m_unk0x70; // 0x70 (w/g15)
 };
 
 
 int FUN_004b4a60(const char* p_switch);
 int FUN_004b4a80(const char* p_switch, char* p_value, int p_size);
 void* FUN_0047f990(const char* p_name);
-// A pair of ints inside the global at 0x554484 (at +0x1df4 and +0x1dfc). Provisional.
-// SIZE 0x08
-struct sUnk0x554484Pair {
-	int FUN_00410d70(int p_a, int p_b);
-	int FUN_00410dc0(int p_a, int p_b);
-	int FUN_00410eb0(int p_a);
-
-	int m_unk0x00; // 0x00
-	int m_unk0x04; // 0x04
-};
-
-// The global at 0x554484 (provisional; awarddisplay.cpp reads the two pairs).
-class cUnk0x554484 {
-public:
-	int FUN_00411c80(int p_a);
-	void FUN_00411110();
-	int FUN_00411eb0(int p_code); // (w/g11)
-
-	char m_unk0x00[0x1df4];
-	sUnk0x554484Pair m_first;  // 0x1df4
-	sUnk0x554484Pair m_second; // 0x1dfc
-};
+// The global at 0x554484 is the saved game cSaveGame (gameprogress.h; awarddisplay.cpp reads its
+// unlock sets at +0x1df4 / +0x1dfc).
 void FUN_004107c0();
 int FUN_00410810();
 

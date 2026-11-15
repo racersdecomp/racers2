@@ -216,7 +216,7 @@ class cLocalisation;
 class cGmObj0x7c;
 class cGmObj0x80;
 class cGmObj0x84;
-class cGmObj0x8c;
+class cSaveGame;
 class sUnk0x554488;
 class cUnk0x55448c;
 class cVoicePlayer;
@@ -335,7 +335,7 @@ public:
 	cGmObj0x80* m_unk0x80;       // 0x80
 	cGmObj0x84* m_unk0x84;       // 0x84
 	cObject* m_unk0x88;          // 0x88
-	cGmObj0x8c* m_unk0x8c;       // 0x8c
+	cSaveGame* m_unk0x8c;       // 0x8c
 	sUnk0x554488* m_unk0x90;     // 0x90
 	cUnk0x55448c* m_unk0x94;       // 0x94
 	cVoicePlayer* m_unk0x98;       // 0x98

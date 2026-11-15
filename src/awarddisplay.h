@@ -8,7 +8,7 @@
 
 // The model loader (cModel::FUN_004a7d40) and the model cache g_modelCache (0x579168): model.h.
 
-// The global at 0x554484 (cUnk0x554484, with the pairs at 0x1df4 / 0x1dfc): startlights.h.
+// The global at 0x554484 (cSaveGame, unlock sets at 0x1df4 / 0x1dfc): gameprogress.h.
 
 // Parameters of a cAwardDisplay in its description (overlaying sObjectDesc::m_unk0x5c).
 struct sAwardDisplayParams {

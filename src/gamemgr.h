@@ -17,6 +17,7 @@
 #include "voiceplayer.h"   // cVoicePlayer (0x98), cUnk0x55448c (0x94)
 #include "screenprinter.h" // cScreenPrinter (0x9bdc)
 #include "unk4337b0.h"     // cUnk0x4338c0 (0xd4)
+#include "gameprogress.h"   // cSaveGame (0x8c)
 
 // Unit 0x406dd0 - 0x40a870: the "Game Manager" object (g_unk0x5543f8, a cObject built at 0x406fa0)
 // and the helpers that set up and tear down a race. This header holds only the parts of the
@@ -218,15 +219,7 @@ public:
 	char m_unk0x00[0x20];
 };
 
-// 0x3c74 bytes, ctor 0x410fc0 (no arguments).
-// SIZE 0x3c74
-class cGmObj0x8c {
-public:
-	cGmObj0x8c(); // 0x410fc0
-	void* FUN_00411760();
-
-	char m_unk0x00[0x3c74];
-};
+// The saved game (0x3c74 bytes, ctor 0x410fc0): gameprogress.h cSaveGame.
 
 
 // The "Pause Detector": cUnk0x52f63c's constructor, then its own vtable (0x52f5ec).

@@ -73,7 +73,7 @@ int cAwardDisplay::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x4392d0
 int cAwardDisplay::FUN_004392d0()
 {
-	sUnk0x554484Pair first = g_unk0x554484->m_first;
+	sUnlocks first = g_unk0x554484->m_unlocks;
 
 	switch (m_type) {
 	case 0:
@@ -92,8 +92,8 @@ int cAwardDisplay::FUN_004392d0()
 	}
 
 	if (g_unk0x53e3c0->m_unk0x0c == 4) {
-		return g_unk0x554484->m_second.m_unk0x04;
+		return g_unk0x554484->m_unk0x1e00;
 	}
 
-	return g_unk0x554484->m_second.FUN_00410eb0(g_unk0x53e3c0->m_unk0x0c);
+	return g_unk0x554484->m_medals.FUN_00410eb0(g_unk0x53e3c0->m_unk0x0c);
 }

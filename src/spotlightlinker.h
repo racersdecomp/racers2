@@ -7,10 +7,16 @@
 // itself (0x4d1d90). The name is unknown.
 class cUnk0x4d1d90 : public cObject {
 public:
+	float FUN_004d1a20();
+	float FUN_004d1a70();
+	float FUN_004d1aa0(int p_i, float p_a, int p_b, int p_c);
 	float FUN_004d1d90(sVec3* p_position, float p_t, float* p_unused);
 
-	char m_unk0x58[0x10]; // 0x58
-	float m_unk0x68;      // 0x68
+	sVec3* m_unk0x58;     // 0x58 points, 0x20 apart (w/g15)
+	int m_unk0x5c;        // 0x5c
+	int m_unk0x60;        // 0x60 point count
+	char m_unk0x64[0x4];
+	float m_unk0x68;      // 0x68 length
 };
 
 // Moves a spot light along its parent object. 0x8c bytes.
