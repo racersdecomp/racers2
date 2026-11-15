@@ -640,8 +640,6 @@ float cUnk0x4403a0::FUN_004403a0()
 // STUB: LEGORACERS2 0x4403f0
 void cUnk0x5430f8::FUN_004403f0(const sMiniFigColour* p_colour, float p_strength) {}
 
-// STUB: LEGORACERS2 0x4766c0
-void cUnk0x4766c0::FUN_004766c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag) {}
 
 // GLOBAL: LEGORACERS2 0x5430f8
 cUnk0x5430f8* g_unk0x5430f8;

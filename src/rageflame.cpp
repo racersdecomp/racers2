@@ -140,14 +140,432 @@ int cRageFlame::VTable0x04()
 	return 1;
 }
 
-// STUB: LEGORACERS2 0x475ce0
+// The unit's own constants (0x532f1c - 0x532f3c, between the two 3.0 values and the vtable).
+// GLOBAL: LEGORACERS2 0x532f1c
+const float g_flameMergeDistSq = 25.0f;
+
+// GLOBAL: LEGORACERS2 0x532f24
+const float g_flameWidthScale = 0.75f;
+
+// GLOBAL: LEGORACERS2 0x532f30
+const float g_flameSideScale = 0.4f;
+
+// GLOBAL: LEGORACERS2 0x532f34
+const float g_flameUScale = 0.25f;
+
+// GLOBAL: LEGORACERS2 0x532f38
+const float g_flameWidthGrow = 0.05f;
+
+// GLOBAL: LEGORACERS2 0x532f3c
+const float g_flameFadeStep = 0.2f;
+
+#define FLAME_MIN(x, y) ((x) < (y) ? (x) : (y))
+#define FLAME_MAX(x, y) ((x) > (y) ? (x) : (y))
+
+// Builds the mesh (15 triangle pairs of index data, 48 vertices), the material and the textures.
+// FUNCTION: LEGORACERS2 0x475ce0
 void cRageFlame::VTable0x00()
 {
+	char name[] = "game data\\common\\textures\\rageflame_01.tga";
+	sMaterialInfo material;
+	float* f = (float*) &material;
+	for (int n = 0; n < 16; n++) {
+		f[n] = 0.0f;
+	}
+
+	material.m_emissive.m_r = 1.0f;
+	material.m_emissive.m_g = 1.0f;
+	material.m_emissive.m_b = 1.0f;
+	material.m_emissive.m_a = 1.0f;
+	material.m_power = 0.0f;
+	material.m_unk0x44 = 0.0f;
+	material.m_unk0x48 = 4;
+	m_material = g_renderer->FUN_004c0770(&material, 0);
+	for (int i = 0; i < 8; i++) {
+		name[37] = (char) ('1' + i);
+		m_textures[i] = g_renderer->FUN_004c0b70(name, 0, -1, 1, 1);
+	}
+
+	sModelMesh* mesh = new sModelMesh;
+	m_mesh = mesh;
+	mesh->m_unk0x02 = 0x30;
+	m_mesh->m_unk0x00 = 0x3c;
+	m_mesh->m_unk0x04 = (short) m_material;
+	m_mesh->m_flags.m_unk0 |= 0x20;
+	m_mesh->m_flags.m_unk0 |= 0x40;
+	sModelMeshLayers& layers = m_mesh->m_layers;
+	layers.m_mask = 0;
+	layers.m_count = 0;
+	layers.m_unk0x07 = 1;
+	sUnk0x08 layer;
+	layer.m_unk0x00 = 0;
+	layer.m_unk0x04.m_unk0x00 = (short) m_textures[0];
+	layer.m_unk0x04.m_unk0x02 = 0;
+	layer.m_unk0x04.m_unk0x03 = 3;
+	m_mesh->m_layers.FUN_inline_Add(layer);
+
+	cRageRendererView* renderer = (cRageRendererView*) g_unk0x549dfc;
+	m_mesh->m_unk0x0c = (cVertexBufferView*) renderer->VTable0x44(0xd, 0x30, 1, 1);
+	renderer = (cRageRendererView*) g_unk0x549dfc;
+	m_mesh->m_unk0x10 = renderer->VTable0x100(0, 0xb4);
+	cIndexBufferView* indexBuffer = m_mesh->m_unk0x10;
+	if (indexBuffer->VTable0x04(0, 0, 1) == 1) {
+		short v = 0;
+		short* p = indexBuffer->m_unk0x10;
+		for (int n = 15; n != 0; n--) {
+			p[0] = v;
+			p[1] = v + 2;
+			p[2] = v + 5;
+			p[3] = v;
+			p[4] = v + 5;
+			p[5] = v + 3;
+			p[6] = v;
+			p[7] = v + 1;
+			p[8] = v + 4;
+			p[9] = v;
+			p[10] = v + 4;
+			p[11] = v + 3;
+			p += 12;
+			v += 3;
+		}
+
+		m_mesh->m_unk0x10->VTable0x08(1, 1);
+	}
+
+	renderer = (cRageRendererView*) g_unk0x549dfc;
+	renderer->VTable0x48(m_mesh);
+	FUN_00476040();
 }
 
-// STUB: LEGORACERS2 0x476220
+// Fills the mesh from the trails: each trail point becomes three vertices (the point and the two
+// sides of the flame) with an alpha that fades with the point's life.
+// FUNCTION: LEGORACERS2 0x476220
 void cRageFlame::VTable0x0c(int p_a)
 {
+	cRageVertexBuffer* vb = (cRageVertexBuffer*) m_mesh->m_unk0x0c;
+	sVec3 origin;
+	origin.m_x = 0.0f;
+	origin.m_y = 0.0f;
+	origin.m_z = 0.0f;
+	int zero = 0;
+	float uvA[2];
+	float uvB[2];
+	uvA[0] = 0.0f;
+	uvA[1] = 0.0f;
+	uvB[0] = 0.0f;
+	uvB[1] = 0.9f;
+	if (m_unk0x443c == 1) {
+		m_unk0x443c = 0;
+		sRageFlameTrail* trail = m_trails;
+		for (int i = 0; i < m_count; i++, trail++) {
+			if (trail->m_next == 0) {
+				float total = 0.0f;
+				for (sRageFlameTrail* t = trail; t; t = t->m_prev) {
+					for (int k = t->m_count - 1; k > 0; k--) {
+						total = g_flameFadeStep * t->m_points[k].m_dist + total;
+					}
+
+					t->m_unk0x210 = total;
+				}
+			}
+		}
+	}
+
+	cRageRendererView* renderer = (cRageRendererView*) g_unk0x549dfc;
+	renderer->VTable0x3c(&origin, 0, 0, &zero);
+	renderer = (cRageRendererView*) g_unk0x549dfc;
+	renderer->VTable0x34();
+	sRageFlameTrail* trail = m_trails;
+	for (int ti = 0; ti < m_count; ti++, trail++) {
+		short count = trail->m_count;
+		if (count < 2) {
+			continue;
+		}
+
+		if (vb->VTable0x04(0, count * 3, 1, 1) != 1) {
+			continue;
+		}
+
+		float a = trail->m_unk0x20c;
+		float b = trail->m_unk0x210;
+		float u = trail->m_unk0x208;
+		uvA[0] = u;
+		uvB[0] = u;
+		float size = (float) trail->m_unk0x206 * g_flameWidthScale;
+		vb->VTable0x4c(0);
+		sRageFlamePoint* point = trail->m_points;
+		for (int k = count - 1; k >= 0; k--, point++) {
+			float fade = 1.0f;
+			if (point->m_life < g_unk0x57268c) {
+				fade = (1.0f / g_unk0x57268c) * point->m_life;
+			}
+
+			float r1 = FLAME_MIN(FLAME_MIN(a, b), 1.0f);
+			float height = FLAME_MIN(FLAME_MIN(a, FLAME_MAX(b, 0.5f)), 1.0f) * size;
+			float alphaF = (fade * r1) * 255.0f;
+			unsigned int alpha = FUN_inline_ClampByte(FUN_inline_FloatToInt(alphaF));
+			sColorBGRA colour;
+			*(unsigned int*) &colour = 0xffffffff;
+			colour.FUN_inline_Scale(alpha);
+
+			sVec3 dir = point->m_dir;
+			vb->VTable0x78(&point->m_pos);
+			vb->VTable0x88(&colour);
+			vb->VTable0x90(0, uvA);
+			vb->VTable0x50();
+
+			sVec3 side;
+			side.m_x = dir.m_x + point->m_pos.m_x;
+			side.m_y = height + point->m_pos.m_y;
+			side.m_z = dir.m_z + point->m_pos.m_z;
+			vb->VTable0x78(&side);
+			vb->VTable0x88(&colour);
+			vb->VTable0x90(0, uvB);
+			vb->VTable0x50();
+
+			side.m_x = point->m_pos.m_x - dir.m_x;
+			side.m_z = point->m_pos.m_z - dir.m_z;
+			vb->VTable0x78(&side);
+			vb->VTable0x88(&colour);
+			vb->VTable0x90(0, uvB);
+			vb->VTable0x50();
+
+			float nextDist = *(float*) ((char*) point + 0x2c);
+			uvA[0] = g_flameUScale * nextDist + uvA[0];
+			uvB[0] = uvA[0];
+			if (k > 0) {
+				a = g_flameWidthGrow * point[1].m_dist + a;
+				b = b - g_flameFadeStep * point[1].m_dist;
+			}
+		}
+
+		vb->VTable0x08(1);
+		m_mesh->m_unk0x02 = (short) (count * 3);
+		m_mesh->m_unk0x00 = (short) ((count + 0x3fff) << 2);
+		renderer = (cRageRendererView*) g_unk0x549dfc;
+		renderer->VTable0x4c(m_mesh);
+	}
+}
+
+// Adds a point to the trail of an owner (or starts one): the owner passes its pointer as an id.
+// FUNCTION: LEGORACERS2 0x4766c0
+void cRageFlame::FUN_004766c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag)
+{
+	int i = 0;
+	m_unk0x443c = 1;
+	sRageFlameTrail* trail = m_trails;
+	sRageFlameTrail* prev = 0;
+	if (0 < m_count) {
+		do {
+			if (trail->m_state == 1 && trail->m_id == (int) p_owner) {
+				short count = trail->m_count;
+				sVec3 delta = *p_pos;
+				delta.m_x -= trail->m_points[count - 1].m_pos.m_x;
+				delta.m_y -= trail->m_points[count - 1].m_pos.m_y;
+				delta.m_z -= trail->m_points[count - 1].m_pos.m_z;
+				if ((delta.m_x * delta.m_x + delta.m_y * delta.m_y + delta.m_z * delta.m_z) <= g_flameMergeDistSq) {
+					if (count != 0x10) {
+						FUN_00476a90(p_pos, p_dir, p_flag, trail);
+						return;
+					}
+
+					trail->m_state = 2;
+					prev = trail;
+					break;
+				}
+
+				trail->m_state = 2;
+				break;
+			}
+
+			i++;
+			trail++;
+		} while (i < m_count);
+	}
+
+	FUN_004767c0(p_pos, p_dir, p_owner, p_flag, prev);
+}
+
+// Starts a new trail, continuing prev if there is one.
+// FUNCTION: LEGORACERS2 0x4767c0
+void cRageFlame::FUN_004767c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag, sRageFlameTrail* p_prev)
+{
+	if (m_count == 0x20) {
+		return;
+	}
+
+	sRageFlameTrail* trail = &m_trails[m_count];
+	m_count++;
+	trail->m_state = 1;
+	trail->m_unk0x206 = (p_flag != 1) + 1;
+	trail->m_id = (int) p_owner;
+	trail->m_unk0x208 = 0.0f;
+	trail->m_unk0x20c = 0.0f;
+	trail->m_unk0x210 = 0.0f;
+	trail->m_prev = p_prev;
+	trail->m_next = 0;
+	sRageFlamePoint* point = trail->m_points;
+	if (p_prev) {
+		point = &trail->m_points[1];
+		trail->m_unk0x208 = p_prev->m_unk0x208;
+		trail->m_unk0x20c = p_prev->m_unk0x20c;
+		p_prev->m_next = trail;
+		int k = 1;
+		if (1 < p_prev->m_count) {
+			float* dist = &p_prev->m_points[1].m_dist;
+			do {
+				k++;
+				dist += 8;
+				trail->m_unk0x208 = g_flameUScale * dist[-8] + trail->m_unk0x208;
+				trail->m_unk0x20c = g_flameWidthGrow * dist[-8] + trail->m_unk0x20c;
+			} while (k < p_prev->m_count);
+		}
+
+		trail->m_unk0x208 = (float) fmod(trail->m_unk0x208, 1.0);
+	}
+
+	point->m_pos = *p_pos;
+	point->m_life = g_unk0x532f14;
+	if (p_flag != 0) {
+		point->m_life = point->m_life * 0.5f;
+	}
+
+	if (p_prev) {
+		trail->m_count = 2;
+		sRageFlamePoint* last = &p_prev->m_points[p_prev->m_count - 1];
+		trail->m_points[0] = *last;
+		sVec3 delta;
+		delta.m_x = p_pos->m_x - last->m_pos.m_x;
+		delta.m_y = p_pos->m_y - last->m_pos.m_y;
+		delta.m_z = p_pos->m_z - last->m_pos.m_z;
+		if (FUN_00476d40(delta) == 1) {
+			m_count--;
+			return;
+		}
+
+		float len = (float) sqrt(delta.m_y * delta.m_y + delta.m_x * delta.m_x + delta.m_z * delta.m_z);
+		if (g_unk0x532f18 < len) {
+			float s = g_unk0x532f18 / len;
+			delta.m_x = delta.m_x * s;
+			delta.m_y = delta.m_y * s;
+			delta.m_z = s * delta.m_z;
+			point->m_pos.m_x = delta.m_x + last->m_pos.m_x;
+			point->m_pos.m_y = delta.m_y + last->m_pos.m_y;
+			point->m_pos.m_z = delta.m_z + last->m_pos.m_z;
+			point->m_dist = g_unk0x532f18;
+			FUN_00476dd0(p_dir, trail);
+			FUN_004766c0(p_pos, p_dir, p_owner, p_flag);
+			return;
+		}
+
+		point->m_dist = len;
+		FUN_00476dd0(p_dir, trail);
+		return;
+	}
+
+	trail->m_count = 1;
+	point->m_dist = 0.0f;
+}
+
+// Appends a point to an existing trail, or replaces its last one when it is close.
+// FUNCTION: LEGORACERS2 0x476a90
+void cRageFlame::FUN_00476a90(sVec3* p_pos, sVec3* p_dir, int p_flag, sRageFlameTrail* p_trail)
+{
+	short count = p_trail->m_count;
+	sRageFlamePoint* second = &p_trail->m_points[count - 2];
+	if (count > 1) {
+		sVec3 delta;
+		delta.m_x = p_pos->m_x - second->m_pos.m_x;
+		delta.m_y = p_pos->m_y - second->m_pos.m_y;
+		delta.m_z = p_pos->m_z - second->m_pos.m_z;
+		float len = (float) sqrt(delta.m_y * delta.m_y + delta.m_z * delta.m_z + delta.m_x * delta.m_x);
+		if (0.01f < len && len < g_unk0x532f18) {
+			sRageFlamePoint* last = second + 1;
+			if (FUN_00476d40(delta) != 0) {
+				return;
+			}
+
+			last->m_pos = *p_pos;
+			last->m_dist = len;
+			last->m_life = g_unk0x532f14;
+			if (p_flag != 0) {
+				last->m_life = last->m_life * 0.5f;
+			}
+
+			FUN_00476dd0(p_dir, p_trail);
+			return;
+		}
+	}
+
+	sRageFlamePoint* next = &p_trail->m_points[count];
+	sVec3 delta;
+	delta.m_x = p_pos->m_x - next[-1].m_pos.m_x;
+	delta.m_y = p_pos->m_y - next[-1].m_pos.m_y;
+	delta.m_z = p_pos->m_z - next[-1].m_pos.m_z;
+	if (FUN_00476d40(delta) == 1) {
+		return;
+	}
+
+	next->m_pos = *p_pos;
+	next->m_life = g_unk0x532f14;
+	if (p_flag != 0) {
+		next->m_life = next->m_life * 0.5f;
+	}
+
+	float len = (float) sqrt(delta.m_y * delta.m_y + delta.m_z * delta.m_z + delta.m_x * delta.m_x);
+	if (len >= 0.01f) {
+		p_trail->m_count++;
+		if (g_unk0x532f18 < len) {
+			float s = g_unk0x532f18 / len;
+			delta.m_x = delta.m_x * s;
+			delta.m_y = delta.m_y * s;
+			delta.m_z = s * delta.m_z;
+			next->m_pos.m_x = delta.m_x + next[-1].m_pos.m_x;
+			next->m_pos.m_y = delta.m_y + next[-1].m_pos.m_y;
+			next->m_pos.m_z = delta.m_z + next[-1].m_pos.m_z;
+			next->m_dist = g_unk0x532f18;
+			FUN_00476dd0(p_dir, p_trail);
+			FUN_004766c0(p_pos, p_dir, (cUnk0x54*) p_trail->m_id, p_flag);
+			return;
+		}
+
+		next->m_dist = len;
+		FUN_00476dd0(p_dir, p_trail);
+	}
+}
+
+// Sets the sideways vector of a trail's last point: the direction from the previous point turned
+// a quarter turn in the ground plane and scaled by its own length times 0.4.
+// FUNCTION: LEGORACERS2 0x476dd0
+void cRageFlame::FUN_00476dd0(sVec3* p_dir, sRageFlameTrail* p_trail)
+{
+	sRageFlamePoint* point = &p_trail->m_points[p_trail->m_count - 1];
+	sVec3 delta;
+	delta.m_x = point->m_pos.m_x - point[-1].m_pos.m_x;
+	delta.m_y = point->m_pos.m_y - point[-1].m_pos.m_y;
+	delta.m_z = point->m_pos.m_z - point[-1].m_pos.m_z;
+	if (point->m_dist > 0.01f) {
+		float inv = 1.0f / point->m_dist;
+		delta.m_x = delta.m_x * inv;
+		delta.m_y = delta.m_y * inv;
+		delta.m_z = delta.m_z * inv;
+		point->m_dir.m_y = 0.0f;
+		point->m_dir.m_z = delta.m_x - 0.0f;
+		point->m_dir.m_x = 0.0f - delta.m_z;
+		point->m_dir.m_y = 0.0f;
+		float scale = (float) sqrt(point->m_dir.m_z * point->m_dir.m_z + point->m_dir.m_y * point->m_dir.m_y + point->m_dir.m_x * point->m_dir.m_x) * g_flameSideScale;
+		point->m_dir.m_x = scale * point->m_dir.m_x;
+		point->m_dir.m_y = scale * point->m_dir.m_y;
+		point->m_dir.m_z = scale * point->m_dir.m_z;
+		if (p_trail->m_count == 2) {
+			point[-1].m_dir = point->m_dir;
+		}
+	}
+	else {
+		point->m_dir.m_x = 0.0f;
+		point->m_dir.m_y = 0.0f;
+		point->m_dir.m_z = 0.0f;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x476d40
