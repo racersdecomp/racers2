@@ -1,3 +1,4 @@
+#define LR2_MODEL_UNIT
 #include "app.h"
 #include "model.h"
 #include "modelinstance.h"

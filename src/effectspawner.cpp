@@ -471,7 +471,7 @@ void cUnk0x4731f0::FUN_004741d0(sVec3* p_pos, float p_scale, int p_type)
 		FUN_00473f80(p_pos, p_scale);
 	}
 	if (type & 2) {
-		FUN_00473fb0(p_pos, p_scale, 3.0f, 1000, sColour(0xffff00), 1.0f);
+		FUN_00473fb0(p_pos, p_scale, 3.0f, 1000, 0xffff00, 1.0f);
 	}
 	if (type & 4) {
 		FUN_00474010(p_pos, p_scale, 15.0f, 2.0f, 0.0f, 0, 0, 0);
