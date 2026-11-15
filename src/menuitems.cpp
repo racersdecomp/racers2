@@ -192,18 +192,10 @@ void cMenuItem::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 void cMenuItem::VTable0x00()
 {
 	sPoint2 max;
-	max.m_x = 1.0f;
-	max.m_y = 1.0f;
-	m_boundsMin = max;
-	max.m_x = 0.0f;
-	max.m_y = 0.0f;
-	m_boundsMax = max;
-	max.m_x = 1.0f;
-	max.m_y = 1.0f;
-	m_unk0x38 = max;
-	max.m_x = 0.0f;
-	max.m_y = 0.0f;
-	m_unk0x40 = max;
+	m_boundsMin = sVec2(1.0f, 1.0f);
+	m_boundsMax = sVec2(0.0f, 0.0f);
+	m_unk0x38 = sVec2(1.0f, 1.0f);
+	m_unk0x40 = sVec2(0.0f, 0.0f);
 
 	sOverlaySprite** bracket = m_brackets;
 	for (int i = 0; i < 2; i++, bracket++) {
@@ -214,8 +206,7 @@ void cMenuItem::VTable0x00()
 			sPoint2 size;
 			sprite->FUN_004b2fb0((sVec2*) &size);
 			max = pos;
-			max.m_x = size.m_x + pos.m_x;
-			max.m_y = size.m_y + max.m_y;
+			max += size;
 			if (pos.m_x < m_boundsMin.m_x) {
 				m_boundsMin.m_x = pos.m_x;
 			}
@@ -282,8 +273,7 @@ void cMenuVolume::FUN_00419cb0(int p_id, const sVec2* p_pos, float p_value, int 
 	m_value = p_value;
 	m_step = p_step;
 	m_flags = p_flags;
-	m_x = p_pos->m_x;
-	m_y = p_pos->m_y;
+	*(sVec2*) &m_x = *p_pos;
 	m_y = g_volumeSizes[0].m_y * 0.5f + m_y;
 
 	sMenuTextDesc textDesc;
@@ -298,10 +288,11 @@ void cMenuVolume::FUN_00419cb0(int p_id, const sVec2* p_pos, float p_value, int 
 	textDesc.m_viewport = 0;
 	m_text = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &textDesc, -1);
 	m_text->FUN_004b3b10(0x1a, 1, 0);
-	sVec2 textPos(m_x + g_volumeTextOffset.m_x, m_y + g_volumeTextOffset.m_y);
+	sVec2 textPos = *(sVec2*) &m_x;
+	textPos += g_volumeTextOffset;
 	m_text->FUN_004b3d40(&textPos, -1);
 
-	sMenuSpriteDesc desc;
+	sOverlaySpriteDesc desc;
 	desc.m_layer = 9;
 	desc.m_mode = 1;
 	sUnk0x554488* table = g_unk0x554488;
@@ -776,6 +767,12 @@ int cMenuSlider::FUN_0041abf0(float p_value, float* p_out)
 }
 
 
+// GLOBAL: LEGORACERS2 0x5301f4
+const float c_sliderLabelScale = 0.35f;
+
+// GLOBAL: LEGORACERS2 0x5301f8
+const float c_sliderLabelOffset = 0.0f;
+
 // FUNCTION: LEGORACERS2 0x41ac50
 void cMenuSlider::FUN_0041ac50()
 {
@@ -783,10 +780,10 @@ void cMenuSlider::FUN_0041ac50()
 		float unused;
 		int index = FUN_0041abf0(m_value, &unused);
 		m_texts[2]->FUN_004b3b70(m_labels + index * 0x18, 1, 0);
-		m_texts[2]->FUN_004b3e50(0.35f);
+		m_texts[2]->FUN_004b3e50(c_sliderLabelScale);
 		sPoint2 pos;
 		pos = *(sPoint2*) &m_x;
-		pos.m_y += g_sliderThumbSize.m_y * 0.5f + 0.0f;
+		pos.m_y += g_sliderThumbSize.m_y * 0.5f + c_sliderLabelOffset;
 		m_texts[2]->FUN_004b3d40((sVec2*) &pos, -1);
 	}
 }
@@ -797,13 +794,13 @@ void cMenuToggle::FUN_0041acd0(int p_id, const sVec2* p_pos, int p_state, int p_
 	FUN_00419740();
 	m_id = p_id;
 	m_wrap = p_wrap;
-	m_state = p_state;
 
 	sMenuTextDesc desc;
-	desc.m_font = m_font;
-	desc.m_color = 0xffffffff;
 	desc.m_clip[0] = sVec2(0.0f, 0.0f);
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
+	m_state = p_state;
+	desc.m_font = m_font;
+	desc.m_color = 0xffffffff;
 	desc.m_flags = 0;
 	desc.m_layer = 9;
 	desc.m_scale = 1.0f;
@@ -862,12 +859,8 @@ void cMenuToggle::FUN_0041aee0(sVec2* p_min, sVec2* p_max)
 {
 	sPoint2 min;
 	sPoint2 max;
-	max.m_x = 0.0f;
-	p_min->m_x = 1.0f;
-	max.m_y = 0.0f;
-	p_min->m_y = 1.0f;
-	p_max->m_x = 0.0f;
-	p_max->m_y = 0.0f;
+	*p_min = sVec2(1.0f, 1.0f);
+	*p_max = sVec2(0.0f, 0.0f);
 	int i = 0;
 	do {
 		m_text->FUN_004b3b10(i == 0, 1, 0);
@@ -878,10 +871,10 @@ void cMenuToggle::FUN_0041aee0(sVec2* p_min, sVec2* p_max)
 		if (min.m_y < p_min->m_y) {
 			p_min->m_y = min.m_y;
 		}
-		if (p_max->m_x < max.m_x) {
+		if (max.m_x > p_max->m_x) {
 			p_max->m_x = max.m_x;
 		}
-		if (p_max->m_y < max.m_y) {
+		if (max.m_y > p_max->m_y) {
 			p_max->m_y = max.m_y;
 		}
 		i++;
@@ -951,7 +944,7 @@ void cMenuChoice2::FUN_0041b0d0(int p_id, const sVec2* p_pos, int p_selected, in
 	desc.m_clip[0] = sVec2(0.0f, 0.0f);
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_flags = 0;
-	int layer = (-(p_d != 0) & 2) + 9;
+	int layer = (p_d ? 2 : 0) + 9;
 	desc.m_layer = layer;
 	desc.m_scale = 1.0f;
 	desc.m_speed = 0;
@@ -966,13 +959,13 @@ void cMenuChoice2::FUN_0041b0d0(int p_id, const sVec2* p_pos, int p_selected, in
 
 	m_texts[3]->FUN_004b3e50(1.0f);
 	m_texts[3]->FUN_004b3b10(p_textA, 8, 0);
-	if (p_width < m_texts[3]->m_width) {
+	if (m_texts[3]->m_width > p_width) {
 		m_texts[3]->FUN_004b3e50(p_width / m_texts[3]->m_width);
 		m_texts[3]->FUN_004b3b10(p_textA, 8, 0);
 	}
 	m_texts[4]->FUN_004b3e50(1.0f);
 	m_texts[4]->FUN_004b3b10(p_textB, 8, 0);
-	if (p_width < m_texts[4]->m_width) {
+	if (m_texts[4]->m_width > p_width) {
 		m_texts[4]->FUN_004b3e50(p_width / m_texts[4]->m_width);
 		m_texts[4]->FUN_004b3b10(p_textB, 8, 0);
 	}
@@ -1239,8 +1232,9 @@ void cMenuNumber::FUN_0041b8a0(int p_id, const sVec2* p_pos, int p_value, int p_
 	if (m_min < m_max) {
 		VTable0x00();
 		sPoint2 pos;
-		pos.m_x = (m_boundsMin.m_x + m_boundsMax.m_x) * 0.5f;
-		pos.m_y = (m_boundsMin.m_y + m_boundsMax.m_y) * 0.5f;
+		pos = m_boundsMin;
+		pos += m_boundsMax;
+		pos *= 0.5f;
 		FUN_00419780((sVec2*) &pos, pos.m_x - m_boundsMin.m_x, -1, 1.0f);
 	}
 	VTable0x00();

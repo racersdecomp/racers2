@@ -16,8 +16,9 @@ int sSphere::FUN_00509600(const sSphere* p_other)
 {
 	float dx = m_centre.m_x - p_other->m_centre.m_x;
 	float dy = m_centre.m_y - p_other->m_centre.m_y;
+	float distSq = dx * dx + dy * dy;
 	float dz = m_centre.m_z - p_other->m_centre.m_z;
-	float distSq = dx * dx + dy * dy + dz * dz;
+	distSq = dz * dz + distSq;
 	float sum = p_other->m_radius + m_radius;
 
 	if (sum * sum < distSq) {

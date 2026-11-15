@@ -329,14 +329,8 @@ int cMobileBody::FUN_004a67b0()
 	torqueQuat.m_z = torqueQuat.m_z * halfSq;
 	torqueQuat.m_w = torqueQuat.m_w * halfSq;
 
-	m_rot.m_x = torqueQuat.m_x + m_rot.m_x;
-	m_rot.m_y = torqueQuat.m_y + m_rot.m_y;
-	m_rot.m_z = torqueQuat.m_z + m_rot.m_z;
-	m_rot.m_w = torqueQuat.m_w + m_rot.m_w;
-	m_rot.m_x = spinQuat.m_x + m_rot.m_x;
-	m_rot.m_y = spinQuat.m_y + m_rot.m_y;
-	m_rot.m_z = spinQuat.m_z + m_rot.m_z;
-	m_rot.m_w = spinQuat.m_w + m_rot.m_w;
+	m_rot.FUN_inline_Add(torqueQuat);
+	m_rot.FUN_inline_Add(spinQuat);
 	m_rot.FUN_004a5310();
 	m_matrix.FUN_004a4d30(&m_rot);
 	FUN_004a6480();
@@ -432,13 +426,14 @@ void cUnk0x54::FUN_004a6c30(int p_flag)
 sVec3* cMobileBody::FUN_004a6e00()
 {
 	// Statics with a (trivial) destructor: guard bit + atexit stub (0x4a6eb0).
-	static cVec3Static s_pos;
 	sVec3 rel = m_unk0x7c;
 	rel.FUN_004a4e00(*m_unk0xa4->GetMatrix());
 	sVec3* parentPos = m_unk0xa4->GetPos();
-	s_pos.m_z = rel.m_z + parentPos->m_z;
-	s_pos.m_x = rel.m_x + parentPos->m_x;
-	s_pos.m_y = rel.m_y + parentPos->m_y;
+	rel.m_x = rel.m_x + parentPos->m_x;
+	rel.m_y = rel.m_y + parentPos->m_y;
+	rel.m_z = rel.m_z + parentPos->m_z;
+	static cVec3Static s_pos;
+	(sVec3&) s_pos = rel;
 	return &s_pos;
 }
 

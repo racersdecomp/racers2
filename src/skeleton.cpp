@@ -209,8 +209,9 @@ void cSkeleton::FUN_004c22c0()
 
 	int i = 1;
 	if (m_unk0x190 > i) {
-		sSkelBone* bone = bones + 1;
+		sSkelBone* bone = bones;
 		do {
+			bone++;
 			offset = bone->m_offset;
 			if (bone->m_parentIndex != i - 1) {
 				sSkelBone* parent = &m_unk0x194[bone->m_parentIndex];
@@ -228,7 +229,6 @@ void cSkeleton::FUN_004c22c0()
 			bone->m_worldRot = rot;
 			bone->m_worldPos = offset;
 			pos = offset;
-			bone++;
 		} while (i < m_unk0x190);
 	}
 }

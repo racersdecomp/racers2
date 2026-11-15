@@ -59,6 +59,10 @@ struct sVec3 {
 	}
 	float FUN_inline_LengthSq() const { return (m_x * m_x) + (m_y * m_y) + (m_z * m_z); }
 	float FUN_inline_LengthSqZyx() const { return m_z * m_z + m_y * m_y + m_x * m_x; } // spotlightlinker.cpp
+	// The same sum with its grouping fixed ((x + y) + z). VC6 /O2 regroups an unparenthesised float chain as
+	// it likes (differently in different functions); where the original's grouping is known, this pins it.
+	float FUN_inline_LengthSqXyz() const { return ((m_x * m_x) + (m_y * m_y)) + (m_z * m_z); }
+	float FUN_inline_LengthSqXzy() const { return ((m_x * m_x) + (m_z * m_z)) + (m_y * m_y); }
 	void FUN_inline_Cross(const sVec3& p_a, const sVec3& p_b) // this = a x b
 	{
 		float x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
@@ -87,6 +91,15 @@ inline sVec3 FUN_inline_Vec3(float p_x, float p_y, float p_z)
 // arguments, and FUN_004a5500 copies the xyz parts as a unit.
 // SIZE 0x10
 struct sQuat : public sVec3 {
+	// Component-wise sum (inline; cMobileBody::FUN_004a67b0 adds its two rotation increments with it).
+	sQuat& FUN_inline_Add(const sQuat& p_other)
+	{
+		m_x = p_other.m_x + m_x;
+		m_y = p_other.m_y + m_y;
+		m_z = p_other.m_z + m_z;
+		m_w = p_other.m_w + m_w;
+		return *this;
+	}
 	float FUN_004a5310();                                                   // normalise, returns the old length
 	sQuat& FUN_004a5440(const sPackedQuat& p_packed);                       // unpack
 	sQuat& FUN_004a5500(const sQuat& p_other);                              // multiply

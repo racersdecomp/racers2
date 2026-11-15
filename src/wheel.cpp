@@ -235,7 +235,7 @@ int cWheel::VTable0x20()
 	normalForce.m_x = axis.m_x * force;
 	normalForce.m_y = axis.m_y * force;
 	normalForce.m_z = axis.m_z * force;
-	if (normalForce.m_x * m_unk0x240.m_x + normalForce.m_y * m_unk0x240.m_y + normalForce.m_z * m_unk0x240.m_z <= 0.0f) {
+	if (normalForce.FUN_inline_Dot(m_unk0x240) <= 0.0f) {
 		normalForce = sVec3Init(0, 0, 0);
 		compression = m_unk0x228;
 		force = 0.0f;
@@ -259,17 +259,12 @@ int cWheel::VTable0x20()
 	spinAxis.FUN_004a4e00(m);
 	float spin = m_unk0x260 * m_unk0x21c;
 	m_unk0x288 = spinAxis;
-	m_unk0x288.m_x = spin * m_unk0x288.m_x;
-	m_unk0x288.m_y = spin * m_unk0x288.m_y;
-	m_unk0x288.m_z = spin * m_unk0x288.m_z;
-
-	rel.m_x = rel.m_x + m_unk0x288.m_x;
-	rel.m_y = rel.m_y + m_unk0x288.m_y;
+	m_unk0x288 *= spin;
+	rel += m_unk0x288;
 	sVec3 sideForce = sVec3Init(0, 0, 0);
 	float torque = 0.0f;
-	rel.m_z = rel.m_z + m_unk0x288.m_z;
 
-	float normalPart = -(rel.m_x * m_unk0x240.m_x + rel.m_y * m_unk0x240.m_y + rel.m_z * m_unk0x240.m_z);
+	float normalPart = -rel.FUN_inline_Dot(m_unk0x240);
 	rel.m_x = normalPart * m_unk0x240.m_x + rel.m_x;
 	rel.m_y = normalPart * m_unk0x240.m_y + rel.m_y;
 	rel.m_z = normalPart * m_unk0x240.m_z + rel.m_z;
