@@ -3,6 +3,7 @@
 
 #include "gmglobals.h"
 #include "car.h"
+#include "legowheel.h"
 #include "factoryrefs.h"
 #include "impactsounds.h"
 #include "random.h"
@@ -78,20 +79,7 @@ public:
 	sQuat m_unk0x13c;      // 0x13c
 };
 
-// A wheel: a cUnk0x5308d0 (0x2c8 bytes, constructor 0x44b2f0 in another unit).
-class cLegoWheel : public cUnk0x5308d0 {
-public:
-	cLegoWheel(sObjectDesc* p_desc); // 0x44b2f0 (another unit)
-
-	float FUN_inline_Slip() { return m_unk0x260; }
-	sVec3& FUN_inline_Vec0xd4() { return *(sVec3*) ((char*) this + 0xd4); }
-
-	char m_unk0x18c[0x260 - 0x18c];
-	float m_unk0x260; // 0x260
-	char m_unk0x264[0x284 - 0x264];
-	float m_unk0x284; // 0x284
-	char m_unk0x288[0x2c8 - 0x288];
-};
+// A wheel (cLegoWheel, legowheel.h): a cWheel of 0x2c8 bytes, constructor 0x44b2f0.
 
 // Object at cLegoCar::m_unk0x298 (constructor 0x43eb40 in another unit, 0x78 bytes).
 class cUnk0x43eb40 : public cObject {

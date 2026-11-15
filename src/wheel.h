@@ -13,11 +13,13 @@
 // 0x536810) and applies the suspension / friction impulses itself.
 
 // Placement construction of the embedded constraint part (the runtime has no <new>).
+#if !defined(_NEW_) && !defined(_INC_NEW)
 inline void* operator new(size_t, void* p_where)
 {
 	return p_where;
 }
 inline void operator delete(void*, void*) {}
+#endif
 
 // Class with only the vtable 0x536810 (slot 0 = 0x44ca40, a shared destructor): placement-new'd over
 // the cUnk0x531adc part to store that vtable.

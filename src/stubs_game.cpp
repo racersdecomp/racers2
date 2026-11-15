@@ -98,12 +98,6 @@ void cUnk0x48::FUN_0043ff70()
 	}
 }
 
-// STUB: LEGORACERS2 0x44b2f0
-cLegoWheel::cLegoWheel(sObjectDesc* p_desc)
-	: cUnk0x5308d0(9, (sGeneralMobileDesc*) p_desc)
-{
-}
-
 // STUB: LEGORACERS2 0x43eb40
 cUnk0x43eb40::cUnk0x43eb40(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0)

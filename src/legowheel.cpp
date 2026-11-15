@@ -1,0 +1,656 @@
+#include "legowheel.h"
+
+#include "legocar.h"
+#include "effectsmanager.h"
+#include "eventnames.h"
+#include "maths.h"
+#include "minifig.h"
+#include "random.h"
+#include "rageflame.h"
+#include "skidmark.h"
+
+#include <math.h>
+
+// Unit 0x44b260 - 0x44ca50. Static initialisers in order: 2 pi (0x44b260, maths.h, not annotated),
+// g_unk0x56eca0 (0x44b280), g_unk0x56ec90 (0x44b2a0) and g_unk0x56ec94 (0x44b2d0); the jmp thunks in
+// front of each are compiler generated. 0x44ca10 / 0x44ca20 / 0x44ca30 (sub ecx, 0x58; jmp) and
+// 0x44ca40 (sub ecx, 0x18c; jmp 0x44b360) are the cMobileBody / link-part thunks of the virtuals.
+
+// The unit's constants (.rdata 0x531a24 is the pi of maths.h).
+// GLOBAL: LEGORACERS2 0x531a28
+const float g_unk0x531a28 = 2.2374146f;
+
+// GLOBAL: LEGORACERS2 0x531a2c
+const float g_unk0x531a2c = 3.6f;
+
+// GLOBAL: LEGORACERS2 0x531a30
+const float g_unk0x531a30 = 0.25f;
+
+// GLOBAL: LEGORACERS2 0x531ae0
+const float g_unk0x531ae0 = 25000.0f;
+
+// GLOBAL: LEGORACERS2 0x531ae4
+const float g_unk0x531ae4 = -0.0001f;
+
+// GLOBAL: LEGORACERS2 0x531ae8
+const float g_unk0x531ae8 = -0.001f;
+
+extern const float g_unk0x542ef4; // 0.5, defined in another unit
+
+// GLOBAL: LEGORACERS2 0x56eca0
+sName24 g_unk0x56eca0("noname");
+
+// GLOBAL: LEGORACERS2 0x56ec90
+float g_unk0x56ec90 = 1.0f / g_unk0x542ef4;
+
+// GLOBAL: LEGORACERS2 0x56ec94
+float g_unk0x56ec94 = 1.0f / g_unk0x531a30;
+
+// The contact record the body's slot 0x10 gets.
+struct sWheelContact {
+	sVec3 m_pos;                 // 0x00
+	sVec3 m_normal;              // 0x0c
+	char m_unk0x18[0x24 - 0x18]; // 0x18
+	float m_depth;               // 0x24
+	cMobileBody* m_a;            // 0x28
+	cMobileBody* m_b;            // 0x2c
+};
+
+// FUNCTION: LEGORACERS2 0x44b2f0
+cLegoWheel::cLegoWheel(sObjectDesc* p_desc)
+	: cWheel((sWheelDesc*) p_desc), m_unk0x2ac(0), m_unk0x2b0(0.3f, 0.8f, 8.0f, 15.0f)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x44b350
+int cLegoWheel::VTable0x50()
+{
+	return sizeof(cLegoWheel);
+}
+
+// SYNTHETIC: LEGORACERS2 0x44b360
+// cLegoWheel::`scalar deleting destructor'
+
+// SYNTHETIC: LEGORACERS2 0x44b3b0
+// cUnk0x531adc::`scalar deleting destructor'
+
+// The update: the cWheel one (suspension spring, tyre friction, driving the constraint) plus the road
+// surface lookup and the skid mark / dust effects.
+// FUNCTION: LEGORACERS2 0x44b3d0
+int cLegoWheel::VTable0x20()
+{
+	cLegoCar* car = (cLegoCar*) m_parent;
+	sLegoCarParams* params = car->m_unk0x1bc;
+	sWheelSurface* surface = (sWheelSurface*) ((char*) params + 0xe4);
+
+	if (car->m_unk0x1b0 > 0.0f) {
+		FUN_inline_Body().VTable0x4c();
+	}
+	if (m_unk0x2ac > 0) {
+		m_unk0x2ac--;
+	}
+	if (!(m_unk0x238 & car->m_unk0x1b4)) {
+		FUN_0044c750(m_unk0x228, 0);
+		m_unk0x280 = 0;
+		m_unk0x284 = 0;
+		m_unk0x2b0.FUN_0044c4b0();
+		return 1;
+	}
+
+	sVec3 force = sVec3Init(0, 0, 0);
+	cMobileBody* body = (cMobileBody*) m_parent->m_unk0x54;
+	sMatrix33* bodyMatrix = body->GetMatrix();
+	sVec3 axis = m_unk0x204;
+	axis.FUN_004a4e00(*bodyMatrix);
+	sVec3 carPos = *((cMobileBody*) car)->GetPos();
+	cUnk0x531adc* link = FUN_inline_Link();
+	unsigned int other = link->m_ends[0].m_body == (cUnk0x54RigidView*) body;
+	sUnk0x4cdd70* ground = &link->m_ends[other];
+	sUnk0x4cdd70* own = &link->m_ends[1 - other];
+	m_unk0x280 = link->m_ends[other].m_body->m_owner;
+
+	if (surface) {
+		cObject* terrain = (cObject*) g_unk0x53e3c0->m_unk0x48;
+		sWheelImpulse impulse;
+		if (terrain && m_unk0x280 == terrain && !(car->m_unk0x214 & 1)) {
+			car->m_unk0x214 |= 1;
+			((cMobileBodySurfaceView*) ((char*) terrain + 0x58))->VTable0x0c((int) &impulse, (int) &carPos, 0x3f800000);
+			if (impulse.m_type >= surface->m_type) {
+				*(sWheelImpulse*) surface = impulse;
+			}
+		}
+		if (!(car->m_unk0x214 & 1)) {
+			sSurface* record = ((cUnk0x54*) m_unk0x280->m_unk0x54)->FUN_004a6440();
+			if (record) {
+				if (((sWheelSurface*) record)->m_type == 100) {
+					m_unk0x2ac = 5;
+				}
+				car->m_unk0x214 |= 2;
+				if (((sWheelSurface*) record)->m_type >= surface->m_type) {
+					*surface = *(sWheelSurface*) record;
+				}
+			}
+		}
+	}
+
+	sVec3 groundPoint;
+	ground->FUN_004cde60(&groundPoint);
+	sVec3 p = m_unk0x268;
+	p.FUN_004a4e00(*bodyMatrix);
+
+	float compression = (p.m_y + carPos.m_y - groundPoint.m_y) * axis.m_y
+		+ (p.m_z + carPos.m_z - groundPoint.m_z) * axis.m_z
+		+ axis.m_x * (p.m_x + carPos.m_x - groundPoint.m_x);
+	if (compression < 0.0f) {
+		compression = 0.0f;
+	}
+	else {
+		float limit = m_unk0x228 + m_unk0x228;
+		if (compression > limit) {
+			compression = limit;
+		}
+	}
+
+	sVec3 bodyVel;
+	bodyVel.m_x = body->m_unk0xc0.m_x + (p.m_z * body->m_unk0xcc.m_y - p.m_y * body->m_unk0xcc.m_z);
+	bodyVel.m_y = (p.m_x * body->m_unk0xcc.m_z - p.m_z * body->m_unk0xcc.m_x) + body->m_unk0xc0.m_y;
+	bodyVel.m_z = (p.m_y * body->m_unk0xcc.m_x - p.m_x * body->m_unk0xcc.m_y) + body->m_unk0xc0.m_z;
+	sVec3 groundVel;
+	ground->FUN_004cdf10(&groundVel);
+
+	float f = (compression - m_unk0x228) * m_unk0x220
+		+ ((bodyVel.m_y - groundVel.m_y) * axis.m_y + (bodyVel.m_z - groundVel.m_z) * axis.m_z
+			+ (bodyVel.m_x - groundVel.m_x) * axis.m_x) * m_unk0x224;
+	if (f > 0.0f) {
+		if (f > g_unk0x531ae0) {
+			f = 25000.0f;
+		}
+		force.m_x = axis.m_x * f;
+		force.m_y = axis.m_y * f;
+		force.m_z = axis.m_z * f;
+	}
+	if (force.m_z * m_unk0x240.m_z + force.m_y * m_unk0x240.m_y + force.m_x * m_unk0x240.m_x <= 0.0f) {
+		force = sVec3Init(0, 0, 0);
+		compression = m_unk0x228;
+		f = 0.0f;
+	}
+
+	float friction = m_unk0x22c;
+	sQuat q;
+	FUN_004cd2d0(&q, 0);
+	sQuat bodyRot;
+	bodyRot.FUN_004a55f0(*bodyMatrix);
+	q.FUN_004a5500(bodyRot);
+	sMatrix33 m;
+	m.FUN_004a4d30(&q);
+
+	sVec3 rel;
+	link->FUN_004cd8c0(&rel);
+	rel.m_x = rel.m_x * -1.0f;
+	rel.m_y = rel.m_y * -1.0f;
+	rel.m_z = rel.m_z * -1.0f;
+
+	sVec3 spinAxis;
+	spinAxis.FUN_inline_Cross(m_unk0x210, m_unk0x204);
+	spinAxis.FUN_004a4e00(m);
+	float spin = m_unk0x260 * m_unk0x21c;
+	m_unk0x288 = spinAxis;
+	m_unk0x288.m_x = spin * m_unk0x288.m_x;
+	m_unk0x288.m_y = spin * m_unk0x288.m_y;
+	m_unk0x288.m_z = spin * m_unk0x288.m_z;
+
+	rel.m_x = rel.m_x + m_unk0x288.m_x;
+	rel.m_y = rel.m_y + m_unk0x288.m_y;
+	rel.m_z = rel.m_z + m_unk0x288.m_z;
+
+	float normalPart = -(rel.m_z * m_unk0x240.m_z + rel.m_y * m_unk0x240.m_y + rel.m_x * m_unk0x240.m_x);
+	rel.m_x = normalPart * m_unk0x240.m_x + rel.m_x;
+	rel.m_y = normalPart * m_unk0x240.m_y + rel.m_y;
+	rel.m_z = normalPart * m_unk0x240.m_z + rel.m_z;
+
+	m_unk0x284 = (float) sqrt(rel.FUN_00431ef0(rel));
+	sVec3 sideForce = sVec3Init(0, 0, 0);
+	float torque = 0.0f;
+	float slip = (float) sqrt(rel.FUN_00431ef0(rel));
+	if (slip > 0.0001f) {
+		float ground128 = FUN_inline_At<float>(car->m_unk0x1bc, 0x128);
+		float t = friction * f * ground128 * car->FUN_00444d70();
+		if (slip < 2.0f) {
+			t = slip * 0.5f * t;
+		}
+		t = t / slip;
+		sideForce.m_x = t * rel.m_x;
+		sideForce.m_y = rel.m_y * t;
+		sideForce.m_z = rel.m_z * t;
+		torque = -((sideForce.m_y * spinAxis.m_y + sideForce.m_z * spinAxis.m_z + sideForce.m_x * spinAxis.m_x)
+			* m_unk0x21c);
+	}
+
+	own->m_local.m_y = own->m_local.m_y * m_unk0x234;
+	own->FUN_004cdec0();
+
+	int front = m_unk0x238 == 0x40 || m_unk0x238 == 0x80;
+	link->m_unk0x5c.m_x = force.m_x;
+	link->m_unk0x5c.m_y = force.m_y;
+	link->m_unk0x5c.m_z = force.m_z;
+	if ((car->m_unk0x1ac & 8) != 8) {
+		link->m_unk0x5c.m_x = sideForce.m_x + link->m_unk0x5c.m_x;
+		link->m_unk0x5c.m_y = sideForce.m_y + link->m_unk0x5c.m_y;
+		link->m_unk0x5c.m_z = sideForce.m_z + link->m_unk0x5c.m_z;
+	}
+	link->FUN_004cd910(0);
+
+	sWheelSurface* carSurface = (sWheelSurface*) car->m_unk0x1d4;
+	if (carSurface->m_flags.m_bit1) {
+		unsigned char colour[4];
+		colour[0] = 0xc8;
+		colour[1] = 0xc8;
+		colour[2] = 0xc8;
+		colour[3] = 0x20;
+		m_unk0x2b0.FUN_0044c340(&groundPoint, &m_unk0x240, colour, m_unk0x284);
+	}
+	else {
+		m_unk0x2b0.FUN_0044c4b0();
+	}
+	if (carSurface->m_flags.m_bit0 && front) {
+		m_unk0x2b0.FUN_0044c4f0(&groundPoint, &m_unk0x240);
+	}
+	else {
+		m_unk0x2b0.FUN_0044c4d0();
+	}
+
+	if (front && params) {
+		unsigned int fast = 0;
+		int moving = FUN_inline_At<float>(params, 0x194) != 0.0f;
+		int go = 1;
+		if (FUN_inline_At<float>(car, 0x218) == 0.0f
+			|| (float) sqrt(((cMobileBody*) FUN_inline_At<cObject*>(params, 0x1e8))->m_unk0xc0.FUN_00431ef0(
+				((cMobileBody*) FUN_inline_At<cObject*>(params, 0x1e8))->m_unk0xc0)) * g_unk0x531a28 <= 50.0f) {
+			if (!moving) {
+				go = 0;
+			}
+		}
+		else {
+			fast = 1;
+		}
+		if (go) {
+			cObject* driver = FUN_inline_At<cObject*>(params, 0x1e8);
+			sMatrix33 mat;
+			mat.FUN_004a4d30(&driver->m_unk0x48->m_rot);
+			sVec3 dir;
+			dir.m_x = mat.m_m[0][0];
+			dir.m_y = mat.m_m[1][0];
+			dir.m_z = mat.m_m[2][0];
+			if (dir.m_y > 0.25f) {
+				((cRageFlame*) g_unk0x55449c->m_unk0x88)->FUN_004766c0(&groundPoint, &dir, (cUnk0x54*) (cMobileBody*) this, fast);
+			}
+		}
+	}
+
+	FUN_0044c750(compression, torque);
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x44bda0
+sWheelColour::sWheelColour(char p_a, char p_b, char p_c, char p_d)
+{
+	m_bytes[0] = p_a;
+	m_bytes[1] = p_b;
+	m_bytes[2] = p_c;
+	m_bytes[3] = p_d;
+}
+
+// FUNCTION: LEGORACERS2 0x44bdc0
+void cLegoWheel::FUN_004a2f10()
+{
+	cWheel::FUN_004a2f10();
+	m_unk0x2ac = 0;
+}
+
+// Places the wheel: its position / rotation relative to the car's model, with the car parameters'
+// rotation (0x13c) applied.
+// FUNCTION: LEGORACERS2 0x44bde0
+void cLegoWheel::FUN_004a3010(int p_pos, int p_rot)
+{
+	if (!m_parent) {
+		cObject::FUN_004a3010(p_pos, p_rot);
+		return;
+	}
+
+	sVec3 pos = *(sVec3*) p_pos;
+	sQuat rot = *(sQuat*) p_rot;
+	cUnk0x48* model = m_parent->m_unk0x48;
+	cLegoCar* car = (cLegoCar*) FUN_004cca50();
+	sQuat carRot = FUN_inline_At<sQuat>(car->m_unk0x1bc, 0x13c);
+	rot.FUN_004a5500(carRot);
+	pos.m_x = (FUN_inline_Vec0xd4().m_x + m_unk0x294.m_x) - m_unk0x2a0.m_x;
+	pos.m_y = (FUN_inline_Vec0xd4().m_y + m_unk0x294.m_y) - m_unk0x2a0.m_y;
+	pos.m_z = (FUN_inline_Vec0xd4().m_z + m_unk0x294.m_z) - m_unk0x2a0.m_z;
+	sMatrix33 m;
+	m.FUN_004a4d30(&model->m_rot);
+	pos.FUN_004a4e00(m);
+	pos.m_x = pos.m_x + model->m_pos.m_x;
+	pos.m_y = pos.m_y + model->m_pos.m_y;
+	pos.m_z = pos.m_z + model->m_pos.m_z;
+	cObject::FUN_004a3010((int) &pos, (int) &rot);
+}
+
+// Body slot 0x38: a contact with the ground.
+// FUNCTION: LEGORACERS2 0x44bf50
+void cLegoWheel::VTable0x38(int p_contact)
+{
+	sContact* contact = (sContact*) p_contact;
+	cUnk0x54RigidView* shapeA = (cUnk0x54RigidView*) contact->m_shapeA;
+	cUnk0x54RigidView* shapeB = (cUnk0x54RigidView*) contact->m_shapeB;
+	cLegoCar* car = (cLegoCar*) m_parent;
+
+	if ((!shapeA->VTable0x00(1) || !shapeB->VTable0x00(1)) && m_unk0x23c != g_unk0x549bb8) {
+		FUN_inline_Link()->FUN_004cdb00((const sUnk0x4cdb00Desc*) contact);
+		if (FUN_inline_At<int>(this, 0x2ac) == 0) {
+			if (contact->m_unk0x0c.m_y < 0.25f) {
+				return;
+			}
+		}
+		else {
+			sVec3 up = FUN_inline_At<sVec3>(car->m_unk0x1bc, 0x104);
+			if (up.m_y * contact->m_unk0x0c.m_y + up.m_z * contact->m_unk0x0c.m_z + up.m_x * contact->m_unk0x0c.m_x
+				< 0.7f) {
+				return;
+			}
+		}
+		m_unk0x240 = contact->m_unk0x0c;
+		m_unk0x258 = contact->m_unk0x24;
+		m_unk0x23c = g_unk0x549bb8;
+	}
+}
+
+// Body slot 0x34: every contact of a wheel is told to both bodies.
+// FUNCTION: LEGORACERS2 0x44c040
+int cLegoWheel::VTable0x34(sContact* p_contact)
+{
+	p_contact->m_unk0x48 = 0x20;
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x44c050
+int cLegoWheel::VTable0x24()
+{
+	cLegoCar* car = (cLegoCar*) m_parent;
+	if (m_unk0x23c != g_unk0x549bb8) {
+		if (!m_unk0x274) {
+			m_unk0x278++;
+			return 0;
+		}
+		m_unk0x274 = 0;
+		m_unk0x278 = 0;
+		car->m_unk0x1b4 &= ~m_unk0x238;
+		return 0;
+	}
+
+	if (m_unk0x274) {
+		m_unk0x278++;
+	}
+	else {
+		m_unk0x274 = 1;
+		m_unk0x278 = 0;
+		car->m_unk0x1b4 |= m_unk0x238;
+	}
+	FUN_inline_Link()->m_ends[0].FUN_004cdec0();
+	FUN_inline_Link()->m_ends[1].FUN_004cdec0();
+	return 0;
+}
+
+// Event notification: forwards the pickup / hit events to the car's parameter object.
+// FUNCTION: LEGORACERS2 0x44c100
+void cLegoWheel::VTable0x3c(const sName24* p_name, void* p_data)
+{
+	cLegoCar* car = (cLegoCar*) m_parent;
+	if (!car) {
+		return;
+	}
+	int p_value = (int) p_data;
+	sName24* name = (sName24*) p_name;
+	if (name->FUN_inline_Equals(&g_hitAPickup)) {
+		car->m_unk0x1bc->VTable0x3c(&g_hitAPickup, p_value);
+		return;
+	}
+	if (name->FUN_inline_Equals(&g_hitARacer)) {
+		car->m_unk0x1bc->VTable0x3c(&g_hitARacer, p_value);
+		return;
+	}
+	if (name->FUN_inline_Equals(&g_hitAGoldenBrick)) {
+		car->m_unk0x1bc->VTable0x3c(&g_hitAGoldenBrick, p_value);
+		return;
+	}
+	if (name->FUN_inline_Equals(&g_hitABonusVortex)) {
+		car->m_unk0x1bc->VTable0x3c(&g_hitABonusVortex, p_value);
+		return;
+	}
+	if (name->FUN_inline_Equals(&g_hitABonusPickup)) {
+		car->m_unk0x1bc->VTable0x3c(&g_hitABonusPickup, p_value);
+	}
+	if (name->FUN_inline_Equals(&g_hitBySlizer)) {
+		car->m_unk0x1bc->VTable0x3c(&g_hitBySlizer, p_value);
+	}
+	if (name->FUN_inline_Equals(&g_hitByBloodhound)) {
+		car->m_unk0x1bc->VTable0x3c(&g_hitByBloodhound, p_value);
+	}
+	if (name->FUN_inline_Equals(&g_hitAnIceSpike)) {
+		car->m_unk0x1bc->VTable0x3c(&g_hitAnIceSpike, p_value);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x44c2d0
+sWheelEffect::sWheelEffect(float p_a, float p_b, float p_c, float p_d)
+{
+	m_unk0x0c = p_a;
+	m_unk0x08 = p_b;
+	m_unk0x00 = -1;
+	m_unk0x04 = -1;
+	m_unk0x10 = p_c;
+	m_unk0x14 = p_d;
+}
+
+// FUNCTION: LEGORACERS2 0x44c300
+float sWheelEffect::FUN_0044c300(float p_speed)
+{
+	float t = (p_speed - m_unk0x10) / (m_unk0x14 - m_unk0x10);
+	if (t < 0.0f) {
+		t = g_unk0x531ae4;
+	}
+	if (t > m_unk0x14) {
+		t = m_unk0x14;
+	}
+	return t;
+}
+
+// The skid mark: appends to the trail with the colour faded by the slip.
+// FUNCTION: LEGORACERS2 0x44c340
+void sWheelEffect::FUN_0044c340(sVec3* p_pos, sVec3* p_dir, unsigned char* p_colour, float p_speed)
+{
+	float fade = FUN_0044c300(p_speed);
+	if (fade <= 0.0f) {
+		FUN_0044c4b0();
+		return;
+	}
+
+	float scaled = fade * 255.0f;
+	unsigned int alpha = FUN_inline_FloatToInt(scaled);
+	if (alpha & 0x80000000) {
+		alpha = 0;
+	}
+	else if (alpha > 0xff) {
+		alpha = 0xff;
+	}
+
+	sVec3 pos;
+	pos.m_x = p_dir->m_x * 0.1f + p_pos->m_x;
+	pos.m_y = p_dir->m_y * 0.1f + p_pos->m_y;
+	pos.m_z = p_dir->m_z * 0.1f + p_pos->m_z;
+	unsigned int colour;
+	unsigned char* cb = (unsigned char*) &colour;
+	cb[0] = (unsigned char) ((p_colour[0] * alpha) >> 8);
+	cb[1] = (unsigned char) ((p_colour[1] * alpha) >> 8);
+	cb[2] = (unsigned char) ((p_colour[2] * alpha) >> 8);
+	cb[3] = (unsigned char) ((p_colour[3] * alpha) >> 8);
+
+	cSkidmark* trails = (cSkidmark*) g_unk0x55449c->m_unk0x6c;
+	if (m_unk0x00 == -1) {
+		m_unk0x00 = trails->FUN_0047a780(*(int*) &m_unk0x0c, (int) &pos, (int) p_dir, (int) &colour);
+		return;
+	}
+	trails->FUN_0047a820(m_unk0x00, &pos, p_dir, &colour);
+}
+
+// FUNCTION: LEGORACERS2 0x44c4b0
+void sWheelEffect::FUN_0044c4b0()
+{
+	if (m_unk0x00 != -1) {
+		((cSkidmark*) g_unk0x55449c->m_unk0x6c)->FUN_0047a8a0(&m_unk0x00);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x44c4d0
+void sWheelEffect::FUN_0044c4d0()
+{
+	if (m_unk0x04 != -1) {
+		((cSkidmark*) g_unk0x55449c->m_unk0x74)->FUN_0047a8a0(&m_unk0x04);
+	}
+}
+
+// The dust trail: a random flicker of the colour and of the lifetime.
+// FUNCTION: LEGORACERS2 0x44c4f0
+void sWheelEffect::FUN_0044c4f0(sVec3* p_pos, sVec3* p_dir)
+{
+	unsigned char colour[4];
+	colour[0] = 0x14;
+	colour[1] = 0x14;
+	colour[2] = 0x32;
+	colour[3] = 0xff;
+
+	float scaled = FUN_004b99b0()->m_float1.FUN_inline_Next01() * 255.0f;
+	unsigned int alpha = FUN_inline_FloatToInt(scaled);
+	if (alpha & 0x80000000) {
+		alpha = 0;
+	}
+	else if (alpha > 0xff) {
+		alpha = 0xff;
+	}
+	colour[2] = colour[2] + (unsigned char) ((alpha * 150) >> 8);
+	colour[1] = colour[1] + (unsigned char) ((alpha * 100) >> 8);
+	colour[0] = colour[0] + (unsigned char) ((alpha * 100) >> 8);
+	colour[3] = colour[3] + (unsigned char) ((alpha * 255) >> 8);
+
+	float life = m_unk0x08 - (FUN_004b99b0()->m_float1.FUN_inline_Next01() - 0.5f) * m_unk0x08 * 0.4f;
+	cSkidmark* trails = (cSkidmark*) g_unk0x55449c->m_unk0x74;
+	if (m_unk0x04 == -1) {
+		m_unk0x04 = trails->FUN_0047a780(*(int*) &life, (int) p_pos, (int) p_dir, (int) colour);
+		return;
+	}
+	trails->FUN_0047a820(m_unk0x04, p_pos, p_dir, (unsigned int*) colour);
+}
+
+// Body slot 0x10: a contact of a front wheel makes a spray of sparks with the surface's colour.
+// FUNCTION: LEGORACERS2 0x44c630
+void cLegoWheel::VTable0x10(int p_contact_arg)
+{
+	if (m_unk0x238 == 0x40 || m_unk0x238 == 0x80) {
+		sWheelContact* contact = (sWheelContact*) p_contact_arg;
+		sVec3 p = contact->m_pos;
+		sVec3* pos = contact->m_a->GetPos();
+		p.m_x = p.m_x + pos->m_x;
+		p.m_y = p.m_y + pos->m_y;
+		p.m_z = p.m_z + pos->m_z;
+		if ((cUnk0x54*) contact->m_b == cObject::m_unk0x54) {
+			float depth = contact->m_depth;
+			p.m_x = depth * contact->m_normal.m_x + p.m_x;
+			p.m_y = depth * contact->m_normal.m_y + p.m_y;
+			p.m_z = depth * contact->m_normal.m_z + p.m_z;
+		}
+
+		cLegoCar* car = (cLegoCar*) m_parent;
+		sWheelSurface* surface = (sWheelSurface*) ((char*) car->m_unk0x1bc + 0xe4);
+		if (surface->m_unk0x08 >= 0.1f) {
+			sVec3 vel;
+			if (car) {
+				vel = ((cMobileBody*) car)->m_unk0xc0;
+			}
+			else {
+				vel = m_unk0xc0;
+			}
+			sWheelSparkColour colour(surface->m_colour, surface->m_unk0x08);
+			float strength = ((cUnk0x4403a0*) &vel)->FUN_004403a0();
+			((cWheelSparkView*) g_unk0x5430f8)->FUN_004403f0(&p, strength, colour);
+		}
+	}
+}
+
+// The same as cWheel::FUN_004cd3e0 (rolling angle, suspension offset and the rotation of the wheel).
+// FUNCTION: LEGORACERS2 0x44c750
+void cLegoWheel::FUN_0044c750(float p_compression, float p_torque)
+{
+	cCar* car = FUN_004cca50();
+	float base;
+	if (car) {
+		base = car->FUN_004c8020(m_unk0x1fc);
+	}
+	else {
+		base = 0.0f;
+	}
+
+	unsigned int absBits = *(unsigned int*) &m_unk0x260 & 0x7fffffff;
+	float target = base + *(float*) &absBits + 100.0f;
+	if (m_unk0x260 < 0.0f) {
+		target = -target;
+	}
+	float error = p_torque - target;
+
+	float drive = 0.0f;
+	if (car) {
+		drive = -car->FUN_004c7fd0(m_unk0x200, m_unk0x260);
+	}
+
+	if (m_unk0x274 == 1) {
+		m_unk0x260 = g_unk0x5790d4 * m_unk0x230 * drive + m_unk0x260;
+	}
+	float next = g_unk0x5790d4 * m_unk0x230 * error + m_unk0x260;
+	if (m_unk0x260 < 0.001f) {
+		if (m_unk0x260 <= g_unk0x531ae8 && next > g_unk0x531ae8) {
+			next = 0.001f;
+		}
+	}
+	else if (next < 0.001f) {
+		next = g_unk0x531ae8;
+	}
+	m_unk0x260 = next;
+
+	m_unk0x25c = next * g_unk0x5790d4 + m_unk0x25c;
+	if (m_unk0x25c > g_pi + g_pi) {
+		m_unk0x25c = m_unk0x25c - (g_pi + g_pi);
+	}
+	if (m_unk0x25c < 0.0f) {
+		m_unk0x25c = g_pi + g_pi + m_unk0x25c;
+	}
+
+	float angle = m_unk0x25c;
+	if (m_unk0x238 & 0x50) {
+		angle = (g_pi + g_pi) - m_unk0x25c;
+	}
+
+	m_unk0x264 = (p_compression - m_unk0x264) * 0.125f + m_unk0x264;
+	float offset = -(m_unk0x264 - m_unk0x21c);
+	m_unk0x7c.m_x = m_unk0x204.m_x * offset + m_unk0x268.m_x;
+	m_unk0x7c.m_y = m_unk0x204.m_y * offset + m_unk0x268.m_y;
+	m_unk0x7c.m_z = offset * m_unk0x204.m_z + m_unk0x268.m_z;
+
+	sQuat spinQuat;
+	spinQuat.m_x = (float) sin(angle * 0.5f);
+	spinQuat.m_y = 0.0f;
+	spinQuat.m_z = 0.0f;
+	spinQuat.m_w = (float) cos(angle * 0.5f);
+
+	sQuat q;
+	FUN_004cd2d0(&q, 1);
+	q.FUN_004a5500(spinQuat);
+	m_unk0x88 = q;
+}
