@@ -1,0 +1,384 @@
+#include "maths.h"
+#include "terrain2.h"
+
+#include "hullmodel.h"
+
+#include <math.h>
+
+// Compilation unit 0x4c3f20 - 0x4c4e90 (cTerrain2 collision queries): 0x4c3f20 (jmp thunk) /
+// 0x4c3f30: compiler-generated initialiser of this unit's g_twoPi (from maths.h), not annotated.
+// 0x4c4140, 0x4c41a0, 0x4c4200 and 0x4c4cb0 are also in this unit; they are still
+// sUnk0x4faef0Owner stubs in stubs.cpp (that placeholder is really cTerrain2).
+
+// Per-vertex "hole" flags of the patch built by FUN_004c46e0, one per vertex (91 = 10 * 9 + 1).
+// GLOBAL: LEGORACERS2 0x67a51c
+int g_unk0x67a51c[0x5b];
+
+// Edge flags with nothing set, passed to sTerrainMip::FUN_004cb340.
+// GLOBAL: LEGORACERS2 0x67a688
+sTerrainEdgeFlags g_unk0x67a688;
+
+// GLOBAL: LEGORACERS2 0x67a68c
+sTerrainEdgeFlags g_unk0x67a68c;
+
+// Converts with the FPU's current rounding mode (hand-written fistp).
+inline int FUN_inline_TerrainFloatToInt(float p_f)
+{
+	int i;
+	__asm fld p_f
+	__asm fistp i
+	return i;
+}
+
+// FUNCTION: LEGORACERS2 0x4c3f40
+unsigned char cTerrain2::FUN_004c3f40(int p_x, int p_z, float* p_out)
+{
+	if (p_x < 0) {
+		return 0;
+	}
+
+	if (p_z < 0) {
+		return 0;
+	}
+
+	if (m_width - 1 <= p_x) {
+		return 0;
+	}
+
+	if (m_height - 1 <= p_z) {
+		return 0;
+	}
+
+	sTerrainTile* tile = FUN_004cb680(p_x, p_z);
+
+	if (m_tileW <= (p_x - tile->m_originX) + 1 || m_tileH <= (p_z - tile->m_originY) + 1) {
+		tile = 0;
+	}
+
+	float x0 = ((float) p_x - m_unk0x164) * m_scaleX;
+	float x1 = x0 + m_scaleX;
+	float z0 = ((float) p_z - m_unk0x168) * m_scaleZ;
+	float z1 = z0 + m_scaleZ;
+	sTerrainPoint* p00;
+	sTerrainPoint* p01;
+	sTerrainPoint* p10;
+	sTerrainPoint* p11;
+
+	if (tile == 0) {
+		p00 = FUN_004cb630(p_x, p_z);
+		p01 = FUN_004cb630(p_x, p_z + 1);
+		p10 = FUN_004cb630(p_x + 1, p_z);
+		p11 = FUN_004cb630(p_x + 1, p_z + 1);
+	} else {
+		sTerrainMip* mip = &tile->m_mip[0];
+		p_x = p_x - tile->m_originX;
+		p_z = p_z - tile->m_originY;
+		mip->FUN_004cb340(&g_unk0x67a688);
+		int i0 = mip->m_width * p_z + p_x;
+		int i1 = (p_z + 1) * mip->m_width + p_x;
+		p00 = mip->m_data + i0;
+		p10 = mip->m_data + i0 + 1;
+		p01 = mip->m_data + i1;
+		p11 = mip->m_data + i1 + 1;
+	}
+
+	p_out[2] = z0;
+	p_out[0] = x0;
+	p_out[1] = (float) p00->m_height * m_scaleY;
+	p_out[3] = x0;
+	p_out[5] = z1;
+	p_out[4] = (float) p01->m_height * m_scaleY;
+	p_out[6] = x1;
+	p_out[8] = z0;
+	p_out[7] = (float) p10->m_height * m_scaleY;
+	p_out[9] = x1;
+	p_out[11] = z1;
+	p_out[10] = (float) p11->m_height * m_scaleY;
+	return ~p11->m_flags & 1;
+}
+
+// Builds the vertices of the patch x0..x1, z0..z1 into the hull's mesh and the hole flags into
+// g_unk0x67a51c. Fails if the patch lies entirely below p_minY or has fewer than three open vertices.
+// FUNCTION: LEGORACERS2 0x4c46e0
+int cTerrain2::FUN_004c46e0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY)
+{
+	sTerrainTile* tile = 0;
+	sTerrainTile* prevTile = 0;
+	sTerrainMip* mip = 0;
+	sTerrainMip* prevMip = 0;
+	sTerrainTile* cur = 0;
+	sTerrainMip* curMip = 0;
+	int* flag = g_unk0x67a51c;
+	float maxY = -2147483648.0f;
+	int open = 0;
+	sHullVertex* vert;
+	int x;
+	int z;
+
+	p_hull->m_mesh.m_numVerts = (p_x1 - p_x0 + 1) * (p_z1 - p_z0 + 1);
+	vert = p_hull->m_mesh.m_verts;
+	float scaleX = m_scaleX;
+	float scaleY = m_scaleY;
+	float scaleZ = m_scaleZ;
+
+	for (x = p_x0; x <= p_x1; x++) {
+		for (z = p_z0; z <= p_z1; z++) {
+			int ok = 0;
+
+			if (cur != 0) {
+				if (x >= cur->m_originX && x < cur->m_originX + m_tileW && z >= cur->m_originY
+					&& z < cur->m_originY + m_tileH) {
+					tile = cur;
+					mip = curMip;
+					ok = 1;
+				} else if (
+					prevTile != 0 && x >= prevTile->m_originX && x < prevTile->m_originX + m_tileW
+					&& z >= prevTile->m_originY && z < prevTile->m_originY + m_tileH) {
+					tile = prevTile;
+					mip = prevMip;
+					prevTile = cur;
+					prevMip = curMip;
+					ok = 1;
+				} else {
+					prevTile = cur;
+					prevMip = curMip;
+				}
+			}
+
+			if (!ok) {
+				tile = FUN_004cb680(x, z);
+				mip = &tile->m_mip[0];
+				mip->FUN_004cb340(&g_unk0x67a68c);
+			}
+
+			sTerrainPoint* pt = mip->m_data + ((z - tile->m_originY) * mip->m_width - tile->m_originX + x);
+			*flag = pt->m_flags & 1;
+
+			if (*flag == 0) {
+				open++;
+			}
+
+			vert->m_unk0x00.m_x = ((float) x - m_unk0x164) * scaleX;
+			vert->m_unk0x00.m_y = (float) pt->m_height * scaleY;
+			vert->m_unk0x00.m_z = ((float) z - m_unk0x168) * scaleZ;
+			vert->m_unk0x0c.m_x = (float) pt->m_unk0x02 * 0.007874016f;
+			vert->m_unk0x0c.m_y = (float) pt->m_unk0x03 * 0.007874016f;
+			vert->m_unk0x0c.m_z = (float) pt->m_unk0x04 * 0.007874016f;
+
+			if (maxY < vert->m_unk0x00.m_y) {
+				maxY = vert->m_unk0x00.m_y;
+			}
+
+			vert++;
+			flag++;
+			cur = tile;
+			curMip = mip;
+		}
+	}
+
+	if (maxY < p_minY) {
+		return 0;
+	}
+
+	return open > 2;
+}
+
+// Builds the two triangles of every cell of the (p_nx x p_nz) patch FUN_004c46e0 left in the
+// hull's mesh, skipping the cells whose far corner is a hole.
+// FUNCTION: LEGORACERS2 0x4c4970
+void cTerrain2::FUN_004c4970(cUnk0x4faef0* p_hull, int p_nx, int p_nz, float p_unused)
+{
+	int* flag = &g_unk0x67a51c[p_nz + 2];
+	sHullTriangle* tri = p_hull->m_mesh.m_tris;
+	sHullVertex* v00 = p_hull->m_mesh.m_verts;
+	p_hull->m_mesh.m_numTris = p_nx * p_nz * 2;
+	sHullVertex* v11 = v00 + (p_nz + 2);
+	sHullVertex* v10 = v11 - 1;
+	sHullVertex* v01 = v00;
+	int i;
+	int j;
+
+	for (i = p_nx; i > 0; i--) {
+		v01++;
+
+		for (j = p_nz; j > 0; j--) {
+			if (*flag == 0) {
+				float x0 = v00->m_unk0x00.m_x;
+				float y0 = v00->m_unk0x00.m_y;
+				float z0 = v00->m_unk0x00.m_z;
+				float ex = v11->m_unk0x00.m_x - x0;
+				float ey = v11->m_unk0x00.m_y - y0;
+				float ez = v11->m_unk0x00.m_z - z0;
+				float nx = ez * (v01->m_unk0x00.m_y - y0) - ey * (v01->m_unk0x00.m_z - z0);
+				float ny = ex * (v01->m_unk0x00.m_z - z0) - ez * (v01->m_unk0x00.m_x - x0);
+				float nz = ey * (v01->m_unk0x00.m_x - x0) - ex * (v01->m_unk0x00.m_y - y0);
+				float inv;
+
+				tri->m_verts[0] = v00;
+				tri->m_verts[1] = v01;
+				tri->m_verts[2] = v11;
+				inv = 1.0f / (float) sqrt(nx * nx + ny * ny + nz * nz);
+				tri->m_normal.m_y = inv * ny;
+				tri->m_normal.m_z = inv * nz;
+				tri->m_d = inv * nx * x0 + inv * ny * y0 + inv * nz * z0;
+				tri->m_normal.m_x = inv * nx;
+				tri++;
+
+				tri->m_verts[0] = v00;
+				tri->m_verts[1] = v11;
+				tri->m_verts[2] = v10;
+				nx = ey * (v10->m_unk0x00.m_z - z0) - ez * (v10->m_unk0x00.m_y - y0);
+				ny = ez * (v10->m_unk0x00.m_x - x0) - ex * (v10->m_unk0x00.m_z - z0);
+				nz = ex * (v10->m_unk0x00.m_y - y0) - ey * (v10->m_unk0x00.m_x - x0);
+				inv = 1.0f / (float) sqrt(nx * nx + ny * ny + nz * nz);
+				tri->m_normal.m_y = inv * ny;
+				tri->m_normal.m_z = inv * nz;
+				tri->m_d = inv * nx * x0 + inv * ny * y0 + inv * nz * z0;
+				tri->m_normal.m_x = inv * nx;
+				tri++;
+			} else {
+				p_hull->m_mesh.m_numTris -= 2;
+			}
+
+			v00++;
+			v01++;
+			v11++;
+			v10++;
+			flag++;
+		}
+
+		v00++;
+		v11++;
+		v10++;
+		flag++;
+	}
+}
+
+// Builds the triangles of the cells x0..x1, z0..z1 (at most 9 x 8 of them) into the hull's mesh.
+// FUNCTION: LEGORACERS2 0x4c4bf0
+void cTerrain2::FUN_004c4bf0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY)
+{
+	p_hull->m_mesh.m_numTris = 0;
+	p_hull->m_mesh.m_numVerts = 0;
+	int nz = p_z1 - p_z0;
+	int nx = p_x1 - p_x0;
+
+	if (nz * nx > 0x48) {
+		if (nx > 9) {
+			nx = 9;
+			p_x0 = (p_x1 + -9 + p_x0) / 2;
+			p_x1 = p_x0 + 9;
+		}
+
+		if (nz > 8) {
+			nz = 8;
+			p_z0 = (p_z0 + -8 + p_z1) / 2;
+			p_z1 = p_z0 + 8;
+		}
+	}
+
+	if (!FUN_004c46e0(p_hull, p_x0, p_z0, p_x1, p_z1, p_minY)) {
+		p_hull->m_mesh.m_numVerts = 0;
+		p_hull->m_mesh.m_numTris = 0;
+		return;
+	}
+
+	FUN_004c4970(p_hull, nx, nz, p_minY);
+}
+
+// The grid range (in cells, clamped to the terrain) covered by a circle around a point; false if it
+// does not touch the terrain.
+// FUNCTION: LEGORACERS2 0x4c4d30
+int cTerrain2::FUN_004c4d30(const sVec3* p_pos, float p_radius, int* p_xMin, int* p_zMin, int* p_xMax, int* p_zMax)
+{
+	sVec3 pos = *p_pos;
+	float cx = pos.m_x * m_unk0x144 + m_unk0x164;
+	float cz = pos.m_z * m_unk0x14c + m_unk0x168;
+	float rx = p_radius * m_unk0x144;
+	float rz = p_radius * m_unk0x14c;
+	int outside;
+
+	*p_xMin = FUN_inline_TerrainFloatToInt((cx - rx) - 0.5f);
+	*p_xMax = FUN_inline_TerrainFloatToInt((rx + cx) + 0.5f);
+	*p_zMin = FUN_inline_TerrainFloatToInt((cz - rz) - 0.5f);
+	*p_zMax = FUN_inline_TerrainFloatToInt((rz + cz) + 0.5f);
+
+	if (*p_xMax < 1 || *p_zMax < 1) {
+		outside = 1;
+	} else {
+		outside = 0;
+	}
+
+	if (*p_xMin < 0) {
+		*p_xMin = 0;
+	}
+
+	if (*p_zMin < 0) {
+		*p_zMin = 0;
+	}
+
+	if (*p_xMax >= m_width) {
+		*p_xMax = m_width - 1;
+	}
+
+	if (*p_zMax >= m_height) {
+		*p_zMax = m_height - 1;
+	}
+
+	if (*p_xMin < m_width - 1 && *p_zMin < m_height - 1) {
+		return !outside;
+	}
+
+	return 0;
+}
+
+// The terrain's lowest corner (the placeholder owner class is really cTerrain2).
+// FUNCTION: LEGORACERS2 0x4c4140
+sVec3* sUnk0x4faef0Owner::FUN_004c4140(sVec3* p_out)
+{
+	cTerrain2* terrain = (cTerrain2*) this;
+	float z = (float) -((terrain->m_height + 1) / 2) * terrain->m_scaleZ;
+	float y = (float) terrain->m_unk0x16c * terrain->m_scaleY;
+	float x = (float) -((terrain->m_width + 1) / 2) * terrain->m_scaleX;
+	p_out->m_x = x;
+	p_out->m_y = y;
+	p_out->m_z = z;
+	return p_out;
+}
+
+// The terrain's highest corner.
+// FUNCTION: LEGORACERS2 0x4c41a0
+sVec3* sUnk0x4faef0Owner::FUN_004c41a0(sVec3* p_out)
+{
+	cTerrain2* terrain = (cTerrain2*) this;
+	float z = (float) ((terrain->m_height + 1) / 2) * terrain->m_scaleZ;
+	float y = (float) terrain->m_unk0x170 * terrain->m_scaleY;
+	float x = (float) ((terrain->m_width + 1) / 2) * terrain->m_scaleX;
+	p_out->m_x = x;
+	p_out->m_y = y;
+	p_out->m_z = z;
+	return p_out;
+}
+
+// Builds the terrain triangles under a sphere (centre p_a, radius in p_b's bits) into the hull.
+// FUNCTION: LEGORACERS2 0x4c4cb0
+void sUnk0x4faef0Owner::FUN_004c4cb0(cUnk0x4faef0* p_hull, void* p_a, int p_b)
+{
+	cTerrain2* terrain = (cTerrain2*) this;
+	const sVec3* pos = (const sVec3*) p_a;
+	float radius = *(float*) &p_b;
+	int xMin;
+	int zMin;
+	int xMax;
+	int zMax;
+
+	terrain->FUN_004c4d30(pos, radius, &xMin, &zMin, &xMax, &zMax);
+
+	if (xMax > xMin && zMax > zMin) {
+		terrain->FUN_004c4bf0(p_hull, xMin, zMin, xMax, zMax, pos->m_y - radius);
+		return;
+	}
+
+	p_hull->m_mesh.m_numTris = 0;
+	p_hull->m_mesh.m_numVerts = 0;
+}
