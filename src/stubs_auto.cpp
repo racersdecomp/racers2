@@ -28,16 +28,13 @@
 #include "icecrystal.h"
 #include "inputtail.h"
 #include "joystick.h"
-#include "localisation.h"
 #include "maths.h"
 #include "mobilebody.h"
 #include "objectlist.h"
-#include "overlay.h"
 #include "pickup.h"
 #include "skeleton.h"
 #include "skidmark.h"
 #include "slizerdisk.h"
-#include "specialglyphs.h"
 #include "stubs.h"
 #include "uniquebricks.h"
 #include "voiceplayer.h"
@@ -97,18 +94,6 @@ cInputManager g_unk0x653080;
 // autostub: ?g_unk0x653114@@3JA
 // GLOBAL: LEGORACERS2 0x653114
 HRESULT g_unk0x653114;
-
-// autostub: ?g_unk0x679b6c@@3HA
-// GLOBAL: LEGORACERS2 0x679b6c
-int g_unk0x679b6c;
-
-// autostub: ?g_unk0x679b70@@3PAVcLocalisation@@A
-// GLOBAL: LEGORACERS2 0x679b70
-cLocalisation* g_unk0x679b70;
-
-// autostub: ?g_unk0x679b74@@3PAVcUnk0x679b74@@A
-// GLOBAL: LEGORACERS2 0x679b74
-cUnk0x679b74* g_unk0x679b74;
 
 // autostub: ?g_unk0x679e30@@3PAVcContactBuffer@@A
 // GLOBAL: LEGORACERS2 0x679e30

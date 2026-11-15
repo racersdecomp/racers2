@@ -343,6 +343,18 @@ sRtCrash* Record(EXCEPTION_POINTERS* p_ep)
 		sl += wsprintfA(sbuf + sl, " %08x", c->stack[k]);
 	sbuf[sl] = 0;
 	Log("EXCSTK%s", sbuf);
+	// ebp chain (frames of functions that keep a frame pointer): return addresses, verified readable
+	sl = 0;
+	DWORD bp = cx->Ebp;
+	for (int f = 0; f < 24 && bp >= cx->Esp && bp < StackBase() - 8 && !(bp & 3); f++) {
+		DWORD* fr = (DWORD*) bp;
+		sl += wsprintfA(sbuf + sl, " %08x", fr[1]);
+		if (fr[0] <= bp)
+			break;
+		bp = fr[0];
+	}
+	sbuf[sl] = 0;
+	Log("EXCEBP%s", sbuf);
 	return c;
 }
 
