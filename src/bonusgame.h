@@ -10,6 +10,7 @@
 #include "overlay.h"
 #include "objectlist.h"
 #include "soundmanager.h"
+#include "unk554490.h"
 #include "window.h" // FUN_004b4a60 / FUN_004b4a80 (command-line switches)
 
 class cBonusPerson; // bonussupport.h
@@ -20,19 +21,7 @@ class cBonusPerson; // bonussupport.h
 // derived games (0x495480 ..., 0x4985e0 ...) live in other units. The unit starts with the
 // maths.h 2 pi initialiser (0x4964d0 / 0x4964e0).
 
-// Object behind g_unk0x554490 (HUD / game state?).
-class cUnk0x554490 {
-public:
-	void FUN_0045ffb0(int p_a, int p_b, float p_c, int p_d);
-	void FUN_0045feb0(int p_a, const sName24& p_name, float p_time, int p_b);
-	void FUN_00460050(int p_a);
-	void FUN_0045fad0(float p_a); // (cutscene.cpp)
-	void FUN_00460070();          // (cutscene.cpp)
-	void FUN_0045faf0(int p_a, int p_b, float p_c, int p_d);
-
-	char m_unk0x00[0x6c]; // 0x00
-	int m_unk0x6c;        // 0x6c (event.cpp)
-};
+// g_unk0x554490: cUnk0x554490 (unk554490.h).
 
 // The kart / player object the bonus games drive: cBonusKart (bonussupport.h).
 typedef cBonusKart cUnk0xe0;

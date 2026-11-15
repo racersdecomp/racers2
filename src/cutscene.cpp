@@ -1,6 +1,12 @@
 #include "cutscene.h"
 
+#include "unk447190.h"
+
 #include <string.h>
+
+// The target is the AI object (cUnk0x53180c, unk447190.h).
+inline void cCutsceneTarget::FUN_00447990() { ((cUnk0x53180c*) this)->FUN_00447990(); }
+inline void cCutsceneTarget::FUN_00447a00() { ((cUnk0x53180c*) this)->FUN_00447a00(); }
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x47ee30/0x47ee40, 0x572f24), a "noname"
 // sName24 global (0x47ee50/0x47ee60), four float globals computed at start-up (0x47ee70 -

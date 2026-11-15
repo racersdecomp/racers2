@@ -10,6 +10,15 @@ public:
 	int FUN_0044dcf0(const char* p_name, int* p_result);
 	int FUN_0044dec0(const char* p_name);
 	void FUN_0044e190(int p_a, int p_b, int p_c);
+
+	char m_unk0x00[0x458]; // 0x00
+	int m_unk0x458;        // 0x458 (unk463b60.cpp: the character builder reads 0x458 - 0x470)
+	int m_unk0x45c;        // 0x45c
+	int m_unk0x460;        // 0x460
+	int m_unk0x464;        // 0x464
+	int m_unk0x468;        // 0x468
+	int m_unk0x46c;        // 0x46c
+	int m_unk0x470;        // 0x470
 };
 
 extern cUnk0x554494* g_unk0x554494;

@@ -1,6 +1,10 @@
 #include "camerarig.h"
 
 #include "maths.h"
+#include "unk447190.h"
+
+// The player is the AI object (cUnk0x53180c, unk447190.h).
+inline void cCamPlayer::FUN_00447a00() { ((cUnk0x53180c*) this)->FUN_00447a00(); }
 #include "random.h"
 
 // Unit 0x47bf90 - 0x47ca60. 0x47bf90 / 0x47bfa0 is the 2 pi initialiser pair; 0x47bfb0 / 0x47bfc0,

@@ -5,6 +5,7 @@
 #include "memmanager.h"
 #include "overlay.h" // sObjectDescHead
 #include "objflags.h"
+#include "unk554470.h"
 #include "event.h"
 #include "animmaster.h"
 #include "foyerhotspot.h"
@@ -68,26 +69,7 @@ struct sCutsceneSlot {
 	cUnk0x47fe40Sound* m_sound;   // 0xa4
 };
 
-// The state object at 0x554470 (not decompiled).
-class cUnk0x554470 {
-public:
-	int FUN_inline_GetState() { return m_unk0x58; }
-	int FUN_00427e90();
-	int FUN_00427ea0();
-	void FUN_00427d90(int p_a);
-	void FUN_00428650(); // (bonusgame.cpp)
-	void FUN_00427e40(float* p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
-
-	char m_unk0x00[0x58];
-	int m_unk0x58;  // 0x58
-	char m_unk0x5c[0x1c];
-	class cUnk0x42b330* m_unk0x78; // 0x78
-};
-
-class cUnk0x42b330 {
-public:
-	unsigned int FUN_0042b330();
-};
+// The state object at 0x554470: cUnk0x554470 (unk554470.h).
 
 // Something with a position (0x58) and a rotation (0x64).
 struct sCutscenePlaced {
@@ -202,8 +184,8 @@ public:
 
 	// The AI object's methods (cAIObject 0x4483b0 - 0x44b0d0, cBonusAIObject 0x447190; not merged yet).
 	void FUN_004496a0(int p_a) { ((cUnk0xe0*) this)->FUN_004496a0(p_a); }
-	void FUN_00447990();
-	void FUN_00447a00() { ((cCamPlayer*) this)->FUN_00447a00(); }
+	void FUN_00447990(); // cBonusAIObject's (unk447190.h; inline in cutscene.cpp)
+	void FUN_00447a00(); // likewise
 	void FUN_0044a4c0();
 	void FUN_0044a4e0();
 	void FUN_0044a550(int p_a) { ((cUnk0xe0*) this)->FUN_0044a550(p_a); }
