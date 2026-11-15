@@ -233,8 +233,12 @@ DWORD MakeCopyTrampoline(int p_slot, DWORD p_ours, DWORD p_len)
 	t[0] = 0xff;
 	t[1] = 0x05;
 	*(DWORD*) (t + 2) = hits;
+	DWORD fix = p_len >> 8; // (offset of a rel32 call/jmp field in the prologue) + 1, 0 = none (hook_gen)
+	p_len &= 0xff;
 	for (DWORD i = 0; i < p_len; i++)
 		t[6 + i] = ((BYTE*) p_ours)[i];
+	if (fix) // the copy runs at t + 6: keep the call/jmp target
+		*(DWORD*) (t + 6 + fix - 1) += p_ours - (DWORD) (t + 6);
 	PutJmp(t + 6 + p_len, (DWORD) (t + 6 + p_len), p_ours + p_len);
 	return (DWORD) t;
 }
@@ -516,10 +520,31 @@ void ParseKeys()
 	Log("KEYS  %d scripted key presses", g_nKeys);
 }
 
+// Key clock. LR2HOOK_KEYCLOCK=active: key times count "active" time = the sum over presented frames of
+// min(frame time, 50 ms), so loading screens (few, long frames) and a slow machine (8 parallel instances)
+// stretch the script instead of making keys land on the wrong screen. Default: game time since the DLL loaded.
+bool g_activeClock = false;
+DWORD g_activeMs = 0, g_lastFrameMs = 0;
+
+void ActiveFrame()
+{
+	DWORD now = GetTickCount();
+	if (g_lastFrameMs) {
+		DWORD dt = now - g_lastFrameMs;
+		g_activeMs += dt < 50 ? dt : 50;
+	}
+	g_lastFrameMs = now;
+}
+
+DWORD KeyClockMs()
+{
+	return g_activeClock ? g_activeMs : GetTickCount() - g_t0;
+}
+
 // Is the key down now (by VK when p_vk, else by DIK)? Logs each press once.
 bool ScriptedDown(int p_vk, int p_dik, bool* p_first)
 {
-	DWORD now = GetTickCount() - g_t0;
+	DWORD now = KeyClockMs();
 	for (int i = 0; i < g_nKeys; i++) {
 		sKey* e = &g_keys[i];
 		if (now < e->at || now >= e->until)
@@ -735,7 +760,7 @@ void SaveBackBuffer(void* p_device, DWORD p_now)
 		Log("SHOT  %s (%lux%lu format %lu) %s", path, w, h, fmt, wr == size ? "ok" : "WRITE FAILED");
 		if (g_rt) {
 			DWORD m = InterlockedIncrement((LONG*) &g_rt->nMsg) - 1;
-			wsprintfA(g_rt->msg[m % RT_MAX_MSG], "shot at %lu ms", p_now);
+			wsprintfA(g_rt->msg[m % RT_MAX_MSG], "shot at %lu ms (active %lu)", p_now, g_activeMs);
 		}
 		VirtualFree(img, 0, MEM_RELEASE);
 	}
@@ -751,6 +776,7 @@ void ClockFrame();
 HRESULT STDMETHODCALLTYPE TapPresent(void* p_this, const RECT* p_src, const RECT* p_dst, HWND p_wnd, const void* p_dirty)
 {
 	ClockFrame();
+	ActiveFrame();
 	DWORD now = GetTickCount() - g_t0;
 	if (ShotDue(now)) {
 		g_shotLast = now;
@@ -995,7 +1021,12 @@ void InstallTaps()
 		n += PatchIat(g_base, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
 	}
 	ParseShots();
-	if (g_nShots || g_shotEvery || g_fixedStep) { // the Present tap also drives the fixed-step clock
+	char kc[16];
+	g_activeClock = g_nKeys && GetEnvironmentVariableA("LR2HOOK_KEYCLOCK", kc, sizeof(kc)) && kc[0] == 'a';
+	if (g_activeClock)
+		Log("KEYS  key times are active time (frames, at most 50 ms each)");
+	// the Present tap also drives the fixed-step and the active key clocks
+	if (g_nShots || g_shotEvery || g_fixedStep || g_activeClock) {
 		n += PatchIat(game, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8);
 		n += PatchIat(g_base, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8);
 	}
@@ -1175,7 +1206,7 @@ void Apply()
 				g_rt->hooks[slot].orig = orig;
 				g_rt->hooks[slot].hits = 0;
 				bool ok;
-				if (!noCopy && prologue >= 5 && prologue <= 16) {
+				if (!noCopy && (prologue & 0xff) >= 5 && (prologue & 0xff) <= 16) {
 					// count at our own entry (also our code's direct calls): game -> ours,
 					// ours -> trampoline (inc; copied prologue; jmp back)
 					DWORD t = MakeCopyTrampoline(slot, ours, prologue);

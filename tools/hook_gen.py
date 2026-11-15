@@ -173,9 +173,17 @@ def crt_init_targets(orig_pe, orig_bytes):
 def prologue_len(cs, code: bytes, addr: int) -> int:
     """Length of whole instructions at the start of our function that can be copied into a counting
     trampoline: >= 5 bytes, no relative branch/call among them, no ret, and no branch in the function
-    that targets the inside of that range. 0 if not possible."""
+    that targets the inside of that range. 0 if not possible.
+    One `call rel32` / `jmp rel32` (E8 / E9) may end the copied range: the value is then
+    len | (offset of the rel32 field + 1) << 8, and lr2hook rebases that field in the trampoline."""
     n = 0
+    fix = 0
     for ins in cs.disasm(code[:32], addr):
+        if (ins.mnemonic in ("call", "jmp") and ins.size == 5 and ins.bytes[0] in (0xE8, 0xE9)
+                and ins.op_str.startswith("0x")):
+            fix = n + 1 + 1  # rel32 field at n + 1, stored + 1 (0 = none)
+            n += 5
+            break
         if ins.mnemonic.startswith(("j", "call", "loop", "ret")) or ins.mnemonic in ("int3",):
             return 0
         n += ins.size
@@ -188,7 +196,7 @@ def prologue_len(cs, code: bytes, addr: int) -> int:
             t = int(ins.op_str, 16)
             if addr < t < addr + n:
                 return 0
-    return n
+    return n | (fix << 8)
 
 
 def classify(name: str) -> str:
