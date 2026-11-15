@@ -188,13 +188,14 @@ void cMiniFig::FUN_004a2f10()
 		m_unk0xd8 = -1;
 		m_unk0xdc = -1;
 		m_unk0xe0 = -1;
-		if (m_unk0x80 == 1) {
+		switch (m_unk0x80) {
+		case 1:
 			m_unk0xd8 = g_renderer->FUN_004c0b70("game data\\Aliens\\alien bodies\\textures\\default body.tga", 0, -1, 1, 1);
-		}
-		else if (m_unk0x80 == 2) {
+			break;
+		case 2:
 			m_unk0xd8 = g_renderer->FUN_004c0b70("game data\\ramas\\rama bodies\\textures\\default body.tga", 0, -1, 1, 1);
-		}
-		else {
+			break;
+		default:
 			m_unk0xd8 = g_renderer->FUN_004c0b70("game data\\characters\\bodies\\textures\\default grey torso.tga", 0, -1, 1, 1);
 			m_unk0xdc = g_renderer->FUN_004c0b70("game data\\characters\\heads\\textures\\null face.tga", 0, -1, 1, 1);
 			m_unk0xe0 = g_renderer->FUN_004c0b70("game data\\characters\\bodies\\textures\\default grey legs.tga", 0, -1, 1, 1);
