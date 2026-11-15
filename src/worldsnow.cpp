@@ -486,17 +486,13 @@ void cSnow::VTable0x10()
 void cSnow::FUN_0046e650(sVec3* p_out)
 {
 	if (m_mode == 1) {
-		p_out->m_x = 0.0f;
-		p_out->m_y = -0.1f;
-		p_out->m_z = 0.0f;
+		*p_out = sVec3C(0.0f, -0.1f, 0.0f);
 		return;
 	}
 	float z = (FUN_inline_Rand() - 1.0f - 0.5f) * 0.1f;
 	float y = (FUN_inline_Rand() - 1.0f - 0.5f) * 0.05f - 0.1f;
 	float x = (FUN_inline_Rand() - 1.0f - 0.5f) * 0.1f;
-	p_out->m_x = x;
-	p_out->m_y = y;
-	p_out->m_z = z;
+	*p_out = sVec3C(x, y, z);
 }
 
 // FUNCTION: LEGORACERS2 0x46e770

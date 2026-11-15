@@ -361,7 +361,7 @@ int cWaterCourse::VTable0x18(float p_time)
 			seg->m_v1 = m_desc.m_scrollSpeed1 * 0.001f + seg->m_v1;
 		}
 		else {
-			seg->m_v0 -= a;
+			seg->m_v0 -= m_desc.m_scrollSpeed0 * 0.001f;
 			seg->m_v1 -= m_desc.m_scrollSpeed1 * 0.001f;
 		}
 

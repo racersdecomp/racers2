@@ -387,7 +387,8 @@ void cGoldenBrick::FUN_0043c060(const sVec3* p_pos, const sQuat* p_rot, cModel* 
 	m_unk0x48->m_unk0x08 = p_model;
 
 	if (FUN_004aa540() == 1) {
-		m_unk0x48->m_unk0xbc = g_renderer->FUN_inline_Size(m_unk0x48->m_dist, p_model->m_radius);
+		float dist = m_unk0x48->m_dist;
+		m_unk0x48->m_unk0xbc = g_renderer->FUN_inline_Size(dist, p_model->m_radius);
 		m_unk0x48->m_unk0xd4 = -1;
 		p_model->FUN_004a7510(m_unk0x48);
 	}
