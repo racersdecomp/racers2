@@ -122,12 +122,18 @@ public:
 	void FUN_004a70c0(const sVec3* p_pos); // set the position of an attached body
 	void FUN_004a7130(const sQuat* p_rot); // set the rotation of an attached body
 
+	// The body itself. Called on an object that derives from cMobileBody, it adjusts `this` without the null
+	// check a pointer conversion gets.
+	cMobileBody* FUN_inline_MobileBody() { return this; }
 	sVec3* FUN_inline_GetPos() { return !m_unk0xa4 ? &m_pos : FUN_004a6e00(); }
 	sQuat* FUN_inline_GetRot() { return !m_unk0xa4 ? &m_rot : FUN_004a7040(); }
 
 	cObject* m_owner;                   // 0x04
 	int m_unk0x08;                      // 0x08
-	unsigned int m_unk0x0c;             // 0x0c bit 0: fixed (infinite mass), bit 1: may fall asleep
+	union {
+		unsigned int m_unk0x0c;         // 0x0c bit 0: fixed (infinite mass), bit 1: may fall asleep
+		sUnk0x54Flags m_unk0x0cBits;    // 0x0c the same bits as bit fields
+	};
 	sQuat m_rot;                        // 0x10
 	sVec3 m_pos;                        // 0x20
 	sMatrix33 m_matrix;                 // 0x2c

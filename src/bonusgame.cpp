@@ -476,7 +476,7 @@ void cBonusGame::VTable0x6c()
 				up.m_y = 1.0f;
 				up.m_z = 0.0f;
 				sMatrix33 m;
-				m.FUN_004a4d30(m_unk0xe0->m_unk0x1f8->m_body.VTable0x1c());
+				m.FUN_004a4d30(m_unk0xe0->m_unk0x1f8->GetRot());
 				up.FUN_004a4e00(m);
 				spawn.m_x = spawn.m_x + up.m_x;
 				spawn.m_y = spawn.m_y + up.m_y;

@@ -15,7 +15,8 @@
 #include "unk554490.h"
 #include "window.h" // FUN_004b4a60 / FUN_004b4a80 (command-line switches)
 
-class cBonusPerson; // bonussupport.h
+class cSkelMobile; // skelmobile.h
+typedef cSkelMobile cBonusPerson; // (bonussupport.h)
 #include "weapon.h"
 // The object behind g_unk0x554490 is cVoicePlayer (voiceplayer.h).
 
