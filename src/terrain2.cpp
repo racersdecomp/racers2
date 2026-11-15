@@ -7,6 +7,7 @@
 #include "profile.h"
 
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 // Unit 0x4c8160 - 0x4cc800: the static initialisers are the 2 pi pair (0x4c8160 / 0x4c8170) and the
@@ -21,6 +22,15 @@ cTerrain2::cTerrain2(sObjectDesc* p_desc)
 // STUB: LEGORACERS2 0x4c84c0
 void cTerrain2::FUN_004a2f10()
 {
+}
+
+// FUNCTION: LEGORACERS2 0x4c8f90
+void cTerrain2Unk0x5367f0::FUN_004a9bd0()
+{
+	sName24 name(m_unk0xe4->m_name.m_name);
+	int handle = FUN_004e71c0(name);
+	g_renderer->VTable0xf8(m_unk0xe4);
+	FUN_004e77f0(handle);
 }
 
 // FUNCTION: LEGORACERS2 0x4c8fe0
@@ -129,15 +139,6 @@ void cTerrain2::FUN_004a2fe0()
 	FUN_004aa530();
 }
 
-// FUNCTION: LEGORACERS2 0x4c8f90
-void cTerrain2Unk0x5367f0::FUN_004a9bd0()
-{
-	sName24 name(m_unk0xe4->m_name.m_name);
-	int handle = FUN_004e71c0(name);
-	g_renderer->VTable0xf8(m_unk0xe4);
-	FUN_004e77f0(handle);
-}
-
 // FUNCTION: LEGORACERS2 0x4c9210
 cTerrain2::~cTerrain2()
 {
@@ -177,15 +178,104 @@ void cTerrain2::FUN_004c9260(sVec3* p_out, unsigned int p_x, int p_y)
 		centre = p[m_height].m_height;
 	}
 
+	int dz = centre - up;
+	int dx = right - p_x;
 	float sx = m_scaleX + m_scaleX;
 	float sz = m_scaleZ + m_scaleZ;
-	p_out->m_z = -((float) (int) (centre - up) * m_scaleY * sx);
-	p_out->m_x = -((float) (int) (right - p_x) * m_scaleY * sz);
+	p_out->m_z = -((float) dz * m_scaleY * sx);
+	p_out->m_x = -((float) dx * m_scaleY * sz);
 	p_out->m_y = sz * sx;
 	p_out->FUN_004a4c80();
 	if (p_out->m_y < 0.0f) {
 		FUN_004ab2a0("Negative y?");
 	}
+}
+
+// GLOBAL: LEGORACERS2 0x5367f8
+const float g_terrain2Levels = 15.5f;
+
+// FUNCTION: LEGORACERS2 0x4c9370
+void cTerrain2::FUN_004c9370(unsigned char** p_out)
+{
+	sTgaImage layers[16];
+	int i = 0;
+	if (m_unk0x134 > 0) {
+		sTgaImage* image = layers;
+		do {
+			char name[0x80];
+			i++;
+			sprintf(name, "Alpha%i.tga", i);
+			sFileName path;
+			m_dir.FUN_004a2480(&path, name);
+			image->FUN_004f54a0(&path, 1);
+			image++;
+		} while (i < m_unk0x134);
+	}
+
+	int x = 0;
+	if (m_width > 0) {
+		do {
+			int y = 0;
+			if (m_height > 0) {
+				do {
+					float weights[16];
+					int k = 0;
+					int j;
+					for (j = 0; j < 16; j++) {
+						weights[j] = 0.0f;
+					}
+
+					int count = m_unk0x134;
+					if (count > 0) {
+						sTgaImage* image = layers;
+						float* w = weights;
+						do {
+							unsigned int index = image->m_data[m_width * y + x];
+							unsigned char* colour = image->m_palette + index * 4;
+							float value = (float) (colour[2] + colour[1] + colour[0]) * (1.0f / 3.0f) * (1.0f / 255.0f);
+							*w = value;
+							if (k > 0) {
+								float* earlier = weights;
+								int n = k;
+								do {
+									n--;
+									*earlier = (1.0f - value) * *earlier;
+									earlier++;
+								} while (n != 0);
+							}
+
+							k++;
+							image++;
+							w++;
+						} while (k < count);
+					}
+
+					j = 16;
+					unsigned char** out = p_out;
+					do {
+						unsigned char* plane = *out;
+						out++;
+						plane[m_width * y + x] = (unsigned char) (weights[16 - j] * g_terrain2Levels);
+						j--;
+					} while (j != 0);
+
+					y++;
+				} while (y < m_height);
+			}
+
+			x++;
+		} while (x < m_width);
+	}
+}
+
+// STUB: LEGORACERS2 0x4c95b0
+void cTerrain2::FUN_004c95b0()
+{
+}
+
+// STUB: LEGORACERS2 0x4c9fa0
+void cTerrain2::FUN_004c9fa0()
+{
 }
 
 // FUNCTION: LEGORACERS2 0x4ca630
@@ -268,6 +358,11 @@ void cTerrain2::FUN_004ca6a0()
 sTerrainTile* cTerrain2::FUN_004ca850(int p_x, int p_y)
 {
 	return &m_tiles[m_tilesY * p_x + p_y];
+}
+
+// STUB: LEGORACERS2 0x4ca880
+void cTerrain2::FUN_004ca880()
+{
 }
 
 // FUNCTION: LEGORACERS2 0x4cab90
@@ -734,6 +829,17 @@ sTerrainTile* cTerrain2::FUN_004cb680(int p_x, int p_y)
 	return &m_tiles[tx * m_tilesY + m_tilesY * p_y / m_height];
 }
 
+// STUB: LEGORACERS2 0x4cb6d0
+// A cUnk0x54 virtual (slot 3 of vtable 0x536744) taking the cUnk0x54 part (this - 0x58 is the terrain).
+void cTerrain2::FUN_004cb6d0(int p_a, const sVec3* p_pos, int p_b)
+{
+}
+
+// STUB: LEGORACERS2 0x4cb780
+void cTerrain2::FUN_004cb780(int p_a, int p_b, int p_c, int p_d, int p_e)
+{
+}
+
 // FUNCTION: LEGORACERS2 0x4cbaa0
 void cTerrain2::FUN_004cbaa0(sTgaImage* p_image, int p_index, unsigned char p_value)
 {
@@ -908,6 +1014,16 @@ void cTerrain2::FUN_004cbd10()
 			} while (x < m_width);
 		}
 	}
+}
+
+// STUB: LEGORACERS2 0x4cbf30
+void cTerrain2::FUN_004cbf30()
+{
+}
+
+// STUB: LEGORACERS2 0x4cc300
+void cTerrain2::FUN_004cc300()
+{
 }
 
 // FUNCTION: LEGORACERS2 0x4cc7b0

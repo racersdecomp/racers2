@@ -134,7 +134,7 @@ public:
 	virtual int VTable0x50() { return 0; }
 
 	void FUN_004c9260(sVec3* p_out, unsigned int p_x, int p_y);   // normal at a cell
-	void FUN_004c9370(int* p_layers);                              // 0x4c9370
+	void FUN_004c9370(unsigned char** p_out);                      // 0x4c9370
 	void FUN_004ca630(int p_x, int p_y, unsigned short p_h, sVec3* p_out);
 	void FUN_004ca6a0();
 	void FUN_004cab90_unused();
@@ -151,6 +151,11 @@ public:
 	void FUN_004cbaa0_();
 	void FUN_004cc7b0_();
 	void FUN_004cc300();
+	void FUN_004c95b0();
+	void FUN_004c9fa0();
+	void FUN_004ca880();
+	void FUN_004cb6d0(int p_a, const sVec3* p_pos, int p_b);
+	void FUN_004cbf30();
 	void FUN_004f6eb0(int p_a);
 	void FUN_004cc7b0();
 
