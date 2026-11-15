@@ -1,4 +1,5 @@
-# Runtime test harness: all of src/ built as lr2hook.dll plus a launcher (see hook/README.md).
+# Runtime test harness: all of src/ built as lr2hook.dll plus a launcher (design: hookmain.cpp,
+# launcher.cpp and tools/hook_gen.py headers).
 # Separate CMake project so the reccmp exe build (top-level CMakeLists.txt, tools/cmp.sh) is
 # untouched. Build with tools/hook_build.sh.
 cmake_minimum_required(VERSION 3.15)

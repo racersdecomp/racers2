@@ -17,6 +17,24 @@
 #include <stdio.h>
 #include <string.h>
 
+// Prints the game's top-level windows (title, class, visible), so a smoke test can tell a
+// running game from one stuck on an error box.
+static BOOL CALLBACK PrintWindow(HWND p_wnd, LPARAM p_pid)
+{
+	DWORD pid = 0;
+	GetWindowThreadProcessId(p_wnd, &pid);
+	if (pid == (DWORD) p_pid) {
+		char title[256], cls[128];
+		GetWindowTextA(p_wnd, title, sizeof(title));
+		GetClassNameA(p_wnd, cls, sizeof(cls));
+		RECT r;
+		GetWindowRect(p_wnd, &r);
+		printf("lr2launch:   window \"%s\" class %s %s %ldx%ld\n", title, cls,
+			IsWindowVisible(p_wnd) ? "visible" : "hidden", r.right - r.left, r.bottom - r.top);
+	}
+	return TRUE;
+}
+
 static void Usage()
 {
 	printf("usage: lr2launch [--dll <path>] [--nodll] [--timeout <seconds>] <game exe> [args...]\n");
@@ -120,7 +138,9 @@ int main(int argc, char** argv)
 	DWORD wait = WaitForSingleObject(pi.hProcess, timeout < 0 ? INFINITE : (DWORD) timeout * 1000);
 	DWORD code = 0;
 	if (wait == WAIT_TIMEOUT) {
-		printf("lr2launch: still running after %d s; terminating\n", timeout);
+		printf("lr2launch: still running after %d s; its windows:\n", timeout);
+		EnumWindows(PrintWindow, (LPARAM) pi.dwProcessId);
+		printf("lr2launch: terminating\n");
 		TerminateProcess(pi.hProcess, 0xdead);
 		WaitForSingleObject(pi.hProcess, 5000);
 		CloseHandle(pi.hThread);

@@ -1,5 +1,5 @@
 // lr2hook.dll runtime: applies the patch table produced by tools/hook_gen.py.
-// See notes/hook_harness.md (local) / hook/README.md for the design.
+// Design notes: the comments below, launcher.cpp and tools/hook_gen.py.
 //
 // Order of events (HookEntry is the linker /ENTRY):
 //   1. The launcher starts the game suspended and makes its main thread call LoadLibraryA(lr2hook.dll)
