@@ -77,10 +77,7 @@ public:
 // VTABLE: LEGORACERS2 0x5308d0 cObject
 class cUnk0x5308d0 : public cGeneralMobile {
 public:
-	cUnk0x5308d0(cTypeId p_type, sGeneralMobileDesc* p_desc)
-		: cGeneralMobile(p_type, p_desc), m_unk0x180(0), m_unk0x184(1), m_unk0x188(0)
-	{
-	}
+	cUnk0x5308d0(cTypeId p_type, sGeneralMobileDesc* p_desc); // 0x43f8d0, out of line (stubs.cpp)
 
 	void FUN_004aa790();
 
