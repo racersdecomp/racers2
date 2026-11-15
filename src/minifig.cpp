@@ -856,7 +856,8 @@ void cMiniFig::FUN_004504a0(float p_time)
 {
 	sVec3 v;
 	FUN_inline_MiniFigWorld()->m_unk0x6c->FUN_0046a100(&v);
-	v.m_y += g_unk0x531c38;
+	float y = v.m_y;
+	v.m_y = y + g_unk0x531c38;
 	v.m_z -= 0.1f;
 	m_unk0x64->FUN_inline_Body()->VTable0x20(&v);
 	FUN_0044f920();

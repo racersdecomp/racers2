@@ -540,12 +540,8 @@ void cLightning::VTable0x34(int p_a)
 // FUNCTION: LEGORACERS2 0x4fdc10
 void cLightning::FUN_004a2fe0()
 {
-	int i = m_desc.m_numBolts - 1;
-	if (i >= 0) {
-		do {
-			m_unk0x058[i].FUN_004fd600();
-			i--;
-		} while (i >= 0);
+	for (int i = m_desc.m_numBolts - 1; i >= 0; i--) {
+		m_unk0x058[i].FUN_004fd600();
 	}
 
 	if (m_unk0x20b8[1]) {

@@ -383,16 +383,16 @@ slots:
 void cSnow::VTable0x08()
 {
 	int i;
-	if (m_owner == g_unk0x679ef0) {
+	if (m_owner != g_unk0x679ef0) {
+		for (i = 0; i < 15; i++) {
+			m_slots[i].m_sprite->FUN_004b2e20(0);
+		}
+	}
+	else {
 		for (i = 0; i < 15; i++) {
 			m_slots[i].m_sprite->FUN_004b2e20(m_slots[i].m_active);
 		}
 		FUN_inline_EffectView()->m_unk0x7c->VTable0x00(4, 0, this, 1);
-	}
-	else {
-		for (i = 0; i < 15; i++) {
-			m_slots[i].m_sprite->FUN_004b2e20(0);
-		}
 	}
 }
 

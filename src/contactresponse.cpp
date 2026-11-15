@@ -62,7 +62,7 @@ void FUN_004fc050(sUnk0x4fc050Body* p_body, sUnk0x4fc050Contact* p_contact)
 
 // Cross product helper 0x4d5be0 (this = a x b), defined in occlusion.cpp.
 struct sVec3Cross : public sVec3 {
-	void FUN_004d5be0(const sVec3* p_a, const sVec3* p_b);
+	sVec3Cross* FUN_004d5be0(const sVec3* p_a, const sVec3* p_b);
 };
 
 // Normal impulse between two bodies: contact point r_a = c+0x00 (relative to a), r_b = c+0x3c

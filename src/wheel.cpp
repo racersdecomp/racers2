@@ -426,18 +426,14 @@ void cWheel::FUN_004cd3e0(float p_compression, float p_torque)
 // FUNCTION: LEGORACERS2 0x4cd6a0
 void cWheel::VTable0x4c()
 {
-	m_unk0xcc.m_x = 0;
-	m_unk0xcc.m_y = 0;
-	m_unk0xcc.m_z = 0;
-	m_unk0xc0.m_x = 0;
-	m_unk0xc0.m_y = 0;
-	m_unk0xc0.m_z = 0;
-	m_unk0xb4.m_x = 0;
-	m_unk0xb4.m_y = 0;
-	m_unk0xb4.m_z = 0;
-	m_unk0xa8.m_x = 0;
-	m_unk0xa8.m_y = 0;
-	m_unk0xa8.m_z = 0;
+	sVec3 zero;
+	zero.m_x = 0;
+	zero.m_y = 0;
+	zero.m_z = 0;
+	m_unk0xcc = zero;
+	m_unk0xc0 = zero;
+	m_unk0xb4 = zero;
+	m_unk0xa8 = zero;
 	m_unk0x260 = 0;
 }
 

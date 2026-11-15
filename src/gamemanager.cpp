@@ -252,10 +252,8 @@ void sControllerConfig::FUN_0040ad60(cControlSink* p_sink)
 
 inline void FUN_inline_Fill4(unsigned int* p_dst, unsigned int p_value)
 {
-	p_dst[0] = p_value;
-	p_dst[1] = p_value;
-	p_dst[2] = p_value;
-	p_dst[3] = p_value;
+	for (int i = 0; i < 4; i++)
+		p_dst[i] = p_value;
 }
 
 // FUNCTION: LEGORACERS2 0x40aef0

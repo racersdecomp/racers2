@@ -1456,10 +1456,10 @@ void cDisplay::ResetStates()
 		SetRenderState(D3DRS_FOGTABLEMODE, D3DFOG_LINEAR);
 		SetRenderState(D3DRS_FOGSTART, 0);
 		SetRenderState(D3DRS_FOGEND, 0);
+		SetRenderState(D3DRS_ALPHAREF, 0x7f);
 		SetRenderState(D3DRS_RANGEFOGENABLE, FALSE);
 		SetRenderState(D3DRS_FOGVERTEXMODE, D3DFOG_NONE);
 		SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
-		SetRenderState(D3DRS_ALPHAREF, 0x7f);
 		SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_GREATER);
 		SetRenderState(D3DRS_STENCILMASK, 0xffffffff);
 		SetRenderState(D3DRS_STENCILWRITEMASK, 0xffffffff);
@@ -1855,10 +1855,13 @@ int cDisplay::VTable0x0e8()
 // FUNCTION: LEGORACERS2 0x4aeb50
 unsigned int cDisplay::VTable0x110(unsigned char p_flags)
 {
-	if ((p_flags & 8) && FUN_004e6380() == 1) {
-		return 0x10;
+	unsigned int result = 0;
+	if (p_flags & 8) {
+		if (FUN_004e6380() == 1) {
+			result = 0x10;
+		}
 	}
-	return 0;
+	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x4aeb70

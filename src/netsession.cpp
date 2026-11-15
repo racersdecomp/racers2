@@ -211,14 +211,10 @@ void cNetwork::FUN_004b1700()
 // FUNCTION: LEGORACERS2 0x4b17e0
 sNetPlayer* cNetwork::FUN_004b17e0()
 {
-	int index = m_numPlayers;
-
-	if (index >= m_maxPlayers) {
+	if (m_numPlayers >= m_maxPlayers) {
 		return 0;
 	}
-	sNetPlayer* player = &m_players[index];
-	m_numPlayers = index + 1;
-	return player;
+	return &m_players[m_numPlayers++];
 }
 
 // Finds the player with DirectPlay id p_dpnid.
@@ -242,8 +238,8 @@ sNetPlayer* cNetwork::FUN_004b1810(int p_dpnid)
 // FUNCTION: LEGORACERS2 0x4b1850
 void cNetwork::FUN_004b1850(int p_dpnid)
 {
-	int i = 0;
 	sNetPlayer* player;
+	int i = 0;
 
 	if (0 < m_numPlayers) {
 		player = m_players;
@@ -264,14 +260,14 @@ found:
 	if (m_playerGone != 0) {
 		unsigned int latest = 0;
 		volatile unsigned int* seq = &player->m_seqA[63];
-		int n = 0x40;
+		unsigned int n = 0x40;
 		do {
-			if ((latest < *seq) && (*seq != 0xffffffff)) {
+			if ((*seq > latest) && (*seq != 0xffffffff)) {
 				latest = *seq;
 			}
 			n--;
 			seq--;
-		} while (n != 0);
+		} while (n > 0);
 		m_playerGone(player->m_playerId, latest);
 	}
 
@@ -694,22 +690,19 @@ int cNetwork::FUN_004b2580(sNetSessionInfo* p_out, int* p_count)
 	m_listLock = 1;
 
 	int count = m_numSessions;
-	if (*p_count <= m_numSessions) {
+	if (m_numSessions >= *p_count) {
 		count = *p_count;
 	}
 	*p_count = count;
 
 	int i = 0;
 	if (0 < count) {
-		int offset = 0;
 		do {
-			strcpy(p_out->m_name, (char*) m_sessions + offset + 0x50);
-			p_out->m_maxPlayers = *(int*) ((char*) m_sessions + offset + 0x28);
-			p_out->m_numPlayers = *(int*) ((char*) m_sessions + offset + 0x2c);
-			p_out->m_unk0x88 = 0;
+			strcpy(p_out[i].m_name, m_sessions[i].m_name);
+			p_out[i].m_maxPlayers = m_sessions[i].m_desc.dwMaxPlayers;
+			p_out[i].m_numPlayers = m_sessions[i].m_desc.dwCurrentPlayers;
+			p_out[i].m_unk0x88 = 0;
 			i++;
-			p_out++;
-			offset += sizeof(sNetSession);
 		} while (i < *p_count);
 	}
 	m_listLock = 0;
@@ -832,18 +825,9 @@ int cNetwork::FUN_004b27f0()
 // FUNCTION: LEGORACERS2 0x4b2830
 void cNetwork::FUN_004b2830(int* p_ids, int* p_count)
 {
-	int i = 0;
-
 	*p_count = m_numPlayers;
-	if (0 < m_numPlayers) {
-		int offset = 0;
-		do {
-			i++;
-			int* id = &((sNetPlayer*) ((char*) m_players + offset))->m_playerId;
-			offset += sizeof(sNetPlayer);
-			*p_ids = *id;
-			p_ids++;
-		} while (i < m_numPlayers);
+	for (int i = 0; i < m_numPlayers; i++) {
+		p_ids[i] = m_players[i].m_playerId;
 	}
 }
 

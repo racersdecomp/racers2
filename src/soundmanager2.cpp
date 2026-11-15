@@ -22,9 +22,10 @@
 // FUNCTION: LEGORACERS2 0x4b0800
 cSoundSample* cSoundManager::FUN_004b0800(const char* p_name)
 {
-	for (int i = 0; i < 0x100; i++) {
-		if (m_samples[i].m_unk0x84 != 0 && strcmp(m_samples[i].m_name.m_name, p_name) == 0) {
-			return &m_samples[i];
+	cSoundSample* p = m_samples;
+	for (int i = 0; i < 0x100; i++, p++) {
+		if (p->m_unk0x84 != 0 && strcmp(p->m_name.m_name, p_name) == 0) {
+			return p;
 		}
 	}
 
@@ -35,9 +36,11 @@ cSoundSample* cSoundManager::FUN_004b0800(const char* p_name)
 // FUNCTION: LEGORACERS2 0x4b0870
 cSoundSample* cSoundManager::FUN_004b0870()
 {
-	for (int i = 0; i < 0x100; i++) {
-		if (m_samples[i].m_unk0x84 == 0) {
-			return &m_samples[i];
+	int i = 0;
+	cSoundSample* p = m_samples;
+	for (; i < 0x100; i++, p++) {
+		if (p->m_unk0x84 == 0) {
+			return p;
 		}
 	}
 
@@ -231,31 +234,31 @@ void cSoundManager::VTable0x80(cObject* p_object, float p_a, float p_b)
 {
 	cSoundUnk0x34* listener = FUN_004b0dc0(p_object);
 	if (listener != 0) {
-		if (p_a < g_unk0x52f2f0) {
-			p_a = g_unk0x52f2f0;
+		float a = p_a;
+		if (a < 0.0f) {
+			a = 0.0f;
 		}
-		else if (p_a > g_unk0x52f2d0) {
-			p_a = g_unk0x52f2d0;
+		else if (a > 1.0f) {
+			a = 1.0f;
 		}
-
-		listener->m_unk0x28 = p_a;
-		if (p_b < g_unk0x52f2f0) {
-			listener->m_unk0x2c = g_unk0x52f2f0;
+		listener->m_unk0x28 = a;
+		float b = p_b;
+		if (b < 0.0f) {
+			b = 0.0f;
 		}
-		else if (p_b > g_unk0x52f2d0) {
-			listener->m_unk0x2c = g_unk0x52f2d0;
+		else if (b > 1.0f) {
+			b = 1.0f;
 		}
-		else {
-			listener->m_unk0x2c = p_b;
-		}
+		listener->m_unk0x2c = b;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b0d80
 void cSoundManager::FUN_004b0d80()
 {
+	int i = 0;
 	cSoundUnk0x34* p = m_unk0x249fc;
-	for (int i = 0; i < 8; i++, p++) {
+	for (; i < 8; i++, p++) {
 		p->FUN_004b0fc0();
 		p->m_unk0x08 = i;
 	}
@@ -264,9 +267,11 @@ void cSoundManager::FUN_004b0d80()
 // FUNCTION: LEGORACERS2 0x4b0da0
 cSoundUnk0x34* cSoundManager::FUN_004b0da0()
 {
-	for (int i = 0; i < 8; i++) {
-		if (m_unk0x249fc[i].m_unk0x00 == 0) {
-			return &m_unk0x249fc[i];
+	int i = 0;
+	cSoundUnk0x34* p = m_unk0x249fc;
+	for (; i < 8; i++, p++) {
+		if (p->m_unk0x00 == 0) {
+			return p;
 		}
 	}
 
@@ -276,9 +281,11 @@ cSoundUnk0x34* cSoundManager::FUN_004b0da0()
 // FUNCTION: LEGORACERS2 0x4b0dc0
 cSoundUnk0x34* cSoundManager::FUN_004b0dc0(cObject* p_object)
 {
-	for (int i = 0; i < 8; i++) {
-		if (m_unk0x249fc[i].m_unk0x00 != 0 && m_unk0x249fc[i].m_unk0x24 == p_object) {
-			return &m_unk0x249fc[i];
+	int i = 0;
+	cSoundUnk0x34* p = m_unk0x249fc;
+	for (; i < 8; i++, p++) {
+		if (p->m_unk0x00 != 0 && p->m_unk0x24 == p_object) {
+			return p;
 		}
 	}
 
