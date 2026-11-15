@@ -229,8 +229,8 @@ void cVertexBuffer::FUN_004e9810(int p_flag)
 
 					for (int i = 0; i < m_count; i++) {
 						MemCopy(data, source, row);
-						source += row;
 						data += destinationStride;
+						source += row;
 					}
 				}
 

@@ -470,8 +470,8 @@ void cOverlayText::FUN_004b3980(const wchar_t* p_text, unsigned int p_flags, flo
 	const wchar_t* src = p_text;
 	int done = 0;
 	unsigned int oldFlags = m_desc.m_flags;
-	m_desc.m_speed = p_speed;
 	wchar_t* dst = m_text;
+	m_desc.m_speed = p_speed;
 	m_desc.m_flags = p_flags;
 	m_time = 0;
 	m_typed = 0;

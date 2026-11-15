@@ -449,8 +449,8 @@ int sHullTriangle::FUN_0050bfd0(void* p_a, void* p_b, void* p_c)
 sHullVertex* sHullTriangle::FUN_0050c390(float* p_dir)
 {
 	sHullVertex* best = m_verts[0];
-	sHullVertex* v1 = m_verts[1];
 	float d0 = best->m_unk0x00.m_x * p_dir[0] + best->m_unk0x00.m_y * p_dir[1] + best->m_unk0x00.m_z * p_dir[2];
+	sHullVertex* v1 = m_verts[1];
 	float d1 = v1->m_unk0x00.m_x * p_dir[0] + v1->m_unk0x00.m_y * p_dir[1] + v1->m_unk0x00.m_z * p_dir[2];
 	if (d1 < d0) {
 		best = v1;

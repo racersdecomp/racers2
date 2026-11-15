@@ -782,8 +782,8 @@ void cUnk0x54a330::FUN_004b8f40(int p_paused)
 		m_pausedTime.m_sec++;
 	}
 
-	m_pausedTime.m_sec += dsec;
 	m_pausedTicks += now.m_ticks - m_pauseTime.m_ticks;
+	m_pausedTime.m_sec += dsec;
 	m_paused = p_paused;
 }
 
@@ -893,8 +893,8 @@ void sInputDeviceRecord::FUN_004b92b0(const sRawInput* p_raw)
 	unsigned int oldStick = m_stick;
 	m_buttons = (p_raw->m_buttons[0] << 8) | p_raw->m_buttons[1];
 	float x = (float) p_raw->m_d[0] * 0.007874016f;
-	m_stick = 0;
 	float y = (float) p_raw->m_d[1] * 0.007874016f;
+	m_stick = 0;
 	if (x < -0.5f) {
 		m_stick = 1;
 	}
@@ -909,8 +909,8 @@ void sInputDeviceRecord::FUN_004b92b0(const sRawInput* p_raw)
 		m_stick |= 8;
 	}
 
-	m_stickPressed = ~oldStick & m_stick;
 	m_pressed = ~oldButtons & m_buttons;
+	m_stickPressed = ~oldStick & m_stick;
 }
 
 // FUNCTION: LEGORACERS2 0x4b9370

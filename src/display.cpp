@@ -523,8 +523,8 @@ cVertexBuffer::cVertexBuffer()
 	m_stride = 0x20;
 	m_data = 0;
 	m_entry = 0;
-	m_unk0x3c = 0;
 	m_flagsRaw &= 0xffffffcc;
+	m_unk0x3c = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4abe30

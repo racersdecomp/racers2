@@ -588,8 +588,8 @@ void cDisplay::FUN_004d9ae0(int* p_width, int* p_height, int p_unused)
 		if (*p_width > b) {
 			b = *p_width;
 		}
-		*p_height = b;
 		*p_width = b;
+		*p_height = b;
 	}
 }
 
