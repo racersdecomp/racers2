@@ -50,7 +50,7 @@ target_include_directories(lr2 PRIVATE "${LR2_SRC_DIR}" "${DX8SDK_DIR}/include"
 set_source_files_properties("${LR2_SRC_DIR}/ctlutil.cpp" "${LR2_SRC_DIR}/wxlist.cpp" "${LR2_SRC_DIR}/mtype.cpp"
   PROPERTIES COMPILE_OPTIONS "/GX")
 target_link_directories(lr2 PRIVATE "${DX8SDK_DIR}/lib")
-target_link_libraries(lr2 PRIVATE strmiids dsound)
+target_link_libraries(lr2 PRIVATE strmiids dsound d3d8)
 target_link_options(lr2 PRIVATE "/OPT:NOREF" "/MAP")
 
 # --- Xiph (vendored libvorbis 1.0rc1 + libogg 1.0rc2, see third_party/xiph/README.md) ---

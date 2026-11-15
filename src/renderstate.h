@@ -61,6 +61,7 @@ struct sMaterialDesc {
 // SIZE 0x3490
 class cMaterialList {
 public:
+	void FUN_004e1960(); // not in this file
 	int FUN_004e1c80(int p_type); // not in this file
 	sMaterial* FUN_004e27c0(int p_id); // not in this file
 	int FUN_004e4fd0(sMaterialDesc* p_desc, int p_unk);

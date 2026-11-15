@@ -1118,12 +1118,6 @@ void cScreenFade::FUN_00478be0()
 {
 }
 
-// autostub: ?FUN_00479490@sTexStageInit@@QAEXXZ
-// STUB: LEGORACERS2 0x479490
-void sTexStageInit::FUN_00479490()
-{
-}
-
 // autostub: ?FUN_0047a330@cSkidmark@@QAEXXZ
 // STUB: LEGORACERS2 0x47a330
 void cSkidmark::FUN_0047a330()
@@ -1569,6 +1563,12 @@ void cUnk0x245e8::FUN_004dd240(int)
 {
 }
 
+// autostub: ?FUN_004e1960@cMaterialList@@QAEXXZ
+// STUB: LEGORACERS2 0x4e1960
+void cMaterialList::FUN_004e1960()
+{
+}
+
 // autostub: ?FUN_004e1c80@cMaterialList@@QAEHH@Z
 // STUB: LEGORACERS2 0x4e1c80
 int cMaterialList::FUN_004e1c80(int)
@@ -1741,6 +1741,11 @@ CBaseObject::CBaseObject(const char*)
 {
 }
 
+// autostub: ?FUN_004a7cc0@@YAXXZ - 0x4a7cc0 is annotated at src/model.cpp:377
+void FUN_004a7cc0()
+{
+}
+
 // autostub: ?VTable0x54@cBonusAIObject@@UAEXXZ - not annotated (tools/stub_addresses.txt)
 // 0x41c3f0 is cFrontEnd::VTable0x50 (frontend.cpp; this slot points at the same folded body): unannotated.
 void cBonusAIObject::VTable0x54()
@@ -1840,8 +1845,8 @@ void cDisplay::VTable0x078()
 {
 }
 
-// autostub: ?VTable0x080@cDisplay@@UAEXPAUsVertexBufferInfo@@@Z
-void cDisplay::VTable0x080(sVertexBufferInfo*)
+// autostub: ?VTable0x080@cDisplay@@UAEXPAUsModelMesh@@@Z
+void cDisplay::VTable0x080(sModelMesh*)
 {
 }
 

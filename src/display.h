@@ -6,6 +6,8 @@
 #include "d3dbuffer.h"
 #include "rendergroupcache.h"
 struct sMatrix33;
+struct sModelMesh;
+struct sModelMeshLayers;
 struct sVec3;
 class cTerrain2;
 struct sTerrainMip;
@@ -24,6 +26,12 @@ struct sUnk0x4c06d0;
 // the way Init uses each field (D3DRS_DITHERENABLE, multisample, D3DUSAGE_WRITEONLY, ...).
 // SIZE 0x3c
 struct sDisplayOptions {
+	sDisplayOptions()
+		: m_unk0x10(0), m_dithering(1), m_antiAliasing(0), m_writeOnlyVBs(1), m_largeVBs(1), m_hardwareTnL(1),
+		  m_nvidia(0), m_vsync(1), m_tripleBuffer(0), m_device(0)
+	{
+	}
+
 	int m_width;        // 0x00
 	int m_height;       // 0x04
 	int m_bpp;          // 0x08
@@ -210,6 +218,7 @@ struct sTextureSource {
 	unsigned char m_bpp;        // 0x0c 8, 16, 24 or 32
 	unsigned char m_levels;     // 0x0d mip level count
 	unsigned short m_unk0x0e;   // 0x0e bit 11 (0x800 of the high byte, read as byte 0x0f bit 3): has alpha
+	int m_unk0x10;              // 0x10
 };
 
 // Entry of cDisplay's table at 0x23960 (0x40 of them, count at 0x2395c), 0x28 bytes. The name is a guess.
@@ -314,24 +323,6 @@ struct sIntPair {
 
 struct sRenderStateNode;
 struct sMaterial;
-// The state description handed to cDisplay::VTable0x0f4 (a sprite draw), 0x28 bytes, constructed
-// by 0x479490.
-struct sTexStageEntry {
-	int m_unk0x00;          // 0x00
-	short m_unk0x04;        // 0x04
-	unsigned char m_unk0x06; // 0x06
-	unsigned char m_unk0x07; // 0x07
-};
-
-struct sTexStageInit {
-	void FUN_00479490();
-
-	int m_unk0x00;               // 0x00
-	short m_unk0x04;             // 0x04
-	unsigned char m_unk0x06;     // 0x06
-	unsigned char m_unk0x07;     // 0x07
-	sTexStageEntry m_entries[4]; // 0x08
-};
 
 // VTABLE: LEGORACERS2 0x535554
 class cDisplay {
@@ -371,7 +362,7 @@ public:
 	virtual void VTable0x074();                                         // 0x074: 0x4e1f80
 	virtual void VTable0x078();                                         // 0x078: 0x406cd0
 	virtual int GetUnk0x24570();                                        // 0x07c: 0x4ac030
-	virtual void VTable0x080(sVertexBufferInfo* p_info);                // 0x080: 0x4e24f0
+	virtual void VTable0x080(sModelMesh* p_mesh);                       // 0x080: 0x4e24f0 (apply the mesh's layers)
 	virtual void VTable0x084(sVertexBufferInfo* p_info);                // 0x084: 0x4de460
 	virtual void VTable0x088(int);                                         // 0x088: 0x4dee20
 	virtual void VTable0x08c(int);                                         // 0x08c: 0x4dee90
@@ -598,12 +589,12 @@ public:
 	IDirect3DVertexBuffer8* m_unk0xc7ee4;         // 0xc7ee4
 	sD3DIndexBuffer* m_unk0xc7ee8;                // 0xc7ee8 index buffer of the terrain
 	int m_unk0xc7eec;                             // 0xc7eec
-	int m_unk0xc7ef0;                             // 0xc7ef0
+	sD3DIndexBuffer* m_unk0xc7ef0;                // 0xc7ef0 index buffer of quads (3000 quads)
 	int m_unk0xc7ef4;                             // 0xc7ef4
 	IDirect3DVertexBuffer8* m_unk0xc7ef8;         // 0xc7ef8
-	int m_unk0xc7efc;                             // 0xc7efc
+	sD3DIndexBuffer* m_unk0xc7efc;                // 0xc7efc index buffer of quads (512 quads)
 	unsigned char* m_unk0xc7f00;                  // 0xc7f00 locked vertex data
-	char m_unk0xc7f04[0xc7f2c - 0xc7f04];         // 0xc7f04 (0x28 bytes, the class constructed by 0x479490)
+	char m_unk0xc7f04[0x28];                      // 0xc7f04 a sModelMeshLayers (model.h), constructed inline
 };
 
 // Out-of-line copy at 0x4adfe0, emitted after its first user (0x4adba0), where VC6 stopped
@@ -653,5 +644,6 @@ extern sViewportRecord* g_unk0x67bd6c;
 extern HRESULT g_unk0x653078;
 extern HRESULT g_unk0x67bb6c;
 extern sDisplayOptions* g_unk0x65307c;
+void FUN_004a7cc0();
 
 #endif // DISPLAY_H

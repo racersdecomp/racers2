@@ -6,8 +6,11 @@
 #include "memops.h"
 #include "platform.h"
 #include "renderstate.h"
+#include "model.h"
 #include "stubs.h"
+#include "window.h"
 
+#include <new>
 #include <string.h>
 #include <windows.h>
 
@@ -410,7 +413,7 @@ cDisplay::cDisplay()
 	}
 	SET32(0x285c8, 0);
 	SET32(0x285cc, 0);
-	((sTexStageInit*) ((char*) this + 0x28740))->FUN_00479490();
+	new ((char*) this + 0x28740) sModelMeshLayers;
 
 	for (i = 0; i < 0x80; i++) {
 		m_vertexBuffers[i].m_buffer = 0;
@@ -460,17 +463,7 @@ cDisplay::cDisplay()
 	m_unk0xc7ef4 = 0;
 	m_unk0xc7ef8 = 0;
 	m_unk0xc7efc = 0;
-	SET32(0xc7f04, 0);
-	*(short*) ((char*) this + 0xc7f08) = 0;
-	*((char*) this + 0xc7f0a) = 0;
-	*((char*) this + 0xc7f0b) = 1;
-	for (i = 0; i < 4; i++) {
-		char* entry = (char*) this + 0xc7f0c + i * 8;
-		*(int*) entry = -1;
-		*(short*) (entry + 4) = -1;
-		entry[6] = 0xf;
-		entry[7] = 3;
-	}
+	new (&m_unk0xc7f04) sModelMeshLayers;
 
 	for (i = 0; i < 0x20; i++) {
 		m_lights[i].m_id = i;
@@ -685,12 +678,360 @@ int cDisplay::IsHardwareTnL()
 // present) / 0x4b4b30 (integer value): "/width", "/height", "/bpp", "/hz", "/device",
 // "/wireframe" (m_fillMode = D3DFILL_WIREFRAME), "/windowed", "/options" (cApp slot 0x90).
 // Allocates g_unk0x65307c, Direct3DCreate8(D3D_SDK_VERSION), EnumAdapters, picks the first
-// adapter with hardware T&L (or "/device"), FindMode, CheckDevice/CreateDevice, CheckNVidia,
-// ResetStates, index / vertex buffers. Not decompiled yet (3013 bytes).
-// STUB: LEGORACERS2 0x4ac130
+// adapter with hardware T&L (or "/device"), FindMode, CreateDevice, CheckNVidia, ResetStates, a
+// 4x4 white texture, the vertex buffer of 12000 vertices and the two quad index buffers. In the
+// original the high byte of the texture source's flags word is read from uninitialised stack; it
+// is cleared here.
+// FUNCTION: LEGORACERS2 0x4ac130
 int cDisplay::Init()
 {
-	return 0;
+	int width;
+	int height;
+	int bpp;
+	int hz;
+	int windowed;
+	int fullscreen;
+	int i;
+	int n;
+	MEMORYSTATUS status;
+	sDisplayMode* appMode;
+	D3DDISPLAYMODE displayMode;
+	RECT clientRect;
+
+	appMode = FUN_0049a760()->GetDisplayMode();
+	width = appMode->m_width;
+	height = appMode->m_height;
+	bpp = appMode->m_bpp;
+	hz = 0x3c;
+	m_adapter = -1;
+	ZERO_MEMORY(&status, 0x20, zeroStatus);
+	GlobalMemoryStatus(&status);
+	m_totalPhys = status.dwTotalPhys;
+
+	g_unk0x65307c = new sDisplayOptions;
+
+	strcpy(g_unk0x67a4a0.m_title, FUN_0049a760()->GetName());
+
+	if (FUN_004b4a60("/width")) {
+		width = FUN_004b4b30("/width");
+	}
+	if (FUN_004b4a60("/height")) {
+		height = FUN_004b4b30("/height");
+	}
+	if (FUN_004b4a60("/bpp")) {
+		bpp = FUN_004b4b30("/bpp");
+	}
+	if (FUN_004b4a60("/hz")) {
+		hz = FUN_004b4b30("/hz");
+	}
+	if (FUN_004b4a60("/device")) {
+		m_adapter = FUN_004b4b30("/device");
+	}
+	if (FUN_004b4a60("/wireframe")) {
+		m_fillMode = D3DFILL_WIREFRAME;
+	}
+
+	if (FUN_0049a760()->VTable0x14()) {
+		windowed = 1;
+	}
+	else {
+		windowed = FUN_004b4a60("/windowed");
+	}
+
+	fullscreen = windowed == 0;
+	g_unk0x65307c->m_width = width;
+	g_unk0x65307c->m_bpp = bpp;
+	g_unk0x65307c->m_height = height;
+	g_unk0x65307c->m_fullscreen = fullscreen;
+	g_unk0x65307c->m_aspect = (float) height / g_unk0x65307c->m_width;
+	g_unk0x65307c->m_device = m_adapter;
+
+	if (FUN_004b4a60("/options")) {
+		FUN_0049a760()->VTable0x90();
+	}
+
+	m_vbUsage = g_unk0x65307c->m_writeOnlyVBs == 1 ? D3DUSAGE_WRITEONLY : 0;
+
+	FUN_004b46c0(g_unk0x67a4a0.m_wndProc);
+	if (windowed == 0) {
+		ShowCursor(FALSE);
+	}
+	FUN_004e7b30();
+	FUN_004e7b10();
+
+	m_d3d = Direct3DCreate8(D3D_SDK_VERSION);
+	if (!m_d3d) {
+		return 0;
+	}
+	if (!EnumAdapters()) {
+		return 0;
+	}
+
+	n = m_numAdapters;
+	if (n < 1) {
+		return 0;
+	}
+
+	// The first adapter with hardware transform and lighting, unless "/device" names one.
+	for (i = 0; i < n; i++) {
+		if (m_adapters[i].m_caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) {
+			break;
+		}
+	}
+	if (i == n) {
+		i = 0;
+	}
+	if (m_adapter != -1 && m_adapter < n) {
+		i = m_adapter;
+	}
+	m_adapter = i;
+	m_curAdapter = &m_adapters[i];
+
+	if (windowed == 1) {
+		m_d3d->GetAdapterDisplayMode(0, &displayMode);
+		width = displayMode.Width;
+		height = displayMode.Height;
+		bpp = FormatToBpp(displayMode.Format);
+		hz = displayMode.RefreshRate;
+		FindMode(&width, &height, &bpp, &hz);
+
+		GetClientRect(g_unk0x67a4a0.m_view, &clientRect);
+		m_mode.Width = clientRect.right;
+		m_mode.Height = clientRect.bottom;
+		if (!FUN_0049a760()->VTable0x14()) {
+			g_unk0x65307c->m_width = clientRect.right;
+			g_unk0x65307c->m_height = clientRect.bottom;
+			g_unk0x65307c->m_bpp = bpp;
+			g_unk0x65307c->m_fullscreen = 0;
+			g_unk0x65307c->m_aspect = (float) clientRect.bottom / g_unk0x65307c->m_width;
+		}
+		m_curAdapter->m_adapter = 0;
+	}
+	else if (FindMode(&width, &height, &bpp, &hz) != 1) {
+		hz = 0;
+		if (FindMode(&width, &height, &bpp, &hz) != 1) {
+			bpp = 0x10;
+			if (FindMode(&width, &height, &bpp, &hz) != 1) {
+				return 0;
+			}
+		}
+	}
+
+	if (!(m_curAdapter->m_caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) || g_unk0x65307c->m_hardwareTnL != 1) {
+		m_behaviorFlags = D3DCREATE_SOFTWARE_VERTEXPROCESSING;
+	}
+	else {
+		m_behaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING;
+		if (m_curAdapter->m_caps.DevCaps & D3DDEVCAPS_PUREDEVICE) {
+			m_behaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_PUREDEVICE;
+		}
+	}
+	if (FUN_0049a760()->VTable0x14()) {
+		m_behaviorFlags |= D3DCREATE_MULTITHREADED;
+	}
+
+	for (i = 0; i < 13; i++) {
+		((DWORD*) &m_presentParams)[i] = 0;
+	}
+	m_presentParams.Windowed = windowed;
+	m_presentParams.EnableAutoDepthStencil = TRUE;
+	m_presentParams.hDeviceWindow = g_unk0x67a4a0.m_view;
+	m_presentParams.SwapEffect = D3DSWAPEFFECT_DISCARD;
+	m_presentParams.BackBufferFormat = m_mode.Format;
+	m_presentParams.MultiSampleType = D3DMULTISAMPLE_NONE;
+	m_presentParams.BackBufferWidth = m_mode.Width;
+	m_presentParams.BackBufferHeight = m_mode.Height;
+	FUN_004aebb0();
+
+	if (windowed == 1) {
+		m_fullscreen = 0;
+		m_presentParams.BackBufferCount = 1;
+		g_unk0x653078 = m_d3d->CreateDevice(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, g_unk0x67a4a0.m_view, m_behaviorFlags,
+											&m_presentParams, &m_device);
+		if (g_unk0x653078 != 0) {
+			return 0;
+		}
+	}
+	else {
+		m_fullscreen = 1;
+
+		// Multisampling: the first of 2, 3 and 4 samples the adapter supports.
+		if (g_unk0x65307c->m_antiAliasing == 1) {
+			if (m_d3d->CheckDeviceMultiSampleType(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, m_mode.Format, windowed,
+												  D3DMULTISAMPLE_2_SAMPLES) == 0) {
+				m_presentParams.MultiSampleType = D3DMULTISAMPLE_2_SAMPLES;
+			}
+			else if (m_d3d->CheckDeviceMultiSampleType(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, m_mode.Format, windowed,
+													   D3DMULTISAMPLE_3_SAMPLES) == 0) {
+				m_presentParams.MultiSampleType = D3DMULTISAMPLE_3_SAMPLES;
+			}
+			else if (m_d3d->CheckDeviceMultiSampleType(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, m_mode.Format, windowed,
+													   D3DMULTISAMPLE_4_SAMPLES) == 0) {
+				m_presentParams.MultiSampleType = D3DMULTISAMPLE_4_SAMPLES;
+			}
+		}
+
+		m_presentParams.FullScreen_RefreshRateInHz = m_mode.RefreshRate;
+		m_presentParams.FullScreen_PresentationInterval = g_unk0x65307c->m_vsync != 0 ? 1 : D3DPRESENT_INTERVAL_IMMEDIATE;
+		if (g_unk0x65307c->m_tripleBuffer == 1 && g_unk0x65307c->m_vsync == 1) {
+			m_presentParams.BackBufferCount = 2;
+		}
+		else {
+			m_presentParams.BackBufferCount = 1;
+		}
+
+		g_unk0x653078 = m_d3d->CreateDevice(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, g_unk0x67a4a0.m_view, m_behaviorFlags,
+											&m_presentParams, &m_device);
+		if (g_unk0x653078 != 0) {
+			// Fall back to 640x480x16.
+			width = 0x280;
+			height = 0x1e0;
+			bpp = 0x10;
+			hz = 0;
+			if (FindMode(&width, &height, &bpp, &hz) != 1) {
+				return 0;
+			}
+			m_presentParams.BackBufferHeight = m_mode.Height;
+			m_presentParams.BackBufferWidth = m_mode.Width;
+			m_presentParams.BackBufferFormat = m_mode.Format;
+			g_unk0x653078 = m_d3d->CreateDevice(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, g_unk0x67a4a0.m_view,
+												m_behaviorFlags, &m_presentParams, &m_device);
+			if (g_unk0x653078 != 0) {
+				return 0;
+			}
+		}
+
+		g_unk0x65307c->m_width = m_mode.Width;
+		g_unk0x65307c->m_bpp = bpp;
+		g_unk0x65307c->m_height = m_mode.Height;
+		g_unk0x65307c->m_fullscreen = fullscreen;
+		g_unk0x65307c->m_aspect = (float) (int) m_mode.Height / g_unk0x65307c->m_width;
+	}
+
+	m_textureMem = m_device->GetAvailableTextureMem();
+
+	ZERO_MEMORY(m_unk0x73c, 0x40, zeroMatrix);
+	m_unk0x73c[0] = 1.0f;
+	m_unk0x73c[5] = 1.0f;
+	m_unk0x73c[10] = 1.0f;
+	m_unk0x73c[15] = 1.0f;
+
+	CheckNVidia();
+
+	if (!FUN_004d8840()) {
+		return 0;
+	}
+
+	m_unk0x24520 = VTable0x0b0(0, 0, m_mode.Width, m_mode.Height);
+	if (m_unk0x24520 == -1) {
+		return 0;
+	}
+	VTable0x0b8(m_unk0x24520);
+	ResetStates();
+
+	sColour4 black = { 0, 0, 0, 0 };
+	VTable0x01c(black);
+	((cMaterialList*) ((char*) this + 0x25148))->FUN_004e1960();
+	ResetStates();
+
+	m_device->LightEnable(0x1f, TRUE);
+	m_device->LightEnable(0x1f, FALSE);
+
+	for (i = 4; i != 0; i--) {
+		VTable0x020(7);
+		VTable0x024();
+	}
+
+	// A 4x4 white texture (the texture of the empty name).
+	int pixels[16];
+	int created;
+	sTextureSource source;
+
+	*(int*) source.m_unk0x00 = 0;
+	source.m_data = 0;
+	source.m_width = 0;
+	source.m_height = 0;
+	source.m_bpp = 0;
+	source.m_levels = 1;
+	source.m_unk0x0e = 0;
+	source.m_unk0x0e = (((source.m_unk0x0e & 0xff00) | 0x100) & 0xfdff) | 0x400;
+	source.m_unk0x10 = -1;
+	m_unk0x22cd8 = ((cUnk0x549dfcView*) this)->FUN_004c0b70(g_unk0x553888, 0, -1, 0, 1);
+	VTable0x0d4(1, m_unk0x22cd8, 4, 4, 1, &created, 0);
+	source.m_unk0x0e &= 0xfe00;
+	source.m_unk0x10 = 1;
+	source.m_width = 4;
+	source.m_height = 4;
+	source.m_bpp = 0x20;
+	source.m_data = pixels;
+	FILL_MEMORY(pixels, -1, 0x40, fillPixels);
+	GetTexture(m_unk0x22cd8)->FUN_004da540((int) &source);
+
+	m_unk0xc7eec = (int) FUN_004e94b0(1, 12000, 0, 1);
+	((cVertexBuffer*) m_unk0xc7eec)->FUN_004e9d80(1);
+
+	m_unk0xc7ef0 = FUN_004e9e10(0, 18000);
+	if (m_unk0xc7ef0->VTable0x04(0, 18000, 1) == 1) {
+		short* index = (short*) m_unk0xc7ef0->m_data;
+		for (i = 0; i < 3000; i++) {
+			short base = (short) i * 4;
+			*index++ = base;
+			*index++ = base + 1;
+			*index++ = base + 2;
+			*index++ = base + 1;
+			*index++ = base + 3;
+			*index++ = base + 2;
+		}
+		m_unk0xc7ef0->VTable0x08(1, 1);
+	}
+
+	m_unk0xc7efc = FUN_004e9e10(0, 0xc00);
+	if (m_unk0xc7efc->VTable0x04(0, 0xc00, 1) == 1) {
+		short* index = (short*) m_unk0xc7efc->m_data;
+		for (i = 0; i < 0x200; i++) {
+			short base = (short) i * 4;
+			*index++ = base;
+			*index++ = base + 1;
+			*index++ = base + 2;
+			*index++ = base + 1;
+			*index++ = base + 3;
+			*index++ = base + 2;
+		}
+		m_unk0xc7efc->VTable0x08(1, 1);
+	}
+
+	FUN_004ec2c0(1);
+
+	sModelMeshLayers* layers = (sModelMeshLayers*) &m_unk0xc7f04;
+	layers->m_mask = 0;
+	layers->m_count = 0;
+	layers->m_unk0x07 = 2;
+
+	sUnk0x08 layer;
+	layer.m_unk0x00 = 0;
+	layer.m_unk0x04.m_unk0x00 = -1;
+	layer.m_unk0x04.m_unk0x02 = 0;
+	layer.m_unk0x04.m_unk0x03 = 0;
+	layers->FUN_inline_Add(layer);
+	layer.m_unk0x00 = 4;
+	layer.m_unk0x04.m_unk0x00 = -1;
+	layer.m_unk0x04.m_unk0x02 = 1;
+	layer.m_unk0x04.m_unk0x03 = 0;
+	layers->FUN_inline_Add(layer);
+
+	sModelMesh mesh;
+	layer.m_unk0x00 = 0;
+	layer.m_unk0x04.m_unk0x00 = 0;
+	layer.m_unk0x04.m_unk0x02 = 0;
+	layer.m_unk0x04.m_unk0x03 = 0;
+	mesh.m_layers.FUN_inline_Add(layer);
+	VTable0x080(&mesh);
+
+	if (m_unk0xc7ed4 == 1) {
+		CreateVertexBuffers();
+	}
+	FUN_004a7cc0();
+	return 1;
 }
 
 // Flags NVIDIA chips up to the GeForce3 by PCI device id; write-only vertex buffers are then
@@ -977,21 +1318,13 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 			ResetStates();
 
 			float rect[4] = { 0.375f, 0.47f, 0.625f, 0.53f };
-			sTexStageInit state;
-			state.m_unk0x00 = 1;
-			state.m_unk0x04 = 1;
-			state.m_unk0x06 = 0;
-			state.m_unk0x07 = 1;
-			for (int j = 0; j < 4; j++) {
-				state.m_entries[j].m_unk0x00 = -1;
-				state.m_entries[j].m_unk0x04 = -1;
-				state.m_entries[j].m_unk0x06 = 0xf;
-				state.m_entries[j].m_unk0x07 = 3;
-			}
-			state.m_entries[0].m_unk0x00 = 0;
-			state.m_entries[0].m_unk0x04 = (short) m_unk0x810;
-			state.m_entries[0].m_unk0x06 = 0;
-			state.m_entries[0].m_unk0x07 = 0;
+			sModelMeshLayers state;
+			sUnk0x08 stateLayer;
+			stateLayer.m_unk0x00 = 0;
+			stateLayer.m_unk0x04.m_unk0x00 = (short) m_unk0x810;
+			stateLayer.m_unk0x04.m_unk0x02 = 0;
+			stateLayer.m_unk0x04.m_unk0x03 = 0;
+			state.FUN_inline_Add(stateLayer);
 
 			if (m_unk0x810 != -1 && (m_textures[m_unk0x810].m_flags & 1)) {
 				FUN_004d9160(&m_textures[m_unk0x810]);
