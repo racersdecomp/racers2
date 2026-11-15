@@ -628,7 +628,7 @@ int cUnk0x505300::FUN_005066f0(cUnk0x505300* p_other)
 		float cy = c[4] * ea[2] - ea[1] * c[5];
 		float cz = ea[0] * c[5] - ea[2] * n[0];
 		float* eb = (float*) this + 3 + ib * 3;
-		float denom = cy * eb[0] + cz * eb[1] + cx * eb[2];
+		float denom = cy * eb[0] + (cx * eb[2] + cz * eb[1]);
 		if (FUN_inline_Abs(denom) < 1e-7f) {
 			return 0;
 		}
