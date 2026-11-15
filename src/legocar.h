@@ -29,12 +29,16 @@ struct sLegoCarParams {
 	int m_unk0x58;         // 0x58 car index
 	char m_unk0x5c[0x110 - 0x5c];
 	float m_unk0x110;      // 0x110
+	char m_unk0x114[0x130 - 0x114];
+	sVec3 m_unk0x130;      // 0x130
+	sQuat m_unk0x13c;      // 0x13c
 };
 
 // A wheel: a cUnk0x5308d0 (0x2c8 bytes, constructor 0x44b2f0 in another unit).
 class cLegoWheel : public cUnk0x5308d0 {
 public:
 	float FUN_inline_Slip() { return m_unk0x260; }
+	sVec3& FUN_inline_Vec0xd4() { return *(sVec3*) ((char*) this + 0xd4); }
 
 	char m_unk0x18c[0x260 - 0x18c];
 	float m_unk0x260; // 0x260
@@ -84,6 +88,11 @@ public:
 	void VTable0x54(float p_value);   // 0x4449e0
 	int VTable0x50(); // 0x440950
 
+	void FUN_004a3010(int p_pos, int p_rot); // slot 1: 0x4436e0
+	void FUN_00443790(float p_a);
+	void FUN_00443830(sVec3* p_out);
+	void FUN_004438b0(sVec3* p_out);
+	void FUN_00443930(sVec3* p_out, sQuat* p_rot);
 	void FUN_00444280();
 	void FUN_00444310();
 	void FUN_00445160();

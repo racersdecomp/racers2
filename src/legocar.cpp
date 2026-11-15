@@ -7,6 +7,8 @@ const float g_unk0x53157c = 0.25f;
 const float g_unk0x531588 = 0.8f;
 const float g_unk0x53158c = 0.25f;
 
+// GLOBAL: LEGORACERS2 0x531584
+const float g_unk0x531584 = 25.0f;
 // GLOBAL: LEGORACERS2 0x531590
 const float g_unk0x531590 = 5.0f;
 // GLOBAL: LEGORACERS2 0x531594
@@ -85,6 +87,73 @@ inline float FUN_inline_AbsBits(float p_value)
 {
 	int bits = *(int*) &p_value & 0x7fffffff;
 	return *(float*) &bits;
+}
+
+// FUNCTION: LEGORACERS2 0x4436e0
+void cLegoCar::FUN_004a3010(int p_pos, int p_rot)
+{
+	sLegoCarParams* params = m_unk0x1bc;
+	sVec3 pos = *(sVec3*) p_pos;
+	sVec3 offset = params->m_unk0x130;
+	sQuat rot = *(sQuat*) p_rot;
+	pos.m_x = offset.m_x + pos.m_x;
+	pos.m_y = offset.m_y + pos.m_y;
+	pos.m_z = offset.m_z + pos.m_z;
+	rot.FUN_004a5500(params->m_unk0x13c);
+	cObject::FUN_004a3010((int) &pos, (int) &rot);
+}
+
+// FUNCTION: LEGORACERS2 0x443790
+void cLegoCar::FUN_00443790(float p_a)
+{
+	float f = g_unk0x531584 * p_a * *(float*) ((char*) this + 0x178);
+	sMatrix33 m = *FUN_inline_BodyOf(this)->GetMatrix();
+	sVec3* v = (sVec3*) ((char*) this + 0x100);
+	v->m_x = m.m_m[0][2] * f + v->m_x;
+	v->m_y = m.m_m[1][2] * f + v->m_y;
+	v->m_z = m.m_m[2][2] * f + v->m_z;
+}
+
+// FUNCTION: LEGORACERS2 0x443830
+void cLegoCar::FUN_00443830(sVec3* p_out)
+{
+	*p_out = *FUN_inline_BodyOf(m_wheels[2])->GetPos();
+	sVec3* b = FUN_inline_BodyOf(m_wheels[3])->GetPos();
+	p_out->m_x = b->m_x + p_out->m_x;
+	p_out->m_y = b->m_y + p_out->m_y;
+	p_out->m_z = b->m_z + p_out->m_z;
+	p_out->m_x = p_out->m_x * 0.5f;
+	p_out->m_y = p_out->m_y * 0.5f;
+	p_out->m_z = p_out->m_z * 0.5f;
+}
+
+// FUNCTION: LEGORACERS2 0x4438b0
+void cLegoCar::FUN_004438b0(sVec3* p_out)
+{
+	*p_out = m_wheels[2]->FUN_inline_Vec0xd4();
+	sVec3 v = m_wheels[3]->FUN_inline_Vec0xd4();
+	p_out->m_x = (v.m_x + p_out->m_x) * 0.5f;
+	p_out->m_y = (v.m_y + p_out->m_y) * 0.5f;
+	p_out->m_z = (v.m_z + p_out->m_z) * 0.5f;
+}
+
+// FUNCTION: LEGORACERS2 0x443930
+void cLegoCar::FUN_00443930(sVec3* p_out, sQuat* p_rot)
+{
+	sVec3 offset;
+	FUN_004438b0(&offset);
+	sMatrix33 m1;
+	m1.FUN_004a4d30(p_rot);
+	offset.FUN_004a4e00(m1);
+	sMatrix33 m2;
+	m2.FUN_004a4d30(FUN_inline_BodyOf(this)->GetRot());
+	offset.FUN_004a4e00(m2);
+	sVec3 mid;
+	FUN_00443830(&mid);
+	sVec3* pos = FUN_inline_BodyOf(this)->GetPos();
+	p_out->m_x = ((mid.m_x - pos->m_x) - offset.m_x) + p_out->m_x;
+	p_out->m_y = ((mid.m_y - pos->m_y) - offset.m_y) + p_out->m_y;
+	p_out->m_z = ((mid.m_z - pos->m_z) - offset.m_z) + p_out->m_z;
 }
 
 // FUNCTION: LEGORACERS2 0x444280
