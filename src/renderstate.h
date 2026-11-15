@@ -69,6 +69,7 @@ struct sTexEntry {
 // The part of the material description at +0x14.
 struct sTexSet {
 	void FUN_004e2750(unsigned int p_id); // remove the entry with this id and clear its mask bit
+	sTexEntry* FUN_004dede0(int p_id);    // entry of that kind, or 0 (displayrender.cpp)
 
 	unsigned int m_mask;         // 0x00 material id: set of texture kinds (bit n = kind n); also indexes cMaterialList::m_index
 	short m_count;               // 0x04 number of entries
@@ -137,12 +138,5 @@ public:
 	sMaterialTier m_tiers[10];       // 0x3490
 	sMaterialSlot m_slots[9];        // 0x34e0
 };
-
-// The global at 0x58b140 is the display (cDisplay, display.h); this placeholder is what stubs.cpp defines.
-class cUnk0x58b140 {
-public:
-};
-
-extern cUnk0x58b140 g_unk0x58b140;
 
 #endif // RENDERSTATE_H

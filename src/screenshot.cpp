@@ -18,8 +18,6 @@ sFileName g_unk0x679ef8;
 // GLOBAL: LEGORACERS2 0x679f80
 int g_unk0x679f80 = 0;
 
-// The Direct3D device of the display (cDisplay instance 0x58b140, member m_device at 0x7b0).
-extern IDirect3DDevice8* g_unk0x58b8f0;
 
 // FUNCTION: LEGORACERS2 0x4bb1f0
 void FUN_004bb1f0(const sFileName* p_dir)
@@ -40,8 +38,8 @@ void FUN_004bb210()
 		return;
 	}
 
-	g_unk0x58b8f0->CreateImageSurface(screenWidth, screenHeight, D3DFMT_A8R8G8B8, &surface);
-	g_unk0x58b8f0->GetFrontBuffer(surface);
+	g_display.m_device->CreateImageSurface(screenWidth, screenHeight, D3DFMT_A8R8G8B8, &surface);
+	g_display.m_device->GetFrontBuffer(surface);
 
 	int x0;
 	int y0;

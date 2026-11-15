@@ -36,6 +36,14 @@
 		__asm and ecx, 3 __asm je p_label##_done __asm rep stosb __asm p_label##_done:             \
 	}
 
+// The display (renderer) object. Its dynamic initialiser is 0x4ab450 (mov ecx, 0x58b140; jmp 0x4ab9e0).
+// GLOBAL: LEGORACERS2 0x58b140
+cDisplay g_display;
+
+// Layout checks.
+typedef char cDisplaySizeCheck[sizeof(cDisplay) == 0xc7f2c ? 1 : -1];
+typedef char cDisplayMaterialListCheck[offsetof(cDisplay, m_materialList) == 0x25148 ? 1 : -1];
+typedef char cDisplayBindingCheck[offsetof(cDisplay, m_unk0xc7f04) == 0xc7f04 ? 1 : -1];
 // dst = a * b for 4x4 matrices, in the operation order of 0x4abf00.
 static __forceinline void MultiplyMatrices(float* p_dst, const float* p_a, const float* p_b)
 {
@@ -52,7 +60,8 @@ static const float s_oneOver255 = 1.0f / 255.0f;
 
 // The thunk and the 2 pi initialiser at 0x4ab430 are compiler-generated (maths.h). 0x4ab440 /
 // 0x4ab450 / 0x4ab460 are the static initialiser and atexit registration of the display instance at
-// 0x58b140 (see display.h: it is still a placeholder global), 0x4ab470 its destructor.
+// 0x58b140 (g_display above: constructed by cDisplay::cDisplay, destroyed through ~cDisplay ->
+// FUN_004ab470 registered with atexit); they are compiler-generated and not annotated.
 
 #define SET32(p_offset, p_value) (*(int*) ((char*) this + (p_offset)) = (p_value))
 
@@ -382,7 +391,7 @@ cDisplay::cDisplay()
 	m_vbUsage = 0;
 	m_unk0x24570 = 0;
 	SET32(0x245e4, 0);
-	m_unk0x245e8.m_unk0x00 = 0;
+	m_unk0x245e8.m_cur.m_unk0x00 = 0;
 	SET32(0x245ec, 0);
 	d = (int*) ((char*) this + 0x245f0);
 	for (i = 0; i < 0xac; i++) {
@@ -616,9 +625,9 @@ void cDisplay::SetUnk0xc7a2c(float p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4ac080
-void cDisplay::VTable0x130(int p_value)
+void cDisplay::VTable0x130(sDisplayStats* p_out)
 {
-	m_unk0x245e8.FUN_004dd240(p_value);
+	m_unk0x245e8.FUN_004dd240(p_out);
 }
 
 // FUNCTION: LEGORACERS2 0x4ac0a0
@@ -630,7 +639,7 @@ UINT cDisplay::GetMaxTextureSize()
 // FUNCTION: LEGORACERS2 0x4ac0d0
 int cDisplay::GetUnk0xc7eec()
 {
-	return m_unk0xc7eec;
+	return (int) m_unk0xc7eec;
 }
 
 // FUNCTION: LEGORACERS2 0x4ac0e0
@@ -936,7 +945,7 @@ int cDisplay::Init()
 	int created;
 	sTextureSource source;
 
-	*(int*) source.m_unk0x00 = 0;
+	source.m_palette = 0;
 	source.m_data = 0;
 	source.m_width = 0;
 	source.m_height = 0;
@@ -944,11 +953,11 @@ int cDisplay::Init()
 	source.m_levels = 1;
 	source.m_unk0x0e = 0;
 	source.m_unk0x0e = (((source.m_unk0x0e & 0xff00) | 0x100) & 0xfdff) | 0x400;
-	source.m_unk0x10 = -1;
+	source.m_kind = -1;
 	m_unk0x22cd8 = ((cUnk0x549dfcView*) this)->FUN_004c0b70(g_unk0x553888, 0, -1, 0, 1);
 	VTable0x0d4(1, m_unk0x22cd8, 4, 4, 1, &created, 0);
 	source.m_unk0x0e &= 0xfe00;
-	source.m_unk0x10 = 1;
+	source.m_kind = 1;
 	source.m_width = 4;
 	source.m_height = 4;
 	source.m_bpp = 0x20;
@@ -1323,7 +1332,7 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 				VTable0x020(7);
 				if (m_unk0x810 != -1) {
 					VTable0x124(9);
-					VTable0x0f4(rect, &state);
+					VTable0x0f4((sOverlaySpriteDesc*) rect, (sTexSet*) &state); // w2: the original passes a 0x54-byte sprite description here; only 4 floats are known
 					VTable0x124(10);
 				}
 				VTable0x024();

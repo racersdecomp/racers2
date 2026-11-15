@@ -686,6 +686,8 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 	return 0;
 }
 
+#include "display.h"
+
 // FUNCTION: LEGORACERS2 0x4e4e60
 sRenderState::sRenderState(int p_state, int p_value)
 {
