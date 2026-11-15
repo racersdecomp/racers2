@@ -4,6 +4,7 @@
 #include <d3d8.h>
 
 #include "d3dbuffer.h"
+#include "renderstate.h"
 struct sMatrix33;
 struct sVec3;
 class cTerrain2;
@@ -342,7 +343,7 @@ public:
 	virtual void VTable0x0dc();                                         // 0x0dc: 0x4db650
 	virtual int VTable0x0e0(int p_id, sTextureSource* p_source, int, int); // 0x0e0: 0x4d9cb0
 	virtual void VTable0x0e4(int p_index);                              // 0x0e4: 0x4da1e0
-	virtual void VTable0x0e8();                                         // 0x0e8: 0x4aeb30
+	virtual int VTable0x0e8();                                          // 0x0e8: 0x4aeb30 (device caps bit: texture format flag)
 	virtual int VTable0x0ec(int p_id, sTextureSource* p_source, int p_mode, int); // 0x0ec: 0x4d9dc0
 	virtual void VTable0x0f0(cTexture*);                                         // 0x0f0: 0x4dfd80
 	virtual void VTable0x0f4(void*, void*);                             // 0x0f4: 0x4df260
@@ -433,6 +434,13 @@ public:
 	void FUN_004e0d40(int p_buffer, int p_stride, int p_shader);
 	void FUN_004e1e60(int p_value);
 	void FUN_004e1fa0();
+	int FUN_004aec70();
+	int FUN_004e1f20(int p_value);
+	int FUN_004e1f50(int p_value);
+	int FUN_004e1f80(int p_value);
+	void FUN_004e24f0(sMaterialDesc* p_desc);
+	int FUN_004e5f90(sMaterial* p_material, sMaterialDesc* p_desc, int p_flag);
+	int FUN_004e6380();
 	int FUN_004dff90();
 	unsigned int FUN_004dffa0();
 	void FUN_004dbbe0();
@@ -507,7 +515,9 @@ public:
 	int m_unk0x2459c;                             // 0x2459c
 	char m_unk0x245a0[0x245e8 - 0x245a0];         // 0x245a0
 	cUnk0x245e8 m_unk0x245e8;                     // 0x245e8
-	char m_unk0x245ec[0x28768 - 0x245ec];         // 0x245ec
+	char m_unk0x245ec[0x25148 - 0x245ec];         // 0x245ec
+	cMaterialList m_materialList;                 // 0x25148
+	char m_unk0x28724[0x28768 - 0x28724];         // 0x28724
 	cVertexBuffer m_vertexBufferObjects[5000];    // 0x28768
 	sD3DVertexBuffer m_vertexBuffers[0x80];       // 0x8a1e8
 	sD3DIndexBuffer m_indexBuffers[5000];         // 0x8b3e8
