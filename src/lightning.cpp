@@ -1,0 +1,575 @@
+#include "maths.h"
+#include "lightning.h"
+
+#include "bezier.h"
+#include "memmanager.h"
+#include "random.h"
+#include <math.h>
+
+// One compilation unit (0x4fc750 - 0x4fdd10): cLightning. It opens with the maths.h initialiser
+// (0x4fc750 jmp -> 0x4fc760, copy of g_twoPi at 0x6f9a50), not annotated. 0x4fce50 is the
+// compiler-generated destructor of the static control-point array in FUN_004fcba0 (an empty
+// function), and 0x4fdcb0 (jmp) / 0x4fdcc0 is the static initialiser of g_lightningFactory.
+
+// The eight control points of the random Bezier curve (static of FUN_004fcba0, 0x6f99f0, guard
+// bit 0 at 0x6f99ec). The empty destructor is what makes the compiler register 0x4fce50 with atexit.
+struct sLightningControlPoints {
+	~sLightningControlPoints() {}
+
+	sVec3 m_points[8];
+};
+
+struct sLightningTexture {
+	int m_texture;
+	float m_uv[4];
+};
+
+inline float FUN_inline_Random01()
+{
+	return FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f;
+}
+
+// FUNCTION: LEGORACERS2 0x4fc770
+void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_texture)
+{
+	m_desc = p_desc;
+
+	cRandom* random = FUN_004b99b0();
+	float twoPi = g_pi + g_pi;
+	m_unk0x7b8 = (random->m_float1.FUN_inline_Next() - 1.0f) * twoPi;
+	m_unk0x7bc = g_pi * 0.016666668f;
+
+	random = FUN_004b99b0();
+	float r = random->m_float1.FUN_inline_Next() - 1.0f;
+	m_unk0x7c0 = ((r + r + 1.0f) * g_pi) / (float) m_desc->m_numPoints;
+
+	cLightningRenderer* renderer;
+	sModelMesh* mesh = new sModelMesh;
+	m_unk0x7c8 = mesh;
+	m_unk0x7d0 = m_desc->m_numPoints << 2;
+	m_unk0x7cc = m_desc->m_numPoints * 4 - 4;
+	int indexCount = m_unk0x7cc * 3;
+	mesh->m_unk0x04 = (short) p_material;
+	m_unk0x7c8->m_unk0x00 = (short) m_unk0x7cc;
+	m_unk0x7c8->m_unk0x02 = (short) m_unk0x7d0;
+
+	renderer = (cLightningRenderer*) g_unk0x549dfc;
+	m_unk0x7c8->m_unk0x0c = (cVertexBufferView*) renderer->VTable0x44(9, m_unk0x7d0, 1, 1);
+	int i = 0;
+	renderer = (cLightningRenderer*) g_unk0x549dfc;
+	m_unk0x7c8->m_unk0x10 = renderer->VTable0x100(0, indexCount);
+	m_unk0x7c8->m_flags.m_unk0 |= 0x20;
+
+	sModelMeshLayers& layers = m_unk0x7c8->m_layers;
+	layers.m_mask = 0;
+	layers.m_count = 0;
+	layers.m_unk0x07 = 1;
+	sUnk0x08 layer;
+	layer.m_unk0x00 = 0;
+	layer.m_unk0x04.m_unk0x00 = (short) p_texture;
+	layer.m_unk0x04.m_unk0x02 = 0;
+	layer.m_unk0x04.m_unk0x03 = 3;
+	m_unk0x7c8->m_layers.FUN_inline_Add(layer);
+
+	cIndexBufferView* indexBuffer = m_unk0x7c8->m_unk0x10;
+	if (indexBuffer->VTable0x04(0, 0, 1) == 1) {
+		int bytes = indexCount * 2;
+		short* indices = (short*) cMemManager::GetInstance()->FUN_004a40d0(bytes, "Temp indices");
+		short* p = indices;
+		if (0 < (m_unk0x7cc & ~3)) {
+			do {
+				short base = (short) (i * 4);
+				p[0] = base;
+				p[1] = base + 1;
+				p[2] = base + 5;
+				p[3] = base;
+				p[4] = base + 5;
+				p[5] = base + 4;
+				p[6] = base + 3;
+				p[7] = base + 2;
+				p[8] = base + 6;
+				p[9] = base + 3;
+				p[10] = base + 6;
+				p[11] = base + 7;
+				p += 12;
+				i++;
+			} while (i < (m_unk0x7cc >> 2));
+		}
+
+		FUN_inline_Memcpy(indexBuffer->m_unk0x14, indices, bytes);
+		indexBuffer->m_unk0x14 = (short*) ((char*) indexBuffer->m_unk0x14 + bytes);
+		cMemManager::GetInstance()->Free(indices);
+		indexBuffer->VTable0x08(1, 1);
+	}
+
+	i = 0;
+	cLightningVertexBuffer* vertices = (cLightningVertexBuffer*) m_unk0x7c8->m_unk0x0c;
+	if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
+		vertices->VTable0x4c(0);
+		if (0 < (m_unk0x7d0 & ~3)) {
+			do {
+				sVec2 uv(0.0f, 0.0f);
+				vertices->VTable0x90(0, &uv);
+				vertices->VTable0x50();
+				uv = sVec2(1.0f, 0.0f);
+				vertices->VTable0x90(0, &uv);
+				vertices->VTable0x50();
+				uv = sVec2(0.0f, 1.0f);
+				vertices->VTable0x90(0, &uv);
+				vertices->VTable0x50();
+				uv = sVec2(1.0f, 1.0f);
+				vertices->VTable0x90(0, &uv);
+				vertices->VTable0x50();
+				i++;
+			} while (i < (m_unk0x7d0 >> 2));
+		}
+
+		vertices->VTable0x08(1);
+		i = 0;
+	}
+
+	renderer = (cLightningRenderer*) g_unk0x549dfc;
+	renderer->VTable0x48(m_unk0x7c8);
+	m_unk0x7c4 = i;
+	m_unk0x604 = FUN_inline_FloatToInt((float) (int) g_unk0x579140 * m_desc->m_unk0x60);
+	m_unk0x608 = i;
+
+	int n = 2;
+	do {
+		m_unk0x600 = i;
+		FUN_004fcba0(1);
+		n--;
+	} while (n);
+}
+
+// FUNCTION: LEGORACERS2 0x4fcba0
+void cLightningBolt::FUN_004fcba0(int p_init)
+{
+	if (m_unk0x600 != 0) {
+		int i = 0;
+		if (0 < m_desc->m_numPoints) {
+			do {
+				m_unk0x300[i].m_x += m_unk0x480[i].m_x;
+				m_unk0x300[i].m_y += m_unk0x480[i].m_y;
+				m_unk0x300[i].m_z += m_unk0x480[i].m_z;
+				i++;
+			} while (i < m_desc->m_numPoints);
+		}
+
+		m_unk0x600--;
+		return;
+	}
+
+	float t = 0.0f;
+	float step = 1.0f / (float) (m_desc->m_numPoints - 1);
+	float invPeriod = 1.0f / (float) m_unk0x604;
+	static sLightningControlPoints s_points;
+	float extent = m_desc->m_unk0x5c;
+	float half = extent * 0.5f;
+	for (int k = 0; k < 8; k++) {
+		s_points.m_points[k].m_x = FUN_inline_Random01() * extent - half;
+		s_points.m_points[k].m_y = 0.0f;
+		s_points.m_points[k].m_z = FUN_inline_Random01() * extent - half;
+	}
+
+	m_unk0x608 ^= 1;
+	sVec3* newer = (sVec3*) ((char*) this + m_unk0x608 * 0x180);
+	sVec3* older = (sVec3*) ((char*) this + (m_unk0x608 ^ 1) * 0x180);
+	if (p_init == 1) {
+		int i = 0;
+		if (0 < m_desc->m_numPoints) {
+			do {
+				FUN_0050d890(s_points.m_points, 8, t, older);
+				t += step;
+				i++;
+				older++;
+			} while (i < m_desc->m_numPoints);
+		}
+
+		older = (sVec3*) ((char*) this + (m_unk0x608 ^ 1) * 0x180);
+		t = 0.0f;
+	}
+
+	int i = 0;
+	if (0 < m_desc->m_numPoints) {
+		sVec3* vel = &m_unk0x480[0];
+		do {
+			FUN_0050d890(s_points.m_points, 8, t, newer);
+			m_unk0x300[i].m_x = older->m_x;
+			m_unk0x300[i].m_y = older->m_y;
+			m_unk0x300[i].m_z = older->m_z;
+			i++;
+			vel->m_x = (newer->m_x - older->m_x) * invPeriod;
+			vel->m_y = 0.0f;
+			vel->m_z = (newer->m_z - older->m_z) * invPeriod;
+			t += step;
+			vel++;
+			newer++;
+			older++;
+		} while (i < m_desc->m_numPoints);
+	}
+
+	m_unk0x600 = m_unk0x604;
+}
+
+// FUNCTION: LEGORACERS2 0x4fce60
+int cLightningBolt::FUN_004fce60()
+{
+	float half = m_desc->m_unk0x64 * 0.5f;
+	FUN_004fcba0(0);
+
+	sLightningDesc* desc = m_desc;
+	sVec3 dir;
+	dir.m_x = desc->m_end.m_x - desc->m_start.m_x;
+	dir.m_y = desc->m_end.m_y - desc->m_start.m_y;
+	dir.m_z = desc->m_end.m_z - desc->m_start.m_z;
+	sVec3 step = dir;
+	float inv = 1.0f / (float) desc->m_numPoints;
+	step.m_x *= inv;
+	step.m_y *= inv;
+	step.m_z *= inv;
+	dir.FUN_004a4c80();
+
+	desc = m_desc;
+	sVec3 pos = desc->m_start;
+	m_unk0x610[0].m_x = desc->m_start.m_x;
+	m_unk0x610[0].m_y = desc->m_start.m_y;
+	m_unk0x610[0].m_z = desc->m_start.m_z;
+	sVec3* last = (sVec3*) ((char*) this + 0x604 + desc->m_numPoints * 12);
+	last->m_x = desc->m_end.m_x;
+	last->m_y = desc->m_end.m_y;
+	last->m_z = desc->m_end.m_z;
+
+	int i = 1;
+	if (1 < m_desc->m_numPoints - 1) {
+		do {
+			pos.m_x += step.m_x;
+			pos.m_y += step.m_y;
+			pos.m_z += step.m_z;
+			m_unk0x610[i].m_x = (FUN_inline_Random01() * m_desc->m_unk0x64 + pos.m_x) - half;
+			m_unk0x610[i].m_y = (FUN_inline_Random01() * m_desc->m_unk0x64 + pos.m_y) - half;
+			m_unk0x610[i].m_z = (FUN_inline_Random01() * m_desc->m_unk0x64 + pos.m_z) - half;
+			i++;
+		} while (i < m_desc->m_numPoints - 1);
+	}
+
+	// A vector that is not (nearly) parallel to the direction, to build the side vector from.
+	sVec3 ref;
+	ref.m_x = 0.0f;
+	ref.m_y = 0.0f;
+	ref.m_z = 1.0f;
+	if (FUN_inline_Abs(dir.m_z) > 0.9f) {
+		ref.m_x = 0.0f;
+		ref.m_y = 1.0f;
+		ref.m_z = 0.0f;
+	}
+
+	m_unk0x790.FUN_inline_Cross(ref, dir);
+	m_unk0x790.FUN_004a4c80();
+	m_unk0x79c.FUN_inline_Cross(m_unk0x790, dir);
+	m_unk0x79c.FUN_004a4c80();
+
+	m_unk0x7d4.FUN_inline_SetColumn(0, m_unk0x790.m_x, m_unk0x790.m_y, m_unk0x790.m_z);
+	m_unk0x7d4.FUN_inline_SetColumn(1, dir.m_x, dir.m_y, dir.m_z);
+	m_unk0x7d4.FUN_inline_SetColumn(2, m_unk0x79c.m_x, m_unk0x79c.m_y, m_unk0x79c.m_z);
+
+	int phaseIndex = 0;
+	int n = m_desc->m_numPoints;
+	int phaseStep = 0x800000 / (n - 1);
+	float phase = m_unk0x7b8;
+	float base = m_desc->m_unk0x58;
+	i = 0;
+	if (0 < n) {
+		do {
+			if (g_sineTableReady == 0) {
+				FUN_004a5e10(g_sineTable, 0x100);
+				g_sineTableReady = 1;
+			}
+
+			float wave = (float) sin(phase) * g_sineTable[phaseIndex >> 16];
+			phaseIndex += phaseStep;
+			phase += m_unk0x7c0;
+			sVec3 offset;
+			offset.m_x = (base + m_unk0x300[i].m_x) * wave;
+			offset.m_y = m_unk0x300[i].m_y * wave;
+			offset.m_z = m_unk0x300[i].m_z * wave;
+			offset.FUN_004a4e00(m_unk0x7d4);
+			i++;
+			m_unk0x610[i - 1].m_x += offset.m_x;
+			m_unk0x610[i - 1].m_y += offset.m_y;
+			m_unk0x610[i - 1].m_z += offset.m_z;
+		} while (i < m_desc->m_numPoints);
+	}
+
+	desc = m_desc;
+	m_unk0x7b8 = m_unk0x7bc + m_unk0x7b8;
+	m_unk0x7a8 = desc->m_end;
+	m_unk0x7a8.m_x -= desc->m_start.m_x;
+	m_unk0x7a8.m_y -= desc->m_start.m_y;
+	m_unk0x7a8.m_z -= desc->m_start.m_z;
+	m_unk0x7a8.m_x *= 0.5f;
+	m_unk0x7a8.m_y *= 0.5f;
+	m_unk0x7a8.m_z *= 0.5f;
+	float radius = desc->m_unk0x64 * 0.5f + desc->m_unk0x5c + desc->m_unk0x58;
+	float length = (float) sqrt(m_unk0x7a8.m_z * m_unk0x7a8.m_z + m_unk0x7a8.m_y * m_unk0x7a8.m_y + m_unk0x7a8.m_x * m_unk0x7a8.m_x);
+	if (length > radius) {
+		radius = length;
+	}
+
+	m_unk0x7b4 = desc->m_unk0x6c + desc->m_unk0x6c + radius;
+	m_unk0x7a8.m_x += desc->m_start.m_x;
+	m_unk0x7a8.m_y = desc->m_start.m_y + m_unk0x7a8.m_y;
+	m_unk0x7a8.m_z = desc->m_start.m_z + m_unk0x7a8.m_z;
+	m_unk0x7c4 = 0;
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4fd400
+void cLightningBolt::FUN_004fd400()
+{
+	if (m_unk0x7c4 == 0) {
+		float width = m_desc->m_unk0x54;
+		cLightningVertexBuffer* vertices = (cLightningVertexBuffer*) m_unk0x7c8->m_unk0x0c;
+		m_unk0x790.m_x = width * m_unk0x790.m_x;
+		m_unk0x790.m_y = width * m_unk0x790.m_y;
+		m_unk0x790.m_z = width * m_unk0x790.m_z;
+		width = m_desc->m_unk0x54;
+		m_unk0x79c.m_x = width * m_unk0x79c.m_x;
+		m_unk0x79c.m_y = width * m_unk0x79c.m_y;
+		m_unk0x79c.m_z = width * m_unk0x79c.m_z;
+		if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
+			char* out = (char*) vertices->VTable0x38(0) + vertices->VTable0x3c();
+			int stride = vertices->VTable0x2c();
+			int n = m_desc->m_numPoints;
+			sVec3* point = m_unk0x610;
+			if (0 < n) {
+				do {
+					*(float*) out = point->m_x + m_unk0x790.m_x;
+					*(float*) (out + 4) = m_unk0x790.m_y + point->m_y;
+					*(float*) (out + 8) = point->m_z + m_unk0x790.m_z;
+					out += stride;
+					*(float*) out = point->m_x - m_unk0x790.m_x;
+					*(float*) (out + 4) = point->m_y - m_unk0x790.m_y;
+					*(float*) (out + 8) = point->m_z - m_unk0x790.m_z;
+					out += stride;
+					*(float*) out = point->m_x + m_unk0x79c.m_x;
+					*(float*) (out + 4) = m_unk0x79c.m_y + point->m_y;
+					*(float*) (out + 8) = point->m_z + m_unk0x79c.m_z;
+					out += stride;
+					*(float*) out = point->m_x - m_unk0x79c.m_x;
+					*(float*) (out + 4) = point->m_y - m_unk0x79c.m_y;
+					*(float*) (out + 8) = point->m_z - m_unk0x79c.m_z;
+					out += stride;
+					n--;
+					point++;
+				} while (n != 0);
+			}
+
+			vertices->VTable0x08(1);
+		}
+
+		m_unk0x7c4 = 1;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4fd580
+void cLightningBolt::FUN_004fd580()
+{
+	if (g_unk0x679ef0->m_unk0x270.FUN_inline_IsVisible(&m_unk0x7a8, m_unk0x7b4)) {
+		FUN_004fd400();
+		cLightningRenderer* renderer = (cLightningRenderer*) g_unk0x549dfc;
+		renderer->VTable0x4c(m_unk0x7c8);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4fd600
+void cLightningBolt::FUN_004fd600()
+{
+	sModelMesh* mesh = m_unk0x7c8;
+	if (mesh) {
+		delete mesh;
+		m_unk0x7c8 = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4fd630
+cLightning::cLightning(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+{
+	m_desc = *(sLightningDesc*) p_desc;
+}
+
+// FUNCTION: LEGORACERS2 0x4fd730
+void cLightning::FUN_004a2f10()
+{
+	cObject::FUN_004a2f10();
+
+	sLightningMaterial material;
+	material.m_dw[12] = 0x3f800000;
+	material.m_dw[13] = 0x3f800000;
+	material.m_dw[14] = 0x3f800000;
+	material.m_dw[15] = 0x3f800000;
+	material.m_dw[18] = 4;
+
+	m_unk0x20b4 = 1;
+	cLightningRenderer* renderer = (cLightningRenderer*) g_unk0x549dfc;
+	m_unk0x20a8 = renderer->FUN_004c0770(&material, 0);
+	renderer = (cLightningRenderer*) g_unk0x549dfc;
+	m_unk0x20ac = renderer->FUN_004c0b70("game data\\common\\textures\\lightning.tga", 0, -1, 1, 1);
+	renderer = (cLightningRenderer*) g_unk0x549dfc;
+	m_unk0x20b0 = renderer->FUN_004c0b70("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", 0, -1, 1, 1);
+
+	sVec3 delta = m_desc.m_end;
+	delta.m_x -= m_desc.m_start.m_x;
+	delta.m_y -= m_desc.m_start.m_y;
+	delta.m_z -= m_desc.m_start.m_z;
+	if ((delta.m_x * delta.m_x + delta.m_y * delta.m_y + delta.m_z * delta.m_z) < 0.001f) {
+		m_desc.m_end = m_desc.m_start;
+		m_desc.m_end.m_x = m_desc.m_end.m_x + 1.0f;
+	}
+
+	int i = 0;
+	do {
+		sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
+		m_unk0x20b8[i] = node;
+		if (node) {
+			sVec3* pos = &m_desc.m_start;
+			if (i != 0) {
+				pos = &m_desc.m_end;
+			}
+
+			node->m_unk0x10 = *pos;
+			// The texture and its coordinates (0, 1), (1, 0), built without sVec2's constructor.
+			sLightningTexture tex;
+			tex.m_texture = m_unk0x20b0;
+			tex.m_uv[0] = 0.0f;
+			tex.m_uv[1] = 1.0f;
+			tex.m_uv[2] = 1.0f;
+			tex.m_uv[3] = 0.0f;
+			*(sLightningTexture*) &node->m_unk0x20 = tex;
+			node->FUN_inline_SetSize(m_desc.m_unk0x6c, m_desc.m_unk0x6c);
+			node->m_unk0x48 = 4;
+			*(float*) &node->m_unk0x44 = -0.01f;
+		}
+
+		i++;
+	} while (i < 2);
+
+	i = 0;
+	if (0 < m_desc.m_numBolts) {
+		do {
+			m_unk0x058[i].FUN_004fc770(&m_desc, m_unk0x20a8, m_unk0x20ac);
+			i++;
+		} while (i < m_desc.m_numBolts);
+	}
+
+	VTable0x18(0.0f);
+}
+
+// FUNCTION: LEGORACERS2 0x4fda30
+int cLightning::VTable0x18(float p_time)
+{
+	float scale = FUN_inline_Random01() * m_desc.m_unk0x6c + m_desc.m_unk0x6c;
+	int i = 0;
+	if (0 < m_desc.m_numBolts) {
+		do {
+			m_unk0x058[i].FUN_004fce60();
+			i++;
+		} while (i < m_desc.m_numBolts);
+	}
+
+	sUnk0x67a318Node** node = m_unk0x20b8;
+	int n = 2;
+	do {
+		if (*node) {
+			(*node)->FUN_inline_SetSize(scale, scale);
+		}
+
+		node++;
+		n--;
+	} while (n);
+
+	if (m_desc.m_unk0x68 != 1.0f) {
+		if (FUN_inline_Random01() < m_desc.m_unk0x68) {
+			m_unk0x20b4 ^= 1;
+		}
+	}
+
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4fdb20
+void cLightning::FUN_004aa790()
+{
+	if (m_unk0x20b4) {
+		if (m_unk0x20b8[0]) {
+			cLightningRenderer* renderer = (cLightningRenderer*) g_unk0x549dfc;
+			int dist = renderer->FUN_004bdf00(&m_desc.m_start);
+			renderer = (cLightningRenderer*) g_unk0x549dfc;
+			renderer->m_unk0x7c->VTable0x00(5, 0, this, dist);
+			if (m_unk0x20b8[0]) {
+				renderer = (cLightningRenderer*) g_unk0x549dfc;
+				dist = renderer->FUN_004bdf00(&m_desc.m_start);
+				renderer = (cLightningRenderer*) g_unk0x549dfc;
+				renderer->m_unk0x7c->VTable0x00(2, 0, m_unk0x20b8[0], dist);
+			}
+		}
+
+		if (m_unk0x20b8[1]) {
+			cLightningRenderer* renderer = (cLightningRenderer*) g_unk0x549dfc;
+			int dist = renderer->FUN_004bdf00(&m_desc.m_end);
+			renderer = (cLightningRenderer*) g_unk0x549dfc;
+			renderer->m_unk0x7c->VTable0x00(2, 0, m_unk0x20b8[1], dist);
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4fdbd0
+void cLightning::VTable0x34(int p_a)
+{
+	cLightningRenderer* renderer = (cLightningRenderer*) g_unk0x549dfc;
+	renderer->VTable0x34();
+	int i = 0;
+	if (0 < m_desc.m_numBolts) {
+		do {
+			m_unk0x058[i].FUN_004fd580();
+			i++;
+		} while (i < m_desc.m_numBolts);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4fdc10
+void cLightning::FUN_004a2fe0()
+{
+	int i = m_desc.m_numBolts - 1;
+	if (i >= 0) {
+		do {
+			m_unk0x058[i].FUN_004fd600();
+			i--;
+		} while (i >= 0);
+	}
+
+	if (m_unk0x20b8[1]) {
+		g_unk0x67a318.FUN_004bd590(m_unk0x20b8[1]);
+	}
+
+	if (m_unk0x20b8[0]) {
+		g_unk0x67a318.FUN_004bd590(m_unk0x20b8[0]);
+	}
+
+	cLightningRenderer* renderer = (cLightningRenderer*) g_unk0x549dfc;
+	renderer->FUN_004c0ee0(m_unk0x20b0, 1);
+	renderer = (cLightningRenderer*) g_unk0x549dfc;
+	renderer->FUN_004c0ee0(m_unk0x20ac, 1);
+	renderer = (cLightningRenderer*) g_unk0x549dfc;
+	renderer->FUN_004c1050(m_unk0x20a8);
+	cObject::FUN_004a2fe0();
+}
+
+// GLOBAL: LEGORACERS2 0x6f99d0
+cLightningFactory g_lightningFactory("cLightning");
+
+// FUNCTION: LEGORACERS2 0x4fdce0
+cObject* cLightningFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	return new cLightning(p_desc);
+}
