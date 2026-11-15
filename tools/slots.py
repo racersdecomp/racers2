@@ -437,7 +437,9 @@ def _cls_match(h, cl):
 
 def cmd_status(args):
     base = os.environ.get('LR2_SLOTS_DIR') or os.path.join(shared_root(), 'notes', 'slots')
-    pools = args or (sorted(os.listdir(base)) if os.path.isdir(base) else [])
+    # (rt5) only directories are pools: notes/slots also holds plain files (last_grant)
+    pools = args or (sorted(x for x in os.listdir(base) if os.path.isdir(os.path.join(base, x)))
+                     if os.path.isdir(base) else [])
     for pool in pools:
         d = pool_dir(pool)
         hs, ws = scan(d, 'h-'), scan(d, 'w-')

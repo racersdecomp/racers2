@@ -159,6 +159,7 @@ def fmtnum(v):
 
 COMM = {'+', '*'}
 FULL = False  # --full: also list events that follow from an inner difference
+OUTIDX = True  # out-parameter slots named by element (out0/out1/out2)
 LOOSE = True  # memory leaves by offset only (base pointer tracking differs too often between the two sides)
 
 
@@ -367,8 +368,10 @@ class Interp:
             for r in ('eax', 'ecx', 'edx'):
                 s['reg'][r] = 'callret'
             for k in list(s['slot']):
-                if any(0 <= k - t < 0x30 for t in s['taken']):
-                    s['slot'][k] = 'out'
+                bases = [t for t in s['taken'] if 0 <= k - t < 0x30]
+                if bases:
+                    # the element of the out-parameter (x / y / z ...) keeps the grouping visible
+                    s['slot'][k] = 'out%d' % ((k - max(bases)) // 4) if OUTIDX else 'out'
             s['mem'] = {}
             s['st'] = []
             s['pending'] = True

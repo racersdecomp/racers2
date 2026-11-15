@@ -791,7 +791,7 @@ void cAISupervisor::FUN_004b6230(cAISection** p_section, int* p_quad, float* p_p
 			float cx = p_pos[0];
 			float cy = p_pos[1];
 			float cz = p_pos[2] - next->m_pos.m_z;
-			if (!(distSq <= (cx - next->m_pos.m_x) * (cx - next->m_pos.m_x) + (cy - next->m_pos.m_y) * (cy - next->m_pos.m_y) + cz * cz)) {
+			if (!(distSq <= (cx - next->m_pos.m_x) * (cx - next->m_pos.m_x) + ((cy - next->m_pos.m_y) * (cy - next->m_pos.m_y) + cz * cz))) {
 				continue;
 			}
 		}
@@ -1065,9 +1065,10 @@ void cAISupervisor::FUN_004b6930(cAISection** p_section, int* p_quad, float* p_p
 	int quad = *p_quad;
 	sAIQuadRec* rec = &section->m_quads[quad];
 	int count = m_count;
-	float bestDistSq = (p_pos[0] - rec->m_pos.m_x) * (p_pos[0] - rec->m_pos.m_x) +
-					   (p_pos[1] - rec->m_pos.m_y) * (p_pos[1] - rec->m_pos.m_y) +
-					   (p_pos[2] - rec->m_pos.m_z) * (p_pos[2] - rec->m_pos.m_z);
+	float bx = p_pos[0] - rec->m_pos.m_x;
+	float by = p_pos[1] - rec->m_pos.m_y;
+	float bz = p_pos[2] - rec->m_pos.m_z;
+	float bestDistSq = bx * bx + (by * by + bz * bz);
 	if (count < 1) {
 		*p_section = section;
 		*p_quad = quad;
@@ -1079,9 +1080,10 @@ void cAISupervisor::FUN_004b6930(cAISection** p_section, int* p_quad, float* p_p
 		int j = 0;
 		sAIQuadRec* r = &(*list)->m_quads[0];
 		do {
-			float distSq = (p_pos[0] - r->m_pos.m_x) * (p_pos[0] - r->m_pos.m_x) +
-						   (p_pos[1] - r->m_pos.m_y) * (p_pos[1] - r->m_pos.m_y) +
-						   (p_pos[2] - r->m_pos.m_z) * (p_pos[2] - r->m_pos.m_z);
+			float dx = p_pos[0] - r->m_pos.m_x;
+			float dy = p_pos[1] - r->m_pos.m_y;
+			float dz = p_pos[2] - r->m_pos.m_z;
+			float distSq = dx * dx + (dy * dy + dz * dz);
 			if (distSq < bestDistSq) {
 				section = *list;
 				quad = j;
