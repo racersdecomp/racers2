@@ -841,11 +841,6 @@ void cBonusMars::VTable0x60()
 {
 }
 
-// autostub: ?FUN_00452a40@cBonusPerson@@QAEXPAUsQuat@@@Z - 0x452a40 is annotated at src/skelmobile.cpp:204
-void cBonusPerson::FUN_00452a40(sQuat*)
-{
-}
-
 // autostub: ?VTable0x04@cCineController@@UAEXXZ - not annotated (tools/stub_addresses.txt)
 // Slots 1 and 2 of cCineController are the shared empty function 0x479030.
 void cCineController::VTable0x04()
@@ -943,26 +938,6 @@ void cLR2App::VTable0x44()
 
 // autostub: ?VTable0x48@cLR2App@@UAEXXZ
 void cLR2App::VTable0x48()
-{
-}
-
-// autostub: ?FUN_004524c0@cMiniFigPart@@QAEXPAVcMiniFigCar@@H@Z - 0x4524c0 is annotated at src/skelmobile.cpp:94
-void cMiniFigPart::FUN_004524c0(cMiniFigCar*, int)
-{
-}
-
-// autostub: ?FUN_004525b0@cMiniFigPart@@QAEXMH@Z - 0x4525b0 is annotated at src/skelmobile.cpp:115
-void cMiniFigPart::FUN_004525b0(float, int)
-{
-}
-
-// autostub: ?FUN_00452a80@cMiniFigPart@@QAEXM@Z - 0x452a80 is annotated at src/skelmobile.cpp:217
-void cMiniFigPart::FUN_00452a80(float)
-{
-}
-
-// autostub: ?FUN_00453210@cMiniFigPart@@QAEXH@Z - 0x453210 is annotated at src/skelmobile.cpp:363
-void cMiniFigPart::FUN_00453210(int)
 {
 }
 
