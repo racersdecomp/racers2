@@ -5,7 +5,6 @@
 // src/stubs.cpp (or your own file) and this copy goes away on the next build.
 
 #include "aicommon.h"
-#include "aiinput.h"
 #include "aisupervisor.h"
 #include "anmcache.h"
 #include "app.h"
@@ -32,7 +31,6 @@
 #include "effectsmanager.h"
 #include "enginefactoryrefs.h"
 #include "fade.h"
-#include "file.h"
 #include "frontend.h"
 #include "gameflow.h"
 #include "gamemanager.h"
@@ -60,10 +58,9 @@
 #include "pickupmanager.h"
 #include "profile.h"
 #include "racemanager.h"
-#include "rendergroupcache.h"
-#include "renderstate.h"
 #include "sclist32.h"
 #include "scrollingmenu.h"
+#include "skeleton.h"
 #include "skidmark.h"
 #include "slizerdisk.h"
 #include "specialglyphs.h"
@@ -896,19 +893,6 @@ long __stdcall CMediaPosition::Invoke(long, const _GUID&, unsigned long, unsigne
 	return 0;
 }
 
-// autostub: ?FUN_004a80c0@cModel@@QAEHPAVcFile@@HI@Z
-// STUB: LEGORACERS2 0x4a80c0
-int cModel::FUN_004a80c0(cFile*, int, unsigned int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004a8140@cModel@@QAEXPBDPAVcFile@@HH@Z
-// STUB: LEGORACERS2 0x4a8140
-void cModel::FUN_004a8140(const char*, cFile*, int, int)
-{
-}
-
 // autostub: ?ResetTextureStages@cDisplay@@QAEXXZ
 // STUB: LEGORACERS2 0x4ae010
 void cDisplay::ResetTextureStages()
@@ -969,52 +953,9 @@ int cInputManager::VTable0x04()
 	return 0;
 }
 
-// autostub: ?FUN_004b8f40@cUnk0x54a330@@QAEXH@Z
-// STUB: LEGORACERS2 0x4b8f40
-void cUnk0x54a330::FUN_004b8f40(int)
-{
-}
-
 // autostub: ?FUN_004b9030@cUnk0x54a330@@QAEXXZ
 // STUB: LEGORACERS2 0x4b9030
 void cUnk0x54a330::FUN_004b9030()
-{
-}
-
-// autostub: ?FUN_004b9040@cUnk0x54a330@@QAEXPAI0@Z
-// STUB: LEGORACERS2 0x4b9040
-void cUnk0x54a330::FUN_004b9040(unsigned int*, unsigned int*)
-{
-}
-
-// autostub: ?FUN_004b90b0@cUnk0x54a330@@QAEXHPBD@Z
-// STUB: LEGORACERS2 0x4b90b0
-void cUnk0x54a330::FUN_004b90b0(int, const char*)
-{
-}
-
-// autostub: ?FUN_004b9190@cUnk0x54a330@@QAEXHPBD@Z
-// STUB: LEGORACERS2 0x4b9190
-void cUnk0x54a330::FUN_004b9190(int, const char*)
-{
-}
-
-// autostub: ?FUN_004b9280@cUnk0x54a330@@QAEHXZ
-// STUB: LEGORACERS2 0x4b9280
-int cUnk0x54a330::FUN_004b9280()
-{
-	return 0;
-}
-
-// autostub: ?FUN_004b92b0@sAIAnalog@@QAEXPBUsAIInput@@@Z
-// STUB: LEGORACERS2 0x4b92b0
-void sAIAnalog::FUN_004b92b0(const sAIInput*)
-{
-}
-
-// autostub: ?FUN_004b9370@sInputDeviceRecord@@QAEXPBU1@@Z
-// STUB: LEGORACERS2 0x4b9370
-void sInputDeviceRecord::FUN_004b9370(const sInputDeviceRecord*)
 {
 }
 
@@ -1027,18 +968,6 @@ void FUN_004b95e0()
 // autostub: ?FUN_004bec30@cGfDisplayView@@QAEXHHH@Z
 // STUB: LEGORACERS2 0x4bec30
 void cGfDisplayView::FUN_004bec30(int, int, int)
-{
-}
-
-// autostub: ?FUN_004c26e0@sCamOwner@@QAEXH@Z
-// STUB: LEGORACERS2 0x4c26e0
-void sCamOwner::FUN_004c26e0(int)
-{
-}
-
-// autostub: ?FUN_004c2b60@cMiniFigPart@@QAEXPAUsVec3@@PAUsQuat@@@Z
-// STUB: LEGORACERS2 0x4c2b60
-void cMiniFigPart::FUN_004c2b60(sVec3*, sQuat*)
 {
 }
 
@@ -1120,25 +1049,15 @@ void cUnk0x245e8::FUN_004dd240(int)
 {
 }
 
-// autostub: ?FUN_004e67c0@cObjectList@@QAEXM@Z
-// STUB: LEGORACERS2 0x4e67c0
-void cObjectList::FUN_004e67c0(float)
-// autostub: ?FUN_004e1c80@cMaterialList@@QAEHH@Z
-// STUB: LEGORACERS2 0x4e1c80
-int cMaterialList::FUN_004e1c80(int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004e1e60@cDisplay@@QAEXH@Z
-// STUB: LEGORACERS2 0x4e1e60
-void cDisplay::FUN_004e1e60(int)
+// autostub: ?FUN_004f60f0@sSkelBone@@QAEXPBFPAVcSkeleton@@@Z
+// STUB: LEGORACERS2 0x4f60f0
+void sSkelBone::FUN_004f60f0(const short*, cSkeleton*)
 {
 }
 
-// autostub: ?FUN_004e1fa0@cDisplay@@QAEXXZ
-// STUB: LEGORACERS2 0x4e1fa0
-void cDisplay::FUN_004e1fa0()
+// autostub: ?FUN_004f61a0@sSkelBone@@QAEXXZ
+// STUB: LEGORACERS2 0x4f61a0
+void sSkelBone::FUN_004f61a0()
 {
 }
 
@@ -1472,6 +1391,11 @@ sNetRec::sNetRec()
 // autostub: ??1sRacerProgress@@QAE@XZ - not annotated (tools/stub_addresses.txt)
 // 0x479030 again (shared bare ret).
 sRacerProgress::~sRacerProgress()
+{
+}
+
+// autostub: ??0sSkelBone@@QAE@XZ
+sSkelBone::sSkelBone()
 {
 }
 
