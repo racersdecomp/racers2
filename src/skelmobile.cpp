@@ -8,9 +8,11 @@ extern float g_unk0x579118;
 extern float g_unk0x5790cc;
 #include "gmglobals.h" // g_unk0x55dfd4
 #include "screenprinter.h"
+#include "skeleton.h"
 
 // ci-ui merge: views of other units forward inline to the real classes.
 inline sSkelRecord* cSkelUnk54::FUN_004a6440() { return (sSkelRecord*) ((cUnk0x54*) this)->FUN_004a6440(); }
+inline void cSkelBase::FUN_004c24b0(const sVec3* p_vec) { ((cSkeleton*) this)->FUN_004c24b0(p_vec); }
 extern char g_unk0x553888[];
 
 
@@ -106,10 +108,97 @@ void cSkelMobile::FUN_004524c0(cSkelOwner* p_owner, int p_a)
 	m_unk0x2dc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 }
 
-// STUB: LEGORACERS2 0x4525b0
+// Per-frame update. Rotates the owner's requested movement (at 0x1f8) into the body's frame, turns it
+// into a force that cancels the part of the velocity change along the axis at 0x2ac and applies it
+// to the skeleton (not while 0x2f8, a timer, runs or when the "on ground" bit 4 is clear), then
+// turns the axis at 0x2b8 towards the one at 0x2c4 and the body's rotation to match.
+// FUNCTION: LEGORACERS2 0x4525b0
 void cSkelMobile::FUN_004525b0(float p_time, int p_a)
 {
-	// 1162 bytes
+	sVec3 v = *(sVec3*) ((char*) this + 0x1f8);
+	sMatrix33 mat;
+	mat.FUN_004a4d30(Body0x1c());
+	v.FUN_004a4e00(mat);
+	m_unk0x2a8 &= 0xfffffff7;
+	if (v.m_y * v.m_y + v.m_z * v.m_z + v.m_x * v.m_x < 0.001f) {
+		m_unk0x2a8 |= 8;
+	}
+
+	float scale = m_unk0x2f4;
+	sVec3 d;
+	d.m_x = v.m_x * p_time * scale - m_unk0x118.m_x;
+	d.m_y = v.m_y * p_time * scale - m_unk0x118.m_y;
+	d.m_z = v.m_z * p_time * scale - m_unk0x118.m_z;
+	float dot = d.m_z * m_unk0x2ac.m_z + d.m_y * m_unk0x2ac.m_y + d.m_x * m_unk0x2ac.m_x;
+	sVec3 e = d;
+	if (dot != 0.0f && sqrt(e.FUN_00431ef0(e)) != 0.0f) {
+		e.FUN_004a4c80();
+		e.m_x = e.m_x * dot;
+		e.m_y = e.m_y * dot;
+		e.m_z = e.m_z * dot;
+		d.m_x = d.m_x - e.m_x;
+		d.m_y = d.m_y - e.m_y;
+		d.m_z = d.m_z - e.m_z;
+	}
+
+	float inv = 1.0f / g_unk0x5790d4;
+	sVec3 w;
+	w.m_x = inv * d.m_x;
+	w.m_y = inv * d.m_y;
+	w.m_z = inv * d.m_z;
+	float f = m_unk0x178 * 0.4f;
+	w.m_x = f * w.m_x;
+	w.m_y = w.m_y * f;
+	w.m_z = w.m_z * f;
+	if (p_a == 0) {
+		m_unk0x2f8 = 0;
+	}
+
+	if (m_unk0x2f8 > 0.0f || !(m_unk0x2a8 & 4)) {
+		w = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	}
+
+	FUN_004c24b0(&w);
+	m_unk0x2a8 |= 0x10;
+	sVec3 a = m_unk0x2b8;
+	sVec3 b = m_unk0x2c4;
+	sVec3 c;
+	c.m_z = a.m_y * b.m_x - b.m_y * a.m_x;
+	c.m_x = a.m_z * b.m_y - a.m_y * b.m_z;
+	c.m_y = b.m_z * a.m_x - a.m_z * b.m_x;
+	float len = sqrt(c.FUN_00431ef0(c));
+	if (len != 0.0f) {
+		float negInv = -1.0f / len;
+		c.m_x = negInv * c.m_x;
+		c.m_y = c.m_y * negInv;
+		c.m_z = c.m_z * negInv;
+		sVec3 n;
+		n.m_z = c.m_y * b.m_x - b.m_y * c.m_x;
+		n.m_x = c.m_z * b.m_y - c.m_y * b.m_z;
+		n.m_y = b.m_z * c.m_x - c.m_z * b.m_x;
+		float nlen = sqrt(n.m_y * n.m_y + n.m_z * n.m_z + n.m_x * n.m_x);
+		if (nlen != 0.0f) {
+			float nInv = 1.0f / nlen;
+			m_unk0x2b8.m_x = n.m_x * nInv;
+			m_unk0x2b8.m_y = n.m_y * nInv;
+			m_unk0x2b8.m_z = n.m_z * nInv;
+		}
+	}
+
+	if (m_unk0x2e8 != 0) {
+		sVec3 zero;
+		zero.m_x = 0.0f;
+		zero.m_y = 0.0f;
+		zero.m_z = 0.0f;
+		sQuat q;
+		q.FUN_004a5850(m_unk0x2b8, zero, m_unk0x2c4, 0);
+		Body0x24(&q);
+	}
+
+	m_unk0x2f8 = m_unk0x2f8 - g_unk0x5790d4;
+	if (m_unk0x2f8 < 0.0f) {
+		m_unk0x2f8 = 0;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x452a40
