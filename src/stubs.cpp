@@ -213,9 +213,6 @@ cUnk0x549dfc* g_unk0x549dfc;
 // GLOBAL: LEGORACERS2 0x549e80
 cControllerInputManager* g_unk0x549e80;
 
-// GLOBAL: LEGORACERS2 0x549fbc
-cControllerSync* g_unk0x549fbc;
-
 // GLOBAL: LEGORACERS2 0x54a3dc
 cObjectFactory* g_unk0x54a3dc;
 

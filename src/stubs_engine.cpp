@@ -36,35 +36,6 @@ int cDisplay::FUN_004aeaf0(IDirect3DSurface8* p_surface)
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4b2670
-int cNetwork::FUN_004b2670(int p_a)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4b26b0
-int cNetwork::FUN_004b26b0()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4b26f0
-sNetPlayer* cNetwork::FUN_004b26f0()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4b2790
-void cNetwork::FUN_004b2790(int p_a, int p_b)
-{
-}
-
-// STUB: LEGORACERS2 0x4b27e0
-int cNetwork::FUN_004b27e0()
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x4b9030
 void cUnk0x54a330::FUN_004b9030()
 {
@@ -127,6 +98,3 @@ float g_unk0x579114;
 
 // GLOBAL: LEGORACERS2 0x653080
 cInputManager g_unk0x653080;
-
-// GLOBAL: LEGORACERS2 0x654768
-char g_unk0x654768[0x240];

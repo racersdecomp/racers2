@@ -3,11 +3,13 @@
 
 #include <windows.h>
 #include <dplay8.h>
+#include <dplobby8.h>
+#include <wchar.h>
 
 #include "controller.h"
 
-// DirectPlay networking (0x4f2fb0 - 0x4f4910). The network object g_unk0x654768 (class cNetwork,
-// vtable 0x535be8) is split over two units: the rest of the class is at 0x4b14e0 - 0x4b2870. All
+// DirectPlay networking (0x4f2fb0 - 0x4f4910). The network object g_network (class cNetwork,
+// vtable 0x535be8) is split over two units: the rest of the class is at 0x4b13e0 - 0x4b2940 (netsession.cpp). All
 // names here are guesses from behaviour.
 
 // Event passed to the message handler.
@@ -139,10 +141,10 @@ struct sNetInputPacket {
 
 // SIZE 0x250
 struct sNetPlayer {
-	int m_unk0x00;                   // 0x00
-	int m_id;                        // 0x04
+	int m_dpnid;                     // 0x00 DirectPlay player id (DPNID)
+	int m_playerId;                  // 0x04 game-level player id
 	char m_name[0x20];               // 0x08
-	int m_unk0x28;                   // 0x28 set when the player is the host
+	int m_isHost;                    // 0x28 1 when the player is the host
 	char m_unk0x2c[0x18];            // 0x2c
 	cControllerRecord* m_record;     // 0x44
 	volatile unsigned int m_seqA[64]; // 0x48
@@ -151,42 +153,158 @@ struct sNetPlayer {
 	volatile int m_seqAIndex;        // 0x24c
 };
 
+// Address component parameter of a service provider (the compound address keys the provider needs).
+// SIZE 0x204
+struct sNetAddrParam {
+	sNetAddrParam(const WCHAR* p_key, int p_type)
+	{
+		m_type = p_type;
+		wcscpy(m_key, p_key);
+	}
+
+	WCHAR m_key[256];  // 0x000
+	int m_type;        // 0x200 1 string, 2 number, 3 device index
+};
+
+// Service provider list entry. SIZE 0x9c
+struct sNetProvider {
+	GUID m_guid;                 // 0x00
+	char m_name[0x80];           // 0x10
+	int m_type;                  // 0x90 0 TCP/IP, 1 IPX, 2 serial, 3 modem, 4 other
+	sNetAddrParam* m_params;     // 0x94
+	int m_numParams;             // 0x98
+};
+
+// Network device (adapter) list entry. SIZE 0x90
+struct sNetDevice {
+	GUID m_guid;                 // 0x00
+	char m_name[0x80];           // 0x10
+};
+
+// Enumerated session ("Network sessions"). SIZE 0xd0
+struct sNetSession {
+	DPN_APPLICATION_DESC m_desc;      // 0x00 copy of the host's application description
+	IDirectPlay8Address* m_host;      // 0x48 (released when the entry is removed)
+	IDirectPlay8Address* m_device;    // 0x4c (released when the entry is removed)
+	char m_name[0x80];                // 0x50
+};
+
+// What the game gets back from the session / provider lists.
+struct sNetSessionInfo {  // SIZE 0x8c
+	char m_name[0x80];
+	int m_maxPlayers;
+	int m_numPlayers;
+	int m_unk0x88;
+};
+
+struct sNetProviderInfo {  // SIZE 0x84
+	char m_name[0x80];
+	int m_type;
+};
+
+struct sNetStats {  // filled in by FUN_004b28e0
+	DWORD m_sendMessages;
+	DWORD m_sendBytes;
+	int m_queued;
+	int m_queuedBytes;
+};
+
+// Parameter block of cNetwork::FUN_004b1550.
+struct sNetInit {
+	int m_maxPlayers;     // 0x00
+	int m_maxSessions;    // 0x04
+	int m_maxDevices;     // 0x08
+	int m_maxProviders;   // 0x0c
+	int m_poolA;          // 0x10 packet pool: first size class
+	int m_sendEntries;    // 0x14 outstanding send table size
+	int m_poolB;          // 0x18
+	int m_poolC;          // 0x1c
+	int m_unk0x20;        // 0x20
+	int m_queueSize;      // 0x24 receive queue size
+};
+
+typedef void(__cdecl* tNetPlayerGone)(int p_id, unsigned int p_lastSeq);
+
+HRESULT WINAPI FUN_004f2fd0(PVOID p_context, DWORD p_type, PVOID p_message);
+HRESULT WINAPI FUN_004f2ff0(PVOID p_context, DWORD p_type, PVOID p_message);
+
+// VTABLE: LEGORACERS2 0x535be8
 class cNetwork {
 public:
-	virtual void FUN_004b1550();
-	virtual void FUN_004b14e0();
-	virtual void FUN_004b1700();
-	virtual void FUN_004b1db0();
-	virtual void FUN_004b2470();
-	virtual void FUN_004b24f0();
-	virtual void FUN_004b1fa0();
-	virtual void FUN_004b1ee0();
-	virtual void FUN_004b1f80();
-	virtual void FUN_004b2580();
-	virtual void FUN_004b2160();
-	virtual void FUN_004b22c0();
-	virtual void FUN_004b2340();
-	virtual void FUN_004b23e0();
-	virtual void FUN_004b2370();
-	virtual void FUN_004b14f0();
-	virtual void FUN_004b1500();
-	virtual void FUN_004b1510();
+	cNetwork()
+	{
+		m_selectedProvider = -1;
+		m_peer = 0;
+		m_lobby = 0;
+		m_players = 0;
+		m_numPlayers = 0;
+		m_nextId = 0;
+		m_lobbied = 0;
+		m_state = 0;
+		m_callback = 0;
+		m_providers = 0;
+		m_numProviders = 0;
+		m_addrA = 0;
+		m_addrB = 0;
+		m_enumHandle = 0;
+		m_enumCounter = 0;
+		m_connectHandle = 0;
+		m_devices = 0;
+		m_numDevices = 0;
+		m_timeout = 0;
+		m_pool.m_lock = 0;
+		m_pool.m_buffer = 0;
+		m_pool.m_slots = 0;
+		m_pool.m_numSlots = 0;
+		m_pool.m_nextId = 0x10;
+		m_queue.m_lock = 0;
+		m_queue.m_buffer = 0;
+		m_queue.m_size = 0;
+		m_queue.m_used = 0;
+		m_queue.m_skipped = 0;
+		m_queue.m_count = 0;
+		m_sends.m_lock = 0;
+		m_sends.m_entries = 0;
+		m_sends.m_count = 0;
+		m_sends.m_used = 0;
+		m_listLock = 0;
+		m_gameFlag = 0;
+	}
+
+	virtual int FUN_004b1550(sNetInit* p_init, void* p_callback);  // 0x00 initialise
+	virtual void FUN_004b14e0(tNetPlayerGone p_callback);          // 0x04 set the "player gone" callback
+	virtual void FUN_004b1700();                                   // 0x08 shut down
+	virtual int FUN_004b1db0(int p_provider);                      // 0x0c enumerate devices of a provider
+	virtual int FUN_004b2470(char* p_names, int* p_count);         // 0x10 device names
+	virtual int FUN_004b24f0(sNetProviderInfo* p_out, int* p_count); // 0x14 provider names
+	virtual int FUN_004b1fa0(int p_provider, int p_count, char** p_values); // 0x18 select provider
+	virtual void FUN_004b1ee0();                                   // 0x1c start enumerating sessions
+	virtual void FUN_004b1f80();                                   // 0x20 stop enumerating
+	virtual int FUN_004b2580(sNetSessionInfo* p_out, int* p_count); // 0x24 session list
+	virtual int FUN_004b2160(const char* p_name);                  // 0x28 host a session
+	virtual int FUN_004b22c0(int p_session);                       // 0x2c join a session
+	virtual int FUN_004b2340();                                    // 0x30 close the session
+	virtual int FUN_004b23e0();                                    // 0x34 close and re-initialise
+	virtual int FUN_004b2370();                                    // 0x38 terminate the session
+	virtual void FUN_004b14f0(int p_value);                        // 0x3c
+	virtual int FUN_004b1500();                                    // 0x40
+	virtual int FUN_004b1510();                                    // 0x44 session state
 	virtual int FUN_004f3670(void* p_data, int p_size, unsigned char p_flags, int p_target, DPNHANDLE* p_out); // 0x48 send
 	virtual int FUN_004f37d0(int p_id);                // 0x4c state of a send
 	virtual void FUN_004f37f0(int p_id);               // 0x50 release a send
-	virtual void FUN_004b2410();                         // 0x54 service
-	virtual void FUN_004b2730();
-	virtual void FUN_004b28e0();
-	virtual int FUN_004b27d0();                          // 0x60 local player id
-	virtual int FUN_004b27f0();                          // 0x64 host player id
-	virtual void FUN_004b2830();
-	virtual void FUN_004b2870();
-	virtual void FUN_004f4190(int p_a, unsigned int* p_b, unsigned int p_c); // 0x70 (not decompiled)
+	virtual int FUN_004b2410();                          // 0x54 service
+	virtual void FUN_004b2730(char* p_name);             // 0x58 set the local player's name
+	virtual sNetStats* FUN_004b28e0(sNetStats* p_out);  // 0x5c send statistics
+	virtual int FUN_004b27d0();                          // 0x60 local game player id
+	virtual int FUN_004b27f0();                          // 0x64 host game player id
+	virtual void FUN_004b2830(int* p_ids, int* p_count); // 0x68 player ids
+	virtual void FUN_004b2870(int p_id, cControllerRecord* p_record); // 0x6c attach a controller record
+	virtual void FUN_004f4190(cControllerRecord* p_record, sControllerState* p_state, unsigned int p_frame); // 0x70 send input
 	virtual void FUN_004f4450(cControllerRecord* p_record, int p_value); // 0x74
 	virtual int FUN_004f46a0(cControllerRecord* p_record, unsigned int p_frame); // 0x78
 	virtual void FUN_004f4710(cControllerRecord* p_record, unsigned int p_frame); // 0x7c
-	virtual void FUN_004b1520();
-	virtual void FUN_004b1530();
+	virtual int FUN_004b1520();                          // 0x80 networked game active
+	virtual void FUN_004b1530(int p_value);              // 0x84
 
 	HRESULT FUN_004f3010(void* p_context, DWORD p_type, void* p_message, int p_flag);
 	HRESULT FUN_004f3100(sNetEvent* p_event); // not decompiled
@@ -196,29 +314,53 @@ public:
 	void FUN_004f4600(int* p_packet, int p_sender);
 	int FUN_004f47c0(int p_unused);
 
-	// 0x4b1xxx - 0x4b2xxx, not in this unit
-	int FUN_004b2670(int p_a);
+	// 0x4b1xxx - 0x4b2xxx
+	sNetPlayer* FUN_004b17e0();
+	sNetPlayer* FUN_004b1810(int p_dpnid);
+	void FUN_004b1850(int p_dpnid);
+	sNetSession* FUN_004b1910();
+	void FUN_004b1960(sNetSession* p_session);
+	int FUN_004b19f0();
+	int FUN_004b2670(int p_id);
 	int FUN_004b26b0();
 	sNetPlayer* FUN_004b26f0();
-	void FUN_004b2790(int p_a, int p_b);
+	void FUN_004b2790(int p_dpnid, int p_id);
 	int FUN_004b27e0();
 
+	// The vtable pointer is at 0x00 (the object is at 0x654768).
 	IDirectPlay8Peer* m_peer;             // 0x04
-	void* m_unk0x08;                      // 0x08
+	IDirectPlay8LobbiedApplication* m_lobby; // 0x08
 	sNetPlayer* m_players;                // 0x0c "Network players", 0x250 each
 	int m_maxPlayers;                     // 0x10
 	int m_numPlayers;                     // 0x14
-	int m_nextId;                         // 0x18
-	int m_unk0x1c;                        // 0x1c
-	int m_state;                          // 0x20 2: running
-	int m_hostId;                         // 0x24
-	void* m_callback;                     // 0x28
-	char m_unk0x2c[0x40];                 // 0x2c
+	int m_nextId;                         // 0x18 (zeroed by the constructor, otherwise unused here)
+	int m_lobbied;                        // 0x1c started from a lobby
+	int m_state;                          // 0x20 0 none, 1 joining, 2 hosting
+	int m_localDpnid;                     // 0x24 DirectPlay id of the local player
+	void* m_callback;                     // 0x28 passed to FUN_004b1550 (used by the message handler)
+	tNetPlayerGone m_playerGone;          // 0x2c called when a player is removed
+	sNetProvider* m_providers;            // 0x30 "Network service providers"
+	int m_maxProviders;                   // 0x34
+	int m_numProviders;                   // 0x38
+	int m_selectedProvider;               // 0x3c
+	IDirectPlay8Address* m_addrA;         // 0x40 host address (provider only), passed to EnumHosts
+	IDirectPlay8Address* m_addrB;         // 0x44 device address, passed to EnumHosts and Host
+	DPNHANDLE m_enumHandle;               // 0x48 outstanding EnumHosts
+	int m_enumCounter;                    // 0x4c EnumHosts async context
+	sNetSession* m_sessions;              // 0x50 "Network sessions"
+	int m_maxSessions;                    // 0x54
+	int m_numSessions;                    // 0x58
+	DPNHANDLE m_connectHandle;            // 0x5c outstanding Connect
+	sNetDevice* m_devices;                // 0x60 "Network devices"
+	int m_maxDevices;                     // 0x64
+	int m_numDevices;                     // 0x68
 	DWORD m_timeout;                      // 0x6c
 	cNetPacketPool m_pool;                // 0x70
 	cNetQueue m_queue;                    // 0x9c
 	cNetSendTable m_sends;                // 0xc0
-	char m_unk0xd4[0xc];                  // 0xd4
+	volatile int m_listLock;              // 0xd4 spin lock around the session list
+	int m_gameFlag;                       // 0xd8
+	int m_enabled;                        // 0xdc networked game active
 	unsigned int m_waitFrame;             // 0xe0
 	cControllerRecord* m_waitRecord;      // 0xe4
 	sNetPlayer* m_waitPlayer;             // 0xe8
@@ -226,6 +368,6 @@ public:
 	cNetHandleTable m_handles;            // 0xf0
 };
 
-extern char g_unk0x654768[]; // the cNetwork object, 0x654768; not decompiled (see stubs.cpp)
+extern cNetwork g_network; // 0x654768
 
 #endif // NETWORK_H

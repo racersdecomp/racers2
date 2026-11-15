@@ -1,6 +1,6 @@
 // DirectPlay networking, compilation unit 0x4f2fb0 - 0x4f4910 (strings "DirectPlay peer info",
 // "Asked to become the new host", "Network packets", "Network receive buffer"). The cNetwork
-// class continues in the unit at 0x4b14e0 - 0x4b2870 (not decompiled). 0x4f2fb0 (jmp thunk) /
+// class continues in the unit at 0x4b13e0 - 0x4b2940 (netsession.cpp). 0x4f2fb0 (jmp thunk) /
 // 0x4f2fc0: compiler-generated dynamic initialiser of this unit's copy of g_twoPi (0x6e4e18),
 // from maths.h. Not annotated.
 //
@@ -9,6 +9,7 @@
 #include "network.h"
 
 #include "asmmem.h"
+#include "camera.h"
 #include "collision.h"
 #include "maths.h"
 #include "memmanager.h"
@@ -22,13 +23,13 @@ int WINAPI FUN_004f3080(DWORD p_type, int p_flag);
 // FUNCTION: LEGORACERS2 0x4f2fd0
 HRESULT WINAPI FUN_004f2fd0(PVOID p_context, DWORD p_type, PVOID p_message)
 {
-	return ((cNetwork*) g_unk0x654768)->FUN_004f3010(p_context, p_type, p_message, 0);
+	return g_network.FUN_004f3010(p_context, p_type, p_message, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4f2ff0
 HRESULT WINAPI FUN_004f2ff0(PVOID p_context, DWORD p_type, PVOID p_message)
 {
-	((cNetwork*) g_unk0x654768)->FUN_004f3010(p_context, p_type, p_message, 1);
+	g_network.FUN_004f3010(p_context, p_type, p_message, 1);
 	return 0;
 }
 
@@ -69,9 +70,166 @@ int WINAPI FUN_004f3080(DWORD p_type, int p_flag)
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4f3100
+// The DirectPlay message handler: called on the DirectPlay threads for the messages that need no
+// queueing (and from the service routine for the queued ones).
+// FUNCTION: LEGORACERS2 0x4f3100
 HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 {
+	if (p_event->m_flag == 1) {
+		return 0;
+	}
+
+	switch (p_event->m_type) {
+	case DPN_MSGID_CONNECT_COMPLETE: {
+		DPNMSG_CONNECT_COMPLETE* message = (DPNMSG_CONNECT_COMPLETE*) p_event->m_message;
+		m_connectHandle = 0;
+		m_state = (message->hResultCode != 0) ? 0 : 2;
+		return 0;
+	}
+	case DPN_MSGID_CREATE_PLAYER: {
+		DPNMSG_CREATE_PLAYER* message = (DPNMSG_CREATE_PLAYER*) p_event->m_message;
+		DWORD size = 0;
+		HRESULT result = m_peer->GetPeerInfo(message->dpnidPlayer, NULL, &size, 0);
+		if (result == 0 || result == DPNERR_BUFFERTOOSMALL) {
+			cMemManager::GetInstance();
+			DPN_PLAYER_INFO* info =
+				(DPN_PLAYER_INFO*) cMemManager::GetInstance()->FUN_004a40d0(size, "DirectPlay peer info");
+			memset(info, 0, size);
+			info->dwSize = sizeof(DPN_PLAYER_INFO);
+			result = m_peer->GetPeerInfo(message->dpnidPlayer, info, &size, 0);
+			if (result == 0) {
+				sNetPlayer* player = FUN_004b17e0();
+				player->m_dpnid = message->dpnidPlayer;
+				if (info->pwszName != NULL) {
+					WideCharToMultiByte(0, 0, info->pwszName, -1, player->m_name, 0x1f, NULL, NULL);
+				}
+				player->m_seqAIndex = 0;
+				player->m_seqBIndex = 0;
+				volatile unsigned int* a = &player->m_seqA[63];
+				int n = 0x40;
+				do {
+					a[0x40] = 0xffffffff;
+					*a = 0xffffffff;
+					n--;
+					a--;
+				} while (n != 0);
+				int id = m_nextId;
+				m_nextId = id + 1;
+				player->m_playerId = id;
+				if ((info->dwPlayerFlags & DPNPLAYER_HOST) == 0) {
+					player->m_isHost = 0;
+				}
+				else {
+					player->m_isHost = 1;
+				}
+				if ((info->dwPlayerFlags & DPNPLAYER_LOCAL) != 0) {
+					m_localDpnid = message->dpnidPlayer;
+					cMemManager::GetInstance();
+					cMemManager::GetInstance()->Free(info);
+					return 0;
+				}
+				if (FUN_004b26b0() == m_localDpnid) {
+					FUN_004f3620(message->dpnidPlayer, player->m_playerId);
+				}
+				cMemManager::GetInstance();
+				cMemManager::GetInstance()->Free(info);
+				return 0;
+			}
+		}
+		break;
+	}
+	case DPN_MSGID_DESTROY_PLAYER:
+		FUN_004b1850(((DPNMSG_DESTROY_PLAYER*) p_event->m_message)->dpnidPlayer);
+		return 0;
+	case DPN_MSGID_INDICATE_CONNECT:
+	case DPN_MSGID_ENUM_HOSTS_QUERY:
+		if (m_gameFlag == 0) {
+			return E_FAIL;
+		}
+		break;
+	case DPN_MSGID_ENUM_HOSTS_RESPONSE: {
+		DPNMSG_ENUM_HOSTS_RESPONSE* message = (DPNMSG_ENUM_HOSTS_RESPONSE*) p_event->m_message;
+		while (m_listLock == 1) {
+		}
+		m_listLock = 1;
+
+		sNetSession* slot = 0;
+		bool found = false;
+		int i = 0;
+		if (0 < m_numSessions) {
+			sNetSession* session = m_sessions;
+			for (; i < m_numSessions; i++, session++) {
+				if (memcmp(&session->m_desc.guidInstance, &message->pApplicationDescription->guidInstance,
+							sizeof(GUID)) == 0) {
+					slot = &m_sessions[i];
+					if (slot->m_host != 0) {
+						slot->m_host->Release();
+						slot->m_host = 0;
+					}
+					if (slot->m_device != 0) {
+						slot->m_device->Release();
+						slot->m_device = 0;
+					}
+					found = true;
+					break;
+				}
+			}
+		}
+		if (!found) {
+			slot = FUN_004b1910();
+		}
+
+		if (slot != 0) {
+			if (message->pAddressSender->Duplicate(&slot->m_host) != 0) {
+				FUN_004b1960(slot);
+				return 0;
+			}
+			if (message->pAddressDevice->Duplicate(&slot->m_device) != 0) {
+				FUN_004b1960(slot);
+				return 0;
+			}
+			const WCHAR* name = message->pApplicationDescription->pwszSessionName;
+			if (name != NULL) {
+				WideCharToMultiByte(0, 0, name, -1, slot->m_name, 0x7f, NULL, NULL);
+			}
+			memcpy(&slot->m_desc, message->pApplicationDescription, 0x48);
+			slot->m_desc.pwszSessionName = 0;
+			slot->m_desc.pwszPassword = 0;
+		}
+		m_listLock = 0;
+		return 0;
+	}
+	case DPN_MSGID_HOST_MIGRATE:
+		if (((DPNMSG_HOST_MIGRATE*) p_event->m_message)->dpnidNewHost == m_localDpnid) {
+			FUN_004ab3b0("Asked to become the new host");
+			return 0;
+		}
+		break;
+	case DPN_MSGID_RECEIVE: {
+		char* message = (char*) p_event->m_message;
+		sNetPlayer* player = FUN_004b1810(((DPNMSG_RECEIVE*) message)->dpnidSender);
+		int* data = (int*) (message + 0x20);
+		if (player != 0 && m_callback != 0) {
+			if (*data < 0) {
+				FUN_004f3550(data, ((DPNMSG_RECEIVE*) message)->dwReceiveDataSize - 8, player->m_playerId);
+				return 0;
+			}
+			((void(__cdecl*)(int*, int, int)) m_callback)(
+				data, ((DPNMSG_RECEIVE*) message)->dwReceiveDataSize - 8, player->m_playerId);
+		}
+		break;
+	}
+	case DPN_MSGID_SEND_COMPLETE: {
+		DPNMSG_SEND_COMPLETE* message = (DPNMSG_SEND_COMPLETE*) p_event->m_message;
+		m_sends.FUN_004f3c90((short) (int) message->pvUserContext, message->hResultCode);
+		m_pool.FUN_004f3a90((short) (int) message->pvUserContext, 1);
+		return 0;
+	}
+	case DPN_MSGID_TERMINATE_SESSION:
+		m_state = 0;
+		return 0;
+	}
+
 	return 0;
 }
 
@@ -691,9 +849,140 @@ int cNetQueue::FUN_004f40d0(sNetEvent** p_event)
 	return 1;
 }
 
-// STUB: LEGORACERS2 0x4f4190
-void cNetwork::FUN_004f4190(int p_a, unsigned int* p_b, unsigned int p_c)
+// Sends the local controller state of one frame (packet type -100). A client sends it to the host
+// only; the host sends it to everybody, then forwards the frames it holds for the remote players
+// that have not been forwarded yet.
+// FUNCTION: LEGORACERS2 0x4f4190
+void cNetwork::FUN_004f4190(cControllerRecord* p_record, sControllerState* p_state, unsigned int p_frame)
 {
+	struct {
+		int m_type;
+		int m_playerId;
+		sUnk0x448750 m_state;
+		unsigned int m_frame;
+	} packet;
+	DPNHANDLE handle;
+
+	packet.m_type = -100;
+	int axis = 0;
+	do {
+		packet.m_state.FUN_00448750(axis, 0);
+		axis++;
+	} while (axis < 2);
+	packet.m_state.m_unk0x00 = 0;
+	packet.m_state.m_buttons = 0;
+
+	if (FUN_004b26f0() == 0) {
+		return;
+	}
+
+	int host = FUN_004b27f0();
+	if (FUN_004b27d0() != host) {
+		volatile unsigned int* seq = &FUN_004b26f0()->m_seqB[63];
+		int n = 0x3f;
+		do {
+			if (*seq == p_frame) {
+				return;
+			}
+			seq--;
+		} while (n-- != 0);
+
+		packet.m_frame = p_frame;
+		*(sControllerState*) &packet.m_state = *p_state;
+		packet.m_playerId = FUN_004b27d0();
+		int result = FUN_004f3670(&packet, 0x10, 0x12, 0, &handle);
+		if (result != 3 && result != 4) {
+			sNetPlayer* self = FUN_004b26f0();
+			self->m_seqB[self->m_seqBIndex] = p_frame;
+			self->m_seqBIndex++;
+			if (self->m_seqBIndex == 0x40) {
+				self->m_seqBIndex = 0;
+			}
+		}
+	}
+	else {
+		volatile unsigned int* seq = &FUN_004b26f0()->m_seqB[63];
+		int n = 0x3f;
+		do {
+			if (*seq == p_frame) {
+				goto forward;
+			}
+			seq--;
+		} while (n-- != 0);
+
+		packet.m_frame = p_frame;
+		*(sControllerState*) &packet.m_state = *p_state;
+		packet.m_playerId = FUN_004b27d0();
+		{
+			int result = FUN_004f3670(&packet, 0x10, 0x4a, 0, &handle);
+			if (result != 3 && result != 4) {
+				sNetPlayer* self = FUN_004b26f0();
+				self->m_seqB[self->m_seqBIndex] = p_frame;
+				self->m_seqBIndex++;
+				if (self->m_seqBIndex == 0x40) {
+					self->m_seqBIndex = 0;
+				}
+			}
+		}
+
+	forward:
+		seq = &FUN_004b26f0()->m_seqB[63];
+		unsigned int latest = 0;
+		int count = 0x40;
+		do {
+			if (latest < *seq && *seq != 0xffffffff) {
+				latest = *seq;
+			}
+			count--;
+			seq--;
+		} while (count != 0);
+
+		int i = 0;
+		if (0 < m_numPlayers) {
+			int offset = 0;
+			do {
+				sNetPlayer* player = (sNetPlayer*) ((char*) m_players + offset);
+				if (player->m_isHost == 0) {
+					unsigned int sent = 0;
+					volatile unsigned int* a = &player->m_seqB[63];
+					int c = 0x40;
+					do {
+						if (sent < *a && *a != 0xffffffff) {
+							sent = *a;
+						}
+						c--;
+						a--;
+					} while (c != 0);
+
+					unsigned int got = 0;
+					a = &player->m_seqA[63];
+					c = 0x40;
+					do {
+						if (got < *a && *a != 0xffffffff) {
+							got = *a;
+						}
+						c--;
+						a--;
+					} while (c != 0);
+
+					unsigned int frameOffset = g_unk0x54a330->m_frameOffset;
+					if (frameOffset < latest && got < latest - frameOffset) {
+						FUN_004f4710(player->m_record, got + 1);
+					}
+					while (sent < got) {
+						sent++;
+						player = (sNetPlayer*) ((char*) m_players + offset);
+						packet.m_playerId = player->m_playerId;
+						packet.m_frame = sent;
+						*(sControllerState*) &packet.m_state = *player->m_record->FUN_004b7e40(sent);
+						FUN_004f3670(&packet, 0x10, 0x4a, 0, &handle);
+					}
+				}
+				i++;
+				offset += 0x250;
+			} while (i < m_numPlayers);
+		}
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4f4450
@@ -716,7 +1005,7 @@ void cNetwork::FUN_004f4450(cControllerRecord* p_record, int p_value)
 	return;
 
 found:
-	FUN_004f3670(packet, 8, 2, m_players[i].m_id, (DPNHANDLE*) &p_value);
+	FUN_004f3670(packet, 8, 2, m_players[i].m_playerId, (DPNHANDLE*) &p_value);
 }
 
 // FUNCTION: LEGORACERS2 0x4f44c0
@@ -730,7 +1019,7 @@ void cNetwork::FUN_004f44c0(int* p_packet, int p_unused)
 	if (0 < count) {
 		sNetPlayer* search = m_players;
 		do {
-			if (search->m_id == packet[1]) {
+			if (search->m_playerId == packet[1]) {
 				player = &m_players[i];
 				p_packet = (int*) player->m_record;
 				goto found;
