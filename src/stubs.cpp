@@ -294,12 +294,6 @@ cUnk0x554494* g_unk0x554494;
 // GLOBAL: LEGORACERS2 0x55449c
 cUnk0x55449c* g_unk0x55449c;
 
-// GLOBAL: LEGORACERS2 0x5790d0
-float g_unk0x5790d0;
-
-// GLOBAL: LEGORACERS2 0x579140
-unsigned int g_unk0x579140;
-
 // GLOBAL: LEGORACERS2 0x58b140
 cUnk0x58b140 g_unk0x58b140;
 
@@ -339,10 +333,6 @@ cUnk0x679e38* g_unk0x679e38;
 // GLOBAL: LEGORACERS2 0x679fe0
 int g_unk0x679fe0;
 
-// Frame time (camera.cpp). Provisional.
-// GLOBAL: LEGORACERS2 0x5790d4
-float g_unk0x5790d4;
-
 // Direct3D device (screenshot.cpp); inside the display object at 0x58b140. Provisional.
 // GLOBAL: LEGORACERS2 0x58b8f0
 IDirect3DDevice8* g_unk0x58b8f0;
@@ -367,9 +357,6 @@ cBonusGame* g_unk0x5544b4;
 // decompiled).
 // GLOBAL: LEGORACERS2 0x5780e0
 sGeneralMobileDesc g_unk0x5780e0;
-
-// GLOBAL: LEGORACERS2 0x5790cc
-float g_unk0x5790cc;
 
 // Start lights (g16). Provisional.
 // GLOBAL: LEGORACERS2 0x554474
@@ -966,86 +953,6 @@ CPosPassThru::CPosPassThru(const TCHAR* pName, LPUNKNOWN pUnk, HRESULT* phr, IPi
 {
 }
 
-// STUB: LEGORACERS2 0x4a6020
-void FUN_004a6020(float p_gravity)
-{
-}
-
-// STUB: LEGORACERS2 0x4a6070
-cMobileBody::cMobileBody(cObject* p_owner, sUnk0x535398Desc* p_desc)
-{
-}
-
-// STUB: LEGORACERS2 0x4a6190
-void FUN_004a6190()
-{
-}
-
-// STUB: LEGORACERS2 0x4a61d0
-void cMobileBody::FUN_004a61d0(cObject* p_owner)
-{
-}
-
-// STUB: LEGORACERS2 0x4a6620
-int cMobileBody::FUN_004a6620()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4a67b0
-int cMobileBody::FUN_004a67b0()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4a6a60
-void cUnk0x54::FUN_004a6a60()
-{
-}
-
-// STUB: LEGORACERS2 0x4a6bb0
-void cUnk0x54::FUN_004a6bb0(cUnk0x54* p_other, int p_flag)
-{
-}
-
-// STUB: LEGORACERS2 0x4a6c30
-void cUnk0x54::FUN_004a6c30(int p_flag)
-{
-}
-
-// STUB: LEGORACERS2 0x4a6e00
-sVec3* cMobileBody::FUN_004a6e00()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4a6ec0
-void cUnk0x54::FUN_004a6ec0(sVec3* p_out)
-{
-}
-
-// STUB: LEGORACERS2 0x4a6ff0
-sMatrix33* cMobileBody::FUN_004a6ff0()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4a7040
-sQuat* cMobileBody::FUN_004a7040()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4a70c0
-void cMobileBody::FUN_004a70c0(const sVec3* p_pos)
-{
-}
-
-// STUB: LEGORACERS2 0x4a7130
-void cMobileBody::FUN_004a7130(const sQuat* p_rot)
-{
-}
-
 // STUB: LEGORACERS2 0x4a80c0
 int cModel::FUN_004a80c0(cFile* p_file, int p_tag, unsigned int p_size)
 {
@@ -1427,9 +1334,6 @@ int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
 
 // Placeholder virtual functions (unannotated, see above).
 
-void cUnk0x54::VTable0x0c() {}
-void cUnk0x54::VTable0x20(const sVec3* p_pos) {}
-void cUnk0x54::VTable0x24() {}
 
 // cLR2App slots whose functions (0x479030, 0x486a70) are shared with other classes.
 void cLR2App::VTable0x44() {}
@@ -1495,7 +1399,6 @@ int cMobileBody::VTable0x08()
 {
 	return 0;
 }
-void cMobileBody::VTable0x0c(int p_a, int p_b, int p_c) {}
 void cMobileBody::VTable0x10(int p_a) {}
 int cMobileBody::VTable0x28()
 {
