@@ -33,7 +33,6 @@
 #include "enginefactoryrefs.h"
 #include "fade.h"
 #include "file.h"
-#include "frontend.h"
 #include "gameflow.h"
 #include "gamemanager.h"
 #include "gamemgr.h"
@@ -41,7 +40,6 @@
 #include "gameview.h"
 #include "generalmobile.h"
 #include "hud.h"
-#include "hullmodel.h"
 #include "icecrystal.h"
 #include "inputstate.h"
 #include "inputtail.h"
@@ -620,19 +618,6 @@ void cMenuChoice2::FUN_0041b0d0(int, const sVec2*, int, int, int, int, int, floa
 {
 }
 
-// autostub: ?FUN_00424430@sPageFlag@@QAEXHPAUsVec2@@PBXH@Z
-// STUB: LEGORACERS2 0x424430
-void sPageFlag::FUN_00424430(int, sVec2*, const void*, int)
-{
-}
-
-// autostub: ?FUN_00425460@sPageFlag@@QAEHXZ
-// STUB: LEGORACERS2 0x425460
-int sPageFlag::FUN_00425460()
-{
-	return 0;
-}
-
 // autostub: ?FUN_0042d270@cHudManager@@QAEXXZ
 // STUB: LEGORACERS2 0x42d270
 void cHudManager::FUN_0042d270()
@@ -1064,48 +1049,6 @@ void sUnk0x4c06d0::FUN_004fb7f0(void*)
 {
 }
 
-// autostub: ?FUN_00509a90@cUnk0x4fa9a0@@QAEHPAVcUnk0x505300@@PAX@Z
-// STUB: LEGORACERS2 0x509a90
-int cUnk0x4fa9a0::FUN_00509a90(cUnk0x505300*, void*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_00509c40@cUnk0x4fa9a0@@QAEHPAMPAX@Z
-// STUB: LEGORACERS2 0x509c40
-int cUnk0x4fa9a0::FUN_00509c40(float*, void*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_00509d00@cUnk0x4fa9a0@@QAEHPAM0@Z
-// STUB: LEGORACERS2 0x509d00
-int cUnk0x4fa9a0::FUN_00509d00(float*, float*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_0050b4a0@sHullTriangle@@QAEHPAMMH@Z
-// STUB: LEGORACERS2 0x50b4a0
-int sHullTriangle::FUN_0050b4a0(float*, float, int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_0050bfd0@sHullTriangle@@QAEHPAX00@Z
-// STUB: LEGORACERS2 0x50bfd0
-int sHullTriangle::FUN_0050bfd0(void*, void*, void*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_0050c410@sHullTriangle@@QAEHPAXH@Z
-// STUB: LEGORACERS2 0x50c410
-int sHullTriangle::FUN_0050c410(void*, int)
-{
-	return 0;
-}
-
 // autostub: ?RemoveHeadI@CBaseList@@IAEPAXXZ
 void* CBaseList::RemoveHeadI()
 {
@@ -1230,6 +1173,12 @@ void cDisplay::VTable0x160()
 
 // autostub: ?VTable0x164@cDisplay@@UAEHHHH@Z
 int cDisplay::VTable0x164(int, int, int)
+{
+	return 0;
+}
+
+// autostub: ?VTable0x18c@cDisplay@@UAEHXZ
+int cDisplay::VTable0x18c()
 {
 	return 0;
 }
