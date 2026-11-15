@@ -369,7 +369,7 @@ def disc_state():
     return _disc[0]
 
 
-def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=True, args_game=None, keys=None,
+def _launch1(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=True, args_game=None, keys=None,
            close=None):
     """One launch with the given list text -> result dict. Cached by (table, list, timeout, args, env).
     Thread-safe: every launch has its own directory under build-hook/rt/runs/, the launcher waits for a
@@ -469,6 +469,34 @@ def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=Tr
                              "hit": len(r["hits"]), "list": text.replace("\n", "; ")[:300]}) + "\n")
     return r
 
+
+
+def device_failed(r):
+    """The game's D3D device could not be created (D3DERR_NOTAVAILABLE etc. when many instances start at once,
+    seen at 8 parallel launches): the game quits at once. A machine problem, not a result (rt4)."""
+    if r.get("outcome") != "EXIT":
+        return False
+    try:
+        return "SHOTS CreateDevice -> 8876" in Path(r["paths"]["log"]).read_text(errors="replace")
+    except (OSError, KeyError):
+        return False
+
+
+def launch(syms, text, timeout, tag="run", **kw):
+    """_launch1 with up to 3 retries of runs whose D3D device creation failed (those are never cached)."""
+    for attempt in range(4):
+        r = _launch1(syms, text, timeout, tag, **kw)
+        if not device_failed(r):
+            return r
+        try:
+            (CACHE_DIR / f"{r['key']}.json").unlink()
+        except (OSError, KeyError):
+            pass
+        print(f"rt: D3D device creation failed in {tag} launch (machine busy); retry {attempt + 1}", flush=True)
+        kw["use_cache"] = False
+    r["verdict"] = "error"
+    r["outcome"] = "DEVICE-FAILED"
+    return r
 
 def describe(syms, r, top=8, out=None):
     """Compact human/machine-readable summary lines."""
