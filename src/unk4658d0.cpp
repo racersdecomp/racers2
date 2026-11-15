@@ -64,11 +64,7 @@ inline void* operator new(size_t, void* p_where)
 	return p_where;
 }
 
-struct sChFrameInit {
-	sChFrameInit() { new (&g_unk0x5461b8[8]) sChFrameTable; }
-};
-
-static sChFrameInit s_chFrameInit;
+static sChFrameTable* s_chFrame = new (&g_unk0x5461b8[8]) sChFrameTable;
 
 sChFrameTable::sChFrameTable()
 {
