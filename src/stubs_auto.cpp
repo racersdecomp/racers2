@@ -60,13 +60,13 @@
 #include "pickupmanager.h"
 #include "profile.h"
 #include "racemanager.h"
+#include "rendergroupcache.h"
 #include "renderstate.h"
 #include "sclist32.h"
 #include "scrollingmenu.h"
 #include "skidmark.h"
 #include "slizerdisk.h"
 #include "specialglyphs.h"
-#include "startlights.h"
 #include "stubs.h"
 #include "stubs_g6.h"
 #include "textbox.h"
@@ -617,12 +617,6 @@ sVec2::sVec2()
 {
 }
 
-// autostub: ?FUN_0040f7e0@cStartLights@@QAEXXZ
-// STUB: LEGORACERS2 0x40f7e0
-void cStartLights::FUN_0040f7e0()
-{
-}
-
 // autostub: ?FUN_00419cb0@cMenuVolume@@QAEXHPBUsVec2@@MHM@Z
 // STUB: LEGORACERS2 0x419cb0
 void cMenuVolume::FUN_00419cb0(int, const sVec2*, float, int, float)
@@ -954,6 +948,13 @@ void cDisplay::FUN_004aebb0()
 {
 }
 
+// autostub: ?FUN_004aec70@cDisplay@@QAEHXZ
+// STUB: LEGORACERS2 0x4aec70
+int cDisplay::FUN_004aec70()
+{
+	return 0;
+}
+
 // autostub: ?FUN_004aed00@@YAHPAUIDirectInputDevice8A@@JPBD@Z
 // STUB: LEGORACERS2 0x4aed00
 int FUN_004aed00(IDirectInputDevice8A*, long, const char*)
@@ -1119,6 +1120,9 @@ void cUnk0x245e8::FUN_004dd240(int)
 {
 }
 
+// autostub: ?FUN_004e67c0@cObjectList@@QAEXM@Z
+// STUB: LEGORACERS2 0x4e67c0
+void cObjectList::FUN_004e67c0(float)
 // autostub: ?FUN_004e1c80@cMaterialList@@QAEHH@Z
 // STUB: LEGORACERS2 0x4e1c80
 int cMaterialList::FUN_004e1c80(int)

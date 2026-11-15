@@ -80,12 +80,15 @@ sVec3 g_unk0x56c350[6][16];
 sVortexCone g_unk0x56c7d8[5][7];
 
 // Empty destructors (0x43a0c0, 0x43a0b0, 0x43a0a0) of the function-local statics of FUN_00439bd0.
+// EMPTY-OK (all three): the originals have no data either, only their atexit destructors.
 struct sVortexStaticA {
 	~sVortexStaticA() {}
 };
+// EMPTY-OK
 struct sVortexStaticB {
 	~sVortexStaticB() {}
 };
+// EMPTY-OK
 struct sVortexStaticC {
 	~sVortexStaticC() {}
 };
