@@ -34,17 +34,13 @@ static const float k_unk0x5303f0 = 1.6f;
 static const float k_unk0x5303f4 = 0.04f;
 // GLOBAL: LEGORACERS2 0x5303f8
 static const float k_unk0x5303f8 = 1.8f;
-// GLOBAL: LEGORACERS2 0x5303fc
-static const float k_unk0x5303fc = 1.25f;
-// GLOBAL: LEGORACERS2 0x530418
-static const float k_unk0x530418 = 3.5f;
 // GLOBAL: LEGORACERS2 0x53041c
 static const float k_unk0x53041c = 4.5f;
 
 // GLOBAL: LEGORACERS2 0x5619f0
 float g_unk0x5619f0 = g_unk0x5619e8.m_x * 3.0f; // offsets of the second and third button
 // GLOBAL: LEGORACERS2 0x5619f4
-float g_unk0x5619f4 = g_unk0x5619e8.m_x * k_unk0x5303fc;
+float g_unk0x5619f4 = g_unk0x5619e8.m_x * 1.25f;
 
 // GLOBAL: LEGORACERS2 0x5619e0
 sVec2 g_unk0x5619e0(0.25f, 1.0f / 24.0f); // size of the first button
@@ -242,7 +238,7 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 		} while (c != 0);
 		m_len--;
 
-		float nameX = p_pos->m_x - k_unk0x5303e8 * k_unk0x530418;
+		float nameX = p_pos->m_x - k_unk0x5303e8 * 3.5f;
 		float nameY = k_unk0x5303ec + y;
 		float rowX = nameX;
 		wchar_t* nameChar = m_name;
