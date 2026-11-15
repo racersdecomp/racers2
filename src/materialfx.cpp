@@ -596,7 +596,7 @@ int FUN_0045ee90(sUnk0x4c06d0* p_material, int p_mode)
 
 // Registers the callbacks.
 // FUNCTION: LEGORACERS2 0x45f610
-void FUN_0045f610()
+void cGameManager::FUN_0045f610()
 {
 	g_renderer->FUN_004c10d0("CRYSTL", (tMaterialCallback) FUN_0045e090);
 	g_renderer->FUN_004c10d0("CRYSTL1", (tMaterialCallback) FUN_0045e2b0);
@@ -610,7 +610,7 @@ void FUN_0045f610()
 
 // Unregisters them.
 // FUNCTION: LEGORACERS2 0x45f6c0
-void FUN_0045f6c0()
+void cGameManager::FUN_0045f6c0()
 {
 	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045ee90);
 	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045ec40);

@@ -30,7 +30,7 @@
 #include "gamenet.h"
 #include "aitrack.h"
 #include "minifig.h"
-#include "materialfx.h" // FUN_0045f610 / FUN_0045f6c0 (free functions)
+#include "materialfx.h"
 #include "unk5331f0.h" // (also stubs_g6.h: FUN_0045ba20)
 inline void cGmObj0xb8::FUN_00494a50() { ((cNetSession*) this)->FUN_00494a50(); }
 
@@ -1542,7 +1542,7 @@ int cGameManager::FUN_0040a600(char** p_path, int p_cd)
 }
 
 // FUNCTION: LEGORACERS2 0x40a6d0
-int FUN_0040a6d0()
+int cGameManager::FUN_0040a6d0()
 {
 	char* base;
 	int ok = 0;

@@ -184,7 +184,8 @@ void cObject::FUN_004a3090(int p_flag)
 void cObject::VTable0x48(int p_a)
 {
 	if (m_unk0x48 && m_unk0x48->m_unk0x08) {
-		float radius = m_unk0x48->m_unk0x08->m_radius;
+		float tmp = m_unk0x48->m_unk0x08->m_radius;
+		float radius = tmp;
 		m_unk0x50 = radius;
 		((cUnk0x67bafc*) p_a)->FUN_004d40a0(&m_unk0x48->m_pos, radius, &m_unk0x4c);
 	}

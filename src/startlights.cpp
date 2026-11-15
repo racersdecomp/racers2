@@ -796,7 +796,7 @@ void FUN_004107c0()
 }
 
 // FUNCTION: LEGORACERS2 0x410810
-int FUN_00410810()
+int cStartLightsManager::FUN_00410810()
 {
 	char buf[16];
 

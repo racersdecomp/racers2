@@ -464,7 +464,6 @@ struct sGmCameraDesc {
 };
 
 
-int FUN_0040a6d0();
 int FUN_004a4bc0(const char* p_path); // file.cpp
 
 extern char g_unk0x5542f4[0x100];

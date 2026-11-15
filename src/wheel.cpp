@@ -112,7 +112,7 @@ void cWheel::VTable0x38(int p_contact)
 			FUN_inline_Link()->FUN_004cdb00((const sUnk0x4cdb00Desc*) contact);
 			m_unk0x240 = contact->m_unk0x0c;
 			m_unk0x258 = contact->m_unk0x24;
-			if (0.25f <= m_unk0x240.m_y) {
+			if (m_unk0x240.m_y >= 0.25f) {
 				m_unk0x23c = g_unk0x549bb8;
 			}
 		}

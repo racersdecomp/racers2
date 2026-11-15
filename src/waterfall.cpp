@@ -70,18 +70,18 @@ void cWaterFall::FUN_004a2f10()
 		m_splash[i] = 0;
 	}
 
-	if (m_desc.m_source.m_name[0] == '\0') {
-		m_target = 0;
-	}
-	else {
+	if (m_desc.m_source.m_name[0] != '\0') {
 		m_target = FUN_004a37f0(&m_desc.m_source, 1, 0);
 	}
+	else {
+		m_target = 0;
+	}
 
-	if (m_desc.m_second.m_name[0] == '\0') {
-		m_target2 = 0;
+	if (m_desc.m_second.m_name[0] != '\0') {
+		m_target2 = FUN_004a37f0(&m_desc.m_second, 1, 0);
 	}
 	else {
-		m_target2 = FUN_004a37f0(&m_desc.m_second, 1, 0);
+		m_target2 = 0;
 	}
 
 	FUN_004ce7a0(m_desc.m_mode);
@@ -137,20 +137,20 @@ int cWaterFall::VTable0x18(float p_time)
 {
 	cObject* oldTarget = m_target;
 	if (!oldTarget || m_unk0x4d8 != 0) {
-		if (m_desc.m_source.m_name[0] == '\0') {
-			m_target = 0;
+		if (m_desc.m_source.m_name[0] != '\0') {
+			m_target = FUN_004a37f0(&m_desc.m_source, 1, 0);
 		}
 		else {
-			m_target = FUN_004a37f0(&m_desc.m_source, 1, 0);
+			m_target = 0;
 		}
 	}
 
 	if (!m_target2 || m_unk0x4d8 != 0) {
-		if (m_desc.m_second.m_name[0] == '\0') {
-			m_target2 = 0;
+		if (m_desc.m_second.m_name[0] != '\0') {
+			m_target2 = FUN_004a37f0(&m_desc.m_second, 1, 0);
 		}
 		else {
-			m_target2 = FUN_004a37f0(&m_desc.m_second, 1, 0);
+			m_target2 = 0;
 		}
 	}
 
