@@ -40,11 +40,8 @@ public:
 	char m_unk0x14c[0x18c - 0x14c];
 };
 
-// Plain two floats (sVec2's constructor is out of line; the original built these inline).
-struct sFrontEndPoint {
-	float m_x;
-	float m_y;
-};
+// The front-end's two-float point is the shared sVec2 (inline empty ctor, implicit copy).
+typedef sVec2 sFrontEndPoint;
 
 // Text description as the front-end builds it (layout of sOverlayTextDesc).
 // SIZE 0x34
@@ -67,15 +64,9 @@ struct sFrontEndTextDesc {
 struct sFrontEndSpriteDesc {
 	sFrontEndSpriteDesc() : m_color(0xffffffff)
 	{
-		sFrontEndPoint v;
-		v.m_x = 0.0f;
-		v.m_y = 0.0f;
-		m_rect[0] = v;
-		m_rect[1] = v;
-		m_clip[0] = v;
-		v.m_x = 1.0f;
-		v.m_y = 1.0f;
-		m_clip[1] = v;
+		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
 		m_unk0x40 = 0;
 		m_unk0x44 = 0;
 		m_mode = 0;
@@ -102,13 +93,8 @@ struct sFrontEndSpriteDesc {
 struct sFrontEndTexEntry {
 	sFrontEndTexEntry() : m_texture(-1)
 	{
-		sFrontEndPoint v;
-		v.m_x = 0.0f;
-		v.m_y = 0.0f;
-		m_uv[0] = v;
-		v.m_x = 1.0f;
-		v.m_y = 1.0f;
-		m_uv[1] = v;
+		m_uv[0] = sVec2(0.0f, 0.0f);
+		m_uv[1] = sVec2(1.0f, 1.0f);
 	}
 
 	int m_texture;
