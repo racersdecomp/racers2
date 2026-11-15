@@ -123,8 +123,8 @@ int cNetwork::FUN_004b1550(sNetInit* p_init, void* p_callback)
 	m_maxPlayers = p_init->m_maxPlayers;
 	m_maxSessions = p_init->m_maxSessions;
 	m_maxDevices = p_init->m_maxDevices;
-	m_callback = p_callback;
 	m_maxProviders = p_init->m_maxProviders;
+	m_callback = p_callback;
 	memManager = cMemManager::GetInstance();
 	m_players = (sNetPlayer*) memManager->Alloc(m_maxPlayers * sizeof(sNetPlayer), "Network players");
 	memManager = cMemManager::GetInstance();
