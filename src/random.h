@@ -22,6 +22,14 @@ public:
 		return *(float*) &bits;
 	}
 
+	// Next value in [0, 1) (the same step minus 1; clouds.cpp).
+	float FUN_inline_Next01()
+	{
+		m_seed = m_mul * m_seed + m_add;
+		unsigned int bits = (m_seed & m_mask) | *(unsigned int*) &m_scale;
+		return *(float*) &bits - 1.0f;
+	}
+
 	unsigned int m_mul;  // 0x00
 	unsigned int m_add;  // 0x04
 	float m_scale;       // 0x08 1.0f

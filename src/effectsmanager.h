@@ -6,6 +6,7 @@
 #include "particlepool.h"
 #include "random.h"
 #include "secondaryfxmanager.h"
+#include "unk0x684.h"
 #include "visualise.h"
 
 // ---------------------------------------------------------------------------
@@ -180,21 +181,7 @@ public:
 	char m_unk0x00[0xd0]; // 0x00
 };
 
-// No vtable. Its init and shut-down functions are empty and folded with 0x479030.
-// SIZE 0x684
-class cUnk0x684 {
-public:
-	void FUN_0046ff90(float p_a, float p_b, int p_c); // (event.cpp)
-	cUnk0x684() : m_unk0x680(0) {}
-	// Init and shut down: both 0x479030, the shared bare ret (annotated as
-	// cSecondaryFXManager::FUN_004aa790), so they call that copy.
-	void FUN_00479030a() { ((cSecondaryFXManager*) this)->cSecondaryFXManager::FUN_004aa790(); }
-	void FUN_00479030b() { ((cSecondaryFXManager*) this)->cSecondaryFXManager::FUN_004aa790(); }
-	void FUN_0046fb50(float p_time); // update
-
-	char m_unk0x00[0x680]; // 0x000
-	int m_unk0x680;        // 0x680
-};
+// No vtable: cUnk0x684 (unk0x684.h), unit 0x46fab0.
 
 // Unit 0x47a2d0 (vtable set by its constructor).
 // SIZE 0x34
@@ -252,19 +239,9 @@ public:
 	char m_unk0x00[0x14]; // 0x00
 };
 
-// SIZE 0x4440
-class cUnk0x475c90 : public cUnk0x67a318Client {
-public:
-	cUnk0x475c90();
-
-	void VTable0x00();
-	int VTable0x04();
-	void VTable0x08();
-	void VTable0x0c(int p_a);
-	void VTable0x10();
-
-	char m_unk0x04[0x443c]; // 0x04
-};
+// Unit 0x475bb0: the rage flame (cRageFlame, rageflame.h).
+class cRageFlame;
+typedef cRageFlame cUnk0x475c90;
 
 
 class cDustPuffs;

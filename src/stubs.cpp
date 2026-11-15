@@ -617,11 +617,6 @@ void cUnk0x554490::FUN_00460050(int p_a)
 {
 }
 
-// STUB: LEGORACERS2 0x46fb50
-void cUnk0x684::FUN_0046fb50(float p_time)
-{
-}
-
 // STUB: LEGORACERS2 0x4731f0
 cUnk0x4731f0::cUnk0x4731f0()
 {
@@ -684,37 +679,6 @@ void cUnk0x475a50::FUN_00475af0()
 
 // STUB: LEGORACERS2 0x475b20
 void cUnk0x475a50::FUN_00475b20()
-{
-}
-
-// STUB: LEGORACERS2 0x475c90
-cUnk0x475c90::cUnk0x475c90()
-{
-}
-
-// STUB: LEGORACERS2 0x475ce0
-void cUnk0x475c90::VTable0x00()
-{
-}
-
-// STUB: LEGORACERS2 0x475fe0
-void cUnk0x475c90::VTable0x10()
-{
-}
-
-// STUB: LEGORACERS2 0x476090
-int cUnk0x475c90::VTable0x04()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4761e0
-void cUnk0x475c90::VTable0x08()
-{
-}
-
-// STUB: LEGORACERS2 0x476220
-void cUnk0x475c90::VTable0x0c(int p_a)
 {
 }
 

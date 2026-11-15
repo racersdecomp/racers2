@@ -190,9 +190,6 @@ float cUnk0x55448c::FUN_00439060()
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x46ff90
-void cUnk0x684::FUN_0046ff90(float p_a, float p_b, int p_c) {}
-
 // STUB: LEGORACERS2 0x45fe80
 int FUN_0045fe80(int p_a)
 {
