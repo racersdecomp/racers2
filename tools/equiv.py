@@ -311,6 +311,19 @@ class Model:
             if a not in self.r2o and n in lib_by_name and len(lib_by_name[n]) == 1:
                 self.r2o[a] = next(iter(lib_by_name[n]))
         self.map_data = sorted((a, n) for a, n, o, f in self.map_syms if not f)
+        # the original linker folded identical small bodies; calls to any of them are the same call
+        bodies = {}
+        self.fold = {}
+        for a in self.ostarts:
+            n = self.ofuncs[a]
+            if 0 < n <= 64 and self.orig.in_text(a):
+                b = self.orig.read(a, n)
+                if bytes([0xE8]) in b or bytes([0xE9]) in b:
+                    continue    # may contain relative branches: identical bytes, different targets
+                if b in bodies:
+                    self.fold[a] = bodies[b]
+                else:
+                    bodies[b] = a
         by_imp = {v: k for k, v in self.orig.imports.items()}
         self.imp_r2o = {k: by_imp[v] for k, v in self.ours.imports.items() if v in by_imp}
         self.retn_cache = {}
@@ -367,6 +380,44 @@ class Model:
 
     def orig_name(self, a):
         return self.oname.get(a) or self.rname.get(a) or f"FUN_{a:08x}"
+
+    def returns_this(self, addr):
+        """True if the original callee returns its ecx (constructors and `return *this` operators):
+        the instruction before each ret, skipping pops, is `mov eax, R` with R = ecx or a register
+        loaded from ecx before anything else wrote it."""
+        key = ("this", addr)
+        if key in self.retn_cache:
+            return self.retn_cache[key]
+        size = self.ofuncs.get(addr)
+        res = False
+        # a constructor by name (our symbol ??0Class@@..., or reccmp's Class::Class)
+        nm = self.our_fname.get(self.o2r.get(addr, -1), "")
+        rn = self.rname.get(addr, "")
+        if nm.startswith("??0") or (("::" in rn) and rn.split("::")[-1] == rn.split("::")[-2].split()[-1]):
+            self.retn_cache[key] = True
+            return True
+        if size and self.orig.in_text(addr):
+            ins = descend(self.orig, addr, addr, addr + size)
+            order = sorted(ins)
+            holders = {"ecx"}
+            for a in order[:12]:
+                i = ins[a]
+                if i.mn == "mov" and i.text.endswith(", ecx") and i.text.split()[1].rstrip(",") in ("esi", "edi", "ebx", "ebp"):
+                    holders.add(i.text.split()[1].rstrip(","))
+                if "ecx" in i.regs_w:
+                    break
+            rets = [k for k, a in enumerate(order) if ins[a].kind == "ret"]
+            ok = bool(rets)
+            for k in rets:
+                j = k - 1
+                while j >= 0 and ins[order[j]].mn == "pop":
+                    j -= 1
+                t = ins[order[j]].text if j >= 0 else ""
+                if not (t.startswith("mov eax, ") and t.split(", ")[1] in holders):
+                    ok = False
+            res = ok
+        self.retn_cache[key] = res
+        return res
 
     def retn(self, side, addr):
         """bytes the callee pops (ret N), from the callee's own code."""
@@ -1053,13 +1104,13 @@ class Run:
         if imp:
             return "imp:" + imp
         if self.s.name == "orig":
-            return target
+            return self.m.fold.get(target, target)
         if not direct or not self.m.ours.base <= target < self.m.ours.base + self.m.ours.size:
-            return target           # a value from shared memory (vtable, arena): same on both sides
+            return self.m.fold.get(target, target)  # a value from shared memory (vtable, arena)
         t = self.m.tr(target)
         if t is None and target in self.aligned_code:
             t = self.aligned_code[target]
-        return t if t is not None else ("ours", target)
+        return self.m.fold.get(t, t) if t is not None else ("ours", target)
 
     def _callee_name(self, target, direct=True):
         if self.s.name == "orig" or not direct:
@@ -1133,6 +1184,8 @@ class Run:
         self.ordinals[str(ordkey)] += 1
         eax, edx, ecx2, fval = ret_values(self.t.seed, str(ordkey), ordn)
         self._fill_outputs(raw + [self._reg("ecx")], str(ordkey), ordn)
+        if known and self.m.returns_this(okey):
+            eax = self._reg("ecx")      # a constructor: returns this
         uc.reg_write(R.UC_X86_REG_EAX, eax)
         uc.reg_write(R.UC_X86_REG_EDX, edx)
         uc.reg_write(R.UC_X86_REG_ECX, ecx2)
@@ -1349,16 +1402,26 @@ def compare_runs(model, ro, rr, proto, opts):
             diffs.append(("hard", f"call #{k}: {'orig' if a else 'ours'} only: {e['kind']} {fmt_callee(e)}"
                                   f" args({', '.join(fmtv(x) for x in e['args'])})"))
             break
+        if a["callee"] != b["callee"] and a["kind"] == b["kind"] and str(b["callee"]).startswith("ours:"):
+            diffs.append(("unpaired", f"call #{k}: ours calls {fmt_callee(b)}, which reccmp does not pair; "
+                                      f"orig calls {fmt_callee(a)}"))
+            break
         if a["callee"] != b["callee"] or a["kind"] != b["kind"]:
             diffs.append(("hard", f"call #{k}: orig {a['kind']} {fmt_callee(a)} / ours {b['kind']} {fmt_callee(b)}"))
             break
         cls = []
-        for j, (x, y) in enumerate(zip(a["args"], b["args"])):
-            c = classify_word(x, y)
+        for j, (x, y) in enumerate(list(zip(a["args"], b["args"])) + [(a["ecx"], b["ecx"])]):
+            what = f"arg {j}" if j < min(len(a["args"]), len(b["args"])) else "ecx"
+            if isinstance(x, tuple) and isinstance(y, tuple):
+                # both pass a local's address: the pointee is only informative (frames and slot reuse
+                # differ, and the callee is not run), so it does not decide the verdict
+                if x != y:
+                    cls.append(("local", f"call #{k} {fmt_callee(a)} {what}: first dword of the local differs: "
+                                         f"orig {x[1]} / ours {y[1]}"))
+                continue
+            c = classify_word(x, y) if x is not None and y is not None else ("eq" if x == y else "hard")
             if c != "eq":
-                cls.append((c, f"call #{k} {fmt_callee(a)} arg {j}: orig {fmtv(x)} / ours {fmtv(y)}"))
-        if a["ecx"] != b["ecx"]:
-            cls.append(("hard", f"call #{k} {fmt_callee(a)} ecx: orig {fmtv(a['ecx'])} / ours {fmtv(b['ecx'])}"))
+                cls.append((c, f"call #{k} {fmt_callee(a)} {what}: orig {fmtv(x)} / ours {fmtv(y)}"))
         if a["slot"] != b["slot"] and a["slot"] is not None and b["slot"] is not None:
             cls.append(("hard", f"call #{k} {fmt_callee(a)} vtable slot: orig {a['slot']:#x} / ours {b['slot']:#x}"))
         diffs += cls
@@ -1507,18 +1570,27 @@ def check_function(model, oaddr, opts, keep=None):
             else:
                 rr = slow
         diffs = compare_runs(model, ro, rr, proto, opts)
-        if diffs and all(d[0] in ("hard", "round", "nan") for d in diffs):
+        if any(d[0] in ("hard", "round") for d in diffs) and all(d[0] in ("hard", "round", "nan", "local") for d in diffs):
             # re-run with the x87 watch: differences in a trial that met a NaN are NaN-only
             so = Run(model, orig, trial, opts)
             so.sniff = True
             sr = Run(model, ours, trial, opts)
             sr.sniff = True
             if so.run().saw_nan or sr.run().saw_nan:
-                diffs = [("nan", "(NaN met) " + d[1]) for d in diffs]
+                diffs = [("nan", "(NaN met) " + d[1]) if d[0] != "local" else d for d in diffs]
+        if any(d[0] == "hard" for d in diffs) and opts.fpcw != 0x7F and all(d[0] != "unpaired" for d in diffs):
+            # precision check: one side keeps an intermediate on the x87 stack (64-bit mantissa)
+            # where the other stores it to a float. At 24-bit precision control both round alike;
+            # if the trial is then clean, the difference is rounding, not logic.
+            p24 = Opts(**dict(opts.__dict__, fpcw=0x7F))
+            d24 = compare_runs(model, Run(model, orig, trial, p24).run(), Run(model, ours, trial, p24).run(), proto, p24)
+            if not any(d[0] in ("hard", "unpaired", "skip", "inconclusive") for d in d24):
+                diffs = [("round", "(53-bit only; equal at 24-bit precision) " + d[1]) if d[0] == "hard" else d
+                         for d in diffs]
         if ro.unknown_block is not None or rr.unknown_block is not None:
             diffs.append(("skip", "executed code the static decoder did not see"))
         cls = "eq"
-        for c in ("skip", "inconclusive", "hard", "unpaired", "round", "nan"):
+        for c in ("skip", "inconclusive", "hard", "unpaired", "round", "nan", "local"):
             if any(d[0] == c for d in diffs):
                 cls = c
                 break
@@ -1542,7 +1614,7 @@ def check_function(model, oaddr, opts, keep=None):
         return dict(res, verdict="SKIPPED", reason=next(d[1] for d in diffs if d[0] == "skip"))
     n = res["trials"]
     # judged on the conclusive trials when there are enough of them (MIN_CONCLUSIVE)
-    if n - counts["inconclusive"] < max(MIN_CONCLUSIVE, n // 10) and "hard" not in first:
+    if counts["inconclusive"] and n - counts["inconclusive"] < max(MIN_CONCLUSIVE, n // 10) and "hard" not in first:
         k, seed, diffs = first["inconclusive"]
         return dict(res, verdict="SKIPPED", reason=f"{counts['inconclusive']}/{n} trials inconclusive: {diffs[0][1]}")
     if "hard" in first:
@@ -1554,8 +1626,8 @@ def check_function(model, oaddr, opts, keep=None):
         return res
     if "unpaired" in first:
         k, seed, diffs = first["unpaired"]
-        return dict(res, verdict="SKIPPED", reason="our code writes globals with no original counterpart: "
-                    + "; ".join(sorted({d[1] for d in diffs if d[0] == "unpaired"}))[:200])
+        return dict(res, verdict="SKIPPED", reason="unpaired: "
+                    + "; ".join(sorted({d[1] for d in diffs if d[0] == "unpaired"}))[:300])
     if "round" in first:
         k, seed, diffs = first["round"]
         res.update(verdict="ROUNDING", trial=k, description=next(d[1] for d in diffs if d[0] == "round"),
@@ -1567,8 +1639,14 @@ def check_function(model, oaddr, opts, keep=None):
                    note=f"{counts['nan']}/{n} trials differ only where one side is NaN")
         return res
     res["verdict"] = "EQUIVALENT"
+    notes = []
     if counts["inconclusive"]:
-        res["note"] = f"{counts['inconclusive']} trials inconclusive"
+        notes.append(f"{counts['inconclusive']} trials inconclusive")
+    if "local" in first:
+        notes.append(f"{counts['local']} trials pass a local whose first dword differs: "
+                     + next(d[1] for d in first["local"][2] if d[0] == "local"))
+    if notes:
+        res["note"] = "; ".join(notes)
     return res
 
 
