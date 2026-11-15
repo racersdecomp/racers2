@@ -35,6 +35,7 @@ if [ -n "$LR2_ONLY" ]; then
   fi
   for f in "$srcdir"/*; do case "$keep" in *" $(basename "$f") "*) ;; *) rm -f "$f";; esac; done
   cp -p "$root/reccmp-project.yml" "$proj/"
+  mkdir -p "$proj/tools" && cp -p "$root/tools/orig_sizes.csv" "$proj/tools/"
 fi
 # stubs_auto.cpp must exist before CMake globs the sources; autostub fills it in after the build.
 if [ "${LR2_AUTOSTUB:-1}" != 0 ] && [ ! -f "$srcdir/stubs_auto.cpp" ]; then
