@@ -17,6 +17,7 @@
 #include "terrain.h"
 #include "light.h"
 #include "uniquebricks.h"
+#include "chardb.h"
 #include "inputstate.h"
 
 #include "random.h"
@@ -401,12 +402,7 @@ public:
 	void FUN_00460190(int p_a);
 	void FUN_004603e0(int p_a);
 };
-class cGfG554494 { // the object at 0x554494 (cUnk0x554494)
-public:
-	void FUN_0044e210();
-	void FUN_0044df70(const char* p_name, void* p_out);
-	void FUN_0044e290();
-};
+typedef cUnk0x554494 cGfG554494; // the object at 0x554494 (chardb.h)
 class cGfG5544c0 { // the object at 0x5544c0
 public:
 	void FUN_00406d60();
