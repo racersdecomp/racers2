@@ -582,30 +582,6 @@ void cUnk0x54a330::FUN_004b9030()
 {
 }
 
-// autostub: ?FUN_004f60f0@sSkelBone@@QAEXPBFPAVcSkeleton@@@Z
-// STUB: LEGORACERS2 0x4f60f0
-void sSkelBone::FUN_004f60f0(const short*, cSkeleton*)
-{
-}
-
-// autostub: ?FUN_004f61a0@sSkelBone@@QAEXXZ
-// STUB: LEGORACERS2 0x4f61a0
-void sSkelBone::FUN_004f61a0()
-{
-}
-
-// autostub: ?FUN_004f6360@@YAXXZ
-// STUB: LEGORACERS2 0x4f6360
-void FUN_004f6360()
-{
-}
-
-// autostub: ?FUN_004f6df0@cTerrain2@@QAEXXZ
-// STUB: LEGORACERS2 0x4f6df0
-void cTerrain2::FUN_004f6df0()
-{
-}
-
 // autostub: ??1sCollisionEntry@@QAE@XZ
 // STUB: LEGORACERS2 0x4fb680
 sCollisionEntry::~sCollisionEntry()
