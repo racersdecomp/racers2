@@ -157,5 +157,7 @@ public:
 
 // 0x53eb08: the five movies of the career.
 extern const char* g_progressMovies[5];
+// 0x55e568: the object names of the foyer (gameprogress.cpp; used by foyer.cpp).
+extern sName24 g_progressScriptNames[7];
 
 #endif // GAMEPROGRESS_H

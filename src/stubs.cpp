@@ -449,16 +449,6 @@ float sVec3::FUN_00431ef0(const sVec3& p_other) const
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x43a410
-void cUnk0x55447c::FUN_0043a410(cFoyerHotSpot* p_spot)
-{
-}
-
-// STUB: LEGORACERS2 0x43a420
-void cUnk0x55447c::FUN_0043a420(cFoyerHotSpot* p_spot)
-{
-}
-
 // STUB: LEGORACERS2 0x43d230
 void sVec3Sub::FUN_0043d230(const sVec3& p_other)
 {
@@ -740,11 +730,6 @@ void cUnk0x47b230::FUN_0047b260()
 void* FUN_0047f990(const char* p_name)
 {
 	return 0;
-}
-
-// STUB: LEGORACERS2 0x4917c0
-void cUnk0x5544a4::FUN_004917c0(cObject* p_object)
-{
 }
 
 // STUB: LEGORACERS2 0x493550

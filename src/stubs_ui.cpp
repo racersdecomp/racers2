@@ -20,6 +20,8 @@
 #include "cineslot.h"
 #include "foyerhotspot.h"
 #include "carbuilderscreen.h"
+#include "foyer.h"
+#include "pickupmanager.h"
 
 
 
@@ -133,6 +135,11 @@ void cGmObj0xcc::FUN_0042d020(int p_a) {}
 // STUB: LEGORACERS2 0x432e40
 cGmObj0x88::cGmObj0x88(sGmHudDesc* p_desc) : cObject(9, (sObjectDesc*) &p_desc->m_head, 0) {}
 
+// STUB: LEGORACERS2 0x433090
+void cHud::FUN_00433090()
+{
+}
+
 // STUB: LEGORACERS2 0x4334c0
 void cGmObj0xb4::VTable0x00() {}
 
@@ -223,18 +230,6 @@ float cUnk0x55448c::FUN_00439060()
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x43a2f0
-cGmObj0x84::cGmObj0x84(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
-
-// STUB: LEGORACERS2 0x43a3d0
-void cGmObj0x84::FUN_0043a3d0() {}
-
-// STUB: LEGORACERS2 0x43ad60
-void cGmObj0x84::FUN_0043ad60(int p_a) {}
-
-// STUB: LEGORACERS2 0x43ae20
-void cGmObj0x84::FUN_0043ae20(int p_a) {}
-
 // STUB: LEGORACERS2 0x4484b0
 cUnk0x4484b0::cUnk0x4484b0(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 {
@@ -260,6 +255,11 @@ void cUnk0x4484b0::FUN_00448f40()
 int cUnk0x4484b0::FUN_00448fc0(float p_time)
 {
 	return 0;
+}
+
+// STUB: LEGORACERS2 0x4496a0
+void cFoyerTarget::FUN_004496a0(int p_a)
+{
 }
 
 // STUB: LEGORACERS2 0x4496d0
@@ -338,7 +338,7 @@ void cUnk0x475a50::FUN_00475b80(void* p_a) {}
 void cUnk0x475c90::FUN_00476040() {}
 
 // STUB: LEGORACERS2 0x478dd0
-void cUnk0x478bc0::FUN_00478dd0(int p_a, int p_b) {}
+void cUnk0x478bc0::FUN_00478dd0(int p_mode, float p_time) {}
 
 // STUB: LEGORACERS2 0x47e360
 cGmObj0x47e360* FUN_0047e360()
@@ -350,8 +350,48 @@ cGmObj0x47e360* FUN_0047e360()
 // STUB: LEGORACERS2 0x47e3b0
 void FUN_0047e3b0() {}
 
-// STUB: LEGORACERS2 0x48fdd0
-cGmObj0xac::cGmObj0xac(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
+// STUB: LEGORACERS2 0x47f820
+cCutscene* FUN_0047f820(const char* p_name)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x47f910
+void FUN_0047f910(const char* p_name)
+{
+}
+
+// STUB: LEGORACERS2 0x47fa00
+void cCutscene::FUN_0047fa00(cFoyerTarget* p_target, int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x4801a0
+cFoyerNode* cCutscene::FUN_004801a0(int p_i)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4801c0
+int cCutscene::FUN_004801c0()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4814f0
+void cPickupItem::FUN_004814f0()
+{
+}
+
+// STUB: LEGORACERS2 0x4896e0
+void cPickupWeaponUser::FUN_004896e0(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x489850
+void cPickupWeaponUser::FUN_00489850()
+{
+}
 
 // STUB: LEGORACERS2 0x4935b0
 cGmObj0xb8::cGmObj0xb8(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
@@ -460,6 +500,12 @@ void sUnk0x448750::FUN_00448750(int p_index, float p_value)
 {
 }
 
+// STUB: LEGORACERS2 0x4be460
+unsigned char* cUnk0x549dfcView::FUN_004be460(unsigned char* p_out, int p_a, int p_b, int p_c)
+{
+	return p_out;
+}
+
 // STUB: LEGORACERS2 0x4c75d0
 void cUnk0x38::FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b)
 {
@@ -513,15 +559,6 @@ const char* g_progressMovies[5] = {
 
 // STUB: LEGORACERS2 0x43c190
 void cSaveTracked::FUN_0043c190() {}
-
-// STUB: LEGORACERS2 0x43ab40
-void cUnk0x55447c::FUN_0043ab40(int p_a, int p_b) {}
-
-// STUB: LEGORACERS2 0x43aba0
-void cUnk0x55447c::FUN_0043aba0(int p_a) {}
-
-// STUB: LEGORACERS2 0x43afb0
-void cUnk0x55447c::FUN_0043afb0(int p_a) {}
 
 // STUB: LEGORACERS2 0x429790
 void cHudResources::FUN_00429790(const char* p_file) {}
@@ -581,3 +618,11 @@ int g_unk0x5328f8 = 0x3f4ccccd; // 0.8f
 
 // GLOBAL: LEGORACERS2 0x5328fc
 int g_unk0x5328fc = 0xbecccccd; // -0.4f
+
+// w/g49: the pickup effect slots that are not decompiled yet (unannotated placeholders; the
+// vtables 0x5341b8 / 0x5341a4 are annotated in pickupmanager.h).
+void cPickupFxA::VTable0x00() {}
+int cPickupFxA::VTable0x04() { return 1; }
+void cPickupFxA::VTable0x0c(cObject* p_object) {}
+void cPickupFxB::VTable0x00() {}
+void cPickupFxB::VTable0x0c(cObject* p_object) {}

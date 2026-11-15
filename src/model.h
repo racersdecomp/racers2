@@ -182,6 +182,7 @@ public:
 
 	float FUN_inline_Size(float p_dist, float p_radius) { return VTable0x58(p_radius, p_dist); }
 
+	unsigned char* FUN_004be460(unsigned char* p_out, int p_a, int p_b, int p_c); // colour lookup
 	int FUN_004bdf00(sVec3* p_pos);
 	int FUN_004bdf30(float p_dist);
 	sUnk0x4c06d0* FUN_004c06d0(int p_id);

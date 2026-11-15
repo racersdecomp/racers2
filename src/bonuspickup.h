@@ -27,11 +27,7 @@ public:
 
 // g_unk0x5543f8 is the Game Manager (cGameManager): gamemanager.h / factoryrefs.h.
 
-// Game object holder behind 0x5544a4 (HUD / event sink?).
-class cUnk0x5544a4 {
-public:
-	void FUN_004917c0(cObject* p_object);
-};
+// The object behind 0x5544a4 is cPickupManager (pickupmanager.h).
 
 // Bounds source behind the structure at 0x53e3c0 (+0x48): hullmodel.h's sUnk0x4faef0Owner
 // (FUN_004c4140 / FUN_004c41a0 fill and return the bounds corners).

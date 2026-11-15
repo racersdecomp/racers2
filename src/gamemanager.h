@@ -215,7 +215,8 @@ class cAttractMode;
 class cLocalisation;
 class cGmObj0x7c;
 class cGmObj0x80;
-class cGmObj0x84;
+class cUnk0x55447c;
+class cPickupManager;
 class cSaveGame;
 class sUnk0x554488;
 class cUnk0x55448c;
@@ -320,6 +321,7 @@ public:
 	void FUN_00408a10(int p_index, const sViewport& p_viewport, int p_a, int p_flag);
 	void FUN_00409440();
 	void FUN_00409880();
+	void FUN_0040a3b0(); // does not use this
 	void FUN_00409e50();
 
 	int m_unk0x58;               // 0x58
@@ -333,7 +335,7 @@ public:
 	cHudResources* m_unk0x78;    // 0x78 (0x554470)
 	cGmObj0x7c* m_unk0x7c;       // 0x7c
 	cGmObj0x80* m_unk0x80;       // 0x80
-	cGmObj0x84* m_unk0x84;       // 0x84
+	cUnk0x55447c* m_unk0x84;       // 0x84
 	cObject* m_unk0x88;          // 0x88
 	cSaveGame* m_unk0x8c;       // 0x8c
 	sUnk0x554488* m_unk0x90;     // 0x90
@@ -343,7 +345,7 @@ public:
 	cObject* m_unk0xa0;          // 0xa0
 	cEffectsManager* m_unk0xa4;  // 0xa4
 	cSecondaryFXManager* m_unk0xa8; // 0xa8
-	cObject* m_unk0xac;          // 0xac
+	cPickupManager* m_unk0xac;   // 0xac
 	cGmObj0xb0* m_unk0xb0;       // 0xb0
 	cGmObj0xb4* m_unk0xb4;       // 0xb4
 	cGmObj0xb8* m_unk0xb8;       // 0xb8

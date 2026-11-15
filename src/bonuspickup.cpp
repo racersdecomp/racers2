@@ -1,6 +1,7 @@
 #include "bonuspickup.h"
 
 #include "bonusgame.h"
+#include "pickupmanager.h"
 #include "collisiongrid.h"
 #include "eventnames.h"
 #include "maths.h"

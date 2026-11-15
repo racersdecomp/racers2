@@ -9,7 +9,7 @@ class cUnk0x478bc0 {
 public:
 	cUnk0x478bc0() : m_unk0x00(0), m_unk0x04(0), m_unk0x14(1.0f) {}
 	~cUnk0x478bc0() {}
-	void FUN_00478dd0(int p_a, int p_b); // (w/g46)
+	void FUN_00478dd0(int p_mode, float p_time); // (w/g46; the float: w/g49)
 
 	inline void FUN_0040b340();     // m_unk0x00 = 0: sTrackFlags::FUN_0040b340 (folded; secondaryfxmanager.cpp)
 	void FUN_00478be0();            // shut down

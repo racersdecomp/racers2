@@ -210,7 +210,7 @@ void cGameManager::FUN_004a2f10()
 		m_unk0x80->FUN_004a2f10();
 
 		sObjectDescHeader foyerDesc(2, sName24("Foyer Manager"), sName24(g_unk0x553888));
-		m_unk0x84 = new cGmObj0x84(&foyerDesc);
+		m_unk0x84 = new cUnk0x55447c((sObjectDesc*) &foyerDesc);
 		m_unk0x84->m_flags |= 0x400000;
 		m_unk0x84->FUN_004a2f10();
 
@@ -780,7 +780,7 @@ void cGameManager::FUN_00408bf0(float p_a, float p_b)
 	m_unk0xd4->FUN_004339e0(0);
 
 	sObjectDescHeader weaponsDesc(2, sName24("Weapons Manager"), sName24(g_unk0x553888));
-	m_unk0xac = new cGmObj0xac(&weaponsDesc);
+	m_unk0xac = new cPickupManager((sObjectDesc*) &weaponsDesc);
 	m_unk0xac->m_flags |= 0x400000;
 	m_unk0xac->FUN_004a2f10();
 	float second = span * 0.2f + p_a;
@@ -1027,7 +1027,7 @@ void cGameManager::FUN_004095e0()
 	m_unk0xd4->FUN_004339e0(0);
 	GmPlayerInt(0, 0x5c) = 0;
 	g_gmData->m_unk0x28[0] = FUN_004487b0(0);
-	m_unk0x84->m_unk0x64 = g_gmData->m_unk0x28[0];
+	m_unk0x84->m_unk0x64 = (cFoyerTarget*) g_gmData->m_unk0x28[0];
 	m_unk0xd4->FUN_00502a10(0.95f);
 	m_unk0xd4->FUN_004339e0(0);
 	FUN_0040a250(1);
@@ -1425,7 +1425,7 @@ void cGameManager::FUN_0040a290(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x40a3b0
-void FUN_0040a3b0()
+void cGameManager::FUN_0040a3b0()
 {
 	FUN_004af2f0(1)->VTable0x60();
 }

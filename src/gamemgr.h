@@ -18,6 +18,8 @@
 #include "screenprinter.h" // cScreenPrinter (0x9bdc)
 #include "unk4337b0.h"     // cUnk0x4338c0 (0xd4)
 #include "gameprogress.h"   // cSaveGame (0x8c)
+#include "foyer.h"          // cUnk0x55447c (0x84, Foyer Manager)
+#include "pickupmanager.h"  // cPickupManager (0xac, Weapons Manager)
 
 // Unit 0x406dd0 - 0x40a870: the "Game Manager" object (g_unk0x5543f8, a cObject built at 0x406fa0)
 // and the helpers that set up and tear down a race. This header holds only the parts of the
@@ -95,22 +97,6 @@ struct sGmPlayerRec {
 
 class cGmPlayer;
 
-// The "Foyer Manager" (0x15c bytes, ctor 0x43a2f0).
-// SIZE 0x15c
-class cGmObj0x84 : public cObject {
-public:
-	cGmObj0x84(sObjectDescHeader* p_desc); // 0x43a2f0
-	void FUN_0043ae20(int p_a);
-	void FUN_0043ad60(int p_a);
-	void FUN_0043a3d0();
-
-	char m_unk0x58[0x64 - 0x58];
-	void* m_unk0x64;             // 0x64
-	char m_unk0x68[0xe4 - 0x68];
-	int m_unk0xe4;               // 0xe4
-	int m_unk0xe8;               // 0xe8 (the explore flag, read by 0x4095e0)
-	char m_unk0xec[0x15c - 0xec];
-};
 
 // The "Race Manager" (0x7c bytes, ctor 0x40b9c0).
 // SIZE 0x7c
@@ -237,13 +223,6 @@ public:
 	char m_unk0x58[600 - 0x58];
 };
 
-// The "Weapons Manager" (0x498 bytes, ctor 0x48fdd0).
-class cGmObj0xac : public cObject {
-public:
-	cGmObj0xac(sObjectDescHeader* p_desc); // 0x48fdd0
-
-	char m_unk0x58[0x498 - 0x58];
-};
 
 // The "HUD Manager" (0x3f4 bytes, ctor 0x432e40), built from a description with one more field.
 struct sGmHudDesc {
@@ -483,7 +462,6 @@ struct sGmCameraDesc {
 };
 
 int FUN_00407f30(); // returns 0x49c (slot 16 of the vtable at 0x52f594)
-void FUN_0040a3b0();
 
 int FUN_0040a6d0();
 int FUN_004a4bc0(const char* p_path); // file.cpp
