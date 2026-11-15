@@ -27,14 +27,16 @@ CELL = 8          # grid cell (pixels) for masks and regions
 MIN_PIXELS = 40   # differing pixels (outside the unstable mask) for a shot to count as DIFFERENT
 DEFAULT_BURST = "8:125"  # ~1 s of frames per time point: covers the menu highlight pulse
 # time points (s) per scenario; the default is a few points before the scenario's timeout
-VISUAL_SHOTS = {"boot": [6, 12, 20], "menu": [10, 14, 18], "intro": [5, 9, 13, 17]}
+VISUAL_SHOTS = {"boot": [6, 12, 20], "menu": [3, 6, 9], "intro": [5, 9, 13, 17]}
 # Visual scenarios (args, keys, timeout, description[, options]) override/extend the rt.py ones. `menu` runs with
 # LR2HOOK_NOMOVIES=1 (lr2hook makes the movie player 0x499500 return at once, in every run alike) and no input:
 # the intro movies were the non-deterministic part (start-up load decides when ESC can skip them; with keys a
-# zero-hook reference was still in intro 3 at 40 s, another stalled on a black frame after a skip), and the main
-# menu then comes up at a stable time and is never touched.
+# zero-hook reference was still in intro 3 at 40 s, another stalled on a black frame after a skip). Loading still
+# takes 6-20 s depending on machine load, so capture times count from the first frame with >= 50 draw calls
+# (LR2HOOK_SCENE_DRAWS; the menu draws ~110, loading screens a few).
 VISUAL_SCENARIOS = {
-    "menu": ("/windowed", "", 20, "main menu, movies off, no input", {"nomovies": True}),
+    "menu": ("/windowed", "", 32, "main menu, movies off, no input; times count from the menu's first frame",
+             {"nomovies": True, "scene_draws": 50}),
     "intro": ("/windowed", "", 20, "intro movies, no input"),
 }
 
@@ -150,6 +152,8 @@ def shot_env(spec, rd):
             env["LR2HOOK_SHOT_EVERY"] = f"{spec['every']:g}"
     if spec.get("nomovies"):
         env["LR2HOOK_NOMOVIES"] = "1"
+    if spec.get("scene_draws"):  # capture times count from the first frame with >= this many draw calls
+        env["LR2HOOK_SCENE_DRAWS"] = str(spec["scene_draws"])
     if spec.get("trace_at") or spec.get("trace_frames"):
         env["LR2HOOK_TRACE_DIR"] = str(rd)
         env["LR2HOOK_TRACE_AT"] = ",".join(f"{t:g}" for t in spec.get("trace_at", ()))
@@ -180,11 +184,15 @@ def diffset(a, b, tol=TOL):
         if ra == rb:
             continue
         base = y * w
-        for x in range(w):
-            i = x * 3
-            if (abs(ra[i] - rb[i]) > tol or abs(ra[i + 1] - rb[i + 1]) > tol
-                    or abs(ra[i + 2] - rb[i + 2]) > tol):
-                out.add(base + x)
+        for x0 in range(0, w, 8):  # skip equal 8-pixel chunks (bytes compare in C)
+            i0 = x0 * 3
+            if ra[i0:i0 + 24] == rb[i0:i0 + 24]:
+                continue
+            for x in range(x0, min(x0 + 8, w)):
+                i = x * 3
+                if (abs(ra[i] - rb[i]) > tol or abs(ra[i + 1] - rb[i + 1]) > tol
+                        or abs(ra[i + 2] - rb[i + 2]) > tol):
+                    out.add(base + x)
     return out
 
 
@@ -458,6 +466,8 @@ def scenario_conf(a):
             "trace_at": times if oracle != "pixels" else [], "trace_n": TRACE_N}
     if opts.get("nomovies"):
         spec["nomovies"] = True
+    if opts.get("scene_draws"):
+        spec["scene_draws"] = opts["scene_draws"]
     return {"name": a.scenario, "args": args.split(), "keys": keys, "timeout": timeout, "spec": spec,
             "oracle": oracle, "ignore_states": bool(getattr(a, "ignore_states", False))}
 
@@ -513,6 +523,8 @@ def reference(syms, conf, fresh=False):
             for p in r.get("shots", []) + r.get("traces", []):
                 shutil.copy2(p, sub / Path(p).name)
         (d / "ok").write_text("ok\n")
+        for old in sorted(vdir().glob("ref-*"), key=lambda x: x.stat().st_mtime)[:-8]:  # keep the newest 8
+            shutil.rmtree(old, ignore_errors=True)
     ref = {"ident": ident, "dir": d, "frames": {}, "unstable": {}, "traces": {}}
     ga = group_shots([str(p) for p in sorted((d / "A").glob("shot-*.png"))])
     gb = group_shots([str(p) for p in sorted((d / "B").glob("shot-*.png"))])
@@ -520,7 +532,12 @@ def reference(syms, conf, fresh=False):
         fa = [read_png(p) for p in ga[ms]]
         fb = [read_png(p) for p in gb[ms]]
         ref["frames"][ms] = (fa, fb)
-        ref["unstable"][ms] = unstable_cells(fa, fb, fa[0].w)
+        cache = d / f"unstable-{ms:06d}.json"  # computed once per reference (the slow part)
+        try:
+            ref["unstable"][ms] = {tuple(c) for c in json.loads(cache.read_text())}
+        except (OSError, ValueError):
+            ref["unstable"][ms] = unstable_cells(fa, fb, fa[0].w)
+            cache.write_text(json.dumps(sorted(ref["unstable"][ms])))
     ta = group_traces([str(p) for p in sorted((d / "A").glob("trace-*.txt"))])
     tb = group_traces([str(p) for p in sorted((d / "B").glob("trace-*.txt"))])
     for ms in sorted(set(ta) & set(tb)):

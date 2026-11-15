@@ -784,9 +784,42 @@ bool SaveSurface(IDirect3DSurface8* p_surf, const char* p_path)
 	return ok;
 }
 
-void MaybeShoot(IDirect3DDevice8* p_dev)
+// Capture clock: ms since the DLL loaded, or, with LR2HOOK_SCENE_DRAWS=K, ms since the first frame that had at
+// least K draw calls (the scene came up: loading time varies a lot between runs and with machine load, so time
+// points relative to the scene are far more repeatable). False while waiting for the scene.
+DWORD g_sceneDraws = 0, g_sceneT0 = 0, g_frameDraws = 0;
+bool g_sceneUp = false;
+
+bool CaptureClock(DWORD* p_now)
 {
 	DWORD now = GetTickCount() - g_t0;
+	if (!g_sceneDraws) {
+		*p_now = now;
+		return true;
+	}
+	if (!g_sceneUp)
+		return false;
+	*p_now = now - g_sceneT0;
+	return true;
+}
+
+// Called at every Present, before the captures: closes the draw count of the frame being presented.
+void SceneFrameEnd()
+{
+	if (g_sceneDraws && !g_sceneUp && g_frameDraws >= g_sceneDraws) {
+		g_sceneUp = true;
+		g_sceneT0 = GetTickCount() - g_t0;
+		Log("SCENE up at %lu ms (frame with %lu draws >= %lu): capture times count from here", g_sceneT0, g_frameDraws,
+			g_sceneDraws);
+	}
+	g_frameDraws = 0;
+}
+
+void MaybeShoot(IDirect3DDevice8* p_dev)
+{
+	DWORD now;
+	if (!CaptureClock(&now))
+		return;
 	for (int i = 0; i < g_nShots; i++) {
 		sShotPoint* s = &g_shots[i];
 		if (s->taken >= g_burstN || now < s->at + s->taken * g_burstMs)
@@ -809,6 +842,7 @@ void TraceFrameBoundary();
 HRESULT STDMETHODCALLTYPE TapPresent8(IDirect3DDevice8* p_this, CONST RECT* p_src, CONST RECT* p_dst, HWND p_wnd,
 	CONST RGNDATA* p_dirty)
 {
+	SceneFrameEnd();
 	if (g_nShots)
 		MaybeShoot(p_this);
 	TraceFrameBoundary();
@@ -1206,6 +1240,7 @@ HRESULT STDMETHODCALLTYPE TapClear(IDirect3DDevice8* p_d, DWORD p_n, CONST D3DRE
 
 HRESULT STDMETHODCALLTYPE TapDP(IDirect3DDevice8* p_d, D3DPRIMITIVETYPE p_t, UINT p_start, UINT p_count)
 {
+	g_frameDraws++;
 	if (g_trOn) {
 		BYTE* data = 0;
 		D3DVERTEXBUFFER_DESC d;
@@ -1221,6 +1256,7 @@ HRESULT STDMETHODCALLTYPE TapDP(IDirect3DDevice8* p_d, D3DPRIMITIVETYPE p_t, UIN
 
 HRESULT STDMETHODCALLTYPE TapDIP(IDirect3DDevice8* p_d, D3DPRIMITIVETYPE p_t, UINT p_min, UINT p_nv, UINT p_start, UINT p_count)
 {
+	g_frameDraws++;
 	if (g_trOn) {
 		BYTE* data = 0;
 		BYTE* idx = 0;
@@ -1249,6 +1285,7 @@ HRESULT STDMETHODCALLTYPE TapDIP(IDirect3DDevice8* p_d, D3DPRIMITIVETYPE p_t, UI
 
 HRESULT STDMETHODCALLTYPE TapDPUP(IDirect3DDevice8* p_d, D3DPRIMITIVETYPE p_t, UINT p_count, CONST void* p_v, UINT p_stride)
 {
+	g_frameDraws++;
 	if (g_trOn)
 		TrDraw("DPUP", p_t, p_count, (const BYTE*) p_v, p_stride, 0xffffffff, 0, 0, 0);
 	return g_rDPUP(p_d, p_t, p_count, p_v, p_stride);
@@ -1257,6 +1294,7 @@ HRESULT STDMETHODCALLTYPE TapDPUP(IDirect3DDevice8* p_d, D3DPRIMITIVETYPE p_t, U
 HRESULT STDMETHODCALLTYPE TapDIPUP(IDirect3DDevice8* p_d, D3DPRIMITIVETYPE p_t, UINT p_min, UINT p_nv, UINT p_count,
 	CONST void* p_idx, D3DFORMAT p_fmt, CONST void* p_v, UINT p_stride)
 {
+	g_frameDraws++;
 	if (g_trOn)
 		TrDraw("DIPUP", p_t, p_count, (const BYTE*) p_v, p_stride, (p_min + p_nv) * p_stride, p_idx, p_fmt == D3DFMT_INDEX32, 0);
 	return g_rDIPUP(p_d, p_t, p_min, p_nv, p_count, p_idx, p_fmt, p_v, p_stride);
@@ -1308,10 +1346,11 @@ void TraceFrameBoundary()
 		}
 		Log("TRACE %s: %lu bytes", g_trPath, g_trLen);
 	}
-	DWORD now = GetTickCount() - g_t0;
+	DWORD now = 0;
+	bool clock = CaptureClock(&now);
 	for (int i = 0; i < g_nTrPts; i++) {
 		sTracePoint* s = &g_trPts[i];
-		if (s->taken >= g_trN || (s->isFrame ? g_frame < s->at + s->taken : now < s->at))
+		if (s->taken >= g_trN || (s->isFrame ? g_frame < s->at + s->taken : !clock || now < s->at))
 			continue;
 		if (s->isFrame)
 			wsprintfA(g_trPath, "%s\\trace-f%06lu-%d.txt", g_trDir, s->at, s->taken);
@@ -1378,7 +1417,7 @@ HRESULT STDMETHODCALLTYPE TapCreateDevice8(IDirect3D8* p_this, UINT p_adapter, D
 	if (SUCCEEDED(hr) && p_dev && *p_dev) { // IDirect3DDevice8 slot 14 = Reset, 15 = Present
 		PatchVtableSlot(*p_dev, 14, (void*) TapReset8, (void**) &g_realReset8);
 		PatchVtableSlot(*p_dev, 15, (void*) TapPresent8, (void**) &g_realPresent8);
-		if (g_trEnabled)
+		if (g_trEnabled || g_sceneDraws) // (draw counting for LR2HOOK_SCENE_DRAWS uses the same taps)
 			InstallTraceTaps(*p_dev);
 	}
 	Log("SHOTS CreateDevice -> %08x, back buffer %ux%u format %d, Present tapped", hr, p_pp ? p_pp->BackBufferWidth : 0,
@@ -1401,6 +1440,11 @@ int InstallShotTaps()
 	bool trace = ParseTrace();
 	if (!shots && !trace)
 		return 0;
+	char buf[16];
+	if (GetEnvironmentVariableA("LR2HOOK_SCENE_DRAWS", buf, sizeof(buf))) {
+		g_sceneDraws = ParseMs(buf) / 1000;
+		Log("SCENE capture times count from the first frame with >= %lu draw calls", g_sceneDraws);
+	}
 	return PatchIat((char*) 0x400000, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8)
 		+ PatchIat(g_base, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8);
 }
