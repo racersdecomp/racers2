@@ -67,6 +67,9 @@ int cLegoCar::VTable0x50()
 	return sizeof(cLegoCar);
 }
 
+// SYNTHETIC: LEGORACERS2 0x440960
+// cLegoCar::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x440980
 cUnk0x5308d0::~cUnk0x5308d0()
 {
