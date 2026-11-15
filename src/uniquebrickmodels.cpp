@@ -649,7 +649,7 @@ int cUniqueBricks::FUN_00405cf0(int p_brick, int p_rot, sVec3* p_out, int p_flag
 	p_out->m_x = 0.0f;
 	p_out->m_y = 0.0f;
 	p_out->m_z = 0.0f;
-	float highest = 0.0f;
+	float highest;
 	sUniqueBrick* brick = &m_bricks[p_brick];
 	if (brick->m_category != 0) {
 		return 0;
@@ -666,6 +666,7 @@ int cUniqueBricks::FUN_00405cf0(int p_brick, int p_rot, sVec3* p_out, int p_flag
 		if (n) {
 			cVertexBufferView* vb = mesh->m_unk0x0c;
 			found = 1;
+			highest = -3.4028235e+38f;
 			vb->VTable0x04(0, n, 0, 0);
 			vb->VTable0x4c(0);
 			int left = n;
@@ -683,7 +684,7 @@ int cUniqueBricks::FUN_00405cf0(int p_brick, int p_rot, sVec3* p_out, int p_flag
 				} while (left != 0);
 			}
 			vb->VTable0x08(0);
-			p_out->m_y = -3.4028235e+38f;
+			p_out->m_y = highest;
 			float inverse = 1.0f / (float) n;
 			p_out->m_x = inverse * p_out->m_x;
 			p_out->m_z = inverse * p_out->m_z;

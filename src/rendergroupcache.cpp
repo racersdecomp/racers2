@@ -686,8 +686,8 @@ void cUnk0x549dfcView::FUN_004be860()
 			m_unk0x4b4 = 0;
 		}
 
-		FUN_004c0ee0(m_unk0x4bc, 1);
-		FUN_004c1050(m_unk0x4b8);
+		g_renderer->FUN_004c0ee0(m_unk0x4bc, 1);
+		g_renderer->FUN_004c1050(m_unk0x4b8);
 	}
 }
 
