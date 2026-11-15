@@ -56,7 +56,7 @@ public:
 // Pose produced by an animation track or by blending them.
 // SIZE 0x20
 struct sAnimPose {
-	int m_unk0x00;   // 0x00
+	float m_frame;   // 0x00 (the master's pose: unused) the track's current frame position
 	sVec3 m_pos;     // 0x04
 	sVec3 m_unk0x10; // 0x10
 	sQuat* m_rots;   // 0x1c one per bone
@@ -73,8 +73,8 @@ public:
 	void FUN_004f6dc0();
 
 	int m_anim;       // 0x00 nonzero while playing
-	int m_unk0x04;    // 0x04
-	int m_unk0x08;    // 0x08
+	sAnmEntry* m_entry; // 0x04 the animation being played
+	int m_numBones;   // 0x08
 	float m_speed;    // 0x0c
 	float m_weight;   // 0x10
 	sAnimPose m_pose; // 0x14
