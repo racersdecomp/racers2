@@ -42,6 +42,9 @@ def git(*a, cwd=None, check=True):
 
 
 def load_ledger():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import progress_history
+    progress_history.ensure_ledger()
     try:
         return json.load(open(LEDGER))
     except Exception:

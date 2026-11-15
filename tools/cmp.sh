@@ -49,7 +49,8 @@ printf 'project: %s\ntargets:\n  LEGORACERS2:\n    path: %s\LEGORacers2.exe\n   
 # in total (default: see notes/tooling.md), this build takes LR2_PJOBS of them and compiles its objects
 # that many at a time (tools/pbuild.py; object code identical to the sequential build). LR2_NOSLOT=1 skips
 # the pool; LR2_PJOBS=1 is the plain sequential nmake build.
-pj="${LR2_PJOBS:-4}"; units="${LR2_BUILD_UNITS:-12}"
+pj="${LR2_PJOBS:-4}"; units="${LR2_BUILD_UNITS:-8}"
+[ -z "$LR2_PJOBS" ] && [ -f "$bdir/LEGORacers2.exe" ] && pj=1   # incremental rebuild: a unit is enough
 build_cmd() { mkdir -p "$bdir/tmp"; export TEMP="$(cygpath -w "$bdir/tmp")" TMP="$(cygpath -w "$bdir/tmp")"; if [ "$pj" -gt 1 ]; then python "$root/tools/pbuild.py" -j "$pj" -l "$bdir/pbuild.log" > /dev/null; fi; cmake --build . > build.log 2>&1; }
 export -f build_cmd; export pj bdir root
 if [ -n "$LR2_NOSLOT" ]; then build_cmd; else python "$root/tools/slots.py" run build "$units" --weight "$pj" -- bash -c build_cmd; fi; rc=$?

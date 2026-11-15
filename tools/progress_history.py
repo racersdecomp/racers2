@@ -29,8 +29,8 @@ SEED_PUSHES = [
 LEDGER = os.path.join(OUT, 'ships.json')
 
 
-def load_pushes():
-    """(commit, exact matches) of every pushed, verified ship in the ledger; creates the ledger from SEED_PUSHES."""
+def ensure_ledger():
+    """Create the ledger from SEED_PUSHES if it does not exist yet (tools/ship.py calls this too)."""
     if not os.path.exists(LEDGER):
         rows = []
         for c, n in SEED_PUSHES:
@@ -38,6 +38,11 @@ def load_pushes():
             rows.append({'time': when, 'commit': c, 'implemented': None, 'annotated': None, 'exact': n, 'ok': True, 'pushed': True, 'regressions': 0})
         os.makedirs(OUT, exist_ok=True)
         json.dump(rows, open(LEDGER, 'w'), indent=1)
+
+
+def load_pushes():
+    """(commit, exact matches) of every pushed, verified ship in the ledger."""
+    ensure_ledger()
     rows = json.load(open(LEDGER))
     return [(e['commit'], e['exact']) for e in rows if e.get('ok') and e.get('pushed') and e.get('exact') is not None]
 
