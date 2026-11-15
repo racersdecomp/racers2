@@ -4,6 +4,7 @@
 #include "factoryrefs.h"
 #include "generalmobile.h"
 #include "hullmodel.h"
+#include "terrain.h"
 #include "visualise.h"
 
 // sColour (4-byte colour passed by value; constructor from 0xRRGGBB at 0x474280): visualise.h.
@@ -34,13 +35,9 @@ public:
 // (FUN_004c4140 / FUN_004c41a0 fill and return the bounds corners).
 typedef sUnk0x4faef0Owner cUnk0x4c4140;
 
-struct sUnk0x53e3c0 {
-	char m_unk0x00[0x48];
-	cUnk0x4c4140* m_unk0x48; // 0x48
-};
+typedef sGameState sUnk0x53e3c0; // terrain.h
 
 extern cUnk0x5544a4* g_unk0x5544a4;
-extern sUnk0x53e3c0* g_unk0x53e3c0;
 
 // Bonus pickup object, 0x1c4 bytes. Registered with the object factory as "cBonusPickup" (type 10).
 // It owns a child cGeneralMobile (m_unk0x184) used as the visible model.

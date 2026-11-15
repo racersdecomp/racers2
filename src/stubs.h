@@ -105,7 +105,7 @@ public:
 	virtual int VTable0x28() { return 0; }           // 0x28: 0x403910
 	virtual int VTable0x2c() { return 0; }           // 0x2c: 0x403910
 	virtual int VTable0x30() { return 0; }           // 0x30: 0x403910
-	virtual int VTable0x34(int) { return 0; }        // 0x34: 0x403900
+	virtual int VTable0x34(struct sContact* p_contact) { return 0; } // 0x34: 0x403900, collision response (collisiongrid.h)
 	virtual void VTable0x38(int) {}                  // 0x38: 0x403930
 	virtual void VTable0x3c(int, int) {}             // 0x3c: 0x4038e0
 	virtual void VTable0x40() {}                     // 0x40: 0x4038d0
@@ -168,6 +168,7 @@ int FUN_004f6310();  // set up the display (not decompiled)
 void FUN_004f6360(); // shut down the display
 
 extern float g_unk0x5790d0; // frame time
+extern float g_unk0x5790d4; // frame time step (stubs.cpp)
 extern int g_unk0x679fe0;
 extern cUnk0x54a330* g_unk0x54a330;
 class cUnk0x535fa0;

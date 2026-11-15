@@ -1,0 +1,27 @@
+#ifndef THRUSTERMOBILE_H
+#define THRUSTERMOBILE_H
+
+#include "generalmobile.h"
+
+// Mobile object with two thruster flares ("cThrusterMobile"), 0x19c bytes.
+// VTABLE: LEGORACERS2 0x531db0 cObject
+// VTABLE: LEGORACERS2 0x531d60 cMobileBody
+class cThrusterMobile : public cGeneralMobile {
+public:
+	cThrusterMobile(sGeneralMobileDesc* p_desc);
+	~cThrusterMobile();
+	virtual void FUN_004a2f10();
+	virtual void FUN_004a2fe0();
+
+	int FUN_00452110(sVec3* p_out, const char* p_name);
+
+	int m_unk0x180;          // 0x180 set once the flares exist
+	cObject* m_unk0x184;     // 0x184 second thruster flare
+	cObject* m_unk0x188;     // 0x188 first thruster flare
+	unsigned int m_unk0x18c; // 0x18c
+	unsigned int m_unk0x190; // 0x190
+	unsigned int m_unk0x194; // 0x194
+	unsigned int m_unk0x198; // 0x198
+};
+
+#endif // THRUSTERMOBILE_H

@@ -1,0 +1,16 @@
+#ifndef LEGOTERRAIN_H
+#define LEGOTERRAIN_H
+
+#include "terrain.h"
+
+// Terrain object, 0x4af0 bytes. Derives from the engine's terrain class and adds no data.
+// VTABLE: LEGORACERS2 0x5319c0 cObject
+// VTABLE: LEGORACERS2 0x531970 cUnk0x54
+class cLegoTerrain : public cTerrain {
+public:
+	cLegoTerrain(sObjectDesc* p_desc);
+	virtual void FUN_004a2f10();
+	virtual void FUN_004a2fe0();
+};
+
+#endif // LEGOTERRAIN_H

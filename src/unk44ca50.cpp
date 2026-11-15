@@ -1,0 +1,74 @@
+#include "unk44ca50.h"
+
+#include "maths.h"
+
+// Unit 0x44ca50 - 0x44cc60. Static initialisers in order: 2 pi (0x44ca50/0x44ca60), g_unk0x56ecd0
+// (0x44ca70/0x44ca80), then the floats at 0x44ca90, 0x44cac0, 0x44caf0, 0x44cb20 and 0x44cb50.
+
+const float g_unk0x0250 = 0.25f;
+const float g_unk0x0800 = 0.8f;
+const float g_unk0x0251 = 0.25f;
+// GLOBAL: LEGORACERS2 0x531b04
+const float g_unk0x1000 = 1.0f;
+
+// GLOBAL: LEGORACERS2 0x56ecd0
+sName24 g_unk0x56ecd0("noname");
+
+// GLOBAL: LEGORACERS2 0x56ecbc
+float g_unk0x56ecbc = 1.0f / 0.5f;
+
+// GLOBAL: LEGORACERS2 0x56ecc4
+float g_unk0x56ecc4 = 1.0f / g_unk0x0250;
+
+// GLOBAL: LEGORACERS2 0x56ecc0
+float g_unk0x56ecc0 = g_unk0x0800 * 3.0f - g_unk0x0800;
+
+// GLOBAL: LEGORACERS2 0x56ecb8
+float g_unk0x56ecb8 = 1.0f / g_unk0x0251;
+
+// GLOBAL: LEGORACERS2 0x56ecc8
+float g_unk0x56ecc8 = 1.0f / g_unk0x1000;
+
+// FUNCTION: LEGORACERS2 0x44cb80
+sUnk0x44cb80::sUnk0x44cb80()
+{
+	m_x = 0;
+	m_y = 0;
+	m_z = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x44cb90
+void sUnk0x44cb90::FUN_0044cb90()
+{
+	m_unk0x00 = 0;
+	m_unk0x04 = 0;
+	sVec3 v;
+	v.m_x = 0;
+	v.m_y = 1.0f;
+	v.m_z = 0;
+	m_unk0x0c = v;
+}
+
+// FUNCTION: LEGORACERS2 0x44cbe0
+void sUnk0x44cbe0::FUN_0044cbe0()
+{
+	if (m_owner->m_unk0xf4 == 100) {
+		m_owner->m_flags |= 4;
+		m_timer = g_unk0x1000;
+	}
+
+	if (m_timer != 0) {
+		m_timer -= g_unk0x5790d4;
+		if (m_timer < 0) {
+			m_timer = 0;
+			if (m_owner) {
+				m_owner->m_flags &= ~4;
+			}
+		}
+
+		m_fade = (m_timer + m_timer) * g_unk0x56ecc8;
+		if (m_fade > 1.0f) {
+			m_fade = 1.0f;
+		}
+	}
+}

@@ -10,6 +10,10 @@
 #include "bonusgame.h"
 #include "bonuspickup.h"
 #include "chatbox.h"
+#include "cinematiccamera.h"
+#include "cinematicmanager.h"
+#include "legoterrain.h"
+#include "terrain.h"
 #include "checkpoint.h"
 #include "collisionupdate.h"
 #include "controller.h"
@@ -61,6 +65,9 @@
 
 // LIBRARY: LEGORACERS2 0x51a0a0
 // _strrchr
+
+// LIBRARY: LEGORACERS2 0x51a226
+// _atoi
 
 // LIBRARY: LEGORACERS2 0x51a319
 // _rand
@@ -364,7 +371,7 @@ IDirect3DDevice8* g_unk0x58b8f0;
 
 // Bonus games / chat box (sg7). Provisional.
 // GLOBAL: LEGORACERS2 0x53e3c0
-sUnk0x53e3c0* g_unk0x53e3c0;
+sGameState* g_unk0x53e3c0;
 
 // GLOBAL: LEGORACERS2 0x554490
 cUnk0x554490* g_unk0x554490;
@@ -385,6 +392,16 @@ sGeneralMobileDesc g_unk0x5780e0;
 
 // GLOBAL: LEGORACERS2 0x5790cc
 float g_unk0x5790cc;
+
+// Cinematics / the pits (sg5). Provisional.
+// GLOBAL: LEGORACERS2 0x5544dc
+int g_unk0x5544dc[16];
+
+// GLOBAL: LEGORACERS2 0x56fa28
+sCineEntry g_unk0x56fa28;
+
+// GLOBAL: LEGORACERS2 0x56fb34
+cCineController* g_unk0x56fb34;
 
 // Vertex and index tables for the shapes drawn by the visualisation code (initialised data).
 // GLOBAL: LEGORACERS2 0x54baa4
@@ -545,6 +562,32 @@ sMiniFigDesc::sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const sN
 
 // STUB: LEGORACERS2 0x44f450
 cMiniFig::cMiniFig(sMiniFigDesc* p_desc) : cObject(10, (sObjectDesc*) p_desc, 0)
+{
+}
+
+// STUB: LEGORACERS2 0x45c660
+sCineEntry::sCineEntry()
+{
+}
+
+// STUB: LEGORACERS2 0x45c6b0
+sCineSlot::sCineSlot()
+{
+}
+
+// STUB: LEGORACERS2 0x45ca30
+void sCineSlot::FUN_0045ca30()
+{
+}
+
+// STUB: LEGORACERS2 0x45cab0
+int sCineSlot::FUN_0045cab0(int p_arg)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x45dc40
+void cUnk0x45dc40::FUN_0045dc40(cObject* p_spline)
 {
 }
 
@@ -1249,6 +1292,27 @@ void cModel::FUN_004c6e80(cFile* p_file, int p_tag, unsigned int p_size)
 {
 }
 
+// STUB: LEGORACERS2 0x4c81e0
+cTerrain::cTerrain(sObjectDesc* p_desc)
+	: cObject(9, p_desc, this), cUnk0x54(this, &p_desc->m_placement)
+{
+}
+
+// STUB: LEGORACERS2 0x4c84c0
+void cTerrain::FUN_004a2f10()
+{
+}
+
+// STUB: LEGORACERS2 0x4c8fe0
+void cTerrain::FUN_004a2fe0()
+{
+}
+
+// STUB: LEGORACERS2 0x4c9210
+cTerrain::~cTerrain()
+{
+}
+
 // STUB: LEGORACERS2 0x4d1d90
 float cUnk0x4d1d90::FUN_004d1d90(sVec3* p_position, float p_t, float* p_unused)
 {
@@ -1580,6 +1644,13 @@ void cSoundDriver0x4ef930::DestroyBuffer(IDirectSoundBuffer** p_buf) {}
 void cSoundDriver0x4ef930::ReleaseSound(cSoundInstance* p_sound) {}
 void cSoundDriver0x4ef930::VTable0x1c() {}
 void cSoundDriver0x4ef930::Update(cSoundInstance* p_sound) {}
+
+// Also 0x479030 (folded into the annotated copy, cSecondaryFXManager::FUN_004aa790).
+sCineSlot::~sCineSlot() {}
+
+// Slots 1 and 2 of cCineController are the shared empty function 0x479030.
+void cCineController::VTable0x04() {}
+void cCineController::VTable0x08() {}
 
 // Virtual slots of cBonusGame that nothing in the decompiled code calls directly.
 void cBonusGame::VTable0x5c() {}

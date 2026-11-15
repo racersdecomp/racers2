@@ -49,6 +49,12 @@ struct sVec3 {
 	{
 		return (m_x * p_other.m_x) + (m_y * p_other.m_y) + (m_z * p_other.m_z);
 	}
+	void FUN_inline_Set(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
 	float FUN_inline_LengthSq() const { return (m_x * m_x) + (m_y * m_y) + (m_z * m_z); }
 	float FUN_inline_LengthSqZyx() const { return m_z * m_z + m_y * m_y + m_x * m_x; } // spotlightlinker.cpp
 	void FUN_inline_Cross(const sVec3& p_a, const sVec3& p_b) // this = a x b

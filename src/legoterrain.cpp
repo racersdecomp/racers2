@@ -1,0 +1,54 @@
+#include "legoterrain.h"
+
+#include "maths.h"
+
+
+// Unit 0x44b0d0 - 0x44b250. Static initialisers in order: 2 pi (0x44b0d0/0x44b0e0), g_unk0x56ec78
+// (0x44b0f0/0x44b100), g_unk0x56ec6c (0x44b110/0x44b120), g_unk0x56ec70 (0x44b140/0x44b150) and the
+// factory (0x44b1f0/0x44b200).
+
+const float g_unk0x0250 = 0.25f;
+
+// GLOBAL: LEGORACERS2 0x56ec78
+sName24 g_unk0x56ec78("noname");
+
+// GLOBAL: LEGORACERS2 0x56ec6c
+float g_unk0x56ec6c = 1.0f / 0.5f;
+
+// GLOBAL: LEGORACERS2 0x56ec70
+float g_unk0x56ec70 = 1.0f / g_unk0x0250;
+
+// FUNCTION: LEGORACERS2 0x44b170
+cLegoTerrain::cLegoTerrain(sObjectDesc* p_desc)
+	: cTerrain(p_desc)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x44b1b0
+void cLegoTerrain::FUN_004a2f10()
+{
+	cTerrain::FUN_004a2f10();
+	g_unk0x53e3c0->m_unk0x48 = this;
+}
+
+// FUNCTION: LEGORACERS2 0x44b1d0
+void cLegoTerrain::FUN_004a2fe0()
+{
+	cTerrain::FUN_004a2fe0();
+	g_unk0x53e3c0->m_unk0x48 = 0;
+}
+
+class cLegoTerrainFactory : public cObjectFactory {
+public:
+	cLegoTerrainFactory() : cObjectFactory("cLegoTerrain") {}
+	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+};
+
+// GLOBAL: LEGORACERS2 0x56ec50
+cLegoTerrainFactory g_legoTerrainFactory;
+
+// FUNCTION: LEGORACERS2 0x44b220
+cObject* cLegoTerrainFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	return new cLegoTerrain(p_desc);
+}

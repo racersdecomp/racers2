@@ -39,6 +39,10 @@ struct sGeneralMobileDesc : public sObjectDesc {
 	char m_unk0x60[0x6c - 0x60]; // 0x60
 	sFileName m_model;           // 0x6c
 	unsigned int m_mobileFlags;  // 0xec
+	unsigned int m_unk0xf0;      // 0xf0 (cThrusterMobile)
+	unsigned int m_unk0xf4;      // 0xf4
+	unsigned int m_unk0xf8;      // 0xf8
+	unsigned int m_unk0xfc;      // 0xfc
 };
 
 // The object FUN_004bcf30 calls (its argument). Provisional.

@@ -1,0 +1,45 @@
+#ifndef UNK44CA50_H
+#define UNK44CA50_H
+
+#include "stubs.h"
+
+// Small helper types whose methods live in the unit 0x44ca50 - 0x44cc60. They are used by the
+// vehicle code in the units before it; their real names are unknown.
+
+// Zero-initialised vector (the constructor at 0x44cb80 returns this).
+struct sUnk0x44cb80 {
+	sUnk0x44cb80();
+
+	float m_x; // 0x00
+	float m_y; // 0x04
+	float m_z; // 0x08
+};
+
+// Only the fields the methods touch are named; the object is bigger than 0x18 bytes.
+struct sUnk0x44cb90 {
+	void FUN_0044cb90(); // reset
+
+	float m_unk0x00;  // 0x00
+	float m_unk0x04;  // 0x04
+	int m_unk0x08;    // 0x08, not touched by the reset
+	sVec3 m_unk0x0c;  // 0x0c
+};
+
+// The object a sUnk0x44cbe0 points at: a vehicle. Only the touched fields are declared.
+struct sUnk0x44cbe0Owner {
+	char m_unk0x00[0xd8];
+	unsigned int m_flags;   // 0xd8
+	char m_unk0xdc[0x18];
+	short m_unk0xf4;        // 0xf4
+};
+
+// Countdown with a fade value; sets and clears bit 2 of the owner's flags while it runs.
+struct sUnk0x44cbe0 {
+	void FUN_0044cbe0(); // update
+
+	float m_timer;              // 0x00
+	float m_fade;               // 0x04
+	sUnk0x44cbe0Owner* m_owner; // 0x08
+};
+
+#endif // UNK44CA50_H

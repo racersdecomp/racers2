@@ -118,7 +118,7 @@ void cBonusPickup::FUN_004a2f10()
 	cGeneralMobile::FUN_004a2f10();
 
 	sVec3 tmp;
-	cUnk0x4c4140* bounds = g_unk0x53e3c0->m_unk0x48;
+	cUnk0x4c4140* bounds = (cUnk0x4c4140*) g_unk0x53e3c0->m_unk0x48;
 	m_unk0x1ac = *bounds->FUN_004c4140(&tmp);
 	m_unk0x1b8 = *bounds->FUN_004c41a0(&tmp);
 }

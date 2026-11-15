@@ -1,0 +1,310 @@
+#include "cinematicmanager.h"
+
+#include "maths.h"
+
+// Unit 0x45b890 - 0x45c230. Static initialisers: 2 pi (0x45b890/0x45b8a0) and g_unk0x56f950
+// (0x45b8b0/0x45b8c0).
+
+// GLOBAL: LEGORACERS2 0x53246c
+const float g_unk0x53246c = 0.85f;
+
+// Plain-data view of a description: the original fills it without constructing the names.
+struct sNameData {
+	char m_name[0x18];
+};
+
+struct sDescData {
+	unsigned int m_flags;
+	sNameData m_name;
+	sNameData m_parentName;
+	char m_unk0x34[0x60 - 0x34];
+};
+
+// GLOBAL: LEGORACERS2 0x56f950
+sDescData g_unk0x56f950;
+
+// GLOBAL: LEGORACERS2 0x56f988
+cCinematicManager* g_unk0x56f988;
+
+// FUNCTION: LEGORACERS2 0x45b920
+cCinematicManager::cCinematicManager()
+	: cObject(9, (sObjectDesc*) &g_unk0x56f950, 0)
+{
+	m_unk0x58 = new sCineState;
+	m_unk0x58->m_unk0x000 = 0;
+	m_unk0x58->m_cameraCount = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x45b9d0
+cCinematicManager::~cCinematicManager()
+{
+	delete m_unk0x58;
+}
+
+// FUNCTION: LEGORACERS2 0x45ba20
+cCinematicManager* cCinematicManager::FUN_0045ba20()
+{
+	if (!g_unk0x56f988) {
+		g_unk0x56f988 = new cCinematicManager;
+		g_unk0x56f988->FUN_004a2f10();
+		g_unk0x56f988->m_flags |= 0x400000;
+	}
+
+	return g_unk0x56f988;
+}
+
+// FUNCTION: LEGORACERS2 0x45ba70
+void cCinematicManager::FUN_0045ba70()
+{
+	if (g_unk0x56f988) {
+		g_unk0x56f988->FUN_004a2fe0();
+		delete g_unk0x56f988;
+		g_unk0x56f988 = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x45baa0
+void cCinematicManager::FUN_004a2f10()
+{
+	if (!(m_flags & 0x800000)) {
+		m_unk0x58->m_unk0x000 = new cCineController;
+		m_unk0x58->m_unk0x000->VTable0x04();
+		g_unk0x56fb34 = m_unk0x58->m_unk0x000;
+	}
+
+	cObject::FUN_004a2f10();
+	m_unk0x58->FUN_0045bb90();
+	for (int i = 0; i < 16; i++) {
+		m_unk0x58->m_sorted[i] = &m_unk0x58->m_entries[i];
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x45bb20
+void cCinematicManager::FUN_004a2fe0()
+{
+	cObject::FUN_004a2fe0();
+	m_unk0x58->m_unk0x000->VTable0x08();
+	delete m_unk0x58->m_unk0x000;
+	m_unk0x58->m_unk0x000 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x45bb60
+void cCinematicManager::FUN_0045bb60(cCinematicCamera* p_camera)
+{
+	if (m_unk0x58->m_cameraCount < 0x40) {
+		m_unk0x58->m_cameras[m_unk0x58->m_cameraCount] = p_camera;
+		m_unk0x58->m_cameraCount++;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x45bb90
+void sCineState::FUN_0045bb90()
+{
+	m_slotCount = m_unk0x000->VTable0x0c();
+	sCineSlot* slot = m_slots;
+	for (int i = 0; i < m_slotCount; i++, slot++) {
+		slot->m_unk0x04 = (cCineSlotObject*) m_unk0x000->VTable0x10(i);
+		slot->m_entry = g_unk0x56fa28;
+		slot->m_unk0x00 = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x45bc10
+void cCinematicManager::FUN_0045bc10(int p_slot, int p_mode)
+{
+	sCineSlot* slot = &m_unk0x58->m_slots[p_slot];
+	if (slot->m_unk0x00 != p_mode) {
+		slot->m_unk0x00 = p_mode;
+		if (!p_mode) {
+			unsigned int& flags = slot->m_unk0x04->m_flags;
+			if (flags & 4) {
+				flags &= ~4;
+			}
+			FUN_inline_SetUnk0x1a4(slot->m_unk0x04, slot->m_unk0x0c);
+		}
+		else {
+			unsigned int& flags = slot->m_unk0x04->m_flags;
+			slot->m_unk0x0c = 100.0f;
+			if ((flags & 4) != 4) {
+				flags |= 4;
+			}
+			slot->m_entry = g_unk0x56fa28;
+			slot->m_entry.m_unk0x00 = 0;
+			slot->m_unk0x90 = 1;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x45bca0
+void cCinematicManager::FUN_0045bca0(int p_slot, float p_value)
+{
+	m_unk0x58->m_slots[p_slot].m_unk0x8c = p_value;
+}
+
+// FUNCTION: LEGORACERS2 0x45bcc0
+void cCinematicManager::FUN_0045bcc0(int p_slot, sCineEntry* p_entry)
+{
+	m_unk0x58->m_slots[p_slot].m_entry = *p_entry;
+	m_unk0x58->m_slots[p_slot].FUN_0045ca30();
+}
+
+// FUNCTION: LEGORACERS2 0x45bcf0
+int cCinematicManager::FUN_0045bcf0(int p_arg)
+{
+	int i;
+	int result = 0;
+	for (i = 0; i < m_unk0x58->m_slotCount; i++) {
+		switch (m_unk0x58->m_slots[i].m_unk0x00) {
+		case 1:
+			m_unk0x58->m_unk0xc14 = 0;
+			result = 1;
+			switch (m_unk0x58->m_slots[i].FUN_0045cab0(p_arg)) {
+			case 1:
+				m_unk0x58->m_unk0xc14 = 1;
+			case 2:
+				m_unk0x58->FUN_0045c010(p_arg);
+			}
+			break;
+		case 2:
+			result = 1;
+			m_unk0x58->m_slots[i].FUN_0045cab0(p_arg);
+			break;
+		}
+	}
+
+	return result;
+}
+
+// FUNCTION: LEGORACERS2 0x45bda0
+int sCineState::FUN_0045bda0(int p_slot, sCineEntry* p_entry)
+{
+	if (m_slots[p_slot].m_entry.m_unk0x50 && m_slots[p_slot].m_entry.m_unk0x50 == p_entry->m_unk0x50) {
+		return 0;
+	}
+
+	return 1;
+}
+
+// STUB: LEGORACERS2 0x45bdd0
+int sCineState::FUN_0045bdd0(sCineEntry* p_entry)
+{
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x45bfb0
+void sCineState::FUN_0045bfb0()
+{
+	if (m_sortedCount > 1) {
+		int i = 1;
+		do {
+			sCineEntry* key = m_sorted[i];
+			int j = i;
+			for (; j > 0; j--) {
+				if (key->m_unk0x04 > m_sorted[j - 1]->m_unk0x04) {
+					m_sorted[j] = m_sorted[j - 1];
+				}
+				else {
+					break;
+				}
+			}
+			m_sorted[j] = key;
+			i++;
+		} while (i < m_sortedCount);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x45c010
+void sCineState::FUN_0045c010(int p_slot)
+{
+	m_sortedCount = m_unk0x000->VTable0x14(p_slot, 0x10, m_entries);
+	FUN_0045bfb0();
+	for (int i = 0; i < m_sortedCount; i++) {
+		sCineEntry* entry = m_sorted[i];
+		if (m_unk0xc14 == 1 && entry->m_unk0x04 <= m_slots[p_slot].m_entry.m_unk0x04) {
+			return;
+		}
+
+		cCinematicCamera* camera = entry->m_unk0x50;
+		if (!camera) {
+			camera = (cCinematicCamera*) FUN_0045bdd0(entry);
+		}
+		if (camera) {
+			entry->m_unk0x50 = camera;
+			FUN_0045c160(entry);
+			if (FUN_0045bda0(p_slot, entry)) {
+				m_slots[p_slot].m_entry = *entry;
+				m_slots[p_slot].FUN_0045ca30();
+				return;
+			}
+		}
+
+		if (entry->m_unk0x04 == 10 || entry->m_unk0x04 == 8) {
+			break;
+		}
+	}
+
+	if (!m_unk0xc14 || m_sorted[0]->m_unk0x04 == 10) {
+		FUN_0045c100(p_slot);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x45c100
+void sCineState::FUN_0045c100(int p_slot)
+{
+	sCineEntry* entry = &m_slots[p_slot].m_entry;
+	if (entry->m_unk0x00 != 4) {
+		*entry = g_unk0x56fa28;
+		entry->m_unk0x14 = m_sorted[0]->m_unk0x34;
+		entry->m_unk0x00 = 4;
+		entry->m_unk0x08 = 1;
+		entry->m_unk0x54 = 1.5f;
+		entry->m_unk0x58 = 3.4028235e38f;
+		m_slots[p_slot].FUN_0045ca30();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x45c160
+void sCineState::FUN_0045c160(sCineEntry* p_entry)
+{
+	static const int s_table[3][3] = {{7, 7, 7}, {7, 7, 7}, {7, 7, 7}};
+
+	if (p_entry->m_unk0x00 != 0) {
+		if (p_entry->m_unk0x00 == 8) {
+			p_entry->m_unk0x08 = 1;
+		}
+		return;
+	}
+
+	cUnk0x45dc40* spline = p_entry->m_unk0x50->FUN_0045b5c0();
+	if (spline) {
+		p_entry->m_unk0x48 = spline;
+		p_entry->m_unk0x00 = 8;
+		p_entry->m_unk0x08 = 1;
+		return;
+	}
+
+	p_entry->m_unk0x00 = 2;
+	if (p_entry->m_unk0x08 == 0) {
+		p_entry->m_unk0x08 = s_table[m_unk0xc18][m_unk0xc1c];
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x45c1d0
+int sCineState::FUN_0045c1d0(float p_value)
+{
+	if (g_unk0x5322e8 * 0.6f > p_value) {
+		return 0;
+	}
+
+	if (g_unk0x5322e8 * g_unk0x53246c > p_value) {
+		return 1;
+	}
+
+	return 2;
+}
+
+// FUNCTION: LEGORACERS2 0x45c210
+int cCinematicManager::FUN_0045c210(int p_slot)
+{
+	return m_unk0x58->m_slots[p_slot].m_unk0x00;
+}

@@ -1,0 +1,202 @@
+#include "cinematiccamera.h"
+
+#include "cinematicmanager.h"
+#include "maths.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+// Unit 0x45b1d0 - 0x45b890. Static initialisers in order: 2 pi (0x45b1d0/0x45b1e0), the camera
+// factory (0x45b1f0/0x45b200), the target factory (0x45b250/0x45b260) and g_unk0x56f888
+// (0x45b850..0x45b880: constructor wrapper, atexit registration and destructor wrapper).
+
+// GLOBAL: LEGORACERS2 0x5322e8
+extern const float g_unk0x5322e8 = 12000.0f;
+
+// GLOBAL: LEGORACERS2 0x5322ec
+const float g_unk0x5322ec = 40.0f;
+
+class cCinematicCameraFactory : public cObjectFactory {
+public:
+	cCinematicCameraFactory() : cObjectFactory("cCinematicCamera") {}
+	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+};
+
+// GLOBAL: LEGORACERS2 0x56f868
+cCinematicCameraFactory g_cinematicCameraFactory;
+
+// FUNCTION: LEGORACERS2 0x45b220
+cObject* cCinematicCameraFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	return new cCinematicCamera(p_desc);
+}
+
+class cCinematicTargetFactory : public cObjectFactory {
+public:
+	cCinematicTargetFactory() : cObjectFactory("cCinematicTarget") {}
+	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+};
+
+// GLOBAL: LEGORACERS2 0x56f930
+cCinematicTargetFactory g_cinematicTargetFactory;
+
+// FUNCTION: LEGORACERS2 0x45b280
+cObject* cCinematicTargetFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	return new cCinematicTarget(p_desc);
+}
+
+// FUNCTION: LEGORACERS2 0x45b2b0
+cCinematicCamera::cCinematicCamera(sObjectDesc* p_desc)
+	: cObject(9, p_desc, 0), m_unk0x7c(0), m_unk0x80(0), m_unk0xa0(*(int*) &p_desc->m_placement.m_unk0x1c)
+{
+	sMatrix33 matrix;
+	matrix.FUN_004a4d30(&p_desc->m_placement.m_rot);
+	m_unk0x64.FUN_inline_Set(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
+	m_unk0x58 = p_desc->m_placement.m_pos;
+	m_unk0x70 = p_desc->m_placement.m_pos;
+	m_unk0x70 += m_unk0x64;
+	m_unk0x64.m_y = 0;
+	m_unk0x64.FUN_004a4c80();
+	if ((m_flags & 4) != 4) {
+		m_flags |= 4;
+	}
+	if ((m_flags & 8) != 8) {
+		m_flags |= 8;
+		if (!(m_flags & 8)) {
+			m_flags |= 0x2000000;
+		}
+	}
+	if ((m_flags & 2) != 2) {
+		m_flags |= 2;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x45b3c0
+int cCinematicCamera::VTable0x54()
+{
+	return m_unk0x80 != 0;
+}
+
+// FUNCTION: LEGORACERS2 0x45b3d0
+void cCinematicCamera::FUN_004a2f10()
+{
+	if (!(m_flags & 0x800000)) {
+		if (m_unk0xa0 == 0) {
+			cCinematicManager::FUN_0045ba20()->FUN_0045bb60(this);
+		}
+
+		char* space = strrchr(m_name.m_name, ' ');
+		int index = space ? atoi(space + 1) : 0;
+		char buffer[64];
+
+		sprintf(buffer, "cine_spline%i", index);
+		cObject* spline = FUN_004a37f0(&sName24(buffer), 0, 0);
+		if (spline) {
+			FUN_0045b580(spline);
+		}
+
+		sprintf(buffer, "cine_track%i", index);
+		cObject* track = FUN_004a37f0(&sName24(buffer), 0, 0);
+		if (track) {
+			FUN_0045b5d0((cUnk0x45b5d0Obj*) track);
+		}
+	}
+
+	cObject::FUN_004a2f10();
+}
+
+// FUNCTION: LEGORACERS2 0x45b4a0
+void cCinematicCamera::FUN_004a2fe0()
+{
+	cObject::FUN_004a2fe0();
+	delete m_unk0x7c;
+}
+
+// FUNCTION: LEGORACERS2 0x45b4c0
+int cCinematicCamera::VTable0x50(const sVec3* p_pos)
+{
+	sVec3 delta = *p_pos;
+	delta -= m_unk0x58;
+	float lengthSq = delta.FUN_inline_LengthSq();
+	if (lengthSq <= g_unk0x5322e8 && lengthSq >= g_unk0x5322ec) {
+		delta.m_y = 0;
+		delta.FUN_004a4c80();
+		if (delta.FUN_inline_Dot(m_unk0x64) >= 0) {
+			return 1;
+		}
+	}
+
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x45b580
+void cCinematicCamera::FUN_0045b580(cObject* p_spline)
+{
+	m_unk0x7c = new cUnk0x45dc40;
+	m_unk0x7c->FUN_0045dc40(p_spline);
+}
+
+// FUNCTION: LEGORACERS2 0x45b5c0
+cUnk0x45dc40* cCinematicCamera::FUN_0045b5c0()
+{
+	return m_unk0x7c;
+}
+
+// FUNCTION: LEGORACERS2 0x45b5d0
+void cCinematicCamera::FUN_0045b5d0(cUnk0x45b5d0Obj* p_target)
+{
+	m_unk0x80 = p_target;
+	m_unk0x84 = p_target->m_unk0x58->m_unk0x00;
+	m_unk0x90 = p_target->m_unk0x58->m_unk0x20;
+	m_unk0x90 -= m_unk0x84;
+	m_unk0x9c = 1.0f / m_unk0x90.FUN_inline_LengthSq();
+}
+
+// FUNCTION: LEGORACERS2 0x45b660
+float cCinematicCamera::FUN_0045b660(const sVec3* p_pos)
+{
+	sVec3 delta = *p_pos;
+	delta -= m_unk0x84;
+	float t = delta.FUN_inline_Dot(m_unk0x90) * m_unk0x9c;
+	if (t < 0) {
+		return 0;
+	}
+
+	if (t > 1.0f) {
+		return 1.0f;
+	}
+
+	return t;
+}
+
+// FUNCTION: LEGORACERS2 0x45b6f0
+cCinematicTarget::cCinematicTarget(sObjectDesc* p_desc)
+	: cObject(9, p_desc, 0)
+{
+	m_unk0x58 = p_desc->m_placement.m_pos;
+	if ((m_flags & 4) != 4) {
+		m_flags |= 4;
+	}
+	if ((m_flags & 8) != 8) {
+		m_flags |= 8;
+		if (!(m_flags & 8)) {
+			m_flags |= 0x2000000;
+		}
+	}
+	if ((m_flags & 2) != 2) {
+		m_flags |= 2;
+	}
+}
+
+// STUB: LEGORACERS2 0x45b780
+// The original builds a description (name "NoName", parent "", identity placement, id 1) in its
+// own frame without default-constructing it, then calls cCinematicCamera's constructor.
+cCinematicNullCamera::cCinematicNullCamera()
+	: cCinematicCamera(0)
+{
+}
+
+// GLOBAL: LEGORACERS2 0x56f888
+cCinematicNullCamera g_unk0x56f888;
