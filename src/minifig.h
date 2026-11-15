@@ -230,7 +230,9 @@ struct sUnk0x53e3c0Entry {
 	int m_unk0x0c;        // 0x0c
 	int m_unk0x10;        // 0x10
 	int m_unk0x14;        // 0x14
-	char m_unk0x18[0x344 - 0x18];
+	int m_unk0x18;        // 0x18
+	int m_unk0x1c;        // 0x1c
+	char m_unk0x20[0x344 - 0x20];
 };
 
 class cUnk0x53e3c0 {
@@ -342,6 +344,7 @@ class cMiniFig : public cObject {
 public:
 	cMiniFig(sMiniFigDesc* p_desc); // 0x44f450
 	~cMiniFig();                    // 0x44f560
+	void FUN_004a2fe0();            // vtable+0x1c (0x44f0d0)
 	int VTable0x44(int p_a, int p_b); // vtable+0x44 (0x450e40)
 	// FUNCTION: LEGORACERS2 0x44f530
 	virtual int VTable0x50() { return sizeof(*this); } // vtable+0x50
@@ -386,7 +389,8 @@ public:
 	int m_unk0x74;                // 0x74
 	int m_unk0x78;                // 0x78
 	int m_unk0x7c;                // 0x7c
-	char m_unk0x80[0x90 - 0x80];  // 0x80
+	int m_unk0x80;                // 0x80
+	char m_unk0x84[0x90 - 0x84];  // 0x84
 	int m_unk0x90;                // 0x90
 	char m_unk0x94[0x98 - 0x94];  // 0x94
 	int m_unk0x98;                // 0x98

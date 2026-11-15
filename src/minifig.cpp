@@ -655,3 +655,52 @@ void cMiniFigPart::FUN_00451960(const sName24* p_name, int* p_value)
 		m_unk0x39c->m_unk0x5c->VTable0x3c((int) g_unk0x576f50, (int) p_value);
 	}
 }
+
+// FUNCTION: LEGORACERS2 0x44f0d0
+void cMiniFig::FUN_004a2fe0()
+{
+	if (m_unk0x6c) {
+		m_unk0x68->m_unk0x48->m_unk0x08 = m_unk0x6c;
+	}
+
+	m_unk0x68->FUN_004a2fe0();
+	FUN_004513f0();
+	m_unk0x64->m_unk0x48->FUN_004aa260(0, 0, 1);
+	m_unk0x64->FUN_004a2fe0();
+	cObject::FUN_004a2fe0();
+	FUN_00451210();
+	if (m_unk0x80 <= 0 || m_unk0x80 > 2) {
+		g_renderer->FUN_004c0ee0(m_unk0xe0, 1);
+		g_renderer->FUN_004c0ee0(m_unk0xdc, 1);
+	}
+
+	g_renderer->FUN_004c0ee0(m_unk0xd8, 1);
+	cUnk0x554494* db = g_unk0x554494;
+	if (db) {
+		if (m_unk0x5c) {
+			int index = m_unk0x5c->m_unk0x58;
+			if (m_unk0x80 == 0) {
+				db->FUN_0044e190(g_unk0x53e3c0->m_entries[index].m_unk0x14, 0, 0);
+				db->FUN_0044dfe0(g_unk0x53e3c0->m_entries[index].m_unk0x1c, 0);
+			}
+
+			db->FUN_0044e060(g_unk0x53e3c0->m_entries[index].m_unk0x18, m_unk0x80, 0);
+		}
+		else {
+			if (m_unk0x80 == 0) {
+				db->FUN_0044e190(m_unk0x74, 0, 0);
+				db->FUN_0044dfe0(m_unk0x7c, 0);
+			}
+
+			db->FUN_0044e060(m_unk0x78, m_unk0x80, 0);
+		}
+	}
+
+	if (m_unk0x68) {
+		delete m_unk0x68;
+	}
+
+	if (m_unk0x64) {
+		delete m_unk0x64;
+	}
+}
