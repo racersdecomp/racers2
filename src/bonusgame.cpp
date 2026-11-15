@@ -156,28 +156,37 @@ cBonusGame* FUN_00496760(int p_type)
 	return game;
 }
 
-// 1398 bytes: initialises the HUD text / sprites and, in three function-local static blocks
-// ("BONUS_SCORE" checkpt.vag, "BONUS_GUARD" ststeal.vag, "TIMER_WARN" timeout.vag), the sound
-// descriptions played by the game (voices m_unk0xe4 / e8 / ec); 0x496de0 - 0x496e00 are the
-// atexit destructors of those statics.
-// STUB: LEGORACERS2 0x496860
+// Initialises the HUD text and, in three function-local static sound descriptions ("BONUS_SCORE"
+// checkpt.vag, "BONUS_GUARD" ststeal.vag, "TIMER_WARN" timeout.vag), the sounds played by the game
+// (voices m_unk0xe4 / e8 / ec); 0x496de0 - 0x496e00 are the atexit destructors of those statics.
+// FUNCTION: LEGORACERS2 0x496860
 void cBonusGame::FUN_004a2f10()
 {
-}
+	if (!(m_flags & 0x800000)) {
+		sOverlayTextDesc textDesc;
+		m_unk0x100 = g_overlayManager.FUN_004b3470(&textDesc, -1);
+		sVec2 pos(0.5f, 0.5f);
+		m_unk0x100->FUN_004b3d40(&pos, -1);
+		m_unk0x100->FUN_004b3e40((sFont*) g_unk0x5544c4->m_font);
 
-// FUNCTION: LEGORACERS2 0x496de0
-void FUN_00496de0()
-{
-}
+		static sSoundDesc s_scoreDesc(sName24("noname"), sName24("BONUS_SCORE"), sFileName("game data\\sounds\\common\\checkpt.vag"));
+		static sSoundDesc s_guardDesc(sName24("noname"), sName24("BONUS_GUARD"), sFileName("game data\\sounds\\weapons\\ststeal.vag"));
+		static sSoundDesc s_timerDesc(sName24("noname"), sName24("TIMER_WARN"), sFileName("game data\\sounds\\common\\timeout.vag"));
+		s_scoreDesc.m_unk0xd8 = 0;
+		s_guardDesc.m_unk0xd8 = 0;
+		s_timerDesc.m_unk0xd8 = 0;
 
-// FUNCTION: LEGORACERS2 0x496df0
-void FUN_00496df0()
-{
-}
+		cSoundManagerBase* sound = FUN_004af2f0(1);
+		sound->VTable0x34(&s_scoreDesc, this, 0);
+		sound->VTable0x34(&s_guardDesc, this, 0);
+		sound->VTable0x34(&s_timerDesc, this, 0);
+		m_unk0xe4 = sound->VTable0x44(this, &sName24("BONUS_SCORE"));
+		m_unk0xe8 = sound->VTable0x44(this, &sName24("BONUS_GUARD"));
+		m_unk0xec = sound->VTable0x44(this, &sName24("TIMER_WARN"));
+	}
 
-// FUNCTION: LEGORACERS2 0x496e00
-void FUN_00496e00()
-{
+	cObject::FUN_004a2f10();
+	m_unk0xf8 = 8;
 }
 
 // FUNCTION: LEGORACERS2 0x496e10

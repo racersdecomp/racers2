@@ -15,4 +15,6 @@ struct sUnk0x50b380 {
 	int m_unk0x94;         // 0x94 axis mask: bit 0 z, bit 1 y, bit 2 x; 0 or 7 all
 };
 
+int FUN_0050ad60(float* p_origin, float* p_dir, float* p_tmax, float* p_centre, float* p_half);
+
 #endif // HULLQUERY_H
