@@ -1537,12 +1537,6 @@ void cDisplay::FUN_004e1fa0()
 {
 }
 
-// autostub: ?FUN_004e67c0@cObjectList@@QAEXM@Z
-// STUB: LEGORACERS2 0x4e67c0
-void cObjectList::FUN_004e67c0(float)
-{
-}
-
 // autostub: ?FUN_004f6310@@YAHXZ
 // STUB: LEGORACERS2 0x4f6310
 int FUN_004f6310()
@@ -1775,12 +1769,6 @@ void cMiniFigPart::FUN_00453210(int)
 // Unannotated placeholder virtual (cMobileBody 0x3c = 0x4038e0), moved from stubs.cpp with g42's signature (cUnk0x54::VTable0x24 is real in mobilebody.cpp).
 void cMobileBody::Body0x3c(int, int)
 {
-}
-
-// autostub: ?VTable0x08@cMobileBody@@UAEHXZ
-int cMobileBody::VTable0x08()
-{
-	return 0;
 }
 
 // autostub: ?VTable0x10@cMobileBody@@UAEXH@Z
