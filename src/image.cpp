@@ -132,6 +132,8 @@ int sTgaImage::FUN_004f54a0(const char* p_name, int p_unused)
 // FUNCTION: LEGORACERS2 0x4f59c0
 void sTgaImage::FUN_004f59c0()
 {
+	if (m_unk0x0d == 1) {
+	}
 	unsigned char* data = m_data;
 	if (data != 0) {
 		cMemManager::GetInstance()->Free(data);

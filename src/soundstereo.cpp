@@ -36,6 +36,9 @@ static inline float Dot(const sVec3* p_a, const sVec3* p_b)
 // FUNCTION: LEGORACERS2 0x4f04e0
 cSoundStereo::cSoundStereo(HWND p_hwnd)
 {
+	m_ok = 0;
+	m_primary = 0;
+	m_ds = 0;
 	Init(p_hwnd);
 }
 
