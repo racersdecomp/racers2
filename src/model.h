@@ -43,6 +43,20 @@ public:
 	virtual void VTable0x50() = 0;           // next vertex
 	virtual void VTable0x54() = 0;
 	virtual sVec3* VTable0x58() = 0; // current vertex position
+	virtual void VTable0x5c() = 0;
+	virtual void VTable0x60() = 0;
+	virtual void VTable0x64() = 0;
+	virtual void VTable0x68() = 0;
+	virtual void VTable0x6c() = 0;
+	virtual void VTable0x70() = 0;
+	virtual void VTable0x74() = 0;
+	virtual void VTable0x78() = 0;
+	virtual void VTable0x7c() = 0;
+	virtual void VTable0x80() = 0;
+	virtual void VTable0x84() = 0;
+	virtual void VTable0x88() = 0;
+	virtual void VTable0x8c() = 0;
+	virtual void VTable0x90(int p_set, float* p_uv) = 0; // set the texture coordinates of the current vertex
 
 	int m_unk0x04; // 0x04
 };
@@ -283,7 +297,7 @@ public:
 	virtual void VTable0x15c() = 0;
 	virtual void VTable0x160(cModel* p_model) = 0; // forget a model that is being destroyed
 	virtual void VTable0x164() = 0;
-	virtual void VTable0x168() = 0;
+	virtual void VTable0x168(int p_slot, const sMatrix33* p_matrix, const sVec3* p_offset) = 0; // set a texture transform (cDisplay::VTable0x168)
 	virtual void VTable0x16c() = 0;
 	virtual void VTable0x170() = 0;
 	virtual void VTable0x174() = 0;
@@ -308,6 +322,7 @@ public:
 	int FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
 	void FUN_004c1540(struct sModelResources* p_resources, int p_value); // find the six sky box faces
 	sUnk0x4c06d0* FUN_004c06f0(char* p_name);
+	unsigned char* FUN_004be460(void* p_out, int p_hue, int p_a, int p_b); // hue (0..359) to an RGBA colour (not decompiled; stubs_v2.cpp)
 	void FUN_004c10d0(char* p_name, tMaterialCallback p_callback);
 	void FUN_004c1150(tMaterialCallback p_callback);
 	void FUN_004c0ee0(int p_id, int p_flag);

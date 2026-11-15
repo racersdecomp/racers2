@@ -977,48 +977,6 @@ void cGfG554494::FUN_0044e290()
 {
 }
 
-// autostub: ?FUN_0045e930@cGameManager@@QAEXPAVcUnk0x48@@H@Z
-// STUB: LEGORACERS2 0x45e930
-void cGameManager::FUN_0045e930(cUnk0x48*, int)
-{
-}
-
-// autostub: ?FUN_0045e960@cGameManager@@QAEXPAVcUnk0x48@@@Z
-// STUB: LEGORACERS2 0x45e960
-void cGameManager::FUN_0045e960(cUnk0x48*)
-{
-}
-
-// autostub: ?FUN_0045e9b0@cGameManager@@QAEXPAVcUnk0x48@@M@Z
-// STUB: LEGORACERS2 0x45e9b0
-void cGameManager::FUN_0045e9b0(cUnk0x48*, float)
-{
-}
-
-// autostub: ?FUN_0045edf0@cGameManager@@QAEXHPAVcMobileBody@@H@Z
-// STUB: LEGORACERS2 0x45edf0
-void cGameManager::FUN_0045edf0(int, cMobileBody*, int)
-{
-}
-
-// autostub: ?FUN_0045ee30@cGameManager@@QAEXH@Z
-// STUB: LEGORACERS2 0x45ee30
-void cGameManager::FUN_0045ee30(int)
-{
-}
-
-// autostub: ?FUN_0045f610@cGameManager@@QAEXXZ
-// STUB: LEGORACERS2 0x45f610
-void cGameManager::FUN_0045f610()
-{
-}
-
-// autostub: ?FUN_0045f6c0@cGameManager@@QAEXXZ
-// STUB: LEGORACERS2 0x45f6c0
-void cGameManager::FUN_0045f6c0()
-{
-}
-
 // autostub: ?FUN_0045faf0@cVoicePlayer@@QAEXIHMH@Z
 // STUB: LEGORACERS2 0x45faf0
 void cVoicePlayer::FUN_0045faf0(unsigned int, int, float, int)
@@ -1847,6 +1805,16 @@ void cCineController::VTable0x08()
 // autostub: ?FUN_00479030@cControllerRecord@@QAEXXZ - not annotated (tools/stub_addresses.txt)
 // 0x479030 is the shared bare ret, annotated as cSecondaryFXManager::FUN_004aa790 (secondaryfxmanager.cpp); these copies are folded into it in the original.
 void cControllerRecord::FUN_00479030()
+{
+}
+
+// autostub: ?FUN_0045f610@cGameManager@@QAEXXZ - 0x45f610 is annotated at src/materialfx.cpp:602
+void cGameManager::FUN_0045f610()
+{
+}
+
+// autostub: ?FUN_0045f6c0@cGameManager@@QAEXXZ - 0x45f6c0 is annotated at src/materialfx.cpp:616
+void cGameManager::FUN_0045f6c0()
 {
 }
 
