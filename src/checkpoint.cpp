@@ -95,10 +95,10 @@ int cCheckPoint::FUN_004bbb70(sRacerProgress* p_racer, float p_time, float* p_di
 	sVec3 p = p_racer->m_lastPos;
 	sVec3* pos = FUN_inline_GetPos(*racer->cObject::m_unk0x54);
 	sVec3 c = m_gate.m_centre;
-	float da = (c.m_x - p.m_x) * m_gate.m_normal.m_x + (c.m_y - p.m_y) * m_gate.m_normal.m_y +
+	float da = ((c.m_x - p.m_x) * m_gate.m_normal.m_x + (c.m_y - p.m_y) * m_gate.m_normal.m_y) +
 			   (c.m_z - p.m_z) * m_gate.m_normal.m_z;
 	c = m_gate.m_centre;
-	float db = (c.m_x - pos->m_x) * m_gate.m_normal.m_x + (c.m_y - pos->m_y) * m_gate.m_normal.m_y +
+	float db = ((c.m_x - pos->m_x) * m_gate.m_normal.m_x + (c.m_y - pos->m_y) * m_gate.m_normal.m_y) +
 			   (c.m_z - pos->m_z) * m_gate.m_normal.m_z;
 
 	if (da == 0.0f) {
@@ -117,7 +117,7 @@ int cCheckPoint::FUN_004bbb70(sRacerProgress* p_racer, float p_time, float* p_di
 			dir.m_x -= p.m_x;
 			dir.m_y -= p.m_y;
 			dir.m_z -= p.m_z;
-			float t = da / (dir.m_x * m_gate.m_normal.m_x + dir.m_y * m_gate.m_normal.m_y + dir.m_z * m_gate.m_normal.m_z);
+			float t = da / ((dir.m_x * m_gate.m_normal.m_x + dir.m_y * m_gate.m_normal.m_y) + dir.m_z * m_gate.m_normal.m_z);
 			p.m_x = dir.m_x * t + p.m_x;
 			p.m_y = dir.m_y * t + p.m_y;
 			p.m_z = dir.m_z * t + p.m_z;
