@@ -1,0 +1,147 @@
+#include "light.h"
+#include "maths.h"
+
+// The factory objects are built by compiler-generated static initialisers at 0x4ff9a0
+// ("cDirectionalLight"), 0x4ffad0, 0x4ffbf0, 0x4ffdc0, 0x500130 (each preceded by a jmp thunk).
+
+class cDirectionalLightFactory : public cObjectFactory {
+public:
+	cDirectionalLightFactory() : cObjectFactory("cDirectionalLight") {}
+	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	virtual int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize);
+};
+
+static cDirectionalLightFactory g_directionalLightFactory; // 0x6f9b60
+
+// FUNCTION: LEGORACERS2 0x4ff9c0
+cObject* cDirectionalLightFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	return new cDirectionalLight(p_desc);
+}
+
+// FUNCTION: LEGORACERS2 0x4ffa90
+int cDirectionalLightFactory::VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
+{
+	if (p_c == 0 && *p_size == 0x80) {
+		*p_size = 0x70;
+		return 1;
+	}
+
+	return 0;
+}
+
+class cPointLightFactory : public cObjectFactory {
+public:
+	cPointLightFactory() : cObjectFactory("cPointLight") {}
+	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+};
+
+static cPointLightFactory g_pointLightFactory; // 0x6f9b00
+
+// FUNCTION: LEGORACERS2 0x4ffaf0
+cObject* cPointLightFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	return new cPointLight(p_desc);
+}
+
+class cSpotLightFactory : public cObjectFactory {
+public:
+	cSpotLightFactory() : cObjectFactory("cSpotLight") {}
+	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+};
+
+static cSpotLightFactory g_spotLightFactory; // 0x6f9b80
+
+// FUNCTION: LEGORACERS2 0x4ffc10
+cObject* cSpotLightFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	return new cSpotLight(p_desc);
+}
+
+// FUNCTION: LEGORACERS2 0x4ffd40
+void cSpotLight::SetDirection(const sVec3* p_direction)
+{
+	m_direction = *p_direction;
+}
+
+class cModelAndSpotLightFactory : public cObjectFactory {
+public:
+	cModelAndSpotLightFactory() : cObjectFactory("cModelAndSpotLight") {}
+	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+};
+
+static cModelAndSpotLightFactory g_modelAndSpotLightFactory; // 0x6f9b40
+
+// FUNCTION: LEGORACERS2 0x4ffde0
+cObject* cModelAndSpotLightFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	return new cModelAndSpotLight(p_desc);
+}
+
+// FUNCTION: LEGORACERS2 0x4fff70
+void cModelAndSpotLight::SetDirection(const sVec3* p_direction)
+{
+	m_direction = *p_direction;
+	m_rotation.FUN_004a5910(m_direction, m_up, 0);
+	m_unk0x48->FUN_004a9ff0((int) &m_rotation);
+}
+
+// FUNCTION: LEGORACERS2 0x4fffc0
+void cModelAndSpotLight::FUN_004a2f10()
+{
+	if (m_direction.m_x <= 0.5f) {
+		m_up = sVec3Init(1.0f, 0.0f, 0.0f);
+	}
+	else {
+		m_up = sVec3Init(0.0f, 1.0f, 0.0f);
+	}
+
+	m_rotation.FUN_004a5910(m_direction, m_up, 0);
+	m_unk0x48->FUN_004a9d90((int) &m_position);
+	m_unk0x48->FUN_004a9ff0((int) &m_rotation);
+	m_unk0x48->FUN_004a9880();
+	cSpotLight::FUN_004a2f10();
+}
+
+// FUNCTION: LEGORACERS2 0x5000c0
+void cModelAndSpotLight::FUN_004a2fe0()
+{
+	cObject::FUN_004a2fe0();
+	m_unk0x48->FUN_004a9b40();
+}
+
+// SYNTHETIC: LEGORACERS2 0x5000e0
+// cModelAndSpotLight::`scalar deleting destructor'
+
+class cAmbientLightFactory : public cObjectFactory {
+public:
+	cAmbientLightFactory() : cObjectFactory("cAmbientLight") {}
+	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	virtual int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize);
+};
+
+static cAmbientLightFactory g_ambientLightFactory; // 0x6f9b20
+
+// FUNCTION: LEGORACERS2 0x500150
+cObject* cAmbientLightFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	return new cAmbientLight(p_desc);
+}
+
+// FUNCTION: LEGORACERS2 0x5001a0
+int cAmbientLightFactory::VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
+{
+	if (p_c == 0 && *p_size == 4 && p_bufferSize >= 0x38) {
+		sAmbientLightDesc* desc = (sAmbientLightDesc*) p_buffer;
+		sAmbientLightDesc local(
+			sName24("NoName"),
+			sName24(g_unk0x553888),
+			desc->m_flags);
+		*desc = local;
+		desc->m_name = sName24("Ambient Light");
+		*p_size = 0x38;
+		return 1;
+	}
+
+	return 0;
+}

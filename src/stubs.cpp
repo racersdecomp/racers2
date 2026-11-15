@@ -24,6 +24,7 @@
 #include "uniquebricks.h"
 #include "screenshot.h"
 #include "inputtail.h"
+#include "light.h"
 #include "localisation.h"
 #include "minifigfactory.h"
 #include "modelinstance.h"
@@ -37,6 +38,7 @@
 #include "renderstate.h"
 #include "sounddevice.h"
 #include "soundmanager.h"
+#include "spotlightlinker.h"
 #include "wavstream.h"
 #include "unk679e34.h"
 #include "worldproperties.h"
@@ -833,6 +835,26 @@ int cUnk0x549dfcView::FUN_004bdf30(float p_dist)
 	return 0;
 }
 
+// STUB: LEGORACERS2 0x4bece0
+void cLightData::FUN_004bece0()
+{
+}
+
+// STUB: LEGORACERS2 0x4bed00
+cLightData::~cLightData()
+{
+}
+
+// STUB: LEGORACERS2 0x4bed30
+void cLightData::FUN_004bed30(int p_enable)
+{
+}
+
+// STUB: LEGORACERS2 0x4befe0
+void cSpotLight::FUN_004befe0()
+{
+}
+
 // STUB: LEGORACERS2 0x4bf6e0
 void cDisplay::FUN_004bf6e0()
 {
@@ -913,6 +935,12 @@ void cUnk0x38::FUN_004c6d60(cUnk0x38* p_other)
 // STUB: LEGORACERS2 0x4c6e80
 void cModel::FUN_004c6e80(cFile* p_file, int p_tag, unsigned int p_size)
 {
+}
+
+// STUB: LEGORACERS2 0x4d1d90
+float cUnk0x4d1d90::FUN_004d1d90(sVec3* p_position, float p_t, float* p_unused)
+{
+	return 0;
 }
 
 // STUB: LEGORACERS2 0x4d3a60
@@ -1152,63 +1180,6 @@ int cUnk0x4f9100::FUN_004fa2b0(cUnk0x505300* p_box, sContact* p_out)
 // STUB: LEGORACERS2 0x4fb680
 sCollisionEntry::~sCollisionEntry()
 {
-}
-
-// STUB: LEGORACERS2 0x5028d0
-void cUnk0x5028d0::FUN_005028d0(int p_count, void* p_data, int p_stride)
-{
-}
-
-// STUB: LEGORACERS2 0x5028f0
-void cUnk0x5028d0::FUN_005028f0(int p_first, int p_colour, sTransform* p_view, sTransform* p_transform)
-{
-}
-
-// STUB: LEGORACERS2 0x5029f0
-cUnk0x5028d0::cUnk0x5028d0()
-{
-}
-
-// STUB: LEGORACERS2 0x502a10
-void cUnk0x5028d0::FUN_00502a10(void* p_unk)
-{
-}
-
-// STUB: LEGORACERS2 0x502a20
-void cUnk0x5028d0::FUN_00502a20(int p_a, int p_b, int p_c)
-{
-}
-
-// STUB: LEGORACERS2 0x502b30
-sTransform::sTransform(sVec3* p_pos, sMatrix33* p_rot, sVec3* p_scale)
-{
-}
-
-// STUB: LEGORACERS2 0x502b80
-void sTransform::FUN_00502b80(sVec3* p_pos, sMatrix33* p_rot)
-{
-}
-
-// STUB: LEGORACERS2 0x502bf0
-void sTransform::FUN_00502bf0(sVec3* p_pos)
-{
-}
-
-// STUB: LEGORACERS2 0x502c40
-void sTransform::FUN_00502c40(sVec3* p_pos)
-{
-}
-
-// STUB: LEGORACERS2 0x502c90
-int cUnk0x5028d0::FUN_00502c90(int p_count)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x502cc0
-int cUnk0x5028d0::FUN_00502cc0(int p_count)
-{
-	return 0;
 }
 
 // STUB: LEGORACERS2 0x502f40

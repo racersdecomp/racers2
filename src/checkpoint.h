@@ -5,6 +5,7 @@
 
 #include "generalstatic.h"
 #include "laptimes.h"
+#include "vec3init.h"
 #include "visualise.h"
 
 // Unit 0x4bb9d0 - 0x4bcd88: race checkpoints (cCheckPoint) and the per-race supervisor that tracks
@@ -22,15 +23,6 @@ struct sVec3Sub : public sVec3 {
 // Debug line drawing (sColour, FUN_004e8b40 set colour, FUN_004e89e0 draw an arrow): visualise.h.
 
 // sVec3 with the constructor sRacerProgress's initialiser list needs (maths.h's sVec3 has none).
-struct sVec3Init : public sVec3 {
-	sVec3Init() {}
-	sVec3Init(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 // Progress of one racer through the checkpoints, 0x44 bytes.
 struct sRacerProgress {

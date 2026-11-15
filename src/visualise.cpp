@@ -1,5 +1,7 @@
 #include "visualise.h"
 
+#include "vizshapes.h"
+
 #include "memops.h"
 
 #include "maths.h"
@@ -14,10 +16,10 @@ int g_unk0x6843e8 = FUN_0049a760()->VTable0x5c();
 int g_unk0x6844a8 = FUN_0049a760()->VTable0x60();
 
 // GLOBAL: LEGORACERS2 0x684490
-cUnk0x5028d0 g_unk0x684490;
+cVizVertexBatch g_unk0x684490;
 
 // GLOBAL: LEGORACERS2 0x6844b0
-cUnk0x5028d0 g_unk0x6844b0;
+cVizIndexBatch g_unk0x6844b0;
 
 // GLOBAL: LEGORACERS2 0x6844a4
 sColour g_unk0x6844a4(0x80, 0x80, 0x80, 0xff);
@@ -32,8 +34,8 @@ static sVec3 s_zero = {0.0f, 0.0f, 0.0f};
 static sVec3 s_one = {1.0f, 1.0f, 1.0f};
 static sMatrix33 s_identity = {{1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f}};
 
-struct sIdentityTransform : public sTransform {
-	sIdentityTransform() : sTransform(&s_zero, &s_identity, &s_one) {}
+struct sIdentityTransform : public cVizTransform {
+	sIdentityTransform() : cVizTransform(s_zero, s_identity, s_one) {}
 };
 
 // GLOBAL: LEGORACERS2 0x684400
@@ -93,7 +95,7 @@ void FUN_004e86f0(int p_a, int p_b, int p_c)
 void FUN_004e8720(sVec3* p_pos, sMatrix33* p_rot, sVec3* p_scale, int p_unused)
 {
 	if (FUN_004e86b0()) {
-		sTransform transform(p_pos, p_rot, p_scale);
+		cVizTransform transform(*p_pos, *p_rot, *p_scale);
 		sVisBuffer* buffer = g_unk0x6844d4->m_unk0x0c->m_unk0x10;
 		void* vertices = buffer->m_unk0x0c;
 		sVisIndexBuffer* indices = buffer->m_unk0x10;
@@ -121,7 +123,7 @@ void FUN_004e8720(sVec3* p_pos, sMatrix33* p_rot, sVec3* p_scale, int p_unused)
 			return;
 		}
 
-		g_unk0x684490.FUN_005028f0(vertexCount, *(int*) &g_unk0x6844c4, &g_unk0x684400, &transform);
+		g_unk0x684490.FUN_005028f0(vertexCount, *(sVizColour*) &g_unk0x6844c4, &g_unk0x684400, &transform);
 		g_unk0x6844b0.FUN_00502a20(vertexCount, triangleCount, 0);
 		int addedVertices = g_unk0x684490.m_count;
 		int addedTriangles = g_unk0x6844b0.m_count;
@@ -210,7 +212,7 @@ int FUN_004e8c00(sVec3* p_pos, sVec3* p_dir, float p_a, float p_b)
 		scale.m_x = p_a;
 		scale.m_y = p_b;
 		scale.m_z = p_a;
-		sTransform transform(&pos, &rotMatrix, &scale);
+		cVizTransform transform(pos, rotMatrix, scale);
 		transform.FUN_00502bf0(&local);
 
 		if (local.m_y >= 0.0f && local.m_y <= 1.0f && local.m_x * local.m_x + local.m_z * local.m_z <= 1.0f) {
@@ -236,7 +238,7 @@ int FUN_004e8d60(sVec3* p_pos, float p_radius)
 		sMatrix33 identity;
 		MemSet(&identity, 0, sizeof(identity));
 		identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
-		sTransform transform(&pos, &identity, &scale);
+		cVizTransform transform(pos, identity, scale);
 		transform.FUN_00502bf0(&local);
 
 		if (local.m_x * local.m_x + local.m_y * local.m_y + local.m_z * local.m_z <= 1.0f) {

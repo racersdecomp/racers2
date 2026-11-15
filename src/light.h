@@ -1,0 +1,167 @@
+#ifndef LIGHT_H
+#define LIGHT_H
+
+#include "modelinstance.h"
+#include "objectlist.h"
+#include "vec3init.h"
+
+// Four floats (an RGBA colour, or a vector with a fourth component). The name is a guess.
+struct sVec4 {
+	float m_x; // 0x00
+	float m_y; // 0x04
+	float m_z; // 0x08
+	float m_w; // 0x0c
+};
+
+// Light object descriptions are read through the object description passed to the factories; only
+// the first 0x34 bytes are the common header. The names are guesses.
+struct sLightDesc {
+	unsigned int m_flags;   // 0x00
+	sName24 m_name;         // 0x04
+	sName24 m_parentName;   // 0x1c
+	sVec4 m_diffuse;        // 0x34
+	sVec4 m_specular;       // 0x44
+	sVec4 m_ambient;        // 0x54
+	sVec3 m_unk0x64;        // 0x64
+	sVec4 m_unk0x70;        // 0x70
+	sVec3 m_unk0x80;        // 0x80
+	sVec3 m_unk0x8c;        // 0x8c
+	char m_model[4];        // 0x98
+};
+
+// Second base class of every light object (at 0x58, 0x3c bytes); the constructor is inline. The name is a guess.
+class cLightData {
+public:
+	cLightData(sLightDesc* p_desc)
+		: m_diffuse(p_desc->m_diffuse), m_specular(p_desc->m_specular), m_ambient(p_desc->m_ambient)
+	{
+		m_unk0x30 = 0;
+		m_unk0x38 = -1;
+	}
+	~cLightData(); // 0x4bed00
+
+	void FUN_004bece0();
+	void FUN_004bed30(int p_enable);
+
+	sVec4 m_diffuse;  // 0x00
+	sVec4 m_specular; // 0x10
+	sVec4 m_ambient;  // 0x20
+	int m_unk0x30;    // 0x30
+	int m_unk0x34;    // 0x34
+	int m_unk0x38;    // 0x38
+};
+
+// cObject (objectlist.h) declares all 20 of its virtual slots; the light classes add slot 20 on.
+
+// VTABLE: LEGORACERS2 0x530534 cDirectionalLight
+class cDirectionalLight : public cObject, public cLightData {
+public:
+	cDirectionalLight(sObjectDesc* p_desc)
+		: cObject(9, p_desc, 0), cLightData((sLightDesc*) p_desc), m_direction(((sLightDesc*) p_desc)->m_unk0x64)
+	{
+		m_direction.FUN_004a4c80();
+	}
+
+	sVec3 m_direction;  // 0x94
+};
+
+// VTABLE: LEGORACERS2 0x52f914 cPointLight
+class cPointLight : public cObject, public cLightData {
+public:
+	cPointLight(sObjectDesc* p_desc)
+		: cObject(9, p_desc, 0), cLightData((sLightDesc*) p_desc), m_position(((sLightDesc*) p_desc)->m_unk0x64),
+		  m_unk0xa0(((sLightDesc*) p_desc)->m_unk0x70)
+	{
+	}
+
+	sVec3 m_position;   // 0x94
+	sVec4 m_unk0xa0;    // 0xa0
+};
+
+// VTABLE: LEGORACERS2 0x537364 cSpotLight
+class cSpotLight : public cObject, public cLightData {
+public:
+	cSpotLight(sObjectDesc* p_desc)
+		: cObject(9, p_desc, 0), cLightData((sLightDesc*) p_desc), m_position(((sLightDesc*) p_desc)->m_unk0x64),
+		  m_direction(((sLightDesc*) p_desc)->m_unk0x80), m_unk0xac(((sLightDesc*) p_desc)->m_unk0x70),
+		  m_unk0xbc(((sLightDesc*) p_desc)->m_unk0x8c)
+	{
+		m_direction.FUN_004a4c80();
+	}
+
+	void FUN_004befe0();
+
+	// FUNCTION: LEGORACERS2 0x4ffd60
+	virtual void FUN_004a2f10()
+	{
+		if (!(m_flags & 0x800000)) {
+			FUN_004bece0();
+		}
+
+		cObject::FUN_004a2f10();
+		FUN_004befe0();
+		FUN_004bed30(!((m_flags & 8) | ((m_flags >> 1) & 8)));
+	}
+
+	virtual void SetDirection(const sVec3* p_direction); // vtable+0x50
+
+	sVec3 m_position;   // 0x94
+	sVec3 m_direction;  // 0xa0
+	sVec4 m_unk0xac;    // 0xac
+	sVec3 m_unk0xbc;    // 0xbc
+};
+
+// Quaternion with an inline (vector, w) constructor (maths.h's sQuat has none).
+struct sLightQuat : public sQuat {
+	sLightQuat(const sVec3& p_vector, float p_w)
+	{
+		*(sVec3*) this = p_vector;
+		m_w = p_w;
+	}
+};
+
+// VTABLE: LEGORACERS2 0x5373c8 cModelAndSpotLight
+class cModelAndSpotLight : public cSpotLight {
+public:
+	cModelAndSpotLight(sObjectDesc* p_desc)
+		: cSpotLight(p_desc), m_rotation(sVec3Init(0.0f, 0.0f, 0.0f), 1.0f)
+	{
+		FUN_004aa410(((sLightDesc*) p_desc)->m_model, &m_position.m_x, &m_rotation.m_x, 0);
+	}
+	virtual ~cModelAndSpotLight() { FUN_004aa530(); }
+
+	virtual void FUN_004a2f10();
+	virtual void FUN_004a2fe0();
+	virtual void SetDirection(const sVec3* p_direction);
+
+	sLightQuat m_rotation; // 0xc8
+	sVec3 m_up;       // 0xd8
+};
+
+// 0x38 bytes.
+struct sAmbientLightDesc {
+	sAmbientLightDesc(const sName24& p_name, const sName24& p_parentName, unsigned int p_unk0x34)
+		: m_flags(0), m_name(p_name), m_parentName(p_parentName), m_unk0x34(p_unk0x34)
+	{
+	}
+
+	unsigned int m_flags; // 0x00
+	sName24 m_name;       // 0x04
+	sName24 m_parentName; // 0x1c
+	int m_unk0x34;        // 0x34
+};
+
+// VTABLE: LEGORACERS2 0x530584 cAmbientLight
+class cAmbientLight : public cObject {
+public:
+	cAmbientLight(sObjectDesc* p_desc)
+		: cObject(9, p_desc, 0), m_desc(*(sAmbientLightDesc*) p_desc)
+	{
+	}
+
+	sAmbientLightDesc m_desc; // 0x58
+};
+
+extern char g_unk0x553888[]; // ""
+
+#endif // LIGHT_H
