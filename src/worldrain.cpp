@@ -633,7 +633,7 @@ void cRain::VTable0x0c(int p_a)
 	cVertexBuffer* vb = (cVertexBuffer*) m_lines->m_unk0x0c;
 	vb->FUN_004e9d80(1);
 	int drawn = 0;
-	if (vb->FUN_004e9770(0, 0, 1, 0) == 1) {
+	if (vb->FUN_004e9770(0, 0, 1, 1) == 1) {
 		char* out = (char*) vb->VTable0x38(0) + FUN_inline_VertexBufferSlot(vb, 0x3c);
 		int stride = vb->VTable0x2c();
 		sVec3* drop = m_drops;
