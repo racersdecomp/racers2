@@ -122,15 +122,14 @@ int cBergAIObject::VTable0x18(float p_time)
 		FUN_0043e5c0(p_time);
 		break;
 	}
-	p_time = (float) (signed char) FUN_0044a4f0(0)->m_unk0x02 * (1.0f / 127.0f);
-	float axis = p_time;
-	p_time = 0.0f;
+	float axis = (float) (signed char) FUN_0044a4f0(0)->m_unk0x02 * (1.0f / 127.0f);
+	float turn = 0.0f;
 	if (axis > 0.1f) {
-		p_time = 100.0f;
+		turn = 100.0f;
 	} else if (axis < -0.1f) {
-		p_time = -100.0f;
+		turn = -100.0f;
 	}
-	m_body->FUN_00452a80(p_time);
+	m_body->FUN_00452a80(turn);
 	m_body->FUN_004525b0(3.5f, 0);
 	VTable0x5c(((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x14(), 1);
 	VTable0x60(((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x1c(), 1);
@@ -172,8 +171,8 @@ void cBergAIObject::FUN_0043e500()
 // FUNCTION: LEGORACERS2 0x43e510
 void cBergAIObject::FUN_0043e510(float p_time)
 {
-	unsigned int input = FUN_0044a4f0(0)->m_flags;
-	if (input & 1) {
+	sAIInput input = *FUN_0044a4f0(0);
+	if (input.m_flags & 1) {
 		FUN_0043e480(10);
 	}
 	if (m_unk0x224 > 0.0f) {

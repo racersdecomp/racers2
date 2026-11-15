@@ -476,9 +476,11 @@ void cAIObject::FUN_0044aec0()
 void cAIObject::FUN_0044afb0(float p_unused)
 {
 	if (m_unk0x1b4 != -1 && FUN_inline_AIGame()->m_unk0x04 != 0) {
-		cSaveGame* save = g_unk0x554484;
-		if (m_unk0x64 != 2 && save->m_medals.FUN_00410e70(1) == 0) {
-			return;
+		if (m_unk0x64 != 2) {
+			cSaveGame* save = g_unk0x554484;
+			if (save->m_medals.FUN_00410e70(1) == 0) {
+				return;
+			}
 		}
 		if (m_unk0x1a8 <= 0.0f) {
 			sAIVoiceRecord record;
