@@ -252,10 +252,10 @@ void cCarBuilderBrick::FUN_004037f0(const sVec3* p_delta)
 {
 	cUnk0x54* base = (cUnk0x54*) ((char*) this + 0x58);
 	sVec3* pos = base->VTable0x14();
-	sVec3 target;
-	target.m_x = pos->m_x + p_delta->m_x;
-	target.m_y = pos->m_y + p_delta->m_y;
-	target.m_z = pos->m_z + p_delta->m_z;
+	sVec3 target = *pos;
+	target.m_x += p_delta->m_x;
+	target.m_y += p_delta->m_y;
+	target.m_z += p_delta->m_z;
 	base->VTable0x20(&target);
 }
 

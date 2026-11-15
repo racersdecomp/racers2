@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "legocar.h"
+#include "camera.h"
 #include "gamestatics.h"
 #include "engineconsts.h"
 #include "memmanager.h"
@@ -117,13 +118,13 @@ void sBrickRing::FUN_0043eb10(cLegoBrick* p_brick)
 	// The original does not advance the slot (it only ever looks at the oldest entry).
 	int i = 0;
 	cLegoBrick** slot = &m_items[m_head];
-	do {
+	while (i < 16) {
 		if (*slot == p_brick) {
 			*slot = 0;
 			return;
 		}
 		i++;
-	} while (i < 16);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x43eb40
@@ -701,13 +702,9 @@ int cLegoBrick::VTable0x24()
 // FUNCTION: LEGORACERS2 0x43ffe0
 void cLegoBrick::FUN_0043ffe0()
 {
-	m_unk0x194.m_x = 0.0f;
+	m_unk0x194 = sVec3C(0.0f, 0.0f, 0.0f);
+	m_unk0x1a0 = sVec3C(0.0f, 0.0f, 0.0f);
 	m_unk0x1ac = 0;
-	m_unk0x194.m_y = 0.0f;
-	m_unk0x194.m_z = 0.0f;
-	m_unk0x1a0.m_x = 0.0f;
-	m_unk0x1a0.m_y = 0.0f;
-	m_unk0x1a0.m_z = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x440060

@@ -11,10 +11,8 @@
 struct sFontPtrs {
 	sFontPtrs()
 	{
-		m_p[0] = 0;
-		m_p[1] = 0;
-		m_p[2] = 0;
-		m_p[3] = 0;
+		for (int i = 0; i < 4; i++)
+			m_p[i] = 0;
 	}
 	cUnk0x4c3540*& operator[](int p_i) { return m_p[p_i]; }
 
