@@ -181,7 +181,7 @@ struct sMiniFigImpulse {
 // 8-byte by-value argument of 0x4403f0: the colour bytes (built by 0x4403d0, the first three bytes
 // reversed) and the scale taken from the surface (+8).
 struct sMiniFigColour {
-	sMiniFigColour(const unsigned char* p_bytes, float p_scale); // 0x4403d0 (legobrick.cpp)
+	sMiniFigColour(const unsigned char* p_bytes); // 0x4403d0 (legobrick.cpp); leaves m_scale alone
 
 	unsigned char m_bytes[4];
 	float m_scale;

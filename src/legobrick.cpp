@@ -270,13 +270,13 @@ void cUnk0x43eb40::FUN_004a2f10()
 // FUNCTION: LEGORACERS2 0x43f1c0
 void sVec3Ext::FUN_0043f1c0(const sVec3& p_other)
 {
-	if (p_other.m_x < m_x) {
+	if (m_x > p_other.m_x) {
 		m_x = p_other.m_x;
 	}
-	if (p_other.m_y < m_y) {
+	if (m_y > p_other.m_y) {
 		m_y = p_other.m_y;
 	}
-	if (p_other.m_z < m_z) {
+	if (m_z > p_other.m_z) {
 		m_z = p_other.m_z;
 	}
 }
@@ -553,7 +553,50 @@ void cLegoBrick::FUN_004a2fe0()
 int cLegoBrick::VTable0x18(float p_time)
 {
 	unsigned int state = m_unk0x1b0;
-	if ((state & 4) == 0) {
+	if ((state & 4) != 0) {
+		// loose: it fades in and out of the world
+		m_unk0x1b4 = p_time + m_unk0x1b4;
+		int fading = (m_unk0x1b0 >> 4) & 1;
+		if (m_unk0x1b4 < g_unk0x531458) {
+			if (fading == 0) {
+				goto check;
+			}
+			m_unk0x1b4 = g_unk0x531458;
+		}
+		FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
+		{
+			float elapsed = m_unk0x1b4 - g_unk0x531458;
+			float span = g_unk0x53145c - g_unk0x531458;
+			FUN_004a3120(0);
+			m_unk0x180 = elapsed / span;
+		}
+		if ((m_flags & 2) != 2) {
+			m_flags |= 2;
+		}
+	check:
+		if (m_unk0x1b4 < g_unk0x53145c && ((m_unk0x1b0 >> 3) & 1) == 0) {
+			return 1;
+		}
+		m_unk0x1b0 = (m_unk0x1b0 & 0xffffffef) | 8;
+		if ((m_flags & 2) != 2) {
+			m_flags |= 2;
+		}
+		if ((m_flags & 8) != 8) {
+			m_flags |= 8;
+			if ((m_flags & 8) == 0) {
+				m_flags |= 0x2000000;
+			}
+		}
+		if ((m_flags & 4) != 4) {
+			m_flags |= 4;
+		}
+		FUN_004a3120(1);
+		*((char*) cObject::m_unk0x54 + 0xa0) = 0;
+		FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
+		return 1;
+	}
+
+	{
 		// on the car, or coming back to it
 		if ((state & 8) != 0) {
 			return 1;
@@ -561,7 +604,7 @@ int cLegoBrick::VTable0x18(float p_time)
 		static sBrickRotations s_rotations;
 		cLegoCar* car = m_unk0x18c->m_unk0x58;
 		sLegoCarParams* params = car->m_unk0x1bc;
-		cMobileBody* body = (cMobileBody*) car;
+		cMobileBody* body = (cMobileBody*) ((char*) car + 0x58);
 		sVec3* carPos = body->GetPos();
 		sVec3 base;
 		base.m_x = carPos->m_x + params->m_unk0x130.m_x;
@@ -619,9 +662,10 @@ int cLegoBrick::VTable0x18(float p_time)
 		if (m_unk0x190->m_rot != 0) {
 			rot.FUN_004a5500(s_rotations.m_q[m_unk0x190->m_rot]);
 		}
+		cMobileBody* self = (cMobileBody*) ((char*) this + 0x58);
 		if (m_unk0x1b0 & 1) {
-			((cMobileBody*) this)->SetPos(&pos);
-			((cMobileBody*) this)->SetRot(&rot);
+			self->SetPos(&pos);
+			self->SetRot(&rot);
 			return 1;
 		}
 
@@ -643,52 +687,11 @@ int cLegoBrick::VTable0x18(float p_time)
 		pos.m_z = pos.m_z + offset.m_z;
 		spin.FUN_004a5500(rot);
 		rot = spin;
-		((cMobileBody*) this)->SetPos(&pos);
-		((cMobileBody*) this)->SetRot(&rot);
+		self->SetPos(&pos);
+		self->SetRot(&rot);
 		g_unk0x55449c->m_unk0x60->FUN_0047ac40(&pos);
 		return 1;
 	}
-
-	// loose: it fades in and out of the world
-	m_unk0x1b4 = p_time + m_unk0x1b4;
-	int fading = (m_unk0x1b0 >> 4) & 1;
-	if (m_unk0x1b4 < g_unk0x531458) {
-		if (fading == 0) {
-			goto check;
-		}
-		m_unk0x1b4 = g_unk0x531458;
-	}
-	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
-	{
-		float elapsed = m_unk0x1b4 - g_unk0x531458;
-		float span = g_unk0x53145c - g_unk0x531458;
-		FUN_004a3120(0);
-		m_unk0x180 = elapsed / span;
-	}
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
-check:
-	if (m_unk0x1b4 < g_unk0x53145c && ((m_unk0x1b0 >> 3) & 1) == 0) {
-		return 1;
-	}
-	m_unk0x1b0 = (m_unk0x1b0 & 0xffffffef) | 8;
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if ((m_flags & 8) == 0) {
-			m_flags |= 0x2000000;
-		}
-	}
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
-	FUN_004a3120(1);
-	*((char*) cObject::m_unk0x54 + 0xa0) = 0;
-	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
-	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x43ff70
@@ -707,10 +710,10 @@ void cUnk0x48::FUN_0043ff70()
 // FUNCTION: LEGORACERS2 0x43ffc0
 int cLegoBrick::VTable0x24()
 {
-	if ((m_unk0x1b0 & 4) == 0) {
-		return 0;
+	if (m_unk0x1b0 & 4) {
+		return cGeneralMobile::VTable0x24();
 	}
-	return cGeneralMobile::VTable0x24();
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x43ffe0
@@ -794,7 +797,8 @@ void cLegoBrick::VTable0x10(int p_contact)
 	params.m_flags.m_bit0 = 0;
 	params.m_flags.m_bit1 = 1;
 	((cMobileBodySurfaceView*) other)->VTable0x0c((int) &params, (int) &point, 0x3f800000);
-	sMiniFigColour colour(params.m_colour, *(float*) &params.m_unk0x08);
+	sMiniFigColour colour(params.m_colour);
+	colour.m_scale = *(float*) &params.m_unk0x08;
 	g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0(), colour);
 }
 
@@ -806,13 +810,12 @@ float cUnk0x4403a0::FUN_004403a0()
 }
 
 // FUNCTION: LEGORACERS2 0x4403d0
-sMiniFigColour::sMiniFigColour(const unsigned char* p_bytes, float p_scale)
+sMiniFigColour::sMiniFigColour(const unsigned char* p_bytes)
 {
 	m_bytes[2] = p_bytes[0];
 	m_bytes[1] = p_bytes[1];
 	m_bytes[0] = p_bytes[2];
 	m_bytes[3] = p_bytes[3];
-	m_scale = p_scale;
 }
 
 // FUNCTION: LEGORACERS2 0x4403f0
