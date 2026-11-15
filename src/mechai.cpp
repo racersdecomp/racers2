@@ -115,6 +115,7 @@ void cMechAIObject::VTable0x50()
 	}
 
 	float f = g_unk45 * 0.5f;
+	float scaled = f * *(float*) &g_unk0x53e3c0->m_unk0x20;
 	m_state = 0;
 	m_unk0x2a8 = 10000.0f;
 	m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
@@ -122,7 +123,6 @@ void cMechAIObject::VTable0x50()
 	m_unk0x26c = 1;
 	m_unk0x2a4 = 1;
 	m_tick = 1;
-	float scaled = f * *(float*) &g_unk0x53e3c0->m_unk0x20;
 	m_unk0x254 = scaled + f;
 	m_speed = 0.0f;
 	m_unk0x2c0 = 0.0f;
@@ -141,9 +141,9 @@ void cMechAIObject::VTable0x50()
 	}
 
 	m_nearCount = 0;
-	m_input.m_flags &= 0xfe;
-	m_input.m_flags &= 0xfd;
-	m_input.m_flags &= 0xfb;
+	*(volatile unsigned char*) &m_input.m_flags &= 0xfe;
+	*(volatile unsigned char*) &m_input.m_flags &= 0xfd;
+	*(volatile unsigned char*) &m_input.m_flags &= 0xfb;
 	m_input.m_steer = 0;
 	m_input.m_unk0x03 = 0;
 }

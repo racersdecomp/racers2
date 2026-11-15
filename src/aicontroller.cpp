@@ -141,8 +141,8 @@ void cAIController::VTable0x50()
 	}
 
 	float f = g_unk42 * 0.5f;
-	m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	m_unk0x2a8 = 10000.0f;
+	m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	m_forward = 1;
 	m_unk0x26c = 1;
 	m_unk0x2a4 = 1;
