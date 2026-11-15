@@ -289,7 +289,7 @@ cSoundUnk0x34* cSoundManager::FUN_004b0dc0(cObject* p_object)
 // FUNCTION: LEGORACERS2 0x4b0df0
 void cSoundManager::FUN_004b0df0(const sVec3* p_pos, sVec3* p_out)
 {
-	float nearest = 900000000.0f;
+	float nearest = 900001000.0f;
 	sVec3 best = *p_pos;
 	for (int i = 0; i < 8; i++) {
 		sVec3 pos = *p_pos;

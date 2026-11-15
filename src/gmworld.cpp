@@ -72,7 +72,7 @@ void cGmWorld::FUN_004a2f10()
 		}
 	}
 
-	char* out = (char*) cMemManager::GetInstance()->Alloc(keptSize, s_tag);
+	char* out = (char*) cMemManager::GetInstance()->Alloc(fileSize, s_tag);
 	m_recordBuffer = (sGmWorldRecord*) out;
 
 	for (next = first; next < end;) {

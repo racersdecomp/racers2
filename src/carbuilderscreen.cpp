@@ -1647,19 +1647,19 @@ void cCarBuilderScreen::FUN_00469aa0()
 	float width = (float) g_unk0x65307c->m_width;
 	cHudCamera* camera = (cHudCamera*) m_ptrs2[0];
 	float height = (float) g_unk0x65307c->m_height;
-	int y1 = (int) (g_unk0x5327bc * height);
-	int x1 = (int) (g_unk0x5327b8 * width);
-	int y0 = (int) (g_unk0x5327b4 * height);
-	int x0 = (int) (g_unk0x5327b0 * width);
+	int y1 = FUN_inline_FloatToInt(g_unk0x5327bc * height);
+	int x1 = FUN_inline_FloatToInt(g_unk0x5327b8 * width);
+	int y0 = FUN_inline_FloatToInt(g_unk0x5327b4 * height);
+	int x0 = FUN_inline_FloatToInt(g_unk0x5327b0 * width);
 	camera->FUN_004ba810(sHudRect(x0, y0, x1, y1));
 	camera->m_unk0x1a4 = g_unk0x53291c;
 	camera->FUN_004ba3b0();
 
 	camera = (cHudCamera*) m_ptrs2[1];
-	y1 = (int) (g_unk0x5327cc * height);
-	x1 = (int) (g_unk0x5327c8 * width);
-	y0 = (int) (g_unk0x5327c4 * height);
-	x0 = (int) (g_unk0x5327c0 * width);
+	y1 = FUN_inline_FloatToInt(g_unk0x5327cc * height);
+	x1 = FUN_inline_FloatToInt(g_unk0x5327c8 * width);
+	y0 = FUN_inline_FloatToInt(g_unk0x5327c4 * height);
+	x0 = FUN_inline_FloatToInt(g_unk0x5327c0 * width);
 	camera->FUN_004ba810(sHudRect(x0, y0, x1, y1));
 	camera->m_unk0x1a4 = g_unk0x532920;
 	camera->FUN_004ba3b0();

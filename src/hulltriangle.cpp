@@ -424,7 +424,7 @@ int sHullTriangle::FUN_0050bfd0(void* p_a, void* p_b, void* p_c)
 						c.m_z = e2y * r2x - r2y * e2x;
 						c.m_x = e2z * r2y - e2y * r2z;
 						c.m_y = r2z * e2x - e2z * r2x;
-						if (-0.0000001f <= c.FUN_00431ef0(m_normal)) {
+						if (-0.0000001f <= m_normal.FUN_00431ef0(c)) {
 							out->m_unk0x24 = t;
 							out->m_unk0x0c = m_normal;
 							FUN_inline_SetTriangle(out, this);

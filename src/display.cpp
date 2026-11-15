@@ -1508,9 +1508,9 @@ void cDisplay::ResetTextureStages()
 			SetTextureStageState(i, D3DTSS_MINFILTER, D3DTEXF_LINEAR);
 			SetTextureStageState(i, D3DTSS_MAGFILTER, D3DTEXF_LINEAR);
 			SetTextureStageState(i, D3DTSS_MIPFILTER, D3DTEXF_LINEAR);
-			SetTextureStageState(i, D3DTSS_BORDERCOLOR, 0);
 			SetTextureStageState(i, D3DTSS_MIPMAPLODBIAS, 0);
 			SetTextureStageState(i, D3DTSS_MAXMIPLEVEL, 0);
+			SetTextureStageState(i, D3DTSS_BORDERCOLOR, 0);
 			SetTextureStageState(i, D3DTSS_TEXTURETRANSFORMFLAGS, 0);
 		}
 		SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);

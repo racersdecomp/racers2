@@ -768,7 +768,7 @@ void cFxHosted::FUN_004725d0(sVec3* p_pos, cModel* p_model, float p_b, int p_c, 
 	*(int*) &m_unk0x1c8 = 0;
 	*(int*) &m_unk0x1d0 = 0;
 	if (rate != 0) {
-		m_unk0x1cc = 60.0f;
+		m_unk0x1cc = 50.0f;
 		m_unk0x1d4 = 0xffffffff;
 		m_unk0x1c4 = (float) (int) g_unk0x579140 * 20.0f;
 		m_sound->VTable0x34();
