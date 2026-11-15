@@ -876,25 +876,6 @@ int sFont::FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width)
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4c5bb0
-void cModel::FUN_004c5bb0(int p_a, int p_b)
-{
-}
-
-// STUB: LEGORACERS2 0x4c6c90
-void cModel::FUN_004c6c90()
-{
-}
-
-// STUB: LEGORACERS2 0x4c6d60
-void cUnk0x38::FUN_004c6d60(cUnk0x38* p_other)
-{
-}
-
-// STUB: LEGORACERS2 0x4c6e80
-void cModel::FUN_004c6e80(cFile* p_file, int p_tag, unsigned int p_size)
-{
-}
 
 // STUB: LEGORACERS2 0x4da020
 void cTexture::FUN_004da020()

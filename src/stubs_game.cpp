@@ -628,9 +628,6 @@ void cMiniFigPart::FUN_00452a80(float p_a) {}
 // STUB: LEGORACERS2 0x453210
 void cMiniFigPart::FUN_00453210(int p_a) {}
 
-// STUB: LEGORACERS2 0x4c75d0
-void cUnk0x38::FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b) {}
-
 // STUB: LEGORACERS2 0x4403a0
 float cUnk0x4403a0::FUN_004403a0()
 {

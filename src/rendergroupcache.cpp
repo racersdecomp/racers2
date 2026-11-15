@@ -653,7 +653,7 @@ void cUnk0x549dfcView::FUN_004be650()
 	m_unk0x4b4 = mesh;
 	mesh->m_unk0x0c = VTable0x44(0xd, 0x400, 1, 1);
 	m_unk0x4b4->m_unk0x10 = VTable0x100(0, 0x1686);
-	m_unk0x4b4->m_flags.m_hidden = 1;
+	*(unsigned char*) &m_unk0x4b4->m_unk0x06 |= 0x40; // mesh flag 0x40 (not the hidden bit)
 	m_unk0x4b4->m_unk0x04 = (short) m_unk0x4b8;
 
 	sModelMesh* quad = m_unk0x4b4;
