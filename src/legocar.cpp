@@ -1,4 +1,5 @@
 #include "legocar.h"
+#include <math.h>
 
 // Static initialisers: 0x440610/0x440620 (2 pi, from maths.h), 0x440630 (g_noname), 0x440650,
 // 0x440680, 0x4406b0, 0x4406e0 (float constants), 0x440710 (wheel model names), 0x440800 (factory).
@@ -163,21 +164,20 @@ int cLegoCar::VTable0x44(int p_a, int p_b)
 		limit = g_unk0x531594;
 	}
 	limit = limit * m_unk0x244;
-	if (limit <= m_unk0x240) {
-		if (limit < m_unk0x240) {
-			m_unk0x240 = m_unk0x240 - g_unk0x5790d4 * 3.0f;
-			if (m_unk0x240 < limit) {
-				m_unk0x240 = limit;
-			}
-		}
-	}
-	else {
+	float scale = m_unk0x244;
+	if (limit > m_unk0x240) {
 		m_unk0x240 = g_unk0x5790d4 * 10.0f + m_unk0x240;
-		if (limit < m_unk0x240) {
+		if (m_unk0x240 > limit) {
 			m_unk0x240 = limit;
 		}
 	}
-	m_unk0x1bc->FUN_00449750(p_a, p_b, m_unk0x240, m_unk0x244);
+	else if (limit < m_unk0x240) {
+		m_unk0x240 = m_unk0x240 - g_unk0x5790d4 * 3.0f;
+		if (m_unk0x240 < limit) {
+			m_unk0x240 = limit;
+		}
+	}
+	m_unk0x1bc->FUN_00449750(p_a, p_b, m_unk0x240, scale);
 	return 1;
 }
 
@@ -503,4 +503,128 @@ void cLegoCar::FUN_00445160()
 	m_voices[3]->VTable0x38();
 	m_voices[5]->VTable0x38();
 	m_unk0x264 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4451b0
+cCarShellManager::cCarShellManager()
+	: m_count(0), m_items(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x10(0), m_unk0x14(0), m_unk0x30(0)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4451e0
+void cCarShellManager::FUN_004451e0()
+{
+	if (m_items || m_count || m_unk0x14 || m_unk0x0c) {
+		FUN_004ab2a0("cCarShellManager Is Not Shutdown.");
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x445210
+void cCarShellManager::FUN_00445210()
+{
+	if (!m_items && !m_count && !m_unk0x14 && !m_unk0x0c) {
+		FUN_004ab2a0("cCarShellManager Is Not Initialised.");
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x445240
+void cCarShellManager::FUN_00445240(int p_count, cLegoShellBrick** p_bricks)
+{
+	m_count = p_count + 1;
+	m_items = (int*) operator new(m_count * 4);
+	m_items[p_count] = m_unk0x10;
+	for (int i = 0; i < p_count; i++) {
+		cLegoShellBrick* brick = p_bricks[i];
+		sMatrix33 m;
+		m.FUN_004a4d30(brick->FUN_00440070());
+		cUnk0x535fa0* collision = g_unk0x679e34;
+		collision->VTable0x10((cUnk0x4d7eb0*) *(int*) ((char*) brick + 0x60), brick->FUN_00440060(), (int) &m, 1);
+		m_items[i] = *(int*) ((char*) p_bricks[i] + 0x60);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4452e0
+void cCarShellManager::FUN_004452e0()
+{
+	delete m_items;
+}
+
+// FUNCTION: LEGORACERS2 0x4452f0
+void cCarShellManager::FUN_004452f0(cLegoCar* p_car)
+{
+	FUN_004451e0();
+	m_unk0x18 = FUN_inline_Vec3(-2.0f, 0.0f, -2.0f);
+	m_unk0x24 = FUN_inline_Vec3(2.0f, 3.0f, 2.0f);
+	m_unk0x08 = *(int*) ((char*) p_car + 0x60);
+	m_unk0x0c = *(int*) (*(int*) ((char*) p_car->m_unk0x48 + 8) + 0x40);
+	m_unk0x10 = FUN_004b9810(m_unk0x0c, 0);
+	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x10);
+	cUnk0x43eb40* sub = p_car->m_unk0x298;
+	FUN_00445240(*(int*) ((char*) sub + 0x64), *(cLegoShellBrick***) ((char*) sub + 0x60));
+	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);
+	FUN_00445560();
+	g_unk0x679e34->FUN_004b9900((int*) m_unk0x08, (int) m_unk0x14);
+	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
+	FUN_004b9850(m_unk0x08);
+}
+
+// FUNCTION: LEGORACERS2 0x4453f0
+void cCarShellManager::FUN_004453f0()
+{
+	FUN_00445210();
+	FUN_004b9890(&m_unk0x14);
+	FUN_004452e0();
+	FUN_004b9870(&m_unk0x10);
+	g_unk0x679e34->FUN_004b9900((int*) m_unk0x08, m_unk0x0c);
+	m_unk0x14 = 0;
+	m_items = 0;
+	m_count = 0;
+	m_unk0x08 = 0;
+	m_unk0x0c = 0;
+	m_unk0x10 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x445450
+void cCarShellManager::FUN_00445450(int p_index)
+{
+	if (p_index < 0 || m_count + 1 < p_index) {
+		FUN_004ab2a0("Bad Brick Index.");
+	}
+	m_items[p_index] = 0;
+	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);
+	FUN_00445560();
+}
+
+// FUNCTION: LEGORACERS2 0x4454b0
+void cCarShellManager::FUN_004454b0(int p_index, cLegoShellBrick* p_brick)
+{
+	if (p_index < 0 || m_count + 1 < p_index) {
+		FUN_004ab2a0("Bad Brick Index.");
+	}
+	m_items[p_index] = *(int*) ((char*) p_brick + 0x60);
+	sMatrix33 m;
+	m.FUN_004a4d30(p_brick->FUN_00440070());
+	cUnk0x535fa0* collision = g_unk0x679e34;
+	collision->VTable0x10((cUnk0x4d7eb0*) m_items[p_index], p_brick->FUN_00440060(), (int) &m, 1);
+	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);
+	FUN_00445560();
+	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
+	FUN_004b9850(m_unk0x08);
+}
+
+// FUNCTION: LEGORACERS2 0x445560
+void cCarShellManager::FUN_00445560()
+{
+	float* box = *(float**) ((char*) m_unk0x14 + 0x10);
+	sVec3 ext = *(sVec3*) (box + 12);
+	sVec3 lo = *(sVec3*) box;
+	lo -= ext;
+	sVec3 hi = *(sVec3*) box;
+	hi += ext;
+	float a = lo.FUN_inline_LengthSq();
+	float b = hi.FUN_inline_LengthSq();
+	if (b < a) {
+		b = a;
+	}
+	m_unk0x30 = (float) sqrt(b);
 }

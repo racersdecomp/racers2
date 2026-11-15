@@ -4,6 +4,7 @@
 #include "car.h"
 #include "model.h"
 #include "soundmanager.h"
+#include "unk679e34.h"
 
 // Unit 0x440610 - 0x445bd0: cLegoCar (factory name "cLegoCar"), a cCar (car.h) with four wheel
 // objects and a sub-object; the static wheel model names; and the car shell manager.
@@ -106,6 +107,45 @@ public:
 	int VTable0x34(int p_a);    // 0x444d30
 };
 
+class cLegoCar;
+
+// A brick object handed to the shell manager (a cCarBuilderBrick-like object; 0x440060 and
+// 0x440070 are in the unit before this one).
+class cLegoShellBrick : public cObject {
+public:
+	int FUN_00440060();   // returns the int at 0x190
+	sQuat* FUN_00440070(); // returns a rotation
+};
+
+// Collision shell of a car, built from the parts of a car (m_unk0x29c of cLegoCar, allocated
+// with 0x34 bytes by the car's slot 4). The name is the one in the assertion strings.
+// SIZE 0x34
+class cCarShellManager {
+public:
+	cCarShellManager(); // 0x4451b0, out of line
+	~cCarShellManager() { FUN_004451e0(); } // the jmp thunk at 0x4451d0
+
+	void FUN_004451e0();
+	void FUN_00445210();
+	void FUN_00445240(int p_count, cLegoShellBrick** p_bricks);
+	void FUN_004452e0();
+	void FUN_004452f0(cLegoCar* p_car);
+	void FUN_004453f0();
+	void FUN_00445450(int p_index);
+	void FUN_004454b0(int p_index, cLegoShellBrick* p_brick);
+	void FUN_00445560();
+
+	int m_count;           // 0x00 number of entries in m_items
+	int* m_items;          // 0x04
+	int m_unk0x08;         // 0x08
+	int m_unk0x0c;         // 0x0c
+	int m_unk0x10;         // 0x10
+	cUnk0x4fa8f0* m_unk0x14; // 0x14
+	sVec3 m_unk0x18;       // 0x18
+	sVec3 m_unk0x24;       // 0x24
+	float m_unk0x30;       // 0x30
+};
+
 // SIZE 0x2d0
 // VTABLE: LEGORACERS2 0x531604 cObject
 // VTABLE: LEGORACERS2 0x5315b4 cMobileBody
@@ -166,7 +206,7 @@ public:
 	int m_unk0x290;           // 0x290
 	int m_unk0x294;           // 0x294
 	cUnk0x43eb40* m_unk0x298; // 0x298
-	int m_unk0x29c;           // 0x29c
+	cCarShellManager* m_unk0x29c; // 0x29c
 	float m_unk0x2a0;         // 0x2a0
 	float m_unk0x2a4;         // 0x2a4
 	float m_unk0x2a8;         // 0x2a8

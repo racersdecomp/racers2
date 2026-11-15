@@ -1409,3 +1409,9 @@ sName24 g_unk0x577030;
 
 // STUB: LEGORACERS2 0x449750
 void sLegoCarParams::FUN_00449750(int p_a, int p_b, float p_c, float p_d) {}
+
+// STUB: LEGORACERS2 0x440060
+int cLegoShellBrick::FUN_00440060() { return 0; }
+
+// STUB: LEGORACERS2 0x440070
+sQuat* cLegoShellBrick::FUN_00440070() { return 0; }
