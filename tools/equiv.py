@@ -363,7 +363,10 @@ class Model:
 
     def ours_addr(self, a):
         """a is an address of our image (link-time range) or of our moved .data."""
-        return self.ours.base <= a < self.ours.base + self.ours.size or self.shifted(a)
+        if self.dshift:
+            # our native .data range holds the original's data in the emulator
+            return self.ours.base <= a < self.ours.secs[".data"][0] or self.shifted(a)
+        return self.ours.base <= a < self.ours.base + self.ours.size
 
     # address translation ours -> orig
     def tr_data(self, v):
@@ -1523,6 +1526,10 @@ def compare_runs(model, ro, rr, proto, opts):
         if a["slot"] != b["slot"] and a["slot"] is not None and b["slot"] is not None:
             cls.append(("hard", f"call #{k} {fmt_callee(a)} vtable slot: orig {a['slot']:#x} / ours {b['slot']:#x}"))
         diffs += cls
+    if eo[0] == "exception" and er[0] == "exception":
+        # both ran into a CPU exception (random pointer / garbage callee results): esp, registers and
+        # stores after the last call event depend on frame layout, not on behaviour - events only
+        return diffs
     # memory: compare per write unit (the address and size of each store), so that unaligned and
     # 8-byte stores are judged as the values they are
     keys = set(ro.final) | set(rr.final)
@@ -1781,8 +1788,35 @@ def dump_trial(model, oaddr, opts):
 _MODEL = None
 
 
-def _init(bdir, bss):
+def _parent_alive(pid):
+    if os.name != "nt":
+        return os.getppid() == pid
+    import ctypes
+    k = ctypes.windll.kernel32
+    h = k.OpenProcess(0x1000, False, pid)      # PROCESS_QUERY_LIMITED_INFORMATION
+    if not h:
+        return False
+    code = ctypes.c_ulong()
+    ok = k.GetExitCodeProcess(h, ctypes.byref(code))
+    k.CloseHandle(h)
+    return bool(ok) and code.value == 259      # STILL_ACTIVE
+
+
+def _watch_parent(pid):
+    """a killed parent must not leave workers behind (they keep LEGORacers2.exe open: LNK1104)."""
+    import threading
+    def run():
+        while True:
+            time.sleep(2)
+            if not _parent_alive(pid):
+                os._exit(1)
+    threading.Thread(target=run, daemon=True).start()
+
+
+def _init(bdir, bss, ppid=None):
     global _MODEL  # pylint: disable=global-statement
+    if ppid:
+        _watch_parent(ppid)
     _MODEL = Model(bdir, bss)
 
 
@@ -1821,7 +1855,7 @@ def main():
     ap.add_argument("--bss", choices=("random", "zero"), default="random")
     ap.add_argument("--timeout", type=float, default=0.3, help="seconds per run (default 0.3)")
     ap.add_argument("--budget", type=float, default=120.0, help="seconds per function (default 120)")
-    ap.add_argument("--verbose", metavar="ADDR")
+    ap.add_argument("--verbose", metavar="ADDR", nargs="+", help="dump the first differing trial of each address")
     ap.add_argument("--fpcw", type=lambda x: int(x, 0), default=0x27F,
                     help="x87 control word (default 0x27f, 53-bit precision; 0x7f = 24-bit as under Direct3D)")
     a = ap.parse_args()
@@ -1830,7 +1864,8 @@ def main():
                 fpcw=a.fpcw)
     if a.verbose:
         model = Model(bdir, a.bss)
-        dump_trial(model, int(a.verbose, 16), opts)
+        for v in a.verbose + a.addrs:
+            dump_trial(model, int(v, 16), opts)
         return
     addrs = [int(x, 16) for x in a.addrs]
     sim = {}
@@ -1860,7 +1895,7 @@ def main():
     t0 = time.time()
     results = []
     if a.jobs > 1 and len(addrs) > 1:
-        with multiprocessing.Pool(a.jobs, initializer=_init, initargs=(str(bdir), a.bss)) as pool:
+        with multiprocessing.Pool(a.jobs, initializer=_init, initargs=(str(bdir), a.bss, os.getpid())) as pool:
             for r in pool.imap_unordered(_work, [(ad, opts) for ad in addrs]):
                 results.append(r)
                 print(f"  {r['address']:>9} {r['verdict']:<10} {r.get('description') or r.get('reason') or ''}"[:200],
