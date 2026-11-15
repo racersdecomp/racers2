@@ -125,9 +125,9 @@ void cUniqueBricks::FUN_00404a40(int p_turn)
 void cUniqueBricks::FUN_00404e00()
 {
 	for (int i = m_count - 1; i >= 0; i--) {
-		sUniqueBrickVariant* variants = FUN_inline_Variants(&m_bricks[i]);
+		sUniqueBrick* brick = &m_bricks[i];
 		for (int v = 3; v >= 0; v--) {
-			cModel* model = variants[v].m_model;
+			cModel* model = FUN_inline_Variants(brick)[v].m_model;
 			if (model) {
 				if (v == 0) {
 					g_modelCache.FUN_004a7a70(model);

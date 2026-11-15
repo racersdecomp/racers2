@@ -2027,7 +2027,11 @@ int cHud::FUN_00432c30(cObject* p_object, sVec2* p_screen, float* p_distance)
 {
 	m_unk0x6c->FUN_004ba280();
 	if (p_object->FUN_004aa540() != 0 && p_object->m_unk0x54 != 0) {
-		sVec3 delta = *FUN_inline_GetPos(*p_object->m_unk0x54);
+		sVec3* objPos = FUN_inline_GetPos(*p_object->m_unk0x54);
+		sVec3 delta;
+		delta.m_x = objPos->m_x;
+		delta.m_y = objPos->m_y;
+		delta.m_z = objPos->m_z;
 		sVec3* camPos = (*m_unk0x6c).GetPos();
 		delta.m_x = delta.m_x - camPos->m_x;
 		delta.m_y = delta.m_y - camPos->m_y;
