@@ -836,15 +836,15 @@ bool SaveSurface(IDirect3DSurface8* p_surf, const char* p_path)
 // "A>OFF>OFF2" = dword at A, + OFF, dword there, + OFF2 ...; count dwords are read at the final address.
 // Every N presented frames (Present tap, main thread, between two game frames) one line is appended:
 // "<frame> <key clock ms> <hex dword>..." ("?" = unreadable). tools/rt.py statediff decodes and compares them.
-struct sTraceItem {
+struct sStateItem {
 	DWORD base;
 	DWORD offs[8];
 	int nOffs;
 	int count;
 };
-sTraceItem g_trace[96];
+sStateItem g_stItems[96];
 int g_nTrace = 0, g_traceDwords = 0;
-DWORD g_traceEvery = 1, g_frame = 0;
+DWORD g_traceEvery = 1, g_stFrame = 0;
 HANDLE g_traceOut = INVALID_HANDLE_VALUE;
 
 // Committed, readable memory (VirtualQuery: no exception, so the vectored handler records nothing).
@@ -868,7 +868,7 @@ bool Readable(DWORD p_addr, DWORD p_len)
 
 DWORD ParseMs(const char* p);
 
-void ParseTrace()
+void ParseStateTrace()
 {
 	char path[MAX_PATH], out[MAX_PATH], buf[16];
 	if (!GetEnvironmentVariableA("LR2HOOK_TRACE", path, sizeof(path)) ||
@@ -886,7 +886,7 @@ void ParseTrace()
 			continue;
 		q = Token(q, expr, sizeof(expr));
 		Token(q, cnt, sizeof(cnt));
-		sTraceItem* t = &g_trace[g_nTrace];
+		sStateItem* t = &g_stItems[g_nTrace];
 		t->nOffs = 0;
 		t->count = cnt[0] ? (int) (ParseMs(cnt) / 1000) : 1;
 		if (t->count < 1 || t->count > 64)
@@ -917,15 +917,15 @@ void ParseTrace()
 
 DWORD KeyClockMs();
 
-void TraceFrame()
+void StateTraceFrame()
 {
-	g_frame++;
-	if (g_traceOut == INVALID_HANDLE_VALUE || g_frame % g_traceEvery)
+	g_stFrame++;
+	if (g_traceOut == INVALID_HANDLE_VALUE || g_stFrame % g_traceEvery)
 		return;
 	static char line[96 * 64 * 9 + 64];
-	char* o = line + wsprintfA(line, "%lu %lu", g_frame, KeyClockMs());
+	char* o = line + wsprintfA(line, "%lu %lu", g_stFrame, KeyClockMs());
 	for (int i = 0; i < g_nTrace; i++) {
-		sTraceItem* t = &g_trace[i];
+		sStateItem* t = &g_stItems[i];
 		DWORD a = t->base;
 		bool ok = true;
 		for (int k = 0; k < t->nOffs; k++) {
@@ -1026,7 +1026,7 @@ void ClockFrame();
 HRESULT STDMETHODCALLTYPE TapPresent8(IDirect3DDevice8* p_this, CONST RECT* p_src, CONST RECT* p_dst, HWND p_wnd,
 	CONST RGNDATA* p_dirty)
 {
-	TraceFrame(); // rt4 state trace: before the clock moves, the state the game just presented
+	StateTraceFrame(); // rt4 state trace: before the clock moves, the state the game just presented
 	ClockFrame();
 	ActiveFrame();
 	SceneFrameEnd();
@@ -1945,7 +1945,7 @@ void InstallTaps()
 		n += PatchIat(game, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
 		n += PatchIat(g_base, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
 	}
-	ParseTrace(); // rt4 state trace
+	ParseStateTrace(); // rt4 state trace
 	char kc[16];
 	g_activeClock = g_nKeys && GetEnvironmentVariableA("LR2HOOK_KEYCLOCK", kc, sizeof(kc)) && kc[0] == 'a';
 	if (g_activeClock)
