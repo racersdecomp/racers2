@@ -2,6 +2,7 @@
 #define CARBUILDERSCREEN_H
 
 #include "model.h"
+#include "carbuilderentry.h"
 #include "objectlist.h"
 #include "overlay.h"
 #include "uniquebricks.h"
@@ -12,18 +13,6 @@
 
 // Car builder front-end screen (unit 0x4663c0 - 0x46a240). The class name is a guess. Its
 // layout is only known where a function in this unit touches it; the rest is padding.
-
-// 0x28 bytes: a type and three vectors (built by the big initialiser 0x466470).
-// SIZE 0x28
-struct sCarBuilderEntry {
-	sCarBuilderEntry();
-	sCarBuilderEntry(int p_type, const sVec3* p_a, const sVec3* p_b, const sVec3* p_c);
-
-	int m_type;   // 0x00
-	sVec3 m_a;    // 0x04
-	sVec3 m_b;    // 0x10
-	sVec3 m_c;    // 0x1c
-};
 
 // A saved car (0x2f4 bytes) as kept in the per-player data; copied as a whole.
 // SIZE 0x2f4
@@ -114,6 +103,11 @@ public:
 	void FUN_00467ff0(int p_a, int p_b, int p_c);                   // STUB
 	int FUN_00468350(float p_time, class cInputState* p_input);     // STUB: the per frame update
 	void FUN_00467de0();
+	void FUN_00468f40();
+	void FUN_00469aa0();
+	void FUN_00469c50(float p_dt);
+	void FUN_004697a0();
+	void FUN_00469920();
 	void FUN_00467e50();
 	int FUN_00467ea0(int p_index);
 	void FUN_00467eb0();
@@ -139,7 +133,8 @@ public:
 	int m_unk0x0c;                      // 0x0c
 	int m_unk0x10;                      // 0x10
 	int m_unk0x14;                      // 0x14
-	char m_unk0x18[8];                  // 0x18
+	float m_unk0x18;                    // 0x18 timer
+	sFont* m_font;                      // 0x1c
 	cCarBuilderObject* m_object;        // 0x20
 	cCarBuilderSub24* m_unk0x24;        // 0x24
 	int m_countA;                       // 0x28
@@ -152,7 +147,8 @@ public:
 	int m_unk0x279c;                    // 0x279c
 	int m_handles2[2];                  // 0x27a0
 	void* m_ptrs2[2];                   // 0x27a8
-	char m_unk0x27b0[8];                // 0x27b0
+	float m_unk0x27b0;                  // 0x27b0 angle
+	float m_unk0x27b4;                  // 0x27b4 speed
 	void* m_unk0x27b8;                  // 0x27b8
 	int m_unk0x27bc;                    // 0x27bc
 	void* m_ptrs3[3];                   // 0x27c0
