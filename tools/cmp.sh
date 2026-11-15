@@ -45,7 +45,15 @@ fi
 cmake "$root" -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DDX8SDK_DIR=$(cygpath -m "$LR2_SHARED/tools/dx8sdk")" "-DLR2_ONLY=${LR2_ONLY}" "-DLR2_LINK_BASE=${LR2_LINK_BASE}" "-DLR2_SRC_DIR=$(cygpath -m "$srcdir")" > cmake_configure.log 2>&1 || { cat cmake_configure.log; exit 1; }
 w="$(cygpath -w "$bdir")"
 printf 'project: %s\ntargets:\n  LEGORACERS2:\n    path: %s\LEGORacers2.exe\n    pdb: %s\LEGORacers2.pdb\n' "$(cygpath -w "$proj")" "$w" "$w" > reccmp-build.yml
-cmake --build . > build.log 2>&1; rc=$?
+# Compile + link run under the machine-wide "build" slot pool (tools/slots.sh): LR2_BUILD_UNITS units
+# in total (default: see notes/tooling.md), this build takes LR2_PJOBS of them and compiles its objects
+# that many at a time (tools/pbuild.py; object code identical to the sequential build). LR2_NOSLOT=1 skips
+# the pool; LR2_PJOBS=1 is the plain sequential nmake build.
+pj="${LR2_PJOBS:-4}"; units="${LR2_BUILD_UNITS:-8}"
+[ -z "$LR2_PJOBS" ] && [ -f "$bdir/LEGORacers2.exe" ] && pj=1   # incremental rebuild: a unit is enough
+build_cmd() { mkdir -p "$bdir/tmp"; export TEMP="$(cygpath -w "$bdir/tmp")" TMP="$(cygpath -w "$bdir/tmp")"; if [ "$pj" -gt 1 ]; then python "$root/tools/pbuild.py" -j "$pj" -l "$bdir/pbuild.log" > /dev/null; fi; cmake --build . > build.log 2>&1; }
+export -f build_cmd; export pj bdir root
+if [ -n "$LR2_NOSLOT" ]; then build_cmd; else python "$root/tools/slots.py" run build "$units" --weight "$pj" -- bash -c build_cmd; fi; rc=$?
 if [ "${LR2_AUTOSTUB:-1}" != 0 ]; then
   # Regenerates stubs_auto.cpp when the link needs it (unresolved / duplicate / stale stubs) and
   # relinks; build.log is then the log of the last build it ran.
