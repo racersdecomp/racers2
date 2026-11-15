@@ -14,6 +14,10 @@
 #include "unk554470.h"
 #include "unk554490.h"
 #include "scrollingmenu.h"
+#include "gameflow.h"
+#include "inputstate.h"
+#include "mousecursor.h"
+#include "voiceplayer.h"
 
 // Unit 0x463b60 - 0x4654b0: the front-end character builder ("Game Data\Frontend\Ch Builder Bits",
 // "CB_HEAD", "CB_HAT", "CB_TORSO", "CB_LEGS"). All class names are guesses.
@@ -115,7 +119,7 @@ public:
 	~cCharBuilder();
 
 	void FUN_00463f40(int p_font);
-	int FUN_00464240(float p_time, int p_flag);
+	int FUN_00464240(float p_time, class cInputState* p_input);
 	void FUN_004644d0(int p_player);
 	void FUN_00464d70(float p_time);
 	void FUN_00464ff0();
@@ -172,7 +176,7 @@ public:
 	int m_unk0x27a4;                // 0x27a4
 	int m_unk0x27a8;                // 0x27a8
 	int m_unk0x27ac;                // 0x27ac
-	int m_unk0x27b0;                // 0x27b0
+	float m_unk0x27b0;              // 0x27b0
 };
 
 #endif // UNK463B60_H
