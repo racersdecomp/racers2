@@ -6,6 +6,8 @@
 #include "model.h"
 #include "profile.h"
 
+#include <math.h>
+
 // Unit 0x4c8160 - 0x4cc800: the static initialisers are the 2 pi pair (0x4c8160 / 0x4c8170) and the
 // factory (0x4c8180 / 0x4c8190). The shared trivial virtuals are folded in the original.
 
@@ -533,6 +535,83 @@ void sTerrainMip::FUN_004cb340(const sTerrainEdgeFlags* p_flags)
 			}
 		}
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x4cb470
+void cTerrain2::FUN_004cb470()
+{
+	int count = m_tileCount;
+	float diagonal = 0.0f;
+	float flat = 0.0f;
+	if (count > 0) {
+		float* p = &m_tiles->m_min.m_x;
+		do {
+			float dx = p[0x1c] - p[0];
+			float dy = p[0x1d] - p[1];
+			float dz = p[0x1e] - p[2];
+			float z2 = dz * dz;
+			float x2 = dx * dx;
+			float len = (float) sqrt(dy * dy + x2 + z2);
+			if (diagonal < len) {
+				diagonal = len;
+			}
+
+			len = (float) sqrt(x2 + z2);
+			if (flat < len) {
+				flat = len;
+			}
+
+			p += 0x48;
+			count--;
+		} while (count != 0);
+	}
+
+	m_unk0x1f4 = flat;
+	float half = diagonal * 0.5f;
+	m_unk0x1f0 = diagonal;
+	m_unk0x1ec = -half;
+	FUN_004cb530();
+}
+
+// GLOBAL: LEGORACERS2 0x5367fc
+const float g_terrain2Base = 68.0f;
+
+// FUNCTION: LEGORACERS2 0x4cb530
+void cTerrain2::FUN_004cb530()
+{
+	float size = g_renderer->VTable0x58(max(m_scaleX, m_scaleZ), 1.0f);
+	int detail = g_renderer->m_unk0x4d0;
+	float scale;
+	if (detail >= 8) {
+		scale = (detail - 8) * 30.0f + g_terrain2Base;
+	}
+	else {
+		scale = g_terrain2Base - (8 - detail) * 8.0f;
+	}
+
+	float result = size / (2.0f / scale);
+	float minimum = m_unk0x1f0 * 0.5f;
+	minimum = minimum * 1.1f;
+	if (minimum > result) {
+		result = minimum;
+	}
+
+	m_unk0x1dc[0] = result;
+	float* p = &m_unk0x1dc[1];
+	int i = 3;
+	do {
+		i--;
+		*p = p[-1] + p[-1];
+		p++;
+	} while (i != 0);
+
+	i = 4;
+	p = m_unk0x1dc;
+	do {
+		i--;
+		*p = *p * *p;
+		p++;
+	} while (i != 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4cb630
