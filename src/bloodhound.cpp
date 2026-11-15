@@ -327,7 +327,7 @@ int cBloodhound::VTable0x18(float p_time)
 		m_unk0x188 = 2;
 	}
 	case 2:
-		if (g_unk0x573790 < m_unk0x1d4) {
+		if (m_unk0x1d4 > g_unk0x573790) {
 			m_unk0x1ec = p_time + m_unk0x1ec;
 			if (m_unk0x1ec > g_unk0x533574) {
 				m_unk0x1ec = g_unk0x533574;
@@ -747,7 +747,7 @@ int cBloodhound::VTable0x64(int* p_out)
 	if (BhField<int>(m_unk0x190, 0xdc) != 1) {
 		return 0;
 	}
-	if (m_unk0x184 < 3) {
+	if (!(m_unk0x184 > 2)) {
 		return 0;
 	}
 	if (m_unk0x4cc == 0) {
