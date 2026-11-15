@@ -825,7 +825,7 @@ void cGmObj0x90::FUN_00435b40(int* p_pos)
 	else {
 		if (!(m_flags & 8)) {
 			m_flags |= 8;
-			for (int i = 100; i < 0xa4; i++) {
+			for (int i = 100; i <= 0xa3; i++) {
 				FUN_00435a30(i);
 			}
 		}
