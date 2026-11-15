@@ -44,7 +44,7 @@ public:
 	virtual void VTable0x30();
 	virtual void VTable0x34();
 	virtual void VTable0x38();
-	virtual void VTable0x3c();
+	virtual void VTable0x3c(sName24* p_name, int p_value);
 	virtual void VTable0x40();
 	virtual void VTable0x44();
 	virtual void VTable0x48();
@@ -99,6 +99,15 @@ struct sLegoCarContact {
 
 // Name strings in the table at 0x576f50 (another unit).
 extern sName24 g_unk0x577030;
+extern sName24 g_unk0x577078;
+extern sName24 g_unk0x577060;
+extern sName24 g_unk0x576f50;
+extern sName24 g_unk0x576fc8;
+extern sName24 g_unk0x577048;
+extern sName24 g_unk0x576fe0;
+extern sName24 g_unk0x576f68;
+extern sName24 g_unk0x576f98;
+extern sName24 g_unk0x576fb0;
 
 // The cMobileBody part of a cLegoCar (at +0x58). The original vtable (0x5315b4) has overrides of
 // slots 4, 13, 15 and 19 that use this - 0x58 as the car (no adjustor thunks).
@@ -161,6 +170,7 @@ public:
 	void FUN_004a3010(int p_pos, int p_rot); // slot 1: 0x4436e0
 	void FUN_004a2fe0(); // slot 7: 0x4425a0
 	int VTable0x20(); // slot 8: 0x4431a0
+	void VTable0x3c(int p_name, int p_value); // slot 15: 0x4439f0
 	void FUN_00445a80(int p_a, cUnk0x48* p_model);
 	void FUN_00443790(float p_a);
 	void FUN_00443830(sVec3* p_out);

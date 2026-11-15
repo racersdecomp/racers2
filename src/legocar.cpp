@@ -232,6 +232,46 @@ void cLegoCar::FUN_00443930(sVec3* p_out, sQuat* p_rot)
 	*p_out += mid;
 }
 
+// FUNCTION: LEGORACERS2 0x4439f0
+void cLegoCar::VTable0x3c(int p_name, int p_value)
+{
+	sName24* name = (sName24*) p_name;
+	if (name->FUN_inline_Equals(&g_unk0x577078)) {
+		m_unk0x1bc->VTable0x3c(&g_unk0x577078, p_value);
+		return;
+	}
+	if (name->FUN_inline_Equals(&g_unk0x577030)) {
+		m_unk0x1bc->VTable0x3c(&g_unk0x577030, p_value);
+		return;
+	}
+	if (name->FUN_inline_Equals(&g_unk0x577060)) {
+		m_unk0x1bc->VTable0x3c(&g_unk0x577060, p_value);
+		return;
+	}
+	if (name->FUN_inline_Equals(&g_unk0x576f50)) {
+		m_unk0x1bc->VTable0x3c(&g_unk0x576f50, p_value);
+		return;
+	}
+	if (name->FUN_inline_Equals(&g_unk0x576fc8)) {
+		m_unk0x1bc->VTable0x3c(&g_unk0x576fc8, p_value);
+	}
+	if (name->FUN_inline_Equals(&g_unk0x577048)) {
+		m_unk0x1bc->VTable0x3c(&g_unk0x577048, p_value);
+	}
+	if (name->FUN_inline_Equals(&g_unk0x576fe0)) {
+		m_unk0x1bc->VTable0x3c(&g_unk0x576fe0, p_value);
+	}
+	if (name->FUN_inline_Equals(&g_unk0x576f68)) {
+		m_unk0x1bc->VTable0x3c(&g_unk0x576f68, p_value);
+	}
+	if (name->FUN_inline_Equals(&g_unk0x576f98)) {
+		m_unk0x1bc->VTable0x3c(&g_unk0x576f98, p_value);
+	}
+	if (name->FUN_inline_Equals(&g_unk0x576fb0)) {
+		FUN_004445e0(*(float*) p_value);
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x443c00
 int cLegoCar::VTable0x44(int p_a, int p_b)
 {
