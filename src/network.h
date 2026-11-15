@@ -202,7 +202,7 @@ struct sNetProviderInfo {  // SIZE 0x84
 	int m_type;
 };
 
-struct sNetStats {  // returned by value from FUN_004b28e0
+struct sNetStats {  // filled in by FUN_004b28e0
 	DWORD m_sendMessages;
 	DWORD m_sendBytes;
 	int m_queued;
@@ -294,7 +294,7 @@ public:
 	virtual void FUN_004f37f0(int p_id);               // 0x50 release a send
 	virtual int FUN_004b2410();                          // 0x54 service
 	virtual void FUN_004b2730(char* p_name);             // 0x58 set the local player's name
-	virtual sNetStats FUN_004b28e0();                    // 0x5c
+	virtual sNetStats* FUN_004b28e0(sNetStats* p_out);  // 0x5c send statistics
 	virtual int FUN_004b27d0();                          // 0x60 local game player id
 	virtual int FUN_004b27f0();                          // 0x64 host game player id
 	virtual void FUN_004b2830(int* p_ids, int* p_count); // 0x68 player ids

@@ -11,6 +11,7 @@
 // function-local statics of FUN_004b19f0, registered with atexit.
 #include "network.h"
 
+#include "asmmem.h"
 #include "maths.h"
 #include "memmanager.h"
 
@@ -117,16 +118,21 @@ void cNetwork::FUN_004b1530(int p_value)
 int cNetwork::FUN_004b1550(sNetInit* p_init, void* p_callback)
 {
 	DPNHANDLE connection = 0;
+	cMemManager* memManager;
 
 	m_maxPlayers = p_init->m_maxPlayers;
 	m_maxSessions = p_init->m_maxSessions;
 	m_maxDevices = p_init->m_maxDevices;
 	m_callback = p_callback;
 	m_maxProviders = p_init->m_maxProviders;
-	m_players = (sNetPlayer*) cMemManager::GetInstance()->Alloc(m_maxPlayers * sizeof(sNetPlayer), "Network players");
-	m_sessions = (sNetSession*) cMemManager::GetInstance()->Alloc(m_maxSessions * sizeof(sNetSession), "Network sessions");
-	m_devices = (sNetDevice*) cMemManager::GetInstance()->Alloc(m_maxDevices * sizeof(sNetDevice), "Network devices");
-	m_providers = (sNetProvider*) cMemManager::GetInstance()->Alloc(m_maxProviders * sizeof(sNetProvider), "Network service providers");
+	memManager = cMemManager::GetInstance();
+	m_players = (sNetPlayer*) memManager->Alloc(m_maxPlayers * sizeof(sNetPlayer), "Network players");
+	memManager = cMemManager::GetInstance();
+	m_sessions = (sNetSession*) memManager->Alloc(m_maxSessions * sizeof(sNetSession), "Network sessions");
+	memManager = cMemManager::GetInstance();
+	m_devices = (sNetDevice*) memManager->Alloc(m_maxDevices * sizeof(sNetDevice), "Network devices");
+	memManager = cMemManager::GetInstance();
+	m_providers = (sNetProvider*) memManager->Alloc(m_maxProviders * sizeof(sNetProvider), "Network service providers");
 	m_pool.FUN_004f3820(p_init->m_poolA, p_init->m_poolB, p_init->m_poolC);
 	m_queue.FUN_004f3e70(p_init->m_queueSize);
 	m_sends.FUN_004f3b40(p_init->m_sendEntries);
@@ -154,6 +160,8 @@ int cNetwork::FUN_004b1550(sNetInit* p_init, void* p_callback)
 // FUNCTION: LEGORACERS2 0x4b1700
 void cNetwork::FUN_004b1700()
 {
+	cMemManager* memManager;
+
 	if (m_lobby != 0) {
 		m_lobby->Close(0);
 		m_lobby->Release();
@@ -178,19 +186,23 @@ void cNetwork::FUN_004b1700()
 	}
 
 	if (m_providers != 0) {
-		cMemManager::GetInstance()->Free(m_providers);
+		memManager = cMemManager::GetInstance();
+		memManager->Free(m_providers);
 		m_providers = 0;
 	}
 	if (m_players != 0) {
-		cMemManager::GetInstance()->Free(m_players);
+		memManager = cMemManager::GetInstance();
+		memManager->Free(m_players);
 		m_players = 0;
 	}
 	if (m_sessions != 0) {
-		cMemManager::GetInstance()->Free(m_sessions);
+		memManager = cMemManager::GetInstance();
+		memManager->Free(m_sessions);
 		m_sessions = 0;
 	}
 	if (m_devices != 0) {
-		cMemManager::GetInstance()->Free(m_devices);
+		memManager = cMemManager::GetInstance();
+		memManager->Free(m_devices);
 		m_devices = 0;
 	}
 }
@@ -201,11 +213,12 @@ sNetPlayer* cNetwork::FUN_004b17e0()
 {
 	int index = m_numPlayers;
 
-	if (index < m_maxPlayers) {
-		m_numPlayers = index + 1;
-		return &m_players[index];
+	if (index >= m_maxPlayers) {
+		return 0;
 	}
-	return 0;
+	sNetPlayer* player = &m_players[index];
+	m_numPlayers = index + 1;
+	return player;
 }
 
 // Finds the player with DirectPlay id p_dpnid.
@@ -230,44 +243,45 @@ sNetPlayer* cNetwork::FUN_004b1810(int p_dpnid)
 void cNetwork::FUN_004b1850(int p_dpnid)
 {
 	int i = 0;
+	sNetPlayer* player;
 
 	if (0 < m_numPlayers) {
-		sNetPlayer* player = m_players;
-		while (player->m_dpnid != p_dpnid) {
-			i++;
-			player++;
-			if (m_numPlayers <= i) {
-				return;
+		player = m_players;
+		for (; i < m_numPlayers; i++, player++) {
+			if (player->m_dpnid == p_dpnid) {
+				goto found;
 			}
 		}
-
-		player = &m_players[i];
-		if (player == m_waitPlayer) {
-			m_waitPlayer = 0;
-		}
-
-		if (m_playerGone != 0) {
-			unsigned int latest = 0;
-			volatile unsigned int* seq = &player->m_seqA[63];
-			int n = 0x40;
-			do {
-				if ((latest < *seq) && (*seq != 0xffffffff)) {
-					latest = *seq;
-				}
-				n--;
-				seq--;
-			} while (n != 0);
-			m_playerGone(player->m_playerId, latest);
-		}
-
-		if (i < m_numPlayers - 1) {
-			do {
-				i++;
-				m_players[i - 1] = m_players[i];
-			} while (i < m_numPlayers - 1);
-		}
-		m_numPlayers--;
 	}
+	return;
+
+found:
+	player = &m_players[i];
+	if (player == m_waitPlayer) {
+		m_waitPlayer = 0;
+	}
+
+	if (m_playerGone != 0) {
+		unsigned int latest = 0;
+		volatile unsigned int* seq = &player->m_seqA[63];
+		int n = 0x40;
+		do {
+			if ((latest < *seq) && (*seq != 0xffffffff)) {
+				latest = *seq;
+			}
+			n--;
+			seq--;
+		} while (n != 0);
+		m_playerGone(player->m_playerId, latest);
+	}
+
+	if (i < m_numPlayers - 1) {
+		do {
+			i++;
+			m_players[i - 1] = m_players[i];
+		} while (i < m_numPlayers - 1);
+	}
+	m_numPlayers--;
 }
 
 // Claims the next free session slot; 0 when the table is full.
@@ -292,29 +306,29 @@ void cNetwork::FUN_004b1960(sNetSession* p_session)
 
 	if (0 < m_numSessions) {
 		sNetSession* session = m_sessions;
-		while (session != p_session) {
-			i++;
-			session++;
-			if (m_numSessions <= i) {
-				return;
+		for (; i < m_numSessions; i++, session++) {
+			if (session == p_session) {
+				goto found;
 			}
 		}
-
-		if (m_sessions[i].m_host != 0) {
-			m_sessions[i].m_host->Release();
-		}
-		if (m_sessions[i].m_device != 0) {
-			m_sessions[i].m_device->Release();
-		}
-
-		if (i < m_numSessions - 1) {
-			do {
-				i++;
-				m_sessions[i - 1] = m_sessions[i];
-			} while (i < m_numSessions - 1);
-		}
-		m_numSessions--;
 	}
+	return;
+
+found:
+	if (m_sessions[i].m_host != 0) {
+		m_sessions[i].m_host->Release();
+	}
+	if (m_sessions[i].m_device != 0) {
+		m_sessions[i].m_device->Release();
+	}
+
+	if (i < m_numSessions - 1) {
+		do {
+			i++;
+			m_sessions[i - 1] = m_sessions[i];
+		} while (i < m_numSessions - 1);
+	}
+	m_numSessions--;
 }
 
 // Enumerates the DirectPlay service providers into m_providers and attaches the address
@@ -392,25 +406,30 @@ int cNetwork::FUN_004b1db0(int p_provider)
 {
 	DWORD size = m_maxDevices << 5;
 	DWORD count;
+	void* buffer;
+	char* dst;
+	int offset;
+	int i;
 
-	DPN_SERVICE_PROVIDER_INFO* buffer =
-		(DPN_SERVICE_PROVIDER_INFO*) cMemManager::GetInstance()->FUN_004a40d0(size, "Temporary network devices");
-	if (m_peer->EnumServiceProviders(&m_providers[p_provider].m_guid, NULL, buffer, &size, &count, 0) != 0) {
+	buffer = cMemManager::GetInstance()->FUN_004a40d0(size, "Temporary network devices");
+	if (m_peer->EnumServiceProviders(&m_providers[p_provider].m_guid, NULL, (DPN_SERVICE_PROVIDER_INFO*) buffer, &size,
+									 &count, 0) != 0) {
 		cMemManager::GetInstance()->Free(buffer);
 		return 0;
 	}
 
-	int i = 0;
+	i = 0;
 	m_numDevices = count;
 	if (0 < (int) count) {
-		DPN_SERVICE_PROVIDER_INFO* info = buffer;
-		sNetDevice* device = m_devices;
+		offset = 0;
+		p_provider = (int) buffer + 0x14;
 		do {
-			device->m_guid = info->guid;
-			WideCharToMultiByte(0, 0, info->pwszName, -1, device->m_name, 0x7f, NULL, NULL);
+			dst = (char*) m_devices + offset;
+			COPY_ASM(dst, (char*) p_provider - 0x10, 0x10, copyGuid);
+			WideCharToMultiByte(0, 0, *(LPCWSTR*) p_provider, -1, (char*) m_devices + offset + 0x10, 0x7f, NULL, NULL);
 			i++;
-			info++;
-			device++;
+			offset += sizeof(sNetDevice);
+			p_provider += sizeof(DPN_SERVICE_PROVIDER_INFO);
 		} while (i < m_numDevices);
 	}
 
@@ -592,10 +611,10 @@ int cNetwork::FUN_004b2370()
 // FUNCTION: LEGORACERS2 0x4b23e0
 int cNetwork::FUN_004b23e0()
 {
-	if (m_peer->Close(0) == 0) {
-		return m_peer->Initialize(NULL, FUN_004f2fd0, 0) == 0;
+	if (m_peer->Close(0) != 0) {
+		return 0;
 	}
-	return 0;
+	return m_peer->Initialize(NULL, FUN_004f2fd0, 0) == 0;
 }
 
 // Service routine, called every frame: handles the queued DirectPlay messages and sends the
@@ -787,10 +806,10 @@ int cNetwork::FUN_004b27d0()
 {
 	sNetPlayer* player = FUN_004b26f0();
 
-	if (player == 0) {
-		return 0;
+	if (player != 0) {
+		return player->m_playerId;
 	}
-	return player->m_playerId;
+	return (int) player;
 }
 
 // Local player's DirectPlay id.
@@ -862,14 +881,15 @@ void cNetwork::FUN_004b2870(int p_id, cControllerRecord* p_record)
 
 // Send queue statistics for the host connection.
 // FUNCTION: LEGORACERS2 0x4b28e0
-sNetStats cNetwork::FUN_004b28e0()
+sNetStats* cNetwork::FUN_004b28e0(sNetStats* p_out)
 {
-	sNetStats stats;
+	DWORD messages = 0;
+	DWORD bytes = 0;
 
-	stats.m_sendMessages = 0;
-	stats.m_sendBytes = 0;
-	m_peer->GetSendQueueInfo(m_localDpnid, &stats.m_sendMessages, &stats.m_sendBytes, 0);
-	stats.m_queued = m_queue.m_count;
-	stats.m_queuedBytes = m_queue.m_used - m_queue.m_skipped;
-	return stats;
+	m_peer->GetSendQueueInfo(m_localDpnid, &messages, &bytes, 0);
+	p_out->m_sendMessages = messages;
+	p_out->m_sendBytes = bytes;
+	p_out->m_queued = m_queue.m_count;
+	p_out->m_queuedBytes = m_queue.m_used - m_queue.m_skipped;
+	return p_out;
 }
