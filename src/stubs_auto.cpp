@@ -1301,6 +1301,13 @@ int cDisplay::FUN_004aeaf0(IDirect3DSurface8*)
 	return 0;
 }
 
+// autostub: ?FUN_004aeb10@cDisplay@@QAEHPAU_D3DSURFACE_DESC@@PAUIDirect3DSurface8@@@Z
+// STUB: LEGORACERS2 0x4aeb10
+int cDisplay::FUN_004aeb10(_D3DSURFACE_DESC*, IDirect3DSurface8*)
+{
+	return 0;
+}
+
 // autostub: ?FUN_004aebb0@cDisplay@@QAEXXZ
 // cDisplay::FUN_004aebb0: not referenced by our code, but names a call target in the original
 // STUB: LEGORACERS2 0x4aebb0
@@ -1545,12 +1552,6 @@ void cUnk0x38::FUN_004c75d0(sModelBounds*, float, float)
 // autostub: ?FUN_004c80d0@cLegoCarBody@@QAEXXZ
 // STUB: LEGORACERS2 0x4c80d0
 void cLegoCarBody::FUN_004c80d0()
-{
-}
-
-// autostub: ?FUN_004dbbe0@cDisplay@@QAEXXZ
-// STUB: LEGORACERS2 0x4dbbe0
-void cDisplay::FUN_004dbbe0()
 {
 }
 
@@ -1885,16 +1886,6 @@ void cDisplay::VTable0x0bc(int)
 {
 }
 
-// autostub: ?VTable0x0d8@cDisplay@@UAEXXZ
-void cDisplay::VTable0x0d8()
-{
-}
-
-// autostub: ?VTable0x0dc@cDisplay@@UAEXXZ
-void cDisplay::VTable0x0dc()
-{
-}
-
 // autostub: ?VTable0x0e8@cDisplay@@UAEXXZ
 void cDisplay::VTable0x0e8()
 {
@@ -1917,12 +1908,6 @@ void cDisplay::VTable0x160()
 
 // autostub: ?VTable0x164@cDisplay@@UAEHHHH@Z
 int cDisplay::VTable0x164(int, int, int)
-{
-	return 0;
-}
-
-// autostub: ?VTable0x18c@cDisplay@@UAEHXZ
-int cDisplay::VTable0x18c()
 {
 	return 0;
 }

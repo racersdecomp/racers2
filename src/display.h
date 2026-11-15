@@ -8,6 +8,7 @@
 #include "visualise.h"
 struct sMatrix33;
 struct sOverlaySpriteDesc;
+struct sTgaImage;
 struct sVec3;
 class cTerrain2;
 struct sTerrainMip;
@@ -228,6 +229,18 @@ struct sPrimitive2 {
 	int m_unk0x10;               // 0x10 stored as the type of the second stage of the binding
 	sPrimVertex2 m_vertices[4];  // 0x14
 };
+
+// Options of a bitmap read from its .BIF file by FUN_004da9f0.
+// SIZE 0x14
+struct sMipOptions {
+	int m_magic;     // 0x00 "AIF1"
+	int m_maxLevel;  // 0x04 MIP_MAPS (100: no limit)
+	int m_recommend; // 0x08 RECOMMEND_COMPRESSION
+	int m_allow;     // 0x0c ALLOW_COMPRESSION
+	int m_alpha;     // 0x10 ALPHA_CHANNEL
+};
+
+int FUN_004da9f0(const char* p_name, sMipOptions* p_options);
 
 // SIZE 0x44
 struct sMatrixSlot {
@@ -533,8 +546,8 @@ public:
 	virtual void VTable0x0cc(int);                                         // 0x0cc: 0x4df230
 	virtual void VTable0x0d0();                                         // 0x0d0: 0x4df250
 	virtual int VTable0x0d4(int p_mode, int p_id, unsigned int p_width, unsigned int p_height, unsigned int p_levels, int* p_out, unsigned int p_flag); // 0x0d4: 0x4d9f20
-	virtual void VTable0x0d8();                                         // 0x0d8: 0x4da5e0
-	virtual void VTable0x0dc();                                         // 0x0dc: 0x4db650
+	virtual int VTable0x0d8(const char* p_name, const char* p_ext, sTgaImage* p_image); // 0x0d8: 0x4da5e0 build and save the mip chain
+	virtual int VTable0x0dc(const char* p_name, sTgaImage* p_image);    // 0x0dc: 0x4db650 save a normal map
 	virtual int VTable0x0e0(int p_id, sTextureSource* p_source, int, int); // 0x0e0: 0x4d9cb0
 	virtual void VTable0x0e4(int p_index);                              // 0x0e4: 0x4da1e0
 	virtual void VTable0x0e8();                                         // 0x0e8: 0x4aeb30
@@ -614,6 +627,8 @@ public:
 	int FUN_004aeac0(int p_rect, IDirect3DSurface8* p_surface, D3DLOCKED_RECT* p_out);
 	int FUN_004aeaf0(IDirect3DSurface8* p_surface);
 	void FUN_004d8950(const sTextureSource* p_src, sTextureSource* p_dst);
+	int FUN_004dac90(int p_level, sTgaImage* p_image); // box-filter mip level p_level
+	int FUN_004aeb10(D3DSURFACE_DESC* p_desc, IDirect3DSurface8* p_surface);
 	void FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect);
 	void FUN_004bf7a0(int p_id, D3DLIGHT8** p_out);
 	void FUN_004bf7c0(int p_id, const sVec3* p_position, const sVec3* p_direction, float p_range);
@@ -661,7 +676,10 @@ public:
 	int m_unk0x4d0;                               // 0x04d0
 	char m_unk0x4d4[0x4d8 - 0x4d4];               // 0x04d4
 	int m_unk0x4d8;                               // 0x04d8
-	char m_unk0x4dc[0x53c - 0x4dc];               // 0x04dc
+	int m_unk0x4dc;                               // 0x04dc 1: sky box loaded
+	int m_unk0x4e0[6];                            // 0x04e0 texture ids of the sky box faces
+	int m_unk0x4f8;                               // 0x04f8 texture id of the sky texture, -1 none
+	char m_unk0x4fc[0x53c - 0x4fc];               // 0x04fc
 	sMatrix44 m_matrices[8];                      // 0x053c 4x4 matrices: 1 world (0x57c), 2 view (0x5bc), 3 projection (0x5fc), 6 and 7 products
 	float m_unk0x73c[16];                         // 0x073c identity matrix
 	float m_unk0x77c;                             // 0x077c

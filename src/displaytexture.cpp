@@ -3,6 +3,8 @@
 #include "model.h"
 #include "renderstate.h"
 
+#include "file.h"
+#include "image.h"
 #include "memmanager.h"
 
 #include <d3dx8tex.h>
@@ -14,6 +16,9 @@
 
 
 #pragma comment(lib, "d3dx8.lib")
+
+int FUN_004dabe0(const char* p_haystack, const char* p_needle, int* p_out);
+unsigned char __stdcall FUN_004db5c0(const unsigned char* p_palette, int p_colour);
 
 // GLOBAL: LEGORACERS2 0x54acdc
 const D3DCUBEMAP_FACES g_unk0x54acdc[6] = {
@@ -1012,6 +1017,164 @@ void cTexture::FUN_004da540(int p_unused)
 	FUN_004da020();
 }
 
+// FUNCTION: LEGORACERS2 0x4da5e0
+int cDisplay::VTable0x0d8(const char* p_name, const char* p_ext, sTgaImage* p_image)
+{
+	// Builds the mip chain of an image and saves it as <name><p_ext> (e.g. .MIP), then the top
+	// level alone as <name>.NOMIP. Options in the file name are parsed by FUN_004da9f0.
+	sTgaImage image;
+	char path[0x104];
+	sMipOptions options;
+	options.m_maxLevel = 0;
+	options.m_recommend = 0;
+	options.m_alpha = 0;
+	strcpy(path, p_name);
+	options.m_magic = 0x31464941; // "AIF1"
+	options.m_allow = 1;
+	int i;
+	for (i = strlen(path); i >= 0; i--) {
+		if (path[i] == '.') {
+			strcpy(&path[i], p_ext);
+			_strupr(path);
+			break;
+		}
+	}
+	options.m_allow = 1;
+	options.m_recommend = 1;
+	options.m_maxLevel = 100;
+	FUN_004da9f0(p_name, &options);
+	image = *p_image;
+	short size = image.m_width;
+	if (image.m_height <= size) {
+		size = image.m_height;
+	}
+	int levels = 0;
+	for (int s = size; s > 0; s >>= 1) {
+		levels++;
+	}
+	image.m_unk0x0d = levels;
+	int maxLevel = options.m_maxLevel;
+	if (strstr(p_name, "_PACKED") != 0) {
+		if (maxLevel == 100) {
+			maxLevel = 0;
+		}
+	}
+	else if (maxLevel == 100) {
+		goto flags;
+	}
+	if (image.m_unk0x0d > maxLevel + 1) {
+		image.m_unk0x0d = maxLevel + 1;
+	}
+flags:
+	image.m_flags.m_bit10 = options.m_allow & 1;
+	image.m_flags.m_bit9 = options.m_recommend & 1;
+	image.m_flags.m_bit11 = options.m_alpha & 1;
+	if (p_image->m_palette == 0) {
+		image.m_palette = 0;
+	}
+	else {
+		image.m_palette = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(0x400, "MipMap Palette");
+		memcpy(image.m_palette, p_image->m_palette, 0x400);
+	}
+	unsigned int bytes = 0;
+	for (i = 0; i < image.m_unk0x0d; i++) {
+		bytes += (image.m_height >> i) * (image.m_width >> i) * (image.m_unk0x0c >> 3);
+	}
+	image.m_data = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(bytes, "MipMap Bitmap");
+	bytes = 0;
+	for (i = 0; i < image.m_unk0x0d; i++) {
+		bytes += (image.m_height >> i) * (image.m_width >> i) * (image.m_unk0x0c >> 3);
+	}
+	memset(image.m_data, 0, bytes);
+	bytes = 0;
+	for (i = 0; i < p_image->m_unk0x0d; i++) {
+		bytes += (p_image->m_width >> i) * (p_image->m_height >> i) * (p_image->m_unk0x0c >> 3);
+	}
+	memcpy(image.m_data, p_image->m_data, bytes);
+	if (image.m_flags.m_bit11 && image.m_unk0x0c == 8) {
+		// Palette alpha = the brightest channel.
+		for (i = 0; i < 0x400; i += 4) {
+			unsigned char a = image.m_palette[i + 2];
+			if (a <= image.m_palette[i + 1]) {
+				a = image.m_palette[i + 1];
+			}
+			if (a <= image.m_palette[i]) {
+				a = image.m_palette[i];
+			}
+			image.m_palette[i + 3] = a;
+		}
+	}
+	for (i = 1; i < image.m_unk0x0d; i++) {
+		FUN_004dac90(i, &image);
+	}
+	image.FUN_004f5a10(path);
+	for (i = strlen(path) + 1; i - 1 >= 1; i--) {
+		if (path[i - 1] == '.') {
+			break;
+		}
+	}
+	strcpy(&path[i - 1], ".NOMIP");
+	image.m_unk0x0d = 1;
+	image.FUN_004f5a10(path);
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4da9f0
+int FUN_004da9f0(const char* p_name, sMipOptions* p_options)
+{
+	// Reads the bitmap options of an image from <name>.BIF, or from "ALL FILES.BIF" in its
+	// directory: MIP_MAPS, RECOMMEND_COMPRESSION, ALLOW_COMPRESSION, ALPHA_CHANNEL.
+	int result = 0;
+	char path[0x104];
+	strcpy(path, p_name);
+	int i = strlen(path) + 1;
+	do {
+		i--;
+		if (i < 0) {
+			break;
+		}
+	} while (path[i] != '.');
+	if (i <= 0) {
+		return result;
+	}
+	strcpy(&path[i], ".BIF");
+	if (!cFile::FUN_004a2300(path)) {
+		for (i = strlen(path) + 1; i - 1 >= 0; i--) {
+			if (path[i - 1] == '\\') {
+				break;
+			}
+		}
+		strcpy(&path[i], "ALL FILES.BIF");
+	}
+	if (cFile::FUN_004a2300(path) == 1) {
+		int ok;
+		cFile file(path, 0, &ok);
+		if (ok == 1) {
+			int size = file.FUN_004a22c0();
+			char* text = (char*) cMemManager::GetInstance()->FUN_004a40d0(size + 1, "Temporary bitmap info");
+			file.FUN_004a2290(text, size, 0);
+			text[size] = 0;
+			_strupr(text);
+			int value;
+			if (FUN_004dabe0(text, "MIP_MAPS", &value) == 1) {
+				p_options->m_maxLevel = value;
+			}
+			if (FUN_004dabe0(text, "RECOMMEND_COMPRESSION", &value) == 1) {
+				p_options->m_recommend = value;
+			}
+			if (FUN_004dabe0(text, "ALLOW_COMPRESSION", &value) == 1) {
+				p_options->m_allow = value;
+			}
+			if (FUN_004dabe0(text, "ALPHA_CHANNEL", &value) == 1) {
+				p_options->m_alpha = value;
+			}
+			cMemManager::GetInstance()->Free(text);
+			result = 1;
+		}
+	}
+	return result;
+}
+
 // Reads the decimal number that follows p_needle in p_haystack.
 // FUNCTION: LEGORACERS2 0x4dabe0
 int FUN_004dabe0(const char* p_haystack, const char* p_needle, int* p_out)
@@ -1041,6 +1204,177 @@ int FUN_004dabe0(const char* p_haystack, const char* p_needle, int* p_out)
 	return 0;
 }
 
+// FUNCTION: LEGORACERS2 0x4dac90
+int cDisplay::FUN_004dac90(int p_level, sTgaImage* p_image)
+{
+	// Builds mip level p_level of the image from level p_level - 1 with a 2x2 box filter
+	// (8-bit images: average of the palette colours, mapped back to the nearest palette entry).
+	int width = p_image->m_width >> p_level;
+	int height = p_image->m_height >> p_level;
+	int srcWidth = p_image->m_width >> (p_level - 1);
+	int i;
+	int y;
+	int x;
+	unsigned char* srcLevel;
+	unsigned char* dstLevel;
+	switch (p_image->m_unk0x0c) {
+	case 8:
+		for (y = 0; y < height; y++) {
+			int offset;
+			if (p_image->m_unk0x0d < 2) {
+				dstLevel = p_image->m_data;
+				srcLevel = dstLevel;
+			}
+			else {
+				offset = 0;
+				for (i = 0; i < p_level - 1; i++) {
+					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * (p_image->m_unk0x0c >> 3);
+				}
+				dstLevel = p_image->m_data;
+				srcLevel = dstLevel + offset;
+			}
+			unsigned char* src = srcLevel + y * 2 * srcWidth;
+			if (p_image->m_unk0x0d > 1) {
+				offset = 0;
+				for (i = 0; i < p_level; i++) {
+					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * (p_image->m_unk0x0c >> 3);
+				}
+				dstLevel = p_image->m_data + offset;
+			}
+			unsigned char* dst = dstLevel + y * width;
+			const unsigned int* palette = (const unsigned int*) p_image->m_palette;
+			for (x = width; x > 0; x--) {
+				unsigned int c0 = palette[src[0]];
+				unsigned int c1 = palette[src[1]];
+				unsigned int c2 = palette[src[srcWidth]];
+				unsigned int c3 = palette[src[srcWidth + 1]];
+				unsigned char colour[4];
+				colour[0] = (unsigned char) (((c3 & 0xff) + (c2 & 0xff) + (c1 & 0xff) + (c0 & 0xff)) >> 2);
+				colour[1] = (unsigned char) ((((c3 >> 8) & 0xff) + ((c2 >> 8) & 0xff) + ((c1 >> 8) & 0xff) + ((c0 >> 8) & 0xff)) >> 2);
+				colour[2] = (unsigned char) ((((c3 >> 16) & 0xff) + ((c2 >> 16) & 0xff) + ((c1 >> 16) & 0xff) + ((c0 >> 16) & 0xff)) >> 2);
+				colour[3] = (unsigned char) (((c3 >> 24) + (c2 >> 24) + (c1 >> 24) + (c0 >> 24)) >> 2);
+				*dst++ = FUN_004db5c0((const unsigned char*) palette, *(int*) colour);
+				src += 2;
+			}
+		}
+		return 1;
+	case 16:
+		for (y = 0; y < height; y++) {
+			int offset;
+			if (p_image->m_unk0x0d < 2) {
+				dstLevel = p_image->m_data;
+				srcLevel = dstLevel;
+			}
+			else {
+				offset = 0;
+				for (i = 0; i < p_level - 1; i++) {
+					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * (p_image->m_unk0x0c >> 3);
+				}
+				dstLevel = p_image->m_data;
+				srcLevel = dstLevel + offset;
+			}
+			unsigned short* src = (unsigned short*) (srcLevel + y * srcWidth * 4);
+			if (p_image->m_unk0x0d > 1) {
+				offset = 0;
+				for (i = 0; i < p_level; i++) {
+					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * (p_image->m_unk0x0c >> 3);
+				}
+				dstLevel = p_image->m_data + offset;
+			}
+			unsigned short* dst = (unsigned short*) (dstLevel + y * width * 2);
+			for (x = width; x > 0; x--) {
+				unsigned int c0 = src[0];
+				unsigned int c1 = src[1];
+				unsigned int c2 = src[srcWidth];
+				unsigned int c3 = src[srcWidth + 1];
+				unsigned int r = (((c0 >> 10) & 0x1f) + ((c1 >> 10) & 0x1f) + ((c2 >> 10) & 0x1f) + ((c3 >> 10) & 0x1f)) >> 2;
+				unsigned int a = ((c0 >> 15) + (c1 >> 15) + (c2 >> 15) + (c3 >> 15)) >> 2;
+				unsigned int g = (((c0 >> 5) & 0x1f) + ((c1 >> 5) & 0x1f) + ((c2 >> 5) & 0x1f) + ((c3 >> 5) & 0x1f)) >> 2;
+				unsigned int b = ((c0 & 0x1f) + (c1 & 0x1f) + (c2 & 0x1f) + (c3 & 0x1f)) >> 2;
+				*dst++ = (unsigned short) ((((r | a << 5) << 5 | g) << 5) | b);
+				src += 2;
+			}
+		}
+		return 1;
+	case 24:
+		for (y = 0; y < height; y++) {
+			int offset;
+			if (p_image->m_unk0x0d < 2) {
+				dstLevel = p_image->m_data;
+				srcLevel = dstLevel;
+			}
+			else {
+				offset = 0;
+				for (i = 0; i < p_level - 1; i++) {
+					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * (p_image->m_unk0x0c >> 3);
+				}
+				dstLevel = p_image->m_data;
+				srcLevel = dstLevel + offset;
+			}
+			unsigned char* src = srcLevel + y * srcWidth * 6;
+			if (p_image->m_unk0x0d > 1) {
+				offset = 0;
+				for (i = 0; i < p_level; i++) {
+					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * (p_image->m_unk0x0c >> 3);
+				}
+				dstLevel = p_image->m_data + offset;
+			}
+			unsigned char* dst = dstLevel + y * width * 3;
+			for (x = width; x > 0; x--) {
+				unsigned int c1 = *(unsigned int*) (src + 3);
+				unsigned int c0 = *(unsigned int*) src;
+				unsigned int c2 = *(unsigned int*) (src + srcWidth * 3);
+				unsigned int c3 = *(unsigned int*) (src + srcWidth * 3 + 3);
+				src += 6;
+				dst[0] = (unsigned char) (((c3 & 0xff) + (c2 & 0xff) + (c1 & 0xff) + (c0 & 0xff)) >> 2);
+				dst[1] = (unsigned char) ((((c3 >> 8) & 0xff) + ((c2 >> 8) & 0xff) + ((c1 >> 8) & 0xff) + ((c0 >> 8) & 0xff)) >> 2);
+				dst[2] = (unsigned char) ((((c3 >> 16) & 0xff) + ((c2 >> 16) & 0xff) + ((c1 >> 16) & 0xff) + ((c0 >> 16) & 0xff)) >> 2);
+				dst += 3;
+			}
+		}
+		return 1;
+	case 32:
+		for (y = 0; y < height; y++) {
+			int offset;
+			if (p_image->m_unk0x0d < 2) {
+				dstLevel = p_image->m_data;
+				srcLevel = dstLevel;
+			}
+			else {
+				offset = 0;
+				for (i = 0; i < p_level - 1; i++) {
+					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * (p_image->m_unk0x0c >> 3);
+				}
+				dstLevel = p_image->m_data;
+				srcLevel = dstLevel + offset;
+			}
+			unsigned int* src = (unsigned int*) (srcLevel + y * srcWidth * 8);
+			if (p_image->m_unk0x0d > 1) {
+				offset = 0;
+				for (i = 0; i < p_level; i++) {
+					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * (p_image->m_unk0x0c >> 3);
+				}
+				dstLevel = p_image->m_data + offset;
+			}
+			unsigned int* dst = (unsigned int*) (dstLevel + y * width * 4);
+			for (x = width; x > 0; x--) {
+				unsigned int c0 = src[0];
+				unsigned int c1 = src[1];
+				unsigned int c2 = src[srcWidth];
+				unsigned int c3 = src[srcWidth + 1];
+				src += 2;
+				unsigned int b0 = ((c3 & 0xff) + (c2 & 0xff) + (c1 & 0xff) + (c0 & 0xff)) >> 2;
+				unsigned int b1 = (((c0 >> 8) & 0xff) + ((c1 >> 8) & 0xff) + ((c2 >> 8) & 0xff) + ((c3 >> 8) & 0xff)) >> 2;
+				unsigned int b2 = (((c0 >> 16) & 0xff) + ((c1 >> 16) & 0xff) + ((c2 >> 16) & 0xff) + ((c3 >> 16) & 0xff)) >> 2;
+				unsigned int b3 = ((c0 >> 24) + (c1 >> 24) + (c2 >> 24) + (c3 >> 24)) >> 2;
+				*dst++ = b3 << 24 | b2 << 16 | b1 << 8 | b0;
+			}
+		}
+		return 1;
+	}
+	return 1;
+}
+
 // Nearest palette entry (squared RGB distance) among those with the same alpha bit; the palette
 // has 256 four-byte entries. The alpha byte of the colour and the best index are kept in the
 // parameter slots.
@@ -1064,6 +1398,61 @@ unsigned char __stdcall FUN_004db5c0(const unsigned char* p_palette, int p_colou
 		}
 	}
 	return (unsigned char) p_palette;
+}
+
+// FUNCTION: LEGORACERS2 0x4db650
+int cDisplay::VTable0x0dc(const char* p_name, sTgaImage* p_image)
+{
+	// Saves a 32-bit normal map (_NM) computed from the image's heights: the brightness of an
+	// 8-bit image, or the alpha channel of a 32-bit one.
+	sTgaImage image;
+	if (p_image->m_unk0x0c != 8 && p_image->m_unk0x0c != 32) {
+		return 0;
+	}
+	int height = p_image->m_height;
+	int width = p_image->m_width;
+	int size = height * width * 4;
+	image = *p_image;
+	*(unsigned short*) &image.m_flags &= 0xfe00;
+	image.m_unk0x0c = 32;
+	image.m_palette = 0;
+	image.m_data = (unsigned char*) cMemManager::GetInstance()->Alloc(size, "Temporary normal map");
+	const unsigned char* palette = p_image->m_palette;
+	unsigned char* out = image.m_data;
+	for (int y = 0; y < height; y++) {
+		for (int x = 0; x < width; x++) {
+			float h;
+			float right;
+			float down;
+			if (p_image->m_unk0x0c == 8) {
+				const unsigned char* p = p_image->m_data + y * width + x;
+				unsigned int c = p[0];
+				unsigned int r = p[1];
+				h = (float) (palette[c * 4 + 2] + palette[c * 4 + 1] + palette[c * 4]) * 0.0013071897f;
+				right = (float) (palette[r * 4 + 2] + palette[r * 4 + 1] + palette[r * 4]) * 0.0013071897f;
+				unsigned int d = p_image->m_data[((y + 1) % height) * width + x];
+				down = (float) (palette[d * 4 + 2] + palette[d * 4 + 1] + palette[d * 4]) * 0.0013071897f;
+			}
+			else if (p_image->m_unk0x0c == 32) {
+				h = (float) p_image->m_data[(y * width + x) * 4 + 3] * 0.003921569f;
+				right = (float) p_image->m_data[((x + 1) % width + y * width) * 4 + 3] * 0.003921569f;
+				down = (float) p_image->m_data[(((y + 1) % height) * width + x) * 4 + 3] * 0.003921569f;
+			}
+			float dx = (h - right) * 10.0f;
+			float dy = (h - down) * 10.0f;
+			float n = 1.0f / (float) sqrt(dx * dx + dy * dy + 1.0f);
+			float ny = n * dy;
+			out[2] = FUN_inline_FloatToInt(-(n * dx) * 127.0f + 128.0f);
+			out[1] = FUN_inline_FloatToInt(ny * 127.0f + 128.0f);
+			n = n * 127.0f;
+			n = n + 128.0f;
+			out[3] = 0xff;
+			out[0] = FUN_inline_FloatToInt(n);
+			out += 4;
+		}
+	}
+	image.FUN_004f5a10(p_name);
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4db900
@@ -1192,6 +1581,121 @@ int cDisplay::VTable0x008(int p_mode)
 	return 1;
 }
 
+// FUNCTION: LEGORACERS2 0x4dbbe0
+void cDisplay::FUN_004dbbe0()
+{
+	// With a sky box: refreshes every texture whose VTable0x18 says it mirrors the sky (cube
+	// textures from the six face textures m_unk0x4e0, others from m_unk0x4f8): same format as the
+	// source, then each mip level copied surface to surface.
+	if (m_unk0x4dc != 1) {
+		return;
+	}
+	cTexture* texture = m_textures;
+	for (int n = 800; n != 0; n--, texture++) {
+		if ((texture->m_flags & 1) == 0 || texture->VTable0x18() == 0) {
+			continue;
+		}
+		int index;
+		if ((texture->m_d3dFlags & 8) == 8) {
+			index = m_unk0x4e0[0];
+		}
+		else {
+			index = m_unk0x4f8;
+			if (index == -1) {
+				continue;
+			}
+		}
+		cTexture* source = &m_textures[index];
+		if (((source->m_d3dFlags ^ texture->m_d3dFlags) & 0x3fffc0) != 0) {
+			int hadVideo = texture->m_d3dTextures[1] != 0;
+			for (int i = 0; i < 2; i++) {
+				texture->FUN_004dbfb0(i);
+			}
+			texture->m_d3dFlags = ((source->m_d3dFlags >> 6) & 0xffff) << 6 | (texture->m_d3dFlags & 0xffc0003f);
+			FUN_004d9050(texture, 1);
+			if (hadVideo) {
+				FUN_004d9160(texture);
+			}
+		}
+		int start = 0;
+		short width = source->m_width;
+		if (width != texture->m_width) {
+			do {
+				width >>= 1;
+				start++;
+			} while (width != texture->m_width);
+		}
+		IDirect3DSurface8* src;
+		IDirect3DSurface8* dst;
+		D3DLOCKED_RECT srcRect;
+		D3DLOCKED_RECT dstRect;
+		D3DSURFACE_DESC srcDesc;
+		D3DSURFACE_DESC dstDesc;
+		int level;
+		if ((texture->m_d3dFlags & 8) == 8) {
+			for (int face = 0; face < 6; face++) {
+				source = &m_textures[m_unk0x4e0[face]];
+				for (level = 0; level < (texture->m_unk0x90 >> 9); level++) {
+					((IDirect3DTexture8*) source->m_d3dTextures[0])->GetSurfaceLevel(start + level, &src);
+					D3DCUBEMAP_FACES d3dFace;
+					switch (face) {
+					case 1:
+						d3dFace = D3DCUBEMAP_FACE_NEGATIVE_X;
+						break;
+					case 2:
+						d3dFace = D3DCUBEMAP_FACE_POSITIVE_Y;
+						break;
+					case 3:
+						d3dFace = D3DCUBEMAP_FACE_NEGATIVE_Y;
+						break;
+					case 4:
+						d3dFace = D3DCUBEMAP_FACE_POSITIVE_Z;
+						break;
+					case 5:
+						d3dFace = D3DCUBEMAP_FACE_NEGATIVE_Z;
+						break;
+					default:
+						d3dFace = D3DCUBEMAP_FACE_POSITIVE_X;
+						break;
+					}
+					((IDirect3DCubeTexture8*) texture->m_d3dTextures[0])->GetCubeMapSurface(d3dFace, level, &dst);
+					FUN_004aeac0(0, src, &srcRect);
+					FUN_004aeac0(0, dst, &dstRect);
+					FUN_004aeb10(&srcDesc, src);
+					FUN_004aeb10(&dstDesc, dst);
+					if (srcDesc.Size == dstDesc.Size) {
+						memcpy(dstRect.pBits, srcRect.pBits, srcDesc.Size);
+					}
+					FUN_004aeaf0(dst);
+					FUN_004aeaf0(src);
+					dst->Release();
+					src->Release();
+				}
+			}
+		}
+		else {
+			for (level = 0; level < (texture->m_unk0x90 >> 9); level++) {
+				((IDirect3DTexture8*) source->m_d3dTextures[0])->GetSurfaceLevel(start + level, &src);
+				((IDirect3DTexture8*) texture->m_d3dTextures[0])->GetSurfaceLevel(level, &dst);
+				FUN_004aeac0(0, src, &srcRect);
+				FUN_004aeac0(0, dst, &dstRect);
+				FUN_004aeb10(&srcDesc, src);
+				FUN_004aeb10(&dstDesc, dst);
+				if (srcDesc.Size == dstDesc.Size) {
+					memcpy(dstRect.pBits, srcRect.pBits, srcDesc.Size);
+				}
+				FUN_004aeaf0(dst);
+				FUN_004aeaf0(src);
+				dst->Release();
+				src->Release();
+			}
+		}
+		if (texture->m_d3dTextures[1] != 0) {
+			texture->FUN_004da020();
+		}
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4dbfb0
 void cTexture::FUN_004dbfb0(int p_index)
 {
@@ -1286,6 +1790,101 @@ int cDisplay::FUN_004dc000()
 int cDisplay::FUN_004dc210(D3DFORMAT p_format)
 {
 	return m_d3d->CheckDeviceFormat(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, m_mode.Format, 0, D3DRTYPE_TEXTURE, p_format) == 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4dc250
+int cDisplay::VTable0x18c()
+{
+	// Out of video memory: steps down one quality setting per call (state in m_unk0x7ec) and
+	// returns 1 when the device has to be reset with the new settings. 0..2 no multisampling,
+	// 3 a single back buffer, 4 compressed / 16-bit texture formats, 6 a smaller display mode,
+	// 7 halve all textures.
+	switch (m_unk0x7ec) {
+	case 0:
+		m_unk0x7ec = 1;
+	case 1:
+		m_unk0x7ec = 2;
+	case 2:
+		if (m_presentParams.MultiSampleType != D3DMULTISAMPLE_NONE) {
+			m_presentParams.MultiSampleType = D3DMULTISAMPLE_NONE;
+			return 1;
+		}
+		m_unk0x7ec = 3;
+	case 3:
+		if (m_presentParams.BackBufferCount > 1) {
+			m_presentParams.BackBufferCount = 1;
+			return 1;
+		}
+		m_unk0x7ec = 4;
+	case 4: {
+		m_unk0x7ec = 5;
+		for (int i = 0; i < 8; i++) {
+			int index = FUN_004da240(i, 1, 0);
+			m_unk0x824[i + 8] = &m_entries[index];
+			index = FUN_004da240(i, 0, m_entries[index].m_unk0x04);
+			m_unk0x824[i] = &m_entries[index];
+		}
+		return 0;
+	}
+	case 5:
+		m_unk0x7ec = 6;
+	case 6:
+		if (g_unk0x65307c->m_fullscreen == 1) {
+			int bpp = m_bpp;
+			int refresh = m_mode.RefreshRate;
+			int width = m_mode.Width - 1;
+			int height = m_mode.Height - 1;
+			if (width > 640 && height > 480) {
+				while (refresh != -1) {
+					while (1) {
+						if (FindMode(&width, &height, &bpp, &refresh) == 1) {
+							m_presentParams.BackBufferWidth = m_mode.Width;
+							m_presentParams.BackBufferHeight = m_mode.Height;
+							m_presentParams.BackBufferFormat = m_mode.Format;
+							FUN_004aebb0();
+							sDisplayOptions* options = g_unk0x65307c;
+							int h = m_mode.Height;
+							int b = m_bpp;
+							int fullscreen = options->m_fullscreen;
+							options->m_width = m_mode.Width;
+							options->m_height = h;
+							options->m_bpp = b;
+							options->m_fullscreen = fullscreen;
+							options->m_aspect = (float) h / (float) options->m_width;
+							sRect rect;
+							rect.m_left = 0;
+							rect.m_top = 0;
+							rect.m_right = m_mode.Width;
+							rect.m_bottom = m_mode.Height;
+							VTable0x0b4(m_unk0x24520, rect);
+							return 1;
+						}
+						if (refresh == 0) {
+							goto halve;
+						}
+						if (refresh < 1) {
+							break;
+						}
+						refresh = 0;
+					}
+				}
+			}
+		}
+	halve: {
+		m_unk0x7ec = 7;
+		cTexture* texture = m_textures;
+		for (int n = 800; n != 0; n--, texture++) {
+			if (texture->m_flags & 1) {
+				texture->FUN_004d9610();
+			}
+		}
+		return 0;
+	}
+	case 7:
+		m_unk0x7ec = 8;
+	default:
+		return 0;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4dc4c0
