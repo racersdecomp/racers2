@@ -210,8 +210,31 @@ public:
 	int FUN_004292a0(cHudLight** p_slot);
 	void FUN_00429320(cHudLight** p_slot, int p_handle);
 
-	char m_unk0x00[0x74];
-	int m_unk0x74; // 0x74
+	// Used by the attract mode / pause screen (0x4069c0 - 0x40b8c0); the object is the Game
+	// Manager's m_unk0x78 (gamemanager.h), so these classes still have to be merged.
+	void FUN_00427910();
+	void FUN_00427970();
+	void FUN_0042a770(int p_a);
+	void FUN_00427d90(int p_a);
+	void FUN_00427eb0(int p_a, float p_dt);
+	void FUN_00428270(float p_dt);
+
+	char m_unk0x00[0x58];
+	int m_state;                      // 0x58
+	char m_unk0x5c[0x74 - 0x5c];
+	int m_unk0x74;                    // 0x74
+	struct sUnk0x554470Timer* m_unk0x78; // 0x78
+	char m_unk0x7c[0x17c - 0x7c];
+	struct sUnk0x554470Inner* m_unk0x17c; // 0x17c
+};
+
+struct sUnk0x554470Inner {
+	char m_unk0x00[0x178];
+	unsigned int m_unk0x178; // 0x178
+};
+
+struct sUnk0x554470Timer {
+	int FUN_0042b300();
 };
 
 extern cHudResources* g_unk0x554470;

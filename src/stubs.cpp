@@ -476,17 +476,6 @@ sVec2::sVec2()
 {
 }
 
-// STUB: LEGORACERS2 0x40b340
-void cUnk0x478bc0::FUN_0040b340()
-{
-}
-
-// STUB: LEGORACERS2 0x40b840
-cUnk0x40b840::cUnk0x40b840()
-{
-	m_unk0x00 = 0;
-}
-
 // STUB: LEGORACERS2 0x411c80
 int cUnk0x554484::FUN_00411c80(int p_a)
 {

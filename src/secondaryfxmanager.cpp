@@ -1,6 +1,13 @@
 #include "secondaryfxmanager.h"
 
 #include "maths.h"
+#include "gamemanager.h"
+
+// The original calls the folded copy at 0x40b340 (sTrackFlags::FUN_0040b340, gamemanager.cpp).
+inline void cUnk0x478bc0::FUN_0040b340()
+{
+	((sTrackFlags*) this)->FUN_0040b340();
+}
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x478f10/0x478f20) and the scalar deleting
 // destructor (0x478f60).

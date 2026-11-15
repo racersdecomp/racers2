@@ -10,7 +10,7 @@ public:
 	cUnk0x478bc0() : m_unk0x00(0), m_unk0x04(0), m_unk0x14(1.0f) {}
 	~cUnk0x478bc0() {}
 
-	void FUN_0040b340();            // m_unk0x00 = 0 (a shared folded function)
+	inline void FUN_0040b340();     // m_unk0x00 = 0: sTrackFlags::FUN_0040b340 (folded; secondaryfxmanager.cpp)
 	void FUN_00478be0();            // shut down
 	void FUN_00478d20(float p_time); // update
 

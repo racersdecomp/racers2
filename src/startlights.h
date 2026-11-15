@@ -122,7 +122,9 @@ public:
 
 // The global at 0x554474 (only the field at 0x60 is used here).
 struct sUnk0x554474 {
-	char m_unk0x00[0x60]; // 0x00
+	char m_unk0x00[0x58]; // 0x00
+	int m_state;          // 0x58 (pausescreen.cpp, attractmode.cpp)
+	char m_unk0x5c[0x04]; // 0x5c
 	int m_unk0x60;        // 0x60
 };
 extern sUnk0x554474* g_unk0x554474;

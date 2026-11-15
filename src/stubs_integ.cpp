@@ -8,6 +8,9 @@
 #include "hud.h"
 #include "awarddisplay.h"
 #include "reverb.h"
+#include "gamemanager.h"
+#include "attractmode.h"
+#include "pausescreen.h"
 
 // GLOBAL: LEGORACERS2 0x53fa10
 extern const float g_unk0x53fa10 = 0.5f;
@@ -21,6 +24,21 @@ extern const float g_unk0x53fa10 = 0.5f;
 // GLOBAL: LEGORACERS2 0x554470
 cHudResources* g_unk0x554470;
 
+
+// STUB: LEGORACERS2 0x403380
+void FUN_00403380(const sFileName& p_src, sFileName* p_dst) {}
+
+// STUB: LEGORACERS2 0x40a000
+void cGameManager::FUN_0040a000(sControllerConfig* p_config, int p_a, int p_b) {}
+
+// STUB: LEGORACERS2 0x40a290
+void cGameManager::FUN_0040a290(int p_a, int p_b) {}
+
+// STUB: LEGORACERS2 0x40a540
+int cGameManager::FUN_0040a540(int p_a, int* p_out)
+{
+	return 0;
+}
 
 // STUB: LEGORACERS2 0x410d70
 int sUnk0x554484Pair::FUN_00410d70(int p_a, int p_b)
@@ -86,6 +104,24 @@ void cHudWidget::FUN_00419a30()
 {
 }
 
+// STUB: LEGORACERS2 0x41de70
+void cUnk0x5544a8::FUN_0041de70(int p_a) {}
+
+// STUB: LEGORACERS2 0x427910
+void cHudResources::FUN_00427910() {}
+
+// STUB: LEGORACERS2 0x427970
+void cHudResources::FUN_00427970() {}
+
+// STUB: LEGORACERS2 0x427d90
+void cHudResources::FUN_00427d90(int p_a) {}
+
+// STUB: LEGORACERS2 0x427eb0
+void cHudResources::FUN_00427eb0(int p_a, float p_dt) {}
+
+// STUB: LEGORACERS2 0x428270
+void cHudResources::FUN_00428270(float p_dt) {}
+
 // STUB: LEGORACERS2 0x4290b0
 int cHudResources::FUN_004290b0(cHudCamera** p_slot)
 {
@@ -128,6 +164,30 @@ int cHudResources::FUN_004292a0(cHudLight** p_slot)
 // STUB: LEGORACERS2 0x429320
 void cHudResources::FUN_00429320(cHudLight** p_slot, int p_handle)
 {
+}
+
+// STUB: LEGORACERS2 0x42a770
+void cHudResources::FUN_0042a770(int p_a) {}
+
+// STUB: LEGORACERS2 0x42b200
+int sUnlockSet::FUN_0042b200(int p_a)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x42b300
+int sUnk0x554470Timer::FUN_0042b300()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x433750
+void cUnk0x679b74Names::FUN_00433750(const sWideName* p_name, int p_index) {}
+
+// STUB: LEGORACERS2 0x44a520
+sPlayerInfo* sGamePlayer::FUN_0044a520(int p_a)
+{
+	return 0;
 }
 
 // STUB: LEGORACERS2 0x44f570
@@ -331,3 +391,32 @@ int g_unk0x554450;
 
 // GLOBAL: LEGORACERS2 0x5544bc
 cReverbManager* g_unk0x5544bc;
+
+// Globals of the attract mode / Game Manager / pause screen units (w/g2). The two tables are
+// placeholders without the original data.
+// GLOBAL: LEGORACERS2 0x53e390
+sIdleDemo g_unk0x53e390[5];
+
+// GLOBAL: LEGORACERS2 0x53ed7c
+const char* g_unk0x53ed7c[8];
+
+// GLOBAL: LEGORACERS2 0x53ee68
+const int g_unk0x53ee68[25] = {0};
+
+// GLOBAL: LEGORACERS2 0x554478
+cUnk0x554478* g_unk0x554478;
+
+// GLOBAL: LEGORACERS2 0x5544a0
+cUnk0x5544a0* g_unk0x5544a0;
+
+// GLOBAL: LEGORACERS2 0x5544a8
+cUnk0x5544a8* g_unk0x5544a8;
+
+// GLOBAL: LEGORACERS2 0x5544c4
+sHudFontHolder* g_unk0x5544c4;
+
+// GLOBAL: LEGORACERS2 0x570e08
+char g_unk0x570e08[4];
+
+// GLOBAL: LEGORACERS2 0x572f94
+int g_unk0x572f94;

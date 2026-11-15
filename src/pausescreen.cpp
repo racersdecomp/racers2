@@ -1,0 +1,176 @@
+#include "pausescreen.h"
+
+#include "stubs.h"
+
+// The unit starts with maths.h's g_twoPi initialiser (0x40b3e0 jmp -> 0x40b3f0, not annotated),
+// followed by compiler-generated initialisers of derived constants (0x40b400 - 0x40b4c0, not
+// reproduced).
+
+// FUNCTION: LEGORACERS2 0x40b4e0
+int cPauseDetector::VTable0x18(float p_dt)
+{
+	if (g_unk0x53e3c0->m_unk0x00 == 2) {
+		return 0;
+	}
+
+	int i = 0;
+	if (g_unk0x679fe0 != 0) {
+		return 0;
+	}
+
+	if (g_unk0x679f88.FUN_004bb910() != 0) {
+		return 0;
+	}
+
+	int pause = 0;
+	int result = 0;
+	switch (g_unk0x554450) {
+	case 3:
+		if (g_unk0x55447c->m_state != 1 || g_unk0x554470->m_state == 2) {
+			goto done;
+		}
+		break;
+	case 4:
+		if (g_unk0x554474->m_unk0x60 != 0 || g_unk0x554474->m_state < 1 || g_unk0x554474->m_state > 2 ||
+			g_unk0x53e3c0->m_unk0x08 == 8) {
+			goto done;
+		}
+		break;
+	case 5:
+		if (g_unk0x554478->m_state != 3) {
+			goto done;
+		}
+		break;
+	case 6:
+		if (g_unk0x5544b4->m_unk0xf8 != 2) {
+			goto done;
+		}
+		break;
+	default:
+		goto done;
+	}
+	pause = 1;
+done:
+	if (g_unk0x572f94 != 0) {
+		pause = 0;
+	}
+
+	if (*g_unk0x5544a0->m_unk0x58 != 0) {
+		pause = 0;
+	}
+
+	if (g_unk0x554470->m_state == 9 && pause) {
+		int found = 0;
+		sGamePlayer* player = 0;
+		pause = 0;
+		if (g_unk0x53e3c0->m_numPlayers > 0) {
+			do {
+				sGamePlayer* candidate = g_unk0x53e3c0->m_players[i];
+				if (candidate != 0 && candidate->m_unk0x6c == 1) {
+					if ((candidate->FUN_0044a520(0)->m_flags & 0x200) != 0) {
+						found = 1;
+						player = candidate;
+						break;
+					}
+				}
+				i++;
+			} while (i < g_unk0x53e3c0->m_numPlayers);
+		}
+
+		sGamePlayer* local = (sGamePlayer*) g_unk0x554470;
+		if (g_unk0x554470->m_unk0x78->FUN_0042b300() != 0) {
+			player = local;
+		}
+		else if (!found) {
+			return 0;
+		}
+
+		g_unk0x679f88.FUN_004bb760((int) player);
+		result = 1;
+	}
+	return result;
+}
+
+// FUNCTION: LEGORACERS2 0x40b670
+void cPauseScreen::VTable0x00()
+{
+	FUN_004bb980();
+}
+
+// FUNCTION: LEGORACERS2 0x40b680
+void cPauseScreen::VTable0x04()
+{
+	if (m_sprite != 0) {
+		m_sprite->FUN_004b2e00();
+		m_sprite = 0;
+	}
+	FUN_004bb990();
+}
+
+// FUNCTION: LEGORACERS2 0x40b6a0
+void cPauseScreen::VTable0x10(float p_dt)
+{
+	FUN_004bb9b0(p_dt);
+	if (((cUnk0x5544b0View*) g_unk0x5544b0)->m_unk0x5c != 3) {
+		((cUnk0x5544b0View*) g_unk0x5544b0)->VTable0x18(p_dt);
+		return;
+	}
+
+	switch (g_unk0x554470->m_state) {
+	case 3:
+	case 4:
+		g_unk0x554470->FUN_00428270(p_dt);
+		break;
+	default:
+		g_unk0x554470->FUN_00427eb0(0, p_dt);
+		break;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x40b6f0
+void cPauseScreen::VTable0x08(int p_a)
+{
+	FUN_004bb9a0(p_a);
+	m_unk0x14 = 0;
+	m_unk0x10 = 0;
+	m_unk0x0c = 0;
+	m_unk0x08 = 0;
+	g_unk0x554470->FUN_00427d90((g_unk0x554450 == 3) + 0x23);
+	if (m_sprite == 0) {
+		sHudSpriteDesc desc;
+		desc.m_pos = sHudVec2(0.0f, 0.0f);
+		desc.m_size = sHudVec2(1.0f, 1.0f);
+		desc.m_texture.m_unk0x00 = -1;
+		desc.m_uv0 = sHudVec2(0.0f, 1.0f);
+		desc.m_uv1 = sHudVec2(1.0f, 0.0f);
+		desc.m_color = *(unsigned int*) &sHudColor(0xff, 0xff, 0xff, 0x80);
+		desc.m_mode = 0;
+		desc.m_viewport = 0;
+		desc.m_unk0x44 = 5;
+		m_sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
+		m_sprite->FUN_004b3070(0);
+	}
+	g_unk0x5544bc->FUN_0043dba0();
+	g_unk0x54a330->m_unk0x68 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x40b840
+cUnk0x40b840::cUnk0x40b840()
+{
+	m_unk0x00 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x40b850
+void cPauseScreen::VTable0x0c()
+{
+	g_unk0x5544bc->FUN_0043dbc0();
+	if (m_sprite != 0) {
+		m_sprite->FUN_004b2e00();
+		m_sprite = 0;
+	}
+	g_unk0x679f88.FUN_004bb8f0(0.3f);
+	unsigned int bit = (g_unk0x554470->m_unk0x17c->m_unk0x178 >> 0xb) & 1;
+	FUN_inline_HudRenderer()->VTable0x17c(bit);
+	g_unk0x54a330->m_unk0x68 = bit;
+	((cPtrList*) this)->Init(); // 0x5075d0 (m_unk0x04 = 0), folded with cPtrList::Init
+}
