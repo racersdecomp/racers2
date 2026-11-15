@@ -1271,7 +1271,7 @@ void cCarAIObject::FUN_00457430()
 		sVec3* target = &m_unk0x278;
 		*target = node->m_pos;
 		*target -= *m_unk0x58->m_body.VTable0x14();
-		if (target->FUN_inline_LengthSq() < 0.001f) {
+		if (target->FUN_inline_LengthSqXyz() < 0.001f) {
 			*target = sVec3C(0.0f, 0.0f, 1.0f);
 		}
 		float dist = target->FUN_004a4c80();

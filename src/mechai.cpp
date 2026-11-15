@@ -449,7 +449,7 @@ void cAIAgent::FUN_0045a4e0()
 		m_dir.m_x = m_dir.m_x - carPos.m_x;
 		m_dir.m_y = m_dir.m_y - below;
 		m_dir.m_z = m_dir.m_z - carPos.m_z;
-		if (m_dir.m_z * m_dir.m_z + m_dir.m_y * m_dir.m_y + m_dir.m_x * m_dir.m_x < 0.001f) {
+		if (((m_dir.m_x * m_dir.m_x) + (m_dir.m_y * m_dir.m_y)) + (m_dir.m_z * m_dir.m_z) < 0.001f) {
 			m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 		}
 

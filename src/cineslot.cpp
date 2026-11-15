@@ -631,9 +631,9 @@ void sCineSlot::FUN_0045d920()
 	up.m_y = 1.0f;
 	up.m_z = 0;
 	len = len * 1.25f;
-	a.m_x = m->m_m[0][2] * len + m->m_m[0][1] * 3.0f + a.m_x;
-	a.m_y = fy * len + m->m_m[1][1] * 3.0f + a.m_y;
-	a.m_z = fz * len + m->m_m[2][1] * 3.0f + a.m_z;
+	a.m_x = m->m_m[0][2] * len + (m->m_m[0][1] * 3.0f + a.m_x);
+	a.m_y = fy * len + (m->m_m[1][1] * 3.0f + a.m_y);
+	a.m_z = fz * len + (m->m_m[2][1] * 3.0f + a.m_z);
 	sVec3 b;
 	b.m_x = m->m_m[0][2] * 10.0f + a.m_x;
 	b.m_y = fy * 10.0f + a.m_y;
