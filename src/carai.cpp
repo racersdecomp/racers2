@@ -1105,7 +1105,11 @@ void cCarAIObject::FUN_00456a00(float p_time)
 		}
 		if (absLat >= 10.0f || lat <= 0.9f || F(float, 0x2cc) <= 20.0f) {
 			if (1.0f < lat) {
-				m_unk0x5c.SetBit0(0);
+				// the original jumps into the branch below after clearing bit 0, so bit 1 is set,
+				// the steer is scaled and the timer advances as well
+				m_unk0x5c.m_flags = m_unk0x5c.m_flags & 0xfe;
+				m_unk0x5c.m_flags = m_unk0x5c.m_flags | 2;
+				steer = (m_unk0x244 + 1.0f) * steer;
 				F(float, 0x2c0) = p_time + F(float, 0x2c0);
 			}
 			else {
