@@ -230,7 +230,7 @@ struct sAIShieldName {
 	void FUN_004c04e0(const char* p_name) { ((sUnk0x4c06d0*) this)->FUN_004c04e0((char*) p_name); } // 0x4c04e0 (model.h)
 };
 struct sAIShieldDesc {
-	int m_unk[27]; // 0x6c bytes; the name is the 0x18 bytes at +0x14
+	int m_unk[27]; // 0x6c bytes; the name is copied to +0x4c (sMaterialInfo)
 };
 
 // The renderer at 0x549dfc as the shield code uses it.
