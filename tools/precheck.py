@@ -524,7 +524,7 @@ def load_equiv_known():
 	return out
 
 
-def check_equiv(base_sha, cur_json, bdir):
+def check_equiv(base_sha, cur_json, bdir, limit=None):
 	cache = os.path.join(SHARED, 'notes', 'reccmp_cache', base_sha + '.json')
 	cur = load_funcs(cur_json)
 	base = load_funcs(cache) if os.path.exists(cache) else {}
@@ -533,6 +533,10 @@ def check_equiv(base_sha, cur_json, bdir):
 	scope = sorted(a for a in scope if a in cur and cur[a][1] < 1.0)    # 100% needs no test
 	if not scope:
 		report('equiv', 'PASS', 'no changed function below 100%')
+		return
+	if limit is not None and len(scope) > limit:
+		report('equiv', 'INFO', 'default full precheck runs equiv on at most %d changed functions (about 10 s each); this branch has %d: '
+		       'run `tools/precheck.sh --equiv` to force it' % (limit, len(scope)))
 		return
 	out = os.path.join(bdir, 'precheck_equiv.json')
 	if os.path.exists(out):
@@ -649,7 +653,7 @@ def main():
 				print('[INFO] order  ordercheck failed: %s' % ex)
 			if args.equiv or not (args.quick or args.no_equiv):
 				with stage('equiv'):
-					check_equiv(base_sha, cur_json, bdir)
+					check_equiv(base_sha, cur_json, bdir, None if args.equiv else 30)
 		except StopIteration:
 			pass
 		except RuntimeError as e:
