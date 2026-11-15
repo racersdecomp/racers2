@@ -13,6 +13,7 @@
 class cUnk0x54;
 class cUnk0x4d7eb0;
 struct sContact;
+struct sSphere;
 
 // Oriented box (0x505300 - ...): centre, axes, half extents.
 // SIZE 0x3c
@@ -108,6 +109,8 @@ public:
 	sVec3* FUN_004f9340(sVec3* p_out); // maximum corner
 	void FUN_004f9490(int p_a, int p_b, int p_c, int p_d);
 	int FUN_004f96a0(cUnk0x4f9100* p_other);                          // contacts with another model
+	int FUN_004f97f0(sSphere* p_sphere);                              // contacts with a sphere (in this model's frame)
+	int FUN_004f9d50(cUnk0x505300* p_box);                            // contacts with a box
 	int FUN_004fa210(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out); // ray test
 	int FUN_004fa930(int p_base);                                    // unpack (hullnode.cpp)
 	int FUN_004fab80(int p_dst, int* p_size, int p_arg);             // pack (hullpack.cpp)

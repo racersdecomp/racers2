@@ -975,67 +975,6 @@ void cAnimTrack::FUN_004f6dc0()
 {
 }
 
-// STUB: LEGORACERS2 0x4f90e0
-int FUN_004f90e0(int p_n)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4f9100
-cUnk0x4f9100::cUnk0x4f9100()
-{
-}
-
-// STUB: LEGORACERS2 0x4f9110
-cUnk0x4f9100::cUnk0x4f9100(int p_source)
-{
-}
-
-// STUB: LEGORACERS2 0x4f9150
-void cUnk0x4f9100::FUN_004f9150()
-{
-}
-
-// STUB: LEGORACERS2 0x4f91f0
-sVec3* cUnk0x4f9100::FUN_004f91f0(sVec3* p_out)
-{
-	return p_out;
-}
-
-// STUB: LEGORACERS2 0x4f9340
-sVec3* cUnk0x4f9100::FUN_004f9340(sVec3* p_out)
-{
-	return p_out;
-}
-
-// STUB: LEGORACERS2 0x4f9490
-void cUnk0x4f9100::FUN_004f9490(int p_a, int p_b, int p_c, int p_d)
-{
-}
-
-// STUB: LEGORACERS2 0x4f9640
-cUnk0x4f9100::~cUnk0x4f9100()
-{
-}
-
-// STUB: LEGORACERS2 0x4f96a0
-int cUnk0x4f9100::FUN_004f96a0(cUnk0x4f9100* p_other)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4fa210
-int cUnk0x4f9100::FUN_004fa210(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4fa2b0
-int cUnk0x4f9100::FUN_004fa2b0(cUnk0x505300* p_box, sContact* p_out)
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x4fb680
 sCollisionEntry::~sCollisionEntry()
 {
