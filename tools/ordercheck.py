@@ -27,6 +27,7 @@ import os
 import re
 import sys
 
+MIN_SCORE = 60.0     # below this the aligned diff is mostly structural and the check is unreliable
 MEM = re.compile(r'\[([^\]]*)\]')
 ANNOT = re.compile(r'\(([\w./\\-]+\.(?:cpp|h|c)):(\d+)\)')
 REG = re.compile(r'\b(e?[abcd]x|e?[sd]i|e?[sb]p|[abcd][lh])\b')
@@ -300,7 +301,7 @@ def main():
     ap.add_argument('--base-json')
     ap.add_argument('--addr', action='append')
     ap.add_argument('--trace', action='store_true', help='print the call / memory-access order of both sides for each WARN function')
-    ap.add_argument('--min-score', type=float, default=60.0, help='ignore functions below this percentage (alignment unreliable)')
+    ap.add_argument('--min-score', type=float, default=MIN_SCORE, help='ignore functions below this percentage (alignment unreliable)')
     ap.add_argument('--all', action='store_true', help='every function below 100%%')
     a = ap.parse_args()
     if not os.path.exists(a.json):
