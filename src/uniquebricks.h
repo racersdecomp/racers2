@@ -40,6 +40,21 @@ struct sUniqueBrick {
 
 class cModel;
 
+// What the brick list's constructor copies in (w/g38).
+struct sUniqueBricksInit {
+	sFileName m_name0x60;
+	sFileName m_name0xe0;
+	sFileName m_name0x160;
+	void** m_unk0x1e0;
+	int m_unk0x1e4;
+	void** m_unk0x1e8;
+	int m_unk0x1ec;
+	int m_unk0x1f0;
+	int m_useCollision;
+	float m_unk0x279fc;
+	float m_unk0x27a00;
+};
+
 // The list of LEGO bricks the car builder can use ("game data\objects\bricks\UniqueBricks.txt",
 // "invalid name ID in uniqueblocknames"). Its constructor is inlined at 0x408ec2 and 0x42a11d.
 // The name is a guess.
@@ -47,6 +62,22 @@ class cModel;
 // VTABLE: LEGORACERS2 0x52f68c
 class cUniqueBricks : public cObject {
 public:
+	// The inline constructor (w/g38, at 0x42a11d): every brick is default-constructed (its name and
+	// its four 0x28-byte records, the vector constructor iterator over 0x200 bricks).
+	cUniqueBricks(sObjectDesc* p_desc, const sUniqueBricksInit* p_init)
+		: cObject(9, p_desc, 0), m_unk0x58(0.4f), m_unk0x5c(0.16f), m_fileName(p_init->m_name0x60),
+		  m_unk0xe0(p_init->m_name0xe0), m_unk0x160(p_init->m_name0x160)
+	{
+		m_unk0x1e0 = p_init->m_unk0x1e0;
+		m_unk0x1e4 = p_init->m_unk0x1e4;
+		m_unk0x1e8 = p_init->m_unk0x1e8;
+		m_unk0x1ec = p_init->m_unk0x1ec;
+		m_unk0x1f0 = p_init->m_unk0x1f0;
+		m_useCollision = p_init->m_useCollision;
+		m_unk0x279fc = p_init->m_unk0x279fc;
+		m_unk0x27a00 = p_init->m_unk0x27a00;
+	}
+
 	void FUN_004a2f10();                  // 0x404300: load the list
 	void FUN_004a2fe0();                  // 0x404420
 	int VTable0x18(float p_time);           // 0x4047a0
@@ -73,16 +104,16 @@ public:
 	sFileName m_fileName;                // 0x60 the brick list (UniqueBricks*.txt)
 	sFileName m_unk0xe0;                 // 0xe0
 	sFileName m_unk0x160;                // 0x160
-	int m_unk0x1e0;                      // 0x1e0
+	void** m_unk0x1e0;                   // 0x1e0
 	int m_unk0x1e4;                      // 0x1e4
-	int m_unk0x1e8;                      // 0x1e8
+	void** m_unk0x1e8;                   // 0x1e8
 	int m_unk0x1ec;                      // 0x1ec
 	int m_unk0x1f0;                      // 0x1f0
 	int m_useCollision;                  // 0x1f4 load the car builder collision data
 	int m_count;                         // 0x1f8
 	sUniqueBrick m_bricks[0x200];        // 0x1fc
-	int m_unk0x279fc;                    // 0x279fc
-	int m_unk0x27a00;                    // 0x27a00
+	float m_unk0x279fc;                  // 0x279fc (0.34)
+	float m_unk0x27a00;                  // 0x27a00 (0.7)
 	cCarBuilderCollision* m_collision;   // 0x27a04
 	int m_unk0x27a08;                    // 0x27a08
 	int m_unk0x27a0c;                    // 0x27a0c

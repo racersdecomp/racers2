@@ -21,12 +21,12 @@ class cHudIconSelect : public cHudWidget {
 public:
 	cHudIconSelect();                                            // 0x42c410
 
-	virtual void FUN_00419a30();                                 // 0x42c910 slot 0
-	virtual void FUN_00419720(int p_a) { m_unk0x18 = p_a; }      // 0x416b80 slot 1 (inline)
-	virtual void FUN_004038d0();                                 // 0x42c4b0 slot 2
-	virtual void FUN_00419760();                                 // 0x42c7a0 slot 3
-	virtual int FUN_004038f0(int* p_out, int p_a);               // 0x42c6d0 slot 4
-	virtual void FUN_00419a00(float* p_a, float* p_b);           // 0x42c880 slot 5
+	virtual void VTable0x00();                                 // 0x42c910 slot 0
+	virtual void VTable0x04(sFont* p_font) { m_font = p_font; }      // 0x416b80 slot 1 (inline)
+	virtual void VTable0x08();                                 // 0x42c4b0 slot 2
+	virtual void VTable0x0c();                                 // 0x42c7a0 slot 3
+	virtual int VTable0x10(int* p_out, sInputDeviceRecord* p_a);               // 0x42c6d0 slot 4
+	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);           // 0x42c880 slot 5
 
 	void FUN_0042c510(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
 	void FUN_0042c670(sHudIconEntry* p_entry);

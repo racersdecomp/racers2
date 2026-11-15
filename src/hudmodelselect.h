@@ -11,12 +11,12 @@ class cHudModelSelect : public cHudWidget {
 public:
 	cHudModelSelect();                                           // 0x42b690
 
-	virtual void FUN_00419a30();                                 // 0x42bb90 slot 0
-	virtual void FUN_00419720(int p_a);                          // 0x42b710 slot 1
-	virtual void FUN_004038d0();                                 // 0x42b770 slot 2
-	virtual void FUN_00419760();                                 // 0x42baa0 slot 3
-	virtual int FUN_004038f0(int* p_out, int p_a);               // 0x42b990 slot 4
-	virtual void FUN_00419a00(float* p_a, float* p_b);           // 0x42bb00 slot 5
+	virtual void VTable0x00();                                 // 0x42bb90 slot 0
+	virtual void VTable0x04(sFont* p_font);                          // 0x42b710 slot 1
+	virtual void VTable0x08();                                 // 0x42b770 slot 2
+	virtual void VTable0x0c();                                 // 0x42baa0 slot 3
+	virtual int VTable0x10(int* p_out, sInputDeviceRecord* p_a);               // 0x42b990 slot 4
+	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);           // 0x42bb00 slot 5
 
 	void FUN_0042b7c0(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
 	void FUN_0042b900(sHudModel* p_model);

@@ -1,6 +1,6 @@
 #include "hudgraphics.h"
 
-#include "gamesettings.h"
+#include "gamemanager.h"
 #include "maths.h"
 #include "minifigfactory.h"
 #include "terrain.h"

@@ -1,6 +1,8 @@
 #ifndef GAMEVIEW_H
 #define GAMEVIEW_H
 
+#include "gmglobals.h"
+
 #include "objectlist.h"
 #include "overlay.h"
 #include "profile.h"
@@ -126,8 +128,10 @@ struct sHudSpriteDesc {
 
 // The font holder at 0x5544c4.
 struct sHudFontHolder {
-	char m_unk0x00[4];
+	sHudFont* m_unk0x00; // 0x00 (the screen printer's font)
 	sHudFont* m_font; // 0x04
+	sHudFont* m_unk0x08; // 0x08
+	sHudFont* m_unk0x0c; // 0x0c (hud.cpp)
 };
 
 // sInt4 and sGamePlayerSlot (the player slots of the game data): terrain.h.
@@ -143,7 +147,7 @@ extern sIdleDemo g_unk0x53e390[];
 // The game objects at 0x554470 and 0x5544a8 (only the members used here).
 // The object at 0x554470 (state, timer, options): cHudResources (hudwidget.h).
 
-#include "unk5544a8.h" // cUnk0x5544a8
+// The Menu Manager at 0x5544a8 is frontend.h cFrontEnd (gmglobals.h).
 
 // The mode-4 object at 0x554474: sUnk0x554474 (startlights.h).
 
@@ -269,6 +273,7 @@ struct sPlayerInfo {
 
 struct sGamePlayer {
 	inline sPlayerInfo* FUN_0044a520(int p_a); // = cAIObject::FUN_0044a520 (inline in pausescreen.cpp, textbox.cpp)
+	inline void FUN_0044abd0(int p_a);         // = cAIObject::FUN_0044abd0 (inline in frontend.cpp)
 
 	char m_unk0x00[0x6c];
 	int m_unk0x6c; // 0x6c
@@ -277,6 +282,9 @@ struct sGamePlayer {
 // The mode objects at 0x554478, 0x55447c, 0x5544a0, 0x5544b0, 0x5544b4 and 0x5544bc (only the
 // members used here).
 struct cUnk0x554478 {
+	int FUN_00406980(cObject* p_car);
+	class cHudCar* FUN_004067e0(cObject* p_car); // the car ahead of p_car (mode 3; hud.cpp)
+
 	char m_unk0x00[0x58];
 	int m_state; // 0x58
 };
@@ -300,12 +308,6 @@ public:
 
 // The object at 0x5544bc is cReverbManager (reverb.h).
 
-extern int g_unk0x554450;
-extern cUnk0x554478* g_unk0x554478;
-class cSecondaryFXManager;
-extern cSecondaryFXManager* g_unk0x5544a0;
 extern int g_unk0x572f94;
-extern cUnk0x5544a8* g_unk0x5544a8;
-extern sHudFontHolder* g_unk0x5544c4;
 
 #endif // GAMEVIEW_H

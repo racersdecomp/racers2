@@ -13,6 +13,11 @@ inline sNetName::sNetName()
 
 #include "aisupervisor.h"
 
+// ci-ui merge: views of other units forward inline to the real classes.
+#include "textpair.h"
+inline void cNetSound::FUN_00423a00() { ((cTextPair*) this)->FUN_00423a00(); }
+inline void cNetSound::FUN_00423a30(int p_id, sVec2* p_pos, float p_volume) { ((cTextPair*) this)->FUN_00423a30(p_id, p_pos, p_volume); }
+
 inline void cNetRacer::FUN_00449640(int p_a) { ((cAIObject*) this)->FUN_00449640(p_a); }
 
 // Unit 0x493450 - 0x494ea0. The 0x493450 jmp thunk and 0x493460 initialiser come from maths.h; the

@@ -1,6 +1,7 @@
 #ifndef BONUSSUPPORT_H
 #define BONUSSUPPORT_H
 
+#include "gmglobals.h"
 #include "objectlist.h"
 #include "animmaster.h"
 #include "secondaryfxmanager.h"
@@ -79,7 +80,6 @@ struct sBonusListener {
 // Heads-up display behind g_unk0x5544a0 (+0x58).
 // The object at 0x5544a0 is the cSecondaryFXManager; its m_unk0x58 is the screen fade.
 typedef cSecondaryFXManager cUnk0x5544a0;
-extern cUnk0x5544a0* g_unk0x5544a0;
 
 // Per-player slot of the structure at 0x53e3c0, 0x344 bytes.
 

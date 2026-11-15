@@ -2,6 +2,7 @@
 #define CINEMATICMANAGER_H
 
 #include "cinematiccamera.h"
+#include "camera.h"
 
 // Interface the manager uses to ask the game about the cinematic slots (unit 0x45c230, see
 // cinecontroller.cpp). The name is unknown; slots 1 and 2 are empty (shared 0x479030).
@@ -19,11 +20,21 @@ public:
 	int m_unk0x04; // 0x04
 };
 
-// Object a slot controls; only the float at +0x1a4 is used.
+// Object a slot controls: the race camera (camera.h cCamera; the methods forward to it).
 class cCineSlotObject : public cObject {
 public:
+	void FUN_004ba9f0() { ((cCamera*) this)->FUN_004ba9f0(); }
+	void FUN_004bb120(const sVec3* p_from, const sVec3* p_to, const sVec3* p_up) // look at
+	{
+		((cCamera*) this)->FUN_004bb120(p_from, p_to, p_up);
+	}
+
+	cObject* FUN_inline_Sub() { return reinterpret_cast<cObject*>(m_unk0x58); }
+
 	char m_unk0x58[0x1a4 - 0x58];
 	float m_unk0x1a4; // 0x1a4
+	char m_unk0x1a8[0x348 - 0x1a8];
+	int m_unk0x348;   // 0x348
 };
 
 // Passing the value through a float parameter makes the copy use the FPU.
@@ -32,45 +43,100 @@ inline void FUN_inline_SetUnk0x1a4(cCineSlotObject* p_object, float p_value)
 	p_object->m_unk0x1a4 = p_value;
 }
 
-// A candidate cinematic (0x5c bytes). Its constructor is in a later unit; g_unk0x56fa28 is the
-// default value.
+// A candidate cinematic (0x5c bytes); g_unk0x56fa28 is the default value (w/g15 cineslot.cpp).
+class cCineTarget; // cineslot.h
 struct sCineEntry {
 	sCineEntry(); // 0x45c660
 
-	int m_unk0x00;                // 0x00 mode
-	int m_unk0x04;                // 0x04 priority
-	int m_unk0x08;                // 0x08
-	char m_unk0x0c[0x14 - 0x0c];  // 0x0c
-	int m_unk0x14;                // 0x14
-	char m_unk0x18[0x34 - 0x18];  // 0x18
-	int m_unk0x34;                // 0x34
-	char m_unk0x38[0x48 - 0x38];  // 0x38
-	cUnk0x45dc40* m_unk0x48;      // 0x48
-	char m_unk0x4c[0x50 - 0x4c];  // 0x4c
-	cCinematicCamera* m_unk0x50;  // 0x50
-	float m_unk0x54;              // 0x54
-	float m_unk0x58;              // 0x58
+	int m_unk0x00;               // 0x00 mode
+	int m_unk0x04;               // 0x04 priority
+	int m_unk0x08;               // 0x08 field of view mode
+	float m_unk0x0c;             // 0x0c
+	int m_unk0x10;               // 0x10
+	cCineTarget* m_unk0x14;      // 0x14 look at target
+	int m_unk0x18;               // 0x18 state
+	sVec3 m_unk0x1c;             // 0x1c
+	sVec3 m_unk0x28;             // 0x28
+	cCineTarget* m_unk0x34;      // 0x34 followed object
+	float m_unk0x38;             // 0x38
+	sVec3 m_unk0x3c;             // 0x3c offset
+	cUnk0x45dc40* m_unk0x48;     // 0x48 spline path
+	cUnk0x45dc40* m_unk0x4c;     // 0x4c second spline path
+	cCinematicCamera* m_unk0x50; // 0x50
+	float m_unk0x54;             // 0x54 duration
+	float m_unk0x58;             // 0x58 end time
 };
 
 extern sCineEntry g_unk0x56fa28;
 
-// One of the four cinematic slots, 0x100 bytes. Its methods are in a later unit.
+// One of the four cinematic slots, 0x100 bytes (methods: w/g15 cineslot.cpp).
 struct sCineSlot {
 	sCineSlot();  // 0x45c6b0
 	~sCineSlot(); // 0x479030
+
+	void FUN_0045c920();
+	void FUN_0045c990();
+	void FUN_0045c9e0();
 	void FUN_0045ca30();
-	int FUN_0045cab0(int p_arg);
+	int FUN_0045cab0(float p_dt);
+	// The manager passes its argument through unchanged (the same dword).
+	int FUN_0045cab0(int p_arg) { return FUN_0045cab0(*(float*) &p_arg); }
+	int FUN_0045cad0(float p_dt);
+	void FUN_0045cb70(float p_dist);
+	float FUN_0045cbe0(float p_unused);
+	float FUN_0045cbf0(float p_unused);
+	float FUN_0045cc00(float p_dist);
+	float FUN_0045cc50(float p_dist);
+	float FUN_0045cca0(float p_dist);
+	float FUN_0045cd10(float p_dist);
+	float FUN_0045cd60(float p_dist);
+	float FUN_0045cd90(float p_dist);
+	float FUN_0045cdb0(float p_unused);
+	int FUN_0045cdc0(float p_dt);
+	int FUN_0045ce20(float p_dt);
+	int FUN_0045ced0(float p_dt);
+	int FUN_0045cf70(float p_dt);
+	int FUN_0045d0a0(float p_dt);
+	int FUN_0045d160(float p_dt);
+	int FUN_0045d270(float p_dt);
+	int FUN_0045d280(float p_dt);
+	int FUN_0045d3b0(float p_dt);
+	float FUN_0045d460(cCineTarget* p_target);
+	void FUN_0045d480(float p_dt);
+	void FUN_0045d5c0();
+	void FUN_0045d690(sVec3* p_out, float p_dt);
+	void FUN_0045d920();
+	int FUN_0045da90(const sVec3* p_pos);
+	void FUN_00479030(); // shared empty function (not annotated)
 
 	int m_unk0x00;                // 0x00 mode
 	cCineSlotObject* m_unk0x04;   // 0x04
 	int m_unk0x08;                // 0x08
 	float m_unk0x0c;              // 0x0c
-	char m_unk0x10[0x1c - 0x10];  // 0x10
+	float m_unk0x10;              // 0x10 current field of view
+	float m_unk0x14;              // 0x14
+	float m_unk0x18;              // 0x18
 	sCineEntry m_entry;           // 0x1c
-	char m_unk0x78[0x8c - 0x78];  // 0x78
+	float m_unk0x78;              // 0x78 time
+	float m_unk0x7c;              // 0x7c
+	float m_unk0x80;              // 0x80
+	float m_unk0x84;              // 0x84
+	float m_unk0x88;              // 0x88
 	float m_unk0x8c;              // 0x8c
 	int m_unk0x90;                // 0x90
-	char m_unk0x94[0x100 - 0x94]; // 0x94
+	sVec3 m_unk0x94;              // 0x94
+	sVec3 m_unk0xa0;              // 0xa0
+	sVec3 m_unk0xac;              // 0xac
+	float m_unk0xb8;              // 0xb8
+	int m_unk0xbc;                // 0xbc
+	sVec3 m_unk0xc0;              // 0xc0
+	sVec3 m_unk0xcc;              // 0xcc
+	float m_unk0xd8;              // 0xd8
+	sVec3 m_unk0xdc;              // 0xdc
+	sVec3 m_unk0xe8;              // 0xe8
+	float m_unk0xf4;              // 0xf4
+	float m_unk0xf8;              // 0xf8
+	float m_unk0xfc;              // 0xfc
 };
 
 // State of the manager (0xc20 bytes).
@@ -121,6 +187,6 @@ public:
 
 extern const float g_unk0x5322e8;
 extern cCineController* g_unk0x56fb34;
-extern int g_unk0x5544dc[];
+#include "gmglobals.h" // g_unk0x5544dc
 
 #endif // CINEMATICMANAGER_H

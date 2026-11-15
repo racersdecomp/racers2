@@ -1,4 +1,5 @@
 #include "aisupervisor.h"
+#include "bergai.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -15,6 +16,15 @@
 #include "window.h"
 #include "stubs.h"
 #include "unk447190.h"
+
+// ci-ui merge: views of other units forward inline to the real classes.
+#include "gameprogress.h"
+#include "gamemanager.h"
+inline int cAIHudSub::FUN_00410e70(int p_a) { return ((sMedals*) this)->FUN_00410e70(p_a); }
+inline void cAIHud::FUN_00411260(void* p_data) { ((cSaveGame*) this)->FUN_00411260((cSaveTracked*) p_data); }
+inline void cAIHud::FUN_004113e0(void* p_data) { ((cSaveGame*) this)->FUN_004113e0((cSaveTracked*) p_data); }
+inline void cAIRegistry::FUN_00409fc0(cObject* p_object) { ((cGameManager*) this)->FUN_00409fc0((cGmPlayerObj*) p_object); }
+inline void cAIRegistry::FUN_00409fe0(cObject* p_object) { ((cGameManager*) this)->FUN_00409fe0((cGmPlayerObj*) p_object); }
 
 // The concrete class made for kinds 1, 3, 5, 6 (constructor 0x4472c0).
 typedef cUnk0x53180c cAIObject0x4472c0;
@@ -700,7 +710,7 @@ cAIObject* FUN_004487b0(int p_player)
 		object = new cAIObject0x445ef0((sObjectDesc*) desc);
 		break;
 	case 4:
-		object = new cAIObject0x43e0e0((sObjectDesc*) desc);
+		object = new cBergAIObject((sObjectDesc*) desc);
 		break;
 	}
 	if (object == 0) {

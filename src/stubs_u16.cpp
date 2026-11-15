@@ -1,11 +1,10 @@
 // Placeholders for code and data of other units that textbox.cpp uses. Data tables carry the
 // original contents (read from the executable).
+#include "gmglobals.h"
 #include "textbox.h"
 
-// The object at 0x554488 (the HUD resources). Unannotated: 0x554488 is inside the cGameManager.
-cTextBoxResources* g_unk0x554488;
-
 // The speaker table (0x543728) and the voice sets (0x5436e0).
+// GLOBAL: LEGORACERS2 0x543728
 sTextBoxSpeaker g_textBoxSpeakers[63] = {
 	{333, 81, 2, "sparky", -2},
 	{487, -1, 2, "mr cunningham", -2},
@@ -72,6 +71,7 @@ sTextBoxSpeaker g_textBoxSpeakers[63] = {
 	{-1, -1, 2, "", -1},
 };
 
+// GLOBAL: LEGORACERS2 0x5436e0
 sTextBoxVoiceSet g_textBoxVoices[6] = {
 	{7, "JibberBerg", "Berg\\berg"},
 	{10, "JibberGenFemale", "Generic Females\\Genf3"},

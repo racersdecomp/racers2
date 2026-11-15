@@ -7,6 +7,10 @@
 #include "memmanager.h"
 #include "objflags.h"
 
+// ci-ui merge: views of other units forward inline to the real classes.
+#include "carbuilderscreen.h"
+inline int cCarBuilderChassis::FUN_0046a200(sFileName* p_name) { return ((cCarBuilderScreen*) this)->FUN_0046a200((const char*) p_name); }
+
 // 0x401000 / 0x401010: dynamic initialiser of this unit's copy of g_twoPi (maths.h).
 
 // Unit constants (loaded, not folded, so they need to be real objects).

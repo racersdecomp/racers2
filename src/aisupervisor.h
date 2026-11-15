@@ -1,6 +1,7 @@
 #ifndef AISUPERVISOR_H
 #define AISUPERVISOR_H
 
+#include "gmglobals.h"
 #include "aicommon.h"
 #include "aiinput.h"
 #include "objectlist.h"
@@ -151,8 +152,6 @@ struct sAIMessage {
 // 0x554484 is startlights.h's cUnk0x554484 and 0x5544b4 bonusgame.h's cBonusGame, viewed here.
 class cUnk0x554484;
 class cBonusGame;
-extern cUnk0x554484* g_unk0x554484;
-extern cBonusGame* g_unk0x5544b4;
 inline cAIHud* FUN_inline_AIHud() { return (cAIHud*) g_unk0x554484; }
 inline cAIOverlay* FUN_inline_AIOverlay() { return (cAIOverlay*) g_unk0x5544b4; }
 // 0x56ec44 / 0x56ec48 / 0x56ec4c: the strongest sound being played, its volume and the object
@@ -168,7 +167,7 @@ public:
 	void FUN_00409fe0(cObject* p_object); // 0x409fe0: remove from the list
 	void FUN_0045e9b0(cUnk0x48* p_model, int p_fade) // 0x45e9b0 (factoryrefs.h): set the fade (a float as raw bits)
 	{
-		((cUnk0x5543f8*) this)->FUN_0045e9b0(p_model, *(float*) &p_fade);
+		((cGameManager*) this)->FUN_0045e9b0(p_model, *(float*) &p_fade);
 	}
 };
 
@@ -243,7 +242,6 @@ public:
 		((cUniqueBricks*) this)->FUN_00405cf0(p_a, p_b, (sVec3*) p_c, p_d);
 	}
 };
-extern cAIGlobal* g_unk0x554498; // (defined unannotated in stubs_game.cpp: a cGameManager member)
 
 // Material description of the shield (0x58 bytes; 0x4c04e0 sets the name).
 struct sAIShieldName {
@@ -339,7 +337,8 @@ public:
 	void FUN_0044afb0(float p_unused);
 	int FUN_0044b060();
 
-	char m_unk0x58[0x64 - 0x58];       // 0x58
+	char m_unk0x58[0x60 - 0x58];       // 0x58
+	int m_unk0x60;                     // 0x60 (bergai.cpp)
 	int m_unk0x64;                     // 0x64
 	int m_unk0x68;                     // 0x68 mode
 	char m_unk0x6c[0x78 - 0x6c];       // 0x6c
@@ -424,25 +423,9 @@ public:
 	char m_pad[0x228 - 0x1f4];
 };
 
-// SIZE 0x228 (0x43e0e0)
-class cAIObject0x43e0e0 : public cAIObject {
-public:
-	cAIObject0x43e0e0(sObjectDesc* p_desc);
-	virtual void VTable0x5c(sVec3*, int) {}
-	virtual void VTable0x60(sQuat*, int) {}
-	virtual void VTable0x64() {}
-	virtual void VTable0x68(float) {}
-	virtual void VTable0x6c(float) {}
-	virtual void VTable0x70() {}
-	virtual void VTable0x74(int) {}
-	virtual void VTable0x78() {}
-	virtual void VTable0x7c(int) {}
-	virtual void VTable0x80(int, float, int*) {}
-	char m_pad[0x228 - 0x1f4];
-};
+// 0x43e0e0 is bergai.h's cBergAIObject (the Berg).
 
 // The preallocated descriptions and the objects of the players.
-extern sObjectDesc* g_unk0x554508[]; // (defined unannotated in stubs_game.cpp: a cGameManager member)
 // 0x5544dc is cinematicmanager.h's int array.
 inline cObject** FUN_inline_AIPlayers() { return (cObject**) g_unk0x5544dc; }
 

@@ -221,7 +221,7 @@ public:
 	virtual int VTable0x48(int p_index) = 0;
 	virtual void VTable0x4c(int, int, int) = 0;
 	virtual void VTable0x50(int) = 0;
-	virtual void VTable0x54(int) = 0;
+	virtual void VTable0x54(const char* p_path) = 0;
 	virtual void VTable0x58(const char* p_path, int p_unused) = 0;
 	virtual void VTable0x5c(int p_track) = 0;
 	virtual void VTable0x60() = 0;
@@ -273,7 +273,7 @@ public:
 	int VTable0x48(int p_index);                                          // vtable+0x48
 	void VTable0x4c(int, int, int) {}                                     // vtable+0x4c
 	void VTable0x50(int) {}                                               // vtable+0x50 0x4ef550 (empty)
-	void VTable0x54(int) {}                                               // vtable+0x54 0x403930 (empty)
+	void VTable0x54(const char*) {}                                         // vtable+0x54 0x403930 (empty)
 	void VTable0x58(const char* p_path, int p_unused);                    // vtable+0x58 music directory
 	void VTable0x5c(int p_track);                                         // vtable+0x5c play CD track
 	void VTable0x60();                                                    // vtable+0x60 stop CD

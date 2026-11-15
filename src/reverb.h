@@ -1,6 +1,8 @@
 #ifndef REVERB_H
 #define REVERB_H
 
+#include "gmglobals.h"
+
 #include "gamestatics.h"
 #include "hud.h"
 #include "objectlist.h"
@@ -115,7 +117,6 @@ public:
 	int m_unk0xb8;                // 0xb8
 };
 
-extern cReverbManager* g_unk0x5544bc;
 
 // Sets the default reverb when the world starts and clears it when it ends (0x58 bytes).
 // SIZE 0x58

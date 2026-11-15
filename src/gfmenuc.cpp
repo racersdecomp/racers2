@@ -2,8 +2,9 @@
 #include "gfmenuc.h"
 
 #include "engineconsts.h"
-#include "textbox.h"
-#include "unk5544a8.h"
+#include "frontend.h"
+#include "gmglobals.h"
+#include "mousecursor.h"
 
 #include <math.h>
 
@@ -97,21 +98,15 @@ float g_unk0x55e650 = g_pi * c_unk0x52fa70;
 // GLOBAL: LEGORACERS2 0x55e620
 sVec2 g_unk0x55e620(0.015f, 0.04f);
 
-// The frontend object at 0x5544a8 (not decompiled): its selection and a table of entries.
-inline int FUN_inline_FrontEndInt(int p_offset)
-{
-	return *(int*) ((char*) g_unk0x5544a8 + p_offset);
-}
-
 // Sets the five dwords of a sprite's texture and uv rectangle from a template.
-inline void FUN_inline_SetTemplate(sOverlaySprite* p_sprite, const sTextBoxSpriteTemplate* p_template)
+inline void FUN_inline_SetTemplate(sOverlaySprite* p_sprite, const sSpriteTexEntry* p_template)
 {
-	*(sTextBoxSpriteTemplate*) &p_sprite->m_desc.m_texture = *p_template;
+	*(sSpriteTexEntry*) &p_sprite->m_desc.m_texture = *p_template;
 }
 
-inline sTextBoxSpriteTemplate* FUN_inline_Template(int p_index)
+inline sSpriteTexEntry* FUN_inline_Template(int p_index)
 {
-	return (sTextBoxSpriteTemplate*) ((char*) g_unk0x554488 + 4) + p_index;
+	return g_unk0x554488->FUN_inline_Entry(p_index);
 }
 
 // FUNCTION: LEGORACERS2 0x4122d0
@@ -151,7 +146,7 @@ void cGfMenuC::FUN_00412360()
 {
 	FUN_004126e0(1, 1, 1);
 	if (m_loaded) {
-		((cGmObj0x90*) g_unk0x554488)->FUN_00437350();
+		g_unk0x554488->FUN_inline_Gfx()->FUN_00437350();
 		m_loaded = 0;
 	}
 }
@@ -161,7 +156,7 @@ void cGfMenuC::FUN_00412390()
 {
 	if (!m_loaded) {
 		m_loaded = 1;
-		((cGmObj0x90*) g_unk0x554488)->FUN_00436f50();
+		g_unk0x554488->FUN_inline_Gfx()->FUN_00436f50();
 	}
 }
 
@@ -171,7 +166,7 @@ void cGfMenuC::FUN_004123b0()
 	FUN_004126e0(1, 1, 1);
 	if (m_loaded) {
 		m_loaded = 0;
-		((cGmObj0x90*) g_unk0x554488)->FUN_00437350();
+		g_unk0x554488->FUN_inline_Gfx()->FUN_00437350();
 	}
 }
 
@@ -180,7 +175,6 @@ void cGfMenuC::FUN_004123b0()
 // FUNCTION: LEGORACERS2 0x4123e0
 void cGfMenuC::FUN_004123e0(int p_fade)
 {
-	cTextBoxResources* resources = g_unk0x554488;
 	sOverlaySpriteDesc desc;
 	desc.m_color = 0xffffffff;
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
@@ -227,7 +221,7 @@ void cGfMenuC::FUN_004123e0(int p_fade)
 			m_icons[6]->FUN_004b3070(2);
 			m_icons[6]->FUN_004b2e40(&g_unk0x55e610);
 			m_icons[6]->FUN_004b2f30(&g_unk0x55e618);
-			FUN_inline_SetTemplate(m_icons[6], (sTextBoxSpriteTemplate*) ((char*) resources + 0x1378));
+			FUN_inline_SetTemplate(m_icons[6], FUN_inline_Template(249));
 		}
 		if (m_shadows[6] == 0) {
 			m_shadows[6] = g_overlayManager.FUN_004b33b0(&desc);
@@ -240,7 +234,7 @@ void cGfMenuC::FUN_004123e0(int p_fade)
 			m_shadows[6]->FUN_004b2f30(&size);
 			unsigned int shadow = 0x80000000;
 			m_shadows[6]->FUN_004b3040(&shadow);
-			FUN_inline_SetTemplate(m_shadows[6], (sTextBoxSpriteTemplate*) ((char*) resources + 0x1378));
+			FUN_inline_SetTemplate(m_shadows[6], FUN_inline_Template(249));
 		}
 	}
 }
@@ -288,14 +282,15 @@ void cGfMenuC::FUN_004126e0(int p_centre, int p_main, int p_fade)
 void cGfMenuC::FUN_00412770(float p_time)
 {
 	if (m_enabled && m_loaded) {
-		int selection = FUN_inline_FrontEndInt(0x1a0);
-		int entry = FUN_inline_FrontEndInt(0x198);
+		cFrontEnd* frontEnd = g_unk0x5544a8;
+		int selection = frontEnd->m_target;
+		int entry = frontEnd->m_depth;
 		int idx;
 		if (entry == 0) {
 			idx = -1;
 		}
 		else {
-			idx = FUN_inline_FrontEndInt((entry * 5 + 0x14) * 4);
+			idx = frontEnd->Selected(entry);
 		}
 
 		if (selection != m_selection) {
@@ -506,13 +501,13 @@ void cGfMenuC::FUN_00412dd0(int p_old)
 				pos.m_y = pos.m_y + half.m_y;
 				pos.m_x = pos.m_x + half.m_x;
 				m_fadeIcons[i]->FUN_004b2e40(&pos);
-				FUN_inline_SetTemplate(m_fadeIcons[i], (sTextBoxSpriteTemplate*) &icon->m_desc.m_texture);
+				FUN_inline_SetTemplate(m_fadeIcons[i], (sSpriteTexEntry*) &icon->m_desc.m_texture);
 				m_fadeShadows[i]->FUN_004b2f30(&size);
 				sVec2 offset(g_unk0x55e620.m_x * size.m_x, g_unk0x55e620.m_y * size.m_y);
 				pos.m_y = pos.m_y + offset.m_y;
 				pos.m_x = pos.m_x + offset.m_x;
 				m_fadeShadows[i]->FUN_004b2e40(&pos);
-				FUN_inline_SetTemplate(m_fadeShadows[i], (sTextBoxSpriteTemplate*) &icon->m_desc.m_texture);
+				FUN_inline_SetTemplate(m_fadeShadows[i], (sSpriteTexEntry*) &icon->m_desc.m_texture);
 			}
 		}
 	}

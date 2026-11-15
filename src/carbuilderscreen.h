@@ -1,0 +1,171 @@
+#ifndef CARBUILDERSCREEN_H
+#define CARBUILDERSCREEN_H
+
+#include "model.h"
+#include "objectlist.h"
+#include "overlay.h"
+#include "uniquebricks.h"
+#include "gmglobals.h"
+#include "hudwidget.h"
+#include "voiceplayer.h"
+#include "scrollingmenu.h"
+
+// Car builder front-end screen (unit 0x4663c0 - 0x46a240). The class name is a guess. Its
+// layout is only known where a function in this unit touches it; the rest is padding.
+
+// 0x28 bytes: a type and three vectors (built by the big initialiser 0x466470).
+// SIZE 0x28
+struct sCarBuilderEntry {
+	sCarBuilderEntry();
+	sCarBuilderEntry(int p_type, const sVec3* p_a, const sVec3* p_b, const sVec3* p_c);
+
+	int m_type;   // 0x00
+	sVec3 m_a;    // 0x04
+	sVec3 m_b;    // 0x10
+	sVec3 m_c;    // 0x1c
+};
+
+// A saved car (0x2f4 bytes) as kept in the per-player data; copied as a whole.
+// SIZE 0x2f4
+struct sCarBuilderSave {
+	int m_data[0xbd];
+};
+
+// An entry of the screen's list (provisional): an index and an array of 0x14-byte records.
+struct sCarBuilderRec {
+	int m_unk0x00[3];
+	int m_a; // 0x0c
+	int m_b; // 0x10
+};
+
+struct sCarBuilderListEntry {
+	int m_index;               // 0x00
+	int m_unk0x04[3];          // 0x04
+	sCarBuilderRec m_recs[1];  // 0x10
+};
+
+// Five ids, all -1 when unused.
+// SIZE 0x14
+struct sCarBuilderIds {
+	static void FUN_inline_Clear(sCarBuilderIds* p_ids)
+	{
+		p_ids->m_ids[0] = -1;
+		p_ids->m_ids[1] = -1;
+		p_ids->m_ids[2] = -1;
+		p_ids->m_ids[3] = -1;
+		p_ids->m_ids[4] = -1;
+	}
+
+	int m_ids[5];
+};
+
+// 0x44 bytes: the description of one menu item, filled in by the small helpers 0x469450 ...
+// SIZE 0x44
+struct sCarBuilderItemDesc {
+	int m_type;      // 0x00
+	int m_unk0x04;   // 0x04
+	int m_id;        // 0x08
+	int m_unk0x0c;   // 0x0c
+	int m_unk0x10;   // 0x10
+	int m_unk0x14;   // 0x14
+	int m_unk0x18;   // 0x18
+	int m_unk0x1c;   // 0x1c
+	int m_unk0x20;   // 0x20
+	int m_unk0x24;   // 0x24
+	int m_unk0x28;   // 0x28
+	int m_unk0x2c;   // 0x2c
+	sCarBuilderIds m_unk0x30; // 0x30
+};
+
+// Sub-objects of the screen: the icon set (m_menuA) and the scrolling menu (m_menuB) of
+// scrollingmenu.h. The resource tracker g_unk0x554470 is cHudResources (hudwidget.h), the object
+// g_unk0x554490 cVoicePlayer (voiceplayer.h): Game Manager members (gmglobals.h).
+
+// The object at cCarBuilderScreen::m_unk0x24 (hudwidget.h cHudView).
+typedef cHudView cCarBuilderSub24;
+
+// The object at cCarBuilderObject::m_unk0x1a0. Provisional.
+class cCarBuilderPart {
+public:
+	int FUN_00405cf0(int p_a, int p_b, sVec3* p_out, int p_flag);
+};
+
+// The object at cCarBuilderScreen::m_object (a cObject; the class is not known). Provisional.
+class cCarBuilderObject : public cObject {
+public:
+	void FUN_00401ee0();
+	void FUN_00401b80();
+
+	int FUN_00401f80(sVec3* p_out, int p_flag);
+
+	char m_unk0x58[0x10];          // 0x58
+	int m_unk0x68;                 // 0x68
+	char m_unk0x6c[0x1a0 - 0x6c];  // 0x6c
+	cCarBuilderPart* m_unk0x1a0;   // 0x1a0
+};
+
+// SIZE 0x27e4
+class cCarBuilderScreen {
+public:
+	cCarBuilderScreen();
+	~cCarBuilderScreen();
+
+	void FUN_00467ba0(sFont* p_font, int p_a);                      // (w/g38)
+	void FUN_00467ff0(int p_a, int p_b, int p_c);                   // STUB
+	int FUN_00468350(float p_time, class cInputState* p_input);     // STUB: the per frame update
+	void FUN_00467de0();
+	void FUN_00467e50();
+	int FUN_00467ea0(int p_index);
+	void FUN_00467eb0();
+	void FUN_00467f50();
+	void FUN_00467f80(int p_slot);
+	void FUN_00468e30();
+	void FUN_00468ee0();
+	void FUN_004698e0();
+	void FUN_00469a30();
+	void FUN_00469c10();
+	void FUN_0046a100(sVec3* p_out);
+	void FUN_00469590(cUniqueBricks* p_bricks, const char* p_name, int p_flag, int p_id, sCarBuilderItemDesc* p_desc);
+	void FUN_00469630();
+	void FUN_004696e0();
+	void FUN_00469fc0();
+	int FUN_0046a000(int* p_out);
+	int FUN_0046a040();
+	int FUN_0046a200(const char* p_name);
+
+	int m_unk0x00;                      // 0x00
+	int m_player;                       // 0x04 index into the per-player data
+	int m_state;                        // 0x08
+	int m_unk0x0c;                      // 0x0c
+	int m_unk0x10;                      // 0x10
+	int m_unk0x14;                      // 0x14
+	char m_unk0x18[8];                  // 0x18
+	cCarBuilderObject* m_object;        // 0x20
+	cCarBuilderSub24* m_unk0x24;        // 0x24
+	int m_countA;                       // 0x28
+	int m_countB;                       // 0x2c
+	int m_selected;                     // 0x30
+	void* m_list[16];                   // 0x34
+	cOverlayText* m_texts[6];           // 0x74
+	cIconSet m_menuA;                   // 0x8c
+	cScrollingMenu m_menuB;             // 0x490
+	int m_unk0x279c;                    // 0x279c
+	int m_handles2[2];                  // 0x27a0
+	void* m_ptrs2[2];                   // 0x27a8
+	char m_unk0x27b0[8];                // 0x27b0
+	void* m_unk0x27b8;                  // 0x27b8
+	int m_unk0x27bc;                    // 0x27bc
+	void* m_ptrs3[3];                   // 0x27c0
+	int m_handles3[3];                  // 0x27cc
+	void* m_unk0x27d8;                  // 0x27d8
+	int m_unk0x27dc;                    // 0x27dc
+	cModel** m_wheelModels;             // 0x27e0
+};
+
+// Free helpers that fill a menu item description.
+void FUN_00469450(int p_a, sCarBuilderItemDesc* p_desc);
+void FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemDesc* p_desc);
+void FUN_00469530(int p_a, int p_b, sCarBuilderItemDesc* p_desc);
+int FUN_004059a0(const char* p_a, const char* p_b);
+
+#endif // CARBUILDERSCREEN_H

@@ -1,6 +1,8 @@
 #ifndef CHATBOX_H
 #define CHATBOX_H
 
+#include "gmglobals.h"
+
 #include "controller.h" // g_unk0x549fbc (cControllerSync): VTable0x48 sends a message
 #include "stubs.h"
 
@@ -39,7 +41,6 @@ struct sUnk0x5544b0 {
 	int m_unk0x2a84;          // 0x2a84
 };
 
-extern sUnk0x5544b0* g_unk0x5544b0;
 
 // Ring buffer of 0x40 UTF-16 key codes, 0x8c bytes.
 class cKeyQueue {

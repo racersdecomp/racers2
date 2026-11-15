@@ -1,6 +1,7 @@
 #ifndef GAMENET_H
 #define GAMENET_H
 
+#include "gmglobals.h"
 #include "chatbox.h"
 #include "factoryrefs.h"
 #include "objectlist.h"
@@ -172,7 +173,6 @@ typedef sUnk0x554474 cNetScreenB; // (startlights.h)
 typedef cUnk0x5544a8 cNetScreenC; // (unk5544a8.h)
 
 struct cUnk0x554478; // gameview.h
-extern cUnk0x554478* g_unk0x554478;
 inline cNetScreenA* FUN_inline_NetScreenA() { return (cNetScreenA*) g_unk0x554478; }
 // 0x53e3c0 (sGameState, terrain.h) and 0x53e3bc (sUnk0x53e3bc, bonusgame.h) as this unit sees them.
 struct sGameSettings; // gamesettings.h
@@ -186,7 +186,7 @@ class cNetSession : public cObject {
 public:
 	cNetSession(sObjectDesc* p_desc);
 	// 0x493690 is the scalar deleting destructor with this inline body expanded; not annotated
-	~cNetSession() { ((cUnk0x5543f8*) &m_chat.m_keys)->FUN_00479030(); }
+	~cNetSession() { ((cGameManager*) &m_chat.m_keys)->FUN_00479030(); }
 
 	int VTable0x18(float p_time);                  // 0x493a40
 	int VTable0x50() { return sizeof(*this); }     // 0x493680
