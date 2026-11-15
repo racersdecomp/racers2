@@ -27,6 +27,12 @@ inline void FUN_inline_SetFloat(float* p_dst, float p_value)
 	*p_dst = p_value;
 }
 
+// The material of FUN_004c06d0 with its callback (called with the material and 0 before use).
+struct sMaterialView : public sUnk0x4c06d0 {
+	char m_unk0x4c[0x54 - 0x4c];
+	void (*m_unk0x54)(sMaterialView*, int);
+};
+
 // GLOBAL: LEGORACERS2 0x536bac
 const int g_unk0x536bac[6] = {4, 5, 6, 2, 3, 1};
 
@@ -136,6 +142,41 @@ int cDisplay::VTable0x0a8()
 		return 0;
 	}
 	return m_unk0xc6268 > 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4dcf30
+void cDisplay::FUN_004dcf30(sTextureRef* p_ref)
+{
+	sMaterialView* material = (sMaterialView*) ((cUnk0x549dfcView*) this)->FUN_004c06d0(p_ref->m_index);
+	if (m_unk0xc70a0 == 1) {
+		sMatrixSlot* slot = m_unk0xc70a4;
+		for (int i = 0; i < 9; i++, slot++) {
+			slot->m_valid = 0;
+		}
+		m_unk0xc70a0 = 0;
+	}
+	if (material->m_unk0x54 != 0) {
+		material->m_unk0x54(material, 0);
+	}
+	material->FUN_004fb7f0(m_unk0x24528);
+	if (m_unk0xc6274 == 1) {
+		m_unk0x24568 = 0;
+		*(sFloat4*) m_unk0x24538 = *(sFloat4*) m_unk0xc6278;
+		*(sFloat4*) m_unk0x24528 = *(sFloat4*) m_unk0xc6278;
+		*(sFloat4*) m_unk0x24558 = *(sFloat4*) m_unk0xc6278;
+		SetRenderState((D3DRENDERSTATETYPE) 0x94, 0);
+		SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
+	}
+	m_device->SetMaterial((D3DMATERIAL8*) m_unk0x24528);
+	int value;
+	if (m_unk0x24568 == 0) {
+		value = 0;
+	}
+	else {
+		value = m_unk0xc6270;
+	}
+	SetRenderState((D3DRENDERSTATETYPE) 0x1d, value);
+	VTable0x0c8(material->m_unk0x48);
 }
 
 // FUNCTION: LEGORACERS2 0x4dd0b0
@@ -609,6 +650,26 @@ void cDisplay::VTable0x138(const void* p_vertices, int p_count)
 	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_LINELIST, p_count / 2, p_vertices, 12);
 	VTable0x09c(0);
 	SetRenderState((D3DRENDERSTATETYPE) 0x89, 1);
+}
+
+// FUNCTION: LEGORACERS2 0x4e0d40
+void cDisplay::FUN_004e0d40(int p_buffer, int p_stride, int p_shader)
+{
+	if (p_buffer == 0) {
+		m_unk0xc761c = 0;
+		if (m_unk0xc7620 != p_shader) {
+			m_unk0xc7620 = p_shader;
+			m_device->SetVertexShader(p_shader);
+		}
+	}
+	else if (m_unk0xc761c != p_buffer) {
+		m_unk0xc761c = p_buffer;
+		m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) p_buffer, p_stride);
+		if (m_unk0xc7620 != p_shader) {
+			m_unk0xc7620 = p_shader;
+			m_device->SetVertexShader(p_shader);
+		}
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4e18a0

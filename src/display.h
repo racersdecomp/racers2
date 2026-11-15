@@ -163,6 +163,11 @@ struct sDrawCall {
 	cRenderIndices* m_indices;   // 0x10
 };
 
+// Four floats copied as one block.
+struct sFloat4 {
+	float m_v[4];
+};
+
 struct sRect {
 	int m_left;   // 0x00
 	int m_top;    // 0x04
@@ -352,6 +357,7 @@ public:
 	void FUN_004bf6e0();
 	void FUN_004d9160(cTexture* p_texture);
 	void FUN_004db9c0();
+	void FUN_004dcf30(sTextureRef* p_ref);
 	void FUN_004dd900(sDrawCall* p_call);
 	int FUN_004dd9f0(const float* p_in, float* p_out);
 	void FUN_004dd0b0(int p_index);
@@ -359,6 +365,7 @@ public:
 	unsigned char* FUN_004df720();
 	void FUN_004df760();
 	void FUN_004dfec0(float* p_colour);
+	void FUN_004e0d40(int p_buffer, int p_stride, int p_shader);
 	void FUN_004e1e60(int p_value);
 	void FUN_004e1fa0();
 	int FUN_004dff90();
