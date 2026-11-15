@@ -7,6 +7,29 @@
 
 #include <math.h>
 
+#ifndef FUN_INLINE_QUAT4
+#define FUN_INLINE_QUAT4 // also in sharedchars.h / unk447190.h
+inline sQuat FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
+{
+	sQuat q;
+	q.m_x = p_x;
+	q.m_y = p_y;
+	q.m_z = p_z;
+	q.m_w = p_w;
+	return q;
+}
+#endif
+
+struct sQuatT : public sQuat {
+	sQuatT(float p_x, float p_y, float p_z, float p_w)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+		m_w = p_w;
+	}
+};
+
 // Static initialisers: 0x4c1d80/0x4c1d90 (2 pi, from maths.h); 0x4c2d60/0x4c2d70 build the factory.
 // 0x4c1ee0 is the constructor, called (not inlined) from the factory's create function 0x4c2d90.
 
@@ -258,12 +281,9 @@ void cSkeleton::FUN_004c26e0(int p_a)
 {
 	if (m_unk0x198 >= 0) {
 		if (p_a) {
-			m_unk0x1bc.m_x = 0.0f;
-			m_unk0x1bc.m_y = 0.0f;
+			m_unk0x1bc = sQuatT(0.0f, 0.0f, 0.0f, 1.0f);
 			m_unk0x1b4 = 1;
 			m_unk0x1cc = 1.0f;
-			m_unk0x1bc.m_z = 0.0f;
-			m_unk0x1bc.m_w = 1.0f;
 			return;
 		}
 		m_unk0x1b4 = 0;

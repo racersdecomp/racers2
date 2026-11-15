@@ -230,6 +230,19 @@ void cWeaponPickup::FUN_00489850()
 	m_sound->VTable0x34();
 }
 
+#ifndef FUN_INLINE_QUAT4
+#define FUN_INLINE_QUAT4 // also in sharedchars.h / unk447190.h
+inline sQuat FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
+{
+	sQuat q;
+	q.m_x = p_x;
+	q.m_y = p_y;
+	q.m_z = p_z;
+	q.m_w = p_w;
+	return q;
+}
+#endif
+
 struct sPickupRot {
 	float m_a;
 	float m_b;
@@ -278,11 +291,7 @@ void cWeaponPickup::FUN_004898a0(float p_dt)
 	p_dt = p_dt + m_unk0xc4;
 	m_unk0xc4 = p_dt;
 	pos.m_y = (float) sin(m_unk0xc8 * 3.0f) * 0.2f + pos.m_y;
-	sPickupRot rot;
-	rot.m_a = 0.0f;
-	rot.m_c = 0.0f;
-	rot.m_b = (float) cos(p_dt);
-	rot.m_d = (float) sin(p_dt);
+	sQuat rot = FUN_inline_Quat(0.0f, (float) cos(p_dt), 0.0f, (float) sin(p_dt));
 	((cUnk0x54*) ((char*) m_child + 0x58))->VTable0x20(&pos);
 	((cPickupBodyView*) ((char*) m_child + 0x58))->VTable0x24(&rot);
 }
