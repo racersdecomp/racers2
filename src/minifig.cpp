@@ -47,6 +47,130 @@ sMiniFigDesc::sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const sN
 	m_unk0x4c = FUN_inline_NameData(p_name);
 }
 
+// FUNCTION: LEGORACERS2 0x44f0d0
+void cMiniFig::FUN_004a2fe0()
+{
+	if (m_unk0x6c) {
+		m_unk0x68->m_unk0x48->m_unk0x08 = m_unk0x6c;
+	}
+
+	m_unk0x68->FUN_004a2fe0();
+	FUN_004513f0();
+	m_unk0x64->m_unk0x48->FUN_004aa260(0, 0, 1);
+	m_unk0x64->FUN_004a2fe0();
+	cObject::FUN_004a2fe0();
+	FUN_00451210();
+	if (m_unk0x80 <= 0 || m_unk0x80 > 2) {
+		g_renderer->FUN_004c0ee0(m_unk0xe0, 1);
+		g_renderer->FUN_004c0ee0(m_unk0xdc, 1);
+	}
+
+	g_renderer->FUN_004c0ee0(m_unk0xd8, 1);
+	cUnk0x554494* db = g_unk0x554494;
+	if (db) {
+		if (m_unk0x5c) {
+			int index = m_unk0x5c->m_unk0x58;
+			if (m_unk0x80 == 0) {
+				db->FUN_0044e190(g_unk0x53e3c0->m_entries[index].m_unk0x14, 0, 0);
+				db->FUN_0044dfe0(g_unk0x53e3c0->m_entries[index].m_unk0x1c, 0);
+			}
+
+			db->FUN_0044e060(g_unk0x53e3c0->m_entries[index].m_unk0x18, m_unk0x80, 0);
+		}
+		else {
+			if (m_unk0x80 == 0) {
+				db->FUN_0044e190(m_unk0x74, 0, 0);
+				db->FUN_0044dfe0(m_unk0x7c, 0);
+			}
+
+			db->FUN_0044e060(m_unk0x78, m_unk0x80, 0);
+		}
+	}
+
+	if (m_unk0x68) {
+		delete m_unk0x68;
+	}
+
+	if (m_unk0x64) {
+		delete m_unk0x64;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x44f250
+int cMiniFig::VTable0x18(float p_time)
+{
+	float speed = 0.0f;
+	int a = 0;
+	int c = 1;
+	int b = c;
+	if (m_unk0x5c) {
+		if (g_unk0x572f94 == 0) {
+			speed = m_unk0x5c->m_unk0x70;
+		}
+
+		int mode = m_unk0x5c->m_unk0xdc;
+		a = m_unk0x5c->m_unk0x84;
+		b = m_unk0x5c->m_unk0x80;
+		if (mode == 1) {
+			c = 0;
+		}
+	}
+
+	m_unk0x64->m_unk0x48->m_unk0x08->m_shadow->m_unk0x10 = c;
+	m_unk0x68->m_unk0x180 = speed;
+	m_unk0x64->m_unk0x180 = speed;
+	m_unk0x68->m_unk0x48->m_unk0xa8 = (short) m_unk0x188;
+	m_unk0x68->m_unk0x48->FUN_0043ff70();
+	m_unk0x68->m_unk0x48->FUN_004aa2a0(&m_unk0x180);
+	m_unk0x68->m_unk0x48->m_flags |= 0x20;
+	cUnk0x48* instance = m_unk0x64->m_unk0x48;
+	int id = (short) m_unk0x188;
+	instance->m_unk0xa8 = id;
+	if (id == -1 && instance->m_unk0xac.m_unk0x00 == -1) {
+		instance->m_flags &= ~0x10;
+	}
+	else {
+		instance->m_flags |= 0x10;
+	}
+
+	m_unk0x64->m_unk0x48->FUN_004aa2a0(&m_unk0x180);
+	m_unk0x64->m_unk0x48->m_flags |= 0x20;
+	FUN_00451440();
+	if (b != 0) {
+		m_unk0x68->m_unk0x184 = 1;
+		m_unk0x64->m_unk0x184 = 1;
+	}
+	else {
+		m_unk0x68->m_unk0x188 = a;
+		m_unk0x68->m_unk0x184 = 0;
+		m_unk0x64->m_unk0x188 = a;
+		m_unk0x64->m_unk0x184 = 0;
+	}
+
+	switch (m_state) {
+	case 1:
+		FUN_0044fac0(p_time);
+		return 1;
+	case 2:
+		FUN_00450070(p_time);
+		return 1;
+	case 3:
+		FUN_004504a0(p_time);
+		return 1;
+	case 4:
+		FUN_00450720(p_time);
+		return 1;
+	case 5:
+		FUN_00450d10(p_time);
+		return 1;
+	case 6:
+	default:
+		((cSoundManager*) this)->FUN_004ef550(*(int*) &p_time);
+		return 1;
+	}
+}
+
+
 // FUNCTION: LEGORACERS2 0x44f450
 cMiniFig::cMiniFig(sMiniFigDesc* p_desc)
 	: cObject(10, (sObjectDesc*) p_desc, 0), m_state(p_desc->m_unk0x38), m_unk0x5c((cMiniFigCar*) p_desc->m_unk0x34),
@@ -194,67 +318,6 @@ void cMiniFig::FUN_0044f920()
 	m_unk0x68->FUN_inline_Body()->VTable0x24(&rot);
 }
 
-// FUNCTION: LEGORACERS2 0x44fe60
-void cMiniFig::FUN_0044fe60(const sVec3* p_vec)
-{
-	sVec3 v = *p_vec;
-	if (v.m_z > 0.0f) {
-		m_unk0x108 = 0.2f;
-		m_unk0x10c = 0.2f;
-	}
-	else {
-		m_unk0x108 = -0.2f;
-		m_unk0x10c = 0.2f;
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x450c10
-void cMiniFig::FUN_00450c10()
-{
-	m_state = 5;
-	FUN_004b9830(m_unk0x64->m_unk0x60);
-}
-
-// FUNCTION: LEGORACERS2 0x450e40
-int cMiniFig::VTable0x44(int p_a, int p_b)
-{
-	m_unk0x5c->FUN_00449750(p_a, p_b, 6.0f, 1.0f);
-	return 1;
-}
-
-// FUNCTION: LEGORACERS2 0x451210
-void cMiniFig::FUN_00451210()
-{
-	cUnk0x4af2f0* sound = FUN_004af2f0(1);
-	cSoundVoice** p = &m_unk0x64->m_unk0x304[0];
-	sound->VTable0x3c(p[3]);
-	sound->VTable0x3c(p[2]);
-}
-
-// FUNCTION: LEGORACERS2 0x451250
-void cMiniFig::FUN_00451250(const sUnk0x08* p_a)
-{
-	m_unk0x180 = *p_a;
-}
-
-// FUNCTION: LEGORACERS2 0x451270
-void cMiniFig::FUN_00451270(int p_a)
-{
-	m_unk0x188 = p_a;
-}
-
-// FUNCTION: LEGORACERS2 0x451280
-void cMiniFig::FUN_00451280()
-{
-	m_unk0x180.m_unk0x00 = -1;
-}
-
-// FUNCTION: LEGORACERS2 0x451290
-void cMiniFig::FUN_00451290()
-{
-	m_unk0x188 = -1;
-}
-
 inline float FUN_inline_RandomFloat(cRandomFloat* p_random)
 {
 	p_random->m_seed = p_random->m_seed * p_random->m_mul + p_random->m_add;
@@ -291,6 +354,20 @@ void cMiniFig::FUN_0044f960()
 	m_unk0xf0 = 1;
 	m_unk0x64->m_unk0xf4 = m_unk0x5c->m_unk0x60;
 	FUN_004b9830(m_unk0x64->m_unk0x60);
+}
+
+// FUNCTION: LEGORACERS2 0x44fe60
+void cMiniFig::FUN_0044fe60(const sVec3* p_vec)
+{
+	sVec3 v = *p_vec;
+	if (v.m_z > 0.0f) {
+		m_unk0x108 = 0.2f;
+		m_unk0x10c = 0.2f;
+	}
+	else {
+		m_unk0x108 = -0.2f;
+		m_unk0x10c = 0.2f;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x44fec0
@@ -377,6 +454,20 @@ void cMiniFig::FUN_004503e0()
 	FUN_004b9830(m_unk0x64->m_unk0x60);
 }
 
+// GLOBAL: LEGORACERS2 0x531c38
+const float g_unk0x531c38 = 0.16f;
+
+// FUNCTION: LEGORACERS2 0x4504a0
+void cMiniFig::FUN_004504a0(float p_time)
+{
+	sVec3 v;
+	g_unk0x554470->m_unk0x6c->FUN_0046a100(&v);
+	v.m_y += g_unk0x531c38;
+	v.m_z -= 0.1f;
+	m_unk0x64->FUN_inline_Body()->VTable0x20(&v);
+	FUN_0044f920();
+}
+
 // FUNCTION: LEGORACERS2 0x450500
 void cMiniFig::FUN_00450500()
 {
@@ -420,6 +511,13 @@ void cMiniFig::FUN_00450500()
 	FUN_004b9850((int) m_unk0x64->m_unk0x60);
 }
 
+// FUNCTION: LEGORACERS2 0x450c10
+void cMiniFig::FUN_00450c10()
+{
+	m_state = 5;
+	FUN_004b9830(m_unk0x64->m_unk0x60);
+}
+
 // FUNCTION: LEGORACERS2 0x450c30
 void cMiniFig::FUN_00450c30()
 {
@@ -444,18 +542,91 @@ void cMiniFig::FUN_00450c30()
 	m_unk0x64->FUN_00452a40(&m_unk0xc8);
 }
 
-// GLOBAL: LEGORACERS2 0x531c38
-const float g_unk0x531c38 = 0.16f;
-
-// FUNCTION: LEGORACERS2 0x4504a0
-void cMiniFig::FUN_004504a0(float p_time)
+// FUNCTION: LEGORACERS2 0x450d10
+void cMiniFig::FUN_00450d10(float p_time)
 {
-	sVec3 v;
-	g_unk0x554470->m_unk0x6c->FUN_0046a100(&v);
-	v.m_y += g_unk0x531c38;
-	v.m_z -= 0.1f;
-	m_unk0x64->FUN_inline_Body()->VTable0x20(&v);
 	FUN_0044f920();
+	if (g_unk0x554450 == 6) {
+		cUnk0x53e3c0* manager = g_unk0x53e3c0;
+		int value = g_unk0x5544b4->m_unk0xf8;
+		if (manager->m_unk0x0c == 0 && m_unk0x5c == 0) {
+			if (value == 1 || value == 2) {
+				m_unk0x64->FUN_004525b0(1.0f, 1);
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x450d60
+void cMiniFig::FUN_00450d60()
+{
+	m_unk0x64->FUN_004c26e0(0);
+	if (g_unk0x554450 == 3) {
+		sVec3 v;
+		if (g_unk0x55447c->FUN_0043abf0(&v)) {
+			cMiniFigPart* part = m_unk0x64;
+			part->m_unk0x19c = v;
+			part->m_unk0x1cc = 1.0f;
+			part->FUN_004c26e0(1);
+		}
+	}
+	else if (g_unk0x554450 == 4) {
+		sCarLink* link = m_unk0x5c->m_unk0x120;
+		if (link) {
+			int index = link->m_unk0x14;
+			cUnk0x554474* tracks = g_unk0x554474;
+			if (!index) {
+				index = tracks->m_unk0x64->m_unk0x134;
+			}
+
+			sVec3* p = &tracks->m_unk0x64->m_unk0x68[index]->m_unk0x168;
+			sVec3 v = *p;
+			m_unk0x64->FUN_004c26e0(1);
+			cMiniFigPart* part = m_unk0x64;
+			part->m_unk0x1cc = 1.0f;
+			part->m_unk0x19c = v;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x450e40
+int cMiniFig::VTable0x44(int p_a, int p_b)
+{
+	m_unk0x5c->FUN_00449750(p_a, p_b, 6.0f, 1.0f);
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x451210
+void cMiniFig::FUN_00451210()
+{
+	cUnk0x4af2f0* sound = FUN_004af2f0(1);
+	cSoundVoice** p = &m_unk0x64->m_unk0x304[0];
+	sound->VTable0x3c(p[3]);
+	sound->VTable0x3c(p[2]);
+}
+
+// FUNCTION: LEGORACERS2 0x451250
+void cMiniFig::FUN_00451250(const sUnk0x08* p_a)
+{
+	m_unk0x180 = *p_a;
+}
+
+// FUNCTION: LEGORACERS2 0x451270
+void cMiniFig::FUN_00451270(int p_a)
+{
+	m_unk0x188 = p_a;
+}
+
+// FUNCTION: LEGORACERS2 0x451280
+void cMiniFig::FUN_00451280()
+{
+	m_unk0x180.m_unk0x00 = -1;
+}
+
+// FUNCTION: LEGORACERS2 0x451290
+void cMiniFig::FUN_00451290()
+{
+	m_unk0x188 = -1;
 }
 
 // FUNCTION: LEGORACERS2 0x4513f0
@@ -465,30 +636,6 @@ void cMiniFig::FUN_004513f0()
 	g_unk0x5543f8.FUN_0045e960(m_unk0x68->m_unk0x48);
 	g_renderer->FUN_004c0ee0(m_unk0x178, 1);
 	g_renderer->FUN_004c1050(m_unk0x17c);
-}
-
-struct sMiniFigAnimId {
-	int m_unk0x00;
-	short m_unk0x04;
-	char m_unk0x06;
-	char m_unk0x07;
-};
-
-// FUNCTION: LEGORACERS2 0x451540
-void cMiniFig::FUN_00451540(float p_a)
-{
-	if (g_unk0x572f94 != 1 && m_unk0x170 <= 0.0f) {
-		sMiniFigAnimId id;
-		id.m_unk0x00 = 1;
-		id.m_unk0x04 = (short) m_unk0x178;
-		id.m_unk0x06 = 0;
-		id.m_unk0x07 = 0;
-		FUN_00451250((const sUnk0x08*) &id);
-		FUN_00451270(m_unk0x17c);
-		FUN_00451440();
-		m_unk0x170 = p_a;
-		m_unk0x174 = p_a;
-	}
 }
 
 // FUNCTION: LEGORACERS2 0x451440
@@ -524,6 +671,39 @@ void cMiniFig::FUN_00451440()
 		FUN_00451290();
 	}
 }
+
+struct sMiniFigAnimId {
+	int m_unk0x00;
+	short m_unk0x04;
+	char m_unk0x06;
+	char m_unk0x07;
+};
+
+// FUNCTION: LEGORACERS2 0x451540
+void cMiniFig::FUN_00451540(float p_a)
+{
+	if (g_unk0x572f94 != 1 && m_unk0x170 <= 0.0f) {
+		sMiniFigAnimId id;
+		id.m_unk0x00 = 1;
+		id.m_unk0x04 = (short) m_unk0x178;
+		id.m_unk0x06 = 0;
+		id.m_unk0x07 = 0;
+		FUN_00451250((const sUnk0x08*) &id);
+		FUN_00451270(m_unk0x17c);
+		FUN_00451440();
+		m_unk0x170 = p_a;
+		m_unk0x174 = p_a;
+	}
+}
+
+// SYNTHETIC: LEGORACERS2 0x451600
+// cUnk0x54::`scalar deleting destructor'
+
+// The default cUnk0x54. The original has the initialiser 0x4515c0 (call 0x4515d0, then atexit
+// through 0x451620 with 0x451630 as the destructor); our build inlines the constructor, so those
+// four are not matched.
+// GLOBAL: LEGORACERS2 0x56f638
+cUnk0x54 g_unk0x56f638;
 
 // FUNCTION: LEGORACERS2 0x451800
 void cMiniFigPart::FUN_00451800(float p_speed)
@@ -578,62 +758,6 @@ void cMiniFigPart::FUN_004518d0()
 	FUN_00452fc0();
 }
 
-// FUNCTION: LEGORACERS2 0x450d10
-void cMiniFig::FUN_00450d10(float p_time)
-{
-	FUN_0044f920();
-	if (g_unk0x554450 == 6) {
-		cUnk0x53e3c0* manager = g_unk0x53e3c0;
-		int value = g_unk0x5544b4->m_unk0xf8;
-		if (manager->m_unk0x0c == 0 && m_unk0x5c == 0) {
-			if (value == 1 || value == 2) {
-				m_unk0x64->FUN_004525b0(1.0f, 1);
-			}
-		}
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x450d60
-void cMiniFig::FUN_00450d60()
-{
-	m_unk0x64->FUN_004c26e0(0);
-	if (g_unk0x554450 == 3) {
-		sVec3 v;
-		if (g_unk0x55447c->FUN_0043abf0(&v)) {
-			cMiniFigPart* part = m_unk0x64;
-			part->m_unk0x19c = v;
-			part->m_unk0x1cc = 1.0f;
-			part->FUN_004c26e0(1);
-		}
-	}
-	else if (g_unk0x554450 == 4) {
-		sCarLink* link = m_unk0x5c->m_unk0x120;
-		if (link) {
-			int index = link->m_unk0x14;
-			cUnk0x554474* tracks = g_unk0x554474;
-			if (!index) {
-				index = tracks->m_unk0x64->m_unk0x134;
-			}
-
-			sVec3* p = &tracks->m_unk0x64->m_unk0x68[index]->m_unk0x168;
-			sVec3 v = *p;
-			m_unk0x64->FUN_004c26e0(1);
-			cMiniFigPart* part = m_unk0x64;
-			part->m_unk0x1cc = 1.0f;
-			part->m_unk0x19c = v;
-		}
-	}
-}
-
-// SYNTHETIC: LEGORACERS2 0x451600
-// cUnk0x54::`scalar deleting destructor'
-
-// The default cUnk0x54. The original has the initialiser 0x4515c0 (call 0x4515d0, then atexit
-// through 0x451620 with 0x451630 as the destructor); our build inlines the constructor, so those
-// four are not matched.
-// GLOBAL: LEGORACERS2 0x56f638
-cUnk0x54 g_unk0x56f638;
-
 // FUNCTION: LEGORACERS2 0x451960
 void cMiniFigPart::FUN_00451960(const sName24* p_name, int* p_value)
 {
@@ -653,128 +777,5 @@ void cMiniFigPart::FUN_00451960(const sName24* p_name, int* p_value)
 	}
 	else if (p_name->FUN_inline_Equals((const sName24*) g_unk0x576f50)) {
 		m_unk0x39c->m_unk0x5c->VTable0x3c((int) g_unk0x576f50, (int) p_value);
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x44f0d0
-void cMiniFig::FUN_004a2fe0()
-{
-	if (m_unk0x6c) {
-		m_unk0x68->m_unk0x48->m_unk0x08 = m_unk0x6c;
-	}
-
-	m_unk0x68->FUN_004a2fe0();
-	FUN_004513f0();
-	m_unk0x64->m_unk0x48->FUN_004aa260(0, 0, 1);
-	m_unk0x64->FUN_004a2fe0();
-	cObject::FUN_004a2fe0();
-	FUN_00451210();
-	if (m_unk0x80 <= 0 || m_unk0x80 > 2) {
-		g_renderer->FUN_004c0ee0(m_unk0xe0, 1);
-		g_renderer->FUN_004c0ee0(m_unk0xdc, 1);
-	}
-
-	g_renderer->FUN_004c0ee0(m_unk0xd8, 1);
-	cUnk0x554494* db = g_unk0x554494;
-	if (db) {
-		if (m_unk0x5c) {
-			int index = m_unk0x5c->m_unk0x58;
-			if (m_unk0x80 == 0) {
-				db->FUN_0044e190(g_unk0x53e3c0->m_entries[index].m_unk0x14, 0, 0);
-				db->FUN_0044dfe0(g_unk0x53e3c0->m_entries[index].m_unk0x1c, 0);
-			}
-
-			db->FUN_0044e060(g_unk0x53e3c0->m_entries[index].m_unk0x18, m_unk0x80, 0);
-		}
-		else {
-			if (m_unk0x80 == 0) {
-				db->FUN_0044e190(m_unk0x74, 0, 0);
-				db->FUN_0044dfe0(m_unk0x7c, 0);
-			}
-
-			db->FUN_0044e060(m_unk0x78, m_unk0x80, 0);
-		}
-	}
-
-	if (m_unk0x68) {
-		delete m_unk0x68;
-	}
-
-	if (m_unk0x64) {
-		delete m_unk0x64;
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x44f250
-int cMiniFig::VTable0x18(float p_time)
-{
-	float speed = 0.0f;
-	int a = 0;
-	int c = 1;
-	int b = c;
-	if (m_unk0x5c) {
-		if (g_unk0x572f94 == 0) {
-			speed = m_unk0x5c->m_unk0x70;
-		}
-
-		int mode = m_unk0x5c->m_unk0xdc;
-		a = m_unk0x5c->m_unk0x84;
-		b = m_unk0x5c->m_unk0x80;
-		if (mode == 1) {
-			c = 0;
-		}
-	}
-
-	m_unk0x64->m_unk0x48->m_unk0x08->m_shadow->m_unk0x10 = c;
-	m_unk0x68->m_unk0x180 = speed;
-	m_unk0x64->m_unk0x180 = speed;
-	m_unk0x68->m_unk0x48->m_unk0xa8 = (short) m_unk0x188;
-	m_unk0x68->m_unk0x48->FUN_0043ff70();
-	m_unk0x68->m_unk0x48->FUN_004aa2a0(&m_unk0x180);
-	m_unk0x68->m_unk0x48->m_flags |= 0x20;
-	cUnk0x48* instance = m_unk0x64->m_unk0x48;
-	int id = (short) m_unk0x188;
-	instance->m_unk0xa8 = id;
-	if (id == -1 && instance->m_unk0xac.m_unk0x00 == -1) {
-		instance->m_flags &= ~0x10;
-	}
-	else {
-		instance->m_flags |= 0x10;
-	}
-
-	m_unk0x64->m_unk0x48->FUN_004aa2a0(&m_unk0x180);
-	m_unk0x64->m_unk0x48->m_flags |= 0x20;
-	FUN_00451440();
-	if (b != 0) {
-		m_unk0x68->m_unk0x184 = 1;
-		m_unk0x64->m_unk0x184 = 1;
-	}
-	else {
-		m_unk0x68->m_unk0x188 = a;
-		m_unk0x68->m_unk0x184 = 0;
-		m_unk0x64->m_unk0x188 = a;
-		m_unk0x64->m_unk0x184 = 0;
-	}
-
-	switch (m_state) {
-	case 1:
-		FUN_0044fac0(p_time);
-		return 1;
-	case 2:
-		FUN_00450070(p_time);
-		return 1;
-	case 3:
-		FUN_004504a0(p_time);
-		return 1;
-	case 4:
-		FUN_00450720(p_time);
-		return 1;
-	case 5:
-		FUN_00450d10(p_time);
-		return 1;
-	case 6:
-	default:
-		((cSoundManager*) this)->FUN_004ef550(*(int*) &p_time);
-		return 1;
 	}
 }
