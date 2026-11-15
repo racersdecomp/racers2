@@ -451,14 +451,16 @@ void cUnk0x54::FUN_004a6ec0(sVec3* p_out)
 // FUNCTION: LEGORACERS2 0x4a6f00
 void cMobileBody::FUN_004a6f00(const sVec3* p_rel, sVec3* p_out)
 {
-	cMobileBody* parent = m_unk0xa4;
-	if (!parent->VTable0x00(0)) {
-		p_out->m_x = 0.0f;
-		p_out->m_y = 0.0f;
-		p_out->m_z = 0.0f;
+	sVec3 r;
+	if (!m_unk0xa4->VTable0x00(0)) {
+		r.m_x = 0.0f;
+		r.m_y = 0.0f;
+		r.m_z = 0.0f;
+		*p_out = r;
 		return;
 	}
-	sVec3 r = *p_rel;
+	cMobileBody* parent = m_unk0xa4;
+	r = *p_rel;
 	r.FUN_004a4e00(*parent->GetMatrix());
 	// p_out = parent velocity + parent angular velocity x r
 	float x = r.m_z * parent->m_unk0xcc.m_y - r.m_y * parent->m_unk0xcc.m_z;

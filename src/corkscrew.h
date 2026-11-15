@@ -21,6 +21,10 @@
 
 // One vertex of a trail quad (0x18 bytes). Arrays of them are built by the vector constructor
 // iterator with the shared empty constructor 0x409190 (here an empty out-of-line constructor).
+struct sCorkColour {
+	unsigned char m_r, m_g, m_b, m_a;
+};
+
 struct sCorkVertex {
 	sCorkVertex();
 
@@ -140,8 +144,8 @@ public:
 	int m_unk0x1f0;                 // 0x1f0
 	cGeneralMobile* m_unk0x1f4;     // 0x1f4 drill model
 	cSpinner* m_unk0x1f8;           // 0x1f8
-	unsigned int m_unk0x1fc;        // 0x1fc colour
-	unsigned int m_unk0x200;        // 0x200 colour
+	sCorkColour m_unk0x1fc;         // 0x1fc colour
+	sCorkColour m_unk0x200;         // 0x200 colour
 	int m_unk0x204;                 // 0x204 trail handle
 	cCorkscrewSensor* m_unk0x208;   // 0x208
 	sVec3 m_unk0x20c;               // 0x20c

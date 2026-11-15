@@ -451,8 +451,8 @@ void cBonusGame::VTable0x6c()
 {
 	m_unk0xe8->VTable0x34();
 
-	int i = 0;
 	cBonusPickup** pickups = m_unk0x98;
+	int i = 0;
 	if (0 < m_unk0xd8) {
 		do {
 			cBonusPickup* pickup = *pickups;
@@ -469,13 +469,17 @@ void cBonusGame::VTable0x6c()
 				sMatrix33 m;
 				m.FUN_004a4d30(m_unk0xe0->m_unk0x1f8->GetRot());
 				up.FUN_004a4e00(m);
-				spawn.m_x = spawn.m_x + up.m_x;
-				spawn.m_y = spawn.m_y + up.m_y;
-				spawn.m_z = spawn.m_z + up.m_z;
+				float sx = spawn.m_x;
+				spawn.m_x = sx + up.m_x;
+				float sy = spawn.m_y;
+				spawn.m_y = sy + up.m_y;
+				float sz = spawn.m_z;
+				spawn.m_z = sz + up.m_z;
 				pickup->SetPos(&spawn);
 
 				sVec3 velocity;
-				velocity.m_y = c_unk0x534570;
+				float vy = c_unk0x534570;
+				velocity.m_y = vy;
 				float x = ((FUN_inline_BonusRandom(&FUN_004b99b0()->m_float1) - 1.0f) - 0.5f) * c_unk0x534570;
 				velocity.m_x = x + x;
 				float z = ((FUN_inline_BonusRandom(&FUN_004b99b0()->m_float1) - 1.0f) - 0.5f) * c_unk0x534570;
