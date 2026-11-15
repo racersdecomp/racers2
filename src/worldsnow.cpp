@@ -39,7 +39,7 @@ inline unsigned int FUN_inline_Grey(unsigned char p_value)
 // sOverlaySprite::FUN_004b3060 stores one 4-byte value (here a rotation in radians).
 inline void FUN_inline_SetSpriteSpin(sOverlaySprite* p_sprite, float p_spin)
 {
-	p_sprite->FUN_004b3060(*(int*) &p_spin);
+	p_sprite->FUN_004b3060(p_spin);
 }
 
 // The spin currently stored in a sprite.
