@@ -54,12 +54,6 @@ cSkelBase::cSkelBase(void* p_desc) : cObject(9, 0, 0)
 
 // (0x4c1f50 ..: the skeleton base class virtuals are inline in skelmobile.h)
 
-// STUB: LEGORACERS2 0x4be460
-unsigned char* cUnk0x549dfcView::FUN_004be460(unsigned char* p_out, int p_a, int p_b, int p_c)
-{
-	return p_out;
-}
-
 // ---- w/g15 (gameprogress.cpp, cineslot.cpp, cinespline.cpp) ----
 // GLOBAL: LEGORACERS2 0x53eb08
 const char* g_progressMovies[5] = {

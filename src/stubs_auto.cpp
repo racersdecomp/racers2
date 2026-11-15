@@ -1273,12 +1273,12 @@ void cControllerRecord::FUN_00479030()
 {
 }
 
-// autostub: ?FUN_0045f610@cGameManager@@QAEXXZ - 0x45f610 is annotated at src/materialfx.cpp:602
+// autostub: ?FUN_0045f610@cGameManager@@QAEXXZ - 0x45f610 is annotated at src/materialfx.cpp:598
 void cGameManager::FUN_0045f610()
 {
 }
 
-// autostub: ?FUN_0045f6c0@cGameManager@@QAEXXZ - 0x45f6c0 is annotated at src/materialfx.cpp:616
+// autostub: ?FUN_0045f6c0@cGameManager@@QAEXXZ - 0x45f6c0 is annotated at src/materialfx.cpp:612
 void cGameManager::FUN_0045f6c0()
 {
 }

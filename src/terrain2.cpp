@@ -781,7 +781,7 @@ void cTerrain2::FUN_004cb530()
 	int detail = g_renderer->m_unk0x4d0;
 	float scale;
 	if (detail >= 8) {
-		scale = (detail - 8) * g_unk0x53156c + g_terrain2Base; // 0x53156c (legocar.cpp)
+		scale = (detail - 8) * 30.0f + g_terrain2Base; // 0x53156c (legocar.cpp)
 	}
 	else {
 		scale = g_terrain2Base - (8 - detail) * 8.0f;

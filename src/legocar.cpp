@@ -1455,8 +1455,6 @@ void cLegoCar::VTable0x54(float p_value)
 	FUN_inline_BodyOf(this)->VTable0x4c();
 }
 
-// GLOBAL: LEGORACERS2 0x53156c
-const float g_unk0x53156c = 30.0f;
 // GLOBAL: LEGORACERS2 0x5315a0
 const float g_unk0x5315a0 = 20.0f;
 
@@ -1512,7 +1510,7 @@ void cLegoCarBody::FUN_00444a00(sLegoCarContact* p_contact, void* p_impact)
 				speed = value;
 			}
 			else {
-				if (g_unk0x554450 != 6 && speed < g_unk0x53156c) {
+				if (g_unk0x554450 != 6 && speed < 30.0f) {
 					return;
 				}
 				touching = 1;
