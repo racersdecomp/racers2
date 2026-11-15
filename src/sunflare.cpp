@@ -61,8 +61,6 @@ public:
 const float c_sunFlarePi = 3.1415927f;
 
 // Time scale of the fade.
-// GLOBAL: LEGORACERS2 0x532aec
-const float c_sunFlareFadeScale = 150.0f;
 
 // Size of each flare (screen fraction) and the texture it uses.
 // GLOBAL: LEGORACERS2 0x5471a0
@@ -160,7 +158,7 @@ void cSunFlare::FUN_004a2f10()
 // FUNCTION: LEGORACERS2 0x46f0a0
 int cSunFlare::VTable0x18(float p_time)
 {
-	float step = (1.0f / (c_sunFlareFadeScale / g_unk0x579114)) * m_maxFade;
+	float step = (1.0f / (150.0f / g_unk0x579114)) * m_maxFade;
 
 	if (m_visible == 0) {
 		if (0.0f < m_fade) {

@@ -273,7 +273,7 @@ void cShockwave::FUN_004aa790()
 		top.m_y = raw.m_y + g_unk0x52f2d0;
 
 		for (int i = 0; i < 6; i++) {
-			m_ring.FUN_0048ad00(m_unk0x670[i], (((m_unk0x670[i] * 0.0125f) * g_unk0x52f408) + g_unk0x52f408) * g_unk0x53156c, FUN_0048ada0(m_unk0x670[i]), m_unk0x688[i], &top);
+			m_ring.FUN_0048ad00(m_unk0x670[i], (((m_unk0x670[i] * 0.0125f) * g_unk0x52f408) + g_unk0x52f408) * 30.0f, FUN_0048ada0(m_unk0x670[i]), m_unk0x688[i], &top);
 		}
 
 		m_sparks.FUN_0048b2e0(&raw);

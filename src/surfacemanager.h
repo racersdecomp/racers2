@@ -3,10 +3,23 @@
 
 #include "objectlist.h"
 
-// One surface description, 0x14 bytes. Only the first float is known.
+// One surface description, 0x14 bytes. cTerrain2::VTable0x0c (0x4cb6d0) fills one in from the terrain.
 struct sSurface {
-	float m_unk0x00;     // 0x00
-	float m_unk0x04[4];  // 0x04
+	float m_unk0x00;           // 0x00
+	float m_unk0x04;           // 0x04
+	float m_unk0x08;           // 0x08
+	unsigned char m_unk0x0c;   // 0x0c
+	unsigned char m_unk0x0d;   // 0x0d
+	unsigned char m_unk0x0e;   // 0x0e
+	unsigned char m_unk0x0f;   // 0x0f
+	short m_unk0x10;           // 0x10
+	union {
+		unsigned short m_unk0x12;  // 0x12 bit 0 / bit 1: two flags
+		struct {
+			unsigned short m_bit0 : 1;
+			unsigned short m_bit1 : 1;
+		} m_flags;
+	};
 };
 
 // The part of the object description that the surface manager copies (from description + 0x34).

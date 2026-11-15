@@ -1,5 +1,6 @@
 #include "collisionbody.h"
 #include "collisiongrid.h"
+#include "hullhits.h"
 #include "hullmodel.h"
 
 #include "maths.h"
@@ -22,16 +23,6 @@ inline float FUN_inline_Abs(float p_value)
 
 void FUN_00507120(sVec3* p_dst, sVec3 p_v);
 void FUN_00507170(sVec3* p_dst, sVec3 p_v);
-
-// Four contacts (a, b, and optionally c, d) combined into one normal (0x5071c0).
-struct sUnk0x5071c0 {
-	int FUN_005071c0(cUnk0x505300* p_box, sContact* p_out);
-
-	sContact* m_a; // 0x00
-	sContact* m_b; // 0x04
-	sContact* m_c; // 0x08
-	sContact* m_d; // 0x0c
-};
 
 // FUNCTION: LEGORACERS2 0x505300
 cUnk0x505300::cUnk0x505300()
@@ -882,11 +873,11 @@ int sUnk0x5071c0::FUN_005071c0(cUnk0x505300* p_box, sContact* p_out)
 		x = dst[0] + add[0];
 	}
 	else {
-		src = (float*) &m_c->m_unk0x0c;
+		src = (float*) &m_c->m_normal;
 		dst[0] = src[0];
 		dst[1] = src[1];
 		dst[2] = src[2];
-		add = (float*) &m_d->m_unk0x0c;
+		add = (float*) &m_d->m_normal;
 		x = add[0] + dst[0];
 	}
 	dst[0] = x;

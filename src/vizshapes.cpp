@@ -245,9 +245,9 @@ int FUN_00502340(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 	FUN_00501e70(boxVertices, &boxVertexCount, boxIndices, &boxIndexCount);
 	*p_vertexCount = 0;
 	for (i = 0; i < coneVertexCount; i++) {
-		coneVertices[i].m_x = coneVertices[i].m_x * g_unk0x52fae0;
+		coneVertices[i].m_x = coneVertices[i].m_x * 0.05f;
 		coneVertices[i].m_y = coneVertices[i].m_y * 0.2f;
-		coneVertices[i].m_z = coneVertices[i].m_z * g_unk0x52fae0;
+		coneVertices[i].m_z = coneVertices[i].m_z * 0.05f;
 		coneVertices[i].m_y = coneVertices[i].m_y + g_unk0x52f3f8;
 		p_vertices[*p_vertexCount].m_x = coneVertices[i].m_x;
 		p_vertices[*p_vertexCount].m_y = coneVertices[i].m_y;

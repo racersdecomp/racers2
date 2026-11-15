@@ -1,0 +1,707 @@
+#include "uniquebricks.h"
+
+#include "carbuildercollision.h"
+#include "file.h"
+#include "gmglobals.h"
+#include "maths.h"
+#include "memmanager.h"
+#include "model.h"
+#include "unk4337b0.h"
+
+#include <math.h>
+#include <string.h>
+
+// Unit 0x404a30 - 0x405f50: the second half of cUniqueBricks (uniquebricks.cpp is the first): it loads
+// the models of the bricks, makes the turned copies and works out each copy's bounding box and its
+// offset from the grid. 0x404a20 (jmp thunk) / 0x404a30 is the maths.h 2 pi initialiser (not
+// annotated; the g_twoPi copy at 0x553a4c). 0x405f40 onward are the initialisers of the next unit.
+
+// One word per brick: bit 0 = used, bit n = used turned by n quarter turns; 0xf = all.
+// GLOBAL: LEGORACERS2 0x553a50
+unsigned int g_brickMask[0x200];
+
+// The variant records of a brick.
+static inline sUniqueBrickVariant* FUN_inline_Variants(sUniqueBrick* p_brick)
+{
+	return (sUniqueBrickVariant*) p_brick->m_unk0x8c;
+}
+
+// Loads the models of the bricks that are used (the mask is made from the world's lists and the
+// lists of the cUniqueBricks description), makes the turned copies of the ones that can turn and
+// reports the progress. p_turn: make the copies.
+// FUNCTION: LEGORACERS2 0x404a40
+void cUniqueBricks::FUN_00404a40(int p_turn)
+{
+	float range = m_unk0x27a00 - m_unk0x279fc;
+	cUnk0x4338c0* progress = 0;
+	if (m_unk0x279fc >= 0.0f && m_unk0x27a00 >= 0.0f) {
+		progress = g_unk0x5544cc;
+	}
+
+	for (int n = 0; n < m_count; n++) {
+		g_brickMask[n] = 0;
+	}
+	FUN_00404e70(m_unk0xe0.m_name, g_brickMask, -1);
+	FUN_00404e70(m_unk0x160.m_name, g_brickMask, -1);
+
+	if (m_unk0x1ec + m_unk0x1e4 != 0) {
+		for (int j = 0; j < m_unk0x1ec + m_unk0x1e4; j++) {
+			void** list;
+			int index;
+			if (j < m_unk0x1e4) {
+				list = m_unk0x1e0;
+				index = j;
+			}
+			else {
+				list = m_unk0x1e8;
+				index = j - m_unk0x1e4;
+			}
+			int* entry = (int*) list[index];
+			for (int k = 0; k < entry[0]; k++) {
+				int* rec = entry + 0xc + k * 5;
+				g_brickMask[rec[0]] |= 1;
+				g_brickMask[rec[0]] |= 1 << rec[1];
+			}
+		}
+	}
+
+	int count = m_count;
+	m_unk0x27a0c = count;
+	float step = 0.8f / (float) count;
+	for (int i = 0; i < m_count; i++) {
+		sUniqueBrick* brick = &m_bricks[i];
+		sUniqueBrickVariant* variants = FUN_inline_Variants(brick);
+		if (progress) {
+			progress->FUN_00502a10((float) (i + 1) * step * range + m_unk0x279fc);
+			progress->FUN_004339e0(0);
+		}
+
+		if (g_brickMask[i] == 0) {
+			brick->m_unk0x00 = 0;
+			for (int v = 0; v < 4; v++) {
+				variants[v].m_model = 0;
+			}
+			continue;
+		}
+
+		int category;
+		brick->m_unk0x00 = 1;
+		cModel* model = cModel::FUN_004a7d40((const char*) FUN_00404830(i, &category), 1, 0, 1);
+		variants[0].m_model = model;
+		brick->m_unk0x84 = i;
+		FUN_00405820(brick);
+		for (int v = 1; v < 4; v++) {
+			if (p_turn && (g_brickMask[i] & (1 << v)) && category) {
+				variants[v].m_min = variants[0].m_min;
+				variants[v].m_max = variants[0].m_max;
+				cModel* copy = new cModel;
+				variants[v].m_model = copy;
+				copy->FUN_004a9070(*model);
+				FUN_00404ff0(brick, v);
+				FUN_00405330(brick, v);
+			}
+			else {
+				variants[v].m_model = 0;
+			}
+		}
+		FUN_00405330(brick, 0);
+	}
+
+	if (progress) {
+		progress->FUN_00502a10(range * 0.9f + m_unk0x279fc);
+		progress->FUN_004339e0(0);
+	}
+	if (m_useCollision) {
+		m_collision->FUN_004035d0();
+	}
+	if (progress) {
+		progress->FUN_00502a10(range + m_unk0x279fc);
+		progress->FUN_004339e0(0);
+	}
+}
+
+// Frees the models, last brick and last rotation first.
+// FUNCTION: LEGORACERS2 0x404e00
+void cUniqueBricks::FUN_00404e00()
+{
+	for (int i = m_count - 1; i >= 0; i--) {
+		sUniqueBrickVariant* variants = FUN_inline_Variants(&m_bricks[i]);
+		for (int v = 3; v >= 0; v--) {
+			cModel* model = variants[v].m_model;
+			if (model) {
+				if (v == 0) {
+					g_modelCache.FUN_004a7a70(model);
+				}
+				else {
+					delete model;
+				}
+			}
+		}
+	}
+}
+
+// Reads a list of brick names and marks the bricks: all rotations in p_mask (when given) and the
+// slot's bit in the brick's m_unk0x138.
+// FUNCTION: LEGORACERS2 0x404e70
+int cUniqueBricks::FUN_00404e70(const char* p_name, unsigned int* p_mask, int p_slot)
+{
+	if (*p_name == 0) {
+		return 0;
+	}
+
+	cFile file(p_name, 0, 0);
+	int size = file.FUN_004a22c0();
+	char* buffer = (char*) cMemManager::GetInstance()->Alloc(size + 0x40, "temp buffer for Unique Blocks mask");
+	file.FUN_004a2290(buffer, size, 1);
+	file.FUN_004a22b0();
+
+	char* end = buffer + size - 1;
+	char* cursor = buffer;
+	*end = 0;
+
+	sBrickInfo info;
+	int done;
+	do {
+		done = FUN_00404450(&cursor, end, &info, 1);
+		if (info.m_name.m_name[0]) {
+			int id = FUN_00404870(info.m_name.m_name);
+			if (id > -1) {
+				if (p_mask) {
+					p_mask[id] |= 0xf;
+				}
+				if (p_slot >= 0 && p_slot < 5) {
+					m_bricks[id].m_unk0x138 |= 1 << p_slot;
+				}
+			}
+		}
+	} while (!done);
+
+	cMemManager::GetInstance()->Free(buffer);
+	return 1;
+}
+
+// Marks the bricks of the three lists of a world.
+// FUNCTION: LEGORACERS2 0x404f90
+void cUniqueBricks::FUN_00404f90(int p_world, sFileName* p_generic, sFileName* p_list, sFileName* p_extra)
+{
+	FUN_00404e70(p_generic->m_name, 0, p_world);
+	FUN_00404e70(p_list->m_name, 0, p_world);
+	FUN_00404e70(p_extra->m_name, 0, p_world);
+}
+
+// The model of a brick in a rotation.
+// FUNCTION: LEGORACERS2 0x404fd0
+cModel* cUniqueBricks::FUN_00404fd0(int p_brick, int p_rot)
+{
+	return FUN_inline_Variants(&m_bricks[p_brick])[p_rot].m_model;
+}
+
+// Turns the copy of the model by p_rot quarter turns about the vertical axis (positions, normals and
+// the texture coordinates of the pin / hole meshes) and rotates the bounding box.
+// FUNCTION: LEGORACERS2 0x404ff0
+void cUniqueBricks::FUN_00404ff0(sUniqueBrick* p_brick, int p_rot)
+{
+	sUniqueBrickVariant* variants = FUN_inline_Variants(p_brick);
+	sUniqueBrickVariant* variant = &variants[p_rot];
+	cModel* model = variant->m_model;
+	int meshCount = model->m_groups->m_numMeshes;
+
+	if (meshCount > 0) {
+		int offset = 0;
+		for (int m = meshCount; m != 0; m--, offset += 0x3c) {
+			sModelMesh* mesh = (sModelMesh*) ((char*) model->m_groups->m_meshes + offset);
+			cVertexBufferView* vb = mesh->m_unk0x0c;
+			vb->VTable0x04(0, vb->VTable0x30(), 0, 0);
+			vb->VTable0x4c(0);
+			int n = vb->VTable0x30();
+			if (n > 0) {
+				do {
+					sVec3* pos = vb->VTable0x58();
+					sVec3* normal = vb->VTable0x60();
+					if (p_rot == 1) {
+						float t = pos->m_z;
+						pos->m_z = -pos->m_x;
+						pos->m_x = t;
+						t = normal->m_z;
+						normal->m_z = -normal->m_x;
+						normal->m_x = t;
+					}
+					else if (p_rot == 2) {
+						pos->m_x = -pos->m_x;
+						pos->m_z = -pos->m_z;
+						normal->m_x = -normal->m_x;
+						normal->m_z = -normal->m_z;
+					}
+					else if (p_rot == 3) {
+						float t = pos->m_x;
+						pos->m_x = -pos->m_z;
+						pos->m_z = t;
+						t = normal->m_x;
+						normal->m_x = -normal->m_z;
+						normal->m_z = t;
+					}
+					vb->VTable0x50();
+					n--;
+				} while (n != 0);
+			}
+			vb->VTable0x08(1);
+		}
+
+		offset = 0;
+		for (int m2 = meshCount; m2 != 0; m2--, offset += 0x3c) {
+			sModelMesh* mesh = (sModelMesh*) ((char*) model->m_groups->m_meshes + offset);
+			if (FUN_00405a00(mesh)) {
+				sUnk0x08* layer = mesh->FUN_inline_FindLayer(0);
+				unsigned char set = ((unsigned char*) layer)[6] & 0xf;
+				cVertexBufferView* vb = mesh->m_unk0x0c;
+				vb->VTable0x04(0, vb->VTable0x30(), 0, 0);
+				vb->VTable0x4c(0);
+				int n = vb->VTable0x30();
+				if (n > 0) {
+					do {
+						vb->VTable0x58();
+						float* uv = vb->VTable0x70(set);
+						if (p_rot == 1) {
+							float t = uv[1];
+							uv[1] = -uv[0];
+							uv[0] = t;
+						}
+						else if (p_rot == 2) {
+							uv[0] = -uv[0];
+							uv[1] = -uv[1];
+						}
+						else if (p_rot == 3) {
+							float t = uv[1];
+							uv[1] = uv[0];
+							uv[0] = -t;
+						}
+						vb->VTable0x50();
+						n--;
+					} while (n != 0);
+				}
+				vb->VTable0x08(1);
+			}
+		}
+	}
+
+	sVec3 min = variants[0].m_min;
+	sVec3 max = variants[0].m_max;
+	if (p_rot == 1) {
+		float t = min.m_z;
+		min.m_z = -min.m_x;
+		min.m_x = t;
+		t = max.m_z;
+		max.m_z = -max.m_x;
+		max.m_x = t;
+	}
+	else if (p_rot == 2) {
+		min.m_x = -min.m_x;
+		min.m_z = -min.m_z;
+		max.m_x = -max.m_x;
+		max.m_z = -max.m_z;
+	}
+	else if (p_rot == 3) {
+		float t = min.m_x;
+		min.m_x = -min.m_z;
+		min.m_z = t;
+		t = max.m_x;
+		max.m_x = -max.m_z;
+		max.m_z = t;
+	}
+	if (min.m_x > max.m_x) {
+		float t = min.m_x;
+		min.m_x = max.m_x;
+		max.m_x = t;
+	}
+	if (min.m_z > max.m_z) {
+		float t = min.m_z;
+		min.m_z = max.m_z;
+		max.m_z = t;
+	}
+	variant->m_min = min;
+	variant->m_max = max;
+}
+
+// Snaps the rotation's box to the grid (m_unk0x58 across, m_unk0x5c high) around the stud / pin
+// position and works out the offset of the model's origin from the grid.
+// FUNCTION: LEGORACERS2 0x405330
+void cUniqueBricks::FUN_00405330(sUniqueBrick* p_brick, int p_rot)
+{
+	float invGrid = 1.0f / m_unk0x58;
+	sVec3 shift;
+	shift.m_x = 0.0f;
+	shift.m_y = 0.0f;
+	shift.m_z = 0.0f;
+	sUniqueBrickVariant* variant = &FUN_inline_Variants(p_brick)[p_rot];
+	cModel* model = variant->m_model;
+	int meshCount = model->m_groups->m_numMeshes;
+	sVec3 min = variant->m_min;
+	float invHeight = 1.0f / m_unk0x5c;
+	sVec3 size;
+	size.m_x = variant->m_max.m_x - min.m_x;
+	size.m_y = variant->m_max.m_y - min.m_y;
+	size.m_z = variant->m_max.m_z - min.m_z;
+
+	float centreX = size.m_x * 0.5f + min.m_x;
+	float centreZ = size.m_z * 0.5f + min.m_z;
+
+	int found = 0;
+	int offset = 0;
+	for (int m = 0; m < meshCount; m++, offset += 0x3c) {
+		sModelMesh* mesh = (sModelMesh*) ((char*) model->m_groups->m_meshes + offset);
+		sVec3 pos;
+		if (FUN_00405a00(mesh) && FUN_00405ab0(mesh, &pos.m_x)) {
+			pos.m_x = pos.m_x - centreX;
+			pos.m_y = pos.m_y - min.m_y;
+			pos.m_z = pos.m_z - centreZ;
+			float a = pos.m_x * invGrid;
+			float b = pos.m_y * invHeight;
+			float c = pos.m_z * invGrid;
+			int ia = FUN_inline_FloatToInt(a);
+			int ib = FUN_inline_FloatToInt(b);
+			int ic = FUN_inline_FloatToInt(c);
+			float fa = a - (float) ia;
+			float fb = b - (float) ib;
+			float fc = c - (float) ic;
+			if (fa > 0.0f) {
+				fa = fa - 1.0f;
+			}
+			if (fb > 0.4f) {
+				fb = fb - 1.0f;
+			}
+			if (fb < -0.6f) {
+				fb = fb + 1.0f;
+			}
+			if (fc > 0.0f) {
+				fc = fc - 1.0f;
+			}
+			shift.m_x = fa * m_unk0x58;
+			shift.m_y = fb * m_unk0x5c;
+			shift.m_z = fc * m_unk0x58;
+			found = 1;
+			break;
+		}
+	}
+	if (!found) {
+		float sx = size.m_x * invGrid;
+		if (FUN_inline_FloatToInt(sx) & 1) {
+			shift.m_x = -(m_unk0x58 * 0.5f);
+		}
+		float sz = size.m_z * invGrid;
+		if (FUN_inline_FloatToInt(sz) & 1) {
+			shift.m_z = -(m_unk0x58 * 0.5f);
+		}
+	}
+
+	sVec3 base;
+	if (p_brick->m_category == 0 && FUN_00405cf0(p_brick->m_unk0x84, p_rot, &base, 0)) {
+		float t = (base.m_y - min.m_y) * invHeight;
+		float rounded = (float) FUN_inline_FloatToInt(t + 0.49f);
+		shift.m_y = -((rounded - t) * m_unk0x5c);
+	}
+
+	float minX = centreX + shift.m_x;
+	float minZ = centreZ + shift.m_z;
+	float limit = variant->m_min.m_x + 0.01f;
+	float x = minX;
+	if (limit < x) {
+		do {
+			x = x - m_unk0x58;
+		} while (limit < x);
+	}
+	limit = variant->m_min.m_z + 0.01f;
+	float z = minZ;
+	if (limit < z) {
+		do {
+			z = z - m_unk0x58;
+		} while (limit < z);
+	}
+	variant->m_min.m_x = x;
+	variant->m_min.m_y = min.m_y;
+	variant->m_min.m_z = z;
+
+	limit = variant->m_max.m_x - 0.01f;
+	float maxX = minX;
+	if (maxX < limit) {
+		do {
+			maxX = maxX + m_unk0x58;
+		} while (maxX < limit);
+	}
+	float maxY = min.m_y;
+	if (maxY < variant->m_max.m_y) {
+		do {
+			maxY = maxY + m_unk0x5c;
+		} while (maxY < variant->m_max.m_y);
+	}
+	limit = variant->m_max.m_z - 0.01f;
+	float maxZ = minZ;
+	if (maxZ < limit) {
+		do {
+			maxZ = maxZ + m_unk0x58;
+		} while (maxZ < limit);
+	}
+	variant->m_max.m_x = maxX;
+	variant->m_max.m_y = maxY;
+	variant->m_max.m_z = maxZ;
+
+	int cellsX = FUN_inline_FloatToInt((maxX - x) * invGrid);
+	int cellsZ = FUN_inline_FloatToInt((maxZ - z) * invGrid);
+	variant->m_offset.m_x = x;
+	variant->m_offset.m_y = min.m_y;
+	variant->m_offset.m_z = z;
+	variant->m_offset.m_x = (float) (cellsX >> 1) * m_unk0x58 + variant->m_offset.m_x;
+	variant->m_offset.m_y = shift.m_y + variant->m_offset.m_y;
+	variant->m_offset.m_z = (float) (cellsZ >> 1) * m_unk0x58 + variant->m_offset.m_z;
+	variant->m_offset.m_x = variant->m_offset.m_x * -1.0f;
+	variant->m_offset.m_y = variant->m_offset.m_y * -1.0f;
+	variant->m_offset.m_z = variant->m_offset.m_z * -1.0f;
+}
+
+// The bounding box of rotation 0 over every vertex of every mesh.
+// FUNCTION: LEGORACERS2 0x405820
+void cUniqueBricks::FUN_00405820(sUniqueBrick* p_brick)
+{
+	sVec3 min;
+	sVec3 max;
+	min.m_x = 9999.9f;
+	min.m_y = 9999.9f;
+	min.m_z = 9999.9f;
+	max.m_x = -9999.9f;
+	max.m_y = -9999.9f;
+	max.m_z = -9999.9f;
+
+	cModel* model = FUN_inline_Variants(p_brick)[0].m_model;
+	int meshCount = model->m_groups->m_numMeshes;
+	if (meshCount > 0) {
+		int offset = 0;
+		for (int m = meshCount; m != 0; m--, offset += 0x3c) {
+			cVertexBufferView* vb = ((sModelMesh*) ((char*) model->m_groups->m_meshes + offset))->m_unk0x0c;
+			vb->VTable0x04(0, vb->VTable0x30(), 0, 0);
+			vb->VTable0x4c(0);
+			int n = vb->VTable0x30();
+			if (n > 0) {
+				do {
+					sVec3* p = vb->VTable0x58();
+					if (p->m_x < min.m_x) {
+						min.m_x = p->m_x;
+					}
+					if (p->m_x > max.m_x) {
+						max.m_x = p->m_x;
+					}
+					if (p->m_y < min.m_y) {
+						min.m_y = p->m_y;
+					}
+					if (p->m_y > max.m_y) {
+						max.m_y = p->m_y;
+					}
+					if (p->m_z < min.m_z) {
+						min.m_z = p->m_z;
+					}
+					if (p->m_z > max.m_z) {
+						max.m_z = p->m_z;
+					}
+					vb->VTable0x50();
+					n--;
+				} while (n != 0);
+			}
+			vb->VTable0x08(0);
+		}
+	}
+
+	sUniqueBrickVariant* variant = FUN_inline_Variants(p_brick);
+	variant->m_min = min;
+	variant->m_max = max;
+}
+
+// Substring test: is p_needle in p_haystack?
+// FUNCTION: LEGORACERS2 0x4059a0
+int FUN_004059a0(const char* p_needle, const char* p_haystack)
+{
+	int needleLength = (int) strlen(p_needle);
+	int start = 0;
+	int matched = 0;
+	int length = (int) strlen(p_haystack);
+	if (length > 0) {
+		do {
+			if (p_needle[matched] == p_haystack[matched + start]) {
+				matched++;
+			}
+			else {
+				start = matched + start + 1;
+				matched = 0;
+			}
+			if (matched == needleLength) {
+				return 1;
+			}
+		} while (start < length);
+	}
+	return 0;
+}
+
+// The pin / hole meshes: the ones whose layer-0 texture name has PIN (but not PINK), HOLE or UND in it.
+// Returns the vertex count of the mesh.
+// FUNCTION: LEGORACERS2 0x405a00
+int cUniqueBricks::FUN_00405a00(sModelMesh* p_mesh)
+{
+	sUnk0x08* layer = p_mesh->FUN_inline_FindLayer(0);
+	int id = -1;
+	if (layer) {
+		id = layer->m_unk0x04.m_unk0x00;
+	}
+	char* name = ((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x114(id)->m_name;
+	if (FUN_004059a0("PIN", name) && !FUN_004059a0("PINK", name)) {
+		return p_mesh->m_unk0x0c->VTable0x30();
+	}
+	if (FUN_004059a0("HOLE", name)) {
+		return p_mesh->m_unk0x0c->VTable0x30();
+	}
+	if (FUN_004059a0("UND", name)) {
+		return p_mesh->m_unk0x0c->VTable0x30();
+	}
+	return 0;
+}
+
+// The centre of a pin mesh's footprint when it is a whole number of grid cells wide (or narrower
+// than one cell); writes x, the top y and z to p_out.
+// FUNCTION: LEGORACERS2 0x405ab0
+int cUniqueBricks::FUN_00405ab0(sModelMesh* p_mesh, float* p_out)
+{
+	cVertexBufferView* vb = p_mesh->m_unk0x0c;
+	int n = vb->VTable0x30();
+	if (n != 0) {
+		float minX = 3.4028235e+38f;
+		float minY = 3.4028235e+38f;
+		float minZ = 3.4028235e+38f;
+		float maxX = -3.4028235e+38f;
+		float maxY = -3.4028235e+38f;
+		float maxZ = -3.4028235e+38f;
+		vb->VTable0x04(0, n, 0, 0);
+		for (int i = 0; i < n; i++) {
+			vb->VTable0x4c(i);
+			sVec3* p = vb->VTable0x58();
+			if (p->m_x < minX) {
+				minX = p->m_x;
+			}
+			if (p->m_y < minY) {
+				minY = p->m_y;
+			}
+			if (p->m_z < minZ) {
+				minZ = p->m_z;
+			}
+			if (p->m_x > maxX) {
+				maxX = p->m_x;
+			}
+			if (p->m_y > maxY) {
+				maxY = p->m_y;
+			}
+			if (p->m_z > maxZ) {
+				maxZ = p->m_z;
+			}
+		}
+		vb->VTable0x08(0);
+
+		float centreZ = (minZ + maxZ) * 0.5f;
+		float cellsX = (1.0f / m_unk0x58) * (maxX - minX);
+		if (cellsX >= 0.02f) {
+			if (cellsX >= 0.9f) {
+				if (0.05f <= fabs(cellsX - (float) FUN_inline_FloatToInt(cellsX))) {
+					return 0;
+				}
+			}
+			else {
+				minX = m_unk0x58 * 0.5f + (maxX + minX) * 0.5f;
+			}
+			p_out[0] = minX;
+			p_out[1] = maxY;
+			float cellsZ = (1.0f / m_unk0x58) * (maxZ - minZ);
+			if (cellsZ >= 0.02f) {
+				if (cellsZ < 0.9f) {
+					p_out[2] = m_unk0x58 * 0.5f + centreZ;
+					return 1;
+				}
+				if (fabs(cellsZ - (float) FUN_inline_FloatToInt(cellsZ)) < 0.05f) {
+					p_out[2] = minZ;
+					return 1;
+				}
+			}
+		}
+	}
+	return 0;
+}
+
+// The seat position of a brick: the average x / z of the SEAT_POS mesh's vertices, y at the lowest
+// float; p_flag adds the rotation's offset.
+// FUNCTION: LEGORACERS2 0x405cf0
+int cUniqueBricks::FUN_00405cf0(int p_brick, int p_rot, sVec3* p_out, int p_flag)
+{
+	p_out->m_x = 0.0f;
+	p_out->m_y = 0.0f;
+	p_out->m_z = 0.0f;
+	float highest = 0.0f;
+	sUniqueBrick* brick = &m_bricks[p_brick];
+	if (brick->m_category != 0) {
+		return 0;
+	}
+
+	int found = 0;
+	sUniqueBrickVariant* variant = &FUN_inline_Variants(brick)[p_rot];
+	cModel* model = variant->m_model;
+	int meshCount = model->m_groups->m_numMeshes;
+	int offset = 0;
+	for (int m = 0; m < meshCount; m++, offset += 0x3c) {
+		sModelMesh* mesh = (sModelMesh*) ((char*) model->m_groups->m_meshes + offset);
+		int n = FUN_00405ed0(mesh);
+		if (n) {
+			cVertexBufferView* vb = mesh->m_unk0x0c;
+			found = 1;
+			vb->VTable0x04(0, n, 0, 0);
+			vb->VTable0x4c(0);
+			int left = n;
+			if (left > 0) {
+				do {
+					sVec3* p = vb->VTable0x58();
+					p_out->m_x = p_out->m_x + p->m_x;
+					p_out->m_y = p_out->m_y + p->m_y;
+					p_out->m_z = p->m_z + p_out->m_z;
+					if (highest < p->m_y) {
+						highest = p->m_y;
+					}
+					vb->VTable0x50();
+					left--;
+				} while (left != 0);
+			}
+			vb->VTable0x08(0);
+			p_out->m_y = -3.4028235e+38f;
+			float inverse = 1.0f / (float) n;
+			p_out->m_x = inverse * p_out->m_x;
+			p_out->m_z = inverse * p_out->m_z;
+			break;
+		}
+	}
+
+	if (p_flag && found) {
+		sVec3* offsetVec = &variant->m_offset;
+		float y = offsetVec->m_y;
+		float z = offsetVec->m_z;
+		p_out->m_x = offsetVec->m_x + p_out->m_x;
+		p_out->m_y = y + p_out->m_y;
+		p_out->m_z = z + p_out->m_z;
+	}
+	return found;
+}
+
+// The vertex count of the SEAT_POS mesh (the layer-0 texture is named SEAT_POS), else 0.
+// FUNCTION: LEGORACERS2 0x405ed0
+int cUniqueBricks::FUN_00405ed0(sModelMesh* p_mesh)
+{
+	sUnk0x08* layer = p_mesh->FUN_inline_FindLayer(0);
+	int id = -1;
+	if (layer) {
+		id = layer->m_unk0x04.m_unk0x00;
+	}
+	char* name = ((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x114(id)->m_name;
+	if (FUN_004059a0("SEAT_POS", name)) {
+		return p_mesh->m_unk0x0c->VTable0x30();
+	}
+	return 0;
+}

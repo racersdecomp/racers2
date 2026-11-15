@@ -218,8 +218,8 @@ int cLegoStomperMech::VTable0x18(float p_time)
 	int result = cSkeleton::VTable0x18(p_time);
 	if (m_type) {
 		sStomperAnim* anim = *(sStomperAnim**) ((char*) m_unk0x1e4 + 0x90);
-		float rate = anim->m_src ? anim->m_src->m_rate : g_unk0x53156c;
-		float t = (g_unk0x53156c / rate) * anim->m_frame;
+		float rate = anim->m_src ? anim->m_src->m_rate : 30.0f;
+		float t = (30.0f / rate) * anim->m_frame;
 		if (m_wrapped && t < m_wrapTime) {
 			m_wrapped = 0;
 		}

@@ -821,7 +821,7 @@ sMiniFigColour::sMiniFigColour(const unsigned char* p_bytes)
 void cUnk0x5430f8::FUN_004403f0(const sVec3* p_pos, float p_strength, sMiniFigColour p_colour)
 {
 	if (p_strength >= g_unk0x52f3e4) {
-		if (p_strength > g_unk0x53156c) {
+		if (p_strength > 30.0f) {
 			p_strength = 30.0f;
 		}
 		cRandomFloat* rnd = &FUN_004b99b0()->m_float1;

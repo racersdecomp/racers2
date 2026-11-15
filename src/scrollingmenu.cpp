@@ -6,6 +6,13 @@
 #include "flare.h"
 #include "localisation.h"
 #include "memmanager.h"
+#include "mousecursor.h"
+#include "carbuilderwheel.h"
+#include "generalstatic.h"
+#include "carbuilderscreen.h"
+#include "gameflow.h"
+#include "gameview.h"
+#include <stdio.h>
 
 #include <math.h>
 #include <string.h>
@@ -15,6 +22,7 @@
 inline void cHudView::FUN_0046a2e0() { ((cCarBrickDisplay*) this)->FUN_0046a2e0(); }
 inline void cHudView::FUN_0046a4a0() { ((cCarBrickDisplay*) this)->FUN_0046a4a0(); }
 inline void cHudView::FUN_0046a880() { ((cCarBrickDisplay*) this)->FUN_0046a880(); }
+inline void cHudView::FUN_0046a8e0(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a) { ((cCarBrickDisplay*) this)->FUN_0046a8e0((int*) p_model, (float*) p_pos, (int) p_rot, p_a); }
 
 // 0x4604c0 / 0x4604d0: compiler-generated dynamic initialiser (pi + pi, from maths.h).
 
@@ -1011,18 +1019,99 @@ void cScrollingMenu::FUN_00461c20(int p_row, int p_id, unsigned int p_set, int p
 	}
 }
 
-// STUB: LEGORACERS2 0x461cc0
-char cScrollingMenu::FUN_00461cc0(int* p_in)
+// FUNCTION: LEGORACERS2 0x461cc0
+int cScrollingMenu::FUN_00461cc0(cMouseCursor* p_in)
 {
-	// 285 bytes, reads the pointer / pad state; not decompiled yet.
-	return 0;
+	int i = 0;
+	if ((p_in == 0) || (p_in->m_enabled == 0)) {
+		return 0;
+	}
+	p_in->FUN_00424160(0);
+	unsigned int pressed = p_in->m_pressed & 1;
+	int result = 0;
+	sOverlaySprite** arrow = m_arrows;
+	do {
+		if ((p_in->FUN_00424220(*arrow) != 0) && (p_in->FUN_00424160(1), pressed != 0)) {
+			result = (i != 0) + 1;
+		}
+		i++;
+		arrow++;
+	} while (i < 2);
+	float half = c_unk0x5326a8 * 0.5f;
+	float x0 = 0.5f - half;
+	float x1 = c_unk0x5326a8 + x0;
+	float y0 = c_unk0x5326bc - half;
+	float y1 = c_unk0x5326a8 + y0;
+	sMenuPairRaw pos;
+	p_in->FUN_00424130((sVec2*) &pos);
+	if ((((x0 <= pos.m_x) && (pos.m_x <= x1)) && (y0 <= pos.m_y)) && ((pos.m_y <= y1 && (p_in->FUN_00424160(1), pressed != 0)))) {
+		return 3;
+	}
+	return result;
 }
 
-// STUB: LEGORACERS2 0x461de0
+// FUNCTION: LEGORACERS2 0x461de0
 int cScrollingMenu::FUN_00461de0(float p_dt)
 {
-	// 789 bytes (over the limit for this worker).
-	return 0;
+	int i;
+	cMenuText** label = m_labels;
+	for (i = 2; i != 0; i--) {
+		(*label)->FUN_00463af0(p_dt);
+		label++;
+	}
+	m_numSprites = 0;
+	m_numObjects = 0;
+	m_numUnk0x1e60 = 0;
+	m_numTexts = 0;
+	if (p_dt < m_time) {
+		m_time = m_time - p_dt;
+		switch (m_state) {
+		case 1:
+			FUN_00463060();
+			break;
+		case 2:
+			FUN_004630c0();
+			break;
+		case 3:
+			FUN_00463120();
+			break;
+		case 4:
+			FUN_00463200();
+			break;
+		case 5:
+			FUN_004632f0();
+		}
+		if (m_state != 5) {
+			FUN_inline_HideUnused();
+		}
+		return 0;
+	}
+	if (m_unk0x2308 == 0) {
+		FUN_004626e0(m_row, m_current, 0.0f, 0.0f);
+	}
+	FUN_inline_HideUnused();
+	m_labels[m_flip == 0]->m_text->FUN_004b3950(0);
+	m_state = 0;
+	sOverlaySprite** arrow = m_arrows;
+	for (i = 2; i != 0; i--) {
+		(*arrow)->FUN_004b3030(m_arrowTex0);
+		arrow++;
+	}
+	switch (m_pending) {
+	case 1:
+		FUN_00461410();
+		break;
+	case 2:
+		FUN_004615a0();
+		break;
+	case 3:
+		FUN_00461740();
+		break;
+	case 4:
+		FUN_004618d0(-1);
+	}
+	m_pending = 0;
+	return 1;
 }
 
 // 0x462120 / 0x462130
@@ -1144,10 +1233,26 @@ void cScrollingMenu::FUN_00462350()
 	}
 }
 
-// STUB: LEGORACERS2 0x4624c0
+// FUNCTION: LEGORACERS2 0x4624c0
 void cScrollingMenu::FUN_004624c0()
 {
-	// 442 bytes, creates the 50 objects; not decompiled yet.
+	if (m_hasObjects) {
+		sObjectDescModel desc = (sObjectDescModel&) sObjectDescInit(
+			sObjectDescHeadCB(sObjectFlags(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24(g_unk0x553888)),
+			sPlacementDescInit(sVec3InitCB(0.0f, 0.0f, 0.0f), sQuatInit(sVec3InitCB(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f),
+			"Game Data\\Objects\\bricks\\square\\1X1 red.MD2"
+		);
+
+		cObject** object = m_objects;
+		int i;
+		for (i = 0x32; i != 0; i--) {
+			*object = new cGeneralStatic(9, &desc);
+			(*object)->FUN_004a2f10();
+			(*object)->m_flags |= 0x400000;
+			object++;
+		}
+		m_unk0x1ebc = ((int*) m_objects[0]->m_unk0x48)[2];
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x462680
@@ -1165,10 +1270,278 @@ void cScrollingMenu::FUN_00462680()
 	}
 }
 
-// STUB: LEGORACERS2 0x4626e0
+// FUNCTION: LEGORACERS2 0x4626e0
 void cScrollingMenu::FUN_004626e0(int p_row, sMenuItem* p_item, float p_x, float p_y)
 {
-	// 2426 bytes: draws one row of items (over the limit for this worker).
+	sMenuItem* item = p_item;
+	sMenuItem* startItem = p_item;
+	float y = c_unk0x5326bc + p_y;
+	float x = p_x + 0.5f;
+	float startX = x;
+	float step = c_unk0x5326b0 + c_unk0x5326a4;
+	int dir = m_table[p_row][ROW_DIR];
+	int backward = 0;
+	int done = 0;
+	float size;
+	float limit;
+	float pos[3];
+	float v[3];
+	float s;
+	sQuat quat;
+	sMatrix33 matrix;
+	cObject* obj;
+
+	while (1) {
+		if (x > -0.1f && x < 1.1f) {
+			size = c_unk0x5326a4;
+			if (0.5f - c_unk0x5326ac <= x && x <= c_unk0x5326ac + 0.5f) {
+				size = (c_unk0x5326a8 - c_unk0x5326a4) * (c_unk0x5326ac - (float) fabs(x - 0.5f)) * g_unk0x570c7c + c_unk0x5326a4;
+			}
+			if (item->m_unk0x34 == 0) {
+				sOverlaySprite* sprite = m_sprites[m_numSprites];
+				sMenuPairRaw spos;
+				spos.m_x = x;
+				m_numSprites++;
+				spos.m_y = y;
+				sprite->FUN_004b2e40((const sVec2*) &spos);
+				sprite->FUN_004b3030(item->m_unk0x28);
+				sMenuPairRaw ssize;
+				ssize.m_y = c_unk0x5326b8 * size;
+				ssize.m_x = size;
+				sprite->FUN_004b2f30((const sVec2*) &ssize);
+				sprite->FUN_004b2e20(1);
+			}
+			else if (item->m_unk0x34 == 1) {
+				obj = m_objects[m_numObjects];
+				float fx = x - 0.5f;
+				m_numObjects++;
+				((int*) obj->m_unk0x48)[2] = (int) item->m_model;
+				pos[0] = g_unk0x570cc8.m_x;
+				pos[2] = g_unk0x570cc8.m_z - fx * c_unk0x532698;
+				pos[1] = g_unk0x570cc8.m_y - c_unk0x532698 * p_y;
+				v[0] = pos[0];
+				v[2] = pos[2];
+				v[1] = pos[1];
+				cUnk0x54* camBody = (cUnk0x54*) ((char*) m_camera + 0x58);
+				float* cam = (float*) camBody->VTable0x14();
+				v[0] = v[0] - cam[0];
+				v[1] = v[1] - cam[1];
+				v[2] = v[2] - cam[2];
+				s = (1.0f - (size - c_unk0x5326a4) * (1.0f - 1.0f / c_unk0x53269c) * g_unk0x570cc0) * item->m_scale - 1.0f;
+				v[0] = v[0] * s;
+				v[1] = v[1] * s;
+				v[2] = s * v[2];
+				pos[0] = pos[0] + v[0];
+				pos[1] = v[1] + pos[1];
+				pos[2] = v[2] + pos[2];
+				pos[0] = pos[0] + item->m_offset[0];
+				pos[1] = pos[1] + item->m_offset[1];
+				pos[2] = pos[2] + item->m_offset[2];
+				cUnk0x54* body = (cUnk0x54*) ((char*) obj + 0x58);
+				body->VTable0x20((const sVec3*) pos);
+				FUN_004637f0((float*) &quat, item->m_unk0x50);
+				body->VTable0x24(&quat);
+				FUN_inline_ShowObject(obj);
+
+				int index = item->m_unk0x48;
+				if (index != -1) {
+					sCarBuilderEntry* entry = &g_unk0x570e08[index];
+					int wheel = g_unk0x554470->m_unk0x6c->FUN_00467ea0(entry->m_type);
+					if (wheel != 0) {
+						sQuat flip;
+						flip.m_x = 0.0f;
+						flip.m_y = 1.0f;
+						flip.m_z = 0.0f;
+						flip.m_w = 0.0f;
+						flip.FUN_004a5500(quat);
+						int i = 0;
+						do {
+							obj = m_objects[m_numObjects];
+							m_numObjects++;
+							((int*) obj->m_unk0x48)[2] = wheel;
+							float wx;
+							float wz;
+							if (entry->m_type < 2 || entry->m_type > 8) {
+								switch (i) {
+								case 1:
+									wx = entry->m_b.m_x + entry->m_a.m_x;
+									wz = entry->m_b.m_z + entry->m_a.m_z;
+									break;
+								case 2:
+									wx = entry->m_a.m_x - entry->m_b.m_x;
+									wz = entry->m_a.m_z - entry->m_b.m_z;
+									break;
+								case 3:
+									wx = entry->m_b.m_x + entry->m_a.m_x;
+									wz = entry->m_a.m_z - entry->m_b.m_z;
+									break;
+								default:
+									wx = entry->m_a.m_x - entry->m_b.m_x;
+									wz = entry->m_b.m_z + entry->m_a.m_z;
+								}
+							}
+							else {
+								switch (i) {
+								case 0:
+									wx = entry->m_b.m_x + entry->m_a.m_x;
+									wz = entry->m_b.m_z + entry->m_a.m_z;
+									break;
+								case 2:
+									wx = entry->m_b.m_x + entry->m_a.m_x;
+									wz = entry->m_a.m_z - entry->m_b.m_z;
+									break;
+								case 3:
+									wx = entry->m_a.m_x - entry->m_b.m_x;
+									wz = entry->m_a.m_z - entry->m_b.m_z;
+									break;
+								default:
+									wx = entry->m_a.m_x - entry->m_b.m_x;
+									wz = entry->m_b.m_z + entry->m_a.m_z;
+								}
+							}
+							sVec3 wv;
+							wv.m_x = wx;
+							wv.m_y = entry->m_a.m_y;
+							wv.m_z = wz;
+							matrix.FUN_004a4d30(&quat);
+							wv.FUN_004a4e00(matrix);
+							wv.m_x = wv.m_x + pos[0];
+							wv.m_y = wv.m_y + pos[1];
+							wv.m_z = wv.m_z + pos[2];
+							cUnk0x54* wbody = (cUnk0x54*) ((char*) obj + 0x58);
+							wbody->VTable0x20(&wv);
+							if ((i & 1) == 0) {
+								wbody->VTable0x24(&flip);
+							}
+							else {
+								wbody->VTable0x24(&quat);
+							}
+							if (entry->m_type > 8) {
+								if (!(obj->m_flags & 8)) {
+									obj->m_flags |= 8;
+								}
+							}
+							else {
+								FUN_inline_ShowObject(obj);
+							}
+							i++;
+						} while (i < 4);
+					}
+				}
+			}
+			else if (item->m_unk0x34 == 2) {
+				cMenuEffect* effect = m_unk0x1e60[m_numUnk0x1e60];
+				float fx = x - 0.5f;
+				m_numUnk0x1e60++;
+				pos[0] = g_unk0x570cc8.m_x;
+				pos[2] = g_unk0x570cc8.m_z - fx * c_unk0x532698;
+				pos[1] = g_unk0x570cc8.m_y - c_unk0x532698 * p_y;
+				v[0] = pos[0];
+				v[2] = pos[2];
+				v[1] = pos[1];
+				cUnk0x54* camBody = (cUnk0x54*) ((char*) m_camera + 0x58);
+				float* cam = (float*) camBody->VTable0x14();
+				v[0] = v[0] - cam[0];
+				v[1] = v[1] - cam[1];
+				v[2] = v[2] - cam[2];
+				sVec3 center;
+				FUN_00463550((sMenuBox*) item->m_unk0x30, &center);
+				s = (1.0f - (size - c_unk0x5326a4) * (1.0f - 1.0f / c_unk0x53269c) * g_unk0x570cc0) * 8.0f * item->m_scale - 1.0f;
+				v[0] = v[0] * s;
+				v[1] = v[1] * s;
+				v[2] = s * v[2];
+				pos[0] = pos[0] + v[0];
+				pos[1] = v[1] + pos[1];
+				pos[2] = v[2] + pos[2];
+				pos[0] = center.m_x + pos[0];
+				pos[1] = center.m_y + pos[1];
+				pos[2] = pos[2] + center.m_z;
+				pos[0] = pos[0] + item->m_offset[0];
+				pos[1] = pos[1] + item->m_offset[1];
+				pos[2] = pos[2] + item->m_offset[2];
+				FUN_004637f0((float*) &quat, item->m_unk0x50);
+				effect->FUN_0046a8e0((sHudModel*) item->m_unk0x30, (sHudVec3*) pos, &quat, 0);
+			}
+
+			if (item->m_values[dir] >= 0) {
+				if (m_texts[m_numTexts] == 0) {
+					sScrollTextDesc desc;
+					desc.m_unk0x30 = 0;
+					desc.m_clip0 = sMenuPair(0.0f, 0.0f);
+					desc.m_unk0x20 = 0;
+					desc.m_unk0x24 = 0;
+					desc.m_unk0x28 = 1.0f;
+					desc.m_clip1 = sMenuPair(1.0f, 1.0f);
+					desc.m_unk0x04 = -1;
+					desc.m_font = (sFont*) g_unk0x5544c4->m_font;
+					*(int*) &desc.m_unk0x2c = 3;
+					m_texts[m_numTexts] = g_overlayManager.FUN_004b3470((const sOverlayTextDesc*) &desc, -1);
+				}
+				cOverlayText* text = m_texts[m_numTexts];
+				m_numTexts++;
+				sName24 name;
+				sprintf((char*) &name, "%d", item->m_values[dir]);
+				text->FUN_004b3e50(0.7f);
+				sMenuPairRaw tpos;
+				tpos.m_x = x;
+				tpos.m_y = y - 0.04f;
+				text->FUN_004b3d40((const sVec2*) &tpos, -1);
+				text->FUN_004b3b70((const char*) &name, 9, 0);
+			}
+		}
+		limit = 1.1f - step;
+	test:
+		if (x <= limit) {
+			if (backward) {
+				goto back;
+			}
+			if (item != 0) {
+				goto forward;
+			}
+		}
+		backward = 1;
+		x = startX;
+		item = startItem;
+	back:
+		if (item != 0) {
+			if (!backward) {
+				goto forward;
+			}
+			item = item->m_prev[dir];
+			x = x - step;
+			goto found;
+		}
+		if (backward) {
+			done = 1;
+			goto check;
+		}
+	forward:
+		item = item->m_next[dir];
+		x = step + x;
+	found:
+		if (item != 0) {
+			unsigned int bit = 1 << dir;
+			while (1) {
+				if (item->m_mask & bit) {
+					goto check;
+				}
+				if (backward == 0) {
+					item = item->m_next[dir];
+				}
+				else {
+					item = item->m_prev[dir];
+				}
+				if (item == 0) {
+					break;
+				}
+			}
+		}
+		goto test;
+	check:
+		if (x < -0.1f || done) {
+			return;
+		}
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x463060
@@ -1259,10 +1632,69 @@ void cScrollingMenu::FUN_00463310(float p_alpha)
 	}
 }
 
-// STUB: LEGORACERS2 0x463390
+// FUNCTION: LEGORACERS2 0x463390
 void cScrollingMenu::FUN_00463390(cModel* p_model, sMenuItem* p_item)
 {
-	// 447 bytes, measures the model's vertices; not decompiled yet.
+	float min[3];
+	float max[3];
+	min[0] = 3.4028235e+38f;
+	min[1] = 3.4028235e+38f;
+	min[2] = 3.4028235e+38f;
+	max[0] = -3.4028235e+38f;
+	max[1] = -3.4028235e+38f;
+	max[2] = -3.4028235e+38f;
+
+	int meshes = p_model->m_groups->m_numMeshes;
+	if (meshes > 0) {
+		int i = 0;
+		do {
+			cVertexBufferView* vb = p_model->m_groups->m_meshes[i].m_unk0x0c;
+			int count = vb->VTable0x30();
+			vb->VTable0x04(0, count, 0, 0);
+			int v;
+			for (v = 0; v < count; v++) {
+				vb->VTable0x4c(v);
+				float* pos = (float*) vb->VTable0x58();
+				if (pos[0] > max[0]) {
+					max[0] = pos[0];
+				}
+				if (pos[0] < min[0]) {
+					min[0] = pos[0];
+				}
+				if (pos[1] > max[1]) {
+					max[1] = pos[1];
+				}
+				if (pos[1] < min[1]) {
+					min[1] = pos[1];
+				}
+				if (pos[2] > max[2]) {
+					max[2] = pos[2];
+				}
+				if (pos[2] < min[2]) {
+					min[2] = pos[2];
+				}
+			}
+			vb->VTable0x08(0);
+			i++;
+		} while (i < meshes);
+	}
+
+	float height = max[1] - min[1];
+	if (height <= c_unk0x5326e4) {
+		p_item->m_scale = 1.0f;
+	}
+	else {
+		p_item->m_scale = height * c_unk0x5326e0;
+	}
+	p_item->m_offset[0] = min[0];
+	p_item->m_offset[1] = min[1];
+	p_item->m_offset[2] = min[2];
+	p_item->m_offset[0] = max[0] + p_item->m_offset[0];
+	p_item->m_offset[1] = max[1] + p_item->m_offset[1];
+	p_item->m_offset[2] = max[2] + p_item->m_offset[2];
+	p_item->m_offset[0] = p_item->m_offset[0] * -0.5f;
+	p_item->m_offset[1] = p_item->m_offset[1] * -0.5f;
+	p_item->m_offset[2] = p_item->m_offset[2] * -0.5f;
 }
 
 // FUNCTION: LEGORACERS2 0x463550
