@@ -155,7 +155,7 @@ public:
 	virtual void VTable0x120(sUnk0x08* p_state, int p_unk) = 0;
 	virtual void VTable0x124() = 0;
 	virtual void VTable0x128() = 0;
-	virtual void VTable0x12c() = 0;
+	virtual void VTable0x12c(float p_a) = 0;
 	virtual void VTable0x130() = 0;
 	virtual void VTable0x134() = 0;
 	virtual void VTable0x138() = 0;
