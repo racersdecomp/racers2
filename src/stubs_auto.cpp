@@ -77,7 +77,6 @@
 #include "uniquebricks.h"
 #include "unk463b60.h"
 #include "unk679e34.h"
-#include "visualise.h"
 #include "voiceplayer.h"
 #include <streams.h>
 
@@ -1116,72 +1115,6 @@ int cCarBuilderScreen::FUN_00468350(float, cInputState*)
 const DIEFFECT* FUN_00473140(int, float, float, float)
 {
 	return 0;
-}
-
-// autostub: ??0cUnk0x4731f0@@QAE@XZ
-// STUB: LEGORACERS2 0x4731f0
-cUnk0x4731f0::cUnk0x4731f0()
-{
-}
-
-// autostub: ?FUN_00473250@cUnk0x4731f0@@QAEXXZ
-// STUB: LEGORACERS2 0x473250
-void cUnk0x4731f0::FUN_00473250()
-{
-}
-
-// autostub: ?FUN_00473bf0@cUnk0x4731f0@@QAEXXZ
-// STUB: LEGORACERS2 0x473bf0
-void cUnk0x4731f0::FUN_00473bf0()
-{
-}
-
-// autostub: ?FUN_00473c60@cUnk0x4731f0@@QAEXXZ
-// STUB: LEGORACERS2 0x473c60
-void cUnk0x4731f0::FUN_00473c60()
-{
-}
-
-// autostub: ?FUN_00473c80@cUnk0x4731f0@@QAEXXZ
-// STUB: LEGORACERS2 0x473c80
-void cUnk0x4731f0::FUN_00473c80()
-{
-}
-
-// autostub: ?FUN_00473f80@cUnk0x4731f0@@QAEXPAUsVec3@@M@Z
-// STUB: LEGORACERS2 0x473f80
-void cUnk0x4731f0::FUN_00473f80(sVec3*, float)
-{
-}
-
-// autostub: ?FUN_00473fb0@cUnk0x4731f0@@QAEXPAUsVec3@@MMHUsColour@@M@Z
-// STUB: LEGORACERS2 0x473fb0
-void cUnk0x4731f0::FUN_00473fb0(sVec3*, float, float, int, sColour, float)
-{
-}
-
-// autostub: ?FUN_00474010@cUnk0x4731f0@@QAEXPAUsVec3@@MMMHIIH@Z
-// STUB: LEGORACERS2 0x474010
-void cUnk0x4731f0::FUN_00474010(sVec3*, float, float, float, int, unsigned int, unsigned int, int)
-{
-}
-
-// autostub: ?FUN_00474170@cUnk0x4731f0@@QAEXPAUsVec3@@HHPAVcModel@@@Z
-// STUB: LEGORACERS2 0x474170
-void cUnk0x4731f0::FUN_00474170(sVec3*, int, int, cModel*)
-{
-}
-
-// autostub: ?FUN_004741d0@cUnk0x4731f0@@QAEXPAUsVec3@@MH@Z
-// STUB: LEGORACERS2 0x4741d0
-void cUnk0x4731f0::FUN_004741d0(sVec3*, float, int)
-{
-}
-
-// autostub: ??0sColour@@QAE@I@Z
-// STUB: LEGORACERS2 0x474280
-sColour::sColour(unsigned int)
-{
 }
 
 // autostub: ??0cUnk0x475a50@@QAE@XZ
