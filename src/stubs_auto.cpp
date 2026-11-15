@@ -1177,12 +1177,6 @@ int cDisplay::VTable0x164(int, int, int)
 	return 0;
 }
 
-// autostub: ?VTable0x18c@cDisplay@@UAEHXZ
-int cDisplay::VTable0x18c()
-{
-	return 0;
-}
-
 // autostub: ?FUN_0045f610@cGameManager@@QAEXXZ - 0x45f610 is annotated at src/materialfx.cpp:598
 void cGameManager::FUN_0045f610()
 {
