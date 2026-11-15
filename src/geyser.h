@@ -1,0 +1,78 @@
+#ifndef GEYSER_H
+#define GEYSER_H
+
+#include "effectsmanager.h"
+#include "particlepool.h"
+
+// Unit 0x4774e0 - 0x4780f0: cGeyser, a particle effect (the five-slot client interface of
+// particlepool.h) that throws up to 128 particles in a fountain. Eight of them are created up front
+// by cUnk0x477fd0 (effectsmanager.h, the effects manager's m_unk0x7c); the object factory "cGeyser"
+// (0x532f70) only starts the next free one from the description (0x477520).
+// Textures: game data\common\textures\geyser01.tga - geyser04.tga
+
+// One particle of a geyser: the 0x68-byte node of the particle pool seen with this effect's use
+// of its fields.
+// SIZE 0x68
+struct sGeyserParticle {
+	float m_vel[3];            // 0x00 velocity per update
+	unsigned int m_baseColor;  // 0x0c colour of the geyser
+	sVec3 m_pos;               // 0x10
+	unsigned int m_color;      // 0x1c current colour; the low byte is random at spawn, then fades
+	sUnk0x67a318Tex m_tex;     // 0x20
+	float m_unk0x34;           // 0x34
+	float m_width;             // 0x38
+	float m_height;            // 0x3c
+	int m_unk0x40;             // 0x40
+	int m_unk0x44;             // 0x44
+	int m_unk0x48;             // 0x48
+	float m_age;               // 0x4c
+	float m_life;              // 0x50 above 0: alive
+	float m_sideX;            // 0x54 sideways speed of this particle
+	float m_sideZ;            // 0x58
+	float m_ramp;              // 0x5c the geyser's ramp when the particle spawned
+	sUnk0x67a318Node* m_prev;  // 0x60
+	sUnk0x67a318Node* m_next;  // 0x64
+};
+
+// SIZE 0x298
+// VTABLE: LEGORACERS2 0x532f80 (0x532a3c is the base's)
+class cGeyser : public cUnk0x67a318Client {
+public:
+	cGeyser() : m_maxAge(4.0f)
+	{
+		for (int i = 0; i < 4; i++) {
+			m_tex[i].m_unk0x00 = 0;
+		}
+	}
+
+	void VTable0x00();        // 0x4775a0 init
+	int VTable0x04();         // 0x477830 update
+	void VTable0x08();        // 0x477f20 queue for drawing
+	void VTable0x0c(int p_a); // 0x477f50 draw
+	void VTable0x10();        // 0x4777a0 shut down
+
+	void FUN_00477e70(const sVec3* p_pos, int p_color, float p_strength); // start
+
+	float m_maxAge;                 // 0x004 particle lifetime
+	int m_state;                    // 0x008 0 idle, 1 rising, 2 full, 3 dying
+	sVec3 m_pos;                    // 0x00c
+	char m_unk0x18[0x0c];           // 0x018
+	unsigned int m_color;           // 0x024
+	float m_strength;               // 0x028 upward speed at full strength
+	float m_ramp;                   // 0x02c 0 - 1
+	float m_timer;                  // 0x030 time in the full state
+	float m_timer2;                 // 0x034 time in the idle state
+	sUnk0x67a318Node* m_part[0x80]; // 0x038
+	sUnk0x67a318Tex m_tex[4];       // 0x238
+	int m_texture[4];               // 0x288
+};
+
+// VTABLE: LEGORACERS2 0x532f70
+class cGeyserFactory : public cObjectFactory {
+public:
+	cGeyserFactory(const char* p_name) : cObjectFactory(p_name) {}
+
+	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+};
+
+#endif // GEYSER_H

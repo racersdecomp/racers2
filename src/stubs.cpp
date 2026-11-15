@@ -112,7 +112,7 @@
 // GLOBAL: LEGORACERS2 0x53ef20
 extern const char g_unk0x53ef20[] = "Saved Games";
 
-// STUB: LEGORACERS2 0x401410
+// FUNCTION: LEGORACERS2 0x401410
 cTypeId::cTypeId(int p_category)
 {
 	m_id = p_category << 8;
@@ -135,18 +135,6 @@ CPosPassThru::CPosPassThru(const TCHAR* pName, LPUNKNOWN pUnk, HRESULT* phr, IPi
 {
 }
 
-// STUB: LEGORACERS2 0x4f91f0
-sVec3* cUnk0x4f9100::FUN_004f91f0(sVec3* p_out)
-{
-	return p_out;
-}
-
-// STUB: LEGORACERS2 0x4f9340
-sVec3* cUnk0x4f9100::FUN_004f9340(sVec3* p_out)
-{
-	return p_out;
-}
-
 int cLR2App::VTable0x7c()
 {
 	return 1;
@@ -167,3 +155,9 @@ void cGeneralStatic::FUN_004a2fe0()
 // out-of-range operands are named, which cTexture::FUN_004da540's score depends on.
 // GLOBAL: LEGORACERS2 0x58b140
 cUnk0x58b140 g_unk0x58b140;
+
+// cMobileBody slot 0x08 is the shared `return 1` at 0x403920 (annotated elsewhere): not annotated here.
+int cMobileBody::Body0x08()
+{
+	return 1;
+}

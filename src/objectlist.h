@@ -113,6 +113,7 @@ public:
 	cObject* FUN_004a3780(const sName24* p_name, int p_unused, cBitSet* p_mask);
 
 	void FUN_004e67c0(float p_time);
+	int FUN_004e6ad0(class cContactBuffer** p_out); // collect the contacts and resolve them; returns their number
 	void FUN_004e6a00();
 	void FUN_004e7ae0(int* p_frame);
 	void FUN_004aa7b0(float p_dt); // objectrender.cpp
