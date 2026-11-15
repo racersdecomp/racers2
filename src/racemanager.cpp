@@ -831,6 +831,16 @@ int sUnk0x554474::FUN_0040ea20()
 	return 1;
 }
 
+// An sVec3 temporary built in an argument list (the original passes &sVec3(0, 0, 0)).
+struct sVec3Temp : public sVec3 {
+	sVec3Temp(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x40ea80
 void sUnk0x554474::FUN_0040ea80()
 {
@@ -839,11 +849,7 @@ void sUnk0x554474::FUN_0040ea80()
 		cAIObject* racer = FUN_inline_Racer(i);
 		racer->VTable0x64();
 		racer->FUN_004496a0(1);
-		sVec3 zero;
-		zero.m_x = 0;
-		zero.m_y = 0;
-		zero.m_z = 0;
-		racer->VTable0x5c(&zero, 1);
+		racer->VTable0x5c(&sVec3Temp(0, 0, 0), 1);
 	}
 }
 
