@@ -10,7 +10,20 @@
 #pragma comment(lib, "dinput8.lib")
 #pragma comment(lib, "dxguid.lib")
 
-int FUN_004aed00(LPDIRECTINPUTDEVICE8 p_device, HRESULT p_result, const char* p_what);
+// DirectInput result check: 1 on success; on failure the original asks the device for its force
+// feedback state (the call is vtable slot 0x54, the message text p_what is unused).
+// FUNCTION: LEGORACERS2 0x4aed00
+int FUN_004aed00(LPDIRECTINPUTDEVICE8 p_device, HRESULT p_result, const char* p_what)
+{
+	if (p_result == 0) {
+		return 1;
+	}
+
+	if (p_device) {
+		p_device->GetForceFeedbackState((LPDWORD) &p_result);
+	}
+	return 0;
+}
 
 // Initialise DirectInput: create the DirectInput 8 object, the keyboard and the mouse (both added
 // to the device list and set up in exclusive-free "foreground / non-exclusive" mode), enumerate the

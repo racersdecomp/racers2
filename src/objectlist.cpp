@@ -4,6 +4,8 @@
 #include "modelinstance.h"
 #include "pausemode.h"
 #include "memmanager.h"
+#include "model.h"
+#include "occlusion.h"
 
 // GLOBAL: LEGORACERS2 0x578b68
 cObject* g_unk0x578b68[0x20];
@@ -175,6 +177,16 @@ void cObject::FUN_004a3090(int p_flag)
 
 	if (!p_flag) {
 		VTable0x0c();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a30e0
+void cObject::VTable0x48(int p_a)
+{
+	if (m_unk0x48 && m_unk0x48->m_unk0x08) {
+		float radius = m_unk0x48->m_unk0x08->m_radius;
+		m_unk0x50 = radius;
+		((cUnk0x67bafc*) p_a)->FUN_004d40a0(&m_unk0x48->m_pos, radius, &m_unk0x4c);
 	}
 }
 

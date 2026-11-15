@@ -326,10 +326,10 @@ void cSpline::FUN_004d0f60(sVec3* p_out, int p_index, float p_t)
 	if (p_t != 0.0f) {
 		float t2 = p_t * p_t;
 		float t3 = t2 * p_t;
-		w0 = p_t * b[1] + t2 * b[2] + t3 * b[3] + w0;
-		w1 = p_t * b[5] + t2 * b[6] + t3 * b[7] + w1;
-		w2 = p_t * b[9] + t2 * b[10] + t3 * b[11] + w2;
-		w3 = p_t * b[13] + t2 * b[14] + t3 * b[15] + w3;
+		w0 = t3 * b[3] + t2 * b[2] + p_t * b[1] + w0;
+		w1 = t3 * b[7] + t2 * b[6] + p_t * b[5] + w1;
+		w2 = t3 * b[11] + t2 * b[10] + p_t * b[9] + w2;
+		w3 = t3 * b[15] + t2 * b[14] + p_t * b[13] + w3;
 	}
 
 	sVec3* a = &points[prev].m_pos;
@@ -398,10 +398,10 @@ void cSpline::FUN_004d11c0(sVec3* p_out, int p_index, float p_t)
 
 	float t2 = p_t * p_t;
 	float* d = m_basis->m_d;
-	float w0 = p_t * d[2] + t2 * d[3] + d[1];
-	float w1 = p_t * d[6] + t2 * d[7] + d[5];
-	float w2 = p_t * d[10] + t2 * d[11] + d[9];
-	float w3 = p_t * d[14] + t2 * d[15] + d[13];
+	float w0 = t2 * d[3] + p_t * d[2] + d[1];
+	float w1 = t2 * d[7] + p_t * d[6] + d[5];
+	float w2 = t2 * d[11] + p_t * d[10] + d[9];
+	float w3 = t2 * d[15] + p_t * d[14] + d[13];
 	sVec3* a = &points[prev].m_pos;
 	sVec3* c = &m_points[p_index].m_pos;
 	sVec3* n = &m_points[next].m_pos;
@@ -478,10 +478,10 @@ void cSpline::FUN_004d1390(sVec3* p_out, int p_index, float p_t)
 	float t2 = p_t * p_t;
 	float* b = m_basis->m_m;
 	float t3 = t2 * p_t;
-	float w0 = p_t * b[1] + t2 * b[2] + t3 * b[3] + b[0];
-	float w1 = p_t * b[5] + t2 * b[6] + t3 * b[7] + b[4];
-	float w2 = p_t * b[9] + t2 * b[10] + t3 * b[11] + b[8];
-	float w3 = p_t * b[13] + t2 * b[14] + t3 * b[15] + b[12];
+	float w0 = t3 * b[3] + t2 * b[2] + p_t * b[1] + b[0];
+	float w1 = t3 * b[7] + t2 * b[6] + p_t * b[5] + b[4];
+	float w2 = t3 * b[11] + t2 * b[10] + p_t * b[9] + b[8];
+	float w3 = t3 * b[15] + t2 * b[14] + p_t * b[13] + b[12];
 	sVec3* a = &points[prev].m_up;
 	sVec3* c = &m_points[p_index].m_up;
 	sVec3* n = &m_points[next].m_up;
