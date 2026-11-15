@@ -18,7 +18,7 @@ class cLocalisation;
 struct sVec2 {
 	// The shared empty constructor: emitted (and folded with every other empty constructor) where
 	// the vector constructor iterator needs its address; inlined, i.e. no code, everywhere else.
-	// FUNCTION: LEGORACERS2 0x409190
+	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sVec2() {}
 	sVec2(float p_x, float p_y) : m_x(p_x), m_y(p_y) {}
 

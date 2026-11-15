@@ -140,9 +140,3 @@ void cGeneralStatic::FUN_004a2fe0()
 	m_unk0x48->FUN_004a9b40();
 }
 
-
-// cMobileBody slot 0x08 is the shared `return 1` at 0x403920 (annotated elsewhere): not annotated here.
-int cMobileBody::Body0x08()
-{
-	return 1;
-}

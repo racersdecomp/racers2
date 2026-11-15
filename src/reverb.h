@@ -41,6 +41,7 @@ public:
 	cReverbGateway(sObjectDesc* p_desc);
 	~cReverbGateway();
 
+	// FUNCTION: LEGORACERS2 0x49a640 FOLDED
 	int VTable0x18(float) { return 1; }
 
 	int FUN_0043d2d0(const sVec3* p_start, const sVec3* p_dir, const sVec3* p_end, float* p_t);

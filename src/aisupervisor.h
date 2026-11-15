@@ -405,11 +405,16 @@ public:
 	virtual int VTable0x50();                      // 0x445f30
 	virtual void VTable0x5c(sVec3* p_pos, int p_flag); // 0x446640
 	virtual void VTable0x60(sQuat* p_rot, int p_flag); // 0x43e710 (folded with the 0x43e0e0 class's)
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x64() {}
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x68(float) {}
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x6c(float) {}
 	virtual void VTable0x70();                     // 0x4463b0
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x74(int) {}
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x78() {}
 	virtual void VTable0x7c(int p_flag);           // 0x446630
 	virtual void VTable0x80(int p_a, float p_b, int* p_c); // 0x4466b0

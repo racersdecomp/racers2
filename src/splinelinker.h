@@ -27,6 +27,7 @@ public:
 	cSplineLinker(sSplineLinkerDesc* p_desc); // 0x4d6b00, out of line
 
 	void FUN_004a2f10();           // 0x4d6c00
+	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int VTable0x14() { return 1; }
 	int VTable0x18(float p_time);  // 0x4d6e30
 
