@@ -159,3 +159,9 @@ void cGeneralStatic::FUN_004a2fe0()
 // out-of-range operands are named, which cTexture::FUN_004da540's score depends on.
 // GLOBAL: LEGORACERS2 0x58b140
 cUnk0x58b140 g_unk0x58b140;
+
+// cMobileBody slot 0x08 is the shared `return 1` at 0x403920 (annotated elsewhere): not annotated here.
+int cMobileBody::Body0x08()
+{
+	return 1;
+}
