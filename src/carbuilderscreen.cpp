@@ -134,8 +134,7 @@ const float g_unk0x532928 = 20.0f;
 // GLOBAL: LEGORACERS2 0x53292c
 const float g_unk0x53292c = 5.0f;
 
-// GLOBAL: LEGORACERS2 0x532984
-const float g_unk0x532984 = 6.0f;
+// 0x532984 (6.0) is shared with other units: used as a literal.
 // GLOBAL: LEGORACERS2 0x532988
 const float g_unk0x532988 = 0.45454544f;
 // GLOBAL: LEGORACERS2 0x53298c
@@ -1723,7 +1722,7 @@ void cCarBuilderScreen::FUN_00469c50(float p_dt)
 				dist = w * g_unk0x532988 * scale;
 			}
 			float h = box[8] - box[5];
-			if (h > g_unk0x532984) {
+			if (h > 6.0f) {
 				scale = h * (1.0f / 6.0f) * scale;
 			}
 			zoom = (box[5] + box[8]) * 0.5f + 0.2f;
