@@ -5,7 +5,6 @@
 // src/stubs.cpp (or your own file) and this copy goes away on the next build.
 
 #include "aicommon.h"
-#include "aicontroller.h"
 #include "aiinput.h"
 #include "aisupervisor.h"
 #include "anmcache.h"
@@ -1012,12 +1011,6 @@ void cGfG554494::FUN_0044e210()
 // autostub: ?FUN_0044e290@cGfG554494@@QAEXXZ
 // STUB: LEGORACERS2 0x44e290
 void cGfG554494::FUN_0044e290()
-{
-}
-
-// autostub: ?FUN_0045a4e0@cAIController@@QAEXXZ
-// STUB: LEGORACERS2 0x45a4e0
-void cAIController::FUN_0045a4e0()
 {
 }
 
