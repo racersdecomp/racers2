@@ -10,5 +10,7 @@ bdir="$root/${LR2_BUILD:-build}"
 [ -n "$1" ] || { echo "usage: tools/diff.sh 0xADDR [0xADDR ...]"; exit 2; }
 cd "$bdir" || exit 1
 for a in "$@"; do
-  reccmp-reccmp --target LEGORACERS2 --verbose "$a" 2>&1 | sed 's/\x1b\[[0-9;]*m//g'
+  # reccmp prints a screenful of parse warnings first; show from the function header on (DIFF_ALL=1: all)
+  out="$(reccmp-reccmp --target LEGORACERS2 --verbose "$a" 2>&1 | sed 's/\x1b\[[0-9;]*m//g')"
+  if [ -n "$DIFF_ALL" ]; then echo "$out"; else echo "$out" | awk '/^0x[0-9a-f]+: /{p=1} p'; fi
 done

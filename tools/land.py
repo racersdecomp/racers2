@@ -26,6 +26,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHARED = os.environ.get('LR2_SHARED', ROOT)
 GEN = 'src/stubs_auto.cpp'
+os.environ.setdefault('LR2_CPU_CLASS', 'verify')   # the precheck build of a land is top priority in the CPU budget
 
 
 def sh(cmd, cwd, check=False):

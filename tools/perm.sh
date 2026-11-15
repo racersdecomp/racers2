@@ -20,8 +20,9 @@ case "$cmd" in
     done
     max="${LR2_PERM_SLOTS:-$(( $(nproc) - 2 ))}"
     [ "$jobs" -gt "$max" ] && jobs="$max"
+    bmax=$(( ${LR2_CPU_BUDGET:-20} - 8 )); [ "$jobs" -gt "$bmax" ] && jobs="$bmax"   # permuter = background filler (tools/slots.py CPU budget)
     if [ -x "$root/tools/slots.sh" ] || [ -f "$root/tools/slots.sh" ]; then
-      exec bash "$root/tools/slots.sh" run perm "$max" --weight "$jobs" -- "${py[@]}" "$@" --jobs "$jobs"
+      exec bash "$root/tools/slots.sh" run perm "$max" --weight "$jobs" --cpu "$jobs" --class perm -- "${py[@]}" "$@" --jobs "$jobs"
     fi
     exec "${py[@]}" "$@" --jobs "$jobs" ;;
   ""|-h|--help) "${py[@]}" --help ;;

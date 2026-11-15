@@ -52,7 +52,7 @@ class Compiler:
         log = open(os.path.join(d, "cl.log"), "w")
         j = Job()
         j.proc = subprocess.Popen(cmd, cwd=d, stdout=log, stderr=subprocess.STDOUT,
-                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) | 0x4000)  # BELOW_NORMAL_PRIORITY_CLASS
         j.slot, j.toks, j.h, j.lineage, j.t0, j.src, j.obj, j.log = k, toks, h, lineage, time.time(), src, obj, log
         self.running.append(j)
         return j

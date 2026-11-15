@@ -63,7 +63,7 @@ pdb_hint() {
   return 0
 }
 export -f build_cmd; export pj bdir root
-if [ -n "$LR2_NOSLOT" ]; then build_cmd; else python "$root/tools/slots.py" run build "$units" --weight "$pj" -- bash -c build_cmd; fi; rc=$?
+if [ -n "$LR2_NOSLOT" ]; then build_cmd; else python "$root/tools/slots.py" run build "$units" --weight "$pj" --cpu "$((pj > 1 ? pj : 2))" --class "${LR2_CPU_CLASS:-build}" -- bash -c build_cmd; fi; rc=$?
 if [ "${LR2_AUTOSTUB:-1}" != 0 ]; then
   # Regenerates stubs_auto.cpp when the link needs it (unresolved / duplicate / stale stubs) and
   # relinks; build.log is then the log of the last build it ran.

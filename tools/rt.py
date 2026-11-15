@@ -48,6 +48,12 @@ CACHE_DIR = RTDIR / "cache"
 RUNS = RTDIR / "runs"
 # Machine-wide pool of concurrent game launches (named mutexes in lr2launch, released by the kernel if
 # a launcher dies). Measured ceiling: notes/tooling.md "Runtime check". Override with $RT_SLOTS.
+def _cpu_hold():  # one game instance = ~2 threads of the machine-wide CPU budget (tools/slots.py, class "game")
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import slots
+    return slots.hold(2, "game", timeout=SLOT_WAIT + 600)
+
+
 SLOTS = int(os.environ.get("RT_SLOTS", "8"))
 SLOT_WAIT = int(os.environ.get("RT_SLOT_WAIT", "1800"))
 HISTORY = RTDIR / "history.jsonl"
@@ -382,7 +388,8 @@ def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=Tr
     cmd.append(GAME)
     cmd += list(GAME_ARGS if args_game is None else args_game)
     try:
-        p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=timeout + SLOT_WAIT + 150)
+        with _cpu_hold():
+            p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=timeout + SLOT_WAIT + 150)
     except subprocess.TimeoutExpired:
         # the launcher was killed; its job object takes the game down with it
         die("launcher did not return in time (killed; its job object kills the game)")
