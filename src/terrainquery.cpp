@@ -260,10 +260,10 @@ void cTerrain2::FUN_004c4bf0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1,
 {
 	p_hull->m_mesh.m_numTris = 0;
 	p_hull->m_mesh.m_numVerts = 0;
-	int nz = p_z1 - p_z0;
 	int nx = p_x1 - p_x0;
+	int nz = p_z1 - p_z0;
 
-	if (nz * nx > 0x48) {
+	if (nx * nz > 0x48) {
 		if (nx > 9) {
 			nx = 9;
 			p_x0 = (p_x1 + -9 + p_x0) / 2;
