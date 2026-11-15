@@ -1,6 +1,8 @@
 #ifndef STARTLIGHTS_H
 #define STARTLIGHTS_H
 
+#include "gmglobals.h"
+
 #include "camera.h"
 #include "model.h"
 #include "particlepool.h"
@@ -127,7 +129,6 @@ struct sUnk0x554474 {
 	char m_unk0x5c[0x04]; // 0x5c
 	int m_unk0x60;        // 0x60
 };
-extern sUnk0x554474* g_unk0x554474;
 
 
 int FUN_004b4a60(const char* p_switch);
@@ -148,12 +149,12 @@ struct sUnk0x554484Pair {
 class cUnk0x554484 {
 public:
 	int FUN_00411c80(int p_a);
+	void FUN_00411110();
 
 	char m_unk0x00[0x1df4];
 	sUnk0x554484Pair m_first;  // 0x1df4
 	sUnk0x554484Pair m_second; // 0x1dfc
 };
-extern cUnk0x554484* g_unk0x554484;
 void FUN_004107c0();
 int FUN_00410810();
 

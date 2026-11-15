@@ -1,6 +1,8 @@
 #ifndef FOYERHOTSPOT_H
 #define FOYERHOTSPOT_H
 
+#include "gmglobals.h"
+
 #include "posobject.h"
 
 class cFoyerHotSpot;
@@ -16,7 +18,6 @@ public:
 	int m_state; // 0x58 (pausescreen.cpp)
 };
 
-extern cUnk0x55447c* g_unk0x55447c;
 
 // Spherical trigger area in the foyer. The description's rotation fields hold the radius and
 // the hot spot index.

@@ -259,9 +259,9 @@ class cEventList {
 public:
 	int FUN_0047cb60(int p_table); // keyword lookup in a table (unit 0x47ca60)
 
-	// 0x479030 is an empty function shared with cUnk0x5543f8 (see factoryrefs.h); it is called on
+	// 0x479030 is an empty function shared with cGameManager (see factoryrefs.h); it is called on
 	// this object here.
-	void FUN_00479030() { ((cUnk0x5543f8*) this)->FUN_00479030(); }
+	void FUN_00479030() { ((cGameManager*) this)->FUN_00479030(); }
 
 	void FUN_0047ccd0(cEvent* p_event); // add an event
 	void FUN_0047cd00();                // Build

@@ -1,6 +1,8 @@
 #ifndef MINIFIGFACTORY_H
 #define MINIFIGFACTORY_H
 
+#include "gmglobals.h"
+
 #include "objectlist.h"
 
 // Character database (pointer at 0x554494; unit around 0x44db00). Provisional declaration.
@@ -11,7 +13,6 @@ public:
 	int FUN_0044dec0(const char* p_name);
 };
 
-extern cUnk0x554494* g_unk0x554494;
 
 // Description of a cMiniFig (constructor 0x44f450); laid out like sObjectDesc up to 0x34.
 // The constructor is at 0x44e420 (not in this unit). Provisional declaration.

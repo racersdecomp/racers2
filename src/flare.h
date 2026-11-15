@@ -1,6 +1,8 @@
 #ifndef FLARE_H
 #define FLARE_H
 
+#include "gmglobals.h"
+
 #include "effectsmanager.h"
 #include "flarelist.h"
 #include "objectlist.h"
@@ -12,7 +14,6 @@
 // 0x55449c) is the effects manager (effectsmanager.h).
 typedef cEffectsManager cUnk0x55449c;
 
-extern cUnk0x55449c* g_unk0x55449c;
 
 // FUN_inline_FloatToInt: maths.h.
 

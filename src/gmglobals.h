@@ -1,0 +1,61 @@
+#ifndef GMGLOBALS_H
+#define GMGLOBALS_H
+
+// The "Game Manager" object lives at 0x5543f8 (cGameManager, gamemanager.h; size 0x9be0). The
+// original has NO separate variables at 0x554470 - 0x5544d4: those addresses are the manager's
+// sub-object pointers (members 0x78 - 0xdc), which its init function (0x407250) fills in, and
+// other units read them as plain globals. Each g_unk0x5544xx below is therefore a name for one of
+// those members (same code: mov reg, [0x5543f8 + off]). The two initialised pointers at 0x53e3bc /
+// 0x53e3c0 point into the manager too (+0x130 settings, +0x80ec game state; terrain.h).
+// This header only needs forward declarations, so any header can include it.
+//
+// Types: the name the existing users gave the object (one class per object; where a real class
+// lands, its name replaces the placeholder here).
+
+class cGameManager;
+extern cGameManager g_unk0x5543f8;
+
+#define LR2_GM_MEMBER(type, offset) (*(type*) ((char*) &g_unk0x5543f8 + (offset)))
+
+class cHudResources;     // 0x78 the front-end / game flow manager (ctor 0x426f20)
+struct sUnk0x554474;     // 0x7c "Race Manager" (ctor 0x40b9c0)
+struct cUnk0x554478;     // 0x80 "Battle Manager" (ctor 0x406040)
+class cUnk0x55447c;      // 0x84 "Foyer Manager" (ctor 0x43a2f0)
+class cUnk0x554484;      // 0x8c game progress / save data (ctor 0x410fc0)
+class cGmObj0x554488;    // 0x90 (ctor 0x434240)
+class cUnk0x554490;      // 0x98 "NPC Text Manager" (ctor 0x45f9e0)
+class cUnk0x554494;      // 0x9c "Bodypart Manager"
+class cEffectsManager;   // 0xa4 "Effects Manager" (ctor 0x470c80)
+struct cUnk0x5544a0;     // 0xa8 "SecondaryFX Manager" (ctor 0x478f30)
+class cUnk0x5544a4;      // 0xac "Weapons Manager" (ctor 0x48fdd0)
+class cUnk0x5544a8;      // 0xb0 "Menu Manager" (ctor 0x41c310)
+struct sUnk0x5544b0;     // 0xb8 "Network App Layer" (ctor 0x4935b0)
+class cBonusGame;        // 0xbc the current bonus game
+class cReverbManager;    // 0xc4 "ReverbManager" (ctor 0x43d720)
+struct sHudFontHolder;   // 0xcc (ctor 0x42ce60)
+class cGmObj0x5544cc;    // 0xd4 loading progress display (ctor 0x4338c0)
+
+// Plain fields read as globals: 0x554450 = +0x58 (the game mode), 0x5544dc = +0xe4 (cameras then
+// cars, read as an int array).
+#define g_unk0x554450 LR2_GM_MEMBER(int, 0x58)
+#define g_unk0x5544dc ((int*) ((char*) &g_unk0x5543f8 + 0xe4))
+
+#define g_unk0x554470 LR2_GM_MEMBER(cHudResources*, 0x78)
+#define g_unk0x554474 LR2_GM_MEMBER(sUnk0x554474*, 0x7c)
+#define g_unk0x554478 LR2_GM_MEMBER(cUnk0x554478*, 0x80)
+#define g_unk0x55447c LR2_GM_MEMBER(cUnk0x55447c*, 0x84)
+#define g_unk0x554484 LR2_GM_MEMBER(cUnk0x554484*, 0x8c)
+#define g_unk0x554488 LR2_GM_MEMBER(cGmObj0x554488*, 0x90)
+#define g_unk0x554490 LR2_GM_MEMBER(cUnk0x554490*, 0x98)
+#define g_unk0x554494 LR2_GM_MEMBER(cUnk0x554494*, 0x9c)
+#define g_unk0x55449c LR2_GM_MEMBER(cEffectsManager*, 0xa4)
+#define g_unk0x5544a0 LR2_GM_MEMBER(cUnk0x5544a0*, 0xa8)
+#define g_unk0x5544a4 LR2_GM_MEMBER(cUnk0x5544a4*, 0xac)
+#define g_unk0x5544a8 LR2_GM_MEMBER(cUnk0x5544a8*, 0xb0)
+#define g_unk0x5544b0 LR2_GM_MEMBER(sUnk0x5544b0*, 0xb8)
+#define g_unk0x5544b4 LR2_GM_MEMBER(cBonusGame*, 0xbc)
+#define g_unk0x5544bc LR2_GM_MEMBER(cReverbManager*, 0xc4)
+#define g_unk0x5544c4 LR2_GM_MEMBER(sHudFontHolder*, 0xcc)
+#define g_unk0x5544cc LR2_GM_MEMBER(cGmObj0x5544cc*, 0xd4)
+
+#endif // GMGLOBALS_H

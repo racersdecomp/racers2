@@ -1,6 +1,8 @@
 #ifndef HUDWIDGET_H
 #define HUDWIDGET_H
 
+#include "gmglobals.h"
+
 #include "camera.h"
 #include "display.h"
 #include "light.h"
@@ -198,9 +200,19 @@ struct sHudSpriteInner {
 	sHudSpriteInnerBase m_unk0x58;
 };
 
-// The manager at *0x554470.
-class cHudResources {
+// The manager at *0x554470 (the Game Manager's m_unk0x78; ctor 0x426f20, 0x4f8 bytes; w/g38's
+// cGameFlow is the real class).
+// SIZE 0x4f8
+class cHudResources : public cObject {
 public:
+	cHudResources(sObjectDescHeader* p_desc); // 0x426f20
+	void FUN_004276e0(int p_a);
+	void FUN_004278d0();
+	void FUN_004279b0();
+	int FUN_0042ac90(int p_a);
+	void FUN_0042a380(int p_a);
+	void FUN_00428650();
+
 	int FUN_004290b0(cHudCamera** p_slot);
 	void FUN_00429130(cHudCamera** p_slot, int p_handle);
 	int FUN_00429180(cHudSprite** p_slot);
@@ -219,13 +231,15 @@ public:
 	void FUN_00427eb0(int p_a, float p_dt);
 	void FUN_00428270(float p_dt);
 
-	char m_unk0x00[0x58];
 	int m_state;                      // 0x58
-	char m_unk0x5c[0x74 - 0x5c];
+	char m_unk0x5c[0x64 - 0x5c];
+	int m_unk0x64;                    // 0x64
+	char m_unk0x68[0x74 - 0x68];
 	int m_unk0x74;                    // 0x74
 	struct sUnk0x554470Timer* m_unk0x78; // 0x78
 	char m_unk0x7c[0x17c - 0x7c];
 	struct sUnk0x554470Inner* m_unk0x17c; // 0x17c
+	char m_unk0x180[0x4f8 - 0x180];
 };
 
 struct sUnk0x554470Inner {
@@ -237,7 +251,6 @@ struct sUnk0x554470Timer {
 	int FUN_0042b300();
 };
 
-extern cHudResources* g_unk0x554470;
 
 // Scene of 0xa0 bytes that places models (0x46a2e0 ...).
 class cHudView {

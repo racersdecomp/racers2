@@ -21,24 +21,10 @@ extern const float g_unk0x53fa10 = 0.5f;
 // LIBRARY: LEGORACERS2 0x51a2c2
 // _atof
 
-// GLOBAL: LEGORACERS2 0x554470
-cHudResources* g_unk0x554470;
 
 
 // STUB: LEGORACERS2 0x403380
 void FUN_00403380(const sFileName& p_src, sFileName* p_dst) {}
-
-// STUB: LEGORACERS2 0x40a000
-void cGameManager::FUN_0040a000(sControllerConfig* p_config, int p_a, int p_b) {}
-
-// STUB: LEGORACERS2 0x40a290
-void cGameManager::FUN_0040a290(int p_a, int p_b) {}
-
-// STUB: LEGORACERS2 0x40a540
-int cGameManager::FUN_0040a540(int p_a, int* p_out)
-{
-	return 0;
-}
 
 // STUB: LEGORACERS2 0x410d70
 int sUnk0x554484Pair::FUN_00410d70(int p_a, int p_b)
@@ -383,14 +369,8 @@ void sUnk0x4faef0Owner::FUN_004c4200(const sVec3* p_pos, sVec3* p_a, sVec3* p_b)
 // GLOBAL: LEGORACERS2 0x56e2a0
 sUnk0x56e2a0 g_unk0x56e2a0;
 
-// GLOBAL: LEGORACERS2 0x53e3bc
-sGameSettings* g_unk0x53e3bc;
 
-// GLOBAL: LEGORACERS2 0x554450
-int g_unk0x554450;
 
-// GLOBAL: LEGORACERS2 0x5544bc
-cReverbManager* g_unk0x5544bc;
 
 // Globals of the attract mode / Game Manager / pause screen units (w/g2). The two tables are
 // placeholders without the original data.
@@ -403,17 +383,9 @@ const char* g_unk0x53ed7c[8];
 // GLOBAL: LEGORACERS2 0x53ee68
 const int g_unk0x53ee68[25] = {0};
 
-// GLOBAL: LEGORACERS2 0x554478
-cUnk0x554478* g_unk0x554478;
 
-// GLOBAL: LEGORACERS2 0x5544a0
-cUnk0x5544a0* g_unk0x5544a0;
 
-// GLOBAL: LEGORACERS2 0x5544a8
-cUnk0x5544a8* g_unk0x5544a8;
 
-// GLOBAL: LEGORACERS2 0x5544c4
-sHudFontHolder* g_unk0x5544c4;
 
 // GLOBAL: LEGORACERS2 0x570e08
 char g_unk0x570e08[4];

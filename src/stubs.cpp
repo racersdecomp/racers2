@@ -283,19 +283,10 @@ cObjectFactory* g_unk0x54ba5c;
 cObjectFactory* g_unk0x54ba8c;
 
 // GLOBAL: LEGORACERS2 0x553888
-char g_unk0x553888[0x80];
+char g_unk0x553888[0x40];
 
-// GLOBAL: LEGORACERS2 0x5543f8
-cUnk0x5543f8 g_unk0x5543f8;
 
-// GLOBAL: LEGORACERS2 0x55447c
-cUnk0x55447c* g_unk0x55447c;
 
-// GLOBAL: LEGORACERS2 0x554494
-cUnk0x554494* g_unk0x554494;
-
-// GLOBAL: LEGORACERS2 0x55449c
-cUnk0x55449c* g_unk0x55449c;
 
 // GLOBAL: LEGORACERS2 0x5790d0
 float g_unk0x5790d0;
@@ -351,20 +342,10 @@ float g_unk0x5790d4;
 IDirect3DDevice8* g_unk0x58b8f0;
 
 // Bonus games / chat box (sg7). Provisional.
-// GLOBAL: LEGORACERS2 0x53e3c0
-sGameState* g_unk0x53e3c0;
 
-// GLOBAL: LEGORACERS2 0x554490
-cUnk0x554490* g_unk0x554490;
 
-// GLOBAL: LEGORACERS2 0x5544a4
-cUnk0x5544a4* g_unk0x5544a4;
 
-// GLOBAL: LEGORACERS2 0x5544b0
-sUnk0x5544b0* g_unk0x5544b0;
 
-// GLOBAL: LEGORACERS2 0x5544b4
-cBonusGame* g_unk0x5544b4;
 
 // Description of the bonus pickup's child model (dynamic initialiser 0x495b90 / 0x495ba0, not
 // decompiled).
@@ -375,15 +356,9 @@ sGeneralMobileDesc g_unk0x5780e0;
 float g_unk0x5790cc;
 
 // Start lights (g16). Provisional.
-// GLOBAL: LEGORACERS2 0x554474
-sUnk0x554474* g_unk0x554474;
 
-// GLOBAL: LEGORACERS2 0x554484
-cUnk0x554484* g_unk0x554484;
 
 // Cinematics / the pits (sg5). Provisional.
-// GLOBAL: LEGORACERS2 0x5544dc
-int g_unk0x5544dc[16];
 
 // GLOBAL: LEGORACERS2 0x56fa28
 sCineEntry g_unk0x56fa28;
@@ -463,11 +438,6 @@ void cUniqueBricks::FUN_00404a40(int p_a)
 
 // STUB: LEGORACERS2 0x404e00
 void cUniqueBricks::FUN_00404e00()
-{
-}
-
-// STUB: LEGORACERS2 0x4086e0
-void cUnk0x5543f8::FUN_004086e0()
 {
 }
 

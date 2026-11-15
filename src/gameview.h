@@ -1,6 +1,8 @@
 #ifndef GAMEVIEW_H
 #define GAMEVIEW_H
 
+#include "gmglobals.h"
+
 #include "objectlist.h"
 #include "overlay.h"
 #include "profile.h"
@@ -302,11 +304,6 @@ public:
 
 // The object at 0x5544bc is cReverbManager (reverb.h).
 
-extern int g_unk0x554450;
-extern cUnk0x554478* g_unk0x554478;
-extern cUnk0x5544a0* g_unk0x5544a0;
 extern int g_unk0x572f94;
-extern cUnk0x5544a8* g_unk0x5544a8;
-extern sHudFontHolder* g_unk0x5544c4;
 
 #endif // GAMEVIEW_H

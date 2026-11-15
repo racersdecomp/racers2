@@ -1,8 +1,9 @@
 #ifndef GAMEMANAGER_H
 #define GAMEMANAGER_H
 
-#include "gameview.h"
+#include "controller.h"
 #include "objectlist.h"
+#include "gmglobals.h"
 
 // Parts of the "Game Manager" object (g_unk0x5543f8, a cObject built at 0x406fa0 in the unit
 // before this one) and of the structures it contains that the unit at 0x40a870 - 0x40b3e0
@@ -22,6 +23,13 @@ struct sWideName {
 // A wide name followed by a value; the Game Manager has 25 of them at 0x374.
 // SIZE 0x18
 struct sWideSlot {
+	// FUNCTION: LEGORACERS2 0x4071a0
+	sWideSlot()
+	{
+		m_name.FUN_0040aef0();
+		m_unk0x14 = -1.0f;
+	}
+
 	sWideName m_name; // 0x00
 	float m_unk0x14;  // 0x14 (g46: -1.0f in the constructor)
 };
@@ -30,6 +38,13 @@ struct sWideSlot {
 // SIZE 0x2c
 struct sControlSetup {
 	void FUN_0040ad30(const sWideName* p_name, int p_index); // store a player name
+
+	sControlSetup()
+	{
+		for (int i = 0; i < 2; i++) {
+			m_names[i].FUN_0040aef0();
+		}
+	}
 
 	float m_unk0x00;        // 0x00
 	sWideName m_names[2];   // 0x04
@@ -72,6 +87,7 @@ public:
 // One player's controller configuration, 0xac bytes; the Game Manager has two at 0x1e4.
 // SIZE 0xac
 struct sControllerConfig {
+	sControllerConfig(); // 0x4071f0
 	void FUN_0040ad60(cControlSink* p_sink); // send the configuration to the sink
 
 	int m_unk0x00;           // 0x00
@@ -103,7 +119,8 @@ public:
 // up to five ids.
 // SIZE 0x20
 struct sUnlockSet {
-	void FUN_0040b000();
+	sUnlockSet() { FUN_0040b000(); }
+	void FUN_0040b000(); // reset
 	void FUN_0040b040();
 	int FUN_0040b070(int p_id);          // index of p_id in the list, or -1
 	void FUN_0040b0a0(unsigned int p_id);
@@ -139,7 +156,8 @@ struct sSlotOrder {
 // A set of flags of two things (ids 0x0f and 0x25).
 // SIZE 0x04
 struct sTrackFlags {
-	void FUN_0040b340();
+	sTrackFlags() { FUN_0040b340(); }
+	void FUN_0040b340(); // reset
 	void FUN_0040b350();
 	void FUN_0040b360(int p_id);
 	int FUN_0040b390(int p_id);
@@ -150,15 +168,48 @@ struct sTrackFlags {
 
 // A slot of the Game Manager's table at 0xa7c (stride 0x2f4).
 // SIZE 0x2f4
+// 0x24 byte element of the slot tables; its empty constructor is the shared 0x409190.
+// SIZE 0x24
+struct sGmUnk0x24 {
+	sGmUnk0x24();
+
+	char m_unk0x00[0x24];
+};
+
 struct sGmSlot {
-	int m_unk0x00;
-	char m_unk0x04[0x2f0];
+	int m_unk0x00;              // 0x00
+	char m_unk0x04[0x20];
+	sGmUnk0x24 m_unk0x24[20];   // 0x24 (the constructor is the vector constructor iterator)
+};
+
+// Eight records of 0x344 bytes at 0x8138 (the player slots of sGameState, terrain.h).
+// SIZE 0x344
+struct sGmView {
+	sGmView()
+	{
+		m_unk0x324 = 0;
+		m_unk0x328 = 0;
+		m_unk0x32c = 0;
+		m_unk0x330 = 0;
+	}
+
+	char m_unk0x00[0x44];
+	sGmUnk0x24 m_unk0x44[20]; // 0x44
+	char m_unk0x314[0x10];
+	int m_unk0x324;           // 0x324
+	int m_unk0x328;           // 0x328
+	int m_unk0x32c;           // 0x32c
+	int m_unk0x330;           // 0x330
+	char m_unk0x334[0x10];
 };
 
 // Pointer members typed with the names of branch w/g46's gamemgr.h (the superset of this header,
 // to be merged into it): forward declarations only.
 class cGmPauseDetector;
-class cGmObj0x70;
+class cPauseScreen;
+class cEffectsManager;
+class cSecondaryFXManager;
+class cAttractMode;
 class cLocalisation;
 class cGmObj0x7c;
 class cGmObj0x80;
@@ -182,9 +233,26 @@ class cGmWorld;
 class cGmCar;
 struct sGmPlayerRec;
 class cGmObj0x9bdc;
+class cCamera;
+class cHudResources;
+class cUnk0x496120;
+class cGmPlayerObj;
+struct sViewport;
 
 // Two groups of four ints (g46's sGmInt4x2; its constructor clears them).
 struct sGmInt4x2 {
+	sGmInt4x2()
+	{
+		int* p = &m_v[0][0];
+		for (int i = 0; i < 2; i++) {
+			p[0] = 0;
+			p[1] = 0;
+			p[2] = 0;
+			p[3] = 0;
+			p += 4;
+		}
+	}
+
 	int m_v[2][4];
 };
 
@@ -194,18 +262,63 @@ struct sWideSlotTable {
 	sWideSlot m_slots[25];
 };
 
-// The Game Manager object: a cObject (name "Game Manager", built from its own description).
-// It is the object g_unk0x5543f8 itself (w/g46: vtable 0x52f528; factoryrefs.h still has the
-// cUnk0x5543f8 placeholder for it). Layout agrees with w/g46 gamemgr.h.
+// The Game Manager object (0x5543f8, gmglobals.h): a cObject (name "Game Manager", built from its
+// own description at 0x5542c0 by 0x406f40). Several units read its sub-object pointers 0x78 - 0xd4
+// as globals 0x554470 - 0x5544cc (gmglobals.h); 0x53e3bc / 0x53e3c0 point at +0x130 / +0x80ec.
+// Unit 0x406dd0 - 0x40a870 (gamemgr.cpp) and 0x40a870 - 0x40b3e0 (gamemanager.cpp).
 // SIZE 0x9be0
+// VTABLE: LEGORACERS2 0x52f528
 class cGameManager : public cObject {
 public:
+	cGameManager(sObjectDescHeader* p_desc); // 0x406fa0
+	virtual ~cGameManager();                 // 0x4071d0 (deleting), 0x407240
+	virtual void FUN_004a2f10();             // slot 4: 0x407250
+	virtual int VTable0x18(float p_time);    // slot 6: 0x4082a0
+	virtual void FUN_004a2fe0();             // slot 7: 0x407f40
+	// FUNCTION: LEGORACERS2 0x4071c0
+	virtual int VTable0x50() { return 0x9be0; } // slot 20
+
+	cUnk0x496120* FUN_00496120(); // 0x496120: returns m_unk0xa4 (bonuspickup.h)
+
+	// Empty: 0x479030, the shared bare ret the original link folded many empty functions into.
+	// It is annotated as cSecondaryFXManager::FUN_004aa790, so call that copy.
+	void FUN_00479030();
+
 	void FUN_0040a970();  // reset the whole manager
 	void FUN_0040abc0();  // reset the race state
-
-	int FUN_0040a540(int p_a, int* p_out); // not in this unit
-	void FUN_0040a000(sControllerConfig* p_config, int p_a, int p_b); // not in this unit
-	void FUN_0040a290(int p_a, int p_b);   // not in this unit
+	void FUN_004086e0();
+	void FUN_00409550();
+	void FUN_004095b0();
+	void FUN_00409fc0(cGmPlayerObj* p_obj);
+	void FUN_00409fe0(cGmPlayerObj* p_obj);
+	void FUN_0040a150(cGmPlayerObj* p_obj, int p_value);
+	void FUN_0040a170(int p_a);
+	void FUN_0040a1d0(int p_a);
+	void FUN_0040a230();
+	void FUN_0040a250(int p_a);
+	void FUN_0040a3d0();
+	void FUN_004091a0();
+	void FUN_004091e0();
+	void FUN_00408710();
+	void FUN_00408850();
+	char* FUN_00408910(int p_level);
+	void FUN_0040a000(sControllerConfig* p_config, int p_mode, int p_index);
+	void FUN_0040a290(int p_a, int p_b);
+	void FUN_0040a440();
+	int FUN_0040a540(int p_set, int* p_language);
+	int FUN_0040a600(char** p_path, int p_cd);
+	void FUN_0040a760();
+	void FUN_0040a7d0(char* p_path, int p_create);
+	void FUN_0045f610();
+	void FUN_0045f6c0();
+	void FUN_004095e0();
+	void FUN_00409950();
+	void FUN_00408bf0(float p_a, float p_b);
+	void FUN_004092d0();
+	void FUN_00408a10(int p_index, const sViewport& p_viewport, int p_a, int p_flag);
+	void FUN_00409440();
+	void FUN_00409880();
+	void FUN_00409e50();
 
 	int m_unk0x58;               // 0x58
 	int m_unk0x5c;               // 0x5c
@@ -213,9 +326,9 @@ public:
 	int m_unk0x64;               // 0x64
 	int m_unk0x68;               // 0x68
 	cGmPauseDetector* m_unk0x6c; // 0x6c
-	cGmObj0x70* m_unk0x70;       // 0x70
+	cPauseScreen* m_unk0x70;     // 0x70
 	cLocalisation* m_unk0x74;    // 0x74
-	cHudResources* m_unk0x78;    // 0x78 the object at 0x554470 (g46: cGmObj0x78, the "Secondary Manager")
+	cHudResources* m_unk0x78;    // 0x78 (0x554470)
 	cGmObj0x7c* m_unk0x7c;       // 0x7c
 	cGmObj0x80* m_unk0x80;       // 0x80
 	cGmObj0x84* m_unk0x84;       // 0x84
@@ -226,8 +339,8 @@ public:
 	cGmObj0x98* m_unk0x98;       // 0x98
 	cGmObj0x9c* m_unk0x9c;       // 0x9c
 	cObject* m_unk0xa0;          // 0xa0
-	cGmObj0xa4* m_unk0xa4;       // 0xa4
-	cGmObj0xa8* m_unk0xa8;       // 0xa8
+	cEffectsManager* m_unk0xa4;  // 0xa4
+	cSecondaryFXManager* m_unk0xa8; // 0xa8
 	cObject* m_unk0xac;          // 0xac
 	cGmObj0xb0* m_unk0xb0;       // 0xb0
 	cGmObj0xb4* m_unk0xb4;       // 0xb4
@@ -235,9 +348,9 @@ public:
 	cGmObj0xbc* m_unk0xbc;       // 0xbc
 	cObject* m_unk0xc0;          // 0xc0
 	cObject* m_unk0xc4;          // 0xc4
-	cGmObj0xc8* m_unk0xc8;       // 0xc8
+	cAttractMode* m_unk0xc8;     // 0xc8
 	cGmObj0xcc* m_unk0xcc;       // 0xcc
-	cObject* m_unk0xd0;          // 0xd0
+	cObject* m_unk0xd0;                // 0xd0
 	cGmObj0x5544cc* m_unk0xd4;   // 0xd4
 	sGmTextList* m_unk0xd8;      // 0xd8
 	cGmWorld* m_unk0xdc;         // 0xdc
@@ -291,7 +404,7 @@ public:
 	int m_unk0x8110;                        // 0x8110
 	int m_unk0x8114[8];                     // 0x8114
 	int m_unk0x8134;                        // 0x8134
-	char m_unk0x8138[0x1a20];
+	sGmView m_unk0x8138[8];                 // 0x8138
 	int m_unk0x9b58;                        // 0x9b58
 	int m_unk0x9b5c;                        // 0x9b5c
 	char m_unk0x9b60[0x9bdc - 0x9b60];

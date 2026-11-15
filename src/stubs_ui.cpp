@@ -1,0 +1,238 @@
+// Stubs and placeholder globals the ui cluster (w/ci-ui) needs for code that other units / clusters
+// own. Only this cluster appends here; src/stubs.cpp only shrinks (notes/cluster_brief.md).
+#include "gamemgr.h"
+
+#include "effectsmanager.h"
+#include "secondaryfxmanager.h"
+#include "stubs.h"
+
+
+
+// STUB: LEGORACERS2 0x406040
+cGmObj0x80::cGmObj0x80(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
+
+// STUB: LEGORACERS2 0x40b9c0
+cGmObj0x7c::cGmObj0x7c(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
+
+// STUB: LEGORACERS2 0x40eb40
+void cGmObj0x7c::FUN_0040eb40() {}
+
+// STUB: LEGORACERS2 0x40eb50
+void cGmObj0x7c::FUN_0040eb50() {}
+
+// STUB: LEGORACERS2 0x410fc0
+cGmObj0x8c::cGmObj0x8c() {}
+
+// STUB: LEGORACERS2 0x411110
+void cUnk0x554484::FUN_00411110() {}
+
+// STUB: LEGORACERS2 0x411760
+void* cGmObj0x8c::FUN_00411760()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x41c310
+cGmObj0xb0::cGmObj0xb0(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
+
+// STUB: LEGORACERS2 0x41c500
+void cGmObj0xb0::FUN_0041c500(int p_a) {}
+
+// STUB: LEGORACERS2 0x41c680
+void cGmObj0xb0::FUN_0041c680(int p_a) {}
+
+// STUB: LEGORACERS2 0x41c6d0
+void cGmObj0xb0::FUN_0041c6d0() {}
+
+// STUB: LEGORACERS2 0x426f20
+cHudResources::cHudResources(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
+
+// STUB: LEGORACERS2 0x4276e0
+void cHudResources::FUN_004276e0(int p_a) {}
+
+// STUB: LEGORACERS2 0x4278d0
+void cHudResources::FUN_004278d0() {}
+
+// STUB: LEGORACERS2 0x4279b0
+void cHudResources::FUN_004279b0() {}
+
+// STUB: LEGORACERS2 0x428650
+void cHudResources::FUN_00428650() {}
+
+// STUB: LEGORACERS2 0x42a380
+void cHudResources::FUN_0042a380(int p_a) {}
+
+// STUB: LEGORACERS2 0x42a860
+void FUN_0042a860() {}
+
+// STUB: LEGORACERS2 0x42ac90
+int cHudResources::FUN_0042ac90(int p_a)
+{
+	return 1;
+}
+
+// STUB: LEGORACERS2 0x42af30
+int FUN_0042af30()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x42ce60
+cGmObj0xcc::cGmObj0xcc() {}
+
+// STUB: LEGORACERS2 0x42ce80
+void cGmObj0xcc::FUN_0042ce80() {}
+
+// STUB: LEGORACERS2 0x42cef0
+void cGmObj0xcc::FUN_0042cef0(int p_a) {}
+
+// STUB: LEGORACERS2 0x42d020
+void cGmObj0xcc::FUN_0042d020(int p_a) {}
+
+// STUB: LEGORACERS2 0x432e40
+cGmObj0x88::cGmObj0x88(sGmHudDesc* p_desc) : cObject(9, (sObjectDesc*) &p_desc->m_head, 0) {}
+
+// STUB: LEGORACERS2 0x4334c0
+void cGmObj0xb4::VTable0x00() {}
+
+// STUB: LEGORACERS2 0x433640
+void cGmObj0xb4::VTable0x04() {}
+
+// STUB: LEGORACERS2 0x433680
+void cGmObj0xb4::FUN_00433680() {}
+
+// STUB: LEGORACERS2 0x433700
+void cGmObj0xb4::FUN_00433700() {}
+
+// STUB: LEGORACERS2 0x4338c0
+cGmObj0x5544cc::cGmObj0x5544cc() {}
+
+// STUB: LEGORACERS2 0x4338f0
+void cGmObj0x5544cc::FUN_004338f0(int p_a) {}
+
+// STUB: LEGORACERS2 0x4339a0
+void cGmObj0x5544cc::FUN_004339a0() {}
+
+// STUB: LEGORACERS2 0x4339e0
+void cGmObj0x5544cc::FUN_004339e0(int p_a) {}
+
+// STUB: LEGORACERS2 0x434240
+cGmObj0x90::cGmObj0x90() {}
+
+// STUB: LEGORACERS2 0x434bc0
+void cGmObj0x554488::FUN_00434bc0() {}
+
+// STUB: LEGORACERS2 0x434e30
+void cGmObj0x554488::FUN_00434e30() {}
+
+// STUB: LEGORACERS2 0x435b40
+void cGmObj0x554488::FUN_00435b40(void* p_flags) {}
+
+// STUB: LEGORACERS2 0x435bc0
+void cGmObj0x554488::FUN_00435bc0(void* p_flags) {}
+
+// STUB: LEGORACERS2 0x438e50
+cGmObj0x94::cGmObj0x94(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
+
+// STUB: LEGORACERS2 0x439030
+void cGmObj0x94::FUN_00439030() {}
+
+// STUB: LEGORACERS2 0x43a2f0
+cGmObj0x84::cGmObj0x84(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
+
+// STUB: LEGORACERS2 0x43a3d0
+void cGmObj0x84::FUN_0043a3d0() {}
+
+// STUB: LEGORACERS2 0x43ad60
+void cGmObj0x84::FUN_0043ad60(int p_a) {}
+
+// STUB: LEGORACERS2 0x43ae20
+void cGmObj0x84::FUN_0043ae20(int p_a) {}
+
+// STUB: LEGORACERS2 0x4487b0
+cGmPlayer* FUN_004487b0(int p_index)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x44e190
+void cGmObj0x9c::FUN_0044e190(int p_a, int p_b, int p_c) {}
+
+// STUB: LEGORACERS2 0x45f610
+void cGameManager::FUN_0045f610() {}
+
+// STUB: LEGORACERS2 0x45f6c0
+void cGameManager::FUN_0045f6c0() {}
+
+// STUB: LEGORACERS2 0x45f770
+cGmObj0x9bdc::cGmObj0x9bdc(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
+
+// STUB: LEGORACERS2 0x45f8d0
+void cGmObj0x9bdc::FUN_0045f8d0() {}
+
+// STUB: LEGORACERS2 0x45f9e0
+cGmObj0x98::cGmObj0x98(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
+
+// STUB: LEGORACERS2 0x460190
+void cGmObj0x98::FUN_00460190(int p_a) {}
+
+// STUB: LEGORACERS2 0x4603e0
+void cGmObj0x98::FUN_004603e0(int p_a) {}
+
+// STUB: LEGORACERS2 0x475b80
+void cUnk0x475a50::FUN_00475b80(void* p_a) {}
+
+// STUB: LEGORACERS2 0x476040
+void cUnk0x475c90::FUN_00476040() {}
+
+// STUB: LEGORACERS2 0x478dd0
+void cUnk0x478bc0::FUN_00478dd0(int p_a, int p_b) {}
+
+// STUB: LEGORACERS2 0x47e360
+cGmObj0x47e360* FUN_0047e360()
+{
+	static cGmObj0x47e360 s_dummy;
+	return &s_dummy;
+}
+
+// STUB: LEGORACERS2 0x47e3b0
+void FUN_0047e3b0() {}
+
+// STUB: LEGORACERS2 0x48fdd0
+cGmObj0xac::cGmObj0xac(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
+
+// STUB: LEGORACERS2 0x4935b0
+cGmObj0xb8::cGmObj0xb8(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
+
+// STUB: LEGORACERS2 0x494a50
+void cGmObj0xb8::FUN_00494a50() {}
+
+// STUB: LEGORACERS2 0x496760
+cGmObj0xbc* FUN_00496760(int p_level)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x49a390
+cGmMoviePlayer* FUN_0049a390()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x49ae10
+cGmWorld::cGmWorld(const char* p_name) : cObject(9, 0, 0) {}
+
+// STUB: LEGORACERS2 0x49b190
+void cGmWorld::FUN_0049b190(const sName24& p_name, int p_a) {}
+
+// STUB: LEGORACERS2 0x49b2e0
+void cGmWorld::FUN_0049b2e0(const sName24& p_name) {}
+
+// STUB: LEGORACERS2 0x49b340
+void cGmWorld::FUN_0049b340(float p_a, float p_b) {}
+
+// STUB: LEGORACERS2 0x49b4d0
+void cGmWorld::FUN_0049b4d0() {}
+
+// STUB: LEGORACERS2 0x4b5460
+cGmObj0xc0::cGmObj0xc0(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}

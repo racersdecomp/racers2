@@ -11,15 +11,8 @@ class cHud;
 
 // The global game state at 0x53e3c0 (sGameState): terrain.h.
 
-// Pointed to by the variable at 0x53e3bc; +0xb0 is the language index.
-struct sGameSettings {
-	char m_unk0x00[0xb0];
-	int m_language; // 0xb0
-};
+// sGameSettings (pointed to by 0x53e3bc): terrain.h.
 
-extern sGameSettings* g_unk0x53e3bc;
-
-extern int g_unk0x554450;
 
 // Text scanning helpers (unit 0x45dc90).
 unsigned int FUN_0045dcb0(char** p_cursor, char* p_end);

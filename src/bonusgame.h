@@ -1,6 +1,8 @@
 #ifndef BONUSGAME_H
 #define BONUSGAME_H
 
+#include "gmglobals.h"
+
 #include "objectlist.h"
 
 // Object behind g_unk0x554490 (HUD / game state?).
@@ -91,7 +93,5 @@ public:
 	char m_unk0xfc[0x15c - 0xfc]; // 0xfc
 };
 
-extern cUnk0x554490* g_unk0x554490;
-extern cBonusGame* g_unk0x5544b4;
 
 #endif // BONUSGAME_H

@@ -121,6 +121,6 @@ public:
 
 extern const float g_unk0x5322e8;
 extern cCineController* g_unk0x56fb34;
-extern int g_unk0x5544dc[];
+#include "gmglobals.h" // g_unk0x5544dc
 
 #endif // CINEMATICMANAGER_H

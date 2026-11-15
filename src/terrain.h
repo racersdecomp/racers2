@@ -74,6 +74,21 @@ struct sGameState {
 
 typedef sGameState sUnk0x53e3c0;
 
+// The initialised pointer at 0x53e3c0 = &g_unk0x5543f8 + 0x80ec (inside the Game Manager,
+// gamemanager.h; defined in gamemgr.cpp).
 extern sGameState* g_unk0x53e3c0;
+
+// The settings part of the Game Manager (+0x130; the initialised pointer at 0x53e3bc). Offsets
+// here are relative to +0x130: 0x98 = manager 0x1c8 etc.
+struct sGameSettings {
+	char m_unk0x00[0x98];
+	float m_musicVolume; // 0x98
+	char m_unk0x9c[0x14];
+	int m_language;      // 0xb0
+	char m_unk0xb4[0x164];
+	int m_unk0x218;      // 0x218
+};
+
+extern sGameSettings* g_unk0x53e3bc;
 
 #endif // TERRAIN_H
