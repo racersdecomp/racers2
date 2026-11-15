@@ -518,3 +518,10 @@ void cMobileBody::FUN_004a7130(const sQuat* p_rot)
 	q->m_w = q->m_w;
 	q->FUN_004a5500(*p_rot);
 }
+
+// cMobileBody slot 0x28 is the shared folded accessor at 0x496120 (`mov eax, [ecx + 0xa4]; ret`; annotated as
+// cGameManager::FUN_00496120 in bonuspickup.cpp): the parent body.
+int cMobileBody::VTable0x28()
+{
+	return (int) m_unk0xa4;
+}

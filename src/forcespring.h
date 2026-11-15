@@ -15,6 +15,7 @@
 class cForceConstraint : public cUnk0x531adc {
 public:
 	cForceConstraint() : m_unk0xbc(0) {}
+	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x04() { return 1; } // 0x403920
 	virtual int FUN_004fba30();            // slot 2: set up (returns 0)
 	virtual int FUN_004fbab0();            // slot 3: solve
@@ -68,6 +69,7 @@ public:
 class cForceSpringFactory : public cObjectFactory {
 public:
 	cForceSpringFactory(const char* p_name) : cObjectFactory(p_name) {}
+	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
 	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc) { return 0; } // 0x4038f0
 };
 
@@ -75,6 +77,7 @@ public:
 class cForceUniJointFactory : public cObjectFactory {
 public:
 	cForceUniJointFactory(const char* p_name) : cObjectFactory(p_name) {}
+	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
 	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc) { return 0; } // 0x4038f0
 };
 

@@ -333,6 +333,28 @@ sRtCrash* Record(EXCEPTION_POINTERS* p_ep)
 	}
 	Log("EXC   %08x at eip %08x info %x %08x thread %lu (exception #%lu)", c->code, c->eip, c->info0, c->info1,
 		c->thread, n + 1);
+	// registers and the code-pointing stack words in the log too: a process that dies within the launcher's
+	// first poll leaves no shared-memory record behind
+	Log("EXCREG eax=%08x ebx=%08x ecx=%08x edx=%08x esi=%08x edi=%08x ebp=%08x esp=%08x", c->eax, c->ebx, c->ecx,
+		c->edx, c->esi, c->edi, c->ebp, c->esp);
+	char sbuf[RT_STACK * 9 + 16];
+	int sl = 0;
+	for (DWORD k = 0; k < c->nstack && k < 48; k++)
+		sl += wsprintfA(sbuf + sl, " %08x", c->stack[k]);
+	sbuf[sl] = 0;
+	Log("EXCSTK%s", sbuf);
+	// ebp chain (frames of functions that keep a frame pointer): return addresses, verified readable
+	sl = 0;
+	DWORD bp = cx->Ebp;
+	for (int f = 0; f < 24 && bp >= cx->Esp && bp < StackBase() - 8 && !(bp & 3); f++) {
+		DWORD* fr = (DWORD*) bp;
+		sl += wsprintfA(sbuf + sl, " %08x", fr[1]);
+		if (fr[0] <= bp)
+			break;
+		bp = fr[0];
+	}
+	sbuf[sl] = 0;
+	Log("EXCEBP%s", sbuf);
 	return c;
 }
 
@@ -1981,12 +2003,12 @@ void InstallTaps()
 	Log("lr2hook: taps: %d import slots patched, vectored handler %s", n, add ? "installed" : "MISSING");
 }
 
-const DWORD DEBUG_WRITE = 0x4ab310;
+DWORD DEBUG_WRITE = 0x4ab310; // standalone tap mode (LR2_TAPONLY): our exe's address, from LR2TAP_SYMS
 
 // --- fast start: LR2HOOK_FASTSTART=1 makes the movie player 0x499500 (FUN_00499500(file, skippable), plays a
 // movie through DirectShow and returns 1 when it ends) return 1 at once, at the original address and at our
 // copy (our cGmMoviePlayer calls our copy directly). The intro movies then take no time at all.
-const DWORD MOVIE_PLAY = 0x499500;
+DWORD MOVIE_PLAY = 0x499500;
 DWORD g_moviePlayOurs = 0;
 
 int __cdecl TapMovieSkip(const char* p_file, int)
@@ -2013,7 +2035,7 @@ void InstallFastStart()
 // address and at our copy, our code calls its copies directly) by versions that read the fake clock as a
 // 1 GHz counter, so the game's frame time is exactly the fixed step.
 const DWORD TSC_PUSH = 0x4b2b90, TSC_POP = 0x4b2bc0, TSC_READ = 0x4b2c00;
-const DWORD c_fixedAt[3] = {TSC_PUSH, TSC_POP, TSC_READ};
+DWORD c_fixedAt[3] = {TSC_PUSH, TSC_POP, TSC_READ};
 DWORD g_tscOurs[3] = {0, 0, 0};
 
 LONGLONG ClockUs();
@@ -2245,10 +2267,81 @@ void Apply()
 		n.hooked, n.backToOrig, n.crt, n.relocs, n.skipped, n.failed);
 }
 
+#ifdef LR2_TAPONLY
+// Standalone tap mode (lr2tap.dll, tools/sb.py): the exe at 0x400000 is OUR build, not the original. Nothing is
+// hooked; only the observation / control taps are installed (crash logger, message boxes, mutex names, input
+// script, clock, screenshots, draw and state traces). The address-based taps need our exe's addresses of the
+// functions the original has at 0x4ab310 / 0x51a443 / 0x499500 / 0x4b2b90 / 0x4b2bc0 / 0x4b2c00: tools/sb.py writes
+// them from our .map into the file named by LR2TAP_SYMS (lines `debugwrite|amsgexit|movieplay|tscpush|tscpop|
+// tscread <hex>`). A missing line leaves that tap off.
+void ApplyTap()
+{
+	CreateShared();
+	if (*(WORD*) 0x400000 != 'ZM') {
+		Log("lr2tap: no image at 0x400000");
+		return;
+	}
+	TextRange((char*) 0x400000, &g_gameTextLo, &g_gameTextHi);
+	TextRange(g_base, &g_dllTextLo, &g_dllTextHi);
+	DEBUG_WRITE = MOVIE_PLAY = 0;
+	DWORD amsg = 0;
+	for (int k = 0; k < 3; k++)
+		c_fixedAt[k] = 0;
+	char path[MAX_PATH];
+	ConfigPath("LR2TAP_SYMS", "lr2tap.syms", path);
+	char* syms = ReadWholeFile(path);
+	char key[32], val[16];
+	for (const char* p = syms; p && *p; p = NextLine(p)) {
+		const char* q = Token(p, key, sizeof(key));
+		Token(q, val, sizeof(val));
+		DWORD v = 0;
+		if (!ParseHex(val, &v) || !v)
+			continue;
+		if (StrEqI(key, "debugwrite")) DEBUG_WRITE = v;
+		else if (StrEqI(key, "amsgexit")) amsg = v;
+		else if (StrEqI(key, "movieplay")) MOVIE_PLAY = v;
+		else if (StrEqI(key, "tscpush")) c_fixedAt[0] = v;
+		else if (StrEqI(key, "tscpop")) c_fixedAt[1] = v;
+		else if (StrEqI(key, "tscread")) c_fixedAt[2] = v;
+	}
+	Log("lr2tap: syms %s%s: debugwrite %08x amsgexit %08x movieplay %08x tsc %08x %08x %08x", path,
+		syms ? "" : " (missing)", DEBUG_WRITE, amsg, MOVIE_PLAY, c_fixedAt[0], c_fixedAt[1], c_fixedAt[2]);
+	InstallTaps();
+	if (DEBUG_WRITE && WriteJmp(DEBUG_WRITE, (DWORD) TapDebugWrite))
+		Log("lr2tap: debug tap at %08x", DEBUG_WRITE);
+	if (amsg && *(BYTE*) amsg == 0x83 && WriteJmp(amsg, (DWORD) TapAmsgExit))
+		Log("lr2tap: _amsg_exit tap at %08x", amsg);
+	if (MOVIE_PLAY)
+		InstallFastStart();
+	if (c_fixedAt[0] && c_fixedAt[1] && c_fixedAt[2])
+		InstallFakeTsc();
+	g_rt->stage = 2;
+}
+#endif
+
 } // namespace
 
 extern "C" BOOL WINAPI HookEntry(HINSTANCE p_inst, DWORD p_reason, LPVOID p_reserved)
 {
+#ifdef LR2_TAPONLY
+	// The tap DLL holds no game code: its CRT is its own and simply runs (all reasons forwarded).
+	if (p_reason == DLL_PROCESS_ATTACH) {
+		g_base = (char*) p_inst;
+		OpenLog();
+		if (!_DllMainCRTStartup(p_inst, p_reason, p_reserved))
+			return FALSE;
+		ApplyTap();
+		if (g_log != INVALID_HANDLE_VALUE)
+			FlushFileBuffers(g_log);
+		return TRUE;
+	}
+	if (p_reason == DLL_PROCESS_DETACH) {
+		if (g_rt)
+			g_rt->stage = 9;
+		Log("lr2tap: process detach");
+	}
+	return _DllMainCRTStartup(p_inst, p_reason, p_reserved);
+#endif
 	if (p_reason == DLL_PROCESS_ATTACH) {
 		g_base = (char*) p_inst;
 		OpenLog();

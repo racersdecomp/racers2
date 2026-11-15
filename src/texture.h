@@ -48,8 +48,10 @@ public:
 	virtual int VTable0x04() { return FUN_004c00c0(); }
 	virtual void VTable0x08() { FUN_004c03c0(); }
 	virtual void VTable0x0c() { FUN_004c0450(); }
+	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x10() { return 1; }
 	virtual void VTable0x14(unsigned int p_pos) { FUN_004c04a0(p_pos); }
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x18() { return 0; }
 
 	int FUN_004c0070(char* p_name); // init (vtable slot 0)

@@ -87,9 +87,11 @@ public:
 	virtual int VTable0x04(unsigned int p_button);
 	virtual float VTable0x08(int p_button);
 	virtual float VTable0x0c(int p_axis);
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x10() { return 0; }
 	virtual int VTable0x14();
 	virtual void VTable0x18(int p_enable);
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x1c() { return 0; }
 	virtual void VTable0x20();
 	virtual int VTable0x24();

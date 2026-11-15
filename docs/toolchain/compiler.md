@@ -94,6 +94,7 @@ compiled each of the 139 units that still contained near-misses under 37 flag va
 | runtime library | static multithreaded (`/MT`, LIBCMT) | `/MD` loses 22; LIBCMT functions are identified in the exe |
 | `/Op`, `/Oa`, `/Ow`, `/J` | off | lose 190, 438, 285 and 9 |
 | `/Gy`, `/GF`, `/Gf`, `/Zi` / `/Z7`, `/DNDEBUG` | no effect on code | 0 functions changed |
+| function-level linking (`/Gy`) | **off** for game code: built as `/Ox /Gf` (`/O2` minus `/Gy`; cl 12.00 has no `/Gy-`) | no effect on code, but decides what the linker folds: see [COMDAT folding](building.md#comdat-folding) |
 
 Debug information is generated in our build (`/Z7` plus `/debug` at link time) because reccmp needs a
 PDB to map functions to source. It does not affect code generation.

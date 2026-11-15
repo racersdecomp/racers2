@@ -39,43 +39,67 @@ public:
 		m_unk0x10 = 0;
 	}
 
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x00() {}                       // 0x00: load settings (cLR2App: LR2.cfg)
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x04() {}                       // 0x04: save settings
 	virtual ~cApp() {}                                 // 0x08
 	virtual float VTable0x0c() { return 0.0f; }        // 0x0c: 0x4038d0 (a bare ret) in the original
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void __cdecl VTable0x10(sName24* p_name) {} // 0x10
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x14() { return 0; }             // 0x14: nonzero = development build?
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x18() { return 0; }             // 0x18
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x1c() { return 0; }             // 0x1c
 	virtual int VTable0x20(MSG* p_msg);                // 0x20: nonzero = translate and dispatch
+	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x24() { return 1; }             // 0x24
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x28() {}                       // 0x28
 	virtual const char* GetName();                     // 0x2c
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x30() { return 0; }             // 0x30
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x34() { return 0; }             // 0x34
 	virtual int VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam); // 0x38: window message hook
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x3c() { return 0; }             // 0x3c
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x40() { return 0; }             // 0x40
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x44() {}                       // 0x44
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x48() {}                       // 0x48
 	virtual int VTable0x4c();                          // 0x4c: heap size for cMemManager
 	virtual int VTable0x50();                          // 0x50
+	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x54() { return 1; }             // 0x54
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x58() {}                       // 0x58
 	virtual int VTable0x5c();                          // 0x5c
 	virtual int VTable0x60();                          // 0x60
 	virtual int VTable0x64();                          // 0x64: cObjectList capacity
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x68() { return 0; }             // 0x68
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x6c() { return 0; }             // 0x6c
 	virtual int GetFrameRate();                        // 0x70
 	virtual int VTable0x74();                          // 0x74
 	virtual float GetFrameTime();                      // 0x78
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x7c() { return 0; }             // 0x7c
+	// FUNCTION: LEGORACERS2 0x40ec90 FOLDED
 	virtual sDisplayMode* GetDisplayMode() { return &m_mode; } // 0x80
 	virtual void SetDisplayMode(const sDisplayMode* p_mode, int p_save); // 0x84
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x88(const char* p_message) {}  // 0x88: show a MyPrintf message
+	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	virtual void VTable0x8c(int, int) {}               // 0x8c
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x90() {}                       // 0x90: settings dialog (cLR2App)
+	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x94() { return 1; }             // 0x94
 
 	sDisplayMode m_mode; // 0x04
@@ -101,14 +125,16 @@ public:
 	int VTable0x50();                                                            // 0x49a7b0
 	int VTable0x64();                                                            // 0x49a7c0
 	int GetFrameRate();                                                          // 0x49a690
+	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int VTable0x74() { return 1; }                                               // 0x403920
 	int VTable0x7c();                                                            // 0x486a70, not in this unit
 	void SetDisplayMode(const sDisplayMode* p_mode, int p_save);                 // 0x49b5a0, not in this unit
 	void VTable0x90();                                                           // 0x49a800
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x94() { return 0; }                                               // 0x403910
 };
 
-// FUNCTION: LEGORACERS2 0x49a640
+// FUNCTION: LEGORACERS2 0x49a640 FOLDED
 inline int cApp::VTable0x20(MSG* p_msg)
 {
 	return 1;
@@ -180,12 +206,6 @@ inline int cApp::VTable0x64()
 inline int cApp::GetFrameRate()
 {
 	return 60;
-}
-
-// FUNCTION: LEGORACERS2 0x49a730
-inline int cApp::VTable0x74()
-{
-	return 2;
 }
 
 // FUNCTION: LEGORACERS2 0x49a740

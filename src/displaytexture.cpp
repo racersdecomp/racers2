@@ -2,6 +2,7 @@
 #include "maths.h"
 #include "model.h"
 #include "renderstate.h"
+#include "texture.h"
 
 #include "file.h"
 #include "image.h"
@@ -1912,4 +1913,16 @@ void cDisplay::VTable0x188(int p_value)
 		r = FUN_004da240(i, 0, entry->m_unk0x04);
 		m_unk0x824[i] = &m_entries[r];
 	}
+}
+
+// cTexture slots 1 and 3 are cTextureItem's load / release (the two classes are views of one object; the
+// original's vtable 0x5358e4 holds 0x4bfd70 and 0x4c0050 directly). Unannotated forwarders.
+int cTexture::VTable0x04()
+{
+	return ((cTextureItem*) this)->FUN_004bfd70();
+}
+
+void cTexture::VTable0x0c()
+{
+	((cTextureItem*) this)->FUN_004c0050();
 }

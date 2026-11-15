@@ -26,20 +26,14 @@
 #include "gamenet.h"
 #include "generalmobile.h"
 #include "icecrystal.h"
-#include "image.h"
 #include "inputtail.h"
 #include "joystick.h"
-#include "localisation.h"
 #include "maths.h"
 #include "mobilebody.h"
-#include "model.h"
-#include "objectlist.h"
-#include "overlay.h"
 #include "pickup.h"
 #include "skeleton.h"
 #include "skidmark.h"
 #include "slizerdisk.h"
-#include "specialglyphs.h"
 #include "stubs.h"
 #include "uniquebricks.h"
 #include "voiceplayer.h"
@@ -99,18 +93,6 @@ cInputManager g_unk0x653080;
 // autostub: ?g_unk0x653114@@3JA
 // GLOBAL: LEGORACERS2 0x653114
 HRESULT g_unk0x653114;
-
-// autostub: ?g_unk0x679b6c@@3HA
-// GLOBAL: LEGORACERS2 0x679b6c
-int g_unk0x679b6c;
-
-// autostub: ?g_unk0x679b70@@3PAVcLocalisation@@A
-// GLOBAL: LEGORACERS2 0x679b70
-cLocalisation* g_unk0x679b70;
-
-// autostub: ?g_unk0x679b74@@3PAVcUnk0x679b74@@A
-// GLOBAL: LEGORACERS2 0x679b74
-cUnk0x679b74* g_unk0x679b74;
 
 // autostub: ?g_unk0x679e30@@3PAVcContactBuffer@@A
 // GLOBAL: LEGORACERS2 0x679e30
@@ -287,51 +269,6 @@ void cDisplay::VTable0x018()
 {
 }
 
-// autostub: ?VTable0x050@cDisplay@@UAEXXZ
-void cDisplay::VTable0x050()
-{
-}
-
-// autostub: ?VTable0x054@cDisplay@@UAEXXZ
-void cDisplay::VTable0x054()
-{
-}
-
-// autostub: ?VTable0x058@cDisplay@@UAEXXZ
-void cDisplay::VTable0x058()
-{
-}
-
-// autostub: ?VTable0x06c@cDisplay@@UAEXXZ
-void cDisplay::VTable0x06c()
-{
-}
-
-// autostub: ?VTable0x070@cDisplay@@UAEXXZ
-void cDisplay::VTable0x070()
-{
-}
-
-// autostub: ?VTable0x074@cDisplay@@UAEXXZ
-void cDisplay::VTable0x074()
-{
-}
-
-// autostub: ?VTable0x078@cDisplay@@UAEXXZ
-void cDisplay::VTable0x078()
-{
-}
-
-// autostub: ?VTable0x080@cDisplay@@UAEXPAUsModelMesh@@@Z
-void cDisplay::VTable0x080(sModelMesh*)
-{
-}
-
-// autostub: ?VTable0x160@cDisplay@@UAEXXZ
-void cDisplay::VTable0x160()
-{
-}
-
 // autostub: ?VTable0x164@cDisplay@@UAEHHHH@Z
 int cDisplay::VTable0x164(int, int, int)
 {
@@ -355,17 +292,6 @@ void cLR2App::VTable0x48()
 {
 }
 
-// autostub: ?Body0x3c@cMobileBody@@UAEXHH@Z - not annotated (tools/stub_addresses.txt)
-// Unannotated placeholder virtual (cMobileBody 0x3c = 0x4038e0), moved from stubs.cpp with g42's signature (cUnk0x54::VTable0x24 is real in mobilebody.cpp).
-void cMobileBody::Body0x3c(int, int)
-{
-}
-
-// autostub: ?VTable0x10@cMobileBody@@UAEXH@Z
-void cMobileBody::VTable0x10(int)
-{
-}
-
 // autostub: ?VTable0x20@cMobileBody@@UAEHXZ
 int cMobileBody::VTable0x20()
 {
@@ -378,95 +304,11 @@ int cMobileBody::VTable0x24()
 	return 0;
 }
 
-// autostub: ?VTable0x28@cMobileBody@@UAEHXZ
-int cMobileBody::VTable0x28()
-{
-	return 0;
-}
-
-// autostub: ?VTable0x34@cMobileBody@@UAEHPAUsContact@@@Z
-int cMobileBody::VTable0x34(sContact*)
-{
-	return 0;
-}
-
-// autostub: ?VTable0x38@cMobileBody@@UAEXH@Z
-void cMobileBody::VTable0x38(int)
-{
-}
-
-// autostub: ?VTable0x08@cObject@@UAEXXZ
-void cObject::VTable0x08()
-{
-}
-
-// autostub: ?VTable0x0c@cObject@@UAEXXZ
-void cObject::VTable0x0c()
-{
-}
-
-// autostub: ?VTable0x14@cObject@@UAEHXZ
-int cObject::VTable0x14()
-{
-	return 0;
-}
-
-// autostub: ?VTable0x18@cObject@@UAEHM@Z
-int cObject::VTable0x18(float)
-{
-	return 0;
-}
-
 // autostub: ?VTable0x54@cPickup@@UAEMXZ - not annotated (tools/stub_addresses.txt)
 // 0x4ba130 (folded with cCamera::VTable0x58: return 0.0f).
 float cPickup::VTable0x54()
 {
 	return 0;
-}
-
-// autostub: ?VTable0x00@cTexture@@UAEXXZ
-void cTexture::VTable0x00()
-{
-}
-
-// autostub: ?VTable0x04@cTexture@@UAEXXZ
-void cTexture::VTable0x04()
-{
-}
-
-// autostub: ?VTable0x08@cTexture@@UAEXXZ
-void cTexture::VTable0x08()
-{
-}
-
-// autostub: ?VTable0x0c@cTexture@@UAEXXZ
-void cTexture::VTable0x0c()
-{
-}
-
-// autostub: ?VTable0x10@cTexture@@UAEXXZ
-void cTexture::VTable0x10()
-{
-}
-
-// autostub: ?VTable0x14@cTexture@@UAEXXZ
-void cTexture::VTable0x14()
-{
-}
-
-// autostub: ?VTable0x1c@cTexture@@UAEXXZ
-void cTexture::VTable0x1c()
-{
-}
-
-// autostub: ?VTable0x20@cTexture@@UAEXXZ
-void cTexture::VTable0x20()
-{
-}
-
-// autostub: ?VTable0x24@cTexture@@UAEXPAUsTgaImage@@@Z
-void cTexture::VTable0x24(sTgaImage*)
-{
 }
 
 // autostub: ??1cUnk0x67a090@@QAE@XZ - not annotated (tools/stub_addresses.txt)

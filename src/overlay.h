@@ -18,7 +18,7 @@ class cLocalisation;
 struct sVec2 {
 	// The shared empty constructor: emitted (and folded with every other empty constructor) where
 	// the vector constructor iterator needs its address; inlined, i.e. no code, everywhere else.
-	// FUNCTION: LEGORACERS2 0x409190
+	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sVec2() {}
 	sVec2(float p_x, float p_y) : m_x(p_x), m_y(p_y) {}
 
@@ -398,8 +398,11 @@ inline cUnk0x549dfcOverlayView* FUN_inline_OverlayRenderer()
 
 class cUnk0x679b74; // special glyph table: specialglyphs.h
 
-extern int g_unk0x679b6c;
-extern cLocalisation* g_unk0x679b70;
-extern cUnk0x679b74* g_unk0x679b74;
+// 0x679b6c / 0x679b70 / 0x679b74 are the last members of g_overlayManager (0x655228 + 0x24944 / 0x24948 /
+// 0x2494c), read by absolute address all over the game; separate globals were never set (the overlay
+// manager's setters write its members): null localisation in the standalone build (notes/workers/sb1.md).
+#define g_unk0x679b6c (g_overlayManager.m_unk0x24944)
+#define g_unk0x679b70 ((cLocalisation*) g_overlayManager.m_unk0x24948)
+#define g_unk0x679b74 ((cUnk0x679b74*) g_overlayManager.m_unk0x2494c)
 
 #endif // OVERLAY_H

@@ -47,7 +47,9 @@ public:
 	cUnk0x554494(sObjectDesc* p_desc) : cObject(9, p_desc, 0) {}
 
 	void FUN_004a2f10(); // slot 4: 0x44cd00, load the eight lists
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }          // slot 5: 0x403910
+	// FUNCTION: LEGORACERS2 0x403900 FOLDED
 	int VTable0x18(float p_time) { return 0; } // slot 6: 0x4047a0
 	virtual int VTable0x50();                  // slot 20: 0x407f30, the size (0x49c)
 

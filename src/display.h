@@ -423,22 +423,22 @@ class cTexture {
 public:
 	cTexture(); // 0x4abe50
 
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
+	// Same slots as cTextureObject (model.h): cTexture is the renderer's view of a cTextureItem (texture.h),
+	// whose load / release bodies fill slots 1 and 3 (forwarders in texture.cpp); 0, 2, 4, 5 are the shared
+	// folded bodies 0x49a640 (`return 1`, ret 4), 0x4038d0, 0x403910, 0x403930.
+	virtual int VTable0x00(char*) { return 1; }
+	virtual int VTable0x04();        // 0x4bfd70 cTextureItem::FUN_004bfd70 (load)
+	virtual void VTable0x08() {}
+	virtual void VTable0x0c();       // 0x4c0050 cTextureItem::FUN_004c0050 (release)
+	virtual int VTable0x10() { return 0; }
+	virtual void VTable0x14(unsigned int) {}
 	virtual int VTable0x18(); // 0x4abe80
-	virtual void VTable0x1c();
-	virtual void VTable0x20();
-	virtual void VTable0x24(sTgaImage* p_image); // upload the pixels
+	virtual int FUN_004da490(void** p_bits, int p_unused, int* p_pitch); // 0x1c
+	virtual void FUN_004da500(int p_unused);                             // 0x20
+	virtual void FUN_004da540(int p_unused);                             // 0x24
 
 	void FUN_004d9610(); // drop the largest mip level
 	void FUN_004da020();
-	int FUN_004da490(void** p_bits, int p_unused, int* p_pitch);
-	void FUN_004da500(int p_unused);
-	void FUN_004da540(int p_unused);
 	void FUN_004db920(const sTextureSource* p_source, int p_totalPhys);
 	void FUN_004dbfb0(int p_index);
 
@@ -547,19 +547,19 @@ public:
 	virtual cVertexBuffer* FUN_004e94b0(int p_flags, int p_count, int p_texCount, int p_dynamic); // 0x044
 	virtual void FUN_004e9db0(sVertexBufferInfo* p_info);               // 0x048
 	virtual void VTable0x04c(sDrawCall* p_call);                        // 0x04c: 0x4dd460 draw an indexed mesh
-	virtual void VTable0x050();                                         // 0x050: 0x4dd900
-	virtual void VTable0x054();                                         // 0x054: 0x4dd9f0
-	virtual void VTable0x058();                                         // 0x058: 0x4ddb30
+	virtual void FUN_004dd900(sDrawCall* p_call);                       // 0x050: 0x4dd900
+	virtual int FUN_004dd9f0(const float* p_in, float* p_out);          // 0x054: 0x4dd9f0
+	virtual float FUN_004ddb30(float p_a, float p_b);                   // 0x058: 0x4ddb30
 	virtual void VTable0x05c(const float* p_in, float* p_out);            // 0x05c: 0x4ddb70
 	virtual float VTable0x060(const float* p_in, float* p_out);                                         // 0x060: 0x4ddc00
 	virtual float VTable0x064(const float* p_in, float* p_out);                                         // 0x064: 0x4ddce0
 	virtual void VTable0x068();                                         // 0x068: 0x4abf00
-	virtual void VTable0x06c();                                         // 0x06c: 0x4e1f20
-	virtual void VTable0x070();                                         // 0x070: 0x4e1f50
-	virtual void VTable0x074();                                         // 0x074: 0x4e1f80
-	virtual void VTable0x078();                                         // 0x078: 0x406cd0
+	virtual int FUN_004e1f20(int p_value);                              // 0x06c: 0x4e1f20
+	virtual int FUN_004e1f50(int p_value);                              // 0x070: 0x4e1f50
+	virtual int FUN_004e1f80(int p_value);                              // 0x074: 0x4e1f80
+	virtual int VTable0x078(int) { return 1; }                          // 0x078: 0x406cd0 (folded `return 1`, ret 4)
 	virtual int GetUnk0x24570();                                        // 0x07c: 0x4ac030
-	virtual void VTable0x080(sModelMesh* p_mesh);                       // 0x080: 0x4e24f0 (apply the mesh's layers)
+	virtual void FUN_004e24f0(sMaterialDesc* p_desc);                   // 0x080: 0x4e24f0 (apply the mesh's layers)
 	virtual void VTable0x084(sDrawCall* p_call);                        // 0x084: 0x4de460 build bump map vectors
 	virtual void VTable0x088(int);                                         // 0x088: 0x4dee20
 	virtual void VTable0x08c(int);                                         // 0x08c: 0x4dee90
@@ -615,7 +615,7 @@ public:
 	virtual void VTable0x154();                                         // 0x154: 0x4e00d0
 	virtual int GetUnk0xc7eec();                                        // 0x158: 0x4ac0d0
 	virtual int VTable0x15c(int, int, int, int, int, int);              // 0x15c: 0x4ac0e0
-	virtual void VTable0x160();                                         // 0x160: 0x403930
+	virtual void VTable0x160(void*) {}                                  // 0x160: 0x403930 (folded `ret 4`)
 	virtual int VTable0x164(int, int, int);                             // 0x164: 0x4abdd0
 	virtual void VTable0x168(int, const sMatrix33*, const sVec3*);                                         // 0x168: 0x4e18a0
 	virtual UINT GetModeCount();                                        // 0x16c: 0x4ad5a0
@@ -674,11 +674,8 @@ public:
 	void FUN_004ae480(int* p_viewport);
 	void FUN_004dcf30(sTextureRef* p_ref);
 	void FUN_004dfb60(sTextureRef* p_ref, int p_stage);
-	void FUN_004dd900(sDrawCall* p_call);
 	void FUN_004de990(sDrawCall* p_call);
-	int FUN_004dd9f0(const float* p_in, float* p_out);
 	void FUN_004dd0b0(int p_index);
-	float FUN_004ddb30(float p_a, float p_b);
 	unsigned char* FUN_004df720();
 	void FUN_004df760();
 	void FUN_004e0d40(int p_buffer, int p_stride, int p_shader);
@@ -686,10 +683,6 @@ public:
 	void FUN_inline_SetFormat(int p_format, DWORD p_fvf);
 	void FUN_inline_SetStageTexture(int p_stage, int p_index);
 	void FUN_004e1fa0();
-	int FUN_004e1f20(int p_value);
-	int FUN_004e1f50(int p_value);
-	int FUN_004e1f80(int p_value);
-	void FUN_004e24f0(sMaterialDesc* p_desc);
 	int FUN_004e5f90(sMaterial* p_material, sMaterialDesc* p_desc, int p_flag);
 	int FUN_004e6380();
 	int FUN_004dff90();

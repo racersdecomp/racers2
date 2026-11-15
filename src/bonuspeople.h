@@ -15,6 +15,7 @@ public:
 	virtual void VTable0x54(int p_flag);  // 0x498640
 	virtual void VTable0x58();            // 0x4986b0
 	virtual void VTable0x60();            // 0x498720
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x68(cBonusPickup* p_pickup) {} // 0x403930
 	virtual void VTable0x6c();            // 0x499410
 	virtual int VTable0x7c(float p_time); // 0x498770

@@ -13,6 +13,7 @@ public:
 	virtual void Init(HWND p_hwnd);                                           // vtable+0x04
 	virtual void DestroyBuffer(IDirectSoundBuffer** p_buf);                   // vtable+0x10
 	virtual void ReleaseSound(cSoundInstance* p_sound);                       // vtable+0x18
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x1c() {}                                              // vtable+0x1c
 	virtual int StopBuffer(IDirectSoundBuffer* p_buf);                        // vtable+0x28
 	virtual void Update(cSoundInstance* p_sound);                             // vtable+0x38

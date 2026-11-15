@@ -19,6 +19,7 @@
 // One vertex of a billboard quad (0x18 bytes). The default constructor is the shared empty
 // function 0x409190.
 struct sBhVertex {
+	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sBhVertex() {}
 
 	float m_x;          // 0x00
