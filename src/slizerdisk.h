@@ -121,8 +121,6 @@ public:
 	void FUN_0048d310();
 	void FUN_0048d3e0();
 
-	char m_unk0x188[0x190 - 0x188]; // 0x188
-	cWeaponOwner* m_unk0x190;       // 0x190
 	int m_unk0x194;                 // 0x194
 	int m_unk0x198;                 // 0x198
 	int m_unk0x19c;                 // 0x19c

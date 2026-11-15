@@ -5,12 +5,8 @@
 #include "eventnames.h"
 #include "bonuspickup.h"
 
-// The victim of a steal (returned by the global object at 0x5544a4). Provisional.
-class cStealthVictim {
-public:
-	int FUN_00481540();
-	void FUN_00481570(cWeaponOwner* p_owner);
-};
+// The victim of a steal (returned by the global object at 0x5544a4): a pickup.
+typedef cPickup cStealthVictim;
 
 // Object at 0x5544a4 (a pointer): bonuspickup.h.
 
@@ -35,9 +31,6 @@ public:
 	void VTable0x3c(const sName24* p_event, void* p_data);
 	float FUN_0048e360(float p_a, float p_b, float p_t);
 
-	int m_unk0x188;               // 0x188
-	int m_unk0x18c;               // 0x18c
-	cWeaponOwner* m_unk0x190;    // 0x190
 	float m_unk0x194;             // timer 0x194
 	int m_unk0x198;               // 0x198
 	float m_unk0x19c;             // 0x19c

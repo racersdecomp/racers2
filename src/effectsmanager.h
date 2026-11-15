@@ -134,6 +134,7 @@ inline cUnk0x549dfcEffectView* FUN_inline_EffectView()
 // VTABLE: LEGORACERS2 0x532d28
 class cUnk0x532d28 : public cUnk0x67a318Client {
 public:
+	void FUN_00470630(sVec3* p_pos); // (event.cpp)
 	cUnk0x532d28() : m_unk0x404(0) {}
 
 	void VTable0x00();
@@ -193,6 +194,7 @@ public:
 // SIZE 0x684
 class cUnk0x684 {
 public:
+	void FUN_0046ff90(float p_a, float p_b, int p_c); // (event.cpp)
 	cUnk0x684() : m_unk0x680(0) {}
 	// Init and shut down: both 0x479030, the shared bare ret (annotated as
 	// cSecondaryFXManager::FUN_004aa790), so they call that copy.

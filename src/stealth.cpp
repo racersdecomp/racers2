@@ -184,7 +184,7 @@ int cStealth::VTable0x18(float p_time)
 				p_time = 0;
 				VTable0x60();
 				if (m_unk0x1a4) {
-					m_unk0x1a4->FUN_00481570(m_unk0x190);
+					m_unk0x1a4->FUN_00481570((int) m_unk0x190);
 				}
 			}
 			m_unk0x190->m_unk0x70 = p_time;

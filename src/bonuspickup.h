@@ -28,7 +28,12 @@ public:
 class cUnk0x5544a4 {
 public:
 	void FUN_004917c0(cObject* p_object);
-	class cStealthVictim* FUN_00490130(int p_a); // looks a racer up (stealth.h)
+	class cPickup* FUN_00490130(int p_a); // looks a racer's pickup up (stealth.cpp)
+	// Told about a pickup's state changes (pickup.cpp).
+	void FUN_00490170(cObject* p_pickup, int p_a);
+	void FUN_004901b0(cObject* p_pickup, int p_a);
+	void FUN_00490210(cObject* p_pickup, int p_a);
+	void FUN_00490250(cObject* p_pickup, int p_a);
 };
 
 // Bounds source behind the structure at 0x53e3c0 (+0x48): hullmodel.h's sUnk0x4faef0Owner

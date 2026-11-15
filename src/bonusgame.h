@@ -8,6 +8,9 @@ class cUnk0x554490 {
 public:
 	void FUN_0045feb0(int p_a, const sName24& p_name, float p_time, int p_b);
 	void FUN_00460050(int p_a);
+
+	char m_unk0x00[0x6c]; // 0x00
+	int m_unk0x6c;        // 0x6c (event.cpp)
 };
 
 // Object referenced from cBonusGame at 0xe0 / 0xe4; only the slots used so far are named.

@@ -1,0 +1,66 @@
+#ifndef PICKUP_H
+#define PICKUP_H
+
+#include "bonuspickup.h"
+#include "generalmobile.h"
+#include "thepits.h"
+
+// Unit 0x481020 - 0x4815a0: the base of the pickups (cGeneralMobile subclass), and the two default
+// descriptions of pickup objects built by the static initialisers 0x481050 and 0x481210. The class
+// name is a guess from the model strings ("game data\common\pickups\pickup.md2").
+
+// Manager the pickup tells about its state changes (pointer at 0x5544a4): cPickupManager =
+// cUnk0x5544a4 (bonuspickup.h, see stubs_g6.h).
+
+typedef cUnk0x5544a4 cPickupManager;
+
+class cWeaponOwner; // weapon.h
+
+// Description of a pickup object as the static initialisers build it.
+// SIZE 0xf0
+struct sPickupDesc : public sGeneralMobileDesc {
+	sPickupDesc(unsigned int p_flags, const char* p_model, unsigned int p_mobileFlags);
+};
+
+// States: 0 = waiting, 1 = taken, 2 = counting down, 3 = ready. Also the base of the weapons
+// (cWeapon, weapon.h: cSlizerDisk, cStealth, cIceCrystal ...) and of cOilSlick.
+// SIZE 0x194
+// VTABLE: LEGORACERS2 0x5334ec cObject
+// VTABLE: LEGORACERS2 0x53349c cMobileBody
+class cPickup : public cGeneralMobile {
+public:
+	cPickup(sGeneralMobileDesc* p_desc);
+	// No destructor of its own: the derived destructors call cGeneralMobile's (0x4bcea0).
+
+	void FUN_004a2f10();
+	// 0x451be0 (jmp to cGeneralMobile's), folded with cThePits' copy in the original.
+	void FUN_004a2fe0() { ((cThePits*) this)->cThePits::FUN_004a2fe0(); }
+	int VTable0x18(float p_dt);
+	virtual int VTable0x50();
+	virtual float VTable0x54(); // 0x4ba130 (folded: return 0.0f)
+	virtual void VTable0x58(int p_a);
+	virtual void VTable0x5c() {}
+	virtual void VTable0x60();
+	virtual int VTable0x64(float p_a) { return 0; } // 0x403900
+
+	void FUN_00481450();
+	void FUN_00481460();
+	void FUN_004814f0();
+	int FUN_00481540();
+	void FUN_00481570(int p_a);
+
+	int m_unk0x180;   // 0x180 kind (5 slizer disk, 7 stealth, 9 ice crystal)
+	union {
+		int m_state;     // 0x184
+		int m_unk0x184;  // (weapon units' name)
+	};
+	int m_unk0x188;   // 0x188
+	union {
+		float m_timer;      // 0x18c
+		float m_unk0x18c;   // (ice crystal)
+		int m_unk0x18cInt;  // (stealth)
+	};
+	cWeaponOwner* m_unk0x190; // 0x190 the kart that owns / took it
+};
+
+#endif // PICKUP_H

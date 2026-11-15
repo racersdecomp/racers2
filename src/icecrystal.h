@@ -72,13 +72,8 @@ public:
 	virtual void VTable0x60();     // 0x486030
 
 	int FUN_00486510();
-	void FUN_00481450();
-	void FUN_00481460();
 	void FUN_00486700();
 
-	int m_unk0x188;            // 0x188 phase
-	float m_unk0x18c;          // 0x18c time in the phase
-	cWeaponOwner* m_unk0x190;  // 0x190 the kart
 	int m_unk0x194;            // 0x194 texture handle
 	sIceShard m_unk0x198[16];  // 0x198
 	float m_unk0x9d8;          // 0x9d8

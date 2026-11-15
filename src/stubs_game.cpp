@@ -83,68 +83,13 @@ const float g_unk0x52f89c = 255.0f;
 const float g_unk0x52fb14 = -0.5f;
 const float g_unk0x53156c = 30.0f;
 
-// STUB: LEGORACERS2 0x481470
-int cWeapon::VTable0x18(float p_time)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x481410
-void cWeapon::FUN_004a2f10()
-{
-}
-
-// STUB: LEGORACERS2 0x4813c0
-cWeapon::cWeapon(sGeneralMobileDesc* p_desc) : cGeneralMobile(11, p_desc)
-{
-	m_unk0x184 = 0;
-}
-
-int cWeapon::VTable0x50()
-{
-	return 0;
-}
-
-float cWeapon::VTable0x54()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4814b0
-void cWeapon::VTable0x58(int)
-{
-}
-
-void cWeapon::VTable0x5c()
-{
-}
-
-// STUB: LEGORACERS2 0x481500
-void cWeapon::VTable0x60()
-{
-}
-
-int cWeapon::VTable0x64(float)
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x490130
 cStealthVictim* cUnk0x5544a4::FUN_00490130(int p_a)
 {
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x481570
-void cStealthVictim::FUN_00481570(cWeaponOwner* p_owner)
-{
-}
 
-// STUB: LEGORACERS2 0x481540
-int cStealthVictim::FUN_00481540()
-{
-	return 0;
-}
 
 sSlizerVecPair::sSlizerVecPair()
 {
@@ -204,11 +149,7 @@ float g_unk0x572b58;
 // STUB: LEGORACERS2 0x488b00
 void cIceCrystal::VTable0x58(int p_a) {}
 
-// STUB: LEGORACERS2 0x481450
-void cIceCrystal::FUN_00481450() {}
 
-// STUB: LEGORACERS2 0x481460
-void cIceCrystal::FUN_00481460() {}
 
 // STUB: LEGORACERS2 0x486700
 void cIceCrystal::FUN_00486700() {}
@@ -225,4 +166,121 @@ sVec3* cWeaponOwner::FUN_0043e9b0()
 sVec3* cWeaponOwner::FUN_0043e9c0()
 {
 	return 0;
+}
+
+// ---------------------------------------------------------------------------
+// g6 support: event.cpp, scripttrigger.cpp, unk5331f0.cpp, pickup.cpp
+// (0x47d0b0-0x480270 cEventList / cCutscene: g13's range, replaced there)
+// ---------------------------------------------------------------------------
+#include "event.h"
+#include "scripttrigger.h"
+
+// GLOBAL: LEGORACERS2 0x5435c4
+void* g_unk0x5435c4;
+
+// GLOBAL: LEGORACERS2 0x55448c
+cUnk0x55448c* g_unk0x55448c;
+
+// STUB: LEGORACERS2 0x47fe40
+void cEventList::FUN_0047fe40(int p_a) {}
+
+// STUB: LEGORACERS2 0x4801a0
+cEventObject* cEventList::FUN_004801a0(int p_index)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x47d0b0
+float cEventList::FUN_0047d0b0(float p_a, int p_b)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x480060
+void cEventList::FUN_00480060() {}
+
+// STUB: LEGORACERS2 0x4800f0
+void cEventList::FUN_004800f0() {}
+
+// STUB: LEGORACERS2 0x480140
+void cEventList::FUN_00480140(int p_a, int p_b, int p_c, int p_d, float p_e) {}
+
+// STUB: LEGORACERS2 0x480210
+void cEventList::FUN_00480210(float p_a, float p_b) {}
+
+// STUB: LEGORACERS2 0x480270
+void cEventList::FUN_00480270(float p_a, float p_b, float p_c) {}
+
+// STUB: LEGORACERS2 0x439060
+float cUnk0x55448c::FUN_00439060()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x470630
+void cUnk0x532d28::FUN_00470630(sVec3* p_pos) {}
+
+// STUB: LEGORACERS2 0x46ff90
+void cUnk0x684::FUN_0046ff90(float p_a, float p_b, int p_c) {}
+
+// STUB: LEGORACERS2 0x45fe80
+int FUN_0045fe80(int p_a)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4801c0
+int cCutscene::FUN_004801c0() { return 0; }
+
+// STUB: LEGORACERS2 0x4801e0
+cObject* cCutscene::FUN_004801e0() { return 0; }
+
+// STUB: LEGORACERS2 0x480200
+int cCutscene::FUN_00480200() { return 0; }
+
+// STUB: LEGORACERS2 0x47fa00
+void cCutscene::FUN_0047fa00(void* p_target, int p_a) {}
+
+// STUB: LEGORACERS2 0x47f820
+cCutscene* FUN_0047f820(const char* p_name) { return 0; }
+
+// STUB: LEGORACERS2 0x47f910
+void FUN_0047f910(const char* p_name) {}
+
+// STUB: LEGORACERS2 0x4119b0
+int cUnk0x554484::FUN_004119b0(int p_a) { return 0; }
+
+// GLOBAL: LEGORACERS2 0x554470
+sUnk0x554470* g_unk0x554470;
+
+// GLOBAL: LEGORACERS2 0x572f94
+int g_unk0x572f94;
+
+// GLOBAL: LEGORACERS2 0x5544a0
+sUnk0x5544a0* g_unk0x5544a0;
+
+// 0x4ba130 (folded with cCamera::VTable0x58: return 0.0f).
+float cPickup::VTable0x54()
+{
+	return 0.0f;
+}
+
+// STUB: LEGORACERS2 0x490170
+void cUnk0x5544a4::FUN_00490170(cObject* p_pickup, int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x4901b0
+void cUnk0x5544a4::FUN_004901b0(cObject* p_pickup, int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x490210
+void cUnk0x5544a4::FUN_00490210(cObject* p_pickup, int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x490250
+void cUnk0x5544a4::FUN_00490250(cObject* p_pickup, int p_a)
+{
 }
