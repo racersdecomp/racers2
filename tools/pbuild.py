@@ -36,8 +36,17 @@ def main():
         rel = os.path.relpath(mk, bdir)
         td = os.path.dirname(rel)
         subprocess.run(['nmake', '/nologo', '/f', rel, td + '\\depend'], capture_output=True, env=denv)
+        # One dry run of the whole target (~1 s) names the out-of-date objects; only those get an nmake each
+        # (one nmake per object just to find it up to date cost ~45 s for 600 objects).
+        dry = subprocess.run(['nmake', '/nologo', '/n', '/f', rel, td + '\\build'], capture_output=True, text=True,
+                             errors='replace', env=denv)
+        stale = None
+        if dry.returncode == 0:
+            stale = {s.replace('/', '\\') for s in re.findall(r'Building (?:CXX|C) object (\S+\.obj)', dry.stdout)}
         text = open(mk, errors='replace').read()
         for m in re.finditer(r'^(CMakeFiles\\[^\s:]+\.obj): (\S+\.(?:cpp|c))\s*$', text, re.M):
+            if stale is not None and m.group(1) not in stale:
+                continue
             try:
                 size = os.path.getsize(m.group(2))
             except OSError:

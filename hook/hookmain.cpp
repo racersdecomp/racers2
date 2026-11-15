@@ -433,6 +433,7 @@ struct sKey {
 	DWORD at, until;
 	BYTE vk, dik;
 	BYTE reported;
+	BYTE mask; // 1 = GetAsyncKeyState, 2 = DirectInput (key name suffix /A or /D; default both)
 	char name[12];
 };
 sKey g_keys[64];
@@ -487,6 +488,13 @@ void ParseKeys()
 			}
 		if (nf < 2)
 			continue;
+		BYTE mask = 3;
+		for (char* sl = f[1]; *sl; sl++)
+			if (*sl == '/') {
+				mask = (sl[1] == 'A' || sl[1] == 'a') ? 1 : (sl[1] == 'D' || sl[1] == 'd') ? 2 : 3;
+				*sl = 0;
+				break;
+			}
 		const sKeyName* k = 0;
 		for (int i = 0; i < (int) (sizeof(c_keyNames) / sizeof(c_keyNames[0])); i++)
 			if (StrEqI(f[1], c_keyNames[i].name))
@@ -502,6 +510,7 @@ void ParseKeys()
 		e->vk = k ? k->vk : 0;          // raw "0xNN" = a DirectInput DIK code (keyboard device only)
 		e->dik = k ? k->dik : (BYTE) raw;
 		e->reported = 0;
+		e->mask = mask;
 		lstrcpynA(e->name, k ? k->name : f[1], sizeof(e->name));
 	}
 	Log("KEYS  %d scripted key presses", g_nKeys);
@@ -515,7 +524,7 @@ bool ScriptedDown(int p_vk, int p_dik, bool* p_first)
 		sKey* e = &g_keys[i];
 		if (now < e->at || now >= e->until)
 			continue;
-		if ((p_vk >= 0 && e->vk == p_vk) || (p_dik >= 0 && e->dik == p_dik)) {
+		if ((p_vk >= 0 && e->vk == p_vk && (e->mask & 1)) || (p_dik >= 0 && e->dik == p_dik && (e->mask & 2))) {
 			if (!(e->reported & 3)) {
 				Log("KEY   %s down at %lu ms", e->name, now);
 				if (g_rt) {
@@ -559,8 +568,9 @@ HRESULT STDMETHODCALLTYPE TapGetDeviceState(void* p_this, DWORD p_size, LPVOID p
 	if (p_size != 256 || !g_nKeys)
 		return hr;
 	BYTE* keys = (BYTE*) p_data;
-	for (int i = 0; i < 256; i++) // scripted runs ignore the real keyboard
-		keys[i] = 0;
+	if (hr) // a background window has no device access: scripted keys only (a focused window adds the real keys)
+		for (int i = 0; i < 256; i++)
+			keys[i] = 0;
 	for (int k = 0; k < g_nKeys; k++)
 		if (ScriptedDown(-1, g_keys[k].dik, 0))
 			keys[g_keys[k].dik] = 0x80;
@@ -599,6 +609,193 @@ HRESULT WINAPI TapDirectInput8Create(HINSTANCE p_inst, DWORD p_version, REFIID p
 		PatchVtableSlot(*p_out, 3, (void*) TapCreateDevice, (void**) &g_realCreateDevice);
 	Log("KEYS  DirectInput8Create tapped (keyboard state scripted)");
 	return hr;
+}
+
+// --- screenshots: LR2HOOK_SHOTS="5,12.5,30" (seconds since the DLL loaded) or "every:N" (every N seconds),
+// LR2HOOK_SHOTDIR = output directory (default: next to the log). IDirect3DDevice8::Present is tapped and the
+// back buffer is copied to shot-<ms>.bmp (24-bit) just before the real Present. The device is created with
+// D3DPRESENTFLAG_LOCKABLE_BACKBUFFER so the back buffer can be locked. Raw vtable slots, no D3D headers:
+// IDirect3D8 15 CreateDevice; IDirect3DDevice8 14 Reset, 15 Present, 16 GetBackBuffer;
+// IDirect3DSurface8 2 Release, 8 GetDesc, 9 LockRect, 10 UnlockRect.
+DWORD g_shotAt[64];
+int g_nShots = 0, g_nextShot = 0;
+DWORD g_shotEvery = 0, g_shotLast = 0;
+char g_shotDir[MAX_PATH];
+
+void ParseShots()
+{
+	char buf[512];
+	if (!GetEnvironmentVariableA("LR2HOOK_SHOTS", buf, sizeof(buf)))
+		return;
+	if (!GetEnvironmentVariableA("LR2HOOK_SHOTDIR", g_shotDir, sizeof(g_shotDir)))
+		lstrcpyA(g_shotDir, ".");
+	if (buf[0] == 'e') { // every:N
+		const char* p = buf;
+		while (*p && *p != ':')
+			p++;
+		if (*p == ':')
+			g_shotEvery = ParseMs(p + 1);
+		if (g_shotEvery < 200)
+			g_shotEvery = 200;
+	}
+	else {
+		const char* p = buf;
+		while (*p && g_nShots < 64) {
+			g_shotAt[g_nShots++] = ParseMs(p);
+			while (*p && *p != ',')
+				p++;
+			if (*p == ',')
+				p++;
+		}
+	}
+	Log("SHOTS %d times, every %lu ms, dir %s", g_nShots, g_shotEvery, g_shotDir);
+}
+
+bool ShotDue(DWORD p_now)
+{
+	if (g_shotEvery)
+		return p_now >= g_shotLast + g_shotEvery;
+	return g_nextShot < g_nShots && p_now >= g_shotAt[g_nextShot];
+}
+
+typedef HRESULT(STDMETHODCALLTYPE* tSurfGetDesc)(void*, void*);
+typedef HRESULT(STDMETHODCALLTYPE* tSurfLock)(void*, void*, const RECT*, DWORD);
+typedef HRESULT(STDMETHODCALLTYPE* tSurfUnlock)(void*);
+typedef ULONG(STDMETHODCALLTYPE* tRelease)(void*);
+typedef HRESULT(STDMETHODCALLTYPE* tGetBackBuffer)(void*, UINT, DWORD, void**);
+
+void SaveBackBuffer(void* p_device, DWORD p_now)
+{
+	void* surf = 0;
+	void** dv = *(void***) p_device;
+	HRESULT hr = ((tGetBackBuffer) dv[16])(p_device, 0, 0, &surf);
+	if (hr || !surf) {
+		Log("SHOT  GetBackBuffer failed %08x", hr);
+		return;
+	}
+	void** sv = *(void***) surf;
+	DWORD desc[8]; // D3DSURFACE_DESC (D3D8): Format, Type, Usage, Pool, Size, MultiSampleType, Width, Height
+	struct {
+		INT pitch;
+		BYTE* bits;
+	} lr;
+	hr = ((tSurfGetDesc) sv[8])(surf, desc);
+	DWORD fmt = desc[0], w = desc[6], h = desc[7];
+	if (!hr)
+		hr = ((tSurfLock) sv[9])(surf, &lr, 0, 0x10 /* D3DLOCK_READONLY */);
+	if (hr) {
+		Log("SHOT  LockRect failed %08x (format %lu %lux%lu)", hr, fmt, w, h);
+		((tRelease) sv[2])(surf);
+		return;
+	}
+	DWORD stride = (w * 3 + 3) & ~3;
+	BYTE* img = (BYTE*) VirtualAlloc(0, stride * h + 54, MEM_COMMIT, PAGE_READWRITE);
+	if (img) {
+		BYTE* px = img + 54;
+		for (DWORD y = 0; y < h; y++) {
+			BYTE* src = lr.bits + lr.pitch * y;
+			BYTE* dst = px + stride * (h - 1 - y); // bottom-up
+			for (DWORD x = 0; x < w; x++) {
+				BYTE r, g, b;
+				if (fmt == 21 || fmt == 22) { // A8R8G8B8 / X8R8G8B8
+					b = src[x * 4], g = src[x * 4 + 1], r = src[x * 4 + 2];
+				}
+				else if (fmt == 20) { // R8G8B8
+					b = src[x * 3], g = src[x * 3 + 1], r = src[x * 3 + 2];
+				}
+				else if (fmt == 23) { // R5G6B5
+					WORD v = ((WORD*) src)[x];
+					r = (BYTE) ((v >> 11) << 3), g = (BYTE) (((v >> 5) & 0x3f) << 2), b = (BYTE) ((v & 0x1f) << 3);
+				}
+				else { // X1R5G5B5 / A1R5G5B5 and anything else 16-bit
+					WORD v = ((WORD*) src)[x];
+					r = (BYTE) (((v >> 10) & 0x1f) << 3), g = (BYTE) (((v >> 5) & 0x1f) << 3), b = (BYTE) ((v & 0x1f) << 3);
+				}
+				dst[x * 3] = b, dst[x * 3 + 1] = g, dst[x * 3 + 2] = r;
+			}
+		}
+		DWORD size = stride * h + 54;
+		BYTE* hd = img;
+		hd[0] = 'B', hd[1] = 'M';
+		*(DWORD*) (hd + 2) = size;
+		*(DWORD*) (hd + 10) = 54;
+		*(DWORD*) (hd + 14) = 40;
+		*(LONG*) (hd + 18) = w;
+		*(LONG*) (hd + 22) = h;
+		*(WORD*) (hd + 26) = 1;
+		*(WORD*) (hd + 28) = 24;
+		char path[MAX_PATH + 32];
+		wsprintfA(path, "%s\\shot-%06lu.bmp", g_shotDir, p_now);
+		HANDLE f = CreateFileA(path, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, 0, 0);
+		DWORD wr = 0;
+		if (f != INVALID_HANDLE_VALUE) {
+			WriteFile(f, img, size, &wr, 0);
+			CloseHandle(f);
+		}
+		Log("SHOT  %s (%lux%lu format %lu) %s", path, w, h, fmt, wr == size ? "ok" : "WRITE FAILED");
+		if (g_rt) {
+			DWORD m = InterlockedIncrement((LONG*) &g_rt->nMsg) - 1;
+			wsprintfA(g_rt->msg[m % RT_MAX_MSG], "shot at %lu ms", p_now);
+		}
+		VirtualFree(img, 0, MEM_RELEASE);
+	}
+	((tSurfUnlock) sv[10])(surf);
+	((tRelease) sv[2])(surf);
+}
+
+typedef HRESULT(STDMETHODCALLTYPE* tPresent)(void*, const RECT*, const RECT*, HWND, const void*);
+tPresent g_realPresent = 0;
+
+HRESULT STDMETHODCALLTYPE TapPresent(void* p_this, const RECT* p_src, const RECT* p_dst, HWND p_wnd, const void* p_dirty)
+{
+	DWORD now = GetTickCount() - g_t0;
+	if (ShotDue(now)) {
+		g_shotLast = now;
+		g_nextShot++;
+		SaveBackBuffer(p_this, now);
+	}
+	return g_realPresent(p_this, p_src, p_dst, p_wnd, p_dirty);
+}
+
+typedef HRESULT(STDMETHODCALLTYPE* tReset)(void*, DWORD*);
+tReset g_realReset = 0;
+
+HRESULT STDMETHODCALLTYPE TapReset(void* p_this, DWORD* p_pp)
+{
+	if (p_pp && p_pp[4] == 0) // MultiSampleType none: a lockable back buffer is allowed
+		p_pp[10] |= 1;        // Flags |= D3DPRESENTFLAG_LOCKABLE_BACKBUFFER
+	return g_realReset(p_this, p_pp);
+}
+
+typedef HRESULT(STDMETHODCALLTYPE* tD3DCreateDevice)(void*, UINT, DWORD, HWND, DWORD, DWORD*, void**);
+tD3DCreateDevice g_realD3DCreateDevice = 0;
+
+bool PatchVtableSlot(void* p_obj, int p_slot, void* p_new, void** p_old);
+
+HRESULT STDMETHODCALLTYPE TapD3DCreateDevice(void* p_this, UINT p_adapter, DWORD p_type, HWND p_wnd, DWORD p_flags,
+	DWORD* p_pp, void** p_device)
+{
+	if (p_pp && p_pp[4] == 0)
+		p_pp[10] |= 1;
+	HRESULT hr = g_realD3DCreateDevice(p_this, p_adapter, p_type, p_wnd, p_flags, p_pp, p_device);
+	if (hr == 0 && p_device && *p_device) {
+		PatchVtableSlot(*p_device, 15, (void*) TapPresent, (void**) &g_realPresent);
+		PatchVtableSlot(*p_device, 14, (void*) TapReset, (void**) &g_realReset);
+	}
+	Log("SHOTS CreateDevice -> %08x (back buffer %lux%lu format %lu, flags %lx)", hr, p_pp ? p_pp[0] : 0,
+		p_pp ? p_pp[1] : 0, p_pp ? p_pp[2] : 0, p_pp ? p_pp[10] : 0);
+	return hr;
+}
+
+void* WINAPI TapDirect3DCreate8(UINT p_version)
+{
+	typedef void*(WINAPI * tD3DC8)(UINT);
+	tD3DC8 real = (tD3DC8) GetProcAddress(LoadLibraryA("d3d8.dll"), "Direct3DCreate8");
+	void* d3d = real(p_version);
+	if (d3d)
+		PatchVtableSlot(d3d, 15, (void*) TapD3DCreateDevice, (void**) &g_realD3DCreateDevice);
+	Log("SHOTS Direct3DCreate8 tapped");
+	return d3d;
 }
 
 // Replaces the game's CRT _amsg_exit (0x51a443): a CRT runtime error R60nn. The original then exits
@@ -675,6 +872,11 @@ void InstallTaps()
 		n += PatchIat(g_base, "user32.dll", "GetAsyncKeyState", (void*) TapGetAsyncKeyState);
 		n += PatchIat(game, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
 		n += PatchIat(g_base, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
+	}
+	ParseShots();
+	if (g_nShots || g_shotEvery) {
+		n += PatchIat(game, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8);
+		n += PatchIat(g_base, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8);
 	}
 	n += PatchIat(g_base, "user32.dll", "MessageBoxA", (void*) TapMessageBoxA);
 	// AddVectoredExceptionHandler is XP+ and not in the VC6 headers.
