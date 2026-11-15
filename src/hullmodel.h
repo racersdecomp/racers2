@@ -145,7 +145,10 @@ struct cUnk0x4fa9a0 {
 	void FUN_00508e50(); // release the list and the mesh, clear the fields
 	void FUN_00508ec0(); // FUN_00508e50 + release the mesh again
 	int FUN_004facd0(int p_dst, int* p_size, int p_arg);
-	void FUN_0050ad20(void* p_a, void* p_b, sUnk0x50b380* p_c); // hullquery.cpp
+	int FUN_00509a90(cUnk0x505300* p_box, void* p_out);          // box vs the hull cells (0x5095e0 unit)
+	int FUN_00509c40(float* p_sphere, void* p_out);              // sphere vs the hull cells
+	int FUN_00509d00(float* p_min, float* p_max);                // bounds overlap test
+	int FUN_0050ad20(void* p_a, void* p_b, sUnk0x50b380* p_c); // hullquery.cpp
 	void FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c); // hullquery.cpp (stub)
 
 	unsigned short* m_unk0x00; // 0x00

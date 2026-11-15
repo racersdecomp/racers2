@@ -13,6 +13,8 @@
 
 class cModel;
 struct sModelMesh;
+struct sRenderGroupEntry;
+struct sSimpleList;
 struct sUnk0x08;
 
 // Vertex / index buffers of a mesh (renderer objects). Slot 0 is called on both when a mesh is
@@ -33,9 +35,9 @@ public:
 	virtual int VTable0x28() = 0;
 	virtual int VTable0x2c() = 0; // vertex size
 	virtual int VTable0x30() = 0; // vertex count
-	virtual int VTable0x34(int p_unk) = 0;
-	virtual void VTable0x38() = 0;
-	virtual void VTable0x3c() = 0;
+	virtual int VTable0x34() = 0; // format flags
+	virtual char* VTable0x38(int p_index) = 0; // data pointer; the vertex data is VTable0x38(0) + VTable0x3c()
+	virtual int VTable0x3c() = 0;
 	virtual void VTable0x40() = 0;
 	virtual void VTable0x44() = 0;
 	virtual void VTable0x48() = 0;
@@ -49,14 +51,14 @@ public:
 	virtual void VTable0x68() = 0;
 	virtual void VTable0x6c() = 0;
 	virtual float* VTable0x70(int p_set) = 0; // texture coordinates of the current vertex
-	virtual void VTable0x74() = 0;
-	virtual void VTable0x78(const sVec3* p_pos) = 0; // set the position of the current vertex
-	virtual void VTable0x7c() = 0;
+	virtual void VTable0x74(int p_index, const sVec3* p_pos) = 0;
+	virtual void VTable0x78(const sVec3* p_pos) = 0;    // set the position of the current vertex
+	virtual void VTable0x7c(int p_index, const sVec3* p_normal) = 0;
 	virtual void VTable0x80(const sVec3* p_normal) = 0; // set the normal of the current vertex
 	virtual void VTable0x84() = 0;
-	virtual void VTable0x88() = 0;
-	virtual void VTable0x8c() = 0;
-	virtual void VTable0x90(int p_set, float* p_uv) = 0; // set the texture coordinates of the current vertex
+	virtual void VTable0x88(const unsigned char* p_colour) = 0; // set the colour (4 bytes) of the current vertex
+	virtual void VTable0x8c(int p_index, int p_set, const float* p_uv) = 0;
+	virtual void VTable0x90(int p_set, const float* p_uv) = 0; // set the texture coordinates of the current vertex
 
 	int m_unk0x04; // 0x04
 };
@@ -67,6 +69,10 @@ public:
 	virtual void VTable0x00() = 0;
 	virtual int VTable0x04(int p_start, int p_count, int p_flags) = 0; // lock
 	virtual void VTable0x08(int p_a, int p_b) = 0;                    // unlock
+	virtual void VTable0x0c() = 0;
+	virtual void VTable0x10(int p_flag) = 0;
+
+	void FUN_004be020(cFile* p_file, int p_count); // read p_count indices from the file
 
 	int m_unk0x04;          // 0x04
 	int m_unk0x08;          // 0x08
@@ -125,6 +131,7 @@ struct sMaterialInfo {
 
 	void FUN_004c04e0(char* p_name);
 	void FUN_004c11e0(sMaterialParams p_params);
+	sMaterialInfo* FUN_004be320(); // clear the blend flag, callback and name (the constructor's stores, out of line)
 
 	sMaterialColourValue m_diffuse;  // 0x00
 	sMaterialColourValue m_ambient;  // 0x10
@@ -180,6 +187,9 @@ struct sMaterialHook {
 // (cTextureSequence, vtable 0x536394).
 class cTextureObject {
 public:
+	cTextureObject() {}
+	cTextureObject(unsigned char p_flags); // 0x4be2f0
+
 	virtual int VTable0x00(char* p_name) = 0;        // init (0x49a640 / 0x4c0070)
 	virtual int VTable0x04() = 0;                    // load (0x4bfd70 / 0x4c00c0)
 	virtual void VTable0x08() = 0;                   // per-frame update (- / 0x4c03c0)
@@ -207,7 +217,7 @@ struct sModelTextureEntry {
 // yet (stubs.h has a placeholder cUnk0x549dfc without virtual functions).
 class cUnk0x549dfcView {
 public:
-	virtual void VTable0x00() = 0;
+	virtual int VTable0x00() = 0; // init the renderer; returns what the first slot of the implementation returns
 	virtual void VTable0x04() = 0;
 	virtual void VTable0x08() = 0;
 	virtual void VTable0x0c() = 0;
@@ -219,12 +229,12 @@ public:
 	virtual void VTable0x24() = 0;
 	virtual void VTable0x28() = 0;
 	virtual void VTable0x2c(sQuat* p_rot, sVec3* p_pos) = 0; // set the world transform
-	virtual void VTable0x30() = 0;
+	virtual void VTable0x30(sMatrix33* p_matrix, sVec3* p_pos) = 0; // set the world transform from a matrix
 	virtual void VTable0x34() = 0;
 	virtual void VTable0x38() = 0;
 	virtual void VTable0x3c(sVec3* p_pos, float p_radius, int p_unk, int* p_result) = 0;
 	virtual void VTable0x40() = 0;
-	virtual cVertexBufferView* VTable0x44(int p_a, int p_b, int p_c, int p_d = 0) = 0; // create a vertex buffer (0xb, vertex count, 1, 0)
+	virtual cVertexBufferView* VTable0x44(int p_a, int p_b, int p_c, int p_d) = 0; // create a vertex buffer (0xb, vertex count, 1, 0)
 	virtual void VTable0x48(sModelMesh* p_mesh) = 0;
 	virtual void VTable0x4c(sModelMesh* p_mesh) = 0; // draw a mesh
 	virtual void VTable0x50() = 0;
@@ -270,7 +280,7 @@ public:
 	virtual void VTable0xf0() = 0;
 	virtual void VTable0xf4() = 0;
 	virtual void VTable0xf8(void* p_a) = 0;
-	virtual void VTable0xfc() = 0;
+	virtual void VTable0xfc(cObject* p_object, sVec3* p_origin, sVec3* p_quad, int p_count, sModelMesh* p_mesh, int p_flag) = 0; // clip a quad into a mesh
 	virtual cIndexBufferView* VTable0x100(int p_a, int p_b) = 0;
 	virtual void VTable0x104() = 0;
 	virtual void VTable0x108() = 0;
@@ -287,13 +297,13 @@ public:
 	virtual void VTable0x134() = 0;
 	virtual void VTable0x138() = 0;
 	virtual void VTable0x13c() = 0;
-	virtual void VTable0x140() = 0;
+	virtual void VTable0x140(void* p_a) = 0;
 	virtual void VTable0x144(int p_a, int p_b, float p_c, float p_d) = 0;
 	virtual void VTable0x148(struct sUnk0x67a318Node* p_node) = 0;
-	virtual void VTable0x14c() = 0;
-	virtual void VTable0x150() = 0;
+	virtual void VTable0x14c(void* p_a) = 0;
+	virtual void VTable0x150(int p_count) = 0; // draw the vertex buffer of VTable0x158
 	virtual void VTable0x154() = 0;
-	virtual void VTable0x158() = 0;
+	virtual cVertexBufferView* VTable0x158() = 0; // the shared dynamic vertex buffer
 	virtual void VTable0x15c() = 0;
 	virtual void VTable0x160(cModel* p_model) = 0; // forget a model that is being destroyed
 	virtual void VTable0x164() = 0;
@@ -313,6 +323,13 @@ public:
 
 	unsigned char* FUN_004be460(unsigned char* p_out, int p_a, int p_b, int p_c); // colour lookup
 	int FUN_004bdf00(sVec3* p_pos);
+	void FUN_004bda20(sRenderGroupEntry* p_entry); // draw one render group entry
+	int FUN_004be0a0();
+	void FUN_004be330();
+	void FUN_004be5b0(cObject* p_object);
+	void FUN_004be650();
+	void FUN_004be860();
+	void FUN_004c6fe0(cUnk0x48* p_inst); // draw the projected shadow of an instance (shadow unit)
 	int FUN_004bdf30(float p_dist);
 	sUnk0x4c06d0* FUN_004c06d0(int p_id);
 	cTextureObject* FUN_004bfb50(char* p_name, int p_type, int p_index, int p_mode, int p_flags, int p_load);
@@ -352,7 +369,12 @@ public:
 	int m_unk0xac;              // 0xac count
 	int m_unk0xb0;              // 0xb0 1: defer loading textures
 	cTextureObject* m_unk0xb4[0x100]; // 0xb4 last texture created per name hash
-	char m_unk0x4b4[0x18];      // 0x4b4
+	sModelMesh* m_unk0x4b4;     // 0x4b4 shadow quad mesh
+	int m_unk0x4b8;             // 0x4b8 its material
+	int m_unk0x4bc;             // 0x4bc its texture
+	int m_unk0x4c0;             // 0x4c0 reference count
+	sSimpleList* m_unk0x4c4;    // 0x4c4 list of objects
+	int m_unk0x4c8;             // 0x4c8 current draw mode
 	cUnk0x48* m_unk0x4cc;       // 0x4cc instance being drawn
 	int m_unk0x4d0;             // 0x4d0 detail level
 	int m_unk0x4d4;             // 0x4d4
@@ -521,24 +543,25 @@ public:
 	{
 	}
 
-	void FUN_004c6d60(cUnk0x38* p_other); // copy, shadow unit
-	void FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b); // shadow unit
-	void FUN_004c7700(); // shadow unit
+	cUnk0x38* FUN_004c6d60(cUnk0x38* p_other); // copy, shadow unit
+	void FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b); // fit the projected shadow to the bounds
+	void FUN_004c7700();                                            // clear the centre
+	void FUN_004c7740(sVec3* p_out);                                // the four corners of the projected shadow
 
-	int m_unk0x00;   // 0x00
-	int m_unk0x04;   // 0x04
-	int m_unk0x08;   // 0x08
-	int m_unk0x0c;   // 0x0c
-	int m_unk0x10;   // 0x10
-	float m_unk0x14; // 0x14
-	float m_unk0x18; // 0x18
-	int m_unk0x1c;   // 0x1c
-	int m_unk0x20;   // 0x20
-	int m_unk0x24;   // 0x24
-	int m_unk0x28;   // 0x28
-	int m_unk0x2c;   // 0x2c
-	int m_unk0x30;   // 0x30
-	int m_unk0x34;   // 0x34
+	char* m_unk0x00; // 0x00 edges (sShadowEdge, 0x24 bytes each), "Shadow edge info"
+	char* m_unk0x04; // 0x04 face normals (sVec3 each), "Shadow face info"
+	int m_unk0x08;   // 0x08 edge count
+	int m_unk0x0c;   // 0x0c face count
+	int m_unk0x10;   // 0x10 shadow enabled
+	float m_unk0x14; // 0x14 half width of the projected shadow
+	float m_unk0x18; // 0x18 half depth of the projected shadow
+	int m_unk0x1c;   // 0x1c centre x
+	int m_unk0x20;   // 0x20 centre y
+	int m_unk0x24;   // 0x24 centre z
+	int m_unk0x28;   // 0x28 texture id, -1 = the renderer's default
+	unsigned int m_unk0x2c; // 0x2c bit per user: the texture was loaded for that user
+	unsigned int m_unk0x30; // 0x30 bit per user: that user owns the edge / face data
+	int m_unk0x34;   // 0x34 number of users
 };
 
 // One entry of a skin's blend vertex table: the lookup array (one 16-bit index per blend) and
@@ -662,8 +685,24 @@ public:
 	void FUN_004a95b0(int p_old, int p_new);
 	void FUN_004a9630(int p_a, int p_b, int p_c);
 	void FUN_004a9680(cUnk0x48* p_instance);
+	sModelGroup* FUN_inline_FindGroup(int p_type)
+	{
+		for (int i = 0; i < m_numGroups; i++) {
+			if (m_groups[i].m_unk0x00 == p_type) {
+				sModelGroup* group = &m_groups[i];
+				if (group != 0) {
+					return group;
+				}
+
+				break;
+			}
+		}
+
+		return 0;
+	}
 	void FUN_004c5bb0(int p_a, int p_b);                              // shadow unit
 	void FUN_004c6c90();                                              // shadow unit
+	void FUN_004c6980(cUnk0x48* p_inst);                              // draw the shadow volume, shadow unit
 	void FUN_004c6e80(cFile* p_file, int p_tag, unsigned int p_size); // "SHA0" chunk, shadow unit
 
 	int m_magic;                 // 0x00 "MDL2"

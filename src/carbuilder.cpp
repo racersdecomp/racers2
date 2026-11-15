@@ -3,7 +3,9 @@
 #include "engineconsts.h"
 #include "file.h"
 #include "maths.h"
+#include "carbuilderwheel.h"
 #include "memmanager.h"
+#include "objflags.h"
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "carbuilderscreen.h"
@@ -86,6 +88,95 @@ inline void FUN_inline_Negate(sVec3* p_v)
 // GLOBAL: LEGORACERS2 0x553640
 unsigned char g_unk0x553640[0x1a4];
 
+// The 36 "peg" objects are plain static objects with the wheel models (legocar.cpp).
+extern sFileName g_wheelModels[];
+
+// One entry of the chassis table at 0x570e08 (0x28 bytes, indexed by the chassis id that
+// FUN_0046a200 returns): where the four pegs under a chassis are. The names are guesses.
+struct sChassisInfo {
+	int m_row;         // 0x00 which row of m_pegs belongs to the chassis (more than 8: none)
+	float m_unk0x04;   // 0x04
+	float m_unk0x08;   // 0x08
+	float m_unk0x0c;   // 0x0c
+	float m_unk0x10;   // 0x10
+	float m_unk0x14;   // 0x14
+	float m_unk0x18;   // 0x18
+	char m_pad[0x0c];  // 0x1c
+};
+extern char g_unk0x570e08[];
+
+// The sound slots of the game object (0x554470 + 0x154); only the slot called here is typed.
+class cBuilderSound {
+public:
+	virtual void VTable0x00();
+	virtual void VTable0x04();
+	virtual void VTable0x08();
+	virtual void VTable0x0c();
+	virtual void VTable0x10();
+	virtual void VTable0x14();
+	virtual void VTable0x18();
+	virtual void VTable0x1c();
+	virtual void VTable0x20();
+	virtual void VTable0x24();
+	virtual void VTable0x28();
+	virtual void VTable0x2c();
+	virtual void VTable0x30();
+	virtual void VTable0x34(); // plays the sound
+};
+
+// Creates the bricks and pegs of the builder.
+// FUNCTION: LEGORACERS2 0x4011b0
+void cCarBuilder::FUN_004a2f10()
+{
+	m_uniqueBricks = *(cUniqueBricks**) ((char*) FUN_inline_Unk554470() + 0x74);
+	sFileName* list = &g_brickFiles.m_sandy;
+	for (int i = 0; i < 5; i++, list++) {
+		if (m_worlds & (1 << i)) {
+			sFileName extra(g_unk0x553888);
+			m_uniqueBricks->FUN_00404f90(i, &g_uniqueBricksGeneric, list, &extra);
+		}
+	}
+
+	m_numActive = 0;
+	m_numBricks = 0;
+	m_current = -1;
+	m_currentBrick = 0;
+	m_held = -1;
+	m_heldBrick = 0;
+	m_bricks = (cCarBuilderBrick**) cMemManager::GetInstance()->Alloc(0x90, "lego brick array in brickmanager");
+	m_unk0x1a4 = 0;
+	int n = 0x24;
+	do {
+		m_bricks[m_numBricks] = FUN_00403fd0();
+		n--;
+		m_numBricks++;
+	} while (n != 0);
+
+	cCarBuilderBrick** peg = &m_pegs[0][0];
+	for (int w = 0; w < 9; w++) {
+		sObjectDescModel desc;
+		desc.m_flags = 0xe;
+		desc.m_name = sName24("NoName");
+		desc.m_parentName = sName24(g_unk0x553888);
+		desc.m_placement.m_pos.FUN_inline_Set(0.0f, 0.0f, 0.0f);
+		desc.m_placement.m_rot.FUN_inline_Set(0.0f, 0.0f, 0.0f);
+		desc.m_placement.m_rot.m_w = 1.0f;
+		desc.m_placement.m_unk0x1c = 0.0f;
+		desc.m_placement.m_unk0x20 = 0.0f;
+		desc.m_placement.m_unk0x24 = 0.0f;
+		*(sFileName*) desc.m_unk0x5c = g_wheelModels[w];
+		for (int k = 0; k < 4; k++, peg++) {
+			cGeneralStatic* object = new cGeneralStatic(9, &desc);
+			*peg = (cCarBuilderBrick*) object;
+			object->FUN_004a2f10();
+			(*peg)->m_flags |= 0x400000;
+		}
+	}
+
+	FUN_00402070();
+	cObject::FUN_004a2f10();
+}
+
 // FUNCTION: LEGORACERS2 0x401420
 void cCarBuilder::FUN_004a2fe0()
 {
@@ -106,6 +197,94 @@ void cCarBuilder::FUN_004a2fe0()
 
 	cMemManager* mm = cMemManager::GetInstance();
 	mm->Free(m_bricks);
+}
+
+// Moves or rotates the brick being held by one step according to the controller.
+// FUNCTION: LEGORACERS2 0x401490
+void cCarBuilder::FUN_00401490(int p_unused, sBrickInput* p_input)
+{
+	int dz = 0;
+	int dx = 0;
+	int rot = 0;
+	if (m_current < 0 || m_current == m_held) {
+		return;
+	}
+
+	unsigned int dpad = p_input->m_dpad;
+	if (dpad == 0) {
+		if (p_input->m_buttons & 0x120) {
+			rot = 1;
+		}
+		else if (p_input->m_buttons & 0x90) {
+			rot = 3;
+		}
+	}
+	else {
+		if (dpad & 1) {
+			dz = -1;
+		}
+		else if (dpad & 2) {
+			dz = 1;
+		}
+		if (dpad & 4) {
+			dx = -1;
+		}
+		else if (dpad & 8) {
+			dx = 1;
+		}
+	}
+
+	if ((rot | dz | dx) == 0) {
+		return;
+	}
+
+	sBrickCell cur = m_cells[m_current];
+	sBrickCell cand = cur;
+	if ((dx | dz) != 0) {
+		int x = cur.m_x + dx;
+		int z = cur.m_z + dz;
+		if (x >= 0 && z >= 0 && x < m_dims.m_x && z < m_dims.m_z) {
+			cand.m_x = (unsigned char) x;
+			cand.m_z = (unsigned char) z;
+		}
+	}
+
+	int turned = m_currentBrick->m_unk0xd0 + rot;
+	if (turned >= 4) {
+		turned -= 4;
+	}
+	int result = 2;
+	int fit = FUN_00402d70(m_currentBrick->m_unk0xcc, turned, &cand, 0);
+	if (fit >= 2) {
+		int ddz = cand.m_z - cur.m_z;
+		int ddy = cand.m_y - cur.m_y;
+		int ddx = cand.m_x - cur.m_x;
+		FUN_00401e00(ddx, ddy, ddz);
+		if (rot != 0) {
+			result = 1;
+			FUN_00401e90(rot);
+		}
+		if ((ddz | ddx) != 0) {
+			result = 3;
+		}
+		if ((rot | ddz | ddx) != 0) {
+			sBrickCell placed = cand;
+			int placedFit = FUN_00402d70(m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &placed, 1);
+			sVec3 pos;
+			FUN_00402820(&pos, &placed);
+			cCarBuilderBrick* brick = m_currentBrick;
+			cUnk0x54* base = (cUnk0x54*) ((char*) brick + 0x58);
+			brick->FUN_00403ea0(base->VTable0x14(), &pos, placedFit == 4);
+		}
+		if (result == -1) {
+			return;
+		}
+	}
+
+	cBuilderSound* sound = *(cBuilderSound**) ((char*) FUN_inline_Unk554470() + 0x154 + result * 4);
+	if (sound) {
+		sound->VTable0x34();
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4016c0
@@ -137,6 +316,129 @@ int cCarBuilder::FUN_004016c0(int p_brick, int p_rot)
 	v = *(sVec3*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
 	brick->FUN_004037f0(&v);
 	*offset = v;
+	return 1;
+}
+
+// Takes the next free brick object and shows brick p_brick on it (rotation p_rot). When the brick
+// is a chassis (category 0) the pegs under it are moved into place. Then looks for the next brick
+// that can be placed (at most 0x65 tries).
+// FUNCTION: LEGORACERS2 0x401830
+int cCarBuilder::FUN_00401830(int p_brick, int p_rot)
+{
+	int i = 0;
+	cCarBuilderBrick** bricks = m_bricks;
+	if (m_numBricks < 1) {
+		return 0;
+	}
+	while (bricks[i]->m_state & 0x10) {
+		i++;
+		bricks++;
+		if (i >= m_numBricks) {
+			return 0;
+		}
+	}
+
+	if (m_current > -1) {
+		m_currentBrick->FUN_00403db0();
+	}
+	m_current = i;
+	m_currentBrick = m_bricks[i];
+	m_currentBrick->FUN_00403d10();
+
+	if (m_uniqueBricks->m_bricks[p_brick].m_category == 0) {
+		m_held = m_current;
+		m_heldBrick = m_currentBrick;
+		int category;
+		sFileName name = *m_uniqueBricks->FUN_00404830(p_brick, &category);
+		int chassis = FUN_inline_Unk554470()->m_unk0x6c->FUN_0046a200(&name);
+		sChassisInfo* info = (sChassisInfo*) g_unk0x570e08 + chassis;
+		sVec3 base = *(sVec3*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
+
+		for (int row = 0; row < 9; row++) {
+			for (int k = 0; k < 4; k++) {
+				FUN_inline_SetFlagNotify(&m_pegs[row][k]->m_flags, 8);
+			}
+		}
+
+		if (info->m_row <= 8) {
+			sQuat flipped;
+			flipped.FUN_inline_Set(0.0f, 1.0f, 0.0f);
+			flipped.m_w = 0.0f;
+			sQuat identity;
+			identity.FUN_inline_Set(0.0f, 0.0f, 0.0f);
+			identity.m_w = 1.0f;
+			for (int j = 0; j < 4; j++) {
+				float x;
+				float z;
+				if (info->m_row >= 2 && info->m_row <= 8) {
+					switch (j) {
+					case 0:
+						x = info->m_unk0x10 + info->m_unk0x04;
+						z = info->m_unk0x18 + info->m_unk0x0c;
+						break;
+					case 1:
+						x = info->m_unk0x04 - info->m_unk0x10;
+						z = info->m_unk0x18 + info->m_unk0x0c;
+						break;
+					case 2:
+						x = info->m_unk0x10 + info->m_unk0x04;
+						z = info->m_unk0x0c - info->m_unk0x18;
+						break;
+					default:
+						x = info->m_unk0x04 - info->m_unk0x10;
+						z = info->m_unk0x0c - info->m_unk0x18;
+						break;
+					}
+				}
+				else {
+					switch (j) {
+					case 1:
+						x = info->m_unk0x10 + info->m_unk0x04;
+						z = info->m_unk0x18 + info->m_unk0x0c;
+						break;
+					case 2:
+						x = info->m_unk0x04 - info->m_unk0x10;
+						z = info->m_unk0x0c - info->m_unk0x18;
+						break;
+					case 3:
+						x = info->m_unk0x10 + info->m_unk0x04;
+						z = info->m_unk0x0c - info->m_unk0x18;
+						break;
+					default:
+						x = info->m_unk0x04 - info->m_unk0x10;
+						z = info->m_unk0x18 + info->m_unk0x0c;
+						break;
+					}
+				}
+
+				sVec3 pos;
+				pos.m_y = info->m_unk0x08 + m_origin.m_y;
+				pos.m_z = z + m_origin.m_z;
+				pos.m_x = base.m_x + (x + m_origin.m_x);
+				pos.m_y = base.m_y + pos.m_y;
+				pos.m_z = base.m_z + pos.m_z;
+				cCarBuilderBrick* peg = m_pegs[info->m_row][j];
+				cUnk0x54* pegBase = (cUnk0x54*) ((char*) peg + 0x58);
+				pegBase->VTable0x20(&pos);
+				pegBase->VTable0x24((j & 1) ? &identity : &flipped);
+				FUN_inline_ClearFlagNotify(&peg->m_flags, 8);
+			}
+		}
+	}
+
+	int tries = 0;
+	do {
+		if (FUN_004016c0(p_brick, p_rot) != 0) {
+			break;
+		}
+		p_brick++;
+		tries++;
+		if (p_brick >= m_uniqueBricks->m_unk0x27a0c) {
+			p_brick = 0;
+		}
+	} while (tries <= 0x64);
+
+	m_numActive++;
 	return 1;
 }
 
@@ -722,6 +1024,150 @@ int cCarBuilder::FUN_00402b70(int p_brick, int p_rot, sBrickCell* p_cell)
 			}
 
 			return result;
+		}
+	}
+
+	return 0;
+}
+
+// Lowers the brick from the top of the voxel grid until it hits something; returns 0 (nothing
+// fits), 2 (fits, but only at the top), 3, or 4 (fits and is supported). The cell is written back
+// when p_commit is set, or when it reached the grid height.
+// FUNCTION: LEGORACERS2 0x402d70
+int cCarBuilder::FUN_00402d70(int p_brick, int p_rot, sBrickCell* p_cell, int p_commit)
+{
+	int result = 0;
+	sBrickCollisionHeader* header = m_uniqueBricks->m_collision->m_headers[p_brick];
+	sBrickCell origin;
+	if (p_rot & 1) {
+		origin.m_y = header->m_origin.m_y;
+	}
+	else {
+		origin = header->m_origin;
+	}
+
+	p_cell->m_y = m_dims.m_y + origin.m_y;
+	unsigned char top = m_dims.m_y;
+	sBrickCell cur = *p_cell;
+	cur.m_y--;
+	int done = 0;
+	while (1) {
+		switch (FUN_00402b70(p_brick, p_rot, &cur)) {
+		case 0:
+			if (cur.m_y <= origin.m_y) {
+				done = 1;
+			}
+			break;
+		case 1:
+			if (result == 0) {
+				result = 2;
+			}
+			done = 1;
+			break;
+		case 2:
+			if (result <= 2) {
+				result = 2;
+				if (cur.m_y >= top) {
+					*p_cell = cur;
+				}
+				else if (p_commit) {
+					*p_cell = cur;
+				}
+			}
+			break;
+		case 3:
+			if (result <= 3) {
+				result = 3;
+				if (cur.m_y >= top) {
+					*p_cell = cur;
+				}
+				else if (p_commit) {
+					*p_cell = cur;
+				}
+			}
+			break;
+		case 4:
+			result = 4;
+			if (cur.m_y >= top) {
+				*p_cell = cur;
+			}
+			else if (p_commit) {
+				*p_cell = cur;
+			}
+			break;
+		default:
+			done = 1;
+			break;
+		}
+
+		if (cur.m_y == 0) {
+			return result;
+		}
+		cur.m_y--;
+		if (done) {
+			return result;
+		}
+	}
+}
+
+// Counts the supported cells under the brick; returns 1 when there is at least one.
+// FUNCTION: LEGORACERS2 0x402eb0
+int cCarBuilder::FUN_00402eb0(int p_brick, int p_rot, sBrickCell* p_cell)
+{
+	cCarBuilderCollision* collision = m_uniqueBricks->m_collision;
+	sBrickCollisionHeader* header = collision->m_headers[p_brick];
+	int box[6];
+	FUN_00402680(p_brick, p_rot, p_cell, box);
+	if (box[1] >= 0) {
+		unsigned char first = (box[1] == 0);
+		unsigned char* voxels = m_voxels;
+		sBrickCell size;
+		unsigned char limit;
+		if (p_rot & 1) {
+			size.m_x = header->m_size.m_z;
+			size.m_y = header->m_size.m_y;
+			size.m_z = header->m_size.m_x;
+			limit = size.m_y;
+		}
+		else {
+			size = header->m_size;
+			limit = size.m_y;
+		}
+
+		int count = 0;
+		int layer = m_dims.m_z * m_dims.m_x;
+		sBrickCell cell;
+		unsigned char* p = voxels + box[0] + (first + box[1] - 1) * layer + m_dims.m_x * box[2];
+		if (size.m_z != 0) {
+			do {
+				cell.m_x = 0;
+				if (size.m_x != 0) {
+					do {
+						unsigned char* q = p;
+						cell.m_y = first;
+						if (first < limit) {
+							do {
+								unsigned char hit = collision->FUN_00403770(p_brick, p_rot, &cell);
+								if (hit & 1) {
+									if ((hit & 4) && (*q & 2)) {
+										count++;
+									}
+									break;
+								}
+								q += layer;
+								cell.m_y++;
+							} while (cell.m_y < limit);
+						}
+						p++;
+						cell.m_x++;
+					} while (cell.m_x < size.m_x);
+				}
+				p += m_dims.m_x - size.m_x;
+				cell.m_z++;
+			} while (cell.m_z < size.m_z);
+			if (count > 0) {
+				return 1;
+			}
 		}
 	}
 
