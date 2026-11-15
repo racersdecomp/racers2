@@ -333,12 +333,12 @@ def disc_state():
     return _disc[0]
 
 
-def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=True, args_game=None):
+def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=True, args_game=None, keys=None):
     """One launch with the given list text -> result dict. Cached by (table, list, timeout, args, env).
     Thread-safe: every launch has its own directory under build-hook/rt/runs/, the launcher waits for a
     free machine-wide game slot (RT_SLOTS)."""
     RTDIR.mkdir(parents=True, exist_ok=True)
-    key = cache_key(syms, text, timeout, nodll, args_game)
+    key = cache_key(syms, text, timeout, nodll, args_game) + ("" if keys is None else "-" + hashlib.sha1(keys.encode()).hexdigest()[:8])
     if use_cache and not shot:
         r = cache_get(key)
         if r:
@@ -351,6 +351,8 @@ def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=Tr
     lst, log, res, bmp = rd / "list.txt", rd / "lr2hook.log", rd / "result.txt", rd / "shot.bmp"
     lst.write_text(text)
     env = dict(os.environ, LR2HOOK_LIST=str(lst), LR2HOOK_LOG=str(log), LR2HOOK_TABLE=str(BDIR / "lr2hook.tbl"))
+    if keys is not None:
+        env["LR2HOOK_KEYS"] = keys  # per launch (parallel probes with different scripts)
     cmd = [str(BDIR / "lr2launch.exe"), "--timeout", str(timeout), "--result", str(res), "--lockwait",
            str(SLOT_WAIT), "--slots", str(SLOTS)]
     if shot:

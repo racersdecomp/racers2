@@ -491,17 +491,18 @@ void ParseKeys()
 		for (int i = 0; i < (int) (sizeof(c_keyNames) / sizeof(c_keyNames[0])); i++)
 			if (StrEqI(f[1], c_keyNames[i].name))
 				k = &c_keyNames[i];
-		if (!k) {
+		DWORD raw = 0;
+		if (!k && !(f[1][0] == '0' && (f[1][1] == 'x' || f[1][1] == 'X') && ParseHex(f[1], &raw) && raw < 256)) {
 			Log("KEYS  unknown key \"%s\" ignored", f[1]);
 			continue;
 		}
 		sKey* e = &g_keys[g_nKeys++];
 		e->at = ParseMs(f[0]);
 		e->until = e->at + (nf > 2 ? ParseMs(f[2]) / 1000 : 250);
-		e->vk = k->vk;
-		e->dik = k->dik;
+		e->vk = k ? k->vk : 0;          // raw "0xNN" = a DirectInput DIK code (keyboard device only)
+		e->dik = k ? k->dik : (BYTE) raw;
 		e->reported = 0;
-		lstrcpynA(e->name, k->name, sizeof(e->name));
+		lstrcpynA(e->name, k ? k->name : f[1], sizeof(e->name));
 	}
 	Log("KEYS  %d scripted key presses", g_nKeys);
 }
@@ -550,6 +551,11 @@ tGetDeviceState g_realGetDeviceState = 0;
 HRESULT STDMETHODCALLTYPE TapGetDeviceState(void* p_this, DWORD p_size, LPVOID p_data)
 {
 	HRESULT hr = g_realGetDeviceState(p_this, p_size, p_data);
+	static int s_logged = 0;
+	if (s_logged < 4) {
+		s_logged++;
+		Log("KEYS  GetDeviceState(%08x, size %lu) -> %08x", (DWORD) p_this, p_size, hr);
+	}
 	if (p_size != 256 || !g_nKeys)
 		return hr;
 	BYTE* keys = (BYTE*) p_data;
@@ -579,6 +585,8 @@ HRESULT STDMETHODCALLTYPE TapCreateDevice(void* p_this, REFGUID p_guid, void** p
 	HRESULT hr = g_realCreateDevice(p_this, p_guid, p_device, p_outer);
 	if (hr == 0 && p_device && *p_device) // IDirectInputDevice8A slot 9 = GetDeviceState
 		PatchVtableSlot(*p_device, 9, (void*) TapGetDeviceState, (void**) &g_realGetDeviceState);
+	Log("KEYS  CreateDevice(guid %08x) -> %08x device %08x", ((const DWORD*) &p_guid)[0], hr,
+		p_device ? (DWORD) *p_device : 0);
 	return hr;
 }
 
