@@ -122,7 +122,7 @@ public:
 	int FUN_00464240(float p_time, class cInputState* p_input);
 	void FUN_004644d0(int p_player);
 	void FUN_00464d70(float p_time);
-	void FUN_00464ff0();
+	void FUN_00464ff0(sOverlaySprite* p_sprite);
 	void FUN_00464700();
 	void FUN_004647c0();
 	void FUN_00464840();
@@ -151,9 +151,9 @@ public:
 	int m_unk0x273c[2];             // 0x273c
 	int m_unk0x2744;                // 0x2744
 	int m_unk0x2748;                // 0x2748
-	int m_unk0x274c;                // 0x274c
-	int m_unk0x2750;                // 0x2750
-	int m_unk0x2754;                // 0x2754
+	float m_unk0x274c;              // 0x274c time left of the slide
+	float m_unk0x2750;              // 0x2750 duration of the slide
+	float m_unk0x2754;              // 0x2754 1 / duration
 	float m_unk0x2758;              // 0x2758
 	sOverlaySprite* m_unk0x275c;    // 0x275c
 	sOverlaySprite* m_unk0x2760;    // 0x2760

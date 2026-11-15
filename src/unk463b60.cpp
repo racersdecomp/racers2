@@ -297,6 +297,154 @@ void cCharBuilder::FUN_004644d0(int p_player)
 	m_unk0x27ac = 1;
 }
 
+// GLOBAL: LEGORACERS2 0x532740
+static const float k_unk0x532740 = 0.338f;
+
+// GLOBAL: LEGORACERS2 0x532750
+static const float k_unk0x532750 = 0.58f;
+
+// GLOBAL: LEGORACERS2 0x532754
+static const float k_unk0x532754 = 0.245f;
+
+// GLOBAL: LEGORACERS2 0x53274c
+static const float k_unk0x53274c = 0.762f;
+
+// GLOBAL: LEGORACERS2 0x532758
+static const float k_unk0x532758 = 0.55f;
+
+// GLOBAL: LEGORACERS2 0x53275c
+static const float k_unk0x53275c = 0.575f;
+
+// GLOBAL: LEGORACERS2 0x532760
+static const float k_unk0x532760 = 0.585f;
+
+// Slides the two preview sprites (the item that goes out and the one that comes in) along the
+// direction m_unk0x2744 (1 / 2 left / right, 3 / 4 down / up) and clips them to the frame. When the
+// time is up and a change is waiting, the next item takes over.
+// FUNCTION: LEGORACERS2 0x464d70
+void cCharBuilder::FUN_00464d70(float p_time)
+{
+	float posA[2];
+	float posB[2];
+	posA[0] = 0.58f;
+	posB[0] = 0.58f;
+	float y = k_unk0x532758 - (c_unk0x5326b8 * 0.25f) * 0.5f;
+	posA[1] = y;
+	posB[1] = y;
+	if (m_unk0x274c <= p_time) {
+		posB[0] = 0.825f;
+	} else {
+		m_unk0x274c = m_unk0x274c - p_time;
+		float f = m_unk0x274c * m_unk0x2754;
+		switch (m_unk0x2744) {
+		case 1:
+			posA[0] = k_unk0x532750 - f * k_unk0x532754;
+			posB[0] = (1.0f - f) * k_unk0x532754 + 0.58f;
+			break;
+		case 2:
+			posA[0] = f * k_unk0x532754 + k_unk0x532750;
+			posB[0] = 0.58f - (1.0f - f) * k_unk0x532754;
+			break;
+		case 3: {
+			float g = c_unk0x5326b8 * 0.25f;
+			float step = ((k_unk0x53274c - g) - (k_unk0x532758 - g * 0.5f)) + g;
+			posA[1] = posA[1] - step * f;
+			posB[1] = (1.0f - f) * step + posB[1];
+			break;
+		}
+		case 4: {
+			float g = c_unk0x5326b8 * 0.25f;
+			float step = ((k_unk0x53274c - g) - (k_unk0x532758 - g * 0.5f)) + g;
+			posA[1] = step * f + posA[1];
+			posB[1] = posB[1] - (1.0f - f) * step;
+			break;
+		}
+		}
+	}
+	m_unk0x275c->FUN_004b2e40((sVec2*) posA);
+	m_unk0x2760->FUN_004b2e40((sVec2*) posB);
+	m_unk0x275c->FUN_004b3030(m_unk0x2764);
+	m_unk0x2760->FUN_004b3030(m_unk0x2768);
+	FUN_00464ff0(m_unk0x275c);
+	FUN_00464ff0(m_unk0x2760);
+	if (p_time < m_unk0x2758) {
+		m_unk0x2758 = m_unk0x2758 - p_time;
+		if (m_unk0x2758 < p_time) {
+			float inv = 1.0f / m_unk0x2750;
+			m_unk0x2744 = m_unk0x2748;
+			m_unk0x2768 = m_unk0x2764;
+			m_unk0x274c = m_unk0x2750;
+			m_unk0x2754 = inv;
+			sMenuSelection selection;
+			m_unk0x410.FUN_00461b10(&selection);
+			m_unk0x2764 = selection.m_unk0x0c;
+		}
+	}
+}
+
+// Fits one preview sprite into the frame: its position is clipped against the frame's edges (the
+// texture coordinates follow) or the sprite is hidden when it is completely outside.
+// FUNCTION: LEGORACERS2 0x464ff0
+void cCharBuilder::FUN_00464ff0(sOverlaySprite* p_sprite)
+{
+	float height = c_unk0x5326b8 * 0.25f;
+	float uv0[2];
+	float uv1[2];
+	float size[2];
+	float pos[2];
+	uv0[0] = 0.0f;
+	uv0[1] = 1.0f;
+	pos[0] = p_sprite->m_desc.m_rect[0].m_x;
+	pos[1] = p_sprite->m_desc.m_rect[0].m_y;
+	uv1[0] = 1.0f;
+	uv1[1] = 0.0f;
+	size[0] = 0.25f;
+	size[1] = height;
+	if (pos[0] < k_unk0x532760) {
+		float d = k_unk0x532760 - pos[0];
+		if (d > 0.25f) {
+			p_sprite->FUN_004b2e20(0);
+			return;
+		}
+		uv0[0] = d * 4.0f;
+		size[0] = (1.0f - uv0[0]) * 0.25f;
+		pos[0] = pos[0] + d;
+	} else if (pos[0] > k_unk0x53275c) {
+		float d = pos[0] - k_unk0x53275c;
+		if (d > 0.25f) {
+			p_sprite->FUN_004b2e20(0);
+			return;
+		}
+		uv1[0] = 1.0f - d * 4.0f;
+		size[0] = uv1[0] * 0.25f;
+	}
+	if (pos[1] < k_unk0x532740) {
+		float d = k_unk0x532740 - pos[1];
+		if (d > height) {
+			p_sprite->FUN_004b2e20(0);
+			return;
+		}
+		uv0[1] = 1.0f - (1.0f / height) * d;
+		size[1] = height * uv0[1];
+		pos[1] = pos[1] + d;
+	} else {
+		float limit = k_unk0x53274c - height;
+		if (pos[1] > limit) {
+			float d = pos[1] - limit;
+			if (d > height) {
+				p_sprite->FUN_004b2e20(0);
+				return;
+			}
+			uv1[1] = (1.0f / height) * d;
+			size[1] = (1.0f - uv1[1]) * height;
+		}
+	}
+	p_sprite->FUN_004b2e40((sVec2*) pos);
+	p_sprite->FUN_004b2f30((sVec2*) size);
+	p_sprite->FUN_004b3000((sVec2*) uv0, (sVec2*) uv1, -1);
+	p_sprite->FUN_004b2e20(1);
+}
+
 // FUNCTION: LEGORACERS2 0x464700
 void cCharBuilder::FUN_00464700()
 {
@@ -495,9 +643,6 @@ void cCharBuilder::FUN_00464bb0()
 // GLOBAL: LEGORACERS2 0x53273c
 static const float k_unk0x53273c = 0.055f;
 
-// GLOBAL: LEGORACERS2 0x532740
-static const float k_unk0x532740 = 0.338f;
-
 // GLOBAL: LEGORACERS2 0x532744
 static const float k_unk0x532744 = 0.34f;
 
@@ -551,7 +696,7 @@ void cCharBuilder::FUN_00465210(int p_a, int p_b)
 {
 	m_unk0x2758 = k_unk0x532724;
 	m_unk0x2748 = p_a;
-	m_unk0x2750 = p_b;
+	m_unk0x2750 = *(float*) &p_b;
 	m_unk0x27ac = 1;
 }
 
