@@ -332,15 +332,15 @@ sFont::sFont(int p_id, const char* p_file, const char* p_charset, int p_cellWidt
 
 	glyph = m_glyphs;
 	for (n = numGlyphs; n > 0; n--) {
-		glyph->m_u = 0.5f / (float) m_texSize + (1.0f / (float) m_texSize) * glyph->m_u;
+		glyph->m_u = 0.49f / (float) m_texSize + (1.0f / (float) m_texSize) * glyph->m_u;
 		glyph->m_du = (glyph->m_w - 1.0f) * (1.0f / (float) m_texSize);
 		if (glyph->m_texture == tex) {
 			float height = (float) surf.m_height;
-			glyph->m_v = 0.5f / height + glyph->m_v / height;
+			glyph->m_v = 0.49f / height + glyph->m_v / height;
 			glyph->m_dv = (1.0f / height) * (glyph->m_h - 1.0f);
 		}
 		else {
-			glyph->m_v = 0.5f / (float) m_texSize + (1.0f / (float) m_texSize) * glyph->m_v;
+			glyph->m_v = 0.49f / (float) m_texSize + (1.0f / (float) m_texSize) * glyph->m_v;
 			glyph->m_dv = (glyph->m_h - 1.0f) * (1.0f / (float) m_texSize);
 		}
 		glyph++;

@@ -59,10 +59,10 @@ int sSphere::FUN_00509760(const sVec3* p_origin, const sVec3* p_dir, sContact* p
 	float dx = d.m_x - m_centre.m_x;
 	float dy = d.m_y - m_centre.m_y;
 	float dz = d.m_z - m_centre.m_z;
-	float a = (p_dir->m_z * p_dir->m_z) + (p_dir->m_y * p_dir->m_y) + (p_dir->m_x * p_dir->m_x);
+	float a = ((p_dir->m_x * p_dir->m_x) + (p_dir->m_y * p_dir->m_y)) + (p_dir->m_z * p_dir->m_z);
 	float b = ((dz * p_dir->m_z) + (dx * p_dir->m_x)) + (dy * p_dir->m_y);
 	b = b + b;
-	float disc = (b * b) - ((((dz * dz) + (dx * dx)) + (dy * dy)) - m_radiusSq) * a * 4.0f;
+	float disc = (b * b) - ((((dz * dz) + (dy * dy)) + (dx * dx)) - m_radiusSq) * a * 4.0f;
 
 	if (disc < 0.0f) {
 		return 0;

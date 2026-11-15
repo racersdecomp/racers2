@@ -45,7 +45,7 @@ void FUN_004fc050(sUnk0x4fc050Body* p_body, sUnk0x4fc050Contact* p_contact)
 		float wx = u.m_y * c->m_unk0x00.m_z - u.m_z * c->m_unk0x00.m_y;
 		float wy = u.m_z * c->m_unk0x00.m_x - u.m_x * c->m_unk0x00.m_z;
 		float wz = u.m_x * c->m_unk0x00.m_y - u.m_y * c->m_unk0x00.m_x;
-		float k = t / (wz * c->m_unk0x0c.m_z + wy * c->m_unk0x0c.m_y + wx * c->m_unk0x0c.m_x + p_body->m_unk0x08);
+		float k = t / (((wz * c->m_unk0x0c.m_z + wy * c->m_unk0x0c.m_y) + wx * c->m_unk0x0c.m_x) + p_body->m_unk0x08);
 		p_body->m_unk0x14 = c->m_unk0x0c;
 		p_body->m_unk0x14.m_x = k * p_body->m_unk0x14.m_x;
 		p_body->m_unk0x14.m_y = k * p_body->m_unk0x14.m_y;
@@ -94,7 +94,7 @@ void FUN_004fc1f0(sUnk0x4fc050Body* p_a, sUnk0x4fc050Body* p_b, sUnk0x4fc050Cont
 		float wz = u.m_x * c->m_unk0x00.m_y - u.m_y * c->m_unk0x00.m_x;
 		float wx = u.m_y * c->m_unk0x00.m_z - u.m_z * c->m_unk0x00.m_y;
 		float wy = u.m_z * c->m_unk0x00.m_x - u.m_x * c->m_unk0x00.m_z;
-		float termA = wz * c->m_unk0x0c.m_z + wy * c->m_unk0x0c.m_y + wx * c->m_unk0x0c.m_x + p_a->m_unk0x08;
+		float termA = ((wz * c->m_unk0x0c.m_z + wy * c->m_unk0x0c.m_y) + wx * c->m_unk0x0c.m_x) + p_a->m_unk0x08;
 
 		sVec3* rb = &c->m_unk0x3c;
 		z = rb->m_x * c->m_unk0x0c.m_y - rb->m_y * c->m_unk0x0c.m_x;
@@ -107,7 +107,7 @@ void FUN_004fc1f0(sUnk0x4fc050Body* p_a, sUnk0x4fc050Body* p_b, sUnk0x4fc050Cont
 		wz = u.m_x * rb->m_y - u.m_y * rb->m_x;
 		wx = u.m_y * rb->m_z - u.m_z * rb->m_y;
 		wy = u.m_z * rb->m_x - u.m_x * rb->m_z;
-		float k = t / (wz * c->m_unk0x0c.m_z + wy * c->m_unk0x0c.m_y + wx * c->m_unk0x0c.m_x + p_b->m_unk0x08 + termA);
+		float k = t / ((((wz * c->m_unk0x0c.m_z + wy * c->m_unk0x0c.m_y) + wx * c->m_unk0x0c.m_x) + p_b->m_unk0x08) + termA);
 
 		sVec3 j = c->m_unk0x0c;
 		j.m_x = k * j.m_x;

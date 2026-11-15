@@ -550,7 +550,7 @@ void cTerrain2::FUN_004c9370(unsigned char** p_out)
 						do {
 							unsigned int index = image->m_data[m_width * y + x];
 							unsigned char* colour = image->m_palette + index * 4;
-							float value = (float) (colour[2] + colour[1] + colour[0]) * (1.0f / 3.0f) * (1.0f / 255.0f);
+							float value = ((float) (colour[2] + colour[1] + colour[0]) * (1.0f / 3.0f)) * (1.0f / 255.0f);
 							*w = value;
 							if (k > 0) {
 								float* earlier = weights;
@@ -1992,7 +1992,7 @@ void cTerrain2::FUN_004cbd10()
 							unsigned char pixel[4];
 							unsigned char* rgba = image.FUN_004f5cc0(pixel, (x - 1) / xScale, (y - 1) / yScale);
 							flags = point->m_flags;
-							if ((float) (rgba[2] + rgba[1] + rgba[0]) * g_terrain2Inv765 * ((float) rgba[3] * (1.0f / 255.0f)) < 0.5f) {
+							if (((float) (rgba[2] + rgba[1] + rgba[0]) * g_terrain2Inv765) * ((float) rgba[3] * (1.0f / 255.0f)) < 0.5f) {
 								flags = flags & 0x7e;
 							}
 							else {

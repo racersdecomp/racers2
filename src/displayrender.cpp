@@ -942,7 +942,7 @@ void cDisplay::VTable0x028(float p_scale, float p_fovX, float p_fovY, float p_ne
 		projection[0] = aspect * p_scale;
 	}
 	SetRenderState(D3DRS_CULLMODE, m_unk0x80c ? 2 : 3);
-	m_unk0x784 = (float) (unsigned int) g_unk0x65307c->m_width * 0.0015625f * g_unk0x536bc4 * projection[0];
+	m_unk0x784 = (((float) (unsigned int) g_unk0x65307c->m_width * 0.0015625f) * g_unk0x536bc4) * projection[0];
 	if (m_unk0x80c == 1) {
 		projection[0] = projection[0] * -1.0f;
 	}

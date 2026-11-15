@@ -511,7 +511,7 @@ void cCheckPointSupervisor::FUN_004bc860()
 					float dx = a.m_x - to.m_x;
 					float dy = a.m_y - to.m_y;
 					float dz = a.m_z - to.m_z;
-					float distSq = dx * dx + dy * dy + dz * dz;
+					float distSq = dx * dx + (dy * dy + dz * dz);
 
 					if (distSq >= 0.01f) {
 						to.m_x -= from.m_x;
