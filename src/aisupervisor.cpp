@@ -806,10 +806,11 @@ void cAIObject::FUN_004a2f10()
 	AF(float, 0xe4) = 1.0f;
 	AF(int, 0xe8) = 0;
 	AF(int, 0xec) = 0;
-	AF(unsigned char, 0xf0) = 0;
-	AF(unsigned char, 0xf1) = 0;
-	AF(unsigned char, 0xf2) = 0;
-	AF(unsigned char, 0xf3) = 0;
+	unsigned char zero = (unsigned char) FUN_inline_FloatToInt(0.0f);
+	AF(unsigned char, 0xf0) = zero;
+	AF(unsigned char, 0xf1) = zero;
+	AF(unsigned char, 0xf2) = zero;
+	AF(unsigned char, 0xf3) = zero;
 	AF(short, 0xf4) = 0;
 	AF(int, 0x110) = 0;
 	AF(cAITilt, 0xf8).FUN_0044cb90();

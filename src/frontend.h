@@ -321,7 +321,7 @@ public:
 	int m_state;                  // 0x1a8 0 idle, 1 fading out, 2 fading in
 	float m_timer;                // 0x1ac
 	float m_unk0x1b0;             // 0x1b0
-	int m_unk0x1b4;               // 0x1b4
+	float m_unk0x1b4;              // 0x1b4
 	float m_unk0x1b8;             // 0x1b8
 	float m_unk0x1bc;             // 0x1bc
 	float m_unk0x1c0;             // 0x1c0

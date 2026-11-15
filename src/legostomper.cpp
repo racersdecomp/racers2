@@ -227,7 +227,8 @@ int cLegoStomperMech::VTable0x18(float p_time)
 			m_wrapped = 0;
 		}
 
-		int whole = (int) t;
+		int whole = FUN_inline_FloatToInt(t);
+		(void) whole;
 		sStomperStep* step = &m_steps[m_stepIndex];
 		if (t >= step->m_time && !m_wrapped) {
 			sVec3 pos = *GetPos();

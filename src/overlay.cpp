@@ -806,7 +806,7 @@ unscaled:
 
 	if (m_desc.m_flags & 0x40) {
 		float v = sin(g_pi * m_time * 3.0f) * 95.0f + 160.0f;
-		quad.m_color = (quad.m_color & 0xffffff) | ((unsigned int) (int) v << 24);
+		quad.m_color = (quad.m_color & 0xffffff) | ((unsigned int) FUN_inline_FloatToInt(v) << 24);
 	}
 
 	quad.m_unk0x44 = 7;

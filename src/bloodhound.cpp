@@ -181,7 +181,7 @@ void cBloodhound::FUN_004a2f10()
 		m_unk0x194[i] = c;
 		angle += (g_pi + g_pi) * 0.125f;
 	}
-	unsigned char byte = (unsigned char) (int) 255.0f;
+	unsigned char byte = (unsigned char) FUN_inline_FloatToInt(255.0f);
 	unsigned char bytes[4];
 	bytes[0] = byte;
 	bytes[1] = byte;

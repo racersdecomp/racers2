@@ -163,6 +163,13 @@ void cTornado::FUN_004a2f10()
 		m_flags |= 2;
 	}
 	int j;
+	unsigned char zero = (unsigned char) FUN_inline_FloatToInt(0.0f);
+	unsigned char zeroBytes[4];
+	zeroBytes[3] = zero;
+	zeroBytes[0] = zero;
+	zeroBytes[1] = zero;
+	zeroBytes[2] = zero;
+	unsigned int clear = *(unsigned int*) zeroBytes;
 	for (i = 0; i < 7; i++) {
 		for (j = 0; j < 16; j++) {
 			sTornadoQuad* q = &m_unk0x1dc[i * 16 + j];
@@ -184,8 +191,8 @@ void cTornado::FUN_004a2f10()
 	}
 	for (i = 0; i < 16; i++) {
 		sTornadoQuad* q = &m_unk0x1dc[96 + i];
-		q->m_v[2].m_col = 0;
-		q->m_v[3].m_col = 0;
+		q->m_v[2].m_col = clear;
+		q->m_v[3].m_col = clear;
 	}
 	for (i = 0; i < 7; i++) {
 		for (j = 0; j < 6; j++) {
@@ -205,12 +212,12 @@ void cTornado::FUN_004a2f10()
 			q->m_v[2].m_col = 0xff7070ff;
 			q->m_v[3].m_col = 0xff7070ff;
 			if (j == 0) {
-				q->m_v[0].m_col = 0;
-				q->m_v[2].m_col = 0;
+				q->m_v[0].m_col = clear;
+				q->m_v[2].m_col = clear;
 			}
 			else if (j == 5) {
-				q->m_v[1].m_col = 0;
-				q->m_v[3].m_col = 0;
+				q->m_v[1].m_col = clear;
+				q->m_v[3].m_col = clear;
 			}
 		}
 	}

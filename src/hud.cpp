@@ -861,11 +861,12 @@ int cHud::VTable0x18(float p_time)
 		}
 		for (i = 0; i < 0x3b; i++) {
 			if (m_sprites[i]) {
-				float scale = 128.0f;
-				if (i != 0x22) {
-					scale = 255.0f;
+				if (i == 0x22) {
+					m_sprites[i]->FUN_004b3050(FUN_inline_FloatToInt(p_time * 128.0f));
 				}
-				m_sprites[i]->FUN_004b3050(FUN_inline_FloatToInt(p_time * scale));
+				else {
+					m_sprites[i]->FUN_004b3050(FUN_inline_FloatToInt(p_time * 255.0f));
+				}
 			}
 		}
 		return 0;

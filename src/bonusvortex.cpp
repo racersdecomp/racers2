@@ -196,7 +196,8 @@ void cBonusVortex::FUN_004a2f10()
 	}
 
 	sOilColour clear;
-	clear.m_r = clear.m_g = clear.m_b = clear.m_a = 0;
+	unsigned char zero = (unsigned char) FUN_inline_FloatToInt(0.0f);
+	clear.m_r = clear.m_g = clear.m_b = clear.m_a = zero;
 
 	q = m_cone;
 	ring = 5;

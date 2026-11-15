@@ -342,6 +342,18 @@ void cUniqueBricks::FUN_00405330(sUniqueBrick* p_brick, int p_rot)
 	size.m_y = variant->m_max.m_y - min.m_y;
 	size.m_z = variant->m_max.m_z - min.m_z;
 
+	// Dead in the original too (the result is never read), but the compiler kept the loop.
+	int remainder[2];
+	for (int k = 0; k < 2; k++) {
+		float comp = size.m_x;
+		if (k != 0) {
+			comp = size.m_z;
+		}
+		if ((float) FUN_inline_FloatToInt(comp * invGrid) * m_unk0x58 != comp) {
+			remainder[k] = 0;
+		}
+	}
+
 	float centreX = size.m_x * 0.5f + min.m_x;
 	float centreZ = size.m_z * 0.5f + min.m_z;
 

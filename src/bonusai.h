@@ -209,7 +209,7 @@ public:
 	float m_unk0x25c;                // 0x25c
 	int m_unk0x260;                  // 0x260
 	float m_unk0x264;                // 0x264
-	int m_unk0x268;                  // 0x268
+	float m_unk0x268;                 // 0x268
 	int m_unk0x26c;                  // 0x26c
 	char m_unk0x270[0x278 - 0x270];  // 0x270
 	sVec3 m_unk0x278;                // 0x278
