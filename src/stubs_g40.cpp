@@ -83,3 +83,15 @@ void cHudManager::FUN_0042d270()
 
 // GLOBAL: LEGORACERS2 0x5544c4
 sHudFonts* g_unk0x5544c4;
+
+// Placeholder for 0x410e70
+int sHudCount::FUN_00410e70(int p_index)
+{
+	return 0;
+}
+
+// Placeholder for 0x410f50
+int sHudCount::FUN_00410f50(int p_index)
+{
+	return 0;
+}

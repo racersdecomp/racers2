@@ -85,10 +85,19 @@ struct sHudPair {
 	int m_b; // 0x04
 };
 
+// Int-sized object at +0x1dfc of the global 0x554484 (copied by value, then asked about each player).
+struct sHudCount {
+	int FUN_00410e70(int p_index);
+	int FUN_00410f50(int p_index);
+
+	int m_a; // 0x00
+};
+
 // The global at 0x554484. Not decompiled yet.
 struct sUnk0x554484 {
 	char m_unk0x00[0x1df4]; // 0x00
 	sHudPair m_unk0x1df4;   // 0x1df4
+	sHudCount m_unk0x1dfc;  // 0x1dfc
 };
 extern sUnk0x554484* g_unk0x554484;
 

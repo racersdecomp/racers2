@@ -246,9 +246,77 @@ void cHud::FUN_0042f620()
 {
 }
 
-// STUB: LEGORACERS2 0x430090
+// FUNCTION: LEGORACERS2 0x430090
 void cHud::FUN_00430090()
 {
+	if (g_unk0x53e3c0->m_unk0x04) {
+		sHudCount count = g_unk0x554484->m_unk0x1dfc;
+		sFont* font = g_unk0x5544c4->m_unk0x0c;
+		m_texts[1]->FUN_004b3e40(font);
+		m_texts[2]->FUN_004b3e40(font);
+		m_texts[3]->FUN_004b3e40(font);
+		m_texts[1]->FUN_004b3e10(4);
+		m_texts[2]->FUN_004b3e10(4);
+		m_texts[3]->FUN_004b3e10(4);
+		int i;
+		for (i = 0; i < 3; i++) {
+			int index;
+			int key;
+			switch (i) {
+			case 1:
+				index = 2;
+				key = 1;
+				break;
+			case 2:
+				index = 3;
+				key = 2;
+				break;
+			default:
+				index = 1;
+				key = 0;
+				break;
+			}
+			char buffer[12];
+			sprintf(buffer, "%d", count.FUN_00410f50(key));
+			m_texts[index]->FUN_004b3b70(buffer, 4, 0);
+		}
+		sVec2 pos = *m_manager->m_layout.FUN_0042dd40(0);
+		pos += *m_manager->m_layout.FUN_0042dd40(0x29);
+		m_texts[1]->FUN_004b3d40(&pos, -1);
+		pos = *m_manager->m_layout.FUN_0042dd40(2);
+		pos += *m_manager->m_layout.FUN_0042dd40(0x2a);
+		m_texts[2]->FUN_004b3d40(&pos, -1);
+		pos = *m_manager->m_layout.FUN_0042dd40(4);
+		pos += *m_manager->m_layout.FUN_0042dd40(0x2b);
+		m_texts[3]->FUN_004b3d40(&pos, -1);
+		for (int j = 0; j < 3; j++) {
+			int sprite;
+			int rect;
+			int key;
+			switch (j) {
+			case 1:
+				sprite = 1;
+				rect = 2;
+				key = 1;
+				break;
+			case 2:
+				sprite = 2;
+				rect = 4;
+				key = 2;
+				break;
+			default:
+				sprite = 0;
+				rect = 0;
+				key = 0;
+				break;
+			}
+			if (count.FUN_00410e70(key) == 0) {
+				rect++;
+			}
+			*(sHudTexRect*) &m_sprites[sprite]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Rect(rect);
+			m_sprites[sprite]->FUN_004b2e20(1);
+		}
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4302c0
