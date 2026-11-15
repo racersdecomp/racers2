@@ -35,17 +35,24 @@ class cUnk0x53648c : public cUnk0x5364c0 {
 public:
 	cUnk0x53648c();
 
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void VTable0x04(int) {}
 	int VTable0x08(int, int, int, int, int, int);
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void VTable0x0c(int) {}
 	int VTable0x10(int, int, int, int);
+	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	void VTable0x14(int, int) {}
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void VTable0x18(int) {}
 	void VTable0x1c(int, int, int);
 	void VTable0x20(int, int, int);
 	void VTable0x24(int, int, int);
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void VTable0x28(int) {}
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void VTable0x2c(int) {}
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x30() {}
 };
 

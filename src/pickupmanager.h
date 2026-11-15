@@ -55,6 +55,7 @@ public:
 
 	virtual void VTable0x00();             // 0x490830: load the textures
 	virtual int VTable0x04();              // 0x490e50
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}           // 0x4038d0
 	virtual void VTable0x0c(cObject* p_object); // 0x491040: draw
 	virtual void VTable0x10();             // 0x490dc0: shut down
@@ -96,6 +97,7 @@ public:
 
 	virtual void VTable0x00();             // 0x491220
 	virtual int VTable0x04();              // 0x4914b0
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}           // 0x4038d0
 	virtual void VTable0x0c(cObject* p_object); // 0x491650
 	virtual void VTable0x10();             // 0x491460
@@ -128,6 +130,7 @@ public:
 	virtual ~cPickupManager();
 
 	void FUN_004a2f10();
+	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int VTable0x14() { return 1; }
 	int VTable0x18(float p_time);
 	void FUN_004a2fe0();

@@ -33,7 +33,6 @@
 #include "maths.h"
 #include "mobilebody.h"
 #include "model.h"
-#include "objectlist.h"
 #include "overlay.h"
 #include "pickup.h"
 #include "skeleton.h"
@@ -355,17 +354,6 @@ void cLR2App::VTable0x48()
 {
 }
 
-// autostub: ?Body0x3c@cMobileBody@@UAEXHH@Z - not annotated (tools/stub_addresses.txt)
-// Unannotated placeholder virtual (cMobileBody 0x3c = 0x4038e0), moved from stubs.cpp with g42's signature (cUnk0x54::VTable0x24 is real in mobilebody.cpp).
-void cMobileBody::Body0x3c(int, int)
-{
-}
-
-// autostub: ?VTable0x10@cMobileBody@@UAEXH@Z
-void cMobileBody::VTable0x10(int)
-{
-}
-
 // autostub: ?VTable0x20@cMobileBody@@UAEHXZ
 int cMobileBody::VTable0x20()
 {
@@ -380,39 +368,6 @@ int cMobileBody::VTable0x24()
 
 // autostub: ?VTable0x28@cMobileBody@@UAEHXZ
 int cMobileBody::VTable0x28()
-{
-	return 0;
-}
-
-// autostub: ?VTable0x34@cMobileBody@@UAEHPAUsContact@@@Z
-int cMobileBody::VTable0x34(sContact*)
-{
-	return 0;
-}
-
-// autostub: ?VTable0x38@cMobileBody@@UAEXH@Z
-void cMobileBody::VTable0x38(int)
-{
-}
-
-// autostub: ?VTable0x08@cObject@@UAEXXZ
-void cObject::VTable0x08()
-{
-}
-
-// autostub: ?VTable0x0c@cObject@@UAEXXZ
-void cObject::VTable0x0c()
-{
-}
-
-// autostub: ?VTable0x14@cObject@@UAEHXZ
-int cObject::VTable0x14()
-{
-	return 0;
-}
-
-// autostub: ?VTable0x18@cObject@@UAEHM@Z
-int cObject::VTable0x18(float)
 {
 	return 0;
 }

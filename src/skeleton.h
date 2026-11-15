@@ -80,6 +80,7 @@ class cSkeleton : public cUnk0x5308d0 {
 public:
 	cSkeleton(sSkeletonDesc* p_desc); // 0x4c1ee0, out of line
 
+	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int VTable0x14() { return 1; } // 0x403920
 	int VTable0x18(float p_time);
 	void FUN_004a2f10();

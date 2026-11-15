@@ -35,6 +35,7 @@ public:
 	cCar(sCarDesc* p_desc); // 0x4c7c60, out of line
 
 	void FUN_004a2f10();
+	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int VTable0x14() { return 1; } // 0x403920
 	int VTable0x18(float p_time);
 	int VTable0x40();

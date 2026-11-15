@@ -17,6 +17,7 @@
 
 // One vertex of a quad (0x18 bytes). The default constructor is the shared empty function 0x409190.
 struct sTornadoVertex {
+	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sTornadoVertex() {}
 
 	float m_x;          // 0x00

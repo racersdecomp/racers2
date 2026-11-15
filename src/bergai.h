@@ -101,13 +101,21 @@ public:
 	void* FUN_0043e9b0();
 	void* FUN_0043e9c0();
 	// cAIObject's other slots (not decompiled for this class; empty here).
+	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	void VTable0x5c(sVec3* p_pos, int p_flag) {}
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x64() {}
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void VTable0x68(float p_a) {}
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void VTable0x6c(float p_a) {}
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void VTable0x74(int p_flag) {}
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x78() {}
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void VTable0x7c(int p_flag) {}
+	// FUNCTION: LEGORACERS2 0x4aefe0 FOLDED
 	void VTable0x80(int p_a, float p_b, int* p_c) {}
 
 	cBergBody* m_body;    // 0x1f4

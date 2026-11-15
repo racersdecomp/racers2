@@ -58,6 +58,7 @@ public:
 	void VTable0x00();        // init
 	int VTable0x04();         // update
 	void VTable0x08();        // queue for drawing
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void VTable0x0c(int p_a) {} // 0x403930 (shared empty function)
 	void VTable0x10();        // shut down
 

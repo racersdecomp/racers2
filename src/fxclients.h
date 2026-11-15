@@ -54,6 +54,7 @@ public:
 	void VTable0x00() { m_node = 0; }     // 0x471180
 	int VTable0x04();                     // 0x4711b0
 	void VTable0x08();                    // 0x471280
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void VTable0x0c(int p_a) {}
 	void VTable0x14();                    // 0x471190
 
@@ -151,8 +152,11 @@ public:
 	void VTable0x00();                    // 0x471b80
 	int VTable0x04();                     // 0x471bc0
 	void VTable0x08();                    // 0x471c30
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void VTable0x0c(int p_a) {}
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x10() {}
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x14() {}
 
 	void FUN_00471f40(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
@@ -247,6 +251,7 @@ public:
 	void VTable0x00();                    // 0x472e30
 	int VTable0x04();                     // 0x472f80
 	void VTable0x08();                    // 0x472ff0
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void VTable0x0c(int p_a) {}
 	void VTable0x10();                    // 0x4730d0
 	void VTable0x14();                    // 0x472f70

@@ -121,8 +121,10 @@ public:
 	virtual ~cUnk0x55447c();
 
 	void FUN_004a2f10();
+	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int VTable0x14() { return 1; }
 	int VTable0x18(float p_time); // 0x43a480: the state machine
+	// FUNCTION: LEGORACERS2 0x4954a0 FOLDED
 	virtual int VTable0x50() { return sizeof(*this); } // 0x4954a0 (shared)
 
 	void FUN_0043a410(cFoyerHotSpot* p_spot); // m_hotSpots[p_spot->m_index] = p_spot

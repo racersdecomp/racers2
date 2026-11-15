@@ -204,8 +204,11 @@ struct sSoundListener {
 class cSoundManagerBase {
 public:
 	virtual ~cSoundManagerBase() {}
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x04() {}
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x08() { return 0; }
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x0c() {}
 	virtual void VTable0x10(int* p_mode) = 0;
 	virtual void VTable0x14(int p_mode) = 0;
@@ -241,6 +244,7 @@ public:
 	virtual void VTable0x8c(int p_a, int p_b) = 0;
 	virtual void VTable0x90(int p_flush) = 0;
 	virtual void VTable0x94() = 0;
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x98() {}
 	virtual void VTable0x9c(int p_format) = 0;
 	virtual void VTable0xa0() = 0;
@@ -262,21 +266,27 @@ public:
 	void VTable0x0c();                                                    // vtable+0x0c 0x4b1150 (re)create the driver and the buffers
 	void VTable0x10(int* p_mode);                                         // vtable+0x10
 	void VTable0x14(int p_mode);                                          // vtable+0x14
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x18() {}                                                  // vtable+0x18
 	void VTable0x1c(int p_time);                                          // vtable+0x1c update
 	void VTable0x20(float p_volume, float p_unk);                         // vtable+0x20
 	void VTable0x24(float* p_volume, float* p_unk);                       // vtable+0x24
 	void VTable0x28(float p_a, float p_b);                                // vtable+0x28
 	void VTable0x2c(int p_flag);                                          // vtable+0x2c
+	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	void VTable0x30(int, int) {}                                          // vtable+0x30
 	void VTable0x34(sSoundDesc* p_desc, cObject* p_owner, int p_unused);  // vtable+0x34 play
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x38() {}                                                  // vtable+0x38
 	void VTable0x3c(cSoundVoice* p_voice);                                // vtable+0x3c
 	void VTable0x40(cObject* p_owner);                                    // vtable+0x40
 	cSoundVoice* VTable0x44(cObject* p_owner, const sName24* p_name);     // vtable+0x44
 	int VTable0x48(int p_index);                                          // vtable+0x48
+	// FUNCTION: LEGORACERS2 0x4aefe0 FOLDED
 	void VTable0x4c(int, int, int) {}                                     // vtable+0x4c
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void VTable0x50(int) {}                                               // vtable+0x50 0x4ef550 (empty)
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void VTable0x54(const char*) {}                                         // vtable+0x54 0x403930 (empty)
 	void VTable0x58(const char* p_path, int p_unused);                    // vtable+0x58 music directory
 	void VTable0x5c(int p_track);                                         // vtable+0x5c play CD track
@@ -294,6 +304,7 @@ public:
 	void VTable0x8c(int p_a, int p_b);                                    // vtable+0x8c queue a sample
 	void VTable0x90(int p_flush);                                         // vtable+0x90 stop
 	void VTable0x94();                                                    // vtable+0x94 end commentary
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x98() {}                                                  // vtable+0x98 0x4038d0 (empty)
 	void VTable0x9c(int p_format);                                        // vtable+0x9c create stream buffer
 	void VTable0xa0();                                                    // vtable+0xa0 release stream buffer

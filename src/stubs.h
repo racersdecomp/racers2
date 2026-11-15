@@ -97,10 +97,14 @@ public:
 	}
 	// Slot order from the vtables at 0x531c3c (cUnk0x54) and 0x52f318 / 0x53529c. The inline
 	// bodies are the trivial functions the original linker folded (0x4038d0 - 0x403960).
+	// FUNCTION: LEGORACERS2 0x403900 FOLDED
 	virtual int VTable0x00(int) { return 0; }        // 0x00: 0x403900
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x04() { return 0; }           // 0x04: 0x403910
+	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x08() { return 1; }           // 0x08: 0x403920
 	virtual sSurface VTable0x0c(int, int);           // 0x0c: 0x4a6460 (mobilebody.cpp), copy of the surface m_unk0x58
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x10(int) {}                  // 0x10: 0x403930
 	// FUNCTION: LEGORACERS2 0x403940
 	virtual sVec3* VTable0x14() { return &m_pos; }   // 0x14: 0x403940
@@ -110,15 +114,24 @@ public:
 	virtual sQuat* VTable0x1c() { return &m_rot; }   // 0x1c: 0x403960
 	virtual void VTable0x20(const sVec3* p_pos);     // 0x20: 0x4a63b0
 	virtual void VTable0x24(const sQuat* p_rot);       // 0x24: 0x4a63f0
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x28() { return 0; }           // 0x28: 0x403910
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x2c() { return 0; }           // 0x2c: 0x403910
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x30() { return 0; }           // 0x30: 0x403910
+	// FUNCTION: LEGORACERS2 0x403900 FOLDED
 	virtual int VTable0x34(struct sContact* p_contact) { return 0; } // 0x34: 0x403900, collision response (collisiongrid.h)
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x38(int) {}                  // 0x38: 0x403930
+	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	virtual void VTable0x3c(int, int) {}             // 0x3c: 0x4038e0
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x40() {}                     // 0x40: 0x4038d0
+	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
 	virtual int VTable0x44(int, int) { return 0; }   // 0x44: 0x4038f0
 	virtual ~cUnk0x54() {}                           // 0x48: 0x451600 (scalar deleting)
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x4c() {}                     // 0x4c: 0x4038d0
 
 	sSurface* FUN_004a6440();                        // mobilebody.cpp: g_surfaceManager->GetSurface(m_unk0x58)
@@ -164,9 +177,10 @@ struct sObjectDesc;
 class cObjectFactory {
 public:
 	cObjectFactory(const char* p_name); // 0x4bd200
-	// FUNCTION: LEGORACERS2 0x40ec90
+	// FUNCTION: LEGORACERS2 0x40ec90 FOLDED
 	virtual const char* GetName() { return m_name.m_name; }
 	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc) = 0;        // create
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x08() { return 0; }                                      // 0x403910
 	// FUNCTION: LEGORACERS2 0x40eca0
 	virtual int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize) { return 0; } // fix up a description
