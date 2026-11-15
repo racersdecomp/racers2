@@ -59,6 +59,7 @@
 #include "pickup.h"
 #include "pickupmanager.h"
 #include "profile.h"
+#include "racemanager.h"
 #include "renderstate.h"
 #include "sclist32.h"
 #include "scrollingmenu.h"
@@ -588,6 +589,13 @@ cHudCar* cUnk0x554478::FUN_004067e0(cObject*)
 	return 0;
 }
 
+// autostub: ?FUN_00406810@sUnk0x554474@@QAEHG@Z
+// STUB: LEGORACERS2 0x406810
+int sUnk0x554474::FUN_00406810(unsigned short)
+{
+	return 0;
+}
+
 // autostub: ?FUN_00406930@cGfG554478@@QAEXXZ
 // STUB: LEGORACERS2 0x406930
 void cGfG554478::FUN_00406930()
@@ -614,39 +622,9 @@ sVec2::sVec2()
 {
 }
 
-// autostub: ?FUN_0040e830@cGfG554474@@QAEXH@Z
-// STUB: LEGORACERS2 0x40e830
-void cGfG554474::FUN_0040e830(int)
-{
-}
-
-// autostub: ?FUN_0040e870@cGfG554474@@QAEXHHH@Z
-// STUB: LEGORACERS2 0x40e870
-void cGfG554474::FUN_0040e870(int, int, int)
-{
-}
-
-// autostub: ?FUN_0040e8e0@sUnk0x554474@@QAEXH@Z
-// STUB: LEGORACERS2 0x40e8e0
-void sUnk0x554474::FUN_0040e8e0(int)
-{
-}
-
-// autostub: ?FUN_0040e970@sUnk0x554474@@QAEXH@Z
-// STUB: LEGORACERS2 0x40e970
-void sUnk0x554474::FUN_0040e970(int)
-{
-}
-
-// autostub: ?FUN_0040eb40@cGmObj0x7c@@QAEXXZ
-// STUB: LEGORACERS2 0x40eb40
-void cGmObj0x7c::FUN_0040eb40()
-{
-}
-
-// autostub: ?FUN_0040eb50@cGmObj0x7c@@QAEXXZ
-// STUB: LEGORACERS2 0x40eb50
-void cGmObj0x7c::FUN_0040eb50()
+// autostub: ?FUN_0040f7e0@cStartLights@@QAEXXZ
+// STUB: LEGORACERS2 0x40f7e0
+void cStartLights::FUN_0040f7e0()
 {
 }
 
@@ -1010,6 +988,18 @@ void cUnk0x54a330::FUN_004b9030()
 // autostub: ?FUN_004b9040@cUnk0x54a330@@QAEXPAI0@Z
 // STUB: LEGORACERS2 0x4b9040
 void cUnk0x54a330::FUN_004b9040(unsigned int*, unsigned int*)
+{
+}
+
+// autostub: ?FUN_004b90b0@cUnk0x54a330@@QAEXHPBD@Z
+// STUB: LEGORACERS2 0x4b90b0
+void cUnk0x54a330::FUN_004b90b0(int, const char*)
+{
+}
+
+// autostub: ?FUN_004b9190@cUnk0x54a330@@QAEXHPBD@Z
+// STUB: LEGORACERS2 0x4b9190
+void cUnk0x54a330::FUN_004b9190(int, const char*)
 {
 }
 

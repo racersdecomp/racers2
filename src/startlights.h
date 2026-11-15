@@ -103,6 +103,7 @@ public:
 	void FUN_00410040();
 	void FUN_00410090(int p_which, int p_unused);
 	float FUN_00410280();
+	void FUN_0040f7e0();
 	void FUN_0040fb70();
 	void FUN_0040fbc0(int p_a);
 
@@ -123,27 +124,7 @@ public:
 
 // The global at 0x53e3c0 (game / mode settings): terrain.h's sGameState (sUnk0x53e3c0).
 
-// The global at 0x554474 (only the field at 0x60 is used here).
-// The record at +0x70 of the Race Manager (a state at 0x6c; w/g15).
-struct sUnk0x554474Sub0x70 {
-	char m_unk0x00[0x6c];
-	int m_unk0x6c; // 0x6c
-};
-
-struct sUnk0x554474 {
-	void FUN_0040e8e0(int p_a); // (gamenet.cpp)
-	void FUN_0040e970(int p_a);
-
-	char m_unk0x00[0x58]; // 0x00
-	int m_state;          // 0x58 (pausescreen.cpp, attractmode.cpp)
-	char m_unk0x5c[0x04]; // 0x5c
-	int m_unk0x60;        // 0x60
-	class cCheckPointSupervisor* m_unk0x64; // 0x64 (hud.cpp)
-	int m_unk0x68;                          // 0x68
-	struct sHudRaceMode* m_unk0x6c;          // 0x6c (hud.h)
-	sUnk0x554474Sub0x70* m_unk0x70; // 0x70 (w/g15)
-};
-
+// The Race Manager at 0x554474 (sUnk0x554474) is racemanager.h.
 
 int FUN_004b4a60(const char* p_switch);
 int FUN_004b4a80(const char* p_switch, char* p_value, int p_size);
@@ -175,5 +156,7 @@ public:
 	cStartLights* m_lights; // 0x60
 	void* m_unk0x64;        // 0x64 script started by FUN_00410810
 };
+
+#include "racemanager.h"
 
 #endif // STARTLIGHTS_H

@@ -274,12 +274,8 @@ public:
 };
 
 // Objects of other units that the flow's menu handler calls into (placeholders).
-class cGfG554474 {
-public:
-	void FUN_0040e830(int p_a);
-	void FUN_0040e870(int p_a, int p_b, int p_c);
-	void FUN_0040e8e0(int p_a);
-};
+struct sUnk0x554474;
+typedef sUnk0x554474 cGfG554474; // the Race Manager (racemanager.h)
 class cGfG554478 {
 public:
 	void FUN_00406930();
