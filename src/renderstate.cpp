@@ -1,19 +1,690 @@
-// Material render-state lists.
+// Material render-state lists and the material builders.
 //
-// Compilation unit: this is the tail of the unit that starts at 0x4e1930 (jmp thunk -> 0x4e1940,
-// the compiler-generated dynamic initialiser of the unit's g_twoPi) and ends at 0x4e6380; the next
-// unit's initialiser is at 0x4e6390. The head of the unit (0x4e1940 - 0x4e2850, including the
-// methods of the class with vtable 0x535554 at 0x4e1f20 - 0x4e24f0 and cMaterialList::FUN_004e1c80
-// / FUN_004e27c0) is in another worker's range; merge this file into that one.
+// Compilation unit: starts at 0x4e1930 (jmp thunk -> 0x4e1940, the compiler-generated dynamic
+// initialiser of the unit's g_twoPi) and ends at 0x4e6380; the next unit's initialiser is at
+// 0x4e6390. The methods of the display class (cDisplay: 0x4e1e60 - 0x4e1fa0, 0x4e1f20 - 0x4e1f80,
+// 0x4e24f0, 0x4e5f90, 0x4e6380) and of the material list that lives at cDisplay+0x25148
+// (cMaterialList) are interleaved.
 //
-// 0x4e2850 (9639 bytes, material builder, not in this file) and 0x4e4fd0 build materials from
-// function-local static arrays of sRenderState. The arrays are registered with atexit, and their
-// compiler-generated destructors are the 1-byte functions at 0x4e4ec0 - 0x4e4fc0 (for 0x4e2850)
-// and 0x4e5d90 - 0x4e5e60 (for 0x4e4fd0); sRenderState therefore has an empty user destructor.
-// The constructors and sRenderPass::FUN_004e4ea0 are inline in the original (0x4e4fd0 also
-// expands some of them in place), the copies here are their out-of-line COMDAT instances.
+// 0x4e2850 (9639 bytes, material builder) and 0x4e4fd0 build materials from function-local static
+// arrays of sRenderState. The arrays are registered with atexit, and their compiler-generated
+// destructors are the 1-byte functions at 0x4e4ec0 - 0x4e4fc0 (for 0x4e2850) and 0x4e5d90 -
+// 0x4e5e60 (for 0x4e4fd0); sRenderState therefore has an empty user destructor. Here the arrays are
+// plain constant tables (renderstatedata.h) with the values the original's initialisation code
+// stores (generated from the decompilation); behaviour is the same. The constructors and
+// sRenderPass::FUN_004e4ea0 are inline in the original, the copies here are their out-of-line
+// COMDAT instances.
 
+#include "maths.h"
+#include "display.h"
 #include "renderstate.h"
+#include "renderstatedata.h"
+#include "engineconsts.h"
+
+// Rounds with the FPU's current rounding mode (hand-written fistp in the original).
+static inline int RoundToInt(float p_f)
+{
+	int i;
+	__asm fld p_f
+	__asm fistp i
+	return i;
+}
+
+// The address mode table at cDisplay+0x4fc, indexed by the address flag bits of a texture entry.
+#define DISPLAY_ADDRESS_MODES ((int*) ((char*) &g_display + 0x4fc))
+
+// FUNCTION: LEGORACERS2 0x4e1950
+int FUN_004e1950(int p_value)
+{
+	return p_value;
+}
+
+// FUNCTION: LEGORACERS2 0x4e1960
+void cMaterialList::FUN_004e1960()
+{
+	int i;
+	int* index = (int*) m_index;
+	for (i = 0; i < 0x200; i++) {
+		index[i] = -1;
+	}
+
+	for (i = 0; i < 10; i++) {
+		m_tiers[i].m_enabled = 0;
+		m_tiers[i].m_priority = 1;
+	}
+	m_tiers[0].m_priority = 1;
+	m_tiers[5].m_priority = 2;
+	m_tiers[7].m_priority = 3;
+	m_tiers[6].m_priority = 7;
+	m_tiers[4].m_priority = 5;
+	m_tiers[1].m_priority = 6;
+	m_tiers[9].m_priority = 4;
+	m_tiers[2].m_priority = 8;
+	m_tiers[3].m_priority = 9;
+	m_tiers[0].m_enabled = 1;
+
+	m_slots[0].m_op1 = 4;
+	m_slots[0].m_a = 2;
+	m_slots[0].m_b = 0;
+	m_slots[0].m_op2 = 4;
+	m_slots[0].m_c = 2;
+	m_slots[0].m_d = 0;
+	m_slots[0].m_e = 0;
+
+	if ((g_display.m_curAdapter->m_caps.DevCaps & 0x4000) == 0) {
+		m_slots[4].m_op2 = 3;
+		m_slots[4].m_op1 = 7;
+		m_slots[4].m_a = 2;
+		m_slots[4].m_b = 1;
+		m_slots[4].m_c = 2;
+		m_slots[4].m_d = 1;
+		m_slots[4].m_e = 0;
+		if (FUN_004e1dd0(4)) {
+			m_tiers[4].m_enabled = 1;
+		}
+
+		m_slots[8].m_op1 = 10;
+		m_slots[8].m_a = 0x12;
+		m_slots[8].m_b = 0x11;
+		m_slots[8].m_op2 = 3;
+		m_slots[8].m_c = 2;
+		m_slots[8].m_d = 1;
+		m_slots[8].m_e = 0;
+		if (FUN_004e1dd0(8)) {
+			m_tiers[8].m_enabled = 1;
+		}
+
+		m_slots[1].m_op1 = 0xb;
+		m_slots[1].m_a = 2;
+		m_slots[1].m_b = 1;
+		m_slots[1].m_op2 = 3;
+		m_slots[1].m_c = 2;
+		m_slots[1].m_d = 1;
+		m_slots[1].m_e = 2;
+		if (!FUN_004e1dd0(1)) {
+			m_slots[1].m_op1 = 7;
+		}
+		if (FUN_004e1dd0(1)) {
+			m_tiers[1].m_enabled = 1;
+		}
+
+		m_slots[2].m_op1 = 0x12;
+		m_slots[2].m_a = 2;
+		m_slots[2].m_b = 1;
+		m_slots[2].m_op2 = 3;
+		m_slots[2].m_c = 2;
+		m_slots[2].m_d = 1;
+		m_slots[2].m_e = 0;
+		if (FUN_004e1dd0(2)) {
+			m_tiers[2].m_enabled = 1;
+		}
+
+		m_slots[5].m_op1 = 4;
+		m_slots[5].m_a = 2;
+		m_slots[5].m_b = 1;
+		m_slots[5].m_op2 = 3;
+		m_slots[5].m_c = 2;
+		m_slots[5].m_d = 1;
+		m_slots[5].m_e = 0;
+		if (FUN_004e1dd0(5)) {
+			m_tiers[5].m_enabled = 1;
+		}
+
+		m_slots[6].m_op1 = 0xd;
+		m_slots[6].m_a = 2;
+		m_slots[6].m_b = 1;
+		m_slots[6].m_op2 = 2;
+		m_slots[6].m_c = 2;
+		m_slots[6].m_d = 1;
+		m_slots[6].m_e = 0;
+		if (FUN_004e1dd0(6)) {
+			m_tiers[6].m_enabled = 1;
+		}
+
+		m_slots[7].m_op1 = 0xe;
+		m_slots[7].m_a = 2;
+		m_slots[7].m_b = 1;
+		m_slots[7].m_op2 = 3;
+		m_slots[7].m_c = 2;
+		m_slots[7].m_d = 1;
+		m_slots[7].m_e = 0;
+		if (FUN_004e1dd0(7)) {
+			m_tiers[7].m_enabled = 1;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4e1c30
+unsigned int cMaterialList::FUN_004e1c30(unsigned int p_mask)
+{
+	unsigned int best = 0;
+	unsigned int bestPriority = 0;
+	unsigned int i;
+	for (i = 0; i < 10; i++) {
+		if (bestPriority <= (unsigned int) m_tiers[i].m_priority && (p_mask & (1 << (i & 0x1f))) != 0) {
+			best = i;
+			bestPriority = m_tiers[i].m_priority;
+		}
+	}
+	return ~(1 << (best & 0x1f)) & p_mask;
+}
+
+// FUNCTION: LEGORACERS2 0x4e1c80
+int cMaterialList::FUN_004e1c80(int p_type)
+{
+	unsigned int bit = 0;
+	if (p_type >= 1 && p_type <= 0x18) {
+		bit = 1 << (p_type - 1);
+	}
+	return (g_display.m_curAdapter->m_caps.TextureOpCaps & bit) != 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4e1dd0
+int cMaterialList::FUN_004e1dd0(int p_slot)
+{
+	if (FUN_004e1c80(m_slots[p_slot].m_op1)) {
+		if (FUN_004e1c80(m_slots[p_slot].m_op2)) {
+			return 1;
+		}
+	}
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4e1e20
+int cMaterialList::FUN_004e1e20(sTexSet* p_tex, int p_pass)
+{
+	sMaterial* material = FUN_004e24c0(p_tex->m_mask);
+	if (material == 0) {
+		return 0;
+	}
+	if (p_pass < material->m_numPasses) {
+		return material->m_passes[p_pass].FUN_004e2160(p_tex);
+	}
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4e1e60
+void cDisplay::FUN_004e1e60(int p_value)
+{
+	FUN_004e1fa0();
+
+	int texture = m_unk0x22cdc[p_value];
+	int* cache = (int*) m_stageTextures;
+	if (cache[0] != texture) {
+		cache[0] = texture;
+		m_device->SetTexture(0, m_textures[texture].m_d3dTextures[1]);
+	}
+	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 0x12, 2);
+	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 0xd, 3);
+	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 0xe, 3);
+}
+
+// FUNCTION: LEGORACERS2 0x4e1f20
+int cDisplay::FUN_004e1f20(int p_value)
+{
+	if (p_value == 2) {
+		return 1;
+	}
+	if (p_value == 3) {
+		return FUN_004e6380() != 1;
+	}
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4e1f50
+int cDisplay::FUN_004e1f50(int p_value)
+{
+	if (p_value != 1) {
+		if (p_value == 3) {
+			return FUN_004e6380() != 1;
+		}
+		if (p_value != 9) {
+			return 1;
+		}
+	}
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4e1f80
+int cDisplay::FUN_004e1f80(int p_value)
+{
+	if (p_value == 1 || p_value != 3) {
+		return 0;
+	}
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4e1fa0
+void cDisplay::FUN_004e1fa0()
+{
+	int texture = m_unk0x22cd8;
+	int* cache = (int*) m_stageTextures;
+	if (cache[0] != texture) {
+		cache[0] = texture;
+		m_device->SetTexture(0, m_textures[texture].m_d3dTextures[1]);
+	}
+	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 0xb, 0);
+	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 1, 4);
+	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 2, 2);
+	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 3, 0);
+	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 4, 4);
+	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 5, 2);
+	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 6, 0);
+	SetTextureStageState(0, (D3DTEXTURESTAGESTATETYPE) 0x12, 1);
+	SetTextureStageState(1, (D3DTEXTURESTAGESTATETYPE) 1, 1);
+	SetTextureStageState(1, (D3DTEXTURESTAGESTATETYPE) 4, 1);
+}
+
+// Applies the render states of a pass and sets up its textures. Returns m_unk0x2c.
+// FUNCTION: LEGORACERS2 0x4e2160
+int sRenderPass::FUN_004e2160(sTexSet* p_tex)
+{
+	cDisplay* display = &g_display;
+	sRenderStateNode* node = m_head;
+	while (node != 0) {
+		int type = node->m_state.m_type;
+		if (type == 1) {
+			display->SetTextureStageState(node->m_state.m_stage, (D3DTEXTURESTAGESTATETYPE) node->m_state.m_state, node->m_state.m_value);
+		} else if (type == 0) {
+			display->SetRenderState((D3DRENDERSTATETYPE) node->m_state.m_state, node->m_state.m_value);
+		} else {
+			unsigned int value;
+			switch (type) {
+			case 2:
+				value = display->FUN_004dff90();
+				break;
+			case 3:
+				value = display->FUN_004dffa0();
+				break;
+			case 4:
+				value = RoundToInt(display->m_unk0x24538[3] * g_unk0x52f89c) << 24 | 0xffffff;
+				break;
+			case 5:
+				value = RoundToInt(display->m_unk0x24538[3] * display->m_unk0xc7a2c * g_unk0x52f89c) << 24 | 0xffffff;
+				break;
+			case 6:
+				value = RoundToInt((1.0f - display->m_unk0xc7a2c) * display->m_unk0x24538[3] * g_unk0x52f89c) << 24 | 0xffffff;
+				break;
+			default:
+				node = node->m_next;
+				continue;
+			}
+			display->SetRenderState((D3DRENDERSTATETYPE) node->m_state.m_state, value);
+		}
+		node = node->m_next;
+	}
+
+	int stage = m_maxIndex;
+	if (stage >= 0) {
+		int* cache = (int*) display->m_stageTextures;
+		do {
+			if (m_unk0x00[stage] != -1) {
+				sTexEntry* entry = 0;
+				short i = 0;
+				if (p_tex->m_count > 0) {
+					do {
+						if (p_tex->m_entries[i].m_id == m_unk0x00[stage]) {
+							entry = &p_tex->m_entries[i];
+							break;
+						}
+						i++;
+					} while (i < p_tex->m_count);
+				}
+
+				unsigned int texcoord = (((int) entry->m_flags6 & 0xfffffff0U) << 12) | ((int) entry->m_flags6 & 0xf);
+				int texture = display->m_unk0x22cdc[entry->m_index];
+				if (cache[stage] != texture) {
+					cache[stage] = texture;
+					display->m_device->SetTexture(stage, display->m_textures[texture].m_d3dTextures[1]);
+				}
+				display->SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xd, DISPLAY_ADDRESS_MODES[entry->m_flags7 & 5]);
+				display->SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xe, DISPLAY_ADDRESS_MODES[entry->m_flags7 & 10]);
+				display->SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xb, texcoord);
+				display->FUN_004dfb60((sTextureRef*) entry, stage);
+			}
+			stage--;
+		} while (stage >= 0);
+	}
+	return m_unk0x2c;
+}
+
+// FUNCTION: LEGORACERS2 0x4e2490
+void sRenderPass::FUN_004e2490()
+{
+	for (sRenderStateNode* node = m_head; node != 0; node = node->m_next) {
+		if (node->m_state.m_type == 1 && node->m_state.m_state == 0x12) {
+			node->m_state.m_value = 1;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4e24c0
+sMaterial* cMaterialList::FUN_004e24c0(int p_id)
+{
+	signed char index = (signed char) m_index[p_id];
+	if (index == -1) {
+		return 0;
+	}
+	return &m_materials[index];
+}
+
+// Finds a material for the description; when the hardware cannot do it, textures are dropped from
+// the description (lowest tier first) and the builders are tried again.
+// FUNCTION: LEGORACERS2 0x4e24f0
+void cDisplay::FUN_004e24f0(sMaterialDesc* p_desc)
+{
+	unsigned int* pMask = &p_desc->m_tex.m_mask;
+	unsigned int origMask = *pMask;
+	cMaterialList* list = &m_materialList;
+	sTexSet* tex = &p_desc->m_tex;
+	int i;
+
+	for (i = 0; i < tex->m_count; i++) {
+		VTable0x120((sTextureRef*) &tex->m_entries[i], 0);
+	}
+
+	if (list->FUN_004e24c0(*pMask) != 0) {
+		return;
+	}
+
+	if (m_unk0x4d0 < 2) {
+		unsigned int mask = *pMask & 0xfffffdff;
+		short j;
+		for (j = 0; j < tex->m_count; j++) {
+			int id = tex->m_entries[j].m_id;
+			if ((mask & (1 << (id & 0x1f))) == 0) {
+				tex->FUN_004e2750(id);
+			}
+		}
+		mask = *pMask & mask;
+		*pMask = mask;
+		mask = mask & 0xfffffffd;
+		for (j = 0; j < tex->m_count; j++) {
+			int id = tex->m_entries[j].m_id;
+			if ((mask & (1 << (id & 0x1f))) == 0) {
+				tex->FUN_004e2750(id);
+			}
+		}
+		*pMask = *pMask & mask;
+	}
+
+	int result = list->FUN_004e2850(p_desc, m_nvidia);
+	while (1) {
+		if (result == 1) {
+			list->FUN_004e6360(origMask, *pMask);
+			return;
+		}
+		result = list->FUN_004e4fd0(p_desc, m_nvidia);
+		if (result == 1) {
+			list->FUN_004e6360(origMask, *pMask);
+			return;
+		}
+
+		unsigned int before = *pMask;
+		unsigned int kept = list->FUN_004e1c30(before);
+		short count = tex->m_count;
+		short k;
+		for (k = 0; k < count; k++) {
+			int id = tex->m_entries[k].m_id;
+			if ((kept & (1 << (id & 0x1f))) == 0) {
+				short m = 0;
+				if (count > 0) {
+					do {
+						if (tex->m_entries[m].m_id == id) {
+							int n = m;
+							if (n < count - 1) {
+								do {
+									tex->m_entries[n].FUN_004e2730(tex->m_entries[n + 1]);
+									m++;
+									n = m;
+								} while (n < tex->m_count - 1);
+							}
+							tex->m_count--;
+							break;
+						}
+						m++;
+					} while (m < count);
+				}
+				*pMask = *pMask & ~(1 << (id & 0x1f));
+			}
+			count = tex->m_count;
+		}
+
+		unsigned int mask = *pMask;
+		*pMask = mask & kept;
+		if (list->FUN_004e24c0(mask & kept) != 0) {
+			list->FUN_004e6360(origMask, *pMask);
+			return;
+		}
+		if (*pMask == before) {
+			return;
+		}
+		result = list->FUN_004e2850(p_desc, m_nvidia);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4e2730
+sTexEntry& sTexEntry::FUN_004e2730(const sTexEntry& p_other)
+{
+	m_id = p_other.m_id;
+	*(int*) &m_index = *(const int*) &p_other.m_index;
+	return *this;
+}
+
+// FUNCTION: LEGORACERS2 0x4e2750
+void sTexSet::FUN_004e2750(unsigned int p_id)
+{
+	short count = m_count;
+	short i = 0;
+	if (count > 0) {
+		do {
+			if ((unsigned int) m_entries[i].m_id == p_id) {
+				int n = i;
+				if (n < count - 1) {
+					do {
+						i++;
+						m_entries[n].m_id = m_entries[n + 1].m_id;
+						*(int*) &m_entries[n].m_index = *(int*) &m_entries[n + 1].m_index;
+						n = i;
+					} while (n < m_count - 1);
+				}
+				m_count--;
+				break;
+			}
+			i++;
+		} while (i < count);
+	}
+	m_mask = m_mask & ~(1 << (p_id & 0x1f));
+}
+
+// FUNCTION: LEGORACERS2 0x4e27c0
+sMaterial* cMaterialList::FUN_004e27c0(int p_id)
+{
+	m_index[p_id] = (unsigned char) m_numMaterials;
+	sMaterial* material = &m_materials[m_numMaterials];
+	material->m_numPasses = 0;
+	for (int i = 0; i < 4; i++) {
+		sRenderPass* pass = &material->m_passes[i];
+		pass->m_head = 0;
+		pass->m_maxIndex = 0;
+		pass->m_unk0x2c = 1;
+		for (int j = 0; j < 8; j++) {
+			pass->m_unk0x00[j] = -1;
+		}
+	}
+	int index = m_numMaterials;
+	m_savedNumMaterials = index;
+	m_savedNumNodes = m_numNodes;
+	m_numMaterials = index + 1;
+	return &m_materials[index];
+}
+
+// The material builder for the first group of material ids: sets up the passes, the render state
+// lists and the stage values of a material for the description's texture mask p_desc->m_tex.m_mask.
+// Returns 1 when a material was built (FUN_004e5f30 validates it on the device).
+// FUNCTION: LEGORACERS2 0x4e2850
+int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
+{
+	int id = p_desc->m_tex.m_mask;
+	sMaterial* material;
+	sRenderStateNode* node;
+	int value;
+
+	if (id < 0x12) {
+		if (id == 0x11) {
+			if (p_nvidia == 1) {
+				material = FUN_004e27c0(p_desc->m_tex.m_mask);
+				material->m_numPasses = 1;
+				FUN_004e5eb0(material, 0, (const sRenderState*) g_matA_0067c120, 0x3f);
+				material->m_passes[0].m_unk0x00[0] = 0;
+				if (material->m_passes[0].m_maxIndex < 0) {
+					material->m_passes[0].m_maxIndex = 0;
+				}
+				material->m_passes[0].m_unk0x00[1] = 4;
+				if (material->m_passes[0].m_maxIndex < 1) {
+					material->m_passes[0].m_maxIndex = 1;
+				}
+				return 1;
+			}
+		} else {
+			switch (id) {
+			case 0:
+				material = FUN_004e27c0(0);
+				material->m_numPasses = 1;
+				node = &m_nodes[m_numNodes++];
+				material->m_passes[0].FUN_004e5e70(node, 0, 1, 1);
+				return 1;
+			case 1:
+				material = FUN_004e27c0(p_desc->m_tex.m_mask);
+				material->m_numPasses = 1;
+				FUN_004e5eb0(material, 0, (const sRenderState*) g_matA_0067ca78, 9);
+				material->m_passes[0].m_unk0x00[0] = 0;
+				if (material->m_passes[0].m_maxIndex < 0) {
+					material->m_passes[0].m_maxIndex = 0;
+				}
+				return FUN_004e5f30(material, p_desc, 1);
+			case 2:
+				material = FUN_004e27c0(p_desc->m_tex.m_mask);
+				material->m_numPasses = 2;
+				FUN_004e5eb0(material, 0, (const sRenderState*) g_matA_0067cd10, 10);
+				FUN_004e5eb0(material, 1, (const sRenderState*) g_matA_0067ca50, 1);
+				material->m_passes[0].m_unk0x00[0] = 1;
+				if (material->m_passes[0].m_maxIndex < 0) {
+					material->m_passes[0].m_maxIndex = 0;
+				}
+				material->m_passes[1].m_unk0x2c = 0;
+				return FUN_004e5f30(material, p_desc, 1);
+			case 3:
+				if (p_nvidia == 1) {
+					material = FUN_004e27c0(p_desc->m_tex.m_mask);
+					material->m_numPasses = 2;
+					FUN_004e5eb0(material, 0, (const sRenderState*) g_matA_0067c610, 0x40);
+					FUN_004e5eb0(material, 1, (const sRenderState*) g_matA_0067ca68, 1);
+					material->m_passes[0].m_unk0x00[0] = 0;
+					if (material->m_passes[0].m_maxIndex < 0) {
+						material->m_passes[0].m_maxIndex = 0;
+					}
+					material->m_passes[0].m_unk0x00[1] = 1;
+					if (material->m_passes[0].m_maxIndex < 1) {
+						material->m_passes[0].m_maxIndex = 1;
+					}
+					material->m_passes[1].m_unk0x2c = 0;
+					return 1;
+				}
+				break;
+			}
+		}
+		return 0;
+	}
+
+	switch (id) {
+	case 0x200:
+		material = FUN_004e27c0(p_desc->m_tex.m_mask);
+		material->m_numPasses = 2;
+		FUN_004e5eb0(material, 0, (const sRenderState*) g_matA_0067c040, 9);
+		FUN_004e5eb0(material, 1, (const sRenderState*) g_matA_0067cd00, 1);
+		material->m_passes[0].m_unk0x00[0] = 9;
+		if (material->m_passes[0].m_maxIndex < 0) {
+			material->m_passes[0].m_maxIndex = 0;
+		}
+		material->m_passes[1].m_unk0x2c = 0;
+		value = g_display.VTable0x0e8() == 0 ? 2 : 3;
+		node = &m_nodes[m_numNodes++];
+		material->m_passes[0].FUN_004e5e70(node, 0, 0x18, value);
+		return FUN_004e5f30(material, p_desc, 1);
+	case 0x201:
+		if (p_nvidia != 1) {
+			return 0;
+		}
+		material = FUN_004e27c0(p_desc->m_tex.m_mask);
+		material->m_numPasses = 2;
+		FUN_004e5eb0(material, 0, (const sRenderState*) g_matA_0067d668, 0x3f);
+		FUN_004e5eb0(material, 1, (const sRenderState*) g_matA_0067c600, 1);
+		material->m_passes[0].m_unk0x00[0] = 0;
+		if (material->m_passes[0].m_maxIndex < 0) {
+			material->m_passes[0].m_maxIndex = 0;
+		}
+		material->m_passes[0].m_unk0x00[1] = 9;
+		if (material->m_passes[0].m_maxIndex < 1) {
+			material->m_passes[0].m_maxIndex = 1;
+		}
+		material->m_passes[1].m_unk0x2c = 0;
+		value = g_display.VTable0x0e8() == 0 ? 2 : 3;
+		node = &m_nodes[m_numNodes++];
+		material->m_passes[0].FUN_004e5e70(node, 1, 0x18, value);
+		return 1;
+	case 0x205:
+		if (p_nvidia != 1) {
+			return 0;
+		}
+		material = FUN_004e27c0(p_desc->m_tex.m_mask);
+		material->m_numPasses = 2;
+		FUN_004e5eb0(material, 0, (const sRenderState*) g_matA_0067cf38, 0x2f);
+		FUN_004e5eb0(material, 1, (const sRenderState*) g_matA_0067db58, 1);
+		material->m_passes[0].FUN_004e4ea0(0, 0);
+		material->m_passes[0].FUN_004e4ea0(9, 1);
+		material->m_passes[1].m_unk0x2c = 0;
+		value = g_display.VTable0x0e8() == 0 ? 2 : 3;
+		node = &m_nodes[m_numNodes++];
+		material->m_passes[0].FUN_004e5e70(node, 1, 0x18, value);
+		return 1;
+	case 0x241:
+		if (g_display.FUN_004aec70() == 1) {
+			material = FUN_004e27c0(p_desc->m_tex.m_mask);
+			material->m_numPasses = 2;
+			FUN_004e5eb0(material, 0, (const sRenderState*) g_matA_0067bd78, 0x12);
+			FUN_004e5eb0(material, 1, (const sRenderState*) g_matA_0067c560, 3);
+			material->m_passes[0].m_unk0x00[0] = 0;
+			if (material->m_passes[0].m_maxIndex < 0) {
+				material->m_passes[0].m_maxIndex = 0;
+			}
+			material->m_passes[0].m_unk0x00[1] = 9;
+			if (material->m_passes[0].m_maxIndex < 1) {
+				material->m_passes[0].m_maxIndex = 1;
+			}
+			material->m_passes[1].m_unk0x2c = 0;
+			value = g_display.VTable0x0e8() == 0 ? 2 : 3;
+			node = &m_nodes[m_numNodes++];
+			material->m_passes[0].FUN_004e5e70(node, 1, 0x18, value);
+			if (FUN_004e5f30(material, p_desc, 0) == 1) {
+				return 1;
+			}
+		}
+		material = FUN_004e27c0(p_desc->m_tex.m_mask);
+		material->m_numPasses = 3;
+		FUN_004e5eb0(material, 0, (const sRenderState*) g_matA_0067da98, 0xc);
+		FUN_004e5eb0(material, 1, (const sRenderState*) g_matA_0067c0d0, 5);
+		FUN_004e5eb0(material, 2, (const sRenderState*) g_matA_0067d228, 3);
+		material->m_passes[0].FUN_004e4ea0(0, 0);
+		material->m_passes[1].FUN_004e4ea0(9, 0);
+		material->m_passes[2].m_unk0x2c = 0;
+		value = g_display.VTable0x0e8() == 0 ? 2 : 3;
+		node = &m_nodes[m_numNodes++];
+		material->m_passes[1].FUN_004e5e70(node, 0, 0x18, value);
+		return FUN_004e5f30(material, p_desc, 1);
+	}
+	return 0;
+}
 
 // FUNCTION: LEGORACERS2 0x4e4e60
 sRenderState::sRenderState(int p_state, int p_value)
@@ -41,12 +712,121 @@ void sRenderPass::FUN_004e4ea0(int p_value, int p_index)
 	}
 }
 
-// 3509 bytes: a switch on p_desc->m_id that fills function-local static sRenderState arrays and
-// passes them to FUN_004e5eb0, then FUN_004e5f30.
-// STUB: LEGORACERS2 0x4e4fd0
-int cMaterialList::FUN_004e4fd0(sMaterialDesc* p_desc, int p_unk)
+// The material builder for the second group of material ids (see FUN_004e2850).
+// FUNCTION: LEGORACERS2 0x4e4fd0
+int cMaterialList::FUN_004e4fd0(sMaterialDesc* p_desc, int p_nvidia)
 {
+	int id = p_desc->m_tex.m_mask;
+	sMaterial* material;
+	sRenderStateNode* node;
+	int value;
+
+	if (id < 0x22) {
+		if (id == 0x21) {
+			material = FUN_004e27c0(p_desc->m_tex.m_mask);
+			material->m_numPasses = 2;
+			FUN_004e5eb0(material, 0, (const sRenderState*) g_matB_0067d5f8, 7);
+			FUN_004e5eb0(material, 1, (const sRenderState*) g_matB_0067c590, 7);
+			material->m_passes[0].m_unk0x00[0] = 0;
+			if (material->m_passes[0].m_maxIndex < 0) {
+				material->m_passes[0].m_maxIndex = 0;
+			}
+			material->m_passes[1].m_unk0x00[0] = 5;
+			if (material->m_passes[1].m_maxIndex < 0) {
+				material->m_passes[1].m_maxIndex = 0;
+			}
+			return FUN_004e5f30(material, p_desc, 0);
+		}
+		if (id == 3) {
+			goto case3;
+		}
+		if (id != 9 && id == 0x11) {
+			material = FUN_004e27c0(p_desc->m_tex.m_mask);
+			material->m_numPasses = 2;
+			FUN_004e5eb0(material, 0, (const sRenderState*) g_matB_0067cc70, 9);
+			FUN_004e5eb0(material, 1, (const sRenderState*) g_matB_0067da58, 4);
+			material->m_passes[0].m_unk0x00[0] = 0;
+			if (material->m_passes[0].m_maxIndex < 0) {
+				material->m_passes[0].m_maxIndex = 0;
+			}
+			material->m_passes[1].m_unk0x00[0] = 4;
+			if (material->m_passes[1].m_maxIndex < 0) {
+				material->m_passes[1].m_maxIndex = 0;
+			}
+			return FUN_004e5f30(material, p_desc, 1);
+		}
+		return 0;
+	}
+
+	if (id == 0x101) {
+		material = FUN_004e27c0(p_desc->m_tex.m_mask);
+		material->m_numPasses = 2;
+		FUN_004e5eb0(material, 0, (const sRenderState*) g_matB_0067cdb0, 8);
+		FUN_004e5eb0(material, 1, (const sRenderState*) g_matB_0067cee8, 5);
+		material->m_passes[0].m_unk0x00[0] = 0;
+		if (material->m_passes[0].m_maxIndex < 0) {
+			material->m_passes[0].m_maxIndex = 0;
+		}
+		material->m_passes[1].m_unk0x00[0] = 8;
+		if (material->m_passes[1].m_maxIndex < 0) {
+			material->m_passes[1].m_maxIndex = 0;
+		}
+		return FUN_004e5f30(material, p_desc, 0);
+	}
+	if (id == 0x201) {
+		material = FUN_004e27c0(p_desc->m_tex.m_mask);
+		material->m_numPasses = 3;
+		FUN_004e5eb0(material, 0, (const sRenderState*) g_matB_0067d358, 9);
+		FUN_004e5eb0(material, 1, (const sRenderState*) g_matB_0067ca10, 4);
+		FUN_004e5eb0(material, 2, (const sRenderState*) g_matB_0067cc58, 1);
+		material->m_passes[0].m_unk0x00[0] = 0;
+		if (material->m_passes[0].m_maxIndex < 0) {
+			material->m_passes[0].m_maxIndex = 0;
+		}
+		material->m_passes[1].m_unk0x00[0] = 9;
+		if (material->m_passes[1].m_maxIndex < 0) {
+			material->m_passes[1].m_maxIndex = 0;
+		}
+		material->m_passes[2].m_unk0x2c = 0;
+		value = g_display.VTable0x0e8() == 0 ? 2 : 3;
+		node = &m_nodes[m_numNodes++];
+		material->m_passes[0].FUN_004e5e70(node, 0, 0x18, value);
+		return FUN_004e5f30(material, p_desc, 1);
+	}
+	if (id == 0x205) {
+		if (g_display.FUN_004aec70() == 1) {
+			material = FUN_004e27c0(p_desc->m_tex.m_mask);
+			material->m_numPasses = 2;
+			FUN_004e5eb0(material, 0, (const sRenderState*) g_matB_0067d4b0, 0xf);
+			FUN_004e5eb0(material, 1, (const sRenderState*) g_matB_0067d2e8, 1);
+			material->m_passes[0].m_unk0x00[0] = 0;
+			if (material->m_passes[0].m_maxIndex < 0) {
+				material->m_passes[0].m_maxIndex = 0;
+			}
+			material->m_passes[0].m_unk0x00[1] = 9;
+			if (material->m_passes[0].m_maxIndex < 1) {
+				material->m_passes[0].m_maxIndex = 1;
+			}
+			material->m_passes[1].m_unk0x2c = 0;
+			value = g_display.VTable0x0e8() == 0 ? 2 : 3;
+			node = &m_nodes[m_numNodes++];
+			material->m_passes[1].FUN_004e5e70(node, 1, 0x18, value);
+			return FUN_004e5f30(material, p_desc, 0);
+		}
+		goto case3;
+	}
 	return 0;
+
+case3:
+	material = FUN_004e27c0(p_desc->m_tex.m_mask);
+	material->m_numPasses = 3;
+	FUN_004e5eb0(material, 0, (const sRenderState*) g_matB_0067d258, 9);
+	FUN_004e5eb0(material, 1, (const sRenderState*) g_matB_0067d2f8, 5);
+	FUN_004e5eb0(material, 2, (const sRenderState*) g_matB_0067dd00, 1);
+	material->m_passes[0].FUN_004e4ea0(0, 0);
+	material->m_passes[1].FUN_004e4ea0(1, 0);
+	material->m_passes[2].m_unk0x2c = 0;
+	return FUN_004e5f30(material, p_desc, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4e5e70
@@ -83,21 +863,127 @@ void cMaterialList::FUN_004e5eb0(sMaterial* p_material, int p_pass, const sRende
 // FUNCTION: LEGORACERS2 0x4e5f30
 int cMaterialList::FUN_004e5f30(sMaterial* p_material, sMaterialDesc* p_desc, int p_flag)
 {
-	if (!g_unk0x58b140.FUN_004e5f90(p_material, p_desc, p_flag)) {
+	if (!g_display.FUN_004e5f90(p_material, p_desc, p_flag)) {
 		m_numMaterials = m_savedNumMaterials;
 		m_numNodes = m_savedNumNodes;
-		m_index[p_desc->m_id] = 0xff;
+		m_index[p_desc->m_tex.m_mask] = 0xff;
 		return 0;
 	}
 
 	return 1;
 }
 
-// 972 bytes.
-// STUB: LEGORACERS2 0x4e5f90
-int cUnk0x58b140::FUN_004e5f90(sMaterial* p_material, sMaterialDesc* p_desc, int p_flag)
+// Validates a material on the device: sets the passes up for a test triangle list and asks
+// Direct3D whether it can render it (ValidateDevice), dropping the mip filter setting if it cannot.
+// Returns 0 when the device cannot do the material. With p_flag 1 nothing is tested.
+// FUNCTION: LEGORACERS2 0x4e5f90
+int cDisplay::FUN_004e5f90(sMaterial* p_material, sMaterialDesc* p_desc, int p_flag)
 {
-	return 0;
+	int result = 1;
+	if (p_flag != 1) {
+		cRenderSource* source = p_desc->m_source;
+		sTexSet* tex = &p_desc->m_tex;
+		IDirect3DVertexBuffer8* vertexBuffer;
+		IDirect3DIndexBuffer8* indexBuffer;
+		IDirect3DBaseTexture8* saved[8];
+		DWORD validatePasses;
+		D3DMATERIAL8 d3dMaterial;
+		int i;
+
+		ResetStates();
+
+		d3dMaterial.Diffuse.r = 1.0f;
+		d3dMaterial.Diffuse.g = 1.0f;
+		d3dMaterial.Diffuse.b = 1.0f;
+		d3dMaterial.Diffuse.a = 0.5f;
+		d3dMaterial.Ambient.r = 0.5f;
+		d3dMaterial.Ambient.g = 0.5f;
+		d3dMaterial.Ambient.b = 0.5f;
+		d3dMaterial.Ambient.a = 0.5f;
+		d3dMaterial.Specular.r = 0.2f;
+		d3dMaterial.Specular.g = 0.2f;
+		d3dMaterial.Specular.b = 0.2f;
+		d3dMaterial.Specular.a = 0.5f;
+		d3dMaterial.Emissive.r = 0.1f;
+		d3dMaterial.Emissive.g = 0.1f;
+		d3dMaterial.Emissive.b = 0.1f;
+		d3dMaterial.Emissive.a = 0.5f;
+		d3dMaterial.Power = 0.3f;
+		m_device->SetMaterial(&d3dMaterial);
+
+		m_device->CreateVertexBuffer(source->VTable0x2c() * 3, 8, source->m_unk0x30[2], D3DPOOL_DEFAULT, &vertexBuffer);
+		m_device->CreateIndexBuffer(6, 8, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &indexBuffer);
+
+		int shader = source->m_unk0x30[2];
+		int stride = source->VTable0x2c();
+		if (vertexBuffer == 0) {
+			m_unk0xc761c = 0;
+			if (m_unk0xc7620 != shader) {
+				m_unk0xc7620 = shader;
+				m_device->SetVertexShader(shader);
+			}
+		} else if ((IDirect3DVertexBuffer8*) m_unk0xc761c != vertexBuffer) {
+			m_unk0xc761c = (int) vertexBuffer;
+			m_device->SetStreamSource(0, vertexBuffer, stride);
+			if (m_unk0xc7620 != shader) {
+				m_unk0xc7620 = shader;
+				m_device->SetVertexShader(shader);
+			}
+		}
+		m_device->SetIndices(indexBuffer, 0);
+
+		for (i = 0; i < tex->m_count; i++) {
+			if (tex->m_entries[i].m_index != -1) {
+				cTexture* texture = &m_textures[m_unk0x22cdc[tex->m_entries[i].m_index]];
+				saved[i] = texture->m_d3dTextures[1];
+				if (saved[i] == 0) {
+					FUN_004d9160(texture);
+					texture->FUN_004da020();
+				}
+			}
+		}
+
+		int pass = 1;
+		int valid = m_materialList.FUN_004e1e20(tex, 0);
+		while (valid == 1) {
+			if (FUN_004e1950(m_device->ValidateDevice(&validatePasses)) != 0) {
+				for (i = 0; i < p_material->m_numPasses; i++) {
+					p_material->m_passes[i].FUN_004e2490();
+				}
+				if (FUN_004e1950(m_device->ValidateDevice(&validatePasses)) != 0) {
+					ResetStates();
+					result = 0;
+					break;
+				}
+			}
+			valid = m_materialList.FUN_004e1e20(tex, pass++);
+		}
+
+		for (i = tex->m_count - 1; i >= 0; i--) {
+			if (tex->m_entries[i].m_index != -1 && saved[i] == 0) {
+				cTexture* texture = &m_textures[m_unk0x22cdc[tex->m_entries[i].m_index]];
+				IDirect3DBaseTexture8* d3dTexture = texture->m_d3dTextures[1];
+				if (d3dTexture != 0) {
+					if ((texture->m_d3dFlags & 8) == 8) {
+						d3dTexture->Release();
+					} else {
+						d3dTexture->Release();
+					}
+					texture->m_d3dTextures[1] = 0;
+				}
+			}
+		}
+
+		indexBuffer->Release();
+		vertexBuffer->Release();
+		m_unk0xc761c = 0;
+		if (m_unk0xc7620 != 0x1c4) {
+			m_unk0xc7620 = 0x1c4;
+			m_device->SetVertexShader(0x1c4);
+		}
+		m_device->SetIndices(0, 0);
+	}
+	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x4e6360
@@ -107,7 +993,7 @@ void cMaterialList::FUN_004e6360(int p_id, int p_other)
 }
 
 // FUNCTION: LEGORACERS2 0x4e6380
-int cUnk0x535554::FUN_004e6380()
+int cDisplay::FUN_004e6380()
 {
 	return m_materialList.FUN_004e1c80(0x18);
 }

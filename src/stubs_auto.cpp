@@ -60,6 +60,7 @@
 #include "pickupmanager.h"
 #include "profile.h"
 #include "racemanager.h"
+#include "rendergroupcache.h"
 #include "renderstate.h"
 #include "sclist32.h"
 #include "scrollingmenu.h"
@@ -947,6 +948,13 @@ void cDisplay::FUN_004aebb0()
 {
 }
 
+// autostub: ?FUN_004aec70@cDisplay@@QAEHXZ
+// STUB: LEGORACERS2 0x4aec70
+int cDisplay::FUN_004aec70()
+{
+	return 0;
+}
+
 // autostub: ?FUN_004aed00@@YAHPAUIDirectInputDevice8A@@JPBD@Z
 // STUB: LEGORACERS2 0x4aed00
 int FUN_004aed00(IDirectInputDevice8A*, long, const char*)
@@ -1112,6 +1120,9 @@ void cUnk0x245e8::FUN_004dd240(int)
 {
 }
 
+// autostub: ?FUN_004e67c0@cObjectList@@QAEXM@Z
+// STUB: LEGORACERS2 0x4e67c0
+void cObjectList::FUN_004e67c0(float)
 // autostub: ?FUN_004e1c80@cMaterialList@@QAEHH@Z
 // STUB: LEGORACERS2 0x4e1c80
 int cMaterialList::FUN_004e1c80(int)
