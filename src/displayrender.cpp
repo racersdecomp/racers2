@@ -740,6 +740,38 @@ void cDisplay::VTable0x138(const void* p_vertices, int p_count)
 	SetRenderState((D3DRENDERSTATETYPE) 0x89, 1);
 }
 
+// FUNCTION: LEGORACERS2 0x4e03d0
+void cDisplay::VTable0x13c(const void* p_vertices, int p_count)
+{
+	int shader = m_unk0xc7620;
+	m_unk0xc761c = 0;
+	if (shader != 0x12) {
+		m_unk0xc7620 = 0x12;
+		m_device->SetVertexShader(0x12);
+	}
+	FUN_004e1e60(-1);
+	sMaterialView* material = (sMaterialView*) ((cUnk0x549dfcView*) this)->FUN_004c06d0(0);
+	material->FUN_004fb7f0(m_unk0x24528);
+	sFloat4 zero;
+	zero.m_v[0] = 0.0f;
+	zero.m_v[1] = 0.0f;
+	zero.m_v[2] = 0.0f;
+	zero.m_v[3] = 0.0f;
+	*(sFloat4*) m_unk0x24538 = zero;
+	sFloat4 one;
+	one.m_v[0] = 1.0f;
+	one.m_v[1] = 1.0f;
+	one.m_v[2] = 1.0f;
+	one.m_v[3] = 1.0f;
+	*(sFloat4*) m_unk0x24528 = one;
+	*(sFloat4*) m_unk0x24558 = zero;
+	m_device->SetMaterial((D3DMATERIAL8*) m_unk0x24528);
+	SetRenderState((D3DRENDERSTATETYPE) 0x1d, 0);
+	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
+	VTable0x0c8(0);
+	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, p_count / 3, p_vertices, 0x18);
+}
+
 // FUNCTION: LEGORACERS2 0x4e0d40
 void cDisplay::FUN_004e0d40(int p_buffer, int p_stride, int p_shader)
 {

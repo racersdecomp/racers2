@@ -323,7 +323,7 @@ public:
 	virtual void VTable0x130(int p_value);                              // 0x130: 0x4ac080
 	virtual UINT GetMaxTextureSize();                                   // 0x134: 0x4ac0a0
 	virtual void VTable0x138(const void*, int);                                         // 0x138: 0x4e02d0
-	virtual void VTable0x13c();                                         // 0x13c: 0x4e03d0
+	virtual void VTable0x13c(const void*, int);                                         // 0x13c: 0x4e03d0
 	virtual void VTable0x140();                                         // 0x140: 0x4e0db0
 	virtual void VTable0x144(int, int, float, float);                                         // 0x144: 0x4df6b0
 	virtual void VTable0x148(sRenderItem*);                                         // 0x148: 0x4df7d0
