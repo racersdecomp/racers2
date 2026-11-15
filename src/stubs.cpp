@@ -1339,37 +1339,6 @@ cSoundDriver0x4ef930::cSoundDriver0x4ef930(HWND p_hwnd)
 {
 }
 
-// STUB: LEGORACERS2 0x4f2110
-cUnk0x4f2110::cUnk0x4f2110(int p_a, LPDIRECTSOUND p_dsound, int p_b, int p_c)
-{
-}
-
-// STUB: LEGORACERS2 0x4f2250
-cUnk0x4f2110::~cUnk0x4f2110()
-{
-}
-
-// STUB: LEGORACERS2 0x4f2450
-void cUnk0x4f2110::FUN_004f2450(int p_a, int p_b)
-{
-}
-
-// STUB: LEGORACERS2 0x4f24e0
-void cUnk0x4f2110::FUN_004f24e0()
-{
-}
-
-// STUB: LEGORACERS2 0x4f2560
-void cUnk0x4f2110::FUN_004f2560(int p_a)
-{
-}
-
-// STUB: LEGORACERS2 0x4f2590
-int cUnk0x4f2110::FUN_004f2590()
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x4f50e0
 cUnk0x4f50e0::cUnk0x4f50e0()
 {

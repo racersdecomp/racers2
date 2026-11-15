@@ -69,3 +69,6 @@ if(NOT LR2_ONLY)
   set_source_files_properties(${XIPH_SOURCES} PROPERTIES COMPILE_OPTIONS
     "/I${XIPH_DIR}/vorbis/include;/I${XIPH_DIR}/vorbis/lib;/I${XIPH_DIR}/ogg/include")
 endif()
+# Game code (commentaryplayer.cpp) uses the public Xiph headers.
+target_include_directories(lr2 PRIVATE "${CMAKE_SOURCE_DIR}/third_party/xiph/vorbis/include"
+  "${CMAKE_SOURCE_DIR}/third_party/xiph/ogg/include")

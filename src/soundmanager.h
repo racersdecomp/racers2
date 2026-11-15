@@ -185,20 +185,9 @@ struct sSoundDesc {
 
 class cWavStream; // streamed music player (0xb0 bytes, 0x4f13e0 - 0x4f2110): wavstream.h
 
-// Speech commentary player (0x42f8 bytes, 0x4f2110 - ~0x4f2590), cSoundManager::m_unk0x24ba4.
-class cUnk0x4f2110 {
-public:
-	cUnk0x4f2110(int p_a, LPDIRECTSOUND p_dsound, int p_b, int p_c); // 0x4f2110
-	~cUnk0x4f2110();                                                 // 0x4f2250
-
-	void FUN_004f2450(int p_a, int p_b); // play a sample
-	void FUN_004f24e0();                 // stop
-	void FUN_004f2560(int p_a);
-	int FUN_004f2590();                  // busy
-
-	int m_unk0x00;          // 0x00
-	char m_unk0x04[0x42f4]; // 0x04
-};
+// Speech commentary player (Ogg Vorbis stream, 0x42f8 bytes, 0x4f2110 - 0x4f2ec0),
+// cSoundManager::m_unk0x24ba4: commentaryplayer.h.
+class cUnk0x4f2110;
 
 // Entry of the table that cSoundManager::FUN_004b0ed0 searches (a listener?). Only the object is
 // known.
