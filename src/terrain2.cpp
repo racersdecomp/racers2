@@ -830,8 +830,8 @@ sTerrainTile* cTerrain2::FUN_004cb680(int p_x, int p_y)
 	return &m_tiles[tx * m_tilesY + m_tilesY * p_y / m_height];
 }
 
-// STUB: LEGORACERS2 0x4cb6d0
 // A cUnk0x54 virtual (slot 3 of vtable 0x536744) taking the cUnk0x54 part (this - 0x58 is the terrain).
+// STUB: LEGORACERS2 0x4cb6d0
 void cTerrain2::FUN_004cb6d0(int p_a, const sVec3* p_pos, int p_b)
 {
 }

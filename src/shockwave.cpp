@@ -1,0 +1,664 @@
+#include "shockwave.h"
+
+#include "engineconsts.h"
+#include "flare.h"
+#include "maths.h"
+#include "random.h"
+#include "rendererview.h"
+#include "terrain.h"
+
+#include <math.h>
+
+// Unit 0x489a10 - 0x48b490: the shockwave weapon. The 2 pi initialiser is 0x489a10/0x489a20; every
+// global initialiser below has its own jmp thunk (0x489a30, 0x489a50, ...). 0x48a150 - 0x48a1d0 are
+// the atexit destructors of the statics in FUN_00489b60. 0x4038d0 / 0x403920 (the empty slots of
+// the effect vtables) are folded and not annotated.
+
+// The shared 0x100-entry sine table the ring uses (lazily filled by FUN_004a5e10), defined by
+// stubs_u24.cpp until its owner is decompiled.
+
+// GLOBAL: LEGORACERS2 0x575e30
+sName24 g_unk0x575e30 = sName24("noname");
+
+// GLOBAL: LEGORACERS2 0x548b98
+float g_unk0x548b98 = 0.5f;
+
+// GLOBAL: LEGORACERS2 0x533aa8
+const float g_unk0x533aa8 = 0.25f;
+// GLOBAL: LEGORACERS2 0x533aac
+const float g_unk0x533aac = 3.0f;
+// GLOBAL: LEGORACERS2 0x533ab0
+const float g_unk0x533ab0 = 4.0f;
+// GLOBAL: LEGORACERS2 0x533b98
+const float g_unk0x533b98 = 1.01f;
+// (0x533b9c is annotated in contactresponse.cpp)
+const float g_unk0x533b9c = 0.06666667f;
+
+// GLOBAL: LEGORACERS2 0x575ce8
+float g_unk0x575ce8 = g_unk0x52f2d0 / g_unk0x548b98;
+
+// GLOBAL: LEGORACERS2 0x575d0c
+float g_unk0x575d0c = g_unk0x52f2d0 / g_unk0x533aa8;
+
+// GLOBAL: LEGORACERS2 0x575cec
+float g_unk0x575cec = g_unk0x533ab0 * 0.0625f;
+
+// FUNCTION: LEGORACERS2 0x489ae0
+cShockwave::cShockwave(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
+{
+	m_unk0x180 = 2;
+}
+
+// FUNCTION: LEGORACERS2 0x489b40
+int cShockwave::VTable0x50()
+{
+	return sizeof(cShockwave);
+}
+
+// FUNCTION: LEGORACERS2 0x489b50
+float cShockwave::VTable0x54()
+{
+	float r = g_unk0x533ab0;
+	r += g_unk0x533aac;
+	return r;
+}
+
+// Plays the fire sound / sets up the voice with the usual parameters.
+inline void FUN_inline_SetupVoice(cSoundVoice* p_voice)
+{
+	p_voice->VTable0x18(1.0f, 1.0f);
+	p_voice->VTable0x1c(1.0f);
+	p_voice->VTable0x08(0x140);
+	p_voice->VTable0x38();
+}
+
+// FUNCTION: LEGORACERS2 0x489b60
+void cShockwave::FUN_004a2f10()
+{
+	if (!(m_flags & 0x800000)) {
+		m_ring.VTable0x00();
+		m_unk0x5b0 = g_renderer->FUN_004c0b70("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
+		m_sparks.m_tex = m_unk0x5b0;
+		cUnk0x4af2f0* sm = FUN_004af2f0(1);
+		static sName24 chargeName("SWCharge");
+		static sName24 fireName("SWFire");
+		static sName24 rumbleName("SWRumble");
+		static sFileName chargeFile("Game Data\\sounds\\weapons\\swcharge.vag");
+		static sFileName fireFile("Game Data\\sounds\\weapons\\swfire.vag");
+		static sFileName rumbleFile("Game Data\\sounds\\weapons\\swrumble.vag");
+		static sWeaponSoundDesc chargeDesc(m_name, chargeName, chargeFile);
+		static sWeaponSoundDesc fireDesc(m_name, fireName, fireFile);
+		static sWeaponSoundDesc rumbleDesc(m_name, rumbleName, rumbleFile);
+		sm->VTable0x34((sSoundDesc*) &chargeDesc, this, 0);
+		sm->VTable0x34((sSoundDesc*) &fireDesc, this, 0);
+		sm->VTable0x34((sSoundDesc*) &rumbleDesc, this, 0);
+		m_unk0x6b0 = sm->VTable0x44(this, &chargeName);
+		m_unk0x6b4 = sm->VTable0x44(this, &fireName);
+		m_unk0x6b8 = sm->VTable0x44(this, &rumbleName);
+		FUN_inline_SetupVoice(m_unk0x6b0);
+		FUN_inline_SetupVoice(m_unk0x6b4);
+		FUN_inline_SetupVoice(m_unk0x6b8);
+	}
+
+	cWeapon::FUN_004a2f10();
+	if ((m_flags & 8) != 8) {
+		m_flags |= 8;
+		if (!(m_flags & 8)) {
+			m_flags |= 0x2000000;
+		}
+	}
+
+	if ((m_flags & 4) != 4) {
+		m_flags |= 4;
+	}
+
+	m_unk0x6ac = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x48a1e0
+void cShockwave::FUN_004a2fe0()
+{
+	cWeapon::FUN_004a2fe0();
+	cUnk0x4af2f0* sm = FUN_004af2f0(1);
+	sm->VTable0x3c(m_unk0x6b8);
+	sm->VTable0x3c(m_unk0x6b4);
+	sm->VTable0x3c(m_unk0x6b0);
+	g_renderer->FUN_004c0ee0(m_unk0x5b0, 1);
+	m_ring.VTable0x10();
+	m_sparks.VTable0x10();
+}
+
+// Not annotated: this slot points at the stealth unit's identical forwarder 0x48e020.
+void cShockwave::VTable0x58(int p_a)
+{
+	cWeapon::VTable0x58(p_a);
+}
+
+// FUNCTION: LEGORACERS2 0x48a260
+void cShockwave::VTable0x5c()
+{
+	m_unk0x184 = 5;
+	if (m_flags & 8) {
+		m_flags &= ~8;
+		if (!(m_flags & 8)) {
+			m_flags |= 0x2000000;
+		}
+	}
+
+	m_unk0x188 = 1;
+	m_unk0x6a4 = 0;
+	m_unk0x6a8 = 0;
+	m_unk0x6ac = 0;
+	m_unk0x6b0->VTable0x34();
+}
+
+// FUNCTION: LEGORACERS2 0x48a2b0
+void cShockwave::VTable0x60()
+{
+	if ((m_flags & 8) != 8) {
+		m_flags |= 8;
+		if (!(m_flags & 8)) {
+			m_flags |= 0x2000000;
+		}
+	}
+
+	cWeapon::VTable0x60();
+	m_sparks.VTable0x10();
+}
+
+// FUNCTION: LEGORACERS2 0x48a2f0
+int cShockwave::VTable0x18(float p_time)
+{
+	int r = cWeapon::VTable0x18(p_time);
+	if (m_unk0x184 >= 5) {
+		char* body = *(char**) (*(char**) ((char*) m_unk0x190 + 0x1e8) + 0x48);
+		sVec3 pos = *(sVec3*) (body + 0x9c);
+		int i;
+
+		switch (m_unk0x188) {
+		case 1:
+			for (i = 0; i < 6; i++) {
+				m_unk0x670[i] = (float) i * g_unk0x52f3e4 + 80.0f;
+				m_unk0x688[i] = 0;
+			}
+
+			m_unk0x6a0 = 0.75f;
+			m_sparks.FUN_0048ae20(p_time, g_unk0x533aac);
+			m_sparks.FUN_0048b0d0(0.0f, g_unk0x533aac);
+			m_unk0x188 = 2;
+			break;
+		case 2:
+			m_unk0x6a4 = p_time + m_unk0x6a4;
+			for (i = 0; i < 6; i++) {
+				m_unk0x688[i] += (i & 1) ? 1 : -1;
+				if (g_unk0x533aac * 0.7f > m_unk0x6a4) {
+					float f = m_unk0x670[i] - m_unk0x6a0;
+					m_unk0x670[i] = f;
+					if (f < 5.0f) {
+						f += 60.0f;
+						m_unk0x670[i] = f;
+					}
+				} else if (m_unk0x670[i] > 5.0f) {
+					m_unk0x670[i] = m_unk0x670[i] - m_unk0x6a0;
+				}
+			}
+
+			m_unk0x6a0 = m_unk0x6a0 * g_unk0x533b98;
+			m_sparks.FUN_0048b0d0(m_unk0x6a4, g_unk0x533aac);
+			if (m_unk0x6a4 >= g_unk0x533aac) {
+				m_unk0x188 = 3;
+				m_unk0x6a4 = 0;
+				g_unk0x55449c->m_unk0x68->FUN_0046ff90(g_unk0x533ab0, 10.0f, 0);
+				sVec3 up;
+				up.m_x = 0;
+				up.m_y = 1.0f;
+				up.m_z = 0;
+				char* body2 = *(char**) (*(char**) ((char*) m_unk0x190 + 0x1e8) + 0x48);
+				// effectspawner.cpp types the 5th argument int (0x3c23d70a = 0.01f) and the last one int (a position).
+				((cUnk0x4731f0*) g_unk0x55449c->m_unk0x64)->FUN_00474010((sVec3*) &up, 2.5f, 15.0f, 3.0f, 0x3c23d70a, 0xffffff00, 0xffff4000, (int) (body2 + 0x9c));
+				((cUnk0x4731f0*) g_unk0x55449c->m_unk0x64)->FUN_00474120(0xffffff00, (sVec3*) &pos, 2.0f, 500.0f);
+				m_sparks.VTable0x10();
+				m_unk0x6b4->VTable0x34();
+				return 1;
+			}
+
+			break;
+		case 3:
+			for (i = 0; i < 6; i++) {
+				m_unk0x688[i] += (i & 1) ? 1 : -1;
+				if (m_unk0x670[i] > 5.0f) {
+					m_unk0x670[i] = m_unk0x670[i] - m_unk0x6a0;
+				}
+			}
+
+			m_unk0x6a0 = m_unk0x6a0 * g_unk0x533b98;
+			if (m_unk0x6ac < 8) {
+				if (m_unk0x6ac == 2) {
+					m_unk0x6b8->VTable0x34();
+				}
+
+				m_unk0x6a8 = p_time + m_unk0x6a8;
+				if (m_unk0x6a8 >= g_unk0x575cec) {
+					FUN_0048a730();
+					m_unk0x6a8 = m_unk0x6a8 - g_unk0x575cec;
+				}
+			}
+
+			m_unk0x6a4 = p_time + m_unk0x6a4;
+			if (m_unk0x6a4 >= g_unk0x533ab0) {
+				VTable0x60();
+				return 1;
+			}
+
+			break;
+		}
+
+		return 1;
+	}
+
+	return r;
+}
+
+// The curve the ring size follows over its radius.
+float __stdcall FUN_0048ada0(float p_a);
+
+// FUNCTION: LEGORACERS2 0x48a650
+void cShockwave::FUN_004aa790()
+{
+	if (m_unk0x184 == 5 && m_unk0x188 != 1) {
+		char* body = *(char**) (*(char**) ((char*) m_unk0x190 + 0x1e8) + 0x48);
+		sVec3* owner = (sVec3*) (body + 0x9c);
+		sVec3 raw = *owner;
+		sVec3 top = raw;
+		top.m_y = raw.m_y + g_unk0x52f2d0;
+
+		for (int i = 0; i < 6; i++) {
+			m_ring.FUN_0048ad00(m_unk0x670[i], (((m_unk0x670[i] * 0.0125f) * g_unk0x52f408) + g_unk0x52f408) * g_unk0x53156c, FUN_0048ada0(m_unk0x670[i]), m_unk0x688[i], &top);
+		}
+
+		m_sparks.FUN_0048b2e0(&raw);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x48a730
+void cShockwave::FUN_0048a730()
+{
+	int count = g_unk0x53e3c0->m_count;
+	if (count > 0) {
+		for (int i = 0; i < count; i++) {
+			cAIObject* kart = (cAIObject*) g_unk0x53e3c0->m_karts[i];
+			if ((cWeaponOwner*) kart != m_unk0x190) {
+				kart->VTable0x80(m_unk0x180, 0.0f, 0);
+			}
+		}
+	}
+
+	m_unk0x6ac++;
+}
+
+// FUNCTION: LEGORACERS2 0x48a7a0
+void cShockRing::VTable0x00()
+{
+	sShockMaterial mat;
+	int k;
+	for (k = 0; k < 12; k++) {
+		mat.m_unk0x00[k] = 0.0f;
+	}
+
+	mat.m_unk0x30 = 1.0f;
+	mat.m_unk0x34 = 1.0f;
+	mat.m_unk0x38 = 0.0f;
+	mat.m_unk0x3c = 0.0f;
+	mat.m_unk0x40 = 1.0f;
+	mat.m_unk0x44 = 1.0f;
+	mat.m_unk0x48 = 0;
+	mat.m_unk0x4c = 0;
+	mat.m_unk0x50 = 4;
+	mat.m_unk0x54 = 0;
+	mat.m_unk0x5c = 0;
+
+	m_count = 0;
+	m_material = g_renderer->FUN_004c0770(&mat, 0);
+	m_tex = g_renderer->FUN_004c0b70("Game Data\\Common\\Effects\\Common\\Textures\\shockwave\\shock0001.tga", 0, -1, 1, 1);
+	m_mesh = new sModelMesh();
+	m_mesh->m_unk0x02 = 99;
+	m_mesh->m_unk0x00 = 0x80;
+	m_mesh->m_unk0x04 = (short) m_material;
+	m_mesh->m_unk0x06 |= 0x20;
+	m_mesh->m_layers.m_mask = 0;
+	m_mesh->m_layers.m_count = 0;
+	m_mesh->m_layers.m_unk0x07 = 1;
+
+	sUnk0x08 layer;
+	layer.m_unk0x00 = 0;
+	layer.m_unk0x04.m_unk0x00 = (short) m_tex;
+	layer.m_unk0x04.m_unk0x02 = 0;
+	layer.m_unk0x04.m_unk0x03 = 3;
+	m_mesh->m_layers.FUN_inline_Add(layer);
+
+	cShockRenderer* r = (cShockRenderer*) g_unk0x549dfc;
+	m_mesh->m_unk0x0c = (cVertexBufferView*) r->VTable0x44(9, 0x63, 1, 1);
+	m_mesh->m_unk0x10 = ((cShockRenderer*) g_unk0x549dfc)->VTable0x100(0, 0x180);
+	FUN_0048ab80((cShockVB*) m_mesh->m_unk0x0c, 1.0f, 1.0f, 0, 0);
+	if (m_mesh->m_unk0x10->VTable0x04(0, 0, 1) == 1) {
+		short* p = m_mesh->m_unk0x10->m_unk0x10;
+		short base = 0;
+		for (int o = 0x20; o != 0; o--) {
+			for (int n = 2; n != 0; n--) {
+				p[0] = base;
+				p[1] = base + 1;
+				p[2] = base + 3;
+				p[3] = base + 1;
+				p[4] = base + 4;
+				p[5] = base + 3;
+				p += 6;
+				base++;
+			}
+
+			base++;
+		}
+
+		m_mesh->m_unk0x10->VTable0x08(1, 1);
+	}
+
+	((cShockRenderer*) g_unk0x549dfc)->VTable0x48(m_mesh);
+}
+
+// FUNCTION: LEGORACERS2 0x48aa00
+int cShockRing::VTable0x04()
+{
+	m_count = 0;
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x48aa10
+void cShockRing::VTable0x0c(int p_a)
+{
+	sShockRingEntry* entry = (sShockRingEntry*) p_a;
+	m_count = 0;
+	FUN_0048ab80((cShockVB*) m_mesh->m_unk0x0c, entry->m_unk0x14, entry->m_unk0x18, 1, entry->m_unk0x0c);
+	float s = entry->m_unk0x10;
+	float* mat = (float*) ((char*) g_renderer->FUN_004c06d0(m_material) + 0x30);
+	mat[0] = s;
+	mat[1] = s;
+	mat[2] = 0.0f;
+	mat[3] = s;
+
+	sQuat rot;
+	rot.m_x = 0.0f;
+	rot.m_y = 0.0f;
+	rot.m_z = 0.0f;
+	rot.m_w = 1.0f;
+	g_renderer->VTable0x2c(&rot, &entry->m_unk0x00);
+	sVec3 zero;
+	zero.m_x = 0.0f;
+	zero.m_y = 0.0f;
+	zero.m_z = 0.0f;
+	int result;
+	g_renderer->VTable0x3c(&zero, 0.0f, 0, &result);
+	g_renderer->VTable0x4c(m_mesh);
+}
+
+// FUNCTION: LEGORACERS2 0x48ab40
+void cShockRing::VTable0x10()
+{
+	sModelMesh* mesh = m_mesh;
+	if (mesh) {
+		mesh->~sModelMesh();
+		operator delete(mesh);
+	}
+
+	g_renderer->FUN_004c0ee0(m_tex, 1);
+	g_renderer->FUN_004c1050(m_material);
+}
+
+// Builds the ring's strip of 33 columns of 3 vertices, each column displaced by the noise table.
+// FUNCTION: LEGORACERS2 0x48ab80
+void cShockRing::FUN_0048ab80(cShockVB* p_vb, float p_a, float p_b, int p_c, unsigned int p_d)
+{
+	float half = p_b * g_unk0x52f408;
+	p_b = half;
+	float step = -((half + half) * g_unk0x52f408);
+	p_d &= 0xff;
+	p_vb->VTable0x1c(p_c);
+	if (p_vb->VTable0x04(0, 0, 1, 0) == 1) {
+		p_vb->VTable0x4c(0);
+		float uv[2];
+		uv[0] = 0.0f;
+		for (int i = 0x21; i != 0; i--) {
+			sVec3 pos;
+			if (!g_sineTableReady) {
+				FUN_004a5e10(g_sineTable, 0x100);
+				g_sineTableReady = 1;
+			}
+
+			pos.m_x = g_sineTable[p_d] * p_a;
+			int j = p_d + 0x40;
+			if (j > 0xff) {
+				j -= 0x100;
+			}
+
+			if (!g_sineTableReady) {
+				FUN_004a5e10(g_sineTable, 0x100);
+				g_sineTableReady = 1;
+			}
+
+			pos.m_z = g_sineTable[j] * p_a;
+			uv[1] = 0.0f;
+			float y = p_b;
+			for (int k = 3; k != 0; k--) {
+				pos.m_y = y;
+				p_vb->VTable0x78(&pos);
+				p_vb->VTable0x90(0, uv);
+				p_vb->VTable0x50();
+				y += step;
+				uv[1] += g_unk0x52f408;
+			}
+
+			uv[0] += g_unk0x52f49c;
+			p_d = (p_d + 8) & 0xff;
+		}
+
+		p_vb->VTable0x08(1);
+	}
+
+	p_vb->VTable0x1c(0);
+}
+
+// FUNCTION: LEGORACERS2 0x48ad00
+void cShockRing::FUN_0048ad00(float p_a, float p_b, float p_c, unsigned int p_d, const sVec3* p_pos)
+{
+	float size = p_c * g_unk0x52f408;
+	sShockRingEntry* entry = &m_entries[m_count];
+	if (size == g_unk0x52f2f0 || m_count >= 6) {
+		return;
+	}
+
+	entry->m_unk0x14 = p_a;
+	entry->m_unk0x10 = size;
+	entry->m_unk0x0c = p_d;
+	entry->m_unk0x00 = *p_pos;
+	entry->m_unk0x18 = p_b;
+	int z = g_renderer->FUN_004bdf00((sVec3*) p_pos);
+	((cRendererView*) g_unk0x549dfc)->m_drawer->VTable0x00(4, (int) entry, this, z);
+	m_count++;
+}
+
+// FUNCTION: LEGORACERS2 0x48ada0
+float __stdcall FUN_0048ada0(float p_a)
+{
+	if (p_a > 80.0f) {
+		return g_unk0x52f2f0;
+	}
+
+	if (p_a < 5.0f) {
+		return g_unk0x52f2f0;
+	}
+
+	if (p_a > 20.0f) {
+		return g_unk0x52f2d0 - (p_a - 20.0f) * 0.016666668f;
+	}
+
+	return g_unk0x52f2d0 - (20.0f - p_a) * g_unk0x533b9c;
+}
+
+// FUNCTION: LEGORACERS2 0x48ae20
+void cShockSparks::FUN_0048ae20(float p_a, float p_b)
+{
+	sUnk0x67a318Tex tex(m_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	VTable0x10();
+	m_unk0x400.m_x = 0.0f;
+	m_unk0x400.m_y = 0.0f;
+	m_unk0x400.m_z = 0.0f;
+	m_count = 0;
+	m_unk0x418 = 0.005f;
+	m_unk0x3f4.m_x = 0.0f;
+	m_unk0x3f4.m_y = 0.01f;
+	m_unk0x3f4.m_z = 0.0f;
+
+	for (int i = 0; i < 0xfa; i++) {
+		sShockNode* node = (sShockNode*) g_unk0x67a318.FUN_004bd4f0();
+		if (!node) {
+			return;
+		}
+
+		float a = FUN_004b99b0()->m_float1.FUN_0043bcb0() * (g_pi + g_pi);
+		float b = FUN_004b99b0()->m_float1.FUN_0043bcb0() * (g_pi + g_pi);
+		float speed = FUN_004b99b0()->m_float1.FUN_0043bcb0() * 5.0f + g_unk0x52f3e4;
+		float* f = (float*) node;
+		sVec3 v;
+		v.m_x = (float) (sin(a) * sin(b) * speed);
+		f[0x13] = v.m_x;
+		v.m_y = (float) -(cos(b) * speed);
+		f[0x14] = v.m_y;
+		v.m_z = (float) (cos(a) * sin(b) * speed);
+		f[0x15] = v.m_z;
+		node->FUN_0048b0c0(0xffff8000);
+		node->FUN_inline_SetSize(0.25f, 0.25f);
+		node->m_unk0x48 = 4;
+		node->m_unk0x20 = tex;
+
+		sVec3 unit = v;
+		unit.FUN_004a4c80();
+		unit.m_x = unit.m_x * g_unk0x52f440;
+		unit.m_y = unit.m_y * g_unk0x52f440;
+		unit.m_z = unit.m_z * g_unk0x52f440;
+		v.m_x = v.m_x - unit.m_x;
+		v.m_y = v.m_y - unit.m_y;
+		v.m_z = v.m_z - unit.m_z;
+		float k = g_unk0x52f2d0 / (p_b / p_a);
+		f[0] = k * v.m_x;
+		f[1] = k * v.m_y;
+		f[2] = k * v.m_z;
+		m_nodes[m_count] = node;
+		m_count++;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x48b0c0
+void sShockNode::FUN_0048b0c0(unsigned int p_color)
+{
+	m_unk0x1c = p_color;
+}
+
+// FUNCTION: LEGORACERS2 0x48b0d0
+int cShockSparks::FUN_0048b0d0(float p_t, float p_total)
+{
+	if (m_count < 1) {
+		return 1;
+	}
+
+	unsigned int colors[4];
+	colors[0] = 0xffff3000;
+	colors[1] = 0xffff4000;
+	colors[2] = 0xffff5000;
+	colors[3] = 0xffff6000;
+
+	float rise = p_total * g_unk0x52f49c;
+	float fall = p_total * 0.9f;
+	float f;
+	if (p_t < rise) {
+		f = p_t / rise;
+	} else if (p_t < fall) {
+		f = g_unk0x52f2d0;
+	} else {
+		f = (p_total - p_t) / (p_total - fall);
+	}
+
+	f = f * g_unk0x52f89c;
+	unsigned int scale = FUN_inline_ClampByte(FUN_inline_FloatToInt(f));
+	for (int c = 0; c < 4; c++) {
+		((sColorBGRA*) &colors[c])->FUN_inline_Scale(scale);
+	}
+
+	m_unk0x3f4.m_y = m_unk0x3f4.m_y + m_unk0x418;
+	m_unk0x418 = m_unk0x418 + 0.0025f;
+	sMatrix33 m;
+	m.FUN_004a4f60(m_unk0x3f4);
+	float a0 = m.m_m[0][0];
+	float a1 = m.m_m[1][0];
+	float a2 = m.m_m[2][0];
+	float c0 = m.m_m[0][2];
+	float c1 = m.m_m[1][2];
+	float c2 = m.m_m[2][2];
+
+	for (int i = 0; i < m_count; i++) {
+		sShockNode* node = m_nodes[i];
+		float* n = (float*) node;
+		n[0x13] = n[0x13] - n[0];
+		n[0x14] = n[0x14] - n[1];
+		n[0x15] = n[0x15] - n[2];
+		float z = n[0x15];
+		n[4] = z * a2 + a0 * n[0x13] + a1 * n[0x14];
+		n[5] = n[0x14];
+		n[6] = c2 * z + c0 * n[0x13] + c1 * n[0x14];
+		node->m_unk0x1c = colors[i & 3];
+	}
+
+	m_unk0x40c.m_x = 0.0f;
+	m_unk0x40c.m_y = 0.0f;
+	m_unk0x40c.m_z = 0.0f;
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x48b2e0
+void cShockSparks::FUN_0048b2e0(const sVec3* p_pos)
+{
+	m_unk0x400 = *p_pos;
+	int z = g_renderer->FUN_004bdf00(&m_unk0x400);
+	((cRendererView*) g_unk0x549dfc)->m_drawer->VTable0x00(4, 0, this, z);
+}
+
+// FUNCTION: LEGORACERS2 0x48b330
+void cShockSparks::VTable0x0c(int p_a)
+{
+	sVec3 d = m_unk0x400;
+	d -= m_unk0x40c;
+	if (m_count > 0) {
+		g_renderer->VTable0x124(5);
+		sShockNode* first = m_nodes[0];
+		g_renderer->VTable0x144(m_tex, first->m_unk0x48, first->m_unk0x38, first->m_unk0x34);
+		for (int i = 0; i < m_count; i++) {
+			sShockNode* node = m_nodes[i];
+			node->m_unk0x10.m_x = d.m_x + node->m_unk0x10.m_x;
+			node->m_unk0x10.m_y = d.m_y + node->m_unk0x10.m_y;
+			node->m_unk0x10.m_z = d.m_z + node->m_unk0x10.m_z;
+			g_renderer->VTable0x148(node);
+		}
+
+		g_renderer->VTable0x124(6);
+	}
+
+	m_unk0x40c = d;
+}
+
+// FUNCTION: LEGORACERS2 0x48b440
+void cShockSparks::VTable0x10()
+{
+	for (int i = 0; i < m_count; i++) {
+		g_unk0x67a318.FUN_004bd590(m_nodes[i]);
+		m_nodes[i] = 0;
+	}
+
+	m_count = 0;
+}

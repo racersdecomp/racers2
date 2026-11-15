@@ -6,6 +6,7 @@
 #include "particlepool.h"
 #include "unk679e34.h"
 #include "overlay.h"
+#include "generalmobile.h"
 
 extern float g_unk0x579114;
 
@@ -35,6 +36,7 @@ struct sFxVec3 {
 // Common base of the clients in this unit. 0x4718c0 is slot 4 of every vtable here.
 class cFxClient {
 public:
+	cFxClient() : m_unk0x04(0) {} // 0x473aa0 where it is not inlined
 	virtual void VTable0x00() = 0;        // init
 	virtual int VTable0x04() = 0;         // update
 	virtual void VTable0x08() = 0;        // queue for drawing
@@ -81,7 +83,7 @@ public:
 	void VTable0x14();                    // 0x471480
 
 	// STUB, 675 bytes: starts the burst (called from 0x474xxx with a position, a size, a count...).
-	void FUN_004718d0(sVec3* p_pos, float p_a, int p_b, int p_c, int p_d, int p_e, float p_f);
+	void FUN_004718d0(sVec3* p_pos, float p_a, float p_b, int p_tex, int p_d, int p_e, float p_f);
 
 	sUnk0x67a318Node* m_nodes[1000]; // 0x008
 	int m_count;                     // 0xfa8
@@ -117,6 +119,15 @@ struct sFxTrailEntry {
 // SIZE 0xac8 (the entries end at 0xa8c but 0x471f40 writes a position at 0xa88)
 class cFxTrail : public cFxClient {
 public:
+	cFxTrail() // 0x473b80 where it is not inlined
+	{
+		char* base = (char*) this;
+		for (int i = 0; i < 24; i++) {
+			*(int*) (base + 8 + i * 0x70) = 2;
+			*(short*) (base + 0x10 + i * 0x70) = 0;
+		}
+	}
+
 	void VTable0x00();                    // 0x471b80
 	int VTable0x04();                     // 0x471bc0
 	void VTable0x08();                    // 0x471c30
@@ -147,6 +158,8 @@ public:
 
 // A game object (a cObject subclass) that cFxHosted effects hang off. The member at 0x58 has a
 // vtable whose slot 5 returns the position.
+class cSoundVoice;
+
 class cFxHostPart {
 public:
 	virtual void VTable0x00() {}
@@ -157,15 +170,18 @@ public:
 	virtual sVec3* VTable0x14() { return 0; }
 };
 
-class cFxHost : public cObject {
+// The explosion boulder / rock hosted effects hang off (vtables 0x532e48 and 0x532df8, size 0x188):
+// a cGeneralMobile with two more fields. Its constructor 0x473ab0 is inline.
+class cFxHost : public cGeneralMobile {
 public:
-	void VTable0x30();     // 0x472d60: fade, then queue for drawing
-	void VTable0x34(int p_a); // 0x472e20: release the model instance
+	cFxHost(cTypeId p_type, sGeneralMobileDesc* p_desc) : cGeneralMobile(p_type, p_desc) {}
 
-	cFxHostPart m_part;    // 0x58
-	int m_unk0x5c;         // 0x5c
-	int m_unk0x60;         // 0x60
-	char m_unk0x64[0x11c];
+	void FUN_004aa790();       // 0x472d60 (slot 0x30): fade, then queue for drawing
+	void VTable0x34(int p_a);  // 0x472e20: release the model instance
+	void Body0x3c(int p_a, int p_b); // 0x473ae0 (body slot 0x3c): a contact with something that refuses
+
+	sVec3* FUN_inline_GetPos() { return ((cFxHostPart*) ((char*) this + 0x58))->VTable0x14(); } // the cMobileBody at 0x58
+
 	int m_unk0x180;        // 0x180
 	int m_unk0x184;        // 0x184
 };
@@ -182,7 +198,7 @@ public:
 
 	// STUBs: 0x4725d0 (812 bytes) binds the effect to a host object, 0x472900 (622 bytes) allocates
 	// and fills one more node.
-	void FUN_004725d0(cFxHost* p_host, int p_a, float p_b, int p_c, float p_d, float p_e, float p_f);
+	void FUN_004725d0(sVec3* p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e);
 	sUnk0x67a318Node* FUN_00472900();
 
 	void FUN_00472b70(sUnk0x67a318Node* p_node);
@@ -195,6 +211,7 @@ public:
 	int m_unk0x1e4;                 // 0x1e4
 	char m_unk0x1e8[0xc];           // 0x1e8
 	cFxHost* m_host;                // 0x1f4
+	cSoundVoice* m_sound;           // 0x1f8
 };
 
 // A screen sprite (class 0x532d80, size 0x28) whose opacity falls off with the distance to the
