@@ -185,10 +185,58 @@ int sCineState::FUN_0045bda0(int p_slot, sCineEntry* p_entry)
 	return 1;
 }
 
-// STUB: LEGORACERS2 0x45bdd0
-int sCineState::FUN_0045bdd0(sCineEntry* p_entry)
+// Pick the camera that can see the followed object (and, when it moves, the point 1.5 s ahead of
+// it) and is nearest to it. Stores the quantised distances of the winner (to the object / to the
+// look-ahead point) in m_unk0xc18 / m_unk0xc1c.
+// FUNCTION: LEGORACERS2 0x45bdd0
+cCinematicCamera* sCineState::FUN_0045bdd0(sCineEntry* p_entry)
 {
-	return 0;
+	float bestDist = g_unk0x5322e8;
+	float bestAhead = g_unk0x5322e8;
+	cCinematicCamera* best = 0;
+	cCineTarget* target = p_entry->m_unk0x34;
+
+	for (int i = 0; i < m_cameraCount; i++) {
+		cCinematicCamera* camera = m_cameras[i];
+		sVec3* targetPos = target->VTable0x14();
+		sVec3 pos;
+		pos.m_x = targetPos->m_x;
+		pos.m_y = targetPos->m_y;
+		pos.m_z = targetPos->m_z;
+		if (camera->VTable0x50(&pos)) {
+			sVec3 ahead;
+			ahead.m_x = pos.m_x;
+			ahead.m_y = pos.m_y;
+			ahead.m_z = pos.m_z;
+			if (target->VTable0x00(0)) {
+				ahead.m_x = ((float*) target)[0x30] * 1.5f + ahead.m_x;
+				ahead.m_y = ((float*) target)[0x31] * 1.5f + ahead.m_y;
+				ahead.m_z = ((float*) target)[0x32] * 1.5f + ahead.m_z;
+				if (!camera->VTable0x50(&ahead)) {
+					continue;
+				}
+			}
+
+			sVec3 c = camera->m_unk0x58;
+			float dx = c.m_x - pos.m_x;
+			float dy = c.m_y - pos.m_y;
+			float dz = c.m_z - pos.m_z;
+			float dist = dx * dx + dy * dy + dz * dz;
+			if (dist < bestDist) {
+				c = camera->m_unk0x58;
+				dx = c.m_x - ahead.m_x;
+				dy = c.m_y - ahead.m_y;
+				dz = c.m_z - ahead.m_z;
+				bestAhead = dx * dx + dy * dy + dz * dz;
+				bestDist = dist;
+				best = camera;
+			}
+		}
+	}
+
+	m_unk0xc18 = FUN_0045c1d0(bestDist);
+	m_unk0xc1c = FUN_0045c1d0(bestAhead);
+	return best;
 }
 
 // FUNCTION: LEGORACERS2 0x45bfb0
@@ -226,7 +274,7 @@ void sCineState::FUN_0045c010(int p_slot)
 
 		cCinematicCamera* camera = entry->m_unk0x50;
 		if (!camera) {
-			camera = (cCinematicCamera*) FUN_0045bdd0(entry);
+			camera = FUN_0045bdd0(entry);
 		}
 		if (camera) {
 			entry->m_unk0x50 = camera;

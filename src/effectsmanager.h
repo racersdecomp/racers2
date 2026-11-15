@@ -149,7 +149,11 @@ public:
 
 	sVec3 m_pos;          // 0x00 (smokeparticles.cpp: the particles move by m_pos - m_oldPos)
 	sVec3 m_oldPos;       // 0x0c
-	char m_unk0x18[0x24]; // 0x18
+	sVec3 m_gust;         // 0x18 velocity of the wind, new random value each interval
+	sVec3 m_offset;       // 0x24 the random vector FUN_0047b400 returns
+	float m_strength;     // 0x30 5.0
+	float m_interval;     // 0x34 0.5
+	float m_timer;        // 0x38 time to the next gust
 };
 
 // Unit 0x47a9c0: the star effect (cStarFx, starfx.h). Constructed inline by the effects manager.
