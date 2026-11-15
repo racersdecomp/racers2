@@ -725,7 +725,7 @@ void cWaterFall::FUN_004cf900()
 					vx = vx * scale;
 					vy = vy * scale;
 					float vz = (a->m_dir.m_z * 0.15f + ((random - 1.0f) * 0.05f - 0.025f)) * scale;
-					node->m_unk0x20 = sUnk0x67a318Tex(m_texDrop, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
+					node->m_unk0x20 = sUnk0x67a318Tex(m_texDrop, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 					node->m_unk0x10.m_x = px;
 					node->m_unk0x10.m_y = py;
 					node->m_unk0x10.m_z = pz;

@@ -220,7 +220,7 @@ void cTerrain2::FUN_004c4970(cUnk0x4faef0* p_hull, int p_nx, int p_nz, float p_u
 				inv = 1.0f / (float) sqrt(nx * nx + ny * ny + nz * nz);
 				tri->m_normal.m_y = inv * ny;
 				tri->m_normal.m_z = inv * nz;
-				tri->m_d = inv * nx * x0 + inv * ny * y0 + inv * nz * z0;
+				tri->m_d = inv * nz * z0 + inv * ny * y0 + inv * nx * x0;
 				tri->m_normal.m_x = inv * nx;
 				tri++;
 
@@ -233,7 +233,7 @@ void cTerrain2::FUN_004c4970(cUnk0x4faef0* p_hull, int p_nx, int p_nz, float p_u
 				inv = 1.0f / (float) sqrt(nx * nx + ny * ny + nz * nz);
 				tri->m_normal.m_y = inv * ny;
 				tri->m_normal.m_z = inv * nz;
-				tri->m_d = inv * nx * x0 + inv * ny * y0 + inv * nz * z0;
+				tri->m_d = inv * nz * z0 + inv * ny * y0 + inv * nx * x0;
 				tri->m_normal.m_x = inv * nx;
 				tri++;
 			} else {
