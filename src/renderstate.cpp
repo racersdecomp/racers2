@@ -173,8 +173,79 @@ unsigned int cMaterialList::FUN_004e1c30(unsigned int p_mask)
 int cMaterialList::FUN_004e1c80(int p_type)
 {
 	unsigned int bit = 0;
-	if (p_type >= 1 && p_type <= 0x18) {
-		bit = 1 << (p_type - 1);
+	switch (p_type) {
+	case 1:
+		bit = 0x1;
+		break;
+	case 2:
+		bit = 0x2;
+		break;
+	case 3:
+		bit = 0x4;
+		break;
+	case 4:
+		bit = 0x8;
+		break;
+	case 5:
+		bit = 0x10;
+		break;
+	case 6:
+		bit = 0x20;
+		break;
+	case 7:
+		bit = 0x40;
+		break;
+	case 8:
+		bit = 0x80;
+		break;
+	case 9:
+		bit = 0x100;
+		break;
+	case 10:
+		bit = 0x200;
+		break;
+	case 11:
+		bit = 0x400;
+		break;
+	case 12:
+		bit = 0x800;
+		break;
+	case 13:
+		bit = 0x1000;
+		break;
+	case 14:
+		bit = 0x2000;
+		break;
+	case 15:
+		bit = 0x4000;
+		break;
+	case 16:
+		bit = 0x8000;
+		break;
+	case 17:
+		bit = 0x10000;
+		break;
+	case 18:
+		bit = 0x20000;
+		break;
+	case 19:
+		bit = 0x40000;
+		break;
+	case 20:
+		bit = 0x80000;
+		break;
+	case 21:
+		bit = 0x100000;
+		break;
+	case 22:
+		bit = 0x200000;
+		break;
+	case 23:
+		bit = 0x400000;
+		break;
+	case 24:
+		bit = 0x800000;
+		break;
 	}
 	return (g_display.m_curAdapter->m_caps.TextureOpCaps & bit) != 0;
 }
@@ -222,10 +293,10 @@ void cDisplay::FUN_004e1e60(int p_value)
 // FUNCTION: LEGORACERS2 0x4e1f20
 int cDisplay::FUN_004e1f20(int p_value)
 {
-	if (p_value == 2) {
+	switch (p_value) {
+	case 2:
 		return 1;
-	}
-	if (p_value == 3) {
+	case 3:
 		return FUN_004e6380() != 1;
 	}
 	return 0;
@@ -234,24 +305,29 @@ int cDisplay::FUN_004e1f20(int p_value)
 // FUNCTION: LEGORACERS2 0x4e1f50
 int cDisplay::FUN_004e1f50(int p_value)
 {
-	if (p_value != 1) {
-		if (p_value == 3) {
-			return FUN_004e6380() != 1;
-		}
-		if (p_value != 9) {
-			return 1;
-		}
+	switch (p_value) {
+	case 1:
+		return 0;
+	case 3:
+		return FUN_004e6380() != 1;
+	case 9:
+		return 0;
 	}
-	return 0;
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4e1f80
 int cDisplay::FUN_004e1f80(int p_value)
 {
-	if (p_value == 1 || p_value != 3) {
+	switch (p_value) {
+	case 1:
+		return 0;
+	case 3:
+		return 1;
+	case 9:
 		return 0;
 	}
-	return 1;
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4e1fa0
@@ -503,17 +579,15 @@ sMaterial* cMaterialList::FUN_004e27c0(int p_id)
 	for (int i = 0; i < 4; i++) {
 		sRenderPass* pass = &material->m_passes[i];
 		pass->m_head = 0;
-		pass->m_maxIndex = 0;
 		pass->m_unk0x2c = 1;
+		pass->m_maxIndex = 0;
 		for (int j = 0; j < 8; j++) {
 			pass->m_unk0x00[j] = -1;
 		}
 	}
-	int index = m_numMaterials;
-	m_savedNumMaterials = index;
+	m_savedNumMaterials = m_numMaterials;
 	m_savedNumNodes = m_numNodes;
-	m_numMaterials = index + 1;
-	return &m_materials[index];
+	return &m_materials[m_numMaterials++];
 }
 
 // The material builder for the first group of material ids: sets up the passes, the render state
