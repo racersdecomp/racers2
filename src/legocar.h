@@ -9,7 +9,7 @@
 // objects and a sub-object; the static wheel model names; and the car shell manager.
 
 // Description of a cLegoCar: sCarDesc plus a parameter block pointer and an int.
-struct sLegoCarParams;
+class sLegoCarParams;
 struct sLegoCarDesc : public sCarDesc {
 	sLegoCarParams* m_unk0x104; // 0x104
 	int m_unk0x108;   // 0x108
@@ -23,9 +23,37 @@ public:
 	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
 };
 
-// Parameter block of a car type, pointed to by the description (0x104).
-struct sLegoCarParams {
-	char m_unk0x00[0x58];  // 0x00
+// Parameter block of a car type, pointed to by the description (0x104): a polymorphic object
+// (vtable at 0). Only slots 0x54 and 0x58 (position and rotation of the car) are used here.
+class sLegoCarParams {
+public:
+	virtual void VTable0x00();
+	virtual void VTable0x04();
+	virtual void VTable0x08();
+	virtual void VTable0x0c();
+	virtual void VTable0x10();
+	virtual void VTable0x14();
+	virtual void VTable0x18();
+	virtual void VTable0x1c();
+	virtual void VTable0x20();
+	virtual void VTable0x24();
+	virtual void VTable0x28();
+	virtual void VTable0x2c();
+	virtual void VTable0x30();
+	virtual void VTable0x34();
+	virtual void VTable0x38();
+	virtual void VTable0x3c();
+	virtual void VTable0x40();
+	virtual void VTable0x44();
+	virtual void VTable0x48();
+	virtual void VTable0x4c();
+	virtual void VTable0x50();
+	virtual sVec3* VTable0x54();
+	virtual sQuat* VTable0x58();
+
+	void FUN_00449750(int p_a, int p_b, float p_c, float p_d);
+
+	char m_unk0x04[0x58 - 0x04];
 	int m_unk0x58;         // 0x58 car index
 	char m_unk0x5c[0x110 - 0x5c];
 	float m_unk0x110;      // 0x110
@@ -93,6 +121,9 @@ public:
 	void FUN_00443830(sVec3* p_out);
 	void FUN_004438b0(sVec3* p_out);
 	void FUN_00443930(sVec3* p_out, sQuat* p_rot);
+	int VTable0x44(int p_a, int p_b); // slot 17: 0x443c00
+	void FUN_00444370();
+	void FUN_00444440();
 	void FUN_00444280();
 	void FUN_00444310();
 	void FUN_00445160();
@@ -120,7 +151,13 @@ public:
 	unsigned int m_unk0x214;  // 0x214
 	int m_unk0x218;           // 0x218
 	float m_unk0x21c;         // 0x21c
-	char m_unk0x220[0x25c - 0x220];
+	char m_unk0x220[0x228 - 0x220];
+	int m_unk0x228;           // 0x228
+	char m_unk0x22c[0x240 - 0x22c];
+	float m_unk0x240;         // 0x240
+	float m_unk0x244;         // 0x244
+	int m_unk0x248;           // 0x248
+	void* m_unk0x24c[4];      // 0x24c
 	float m_unk0x25c;         // 0x25c
 	float m_unk0x260;         // 0x260
 	int m_unk0x264;           // 0x264

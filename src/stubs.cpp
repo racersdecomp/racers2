@@ -1406,3 +1406,6 @@ int cUnk0x43eb40::FUN_0043f520(float p_a) { return 0; }
 
 // GLOBAL: LEGORACERS2 0x577030
 sName24 g_unk0x577030;
+
+// STUB: LEGORACERS2 0x449750
+void sLegoCarParams::FUN_00449750(int p_a, int p_b, float p_c, float p_d) {}

@@ -155,6 +155,132 @@ void cLegoCar::FUN_00443930(sVec3* p_out, sQuat* p_rot)
 	*p_out += mid;
 }
 
+// FUNCTION: LEGORACERS2 0x443c00
+int cLegoCar::VTable0x44(int p_a, int p_b)
+{
+	float limit = g_unk0x531590;
+	if (m_unk0x214 & 4) {
+		limit = g_unk0x531594;
+	}
+	limit = limit * m_unk0x244;
+	if (limit <= m_unk0x240) {
+		if (limit < m_unk0x240) {
+			m_unk0x240 = m_unk0x240 - g_unk0x5790d4 * 3.0f;
+			if (m_unk0x240 < limit) {
+				m_unk0x240 = limit;
+			}
+		}
+	}
+	else {
+		m_unk0x240 = g_unk0x5790d4 * 10.0f + m_unk0x240;
+		if (limit < m_unk0x240) {
+			m_unk0x240 = limit;
+		}
+	}
+	m_unk0x1bc->FUN_00449750(p_a, p_b, m_unk0x240, m_unk0x244);
+	return 1;
+}
+
+// Show / hide of an object (bit 3 of its flags; 0x2000000 is set whenever it is cleared).
+inline void FUN_inline_Changed(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if (!(flags & 8)) {
+		flags |= 0x2000000;
+	}
+}
+
+inline void FUN_inline_Show(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if ((flags & 8) != 8) {
+		flags |= 8;
+		FUN_inline_Changed(p_object);
+	}
+}
+
+inline void FUN_inline_Hide(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if (flags & 8) {
+		flags &= ~8;
+		FUN_inline_Changed(p_object);
+	}
+}
+
+inline void FUN_inline_SetBit2(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if ((flags & 2) != 2) {
+		flags |= 2;
+	}
+}
+
+inline void FUN_inline_SetBit4(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if ((flags & 4) != 4) {
+		flags |= 4;
+	}
+}
+
+inline void FUN_inline_ClearBit2(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if (flags & 2) {
+		flags &= ~2;
+	}
+}
+
+inline void FUN_inline_ClearBit4(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if (flags & 4) {
+		flags &= ~4;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x444370
+void cLegoCar::FUN_00444370()
+{
+	FUN_inline_Show(this);
+	FUN_inline_SetBit2(this);
+	FUN_inline_SetBit4(this);
+	FUN_004b9830((cUnk0x4d7eb0*) *(int*) ((char*) this + 0x60));
+	cLegoWheel** wheel = m_wheels;
+	for (int i = 0; i < 4; i++, wheel++) {
+		cLegoWheel* w = *wheel;
+		FUN_inline_Show(w);
+		FUN_inline_SetBit2(w);
+		FUN_inline_SetBit4(w);
+		FUN_004b9830((cUnk0x4d7eb0*) *(int*) ((char*) w + 0x60));
+	}
+	FUN_00445160();
+}
+
+// FUNCTION: LEGORACERS2 0x444440
+void cLegoCar::FUN_00444440()
+{
+	FUN_inline_Hide(this);
+	FUN_inline_ClearBit2(this);
+	FUN_inline_ClearBit4(this);
+	FUN_004b9850(*(int*) ((char*) this + 0x60));
+	cLegoWheel** wheel = m_wheels;
+	for (int i = 0; i < 4; i++, wheel++) {
+		cLegoWheel* w = *wheel;
+		if (*m_unk0x1d0 <= 8) {
+			FUN_inline_Hide(w);
+		}
+		FUN_inline_ClearBit2(w);
+		FUN_inline_ClearBit4(w);
+		FUN_004b9850(*(int*) ((char*) w + 0x60));
+	}
+	cMobileBody* body = FUN_inline_BodyOf(this);
+	body->SetRot(m_unk0x1bc->VTable0x58());
+	body->SetPos(m_unk0x1bc->VTable0x54());
+	VTable0x54(g_unk0x5790d0 * 4.0f);
+}
+
 // FUNCTION: LEGORACERS2 0x444280
 void cLegoCar::FUN_00444280()
 {
