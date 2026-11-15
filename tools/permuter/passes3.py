@@ -63,6 +63,8 @@ def summ(ctx, st):
     eff = P2.effects(ctx, st.lo, st.hi)
     if eff.calls:
         return None
+    if any(ctx.toks[q].text in ("++", "--") for q in range(st.lo, st.hi)):
+        return None                       # increments/decrements never move (coordinator rule)
     m = Sm()
     for s, _ in st.walk():
         if s.kind == "decl":
@@ -162,7 +164,7 @@ def _regroup(ctx, blk_body, a, b, order):
 
 # ------------------------------------------------------------------------------------------ stmt_move
 
-def p_stmt_move(ctx):
+def p_stmt_move(ctx, far=False):
     sites = []
     for blk, _ in ctx.stmts(("block",)):
         body = blk.body
@@ -193,10 +195,13 @@ def p_stmt_move(ctx):
                         break
                     if conflict2(sum_of(i), sum_of(j)):
                         break
-                    # a declaration may not move above the statement that uses/declares... (conflict2 covers names)
+                    if not far and (k != 1 or not _simple(body[j])):
+                        break
+                    if far and k == 1 and _simple(body[j]):
+                        continue            # adjacent simple swaps belong to the preserving pass
                     sites.append(("move", blk, i, j))
             # decl split: keep `T x;` in place, move `x = e;` down
-            if st.kind == "decl" and st.names[0]["init"] and st.names[0]["init"][2] == "=" and not st.names[0]["ptr"] and \
+            if far and st.kind == "decl" and st.names[0]["init"] and st.names[0]["init"][2] == "=" and not st.names[0]["ptr"] and \
                     ctx.toks[st.names[0]["name_i"] - 1].text not in ("*", "&"):
                 for k in range(1, 5):
                     j = i + k
@@ -745,6 +750,10 @@ def _scalar_member(ctx, nm):
     return ctx.ti.kind_of_type(base, ptr, ctx.ti.typedef_kind) in ("int", "fp", "ptr")
 
 
+def p_stmt_move_far(ctx):
+    return p_stmt_move(ctx, far=True)
+
+
 def p_ctor_init_split(ctx):
     t = ctx.toks
     if len(t) < 5 or t[1].text != "__init__" or t[2].text != "(":
@@ -861,9 +870,10 @@ def p_ctor_init_split(ctx):
 P.PASSES.extend([
     P.Pass("ctor_init_split", p_ctor_init_split, True, False, 3.0),
     P.Pass("stmt_move", p_stmt_move, True, False, 3.0),
+    P.Pass("stmt_move_far", p_stmt_move_far, False, False, 2.0),
     P.Pass("float_temp", p_float_temp, True, False, 2.5),
     P.Pass("fp_commute_same", p_fp_commute_same, True, True, 2.0),
     P.Pass("unwalk", p_unwalk, True, False, 2.0),
-    P.Pass("temp_sink_move", p_temp_sink_move, True, False, 2.0),
+    P.Pass("temp_sink_move", p_temp_sink_move, False, False, 2.0),
     P.Pass("ternary_form", p_ternary_form, True, False, 1.5),
 ])

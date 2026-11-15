@@ -420,6 +420,61 @@ def cmd_scoretest(args):
     return 1 if bad else 0
 
 
+NEG_CASES = [
+    "{ m_a = 1; return; m_b = 2; }",
+    "{ while (c) { m_a = 1; if (d) break; m_b = 2; } }",
+    "{ m_a = 1; if (c) return; m_b = 2; }",
+    "{ goto L; m_a = 1; L: m_b = 2; }",
+    "{ delete p; *p = 0; }",
+    "{ *p = 0; delete p; }",
+    "{ m_a = 1.0f; m_b = 1.0f - m_a; }",
+    "{ m_b = m_a * 2; m_a = 1; }",
+    "{ x = Compute(); m_a = x; }",
+    "{ m_a = 0; Call(); m_b = 1; }",
+    "{ Call(); m_a = 0; }",
+    "{ Call1(); Call2(); }",
+    "{ *p = 3; p++; }",
+    "{ p++; *p = 3; }",
+    "{ m_a = 1; m_a = 2; }",
+    "{ m_a = 1; m_b = m_a; }",
+    "{ i++; m_a[i] = 1; }",
+    "{ q->m_a = 1; r = p->m_a; }",
+    "{ a[0] = 1; r = b[1]; }",
+]
+
+
+def cmd_negtest(args):
+    """Mandatory negative cases for statement-moving passes (coordinator list, from the k1/k3/r3 reports):
+    a move may raise the reccmp score while changing behaviour. None of these may be rewritten by
+    stmt_move / stmt_move_far / reorder_stmts / temp_sink_move."""
+    from permuter import passes as P
+    prj = setup(args)
+    tinfo = TI.TypeInfo([prj.src])
+    rnd = random.Random(1)
+    names = ("stmt_move", "stmt_move_far", "reorder_stmts", "temp_sink_move", "ctor_init_split")
+    bad = 0
+    for text in NEG_CASES:
+        toks = S.tokenize(text)[0]
+        loc = dict(m_a="int", m_b="int", c="int", d="int", x="int", p="ptr", q="ptr", r="int", i="int", a="ptr", b="ptr")
+        for nm in names:
+            fn = next(p for p in P.PASSES if p.name == nm).fn
+            for _ in range(20):
+                try:
+                    out = fn(P.Ctx(toks, tinfo, rnd, loc))
+                except Exception:  # pylint: disable=broad-except
+                    out = None
+                if out is not None:
+                    bad += 1
+                    print("FAIL %s rewrote: %s -> %s" % (nm, text, S.render(out)))
+                    break
+    # positive control: independent adjacent stores must be movable by stmt_move
+    toks = S.tokenize("{ m_a = 1; m_b = 2; }")[0]
+    fn = next(p for p in P.PASSES if p.name == "stmt_move").fn
+    pos = any(fn(P.Ctx(toks, tinfo, rnd, dict(m_a="int", m_b="int"))) is not None for _ in range(10))
+    print("negtest: %d cases x %d passes, %d violations; positive control %s" % (len(NEG_CASES), len(names), bad, "ok" if pos else "MISSING"))
+    return 1 if bad or not pos else 0
+
+
 def cmd_selftest(args):
     """Parse every annotated function and apply each pass a few times: counts per pass."""
     from permuter import passes as P
@@ -493,6 +548,8 @@ def main():
     p.add_argument("--sample", type=int, default=0)
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--verbose", action="store_true")
+    p = sub.add_parser("negtest")
+    common(p)
     p = sub.add_parser("scoretest")
     common(p)
     p.add_argument("--sample", type=int, default=40)
@@ -506,7 +563,7 @@ def main():
     p.add_argument("--fp", action="store_true")
     args = ap.parse_args()
     fn = {"list": cmd_list, "run": cmd_run, "batch": cmd_batch, "status": cmd_status, "verify": cmd_verify,
-          "apply": cmd_apply, "calibrate": cmd_calibrate, "scoretest": cmd_scoretest, "selftest": cmd_selftest}[args.cmd]
+          "apply": cmd_apply, "calibrate": cmd_calibrate, "scoretest": cmd_scoretest, "negtest": cmd_negtest, "selftest": cmd_selftest}[args.cmd]
     sys.exit(fn(args) or 0)
 
 

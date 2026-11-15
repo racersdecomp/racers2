@@ -1,7 +1,7 @@
 """Diff-class routing: which passes a function gets, by the class of its reccmp diff (classify.py, sched1).
 
 class      what the diff is                                   passes boosted (x4 weight; the rest stay available)
-reorder    same instructions, other order                      stmt_move reorder_stmts sink_decl move_decl reorder_decls
+reorder    same instructions, other order                      stmt_move stmt_move_far reorder_stmts sink_decl move_decl reorder_decls
                                                                split_merge_decl temp_sink_move unhoist ctor_init_split
                                                                (+ float_temp when the moved instructions are x87)
 regswap    + registers renamed                                 reorder_decls move_decl sink_decl split_merge_decl unhoist
@@ -14,14 +14,14 @@ fpcommute  + x87 operand roles swapped                         float_temp fp_com
 shape      different instructions                              ternary_form unwalk temp_sink_move unhoist hoist_temp loop_form
                                                                and_chain early_return ternary compound_assign
 symbol     naming artefacts only                               (nothing: not a body problem)
-A constructor (function name == class name) additionally gets ctor_init_split + stmt_move + reorder_stmts.
+A constructor (function name == class name) additionally gets ctor_init_split + stmt_move stmt_move_far + reorder_stmts.
 fp passes (--fp) are switched on for fpcommute and for any function whose diff moves x87 instructions.
 """
 import json
 import os
 
 ROUTE = {
-    "reorder": "stmt_move reorder_stmts sink_decl move_decl reorder_decls split_merge_decl temp_sink_move unhoist",
+    "reorder": "stmt_move stmt_move_far reorder_stmts sink_decl move_decl reorder_decls split_merge_decl temp_sink_move unhoist",
     "regswap": "reorder_decls move_decl sink_decl split_merge_decl unhoist temp_sink_move hoist_multi hoist_temp ternary_form "
                "stmt_move reuse_local fresh_local",
     "stackslot": "reorder_decls move_decl unhoist hoist_multi hoist_temp ref_temp temp_sink_move ternary_form fresh_local reuse_local",
@@ -30,7 +30,7 @@ ROUTE = {
     "shape": "ternary_form unwalk temp_sink_move unhoist hoist_temp loop_form and_chain early_return ternary compound_assign",
     "symbol": "",
 }
-CTOR = "ctor_init_split stmt_move reorder_stmts"
+CTOR = "ctor_init_split stmt_move stmt_move_far reorder_stmts"
 
 
 def load_classes(path):

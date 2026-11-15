@@ -26,10 +26,10 @@ FLOW_OPS = {"jmp", "je", "jne", "jl", "jg", "jle", "jge", "jb", "ja", "jbe", "ja
             "jecxz", "jp", "jnp", "cmp"}
 
 CATS = {
-    "reg": {"stmt_move", "ctor_init_split", "temp_sink_move", "ternary_form", "commute", "commute_any", "sink_decl", "reassoc", "reorder_decls", "move_decl", "split_merge_decl", "reorder_stmts", "reuse_local",
+    "reg": {"stmt_move", "stmt_move_far", "ctor_init_split", "temp_sink_move", "ternary_form", "commute", "commute_any", "sink_decl", "reassoc", "reorder_decls", "move_decl", "split_merge_decl", "reorder_stmts", "reuse_local",
             "fresh_local", "index_form", "elem_ptr", "incdec", "hoist_multi", "unhoist", "hoist_temp", "inline_temp"},
     "imm": {"cast_variant", "add_cast", "local_type", "fp_suffix", "index_form", "elem_ptr"},
-    "sched": {"stmt_move", "ctor_init_split", "float_temp", "temp_sink_move", "reorder_stmts", "sink_decl", "hoist_multi", "hoist_temp", "unhoist", "inline_temp", "ref_temp", "move_decl",
+    "sched": {"stmt_move", "stmt_move_far", "ctor_init_split", "float_temp", "temp_sink_move", "reorder_stmts", "sink_decl", "hoist_multi", "hoist_temp", "unhoist", "inline_temp", "ref_temp", "move_decl",
               "reorder_decls", "split_merge_decl", "fresh_local", "reuse_local"},
     "stack": {"hoist_multi", "hoist_temp", "unhoist", "inline_temp", "ref_temp", "reuse_local", "fresh_local",
               "split_merge_decl", "elem_ptr", "inline_helper", "fold_helper"},
