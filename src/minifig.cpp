@@ -357,18 +357,18 @@ int cMiniFig::VTable0x18(float p_time)
 		FUN_0044fac0(p_time);
 		return 1;
 	case 2:
-		FUN_00450070(p_time);
-		return 1;
-	case 3:
-		FUN_004504a0(p_time);
-		return 1;
-	case 4:
 		FUN_00450720(p_time);
 		return 1;
-	case 5:
-		FUN_00450d10(p_time);
+	case 3:
+		FUN_00450070(p_time);
+		return 1;
+	case 4:
+		FUN_004504a0(p_time);
 		return 1;
 	case 6:
+		FUN_00450d10(p_time);
+		return 1;
+	case 5:
 	default:
 		((cSoundManager*) this)->FUN_004ef550(*(int*) &p_time);
 		return 1;
