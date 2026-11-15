@@ -1062,9 +1062,10 @@ def main():
     p.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     p.add_argument("--reset", action="store_true", help="drop the result cache first")
     p.add_argument("--repeat", type=int, default=1, help="launches per configuration (fails if any fails)")
-    p.add_argument("--state", default=None, choices=["exact", "coarse"],
+    p.add_argument("--state", default=None, choices=["exact", "coarse", "speed"],
                    help="rt4: fail = the race trace deviates from the zero-hook reference (exact: any field beyond "
-                        "the zero-hook spread; coarse: player speed/position); use with --scenario race")
+                        "the zero-hook spread; coarse: player position/velocity beyond 3 m or 3 m/s; speed: the player's top speed "
+                        "> 1.3 x the reference's + 10 mph); use with --scenario race")
     p.add_argument("--scenario", default=None, help="take keys / args / clock / timeout from this scenario (race)")
     p.add_argument("--ref-runs", dest="ref_runs", type=int, default=2, help="zero-hook reference runs (--state)")
     p = sub.add_parser("unit")
@@ -1188,7 +1189,7 @@ def state_oracle(syms, a, bis):
     if a.timeout == DEFAULT_TIMEOUT:
         a.timeout = timeout
         bis.timeout = timeout
-    rs, fields = state_setup(5 if a.state == "coarse" else 2)
+    rs, fields = state_setup(5 if a.state in ("coarse", "speed") else 2)
     refs = state_refs(syms, a.timeout, max(1, a.ref_runs))
     tr = [rs.load(r.get("trace", ""), fields) for r in refs]
     if any(r["verdict"] != "pass" for r in refs) or any(not t for t in tr):
@@ -1201,6 +1202,23 @@ def state_oracle(syms, a, bis):
           f"{len(noisy)} float columns vary between them"
           + (f" (max {max(noisy.values()):.4g})" if noisy else " (bit-identical)"), flush=True)
     cols = rs.columns(fields)
+    if a.state == "speed":
+        ix = rs.col_index(fields)
+
+        def top(t):
+            k0 = rs.race_start(t, ix)
+            return max((rs.speed(v, ix) or 0.0) for _, _, v in t[k0:]) if k0 is not None else None
+        ref_top = top(tr[0])
+        limit = ref_top * 1.3 + 10
+        print(f"speed oracle: reference top speed {ref_top:.1f} mph; fail above {limit:.1f} mph", flush=True)
+
+        def dev_speed(r):
+            t = top(rs.load(r.get("trace", ""), fields))
+            if t is None or t > limit:
+                print(f"  deviates: top speed {t if t is None else round(t, 1)} mph", flush=True)
+                return True
+            return False
+        return dev_speed
     if a.state == "coarse":
         # only the player's position / velocity count (ints such as laps or checkpoints do not)
         ctol = {c: float("inf") for c, _ in cols}

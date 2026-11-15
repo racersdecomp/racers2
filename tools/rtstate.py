@@ -175,6 +175,10 @@ def spread(runs, fields, align="race"):
     tol = {}
     for i, (name, t) in enumerate(cols):
         if t != "f":
+            # an int column that differs between the reference runs is noise (e.g. rng1, the cosmetic generator:
+            # it follows sound playback, which runs on real time): ignored
+            if not _ignore(name) and any(len({s[k][2][i] for s in segs}) > 1 for k in range(n)):
+                tol[name] = float("inf")
             continue
         m = 0.0
         for k in range(n):

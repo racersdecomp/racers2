@@ -1230,6 +1230,22 @@ int InstallClock(char* p_game)
 	return n;
 }
 
+// rt4: the game opens its streamed music / commentary files (wavstream.cpp, commentaryplayer.cpp) read-only with
+// share mode 0, so a second game instance cannot open the same file: its stream open fails half-way, m_busy stays 1
+// and the next stop (0x4f1bc0 `while (m_busy == 1) {}`) spins for ever, or the reopen crashes in 0x4f1c00. That made
+// parallel runs hang or crash at random (it looked like nondeterminism). Read-only opens get FILE_SHARE_READ.
+HANDLE WINAPI TapCreateFileA(LPCSTR p_name, DWORD p_access, DWORD p_share, LPSECURITY_ATTRIBUTES p_sa, DWORD p_disp,
+	DWORD p_flags, HANDLE p_template)
+{
+	typedef HANDLE(WINAPI * tCFA)(LPCSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
+	static tCFA real = 0;
+	if (!real)
+		real = (tCFA) GetProcAddress(GetModuleHandleA("kernel32.dll"), "CreateFileA");
+	if (p_access == GENERIC_READ && p_disp == OPEN_EXISTING && !(p_share & FILE_SHARE_READ))
+		p_share |= FILE_SHARE_READ;
+	return real(p_name, p_access, p_share, p_sa, p_disp, p_flags, p_template);
+}
+
 typedef PVOID(WINAPI* tAddVeh)(ULONG, LONG(CALLBACK*)(EXCEPTION_POINTERS*));
 
 void InstallTaps()
@@ -1242,6 +1258,8 @@ void InstallTaps()
 	n += PatchIat(game, "kernel32.dll", "CreateMutexA", (void*) TapCreateMutexA);
 	n += PatchIat(g_base, "kernel32.dll", "CreateMutexA", (void*) TapCreateMutexA);
 	n += PatchIat(game, "kernel32.dll", "OpenMutexA", (void*) TapOpenMutexA);
+	n += PatchIat(game, "kernel32.dll", "CreateFileA", (void*) TapCreateFileA);
+	n += PatchIat(g_base, "kernel32.dll", "CreateFileA", (void*) TapCreateFileA);
 	n += PatchIat(g_base, "kernel32.dll", "OpenMutexA", (void*) TapOpenMutexA);
 	n += InstallClock(game);
 	g_t0 = GetTickCount(); // through the clock tap when one is installed: key and shot times are game time
@@ -1303,12 +1321,9 @@ void InstallFastStart()
 // calibration uses QueryPerformanceCounter. With LR2HOOK_FIXEDSTEP the three are replaced (at the original
 // address and at our copy, our code calls its copies directly) by versions that read the fake clock as a
 // 1 GHz counter, so the game's frame time is exactly the fixed step.
-// Also 0x4f1bc0 (cWavStream stop: `while (m_busy == 1) {}` waits for the stream's worker thread): with the fast
-// fixed-step main thread it sometimes waited for ever (2 of 3 zero-hook races hung there); the replacement
-// yields while it waits and gives up after 1 s of real time (logged as WAVSTOP).
-const DWORD TSC_PUSH = 0x4b2b90, TSC_POP = 0x4b2bc0, TSC_READ = 0x4b2c00, WAV_STOP = 0x4f1bc0, WAV_PAUSE = 0x4f19b0;
-const DWORD c_fixedAt[4] = {TSC_PUSH, TSC_POP, TSC_READ, WAV_STOP};
-DWORD g_tscOurs[4] = {0, 0, 0, 0};
+const DWORD TSC_PUSH = 0x4b2b90, TSC_POP = 0x4b2bc0, TSC_READ = 0x4b2c00;
+const DWORD c_fixedAt[3] = {TSC_PUSH, TSC_POP, TSC_READ};
+DWORD g_tscOurs[3] = {0, 0, 0};
 
 LONGLONG ClockUs();
 
@@ -1335,39 +1350,13 @@ __int64 __fastcall FakeTscRead(char*)
 	return FakeTsc();
 }
 
-void __fastcall TapWavStop(char* p_this)
-{
-	DWORD pause = WAV_PAUSE;
-	__asm {
-		mov ecx, p_this
-		call pause
-	}
-	volatile LONG* busy = (volatile LONG*) (p_this + 0x90);
-	DWORD t0 = g_realGtc ? g_realGtc() : 0;
-	int spins = 0;
-	while (*busy == 1) {
-		if (++spins > 1000) {
-			g_realSleep(1);
-			if (g_realGtc && g_realGtc() - t0 > 1000) {
-				Log("WAVSTOP stream %08x: worker still busy after 1 s, not waiting any longer", (DWORD) p_this);
-				break;
-			}
-		}
-	}
-	IUnknown** buffer = (IUnknown**) (p_this + 0x70);
-	if (*buffer) {
-		(*buffer)->Release();
-		*buffer = 0;
-	}
-}
-
 void InstallFakeTsc()
 {
 	if (!g_fixedStep)
 		return;
-	DWORD to[4] = {(DWORD) FakeTscPush, (DWORD) FakeTscPop, (DWORD) FakeTscRead, (DWORD) TapWavStop};
+	DWORD to[3] = {(DWORD) FakeTscPush, (DWORD) FakeTscPop, (DWORD) FakeTscRead};
 	int n = 0;
-	for (int i = 0; i < 4; i++) {
+	for (int i = 0; i < 3; i++) {
 		n += WriteJmp(c_fixedAt[i], to[i]);
 		if (g_tscOurs[i])
 			n += WriteJmp(g_tscOurs[i], to[i]);
@@ -1504,7 +1493,7 @@ void Apply()
 			ParseHex(a3, &v3);
 			ParseHex(a4, &v4);
 			DWORD orig = v1, ours = (DWORD) g_base + v2;
-			for (int ti = 0; ti < 4; ti++) // rt4 fixed step: our copies of the replaced functions
+			for (int ti = 0; ti < 3; ti++) // rt4 fixed step: our copies of the replaced functions
 				if (orig == c_fixedAt[ti])
 					g_tscOurs[ti] = ours;
 			if (orig == MOVIE_PLAY)
