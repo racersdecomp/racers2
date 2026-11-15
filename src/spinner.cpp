@@ -91,14 +91,9 @@ void cSpinner::FUN_004a2f10()
 	}
 }
 
-// Slot 0x18 is int (float p_dt) in the original (cObject's default 0x403900 is xor eax, eax;
-// ret 4) and this override returns 1 on every path, but objectlist.h declares the slot
-// void (int p_time). With the true signature (and `return 1;` on both paths) this reaches 95.8%.
 // FUNCTION: LEGORACERS2 0x4d7680
-void cSpinner::VTable0x18(int p_time)
+int cSpinner::VTable0x18(float p_dt)
 {
-	float p_dt = *(float*) &p_time;
-
 	if (m_parent) {
 		cSpinnerBodyView* body = FUN_inline_Body();
 		if (body) {
@@ -137,6 +132,8 @@ void cSpinner::VTable0x18(int p_time)
 			}
 		}
 	}
+
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4d7860

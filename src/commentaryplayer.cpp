@@ -329,21 +329,21 @@ void cUnk0x4f2110::FUN_004f2740()
 			if ((unsigned int) bytes < 0x1000) {
 				return;
 			}
-			_exit(1);
+			exit(1);
 		}
 		ogg_stream_state* stream = &m_stream;
 		ogg_stream_init(stream, ogg_page_serialno(page));
 		vorbis_info_init(&m_info);
 		vorbis_comment_init(&m_comment);
 		if (ogg_stream_pagein(stream, page) < 0) {
-			_exit(1);
+			exit(1);
 		}
 		ogg_packet* packet = &m_packet;
 		if (ogg_stream_packetout(stream, packet) != 1) {
-			_exit(1);
+			exit(1);
 		}
 		if (vorbis_synthesis_headerin(&m_info, &m_comment, packet) < 0) {
-			_exit(1);
+			exit(1);
 		}
 	}
 	i = 0;
@@ -361,7 +361,7 @@ void cUnk0x4f2110::FUN_004f2740()
 						break;
 					}
 					if (result < 0) {
-						_exit(1);
+						exit(1);
 						__asm int 3
 						return;
 					}
@@ -378,7 +378,7 @@ void cUnk0x4f2110::FUN_004f2740()
 		}
 		m_unk0x1c += bytes;
 		if (bytes == 0 && i < 2) {
-			_exit(1);
+			exit(1);
 		}
 		ogg_sync_wrote(&m_sync, bytes);
 	} while (i < 2);

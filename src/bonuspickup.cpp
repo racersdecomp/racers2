@@ -105,9 +105,9 @@ void cBonusPickup::FUN_004a2f10()
 		m_unk0x184 = child;
 		child->m_flags |= 0x400000;
 
-		sVec3 pos = *cMobileBody::GetPos();
+		sVec3 pos = *GetPos();
 		pos.m_y += 0.5f;
-		cMobileBody::SetPos(&pos);
+		SetPos(&pos);
 	}
 
 	m_unk0x184->FUN_004a2f10();

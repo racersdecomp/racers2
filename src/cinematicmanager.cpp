@@ -162,7 +162,7 @@ int cCinematicManager::FUN_0045bcf0(int p_arg)
 			case 1:
 				m_unk0x58->m_unk0xc14 = 1;
 			case 2:
-				m_unk0x58->FUN_0045c010(p_arg);
+				m_unk0x58->FUN_0045c010(i);
 			}
 			break;
 		case 2:

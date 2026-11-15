@@ -272,7 +272,7 @@ int cDisplay::VTable0x0e0(int p_id, sTextureSource* p_source, int, int)
 }
 
 // FUNCTION: LEGORACERS2 0x4d9dc0
-int cDisplay::VTable0x0ec(int p_id, sTextureSource* p_source, int p_mode, int)
+int cDisplay::VTable0x0ec(int p_id, sTextureSource* p_source, int, int p_mode)
 {
 	VTable0x11c(p_id, p_id);
 	cTexture* texture;
