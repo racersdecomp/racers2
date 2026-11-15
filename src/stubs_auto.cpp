@@ -33,7 +33,6 @@
 #include "enginefactoryrefs.h"
 #include "fade.h"
 #include "file.h"
-#include "frontend.h"
 #include "gameflow.h"
 #include "gamemanager.h"
 #include "gamemgr.h"
@@ -628,19 +627,6 @@ void cMenuSlider::FUN_0041a340(int, const sVec2*, float, float, const void*, int
 // STUB: LEGORACERS2 0x41b0d0
 void cMenuChoice2::FUN_0041b0d0(int, const sVec2*, int, int, int, int, int, float, int, int)
 {
-}
-
-// autostub: ?FUN_00424430@sPageFlag@@QAEXHPAUsVec2@@PBXH@Z
-// STUB: LEGORACERS2 0x424430
-void sPageFlag::FUN_00424430(int, sVec2*, const void*, int)
-{
-}
-
-// autostub: ?FUN_00425460@sPageFlag@@QAEHXZ
-// STUB: LEGORACERS2 0x425460
-int sPageFlag::FUN_00425460()
-{
-	return 0;
 }
 
 // autostub: ?FUN_0042d270@cHudManager@@QAEXXZ
