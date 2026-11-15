@@ -9,6 +9,7 @@
 #include "mousecursor.h"
 
 #include "objectlist.h"
+#include "chardb.h" // cUnk0x554494, the base of cGmObj0x9c (Bodypart Manager)
 #include "layermanager.h" // cUnk0x534b18, the base of cGmWorld
 #include "pausemode.h" // sObjectDescHeader
 #include "random.h"
@@ -120,21 +121,18 @@ class cGmPlayer;
 
 
 // The "Bodypart Manager" (0x49c bytes, vtable 0x52f584; its constructor is inline in 0x407250 and
-// copies eight file names). Slot 20 is FUN_00407f30.
+// copies eight file names). It is the character database chardb.h cUnk0x554494 (loader in slot 4,
+// size getter 0x407f30 in slot 20); this subclass only adds the inline constructor.
 // SIZE 0x49c
-class cGmObj0x9c : public cObject {
+// VTABLE: LEGORACERS2 0x52f584
+class cGmObj0x9c : public cUnk0x554494 {
 public:
-	cGmObj0x9c(sObjectDescHeader* p_desc, const sFileName* p_files) : cObject(9, (sObjectDesc*) p_desc, 0)
+	cGmObj0x9c(sObjectDescHeader* p_desc, const sFileName* p_files) : cUnk0x554494((sObjectDesc*) p_desc)
 	{
 		for (int i = 0; i < 8; i++) {
-			m_files[i] = p_files[i];
+			m_names[i] = p_files[i];
 		}
 	}
-
-	void FUN_0044e190(int p_a, int p_b, int p_c);
-
-	sFileName m_files[8]; // 0x58 heads, torsos, legs, faces, alien heads, alien torsos, rama heads, rama torsos
-	char m_unk0x458[0x49c - 0x458];
 };
 
 // The "Menu Manager" (0x2b4 bytes, ctor 0x41c310) is frontend.h cFrontEnd.
@@ -465,7 +463,6 @@ struct sGmCameraDesc {
 	float m_unk0x64;             // 0x64
 };
 
-int FUN_00407f30(); // returns 0x49c (slot 16 of the vtable at 0x52f594)
 
 int FUN_0040a6d0();
 int FUN_004a4bc0(const char* p_path); // file.cpp
