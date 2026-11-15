@@ -68,3 +68,157 @@ void cUnk0x4fa9a0::FUN_00508ec0()
 	FUN_00508e50();
 	m_mesh.FUN_004fb050();
 }
+
+// A flat or solid box from a centre (0x18) and half extents (0x24): its bounds, which axes are long
+// (the ratio of the longest half extent to the axis's is under 6), and its corners.
+// FUNCTION: LEGORACERS2 0x508ee0
+void cUnk0x4fa9a0::FUN_00508ee0()
+{
+	m_unk0x9c.m_x = m_unk0x18.m_x - m_unk0x24.m_x;
+	m_unk0x9c.m_y = m_unk0x18.m_y - m_unk0x24.m_y;
+	m_unk0x9c.m_z = m_unk0x18.m_z - m_unk0x24.m_z;
+	m_unk0xa8.m_x = m_unk0x24.m_x + m_unk0x18.m_x;
+	m_unk0xa8.m_y = m_unk0x24.m_y + m_unk0x18.m_y;
+	m_unk0xa8.m_z = m_unk0x24.m_z + m_unk0x18.m_z;
+
+	float largest;
+
+	if (m_unk0x24.m_x <= m_unk0x24.m_y) {
+		largest = m_unk0x24.m_y;
+	} else {
+		largest = m_unk0x24.m_x;
+	}
+
+	if (largest < m_unk0x24.m_z) {
+		largest = m_unk0x24.m_z;
+	}
+
+	int longX = largest / m_unk0x24.m_x < 6.0f;
+	int longY = largest / m_unk0x24.m_y < 6.0f;
+	int longZ = largest / m_unk0x24.m_z < 6.0f;
+
+	m_unk0x94_mask = 0;
+	m_unk0x98 = 0;
+
+	if (longX) {
+		m_unk0x94_mask = 4;
+		m_unk0x98 = 1;
+	}
+
+	if (longY) {
+		m_unk0x94_mask |= 2;
+		m_unk0x98++;
+	}
+
+	if (longZ) {
+		m_unk0x94_mask |= 1;
+		m_unk0x98++;
+	}
+
+	float hx = m_unk0x24.m_x;
+	float hy = m_unk0x24.m_y;
+	float hz = m_unk0x24.m_z;
+
+	switch (m_unk0x94_mask) {
+	case 1:
+	case 2:
+	case 4:
+	case 7:
+		m_unk0x94_mask = 7;
+		m_unk0x90 = 8;
+		m_unk0x30[0].m_x = -hx;
+		m_unk0x30[0].m_y = -hy;
+		m_unk0x30[0].m_z = -hz;
+		m_unk0x30[1].m_x = hx;
+		m_unk0x30[1].m_y = -hy;
+		m_unk0x30[1].m_z = -hz;
+		m_unk0x30[2].m_x = -hx;
+		m_unk0x30[2].m_y = hy;
+		m_unk0x30[2].m_z = -hz;
+		m_unk0x30[3].m_x = hx;
+		m_unk0x30[3].m_y = hy;
+		m_unk0x30[3].m_z = -hz;
+		m_unk0x30[4].m_x = -hx;
+		m_unk0x30[4].m_y = -hy;
+		m_unk0x30[4].m_z = hz;
+		m_unk0x30[5].m_x = hx;
+		m_unk0x30[5].m_y = -hy;
+		m_unk0x30[5].m_z = hz;
+		m_unk0x30[6].m_x = -hx;
+		m_unk0x30[6].m_y = hy;
+		m_unk0x30[6].m_z = hz;
+		m_unk0x30[7].m_x = hx;
+		m_unk0x30[7].m_y = hy;
+		m_unk0x30[7].m_z = hz;
+		break;
+	case 3:
+		m_unk0x90 = 4;
+		m_unk0x30[0].m_x = 0.0f;
+		m_unk0x30[0].m_y = -hy;
+		m_unk0x30[0].m_z = -hz;
+		m_unk0x30[1].m_x = 0.0f;
+		m_unk0x30[1].m_y = hy;
+		m_unk0x30[1].m_z = -hz;
+		m_unk0x30[2].m_x = 0.0f;
+		m_unk0x30[2].m_y = -hy;
+		m_unk0x30[2].m_z = hz;
+		m_unk0x30[3].m_x = 0.0f;
+		m_unk0x30[3].m_y = hy;
+		m_unk0x30[3].m_z = hz;
+		m_unk0xb4[0][0] = -hy;
+		m_unk0xb4[0][1] = -hz;
+		m_unk0xb4[1][0] = hy;
+		m_unk0xb4[1][1] = -hz;
+		m_unk0xb4[2][0] = -hy;
+		m_unk0xb4[2][1] = hz;
+		m_unk0xb4[3][0] = hy;
+		m_unk0xb4[3][1] = hz;
+		break;
+	case 5:
+		m_unk0x90 = 4;
+		m_unk0x30[0].m_x = -hx;
+		m_unk0x30[0].m_y = 0.0f;
+		m_unk0x30[0].m_z = -hz;
+		m_unk0x30[1].m_x = hx;
+		m_unk0x30[1].m_y = 0.0f;
+		m_unk0x30[1].m_z = -hz;
+		m_unk0x30[2].m_x = -hx;
+		m_unk0x30[2].m_y = 0.0f;
+		m_unk0x30[2].m_z = hz;
+		m_unk0x30[3].m_x = hx;
+		m_unk0x30[3].m_y = 0.0f;
+		m_unk0x30[3].m_z = hz;
+		m_unk0xb4[0][0] = -hx;
+		m_unk0xb4[0][1] = -hz;
+		m_unk0xb4[1][0] = hx;
+		m_unk0xb4[1][1] = -hz;
+		m_unk0xb4[2][0] = -hx;
+		m_unk0xb4[2][1] = hz;
+		m_unk0xb4[3][0] = hx;
+		m_unk0xb4[3][1] = hz;
+		break;
+	case 6:
+		m_unk0x90 = 4;
+		m_unk0x30[0].m_x = -hx;
+		m_unk0x30[0].m_y = -hy;
+		m_unk0x30[0].m_z = 0.0f;
+		m_unk0x30[1].m_x = hx;
+		m_unk0x30[1].m_y = -hy;
+		m_unk0x30[1].m_z = 0.0f;
+		m_unk0x30[2].m_x = -hx;
+		m_unk0x30[2].m_y = hy;
+		m_unk0x30[2].m_z = 0.0f;
+		m_unk0x30[3].m_x = hx;
+		m_unk0x30[3].m_y = hy;
+		m_unk0x30[3].m_z = 0.0f;
+		m_unk0xb4[0][0] = -hx;
+		m_unk0xb4[0][1] = -hy;
+		m_unk0xb4[1][0] = hx;
+		m_unk0xb4[1][1] = -hy;
+		m_unk0xb4[2][0] = -hx;
+		m_unk0xb4[2][1] = hy;
+		m_unk0xb4[3][0] = hx;
+		m_unk0xb4[3][1] = hy;
+		break;
+	}
+}

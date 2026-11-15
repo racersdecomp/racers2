@@ -1374,11 +1374,6 @@ void cUnk0x505300::FUN_00506e60(int p_a, int p_b, int p_c, int p_d)
 {
 }
 
-// STUB: LEGORACERS2 0x508ee0
-void cUnk0x4fa9a0::FUN_00508ee0()
-{
-}
-
 // STUB: LEGORACERS2 0x50b4a0
 int sHullTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 {

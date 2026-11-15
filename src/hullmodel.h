@@ -151,9 +151,22 @@ struct cUnk0x4fa9a0 {
 	unsigned short* m_unk0x00; // 0x00
 	int m_unk0x04;             // 0x04
 	cUnk0x4fb040 m_mesh;       // 0x08
-	char m_unk0x18[0x7c];      // 0x18
-	int m_unk0x94[8];          // 0x94 cleared by FUN_00508e50
-	char m_unk0xb4[0x4c];      // 0xb4
+	sVec3 m_unk0x18;           // 0x18 box centre
+	sVec3 m_unk0x24;           // 0x24 box half extents
+	sVec3 m_unk0x30[8];        // 0x30 corners (the first four for a flat box)
+	int m_unk0x90;             // 0x90 number of corners (8, or 4 for a flat box)
+	// 0x94 - 0xb4 is cleared by FUN_00508e50 and built by FUN_00508ee0
+	union {
+		int m_unk0x94[8];
+		struct {
+			unsigned int m_unk0x94_mask; // 4 = x, 2 = y, 1 = z is a long axis
+			int m_unk0x98;               // number of long axes
+			sVec3 m_unk0x9c;             // box minimum
+			sVec3 m_unk0xa8;             // box maximum
+		};
+	};
+	float m_unk0xb4[4][2];     // 0xb4 corners of a flat box in its plane
+	char m_unk0xd4[0x2c];      // 0xd4
 };
 
 // The model (cUnk0x4d7bc0 = cUnk0x4fa8f0), its geometry (cUnk0x4f9100, called cUnk0x4fa930 here
