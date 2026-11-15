@@ -109,6 +109,7 @@ public:
 	virtual int VTable0x78(cControllerRecord* p_record, unsigned int p_frame);
 	virtual void VTable0x7c(cControllerRecord* p_record, unsigned int p_frame);
 	virtual int VTable0x80();
+	virtual void VTable0x84(int p_a);                                            // 1: network race running (racemanager.cpp)
 };
 
 extern cControllerInputManager* g_unk0x549e80;
@@ -184,6 +185,8 @@ public:
 	void FUN_004b9030();                                  // restart the interval timer (not in this unit)
 	void FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec); // interval timer elapsed (not in this unit)
 	int FUN_004b86f0(cControllerRecord* p_record, int p_frames);
+	void FUN_004b9190(int p_a, const char* p_name); // load the control data file (racemanager.cpp)
+	void FUN_004b90b0(int p_a, const char* p_name); // save it
 
 	volatile unsigned int m_frame;       // 0x04 last sampled frame, -1 for none
 	unsigned int m_rate;                 // 0x08 ticks per second
