@@ -1800,22 +1800,22 @@ void cTextureEntrySub::FUN_004ae660(int p_format)
 unsigned int FUN_004ae9d0(unsigned int p_max)
 {
 	switch (p_max) {
-	case 1:
-		return 7;
-	case 3:
-		return 6;
-	case 7:
-		return 5;
-	case 0xf:
-		return 4;
-	case 0x1f:
-		return 3;
-	case 0x3f:
-		return 2;
 	case 0x7f:
 		return 1;
+	case 0x3f:
+		return 2;
+	case 0x1f:
+		return 3;
+	case 0xf:
+		return 4;
+	case 7:
+		return 5;
 	default:
 		return 0;
+	case 3:
+		return 6;
+	case 1:
+		return 7;
 	}
 }
 
