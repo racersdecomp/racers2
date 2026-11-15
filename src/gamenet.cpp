@@ -1,4 +1,5 @@
 #include "gamenet.h"
+#include "battlemanager.h"
 #include "gamemanager.h"
 
 inline sNetName::sNetName()
@@ -416,7 +417,7 @@ void cNetSession::FUN_00493dd0(float p_time)
 	case 10:
 		if (m_unk0x2a88 != 0) {
 			if (FUN_inline_NetSettings()->m_unk0x08 == 3) {
-				FUN_inline_NetScreenA()->FUN_00406960();
+				g_unk0x554478->FUN_00406960();
 			}
 			else {
 				g_unk0x554474->FUN_0040e8e0(1);

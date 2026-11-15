@@ -219,7 +219,7 @@ void cGameManager::FUN_004a2f10()
 		m_unk0xc4->FUN_004a2f10();
 
 		sObjectDescHeader battleDesc(2, sName24("Battle Manager"), sName24(g_unk0x553888));
-		m_unk0x80 = new cGmObj0x80(&battleDesc);
+		m_unk0x80 = new cBattleManager(&battleDesc);
 		m_unk0x80->m_flags |= 0x400000;
 		m_unk0x80->FUN_004a2f10();
 
@@ -592,7 +592,7 @@ int cGameManager::VTable0x18(float p_time)
 		FUN_00409950();
 		FUN_inline_GetFrameTimer()->FUN_004a3810(0);
 		if (m_unk0xb8->m_unk0x5c == 3) {
-			m_unk0x80->m_unk0x58 = 0;
+			m_unk0x80->m_state = 0;
 		}
 
 		break;

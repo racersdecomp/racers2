@@ -1,5 +1,7 @@
 #include "racemanager.h"
 
+#include "battlemanager.h"
+
 #include "aisupervisor.h"
 #include "checkpoint.h"
 #include "cinematicmanager.h"
@@ -347,7 +349,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 		break;
 	case 6:
 		FUN_0040e640();
-		if (FUN_00406810(0xffff) != 0) {
+		if (((cBattleManager*) this)->FUN_00406810(0xffff) != 0) { // 0x406810 ignores its this
 			if (m_unk0x60 == 0) {
 				FUN_0040e490();
 			}

@@ -2,6 +2,7 @@
 #define GAMEMGR_H
 
 #include "gamemanager.h"
+#include "battlemanager.h"
 #include "hudwidget.h"
 #include "startlights.h"
 #include "terrain.h"
@@ -113,15 +114,7 @@ class cGmPlayer;
 
 // The "Race Manager" (0x7c bytes, ctor 0x40b9c0) is racemanager.h sUnk0x554474 (cGmObj0x7c is a typedef).
 
-// The "Battle Manager" (0xc4 bytes, ctor 0x406040).
-// SIZE 0xc4
-class cGmObj0x80 : public cObject {
-public:
-	cGmObj0x80(sObjectDescHeader* p_desc); // 0x406040
-
-	int m_unk0x58;               // 0x58
-	char m_unk0x5c[0xc4 - 0x5c];
-};
+// The "Battle Manager" (0xc4 bytes, ctor 0x406040) is battlemanager.h cBattleManager.
 
 
 

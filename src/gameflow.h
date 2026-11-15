@@ -276,11 +276,7 @@ public:
 // Objects of other units that the flow's menu handler calls into (placeholders).
 struct sUnk0x554474;
 typedef sUnk0x554474 cGfG554474; // the Race Manager (racemanager.h)
-class cGfG554478 {
-public:
-	void FUN_00406930();
-	void FUN_00406960();
-};
+// The battle manager (0x554478) is battlemanager.h cBattleManager.
 // The foyer controller (0x55447c) is foyer.h cUnk0x55447c.
 class cGfG5544b0 {
 public:

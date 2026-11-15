@@ -1,0 +1,439 @@
+#include "overlay.h"
+
+#include "display.h"
+#include "image.h"
+#include "maths.h"
+#include "memmanager.h"
+#include "memops.h"
+#include "model.h"
+#include "profile.h"
+#include "specialglyphs.h"
+
+#include <math.h>
+
+// Unit 0x4c3450 - 0x4c3f30: the bitmap font (sFont, overlay.h). The unit starts with maths.h's
+// g_twoPi initialiser (0x4c3450, not annotated).
+//
+// The constructor loads a .tga strip of glyph cells (one fixed width, p_cellWidth, per glyph,
+// separated by transparent / 0xff columns), trims every cell to its used columns and packs the
+// glyphs into power-of-two textures of at most the device's maximum size. The character set (or the
+// default order, which uses the table at 0x54a69c for the punctuation) gives each character its
+// glyph index. With p_caseMode 1 the upper and lower case variants share a glyph.
+
+// The display of g_unk0x549dfc.
+#define FONT_DISPLAY ((cDisplay*) g_unk0x549dfc)
+
+// Layout of sTgaImage (image.h). The image the font is loaded into has an out-of-line constructor
+// (0x4c3d70) and the sTgaImage destructor; the surface description passed to the texture upload is
+// the same layout with an inline constructor and no destructor.
+// SIZE 0x14
+struct sFontTga {
+	sFontTga(); // 0x4c3d70
+
+	unsigned char* m_palette; // 0x00
+	unsigned char* m_data;    // 0x04
+	short m_width;            // 0x08
+	short m_height;           // 0x0a
+	unsigned char m_bpp;      // 0x0c
+	unsigned char m_levels;   // 0x0d
+	sTgaImageFlags m_flags;   // 0x0e
+	int m_kind;               // 0x10
+};
+
+// SIZE 0x14
+struct sFontSurface {
+	sFontSurface()
+	{
+		m_palette = 0;
+		m_data = 0;
+		m_width = 0;
+		m_height = 0;
+		m_bpp = 0;
+		m_levels = 1;
+		m_flags.m_unk0 = 0;
+		m_flags.m_bit8 = 1;
+		m_flags.m_bit9 = 0;
+		m_flags.m_bit10 = 1;
+		m_kind = -1;
+	}
+
+	unsigned char* m_palette; // 0x00
+	unsigned char* m_data;    // 0x04
+	short m_width;            // 0x08
+	short m_height;           // 0x0a
+	unsigned char m_bpp;      // 0x0c
+	unsigned char m_levels;   // 0x0d
+	sTgaImageFlags m_flags;   // 0x0e
+	int m_kind;               // 0x10
+};
+
+// GLOBAL: LEGORACERS2 0x54a69c
+const unsigned char g_unk0x54a69c[0x31] = {
+	0x28, 0x29, 0x3f, 0x2e, 0x2c, 0x27, 0x3a, 0x21, 0x2d, 0xa1, 0xbf, 0xe1, 0xe0, 0xe4, 0xe9, 0xe8, 0xeb,
+	0xea, 0xed, 0xec, 0xef, 0xf3, 0xf2, 0xf6, 0xf4, 0xf9, 0x40, 0x2f, 0x5c, 0x5f, 0x2b, 0x23, 0x25, 0xb0,
+	0x2a, 0xc8, 0x7e, 0xdf, 0xfa, 0xfc, 0xe2, 0xee, 0xc1, 0xf1, 0xc4, 0xd6, 0xdc, 0x5e, 0x3c};
+
+// Scans a bitmap of 8 bit (alpha = 0xff means empty) or 32 bit (alpha = 0 means empty) pixels,
+// p_rows lines of p_cols pixels, starting at p_data and stepping by p_rowStep and p_colStep
+// pixels. Returns the index of the first line that has a pixel, or -1.
+// FUNCTION: LEGORACERS2 0x4c3460
+int FUN_004c3460(int p_bpp, unsigned char* p_data, int p_rowStep, int p_rows, int p_colStep, int p_cols)
+{
+	int line = 0;
+
+	if (p_bpp == 8) {
+		while (p_rows-- > 0) {
+			unsigned char* p = p_data;
+			int n = p_cols;
+			while (n-- > 0) {
+				if (*p != 0xff) {
+					return line;
+				}
+				p += p_colStep;
+			}
+			p_data += p_rowStep;
+			line++;
+		}
+	}
+	else if (p_bpp == 32) {
+		int rowStep = p_rowStep * 4;
+		while (p_rows-- > 0) {
+			unsigned char* p = p_data;
+			int n = p_cols;
+			while (n-- > 0) {
+				if (p[3] != 0) {
+					return line;
+				}
+				p += p_colStep * 4;
+			}
+			p_data += rowStep;
+			line++;
+		}
+	}
+
+	return -1;
+}
+
+// FUNCTION: LEGORACERS2 0x4c3540
+sFont::sFont(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode)
+{
+	int maxCell = 0;
+	int numGlyphs = 0;
+	int cursorX;
+	int cursorY;
+	int outId;
+	int ok;
+	int i;
+	int n;
+	unsigned char charmap[0x100];
+	sFontSurface surf;
+	sFontTga image;
+
+	for (i = 0; i < 0x40; i++) {
+		((int*) charmap)[i] = -1;
+	}
+
+	if (p_charset == 0) {
+		unsigned char next = 0;
+		i = 0x41;
+		do {
+			charmap[i] = next;
+			i++;
+			next++;
+		} while (i <= 0x5a);
+		i = 0x61;
+		do {
+			charmap[i] = next;
+			i++;
+			next++;
+		} while (i <= 0x7a);
+		i = 0x30;
+		do {
+			charmap[i] = next;
+			i++;
+			next++;
+		} while (i <= 0x39);
+		unsigned int j = 0;
+		do {
+			charmap[g_unk0x54a69c[j]] = next;
+			j++;
+			next++;
+		} while (j < 0x31);
+	}
+	else {
+		int length = strlen(p_charset);
+		unsigned char index = 0;
+		for (i = 0; i < length; i++) {
+			char c = p_charset[i];
+			charmap[(unsigned char) c] = index;
+			if (p_caseMode == 1) {
+				int delta;
+				if (c >= 'a' && c <= 'z') {
+					delta = -0x20;
+				}
+				else if (c >= 'A' && c <= 'Z') {
+					delta = 0x20;
+				}
+				else if (c >= (char) 0xe0 && c <= (char) 0xff) {
+					delta = -0x20;
+				}
+				else if (c >= (char) 0xc0 && c <= (char) 0xdf) {
+					delta = 0x20;
+				}
+				else if (c == (char) 0x8c) {
+					delta = 0x10;
+				}
+				else if (c == (char) 0x9c) {
+					delta = -0x10;
+				}
+				else if (c == (char) 0xb0) {
+					delta = 10;
+				}
+				else if (c == (char) 0xba) {
+					delta = -10;
+				}
+				else {
+					index++;
+					continue;
+				}
+				charmap[(unsigned char) (delta + c)] = index;
+			}
+			index++;
+		}
+	}
+
+	m_numIds = 0;
+	int tex = g_renderer->FUN_004c0b70(g_unk0x553888, 0, 0, 0, 1);
+	cursorX = 0;
+	cursorY = 0;
+	m_ids[m_numIds] = tex;
+	m_numIds++;
+
+	((sTgaImage*) &image)->FUN_004f54a0(p_file, 1);
+
+	float root = (float) sqrt((double) image.m_width * image.m_height);
+	m_texSize = FUN_inline_FloatToInt(root);
+	int pow2 = FUN_004a5dc0(m_texSize);
+	if (m_texSize < (pow2 >> 3) + (pow2 >> 1)) {
+		m_texSize = pow2 >> 1;
+	}
+	else {
+		m_texSize = pow2;
+	}
+
+	int size = m_texSize;
+	if (size < (int) FONT_DISPLAY->GetMaxTextureSize()) {
+	}
+	else {
+		size = (int) FONT_DISPLAY->GetMaxTextureSize();
+	}
+	m_texSize = size;
+
+	int bytes = (image.m_bpp & 0xff) >> 3;
+	unsigned char* bitmap = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(m_texSize * m_texSize * bytes, "Temp Font Bitmap");
+	MemSet(bitmap, 0, m_texSize * m_texSize * bytes);
+
+	surf.m_palette = image.m_palette;
+	surf.m_kind = image.m_kind;
+	surf.m_flags.m_unk0 = image.m_flags.m_unk0;
+	surf.m_flags.m_bit8 = image.m_flags.m_bit8;
+	surf.m_bpp = image.m_bpp;
+	surf.m_data = bitmap;
+	surf.m_width = (short) m_texSize;
+	surf.m_height = (short) m_texSize;
+	m_numGlyphs = image.m_width / p_cellWidth;
+	surf.m_levels = 1;
+
+	unsigned char* base = image.m_data;
+	int top = FUN_004c3460(surf.m_bpp & 0xff, base, image.m_width, image.m_height - 1, 1, image.m_width);
+	int bottom = FUN_004c3460(surf.m_bpp & 0xff, base + (image.m_height - 1) * image.m_width * bytes, -image.m_width, image.m_height - 1, 1, image.m_width);
+	int lastRow = image.m_height - bottom - 1;
+	int rowSpan = lastRow - top;
+	int cellH = rowSpan + 3;
+	sFontGlyph* glyph = m_glyphs;
+	int col = 0;
+	int step = bytes * p_cellWidth;
+
+	for (n = 0; n < m_numGlyphs; n++) {
+		unsigned char* src = base + col;
+		int first = FUN_004c3460(surf.m_bpp & 0xff, src, 1, p_cellWidth - 1, image.m_width, image.m_height - 1);
+		if (first == -1) {
+			break;
+		}
+		int last = FUN_004c3460(surf.m_bpp & 0xff, src + (p_cellWidth - 1) * bytes, -1, p_cellWidth - 1, image.m_width, image.m_height - 1);
+		int glyphW = p_cellWidth - last - 1 - first;
+		int cellW = glyphW + 3;
+		if (maxCell < cellW) {
+			maxCell = cellW;
+		}
+		if (cellW + cursorX > m_texSize) {
+			cursorY += cellH;
+			cursorX = 0;
+		}
+		if (cellH + cursorY > m_texSize) {
+			ok = FONT_DISPLAY->VTable0x0d4(surf.m_kind, tex, surf.m_width, surf.m_height, 1, &outId, 0);
+			if (!ok) {
+				((sTgaImage*) &image)->~sTgaImage();
+				return;
+			}
+			FONT_DISPLAY->GetTexture(tex)->VTable0x24((sTgaImage*) &surf);
+			MemSet(bitmap, 0, m_texSize * m_texSize * bytes);
+			tex = g_renderer->FUN_004c0b70(g_unk0x553888, 0, 0, 0, 1);
+			cursorY = 0;
+			cursorX = 0;
+			m_ids[m_numIds] = tex;
+			m_numIds++;
+		}
+
+		int rows = cellH - 2;
+		if (rows > 0) {
+			int row = lastRow;
+			int dstRow = cursorY + 1;
+			int copyBytes = (cellW - 2) * bytes;
+			do {
+				unsigned char* from = src + (image.m_width * row + first) * bytes;
+				unsigned char* to = bitmap + ((dstRow * m_texSize + cursorX + 1) * bytes);
+				MemCopy(to, from, copyBytes);
+				dstRow++;
+				row--;
+				rows--;
+			} while (rows != 0);
+		}
+
+		glyph->m_texture = tex;
+		glyph->m_u = (float) (cursorX + 1);
+		glyph->m_v = (float) (cursorY + 1);
+		glyph->m_w = (float) (glyphW + 1);
+		glyph->m_h = (float) (cellH - 2);
+		cursorX += cellW;
+		numGlyphs++;
+		col += step;
+		glyph++;
+	}
+
+	if (cursorX > 0 || cursorY > 0) {
+		int height = 1;
+		if (cellH + cursorY > 1) {
+			do {
+				height *= 2;
+			} while (height < cellH + cursorY);
+		}
+		surf.m_height = (short) height;
+		ok = FONT_DISPLAY->VTable0x0d4(surf.m_kind, tex, surf.m_width, surf.m_height, 1, &outId, 0);
+		if (!ok) {
+			((sTgaImage*) &image)->~sTgaImage();
+			return;
+		}
+		FONT_DISPLAY->GetTexture(tex)->VTable0x24((sTgaImage*) &surf);
+	}
+
+	cMemManager::GetInstance()->Free(bitmap);
+	((sTgaImage*) &image)->FUN_004f59c0();
+
+	glyph = m_glyphs;
+	for (n = numGlyphs; n > 0; n--) {
+		glyph->m_u = 0.5f / (float) m_texSize + (1.0f / (float) m_texSize) * glyph->m_u;
+		glyph->m_du = (glyph->m_w - 1.0f) * (1.0f / (float) m_texSize);
+		if (glyph->m_texture == tex) {
+			float height = (float) surf.m_height;
+			glyph->m_v = 0.5f / height + glyph->m_v / height;
+			glyph->m_dv = (1.0f / height) * (glyph->m_h - 1.0f);
+		}
+		else {
+			glyph->m_v = 0.5f / (float) m_texSize + (1.0f / (float) m_texSize) * glyph->m_v;
+			glyph->m_dv = (glyph->m_h - 1.0f) * (1.0f / (float) m_texSize);
+		}
+		glyph++;
+	}
+
+	m_id = p_id;
+	m_bits = bytes * 8;
+	m_numGlyphs = numGlyphs;
+	m_unk0x14 = 0.0015625f;
+	m_unk0x18 = 0.0020833334f;
+	m_unk0x2c = 1.0f;
+	m_unk0x1c = (float) (maxCell - 2);
+	m_unk0x20 = (float) rowSpan;
+	m_unk0x0c = 0;
+	m_unk0x24 = 0.0f;
+	m_unk0x28 = (float) (maxCell - 2) * 0.25f;
+
+	for (i = 0; i < 10; i++) {
+		unsigned char c = charmap[0x30 + i];
+		if (c != 0xff) {
+			if (m_unk0x24 < m_glyphs[c].m_w) {
+				m_unk0x24 = m_glyphs[c].m_w;
+			}
+		}
+	}
+
+	MemCopy(m_charmap, charmap, 0x100);
+	((sTgaImage*) &image)->~sTgaImage();
+}
+
+// FUNCTION: LEGORACERS2 0x4c3d70
+sFontTga::sFontTga()
+{
+	m_palette = 0;
+	m_data = 0;
+	m_width = 0;
+	m_height = 0;
+	m_bpp = 0;
+	m_levels = 1;
+	m_flags.m_unk0 = 0;
+	m_flags.m_bit8 = 1;
+	m_flags.m_bit9 = 0;
+	m_flags.m_bit10 = 1;
+	m_kind = -1;
+}
+
+// Sets the texture, the texture coordinates and the screen rectangle of the quad p_quad (its
+// position must already be set) for character p_char and returns its width.
+// FUNCTION: LEGORACERS2 0x4c3db0
+int sFont::FUN_004c3db0(int p_char, sOverlaySpriteDesc* p_quad, float* p_width)
+{
+	sFontGlyph* glyph = &m_glyphs[m_charmap[p_char & 0xffff]];
+
+	p_quad->m_texture = glyph->m_texture;
+	p_quad->m_uv[0].m_x = glyph->m_u;
+	p_quad->m_uv[0].m_y = glyph->m_v;
+	p_quad->m_uv[1].m_x = glyph->m_du + glyph->m_u;
+	p_quad->m_uv[1].m_y = glyph->m_dv + glyph->m_v;
+	*p_width = (m_unk0x2c + glyph->m_w) * m_unk0x14;
+	p_quad->m_rect[1].m_x = glyph->m_w * m_unk0x14 + p_quad->m_rect[0].m_x;
+	p_quad->m_rect[1].m_y = glyph->m_h * m_unk0x18 + p_quad->m_rect[0].m_y;
+	return 1;
+}
+
+// Width of the character (or special glyph) at p_text; the length of a glyph name goes to p_length.
+// FUNCTION: LEGORACERS2 0x4c3e30
+int sFont::FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width)
+{
+	if (*p_text == ' ') {
+		*p_width = m_unk0x28 * m_unk0x14;
+		return 1;
+	}
+
+	cUnk0x679b74* glyphs = g_unk0x679b74;
+	if (glyphs) {
+		if (glyphs->FUN_004c4f70(p_text, p_length)) {
+			*p_width = glyphs->FUN_004c5030(p_text, p_length, this);
+			return 1;
+		}
+	}
+
+	*p_width = (m_glyphs[m_charmap[*p_text]].m_w + m_unk0x2c) * m_unk0x14;
+	return 1;
+}
+
+// A font that shares the textures of p_parent (their use counts go up).
+// FUNCTION: LEGORACERS2 0x4c3ed0
+sFont::sFont(int p_id, sFont* p_parent)
+{
+	*this = *p_parent;
+	m_id = p_id;
+
+	for (int i = 0; i < m_numIds; i++) {
+		g_renderer->FUN_004c0ec0(m_ids[i]);
+	}
+}

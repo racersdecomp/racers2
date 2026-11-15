@@ -432,7 +432,7 @@ public:
 	virtual int VTable0x18(); // 0x4abe80
 	virtual void VTable0x1c();
 	virtual void VTable0x20();
-	virtual void VTable0x24();
+	virtual void VTable0x24(sTgaImage* p_image); // upload the pixels
 
 	void FUN_004d9610(); // drop the largest mip level
 	void FUN_004da020();

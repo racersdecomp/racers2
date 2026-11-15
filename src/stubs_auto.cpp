@@ -38,6 +38,7 @@
 #include "generalmobile.h"
 #include "hud.h"
 #include "icecrystal.h"
+#include "image.h"
 #include "inputtail.h"
 #include "joystick.h"
 #include "legocar.h"
@@ -50,8 +51,6 @@
 #include "objectlist.h"
 #include "overlay.h"
 #include "pickup.h"
-#include "profile.h"
-#include "racemanager.h"
 #include "sclist32.h"
 #include "scrollingmenu.h"
 #include "skeleton.h"
@@ -517,40 +516,6 @@ int cUnk0x535fa0::FUN_004047a0(sUnk0x4f4eb0*)
 	return 0;
 }
 
-// autostub: ?FUN_004067e0@cUnk0x554478@@QAEPAVcHudCar@@PAVcObject@@@Z
-// STUB: LEGORACERS2 0x4067e0
-cHudCar* cUnk0x554478::FUN_004067e0(cObject*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_00406810@sUnk0x554474@@QAEHG@Z
-// STUB: LEGORACERS2 0x406810
-int sUnk0x554474::FUN_00406810(unsigned short)
-{
-	return 0;
-}
-
-// autostub: ?FUN_00406930@cGfG554478@@QAEXXZ
-// STUB: LEGORACERS2 0x406930
-void cGfG554478::FUN_00406930()
-{
-}
-
-// autostub: ?FUN_00406960@cNetScreenA@@QAEXXZ
-// STUB: LEGORACERS2 0x406960
-void cNetScreenA::FUN_00406960()
-{
-}
-
-// autostub: ?FUN_00406980@cUnk0x554478@@QAEHPAVcObject@@@Z
-// Callees of the HUD unit (w/g40, hud.cpp) that are not decompiled yet.
-// STUB: LEGORACERS2 0x406980
-int cUnk0x554478::FUN_00406980(cObject*)
-{
-	return 0;
-}
-
 // autostub: ??0sVec2@@QAE@XZ
 // STUB: LEGORACERS2 0x409190
 sVec2::sVec2()
@@ -766,34 +731,6 @@ void FUN_004b95e0()
 // autostub: ?FUN_004bec30@cGfDisplayView@@QAEXHHH@Z
 // STUB: LEGORACERS2 0x4bec30
 void cGfDisplayView::FUN_004bec30(int, int, int)
-{
-}
-
-// autostub: ??0cUnk0x4c3540@@QAE@HPBD0HH@Z
-// Font (other cluster); signatures from g25.
-// STUB: LEGORACERS2 0x4c3540
-cUnk0x4c3540::cUnk0x4c3540(int, const char*, const char*, int, int)
-{
-}
-
-// autostub: ?FUN_004c3db0@sFont@@QAEHHPAUsOverlaySpriteDesc@@PAM@Z
-// sFont::FUN_004c3db0: not referenced by our code, but names a call target in the original
-// STUB: LEGORACERS2 0x4c3db0
-int sFont::FUN_004c3db0(int, sOverlaySpriteDesc*, float*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004c3e30@sFont@@QAEHPBGPAHPAM@Z
-// STUB: LEGORACERS2 0x4c3e30
-int sFont::FUN_004c3e30(const unsigned short*, int*, float*)
-{
-	return 0;
-}
-
-// autostub: ??0cUnk0x4c3540@@QAE@HPAV0@@Z
-// STUB: LEGORACERS2 0x4c3ed0
-cUnk0x4c3540::cUnk0x4c3540(int, cUnk0x4c3540*)
 {
 }
 
@@ -1167,8 +1104,8 @@ void cTexture::VTable0x20()
 {
 }
 
-// autostub: ?VTable0x24@cTexture@@UAEXXZ
-void cTexture::VTable0x24()
+// autostub: ?VTable0x24@cTexture@@UAEXPAUsTgaImage@@@Z
+void cTexture::VTable0x24(sTgaImage*)
 {
 }
 

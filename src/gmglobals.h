@@ -21,7 +21,8 @@ class cLocalisation;     // 0x74 the localisation object
 class cGameFlow;         // 0x78 the front-end / game flow manager (ctor 0x426f20; gameflow.h)
 typedef cGameFlow cHudResources;
 struct sUnk0x554474;     // 0x7c "Race Manager" (ctor 0x40b9c0)
-struct cUnk0x554478;     // 0x80 "Battle Manager" (ctor 0x406040)
+class cBattleManager;    // 0x80 "Battle Manager" (ctor 0x406040; battlemanager.h)
+typedef cBattleManager cUnk0x554478;
 class cUnk0x55447c;      // 0x84 "Foyer Manager" (ctor 0x43a2f0; foyer.h)
 class cSaveGame;         // 0x8c game progress / save data (ctor 0x410fc0; gameprogress.h)
 class cHudManager;       // 0x88 "HUD Manager" (ctor 0x432e40; hud.h)

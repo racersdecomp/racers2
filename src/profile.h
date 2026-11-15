@@ -54,21 +54,8 @@ public:
 	int m_unk0x00; // 0x00
 };
 
-// Font loaded from "game data\fonts\print_font.tga", 0x1d54 bytes.
-class cUnk0x4c3540 {
-public:
-	cUnk0x4c3540(int p_a, const char* p_file, const char* p_charset, int p_c, int p_d); // 0x4c3540
-	cUnk0x4c3540(int p_a, cUnk0x4c3540* p_parent);                                       // 0x4c3ed0 derived font
-
-	char m_unk0x00[0x14]; // 0x00
-	float m_unk0x14;      // 0x14 character width
-	float m_unk0x18;      // 0x18 character height
-	char m_unk0x1c[0x10]; // 0x1c
-	float m_unk0x2c;      // 0x2c
-	char m_unk0x30[0x1d30 - 0x30];
-	int m_ids[8];         // 0x1d30 texture ids
-	int m_numIds;         // 0x1d50
-};
+// The font class (sFont, overlay.h; unit 0x4c3450, font.cpp).
+typedef sFont cUnk0x4c3540;
 
 // Sprite description (sOverlaySpriteDesc).
 // SIZE 0x54
