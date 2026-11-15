@@ -667,13 +667,9 @@ void sUnk0x08::FUN_004b5fd0(int p_id, short p_texture, unsigned char p_a, unsign
 // ---------------------------------------------------------------------------
 
 // FUNCTION: LEGORACERS2 0x4b5ff0
-cAISupervisor::cAISupervisor(sObjectDesc* p_desc) : cObject(8, p_desc, 0)
+cAISupervisor::cAISupervisor(sObjectDesc* p_desc)
+	: cObject(8, p_desc, 0), m_count(*(int*) ((char*) p_desc + 0x40)), m_unk0x45c(*(int*) ((char*) p_desc + 0x3c)), m_unk0x460(*(int*) ((char*) p_desc + 0x38)), m_unk0x864(*(int*) ((char*) p_desc + 0x34)), m_agentCount(0)
 {
-	m_count = *(int*) ((char*) p_desc + 0x40);
-	m_unk0x45c = *(int*) ((char*) p_desc + 0x3c);
-	m_unk0x460 = *(int*) ((char*) p_desc + 0x38);
-	m_unk0x864 = *(int*) ((char*) p_desc + 0x34);
-	m_agentCount = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4b6060

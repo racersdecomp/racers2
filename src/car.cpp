@@ -146,17 +146,16 @@ int cCar::VTable0x18(float p_time)
 	if (m_unk0x1b0 > 0.0f) {
 		float oldAccel = m_unk0x18c;
 		float oldSteer = m_unk0x190;
-		cMobileBody& body = *this;
+		cMobileBody& body = *(cMobileBody*) ((char*) this + 0x58); // the cMobileBody base, without the null check
 		body.VTable0x4c();
 		if (oldSteer != 0.0f) {
-			return 1;
+			changed = 1;
+		}
+		else if (oldAccel != 0.0f) {
+			changed = 1;
 		}
 
-		if (oldAccel != 0.0f) {
-			return 1;
-		}
-
-		return 0;
+		return changed;
 	}
 
 	sControllerState state;

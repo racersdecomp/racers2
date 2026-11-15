@@ -96,9 +96,8 @@ inline cStartLightsManager* FUN_inline_NewStartLightsManager(sObjectDescHeader p
 
 // FUNCTION: LEGORACERS2 0x40b9c0
 sUnk0x554474::sUnk0x554474(sObjectDescHeader* p_desc)
-	: cObject(9, (sObjectDesc*) p_desc, 0), m_time(0), m_unk0x60(0), m_unk0x64(0), m_unk0x6c(0)
+	: cObject(9, (sObjectDesc*) p_desc, 0), m_time(0), m_unk0x60(0), m_unk0x64(0), m_unk0x6c(0), m_state(10)
 {
-	m_state = 10;
 }
 
 // SYNTHETIC: LEGORACERS2 0x40ba10
@@ -802,12 +801,7 @@ cCutscene* sUnk0x554474::FUN_0040e9c0(int p_won)
 	if (g_unk0x53e3c0->m_unk0x08 == 6) {
 		if (g_unk0x53e3c0->m_unk0x0c == 0 || g_unk0x53e3c0->m_unk0x10 == 5) {
 			if (m_unk0x78 != 0) {
-				const char* name = "boss_win";
-				if (p_won == 0) {
-					name = "boss_lose";
-				}
-
-				return FUN_0047f990(name);
+				return FUN_0047f990(p_won ? "boss_win" : "boss_lose");
 			}
 		}
 		else if (p_won != 0) {

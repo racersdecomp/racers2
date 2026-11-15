@@ -55,8 +55,10 @@ void sRainSplash::FUN_0046b310(float p_aspect)
 
 // FUNCTION: LEGORACERS2 0x46b470
 cRain::cRain(sWorldRainDesc* p_desc, cObject* p_owner)
-	: m_drops(0), m_flash(0), m_lines(0), m_quads(0), m_numDrops(p_desc->m_numDrops), m_owner((cCamera*) p_owner)
+	: m_drops(0), m_flash(0), m_lines(0), m_quads(0)
 {
+	m_numDrops = p_desc->m_numDrops;
+	m_owner = (cCamera*) p_owner;
 }
 
 // The thunder sounds are shared by all rains (function-local statics of cRain::VTable0x00 in
@@ -804,9 +806,9 @@ void cRain::FUN_0046d3c0()
 }
 
 // FUNCTION: LEGORACERS2 0x46d540
-cWorldRain::cWorldRain(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cWorldRain::cWorldRain(sObjectDesc* p_desc)
+	: cObject(9, p_desc, 0), m_count(0)
 {
-	m_count = 0;
 	m_desc = *(sWorldRainDesc*) p_desc;
 }
 

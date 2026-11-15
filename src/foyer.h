@@ -67,10 +67,9 @@ struct sFoyerVec3Zero : public sVec3 {
 		m_y = 0;
 		m_z = 0;
 	}
-	sFoyerVec3Zero& operator=(const sVec3& p_other)
+	void operator=(const sVec3& p_other)
 	{
 		*(sVec3*) this = p_other;
-		return *this;
 	}
 };
 

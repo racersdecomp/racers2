@@ -356,22 +356,20 @@ int cWaterCourse::VTable0x18(float p_time)
 	for (int i = 0; i < m_desc.m_numPoints; i++) {
 		sWaterSegment* seg = (sWaterSegment*) ((char*) m_segments + i * 0x3c);
 		float a = m_desc.m_scrollSpeed0 * 0.001f;
-		float b;
 		if (m_desc.m_reverse == 0) {
 			seg->m_v0 = a + seg->m_v0;
-			b = m_desc.m_scrollSpeed1 * 0.001f + seg->m_v1;
+			seg->m_v1 = m_desc.m_scrollSpeed1 * 0.001f + seg->m_v1;
 		}
 		else {
-			seg->m_v0 = seg->m_v0 - a;
-			b = seg->m_v1 - m_desc.m_scrollSpeed1 * 0.001f;
+			seg->m_v0 -= a;
+			seg->m_v1 -= m_desc.m_scrollSpeed1 * 0.001f;
 		}
 
-		seg->m_v1 = b;
-		if (8.0f <= seg->m_v0) {
+		if (seg->m_v0 >= 8.0f) {
 			seg->m_v0 = seg->m_v0 - 8.0f;
 		}
 
-		if (8.0f <= seg->m_v1) {
+		if (seg->m_v1 >= 8.0f) {
 			seg->m_v1 = seg->m_v1 - 8.0f;
 		}
 

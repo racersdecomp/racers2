@@ -164,12 +164,12 @@ int FUN_00502fc0(void* p_wav, WAVEFORMATEX** p_a, void** p_b, int* p_c, int* p_d
 	if (p_d) {
 		*p_d = 0;
 	}
-	const int* riff = (const int*) "RIFF";
-	const int* form = (const int*) "FORM";
-	if (*p_header == *riff) {
+	const char* riff = "RIFF";
+	const char* form = "FORM";
+	if (*p_header == *(const int*) riff) {
 		return FUN_00503050(p_header, p_a, p_b, p_c, p_d);
 	}
-	if (*p_header == *form) {
+	if (*p_header == *(const int*) form) {
 		return FUN_00502d10(p_header, p_a, p_b, p_c, p_d);
 	}
 	return 0;
