@@ -63,7 +63,7 @@ public:
 	                             // its address because cUnk0x54 has an int VTable0x30
 	virtual void VTable0x34(int) {}
 	virtual int VTable0x38() { return 0; }
-	virtual void VTable0x3c(int, int) {}
+	virtual void VTable0x3c(const sName24* p_event, cObject* p_sender) {} // event notification (0x4038e0)
 	virtual int VTable0x40() { return 0; }
 	virtual int VTable0x44(int, int) { return 0; }
 	virtual void VTable0x48(int) {}

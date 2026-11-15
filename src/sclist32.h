@@ -14,7 +14,8 @@ class cCollisionList; // collisionworld.h
 // What a collision body's m_owner (0x34) points at; the queries collect these. Provisional view of
 // cUnk0x54 (whose m_unk0x08 is the body).
 struct sCollisionShape {
-	char m_unk0x00[0x08];          // 0x00
+	char m_unk0x00[0x04];          // 0x00
+	class cObject* m_owner;        // 0x04
 	cUnk0x4d7eb0* m_unk0x08;       // 0x08
 };
 

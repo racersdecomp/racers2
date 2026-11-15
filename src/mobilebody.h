@@ -83,7 +83,7 @@ public:
 	virtual int VTable0x20();                        // 0x2c: 0x403910
 	// Same name as cObject's slot 9 (cGeneralMobile overrides both with one function).
 	virtual int VTable0x24();                        // 0x30: 0x403910
-	virtual int VTable0x34(int p_a);                 // 0x34: 0x403900
+	virtual int VTable0x34(struct sContact* p_contact); // 0x34: 0x403900, collision response (collisiongrid.h)
 	virtual void VTable0x38(int p_a);                // 0x38: 0x403930
 	virtual void VTable0x3c(int p_a, int p_b);       // 0x3c: 0x4038e0
 	virtual void FUN_0042f190()                      // 0x40: 0x42f190, store the current state

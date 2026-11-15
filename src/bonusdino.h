@@ -1,0 +1,19 @@
+#ifndef BONUSDINO_H
+#define BONUSDINO_H
+
+#include "bonusgame.h"
+
+// Bonus game with the "bonus_dino.md2" model and the barrel HUD graphics. The name is a guess from
+// the model name. Vtable 0x534334 (36 slots); size is that of cBonusGame.
+// VTABLE: LEGORACERS2 0x534334
+class cBonusDino : public cBonusGame {
+public:
+	cBonusDino();          // 0x495480
+	virtual ~cBonusDino(); // 0x4954c0 (deleting), 0x4954e0
+	virtual void VTable0x54(int p_flag);
+	virtual void VTable0x58();
+	virtual void VTable0x60();
+	// Slot 0x68 (0x4984f0) is defined in a later unit and not declared here yet.
+};
+
+#endif // BONUSDINO_H

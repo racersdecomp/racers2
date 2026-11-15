@@ -6,6 +6,7 @@
 // RGBA colour, stored as the four bytes r, g, b, a.
 struct sColour {
 	sColour() {}
+	sColour(unsigned int p_rgb); // 0x474280: from 0xRRGGBB (not decompiled)
 	sColour(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
 		: m_r(p_r), m_g(p_g), m_b(p_b), m_a(p_a)
 	{

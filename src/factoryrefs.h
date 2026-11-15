@@ -4,11 +4,18 @@
 #include "secondaryfxmanager.h"
 
 // Global object at 0x5543f8 (also used by cLR2App's settings code, 0x40a7d0). Not decompiled.
+class cUnk0x496120;
+
 class cUnk0x5543f8 {
 public:
+	cUnk0x496120* FUN_00496120(); // 0x496120: returns m_unk0xa4 (bonuspickup.h)
+
 	// Empty: 0x479030, the shared bare ret the original link folded many empty functions into.
 	// It is annotated as cSecondaryFXManager::FUN_004aa790, so call that copy.
 	void FUN_00479030() { ((cSecondaryFXManager*) this)->cSecondaryFXManager::FUN_004aa790(); }
+
+	char m_unk0x00[0xa4];    // 0x00
+	cUnk0x496120* m_unk0xa4; // 0xa4
 };
 
 extern cUnk0x5543f8 g_unk0x5543f8;

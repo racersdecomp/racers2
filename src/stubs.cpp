@@ -7,6 +7,9 @@
 
 #include "anmcache.h"
 #include "app.h"
+#include "bonusgame.h"
+#include "bonuspickup.h"
+#include "chatbox.h"
 #include "checkpoint.h"
 #include "collisionupdate.h"
 #include "controller.h"
@@ -359,6 +362,30 @@ float g_unk0x5790d4;
 // GLOBAL: LEGORACERS2 0x58b8f0
 IDirect3DDevice8* g_unk0x58b8f0;
 
+// Bonus games / chat box (sg7). Provisional.
+// GLOBAL: LEGORACERS2 0x53e3c0
+sUnk0x53e3c0* g_unk0x53e3c0;
+
+// GLOBAL: LEGORACERS2 0x554490
+cUnk0x554490* g_unk0x554490;
+
+// GLOBAL: LEGORACERS2 0x5544a4
+cUnk0x5544a4* g_unk0x5544a4;
+
+// GLOBAL: LEGORACERS2 0x5544b0
+sUnk0x5544b0* g_unk0x5544b0;
+
+// GLOBAL: LEGORACERS2 0x5544b4
+cBonusGame* g_unk0x5544b4;
+
+// Description of the bonus pickup's child model (dynamic initialiser 0x495b90 / 0x495ba0, not
+// decompiled).
+// GLOBAL: LEGORACERS2 0x5780e0
+sGeneralMobileDesc g_unk0x5780e0;
+
+// GLOBAL: LEGORACERS2 0x5790cc
+float g_unk0x5790cc;
+
 // Vertex and index tables for the shapes drawn by the visualisation code (initialised data).
 // GLOBAL: LEGORACERS2 0x54baa4
 void* g_unk0x54baa4;
@@ -521,6 +548,16 @@ cMiniFig::cMiniFig(sMiniFigDesc* p_desc) : cObject(10, (sObjectDesc*) p_desc, 0)
 {
 }
 
+// STUB: LEGORACERS2 0x45feb0
+void cUnk0x554490::FUN_0045feb0(int p_a, const sName24& p_name, float p_time, int p_b)
+{
+}
+
+// STUB: LEGORACERS2 0x460050
+void cUnk0x554490::FUN_00460050(int p_a)
+{
+}
+
 // STUB: LEGORACERS2 0x46fb50
 void cUnk0x684::FUN_0046fb50(float p_time)
 {
@@ -574,6 +611,16 @@ void cUnk0x4731f0::FUN_00473c60()
 
 // STUB: LEGORACERS2 0x473c80
 void cUnk0x4731f0::FUN_00473c80()
+{
+}
+
+// STUB: LEGORACERS2 0x473fb0
+void cUnk0x496130::FUN_00473fb0(sVec3* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d)
+{
+}
+
+// STUB: LEGORACERS2 0x474280
+sColour::sColour(unsigned int p_rgb)
 {
 }
 
@@ -750,10 +797,46 @@ void cUnk0x47b230::FUN_0047b260()
 {
 }
 
+// STUB: LEGORACERS2 0x4917c0
+void cUnk0x5544a4::FUN_004917c0(cObject* p_object)
+{
+}
+
 // STUB: LEGORACERS2 0x493550
 int cLR2App::VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
 {
 	return 0;
+}
+
+// STUB: LEGORACERS2 0x496700
+cBonusGame::cBonusGame()
+	: cObject(0, 0, 0)
+{
+}
+
+// STUB: LEGORACERS2 0x496750
+cBonusGame::~cBonusGame()
+{
+}
+
+// STUB: LEGORACERS2 0x496f00
+void cBonusGame::VTable0x54(int p_flag)
+{
+}
+
+// STUB: LEGORACERS2 0x497090
+void cBonusGame::VTable0x58()
+{
+}
+
+// STUB: LEGORACERS2 0x497820
+void cBonusGame::FUN_00497820(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x497f50
+void cBonusGame::VTable0x60()
+{
 }
 
 // STUB: LEGORACERS2 0x49b5a0
@@ -1130,13 +1213,15 @@ void sFont::FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width)
 }
 
 // STUB: LEGORACERS2 0x4c4140
-void sUnk0x4faef0Owner::FUN_004c4140(int p_a)
+sVec3* sUnk0x4faef0Owner::FUN_004c4140(sVec3* p_out)
 {
+	return p_out;
 }
 
 // STUB: LEGORACERS2 0x4c41a0
-void sUnk0x4faef0Owner::FUN_004c41a0(int p_a)
+sVec3* sUnk0x4faef0Owner::FUN_004c41a0(sVec3* p_out)
 {
+	return p_out;
 }
 
 // STUB: LEGORACERS2 0x4c4cb0
@@ -1496,6 +1581,21 @@ void cSoundDriver0x4ef930::ReleaseSound(cSoundInstance* p_sound) {}
 void cSoundDriver0x4ef930::VTable0x1c() {}
 void cSoundDriver0x4ef930::Update(cSoundInstance* p_sound) {}
 
+// Virtual slots of cBonusGame that nothing in the decompiled code calls directly.
+void cBonusGame::VTable0x5c() {}
+void cBonusGame::VTable0x64() {}
+void cBonusGame::VTable0x6c() {}
+void cBonusGame::VTable0x70() {}
+void cBonusGame::VTable0x78() {}
+int cBonusGame::VTable0x7c(float p_time)
+{
+	return 0;
+}
+void cBonusGame::VTable0x80() {}
+void cBonusGame::VTable0x84() {}
+void cBonusGame::VTable0x88() {}
+void cBonusGame::VTable0x8c() {}
+
 // 0x479030 is the shared bare ret, annotated as cSecondaryFXManager::FUN_004aa790
 // (secondaryfxmanager.cpp); these copies are folded into it in the original.
 void cControllerRecord::FUN_00479030() {}
@@ -1541,7 +1641,7 @@ int cMobileBody::VTable0x24()
 {
 	return 0;
 }
-int cMobileBody::VTable0x34(int p_a)
+int cMobileBody::VTable0x34(sContact* p_contact)
 {
 	return 0;
 }

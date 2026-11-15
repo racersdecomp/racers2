@@ -91,9 +91,9 @@ public:
 	virtual void VTable0x3c();
 	virtual void VTable0x40();
 	virtual void VTable0x44();
-	virtual void VTable0x48();
-	virtual void VTable0x4c();
-	virtual void VTable0x50();
+	virtual void VTable0x48(void* p_msg, int p_size, int p_type, int p_player, void* p_out); // send a message (chat box)
+	virtual int VTable0x4c(int p_handle);
+	virtual void VTable0x50(int p_handle);
 	virtual void VTable0x54();
 	virtual void VTable0x58();
 	virtual void VTable0x5c();
