@@ -487,29 +487,6 @@ void sVec3Sub::FUN_0043d230(const sVec3& p_other)
 {
 }
 
-// STUB: LEGORACERS2 0x43f200
-void sVec3Ext::FUN_0043f200(const sVec3& p_other)
-{
-}
-
-// STUB: LEGORACERS2 0x44db00
-int cUnk0x554494::FUN_0044db00(const char* p_name, int* p_result)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x44dcf0
-int cUnk0x554494::FUN_0044dcf0(const char* p_name, int* p_result)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x44dec0
-int cUnk0x554494::FUN_0044dec0(const char* p_name)
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x45c660
 sCineEntry::sCineEntry()
 {

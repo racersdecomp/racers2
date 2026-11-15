@@ -8,12 +8,6 @@
 // ---------------------------------------------------------------------------
 #include "skeleton.h"
 
-// STUB: LEGORACERS2 0x43f8d0
-cUnk0x5308d0::cUnk0x5308d0(cTypeId p_type, sGeneralMobileDesc* p_desc)
-	: cGeneralMobile(p_type, p_desc), m_unk0x180(0), m_unk0x184(1), m_unk0x188(0)
-{
-}
-
 // GLOBAL: LEGORACERS2 0x530c58
 float g_unk0x530c58 = 0.0055555557f;
 
@@ -84,9 +78,6 @@ sSlizerVecPair::sSlizerVecPair()
 #include "camerarig.h"
 #include "icecrystal.h"
 // cUnk0x4d62b0 is the engine cluster's cSplineSkeleton (splineskeleton.h): drop these 3 stubs there.
-// STUB: LEGORACERS2 0x44e190
-void cUnk0x554494::FUN_0044e190(int p_a, int p_b, int p_c) {}
-
 // STUB: LEGORACERS2 0x4c26e0
 void sCamOwner::FUN_004c26e0(int p_a) {}
 
@@ -485,21 +476,6 @@ sObjectDesc* g_unk0x554508[8];
 // STUB: LEGORACERS2 0x4c80d0
 void cLegoCarBody::FUN_004c80d0() {}
 
-// STUB: LEGORACERS2 0x43f4a0
-void cUnk0x43eb40::FUN_0043f4a0(float p_a) {}
-
-// STUB: LEGORACERS2 0x43f4e0
-void cUnk0x43eb40::FUN_0043f4e0(float p_a) {}
-
-// STUB: LEGORACERS2 0x43f520
-int cUnk0x43eb40::FUN_0043f520(float p_a) { return 0; }
-
-// STUB: LEGORACERS2 0x440060
-int cLegoShellBrick::FUN_00440060() { return 0; }
-
-// STUB: LEGORACERS2 0x440070
-sQuat* cLegoShellBrick::FUN_00440070() { return 0; }
-
 // STUB: LEGORACERS2 0x45e960
 void cUnk0x5543f8::FUN_0045e960(cUnk0x48* p_model) {}
 
@@ -509,29 +485,12 @@ void cUnk0x5543f8::FUN_0045edf0(int p_a, cMobileBody* p_b, int p_c) {}
 // STUB: LEGORACERS2 0x45ee30
 void cUnk0x5543f8::FUN_0045ee30(int p_a) {}
 
-// STUB: LEGORACERS2 0x43ff70
-void cUnk0x48::FUN_0043ff70()
-{
-	if (m_unk0xa8 == -1 && *(int*) ((char*) this + 0xac) == -1) {
-		m_flags &= ~0x10;
-	}
-	else {
-		m_flags |= 0x10;
-	}
-}
-
 // STUB: LEGORACERS2 0x45e930
 void cUnk0x5543f8::FUN_0045e930(cUnk0x48* p_model, int p_a) {}
 
 // STUB: LEGORACERS2 0x44b2f0
 cLegoWheel::cLegoWheel(sObjectDesc* p_desc)
 	: cUnk0x5308d0(9, (sGeneralMobileDesc*) p_desc)
-{
-}
-
-// STUB: LEGORACERS2 0x43eb40
-cUnk0x43eb40::cUnk0x43eb40(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0)
 {
 }
 
@@ -551,40 +510,6 @@ cImpactSounds* g_unk0x5544c8;
 
 // STUB: LEGORACERS2 0x46a100
 void cUnk0x46a100::FUN_0046a100(sVec3* p_out)
-{
-}
-
-// STUB: LEGORACERS2 0x44d8c0
-int cUnk0x554494::FUN_0044d8c0(int p_a, int p_b)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x44d920
-int cUnk0x554494::FUN_0044d920(int p_a)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x44d940
-int cUnk0x554494::FUN_0044d940(int p_a, int p_b)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x44da70
-int cUnk0x554494::FUN_0044da70(int p_a)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x44dfe0
-void cUnk0x554494::FUN_0044dfe0(int p_a, int p_b)
-{
-}
-
-// STUB: LEGORACERS2 0x44e060
-void cUnk0x554494::FUN_0044e060(int p_a, int p_b, int p_c)
 {
 }
 
@@ -613,12 +538,6 @@ void cMiniFigPart::FUN_004c2b60(sVec3* p_pos, sQuat* p_rot)
 // STUB: LEGORACERS2 0x452460
 cMiniFigBase::cMiniFigBase(sGeneralMobileDesc* p_desc) : cUnk0x5308d0(0, p_desc) {}
 
-// STUB: LEGORACERS2 0x44d870
-const sFileName* cUnk0x554494::FUN_0044d870(int p_a, int p_b)
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x4524c0
 void cMiniFigPart::FUN_004524c0(cMiniFigCar* p_car, int p_a) {}
 
@@ -630,15 +549,6 @@ void cMiniFigPart::FUN_00453210(int p_a) {}
 
 // STUB: LEGORACERS2 0x4c75d0
 void cUnk0x38::FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b) {}
-
-// STUB: LEGORACERS2 0x4403a0
-float cUnk0x4403a0::FUN_004403a0()
-{
-	return 0.0f;
-}
-
-// STUB: LEGORACERS2 0x4403f0
-void cUnk0x5430f8::FUN_004403f0(const sMiniFigColour* p_colour, float p_strength) {}
 
 // STUB: LEGORACERS2 0x4766c0
 void cUnk0x4766c0::FUN_004766c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag) {}

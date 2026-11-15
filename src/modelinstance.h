@@ -9,6 +9,7 @@ class cObject;
 
 // sVec3 helper that is not in maths.h yet. 0x43f200 is outside this unit.
 struct sVec3Ext : public sVec3 {
+	void FUN_0043f1c0(const sVec3& p_other); // componentwise minimum
 	void FUN_0043f200(const sVec3& p_other); // componentwise maximum
 };
 
