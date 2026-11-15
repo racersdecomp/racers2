@@ -172,9 +172,8 @@ class cMenuSlider : public cMenuItem {
 public:
 	cMenuSlider();
 
-	// 0x41a340 (ret 0x20: eight arguments, as the front-end passes them; not decompiled, stub in stubs_ui.cpp)
 	void FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, float p_step, const void* p_labels,
-		int p_leftText, int p_rightText, float p_speed);
+		int p_leftText, int p_rightText, float p_width);
 	void FUN_0041a7c0();                      // place the thumb
 	float FUN_0041ab60();                     // mouse position on the track, 0 - 1
 	int FUN_0041abf0(float p_value, float* p_out); // nearest step
