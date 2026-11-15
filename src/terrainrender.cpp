@@ -1056,29 +1056,26 @@ void cDisplay::FUN_004ec2c0(int p_value)
 		return;
 	}
 
-	sUnk0x4c06d0 material;
+	sMaterialInfo material; // the inline constructor clears 0x48, 0x54 and 0x4c
 	sMaterialParams params;
 
-	FIELD(int, &material, 0x48) = 0;
-	FIELD(int, &material, 0x54) = 0;
-	FIELD(char, &material, 0x4c) = 0;
 	p_value = 0;
 	unsigned char black = FUN_inline_FloatToInt(*(float*) &p_value);
-	params.m_colour1[0] = black;
-	params.m_colour1[1] = black;
-	params.m_colour1[2] = black;
-	params.m_colour1[3] = black;
-	params.m_unk0x08 = -1;
-	params.m_unk0x10 = 0;
-	params.m_unk0x14 = 0;
+	params.m_diffuse.m_r = black;
+	params.m_diffuse.m_g = black;
+	params.m_diffuse.m_b = black;
+	params.m_diffuse.m_a = black;
+	*(int*) &params.m_ambient = -1;
+	params.m_emissive = 0.0f;
+	params.m_power = 0.0f;
 	p_value = 0;
 	black = FUN_inline_FloatToInt(*(float*) &p_value);
-	params.m_colour2[0] = black;
-	params.m_colour2[1] = black;
-	params.m_colour2[2] = black;
-	params.m_colour2[3] = black;
-	params.m_unk0x18 = 0;
-	params.m_type = 4 - (IsHardwareTnL() != 1);
+	params.m_specular.m_r = black;
+	params.m_specular.m_g = black;
+	params.m_specular.m_b = black;
+	params.m_specular.m_a = black;
+	params.m_opacity = 0.0f;
+	params.m_blend = 4 - (IsHardwareTnL() != 1);
 	material.FUN_004c11e0(params);
 	m_unk0xc7ed8 = ((cUnk0x549dfcView*) this)->FUN_004c0770(&material, 0);
 	m_numVertices = 0x2420;

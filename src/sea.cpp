@@ -99,7 +99,7 @@ void cSea::FUN_004a2f10()
 
 	material.m_unk0x48 = 1;
 	cSeaRenderer* renderer;
-	m_unk0x1d8 = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c0770((sUnk0x4c06d0*) &material, 1);
+	m_unk0x1d8 = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c0770((sMaterialInfo*) &material, 1);
 	m_unk0x1e0 = -1;
 	m_unk0x1dc = -1;
 	m_unk0x1dc = g_renderer->FUN_004c0b70((const char*) &m_desc.m_texture, 0, -1, 1, 1);
