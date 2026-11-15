@@ -1,3 +1,4 @@
+#include "gameprogress.h"
 #include "scripttrigger.h"
 
 // Static initialisers: 0x47e7e0 (2 pi, maths.h), 0x47e800 (g_unk0x572d40), 0x47e820, 0x47e850,
@@ -185,7 +186,7 @@ int cScriptTrigger::VTable0x18(float p_dt)
 // FUNCTION: LEGORACERS2 0x47ec70
 void cScriptTrigger::FUN_0047ec70()
 {
-	cUnk0x554484* checker = g_unk0x554484;
+	cSaveGame* checker = g_unk0x554484;
 	int arg = m_cutscene1->m_unk0xad8;
 	cUnk0x5331f0* marker = FUN_0047e360();
 	void* player = marker->m_unk0x5c;

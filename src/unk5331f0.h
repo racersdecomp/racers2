@@ -6,10 +6,7 @@
 
 typedef cUnk0x40b840 sTexHandle; // texture handle with the out-of-line constructor 0x40b840 (profile.h)
 
-struct sPoint2 {
-	float m_x;
-	float m_y;
-};
+#include "mousecursor.h" // sPoint2
 
 #define FUN_004af2f0 FUN_004af2f0_soundmanager
 #include "soundmanager.h"

@@ -44,6 +44,37 @@ with string references annotated; `... xref 0x549b7c` finds code referencing an 
   of near-misses, so a diff means the source shape is still wrong.
 - Never add original game data, the exe, string dumps or raw Ghidra output to the repo.
 
+## Stubs are generated; precheck before you report
+
+- **Do not hand-write trivial stubs.** Declare what you call (in your header or `src/stubs.h`) and
+  build: `tools/cmp.sh` runs `tools/autostub.py`, which collects the link's unresolved externals,
+  demangles them and writes `src/stubs_auto.cpp` (typed definitions returning 0 / doing nothing),
+  then relinks. A stub disappears by itself once a real definition exists; the file is sorted and
+  deterministic. Commit it with your work; on a merge conflict take either side and rebuild
+  (`.gitattributes` merges it with `union`, and autostub regenerates it from scratch).
+- Annotations: a name with an address (`FUN_004c0770`, `cFoo::FUN_004c0770`) gets
+  `// STUB: LEGORACERS2 0x...` unless that address is annotated elsewhere, is a shared folded body,
+  the method overrides a base-class method of the same name, or two stubs claim it. Anything else
+  (constructors, `VTable0xNN`, data) is unannotated unless `tools/stub_addresses.txt` gives it an
+  address (`<signature> 0xADDR [dims] # comment`; signatures as printed in
+  `build/autostub_report.txt`). Data is only annotated when listed there. A stub nothing in our
+  code references is dropped, unless its mangled name is listed with `keep` (useful when the STUB
+  only names a call target in the original's code).
+- Hand-written stubs (`src/stubs.cpp`) are only for what cannot be generated: constructors whose base
+  has no default constructor, bodies that must do something (`return p_out;`), C-linkage symbols,
+  data with initialisers or a real layout. autostub prints `NEEDS A HAND-WRITTEN STUB` for these.
+- `LR2_AUTOSTUB=0 tools/cmp.sh` disables it; with `LR2_ONLY` the mirror gets its own generated file.
+- Before reporting (workers) and before committing a merge (integrators), run
+  `tools/precheck.sh [--notes C:/Users/dcole/src/lr2/notes/workers/<tag>.md] [--base <ref>]` from the
+  worktree root. It prints PASS/FAIL with file:line for: (a) addresses annotated twice (FOLDED
+  allowed) and annotations reccmp drops (a comment between `// FUNCTION:` and the definition), (b) `// GLOBAL:` inside cGameManager (0x5543f8-0x55dfd8) or on shared constants
+  (`tools/shared_constants.txt`, regenerate with `tools/shared_constants.py`), (c) collapsed
+  backslashes in path literals (checked against the exe's strings), (d) empty placeholder classes
+  that are allocated or embedded, (e) every function at 100% on the base (default: merge-base with
+  `integration`; built once per commit, JSON cached in `notes/reccmp_cache/`) still at 100%, (f)
+  your functions below 70% without CLOSE-REVIEWED / REVIEWED-OK in the notes file. `--static` runs
+  a-d only (seconds). Fix every FAIL or explain it in your report.
+
 ## Working in parallel
 
 `src/stubs.cpp` / `src/stubs.h` hold `// STUB:` placeholders and provisional class declarations for
@@ -124,8 +155,9 @@ When you are assigned units:
 `tools/worktree.sh <tag>` creates branch `w/<tag>` in `../lr2-wt/<tag>`. In a worktree you have the
 whole tree to yourself, so the "Working in parallel" restrictions do not apply:
 
-- Edit any file, including `src/stubs.cpp` and `src/stubs.h` (remove a stub when you implement the
-  function; add stubs for new callees). No private stub copies, no `LR2_ONLY`.
+- Edit any file, including `src/stubs.cpp` and `src/stubs.h`. Stubs for new callees are generated
+  (see "Stubs are generated" above); never add a private `stubs_<tag>.cpp` of trivial stubs. No
+  `LR2_ONLY`.
 - Build and compare with plain `tools/cmp.sh [0xADDR]` from the worktree root; it finds the
   toolchain, venv and original exe in the main checkout (`$LR2_SHARED` after `source tools/env.sh`).
 - Local-only reference material is NOT in the worktree. Read it from the main checkout:

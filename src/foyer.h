@@ -1,0 +1,175 @@
+#ifndef FOYER_H
+#define FOYER_H
+
+#include "posobject.h"
+#include "gmglobals.h"
+#include "gamemanager.h"
+#include "terrain.h"
+#include "gameprogress.h"
+#include "secondaryfxmanager.h"
+#include "hud.h"
+
+// Unit 0x43a0d0 - 0x43b370: the foyer (the hub the player walks around in between races): its
+// start positions (cFoyerStartPos), the hot spots registered with it (cFoyerHotSpot, in
+// foyerhotspot.h) and the foyer controller object that the pointer at 0x55447c points at. The
+// controller's name is not known; it keeps its provisional name cUnk0x55447c. Names of members are
+// guesses from behaviour. Callee classes below are minimal declarations of code in other units.
+
+class cFoyerHotSpot;
+class cCutscene;
+
+// Pieces of other units: the game state g_unk0x53e3c0 (terrain.h sGameState), the saved game
+// g_unk0x554484 (gameprogress.h cSaveGame), the SecondaryFX manager g_unk0x5544a0 (gameview.h view;
+// its +0x58 is secondaryfxmanager.h cUnk0x478bc0) and the HUD manager g_unk0x554480 (hud.h cHudManager)
+// are Game Manager members (gmglobals.h).
+
+// The object at +0x64 of the controller (a camera or script target; not decompiled).
+class cFoyerTarget {
+public:
+	inline void FUN_004496a0(int p_a); // = cAIObject::FUN_004496a0 (aisupervisor.cpp; inline in foyer.cpp)
+};
+
+// Characters' sub-object at +0x58: slot 0x20 sets the position, slot 0x24 the rotation.
+class cFoyerNodeInner {
+public:
+	virtual void VTable0x00();
+	virtual void VTable0x04();
+	virtual void VTable0x08();
+	virtual void VTable0x0c();
+	virtual void VTable0x10();
+	virtual void VTable0x14();
+	virtual void VTable0x18();
+	virtual void VTable0x1c();
+	virtual void VTable0x20(const sVec3* p_pos);
+	virtual void VTable0x24(const sQuat* p_rot);
+};
+
+class cFoyerNode : public cObject {
+public:
+	cFoyerNodeInner m_inner; // 0x58
+};
+
+// The script object played on the foyer's characters is cutscene.h's cCutscene (foyer.cpp includes it).
+
+cCutscene* FUN_0047f820(const char* p_name);
+void FUN_0047f910(const char* p_name);
+// FUN_0047f990 (find a cutscene by name): startlights.h (returns void*).
+
+// The object names of the foyer (0x55e568): gameprogress.h g_progressScriptNames.
+
+class cFoyerStartPos;
+
+// sVec3 cleared by its constructor.
+struct sFoyerVec3Zero : public sVec3 {
+	sFoyerVec3Zero()
+	{
+		m_x = 0;
+		m_y = 0;
+		m_z = 0;
+	}
+	sFoyerVec3Zero& operator=(const sVec3& p_other)
+	{
+		*(sVec3*) this = p_other;
+		return *this;
+	}
+};
+
+// Base of cFoyerStartPos: a position plus a rotation (0x78 bytes). The vtable at 0x530e00 is the
+// copy the linker kept; 0x40ed50 is this class's size getter. The name is a guess.
+// SIZE 0x78
+// VTABLE: LEGORACERS2 0x530e00
+class cPosRotObject : public cPosObject {
+public:
+	cPosRotObject(sObjectDesc* p_desc)
+		: cPosObject(p_desc), m_rot(p_desc->m_placement.m_rot)
+	{
+		m_slot = *(int*) &p_desc->m_placement.m_unk0x1c;
+	}
+
+	virtual int VTable0x50() { return sizeof(*this); }
+
+	sQuat m_rot; // 0x64
+	int m_slot;  // 0x74
+};
+
+// A place the player can start in the foyer; registers itself with the controller by slot.
+// SIZE 0x78
+// VTABLE: LEGORACERS2 0x530dac
+class cFoyerStartPos : public cPosRotObject {
+public:
+	cFoyerStartPos(sObjectDesc* p_desc) : cPosRotObject(p_desc) {}
+
+	int VTable0x50();
+	void FUN_004a2f10();
+	void FUN_004a2fe0();
+};
+
+// VTABLE: LEGORACERS2 0x530d9c
+class cFoyerStartPosFactory : public cObjectFactory {
+public:
+	cFoyerStartPosFactory(const char* p_name) : cObjectFactory(p_name) {}
+
+	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+};
+
+// The foyer controller: the Game Manager's "Foyer Manager" (m_unk0x84, ctor 0x43a2f0; a small state machine; m_state values: 1 idle, 2 playing a jump cutscene,
+// 3 waiting for the camera, 4/5 walking to a spot, 6, 9 shut down).
+// SIZE 0x15c
+// VTABLE: LEGORACERS2 0x530e54
+class cUnk0x55447c : public cObject {
+public:
+	cUnk0x55447c(sObjectDesc* p_desc);
+	virtual ~cUnk0x55447c();
+
+	void FUN_004a2f10();
+	int VTable0x14() { return 1; }
+	int VTable0x18(float p_time); // 0x43a480: the state machine
+	virtual int VTable0x50() { return sizeof(*this); } // 0x4954a0 (shared)
+
+	void FUN_0043a410(cFoyerHotSpot* p_spot); // m_hotSpots[p_spot->m_index] = p_spot
+	void FUN_0043a420(cFoyerHotSpot* p_spot); // m_hotSpots[p_spot->m_index] = 0
+	void FUN_0043a440(cFoyerStartPos* p_pos); // m_startPos[p_pos->m_slot] = p_pos (slot in range)
+	void FUN_0043a460(cFoyerStartPos* p_pos); // clear it
+
+	static void FUN_inline_SetMode(int p_mode, float p_time); // inline, foyer.cpp
+
+	void FUN_0043a3d0();
+	void FUN_0043aa60();
+	void FUN_0043aab0();
+	void FUN_0043aac0(int p_a);
+	void FUN_0043aaf0(int p_a);
+	void FUN_0043ab40(int p_a, int p_b);
+	void FUN_0043ab70(int p_a);
+	void FUN_0043aba0(int p_a);
+	int FUN_0043abf0(sVec3* p_out);
+	void FUN_0043ac30(int p_a);
+	void FUN_0043acb0(int p_i);
+	void FUN_0043ad10(int p_i);
+	void FUN_0043ad60(int p_a);
+	void FUN_0043ae20(int p_a);
+	void FUN_0043aec0(sFileName* p_out, int p_a, int p_b, int p_c);
+	void FUN_0043afb0(int p_i);
+	void FUN_0043b000(int p_i);
+	void FUN_0043b070();
+	void FUN_0043b1f0(int p_a);
+
+	int m_state;                 // 0x58
+	int m_nextState;             // 0x5c
+	int m_unk0x60;               // 0x60
+	cFoyerTarget* m_unk0x64;     // 0x64
+	cFoyerHotSpot* m_hotSpots[13]; // 0x68
+	cFoyerStartPos* m_startPos[13]; // 0x9c
+	sFoyerVec3Zero m_pos;        // 0xd0
+	int m_hasPos;                // 0xdc
+	int m_unk0xe0;               // 0xe0
+	int m_unk0xe4;               // 0xe4
+	int m_unk0xe8;               // 0xe8
+	cCutscene* m_jumps[5][5];    // 0xec
+	cCutscene* m_unk0x150;       // 0x150
+	int m_unk0x154;              // 0x154
+	float m_unk0x158;            // 0x158
+};
+
+// g_unk0x55447c (the Game Manager's m_unk0x84): gmglobals.h.
+
+#endif // FOYER_H

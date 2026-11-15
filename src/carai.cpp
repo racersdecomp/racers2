@@ -7,6 +7,11 @@
 #include "objectfactory.h"
 #include "legocar.h"
 
+// ci-ui merge: views of other units forward inline to the real classes.
+#include "inputstate.h"
+// 0x427470 is gameflow.cpp's sRawInput::FUN_00427470 (the same four bytes of control state).
+inline sAIInput::sAIInput() { ((sRawInput*) this)->FUN_00427470(); }
+
 inline void cCarAICar::FUN_00444960() { ((cLegoCar*) this)->FUN_00444960(); }
 
 extern float g_unk0x5790d4; // frame time (camera.h)

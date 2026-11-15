@@ -849,9 +849,9 @@ void cUnk0x5430f8::FUN_004403f0(const sVec3* p_pos, float p_strength, sMiniFigCo
 		p_colour.m_bytes[3] = (p_colour.m_bytes[3] * alpha) >> 8;
 		sVec3 at = *p_pos;
 		rnd = &FUN_004b99b0()->m_float1;
-		at.m_x = ((rnd->FUN_inline_Next() - g_unk0x52f2d0) * g_unk0x52f408 - g_unk0x52f49c) + at.m_x;
+		at.m_x = ((rnd->FUN_inline_Next() - g_unk0x52f2d0) * g_unk0x52f408 - 0.25f) + at.m_x;
 		rnd = &FUN_004b99b0()->m_float1;
-		at.m_z = ((rnd->FUN_inline_Next() - g_unk0x52f2d0) * g_unk0x52f408 - g_unk0x52f49c) + at.m_z;
+		at.m_z = ((rnd->FUN_inline_Next() - g_unk0x52f2d0) * g_unk0x52f408 - 0.25f) + at.m_z;
 		at.m_y = p_strength * g_unk0x52f408 + at.m_y;
 		g_unk0x55449c->m_unk0x78->FUN_00470ad0(&at, (const unsigned int*) p_colour.m_bytes, p_strength, 0);
 	}

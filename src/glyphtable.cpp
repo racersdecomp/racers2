@@ -1,4 +1,5 @@
 #include "specialglyphs.h"
+#include "gamemanager.h"
 
 #include "localisation.h"
 #include "maths.h"
@@ -131,7 +132,7 @@ void cUnk0x679b74::FUN_004334c0()
 	}
 	i = 0;
 	do {
-		FUN_00433750(g_unk0x53e3bc->m_names[i], i);
+		FUN_00433750(g_unk0x53e3bc->m_controls.m_names[i].m_chars, i);
 		i++;
 	} while (i < 2);
 	g_overlayManager.FUN_004b38b0((int) this);

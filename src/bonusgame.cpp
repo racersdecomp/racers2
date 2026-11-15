@@ -235,7 +235,7 @@ void cBonusGame::VTable0x54(int p_flag)
 	m_unk0x60 = 0;
 	m_unk0xf0 = 0;
 	m_unk0xe0 = g_unk0x53e3c0->m_karts[0];
-	g_unk0x554480->FUN_00433050(m_unk0xe0);
+	g_unk0x554480->FUN_00433050((cHudCar*) m_unk0xe0);
 	m_unk0xe0->m_unk0xa8->FUN_004ba3b0();
 	m_unk0xe0->FUN_004496a0(1);
 
@@ -284,7 +284,7 @@ void cBonusGame::VTable0x58()
 	m_unk0x60 = 0;
 	m_unk0xf0 = 0;
 	m_unk0xe0 = g_unk0x53e3c0->m_karts[0];
-	g_unk0x554480->FUN_00433050(m_unk0xe0);
+	g_unk0x554480->FUN_00433050((cHudCar*) m_unk0xe0);
 	m_unk0xe0->m_unk0xa8->FUN_004ba3b0();
 	m_unk0xe0->FUN_004496a0(1);
 	FUN_inline_GetFrameTimer()->FUN_004a3810(0);
@@ -621,7 +621,7 @@ void cBonusGame::FUN_00497a90(sBonusHudSetup* p_setup)
 // FUNCTION: LEGORACERS2 0x497b10
 void cBonusGame::FUN_00497b10()
 {
-	cBonusConfig* config = &g_unk0x554480->m_unk0x64;
+	cBonusConfig* config = (cBonusConfig*) &g_unk0x554480->m_positions;
 	float* p = (float*) config->FUN_0042dd40(0x41);
 	m_unk0x12c = p[0];
 	m_unk0x130 = p[1];
@@ -642,7 +642,7 @@ void cBonusGame::FUN_00497b10()
 // FUNCTION: LEGORACERS2 0x497be0
 void cBonusGame::FUN_00497be0()
 {
-	cBonusConfig* config = &g_unk0x554480->m_unk0x64;
+	cBonusConfig* config = (cBonusConfig*) &g_unk0x554480->m_positions;
 	m_unk0x11c->FUN_004b3d40((sVec2*) config->FUN_0042dd40(0x45), -1);
 	sFont* font = FUN_inline_FontHolder()->m_unk0x0c;
 	m_unk0x11c->FUN_004b3e40(font);
@@ -663,7 +663,7 @@ struct sBonusSpriteStep {
 // FUNCTION: LEGORACERS2 0x497c80
 void cBonusGame::VTable0x80()
 {
-	cBonusConfig* config = &g_unk0x554480->m_unk0x64;
+	cBonusConfig* config = (cBonusConfig*) &g_unk0x554480->m_positions;
 	sBonusSpriteStep step;
 	float* p = (float*) config->FUN_0042dd40(0x47);
 	step.m_pos[0] = p[0];

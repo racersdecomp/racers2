@@ -1,0 +1,151 @@
+#ifndef PICKUPMANAGER_H
+#define PICKUPMANAGER_H
+
+#include "foyer.h"
+#include "generalmobile.h"
+#include "model.h"
+#include "random.h"
+#include "eventnames.h"
+
+// Unit 0x48fd30 - 0x491800: the pickup manager (category 7 object, 0x498 bytes, vtable 0x534150).
+// It creates the pickups of a race (see 0x490290), hands them out to racers (0x4905a0 picks a type
+// at random with the per-position weights of 0x4906f0) and owns two glow effects drawn around
+// them: the "pickup band"/"pickup shell" ring (cPickupFxA, 0x5341b8) and the "bonus game pickup"
+// sprite (cPickupFxB, 0x5341a4). All names are guesses from behaviour.
+
+class cPickupManager;
+
+// Weapon pickup / racer side of 0x4896e0 / 0x489850 (not decompiled).
+class cPickupWeaponUser {
+public:
+	void FUN_00489850();
+	void FUN_004896e0(int p_a);
+};
+
+// One pickup object owned by the manager (class not decompiled).
+class cPickupItem : public cObject {
+public:
+	virtual int VTable0x50();
+	virtual void VTable0x54();
+	virtual void VTable0x58(cObject* p_racer);
+	virtual void VTable0x5c();
+	virtual void VTable0x60();
+
+	void FUN_004814f0();
+
+	char m_unk0x58[0x180 - 0x58]; // 0x58
+	int m_type;                   // 0x180 1 - 7
+	int m_state;                  // 0x184 4 = used up
+};
+
+// The racer as far as the pickup weights are concerned.
+struct sPickupRacer {
+	char m_unk0x00[0x68];
+	int m_unk0x68;                 // 0x68
+	char m_unk0x6c[0x120 - 0x6c];
+	struct sRacerProgress* m_progress; // 0x120
+};
+
+// The "pickup band" / "pickup shell" glow: five slots (init, update, queue, draw, shut down).
+// SIZE 0xd8
+// VTABLE: LEGORACERS2 0x5341b8
+class cPickupFxA {
+public:
+	cPickupFxA() : m_unk0x08(-1), m_unk0x0c(-1), m_unk0x54(0), m_unk0x70(-1), m_unk0x74(-1), m_unk0xbc(0) {}
+
+	virtual void VTable0x00();             // 0x490830: load the textures
+	virtual int VTable0x04();              // 0x490e50
+	virtual void VTable0x08() {}           // 0x4038d0
+	virtual void VTable0x0c(cObject* p_object); // 0x491040: draw
+	virtual void VTable0x10();             // 0x490dc0: shut down
+
+	int m_unk0x04;                         // 0x04
+	int m_unk0x08;                         // 0x08
+	int m_unk0x0c;                         // 0x0c
+	char m_unk0x10[0x54 - 0x10];           // 0x10
+	sModelMesh* m_unk0x54;              // 0x54
+	char m_unk0x58[0x70 - 0x58];           // 0x58
+	int m_unk0x70;                         // 0x70
+	int m_unk0x74;                         // 0x74
+	char m_unk0x78[0xbc - 0x78];           // 0x78
+	sModelMesh* m_unk0xbc;              // 0xbc
+	char m_unk0xc0[0xd8 - 0xc0];           // 0xc0
+};
+
+// The "bonus game pickup" sprite.
+// SIZE 0x9c
+// VTABLE: LEGORACERS2 0x5341a4
+class cPickupFxB {
+public:
+	cPickupFxB() : m_unk0x04(-1), m_unk0x08(-1), m_unk0x74(0) {}
+
+	virtual void VTable0x00();             // 0x491220
+	virtual int VTable0x04();              // 0x4914b0
+	virtual void VTable0x08() {}           // 0x4038d0
+	virtual void VTable0x0c(cObject* p_object); // 0x491650
+	virtual void VTable0x10();             // 0x491460
+
+	int m_unk0x04;                         // 0x04
+	int m_unk0x08;                         // 0x08
+	int m_angle;                           // 0x0c fixed point angle, 0x1680000 = a full turn
+	int m_angleSpeed;                      // 0x10
+	sVec3 m_rot;                           // 0x14
+	sVec3 m_rotSpeed;                      // 0x20
+	sMatrix33 m_matrixA;                   // 0x2c
+	sMatrix33 m_matrixB;                   // 0x50
+	sModelMesh* m_unk0x74;                 // 0x74
+	int m_unk0x78;                         // 0x78
+	float m_colourA[4];                    // 0x7c
+	float m_colourB[4];                    // 0x8c
+};
+
+// An item and the racer it was given to (0x490170).
+struct sPickupPair {
+	cPickupItem* m_item;  // 0x00
+	cObject* m_owner;     // 0x04
+};
+
+// SIZE 0x498
+// VTABLE: LEGORACERS2 0x534150
+class cPickupManager : public cObject {
+public:
+	cPickupManager(sObjectDesc* p_desc);
+	virtual ~cPickupManager();
+
+	void FUN_004a2f10();
+	int VTable0x14() { return 1; }
+	int VTable0x18(float p_time);
+	void FUN_004a2fe0();
+	void VTable0x3c(int p_name, int p_data); // event handler
+	virtual int VTable0x50(); // 0x48fe60
+
+	void FUN_004900a0(int p_a);
+	int FUN_004900d0(cObject* p_racer);
+	int FUN_00490100(cObject* p_racer, int p_type);
+	cPickupItem* FUN_00490130(cObject* p_racer);
+	void FUN_00490170(cPickupItem* p_item, cObject* p_racer);
+	void FUN_004901b0(cPickupItem* p_item, int p_unused);
+	void FUN_00490210(cPickupItem* p_item, int p_unused);
+	void FUN_00490250(cPickupItem* p_item, cObject* p_racer);
+	void FUN_00490290();
+	void FUN_00490570();
+	int FUN_004905a0(cObject* p_racer);
+	void FUN_004906a0(cObject* p_racer, int p_type);
+	void FUN_004906f0(float* p_out, sPickupRacer* p_racer);
+	void FUN_004907f0();
+	void FUN_004911e0(cObject* p_object);
+	void FUN_004917c0(cObject* p_object);
+
+	int m_count;                   // 0x58
+	cPickupItem* m_items[80];      // 0x5c
+	int m_pairCount;               // 0x19c
+	sPickupPair m_pairs[16];       // 0x1a0
+	cPickupFxA m_fxA;              // 0x220
+	cPickupFxB m_fxB;              // 0x2f8
+	int m_unk0x394;                // 0x394
+	int m_unk0x398[64];            // 0x398
+};
+
+// The weapon event names 0x576f80 / 0x576ff8 / 0x577010: eventnames.h.
+
+#endif // PICKUPMANAGER_H

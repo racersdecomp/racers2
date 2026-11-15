@@ -2,6 +2,11 @@
 
 #include "maths.h"
 
+// ci-ui merge: views of other units forward inline to the real classes.
+#include "bergai.h"
+inline sVec3* cWeaponOwner::FUN_0043e9b0() { return (sVec3*) ((cBergAIObject*) this)->FUN_0043e9b0(); }
+inline sVec3* cWeaponOwner::FUN_0043e9c0() { return (sVec3*) ((cBergAIObject*) this)->FUN_0043e9c0(); }
+
 // Unit 0x485a10 - 0x486a90. 0x485a10 / 0x485a20 is the 2 pi initialiser pair (maths.h); the jmp
 // thunk + initialiser pairs 0x485a30 / 0x485a40, 0x485a50 / 0x485a60, 0x485a80 / 0x485a90 belong to
 // the globals below, 0x485ab0 -> 0x485ac0 is an empty constructor and 0x485ad0 -> 0x485ae0 fills

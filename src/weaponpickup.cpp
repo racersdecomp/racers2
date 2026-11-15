@@ -1,3 +1,4 @@
+#include "pickupmanager.h"
 #include "weaponpickup.h"
 #include "engineconsts.h"
 #include <math.h>

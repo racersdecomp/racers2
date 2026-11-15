@@ -1,6 +1,7 @@
 #ifndef SPECIALGLYPHS_H
 #define SPECIALGLYPHS_H
 
+#include "gmglobals.h"
 #include "overlay.h"
 #include "gamesettings.h"
 
@@ -74,6 +75,5 @@ public:
 // The object behind the pointer at 0x53e3bc: sGameSettings (gamesettings.h).
 typedef sGameSettings sUnk0x53e3bcNames;
 class cLocalisation;
-extern cLocalisation* g_unk0x55446c;
 
 #endif // SPECIALGLYPHS_H

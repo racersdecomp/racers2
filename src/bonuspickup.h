@@ -1,6 +1,8 @@
 #ifndef BONUSPICKUP_H
 #define BONUSPICKUP_H
 
+#include "gmglobals.h"
+
 #include "factoryrefs.h"
 #include "generalmobile.h"
 #include "hullmodel.h"
@@ -22,27 +24,15 @@ public:
 	cUnk0x496130* m_unk0x64;      // 0x64
 };
 
-// cUnk0x5543f8 (g_unk0x5543f8): factoryrefs.h.
+// g_unk0x5543f8 is the Game Manager (cGameManager): gamemanager.h / factoryrefs.h.
 
-// Game object holder behind 0x5544a4 (HUD / event sink?).
-class cUnk0x5544a4 {
-public:
-	void FUN_004917c0(cObject* p_object);
-	void FUN_004911e0(cObject* p_object); // draws a pickup (weaponpickup.cpp)
-	class cPickup* FUN_00490130(int p_a); // looks a racer's pickup up (stealth.cpp)
-	// Told about a pickup's state changes (pickup.cpp).
-	void FUN_00490170(cObject* p_pickup, int p_a);
-	void FUN_004901b0(cObject* p_pickup, int p_a);
-	void FUN_00490210(cObject* p_pickup, int p_a);
-	void FUN_00490250(cObject* p_pickup, int p_a);
-};
+// The object behind 0x5544a4 is cPickupManager (pickupmanager.h).
 
 // Bounds source behind the structure at 0x53e3c0 (+0x48): hullmodel.h's sUnk0x4faef0Owner
 // (FUN_004c4140 / FUN_004c41a0 fill and return the bounds corners).
 typedef sUnk0x4faef0Owner cUnk0x4c4140;
 
 
-extern cUnk0x5544a4* g_unk0x5544a4;
 
 // Bonus pickup object, 0x1c4 bytes. Registered with the object factory as "cBonusPickup" (type 10).
 // It owns a child cGeneralMobile (m_unk0x184) used as the visible model.

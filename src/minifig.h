@@ -1,6 +1,7 @@
 #ifndef MINIFIG_H
 #define MINIFIG_H
 
+#include "gmglobals.h"
 #include "modelinstance.h"
 #include "objectlist.h"
 #include "factoryrefs.h"
@@ -16,8 +17,7 @@
 #include "bonussupport.h"
 #include "chardb.h"
 
-// Character database (pointer at 0x554494): chardb.h.
-extern cUnk0x554494* g_unk0x554494;
+// Character database (g_unk0x554494, a cGameManager member, gmglobals.h): chardb.h.
 
 // A name stored without running sName24's constructor (the original copies the bytes).
 struct sNameData {
@@ -320,7 +320,6 @@ public:
 inline cMiniFigWorld* FUN_inline_MiniFigWorld() { return (cMiniFigWorld*) g_unk0x554470; }
 
 extern int g_unk0x572f94;
-extern int g_unk0x554450;
 
 class cMiniFigGame {
 public:

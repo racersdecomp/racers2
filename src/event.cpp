@@ -206,7 +206,7 @@ void cEvent0x53337c::VTable0x04()
 	float f = g_unk0x55448c->FUN_00439060();
 	int out;
 	table->FUN_004b7910(m_name.m_name, (wchar_t**) &out);
-	f = FUN_0045fe80(out) * f;
+	f = FUN_0045fe80((const short*) out) * f;
 	if (m_unk0x2c - 0.5f < f) {
 		f = f + 0.5f;
 		m_list->FUN_00480210(m_unk0x2c + m_time, f - m_unk0x2c);
@@ -222,7 +222,7 @@ void cEvent0x53337c::VTable0x00()
 		m_unk0x10 = 0x3d;
 	}
 
-	g_unk0x554490->FUN_0045feb0((int) m_unk0x10, m_name, m_unk0x2c, 0);
+	g_unk0x554490->FUN_0045feb0((int) m_unk0x10, (const char*) &m_name, m_unk0x2c, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4809e0

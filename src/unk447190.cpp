@@ -1,3 +1,4 @@
+#include "pickupmanager.h"
 #include "unk447190.h"
 
 #include "maths.h"
@@ -250,7 +251,7 @@ void cUnk0x53180c::VTable0x80(int p_a, float p_b, int* p_c) {}
 // FUNCTION: LEGORACERS2 0x448330
 void cUnk0x53180c::FUN_00448330()
 {
-	sUnk0x490130* o = (sUnk0x490130*) g_unk0x5544a4->FUN_00490130((int) this);
+	sUnk0x490130* o = (sUnk0x490130*) g_unk0x5544a4->FUN_00490130((cObject*) this);
 	if (!o) {
 		m_unk0x1a0 = 0.0f;
 		return;

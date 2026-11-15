@@ -1,6 +1,7 @@
 #ifndef CONTROLCONFIG_H
 #define CONTROLCONFIG_H
 
+#include "menuitems.h"
 #include "controller.h"
 #include "hudwidget.h"
 #include "overlay.h"
@@ -128,25 +129,7 @@ struct sCtlPlayerState {
 // A widget (vtable 0x52fafc, 0xac bytes) that lets the player choose one of a few entries
 // (the controller type); it lives in the next unit and is only used through its virtual functions
 // here.
-class cHudChoiceList : public cHudWidget {
-public:
-	cHudChoiceList() : cHudWidget(-1), m_unk0x98(0), m_unk0x9c(0), m_unk0xa0(0) {}
-	~cHudChoiceList() { FUN_00419730(); }
-
-	virtual void FUN_00419a30();                          // 0x41bef0 slot 0
-	virtual void FUN_00419760();                          // 0x41be00 slot 3
-	virtual int FUN_004038f0(int* p_out, int p_a);        // 0x41be30 slot 4
-	virtual void FUN_00419a00(float* p_a, float* p_b);    // 0x41bec0 slot 5
-
-	void FUN_0041bc20(int p_a, sVec2* p_pos, int* p_ids, int p_count, int p_selected, int* p_values,
-	                  int p_flag, float p_scale, float p_f, int p_g);
-
-	char m_unk0x48[0x50];
-	int m_unk0x98; // 0x98
-	int m_unk0x9c; // 0x9c selected entry
-	int m_unk0xa0; // 0xa0
-	char m_unk0xa4[0x08];
-};
+typedef cMenuChoice cHudChoiceList; // = menuitems.h cMenuChoice (w/g21)
 
 // SIZE 0x18c
 // VTABLE: LEGORACERS2 0x52fae4
@@ -154,12 +137,12 @@ class cControlConfig : public cHudWidget {
 public:
 	cControlConfig();                                                     // 0x415760
 
-	virtual void FUN_00419a30();                                          // 0x416130 slot 0
-	virtual void FUN_00419720(int p_a);                                   // 0x4157f0 slot 1
-	virtual void FUN_004038d0();                                          // 0x4158b0 slot 2
-	virtual void FUN_00419760();                                          // 0x415a60 slot 3
-	virtual int FUN_004038f0(int* p_out, int p_input);                    // 0x415ae0 slot 4
-	virtual void FUN_00419a00(float* p_a, float* p_b);                    // 0x416090 slot 5
+	virtual void VTable0x00();                                          // 0x416130 slot 0
+	virtual void VTable0x04(sFont* p_font);                                   // 0x4157f0 slot 1
+	virtual void VTable0x08();                                          // 0x4158b0 slot 2
+	virtual void VTable0x0c();                                          // 0x415a60 slot 3
+	virtual int VTable0x10(int* p_out, sInputDeviceRecord* p_input);                    // 0x415ae0 slot 4
+	virtual void VTable0x14(const sVec2* p_a, const sVec2* p_b);                    // 0x416090 slot 5
 
 	void FUN_00415930(int p_id, sHudVec2* p_pos, int p_index, sCtlConfig* p_config, sCtlConfig* p_other,
 	                  int p_wrap);
@@ -192,7 +175,8 @@ const wchar_t* __stdcall FUN_00415570(sCtlConfig* p_config, int p_index);
 
 extern char g_unk0x553888[];
 extern wchar_t g_unk0x6ff400[];
-extern unsigned int g_unk0x561714;
-extern unsigned int g_unk0x561238;
+struct sFeColour; // frontend.h (front-end unit statics)
+extern sFeColour g_unk0x561714;
+extern sFeColour g_unk0x561238;
 
 #endif // CONTROLCONFIG_H

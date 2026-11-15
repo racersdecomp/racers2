@@ -31,7 +31,7 @@ cObject* cMapMarkerFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x42d5f0
-void cHud::FUN_0042d5f0(const sVec3* p_pos, float* p_out)
+void cHudManager::FUN_0042d5f0(const sVec3* p_pos, float* p_out)
 {
 	FUN_inline_Rotate(p_pos->m_x, p_pos->m_y, p_pos->m_z, p_out);
 	p_out[0] = m_scaleX * p_out[0];

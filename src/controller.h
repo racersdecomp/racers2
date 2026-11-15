@@ -162,6 +162,7 @@ struct sControllerTime {
 // VTABLE: LEGORACERS2 0x535f84
 class cUnk0x54a330 {
 public:
+	int FUN_004b9280(); // (w/g36 frontend.cpp)
 	virtual int VTable0x00();              // 0x4b9500 start
 	virtual void VTable0x04();             // 0x4b9560 stop
 	virtual HANDLE VTable0x08();           // 0x4b94c0 lock, returns the poll mutex or 0

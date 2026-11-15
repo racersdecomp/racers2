@@ -15,7 +15,7 @@
 class cEventList;
 
 // Tokenizer (0x45de20, not in these units): reads the next token at *p_cursor into p_out.
-void FUN_0045de20(char** p_cursor, char* p_end, char* p_out, int p_a, int p_b, int p_c);
+#include "textparse.h" // FUN_0045de20
 
 // Reader state, shared by the functions of both units.
 extern char g_unk0x572f28[0x5c]; // current token 
@@ -182,9 +182,9 @@ class cEventList {
 public:
 	int FUN_0047cb60(int p_table); // keyword lookup in a table (unit 0x47ca60)
 
-	// 0x479030 is an empty function shared with cUnk0x5543f8 (see factoryrefs.h); it is called on
+	// 0x479030 is an empty function shared with cGameManager (see factoryrefs.h); it is called on
 	// this object here.
-	void FUN_00479030() { ((cUnk0x5543f8*) this)->FUN_00479030(); }
+	void FUN_00479030() { ((cGameManager*) this)->FUN_00479030(); }
 
 	void FUN_0047ccd0(cEvent* p_event); // add an event
 	void FUN_0047cd00();                // Build

@@ -1,6 +1,7 @@
 #ifndef CUTSCENE_H
 #define CUTSCENE_H
 
+#include "gmglobals.h"
 #include "objectlist.h"
 #include "memmanager.h"
 #include "overlay.h" // sObjectDescHead
@@ -152,8 +153,6 @@ inline void FUN_inline_ClearFlag(unsigned int* p_flags, unsigned int p_flag)
 // cUnk0x5544a8: unk5544a8.h.
 
 extern const float g_unk0x52f2f0;
-extern cUnk0x554480* g_unk0x554480;
-extern cUnk0x5544a8* g_unk0x5544a8;
 extern int g_unk0x572f94;
 
 // An object with an animation state holder at 0x1e4 (the model of the target; not decompiled).

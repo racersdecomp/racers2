@@ -1,3 +1,5 @@
+#include "pickupmanager.h"
+#include "gmglobals.h"
 #include "pickup.h"
 
 #include "gamestatics.h"
@@ -7,8 +9,6 @@
 // GLOBAL: LEGORACERS2 0x533498
 const float g_unk0x533498 = 5.0f;
 
-// GLOBAL: LEGORACERS2 0x5544a4
-cPickupManager* g_unk0x5544a4;
 
 sPickupDesc::sPickupDesc(unsigned int p_flags, const char* p_model, unsigned int p_mobileFlags)
 {
@@ -103,7 +103,7 @@ void cPickup::VTable0x58(int p_a)
 	m_state = 2;
 	m_timer = g_unk0x533498;
 	m_unk0x190 = (cWeaponOwner*) p_a;
-	g_unk0x5544a4->FUN_00490170(this, p_a);
+	g_unk0x5544a4->FUN_00490170((cPickupItem*) this, (cObject*) p_a);
 	if (m_flags & 4) {
 		m_flags &= ~4;
 	}
@@ -119,7 +119,7 @@ void cPickup::FUN_004814f0()
 void cPickup::VTable0x60()
 {
 	m_state = 0;
-	g_unk0x5544a4->FUN_004901b0(this, (int) m_unk0x190);
+	g_unk0x5544a4->FUN_004901b0((cPickupItem*) this, (int) m_unk0x190);
 	if ((m_flags & 4) != 4) {
 		m_flags |= 4;
 	}
@@ -135,7 +135,7 @@ int cPickup::FUN_00481540()
 	}
 
 	m_state = 1;
-	g_unk0x5544a4->FUN_00490210(this, (int) m_unk0x190);
+	g_unk0x5544a4->FUN_00490210((cPickupItem*) this, (int) m_unk0x190);
 	return 1;
 }
 
@@ -145,6 +145,6 @@ void cPickup::FUN_00481570(int p_a)
 	if (m_state == 1) {
 		m_state = 3;
 		m_unk0x190 = (cWeaponOwner*) p_a;
-		g_unk0x5544a4->FUN_00490250(this, p_a);
+		g_unk0x5544a4->FUN_00490250((cPickupItem*) this, (cObject*) p_a);
 	}
 }
