@@ -1,3 +1,4 @@
 *.sh text eol=lf
 src/stubs_auto.cpp merge=union
 tools/stub_addresses.txt merge=union
+src/stubs_auto.cpp text eol=lf

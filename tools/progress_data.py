@@ -8,7 +8,7 @@ usage: python tools/progress_data.py
 """
 import collections, csv, datetime, json, os, re
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get('LR2_SHARED') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # inputs/outputs live in the shared checkout
 OUT = os.path.join(ROOT, 'notes', 'progress')
 TEXT_START, TEXT_SIZE = 0x401000, 0x12da08
 REGION = 0x10000
@@ -62,6 +62,16 @@ def main():
             if f and f['addr'] not in libset and e.get('matching') == 1.0 and not e.get('stub'):
                 matched.append(f)
     matched_addrs = {f['addr'] for f in matched}
+    # Functions the differential tester (tools/equiv.py) judged equivalent but that do not byte-match.
+    equiv_addrs = set()
+    for name in ('equiv_full3.json', 'equiv_full2.json'):
+        ep = os.path.join(ROOT, 'notes', name)
+        if os.path.exists(ep):
+            for e in json.load(open(ep))['results']:
+                a = int(e['address'], 16)
+                if str(e.get('verdict', '')).upper().startswith('EQUIV') and a not in matched_addrs and a not in libset:
+                    equiv_addrs.add(a)
+            break
 
     strings = [l[9:].rstrip('\n') for l in open(os.path.join(ROOT, 'notes', 'exe_strings.txt'), encoding='utf-8')]
     classes = sorted({s for s in strings if re.fullmatch(r'c[A-Z][A-Za-z0-9]+', s)})
@@ -102,6 +112,7 @@ def main():
             'bytes_unassigned': max(hi - lo - infn, 0),
             'bytes_library': sum(f['size'] for f in by[r] if f['addr'] in libset),
             'bytes_matched': sum(f['size'] for f in by[r] if f['addr'] in matched_addrs),
+            'bytes_equivalent': sum(f['size'] for f in by[r] if f['addr'] in equiv_addrs),
         })
 
     kinds = {'MIP': 'Textures (.MIP)', 'MD2': 'Models (.MD2)', 'AIF': 'Sounds (.AIF)', 'BCD': 'Brick data (.BCD)',
