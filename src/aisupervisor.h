@@ -51,7 +51,7 @@ struct sKillBoxDesc {
 
 // Spherical kill volume. Registers with the supervisor unless the object is flagged 0x800000.
 // SIZE 0x70
-// VTABLE: LEGORACERS2 0x535ea8 cObject
+// VTABLE: LEGORACERS2 0x535ea8
 class cKillSphere : public cObject {
 public:
 	cKillSphere(sKillSphereDesc* p_desc)
@@ -74,7 +74,7 @@ public:
 
 // Box-shaped kill volume (axis aligned). In development builds it builds a mesh of the box corners.
 // SIZE 0x84
-// VTABLE: LEGORACERS2 0x535f0c cObject
+// VTABLE: LEGORACERS2 0x535f0c
 class cKillBox : public cObject {
 public:
 	cKillBox(sKillBoxDesc* p_desc)
@@ -101,7 +101,7 @@ public:
 
 // Holds the kill volumes (64 of each). Found by name ("KillSphereSupervisor") by the volumes.
 // SIZE 0x258
-// VTABLE: LEGORACERS2 0x535d18 cObject
+// VTABLE: LEGORACERS2 0x535d18
 class cKillSphereSupervisor : public cObject {
 public:
 	cKillSphereSupervisor(sObjectDesc* p_desc);
@@ -186,7 +186,7 @@ struct sAIQuadDesc {
 
 // A stretch of the AI track. Registers with the supervisor (the parent) in release builds.
 // SIZE 0x1c8
-// VTABLE: LEGORACERS2 0x535d6c cObject
+// VTABLE: LEGORACERS2 0x535d6c
 class cAISection : public cObject {
 public:
 	cAISection(sObjectDesc* p_desc); // 0x4b5680
@@ -208,7 +208,7 @@ public:
 
 // Debug quad of the AI track: four corners drawn as a double-sided textured model.
 // SIZE 0xc0
-// VTABLE: LEGORACERS2 0x535dc0 cObject
+// VTABLE: LEGORACERS2 0x535dc0
 class cAIQuad : public cObject {
 public:
 	cAIQuad(sObjectDesc* p_desc); // 0x4b57f0
@@ -224,6 +224,7 @@ public:
 	cModel* m_model;          // 0x58
 	sVec3 m_corners[4];       // 0x5c
 	sVec3 m_unk0x8c;          // 0x8c copied from the description at 0x64
+	char m_unk0x98[0x28];     // 0x98 not used by this unit
 };
 
 // Material description passed to the renderer's FUN_004be050 (0x1c bytes).
@@ -268,7 +269,7 @@ struct sAIAgent {
 // sections. Section / quad positions are passed around as a (cAISection*, int quad) pair, always by
 // pointer so that the search functions can update them in place.
 // SIZE 0x90c
-// VTABLE: LEGORACERS2 0x535e14 cObject
+// VTABLE: LEGORACERS2 0x535e14
 class cAISupervisor : public cObject {
 public:
 	cAISupervisor(sObjectDesc* p_desc); // 0x4b5ff0
@@ -297,6 +298,10 @@ public:
 	// Nearest quad to p_pos over all sections (starts from the current pair).
 	void FUN_004b6930(cAISection** p_section, int* p_quad, float* p_pos);
 	int FUN_004b6a60(cAISection* p_a, int p_quadA, cAISection* p_b, int p_quadB, int p_unused, int p_flag);
+	// Classify p_dir against the p_pos direction rotated 45 degrees either way about p_axis: a region
+	// number 0 - 4. The original is a thiscall that does not use `this` (it is stdcall-like: ret 0xc),
+	// so it is declared here although the supervisor is not involved.
+	int FUN_004b73d0(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis);
 	int FUN_004b6b30(cAISection* p_from, cAISection* p_to, int p_depth); // steps forwards from p_from to p_to, 9 = not found
 	int FUN_004b6bc0(cAISection* p_from, cAISection* p_to, int p_depth); // steps backwards
 
@@ -310,10 +315,6 @@ public:
 	int m_agentCount;                 // 0x888
 	sAIAgent* m_agents[32];           // 0x88c
 };
-
-// 0x4b73d0: classify a point against a pair of lines rotated 45 degrees either way about p_axis: 0 -
-// 4 (a region number). Free function.
-int FUN_004b73d0(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis);
 
 // VTABLE: LEGORACERS2 0x535e68
 class cAISupervisorFactory : public cObjectFactory {

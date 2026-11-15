@@ -14,8 +14,7 @@
 extern int g_collidableCount;
 extern cObject** g_collidableList;
 
-// Model instance rotation shared with other units (0x4d0c38): the identity rotation?
-// GLOBAL: LEGORACERS2 0x67b700 is defined in stubs_u12.cpp for now.
+// Rotation shared with the unit at 0x4d0c10 (stubs_u12.cpp for now).
 extern sQuat g_unk0x67b700;
 
 // Default offset, defined in globalvecs.cpp.
@@ -1418,21 +1417,13 @@ float sAIAgent::FUN_004b7250(sVec3* p_target, float p_radius)
 }
 
 // FUNCTION: LEGORACERS2 0x4b73d0
-int FUN_004b73d0(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis)
+int cAISupervisor::FUN_004b73d0(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis)
 {
-	float x = p_pos->m_x;
+	sVec3 v = *p_pos;
 	float angle = g_pi * (1.0f / 180.0f) * g_aiTurnDegrees;
-	float y = p_pos->m_y;
-	float z = p_pos->m_z;
-	p_axis->FUN_004a4c80();
-	sVec3 left;
-	left.m_x = x;
-	left.m_y = y;
-	left.m_z = z;
-	sVec3 right;
-	right.m_x = x;
-	right.m_y = y;
-	right.m_z = z;
+	v.FUN_004a4c80();
+	sVec3 left = v;
+	sVec3 right = v;
 	FUN_004a5d20(&left, p_axis, angle, 0);
 	FUN_004a5d20(&right, p_axis, -angle, 0);
 	float dotLeft = left.m_x * p_dir->m_x + left.m_z * p_dir->m_z + left.m_y * p_dir->m_y;
