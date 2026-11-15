@@ -7,6 +7,13 @@
 // Plain two floats; sVec2's default constructor is out of line, so locals that the original
 // built without calling it use this.
 struct sPoint2 {
+	sPoint2& operator=(const sVec2& p_v)
+	{
+		m_x = p_v.m_x;
+		m_y = p_v.m_y;
+		return *this;
+	}
+
 	float m_x;
 	float m_y;
 };

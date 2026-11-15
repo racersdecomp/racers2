@@ -287,19 +287,6 @@ char g_menuWidthText[] = " 99";
 // GLOBAL: LEGORACERS2 0x561714
 unsigned int g_menuSelectedColor;
 
-// Unannotated stand-ins for cMenuBase (= the menu widget base at 0x4196f0, w/g21; hudwidget.h's
-// cHudWidget annotates the same addresses). Replaced at the g21 merge.
-cMenuBase::cMenuBase(int p_unk)
-{
-	m_unk0x04 = 0;
-}
-void cMenuBase::VTable0x00() {}
-void cMenuBase::VTable0x04(sFont* p_font) {}
-void cMenuBase::VTable0x08() {}
-void cMenuBase::VTable0x0c() {}
-int cMenuBase::VTable0x10(int* p_out, sMenuInput* p_input)
-{
-	return 0;
-}
-void cMenuBase::VTable0x14(const sVec2* p_min, const sVec2* p_max) {}
-void cMenuBase::FUN_00419740() {}
+// Colour table (0x561238) of the front-end unit; its static initialiser is in w/g36's unit.
+// GLOBAL: LEGORACERS2 0x561238
+unsigned int g_unk0x561238;

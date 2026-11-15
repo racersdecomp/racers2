@@ -50,7 +50,7 @@ void cMenuList::VTable0x04(sFont* p_font)
 void cMenuList::FUN_00416b90(int p_a, sVec2* p_pos, int p_b)
 {
 	FUN_00419740();
-	m_unk0x10 = p_a;
+	m_id = p_a;
 	m_wrap = p_b;
 	m_selected = -1;
 	m_pos = *(sPoint2*) p_pos;
@@ -118,7 +118,7 @@ int cMenuList::VTable0x10(int* p_out, sMenuInput* p_input)
 	int result;
 	result = 0;
 	if (m_unk0x58 != 0) {
-		if (p_input->m_unk0x04 == 0) {
+		if (p_input->m_pressed == 0) {
 			m_unk0x58 = 0;
 		}
 		else {
@@ -128,10 +128,10 @@ int cMenuList::VTable0x10(int* p_out, sMenuInput* p_input)
 	int sel = m_selected;
 	if (active != 0) {
 		int rows = g_unk0x53e3c0->m_unk0x1a6c;
-		if (p_input->m_unk0x0c & 4) {
+		if (p_input->m_stickPressed & 4) {
 			sel = sel - 1;
 		}
-		else if (p_input->m_unk0x0c & 8) {
+		else if (p_input->m_stickPressed & 8) {
 			sel = sel + 1;
 		}
 		pressed = 0;
@@ -173,12 +173,12 @@ int cMenuList::VTable0x10(int* p_out, sMenuInput* p_input)
 				sel = rows - 1;
 			}
 		}
-		if ((p_input->m_unk0x04 & 1) != 0 || (pressed && m_hover == sel)) {
+		if ((p_input->m_pressed & 1) != 0 || (pressed && m_hover == sel)) {
 			FUN_00416fe0(0);
 			result = 2;
 			*p_out = 0;
 		}
-		else if ((p_input->m_unk0x04 & 0x202) != 0) {
+		else if ((p_input->m_pressed & 0x202) != 0) {
 			FUN_00416fe0(0);
 			sel = -1;
 			*p_out = 1;
@@ -324,24 +324,24 @@ void cMenuList::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 // FUNCTION: LEGORACERS2 0x417350
 void cMenuList::VTable0x00()
 {
-	*(sVec2*) &m_min = sVec2(1.0f, 1.0f);
-	*(sVec2*) &m_max = sVec2(0.0f, 0.0f);
+	*(sVec2*) &m_boundsMin = sVec2(1.0f, 1.0f);
+	*(sVec2*) &m_boundsMax = sVec2(0.0f, 0.0f);
 	for (int i = 0; i < 10; i++) {
 		if (m_labels[i]->m_text[0] != 0) {
 			sPoint2 min;
 			sPoint2 max;
 			m_labels[i]->FUN_004b3f30((sVec2*) &min, (sVec2*) &max);
-			if (min.m_y < m_min.m_y) {
-				m_min.m_y = min.m_y;
+			if (min.m_y < m_boundsMin.m_y) {
+				m_boundsMin.m_y = min.m_y;
 			}
-			if (max.m_y > m_max.m_y) {
-				m_max.m_y = max.m_y;
+			if (max.m_y > m_boundsMax.m_y) {
+				m_boundsMax.m_y = max.m_y;
 			}
 		}
 	}
 	float half = (m_unk0xb4 + m_unk0xb0) * 0.5f;
-	m_min.m_x = m_pos.m_x - half;
-	m_max.m_x = m_pos.m_x + half;
+	m_boundsMin.m_x = m_pos.m_x - half;
+	m_boundsMax.m_x = m_pos.m_x + half;
 }
 
 // FUNCTION: LEGORACERS2 0x417410

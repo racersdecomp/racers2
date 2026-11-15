@@ -5,6 +5,7 @@
 #include "gameview.h"
 #include "inputstate.h"
 #include "mousecursor.h"
+#include "menuitems.h"
 
 // A float's absolute value by masking the sign bit through an unsigned copy (the menu code's shape;
 // model.h's FUN_inline_Abs masks in place and compiles differently).
@@ -14,39 +15,11 @@ inline float FUN_inline_AbsBits(float p_x)
 	return *(float*) &bits;
 }
 
-// Input handed to a menu's update: the pressed flags at +0x04 / +0x0c.
-struct sMenuInput {
-	int m_unk0x00;
-	unsigned int m_unk0x04; // 0x04 bit 0 confirm, 1 and 9 cancel
-	int m_unk0x08;
-	unsigned int m_unk0x0c; // 0x0c bit 2 up, 3 down
-};
+// The input handed to a menu's update is the device record (inputstate.h).
+typedef sInputDeviceRecord sMenuInput;
 
-// Base of the front-end menus (vtable 0x530200, constructor 0x4196f0, unit 0x4196d0 - not
-// decompiled). Slot 1 (0x419720 here, overridden by 0x416b80) stores the font.
-// SIZE 0x28
-class cMenuBase {
-public:
-	cMenuBase(int p_unk);
-	virtual void VTable0x00();                                  // 0x419a30
-	virtual void VTable0x04(sFont* p_font);                     // 0x419720
-	virtual void VTable0x08();                                  // 0x4038d0
-	virtual void VTable0x0c();                                  // 0x419760
-	virtual int VTable0x10(int* p_out, sMenuInput* p_input);    // 0x4038f0
-	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max); // 0x419a00
-
-	void FUN_00419740();                                        // initialise (not decompiled)
-
-	int m_unk0x04;   // 0x04
-	int m_unk0x08;   // 0x08
-	int m_unk0x0c;   // 0x0c
-	int m_unk0x10;   // 0x10
-	int m_wrap;      // 0x14 cursor wraps around
-	sFont* m_font;   // 0x18
-	int m_unk0x1c;   // 0x1c
-	int m_unk0x20;   // 0x20
-	int m_unk0x24;   // 0x24
-};
+// The base of the front-end menus (vtable 0x530200, ctor 0x4196f0) is w/g21's cMenuItem.
+typedef cMenuItem cMenuBase;
 
 // The text description as the front-end code builds it (the clip rectangle is plain floats built
 // inline); passed to the overlay manager by cast.
@@ -102,9 +75,7 @@ public:
 	void FUN_00417410(int* p_row, cMouseCursor* p_cursor);      // row under the pointer
 	void FUN_00417450(const sVec2* p_pos);                      // move
 
-	sPoint2 m_min;               // 0x28 bounds of the rows
-	sPoint2 m_max;               // 0x30
-	char m_unk0x38[0x48 - 0x38];
+	// 0x28 / 0x30: the bounds of the rows are cMenuItem::m_boundsMin / m_boundsMax.
 	int m_active;                // 0x48
 	int m_selected;              // 0x4c
 	sPoint2 m_pos;               // 0x50

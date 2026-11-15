@@ -2,6 +2,7 @@
 #define HUDWIDGET_H
 
 #include "gmglobals.h"
+#include "menuitems.h"
 
 #include "camera.h"
 #include "display.h"
@@ -289,35 +290,15 @@ public:
 };
 
 
-// The widget base class (vtable 0x530200). Slots 1 and 3 and the bounds slots are overridden by
-// the selectors.
-class cHudWidget {
+// The widget base class (vtable 0x530200) is w/g21's cMenuItem (menuitems.h). This is the view the
+// HUD selectors (w/g3) were written against: no members or virtuals of its own, the bounds as
+// sHudVec2.
+class __declspec(novtable) cHudWidget : public cMenuItem {
 public:
-	cHudWidget(int p_id); // 0x4196f0
+	cHudWidget(int p_id) : cMenuItem(p_id) {}
 
-	virtual void FUN_00419a30();                              // 0x00 bounds of the sprites
-	virtual void FUN_00419720(int p_a);                       // 0x04 m_unk0x18 = p_a
-	virtual void FUN_004038d0() {}                            // 0x08
-	virtual void FUN_00419760();                              // 0x0c reset
-	virtual int FUN_004038f0(int* p_out, int p_a) { return 0; } // 0x10 input
-	virtual void FUN_00419a00(float* p_a, float* p_b);        // 0x14 clip
-
-	void FUN_00419740();
-	void FUN_00419780(sHudVec2* p_pos, float p_a, int p_b, float p_c);
-	void FUN_00419910();
-	int FUN_00419940(int p_a, int p_b);
-
-	int m_unk0x04[2];   // 0x04 sprite pointers
-	int m_unk0x0c;      // 0x0c
-	int m_unk0x10;      // 0x10
-	int m_unk0x14;      // 0x14
-	int m_unk0x18;      // 0x18
-	int m_unk0x1c;      // 0x1c
-	int m_unk0x20;      // 0x20
-	int m_unk0x24;      // 0x24
-	sHudVec2 m_min;     // 0x28 bounds of the sprites
-	sHudVec2 m_max;     // 0x30
-	float m_unk0x38[4]; // 0x38
+	sHudVec2& HudMin() { return *(sHudVec2*) &m_boundsMin; } // 0x28
+	sHudVec2& HudMax() { return *(sHudVec2*) &m_boundsMax; } // 0x30
 };
 
 #endif // HUDWIDGET_H

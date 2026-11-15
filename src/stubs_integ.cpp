@@ -44,52 +44,6 @@ int sUnk0x554484Pair::FUN_00410eb0(int p_a)
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4196f0
-cHudWidget::cHudWidget(int p_id)
-{
-}
-
-// STUB: LEGORACERS2 0x419720
-void cHudWidget::FUN_00419720(int p_a)
-{
-}
-
-// STUB: LEGORACERS2 0x419740
-void cHudWidget::FUN_00419740()
-{
-}
-
-// STUB: LEGORACERS2 0x419760
-void cHudWidget::FUN_00419760()
-{
-}
-
-// STUB: LEGORACERS2 0x419780
-void cHudWidget::FUN_00419780(sHudVec2* p_pos, float p_a, int p_b, float p_c)
-{
-}
-
-// STUB: LEGORACERS2 0x419910
-void cHudWidget::FUN_00419910()
-{
-}
-
-// STUB: LEGORACERS2 0x419940
-int cHudWidget::FUN_00419940(int p_a, int p_b)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x419a00
-void cHudWidget::FUN_00419a00(float* p_a, float* p_b)
-{
-}
-
-// STUB: LEGORACERS2 0x419a30
-void cHudWidget::FUN_00419a30()
-{
-}
-
 // STUB: LEGORACERS2 0x41de70
 void cUnk0x5544a8::FUN_0041de70(int p_a) {}
 

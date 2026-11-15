@@ -153,6 +153,8 @@ public:
 
 	char m_unk0x00[0x1a0];
 	int m_unk0x1a0;                // 0x1a0
+	char m_unk0x1a4[0x218 - 0x1a4];
+	unsigned int m_unk0x218;       // 0x218 (menuitems.cpp, w/g21)
 };
 
 // The mode-4 object at 0x554474: sUnk0x554474 (startlights.h).
