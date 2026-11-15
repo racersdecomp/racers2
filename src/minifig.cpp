@@ -710,8 +710,8 @@ int cMiniFig::VTable0x18(float p_time)
 {
 	float speed = 0.0f;
 	int a = 0;
-	int b = 1;
 	int c = 1;
+	int b = c;
 	if (m_unk0x5c) {
 		if (g_unk0x572f94 == 0) {
 			speed = m_unk0x5c->m_unk0x70;
