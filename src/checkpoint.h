@@ -5,6 +5,7 @@
 
 #include "generalstatic.h"
 #include "laptimes.h"
+#include "visualise.h"
 
 // Unit 0x4bb9d0 - 0x4bcd88: race checkpoints (cCheckPoint) and the per-race supervisor that tracks
 // each racer's progress through them (cCheckPointSupervisor), with their factories.
@@ -18,16 +19,7 @@ struct sVec3Sub : public sVec3 {
 
 // Lap timers (cLapTimer, cLapTimes = "Lap Timer Manager"): laptimes.h.
 
-// Line drawing colour for the debug display.
-struct sColour {
-	unsigned char m_r; // 0x00
-	unsigned char m_g; // 0x01
-	unsigned char m_b; // 0x02
-	unsigned char m_a; // 0x03
-};
-
-void FUN_004e8b40(sColour* p_colour);                                         // set line colour
-void FUN_004e89e0(sVec3* p_from, sVec3* p_dir, float p_head, float p_length); // draw an arrow
+// Debug line drawing (sColour, FUN_004e8b40 set colour, FUN_004e89e0 draw an arrow): visualise.h.
 
 // sVec3 with the constructor sRacerProgress's initialiser list needs (maths.h's sVec3 has none).
 struct sVec3Init : public sVec3 {

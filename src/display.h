@@ -3,6 +3,8 @@
 
 #include <d3d8.h>
 
+#include "d3dbuffer.h"
+
 // Direct3D 8 display / renderer. One instance lives at 0x58b140 (constructed by the static
 // initialiser 0x4ab450 -> 0x4ab9e0, destroyed by 0x4ab470). The constructor first sets the
 // abstract base vtable 0x535728 (103 slots, mostly _purecall) and then this class's vtable
@@ -75,32 +77,8 @@ public:
 	unsigned int m_d3dFlags;              // 0x9c bit 3: cube texture
 };
 
-// 5000 of these at cDisplay+0x28768 (constructor 0x4abde0).
-// VTABLE: LEGORACERS2 0x535488
-// SIZE 0x50
-class cUnk0x28768 {
-public:
-	virtual void VTable0x00(); // 0x4e9540
-
-	char m_unk0x04[0x30 - 0x04]; // 0x04
-	int m_unk0x30;               // 0x30
-	char m_unk0x34[0x50 - 0x34]; // 0x34
-};
-
-struct sUnk0x8b3e8Flags {
-	unsigned int m_bit0 : 1;
-};
-
-// 5000 of these at cDisplay+0x8b3e8 (constructor 0x4abe30).
-// VTABLE: LEGORACERS2 0x535538
-// SIZE 0x30
-class cUnk0x8b3e8 {
-public:
-	virtual void VTable0x00(); // 0x4ab860
-
-	char m_unk0x04[0x2c - 0x04]; // 0x04
-	sUnk0x8b3e8Flags m_flags;    // 0x2c
-};
+// cDisplay+0x28768: 5000 cVertexBuffer (constructor 0x4abde0); +0x8b3e8: 5000 sD3DIndexBuffer
+// (constructor 0x4abe30). d3dbuffer.h.
 
 // Sub-object at cDisplay+0x245e8.
 class cUnk0x245e8 {
@@ -130,8 +108,8 @@ public:
 	virtual void VTable0x038();                                         // 0x038: 0x4de160
 	virtual void VTable0x03c();                                         // 0x03c: 0x4bf150
 	virtual void* VTable0x040();                                        // 0x040: 0x4abef0
-	virtual void* VTable0x044(int, int, int, int);                      // 0x044: 0x4e94b0
-	virtual void VTable0x048();                                         // 0x048: 0x4e9db0
+	virtual cVertexBuffer* FUN_004e94b0(int p_flags, int p_count, int p_texCount, int p_dynamic); // 0x044
+	virtual void FUN_004e9db0(sVertexBufferInfo* p_info);               // 0x048
 	virtual void VTable0x04c();                                         // 0x04c: 0x4dd460
 	virtual void VTable0x050();                                         // 0x050: 0x4dd900
 	virtual void VTable0x054();                                         // 0x054: 0x4dd9f0
@@ -145,8 +123,8 @@ public:
 	virtual void VTable0x074();                                         // 0x074: 0x4e1f80
 	virtual void VTable0x078();                                         // 0x078: 0x406cd0
 	virtual int GetUnk0x24570();                                        // 0x07c: 0x4ac030
-	virtual void VTable0x080(void*);                                    // 0x080: 0x4e24f0
-	virtual void VTable0x084();                                         // 0x084: 0x4de460
+	virtual void VTable0x080(sVertexBufferInfo* p_info);                // 0x080: 0x4e24f0
+	virtual void VTable0x084(sVertexBufferInfo* p_info);                // 0x084: 0x4de460
 	virtual void VTable0x088();                                         // 0x088: 0x4dee20
 	virtual void VTable0x08c();                                         // 0x08c: 0x4dee90
 	virtual void VTable0x090();                                         // 0x090: 0x4deed0
@@ -177,7 +155,7 @@ public:
 	virtual void VTable0x0f4(void*, void*);                             // 0x0f4: 0x4df260
 	virtual void VTable0x0f8();                                         // 0x0f8: 0x4ea690
 	virtual void VTable0x0fc();                                         // 0x0fc: 0x4eb9d0
-	virtual void* VTable0x100(int, int);                                // 0x100: 0x4e9e10
+	virtual sD3DIndexBuffer* FUN_004e9e10(void* p_data, int p_count);  // 0x100
 	virtual void VTable0x104();                                         // 0x104: 0x4dc6e0
 	virtual void VTable0x108();                                         // 0x108: 0x4dc740
 	virtual void VTable0x10c();                                         // 0x10c: 0x4dc790
@@ -234,6 +212,12 @@ public:
 	void FUN_004dc590(int p_value);
 	void FUN_004ec2c0(int p_value);
 
+	// Vertex / index buffer management (0x4e9400 - 0x4ea420, d3dbuffer.cpp).
+	int FUN_004e9420(int p_flags, int p_count, int p_texCount, int p_dynamic, cVertexBuffer* p_vertexBuffer);
+	sD3DVertexBuffer* FUN_004e9640(int p_flags, int p_count, int p_texCount, int p_dynamic);
+	unsigned int FUN_004e9fd0(unsigned int p_flags, int p_texCount); // FVF for the flags
+	int FUN_004ea000(unsigned int p_fvf);                             // vertex size of an FVF
+
 	char m_unk0x04[0x73c - 0x04];                 // 0x0004
 	float m_unk0x73c[16];                         // 0x073c identity matrix
 	char m_unk0x77c[0x7ac - 0x77c];               // 0x077c
@@ -268,10 +252,11 @@ public:
 	char m_unk0x2459c[0x245e8 - 0x2459c];         // 0x2459c
 	cUnk0x245e8 m_unk0x245e8;                     // 0x245e8
 	char m_unk0x245ec[0x28768 - 0x245ec];         // 0x245ec
-	cUnk0x28768 m_unk0x28768[5000];               // 0x28768
-	char m_unk0x8a1e8[0x8b3e8 - 0x8a1e8];         // 0x8a1e8
-	cUnk0x8b3e8 m_unk0x8b3e8[5000];               // 0x8b3e8
-	char m_unk0xc5d68[0xc626c - 0xc5d68];         // 0xc5d68
+	cVertexBuffer m_vertexBufferObjects[5000];    // 0x28768
+	sD3DVertexBuffer m_vertexBuffers[0x80];       // 0x8a1e8
+	sD3DIndexBuffer m_indexBuffers[5000];         // 0x8b3e8
+	sD3DAlloc m_allocs[0x40];                     // 0xc5d68
+	char m_unk0xc6268[0xc626c - 0xc6268];         // 0xc6268
 	int m_fillMode;                               // 0xc626c D3DFILL_SOLID, D3DFILL_WIREFRAME with "/wireframe"
 	char m_unk0xc6270[0xc734c - 0xc6270];         // 0xc6270
 	DWORD m_renderStates[0xac];                   // 0xc734c cache, indexed by D3DRENDERSTATETYPE
@@ -307,6 +292,12 @@ inline void cDisplay::SetRenderState(D3DRENDERSTATETYPE p_state, DWORD p_value)
 		m_device->SetRenderState(p_state, p_value);
 	}
 }
+
+// The display instance at 0x58b140. stubs.cpp defines it as a placeholder (renderstate.h's
+// cUnk0x58b140) until its constructor and the rest of the vtable are decompiled.
+class cUnk0x58b140;
+extern cUnk0x58b140 g_unk0x58b140;
+#define g_display (*(cDisplay*) &g_unk0x58b140)
 
 extern HRESULT g_unk0x653078;
 extern sDisplayOptions* g_unk0x65307c;

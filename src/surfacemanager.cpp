@@ -1,0 +1,45 @@
+#include "surfacemanager.h"
+
+#include "maths.h"
+
+// The 5-byte jmp thunk at 0x4e7dc0 and the 15-byte initialiser at 0x4e7dd0 (g_twoPi) are
+// compiler-generated; so are the thunk at 0x4e7df0 and the factory's initialiser at 0x4e7e00.
+
+// GLOBAL: LEGORACERS2 0x6843dc
+cSurfaceManagerBase* g_surfaceManager;
+
+// FUNCTION: LEGORACERS2 0x4e7de0
+sSurface* cSurfaceManager::GetSurface(int p_index)
+{
+	return &m_table.m_surfaces[p_index];
+}
+
+// FUNCTION: LEGORACERS2 0x4e7ec0
+void cSurfaceManager::FUN_004e7ec0()
+{
+	for (int i = 0; i < 0x40; i++) {
+		float x = m_table.m_surfaces[i].m_unk0x00;
+		m_table.m_surfaces[i].m_unk0x00 = x * (x * 3.1250002f - 2.1250002f);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4e7e80
+int cSurfaceManager::GetSize()
+{
+	return 0xb58;
+}
+
+class cSurfaceManagerFactory : public cObjectFactory {
+public:
+	cSurfaceManagerFactory() : cObjectFactory("cSurfaceManager") {}
+	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+};
+
+// GLOBAL: LEGORACERS2 0x6843c0
+cSurfaceManagerFactory g_surfaceManagerFactory;
+
+// FUNCTION: LEGORACERS2 0x4e7e20
+cObject* cSurfaceManagerFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	return new cSurfaceManager(9, (sSurfaceManagerDesc*) p_desc);
+}

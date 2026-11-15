@@ -1,0 +1,305 @@
+#include "visualise.h"
+
+#include "memops.h"
+
+#include "maths.h"
+
+// The thunks at 0x4e83b0, 0x4e83d0, 0x4e8490, ... and the global initialisers behind them are
+// compiler-generated.
+
+// GLOBAL: LEGORACERS2 0x6843e8
+int g_unk0x6843e8 = FUN_0049a760()->VTable0x5c();
+
+// GLOBAL: LEGORACERS2 0x6844a8
+int g_unk0x6844a8 = FUN_0049a760()->VTable0x60();
+
+// GLOBAL: LEGORACERS2 0x684490
+cUnk0x5028d0 g_unk0x684490;
+
+// GLOBAL: LEGORACERS2 0x6844b0
+cUnk0x5028d0 g_unk0x6844b0;
+
+// GLOBAL: LEGORACERS2 0x6844a4
+sColour g_unk0x6844a4(0x80, 0x80, 0x80, 0xff);
+
+// GLOBAL: LEGORACERS2 0x6844c4
+sColour g_unk0x6844c4(0x80, 0x80, 0x80, 0xff);
+
+// The original builds these two with an identity transform (zero position, identity rotation, unit
+// scale) from locals inside the initialiser (0x4e83e0 and 0x4e85a0); this stand-in produces the same
+// value but not the same code, so those initialisers are not matched.
+static sVec3 s_zero = {0.0f, 0.0f, 0.0f};
+static sVec3 s_one = {1.0f, 1.0f, 1.0f};
+static sMatrix33 s_identity = {{1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f}};
+
+struct sIdentityTransform : public sTransform {
+	sIdentityTransform() : sTransform(&s_zero, &s_identity, &s_one) {}
+};
+
+// GLOBAL: LEGORACERS2 0x684400
+sIdentityTransform g_unk0x684400;
+
+// GLOBAL: LEGORACERS2 0x684440
+sIdentityTransform g_unk0x684440;
+
+// GLOBAL: LEGORACERS2 0x684480
+sVec3 g_unk0x684480;
+
+// GLOBAL: LEGORACERS2 0x6843f0
+sVec3 g_unk0x6843f0;
+
+// GLOBAL: LEGORACERS2 0x6844c8
+sVisFlags g_unk0x6844c8;
+
+// GLOBAL: LEGORACERS2 0x6844d4
+sVisTarget* g_unk0x6844d4;
+
+// GLOBAL: LEGORACERS2 0x6844d8
+sVisFlags g_unk0x6844d8;
+
+// Vertex and index tables for the shapes drawn below (defined elsewhere).
+extern void* g_unk0x54baa4;
+extern void* g_unk0x54baa8;
+extern void* g_unk0x54babc;
+extern void* g_unk0x54bac0;
+extern int g_unk0x6fc160;
+extern int g_unk0x6fc164;
+extern int g_unk0x6fc178;
+extern int g_unk0x6fc17c;
+
+// FUNCTION: LEGORACERS2 0x4e86b0
+int FUN_004e86b0()
+{
+	return g_unk0x6844d4 != 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4e86c0
+void FUN_004e86c0(int p_a, int p_b, int p_c)
+{
+	if (FUN_004e86b0()) {
+		g_unk0x684490.FUN_005028d0(p_b, (void*) p_a, p_c);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4e86f0
+void FUN_004e86f0(int p_a, int p_b, int p_c)
+{
+	if (FUN_004e86b0()) {
+		g_unk0x6844b0.FUN_005028d0(p_b, (void*) p_a, p_c);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4e8720
+void FUN_004e8720(sVec3* p_pos, sMatrix33* p_rot, sVec3* p_scale, int p_unused)
+{
+	if (FUN_004e86b0()) {
+		sTransform transform(p_pos, p_rot, p_scale);
+		sVisBuffer* buffer = g_unk0x6844d4->m_unk0x0c->m_unk0x10;
+		void* vertices = buffer->m_unk0x0c;
+		sVisIndexBuffer* indices = buffer->m_unk0x10;
+
+		if (g_unk0x6844c8.m_unk0x00) {
+			buffer->m_flags |= 6;
+		}
+		else {
+			buffer->m_flags &= 0xfff9;
+		}
+
+		g_unk0x684490.FUN_00502a10(vertices);
+		g_unk0x6844b0.FUN_00502a10(indices);
+
+		int vertexCount = buffer->m_vertexCount;
+		int triangleCount = buffer->m_triangleCount;
+
+		if (g_unk0x684490.FUN_00502c90(vertexCount)) {
+			FUN_0049a760()->VTable0x88("visualisation vertex buffer full");
+			return;
+		}
+
+		if (g_unk0x6844b0.FUN_00502cc0(triangleCount)) {
+			FUN_0049a760()->VTable0x88("visualisation triangle buffer full");
+			return;
+		}
+
+		g_unk0x684490.FUN_005028f0(vertexCount, *(int*) &g_unk0x6844c4, &g_unk0x684400, &transform);
+		g_unk0x6844b0.FUN_00502a20(vertexCount, triangleCount, 0);
+		int addedVertices = g_unk0x684490.m_count;
+		int addedTriangles = g_unk0x6844b0.m_count;
+		buffer->m_vertexCount = addedVertices + vertexCount;
+		buffer->m_triangleCount = addedTriangles + triangleCount;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4e8830
+void FUN_004e8830()
+{
+	if (FUN_004e86b0()) {
+		FUN_004e8b80(1);
+		g_unk0x684490.FUN_005028d0(0, 0, 0);
+		g_unk0x6844b0.FUN_005028d0(0, 0, 0);
+
+		if (g_unk0x6844d4) {
+			sVisBuffer* buffer = g_unk0x6844d4->m_unk0x0c->m_unk0x10;
+			sVisIndexBuffer* indices = buffer->m_unk0x10;
+			buffer->m_triangleCount = 0;
+			buffer->m_vertexCount = 0;
+			indices->m_unk0x14 = indices->m_unk0x10;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4e8890
+void FUN_004e8890(sVec3* p_pos, sMatrix33* p_rot, sVec3* p_scale, void* p_vertices, int p_vertexCount, void* p_indices, int p_indexCount, int p_unused)
+{
+	if (FUN_004e86b0()) {
+		FUN_004e86c0((int) p_vertices, p_vertexCount, 0xc);
+		FUN_004e86f0((int) p_indices, p_indexCount / 3, 6);
+		FUN_004e8720(p_pos, p_rot, p_scale, p_unused);
+		FUN_004e86c0(0, 0, 0);
+		FUN_004e86f0(0, 0, 0);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4e8b40
+void FUN_004e8b40(sColour* p_colour)
+{
+	if (FUN_004e86b0()) {
+		g_unk0x6844c4 = *p_colour;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4e8b60
+void FUN_004e8b60(int p_flag)
+{
+	if (FUN_004e86b0()) {
+		g_unk0x6844c8.m_unk0x00 = p_flag;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4e8b80
+void FUN_004e8b80(int p_flag)
+{
+	if (FUN_004e86b0()) {
+		g_unk0x6844c8 = g_unk0x6844d8;
+		g_unk0x684400 = g_unk0x684440;
+		g_unk0x6844c4 = g_unk0x6844a4;
+
+		if (p_flag) {
+			g_unk0x684480 = g_unk0x6843f0;
+			g_unk0x6844c8.m_unk0x04 = 1;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4e8c00
+int FUN_004e8c00(sVec3* p_pos, sVec3* p_dir, float p_a, float p_b)
+{
+	if (p_a >= 0.0001f && p_b >= 0.0001f) {
+		sVec3 pos = *p_pos;
+		sQuat rot;
+		*(sVec3*) &rot = *p_dir;
+		rot.m_w = 1.0f;
+		rot.FUN_004a5310();
+
+		sMatrix33 rotMatrix;
+		rotMatrix.FUN_004a4d30(&rot);
+		g_unk0x684400.FUN_00502b80(&pos, &rotMatrix);
+
+		sVec3 local = g_unk0x684480;
+		sVec3 scale;
+		scale.m_x = p_a;
+		scale.m_y = p_b;
+		scale.m_z = p_a;
+		sTransform transform(&pos, &rotMatrix, &scale);
+		transform.FUN_00502bf0(&local);
+
+		if (local.m_y >= 0.0f && local.m_y <= 1.0f && local.m_x * local.m_x + local.m_z * local.m_z <= 1.0f) {
+			return 1;
+		}
+	}
+
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4e8d60
+int FUN_004e8d60(sVec3* p_pos, float p_radius)
+{
+	if (p_radius >= 0.0001f) {
+		sVec3 pos = *p_pos;
+		g_unk0x684400.FUN_00502c40(&pos);
+
+		sVec3 local = g_unk0x684480;
+		sVec3 scale;
+		scale.m_x = p_radius;
+		scale.m_y = p_radius;
+		scale.m_z = p_radius;
+		sMatrix33 identity;
+		MemSet(&identity, 0, sizeof(identity));
+		identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
+		sTransform transform(&pos, &identity, &scale);
+		transform.FUN_00502bf0(&local);
+
+		if (local.m_x * local.m_x + local.m_y * local.m_y + local.m_z * local.m_z <= 1.0f) {
+			return 1;
+		}
+	}
+
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4e8a80
+void FUN_004e8a80(sVec3* p_pos, float p_radius)
+{
+	if (FUN_004e86b0()) {
+		sMatrix33 identity;
+		MemSet(&identity, 0, sizeof(identity));
+		identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
+		sVec3 scale;
+		scale.m_x = p_radius;
+		scale.m_y = p_radius;
+		scale.m_z = p_radius;
+		int visible = FUN_004e8d60(p_pos, p_radius);
+		FUN_004e8890(p_pos, &identity, &scale, g_unk0x54babc, g_unk0x6fc178, g_unk0x54bac0, g_unk0x6fc17c, visible);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4e89e0
+void FUN_004e89e0(sVec3* p_pos, sVec3* p_dir, float p_a, float p_b)
+{
+	if (FUN_004e86b0()) {
+		sVec3 scale;
+		scale.m_x = p_a;
+		scale.m_y = p_b;
+		scale.m_z = p_a;
+		sVec3 up;
+		up.m_x = 0.0f;
+		up.m_y = 1.0f;
+		up.m_z = 0.0f;
+		sMatrix33 rot;
+		rot.FUN_004a5290(up, *p_dir);
+		int visible = FUN_004e8c00(p_pos, p_dir, p_a, p_b);
+		FUN_004e8890(p_pos, &rot, &scale, g_unk0x54baa4, g_unk0x6fc160, g_unk0x54baa8, g_unk0x6fc164, visible);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4e8900
+void FUN_004e8900(int p_a, int p_b, int p_c, int p_d)
+{
+	FUN_004e86c0(p_a, p_c, 0xc);
+	FUN_004e86f0(p_b, p_d, 6);
+
+	sVec3 scale;
+	scale.m_x = 1.0f;
+	scale.m_y = 1.0f;
+	scale.m_z = 1.0f;
+	sVec3 pos;
+	sMatrix33 identity;
+	MemSet(&identity, 0, sizeof(identity));
+	identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
+	pos.m_x = 0.0f;
+	pos.m_y = 0.0f;
+	pos.m_z = 0.0f;
+	FUN_004e8720(&pos, &identity, &scale, 0);
+	FUN_004e86c0(0, 0, 0);
+	FUN_004e86f0(0, 0, 0);
+}

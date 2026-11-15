@@ -204,14 +204,14 @@ void cDisplay::Shutdown()
 	FUN_004ec2c0(0);
 
 	for (i = 0; i < 5000; i++) {
-		if (m_unk0x28768[i].m_unk0x30) {
-			m_unk0x28768[i].VTable0x00();
+		if (m_vertexBufferObjects[i].m_entry) {
+			m_vertexBufferObjects[i].FUN_004e9540();
 		}
 	}
 
 	for (i = 0; i < 5000; i++) {
-		if (m_unk0x8b3e8[i].m_flags.m_bit0) {
-			m_unk0x8b3e8[i].VTable0x00();
+		if (m_indexBuffers[i].m_flags.m_bit0) {
+			m_indexBuffers[i].VTable0x00();
 		}
 	}
 

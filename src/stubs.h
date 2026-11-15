@@ -175,4 +175,38 @@ extern cUnk0x535fa0* g_unk0x679e34; // the collision interface (collision.h)
 extern cUnk0x549dfc* g_unk0x549dfc;
 extern cUnk0x679f88 g_unk0x679f88;
 
+// ---------------------------------------------------------------------------
+// Transform and strided-array classes used by the visualisation code (0x5028d0 - 0x502cc0).
+// Names are guesses.
+// ---------------------------------------------------------------------------
+
+// Position, rotation and scale, 0x3c bytes.
+struct sTransform {
+	sTransform(sVec3* p_pos, sMatrix33* p_rot, sVec3* p_scale); // 0x502b30
+	void FUN_00502b80(sVec3* p_pos, sMatrix33* p_rot);          // transform a position and rotation by this
+	void FUN_00502bf0(sVec3* p_pos);                            // world to local, in place
+	void FUN_00502c40(sVec3* p_pos);                            // local to world, in place
+
+	sVec3 m_pos;      // 0x00
+	sMatrix33 m_rot;  // 0x0c
+	sVec3 m_scale;    // 0x30
+};
+
+// Strided view of a vertex or index array, 0x10 bytes.
+class cUnk0x5028d0 {
+public:
+	cUnk0x5028d0();                                           // 0x5029f0
+	void FUN_005028d0(int p_count, void* p_data, int p_stride);
+	void FUN_00502a10(void* p_unk);                           // stores this+8
+	void FUN_00502a20(int p_a, int p_b, int p_c);
+	void FUN_005028f0(int p_first, int p_colour, sTransform* p_view, sTransform* p_transform); // write transformed vertices
+	int FUN_00502c90(int p_count);                            // nonzero if p_count more vertices do not fit
+	int FUN_00502cc0(int p_count);                            // nonzero if p_count more triangles do not fit
+
+	void* m_data;    // 0x00
+	int m_stride;    // 0x04
+	void* m_unk0x08; // 0x08
+	int m_count;     // 0x0c
+};
+
 #endif // STUBS_H
