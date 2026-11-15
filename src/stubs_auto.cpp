@@ -54,7 +54,6 @@
 #include "objectlist.h"
 #include "overlay.h"
 #include "pickup.h"
-#include "pickupmanager.h"
 #include "profile.h"
 #include "racemanager.h"
 #include "sclist32.h"
@@ -486,6 +485,9 @@ cUnk0x4d7eb0* g_unk0x6ff040;
 // autostub: ?g_unk0x6ff400@@3PAGA
 // GLOBAL: LEGORACERS2 0x6ff400
 wchar_t g_unk0x6ff400[0x40];
+
+// autostub: ?g_unk0x5740a8@@3UsGeneralMobileDesc@@A
+sGeneralMobileDesc g_unk0x5740a8;
 
 // ---- Functions ----
 
@@ -1252,27 +1254,6 @@ int cObject::VTable0x18(float)
 float cPickup::VTable0x54()
 {
 	return 0;
-}
-
-// autostub: ?VTable0x00@cPickupFxA@@UAEXXZ - not annotated (tools/stub_addresses.txt)
-// w/g49: the pickup effect slots that are not decompiled yet (unannotated placeholders; the vtables 0x5341b8 / 0x5341a4 are annotated in pickupmanager.h).
-void cPickupFxA::VTable0x00()
-{
-}
-
-// autostub: ?VTable0x0c@cPickupFxA@@UAEXPAVcObject@@@Z
-void cPickupFxA::VTable0x0c(cObject*)
-{
-}
-
-// autostub: ?VTable0x00@cPickupFxB@@UAEXXZ
-void cPickupFxB::VTable0x00()
-{
-}
-
-// autostub: ?VTable0x0c@cPickupFxB@@UAEXPAVcObject@@@Z
-void cPickupFxB::VTable0x0c(cObject*)
-{
 }
 
 // autostub: ?VTable0x00@cTexture@@UAEXXZ
