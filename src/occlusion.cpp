@@ -593,7 +593,7 @@ int cUnk0x67bafc::FUN_004d3a60(cCamera* p_camera)
 
 	sOcclusionCell* cell;
 	if (cellX < 0 || cellZ < 0 || m_width <= cellX || m_height <= cellZ ||
-		(cell = &m_grid[0][(cellZ << m_log2Width) + cellX], m_unk0xc8 + cell->m_centre.m_y + cell->m_half.m_y < pos.m_y)) {
+		(cell = &m_grid[0][(cellZ << m_log2Width) + cellX], (m_unk0xc8 + cell->m_centre.m_y) + cell->m_half.m_y < pos.m_y)) {
 		FUN_004d46a0(p_camera);
 		return 0;
 	}
@@ -638,7 +638,7 @@ int cUnk0x67bafc::FUN_004d3a60(cCamera* p_camera)
 					bz = bz - p[2];
 					float nz = (by - p[1]) * ax - (bx - p[0]) * ay;
 					float nx = bz * ay - (by - p[1]) * az;
-					if (nx * dx + dy * ((bx - p[0]) * az - bz * ax) + dz * nz <= 0.0f) {
+					if ((dz * nz + dy * ((bx - p[0]) * az - bz * ax)) + nx * dx <= 0.0f) {
 						m_hidden = 1;
 						break;
 					}
@@ -784,7 +784,7 @@ int cUnk0x67bafc::FUN_004d40a0(sVec3* p_pos, float p_radius, unsigned char* p_ou
 					if (cell->m_centre.m_x - cell->m_half.m_x <= minX && x <= cell->m_centre.m_x + cell->m_half.m_x &&
 						cell->m_centre.m_z - cell->m_half.m_z <= minZ && z <= cell->m_centre.m_z + cell->m_half.m_z &&
 						cell->m_centre.m_y - cell->m_half.m_y <= top &&
-						top <= cell->m_centre.m_y + cell->m_half.m_y + m_unk0xcc) {
+						top <= (cell->m_centre.m_y + cell->m_half.m_y) + m_unk0xcc) {
 						unsigned char log2 = *((unsigned char*) m_rowsBase + 5 + level * 8);
 						p_out[0] = (unsigned char) level;
 						int index = (cellZ << (log2 & 0x1f)) + cellX;
@@ -893,7 +893,7 @@ int cUnk0x67bafc::FUN_004d4520(float* p_box)
 	sVec3* normal;
 	for (normal = m_frustum.m_normals; normal < m_frustum.m_normalsEnd; normal++) {
 		sVec3* point = normal + 6;
-		if ((p_box[0] - point->m_x) * normal->m_x + (p_box[1] - point->m_y) * normal->m_y +
+		if (((p_box[0] - point->m_x) * normal->m_x + (p_box[1] - point->m_y) * normal->m_y) +
 				(p_box[2] - point->m_z) * normal->m_z <= -p_box[3]) {
 			return 4;
 		}
@@ -913,7 +913,7 @@ int cUnk0x67bafc::FUN_004d4520(float* p_box)
 			sVec3* n = m_frustum.m_normals;
 			sVec3* point = m_frustum.m_points;
 			do {
-				float dot = (corner[0] - point->m_x) * n->m_x + (corner[1] - point->m_y) * n->m_y +
+				float dot = ((corner[0] - point->m_x) * n->m_x + (corner[1] - point->m_y) * n->m_y) +
 							(corner[2] - point->m_z) * n->m_z;
 				if ((*(unsigned int*) &dot & 0x80000000) != 0) {
 					s_mask = 1 << i;
