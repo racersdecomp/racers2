@@ -13,8 +13,8 @@
 // FUNCTION: LEGORACERS2 0x4e7080
 void FUN_004e7080()
 {
-	// 0x479030 is a bare ret shared by several classes; declared on cUnk0x5543f8 only so far.
-	((cUnk0x5543f8*) &g_unk0x67a318)->FUN_00479030();
+	// 0x479030 is a bare ret shared by several classes; declared on cGameManager only so far.
+	((cGameManager*) &g_unk0x67a318)->FUN_00479030();
 	g_unk0x54af24->VTable0x08();
 	g_unk0x54accc->VTable0x08();
 	g_unk0x54ab28->VTable0x08();

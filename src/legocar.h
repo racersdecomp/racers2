@@ -1,6 +1,7 @@
 #ifndef LEGOCAR_H
 #define LEGOCAR_H
 
+#include "gmglobals.h"
 #include "car.h"
 #include "factoryrefs.h"
 #include "impactsounds.h"
@@ -157,11 +158,8 @@ public:
 	virtual float VTable0x74();
 };
 class cBonusGame;
-extern cBonusGame* g_unk0x5544b4;
 inline cUnk0x5544b4* FUN_inline_CarGame() { return (cUnk0x5544b4*) g_unk0x5544b4; }
-extern int g_unk0x554450;
 struct sUnk0x554474;
-extern sUnk0x554474* g_unk0x554474; // (startlights.h)
 extern char g_unk0x553888[];
 // g_unk0x53e3c0 (terrain.h sGameState) is read as the car type table (0x344-byte entries).
 extern float g_unk0x579118;
@@ -199,7 +197,6 @@ public:
 	virtual void VTable0x54();
 };
 extern unsigned int g_unk0x549bb8; // frame counter
-extern cImpactSounds* g_unk0x5544c8; // (a cGameManager member: defined unannotated in stubs_game.cpp)
 
 // Name strings in the table at 0x576f50: eventnames.h.
 

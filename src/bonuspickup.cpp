@@ -1,6 +1,7 @@
 #include "bonuspickup.h"
 
 #include "bonusgame.h"
+#include "pickupmanager.h"
 #include "collisiongrid.h"
 #include "eventnames.h"
 #include "maths.h"
@@ -197,9 +198,9 @@ void cBonusPickup::FUN_00495ff0(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x496120
-cUnk0x496120* cUnk0x5543f8::FUN_00496120()
+cUnk0x496120* cGameManager::FUN_00496120()
 {
-	return m_unk0xa4;
+	return (cUnk0x496120*) m_unk0xa4; // the "Effects Manager"
 }
 
 // FUNCTION: LEGORACERS2 0x496130

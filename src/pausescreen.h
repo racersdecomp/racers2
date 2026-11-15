@@ -15,6 +15,17 @@
 // VTABLE: LEGORACERS2 0x52f5d8
 class cPauseScreen : public cPauseListener {
 public:
+	// Inline in the Game Manager's init (0x407250), which owns the only instance (m_unk0x70).
+	cPauseScreen()
+	{
+		m_unk0x04 = 0;
+		m_unk0x14 = 0;
+		m_unk0x10 = 0;
+		m_unk0x0c = 0;
+		m_unk0x08 = 0;
+		m_sprite = 0;
+	}
+
 	virtual void VTable0x00();         // 0x40b670
 	virtual void VTable0x04();         // 0x40b680
 	virtual void VTable0x08(int p_a);  // 0x40b6f0

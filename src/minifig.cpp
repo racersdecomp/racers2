@@ -9,6 +9,17 @@ inline void cMiniFigPart::FUN_004c26e0(int p_a) { ((sCamOwner*) this)->FUN_004c2
 
 #include <math.h>
 
+// ci-ui merge: views of other units forward inline to the real classes.
+#include "skelmobile.h"
+#include "carbuilderscreen.h"
+inline int cMiniFigPart::FUN_00452fc0() { return ((cSkelMobile*) this)->cSkelMobile::VTable0x20(); }
+inline void cMiniFigPart::FUN_004524c0(cMiniFigCar* p_car, int p_a) { ((cSkelMobile*) this)->FUN_004524c0((cSkelOwner*) p_car, p_a); }
+inline void cMiniFigPart::FUN_004525b0(float p_a, int p_b) { ((cSkelMobile*) this)->FUN_004525b0(p_a, p_b); }
+inline void cMiniFigPart::FUN_00452a80(float p_a) { ((cSkelMobile*) this)->FUN_00452a80(p_a); }
+inline void cMiniFigPart::FUN_00453210(int p_a) { ((cSkelMobile*) this)->FUN_00453210(p_a); }
+inline void cBonusPerson::FUN_00452a40(sQuat* p_rot) { ((cSkelMobile*) this)->FUN_00452a40(p_rot); }
+inline void cUnk0x46a100::FUN_0046a100(sVec3* p_out) { ((cCarBuilderScreen*) this)->FUN_0046a100(p_out); }
+
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
 // 0x44e3d0 and 0x44e400 below, 0x44e4c0 / 0x44e6b0 / 0x44e850 / 0x44ea40 (model description
 // statics, not reproduced), 0x4515c0 (the default cUnk0x54 at 0x56f638).

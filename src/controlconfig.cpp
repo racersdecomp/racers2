@@ -5,6 +5,10 @@
 #include "localisation.h"
 #include "maths.h"
 
+// ci-ui merge: views of other units forward inline to the real classes.
+#include "inputstate.h"
+inline int sCtlTimer::FUN_0042b370(int p_type) { return ((cInputState*) this)->FUN_0042b370(p_type); }
+
 // 0x4131b0 (jmp thunk) / 0x4131c0: compiler-generated dynamic initialiser of this unit's copy of
 // g_twoPi (0x55ed48), from maths.h. Not annotated. The thunks at 0x4131d0 - 0x415730 and the
 // initialisers behind them build the globals below, in this order.
@@ -440,26 +444,26 @@ cControlConfig::cControlConfig()
 }
 
 // FUNCTION: LEGORACERS2 0x4157f0
-void cControlConfig::FUN_00419720(int p_a)
+void cControlConfig::VTable0x04(sFont* p_a)
 {
-	m_unk0x18 = p_a;
+	m_font = p_a;
 	m_list1 = new cHudChoiceList;
-	m_list1->FUN_00419720(p_a);
+	m_list1->VTable0x04(p_a);
 	m_list2 = new cHudChoiceList;
-	m_list2->FUN_00419720(p_a);
+	m_list2->VTable0x04(p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4158b0
-void cControlConfig::FUN_004038d0()
+void cControlConfig::VTable0x08()
 {
 	if (m_list2 != 0) {
-		m_list2->FUN_004038d0();
+		m_list2->VTable0x08();
 		delete m_list2;
 		m_list2 = 0;
 	}
 
 	if (m_list1 != 0) {
-		m_list1->FUN_004038d0();
+		m_list1->VTable0x08();
 		delete m_list1;
 		m_list1 = 0;
 	}
@@ -470,8 +474,8 @@ void cControlConfig::FUN_00415930(int p_id, sHudVec2* p_pos, int p_index, sCtlCo
                                   sCtlConfig* p_other, int p_wrap)
 {
 	FUN_00419740();
-	m_unk0x10 = p_id;
-	m_unk0x14 = p_wrap;
+	m_id = p_id;
+	m_wrap = p_wrap;
 	m_posX = p_pos->m_x;
 	m_posY = p_pos->m_y;
 	m_config = *p_config;
@@ -480,7 +484,7 @@ void cControlConfig::FUN_00415930(int p_id, sHudVec2* p_pos, int p_index, sCtlCo
 	m_other = p_other;
 
 	sOverlayTextDesc desc;
-	desc.m_font = (sFont*) m_unk0x18;
+	desc.m_font = m_font;
 	desc.m_color = 0xffffffff;
 	desc.m_flags = 0;
 	desc.m_layer = 9;
@@ -502,19 +506,19 @@ void cControlConfig::FUN_00415930(int p_id, sHudVec2* p_pos, int p_index, sCtlCo
 		}
 	}
 
-	FUN_00419a30();
+	VTable0x00();
 	FUN_00416210();
 }
 
 // FUNCTION: LEGORACERS2 0x415a60
-void cControlConfig::FUN_00419760()
+void cControlConfig::VTable0x0c()
 {
 	if (m_list2 != 0) {
-		m_list2->FUN_00419760();
+		m_list2->VTable0x0c();
 	}
 
 	if (m_list1 != 0) {
-		m_list1->FUN_00419760();
+		m_list1->VTable0x0c();
 	}
 
 	cOverlayText** bind = &m_binds[10];
@@ -533,11 +537,11 @@ void cControlConfig::FUN_00419760()
 		}
 	}
 
-	cHudWidget::FUN_00419760();
+	cMenuItem::VTable0x0c();
 }
 
 // FUNCTION: LEGORACERS2 0x415ae0
-int cControlConfig::FUN_004038f0(int* p_out, int p_input)
+int cControlConfig::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 {
 	sCtlInput* input = (sCtlInput*) p_input;
 	int device = 0;
@@ -695,9 +699,9 @@ int cControlConfig::FUN_004038f0(int* p_out, int p_input)
 	}
 
 	if (m_selected == 0) {
-		m_list1->FUN_004038f0(p_out, p_input);
+		m_list1->VTable0x10(p_out, p_input);
 		if (*p_out != -1) {
-			int selected = m_list1->m_unk0x9c;
+			int selected = m_list1->m_selected;
 			int j = 0;
 			for (int k = 0; k < 3; k++) {
 				switch (k) {
@@ -738,9 +742,9 @@ int cControlConfig::FUN_004038f0(int* p_out, int p_input)
 	}
 
 	if (m_selected == 1) {
-		m_list2->FUN_004038f0(p_out, p_input);
+		m_list2->VTable0x10(p_out, p_input);
 		if (*p_out != -1) {
-			m_config.m_unk0x08 = m_list2->m_unk0x9c == 0;
+			m_config.m_unk0x08 = m_list2->m_selected == 0;
 		}
 	}
 
@@ -828,9 +832,9 @@ int cControlConfig::FUN_004038f0(int* p_out, int p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x416090
-void cControlConfig::FUN_00419a00(float* p_a, float* p_b)
+void cControlConfig::VTable0x14(const sVec2* p_a, const sVec2* p_b)
 {
-	cHudWidget::FUN_00419a00(p_a, p_b);
+	cMenuItem::VTable0x14(p_a, p_b);
 	cOverlayText** text = m_texts;
 	for (int i = 0; i < 15; i++, text++) {
 		if (*text != 0) {
@@ -845,37 +849,37 @@ void cControlConfig::FUN_00419a00(float* p_a, float* p_b)
 		}
 	}
 
-	if (m_list1 != 0 && m_list1->m_unk0x0c != 0) {
-		m_list1->FUN_00419a00(p_a, p_b);
+	if (m_list1 != 0 && m_list1->m_active != 0) {
+		m_list1->VTable0x14(p_a, p_b);
 	}
 
-	if (m_list2 != 0 && m_list2->m_unk0x0c != 0) {
-		m_list2->FUN_00419a00(p_a, p_b);
+	if (m_list2 != 0 && m_list2->m_active != 0) {
+		m_list2->VTable0x14(p_a, p_b);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x416130
-void cControlConfig::FUN_00419a30()
+void cControlConfig::VTable0x00()
 {
-	m_unk0x38[0] = 1.0f;
-	m_unk0x38[1] = 1.0f;
-	m_unk0x38[2] = 0.0f;
-	m_unk0x38[3] = 0.0f;
+	m_unk0x38.m_x = 1.0f;
+	m_unk0x38.m_y = 1.0f;
+	m_unk0x40.m_x = 0.0f;
+	m_unk0x40.m_y = 0.0f;
 	float width = FUN_00416780();
 	float height = FUN_004167e0();
 	float diff = (width - height) * 0.5f;
 	float margin = g_unk0x52fa88 * 0.5f;
-	m_min.m_x = m_posX;
-	m_min.m_y = m_posY;
-	m_max.m_x = m_posX;
-	m_max.m_y = m_posY;
+	m_boundsMin.m_x = m_posX;
+	m_boundsMin.m_y = m_posY;
+	m_boundsMax.m_x = m_posX;
+	m_boundsMax.m_y = m_posY;
 	m_extentL = (width * 0.5f + margin) - diff;
 	m_extentR = height * 0.5f + margin + diff;
-	m_min.m_x = m_min.m_x - ((margin + width) - diff);
-	m_max.m_x = margin + diff + height + m_max.m_x;
-	float y = g_unk0x55e898 * g_unk0x52fb18 + m_max.m_y;
-	m_max.m_y = y;
-	m_max.m_y = y + g_unk0x52fa84;
+	m_boundsMin.m_x = m_boundsMin.m_x - ((margin + width) - diff);
+	m_boundsMax.m_x = margin + diff + height + m_boundsMax.m_x;
+	float y = g_unk0x55e898 * g_unk0x52fb18 + m_boundsMax.m_y;
+	m_boundsMax.m_y = y;
+	m_boundsMax.m_y = y + g_unk0x52fa84;
 }
 
 // FUNCTION: LEGORACERS2 0x416210
@@ -943,13 +947,13 @@ void cControlConfig::FUN_00416210()
 	}
 
 	pos.m_x = right;
-	if (m_list1->m_unk0x0c != 0) {
-		m_list1->FUN_00419760();
+	if (m_list1->m_active != 0) {
+		m_list1->VTable0x0c();
 	}
 
 	m_list1->FUN_0041bc20(-1, (sVec2*) &pos, ids, count, selected, vals, 1, g_unk0x52fa80, m_unk0x184, 1);
-	if (m_list2->m_unk0x0c != 0) {
-		m_list2->FUN_00419760();
+	if (m_list2->m_active != 0) {
+		m_list2->VTable0x0c();
 	}
 
 	sCtlPair* pairs;
@@ -1072,10 +1076,10 @@ void cControlConfig::FUN_00416700(int p_index, int p_on)
 	unsigned int colour;
 	if (p_on != 0) {
 		if ((~((sCtlPlayerState*) g_unk0x5544a8)->m_flags & 1) == 0) {
-			colour = g_unk0x561714;
+			colour = *(unsigned int*) &g_unk0x561714;
 		}
 		else {
-			colour = g_unk0x561238;
+			colour = *(unsigned int*) &g_unk0x561238;
 		}
 
 		text->FUN_004b3df0(&colour);

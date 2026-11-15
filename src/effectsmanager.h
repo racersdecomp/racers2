@@ -204,6 +204,7 @@ public:
 // SIZE 0x14
 class cUnk0x475a50 {
 public:
+	void FUN_00475b80(void* p_a); // (w/g46)
 	cUnk0x475a50();
 	~cUnk0x475a50();     // 0x475a90
 	void FUN_00475ab0(); // init

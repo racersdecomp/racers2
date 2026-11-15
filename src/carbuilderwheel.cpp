@@ -10,7 +10,7 @@
 cCarBuilderBrick* FUN_00403fd0()
 {
 	sObjectDescModel desc = (sObjectDescModel&) sObjectDescInit(
-		sObjectDescHead(sObjectFlags(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24(g_unk0x553888)),
+		sObjectDescHeadCB(sObjectFlags(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24(g_unk0x553888)),
 		sPlacementDescInit(sVec3InitCB(0.0f, 0.0f, 0.0f), sQuatInit(sVec3InitCB(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0.0f),
 		"game data\\Arctic\\Objects\\Models\\cwheel.md2"
 	);
@@ -54,7 +54,7 @@ sObjectFlags::sObjectFlags(int p_a, int p_b, int p_c, int p_d, unsigned char p_e
 }
 
 // FUNCTION: LEGORACERS2 0x4041e0
-sObjectDescHead::sObjectDescHead(const sObjectFlags& p_flags, const sName24& p_name, const sName24& p_parentName)
+sObjectDescHeadCB::sObjectDescHeadCB(const sObjectFlags& p_flags, const sName24& p_name, const sName24& p_parentName)
 	: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
 {
 }
@@ -70,7 +70,7 @@ sPlacementDescInit::sPlacementDescInit(const sVec3& p_pos, const sQuat& p_rot, f
 }
 
 // FUNCTION: LEGORACERS2 0x404260
-sObjectDescInit::sObjectDescInit(const sObjectDescHead& p_head, const sPlacementDesc& p_placement, sFileName p_model)
+sObjectDescInit::sObjectDescInit(const sObjectDescHeadCB& p_head, const sPlacementDesc& p_placement, sFileName p_model)
 	: m_head(p_head), m_placement(p_placement), m_model(p_model)
 {
 }

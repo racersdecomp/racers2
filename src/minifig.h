@@ -1,6 +1,7 @@
 #ifndef MINIFIG_H
 #define MINIFIG_H
 
+#include "gmglobals.h"
 #include "modelinstance.h"
 #include "objectlist.h"
 #include "factoryrefs.h"
@@ -40,7 +41,6 @@ public:
 	int m_unk0x470;        // 0x470
 };
 
-extern cUnk0x554494* g_unk0x554494;
 
 // A name stored without running sName24's constructor (the original copies the bytes).
 struct sNameData {
@@ -349,7 +349,6 @@ public:
 inline cMiniFigWorld* FUN_inline_MiniFigWorld() { return (cMiniFigWorld*) g_unk0x554470; }
 
 extern int g_unk0x572f94;
-extern int g_unk0x554450;
 
 class cMiniFigGame {
 public:

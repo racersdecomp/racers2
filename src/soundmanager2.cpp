@@ -96,7 +96,7 @@ void __stdcall FUN_004b09b0(char* p_dest, const char* p_src)
 		strcpy(extension, "aif");
 	}
 
-	strlwr(p_dest);
+	_strlwr(p_dest);
 }
 
 // FUNCTION: LEGORACERS2 0x4b0a20

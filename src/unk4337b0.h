@@ -1,0 +1,78 @@
+#ifndef UNK4337B0_H
+#define UNK4337B0_H
+
+#include "overlay.h"
+#include "random.h"
+#include "gmglobals.h"
+#include "gameview.h"
+#include "mousecursor.h"
+#include "secondaryfxmanager.h"
+#include "terrain.h"
+#include "menulist.h" // FUN_inline_AbsBits
+#include "pausemode.h" // cUnk0x679f88::FUN_00434150
+
+// Unit 0x4337b0 - 0x4341a0: a five-bar animated overlay display (bars that drift to random
+// targets, drawn with 18 overlay sprites). Its purpose and name are unknown; it is probably a
+// loading / level-meter display. Called from code that is not decompiled yet.
+
+// The SecondaryFX manager (g_unk0x5544a0, gameview.h view; its m_unk0x58 is secondaryfxmanager.h's
+// cUnk0x478bc0), the sprite table g_unk0x554488 (mousecursor.h sUnk0x554488) and the game state
+// g_unk0x53e3c0 (terrain.h sGameState) are Game Manager members (gmglobals.h).
+
+// The renderer g_unk0x549dfc, as far as this unit uses it.
+class cUnk0x549dfcBarsView {
+public:
+	virtual void VTable0x00() = 0;
+	virtual void VTable0x04() = 0;
+	virtual void VTable0x08() = 0;
+	virtual int VTable0x0c() = 0;
+	virtual void VTable0x10() = 0;
+	virtual void VTable0x14() = 0;
+	virtual void VTable0x18() = 0;
+	virtual void VTable0x1c() = 0;
+	virtual void VTable0x20(int p_mode) = 0;
+	virtual void VTable0x24() = 0;
+};
+
+// The Game Manager's m_unk0xd4 (g_unk0x5544cc), a loading progress display.
+// SIZE 0x98
+class cUnk0x4338c0 {
+public:
+	cUnk0x4338c0();          // 0x4338c0
+	void FUN_004338f0(int p_a); // start
+	void FUN_004339a0();     // stop
+	void FUN_004339e0(int p_paused); // update
+	void FUN_00433aa0(float p_dt);   // move the bars
+	void FUN_00433c50();     // create the sprites
+	// 0x434150: current time in seconds (does not use this; pausemode.h cUnk0x679f88, annotated there)
+	float FUN_00434150() { return ((cUnk0x679f88*) this)->FUN_00434150(); }
+	void FUN_00433fc0();     // position the sprites
+	void FUN_00434060(int p_bar, float p_level);
+	// 0x502a10 (store a value; folded with cVizBatch::FUN_00502a10, vizshapes.h, which is annotated).
+	void FUN_00502a10(float p_a);
+
+	int m_active;            // 0x00
+	int m_unk0x04;           // 0x04 -1 or an id
+	float m_unk0x08;         // 0x08
+	float m_time;            // 0x0c
+	float m_lastTime;        // 0x10
+	float m_target[5];       // 0x14
+	float m_level[5];        // 0x28
+	float m_rate[5];         // 0x3c
+	sOverlaySprite* m_sprites[18]; // 0x50
+};
+
+
+// One step of the float generator m_float1: a value in [1, 2).
+inline float FUN_inline_RandomOneToTwo(cRandomFloat* p_r)
+{
+	p_r->m_seed = p_r->m_mul * p_r->m_seed + p_r->m_add;
+	union {
+		unsigned int u;
+		float f;
+	} v;
+	v.u = (p_r->m_mask & p_r->m_seed) | *(unsigned int*) &p_r->m_scale;
+	return v.f;
+}
+
+#endif // UNK4337B0_H

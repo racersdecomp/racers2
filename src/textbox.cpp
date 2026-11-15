@@ -218,7 +218,7 @@ void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVe
 							int p_mode, int p_maxLines, int p_player)
 {
 	sHudVec2 size(p_size->m_x, p_size->m_y);
-	cTextBoxResources* res = g_unk0x554488;
+	cTextBoxResources* res = (cTextBoxResources*) g_unk0x554488;
 
 	m_speaker = p_speaker;
 	m_active = 1;
@@ -307,7 +307,7 @@ void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVe
 		m_text->FUN_004b3b10(g_textBoxSpeakers[p_speaker].m_textId, 0, 0);
 	}
 	m_text->FUN_004b3d40((const sVec2*) &textPos, -1);
-	m_text->FUN_004b3df0(&g_unk0x561714);
+	m_text->FUN_004b3df0((unsigned int*) &g_unk0x561714);
 
 	// The speaker's icon.
 	int icon;
@@ -413,7 +413,7 @@ float cTextBox::FUN_004385c0(const wchar_t* p_text, float* p_width)
 			// "XXX": the player's name.
 			saved = src + 3;
 			inMacro = 1;
-			src = g_unk0x53e3bc->m_names[m_player];
+			src = g_unk0x53e3bc->m_controls.m_names[m_player].m_chars;
 			goto check;
 		}
 

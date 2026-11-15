@@ -5,18 +5,28 @@
 
 // FUN_inline_Vec3: maths.h.
 
-// Spline object created by cCinematicCamera::FUN_0045b580 (0x30 bytes; its methods are in the unit
-// at 0x45dc40, not decompiled). The name is unknown.
+// Spline follower created by cCinematicCamera::FUN_0045b580 (0x30 bytes; its methods are the unit
+// at 0x45daf0, w/g15 cinespline.cpp). The name is unknown.
+class cSpline; // the spline (spline.h)
+typedef cSpline cUnk0x4d1d90;
+class cCineTarget;  // cineslot.h
 class cUnk0x45dc40 {
 public:
 	cUnk0x45dc40() : m_unk0x10(0) {}
 	~cUnk0x45dc40() {}
 
+	sVec3* FUN_0045db10(float p_t);
+	void FUN_0045db50();
 	void FUN_0045dc40(cObject* p_spline);
+	float FUN_0045dc60();
+	void FUN_0045dc70(sVec3* p_out, float p_t, void* p_unk);
 
-	char m_unk0x00[0x10];
-	int m_unk0x10; // 0x10
-	char m_unk0x14[0x30 - 0x14];
+	cUnk0x4d1d90* m_unk0x00; // 0x00
+	sVec3 m_unk0x04;         // 0x04
+	int m_unk0x10;           // 0x10
+	char m_unk0x14[0x20 - 0x14];
+	cCineTarget* m_unk0x20;  // 0x20
+	char m_unk0x24[0x30 - 0x24];
 };
 
 // The object a camera tracks: only the pointer at +0x58 is used, to two positions.

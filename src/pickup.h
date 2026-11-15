@@ -12,7 +12,7 @@
 // Manager the pickup tells about its state changes (pointer at 0x5544a4): cPickupManager =
 // cUnk0x5544a4 (bonuspickup.h, see stubs_g6.h).
 
-typedef cUnk0x5544a4 cPickupManager;
+class cPickupManager; // pickupmanager.h
 
 class cWeaponOwner; // weapon.h
 

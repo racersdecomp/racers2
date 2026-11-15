@@ -42,10 +42,6 @@ struct sShadowOutEdge {
 	int m_count;     // 0x20 number of faces (1 or 2)
 };
 
-// The start value of the maximum z of the bounds search (the other five start values are immediates).
-// GLOBAL: LEGORACERS2 0x535460
-const float g_unk0x535460 = -2147483648.0f;
-
 inline sModelMesh* FUN_inline_GroupMeshes(cModel* p_model, int p_type)
 {
 	sModelGroup* group = p_model->FUN_inline_FindGroup(p_type);
@@ -742,7 +738,7 @@ void cUnk0x38::FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b)
 	float minZ = 2147483648.0f;
 	float maxX = -2147483648.0f;
 	float maxY = -2147483648.0f;
-	float maxZ = g_unk0x535460;
+	float maxZ = -2147483648.0f;
 	sVec3* corner = p_bounds->m_corners;
 	for (int i = 8; i != 0; i--) {
 		if (minX > corner->m_x) {

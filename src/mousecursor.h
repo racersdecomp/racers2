@@ -1,0 +1,115 @@
+#ifndef MOUSECURSOR_H
+#define MOUSECURSOR_H
+
+#include "inputstate.h"
+#include "overlay.h"
+#include "hudgraphics.h" // cGmObj0x90
+
+// Plain two floats; sVec2's default constructor is out of line, so locals that the original
+// built without calling it use this.
+struct sPoint2 {
+	sPoint2& operator=(const sVec2& p_v)
+	{
+		m_x = p_v.m_x;
+		m_y = p_v.m_y;
+		return *this;
+	}
+
+	float m_x;
+	float m_y;
+};
+
+// The description of a sprite as the front-end code builds it. The original's rectangles and clip
+// are plain floats (only the uv pair is built by the sVec2 constructor), so the layout of
+// sOverlaySpriteDesc is redeclared here; it is passed to the overlay manager by cast.
+struct sPodUv {
+	sVec2 m_v[2];
+};
+
+struct sSpriteDescPod {
+	sSpriteDescPod() : m_color(0xffffffff), m_texture(0)
+	{
+		*(sVec2*) &m_clip[0] = sVec2(0.0f, 0.0f);
+		*(sVec2*) &m_clip[1] = sVec2(1.0f, 1.0f);
+		*(sVec2*) &m_rect[0] = *(sVec2*) &m_rect[1] = sVec2(0.0f, 0.0f);
+		m_unk0x40 = 0;
+		m_unk0x44 = 0;
+		m_mode = 0;
+		m_layer = 0;
+		m_viewport = 0;
+	}
+
+	sPoint2 m_rect[2]; // 0x00
+	sPoint2 m_clip[2]; // 0x10
+	float m_tileW;     // 0x20
+	float m_tileH;     // 0x24
+	unsigned int m_color; // 0x28
+	int m_texture;     // 0x2c
+	sPodUv m_uv[1];    // 0x30 (an array of a struct holding the pair gives the vector constructor iterator call)
+	int m_unk0x40;     // 0x40
+	int m_unk0x44;     // 0x44
+	int m_mode;        // 0x48
+	int m_viewport;    // 0x4c
+	int m_layer;       // 0x50
+};
+
+// Texture rectangle in the table of the global 0x554488 (20 byte records starting at 0x04).
+// SIZE 0x14
+struct sSpriteTexEntry {
+	int m_texture;  // 0x00
+	sVec2 m_uv[2];  // 0x04
+};
+
+// The sprite sheet / texture table global at 0x554488 (the Game Manager's m_unk0x90, gmglobals.h;
+// 0x15ec bytes, ctor 0x434240).
+// SIZE 0x15ec
+class sUnk0x554488 {
+public:
+	// The object is hudgraphics.h's cGmObj0x90 (w/u15; its functions are real there). This view
+	// keeps the names the UI code uses and forwards to it.
+	cGmObj0x90* FUN_inline_Gfx() { return (cGmObj0x90*) this; }
+	void FUN_00436e10() { FUN_inline_Gfx()->FUN_00436e10(); } // acquire
+	void FUN_00436f20() { FUN_inline_Gfx()->FUN_00436f20(); } // release
+	void FUN_00434bc0() { FUN_inline_Gfx()->FUN_00434bc0(); }
+	void FUN_00434e30() { FUN_inline_Gfx()->FUN_00434e30(); }
+	void FUN_00435b40(void* p_flags) { FUN_inline_Gfx()->FUN_00435b40((int*) p_flags); }
+	void FUN_00435bc0(void* p_flags) { FUN_inline_Gfx()->FUN_00435bc0((int*) p_flags); }
+	void FUN_00437380() { FUN_inline_Gfx()->FUN_00437380(); } // (w/g38)
+	void FUN_00437400() { FUN_inline_Gfx()->FUN_00437400(); }
+	void FUN_00437430(int p_a) { FUN_inline_Gfx()->FUN_00437430(p_a); }
+	void FUN_00437770(int p_a) { FUN_inline_Gfx()->FUN_00437770(); }
+	void FUN_00434ed0(int p_speaker) { FUN_inline_Gfx()->FUN_00434ed0(p_speaker); }
+	void FUN_00435870(int p_speaker) { FUN_inline_Gfx()->FUN_00435870(p_speaker); }
+	void FUN_00434b20(void* p_owner) { FUN_inline_Gfx()->FUN_00434b20(); } // (hud.cpp)
+	void FUN_004342a0(void* p_owner) { FUN_inline_Gfx()->FUN_004342a0(); } // (hud.cpp)
+	void FUN_00435c40(int p_flag) { FUN_inline_Gfx()->FUN_00435c40(p_flag); } // (frontend.cpp)
+	void FUN_00436070(int p_flag) { FUN_inline_Gfx()->FUN_00436070(p_flag); } // (frontend.cpp)
+
+	sSpriteTexEntry* FUN_inline_Entry(int p_index) { return &m_entries[p_index]; }
+
+	int m_unk0x00;
+	sSpriteTexEntry m_entries[0x116]; // 0x04
+	char m_unk0x15e0[0x15ec - 0x15e0];
+};
+
+// The mouse pointer sprite, 0x10 bytes (the pointer is at +0x7c of the global at 0x554470).
+// The name is a guess from the behaviour (a sprite moved by relative x / y bytes and clamped to
+// the screen).
+class cMouseCursor {
+public:
+	void FUN_00423ec0();                       // create the sprite
+	void FUN_00423fd0();                       // free it
+	void FUN_00423ff0(const sRawInput* p_input);
+	void FUN_004240e0(const sVec2* p_pos);
+	void FUN_00424130(sVec2* p_pos);           // position of the hot spot
+	void FUN_00424160(int p_pressed);          // select the texture
+	int FUN_004241a0(cOverlayText* p_text);    // is the pointer over the text
+	int FUN_00424220(sOverlaySprite* p_sprite);
+
+	int m_enabled;               // 0x00
+	sOverlaySprite* m_sprite;    // 0x04
+	unsigned int m_buttons;      // 0x08
+	unsigned int m_pressed;      // 0x0c newly pressed buttons
+};
+
+#endif // MOUSECURSOR_H
