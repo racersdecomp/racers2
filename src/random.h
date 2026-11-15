@@ -21,6 +21,8 @@ public:
 		return *(float*) &bits;
 	}
 
+	float FUN_0043bcb0(); // next value minus 1: [0, 1) (waterfall.cpp's unit calls it out of line)
+
 	unsigned int m_mul;  // 0x00
 	unsigned int m_add;  // 0x04
 	float m_scale;       // 0x08 1.0f
