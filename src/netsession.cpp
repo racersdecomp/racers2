@@ -123,8 +123,8 @@ int cNetwork::FUN_004b1550(sNetInit* p_init, void* p_callback)
 	m_maxPlayers = p_init->m_maxPlayers;
 	m_maxSessions = p_init->m_maxSessions;
 	m_maxDevices = p_init->m_maxDevices;
-	m_callback = p_callback;
 	m_maxProviders = p_init->m_maxProviders;
+	m_callback = p_callback;
 	memManager = cMemManager::GetInstance();
 	m_players = (sNetPlayer*) memManager->Alloc(m_maxPlayers * sizeof(sNetPlayer), "Network players");
 	memManager = cMemManager::GetInstance();
@@ -288,14 +288,12 @@ found:
 // FUNCTION: LEGORACERS2 0x4b1910
 sNetSession* cNetwork::FUN_004b1910()
 {
-	if (m_numSessions < m_maxSessions) {
-		m_sessions[m_numSessions].m_host = 0;
-		m_sessions[m_numSessions].m_device = 0;
-		int index = m_numSessions;
-		m_numSessions = index + 1;
-		return &m_sessions[index];
+	if (m_numSessions >= m_maxSessions) {
+		return 0;
 	}
-	return 0;
+	m_sessions[m_numSessions].m_host = 0;
+	m_sessions[m_numSessions].m_device = 0;
+	return &m_sessions[m_numSessions++];
 }
 
 // Removes a session from the list, releasing its addresses.
@@ -787,18 +785,10 @@ void cNetwork::FUN_004b2730(char* p_name)
 // FUNCTION: LEGORACERS2 0x4b2790
 void cNetwork::FUN_004b2790(int p_dpnid, int p_id)
 {
-	int i = 0;
-
-	if (0 < m_numPlayers) {
-		int offset = 0;
-		do {
-			sNetPlayer* player = (sNetPlayer*) ((char*) m_players + offset);
-			if (player->m_dpnid == p_dpnid) {
-				player->m_playerId = p_id;
-			}
-			i++;
-			offset += sizeof(sNetPlayer);
-		} while (i < m_numPlayers);
+	for (int i = 0; i < m_numPlayers; i++) {
+		if (m_players[i].m_dpnid == p_dpnid) {
+			m_players[i].m_playerId = p_id;
+		}
 	}
 }
 

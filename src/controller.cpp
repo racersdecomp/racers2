@@ -775,13 +775,14 @@ void cUnk0x54a330::FUN_004b8f40(int p_paused)
 		now.m_real.m_sec--;
 	}
 
+	int dsec = now.m_real.m_sec - m_pauseTime.m_real.m_sec;
 	m_pausedTime.m_usec += usec;
 	while (m_pausedTime.m_usec >= 1000000) {
 		m_pausedTime.m_usec -= 1000000;
 		m_pausedTime.m_sec++;
 	}
 
-	m_pausedTime.m_sec += now.m_real.m_sec - m_pauseTime.m_real.m_sec;
+	m_pausedTime.m_sec += dsec;
 	m_pausedTicks += now.m_ticks - m_pauseTime.m_ticks;
 	m_paused = p_paused;
 }

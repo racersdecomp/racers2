@@ -196,9 +196,8 @@ void cBonusPickup::FUN_00495ef0(float p_time)
 	}
 
 	sVec3 pos = m_pos;
-	pos.m_y = (float) sin(((g_pi * g_unk0x5781f0) * m_unk0x18c) * 2.0f) * k_unk0x534484 + pos.m_y;
-	cMobileBody& body = *m_unk0x184;
-	body.SetPos(&pos);
+	pos.m_y = (float) sin(((g_unk0x5781f0 * 3.1415927f) * m_unk0x18c) * 2.0f) * k_unk0x534484 + pos.m_y;
+	m_unk0x184->SetPos(&pos);
 }
 
 // FUNCTION: LEGORACERS2 0x495ff0
