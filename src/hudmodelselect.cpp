@@ -57,7 +57,7 @@ void cHudModelSelect::VTable0x04(sFont* p_font)
 void cHudModelSelect::VTable0x08()
 {
 	if (m_cameraHandle != -1) {
-		g_unk0x554470->FUN_00429130(&m_camera, m_cameraHandle);
+		g_unk0x554470->FUN_00429130((cObject**) &m_camera, m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 
@@ -75,7 +75,7 @@ void cHudModelSelect::FUN_0042b7c0(int p_id, sHudVec2* p_pos, float p_scale, int
 	m_unk0x48 = p_flag;
 	m_count = 0;
 	m_current = 0;
-	m_cameraHandle = g_unk0x554470->FUN_004290b0(&m_camera);
+	m_cameraHandle = g_unk0x554470->FUN_004290b0((cObject**) &m_camera);
 	m_size = g_unk0x56b990;
 	m_size *= p_scale;
 	float h = m_size.m_y * 0.5f;
@@ -85,7 +85,7 @@ void cHudModelSelect::FUN_0042b7c0(int p_id, sHudVec2* p_pos, float p_scale, int
 		FUN_0042bcb0();
 	}
 
-	m_view->m_unk0x04 = g_unk0x554470->m_unk0x74;
+	m_view->m_unk0x04 = (int) g_unk0x554470->m_unk0x74;
 	FUN_0042bf00(&m_pos, &m_size);
 	if (!m_unk0x48) {
 		VTable0x00();
@@ -168,7 +168,7 @@ void cHudModelSelect::VTable0x0c()
 
 	cMenuItem::VTable0x0c();
 	if (m_cameraHandle != -1) {
-		g_unk0x554470->FUN_00429130(&m_camera, m_cameraHandle);
+		g_unk0x554470->FUN_00429130((cObject**) &m_camera, m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 
@@ -242,13 +242,13 @@ int cHudModelSelect::FUN_0042bc90(sHudModel** p_out)
 void cHudModelSelect::FUN_0042bcb0()
 {
 	if (m_sceneHandle == -1) {
-		m_sceneHandle = g_unk0x554470->FUN_00429220(&m_scene);
+		m_sceneHandle = g_unk0x554470->FUN_00429220((cObject**) &m_scene);
 	}
 
 	for (int i = 0; i < 2; i++) {
 		if (m_lightHandles[i] == -1) {
 			cHudResources* res = g_unk0x554470;
-			m_lightHandles[i] = res->FUN_004292a0(&m_lights[i]);
+			m_lightHandles[i] = res->FUN_004292a0((cObject**) &m_lights[i]);
 		}
 	}
 
@@ -272,13 +272,13 @@ void cHudModelSelect::FUN_0042bcb0()
 void cHudModelSelect::FUN_0042bea0()
 {
 	if (m_sceneHandle != -1) {
-		g_unk0x554470->FUN_00429280(&m_scene, m_sceneHandle);
+		g_unk0x554470->FUN_00429280((cObject**) &m_scene, m_sceneHandle);
 		m_sceneHandle = -1;
 	}
 
 	for (int i = 0; i < 2; i++) {
 		if (m_lightHandles[i] != -1) {
-			g_unk0x554470->FUN_00429320(&m_lights[i], m_lightHandles[i]);
+			g_unk0x554470->FUN_00429320((cObject**) &m_lights[i], m_lightHandles[i]);
 			m_lightHandles[i] = -1;
 		}
 	}

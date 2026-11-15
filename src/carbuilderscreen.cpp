@@ -278,7 +278,7 @@ void cCarBuilderScreen::FUN_00467eb0()
 	if (first <= last) {
 		cHudResources* mgr = g_unk0x554470;
 		n = last - first + 1;
-		int* src = &mgr->m_unk0x180[first];
+		int* src = (int*) &mgr->m_unk0x180[first];
 		void** dst = &m_list[0];
 		int count = n;
 		do {
@@ -576,7 +576,7 @@ void cCarBuilderScreen::FUN_004698e0()
 {
 	if (m_unk0x27dc != -1) {
 		cHudResources* mgr = g_unk0x554470;
-		mgr->FUN_004291e0((cHudSprite**) &m_unk0x27d8, m_unk0x27dc);
+		mgr->FUN_004291e0((cObject**) &m_unk0x27d8, m_unk0x27dc);
 		m_unk0x27d8 = 0;
 		m_unk0x27dc = -1;
 	}
@@ -590,7 +590,7 @@ void cCarBuilderScreen::FUN_00469a30()
 	do {
 		if (*handle != -1) {
 			cHudResources* mgr = g_unk0x554470;
-			mgr->FUN_00429320((cHudLight**) (handle - 3), *handle);
+			mgr->FUN_00429320((cObject**) (handle - 3), *handle);
 			*handle = -1;
 			*(void**) (handle - 3) = 0;
 		}
@@ -599,7 +599,7 @@ void cCarBuilderScreen::FUN_00469a30()
 	} while (i);
 	if (m_unk0x27bc != -1) {
 		cHudResources* mgr = g_unk0x554470;
-		mgr->FUN_00429280((cHudScene**) &m_unk0x27b8, m_unk0x27bc);
+		mgr->FUN_00429280((cObject**) &m_unk0x27b8, m_unk0x27bc);
 		m_unk0x27bc = -1;
 		m_unk0x27b8 = 0;
 	}
@@ -613,7 +613,7 @@ void cCarBuilderScreen::FUN_00469c10()
 	do {
 		if (*handle != -1) {
 			cHudResources* mgr = g_unk0x554470;
-			mgr->FUN_00429130((cHudCamera**) (handle + 2), *handle);
+			mgr->FUN_00429130((cObject**) (handle + 2), *handle);
 			*handle = -1;
 			*(void**) (handle + 2) = 0;
 		}

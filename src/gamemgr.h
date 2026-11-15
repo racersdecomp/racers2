@@ -270,13 +270,7 @@ int FUN_0042af30();
 
 
 
-// The movie player returned by FUN_0049a390: slot 0 plays a file.
-class cGmMoviePlayer {
-public:
-	virtual void VTable0x00(const char* p_name, int p_loop);
-};
-
-cGmMoviePlayer* FUN_0049a390();
+// The movie player cGmMoviePlayer / FUN_0049a390: gameflow.h.
 
 // The renderer g_unk0x549dfc through the slots this unit calls (0x08 and 0x188).
 class cGmRenderer {

@@ -71,6 +71,8 @@ public:
 	void FUN_00434e30();
 	void FUN_00435b40(void* p_flags);
 	void FUN_00435bc0(void* p_flags);
+	void FUN_00437380(); // (w/g38)
+	void FUN_00437400();
 	void FUN_00437430(int p_a);
 	void FUN_00437770(int p_a);
 	void FUN_00434ed0(int p_speaker);

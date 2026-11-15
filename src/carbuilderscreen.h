@@ -110,6 +110,9 @@ public:
 	cCarBuilderScreen();
 	~cCarBuilderScreen();
 
+	void FUN_00467ba0(sFont* p_font, int p_a);                      // (w/g38)
+	void FUN_00467ff0(int p_a, int p_b, int p_c);                   // STUB
+	int FUN_00468350(float p_time, class cInputState* p_input);     // STUB: the per frame update
 	void FUN_00467de0();
 	void FUN_00467e50();
 	int FUN_00467ea0(int p_index);

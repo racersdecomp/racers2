@@ -1,3 +1,4 @@
+#include "cheatinput.h"
 #include "pausescreen.h"
 
 #include "inputstate.h"
@@ -171,7 +172,7 @@ void cPauseScreen::VTable0x0c()
 		m_sprite = 0;
 	}
 	g_unk0x679f88.FUN_004bb8f0(0.3f);
-	unsigned int bit = (g_unk0x554470->m_unk0x17c->m_unk0x178 >> 0xb) & 1;
+	unsigned int bit = (g_unk0x554470->m_unk0x17c->m_active >> 0xb) & 1;
 	FUN_inline_HudRenderer()->VTable0x17c(bit);
 	g_unk0x54a330->m_unk0x68 = bit;
 	((cPtrList*) this)->Init(); // 0x5075d0 (m_unk0x04 = 0), folded with cPtrList::Init

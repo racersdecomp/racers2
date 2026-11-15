@@ -201,53 +201,8 @@ struct sHudSpriteInner {
 	sHudSpriteInnerBase m_unk0x58;
 };
 
-// The manager at *0x554470 (the Game Manager's m_unk0x78; ctor 0x426f20, 0x4f8 bytes; w/g38's
-// cGameFlow is the real class).
-// SIZE 0x4f8
-class cHudResources : public cObject {
-public:
-	cHudResources(sObjectDescHeader* p_desc); // 0x426f20
-	void FUN_004276e0(int p_a);
-	void FUN_004278d0();
-	void FUN_004279b0();
-	int FUN_0042ac90(int p_a);
-	void FUN_0042a380(int p_a);
-	void FUN_00428650();
-	void FUN_00429790(const char* p_file); // play a movie (w/g15)
-
-	int FUN_004290b0(cHudCamera** p_slot);
-	void FUN_00429130(cHudCamera** p_slot, int p_handle);
-	int FUN_00429180(cHudSprite** p_slot);
-	void FUN_004291e0(cHudSprite** p_slot, int p_handle);
-	int FUN_00429220(cHudScene** p_slot);
-	void FUN_00429280(cHudScene** p_slot, int p_handle);
-	int FUN_004292a0(cHudLight** p_slot);
-	void FUN_00429320(cHudLight** p_slot, int p_handle);
-
-	// Used by the attract mode / pause screen (0x4069c0 - 0x40b8c0); the object is the Game
-	// Manager's m_unk0x78 (gamemanager.h), so these classes still have to be merged.
-	void FUN_00427910();
-	void FUN_00427970();
-	void FUN_0042a770(int p_a);
-	void FUN_00427d90(int p_a);
-	void FUN_00427eb0(int p_a, float p_dt);
-	void FUN_00428270(float p_dt);
-
-	int m_state;                      // 0x58
-	char m_unk0x5c[0x64 - 0x5c];
-	int m_unk0x64;                    // 0x64
-	char m_unk0x68[0x74 - 0x68];
-	int m_unk0x74;                    // 0x74
-	class cInputState* m_input;       // 0x78 (inputstate.h)
-	class cMouseCursor* m_cursor;     // 0x7c (mousecursor.h)
-	char m_unk0x80[0x110 - 0x80];
-	class cCamera* m_unk0x110;        // 0x110
-	char m_unk0x114[0x164 - 0x114];
-	class cUnk0x554470Vtbl* m_unk0x164; // 0x164
-	char m_unk0x168[0x17c - 0x168];
-	struct sUnk0x554470Inner* m_unk0x17c; // 0x17c
-	int m_unk0x180[(0x4f8 - 0x180) / 4]; // 0x180 (w/g41: a handle table read by index)
-};
+// The manager at *0x554470 (the Game Manager's m_unk0x78; ctor 0x426f20, 0x4f8 bytes) is w/g38's
+// cGameFlow (gameflow.h, included at the end of this header); cHudResources is its typedef (gmglobals.h).
 
 struct sUnk0x554470Inner {
 	char m_unk0x00[0x178];
@@ -278,7 +233,7 @@ public:
 // Scene of 0xa0 bytes that places models (0x46a2e0 ...).
 class cHudView {
 public:
-	cHudView() : m_unk0x04(g_unk0x554470->m_unk0x74), m_unk0x08(0), m_unk0x0c(0) {}
+	cHudView(); // inline, gameflow.h (needs the complete cGameFlow)
 
 	void FUN_0046a2e0();
 	void FUN_0046a4a0();
@@ -303,5 +258,7 @@ public:
 	sHudVec2& HudMin() { return *(sHudVec2*) &m_boundsMin; } // 0x28
 	sHudVec2& HudMax() { return *(sHudVec2*) &m_boundsMax; } // 0x30
 };
+
+#include "gameflow.h" // cGameFlow (cHudResources), cHudView::cHudView
 
 #endif // HUDWIDGET_H

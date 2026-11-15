@@ -7,6 +7,8 @@
 // Raw input of one device as delivered by the platform layer (a mouse, or a pad's buttons and stick).
 // SIZE 0x04
 struct sRawInput {
+	void FUN_00427470(); // clear (0x427470, gameflow.cpp)
+
 	unsigned char m_buttons[2]; // 0x00 high byte first
 	union {
 		short m_axes;           // 0x02

@@ -237,7 +237,7 @@ class cGmCar;
 struct sGmPlayerRec;
 class cScreenPrinter;
 class cCamera;
-class cHudResources;
+// cHudResources (0x78): gmglobals.h typedef of cGameFlow.
 class cUnk0x496120;
 class cGmPlayerObj;
 struct sViewport;

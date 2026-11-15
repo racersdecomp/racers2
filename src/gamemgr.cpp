@@ -1,3 +1,4 @@
+#include "cheatinput.h"
 #include "gamemgr.h"
 
 #include "attractmode.h"
@@ -190,7 +191,7 @@ void cGameManager::FUN_004a2f10()
 		m_unk0x8c = new cSaveGame;
 
 		sObjectDescHeader secondaryDesc(2, sName24("Secondary Manager"), sName24(g_unk0x553888));
-		m_unk0x78 = new cHudResources(&secondaryDesc);
+		m_unk0x78 = new cHudResources((sObjectDesc*) &secondaryDesc);
 		m_unk0x78->m_flags |= 0x400000;
 		m_unk0x78->FUN_004a2f10();
 
@@ -484,7 +485,7 @@ int cGameManager::VTable0x18(float p_time)
 
 		m_unk0x5c = 0;
 		FUN_00408710();
-		unsigned int option = (m_unk0x78->m_unk0x17c->m_unk0x178 >> 11) & 1;
+		unsigned int option = (m_unk0x78->m_unk0x17c->m_active >> 11) & 1;
 		((cGmRenderer*) g_unk0x549dfc)->VTable0x17c(option);
 		g_unk0x54a330->m_unk0x68 = option;
 		return 1;

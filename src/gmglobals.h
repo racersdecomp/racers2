@@ -18,7 +18,8 @@ extern cGameManager g_unk0x5543f8;
 #define LR2_GM_MEMBER(type, offset) (*(type*) ((char*) &g_unk0x5543f8 + (offset)))
 
 class cLocalisation;     // 0x74 the localisation object
-class cHudResources;     // 0x78 the front-end / game flow manager (ctor 0x426f20)
+class cGameFlow;         // 0x78 the front-end / game flow manager (ctor 0x426f20; gameflow.h)
+typedef cGameFlow cHudResources;
 struct sUnk0x554474;     // 0x7c "Race Manager" (ctor 0x40b9c0)
 struct cUnk0x554478;     // 0x80 "Battle Manager" (ctor 0x406040)
 class cUnk0x55447c;      // 0x84 "Foyer Manager" (ctor 0x43a2f0; foyer.h)
@@ -34,6 +35,8 @@ class cPickupManager;    // 0xac "Weapons Manager" (ctor 0x48fdd0; pickupmanager
 class cUnk0x5544a8;      // 0xb0 "Menu Manager" (ctor 0x41c310)
 struct sUnk0x5544b0;     // 0xb8 "Network App Layer" (ctor 0x4935b0)
 class cBonusGame;        // 0xbc the current bonus game
+class cGmObj0xb4;        // 0xb4 (gamemgr.h placeholder)
+class cAttractMode;      // 0xc8 the attract mode (attractmode.h)
 class cReverbManager;    // 0xc4 "ReverbManager" (ctor 0x43d720)
 struct sHudFontHolder;   // 0xcc (ctor 0x42ce60)
 class cUnk0x4338c0;      // 0xd4 loading progress display (ctor 0x4338c0; unk4337b0.h)
@@ -43,13 +46,14 @@ class cScreenPrinter;    // 0x9bdc "ScreenPrinter" (ctor 0x45f770; screenprinter
 // cars, read as an int array).
 #define g_unk0x554450 LR2_GM_MEMBER(int, 0x58)
 #define g_unk0x554454 LR2_GM_MEMBER(int, 0x5c)
+#define g_unk0x554460 LR2_GM_MEMBER(int, 0x68)
 #define g_unk0x554458 LR2_GM_MEMBER(int, 0x60)
 #define g_unk0x5544dc ((int*) ((char*) &g_unk0x5543f8 + 0xe4))
 // 0x55dfd4 = +0x9bdc, the "ScreenPrinter" (ctor 0x45f770; read as a plain pointer).
 #define g_unk0x55dfd4 LR2_GM_MEMBER(cScreenPrinter*, 0x9bdc)
 
 #define g_unk0x55446c LR2_GM_MEMBER(cLocalisation*, 0x74)
-#define g_unk0x554470 LR2_GM_MEMBER(cHudResources*, 0x78)
+#define g_unk0x554470 LR2_GM_MEMBER(cGameFlow*, 0x78)
 #define g_unk0x554474 LR2_GM_MEMBER(sUnk0x554474*, 0x7c)
 #define g_unk0x554478 LR2_GM_MEMBER(cUnk0x554478*, 0x80)
 #define g_unk0x55447c LR2_GM_MEMBER(cUnk0x55447c*, 0x84)
@@ -67,6 +71,9 @@ class cScreenPrinter;    // 0x9bdc "ScreenPrinter" (ctor 0x45f770; screenprinter
 #define g_unk0x5544b4 LR2_GM_MEMBER(cBonusGame*, 0xbc)
 #define g_unk0x5544bc LR2_GM_MEMBER(cReverbManager*, 0xc4)
 #define g_unk0x5544c4 LR2_GM_MEMBER(sHudFontHolder*, 0xcc)
+#define g_unk0x5544e8 ((int*) ((char*) &g_unk0x5543f8 + 0xf0))
+#define g_unk0x5544ac LR2_GM_MEMBER(cGmObj0xb4*, 0xb4)
+#define g_unk0x5544c0 LR2_GM_MEMBER(cAttractMode*, 0xc8)
 #define g_unk0x5544cc LR2_GM_MEMBER(cUnk0x4338c0*, 0xd4)
 
 #endif // GMGLOBALS_H

@@ -57,14 +57,94 @@ int cCarBuilderPart::FUN_00405cf0(int p_a, int p_b, sVec3* p_out, int p_flag)
 // STUB: LEGORACERS2 0x406040
 cGmObj0x80::cGmObj0x80(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
 
+// STUB: LEGORACERS2 0x406930
+void cGfG554478::FUN_00406930()
+{
+}
+
+// STUB: LEGORACERS2 0x406960
+void cGfG554478::FUN_00406960()
+{
+}
+
 // STUB: LEGORACERS2 0x40b9c0
 cGmObj0x7c::cGmObj0x7c(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
+
+// STUB: LEGORACERS2 0x40e830
+void cGfG554474::FUN_0040e830(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x40e870
+void cGfG554474::FUN_0040e870(int p_a, int p_b, int p_c)
+{
+}
+
+// STUB: LEGORACERS2 0x40e8e0
+void cGfG554474::FUN_0040e8e0(int p_a)
+{
+}
 
 // STUB: LEGORACERS2 0x40eb40
 void cGmObj0x7c::FUN_0040eb40() {}
 
 // STUB: LEGORACERS2 0x40eb50
 void cGmObj0x7c::FUN_0040eb50() {}
+
+// STUB: LEGORACERS2 0x4122d0
+cGfMenuC::cGfMenuC()
+{
+}
+
+// STUB: LEGORACERS2 0x412300
+void cGfMenuC::FUN_00412300()
+{
+}
+
+// STUB: LEGORACERS2 0x412360
+void cGfMenuC::FUN_00412360()
+{
+}
+
+// STUB: LEGORACERS2 0x412390
+void cGfMenuC::FUN_00412390()
+{
+}
+
+// STUB: LEGORACERS2 0x4123b0
+void cGfMenuC::FUN_004123b0()
+{
+}
+
+// STUB: LEGORACERS2 0x412770
+void cGfMenuC::FUN_00412770(float p_time)
+{
+}
+
+// STUB: LEGORACERS2 0x412f20
+void cGfMenuC::FUN_00412f20(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x419410
+void cGfMenuB::FUN_00419410()
+{
+}
+
+// STUB: LEGORACERS2 0x419470
+void cGfMenuB::FUN_00419470()
+{
+}
+
+// STUB: LEGORACERS2 0x419520
+void cGfMenuB::FUN_00419520(float p_time)
+{
+}
+
+// STUB: LEGORACERS2 0x419680
+void cGfMenuB::FUN_00419680(int p_a)
+{
+}
 
 // STUB: LEGORACERS2 0x41c310
 cGmObj0xb0::cGmObj0xb0(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
@@ -81,43 +161,46 @@ void cGmObj0xb0::FUN_0041c680(int p_a) {}
 // STUB: LEGORACERS2 0x41c6d0
 void cGmObj0xb0::FUN_0041c6d0() {}
 
+// STUB: LEGORACERS2 0x41caf0
+int cGfMenuF::FUN_0041caf0(float p_time, int p_a, int p_b, cGfInput* p_input)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x41dd30
+void cGfMenuF::FUN_0041dd30()
+{
+}
+
+// STUB: LEGORACERS2 0x41dd50
+void cGfMenuF::FUN_0041dd50(int p_a, int p_b)
+{
+}
+
+// STUB: LEGORACERS2 0x41ddb0
+void cGfMenuF::FUN_0041ddb0(int p_a, int p_b)
+{
+}
+
+// STUB: LEGORACERS2 0x422620
+void cGfMenuF::FUN_00422620(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x422ff0
+void cGfMenuF::FUN_00422ff0(int p_a)
+{
+}
+
 // STUB: LEGORACERS2 0x423100
 float cUnk0x5544a8::FUN_00423100(int p_unk, cOverlayText* p_text)
 {
 	return 0.0f;
 }
 
-// STUB: LEGORACERS2 0x426f20
-cHudResources::cHudResources(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
-
-// STUB: LEGORACERS2 0x4276e0
-void cHudResources::FUN_004276e0(int p_a) {}
-
-// STUB: LEGORACERS2 0x4278d0
-void cHudResources::FUN_004278d0() {}
-
-// STUB: LEGORACERS2 0x4279b0
-void cHudResources::FUN_004279b0() {}
-
-// STUB: LEGORACERS2 0x428650
-void cHudResources::FUN_00428650() {}
-
-// STUB: LEGORACERS2 0x42a380
-void cHudResources::FUN_0042a380(int p_a) {}
-
-// STUB: LEGORACERS2 0x42a860
-void FUN_0042a860() {}
-
-// STUB: LEGORACERS2 0x42ac90
-int cHudResources::FUN_0042ac90(int p_a)
+// STUB: LEGORACERS2 0x423640
+void cGfMenuF::FUN_00423640(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
 {
-	return 1;
-}
-
-// STUB: LEGORACERS2 0x42af30
-int FUN_0042af30()
-{
-	return 0;
 }
 
 // STUB: LEGORACERS2 0x42ce60
@@ -184,6 +267,16 @@ void sUnk0x554488::FUN_00436e10()
 
 // STUB: LEGORACERS2 0x436f20
 void sUnk0x554488::FUN_00436f20()
+{
+}
+
+// STUB: LEGORACERS2 0x437380
+void sUnk0x554488::FUN_00437380()
+{
+}
+
+// STUB: LEGORACERS2 0x437400
+void sUnk0x554488::FUN_00437400()
 {
 }
 
@@ -278,8 +371,23 @@ sAIInput* cUnk0x4484b0::FUN_0044a4f0(int p_index)
 	return 0;
 }
 
+// STUB: LEGORACERS2 0x44df70
+void cGfG554494::FUN_0044df70(const char* p_name, void* p_out)
+{
+}
+
 // STUB: LEGORACERS2 0x44e190
 void cGmObj0x9c::FUN_0044e190(int p_a, int p_b, int p_c) {}
+
+// STUB: LEGORACERS2 0x44e210
+void cGfG554494::FUN_0044e210()
+{
+}
+
+// STUB: LEGORACERS2 0x44e290
+void cGfG554494::FUN_0044e290()
+{
+}
 
 // STUB: LEGORACERS2 0x4534b0
 void cBonusAIObject::VTable0x68() {}
@@ -301,6 +409,42 @@ void cVoicePlayer::FUN_0045faf0(unsigned int p_a, int p_b, float p_c, int p_d)
 {
 }
 
+// STUB: LEGORACERS2 0x463ec0
+cGfScreen70::cGfScreen70()
+{
+}
+
+// STUB: LEGORACERS2 0x463f20
+void cGfScreen70::FUN_00463f20()
+{
+}
+
+// STUB: LEGORACERS2 0x463f40
+void cGfScreen70::FUN_00463f40(sFont* p_font)
+{
+}
+
+// STUB: LEGORACERS2 0x464240
+int cGfScreen70::FUN_00464240(float p_time, cGfInput* p_input)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4644d0
+void cGfScreen70::FUN_004644d0(int p_a)
+{
+}
+
+// STUB: LEGORACERS2 0x464700
+void cGfScreen70::FUN_00464700()
+{
+}
+
+// STUB: LEGORACERS2 0x4647c0
+void cGfScreen70::FUN_004647c0()
+{
+}
+
 // STUB: LEGORACERS2 0x466470
 void FUN_00466470()
 {
@@ -311,14 +455,20 @@ void FUN_004677c0()
 {
 }
 
+// STUB: LEGORACERS2 0x467ba0
+void cCarBuilderScreen::FUN_00467ba0(sFont* p_font, int p_a)
+{
+}
+
 // STUB: LEGORACERS2 0x467ff0
-void FUN_00467ff0()
+void cCarBuilderScreen::FUN_00467ff0(int p_a, int p_b, int p_c)
 {
 }
 
 // STUB: LEGORACERS2 0x468350
-void FUN_00468350()
+int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 {
+	return 0;
 }
 
 // STUB: LEGORACERS2 0x468f40
@@ -399,8 +549,34 @@ cGmObj0xb8::cGmObj0xb8(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_
 // STUB: LEGORACERS2 0x494a50
 void cGmObj0xb8::FUN_00494a50() {}
 
+// STUB: LEGORACERS2 0x494de0
+void FUN_00494de0()
+{
+}
+
+// STUB: LEGORACERS2 0x494e20
+void FUN_00494e20()
+{
+}
+
+// STUB: LEGORACERS2 0x494e60
+void FUN_00494e60()
+{
+}
+
 // STUB: LEGORACERS2 0x496760
 cGmObj0xbc* FUN_00496760(int p_level)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x497280
+void cGfG5544b4::FUN_00497280()
+{
+}
+
+// STUB: LEGORACERS2 0x498270
+int FUN_00498270(int p_a)
 {
 	return 0;
 }
@@ -506,6 +682,16 @@ unsigned char* cUnk0x549dfcView::FUN_004be460(unsigned char* p_out, int p_a, int
 	return p_out;
 }
 
+// STUB: LEGORACERS2 0x4bec30
+void cGfDisplayView::FUN_004bec30(int p_a, int p_b, int p_c)
+{
+}
+
+// STUB: LEGORACERS2 0x4c26e0
+void cGfSub64::FUN_004c26e0(int p_a)
+{
+}
+
 // STUB: LEGORACERS2 0x4c75d0
 void cUnk0x38::FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b)
 {
@@ -559,9 +745,6 @@ const char* g_progressMovies[5] = {
 
 // STUB: LEGORACERS2 0x43c190
 void cSaveTracked::FUN_0043c190() {}
-
-// STUB: LEGORACERS2 0x429790
-void cHudResources::FUN_00429790(const char* p_file) {}
 
 // STUB: LEGORACERS2 0x433130
 void cHud::FUN_00433130() {}
@@ -626,3 +809,175 @@ int cPickupFxA::VTable0x04() { return 1; }
 void cPickupFxA::VTable0x0c(cObject* p_object) {}
 void cPickupFxB::VTable0x00() {}
 void cPickupFxB::VTable0x0c(cObject* p_object) {}
+// ---- w/g38 (gameflow.cpp): tables read from the original exe ----
+// GLOBAL: LEGORACERS2 0x53ed54
+const char* g_unk0x53ed54[0x38] = {
+	"Game Data\\sounds\\front end\\Select.vag",
+	"Game Data\\sounds\\front end\\Cancel.vag",
+	"Game Data\\sounds\\front end\\Invalid.vag",
+	"Game Data\\sounds\\front end\\Horizont.vag",
+	"Game Data\\sounds\\voices\\special\\1LAUGH1.vag",
+	"Game Data\\sounds\\front end\\Updown.vag",
+	"Game Data\\sounds\\front end\\Rotate.vag",
+	"Game Data\\sounds\\front end\\Newbrick.vag",
+	"Game Data\\sounds\\front end\\Delete.vag",
+	"Game Data\\sounds\\front end\\Cycle.vag",
+	"Game Data\\Car Builder\\Sandy\\Police car.ccd",
+	"Game Data\\Car Builder\\Sandy\\Beach Buggy.ccd",
+	"Game Data\\Car Builder\\Sandy\\CG4x4.ccd",
+	"Game Data\\Car Builder\\Sandy\\Dump Truck.ccd",
+	"Game Data\\Car Builder\\Sandy\\Fire Truck.ccd",
+	"Game Data\\Car Builder\\Sandy\\Post Van.ccd",
+	"Game Data\\Car Builder\\Sandy\\Digger.ccd",
+	"Game Data\\Car Builder\\Arctic\\Snow buggy.ccd",
+	"Game Data\\Car Builder\\Arctic\\Polar Scout.ccd",
+	"Game Data\\Car Builder\\Arctic\\Small skidoo.ccd",
+	"Game Data\\Car Builder\\Arctic\\Mid skidoo.ccd",
+	"Game Data\\Car Builder\\Arctic\\Outpost Vehicle.ccd",
+	"Game Data\\Car Builder\\Arctic\\Snow Plough.ccd",
+	"Game Data\\Car Builder\\Arctic\\Arm Vehicle.ccd",
+	"Game Data\\Car Builder\\Arctic\\Arctic surfer.ccd",
+	"Game Data\\Car Builder\\Adventure\\Bugatti.ccd",
+	"Game Data\\Car Builder\\Adventure\\Brown Pickup.ccd",
+	"Game Data\\Car Builder\\Adventure\\Dino Catcher.ccd",
+	"Game Data\\Car Builder\\Adventure\\Jeep.ccd",
+	"Game Data\\Car Builder\\Adventure\\Cat Truck.ccd",
+	"Game Data\\Car Builder\\Adventure\\Dino Chase Car.ccd",
+	"Game Data\\Car Builder\\Adventure\\Truck.ccd",
+	"Game Data\\Car Builder\\Adventure\\TriTruck.ccd",
+	"Game Data\\Car Builder\\Mars\\ATV.ccd",
+	"Game Data\\Car Builder\\Mars\\Buggy1.ccd",
+	"Game Data\\Car Builder\\Mars\\Buggy2.ccd",
+	"Game Data\\Car Builder\\Mars\\Hover1.ccd",
+	"Game Data\\Car Builder\\Mars\\Hover2.ccd",
+	"Game Data\\Car Builder\\Mars\\Hover3.ccd",
+	"Game Data\\Car Builder\\Mars\\Moon Rover.ccd",
+	"Game Data\\Car Builder\\Mars\\Moon Rover2.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Xalax1.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Xalax2.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Xalax3.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Xalax4.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Xalax5.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Xalax6.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Rocket Racer.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Chill.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Duster.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Freeze.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Ghost.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Lightor.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Snake.ccd",
+	"Game Data\\Car Builder\\CarCraze\\Warrior.ccd",
+	"Game Data\\Car Builder\\Sandy\\Bonus Car.ccd",
+};
+
+// GLOBAL: LEGORACERS2 0x53ee64
+int g_unk0x53ee64[25] = { 2, 2, 3, 3, 3, 0, 2, 3, 3, 3, 2, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 3, 4 };
+
+// GLOBAL: LEGORACERS2 0x53eed4
+int g_unk0x53eed4[8] = { 0, 5, 2, 1, 3, 7, 6, 4 };
+
+// GLOBAL: LEGORACERS2 0x53eef4
+int g_unk0x53eef4[8] = { 53, 54, 55, 56, 57, 58, 59, 60 };
+
+// GLOBAL: LEGORACERS2 0x543734
+sGfCharacter g_unk0x543734[0x36] = {
+	{ "sparky", -2, { 487, -1, 2 } },
+	{ "mr cunningham", -2, { 488, 52, 1 } },
+	{ "pippin", -2, { 489, -1, 2 } },
+	{ "baron rosso", -2, { 226, 56, 2 } },
+	{ "johnny thunder", -2, { 490, -1, 3 } },
+	{ "cassiopeia", -2, { 491, -1, 2 } },
+	{ "mac", -2, { 492, -1, 2 } },
+	{ "frankie solido", -2, { 210, 65, 2 } },
+	{ "workman2", 6, { 205, 63, 2 } },
+	{ "postman", 5, { 206, 62, 2 } },
+	{ "fireman", 4, { 207, 64, 2 } },
+	{ "policeman", 0, { 204, 67, 2 } },
+	{ "workman1", 3, { 211, 69, 2 } },
+	{ "workman3", 3, { 203, 66, 2 } },
+	{ "professor", -1, { 212, 68, 2 } },
+	{ "foreman", -1, { 208, 60, 2 } },
+	{ "doctor", -1, { 209, 61, 1 } },
+	{ "nurse", -1, { 213, 59, 2 } },
+	{ "lighthouse keeper", -1, { 214, 71, 1 } },
+	{ "Jan", -1, { 215, 72, 1 } },
+	{ "Gillian", -1, { 216, 73, 1 } },
+	{ "Suzie", -1, { 217, 70, 2 } },
+	{ "Steve", 1, { 218, 78, 2 } },
+	{ "generic male1", -1, { 219, 79, 2 } },
+	{ "generic male2", -1, { 220, 80, 2 } },
+	{ "generic male3", -1, { 221, 75, 1 } },
+	{ "generic female1", -1, { 222, 76, 1 } },
+	{ "generic female2", -1, { 223, 77, 1 } },
+	{ "generic female3", -1, { 224, 58, 2 } },
+	{ "coastguard", 2, { 493, 74, 2 } },
+	{ "fisherman", -1, { 494, 57, 2 } },
+	{ "sam sanister", 15, { 495, 53, 2 } },
+	{ "slyboots", 16, { 496, 51, 2 } },
+	{ "achu", 18, { 497, 54, 2 } },
+	{ "tribesman1", 21, { 498, 55, 2 } },
+	{ "tribesman2", 19, { 225, 50, 1 } },
+	{ "alexis sanister", 20, { 499, 99, 2 } },
+	{ "mike", 17, { 500, 89, 0 } },
+	{ "", -1, { 501, 86, 2 } },
+	{ "eskimo1", 7, { 502, 87, 2 } },
+	{ "eskimo2", 8, { 503, 85, 2 } },
+	{ "ross", 11, { 504, 84, 2 } },
+	{ "crystal", 13, { 505, 83, 2 } },
+	{ "cosmo", 9, { 506, 88, 2 } },
+	{ "scooter", 12, { 263, 82, 2 } },
+	{ "arctic doc", 10, { 265, 94, 3 } },
+	{ "rigel", 23, { 262, 93, 2 } },
+	{ "bb", 24, { 507, 92, 2 } },
+	{ "doc", 25, { 264, 90, 3 } },
+	{ "vega", 30, { 266, 91, 3 } },
+	{ "altair", 27, { 508, 97, 3 } },
+	{ "scientist", 28, { 509, 98, 3 } },
+	{ "antares", 29, { 510, 95, 2 } },
+	{ "rocket racer", 37, { 511, -1, 4 } },
+};
+
+// w/g38: .bss of the game flow unit (save buffer, checksums) and other units' globals it reads.
+// GLOBAL: LEGORACERS2 0x561b60
+sGfSaveBuf g_unk0x561b60;
+
+// GLOBAL: LEGORACERS2 0x569b14
+unsigned int g_unk0x569b14;
+
+// GLOBAL: LEGORACERS2 0x569b18
+int g_unk0x569b18;
+
+// GLOBAL: LEGORACERS2 0x569b1c
+sGfBlockB g_unk0x569b1c;
+
+// GLOBAL: LEGORACERS2 0x56b94c
+int g_unk0x56b94c;
+
+// GLOBAL: LEGORACERS2 0x56b950
+int g_unk0x56b950;
+
+// GLOBAL: LEGORACERS2 0x67a418
+char g_unk0x67a418[0x34];
+
+// GLOBAL: LEGORACERS2 0x53eecc
+const char* g_unk0x53eecc = "Saved Games";
+
+// GLOBAL: LEGORACERS2 0x53eed0
+const char* g_unk0x53eed0 = "GameSave";
+
+// sFileName globals with dynamic initialisers in other units (zero in the file; not written yet).
+// GLOBAL: LEGORACERS2 0x5537e8
+sFileName g_unk0x5537e8;
+
+// GLOBAL: LEGORACERS2 0x553140
+sFileName g_unk0x553140[8];
+
+// STUB: LEGORACERS2 0x409180
+int cUniqueBricks::VTable0x50()
+{
+	return sizeof(*this);
+}
+
+// The four 0x28-byte records of a brick: the shared empty constructor 0x409190 (annotated as
+// sVec2::sVec2 in stubs.cpp).
+sUniqueBrickUnk0x28::sUniqueBrickUnk0x28() {}

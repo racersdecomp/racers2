@@ -38,6 +38,8 @@ public:
 		m_unk0x30 = 0;
 		m_unk0x38 = -1;
 	}
+	// The front end's lights are built from an init block (w/g38, inlined at 0x4297d0).
+	cLightData(const struct sLightInit* p_init);
 	~cLightData(); // 0x4bed00
 
 	void FUN_004bece0();
@@ -61,9 +63,35 @@ public:
 	{
 		m_direction.FUN_004a4c80();
 	}
+	cDirectionalLight(sObjectDesc* p_desc, const struct sLightInit* p_init);
+
+	void FUN_004a2f10(); // 0x42a2e0 (slot 4; in the game flow unit)
+	void FUN_0042a360();
 
 	sVec3 m_direction;  // 0x94
 };
+
+// What the front end copies into its directional lights (w/g38): the three colours in the order of
+// cLightData (the game flow unit called them ambient, diffuse, specular), then the direction.
+struct sLightInit {
+	sVec4 m_ambient;   // -> cLightData 0x00
+	sVec4 m_diffuse;   // -> 0x10
+	sVec4 m_specular;  // -> 0x20
+	sVec3 m_direction; // -> cDirectionalLight 0x94
+};
+
+inline cLightData::cLightData(const sLightInit* p_init)
+	: m_diffuse(p_init->m_ambient), m_specular(p_init->m_diffuse), m_ambient(p_init->m_specular)
+{
+	m_unk0x30 = 0;
+	m_unk0x38 = -1;
+}
+
+inline cDirectionalLight::cDirectionalLight(sObjectDesc* p_desc, const sLightInit* p_init)
+	: cObject(9, p_desc, 0), cLightData(p_init), m_direction(p_init->m_direction)
+{
+	m_direction.FUN_004a4c80();
+}
 
 // VTABLE: LEGORACERS2 0x52f914 cPointLight
 class cPointLight : public cObject, public cLightData {

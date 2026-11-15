@@ -518,7 +518,7 @@ void cScrollingMenu::FUN_00460f10()
 void cScrollingMenu::FUN_00460fd0()
 {
 	if (m_unk0x1ec4 == -1) {
-		m_unk0x1ec4 = g_unk0x554470->FUN_004290b0((cHudCamera**) &m_camera);
+		m_unk0x1ec4 = g_unk0x554470->FUN_004290b0((cObject**) &m_camera);
 	}
 
 	sDisplayOptions* options = g_unk0x65307c;
@@ -548,7 +548,7 @@ void cScrollingMenu::FUN_00460fd0()
 void cScrollingMenu::FUN_00461110()
 {
 	if (m_unk0x1ec4 != -1) {
-		g_unk0x554470->FUN_00429130((cHudCamera**) &m_camera, m_unk0x1ec4);
+		g_unk0x554470->FUN_00429130((cObject**) &m_camera, m_unk0x1ec4);
 		m_camera = 0;
 		m_unk0x1ec4 = -1;
 	}

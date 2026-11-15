@@ -29,68 +29,6 @@ void FUN_00403380(const sFileName& p_src, sFileName* p_dst) {}
 // STUB: LEGORACERS2 0x41de70
 void cUnk0x5544a8::FUN_0041de70(int p_a) {}
 
-// STUB: LEGORACERS2 0x427910
-void cHudResources::FUN_00427910() {}
-
-// STUB: LEGORACERS2 0x427970
-void cHudResources::FUN_00427970() {}
-
-// STUB: LEGORACERS2 0x427d90
-void cHudResources::FUN_00427d90(int p_a) {}
-
-// STUB: LEGORACERS2 0x427eb0
-void cHudResources::FUN_00427eb0(int p_a, float p_dt) {}
-
-// STUB: LEGORACERS2 0x428270
-void cHudResources::FUN_00428270(float p_dt) {}
-
-// STUB: LEGORACERS2 0x4290b0
-int cHudResources::FUN_004290b0(cHudCamera** p_slot)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x429130
-void cHudResources::FUN_00429130(cHudCamera** p_slot, int p_handle)
-{
-}
-
-// STUB: LEGORACERS2 0x429180
-int cHudResources::FUN_00429180(cHudSprite** p_slot)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4291e0
-void cHudResources::FUN_004291e0(cHudSprite** p_slot, int p_handle)
-{
-}
-
-// STUB: LEGORACERS2 0x429220
-int cHudResources::FUN_00429220(cHudScene** p_slot)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x429280
-void cHudResources::FUN_00429280(cHudScene** p_slot, int p_handle)
-{
-}
-
-// STUB: LEGORACERS2 0x4292a0
-int cHudResources::FUN_004292a0(cHudLight** p_slot)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x429320
-void cHudResources::FUN_00429320(cHudLight** p_slot, int p_handle)
-{
-}
-
-// STUB: LEGORACERS2 0x42a770
-void cHudResources::FUN_0042a770(int p_a) {}
-
 // STUB: LEGORACERS2 0x433750
 void cUnk0x679b74Names::FUN_00433750(const sWideName* p_name, int p_index) {}
 
