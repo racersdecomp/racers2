@@ -34,7 +34,6 @@
 #include "gamenet.h"
 #include "gameview.h"
 #include "generalmobile.h"
-#include "hud.h"
 #include "icecrystal.h"
 #include "image.h"
 #include "inputtail.h"
@@ -697,37 +696,6 @@ void FUN_004b95e0()
 // autostub: ?FUN_004bec30@cGfDisplayView@@QAEXHHH@Z
 // STUB: LEGORACERS2 0x4bec30
 void cGfDisplayView::FUN_004bec30(int, int, int)
-{
-}
-
-// autostub: ?FUN_004c80d0@cLegoCarBody@@QAEXXZ
-// STUB: LEGORACERS2 0x4c80d0
-void cLegoCarBody::FUN_004c80d0()
-// autostub: ??0cUnk0x4c3540@@QAE@HPBD0HH@Z
-// Font (other cluster); signatures from g25.
-// STUB: LEGORACERS2 0x4c3540
-cUnk0x4c3540::cUnk0x4c3540(int, const char*, const char*, int, int)
-{
-}
-
-// autostub: ?FUN_004c3db0@sFont@@QAEHHPAUsOverlaySpriteDesc@@PAM@Z
-// sFont::FUN_004c3db0: not referenced by our code, but names a call target in the original
-// STUB: LEGORACERS2 0x4c3db0
-int sFont::FUN_004c3db0(int, sOverlaySpriteDesc*, float*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004c3e30@sFont@@QAEHPBGPAHPAM@Z
-// STUB: LEGORACERS2 0x4c3e30
-int sFont::FUN_004c3e30(const unsigned short*, int*, float*)
-{
-	return 0;
-}
-
-// autostub: ??0cUnk0x4c3540@@QAE@HPAV0@@Z
-// STUB: LEGORACERS2 0x4c3ed0
-cUnk0x4c3540::cUnk0x4c3540(int, cUnk0x4c3540*)
 {
 }
 
