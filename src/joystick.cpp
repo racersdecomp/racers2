@@ -710,7 +710,7 @@ int cJoystickAxis::FUN_004edc50(float p_min, float p_max)
 	range.lMax = tmp;
 
 	g_unk0x6e4634 = m_device->SetProperty(DIPROP_RANGE, &range.diph);
-	if (g_unk0x6e4634 == 0) {
+	if (g_unk0x6e4634 != 0) {
 		m_max = p_max;
 		m_min = p_min;
 		m_unk0x08 = 0;
