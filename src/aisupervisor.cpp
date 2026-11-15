@@ -1074,9 +1074,9 @@ int cAIObject::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x449750
-int cAIObject::FUN_00449750(cCamera* p_camera, int p_unused, float p_distance, float p_height)
+int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, float p_height)
 {
-	cMobileBody* body = (cMobileBody*) p_camera;
+	cMobileBody& body = *p_camera;
 	if (FUN_0045ba20()->FUN_0045c210(AF(int, 0x58)) == 1) {
 		return 0;
 	}
@@ -1151,15 +1151,14 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int p_unused, float p_distance, f
 			else {
 				AF(int, 0xac) = 0;
 			}
-			body->SetPos(&target);
-			sVec3* newPosition = body->GetPos();
+			body.SetPos(&target);
+			sVec3* newPosition = body.GetPos();
 			AF(sVec3, 0x180) = *newPosition;
 			AF(sVec3, 0x168) = target;
 			AF(float, 0x168) = AF(float, 0x168) - position.m_x;
 			AF(float, 0x16c) = AF(float, 0x16c) - position.m_y;
 			AF(float, 0x170) = AF(float, 0x170) - position.m_z;
-			p_camera->m_unk0x180 = 0;
-			*(int*) p_camera = 1;
+			*p_result = 1;
 			return 1;
 		}
 	}
@@ -1202,8 +1201,8 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int p_unused, float p_distance, f
 			lift.FUN_004a4c80();
 		}
 	}
-	if (fabs(lift.m_x - forward.m_x) > 0.0001f || fabs(lift.m_y - forward.m_y) > 0.0001f
-		|| fabs(lift.m_z - forward.m_z) > 0.0001f) {
+	if ((float) fabs(lift.m_x - forward.m_x) > 0.0001f || (float) fabs(lift.m_y - forward.m_y) > 0.0001f
+		|| (float) fabs(lift.m_z - forward.m_z) > 0.0001f) {
 		AF(float, 0x174) = forward.m_x;
 		AF(float, 0x178) = forward.m_y;
 		AF(float, 0x17c) = forward.m_z;
@@ -1257,18 +1256,18 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int p_unused, float p_distance, f
 		AF(int, 0xac) = 0;
 	}
 	p_camera->FUN_004bb120(&want, &pos, &lift);
-	sVec3* newPosition = body->GetPos();
+	sVec3* newPosition = body.GetPos();
 	AF(sVec3, 0x180) = *newPosition;
 	if ((m_unk0xd8 & 0x100) != 0) {
-		sVec3 eye;
-		eye.m_x = lift.m_x * 3.0f + pos.m_x;
-		eye.m_y = lift.m_y * 3.0f + pos.m_y;
-		eye.m_z = lift.m_z * 3.0f + pos.m_z;
-		sVec3 look;
-		look.m_x = pos.m_x - forward.m_x * 10.0f;
-		look.m_y = pos.m_y - forward.m_y * 10.0f;
-		look.m_z = pos.m_z - forward.m_z * 10.0f;
-		p_camera->FUN_004bb120(&eye, &look, &lift);
+		// the original overwrites want with the eye and pos with the look-at point, and the final
+		// offset below is taken from the overwritten values
+		want.m_x = lift.m_x * 3.0f + pos.m_x;
+		want.m_y = lift.m_y * 3.0f + pos.m_y;
+		want.m_z = lift.m_z * 3.0f + pos.m_z;
+		pos.m_x = pos.m_x - forward.m_x * 10.0f;
+		pos.m_y = pos.m_y - forward.m_y * 10.0f;
+		pos.m_z = pos.m_z - forward.m_z * 10.0f;
+		p_camera->FUN_004bb120(&want, &pos, &lift);
 	}
 	unsigned int cameraFlags = g_unk0x554470->m_unk0x17c->m_unk0x178;
 	if ((cameraFlags & 0x1000) == 0 || (cameraFlags & 0x400) != 0) {
@@ -1283,8 +1282,11 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int p_unused, float p_distance, f
 		AF(float, 300) = fov;
 		p_camera->m_fov = fov;
 	}
-	AF(sVec3, 0x168) = offset;
-	*(int*) p_camera = 1;
+	AF(sVec3, 0x168) = want;
+	AF(float, 0x168) = AF(float, 0x168) - pos.m_x;
+	AF(float, 0x16c) = AF(float, 0x16c) - pos.m_y;
+	AF(float, 0x170) = AF(float, 0x170) - pos.m_z;
+	*p_result = 1;
 	return 1;
 }
 

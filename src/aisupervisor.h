@@ -280,7 +280,7 @@ public:
 
 	cAIObject(sObjectDesc* p_desc);
 
-	int FUN_00449750(cCamera* p_camera, int p_unused, float p_distance, float p_height); // follow camera
+	int FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, float p_height); // follow camera
 	void FUN_0044a920();
 	void FUN_00449640(int p_mode);
 	void FUN_004496a0(int p_flag);
