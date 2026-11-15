@@ -42,9 +42,8 @@ struct sHudPosOrigin {
 };
 
 // FUNCTION: LEGORACERS2 0x434240
-cGmObj0x90::cGmObj0x90()
+cGmObj0x90::cGmObj0x90() : m_flags(0)
 {
-	m_flags = 0;
 	for (int i = 0; i < 280; i++) {
 		m_s[i].m_tex = -1;
 	}
@@ -386,11 +385,10 @@ void cGmObj0x90::FUN_00434bc0()
 // FUNCTION: LEGORACERS2 0x434d90
 void cGmObj0x90::FUN_00434d90(int p_x0, int p_y0, int p_x1, int p_y1, int p_idx, float p_sx, float p_sy)
 {
-	sHudSprite* sprite = &m_s[p_idx];
-	sprite->m_uv[0].m_x = ((float) p_x0 + 0.49f) * p_sx;
-	sprite->m_uv[0].m_y = 1.0f - ((float) p_y0 + 0.49f) * p_sy;
-	sprite->m_uv[1].m_x = ((float) p_x1 - 0.49f) * p_sx;
-	sprite->m_uv[1].m_y = 1.0f - ((float) p_y1 - 0.49f) * p_sy;
+	m_s[p_idx].m_uv[0].m_x = ((float) p_x0 + 0.49f) * p_sx;
+	m_s[p_idx].m_uv[0].m_y = 1.0f - ((float) p_y0 + 0.49f) * p_sy;
+	m_s[p_idx].m_uv[1].m_x = ((float) p_x1 - 0.49f) * p_sx;
+	m_s[p_idx].m_uv[1].m_y = 1.0f - ((float) p_y1 - 0.49f) * p_sy;
 }
 
 // FUNCTION: LEGORACERS2 0x434e00
@@ -781,11 +779,11 @@ int cGmObj0x90::FUN_004359a0(int* p_pos)
 	table[5] = 5;
 	table[6] = 1;
 	table[7] = 8;
-	if (x < 0 || x > 7) {
+	if (x < 0 || x >= 8) {
 		x = 0;
 	}
 
-	if (y < 0 || y > 7) {
+	if (y < 0 || y >= 8) {
 		y = 0;
 	}
 

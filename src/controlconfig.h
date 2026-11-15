@@ -24,14 +24,10 @@ struct sMenuString {
 	{
 		if (p_text != 0) {
 			wchar_t* dest = m_text;
-			const char* src = p_text;
-			char c;
 			do {
-				*dest = *src;
-				c = *src;
+				*dest = *p_text;
 				dest++;
-				src++;
-			} while (c != 0);
+			} while (*p_text++ != 0);
 			m_id = p_id;
 			return;
 		}

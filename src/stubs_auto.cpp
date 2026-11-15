@@ -37,7 +37,6 @@
 #include "objectlist.h"
 #include "overlay.h"
 #include "pickup.h"
-#include "sclist32.h"
 #include "skeleton.h"
 #include "skidmark.h"
 #include "slizerdisk.h"
@@ -237,12 +236,6 @@ long __stdcall CMediaPosition::GetIDsOfNames(const _GUID&, unsigned short**, uns
 long __stdcall CMediaPosition::Invoke(long, const _GUID&, unsigned long, unsigned short, tagDISPPARAMS*, tagVARIANT*, tagEXCEPINFO*, unsigned int*)
 {
 	return 0;
-}
-
-// autostub: ??1sCollisionEntry@@QAE@XZ
-// STUB: LEGORACERS2 0x4fb680
-sCollisionEntry::~sCollisionEntry()
-{
 }
 
 // autostub: ?RemoveHeadI@CBaseList@@IAEPAXXZ

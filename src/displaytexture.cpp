@@ -573,19 +573,19 @@ void cDisplay::FUN_004d9ae0(int* p_width, int* p_height, int p_unused)
 	}
 	*p_height = b;
 	a = *p_width;
-	if ((int) limit <= a) {
+	if (a >= (int) limit) {
 		a = limit;
 	}
 	a = FUN_004a5dc0(a);
 	*p_width = a;
 	b = *p_height;
-	if ((int) limit <= b) {
+	if (b >= (int) limit) {
 		b = limit;
 	}
 	b = FUN_004a5dc0(b);
 	*p_height = b;
 	if (m_curAdapter->m_caps.TextureCaps & D3DPTEXTURECAPS_SQUAREONLY) {
-		if (b < *p_width) {
+		if (*p_width > b) {
 			b = *p_width;
 		}
 		*p_height = b;
@@ -1184,7 +1184,7 @@ int FUN_004dabe0(const char* p_haystack, const char* p_needle, int* p_out)
 	char* out = buffer;
 	char* found = strstr(p_haystack, p_needle);
 	if (found) {
-		char* p = found + strlen(p_needle);
+		char* p = strlen(p_needle) + found;
 		char c = *p;
 		while (c != 0) {
 			while (c >= '0' && c <= '9') {

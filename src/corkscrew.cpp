@@ -314,12 +314,22 @@ void cCorkscrew::FUN_004a2fe0()
 void cCorkscrew::VTable0x58(int p_owner)
 {
 	cWeapon::VTable0x58(p_owner);
-	CS_I32(0xf4) = m_unk0x190->m_unk0x60;
+	int owner = m_unk0x190->m_unk0x60;
+	CS_I32(0xf4) = owner;
 	FUN_004b9830((cUnk0x4d7eb0*) cMobileBody::m_unk0x08);
 	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x1f4->cMobileBody::m_unk0x08);
 	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x208->cMobileBody::m_unk0x08);
-	m_unk0x1fc = 0x8080ffff;
-	m_unk0x200 = 0x8010ffff;
+	sCorkColour c;
+	c.m_r = 0xff;
+	c.m_g = 0xff;
+	c.m_b = 0x80;
+	c.m_a = 0x80;
+	m_unk0x1fc = c;
+	c.m_r = 0xff;
+	c.m_g = 0xff;
+	c.m_b = 0x10;
+	c.m_a = 0x80;
+	m_unk0x200 = c;
 	m_unk0x1a0 = 0;
 }
 
@@ -604,7 +614,7 @@ int cCorkscrew::VTable0x18(float p_time)
 		if (m_unk0x19c > 5.0f || m_unk0x1a4) {
 			FUN_00485240();
 			VTable0x60();
-			((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->FUN_00474010(&m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_unk0x1fc, m_unk0x200, 0);
+			((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->FUN_00474010(&m_pos, 1.0f, 15.0f, 2.65f, 0.0f, *(unsigned int*) &m_unk0x1fc, *(unsigned int*) &m_unk0x200, 0);
 			((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->FUN_00473f80(&m_pos, 1.0f);
 
 			if (m_unk0x1a4 && g_unk0x549dfc->m_unk0x4d0 >= 4) {
@@ -866,14 +876,14 @@ void cCorkscrew::Body0x3c(int p_a, int p_b)
 int cCorkscrew::VTable0x34(sContact* p_contact)
 {
 	cObject* other = p_contact->m_shapeA->m_owner;
-	if (other == this) {
+	if (this == other) {
 		other = p_contact->m_shapeB->m_owner;
 	}
 
 	other->VTable0x3c(&g_hitByCorkScrew, this);
 
 	if (other->m_unk0x54->VTable0x00(0)) {
-		return ~other->m_unk0x54->m_unk0x0c.m_bit0 & 1;
+		return (char) ~*(int*) &other->m_unk0x54->m_unk0x0c & 1;
 	}
 
 	return 0;

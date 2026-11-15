@@ -31,13 +31,8 @@ static inline float AbsF(float p_x)
 
 // FUNCTION: LEGORACERS2 0x4196f0
 cMenuItem::cMenuItem(int p_id)
+	: m_active(0), m_id(p_id), m_wrap(0), m_unk0x1c(0), m_unk0x20(0), m_unk0x24(0)
 {
-	m_active = 0;
-	m_id = p_id;
-	m_wrap = 0;
-	m_unk0x1c = 0;
-	m_unk0x20 = 0;
-	m_unk0x24 = 0;
 	m_brackets[0] = 0;
 	m_brackets[1] = 0;
 }
@@ -762,9 +757,9 @@ int cMenuSlider::FUN_0041abf0(float p_value, float* p_out)
 {
 	float v = 0.0f;
 	int i = 0;
+	float* out = p_out;
 	int best = 0;
 	float& bestDist = *(float*) &p_out;
-	float* out = p_out;
 	bestDist = 1000.0f;
 	*out = 0.0f;
 	do {
@@ -852,16 +847,10 @@ int cMenuToggle::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 	int dir = FUN_00419940(p_input, 1);
 	if (dir) {
 		unsigned int old = m_state;
-		bool state;
-		if (m_wrap == 0) {
-			state = dir == -1;
-		}
-		else {
-			state = old != 1;
-		}
+		int state = m_wrap != 0 ? (old != 1) : (dir == -1);
 		m_state = state;
-		if (m_state != old) {
-			m_text->FUN_004b3b10(m_state == 0, 1, 0);
+		if (state != old) {
+			m_text->FUN_004b3b10(state == 0, 1, 0);
 			*p_changed = 3;
 		}
 	}
@@ -922,10 +911,10 @@ void cMenuToggle::VTable0x00()
 	if (min.m_y < m_boundsMin.m_y) {
 		m_boundsMin.m_y = min.m_y;
 	}
-	if (m_boundsMax.m_x < max.m_x) {
+	if (max.m_x > m_boundsMax.m_x) {
 		m_boundsMax.m_x = max.m_x;
 	}
-	if (m_boundsMax.m_y < max.m_y) {
+	if (max.m_y > m_boundsMax.m_y) {
 		m_boundsMax.m_y = max.m_y;
 	}
 }
@@ -1281,17 +1270,18 @@ int cMenuNumber::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 			}
 			m_value = min;
 		}
-		else if (m_max < value) {
-			if (!m_wrap) {
-				m_value = m_max;
+		else if (value > m_max) {
+			if (m_wrap) {
+				m_value = min;
 			}
 			else {
-				m_value = min;
+				m_value = m_max;
 			}
 		}
 		if (m_value != old) {
 			FUN_0041b840();
-			m_text->FUN_004b3b70(m_digits, 1, 0);
+			cOverlayText* text = m_text;
+			text->FUN_004b3b70(m_digits, 1, 0);
 			*p_changed = 3;
 		}
 	}
@@ -1424,17 +1414,17 @@ int cMenuChoice::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 		int selected = dir + old;
 		m_selected = selected;
 		if (selected < 0) {
-			if (m_wrap == 0) {
-				m_selected = 0;
+			if (m_wrap != 0) {
+				m_selected = m_count - 1;
 			}
 			else {
-				m_selected = m_count - 1;
+				m_selected = 0;
 			}
 		}
 		else {
-			unsigned int last = m_count - 1;
-			if ((int) last < selected) {
-				m_selected = ~-(unsigned int) (m_wrap != 0) & last;
+			int last = m_count - 1;
+			if (selected > last) {
+				m_selected = m_wrap ? 0 : last;
 			}
 		}
 		if (m_selected != old) {

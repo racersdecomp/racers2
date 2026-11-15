@@ -194,7 +194,7 @@ void cCarAIObject::VTable0x5c()
 }
 
 // FUNCTION: LEGORACERS2 0x458680
-int FUN_00458680()
+int cCarAIObject::FUN_00458680()
 {
 	if (FUN_inline_AIGame()->m_unk0x08 != 6) {
 		return 0;

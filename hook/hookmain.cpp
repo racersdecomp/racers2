@@ -235,8 +235,12 @@ DWORD MakeCopyTrampoline(int p_slot, DWORD p_ours, DWORD p_len)
 	t[0] = 0xff;
 	t[1] = 0x05;
 	*(DWORD*) (t + 2) = hits;
+	DWORD fix = p_len >> 8; // (offset of a rel32 call/jmp field in the prologue) + 1, 0 = none (hook_gen)
+	p_len &= 0xff;
 	for (DWORD i = 0; i < p_len; i++)
 		t[6 + i] = ((BYTE*) p_ours)[i];
+	if (fix) // the copy runs at t + 6: keep the call/jmp target
+		*(DWORD*) (t + 6 + fix - 1) += p_ours - (DWORD) (t + 6);
 	PutJmp(t + 6 + p_len, (DWORD) (t + 6 + p_len), p_ours + p_len);
 	return (DWORD) t;
 }
@@ -518,10 +522,31 @@ void ParseKeys()
 	Log("KEYS  %d scripted key presses", g_nKeys);
 }
 
+// Key clock. LR2HOOK_KEYCLOCK=active: key times count "active" time = the sum over presented frames of
+// min(frame time, 50 ms), so loading screens (few, long frames) and a slow machine (8 parallel instances)
+// stretch the script instead of making keys land on the wrong screen. Default: game time since the DLL loaded.
+bool g_activeClock = false;
+DWORD g_activeMs = 0, g_lastFrameMs = 0;
+
+void ActiveFrame()
+{
+	DWORD now = GetTickCount();
+	if (g_lastFrameMs) {
+		DWORD dt = now - g_lastFrameMs;
+		g_activeMs += dt < 50 ? dt : 50;
+	}
+	g_lastFrameMs = now;
+}
+
+DWORD KeyClockMs()
+{
+	return g_activeClock ? g_activeMs : GetTickCount() - g_t0;
+}
+
 // Is the key down now (by VK when p_vk, else by DIK)? Logs each press once.
 bool ScriptedDown(int p_vk, int p_dik, bool* p_first)
 {
-	DWORD now = GetTickCount() - g_t0;
+	DWORD now = KeyClockMs();
 	for (int i = 0; i < g_nKeys; i++) {
 		sKey* e = &g_keys[i];
 		if (now < e->at || now >= e->until)
@@ -856,10 +881,13 @@ void MaybeShoot(IDirect3DDevice8* p_dev)
 }
 
 void TraceFrameBoundary();
+void ClockFrame();
 
 HRESULT STDMETHODCALLTYPE TapPresent8(IDirect3DDevice8* p_this, CONST RECT* p_src, CONST RECT* p_dst, HWND p_wnd,
 	CONST RGNDATA* p_dirty)
 {
+	ClockFrame(); // (rt2) fixed-step / active key clocks
+	ActiveFrame();
 	SceneFrameEnd();
 	if (g_nShots)
 		MaybeShoot(p_this);
@@ -1546,6 +1574,123 @@ int PatchIat(char* p_image, const char* p_dll, const char* p_func, void* p_new)
 	return n;
 }
 
+// --- game clock: LR2HOOK_SPEED=<x> (e.g. 8 or 0.5) runs the game's clocks x times faster than wall time;
+// LR2HOOK_FIXEDSTEP=<us> makes them a deterministic fake clock instead: +<us> per presented frame, +1 us per read
+// on the main thread (so busy-wait loops end), Sleep(n) on the main thread advances it by n ms (and sleeps 0).
+// Tapped in the game's and our IATs: QueryPerformanceCounter, timeGetTime, GetTickCount, Sleep, timeSetEvent.
+// Our own GetTickCount calls go through the tap too, so scripted key times and shot times are game time.
+int g_speedMilli = 1000;   // speed x 1000
+DWORD g_fixedStep = 0;     // us per frame, 0 = off
+DWORD g_mainThread = 0;
+LONGLONG g_qpcFreq = 1, g_qpcBase = 0, g_fakeUs = 0;
+DWORD g_msBase = 0;
+
+typedef BOOL(WINAPI* tQPC)(LARGE_INTEGER*);
+typedef DWORD(WINAPI* tTicks)(void);
+typedef void(WINAPI* tSleep)(DWORD);
+typedef UINT(WINAPI* tTimeSetEvent)(UINT, UINT, LPTIMECALLBACK, DWORD, UINT);
+tQPC g_realQpc = 0;
+tTicks g_realTgt = 0, g_realGtc = 0;
+tSleep g_realSleep = 0;
+tTimeSetEvent g_realTse = 0;
+
+// Fake microseconds since the clock taps went in.
+LONGLONG ClockUs()
+{
+	if (g_fixedStep) {
+		if (GetCurrentThreadId() == g_mainThread)
+			return ++g_fakeUs; // main thread only: deterministic sequence
+		return g_fakeUs;
+	}
+	LARGE_INTEGER q;
+	g_realQpc(&q);
+	return (q.QuadPart - g_qpcBase) * 1000000 / g_qpcFreq * g_speedMilli / 1000;
+}
+
+BOOL WINAPI TapQpc(LARGE_INTEGER* p_out)
+{
+	p_out->QuadPart = g_qpcBase + ClockUs() * g_qpcFreq / 1000000;
+	return TRUE;
+}
+
+DWORD WINAPI TapTimeGetTime()
+{
+	return g_msBase + (DWORD) (ClockUs() / 1000);
+}
+
+void WINAPI TapSleep(DWORD p_ms)
+{
+	if (g_fixedStep) {
+		if (GetCurrentThreadId() == g_mainThread) {
+			g_fakeUs += (LONGLONG) p_ms * 1000;
+			p_ms = 0;
+		}
+	}
+	else if (p_ms != INFINITE && p_ms)
+		p_ms = (DWORD) ((LONGLONG) p_ms * 1000 / g_speedMilli);
+	g_realSleep(p_ms);
+}
+
+UINT WINAPI TapTimeSetEvent(UINT p_delay, UINT p_res, LPTIMECALLBACK p_cb, DWORD p_user, UINT p_flags)
+{
+	if (!g_fixedStep && g_speedMilli > 1000) {
+		p_delay = (UINT) ((LONGLONG) p_delay * 1000 / g_speedMilli);
+		if (p_delay < 1)
+			p_delay = 1;
+	}
+	return g_realTse(p_delay, p_res, p_cb, p_user, p_flags);
+}
+
+// Called once per presented frame (Present tap).
+void ClockFrame()
+{
+	if (g_fixedStep)
+		g_fakeUs += g_fixedStep;
+}
+
+// "8" -> 8000, "0.5" -> 500
+int ParseMilli(const char* p)
+{
+	return (int) ParseMs(p);
+}
+
+int InstallClock(char* p_game)
+{
+	char buf[32];
+	if (GetEnvironmentVariableA("LR2HOOK_FIXEDSTEP", buf, sizeof(buf)))
+		g_fixedStep = (DWORD) ParseMilli(buf) / 1000;
+	if (GetEnvironmentVariableA("LR2HOOK_SPEED", buf, sizeof(buf)))
+		g_speedMilli = ParseMilli(buf);
+	if (g_speedMilli < 10)
+		g_speedMilli = 10;
+	if (!g_fixedStep && g_speedMilli == 1000)
+		return 0;
+	HMODULE k32 = GetModuleHandleA("kernel32.dll"), mm = LoadLibraryA("winmm.dll");
+	g_realQpc = (tQPC) GetProcAddress(k32, "QueryPerformanceCounter");
+	g_realGtc = (tTicks) GetProcAddress(k32, "GetTickCount");
+	g_realSleep = (tSleep) GetProcAddress(k32, "Sleep");
+	g_realTgt = (tTicks) GetProcAddress(mm, "timeGetTime");
+	g_realTse = (tTimeSetEvent) GetProcAddress(mm, "timeSetEvent");
+	LARGE_INTEGER f, q;
+	QueryPerformanceFrequency(&f);
+	g_realQpc(&q);
+	g_qpcFreq = f.QuadPart ? f.QuadPart : 1;
+	g_qpcBase = q.QuadPart;
+	g_msBase = g_realTgt();
+	g_mainThread = GetCurrentThreadId();
+	int n = 0;
+	char* images[2] = {p_game, g_base};
+	for (int i = 0; i < 2; i++) {
+		n += PatchIat(images[i], "kernel32.dll", "QueryPerformanceCounter", (void*) TapQpc);
+		n += PatchIat(images[i], "kernel32.dll", "GetTickCount", (void*) TapTimeGetTime);
+		n += PatchIat(images[i], "kernel32.dll", "Sleep", (void*) TapSleep);
+		n += PatchIat(images[i], "winmm.dll", "timeGetTime", (void*) TapTimeGetTime);
+		n += PatchIat(images[i], "winmm.dll", "timeSetEvent", (void*) TapTimeSetEvent);
+	}
+	Log("CLOCK speed x%d/1000, fixed step %lu us per frame, %d import slots", g_speedMilli, g_fixedStep, n);
+	return n;
+}
+
 typedef PVOID(WINAPI* tAddVeh)(ULONG, LONG(CALLBACK*)(EXCEPTION_POINTERS*));
 
 void InstallTaps()
@@ -1559,13 +1704,23 @@ void InstallTaps()
 	n += PatchIat(g_base, "kernel32.dll", "CreateMutexA", (void*) TapCreateMutexA);
 	n += PatchIat(game, "kernel32.dll", "OpenMutexA", (void*) TapOpenMutexA);
 	n += PatchIat(g_base, "kernel32.dll", "OpenMutexA", (void*) TapOpenMutexA);
-	g_t0 = GetTickCount();
+	n += InstallClock(game);
+	g_t0 = GetTickCount(); // through the clock tap when one is installed: key and shot times are game time
 	ParseKeys();
 	if (g_nKeys) {
 		n += PatchIat(game, "user32.dll", "GetAsyncKeyState", (void*) TapGetAsyncKeyState);
 		n += PatchIat(g_base, "user32.dll", "GetAsyncKeyState", (void*) TapGetAsyncKeyState);
 		n += PatchIat(game, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
 		n += PatchIat(g_base, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
+	}
+	char kc[16];
+	g_activeClock = g_nKeys && GetEnvironmentVariableA("LR2HOOK_KEYCLOCK", kc, sizeof(kc)) && kc[0] == 'a';
+	if (g_activeClock)
+		Log("KEYS  key times are active time (frames, at most 50 ms each)");
+	// the Present tap also drives the fixed-step and the active key clocks
+	if (g_fixedStep || g_activeClock) { // (screenshots / draw trace: InstallShotTaps)
+		n += PatchIat(game, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8);
+		n += PatchIat(g_base, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8);
 	}
 	n += PatchIat(g_base, "user32.dll", "MessageBoxA", (void*) TapMessageBoxA);
 	n += InstallShotTaps();
@@ -1578,8 +1733,30 @@ void InstallTaps()
 }
 
 const DWORD DEBUG_WRITE = 0x4ab310;
-const DWORD MOVIE_PLAYER = 0x499500; // (rt3) FUN_00499500(file, skippable): LR2HOOK_NOMOVIES
-DWORD g_moviePlayerOurs = 0;
+
+// --- fast start: LR2HOOK_FASTSTART=1 makes the movie player 0x499500 (FUN_00499500(file, skippable), plays a
+// movie through DirectShow and returns 1 when it ends) return 1 at once, at the original address and at our
+// copy (our cGmMoviePlayer calls our copy directly). The intro movies then take no time at all.
+const DWORD MOVIE_PLAY = 0x499500;
+DWORD g_moviePlayOurs = 0;
+
+int __cdecl TapMovieSkip(const char* p_file, int)
+{
+	Log("FAST  movie skipped: %s", p_file ? p_file : "?");
+	return 1;
+}
+
+bool WriteJmp(DWORD p_from, DWORD p_to);
+
+void InstallFastStart()
+{
+	char buf[8];
+	if (!GetEnvironmentVariableA("LR2HOOK_FASTSTART", buf, sizeof(buf)) || buf[0] == '0')
+		return;
+	bool a = WriteJmp(MOVIE_PLAY, (DWORD) TapMovieSkip);
+	bool b = g_moviePlayOurs && WriteJmp(g_moviePlayOurs, (DWORD) TapMovieSkip);
+	Log("lr2hook: fast start: movie player skipped (original %s, ours %s)", a ? "ok" : "FAILED", b ? "ok" : "-");
+}
 
 struct sCounts {
 	int hooked, backToOrig, skipped, relocs, crt, failed;
@@ -1710,8 +1887,8 @@ void Apply()
 			ParseHex(a3, &v3);
 			ParseHex(a4, &v4);
 			DWORD orig = v1, ours = (DWORD) g_base + v2;
-			if (orig == MOVIE_PLAYER)
-				g_moviePlayerOurs = ours;
+			if (orig == MOVIE_PLAY)
+				g_moviePlayOurs = ours;
 			// F <orig> <our rva> <hookable 1/0> <our size> <unit> <name>
 			//   hookable && enabled: game -> trampoline -> ours. Otherwise ours -> game (so our callers
 			//   and our vtables still reach the original) when our body has room.
@@ -1722,7 +1899,7 @@ void Apply()
 				g_rt->hooks[slot].orig = orig;
 				g_rt->hooks[slot].hits = 0;
 				bool ok;
-				if (!noCopy && prologue >= 5 && prologue <= 16) {
+				if (!noCopy && (prologue & 0xff) >= 5 && (prologue & 0xff) <= 16) {
 					// count at our own entry (also our code's direct calls): game -> ours,
 					// ours -> trampoline (inc; copied prologue; jmp back)
 					DWORD t = MakeCopyTrampoline(slot, ours, prologue);
@@ -1760,18 +1937,7 @@ void Apply()
 		Log("lr2hook: debug tap at %08x", DEBUG_WRITE);
 	if (*(BYTE*) 0x51a443 == 0x83 && WriteJmp(0x51a443, (DWORD) TapAmsgExit)) // `cmp dword [..], 1`
 		Log("lr2hook: _amsg_exit tap at 0051a443");
-	// (rt3) LR2HOOK_NOMOVIES=1: the movie player 0x499500 (file, skippable) returns 1 at once, ours or the
-	// original alike. The intro movies are the least deterministic phase (start-up load decides when ESC can
-	// skip them; a zero-hook run sometimes stalled on a black frame after a skip), so visual checks of the front
-	// end use this to reach the main menu at a stable time.
-	char nm[8];
-	if (GetEnvironmentVariableA("LR2HOOK_NOMOVIES", nm, sizeof(nm)) && nm[0] == '1') {
-		// both entries: the original (game callers) and our copy (our cGmMoviePlayer calls it directly)
-		static const BYTE c_ret1[6] = {0xb8, 0x01, 0x00, 0x00, 0x00, 0xc3}; // mov eax, 1; ret
-		if (WriteBytes((void*) MOVIE_PLAYER, c_ret1, sizeof(c_ret1))
-			&& (!g_moviePlayerOurs || WriteBytes((void*) g_moviePlayerOurs, c_ret1, sizeof(c_ret1))))
-			Log("lr2hook: LR2HOOK_NOMOVIES=1: movie player 00499500 (and ours %08x) returns at once", g_moviePlayerOurs);
-	}
+	InstallFastStart();
 	g_rt->stage = 2;
 	Log("lr2hook: %d game functions hooked, %d dll bodies sent back to the original, %d crt bodies unified, "
 		"%d references to globals/vtables redirected, %d skipped (under 5 bytes), %d failed",

@@ -20,7 +20,7 @@ cUnk0x4e7f10::cUnk0x4e7f10(cModel* p_model, cFile* p_file)
 	p_file->FUN_004a2290(count, 4, 1);
 	sBlendVertex* vertex = m_vertices = (sBlendVertex*) operator new(*count * sizeof(sBlendVertex));
 
-	for (int i = 0; i < *count; i++, vertex++) {
+	for (int i = 0; i < *count; vertex++, i++) {
 		p_file->FUN_004a2290(vertex, 4, 1);
 		p_file->FUN_004a2290(&size, 4, 1);
 		mm = cMemManager::GetInstance();

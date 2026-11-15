@@ -29,11 +29,11 @@ public class ExportAll extends GhidraScript {
 					continue;
 				}
 				long size = f.getBody().getNumAddresses();
-				csv.printf("%s,%d,%s,%s,%d,%d,%b%n", f.getEntryPoint(), size, f.getName(),
+				csv.printf("%s,%d,%s,%s,%d,%d,%b%n", f.getEntryPoint(), size, f.getName(true),
 					f.getCallingConventionName(), f.getCallingFunctions(monitor).size(),
 					f.getCalledFunctions(monitor).size(), f.isThunk());
 				DecompileResults r = dec.decompileFunction(f, 60, monitor);
-				c.printf("%n// ===== FUNCTION %s %s size=%d =====%n", f.getEntryPoint(), f.getName(), size);
+				c.printf("%n// ===== FUNCTION %s %s size=%d =====%n", f.getEntryPoint(), f.getName(true), size);
 				if (r != null && r.decompileCompleted()) {
 					c.print(r.getDecompiledFunction().getC());
 				}

@@ -283,6 +283,10 @@ class Generator:
 # ----------------------------------------------------------------------------------------- build
 
 def run_build(bdir):
+	# objects first through tools/pbuild.py (object cache; compiles with worktree-relative paths like the main build);
+	# if that fails, cmake --build below rebuilds the object itself and produces the usual error log
+	subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pbuild.py'), '-j', '1',
+		'-l', os.path.join(bdir, 'pbuild.log'), '--stats', os.path.join(bdir, 'objcache.stat')], cwd=bdir, capture_output=True)
 	p = subprocess.run(['cmake', '--build', bdir], capture_output=True, text=True, errors='replace')
 	out = p.stdout + p.stderr
 	with open(os.path.join(bdir, 'build.log'), 'w', encoding='utf-8') as f:

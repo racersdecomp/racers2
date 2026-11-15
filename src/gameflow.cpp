@@ -1109,7 +1109,7 @@ void cGameFlow::FUN_00428650()
 }
 
 // FUNCTION: LEGORACERS2 0x428bf0
-int FUN_00428bf0()
+int cGameFlow::FUN_00428bf0()
 {
 	int result = 8;
 	if (((sGfSettings*) g_unk0x53e3bc)->m_unk0x20c <= 2) {
@@ -1471,13 +1471,9 @@ int cGameFlow::FUN_00429400()
 // FUNCTION: LEGORACERS2 0x429580
 void cGameFlow::FUN_00429580()
 {
-	int i = 0;
-	int offset = 0;
-	do {
-		((sControlSetup*) g_unk0x53e3bc)->FUN_0040ad30((const sWideName*) ((char*) ((sGfSettings*) g_unk0x53e3bc) + offset + 4), i);
-		offset += 0x14;
-		i++;
-	} while (offset < 0x28);
+	for (int i = 0; i < 2; i++) {
+		((sControlSetup*) g_unk0x53e3bc)->FUN_0040ad30((const sWideName*) (((sGfSettings*) g_unk0x53e3bc)->m_unk0x04 + i * 0x14), i);
+	}
 
 	FUN_00427910();
 	FUN_00427970();
@@ -1927,7 +1923,7 @@ void cGameFlow::FUN_0042a770(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x42a7e0
-sGfRaceCar* FUN_0042a7e0()
+sGfRaceCar* cGameFlow::FUN_0042a7e0()
 {
 	sGfRace* race = ((sGfRace*) g_unk0x53e3c0);
 	sGfRaceCar* result = 0;
@@ -2141,7 +2137,7 @@ int cGameFlow::FUN_0042ac90(int p_a)
 		}
 	}
 
-	int result = FUN_0040a6d0();
+	int result = g_unk0x5543f8.FUN_0040a6d0();
 	if (p_a) {
 		if (result) {
 			cOverlayText** texts = (cOverlayText**) m_unk0x4c4;

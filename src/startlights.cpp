@@ -109,7 +109,8 @@ int cStartLightSet::FUN_0040edb0()
 		}
 		((sColorBGRA*) &red)->FUN_inline_Scale(v);
 
-		v = (unsigned int) FUN_inline_FloatToInt(m_unk0x28 * 255.0f);
+		float level = m_unk0x28;
+		v = (unsigned int) FUN_inline_FloatToInt(level * 255.0f);
 		if (v & 0x80000000) {
 			v = 0;
 		}
@@ -650,8 +651,7 @@ inline cStartLights* FUN_inline_NewStartLights(sObjectDescHeader p_desc)
 void cStartLightsManager::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
-		sObjectDescHeader desc(2, sName24("Start Lights Manager"), sName24(g_unk0x553888));
-		m_lights = FUN_inline_NewStartLights(desc);
+		m_lights = FUN_inline_NewStartLights(sObjectDescHeader(2, sName24("Start Lights Manager"), sName24(g_unk0x553888)));
 	}
 
 	cObject::FUN_004a2f10();
@@ -796,7 +796,7 @@ void FUN_004107c0()
 }
 
 // FUNCTION: LEGORACERS2 0x410810
-int FUN_00410810()
+int cStartLightsManager::FUN_00410810()
 {
 	char buf[16];
 

@@ -760,9 +760,9 @@ void cCarBuilder::FUN_00402350(int p_brick, int p_rot, sBrickCell* p_cell, int p
 				}
 			}
 
-			bricks++;
-			cell++;
 			i++;
+			cell++;
+			bricks++;
 		} while (i < m_numBricks);
 	}
 }
@@ -861,8 +861,8 @@ void cCarBuilder::FUN_00402770(const sVec3* p_pos, sBrickCell* p_cell)
 {
 	sVec3 d = *p_pos;
 	d -= m_origin;
-	float invx = g_unk0x52f2d0 / m_cellSize;
-	float invy = g_unk0x52f2d0 / m_cellHeight;
+	float invx = 1.0f / m_cellSize;
+	float invy = 1.0f / m_cellHeight;
 	char x = FUN_inline_ToCell(d.m_x, invx);
 	char y = FUN_inline_ToCell(d.m_y, invy);
 	char z = FUN_inline_ToCell(d.m_z, invx);
@@ -1067,10 +1067,7 @@ int cCarBuilder::FUN_00402d70(int p_brick, int p_rot, sBrickCell* p_cell, int p_
 		case 2:
 			if (result <= 2) {
 				result = 2;
-				if (cur.m_y >= top) {
-					*p_cell = cur;
-				}
-				else if (p_commit) {
+				if (cur.m_y >= top || p_commit) {
 					*p_cell = cur;
 				}
 			}
@@ -1078,20 +1075,14 @@ int cCarBuilder::FUN_00402d70(int p_brick, int p_rot, sBrickCell* p_cell, int p_
 		case 3:
 			if (result <= 3) {
 				result = 3;
-				if (cur.m_y >= top) {
-					*p_cell = cur;
-				}
-				else if (p_commit) {
+				if (cur.m_y >= top || p_commit) {
 					*p_cell = cur;
 				}
 			}
 			break;
 		case 4:
 			result = 4;
-			if (cur.m_y >= top) {
-				*p_cell = cur;
-			}
-			else if (p_commit) {
+			if (cur.m_y >= top || p_commit) {
 				*p_cell = cur;
 			}
 			break;
@@ -1100,7 +1091,7 @@ int cCarBuilder::FUN_00402d70(int p_brick, int p_rot, sBrickCell* p_cell, int p_
 			break;
 		}
 
-		if (cur.m_y == 0) {
+		if (cur.m_y <= 0) {
 			return result;
 		}
 		cur.m_y--;

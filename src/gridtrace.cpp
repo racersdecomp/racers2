@@ -30,9 +30,9 @@ int __cdecl FUN_004f8470(float* p_start, float* p_dir, float* p_v0, float* p_v1,
 	float ny = e1z * e2x - e2z * e1x;
 	p_normal[1] = ny;
 
-	float lo = nz * p_start[2] + nx * p_start[0] + ny * p_start[1];
-	float hi = (ny * p_dir[1] + nz * p_dir[2] + nx * p_dir[0]) * *p_t + lo;
-	float plane = nz * p_v0[2] + ny * p_v0[1] + nx * p_v0[0];
+	float lo = ny * p_start[1] + nx * p_start[0] + nz * p_start[2];
+	float hi = (nx * p_dir[0] + nz * p_dir[2] + ny * p_dir[1]) * *p_t + lo;
+	float plane = nx * p_v0[0] + ny * p_v0[1] + nz * p_v0[2];
 	if (hi < lo) {
 		float swap = hi;
 		hi = lo;
@@ -43,9 +43,9 @@ int __cdecl FUN_004f8470(float* p_start, float* p_dir, float* p_v0, float* p_v1,
 		float cz = e1y * p_dir[0] - e1x * p_dir[1];
 		float cx = e1z * p_dir[1] - e1y * p_dir[2];
 		float cy = e1x * p_dir[2] - e1z * p_dir[0];
-		float s = cx * p_start[0] + cz * p_start[2] + cy * p_start[1];
-		lo = cz * p_v0[2] + cy * p_v0[1] + cx * p_v0[0];
-		hi = cz * p_v2[2] + cx * p_v2[0] + cy * p_v2[1];
+		float s = cy * p_start[1] + cz * p_start[2] + cx * p_start[0];
+		lo = cx * p_v0[0] + cy * p_v0[1] + cz * p_v0[2];
+		hi = cy * p_v2[1] + cx * p_v2[0] + cz * p_v2[2];
 		if (hi < lo) {
 			float swap = hi;
 			hi = lo;
@@ -56,9 +56,9 @@ int __cdecl FUN_004f8470(float* p_start, float* p_dir, float* p_v0, float* p_v1,
 			cz = e2y * p_dir[0] - e2x * p_dir[1];
 			cx = e2z * p_dir[1] - e2y * p_dir[2];
 			cy = e2x * p_dir[2] - e2z * p_dir[0];
-			s = cx * p_start[0] + cz * p_start[2] + cy * p_start[1];
-			lo = cz * p_v1[2] + cy * p_v1[1] + cx * p_v1[0];
-			hi = cz * p_v0[2] + cy * p_v0[1] + cx * p_v0[0];
+			s = cy * p_start[1] + cz * p_start[2] + cx * p_start[0];
+			lo = cx * p_v1[0] + cy * p_v1[1] + cz * p_v1[2];
+			hi = cx * p_v0[0] + cy * p_v0[1] + cz * p_v0[2];
 			if (hi < lo) {
 				float swap = hi;
 				hi = lo;
@@ -74,9 +74,9 @@ int __cdecl FUN_004f8470(float* p_start, float* p_dir, float* p_v0, float* p_v1,
 				cross.m_z = (e3.m_y - p_v2[1]) * p_dir[0] - (e3.m_x - p_v2[0]) * p_dir[1];
 				cross.m_x = e3.m_z * p_dir[1] - (e3.m_y - p_v2[1]) * p_dir[2];
 				cross.m_y = (e3.m_x - p_v2[0]) * p_dir[2] - e3.m_z * p_dir[0];
-				s = cross.m_x * p_start[0] + cross.m_z * p_start[2] + cross.m_y * p_start[1];
+				s = cross.m_y * p_start[1] + cross.m_z * p_start[2] + cross.m_x * p_start[0];
 				lo = ((sVec3*) p_v2)->FUN_00431ef0(cross);
-				hi = ((sVec3*) p_v0)->FUN_00431ef0(cross);
+				hi = ((sVec3*) p_v1)->FUN_00431ef0(cross);
 				if (hi < lo) {
 					float swap = hi;
 					hi = lo;

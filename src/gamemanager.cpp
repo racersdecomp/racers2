@@ -111,10 +111,10 @@ void cGameManager::FUN_0040a970()
 // FUNCTION: LEGORACERS2 0x40abc0
 void cGameManager::FUN_0040abc0()
 {
+	m_unk0x80ec = 0;
 	m_unk0x80fc = 1;
 	m_unk0x8100 = 1;
 	m_unk0x8104 = 1;
-	m_unk0x80ec = 0;
 	m_unk0x80f4 = 0;
 	m_unk0x80f8 = 0;
 	m_unk0x810c = 1.0f;
@@ -130,7 +130,7 @@ void cGameManager::FUN_0040abc0()
 }
 
 // FUNCTION: LEGORACERS2 0x40ac30
-void FUN_0040ac30()
+void cGameManager::FUN_0040ac30()
 {
 	for (int i = 0; i < 8; i++) {
 		sGamePlayerSlot* slot = &g_unk0x53e3c0->m_slots[i];
@@ -447,8 +447,9 @@ void sUnlockSet::FUN_0040b250(const sUnlockSet* p_other)
 	}
 
 	int* dst = &m_ids[count];
+	int i = 0;
 	const int* src = &p_other->m_ids[0];
-	for (int i = 0; i < 5; i++, src++) {
+	for (; i < 5; i++, src++) {
 		int id = *src;
 		if (id == -1) {
 			return;

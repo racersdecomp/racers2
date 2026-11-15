@@ -29,7 +29,7 @@ DEFAULT_BURST = "8:125"  # ~1 s of frames per time point: covers the menu highli
 # time points (s) per scenario; the default is a few points before the scenario's timeout
 VISUAL_SHOTS = {"boot": [6, 12, 20], "menu": [3, 6, 9], "intro": [5, 9, 13, 17]}
 # Visual scenarios (args, keys, timeout, description[, options]) override/extend the rt.py ones. `menu` runs with
-# LR2HOOK_NOMOVIES=1 (lr2hook makes the movie player 0x499500 return at once, in every run alike) and no input:
+# LR2HOOK_FASTSTART=1 (rt2's tap: lr2hook makes the movie player 0x499500 return at once, in every run alike) and no input:
 # the intro movies were the non-deterministic part (start-up load decides when ESC can skip them; with keys a
 # zero-hook reference was still in intro 3 at 40 s, another stalled on a black frame after a skip). Loading still
 # takes 6-20 s depending on machine load, so capture times count from the first frame with >= 50 draw calls
@@ -151,7 +151,7 @@ def shot_env(spec, rd):
         if spec.get("every"):
             env["LR2HOOK_SHOT_EVERY"] = f"{spec['every']:g}"
     if spec.get("nomovies"):
-        env["LR2HOOK_NOMOVIES"] = "1"
+        env["LR2HOOK_FASTSTART"] = "1"  # rt2: the movie player 0x499500 (orig + ours) returns at once
     if spec.get("scene_draws"):  # capture times count from the first frame with >= this many draw calls
         env["LR2HOOK_SCENE_DRAWS"] = str(spec["scene_draws"])
     if spec.get("trace_at") or spec.get("trace_frames"):

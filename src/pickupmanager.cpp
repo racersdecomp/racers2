@@ -216,9 +216,8 @@ void cPickupManager::FUN_004901b0(cPickupItem* p_item, int p_unused)
 {
 	int count = m_pairCount;
 	int i = 0;
-	sPickupPair* pair = m_pairs;
-	for (; i < count; i++, pair++) {
-		if (pair->m_item == p_item) {
+	for (; i < count; i++) {
+		if (m_pairs[i].m_item == p_item) {
 			goto found;
 		}
 	}
@@ -298,11 +297,11 @@ void cPickupManager::FUN_00490290()
 		strcpy((char*) &g_unk0x573fb0.m_name, "CorkScrew");
 		strcat((char*) &g_unk0x573fb0.m_name, *suffix);
 		object = new cCorkscrew(&g_unk0x573fb0);
-		suffix++;
 		object->m_flags |= 0x400000;
 		m_items[m_count] = (cPickupItem*) object;
 		n--;
 		m_count++;
+		suffix++;
 	} while (n != 0);
 
 	for (i = 8; i != 0; i--) {

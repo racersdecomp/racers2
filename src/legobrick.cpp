@@ -128,12 +128,8 @@ void sBrickRing::FUN_0043eb10(cLegoBrick* p_brick)
 
 // FUNCTION: LEGORACERS2 0x43eb40
 cUnk0x43eb40::cUnk0x43eb40(sObjectDesc* p_desc)
-	: cObject(10, p_desc, 0)
+	: cObject(10, p_desc, 0), m_unk0x58(*(cLegoCar**) ((char*) p_desc + 0x38)), m_unk0x5c(*(sBrickList**) ((char*) p_desc + 0x34)), m_unk0x68(0), m_unk0x6c(0)
 {
-	m_unk0x58 = *(cLegoCar**) ((char*) p_desc + 0x38);
-	m_unk0x5c = *(sBrickList**) ((char*) p_desc + 0x34);
-	m_unk0x68 = 0;
-	m_unk0x6c = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x43eb90
@@ -367,18 +363,19 @@ int cUnk0x43eb40::VTable0x18(float p_time)
 	int count = m_unk0x60;
 	cLegoBrick** slot = m_unk0x64;
 	if (count > 0) {
+		int n = count;
 		do {
 			cLegoBrick* brick = *slot;
 			if ((brick->m_unk0x1b0 & 2) != 0) {
 				brick->m_unk0x1b8 -= p_time;
-				if (brick->m_unk0x1b8 < g_unk0x52f2f0) {
+				if (brick->m_unk0x1b8 < 0.0f) {
 					brick->m_unk0x1b0 = (brick->m_unk0x1b0 & ~2) | 1;
 					m_unk0x58->FUN_004447d0();
 				}
 			}
 			slot++;
-			count--;
-		} while (count != 0);
+			n--;
+		} while (n != 0);
 	}
 	return 1;
 }
@@ -396,17 +393,11 @@ void cUnk0x43eb40::FUN_0043f4a0(float p_a)
 // FUNCTION: LEGORACERS2 0x43f4e0
 int cUnk0x43eb40::FUN_0043f4e0(float p_a)
 {
-	int i = 0;
-	if (i < m_unk0x60) {
-		cLegoBrick** slot = m_unk0x64;
-		do {
-			if ((((*slot)->m_unk0x1b0) & 1) != 0) {
-				FUN_0043f560(i, p_a);
-				return 1;
-			}
-			i++;
-			slot++;
-		} while (i < m_unk0x60);
+	for (int i = 0; i < m_unk0x60; i++) {
+		if (((m_unk0x64[i]->m_unk0x1b0) & 1) != 0) {
+			FUN_0043f560(i, p_a);
+			return 1;
+		}
 	}
 	return 0;
 }
@@ -414,17 +405,11 @@ int cUnk0x43eb40::FUN_0043f4e0(float p_a)
 // FUNCTION: LEGORACERS2 0x43f520
 int cUnk0x43eb40::FUN_0043f520(float p_a)
 {
-	int i = m_unk0x60;
-	if (i > 0) {
-		cLegoBrick** slot = &m_unk0x64[i - 1];
-		do {
-			if (((*slot)->m_unk0x1b0 & 4) != 0) {
-				FUN_0043f710(i - 1, p_a);
-				return 1;
-			}
-			i--;
-			slot--;
-		} while (i > 0);
+	for (int i = m_unk0x60; i > 0; i--) {
+		if ((m_unk0x64[i - 1]->m_unk0x1b0 & 4) != 0) {
+			FUN_0043f710(i - 1, p_a);
+			return 1;
+		}
 	}
 	return 0;
 }
@@ -488,8 +473,8 @@ void cUnk0x43eb40::FUN_0043f710(int p_index, float p_time)
 		brick->m_flags &= ~4;
 	}
 	brick->FUN_0043ffe0();
-	unsigned int state = brick->m_unk0x1b0 & ~4;
-	brick->m_unk0x1b0 = state;
+	brick->m_unk0x1b0 &= ~4;
+	unsigned int state = brick->m_unk0x1b0;
 	if (p_time == g_unk0x52f2f0) {
 		brick->m_unk0x1b0 = state | 1;
 	}
@@ -506,10 +491,8 @@ void cUnk0x43eb40::FUN_0043f710(int p_index, float p_time)
 
 // FUNCTION: LEGORACERS2 0x43f870
 cLegoBrick::cLegoBrick(sGeneralMobileDesc* p_desc)
-	: cUnk0x5308d0(11, p_desc)
+	: cUnk0x5308d0(11, p_desc), m_unk0x18c((cUnk0x43eb40*) p_desc->m_unk0xf0), m_unk0x190((sBrickEntry*) p_desc->m_unk0xf4)
 {
-	m_unk0x18c = (cUnk0x43eb40*) p_desc->m_unk0xf0;
-	m_unk0x190 = (sBrickEntry*) p_desc->m_unk0xf4;
 	m_unk0x1ac = 0;
 	m_unk0x1bc = 0;
 }
@@ -820,27 +803,28 @@ sMiniFigColour::sMiniFigColour(const unsigned char* p_bytes)
 // FUNCTION: LEGORACERS2 0x4403f0
 void cUnk0x5430f8::FUN_004403f0(const sVec3* p_pos, float p_strength, sMiniFigColour p_colour)
 {
-	if (p_strength >= g_unk0x52f3e4) {
+	if (p_strength >= 10.0f) {
 		if (p_strength > 30.0f) {
 			p_strength = 30.0f;
 		}
 		cRandomFloat* rnd = &FUN_004b99b0()->m_float1;
-		float size = ((rnd->FUN_inline_Next() - g_unk0x52f2d0) * g_unk0x52f3f8 + 0.6f)
-					* ((p_strength - g_unk0x52f3e4) * g_unk0x531174) * g_unk0x531568
+		rnd->m_seed = rnd->m_seed * rnd->m_mul + rnd->m_add;
+		unsigned int rbits = (rnd->m_seed & rnd->m_mask) | *(unsigned int*) &rnd->m_scale;
+		float size = ((*(float*) &rbits - 1.0f) * 0.8f + 0.6f)
+					* ((p_strength - 10.0f) * 0.05f) * g_unk0x531568
 				+ 0.4f;
 		p_strength = size;
-		if (p_colour.m_scale > g_unk0x52f408) {
+		if (p_colour.m_scale > 0.5f) {
 			p_colour.m_scale = 0.5f;
 		}
-		p_colour.m_scale = p_colour.m_scale * 0.4f * g_unk0x52f89c;
+		float scaled = p_colour.m_scale * 0.4f;
+		p_colour.m_scale = scaled * g_unk0x52f89c;
 		unsigned int alpha = FUN_inline_FloatToInt(p_colour.m_scale);
-		if ((alpha & 0x80000000) == 0) {
-			if (alpha > 0xff) {
-				alpha = 0xff;
-			}
-		}
-		else {
+		if ((alpha & 0x80000000) != 0) {
 			alpha = 0;
+		}
+		else if (alpha > 0xff) {
+			alpha = 0xff;
 		}
 		p_colour.m_bytes[2] = (p_colour.m_bytes[2] * alpha) >> 8;
 		p_colour.m_bytes[1] = (p_colour.m_bytes[1] * alpha) >> 8;
@@ -848,10 +832,10 @@ void cUnk0x5430f8::FUN_004403f0(const sVec3* p_pos, float p_strength, sMiniFigCo
 		p_colour.m_bytes[3] = (p_colour.m_bytes[3] * alpha) >> 8;
 		sVec3 at = *p_pos;
 		rnd = &FUN_004b99b0()->m_float1;
-		at.m_x = ((rnd->FUN_inline_Next() - g_unk0x52f2d0) * g_unk0x52f408 - 0.25f) + at.m_x;
+		at.m_x = ((rnd->FUN_inline_Next() - 1.0f) * 0.5f - 0.25f) + at.m_x;
 		rnd = &FUN_004b99b0()->m_float1;
-		at.m_z = ((rnd->FUN_inline_Next() - g_unk0x52f2d0) * g_unk0x52f408 - 0.25f) + at.m_z;
-		at.m_y = p_strength * g_unk0x52f408 + at.m_y;
+		at.m_z = ((rnd->FUN_inline_Next() - 1.0f) * 0.5f - 0.25f) + at.m_z;
+		at.m_y = p_strength * 0.5f + at.m_y;
 		g_unk0x55449c->m_unk0x78->FUN_00470ad0(&at, (const unsigned int*) p_colour.m_bytes, p_strength, 0);
 	}
 }

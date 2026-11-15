@@ -443,7 +443,7 @@ void cRageFlame::FUN_004767c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int
 			return;
 		}
 
-		float len = (float) sqrt(delta.m_y * delta.m_y + delta.m_x * delta.m_x + delta.m_z * delta.m_z);
+		float len = (float) sqrt(delta.m_y * delta.m_y + delta.m_z * delta.m_z + delta.m_x * delta.m_x);
 		if (g_unk0x532f18 < len) {
 			float s = g_unk0x532f18 / len;
 			delta.m_x = delta.m_x * s;
