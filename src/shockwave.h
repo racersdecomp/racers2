@@ -160,7 +160,8 @@ struct sShockMaterial {
 // The spark nodes of the particle pool (sUnk0x67a318Node), with the colour setter 0x48b0c0.
 class sShockNode : public sUnk0x67a318Node {
 public:
-	void FUN_0048b0c0(unsigned int p_color); // set the colour
+	// set the colour: the pool node's 0x48b0c0 (particlepool.h; defined in shockwave.cpp)
+	void FUN_0048b0c0(unsigned int p_color) { sUnk0x67a318Node::FUN_0048b0c0(*(sColorBGRA*) &p_color); }
 };
 
 // The expanding rings. Slots: init, update, (queue: empty), draw, shut down.

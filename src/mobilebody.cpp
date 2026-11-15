@@ -346,7 +346,7 @@ int cMobileBody::FUN_004a67b0()
 void cUnk0x54::FUN_004a6a60()
 {
 	cMobileBody* self = (cMobileBody*) this;
-	if (self->VTable0x08()) {
+	if (self->Body0x08()) {
 		if (self->m_unk0xc0.FUN_inline_LengthSqZyx() <= g_unk0x535384) {
 			float spin = self->m_unk0xcc.FUN_inline_LengthSqZyx();
 			if (spin < g_unk0x53538c) {

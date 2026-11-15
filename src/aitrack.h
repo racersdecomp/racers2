@@ -239,32 +239,9 @@ struct sRendererMaterialDesc {
 	int m_opacity;      // 0x18 (float in sMaterialParams; 0 here)
 };
 
-// One object near an AI car, see sAIAgent::FUN_004b6fa0.
-// The class of those objects (0x453330 unit) is not decompiled; sAIAgent is the part this unit uses.
-struct sAINear {
-	float m_dist;       // 0x00 distance to the car
-	float m_dot;        // 0x04 cosine of the angle to the car's forward vector
-	cUnk0x54* m_body;   // 0x08 the other object's body
-};
-
-// The AI controller object created by cAISupervisor::FUN_004b60d0 (a cObject; its first 0x58 bytes
-// are the cObject part). Not a real class: a view for the functions of this unit that take it as
-// `this` (0x4b6fa0, 0x4b7250).
-struct sAIAgent {
-	void FUN_004b6fa0();                                    // collect the objects near the car
-	float FUN_004b7250(sVec3* p_target, float p_radius);    // lateral distance / width
-
-	char m_cObject[0x58];       // 0x00
-	cGeneralMobile* m_car;      // 0x58 the controlled car
-	int m_unk0x5c;              // 0x5c
-	cAISupervisor* m_supervisor; // 0x60
-	int m_unk0x64;              // 0x64 (the last argument of FUN_004b60d0)
-	cAISection* m_section;      // 0x68 the section the agent is in (target of FUN_004b6450's route search)
-	int m_unk0x6c;              // 0x6c
-	float m_radiusSq;           // 0x70 squared search radius of FUN_004b6fa0
-	sAINear m_near[32];         // 0x74
-	int m_nearCount;            // 0x1f4
-};
+// The AI controller object (cAIController, aicontroller.h) is what the supervisor calls an agent.
+class cAIController;
+typedef cAIController sAIAgent;
 
 // The AI track. Sections are 1-based: m_sections[i - 1] is section i; m_count is the number of
 // sections. Section / quad positions are passed around as a (cAISection*, int quad) pair, always by
@@ -302,7 +279,7 @@ public:
 	// Classify p_dir against the p_pos direction rotated 45 degrees either way about p_axis: a region
 	// number 0 - 4. The original is a thiscall that does not use `this` (it is stdcall-like: ret 0xc),
 	// so it is declared here although the supervisor is not involved.
-	int FUN_004b73d0(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis);
+	// 0x4b73d0 is cAIController::FUN_004b73d0 (aicontroller.h).
 	int FUN_004b6b30(cAISection* p_from, cAISection* p_to, int p_depth); // steps forwards from p_from to p_to, 9 = not found
 	int FUN_004b6bc0(cAISection* p_from, cAISection* p_to, int p_depth); // steps backwards
 

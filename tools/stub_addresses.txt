@@ -144,7 +144,6 @@ g_unk0x5544c8 -  # cGameManager member (unannotated, see worktree_brief.md).
 g_unk0x5544dc 0x5544dc [16]  # Cinematics / the pits (sg5). Provisional.
 g_unk0x561238 0x561238
 g_unk0x561714 0x561714
-g_unk0x56e2a0 0x56e2a0
 g_unk0x56fa28 0x56fa28
 g_unk0x56fb34 0x56fb34
 g_unk0x570e08 0x570e08 [4]
@@ -192,7 +191,6 @@ g_unk0x554470 0x554470
 ?VTable0x04@cRenderGroupCacheC@@UAEXXZ 0x4bd900 keep  # cRenderGroupCacheC::VTable0x04: not referenced by our code, but names a call target in the original
 ?FUN_004c3db0@sFont@@QAEHHPAUsOverlaySpriteDesc@@PAM@Z 0x4c3db0 keep  # sFont::FUN_004c3db0: not referenced by our code, but names a call target in the original
 cBonusAIObject::VTable0x54() -  # 0x41c3f0 is cFrontEnd::VTable0x50 (frontend.cpp; this slot points at the same folded body): unannotated.
-cBonusAIObject::VTable0x68() 0x4534b0
 cGfMenuB::FUN_004194c0(int) 0x4194c0  # Callees of the front-end unit (w/g36, frontend.cpp) that are not decompiled yet.
 cGfMenuC::cGfMenuC() 0x4122d0
 cPickupFxA::VTable0x00() -  # w/g49: the pickup effect slots that are not decompiled yet (unannotated placeholders; the vtables 0x5341b8 / 0x5341a4 are annotated in pickupmanager.h).

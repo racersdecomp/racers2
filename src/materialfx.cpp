@@ -1,0 +1,627 @@
+#include "materialfx.h"
+
+#include "factoryrefs.h"
+#include "maths.h"
+#include "mobilebody.h"
+#include "model.h"
+#include "modelinstance.h"
+#include "random.h"
+#include "gamemanager.h" // cGameManager (0x5543f8)
+
+#include <math.h>
+
+// Unit 0x45e010 - 0x45f750. 0x45e010 / 0x45e020 are the maths.h 2 pi initialiser; 0x45e030 / 0x45e040
+// and 0x45e060 / 0x45e070 initialise g_unk0x5703f0 and g_unk0x5703bc below.
+
+// Constants of this unit (.rdata 0x53257c ...). 0x53257c is the maths.h pi.
+// GLOBAL: LEGORACERS2 0x532580
+const float c_unk0x532580 = 2.237f;
+// GLOBAL: LEGORACERS2 0x532584
+const float c_unk0x532584 = 3.6f;
+// GLOBAL: LEGORACERS2 0x532588
+const float c_unk0x532588 = 0.8f;
+// GLOBAL: LEGORACERS2 0x53258c
+const float c_unk0x53258c = 0.25f;
+// GLOBAL: LEGORACERS2 0x532590
+const float c_unk0x532590 = 0.45f;
+// GLOBAL: LEGORACERS2 0x532594
+const float c_unk0x532594 = 0.004f;
+// GLOBAL: LEGORACERS2 0x532598
+const float c_unk0x532598 = 0.0025f;
+// GLOBAL: LEGORACERS2 0x53259c
+const float c_unk0x53259c = 0.0013f;
+// GLOBAL: LEGORACERS2 0x5325a0
+const float c_unk0x5325a0 = 0.003921569f; // 1 / 255
+// 0x5325a4 (65536.0) is shared with other units: it is not annotated.
+// GLOBAL: LEGORACERS2 0x5325a8
+const float c_unk0x5325a8 = -3.0f;
+
+// The unused globals the two dynamic initialisers fill.
+// GLOBAL: LEGORACERS2 0x5703f0
+float g_unk0x5703f0 = c_unk0x532588 * 3.0f - c_unk0x532588;
+
+// GLOBAL: LEGORACERS2 0x5703bc
+float g_unk0x5703bc = 1.0f / c_unk0x53258c;
+
+// Statics whose constructor and destructor are empty (they only register an atexit call).
+struct sFxMatrix : public sMatrix33 {
+	sFxMatrix() {}
+	~sFxMatrix() {}
+};
+
+struct sFxVec3 : public sVec3 {
+	sFxVec3()
+	{
+		m_x = 0.0f;
+		m_y = 0.0f;
+		m_z = 0.0f;
+	}
+	~sFxVec3() {}
+};
+
+struct sFxVec3Raw : public sVec3 {
+	~sFxVec3Raw() {}
+};
+
+struct sFxColour : public sMaterialColourValue {
+	~sFxColour() {}
+	sFxColour& operator=(const sMaterialColourValue& p_value)
+	{
+		*(sMaterialColourValue*) this = p_value;
+		return *this;
+	}
+};
+
+// A fade table entry: the model instance and the opacity SHIELD / MSHIELD give its material.
+// SIZE 0x08
+struct sFxFade {
+	sFxFade() : m_key(0), m_value(0.0f) {}
+
+	cUnk0x48* m_key; // 0x00
+	float m_value;   // 0x04
+};
+
+// A scrolling texture: the model instance, the body whose speed drives it, the position and the texture.
+// SIZE 0x10
+struct sFxTrack {
+	sFxTrack() : m_key(0), m_body(0), m_param(-1) {}
+
+	cUnk0x48* m_key;     // 0x00
+	cMobileBody* m_body; // 0x04
+	int m_acc;           // 0x08 position, 16.16
+	int m_param;         // 0x0c texture id
+};
+
+// GLOBAL: LEGORACERS2 0x570490
+sFxFade g_unk0x570490[0xbe];
+
+// GLOBAL: LEGORACERS2 0x570b18
+sFxTrack g_unk0x570b18[0x10];
+
+// GLOBAL: LEGORACERS2 0x570c18
+float g_unk0x570c18;
+
+// GLOBAL: LEGORACERS2 0x570c1c
+float g_unk0x570c1c;
+
+// GLOBAL: LEGORACERS2 0x570c20
+int g_unk0x570c20;
+
+// GLOBAL: LEGORACERS2 0x570c24
+unsigned int g_unk0x570c24;
+
+// GLOBAL: LEGORACERS2 0x570c28
+float g_unk0x570c28;
+
+// GLOBAL: LEGORACERS2 0x570c2c
+int g_unk0x570c2c;
+
+// GLOBAL: LEGORACERS2 0x570c30
+int g_unk0x570c30;
+
+// GLOBAL: LEGORACERS2 0x570c34
+float g_unk0x570c34;
+
+// GLOBAL: LEGORACERS2 0x570c38
+float g_unk0x570c38;
+
+// GLOBAL: LEGORACERS2 0x570c3c
+float g_unk0x570c3c;
+
+// GLOBAL: LEGORACERS2 0x570c40
+float g_unk0x570c40;
+
+// GLOBAL: LEGORACERS2 0x570c44
+float g_unk0x570c44;
+
+// GLOBAL: LEGORACERS2 0x54363c
+float g_unk0x54363c = 0.25f;
+
+// GLOBAL: LEGORACERS2 0x543640
+float g_unk0x543640 = 1.0f;
+
+// CRYSTL / CRYSTL1: the material pulses between dark and bright while its texture rotates.
+// FUNCTION: LEGORACERS2 0x45e090
+int FUN_0045e090(sUnk0x4c06d0* p_material, int p_mode)
+{
+	static sFxMatrix s_matrix;
+	static sFxVec3 s_offset;
+	static sFxVec3 s_angles;
+
+	if (p_mode == 0) {
+		g_renderer->VTable0x168(1, &s_matrix, &s_offset);
+		g_renderer->VTable0x168(9, &s_matrix, &s_offset);
+		return 1;
+	}
+	if (p_mode == 1) {
+		s_angles.m_x = s_angles.m_x + c_unk0x53259c;
+		s_angles.m_y = s_angles.m_y + c_unk0x532598;
+		s_angles.m_z = s_angles.m_z + c_unk0x532594;
+		s_matrix.FUN_004a4f60(s_angles);
+		g_unk0x570c18 = (g_pi + g_pi) / (int) (g_unk0x579140 * 8) + g_unk0x570c18;
+		float s = (float) sin(g_unk0x570c18);
+		float dark = s * 0.15f + c_unk0x532590;
+		sMaterialColourValue diffuse;
+		diffuse.m_r = dark;
+		diffuse.m_g = dark;
+		diffuse.m_b = dark;
+		diffuse.m_a = dark;
+		p_material->m_diffuse = diffuse;
+		float bright = s * 0.5f + 0.5f;
+		sMaterialColourValue ambient;
+		ambient.m_r = bright;
+		ambient.m_g = bright;
+		ambient.m_b = bright;
+		ambient.m_a = bright;
+		p_material->m_ambient = ambient;
+	}
+	return 1;
+}
+
+// CRYSTL1 is the same callback.
+// FUNCTION: LEGORACERS2 0x45e2b0
+int FUN_0045e2b0(sUnk0x4c06d0* p_material, int p_mode)
+{
+	return FUN_0045e090(p_material, p_mode);
+}
+
+// CRYSTL2: a slower, brighter variant.
+// FUNCTION: LEGORACERS2 0x45e2d0
+int FUN_0045e2d0(sUnk0x4c06d0* p_material, int p_mode)
+{
+	static sFxMatrix s_matrix;
+	static sFxVec3 s_offset;
+	static sFxVec3 s_angles;
+
+	if (p_mode == 0) {
+		g_renderer->VTable0x168(1, &s_matrix, &s_offset);
+		g_renderer->VTable0x168(9, &s_matrix, &s_offset);
+		return 1;
+	}
+	if (p_mode == 1) {
+		s_angles.m_x = s_angles.m_x + c_unk0x53259c;
+		s_angles.m_y = s_angles.m_y + c_unk0x532598;
+		s_angles.m_z = s_angles.m_z + c_unk0x532594;
+		s_matrix.FUN_004a4f60(s_angles);
+		g_unk0x570c1c = (g_pi + g_pi) / (int) (g_unk0x579140 << 4) + g_unk0x570c1c;
+		float s = (float) sin(g_unk0x570c1c);
+		float dark = s * 0.15f + c_unk0x532590;
+		sMaterialColourValue diffuse;
+		diffuse.m_r = dark;
+		diffuse.m_g = dark;
+		diffuse.m_b = dark;
+		diffuse.m_a = dark;
+		p_material->m_diffuse = diffuse;
+		float bright = s * 0.3f + 0.7f;
+		sMaterialColourValue ambient;
+		ambient.m_r = bright;
+		ambient.m_g = bright;
+		ambient.m_b = bright;
+		ambient.m_a = bright;
+		p_material->m_ambient = ambient;
+	}
+	return 1;
+}
+
+// 0x45e4f0 / 0x45e500 and 0x45ec10 / 0x45ec20 are the constructors of the two tables above.
+
+// SHIELD: rotating texture, emissive colour cycling through the hues, opacity from the fade table.
+// FUNCTION: LEGORACERS2 0x45e520
+int FUN_0045e520(sUnk0x4c06d0* p_material, int p_mode)
+{
+	static sFxMatrix s_matrix;
+	static sFxVec3 s_offset;
+	static sFxVec3 s_angles;
+	static int s_hueStep = 0x1680000 / (int) (g_unk0x579140 * 5);
+
+	if (p_mode == 0) {
+		cUnk0x549dfcView* renderer = g_renderer;
+		cUnk0x48* instance = renderer->m_unk0x4cc;
+		renderer->VTable0x168(1, &s_matrix, &s_offset);
+		int i;
+		for (i = 0; i < g_unk0x570c20; i++) {
+			if (g_unk0x570490[i].m_key == instance) {
+				p_material->m_unk0x44 = g_unk0x570490[i].m_value;
+				return 1;
+			}
+		}
+	}
+	else if (p_mode == 1) {
+		s_angles.m_x = s_angles.m_x + 0.03f;
+		s_angles.m_y = s_angles.m_y + 0.05f;
+		s_angles.m_z = s_angles.m_z + 0.02f;
+		s_matrix.FUN_004a4f60(s_angles);
+		g_unk0x570c24 = g_unk0x570c24 + s_hueStep;
+		int scratch;
+		unsigned char* colour = g_renderer->FUN_004be460(&scratch, (int) (g_unk0x570c24 >> 16) % 360, 0x3ff, 0x3ff);
+		unsigned char b = colour[1];
+		unsigned char a = colour[0];
+		unsigned char alpha = colour[3];
+		p_material->m_emissive.m_r = (float) colour[2] * c_unk0x5325a0;
+		p_material->m_emissive.m_g = (float) b * c_unk0x5325a0;
+		p_material->m_emissive.m_b = (float) a * c_unk0x5325a0;
+		p_material->m_emissive.m_a = (float) alpha * c_unk0x5325a0;
+	}
+	return 1;
+}
+
+// MSHIELD: the same fade table, no colour cycling.
+// FUNCTION: LEGORACERS2 0x45e7a0
+int FUN_0045e7a0(sUnk0x4c06d0* p_material, int p_mode)
+{
+	static sFxMatrix s_matrix;
+	static sFxVec3 s_offset;
+	static sFxVec3 s_angles;
+
+	if (p_mode == 0) {
+		cUnk0x549dfcView* renderer = g_renderer;
+		cUnk0x48* instance = renderer->m_unk0x4cc;
+		renderer->VTable0x168(1, &s_matrix, &s_offset);
+		int i;
+		for (i = 0; i < g_unk0x570c20; i++) {
+			if (g_unk0x570490[i].m_key == instance) {
+				p_material->m_unk0x44 = g_unk0x570490[i].m_value;
+				return 1;
+			}
+		}
+	}
+	else if (p_mode == 1) {
+		s_angles.m_x = s_angles.m_x + 0.03f;
+		s_angles.m_y = s_angles.m_y + 0.05f;
+		s_angles.m_z = s_angles.m_z + 0.02f;
+		s_matrix.FUN_004a4f60(s_angles);
+	}
+	return 1;
+}
+
+// Adds a model to the fade table (value = the opacity as raw float bits).
+// FUNCTION: LEGORACERS2 0x45e930
+void cGameManager::FUN_0045e930(cUnk0x48* p_model, int p_a)
+{
+	int count = g_unk0x570c20;
+	if (count != 0xbe) {
+		g_unk0x570c20 = count + 1;
+		g_unk0x570490[count].m_key = p_model;
+		*(int*) &g_unk0x570490[count].m_value = p_a;
+	}
+}
+
+// Removes every entry of a model (the last entry moves into the hole).
+// FUNCTION: LEGORACERS2 0x45e960
+void cGameManager::FUN_0045e960(cUnk0x48* p_model)
+{
+	int i;
+	for (i = 0; i < g_unk0x570c20; i++) {
+		if (g_unk0x570490[i].m_key == p_model) {
+			g_unk0x570490[i] = g_unk0x570490[g_unk0x570c20 - 1];
+			g_unk0x570c20--;
+			i--;
+		}
+	}
+}
+
+// Sets the opacity of a model's entries.
+// FUNCTION: LEGORACERS2 0x45e9b0
+void cGameManager::FUN_0045e9b0(cUnk0x48* p_model, float p_a)
+{
+	int i;
+	for (i = 0; i < g_unk0x570c20; i++) {
+		if (g_unk0x570490[i].m_key == p_model) {
+			*(int*) &g_unk0x570490[i].m_value = *(int*) &p_a;
+		}
+	}
+}
+
+// SHAFTS: a flickering emissive colour (a new random amplitude each cycle).
+// FUNCTION: LEGORACERS2 0x45e9e0
+int FUN_0045e9e0(sUnk0x4c06d0* p_material, int p_mode)
+{
+	static float s_step = (g_pi * 0.5f) / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
+	static sFxColour s_colour;
+
+	if (p_mode == 0) {
+		sMaterialColourValue zero;
+		zero.m_r = 0.0f;
+		zero.m_g = 0.0f;
+		zero.m_b = 0.0f;
+		zero.m_a = 0.0f;
+		p_material->m_diffuse = zero;
+		p_material->m_ambient = zero;
+		p_material->m_emissive = s_colour;
+		return 1;
+	}
+	if (p_mode == 1) {
+		g_unk0x570c28 = g_unk0x570c28 + s_step;
+		if (g_pi + g_pi < g_unk0x570c28) {
+			g_unk0x570c28 = g_unk0x570c28 - (g_pi + g_pi);
+			cRandom* rnd = FUN_004b99b0();
+			if (rnd->m_float1.FUN_inline_Next01() <= 0.8f) {
+				rnd = FUN_004b99b0();
+				g_unk0x54363c = rnd->m_float1.FUN_inline_Next01() * 0.25f;
+			}
+			else {
+				g_unk0x54363c = 0.4f;
+			}
+		}
+		float v = (float) sin(g_unk0x570c28) * g_unk0x54363c + 0.5f;
+		sMaterialColourValue colour;
+		colour.m_r = v;
+		colour.m_g = v;
+		colour.m_b = 0.0f;
+		colour.m_a = 0.0f;
+		s_colour = colour;
+	}
+	return 1;
+}
+
+// TRACKS: scrolls a texture along a body's velocity (the table filled by 0x45edf0).
+// FUNCTION: LEGORACERS2 0x45ec40
+int FUN_0045ec40(sUnk0x4c06d0* p_material, int p_mode)
+{
+	if (p_mode == 0) {
+		cUnk0x48* instance = g_renderer->m_unk0x4cc;
+		if (g_unk0x570c30 == 1) {
+			int i;
+			for (i = 0; i < g_unk0x570c2c; i++) {
+				cMobileBody* body = g_unk0x570b18[i].m_body;
+				sVec3 v = body->m_unk0xc0;
+				float len2 = v.m_z * v.m_z + v.m_y * v.m_y + v.m_x * v.m_x;
+				float speed;
+				if (len2 <= 0.001f) {
+					speed = 0.0f;
+				}
+				else {
+					sMatrix33* matrix = body->GetMatrix();
+					float len = (float) sqrt(len2);
+					float inv = 1.0f / len;
+					v.m_x = v.m_x * inv;
+					v.m_y = v.m_y * inv;
+					v.m_z = v.m_z * inv;
+					speed = (matrix->m_m[0][2] * v.m_x + v.m_y * matrix->m_m[1][2] + v.m_z * matrix->m_m[2][2]) * len * 0.02f;
+					if (speed > 0.6f) {
+						speed = 0.6f;
+					}
+					else if (speed < -0.6f) {
+						speed = -0.6f;
+					}
+				}
+				g_unk0x570b18[i].m_acc += FUN_inline_FloatToInt(speed * 65536.0f);
+			}
+			g_unk0x570c30 = 0;
+		}
+		int i;
+		for (i = 0; i < g_unk0x570c2c; i++) {
+			if (g_unk0x570b18[i].m_key == instance) {
+				sModelTextureEntry* entry = g_renderer->FUN_004c0ae0(g_unk0x570b18[i].m_param, 1);
+				if (entry != 0) {
+					entry->m_object->VTable0x14(g_unk0x570b18[i].m_acc);
+					return 1;
+				}
+				return 1;
+			}
+		}
+	}
+	else if (p_mode == 1) {
+		g_unk0x570c30 = 1;
+	}
+	return 1;
+}
+
+// Adds a scrolling texture: model instance, body, texture id.
+// FUNCTION: LEGORACERS2 0x45edf0
+void cGameManager::FUN_0045edf0(int p_a, cMobileBody* p_b, int p_c)
+{
+	int count = g_unk0x570c2c;
+	if (count != 0x10) {
+		sFxTrack* entry = &g_unk0x570b18[count];
+		g_unk0x570c2c = count + 1;
+		entry->m_key = (cUnk0x48*) p_a;
+		entry->m_body = p_b;
+		entry->m_param = p_c;
+		entry->m_acc = 0;
+	}
+}
+
+// Removes the scrolling textures of a model instance.
+// FUNCTION: LEGORACERS2 0x45ee30
+void cGameManager::FUN_0045ee30(int p_a)
+{
+	int i;
+	for (i = 0; i < g_unk0x570c2c; i++) {
+		if (g_unk0x570b18[i].m_key == (cUnk0x48*) p_a) {
+			g_unk0x570b18[i] = g_unk0x570b18[g_unk0x570c2c - 1];
+			g_unk0x570c2c--;
+			i--;
+		}
+	}
+}
+
+// PORTAL: on use, re-maps the texture coordinates of every mesh that uses a material called
+// "PORTAL" in the instance being drawn (fitted to the mesh's extent, rotated and zoomed over
+// time); mode 1 animates the angles; mode 2 sets the material defaults.
+// FUNCTION: LEGORACERS2 0x45ee90
+int FUN_0045ee90(sUnk0x4c06d0* p_material, int p_mode)
+{
+	static sFxMatrix s_matrix0;
+	static sFxMatrix s_matrix1;
+	static sFxVec3 s_offset;
+	static sFxVec3 s_angles;
+	static sFxVec3Raw s_axis0;
+	static sFxVec3Raw s_axis1;
+
+	if (p_mode != 0) {
+		if (p_mode == 1) {
+			s_angles.m_z = s_angles.m_z + c_unk0x532594;
+			s_matrix0.FUN_004a4f60(s_angles);
+			sVec3 spin;
+			spin.m_z = s_angles.m_z * c_unk0x5325a8;
+			spin.m_x = 0.0f;
+			spin.m_y = 0.0f;
+			s_matrix1.FUN_004a4f60(spin);
+			s_axis0.m_x = s_matrix1.m_m[0][0];
+			s_axis0.m_y = s_matrix1.m_m[1][0];
+			s_axis0.m_z = s_matrix1.m_m[2][0];
+			s_axis1.m_x = s_matrix1.m_m[0][1];
+			s_axis1.m_y = s_matrix1.m_m[1][1];
+			s_axis1.m_z = s_matrix1.m_m[2][1];
+			float twoPi = g_pi + g_pi;
+			g_unk0x570c34 = twoPi / (float) (int) (g_unk0x579140 * 8) + g_unk0x570c34;
+			g_unk0x570c38 = twoPi / (float) (int) (g_unk0x579140 * 10) + g_unk0x570c38;
+			g_unk0x570c3c = twoPi / (float) (int) (g_unk0x579140 * 14) + g_unk0x570c3c;
+			g_unk0x543640 = ((float) sin(g_unk0x570c34 * 0.5f) * 0.5f + 0.5f) * 0.8f + 0.1f;
+			g_unk0x570c40 = (float) sin(g_unk0x570c38) * 0.5f * (1.0f - g_unk0x543640);
+			g_unk0x570c44 = (float) sin(g_unk0x570c3c) * 0.5f * (1.0f - g_unk0x543640);
+			p_material->m_unk0x44 = (float) sin(g_unk0x570c34) * 0.2f + 0.4f;
+			return 1;
+		}
+		if (p_mode == 2) {
+			sMaterialColourValue zero;
+			zero.m_r = 0.0f;
+			zero.m_g = 0.0f;
+			zero.m_b = 0.0f;
+			zero.m_a = 0.0f;
+			p_material->m_diffuse = zero;
+			p_material->m_unk0x44 = 0.4f;
+			p_material->m_unk0x48 = 1;
+			p_material->m_ambient = zero;
+			p_material->m_specular = zero;
+			sMaterialColourValue emissive;
+			emissive.m_r = 0.7f;
+			emissive.m_g = 0.7f;
+			emissive.m_b = 0.7f;
+			emissive.m_a = 0.7f;
+			p_material->m_emissive = emissive;
+		}
+		return 1;
+	}
+
+	char name[8] = "PORTAL";
+	cUnk0x549dfcView* renderer = g_renderer;
+	cModel* model = renderer->m_unk0x4cc->m_unk0x08;
+	int groups = model->m_numGroups;
+	if (0 < groups) {
+		int group = 0;
+		do {
+			sModelGroup* g = (sModelGroup*) ((char*) model->m_groups + group * sizeof(sModelGroup));
+			int count = g->m_numMeshes;
+			if (0 < count) {
+				sModelMesh* mesh = g->m_meshes;
+				do {
+					sUnk0x4c06d0* material = g_renderer->FUN_004c06d0(mesh->m_unk0x04);
+					if (material != 0 && strcmp(&material->m_unk0x4c, name) == 0) {
+						cVertexBufferView* vb = mesh->m_unk0x0c;
+						*(unsigned char*) &mesh->m_flags |= 0x20;
+						if (vb->VTable0x04(0, 0, 0, 0) == 1) {
+							vb->VTable0x4c(0);
+							float minx = 2147483648.0f;
+							float miny = 2147483648.0f;
+							float minz = 2147483648.0f;
+							float maxx = -2147483648.0f;
+							float maxy = -2147483648.0f;
+							float maxz = -2147483648.0f;
+							int n = vb->VTable0x30();
+							if (0 < n) {
+								do {
+									sVec3* p = vb->VTable0x58();
+									if (p->m_x < minx) {
+										minx = p->m_x;
+									}
+									if (p->m_y < miny) {
+										miny = p->m_y;
+									}
+									if (p->m_z < minz) {
+										minz = p->m_z;
+									}
+									p = vb->VTable0x58();
+									if (maxx < p->m_x) {
+										maxx = p->m_x;
+									}
+									if (maxy < p->m_y) {
+										maxy = p->m_y;
+									}
+									if (maxz < p->m_z) {
+										maxz = p->m_z;
+									}
+									vb->VTable0x50();
+									n--;
+								} while (n != 0);
+							}
+							float scaleX = 1.0f / (maxx - minx);
+							float scaleY = 1.0f / (maxy - miny);
+							vb->VTable0x4c(0);
+							n = vb->VTable0x30();
+							if (0 < n) {
+								do {
+									float u = (((vb->VTable0x58()->m_x - minx) * scaleX - 0.5f) + g_unk0x570c40) * g_unk0x543640;
+									float w = (((vb->VTable0x58()->m_y - miny) * scaleY - 0.5f) + g_unk0x570c44) * g_unk0x543640;
+									float uv[2];
+									uv[0] = s_axis0.m_x * u + w * s_axis0.m_y + 0.5f;
+									uv[1] = s_axis1.m_x * u + w * s_axis1.m_y + 0.5f;
+									vb->VTable0x90(0, uv);
+									vb->VTable0x50();
+									n--;
+								} while (n != 0);
+							}
+							vb->VTable0x08(1);
+						}
+					}
+					mesh++;
+					count--;
+				} while (count != 0);
+			}
+			group++;
+		} while (group != groups);
+	}
+	renderer = g_renderer;
+	renderer->VTable0x168(1, &s_matrix0, &s_axis0);
+	g_renderer->VTable0x168(9, &s_matrix0, &s_axis0);
+	return 1;
+}
+
+// Registers the callbacks.
+// FUNCTION: LEGORACERS2 0x45f610
+void FUN_0045f610()
+{
+	g_renderer->FUN_004c10d0("CRYSTL", (tMaterialCallback) FUN_0045e090);
+	g_renderer->FUN_004c10d0("CRYSTL1", (tMaterialCallback) FUN_0045e2b0);
+	g_renderer->FUN_004c10d0("CRYSTL2", (tMaterialCallback) FUN_0045e2d0);
+	g_renderer->FUN_004c10d0("SHIELD", (tMaterialCallback) FUN_0045e520);
+	g_renderer->FUN_004c10d0("MSHIELD", (tMaterialCallback) FUN_0045e7a0);
+	g_renderer->FUN_004c10d0("SHAFTS", (tMaterialCallback) FUN_0045e9e0);
+	g_renderer->FUN_004c10d0("TRACKS", (tMaterialCallback) FUN_0045ec40);
+	g_renderer->FUN_004c10d0("PORTAL", (tMaterialCallback) FUN_0045ee90);
+}
+
+// Unregisters them.
+// FUNCTION: LEGORACERS2 0x45f6c0
+void FUN_0045f6c0()
+{
+	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045ee90);
+	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045ec40);
+	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045e9e0);
+	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045e7a0);
+	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045e520);
+	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045e2d0);
+	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045e2b0);
+	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045e090);
+}

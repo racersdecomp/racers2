@@ -6,6 +6,7 @@
 #include "aiinput.h"
 #include "aicommon.h"
 #include "aitrack.h"
+#include "aicontroller.h"
 
 // Unit 0x455ae0 - 0x4597b0: an AI-controlled car (the factory name is "cCarAIObject"). A sibling
 // of cBonusAIObject (0x454be0): it drives a car (+0x58) along a path (+0x68). All member names
@@ -163,7 +164,7 @@ public:
 	// = sAIAgent / cAISupervisor (aitrack.h, r9 cluster)
 	void FUN_004b6fa0() { ((sAIAgent*) this)->FUN_004b6fa0(); }
 	float FUN_004b7250(sVec3* p_pos, float p_radius) { return ((sAIAgent*) this)->FUN_004b7250(p_pos, p_radius); }
-	int FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c) { return ((cAISupervisor*) this)->FUN_004b73d0(p_a, p_b, p_c); }
+	int FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c) { return ((cAIController*) this)->FUN_004b73d0(p_a, p_b, p_c); }
 	void FUN_00457670(float p_time);
 	void FUN_00459460();
 
