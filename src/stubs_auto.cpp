@@ -26,13 +26,11 @@
 #include "gamenet.h"
 #include "generalmobile.h"
 #include "icecrystal.h"
-#include "image.h"
 #include "inputtail.h"
 #include "joystick.h"
 #include "localisation.h"
 #include "maths.h"
 #include "mobilebody.h"
-#include "model.h"
 #include "objectlist.h"
 #include "overlay.h"
 #include "pickup.h"
@@ -287,51 +285,6 @@ void cDisplay::VTable0x018()
 {
 }
 
-// autostub: ?VTable0x050@cDisplay@@UAEXXZ
-void cDisplay::VTable0x050()
-{
-}
-
-// autostub: ?VTable0x054@cDisplay@@UAEXXZ
-void cDisplay::VTable0x054()
-{
-}
-
-// autostub: ?VTable0x058@cDisplay@@UAEXXZ
-void cDisplay::VTable0x058()
-{
-}
-
-// autostub: ?VTable0x06c@cDisplay@@UAEXXZ
-void cDisplay::VTable0x06c()
-{
-}
-
-// autostub: ?VTable0x070@cDisplay@@UAEXXZ
-void cDisplay::VTable0x070()
-{
-}
-
-// autostub: ?VTable0x074@cDisplay@@UAEXXZ
-void cDisplay::VTable0x074()
-{
-}
-
-// autostub: ?VTable0x078@cDisplay@@UAEXXZ
-void cDisplay::VTable0x078()
-{
-}
-
-// autostub: ?VTable0x080@cDisplay@@UAEXPAUsModelMesh@@@Z
-void cDisplay::VTable0x080(sModelMesh*)
-{
-}
-
-// autostub: ?VTable0x160@cDisplay@@UAEXXZ
-void cDisplay::VTable0x160()
-{
-}
-
 // autostub: ?VTable0x164@cDisplay@@UAEHHHH@Z
 int cDisplay::VTable0x164(int, int, int)
 {
@@ -378,12 +331,6 @@ int cMobileBody::VTable0x24()
 	return 0;
 }
 
-// autostub: ?VTable0x28@cMobileBody@@UAEHXZ
-int cMobileBody::VTable0x28()
-{
-	return 0;
-}
-
 // autostub: ?VTable0x34@cMobileBody@@UAEHPAUsContact@@@Z
 int cMobileBody::VTable0x34(sContact*)
 {
@@ -405,12 +352,6 @@ void cObject::VTable0x0c()
 {
 }
 
-// autostub: ?VTable0x14@cObject@@UAEHXZ
-int cObject::VTable0x14()
-{
-	return 0;
-}
-
 // autostub: ?VTable0x18@cObject@@UAEHM@Z
 int cObject::VTable0x18(float)
 {
@@ -422,51 +363,6 @@ int cObject::VTable0x18(float)
 float cPickup::VTable0x54()
 {
 	return 0;
-}
-
-// autostub: ?VTable0x00@cTexture@@UAEXXZ
-void cTexture::VTable0x00()
-{
-}
-
-// autostub: ?VTable0x04@cTexture@@UAEXXZ
-void cTexture::VTable0x04()
-{
-}
-
-// autostub: ?VTable0x08@cTexture@@UAEXXZ
-void cTexture::VTable0x08()
-{
-}
-
-// autostub: ?VTable0x0c@cTexture@@UAEXXZ
-void cTexture::VTable0x0c()
-{
-}
-
-// autostub: ?VTable0x10@cTexture@@UAEXXZ
-void cTexture::VTable0x10()
-{
-}
-
-// autostub: ?VTable0x14@cTexture@@UAEXXZ
-void cTexture::VTable0x14()
-{
-}
-
-// autostub: ?VTable0x1c@cTexture@@UAEXXZ
-void cTexture::VTable0x1c()
-{
-}
-
-// autostub: ?VTable0x20@cTexture@@UAEXXZ
-void cTexture::VTable0x20()
-{
-}
-
-// autostub: ?VTable0x24@cTexture@@UAEXPAUsTgaImage@@@Z
-void cTexture::VTable0x24(sTgaImage*)
-{
 }
 
 // autostub: ??1cUnk0x67a090@@QAE@XZ - not annotated (tools/stub_addresses.txt)

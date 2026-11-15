@@ -276,7 +276,7 @@ sFont::sFont(int p_id, const char* p_file, const char* p_charset, int p_cellWidt
 				((sTgaImage*) &image)->~sTgaImage();
 				return;
 			}
-			FONT_DISPLAY->GetTexture(tex)->VTable0x24((sTgaImage*) &surf);
+			FONT_DISPLAY->GetTexture(tex)->FUN_004da540((int) &surf); // slot 0x24: upload the pixels
 			MemSet(bitmap, 0, m_texSize * m_texSize * bytes);
 			tex = g_renderer->FUN_004c0b70(g_unk0x553888, 0, 0, 0, 1);
 			cursorY = 0;
@@ -324,7 +324,7 @@ sFont::sFont(int p_id, const char* p_file, const char* p_charset, int p_cellWidt
 			((sTgaImage*) &image)->~sTgaImage();
 			return;
 		}
-		FONT_DISPLAY->GetTexture(tex)->VTable0x24((sTgaImage*) &surf);
+		FONT_DISPLAY->GetTexture(tex)->FUN_004da540((int) &surf); // slot 0x24: upload the pixels
 	}
 
 	cMemManager::GetInstance()->Free(bitmap);
