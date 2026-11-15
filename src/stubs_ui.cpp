@@ -86,7 +86,12 @@ int g_unk0x5327d0[76] = {
 	0x3f800000, 0x3e99999a, 0x3f4ccccd, 0xbecccccd,
 };
 
-int cPickupFxA::VTable0x04() { return 1; }
+// GLOBAL: LEGORACERS2 0x5328f8
+int g_unk0x5328f8 = 0x3f4ccccd; // 0.8f
+
+// GLOBAL: LEGORACERS2 0x5328fc
+int g_unk0x5328fc = 0xbecccccd; // -0.4f
+
 // ---- w/g38 (gameflow.cpp): tables read from the original exe ----
 // GLOBAL: LEGORACERS2 0x53ed54
 const char* g_unk0x53ed54[0x38] = {

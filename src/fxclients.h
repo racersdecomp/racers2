@@ -115,6 +115,26 @@ struct sFxTrailEntry {
 	int m_unk0x6c;     // 0x6c
 };
 
+// A vertex of a ribbon quad.
+// SIZE 0x18
+struct sFxTrailVertex {
+	sVec3 m_pos;          // 0x00
+	unsigned int m_colour; // 0x0c
+	float m_u;            // 0x10
+	float m_v;            // 0x14
+};
+
+// A quad of the ribbon as the renderer sees it (0x70 bytes at this + 8 + 0x70 * i). The entries
+// above start 4 bytes into it.
+// SIZE 0x70
+struct sFxTrailQuad {
+	int m_unk0x00;          // 0x00 2
+	int m_unk0x04;          // 0x04 4
+	int m_unk0x08;          // 0x08 (short at 0x08 is cleared by the constructor)
+	int m_tex;              // 0x0c
+	sFxTrailVertex m_v[4];  // 0x10
+};
+
 // A ribbon of 24 entries (vtable 0x532e98); slots 4 and 5 are the empty 0x4038d0 and 0x479030.
 // SIZE 0xac8 (the entries end at 0xa8c but 0x471f40 writes a position at 0xa88)
 class cFxTrail : public cFxClient {
@@ -143,7 +163,7 @@ public:
 	char m_unk0xa8c[8];                   // 0xa8c
 	float m_unk0xa94;                     // 0xa94
 	float m_unk0xa98;                     // 0xa98
-	int m_unk0xa9c;                       // 0xa9c
+	float m_unk0xa9c;                     // 0xa9c
 	float m_unk0xaa0;                     // 0xaa0
 	float m_unk0xaa4;                     // 0xaa4
 	float m_unk0xaa8;                     // 0xaa8
@@ -205,11 +225,17 @@ public:
 	void FUN_00472c80(int p_a);
 
 	sUnk0x67a318Node* m_nodes[110]; // 0x008
-	char m_unk0x1c0[0x1c];          // 0x1c0
-	int m_unk0x1dc;                 // 0x1dc
-	char m_unk0x1e0[4];             // 0x1e0
-	int m_unk0x1e4;                 // 0x1e4
-	char m_unk0x1e8[0xc];           // 0x1e8
+	float m_unk0x1c0;               // 0x1c0 age
+	float m_unk0x1c4;               // 0x1c4 life
+	float m_unk0x1c8;               // 0x1c8 time of the next spawn (mode 0)
+	float m_unk0x1cc;               // 0x1cc spawn interval (mode 0)
+	float m_unk0x1d0;               // 0x1d0 time
+	unsigned int m_unk0x1d4;        // 0x1d4 colour
+	int m_unk0x1d8;                 // 0x1d8
+	int m_unk0x1dc;                 // 0x1dc mode: 0 puffs at a rate, else steps through the frames
+	unsigned int m_unk0x1e0;        // 0x1e0 frame mask
+	int m_unk0x1e4;                 // 0x1e4 texture
+	sVec3 m_unk0x1e8;               // 0x1e8 position of the last spawn (mode 1)
 	cFxHost* m_host;                // 0x1f4
 	cSoundVoice* m_sound;           // 0x1f8
 };
