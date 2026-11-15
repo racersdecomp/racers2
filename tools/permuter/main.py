@@ -71,6 +71,9 @@ def search_flags(ap):
     ap.add_argument("--unsafe", action="store_true", help="also run passes that are not meaning-preserving")
     ap.add_argument("--passes", default="", help="comma-separated subset of passes")
     ap.add_argument("--fresh", action="store_true", help="ignore saved state")
+    ap.add_argument("--no-pch", action="store_true", help="do not use the precompiled-header fast path")
+    ap.add_argument("--no-guide", action="store_true", help="uniform pass choice (ignore the diff-driven guidance)")
+    ap.add_argument("--no-macros", action="store_true", help="do not expand macros in bodies that fail to parse")
     ap.add_argument("--perturb", type=int, default=0,
                     help="self-test on a 100%% function: start from N random rewrites, try to get back "
                          "(use a separate --state-root)")
@@ -354,9 +357,14 @@ def cmd_selftest(args):
     addrs = sorted(a for a, (p, k) in ann.items() if k == "FUNCTION")
     if args.limit:
         addrs = rng.sample(addrs, min(args.limit, len(addrs)))
+    from permuter import helpers as H
+    hcache = {}
     for a in addrs:
         try:
             loc = S.find_function(ann[a][0], a)
+            if loc.path not in hcache:
+                hcache[loc.path] = H.collect(prj, loc.path, tinfo.type_names)
+            tinfo.helpers = hcache[loc.path]
             body = loc.toks[loc.body_lo:loc.body_hi + 1]
             P.Ctx(body, tinfo, rng)
             nparse += 1
