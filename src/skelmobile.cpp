@@ -251,7 +251,7 @@ void cSkelMobile::FUN_00452a40(const sQuat* p_rot)
 // FUNCTION: LEGORACERS2 0x452a80
 void cSkelMobile::FUN_00452a80(float p_time)
 {
-	p_time = (((k_unk0x530c58 * 3.1415927f) * p_time) * g_unk0x5790d4) * 0.5f;
+	p_time = (((3.1415927f * k_unk0x530c58) * p_time) * g_unk0x5790d4) * 0.5f;
 	sVec3 v = m_unk0x2c4;
 	sQuat q;
 	q.m_w = cos(p_time);

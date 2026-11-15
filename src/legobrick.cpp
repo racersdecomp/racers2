@@ -14,6 +14,15 @@
 #include "uniquebricks.h"
 #include "starfx.h"
 #include "flare.h"
+
+// A colour argument built in the call expression (the original passes the scale and the bytes through a
+// temporary: 0x4402b0 / 0x44c630).
+struct sMiniFigColourTemp : sMiniFigColour {
+	sMiniFigColourTemp(const unsigned char* p_bytes, float p_scale) : sMiniFigColour(p_bytes)
+	{
+		m_scale = p_scale;
+	}
+};
 #include "dustpuffs.h"
 
 // Unit 0x43e9f0 - 0x440610: the bricks that fly off a damaged car. Static initialisers: 2 pi
@@ -776,9 +785,7 @@ void cLegoBrick::VTable0x10(int p_contact)
 	params.m_flags.m_bit0 = 0;
 	params.m_flags.m_bit1 = 1;
 	((cMobileBodySurfaceView*) other)->VTable0x0c((int) &params, (int) &point, 0x3f800000);
-	sMiniFigColour colour(params.m_colour);
-	colour.m_scale = *(float*) &params.m_unk0x08;
-	g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0(), colour);
+	g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0(), sMiniFigColourTemp(params.m_colour, *(float*) &params.m_unk0x08));
 }
 
 // FUNCTION: LEGORACERS2 0x4403a0

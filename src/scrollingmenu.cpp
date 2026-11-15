@@ -1139,43 +1139,39 @@ void cScrollingMenu::FUN_004621e0(int p_row, sMenuItem* p_item, unsigned int p_m
 
 	for (dir = 0; dir < 5; dir++) {
 		if ((1 << dir) & p_mask) {
-			int index = p_row * 0x1d + dir;
-			int* table = (int*) this;
+			if (m_table[p_row][ROW_COUNT + dir] == 0) {
+				m_table[p_row][ROW_HEAD + dir] = (int) p_item;
+				m_table[p_row][ROW_TAIL + dir] = (int) p_item;
 
-			if (table[ROW_COUNT + index] == 0) {
-				table[ROW_HEAD + index] = (int) p_item;
-				table[ROW_TAIL + index] = (int) p_item;
-
-				if (m_table[p_row][ROW_LOOP] == 0) {
-					p_item->m_next[dir] = 0;
-					p_item->m_prev[dir] = 0;
-				}
-				else {
+				if (m_table[p_row][ROW_LOOP] != 0) {
 					p_item->m_next[dir] = p_item;
 					p_item->m_prev[dir] = p_item;
 				}
+				else {
+					p_item->m_next[dir] = 0;
+					p_item->m_prev[dir] = 0;
+				}
 			}
 			else {
-				sMenuItem* head = (sMenuItem*) table[ROW_HEAD + index];
-				int* tail = &table[ROW_TAIL + index];
-				sMenuItem* last = (sMenuItem*) *tail;
+				sMenuItem* head = (sMenuItem*) m_table[p_row][ROW_HEAD + dir];
+				sMenuItem* last = (sMenuItem*) m_table[p_row][ROW_TAIL + dir];
 
 				last->m_next[dir] = p_item;
 				p_item->m_prev[dir] = last;
 
-				if (m_table[p_row][ROW_LOOP] == 0) {
-					p_item->m_next[dir] = 0;
-				}
-				else {
+				if (m_table[p_row][ROW_LOOP] != 0) {
 					head->m_prev[dir] = p_item;
 					p_item->m_next[dir] = head;
 				}
+				else {
+					p_item->m_next[dir] = 0;
+				}
 
-				*tail = (int) p_item;
+				m_table[p_row][ROW_TAIL + dir] = (int) p_item;
 			}
 
-			table[ROW_COUNT + index]++;
-			table[ROW_ACTIVE + index]++;
+			m_table[p_row][ROW_COUNT + dir]++;
+			m_table[p_row][ROW_ACTIVE + dir]++;
 		}
 	}
 }
