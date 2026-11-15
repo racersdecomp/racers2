@@ -115,6 +115,7 @@ void cAIController::VTable0x68()
 // The deleting destructor (0x4534e0) is compiler generated and shared with the siblings.
 
 // Slot 4 of the vtable; the original's copy was folded into 0x459950 (cMechAIObject's unit).
+// FUNCTION: LEGORACERS2 0x459950
 void cAIController::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
@@ -749,7 +750,7 @@ void cAIController::VTable0x60()
 
 	m_car->SetPos(&pos);
 	m_car->SetRot(&rot);
-	m_car->cMobileBody::VTable0x4c();
+	((cMobileBody*) m_car)->VTable0x4c();
 	m_state = 1;
 	m_unk0x26c = 0;
 	m_input.m_flags &= 0xfe;

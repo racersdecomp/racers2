@@ -10,8 +10,3 @@ sAIInput::sAIInput()
 	m_unk0x00 = 0;
 	m_flags = 0;
 }
-
-// STUB: LEGORACERS2 0x45a4e0
-void cAIController::FUN_0045a4e0()
-{
-}
