@@ -1619,8 +1619,11 @@ HRESULT STDMETHODCALLTYPE TapCreateDevice8(IDirect3D8* p_this, UINT p_adapter, D
 		if (g_trEnabled || g_sceneDraws) // (draw counting for LR2HOOK_SCENE_DRAWS uses the same taps)
 			InstallTraceTaps(*p_dev);
 	}
-	Log("SHOTS CreateDevice -> %08x, back buffer %ux%u format %d, Present tapped", hr, p_pp ? p_pp->BackBufferWidth : 0,
-		p_pp ? p_pp->BackBufferHeight : 0, p_pp ? p_pp->BackBufferFormat : 0);
+	unsigned short fpucw;
+	__asm fnstcw fpucw
+	Log("SHOTS CreateDevice -> %08x, back buffer %ux%u format %d, Present tapped; flags %08x, FPU cw %04x after", hr,
+		p_pp ? p_pp->BackBufferWidth : 0, p_pp ? p_pp->BackBufferHeight : 0, p_pp ? p_pp->BackBufferFormat : 0, p_flags,
+		fpucw);
 	return hr;
 }
 

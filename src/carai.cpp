@@ -747,7 +747,7 @@ int cCarAIObject::VTable0x18(float p_time)
 		facing.m_z = matrix->m_m[2][2];
 		sVec3* velocity = &F(sVec3, 0x2ec);
 		*velocity = m_unk0x58->m_unk0x118;
-		if (0.0001f <= velocity->FUN_inline_LengthSq()) {
+		if (0.0001f <= velocity->FUN_inline_LengthSqXyz()) {
 			float speed = velocity->FUN_004a4c80();
 			facing = *velocity;
 			F(float, 0x2cc) = speed;
@@ -1014,7 +1014,7 @@ void cCarAIObject::FUN_00456a00(float p_time)
 		target.m_y = 0.0f;
 		target.m_z = 1.0f;
 	}
-	if (side.FUN_inline_LengthSq() < 0.001f) {
+	if (side.FUN_inline_LengthSqXzy() < 0.001f) {
 		aux.m_x = 0.0f;
 		aux.m_y = 0.0f;
 		aux.m_z = 1.0f;
@@ -1039,7 +1039,7 @@ void cCarAIObject::FUN_00456a00(float p_time)
 	right.m_x = matrix->m_m[0][0];
 	right.m_y = matrix->m_m[1][0];
 	right.m_z = matrix->m_m[2][0];
-	if (right.FUN_inline_LengthSq() < 0.001f) {
+	if (right.FUN_inline_LengthSqXzy() < 0.001f) {
 		right.m_x = 1.0f;
 		right.m_y = 0.0f;
 		right.m_z = 0.0f;
@@ -1070,7 +1070,7 @@ void cCarAIObject::FUN_00456a00(float p_time)
 		}
 		sVec3 cross;
 		cross.FUN_inline_Cross(up, dir);
-		if (0.001f <= cross.FUN_inline_LengthSq()) {
+		if (0.001f <= cross.FUN_inline_LengthSqXzy()) {
 			cross.FUN_004a4c80();
 		}
 		else {

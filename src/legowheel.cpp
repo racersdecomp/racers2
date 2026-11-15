@@ -175,7 +175,7 @@ int cLegoWheel::VTable0x20()
 		force.m_y = axis.m_y * f;
 		force.m_z = axis.m_z * f;
 	}
-	if (force.m_z * m_unk0x240.m_z + force.m_y * m_unk0x240.m_y + force.m_x * m_unk0x240.m_x <= 0.0f) {
+	if (force.FUN_inline_Dot(m_unk0x240) <= 0.0f) {
 		force = sVec3Init(0, 0, 0);
 		compression = m_unk0x228;
 		f = 0.0f;
@@ -201,15 +201,10 @@ int cLegoWheel::VTable0x20()
 	spinAxis.FUN_004a4e00(m);
 	float spin = m_unk0x260 * m_unk0x21c;
 	m_unk0x288 = spinAxis;
-	m_unk0x288.m_x = spin * m_unk0x288.m_x;
-	m_unk0x288.m_y = spin * m_unk0x288.m_y;
-	m_unk0x288.m_z = spin * m_unk0x288.m_z;
+	m_unk0x288 *= spin;
+	rel += m_unk0x288;
 
-	rel.m_x = rel.m_x + m_unk0x288.m_x;
-	rel.m_y = rel.m_y + m_unk0x288.m_y;
-	rel.m_z = rel.m_z + m_unk0x288.m_z;
-
-	float normalPart = -(rel.m_z * m_unk0x240.m_z + rel.m_y * m_unk0x240.m_y + rel.m_x * m_unk0x240.m_x);
+	float normalPart = -rel.FUN_inline_Dot(m_unk0x240);
 	rel.m_x = normalPart * m_unk0x240.m_x + rel.m_x;
 	rel.m_y = normalPart * m_unk0x240.m_y + rel.m_y;
 	rel.m_z = normalPart * m_unk0x240.m_z + rel.m_z;
@@ -220,9 +215,9 @@ int cLegoWheel::VTable0x20()
 	float slip = (float) sqrt(rel.FUN_00431ef0(rel));
 	if (slip > 0.0001f) {
 		float ground128 = FUN_inline_At<float>(car->m_unk0x1bc, 0x128);
-		float t = friction * f * ground128 * car->FUN_00444d70();
+		float t = ((friction * f) * ground128) * car->FUN_00444d70();
 		if (slip < 2.0f) {
-			t = slip * 0.5f * t;
+			t = (slip * 0.5f) * t;
 		}
 		t = t / slip;
 		sideForce.m_x = t * rel.m_x;
@@ -361,7 +356,7 @@ void cLegoWheel::VTable0x38(int p_contact)
 		}
 		else {
 			sVec3 up = FUN_inline_At<sVec3>(car->m_unk0x1bc, 0x104);
-			if (up.m_y * contact->m_unk0x0c.m_y + up.m_z * contact->m_unk0x0c.m_z + up.m_x * contact->m_unk0x0c.m_x
+			if ((up.m_y * contact->m_unk0x0c.m_y + up.m_z * contact->m_unk0x0c.m_z) + up.m_x * contact->m_unk0x0c.m_x
 				< 0.7f) {
 				return;
 			}

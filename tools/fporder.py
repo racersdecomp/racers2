@@ -1,0 +1,703 @@
+"""x87 expression audit: does our compiled function compute the same floating-point expressions, in the same
+ASSOCIATION, as the original? (rt5)
+
+The game runs with the x87 in 24-bit precision (D3D8 without FPU_PRESERVE; control word 0x007f), so spills and
+operand order of a commutative op never change a result; what does is the grouping of sums/products, an operation
+the other side does not have, another constant, sqrt via a call instead of fsqrt, etc. Both sides are interpreted
+symbolically (x87 stack + general registers + stack slots, straight-line in address order, jump targets restore the
+state at the jump), every float store / compare / fistp becomes an event with a canonical expression string
+(commutative children sorted, associativity kept), and the multisets are compared.
+
+usage:
+  python tools/fporder.py 0x44b3d0 [0x...]      # report events only in the original / only in ours
+  python tools/fporder.py --all [--min-sim 0] [--list FILE]   # every non-100% function of build/reccmp.json
+  options: --show (print every event of both sides), --build DIR (default build)
+Leaves: m(BASE+off) memory (BASE = this/argN/ld(...)), c(value) constant from read-only data, g global,
+call (a call's st0 result), out (a stack slot a call may have written), arg-N, ?  (unknown).
+"""
+import sys, os, re, json, struct, argparse
+from collections import Counter
+import capstone
+import pefile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+class Image:
+    def __init__(self, path):
+        self.pe = pefile.PE(path, fast_load=True)
+        self.base = self.pe.OPTIONAL_HEADER.ImageBase
+        self.data = self.pe.__data__
+        self.secs = []
+        for s in self.pe.sections:
+            name = s.Name.rstrip(b'\0').decode(errors='replace')
+            self.secs.append((self.base + s.VirtualAddress, max(s.Misc_VirtualSize, s.SizeOfRawData),
+                              s.PointerToRawData, s.SizeOfRawData, name, s.Characteristics))
+
+    def sec(self, va):
+        for s in self.secs:
+            if s[0] <= va < s[0] + s[1]:
+                return s
+        return None
+
+    def read(self, va, n):
+        s = self.sec(va)
+        if not s:
+            return None
+        off = va - s[0]
+        if off + n > s[3]:
+            return None
+        return bytes(self.data[s[2] + off:s[2] + off + n])
+
+    def readonly(self, va):
+        s = self.sec(va)
+        return s is not None and not (s[5] & 0x80000000) and not (s[5] & 0x20000000)  # not writable, not code
+
+
+class ObjImage:
+    """One COFF .obj laid out at fake addresses (section i at 0x10000000 + i * 0x100000), DIR32 relocations
+    applied, so a function can be interpreted like one in an exe. Externals are unmapped (leaf g)."""
+    def __init__(self, path):
+        d = open(path, 'rb').read()
+        machine, nsect, _ts, symptr, nsym, optsize, _ch = struct.unpack_from('<HHIIIHH', d, 0)
+        strtab = symptr + nsym * 18
+        def sname(raw):
+            if raw[:4] == b'\0\0\0\0':
+                off = struct.unpack_from('<I', raw, 4)[0]
+                return d[strtab + off:d.index(b'\0', strtab + off)].decode('latin-1')
+            return raw.rstrip(b'\0').decode('latin-1')
+        self.secs = []
+        for i in range(nsect):
+            o = 20 + optsize + i * 40
+            name = d[o:o + 8]
+            vsize, va, rsize, rptr, relptr, _ln, nrel, _nl, ch = struct.unpack_from('<IIIIIIHHI', d, o + 8)
+            self.secs.append({'name': name.rstrip(b'\0').decode('latin-1'), 'data': bytearray(d[rptr:rptr + rsize])
+                              if rptr else bytearray(rsize), 'relptr': relptr, 'nrel': nrel, 'ch': ch,
+                              'base': 0x10000000 + i * 0x100000})
+        self.syms = []
+        i = 0
+        while i < nsym:
+            o = symptr + i * 18
+            name = sname(d[o:o + 8])
+            value, secno, typ, cls, naux = struct.unpack_from('<IhHBB', d, o + 8)
+            self.syms.append((name, value, secno, cls))
+            for _ in range(naux):
+                self.syms.append(None)
+            i += 1 + naux
+        for sec in self.secs:
+            for k in range(sec['nrel']):
+                o = sec['relptr'] + k * 10
+                roff, symi, rtype = struct.unpack_from('<IIH', d, o)
+                sym = self.syms[symi]
+                if rtype == 6 and sym:  # DIR32
+                    tgt = (self.secs[sym[2] - 1]['base'] + sym[1]) if sym[2] > 0 else 0x0f000000 + symi * 16
+                    add = struct.unpack_from('<I', sec['data'], roff)[0]
+                    struct.pack_into('<I', sec['data'], roff, (tgt + add) & 0xffffffff)
+        self.base = 0
+
+    def find(self, sub):
+        for sy in self.syms:
+            if sy and sy[2] > 0 and sub in sy[0] and self.secs[sy[2] - 1]['ch'] & 0x20:
+                sec = self.secs[sy[2] - 1]
+                return sec['base'] + sy[1], len(sec['data']) - sy[1], sy[0]
+        return None
+
+    def sec(self, va):
+        for s in self.secs:
+            if s['base'] <= va < s['base'] + len(s['data']):
+                return s
+        return None
+
+    def read(self, va, n):
+        s = self.sec(va)
+        if not s:
+            return None
+        off = va - s['base']
+        return bytes(s['data'][off:off + n]) if off + n <= len(s['data']) else bytes(s['data'][off:])
+
+    def readonly(self, va):
+        s = self.sec(va)
+        return s is not None and not (s['ch'] & 0x80000000) and not (s['ch'] & 0x20)
+
+
+MD = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+MD.detail = True
+
+
+def disasm_func(img, va, limit=0x8000):
+    """From the function start to the ret that follows the furthest forward jump target."""
+    raw = img.read(va, limit) or b''
+    out = []
+    maxt = va
+    for ins in MD.disasm(raw, va):
+        out.append(ins)
+        if ins.mnemonic.startswith('j') and ins.operands and ins.operands[0].type == capstone.x86.X86_OP_IMM:
+            maxt = max(maxt, ins.operands[0].imm)
+        if ins.mnemonic in ('ret', 'retn') and ins.address >= maxt:
+            break
+        if ins.mnemonic == 'jmp' and ins.address >= maxt and ins.operands and                 ins.operands[0].type != capstone.x86.X86_OP_IMM:
+            break  # tail jump through a table / register at the end
+    return out
+
+
+def disasm(img, va, count):
+    raw = img.read(va, 16 * count + 16) or b''
+    out = []
+    for ins in MD.disasm(raw, va):
+        out.append(ins)
+        if len(out) >= count:
+            break
+    return out
+
+
+def fmtnum(v):
+    if v != v:
+        return 'nan'
+    r = repr(float(v))
+    return r[:-2] if r.endswith('.0') else r
+
+
+COMM = {'+', '*'}
+FULL = False  # --full: also list events that follow from an inner difference
+LOOSE = True  # memory leaves by offset only (base pointer tracking differs too often between the two sides)
+
+
+def immval(imm):
+    imm &= 0xffffffff
+    if imm == 0:
+        return 'c(0)'
+    if imm > 0x00800000 and (imm & 0x7f800000) not in (0, 0x7f800000):
+        f = struct.unpack('<f', struct.pack('<I', imm))[0]
+        if 1e-6 < abs(f) < 1e9:
+            return 'c(%s)' % fmtnum(f)  # a float literal moved / pushed as an integer
+    return 'i%d' % imm
+
+
+def node(op, *kids):
+    if op in COMM:
+        kids = tuple(sorted(kids))
+    return '%s(%s)' % (op, ','.join(kids))
+
+
+class Interp:
+    def __init__(self, img, ins_list, name):
+        self.img = img
+        self.ins = ins_list
+        self.name = name
+        self.events = []
+
+    # --- symbolic machine state ---
+    def fresh(self):
+        return {'st': [], 'reg': {'ecx': 'this', 'esp': ('esp', 0)}, 'slot': {}, 'mem': {}, 'taken': set(), 'esp': 0,
+                'pending': False}
+
+    @staticmethod
+    def copy(s):
+        return {'st': list(s['st']), 'reg': dict(s['reg']), 'slot': dict(s['slot']), 'mem': dict(s['mem']), 'taken': set(s['taken']),
+                'esp': s['esp'], 'pending': s['pending']}
+
+    @staticmethod
+    def merge(s, t):
+        """Join of the fall-through state and a jump's state: values that differ become 'phi'."""
+        m = Interp.copy(s)
+        if len(s['st']) == len(t['st']):
+            m['st'] = [x if x == y else 'phi' for x, y in zip(s['st'], t['st'])]
+        for k in set(s['slot']) | set(t['slot']):
+            if s['slot'].get(k) != t['slot'].get(k):
+                m['slot'][k] = 'phi'
+        for k in set(s['mem']) | set(t['mem']):
+            if s['mem'].get(k) != t['mem'].get(k):
+                m['mem'].pop(k, None)
+        for k in set(s['reg']) | set(t['reg']):
+            if s['reg'].get(k) != t['reg'].get(k):
+                m['reg'][k] = 'phi'
+        return m
+
+    def regval(self, s, r):
+        r = {'cx': 'ecx', 'cl': 'ecx', 'ax': 'eax', 'al': 'eax', 'dx': 'edx', 'dl': 'edx'}.get(r, r)
+        if r == 'esp':
+            return ('esp', s['esp'])
+        return s['reg'].get(r, '?' + r)
+
+    def memkey(self, s, ins, op):
+        """Symbolic address of a memory operand: ('stk', off) | ('abs', va) | ('m', basestr, off)"""
+        m = op.mem
+        base = ins.reg_name(m.base) if m.base else None
+        index = ins.reg_name(m.index) if m.index else None
+        disp = m.disp
+        if base is None and index is None:
+            return ('abs', disp & 0xffffffff)
+        if index is not None:
+            b = self.regval(s, base) if base else ''
+            return ('m', 'idx(%s)' % (b if isinstance(b, str) else 'stk'), disp)
+        b = self.regval(s, base)
+        if isinstance(b, tuple) and b[0] == 'esp':
+            return ('stk', b[1] + disp)
+        if isinstance(b, tuple) and b[0] == 'ptr':  # pointer = base + const
+            return ('m', b[1], b[2] + disp)
+        return ('m', b, disp)
+
+    def leaf_of_mem(self, s, key, size=4, isfloat=True):
+        if key[0] == 'stk':
+            v = s['slot'].get(key[1])
+            if v is not None:
+                return v
+            if key[1] > 0:
+                return 'arg%d' % ((key[1] - 4) // 4)
+            return 'out' if key[1] in s['taken'] or True else '?'
+        if key[0] == 'abs':
+            va = key[1]
+            if self.img.readonly(va):
+                b = self.img.read(va, size)
+                if b and isfloat:
+                    if size == 4:
+                        return 'c(%s)' % fmtnum(struct.unpack('<f', b)[0])
+                    if size == 8:
+                        return 'c(%s)' % fmtnum(struct.unpack('<d', b)[0])
+                    if size == 10:
+                        return 'c(x80)'
+            return 'g'
+        name = 'm(%s+%#x)' % (key[1] if isinstance(key[1], str) else '?', key[2])
+        if name in s['mem']:
+            return s['mem'][name]  # a member stored earlier in the function (no call in between)
+        if LOOSE:
+            return 'm(%#x)' % key[2]
+        return name
+
+    def operand_val(self, s, ins, op, isfloat=True):
+        if op.type == capstone.x86.X86_OP_MEM:
+            return self.leaf_of_mem(s, self.memkey(s, ins, op), op.size, isfloat)
+        if op.type == capstone.x86.X86_OP_IMM:
+            return 'i%d' % op.imm
+        if op.type == capstone.x86.X86_OP_REG:
+            v = self.regval(s, ins.reg_name(op.reg))
+            return v if isinstance(v, str) else '?'
+        return '?'
+
+    def st(self, s, i):
+        while len(s['st']) <= i:
+            # reading below the stack: a call's float result (or state lost at a merge)
+            s['st'].append('call' if s['pending'] else '?st')
+        return s['st'][-1 - i]
+
+    def setst(self, s, i, v):
+        self.st(s, i)
+        s['st'][-1 - i] = v
+
+    def push(self, s, v):
+        s['st'].append(v)
+
+    def pop(self, s):
+        self.st(s, 0)
+        return s['st'].pop()
+
+    def store(self, s, ins, op, v, kind):
+        key = self.memkey(s, ins, op)
+        if key[0] == 'stk':
+            s['slot'][key[1]] = v
+            # a store into the outgoing-argument area just below esp is an argument
+            if key[1] < s['esp'] + 8 and key[1] >= s['esp']:
+                self.ev(ins, 'arg', v)
+            else:
+                self.ev(ins, 'loc', v)
+        else:
+            name = 'm(%s+%#x)' % (key[1] if isinstance(key[1], str) else '?', key[2]) if key[0] == 'm' else 'g'
+            self.ev(ins, kind + ':' + ('m(%#x)' % key[2] if LOOSE and key[0] == 'm' else name), v)
+            if key[0] == 'm':
+                s['mem'][name] = v
+
+    def ev(self, ins, kind, v):
+        if v in ('?st', '?') or v.startswith('i') or v.startswith('?'):
+            return
+        if not any(o in v for o in ('+(', '*(', '-(', '/(', 'sqrt', 'neg', 'abs', 'sin', 'cos', 'atan', 'int(')):
+            kind = 'copy'  # a plain copy of a leaf: not interesting
+            return
+        self.events.append((kind, v, ins.address))
+
+    def run(self):
+        targets = {}
+        s = self.fresh()
+        dead = False
+        for n, ins in enumerate(self.ins):
+            a = ins.address
+            self.next_ins = self.ins[n + 1] if n + 1 < len(self.ins) else None
+            if a in targets:
+                if dead:
+                    s = self.copy(targets[a])
+                else:
+                    s = self.merge(s, targets[a])
+                dead = False
+            elif dead:
+                s = self.copy(s)  # reached only by a backward jump or a jump table: keep registers / slots
+                s['st'] = []
+                dead = False
+            mn = ins.mnemonic
+            ops = ins.operands
+            try:
+                self.step(s, ins, mn, ops)
+            except Exception as e:  # keep going; record nothing for this instruction
+                pass
+            if mn.startswith('j'):
+                if ops and ops[0].type == capstone.x86.X86_OP_IMM:
+                    t = ops[0].imm
+                    if t > a and t not in targets:
+                        targets[t] = self.copy(s)
+                if mn == 'jmp':
+                    dead = True
+            elif mn in ('ret', 'retn'):
+                dead = True
+        return self.events
+
+    def step(self, s, ins, mn, ops):
+        X = capstone.x86
+        if mn.startswith('f'):
+            s['pending'] = s['pending'] if mn in ('fxch',) else s['pending']
+            self.fstep(s, ins, mn, ops)
+            if mn not in ('fxch', 'fnstsw', 'fstsw', 'wait'):
+                s['pending'] = False
+            return
+        if mn == 'call':
+            # cdecl/thiscall: eax/ecx/edx clobbered; stack slots whose address was taken may have been written.
+            # Callee-cleaned (thiscall/stdcall) unless the caller adds to esp right after the call.
+            nxt = self.next_ins
+            cdecl = nxt is not None and nxt.mnemonic == 'add' and nxt.op_str.startswith('esp,')
+            if not cdecl and s.get('argbase') is not None:
+                s['esp'] = s['argbase']
+            s['argbase'] = None
+            for r in ('eax', 'ecx', 'edx'):
+                s['reg'][r] = 'callret'
+            for k in list(s['slot']):
+                if any(0 <= k - t < 0x30 for t in s['taken']):
+                    s['slot'][k] = 'out'
+            s['mem'] = {}
+            s['st'] = []
+            s['pending'] = True
+            return
+        s['pending'] = s['pending'] and mn in ('mov', 'lea', 'push', 'add', 'pop', 'test', 'cmp')
+        if mn == 'push':
+            if s.get('argbase') is None:
+                s['argbase'] = s['esp']
+            s['esp'] -= 4
+            v = self.operand_val(s, ins, ops[0], False)
+            if ops[0].type == X.X86_OP_IMM:
+                v = immval(ops[0].imm)
+            if not isinstance(v, str):
+                v = '?'
+            s['slot'][s['esp']] = v
+            return
+        if mn == 'pop':
+            v = s['slot'].get(s['esp'], '?')
+            s['esp'] += 4
+            if ops[0].type == X.X86_OP_REG:
+                s['reg'][ins.reg_name(ops[0].reg)] = v
+            return
+        if mn in ('sub', 'add') and ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) == 'esp':
+            if ops[1].type == X.X86_OP_IMM:
+                s['esp'] += -ops[1].imm if mn == 'sub' else ops[1].imm
+            return
+        if mn == 'mov' and len(ops) == 2 and ops[0].type == X.X86_OP_REG and ops[1].type == X.X86_OP_REG                 and ins.reg_name(ops[1].reg) == 'esp':
+            s['reg'][ins.reg_name(ops[0].reg)] = ('esp', s['esp'])  # frame pointer
+            return
+        if mn == 'mov' and len(ops) == 2:
+            src = ops[1]
+            if src.type == X.X86_OP_MEM:
+                key = self.memkey(s, ins, src)
+                if key[0] == 'stk':
+                    v = s['slot'].get(key[1], 'out' if key[1] < 0 else 'arg%d' % ((key[1] - 4) // 4))
+                elif key[0] == 'abs':
+                    v = self.leaf_of_mem(s, key, src.size, src.size == 4)
+                    if v.startswith('c(') and src.size == 4:
+                        pass  # a float constant copied through an integer register
+                    else:
+                        v = 'g'
+                else:
+                    # pointer loads: name them ld(base+off) so later member accesses are comparable
+                    v = self.leaf_of_mem(s, key, 4, False) if src.size == 4 else '?'
+            elif src.type == X.X86_OP_IMM:
+                v = immval(src.imm) if ops[0].size == 4 else 'i%d' % src.imm
+            else:
+                v = self.regval(s, ins.reg_name(src.reg))
+                if isinstance(v, tuple):
+                    pass
+            dst = ops[0]
+            if dst.type == X.X86_OP_REG:
+                s['reg'][ins.reg_name(dst.reg)] = v
+            elif dst.type == X.X86_OP_MEM:
+                key = self.memkey(s, ins, dst)
+                if key[0] == 'stk':
+                    s['slot'][key[1]] = v if isinstance(v, str) else '?'
+            return
+        if mn == 'lea' and ops[0].type == X.X86_OP_REG:
+            key = self.memkey(s, ins, ops[1])
+            r = ins.reg_name(ops[0].reg)
+            if key[0] == 'stk':
+                s['reg'][r] = ('esp', key[1])
+                s['taken'].add(key[1])
+            elif key[0] == 'm':
+                s['reg'][r] = ('ptr', key[1] if isinstance(key[1], str) else '?', key[2])
+            else:
+                s['reg'][r] = 'g'
+            return
+        if mn in ('add', 'sub') and ops[0].type == X.X86_OP_REG and ops[1].type == X.X86_OP_IMM:
+            r = ins.reg_name(ops[0].reg)
+            v = s['reg'].get(r, '?' + r)
+            d = ops[1].imm if mn == 'add' else -ops[1].imm
+            if isinstance(v, tuple) and v[0] == 'esp':
+                s['reg'][r] = ('esp', v[1] + d)
+            elif isinstance(v, tuple) and v[0] == 'ptr':
+                s['reg'][r] = ('ptr', v[1], v[2] + d)
+            elif isinstance(v, str):
+                s['reg'][r] = ('ptr', v, d)
+            return
+        if mn == 'xor' and ops[0].type == X.X86_OP_REG and ops[1].type == X.X86_OP_REG and ops[0].reg == ops[1].reg:
+            s['reg'][ins.reg_name(ops[0].reg)] = 'c(0)'
+            return
+        if mn in ('rep movsd',) or mn.startswith('rep'):
+            return
+        # any other instruction writing a general register: unknown value
+        if ops and ops[0].type == X.X86_OP_REG and mn not in ('cmp', 'test', 'push'):
+            s['reg'][ins.reg_name(ops[0].reg)] = '?'
+        elif ops and ops[0].type == X.X86_OP_MEM and mn not in ('cmp', 'test'):
+            key = self.memkey(s, ins, ops[0])
+            if key[0] == 'stk':
+                s['slot'][key[1]] = '?'
+
+    def fstep(self, s, ins, mn, ops):
+        X = capstone.x86
+        sti = lambda o: ins.reg_name(o.reg)
+
+        def regidx(o):
+            n = ins.reg_name(o.reg)
+            m = re.match(r'st\(?(\d)\)?', n)
+            return int(m.group(1)) if m else 0
+
+        def memv(o, isint=False):
+            v = self.operand_val(s, ins, o, True)
+            return 'int(%s)' % v if isint else v
+
+        if mn in ('fld', 'fild'):
+            if ops[0].type == X.X86_OP_REG:
+                self.push(s, self.st(s, regidx(ops[0])))
+            else:
+                self.push(s, memv(ops[0], mn == 'fild'))
+            return
+        if mn == 'fldz':
+            return self.push(s, 'c(0)')
+        if mn == 'fld1':
+            return self.push(s, 'c(1)')
+        if mn == 'fldpi':
+            return self.push(s, 'c(pi)')
+        if mn in ('fst', 'fstp', 'fistp', 'fist'):
+            v = self.st(s, 0)
+            if mn.startswith('fi'):
+                v = 'toint(%s)' % v
+            if ops[0].type == X.X86_OP_REG:
+                self.setst(s, regidx(ops[0]), v)
+            else:
+                self.store(s, ins, ops[0], v, 'st')
+            if mn.endswith('p'):
+                self.pop(s)
+            return
+        if mn == 'fxch':
+            i = regidx(ops[-1]) if ops else 1
+            a, b = self.st(s, 0), self.st(s, i)
+            self.setst(s, 0, b)
+            self.setst(s, i, a)
+            return
+        if mn in ('fchs', 'fabs', 'fsqrt', 'fsin', 'fcos', 'frndint'):
+            f = {'fchs': 'neg', 'fabs': 'abs', 'fsqrt': 'sqrt', 'fsin': 'sin', 'fcos': 'cos', 'frndint': 'rnd'}[mn]
+            self.setst(s, 0, '%s(%s)' % (f, self.st(s, 0)))
+            return
+        if mn == 'fpatan':
+            v = 'atan(%s,%s)' % (self.st(s, 1), self.st(s, 0))
+            self.pop(s)
+            self.setst(s, 0, v)
+            return
+        if mn in ('fcom', 'fcomp', 'fcompp', 'fucom', 'fucomp', 'fucompp', 'ficom', 'ficomp', 'ftst'):
+            a = self.st(s, 0)
+            if mn == 'ftst':
+                b = 'c(0)'
+            elif not ops:
+                b = self.st(s, 1)
+            elif ops[0].type == X.X86_OP_REG:
+                b = self.st(s, regidx(ops[0]))
+            else:
+                b = memv(ops[0], mn.startswith('fi'))
+            if not (a.startswith('?') and b.startswith('?')):
+                self.events.append(('cmp', 'cmp(%s)' % ','.join(sorted((a, b))), ins.address))
+            n = 2 if mn.endswith('pp') else (1 if mn.endswith('p') else 0)
+            for _ in range(n):
+                self.pop(s)
+            return
+        arith = {'fadd': '+', 'fmul': '*', 'fsub': '-', 'fdiv': '/', 'fsubr': '-r', 'fdivr': '/r',
+                 'fiadd': '+', 'fimul': '*', 'fisub': '-', 'fidiv': '/', 'fisubr': '-r', 'fidivr': '/r'}
+        base = mn[:-1] if mn.endswith('p') and mn[:-1] in arith else mn
+        if base in arith:
+            op = arith[base]
+            popit = mn.endswith('p') and base == mn[:-1]
+
+            def comb(dst, src):
+                if op == '-r':
+                    return node('-', src, dst)
+                if op == '/r':
+                    return node('/', src, dst)
+                return node(op, dst, src)
+
+            if len(ops) == 1 and ops[0].type == X.X86_OP_MEM:
+                self.setst(s, 0, comb(self.st(s, 0), memv(ops[0], base.startswith('fi'))))
+                return
+            if len(ops) == 0:  # faddp = faddp st(1), st(0)
+                d, srci = 1, 0
+            elif len(ops) == 1:  # fmul st(i): st0 = st0 op st(i); fmulp st(i): st(i) = st(i) op st0
+                if popit:
+                    d, srci = regidx(ops[0]), 0
+                else:
+                    d, srci = 0, regidx(ops[0])
+            else:
+                d, srci = regidx(ops[0]), regidx(ops[1])
+            # capstone prints "fsubp st(1)" for DE E9 = st(1) = st(1) - st(0) (Intel semantics: fsubp st(i), st)
+            self.setst(s, d, comb(self.st(s, d), self.st(s, srci)))
+            if popit:
+                self.pop(s)
+            return
+        if mn in ('fnstsw', 'fstsw', 'fnstcw', 'fldcw', 'wait', 'fwait', 'fnclex', 'ffree', 'fincstp', 'fdecstp'):
+            return
+        # unknown x87 instruction: lose the stack
+        s['st'] = []
+
+
+def canon_events(evs):
+    return Counter((k if k in ('cmp', 'arg', 'loc') else k, v) for k, v, a in evs)
+
+
+def analyse(orig_img, our_img, entry, show=False, out=sys.stdout, obj=None):
+    if not entry.get('recomp'):
+        return None
+    oa, ra = int(entry['address'], 16), int(entry['recomp'], 16)
+    oi = Interp(orig_img, disasm_func(orig_img, oa), 'orig')
+    if obj is not None:  # (image, va, size): our function from a scratch .obj
+        img, va, size = obj
+        ins = []
+        for i in MD.disasm(img.read(va, size), va):
+            ins.append(i)
+        ri = Interp(img, ins, 'ours')
+    else:
+        ri = Interp(our_img, disasm_func(our_img, ra), 'ours')
+    oe, re_ = oi.run(), ri.run()
+    # member stores are matched with their target; everything else (locals, args, compares) by value only
+    def keyed(evs):
+        c = Counter()
+        for k, v, a in evs:
+            c[(k if k.startswith('st:') else '', v)] += 1
+        return c
+    ok, rk = keyed(oe), keyed(re_)
+    only_o = ok - rk
+    only_r = rk - ok
+    # a value that appears on the other side under another kind (e.g. a member store vs a local) is not a
+    # difference of the computation
+    ov = Counter(v for (k, v) in ok.elements())
+    rv = Counter(v for (k, v) in rk.elements())
+    only_o = Counter({kv: n for kv, n in only_o.items() if kv[1] not in rv})
+    only_r = Counter({kv: n for kv, n in only_r.items() if kv[1] not in ov})
+    # a spilled partial result that is part of an expression the other side has is not a difference
+    allo = ' '.join(ov)
+    allr = ' '.join(rv)
+    only_o = Counter({kv: n for kv, n in only_o.items() if kv[1] not in allr})
+    only_r = Counter({kv: n for kv, n in only_r.items() if kv[1] not in allo})
+    if not FULL:
+        # keep the innermost differences: an event containing another differing event of its side follows from it
+        def minimal(c):
+            vals = [kv[1] for kv in c]
+            return Counter({kv: n for kv, n in c.items()
+                            if not any(o != kv[1] and o in kv[1] for o in vals)})
+        only_o, only_r = minimal(only_o), minimal(only_r)
+    addr_o = {}
+    for k, v, a in oe:
+        addr_o.setdefault(v, a)
+    addr_r = {}
+    for k, v, a in re_:
+        addr_r.setdefault(v, a)
+    res = {'address': entry['address'], 'name': entry.get('name'), 'matching': entry.get('matching'),
+           'orig_events': len(oe), 'our_events': len(re_),
+           'only_orig': [(k, v, n, addr_o.get(v)) for (k, v), n in only_o.items()],
+           'only_ours': [(k, v, n, addr_r.get(v)) for (k, v), n in only_r.items()]}
+    if show:
+        print('--- orig events', file=out)
+        for k, v, a in oe:
+            print('  %08x %-14s %s' % (a, k[:14], v), file=out)
+        print('--- our events', file=out)
+        for k, v, a in re_:
+            print('  %08x %-14s %s' % (a, k[:14], v), file=out)
+    return res
+
+
+def short(v, n=160):
+    return v if len(v) <= n else v[:n] + '...'
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('addr', nargs='*')
+    ap.add_argument('--all', action='store_true')
+    ap.add_argument('--list', help='file with addresses (one per line, first token) to restrict --all to')
+    ap.add_argument('--show', action='store_true')
+    ap.add_argument('--build', default=os.path.join(ROOT, 'build'))
+    ap.add_argument('--json', help='write results as JSON')
+    ap.add_argument('--strict', action='store_true', help='memory leaves keep their base pointer expression')
+    ap.add_argument('--full', action='store_true', help='list every differing event, not only the innermost')
+    ap.add_argument('--obj', help='take OUR side from this .obj (scratch compile) instead of the build')
+    ap.add_argument('--sym', help='with --obj: substring of the function mangled name')
+    a = ap.parse_args()
+    global LOOSE, FULL
+    LOOSE = not a.strict
+    FULL = a.full
+    shared = os.environ.get('LR2_SHARED') or ROOT
+    if not os.path.exists(os.path.join(shared, 'iso')):
+        shared = os.path.join(os.path.dirname(os.path.dirname(ROOT)), 'lr2')  # worktree: ../../lr2
+    orig = Image(os.path.join(shared, 'iso', 'install', 'LEGO Racers 2.exe'))
+    ours = Image(os.path.join(a.build, 'LEGORacers2.exe'))
+    data = json.load(open(os.path.join(a.build, 'reccmp.json')))['data']
+    by = {int(e['address'], 16): e for e in data}
+    want = [int(x, 16) for x in a.addr]
+    if a.list:
+        for line in open(a.list):
+            t = line.split()
+            if t and re.match(r'(0x)?[0-9a-fA-F]+$', t[0]):
+                want.append(int(t[0], 16))
+    if a.all and not want:
+        want = sorted(k for k, e in by.items() if e.get('matching', 1) < 1.0 and not e.get('library'))
+    results = []
+    for w in want:
+        e = by.get(w)
+        if not e:
+            print('%#x: not in reccmp.json' % w)
+            continue
+        if e.get('matching') == 1.0:
+            if not a.all:
+                print('%#x %s: 100%% match' % (w, e.get('name')))
+            continue
+        objarg = None
+        if a.obj:
+            oimg = ObjImage(a.obj)
+            f = oimg.find(a.sym)
+            if not f:
+                sys.exit('symbol %s not found in %s' % (a.sym, a.obj))
+            objarg = (oimg, f[0], f[1])
+        r = analyse(orig, ours, e, a.show, obj=objarg)
+        if r is None:
+            continue
+        results.append(r)
+        if r['only_orig'] or r['only_ours'] or not a.all:
+            print('%s %s (%.1f%%): %d / %d float events, %d only in orig, %d only in ours' % (
+                r['address'], r['name'], 100 * (r['matching'] or 0), r['orig_events'], r['our_events'],
+                sum(x[2] for x in r['only_orig']), sum(x[2] for x in r['only_ours'])))
+            for k, v, n, ad in r['only_orig']:
+                print('   orig %08x %s %s%s' % (ad or 0, k, short(v), ' x%d' % n if n > 1 else ''))
+            for k, v, n, ad in r['only_ours']:
+                print('   ours %08x %s %s%s' % (ad or 0, k, short(v), ' x%d' % n if n > 1 else ''))
+    if a.json:
+        json.dump(results, open(a.json, 'w'), indent=1)
+
+
+if __name__ == '__main__':
+    main()
