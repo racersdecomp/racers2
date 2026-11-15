@@ -199,7 +199,8 @@ void cKillBox::FUN_004a2fe0()
 	}
 
 	if (FUN_0049a760()->VTable0x14() && m_verts) {
-		cMemManager::GetInstance()->Free(m_verts);
+		cMemManager* mm = cMemManager::GetInstance();
+		mm->Free(m_verts);
 	}
 }
 
@@ -445,8 +446,9 @@ short g_aiQuadTexture;
 // FUNCTION: LEGORACERS2 0x4b57f0
 cAIQuad::cAIQuad(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_model(0)
 {
-	for (int i = 3; i >= 0; i--) {
-		m_corners[i] = g_unk0x6e4e20;
+	sVec3* p = m_corners;
+	for (int i = 4; i > 0; i--) {
+		*p++ = g_unk0x6e4e20;
 	}
 }
 
