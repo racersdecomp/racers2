@@ -9,23 +9,20 @@ void sSkelBone::FUN_004f60f0(const short* p_entry, cSkeleton* p_owner)
 	m_owner = p_owner;
 	m_index = p_entry[0];
 	m_parentIndex = p_entry[1];
-	if (m_parentIndex < 0) {
-		m_parent = 0;
-	}
-	else {
+	if (m_parentIndex >= 0) {
 		m_parent = this + (m_parentIndex - m_index);
 	}
-	m_offset.m_x = *(float*) (p_entry + 10);
-	m_offset.m_y = *(float*) (p_entry + 12);
-	m_offset.m_z = *(float*) (p_entry + 14);
-	m_rot.m_x = *(float*) (p_entry + 2);
-	m_rot.m_y = *(float*) (p_entry + 4);
-	m_rot.m_z = *(float*) (p_entry + 6);
-	m_rot.m_w = *(float*) (p_entry + 8);
-	m_worldRot.m_x = 0;
-	m_worldRot.m_y = 0;
-	m_worldRot.m_z = 0;
-	m_worldRot.m_w = 1.0f;
+	else {
+		m_parent = 0;
+	}
+	m_offset = *(sVec3*) (p_entry + 10);
+	m_rot = *(sQuat*) (p_entry + 2);
+	sQuat identity;
+	identity.m_x = 0;
+	identity.m_y = 0;
+	identity.m_z = 0;
+	identity.m_w = 1.0f;
+	m_worldRot = identity;
 }
 
 // World rotation = parent's world rotation * local rotation; world position = the local offset
@@ -34,14 +31,16 @@ void sSkelBone::FUN_004f60f0(const short* p_entry, cSkeleton* p_owner)
 // FUNCTION: LEGORACERS2 0x4f61a0
 void sSkelBone::FUN_004f61a0()
 {
-	if (m_parentIndex < 0) {
-		m_worldRot.m_x = 0;
-		m_worldRot.m_y = 0;
-		m_worldRot.m_z = 0;
-		m_worldRot.m_w = 1.0f;
+	if (m_parentIndex >= 0) {
+		m_worldRot = m_parent->m_worldRot;
 	}
 	else {
-		m_worldRot = m_parent->m_worldRot;
+		sQuat identity;
+		identity.m_x = 0;
+		identity.m_y = 0;
+		identity.m_z = 0;
+		identity.m_w = 1.0f;
+		m_worldRot = identity;
 	}
 	m_worldRot.FUN_004a5500(m_rot);
 

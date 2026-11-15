@@ -19,7 +19,7 @@ inline float FUN_inline_AbsBits(float p_x)
 
 // Cross product helper 0x4d5be0 (this = a x b), defined in occlusion.cpp.
 struct sVec3Cross : public sVec3 {
-	void FUN_004d5be0(const sVec3* p_a, const sVec3* p_b);
+	sVec3Cross* FUN_004d5be0(const sVec3* p_a, const sVec3* p_b);
 };
 
 // Marks the record as a feature of the triangle (the shape of all the places that do it).
@@ -141,27 +141,71 @@ int sHullTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 	return 1;
 }
 
+inline int FUN_inline_FindVert(sHullHits* p_h, sHullVertex* p_v)
+{
+	sHullVertex** v = p_h->m_verts;
+	int n = p_h->m_numB;
+	for (; n > 0; n--, v++) {
+		if (*v == p_v) {
+			return p_h->m_numB - n;
+		}
+	}
+	return -1;
+}
+
+inline int FUN_inline_FindEdge(sHullHits* p_h, sHullVertex* p_v)
+{
+	sUnk0x5071c0* e = p_h->m_edges;
+	int n = p_h->m_numC;
+	for (; n > 0; n--, e++) {
+		if (e->m_a == p_v || e->m_b == p_v) {
+			return p_h->m_numC - n;
+		}
+	}
+	return -1;
+}
+
+inline int FUN_inline_FindTri(sHullHits* p_h, sHullVertex* p_v)
+{
+	sHullTriangle** t = p_h->m_tris;
+	int n = p_h->m_numA;
+	for (; n > 0; n--, t++) {
+		sHullTriangle* tri = *t;
+		if (tri->m_verts[0] == p_v || tri->m_verts[1] == p_v || tri->m_verts[2] == p_v) {
+			return p_h->m_numA - n;
+		}
+	}
+	return -1;
+}
+
+inline void FUN_inline_FreeVert(sHullHits* p_h, int p_i)
+{
+	p_h->m_verts[p_i] = (sHullVertex*) p_h->m_unk0x2c0[1];
+	p_h->m_unk0x2c0[1] = p_i;
+	p_h->m_numB--;
+}
+
+inline void FUN_inline_FreeEdge(sHullHits* p_h, int p_i)
+{
+	p_h->m_edges[p_i].m_a = (sHullVertex*) p_h->m_unk0x2c0[0];
+	p_h->m_edges[p_i].m_b = (sHullVertex*) p_h->m_unk0x2c0[0];
+	p_h->m_unk0x2c0[0] = p_i;
+	p_h->m_numC--;
+}
+
 // A new vertex feature (not already a feature, an edge end or a corner of a feature triangle).
 // FUNCTION: LEGORACERS2 0x50b910
 sContact* sHullHits::FUN_0050b910(sHullVertex* p_v)
 {
 	int n = m_numB;
-	int i;
-	for (i = 0; i < n; i++) {
-		if (m_verts[i] == p_v) {
-			return 0;
-		}
+	if (FUN_inline_FindVert(this, p_v) >= 0) {
+		return 0;
 	}
-	for (i = 0; i < m_numC; i++) {
-		if (m_edges[i].m_a == p_v || m_edges[i].m_b == p_v) {
-			return 0;
-		}
+	if (FUN_inline_FindEdge(this, p_v) >= 0) {
+		return 0;
 	}
-	for (i = 0; i < m_numA; i++) {
-		sHullTriangle* tri = m_tris[i];
-		if (tri->m_verts[0] == p_v || tri->m_verts[1] == p_v || tri->m_verts[2] == p_v) {
-			return 0;
-		}
+	if (FUN_inline_FindTri(this, p_v) >= 0) {
+		return 0;
 	}
 	if (n >= 0x20) {
 		return 0;
@@ -240,10 +284,11 @@ int FUN_0050ba00(sHullTriangle* p_tri, sVec3* p_normal, float p_radius, float* p
 // FUNCTION: LEGORACERS2 0x50bbd0
 int sHullHits::FUN_0050bbd0(sHullVertex* p_v)
 {
-	int i;
-	for (i = 0; i < m_numC; i++) {
-		if (m_edges[i].m_a == p_v || m_edges[i].m_b == p_v) {
-			return i;
+	int n = m_numC;
+	sUnk0x5071c0* e = m_edges;
+	for (; n > 0; n--, e++) {
+		if (e->m_a == p_v || e->m_b == p_v) {
+			return m_numC - n;
 		}
 	}
 	return -1;
@@ -252,10 +297,11 @@ int sHullHits::FUN_0050bbd0(sHullVertex* p_v)
 // FUNCTION: LEGORACERS2 0x50bc00
 int sHullHits::FUN_0050bc00(sHullVertex* p_v)
 {
-	int i;
-	for (i = 0; i < m_numB; i++) {
-		if (m_verts[i] == p_v) {
-			return i;
+	sHullVertex** v = m_verts;
+	int n = m_numB;
+	for (; n > 0; n--, v++) {
+		if (*v == p_v) {
+			return m_numB - n;
 		}
 	}
 	return -1;
@@ -328,13 +374,14 @@ int FUN_0050bc70(sHullTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullV
 // FUNCTION: LEGORACERS2 0x50bea0
 int sHullHits::FUN_0050bea0(sHullVertex* p_a, sHullVertex* p_b)
 {
-	int i;
-	for (i = 0; i < m_numA; i++) {
-		sHullVertex** v = m_tris[i]->m_verts;
+	int n = m_numA;
+	sHullTriangle** t = m_tris;
+	for (; n > 0; n--, t++) {
+		sHullVertex** v = (*t)->m_verts;
 		int j;
 		for (j = 0; j < 3; j++) {
 			if (v[j] == p_a || v[j] == p_b) {
-				return i;
+				return m_numA - n;
 			}
 		}
 	}
@@ -359,22 +406,17 @@ int sHullHits::FUN_0050bef0(sHullVertex* p_a, sHullVertex* p_b)
 // FUNCTION: LEGORACERS2 0x50bf30
 void sHullHits::FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b)
 {
-	int i;
-	for (i = 0; i < m_numB; i++) {
-		if (m_verts[i] == p_a) {
-			m_verts[i] = (sHullVertex*) m_unk0x2c0[1];
-			m_numB--;
-			m_unk0x2c0[1] = i;
-			break;
-		}
+	int i = FUN_inline_FindVert(this, p_a);
+	if (i >= 0) {
+		m_verts[i] = (sHullVertex*) m_unk0x2c0[1];
+		m_unk0x2c0[1] = i;
+		m_numB--;
 	}
-	for (i = 0; i < m_numB; i++) {
-		if (m_verts[i] == p_b) {
-			m_verts[i] = (sHullVertex*) m_unk0x2c0[1];
-			m_numB--;
-			m_unk0x2c0[1] = i;
-			break;
-		}
+	i = FUN_inline_FindVert(this, p_b);
+	if (i >= 0) {
+		m_verts[i] = (sHullVertex*) m_unk0x2c0[1];
+		m_unk0x2c0[1] = i;
+		m_numB--;
 	}
 }
 
@@ -481,11 +523,12 @@ int sHullVertex::FUN_0050c9b0(sHullVertex* p_a, sHullVertex* p_b, float p_t)
 // FUNCTION: LEGORACERS2 0x50ca30
 int sHullHits::FUN_0050ca30(sHullVertex* p_v)
 {
-	int i;
-	for (i = 0; i < m_numA; i++) {
-		sHullTriangle* tri = m_tris[i];
+	sHullTriangle** t = m_tris;
+	int n = m_numA;
+	for (; n > 0; n--, t++) {
+		sHullTriangle* tri = *t;
 		if (tri->m_verts[0] == p_v || tri->m_verts[1] == p_v || tri->m_verts[2] == p_v) {
-			return i;
+			return m_numA - n;
 		}
 	}
 	return -1;
@@ -495,11 +538,12 @@ int sHullHits::FUN_0050ca30(sHullVertex* p_v)
 // FUNCTION: LEGORACERS2 0x50ca70
 int sHullHits::FUN_0050ca70(sVec3* p_normal)
 {
-	int i;
-	for (i = 0; i < m_numA; i++) {
-		sVec3* n = &m_tris[i]->m_normal;
+	sHullTriangle** t = m_tris;
+	int cnt = m_numA;
+	for (; cnt > 0; cnt--, t++) {
+		sVec3* n = &(*t)->m_normal;
 		if (n->m_z * p_normal->m_z + n->m_y * p_normal->m_y + n->m_x * p_normal->m_x > 0.99f) {
-			return i;
+			return m_numA - cnt;
 		}
 	}
 	return -1;
@@ -512,23 +556,13 @@ void sHullHits::FUN_0050cad0(sHullTriangle* p_tri)
 	int k;
 	for (k = 0; k < 3; k++) {
 		sHullVertex* v = p_tri->m_verts[k];
-		int i;
-		for (i = 0; i < m_numB; i++) {
-			if (m_verts[i] == v) {
-				m_verts[i] = (sHullVertex*) m_unk0x2c0[1];
-				m_unk0x2c0[1] = i;
-				m_numB--;
-				break;
-			}
+		int i = FUN_inline_FindVert(this, v);
+		if (i >= 0) {
+			FUN_inline_FreeVert(this, i);
 		}
-		for (i = 0; i < m_numC; i++) {
-			if (m_edges[i].m_a == v || m_edges[i].m_b == v) {
-				m_edges[i].m_a = (sHullVertex*) m_unk0x2c0[0];
-				m_edges[i].m_b = (sHullVertex*) m_unk0x2c0[0];
-				m_unk0x2c0[0] = i;
-				m_numC--;
-				break;
-			}
+		i = FUN_inline_FindEdge(this, v);
+		if (i >= 0) {
+			FUN_inline_FreeEdge(this, i);
 		}
 	}
 }

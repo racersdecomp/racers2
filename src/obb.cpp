@@ -658,9 +658,7 @@ void sUnk0x5069e0Obj::FUN_005069e0(sUnk0x4faea0Arg* p_out)
 {
 	float* f = (float*) this;
 	float* o = (float*) p_out;
-	o[0] = f[0];
-	o[1] = f[1];
-	o[2] = f[2];
+	*(sVec3*) o = *(sVec3*) f;
 	o[3] = sqrtf(f[14] * f[14] + f[13] * f[13] + f[12] * f[12]);
 }
 
@@ -842,13 +840,13 @@ void FUN_00507120(sVec3* p_dst, sVec3 p_v)
 // FUNCTION: LEGORACERS2 0x507170
 void FUN_00507170(sVec3* p_dst, sVec3 p_v)
 {
-	if (p_dst->m_x < p_v.m_x) {
+	if (p_v.m_x > p_dst->m_x) {
 		p_dst->m_x = p_v.m_x;
 	}
-	if (p_dst->m_y < p_v.m_y) {
+	if (p_v.m_y > p_dst->m_y) {
 		p_dst->m_y = p_v.m_y;
 	}
-	if (p_dst->m_z < p_v.m_z) {
+	if (p_v.m_z > p_dst->m_z) {
 		p_dst->m_z = p_v.m_z;
 	}
 }
