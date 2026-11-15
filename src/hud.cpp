@@ -2019,7 +2019,7 @@ void cHud::FUN_00432ae0()
 }
 
 // GLOBAL: LEGORACERS2 0x530938
-const double g_unk0x530938 = 0.001;
+const double g_unk0x530938 = 0.001f; // the original widens the float constant
 
 // FUNCTION: LEGORACERS2 0x432c30
 int cHud::FUN_00432c30(cObject* p_object, sVec2* p_screen, float* p_distance)

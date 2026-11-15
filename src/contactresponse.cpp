@@ -9,7 +9,7 @@
 const float g_unk0x533b9c = 0.06666667f;
 
 // GLOBAL: LEGORACERS2 0x537234
-const float g_unk0x537234 = 0.4f;
+const float g_unk0x537234 = 0.39999998f; // 0x3ecccccc
 
 struct sVec3Zero : public sVec3 {
 	sVec3Zero()

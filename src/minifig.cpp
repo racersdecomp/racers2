@@ -24,7 +24,7 @@ inline void cUnk0x46a100::FUN_0046a100(sVec3* p_out) { ((cCarBuilderScreen*) thi
 // statics, not reproduced), 0x4515c0 (the default cUnk0x54 at 0x56f638).
 
 // GLOBAL: LEGORACERS2 0x531b1c
-const float g_unk0x531b1c = 2.237f; // metres per second to miles per hour
+const float g_unk0x531b1c = 2.2374146f; // metres per second to miles per hour
 
 // GLOBAL: LEGORACERS2 0x531b20
 const float g_unk0x531b20 = 3.6f;
