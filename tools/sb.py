@@ -106,6 +106,60 @@ class OursSyms:
         return False
 
 
+class DataMap:
+    """Original data address -> our address: GLOBAL annotations (src/) paired by variable name with the .map's
+    data publics; an address inside a global maps to the same offset in ours (game manager members, statics)."""
+
+    ANN = re.compile(r"//\s*GLOBAL:\s*LEGORACERS2\s+(0x[0-9a-fA-F]+)")
+    NAME = re.compile(r"(?:^|[\s\*&])(\w+)\s*(?:\[[^\]]*\]\s*)*(?:=|;|\()")
+
+    def __init__(self, build=BUILD):
+        pub = {}
+        pat = re.compile(r"^\s*000[23]:[0-9a-f]{8}\s+(\S+)\s+([0-9a-f]{8})")
+        for line in (build / "LEGORacers2.map").read_text(errors="replace").splitlines():
+            m = pat.match(line)
+            if m:
+                s = m.group(1)
+                n = s[1:].split("@", 1)[0] if s.startswith("?") else s.lstrip("_")
+                pub.setdefault(n, int(m.group(2), 16))
+        self.pairs = []
+        for f in sorted(list((ROOT / "src").glob("*.cpp")) + list((ROOT / "src").glob("*.h"))):
+            lines = f.read_text(errors="replace").splitlines()
+            for i, l in enumerate(lines):
+                m = self.ANN.search(l)
+                if not m:
+                    continue
+                for nxt in lines[i + 1:i + 4]:
+                    t = nxt.strip()
+                    if not t or t.startswith("//"):
+                        continue
+                    nm = self.NAME.search(t.split("//")[0])
+                    if nm and nm.group(1) in pub:
+                        self.pairs.append((int(m.group(1), 16), pub[nm.group(1)], nm.group(1)))
+                    break
+        self.pairs.sort()
+        self.starts = [p[0] for p in self.pairs]
+        self.ourstarts = sorted(p[1] for p in self.pairs)
+
+    def ours(self, a, maxoff=0x40000):
+        i = bs.bisect_right(self.starts, a) - 1
+        if i < 0 or a - self.pairs[i][0] > maxoff:
+            return None
+        o, u, n = self.pairs[i]
+        return u + (a - o)
+
+    def translate_expr(self, expr):
+        """Probe / trace expression "A>OFF>OFF" (or "A;B"): the head addresses become ours."""
+        out = []
+        for part in expr.split(";"):
+            head, *rest = part.split(">")
+            u = self.ours(int(head, 16))
+            if u is None:
+                raise ValueError(f"no counterpart for {head} in our exe")
+            out.append(">".join([f"{u:#x}"] + rest))
+        return ";".join(out)
+
+
 def tap_syms(syms):
     lines = []
     for o, k in TAP_ORIG.items():
