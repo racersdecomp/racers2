@@ -282,7 +282,8 @@ done:
 		return 0;
 	}
 
-	scale = (float) (int) g_unk0x579140 * (1.0f / 30.0f) * g_unk0x579114;
+	scale = (float) (int) g_unk0x579140 * (1.0f / 30.0f);
+	scale *= g_unk0x579114;
 	g_renderer->VTable0x11c(m_id, m_frames[0]);
 	for (i = 1; i < m_frameCount; i++) {
 		m_times[i] += m_times[i - 1];
