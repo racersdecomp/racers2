@@ -38,12 +38,12 @@ public:
 	virtual int VTable0x34() = 0; // format flags
 	virtual char* VTable0x38(int p_index) = 0; // data pointer; the vertex data is VTable0x38(0) + VTable0x3c()
 	virtual int VTable0x3c() = 0;
-	virtual void VTable0x40() = 0;
-	virtual void VTable0x44() = 0;
-	virtual void VTable0x48() = 0;
+	virtual int VTable0x40() = 0; // offset of the normals
+	virtual int VTable0x44() = 0; // offset of the colours
+	virtual int VTable0x48() = 0; // offset of the texture coordinates
 	virtual void VTable0x4c(int p_index) = 0; // seek
 	virtual void VTable0x50() = 0;           // next vertex
-	virtual void VTable0x54() = 0;
+	virtual float* VTable0x54(int p_index) = 0; // position of a vertex
 	virtual sVec3* VTable0x58() = 0; // current vertex position
 	virtual void VTable0x5c() = 0;
 	virtual void VTable0x60() = 0;

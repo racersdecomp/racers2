@@ -2,16 +2,40 @@
 #define WATERSHEET_H
 
 #include "model.h"
+#include "name.h"
 #include "objectlist.h"
+#include "objflags.h"
+
+extern char g_unk0x553888[]; // 0x80 bytes, empty name
 
 // Unit 0x4f6f50 - 0x4f8450. A grid of water drawn as one mesh; the heights are simulated on the
 // CPU (FUN_004f7c90 is the wave equation step). The names are guesses from the factory string
 // "cWaterSheet" at 0x54b944 and the behaviour.
 
-// Description of a water sheet, 0x1d4 bytes; the object keeps a copy of it at +0xd4. Only the
-// fields the unit uses are named, the rest is padding.
+// Head of the description: flags 0, name "NoName", parent "" (the constructor is inline in the
+// original: it copies the pieces).
+struct sWaterSheetDescHead {
+	sWaterSheetDescHead(const sObjectFlags& p_flags, const sName24& p_name, const sName24& p_parentName)
+		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
+	{
+	}
+
+	sObjectFlags m_flags; // 0x00
+	sName24 m_name;       // 0x04
+	sName24 m_parentName; // 0x1c
+};
+
+// Description of a water sheet, 0x1d4 bytes; the object keeps a copy of it at +0xd4.
+// SIZE 0x1d4
 struct sWaterSheetDesc {
-	char m_unk0x00[0x134];
+	sWaterSheetDesc()
+		: m_head(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24(g_unk0x553888))
+	{
+	}
+
+	sWaterSheetDescHead m_head; // 0x00
+	sFileName m_unk0x34;  // 0x34 the texture (the first layer)
+	sFileName m_unk0xb4;  // 0xb4 the second texture (reflection?), empty = none
 	sVec3 m_pos;      // 0x134
 	sQuat m_rot;      // 0x140
 	int m_unk0x150;   // 0x150 grid width (log2 + 3 after construction: then 1 << that)
@@ -20,27 +44,24 @@ struct sWaterSheetDesc {
 	float m_unk0x15c; // 0x15c
 	float m_unk0x160; // 0x160
 	float m_unk0x164; // 0x164
-	int m_unk0x168;   // 0x168
-	int m_unk0x16c;   // 0x16c
+	float m_unk0x168; // 0x168 strength of a drop
+	int m_unk0x16c;   // 0x16c interval of the drops, 0 = none
 	float m_unk0x170; // 0x170 damping
-	char m_unk0x174[0x1b8 - 0x174];
-	float m_unk0x1b8; // 0x1b8
-	int m_unk0x1bc;   // 0x1bc
-	char m_unk0x1c0[0x1cc - 0x1c0];
+	sMaterialInfo m_material; // 0x174 (ambient 0x184 - 0x18c, opacity 0x1b8, blend flag 0x1bc)
 	float m_unk0x1cc; // 0x1cc
 	float m_unk0x1d0; // 0x1d0
 };
 
-// Release-on-destroy object kept in cWaterSheet::m_unk0xbc (called through slot 0).
-class cWaterSheetBuffer {
-public:
-	virtual void VTable0x00() = 0;
+// The description as the editor stores it: the same 0x194 bytes copied and the fields moved.
+// SIZE 0x194
+struct sWaterSheetFileRec {
+	int m_w[0x65];
 };
 
-// Height sample: current and previous height?
+// Height and velocity of one grid point.
 struct sWaterSheetSample {
-	float m_unk0x00;
-	float m_unk0x04;
+	float m_unk0x00; // 0x00 height
+	float m_unk0x04; // 0x04 velocity
 };
 
 // SIZE 0x3a8
@@ -50,8 +71,8 @@ public:
 	cWaterSheet(sObjectDesc* p_desc); // 0x4f6f70, out of line
 	~cWaterSheet();                   // 0x4f71e0 (0x4f71c0 is the scalar deleting destructor)
 
-	virtual void FUN_004a2f10();                  // 0x4f71f0 (stub)
-	virtual int VTable0x18(float p_time);         // 0x4f78b0 (stub)
+	virtual void FUN_004a2f10();                  // 0x4f71f0 
+	virtual int VTable0x18(float p_time);         // 0x4f78b0 
 	virtual void FUN_004a2fe0();                  // 0x4f75c0
 	virtual void VTable0x30();                    // 0x4f8050
 	virtual void VTable0x34(int p_a);             // 0x4f81d0
@@ -80,8 +101,8 @@ public:
 	int m_unk0xb0;    // 0xb0
 	int m_unk0xb4;    // 0xb4
 	sWaterSheetSample* m_unk0xb8;      // 0xb8
-	cWaterSheetBuffer* m_unk0xbc[4];   // 0xbc
-	int m_unk0xcc;                     // 0xcc
+	cIndexBufferView* m_unk0xbc[4];    // 0xbc index buffers, one per level of detail
+	cVertexBufferView* m_unk0xcc;      // 0xcc
 	sModelMesh* m_unk0xd0;        // 0xd0
 	sWaterSheetDesc m_desc;            // 0xd4
 	unsigned char m_unk0x2a8[0x100];   // 0x2a8
@@ -94,7 +115,7 @@ public:
 
 	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc); // 0x4f8290
 	virtual int VTable0x08() { return 2; }                            // 0x49a730
-	virtual int VTable0x0c(int p_a, int p_b, int p_c, int p_d);       // 0x4f82c0 (slot 3)
+	virtual int VTable0x0c(sWaterSheetDesc* p_desc, int* p_size, int p_mode, unsigned int p_avail); // 0x4f82c0 (slot 3): convert an editor record
 };
 
 #endif // WATERSHEET_H

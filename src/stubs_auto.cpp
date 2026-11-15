@@ -60,8 +60,6 @@
 #include "pickupmanager.h"
 #include "profile.h"
 #include "racemanager.h"
-#include "rendergroupcache.h"
-#include "renderstate.h"
 #include "sclist32.h"
 #include "scrollingmenu.h"
 #include "skidmark.h"
@@ -1117,28 +1115,6 @@ void cDisplay::FUN_004dbbe0()
 // autostub: ?FUN_004dd240@cUnk0x245e8@@QAEXH@Z
 // STUB: LEGORACERS2 0x4dd240
 void cUnk0x245e8::FUN_004dd240(int)
-{
-}
-
-// autostub: ?FUN_004e67c0@cObjectList@@QAEXM@Z
-// STUB: LEGORACERS2 0x4e67c0
-void cObjectList::FUN_004e67c0(float)
-// autostub: ?FUN_004e1c80@cMaterialList@@QAEHH@Z
-// STUB: LEGORACERS2 0x4e1c80
-int cMaterialList::FUN_004e1c80(int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004e1e60@cDisplay@@QAEXH@Z
-// STUB: LEGORACERS2 0x4e1e60
-void cDisplay::FUN_004e1e60(int)
-{
-}
-
-// autostub: ?FUN_004e1fa0@cDisplay@@QAEXXZ
-// STUB: LEGORACERS2 0x4e1fa0
-void cDisplay::FUN_004e1fa0()
 {
 }
 
