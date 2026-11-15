@@ -164,6 +164,8 @@ public:
 	void FUN_00473f80(sVec3* p_pos, float p_scale);
 	void FUN_00473fb0(sVec3* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d);
 	void FUN_00474170(sVec3* p_pos, int p_a, int p_b, cModel* p_model); // spawn rock particles (boulderspitter.cpp)
+	void FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, int p_d, unsigned int p_colour1, unsigned int p_colour2, int p_e); // (corkscrew.cpp)
+	void FUN_004741d0(sVec3* p_pos, float p_scale, int p_type); // spawn sparks (corkscrew.cpp, bloodhound.cpp)
 
 	char m_unk0x00[0xd0]; // 0x00
 };

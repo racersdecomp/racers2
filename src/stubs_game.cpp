@@ -880,6 +880,21 @@ void cMobileBody::Body0x3c(int p_a, int p_b) {}
 #include "bloodhound.h"
 
 // STUB: LEGORACERS2 0x4741d0
-void cBhEffects::FUN_004741d0(sVec3* p_pos, float p_scale, int p_type)
+void cUnk0x4731f0::FUN_004741d0(sVec3* p_pos, float p_scale, int p_type)
+{
+}
+
+// ---------------------------------------------------------------------------
+// u5 support: corkscrew.cpp (cCorkscrew)
+// ---------------------------------------------------------------------------
+#include "corkscrew.h"
+
+// The shared empty constructor 0x409190 (folded; not annotated).
+sCorkVertex::sCorkVertex()
+{
+}
+
+// STUB: LEGORACERS2 0x474010
+void cUnk0x4731f0::FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, int p_d, unsigned int p_colour1, unsigned int p_colour2, int p_e)
 {
 }

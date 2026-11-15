@@ -82,7 +82,7 @@ public:
 // g_unk0x55449c->m_unk0x64 (cUnk0x4731f0): spawns an effect.
 class cBhEffects {
 public:
-	void FUN_004741d0(sVec3* p_pos, float p_scale, int p_type);
+	void FUN_004741d0(sVec3* p_pos, float p_scale, int p_type) { ((cUnk0x4731f0*) this)->FUN_004741d0(p_pos, p_scale, p_type); }
 };
 // The shadow object at model + 0x28.
 class cBhShadow {
