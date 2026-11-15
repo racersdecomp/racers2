@@ -168,7 +168,7 @@ void cHud::FUN_004a2fe0()
 	cObject::FUN_004a2fe0();
 }
 
-// STUB: LEGORACERS2 0x42f490
+// FUNCTION: LEGORACERS2 0x42f490
 void cHud::FUN_0042f490(cHudCar* p_car)
 {
 	int i;
@@ -385,9 +385,35 @@ cHudManager::~cHudManager()
 {
 }
 
-// STUB: LEGORACERS2 0x432ec0
+// FUNCTION: LEGORACERS2 0x432ec0
 void cHudManager::FUN_004a2f10()
 {
+	cObject::FUN_004a2f10();
+	m_layout.FUN_0042d9c0();
+	g_unk0x554488->FUN_004342a0(m_unk0x3d0);
+	if (m_unk0x3d0 == 0) {
+		FUN_0042d270();
+	}
+
+	sHudDescHead head(6, sName24("NoName"), sName24(g_unk0x553888));
+	sHudDesc desc(head, this);
+	if (g_unk0x53e3c0->m_unk0x00 == 1) {
+		m_count = 2;
+	}
+	else {
+		m_count = 1;
+	}
+
+	for (int i = 0; i < m_count; i++) {
+		char name[0x10];
+		sprintf(name, "HUD %d", i);
+		*(sName24*) desc.m_head.m_name = sName24(name);
+		cHud* hud = new cHud((sObjectDesc*) &desc);
+		m_huds[i] = hud;
+		hud->FUN_004a2f10();
+		unsigned int& flags = m_huds[i]->m_flags;
+		flags |= 0x400000;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x433000

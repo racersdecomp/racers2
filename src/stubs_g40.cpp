@@ -65,3 +65,22 @@ sUnk0x554474* g_unk0x554474;
 
 // GLOBAL: LEGORACERS2 0x554450
 int g_unk0x554450;
+
+// STUB: LEGORACERS2 0x42d9c0
+void sHudLayout::FUN_0042d9c0()
+{
+}
+
+// STUB: LEGORACERS2 0x4342a0
+void cUnk0x554488::FUN_004342a0(void* p_owner)
+{
+}
+
+// STUB: LEGORACERS2 0x42d270
+void cHudManager::FUN_0042d270()
+{
+}
+
+// The empty string used as a name.
+// GLOBAL: LEGORACERS2 0x553888
+char g_unk0x553888[1];

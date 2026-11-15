@@ -26,6 +26,7 @@ struct sHudTexRect {
 class cUnk0x554488 {
 public:
 	void FUN_00434b20(void* p_owner);
+	void FUN_004342a0(void* p_owner);
 
 	int m_unk0x00;                // 0x00
 	sHudTexRect m_rects[1];       // 0x04 (the entries from 30 on, at 0x25c, are the place and digit glyphs)
@@ -127,6 +128,7 @@ extern sUnk0x554478* g_unk0x554478;
 
 // Table of the 2D positions of the HUD elements, at +0x64 of cHudManager (0x42d9c0 builds it).
 struct sHudLayout {
+	void FUN_0042d9c0();              // 0x42d9c0, not in this unit
 	sVec2* FUN_0042dd40(int p_index); // 0x42dd40, not in this unit
 
 	char m_unk0x00[0x36c]; // 0x00
@@ -289,6 +291,33 @@ public:
 	float m_unk0x204;           // 0x204
 };
 
+// The empty string (0x553888, in .data) that sName24 constructors are given.
+extern char g_unk0x553888[];
+
+// Head of the description handed to cHud's constructor (the part cObject reads). The names are
+// plain arrays here: the original assigns them without calling sName24's default constructor.
+// SIZE 0x34
+struct sHudDescHead {
+	sHudDescHead(unsigned int p_flags, const sName24& p_name, const sName24& p_parentName)
+	{
+		m_flags = p_flags;
+		*(sName24*) m_name = p_name;
+		*(sName24*) m_parentName = p_parentName;
+	}
+
+	unsigned int m_flags;    // 0x00
+	char m_name[0x18];       // 0x04
+	char m_parentName[0x18]; // 0x1c
+};
+
+// SIZE 0x38
+struct sHudDesc {
+	sHudDesc(const sHudDescHead& p_head, cHudManager* p_owner) : m_head(p_head), m_owner(p_owner) {}
+
+	sHudDescHead m_head;  // 0x00
+	cHudManager* m_owner; // 0x34
+};
+
 // The HUD manager, creates one cHud per player ("HUD %d"). SIZE 0x3f4.
 // VTABLE: LEGORACERS2 0x530940
 class cHudManager : public cObject {
@@ -301,6 +330,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x432e80
 	virtual int VTable0x50() { return sizeof(*this); }
 
+	void FUN_0042d270();               // 0x42d270, not in this unit
 	void FUN_00433050(cHudCar* p_car); // 0x433050: attach the first HUD of type 7 to a car
 	void FUN_00433090();               // 0x433090
 	void FUN_004330c0(cObject* p_car, int p_flag); // 0x4330c0
