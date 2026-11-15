@@ -2,6 +2,7 @@
 #define OCCLUSION_H
 
 #include "maths.h"
+#include "d3dbuffer.h"
 
 // Terrain occlusion map (unit 0x4d2c90 - 0x4d62a0). A quad tree of boxes over the terrain cells
 // (strings "Occlusion quad trees", "Generating occlusion information, please wait ...") plus a
@@ -58,12 +59,15 @@ struct sOcclusionFrustum {
 	int m_count;         // 0x94
 };
 
-// Source vertex buffer (system memory copy of vertices); the constructor 0x4b5f10 is in another
-// unit (stubs_u2.cpp has a copy). Only the fields this unit reads are named.
+// Source vertex buffer (system memory copy of vertices): a view of d3dbuffer.h sVertexSource, whose
+// layout function 0x4b5f10 (aitrack.cpp) is the "constructor". Only the fields this unit reads are named.
 // SIZE 0x28
 class cSourceVertexBuffer {
 public:
-	cSourceVertexBuffer(unsigned short p_flags, short p_count, int p_unk, int p_align);
+	cSourceVertexBuffer(unsigned short p_flags, short p_count, int p_unk, int p_align)
+	{
+		((sVertexSource*) this)->FUN_004b5f10(p_flags, p_count, p_unk, p_align);
+	}
 
 	int m_posOffset;            // 0x00 offset of the position in a vertex
 	int m_unk0x04;              // 0x04

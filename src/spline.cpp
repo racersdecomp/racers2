@@ -128,11 +128,6 @@ public:
 };
 
 
-// sUnk0x08 setter (0x4b5fd0, stubs_u19.cpp).
-struct sSplineLayer : public sUnk0x08 {
-	void FUN_004b5fd0(int p_id, short p_texture, unsigned char p_a, unsigned char p_b);
-};
-
 // 4 equal bytes copied as one dword.
 struct sSplineColour {
 	sSplineColour(unsigned char p_v)
@@ -1004,7 +999,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	short layerCount = layers->m_count;
 	if (layerCount < 4) {
 		layers->m_count = layerCount + 1;
-		((sSplineLayer*) &layers->m_layers[layerCount])->FUN_004b5fd0(0, texture, 0, 3);
+		layers->m_layers[layerCount].FUN_004b5fd0(0, texture, 0, 3);
 		layers->m_mask = layers->m_mask | 1;
 	}
 

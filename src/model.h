@@ -400,6 +400,8 @@ struct sUnk0x08 {
 		m_unk0x04.m_unk0x03 = 3;
 	}
 
+	void FUN_004b5fd0(int p_id, short p_texture, unsigned char p_a, unsigned char p_b); // aitrack.cpp
+
 	sUnk0x08& operator=(const sUnk0x08& p_other)
 	{
 		m_unk0x00 = p_other.m_unk0x00;
