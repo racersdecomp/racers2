@@ -1,5 +1,6 @@
 #include "legocar.h"
 #include <math.h>
+#include <string.h>
 
 // Static initialisers: 0x440610/0x440620 (2 pi, from maths.h), 0x440630 (g_noname), 0x440650,
 // 0x440680, 0x4406b0, 0x4406e0 (float constants), 0x440710 (wheel model names), 0x440800 (factory).
@@ -741,4 +742,30 @@ void cCarShellManager::FUN_00445560()
 		b = a;
 	}
 	m_unk0x30 = (float) sqrt(b);
+}
+
+// FUNCTION: LEGORACERS2 0x445a80
+void cLegoCar::FUN_00445a80(int p_a, cUnk0x48* p_model)
+{
+	int count;
+	char* base = *(char**) ((char*) p_model + 8);
+	char tracks[] = "TRACKS";
+	count = *(int*) (base + 0x20);
+	for (int i = 0; i < count; i++) {
+		char* group = *(char**) (base + 0xc) + i * 0x14;
+		int n = *(int*) (group + 8);
+		char* entry = *(char**) (group + 0x10);
+		for (; n > 0; n--, entry += 0x3c) {
+			sUnk0x4c06d0* material = g_renderer->FUN_004c06d0(*(short*) (entry + 4));
+			if (material && !strcmp((char*) material + 0x4c, tracks)) {
+				if (p_a == 1) {
+					g_unk0x5543f8.FUN_0045edf0((int) p_model, this ? (cMobileBody*) this : 0, *(short*) (entry + 0x20));
+				}
+				else {
+					g_unk0x5543f8.FUN_0045ee30((int) p_model);
+				}
+				return;
+			}
+		}
+	}
 }
