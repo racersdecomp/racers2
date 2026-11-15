@@ -49,8 +49,9 @@ int cUnk0x67a318::VTable0x50()
 // FUNCTION: LEGORACERS2 0x4bd3c0
 int cUnk0x67a318::VTable0x18(float p_time)
 {
-	for (int i = 0; i < m_count; i++) {
-		m_clients[i]->VTable0x04();
+	cUnk0x67a318Client** p = m_clients;
+	for (int i = 0; i < m_count; i++, p++) {
+		(*p)->VTable0x04();
 	}
 
 	return 1;
@@ -70,8 +71,9 @@ void cUnk0x67a318::FUN_004aa790()
 
 	((cUnk0x549dfcParticleView*) g_unk0x549dfc)->VTable0x124(5);
 
-	for (int i = 0; i < m_count; i++) {
-		m_clients[i]->VTable0x08();
+	cUnk0x67a318Client** p = m_clients;
+	for (int i = 0; i < m_count; i++, p++) {
+		(*p)->VTable0x08();
 	}
 
 	((cUnk0x549dfcParticleView*) g_unk0x549dfc)->VTable0x124(6);

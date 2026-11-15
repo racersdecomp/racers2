@@ -412,7 +412,8 @@ int cNetwork::FUN_004b1db0(int p_provider)
 	int offset;
 	int i;
 
-	buffer = cMemManager::GetInstance()->FUN_004a40d0(size, "Temporary network devices");
+	cMemManager* mm = cMemManager::GetInstance();
+	buffer = mm->FUN_004a40d0(size, "Temporary network devices");
 	if (m_peer->EnumServiceProviders(&m_providers[p_provider].m_guid, NULL, (DPN_SERVICE_PROVIDER_INFO*) buffer, &size,
 									 &count, 0) != 0) {
 		cMemManager::GetInstance()->Free(buffer);
@@ -865,13 +866,13 @@ void cNetwork::FUN_004b2870(int p_id, cControllerRecord* p_record)
 	if (0 < m_numPlayers) {
 		int offset = 0;
 		do {
-			sNetPlayer* player = (sNetPlayer*) ((char*) m_players + offset);
+			sNetPlayer* player = (sNetPlayer*) (offset + (char*) m_players);
 			if (player->m_playerId == p_id) {
 				player->m_record = p_record;
-				if (p_id == FUN_004b27d0()) {
-					p_record->m_unk0x178 = 0;
-				} else {
+				if (p_id != FUN_004b27d0()) {
 					p_record->m_unk0x178 = 1;
+				} else {
+					p_record->m_unk0x178 = 0;
 				}
 			}
 			i++;
