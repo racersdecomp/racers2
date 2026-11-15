@@ -591,8 +591,9 @@ void cMiniFigPart::FUN_004c1e10(int p_a)
 }
 
 // STUB: LEGORACERS2 0x452fc0
-void cMiniFigPart::FUN_00452fc0()
+int cMiniFigPart::FUN_00452fc0()
 {
+	return 0;
 }
 
 // STUB: LEGORACERS2 0x452a40
@@ -1527,7 +1528,7 @@ int cMobileBody::VTable0x34(int p_a)
 	return 0;
 }
 void cMobileBody::VTable0x38(int p_a) {}
-void cMobileBody::VTable0x3c(int p_a, int p_b) {}
+void cMobileBody::Body0x3c(int p_a, int p_b) {}
 void cMobileBody::VTable0x44(sVec3* p_pos, sQuat* p_rot) {}
 void cMobileBody::VTable0x4c() {}
 
@@ -1554,17 +1555,76 @@ void cUnk0x48::FUN_0043ff70()
 {
 }
 
-// STUB: LEGORACERS2 0x44fac0
-void cMiniFig::FUN_0044fac0(float p_time)
+// Callees of the minifig unit that live in other units.
+// STUB: LEGORACERS2 0x452460
+cMiniFigBase::cMiniFigBase(sGeneralMobileDesc* p_desc) : cUnk0x5308d0(0, p_desc) {}
+
+// STUB: LEGORACERS2 0x44d870
+const sFileName* cUnk0x554494::FUN_0044d870(int p_a, int p_b)
 {
+	return 0;
 }
 
-// STUB: LEGORACERS2 0x450070
-void cMiniFig::FUN_00450070(float p_time)
+// STUB: LEGORACERS2 0x44a4f0
+unsigned int* cMiniFigCar::FUN_0044a4f0(int p_a)
 {
+	static unsigned int s_input;
+	return &s_input;
 }
 
-// STUB: LEGORACERS2 0x450720
-void cMiniFig::FUN_00450720(float p_time)
+// STUB: LEGORACERS2 0x4c5680
+void cUnk0x4c5560::FUN_004c5680(int p_slot) {}
+
+// STUB: LEGORACERS2 0x4c56e0
+void cUnk0x4c5560::FUN_004c56e0(float p_a, int p_slot) {}
+
+// STUB: LEGORACERS2 0x4c5700
+float cUnk0x4c5560::FUN_004c5700(int p_slot)
 {
+	return 0.0f;
 }
+
+// STUB: LEGORACERS2 0x4c2770
+void cMiniFigPart::FUN_004c2770(float p_angle) {}
+
+// STUB: LEGORACERS2 0x4524c0
+void cMiniFigPart::FUN_004524c0(cMiniFigCar* p_car, int p_a) {}
+
+// STUB: LEGORACERS2 0x452a80
+void cMiniFigPart::FUN_00452a80(float p_a) {}
+
+// STUB: LEGORACERS2 0x453210
+void cMiniFigPart::FUN_00453210(int p_a) {}
+
+// STUB: LEGORACERS2 0x4c75d0
+void cUnk0x38::FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b) {}
+
+// STUB: LEGORACERS2 0x4c04e0
+void sMiniFigShieldDesc::FUN_004c04e0(const char* p_name) {}
+
+// STUB: LEGORACERS2 0x4c0770
+int cUnk0x549dfcView::FUN_004c0770(void* p_desc, int p_a)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4c0b70
+int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4403a0
+float cUnk0x4403a0::FUN_004403a0()
+{
+	return 0.0f;
+}
+
+// GLOBAL: LEGORACERS2 0x5430f8
+cUnk0x5430f8* g_unk0x5430f8;
+
+// STUB: LEGORACERS2 0x4403f0
+void cUnk0x5430f8::FUN_004403f0(const sMiniFigColour* p_colour, float p_strength) {}
+
+// STUB: LEGORACERS2 0x4766c0
+void cUnk0x4766c0::FUN_004766c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag) {}

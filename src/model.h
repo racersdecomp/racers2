@@ -187,6 +187,8 @@ public:
 	sUnk0x4c06d0* FUN_004c06d0(int p_id);
 	void FUN_004c0ee0(int p_id, int p_flag);
 	void FUN_004c1050(int p_id);
+	int FUN_004c0770(void* p_desc, int p_a);
+	int FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
 	void FUN_004c14f0(int p_flag);
 
 	char m_unk0x04[0x78];       // 0x04
@@ -355,6 +357,7 @@ public:
 	}
 
 	void FUN_004c6d60(cUnk0x38* p_other); // copy, shadow unit
+	void FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b); // shadow unit
 
 	int m_unk0x00;   // 0x00
 	int m_unk0x04;   // 0x04
