@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Integrator helper: land a worker branch on `integration` when it merges cleanly and does not regress.
 
-  tools/land.sh <branch> [--wt DIR] [--no-build]
+  tools/land.sh <branch|commit> [--wt DIR] [--no-build] [--name LABEL]
 
 Works in the integrator worktree (default ../lr2-wt/integrator, branch integration; --wt or LR2_INTEGRATOR
 selects another worktree, e.g. a scratch worktree for testing). Steps:
@@ -11,17 +11,21 @@ selects another worktree, e.g. a scratch worktree for testing). Steps:
   3. `precheck.sh --base ORIG`: static checks a-d,g, clean-incremental build (tools/cmp.sh regenerates
      src/stubs_auto.cpp through autostub.py), reccmp delta vs ORIG (check e: every function at 100% in ORIG
      must still be), new FAILs in a-d,g compared with the baseline
+     A conflict in src/stubs_auto.cpp alone (generated file) is resolved automatically: ours is taken and the
+     build regenerates it (never hand-merge it). Other conflicting files still abort as above.
   4. all good -> commit the regenerated stubs (amended into the merge commit, or a new commit after a
      fast-forward), print the delta, exit 0. Anything bad -> `git reset --hard ORIG`, print a short report, exit 1.
 Nothing is ever pushed.
 """
 import os
 import re
+import shutil
 import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHARED = os.environ.get('LR2_SHARED', ROOT)
+GEN = 'src/stubs_auto.cpp'
 
 
 def sh(cmd, cwd, check=False):
@@ -60,7 +64,14 @@ def main():
     nobuild = '--no-build' in a
     if '--wt' in a:
         wt = a[a.index('--wt') + 1]
-    args = [x for i, x in enumerate(a) if not x.startswith('--') and (i == 0 or a[i - 1] != '--wt')]
+    name = a[a.index('--name') + 1] if '--name' in a else None
+    args = [x for i, x in enumerate(a) if not x.startswith('--') and (i == 0 or a[i - 1] not in ('--wt', '--name'))]
+    if not os.environ.get('LR2_LAND_LOCKED'):
+        # one land per integrator worktree at a time (queue runner, hand-run land.sh, ...): slot pool land-<dir>
+        pool = 'land-' + re.sub(r'\W', '_', os.path.basename(os.path.abspath(wt)))
+        env = dict(os.environ, LR2_LAND_LOCKED='1')
+        return subprocess.call([sys.executable, os.path.join(ROOT, 'tools', 'slots.py'), 'run', pool, '1', '--'] +
+                               [sys.executable, os.path.abspath(__file__)] + a, env=env)
     if len(args) != 1:
         print(__doc__)
         return 2
@@ -79,9 +90,18 @@ def main():
     print('land %s into %s @ %s (%s)' % (branch, head_name, orig[:7], wt), flush=True)
     before = parse(precheck(wt, '--static'))
 
-    m = sh(['git', 'merge', '--no-edit', '-m', "Merge branch '%s'" % branch, branch], wt)
+    m = sh(['git', 'merge', '--no-edit', '-m', "Merge branch '%s'" % (name or branch), branch], wt)
     if m.returncode:
         files = git(wt, 'diff', '--name-only', '--diff-filter=U').splitlines()
+        if files and all(f == GEN for f in files):
+            # generated file: any side will do, the build below regenerates it from the merged sources
+            sh(['git', 'checkout', '--ours', GEN], wt)
+            sh(['git', 'add', GEN], wt)
+            m = sh(['git', 'commit', '--no-edit', '-q'], wt)
+            print('  %s conflicted: resolved by regeneration' % GEN, flush=True)
+            files = []
+    if m.returncode:
+        files = [f for f in files if f != GEN] or files
         report = []
         for f in files:
             try:
@@ -93,6 +113,7 @@ def main():
         if git(wt, 'rev-parse', 'HEAD') != orig:
             sh(['git', 'reset', '--hard', orig], wt)
         print('land CONFLICT: %d file(s); tree restored to %s; needs the Opus integrator:' % (len(files), orig[:7]))
+        print('LAND-RESULT: CONFLICT %s' % ', '.join(os.path.basename(f) for f in files)[:200])
         print('\n'.join(report) if report else m.stdout[-600:] + m.stderr[-600:])
         return 2
     new = git(wt, 'rev-parse', 'HEAD')
@@ -126,6 +147,8 @@ def main():
         print('land FAILED, tree reset to %s (nothing kept):' % orig[:7])
         for p in problems:
             print('  - ' + p)
+        print('LAND-RESULT: REGRESSION ' + ' | '.join(problems)[:300].replace('
+', ' '))
         return 1
     # regenerated stubs
     dirty = git(wt, 'status', '--porcelain', '--untracked-files=no').splitlines()
@@ -138,7 +161,18 @@ def main():
             sh(['git', 'commit', '-q', '--amend', '--no-edit'], wt)
         if rest:
             print('  note: other tracked files changed during the build and were left uncommitted:\n' + '\n'.join(rest))
+    # the built tree is the new HEAD (only generated stubs differ): share its reccmp JSON as HEAD's base cache
+    cur = os.path.join(wt, 'build', 'precheck_cur.json')
+    if not nobuild and os.path.exists(cur):
+        cache = os.path.join(SHARED, 'notes', 'reccmp_cache', git(wt, 'rev-parse', 'HEAD') + '.json')
+        try:
+            os.makedirs(os.path.dirname(cache), exist_ok=True)
+            shutil.copyfile(cur, cache + '.tmp')
+            os.replace(cache + '.tmp', cache)
+        except OSError:
+            pass
     print('land OK: %s -> %s  %s' % (orig[:7], git(wt, 'rev-parse', '--short', 'HEAD'), delta))
+    print('LAND-RESULT: OK %s' % delta)
     return 0
 
 

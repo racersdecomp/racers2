@@ -52,15 +52,25 @@ printf 'project: %s\ntargets:\n  LEGORACERS2:\n    path: %s\LEGORacers2.exe\n   
 pj="${LR2_PJOBS:-4}"; units="${LR2_BUILD_UNITS:-8}"
 [ -z "$LR2_PJOBS" ] && [ -f "$bdir/LEGORacers2.exe" ] && pj=1   # incremental rebuild: a unit is enough
 build_cmd() { mkdir -p "$bdir/tmp"; export TEMP="$(cygpath -w "$bdir/tmp")" TMP="$(cygpath -w "$bdir/tmp")"; if [ "$pj" -gt 1 ]; then python "$root/tools/pbuild.py" -j "$pj" -l "$bdir/pbuild.log" > /dev/null; fi; cmake --build . > build.log 2>&1; }
+# A link that fails because another process holds the PDB (a perm job, a reccmp loop, a debugger) gets a
+# readable message naming the holder instead of a bare LNK1212.
+pdb_hint() {
+  grep -qiE "LNK1201|LNK1212|LNK1104.*(pdb|vc60)|C1041|C1033" "$bdir/build.log" "$bdir/autostub_report.txt" 2>/dev/null || return 1
+  echo "BUILD BLOCKED: the PDB / an output file is held by another process (not a code error). Holder(s):"
+  python "$root/tools/pdbholder.py" "$bdir/LEGORacers2.pdb" "$bdir/LEGORacers2.exe" "$bdir/vc60.pdb" 2>/dev/null || echo "  (could not identify it; check running perm.sh / rt.sh jobs: tools/slots.sh status)"
+  echo "Wait for it to finish (or stop that job yourself) and rerun. Link line from $bdir/build.log:"
+  grep -iE "LNK1201|LNK1212|LNK1104|C1041|C1033" "$bdir/build.log" | head -3
+  return 0
+}
 export -f build_cmd; export pj bdir root
 if [ -n "$LR2_NOSLOT" ]; then build_cmd; else python "$root/tools/slots.py" run build "$units" --weight "$pj" -- bash -c build_cmd; fi; rc=$?
 if [ "${LR2_AUTOSTUB:-1}" != 0 ]; then
   # Regenerates stubs_auto.cpp when the link needs it (unresolved / duplicate / stale stubs) and
   # relinks; build.log is then the log of the last build it ran.
   if python "$root/tools/autostub.py" --build "$bdir" --src "$srcdir" --root "$root" --rc $rc; then rc=0
-  else echo "BUILD FAILED (see $bdir/build.log, $bdir/autostub_report.txt)"; exit 1; fi
+  else pdb_hint || echo "BUILD FAILED (see $bdir/build.log, $bdir/autostub_report.txt)"; exit 1; fi
 fi
-if [ $rc != 0 ]; then grep -E "error|Error|fatal" build.log; echo "BUILD FAILED (see $bdir/build.log)"; exit 1; fi
+if [ $rc != 0 ]; then pdb_hint && exit 1; grep -E "error|Error|fatal" build.log; echo "BUILD FAILED (see $bdir/build.log)"; exit 1; fi
 grep -E "warning" build.log
 if [ -n "$1" ]; then reccmp-reccmp --target LEGORACERS2 --verbose "$1" 2>&1 | sed 's/\x1b\[[0-9;]*m//g'
-else reccmp-reccmp --target LEGORACERS2 2>&1 | sed 's/\x1b\[[0-9;]*m//g'; fi
+else reccmp-reccmp --target LEGORACERS2 --json "$bdir/reccmp.json" 2>&1 | sed 's/\x1b\[[0-9;]*m//g'; fi
