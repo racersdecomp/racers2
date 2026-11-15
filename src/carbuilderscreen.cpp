@@ -3,8 +3,15 @@
 #include "maths.h"
 #include "memmanager.h"
 #include "name.h"
+#include "carbuilderwheel.h"
+#include "carbuilder.h"
 
 #include <stdio.h>
+#include <math.h>
+#include "light.h"
+#include "inputstate.h"
+#include "mousecursor.h"
+#include "display.h"
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "carbuilder.h"
@@ -14,6 +21,15 @@ inline int cCarBuilderObject::FUN_00401f80(sVec3* p_out, int p_flag) { return ((
 inline void cCarBuilderObject::FUN_00401b80() { ((cCarBuilder*) this)->FUN_00401b80(); }
 inline void cCarBuilderObject::FUN_00401ee0() { ((cCarBuilder*) this)->FUN_00401ee0(); }
 inline int cCarBuilderPart::FUN_00405cf0(int p_a, int p_b, sVec3* p_out, int p_flag) { return ((cUniqueBricks*) this)->FUN_00405cf0(p_a, p_b, p_out, p_flag); }
+#include "minifig.h"
+inline void cHudSprite::FUN_0044f570(int p_a) { ((cMiniFig*) this)->FUN_0044f570(p_a); }
+inline void cHudSprite::FUN_0044f5d0(int p_a, int p_b) { ((cMiniFig*) this)->FUN_0044f5d0(p_a, p_b); }
+inline void cHudSprite::FUN_0044f610(int p_a) { ((cMiniFig*) this)->FUN_0044f610(p_a); }
+inline void cHudSprite::FUN_0044f650(int p_a) { ((cMiniFig*) this)->FUN_0044f650(p_a); }
+inline void cHudSprite::FUN_0044f690(int p_a) { ((cMiniFig*) this)->FUN_0044f690(p_a); }
+inline void cHudSprite::FUN_0044f6e0(int p_a) { ((cMiniFig*) this)->FUN_0044f6e0(p_a); }
+inline void cHudView::FUN_0046a8e0(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a) { ((cCarBrickDisplay*) this)->FUN_0046a8e0((int*) p_model, (float*) p_pos, (int) p_rot, p_a); }
+inline void cHudView::FUN_0046a2e0() { ((cCarBrickDisplay*) this)->FUN_0046a2e0(); }
 inline void cHudView::FUN_0046a4a0() { ((cCarBrickDisplay*) this)->FUN_0046a4a0(); }
 inline void cHudView::FUN_0046a880() { ((cCarBrickDisplay*) this)->FUN_0046a880(); }
 
@@ -23,8 +39,6 @@ inline void cHudView::FUN_0046a880() { ((cCarBrickDisplay*) this)->FUN_0046a880(
 // The unit starts with dynamic initialisers: each global with a constructor / non-constant
 // initialiser has its own 5-byte jmp thunk (0x4663c0, 0x4663e0, ...) and initialiser (not annotated
 // here, listed next to the global). 0x4663d0 is this unit's g_twoPi copy (0x5714d4).
-// Not done (over 600 bytes): initialisers 0x466470 (3849 bytes, builds a table of 0x...
-// entries through 0x467380) and 0x4677c0 (802 bytes).
 
 // Small helper types with constructors so that the globals get dynamic initialisers.
 struct sCbVec2Init {
@@ -78,14 +92,53 @@ struct sCbRgbaInit {
 // Constants of this unit (.rdata, loaded rather than folded).
 // GLOBAL: LEGORACERS2 0x5327ac
 const float g_unk0x5327ac = 0.25f;
+// GLOBAL: LEGORACERS2 0x5327b0
+const float g_unk0x5327b0 = 0.015f;
+// GLOBAL: LEGORACERS2 0x5327b4
+const float g_unk0x5327b4 = 0.315f;
+// GLOBAL: LEGORACERS2 0x5327b8
+const float g_unk0x5327b8 = 0.585f;
+// GLOBAL: LEGORACERS2 0x5327bc
+const float g_unk0x5327bc = 0.5f;
 // GLOBAL: LEGORACERS2 0x5327c0
 const float g_unk0x5327c0 = 0.615f;
 // GLOBAL: LEGORACERS2 0x5327c4
 const float g_unk0x5327c4 = 0.36f;
 // GLOBAL: LEGORACERS2 0x5327c8
 const float g_unk0x5327c8 = 0.365f;
+// GLOBAL: LEGORACERS2 0x5327cc
+const float g_unk0x5327cc = 0.455f;
+// GLOBAL: LEGORACERS2 0x532900
+const float g_unk0x532900 = 0.009f;
+// GLOBAL: LEGORACERS2 0x532904
+const float g_unk0x532904 = 0.055f;
 // GLOBAL: LEGORACERS2 0x532908
 const float g_unk0x532908 = 0.9f;
+
+// GLOBAL: LEGORACERS2 0x53290c
+const float g_unk0x53290c = 0.5f;
+// GLOBAL: LEGORACERS2 0x532910
+const float g_unk0x532910 = 0.005f;
+// GLOBAL: LEGORACERS2 0x532914
+const float g_unk0x532914 = 0.71428573f;
+// GLOBAL: LEGORACERS2 0x532918
+const float g_unk0x532918 = 0.3f;
+// GLOBAL: LEGORACERS2 0x53291c
+const float g_unk0x53291c = 15.0f;
+// GLOBAL: LEGORACERS2 0x532920
+const float g_unk0x532920 = 15.0f;
+// GLOBAL: LEGORACERS2 0x532924
+const float g_unk0x532924 = 30.0f;
+// GLOBAL: LEGORACERS2 0x532928
+const float g_unk0x532928 = 20.0f;
+// GLOBAL: LEGORACERS2 0x53292c
+const float g_unk0x53292c = 5.0f;
+
+// 0x532984 (6.0) is shared with other units: used as a literal.
+// GLOBAL: LEGORACERS2 0x532988
+const float g_unk0x532988 = 0.45454544f;
+// GLOBAL: LEGORACERS2 0x53298c
+const float g_unk0x53298c = 2.2f;
 
 // GLOBAL: LEGORACERS2 0x546b90
 float g_unk0x546b90 = 0.5f;
@@ -102,13 +155,60 @@ float g_unk0x57147c = 1.0f / g_unk0x546b90;
 // GLOBAL: LEGORACERS2 0x5714a4
 float g_unk0x5714a4 = 1.0f / g_unk0x5327ac;
 
+// 0x466470: the dynamic initialiser of the wheel placement table, one entry per chassis of
+// g_unk0x546b94 (41): the wheel model index (g_wheelModels), the wheel offset (m_a: x, y, z) and the
+// half extents of the wheel box (m_b.x, m_b.z). The last entry keeps the default constructor.
+// GLOBAL: LEGORACERS2 0x570e08
+sCarBuilderEntry g_unk0x570e08[41] = {
+	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.2f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, sVec3InitCB(0.0f, -0.05f, 0.0f), sVec3InitCB(0.8f, 0.0f, 0.8f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, sVec3InitCB(0.0f, -0.05f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.2f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.2f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.2f), sVec3InitCB(0.0f, -0.1f, 0.0f)),
+	sCarBuilderEntry(0, sVec3InitCB(0.0f, -0.05f, 0.0f), sVec3InitCB(0.8f, 0.0f, 0.8f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.1f, 0.0f), sVec3InitCB(0.8f, 0.0f, 2.0f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, sVec3InitCB(0.0f, -0.05f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.6f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(1.4f, 0.0f, 1.6f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(9, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.5f), sVec3InitCB(0.0f, -0.3f, 0.0f)),
+	sCarBuilderEntry(11, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.5f), sVec3InitCB(0.0f, -0.4f, 0.0f)),
+	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.9f, 0.0f, 1.0f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(12, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.5f), sVec3InitCB(0.0f, -0.3f, 0.0f)),
+	sCarBuilderEntry(12, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.5f), sVec3InitCB(0.0f, -0.3f, 0.0f)),
+	sCarBuilderEntry(11, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.5f), sVec3InitCB(0.0f, -0.4f, 0.0f)),
+	sCarBuilderEntry(10, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.5f), sVec3InitCB(0.0f, -0.4f, 0.0f)),
+	sCarBuilderEntry(12, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.5f), sVec3InitCB(0.0f, -0.3f, 0.0f)),
+	sCarBuilderEntry(1, sVec3InitCB(0.0f, 0.2f, 0.0f), sVec3InitCB(1.0f, 0.0f, 1.6f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(1, sVec3InitCB(0.0f, 0.2f, 0.0f), sVec3InitCB(1.0f, 0.0f, 1.6f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(12, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(1.6f, 0.0f, 1.5f), sVec3InitCB(0.0f, -0.3f, 0.0f)),
+	sCarBuilderEntry(1, sVec3InitCB(0.0f, 0.2f, 0.5f), sVec3InitCB(1.0f, 0.0f, 1.6f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(1, sVec3InitCB(0.0f, 0.1f, 0.1f), sVec3InitCB(1.0f, 0.0f, 1.6f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(1, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(1.0f, 0.0f, 1.6f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(12, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(1.6f, 0.0f, 1.5f), sVec3InitCB(0.0f, -0.4f, 0.0f)),
+	sCarBuilderEntry(1, sVec3InitCB(0.0f, 0.1f, 0.0f), sVec3InitCB(1.0f, 0.0f, 2.2f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, sVec3InitCB(0.0f, -0.05f, 0.2f), sVec3InitCB(0.8f, 0.0f, 1.2f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.0f, 0.4f), sVec3InitCB(0.8f, 0.0f, 1.1f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.5f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.5f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(13, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(1.2f, 0.0f, 1.6f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(13, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(1.2f, 0.0f, 1.6f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(13, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(1.2f, 0.0f, 1.6f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.1f, 0.0f), sVec3InitCB(0.8f, 0.0f, 0.8f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
+	sCarBuilderEntry(2, sVec3InitCB(0.0f, -0.1f, 0.0f), sVec3InitCB(0.7f, 0.0f, 0.8f), sVec3InitCB(0.0f, -0.1f, 0.0f)),
+	sCarBuilderEntry(6, sVec3InitCB(0.0f, -0.1f, 0.0f), sVec3InitCB(0.7f, 0.0f, 0.8f), sVec3InitCB(0.0f, -0.1f, 0.0f)),
+	sCarBuilderEntry(3, sVec3InitCB(0.0f, -0.1f, 0.0f), sVec3InitCB(0.7f, 0.0f, 0.8f), sVec3InitCB(0.0f, -0.1f, 0.0f)),
+	sCarBuilderEntry(7, sVec3InitCB(0.0f, -0.1f, 0.0f), sVec3InitCB(0.7f, 0.0f, 0.8f), sVec3InitCB(0.0f, -0.1f, 0.0f)),
+	sCarBuilderEntry(4, sVec3InitCB(0.0f, -0.1f, 0.0f), sVec3InitCB(0.7f, 0.0f, 0.8f), sVec3InitCB(0.0f, -0.1f, 0.0f)),
+	sCarBuilderEntry(8, sVec3InitCB(0.0f, -0.1f, 0.0f), sVec3InitCB(0.7f, 0.0f, 0.8f), sVec3InitCB(0.0f, -0.1f, 0.0f)),
+	sCarBuilderEntry(5, sVec3InitCB(0.0f, -0.1f, 0.0f), sVec3InitCB(0.7f, 0.0f, 0.8f), sVec3InitCB(0.0f, 0.1f, 0.0f)),
+	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.0f, -0.825f), sVec3InitCB(1.1f, 0.0f, 1.275f), sVec3InitCB(0.0f, 0.0f, 0.0f))
+};
+
 // FUNCTION: LEGORACERS2 0x467380
-sCarBuilderEntry::sCarBuilderEntry(int p_type, const sVec3* p_a, const sVec3* p_b, const sVec3* p_c)
+sCarBuilderEntry::sCarBuilderEntry(int p_type, const sVec3& p_a, const sVec3& p_b, const sVec3& p_c)
 {
 	m_type = p_type;
-	m_a = *p_a;
-	m_b = *p_b;
-	m_c = *p_c;
+	m_a = p_a;
+	m_b = p_b;
+	m_c = p_c;
 }
 
 // FUNCTION: LEGORACERS2 0x4673e0
@@ -202,7 +302,109 @@ sCbVec3Init g_unk0x5715e8(0.0f, 1000.0f, -2000.0f);
 // GLOBAL: LEGORACERS2 0x5714b0
 sCbRgbaInit g_unk0x5714b0(100, 100, 100, 255);
 
-// The 0x4677c0 initialiser (802 bytes) is not done.
+// A directional light (three colours and a direction), the layout of sLightInit (light.h).
+// SIZE 0x3c
+struct sCbLight {
+	sCbLight(float p_a0, float p_a1, float p_a2, float p_a3, float p_b0, float p_b1, float p_b2, float p_b3,
+		float p_c0, float p_c1, float p_c2, float p_c3, float p_d0, float p_d1, float p_d2)
+	{
+		m_a[0] = p_a0;
+		m_a[1] = p_a1;
+		m_a[2] = p_a2;
+		m_a[3] = p_a3;
+		m_b[0] = p_b0;
+		m_b[1] = p_b1;
+		m_b[2] = p_b2;
+		m_b[3] = p_b3;
+		m_c[0] = p_c0;
+		m_c[1] = p_c1;
+		m_c[2] = p_c2;
+		m_c[3] = p_c3;
+		m_dir[0] = p_d0;
+		m_dir[1] = p_d1;
+		m_dir[2] = p_d2;
+	}
+
+	float m_a[4];   // 0x00
+	float m_b[4];   // 0x10
+	float m_c[4];   // 0x20
+	float m_dir[3]; // 0x30
+};
+
+// 0x4677c0: the dynamic initialiser of the three lights of the car builder scene.
+// GLOBAL: LEGORACERS2 0x5714e8
+sCbLight g_unk0x5714e8[3] = {
+	sCbLight(0.5f, 0.5f, 0.5f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.5f, 0.5f, 0.5f, 1.0f, 0.0f, -1.0f, 0.0f),
+	sCbLight(0.7f, 0.7f, 0.7f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 3.0f, -1.0f, 1.0f),
+	sCbLight(0.5f, 0.5f, 0.5f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.2f, 0.2f, 0.3f, 1.0f, -1.0f, -1.0f, 0.0f)
+};
+
+// The rows and items of the menu (0x545b70: 12 rows, 0x545c50: 13 items of which the first five are
+// set), with their counts.
+// GLOBAL: LEGORACERS2 0x545b70
+sRowDesc g_unk0x545b70[12] = {
+	{ 0, -1, 3, 0 },
+	{ 1, 0, 89, 1 },
+	{ 9, 0, 89, 0 },
+	{ 2, 0, 90, 0 },
+	{ 3, 2, 91, 1 },
+	{ 4, 2, 92, 1 },
+	{ 5, 2, 92, 1 },
+	{ 6, 2, 92, 1 },
+	{ 7, 2, 93, 1 },
+	{ 8, 2, 94, 1 },
+	{ 10, -1, 3, 0 },
+	{ 11, 10, 534, 1 }
+};
+
+// GLOBAL: LEGORACERS2 0x545c30
+int g_unk0x545c30 = 12;
+
+// GLOBAL: LEGORACERS2 0x545c50
+sItemDesc g_unk0x545c50[13] = {
+	{ 0, 2, 1, "Game Data\\Frontend\\Car Builder Bits\\Chassis logo.tga", 0, 0, 0, 95, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 0, 1, 0, 0, "Game Data\\Frontend\\Car Builder Bits\\Meshes for headers\\garage.MD2", 0, 1, 96, -1, 1.4f, 225, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 9, -1, 0, "Game Data\\Frontend\\Ch Builder Bits\\tick.tga", 0, 0, 0, 87, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 9, -1, 1, "Game Data\\Frontend\\Ch Builder Bits\\cross2.tga", 0, 0, 0, 88, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 2, 3, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0, 0.0f, { 0, 0, 0, 0, 0 } },
+	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0, 0.0f, { 0, 0, 0, 0, 0 } },
+	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0, 0.0f, { 0, 0, 0, 0, 0 } },
+	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0, 0.0f, { 0, 0, 0, 0, 0 } },
+	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0, 0.0f, { 0, 0, 0, 0, 0 } },
+	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0, 0.0f, { 0, 0, 0, 0, 0 } },
+	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0, 0.0f, { 0, 0, 0, 0, 0 } },
+	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0, 0.0f, { 0, 0, 0, 0, 0 } },
+	{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0, 0.0f, { 0, 0, 0, 0, 0 } }
+};
+
+// GLOBAL: LEGORACERS2 0x545fc4
+int g_unk0x545fc4 = 13;
+
+// The icons of the car builder screen (0x5461b8): 26 entries of which the first eight are set and
+// the ninth only has a name; the count is at 0x5468a0.
+// GLOBAL: LEGORACERS2 0x5461b8
+sIconDesc g_unk0x5461b8[26] = {
+	{ "BackBottom", 0.0f, 0.25f, 1.0f, 1.0f, 0.1f, 0.125f, 0xff, 0xff, 0xff, 0xff,
+	  "Game Data\\Frontend\\Ch Builder Bits\\blue_peg_tile.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 2, 4 },
+	{ "BackTop", 0.0f, 0.0f, 1.0f, 0.13f, 0.1f, 0.13f, 0xff, 0xff, 0xff, 0xff,
+	  "Game Data\\Frontend\\Ch Builder Bits\\blue_peg_tile.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 2, 4 },
+	{ "RacersLogo1", 0.0f, 0.0f, 0.1f, 0.13f, 0.0f, 0.0f, 0xff, 0xff, 0xff, 0xff,
+	  "Game Data\\Frontend\\Car Builder Bits\\LR2 Logo\\Car Builder logo 01.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 0, 6 },
+	{ "RacersLogo2", 0.1f, 0.0f, 0.2f, 0.13f, 0.0f, 0.0f, 0xff, 0xff, 0xff, 0xff,
+	  "Game Data\\Frontend\\Car Builder Bits\\LR2 Logo\\Car Builder logo 02.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 0, 6 },
+	{ "RacersLogo3", 0.2f, 0.0f, 0.3f, 0.13f, 0.0f, 0.0f, 0xff, 0xff, 0xff, 0xff,
+	  "Game Data\\Frontend\\Car Builder Bits\\LR2 Logo\\Car Builder logo 03.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 0, 6 },
+	{ "RacersLogo4", 0.3f, 0.0f, 0.4f, 0.13f, 0.0f, 0.0f, 0xff, 0xff, 0xff, 0xff,
+	  "Game Data\\Frontend\\Car Builder Bits\\LR2 Logo\\Car Builder logo 04.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 0, 6 },
+	{ "RacersLogo5", 0.4f, 0.0f, 0.5f, 0.13f, 0.0f, 0.0f, 0xff, 0xff, 0xff, 0xff,
+	  "Game Data\\Frontend\\Car Builder Bits\\LR2 Logo\\Car builder logo 05.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 0, 6 },
+	{ "BricksLeft", 0.03f, 0.82f, 0.08f, 0.887f, 0.0f, 0.0f, 0xff, 0xff, 0xff, 0xff,
+	  "Game Data\\Frontend\\Car Builder Bits\\square brick logo.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 0, 6 },
+	{ "TopDown0" },
+};
+
+// GLOBAL: LEGORACERS2 0x5468a0
+int g_unk0x5468a0 = 26;
 
 // FUNCTION: LEGORACERS2 0x467af0
 cCarBuilderScreen::cCarBuilderScreen() : m_unk0x00(0), m_player(-1), m_state(-1), m_unk0x14(0), m_menuB(800)
@@ -230,8 +432,44 @@ cCarBuilderScreen::~cCarBuilderScreen()
 extern sFileName g_wheelModels[14]; // 0x56d998 (legocar.cpp)
 #define g_unk0x56d998 ((char (*)[0x80]) g_wheelModels)
 extern int g_unk0x5327d0[]; // pairs of floats (copied as raw dwords)
-extern int g_unk0x5328f8;
-extern int g_unk0x5328fc;
+
+// FUNCTION: LEGORACERS2 0x467ba0
+void cCarBuilderScreen::FUN_00467ba0(sFont* p_font, int p_a)
+{
+	if (p_a == -1) {
+		m_unk0x00 = p_a;
+	}
+	else {
+		m_unk0x00 = 1 << p_a;
+	}
+	m_font = p_font;
+	FUN_00467de0();
+
+	sCarBuilderDesc desc(
+		sObjectDescHeadCB(sObjectFlags(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24(g_unk0x553888)),
+		m_unk0x00, *(sVec3*) &g_unk0x571498, *(sBrickCell*) &g_unk0x5714a8, *(sBrickCell*) &g_unk0x571610
+	);
+
+	m_object = (cCarBuilderObject*) new cCarBuilder((sObjectDesc*) &desc);
+	m_object->FUN_004a2f10();
+
+	void* view = operator new(0xa0);
+	if (view) {
+		((int*) view)[2] = 0;
+		((int*) view)[1] = (int) m_object->m_unk0x1a0;
+		((int*) view)[3] = 0;
+	}
+	m_unk0x24 = (cCarBuilderSub24*) view;
+	m_unk0x24->FUN_0046a2e0();
+	m_menuA.FUN_00460690(g_unk0x5461b8, g_unk0x5468a0);
+	FUN_00468f40();
+	m_unk0x279c = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Ch Builder Bits\\blue_peg_tile.tga", 0, -1, 1, 1);
+}
+
+// 0x467db0 is the scalar deleting destructor (the body is inlined into it, so it cannot be annotated).
+cCarBuilder::~cCarBuilder()
+{
+}
 
 // FUNCTION: LEGORACERS2 0x467de0
 void cCarBuilderScreen::FUN_00467de0()
@@ -358,6 +596,516 @@ void cCarBuilderScreen::FUN_00467f80(int p_slot)
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x467ff0
+void cCarBuilderScreen::FUN_00467ff0(int p_a, int p_b, int p_c)
+{
+	int mask = m_unk0x00;
+	int i;
+	int sel;
+	m_unk0x14 = p_c;
+	m_player = p_b;
+	m_state = 0;
+	m_unk0x0c = p_a;
+	m_unk0x10 = 0;
+	m_selected = -1;
+	m_unk0x18 = 0.0f;
+	if (mask == -1) {
+		sel = p_b;
+	}
+	else {
+		sel = 0;
+	}
+	FUN_00467eb0();
+
+	int numA = m_countA;
+	int numTotal = m_countB + numA;
+	int limit = numA + 8;
+	i = 0;
+	if (limit > 0) {
+		do {
+			m_menuB.FUN_00461c20(1, i, i < numTotal, sel);
+			i++;
+		} while (i < limit);
+	}
+	i = 1;
+	do {
+		if (i != 2) {
+			m_menuB.FUN_00461be0(i, sel);
+		}
+		i++;
+	} while (i <= 8);
+	m_menuB.FUN_00461be0(0xb, sel);
+	m_menuA.FUN_004608a0();
+	m_menuB.FUN_00460e20(m_unk0x279c, 1);
+	m_menuB.FUN_004611c0();
+	m_menuB.FUN_00461230();
+	FUN_004696e0();
+	FUN_00469aa0();
+	FUN_00469920();
+	FUN_004697a0();
+
+	sScrollTextDesc desc;
+	desc.m_unk0x04 = -1;
+	desc.m_clip0 = sMenuPair(0.0f, 0.0f);
+	desc.m_clip1 = sMenuPair(1.0f, 1.0f);
+	desc.m_font = m_font;
+	desc.m_unk0x20 = 0;
+	desc.m_unk0x24 = 0;
+	desc.m_unk0x28 = g_unk0x532914;
+	desc.m_unk0x2c = 0.0f;
+	desc.m_unk0x30 = 0;
+
+	cOverlayText** text = m_texts;
+	for (i = 0; i < 4; i++) {
+		int id = 0x394;
+		if (i > 1) {
+			id = 0x395;
+		}
+		*text = g_overlayManager.FUN_004b3470((const sOverlayTextDesc*) &desc, -1);
+		(*text)->FUN_004b3b10(id, 0xa, 0.0f);
+		int odd = i & 1;
+		(*text)->FUN_004b3e10(odd ? 5 : 6);
+		if (odd) {
+			sColor color(0, 0, 0, 0x80);
+			(*text)->FUN_004b3df0((unsigned int*) &color);
+		}
+		text++;
+	}
+
+	float width0 = m_texts[0]->m_width;
+	float width2 = m_texts[2]->m_width;
+	float x = (g_unk0x532908 - width2) + width0 * 0.5f;
+	if (x > g_unk0x571480) {
+		x = g_unk0x571480;
+	}
+	float lower = width0 + g_unk0x53290c;
+	if (x < lower) {
+		x = lower;
+	}
+	sMenuPairRaw pos;
+	pos.m_x = x;
+	pos.m_y = g_unk0x532900;
+	m_texts[0]->FUN_004b3d40((const sVec2*) &pos, -1);
+	pos.m_x = g_unk0x532910 + x;
+	pos.m_y = g_unk0x532910 + g_unk0x532900;
+	m_texts[1]->FUN_004b3d40((const sVec2*) &pos, -1);
+	pos.m_x = g_unk0x532908;
+	pos.m_y = g_unk0x532904;
+	m_texts[2]->FUN_004b3d40((const sVec2*) &pos, -1);
+	pos.m_x = g_unk0x532910 + g_unk0x532908;
+	pos.m_y = g_unk0x532904 + g_unk0x532910;
+	m_texts[3]->FUN_004b3d40((const sVec2*) &pos, -1);
+
+	desc.m_unk0x30 = 0x3f800000;
+	m_texts[4] = g_overlayManager.FUN_004b3470((const sOverlayTextDesc*) &desc, -1);
+	m_texts[4]->FUN_004b3d40((const sVec2*) &g_unk0x5715e0, -1);
+	m_texts[4]->FUN_004b3e10(6);
+	m_texts[4]->FUN_004b3b10(0x61, 2, 0.0f);
+	m_texts[5] = g_overlayManager.FUN_004b3470((const sOverlayTextDesc*) &desc, -1);
+	m_texts[5]->FUN_004b3d40((const sVec2*) &g_unk0x571608, -1);
+	m_texts[5]->FUN_004b3e10(6);
+	m_texts[5]->FUN_004b3e50(g_unk0x532918);
+	FUN_00469fc0();
+}
+
+// FUNCTION: LEGORACERS2 0x468350
+int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
+{
+	sInputDeviceRecord input;
+	sMenuSelection sel;
+	sMenuSelection sel2;
+	sQuat quat;
+	sVec3 vec;
+	int result;
+	int sound;
+	int active;
+	int select;
+	int bBack;
+	int bSlot;
+	int bList;
+	int r;
+	cCarBuilder* builder;
+	cMouseCursor* mouse;
+
+	input.m_stickPressed = 0;
+	input.m_stick = 0;
+	input.m_pressed = 0;
+	input.m_buttons = 0;
+	if (p_input) {
+		int i = 0;
+		do {
+			if (p_input->FUN_0042b200(i)) {
+				input.FUN_004b9370(p_input->FUN_0042b2b0(i));
+			}
+			i++;
+		} while (i <= 2);
+	}
+	mouse = g_unk0x554470->m_unk0x7c;
+	if (mouse) {
+		mouse->FUN_00424160(0);
+	}
+	result = 0;
+	sound = -1;
+	active = m_menuB.FUN_00461de0(p_time);
+	builder = (cCarBuilder*) m_object;
+	bBack = 0;
+	bSlot = 0;
+	bList = 0;
+
+	switch (m_state) {
+	case 0:
+		if (!(m_unk0x10 & 1)) {
+			m_unk0x10 |= 1;
+			g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+			m_unk0x18 = 0.0f;
+			goto L_end;
+		}
+		m_unk0x18 = p_time + m_unk0x18;
+		if (m_unk0x18 <= g_unk0x532928 && !(input.m_pressed & 1)) {
+			if ((input.m_pressed & 0x202) && m_unk0x14 != 0) {
+				result = 2;
+			}
+			goto L_end;
+		}
+		m_unk0x18 = 0.0f;
+		m_state = 1;
+		m_menuB.FUN_00460e20(m_unk0x279c, 0);
+		g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+		m_unk0x10 |= 0x10;
+		sound = 0;
+		goto L_sound;
+
+	case 1:
+		if (active == 0) {
+			goto L_end;
+		}
+		m_menuB.FUN_00461b10(&sel);
+		if (sel.m_row == 3 && m_object->m_unk0x68 == 0) {
+			bBack = 1;
+		}
+		select = input.m_pressed & 1;
+		if (select == 0) {
+			if (!(input.m_stick & 1)) {
+				if (!(input.m_stick & 2)) {
+					if (mouse != 0 && mouse->m_enabled != 0) {
+						r = m_menuB.FUN_00461cc0(mouse);
+						if (r == 1) {
+							goto L_left;
+						}
+						if (r == 2) {
+							goto L_right;
+						}
+						if (r == 3) {
+							goto L_select;
+						}
+					}
+					if (!(input.m_pressed & 0x202)) {
+						if ((input.m_pressed & 0xc) && (m_unk0x10 & 4) && m_object->m_unk0x68 > 0 && sel.m_row != 3 && sel.m_row != 9) {
+							sound = 9;
+							builder->FUN_00401cb0(((input.m_pressed & 8) ? 2 : 0) - 1);
+							builder->FUN_004021d0();
+							if (m_object->m_unk0x68 == 1) {
+								m_menuB.FUN_004618d0(3);
+							}
+							else {
+								m_state = 2;
+								m_menuB.FUN_004611c0();
+							}
+							goto L_voice;
+						}
+						goto L_after;
+					}
+					sound = 2;
+					if (sel.m_row == 0) {
+						if (m_unk0x14 != 0) {
+							result = 2;
+						}
+					}
+					else {
+						if (sel.m_row == 3) {
+							builder->FUN_00401bd0();
+							bBack = 0;
+							FUN_004696e0();
+						}
+						m_menuB.FUN_00461740();
+						g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+						if (sel.m_row == 9 && (m_unk0x10 & 4) && m_object->m_unk0x68 == 0x14) {
+							builder->FUN_00401cb0(-1);
+							builder->FUN_004021d0();
+							m_state = 2;
+							m_menuB.FUN_004611c0();
+						}
+					}
+					goto L_after;
+				}
+			L_right:
+				if (m_menuB.FUN_004615a0() != 0) {
+					sound = 3;
+				}
+				goto L_nav;
+			}
+		L_left:
+			if (m_menuB.FUN_00461410() != 0) {
+				sound = 3;
+			}
+		L_nav:
+			if (sel.m_row == 1) {
+				bSlot = 1;
+				goto L_info;
+			}
+			if (sel.m_row == 3) {
+				goto L_info;
+			}
+			if (sel.m_row == 0xb) {
+				bList = 1;
+			}
+			goto L_after;
+		}
+	L_select:
+		if (sel.m_row > 2 && sel.m_id != 999) {
+			if (sel.m_row == 9) {
+				if (sel.m_id == 0) {
+					sound = 0;
+					if (!(m_unk0x10 & 4)) {
+						*(sCarBuilderSave*) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x6c) = *(sCarBuilderSave*) m_list[m_selected];
+						m_state = 3;
+					}
+					else {
+						m_unk0x10 |= 8;
+						builder->FUN_004033c0();
+						builder->FUN_00403060(0);
+						*(sCarBuilderSave*) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x6c) = *(sCarBuilderSave*) ((char*) m_object + 0x1a8);
+						quat.m_x = 0.0f;
+						quat.m_y = 0.0f;
+						quat.m_z = 0.0f;
+						quat.m_w = 1.0f;
+						m_unk0x24->FUN_0046a8e0((sHudModel*) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x6c), (sHudVec3*) &g_unk0x571498, &quat, 0);
+						m_menuB.FUN_004618d0(10);
+					}
+					{
+						char* rec = (char*) g_unk0x53e3c0 + m_unk0x0c * 0x344;
+						int count = *(int*) (rec + 0x6c);
+						builder->m_uniqueBricks->FUN_00405cf0(*(int*) (rec + count * 0x14 + 0x88), *(int*) (rec + count * 0x14 + 0x8c), (sVec3*) (rec + 0x360), 0);
+						*(void**) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x36c) = &g_unk0x570e08[*(int*) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x74)];
+					}
+					goto L_voice;
+				}
+				sound = 2;
+				m_menuB.FUN_00461740();
+				if ((m_unk0x10 & 4) && m_object->m_unk0x68 == 0x14) {
+					builder->FUN_00401cb0(-1);
+					builder->FUN_004021d0();
+					m_state = 2;
+					m_menuB.FUN_004611c0();
+				}
+				goto L_voice;
+			}
+			if (sel.m_row == 10) {
+				sound = 0;
+				if (sel.m_id == 0) {
+					int n = 0;
+					sCarBuilderSave* save = (sCarBuilderSave*) ((char*) g_unk0x53e3bc + m_player * 0x17a0 + 0x94c);
+					do {
+						if (save->m_data[0] == 0) {
+							break;
+						}
+						n++;
+						save++;
+					} while (n < 8);
+					if (n == 8) {
+						m_menuB.FUN_004618d0(0xb);
+						bList = 1;
+						goto L_voice;
+					}
+					FUN_00467f80(n);
+				}
+				m_state = 3;
+				goto L_voice;
+			}
+			if (sel.m_row == 0xb) {
+				sound = 0;
+				FUN_00467f80(sel.m_id);
+				quat.m_x = 0.0f;
+				quat.m_y = 0.0f;
+				quat.m_z = 0.0f;
+				quat.m_w = 1.0f;
+				m_unk0x24->FUN_0046a8e0((sHudModel*) ((char*) g_unk0x53e3bc + (sel.m_id + m_player * 8) * 0x2f4 + 0x94c), (sHudVec3*) &g_unk0x571498, &quat, 0);
+				m_state = 3;
+				goto L_voice;
+			}
+			if (sel.m_row == 3) {
+				sound = 5;
+				builder->FUN_00402110();
+				FUN_004696e0();
+				m_menuB.FUN_00461740();
+				builder->FUN_00401b80();
+				g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+			}
+			else {
+				sound = 7;
+				builder->FUN_00401830(sel.m_id, 0);
+				vec.m_x = g_unk0x571498.m_x;
+				vec.m_y = g_unk0x571498.m_y;
+				vec.m_z = g_unk0x571498.m_z;
+				builder->FUN_00402220(&vec, 0);
+				m_state = 2;
+				m_menuB.FUN_004611c0();
+			}
+			g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+			r = m_object->m_unk0x68;
+			if (r == 1) {
+				m_unk0x10 |= 0x400;
+			}
+			else if (r == 2) {
+				m_unk0x10 |= 0x800;
+			}
+			else {
+				m_unk0x10 |= 0x1000;
+			}
+			goto L_after;
+		}
+		sound = 5;
+		m_menuB.FUN_004618d0(-1);
+		g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+		switch (sel.m_unk0x04) {
+		case 1:
+			bSlot = 1;
+			m_unk0x10 = (m_unk0x10 & ~4) | 0x20;
+			goto L_info;
+		case 2:
+			m_unk0x10 |= 4;
+			if (m_object->m_unk0x68 == 0) {
+				m_unk0x10 |= 0x40;
+			}
+			else {
+				m_unk0x10 |= 0x80;
+			}
+			break;
+		case 3:
+			m_unk0x10 |= 0x100;
+			goto L_info;
+		case 4:
+		case 5:
+		case 6:
+		case 7:
+		case 8:
+			m_unk0x10 |= 0x200;
+		}
+		goto L_after;
+
+	L_voice:
+		g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+	L_after:
+		if (bBack || bList) {
+		L_info:
+			m_menuB.FUN_00461b10(&sel2);
+			if (bSlot) {
+				quat.m_x = 0.0f;
+				quat.m_y = 0.0f;
+				quat.m_z = 0.0f;
+				quat.m_w = 1.0f;
+				m_selected = sel2.m_id;
+				m_unk0x24->FUN_0046a8e0((sHudModel*) m_list[sel2.m_id], (sHudVec3*) &g_unk0x5715e8, &quat, 0);
+			}
+			else if (bList) {
+				quat.m_x = 0.0f;
+				quat.m_y = 0.0f;
+				quat.m_z = 0.0f;
+				quat.m_w = 1.0f;
+				m_unk0x24->FUN_0046a8e0((sHudModel*) ((char*) g_unk0x53e3bc + (sel2.m_id + m_player * 8) * 0x2f4 + 0x94c), (sHudVec3*) &g_unk0x571498, &quat, 0);
+			}
+			else {
+				if (m_object->m_unk0x68 != 0) {
+					builder->FUN_00401bd0();
+				}
+				builder->FUN_00401830(sel2.m_id, 0);
+				vec.m_x = g_unk0x571498.m_x;
+				vec.m_y = g_unk0x571498.m_y;
+				vec.m_z = g_unk0x571498.m_z;
+				builder->FUN_00402220(&vec, 0);
+			}
+		}
+		if (sound == -1) {
+			goto L_end;
+		}
+		goto L_sound;
+
+	case 2:
+		builder->FUN_00401490(*(int*) &p_time, (sBrickInput*) &input);
+		if (input.m_pressed & 1) {
+			r = builder->FUN_00402050();
+			if (builder->FUN_00402110() == 0) {
+				sound = 2;
+			}
+			else {
+				sound = 7;
+				if (m_object->m_unk0x68 < 0x14) {
+					builder->FUN_00401830(r, 0);
+					vec.m_x = g_unk0x571498.m_x;
+					vec.m_y = g_unk0x571498.m_y;
+					vec.m_z = g_unk0x571498.m_z;
+					builder->FUN_00402220(&vec, 0);
+					m_unk0x10 |= 0x1000;
+				}
+				else {
+					FUN_00469630();
+				}
+			}
+		}
+		else if (input.m_pressed & 0x202) {
+			sound = 8;
+			builder->FUN_00401bd0();
+			FUN_00469630();
+		}
+		else if (input.m_pressed & 0xc) {
+			if (builder->FUN_00402110() == 0) {
+				sound = 2;
+			}
+			else {
+				sound = 9;
+				builder->FUN_00401cb0(((input.m_pressed & 8) ? 2 : 0) - 1);
+				builder->FUN_004021d0();
+			}
+		}
+		else {
+			goto L_end;
+		}
+		goto L_sound;
+
+	case 3:
+		if (!(m_unk0x10 & 2)) {
+			m_unk0x10 |= 2;
+			g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+			m_menuB.FUN_004611c0();
+			m_unk0x18 = 0.0f;
+		}
+		else {
+			m_unk0x18 = p_time + m_unk0x18;
+			if (m_unk0x18 > g_unk0x53292c || (input.m_pressed & 1)) {
+				result = 1;
+			}
+		}
+		goto L_end;
+
+	default:
+		goto L_end;
+	}
+
+L_sound:
+	{
+		cUnk0x554470Vtbl* ui = (cUnk0x554470Vtbl*) g_unk0x554470->m_unk0x154[sound];
+		if (ui) {
+			ui->VTable0x34();
+		}
+	}
+L_end:
+	FUN_00469c50(p_time);
+	if (!(m_unk0x10 & 8)) {
+		FUN_00469fc0();
+	}
+	return result;
+}
+
 // FUNCTION: LEGORACERS2 0x468e30
 void cCarBuilderScreen::FUN_00468e30()
 {
@@ -413,6 +1161,191 @@ void cCarBuilderScreen::FUN_00468ee0()
 	FUN_00467e50();
 }
 
+// FUNCTION: LEGORACERS2 0x468f40
+void cCarBuilderScreen::FUN_00468f40()
+{
+	sCarBuilderItemDesc desc;
+	int unused[5];
+	int counts[5];
+	int cols[5];
+	int quot[5];
+	int rem[5];
+	int pos[5];
+	int left[5];
+	int acc[5];
+	int i;
+	int k;
+	int category;
+	int sel = -1;
+	int world = 0;
+	int offset = 0;
+	int cat;
+
+	m_menuB.FUN_00460a60();
+	for (i = 0; i < g_unk0x545c30; i++) {
+		m_menuB.FUN_00460b10(&g_unk0x545b70[i]);
+	}
+	for (i = 0; i < g_unk0x545fc4; i++) {
+		m_menuB.FUN_00460b60(&g_unk0x545c50[i], 1);
+	}
+
+	do {
+		unsigned int bit = 1 << world;
+		if (bit & m_unk0x00) {
+			unsigned int mask;
+			if (m_unk0x00 == -1) {
+				mask = bit;
+			}
+			else {
+				sel = world;
+				mask = 1;
+			}
+			int first = g_unk0x53ee48[world];
+			int last = g_unk0x53ee34[world] - 1 + first;
+			if (first <= last) {
+				cHudResources* mgr = g_unk0x554470;
+				int* src = (int*) &mgr->m_unk0x180[first];
+				for (i = first; i <= last; i++) {
+					FUN_004694b0(i - first, i, *src, &desc);
+					m_menuB.FUN_00460b60((sItemDesc*) &desc, mask);
+					src++;
+				}
+			}
+			int n = last - first;
+			int slotOffset = offset;
+			for (k = 0; k < 8; k++) {
+				n++;
+				int* save = (int*) ((char*) g_unk0x53e3bc + slotOffset + 0x94c);
+				FUN_004694b0(n, k + 0x25, (int) save, &desc);
+				m_menuB.FUN_00460b60((sItemDesc*) &desc, mask);
+				FUN_00469530(k, (int) save, &desc);
+				m_menuB.FUN_00460b60((sItemDesc*) &desc, mask);
+				slotOffset += 0x2f4;
+			}
+		}
+		world++;
+		offset += 0x17a0;
+	} while (world < 5);
+
+	cUniqueBricks* bricks = (cUniqueBricks*) m_object->m_unk0x1a0;
+	int count = bricks->m_count;
+	sFileName name;
+	category = 0;
+	do {
+		counts[0] = 0;
+		counts[1] = 0;
+		counts[2] = 0;
+		counts[3] = 0;
+		counts[4] = 0;
+		for (i = 0; i < count; i++) {
+			int brickMask = bricks->FUN_004049e0(i) & m_unk0x00;
+			if (brickMask != 0) {
+				sFileName* brickName = bricks->FUN_00404830(i, &cat);
+				name = *brickName;
+				if (cat == category) {
+					for (k = 0; k < 5; k++) {
+						if (brickMask & (1 << k)) {
+							counts[k]++;
+						}
+					}
+				}
+			}
+		}
+		cols[0] = 1;
+		cols[1] = 1;
+		cols[2] = 1;
+		cols[3] = 1;
+		cols[4] = 1;
+		for (k = 0; k < 5; k++) {
+			int num = counts[k];
+			if (num > 0) {
+				cols[k] = (num - 1) / 6 + 1;
+			}
+			quot[k] = num / cols[k];
+			rem[k] = num - quot[k] * cols[k];
+		}
+		pos[0] = 0;
+		pos[1] = 0;
+		pos[2] = 0;
+		pos[3] = 0;
+		pos[4] = 0;
+		for (k = 0; k < 5; k++) {
+			int r = rem[k];
+			int q = quot[k];
+			left[k] = q;
+			acc[k] = r;
+			if (r >= cols[k]) {
+				left[k] = q + 1;
+				acc[k] = r - cols[k];
+			}
+		}
+		for (i = 0; i < count; i++) {
+			unsigned int brickMask = bricks->FUN_004049e0(i) & m_unk0x00;
+			if (brickMask != 0) {
+				sFileName* brickName = bricks->FUN_00404830(i, &cat);
+				name = *brickName;
+				if (cat == category) {
+					FUN_00469590(bricks, (const char*) &name, cat, i, &desc);
+					unsigned int visible = 1;
+					if (m_unk0x00 == -1) {
+						visible = brickMask;
+					}
+					m_menuB.FUN_00460b60((sItemDesc*) &desc, visible);
+					unsigned int rowEnd = 0;
+					for (k = 0; k < 5; k++) {
+						unsigned int kbit = 1 << k;
+						if (brickMask & kbit) {
+							left[k]--;
+							if (left[k] == 0) {
+								if (m_unk0x00 == -1) {
+									rowEnd |= kbit;
+								}
+								else {
+									rowEnd |= 1;
+								}
+								int a = acc[k] + rem[k];
+								acc[k] = a;
+								left[k] = quot[k];
+								if (a >= cols[k]) {
+									left[k] = quot[k] + 1;
+									acc[k] = a - cols[k];
+								}
+							}
+						}
+					}
+					if (rowEnd != 0 && category != 0) {
+						FUN_00469450(cat + 3, &desc);
+						m_menuB.FUN_00460b60((sItemDesc*) &desc, rowEnd);
+						for (k = 0; k < 5; k++) {
+							unsigned int kbit = 1 << k;
+							if (rowEnd & kbit) {
+								int index = sel;
+								if (sel == -1) {
+									index = k;
+								}
+								int number = pos[index] + 1;
+								pos[index] = number;
+								if (((number & 1) == 0) || (number == cols[index])) {
+									if (number == cols[index]) {
+										unused[k] = 1;
+									}
+									else {
+										unused[k] = (number >> 1) + 1;
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		category++;
+	} while (category <= 5);
+
+	m_menuB.FUN_00461260((sFont*) m_font);
+	m_menuB.FUN_00460cd0();
+}
+
 // FUNCTION: LEGORACERS2 0x469450
 void FUN_00469450(int p_a, sCarBuilderItemDesc* p_desc)
 {
@@ -463,9 +1396,9 @@ void FUN_00469530(int p_a, int p_b, sCarBuilderItemDesc* p_desc)
 	p_desc->m_unk0x1c = -1;
 	p_desc->m_unk0x14 = p_b;
 	p_desc->m_unk0x18 = 2;
-	p_desc->m_unk0x24 = g_unk0x5328f8;
+	p_desc->m_unk0x24 = g_unk0x5327d0[74];
 	p_desc->m_unk0x28 = 0xe1;
-	p_desc->m_unk0x2c = g_unk0x5328fc;
+	p_desc->m_unk0x2c = g_unk0x5327d0[75];
 	p_desc->m_unk0x20 = -1;
 	sCarBuilderIds::FUN_inline_Clear(&p_desc->m_unk0x30);
 }
@@ -594,6 +1527,74 @@ void cCarBuilderScreen::FUN_004698e0()
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x4697a0
+void cCarBuilderScreen::FUN_004697a0()
+{
+	if (m_unk0x27dc == -1) {
+		m_unk0x27dc = g_unk0x554470->FUN_00429180((cObject**) &m_unk0x27d8);
+	}
+	int* rec = (int*) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x370);
+	int v0 = rec[0];
+	int v1 = rec[1];
+	int v2 = rec[2];
+	int v3 = rec[3];
+	char* limits = (char*) g_unk0x554494;
+	int lim0 = *(int*) (limits + 0x458);
+	int lim1 = *(int*) (limits + 0x470);
+	int lim2 = *(int*) (limits + 0x460);
+	int lim3 = *(int*) (limits + 0x468);
+	if (v0 < lim0 - 8 || v0 >= lim0) {
+		v0 = lim0 - 8;
+	}
+	if (v1 < lim1 - 8 || v1 >= lim1) {
+		v1 = lim1 - 8;
+	}
+	if (v2 < lim2 - 8 || v2 >= lim2) {
+		v2 = lim2 - 8;
+	}
+	if (v3 < lim3 - 8 || v3 >= lim3) {
+		v3 = lim3 - 8;
+	}
+	cHudSprite* sprite = (cHudSprite*) m_unk0x27d8;
+	sprite->FUN_0044f570(v0);
+	sprite->FUN_0044f690(v1);
+	sprite->FUN_0044f650(0);
+	sprite->FUN_0044f5d0(v2, 0);
+	sprite->FUN_0044f610(v3);
+	sprite->FUN_0044f6e0(4);
+}
+
+// FUNCTION: LEGORACERS2 0x469920
+void cCarBuilderScreen::FUN_00469920()
+{
+	if (m_unk0x27bc == -1) {
+		m_unk0x27bc = g_unk0x554470->FUN_00429220((cObject**) &m_unk0x27b8);
+	}
+	cHudScene* scene = (cHudScene*) m_unk0x27b8;
+	scene->m_ambient = *(sHudColour*) &g_unk0x5714b0;
+	scene->FUN_004bedb0();
+
+	sCbLight* lt = g_unk0x5714e8;
+	void** ptr = &m_ptrs3[0];
+	int* handle = &m_handles3[0];
+	do {
+		if (*handle == -1) {
+			*handle = g_unk0x554470->FUN_004292a0((cObject**) ptr);
+			((sVec3*) lt->m_dir)->FUN_004a4c80();
+			cHudLight* light = (cHudLight*) *ptr;
+			light->m_params.m_ambient = *(sHudVec4*) lt->m_a;
+			light->m_params.m_diffuse = *(sHudVec4*) lt->m_b;
+			light->m_params.m_specular = *(sHudVec4*) lt->m_c;
+			light->m_params.m_direction = *(sHudVec3*) lt->m_dir;
+			light->m_params.FUN_004bed30(1);
+			light->FUN_004bef60();
+		}
+		lt++;
+		ptr++;
+		handle++;
+	} while (lt < g_unk0x5714e8 + 3);
+}
+
 // FUNCTION: LEGORACERS2 0x469a30
 void cCarBuilderScreen::FUN_00469a30()
 {
@@ -632,6 +1633,131 @@ void cCarBuilderScreen::FUN_00469c10()
 		handle--;
 		i--;
 	} while (i);
+}
+
+// FUNCTION: LEGORACERS2 0x469aa0
+void cCarBuilderScreen::FUN_00469aa0()
+{
+	int i;
+	int* handle = m_handles2;
+	for (i = 2; i != 0; i--) {
+		*handle = g_unk0x554470->FUN_004290b0((cObject**) (handle + 2));
+		handle++;
+	}
+	float width = (float) g_unk0x65307c->m_width;
+	cHudCamera* camera = (cHudCamera*) m_ptrs2[0];
+	float height = (float) g_unk0x65307c->m_height;
+	int y1 = (int) (g_unk0x5327bc * height);
+	int x1 = (int) (g_unk0x5327b8 * width);
+	int y0 = (int) (g_unk0x5327b4 * height);
+	int x0 = (int) (g_unk0x5327b0 * width);
+	camera->FUN_004ba810(sHudRect(x0, y0, x1, y1));
+	camera->m_unk0x1a4 = g_unk0x53291c;
+	camera->FUN_004ba3b0();
+
+	camera = (cHudCamera*) m_ptrs2[1];
+	y1 = (int) (g_unk0x5327cc * height);
+	x1 = (int) (g_unk0x5327c8 * width);
+	y0 = (int) (g_unk0x5327c4 * height);
+	x0 = (int) (g_unk0x5327c0 * width);
+	camera->FUN_004ba810(sHudRect(x0, y0, x1, y1));
+	camera->m_unk0x1a4 = g_unk0x532920;
+	camera->FUN_004ba3b0();
+
+	m_unk0x27b0 = 0.0f;
+	m_unk0x27b4 = g_unk0x5715b8;
+	FUN_00469c50(0.0f);
+}
+
+// FUNCTION: LEGORACERS2 0x469c50
+void cCarBuilderScreen::FUN_00469c50(float p_dt)
+{
+	float scale = 1.0f;
+	float zoom = 0.0f;
+	float dist = 1.0f;
+	sVec3 base;
+	sVec3 off;
+	sVec3 a;
+	sVec3 b;
+
+	if (m_unk0x10 & 4) {
+		off.m_x = g_unk0x571498.m_x;
+		off.m_y = g_unk0x571498.m_y;
+		off.m_z = g_unk0x571498.m_z;
+		base.m_x = g_unk0x5715c0.m_x;
+		base.m_y = g_unk0x5715c0.m_y;
+		base.m_z = g_unk0x5715c0.m_z;
+		scale = 1.2f;
+	}
+	else {
+		base.m_x = g_unk0x571470.m_x;
+		base.m_y = g_unk0x571470.m_y;
+		base.m_z = g_unk0x571470.m_z;
+		off.m_x = g_unk0x5715e8.m_x;
+		off.m_y = g_unk0x5715e8.m_y;
+		off.m_z = g_unk0x5715e8.m_z;
+		float* box = (float*) *(int*) ((char*) m_unk0x24 + 0xc);
+		if (box != 0) {
+			scale = 1.0f;
+			dist = scale;
+			if (m_selected > -1) {
+				int index;
+				if (m_selected < m_countA) {
+					index = g_unk0x53ee48[m_player] + m_selected;
+				}
+				else {
+					index = 0x25;
+				}
+				float v = ((float*) g_unk0x5327d0)[index * 2];
+				if (v > 0.001f) {
+					scale = 1.0f / v;
+				}
+			}
+			float w = -box[3];
+			if (w < box[6]) {
+				w = box[6];
+			}
+			dist = scale;
+			if (w > g_unk0x53298c) {
+				dist = w * g_unk0x532988 * scale;
+			}
+			float h = box[8] - box[5];
+			if (h > 6.0f) {
+				scale = h * (1.0f / 6.0f) * scale;
+			}
+			zoom = (box[5] + box[8]) * 0.5f + 0.2f;
+			if (dist < 1.0f) {
+				dist = 1.0f;
+			}
+			if (scale < 1.0f) {
+				scale = 1.0f;
+			}
+		}
+	}
+	b.m_y = base.m_y;
+	b.m_z = base.m_z + zoom;
+	a.m_x = base.m_x + off.m_x + g_unk0x571488.m_x * dist;
+	a.m_y = off.m_y + g_unk0x571488.m_y * dist + b.m_y;
+	a.m_z = dist * g_unk0x571488.m_z + off.m_z + b.m_z;
+	b.m_x = off.m_x + base.m_x;
+	b.m_y = off.m_y + b.m_y;
+	b.m_z = off.m_z + b.m_z;
+	((cHudCamera*) m_ptrs2[0])->FUN_004bb120((sHudVec3*) &a, (sHudVec3*) &b, (sHudVec3*) &g_unk0x5714b8);
+
+	float c = (float) cos(m_unk0x27b0);
+	float s = (float) sin(m_unk0x27b0);
+	sVec3 eye;
+	sVec3 target;
+	float oy = g_unk0x5714d8.m_y * scale;
+	float oz = (g_unk0x5714d8.m_z + s * g_unk0x532924) * scale;
+	eye.m_x = off.m_x + (c * g_unk0x532924 + g_unk0x5714d8.m_x) * scale;
+	eye.m_y = off.m_y + oy;
+	eye.m_z = off.m_z + oz;
+	target.m_x = off.m_x + g_unk0x5714c8.m_x;
+	target.m_y = off.m_y + g_unk0x5714c8.m_y;
+	target.m_z = off.m_z + g_unk0x5714c8.m_z;
+	((cHudCamera*) m_ptrs2[1])->FUN_004bb120((sHudVec3*) &eye, (sHudVec3*) &target, (sHudVec3*) &g_unk0x5715d0);
+	m_unk0x27b0 = p_dt * m_unk0x27b4 + m_unk0x27b0;
 }
 
 // FUNCTION: LEGORACERS2 0x469fc0

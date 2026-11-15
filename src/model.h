@@ -46,11 +46,11 @@ public:
 	virtual void VTable0x54() = 0;
 	virtual sVec3* VTable0x58() = 0; // current vertex position
 	virtual void VTable0x5c() = 0;
-	virtual void VTable0x60() = 0;
+	virtual sVec3* VTable0x60() = 0; // current vertex normal
 	virtual void VTable0x64() = 0;
 	virtual void VTable0x68() = 0;
 	virtual void VTable0x6c() = 0;
-	virtual void VTable0x70() = 0;
+	virtual float* VTable0x70(int p_set) = 0; // texture coordinates of the current vertex
 	virtual void VTable0x74(int p_index, const sVec3* p_pos) = 0;
 	virtual void VTable0x78(const sVec3* p_pos) = 0;    // set the position of the current vertex
 	virtual void VTable0x7c(int p_index, const sVec3* p_normal) = 0;
@@ -234,7 +234,7 @@ public:
 	virtual void VTable0x38() = 0;
 	virtual void VTable0x3c(sVec3* p_pos, float p_radius, int p_unk, int* p_result) = 0;
 	virtual void VTable0x40() = 0;
-	virtual cVertexBufferView* VTable0x44(int p_a, int p_b, int p_c, int p_d) = 0;
+	virtual cVertexBufferView* VTable0x44(int p_a, int p_b, int p_c, int p_d) = 0; // create a vertex buffer (0xb, vertex count, 1, 0)
 	virtual void VTable0x48(sModelMesh* p_mesh) = 0;
 	virtual void VTable0x4c(sModelMesh* p_mesh) = 0; // draw a mesh
 	virtual void VTable0x50() = 0;
