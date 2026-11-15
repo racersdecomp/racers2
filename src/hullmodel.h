@@ -13,6 +13,7 @@
 struct cUnk0x4fa9a0;
 struct cUnk0x4faef0;
 struct sUnk0x50b380; // hullquery.h
+struct sSatAxis;     // hullhits.h
 
 // Vector that zeroes itself; the vertex constructor copies two of these.
 struct sVec3Zero : public sVec3 {
@@ -33,6 +34,7 @@ struct sHullVertex {
 		m_unk0x00 = second;
 		m_unk0x0c = first;
 	}
+	int FUN_0050c9b0(sHullVertex* p_a, sHullVertex* p_b, float p_t); // this = a * (1 - t) + b * t
 
 	sVec3 m_unk0x00; // 0x00
 	sVec3 m_unk0x0c; // 0x0c
@@ -45,6 +47,9 @@ struct sHullTriangle {
 	int FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg);
 	int FUN_0050c410(void* p_a, int p_arg);
 	int FUN_0050bfd0(void* p_a, void* p_b, void* p_c);
+	sHullVertex* FUN_0050c390(float* p_dir);                                 // the corner with the smallest dot product
+	int FUN_0050cba0(cUnk0x505300* p_box, float* p_axis, float* p_depth, int* p_index); // least penetration axis
+	int FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out);                  // the 13 axis box vs triangle test
 
 	sHullVertex* m_verts[3]; // 0x00
 	sVec3 m_normal;          // 0x0c
