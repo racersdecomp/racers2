@@ -2,10 +2,10 @@
 #include "collisiongrid.h"
 #include "mobilebody.h"
 
-// STUB: LEGORACERS2 0x4b96f0
 // Reverses a contact: the contact point moves along the normal by the penetration depth, both
 // normals are negated, the two bodies are swapped, and the offset between the bodies' positions
 // (p_offset, or computed from the bodies) is added to the point.
+// STUB: LEGORACERS2 0x4b96f0
 void sContact::FUN_004b96f0(const sVec3* p_offset, cMobileBody* p_a, cMobileBody* p_b)
 {
 	sVec3 offset;

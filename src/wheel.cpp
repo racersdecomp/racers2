@@ -362,7 +362,8 @@ void cWheel::FUN_004cd3e0(float p_compression, float p_torque)
 		base = 0.0f;
 	}
 
-	float target = base + fabs(m_unk0x260) + 100.0f;
+	unsigned int absBits = *(unsigned int*) &m_unk0x260 & 0x7fffffff;
+	float target = base + *(float*) &absBits + 100.0f;
 	if (m_unk0x260 < 0.0f) {
 		target = -target;
 	}
