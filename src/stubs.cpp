@@ -354,9 +354,6 @@ sGameState* g_unk0x53e3c0;
 // GLOBAL: LEGORACERS2 0x554490
 cUnk0x554490* g_unk0x554490;
 
-// GLOBAL: LEGORACERS2 0x5544a4
-cUnk0x5544a4* g_unk0x5544a4;
-
 // GLOBAL: LEGORACERS2 0x5544b0
 sUnk0x5544b0* g_unk0x5544b0;
 
@@ -511,11 +508,6 @@ void sVec3Ext::FUN_0043f200(const sVec3& p_other)
 {
 }
 
-// STUB: LEGORACERS2 0x448750
-void sUnk0x448750::FUN_00448750(int p_index, int p_value)
-{
-}
-
 // STUB: LEGORACERS2 0x44db00
 int cUnk0x554494::FUN_0044db00(const char* p_name, int* p_result)
 {
@@ -532,16 +524,6 @@ int cUnk0x554494::FUN_0044dcf0(const char* p_name, int* p_result)
 int cUnk0x554494::FUN_0044dec0(const char* p_name)
 {
 	return 0;
-}
-
-// STUB: LEGORACERS2 0x44e420
-sMiniFigDesc::sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const sName24& p_name)
-{
-}
-
-// STUB: LEGORACERS2 0x44f450
-cMiniFig::cMiniFig(sMiniFigDesc* p_desc) : cObject(10, (sObjectDesc*) p_desc, 0)
-{
 }
 
 // STUB: LEGORACERS2 0x45c660
@@ -577,37 +559,6 @@ void cUnk0x554490::FUN_0045feb0(int p_a, const sName24& p_name, float p_time, in
 
 // STUB: LEGORACERS2 0x460050
 void cUnk0x554490::FUN_00460050(int p_a)
-{
-}
-
-// STUB: LEGORACERS2 0x46fb50
-void cUnk0x684::FUN_0046fb50(float p_time)
-{
-}
-
-// STUB: LEGORACERS2 0x470110
-void cUnk0x532d28::VTable0x00()
-{
-}
-
-// STUB: LEGORACERS2 0x470140
-void cUnk0x532d28::VTable0x10()
-{
-}
-
-// STUB: LEGORACERS2 0x470190
-int cUnk0x532d28::VTable0x04()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x470390
-void cUnk0x532d28::VTable0x08()
-{
-}
-
-// STUB: LEGORACERS2 0x4703b0
-void cUnk0x532d28::VTable0x0c(int p_a)
 {
 }
 
@@ -676,37 +627,6 @@ void cUnk0x475a50::FUN_00475b20()
 {
 }
 
-// STUB: LEGORACERS2 0x475c90
-cUnk0x475c90::cUnk0x475c90()
-{
-}
-
-// STUB: LEGORACERS2 0x475ce0
-void cUnk0x475c90::VTable0x00()
-{
-}
-
-// STUB: LEGORACERS2 0x475fe0
-void cUnk0x475c90::VTable0x10()
-{
-}
-
-// STUB: LEGORACERS2 0x476090
-int cUnk0x475c90::VTable0x04()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4761e0
-void cUnk0x475c90::VTable0x08()
-{
-}
-
-// STUB: LEGORACERS2 0x476220
-void cUnk0x475c90::VTable0x0c(int p_a)
-{
-}
-
 // STUB: LEGORACERS2 0x477fd0
 cUnk0x477fd0::cUnk0x477fd0()
 {
@@ -742,70 +662,8 @@ void cUnk0x478bc0::FUN_00478be0()
 {
 }
 
-// STUB: LEGORACERS2 0x478d20
-void cUnk0x478bc0::FUN_00478d20(float p_time)
-{
-}
-
-// STUB: LEGORACERS2 0x47a2d0
-cUnk0x47a2d0::cUnk0x47a2d0(int p_type, int p_count, int p_size)
-{
-}
-
 // STUB: LEGORACERS2 0x47a330
 void cUnk0x47a2d0::FUN_0047a330()
-{
-}
-
-// STUB: LEGORACERS2 0x47a3f0
-void cUnk0x47a2d0::VTable0x00()
-{
-}
-
-// STUB: LEGORACERS2 0x47a6d0
-void cUnk0x47a2d0::VTable0x10()
-{
-}
-
-// STUB: LEGORACERS2 0x47a8d0
-int cUnk0x47a2d0::VTable0x04()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x47a8e0
-void cUnk0x47a2d0::VTable0x08()
-{
-}
-
-// STUB: LEGORACERS2 0x47a920
-void cUnk0x47a2d0::VTable0x0c(int p_a)
-{
-}
-
-// STUB: LEGORACERS2 0x47a9e0
-void cUnk0x532d14::VTable0x00()
-{
-}
-
-// STUB: LEGORACERS2 0x47aa10
-void cUnk0x532d14::VTable0x10()
-{
-}
-
-// STUB: LEGORACERS2 0x47aa60
-int cUnk0x532d14::VTable0x04()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x47aba0
-void cUnk0x532d14::VTable0x08()
-{
-}
-
-// STUB: LEGORACERS2 0x47abc0
-void cUnk0x532d14::VTable0x0c(int p_a)
 {
 }
 
@@ -819,51 +677,8 @@ void cUnk0x47b230::FUN_0047b260()
 {
 }
 
-// STUB: LEGORACERS2 0x47f990
-void* FUN_0047f990(const char* p_name)
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x4917c0
 void cUnk0x5544a4::FUN_004917c0(cObject* p_object)
-{
-}
-
-// STUB: LEGORACERS2 0x493550
-int cLR2App::VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x496700
-cBonusGame::cBonusGame()
-	: cObject(0, 0, 0)
-{
-}
-
-// STUB: LEGORACERS2 0x496750
-cBonusGame::~cBonusGame()
-{
-}
-
-// STUB: LEGORACERS2 0x496f00
-void cBonusGame::VTable0x54(int p_flag)
-{
-}
-
-// STUB: LEGORACERS2 0x497090
-void cBonusGame::VTable0x58()
-{
-}
-
-// STUB: LEGORACERS2 0x497820
-void cBonusGame::FUN_00497820(int p_a)
-{
-}
-
-// STUB: LEGORACERS2 0x497f50
-void cBonusGame::VTable0x60()
 {
 }
 
@@ -1429,7 +1244,6 @@ int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
 
 void cUnk0x54::VTable0x0c() {}
 void cUnk0x54::VTable0x20(const sVec3* p_pos) {}
-void cUnk0x54::VTable0x24() {}
 
 // cLR2App slots whose functions (0x479030, 0x486a70) are shared with other classes.
 void cLR2App::VTable0x44() {}
@@ -1448,21 +1262,6 @@ sCineSlot::~sCineSlot() {}
 // Slots 1 and 2 of cCineController are the shared empty function 0x479030.
 void cCineController::VTable0x04() {}
 void cCineController::VTable0x08() {}
-
-// Virtual slots of cBonusGame that nothing in the decompiled code calls directly.
-void cBonusGame::VTable0x5c() {}
-void cBonusGame::VTable0x64() {}
-void cBonusGame::VTable0x6c() {}
-void cBonusGame::VTable0x70() {}
-void cBonusGame::VTable0x78() {}
-int cBonusGame::VTable0x7c(float p_time)
-{
-	return 0;
-}
-void cBonusGame::VTable0x80() {}
-void cBonusGame::VTable0x84() {}
-void cBonusGame::VTable0x88() {}
-void cBonusGame::VTable0x8c() {}
 
 // 0x479030 is the shared bare ret, annotated as cSecondaryFXManager::FUN_004aa790
 // (secondaryfxmanager.cpp); these copies are folded into it in the original.
@@ -1514,7 +1313,6 @@ int cMobileBody::VTable0x34(sContact* p_contact)
 	return 0;
 }
 void cMobileBody::VTable0x38(int p_a) {}
-void cMobileBody::VTable0x3c(int p_a, int p_b) {}
 void cMobileBody::VTable0x44(sVec3* p_pos, sQuat* p_rot) {}
 void cMobileBody::VTable0x4c() {}
 

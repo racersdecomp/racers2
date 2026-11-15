@@ -2,6 +2,7 @@
 #define CARBUILDERWHEEL_H
 
 #include "objectlist.h"
+#include "objflags.h"
 
 class cCarBuilderBrick;
 
@@ -11,8 +12,9 @@ class cCarBuilderBrick;
 // sPlacementDesc and sObjectDesc themselves; here they are derived helper types so the shared
 // aggregates in maths.h / stubs.h / objectlist.h keep no constructors.
 
-struct sVec3Init : public sVec3 {
-	sVec3Init(float p_x, float p_y, float p_z);
+// (named sVec3InitCB: vec3init.h has the inline sVec3Init)
+struct sVec3InitCB : public sVec3 {
+	sVec3InitCB(float p_x, float p_y, float p_z);
 };
 
 struct sQuatInit : public sQuat {
@@ -23,25 +25,7 @@ struct sPlacementDescInit : public sPlacementDesc {
 	sPlacementDescInit(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c);
 };
 
-// sObjectDesc::m_flags.
-// SIZE 0x04
-struct sObjectFlags {
-	sObjectFlags(int p_a, int p_b, int p_c, int p_d, unsigned char p_e, int p_f, unsigned char p_g, int p_h, int p_i, int p_j);
-
-	unsigned int m_bit0 : 1;
-	unsigned int m_bit1 : 1;
-	unsigned int m_bit2 : 1;
-	unsigned int m_bit3 : 1; // visible
-	unsigned int m_bit4 : 1;
-	unsigned int m_bits5 : 8;
-	unsigned int m_bits13 : 8;
-	unsigned int m_bit21 : 1;
-	unsigned int m_bit22 : 1;
-	unsigned int m_bit23 : 1;
-	unsigned int m_bit24 : 1;
-	unsigned int m_bit25 : 1;
-	unsigned int m_bits26 : 6;
-};
+// sObjectDesc::m_flags: sObjectFlags (objflags.h; constructor 0x404150 in carbuilderwheel.cpp).
 
 // The first 0x34 bytes of an sObjectDesc.
 // SIZE 0x34

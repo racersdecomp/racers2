@@ -87,7 +87,7 @@ struct sOverlaySpriteDesc {
 	unsigned int m_color;   // 0x28 ARGB, alpha at 0x2b
 	int m_texture;          // 0x2c the low 16 bits go to the render state
 	sVec2 m_uv[2];          // 0x30
-	int m_unk0x40;          // 0x40
+	float m_unk0x40;        // 0x40: rotation angle
 	int m_unk0x44;          // 0x44
 	int m_mode;             // 0x48 bit 0: position is the centre; 2: tiled
 	int m_viewport;         // 0x4c 3 = all viewports
@@ -110,7 +110,7 @@ struct sOverlaySprite {
 	void FUN_004b3030(int p_texture);
 	void FUN_004b3040(const unsigned int* p_color);
 	void FUN_004b3050(unsigned char p_alpha);
-	void FUN_004b3060(int p_unk);
+	void FUN_004b3060(float p_unk);
 	void FUN_004b3070(int p_layer);
 	void FUN_004b3090(const sVec2* p_min, const sVec2* p_max);           // clip rectangle
 

@@ -143,10 +143,7 @@ extern sIdleDemo g_unk0x53e390[];
 // The game objects at 0x554470 and 0x5544a8 (only the members used here).
 // The object at 0x554470 (state, timer, options): cHudResources (hudwidget.h).
 
-class cUnk0x5544a8 {
-public:
-	void FUN_0041de70(int p_a);
-};
+#include "unk5544a8.h" // cUnk0x5544a8
 
 // The mode-4 object at 0x554474: sUnk0x554474 (startlights.h).
 
@@ -271,7 +268,7 @@ struct sPlayerInfo {
 };
 
 struct sGamePlayer {
-	sPlayerInfo* FUN_0044a520(int p_a);
+	inline sPlayerInfo* FUN_0044a520(int p_a); // = cAIObject::FUN_0044a520 (inline in pausescreen.cpp)
 
 	char m_unk0x00[0x6c];
 	int m_unk0x6c; // 0x6c
@@ -286,7 +283,8 @@ struct cUnk0x554478 {
 
 // cUnk0x55447c (0x55447c, state at 0x58): foyerhotspot.h.
 
-struct cUnk0x5544a0 {
+// 0x5544a0 is cSecondaryFXManager; this view types its 0x58 as an int*.
+struct sUnk0x5544a0View {
 	char m_unk0x00[0x58];
 	int* m_unk0x58; // 0x58
 };
@@ -304,7 +302,8 @@ public:
 
 extern int g_unk0x554450;
 extern cUnk0x554478* g_unk0x554478;
-extern cUnk0x5544a0* g_unk0x5544a0;
+class cSecondaryFXManager;
+extern cSecondaryFXManager* g_unk0x5544a0;
 extern int g_unk0x572f94;
 extern cUnk0x5544a8* g_unk0x5544a8;
 extern sHudFontHolder* g_unk0x5544c4;

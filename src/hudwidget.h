@@ -172,12 +172,12 @@ public:
 // Resource of the unit at 0x42c0a0 (0x429180), drawn through the 0x44f5xx methods.
 class cHudSprite {
 public:
-	void FUN_0044f570(int p_a);
-	void FUN_0044f5d0(int p_a, int p_b);
-	void FUN_0044f610(int p_a);
-	void FUN_0044f650(int p_a);
-	void FUN_0044f690(int p_a);
-	void FUN_0044f6e0(int p_a);
+	inline void FUN_0044f570(int p_a); // = cMiniFig (inline in hudiconselect.cpp)
+	inline void FUN_0044f5d0(int p_a, int p_b);
+	inline void FUN_0044f610(int p_a);
+	inline void FUN_0044f650(int p_a);
+	inline void FUN_0044f690(int p_a);
+	inline void FUN_0044f6e0(int p_a);
 
 	char m_unk0x00[0x64];
 	struct sHudSpriteInner* m_unk0x64; // 0x64
@@ -246,10 +246,11 @@ class cHudView {
 public:
 	cHudView() : m_unk0x04(g_unk0x554470->m_unk0x74), m_unk0x08(0), m_unk0x0c(0) {}
 
-	void FUN_0046a2e0();
-	void FUN_0046a4a0();
-	void FUN_0046a880();
-	void FUN_0046a8e0(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a);
+	// = cCarBrickDisplay (carbrickdisplay.h; inline in hudmodelselect.cpp)
+	inline void FUN_0046a2e0();
+	inline void FUN_0046a4a0();
+	inline void FUN_0046a880();
+	inline void FUN_0046a8e0(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a);
 
 	int m_unk0x00;       // 0x00
 	int m_unk0x04;       // 0x04

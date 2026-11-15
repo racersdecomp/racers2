@@ -1,0 +1,367 @@
+#include "unk463b60.h"
+
+#include "factoryrefs.h"
+#include "maths.h"
+#include "profile.h"
+
+// Unit 0x463b60 - 0x4654b0. 0x463b60 / 0x463b70 are the maths.h initialiser; the following
+// 5-byte-thunk + initialiser pairs (0x463b80 ... 0x463ca0) are dynamic initialisers of the globals
+// below.
+
+// GLOBAL: LEGORACERS2 0x570d68
+static sName24 g_unk0x570d68("noname");
+
+// GLOBAL: LEGORACERS2 0x545b3c
+static const float k_unk0x545b3c = 0.5f;
+
+// GLOBAL: LEGORACERS2 0x532720
+static const float k_unk0x532720 = 0.25f;
+
+// GLOBAL: LEGORACERS2 0x532730
+static const float k_unk0x532730 = 0.9f;
+
+// GLOBAL: LEGORACERS2 0x570cf0
+static float g_unk0x570cf0 = 1.0f / k_unk0x545b3c;
+
+// GLOBAL: LEGORACERS2 0x570cf4
+static float g_unk0x570cf4 = 1.0f / k_unk0x532720;
+
+// GLOBAL: LEGORACERS2 0x570d80
+static float g_unk0x570d80 = k_unk0x532730 - 0.05f;
+
+// GLOBAL: LEGORACERS2 0x570d00
+static sUnk0x44e420Desc g_unk0x570d00(0, 5, 0, 0, 0, g_unk0x570d68);
+
+// GLOBAL: LEGORACERS2 0x570cf8
+static sColor g_unk0x570cf8(0x96, 0x96, 0x96, 0xff);
+
+// FUNCTION: LEGORACERS2 0x463ec0
+cCharBuilder::cCharBuilder()
+	: m_unk0x00(-1), m_unk0x410(0x28)
+{
+	m_unk0x2720 = -1;
+	m_unk0x2728 = -1;
+	m_unk0x2730 = -1;
+	m_unk0x2798 = 0;
+	m_unk0x279c = 0;
+	m_unk0x27a0 = 0;
+	m_unk0x27a4 = 0;
+	m_unk0x273c[0] = -1;
+	m_unk0x273c[1] = -1;
+}
+
+// FUNCTION: LEGORACERS2 0x463f20
+cCharBuilder::~cCharBuilder()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x464700
+void cCharBuilder::FUN_00464700()
+{
+	m_unk0x00 = -1;
+	cUnk0x554490* g = g_unk0x554490;
+	if (!g->m_unk0x5c) {
+		g->FUN_00460050(0);
+	}
+	m_unk0x0c.FUN_004608d0();
+	m_unk0x410.FUN_00460f10();
+	FUN_00464a60();
+	FUN_00464bb0();
+	FUN_00464d30();
+	m_unk0x275c->FUN_004b2e20(0);
+	m_unk0x2760->FUN_004b2e20(0);
+	m_unk0x2774->FUN_004b3b10(-1, 0, 0);
+	m_unk0x2778->FUN_004b3b10(-1, 0, 0);
+	m_unk0x277c->FUN_004b3b10(-1, 0, 0);
+	m_unk0x2780->FUN_004b3b10(-1, 0, 0);
+	m_unk0x2784->FUN_004b3b10(-1, 0, 0);
+	m_unk0x00 = -1;
+}
+
+// FUNCTION: LEGORACERS2 0x4647c0
+void cCharBuilder::FUN_004647c0()
+{
+	m_unk0x2784->FUN_004b3920();
+	m_unk0x2780->FUN_004b3920();
+	m_unk0x277c->FUN_004b3920();
+	m_unk0x2778->FUN_004b3920();
+	m_unk0x2774->FUN_004b3920();
+	m_unk0x0c.FUN_00460900();
+	m_unk0x410.FUN_004612a0();
+	m_unk0x275c->FUN_004b2e00();
+	m_unk0x2760->FUN_004b2e00();
+	((cUnk0x549dfcB*) g_unk0x549dfc)->FUN_004c0ee0(m_unk0x276c, 1);
+}
+
+// FUNCTION: LEGORACERS2 0x464840
+void cCharBuilder::FUN_00464840()
+{
+	m_unk0x410.FUN_00460a60();
+	int i = 0;
+	if (0 < g_unk0x544be8) {
+		sUnk0x544b98* a = g_unk0x544b98;
+		do {
+			m_unk0x410.FUN_00460b10(a);
+			i++;
+			a++;
+		} while (i < g_unk0x544be8);
+	}
+	i = 0;
+	if (0 < g_unk0x5454f8) {
+		sUnk0x544bf0* b = g_unk0x544bf0;
+		do {
+			m_unk0x410.FUN_00460b60(b, 1);
+			i++;
+			b++;
+		} while (i < g_unk0x5454f8);
+	}
+	m_unk0x410.FUN_00461260(m_unk0x08);
+	m_unk0x410.FUN_00460cd0();
+}
+
+// FUNCTION: LEGORACERS2 0x4648c0
+void cCharBuilder::FUN_004648c0()
+{
+	if (m_unk0x2720 == -1) {
+		m_unk0x2720 = FUN_inline_Unk554470()->FUN_00429180(&m_unk0x271c);
+	}
+	cUnk0x554494* db = g_unk0x554494;
+	m_unk0x2788 = db->m_unk0x460 - 8;
+	m_unk0x278c = db->m_unk0x468 - 8;
+	m_unk0x2790 = db->m_unk0x458 - 8;
+	int b = db->m_unk0x470 - 8;
+	m_unk0x2794 = b;
+	sUnk0x53e3bcEntry* sel = (sUnk0x53e3bcEntry*) ((char*) g_unk0x53e3bc + 0x7f6c) + m_unk0x04;
+	int a = sel->m_unk0x00 - m_unk0x2790;
+	b = sel->m_unk0x04 - b;
+	int c = sel->m_unk0x08 - m_unk0x2788;
+	int d = sel->m_unk0x0c - m_unk0x278c;
+	if (a < 0 || a >= 8) {
+		a = 0;
+	}
+	if (b < 0 || b >= 8) {
+		b = 0;
+	}
+	if (c < 0 || c >= 8) {
+		c = 0;
+	}
+	if (d < 0 || d >= 8) {
+		d = 0;
+	}
+	((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f570(m_unk0x2790 - 1);
+	((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f690(m_unk0x2794 + b);
+	((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f650(0);
+	((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f5d0(m_unk0x2788 - 1, 0);
+	((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f610(m_unk0x278c - 1);
+	m_unk0x410.FUN_00461b80(0, b, 0);
+	m_unk0x410.FUN_00461b80(1, a, 0);
+	m_unk0x410.FUN_00461b80(2, c, 0);
+	m_unk0x410.FUN_00461b80(3, d, 0);
+	((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f6e0(3);
+}
+
+// FUNCTION: LEGORACERS2 0x464a60
+void cCharBuilder::FUN_00464a60()
+{
+	if (m_unk0x2720 != -1) {
+		FUN_inline_Unk554470()->FUN_004291e0(&m_unk0x271c, m_unk0x2720);
+		m_unk0x271c = 0;
+		m_unk0x2720 = -1;
+	}
+}
+
+// Filled by the dynamic initialiser at 0x463ca0 (not reproduced): light 0 diffuse (.5,.5,.5,1), specular and
+// ambient (1,1,1,1), direction (1,-1,0); light 1 diffuse (.7,.7,.7,1), same specular/ambient, direction (-1,1,-1).
+// GLOBAL: LEGORACERS2 0x570d88
+static sUnk0x570d88 g_unk0x570d88[2];
+
+// FUNCTION: LEGORACERS2 0x464aa0
+void cCharBuilder::FUN_00464aa0()
+{
+	if (m_unk0x2730 == -1) {
+		m_unk0x2730 = FUN_inline_Unk554470()->FUN_00429220(&m_unk0x272c);
+	}
+	((cUnk0x429220*) m_unk0x272c)->m_ambient = g_unk0x570cf8;
+	((cUnk0x429220*) m_unk0x272c)->FUN_004bedb0();
+	sUnk0x570d88* l = g_unk0x570d88;
+	int i = 0;
+	for (; (int) &l->m_direction < (int) &g_unk0x570d88[2].m_direction; l++, i++) {
+		if (m_unk0x273c[i] == -1) {
+			m_unk0x273c[i] = FUN_inline_Unk554470()->FUN_004292a0(&m_unk0x2734[i]);
+			l->m_direction.FUN_004a4c80();
+			cUnk0x4292a0* light = (cUnk0x4292a0*) m_unk0x2734[i];
+			light->m_params.m_diffuse = l->m_diffuse;
+			light->m_params.m_specular = l->m_specular;
+			light->m_params.m_ambient = l->m_ambient;
+			light->m_params.m_direction = l->m_direction;
+			((cUnk0x4bed30*) &light->m_params)->FUN_004bed30(1);
+			light->FUN_004bef60();
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x464bb0
+void cCharBuilder::FUN_00464bb0()
+{
+	for (int i = 1; i >= 0; i--) {
+		if (m_unk0x273c[i] != -1) {
+			FUN_inline_Unk554470()->FUN_00429320(&m_unk0x2734[i], m_unk0x273c[i]);
+			m_unk0x273c[i] = -1;
+			m_unk0x2734[i] = 0;
+		}
+	}
+	if (m_unk0x2730 != -1) {
+		FUN_inline_Unk554470()->FUN_00429280(&m_unk0x272c, m_unk0x2730);
+		m_unk0x2730 = -1;
+		m_unk0x272c = 0;
+	}
+}
+
+// GLOBAL: LEGORACERS2 0x53273c
+static const float k_unk0x53273c = 0.055f;
+
+// GLOBAL: LEGORACERS2 0x532740
+static const float k_unk0x532740 = 0.338f;
+
+// GLOBAL: LEGORACERS2 0x532744
+static const float k_unk0x532744 = 0.34f;
+
+// GLOBAL: LEGORACERS2 0x532748
+static const float k_unk0x532748 = 0.634f;
+
+// Rounds with the FPU's rounding mode (hand-written fistp, hence the ebp frames).
+static inline int FUN_inline_Round(float p_f)
+{
+	int i;
+	__asm fld p_f
+	__asm fistp i
+	return i;
+}
+
+// FUNCTION: LEGORACERS2 0x464c20
+void cCharBuilder::FUN_00464c20()
+{
+	m_unk0x2728 = FUN_inline_Unk554470()->FUN_004290b0(&m_unk0x2724);
+	sDisplayOptions* d = g_unk0x65307c;
+	float fw = (float) d->m_width;
+	float fh;
+	int h = FUN_inline_Round((fh = (float) d->m_height) * k_unk0x532748);
+	int w = FUN_inline_Round(fw * k_unk0x532744);
+	int y = FUN_inline_Round(fh * k_unk0x532740);
+	int x = FUN_inline_Round(fw * k_unk0x53273c);
+	((cUnk0x4ba810*) m_unk0x2724)->FUN_004ba810(sUnk0x4ba810Rect(x, y, w, h));
+	((cUnk0x4ba810*) m_unk0x2724)->m_fov = 47.5f;
+	((cUnk0x4ba810*) m_unk0x2724)->FUN_004ba3b0();
+	sVec3 up = { 0.0f, 1.0f, 0.0f };
+	sVec3 target = { 0.0f, 0.5f, 0.0f };
+	sVec3 eye = { -0.8f, 1.3f, 2.4f };
+	((cUnk0x4ba810*) m_unk0x2724)->FUN_004bb120(&eye, &target, &up);
+}
+
+// FUNCTION: LEGORACERS2 0x464d30
+void cCharBuilder::FUN_00464d30()
+{
+	if (m_unk0x2728 != -1) {
+		FUN_inline_Unk554470()->FUN_00429130(&m_unk0x2724, m_unk0x2728);
+		m_unk0x2724 = 0;
+		m_unk0x2728 = -1;
+	}
+}
+
+// GLOBAL: LEGORACERS2 0x532724
+static const float k_unk0x532724 = 0.1f;
+
+// FUNCTION: LEGORACERS2 0x465210
+void cCharBuilder::FUN_00465210(int p_a, int p_b)
+{
+	m_unk0x2758 = k_unk0x532724;
+	m_unk0x2748 = p_a;
+	m_unk0x2750 = p_b;
+	m_unk0x27ac = 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4653b0
+void cCharBuilder::FUN_004653b0(sUnk0x4653b0Msg* p_msg)
+{
+	int v;
+	switch (p_msg->m_type) {
+	case 0:
+		v = m_unk0x2794 + p_msg->m_value;
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f690(v);
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f650(0);
+		m_unk0x279c = v;
+		m_unk0x27a8 = p_msg->m_value < 5;
+		return;
+	case 1:
+		v = m_unk0x2790 + p_msg->m_value;
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f570(v);
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f690(m_unk0x279c);
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f650(0);
+		m_unk0x2798 = v;
+		return;
+	case 2:
+		v = m_unk0x2788 + p_msg->m_value;
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f5d0(v, 0);
+		m_unk0x27a0 = v;
+		return;
+	case 3:
+		v = m_unk0x278c + p_msg->m_value;
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f610(v);
+		m_unk0x27a4 = v;
+	}
+}
+
+// GLOBAL: LEGORACERS2 0x5326c4
+static const float k_unk0x5326c4 = 0.4f;
+
+// FUNCTION: LEGORACERS2 0x465240
+int cCharBuilder::FUN_00465240(sUnk0x4653b0Msg* p_msg)
+{
+	int result = 5;
+	switch (p_msg->m_type) {
+	case 0:
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_00450300("CB_HEAD", 1.0f, 0);
+		m_unk0x410.FUN_004618d0(-1);
+		FUN_00465210(4, *(int*) &k_unk0x5326c4);
+		break;
+	case 1:
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_00450300("CB_HAT", 1.0f, 0);
+		m_unk0x410.FUN_004618d0(-1);
+		FUN_00465210(4, *(int*) &k_unk0x5326c4);
+		break;
+	case 2:
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_00450300("CB_TORSO", 1.0f, 0);
+		m_unk0x410.FUN_004618d0(-1);
+		FUN_00465210(4, *(int*) &k_unk0x5326c4);
+		break;
+	case 3:
+		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_00450300("CB_LEGS", 0.66f, 0);
+		m_unk0x410.FUN_004618d0(-1);
+		FUN_00465210(4, *(int*) &k_unk0x5326c4);
+		break;
+	case 4:
+		switch (p_msg->m_value) {
+		case 0:
+			result = 0;
+			((cUnk0x1f4Obj*) m_unk0x271c)->FUN_00450300("CB_FINISHED", 1.0f, 0);
+			m_unk0x27b0 = 0;
+			break;
+		case 1:
+			result = 2;
+			m_unk0x410.FUN_004618d0(-1);
+			FUN_00465210(4, *(int*) &k_unk0x5326c4);
+			m_unk0x410.FUN_00461b80(4, 0, 0);
+			m_unk0x00 = 0;
+			goto done;
+		default:
+			goto done;
+		}
+		break;
+	default:
+		goto done;
+	}
+	m_unk0x00++;
+done:
+	g_unk0x554490->FUN_0045faf0(0, 2, -1.0f, m_unk0x04);
+	return result;
+}

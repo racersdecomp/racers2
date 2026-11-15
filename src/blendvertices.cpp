@@ -48,13 +48,13 @@ cUnk0x4e7f10::~cUnk0x4e7f10()
 	mm->Free(m_blend);
 }
 
-// STUB: LEGORACERS2 0x4e8090
 // Skinning update (543 bytes): when m_unk0x14 is set, clears it, builds a 3x3 matrix (0x4a4d30,
 // from the quaternion at +0x2c) and a translation (+0x3c) for each of the m_unk0x00->0x190 bones
 // (0x48 bytes each, array at +0x194), then for each of the m_unk0x0c entries of m_unk0x18 (0x30
 // bytes: two {sVec3 pos; short weight; short bone} influences, output sVec3 at +0x20, short
 // influence count at +0x2c) writes the weighted sum of matrix[bone] * pos + translation[bone]
 // to +0x20 (weights are short * the constant at 0x5309ec). Not written yet.
+// STUB: LEGORACERS2 0x4e8090
 void cUnk0x4e7f10::FUN_004e8090()
 {
 }

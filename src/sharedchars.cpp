@@ -137,14 +137,14 @@ int cUnk0x572748::FUN_0047b7d0()
 	}
 
 	m_count1++;
-	return m_obj1->m_unk0x64;
+	return (int) m_obj1->m_unk0x64;
 }
 
 // FUNCTION: LEGORACERS2 0x47b8f0
 cStaticChar* cUnk0x572748::FUN_0047b8f0()
 {
 	if (!m_obj2) {
-		m_obj2 = new cStaticChar(&g_unk0x56e2a0);
+		m_obj2 = new cStaticChar((sSkeletonDesc*) &g_unk0x56e2a0);
 		m_obj2->m_flags |= 0x400000;
 		m_obj2->FUN_004a2f10();
 		unsigned int& flags = m_obj2->m_flags;
@@ -177,7 +177,7 @@ int cUnk0x572748::FUN_0047b990()
 	}
 
 	m_count3++;
-	return m_obj3->m_unk0x64;
+	return (int) m_obj3->m_unk0x64;
 }
 
 // GLOBAL: LEGORACERS2 0x572a60
@@ -201,7 +201,7 @@ int cUnk0x572748::FUN_0047bae0()
 	}
 
 	m_count4++;
-	return m_obj4->m_unk0x64;
+	return (int) m_obj4->m_unk0x64;
 }
 
 // GLOBAL: LEGORACERS2 0x572850
@@ -211,7 +211,7 @@ sUnk0x56e2a0 g_unk0x572850;
 cStaticChar* cUnk0x572748::FUN_0047bdf0()
 {
 	if (!m_obj5) {
-		m_obj5 = new cStaticChar(&g_unk0x572850);
+		m_obj5 = new cStaticChar((sSkeletonDesc*) &g_unk0x572850);
 		m_obj5->FUN_004a2f10();
 		unsigned int& flags = m_obj5->m_flags;
 		flags |= 0x400000;
@@ -242,5 +242,5 @@ int cUnk0x572748::FUN_0047be70()
 	}
 
 	m_count6++;
-	return m_obj6->m_unk0x64;
+	return (int) m_obj6->m_unk0x64;
 }

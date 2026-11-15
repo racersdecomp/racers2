@@ -1,0 +1,447 @@
+#include "event.h"
+#include "cutscene.h"
+#include "eventlist.h"
+
+
+#include "gamestatics.h"
+
+// Static initialisers: 0x480370 (2 pi, maths.h), 0x480390 / 0x4803b0 / 0x4803e0 (gamestatics.h).
+
+// FUNCTION: LEGORACERS2 0x480400
+cEvent0x53334c::cEvent0x53334c(sEventDesc* p_desc) : cEvent(0, p_desc), m_unk0x10(p_desc->m_unk0x08)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x480430
+void cEvent0x53334c::VTable0x00()
+{
+	m_list->FUN_0047fe40(m_unk0x10);
+}
+
+// FUNCTION: LEGORACERS2 0x480440
+sEventDesc* sEventDesc::FUN_00480440()
+{
+	m_unk0x08 = 0;
+	m_unk0x0c = 1;
+	m_unk0x14 = 0;
+	m_unk0x18 = 0;
+	m_unk0x1c = 0;
+	m_unk0x24.m_x = 0;
+	m_unk0x24.m_y = 0;
+	m_unk0x24.m_z = 0;
+	m_unk0x30.m_x = 0;
+	m_unk0x30.m_y = 0;
+	m_unk0x30.m_z = 0;
+	m_unk0x3c.m_x = 0;
+	m_unk0x3c.m_y = 0;
+	m_unk0x3c.m_z = 0;
+	m_unk0x48 = 16.0f;
+	return this;
+}
+
+// FUNCTION: LEGORACERS2 0x480480
+cEvent0x53336c::cEvent0x53336c(sEventDesc* p_desc)
+	: cEvent(1, p_desc), m_shot(), m_unk0x6c(p_desc->m_unk0x14), m_unk0x70(p_desc->m_unk0x18),
+	  m_unk0x74(0), m_unk0x78(0)
+{
+	m_shot.m_kind = p_desc->m_unk0x08;
+	m_shot.m_unk0x08 = p_desc->m_unk0x0c;
+	m_shot.m_unk0x0c = p_desc->m_unk0x10;
+	m_shot.m_unk0x58 = p_desc->m_unk0x1c;
+	m_shot.m_unk0x1c = p_desc->m_unk0x24;
+	m_shot.m_unk0x28 = p_desc->m_unk0x30;
+	m_shot.m_unk0x3c = p_desc->m_unk0x3c;
+	m_shot.m_unk0x18 = p_desc->m_unk0x20;
+	m_shot.m_unk0x38 = p_desc->m_unk0x48;
+}
+
+// FUNCTION: LEGORACERS2 0x480540
+void cEvent0x53336c::VTable0x00()
+{
+	cCinematicManager* camera = FUN_0045ba20();
+	int v = ((sEventPlayerRec*) g_unk0x53e3c0)[m_list->m_unk0x60->m_unk0x58].m_unk0x5c;
+	if (m_unk0x6c < 0xc) {
+		cEventObject* o = (cEventObject*) m_list->FUN_004801a0(m_unk0x6c);
+		m_shot.m_unk0x14 = o ? &o->m_pos : 0;
+	}
+
+	if (m_unk0x70 < 0xc) {
+		cEventObject* o = (cEventObject*) m_list->FUN_004801a0(m_unk0x70);
+		m_shot.m_unk0x34 = o ? &o->m_pos : 0;
+	}
+
+	camera->FUN_0045bcc0(v, (sCineEntry*) &m_shot);
+}
+
+// FUNCTION: LEGORACERS2 0x4805d0
+void cEvent0x53336c::VTable0x04()
+{
+	if (m_shot.m_unk0x58 == 0.0f) {
+		m_shot.m_unk0x58 = ((cEventList*) m_list)->FUN_0047d0b0(m_time, 1) - m_time;
+	}
+
+	m_shot.m_unk0x54 = m_shot.m_unk0x58;
+
+	switch (m_shot.m_kind) {
+	case 1:
+	case 2:
+	case 3:
+		m_shot.m_unk0x50 = (void*) m_unk0x6c;
+		break;
+	case 4:
+	case 5:
+	case 6:
+		if (m_unk0x6c > 0xc) {
+			m_shot.m_unk0x14 = ((cObject*) m_unk0x6c)->m_unk0x54;
+		}
+		break;
+	case 7:
+	case 8:
+	case 9:
+		m_shot.m_unk0x48 = FUN_004807d0(m_unk0x6c);
+		m_unk0x74 = 1;
+		m_shot.m_unk0x50 = g_unk0x5435c4;
+		break;
+	}
+
+	switch (m_shot.m_kind) {
+	case 1:
+		m_shot.m_kind = 2;
+		m_shot.m_unk0x34 = FUN_004806f0((cObject*) m_unk0x70);
+		m_unk0x78 = 1;
+		return;
+	case 7:
+		m_shot.m_kind = 8;
+		m_shot.m_unk0x34 = FUN_004806f0((cObject*) m_unk0x70);
+		m_unk0x78 = 1;
+		return;
+	case 2:
+	case 5:
+	case 8:
+		if (m_unk0x70 > 0xc) {
+			m_shot.m_unk0x34 = ((cObject*) m_unk0x70)->m_unk0x54;
+			return;
+		}
+		break;
+	case 3:
+	case 6:
+	case 9:
+		m_shot.m_unk0x4c = FUN_004807d0(m_unk0x70);
+		m_unk0x78 = 1;
+		break;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4806f0
+cUnk0x54* cEvent0x53336c::FUN_004806f0(cObject* p_object)
+{
+	if (p_object == 0) {
+		return 0;
+	}
+
+	sPlacementDesc desc;
+	desc.m_pos = ((cEventObject*) p_object)->m_pos;
+	desc.m_rot.m_x = 0;
+	desc.m_rot.m_y = 0;
+	desc.m_rot.m_z = 0;
+	desc.m_rot.m_w = 1.0f;
+	desc.m_unk0x1c = 0;
+	desc.m_unk0x20 = 0;
+	desc.m_unk0x24 = 0;
+	return new cUnk0x54(p_object, &desc);
+}
+
+// FUNCTION: LEGORACERS2 0x4807d0
+cEventBuffer* cEvent0x53336c::FUN_004807d0(int p_a)
+{
+	cEventBuffer* buffer = new cEventBuffer;
+	buffer->FUN_0045dc40((cObject*) p_a);
+	return buffer;
+}
+
+// FUNCTION: LEGORACERS2 0x480800
+void cEvent0x53336c::VTable0x08()
+{
+	if (m_shot.m_unk0x4c && m_unk0x78) {
+		if (m_shot.m_unk0x4c) {
+			delete (cEventBuffer*) m_shot.m_unk0x4c;
+		}
+	}
+
+	if (m_shot.m_unk0x34 && m_unk0x78) {
+		if (m_shot.m_unk0x34) {
+			delete (cShotTarget*) m_shot.m_unk0x34;
+		}
+	}
+
+	if (m_shot.m_unk0x48 && m_unk0x74) {
+		if (m_shot.m_unk0x48) {
+			delete (cEventBuffer*) m_shot.m_unk0x48;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x480860
+void cEvent0x53336c::VTable0x0c(float p_scale)
+{
+	m_shot.m_unk0x54 = p_scale * m_shot.m_unk0x54;
+	m_shot.m_unk0x58 = p_scale * m_shot.m_unk0x58;
+}
+
+// FUNCTION: LEGORACERS2 0x480880
+cEvent0x53337c::cEvent0x53337c(sEventDesc* p_desc)
+	: cEvent(2, p_desc), m_unk0x10(p_desc->m_unk0x08), m_name(*(sName24*) &p_desc->m_unk0x0c),
+	  m_unk0x2c(p_desc->m_unk0x24.m_x)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4808d0
+void cEvent0x53337c::VTable0x04()
+{
+	if (m_unk0x2c < 0.0f) {
+		m_unk0x2c = ((cEventList*) m_list)->FUN_0047d0b0(m_time, 2) - m_unk0x2c;
+	}
+
+	cLocalisation* table = g_unk0x679b70;
+	float f = g_unk0x55448c->FUN_00439060();
+	int out;
+	table->FUN_004b7910(m_name.m_name, (wchar_t**) &out);
+	f = FUN_0045fe80(out) * f;
+	if (m_unk0x2c - 0.5f < f) {
+		f = f + 0.5f;
+		m_list->FUN_00480210(m_unk0x2c + m_time, f - m_unk0x2c);
+		m_list->FUN_00480270(m_time, m_time + m_unk0x2c, f + m_time);
+		m_unk0x2c = f;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4809b0
+void cEvent0x53337c::VTable0x00()
+{
+	if (m_unk0x10 == -1) {
+		m_unk0x10 = 0x3d;
+	}
+
+	g_unk0x554490->FUN_0045feb0((int) m_unk0x10, m_name, m_unk0x2c, 0);
+}
+
+// FUNCTION: LEGORACERS2 0x4809e0
+cEvent0x53338c::cEvent0x53338c(sEventDesc* p_desc)
+	: cEvent(3, p_desc), m_unk0x10((cEventActor*) p_desc->m_unk0x08), m_name(*(sName24*) &p_desc->m_unk0x0c),
+	  m_unk0x2c(p_desc->m_unk0x24.m_x), m_unk0x30(p_desc->m_unk0x24.m_y)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x480a30
+void cEvent0x53338c::VTable0x00()
+{
+	m_unk0x10->FUN_0047c780(&m_name, m_unk0x30, m_unk0x2c);
+}
+
+// FUNCTION: LEGORACERS2 0x480a50
+void cEvent0x53338c::VTable0x0c(float p_scale)
+{
+	m_unk0x2c = p_scale * m_unk0x2c;
+	m_unk0x30 = m_unk0x30 / p_scale;
+}
+
+// FUNCTION: LEGORACERS2 0x480a70
+cEvent0x53339c::cEvent0x53339c(sEventDesc* p_desc) : cEvent(4, p_desc), m_unk0x10((cEventActor*) p_desc->m_unk0x08), m_unk0x14(p_desc->m_unk0x0c), m_unk0x18(*(float*) &p_desc->m_unk0x10)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x480ab0
+void cEvent0x53339c::VTable0x00()
+{
+	m_unk0x10->FUN_0047c870(m_unk0x14, m_unk0x18);
+}
+
+// FUNCTION: LEGORACERS2 0x480ad0
+void cEvent0x53339c::VTable0x0c(float p_scale)
+{
+	m_unk0x18 = p_scale * m_unk0x18;
+}
+
+// FUNCTION: LEGORACERS2 0x480ae0
+cEvent0x5333ac::cEvent0x5333ac(sEventDesc* p_desc) : cEvent(5, p_desc), m_unk0x10((cEventActor*) p_desc->m_unk0x08), m_unk0x14((cEventObject*) p_desc->m_unk0x0c)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x480b20
+void cEvent0x5333ac::VTable0x00()
+{
+	m_unk0x10->FUN_0047c940((const sVec3*) ((char*) m_unk0x14 + 0x58));
+	m_unk0x10->FUN_0047c970((const sQuat*) ((char*) m_unk0x14 + 0x64));
+}
+
+// FUNCTION: LEGORACERS2 0x480b50
+cEvent0x5333bc::cEvent0x5333bc(sEventDesc* p_desc) : cEvent(6, p_desc), m_unk0x10((cEventActor*) p_desc->m_unk0x08), m_unk0x14(p_desc->m_unk0x0c)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x480b90
+void cEvent0x5333bc::VTable0x00()
+{
+	m_unk0x10->FUN_0047c900(m_unk0x14);
+}
+
+// FUNCTION: LEGORACERS2 0x480ba0
+cEvent0x5333cc::cEvent0x5333cc(sEventDesc* p_desc) : cEvent(7, p_desc), m_unk0x10((cEventActor*) p_desc->m_unk0x08), m_unk0x14(p_desc->m_unk0x0c), m_unk0x18(*(sVec3*) &p_desc->m_unk0x10)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x480bf0
+void cEvent0x5333cc::VTable0x00()
+{
+	m_unk0x10->FUN_0047c9c0((cCamTarget*) m_unk0x14, &m_unk0x18);
+}
+
+// FUNCTION: LEGORACERS2 0x480c10
+cEvent0x5333dc::cEvent0x5333dc(sEventDesc* p_desc) : cEvent(8, p_desc)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x480c40
+void cEvent0x5333dc::VTable0x00()
+{
+	m_list->FUN_00480060();
+}
+
+// FUNCTION: LEGORACERS2 0x480c50
+cEvent0x5333ec::cEvent0x5333ec(sEventDesc* p_desc) : cEvent(9, p_desc), m_unk0x10(p_desc->m_unk0x08)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x480c80
+void cEvent0x5333ec::VTable0x00()
+{
+	g_unk0x5544a0->m_unk0x58->FUN_00478dd0(m_unk0x10, 0);
+}
+
+// FUNCTION: LEGORACERS2 0x480ca0
+cEvent0x5333fc::cEvent0x5333fc(sEventDesc* p_desc) : cEvent(10, p_desc)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x480cd0
+void cEvent0x5333fc::VTable0x00()
+{
+	g_unk0x55449c->m_unk0x68->FUN_0046ff90(1.0f, 10.0f, 0);
+}
+
+// FUNCTION: LEGORACERS2 0x480cf0
+cEvent0x53340c::cEvent0x53340c(sEventDesc* p_desc) : cEvent(12, p_desc), m_unk0x10((cEventMobile*) p_desc->m_unk0x08), m_unk0x14(*(float*) &p_desc->m_unk0x0c)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x480d30
+void cEvent0x53340c::VTable0x00()
+{
+	cEventMobile* mobile = m_unk0x10;
+	float v = m_unk0x14;
+	mobile->m_unk0x64 = v;
+	mobile->FUN_004d7460();
+}
+
+// FUNCTION: LEGORACERS2 0x480d40
+cEvent0x53341c::cEvent0x53341c(sEventDesc* p_desc) : cEvent(14, p_desc), m_unk0x10(p_desc->m_unk0x08), m_unk0x14(p_desc->m_unk0x0c), m_unk0x18(p_desc->m_unk0x10), m_unk0x1c(p_desc->m_unk0x14), m_unk0x20(*(float*) &p_desc->m_unk0x18)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x480d90
+void cEvent0x53341c::VTable0x00()
+{
+	m_list->FUN_00480140(m_unk0x10, m_unk0x14, m_unk0x18, m_unk0x1c, m_unk0x20);
+}
+
+// FUNCTION: LEGORACERS2 0x480db0
+void cEvent0x53341c::VTable0x0c(float p_scale)
+{
+	m_unk0x20 = m_unk0x20 / p_scale;
+}
+
+// FUNCTION: LEGORACERS2 0x480dc0
+cEvent0x53342c::cEvent0x53342c(sEventDesc* p_desc) : cEvent(13, p_desc), m_unk0x10((cEventMobile*) p_desc->m_unk0x08), m_unk0x14((cEventObject*) p_desc->m_unk0x0c)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x480e00
+void cEvent0x53342c::VTable0x00()
+{
+	m_unk0x10->FUN_inline_Body()->VTable0x20((char*) m_unk0x14 + 0x58);
+	m_unk0x10->FUN_inline_Body()->VTable0x24((char*) m_unk0x14 + 0x64);
+	unsigned int& flags = m_unk0x10->m_flags;
+	if ((flags & 2) != 2) {
+		flags |= 2;
+	}
+
+	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x10->FUN_inline_Body()->m_unk0x08);
+}
+
+// FUNCTION: LEGORACERS2 0x480e50
+cEvent0x53343c::cEvent0x53343c(sEventDesc* p_desc) : cEvent(17, p_desc), m_unk0x10(p_desc->m_unk0x08)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x480e80
+void cEvent0x53343c::VTable0x00()
+{
+	g_unk0x554490->m_unk0x6c = m_unk0x10;
+}
+
+// FUNCTION: LEGORACERS2 0x480e90
+cEvent0x53344c::cEvent0x53344c(sEventDesc* p_desc) : cEvent(18, p_desc), m_unk0x10((cEventMobile*) p_desc->m_unk0x08), m_unk0x14(p_desc->m_unk0x0c)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x480ed0
+void cEvent0x53344c::VTable0x00()
+{
+	sFlagBits* flags = (sFlagBits*) &m_unk0x10->m_flags;
+	unsigned int on = m_unk0x14 != 0;
+	if (flags->m_bit3 != on) {
+		flags->m_bit3 = on;
+		if (!flags->m_bit3) {
+			*(unsigned int*) flags |= 0x2000000;
+		}
+	}
+
+	flags = (sFlagBits*) &m_unk0x10->m_flags;
+	on = m_unk0x14 != 0;
+	if (flags->m_bit2 != on) {
+		flags->m_bit2 = on;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x480f40
+cEvent0x53345c::cEvent0x53345c(sEventDesc* p_desc) : cEvent(11, p_desc), m_unk0x10((cEventObject*) p_desc->m_unk0x08)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x480f70
+void cEvent0x53345c::VTable0x00()
+{
+	g_unk0x55449c->m_unk0x58->FUN_00470630(&m_unk0x10->m_pos);
+}
+
+// FUNCTION: LEGORACERS2 0x480f90
+cEvent0x53346c::cEvent0x53346c(sEventDesc* p_desc) : cEvent(19, p_desc)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x480fc0
+void cEvent0x53346c::VTable0x00()
+{
+	m_list->FUN_004800f0();
+}
+
+// FUNCTION: LEGORACERS2 0x480fd0
+cEvent0x53347c::cEvent0x53347c(sEventDesc* p_desc) : cEvent(15, p_desc), m_unk0x10((cObject*) p_desc->m_unk0x08), m_unk0x14(p_desc->m_unk0x0c)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x481010
+void cEvent0x53347c::VTable0x00()
+{
+	m_unk0x10->FUN_004a3120(m_unk0x14);
+}

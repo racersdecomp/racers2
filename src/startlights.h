@@ -122,17 +122,20 @@ public:
 
 // The global at 0x554474 (only the field at 0x60 is used here).
 struct sUnk0x554474 {
+	void FUN_0040e8e0(int p_a); // (gamenet.cpp)
+
 	char m_unk0x00[0x58]; // 0x00
 	int m_state;          // 0x58 (pausescreen.cpp, attractmode.cpp)
 	char m_unk0x5c[0x04]; // 0x5c
-	int m_unk0x60;        // 0x60
+	int m_unk0x60;       // 0x60
 };
 extern sUnk0x554474* g_unk0x554474;
 
 
 int FUN_004b4a60(const char* p_switch);
 int FUN_004b4a80(const char* p_switch, char* p_value, int p_size);
-void* FUN_0047f990(const char* p_name);
+class cCutscene;
+cCutscene* FUN_0047f990(const char* p_name); // (cutscene.h)
 // A pair of ints inside the global at 0x554484 (at +0x1df4 and +0x1dfc). Provisional.
 // SIZE 0x08
 struct sUnk0x554484Pair {
@@ -148,6 +151,8 @@ struct sUnk0x554484Pair {
 class cUnk0x554484 {
 public:
 	int FUN_00411c80(int p_a);
+	int FUN_004119b0(int p_a); // tests a cutscene's +0xad8 field (scripttrigger.cpp)
+	int FUN_004114a0();        // (bonusgame.cpp)
 
 	char m_unk0x00[0x1df4];
 	sUnk0x554484Pair m_first;  // 0x1df4

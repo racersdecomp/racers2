@@ -1,0 +1,156 @@
+#ifndef CORKSCREW_H
+#define CORKSCREW_H
+
+#include "collisiongrid.h"
+#include "dustpuffs.h"
+#include "effectsmanager.h"
+#include "flare.h"
+#include "model.h"
+#include "spinner.h"
+#include "weapon.h"
+#include "slizerdisk.h"
+#include "skidmark.h"
+#include "eventnames.h"
+
+// Unit 0x483530 - 0x485a10: the corkscrew weapon (kind 4 at +0x180; models
+// "corkscrew_drill.md2" and "corkscrew_rocket.md2", sounds "csfire.vag", "CSfly.vag",
+// "bhhit.vag", "CSDrill.vag", textures "corkscrew_trail_01..04.tga"). A cWeapon subclass of 0x5bc
+// bytes made by hand (not through a factory): a drill model (cGeneralMobile), a spinner and a
+// sensor ride along with the rocket, and a ring of eight textured quads draws the trail.
+// Everything about the class is provisional.
+
+// One vertex of a trail quad (0x18 bytes). Arrays of them are built by the vector constructor
+// iterator with the shared empty constructor 0x409190 (here an empty out-of-line constructor).
+struct sCorkVertex {
+	sCorkVertex();
+
+	sVec3 m_unk0x00;        // 0x00
+	unsigned int m_colour;  // 0x0c
+	float m_u;              // 0x10
+	float m_v;              // 0x14
+};
+
+// One of the eight trail quads (0x70 bytes); the renderer takes the whole record (queue type 3).
+// SIZE 0x70
+struct sCorkQuad {
+	sCorkQuad() : m_unk0x00(2) { m_unk0x08 = 0; }
+
+	int m_unk0x00;             // 0x00
+	int m_unk0x04;             // 0x04
+	short m_unk0x08;           // 0x08
+	short m_unk0x0a;           // 0x0a
+	int m_texture;             // 0x0c
+	sCorkVertex m_verts[4];    // 0x10
+};
+
+// Hit report of the sensor (0x48d880): the point where it touched something.
+struct sCorkHit {
+	char m_unk0x00[0x0c];
+	sVec3 m_unk0x0c;      // 0x0c
+	char m_unk0x18[0x0c];
+	float m_unk0x24;      // 0x24 distance
+	char m_unk0x28[0x08];
+};
+
+// The sensor that rides along (constructed by 0x48d590 from the static description 0x576000) is
+// the slizer disk's cDiskSensor (slizerdisk.h); 0x48d880 fills the 0x0c / 0x24 fields of a sCorkHit.
+typedef cDiskSensor cCorkscrewSensor;
+
+// The effects manager's spark / smoke spawner (g_unk0x55449c->m_unk0x64, class cUnk0x4731f0) and
+// its trail list (m_unk0x70, class cUnk0x47a2d0): views with the functions the corkscrew calls.
+class cCorkSpawnerView {
+public:
+	cUnk0x4731f0* FUN_inline_Real() { return (cUnk0x4731f0*) this; }
+	void FUN_00473f80(sVec3* p_pos, float p_scale) { FUN_inline_Real()->FUN_00473f80(p_pos, p_scale); }
+	void FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, int p_d, unsigned int p_colour1, unsigned int p_colour2, int p_e)
+	{
+		FUN_inline_Real()->FUN_00474010(p_pos, p_a, p_b, p_c, p_d, p_colour1, p_colour2, p_e);
+	}
+	void FUN_004741d0(sVec3* p_pos, float p_a, int p_b) { FUN_inline_Real()->FUN_004741d0(p_pos, p_a, p_b); }
+};
+
+// cSkidmark (skidmark.h) takes its arguments as raw words.
+class cCorkTrailView {
+public:
+	cSkidmark* FUN_inline_Real() { return (cSkidmark*) this; }
+	int FUN_0047a780(float p_life, sVec3* p_pos, sVec3* p_dir, unsigned int* p_colour)
+	{
+		return FUN_inline_Real()->FUN_0047a780(*(int*) &p_life, (int) p_pos, (int) p_dir, (int) p_colour);
+	}
+	void FUN_0047a820(int p_handle, sVec3* p_pos, sVec3* p_dir, unsigned int* p_colour)
+	{
+		FUN_inline_Real()->FUN_0047a820(p_handle, p_pos, p_dir, p_colour);
+	}
+	void FUN_0047a8a0(int* p_handle) { FUN_inline_Real()->FUN_0047a8a0(p_handle); }
+};
+
+// Static descriptions (constructed at start-up by 0x4835e0, 0x4836e0 and 0x483880).
+// Description of the spinner (0x573a80), a cSpinner description made of the common head and the
+// spin axis / speed.
+struct sCorkSpinnerDesc : public sSpinnerDesc {
+	sCorkSpinnerDesc();
+	int m_unk0x5c; // 0x5c
+};
+
+// Description of the drill (0x573eb8) and of the weapon itself (0x573fb0).
+struct sCorkMobileDesc : public sGeneralMobileDesc {
+	sCorkMobileDesc(float p_a, float p_b, const char* p_model, const char* p_name);
+};
+
+// SIZE 0x5bc
+// VTABLE: LEGORACERS2 0x5336b4 cObject
+// VTABLE: LEGORACERS2 0x533664 cMobileBody
+class cCorkscrew : public cWeapon {
+public:
+	cCorkscrew(sGeneralMobileDesc* p_desc); // 0x483a50
+	~cCorkscrew();                          // 0x483b00 (0x483ae0 is the deleting destructor)
+
+	void FUN_004a2f10();             // slot 4: 0x483b20
+	int VTable0x18(float p_time);    // slot 6: 0x484a60
+	void FUN_004a2fe0();             // slot 7: 0x4845b0
+	int VTable0x20();                // slot 8: 0x4857b0 (and the body's slot 0x2c)
+	int VTable0x24();                // slot 9: 0x485520 (and the body's slot 0x30)
+	void FUN_004aa790();             // slot 12: 0x485110
+	int VTable0x34(sContact* p_contact);  // body slot 0x34: 0x485990
+	void Body0x3c(int p_a, int p_b);      // body slot 0x3c: 0x485980 (mobilebody.h names it apart from cObject's)
+	virtual int VTable0x50();        // 0x483ac0
+	virtual float VTable0x54();      // 0x483ad0
+	virtual void VTable0x58(int p_owner); // 0x4846c0: take the kart (a cWeaponOwner*)
+	virtual void VTable0x5c();       // 0x484750
+	virtual void VTable0x60();       // 0x484960
+
+	void FUN_00485160(sVec3* p_pos, int p_flag);
+	void FUN_00485240();
+	void FUN_00485270();
+	void FUN_004852e0();
+
+	int m_unk0x194;                 // 0x194
+	int m_unk0x198;                 // 0x198
+	float m_unk0x19c;               // 0x19c time since launch
+	int m_unk0x1a0;                 // 0x1a0 phase (1 launch, 2 / 3 flying)
+	int m_unk0x1a4;                 // 0x1a4 hit something
+	int m_unk0x1a8;                 // 0x1a8
+	sVec3 m_unk0x1ac;               // 0x1ac heading
+	sVec3 m_unk0x1b8;               // 0x1b8 wanted heading
+	sVec3 m_unk0x1c4;               // 0x1c4 thrust
+	sVec3 m_unk0x1d0;               // 0x1d0 offset from the kart
+	sVec3 m_unk0x1dc;               // 0x1dc trail direction
+	float m_unk0x1e8;               // 0x1e8
+	int m_unk0x1ec;                 // 0x1ec
+	int m_unk0x1f0;                 // 0x1f0
+	cGeneralMobile* m_unk0x1f4;     // 0x1f4 drill model
+	cSpinner* m_unk0x1f8;           // 0x1f8
+	unsigned int m_unk0x1fc;        // 0x1fc colour
+	unsigned int m_unk0x200;        // 0x200 colour
+	int m_unk0x204;                 // 0x204 trail handle
+	cCorkscrewSensor* m_unk0x208;   // 0x208
+	sVec3 m_unk0x20c;               // 0x20c
+	int m_unk0x218[4];              // 0x218 trail textures
+	int m_unk0x228;                 // 0x228
+	sCorkQuad m_unk0x22c[8];        // 0x22c
+	cSoundVoice* m_unk0x5ac[4];     // 0x5ac launch, fly loop, explode, drill
+};
+
+// 0x576fc8 is eventnames.h's g_hitByCorkScrew.
+
+#endif // CORKSCREW_H

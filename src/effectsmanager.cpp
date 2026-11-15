@@ -1,4 +1,6 @@
 #include "effectsmanager.h"
+#include "rageflame.h"
+#include "smokeparticles.h"
 
 #include "dustpuffs.h"
 #include "flarelist.h"

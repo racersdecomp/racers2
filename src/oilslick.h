@@ -1,0 +1,79 @@
+#ifndef OILSLICK_H
+#define OILSLICK_H
+
+#include "overlay.h" // sVec2
+#include "pickup.h"
+#include "bonussupport.h"
+
+// One vertex of the quad the oil slick draws, 0x18 bytes.
+// 32-bit colour, 0xAARRGGBB.
+struct sOilColour {
+	unsigned char m_b; // 0x00
+	unsigned char m_g; // 0x01
+	unsigned char m_r; // 0x02
+	unsigned char m_a; // 0x03
+};
+
+struct sOilVertex {
+	sVec3 m_pos;         // 0x00
+	sOilColour m_colour; // 0x0c
+	sVec2 m_uv[1];       // 0x10 (an array of one: built through the vector constructor iterator, 0x409190)
+};
+
+// The primitive handed to the renderer sink (cBonusSink::VTable0x00(3, 0, &quad, 100)), 0x70 bytes.
+struct sOilQuad {
+	sOilQuad() : m_unk0x00(2), m_unk0x08(0) {}
+
+	int m_unk0x00;          // 0x00: 2
+	int m_unk0x04;          // 0x04: 5
+	short m_unk0x08;        // 0x08
+	int m_unk0x0c;          // 0x0c: texture handle
+	sOilVertex m_v[4];      // 0x10
+};
+
+// What the oil slick's owner (the racer that dropped it) looks like from here. Provisional.
+// 0x4c4200 is a method of the terrain object (terrain.h cUnk0x4c4200).
+
+class cOilOwnerPart {
+public:
+	char m_unk0x00[0x214];     // 0x00
+	unsigned char m_unk0x214;  // 0x214
+};
+
+class cOilOwner : public cObject {
+public:
+	virtual int VTable0x50();
+	virtual sVec3* VTable0x54(); // position
+
+	char m_unk0x58[0x64 - 0x58]; // 0x58
+	int m_unk0x64;               // 0x64
+	char m_unk0x68[0x1f8 - 0x68]; // 0x68
+	cOilOwnerPart* m_unk0x1f8;   // 0x1f8
+};
+
+// The oil slick weapon: a quad lying on the ground that spins out karts driving over it. Name
+// from the texture "oilslick.tga". A cPickup subclass (states 4 = active). Vtable 0x53396c.
+// SIZE 0x220
+// VTABLE: LEGORACERS2 0x53396c cObject
+// VTABLE: LEGORACERS2 0x53391c cMobileBody
+class cOilSlick : public cPickup {
+public:
+	cOilSlick(sGeneralMobileDesc* p_desc); // 0x488970
+
+	void FUN_004a2f10();                 // slot 4: 0x4889f0
+	int VTable0x18(float p_dt);          // slot 6: 0x488bb0
+	virtual int VTable0x50();            // 0x4889e0
+	virtual void VTable0x58(int p_a);    // 0x488b00
+	virtual void VTable0x5c();           // 0x488b20
+	virtual void VTable0x60();           // 0x488b70
+	void FUN_004aa790();                 // slot 12: 0x488d60
+
+	int FUN_00488d90();
+
+	int m_unk0x194;      // 0x194: texture handle
+	sOilQuad m_quad;     // 0x198
+	sVec3 m_unk0x208;    // 0x208: centre
+	sVec3 m_unk0x214;    // 0x214: ground normal
+};
+
+#endif // OILSLICK_H

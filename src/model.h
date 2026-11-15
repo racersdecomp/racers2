@@ -235,6 +235,7 @@ public:
 	void FUN_004c0ec0(int p_id);
 	void FUN_004c1050(int p_id);
 	void FUN_004be5e0(cObject* p_object);
+	int FUN_004c0770(void* p_desc, int p_a);
 	void FUN_004c14f0(int p_flag);
 
 	char m_unk0x04[0x78];       // 0x04
@@ -415,6 +416,7 @@ public:
 	}
 
 	void FUN_004c6d60(cUnk0x38* p_other); // copy, shadow unit
+	void FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b); // shadow unit
 
 	int m_unk0x00;   // 0x00
 	int m_unk0x04;   // 0x04
@@ -550,7 +552,7 @@ public:
 	void FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p_unk);
 	void FUN_004a9020();
 	cModel& FUN_004a9070(const cModel& p_other);
-	void FUN_004a95b0(int p_old, short p_new);
+	void FUN_004a95b0(int p_old, int p_new);
 	void FUN_004a9630(int p_a, int p_b, int p_c);
 	void FUN_004a9680(cUnk0x48* p_instance);
 	void FUN_004c5bb0(int p_a, int p_b);                              // shadow unit

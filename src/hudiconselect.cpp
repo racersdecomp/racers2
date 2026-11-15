@@ -1,4 +1,13 @@
 #include "hudiconselect.h"
+#include "minifig.h"
+
+// cHudSprite is a cMiniFig (minifig.h).
+inline void cHudSprite::FUN_0044f570(int p_a) { ((cMiniFig*) this)->FUN_0044f570(p_a); }
+inline void cHudSprite::FUN_0044f5d0(int p_a, int p_b) { ((cMiniFig*) this)->FUN_0044f5d0(p_a, p_b); }
+inline void cHudSprite::FUN_0044f610(int p_a) { ((cMiniFig*) this)->FUN_0044f610(p_a); }
+inline void cHudSprite::FUN_0044f650(int p_a) { ((cMiniFig*) this)->FUN_0044f650(p_a); }
+inline void cHudSprite::FUN_0044f690(int p_a) { ((cMiniFig*) this)->FUN_0044f690(p_a); }
+inline void cHudSprite::FUN_0044f6e0(int p_a) { ((cMiniFig*) this)->FUN_0044f6e0(p_a); }
 
 // 0x42c0a0 (jmp thunk) / 0x42c0b0: compiler-generated dynamic initialiser of this unit's copy of
 // g_twoPi (0x56ba80), from maths.h. Not annotated. The thunks at 0x42c0c0 - 0x42c3e0 and the

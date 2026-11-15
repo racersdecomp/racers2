@@ -8,7 +8,7 @@
 // the placement at 0x34 and 0x4c.
 struct sSplineLinkerDesc : public sObjectDesc {
 	int m_unk0x60;     // 0x60
-	int m_unk0x64;     // 0x64
+	float m_unk0x64;   // 0x64
 	int m_unk0x68;     // 0x68
 	float m_unk0x6c;   // 0x6c
 	float m_unk0x70;   // 0x70
@@ -30,8 +30,8 @@ public:
 	int VTable0x14() { return 1; }
 	int VTable0x18(float p_time);  // 0x4d6e30
 
-	void FUN_004d7260(int p_a);
-	void FUN_004d7270(cSplineObject* p_spline, cGeneralStatic* p_target, int p_flag, int p_a);
+	void FUN_004d7260(float p_a);
+	void FUN_004d7270(cSplineObject* p_spline, cGeneralStatic* p_target, int p_flag, float p_a);
 	void FUN_004d7300();
 
 	sName24 m_name;               // 0x58
@@ -39,7 +39,7 @@ public:
 	cSplineObject* m_spline;      // 0x88
 	cGeneralStatic* m_target;     // 0x8c
 	float m_length;               // 0x90
-	int m_unk0x94;                // 0x94
+	float m_unk0x94;              // 0x94
 	float m_unk0x98;              // 0x98
 	unsigned int m_unk0x9c;       // 0x9c flags: 4, 2, 8, 0x10 from the description, 0x80 = finished
 	float m_unk0xa0;              // 0xa0

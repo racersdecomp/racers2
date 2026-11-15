@@ -6,6 +6,10 @@
 #include "particlepool.h"
 #include "random.h"
 #include "secondaryfxmanager.h"
+#include "unk0x684.h"
+#include "skidmark.h"
+#include "starfx.h"
+#include "visualise.h"
 
 // ---------------------------------------------------------------------------
 // The renderer g_unk0x549dfc as the effects use it.
@@ -128,23 +132,10 @@ inline cUnk0x549dfcEffectView* FUN_inline_EffectView()
 // Effects owned by cEffectsManager that are not decompiled yet (named by constructor or vtable).
 // ---------------------------------------------------------------------------
 
-// Unit 0x4700f0. Constructed inline by the effects manager.
-// SIZE 0x40c
-// VTABLE: LEGORACERS2 0x532d28
-class cUnk0x532d28 : public cUnk0x67a318Client {
-public:
-	cUnk0x532d28() : m_unk0x404(0) {}
-
-	void VTable0x00();
-	int VTable0x04();
-	void VTable0x08();
-	void VTable0x0c(int p_a);
-	void VTable0x10();
-
-	char m_unk0x04[0x400]; // 0x004
-	int m_unk0x404;        // 0x404
-	int m_unk0x408;        // 0x408
-};
+// Unit 0x4700f0: the smoke particles (cSmokeParticles, smokeparticles.h). Constructed inline by the
+// effects manager.
+class cSmokeParticles;
+typedef cSmokeParticles cUnk0x532d28;
 
 // Unit 0x47b210.
 // SIZE 0x3c
@@ -152,27 +143,15 @@ class cUnk0x47b230 {
 public:
 	cUnk0x47b230();
 	void FUN_0047b260(); // update
+	sVec3* FUN_0047b400(float p_scale); // a random offset vector scaled by p_scale (smokeparticles.cpp)
 
-	char m_unk0x00[0x3c]; // 0x00
+	sVec3 m_pos;          // 0x00 (smokeparticles.cpp: the particles move by m_pos - m_oldPos)
+	sVec3 m_oldPos;       // 0x0c
+	char m_unk0x18[0x24]; // 0x18
 };
 
-// Unit 0x47a9c0. Constructed inline by the effects manager.
-// SIZE 0x7dc
-// VTABLE: LEGORACERS2 0x532d14
-class cUnk0x532d14 : public cUnk0x67a318Client {
-public:
-	cUnk0x532d14() : m_unk0x7d4(0) {}
-
-	void VTable0x00();
-	int VTable0x04();
-	void VTable0x08();
-	void VTable0x0c(int p_a);
-	void VTable0x10();
-
-	char m_unk0x04[0x7d0]; // 0x004
-	int m_unk0x7d4;        // 0x7d4
-	int m_unk0x7d8;        // 0x7d8
-};
+// Unit 0x47a9c0: the star effect (cStarFx, starfx.h). Constructed inline by the effects manager.
+typedef cStarFx cUnk0x532d14;
 
 // SIZE 0xd0
 class cUnk0x4731f0 {
@@ -182,41 +161,19 @@ public:
 	void FUN_00473bf0(); // update
 	void FUN_00473c60(); // draw
 	void FUN_00473c80(); // shut down
+	void FUN_00473f80(sVec3* p_pos, float p_scale);
+	void FUN_00473fb0(sVec3* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d);
+	void FUN_00474170(sVec3* p_pos, int p_a, int p_b, cModel* p_model); // spawn rock particles (boulderspitter.cpp)
+	void FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, int p_d, unsigned int p_colour1, unsigned int p_colour2, int p_e); // (corkscrew.cpp)
+	void FUN_004741d0(sVec3* p_pos, float p_scale, int p_type); // spawn sparks (corkscrew.cpp, bloodhound.cpp)
 
 	char m_unk0x00[0xd0]; // 0x00
 };
 
-// No vtable. Its init and shut-down functions are empty and folded with 0x479030.
-// SIZE 0x684
-class cUnk0x684 {
-public:
-	cUnk0x684() : m_unk0x680(0) {}
-	// Init and shut down: both 0x479030, the shared bare ret (annotated as
-	// cSecondaryFXManager::FUN_004aa790), so they call that copy.
-	void FUN_00479030a() { ((cSecondaryFXManager*) this)->cSecondaryFXManager::FUN_004aa790(); }
-	void FUN_00479030b() { ((cSecondaryFXManager*) this)->cSecondaryFXManager::FUN_004aa790(); }
-	void FUN_0046fb50(float p_time); // update
+// No vtable: cUnk0x684 (unk0x684.h), unit 0x46fab0.
 
-	char m_unk0x00[0x680]; // 0x000
-	int m_unk0x680;        // 0x680
-};
-
-// Unit 0x47a2d0 (vtable set by its constructor).
-// SIZE 0x34
-class cUnk0x47a2d0 : public cUnk0x67a318Client {
-public:
-	cUnk0x47a2d0(int p_type, int p_count, int p_size);
-
-	void VTable0x00();
-	int VTable0x04();
-	void VTable0x08();
-	void VTable0x0c(int p_a);
-	void VTable0x10();
-
-	void FUN_0047a330(); // after the manager's init
-
-	char m_unk0x04[0x30]; // 0x04
-};
+// Unit 0x479ba0: the skid marks (cSkidmark, skidmark.h; vtable set by its constructor 0x47a2d0).
+typedef cSkidmark cUnk0x47a2d0;
 
 // Subclasses without overrides, constructed inline by the effects manager.
 // VTABLE: LEGORACERS2 0x532d00
@@ -257,19 +214,9 @@ public:
 	char m_unk0x00[0x14]; // 0x00
 };
 
-// SIZE 0x4440
-class cUnk0x475c90 : public cUnk0x67a318Client {
-public:
-	cUnk0x475c90();
-
-	void VTable0x00();
-	int VTable0x04();
-	void VTable0x08();
-	void VTable0x0c(int p_a);
-	void VTable0x10();
-
-	char m_unk0x04[0x443c]; // 0x04
-};
+// Unit 0x475bb0: the rage flame (cRageFlame, rageflame.h).
+class cRageFlame;
+typedef cRageFlame cUnk0x475c90;
 
 
 class cDustPuffs;

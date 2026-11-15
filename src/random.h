@@ -12,6 +12,7 @@
 class cRandomFloat {
 public:
 	cRandomFloat();
+	float FUN_0043bcb0(); // next value in [0, 1)
 
 	// Next value in [1, 2): random mantissa bits under m_scale's exponent.
 	float FUN_inline_Next()
@@ -19,6 +20,14 @@ public:
 		m_seed = m_mul * m_seed + m_add;
 		unsigned int bits = (m_seed & m_mask) | *(unsigned int*) &m_scale;
 		return *(float*) &bits;
+	}
+
+	// Next value in [0, 1) (the same step minus 1; clouds.cpp).
+	float FUN_inline_Next01()
+	{
+		m_seed = m_mul * m_seed + m_add;
+		unsigned int bits = (m_seed & m_mask) | *(unsigned int*) &m_scale;
+		return *(float*) &bits - 1.0f;
 	}
 
 	unsigned int m_mul;  // 0x00

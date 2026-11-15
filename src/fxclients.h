@@ -1,0 +1,221 @@
+#ifndef FXCLIENTS_H
+#define FXCLIENTS_H
+
+#include "maths.h"
+#include "model.h"
+#include "particlepool.h"
+#include "unk679e34.h"
+#include "overlay.h"
+
+extern float g_unk0x579114;
+
+// Unit 0x471160 - 0x473150: several particle / effect clients (no strings, so the names are
+// neutral). Each has a six-slot vtable: init, update, queue for drawing, draw(int), shut down
+// (slot 4 is the shared 0x4718c0, a tail jump to slot 5), and the real shut down. Their
+// constructors and factory registrations are in the next unit (0x473150 onwards).
+
+// A particle's texture block (the five dwords at node + 0x20): texture handle and two corners.
+struct sFxTex {
+	int m_tex;
+	float m_u0;
+	float m_v0;
+	float m_u1;
+	float m_v1;
+};
+
+// A vector with a constructor (sVec3 is an aggregate).
+struct sFxVec3 {
+	sFxVec3(float p_x, float p_y, float p_z) : m_x(p_x), m_y(p_y), m_z(p_z) {}
+
+	float m_x;
+	float m_y;
+	float m_z;
+};
+
+// Common base of the clients in this unit. 0x4718c0 is slot 4 of every vtable here.
+class cFxClient {
+public:
+	virtual void VTable0x00() = 0;        // init
+	virtual int VTable0x04() = 0;         // update
+	virtual void VTable0x08() = 0;        // queue for drawing
+	virtual void VTable0x0c(int p_a) = 0; // draw
+	virtual void VTable0x10() { VTable0x14(); } // 0x4718c0
+	virtual void VTable0x14() = 0;        // shut down
+
+	int m_unk0x04; // 0x04
+};
+
+// One animated quad (vtable 0x532de0): steps through the 4 x 4 frames of its texture.
+// SIZE 0x30
+class cFxFlipbook : public cFxClient {
+public:
+	void VTable0x00() { m_node = 0; }     // 0x471180
+	int VTable0x04();                     // 0x4711b0
+	void VTable0x08();                    // 0x471280
+	void VTable0x0c(int p_a) {}
+	void VTable0x14();                    // 0x471190
+
+	// Start the effect at p_pos: it lasts about p_time seconds and runs through its p_frames
+	// frames p_speed times a second.
+	void FUN_004712c0(sVec3* p_pos, float p_speed, int p_frames, int p_tex);
+
+	sUnk0x67a318Node* m_node; // 0x08
+	sVec3 m_pos;              // 0x0c
+	int m_age;                // 0x18
+	int m_life;               // 0x1c
+	int m_phase;              // 0x20 frame counter, 16.16: bits 16-17 column, 18+ row
+	int m_step;               // 0x24
+	int m_limit;              // 0x28
+	int m_tex;                // 0x2c texture handle
+};
+
+// A burst of up to 1000 particles from the pool (vtable 0x532dc8), all pulled down and slowed
+// each update, drawn with a brightness that fades in, holds and fades out.
+// SIZE 0xfcc
+class cFxBurst : public cFxClient {
+public:
+	void VTable0x00();                    // 0x471450
+	int VTable0x04();                     // 0x4714d0
+	void VTable0x08();                    // 0x4715d0
+	void VTable0x0c(int p_a);             // 0x4716e0
+	void VTable0x14();                    // 0x471480
+
+	// STUB, 675 bytes: starts the burst (called from 0x474xxx with a position, a size, a count...).
+	void FUN_004718d0(sVec3* p_pos, float p_a, int p_b, int p_c, int p_d, int p_e, float p_f);
+
+	sUnk0x67a318Node* m_nodes[1000]; // 0x008
+	int m_count;                     // 0xfa8
+	sVec3 m_pos;                     // 0xfac
+	float m_time;                    // 0xfb8
+	float m_duration;                // 0xfbc
+	float m_phase;                   // 0xfc0
+	float m_phaseStep;               // 0xfc4
+	int m_color;                     // 0xfc8
+};
+
+// One of the 24 entries of cFxTrail (0x70 bytes).
+struct sFxTrailEntry {
+	int m_unk0x00;     // 0x00 4
+	int m_unk0x04;     // 0x04
+	int m_unk0x08;     // 0x08 -1
+	char m_unk0x0c[0x10];
+	int m_unk0x1c;     // 0x1c 0
+	int m_unk0x20;     // 0x20 0
+	char m_unk0x24[0x10];
+	float m_unk0x34;   // 0x34 1.0
+	float m_unk0x38;   // 0x38 0
+	char m_unk0x3c[0x10];
+	float m_unk0x4c;   // 0x4c 0
+	float m_unk0x50;   // 0x50 1.0
+	char m_unk0x54[0x10];
+	float m_unk0x64;   // 0x64 1.0
+	float m_unk0x68;   // 0x68 1.0
+	int m_unk0x6c;     // 0x6c
+};
+
+// A ribbon of 24 entries (vtable 0x532e98); slots 4 and 5 are the empty 0x4038d0 and 0x479030.
+// SIZE 0xac8 (the entries end at 0xa8c but 0x471f40 writes a position at 0xa88)
+class cFxTrail : public cFxClient {
+public:
+	void VTable0x00();                    // 0x471b80
+	int VTable0x04();                     // 0x471bc0
+	void VTable0x08();                    // 0x471c30
+	void VTable0x0c(int p_a) {}
+	void VTable0x10() {}
+	void VTable0x14() {}
+
+	void FUN_00471f40(sVec3* p_pos, float p_a, float p_b, float p_c, int p_d, float p_e, int p_f, int p_g,
+					  unsigned int p_col1, unsigned int p_col2, sVec3* p_follow);
+
+	char m_unk0x08[4];                    // 0x08
+	sFxTrailEntry m_entries[24];          // 0x0c
+	char m_unk0xa8c[8];                   // 0xa8c
+	float m_unk0xa94;                     // 0xa94
+	float m_unk0xa98;                     // 0xa98
+	int m_unk0xa9c;                       // 0xa9c
+	float m_unk0xaa0;                     // 0xaa0
+	float m_unk0xaa4;                     // 0xaa4
+	float m_unk0xaa8;                     // 0xaa8
+	int m_unk0xaac;                       // 0xaac
+	int m_unk0xab0;                       // 0xab0
+	int m_unk0xab4;                       // 0xab4
+	int m_unk0xab8;                       // 0xab8
+	unsigned int m_unk0xabc;              // 0xabc colour
+	unsigned int m_unk0xac0;              // 0xac0 colour
+	sVec3* m_unk0xac4;                    // 0xac4 position to follow
+};
+
+// A game object (a cObject subclass) that cFxHosted effects hang off. The member at 0x58 has a
+// vtable whose slot 5 returns the position.
+class cFxHostPart {
+public:
+	virtual void VTable0x00() {}
+	virtual void VTable0x04() {}
+	virtual void VTable0x08() {}
+	virtual void VTable0x0c() {}
+	virtual void VTable0x10() {}
+	virtual sVec3* VTable0x14() { return 0; }
+};
+
+class cFxHost : public cObject {
+public:
+	void VTable0x30();     // 0x472d60: fade, then queue for drawing
+	void VTable0x34(int p_a); // 0x472e20: release the model instance
+
+	cFxHostPart m_part;    // 0x58
+	int m_unk0x5c;         // 0x5c
+	int m_unk0x60;         // 0x60
+	char m_unk0x64[0x11c];
+	int m_unk0x180;        // 0x180
+	int m_unk0x184;        // 0x184
+};
+
+// An effect attached to a game object (vtable 0x532eb0): 110 pool nodes.
+class cFxHosted : public cFxClient {
+public:
+	void VTable0x00();                    // 0x472110
+	int VTable0x04();                     // 0x4721b0
+	void VTable0x08();                    // 0x472490
+	void VTable0x0c(int p_a);             // 0x4724d0
+	void VTable0x10();                    // 0x4725a0
+	void VTable0x14();                    // 0x472120
+
+	// STUBs: 0x4725d0 (812 bytes) binds the effect to a host object, 0x472900 (622 bytes) allocates
+	// and fills one more node.
+	void FUN_004725d0(cFxHost* p_host, int p_a, float p_b, int p_c, float p_d, float p_e, float p_f);
+	sUnk0x67a318Node* FUN_00472900();
+
+	void FUN_00472b70(sUnk0x67a318Node* p_node);
+	void FUN_00472c80(int p_a);
+
+	sUnk0x67a318Node* m_nodes[110]; // 0x008
+	char m_unk0x1c0[0x1c];          // 0x1c0
+	int m_unk0x1dc;                 // 0x1dc
+	char m_unk0x1e0[4];             // 0x1e0
+	int m_unk0x1e4;                 // 0x1e4
+	char m_unk0x1e8[0xc];           // 0x1e8
+	cFxHost* m_host;                // 0x1f4
+};
+
+// A screen sprite (class 0x532d80, size 0x28) whose opacity falls off with the distance to the
+// camera. Slot 3 is the shared empty 0x403930; slot 4 frees the sprite (not the shared 0x4718c0).
+class cFxSprite : public cFxClient {
+public:
+	void VTable0x00();                    // 0x472e30
+	int VTable0x04();                     // 0x472f80
+	void VTable0x08();                    // 0x472ff0
+	void VTable0x0c(int p_a) {}
+	void VTable0x10();                    // 0x4730d0
+	void VTable0x14();                    // 0x472f70
+
+	void FUN_004730e0(unsigned int p_color, float p_alpha, float p_fade, sVec3* p_pos, float p_range);
+
+	sOverlaySprite* m_sprite; // 0x08
+	float m_alpha;            // 0x0c
+	float m_fade;             // 0x10 taken off m_alpha every update
+	sVec3 m_pos;              // 0x14
+	int m_hasPos;             // 0x20 1: fade with the distance to m_pos
+	float m_range;            // 0x24
+};
+
+#endif // FXCLIENTS_H

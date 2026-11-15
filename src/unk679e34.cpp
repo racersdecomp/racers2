@@ -55,10 +55,9 @@ void FUN_004b98d0(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_c, int p_d)
 	g_unk0x679e34->FUN_004f4ff0(p_shell, p_a, p_b, p_c, p_d);
 }
 
-// No direct callers found; ret 8 without using ecx, so __stdcall (or a thiscall method that
-// ignores this).
+// A thiscall method of cUnk0x535fa0 that ignores this (callers load g_unk0x679e34 into ecx).
 // FUNCTION: LEGORACERS2 0x4b9900
-void __stdcall FUN_004b9900(int* p_out, int p_value)
+void cUnk0x535fa0::FUN_004b9900(int* p_out, int p_value)
 {
 	if (p_out) {
 		*p_out = p_value;

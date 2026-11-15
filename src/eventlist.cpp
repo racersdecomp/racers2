@@ -4,6 +4,17 @@
 #include "app.h"
 #include "file.h"
 #include "memmanager.h"
+#include "camerarig.h"
+
+inline void sActorEntry::FUN_0047c260(cObject* p_obj)
+{
+	((cCameraRig*) this)->FUN_0047c260((sCamOwner*) (void*) p_obj);
+}
+
+inline void sActorEntry::FUN_0047c270()
+{
+	((cCameraRig*) this)->FUN_0047c270();
+}
 
 #include <math.h>
 #include <stdlib.h>
@@ -225,7 +236,7 @@ void cEventList::FUN_0047d100()
 
 			desc.m_unk0x24 = FUN_0047cfa0();
 			desc.m_unk0x28 = FUN_0047cfa0();
-			FUN_0047ccd0(new cEvent0x4809e0(&desc));
+			FUN_0047ccd0(new cEvent0x4809e0((sEventDesc*) &desc));
 			break;
 		}
 		default:
@@ -242,7 +253,7 @@ void cEventList::FUN_0047d100()
 				desc.m_actor->FUN_0047c270();
 			}
 
-			FUN_0047ccd0(new cEvent0x480a70(&desc));
+			FUN_0047ccd0(new cEvent0x480a70((sEventDesc*) &desc));
 			break;
 		}
 		case 0x19: {
@@ -251,7 +262,7 @@ void cEventList::FUN_0047d100()
 			desc.m_list = this;
 			desc.m_actor = &m_actors[actor];
 			desc.m_obj = FUN_0047cf50(1);
-			FUN_0047ccd0(new cEvent0x480ae0(&desc));
+			FUN_0047ccd0(new cEvent0x480ae0((sEventDesc*) &desc));
 			break;
 		}
 		case 0x1a: {
@@ -260,7 +271,7 @@ void cEventList::FUN_0047d100()
 			desc.m_list = this;
 			desc.m_actor = &m_actors[actor];
 			desc.m_obj = FUN_0047cf50(1);
-			FUN_0047ccd0(new cEvent0x480b50(&desc));
+			FUN_0047ccd0(new cEvent0x480b50((sEventDesc*) &desc));
 			break;
 		}
 		case 0x24: {
@@ -277,7 +288,7 @@ void cEventList::FUN_0047d100()
 			}
 
 			FUN_0047d040(&desc.m_unk0x10.m_x);
-			FUN_0047ccd0(new cEvent0x480ba0(&desc));
+			FUN_0047ccd0(new cEvent0x480ba0((sEventDesc*) &desc));
 			break;
 		}
 		}
@@ -288,6 +299,7 @@ void cEventList::FUN_0047d100()
 void cEventList::FUN_0047d420()
 {
 	sDesc0x480440 desc;
+	((sEventDesc*) &desc)->FUN_00480440();
 	desc.m_time = g_unk0x572f90;
 	desc.m_list = this;
 
@@ -343,7 +355,7 @@ void cEventList::FUN_0047d420()
 		desc.m_unk0x30 = desc.m_unk0x24;
 	}
 
-	FUN_0047ccd0(new cEvent0x480480(&desc));
+	FUN_0047ccd0(new cEvent0x480480((sEventDesc*) &desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47d650
@@ -476,7 +488,7 @@ void cEventList::FUN_0047db60()
 				desc.m_time = g_unk0x572f90;
 				desc.m_list = this;
 				desc.m_index = i;
-				FUN_0047ccd0(new cEvent0x480400(&desc));
+				FUN_0047ccd0(new cEvent0x480400((sEventDesc*) &desc));
 				return;
 			}
 
@@ -496,7 +508,7 @@ void cEventList::FUN_0047dc30()
 	FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
 	desc.m_name = sName24(g_unk0x572f28);
 	desc.m_unk0x24 = FUN_0047cfa0();
-	FUN_0047ccd0(new cEvent0x480880(&desc));
+	FUN_0047ccd0(new cEvent0x480880((sEventDesc*) &desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47dce0
@@ -511,7 +523,7 @@ void cEventList::FUN_0047dcf0()
 	sDesc0x480c10 desc;
 	desc.m_list = this;
 	desc.m_time = g_unk0x572f90;
-	FUN_0047ccd0(new cEvent0x480c10(&desc));
+	FUN_0047ccd0(new cEvent0x480c10((sEventDesc*) &desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47dd40
@@ -537,7 +549,7 @@ void cEventList::FUN_0047dd70()
 	desc.m_list = this;
 	desc.m_time = g_unk0x572f90;
 	desc.m_unk0x08 = FUN_0047d000(7);
-	FUN_0047ccd0(new cEvent0x480c50(&desc));
+	FUN_0047ccd0(new cEvent0x480c50((sEventDesc*) &desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47ddd0
@@ -546,7 +558,7 @@ void cEventList::FUN_0047ddd0()
 	sDesc0x480c10 desc;
 	desc.m_list = this;
 	desc.m_time = g_unk0x572f90;
-	FUN_0047ccd0(new cEvent0x480ca0(&desc));
+	FUN_0047ccd0(new cEvent0x480ca0((sEventDesc*) &desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47de20
@@ -556,7 +568,7 @@ void cEventList::FUN_0047de20()
 	desc.m_list = this;
 	desc.m_time = g_unk0x572f90;
 	desc.m_unk0x08 = (int) FUN_0047cf50(1);
-	FUN_0047ccd0(new cEvent0x480f40(&desc));
+	FUN_0047ccd0(new cEvent0x480f40((sEventDesc*) &desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47de80
@@ -567,7 +579,7 @@ void cEventList::FUN_0047de80()
 	desc.m_time = g_unk0x572f90;
 	desc.m_obj = FUN_0047cf50(1);
 	desc.m_unk0x0c = FUN_0047cfa0();
-	FUN_0047ccd0(new cEvent0x480cf0(&desc));
+	FUN_0047ccd0(new cEvent0x480cf0((sEventDesc*) &desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47dee0
@@ -588,7 +600,7 @@ void cEventList::FUN_0047dee0()
 			desc.m_list = this;
 			desc.m_obj = obj;
 			desc.m_unk0x0c = FUN_0047cfd0();
-			ev = new cEvent0x480fd0(&desc);
+			ev = new cEvent0x480fd0((sEventDesc*) &desc);
 			break;
 		}
 		case 0x1a: {
@@ -600,7 +612,7 @@ void cEventList::FUN_0047dee0()
 			desc.m_obj2 = FUN_0047cf50(1);
 			desc.m_unk0x14 = FUN_0047cfd0();
 			desc.m_unk0x18 = FUN_0047cfa0();
-			ev = new cEvent0x480d40(&desc);
+			ev = new cEvent0x480d40((sEventDesc*) &desc);
 			break;
 		}
 		case 0x19: {
@@ -609,7 +621,7 @@ void cEventList::FUN_0047dee0()
 			desc.m_list = this;
 			desc.m_obj = obj;
 			desc.m_obj2 = FUN_0047cf50(1);
-			ev = new cEvent0x480dc0(&desc);
+			ev = new cEvent0x480dc0((sEventDesc*) &desc);
 			break;
 		}
 		}
@@ -625,7 +637,7 @@ void cEventList::FUN_0047e020()
 	desc.m_time = g_unk0x572f90;
 	desc.m_list = this;
 	desc.m_unk0x08 = FUN_0047d000(8);
-	FUN_0047ccd0(new cEvent0x480e50(&desc));
+	FUN_0047ccd0(new cEvent0x480e50((sEventDesc*) &desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47e080
@@ -636,7 +648,7 @@ void cEventList::FUN_0047e080()
 	desc.m_list = this;
 	desc.m_obj = FUN_0047cf50(1);
 	desc.m_unk0x0c = FUN_0047cfd0();
-	FUN_0047ccd0(new cEvent0x480e90(&desc));
+	FUN_0047ccd0(new cEvent0x480e90((sEventDesc*) &desc));
 }
 
 // FUNCTION: LEGORACERS2 0x47e0e0
@@ -645,5 +657,5 @@ void cEventList::FUN_0047e0e0()
 	sDesc0x480c10 desc;
 	desc.m_time = g_unk0x572f90;
 	desc.m_list = this;
-	FUN_0047ccd0(new cEvent0x480f90(&desc));
+	FUN_0047ccd0(new cEvent0x480f90((sEventDesc*) &desc));
 }

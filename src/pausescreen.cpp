@@ -1,6 +1,12 @@
 #include "pausescreen.h"
 
 #include "stubs.h"
+#include "aisupervisor.h"
+
+inline sPlayerInfo* sGamePlayer::FUN_0044a520(int p_a)
+{
+	return (sPlayerInfo*) ((cAIObject*) this)->FUN_0044a520(p_a);
+}
 
 // The unit starts with maths.h's g_twoPi initialiser (0x40b3e0 jmp -> 0x40b3f0, not annotated),
 // followed by compiler-generated initialisers of derived constants (0x40b400 - 0x40b4c0, not
@@ -55,7 +61,7 @@ done:
 		pause = 0;
 	}
 
-	if (*g_unk0x5544a0->m_unk0x58 != 0) {
+	if (*((sUnk0x5544a0View*) g_unk0x5544a0)->m_unk0x58 != 0) {
 		pause = 0;
 	}
 

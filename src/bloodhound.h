@@ -1,0 +1,150 @@
+#ifndef BLOODHOUND_H
+#define BLOODHOUND_H
+
+#include "weapon.h"
+#include "effectsmanager.h"
+#include "eventnames.h"
+#include "flarelist.h"
+#include "maths.h"
+#include "random.h"
+#include "sounddesc.h"
+#include "aisupervisor.h"
+#include "carai.h"
+
+// Unit 0x4815b0 - 0x483540: the bloodhound (homing missile) weapon. Evidence: the model string
+// "game data\common\weapons\bloodhound\models\bloodhound_weapon.md2", the sounds "bhhit.vag" /
+// "bhfirelp.vag", the texture "bh_engburst_01.tga" and the event name at 0x576fe0, "HIT BY
+// BLOODHOUND" (eventnames.h), which it sends to the racer it hits. The name cBloodhound is a guess.
+
+// One vertex of a billboard quad (0x18 bytes). The default constructor is the shared empty
+// function 0x409190.
+struct sBhVertex {
+	sBhVertex() {}
+
+	float m_x;          // 0x00
+	float m_y;          // 0x04
+	float m_z;          // 0x08
+	unsigned int m_col; // 0x0c
+	float m_u;          // 0x10
+	float m_v;          // 0x14
+};
+
+// One of the eight exhaust quads (0x58 bytes), queued to the renderer as a primitive.
+struct sBhQuad {
+	sBhQuad() : m_unk0x00(0), m_unk0x08(0) {}
+
+	int m_unk0x00;        // 0x00
+	int m_unk0x04;        // 0x04 2
+	short m_unk0x08;      // 0x08
+	short m_unk0x0a;      // 0x0a
+	int m_texture;        // 0x0c
+	sBhVertex m_v[3];     // 0x10
+};
+
+// Views of objects owned by other units, as far as the weapon uses them (forwarding to the real
+// classes: cAIObject (aisupervisor.h), cAIManager / cCarAIPaths (g47 stubs), cUnk0x38 (model.h)).
+struct sBhPlayerInfo {
+	int m_unk0x00;
+	unsigned int m_flags; // 0x04
+};
+// The racer object (the weapon's owner and its targets).
+class cBhRacer : public cObject {
+public:
+	sBhPlayerInfo* FUN_0044a520(int p_a) { return (sBhPlayerInfo*) ((cAIObject*) this)->FUN_0044a520(p_a); }
+};
+// 0x44b0a0: the racer is stealthed
+inline int FUN_inline_BhStealthed(cBhRacer* p_racer) { return FUN_0044b0a0((cAIObject*) p_racer); }
+
+// A node of a car AI track (0x24 bytes at 0xa8 + index * 0x24): a position and a direction.
+struct sBhTrackNode {
+	sVec3 m_pos; // 0x00
+	sVec3 m_dir; // 0x0c
+	char m_unk0x18[0x24 - 0x18];
+};
+struct sBhTrack {
+	char m_unk0x00[0xa8];
+	sBhTrackNode m_nodes[1]; // 0xa8
+};
+struct sBhAIEntity {
+	char m_unk0x00[0x68];
+	sBhTrack* m_unk0x68; // 0x68
+	int m_unk0x6c;       // 0x6c
+};
+// The AI manager at g_unk0x554474 + 0x68.
+class cBhAIManager {
+public:
+	sBhAIEntity* FUN_004b61f0(cObject* p_key) { return (sBhAIEntity*) ((cAIManager*) this)->FUN_004b61f0(p_key); }
+	void FUN_004b6230(sBhTrack** p_track, int* p_index, sVec3* p_pos, sVec3* p_dir, int p_a, int p_b, cObject* p_c)
+	{
+		((cCarAIPaths*) this)->FUN_004b6230((sCarAITrack**) p_track, p_index, p_pos, p_dir, p_a, p_b, (int) p_c);
+	}
+};
+// g_unk0x55449c->m_unk0x64 (cUnk0x4731f0): spawns an effect.
+class cBhEffects {
+public:
+	void FUN_004741d0(sVec3* p_pos, float p_scale, int p_type) { ((cUnk0x4731f0*) this)->FUN_004741d0(p_pos, p_scale, p_type); }
+};
+// The shadow object at model + 0x28.
+class cBhShadow {
+public:
+	void FUN_004c75d0(void* p_bounds, float p_a, float p_b) { ((cUnk0x38*) this)->FUN_004c75d0((sModelBounds*) p_bounds, p_a, p_b); }
+};
+
+// The bloodhound weapon, 0x4f0 bytes. State (m_unk0x184, the pickup base's state) 4 = fired; its
+// sub-state m_unk0x188: 1 = launch, 2 = climb, 3 = fly towards the target, 4 = final approach,
+// 5 = explode.
+// SIZE 0x4f0
+// VTABLE: LEGORACERS2 0x5335e0 cObject
+// VTABLE: LEGORACERS2 0x533590 cMobileBody
+class cBloodhound : public cWeapon {
+public:
+	cBloodhound(sGeneralMobileDesc* p_desc);
+
+	void FUN_004a2f10();
+	int VTable0x18(float p_time);
+	void FUN_004a2fe0();
+	int VTable0x20();
+	int VTable0x24();
+	void FUN_004aa790();
+	int VTable0x50();
+	float VTable0x54();
+	void VTable0x58(int p_a);
+	void VTable0x5c();
+	void VTable0x60();
+	int VTable0x64(int* p_out);
+
+	void FUN_004827c0(int p_direction);
+	int FUN_00482de0();
+	int FUN_00483030();
+	void FUN_00483110(sVec3* p_target, int p_mode);
+
+	float m_unk0x194[8];             // 0x194 cos table
+	float m_unk0x1b4[8];             // 0x1b4 the same
+	float m_unk0x1d4;                // 0x1d4 time in the state
+	float m_unk0x1d8;                // 0x1d8 launch boost
+	sVec3 m_unk0x1dc;                // 0x1dc direction
+	int m_unk0x1e8;                  // 0x1e8 flare handle
+	float m_unk0x1ec;                // 0x1ec exhaust level
+	float m_unk0x1f0;                // 0x1f0 exhaust alpha
+	int m_unk0x1f4;                  // 0x1f4 redraw flag
+	sBhQuad m_unk0x1f8[8];           // 0x1f8
+	int m_unk0x4b8[3];               // 0x4b8 textures
+	sBhTrack* m_unk0x4c4;            // 0x4c4
+	int m_unk0x4c8;                  // 0x4c8
+	cObject* m_unk0x4cc;             // 0x4cc target racer
+	sVec3 m_unk0x4d0;                // 0x4d0 aim point
+	float m_unk0x4dc;                // 0x4dc speed
+	int m_unk0x4e0;                  // 0x4e0
+	cSoundVoice* m_unk0x4e4;         // 0x4e4 "Launch"
+	cSoundVoice* m_unk0x4e8;         // 0x4e8 "FlyLoop"
+	cSoundVoice* m_unk0x4ec;         // 0x4ec "Explode"
+};
+
+// Body-side view of a cBloodhound (this = the cMobileBody part, object + 0x58): 0x483460 is slot
+// 15 of the cMobileBody vtable 0x533590 (the vtable of this class is not wired to it).
+class cBloodhoundBody : public cMobileBody {
+public:
+	void FUN_00483460(sContact* p_contact);
+};
+
+#endif // BLOODHOUND_H

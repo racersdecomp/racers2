@@ -36,6 +36,13 @@ public:
 	void FUN_00403ea0(const sVec3* p_target, const sVec3* p_from, int p_unk);
 	void FUN_00403f90();
 
+	// The position (cUnk0x54 slot 5, 0x403940) without a null check on the brick (carbuilder.cpp).
+	sVec3* FUN_inline_Pos()
+	{
+		cUnk0x54* base = (cUnk0x54*) ((char*) this + 0x58);
+		return base->VTable0x14();
+	}
+
 	// cObject::m_flags bit 3 (0x08) is "visible"; 0x2000000 is set whenever it is cleared.
 	void FUN_inline_Changed()
 	{

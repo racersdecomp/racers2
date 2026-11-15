@@ -1,0 +1,268 @@
+#ifndef EVENT_H
+#define EVENT_H
+
+#include "stubs.h"
+#include "stubs_g6.h"
+
+// Unit 0x480360 - 0x481020: the event classes of the cinematic / animation script ("$shot", "$sound",
+// "$trigger" ... in the script files under GAME DATA\SCRIPTS). The script parser (0x47c000 - 0x480360)
+// fills in an sEventDesc on the stack and constructs one of these (each constructor is out of line and
+// returns this); the base class is called cEvent after the script source's cEventList / cEvent. The
+// subclass names are the vtable addresses because what each type is has not been established.
+
+// Description of an event as built by the parser: the owning list, the time, then fields that
+// depend on the type. SIZE 0x4c
+struct sEventDesc {
+	sEventDesc* FUN_00480440(); // reset to the defaults of a shot event
+
+	cCutscene* m_list;  // 0x00 (the cEventList, eventlist.h)
+	float m_time;       // 0x04
+	int m_unk0x08;      // 0x08
+	int m_unk0x0c;      // 0x0c
+	int m_unk0x10;      // 0x10
+	int m_unk0x14;      // 0x14
+	int m_unk0x18;      // 0x18
+	float m_unk0x1c;    // 0x1c
+	int m_unk0x20;      // 0x20
+	sVec3 m_unk0x24;    // 0x24
+	sVec3 m_unk0x30;    // 0x30
+	sVec3 m_unk0x3c;    // 0x3c
+	float m_unk0x48;    // 0x48
+};
+
+// Base of the events, vtable 0x53335c (slot 0 is pure).
+// SIZE 0x10
+// VTABLE: LEGORACERS2 0x53335c
+class cEvent {
+public:
+	cEvent(int p_type, sEventDesc* p_desc) : m_type(p_type), m_time(p_desc->m_time), m_list(p_desc->m_list) {}
+
+	virtual void VTable0x00() = 0; // run
+	virtual void VTable0x04() {}
+	virtual void VTable0x08() {}
+	virtual void VTable0x0c(float p_scale) {}
+
+	int m_type;        // 0x04
+	float m_time;      // 0x08
+	cCutscene* m_list; // 0x0c
+};
+
+// Type 0.
+// VTABLE: LEGORACERS2 0x53334c
+class cEvent0x53334c : public cEvent {
+public:
+	cEvent0x53334c(sEventDesc* p_desc);
+	void VTable0x00();
+
+	int m_unk0x10; // 0x10
+};
+
+// Type 1: a camera shot (the parser's "$shot"). Its state is the 0x5c bytes at +0x10.
+// SIZE 0x7c
+// VTABLE: LEGORACERS2 0x53336c
+class cEvent0x53336c : public cEvent {
+public:
+	cEvent0x53336c(sEventDesc* p_desc);
+	void VTable0x00();
+	void VTable0x04();
+	void VTable0x08();
+	void VTable0x0c(float p_scale);
+
+	cUnk0x54* FUN_004806f0(cObject* p_object);
+	cEventBuffer* FUN_004807d0(int p_a);
+
+	sShotState m_shot; // 0x10
+	unsigned int m_unk0x6c; // 0x6c
+	unsigned int m_unk0x70; // 0x70
+	int m_unk0x74;     // 0x74
+	int m_unk0x78;     // 0x78
+};
+
+// Type 2.
+// VTABLE: LEGORACERS2 0x53337c
+class cEvent0x53337c : public cEvent {
+public:
+	cEvent0x53337c(sEventDesc* p_desc);
+	void VTable0x00();
+	void VTable0x04();
+
+	int m_unk0x10;   // 0x10
+	sName24 m_name;  // 0x14
+	float m_unk0x2c; // 0x2c
+};
+
+// Type 3.
+// VTABLE: LEGORACERS2 0x53338c
+class cEvent0x53338c : public cEvent {
+public:
+	cEvent0x53338c(sEventDesc* p_desc);
+	void VTable0x00();
+	void VTable0x0c(float p_scale);
+
+	cEventActor* m_unk0x10; // 0x10
+	sName24 m_name;         // 0x14
+	float m_unk0x2c;        // 0x2c
+	float m_unk0x30;        // 0x30
+};
+
+// Type 4.
+// VTABLE: LEGORACERS2 0x53339c
+class cEvent0x53339c : public cEvent {
+public:
+	cEvent0x53339c(sEventDesc* p_desc);
+	void VTable0x00();
+	void VTable0x0c(float p_scale);
+
+	cEventActor* m_unk0x10; // 0x10
+	int m_unk0x14;          // 0x14
+	float m_unk0x18;        // 0x18
+};
+
+// Type 5.
+// VTABLE: LEGORACERS2 0x5333ac
+class cEvent0x5333ac : public cEvent {
+public:
+	cEvent0x5333ac(sEventDesc* p_desc);
+	void VTable0x00();
+
+	cEventActor* m_unk0x10; // 0x10
+	cEventObject* m_unk0x14; // 0x14
+};
+
+// Type 6.
+// VTABLE: LEGORACERS2 0x5333bc
+class cEvent0x5333bc : public cEvent {
+public:
+	cEvent0x5333bc(sEventDesc* p_desc);
+	void VTable0x00();
+
+	cEventActor* m_unk0x10; // 0x10
+	int m_unk0x14;          // 0x14
+};
+
+// Type 7.
+// VTABLE: LEGORACERS2 0x5333cc
+class cEvent0x5333cc : public cEvent {
+public:
+	cEvent0x5333cc(sEventDesc* p_desc);
+	void VTable0x00();
+
+	cEventActor* m_unk0x10; // 0x10
+	int m_unk0x14;          // 0x14
+	sVec3 m_unk0x18;        // 0x18
+};
+
+// Type 8.
+// VTABLE: LEGORACERS2 0x5333dc
+class cEvent0x5333dc : public cEvent {
+public:
+	cEvent0x5333dc(sEventDesc* p_desc);
+	void VTable0x00();
+};
+
+// Type 9.
+// VTABLE: LEGORACERS2 0x5333ec
+class cEvent0x5333ec : public cEvent {
+public:
+	cEvent0x5333ec(sEventDesc* p_desc);
+	void VTable0x00();
+
+	int m_unk0x10; // 0x10
+};
+
+// Type 10.
+// VTABLE: LEGORACERS2 0x5333fc
+class cEvent0x5333fc : public cEvent {
+public:
+	cEvent0x5333fc(sEventDesc* p_desc);
+	void VTable0x00();
+};
+
+// Type 0xc.
+// VTABLE: LEGORACERS2 0x53340c
+class cEvent0x53340c : public cEvent {
+public:
+	cEvent0x53340c(sEventDesc* p_desc);
+	void VTable0x00();
+
+	cEventMobile* m_unk0x10; // 0x10
+	float m_unk0x14;         // 0x14
+};
+
+// Type 0xe.
+// VTABLE: LEGORACERS2 0x53341c
+class cEvent0x53341c : public cEvent {
+public:
+	cEvent0x53341c(sEventDesc* p_desc);
+	void VTable0x00();
+	void VTable0x0c(float p_scale);
+
+	int m_unk0x10;   // 0x10
+	int m_unk0x14;   // 0x14
+	int m_unk0x18;   // 0x18
+	int m_unk0x1c;   // 0x1c
+	float m_unk0x20; // 0x20
+};
+
+// Type 0xd.
+// VTABLE: LEGORACERS2 0x53342c
+class cEvent0x53342c : public cEvent {
+public:
+	cEvent0x53342c(sEventDesc* p_desc);
+	void VTable0x00();
+
+	cEventMobile* m_unk0x10; // 0x10
+	cEventObject* m_unk0x14; // 0x14
+};
+
+// Type 0x11.
+// VTABLE: LEGORACERS2 0x53343c
+class cEvent0x53343c : public cEvent {
+public:
+	cEvent0x53343c(sEventDesc* p_desc);
+	void VTable0x00();
+
+	int m_unk0x10; // 0x10
+};
+
+// Type 0x12.
+// VTABLE: LEGORACERS2 0x53344c
+class cEvent0x53344c : public cEvent {
+public:
+	cEvent0x53344c(sEventDesc* p_desc);
+	void VTable0x00();
+
+	cEventMobile* m_unk0x10; // 0x10
+	int m_unk0x14;           // 0x14
+};
+
+// Type 0xb.
+// VTABLE: LEGORACERS2 0x53345c
+class cEvent0x53345c : public cEvent {
+public:
+	cEvent0x53345c(sEventDesc* p_desc);
+	void VTable0x00();
+
+	cEventObject* m_unk0x10; // 0x10
+};
+
+// Type 0x13.
+// VTABLE: LEGORACERS2 0x53346c
+class cEvent0x53346c : public cEvent {
+public:
+	cEvent0x53346c(sEventDesc* p_desc);
+	void VTable0x00();
+};
+
+// Type 0xf.
+// VTABLE: LEGORACERS2 0x53347c
+class cEvent0x53347c : public cEvent {
+public:
+	cEvent0x53347c(sEventDesc* p_desc);
+	void VTable0x00();
+
+	cObject* m_unk0x10; // 0x10
+	int m_unk0x14;      // 0x14
+};
+
+#endif // EVENT_H

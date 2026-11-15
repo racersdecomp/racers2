@@ -8,40 +8,40 @@
 // are not annotated. The 0x491810 initialiser is the maths.h g_twoPi.
 
 // GLOBAL: LEGORACERS2 0x576fb0
-sName24 g_pitSurfaceContact("PIT SURFACE CONTACT");
+sName24 g_pitSurfaceContact = sName24("PIT SURFACE CONTACT");
 
 // GLOBAL: LEGORACERS2 0x577078
-sName24 g_hitAPickup("HIT A PICKUP");
+sName24 g_hitAPickup = sName24("HIT A PICKUP");
 
 // GLOBAL: LEGORACERS2 0x577060
-sName24 g_hitAGoldenBrick("HIT A GOLDEN BRICK");
+sName24 g_hitAGoldenBrick = sName24("HIT A GOLDEN BRICK");
 
 // GLOBAL: LEGORACERS2 0x576f50
-sName24 g_hitABonusVortex("HIT A BONUS VORTEX");
+sName24 g_hitABonusVortex = sName24("HIT A BONUS VORTEX");
 
 // GLOBAL: LEGORACERS2 0x576f80
-sName24 g_playerWantsWeapon("PLAYER WANTS WEAPON");
+sName24 g_playerWantsWeapon = sName24("PLAYER WANTS WEAPON");
 
 // GLOBAL: LEGORACERS2 0x576ff8
-sName24 g_playerDemandsWeapon("PLAYER DEMANDS WEAPON");
+sName24 g_playerDemandsWeapon = sName24("PLAYER DEMANDS WEAPON");
 
 // GLOBAL: LEGORACERS2 0x577010
-sName24 g_playerFiresWeapon("PLAYER FIRES WEAPON");
+sName24 g_playerFiresWeapon = sName24("PLAYER FIRES WEAPON");
 
 // GLOBAL: LEGORACERS2 0x576fc8
-sName24 g_hitByCorkScrew("HIT BY CORK SCREW");
+sName24 g_hitByCorkScrew = sName24("HIT BY CORK SCREW");
 
 // GLOBAL: LEGORACERS2 0x577048
-sName24 g_hitBySlizer("HIT BY SLIZER");
+sName24 g_hitBySlizer = sName24("HIT BY SLIZER");
 
 // GLOBAL: LEGORACERS2 0x576fe0
-sName24 g_hitByBloodhound("HIT BY BLOODHOUND");
+sName24 g_hitByBloodhound = sName24("HIT BY BLOODHOUND");
 
 // GLOBAL: LEGORACERS2 0x576f68
-sName24 g_hitABonusPickup("HIT A BONUS PICKUP");
+sName24 g_hitABonusPickup = sName24("HIT A BONUS PICKUP");
 
 // GLOBAL: LEGORACERS2 0x577030
-sName24 g_hitARacer("HIT A RACER");
+sName24 g_hitARacer = sName24("HIT A RACER");
 
 // GLOBAL: LEGORACERS2 0x576f98
-sName24 g_hitAnIceSpike("HIT AN ICE SPIKE");
+sName24 g_hitAnIceSpike = sName24("HIT AN ICE SPIKE");

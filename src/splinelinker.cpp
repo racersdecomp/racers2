@@ -117,13 +117,13 @@ void __stdcall FUN_004d6e60(cSplineObject* p_spline, cGeneralStatic* p_target, f
 }
 
 // FUNCTION: LEGORACERS2 0x4d7260
-void cSplineLinker::FUN_004d7260(int p_a)
+void cSplineLinker::FUN_004d7260(float p_a)
 {
 	m_unk0x94 = p_a;
 }
 
 // FUNCTION: LEGORACERS2 0x4d7270
-void cSplineLinker::FUN_004d7270(cSplineObject* p_spline, cGeneralStatic* p_target, int p_flag, int p_a)
+void cSplineLinker::FUN_004d7270(cSplineObject* p_spline, cGeneralStatic* p_target, int p_flag, float p_a)
 {
 	if (p_flag) {
 		m_unk0x9c = 4;

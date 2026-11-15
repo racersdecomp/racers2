@@ -2,6 +2,7 @@
 #define EVENTLIST_H
 
 #include "objectlist.h"
+#include "event.h"
 #include "factoryrefs.h"
 #include "soundmanager.h"
 #include "model.h"
@@ -25,13 +26,10 @@ extern float g_unk0x572f90; // current time
 
 // FUN_inline_Abs (absolute value through the sign bit): model.h.
 
-// Base of the events (placeholder; the real class has a vtable).
-class cEvent {
-public:
-};
+// cEvent and the full sEventDesc (0x4c) are the event unit's (event.h).
 
 // Common head of the event descriptions that the event constructors take.
-struct sEventDesc {
+struct sEventDescHead {
 	cEventList* m_list; // 0x00
 	float m_time;       // 0x04
 };
@@ -39,8 +37,9 @@ struct sEventDesc {
 // One actor of the script, 0x94 bytes.
 // SIZE 0x94
 struct sActorEntry {
-	void FUN_0047c260(cObject* p_obj); // m_obj = p_obj (in the unit at 0x47bf90)
-	void FUN_0047c270();               // m_unk0x24 = 1 (same unit)
+	// The actor entry is a cCameraRig (camerarig.h); these forward to it (inline in eventlist.cpp).
+	inline void FUN_0047c260(cObject* p_obj);
+	inline void FUN_0047c270();
 
 	cObject* m_obj;        // 0x00
 	int m_id;              // 0x04
@@ -65,17 +64,13 @@ struct sSoundEntry {
 
 // Event classes constructed by the parser (constructors at 0x480400 - 0x480fd0, not in these
 // units). Placeholders with the right sizes.
-struct sDesc0x480400 : sEventDesc {
+struct sDesc0x480400 : sEventDescHead {
 	int m_index; // 0x08
 };
-class cEvent0x480400 : public cEvent {
-public:
-	cEvent0x480400(sDesc0x480400* p_desc);
-	char m_pad[0x14];
-};
+typedef cEvent0x53334c cEvent0x480400; // ctor 0x480400 (event.h)
 
-struct sDesc0x480440 : sEventDesc {
-	sDesc0x480440(); // 0x480440
+struct sDesc0x480440 : sEventDescHead {
+	// 0x480440 (sEventDesc::FUN_00480440) fills in the defaults.
 	int m_unk0x08;        // 0x08
 	int m_unk0x0c;        // 0x0c
 	float m_unk0x10;      // 0x10
@@ -88,168 +83,96 @@ struct sDesc0x480440 : sEventDesc {
 	sVec3 m_unk0x3c;      // 0x3c
 	float m_unk0x48;      // 0x48
 };
-class cEvent0x480480 : public cEvent {
-public:
-	cEvent0x480480(sDesc0x480440* p_desc);
-	char m_pad[0x7c];
-};
+typedef cEvent0x53336c cEvent0x480480; // ctor 0x480480 (event.h)
 
-struct sDesc0x480880 : sEventDesc {
+struct sDesc0x480880 : sEventDescHead {
 	int m_unk0x08;     // 0x08
 	sName24 m_name;    // 0x0c
 	float m_unk0x24;   // 0x24
 };
-class cEvent0x480880 : public cEvent {
-public:
-	cEvent0x480880(sDesc0x480880* p_desc);
-	char m_pad[0x30];
-};
+typedef cEvent0x53337c cEvent0x480880; // ctor 0x480880 (event.h)
 
-struct sDesc0x4809e0 : sEventDesc {
+struct sDesc0x4809e0 : sEventDescHead {
 	sActorEntry* m_actor; // 0x08
 	sName24 m_anim;       // 0x0c
 	float m_unk0x24;      // 0x24
 	float m_unk0x28;      // 0x28
 };
-class cEvent0x4809e0 : public cEvent {
-public:
-	cEvent0x4809e0(sDesc0x4809e0* p_desc);
-	char m_pad[0x34];
-};
+typedef cEvent0x53338c cEvent0x4809e0; // ctor 0x4809e0 (event.h)
 
-struct sDesc0x480a70 : sEventDesc {
+struct sDesc0x480a70 : sEventDescHead {
 	sActorEntry* m_actor; // 0x08
 	int m_unk0x0c;        // 0x0c
 	float m_unk0x10;      // 0x10
 };
-class cEvent0x480a70 : public cEvent {
-public:
-	cEvent0x480a70(sDesc0x480a70* p_desc);
-	char m_pad[0x1c];
-};
+typedef cEvent0x53339c cEvent0x480a70; // ctor 0x480a70 (event.h)
 
-struct sDesc0x480ae0 : sEventDesc {
+struct sDesc0x480ae0 : sEventDescHead {
 	sActorEntry* m_actor; // 0x08
 	cObject* m_obj;       // 0x0c
 };
-class cEvent0x480ae0 : public cEvent {
-public:
-	cEvent0x480ae0(sDesc0x480ae0* p_desc);
-	char m_pad[0x18];
-};
+typedef cEvent0x5333ac cEvent0x480ae0; // ctor 0x480ae0 (event.h)
 
-class cEvent0x480b50 : public cEvent {
-public:
-	cEvent0x480b50(sDesc0x480ae0* p_desc);
-	char m_pad[0x18];
-};
+typedef cEvent0x5333bc cEvent0x480b50; // ctor 0x480b50 (event.h)
 
-struct sDesc0x480ba0 : sEventDesc {
+struct sDesc0x480ba0 : sEventDescHead {
 	sActorEntry* m_actor; // 0x08
 	sVec3* m_pos;         // 0x0c
 	sVec3 m_unk0x10;      // 0x10
 };
-class cEvent0x480ba0 : public cEvent {
-public:
-	cEvent0x480ba0(sDesc0x480ba0* p_desc);
-	char m_pad[0x24];
-};
+typedef cEvent0x5333cc cEvent0x480ba0; // ctor 0x480ba0 (event.h)
 
-struct sDesc0x480c10 : sEventDesc {};
-class cEvent0x480c10 : public cEvent {
-public:
-	cEvent0x480c10(sDesc0x480c10* p_desc);
-	char m_pad[0x10];
-};
+struct sDesc0x480c10 : sEventDescHead {};
+typedef cEvent0x5333dc cEvent0x480c10; // ctor 0x480c10 (event.h)
 
-struct sDesc0x480c50 : sEventDesc {
+struct sDesc0x480c50 : sEventDescHead {
 	int m_unk0x08; // 0x08
 };
-class cEvent0x480c50 : public cEvent {
-public:
-	cEvent0x480c50(sDesc0x480c50* p_desc);
-	char m_pad[0x14];
-};
+typedef cEvent0x5333ec cEvent0x480c50; // ctor 0x480c50 (event.h)
 
-class cEvent0x480ca0 : public cEvent {
-public:
-	cEvent0x480ca0(sDesc0x480c10* p_desc);
-	char m_pad[0x10];
-};
+typedef cEvent0x5333fc cEvent0x480ca0; // ctor 0x480ca0 (event.h)
 
-struct sDesc0x480cf0 : sEventDesc {
+struct sDesc0x480cf0 : sEventDescHead {
 	cObject* m_obj;  // 0x08
 	float m_unk0x0c; // 0x0c
 };
-class cEvent0x480cf0 : public cEvent {
-public:
-	cEvent0x480cf0(sDesc0x480cf0* p_desc);
-	char m_pad[0x18];
-};
+typedef cEvent0x53340c cEvent0x480cf0; // ctor 0x480cf0 (event.h)
 
-struct sDesc0x480d40 : sEventDesc {
+struct sDesc0x480d40 : sEventDescHead {
 	int m_unk0x08;     // 0x08
 	cObject* m_obj;    // 0x0c
 	cObject* m_obj2;   // 0x10
 	int m_unk0x14;     // 0x14
 	float m_unk0x18;   // 0x18
 };
-class cEvent0x480d40 : public cEvent {
-public:
-	cEvent0x480d40(sDesc0x480d40* p_desc);
-	char m_pad[0x24];
-};
+typedef cEvent0x53341c cEvent0x480d40; // ctor 0x480d40 (event.h)
 
-struct sDesc0x480dc0 : sEventDesc {
+struct sDesc0x480dc0 : sEventDescHead {
 	cObject* m_obj;  // 0x08
 	cObject* m_obj2; // 0x0c
 };
-class cEvent0x480dc0 : public cEvent {
-public:
-	cEvent0x480dc0(sDesc0x480dc0* p_desc);
-	char m_pad[0x18];
-};
+typedef cEvent0x53342c cEvent0x480dc0; // ctor 0x480dc0 (event.h)
 
-struct sDesc0x480e50 : sEventDesc {
+struct sDesc0x480e50 : sEventDescHead {
 	int m_unk0x08; // 0x08
 };
-class cEvent0x480e50 : public cEvent {
-public:
-	cEvent0x480e50(sDesc0x480e50* p_desc);
-	char m_pad[0x14];
-};
+typedef cEvent0x53343c cEvent0x480e50; // ctor 0x480e50 (event.h)
 
-struct sDesc0x480e90 : sEventDesc {
+struct sDesc0x480e90 : sEventDescHead {
 	cObject* m_obj;  // 0x08
 	int m_unk0x0c;   // 0x0c
 };
-class cEvent0x480e90 : public cEvent {
-public:
-	cEvent0x480e90(sDesc0x480e90* p_desc);
-	char m_pad[0x18];
-};
+typedef cEvent0x53344c cEvent0x480e90; // ctor 0x480e90 (event.h)
 
-class cEvent0x480f40 : public cEvent {
-public:
-	cEvent0x480f40(sDesc0x480e50* p_desc);
-	char m_pad[0x14];
-};
+typedef cEvent0x53345c cEvent0x480f40; // ctor 0x480f40 (event.h)
 
-class cEvent0x480f90 : public cEvent {
-public:
-	cEvent0x480f90(sDesc0x480c10* p_desc);
-	char m_pad[0x10];
-};
+typedef cEvent0x53346c cEvent0x480f90; // ctor 0x480f90 (event.h)
 
-struct sDesc0x480fd0 : sEventDesc {
+struct sDesc0x480fd0 : sEventDescHead {
 	cObject* m_obj;  // 0x08
 	int m_unk0x0c;   // 0x0c
 };
-class cEvent0x480fd0 : public cEvent {
-public:
-	cEvent0x480fd0(sDesc0x480fd0* p_desc);
-	char m_pad[0x18];
-};
+typedef cEvent0x53347c cEvent0x480fd0; // ctor 0x480fd0 (event.h)
 
 // The sound manager interface used by FUN_0047d8e0 (see cUnk0x4af2f0 in stubs.h).
 

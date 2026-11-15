@@ -1,0 +1,1980 @@
+#include "legocar.h"
+#include <math.h>
+#include <string.h>
+
+#include "unk447190.h"
+#include "engineconsts.h" // g_unk0x53156c defined here (external)
+
+inline void sLegoCarParams::FUN_00447c60(float p_time) { ((cUnk0x53180c*) this)->FUN_00447c60(p_time); }
+
+// Static initialisers: 0x440610/0x440620 (2 pi, from maths.h), 0x440630 (g_noname), 0x440650,
+// 0x440680, 0x4406b0, 0x4406e0 (float constants), 0x440710 (wheel model names), 0x440800 (factory).
+
+const float g_unk0x53157c = 0.25f;
+const float g_unk0x531588 = 0.8f;
+const float g_unk0x53158c = 0.25f;
+
+// GLOBAL: LEGORACERS2 0x531584
+const float g_unk0x531584 = 25.0f;
+// GLOBAL: LEGORACERS2 0x531590
+const float g_unk0x531590 = 5.0f;
+// GLOBAL: LEGORACERS2 0x531594
+const float g_unk0x531594 = 8.0f;
+// GLOBAL: LEGORACERS2 0x531598
+const float g_unk0x531598 = 0.3f;
+
+// GLOBAL: LEGORACERS2 0x56d980
+static sName24 g_noname("noname");
+
+// GLOBAL: LEGORACERS2 0x56d998
+sFileName g_wheelModels[14] = {
+	sFileName("Game Data\\Arctic\\Cars\\Models\\buggy_wheel.MD2"),
+	sFileName("Game Data\\objects\\bricks\\adventures\\wheel jeep.MD2"),
+	sFileName("Game Data\\objects\\bricks\\car_craze\\wheels\\chill_wheel.MD2"),
+	sFileName("Game Data\\objects\\bricks\\car_craze\\wheels\\freeze_wheel.MD2"),
+	sFileName("Game Data\\objects\\bricks\\car_craze\\wheels\\lightor_wheel.MD2"),
+	sFileName("Game Data\\objects\\bricks\\car_craze\\wheels\\warrior_wheel.MD2"),
+	sFileName("Game Data\\objects\\bricks\\car_craze\\wheels\\duster_wheel.MD2"),
+	sFileName("Game Data\\objects\\bricks\\car_craze\\wheels\\ghost_wheel.MD2"),
+	sFileName("Game Data\\objects\\bricks\\car_craze\\wheels\\snake_wheel.MD2"),
+	sFileName("Game Data\\Arctic\\Cars\\Models\\buggy_wheel.MD2"),
+	sFileName("Game Data\\Arctic\\Cars\\Models\\buggy_wheel.MD2"),
+	sFileName("Game Data\\Arctic\\Cars\\Models\\buggy_wheel.MD2"),
+	sFileName("Game Data\\Arctic\\Cars\\Models\\buggy_wheel.MD2"),
+	sFileName("Game Data\\Arctic\\Cars\\Models\\buggy_wheel.MD2")};
+
+// GLOBAL: LEGORACERS2 0x56d6b8
+cLegoCarFactory g_legoCarFactory("cLegoCar");
+
+// FUNCTION: LEGORACERS2 0x440830
+cObject* cLegoCarFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	sLegoCarDesc* desc = (sLegoCarDesc*) p_desc;
+	*(sVec3*) &((sGeneralMobileDesc*) desc)->m_unk0x60 = FUN_inline_Vec3(0.44036695f, 0.35294116f, 1.0666666f);
+	desc->FUN_inline_Floats()->m_unk0xf8 = 0.5f;
+	return new cLegoCar(desc);
+}
+
+// FUNCTION: LEGORACERS2 0x4408a0
+cLegoCar::cLegoCar(sLegoCarDesc* p_desc)
+	: cCar(p_desc), m_unk0x1bc(p_desc->m_unk0x104), m_unk0x1d4(0), m_unk0x1f4(0), m_unk0x204(0),
+	  m_unk0x214(0), m_unk0x218(0), m_unk0x21c(0), m_unk0x25c(0), m_unk0x260(0), m_unk0x264(0),
+	  m_unk0x268(0), m_unk0x290(0), m_unk0x294(p_desc->m_unk0x108), m_unk0x29c(0), m_unk0x2c4(0),
+	  m_unk0x2c8(0), m_unk0x2cc(0)
+{
+	for (int i = 0; i < 4; i++) {
+		m_wheels[i] = 0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x440950
+int cLegoCar::VTable0x50()
+{
+	return sizeof(cLegoCar);
+}
+
+// SYNTHETIC: LEGORACERS2 0x440960
+// cLegoCar::`scalar deleting destructor'
+
+// FUNCTION: LEGORACERS2 0x440980
+cUnk0x5308d0::~cUnk0x5308d0()
+{
+}
+
+// The cMobileBody at +0x58 of an object, without the null check of a pointer conversion.
+inline cMobileBody* FUN_inline_BodyOf(cObject* p_object)
+{
+	return (cMobileBody*) ((char*) p_object + 0x58);
+}
+
+// The car that owns this body: the body is the cMobileBody at +0x58.
+inline cLegoCar* FUN_inline_BodyCar(cLegoCarBody* p_body)
+{
+	return (cLegoCar*) ((char*) p_body - 0x58);
+}
+
+inline float FUN_inline_AbsBits(float p_value)
+{
+	int bits = *(int*) &p_value & 0x7fffffff;
+	return *(float*) &bits;
+}
+
+// FUNCTION: LEGORACERS2 0x4409a0
+void cLegoCar::FUN_004a2f10()
+{
+	// The wheel description lives in a function-local static of the original (0x56e098, 0x134 bytes).
+	static char s_wheelDesc[0x134];
+	static int s_ready;
+	char* d = s_wheelDesc;
+	int created = 0;
+	if (!s_ready) {
+		s_ready = 1;
+		// head: flags, name, parent name; placement; model name; flags
+		FUN_inline_At<unsigned int>(d, 0) = 0;
+		FUN_inline_At<sName24>(d, 4) = sName24("NoName");
+		FUN_inline_At<sName24>(d, 0x1c) = sName24(g_unk0x553888);
+		float* place = (float*) (d + 0x34);
+		place[0] = 0.0f;
+		place[1] = 0.0f;
+		place[2] = 0.0f;
+		place[3] = 0.0f;
+		place[4] = 0.0f;
+		place[5] = 0.0f;
+		place[6] = 1.0f;
+		place[7] = 0.5f;
+		place[8] = 0.1f;
+		place[9] = 0.0f;
+		FUN_inline_At<float>(d, 0x5c) = 0.0f;
+		FUN_inline_At<float>(d, 0x60) = 10.0f;
+		FUN_inline_At<float>(d, 0x64) = 0.0f;
+		FUN_inline_At<float>(d, 0x68) = 1.0f;
+		FUN_inline_At<sFileName>(d, 0x6c) = g_wheelModels[0];
+		FUN_inline_At<unsigned int>(d, 0xec) = 0;
+		FUN_inline_At<float>(d, 0xf0) = 0.0f;
+		FUN_inline_At<float>(d, 0xf4) = 0.0f;
+		FUN_inline_At<float>(d, 0xf8) = 0.0f;
+		FUN_inline_At<float>(d, 0xfc) = 0.0f;
+		FUN_inline_At<float>(d, 0x100) = 0.0f;
+		FUN_inline_At<float>(d, 0x104) = 0.0f;
+		FUN_inline_At<float>(d, 0x108) = 0.0f;
+		FUN_inline_At<float>(d, 0x10c) = 0.0f;
+		FUN_inline_At<float>(d, 0x110) = 0.0f;
+		FUN_inline_At<float>(d, 0x114) = 0.375f;
+		FUN_inline_At<float>(d, 0x118) = 50000.0f;
+		FUN_inline_At<float>(d, 0x11c) = 7000.0f;
+		FUN_inline_At<float>(d, 0x120) = 0.3f;
+		FUN_inline_At<float>(d, 0x124) = 0.75f;
+		FUN_inline_At<float>(d, 0x128) = 2.5f;
+		FUN_inline_At<float>(d, 0x12c) = 0.02f;
+		FUN_inline_At<int>(d, 0x130) = 1;
+	}
+	if ((m_flags & 0x800000) == 0) {
+		created = 1;
+		m_unk0x1d0 = FUN_inline_At<int*>(g_unk0x53e3c0, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c);
+		m_unk0x248 = 0;
+		for (unsigned int i = 0; i < 4; i++) {
+			if (i == 1) {
+				FUN_inline_At<int>(d, 0x130) = 0x20;
+				FUN_inline_At<float>(d, 0xf8) = 4.0f;
+				FUN_inline_At<float>(d, 0xf0) = 1.0f;
+				FUN_inline_At<float>(d, 0xf4) = 1.0f;
+			}
+			else {
+				if (i == 2) {
+					FUN_inline_At<int>(d, 0x130) = 0x40;
+				}
+				else if (i == 3) {
+					FUN_inline_At<int>(d, 0x130) = 0x80;
+				}
+				else {
+					FUN_inline_At<int>(d, 0x130) = 0x10;
+				}
+				if (i < 2) {
+					FUN_inline_At<float>(d, 0xf8) = 4.0f;
+					FUN_inline_At<float>(d, 0xf0) = 1.0f;
+					FUN_inline_At<float>(d, 0xf4) = 1.0f;
+				}
+				else {
+					FUN_inline_At<float>(d, 0xf4) = 4.0f;
+					FUN_inline_At<float>(d, 0xf0) = 0.0f;
+					FUN_inline_At<float>(d, 0xf8) = 6.0f;
+				}
+			}
+			FUN_inline_At<float>(d, 0x128) = 2.4f;
+			FUN_inline_At<float>(d, 0x12c) = 0.02f;
+			FUN_inline_At<float>(d, 0x124) = 0.15f;
+			FUN_inline_At<float>(d, 0x118) = 30000.0f;
+			FUN_inline_At<float>(d, 0x11c) = 4000.0f;
+			FUN_inline_At<float>(d, 0x120) = 0.6f;
+			FUN_inline_At<float>(d, 0x114) = 0.45f;
+			FUN_inline_At<sName24>(d, 4) = sName24("Car x Wheel x");
+			d[4 + 0xc] = (char) i + '0';
+			d[4 + 4] = (char) FUN_inline_At<int>(m_unk0x1bc, 0x58) + '0';
+			FUN_inline_At<sFileName>(d, 0x6c) = g_wheelModels[*FUN_inline_At<int*>(g_unk0x53e3c0, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c)];
+			m_wheels[i] = new cLegoWheel((sObjectDesc*) d);
+			if (*m_unk0x1d0 != 0 && *m_unk0x1d0 <= 8) {
+				m_unk0x24c[i] = operator new(0x14);
+				m_unk0x248 = 1;
+			}
+			if (i == 0) {
+				switch (*m_unk0x1d0) {
+				case 1:
+					m_unk0x228 = 4;
+					break;
+				case 2:
+				case 3:
+				case 4:
+				case 5:
+				case 6:
+				case 7:
+					m_unk0x228 = 3;
+					break;
+				case 9:
+				case 11:
+					m_unk0x228 = 0;
+					break;
+				case 10:
+					m_unk0x228 = 6;
+					break;
+				case 12:
+					m_unk0x228 = 2;
+					break;
+				case 13:
+					m_unk0x228 = 5;
+					break;
+				default:
+					m_unk0x228 = 1;
+					break;
+				}
+			}
+		}
+		// the sub-object (m_unk0x298)
+		sName24 noName("NoName");
+		sName24 parent(g_unk0x553888);
+		char subDesc[0x40];
+		memset(subDesc, 0, sizeof(subDesc));
+		FUN_inline_At<unsigned int>(subDesc, 0) = 0;
+		FUN_inline_At<sName24>(subDesc, 4) = noName;
+		FUN_inline_At<sName24>(subDesc, 0x1c) = parent;
+		FUN_inline_At<sLegoCarParams*>(subDesc, 0x38) = (sLegoCarParams*) m_unk0x294;
+		FUN_inline_At<cLegoCar*>(subDesc, 0x3c) = this;
+		m_unk0x298 = new cUnk0x43eb40((sObjectDesc*) subDesc);
+		m_unk0x298->m_flags |= 0x400000;
+		// sounds
+		cSoundManager* snd = FUN_004af2f0(1);
+		sName24 nameRev("Rev");
+		sName24 nameIdle("Idle");
+		sName24 nameSkid("Skid");
+		sName24 nameWhoosh("Whoosh");
+		sName24 nameBoom("Boom");
+		sName24 namePitHum("PitHum");
+		sName24 namePitAdd("PitAddBrick");
+		sName24 nameLost("BrickLost");
+		sName24 nameBroken("ChassisBroken");
+		sFileName fileRev;
+		sFileName fileIdle;
+		switch (m_unk0x228) {
+		case 0:
+			fileRev = sFileName("Game Data\\sounds\\engines\\looped\\2strrev.vag");
+			fileIdle = sFileName("Game Data\\sounds\\engines\\looped\\2stidle.vag");
+			break;
+		case 1:
+			fileRev = sFileName("Game Data\\sounds\\engines\\looped\\smaldrev.vag");
+			fileIdle = sFileName("Game Data\\sounds\\engines\\looped\\smaldidl.vag");
+			break;
+		default:
+			fileRev = sFileName("Game Data\\sounds\\engines\\looped\\bigdrev.vag");
+			fileIdle = sFileName("Game Data\\sounds\\engines\\looped\\bigdidle.vag");
+			break;
+		case 3:
+			fileRev = sFileName("Game Data\\sounds\\engines\\looped\\revpet1.vag");
+			fileIdle = sFileName("Game Data\\sounds\\engines\\looped\\idlepet2.vag");
+			break;
+		case 4:
+			fileRev = sFileName("Game Data\\sounds\\engines\\looped\\revpet2.vag");
+			fileIdle = sFileName("Game Data\\sounds\\engines\\looped\\idlepet2.vag");
+			break;
+		case 5:
+			fileRev = sFileName("Game Data\\sounds\\mars\\ufo02.vag");
+			fileIdle = sFileName("Game Data\\sounds\\mars\\blueeng.vag");
+			break;
+		case 6:
+			fileRev = sFileName("Game Data\\sounds\\engines\\looped\\landyat.vag");
+			fileIdle = sFileName("Game Data\\sounds\\car effects\\looped\\gravel.vag");
+			break;
+		}
+		sFileName fileGravel("Game Data\\sounds\\car effects\\looped\\gravel.vag");
+		sFileName fileRageLoop("Game Data\\sounds\\engines\\looped\\rageloop.vag");
+		sFileName fileRageBoom("Game Data\\sounds\\engines\\looped\\rageboom.vag");
+		sFileName filePitsHum("Game Data\\sounds\\common\\pitshum.vag");
+		sFileName fileNewBrick("Game Data\\sounds\\front end\\newbrick.vag");
+		sFileName fileDelete("Game Data\\sounds\\front end\\delete.vag");
+		sSoundDesc descRev(m_name, nameRev, fileRev);
+		sSoundDesc descIdle(m_name, nameIdle, fileIdle);
+		sSoundDesc descSkid(m_name, nameSkid, fileGravel);
+		sSoundDesc descWhoosh(m_name, nameWhoosh, fileRageLoop);
+		sSoundDesc descBoom(m_name, nameBoom, fileRageBoom);
+		sSoundDesc descPitHum(m_name, namePitHum, filePitsHum);
+		sSoundDesc descPitAdd(m_name, namePitAdd, fileNewBrick);
+		sSoundDesc descLost(m_name, nameLost, fileNewBrick);
+		sSoundDesc descBroken(m_name, nameBroken, fileDelete);
+		snd->VTable0x34(&descRev, this, 0);
+		snd->VTable0x34(&descIdle, this, 0);
+		snd->VTable0x34(&descSkid, this, 0);
+		snd->VTable0x34(&descWhoosh, this, 0);
+		snd->VTable0x34(&descBoom, this, 0);
+		snd->VTable0x34(&descPitHum, this, 0);
+		snd->VTable0x34(&descPitAdd, this, 0);
+		snd->VTable0x34(&descLost, this, 0);
+		snd->VTable0x34(&descBroken, this, 0);
+		m_voices[1] = snd->VTable0x44(this, &nameRev);
+		m_voices[0] = snd->VTable0x44(this, &nameIdle);
+		m_voices[2] = snd->VTable0x44(this, &nameSkid);
+		m_voices[3] = snd->VTable0x44(this, &nameWhoosh);
+		m_voices[4] = snd->VTable0x44(this, &nameBoom);
+		m_voices[5] = snd->VTable0x44(this, &namePitHum);
+		m_voices[6] = snd->VTable0x44(this, &namePitAdd);
+		m_voices[7] = snd->VTable0x44(this, &nameLost);
+		m_voices[8] = snd->VTable0x44(this, &nameBroken);
+		m_voices[0]->VTable0x18(0.0f, 0.0f);
+		m_voices[0]->VTable0x1c(0.0f);
+		m_voices[0]->VTable0x08(0x5c0);
+		m_voices[1]->VTable0x18(0.0f, 0.0f);
+		m_voices[1]->VTable0x1c(0.0f);
+		m_voices[1]->VTable0x08(0x5c0);
+		m_voices[2]->VTable0x18(0.0f, 0.0f);
+		m_voices[2]->VTable0x1c(0.0f);
+		m_voices[2]->VTable0x08(0x580);
+		m_voices[2]->VTable0x38();
+		m_voices[3]->VTable0x18(0.7f, 0.7f);
+		m_voices[3]->VTable0x1c(1.0f);
+		m_voices[3]->VTable0x08(0x5c0);
+		m_voices[3]->VTable0x38();
+		m_voices[4]->VTable0x18(0.7f, 0.7f);
+		m_voices[4]->VTable0x1c(1.0f);
+		m_voices[4]->VTable0x08(0x1c0);
+		m_voices[4]->VTable0x38();
+		m_voices[5]->VTable0x18(0.7f, 0.7f);
+		m_voices[5]->VTable0x1c(1.0f);
+		m_voices[5]->VTable0x08(0x580);
+		m_voices[5]->VTable0x38();
+		for (int v = 6; v < 9; v++) {
+			m_voices[v]->VTable0x18(0.9f, 0.9f);
+			m_voices[v]->VTable0x1c(1.0f);
+			m_voices[v]->VTable0x08(0x180);
+			m_voices[v]->VTable0x38();
+		}
+	}
+	cCar::FUN_004a2f10();
+	if (created == 1 && m_unk0x1bc->FUN_0044b060() == 1) {
+		g_unk0x5543f8.FUN_0045e930(m_unk0x48, 0);
+	}
+	m_unk0x298->FUN_004a2f10();
+	sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	sQuat identity;
+	identity.m_x = 0.0f;
+	identity.m_y = 0.0f;
+	identity.m_z = 0.0f;
+	identity.m_w = 1.0f;
+	cMobileBody* body = FUN_inline_BodyOf(this);
+	body->SetPos(&zero);
+	body->SetRot(&identity);
+	FUN_inline_At<int>(this, 0xf4) = FUN_inline_At<int>(m_unk0x1bc, 0x60);
+	int* t = FUN_inline_At<int*>(g_unk0x53e3c0, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c);
+	FUN_inline_At<float>(this, 0x224) = 0.3f;
+	m_unk0x1d0 = t;
+	FUN_inline_At<sVec3>(this, 0x208) = FUN_inline_At<sVec3>(t, 0x1c);
+	for (unsigned int i = 0; i < 4; i++) {
+		cLegoWheel* w = m_wheels[i];
+		float a = FUN_inline_At<float>(m_unk0x1d0, 4);
+		float d4 = FUN_inline_At<float>(m_unk0x1d0, 0x10);
+		float c = FUN_inline_At<float>(m_unk0x1d0, 0xc);
+		float e = FUN_inline_At<float>(m_unk0x1d0, 0x18);
+		float x;
+		float z;
+		if (*m_unk0x1d0 >= 2 && *m_unk0x1d0 <= 8) {
+			if (i == 0 || i == 2) {
+				x = d4 + a;
+			}
+			else {
+				x = a - d4;
+			}
+			if (i == 0 || i == 1) {
+				z = e + c;
+			}
+			else {
+				z = c - e;
+			}
+		}
+		else {
+			if (i == 1 || i == 3) {
+				x = d4 + a;
+			}
+			else {
+				x = a - d4;
+			}
+			if (i == 0 || i == 1) {
+				z = e + c;
+			}
+			else {
+				z = c - e;
+			}
+		}
+		float y = FUN_inline_At<float>(m_unk0x1d0, 8);
+		sVec3 dir;
+		if (i == 1) {
+			dir = FUN_inline_Vec3(0.8f, 0.0f, 1.5f);
+		}
+		else if (i == 2) {
+			dir = FUN_inline_Vec3(-0.8f, 0.0f, -1.5f);
+		}
+		else if (i == 3) {
+			dir = FUN_inline_Vec3(0.8f, 0.0f, -1.5f);
+		}
+		else {
+			dir = FUN_inline_Vec3(-0.8f, 0.0f, 1.5f);
+		}
+		FUN_inline_At<sVec3>(w, 0x2a0) = dir;
+		FUN_inline_At<sVec3>(w, 0x294) = FUN_inline_Vec3(x, y, z);
+		FUN_inline_At<sVec3>(d, 0x34) = dir;
+		w->FUN_004a2f10();
+		w->FUN_004a3040(this, 0);
+		if (m_unk0x248 != 0) {
+			int* sub = *FUN_inline_At<int**>(w, 0x60);
+			if (sub[5] < 1) {
+				sub[5] = 1;
+				sub[3] = (int) m_unk0x24c[i];
+			}
+			float* v = (float*) sub[3];
+			v[0] = 0.0f;
+			v[1] = 0.0f;
+			v[2] = 0.0f;
+			v[3] = 0.5f;
+			v[4] = 0.2f;
+		}
+		if (created == 1) {
+			if (*m_unk0x1d0 <= 8 && g_renderer->VTable0x190() == 1) {
+				w->m_unk0x48->FUN_004aa260(1, 0, 1);
+			}
+			if (m_unk0x1bc->FUN_0044b060() == 1) {
+				g_unk0x5543f8.FUN_0045e930(w->m_unk0x48, 0);
+			}
+		}
+		FUN_inline_At<int>(w, 0xf4) = -4;
+		unsigned int fl = w->m_flags;
+		if (*m_unk0x1d0 <= 8) {
+			if (fl & 8) {
+				fl &= ~8;
+				w->m_flags = fl;
+				fl |= 0x2000000;
+				w->m_flags = fl;
+			}
+		}
+		else if ((fl & 8) != 8) {
+			fl |= 8;
+			w->m_flags = fl;
+		}
+	}
+	if (created == 1) {
+		FUN_00445a80(1, m_unk0x48);
+	}
+	FUN_inline_At<cLegoWheel*>(m_wheels[0], 0x27c) = m_wheels[1];
+	FUN_inline_At<cLegoWheel*>(m_wheels[1], 0x27c) = m_wheels[0];
+	FUN_inline_At<cLegoWheel*>(m_wheels[2], 0x27c) = m_wheels[3];
+	FUN_inline_At<cLegoWheel*>(m_wheels[3], 0x27c) = m_wheels[2];
+	sLegoCarParams* params = m_unk0x1bc;
+	FUN_inline_At<int>(this, 0x1dc) = -1;
+	FUN_inline_At<int>(this, 0x1d8) = 0;
+	FUN_inline_At<int>(this, 0x1e0) = 0;
+	FUN_inline_At<float>(this, 0x218) = FUN_inline_At<float>(params, 0x7c) + FUN_inline_At<float>(params, 0x7c);
+	FUN_inline_At<float>(this, 0x21c) = FUN_inline_At<float>(params, 0x74);
+	FUN_inline_At<float>(this, 0x220) = FUN_inline_At<float>(params, 0x78);
+	m_unk0x2b8 = 3.0f;
+	m_unk0x2b4 = 12.0f;
+	m_unk0x2b0 = 15.0f;
+	m_unk0x2bc = 15.0f;
+	m_unk0x240 = g_unk0x531590;
+	int count = FUN_inline_At<int>(m_unk0x298, 0x60);
+	if (count == 0) {
+		count = 1;
+	}
+	m_unk0x2a4 = 0.0f;
+	m_unk0x1d4 = (float*) ((char*) params + 0xe4);
+	m_unk0x2c0 = g_unk0x530928 / (float) count;
+	m_unk0x2a8 = 0.0f;
+	m_unk0x2ac = 0.0f;
+	FUN_inline_At<float>(this, 0x230) = 0.0f;
+	FUN_inline_At<float>(this, 0x22c) = 0.0f;
+	float* q = (float*) m_unk0x294;
+	m_unk0x244 = (q[8] - q[5]) * 0.15f;
+	if (m_unk0x244 < 1.0f) {
+		m_unk0x244 = 1.0f;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4425a0
+void cLegoCar::FUN_004a2fe0()
+{
+	FUN_00445a80(0, m_unk0x48);
+	cLegoWheel** wheel = &m_wheels[3];
+	int n = 4;
+	do {
+		cLegoWheel* w = *wheel;
+		if (m_unk0x1bc->FUN_0044b060() == 1) {
+			g_unk0x5543f8.FUN_0045e960(w->m_unk0x48);
+		}
+		if (*m_unk0x1d0 <= 8) {
+			if (g_renderer->VTable0x190() == 1) {
+				w->m_unk0x48->FUN_004aa260(0, 0, 1);
+			}
+		}
+		w->FUN_004a2fe0();
+		wheel--;
+		n--;
+	} while (n != 0);
+	m_unk0x298->FUN_004a2fe0();
+	if (m_unk0x1bc->FUN_0044b060() == 1) {
+		g_unk0x5543f8.FUN_0045e960(m_unk0x48);
+	}
+	cGeneralMobile::FUN_004a2fe0();
+	cSoundManager* sound = FUN_004af2f0(1);
+	sound->VTable0x3c(m_voices[8]);
+	sound->VTable0x3c(m_voices[7]);
+	sound->VTable0x3c(m_voices[6]);
+	sound->VTable0x3c(m_voices[5]);
+	sound->VTable0x3c(m_voices[4]);
+	sound->VTable0x3c(m_voices[3]);
+	sound->VTable0x3c(m_voices[2]);
+	sound->VTable0x3c(m_voices[1]);
+	sound->VTable0x3c(m_voices[0]);
+	if (m_unk0x298) {
+		delete m_unk0x298;
+	}
+	cLegoWheel** wheel2 = &m_wheels[3];
+	int n2 = 4;
+	do {
+		if (m_unk0x248) {
+			delete m_unk0x24c[wheel2 - m_wheels];
+			int* body = **(int***) ((char*) *wheel2 + 0x60);
+			body[3] = 0;
+			body[5] = 0;
+		}
+		if (*wheel2) {
+			delete *wheel2;
+		}
+		wheel2--;
+		n2--;
+	} while (n2 != 0);
+}
+
+// GLOBAL: LEGORACERS2 0x53159c
+const float g_unk0x53159c = 0.7f;
+
+// FUNCTION: LEGORACERS2 0x442730
+int cLegoCar::VTable0x18(float p_time)
+{
+	int changed = 1;
+	unsigned int fl = m_unk0x214;
+	if (fl & 1) {
+		fl |= 8;
+	}
+	else {
+		fl &= ~8;
+	}
+	float& timer = FUN_inline_At<float>(this, 0x224);
+	m_unk0x214 = fl;
+	m_unk0x214 = fl & 0xfffffffc;
+	if (timer >= 4.0f || FUN_inline_At<int>(m_unk0x1bc, 0x68) != 2 || g_unk0x554474 == 0) {
+		timer = 5.0f;
+	}
+	else if (FUN_inline_At<int>(g_unk0x554474, 0x58) >= 2) {
+		timer = p_time + timer;
+	}
+	sLegoCarParams* params = m_unk0x1bc;
+	if (params) {
+		m_unk0x180 = FUN_inline_At<float>(params, 0x70);
+		if (FUN_inline_At<int>(params, 0x80) == 0) {
+			*(int*) &m_unk0x188 = FUN_inline_At<int>(params, 0x84);
+			m_unk0x184 = 0;
+		}
+		else {
+			m_unk0x184 = 1;
+		}
+		if (params->FUN_0044b060() == 1) {
+			FUN_inline_At<int>(m_unk0x48, 0xa8) = FUN_inline_At<short>(m_unk0x1bc, 0x1cc);
+			m_unk0x48->FUN_0043ff70();
+			m_unk0x48->FUN_004aa2a0((sUnk0x08*) ((char*) m_unk0x1bc + 0x1c4));
+			FUN_inline_At<unsigned int>(m_unk0x48, 0xb4) |= 0x20;
+			params = m_unk0x1bc;
+			if (FUN_inline_At<float>(params, 0x1ac) > 0.0f) {
+				g_unk0x5543f8.FUN_0045e9b0(m_unk0x48, FUN_inline_At<float>(params, 0x1b0));
+			}
+		}
+		cLegoWheel** wheel = m_wheels;
+		int n = 4;
+		do {
+			cLegoWheel* w = *wheel;
+			w->m_unk0x180 = FUN_inline_At<float>(m_unk0x1bc, 0x70);
+			if (FUN_inline_At<int>(m_unk0x1bc, 0x80) == 0) {
+				*(int*) &w->m_unk0x188 = FUN_inline_At<int>(m_unk0x1bc, 0x84);
+				w->m_unk0x184 = 0;
+			}
+			else {
+				w->m_unk0x184 = 1;
+			}
+			if (m_unk0x1bc->FUN_0044b060() == 1) {
+				void* model = w->m_unk0x48;
+				int index = FUN_inline_At<short>(m_unk0x1bc, 0x1cc);
+				FUN_inline_At<int>(model, 0xa8) = index;
+				if (index == -1 && FUN_inline_At<int>(model, 0xac) == -1) {
+					FUN_inline_At<unsigned int>(model, 0xb4) &= 0xffffffef;
+				}
+				else {
+					FUN_inline_At<unsigned int>(model, 0xb4) |= 0x10;
+				}
+				w->m_unk0x48->FUN_004aa2a0((sUnk0x08*) ((char*) m_unk0x1bc + 0x1c4));
+				FUN_inline_At<unsigned int>(w->m_unk0x48, 0xb4) |= 0x20;
+				params = m_unk0x1bc;
+				if (FUN_inline_At<float>(params, 0x1ac) > 0.0f) {
+					g_unk0x5543f8.FUN_0045e9b0(w->m_unk0x48, FUN_inline_At<float>(params, 0x1b0));
+				}
+			}
+			wheel++;
+			n--;
+		} while (n != 0);
+	}
+	void* sub = FUN_inline_At<void*>(m_unk0x1bc, 0x11c);
+	if (sub == 0 || FUN_inline_At<int>(sub, 0x46530) == 1) {
+		FUN_00444db0();
+	}
+	if (m_unk0x1b0 <= 0.0f) {
+		m_unk0x1b0 = 0.0f;
+	}
+	else {
+		m_unk0x1b0 = m_unk0x1b0 - p_time;
+	}
+	if (m_unk0x1b0 > 0.0f) {
+		int r = 1;
+		if (m_unk0x190 == 0.0f) {
+			r = 0;
+		}
+		if (m_unk0x18c != 0.0f) {
+			r = 1;
+		}
+		if (FUN_inline_At<float>(this, 0x1f4) != 0.0f) {
+			r = 1;
+		}
+		FUN_inline_BodyOf(this)->VTable0x4c();
+		return r;
+	}
+	unsigned int input = *m_unk0x1bc->FUN_0044a4f0(0);
+	float speed = (float) sqrt(((sVec3*) ((char*) this + 0x118))->FUN_inline_LengthSq());
+	float s = 0.0f;
+	if (speed < 28.0f) {
+		s = (28.0f - speed) * 0.035714287f;
+	}
+	signed char steer = (signed char) (input >> 16);
+	unsigned char bits = (unsigned char) (input >> 8);
+	float oldSteer = m_unk0x190;
+	m_unk0x190 = (s * 0.3f + 0.5f) * m_unk0x198 * (float) (int) steer * 0.007874016f;
+	if ((FUN_inline_At<int>(m_unk0x1bc, 0xd8) & 1) == 1) {
+		m_unk0x190 = 0.0f;
+	}
+	float oldSpeed = m_unk0x18c;
+	if ((m_unk0x1ac & 2) == 2) {
+		m_unk0x18c = 0.0f;
+	}
+	else {
+		float limit = s * 10000.0f + 10000.0f;
+		m_unk0x1a0 = limit;
+		float f1 = FUN_inline_At<float>(m_unk0x1bc, 0x194);
+		float f3 = (float) ((bits >> 2) & 1) * 0.1f + (float) (bits & 1) * -0.1f;
+		float f12 = FUN_inline_At<float>(this, 0x218) + 1.0f;
+		if (f1 == 0.0f) {
+			m_unk0x214 &= 0xfffffffb;
+		}
+		else {
+			m_unk0x214 |= 4;
+			f12 = f1 + f1 + f12;
+		}
+		float f13 = f12 * (FUN_inline_At<float>(this, 0x1f4) + 1.0f) * limit;
+		float w = f12 * m_unk0x1a4 * f3 * f13;
+		if ((m_unk0x18c > 0.0f && w < 0.0f) || (m_unk0x18c < 0.0f && w > 0.0f)) {
+			m_unk0x18c = 0.0f;
+		}
+		w = w + m_unk0x18c;
+		m_unk0x18c = w;
+		if (f3 == 0.0f) {
+			m_unk0x18c = w * 0.75f;
+		}
+		if (f13 < m_unk0x18c) {
+			m_unk0x18c = f13;
+		}
+		if (m_unk0x18c < -f13) {
+			m_unk0x18c = -f13;
+		}
+		if (f1 > 0.0f && m_unk0x18c != 0.0f) {
+			m_unk0x1bc->FUN_00447c60(p_time);
+		}
+	}
+	float oldForward = FUN_inline_At<float>(this, 0x1f4);
+	FUN_inline_At<float>(this, 0x1f4) = FUN_inline_At<float>(this, 0x1f4) - 0.1f * p_time;
+	if (FUN_inline_At<float>(this, 0x1f4) < 0.0f) {
+		FUN_inline_At<float>(this, 0x1f4) = 0.0f;
+	}
+	float f2 = 1.0f;
+	if (speed < 28.0f) {
+		f2 = speed * 0.035714287f;
+	}
+	m_unk0x18c = (2.0f - f2 * m_unk0x1d4[1]) * m_unk0x18c * 0.5f;
+	if ((m_unk0x1ac & 4) == 4) {
+		m_unk0x194 = m_unk0x1a8;
+	}
+	else {
+		m_unk0x194 = (float) ((bits >> 1) & 1) * m_unk0x1a8;
+	}
+	if (m_unk0x194 != 0.0f) {
+		m_unk0x18c = 0.0f;
+	}
+	float scale = FUN_inline_At<float>(m_unk0x1bc, 0x128);
+	float newSpeed = scale * m_unk0x18c;
+	m_unk0x18c = newSpeed;
+	m_unk0x194 = scale * m_unk0x194;
+	changed = 1;
+	if (newSpeed == oldSpeed) {
+		changed = 0;
+	}
+	if (m_unk0x190 != oldSteer) {
+		changed = 1;
+	}
+	if (oldForward != FUN_inline_At<float>(this, 0x1f4)) {
+		changed = 1;
+	}
+	FUN_00443cd0();
+	if (m_unk0x2a8 > 0.0f) {
+		m_unk0x2a8 = m_unk0x2a8 - p_time;
+		if (m_unk0x2a8 < 0.0f) {
+			m_unk0x2a8 = 0.0f;
+		}
+	}
+	if (m_unk0x2ac > 0.0f) {
+		m_unk0x2ac = m_unk0x2ac - p_time;
+		if (m_unk0x2ac <= 0.0f) {
+			m_unk0x2ac = 0.0f;
+			m_voices[5]->VTable0x38();
+		}
+		float v = (g_unk0x53159c / g_unk0x531598) * m_unk0x2ac;
+		m_voices[5]->VTable0x18(v, v);
+	}
+	if (FUN_inline_At<float>(this, 0x22c) > 0.0f) {
+		FUN_inline_At<float>(this, 0x22c) = FUN_inline_At<float>(this, 0x22c) - p_time;
+		if (FUN_inline_At<float>(this, 0x22c) < 0.0f) {
+			FUN_inline_At<float>(this, 0x22c) = 0.0f;
+		}
+	}
+	FUN_00444280();
+	FUN_00444310();
+	FUN_00445640(speed);
+	params = m_unk0x1bc;
+	if ((FUN_inline_At<unsigned char>(params, 0xd8) & 4) && FUN_inline_At<int>(this, 0x1d8) != 0 && FUN_inline_At<short>(params, 0xf4) != 100) {
+		((cUnk0x44cb90*) ((char*) params + 0xf8))->FUN_0044cb90();
+		FUN_inline_At<unsigned int>(m_unk0x1bc, 0xd8) &= 0xfffffffb;
+	}
+	return changed;
+}
+
+// FUNCTION: LEGORACERS2 0x442f20
+int cLegoCar::VTable0x24()
+{
+	sLegoCarParams* params = m_unk0x1bc;
+	FUN_inline_At<short>(params, 0xf4) = 0;
+	FUN_inline_At<float>(params, 0xe8) = 1.0f;
+	FUN_inline_At<float>(params, 0xe4) = 1.0f;
+	float k = g_unk0x579118;
+	params = m_unk0x1bc;
+	sVec3* velocity = (sVec3*) ((char*) this + 0x100);
+	sVec3* angular = (sVec3*) ((char*) this + 0x10c);
+	sVec3* force = (sVec3*) ((char*) this + 0x154);
+	sVec3* torque = (sVec3*) ((char*) this + 0x160);
+	if (FUN_inline_At<unsigned char>(params, 0xd8) & 4) {
+		k = FUN_inline_At<float>(params, 0xfc);
+		sVec3 sum = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
+		int touching = 0;
+		cLegoWheel** wheel = m_wheels;
+		int n = 4;
+		do {
+			cLegoWheel* w = *wheel;
+			if (FUN_inline_At<int>(w, 0x2ac) != 0) {
+				sum.m_x = sum.m_x + FUN_inline_At<float>(w, 0x240);
+				touching++;
+				sum.m_y = sum.m_y + FUN_inline_At<float>(w, 0x244);
+				sum.m_z = sum.m_z + FUN_inline_At<float>(w, 0x248);
+			}
+			wheel++;
+			n--;
+		} while (n != 0);
+		if (touching == 0) {
+			sum = FUN_inline_At<sVec3>(params, 0x104);
+		}
+		else if (touching > 1) {
+			sum.FUN_004a4c80();
+		}
+		params = m_unk0x1bc;
+		FUN_inline_At<sVec3>(params, 0x104) = sum;
+		float g = g_unk0x579118;
+		torque->m_x = g * angular->m_x;
+		torque->m_y = g * angular->m_y;
+		torque->m_z = g * angular->m_z;
+		g = g_unk0x579118;
+		force->m_x = g * velocity->m_x;
+		force->m_y = g * velocity->m_y;
+		force->m_z = g * velocity->m_z;
+		float f4 = g_unk0x5790cc * FUN_inline_At<float>(this, 0x178);
+		float f5 = f4 * k;
+		force->m_x = f5 * sum.m_x + force->m_x;
+		force->m_y = sum.m_y * f5 + force->m_y;
+		force->m_z = f5 * sum.m_z + force->m_z;
+		force->m_y = (1.0f - k) * f4 + force->m_y;
+		return 0;
+	}
+	if (g_unk0x554450 == 6 && FUN_inline_At<int>(params, 0x58) == 0) {
+		torque->m_x = g_unk0x579118 * angular->m_x;
+		torque->m_y = k * angular->m_y;
+		torque->m_z = k * angular->m_z;
+		float g = g_unk0x579118;
+		force->m_x = g * velocity->m_x;
+		force->m_y = g * velocity->m_y;
+		force->m_z = g * velocity->m_z;
+		float v = FUN_inline_CarGame()->VTable0x74();
+		force->m_y = v * FUN_inline_At<float>(this, 0x178) + force->m_y;
+		return 0;
+	}
+	return FUN_inline_BodyOf(this)->FUN_004a6620();
+}
+
+// FUNCTION: LEGORACERS2 0x4431a0
+int cLegoCar::VTable0x20()
+{
+	unsigned int& flags = m_unk0x1ac;
+	float v = m_unk0x18c;
+	flags &= ~8;
+	if (v == 0.0f && (m_unk0x1b4 & 0xf0) == 0xf0 && ((sVec3*) ((char*) this + 0x118))->FUN_inline_LengthSq() < 0.15f) {
+		*(sVec3*) ((char*) this + 0x118) = FUN_inline_Vec3(0, 0, 0);
+		*(sVec3*) ((char*) this + 0x100) = FUN_inline_Vec3(0, 0, 0);
+		*(sVec3*) ((char*) this + 0x154) = FUN_inline_Vec3(0, 0, 0);
+		*(sVec3*) ((char*) this + 0x160) = FUN_inline_Vec3(0, 0, 0);
+		*(sVec3*) ((char*) this + 0x10c) = FUN_inline_Vec3(0, 0, 0);
+		*(sVec3*) ((char*) this + 0x124) = FUN_inline_Vec3(0, 0, 0);
+		flags |= 8;
+	}
+	return cGeneralMobile::VTable0x20();
+}
+
+// Creates a "cLegoCar" object from the parameter block p_params at the position *p_pos, named
+// p_name. The original builds the description in function-local statics (initialised once, guarded
+// by the bit mask at 0x56e290); here the statics are plain buffers filled on the first call.
+// FUNCTION: LEGORACERS2 0x443360
+void FUN_00443360(sLegoCarParams* p_params, const char* p_name, sVec3* p_pos)
+{
+	static char s_template[0x104]; // 0x56d370: the car description before the extension
+	static char s_desc[0x110];     // 0x56d758
+	static char s_extra[12];       // 0x56d868: three floats
+	static int s_ready;
+	if (!s_ready) {
+		s_ready = 1;
+		char* t = s_template;
+		sObjectDesc* head = (sObjectDesc*) t;
+		head->m_flags = 0;
+		head->m_name = sName24("NoName");
+		head->m_parentName = sName24((const char*) g_unk0x553888);
+		float* place = (float*) (t + 0x34);
+		place[0] = p_pos->m_x;
+		place[1] = p_pos->m_y;
+		place[2] = p_pos->m_z;
+		place[3] = 0.0f;
+		place[4] = 0.0f;
+		place[5] = 0.0f;
+		place[6] = 1.0f;
+		place[7] = 0.05f;
+		place[8] = 0.0f;
+		place[9] = 0.0f;
+		FUN_inline_At<float>(t, 0x5c) = 1000.0f;
+		FUN_inline_At<float>(t, 0x60) = 0.001f;
+		FUN_inline_At<float>(t, 0x64) = 0.001f;
+		FUN_inline_At<float>(t, 0x68) = 0.001f;
+		FUN_inline_At<sFileName>(t, 0x6c) = sFileName("game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2");
+		FUN_inline_At<unsigned int>(t, 0xec) = 0;
+		FUN_inline_At<float>(t, 0xf0) = 10000.0f;
+		FUN_inline_At<float>(t, 0xf4) = 1.0f;
+		FUN_inline_At<float>(t, 0xf8) = 0.8f;
+		FUN_inline_At<float>(t, 0xfc) = 1.0f;
+		FUN_inline_At<float>(t, 0x100) = 2000.0f;
+		FUN_inline_At<float>(s_extra, 0) = 2.4f;
+		FUN_inline_At<float>(s_extra, 4) = 2.4f;
+		FUN_inline_At<float>(s_extra, 8) = 0.7f;
+		memcpy(s_desc, s_template, 0x104);
+		FUN_inline_At<void*>(s_desc, 0x10c) = s_extra;
+	}
+	char* base = (char*) g_unk0x53e3c0;
+	void* entry = base + FUN_inline_At<int>(p_params, 0x58) * 0x344 + 0x6c;
+	sName24 name(p_name);
+	FUN_inline_At<sName24>(s_template, 4) = name;
+	FUN_inline_At<sName24>(s_desc, 4) = sName24(p_name);
+	FUN_inline_At<float>(s_template, 0xf0) = 10000.0f;
+	FUN_inline_At<void*>(s_desc, 0x108) = entry;
+	FUN_inline_At<sLegoCarParams*>(s_desc, 0x104) = p_params;
+	g_objectFactoryList.FUN_004bd1b0("cLegoCar", 0x110, (sObjectDesc*) s_desc, 1);
+}
+
+// FUNCTION: LEGORACERS2 0x4436e0
+void cLegoCar::FUN_004a3010(int p_pos, int p_rot)
+{
+	sVec3 pos = *(sVec3*) p_pos;
+	sLegoCarParams* params = m_unk0x1bc;
+	sVec3 offset = params->m_unk0x130;
+	pos += offset;
+	sQuat rot = *(sQuat*) p_rot;
+	rot.FUN_004a5500(params->m_unk0x13c);
+	cObject::FUN_004a3010((int) &pos, (int) &rot);
+}
+
+// FUNCTION: LEGORACERS2 0x443790
+void cLegoCar::FUN_00443790(float p_a)
+{
+	p_a = (g_unk0x531584 * p_a) * *(float*) ((char*) this + 0x178);
+	sMatrix33 m = *FUN_inline_BodyOf(this)->GetMatrix();
+	sVec3 dir;
+	dir.m_x = m.m_m[0][2];
+	dir.m_y = m.m_m[1][2];
+	dir.m_z = m.m_m[2][2];
+	dir *= p_a;
+	*(sVec3*) ((char*) this + 0x100) += dir;
+}
+
+// FUNCTION: LEGORACERS2 0x443830
+void cLegoCar::FUN_00443830(sVec3* p_out)
+{
+	*p_out = *FUN_inline_BodyOf(m_wheels[2])->GetPos();
+	sVec3* b = FUN_inline_BodyOf(m_wheels[3])->GetPos();
+	p_out->m_x = b->m_x + p_out->m_x;
+	p_out->m_y = b->m_y + p_out->m_y;
+	p_out->m_z = b->m_z + p_out->m_z;
+	p_out->m_x = p_out->m_x * 0.5f;
+	p_out->m_y = p_out->m_y * 0.5f;
+	p_out->m_z = p_out->m_z * 0.5f;
+}
+
+// FUNCTION: LEGORACERS2 0x4438b0
+void cLegoCar::FUN_004438b0(sVec3* p_out)
+{
+	*p_out = m_wheels[2]->FUN_inline_Vec0xd4();
+	sVec3 v = m_wheels[3]->FUN_inline_Vec0xd4();
+	p_out->m_x = (v.m_x + p_out->m_x) * 0.5f;
+	p_out->m_y = (v.m_y + p_out->m_y) * 0.5f;
+	p_out->m_z = (v.m_z + p_out->m_z) * 0.5f;
+}
+
+// FUNCTION: LEGORACERS2 0x443930
+void cLegoCar::FUN_00443930(sVec3* p_out, sQuat* p_rot)
+{
+	sVec3 mid;
+	sVec3 offset;
+	sMatrix33 m1;
+	sMatrix33 m2;
+	FUN_004438b0(&offset);
+	m1.FUN_004a4d30(p_rot);
+	offset.FUN_004a4e00(m1);
+	m2.FUN_004a4d30(FUN_inline_BodyOf(this)->GetRot());
+	offset.FUN_004a4e00(m2);
+	FUN_00443830(&mid);
+	mid -= *FUN_inline_BodyOf(this)->GetPos();
+	mid -= offset;
+	*p_out += mid;
+}
+
+// FUNCTION: LEGORACERS2 0x4439f0
+void cLegoCar::VTable0x3c(const sName24* p_name, void* p_data)
+{
+	int p_value = (int) p_data;
+	sName24* name = (sName24*) p_name;
+	if (name->FUN_inline_Equals(&g_hitAPickup)) {
+		m_unk0x1bc->VTable0x3c(&g_hitAPickup, p_value);
+		return;
+	}
+	if (name->FUN_inline_Equals(&g_hitARacer)) {
+		m_unk0x1bc->VTable0x3c(&g_hitARacer, p_value);
+		return;
+	}
+	if (name->FUN_inline_Equals(&g_hitAGoldenBrick)) {
+		m_unk0x1bc->VTable0x3c(&g_hitAGoldenBrick, p_value);
+		return;
+	}
+	if (name->FUN_inline_Equals(&g_hitABonusVortex)) {
+		m_unk0x1bc->VTable0x3c(&g_hitABonusVortex, p_value);
+		return;
+	}
+	if (name->FUN_inline_Equals(&g_hitByCorkScrew)) {
+		m_unk0x1bc->VTable0x3c(&g_hitByCorkScrew, p_value);
+	}
+	if (name->FUN_inline_Equals(&g_hitBySlizer)) {
+		m_unk0x1bc->VTable0x3c(&g_hitBySlizer, p_value);
+	}
+	if (name->FUN_inline_Equals(&g_hitByBloodhound)) {
+		m_unk0x1bc->VTable0x3c(&g_hitByBloodhound, p_value);
+	}
+	if (name->FUN_inline_Equals(&g_hitABonusPickup)) {
+		m_unk0x1bc->VTable0x3c(&g_hitABonusPickup, p_value);
+	}
+	if (name->FUN_inline_Equals(&g_hitAnIceSpike)) {
+		m_unk0x1bc->VTable0x3c(&g_hitAnIceSpike, p_value);
+	}
+	if (name->FUN_inline_Equals(&g_pitSurfaceContact)) {
+		FUN_004445e0(*(float*) p_value);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x443c00
+int cLegoCar::VTable0x44(int p_a, int p_b)
+{
+	float limit = g_unk0x531590;
+	if (m_unk0x214 & 4) {
+		limit = g_unk0x531594;
+	}
+	limit = limit * m_unk0x244;
+	float scale = m_unk0x244;
+	if (limit > m_unk0x240) {
+		m_unk0x240 = g_unk0x5790d4 * 10.0f + m_unk0x240;
+		if (m_unk0x240 > limit) {
+			m_unk0x240 = limit;
+		}
+	}
+	else if (limit < m_unk0x240) {
+		m_unk0x240 = m_unk0x240 - g_unk0x5790d4 * 3.0f;
+		if (m_unk0x240 < limit) {
+			m_unk0x240 = limit;
+		}
+	}
+	((cAIObject*) m_unk0x1bc)->FUN_00449750((cCamera*) p_a, (int*) p_b, m_unk0x240, scale);
+	return 1;
+}
+
+// Show / hide of an object (bit 3 of its flags; 0x2000000 is set whenever it is cleared).
+inline void FUN_inline_Changed(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if (!(flags & 8)) {
+		flags |= 0x2000000;
+	}
+}
+
+inline void FUN_inline_Show(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if ((flags & 8) != 8) {
+		flags |= 8;
+		FUN_inline_Changed(p_object);
+	}
+}
+
+inline void FUN_inline_Hide(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if (flags & 8) {
+		flags &= ~8;
+		FUN_inline_Changed(p_object);
+	}
+}
+
+inline void FUN_inline_SetBit2(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if ((flags & 2) != 2) {
+		flags |= 2;
+	}
+}
+
+inline void FUN_inline_SetBit4(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if ((flags & 4) != 4) {
+		flags |= 4;
+	}
+}
+
+inline void FUN_inline_ClearBit2(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if (flags & 2) {
+		flags &= ~2;
+	}
+}
+
+inline void FUN_inline_ClearBit4(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if (flags & 4) {
+		flags &= ~4;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x444370
+void cLegoCar::FUN_00444370()
+{
+	FUN_inline_Show(this);
+	FUN_inline_SetBit2(this);
+	FUN_inline_SetBit4(this);
+	FUN_004b9830((cUnk0x4d7eb0*) *(int*) ((char*) this + 0x60));
+	cLegoWheel** wheel = m_wheels;
+	for (int i = 0; i < 4; i++, wheel++) {
+		cLegoWheel* w = *wheel;
+		FUN_inline_Show(w);
+		FUN_inline_SetBit2(w);
+		FUN_inline_SetBit4(w);
+		FUN_004b9830((cUnk0x4d7eb0*) *(int*) ((char*) w + 0x60));
+	}
+	FUN_00445160();
+}
+
+// FUNCTION: LEGORACERS2 0x444440
+void cLegoCar::FUN_00444440()
+{
+	FUN_inline_Hide(this);
+	FUN_inline_ClearBit2(this);
+	FUN_inline_ClearBit4(this);
+	FUN_004b9850(*(int*) ((char*) this + 0x60));
+	cLegoWheel** wheel = m_wheels;
+	for (int i = 0; i < 4; i++, wheel++) {
+		cLegoWheel* w = *wheel;
+		if (*m_unk0x1d0 <= 8) {
+			FUN_inline_Hide(w);
+		}
+		FUN_inline_ClearBit2(w);
+		FUN_inline_ClearBit4(w);
+		FUN_004b9850(*(int*) ((char*) w + 0x60));
+	}
+	cMobileBody* body = FUN_inline_BodyOf(this);
+	body->SetRot(m_unk0x1bc->VTable0x58());
+	body->SetPos(m_unk0x1bc->VTable0x54());
+	VTable0x54(g_unk0x5790d0 * 4.0f);
+}
+
+// GLOBAL: LEGORACERS2 0x5303a0
+const float g_unk0x5303a0 = 0.08f;
+
+// FUNCTION: LEGORACERS2 0x443cd0
+void cLegoCar::FUN_00443cd0()
+{
+	if (FUN_inline_At<unsigned char>(m_unk0x1bc, 0xd8) & 4) {
+		return;
+	}
+	int count = 0;
+	sVec3 sum = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	cLegoWheel** wheel = m_wheels;
+	int n = 4;
+	do {
+		cLegoWheel* w = *wheel;
+		if (FUN_inline_At<int>(w, 0x280) != 0) {
+			count++;
+			sum += FUN_inline_At<sVec3>(w, 0x240);
+		}
+		wheel++;
+		n--;
+	} while (n != 0);
+	cMobileBody* body = FUN_inline_BodyOf(this);
+	FUN_inline_At<int>(this, 0x1d8) = count;
+	sMatrix33* m = body->GetMatrix();
+	sVec3 fwd = FUN_inline_Vec3(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]);
+	sQuat target;
+	target.m_x = 0.0f;
+	target.m_y = 0.0f;
+	target.m_z = 0.0f;
+	target.m_w = 1.0f;
+	sQuat rot = *body->GetRot();
+	sVec3 from = fwd;
+	sVec3 vel = FUN_inline_At<sVec3>(this, 0x118);
+	int backwards = 0;
+	if (fwd.FUN_inline_Dot(vel) < 0.0f) {
+		backwards = 1;
+	}
+	sVec3 up = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
+	float t;
+	if (count == 4) {
+		if (FUN_inline_At<int>(this, 0x1dc) == 1) {
+			FUN_inline_At<int>(this, 0x1e0)++;
+			return;
+		}
+		FUN_inline_At<int>(this, 0x1dc) = 1;
+		FUN_inline_At<int>(this, 0x1e0) = 0;
+		return;
+	}
+	float* damp = (float*) ((char*) this + 0x10c);
+	damp[0] = damp[0] * 0.8f;
+	damp[1] = damp[1] * 0.8f;
+	damp[2] = damp[2] * 0.8f;
+	damp = (float*) ((char*) this + 0x124);
+	damp[0] = damp[0] * 0.8f;
+	damp[1] = damp[1] * 0.8f;
+	damp[2] = damp[2] * 0.8f;
+	damp = (float*) ((char*) this + 0x160);
+	damp[0] = damp[0] * 0.8f;
+	damp[1] = damp[1] * 0.8f;
+	damp[2] = damp[2] * 0.8f;
+	int state = FUN_inline_At<int>(this, 0x1dc);
+	sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	if (count < 2) {
+		if (state == -1) {
+			return;
+		}
+		if (state == 0) {
+			FUN_inline_At<int>(this, 0x1e0)++;
+			from = FUN_inline_At<sVec3>(this, 0x1f8);
+		}
+		else {
+			FUN_inline_At<int>(this, 0x1dc) = 0;
+			FUN_inline_At<int>(this, 0x1e0) = 0;
+			FUN_inline_At<sQuat>(this, 0x1e4) = rot;
+			from = vel;
+			from.m_y = 0.0f;
+			if (from.m_x == 0.0f && from.m_z == 0.0f) {
+				from = fwd;
+				from.m_y = 0.0f;
+			}
+			if (backwards) {
+				from.m_x = from.m_x * -1.0f;
+				from.m_y = 0.0f;
+				from.m_z = from.m_z * -1.0f;
+			}
+			FUN_inline_At<sVec3>(this, 0x1f8) = from;
+		}
+		sLegoCarParams* params = m_unk0x1bc;
+		if (FUN_inline_At<unsigned char>(params, 0xd8) & 4) {
+			up = FUN_inline_At<sVec3>(params, 0x104);
+		}
+		else if (FUN_inline_At<void*>(g_unk0x53e3c0, 0x48) != 0) {
+			sVec3 pos = *body->GetPos();
+			sVec3 hit;
+			char scratch[12];
+			if (((cUnk0x4c4200*) FUN_inline_At<void*>(g_unk0x53e3c0, 0x48))->FUN_004c4200(&pos, scratch, &hit) != 0) {
+				up = hit;
+			}
+		}
+		target.FUN_004a5850(from, zero, up, 0);
+		float d = up.m_x * m->m_m[0][1] + up.m_y * m->m_m[1][1] + up.m_z * m->m_m[2][1];
+		if (d < 0.0f) {
+			d = 0.0f;
+		}
+		t = (1.0f - d) * g_unk0x5303a0;
+	}
+	else {
+		if (state == 1) {
+			FUN_inline_At<int>(this, 0x1e0)++;
+		}
+		else {
+			FUN_inline_At<int>(this, 0x1dc) = 1;
+			FUN_inline_At<int>(this, 0x1e0) = 0;
+		}
+		if (fwd.FUN_inline_Dot(*(sVec3*) ((char*) this + 0x118)) < 0.3f) {
+			return;
+		}
+		float len = (float) sqrt(sum.FUN_inline_LengthSq());
+		if (len < 0.01f) {
+			return;
+		}
+		float inv = 1.0f / len;
+		sum *= inv;
+		target.FUN_004a5850(fwd, zero, sum, 0);
+		t = 0.08f;
+	}
+	rot.FUN_004a5780(target, rot, t);
+	body->SetRot(&rot);
+}
+
+// FUNCTION: LEGORACERS2 0x444280
+void cLegoCar::FUN_00444280()
+{
+	if (m_unk0x204) {
+		m_unk0x25c = 0;
+		return;
+	}
+
+	float best = 0;
+	cLegoWheel** wheel = m_wheels;
+	for (int i = 0; i < 4; i++, wheel++) {
+		float v = FUN_inline_AbsBits((*wheel)->FUN_inline_Slip());
+		if (v < 12.0f) {
+			v = 12.0f;
+		}
+		if (v > best) {
+			best = v;
+		}
+	}
+	m_unk0x25c = best;
+}
+
+// FUNCTION: LEGORACERS2 0x444310
+void cLegoCar::FUN_00444310()
+{
+	if (m_unk0x204) {
+		m_unk0x260 = 0;
+		return;
+	}
+
+	float best = 0.0f;
+	cLegoWheel** wheel = &m_wheels[2];
+	for (int i = 0; i < 2; i++, wheel++) {
+		float v = (*wheel)->m_unk0x284;
+		if (v > best) {
+			best = v;
+		}
+	}
+	m_unk0x260 = best;
+}
+
+// FUNCTION: LEGORACERS2 0x444530
+void cLegoCar::FUN_00444530(float p_a)
+{
+	m_unk0x2bc -= p_a;
+	if (m_unk0x2bc <= 0.0f) {
+		m_unk0x2bc = 0;
+		m_unk0x298->FUN_0043f4a0(5.0f);
+		m_voices[8]->VTable0x34();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4445a0
+void cLegoCar::FUN_004445a0()
+{
+	float v = 3.0f;
+	m_unk0x2bc = m_unk0x2b0;
+	int again;
+	do {
+		again = m_unk0x298->FUN_0043f520(v);
+		v += 0.3f;
+	} while (again);
+}
+
+// FUNCTION: LEGORACERS2 0x4445e0
+void cLegoCar::FUN_004445e0(float p_a)
+{
+	if (m_unk0x2ac == 0.0f) {
+		m_voices[5]->VTable0x34();
+	}
+	m_unk0x2ac = g_unk0x531598;
+	if (m_unk0x2a8 == 0.0f) {
+		m_unk0x2a8 = 0.1f;
+		m_unk0x2a4 = p_a;
+		FUN_00444650(p_a);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x444580
+void cLegoCar::FUN_00444580(float p_a)
+{
+	m_unk0x2bc = p_a + m_unk0x2bc;
+}
+
+// FUNCTION: LEGORACERS2 0x444650
+void cLegoCar::FUN_00444650(float p_a)
+{
+	if (m_unk0x2bc != m_unk0x2b0) {
+		if (m_unk0x2bc < m_unk0x2b8) {
+			float step = p_a;
+			if (m_unk0x2b8 < p_a + m_unk0x2bc) {
+				step = m_unk0x2b8 - m_unk0x2bc;
+			}
+			FUN_00444580(step);
+			p_a = p_a - step;
+		}
+		if (p_a != 0.0f) {
+			float cur = m_unk0x2bc;
+			float end = cur + p_a;
+			if (end > m_unk0x2b0) {
+				end = m_unk0x2b0;
+			}
+			p_a = cur - m_unk0x2b8;
+			float v = 3.0f;
+			float target = end - m_unk0x2b8;
+			float limit = (float) m_unk0x298->m_unk0x70 * m_unk0x2c0;
+			while (p_a != target) {
+				float chunk = target - p_a;
+				if (m_unk0x2c0 < chunk) {
+					chunk = m_unk0x2c0;
+				}
+				p_a = chunk + p_a;
+				if (p_a > limit) {
+					m_unk0x298->FUN_0043f520(v);
+					limit = limit + m_unk0x2c0;
+					v = v + 0.1f;
+				}
+			}
+			m_unk0x2bc = end;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4447f0
+void cLegoCar::FUN_004447f0(float p_a)
+{
+	if (m_unk0x2bc > 0.0f && m_unk0x2a8 == 0.0f) {
+		float end = m_unk0x2bc - p_a;
+		float rest = 0.0f;
+		if (m_unk0x2bc >= m_unk0x2b8) {
+			if (end < m_unk0x2b8) {
+				rest = m_unk0x2b8 - end;
+				end = m_unk0x2b8;
+			}
+			p_a = m_unk0x2bc - m_unk0x2b8;
+			float target = end - m_unk0x2b8;
+			float limit = (float) (m_unk0x298->m_unk0x70 - 1) * m_unk0x2c0;
+			while (p_a != target) {
+				float chunk = p_a - target;
+				if (m_unk0x2c0 < chunk) {
+					chunk = m_unk0x2c0;
+				}
+				p_a = p_a - chunk;
+				if (p_a <= limit) {
+					m_unk0x298->FUN_0043f4e0(5.0f);
+					limit = limit - m_unk0x2c0;
+				}
+			}
+			m_unk0x2bc = end;
+		}
+		else {
+			rest = p_a;
+		}
+		if (rest != 0.0f) {
+			FUN_00444530(rest);
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x444960
+void cLegoCar::FUN_00444960()
+{
+	if (m_unk0x2bc >= m_unk0x2b8) {
+		float diff = m_unk0x2bc - m_unk0x2b8;
+		FUN_004447f0(diff);
+		FUN_00444650(diff);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4449a0
+void cLegoCarBody::VTable0x4c()
+{
+	FUN_004c80d0();
+	cLegoCar* car = FUN_inline_BodyCar(this);
+	cLegoWheel** wheel = car->m_wheels;
+	for (int i = 0; i < 4; i++, wheel++) {
+		FUN_inline_BodyOf(*wheel)->VTable0x4c();
+	}
+	car->m_unk0x1f4 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4449e0
+void cLegoCar::VTable0x54(float p_value)
+{
+	*(int*) &m_unk0x1b0 = *(int*) &p_value;
+	FUN_inline_BodyOf(this)->VTable0x4c();
+}
+
+// GLOBAL: LEGORACERS2 0x53156c
+const float g_unk0x53156c = 30.0f;
+// GLOBAL: LEGORACERS2 0x5315a0
+const float g_unk0x5315a0 = 20.0f;
+
+// FUNCTION: LEGORACERS2 0x444a00
+void cLegoCarBody::FUN_00444a00(sLegoCarContact* p_contact, void* p_impact)
+{
+	int touching = 0;
+	cMobileBody* other = p_contact->m_a;
+	cLegoCar* car = FUN_inline_BodyCar(this);
+	if (other == *(cMobileBody**) ((char*) this - 4)) {
+		other = p_contact->m_b;
+	}
+	float scale = 1.0f / car->m_unk0x29c->m_unk0x30;
+	if (scale <= 1.0f) {
+		if (scale < 0.2f) {
+			scale = 0.2f;
+		}
+	}
+	else {
+		scale = 1.0f;
+	}
+	float ratio = 1.0f;
+	for (int i = 0x14; i <= 0x28; i += 4) {
+		FUN_inline_At<float>(p_impact, i) = scale * FUN_inline_At<float>(p_impact, i);
+	}
+	if (other->VTable0x00(0) != 0) {
+		float sum = FUN_inline_At<float>(this, 0x120) + FUN_inline_At<float>(other, 0x120);
+		if (sum > 0.1f) {
+			ratio = FUN_inline_At<float>(other, 0x120) / sum;
+		}
+	}
+	float speed = (float) sqrt(p_contact->m_unk0x30.FUN_inline_LengthSq()) * ratio;
+	if (FUN_inline_At<int>(car->m_unk0x1bc, 0x1b4) != -1 && other->VTable0x00(0) != 0 && speed > g_unk0x5315a0) {
+		car->m_unk0x1bc->FUN_0044afb0(5.0f);
+	}
+	p_contact->m_a->GetPos();
+	other->FUN_004a6440();
+	if ((g_unk0x554450 == 6 || speed >= g_unk0x5315a0) && g_unk0x554450 != 3 && FUN_inline_At<float>(this, 0x1d4) == 0.0f) {
+		sVec3 normal = p_contact->m_normal;
+		sVec3 vel = FUN_inline_At<sVec3>(this, 0xc0);
+		float len = (float) sqrt(vel.FUN_inline_LengthSq());
+		if (len >= 0.001f) {
+			normal.FUN_004a4c80();
+			float inv = 1.0f / len;
+			vel.m_x = inv * vel.m_x;
+			vel.m_y = inv * vel.m_y;
+			float vz = inv * vel.m_z;
+			float value = (normal.m_z * vz + normal.m_y * vel.m_y + vel.m_x * normal.m_x) * speed * -1.0f;
+			if (other->VTable0x00(0) == 0) {
+				if (value < g_unk0x5315a0) {
+					return;
+				}
+				speed = value;
+			}
+			else {
+				if (g_unk0x554450 != 6 && speed < g_unk0x53156c) {
+					return;
+				}
+				touching = 1;
+			}
+			if (g_unk0x554450 == 6) {
+				if (FUN_inline_At<int>(car->m_unk0x1bc, 0x68) == 1) {
+					if (touching) {
+						other->m_owner->VTable0x3c(&g_hitARacer, 0);
+						return;
+					}
+					FUN_inline_CarGame()->VTable0x70(speed);
+				}
+				return;
+			}
+			int type = FUN_inline_At<int>(g_unk0x53e3c0, 8);
+			if (type != 5) {
+				float f = (1.0f / g_unk0x5315a0) * speed;
+				if (type == 6 || type == 7) {
+					f = (1.0f - FUN_inline_At<float>(this, 0x1c8) * 0.9f) * f;
+				}
+				FUN_inline_At<float>(this, 0x1d8) = f;
+				FUN_inline_At<float>(this, 0x1d4) = 0.2f;
+				FUN_inline_At<sVec3>(this, 0x1dc) = p_contact->m_normal;
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x444d30
+int cLegoCarBody::VTable0x34(int p_a)
+{
+	int params = *(int*) ((char*) this + 0x164);
+	cLegoCar* car = FUN_inline_BodyCar(this);
+	sLegoCarContact* contact = (sLegoCarContact*) p_a;
+	cObject* other = contact->m_a->m_owner;
+	if (car == other) {
+		other = contact->m_b->m_owner;
+	}
+	other->VTable0x3c(&g_hitARacer, (void*) params);
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x444d70
+float cLegoCar::FUN_00444d70()
+{
+	float cutoff = m_unk0x1bc->m_unk0x110;
+	float v = (1.0f - cutoff) * *m_unk0x1d4 + m_unk0x21c * 0.5f;
+	if (v > 1.2f) {
+		v = 1.2f;
+	}
+	return v;
+}
+
+// GLOBAL: LEGORACERS2 0x531668
+const float g_unk0x531668 = 0.0009765625f;
+// GLOBAL: LEGORACERS2 0x53166c
+const float g_unk0x53166c = 0.0078125f;
+// 0x531670 (not annotated: other units use the same pooled constant as a literal)
+const float g_unk0x531670 = 0.005f;
+// GLOBAL: LEGORACERS2 0x531674
+const float g_unk0x531674 = 0.011764706f;
+// GLOBAL: LEGORACERS2 0x531678
+const float g_unk0x531678 = 0.2f;
+// GLOBAL: LEGORACERS2 0x53167c
+const float g_unk0x53167c = 0.011111111f;
+// 0x531680 (not annotated: other units use the same pooled constant as a literal)
+const float g_unk0x531680 = 0.0125f;
+
+// FUNCTION: LEGORACERS2 0x444db0
+void cLegoCar::FUN_00444db0()
+{
+	float local14 = 0.8f;
+	float a = m_unk0x25c;
+	float c = m_unk0x260;
+	float b = FUN_inline_At<float>(this, 0x264);
+	int mode = m_unk0x228;
+	float t = a * g_unk0x531680;
+	float local10 = 0.8f - t;
+	if (mode == 1 || mode == 2) {
+		m_voices[0]->VTable0x1c(a * g_unk0x531674 + 0.75f);
+		m_voices[1]->VTable0x1c(t + 0.6f);
+	}
+	else if (mode == 0) {
+		m_voices[0]->VTable0x1c(a * g_unk0x53167c + 0.7f);
+		m_voices[1]->VTable0x1c(t + 0.3f);
+	}
+	else if (mode == 6) {
+		c = (FUN_inline_At<float>(this, 0x224) * 0.1f) * g_unk0x531678 + b * 0.016666668f;
+		local10 = 0.0f;
+		m_voices[0]->VTable0x1c(a * g_unk0x531674 + 0.8f);
+		m_voices[1]->VTable0x1c(a * g_unk0x53167c + 0.5f);
+	}
+	else {
+		if (mode == 5) {
+			local10 = FUN_inline_At<float>(this, 0x224) * 0.2f * g_unk0x531678 + a * g_unk0x531670;
+			local14 = FUN_inline_At<float>(this, 0x224) * 0.1f * g_unk0x531678 + a * g_unk0x53166c;
+		}
+		m_voices[0]->VTable0x1c(a * g_unk0x531674 + 0.8f);
+		m_voices[1]->VTable0x1c(t + 0.5f);
+	}
+	m_voices[0]->VTable0x18(local10, local10);
+	m_voices[1]->VTable0x18(local14, local14);
+	m_voices[0]->VTable0x34();
+	m_voices[1]->VTable0x34();
+	if (*m_unk0x1d0 != 0xd) {
+		if (c < 3.0f) {
+			if (b <= 0.0f) {
+				m_voices[2]->VTable0x38();
+			}
+			else {
+				b = b - 0.2f;
+			}
+		}
+		else {
+			if (b < 0.6f) {
+				b = b + 0.1f;
+			}
+			else {
+				b = 0.6f;
+			}
+			m_voices[2]->VTable0x1c((c - 3.0f) * g_unk0x531668 + 0.8f);
+			float v = b + 0.4f;
+			m_voices[2]->VTable0x18(v, v);
+			m_voices[2]->VTable0x34();
+		}
+	}
+	FUN_inline_At<float>(this, 0x264) = b;
+	float f = FUN_inline_At<float>(m_unk0x1bc, 0x194);
+	if (f <= 0.0f) {
+		FUN_inline_At<float>(this, 0x268) = FUN_inline_At<float>(this, 0x268) - 0.1f;
+		if (FUN_inline_At<float>(this, 0x268) < 0.0f) {
+			FUN_inline_At<float>(this, 0x268) = 0.0f;
+		}
+	}
+	else {
+		if (FUN_inline_At<float>(this, 0x268) == 0.0f && f > 0.25f) {
+			m_voices[4]->VTable0x34();
+		}
+		FUN_inline_At<float>(this, 0x268) = FUN_inline_At<float>(this, 0x268) + 0.1f;
+		if (FUN_inline_At<float>(this, 0x268) > 1.0f) {
+			FUN_inline_At<float>(this, 0x268) = 1.0f;
+		}
+	}
+	if (FUN_inline_At<float>(this, 0x268) > 0.0f) {
+		m_voices[3]->VTable0x34();
+		float v = FUN_inline_At<float>(this, 0x268) * 0.7f;
+		m_voices[3]->VTable0x18(v, v);
+	}
+	else {
+		m_voices[3]->VTable0x38();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x445160
+void cLegoCar::FUN_00445160()
+{
+	m_voices[0]->VTable0x38();
+	m_voices[1]->VTable0x38();
+	m_voices[2]->VTable0x38();
+	m_voices[3]->VTable0x38();
+	m_voices[5]->VTable0x38();
+	m_unk0x264 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4451b0
+cCarShellManager::cCarShellManager()
+	: m_count(0), m_items(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x10(0), m_unk0x14(0), m_unk0x30(0)
+{
+}
+
+// FUNCTION: LEGORACERS2 0x4451e0
+void cCarShellManager::FUN_004451e0()
+{
+	if (m_items || m_count || m_unk0x14 || m_unk0x0c) {
+		FUN_004ab2a0("cCarShellManager Is Not Shutdown.");
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x445210
+void cCarShellManager::FUN_00445210()
+{
+	if (!m_items && !m_count && !m_unk0x14 && !m_unk0x0c) {
+		FUN_004ab2a0("cCarShellManager Is Not Initialised.");
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x445240
+void cCarShellManager::FUN_00445240(cLegoShellBrick** p_bricks, int p_count)
+{
+	m_count = p_count + 1;
+	m_items = (int*) operator new(m_count * 4);
+	m_items[p_count] = m_unk0x10;
+	for (int i = 0; i < p_count; i++) {
+		cLegoShellBrick* brick = p_bricks[i];
+		sMatrix33 m;
+		m.FUN_004a4d30(brick->FUN_00440070());
+		g_unk0x679e34->VTable0x10((cUnk0x4d7eb0*) *(int*) ((char*) brick + 0x60), brick->FUN_00440060(), (int) &m, 1);
+		m_items[i] = *(int*) ((char*) p_bricks[i] + 0x60);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4452e0
+void cCarShellManager::FUN_004452e0()
+{
+	delete m_items;
+}
+
+// FUNCTION: LEGORACERS2 0x4452f0
+void cCarShellManager::FUN_004452f0(cLegoCar* p_car)
+{
+	FUN_004451e0();
+	m_unk0x18 = FUN_inline_Vec3(-2.0f, 0.0f, -2.0f);
+	m_unk0x24 = FUN_inline_Vec3(2.0f, 3.0f, 2.0f);
+	m_unk0x08 = *(int*) ((char*) p_car + 0x60);
+	m_unk0x0c = *(int*) (*(int*) ((char*) p_car->m_unk0x48 + 8) + 0x40);
+	m_unk0x10 = FUN_004b9810(m_unk0x0c, 0);
+	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x10);
+	cUnk0x43eb40* sub = p_car->m_unk0x298;
+	FUN_00445240(*(cLegoShellBrick***) ((char*) sub + 0x64), *(int*) ((char*) sub + 0x60));
+	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);
+	FUN_00445560();
+	g_unk0x679e34->FUN_004b9900((int*) m_unk0x08, (int) m_unk0x14);
+	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
+	FUN_004b9850(m_unk0x08);
+}
+
+// FUNCTION: LEGORACERS2 0x4453f0
+void cCarShellManager::FUN_004453f0()
+{
+	FUN_00445210();
+	FUN_004b9890(&m_unk0x14);
+	FUN_004452e0();
+	FUN_004b9870(&m_unk0x10);
+	g_unk0x679e34->FUN_004b9900((int*) m_unk0x08, m_unk0x0c);
+	m_unk0x14 = 0;
+	m_items = 0;
+	m_count = 0;
+	m_unk0x08 = 0;
+	m_unk0x0c = 0;
+	m_unk0x10 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x445450
+void cCarShellManager::FUN_00445450(int p_index)
+{
+	if (p_index < 0 || p_index > m_count + 1) {
+		FUN_004ab2a0("Bad Brick Index.");
+	}
+	m_items[p_index] = 0;
+	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);
+	FUN_00445560();
+}
+
+// FUNCTION: LEGORACERS2 0x4454b0
+void cCarShellManager::FUN_004454b0(int p_index, cLegoShellBrick* p_brick)
+{
+	if (p_index < 0 || p_index > m_count + 1) {
+		FUN_004ab2a0("Bad Brick Index.");
+	}
+	m_items[p_index] = *(int*) ((char*) p_brick + 0x60);
+	sMatrix33 m;
+	m.FUN_004a4d30(p_brick->FUN_00440070());
+	g_unk0x679e34->VTable0x10((cUnk0x4d7eb0*) m_items[p_index], p_brick->FUN_00440060(), (int) &m, 1);
+	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);
+	FUN_00445560();
+	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
+	FUN_004b9850(m_unk0x08);
+}
+
+// FUNCTION: LEGORACERS2 0x445560
+void cCarShellManager::FUN_00445560()
+{
+	float* box = *(float**) ((char*) m_unk0x14 + 0x10);
+	sVec3 ext = *(sVec3*) (box + 12);
+	sVec3 lo = *(sVec3*) box;
+	lo -= ext;
+	sVec3 hi = *(sVec3*) box;
+	hi += ext;
+	float a = lo.FUN_inline_LengthSq();
+	float b = hi.FUN_inline_LengthSq();
+	if (a > b) {
+		b = a;
+	}
+	m_unk0x30 = (float) sqrt(b);
+}
+
+// GLOBAL: LEGORACERS2 0x531684
+const float g_unk0x531684 = 0.05263158f;
+// GLOBAL: LEGORACERS2 0x531688
+const float g_unk0x531688 = -0.01010101f;
+// GLOBAL: LEGORACERS2 0x53168c
+const float g_unk0x53168c = 0.022222223f;
+
+// FUNCTION: LEGORACERS2 0x445640
+void cLegoCar::FUN_00445640(float p_a)
+{
+	sLegoCarParams* params = m_unk0x1bc;
+	float* tuning = &FUN_inline_At<float>(params, 0xe4);
+	float acc = 0.0f;
+	if (FUN_inline_At<int>(this, 0x1dc) == 0) {
+		tuning = 0;
+	}
+	else {
+		cLegoWheel** wheel = m_wheels;
+		for (int i = 2; i != 0; i--, wheel++) {
+			cLegoWheel* w = *wheel;
+			if (w && FUN_inline_At<int>(w, 0x274) == 1) {
+				acc = acc + 0.5f;
+			}
+		}
+	}
+	float local_c = 0.0f;
+	float local_8 = 0.0f;
+	if (tuning) {
+		local_c = acc * tuning[1];
+		local_8 = acc * tuning[0];
+	}
+	if ((g_unk0x549bb8 & 3) == 0) {
+		float v = FUN_inline_At<float>(this, 0x2c4);
+		if (v > 0.0f) {
+			if (FUN_inline_At<cLegoEngineSound*>(params, 0x1f0) != 0 && v >= 5.0f) {
+				float f = (v - 5.0f) * g_unk0x53168c;
+				if (1.0f < f) {
+					f = 1.0f;
+				}
+				cRandomFloat& rnd = FUN_004b99b0()->m_float1;
+				rnd.m_seed = rnd.m_seed * rnd.m_mul + rnd.m_add;
+				unsigned int bits = (rnd.m_mask & rnd.m_seed) | *(unsigned int*) &rnd.m_scale;
+				if (0.5f < *(float*) &bits - 1.0f) {
+					f = f * -1.0f;
+				}
+				FUN_inline_At<cLegoEngineSound*>(params, 0x1f0)->VTable0x34(f);
+			}
+			if (FUN_inline_At<int>(this, 0x2cc) != 0) {
+				unsigned int last = FUN_inline_At<unsigned int>(this, 0x290);
+				if (g_unk0x549bb8 - last > 3) {
+					g_unk0x5544c8->FUN_0043ccc0(FUN_inline_At<int>(this, 0x2cc), (sVec3*) ((char*) this + 0x78), FUN_inline_At<float>(this, 0x2c8));
+					last = g_unk0x549bb8;
+				}
+				FUN_inline_At<unsigned int>(this, 0x290) = last;
+				FUN_inline_At<int>(this, 0x2cc) = 0;
+			}
+		}
+		FUN_inline_At<int>(this, 0x2c4) = 0;
+		FUN_inline_At<int>(this, 0x2c8) = 0;
+	}
+	params = m_unk0x1bc;
+	cLegoEngineSound* voice = FUN_inline_At<cLegoEngineSound*>(params, 0x1f0);
+	if (voice) {
+		float f = FUN_inline_At<float>(params, 0x194);
+		if (f <= 0.0f) {
+			voice->VTable0x54();
+			FUN_inline_At<int>(params, 0x1ec) = 0;
+		}
+		else if (FUN_inline_At<int>(params, 0x1ec) == 0) {
+			voice->VTable0x38(100.0f, 0.5f);
+			FUN_inline_At<int>(params, 0x1ec) = 1;
+		}
+	}
+	if ((g_unk0x549bb8 & 3) == 0) {
+		voice = FUN_inline_At<cLegoEngineSound*>(m_unk0x1bc, 0x1f0);
+		if (voice) {
+			if (local_c < 0.2f) {
+				local_c = 0.2f;
+			}
+			float f = (p_a / local_c - 100.0f) * g_unk0x531688;
+			if (f <= 0.5f) {
+				if (f < 0.0f) {
+					f = 0.0f;
+				}
+				voice->VTable0x30(f);
+			}
+			else {
+				voice->VTable0x30(0.5f);
+			}
+		}
+		voice = FUN_inline_At<cLegoEngineSound*>(m_unk0x1bc, 0x1f0);
+		if (voice) {
+			if (local_8 < 0.1f) {
+				local_8 = 0.1f;
+			}
+			float f = (local_8 * p_a - 1.0f) * g_unk0x531684;
+			if (f <= 1.0f) {
+				if (f < 0.0f) {
+					f = 0.0f;
+				}
+				voice->VTable0x2c(f);
+			}
+			else {
+				voice->VTable0x2c(1.0f);
+			}
+		}
+	}
+}
+
+// Impact record handed to the other body's slot 3 (0x0c); 0x14 bytes.
+struct sLegoCarImpact {
+	float m_unk0x00;
+	int m_unk0x04;
+	int m_unk0x08;
+	short m_amount;            // 0x0c
+	unsigned char m_unk0x0e;
+	unsigned char m_unk0x0f;
+	short m_unk0x10;
+	unsigned short m_unk0x12; // bit fields: bit 0 clear, bit 1 set
+};
+
+// FUNCTION: LEGORACERS2 0x445990
+void cLegoCarBody::FUN_00445990(int p_a)
+{
+	sLegoCarContact* contact = (sLegoCarContact*) p_a;
+	cMobileBody* other = contact->m_b;
+	if (other == *(cMobileBody**) ((char*) this - 4)) {
+		other = contact->m_a;
+	}
+	float* c = (float*) contact;
+	float impact = -(c[3] * c[12] + c[4] * c[13] + c[5] * c[14]);
+	*(float*) ((char*) this + 0x270) = impact + *(float*) ((char*) this + 0x270);
+	if (other->VTable0x00(0) != 0) {
+		float otherMass = *(float*) ((char*) other + 0x120);
+		impact = (otherMass / (*(float*) ((char*) this + 0x120) + otherMass)) * impact;
+	}
+	*(float*) ((char*) this + 0x26c) = impact + *(float*) ((char*) this + 0x26c);
+	sLegoCarImpact rec;
+	rec.m_unk0x00 = 1.0f;
+	rec.m_unk0x04 = 0;
+	rec.m_unk0x08 = 0;
+	rec.m_amount = 0;
+	rec.m_unk0x0e = 0;
+	rec.m_unk0x0f = 0;
+	rec.m_unk0x10 = 0;
+	rec.m_unk0x12 = 2;
+	other->VTable0x0c((int) &rec, (int) ((char*) this + 0x20), 0x3f800000);
+	if (rec.m_amount > 0) {
+		*(int*) ((char*) this + 0x274) = rec.m_amount;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x445a80
+void cLegoCar::FUN_00445a80(int p_a, cUnk0x48* p_model)
+{
+	int count;
+	char* base = *(char**) ((char*) p_model + 8);
+	char tracks[] = "TRACKS";
+	count = *(int*) (base + 0x20);
+	for (int i = 0; i < count; i++) {
+		char* group = *(char**) (base + 0xc) + i * 0x14;
+		int n = *(int*) (group + 8);
+		char* entry = *(char**) (group + 0x10);
+		for (; n > 0; n--, entry += 0x3c) {
+			sUnk0x4c06d0* material = g_renderer->FUN_004c06d0(*(short*) (entry + 4));
+			if (material && !strcmp((char*) material + 0x4c, tracks)) {
+				if (p_a == 1) {
+					g_unk0x5543f8.FUN_0045edf0((int) p_model, this ? (cMobileBody*) this : 0, *(short*) (entry + 0x20));
+				}
+				else {
+					g_unk0x5543f8.FUN_0045ee30((int) p_model);
+				}
+				return;
+			}
+		}
+	}
+}

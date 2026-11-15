@@ -1,0 +1,146 @@
+#ifndef UNK447190_H
+#define UNK447190_H
+
+#include "objectlist.h"
+#include "bonuspickup.h"
+#include "camerarig.h"
+#include "light.h"
+#include "aisupervisor.h"
+#include "legocar.h"
+#include "minifig.h"
+
+// Unit 0x447190 - 0x4483b0: an AI-controlled object (the string "cBonusAIObject" / "cCarAIObject"
+// are the names it gives its car). All class names here are guesses.
+
+#ifndef FUN_INLINE_QUAT4
+#define FUN_INLINE_QUAT4 // also in sharedchars.h / unk447190.h
+inline sQuat FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
+{
+	sQuat q;
+	q.m_x = p_x;
+	q.m_y = p_y;
+	q.m_z = p_z;
+	q.m_w = p_w;
+	return q;
+}
+#endif
+
+// The body sub-object at +0x58 of a mobile object (see cMobileBody in generalmobile.h).
+class cUnk0x58Body {
+public:
+	virtual void VTable0x00();
+	virtual void VTable0x04();
+	virtual void VTable0x08();
+	virtual void VTable0x0c();
+	virtual void VTable0x10();
+	virtual sVec3* VTable0x14();      // position
+	virtual sMatrix33* VTable0x18();  // rotation matrix
+	virtual sQuat* VTable0x1c();      // rotation
+	virtual void VTable0x20(sVec3* p_a);
+	virtual void VTable0x24(sQuat* p_a);
+};
+
+// The car (+0x1f8): a cLegoCar (legocar.h) viewed with its body at +0x58; the methods forward to cLegoCar's.
+class cUnk0x1f8Obj : public cObject {
+public:
+	virtual int VTable0x50();
+	virtual void VTable0x54(float p_a);
+
+	cUnk0x58Body* FUN_inline_Body() { return (cUnk0x58Body*) ((char*) this + 0x58); }
+
+	cLegoCar* FUN_inline_Car() { return (cLegoCar*) this; }
+	void FUN_00443790(float p_a) { FUN_inline_Car()->FUN_00443790(p_a); }
+	void FUN_00443930(sVec3* p_a, sQuat* p_b) { FUN_inline_Car()->FUN_00443930(p_a, p_b); }
+	void FUN_00444370() { FUN_inline_Car()->FUN_00444370(); }
+	void FUN_00444440() { FUN_inline_Car()->FUN_00444440(); }
+	void FUN_00444580(float p_a) { FUN_inline_Car()->FUN_00444580(p_a); }
+	void FUN_004445a0() { FUN_inline_Car()->FUN_004445a0(); }
+	void FUN_004445e0(float p_a) { FUN_inline_Car()->FUN_004445e0(p_a); }
+
+	char m_unk0x58[0x1ac - 0x58]; // 0x58
+	unsigned int m_unk0x1ac;      // 0x1ac
+	char m_unk0x1b0[0x1f4 - 0x1b0]; // 0x1b0
+	float m_unk0x1f4;             // 0x1f4
+	char m_unk0x1f8[0x208 - 0x1f8]; // 0x1f8
+	sVec3 m_unk0x208;             // 0x208
+};
+
+// The object at +0x1f4: a cMiniFig (minifig.h) viewed; the methods forward to it.
+class cUnk0x1f4Obj : public cObject {
+public:
+	cMiniFig* FUN_inline_Fig() { return (cMiniFig*) this; }
+	void FUN_0044f570(int p_a) { FUN_inline_Fig()->FUN_0044f570(p_a); }
+	void FUN_0044f5d0(int p_a, int p_b) { FUN_inline_Fig()->FUN_0044f5d0(p_a, p_b); }
+	void FUN_0044f610(int p_a) { FUN_inline_Fig()->FUN_0044f610(p_a); }
+	void FUN_0044f650(int p_a) { FUN_inline_Fig()->FUN_0044f650(p_a); }
+	void FUN_0044f690(int p_a) { FUN_inline_Fig()->FUN_0044f690(p_a); }
+	void FUN_00450300(const char* p_name, float p_a, int p_b) { FUN_inline_Fig()->FUN_00450300(p_name, p_a, p_b); }
+	void FUN_0044f6e0(int p_a) { FUN_inline_Fig()->FUN_0044f6e0(p_a); }
+	void FUN_0044f7c0(sVec3* p_a) { FUN_inline_Fig()->FUN_0044f7c0(p_a); }
+
+	char m_unk0x58[0x64 - 0x58]; // 0x58
+	void* m_unk0x64;             // 0x64
+};
+
+// Object whose +0x180 holds a pointer to the car.
+struct sUnk0xa8 {
+	char m_unk0x00[0x180];
+	cObject* m_unk0x180; // 0x180
+};
+
+// The base class is cAIObject (aisupervisor.h, constructor 0x4484b0, 0x1f4 bytes).
+typedef cAIObject cUnk0x4484b0;
+
+struct sUnk0x490130 {
+	char m_unk0x00[0x180];
+	int m_unk0x180; // 0x180
+};
+
+// Game object holder behind 0x5544a4: cUnk0x5544a4 (bonuspickup.h).
+
+// The light data at +0x58 of the +0x204 object: cLightData (light.h).
+typedef cLightData cUnk0x4bed30;
+
+// The object at +0x204 (a cObject with a helper at +0x58).
+class cUnk0x204Obj : public cObject {
+public:
+	cUnk0x4bed30* FUN_inline_Sub() { return (cUnk0x4bed30*) ((char*) this + 0x58); }
+};
+
+// SIZE 0x208
+// VTABLE: LEGORACERS2 0x53180c
+class cUnk0x53180c : public cAIObject {
+public:
+	cUnk0x53180c(sObjectDesc* p_desc);
+
+	virtual void FUN_004a2f10();
+	virtual int VTable0x50();
+	virtual void FUN_004a2fe0();
+	virtual int VTable0x18(float p_time);
+	virtual void VTable0x5c(sVec3* p_a, int p_b);  // 0x447a40
+	virtual void VTable0x60(sQuat* p_a, int p_b);  // 0x447ac0
+	virtual void VTable0x64();                     // 0x447b90
+	virtual void VTable0x68(float p_a);            // 0x447c10
+	virtual void VTable0x6c(float p_a);            // 0x447bb0
+	virtual void VTable0x70();                     // 0x447920
+	virtual void VTable0x74(int p_a);              // 0x447b20
+	virtual void VTable0x78();                     // 0x447b70
+	virtual void VTable0x7c(int) {}                // 0x446630 (not decompiled)
+	virtual void VTable0x80(int p_a, float p_b, int* p_c); // 0x447e50
+
+	void FUN_00447930();
+	void FUN_00447990();
+	void FUN_00447a00();
+	void FUN_00447c50(float p_a);
+	void FUN_00447c60(float p_a);
+	void FUN_00447c80(float p_a);
+	void FUN_00448330();
+
+	cUnk0x1f4Obj* m_unk0x1f4; // 0x1f4
+	cUnk0x1f8Obj* m_unk0x1f8; // 0x1f8
+	float m_unk0x1fc; // 0x1fc
+	float m_unk0x200; // 0x200
+	cUnk0x204Obj* m_unk0x204; // 0x204
+};
+
+#endif // UNK447190_H

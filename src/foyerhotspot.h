@@ -11,6 +11,8 @@ class cUnk0x55447c {
 public:
 	void FUN_0043a410(cFoyerHotSpot* p_spot); // m_spots[p_spot->m_index] = p_spot
 	void FUN_0043a420(cFoyerHotSpot* p_spot); // m_spots[p_spot->m_index] = 0
+	void FUN_0043b000(int p_a);                // (cutscene.cpp)
+	int FUN_0043abf0(sVec3* p_out);
 
 	char m_unk0x00[0x58];
 	int m_state; // 0x58 (pausescreen.cpp)

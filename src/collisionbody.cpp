@@ -177,9 +177,9 @@ void cUnk0x4d7eb0::FUN_004d8330(cUnk0x505300* p_box)
 	p_box->m_axis[2].FUN_004a4e00(m_placement.m_rot);
 }
 
-// STUB: LEGORACERS2 0x4d8460
 // Places the body (position, rotation about an axis, scale) and recomputes the model bounds with
 // D3DX vector helpers (0x43d1d0, 0x43d230, 0x404100); 890 bytes, not attempted.
+// STUB: LEGORACERS2 0x4d8460
 void cUnk0x4d7eb0::FUN_004d8460(const sVec3* p_pos, const sVec3* p_axis, float p_scale)
 {
 }

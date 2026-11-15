@@ -3,6 +3,7 @@
 
 #include "objectlist.h"
 #include "minifigfactory.h"
+#include "skeleton.h"
 
 // Unit 0x47b4f0 - 0x47bf90: a reference-counted cache of six shared objects (four animated
 // characters, "sparky", "rigel", "rocket racer" and "sam sanister", and two static ones built from
@@ -10,6 +11,8 @@
 
 // Object lookup table at 0x554494: cUnk0x554494 (minifigfactory.h).
 
+#ifndef FUN_INLINE_QUAT4
+#define FUN_INLINE_QUAT4 // also in sharedchars.h / unk447190.h
 inline sQuat FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
 {
 	sQuat q;
@@ -19,6 +22,7 @@ inline sQuat FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
 	q.m_w = p_w;
 	return q;
 }
+#endif
 
 // The animated character and its description are cMiniFig / sMiniFigDesc (minifigfactory.h,
 // constructors 0x44f450 / 0x44e420). The cache fills in the description's 0x3c - 0x48.
@@ -32,14 +36,8 @@ struct sUnk0x56e2a0 {
 
 extern sUnk0x56e2a0 g_unk0x56e2a0; // static description in another unit (0x56e2a0)
 
-// Second object kind, 0x2a4 bytes (constructor 0x4c1ee0 is not in this unit).
-// SIZE 0x2a4
-class cStaticChar : public cObject {
-public:
-	cStaticChar(sUnk0x56e2a0* p_desc);
-
-	char m_unk0x58[0x2a4 - 0x58]; // 0x58
-};
+// Second object kind, 0x2a4 bytes (constructor 0x4c1ee0): cSkeleton (skeleton.h).
+typedef cSkeleton cStaticChar;
 
 // The cache. Slot n holds the object (+0) and its reference count (+4). Static instance inside
 // FUN_0047b590.

@@ -2,23 +2,10 @@
 #define SECONDARYFXMANAGER_H
 
 #include "objectlist.h"
+#include "fade.h"
 
-// Unit 0x478bc0 (not decompiled): owned by cSecondaryFXManager. Constructed inline.
-// SIZE 0x18
-class cUnk0x478bc0 {
-public:
-	cUnk0x478bc0() : m_unk0x00(0), m_unk0x04(0), m_unk0x14(1.0f) {}
-	~cUnk0x478bc0() {}
-
-	inline void FUN_0040b340();     // m_unk0x00 = 0: sTrackFlags::FUN_0040b340 (folded; secondaryfxmanager.cpp)
-	void FUN_00478be0();            // shut down
-	void FUN_00478d20(float p_time); // update
-
-	int m_unk0x00;          // 0x00
-	int m_unk0x04;          // 0x04
-	char m_unk0x08[0x0c];   // 0x08
-	float m_unk0x14;        // 0x14
-};
+// Unit 0x478bc0: the screen fade (fade.h), owned by cSecondaryFXManager. Constructed inline.
+typedef cScreenFade cUnk0x478bc0;
 
 // Unit 0x478f10 - 0x479040: the "SecondaryFX Manager" object (FUN_00407250 creates it under that
 // name). The class name follows the object name.
