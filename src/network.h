@@ -172,8 +172,8 @@ public:
 	virtual void FUN_004b1500();
 	virtual void FUN_004b1510();
 	virtual int FUN_004f3670(void* p_data, int p_size, unsigned char p_flags, int p_target, DPNHANDLE* p_out); // 0x48 send
-	virtual int FUN_004f37d0(short p_id);                // 0x4c state of a send
-	virtual void FUN_004f37f0(short p_id);               // 0x50 release a send
+	virtual int FUN_004f37d0(int p_id);                // 0x4c state of a send
+	virtual void FUN_004f37f0(int p_id);               // 0x50 release a send
 	virtual void FUN_004b2410();                         // 0x54 service
 	virtual void FUN_004b2730();
 	virtual void FUN_004b28e0();
