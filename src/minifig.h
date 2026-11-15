@@ -4,6 +4,7 @@
 #include "modelinstance.h"
 #include "objectlist.h"
 #include "factoryrefs.h"
+#include "controller.h"
 #include "random.h"
 #include "soundmanager.h"
 #include "unk679e34.h"
@@ -120,6 +121,8 @@ struct sMiniFigFlags {
 	unsigned int m_flags;
 };
 
+class cMiniFig;
+
 // One model of a character (body or head), vtable 0x531b90. Provisional: only the fields the
 // cMiniFig methods touch are named. The sub-object at 0x58 is a cUnk0x54-style physical part.
 // SIZE 0x3a0
@@ -129,6 +132,9 @@ public:
 
 	sMiniFigFlags* FUN_inline_Flags() { return (sMiniFigFlags*) &m_flags; }
 
+	void FUN_00451800(float p_speed);
+	void FUN_004518d0();
+	void FUN_00452fc0();
 	void FUN_004c1e10(int p_a);
 	void FUN_004c26e0(int p_a);
 	void FUN_004c24b0(const sVec3* p_a);
@@ -156,8 +162,11 @@ public:
 	cUnk0x4c5560* m_unk0x1e4;          // 0x1e4
 	char m_unk0x1e8[0x2b8 - 0x1e8];    // 0x1e8
 	sVec3 m_unk0x2b8;                  // 0x2b8
-	char m_unk0x2c4[0x304 - 0x2c4];    // 0x2c4
+	char m_unk0x2c4[0x300 - 0x2c4];    // 0x2c4
+	int m_unk0x300;                    // 0x300
 	cSoundVoice* m_unk0x304[4];        // 0x304
+	char m_unk0x314[0x39c - 0x314];    // 0x314
+	cMiniFig* m_unk0x39c;              // 0x39c
 };
 
 // Tracked point the characters walk to (g_unk0x554470->m_unk0x6c). Provisional.
@@ -196,6 +205,39 @@ public:
 
 extern cUnk0x53e3c0* g_unk0x53e3c0;
 
+// Provisional: the car's physics state, only the velocity.
+struct sCarPhysics {
+	char m_unk0x00[0x118];  // 0x00
+	sVec3 m_unk0x118;       // 0x118
+};
+
+// Force feedback device of a controller. Provisional.
+class cMiniFigDevice {
+public:
+	virtual int VTable0x00(int p_a);
+	virtual void VTable0x04();
+	virtual void VTable0x08();
+	virtual void VTable0x0c();
+	virtual void VTable0x10();
+	virtual void VTable0x14();
+	virtual void VTable0x18();
+	virtual void VTable0x1c();
+	virtual void VTable0x20();
+	virtual int VTable0x24();
+	virtual void VTable0x28();
+	virtual void VTable0x2c(float p_a);
+	virtual void VTable0x30(int p_a);
+	virtual void VTable0x34();
+	virtual void VTable0x38(float p_a, float p_b);
+	virtual void VTable0x3c();
+	virtual void VTable0x40();
+	virtual void VTable0x44();
+	virtual void VTable0x48();
+	virtual void VTable0x4c();
+	virtual void VTable0x50();
+	virtual void VTable0x54();
+};
+
 // The vehicle a character stands next to or rides in. Provisional.
 class cMiniFigCar : public cObject {
 public:
@@ -208,6 +250,19 @@ public:
 	int m_unk0x58;                 // 0x58 index into g_unk0x53e3c0's table
 	char m_unk0x5c[0x60 - 0x5c];   // 0x5c
 	int m_unk0x60;                 // 0x60
+	char m_unk0x64[0x68 - 0x64];   // 0x64
+	int m_unk0x68;                 // 0x68
+	char m_unk0x6c[0xe4 - 0x6c];   // 0x6c
+	float m_unk0xe4;               // 0xe4
+	float m_unk0xe8;               // 0xe8
+	char m_unk0xec[0xf4 - 0xec];   // 0xec
+	short m_unk0xf4;               // 0xf4
+	char m_unk0xf6[0x194 - 0xf6];  // 0xf6
+	float m_unk0x194;              // 0x194
+	char m_unk0x198[0x1e8 - 0x198]; // 0x198
+	sCarPhysics* m_unk0x1e8;       // 0x1e8
+	int m_unk0x1ec;                // 0x1ec
+	cMiniFigDevice* m_unk0x1f0;    // 0x1f0
 };
 
 // Members of cMiniFig with inline constructors (the original constructed them in the initialiser

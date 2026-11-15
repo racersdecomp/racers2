@@ -463,8 +463,8 @@ void cMiniFig::FUN_004513f0()
 {
 	g_unk0x5543f8.FUN_0045e960(m_unk0x64->m_unk0x48);
 	g_unk0x5543f8.FUN_0045e960(m_unk0x68->m_unk0x48);
-	g_unk0x549dfc->FUN_004c0ee0(m_unk0x178, 1);
-	g_unk0x549dfc->FUN_004c1050(m_unk0x17c);
+	g_renderer->FUN_004c0ee0(m_unk0x178, 1);
+	g_renderer->FUN_004c1050(m_unk0x17c);
 }
 
 struct sMiniFigAnimId {
@@ -523,4 +523,57 @@ void cMiniFig::FUN_00451440()
 		FUN_00451280();
 		FUN_00451290();
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x451800
+void cMiniFigPart::FUN_00451800(float p_speed)
+{
+	if (m_unk0x39c) {
+		cMiniFigCar* car = m_unk0x39c->m_unk0x5c;
+		if (car && car->m_unk0x68 == 1) {
+			cControllerRecord* record = g_unk0x54a330->FUN_004b7f60(car, 0, 0, 1);
+			if (record) {
+				cMiniFigDevice* device = (cMiniFigDevice*) record->FUN_004b7dd0();
+				if (device && device->VTable0x24()) {
+					device->VTable0x2c(0.5f);
+					device->VTable0x30(0);
+					cMiniFigCar* owner = m_unk0x39c->m_unk0x5c;
+					cMiniFigDevice* effect = owner->m_unk0x1f0;
+					if (effect) {
+						if (owner->m_unk0x194 <= 0.0f) {
+							effect->VTable0x54();
+							owner->m_unk0x1ec = 0;
+							return;
+						}
+
+						if (!owner->m_unk0x1ec) {
+							effect->VTable0x38(100.0f, 0.5f);
+							owner->m_unk0x1ec = 1;
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4518d0
+void cMiniFigPart::FUN_004518d0()
+{
+	if (!m_unk0x300) {
+		cMiniFigCar* car = m_unk0x39c->m_unk0x5c;
+		if (car && m_unk0x39c->m_state == 2) {
+			car->m_unk0xf4 = 0;
+			car->m_unk0xe8 = 1.0f;
+			car->m_unk0xe4 = 1.0f;
+			car = m_unk0x39c->m_unk0x5c;
+			if (car) {
+				sVec3* velocity = &car->m_unk0x1e8->m_unk0x118;
+				float speed = (float) sqrt(velocity->FUN_inline_LengthSq());
+				FUN_00451800(speed * g_unk0x531b1c);
+			}
+		}
+	}
+
+	FUN_00452fc0();
 }
