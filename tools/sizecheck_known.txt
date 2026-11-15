@@ -1,0 +1,5 @@
+# Known sizecheck offenders: `0xADDR  CLASS  reason`. See tools/sizecheck.py (load_known).
+# FALSE-MATCH: reccmp says 100% but the independent full-extent test disagrees; the function is NOT done.
+0x4f2110  FALSE-MATCH  cUnk0x4f2110 ctor: reccmp stops reading at the `int3` at +0x4e (orig 0x4f215e); everything after differs (true score over the full extent 76.9%)
+# LIBRARY: CRT function linked from our libc; the original carries 9 more bytes after the ret (not game code).
+0x51b2a0  LIBRARY  __CIpow: original has `lea edx,[esp+0xc]; call 0x51d225` (9 bytes) after the ret

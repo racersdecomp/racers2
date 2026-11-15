@@ -6,7 +6,8 @@
 1. updates ../lr2-wt/verify to <ref> (detached), clean build (rm -rf build; tools/cmp.sh)
 2. reccmp -> notes/reccmp.json (shared notes); prints implemented/annotated and game functions at 100%
    and the delta against the previous successful ship (ledger notes/progress/ships.json)
-3. FAILS loudly (exit 1) on: build failure, any function that was at 100% at the previous ship and is not
+3. FAILS loudly (exit 1) on: build failure, any 100% function that fails tools/sizecheck.py's independent
+   full-extent test (a new one; known ones live in tools/sizecheck_known.txt), any function that was at 100% at the previous ship and is not
    now (addresses listed), tracked non-code files / blobs over 500 KB in <ref>
 4. on success: appends the ledger, runs progress_data.py and progress_history.py (dashboard JSON in
    notes/progress), and with --push does `git push origin <sha>:refs/heads/main` (never forced).
@@ -154,6 +155,16 @@ def main():
             print('  (no saved reccmp JSON for previous ship %s: regression check skipped)' % prev['commit'])
     if lost:
         fails.append('%d function(s) lost 100%% since ship %s' % (len(lost), prev['commit']))
+    # independent full-extent test of every 100% function (reccmp compares the original only over OUR length)
+    sc = run([sys.executable, os.path.join(ROOT, 'tools', 'sizecheck.py'), '--build', bdir, '--json', cache],
+             env=dict(os.environ, LR2_SHARED=SHARED), check=False)
+    sc_lines = [l for l in sc.stdout.splitlines() if l.strip()]
+    print('  ' + (sc_lines[0] if sc_lines else 'sizecheck: no output'))
+    for l in sc_lines[1:8]:
+        print('  ' + l)
+    if sc.returncode:
+        fails.append('sizecheck: function(s) at 100%% fail the independent full-extent test (tools/sizecheck.py): %s' %
+                     '; '.join(l.strip() for l in sc_lines if ' FAIL ' in l or l.strip().startswith('FAIL'))[:600])
     bad = check_tracked(sha)
     if bad:
         fails.append('tracked non-code / oversized files: %s' % ', '.join(bad[:8]))
