@@ -319,9 +319,39 @@ float sMedals::FUN_00410f70(int p_i)
 	return c * c_medalCountScale + bonus;
 }
 
-// STUB: LEGORACERS2 0x410fc0
+// The empty constructors of the 0x2f4 byte records (the shared 0x409190) and the constructors of
+// the bit sets (inline, 0x40b000 / 0x40b340) are omitted or implicit: they have no effect here.
+// FUNCTION: LEGORACERS2 0x410fc0
 cSaveGame::cSaveGame()
 {
+	int i;
+	for (i = 0; i < 2; i++) {
+		m_names[i].FUN_0040aef0();
+	}
+	for (i = 0; i < 2; i++) {
+		m_colours[i].m_x = 0;
+		m_colours[i].m_y = 0;
+		m_colours[i].m_z = 0;
+		m_colours[i].m_w = 0;
+	}
+	m_unlocks.FUN_00410c30();
+	m_medals.FUN_0040b340();
+	for (i = 0; i < 2; i++) {
+		m_backup.m_names[i].FUN_0040aef0();
+	}
+	for (i = 0; i < 2; i++) {
+		m_backup.m_colours[i].m_x = 0;
+		m_backup.m_colours[i].m_y = 0;
+		m_backup.m_colours[i].m_z = 0;
+		m_backup.m_colours[i].m_w = 0;
+	}
+	m_backup.m_unlocks.FUN_00410c30();
+	m_backup.m_medals.FUN_0040b340();
+	m_tracked[0] = 0;
+	m_tracked[1] = 0;
+	m_tracked[2] = 0;
+	m_valid = 0;
+	m_backup.m_valid = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4110e0
@@ -869,8 +899,99 @@ void cSaveGame::FUN_00411e90(int p_i)
 	}
 }
 
-// STUB: LEGORACERS2 0x411eb0
+// Cheat / unlock command: 0 everything, 1 the basics, 2 race bits, 3 medals, 4 set B, 5-8 stage 1-4.
+// FUNCTION: LEGORACERS2 0x411eb0
 int cSaveGame::FUN_00411eb0(int p_i)
 {
-	return 0;
+	int i;
+	int bRace = 0;
+	int bSetA = 0;
+	int bSetB = 0;
+	int bMedals = 0;
+	int bFlags = 0;
+	int bOne = 0;
+	int bTwo = 0;
+	int stage = -1;
+
+	switch (p_i) {
+	case 0:
+		bRace = 1;
+		bFlags = 1;
+		bSetB = 1;
+		bOne = 1;
+		break;
+	case 1:
+		break;
+	case 2:
+		goto case2;
+	case 3:
+		goto case3;
+	case 4:
+		goto case4;
+	case 5:
+	case 6:
+	case 7:
+	case 8:
+		stage = p_i - 4;
+		bMedals = stage == 4;
+		bTwo = 1;
+		goto tail;
+	default:
+		return 0;
+	}
+	bMedals = 1;
+	bSetA = 1;
+	bTwo = 1;
+	for (i = 0; i < 5; i++) {
+		if (m_raceBits.FUN_0042b200(i) == 0) {
+			m_raceBits.FUN_0040b0a0(i);
+		}
+	}
+	if (bRace) {
+case2:
+		m_raceBits.FUN_0040b040();
+		g_unk0x53e3bc->m_unlocks.FUN_0040b250(&m_raceBits);
+	}
+	if (bFlags) {
+		m_unk0x1e24.FUN_0040b350();
+	}
+	if (bSetA) {
+		m_unlocks.FUN_00410c40();
+	}
+	if (bSetB) {
+case4:
+		m_unlocks.FUN_00410c80();
+		for (i = 0; i < 3; i++) {
+			if (m_tracked[i] && m_tracked[i]->m_unk0xb4) {
+				m_tracked[i]->FUN_0043c190();
+			}
+		}
+	}
+tail:
+	if (bMedals) {
+case3:
+		m_medals.FUN_00410e10();
+		if (g_unk0x554480) {
+			g_unk0x554480->FUN_00433130();
+		}
+	}
+	if (bOne) {
+		m_unk0x1e00 = 1;
+	}
+	if (bTwo) {
+		for (i = 1; i < 5; i++) {
+			m_unlocks.FUN_00410d40(0, i);
+		}
+		m_unk0x1de4 = 7;
+	}
+	if (stage != -1) {
+		for (int a = 1; a < 4; a++) {
+			for (int b = 1; b < 5; b++) {
+				if (m_unlocks.FUN_00410cb0() < g_progressRequirements[stage][1]) {
+					m_unlocks.FUN_00410d40(a, b);
+				}
+			}
+		}
+	}
+	return 1;
 }
