@@ -256,8 +256,7 @@ int cUnk0x55447c::VTable0x18(float p_time)
 			FUN_0043b1f0(g_unk0x554484->m_unk0x1de4);
 		}
 
-		static cFrameTimer s_timer;
-		s_timer.FUN_004a3810(0);
+		FUN_inline_GetFrameTimer()->FUN_004a3810(0);
 		return 1;
 	}
 	case 1: {

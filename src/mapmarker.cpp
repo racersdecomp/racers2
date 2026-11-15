@@ -167,27 +167,7 @@ void cHudManager::FUN_0042d5f0(const sVec3* p_pos, float* p_out)
 // FUNCTION: LEGORACERS2 0x42d6e0
 void cHud::FUN_0042d6e0()
 {
-	if (g_unk0x554450 == 5) {
-		for (int i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
-			sVec3 pos = *((cAIObject*) g_unk0x53e3c0->m_players[i])->VTable0x54();
-			float screen[2];
-			m_manager->FUN_0042d5f0(&pos, screen);
-			float* offset = (float*) m_manager->m_positions.FUN_0042dd40(0x3a);
-			screen[0] = screen[0] + offset[0];
-			screen[1] = screen[1] + offset[1];
-			m_sprites[0x12 + i]->FUN_004b2e40((sVec2*) screen);
-			unsigned int color;
-			if (m_unk0x64 == (cHudCar*) g_unk0x53e3c0->m_players[i]) {
-				color = 0xffff0000;
-			}
-			else {
-				color = 0xffffffff;
-			}
-
-			m_sprites[0x12 + i]->FUN_004b3040(&color);
-		}
-	}
-	else {
+	if (g_unk0x554450 != 5) {
 		int i = 0;
 		cCheckPointSupervisor* supervisor = g_unk0x554474->m_unk0x64;
 		if (g_unk0x53e3c0->m_numPlayers > 0) {
@@ -211,15 +191,25 @@ void cHud::FUN_0042d6e0()
 						screen[0] = screen[0] + spot[0];
 						screen[1] = screen[1] + spot[1];
 						dot->FUN_004b2e40((sVec2*) screen);
-						unsigned int color;
+						unsigned char* color;
+						unsigned char red[4];
+						unsigned char white[4];
 						if (racer == m_unk0x68) {
-							color = 0xff0000ff;
+							red[0] = 0xff;
+							red[1] = 0;
+							red[2] = 0;
+							red[3] = 0xff;
+							color = red;
 						}
 						else {
-							color = 0xffffffff;
+							white[0] = 0xff;
+							white[1] = 0xff;
+							white[2] = 0xff;
+							white[3] = 0xff;
+							color = white;
 						}
 
-						dot->FUN_004b3040(&color);
+						dot->FUN_004b3040((unsigned int*) color);
 					}
 				}
 
@@ -227,6 +217,44 @@ void cHud::FUN_0042d6e0()
 				i++;
 				offset += 4;
 				racer++;
+			} while (i < g_unk0x53e3c0->m_numPlayers);
+		}
+	}
+	else {
+		int i = 0;
+		if (g_unk0x53e3c0->m_numPlayers > 0) {
+			int offset = 0x28;
+			sOverlaySprite** sprite = &m_sprites[0x12];
+			do {
+				sVec3 pos = *((cAIObject*) g_unk0x53e3c0->m_players[i])->VTable0x54();
+				float screen[2];
+				m_manager->FUN_0042d5f0(&pos, screen);
+				float* spot = (float*) m_manager->m_positions.FUN_0042dd40(0x3a);
+				screen[0] = screen[0] + spot[0];
+				screen[1] = screen[1] + spot[1];
+				(*sprite)->FUN_004b2e40((sVec2*) screen);
+				unsigned char* color;
+				unsigned char blue[4];
+				unsigned char white[4];
+				if (m_unk0x64 == (cHudCar*) g_unk0x53e3c0->m_players[i]) {
+					blue[0] = 0;
+					blue[1] = 0;
+					blue[2] = 0xff;
+					blue[3] = 0xff;
+					color = blue;
+				}
+				else {
+					white[0] = 0xff;
+					white[1] = 0xff;
+					white[2] = 0xff;
+					white[3] = 0xff;
+					color = white;
+				}
+
+				(*sprite)->FUN_004b3040((unsigned int*) color);
+				i++;
+				offset += 4;
+				sprite++;
 			} while (i < g_unk0x53e3c0->m_numPlayers);
 		}
 	}

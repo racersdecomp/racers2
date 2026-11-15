@@ -2,6 +2,8 @@
 
 #include "model.h"
 #include "wheel.h"
+#include "legocar.h"
+#include "vec3init.h"
 #include "app.h"
 #include "maths.h"
 #include "soundmanager.h"
@@ -260,6 +262,19 @@ int cCar::FUN_004c8030()
 	}
 
 	return 0;
+}
+
+// cCar's slot 19 of the body vtable (0x536680): stops the body (the body is the cMobileBody at +0x58,
+// so +0x134 of it is the car's +0x18c). cLegoCarBody (legocar.h) is its view.
+// FUNCTION: LEGORACERS2 0x4c80d0
+void cLegoCarBody::FUN_004c80d0()
+{
+	sVec3Init zero(0, 0, 0);
+	m_unk0xcc = zero;
+	m_unk0xc0 = zero;
+	m_unk0xb4 = zero;
+	m_unk0xa8 = zero;
+	((cCar*) ((char*) this - 0x58))->m_unk0x18c = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4c8150
