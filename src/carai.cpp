@@ -28,6 +28,9 @@ static const float k_unk0x532084 = 1.0f;
 // GLOBAL: LEGORACERS2 0x53208c
 static const float k_unk0x53208c = 10.0f;
 
+// GLOBAL: LEGORACERS2 0x533838
+extern const float g_unk0x533838 = 6.0f;
+
 // GLOBAL: LEGORACERS2 0x5320ac
 static const float k_unk0x5320ac = 6.0f;
 
@@ -68,16 +71,17 @@ static inline float FUN_inline_RandFloat(cRandom* p_random)
 	return u.m_float - 1.0f;
 }
 
-// Same, with the multiplication operands the other way round.
+// Same, with the seed multiplied by the multiplier.
 static inline float FUN_inline_RandFloatB(cRandom* p_random)
 {
-	unsigned int seed = p_random->m_float0.m_seed * p_random->m_float0.m_mul + p_random->m_float0.m_add;
-	p_random->m_float0.m_seed = seed;
+	unsigned int* p = (unsigned int*) p_random;
+	unsigned int seed = p[4] * p[0] + p[1];
+	p[4] = seed;
 	union {
 		unsigned int m_bits;
 		float m_float;
 	} u;
-	u.m_bits = (p_random->m_float0.m_mask & seed) | *(unsigned int*) &p_random->m_float0.m_scale;
+	u.m_bits = (p[3] & seed) | p[2];
 	return u.m_float - 1.0f;
 }
 
@@ -190,27 +194,36 @@ int FUN_00458680()
 // FUNCTION: LEGORACERS2 0x458be0
 void cCarAIObject::FUN_00458be0()
 {
-	cCarAIAux* aux = g_unk0x5544a4->FUN_00490130(m_unk0x58->m_unk0x1bc);
+	cCarAIEvents* events = g_unk0x5544a4;
+	cCarAICar* car = m_unk0x58;
+	cCarAIAux* aux = events->FUN_00490130(car->m_unk0x1bc);
 	if (aux && aux->m_unk0x180 == 4 && (m_unk0x5c.m_flags & 8)) {
 		cRandom* r = FUN_004b99b0();
-		if (r->m_unk0x48 == 0 || FUN_inline_RandFloatB(r) < 0.2f) {
+		float f = 0.0f;
+		if (r->m_unk0x48 != 0) {
+			f = FUN_inline_RandFloat(r);
+		}
+		if (f < 0.2f) {
 			m_unk0x5c.SetBit3(0);
 		}
 	}
-	if (m_unk0x2bc == 0) {
-		if (k_unk0x532084 * 0.5f + k_unk0x532084 * m_unk0x244 < m_unk0x2e0
-			&& m_unk0x24c * 0.5f < m_unk0x58->m_unk0x1bc->m_unk0x190) {
+	if (m_unk0x2bc != 0) {
+		if (m_unk0x2e0 < k_unk0x532084) {
+			m_unk0x2bc = 0;
+		}
+	}
+	else {
+		float scaled = k_unk0x532084 * m_unk0x244;
+		if (scaled + k_unk0x532084 * 0.5f < m_unk0x2e0
+			&& (double) m_unk0x58->m_unk0x1bc->m_unk0x190 > m_unk0x24c * 0.5f) {
 			m_unk0x2bc = 1;
 		}
 	}
-	else if (m_unk0x2e0 < k_unk0x532084) {
-		m_unk0x2bc = 0;
-	}
-	if (m_unk0x2bc == 0) {
-		m_unk0x5c.SetBit4(0);
+	if (m_unk0x2bc != 0) {
+		m_unk0x5c.SetBit4(1);
 	}
 	else {
-		m_unk0x5c.SetBit4(1);
+		m_unk0x5c.SetBit4(0);
 	}
 }
 
@@ -306,8 +319,8 @@ void cCarAIObject::FUN_00458fc0(int p_flag)
 void cCarAIObject::FUN_00458fe0(int p_flag)
 {
 	FUN_00459180();
-	if (p_flag && !(m_unk0x5c.m_flags & 8)
-		&& k_unk0x532084 * 0.75f + k_unk0x532084 * m_unk0x244 < m_unk0x2e0) {
+	float scaled = k_unk0x532084 * m_unk0x244;
+	if (p_flag && !(m_unk0x5c.m_flags & 8) && scaled + k_unk0x532084 * 0.75f < m_unk0x2e0) {
 		m_unk0x5c.SetBit3(1);
 		m_unk0x2e4 = 1.0f;
 	}
@@ -346,13 +359,13 @@ void cCarAIObject::FUN_004590b0(int p_flag)
 			*(int*) &m_unk0x2e4 = *(int*) &k_unk0x5320b4;
 			return;
 		}
-		float f = k_unk0x532084 - m_unk0x24c;
+		float f = 1.0f - m_unk0x24c;
 		cRandom* r = FUN_004b99b0();
 		float lo = -f;
 		if (r->m_unk0x48 != 0) {
-			lo = (FUN_inline_RandFloat(r)) * (f - lo) + lo;
+			lo = (f - lo) * FUN_inline_RandFloat(r) + lo;
 		}
-		m_unk0x2e4 = (6.0f - k_unk0x532084) + lo * 4.0f;
+		m_unk0x2e4 = lo * 4.0f + (g_unk0x533838 - 1.0f);
 	}
 }
 
@@ -384,8 +397,8 @@ void cCarAIObject::FUN_00459460()
 // FUNCTION: LEGORACERS2 0x458540
 void cCarAIObject::FUN_00458540()
 {
-	if (g_unk0x554450 == 4 && m_unk0x60->m_unk0x58 > 0 && m_unk0x68 != 0 && g_unk0x554474->m_unk0x58 > 1
-		&& g_unk0x554474->m_unk0x58 < 7) {
+	int mode = g_unk0x554474->m_unk0x58;
+	if (g_unk0x554450 == 4 && m_unk0x60->m_unk0x58 > 0 && m_unk0x68 != 0 && mode >= 2 && mode <= 6) {
 		sCarAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];
 		m_unk0x1fc = node->m_pos;
 		m_unk0x1fc.m_y += 2.0f;
@@ -396,10 +409,13 @@ void cCarAIObject::FUN_00458540()
 			dir.m_z = -dir.m_z;
 		}
 		sVec3 up;
+		sVec3 none;
 		up.m_x = 0.0f;
 		up.m_y = 1.0f;
 		up.m_z = 0.0f;
-		sVec3 none = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		none.m_x = 0.0f;
+		none.m_y = 0.0f;
+		none.m_z = 0.0f;
 		m_unk0x208.FUN_004a5850(dir, none, up, 0);
 		m_unk0x318 = 1;
 		VTable0x60();
@@ -418,10 +434,10 @@ void cCarAIObject::VTable0x64(sVec3* p_a, sVec3* p_b)
 	m_unk0x288.m_y = 0.0f;
 	d.FUN_004a4c80();
 	float x = d.m_x * 15.0f;
-	d.m_z = d.m_z * 15.0f;
+	float z = d.m_z * 15.0f;
 	m_unk0x294.m_x -= x;
 	m_unk0x294.m_y -= d.m_y;
-	m_unk0x294.m_z -= d.m_z;
+	m_unk0x294.m_z -= z;
 	m_unk0x2a0 = 1;
 	m_unk0x26c = 1;
 	m_unk0x2c8 = 9;
