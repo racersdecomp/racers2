@@ -378,6 +378,34 @@ void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVe
 	FUN_00438c40();
 }
 
+// Hide the box: stop the voice and release the sprites and texts.
+// FUNCTION: LEGORACERS2 0x438540
+void cTextBox::FUN_00438540()
+{
+	m_active = 0;
+	FUN_00438c90();
+
+	int i;
+	for (i = 3; i >= 0; i--) {
+		if (m_lineTexts[i] != 0) {
+			m_lineTexts[i]->FUN_004b3920();
+			m_lineTexts[i] = 0;
+		}
+	}
+
+	if (m_text != 0) {
+		m_text->FUN_004b3920();
+		m_text = 0;
+	}
+
+	for (i = 10; i >= 0; i--) {
+		if (m_sprites[i] != 0) {
+			m_sprites[i]->FUN_004b2e00();
+			m_sprites[i] = 0;
+		}
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4385c0
 float cTextBox::FUN_004385c0(const wchar_t* p_text, float* p_width)
 {
@@ -806,4 +834,44 @@ void cTextBoxManager::FUN_004a2fe0()
 		delete m_boxes[0];
 		m_boxes[0] = 0;
 	}
+}
+
+// Show a text in the first free box; returns the box, or 0 when all are in use.
+// FUNCTION: LEGORACERS2 0x438fd0
+cTextBox* cTextBoxManager::FUN_00438fd0(const wchar_t* p_text, sVec2* p_a, sVec2* p_b, int p_id, int p_unk, int p_mode, int p_arg)
+{
+	for (int i = 0; i < 1; i++) {
+		if (m_boxes[i]->m_active == 0) {
+			m_boxes[i]->FUN_00437dc0(p_text, p_a, p_b, p_id, p_unk, p_mode, p_arg);
+			return m_boxes[i];
+		}
+	}
+
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x439030
+void cTextBoxManager::FUN_00439030()
+{
+	if (m_boxes[0]->m_active != 0) {
+		m_boxes[0]->FUN_00438540();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x439040
+void cTextBoxManager::FUN_00439040(float p_speed)
+{
+	m_boxes[0]->FUN_00438b50(p_speed);
+}
+
+// FUNCTION: LEGORACERS2 0x439050
+void cTextBoxManager::FUN_00439050(float p_speed)
+{
+	m_boxes[0]->m_baseSpeed = p_speed;
+}
+
+// FUNCTION: LEGORACERS2 0x439060
+float cTextBoxManager::FUN_00439060()
+{
+	return g_unk0x530a04;
 }

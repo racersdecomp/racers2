@@ -42,6 +42,9 @@
 // GLOBAL: LEGORACERS2 0x58b140
 cDisplay g_display;
 
+// GLOBAL: LEGORACERS2 0x549dfc
+cUnk0x549dfc* g_unk0x549dfc = (cUnk0x549dfc*) &g_display;
+
 // Layout checks.
 typedef char cDisplaySizeCheck[sizeof(cDisplay) == 0xc7f2c ? 1 : -1];
 typedef char cDisplayMaterialListCheck[offsetof(cDisplay, m_materialList) == 0x25148 ? 1 : -1];

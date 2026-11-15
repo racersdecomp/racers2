@@ -24,7 +24,7 @@ inline void cUnk0x46a100::FUN_0046a100(sVec3* p_out) { ((cCarBuilderScreen*) thi
 // statics, not reproduced), 0x4515c0 (the default cUnk0x54 at 0x56f638).
 
 // GLOBAL: LEGORACERS2 0x531b1c
-const float g_unk0x531b1c = 2.237f; // metres per second to miles per hour
+const float g_unk0x531b1c = 2.2374146f; // metres per second to miles per hour
 
 // GLOBAL: LEGORACERS2 0x531b20
 const float g_unk0x531b20 = 3.6f;
@@ -1282,6 +1282,9 @@ void cMiniFig::FUN_00451540(float p_a)
 // four are not matched.
 // GLOBAL: LEGORACERS2 0x56f638
 cUnk0x54 g_unk0x56f638;
+
+// GLOBAL: LEGORACERS2 0x5430f8
+cUnk0x5430f8* g_unk0x5430f8 = (cUnk0x5430f8*) &g_unk0x56f638;
 
 // FUNCTION: LEGORACERS2 0x451640
 void cMiniFigPart::VTable0x10(int p_contact_arg)

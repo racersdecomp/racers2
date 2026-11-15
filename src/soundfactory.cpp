@@ -12,6 +12,9 @@
 // GLOBAL: LEGORACERS2 0x6f9ae0
 cSoundFactory g_soundFactory = cSoundFactory("Sound");
 
+// GLOBAL: LEGORACERS2 0x54b9cc
+cObjectFactory* g_unk0x54b9cc = &g_soundFactory;
+
 // FUNCTION: LEGORACERS2 0x4ff930
 cObject* cSoundFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {

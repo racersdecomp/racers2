@@ -2259,7 +2259,54 @@ int cTerrain2::FUN_004cc7b0()
 	return cFile::FUN_004a2300(path.m_name);
 }
 
-// STUB: LEGORACERS2 0x4f6eb0
+// Keep the terrain heights as they were before the mod data is applied: height minus the mod
+// offset, clamped to 16 bits (editor only).
+// FUNCTION: LEGORACERS2 0x4f6df0
+void cTerrain2::FUN_004f6df0()
+{
+	if (FUN_0049a760()->VTable0x14() != 0) {
+		int size = m_width * m_height * 2;
+		m_unk0x4a8c = cMemManager::GetInstance()->Alloc(size, "Pre Offset Terrain Height Data");
+		int x = 0;
+		if (m_width > 0) {
+			do {
+				int y = 0;
+				if (m_height > 0) {
+					do {
+						int index = m_width * y + x;
+						int value = (int) m_points[index].m_height - (int) (short) m_unk0x4a88[index];
+						if (value < 0) {
+							value = 0;
+						}
+						else if (value > 0xffff) {
+							value = 0xffff;
+						}
+						y++;
+						((short*) m_unk0x4a8c)[index] = (short) value;
+					} while (y < m_height);
+				}
+
+				x++;
+			} while (x < m_width);
+		}
+	}
+}
+
+// Write the terrain mod data (ModData.hmd) to disk (editor only).
+// FUNCTION: LEGORACERS2 0x4f6eb0
 void cTerrain2::FUN_004f6eb0(int p_a)
 {
+	if (p_a != 0) {
+		m_unk0x4adc = 0;
+	}
+
+	sFileName path;
+	m_dir.FUN_004a2480(&path, "ModData.hmd");
+	if (m_unk0x4adc != 0) {
+		path.FUN_004a2380();
+	}
+
+	int size = m_height * m_width * 2;
+	cFile file(path.m_name, 1, 0);
+	file.Write(m_unk0x4a88, size);
 }

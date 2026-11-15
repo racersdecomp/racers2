@@ -16,6 +16,9 @@ const float g_skeletonPi = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x67a3f8
 cSkeletonFactory g_skeletonFactory = cSkeletonFactory("cSkeleton");
 
+// GLOBAL: LEGORACERS2 0x54a620
+cObjectFactory* g_unk0x54a620 = &g_skeletonFactory;
+
 // FUNCTION: LEGORACERS2 0x4c1da0
 int cSkeleton::VTable0x18(float p_time)
 {
@@ -66,7 +69,7 @@ void cSkeleton::VTable0x2c()
 	unsigned int flags = (m_unk0x18c |= 0x4000);
 	if ((flags & 0x2000) && (flags & 0x1000) && (flags & 4) != 1) {
 		if (m_unk0x284) {
-			if (!FUN_004f5d60()->VTable0x04((int) m_unk0x284)) {
+			if (!FUN_004f5d60()->VTable0x04((cUnk0x4e7f10*) m_unk0x284)) {
 				m_unk0x284->FUN_004e8090();
 				m_unk0x284->FUN_004e82b0();
 			}

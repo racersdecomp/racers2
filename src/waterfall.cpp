@@ -846,6 +846,9 @@ public:
 // GLOBAL: LEGORACERS2 0x67b6d8
 cWaterFallFactory g_waterFallFactory = cWaterFallFactory("cWaterFall");
 
+// GLOBAL: LEGORACERS2 0x54aaa0
+cObjectFactory* g_unk0x54aaa0 = &g_waterFallFactory;
+
 // FUNCTION: LEGORACERS2 0x4cfe30
 cObject* cWaterFallFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {

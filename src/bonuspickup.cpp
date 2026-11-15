@@ -351,3 +351,6 @@ cObject* cBonusPickupFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 
 // GLOBAL: LEGORACERS2 0x5781f8
 static cBonusPickupFactory g_bonusPickupFactory;
+
+// GLOBAL: LEGORACERS2 0x549334
+cObjectFactory* g_unk0x549334 = &g_bonusPickupFactory;

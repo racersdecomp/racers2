@@ -65,6 +65,9 @@ public:
 // GLOBAL: LEGORACERS2 0x56f788
 cBonusAIObjectFactory g_bonusAIObjectFactory = cBonusAIObjectFactory("cBonusAIObject");
 
+// GLOBAL: LEGORACERS2 0x543578
+cObjectFactory* g_unk0x543578 = &g_bonusAIObjectFactory;
+
 // GLOBAL: LEGORACERS2 0x56f7c0
 int cBonusAIObject::s_count = 0;
 

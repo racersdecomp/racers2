@@ -31,6 +31,9 @@ sLaserQuadDefaults g_laserQuadDefaults(sLaserUVRect(0.0f, 1.0f, 1.0f, 0.0f));
 // GLOBAL: LEGORACERS2 0x5726c8
 cLaserFactory g_laserFactory = cLaserFactory("cLaser");
 
+// GLOBAL: LEGORACERS2 0x5478ec
+cObjectFactory* g_unk0x5478ec = &g_laserFactory;
+
 // FUNCTION: LEGORACERS2 0x478110
 cLaser::cLaser(sLaserDesc* p_desc)
 	: cObject(9, p_desc, 0),

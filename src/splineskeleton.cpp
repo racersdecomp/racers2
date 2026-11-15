@@ -8,6 +8,9 @@
 // GLOBAL: LEGORACERS2 0x67bb00
 cSplineSkeletonFactory g_splineSkeletonFactory = cSplineSkeletonFactory("cSplineSkeleton");
 
+// GLOBAL: LEGORACERS2 0x54aca4
+cObjectFactory* g_unk0x54aca4 = &g_splineSkeletonFactory;
+
 // FUNCTION: LEGORACERS2 0x4d62b0
 cSplineSkeleton::cSplineSkeleton(sSplineSkeletonDesc* p_desc)
 	: cObject(7, p_desc, 0), m_spline(0), m_target(0), m_unk0x94(0), m_unk0xa0(0), m_unk0xa4(0), m_unk0xa8(0),

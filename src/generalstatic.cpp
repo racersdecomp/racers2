@@ -3,7 +3,7 @@
 #include "modelinstance.h"
 
 // The factory objects "cGeneralStatic" (0x578c18) and "cMergedGeneralStatic" (0x578c38) are built
-// by compiler-generated static initialisers at 0x4a3e10 / 0x4a3e40 (not reproduced here).
+// by compiler-generated static initialisers at 0x4a3e10 / 0x4a3e40 (constructor calls here).
 
 // FUNCTION: LEGORACERS2 0x4a3cd0
 cGeneralStatic::cGeneralStatic(cTypeId p_type, sObjectDesc* p_desc)
@@ -25,8 +25,16 @@ void cGeneralStatic::FUN_004a2f10()
 	cObject::FUN_004a2f10();
 }
 
+// Slot 1 of both factories (the original shares this one body between the two vtables).
+// VTABLE: LEGORACERS2 0x53533c
+class cGeneralStaticFactory : public cObjectFactory {
+public:
+	cGeneralStaticFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+};
+
 // FUNCTION: LEGORACERS2 0x4a3e60
-cObject* cObjectFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cGeneralStaticFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;
@@ -34,3 +42,15 @@ cObject* cObjectFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 
 	return new cGeneralStatic(9, p_desc);
 }
+
+// GLOBAL: LEGORACERS2 0x578c18
+cGeneralStaticFactory g_generalStaticFactory = cGeneralStaticFactory("cGeneralStatic");
+
+// GLOBAL: LEGORACERS2 0x578c38
+cGeneralStaticFactory g_mergedGeneralStaticFactory = cGeneralStaticFactory("cMergedGeneralStatic");
+
+// GLOBAL: LEGORACERS2 0x549a74
+cObjectFactory* g_unk0x549a74 = &g_generalStaticFactory;
+
+// GLOBAL: LEGORACERS2 0x549a78
+cObjectFactory* g_unk0x549a78 = &g_mergedGeneralStaticFactory;

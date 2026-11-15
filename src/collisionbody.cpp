@@ -177,9 +177,43 @@ void cUnk0x4d7eb0::FUN_004d8330(cUnk0x505300* p_box)
 	p_box->m_axis[2].FUN_004a4e00(m_placement.m_rot);
 }
 
-// Places the body (position, rotation about an axis, scale) and recomputes the model bounds with
-// D3DX vector helpers (0x43d1d0, 0x43d230, 0x404100); 890 bytes, not attempted.
-// STUB: LEGORACERS2 0x4d8460
+// Place the body: the box gets the rotation that takes the x axis to p_axis, the centre p_pos and
+// half extents (p_scale, 0, 0); the model bounds are recomputed and the body re-inserted.
+// FUNCTION: LEGORACERS2 0x4d8460
 void cUnk0x4d7eb0::FUN_004d8460(const sVec3* p_pos, const sVec3* p_axis, float p_scale)
 {
+	cUnk0x505300* box = m_model->m_unk0x04.m_unk0x0c;
+	sVec3 from;
+	from.m_x = 1.0f;
+	from.m_y = 0.0f;
+	from.m_z = 0.0f;
+	sMatrix33 rot;
+	rot.FUN_004a5290(from, *p_axis);
+
+	box->m_axis[0].m_x = rot.m_m[0][0];
+	box->m_axis[0].m_y = rot.m_m[1][0];
+	box->m_axis[0].m_z = rot.m_m[2][0];
+	box->m_axis[1].m_x = rot.m_m[0][1];
+	box->m_axis[1].m_y = rot.m_m[1][1];
+	box->m_axis[1].m_z = rot.m_m[2][1];
+	box->m_axis[2].m_x = rot.m_m[0][2];
+	box->m_axis[2].m_y = rot.m_m[1][2];
+	box->m_axis[2].m_z = rot.m_m[2][2];
+	box->m_centre = *p_pos;
+	from.m_y = 0.0f;
+	from.m_z = 0.0f;
+	box->m_half.m_x = p_scale;
+	from.m_x = p_scale;
+	box->m_half.m_y = from.m_y;
+	box->m_half.m_z = from.m_z;
+
+	FUN_inline_UpdatePriority();
+	m_model->FUN_inline_UpdateBounds();
+
+	if (m_unk0x3c.m_index != -1) {
+		FUN_004d8110();
+		FUN_004d8150();
+	}
+
+	m_unk0x88 |= 0x80000000;
 }

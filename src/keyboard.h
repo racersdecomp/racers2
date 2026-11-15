@@ -9,6 +9,8 @@
 // VTABLE: LEGORACERS2 0x53598c cInputDevice
 class cKeyboardDevice : public cInputDevice {
 public:
+	cKeyboardDevice() { m_type = 1; }
+
 	int VTable0x00(int p_flag);                // poll
 	int VTable0x04(unsigned int p_key);        // key down
 

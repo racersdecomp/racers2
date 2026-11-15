@@ -687,6 +687,9 @@ void sWaterSegment::FUN_00501880(const sVec3* p_offset)
 // GLOBAL: LEGORACERS2 0x6f9ba8
 cWaterCourseFactory g_waterCourseFactory = cWaterCourseFactory("cWaterCourse");
 
+// GLOBAL: LEGORACERS2 0x54ba5c
+cObjectFactory* g_unk0x54ba5c = &g_waterCourseFactory;
+
 // FUNCTION: LEGORACERS2 0x501af0
 cObject* cWaterCourseFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {

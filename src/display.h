@@ -597,7 +597,7 @@ public:
 	virtual void VTable0x10c(int, int);                                         // 0x10c: 0x4dc790
 	virtual unsigned int VTable0x110(unsigned char p_flags);            // 0x110: 0x4aeb50
 	virtual cTexture* GetTexture(int p_index);                          // 0x114: 0x4ac040
-	virtual void VTable0x118();                                         // 0x118: 0x4ea460
+	virtual cTextureObject* VTable0x118(char* p_name, int p_load);        // 0x118: 0x4ea460 find or create one of the 4 named textures (.AVI)
 	virtual void VTable0x11c(int p_index, int p_value);                  // 0x11c: 0x4db900
 	virtual int VTable0x120(sTextureRef*, int);                                         // 0x120: 0x4dfd10
 	virtual void VTable0x124(int p_mode);                               // 0x124: 0x4e0560 render-pass states

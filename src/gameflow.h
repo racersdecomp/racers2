@@ -325,9 +325,14 @@ void FUN_00494de0();
 
 // The movie player returned by FUN_0049a390: slot 0 plays a file.
 // The movie player returned by FUN_0049a390: slot 0 plays a file (w/g46 called it cGmMoviePlayer).
+// VTABLE: LEGORACERS2 0x53496c
 class cGmMoviePlayer {
 public:
-	virtual void VTable0x00(const char* p_name, int p_loop);
+	~cGmMoviePlayer() {} // (the static's atexit function, 0x49a3d0)
+
+	virtual void VTable0x00(const char* p_name, int p_loop); // 0x49a3e0
+	virtual void VTable0x04() {}                             // 0x479030
+	virtual int VTable0x08() { return 0; }                   // 0x473140
 };
 typedef cGmMoviePlayer cGfMoviePlayer;
 cGmMoviePlayer* FUN_0049a390();

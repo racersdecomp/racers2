@@ -71,6 +71,9 @@ public:
 
 static cSpotLightLinkerFactory g_spotLightLinkerFactory; // 0x6f9bc8
 
+// GLOBAL: LEGORACERS2 0x54ba8c
+cObjectFactory* g_unk0x54ba8c = &g_spotLightLinkerFactory;
+
 // FUNCTION: LEGORACERS2 0x501d80
 cObject* cSpotLightLinkerFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {

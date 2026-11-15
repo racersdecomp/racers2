@@ -5,6 +5,9 @@
 // GLOBAL: LEGORACERS2 0x6844e0
 cSkyBoxFactory g_skyBoxFactory = cSkyBoxFactory("cSkyBox");
 
+// GLOBAL: LEGORACERS2 0x54aff4
+cObjectFactory* g_unk0x54aff4 = &g_skyBoxFactory;
+
 // FUNCTION: LEGORACERS2 0x4e8ea0
 cSkyBox::cSkyBox(sObjectDesc* p_desc) : cObject(2, p_desc, 0), m_unk0x58(-1)
 {
@@ -38,9 +41,98 @@ cSkyBox::~cSkyBox()
 	FUN_004aa530();
 }
 
-// STUB: LEGORACERS2 0x4e8fc0
+// The six sky box face names (the first six pointers sit just before the factory pointer 0x54aff4).
+// GLOBAL: LEGORACERS2 0x54afdc
+char* g_unk0x54afdc[6] = {"_RT.TGA", "_LF.TGA", "_DN.TGA", "_UP.TGA", "_BK.TGA", "_FR.TGA"};
+
+// Load the model, normalise its first mesh group so the largest coordinate is 3932.16, and load the
+// face texture ("<name>.TGA") found by the suffix of the model's textures.
+// FUNCTION: LEGORACERS2 0x4e8fc0
 void cSkyBox::FUN_004a2f10()
 {
+	m_unk0x48->FUN_004a9880();
+	cObject::FUN_004a2f10();
+
+	cModel* model = m_unk0x48->m_unk0x08;
+	float x = 0;
+	float y = 0;
+	float z = 0;
+
+	sModelGroup* group = model->FUN_inline_FindGroup(1);
+	sModelMesh* meshes = group ? group->m_meshes : 0;
+	int numMeshes;
+	group = model->FUN_inline_FindGroup(1);
+	numMeshes = group ? group->m_numMeshes : 0;
+
+	cVertexBufferView* buffer = meshes->m_unk0x0c;
+	if (buffer->VTable0x04(0, 0, 0, 0) == 1) {
+		buffer->VTable0x4c(0);
+		for (int i = 0; i < buffer->VTable0x30(); i++) {
+			sVec3* v = buffer->VTable0x58();
+			if (x < v->m_x) {
+				x = v->m_x;
+			}
+			if (y < v->m_y) {
+				y = v->m_y;
+			}
+			if (z < v->m_z) {
+				z = v->m_z;
+			}
+			buffer->VTable0x50();
+		}
+		buffer->VTable0x08(0);
+	}
+
+	float largest = x;
+	if (largest <= y) {
+		largest = y;
+	}
+	if (largest <= z) {
+		largest = z;
+	}
+	float scale = 3932.16f / largest;
+
+	for (int m = 0; m < numMeshes; m++) {
+		group = model->FUN_inline_FindGroup(1);
+		meshes = group ? group->m_meshes : 0;
+		buffer = meshes[m].m_unk0x0c;
+		if (buffer->VTable0x04(0, 0, 0, 0) == 1) {
+			buffer->VTable0x4c(0);
+			for (int i = 0; i < buffer->VTable0x30(); i++) {
+				sVec3* v = buffer->VTable0x58();
+				v->m_x = scale * v->m_x;
+				v->m_y = scale * v->m_y;
+				v->m_z = scale * v->m_z;
+				buffer->VTable0x50();
+			}
+			buffer->VTable0x08(1);
+		}
+	}
+
+	for (int t = 0; t < model->m_resources.m_count0; t++) {
+		cTextureObject* texture = g_renderer->VTable0x114(model->m_resources.FUN_004a97e0(t));
+		if (texture != 0) {
+			char* name = texture->m_name;
+			int len = strlen(name);
+			if (len > 7) {
+				int face;
+				for (face = 0; face < 6; face++) {
+					if (strcmp(name + len - 7, g_unk0x54afdc[face]) == 0) {
+						break;
+					}
+				}
+				if (face < 6) {
+					char path[0x80];
+					FUN_inline_Memcpy(path, name, len + 1);
+					strcpy(path + len - 7, ".TGA");
+					m_unk0x58 = g_renderer->FUN_004c0b70(path, 0, -1, 1, 1);
+					break;
+				}
+			}
+		}
+	}
+
+	g_renderer->FUN_004c1540(&model->m_resources, m_unk0x58);
 }
 
 // FUNCTION: LEGORACERS2 0x4e9360

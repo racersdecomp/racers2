@@ -55,6 +55,9 @@ const float g_unk0x56cbf0 = g_pi + g_pi + g_pi + g_pi;
 // GLOBAL: LEGORACERS2 0x56cbd0
 cGoldenBrickFactory g_goldenBrickFactory = cGoldenBrickFactory("cGoldenBrick");
 
+// GLOBAL: LEGORACERS2 0x541e68
+cObjectFactory* g_unk0x541e68 = &g_goldenBrickFactory;
+
 // Sine table the original builds on first use (0x578cc0, guard 0x5790c0; shared with other units).
 static int s_sineTableReady;
 static float s_sineTable[0x100];

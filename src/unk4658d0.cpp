@@ -57,6 +57,8 @@ sChFrameTable g_unk0x5463d8;
 
 sChFrameTable::sChFrameTable()
 {
+	// the original has this name as static data (the rest is filled by the initialiser)
+	m_e[0].m_name = "TopDown0";
 	m_e[3].m_unk0x10 = k_unk0x532784 * 0.05f;
 	m_e[0].m_unk0x0c = m_e[3].m_unk0x10 + k_unk0x53277c;
 	m_e[0].m_unk0x04 = k_unk0x53277c;

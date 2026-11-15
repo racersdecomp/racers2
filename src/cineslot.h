@@ -32,7 +32,7 @@ struct sCineTargetP {
 
 class cCineTarget {
 public:
-	virtual void VTable0x00();
+	virtual int VTable0x00(int p_flag); // nonzero when the object moves (velocity at 0xc0)
 	virtual void VTable0x04();
 	virtual void VTable0x08();
 	virtual void VTable0x0c();

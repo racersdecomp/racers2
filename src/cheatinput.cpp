@@ -22,8 +22,77 @@ float g_cheatValueA = g_cheatConstA * 3.0f - g_cheatConstA;
 // GLOBAL: LEGORACERS2 0x561154
 float g_cheatValueB = 1.0f / g_cheatConstB;
 
-// The 16 sequences (a table in the original's data, followed by a command line switch string).
-extern const sComboStep* g_cheatSequences[16];
+// The 16 sequences (a table in the original's data, preceded in .rdata by the sequences themselves,
+// each ended by a record with a negative key; they are laid out in address order).
+// GLOBAL: LEGORACERS2 0x52fb78
+const sComboStep g_cheatSequence0[] = { { 0, 3, 1 }, { 2, 3, 1 }, { 1, 3, 1 }, { 3, 3, 1 }, { 0, 1, 1 }, { 2, 1, 1 }, { 1, 1, 1 }, { 3, 1, 1 }, { -1, -1, 0 } };
+
+// GLOBAL: LEGORACERS2 0x52fbe8
+const sComboStep g_cheatSequence1[] = { { 1, 1, 1 }, { 2, 2, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { 3, 2, 1 }, { 0, 1, 1 }, { -1, -1, 0 } };
+
+// GLOBAL: LEGORACERS2 0x52fc40
+const sComboStep g_cheatSequence2[] = { { 2, 1, 1 }, { 1, 2, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { 0, 2, 1 }, { 3, 1, 1 }, { -1, -1, 0 } };
+
+// GLOBAL: LEGORACERS2 0x52fc98
+const sComboStep g_cheatSequence3[] = { { 3, 1, 1 }, { 0, 1, 1 }, { 2, 3, 1 }, { 3, 1, 1 }, { 1, 1, 1 }, { 2, 3, 1 }, { -1, -1, 0 } };
+
+// GLOBAL: LEGORACERS2 0x52fcf0
+const sComboStep g_cheatSequence4[] = { { 0, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 2, 1, 1 }, { 0, 1, 1 }, { 3, 1, 1 }, { 1, 1, 1 }, { -1, -1, 0 } };
+
+// GLOBAL: LEGORACERS2 0x52fd90
+const sComboStep g_cheatSequence6[] = { { 0, 2, 1 }, { 1, 2, 1 }, { 0, 2, 1 }, { 1, 2, 1 }, { 2, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { -1, -1, 0 } };
+
+// GLOBAL: LEGORACERS2 0x52fdf0
+const sComboStep g_cheatSequence7[] = { { 0, 2, 1 }, { 1, 2, 1 }, { 0, 2, 1 }, { 1, 2, 1 }, { 3, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { -1, -1, 0 } };
+
+// GLOBAL: LEGORACERS2 0x52fe50
+const sComboStep g_cheatSequence5[] = { { 0, 2, 1 }, { 1, 2, 1 }, { 0, 2, 1 }, { 1, 2, 1 }, { 2, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { -1, -1, 0 } };
+
+// GLOBAL: LEGORACERS2 0x52feb0
+const sComboStep g_cheatSequence8[] = { { 0, 2, 1 }, { 1, 2, 1 }, { 0, 2, 1 }, { 1, 2, 1 }, { 3, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { -1, -1, 0 } };
+
+// GLOBAL: LEGORACERS2 0x52ff10
+const sComboStep g_cheatSequence9[] = { { 1, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 2, 2, 1 }, { -1, -1, 0 } };
+
+// GLOBAL: LEGORACERS2 0x52ff80
+const sComboStep g_cheatSequence10[] = { { 0, 1, 1 }, { 2, 3, 1 }, { 1, 1, 1 }, { 2, 3, 1 }, { 0, 1, 1 }, { 2, 3, 1 }, { 1, 1, 1 }, { 2, 3, 1 }, { -1, -1, 0 } };
+
+// GLOBAL: LEGORACERS2 0x52fff0
+const sComboStep g_cheatSequence11[] = { { 0, 4, 1 }, { 1, 4, 1 }, { 2, 4, 1 }, { 3, 4, 1 }, { -1, -1, 0 } };
+
+// GLOBAL: LEGORACERS2 0x530030
+const sComboStep g_cheatSequence12[] = { { 0, 3, 1 }, { 1, 3, 1 }, { 2, 3, 1 }, { 3, 3, 1 }, { 0, 3, 1 }, { 1, 3, 1 }, { -1, -1, 0 } };
+
+// GLOBAL: LEGORACERS2 0x530088
+const sComboStep g_cheatSequence13[] = { { 0, 1, 1 }, { 1, 1, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { -1, -1, 0 } };
+
+// GLOBAL: LEGORACERS2 0x530188
+const sComboStep g_cheatSequence14[] = { { 0, 10, 1 }, { -1, -1, 0 } };
+
+// GLOBAL: LEGORACERS2 0x5301a0
+const sComboStep g_cheatSequence15[] = { { 1, 10, 1 }, { -1, -1, 0 } };
+
+// GLOBAL: LEGORACERS2 0x53ec88
+const sComboStep* g_cheatSequences[16] = {
+	g_cheatSequence0,
+	g_cheatSequence1,
+	g_cheatSequence2,
+	g_cheatSequence3,
+	g_cheatSequence4,
+	g_cheatSequence5,
+	g_cheatSequence6,
+	g_cheatSequence7,
+	g_cheatSequence8,
+	g_cheatSequence9,
+	g_cheatSequence10,
+	g_cheatSequence11,
+	g_cheatSequence12,
+	g_cheatSequence13,
+	g_cheatSequence14,
+	g_cheatSequence15
+};
+
+// The command line switch string follows the table in the original's data.
 extern char g_cheatSwitch[];
 int FUN_004b4a60(const char* p_switch); // is a command line switch present
 

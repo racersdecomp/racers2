@@ -2,6 +2,9 @@
 
 #include "maths.h"
 #include "terrain.h"
+#include "random.h"
+#include "aisupervisor.h"
+#include "cineslot.h"
 
 // Unit 0x45c230 - 0x45c490. Static initialisers in order: 2 pi (0x45c230/0x45c240), g_unk0x56f998
 // (0x45c250/0x45c260), g_unk0x56f990 (0x45c280/0x45c290), g_unk0x56f9a8 (0x45c2b0/0x45c2c0),
@@ -45,8 +48,35 @@ int cCineController::VTable0x10(int p_slot)
 	return g_unk0x5544dc[p_slot];
 }
 
-// STUB: LEGORACERS2 0x45c380
+// Fill p_entries with one candidate shot per player: the player's car is the followed object, the
+// priority comes from the AI object (at least 8 for the player the slot belongs to).
+// FUNCTION: LEGORACERS2 0x45c380
 int cCineController::VTable0x14(int p_slot, int p_count, void* p_entries)
 {
-	return 0;
+	float extra = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * 3.0f;
+	if (g_unk0x53e3c0->m_count < 1) {
+		return g_unk0x53e3c0->m_count;
+	}
+
+	sCineEntry* entry = (sCineEntry*) p_entries;
+	for (int i = 0; i < g_unk0x53e3c0->m_count; i++, entry++) {
+		cAIObject* player = (cAIObject*) g_unk0x53e3c0->m_players[i];
+		*entry = g_unk0x56fa28;
+		int priority = player->FUN_0044a870();
+		if (p_slot == *(int*) ((char*) player + 0x58) && priority < 8) {
+			priority = 8;
+		}
+		char* object = *(char**) ((char*) player + 0x1e8);
+		entry->m_unk0x34 = object ? (cCineTarget*) (object + 0x58) : 0;
+		entry->m_unk0x04 = priority;
+		entry->m_unk0x58 = 7.5f;
+		if (priority == 9) {
+			entry->m_unk0x54 = 1.5f;
+		}
+		else {
+			entry->m_unk0x54 = extra + 1.5f;
+		}
+	}
+
+	return g_unk0x53e3c0->m_count;
 }

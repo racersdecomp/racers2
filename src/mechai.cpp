@@ -89,6 +89,9 @@ float g_unk0x56f820 = 1.0f / g_unk0x0251;
 // GLOBAL: LEGORACERS2 0x56f828
 cMechAIObjectFactory g_mechAIObjectFactory = cMechAIObjectFactory("cMechAIObject");
 
+// GLOBAL: LEGORACERS2 0x5435a8
+cObjectFactory* g_unk0x5435a8 = &g_mechAIObjectFactory;
+
 // FUNCTION: LEGORACERS2 0x4598e0
 cObject* cMechAIObjectFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {

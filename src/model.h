@@ -225,7 +225,7 @@ public:
 	virtual void VTable0x14() = 0;
 	virtual void VTable0x18() = 0;
 	virtual void VTable0x1c() = 0;
-	virtual void VTable0x20() = 0;
+	virtual void VTable0x20(int p_flag) = 0; // (7) clear the buffers? (0x4a3 movie player)
 	virtual void VTable0x24() = 0;
 	virtual void VTable0x28() = 0;
 	virtual void VTable0x2c(sQuat* p_rot, sVec3* p_pos) = 0; // set the world transform
@@ -571,6 +571,39 @@ struct sBlendVertex {
 	sVec3* m_positions;       // 0x08 "Vector positions"
 };
 
+// Bones of the skeleton that owns a skin (0x4e8090, 0x4f5dd0 read them).
+// SIZE 0x48
+struct sSkinBone {
+	char m_unk0x00[0x2c]; // 0x00
+	sQuat m_rot;          // 0x2c
+	sVec3 m_pos;          // 0x3c
+};
+
+struct sSkinOwner {
+	char m_unk0x00[0x190]; // 0x00
+	int m_numBones;        // 0x190
+	sSkinBone* m_bones;    // 0x194
+};
+
+// One bone influence: a position in the bone's space and its weight (1/256 units).
+// SIZE 0x10
+struct sSkinInfluence {
+	float m_x;      // 0x00
+	float m_y;      // 0x04
+	float m_z;      // 0x08
+	short m_weight; // 0x0c
+	short m_bone;   // 0x0e
+};
+
+// One vertex of the skin ("blend vertices" data).
+// SIZE 0x30
+struct sSkinVertex {
+	sSkinInfluence m_inf[2]; // 0x00
+	float m_out[3];          // 0x20 the skinned position
+	short m_count;           // 0x2c number of influences
+	short m_unk0x2e;         // 0x2e cleared
+};
+
 // Skin of a model (the "SKN0" chunk), 0x20 bytes. Unit 0x4e7ef0 (blendvertices.cpp). The name is
 // a guess.
 // SIZE 0x20
@@ -581,11 +614,11 @@ public:
 	void FUN_004e8090();
 	void FUN_004e82b0();
 
-	int m_unk0x00;            // 0x00
+	sSkinOwner* m_unk0x00;    // 0x00 the skeleton
 	cModel* m_model;          // 0x04
 	int m_unk0x08;            // 0x08
-	int m_unk0x0c;            // 0x0c
-	int m_numVertices;        // 0x10
+	int m_unk0x0c;            // 0x0c number of sSkinVertex in m_blend
+	int m_numVertices;        // 0x10 number of meshes (entries of m_vertices)
 	int m_unk0x14;            // 0x14
 	void* m_blend;            // 0x18 "blend vertices"
 	sBlendVertex* m_vertices; // 0x1c

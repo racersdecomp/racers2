@@ -18,7 +18,8 @@ extern int g_physicalCount;
 extern cObject** g_physicalList;
 extern cObject** g_collidableList;
 extern cUnk0x67a090 g_unk0x67a090;
-extern unsigned int g_unk0x549bb8; // frame counter
+// GLOBAL: LEGORACERS2 0x549bb8
+unsigned int g_unk0x549bb8 = 0x40000000; // frame counter
 extern float g_unk0x5790d4;        // frame time step
 extern const float g_unk0x5368dc;  // 0.3 (wheel.cpp)
 

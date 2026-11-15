@@ -47,6 +47,9 @@ public:
 // GLOBAL: LEGORACERS2 0x56ec50
 cLegoTerrainFactory g_legoTerrainFactory;
 
+// GLOBAL: LEGORACERS2 0x542ee0
+cObjectFactory* g_unk0x542ee0 = &g_legoTerrainFactory;
+
 // FUNCTION: LEGORACERS2 0x44b220
 cObject* cLegoTerrainFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {

@@ -54,8 +54,8 @@ const char* const g_unk0x530c7c[8] = {"intro3_workman2pos", "default_workman2pos
 
 // Which character is where, by foyer state: (position name index, challenge visible) pairs.
 // GLOBAL: LEGORACERS2 0x530c9c
-const int g_unk0x530c9c[8][8] = {{0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 1, 0, 1, 0, 1, 0}, {2, 1, 0, 0, 0, 0, 0, 0},
-								 {2, 1, 2, 1, 0, 0, 0, 0}, {2, 1, 2, 1, 2, 1, 0, 0}, {2, 1, 2, 1, 2, 1, 2, 1},
+const int g_unk0x530c9c[8][8] = {{0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}, {1, 0, 1, 0, 1, 0, 1, 0},
+								 {2, 1, 0, 0, 0, 0, 0, 0}, {2, 1, 2, 1, 0, 0, 0, 0}, {2, 1, 2, 1, 2, 1, 0, 0},
 								 {2, 1, 2, 1, 2, 1, 2, 1}, {2, 1, 2, 1, 2, 1, 2, 1}};
 
 // GLOBAL: LEGORACERS2 0x541c0c

@@ -1,8 +1,69 @@
 #include "inputtail.h"
+#include "keyboard.h"
+#include "mouse.h"
+#include "joystick.h"
+#include "controller.h"
+#include "window.h"
 
 #include <string.h>
 
+#pragma comment(lib, "dinput8.lib")
+#pragma comment(lib, "dxguid.lib")
+
 int FUN_004aed00(LPDIRECTINPUTDEVICE8 p_device, HRESULT p_result, const char* p_what);
+
+// Initialise DirectInput: create the DirectInput 8 object, the keyboard and the mouse (both added
+// to the device list and set up in exclusive-free "foreground / non-exclusive" mode), enumerate the
+// joysticks (cJoystick objects are added by the enumeration callback) and acquire everything.
+// FUNCTION: LEGORACERS2 0x4aed30
+int cInputManager::VTable0x04()
+{
+	SetActiveWindow(g_unk0x67a4a0.m_hwnd);
+	g_unk0x653114 = DirectInput8Create(g_unk0x67a4a0.m_hInstance, DIRECTINPUT_VERSION, IID_IDirectInput8A, (void**) &m_directInput, NULL);
+	if (g_unk0x653114 != 0) {
+		return 0;
+	}
+
+	m_keyboard = new cKeyboardDevice;
+	LPDIRECTINPUTDEVICE8 device;
+	g_unk0x653114 = m_directInput->CreateDevice(GUID_SysKeyboard, &device, NULL);
+	m_keyboard->m_device = device;
+	FUN_004aed00(device, g_unk0x653114, "CreateDevice");
+	g_unk0x653114 = m_keyboard->m_device->SetCooperativeLevel(g_unk0x67a4a0.m_hwnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
+	FUN_004aed00(device, g_unk0x653114, "IDirectInputDevice8_SetCooperativeLevel");
+	g_unk0x653114 = m_keyboard->m_device->SetDataFormat(&c_dfDIKeyboard);
+	FUN_004aed00(device, g_unk0x653114, "IDirectInputDevice8_SetDataFormat");
+	FUN_004af090(m_keyboard);
+
+	m_mouse = new cMouseDevice;
+	g_unk0x653114 = m_directInput->CreateDevice(GUID_SysMouse, &device, NULL);
+	m_mouse->m_device = device;
+	FUN_004aed00(device, g_unk0x653114, "SetDeviceObject");
+	g_unk0x653114 = m_mouse->m_device->SetCooperativeLevel(g_unk0x67a4a0.m_hwnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
+	FUN_004aed00(device, g_unk0x653114, "IDirectInputDevice8_SetCooperativeLevel");
+	g_unk0x653114 = m_mouse->m_device->SetDataFormat(&c_dfDIMouse);
+	FUN_004aed00(device, g_unk0x653114, "IDirectInputDevice8_SetDataFormat");
+	FUN_004af090(m_mouse);
+
+	g_unk0x653114 = m_mouse->m_device->EnumObjects(FUN_004ec450, m_mouse, DIDFT_ALL);
+	FUN_004aed00(device, g_unk0x653114, "IDirectInputDevice8_EnumObjects");
+	g_unk0x653114 = m_directInput->EnumDevices(DI8DEVCLASS_GAMECTRL, FUN_004edb50, NULL, DIEDFL_ATTACHEDONLY);
+	FUN_004aed00(device, g_unk0x653114, "IDirectInput_EnumDevices");
+
+	m_keyboard->m_active = 1;
+	m_mouse->m_active = 1;
+
+	int i = 0;
+	cInputDevice* pad = ((cInputManager*) g_unk0x549e80)->VTable0x10(0, 3);
+	while (pad != 0) {
+		pad->m_active = 1;
+		i++;
+		pad = ((cInputManager*) g_unk0x549e80)->VTable0x10(i, 3);
+	}
+
+	FUN_004af130();
+	return 1;
+}
 
 // FUNCTION: LEGORACERS2 0x4af000
 int cInputManager::VTable0x00(int p_time)
@@ -137,3 +198,9 @@ void cInputDevice::FUN_004af1e0()
 		m_name[0] = '\0';
 	}
 }
+
+extern cInputManager g_unk0x653080; // 0x653080 (joystick.h)
+class cControllerInputManager;       // controller.h's view of the same object
+
+// GLOBAL: LEGORACERS2 0x549e80
+cControllerInputManager* g_unk0x549e80 = (cControllerInputManager*) &g_unk0x653080;

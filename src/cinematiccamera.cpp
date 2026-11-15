@@ -26,6 +26,9 @@ public:
 // GLOBAL: LEGORACERS2 0x56f868
 cCinematicCameraFactory g_cinematicCameraFactory;
 
+// GLOBAL: LEGORACERS2 0x5435bc
+cObjectFactory* g_unk0x5435bc = &g_cinematicCameraFactory;
+
 // FUNCTION: LEGORACERS2 0x45b220
 cObject* cCinematicCameraFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
@@ -40,6 +43,9 @@ public:
 
 // GLOBAL: LEGORACERS2 0x56f930
 cCinematicTargetFactory g_cinematicTargetFactory;
+
+// GLOBAL: LEGORACERS2 0x5435c0
+cObjectFactory* g_unk0x5435c0 = &g_cinematicTargetFactory;
 
 // FUNCTION: LEGORACERS2 0x45b280
 cObject* cCinematicTargetFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
@@ -200,3 +206,6 @@ cCinematicNullCamera::cCinematicNullCamera()
 
 // GLOBAL: LEGORACERS2 0x56f888
 cCinematicNullCamera g_unk0x56f888;
+
+// GLOBAL: LEGORACERS2 0x5435c4
+void* g_unk0x5435c4 = &g_unk0x56f888;

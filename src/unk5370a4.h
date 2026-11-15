@@ -1,19 +1,21 @@
 #ifndef UNK5370A4_H
 #define UNK5370A4_H
 
+#include "model.h"
+
 // A tiny polymorphic base and one subclass, only instantiated as a function-local static in
 // 0x4f5d60. Names are placeholders: nothing identifies what the objects are for.
 // VTABLE: LEGORACERS2 0x5370a4
 class cUnk0x5370a4 {
 public:
 	virtual ~cUnk0x5370a4() {}
-	virtual int VTable0x04(int) { return 0; } // 0x403900
+	virtual int VTable0x04(cUnk0x4e7f10*) { return 0; } // 0x403900
 };
 
 // VTABLE: LEGORACERS2 0x53709c
 class cUnk0x53709c : public cUnk0x5370a4 {
 public:
-	virtual int VTable0x04(int p_a); // 0x4f5dd0 (768 bytes, left as a stub)
+	virtual int VTable0x04(cUnk0x4e7f10* p_skin); // 0x4f5dd0: skin the vertices and copy them into the meshes
 };
 
 cUnk0x5370a4* FUN_004f5d60();

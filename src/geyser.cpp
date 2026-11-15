@@ -19,6 +19,9 @@ const float c_geyserPi = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x5726a8
 cGeyserFactory g_geyserFactory = cGeyserFactory("cGeyser");
 
+// GLOBAL: LEGORACERS2 0x5477e0
+cObjectFactory* g_unk0x5477e0 = &g_geyserFactory;
+
 // Counts the updates; selects the texture of a new particle.
 // GLOBAL: LEGORACERS2 0x5726c4
 int g_geyserTick;
@@ -29,6 +32,14 @@ cObject* cGeyserFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 	char* desc = (char*) p_desc;
 	g_unk0x55449c->m_unk0x7c->FUN_004780b0((const sVec3*) (desc + 0x34), (const int*) (desc + 0x44), *(float*) (desc + 0x40));
 	return (cObject*) 1;
+}
+
+// FUNCTION: LEGORACERS2 0x477550
+cGeyser::cGeyser() : m_maxAge(4.0f)
+{
+	for (int i = 0; i < 4; i++) {
+		m_tex[i].m_unk0x00 = 0;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4775a0

@@ -148,6 +148,9 @@ extern sVec3Init g_unk0x6e4e58;
 // GLOBAL: LEGORACERS2 0x67b7a8
 cSplineFactory g_splineFactory = cSplineFactory("cSpline");
 
+// GLOBAL: LEGORACERS2 0x54ab28
+cObjectFactory* g_unk0x54ab28 = &g_splineFactory;
+
 // GLOBAL: LEGORACERS2 0x67b710
 cSplineBasis g_splineBasis(3, 1.2f);
 

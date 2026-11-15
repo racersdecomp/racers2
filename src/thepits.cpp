@@ -75,6 +75,9 @@ public:
 // GLOBAL: LEGORACERS2 0x56f698
 cThePitsFactory g_thePitsFactory;
 
+// GLOBAL: LEGORACERS2 0x543508
+cObjectFactory* g_unk0x543508 = &g_thePitsFactory;
+
 // FUNCTION: LEGORACERS2 0x451c60
 cObject* cThePitsFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {

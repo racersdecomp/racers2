@@ -46,6 +46,9 @@ const float c_starPi = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x572710
 cShootingStarsFactory g_shootingStarsFactory = cShootingStarsFactory("cShootingStars");
 
+// GLOBAL: LEGORACERS2 0x5478f8
+cObjectFactory* g_unk0x5478f8 = &g_shootingStarsFactory;
+
 // FUNCTION: LEGORACERS2 0x479060
 cShootingStars::cShootingStars(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 {
