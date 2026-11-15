@@ -166,7 +166,7 @@ public:
 	virtual int Init();                                                 // 0x000: 0x4ac130
 	virtual void Shutdown();                                            // 0x004: 0x4ad060
 	virtual void VTable0x008();                                         // 0x008: 0x4dbab0
-	virtual void VTable0x00c();                                         // 0x00c: 0x4dd130
+	virtual int VTable0x00c();                                         // 0x00c: 0x4dd130
 	virtual void VTable0x010();                                         // 0x010: 0x4dd230
 	virtual void VTable0x014();                                         // 0x014: 0x4038d0
 	virtual void VTable0x018();                                         // 0x018: 0x4038d0
@@ -199,8 +199,8 @@ public:
 	virtual void VTable0x084();                                         // 0x084: 0x4de460
 	virtual void VTable0x088(int);                                         // 0x088: 0x4dee20
 	virtual void VTable0x08c(int);                                         // 0x08c: 0x4dee90
-	virtual void VTable0x090();                                         // 0x090: 0x4deed0
-	virtual void VTable0x094(int, int, int);                                         // 0x094: 0x4deff0
+	virtual void VTable0x090(unsigned int);                                         // 0x090: 0x4deed0
+	virtual void VTable0x094(int, unsigned int, int);                                         // 0x094: 0x4deff0
 	virtual void VTable0x098(int);                                      // 0x098: 0x4dc7f0
 	virtual void VTable0x09c(unsigned int);                                         // 0x09c: 0x4dc8c0
 	virtual void VTable0x0a0();                                         // 0x0a0: 0x4dc900
@@ -241,7 +241,7 @@ public:
 	virtual void SetUnk0xc7a2c(float p_value);                          // 0x12c: 0x4ac070
 	virtual void VTable0x130(int p_value);                              // 0x130: 0x4ac080
 	virtual UINT GetMaxTextureSize();                                   // 0x134: 0x4ac0a0
-	virtual void VTable0x138();                                         // 0x138: 0x4e02d0
+	virtual void VTable0x138(const void*, int);                                         // 0x138: 0x4e02d0
 	virtual void VTable0x13c();                                         // 0x13c: 0x4e03d0
 	virtual void VTable0x140();                                         // 0x140: 0x4e0db0
 	virtual void VTable0x144(int, int, float, float);                                         // 0x144: 0x4df6b0
@@ -287,6 +287,7 @@ public:
 	void FUN_004df760();
 	void FUN_004dfec0(float* p_colour);
 	void FUN_004e1e60(int p_value);
+	void FUN_004e1fa0();
 	int FUN_004dff90();
 	unsigned int FUN_004dffa0();
 	int FUN_004dc000();
@@ -399,6 +400,9 @@ inline void cDisplay::SetRenderState(D3DRENDERSTATETYPE p_state, DWORD p_value)
 	}
 }
 
+void FUN_004ddeb0(float* p_a, const float* p_b); // a = a * b (4x4 matrices)
+
+extern HWND g_unk0x67a4a0;
 extern HRESULT g_unk0x653078;
 extern sDisplayOptions* g_unk0x65307c;
 

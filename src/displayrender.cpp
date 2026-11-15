@@ -1,3 +1,4 @@
+#include "app.h"
 #include "display.h"
 #include "maths.h"
 #include "model.h"
@@ -14,6 +15,10 @@ inline int FUN_inline_DisplayFloatToInt(float p_f)
 	__asm fistp i
 	return i;
 }
+
+// Hand-written copy: the source pointer lives in a local (which the compiler puts in a dead
+// parameter slot), the size is an immediate, dwords first and then the remaining bytes.
+#define COPY_MEMORY(p_dst, p_src, p_size, p_label)                                                	{                                                                                              		void* copySrc = (p_src);                                                                   		__asm mov edx, p_size __asm mov edi, p_dst __asm mov ecx, edx __asm mov esi, copySrc       		__asm shr ecx, 2 __asm jecxz p_label##_bytes __asm rep movsd __asm p_label##_bytes:        		__asm mov ecx, edx __asm and ecx, 3 __asm je p_label##_done __asm rep movsb                		__asm p_label##_done:                                                                      	}
 
 // By-value float parameters of an inlined call stay on the FPU stack, which gives the original's
 // fld / fstp copies.
@@ -121,6 +126,42 @@ void cDisplay::FUN_004dd0b0(int p_index)
 	VTable0x0c8(material->m_unk0x48);
 }
 
+// FUNCTION: LEGORACERS2 0x4dd130
+int cDisplay::VTable0x00c()
+{
+	if (m_unk0xc7ed0 != 0) {
+		cApp* app = FUN_0049a760();
+		if (app->VTable0x94() != 0 || (GetActiveWindow() == g_unk0x67a4a0 && IsIconic(g_unk0x67a4a0) == 0)) {
+			HRESULT result = m_device->TestCooperativeLevel();
+			if (result != D3DERR_DEVICELOST) {
+				if (result == D3DERR_DEVICENOTRESET) {
+					FUN_004db9c0();
+					if (m_device->Reset(&m_presentParams) == 0) {
+						FUN_004bf6e0();
+						CreateVertexBuffers();
+						FUN_004dc000();
+					}
+					m_device->TestCooperativeLevel();
+					ResetStates();
+				}
+				if (m_device->BeginScene() == 0) {
+					int value;
+					if (m_unk0x4d0 <= 3 && IsHardwareTnL() != 1) {
+						value = 0;
+					}
+					else {
+						value = 1;
+					}
+					m_unk0xc6270 = value;
+					FUN_004e1fa0();
+					return 1;
+				}
+			}
+		}
+	}
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4dd230
 void cDisplay::VTable0x010()
 {
@@ -211,6 +252,20 @@ float cDisplay::VTable0x064(const float* p_in, float* p_out)
 	return w;
 }
 
+// FUNCTION: LEGORACERS2 0x4ddeb0
+void FUN_004ddeb0(float* p_a, const float* p_b)
+{
+	float tmp[4][4];
+	float (*a)[4] = (float (*)[4]) p_a;
+	const float (*b)[4] = (const float (*)[4]) p_b;
+	for (int i = 0; i < 4; i++) {
+		for (int j = 0; j < 4; j++) {
+			tmp[i][j] = a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j] + a[i][3] * b[3][j];
+		}
+	}
+	COPY_MEMORY(p_a, tmp, 0x40, copy)
+}
+
 // FUNCTION: LEGORACERS2 0x4de080
 void cDisplay::VTable0x030(const sMatrix33* p_rot, const sVec3* p_pos)
 {
@@ -263,6 +318,85 @@ void cDisplay::VTable0x08c(int)
 		VTable0x094(0, 0, 0);
 		VTable0x094(1, 0, 0);
 		VTable0x094(2, 0, 0);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4deed0
+void cDisplay::VTable0x090(unsigned int p_func)
+{
+	if (m_unk0x24570 == 1) {
+		switch (p_func) {
+		case 0:
+			SetRenderState((D3DRENDERSTATETYPE) 0x38, 1);
+			break;
+		case 1:
+			SetRenderState((D3DRENDERSTATETYPE) 0x38, 2);
+			break;
+		case 2:
+			SetRenderState((D3DRENDERSTATETYPE) 0x38, 3);
+			break;
+		case 3:
+			SetRenderState((D3DRENDERSTATETYPE) 0x38, 4);
+			break;
+		case 4:
+			SetRenderState((D3DRENDERSTATETYPE) 0x38, 5);
+			break;
+		case 5:
+			SetRenderState((D3DRENDERSTATETYPE) 0x38, 6);
+			break;
+		case 6:
+			SetRenderState((D3DRENDERSTATETYPE) 0x38, 7);
+			break;
+		case 7:
+			SetRenderState((D3DRENDERSTATETYPE) 0x38, 8);
+			break;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4deff0
+void cDisplay::VTable0x094(int p_which, unsigned int p_op, int p_ref)
+{
+	if (m_unk0x24570 == 1) {
+		int state = p_which;
+		switch (state) {
+		case 0:
+			state = 0x35;
+			break;
+		case 1:
+			state = 0x36;
+			break;
+		case 2:
+			state = 0x37;
+			break;
+		}
+		switch (p_op) {
+		case 0:
+			SetRenderState((D3DRENDERSTATETYPE) state, 1);
+			break;
+		case 1:
+			SetRenderState((D3DRENDERSTATETYPE) state, 2);
+			break;
+		case 2:
+			SetRenderState((D3DRENDERSTATETYPE) state, 3);
+			SetRenderState((D3DRENDERSTATETYPE) 0x39, p_ref);
+			break;
+		case 3:
+			SetRenderState((D3DRENDERSTATETYPE) state, 4);
+			break;
+		case 4:
+			SetRenderState((D3DRENDERSTATETYPE) state, 5);
+			break;
+		case 5:
+			SetRenderState((D3DRENDERSTATETYPE) state, 6);
+			break;
+		case 6:
+			SetRenderState((D3DRENDERSTATETYPE) state, 7);
+			break;
+		case 7:
+			SetRenderState((D3DRENDERSTATETYPE) state, 8);
+			break;
+		}
 	}
 }
 
@@ -387,6 +521,24 @@ void cDisplay::VTable0x150(int p_count)
 			SetRenderState((D3DRENDERSTATETYPE) 0x37, 7);
 		}
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x4e02d0
+void cDisplay::VTable0x138(const void* p_vertices, int p_count)
+{
+	int shader = m_unk0xc7620;
+	m_unk0xc761c = 0;
+	if (shader != 2) {
+		m_unk0xc7620 = 2;
+		m_device->SetVertexShader(2);
+	}
+	FUN_004e1e60(-1);
+	SetRenderState(D3DRS_ALPHABLENDENABLE, 0);
+	SetRenderState((D3DRENDERSTATETYPE) 0x89, 0);
+	VTable0x09c(2);
+	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_LINELIST, p_count / 2, p_vertices, 12);
+	VTable0x09c(0);
+	SetRenderState((D3DRENDERSTATETYPE) 0x89, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4e18a0

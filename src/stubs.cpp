@@ -962,6 +962,14 @@ void sUnk0x4c06d0::FUN_004fb7f0(void* p_out)
 {
 }
 
+// STUB: LEGORACERS2 0x4e1fa0
+void cDisplay::FUN_004e1fa0()
+{
+}
+
+// GLOBAL: LEGORACERS2 0x67a4a0
+HWND g_unk0x67a4a0;
+
 // STUB: LEGORACERS2 0x4e1e60
 void cDisplay::FUN_004e1e60(int p_value)
 {
