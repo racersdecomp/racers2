@@ -2,7 +2,33 @@
 
 #include "maths.h"
 
+#include "profile.h"
+
 #include <math.h>
+
+// A float rounded with the FPU's current mode (hand-written fistp, which gives the callers an
+// ebp frame).
+inline int FUN_inline_FxFloatToInt(float p_f)
+{
+	int i;
+	__asm fld p_f
+	__asm fistp i
+	return i;
+}
+
+// Own-unit constants.
+// GLOBAL: LEGORACERS2 0x532d48
+const float c_fxTimeScale = 0.001f;
+// GLOBAL: LEGORACERS2 0x532d54
+const float c_fxSixtieth = 1.0f / 60.0f;
+
+// The camera at g_unk0x679ef0 as far as the sprites need it.
+struct sFxCamera {
+	char m_unk0x00[0x58];
+	cFxHostPart m_part; // 0x58
+	char m_unk0x5c[0x1cc - 0x5c];
+	int m_unk0x1cc;     // 0x1cc
+};
 
 // Compiler-generated: the maths.h 2 pi initialiser pair (0x471160 thunk, 0x471170).
 
@@ -50,6 +76,56 @@ void cFxFlipbook::VTable0x08()
 	if (m_node != 0) {
 		int key = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&m_pos);
 		((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(2, 0, (sModelMesh*) m_node, key);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4712c0
+void cFxFlipbook::FUN_004712c0(sVec3* p_pos, float p_speed, int p_frames, int p_tex)
+{
+	m_age = 0;
+	float time = (float) p_frames * p_speed * c_fxTimeScale;
+	m_pos = *p_pos;
+	int life = FUN_inline_FxFloatToInt(time * (int) g_unk0x579140);
+	m_phase = 0;
+	m_life = life;
+	int step;
+	if (p_speed > 0.0f) {
+		step = FUN_inline_FxFloatToInt((g_unk0x579114 / p_speed) * 65536.0f);
+	} else {
+		step = 0;
+	}
+
+	m_step = step;
+	m_limit = p_frames << 16;
+	m_tex = p_tex;
+	m_node = g_unk0x67a318.FUN_004bd4f0();
+	if (m_node != 0) {
+		m_node->m_unk0x38 = 5.0f;
+		m_node->m_unk0x3c = 5.0f;
+		m_node->m_unk0x34 = 2.0f;
+		float white = 255.0f;
+		int c = FUN_inline_FxFloatToInt(white);
+		unsigned char col[4];
+		col[3] = (unsigned char) c;
+		col[0] = (unsigned char) c;
+		col[1] = (unsigned char) c;
+		col[2] = (unsigned char) c;
+		m_node->m_unk0x1c = *(int*) col;
+		m_node->m_unk0x10 = *(sVec3*) &m_pos;
+		sVec2 a(0.0f, 1.0f);
+		sVec2 b(1.0f, 0.0f);
+		sFxTex tex;
+		tex.m_tex = -1;
+		tex.m_u0 = a.m_x;
+		tex.m_v0 = a.m_y;
+		tex.m_u1 = b.m_x;
+		tex.m_v1 = b.m_y;
+		*(sFxTex*) &m_node->m_unk0x20 = tex;
+		m_node->m_unk0x48 = 4;
+		sFxVec3 zero(0.0f, 0.0f, 0.0f);
+		m_node->m_unk0x00 = *(sVec3*) &zero;
+		*(float*) &m_node->m_unk0x44 = -0.005f;
+		VTable0x04();
 	}
 }
 
@@ -227,6 +303,34 @@ void cFxHosted::VTable0x10()
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x472b70
+void cFxHosted::FUN_00472b70(sUnk0x67a318Node* p_node)
+{
+	sFxTex tex;
+	if (m_unk0x1dc != 0) {
+		int packed = *(int*) &p_node->m_unk0x4c[8];
+		tex.m_tex = m_unk0x1e4;
+		tex.m_u0 = (float) ((packed >> 16) & 3) * 0.25f;
+		tex.m_v0 = 1.0f - (float) (packed >> 18) * 0.5f;
+		tex.m_u1 = tex.m_u0 + 0.25f;
+		tex.m_v1 = tex.m_v0 - 0.5f;
+		int age = *(int*) &p_node->m_unk0x4c[0];
+		*(sFxTex*) &p_node->m_unk0x20 = tex;
+		float size = 1.5f - (float) age * c_fxSixtieth;
+		p_node->m_unk0x38 = size;
+		p_node->m_unk0x3c = size;
+	} else {
+		sVec2 a(0.0f, 1.0f);
+		sVec2 b(1.0f, 0.0f);
+		tex.m_tex = m_unk0x1e4;
+		tex.m_u0 = a.m_x;
+		tex.m_v0 = a.m_y;
+		tex.m_u1 = b.m_x;
+		tex.m_v1 = b.m_y;
+		*(sFxTex*) &p_node->m_unk0x20 = tex;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x472c80
 void cFxHosted::FUN_00472c80(int p_a)
 {
@@ -275,4 +379,123 @@ void cFxHosted::FUN_00472c80(int p_a)
 	}
 
 	FUN_004b9830((cUnk0x4d7eb0*) id);
+}
+
+// FUNCTION: LEGORACERS2 0x472d60
+void cFxHost::VTable0x30()
+{
+	if (FUN_004aa540() == 1) {
+		cUnk0x48View* inst = (cUnk0x48View*) m_unk0x48;
+		*(float*) &inst->m_unk0xc0 = *(float*) &m_unk0x184;
+		cUnk0x48View* view = (cUnk0x48View*) m_unk0x48;
+		float distance = view->m_unk0xb8;
+		float radius = view->m_model->m_radius;
+		view->m_unk0xbc = ((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x58(radius, distance);
+		((cUnk0x48View*) m_unk0x48)->m_unk0xd4 = -1;
+		if (*(float*) &m_unk0x184 == 0.0f) {
+			VTable0x34(0);
+		} else {
+			int key = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(m_part.VTable0x14());
+			((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(5, 0, (sModelMesh*) this, key);
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x472e20
+void cFxHost::VTable0x34(int p_a)
+{
+	cUnk0x48View* inst = (cUnk0x48View*) m_unk0x48;
+	inst->m_model->FUN_004a7510((cUnk0x48*) inst);
+}
+
+// FUNCTION: LEGORACERS2 0x472e30
+void cFxSprite::VTable0x00()
+{
+	sUnk0x4b33b0Desc desc;
+	sFxTex tex;
+	tex.m_tex = -1;
+	tex.m_u0 = 0.0f;
+	tex.m_v0 = 1.0f;
+	tex.m_u1 = 1.0f;
+	tex.m_v1 = 0.0f;
+	desc.m_unk0x28 = 0xffff8000;
+	desc.m_unk0x44 = 3;
+	desc.m_unk0x4c = 3;
+	*(sFxTex*) &desc.m_unk0x2c = tex;
+	sVec2 lo(0.0f, 0.0f);
+	sVec2 hi(1.0f, 1.0f);
+	desc.m_unk0x00 = lo;
+	desc.m_unk0x08 = hi;
+	m_sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
+	m_sprite->FUN_004b2e20(0);
+}
+
+// FUNCTION: LEGORACERS2 0x472f70
+void cFxSprite::VTable0x14()
+{
+	m_sprite->FUN_004b2e20(0);
+}
+
+// FUNCTION: LEGORACERS2 0x472f80
+int cFxSprite::VTable0x04()
+{
+	if (m_alpha > 0.0f) {
+		m_sprite->FUN_004b3050((unsigned char) FUN_inline_FxFloatToInt(m_alpha * 255.0f));
+		m_sprite->FUN_004b2e20(1);
+		m_alpha = m_alpha - m_fade;
+		return 1;
+	}
+
+	m_sprite->FUN_004b2e20(0);
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x472ff0
+void cFxSprite::VTable0x08()
+{
+	sFxCamera* camera = (sFxCamera*) g_unk0x679ef0;
+	if (camera->m_unk0x1cc != 0) {
+		if (m_hasPos != 1) {
+			return;
+		}
+
+		sVec3 delta = *camera->m_part.VTable0x14();
+		delta -= m_pos;
+		float length = delta.FUN_inline_LengthSq();
+		if (length > 0.01f) {
+			length = (float) sqrt(length);
+		} else {
+			length = 0.0f;
+		}
+
+		float alpha = (1.0f - length / m_range) * m_alpha;
+		if (alpha > 0.0f) {
+			m_sprite->FUN_004b3050((unsigned char) FUN_inline_FxFloatToInt(alpha * 255.0f));
+			m_sprite->FUN_004b2e20(1);
+			return;
+		}
+	}
+
+	m_sprite->FUN_004b2e20(0);
+}
+
+// FUNCTION: LEGORACERS2 0x4730d0
+void cFxSprite::VTable0x10()
+{
+	m_sprite->FUN_004b2e00();
+}
+
+// FUNCTION: LEGORACERS2 0x4730e0
+void cFxSprite::FUN_004730e0(unsigned int p_color, float p_alpha, float p_fade, sVec3* p_pos, float p_range)
+{
+	m_sprite->FUN_004b3040(&p_color);
+	m_range = p_range;
+	m_alpha = p_alpha;
+	m_fade = p_fade;
+	if (p_pos != 0) {
+		m_pos = *p_pos;
+		m_hasPos = 1;
+	} else {
+		m_hasPos = 0;
+	}
 }

@@ -66,7 +66,7 @@ public:
 	virtual void VTable0x4c(sModelMesh* p_mesh) = 0; // draw a mesh
 	virtual void VTable0x50() = 0;
 	virtual void VTable0x54() = 0;
-	virtual void VTable0x58() = 0;
+	virtual float VTable0x58(float p_radius, float p_distance) = 0; // size on screen?
 	virtual void VTable0x5c() = 0;
 	virtual void VTable0x60() = 0;
 	virtual void VTable0x64() = 0;

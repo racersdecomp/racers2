@@ -5,6 +5,9 @@
 #include "model.h"
 #include "particlepool.h"
 #include "unk679e34.h"
+#include "overlay.h"
+
+extern float g_unk0x579114;
 
 // Unit 0x471160 - 0x473150: several particle / effect clients (no strings, so the names are
 // neutral). Each has a six-slot vtable: init, update, queue for drawing, draw(int), shut down
@@ -51,6 +54,10 @@ public:
 	void VTable0x08();                    // 0x471280
 	void VTable0x0c(int p_a) {}
 	void VTable0x14();                    // 0x471190
+
+	// Start the effect at p_pos: it lasts about p_time seconds and runs through its p_frames
+	// frames p_speed times a second.
+	void FUN_004712c0(sVec3* p_pos, float p_speed, int p_frames, int p_tex);
 
 	sUnk0x67a318Node* m_node; // 0x08
 	sVec3 m_pos;              // 0x0c
@@ -142,6 +149,9 @@ public:
 
 class cFxHost : public cObject {
 public:
+	void VTable0x30();     // 0x472d60: fade, then queue for drawing
+	void VTable0x34(int p_a); // 0x472e20: release the model instance
+
 	cFxHostPart m_part;    // 0x58
 	int m_unk0x5c;         // 0x5c
 	int m_unk0x60;         // 0x60
@@ -170,6 +180,27 @@ public:
 	int m_unk0x1e4;                 // 0x1e4
 	char m_unk0x1e8[0xc];           // 0x1e8
 	cFxHost* m_host;                // 0x1f4
+};
+
+// A screen sprite (class 0x532d80, size 0x28) whose opacity falls off with the distance to the
+// camera. Slot 3 is the shared empty 0x403930; slot 4 frees the sprite (not the shared 0x4718c0).
+class cFxSprite : public cFxClient {
+public:
+	void VTable0x00();                    // 0x472e30
+	int VTable0x04();                     // 0x472f80
+	void VTable0x08();                    // 0x472ff0
+	void VTable0x0c(int p_a) {}
+	void VTable0x10();                    // 0x4730d0
+	void VTable0x14();                    // 0x472f70
+
+	void FUN_004730e0(unsigned int p_color, float p_alpha, float p_fade, sVec3* p_pos, float p_range);
+
+	sOverlaySprite* m_sprite; // 0x08
+	float m_alpha;            // 0x0c
+	float m_fade;             // 0x10 taken off m_alpha every update
+	sVec3 m_pos;              // 0x14
+	int m_hasPos;             // 0x20 1: fade with the distance to m_pos
+	float m_range;            // 0x24
 };
 
 #endif // FXCLIENTS_H

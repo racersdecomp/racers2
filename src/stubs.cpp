@@ -292,6 +292,9 @@ cUnk0x55449c* g_unk0x55449c;
 // GLOBAL: LEGORACERS2 0x5790d0
 float g_unk0x5790d0;
 
+// GLOBAL: LEGORACERS2 0x579114
+float g_unk0x579114;
+
 // GLOBAL: LEGORACERS2 0x579140
 unsigned int g_unk0x579140;
 
@@ -604,6 +607,12 @@ void cObject::FUN_004aa410(char* p_a, float* p_b, float* p_c, int p_d)
 // STUB: LEGORACERS2 0x4aa530
 void cObject::FUN_004aa530()
 {
+}
+
+// STUB: LEGORACERS2 0x4aa540
+int cObject::FUN_004aa540()
+{
+	return 0;
 }
 
 // STUB: LEGORACERS2 0x4aa8e0
