@@ -241,6 +241,11 @@ void cHud::FUN_0042f600()
 	m_unk0x58 = 7;
 }
 
+// STUB: LEGORACERS2 0x42f620
+void cHud::FUN_0042f620()
+{
+}
+
 // STUB: LEGORACERS2 0x430090
 void cHud::FUN_00430090()
 {
@@ -264,6 +269,17 @@ void cHud::FUN_004302c0(int p_value)
 
 // STUB: LEGORACERS2 0x430300
 int cHud::VTable0x18(float p_time)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4307a0
+void FUN_004307a0()
+{
+}
+
+// STUB: LEGORACERS2 0x4309c0
+int cHud::FUN_004309c0()
 {
 	return 0;
 }
@@ -438,10 +454,20 @@ void cHud::FUN_00430f60()
 	}
 }
 
+// STUB: LEGORACERS2 0x4310a0
+void cHud::FUN_004310a0(float p_time)
+{
+}
+
 // FUNCTION: LEGORACERS2 0x431ef0
 float sVec3::FUN_00431ef0(const sVec3& p_other) const
 {
 	return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
+}
+
+// STUB: LEGORACERS2 0x431f10
+void cHud::FUN_00431f10(float p_time)
+{
 }
 
 // FUNCTION: LEGORACERS2 0x4321f0
@@ -479,6 +505,27 @@ float cHud::FUN_004322a0(cHudCar* p_car)
 		return 0.0f;
 	}
 	return (((value - (count * twice)) / count) + twice) * 0.5f;
+}
+
+// STUB: LEGORACERS2 0x432310
+void cHud::FUN_00432310(float p_time)
+{
+}
+
+// STUB: LEGORACERS2 0x4328d0
+void cHud::FUN_004328d0()
+{
+}
+
+// STUB: LEGORACERS2 0x432ae0
+void cHud::FUN_00432ae0()
+{
+}
+
+// STUB: LEGORACERS2 0x432c30
+int cHud::FUN_00432c30(cObject* p_object, sVec2* p_screen, float* p_distance)
+{
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x432d90
@@ -661,3 +708,5 @@ void cHudArrow::FUN_00433400(int p_a)
 		} while (groups != 0);
 	}
 }
+
+// Documented stubs: the bodies are not decompiled yet (see notes/workers/g40.md).

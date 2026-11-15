@@ -247,6 +247,8 @@ inline void FUN_inline_SetArrowCamera(cHudArrow* p_arrow, int p_visible, cCamera
 	p_arrow->m_unk0x188 = p_camera;
 }
 
+void FUN_004307a0(); // 0x4307a0 (530 bytes): draws the finishing place of every player
+
 // The HUD object, one per player. SIZE 0x208.
 // VTABLE: LEGORACERS2 0x530788
 class cHud : public cObject {
@@ -263,7 +265,6 @@ public:
 	void FUN_0042f600();               // 0x42f600
 	void FUN_004302c0(int p_value);    // 0x4302c0
 	void FUN_00430090();               // 0x430090: show the lap / position text of all three players
-	void FUN_004307a0();               // 0x4307a0
 	int FUN_004309c0();                // 0x4309c0
 	void FUN_00430ad0();               // 0x430ad0
 	void FUN_00430b80();               // 0x430b80
@@ -271,8 +272,13 @@ public:
 	void FUN_00430d20();               // 0x430d20
 	void FUN_00430ee0();               // 0x430ee0
 	void FUN_00430f60();               // 0x430f60
-	void FUN_004310a0();               // 0x4310a0
-	void FUN_00431f10();               // 0x431f10
+	void FUN_004310a0(float p_time);   // 0x4310a0 (3660 bytes)
+	void FUN_00431f10(float p_time);   // 0x431f10 (723 bytes)
+	void FUN_00432310(float p_time);   // 0x432310 (1435 bytes)
+	void FUN_0042f620();               // 0x42f620 (2662 bytes)
+	void FUN_004328d0();               // 0x4328d0 (517 bytes)
+	void FUN_00432ae0();               // 0x432ae0 (327 bytes)
+	int FUN_00432c30(cObject* p_object, sVec2* p_screen, float* p_distance); // 0x432c30 (345 bytes): project an object to the screen
 	void FUN_004321f0();               // 0x4321f0
 	void FUN_00432d90();               // 0x432d90
 	float FUN_00432260(cHudCar* p_car);  // 0x432260
