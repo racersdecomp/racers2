@@ -231,10 +231,8 @@ public:
 extern cUnk0x5430f8* g_unk0x5430f8;
 
 // What g_unk0x55449c->m_unk0x88 points at (0x4766c0: spawn a spray at a position). Provisional.
-class cUnk0x4766c0 {
-public:
-	void FUN_004766c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag);
-};
+class cRageFlame;
+typedef cRageFlame cUnk0x4766c0; // rageflame.h
 
 struct sUnk0x55449cView {
 	char m_unk0x00[0x88];       // 0x00

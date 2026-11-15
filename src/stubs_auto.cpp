@@ -1028,54 +1028,6 @@ const DIEFFECT* FUN_00473140(int, float, float, float)
 	return 0;
 }
 
-// autostub: ??0cUnk0x475a50@@QAE@XZ
-// STUB: LEGORACERS2 0x475a50
-cUnk0x475a50::cUnk0x475a50()
-{
-}
-
-// autostub: ??1cUnk0x475a50@@QAE@XZ
-// STUB: LEGORACERS2 0x475a90
-cUnk0x475a50::~cUnk0x475a50()
-{
-}
-
-// autostub: ?FUN_00475ab0@cUnk0x475a50@@QAEXXZ
-// STUB: LEGORACERS2 0x475ab0
-void cUnk0x475a50::FUN_00475ab0()
-{
-}
-
-// autostub: ?FUN_00475ad0@cUnk0x475a50@@QAEXXZ
-// STUB: LEGORACERS2 0x475ad0
-void cUnk0x475a50::FUN_00475ad0()
-{
-}
-
-// autostub: ?FUN_00475af0@cUnk0x475a50@@QAEXXZ
-// STUB: LEGORACERS2 0x475af0
-void cUnk0x475a50::FUN_00475af0()
-{
-}
-
-// autostub: ?FUN_00475b20@cUnk0x475a50@@QAEXXZ
-// STUB: LEGORACERS2 0x475b20
-void cUnk0x475a50::FUN_00475b20()
-{
-}
-
-// autostub: ?FUN_00475b80@cUnk0x475a50@@QAEXPAX@Z
-// STUB: LEGORACERS2 0x475b80
-void cUnk0x475a50::FUN_00475b80(void*)
-{
-}
-
-// autostub: ?FUN_004766c0@cUnk0x4766c0@@QAEXPAUsVec3@@0PAVcUnk0x54@@H@Z
-// STUB: LEGORACERS2 0x4766c0
-void cUnk0x4766c0::FUN_004766c0(sVec3*, sVec3*, cUnk0x54*, int)
-{
-}
-
 // autostub: ?FUN_00478be0@cScreenFade@@QAEXXZ
 // STUB: LEGORACERS2 0x478be0
 void cScreenFade::FUN_00478be0()

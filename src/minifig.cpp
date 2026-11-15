@@ -4,6 +4,7 @@
 inline void cMiniFigPart::FUN_004c26e0(int p_a) { ((sCamOwner*) this)->FUN_004c26e0(p_a); }
 
 #include "flare.h"
+#include "rageflame.h"
 #include "gamestatics.h"
 #include "maths.h"
 
