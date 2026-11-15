@@ -43,7 +43,10 @@ struct sHudStats {
 	float m_unk0x64;      // 0x64
 	float m_unk0x68;      // 0x68
 	float m_unk0x6c;      // 0x6c
-	char m_unk0x70[0x14]; // 0x70
+	char m_unk0x70[8];    // 0x70
+	int m_unk0x78;        // 0x78 number of lap times
+	float* m_unk0x7c;     // 0x7c lap times
+	char m_unk0x80[4];    // 0x80
 	int m_unk0x84;        // 0x84
 	float* m_unk0x88;     // 0x88
 };
@@ -107,6 +110,7 @@ extern sUnk0x554484* g_unk0x554484;
 
 // The global at 0x5544b4 (only +0x64 is used here).
 struct sUnk0x5544b4 {
+	void FUN_00498100();
 	void FUN_00497a90(void* p_desc); // set up the bonus map (the arguments are listed in cHud::FUN_004a2f10)
 
 	char m_unk0x00[0x64]; // 0x00
@@ -207,6 +211,8 @@ extern sUnk0x53e3bc* g_unk0x53e3bc;
 
 // The global at 0x554478.
 struct sUnk0x554478 {
+	char m_unk0x00[0x58]; // 0x00
+	int m_unk0x58;        // 0x58
 	int FUN_00406980(cObject* p_car);
 };
 extern sUnk0x554478* g_unk0x554478;
@@ -271,9 +277,18 @@ struct sHudRacerTable {
 };
 
 // The global at 0x554474 (only +0x64 is used here).
+struct sHudRaceMode {
+	char m_unk0x00[0x58]; // 0x00
+	int m_unk0x58;        // 0x58
+};
 struct sUnk0x554474 {
-	char m_unk0x00[0x64]; // 0x00
+	char m_unk0x00[0x58];      // 0x00
+	int m_unk0x58;             // 0x58 race state
+	int m_unk0x5c;             // 0x5c
+	int m_unk0x60;             // 0x60
 	sHudRacerTable* m_unk0x64; // 0x64
+	int m_unk0x68;             // 0x68
+	sHudRaceMode* m_unk0x6c;   // 0x6c
 };
 extern sUnk0x554474* g_unk0x554474;
 extern int g_unk0x554450;
@@ -346,6 +361,7 @@ public:
 	void FUN_004302c0(int p_value);    // 0x4302c0
 	void FUN_00430090();               // 0x430090: show the lap / position text of all three players
 	int FUN_004309c0();                // 0x4309c0
+	void FUN_0042d6e0();               // 0x42d6e0, not in this unit
 	void FUN_00430ad0();               // 0x430ad0
 	void FUN_00430b80();               // 0x430b80
 	void FUN_00430bf0(float p_time);   // 0x430bf0
@@ -367,7 +383,7 @@ public:
 	int FUN_00432e00(int p_a);         // 0x432e00
 
 	int m_unk0x58;              // 0x58 HUD type: 7 = hidden?
-	int m_unk0x5c;              // 0x5c
+	float m_unk0x5c;            // 0x5c time in the current state
 	class cHudManager* m_manager; // 0x60
 	cHudCar* m_unk0x64;         // 0x64 the car this HUD follows
 	sHudRacer* m_unk0x68;       // 0x68

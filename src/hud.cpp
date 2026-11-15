@@ -494,9 +494,211 @@ void cHud::FUN_0042f600()
 	m_unk0x58 = 7;
 }
 
-// STUB: LEGORACERS2 0x42f620
+// FUNCTION: LEGORACERS2 0x42f620
 void cHud::FUN_0042f620()
 {
+	int i;
+	if (m_unk0x58 == 1) {
+		sFont* font = g_unk0x5544c4->m_unk0x0c;
+		m_texts[0]->FUN_004b3e40(font);
+		m_texts[0]->FUN_004b3e10(4);
+		m_texts[0]->FUN_004b3b10(0x20, 0, 0);
+		m_texts[0]->FUN_004b3d40(m_manager->m_layout.FUN_0042dd40(0x27), -1);
+		m_texts[0]->FUN_004b3e50(m_manager->m_layout.FUN_0042dd40(0x28)->m_x);
+		FUN_00430f60();
+		float scale = m_manager->m_layout.FUN_0042dd40(0x2c)->m_x;
+		m_texts[1]->FUN_004b3e50(scale);
+		m_texts[2]->FUN_004b3e50(scale);
+		m_texts[3]->FUN_004b3e50(scale);
+		FUN_00430090();
+		if (m_manager->m_unk0x3d0 != (void*) 1 && g_unk0x53e3c0->m_mode != 5) {
+			for (i = 0; i < 5; i++) {
+				m_sprites[3 + i]->FUN_004b2e20(1);
+			}
+			FUN_00431f10(0);
+		}
+		if (g_unk0x53e3c0->m_unk0x04) {
+			m_sprites[9]->FUN_004b2e20(1);
+			m_texts[16]->FUN_004b3e40(font);
+			m_texts[16]->FUN_004b3e10(4);
+			sVec2 pos = *m_manager->m_layout.FUN_0042dd40(8);
+			pos += *m_manager->m_layout.FUN_0042dd40(0x2d);
+			m_texts[16]->FUN_004b3d40(&pos, -1);
+			m_texts[16]->FUN_004b3e50(m_manager->m_layout.FUN_0042dd40(0x2e)->m_x);
+			FUN_004321f0();
+		}
+		if (m_manager->m_unk0x3d0 == 0 && g_unk0x554450 == 4) {
+			for (i = 4; i < 10; i++) {
+				m_texts[i]->FUN_004b3e40(font);
+			}
+			for (i = 4; i < 10; i++) {
+				m_texts[i]->FUN_004b3e10(4);
+			}
+			m_texts[4]->FUN_004b3b10(0x1d, 0, 0);
+			m_texts[6]->FUN_004b3b10(0x1e, 0, 0);
+			m_texts[8]->FUN_004b3b10(0x1f, 0, 0);
+			for (i = 0; i < 6; i++) {
+				m_texts[4 + i]->FUN_004b3d40(m_manager->m_layout.FUN_0042dd40(0x18 + i), -1);
+			}
+			float timeScale = m_manager->m_layout.FUN_0042dd40(0x1e)->m_x;
+			for (i = 4; i < 10; i++) {
+				m_texts[i]->FUN_004b3e50(timeScale);
+			}
+			FUN_00430ad0();
+			FUN_00430d20();
+			float placeScale = m_manager->m_layout.FUN_0042dd40(0x20)->m_x;
+			cOverlayText* last = m_texts[6];
+			float gap = font->m_unk0x28 * font->m_unk0x14 * placeScale;
+			sVec2 pos(last->m_width + last->m_desc.m_x + gap + gap, last->m_desc.m_y);
+			m_texts[10]->FUN_004b3e40(font);
+			m_texts[10]->FUN_004b3e10(4);
+			m_texts[10]->FUN_004b3d40(&pos, -1);
+			m_texts[10]->FUN_004b3e50(placeScale);
+			FUN_004309c0();
+			m_texts[11]->FUN_004b3e40(font);
+			m_texts[11]->FUN_004b3e10(4);
+			m_texts[11]->FUN_004b3d40(m_manager->m_layout.FUN_0042dd40(0x21), -1);
+			m_texts[11]->FUN_004b3e50(m_manager->m_layout.FUN_0042dd40(0x22)->m_x);
+			FUN_00430ee0();
+			m_sprites[17]->FUN_004b2e40(m_manager->m_layout.FUN_0042dd40(0xe));
+			m_sprites[17]->FUN_004b2f30((sVec2*) ((char*) m_manager + 0x3e4));
+			m_sprites[17]->FUN_004b2e20(1);
+			FUN_0042d6e0();
+			for (i = 0; i < g_unk0x53e3c0->m_unk0x18; i++) {
+				m_sprites[18 + i]->FUN_004b3050(0);
+			}
+			if (g_unk0x53e3c0->m_mode == 5) {
+				return;
+			}
+			m_sprites[14]->FUN_004b2e20(1);
+			*(sHudTexRect*) &m_sprites[14]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Rect(7);
+			m_sprites[14]->FUN_004b3050(0xff);
+			m_sprites[15]->FUN_004b2e20(1);
+			*(sHudTexRect*) &m_sprites[15]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Rect(7);
+			m_sprites[15]->FUN_004b3050(0);
+			return;
+		}
+		if (g_unk0x554450 == 5) {
+			m_sprites[17]->FUN_004b2e40(m_manager->m_layout.FUN_0042dd40(0x3a));
+			m_sprites[17]->FUN_004b2f30((sVec2*) ((char*) m_manager + 0x3e4));
+			m_sprites[17]->FUN_004b2e20(1);
+			FUN_0042d6e0();
+			for (i = 0; i < g_unk0x53e3c0->m_unk0x18; i++) {
+				m_sprites[18 + i]->FUN_004b2e20(1);
+				m_sprites[18 + i]->FUN_004b3050(0);
+			}
+			m_sprites[14]->FUN_004b2e20(1);
+			*(sHudTexRect*) &m_sprites[14]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Rect(7);
+			m_sprites[14]->FUN_004b3050(0xff);
+			m_sprites[15]->FUN_004b2e20(1);
+			*(sHudTexRect*) &m_sprites[15]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Rect(7);
+			m_sprites[15]->FUN_004b3050(0);
+			m_texts[11]->FUN_004b3e40(font);
+			m_texts[11]->FUN_004b3e10(4);
+			m_texts[11]->FUN_004b3d40(m_manager->m_layout.FUN_0042dd40(0x3c), -1);
+			m_texts[11]->FUN_004b3e50(m_manager->m_layout.FUN_0042dd40(0x22)->m_x);
+			FUN_00430ee0();
+			return;
+		}
+		if (g_unk0x554450 == 6) {
+			m_texts[4]->FUN_004b3e40(font);
+			m_texts[5]->FUN_004b3e40(font);
+			m_texts[4]->FUN_004b3e10(4);
+			m_texts[5]->FUN_004b3e10(4);
+			m_texts[4]->FUN_004b3b10(0x89, 0, 0);
+			m_texts[4]->FUN_004b3d40(m_manager->m_layout.FUN_0042dd40(0x3f), -1);
+			m_texts[5]->FUN_004b3d40(m_manager->m_layout.FUN_0042dd40(0x3d), -1);
+			m_texts[4]->FUN_004b3e50(m_manager->m_layout.FUN_0042dd40(0x40)->m_x);
+			m_texts[5]->FUN_004b3e50(m_manager->m_layout.FUN_0042dd40(0x3e)->m_x);
+			FUN_00430b80();
+		}
+		return;
+	}
+	if (m_unk0x58 != 4) {
+		return;
+	}
+	if (m_manager->m_unk0x3d0 != 0 || g_unk0x554450 != 4 || g_unk0x554474->m_unk0x60 != 0) {
+		return;
+	}
+	int place = m_unk0x68->m_unk0x3c;
+	sFont* font = g_unk0x5544c4->m_unk0x0c;
+	int message;
+	if (place > 3 || place == g_unk0x53e3c0->m_unk0x18) {
+		message = 0x24;
+	}
+	else if (place == 1) {
+		message = 0x21;
+	}
+	else if (place == 2) {
+		message = 0x22;
+	}
+	else if (place == 3) {
+		message = 0x23;
+	}
+	else {
+		message = -1;
+	}
+	if (message != -1) {
+		m_texts[0]->FUN_004b3e40(font);
+		m_texts[0]->FUN_004b3b10(message, 1, 0);
+		m_texts[0]->FUN_004b3e50(m_manager->m_layout.FUN_0042dd40(0x32)->m_x);
+		m_texts[0]->FUN_004b3d40(m_manager->m_layout.FUN_0042dd40(0x31), -1);
+		m_texts[0]->FUN_004b3e10(4);
+	}
+	if (place + 0x2b != -1) {
+		m_texts[1]->FUN_004b3e40(font);
+		m_texts[1]->FUN_004b3b10(place + 0x2b, 1, 0);
+		m_texts[1]->FUN_004b3d40(m_manager->m_layout.FUN_0042dd40(0x33), -1);
+		m_texts[1]->FUN_004b3e10(4);
+	}
+	if (g_unk0x53e3c0->m_unk0x00 == 2) {
+		FUN_004307a0();
+		return;
+	}
+	m_texts[3]->FUN_004b3e40(font);
+	m_texts[3]->FUN_004b3b10(0x25, 1, 0);
+	m_texts[3]->FUN_004b3d40(m_manager->m_layout.FUN_0042dd40(0x34), -1);
+	m_texts[3]->FUN_004b3e10(4);
+	m_texts[4]->FUN_004b3e40(font);
+	m_texts[4]->FUN_004b3b10(0x26, 1, 0);
+	m_texts[4]->FUN_004b3d40(m_manager->m_layout.FUN_0042dd40(0x36), -1);
+	m_texts[4]->FUN_004b3e10(4);
+	float scale = 0.8f;
+	if (g_unk0x53e3c0->m_unk0x00 != 1) {
+		scale = 1.0f;
+	}
+	sHudStats* stats = m_unk0x68->m_unk0x40;
+	sHudTimeText time(stats->m_unk0x60 + stats->m_unk0x5c, 0x3a);
+	m_texts[5]->FUN_004b3e40(font);
+	m_texts[5]->FUN_004b3e50(scale);
+	m_texts[5]->FUN_004b3b70(time.m_text, 0xd, 0);
+	m_texts[5]->FUN_004b3d40(m_manager->m_layout.FUN_0042dd40(0x35), -1);
+	m_texts[5]->FUN_004b3e10(4);
+	float* lapTimes = stats->m_unk0x7c;
+	int laps = stats->m_unk0x78;
+	if (laps > 9) {
+		laps = 9;
+	}
+	sVec2 pos = *m_manager->m_layout.FUN_0042dd40(0x37);
+	float step = 0.055f;
+	if (g_unk0x53e3c0->m_unk0x00 != 1) {
+		step = 0.04f;
+	}
+	if (laps > 0) {
+		cOverlayText** text = &m_texts[6];
+		do {
+			time.FUN_004c16a0(*lapTimes);
+			(*text)->FUN_004b3e40(font);
+			(*text)->FUN_004b3e50(scale);
+			(*text)->FUN_004b3b70(time.m_text, 0xd, 0);
+			(*text)->FUN_004b3d40(&pos, -1);
+			(*text)->FUN_004b3e10(4);
+			pos.m_y += step;
+			text++;
+			lapTimes++;
+			laps--;
+		} while (laps != 0);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x430090
@@ -588,10 +790,185 @@ void cHud::FUN_004302c0(int p_value)
 	}
 }
 
-// STUB: LEGORACERS2 0x430300
+// GLOBAL: LEGORACERS2 0x530920
+const float g_unk0x530920 = 128.0f;
+
+// FUNCTION: LEGORACERS2 0x430300
 int cHud::VTable0x18(float p_time)
 {
-	return 0;
+	sUnk0x554474* race = g_unk0x554474;
+	int result = 0;
+	int i;
+	switch (m_unk0x58) {
+	case 0:
+		if (g_unk0x554450 == 4) {
+			if (race->m_unk0x58 == 1) {
+				if (race->m_unk0x6c->m_unk0x58 < 3) {
+					return 0;
+				}
+			}
+			else if (race->m_unk0x58 != 2) {
+				return 0;
+			}
+		}
+		m_unk0x5c = 0;
+		if (race == 0 || race->m_unk0x60 == 0) {
+			m_unk0x58 = 1;
+			FUN_0042f620();
+			return 0;
+		}
+		m_unk0x58 = 6;
+		FUN_0042f620();
+		return 0;
+	case 1:
+		p_time = p_time + m_unk0x5c;
+		m_unk0x5c = p_time;
+		p_time = p_time * g_unk0x56bc78;
+		if (1.0f <= p_time) {
+			cHudArrow* arrow = m_arrow;
+			p_time = 1.0f;
+			m_unk0x5c = 0;
+			m_unk0x58 = 2;
+			if (arrow) {
+				FUN_inline_SetHidden(arrow, 1);
+			}
+		}
+		for (i = 0; i < 0x11; i++) {
+			if (m_texts[i]) {
+				m_texts[i]->FUN_004b3e00(FUN_inline_FloatToInt(p_time * 255.0f));
+			}
+		}
+		for (i = 0; i < 0x3b; i++) {
+			if (m_sprites[i]) {
+				float scale = g_unk0x530920;
+				if (i != 0x22) {
+					scale = 255.0f;
+				}
+				m_sprites[i]->FUN_004b3050(FUN_inline_FloatToInt(p_time * scale));
+			}
+		}
+		return 0;
+	case 2:
+		m_unk0x5c = p_time + m_unk0x5c;
+		if (m_manager->m_unk0x3d0 == 0 && g_unk0x554450 == 4) {
+			int state = g_unk0x554474->m_unk0x6c->m_unk0x58;
+			if (state < 3 || 4 < state) {
+				if (state == 5) {
+					m_unk0x58 = 3;
+					m_unk0x5c = 0;
+				}
+			}
+			else {
+				FUN_004310a0(p_time);
+			}
+		}
+		else {
+			m_unk0x58 = 3;
+			m_unk0x5c = 0;
+		}
+		break;
+	case 3:
+		m_unk0x5c = p_time + m_unk0x5c;
+		if (m_manager->m_unk0x3d0 == 0 && g_unk0x554450 == 4) {
+			int place = FUN_004309c0();
+			if (g_unk0x53e3c0->m_unk0x14 < place) {
+				FUN_00432d90();
+				m_unk0x58 = 4;
+				m_unk0x5c = 0;
+				FUN_0042f620();
+			}
+			else {
+				FUN_00430ad0();
+				FUN_00430ee0();
+				FUN_00430f60();
+				FUN_004310a0(p_time);
+				FUN_0042d6e0();
+				FUN_00431f10(p_time);
+				FUN_004321f0();
+				FUN_00432310(p_time);
+				FUN_004328d0();
+				FUN_00432ae0();
+				FUN_00430bf0(p_time);
+			}
+		}
+		else if (g_unk0x554450 == 5) {
+			if (g_unk0x554478->m_unk0x58 < 4) {
+				if (g_unk0x53e3c0->m_unk0x18 == 2) {
+					FUN_004310a0(p_time);
+				}
+				FUN_0042d6e0();
+				FUN_00430f60();
+				FUN_00431f10(p_time);
+				FUN_00432310(p_time);
+				FUN_00430ee0();
+			}
+			else {
+				FUN_00432d90();
+				m_unk0x58 = 4;
+			}
+		}
+		else if (g_unk0x554450 == 6) {
+			FUN_00430f60();
+			FUN_00430b80();
+			FUN_004321f0();
+			g_unk0x5544b4->FUN_00498100();
+		}
+		else {
+			FUN_00430f60();
+			FUN_00431f10(p_time);
+			FUN_004321f0();
+			FUN_004310a0(p_time);
+		}
+		break;
+	case 4:
+		m_unk0x5c = p_time + m_unk0x5c;
+		if (m_manager->m_unk0x3d0 == 0) {
+			int state;
+			if (g_unk0x53e3c0->m_unk0x00 == 2 && g_unk0x554450 == 4) {
+				FUN_004307a0();
+			}
+			if (g_unk0x554450 != 4) {
+				state = g_unk0x554478->m_unk0x58;
+			}
+			else {
+				state = g_unk0x554474->m_unk0x58;
+				if (g_unk0x554474->m_unk0x60 != 0) {
+					break;
+				}
+			}
+			if (state == 6) {
+				m_texts[2]->FUN_004b3e40(g_unk0x5544c4->m_unk0x0c);
+				m_texts[2]->FUN_004b3b10(0x2b, 1, 0);
+				m_texts[2]->FUN_004b3e50(m_manager->m_layout.FUN_0042dd40(0x39)->m_x);
+				m_texts[2]->FUN_004b3d40(m_manager->m_layout.FUN_0042dd40(0x38), -1);
+				m_texts[2]->FUN_004b3e10(4);
+				m_unk0x58 = 5;
+				m_unk0x5c = 0;
+			}
+		}
+		break;
+	case 6:
+		if (m_manager->m_unk0x3d0 != 0) {
+			return 0;
+		}
+		if (m_unk0x68->m_unk0x2c <= g_unk0x53e3c0->m_unk0x14) {
+			return 0;
+		}
+		FUN_00432d90();
+		m_unk0x58 = 4;
+		m_unk0x5c = 0;
+		FUN_0042f620();
+		for (i = 0; i < 0x11; i++) {
+			if (m_texts[i]) {
+				m_texts[i]->FUN_004b3e00(0xff);
+			}
+		}
+		break;
+	default:
+		return 0;
+	}
+	result = 1;
+	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x4307a0

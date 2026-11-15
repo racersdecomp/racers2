@@ -127,3 +127,13 @@ int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c
 void sUnk0x5544b4::FUN_00497a90(void* p_desc)
 {
 }
+
+// STUB: LEGORACERS2 0x498100
+void sUnk0x5544b4::FUN_00498100()
+{
+}
+
+// STUB: LEGORACERS2 0x42d6e0
+void cHud::FUN_0042d6e0()
+{
+}
