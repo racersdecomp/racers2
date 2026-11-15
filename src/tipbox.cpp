@@ -15,15 +15,13 @@
 // GLOBAL: LEGORACERS2 0x5301d4
 const float c_tipHalf = 0.5f;
 
-// GLOBAL: LEGORACERS2 0x5301d8
-const float c_tipShrink = 0.35f;
 
 // Phase durations (seconds).
 // GLOBAL: LEGORACERS2 0x561170
 const float g_tipExtraTime = c_tipHalf * 0.15f;
 
 // GLOBAL: LEGORACERS2 0x56118c
-const float g_tipMainTime = c_tipHalf * c_tipShrink;
+const float g_tipMainTime = c_tipHalf * 0.35f;
 
 // GLOBAL: LEGORACERS2 0x5611d0
 const float g_tipStart = c_tipHalf;

@@ -56,33 +56,57 @@ struct sD3DIndexBufferFlags {
 	unsigned int m_bit0 : 1;
 	unsigned int m_bit1 : 1;
 	unsigned int m_bit2 : 1;
+	unsigned int m_bit3 : 1;
+	unsigned int m_bit4 : 1;
+};
+
+// The data half of an index buffer: the part that vtable 0x53551c (a base class whose other six slots
+// are pure virtual) knows about. 0x4ab560 is its destructor body, which sD3DIndexBuffer's
+// destructor (inlined in cDisplay::FUN_004ab470) also contains.
+class cIndexBufferBase {
+public:
+	virtual void FUN_004ab560();
+	virtual void VTable0x04() = 0;
+	virtual void VTable0x08() = 0;
+	virtual void VTable0x0c() = 0;
+	virtual void VTable0x10() = 0;
+	virtual void VTable0x14() = 0;
+	virtual void VTable0x18() = 0;
+
+	int m_count;      // 0x04
+	int m_type;       // 0x08 1: m_data is heap memory owned by the object
+	void* m_unk0x0c;  // 0x0c
+	void* m_data;     // 0x10
 };
 
 // One Direct3D index buffer, 0x30 bytes. Only some members are known.
 // VTABLE: LEGORACERS2 0x535538
 class sD3DIndexBuffer {
 public:
-	virtual void VTable0x00();
-	virtual int VTable0x04(int p_a, int p_b, int p_c);
-	virtual void VTable0x08(int p_a, int p_b);
-	virtual void VTable0x0c();
+	sD3DIndexBuffer(); // 0x4abe30, called from the display's constructor
+
+	virtual void VTable0x00();                          // 0x4ab860: release the D3D buffer and the allocation
+	virtual int VTable0x04(int p_start, int p_count, int p_unused); // 0x4ab890: lock
+	virtual void VTable0x08(int p_mode, int p_unused);  // 0x4ab900: unlock (mode 1: written)
+	virtual void VTable0x0c(unsigned int p_flag);       // 0x4ab9c0: sets bit 4
 	virtual void FUN_004e9fa0(int p_a);
 	virtual void VTable0x14();
-	virtual void* VTable0x18(); // 0x4ab850: return m_buffer (no arguments, plain ret)
+	virtual void* VTable0x18() { return m_buffer; } // 0x4ab850 (shared with cVertexBuffer::VTable0x2c)
 
 	int FUN_004e9ef0();
 	void FUN_004e9f20();
 	void FUN_004e9f40();
 
 	int m_count;                       // 0x04
-	char m_unk0x08[4];
+	int m_type;                        // 0x08
 	void* m_unk0x0c;                   // 0x0c
 	void* m_data;                      // 0x10
-	void* m_unk0x14;                   // 0x14
+	void* m_unk0x14;                   // 0x14 end of the data written so far
 	IDirect3DIndexBuffer8* m_buffer;   // 0x18
-	char m_unk0x1c[4];
+	void* m_saved;                     // 0x1c m_data while the buffer is locked
 	sD3DAlloc* m_alloc;                // 0x20
-	char m_unk0x24[8];
+	int m_lockStart;                   // 0x24
+	int m_lockCount;                   // 0x28
 	union {
 		sD3DIndexBufferFlags m_flags;  // 0x2c
 		unsigned int m_flagsRaw;
@@ -126,6 +150,8 @@ struct sVertexSource {
 // VTABLE: LEGORACERS2 0x535488
 class cVertexBuffer {
 public:
+	cVertexBuffer(); // 0x4abde0
+
 	virtual void FUN_004e9540();
 	virtual int FUN_004e9770(int p_first, int p_count, int p_mode, int p_discard);
 	virtual void FUN_004e9810(int p_flag);
@@ -134,35 +160,35 @@ public:
 	virtual void FUN_004e9d00(sD3DSource* p_other);
 	virtual void FUN_004e9df0(int p_a);
 	virtual void FUN_004e9d80(int p_a);
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual int VTable0x28();
-	virtual int VTable0x2c();
-	virtual int VTable0x30();
-	virtual int VTable0x34();
-	virtual void* VTable0x38(int p_a);
-	virtual void VTable0x3c();
-	virtual void VTable0x40();
-	virtual void VTable0x44();
-	virtual void VTable0x48();
-	virtual void VTable0x4c(int p_a);
-	virtual void VTable0x50();
-	virtual void VTable0x54();
-	virtual void* VTable0x58();
-	virtual void VTable0x5c();
-	virtual void* VTable0x60();
-	virtual void VTable0x64();
-	virtual void* VTable0x68();
-	virtual void VTable0x6c();
-	virtual void* VTable0x70(int p_a);
-	virtual void VTable0x74();
-	virtual void VTable0x78(void* p_a);
-	virtual void VTable0x7c();
-	virtual void VTable0x80(void* p_a);
-	virtual void VTable0x84();
-	virtual void VTable0x88(void* p_a);
-	virtual void VTable0x8c();
-	virtual void VTable0x90(int p_a, void* p_b);
+	virtual void VTable0x20() = 0; // pure
+	virtual IDirect3DVertexBuffer8* VTable0x24();           // 0x4ab590: the Direct3D buffer
+	virtual int VTable0x28();                               // 0x4ab5a0: m_unk0x20
+	virtual int VTable0x2c();                               // 0x4ab850: m_stride
+	virtual int VTable0x30();                               // 0x4ab5b0: m_unk0x22 (vertex count)
+	virtual int VTable0x34();                               // 0x4ab5c0: m_texCount
+	virtual void* VTable0x38(int p_index);                  // 0x4ab5d0: address of vertex p_index
+	virtual int VTable0x3c();                               // 0x4ab5e0: offset of the position
+	virtual int VTable0x40();                               // 0x4ab5f0: offset of the normal
+	virtual int VTable0x44();                               // 0x49a6a0 (another unit)
+	virtual int VTable0x48();                               // 0x4ab600: offset of the texture coordinates
+	virtual void VTable0x4c(int p_index);                   // 0x4ab610: select the current vertex
+	virtual void VTable0x50();                              // 0x4ab630: advance the current vertex
+	virtual void* VTable0x54(int p_index);                  // 0x4ab650: position of vertex p_index
+	virtual void* VTable0x58();                             // 0x4ab640: position of the current vertex
+	virtual void* VTable0x5c(int p_index);                  // 0x4ab680: normal of vertex p_index
+	virtual void* VTable0x60();                             // 0x4ab670: normal of the current vertex
+	virtual void* VTable0x64(int p_index);                  // 0x4ab6b0: diffuse of vertex p_index
+	virtual void* VTable0x68();                             // 0x4ab6a0: diffuse of the current vertex
+	virtual void* VTable0x6c(int p_index, int p_set);       // 0x4ab6f0: texture coordinates of vertex p_index
+	virtual void* VTable0x70(int p_set);                    // 0x4ab6d0: texture coordinates of the current vertex
+	virtual void VTable0x74(int p_index, const void* p_src); // 0x4ab730: set the position of vertex p_index
+	virtual void VTable0x78(const void* p_src);              // 0x4ab710: set the position of the current vertex
+	virtual void VTable0x7c(int p_index, const void* p_src); // 0x4ab780: set the normal
+	virtual void VTable0x80(const void* p_src);              // 0x4ab760
+	virtual void VTable0x84(int p_index, const void* p_src); // 0x4ab7d0: set the diffuse colour
+	virtual void VTable0x88(const void* p_src);              // 0x4ab7b0
+	virtual void VTable0x8c(int p_index, int p_set, const void* p_src); // 0x4ab820: set texture coordinates
+	virtual void VTable0x90(int p_set, const void* p_src);   // 0x4ab7f0
 
 	int FUN_004e9560(int p_flags, int p_count, int p_texCount, int p_dynamic);
 	int FUN_004e96a0(sD3DVertexBuffer* p_entry, int p_flags, int p_count, int p_texCount, int p_dynamic);
@@ -176,9 +202,10 @@ public:
 	int m_texCount;                     // 0x1c
 	unsigned short m_unk0x20;           // 0x20
 	unsigned short m_unk0x22;           // 0x22
-	char m_unk0x24[4];
+	unsigned short m_unk0x24;           // 0x24
+	short m_pad0x26;                    // 0x26
 	char* m_data;                       // 0x28
-	char m_unk0x2c[4];
+	char* m_cursor;                     // 0x2c current vertex
 	sD3DVertexBuffer* m_entry;          // 0x30
 	char* m_savedData;                  // 0x34
 	int m_savedStride;                  // 0x38
