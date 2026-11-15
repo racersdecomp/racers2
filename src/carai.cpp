@@ -621,7 +621,7 @@ void cCarAIObject::VTable0x50()
 	F(float, 0x2e0) = 0.0f;
 	F(float, 0x2d0) = 0.0f;
 	F(float, 0x2e4) = 0.0f;
-	F(float, 0x254) = f * scale + f;
+	F(float, 0x254) = (f * scale) + f;
 	F(int, 0x2c8) = 0;
 	F(float, 0x2c0) = 10000.0f;
 	F(float, 0x278) = 0.0f;
@@ -1024,7 +1024,7 @@ void cCarAIObject::FUN_00456a00(float p_time)
 	}
 	target.FUN_004a4c80();
 	side.FUN_004a4c80();
-	float dot = target.FUN_inline_Dot(side);
+	float dot = (target.m_x * side.m_x + target.m_z * side.m_z) + target.m_y * side.m_y;
 	if (dot <= 1.0f) {
 		if (dot < -1.0f) {
 			dot = -1.0f;
@@ -1045,7 +1045,7 @@ void cCarAIObject::FUN_00456a00(float p_time)
 		right.m_z = 0.0f;
 	}
 	right.FUN_004a4c80();
-	float side_dot = target.FUN_inline_Dot(right);
+	float side_dot = (target.m_x * right.m_x + target.m_z * right.m_z) + target.m_y * right.m_y;
 	if (steer < 0.2f) {
 		F(float, 0x2e0) = p_time + F(float, 0x2e0);
 	}
@@ -1081,8 +1081,8 @@ void cCarAIObject::FUN_00456a00(float p_time)
 			cross.m_y = 1.0f;
 			cross.m_z = 0.0f;
 		}
-		float lat = cross.m_y * (want.m_y - cur.m_y) + cross.m_z * (want.m_z - cur.m_z)
-					+ cross.m_x * (want.m_x - cur.m_x);
+		float lat = (cross.m_x * (want.m_x - cur.m_x) + cross.m_z * (want.m_z - cur.m_z))
+					+ cross.m_y * (want.m_y - cur.m_y);
 		float absLat;
 		if (lat < 0.0f) {
 			absLat = -lat;
@@ -1504,15 +1504,17 @@ int cCarAIObject::FUN_00457dd0()
 	cCarAICar* car = m_unk0x58;
 	F(sVec3, 0x2ec) = car->m_unk0x118;
 	sVec3 own = car->m_unk0x118;
-	if (0.001f < own.FUN_inline_LengthSq()) {
+	if (0.001f < (own.m_y * own.m_y + own.m_z * own.m_z) + own.m_x * own.m_x) {
 		own.FUN_004a4c80();
 	}
 	cCarAICar* otherCar = (cCarAICar*) m_unk0x284->m_unk0x04;
 	sVec3 theirs = otherCar->m_unk0x118;
-	if (0.001f <= theirs.FUN_inline_LengthSq()) {
+	// The original takes the other car's velocity for the closing speed BEFORE normalising it (the normalised
+	// copy is not used afterwards).
+	float relative = m_unk0x2cc - ((own.m_z * theirs.m_z + own.m_y * theirs.m_y) + own.m_x * theirs.m_x);
+	if (0.001f <= (theirs.m_z * theirs.m_z + theirs.m_y * theirs.m_y) + theirs.m_x * theirs.m_x) {
 		theirs.FUN_004a4c80();
 	}
-	float relative = m_unk0x2cc - own.FUN_inline_Dot(theirs);
 	if (1.0 <= (double) r) {
 		F(float, 0x314) = 0.0f;
 		return 0;
