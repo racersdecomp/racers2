@@ -307,7 +307,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 				m_fading = 0;
 				FUN_004126e0(m_mode == 0, 0, 1);
 			}
-			int fade = FUN_inline_MenuFloatToInt(g_unk0x52f2d0 / c_unk0x52fa2c * m_fadeTimer * g_unk0x52f89c);
+			int fade = FUN_inline_MenuFloatToInt(1.0f / c_unk0x52fa2c * m_fadeTimer * g_unk0x52f89c);
 			alpha = (unsigned char) fade;
 			for (int i = 0; i < 6; i++) {
 				if (m_fadeIcons[i]) {
@@ -376,7 +376,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 						dir = g_unk0x52f2d4;
 					}
 					else {
-						dir = g_unk0x52f2d0;
+						dir = 1.0f;
 					}
 					float angle = dir * step + m_angle;
 					m_angle = angle;
@@ -414,7 +414,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 						else {
 							t = (c_unk0x52fa48 + c_unk0x52fa48) - m_blinkTimer;
 						}
-						scale = (((c_unk0x52fa4c - g_unk0x52f2d0) / c_unk0x52fa48) * t + g_unk0x52f2d0) * scale;
+						scale = (((c_unk0x52fa4c - 1.0f) / c_unk0x52fa48) * t + 1.0f) * scale;
 					}
 					sVec2 size(g_unk0x55e648.m_x * scale, g_unk0x55e648.m_y * scale);
 					m_icons[i]->FUN_004b2f30(&size);
@@ -451,31 +451,30 @@ void cGfMenuC::FUN_00412770(float p_time)
 void cGfMenuC::FUN_00412ca0(float p_angle, sVec2* p_pos, float* p_scale)
 {
 	float twoPi = g_pi + g_pi;
-	float a = p_angle;
-	if (a < g_unk0x52f2f0) {
+	if (p_angle < 0.0f) {
 		do {
-			a = a + twoPi;
-		} while (a < g_unk0x52f2f0);
+			p_angle = p_angle + twoPi;
+		} while (p_angle < 0.0f);
 	}
-	if (twoPi < a) {
+	if (p_angle > twoPi) {
 		do {
-			a = a - twoPi;
-		} while (twoPi < a);
+			p_angle = p_angle - twoPi;
+		} while (p_angle > twoPi);
 	}
-	float s1 = (float) sin((a + g_unk0x55e63c) - g_pi * g_unk0x52f408);
-	float s2 = (float) sin(a + g_unk0x55e63c) * c_unk0x52fa3c;
-	p_pos->m_x = (g_unk0x55e628.m_x * s1 + g_unk0x55e640.m_x * -s2) * c_unk0x52fa38;
-	p_pos->m_y = (g_unk0x55e628.m_y * s1 + g_unk0x55e640.m_y * -s2) * c_unk0x52fa38;
+	float s1 = (float) sin((p_angle + g_unk0x55e63c) - g_pi * 0.5f);
+	float ns = -((float) sin(p_angle + g_unk0x55e63c) * c_unk0x52fa3c);
+	p_pos->m_x = (g_unk0x55e628.m_x * s1 + g_unk0x55e640.m_x * ns) * c_unk0x52fa38;
+	p_pos->m_y = (g_unk0x55e628.m_y * s1 + g_unk0x55e640.m_y * ns) * c_unk0x52fa38;
 	p_pos->m_x = g_unk0x55e610.m_x + p_pos->m_x;
 	p_pos->m_y = g_unk0x55e610.m_y + p_pos->m_y;
 	p_pos->m_x = g_unk0x55e630.m_x + p_pos->m_x;
 	p_pos->m_y = g_unk0x55e630.m_y + p_pos->m_y;
-	float s3 = (float) sin(g_pi * g_unk0x52f408 + a);
-	if (g_unk0x52f2f0 < s3) {
-		*p_scale = c_unk0x52fa40 * s3 + g_unk0x52f2d0;
+	float s3 = (float) sin(g_pi * 0.5f + p_angle);
+	if (s3 > 0.0f) {
+		*p_scale = c_unk0x52fa40 * s3 + 1.0f;
 	}
 	else {
-		*p_scale = c_unk0x52fa44 * s3 + g_unk0x52f2d0;
+		*p_scale = c_unk0x52fa44 * s3 + 1.0f;
 	}
 }
 

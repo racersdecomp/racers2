@@ -48,8 +48,9 @@ cGmObj0x90::cGmObj0x90() : m_flags(0)
 		m_s[i].m_tex = -1;
 	}
 
-	m_slot[0] = -1;
-	m_slot[1] = -1;
+	for (int j = 0; j < 2; j++) {
+		m_slot[j] = -1;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4342a0
@@ -343,8 +344,8 @@ void cGmObj0x90::FUN_00434bc0()
 		m_s[40].m_uv[1].m_x = 0.41421875f;
 		m_s[40].m_uv[1].m_y = 0.5857813f;
 		m_s[41].m_tex = tex;
-		m_s[41].m_uv[0].m_x = 0.5701563f;
 		m_s[41].m_uv[0].m_y = 0.9142187f;
+		m_s[41].m_uv[0].m_x = 0.5701563f;
 		m_s[41].m_uv[1].m_x = 0.8985937f;
 		m_s[41].m_uv[1].m_y = 0.5857813f;
 		m_s[42].m_tex = tex;
@@ -705,55 +706,56 @@ void cGmObj0x90::FUN_00435870(int p_mask)
 	if (m_flags & 4) {
 		m_flags &= 0xfffffffb;
 		unsigned int mask = FUN_00434e70(p_mask);
-		int i = 13;
+		int n = 13;
+		int i;
 		do {
-			i--;
+			i = n - 1;
 			if (mask & (1 << i)) {
 				int entry;
 				switch (i) {
-				case 0:
-					entry = 0x32;
-					break;
-				case 1:
-					entry = 0x36;
-					break;
-				case 2:
-					entry = 0x3a;
-					break;
-				case 3:
-					entry = 0x3e;
-					break;
-				case 4:
-					entry = 0x42;
-					break;
-				case 5:
-					entry = 0x46;
-					break;
-				case 6:
-					entry = 0x4a;
-					break;
-				case 7:
-					entry = 0x4e;
-					break;
-				case 8:
-					entry = 0x52;
-					break;
-				case 9:
-					entry = 0x56;
-					break;
-				case 10:
-					entry = 0x5a;
+				case 12:
+					entry = 0x61;
 					break;
 				case 11:
 					entry = 0x5e;
 					break;
-				case 12:
-					entry = 0x61;
+				case 10:
+					entry = 0x5a;
+					break;
+				case 9:
+					entry = 0x56;
+					break;
+				case 8:
+					entry = 0x52;
+					break;
+				case 7:
+					entry = 0x4e;
+					break;
+				case 6:
+					entry = 0x4a;
+					break;
+				case 5:
+					entry = 0x46;
+					break;
+				case 4:
+					entry = 0x42;
+					break;
+				case 3:
+					entry = 0x3e;
+					break;
+				case 2:
+					entry = 0x3a;
+					break;
+				case 1:
+					entry = 0x36;
+					break;
+				case 0:
+					entry = 0x32;
 				}
 
 				g_renderer->FUN_004c0ee0(m_s[entry].m_tex, 1);
 			}
-		} while (0 < i);
+		} while (0 < (n = i));
 	}
 }
 
@@ -911,10 +913,10 @@ void cGmObj0x90::FUN_00435c40(int p_a)
 			m_s[171].m_uv[1].m_x = 0.28921875f;
 			m_s[171].m_uv[1].m_y = 0.02328125f;
 			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Base.tga", 0, -1, 1, 1);
-			m_s[172].m_tex = tex;
 			m_s[172].m_uv[0].m_x = 0.47640625f;
 			m_s[172].m_uv[0].m_y = 0.9923437f;
 			m_s[172].m_uv[1].m_x = 0.5079687f;
+			m_s[172].m_tex = tex;
 			m_s[172].m_uv[1].m_y = 0.02328125f;
 			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Base.tga", 0, -1, 1, 1);
 			m_s[173].m_tex = tex;
@@ -1014,10 +1016,10 @@ void cGmObj0x90::FUN_004360d0(int p_mode)
 		m_s[179].m_uv[0].m_x = 0.003828125f;
 		m_s[179].m_uv[0].m_y = 0.9961719f;
 		m_s[179].m_uv[1].m_x = 0.48835936f;
-		m_s[179].m_uv[1].m_y = 0.5116406f;
 		m_s[180].m_tex = tex;
 		m_s[180].m_uv[0].m_x = 0.5038281f;
 		m_s[180].m_uv[0].m_y = 0.9961719f;
+		m_s[179].m_uv[1].m_y = 0.5116406f;
 		m_s[180].m_uv[1].m_x = 0.9883594f;
 		m_s[180].m_uv[1].m_y = 0.5116406f;
 		m_s[181].m_tex = tex;
@@ -1058,9 +1060,9 @@ void cGmObj0x90::FUN_004360d0(int p_mode)
 		if (p_mode == 1) {
 			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Standard\\Menu Box Red.tga", 0, -1, 1, 1);
 			m_s[188].m_tex = tex;
-			m_s[188].m_uv[0].m_x = 0.003828125f;
 			m_s[188].m_uv[0].m_y = 0.9961719f;
 			m_s[188].m_uv[1].m_x = 0.48835936f;
+			m_s[188].m_uv[0].m_x = 0.003828125f;
 			m_s[188].m_uv[1].m_y = 0.5116406f;
 			m_s[189].m_tex = tex;
 			m_s[189].m_uv[0].m_x = 0.5038281f;
@@ -1567,8 +1569,8 @@ void cGmObj0x90::FUN_00437430(int p_world)
 		for (int i = 0; i < 4; i++) {
 			name.m_name[len - 5] = (char) i + '1';
 			m_s[270 + i].m_tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
-			m_s[270 + i].m_uv[0].m_x = 0.0f;
 			m_s[270 + i].m_uv[0].m_y = 1.0f;
+			m_s[270 + i].m_uv[0].m_x = 0.0f;
 			m_s[270 + i].m_uv[1].m_x = 1.0f;
 			m_s[270 + i].m_uv[1].m_y = 0.0f;
 		}
