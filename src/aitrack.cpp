@@ -1,5 +1,6 @@
 #include "aicontroller.h"
 #include "aitrack.h"
+#include "engineconsts.h"
 
 #include "d3dbuffer.h"
 #include "display.h"
@@ -1421,17 +1422,20 @@ float cAIAgent::FUN_004b7250(sVec3* p_target, float p_radius)
 // FUNCTION: LEGORACERS2 0x4b73d0
 int cAIAgent::FUN_004b73d0(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis)
 {
+	float angle = g_pi * g_unk0x530c58;
+	angle *= g_aiTurnDegrees;
 	sVec3 v = *p_pos;
-	float angle = g_pi * (1.0f / 180.0f) * g_aiTurnDegrees;
 	v.FUN_004a4c80();
-	sVec3 left = v;
-	sVec3 right = v;
+	sVec3 left;
+	sVec3 right;
+	right = v;
+	left = v;
 	FUN_004a5d20(&left, p_axis, angle, 0);
 	FUN_004a5d20(&right, p_axis, -angle, 0);
-	float dotLeft = left.m_x * p_dir->m_x + left.m_z * p_dir->m_z + left.m_y * p_dir->m_y;
-	float dotRight = right.m_x * p_dir->m_x + right.m_z * p_dir->m_z + right.m_y * p_dir->m_y;
-	if (0.0f < dotLeft) {
-		if (0.0f < dotRight) {
+	float dotLeft = left.m_z * p_dir->m_z + left.m_y * p_dir->m_y + left.m_x * p_dir->m_x;
+	float dotRight = right.m_z * p_dir->m_z + right.m_y * p_dir->m_y + right.m_x * p_dir->m_x;
+	if (dotLeft > 0.0f) {
+		if (dotRight > 0.0f) {
 			return 0;
 		}
 
@@ -1445,7 +1449,7 @@ int cAIAgent::FUN_004b73d0(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis)
 			return 2;
 		}
 
-		if (0.0f < dotRight) {
+		if (dotRight > 0.0f) {
 			return 3;
 		}
 	}

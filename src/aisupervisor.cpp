@@ -1369,7 +1369,7 @@ void cAIObject::FUN_0044ad40()
 		desc.m_unk[15] = 0x3f800000;
 		desc.m_unk[17] = 0x3f000000;
 		desc.m_unk[18] = 1;
-		((sAIShieldName*) &desc.m_unk[5])->FUN_004c04e0("MSHIELD");
+		((sAIShieldName*) &desc)->FUN_004c04e0("MSHIELD");
 		cAIRenderer* renderer = (cAIRenderer*) g_unk0x549dfc;
 		m_unk0x1b8 = renderer->FUN_004c0770(&desc, 1);
 		int texture = ((cAIRenderer*) g_unk0x549dfc)->FUN_004c0b70("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);

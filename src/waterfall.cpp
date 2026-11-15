@@ -757,15 +757,15 @@ void cWaterFall::FUN_004cfb80()
 		do {
 			sUnk0x67a318Node* node = *slot;
 			if (node) {
-				if (*(float*) &node->m_unk0x58[0] <= node->m_unk0x10.m_y) {
+				if (node->m_unk0x10.m_y < *(float*) &node->m_unk0x58[0]) {
+					g_unk0x67a318.FUN_004bd590(node);
+					*slot = 0;
+				}
+				else {
 					node->m_unk0x10.m_x = node->m_unk0x10.m_x + node->m_unk0x00.m_x;
 					node->m_unk0x10.m_y = node->m_unk0x00.m_y + node->m_unk0x10.m_y;
 					node->m_unk0x10.m_z = node->m_unk0x00.m_z + node->m_unk0x10.m_z;
 					node->m_unk0x00.m_y = node->m_unk0x00.m_y - 0.02f;
-				}
-				else {
-					g_unk0x67a318.FUN_004bd590(node);
-					*slot = 0;
 				}
 			}
 
