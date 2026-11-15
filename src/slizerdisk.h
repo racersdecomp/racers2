@@ -21,7 +21,9 @@
 struct sSlizerVecPair {
 	sSlizerVecPair();
 	sVec3 m_unk0x00;
-	sVec3 m_unk0x0c;
+	unsigned int m_unk0x0c; // colour
+	float m_unk0x10;        // u
+	float m_unk0x14;        // v
 };
 
 // One of the 0x40 vertex records of the disk's trail ribbon (0x70 bytes).
@@ -90,8 +92,12 @@ public:
 
 // One of the 0x40 recorded positions of the disk's trail (0x38 bytes).
 struct sSlizerTrail {
-	char m_unk0x00[0x34];
-	float m_unk0x34; // 0x34 age, 0 when unused
+	sVec3 m_unk0x00;  // 0x00 position
+	sVec3 m_unk0x0c;  // 0x0c left edge of the ribbon
+	sVec3 m_unk0x18;  // 0x18 right edge of the ribbon
+	sVec3 m_unk0x24;  // 0x24 sideways direction
+	float m_unk0x30;  // 0x30 half width (grows)
+	float m_unk0x34;  // 0x34 age, 0 when unused
 };
 
 // The slizer disk weapon ("Weapon slizer"), 0x2cb8 bytes. Created by hand, not through an object
@@ -115,17 +121,28 @@ public:
 	void VTable0x60();
 
 	float FUN_0048bee0();
+	void FUN_0048bb00();            // launch the disk
+	void FUN_0048ca50(float p_time); // advance the trail
 	void FUN_0048c910();
 	void FUN_0048c9f0();
 	void FUN_0048ca20();
 	void FUN_0048d310();
 	void FUN_0048d3e0();
 
-	int m_unk0x194;                 // 0x194
-	int m_unk0x198;                 // 0x198
-	int m_unk0x19c;                 // 0x19c
+	union {
+		int m_unk0x194;             // 0x194
+		float m_unk0x194f;          // (time since launch / since the weapon was taken)
+	};
+	union {
+		int m_unk0x198;             // 0x198
+		float m_unk0x198f;          // (spin angle)
+	};
+	union {
+		int m_unk0x19c;             // 0x19c
+		float m_unk0x19cf;          // (spin phase)
+	};
 	int m_unk0x1a0;                 // 0x1a0
-	char m_unk0x1a4[0x1b0 - 0x1a4]; // 0x1a4
+	sVec3 m_unk0x1a4;               // 0x1a4 launch direction
 	sVec3 m_unk0x1b0;              // 0x1b0
 	float m_unk0x1bc;              // 0x1bc
 	sVec3 m_unk0x1c0;              // 0x1c0 target velocity

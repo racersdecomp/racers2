@@ -2,12 +2,14 @@
 #define RENDERGROUPCACHE_H
 
 #include "stubs.h"
+#include "model.h"
 
 // Render group caches (named after the allocation tags "Render group cache order table" /
 // "Render group cache lookup table"): fixed-size pools of 16-byte entries that collect draw
 // requests and hand them to the renderer (g_unk0x549dfc, 0x4bda20) when flushed. The unit starts
 // at 0x4bd5d0 and runs past 0x4bd900 (cRenderGroupCacheC::VTable0x04 at 0x4bd900 and the renderer
-// method 0x4bda20 are in it); this file holds 0x4bd5f0 - 0x4bd8fc.
+// method 0x4bda20 are in it); this file holds the whole unit (0x4bd5d0 - 0x4becc0): the caches, the renderer's
+// per-entry draw (0x4bda20) and the renderer's init / shutdown / shadow quad methods.
 
 // SIZE 0x10
 struct sRenderGroupEntry {
@@ -87,11 +89,38 @@ public:
 	void VTable0x04();                                           // 0x4bd900, not decompiled yet
 };
 
-// The renderer g_unk0x549dfc, as far as this file uses it (stubs.h has a placeholder
-// cUnk0x549dfc).
-class cUnk0x549dfcRenderGroupView {
+// An object a render group entry of type 4 or 5 calls (slots 0xc and 0x34 take the entry's last pointer).
+class cRenderGroupObject {
 public:
-	void FUN_004bda20(sRenderGroupEntry* p_entry); // draw one entry
+	virtual void VTable0x00() = 0;
+	virtual void VTable0x04() = 0;
+	virtual void VTable0x08() = 0;
+	virtual void VTable0x0c(void* p_arg) = 0;
+	virtual void VTable0x10() = 0;
+	virtual void VTable0x14() = 0;
+	virtual void VTable0x18() = 0;
+	virtual void VTable0x1c() = 0;
+	virtual void VTable0x20() = 0;
+	virtual void VTable0x24() = 0;
+	virtual void VTable0x28() = 0;
+	virtual void VTable0x2c() = 0;
+	virtual void VTable0x30() = 0;
+	virtual void VTable0x34(void* p_arg) = 0;
 };
+
+// Growable list of 4-byte items kept by the renderer (m_unk0x4c4); the allocation tag is
+// "Elements in a cSimpleList". The list starts with room for 0x10 items.
+// SIZE 0x10
+struct sSimpleList {
+	sSimpleList() : m_data(0), m_elemSize(4), m_count(0), m_capacity(0) {}
+
+	char* m_data;   // 0x00
+	int m_elemSize; // 0x04
+	int m_count;    // 0x08
+	int m_capacity; // 0x0c
+};
+
+// Builds the mesh of a shadow-blob sphere (0x4be8d0), stdcall.
+void __stdcall FUN_004be8d0(sModelMesh** p_out, short p_material, short p_texture, unsigned int p_count, float p_radius, float p_vscale);
 
 #endif // RENDERGROUPCACHE_H

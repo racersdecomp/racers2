@@ -36,6 +36,16 @@ public:
 	cUnk0x52f63c(sObjectDesc* p_desc); // 0x407f00
 };
 
+// The address of one entry of sGmTextList::m_items: the helpers of the race manager unit take it as
+// their this (the previous entry is at this[-1]).
+struct sGmTextSlot {
+	void FUN_0040e360(int p_id, const sOverlayTextDesc* p_desc, float p_delta, int p_flag); // create a text under the previous one
+	float FUN_0040e430();                                                                    // bottom edge of the text
+	void FUN_0040e450();                                                                     // shrink it to fit the screen
+
+	cOverlayText* m_text; // 0x00
+};
+
 // A set of overlay texts that a screen owns (count, pointers, a scroll window, and a flag at 0x2ec).
 // SIZE 0x2f0
 struct sGmTextList {
@@ -50,13 +60,14 @@ struct sGmTextList {
 	}
 
 	void FUN_004086a0(); // free the texts
+	void FUN_0040c460(); // credits: create the texts (racemanager.cpp)
 
 	int m_count;                 // 0x00
 	cOverlayText* m_items[180];  // 0x04
-	int m_unk0x2d4;              // 0x2d4
+	float m_unk0x2d4;            // 0x2d4 top of the first text
 	int m_unk0x2d8;              // 0x2d8
 	float m_unk0x2dc;            // 0x2dc lowest visible bottom edge
-	int m_unk0x2e0;              // 0x2e0
+	float m_unk0x2e0;            // 0x2e0
 	float m_unk0x2e4;            // 0x2e4 highest visible top edge
 	float m_unk0x2e8;            // 0x2e8 scroll step per frame
 	int m_active;                // 0x2ec
@@ -100,20 +111,7 @@ struct sGmPlayerRec {
 class cGmPlayer;
 
 
-// The "Race Manager" (0x7c bytes, ctor 0x40b9c0).
-// SIZE 0x7c
-class cGmObj0x7c : public cObject {
-public:
-	cGmObj0x7c(sObjectDescHeader* p_desc); // 0x40b9c0
-	void FUN_0040eb50();
-	void FUN_0040eb40();
-
-	int m_unk0x58;               // 0x58
-	char m_unk0x5c[0x64 - 0x5c];
-	cObject* m_unk0x64;          // 0x64 the "CP Supervisor"
-	cObject* m_unk0x68;          // 0x68 the "AI Supervisor"
-	char m_unk0x6c[0x7c - 0x6c];
-};
+// The "Race Manager" (0x7c bytes, ctor 0x40b9c0) is racemanager.h sUnk0x554474 (cGmObj0x7c is a typedef).
 
 // The "Battle Manager" (0xc4 bytes, ctor 0x406040).
 // SIZE 0xc4

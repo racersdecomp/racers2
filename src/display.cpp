@@ -404,15 +404,7 @@ cDisplay::cDisplay()
 	SET32(0x25140, 0);
 	SET32(0x25144, 0);
 
-	// cMaterialList at 0x25148
-	for (i = 0; i < 32; i++) {
-		((sMaterial*) ((char*) this + 0x25148))[i].FUN_004abeb0();
-	}
-	for (i = 0; i < 0x100; i++) {
-		((sRenderStateNode*) ((char*) this + 0x269c8))[i].FUN_004abea0();
-	}
-	SET32(0x285c8, 0);
-	SET32(0x285cc, 0);
+	// m_materialList is constructed by its own constructor (renderstate.h)
 	new ((char*) this + 0x28740) sModelMeshLayers;
 
 	for (i = 0; i < 0x80; i++) {
@@ -554,14 +546,12 @@ sIntPair* sIntPair::FUN_004abe90()
 }
 
 // FUNCTION: LEGORACERS2 0x4abea0
-sRenderStateNode* sRenderStateNode::FUN_004abea0()
+sRenderStateNode::sRenderStateNode()
 {
-	m_state.m_type = 7;
-	return this;
 }
 
 // FUNCTION: LEGORACERS2 0x4abeb0
-sMaterial* sMaterial::FUN_004abeb0()
+sMaterial::sMaterial()
 {
 	for (int i = 0; i < 4; i++) {
 		sRenderPass* pass = &m_passes[i];
@@ -574,7 +564,6 @@ sMaterial* sMaterial::FUN_004abeb0()
 		}
 	}
 	m_numPasses = 0;
-	return this;
 }
 
 // FUNCTION: LEGORACERS2 0x4abef0
@@ -931,7 +920,7 @@ int cDisplay::Init()
 
 	sColour4 black = { 0, 0, 0, 0 };
 	VTable0x01c(black);
-	((cMaterialList*) ((char*) this + 0x25148))->FUN_004e1960();
+	m_materialList.FUN_004e1960();
 	ResetStates();
 
 	m_device->LightEnable(0x1f, TRUE);
@@ -1840,7 +1829,7 @@ int cDisplay::VTable0x0e8()
 // FUNCTION: LEGORACERS2 0x4aeb50
 unsigned int cDisplay::VTable0x110(unsigned char p_flags)
 {
-	if ((p_flags & 8) && ((cUnk0x535554*) this)->FUN_004e6380() == 1) {
+	if ((p_flags & 8) && FUN_004e6380() == 1) {
 		return 0x10;
 	}
 	return 0;

@@ -14,6 +14,7 @@
 // SIZE 0xcc
 class cForceConstraint : public cUnk0x531adc {
 public:
+	cForceConstraint() : m_unk0xbc(0) {}
 	virtual int VTable0x04() { return 1; } // 0x403920
 	virtual int FUN_004fba30();            // slot 2: set up (returns 0)
 	virtual int FUN_004fbab0();            // slot 3: solve
@@ -49,6 +50,8 @@ public:
 // VTABLE: LEGORACERS2 0x536c50
 class cForceList : public cObject {
 public:
+	cForceList(); // 0x4e66c0 (collisionupdate.cpp)
+	virtual int VTable0x50(); // 0x4e6730: size getter
 	void FUN_004fbe50();                                           // empty the list
 	void FUN_004fbe60(sContact* p_contacts, int p_count);   // add constraints for the contacts
 	int VTable0x20();  // 0x4fbf90: slot 3 of every constraint

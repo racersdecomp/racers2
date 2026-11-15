@@ -93,6 +93,7 @@ public:
 	float FUN_004049a0(int p_id);
 	int FUN_004049e0(int p_id);
 
+	void FUN_00404f90(int p_world, sFileName* p_generic, sFileName* p_list, sFileName* p_extra); // next unit: loads the lists of a world
 	void FUN_00404a40(int p_a); // next unit
 	void FUN_00404e00();        // next unit
 	cModel* FUN_00404fd0(int p_brick, int p_rot); // next unit: the model of a brick in a rotation (carbuilder.cpp)

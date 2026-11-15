@@ -579,7 +579,7 @@ int cGameManager::VTable0x18(float p_time)
 
 		FUN_00409950();
 		if (m_unk0xb8->m_unk0x5c == 3) {
-			m_unk0x7c->m_unk0x58 = 0;
+			m_unk0x7c->m_state = 0;
 		}
 
 		break;
@@ -1056,7 +1056,7 @@ void cGameManager::FUN_004095e0()
 	mode->m_unk0x5c = g_gmData->m_unk0x28[0];
 	m_unk0xd4->FUN_00502a10(0.99f);
 	m_unk0xd4->FUN_004339e0(0);
-	m_unk0xa4->m_unk0x80->FUN_00475b80((void*) m_unk0x8c->FUN_00411760());
+	m_unk0xa4->m_unk0x80->FUN_00475b80((int) m_unk0x8c->FUN_00411760());
 	m_unk0xd4->FUN_00502a10(1.0f);
 	m_unk0xd4->FUN_004339e0(0);
 	g_unk0x5544cc->FUN_004339a0();
@@ -1123,7 +1123,7 @@ void cGameManager::FUN_00409950()
 
 		cObject* supervisor = FUN_004a37f0(&aiName, 1, 0);
 		if (m_unk0x7c) {
-			m_unk0x7c->m_unk0x68 = supervisor;
+			m_unk0x7c->m_unk0x68 = (cAIManager*) supervisor;
 		}
 	}
 
@@ -1131,7 +1131,7 @@ void cGameManager::FUN_00409950()
 		sName24 cpName;
 		sprintf(cpName.m_name, "CP Supervisor Track %d", g_gmData->m_unk0x10);
 		cGmCpSupervisor* cp = (cGmCpSupervisor*) FUN_004a37f0(&cpName, 1, 0);
-		m_unk0x7c->m_unk0x64 = cp;
+		m_unk0x7c->m_unk0x64 = (cCheckPointSupervisor*) cp;
 		int type = g_gmData->m_unk0x08;
 		cp->m_unk0x60 = g_gmData->m_unk0x14;
 		cp->m_unk0x64 = (type == 5);
@@ -1178,7 +1178,7 @@ void cGameManager::FUN_00409950()
 		mode->m_unk0x5c = g_gmData->m_unk0x28[0];
 	}
 
-	m_unk0xa4->m_unk0x80->FUN_00475b80((void*) m_unk0x8c->FUN_00411760());
+	m_unk0xa4->m_unk0x80->FUN_00475b80((int) m_unk0x8c->FUN_00411760());
 	if (m_unk0xb8->m_unk0x5c != 3) {
 		m_unk0xb8->FUN_00494a50();
 	}

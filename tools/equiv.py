@@ -1,0 +1,1860 @@
+"""Differential equivalence tester: run the ORIGINAL bytes and OUR compiled bytes of a function on
+identical random inputs in unicorn and compare everything observable.
+
+usage (from a worktree root, after `source tools/env.sh` and a build with tools/cmp.sh):
+  python tools/equiv.py [--build build] 0x505370 0x506cf0 ...   # named functions
+  python tools/equiv.py --all-below 100                          # every annotated FUNCTION under 100%
+  python tools/equiv.py --verbose 0x505370                       # dump the first differing trial
+options: --trials N (200)  --seed S  --jobs J  --json FILE (default <build>/equiv.json)
+         --nargs N (stack argument words to fill when the prototype is unknown)  --ret eax|st0|none|edx:eax
+         --harness FILE.py (custom input builder, see `harness` in notes/equiv_tool.md)  --bss zero|random
+         --sample-100 N (pick N random functions at 100% instead; for validating the tool itself)
+
+What is compared per trial (see notes/equiv_tool.md for the full design):
+  - the sequence of calls out of the function: (callee original address, stack arguments, ecx for
+    thiscall / indirect calls); callees are NOT executed (except pure CRT helpers such as _ftol,
+    memcpy, strlen, which run for real on both sides); each call returns a deterministic
+    pseudo-random eax/edx (and st0 for float callees) keyed by callee and call ordinal;
+  - every byte written outside the stack (arena buffers and globals, globals keyed by ORIGINAL
+    address: our code's absolute operands are rewritten to the original addresses through the
+    reccmp pairing before running);
+  - the return value (eax / st0 / edx:eax per Ghidra's prototype), the esp adjustment, the x87
+    stack depth and the callee-saved registers.
+"""
+import argparse
+import bisect
+import csv
+import difflib
+import json
+import logging
+import math
+import multiprocessing
+import os
+import random
+import re
+import struct
+import subprocess
+import sys
+import time
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import capstone
+from capstone import x86 as cx
+import pefile
+from unicorn import (Uc, UcError, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE, UC_HOOK_MEM_WRITE, UC_HOOK_MEM_READ,
+                     UC_HOOK_MEM_READ_UNMAPPED, UC_HOOK_MEM_WRITE_UNMAPPED, UC_HOOK_MEM_FETCH_UNMAPPED,
+                     UC_HOOK_INTR, UC_HOOK_BLOCK, UC_PROT_ALL)
+from unicorn import x86_const as R
+
+TARGET = "LEGORACERS2"
+PAGE = 0x1000
+# Random scratch buffers ("this", pointer arguments, pointers inside random data). Placed so that a
+# pointer read as a float is a harmless 0.5..0.75 (0x3f000000..0x3f3fffff): random structs are read
+# both ways, and tiny/huge "pointer floats" made precision differences flip branches.
+ARENA = 0x3F000000
+ARENA_PAGES = 1024
+STACK_LO, STACK_HI = 0x7EFC0000, 0x7F000000
+ESP0 = 0x7EFFC000            # [ESP0] = return address; args above
+TEB = 0x7FFD0000
+GDT = 0x7FFC0000
+THUNK = 0x7FFE0000           # code: fld qword [FCELL]; jmp dword [RCELL]
+FCELL, RCELL = THUNK + 0x100, THUNK + 0x108
+TRIV = THUNK + 0x400         # copies of tiny original leaf callees run on our side
+SENTINEL = 0x7FFF0000        # return address of the tested function
+MAX_INSNS = 200000
+MIN_CONCLUSIVE = 20          # fewer conclusive trials than this (or 10%) -> SKIPPED
+OUT_FILL = 0x100               # bytes of callee "output" written behind a stack pointer passed to a callee
+STACK_FILL = 0xCC            # uninitialised locals look the same on both sides whatever the frame layout
+REGS = ("eax", "ebx", "ecx", "edx", "esi", "edi", "ebp")
+UREG = {"eax": R.UC_X86_REG_EAX, "ebx": R.UC_X86_REG_EBX, "ecx": R.UC_X86_REG_ECX, "edx": R.UC_X86_REG_EDX,
+        "esi": R.UC_X86_REG_ESI, "edi": R.UC_X86_REG_EDI, "ebp": R.UC_X86_REG_EBP, "esp": R.UC_X86_REG_ESP}
+# CRT helpers that are pure (or only touch their own buffers): executed for real on both sides,
+# not turned into call events (one side may inline what the other calls).
+REAL_EXEC = {"__ftol", "_floor", "_ceil", "_fabs", "__CIsqrt", "__CIsin", "__CIcos", "__CItan", "__CIatan",
+             "__CIatan2", "__CIasin", "__CIacos", "__CIfmod", "__CIpow", "__CIexp", "__CIlog", "__CIlog10",
+             "_sqrt", "_sin", "_cos", "_atan2", "_strlen", "_memset", "_memcpy", "_memmove", "_memcmp",
+             "_strcmp", "_strcpy", "_strcat", "_strncpy", "_strncmp", "_abs", "_labs", "_strchr", "_strrchr",
+             "_strstr", "__allmul", "__alldiv", "__allrem", "__aulldiv", "__aullrem", "__allshl", "__allshr",
+             "__aullshr"}
+CODE_ANNOT = re.compile(r"//\s*(FUNCTION|STUB|LIBRARY|SYNTHETIC|TEMPLATE):\s*" + TARGET + r"\s+(0x[0-9a-fA-F]+)")
+
+
+def u32(v):
+    return v & 0xFFFFFFFF
+
+
+def fbits(f):
+    return struct.unpack("<I", struct.pack("<f", f))[0]
+
+
+def as_f32(v):
+    return struct.unpack("<f", struct.pack("<I", v & 0xFFFFFFFF))[0]
+
+
+# ----------------------------------------------------------------------------------------------
+# Program model: both images, the reccmp pairing, Ghidra prototypes
+# ----------------------------------------------------------------------------------------------
+
+class Image:
+    def __init__(self, path):
+        self.path = str(path)
+        self.pe = pefile.PE(self.path, fast_load=True)
+        self.base = self.pe.OPTIONAL_HEADER.ImageBase
+        self.size = self.pe.OPTIONAL_HEADER.SizeOfImage
+        self.raw = open(self.path, "rb").read()
+        self.secs = {}
+        self.chunks = []      # (va, bytes) initialised contents
+        self.bss = []         # (lo, hi) virtual-only tails
+        hdr = self.pe.OPTIONAL_HEADER.SizeOfHeaders
+        self.chunks.append((self.base, self.raw[:hdr]))
+        for s in self.pe.sections:
+            name = s.Name.rstrip(b"\0").decode()
+            va = self.base + s.VirtualAddress
+            vs = max(s.Misc_VirtualSize, 0)
+            rs = min(s.SizeOfRawData, vs) if vs else s.SizeOfRawData
+            self.secs[name] = (va, va + max(vs, rs))
+            self.chunks.append((va, self.raw[s.PointerToRawData:s.PointerToRawData + rs]))
+            if vs > rs:
+                self.bss.append((va + rs, va + vs))
+        self.imports = {}     # IAT slot address -> "dll!name"
+        try:
+            self.pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IMPORT"]])
+            for ent in getattr(self.pe, "DIRECTORY_ENTRY_IMPORT", []):
+                dll = ent.dll.decode(errors="replace").lower()
+                for imp in ent.imports:
+                    nm = imp.name.decode(errors="replace") if imp.name else f"#{imp.ordinal}"
+                    self.imports[imp.address] = f"{dll}!{nm}"
+        except pefile.PEFormatError:
+            pass
+        self.text = self.secs[".text"]
+        self.data_lo = self.secs[".rdata"][0]
+        self.data_hi = self.secs[".data"][1]
+
+    def read(self, a, n):
+        for va, b in self.chunks:
+            if va <= a and a + n <= va + len(b):
+                return b[a - va:a - va + n]
+        out = bytearray()
+        for i in range(n):
+            x = a + i
+            v = 0
+            for va, b in self.chunks:
+                if va <= x < va + len(b):
+                    v = b[x - va]
+                    break
+            out.append(v)
+        return bytes(out)
+
+    def in_data(self, a):
+        return self.data_lo <= a < self.data_hi
+
+    def in_text(self, a):
+        return self.text[0] <= a < self.text[1]
+
+
+def parse_map(path):
+    syms = []
+    pat = re.compile(r"^\s*([0-9a-f]{4}):([0-9a-f]{8})\s+(\S+)\s+([0-9a-f]{8})\s+(f\s+)?(i\s+)?(\S.*)?$")
+    for line in Path(path).read_text(errors="replace").splitlines():
+        m = pat.match(line)
+        if m and m.group(1) != "0000":
+            syms.append((int(m.group(4), 16), m.group(3), (m.group(7) or "").strip(), bool(m.group(5))))
+    return syms
+
+
+class Proto:
+    __slots__ = ("ret", "conv", "params", "known")
+
+    def __init__(self, ret="undefined4", conv="", params=(), known=False):
+        self.ret, self.conv, self.params, self.known = ret, conv, list(params), known
+
+    def reg_params(self):
+        return {"__thiscall": 1, "__fastcall": 2}.get(self.conv, 0)
+
+    def stack_types(self):
+        out = []
+        for t in self.params[self.reg_params():]:
+            w = 2 if re.search(r"\b(double|undefined8|longlong|ulonglong|__int64)\b", t) and "*" not in t else 1
+            out.append(t)
+            if w == 2:
+                out.append(t + "#hi")
+        return out
+
+    def ret_kind(self):
+        r = self.ret
+        if r == "void":
+            return "none"
+        if r in ("float10", "float", "double"):
+            return "st0"
+        if r in ("undefined8", "longlong", "ulonglong", "__int64"):
+            return "edx:eax"
+        if r in ("bool", "char", "byte", "undefined", "undefined1", "uchar"):
+            return "al"
+        if r in ("short", "ushort", "undefined2", "word"):
+            return "ax"
+        return "eax"
+
+
+def parse_protos(decomp):
+    protos = {}
+    hdr = re.compile(r"^// ===== FUNCTION ([0-9a-f]{8}) ")
+    sig = re.compile(r"^(.*?)\b(FUN_[0-9a-f]+|\w+)\((.*)\)\s*$")
+    cur = None
+    buf = []
+    with open(decomp, encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            m = hdr.match(line)
+            if m:
+                cur = int(m.group(1), 16)
+                buf = []
+                continue
+            if cur is None:
+                continue
+            s = line.strip()
+            if s == "{":
+                text = " ".join(buf)
+                mm = sig.match(text)
+                if mm:
+                    head = mm.group(1).split()
+                    conv = next((h for h in head if h.startswith("__") and h.endswith("call")), "")
+                    head = [h for h in head if h != conv]
+                    ret = head[-1] if head else "undefined4"
+                    if ret == "*" or ret.endswith("*"):
+                        ret = "pointer"
+                    ps = [p.strip() for p in mm.group(3).split(",")] if mm.group(3).strip() not in ("", "void") else []
+                    protos[cur] = Proto(ret, conv, [re.sub(r"\w+$", "", p).strip() or p for p in ps], True)
+                cur = None
+                continue
+            if s and not s.startswith("/*") and not s.startswith("//"):
+                buf.append(s)
+    return protos
+
+
+def find_shared(root):
+    env = os.environ.get("LR2_SHARED")
+    if env and Path(env, "ghidra_out2").exists():
+        return Path(env)
+    try:
+        common = subprocess.run(["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                                capture_output=True, text=True, check=True).stdout.strip()
+        p = Path(common).parent
+        if (p / "ghidra_out2").exists():
+            return p
+    except Exception:  # pylint: disable=broad-except
+        pass
+    return Path(root)
+
+
+class Model:
+    """Everything that does not depend on the trial: images, pairing, prototypes."""
+
+    def __init__(self, bdir, bss="random"):
+        logging.disable(logging.CRITICAL)
+        from reccmp.compare.core import Compare
+        from reccmp.project.detect import RecCmpProject
+        from reccmp.types import EntityType, ImageId
+        self.bdir = Path(bdir).resolve()
+        self.bss_mode = bss
+        tgt = RecCmpProject.from_directory(self.bdir).get(TARGET)
+        self.root = Path(tgt.source_paths[0]).resolve() if tgt.source_paths else self.bdir.parent
+        if not (self.root / "src").exists():
+            self.root = self.bdir.parent
+        self.shared = find_shared(self.root)
+        self.orig = Image(tgt.original_path)
+        self.ours = Image(tgt.recompiled_path)
+        if self.ours.base + self.ours.size > self.orig.data_lo:
+            raise SystemExit("our image overlaps the original's data sections; the shared address space "
+                             "layout used by this tool does not work for this build")
+        cmp = Compare.from_target(tgt)
+        db = cmp._db  # pylint: disable=protected-access
+        # functions
+        self.o2r, self.r2o, self.rsize, self.rstub, self.rname = {}, {}, {}, {}, {}
+        for m in db.get_matches_by_type(EntityType.FUNCTION):
+            self.o2r.setdefault(m.orig_addr, m.recomp_addr)
+            self.r2o[m.recomp_addr] = m.orig_addr
+            self.rsize[m.recomp_addr] = m.get("recomp_size") or m.size(ImageId.RECOMP) or 0
+            self.rstub[m.orig_addr] = bool(m.get("stub")) or bool(m.get("library"))
+            self.rname[m.orig_addr] = m.name or ""
+        # data ranges (our lo, our hi, orig lo, name)
+        rng = []
+        for et in (EntityType.DATA, EntityType.VTABLE, EntityType.STRING, EntityType.FLOAT, EntityType.IMPORT,
+                   EntityType.POINTER, EntityType.WIDECHAR):
+            for m in db.get_matches_by_type(et):
+                size = m.get("recomp_size") or m.size(ImageId.RECOMP) or 4
+                rng.append((m.recomp_addr, m.recomp_addr + size, m.orig_addr, m.name or ""))
+        rng.sort()
+        self.ranges = rng
+        self.rstarts = [r[0] for r in rng]
+        # original functions and prototypes
+        self.ofuncs = {}
+        with open(self.shared / "ghidra_out2" / "functions.csv", newline="") as fh:
+            for row in csv.DictReader(fh):
+                self.ofuncs[int(row["address"], 16)] = int(row["size"])
+        self.ostarts = sorted(self.ofuncs)
+        self.protos = parse_protos(self.shared / "ghidra_out2" / "decomp.c")
+        # library names (CRT pairing by name, real execution of pure helpers)
+        self.oname = {}
+        lib_by_name = {}
+        lp = self.shared / "notes" / "library_functions.csv"
+        if lp.exists():
+            with open(lp, newline="") as fh:
+                for row in csv.DictReader(fh):
+                    if row["match"] in ("exact", "near") and row["kind"] == "code":
+                        a = int(row["address"], 16)
+                        self.oname[a] = row["name"]
+                        lib_by_name.setdefault(row["name"], set()).add(a)
+        self.map_syms = parse_map(self.bdir / "LEGORacers2.map")
+        self.map_fn = sorted((a, n) for a, n, o, f in self.map_syms if f)
+        self.map_fn_addrs = [a for a, _ in self.map_fn]
+        self.our_fname = {a: n for a, n in self.map_fn}
+        for a, n in self.map_fn:
+            if a not in self.r2o and n in lib_by_name and len(lib_by_name[n]) == 1:
+                self.r2o[a] = next(iter(lib_by_name[n]))
+        self.map_data = sorted((a, n) for a, n, o, f in self.map_syms if not f)
+        # the original linker folded identical small bodies; calls to any of them are the same call
+        bodies = {}
+        self.fold = {}
+        for a in self.ostarts:
+            n = self.ofuncs[a]
+            if 0 < n <= 64 and self.orig.in_text(a):
+                b = self.orig.read(a, n)
+                if bytes([0xE8]) in b or bytes([0xE9]) in b:
+                    continue    # may contain relative branches: identical bytes, different targets
+                if b in bodies:
+                    self.fold[a] = bodies[b]
+                else:
+                    bodies[b] = a
+        by_imp = {v: k for k, v in self.orig.imports.items()}
+        self.imp_r2o = {k: by_imp[v] for k, v in self.ours.imports.items() if v in by_imp}
+        self.retn_cache = {}
+        self.annotated = self._annotations()
+
+    def _annotations(self):
+        out = {}
+        for f in sorted((self.root / "src").rglob("*.cpp")) + sorted((self.root / "src").rglob("*.h")):
+            for n, line in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                m = CODE_ANNOT.search(line)
+                if m:
+                    out.setdefault(int(m.group(2), 16), (m.group(1), f"{f.name}:{n}"))
+        return out
+
+    # address translation ours -> orig
+    def tr_data(self, v):
+        i = bisect.bisect_right(self.rstarts, v) - 1
+        while i >= 0 and self.ranges[i][0] <= v:
+            lo, hi, o, _ = self.ranges[i]
+            if lo <= v < max(hi, lo + 1):
+                return o + v - lo
+            i -= 1
+            if i >= 0 and v - self.ranges[i][0] > 0x100000:
+                break
+        return None
+
+    def tr(self, v):
+        """our absolute value -> original value, or None if it is not one of our image addresses we can pair."""
+        if not self.ours.base <= v < self.ours.base + self.ours.size:
+            return None
+        if self.ours.in_text(v):
+            t = self.r2o.get(v)
+            # reccmp sometimes pairs a compiler-generated function with a non-code address
+            return t if t is not None and self.orig.in_text(t) else None
+        if v in self.imp_r2o:
+            return self.imp_r2o[v]
+        return self.tr_data(v)
+
+    def import_thunk(self, side, a):
+        """name of the import if a is a `jmp [IAT]` thunk (or an IAT slot) in that image."""
+        img = self.orig if side == "orig" else self.ours
+        if a in img.imports:
+            return img.imports[a]
+        if not img.in_text(a):
+            return None
+        i = decode_at(img, a)
+        if i is not None and i.kind == "ijmp" and i.mem[0] == "mem" and not i.mem[1] and not i.mem[2]:
+            return img.imports.get(i.mem[4])
+        return None
+
+    def our_name_at(self, v):
+        i = bisect.bisect_right([a for a, _ in self.map_data], v) - 1 if False else None
+        return self.our_fname.get(v)
+
+    def orig_name(self, a):
+        return self.oname.get(a) or self.rname.get(a) or f"FUN_{a:08x}"
+
+    def returns_this(self, addr):
+        """True if the original callee returns its ecx (constructors and `return *this` operators):
+        the instruction before each ret, skipping pops, is `mov eax, R` with R = ecx or a register
+        loaded from ecx before anything else wrote it."""
+        key = ("this", addr)
+        if key in self.retn_cache:
+            return self.retn_cache[key]
+        size = self.ofuncs.get(addr)
+        res = False
+        # a constructor by name (our symbol ??0Class@@..., or reccmp's Class::Class)
+        nm = self.our_fname.get(self.o2r.get(addr, -1), "")
+        rn = self.rname.get(addr, "")
+        if nm.startswith("??0") or (("::" in rn) and rn.split("::")[-1] == rn.split("::")[-2].split()[-1]):
+            self.retn_cache[key] = True
+            return True
+        if size and self.orig.in_text(addr):
+            ins = descend(self.orig, addr, addr, addr + size)
+            order = sorted(ins)
+            holders = {"ecx"}
+            for a in order[:12]:
+                i = ins[a]
+                if i.mn == "mov" and i.text.endswith(", ecx") and i.text.split()[1].rstrip(",") in ("esi", "edi", "ebx", "ebp"):
+                    holders.add(i.text.split()[1].rstrip(","))
+                if "ecx" in i.regs_w:
+                    break
+            rets = [k for k, a in enumerate(order) if ins[a].kind == "ret"]
+            ok = bool(rets)
+            for k in rets:
+                j = k - 1
+                while j >= 0 and ins[order[j]].mn == "pop":
+                    j -= 1
+                t = ins[order[j]].text if j >= 0 else ""
+                if not (t.startswith("mov eax, ") and t.split(", ")[1] in holders):
+                    ok = False
+            res = ok
+        self.retn_cache[key] = res
+        return res
+
+    def trivial(self, side, addr):
+        """a tiny leaf (<= 32 bytes, no calls/jumps out, no absolute operands, e.g. `mov eax, ecx;
+        ret`, getters, empty constructors): run for real, since one build may inline it."""
+        key = ("triv", side, addr)
+        if key in self.retn_cache:
+            return self.retn_cache[key]
+        img = self.orig if side == "orig" else self.ours
+        size = self.ofuncs.get(addr) if side == "orig" else self.rsize.get(addr)
+        res = False
+        if size and size <= 32 and img.in_text(addr):
+            ins = descend(img, addr, addr, addr + size)
+            res = bool(ins) and all(i.kind in ("other", "ret", "jcc") and not i.absv and not i.mn.startswith("f")
+                                    for i in ins.values()) and any(i.kind == "ret" for i in ins.values())
+        self.retn_cache[key] = res
+        return res
+
+    def retn(self, side, addr):
+        """bytes the callee pops (ret N), from the callee's own code."""
+        key = (side, addr)
+        if key in self.retn_cache:
+            return self.retn_cache[key]
+        img = self.orig if side == "orig" else self.ours
+        if side == "orig":
+            size = self.ofuncs.get(addr)
+        else:
+            size = self.rsize.get(addr)
+            if not size:
+                i = bisect.bisect_right(self.map_fn_addrs, addr)
+                size = (self.map_fn_addrs[i] - addr) if i < len(self.map_fn_addrs) else 0x100
+        n = None
+        if size and img.in_text(addr):
+            ins_set = descend(img, addr, addr, addr + size)
+            rets = sorted({i.imm for i in ins_set.values() if i.kind == "ret"})
+            if rets:
+                n = rets[-1]
+        self.retn_cache[key] = n
+        return n
+
+
+# ----------------------------------------------------------------------------------------------
+# Static analysis of one function
+# ----------------------------------------------------------------------------------------------
+
+_CS = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+_CS.detail = True
+
+
+class Ins:
+    __slots__ = ("addr", "size", "mn", "ops", "kind", "target", "imm", "mem", "text", "raw", "regs_w",
+                 "disp_offset", "disp_size", "imm_offset", "imm_size", "absv")
+
+    def __init__(self, ci):
+        self.addr, self.size, self.mn = ci.address, ci.size, ci.mnemonic
+        self.text = f"{ci.mnemonic} {ci.op_str}".strip()
+        self.raw = bytes(ci.bytes)
+        self.ops = ci.operands
+        self.kind = "other"
+        self.target = None
+        self.imm = 0
+        self.mem = None
+        self.disp_offset, self.disp_size = ci.disp_offset, ci.disp_size
+        self.imm_offset, self.imm_size = ci.imm_offset, ci.imm_size
+        try:
+            self.regs_w = {ci.reg_name(r) for r in ci.regs_access()[1]}
+        except capstone.CsError:
+            self.regs_w = set()
+        op = self.ops[0] if self.ops else None
+        if self.mn == "call" or self.mn == "jmp":
+            if op is not None and op.type == cx.X86_OP_IMM:
+                self.kind, self.target = self.mn, u32(op.imm)
+            elif op is not None and op.type == cx.X86_OP_REG:
+                self.kind, self.mem = "i" + self.mn, ("reg", ci.reg_name(op.reg))
+            elif op is not None and op.type == cx.X86_OP_MEM:
+                m = op.mem
+                self.kind = "i" + self.mn
+                self.mem = ("mem", ci.reg_name(m.base) if m.base else None, ci.reg_name(m.index) if m.index else None,
+                            m.scale, u32(m.disp), m.segment)
+        elif self.mn.startswith("j") or self.mn in ("loop", "loope", "loopne", "jecxz"):
+            if op is not None and op.type == cx.X86_OP_IMM:
+                self.kind, self.target = "jcc", u32(op.imm)
+        elif self.mn in ("ret", "retn"):
+            self.kind = "ret"
+            self.imm = u32(op.imm) if op is not None and op.type == cx.X86_OP_IMM else 0
+        elif self.mn in ("int3", "hlt", "ud2"):
+            self.kind = "stop"
+        # absolute operands: (value, kind, byte offset in instruction)
+        self.absv = []
+        for o in self.ops:
+            if o.type == cx.X86_OP_MEM and o.mem.segment == 0 and self.disp_size == 4:
+                d = u32(o.mem.disp)
+                if d > 0x10000 and (o.mem.base == 0 or o.mem.index == 0):
+                    self.absv.append((d, "[abs]" if o.mem.base == 0 and o.mem.index == 0 else "[r+abs]", self.disp_offset))
+            elif o.type == cx.X86_OP_IMM and self.imm_size == 4 and self.kind not in ("call", "jmp", "jcc"):
+                v = u32(o.imm)
+                if v > 0x10000:
+                    self.absv.append((v, "imm", self.imm_offset))
+
+    def shape(self):
+        s = [self.mn]
+        for o in self.ops:
+            if o.type == cx.X86_OP_MEM:
+                s.append("m")
+            elif o.type == cx.X86_OP_IMM:
+                s.append("i" if u32(o.imm) > 0x10000 else str(o.imm))
+            else:
+                s.append("r")
+        return " ".join(s)
+
+
+def ins_reg(ins, r):
+    return _CS.reg_name(r) if r else None
+
+
+def decode_at(img, a, code=None, code_base=None):
+    if code is not None and code_base <= a < code_base + len(code):
+        b = bytes(code[a - code_base:a - code_base + 16])
+    else:
+        b = img.read(a, 16)
+    for ci in _CS.disasm(b, a, 1):
+        return Ins(ci)
+    return None
+
+
+def descend(img, entry, lo, hi, code=None, code_base=None):
+    """recursive descent over [lo, hi) from entry, following jump tables; plus a linear sweep."""
+    out = {}
+    work = [entry]
+    while work:
+        a = work.pop()
+        while lo <= a < hi and a not in out:
+            ins = decode_at(img, a, code, code_base)
+            if ins is None:
+                break
+            out[a] = ins
+            if ins.kind == "jcc" and lo <= ins.target < hi:
+                work.append(ins.target)
+            if ins.kind == "jmp":
+                if lo <= ins.target < hi:
+                    work.append(ins.target)
+                break
+            if ins.kind == "ijmp":
+                m = ins.mem
+                if m[0] == "mem" and m[2] and m[3] == 4 and not m[1]:
+                    t = m[4]
+                    for k in range(256):
+                        e = struct.unpack("<I", img.read(t + 4 * k, 4))[0]
+                        if not lo <= e < hi:
+                            break
+                        work.append(e)
+                break
+            if ins.kind in ("ret", "stop"):
+                break
+            a += ins.size
+    # linear sweep: harmless extra sites (a misaligned decode is never executed)
+    a = lo
+    while a < hi:
+        if a in out:
+            a += out[a].size
+            continue
+        ins = decode_at(img, a, code, code_base)
+        if ins is None:
+            a += 1
+            continue
+        out.setdefault(a, ins)
+        a += ins.size
+    return out
+
+
+class Side:
+    """One version (orig or ours) of the function under test, ready to run."""
+
+    def __init__(self, model, name, addr, size):
+        self.model, self.name, self.addr, self.size = model, name, addr, size
+        self.img = model.orig if name == "orig" else model.ours
+        self.lo, self.hi = addr, addr + size
+        self.code = bytearray(self.img.read(addr, size))
+        self.ins = descend(self.img, addr, self.lo, self.hi, self.code, addr)
+        self.order = sorted(self.ins)
+        self.sites = {a: i for a, i in self.ins.items() if i.kind in ("call", "icall", "ijmp")
+                      or (i.kind == "jmp" and not self.lo <= i.target < self.hi)}
+        self.prologue = self._prologue()
+        # code-section data the function itself addresses (switch tables after the body)
+        self.tables = sorted({v for i in self.ins.values() for v, k, _ in i.absv
+                              if k != "imm" and self.img.in_text(v) and not self.lo <= v < self.hi})
+        self.unpaired = []
+        self.aligned_code = {}
+
+    def _prologue(self):
+        pro = set()
+        written = set()
+        allpro = True
+        seh_end = None
+        for a in self.order[:40]:
+            i = self.ins[a]
+            if i.kind != "other":
+                break
+            if i.mn == "mov" and "fs:" in i.text and i.text.startswith("mov dword ptr fs:"):
+                seh_end = a
+            if i.mn == "push":
+                r = i.text.split()[-1]
+                if r in ("ebx", "esi", "edi", "ebp") and r not in written:
+                    pro.add(a)
+                elif r == "ecx" and allpro:
+                    pro.add(a)
+                elif allpro:
+                    pro.add(a)  # SEH frame pushes (push -1 / push handler / push eax)
+            elif not (i.mn in ("sub",) and i.text.startswith("sub esp") or i.text == "mov ebp, esp"
+                      or (i.mn == "mov" and "fs:" in i.text)):
+                allpro = False
+            written |= i.regs_w
+        if seh_end is not None:
+            pro |= {a for a in self.order if a < seh_end and self.ins[a].mn == "push"}
+        else:
+            # without an SEH frame only the callee-saved/reserve pushes count
+            pro = {a for a in pro if self.ins[a].text.split()[-1] in ("ebx", "esi", "edi", "ebp", "ecx")}
+        return pro
+
+    def arg_words_before(self, site):
+        """static estimate of argument words pushed for the call at site."""
+        idx = bisect.bisect_left(self.order, site)
+        n = 0
+        targets = {i.target for i in self.ins.values() if i.kind in ("jcc", "jmp") and i.target}
+        for k in range(idx - 1, max(idx - 60, -1), -1):
+            a = self.order[k]
+            i = self.ins[a]
+            if a in self.prologue:
+                break
+            if i.kind != "other" or (i.mn == "add" and i.text.startswith("add esp")) or \
+                    (i.mn == "mov" and i.text.startswith("mov dword ptr fs:")):
+                break
+            if i.mn == "push":
+                r = i.text.split()[-1]
+                # a callee-saved register still holding its entry value is being saved, not passed
+                if not (r in ("ebx", "esi", "edi", "ebp") and r not in self._written_before(k)):
+                    n += 1
+            elif i.mn == "sub" and i.text.startswith("sub esp, "):
+                try:
+                    kk = int(i.text.split(", ")[1], 0)
+                except ValueError:
+                    break
+                if kk > 16:
+                    break       # a frame allocation, not `sub esp, 8; fstp qword [esp]`
+                n += kk // 4
+            elif i.mn == "pop":
+                n -= 1
+            if a in targets:
+                break
+        return max(n, 0)
+
+    def _written_before(self, k):
+        if not hasattr(self, "_wb"):
+            acc, self._wb = set(), []
+            for a in self.order:
+                self._wb.append(frozenset(acc))
+                acc |= {x[1:] if len(x) == 3 else x for x in self.ins[a].regs_w}
+                acc |= self.ins[a].regs_w
+        return self._wb[k]
+
+    def add_esp_after(self, site):
+        i = self.ins[site]
+        nxt = self.ins.get(site + i.size)
+        if nxt is not None and nxt.text.startswith("add esp, "):
+            try:
+                return int(nxt.text.split(", ")[1], 0)
+            except ValueError:
+                return None
+        if nxt is not None and nxt.mn == "pop" and nxt.text.split()[-1] in ("ecx", "eax", "edx"):
+            return 4
+        return None
+
+
+def pair_operands(model, ours, orig):
+    """patch our absolute operands to the original addresses; returns the list of unpaired writable refs."""
+    m = model
+    # alignment fallback for operands reccmp did not pair
+    seq_o = [orig.ins[a] for a in orig.order]
+    seq_r = [ours.ins[a] for a in ours.order]
+    sm = difflib.SequenceMatcher(None, [i.shape() for i in seq_r], [i.shape() for i in seq_o], autojunk=False)
+    guess = defaultdict(Counter)
+    for blk in sm.get_matching_blocks():
+        for k in range(blk.size):
+            ri, oi = seq_r[blk.a + k], seq_o[blk.b + k]
+            for (rv, rk, _), (ov, ok, _) in zip(ri.absv, oi.absv):
+                if rk != ok or m.tr(rv) is not None:
+                    continue
+                # writable data only: an unpaired read-only constant keeps its own (equal) value, and
+                # two different constants with the same instruction shape must not be swapped
+                if m.ours.secs[".data"][0] <= rv < m.ours.data_hi and m.orig.secs[".data"][0] <= ov < m.orig.data_hi:
+                    guess[rv][ov] += 1
+                # code addresses used as values (atexit destructors, callbacks) of unpaired functions
+                elif rk == "imm" and m.ours.in_text(rv) and m.orig.in_text(ov):
+                    guess[rv][ov] += 1
+            if ri.kind == "call" and oi.kind == "call" and m.tr(ri.target) is None and                     m.ours.in_text(ri.target) and m.orig.in_text(oi.target):
+                guess[ri.target][oi.target] += 1
+    aligned = {rv: c.most_common(1)[0][0] for rv, c in guess.items() if len(c) == 1}
+    ours.aligned_code = {rv: ov for rv, ov in aligned.items() if m.ours.in_text(rv)}
+    unpaired = []
+    wlo = m.ours.secs[".data"][0]
+    for a in ours.order:
+        i = ours.ins[a]
+        for v, k, off in i.absv:
+            t = m.tr(v)
+            if t is None:
+                t = aligned.get(v)
+            if t is None:
+                if wlo <= v < m.ours.data_hi:
+                    unpaired.append(v)
+                continue
+            p = a - ours.addr + off
+            if 0 <= p and p + 4 <= len(ours.code):
+                ours.code[p:p + 4] = struct.pack("<I", t)
+    # re-decode the patched code so that call sites read the rewritten operands
+    for a in ours.order:
+        ins = decode_at(m.ours, a, ours.code, ours.addr)
+        if ins is not None:
+            ours.ins[a] = ins
+    ours.sites = {a: ours.ins[a] for a in ours.sites}
+    return sorted(set(unpaired))
+
+
+# ----------------------------------------------------------------------------------------------
+# Random world
+# ----------------------------------------------------------------------------------------------
+
+def rng_for(*key):
+    return random.Random(":".join(str(k) for k in key))
+
+
+def smart_word(r, flavour=0):
+    """one random dword: zero, small int, float in [-8, 8], arena pointer or (rarely) anything.
+    flavour 1 ("small") favours small ints so that loops over counts read from memory end."""
+    x = r.random()
+    if flavour == 1:
+        if x < 0.15:
+            return 0
+        if x < 0.65:
+            return r.randrange(1, 9)
+        if x < 0.8:
+            return fbits(r.uniform(-8, 8))
+        return small_ptr(r)
+    if x < 0.12:
+        return 0
+    if x < 0.34:
+        return r.choice((1, 1, 2, 3, 4, 5, 7, 8, r.randrange(16), r.randrange(256))) if r.random() < 0.95 else 0xFFFFFFFF
+    if x < 0.62:
+        if r.random() < 0.15:
+            return fbits(float(r.choice((0, 1, -1, 2, 0.5))))
+        return fbits(r.uniform(-8, 8))
+    if x < 0.95:
+        return ARENA + r.randrange(ARENA_PAGES) * PAGE + 4 * r.randrange(0x300)
+    v = r.getrandbits(32)
+    # never into the images: the original's .text and our image share those addresses
+    return v if not 0x3F0000 <= v < 0x720000 else v ^ 0x80000000
+
+
+def page_content(seed, page, flavour=0):
+    r = rng_for("pg", seed, page)
+    return struct.pack("<1024I", *[smart_word(r, flavour) for _ in range(1024)])
+
+
+def small_ptr(r):
+    """flavour 1 pointers: all inside one 8-page window, so begin/end pairs are close."""
+    return ARENA + (0x200 + r.randrange(8)) * PAGE + 4 * r.randrange(0x40)
+
+
+def arg_value(r, t, flavour=0):
+    t = t or "undefined4"
+    if t.endswith("#hi"):
+        return None
+    if flavour == 1:
+        if "*" in t or t.startswith("code") or t == "pointer":
+            return small_ptr(r)
+        if t in ("float", "double"):
+            return arg_value(r, t)
+        return smart_word(r, 1)
+    if "*" in t or t.startswith("code") or t == "pointer":
+        return 0 if r.random() < 0.03 else ARENA + r.randrange(ARENA_PAGES) * PAGE + (0 if r.random() < 0.7 else 4 * r.randrange(64))
+    if t == "float":
+        return fbits(r.uniform(-8, 8)) if r.random() < 0.9 else fbits(float(r.randrange(-2, 3)))
+    if t in ("double",):
+        return ("double", r.uniform(-8, 8))
+    if t in ("bool", "char", "byte", "uchar", "undefined1", "undefined"):
+        v = r.choice((0, 1, 1, 2, 3, r.randrange(256)))
+        return v if r.random() < 0.5 else (v | (r.getrandbits(24) << 8))
+    if t in ("short", "ushort", "undefined2", "word"):
+        v = r.choice((0, 1, 2, 3, r.randrange(0x10000)))
+        return v if r.random() < 0.5 else (v | (r.getrandbits(16) << 16))
+    if t in ("int", "uint", "ulong", "long", "dword"):
+        return r.choice((0, 1, 2, 3, 4, 5, 8, 0xFFFFFFFF, r.randrange(32), r.randrange(256)))
+    return smart_word(r)
+
+
+class Trial:
+    """inputs of one trial, shared by both sides."""
+
+    def __init__(self, model, seed, proto, nargs, harness=None, addr=None):
+        self.seed = seed
+        r = rng_for("trial", seed)
+        self.flavour = 1 if r.random() < 0.3 else 0   # 30% of trials: "small ints" memory
+        self.pages = {}
+        self.regs = {k: smart_word(r) for k in REGS}
+        self.regs["ecx"] = ARENA + r.randrange(ARENA_PAGES) * PAGE
+        if proto.conv == "__fastcall" and len(proto.params) > 1:
+            self.regs["edx"] = arg_value(r, proto.params[1], self.flavour)
+        types = proto.stack_types() if proto.known else []
+        words = []
+        n = max(len(types), nargs if not proto.known else len(types))
+        for k in range(n + 8):
+            t = types[k] if k < len(types) else None
+            v = arg_value(r, t, self.flavour) if t else smart_word(r, self.flavour)
+            if isinstance(v, tuple):
+                b = struct.pack("<d", v[1])
+                words += list(struct.unpack("<II", b))
+            elif v is None:
+                continue
+            else:
+                words.append(v)
+        self.args = words[:n + 8]
+        self.blob = {}
+        if harness is not None:
+            h = harness(addr, r)
+            if h:
+                self.blob = h.get("blob", {})
+                if "this" in h:
+                    self.regs["ecx"] = h["this"]
+                if "args" in h:
+                    self.args = list(h["args"]) + self.args[len(h["args"]):]
+                for k, v in h.get("regs", {}).items():
+                    self.regs[k] = v
+        self.bss_zero = model.bss_mode == "zero"
+
+    def page(self, p):
+        b = self.pages.get(p)
+        if b is None:
+            b = page_content(self.seed, p, self.flavour)
+            self.pages[p] = b
+        return b
+
+
+def ret_values(seed, key, ordinal):
+    r = rng_for("ret", seed, key, ordinal)
+    x = r.random()
+    if x < 0.45:
+        eax = ARENA + r.randrange(ARENA_PAGES) * PAGE
+    elif x < 0.8:
+        eax = r.choice((0, 1, 1, 2, 3, 0xFFFFFFFF, r.randrange(16)))
+    else:
+        eax = smart_word(r)
+    return eax, r.getrandbits(32), r.getrandbits(32), r.uniform(-8, 8)
+
+
+# ----------------------------------------------------------------------------------------------
+# Running one side
+# ----------------------------------------------------------------------------------------------
+
+def desc_entry(base, limit, access, flags):
+    d = (limit & 0xFFFF) | (base & 0xFFFFFF) << 16 | access << 40 | ((limit >> 16) & 0xF) << 48 | flags << 52 | \
+        ((base >> 24) & 0xFF) << 56
+    return struct.pack("<Q", d)
+
+
+class Run:
+    def __init__(self, model, side, trial, opts):
+        self.m, self.s, self.t, self.o = model, side, trial, opts
+        self.events = []
+        self.aligned_code = side.aligned_code
+        self.written = {}       # address -> written by tested code (True) ; collected per byte range
+        self.wranges = []
+        self.end = None
+        self.ordinals = Counter()
+        self.selfmod = False
+        self.unknown_block = None
+        self.ninsn_calls = 0
+        self.triv_at = {}
+        self.wild = None
+        self.scale = 1          # instruction / time limit multiplier
+        self.sniff = False      # re-run mode: watch the x87 stack for NaN / unordered compares
+        self.saw_nan = False
+
+    # memory setup ---------------------------------------------------------------------------
+    def _map(self, lo, hi):
+        lo &= ~(PAGE - 1)
+        hi = (hi + PAGE - 1) & ~(PAGE - 1)
+        a = lo
+        while a < hi:
+            if a in self.mapped:
+                a += PAGE
+                continue
+            b = a
+            while b < hi and b not in self.mapped:
+                b += PAGE
+            self.uc.mem_map(a, b - a, UC_PROT_ALL)
+            self.mapped.update(range(a, b, PAGE))
+            a = b
+
+    def _write(self, a, b):
+        self._map(a, a + len(b))
+        self.uc.mem_write(a, bytes(b))
+
+    def setup(self):
+        uc = self.uc = Uc(UC_ARCH_X86, UC_MODE_32)
+        self.mapped = set()
+        m, s = self.m, self.s
+        imgs = [m.orig] if s.name == "orig" else [m.ours]
+        for img in imgs:
+            for va, b in img.chunks:
+                self._write(va, b)
+        if s.name == "ours":
+            # the original's data, so that rewritten absolute operands see the same globals
+            for name in (".rdata", ".data"):
+                lo, hi = m.orig.secs[name]
+                for va, b in m.orig.chunks:
+                    if va == lo:
+                        self._write(va, b)
+            self._write(s.addr, s.code)        # patched copy of our function
+        self.bss = []
+        for img in [m.orig, m.ours] if s.name == "ours" else [m.orig]:
+            self.bss += img.bss
+        # bss pages that share a page with initialised data: fill their tail
+        for lo, hi in self.bss:
+            pg = lo & ~(PAGE - 1)
+            if pg in self.mapped and lo & (PAGE - 1):
+                fill = bytes(PAGE - (lo & (PAGE - 1))) if self.t.bss_zero else \
+                    self.t.page(pg)[lo & (PAGE - 1):]
+                uc.mem_write(lo, fill[:min(len(fill), hi - lo)])
+        # stack
+        self._map(STACK_LO, STACK_HI)
+        uc.mem_write(STACK_LO, bytes([STACK_FILL]) * (ESP0 - STACK_LO))
+        frame = struct.pack("<I", SENTINEL) + b"".join(struct.pack("<I", u32(w)) for w in self.t.args)
+        rest = STACK_HI - ESP0 - len(frame)
+        uc.mem_write(ESP0, frame + bytes([STACK_FILL]) * rest)
+        # TEB / GDT / thunk
+        self._map(TEB, TEB + PAGE)
+        uc.mem_write(TEB, struct.pack("<III", 0xFFFFFFFF, STACK_HI, STACK_LO) + bytes(0x18 - 12) + struct.pack("<I", TEB))
+        self._map(GDT, GDT + PAGE)
+        uc.mem_write(GDT + 8, desc_entry(0, 0xFFFFF, 0x9A, 0xC))
+        uc.mem_write(GDT + 16, desc_entry(0, 0xFFFFF, 0x92, 0xC))
+        uc.mem_write(GDT + 24, desc_entry(TEB, 0xFFF, 0x92, 0x4))
+        uc.reg_write(R.UC_X86_REG_GDTR, (0, GDT, 0xFFF, 0))
+        uc.reg_write(R.UC_X86_REG_FS, 3 << 3)
+        uc.reg_write(R.UC_X86_REG_DS, 2 << 3)
+        uc.reg_write(R.UC_X86_REG_ES, 2 << 3)
+        uc.reg_write(R.UC_X86_REG_SS, 2 << 3)
+        self._map(THUNK, THUNK + PAGE)
+        uc.mem_write(THUNK, bytes.fromhex("dd05") + struct.pack("<I", FCELL) + bytes.fromhex("ff25") + struct.pack("<I", RCELL))
+        # harness blob (absolute addresses, identical on both sides)
+        for a, b in self.t.blob.items():
+            self._lazy_range(a, a + len(b))
+            uc.mem_write(a, bytes(b))
+        for k in REGS:
+            uc.reg_write(UREG[k], u32(self.t.regs[k]))
+        uc.reg_write(R.UC_X86_REG_ESP, ESP0)
+        uc.reg_write(R.UC_X86_REG_FPCW, self.o.fpcw)
+        uc.reg_write(R.UC_X86_REG_EFLAGS, 0x202)
+        uc.hook_add(UC_HOOK_MEM_READ_UNMAPPED | UC_HOOK_MEM_WRITE_UNMAPPED, self._on_unmapped)
+        uc.hook_add(UC_HOOK_MEM_FETCH_UNMAPPED, self._on_fetch)
+        uc.hook_add(UC_HOOK_MEM_WRITE, self._on_write)
+        uc.hook_add(UC_HOOK_INTR, self._on_intr)
+        uc.hook_add(UC_HOOK_MEM_READ, self._on_read, begin=m.orig.base, end=m.orig.data_lo - 1)
+        uc.hook_add(UC_HOOK_BLOCK, self._on_block, begin=s.lo, end=s.hi - 1)
+        if self.sniff:
+            uc.hook_add(UC_HOOK_CODE, self._on_sniff, begin=s.lo, end=s.hi - 1)
+        for a in s.sites:
+            uc.hook_add(UC_HOOK_CODE, self._on_site, begin=a, end=a)
+
+    def _fill_page(self, p):
+        bss = any(lo <= p < hi or lo <= p + PAGE - 1 < hi for lo, hi in self.bss)
+        if bss and self.t.bss_zero:
+            b = bytes(PAGE)
+        else:
+            b = self.t.page(p)
+        self.uc.mem_map(p, PAGE, UC_PROT_ALL)
+        self.mapped.add(p)
+        self.uc.mem_write(p, b)
+
+    def _lazy_range(self, lo, hi):
+        p = lo & ~(PAGE - 1)
+        while p < hi:
+            if p not in self.mapped:
+                self._fill_page(p)
+            p += PAGE
+
+    def _on_unmapped(self, uc, access, address, size, value, user):
+        try:
+            self._lazy_range(address, address + max(size, 1))
+            return True
+        except UcError:
+            return False
+
+    def _on_fetch(self, uc, access, address, size, value, user):
+        self.end = self.end or ("fault", f"execution reached unmapped {self._name(address)}")
+        return False
+
+    def _on_intr(self, uc, intno, user):
+        eip = uc.reg_read(R.UC_X86_REG_EIP)
+        self.end = ("exception", f"int {intno} ({'divide error' if intno == 0 else 'cpu exception'}) at {self._rel(eip)}")
+        uc.emu_stop()
+
+    def _rel(self, eip):
+        if self.s.lo <= eip < self.s.hi:
+            return f"+{eip - self.s.lo:#x}"
+        return self._name(eip)
+
+    def _name(self, a):
+        return f"{a:#x}"
+
+    def _on_sniff(self, uc, address, size, user):
+        if self.saw_nan:
+            return
+        sw = uc.reg_read(R.UC_X86_REG_FPSW)
+        if sw & 0x4500 == 0x4500:
+            self.saw_nan = True
+            return
+        depth = (8 - ((sw >> 11) & 7)) & 7
+        top = (sw >> 11) & 7
+        for k in range(depth):
+            v = uc.reg_read(R.UC_X86_REG_FP0 + ((top + k) & 7))
+            if math.isnan(f80_to_float(v)):
+                self.saw_nan = True
+                return
+        ins = self.s.ins.get(address)
+        if ins is not None and ins.mn.startswith("f") and ins.ops and ins.ops[-1].type == cx.X86_OP_MEM:
+            o = ins.ops[-1]
+            if o.size in (4, 8) and o.mem.segment == 0:
+                base = ins_reg(ins, o.mem.base)
+                index = ins_reg(ins, o.mem.index)
+                ea = u32((self._reg(base) if base else 0) + (self._reg(index) * o.mem.scale if index else 0) + o.mem.disp)
+                b = self._rd(ea, o.size)
+                f = struct.unpack("<f" if o.size == 4 else "<d", b)[0]
+                if math.isnan(f) and not ins.mn.startswith("fst") and not ins.mn.startswith("fist"):
+                    self.saw_nan = True
+
+    def _on_block(self, uc, address, size, user):
+        if address not in self.s.ins:
+            self.unknown_block = address
+
+    def _is_wild(self, address):
+        """an address in the image range that is not the function itself, its switch tables or (on
+        our side) our own data: the two sides have different bytes there (orig .text vs our image)."""
+        if not self.m.orig.base <= address < self.m.orig.data_lo or self.s.lo <= address < self.s.hi:
+            return False
+        k = bisect.bisect_right(self.s.tables, address) - 1
+        if k >= 0 and address - self.s.tables[k] < 0x400:
+            return False
+        return not (self.s.name == "ours" and self.m.ours.data_lo <= address < self.m.ours.data_hi)
+
+    def _on_read(self, uc, access, address, size, value, user):
+        if self.wild is not None or not self._is_wild(address):
+            return
+        pc = uc.reg_read(R.UC_X86_REG_EIP)
+        if self.s.lo <= pc < self.s.hi:
+            self.wild = address
+
+    def _on_write(self, uc, access, address, size, value, user):
+        if STACK_LO <= address < STACK_HI or TEB <= address < TEB + PAGE or THUNK <= address < THUNK + PAGE:
+            return
+        pc = uc.reg_read(R.UC_X86_REG_EIP)
+        inside = self.s.lo <= pc < self.s.hi
+        if not inside and (self.m.orig.base <= address < self.m.orig.base + self.m.orig.size):
+            return  # a real-executed CRT helper touching its own static data
+        if self.s.lo <= address < self.s.hi:
+            self.selfmod = True
+        elif inside and self.wild is None and self._is_wild(address):
+            self.wild = address     # a random pointer into the image range
+        self.wranges.append((address, size))
+
+    # calls ----------------------------------------------------------------------------------
+    def _reg(self, name):
+        if name is None:
+            return 0
+        return self.uc.reg_read(getattr(R, "UC_X86_REG_" + name.upper()))
+
+    def _rd32(self, a):
+        try:
+            return struct.unpack("<I", self.uc.mem_read(a, 4))[0]
+        except UcError:
+            self._lazy_range(a, a + 4)
+            return struct.unpack("<I", self.uc.mem_read(a, 4))[0]
+
+    def _rd(self, a, n):
+        try:
+            return bytes(self.uc.mem_read(a, n))
+        except UcError:
+            self._lazy_range(a, a + n)
+            return bytes(self.uc.mem_read(a, n))
+
+    def norm(self, v):
+        """value as compared between the sides."""
+        v = u32(v)
+        if STACK_LO <= v < STACK_HI:
+            # the frames differ, so only the first dword behind a local's address is compared
+            return ("stack", self._rd(v, 4).hex())
+        # no translation here: our absolute operands were already rewritten to original addresses,
+        # and those can fall inside our own image's range (it overlaps the original .text)
+        return v
+
+    def _key(self, target, direct=True):
+        """callee key in ORIGINAL address space (direct: target is one of our own code addresses)."""
+        imp = self.m.import_thunk(self.s.name, target)
+        if imp:
+            return "imp:" + imp
+        if self.s.name == "orig":
+            return self.m.fold.get(target, target)
+        if not direct or not self.m.ours.base <= target < self.m.ours.base + self.m.ours.size:
+            return self.m.fold.get(target, target)  # a value from shared memory (vtable, arena)
+        t = self.m.tr(target)
+        if t is None and target in self.aligned_code:
+            t = self.aligned_code[target]
+        return self.m.fold.get(t, t) if t is not None else ("ours", target)
+
+    def _callee_name(self, target, direct=True):
+        if self.s.name == "orig" or not direct:
+            return self.m.oname.get(target)
+        return self.m.our_fname.get(target)
+
+    def _trivial_callee(self, target):
+        """original address of a tiny leaf callee (judged on the ORIGINAL's body), else None."""
+        o = self._key(target, True)
+        if not isinstance(o, int) or not self.m.trivial("orig", o):
+            return None
+        return o if o in self.triv_at or len(self.triv_at) < 40 else None
+
+    def _run_trivial(self, address, ins, o):
+        """execute the ORIGINAL body of a tiny leaf callee on both sides (position independent:
+        no absolute operands, no calls): copied to a scratch page on our side, so a callee our
+        build implements differently (or as a stub) cannot make the sides diverge."""
+        uc = self.uc
+        if self.s.name == "orig":
+            return          # let the call run the original body in place
+        at = self.triv_at.get(o)
+        if at is None:
+            # one fixed slot per callee: rewriting a slot would leave unicorn a stale translation
+            at = TRIV + len(self.triv_at) * 0x40
+            self.triv_at[o] = at
+            uc.mem_write(at, self.m.orig.read(o, self.m.ofuncs[o]))
+        esp = uc.reg_read(R.UC_X86_REG_ESP) - 4
+        uc.mem_write(esp, struct.pack("<I", address + ins.size))
+        uc.reg_write(R.UC_X86_REG_ESP, esp)
+        uc.reg_write(R.UC_X86_REG_EIP, at)
+
+    def _on_site(self, uc, address, size, user):
+        ins = self.s.sites[address]
+        esp = uc.reg_read(R.UC_X86_REG_ESP)
+        if ins.kind in ("call", "jmp"):
+            target = ins.target
+        elif ins.mem[0] == "reg":
+            target = self._reg(ins.mem[1])
+        else:
+            _, base, index, scale, disp, seg = ins.mem
+            ea = u32(self._reg(base) + self._reg(index) * scale + disp)
+            if seg:
+                ea = u32(ea + TEB)
+            target = self._rd32(ea)
+            if self.wild is None and self._is_wild(ea):
+                self.wild = ea
+        if ins.kind == "ijmp" and self.s.lo <= target < self.s.hi:
+            return  # switch jump inside the function
+        name = self._callee_name(target, ins.kind in ("call", "jmp"))
+        if name in REAL_EXEC:
+            if ins.kind == "ijmp" or ins.kind == "jmp":
+                self.end = ("tail", name)
+            return
+        triv = self._trivial_callee(target) if ins.kind == "call" else None
+        if triv is not None:
+            self._run_trivial(address, ins, triv)
+            return
+        self.ninsn_calls += 1
+        if self.ninsn_calls > 5000:
+            self.end = ("timeout", "more than 5000 calls")
+            uc.emu_stop()
+            return
+        key = self._key(target, ins.kind in ("call", "jmp"))
+        okey = key if isinstance(key, int) else None
+        known = okey is not None and okey in self.m.ofuncs
+        proto = self.m.protos.get(okey) if known else None
+        indirect = ins.kind in ("icall", "ijmp")
+        # callee cleanup and argument count
+        cleanup = self.m.retn("orig", okey) if known else (self.m.retn("ours", target) if self.s.name == "ours"
+                                                           and not indirect and self.m.ours.in_text(target) else None)
+        after = self.s.add_esp_after(address) if ins.kind == "call" or ins.kind == "icall" else None
+        if cleanup is None:
+            cleanup = 0 if after is not None else 4 * self.s.arg_words_before(address)
+        if proto is not None and proto.known:
+            nargs = len(proto.stack_types())
+            if cleanup and nargs * 4 != cleanup:
+                nargs = cleanup // 4
+        elif cleanup:
+            nargs = cleanup // 4
+        elif after is not None:
+            nargs = after // 4
+        else:
+            nargs = self.s.arg_words_before(address)
+        tail = ins.kind in ("jmp", "ijmp")
+        argbase = esp + 4 if tail else esp
+        raw = [self._rd32(argbase + 4 * k) for k in range(nargs)]
+        args = tuple(self.norm(v) for v in raw)
+        conv = proto.conv if proto is not None else ""
+        ecx = self.norm(self._reg("ecx")) if indirect or conv in ("__thiscall", "__fastcall") else None
+        kind = ("tail" if tail else "call") + ("*" if indirect else "")
+        disp = ins.mem[4] if indirect and ins.mem[0] == "mem" else None
+        ev = {"kind": kind, "callee": key if not isinstance(key, tuple) else f"ours:{key[1]:#x}",
+              "args": args, "ecx": ecx, "slot": disp, "at": address - self.s.lo,
+              "name": (self.m.orig_name(okey) if okey is not None and known else (name or "?"))}
+        if isinstance(ev["callee"], int):
+            ev["callee"] = ev["callee"]
+        self.events.append(ev)
+        ordkey = ev["callee"] if not indirect or known else ("ind", ev["callee"])
+        ordn = self.ordinals[str(ordkey)]
+        self.ordinals[str(ordkey)] += 1
+        eax, edx, ecx2, fval = ret_values(self.t.seed, str(ordkey), ordn)
+        self._fill_outputs(raw + [self._reg("ecx")], str(ordkey), ordn)
+        if known and self.m.returns_this(okey):
+            eax = self._reg("ecx")      # a constructor: returns this
+        uc.reg_write(R.UC_X86_REG_EAX, eax)
+        uc.reg_write(R.UC_X86_REG_EDX, edx)
+        uc.reg_write(R.UC_X86_REG_ECX, ecx2)
+        fret = proto is not None and proto.ret_kind() == "st0"
+        if tail:
+            new_esp = esp + 4 + cleanup
+            nxt = SENTINEL
+        else:
+            new_esp = esp + cleanup
+            nxt = address + ins.size
+        uc.reg_write(R.UC_X86_REG_ESP, new_esp)
+        if fret:
+            uc.mem_write(FCELL, struct.pack("<d", fval))
+            uc.mem_write(RCELL, struct.pack("<I", nxt))
+            uc.reg_write(R.UC_X86_REG_EIP, THUNK)
+        else:
+            uc.reg_write(R.UC_X86_REG_EIP, nxt)
+        if tail:
+            self.end = ("tail", ev["name"])
+            if not fret:
+                uc.emu_stop()
+
+    def _fill_outputs(self, vals, key, ordn):
+        """the callee is not run, so a local passed by address (an out-parameter, or a temporary
+        object as `this`) would keep the 0xCC fill and all its fields would be equal; fill it with
+        values keyed by callee and ordinal instead, identically on both sides."""
+        top = ESP0 - 4 * len(self.s.prologue)
+        ptrs = sorted({v for v in vals if STACK_LO <= v < top})
+        for k, p in enumerate(ptrs):
+            end = min(p + OUT_FILL, top, ptrs[k + 1] if k + 1 < len(ptrs) else top)
+            if end <= p:
+                continue
+            r = rng_for("out", self.t.seed, key, ordn, vals.index(p))
+            for a in range(p, end - 3, 4):
+                w = smart_word(r)
+                # only still-uninitialised dwords: a neighbouring local that already holds a value
+                # (and sits at a different offset in the other build) is left alone
+                if self._rd32(a) == 0xCCCCCCCC:
+                    self.uc.mem_write(a, struct.pack("<I", w))
+
+    # run ------------------------------------------------------------------------------------
+    def run(self):
+        self.setup()
+        uc = self.uc
+        t0 = time.time()
+        try:
+            uc.emu_start(self.s.addr, SENTINEL, timeout=int(self.o.timeout * 1e6 * self.scale),
+                         count=MAX_INSNS * self.scale)
+        except UcError as e:
+            if self.end is None:
+                eip = uc.reg_read(R.UC_X86_REG_EIP)
+                self.end = ("fault", f"{e} at {self._rel(eip)}")
+        eip = uc.reg_read(R.UC_X86_REG_EIP)
+        if self.end is None:
+            if eip == SENTINEL:
+                self.end = ("ret", None)
+            else:
+                self.end = ("timeout", f"stopped at {self._rel(eip)} after {time.time() - t0:.1f}s")
+        elif self.end[0] == "tail" and eip != SENTINEL and self.end[1] is not None:
+            pass
+        self.collect()
+        return self
+
+    def collect(self):
+        uc = self.uc
+        self.regs_out = {k: uc.reg_read(UREG[k]) for k in REGS}
+        self.esp_out = uc.reg_read(R.UC_X86_REG_ESP)
+        sw = uc.reg_read(R.UC_X86_REG_FPSW)
+        top = (sw >> 11) & 7
+        self.fdepth = (8 - top) & 7
+        self.st0 = f80_to_float(uc.reg_read(R.UC_X86_REG_FP0 + top)) if self.fdepth else None
+        # final bytes of everything written, keyed by ORIGINAL address
+        self.mem = {}
+        self.units = {}
+        self.unpaired_writes = set()
+        for a, n in self.wranges:
+            t0 = a
+            if self.s.name == "ours" and self.m.ours.base <= a < self.m.ours.base + self.m.ours.size:
+                t0 = self.m.tr(a)
+            if t0 is not None:
+                self.units[t0] = max(self.units.get(t0, 0), n)
+            for k in range(n):
+                x = a + k
+                key = x
+                if self.s.name == "ours" and self.m.ours.base <= x < self.m.ours.base + self.m.ours.size:
+                    t = self.m.tr(x)
+                    if t is None:
+                        self.unpaired_writes.add(x & ~3)
+                        key = ("ours", x)
+                    else:
+                        key = t
+                self.mem[key] = x
+        self.final = {}
+        for key, x in self.mem.items():
+            self.final[key] = self._rd(x, 1)[0]
+
+    def read_orig_space(self, key):
+        """value at an original-space address that this side did not write."""
+        if isinstance(key, tuple):
+            return None
+        x = key
+        if self.s.name == "ours" and self.m.ours.base <= x < self.m.ours.base + self.m.ours.size:
+            # inside our own image the original address is not visible on our side
+            return None
+        return self._rd(x, 1)[0]
+
+
+def f80_to_float(v):
+    if isinstance(v, (tuple, list)):
+        mant, exp = v[0], v[1]
+    else:
+        mant, exp = v & ((1 << 64) - 1), (v >> 64) & 0xFFFF
+    sign = -1.0 if exp & 0x8000 else 1.0
+    e = exp & 0x7FFF
+    if e == 0x7FFF:
+        return float("nan") if mant & ((1 << 63) - 1) else sign * float("inf")
+    if e == 0 and mant == 0:
+        return sign * 0.0
+    try:
+        return sign * math.ldexp(mant, e - 16383 - 63)
+    except OverflowError:
+        return sign * float("inf")
+
+
+# ----------------------------------------------------------------------------------------------
+# Comparison
+# ----------------------------------------------------------------------------------------------
+
+def is_floaty(v):
+    """a dword that reads as a plausible float: normal, inf/NaN or zero (small ints are denormals)."""
+    if not isinstance(v, int):
+        return False
+    return (v >> 23) & 0xFF != 0 or v & 0x7FFFFFFF == 0
+
+
+ROUND_SCALE = 8.0   # random float inputs are drawn from [-8, 8]
+
+
+def in_arena(v):
+    return ARENA <= v < ARENA + (ARENA_PAGES + 64) * PAGE
+
+
+def f32_ulps(a, b):
+    def key(v):
+        v &= 0xFFFFFFFF
+        return v if v < 0x80000000 else 0x80000000 - v
+    return abs(key(a) - key(b))
+
+
+def classify_word(a, b):
+    """'eq', 'round', 'nan' or 'hard' for two compared dwords (ints)."""
+    if a == b:
+        return "eq"
+    if not (isinstance(a, int) and isinstance(b, int)):
+        return "hard"
+    na = (a >> 23) & 0xFF == 0xFF and a & 0x7FFFFF
+    nb = (b >> 23) & 0xFF == 0xFF and b & 0x7FFFFF
+    if (na or nb) and is_floaty(a) and is_floaty(b):
+        return "nan"
+    if not (is_floaty(a) and is_floaty(b)):
+        return "hard"
+    if in_arena(a) and in_arena(b):
+        # could be two pointers into the scratch arena: only a 1-2 ulp step counts as rounding
+        return "round" if f32_ulps(a, b) <= 2 else "hard"
+    return classify_float(as_f32(a), as_f32(b))
+
+
+def classify_float(a, b, mbits=24):
+    """ROUNDING: within 2 ulp of max(|a|, |b|, ROUND_SCALE); the floor is the magnitude of the random
+    inputs, so cancellation (a - b with a ~ b ~ 8) that leaves a few ulp of a small result is rounding."""
+    if a is None or b is None:
+        return "eq" if a is b else "hard"
+    if a == b:
+        return "eq"
+    if math.isnan(a) or math.isnan(b):
+        return "nan" if not (math.isnan(a) and math.isnan(b)) else "eq"
+    if math.isinf(a) or math.isinf(b):
+        return "hard"
+    m = max(abs(a), abs(b), ROUND_SCALE)
+    ulp = math.ldexp(1.0, math.frexp(m)[1] - mbits)
+    return "round" if abs(a - b) <= 2 * ulp else "hard"
+
+
+def fmtv(v):
+    if isinstance(v, tuple):
+        return f"&local[{v[1][:8]}..]"
+    if v is None:
+        return "-"
+    s = f"{v:#x}"
+    if is_floaty(v) and v not in (0,):
+        s += f"({as_f32(v):.7g})"
+    return s
+
+
+def compare_runs(model, ro, rr, proto, opts):
+    """list of (class, text) differences between the orig run ro and our run rr."""
+    diffs = []
+    m = model
+
+    def cw(x, y):
+        """classify_word, plus: an original constant address vs one of OUR unpaired constants
+        (string literal, vtable, float table) is equal when the contents are (our code pointers
+        inside translated); unequal or writable -> 'unpaired' (no original counterpart)."""
+        c = classify_word(x, y)
+        if c == "eq" or not (isinstance(x, int) and isinstance(y, int)):
+            return c
+        if m.orig.in_data(x) and m.ours.in_data(y) and m.tr(y) is None:
+            if m.ours.secs[".data"][0] <= y:
+                return "unpaired"
+            a = [struct.unpack_from("<I", m.orig.read(x, 32), 4 * i)[0] for i in range(8)]
+            b = [struct.unpack_from("<I", m.ours.read(y, 32), 4 * i)[0] for i in range(8)]
+            b = [m.tr(v) if m.tr(v) is not None else v for v in b]
+            return "eq" if a == b or m.orig.read(x, 16) == m.ours.read(y, 16) else "unpaired"
+        return c
+    if ro.selfmod or rr.selfmod:
+        return [("skip", "self-modifying code (write into .text)")]
+    if ro.wild is not None or rr.wild is not None:
+        w = ro.wild if ro.wild is not None else rr.wild
+        return [("inconclusive", f"a random pointer reached the image range ({w:#x}), whose bytes differ between the sides")]
+    eo, er = ro.end, rr.end
+    if eo[0] in ("timeout", "fault") and er[0] == eo[0]:
+        return [("inconclusive", f"both sides: {eo[0]} ({eo[1]} / {er[1]})")]
+    if eo[0] != er[0] and not (eo[0] in ("ret", "tail") and er[0] in ("ret", "tail")):
+        diffs.append(("hard", f"end: orig {eo[0]} {eo[1] or ''} / ours {er[0]} {er[1] or ''}"))
+    # call events
+    for k in range(max(len(ro.events), len(rr.events))):
+        a = ro.events[k] if k < len(ro.events) else None
+        b = rr.events[k] if k < len(rr.events) else None
+        if a is None or b is None:
+            e = a or b
+            diffs.append(("hard", f"call #{k}: {'orig' if a else 'ours'} only: {e['kind']} {fmt_callee(e)}"
+                                  f" args({', '.join(fmtv(x) for x in e['args'])})"))
+            break
+        if a["callee"] != b["callee"] and a["kind"] == b["kind"] and str(b["callee"]).startswith("ours:"):
+            diffs.append(("unpaired", f"call #{k}: ours calls {fmt_callee(b)}, which reccmp does not pair; "
+                                      f"orig calls {fmt_callee(a)}"))
+            break
+        if a["callee"] != b["callee"] or a["kind"] != b["kind"]:
+            diffs.append(("hard", f"call #{k}: orig {a['kind']} {fmt_callee(a)} / ours {b['kind']} {fmt_callee(b)}"))
+            break
+        cls = []
+        for j, (x, y) in enumerate(list(zip(a["args"], b["args"])) + [(a["ecx"], b["ecx"])]):
+            what = f"arg {j}" if j < min(len(a["args"]), len(b["args"])) else "ecx"
+            if isinstance(x, tuple) and isinstance(y, tuple):
+                # both pass a local's address: the pointee is only informative (frames and slot reuse
+                # differ, and the callee is not run), so it does not decide the verdict
+                if x != y:
+                    cls.append(("local", f"call #{k} {fmt_callee(a)} {what}: first dword of the local differs: "
+                                         f"orig {x[1]} / ours {y[1]}"))
+                continue
+            c = cw(x, y) if x is not None and y is not None else ("eq" if x == y else "hard")
+            if c != "eq":
+                cls.append((c, f"call #{k} {fmt_callee(a)} {what}: orig {fmtv(x)} / ours {fmtv(y)}"))
+        if a["slot"] != b["slot"] and a["slot"] is not None and b["slot"] is not None:
+            cls.append(("hard", f"call #{k} {fmt_callee(a)} vtable slot: orig {a['slot']:#x} / ours {b['slot']:#x}"))
+        diffs += cls
+    # memory: compare per write unit (the address and size of each store), so that unaligned and
+    # 8-byte stores are judged as the values they are
+    keys = set(ro.final) | set(rr.final)
+    for k in sorted({k[1] & ~3 for k in keys if isinstance(k, tuple)}):
+        diffs.append(("unpaired", f"ours writes our global {k:#x} that has no original counterpart"))
+    units = {}
+    for r in (ro, rr):
+        for ad, n in r.units.items():
+            units[ad] = max(units.get(ad, 0), n)
+    covered = set()
+    nbyte = 0
+
+    def val(run, ad):
+        v = run.final.get(ad)
+        return run.read_orig_space(ad) if v is None else v
+    for ad in sorted(k for k in keys if not isinstance(k, tuple)):
+        if ad in covered:
+            continue
+        n = units.get(ad)
+        span = range(ad, ad + n) if n in (2, 4, 8) else [ad]
+        covered.update(span)
+        bo = [val(ro, x) for x in span]
+        br = [val(rr, x) for x in span]
+        if bo == br:
+            continue
+        if None in bo or None in br:
+            diffs.append(("hard", f"write {where(model, ad)}: not comparable"))
+            continue
+        x, y = int.from_bytes(bytes(bo), "little"), int.from_bytes(bytes(br), "little")
+        if n == 4:
+            c = cw(x, y)
+            if c != "eq":
+                diffs.append((c, f"write {where(model, ad)}: orig {fmtv(x)} / ours {fmtv(y)}"
+                              + (" (our unpaired constant)" if c == "unpaired" else "")))
+        elif n == 8:
+            fx, fy = struct.unpack("<d", bytes(bo))[0], struct.unpack("<d", bytes(br))[0]
+            c = classify_float(fx, fy, 53)
+            if c != "eq":
+                diffs.append((c, f"write {where(model, ad)} (8 bytes): orig {fx!r} / ours {fy!r}"))
+        else:
+            nbyte += 1
+            if nbyte <= 6:
+                diffs.append(("hard", f"write {where(model, ad)} ({len(span)} byte): orig {x:#x} / ours {y:#x}"))
+    # return value
+    rk = opts.ret or proto.ret_kind()
+    if eo[0] in ("ret",) and er[0] == "ret":
+        if rk in ("eax", "edx:eax", "al", "ax"):
+            mask = {"al": 0xFF, "ax": 0xFFFF}.get(rk, 0xFFFFFFFF)
+            x, y = ro.norm(ro.regs_out["eax"] & mask), rr.norm(rr.regs_out["eax"] & mask)
+            c = cw(x, y)
+            if c != "eq":
+                diffs.append((c, f"return {rk}: orig {fmtv(x)} / ours {fmtv(y)}"))
+            if rk == "edx:eax" and ro.regs_out["edx"] != rr.regs_out["edx"]:
+                diffs.append(("hard", f"return edx: orig {ro.regs_out['edx']:#x} / ours {rr.regs_out['edx']:#x}"))
+        if rk == "st0":
+            c = classify_float(ro.st0, rr.st0)
+            if c != "eq":
+                diffs.append((c, f"return st0: orig {ro.st0!r} / ours {rr.st0!r}"))
+        exp_depth = 1 if rk == "st0" else 0
+        if ro.fdepth != rr.fdepth and (ro.fdepth == exp_depth or rr.fdepth == exp_depth):
+            diffs.append(("hard", f"x87 stack depth at return: orig {ro.fdepth} / ours {rr.fdepth}"))
+        if ro.esp_out != rr.esp_out:
+            diffs.append(("hard", f"esp after return: orig +{ro.esp_out - ESP0:#x} / ours +{rr.esp_out - ESP0:#x}"))
+        for k in ("ebx", "esi", "edi", "ebp"):
+            okk = ro.regs_out[k] == ro.t.regs[k]
+            okr = rr.regs_out[k] == rr.t.regs[k]
+            if okk != okr:
+                diffs.append(("hard", f"callee-saved {k} not preserved by {'ours' if okk else 'orig'}"))
+    return diffs
+
+
+def fmt_callee(e):
+    c = e["callee"]
+    s = f"{c:#x}" if isinstance(c, int) else str(c)
+    if e.get("name") and e["name"] not in ("?",) and not e["name"].endswith(s[2:]):
+        s += f" {e['name']}"
+    if e.get("slot") is not None:
+        s += f" [slot {e['slot']:#x}]"
+    return s
+
+
+def where(model, a):
+    if ARENA <= a < ARENA + (ARENA_PAGES + 64) * PAGE:
+        return f"arena {a:#x}"
+    if model.orig.base <= a < model.orig.base + model.orig.size:
+        return f"global {a:#x}"
+    return f"{a:#x}"
+
+
+# ----------------------------------------------------------------------------------------------
+# Per function driver
+# ----------------------------------------------------------------------------------------------
+
+class Opts:
+    def __init__(self, **kw):
+        self.trials = 200
+        self.seed = 1
+        self.nargs = 4
+        self.ret = None
+        self.timeout = 0.3     # seconds per run
+        self.budget = 120.0    # seconds per function
+        self.fpcw = 0x27F     # 53-bit precision (0x7f = 24-bit, as Direct3D 8 leaves it in the game)
+        self.harness = None
+        self.__dict__.update(kw)
+
+
+def check_function(model, oaddr, opts, keep=None):
+    res = {"address": f"{oaddr:#x}", "name": model.orig_name(oaddr)}
+    raddr = model.o2r.get(oaddr)
+    if raddr is None:
+        return dict(res, verdict="SKIPPED", reason="not found in our build")
+    res["ours"] = f"{raddr:#x}"
+    osize = model.ofuncs.get(oaddr)
+    rsize = model.rsize.get(raddr)
+    if not osize or not rsize:
+        return dict(res, verdict="SKIPPED", reason="function size unknown")
+    if model.rstub.get(oaddr):
+        return dict(res, verdict="SKIPPED", reason="stub or library function")
+    orig = Side(model, "orig", oaddr, osize)
+    ours = Side(model, "ours", raddr, rsize)
+    unpaired = pair_operands(model, ours, orig)
+    proto = model.protos.get(oaddr) or Proto()
+    harness = None
+    if opts.harness:
+        ns = {}
+        exec(compile(Path(opts.harness).read_text(), opts.harness, "exec"), ns)  # pylint: disable=exec-used
+        harness = ns.get("build")
+    counts = Counter()
+    first = {}
+    examples = {}
+    t0 = time.time()
+    for k in range(opts.trials):
+        seed = opts.seed * 1000003 + k * 7919 + oaddr
+        trial = Trial(model, seed, proto, opts.nargs, harness, oaddr)
+        ro = Run(model, orig, trial, opts).run()
+        rr = Run(model, ours, trial, opts).run()
+        if (ro.end[0] == "timeout") != (rr.end[0] == "timeout"):
+            # the two versions need different instruction counts: give the slow one 8x the limit
+            slow = Run(model, orig if ro.end[0] == "timeout" else ours, trial, opts)
+            slow.scale = 8
+            slow.run()
+            if ro.end[0] == "timeout":
+                ro = slow
+            else:
+                rr = slow
+        diffs = compare_runs(model, ro, rr, proto, opts)
+        if any(d[0] in ("hard", "round") for d in diffs) and all(d[0] in ("hard", "round", "nan", "local") for d in diffs):
+            # re-run with the x87 watch: differences in a trial that met a NaN are NaN-only
+            so = Run(model, orig, trial, opts)
+            so.sniff = True
+            sr = Run(model, ours, trial, opts)
+            sr.sniff = True
+            if so.run().saw_nan or sr.run().saw_nan:
+                diffs = [("nan", "(NaN met) " + d[1]) if d[0] != "local" else d for d in diffs]
+        if any(d[0] == "hard" for d in diffs) and opts.fpcw != 0x7F and all(d[0] != "unpaired" for d in diffs):
+            # precision check: one side keeps an intermediate on the x87 stack (64-bit mantissa)
+            # where the other stores it to a float. At 24-bit precision control both round alike;
+            # if the trial is then clean, the difference is rounding, not logic.
+            p24 = Opts(**dict(opts.__dict__, fpcw=0x7F))
+            d24 = compare_runs(model, Run(model, orig, trial, p24).run(), Run(model, ours, trial, p24).run(), proto, p24)
+            if not any(d[0] in ("hard", "unpaired", "skip", "inconclusive") for d in d24):
+                diffs = [("round", "(53-bit only; equal at 24-bit precision) " + d[1]) if d[0] == "hard" else d
+                         for d in diffs]
+        if ro.unknown_block is not None or rr.unknown_block is not None:
+            diffs.append(("skip", "executed code the static decoder did not see"))
+        cls = "eq"
+        for c in ("skip", "inconclusive", "hard", "unpaired", "round", "nan", "local"):
+            if any(d[0] == c for d in diffs):
+                cls = c
+                break
+        counts[cls] += 1
+        if cls != "eq" and cls not in first:
+            first[cls] = (k, seed, diffs)
+            if keep is not None:
+                keep[cls] = (trial, ro, rr, diffs)
+        if cls == "skip":
+            break
+        if time.time() - t0 > opts.budget and k >= 10:
+            break
+    res["trials"] = sum(counts.values())
+    res["counts"] = dict(counts)
+    res["seconds"] = round(time.time() - t0, 2)
+    res["proto"] = (proto.ret + " " + proto.conv + " (" + ", ".join(proto.params) + ")") if proto.known else "unknown"
+    if unpaired:
+        res["unpaired_globals"] = [f"{u:#x}" for u in unpaired[:8]]
+    if "skip" in first:
+        k, seed, diffs = first["skip"]
+        return dict(res, verdict="SKIPPED", reason=next(d[1] for d in diffs if d[0] == "skip"))
+    n = res["trials"]
+    # judged on the conclusive trials when there are enough of them (MIN_CONCLUSIVE)
+    if counts["inconclusive"] and n - counts["inconclusive"] < max(MIN_CONCLUSIVE, n // 10) and "hard" not in first:
+        k, seed, diffs = first["inconclusive"]
+        return dict(res, verdict="SKIPPED", reason=f"{counts['inconclusive']}/{n} trials inconclusive: {diffs[0][1]}")
+    if "hard" in first:
+        k, seed, diffs = first["hard"]
+        hard = [d[1] for d in diffs if d[0] == "hard"]
+        res.update(verdict="DIFFERENT", trial=k, seed=seed, description=hard[0], details=hard[:12])
+        if unpaired:
+            res["note"] = "our code uses globals with no original counterpart: " + ", ".join(res["unpaired_globals"])
+        return res
+    if "unpaired" in first:
+        k, seed, diffs = first["unpaired"]
+        return dict(res, verdict="SKIPPED", reason="unpaired: "
+                    + "; ".join(sorted({d[1] for d in diffs if d[0] == "unpaired"}))[:300])
+    if "round" in first:
+        k, seed, diffs = first["round"]
+        res.update(verdict="ROUNDING", trial=k, description=next(d[1] for d in diffs if d[0] == "round"),
+                   note=f"{counts['round']}/{n} trials differ by <=2 ulp")
+        return res
+    if "nan" in first:
+        k, seed, diffs = first["nan"]
+        res.update(verdict="NAN", trial=k, description=next(d[1] for d in diffs if d[0] == "nan"),
+                   note=f"{counts['nan']}/{n} trials differ only where one side is NaN")
+        return res
+    res["verdict"] = "EQUIVALENT"
+    notes = []
+    if counts["inconclusive"]:
+        notes.append(f"{counts['inconclusive']} trials inconclusive")
+    if "local" in first:
+        notes.append(f"{counts['local']} trials pass a local whose first dword differs: "
+                     + next(d[1] for d in first["local"][2] if d[0] == "local"))
+    if notes:
+        res["note"] = "; ".join(notes)
+    return res
+
+
+def dump_trial(model, oaddr, opts):
+    keep = {}
+    res = check_function(model, oaddr, opts, keep)
+    print(json.dumps(res, indent=1))
+    for cls in ("hard", "unpaired", "round", "nan", "inconclusive", "skip"):
+        if cls in keep:
+            trial, ro, rr, diffs = keep[cls]
+            break
+    else:
+        print("no differing trial")
+        return
+    print(f"\n=== trial seed {trial.seed}: class {cls}")
+    print("registers in:", " ".join(f"{k}={v:#x}" for k, v in trial.regs.items()))
+    print("stack args:", " ".join(fmtv(v) for v in trial.args[:12]))
+    for r in (ro, rr):
+        print(f"\n--- {r.s.name} @ {r.s.addr:#x}: end {r.end}, esp +{r.esp_out - ESP0:#x}, eax {r.regs_out['eax']:#x}, "
+              f"x87 depth {r.fdepth} st0 {r.st0!r}")
+        for k, e in enumerate(r.events):
+            print(f"  call #{k} at +{e['at']:#x}: {e['kind']} {fmt_callee(e)} ecx={fmtv(e['ecx'])} "
+                  f"args({', '.join(fmtv(x) for x in e['args'])})")
+    print("\ndifferences:")
+    for d in diffs:
+        print(f"  [{d[0]}] {d[1]}")
+
+
+# ----------------------------------------------------------------------------------------------
+# CLI
+# ----------------------------------------------------------------------------------------------
+
+_MODEL = None
+
+
+def _init(bdir, bss):
+    global _MODEL  # pylint: disable=global-statement
+    _MODEL = Model(bdir, bss)
+
+
+def _work(args):
+    oaddr, opts = args
+    try:
+        return check_function(_MODEL, oaddr, opts)
+    except Exception as e:  # pylint: disable=broad-except
+        import traceback
+        return {"address": f"{oaddr:#x}", "name": _MODEL.orig_name(oaddr), "verdict": "SKIPPED",
+                "reason": f"tool error: {type(e).__name__}: {e}", "trace": traceback.format_exc()[-800:]}
+
+
+def reccmp_json(bdir):
+    p = Path(bdir) / "reccmp.json"
+    exe = Path(bdir) / "LEGORacers2.exe"
+    if not p.exists() or p.stat().st_mtime < exe.stat().st_mtime:
+        subprocess.run(["reccmp-reccmp", "--target", TARGET, "--json", str(p), "--silent"], cwd=bdir,
+                       capture_output=True, check=False)
+    return json.load(open(p))["data"]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("addrs", nargs="*")
+    ap.add_argument("--build", default="build")
+    ap.add_argument("--all-below", type=float)
+    ap.add_argument("--sample-100", type=int)
+    ap.add_argument("--trials", type=int, default=200)
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
+    ap.add_argument("--json")
+    ap.add_argument("--nargs", type=int, default=4)
+    ap.add_argument("--ret", choices=("eax", "st0", "none", "edx:eax", "al", "ax"))
+    ap.add_argument("--harness")
+    ap.add_argument("--bss", choices=("random", "zero"), default="random")
+    ap.add_argument("--timeout", type=float, default=0.3, help="seconds per run (default 0.3)")
+    ap.add_argument("--budget", type=float, default=120.0, help="seconds per function (default 120)")
+    ap.add_argument("--verbose", metavar="ADDR")
+    ap.add_argument("--fpcw", type=lambda x: int(x, 0), default=0x27F,
+                    help="x87 control word (default 0x27f, 53-bit precision; 0x7f = 24-bit as under Direct3D)")
+    a = ap.parse_args()
+    bdir = Path(a.build).resolve()
+    opts = Opts(trials=a.trials, seed=a.seed, nargs=a.nargs, ret=a.ret, harness=a.harness, timeout=a.timeout, budget=a.budget,
+                fpcw=a.fpcw)
+    if a.verbose:
+        model = Model(bdir, a.bss)
+        dump_trial(model, int(a.verbose, 16), opts)
+        return
+    addrs = [int(x, 16) for x in a.addrs]
+    sim = {}
+    if a.all_below is not None or a.sample_100:
+        data = reccmp_json(bdir)
+        annotated = set()
+        src = Path(bdir).parent / "src"
+        for f in list(src.rglob("*.cpp")) + list(src.rglob("*.h")):
+            for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
+                m = re.search(r"//\s*FUNCTION:\s*" + TARGET + r"\s+(0x[0-9a-fA-F]+)", line)
+                if m:
+                    annotated.add(int(m.group(1), 16))
+        for e in data:
+            if e.get("type", 1) != 1 or e.get("stub") or e.get("library") or "recomp" not in e:
+                continue
+            ad = int(e["address"], 16)
+            if ad not in annotated:
+                continue
+            sim[ad] = e["matching"] * 100
+        if a.all_below is not None:
+            addrs += sorted(ad for ad, s in sim.items() if s < a.all_below)
+        if a.sample_100:
+            full = sorted(ad for ad, s in sim.items() if s >= 100)
+            addrs += sorted(random.Random(a.seed).sample(full, min(a.sample_100, len(full))))
+    if not addrs:
+        ap.error("no functions given")
+    t0 = time.time()
+    results = []
+    if a.jobs > 1 and len(addrs) > 1:
+        with multiprocessing.Pool(a.jobs, initializer=_init, initargs=(str(bdir), a.bss)) as pool:
+            for r in pool.imap_unordered(_work, [(ad, opts) for ad in addrs]):
+                results.append(r)
+                print(f"  {r['address']:>9} {r['verdict']:<10} {r.get('description') or r.get('reason') or ''}"[:200],
+                      flush=True)
+    else:
+        _init(str(bdir), a.bss)
+        for ad in addrs:
+            r = _work((ad, opts))
+            results.append(r)
+            print(f"  {r['address']:>9} {r['verdict']:<10} {r.get('description') or r.get('reason') or ''}"[:200],
+                  flush=True)
+    for r in results:
+        ad = int(r["address"], 16)
+        if ad in sim:
+            r["similarity"] = round(sim[ad], 2)
+    results.sort(key=lambda r: int(r["address"], 16))
+    tot = Counter(r["verdict"] for r in results)
+    print(f"\n{'address':>10} {'sim%':>6} {'verdict':<10} {'trials':>6}  detail")
+    for r in results:
+        s = f"{r['similarity']:.1f}" if "similarity" in r else ""
+        print(f"{r['address']:>10} {s:>6} {r['verdict']:<10} {r.get('trials', 0):>6}  "
+              f"{(r.get('description') or r.get('reason') or '')[:150]}")
+    print("\ntotals: " + ", ".join(f"{k} {v}" for k, v in sorted(tot.items())) + f"  ({time.time() - t0:.0f}s)")
+    out = Path(a.json) if a.json else bdir / "equiv.json"
+    out.write_text(json.dumps({"build": str(bdir), "trials": a.trials, "seed": a.seed, "totals": dict(tot),
+                               "results": results}, indent=1))
+    print(f"written {out}")
+
+
+if __name__ == "__main__":
+    main()

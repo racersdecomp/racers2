@@ -11,6 +11,7 @@
 // TEXTURETRANSFORMFLAGS ...) for type 1.
 // SIZE 0x10
 struct sRenderState {
+	sRenderState() : m_type(7) {} // the state of a fresh list node (0x4abea0)
 	sRenderState(int p_state, int p_value);              // 0x4e4e60: render state
 	sRenderState(int p_state, int p_value, int p_stage); // 0x4e4e80: texture stage state
 	~sRenderState() {} // see renderstate.cpp: the static arrays of 0x4e2850 / 0x4e4fd0 register atexit destructors
@@ -23,48 +24,105 @@ struct sRenderState {
 
 // SIZE 0x14
 struct sRenderStateNode {
-	sRenderStateNode* FUN_004abea0(); // 0x4abea0: default state, called by the display constructor
+	sRenderStateNode(); // 0x4abea0: default state, constructed by the material list
 
 	sRenderState m_state;     // 0x00
 	sRenderStateNode* m_next; // 0x10
 };
+
+struct sTexSet;
 
 // SIZE 0x30
 struct sRenderPass {
 	void FUN_004e4ea0(int p_value, int p_index);
 	void FUN_004e5e70(sRenderStateNode* p_node, int p_stage, int p_state, int p_value);
 	void FUN_004e5ea0(sRenderStateNode* p_node); // push front
+	void FUN_004e2490();                         // sets the value of every MIPFILTER (0x12) texture stage state to 1
+	int FUN_004e2160(sTexSet* p_tex);     // applies the pass to the display
 
-	int m_unk0x00[8];          // 0x00 -1 when unused
+	int m_unk0x00[8];          // 0x00 -1 when unused; index = texture stage, value = texture slot id of the material
 	sRenderStateNode* m_head;  // 0x20
 	int m_unk0x24;             // 0x24
 	int m_maxIndex;            // 0x28 highest index of m_unk0x00 that was set
-	int m_unk0x2c;             // 0x2c
+	int m_unk0x2c;             // 0x2c returned by FUN_004e2160
 };
 
 // SIZE 0xc4
 struct sMaterial {
-	sMaterial* FUN_004abeb0(); // 0x4abeb0: called by the display constructor
+	sMaterial(); // 0x4abeb0: called by the display constructor
 
 	sRenderPass m_passes[4]; // 0x00
 	int m_numPasses;         // 0xc0
 };
 
-// Description passed to the material builders.
+// One texture of a material description (the sTextureRef at its start is what cDisplay::FUN_004dfb60 reads).
+// SIZE 0x08
+struct sTexEntry {
+	sTexEntry& FUN_004e2730(const sTexEntry& p_other); // copy
+
+	int m_id;                    // 0x00 texture kind (bit number in the mask)
+	short m_index;               // 0x04 texture index or -1
+	signed char m_flags6;        // 0x06 low nibble and high nibble go to the texcoord index (stage state 0xb)
+	unsigned char m_flags7;      // 0x07 address mode bits (stage states 0xd / 0xe)
+};
+
+// The part of the material description at +0x14.
+struct sTexSet {
+	void FUN_004e2750(unsigned int p_id); // remove the entry with this id and clear its mask bit
+
+	unsigned int m_mask;         // 0x00 material id: set of texture kinds (bit n = kind n); also indexes cMaterialList::m_index
+	short m_count;               // 0x04 number of entries
+	short m_unk0x06;             // 0x06
+	sTexEntry m_entries[8];      // 0x08
+};
+
+// Description passed to the material builders. The first part is a draw call (see cDisplay's sDrawCall).
+class cRenderSource;
 struct sMaterialDesc {
-	char m_unk0x00[0x14]; // 0x00
-	int m_id;             // 0x14 flags / material type; also indexes cMaterialList::m_index
+	char m_unk0x00[0x0c];        // 0x00
+	cRenderSource* m_source;     // 0x0c vertex source used by the validation draw
+	int m_unk0x10;               // 0x10
+	sTexSet m_tex;               // 0x14
+};
+
+// Entry of the tier table at 0x3490.
+struct sMaterialTier {
+	int m_enabled;   // 0x00
+	int m_priority;  // 0x04
+};
+
+// Entry of the texture stage setups at 0x34e0.
+struct sMaterialSlot {
+	int m_op1;       // 0x00 D3DTEXTUREOP that has to be supported
+	int m_a;         // 0x04
+	int m_b;         // 0x08
+	int m_op2;       // 0x0c second D3DTEXTUREOP that has to be supported
+	int m_c;         // 0x10
+	int m_d;         // 0x14
+	int m_e;         // 0x18
 };
 
 // Owner of the material builders: the object returned by 0x4e27c0 is one of m_materials.
-// Lives at offset 0x25148 of the class with vtable 0x535554.
-// SIZE 0x3490
+// Lives at offset 0x25148 of cDisplay.
+// SIZE 0x35dc
 class cMaterialList {
 public:
-	void FUN_004e1960(); // not in this file
-	int FUN_004e1c80(int p_type); // not in this file
-	sMaterial* FUN_004e27c0(int p_id); // not in this file
-	int FUN_004e4fd0(sMaterialDesc* p_desc, int p_unk);
+	// The material and node constructors run first (0x4abeb0, 0x4abea0), then this body.
+	cMaterialList()
+	{
+		m_numMaterials = 0;
+		m_numNodes = 0;
+	}
+
+	void FUN_004e1960();           // initialises the index table and the capability tables
+	unsigned int FUN_004e1c30(unsigned int p_mask); // drops the best supported tier from the mask
+	int FUN_004e1c80(int p_type);  // is the texture operation supported by the current adapter
+	int FUN_004e1dd0(int p_slot);
+	int FUN_004e1e20(sTexSet* p_tex, int p_pass);
+	sMaterial* FUN_004e24c0(int p_id);
+	sMaterial* FUN_004e27c0(int p_id);
+	int FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia);
+	int FUN_004e4fd0(sMaterialDesc* p_desc, int p_nvidia);
 	void FUN_004e5eb0(sMaterial* p_material, int p_pass, const sRenderState* p_states, int p_count);
 	int FUN_004e5f30(sMaterial* p_material, sMaterialDesc* p_desc, int p_flag);
 	void FUN_004e6360(int p_id, int p_other);
@@ -76,21 +134,13 @@ public:
 	int m_numNodes;                  // 0x3484
 	int m_savedNumMaterials;         // 0x3488
 	int m_savedNumNodes;             // 0x348c
+	sMaterialTier m_tiers[10];       // 0x3490
+	sMaterialSlot m_slots[9];        // 0x34e0
 };
 
-// The global at 0x58b140 (renderer / device?).
+// The global at 0x58b140 is the display (cDisplay, display.h); this placeholder is what stubs.cpp defines.
 class cUnk0x58b140 {
 public:
-	int FUN_004e5f90(sMaterial* p_material, sMaterialDesc* p_desc, int p_flag);
-};
-
-// Class with vtable 0x535554 (37 slots); only its member at 0x25148 is used here.
-class cUnk0x535554 {
-public:
-	int FUN_004e6380();
-
-	char m_unk0x00[0x25148];         // 0x00000
-	cMaterialList m_materialList;    // 0x25148
 };
 
 extern cUnk0x58b140 g_unk0x58b140;

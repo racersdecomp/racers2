@@ -6,10 +6,10 @@
 #include "hullquery.h"
 
 // FUNCTION: LEGORACERS2 0x50ad20
-void cUnk0x4fa9a0::FUN_0050ad20(void* p_a, void* p_b, sUnk0x50b380* p_c)
+int cUnk0x4fa9a0::FUN_0050ad20(void* p_a, void* p_b, sUnk0x50b380* p_c)
 {
 	FUN_0050b090(p_a, p_b, p_c);
-	m_mesh.FUN_004fb3e0(p_a, p_b, p_c, &g_unk0x6fdfd8);
+	return m_mesh.FUN_004fb3e0(p_a, p_b, p_c, &g_unk0x6fdfd8);
 }
 
 // STUB: LEGORACERS2 0x50b090
