@@ -225,6 +225,7 @@ public:
 	int FUN_004bdf30(float p_dist);
 	sUnk0x4c06d0* FUN_004c06d0(int p_id);
 	int FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
+	short FUN_004be050(struct sRendererMaterialDesc* p_desc, int p_flag);     // create a material (aisupervisor.h)
 	sUnk0x4c06d0* FUN_004c06f0(char* p_name);
 	void FUN_004c10d0(char* p_name, tMaterialCallback p_callback);
 	void FUN_004c1150(tMaterialCallback p_callback);
@@ -312,6 +313,8 @@ struct sUnk0x08 {
 		m_unk0x04.m_unk0x02 = 0xf;
 		m_unk0x04.m_unk0x03 = 3;
 	}
+
+	void FUN_004b5fd0(int p_id, short p_texture, unsigned char p_a, unsigned char p_b); // aisupervisor.cpp
 
 	sUnk0x08& operator=(const sUnk0x08& p_other)
 	{
