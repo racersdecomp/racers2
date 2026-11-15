@@ -169,11 +169,12 @@ int cAIObject0x445ef0::VTable0x18(float p_time)
 		FUN_004464d0(p_time);
 		break;
 	case 8:
-		// 0x4ef550 (an empty function shared with other classes)
+		((cSoundManager*) this)->FUN_004ef550(*(int*) &p_time); // empty, shared with other classes
 		break;
 	}
 
-	int analog = (signed char) (*(unsigned int*) FUN_0044a4f0(0) >> 16);
+	unsigned int bits = *(unsigned int*) FUN_0044a4f0(0);
+	int analog = ((signed char*) &bits)[2];
 	float steer = 0.0f;
 	float value = analog * 0.007874016f;
 	if (value > 0.1f) {

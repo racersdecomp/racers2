@@ -662,7 +662,7 @@ int cGfTipBox::FUN_00418fd0(int* p_style, int* p_extra)
 	cUnk0x5544a8* menu = (cUnk0x5544a8*) m_source;
 	int page = menu->m_target;
 	if (page >= 1 && page <= 0x22) {
-		char flag = ~menu->m_unk0x218;
+		int flag = (char) ~menu->m_unk0x218;
 		*p_style = flag & 1;
 		*p_extra = menu->m_unk0x1dc;
 		return page;
@@ -677,7 +677,7 @@ int cGfTipBox::FUN_00418fd0(int* p_style, int* p_extra)
 		*p_extra = menu->m_unk0x1dc;
 		return page;
 	}
-	*p_style = -((page - 0x2a) != 0);
+	*p_style = (page - 0x2a) ? -1 : 0;
 	*p_extra = menu->m_unk0x1dc;
 	return page;
 }
