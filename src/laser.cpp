@@ -169,7 +169,8 @@ int cLaser::VTable0x18(float p_time)
 			v = m_count - 1;
 		}
 		int alpha = 255;
-		for (int n = m_count - 1; n != 0; n--) {
+		int n = m_count - 1;
+		while (n--) {
 			v--;
 			if (v < 0) {
 				v = m_count - 1;

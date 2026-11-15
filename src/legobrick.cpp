@@ -15,14 +15,6 @@
 #include "starfx.h"
 #include "flare.h"
 
-// A colour argument built in the call expression (the original passes the scale and the bytes through a
-// temporary: 0x4402b0 / 0x44c630).
-struct sMiniFigColourTemp : sMiniFigColour {
-	sMiniFigColourTemp(const unsigned char* p_bytes, float p_scale) : sMiniFigColour(p_bytes)
-	{
-		m_scale = p_scale;
-	}
-};
 #include "dustpuffs.h"
 
 // Unit 0x43e9f0 - 0x440610: the bricks that fly off a damaged car. Static initialisers: 2 pi
@@ -801,8 +793,9 @@ void cLegoBrick::VTable0x10(int p_contact)
 	params.m_unk0x10 = 0;
 	params.m_flags.m_bit0 = 0;
 	params.m_flags.m_bit1 = 1;
+	params.m_flags.m_unk2 = 0;
 	((cMobileBodySurfaceView*) other)->VTable0x0c((int) &params, (int) &point, 0x3f800000);
-	g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0(), sMiniFigColourTemp(params.m_colour, *(float*) &params.m_unk0x08));
+	g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0(), sMiniFigColour(params.m_colour), *(float*) &params.m_unk0x08);
 }
 
 // FUNCTION: LEGORACERS2 0x4403a0
@@ -822,7 +815,7 @@ sMiniFigColour::sMiniFigColour(const unsigned char* p_bytes)
 }
 
 // FUNCTION: LEGORACERS2 0x4403f0
-void cUnk0x5430f8::FUN_004403f0(const sVec3* p_pos, float p_strength, sMiniFigColour p_colour)
+void cUnk0x5430f8::FUN_004403f0(const sVec3* p_pos, float p_strength, sMiniFigColour p_colour, float p_scale)
 {
 	if (p_strength >= 10.0f) {
 		if (p_strength > 30.0f) {
@@ -835,12 +828,12 @@ void cUnk0x5430f8::FUN_004403f0(const sVec3* p_pos, float p_strength, sMiniFigCo
 					* ((p_strength - 10.0f) * 0.05f) * g_unk0x531568
 				+ 0.4f;
 		p_strength = size;
-		if (p_colour.m_scale > 0.5f) {
-			p_colour.m_scale = 0.5f;
+		if (p_scale > 0.5f) {
+			p_scale = 0.5f;
 		}
-		float scaled = p_colour.m_scale * 0.4f;
-		p_colour.m_scale = scaled * 255.0f;
-		unsigned int alpha = FUN_inline_FloatToInt(p_colour.m_scale);
+		float scaled = p_scale * 0.4f;
+		p_scale = scaled * 255.0f;
+		unsigned int alpha = FUN_inline_FloatToInt(p_scale);
 		if ((alpha & 0x80000000) != 0) {
 			alpha = 0;
 		}

@@ -690,14 +690,13 @@ int cDisplay::VTable0x0e0(int p_id, sTextureSource* p_source, int, int)
 		return 0;
 	}
 	texture->FUN_004db920(p_source, m_totalPhys);
-	unsigned short bits;
+	unsigned int bits;
 	if (GetUnk0x7ec() < 5 && m_unk0x4d8 < 6) {
-		bits = p_source->m_unk0x0e >> 9;
+		bits = (p_source->m_unk0x0e >> 9) & 1;
 	}
 	else {
-		bits = p_source->m_unk0x0e >> 10;
+		bits = (p_source->m_unk0x0e >> 10) & 1;
 	}
-	bits &= 1;
 	if (m_unk0x4d8 == 1) {
 		if (GetUnk0x7ec() <= 1) {
 			bits = 0;
@@ -730,7 +729,7 @@ int cDisplay::VTable0x0ec(int p_id, sTextureSource* p_source, int, int p_mode)
 			return 0;
 		}
 		short width = texture->m_width;
-		if (texture->m_height < width) {
+		if (width > texture->m_height) {
 			texture->m_height = width;
 		}
 		if (width < texture->m_height) {
@@ -739,13 +738,12 @@ int cDisplay::VTable0x0ec(int p_id, sTextureSource* p_source, int, int p_mode)
 		texture->FUN_004db920(p_source, m_totalPhys);
 		unsigned int bits;
 		if (GetUnk0x7ec() < 5 && m_unk0x4d8 < 6) {
-			bits = p_source->m_unk0x0e >> 9;
+			bits = (p_source->m_unk0x0e >> 9) & 1;
 		}
 		else {
-			bits = p_source->m_unk0x0e >> 10;
+			bits = (p_source->m_unk0x0e >> 10) & 1;
 		}
-		bits &= 1;
-		if (m_unk0x4d8 == 1) {
+			if (m_unk0x4d8 == 1) {
 			if (GetUnk0x7ec() <= 1) {
 				bits = 0;
 			}

@@ -411,17 +411,20 @@ cCarBuilderScreen::cCarBuilderScreen() : m_unk0x00(0), m_player(-1), m_state(-1)
 {
 	m_unk0x27bc = -1;
 	m_unk0x27dc = -1;
-	m_handles2[0] = -1;
-	m_handles2[1] = -1;
+	for (int i = 0; i < 2; i++) {
+		m_handles2[i] = -1;
+	}
 	m_handles3[0] = -1;
 	m_handles3[1] = -1;
 	m_handles3[2] = -1;
-	m_texts[0] = 0;
-	m_texts[1] = 0;
-	m_texts[2] = 0;
-	m_texts[3] = 0;
-	m_texts[4] = 0;
-	m_texts[5] = 0;
+	// match-only: two loops (the original materialises a fresh zero for texts 4 and 5; texts 0-3 are
+	// the four positioned labels, 4 and 5 the two counters)
+	for (int j = 0; j < 4; j++) {
+		m_texts[j] = 0;
+	}
+	for (int k = 4; k < 6; k++) {
+		m_texts[k] = 0;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x467b80

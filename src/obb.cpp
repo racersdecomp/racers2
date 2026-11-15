@@ -650,26 +650,38 @@ void sUnk0x5069e0Obj::FUN_005069e0(sUnk0x4faea0Arg* p_out)
 	o[3] = sqrtf(f[14] * f[14] + f[13] * f[13] + f[12] * f[12]);
 }
 
+// The extents use an absolute value through an unsigned copy of the bits (the original copies
+// each axis component to a stack slot, masks a register copy and reloads it).
+static inline float FUN_inline_AbsBits(float p_x)
+{
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
+}
+
 // FUNCTION: LEGORACERS2 0x506a30
 void cUnk0x505300::FUN_00506a30(float* p_out)
 {
 	float* f = (float*) this;
-	float c1 = f[1];
-	float c2 = f[2];
-	p_out[0] = f[0] - (FUN_inline_Abs(f[6]) * f[13] + FUN_inline_Abs(f[9]) * f[14] + FUN_inline_Abs(f[3]) * f[12]);
-	p_out[1] = c1 - (FUN_inline_Abs(f[7]) * f[13] + FUN_inline_Abs(f[10]) * f[14] + FUN_inline_Abs(f[4]) * f[12]);
-	p_out[2] = c2 - (FUN_inline_Abs(f[8]) * f[13] + FUN_inline_Abs(f[11]) * f[14] + FUN_inline_Abs(f[5]) * f[12]);
+	sVec3 e;
+	e.m_x = (FUN_inline_AbsBits(f[9]) * f[14] + FUN_inline_AbsBits(f[3]) * f[12]) + FUN_inline_AbsBits(f[6]) * f[13];
+	e.m_y = (FUN_inline_AbsBits(f[10]) * f[14] + FUN_inline_AbsBits(f[4]) * f[12]) + FUN_inline_AbsBits(f[7]) * f[13];
+	e.m_z = (FUN_inline_AbsBits(f[11]) * f[14] + FUN_inline_AbsBits(f[5]) * f[12]) + FUN_inline_AbsBits(f[8]) * f[13];
+	sVec3 r = *(sVec3*) f;
+	r -= e;
+	*(sVec3*) p_out = r;
 }
 
 // FUNCTION: LEGORACERS2 0x506b90
 void cUnk0x505300::FUN_00506b90(float* p_out)
 {
 	float* f = (float*) this;
-	float c1 = f[1];
-	float c2 = f[2];
-	p_out[0] = f[0] + FUN_inline_Abs(f[6]) * f[13] + FUN_inline_Abs(f[9]) * f[14] + FUN_inline_Abs(f[3]) * f[12];
-	p_out[1] = c1 + FUN_inline_Abs(f[7]) * f[13] + FUN_inline_Abs(f[10]) * f[14] + FUN_inline_Abs(f[4]) * f[12];
-	p_out[2] = c2 + FUN_inline_Abs(f[8]) * f[13] + FUN_inline_Abs(f[11]) * f[14] + FUN_inline_Abs(f[5]) * f[12];
+	sVec3 e;
+	e.m_x = (FUN_inline_AbsBits(f[9]) * f[14] + FUN_inline_AbsBits(f[3]) * f[12]) + FUN_inline_AbsBits(f[6]) * f[13];
+	e.m_y = (FUN_inline_AbsBits(f[10]) * f[14] + FUN_inline_AbsBits(f[4]) * f[12]) + FUN_inline_AbsBits(f[7]) * f[13];
+	e.m_z = (FUN_inline_AbsBits(f[11]) * f[14] + FUN_inline_AbsBits(f[5]) * f[12]) + FUN_inline_AbsBits(f[8]) * f[13];
+	sVec3 r = *(sVec3*) f;
+	r += e;
+	*(sVec3*) p_out = r;
 }
 
 // FUNCTION: LEGORACERS2 0x506cf0

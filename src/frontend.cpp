@@ -1110,16 +1110,37 @@ cMenuItem* cFrontEnd::FUN_00420c80(int p_screen)
 	case 14:
 		count = 3;
 		break;
+	// match-only: one case per screen (shared case labels give a two-level byte table)
 	case 0:
+		count = 1;
+		break;
 	case 1:
+		count = 1;
+		break;
 	case 2:
+		count = 1;
+		break;
 	case 7:
+		count = 1;
+		break;
 	case 8:
+		count = 1;
+		break;
 	case 9:
+		count = 1;
+		break;
 	case 10:
+		count = 1;
+		break;
 	case 11:
+		count = 1;
+		break;
 	case 12:
+		count = 1;
+		break;
 	case 13:
+		count = 1;
+		break;
 	case 17:
 		count = 1;
 		break;
@@ -1128,15 +1149,16 @@ cMenuItem* cFrontEnd::FUN_00420c80(int p_screen)
 	}
 
 	int last = count - 1 + p_screen;
-	for (int i = p_screen; i <= last; i++) {
+	int i;
+	for (i = p_screen; i <= last; i++) {
 		if (m_pages[i]->m_active == 0) {
-			if (i > last) {
-				return 0;
-			}
-			return m_pages[i];
+			break;
 		}
 	}
-	return 0;
+	if (i > last) {
+		return 0;
+	}
+	return m_pages[i];
 }
 
 // FUNCTION: LEGORACERS2 0x422620

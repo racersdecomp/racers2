@@ -810,9 +810,11 @@ void cTextBoxManager::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		sObjectDescHeader desc(2, sName24("NoName"), sName24(g_unk0x553888));
-		char buffer[0x30];
-		sprintf(buffer, "Text Box %d", 0);
-		desc.m_name = sName24(buffer);
+		{
+			char buffer[0x30];
+			sprintf(buffer, "Text Box %d", 0);
+			desc.m_name = sName24(buffer);
+		}
 		m_boxes[0] = new cTextBox((sObjectDesc*) &desc);
 		m_boxes[0]->FUN_004a2f10();
 		unsigned int* boxFlags = &m_boxes[0]->m_flags;
