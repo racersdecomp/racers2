@@ -8,6 +8,9 @@
 // 0x4964d0 / 0x4964e0: the maths.h 2 pi initialiser of this unit (g_twoPi copy at 0x5784b0).
 
 // Constants of this unit (.rdata 0x534540 ...). 0x534540 is the maths.h pi.
+// A second copy of pi: the one at 0x534540 is also maths.h's g_pi, which cannot carry an annotation.
+// GLOBAL: LEGORACERS2 0x534540
+const float c_unk0x534540 = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x534544
 const float c_unk0x534544 = 2.237f;
 // GLOBAL: LEGORACERS2 0x534548
@@ -666,7 +669,7 @@ void cBonusGame::FUN_00497d20()
 // FUNCTION: LEGORACERS2 0x497d80
 void cBonusGame::VTable0x84()
 {
-	sVec2 screen;
+	float screen[2];
 	sMatrix33 m;
 
 	int i = 0;
@@ -675,8 +678,8 @@ void cBonusGame::VTable0x84()
 			if (m_unk0x98[i]->m_unk0x180 == 1) {
 				sOverlaySprite* sprite = m_unk0x10c[i];
 				sprite->FUN_004b2e20(1);
-				FUN_004981d0(&screen, ((cMobileBody&) *m_unk0x98[i]).GetPos());
-				sprite->FUN_004b2e40(&screen);
+				FUN_004981d0((sVec2*) screen, m_unk0x98[i]->GetPos());
+				sprite->FUN_004b2e40((sVec2*) screen);
 			}
 			else {
 				m_unk0x10c[i]->FUN_004b2e20(0);
@@ -685,22 +688,20 @@ void cBonusGame::VTable0x84()
 		} while (i < m_unk0xd8);
 	}
 
-	FUN_004981d0(&screen, m_unk0xe0->VTable0x54());
+	FUN_004981d0((sVec2*) screen, m_unk0xe0->VTable0x54());
 	m.FUN_004a4d30(m_unk0xe0->VTable0x58());
-	m_unk0x110->FUN_004b3060((float) atan2(m.m_m[0][2], -m.m_m[2][2]) - g_pi * 0.5f);
-	m_unk0x110->FUN_004b2e40(&screen);
+	m_unk0x110->FUN_004b3060((float) atan2(m.m_m[0][2], -m.m_m[2][2]) - c_unk0x534540 * 0.5f);
+	m_unk0x110->FUN_004b2e40((sVec2*) screen);
 	m_unk0x110->FUN_004b2e20(1);
 
-	int visible;
 	if (m_unk0x94 != 0) {
-		FUN_004981d0(&screen, &m_unk0x88);
-		m_unk0x114->FUN_004b2e40(&screen);
-		visible = 1;
+		FUN_004981d0((sVec2*) screen, &m_unk0x88);
+		m_unk0x114->FUN_004b2e40((sVec2*) screen);
+		m_unk0x114->FUN_004b2e20(1);
 	}
 	else {
-		visible = 0;
+		m_unk0x114->FUN_004b2e20(0);
 	}
-	m_unk0x114->FUN_004b2e20(visible);
 	m_unk0x108->FUN_004b2e20(1);
 }
 
@@ -778,7 +779,7 @@ void cBonusGame::VTable0x8c()
 {
 	m_unk0xd8 = 0;
 	while (1) {
-		char name[0x28];
+		char name[16];
 		sprintf(name, "pickup%i", m_unk0xd8);
 		cBonusPickup* pickup = (cBonusPickup*) FUN_004a37f0(&sName24(name), 0, 0);
 		if (pickup == 0) {
@@ -790,7 +791,7 @@ void cBonusGame::VTable0x8c()
 	}
 
 	cBonusPickup* target = (cBonusPickup*) FUN_004a37f0(&sName24("target"), 1, 0);
-	m_unk0x88 = *((cMobileBody&) *target).GetPos();
+	m_unk0x88 = *target->GetPos();
 }
 
 // FUNCTION: LEGORACERS2 0x4981d0
