@@ -3,9 +3,14 @@
 // Kept apart from stubs.cpp so that the cluster branches' stubs.cpp edits merge cleanly.
 
 #include "hudwidget.h"
+#include "sharedchars.h"
+#include "eventlist.h"
 
 // GLOBAL: LEGORACERS2 0x53fa10
 extern const float g_unk0x53fa10 = 0.5f;
+
+// LIBRARY: LEGORACERS2 0x51a2c2
+// _atof
 
 // GLOBAL: LEGORACERS2 0x554470
 cHudResources* g_unk0x554470;
@@ -131,6 +136,11 @@ void cHudSprite::FUN_0044f6e0(int p_a)
 {
 }
 
+// STUB: LEGORACERS2 0x45de20
+void FUN_0045de20(char** p_cursor, char* p_end, char* p_out, int p_a, int p_b, int p_c)
+{
+}
+
 // STUB: LEGORACERS2 0x46a2e0
 void cHudView::FUN_0046a2e0()
 {
@@ -151,6 +161,118 @@ void cHudView::FUN_0046a8e0(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, i
 {
 }
 
+// FUNCTION: LEGORACERS2 0x47c260
+void sActorEntry::FUN_0047c260(cObject* p_obj)
+{
+	m_obj = p_obj;
+}
+
+// FUNCTION: LEGORACERS2 0x47c270
+void sActorEntry::FUN_0047c270()
+{
+	m_unk0x24 = 1;
+}
+
+// STUB: LEGORACERS2 0x480400
+cEvent0x480400::cEvent0x480400(sDesc0x480400* p_desc)
+{
+}
+
+// STUB: LEGORACERS2 0x480440
+sDesc0x480440::sDesc0x480440()
+{
+}
+
+// STUB: LEGORACERS2 0x480480
+cEvent0x480480::cEvent0x480480(sDesc0x480440* p_desc)
+{
+}
+
+// STUB: LEGORACERS2 0x480880
+cEvent0x480880::cEvent0x480880(sDesc0x480880* p_desc)
+{
+}
+
+// STUB: LEGORACERS2 0x4809e0
+cEvent0x4809e0::cEvent0x4809e0(sDesc0x4809e0* p_desc)
+{
+}
+
+// STUB: LEGORACERS2 0x480a70
+cEvent0x480a70::cEvent0x480a70(sDesc0x480a70* p_desc)
+{
+}
+
+// STUB: LEGORACERS2 0x480ae0
+cEvent0x480ae0::cEvent0x480ae0(sDesc0x480ae0* p_desc)
+{
+}
+
+// STUB: LEGORACERS2 0x480b50
+cEvent0x480b50::cEvent0x480b50(sDesc0x480ae0* p_desc)
+{
+}
+
+// STUB: LEGORACERS2 0x480ba0
+cEvent0x480ba0::cEvent0x480ba0(sDesc0x480ba0* p_desc)
+{
+}
+
+// STUB: LEGORACERS2 0x480c10
+cEvent0x480c10::cEvent0x480c10(sDesc0x480c10* p_desc)
+{
+}
+
+// STUB: LEGORACERS2 0x480c50
+cEvent0x480c50::cEvent0x480c50(sDesc0x480c50* p_desc)
+{
+}
+
+// STUB: LEGORACERS2 0x480ca0
+cEvent0x480ca0::cEvent0x480ca0(sDesc0x480c10* p_desc)
+{
+}
+
+// STUB: LEGORACERS2 0x480cf0
+cEvent0x480cf0::cEvent0x480cf0(sDesc0x480cf0* p_desc)
+{
+}
+
+// STUB: LEGORACERS2 0x480d40
+cEvent0x480d40::cEvent0x480d40(sDesc0x480d40* p_desc)
+{
+}
+
+// STUB: LEGORACERS2 0x480dc0
+cEvent0x480dc0::cEvent0x480dc0(sDesc0x480dc0* p_desc)
+{
+}
+
+// STUB: LEGORACERS2 0x480e50
+cEvent0x480e50::cEvent0x480e50(sDesc0x480e50* p_desc)
+{
+}
+
+// STUB: LEGORACERS2 0x480e90
+cEvent0x480e90::cEvent0x480e90(sDesc0x480e90* p_desc)
+{
+}
+
+// STUB: LEGORACERS2 0x480f40
+cEvent0x480f40::cEvent0x480f40(sDesc0x480e50* p_desc)
+{
+}
+
+// STUB: LEGORACERS2 0x480f90
+cEvent0x480f90::cEvent0x480f90(sDesc0x480c10* p_desc)
+{
+}
+
+// STUB: LEGORACERS2 0x480fd0
+cEvent0x480fd0::cEvent0x480fd0(sDesc0x480fd0* p_desc)
+{
+}
+
 // STUB: LEGORACERS2 0x4bedb0
 void cHudScene::FUN_004bedb0()
 {
@@ -160,3 +282,10 @@ void cHudScene::FUN_004bedb0()
 void cHudLight::FUN_004bef60()
 {
 }
+
+// STUB: LEGORACERS2 0x4c1ee0
+cStaticChar::cStaticChar(sUnk0x56e2a0* p_desc) : cObject(9, 0, 0)
+{
+}
+// GLOBAL: LEGORACERS2 0x56e2a0
+sUnk0x56e2a0 g_unk0x56e2a0;

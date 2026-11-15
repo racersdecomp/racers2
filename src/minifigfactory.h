@@ -15,7 +15,7 @@ extern cUnk0x554494* g_unk0x554494;
 
 // Description of a cMiniFig (constructor 0x44f450); laid out like sObjectDesc up to 0x34.
 // The constructor is at 0x44e420 (not in this unit). Provisional declaration.
-// SIZE 0x64
+// SIZE 0x68
 struct sMiniFigDesc {
 	sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const sName24& p_name);
 
@@ -31,6 +31,7 @@ struct sMiniFigDesc {
 	int m_unk0x44;              // 0x44
 	int m_unk0x48;              // 0x48
 	sName24 m_unk0x4c;          // 0x4c
+	int m_unk0x64;              // 0x64 (globals of this type are 0x68 apart, sharedchars.cpp)
 };
 
 // LEGO character (unit around 0x44f450, vtable 0x531be4). Provisional declaration.
@@ -39,7 +40,9 @@ class cMiniFig : public cObject {
 public:
 	cMiniFig(sMiniFigDesc* p_desc); // 0x44f450
 
-	char m_unk0x58[0xbc - 0x58]; // 0x58
+	char m_unk0x58[0x64 - 0x58]; // 0x58
+	int m_unk0x64;               // 0x64 (read by the shared character cache)
+	char m_unk0x68[0xbc - 0x68]; // 0x68
 	sVec3 m_unk0xbc;             // 0xbc
 	sQuat m_unk0xc8;             // 0xc8
 	char m_unk0xd8[0x198 - 0xd8]; // 0xd8
