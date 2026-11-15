@@ -211,7 +211,7 @@ void cSea::FUN_004aa790()
 void cSea::VTable0x34(int p_a)
 {
 	cTerrain2* terrain = m_unk0x248;
-	void* shell = terrain->m_unk0x4a84;
+	sTerrainFreed* shell = terrain->m_unk0x4a84;
 	m_unk0x214 = 0;
 	m_unk0x21c = 0;
 	m_unk0x1c0->VTable0x1c(1);
@@ -237,7 +237,7 @@ void cSea::VTable0x34(int p_a)
 			}
 			else {
 				for (int j = 0; j < 4; j++) {
-					hidden &= terrain->FUN_004d42e0((j & 1) + cell->m_tileX, (j >> 1) + cell->m_tileY);
+					hidden &= shell->FUN_004d42e0((j & 1) + cell->m_tileX, (j >> 1) + cell->m_tileY);
 				}
 
 				if ((hidden & 6) == 0) {
@@ -407,47 +407,44 @@ void cSea::FUN_004fe700(sSeaCell* p_cell)
 
 	unsigned short base = (unsigned short) m_unk0x214;
 	unsigned int index = base;
-	short* out = m_unk0x244;
 	if (m_unk0x21c != 0) {
-		*out = out[-1];
-		out++;
-		*out = base;
-		out++;
+		*m_unk0x244 = m_unk0x244[-1];
+		m_unk0x244++;
+		*m_unk0x244 = base;
+		m_unk0x244++;
 		addIndices += 2;
 	}
 
 	for (int strips = (grid->m_rows - 1) >> 1; strips > 0; strips--) {
 		int other = columns + index;
 		for (int column = columns; column > 0; column--) {
-			*out = (short) index;
+			*m_unk0x244 = (short) index;
 			index++;
-			out++;
-			*out = (short) other;
+			m_unk0x244++;
+			*m_unk0x244 = (short) other;
 			other++;
-			out++;
+			m_unk0x244++;
 		}
 
-		*out = out[-1];
-		out++;
+		*m_unk0x244 = m_unk0x244[-1];
+		m_unk0x244++;
 		other--;
-		index = other - columns + 1;
 		int back = other;
 		other = columns + other;
 		for (int column = columns; column > 0; column--) {
-			*out = (short) back;
+			*m_unk0x244 = (short) back;
 			back--;
-			out++;
-			*out = (short) other;
+			m_unk0x244++;
+			*m_unk0x244 = (short) other;
 			other--;
-			out++;
+			m_unk0x244++;
 		}
 
-		*out = out[-1];
+		*m_unk0x244 = m_unk0x244[-1];
 		index = other + 1;
-		out++;
+		m_unk0x244++;
 	}
 
-	m_unk0x244 = out;
 	m_unk0x214 += addVertices;
 	m_unk0x21c += addIndices;
 }
@@ -469,7 +466,7 @@ void cSea::FUN_004fed90()
 			int tilesX = m_unk0x248->m_tilesX >> 1;
 			int size = tilesY * tilesX * 4;
 			unsigned int* list = (unsigned int*) cMemManager::GetInstance()->FUN_004a40d0(size, "Sea level testing");
-			void* shell = m_unk0x248->m_unk0x4a84;
+			sTerrainFreed* shell = m_unk0x248->m_unk0x4a84;
 			cUnk0x54* body = m_unk0x248;
 			float terrainY = body->VTable0x14()->m_y;
 			sTerrainTile* tile = 0;
@@ -534,7 +531,7 @@ void cSea::FUN_004fed90()
 					float highest = -2.1474836e+09f;
 					static sSeaCorners s_corners;
 					for (int k = 0; k < 4; k++) {
-						m_unk0x248->FUN_004d5c30((k & 1) + tx, (k >> 1) + ty, s_corners.m_points);
+						shell->FUN_004d5c30((k & 1) + tx, (k >> 1) + ty, s_corners.m_points);
 						for (int e = 0; e < 8; e++) {
 							if (highest < s_corners.m_points[e].m_y) {
 								highest = s_corners.m_points[e].m_y;

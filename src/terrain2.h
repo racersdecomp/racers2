@@ -47,6 +47,8 @@ struct sTgaImage {
 // The 0x4a84 member's class: destroyed with delete, destructor 0x4d34d0 (placeholder).
 struct sTerrainFreed {
 	~sTerrainFreed(); // 0x4d34d0
+	unsigned int FUN_004d42e0(int p_x, int p_y);       // flags of a tile corner (placeholder, called by cSea)
+	void FUN_004d5c30(int p_x, int p_y, sVec3* p_out); // the eight corner points of a tile (placeholder, called by cSea)
 };
 
 // One cell of the height map: 8 bytes (unit 0x4c8160 - 0x4cc7f8, "cTerrain2").
@@ -139,8 +141,6 @@ public:
 	void FUN_004ca6a0();
 	void FUN_004cab90_unused();
 	sTerrainTile* FUN_004ca850(int p_x, int p_y);
-	unsigned int FUN_004d42e0(int p_x, int p_y); // flags of a tile corner (sea.cpp stub)
-	void FUN_004d5c30(int p_x, int p_y, sVec3* p_out); // the eight corner points of a tile (sea.cpp stub)
 	void FUN_004caeb0();
 	void FUN_004cb470();
 	void FUN_004cb530();
