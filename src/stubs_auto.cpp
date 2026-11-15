@@ -239,12 +239,6 @@ long __stdcall CMediaPosition::Invoke(long, const _GUID&, unsigned long, unsigne
 	return 0;
 }
 
-// autostub: ??1sCollisionEntry@@QAE@XZ
-// STUB: LEGORACERS2 0x4fb680
-sCollisionEntry::~sCollisionEntry()
-{
-}
-
 // autostub: ?RemoveHeadI@CBaseList@@IAEPAXXZ
 void* CBaseList::RemoveHeadI()
 {

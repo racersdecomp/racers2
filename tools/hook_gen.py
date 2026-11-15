@@ -398,6 +398,22 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
         o = map_owner(a, fn=True)
         return a == dll_entry or (o is not None and o[2].startswith("hookmain"))
 
+    n_room = []
+
+    def room(rva, size):
+        """Bytes we may overwrite at our function: its size, or for a body under 5 bytes (a stub `ret`, an
+        empty destructor) the alignment padding (int3 / nop) up to the next symbol, so `jmp original` fits.
+        Without this a 1-byte stub silently did nothing: ~sCollisionEntry (0x4fb680) never removed the entry
+        from the collision world -> use-after-free crash at the first race."""
+        if size >= 5:
+            return size
+        nxt = map_next(base + rva) - base
+        gap = bytes(mem[rva + size:nxt])
+        if nxt - rva >= 5 and gap and all(b in (0x90, 0xCC) for b in gap):
+            n_room.append(rva)
+            return min(nxt - rva, 16)
+        return size
+
     for orig, ms in sorted(orig_to_recomp.items()):
         ms = [x for x in ms if not harness_code(x.recomp_addr)]
         if not ms:
@@ -414,7 +430,7 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
                        and not m.get("stub") and not m.get("library"))
         if not implemented:
             nstub += 1
-            table.append(f"S {orig:08x} {rva:08x} 0 {size:x} {unit} {name}")
+            table.append(f"S {orig:08x} {rva:08x} 0 {room(rva, size):x} {unit} {name}")
             continue
         why = None
         osize = starts.get(orig)
@@ -451,7 +467,7 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
             continue
         size = recomp_fn_sizes.get(addr) or (map_next(addr) - addr)
         covered_rva.add(addr - base)
-        table.append(f"C {o:08x} {addr - base:08x} 0 {size:x} crt {name}")
+        table.append(f"C {o:08x} {addr - base:08x} 0 {room(addr - base, size):x} crt {name}")
         crt_n += 1
 
     # ---------------- data redirection ----------------
@@ -696,7 +712,7 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
         if hookable:
             nf["hookable, every entry counted (prologue relocatable)" if pl else
                "hookable, only entries via the original address counted"] += 1
-        table.append(f"F {orig:08x} {fe['rva']:08x} {hookable} {fe['size']:x} {pl:x} {fe['unit']} {fe['name']}")
+        table.append(f"F {orig:08x} {fe['rva']:08x} {hookable} {room(fe['rva'], fe['size']):x} {pl:x} {fe['unit']} {fe['name']}")
 
     Path(args.out).write_text("\n".join(table) + "\n")
 
@@ -730,6 +746,7 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
     out.append(f"functions: stub/library/crt matched by reccmp (ours -> orig): {nstub}")
     out.append(f"crt functions unified with the game's by name: {crt_n}")
     out += [f"redirect ranges: {k}: {v}" for k, v in sorted(src_count.items())]
+    out.append(f"bodies under 5 bytes given the alignment padding for their jmp back: {len(n_room)}")
     out.append(f"redirect ranges: inferred by operand pairing: {n_inferred_ranges}; single inferred addresses: {len(inferred)}")
     out.append(f"references redirected: {nrel} (plus {dead} inside dead copies, left alone); "
                f"{n_past_end} of them one-past-the-end loop bounds")
