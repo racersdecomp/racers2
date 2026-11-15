@@ -160,6 +160,7 @@ public:
 
 	void FUN_004a3010(int p_pos, int p_rot); // slot 1: 0x4436e0
 	void FUN_004a2fe0(); // slot 7: 0x4425a0
+	int VTable0x20(); // slot 8: 0x4431a0
 	void FUN_00445a80(int p_a, cUnk0x48* p_model);
 	void FUN_00443790(float p_a);
 	void FUN_00443830(sVec3* p_out);

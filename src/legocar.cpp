@@ -148,6 +148,24 @@ void cLegoCar::FUN_004a2fe0()
 	} while (n2 != 0);
 }
 
+// FUNCTION: LEGORACERS2 0x4431a0
+int cLegoCar::VTable0x20()
+{
+	unsigned int& flags = m_unk0x1ac;
+	float v = m_unk0x18c;
+	flags &= ~8;
+	if (v == 0.0f && (m_unk0x1b4 & 0xf0) == 0xf0 && ((sVec3*) ((char*) this + 0x118))->FUN_inline_LengthSq() < 0.15f) {
+		*(sVec3*) ((char*) this + 0x118) = FUN_inline_Vec3(0, 0, 0);
+		*(sVec3*) ((char*) this + 0x100) = FUN_inline_Vec3(0, 0, 0);
+		*(sVec3*) ((char*) this + 0x154) = FUN_inline_Vec3(0, 0, 0);
+		*(sVec3*) ((char*) this + 0x160) = FUN_inline_Vec3(0, 0, 0);
+		*(sVec3*) ((char*) this + 0x10c) = FUN_inline_Vec3(0, 0, 0);
+		*(sVec3*) ((char*) this + 0x124) = FUN_inline_Vec3(0, 0, 0);
+		flags |= 8;
+	}
+	return cGeneralMobile::VTable0x20();
+}
+
 // FUNCTION: LEGORACERS2 0x4436e0
 void cLegoCar::FUN_004a3010(int p_pos, int p_rot)
 {
