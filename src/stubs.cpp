@@ -611,36 +611,6 @@ void cUnk0x475a50::FUN_00475b20()
 {
 }
 
-// STUB: LEGORACERS2 0x477fd0
-cUnk0x477fd0::cUnk0x477fd0()
-{
-}
-
-// STUB: LEGORACERS2 0x478010
-cUnk0x477fd0::~cUnk0x477fd0()
-{
-}
-
-// STUB: LEGORACERS2 0x478030
-void cUnk0x477fd0::FUN_00478030()
-{
-}
-
-// STUB: LEGORACERS2 0x478050
-void cUnk0x477fd0::FUN_00478050()
-{
-}
-
-// STUB: LEGORACERS2 0x478070
-void cUnk0x477fd0::FUN_00478070()
-{
-}
-
-// STUB: LEGORACERS2 0x478090
-void cUnk0x477fd0::FUN_00478090()
-{
-}
-
 // STUB: LEGORACERS2 0x478be0
 void cUnk0x478bc0::FUN_00478be0()
 {
