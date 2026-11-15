@@ -287,8 +287,8 @@ public:
 	virtual void FUN_004a2fe0();                   // 0x448f40
 	virtual void VTable0x3c(const sName24* p_name, void* p_data); // 0x44a280 (cObject slot 15): handle a message
 	virtual int VTable0x50();                      // 0x4487a0: size
-	virtual sVec3* VTable0x54() { return 0; }      // 0x445f10: position
-	virtual sQuat* VTable0x58() { return 0; }      // 0x445f20: rotation
+	virtual sVec3* VTable0x54() { return &m_unk0x14c; } // 0x445f10: position
+	virtual sQuat* VTable0x58() { return &m_unk0x158; } // 0x445f20: rotation
 	virtual void VTable0x5c(sVec3* p_pos, int p_flag) = 0;
 	virtual void VTable0x60(sQuat* p_rot, int p_flag) = 0;
 	virtual void VTable0x64() = 0;
@@ -396,21 +396,47 @@ struct sAIState {
 
 // Concrete AI object classes made by FUN_004487b0 (0x4472c0 is unk447190.h cUnk0x53180c; the other two are
 // cluster ci-ui's (g12 / g22) AI classes: placeholders of the right size).
+// The big stompy mech racer (unit 0x445bd0, mech.cpp / mech.h): the AI object of the "BIG STOMPY MECH RACER" (vtable 0x53175c).
 // SIZE 0x228 (0x445ef0)
+// VTABLE: LEGORACERS2 0x53175c
+class cMechBody;
+class cUnk0x4c5560;
 class cAIObject0x445ef0 : public cAIObject {
 public:
-	cAIObject0x445ef0(sObjectDesc* p_desc);
-	virtual void VTable0x5c(sVec3*, int) {}
-	virtual void VTable0x60(sQuat*, int) {}
+	cAIObject0x445ef0(sObjectDesc* p_desc);        // 0x445ef0
+	virtual void FUN_004a2f10();                   // 0x445f40
+	virtual int VTable0x18(float p_time);          // 0x4461e0
+	virtual void FUN_004a2fe0();                   // 0x446180
+	virtual int VTable0x50();                      // 0x445f30
+	virtual void VTable0x5c(sVec3* p_pos, int p_flag); // 0x446640
+	virtual void VTable0x60(sQuat* p_rot, int p_flag); // 0x43e710 (folded with the 0x43e0e0 class's)
 	virtual void VTable0x64() {}
 	virtual void VTable0x68(float) {}
 	virtual void VTable0x6c(float) {}
-	virtual void VTable0x70() {}
+	virtual void VTable0x70();                     // 0x4463b0
 	virtual void VTable0x74(int) {}
 	virtual void VTable0x78() {}
-	virtual void VTable0x7c(int) {}
-	virtual void VTable0x80(int, float, int*) {}
-	char m_pad[0x228 - 0x1f4];
+	virtual void VTable0x7c(int p_flag);           // 0x446630
+	virtual void VTable0x80(int p_a, float p_b, int* p_c); // 0x4466b0
+
+	void FUN_00446380(int p_mode);
+	void FUN_00446410();
+	void FUN_00446420(float p_time);
+	void FUN_004464c0();
+	void FUN_004464d0(float p_time);
+	void FUN_00446620();
+	void FUN_00446790();
+	void FUN_00447120();
+
+	cMechBody* m_unk0x1f4;           // 0x1f4 the body (a skeleton mobile)
+	cUnk0x4c5560* m_unk0x1f8;        // 0x1f8 its animation controller
+	int m_unk0x1fc;                  // 0x1fc IDLE_LOOP animation
+	int m_unk0x200;                  // 0x200
+	int m_unk0x204;                  // 0x204 SUPERRUN_LOOP animation
+	char m_unk0x208[0x214 - 0x208];  // 0x208
+	sVec3 m_unk0x214;                // 0x214
+	float m_unk0x220;                // 0x220
+	float m_unk0x224;                // 0x224
 };
 
 // SIZE 0x228 (0x43e0e0)

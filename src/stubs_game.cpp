@@ -667,9 +667,6 @@ void sAIAnalog::FUN_004b92b0(const sAIInput* p_state) {}
 // STUB: LEGORACERS2 0x4c04e0
 void sAIShieldName::FUN_004c04e0(const char* p_name) {}
 
-// STUB: LEGORACERS2 0x445ef0
-cAIObject0x445ef0::cAIObject0x445ef0(sObjectDesc* p_desc) : cAIObject(p_desc) {}
-
 // STUB: LEGORACERS2 0x43e0e0
 cAIObject0x43e0e0::cAIObject0x43e0e0(sObjectDesc* p_desc) : cAIObject(p_desc) {}
 
