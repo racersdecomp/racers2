@@ -652,12 +652,12 @@ sModelMesh& sModelMesh::FUN_004a9300(const sModelMesh& p_other, const sVec3& p_o
 		if (FUN_inline_Abs(-p_offset.m_x) <= 0.0001f && FUN_inline_Abs(-p_offset.m_y) <= 0.0001f &&
 			FUN_inline_Abs(-p_offset.m_z) <= 0.0001f) {
 			cVertexBufferView* vb = m_unk0x0c;
-			m_unk0x0c = g_renderer->VTable0x44(vb->VTable0x28(), vb->VTable0x30(), vb->VTable0x34(vb->m_unk0x04));
+			m_unk0x0c = g_renderer->VTable0x44(vb->VTable0x28(), vb->VTable0x30(), vb->VTable0x34(), vb->m_unk0x04);
 			m_unk0x0c->VTable0x0c(p_other.m_unk0x0c, 0);
 		}
 		else {
 			cVertexBufferView* vb = m_unk0x0c;
-			m_unk0x0c = g_renderer->VTable0x44(vb->VTable0x28(), vb->VTable0x30(), vb->VTable0x34(1));
+			m_unk0x0c = g_renderer->VTable0x44(vb->VTable0x28(), vb->VTable0x30(), vb->VTable0x34(), 1);
 			m_unk0x0c->VTable0x0c(p_other.m_unk0x0c, 0);
 
 			if (m_unk0x0c->VTable0x04(0, m_unk0x0c->VTable0x30(), 0, 0) == 1) {

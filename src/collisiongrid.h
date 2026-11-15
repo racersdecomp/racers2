@@ -43,14 +43,17 @@ public:
 int FUN_00508970(int p_x, int p_z);
 
 // SIZE 0x4c
+class cMobileBody;
 struct sContact {
+	void FUN_004b96f0(const sVec3* p_offset, cMobileBody* p_a, cMobileBody* p_b); // reverse the contact (swap the bodies)
 	sVec3 m_unk0x00;            // 0x00
 	sVec3 m_unk0x0c;            // 0x0c
 	sVec3 m_unk0x18;            // 0x18
 	float m_unk0x24;            // 0x24
 	sCollisionShape* m_shapeA;  // 0x28
 	sCollisionShape* m_shapeB;  // 0x2c
-	char m_unk0x30[0x18];       // 0x30
+	sVec3 m_unk0x30;            // 0x30 relative velocity of the contact points
+	sVec3 m_unk0x3c;            // 0x3c offset between the contact point on each body
 	unsigned short m_unk0x48;   // 0x48 flags: 0x40 ignore, 0x20 both bodies are told, 2 solve it
 	unsigned short m_unk0x4a;   // 0x4a bit 1 is cleared by the sphere tests
 };

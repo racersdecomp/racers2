@@ -15,32 +15,9 @@
 #include "skeleton.h"
 #include "aisupervisor.h"
 #include "bonussupport.h"
+#include "chardb.h"
 
-// Character database (pointer at 0x554494; unit around 0x44db00). Provisional declaration.
-class cUnk0x554494 {
-public:
-	int FUN_0044db00(const char* p_name, int* p_result);
-	int FUN_0044dcf0(const char* p_name, int* p_result);
-	int FUN_0044dec0(const char* p_name);
-	int FUN_0044d8c0(int p_a, int p_b);
-	int FUN_0044d920(int p_a);
-	int FUN_0044d940(int p_a, int p_b);
-	int FUN_0044da70(int p_a);
-	const sFileName* FUN_0044d870(int p_a, int p_b);
-	void FUN_0044dfe0(int p_a, int p_b);
-	void FUN_0044e060(int p_a, int p_b, int p_c);
-	void FUN_0044e190(int p_a, int p_b, int p_c);
-
-	char m_unk0x00[0x458]; // 0x00
-	int m_unk0x458;        // 0x458 (unk463b60.cpp: the character builder reads 0x458 - 0x470)
-	int m_unk0x45c;        // 0x45c
-	int m_unk0x460;        // 0x460
-	int m_unk0x464;        // 0x464
-	int m_unk0x468;        // 0x468
-	int m_unk0x46c;        // 0x46c
-	int m_unk0x470;        // 0x470
-};
-
+// Character database (g_unk0x554494, a cGameManager member, gmglobals.h): chardb.h.
 
 // A name stored without running sName24's constructor (the original copies the bytes).
 struct sNameData {
@@ -201,19 +178,13 @@ struct sMiniFigImpulse {
 	} m_flags;                     // 0x12
 };
 
-// 12-byte value built by 0x4403d0 (the first three bytes reversed).
+// 8-byte by-value argument of 0x4403f0: the colour bytes (built by 0x4403d0, the first three bytes
+// reversed) and the scale taken from the surface (+8).
 struct sMiniFigColour {
-	sMiniFigColour(const unsigned char* p_bytes)
-	{
-		m_bytes[2] = p_bytes[0];
-		m_bytes[1] = p_bytes[1];
-		m_bytes[0] = p_bytes[2];
-		m_bytes[3] = p_bytes[3];
-	}
+	sMiniFigColour(const unsigned char* p_bytes); // 0x4403d0 (legobrick.cpp); leaves m_scale alone
 
 	unsigned char m_bytes[4];
-	int m_unk0x04;
-	int m_unk0x08;
+	float m_scale;
 };
 
 // Length of a vector (0x4403a0; same as sVec3 in 0x4af2b0, a separate copy).
@@ -225,16 +196,14 @@ public:
 // Effect trigger at the pointer 0x5430f8 (unit around 0x4403f0). Provisional.
 class cUnk0x5430f8 {
 public:
-	void FUN_004403f0(const sMiniFigColour* p_colour, float p_strength);
+	void FUN_004403f0(const sVec3* p_pos, float p_strength, sMiniFigColour p_colour); // 0x4403f0 (legobrick.cpp): a spark
 };
 
 extern cUnk0x5430f8* g_unk0x5430f8;
 
 // What g_unk0x55449c->m_unk0x88 points at (0x4766c0: spawn a spray at a position). Provisional.
-class cUnk0x4766c0 {
-public:
-	void FUN_004766c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag);
-};
+class cRageFlame;
+typedef cRageFlame cUnk0x4766c0; // rageflame.h
 
 struct sUnk0x55449cView {
 	char m_unk0x00[0x88];       // 0x00
