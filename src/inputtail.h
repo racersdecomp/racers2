@@ -14,16 +14,38 @@
 class cInputDevice {
 public:
 	cInputDevice() : m_active(0) {}
-	virtual int VTable0x00(int p_flag) = 0;
-	virtual int VTable0x04(unsigned int p_button) = 0;
-	virtual float VTable0x08(int p_button) = 0;
-	virtual float VTable0x0c(int p_axis) = 0;
-	virtual int VTable0x10() = 0;
-	virtual int VTable0x14() = 0;
-	virtual void VTable0x18(int p_time) = 0;
-	virtual int VTable0x1c() = 0;
-	virtual void VTable0x20() = 0;
-	virtual int VTable0x24() = 0;
+	virtual int VTable0x00(int p_flag) = 0;                      // poll
+	virtual int VTable0x04(unsigned int p_button) = 0;           // button down
+	virtual float VTable0x08(int p_button)                       // 0x4ee050 (folded with the joystick's)
+	{
+		if (VTable0x04(p_button) == 1) {
+			return 1.0f;
+		}
+		return 0.0f;
+	}
+	virtual float VTable0x0c(int p_axis) { return 0.0f; }        // 0x4aeff0
+	virtual int VTable0x10() { return 0; }                       // 0x403910
+	virtual int VTable0x14() { return 0; }                       // 0x403910
+	virtual void VTable0x18(int p_time) {}                       // 0x403930
+	virtual int VTable0x1c() { return 0; }                       // 0x403910
+	virtual void VTable0x20() {}                                 // 0x4038d0
+	virtual int VTable0x24() { return 0; }                       // 0x403910
+	// Force feedback slots; only the joystick implements them.
+	virtual void VTable0x28(int p_motor, float p_value) {}       // 0x4038e0
+	virtual void VTable0x2c(float p_a) {}                        // 0x403930
+	virtual void VTable0x30(float p_a) {}                        // 0x403930
+	virtual void VTable0x34(float p_a) {}                        // 0x403930
+	virtual void VTable0x38(float p_a, float p_b) {}             // 0x4038e0
+	virtual void VTable0x3c(float p_a, float p_b, float p_c) {}  // 0x4aefe0
+	virtual void VTable0x40(float p_a, float p_b, float p_c) {}  // 0x4aefe0
+	virtual void VTable0x44() {}                                 // 0x4038d0
+	virtual void VTable0x48() {}
+	virtual void VTable0x4c() {}
+	virtual void VTable0x50() {}
+	virtual void VTable0x54() {}
+	virtual void VTable0x58() {}
+	virtual void VTable0x5c() {}
+	virtual void VTable0x60() {}
 
 	void FUN_004af1e0(); // read the product name
 
@@ -49,7 +71,9 @@ public:
 
 	LPDIRECTINPUT8 m_directInput;  // 0x04
 	int m_numDevices;              // 0x08
-	cInputDevice* m_devices[0x22]; // 0x0c size guessed: the next global is at 0x653114
+	cInputDevice* m_devices[0x20]; // 0x0c
+	cInputDevice* m_keyboard;      // 0x8c (also in m_devices)
+	cInputDevice* m_mouse;         // 0x90 (also in m_devices)
 };
 
 extern HRESULT g_unk0x653114;

@@ -1,7 +1,11 @@
 #include "controller.h"
 #include "model.h"
 #include "app.h"
+#include "memmanager.h"
+#include "objectlist.h"
 #include "stubs.h"
+
+void FUN_004af360(); // sound manager shutdown (soundmanager.cpp)
 
 // Unit 0x4f6300: only the start-up check below (called from WinMain, winmain.cpp).
 
@@ -19,4 +23,16 @@ int FUN_004f6310()
 
 	g_unk0x54a330->FUN_004b7c50(g_unk0x579140, FUN_0049a760()->VTable0x74());
 	return 1;
+}
+
+// Shut the engine down: memory manager, object list, sound, controllers, input and renderer.
+// FUNCTION: LEGORACERS2 0x4f6360
+void FUN_004f6360()
+{
+	cMemManager::GetInstance()->FUN_004a4040();
+	FUN_004a3ca0();
+	FUN_004af360();
+	g_unk0x54a330->FUN_004b7d40();
+	g_unk0x549e80->VTable0x08();
+	g_renderer->FUN_004be330();
 }

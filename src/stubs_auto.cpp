@@ -24,6 +24,7 @@
 #include "d3dbuffer.h"
 #include "display.h"
 #include "effectsmanager.h"
+#include "enginefactoryrefs.h"
 #include "fade.h"
 #include "gameflow.h"
 #include "gamenet.h"
@@ -47,6 +48,7 @@
 #include "stubs.h"
 #include "terrain2.h"
 #include "textbox.h"
+#include "stubs_g6.h"
 #include "uniquebricks.h"
 #include "voiceplayer.h"
 #include <streams.h>
@@ -188,44 +190,6 @@ sVec2::sVec2()
 {
 }
 
-// autostub: ?FUN_00438540@cUnk0x438fd0Bubble@@QAEXXZ
-// STUB: LEGORACERS2 0x438540
-void cUnk0x438fd0Bubble::FUN_00438540()
-{
-}
-
-// autostub: ?FUN_00438fd0@cTextBoxManager@@QAEPAVcUnk0x438fd0Bubble@@PBGPAUsVec2@@1HHHH@Z
-// STUB: LEGORACERS2 0x438fd0
-cUnk0x438fd0Bubble* cTextBoxManager::FUN_00438fd0(const unsigned short*, sVec2*, sVec2*, int, int, int, int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_00439030@cTextBoxManager@@QAEXXZ
-// STUB: LEGORACERS2 0x439030
-void cTextBoxManager::FUN_00439030()
-{
-}
-
-// autostub: ?FUN_00439040@cTextBoxManager@@QAEXM@Z
-// STUB: LEGORACERS2 0x439040
-void cTextBoxManager::FUN_00439040(float)
-{
-}
-
-// autostub: ?FUN_00439050@cTextBoxManager@@QAEXM@Z
-// STUB: LEGORACERS2 0x439050
-void cTextBoxManager::FUN_00439050(float)
-{
-}
-
-// autostub: ?FUN_00439060@cTextBoxManager@@QAEMXZ
-// STUB: LEGORACERS2 0x439060
-float cTextBoxManager::FUN_00439060()
-{
-	return 0;
-}
-
 // autostub: ??0sSkidStage@@QAE@XZ
 // sSkidStage::sSkidStage: not referenced by our code, but names a call target in the original
 // STUB: LEGORACERS2 0x43b860
@@ -236,12 +200,6 @@ sSkidStage::sSkidStage()
 // autostub: ?FUN_0043d230@sVec3Sub@@QAEXABUsVec3@@@Z
 // STUB: LEGORACERS2 0x43d230
 void sVec3Sub::FUN_0043d230(const sVec3&)
-{
-}
-
-// autostub: ?FUN_0045faf0@cVoicePlayer@@QAEXIHMH@Z
-// STUB: LEGORACERS2 0x45faf0
-void cVoicePlayer::FUN_0045faf0(unsigned int, int, float, int)
 {
 }
 
@@ -258,42 +216,10 @@ void cScreenFade::FUN_00478be0()
 {
 }
 
-// autostub: ?FUN_0047a330@cSkidmark@@QAEXXZ
-// STUB: LEGORACERS2 0x47a330
-void cSkidmark::FUN_0047a330()
-{
-}
-
-// autostub: ??0cUnk0x47b230@@QAE@XZ
-// STUB: LEGORACERS2 0x47b230
-cUnk0x47b230::cUnk0x47b230()
-{
-}
-
-// autostub: ?FUN_0047b260@cUnk0x47b230@@QAEXXZ
-// STUB: LEGORACERS2 0x47b260
-void cUnk0x47b230::FUN_0047b260()
-{
-}
-
-// autostub: ?FUN_0047b400@cUnk0x47b230@@QAEPAUsVec3@@M@Z
-// STUB: LEGORACERS2 0x47b400
-sVec3* cUnk0x47b230::FUN_0047b400(float)
-{
-	return 0;
-}
-
 // autostub: ?FUN_00489970@cAIManager@@QAEXPAXH@Z
 // STUB: LEGORACERS2 0x489970
 void cAIManager::FUN_00489970(void*, int)
 {
-}
-
-// autostub: ?FUN_0049a390@@YAPAVcGmMoviePlayer@@XZ
-// STUB: LEGORACERS2 0x49a390
-cGmMoviePlayer* FUN_0049a390()
-{
-	return 0;
 }
 
 // autostub: ??1CBaseDispatch@@QAE@XZ
@@ -345,40 +271,9 @@ int FUN_004aed00(IDirectInputDevice8A*, long, const char*)
 	return 0;
 }
 
-// autostub: ?VTable0x04@cInputManager@@UAEHXZ
-// STUB: LEGORACERS2 0x4aed30
-int cInputManager::VTable0x04()
-{
-	return 0;
-}
-
 // autostub: ?FUN_004b9030@cUnk0x54a330@@QAEXXZ
 // STUB: LEGORACERS2 0x4b9030
 void cUnk0x54a330::FUN_004b9030()
-{
-}
-
-// autostub: ?FUN_004f60f0@sSkelBone@@QAEXPBFPAVcSkeleton@@@Z
-// STUB: LEGORACERS2 0x4f60f0
-void sSkelBone::FUN_004f60f0(const short*, cSkeleton*)
-{
-}
-
-// autostub: ?FUN_004f61a0@sSkelBone@@QAEXXZ
-// STUB: LEGORACERS2 0x4f61a0
-void sSkelBone::FUN_004f61a0()
-{
-}
-
-// autostub: ?FUN_004f6360@@YAXXZ
-// STUB: LEGORACERS2 0x4f6360
-void FUN_004f6360()
-{
-}
-
-// autostub: ?FUN_004f6df0@cTerrain2@@QAEXXZ
-// STUB: LEGORACERS2 0x4f6df0
-void cTerrain2::FUN_004f6df0()
 {
 }
 
@@ -481,11 +376,6 @@ void cDisplay::VTable0x078()
 
 // autostub: ?VTable0x080@cDisplay@@UAEXPAUsModelMesh@@@Z
 void cDisplay::VTable0x080(sModelMesh*)
-{
-}
-
-// autostub: ?VTable0x118@cDisplay@@UAEXXZ
-void cDisplay::VTable0x118()
 {
 }
 

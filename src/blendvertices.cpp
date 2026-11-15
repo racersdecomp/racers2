@@ -48,15 +48,59 @@ cUnk0x4e7f10::~cUnk0x4e7f10()
 	mm->Free(m_blend);
 }
 
-// Skinning update (543 bytes): when m_unk0x14 is set, clears it, builds a 3x3 matrix (0x4a4d30,
-// from the quaternion at +0x2c) and a translation (+0x3c) for each of the m_unk0x00->0x190 bones
-// (0x48 bytes each, array at +0x194), then for each of the m_unk0x0c entries of m_unk0x18 (0x30
-// bytes: two {sVec3 pos; short weight; short bone} influences, output sVec3 at +0x20, short
-// influence count at +0x2c) writes the weighted sum of matrix[bone] * pos + translation[bone]
-// to +0x20 (weights are short * the constant at 0x5309ec). Not written yet.
-// STUB: LEGORACERS2 0x4e8090
+// Skinning update: when m_unk0x14 is set, clears it, builds a 3x3 matrix (from the quaternion at
+// +0x2c) and a translation (+0x3c) for each bone of the skeleton, then for each skin vertex writes
+// the weighted sum of matrix[bone] * pos + translation[bone] to its output.
+// FUNCTION: LEGORACERS2 0x4e8090
 void cUnk0x4e7f10::FUN_004e8090()
 {
+	sMatrix33 rots[64];
+	sVec3 trans[64];
+
+	if (m_unk0x14 == 0) {
+		return;
+	}
+	m_unk0x14 = 0;
+
+	int numBones = m_unk0x00->m_numBones;
+	sSkinBone* bone = m_unk0x00->m_bones;
+	for (int b = 0; b < numBones; b++, bone++) {
+		rots[b].FUN_004a4d30(&bone->m_rot);
+		trans[b] = bone->m_pos;
+	}
+
+	sSkinVertex* vertex = (sSkinVertex*) m_blend;
+	for (int i = m_unk0x0c; i > 0; i--, vertex++) {
+		sSkinInfluence* inf = &vertex->m_inf[0];
+		sMatrix33& r = rots[inf->m_bone];
+		sVec3& t = trans[inf->m_bone];
+		vertex->m_unk0x2e = 0;
+		float w = (float) inf->m_weight * 0.00390625f;
+		float x = inf->m_y * r.m_m[0][1] + inf->m_z * r.m_m[0][2] + inf->m_x * r.m_m[0][0] + t.m_x;
+		float y = inf->m_x * r.m_m[1][0] + inf->m_y * r.m_m[1][1] + inf->m_z * r.m_m[1][2] + t.m_y;
+		float z = inf->m_x * r.m_m[2][0] + inf->m_y * r.m_m[2][1] + inf->m_z * r.m_m[2][2] + t.m_z;
+		if (vertex->m_count < 2) {
+			vertex->m_out[0] = x;
+			vertex->m_out[1] = y;
+			vertex->m_out[2] = z;
+		}
+		else {
+			vertex->m_out[0] = x * w;
+			vertex->m_out[1] = y * w;
+			vertex->m_out[2] = z * w;
+			sSkinInfluence* prev = inf;
+			for (int k = (unsigned short) vertex->m_count - 1; k != 0; k--) {
+				sSkinInfluence* cur = prev + 1;
+				sMatrix33& cr = rots[prev[1].m_bone];
+				sVec3& ct = trans[prev[1].m_bone];
+				w = (float) prev[1].m_weight * 0.00390625f;
+				vertex->m_out[0] = (cur->m_x * cr.m_m[0][0] + cur->m_y * cr.m_m[0][1] + cur->m_z * cr.m_m[0][2] + ct.m_x) * w + vertex->m_out[0];
+				vertex->m_out[1] = (cur->m_x * cr.m_m[1][0] + cur->m_y * cr.m_m[1][1] + cur->m_z * cr.m_m[1][2] + ct.m_y) * w + vertex->m_out[1];
+				vertex->m_out[2] = (cur->m_x * cr.m_m[2][0] + cur->m_y * cr.m_m[2][1] + cur->m_z * cr.m_m[2][2] + ct.m_z) * w + vertex->m_out[2];
+				prev = cur;
+			}
+		}
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4e82b0

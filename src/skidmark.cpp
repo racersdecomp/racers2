@@ -1,4 +1,5 @@
 #include "skidmark.h"
+#include <new.h>
 #include <math.h>
 
 // Static initialiser: 0x479bb0 (2 pi, from maths.h).
@@ -144,6 +145,121 @@ cSkidmark::cSkidmark(int p_type, int p_maxQuads, int p_capacity)
 	}
 }
 
+// Clear the counters and fill the vertex buffer with zeroed vertices.
+// FUNCTION: LEGORACERS2 0x47a330
+void cSkidmark::FUN_0047a330()
+{
+	m_used = 0;
+	m_counter = 0;
+	cSkidVB* vb = m_mesh->m_vb;
+	int count = m_maxQuads * 4;
+	if (vb->VTable0x04(0, count, 1, 0) == 1) {
+		vb->VTable0x4c(0);
+		for (int i = count; i > 0; i--) {
+			sVec3 pos;
+			pos.m_x = 0;
+			pos.m_y = 0;
+			pos.m_z = 0;
+			vb->VTable0x78(&pos);
+			unsigned int color = 0;
+			vb->VTable0x88(&color);
+			sSkidUV uv;
+			uv.m_u = 0;
+			uv.m_v = 0;
+			vb->VTable0x90(0, &uv);
+			vb->VTable0x50();
+		}
+		vb->VTable0x08(1);
+	}
+}
+
+// Initialise the effect: the segment pool, the material, the texture(s), and the mesh with its
+// vertex buffer (4 vertices per quad) and index buffer (6 indices per quad).
+// FUNCTION: LEGORACERS2 0x47a3f0
+void cSkidmark::VTable0x00()
+{
+	if (FUN_0047a9b0() != 0) {
+		FUN_004ab2a0("Skidmark Effects already initialised.");
+	}
+
+	int count = m_capacity;
+	sSkidSegment* segs = (sSkidSegment*) operator new(count * sizeof(sSkidSegment));
+	if (segs) {
+		sSkidSegment* seg = segs;
+		for (int i = count; i > 0; i--, seg++) {
+			new (seg) sSkidSegment();
+		}
+	}
+	m_segs = segs;
+	m_used = 0;
+	m_counter = 0;
+
+	sMaterialParams desc;
+	sMaterialColour zero;
+	zero.m_r = 0;
+	zero.m_g = 0;
+	zero.m_b = 0;
+	zero.m_a = 0;
+	desc.m_blend = 6;
+	desc.m_diffuse = zero;
+	desc.m_ambient = zero;
+	desc.m_specular = zero;
+	desc.m_emissive = 0.0f;
+	desc.m_power = 0.0f;
+	desc.m_opacity = 1.0f;
+	m_tex = g_renderer->FUN_004be050(&desc, 0);
+
+	switch (m_type) {
+	case 0:
+		m_tex1 = g_renderer->FUN_004c0b70("Game Data\\Common\\Effects\\Common\\Textures\\Roadmarks\\Skidmark1.tga", 0, -1, 1, 1);
+		break;
+	case 1:
+		m_tex1 = g_renderer->FUN_004c0b70("Game Data\\Common\\Textures\\CorkScrew_Furrow_01.tga", 0, -1, 1, 1);
+		m_tex2 = g_renderer->FUN_004c0b70("Game Data\\Common\\Textures\\CorkScrew_Furrow_02.tga", 0, -1, 1, 1);
+		break;
+	case 2:
+		m_tex1 = g_renderer->FUN_004c0b70("Game Data\\Common\\Textures\\Ice_Cracks\\IceCracks.tga", 0, -1, 1, 1);
+		break;
+	}
+
+	sSkidMesh* mesh = new sSkidMesh;
+	m_mesh = mesh;
+	mesh->m_vb = (cSkidVB*) g_renderer->VTable0x44(0xd, m_maxQuads * 4, 1, 1);
+	cIndexBufferView* indices = g_renderer->VTable0x100(0, m_maxQuads * 6);
+	mesh->m_unk0x10 = indices;
+	mesh->m_unk0x04 = (short) m_tex;
+	*(unsigned char*) &mesh->m_unk0x06 |= 0x40;
+	*(unsigned char*) &mesh->m_unk0x06 |= 1;
+	mesh->m_flags = 0;
+	mesh->m_unk0x18 = 0;
+	mesh->m_unk0x1b = 1;
+
+	sUnk0x08 layer;
+	layer.m_unk0x00 = 0;
+	layer.m_unk0x04.m_unk0x00 = (short) m_tex1;
+	layer.m_unk0x04.m_unk0x02 = 0;
+	if (mesh->m_unk0x18 < 4) {
+		int slot = mesh->m_unk0x18;
+		mesh->m_unk0x18 = slot + 1;
+		((sUnk0x08*) ((char*) mesh + 0x1c))[slot] = layer;
+		mesh->m_flags |= 1;
+	}
+
+	short pattern[6] = {0, 1, 2, 2, 1, 3};
+	if (indices->VTable0x04(0, 0, 1) == 1) {
+		short* index = indices->m_unk0x10;
+		for (int i = 0; i < m_maxQuads; i++) {
+			for (int k = 0; k < 6; k++) {
+				*index++ = (short) (i * 4 + pattern[k]);
+			}
+		}
+		indices->VTable0x08(1, 1);
+	}
+
+	FUN_0047a330();
+	g_renderer->VTable0x48((sModelMesh*) m_mesh);
+}
+
 // FUNCTION: LEGORACERS2 0x47a770
 int cSkidmark::FUN_0047a770()
 {
@@ -257,11 +373,6 @@ int sSkidSegment::FUN_0047a000(sSkidQuad* p_quad, const sVec3* p_pos, const sVec
 	}
 	p_quad->m_id = m_index;
 	return 1;
-}
-
-// STUB: LEGORACERS2 0x47a3f0
-void cSkidmark::VTable0x00()
-{
 }
 
 // FUNCTION: LEGORACERS2 0x47a6d0

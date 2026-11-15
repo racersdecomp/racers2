@@ -3,6 +3,9 @@
 #include "maths.h"
 #include "unk447190.h"
 #include "skeleton.h"
+#include "splineskeleton.h"
+#include "objflags.h"
+#include "carbuilderwheel.h"
 
 // The player is the AI object (cUnk0x53180c, unk447190.h).
 inline void sCamOwner::FUN_004c26e0(int p_a) { ((cSkeleton*) this)->FUN_004c26e0(p_a); }
@@ -73,9 +76,42 @@ cCameraRig::cCameraRig() : m_owner(0), m_mode(0), m_nameA(), m_unk0x24(0), m_nam
 {
 }
 
-// STUB: LEGORACERS2 0x47c090
+// Create the camera object (a cSplineSkeleton with an empty description), mark it, get the shared
+// character for the rig's mode and load the face textures of the character's group.
+// FUNCTION: LEGORACERS2 0x47c090
 void cCameraRig::FUN_0047c090()
 {
+	sSplineSkeletonDesc desc;
+	desc.m_flags = sObjectFlags(1, 1, 0, 0, 0, 0, 0, 0, 0, 0).FUN_inline_Bits();
+	desc.m_name = sName24("NoName");
+	desc.m_parentName = sName24(g_unk0x553888);
+	*(sName24*) &desc.m_placement = sName24(g_unk0x553888);
+	*(sName24*) ((char*) &desc + 0x4c) = sName24(g_unk0x553888);
+	desc.m_unk0x68 = 0;
+	desc.m_unk0x6c = 0;
+	desc.m_unk0x70 = 0;
+
+	cSplineSkeleton* camera = new cSplineSkeleton(&desc);
+	m_camera = (cUnk0x4d62b0*) camera;
+	camera->FUN_004a2f10();
+	camera->m_flags |= 0x400000;
+	((cUnk0x4d62b0*) camera)->m_unk0x9c &= ~2;
+	if ((camera->m_flags & 4) != 4) {
+		camera->m_flags |= 4;
+	}
+
+	if (m_mode) {
+		m_owner = (sCamOwner*) cUnk0x572748::FUN_0047b590()->FUN_0047b610(m_mode);
+	}
+
+	if (m_unk0x24) {
+		m_unk0x08 = m_owner->m_unk0x39c;
+		cUnk0x554494* db = g_unk0x554494;
+		int group = m_unk0x08->m_unk0x84;
+		for (int i = 0; i < 8; i++) {
+			db->FUN_0044e190(group, i, 1);
+		}
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x47c1f0

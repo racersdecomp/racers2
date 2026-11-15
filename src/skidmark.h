@@ -128,6 +128,20 @@ struct sSkidMesh;
 
 // Mesh description (0x3c bytes) handed to the renderer.
 struct sSkidMesh {
+	sSkidMesh()
+	{
+		m_count = 0;
+		m_unk0x02 = 0;
+		m_unk0x04 = 0;
+		m_unk0x06 = 0;
+		m_unk0x08 = 0;
+		m_vb = 0;
+		m_unk0x10 = 0;
+		m_flags = 0;
+		m_unk0x18 = 0;
+		m_unk0x1a = 0;
+		m_unk0x1b = 1;
+	}
 	~sSkidMesh(); // 0x4a7cc0
 
 	unsigned short m_count;    // 0x00

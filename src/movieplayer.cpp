@@ -1,0 +1,47 @@
+#include "hudwidget.h"
+#include "hud.h"
+#include "gameflow.h"
+#include "display.h"
+#include "memmanager.h"
+#include "model.h"
+#include "movierenderer.h"
+
+// The movie player (cGmMoviePlayer, gameflow.h): a singleton that plays a movie file with the
+// display and the memory manager put into the state the DirectShow renderer needs. Unit
+// 0x49a390 - 0x49a470; the atexit function 0x49a3d0 is the empty destructor of the static.
+
+// FUNCTION: LEGORACERS2 0x49a390
+cGmMoviePlayer* FUN_0049a390()
+{
+	// The guard of s_player.
+	// GLOBAL: LEGORACERS2 0x578620
+	// ?$S12@?1??FUN_0049a390@@YAPAVcGmMoviePlayer@@XZ@4EA
+
+	// GLOBAL: LEGORACERS2 0x578624
+	// ?s_player@?1??FUN_0049a390@@YAPAVcGmMoviePlayer@@XZ@4V2@A
+	static cGmMoviePlayer s_player;
+	return &s_player;
+}
+
+// Play the movie: clear the buffers, switch the memory manager to the C runtime allocator while the
+// graph runs, play, switch back and clear the buffers again.
+// FUNCTION: LEGORACERS2 0x49a3e0
+void cGmMoviePlayer::VTable0x00(const char* p_name, int p_loop)
+{
+	int i;
+	for (i = 4; i > 0; i--) {
+		g_renderer->VTable0x20(7);
+		g_renderer->VTable0x24();
+	}
+
+	g_display.FUN_004e1e60(-1);
+	cMemManager::GetInstance()->FUN_004a4530();
+	cMemManager::GetInstance()->m_useCrt = 1;
+	FUN_00499500(p_name, p_loop);
+	cMemManager::GetInstance()->m_useCrt = 0;
+
+	for (i = 4; i > 0; i--) {
+		g_renderer->VTable0x20(7);
+		g_renderer->VTable0x24();
+	}
+}

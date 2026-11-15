@@ -27,15 +27,30 @@ sColour g_unk0x6844a4(0x80, 0x80, 0x80, 0xff);
 // GLOBAL: LEGORACERS2 0x6844c4
 sColour g_unk0x6844c4(0x80, 0x80, 0x80, 0xff);
 
-// The original builds these two with an identity transform (zero position, identity rotation, unit
-// scale) from locals inside the initialiser (0x4e83e0 and 0x4e85a0); this stand-in produces the same
-// value but not the same code, so those initialisers are not matched.
-static sVec3 s_zero = {0.0f, 0.0f, 0.0f};
-static sVec3 s_one = {1.0f, 1.0f, 1.0f};
-static sMatrix33 s_identity = {{1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f}};
+// The original builds these two (0x4e83e0 and 0x4e85a0) with an identity transform: a zero
+// position, the identity rotation (zero-filled, then the diagonal) and a unit scale, all
+// temporaries of the initialiser.
+struct sVizVec3 : public sVec3 {
+	sVizVec3(float p_v)
+	{
+		m_x = p_v;
+		m_y = p_v;
+		m_z = p_v;
+	}
+};
+
+struct sVizIdentity : public sMatrix33 {
+	sVizIdentity()
+	{
+		MemSet(this, 0, sizeof(sMatrix33));
+		m_m[0][0] = 1.0f;
+		m_m[1][1] = 1.0f;
+		m_m[2][2] = 1.0f;
+	}
+};
 
 struct sIdentityTransform : public cVizTransform {
-	sIdentityTransform() : cVizTransform(s_zero, s_identity, s_one) {}
+	sIdentityTransform() : cVizTransform(sVizVec3(0.0f), sVizIdentity(), sVizVec3(1.0f)) {}
 };
 
 // GLOBAL: LEGORACERS2 0x684400

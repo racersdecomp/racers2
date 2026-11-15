@@ -120,7 +120,7 @@ public:
 	virtual int VTable0x50();               // size of the object
 
 	// The speech bubble calls of the voice player (voiceplayer.cpp; stubs in stubs_ui.cpp).
-	class cUnk0x438fd0Bubble* FUN_00438fd0(const wchar_t* p_text, sVec2* p_a, sVec2* p_b, int p_id, int p_unk, int p_mode, int p_arg);
+	cTextBox* FUN_00438fd0(const wchar_t* p_text, sVec2* p_a, sVec2* p_b, int p_id, int p_unk, int p_mode, int p_arg);
 	void FUN_00439030();
 	void FUN_00439040(float p_speed);
 	void FUN_00439050(float p_speed);

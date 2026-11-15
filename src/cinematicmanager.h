@@ -145,7 +145,7 @@ struct sCineState {
 	void FUN_0045bfb0();
 	void FUN_0045c010(int p_slot);
 	int FUN_0045bda0(int p_slot, sCineEntry* p_entry);
-	int FUN_0045bdd0(sCineEntry* p_entry);
+	cCinematicCamera* FUN_0045bdd0(sCineEntry* p_entry);
 	void FUN_0045c100(int p_slot);
 	void FUN_0045c160(sCineEntry* p_entry);
 	int FUN_0045c1d0(float p_value);

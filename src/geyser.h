@@ -38,12 +38,7 @@ struct sGeyserParticle {
 // VTABLE: LEGORACERS2 0x532f80 (0x532a3c is the base's)
 class cGeyser : public cUnk0x67a318Client {
 public:
-	cGeyser() : m_maxAge(4.0f)
-	{
-		for (int i = 0; i < 4; i++) {
-			m_tex[i].m_unk0x00 = 0;
-		}
-	}
+	cGeyser(); // 0x477550, out of line (the effects manager creates the eight with an array new)
 
 	void VTable0x00();        // 0x4775a0 init
 	int VTable0x04();         // 0x477830 update

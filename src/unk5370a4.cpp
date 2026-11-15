@@ -19,8 +19,81 @@ cUnk0x5370a4* FUN_004f5d60()
 	return &s_unk;
 }
 
-// STUB: LEGORACERS2 0x4f5dd0
-int cUnk0x53709c::VTable0x04(int p_a)
+// FUNCTION: LEGORACERS2 0x4f5dd0
+int cUnk0x53709c::VTable0x04(cUnk0x4e7f10* p_skin)
 {
+	sMatrix33 rots[64];
+	sVec3 trans[64];
+	float scale = 0.00390625f;
+
+	if (p_skin->m_unk0x14 == 0) {
+		return 1;
+	}
+	p_skin->m_unk0x14 = 0;
+
+	int numBones = p_skin->m_unk0x00->m_numBones;
+	sSkinBone* bone = p_skin->m_unk0x00->m_bones;
+	for (int b = 0; b < numBones; b++, bone++) {
+		rots[b].FUN_004a4d30(&bone->m_rot);
+		trans[b] = bone->m_pos;
+	}
+
+	sSkinVertex* vertex = ((sSkinVertex*) p_skin->m_blend);
+	for (int i = p_skin->m_unk0x0c; i > 0; i--, vertex++) {
+		sSkinInfluence* inf = &vertex->m_inf[0];
+		sMatrix33& r = rots[inf->m_bone];
+		sVec3& t = trans[inf->m_bone];
+		vertex->m_unk0x2e = 0;
+		float w = (float) inf->m_weight * scale;
+		float x = inf->m_z * r.m_m[0][2] + inf->m_y * r.m_m[0][1] + inf->m_x * r.m_m[0][0] + t.m_x;
+		float y = inf->m_z * r.m_m[1][2] + inf->m_y * r.m_m[1][1] + inf->m_x * r.m_m[1][0] + t.m_y;
+		float z = inf->m_z * r.m_m[2][2] + inf->m_y * r.m_m[2][1] + inf->m_x * r.m_m[2][0] + t.m_z;
+		if (vertex->m_count < 2) {
+			vertex->m_out[0] = x;
+			vertex->m_out[2] = z;
+			vertex->m_out[1] = y;
+		}
+		else {
+			vertex->m_out[0] = x * w;
+			vertex->m_out[1] = y * w;
+			vertex->m_out[2] = z * w;
+			sSkinInfluence* prev = inf;
+			for (int k = (unsigned short) vertex->m_count - 1; k != 0; k--) {
+				sSkinInfluence* cur = prev + 1;
+				sMatrix33& cr = rots[prev[1].m_bone];
+				sVec3& ct = trans[prev[1].m_bone];
+				w = (float) prev[1].m_weight * scale;
+				vertex->m_out[0] = (cur->m_z * cr.m_m[0][2] + cur->m_y * cr.m_m[0][1] + cur->m_x * cr.m_m[0][0] + ct.m_x) * w + vertex->m_out[0];
+				vertex->m_out[2] = (cur->m_z * cr.m_m[2][2] + cur->m_y * cr.m_m[2][1] + cur->m_x * cr.m_m[2][0] + ct.m_z) * w + vertex->m_out[2];
+				vertex->m_out[1] = (cur->m_z * cr.m_m[1][2] + cur->m_y * cr.m_m[1][1] + cur->m_x * cr.m_m[1][0] + ct.m_y) * w + vertex->m_out[1];
+				prev = cur;
+			}
+		}
+	}
+
+	sBlendVertex* list = p_skin->m_vertices;
+	sModelMesh* mesh = p_skin->m_model->m_groups[0].m_meshes;
+	for (int m = p_skin->m_numVertices; m > 0; m--, mesh++, list++) {
+		cVertexBufferView* buffer = mesh->m_unk0x0c;
+		int count = list->m_count;
+		buffer->VTable0x1c(1);
+		if (buffer->VTable0x04(0, count, 1, 0) == 1) {
+			short* index = list->m_lookup;
+			sSkinVertex* vertices = (sSkinVertex*) p_skin->m_blend;
+			char* dst = (char*) buffer->VTable0x54(0);
+			int stride = buffer->VTable0x2c();
+			dst -= stride;
+			do {
+				short n = *index++;
+				dst += stride;
+				count--;
+				((float*) dst)[0] = vertices[n].m_out[0];
+				((float*) dst)[1] = vertices[n].m_out[1];
+				((float*) dst)[2] = vertices[n].m_out[2];
+			} while (count != 0);
+			buffer->VTable0x08(1);
+		}
+		buffer->VTable0x1c(0);
+	}
 	return 1;
 }
