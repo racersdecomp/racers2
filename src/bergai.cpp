@@ -49,7 +49,7 @@ cBergBody::cBergBody(sSkeletonDesc* p_desc) : cSkelMobile(p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x43e0e0
-cBergAIObject::cBergAIObject(sObjectDesc* p_desc) : cUnk0x4484b0(p_desc)
+cBergAIObject::cBergAIObject(sObjectDesc* p_desc) : cAIObject(p_desc)
 {
 }
 

@@ -11,10 +11,10 @@
 inline void cBonusAIObject::FUN_004a2f10() { ((cCarAIObject*) this)->cCarAIObject::FUN_004a2f10(); }
 inline void cBonusAIObject::VTable0x6c() { ((cCarAIObject*) this)->cCarAIObject::VTable0x6c(); }
 #include "aicontroller.h"
-// 0x4534b0 is cAIController::VTable0x68 (the vtable at 0x531fd4 shares it).
-inline void cBonusAIObject::VTable0x68() { ((cAIController*) this)->cAIController::VTable0x68(); }
+// 0x4534b0 is cAIAgent::VTable0x68 (the vtable at 0x531fd4 shares it).
+inline void cBonusAIObject::VTable0x68() { ((cAIAgent*) this)->cAIAgent::VTable0x68(); }
 inline void cBonusAIObject::FUN_004b6fa0() { ((sAIAgent*) this)->FUN_004b6fa0(); }
-inline int cBonusAIObject::FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c) { return ((cAIController*) this)->FUN_004b73d0(p_a, p_b, p_c); }
+inline int cBonusAIObject::FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c) { return ((sAIAgent*) this)->FUN_004b73d0(p_a, p_b, p_c); }
 inline void cBonusAIPaths::FUN_004b6230(sBonusAITrack** p_track, int* p_index, sVec3* p_pos, sVec3* p_dir, int p_a, int p_b, int p_c)
 {
 	((cAISupervisor*) this)->FUN_004b6230((cAISection**) p_track, p_index, (float*) p_pos, (float*) p_dir, p_a, p_b, p_c);
