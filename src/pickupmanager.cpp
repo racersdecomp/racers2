@@ -262,7 +262,8 @@ extern sCorkMobileDesc g_unk0x573fb0;
 extern sPickupDesc g_unk0x573580;
 struct sSlizerDiskDesc;
 extern sSlizerDiskDesc g_unk0x576490;
-extern sGeneralMobileDesc g_unk0x5740a8;
+struct sIceCrystalDesc; // derives from sGeneralMobileDesc at offset 0 (icecrystal.cpp)
+extern sIceCrystalDesc g_unk0x5740a8;
 
 // FUNCTION: LEGORACERS2 0x490290
 void cPickupManager::FUN_00490290()
@@ -333,7 +334,7 @@ void cPickupManager::FUN_00490290()
 	}
 
 	for (i = 8; i != 0; i--) {
-		object = new cIceCrystal(&g_unk0x5740a8);
+		object = new cIceCrystal((sGeneralMobileDesc*) &g_unk0x5740a8);
 		object->m_flags |= 0x400000;
 		m_items[m_count] = (cPickupItem*) object;
 		m_count++;

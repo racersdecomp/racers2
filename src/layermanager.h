@@ -50,6 +50,9 @@ public:
 // VTABLE: LEGORACERS2 0x534b18
 class cUnk0x534b18 : public cObject {
 public:
+	// Inlined into cGmWorld's constructor (0x49ae10): type category 1, no description.
+	cUnk0x534b18(const sFileName& p_fileName) : cObject(1, 0, 0), m_fileName(p_fileName) {}
+
 	void FUN_004a2f10(); // vtable+0x10, 0x4e63b0 here
 
 	sFileName m_fileName; // 0x58

@@ -2,8 +2,10 @@
 
 #include "maths.h"
 #include "unk447190.h"
+#include "skeleton.h"
 
 // The player is the AI object (cUnk0x53180c, unk447190.h).
+inline void sCamOwner::FUN_004c26e0(int p_a) { ((cSkeleton*) this)->FUN_004c26e0(p_a); }
 inline void cCamPlayer::FUN_00447a00() { ((cUnk0x53180c*) this)->FUN_00447a00(); }
 inline void sCamSub::FUN_0044f650(int p_a) { ((cMiniFig*) this)->FUN_0044f650(p_a); }
 #include "random.h"

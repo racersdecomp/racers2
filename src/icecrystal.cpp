@@ -1,6 +1,12 @@
 #include "icecrystal.h"
 
 #include "maths.h"
+#include "engineconsts.h"
+#include "random.h"
+#include <math.h>
+
+extern char g_unk0x553888[];
+extern float g_unk0x5790cc;
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "bergai.h"
@@ -33,9 +39,73 @@ float g_unk0x574198 = 1.0f / g_unk0x5489bc;
 // GLOBAL: LEGORACERS2 0x5741a0
 float g_unk0x5741a0 = 1.0f / g_unk0x533738;
 
+// GLOBAL: LEGORACERS2 0x533754
+float g_unk0x533754 = 0.2f;
+
+// GLOBAL: LEGORACERS2 0x533758
+float g_unk0x533758 = 3.0f;
+
+// GLOBAL: LEGORACERS2 0x53375c
+float g_unk0x53375c = 0.08f;
+
+// GLOBAL: LEGORACERS2 0x533760
+float g_unk0x533760 = 2.4f;
+
+// GLOBAL: LEGORACERS2 0x53373c
+float g_unk0x53373c = 0.5f;
+
+// GLOBAL: LEGORACERS2 0x533740
+float g_unk0x533740 = 5.0f;
+
+// GLOBAL: LEGORACERS2 0x533744
+float g_unk0x533744 = 2.0f;
+
+// GLOBAL: LEGORACERS2 0x533748
+float g_unk0x533748 = 1.4f;
+
 // Set to 1 once the shard directions have been computed (0x485d40).
 // GLOBAL: LEGORACERS2 0x5740a0
 int g_unk0x5740a0;
+
+// Per shard, four vectors computed by 0x485d40: the shard's centre offset (0, 5, 0), the two
+// outer vertices on a ring of radius 2.4 and a third vertex on the half-radius ring.
+struct sIceShardDirs {
+	sVec3 m_v[4];
+};
+
+// GLOBAL: LEGORACERS2 0x5741c0
+sIceShardDirs g_unk0x5741c0[16];
+
+// Description of the crystal ("Weapon slizer" is the name copied from the slizer disk), 0xf0 bytes,
+// filled by the compiler's initialiser 0x485ae0.
+struct sIceCrystalDesc : public sGeneralMobileDesc {
+	sIceCrystalDesc(const char* p_model)
+	{
+		m_flags = 10;
+		m_name = sName24("NoName");
+		m_parentName = sName24(g_unk0x553888);
+		m_placement.m_pos.m_x = 0.0f;
+		m_placement.m_pos.m_y = 0.0f;
+		m_placement.m_pos.m_z = 0.0f;
+		m_placement.m_rot.m_x = 0.0f;
+		m_placement.m_rot.m_y = 0.0f;
+		m_placement.m_rot.m_z = 0.0f;
+		m_placement.m_rot.m_w = 1.0f;
+		m_placement.m_unk0x1c = 0.0f;
+		m_placement.m_unk0x20 = 1.0f;
+		m_placement.m_unk0x24 = 0.0f;
+		*(float*) &m_unk0x5c[0] = 10.0f;
+		*(float*) &m_unk0x60[0] = 0.1f;
+		*(float*) &m_unk0x60[4] = 0.1f;
+		*(float*) &m_unk0x60[8] = 0.1f;
+		m_model = sFileName(p_model);
+		m_mobileFlags = 0;
+		m_name = sName24("Weapon slizer");
+	}
+};
+
+// GLOBAL: LEGORACERS2 0x5740a8
+sIceCrystalDesc g_unk0x5740a8 = sIceCrystalDesc("game data\\arctic\\objects\\models\\bergs_icicle.md2");
 
 // FUNCTION: LEGORACERS2 0x485c90
 cIceCrystal::cIceCrystal(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
@@ -51,9 +121,87 @@ sIceShardHead::sIceShardHead(int p_a)
 	m_unk0x08 = 0;
 }
 
-// STUB: LEGORACERS2 0x485d40
+// FUNCTION: LEGORACERS2 0x485d40
 void cIceCrystal::FUN_004a2f10()
 {
+	if (!(m_flags & 0x800000)) {
+		m_unk0x194 = g_renderer->FUN_004c0b70("game data\\arctic\\textures\\icecrystal.tga", 0, -1, 1, 1);
+
+		// opaque white vertex colour (255 in every byte)
+		float f255 = 255.0f;
+		int i255;
+		__asm { fld f255 }
+		__asm { fistp i255 }
+		unsigned char col[4];
+		col[3] = (unsigned char) i255;
+		col[0] = (unsigned char) i255;
+		col[1] = (unsigned char) i255;
+		col[2] = (unsigned char) i255;
+		unsigned int color = *(unsigned int*) col;
+
+		sIceShard* shard = m_unk0x198;
+		for (int i = 16; i != 0; i--) {
+			sIceVertex* v = shard->FUN_inline_Vertices();
+			shard->m_unk0x00.m_unk0x04 = 2;
+			v[0].m_u = 0.0f;
+			v[1].m_u = 1.0f;
+			v[1].m_v = 1.0f;
+			v[2].m_u = 1.0f;
+			v[2].m_v = 0.0f;
+			v[0].m_v = 1.0f;
+			v[0].m_color = color;
+			v[1].m_color = color;
+			v[2].m_color = color;
+			shard->m_unk0x00.m_unk0x0c = m_unk0x194;
+			shard++;
+		}
+
+		if (g_unk0x5740a0 == 0) {
+			float height = g_unk0x53374c;
+			float halfHeight = g_unk0x53374c * 0.5f;
+			g_unk0x5740a0 = 1;
+			float a = 0.0f;
+			float step = (g_pi + g_pi) * 0.0625f;
+			sIceShardDirs* dirs = g_unk0x5741c0;
+
+			for (int i = 16; i != 0; i--) {
+				dirs->m_v[0].m_x = 0.0f;
+				dirs->m_v[0].m_y = height;
+				dirs->m_v[0].m_z = 0.0f;
+				dirs->m_v[1].m_x = (float) cos(a) * g_unk0x533760;
+				dirs->m_v[1].m_y = 0.0f;
+				float b = a + step;
+				dirs->m_v[1].m_z = (float) sin(a) * g_unk0x533760;
+				dirs->m_v[2].m_x = (float) cos(b) * g_unk0x533760;
+				dirs->m_v[2].m_y = 0.0f;
+				dirs->m_v[2].m_z = (float) sin(b) * g_unk0x533760;
+				float c = step * 0.5f + a;
+				dirs->m_v[3].m_x = (float) cos(c) * (g_unk0x533760 * 0.5f);
+				dirs->m_v[3].m_y = halfHeight;
+				a = b;
+				dirs->m_v[3].m_z = (float) sin(c) * (g_unk0x533760 * 0.5f);
+				dirs++;
+			}
+		}
+	}
+
+	cWeapon::FUN_004a2f10();
+
+	if ((m_flags & 8) != 8) {
+		m_flags |= 8;
+
+		if (!(m_flags & 8)) {
+			m_flags |= 0x2000000;
+		}
+	}
+
+	if ((m_flags & 4) != 4) {
+		m_flags |= 4;
+	}
+
+	if ((m_flags & 2) != 2) {
+		m_flags |= 2;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x485d20
@@ -146,10 +294,161 @@ void cIceCrystal::FUN_004aa790()
 	}
 }
 
-// STUB: LEGORACERS2 0x486080
+// A random offset in [-p_scale, p_scale) from the first generator (0 while the generators are off).
+static inline float FUN_inline_IceJitter(float p_scale)
+{
+	cRandom* r = FUN_004b99b0();
+	float scale = p_scale;
+	if (r->m_unk0x48 == 0) {
+		return g_unk0x52f2f0;
+	}
+	float v = r->m_float0.FUN_0043bcb0() * scale;
+	return (v + v) - scale;
+}
+
+// The same, stepping the generator inline.
+static inline float FUN_inline_IceVelocity(float p_scale)
+{
+	cRandom* r = FUN_004b99b0();
+	float scale = p_scale;
+	if (r->m_unk0x48 == 0) {
+		return g_unk0x52f2f0;
+	}
+	float v = r->m_float0.FUN_inline_Next01() * scale;
+	return (v + v) - scale;
+}
+
+// Small jitter used on the hover position: (random - 1) * 0.1 - 0.05
+static inline float FUN_inline_IceWobble()
+{
+	cRandom* r = FUN_004b99b0();
+	if (r->m_unk0x48 == 0) {
+		return g_unk0x52f2f0;
+	}
+	return (r->m_float0.FUN_inline_Next() - g_unk0x52f2d0) * 0.1f - 0.05f;
+}
+
+// FUNCTION: LEGORACERS2 0x486080
 int cIceCrystal::VTable0x18(float p_time)
 {
-	return 0;
+	int result = cWeapon::VTable0x18(p_time);
+
+	if (m_unk0x184 >= 4) {
+		m_unk0x9e8 = m_unk0x9dc;
+		m_unk0x9e8.m_y = m_unk0x9d8 + m_unk0x9e8.m_y;
+
+		switch (m_unk0x188) {
+		case 2: {
+			float t = p_time + m_unk0x18c;
+			m_unk0x18c = t;
+			m_unk0x9d8 = (g_unk0x52f2d0 / g_unk0x53373c) * t * g_unk0x53374c;
+
+			if (g_unk0x53373c < t) {
+				m_unk0x18c = 0.0f;
+				m_unk0x188 = 3;
+				m_unk0x9d8 = g_unk0x53374c;
+			}
+
+			m_unk0x9dc.m_x = FUN_inline_IceWobble() + m_unk0x9dc.m_x;
+			m_unk0x9dc.m_z = FUN_inline_IceWobble() + m_unk0x9dc.m_z;
+			break;
+		}
+		case 3: {
+			float t = p_time + m_unk0x18c;
+			m_unk0x18c = t;
+
+			if (g_unk0x533740 < t) {
+				m_unk0x18c = 0.0f;
+				m_unk0x188 = 4;
+			}
+			break;
+		}
+		case 4: {
+			float t = p_time + m_unk0x18c;
+			m_unk0x18c = t;
+			m_unk0x9d8 = (g_unk0x52f2d0 - (g_unk0x52f2d0 / g_unk0x533744) * t) * g_unk0x53374c;
+
+			if (g_unk0x533744 < t) {
+				VTable0x60();
+			}
+			break;
+		}
+		case 5: {
+			float t = p_time + m_unk0x18c;
+			m_unk0x18c = t;
+			float h = (g_unk0x52f2d0 - (2.0f / g_unk0x533744) * t) * g_unk0x53374c;
+			m_unk0x9d8 = h;
+
+			if (h < g_unk0x52f2f0) {
+				m_unk0x9d8 = 0.0f;
+			}
+
+			if (g_unk0x533748 < t) {
+				VTable0x60();
+			}
+
+			float fade = 2.0f - (2.0f / g_unk0x533744) * m_unk0x18c;
+			if (g_unk0x52f2d0 < fade) {
+				fade = g_unk0x52f2d0;
+			}
+
+			float scaled = fade * g_unk0x52f89c;
+			int fadeInt;
+			__asm { fld scaled }
+			__asm { fistp fadeInt }
+			unsigned char col[4];
+			col[3] = (unsigned char) fadeInt;
+			col[0] = (unsigned char) fadeInt;
+			col[1] = (unsigned char) fadeInt;
+			col[2] = (unsigned char) fadeInt;
+			m_unk0x9f4 = *(int*) col;
+
+			sIceShard* shard = m_unk0x198;
+			for (int i = 16; i != 0; i--) {
+				sIceVertex* v = shard->FUN_inline_Vertices();
+				m_unk0xc0 = shard->m_unk0x70;
+				m_unk0xc0.m_x = p_time * m_unk0xc0.m_x;
+				m_unk0xc0.m_y = p_time * m_unk0xc0.m_y;
+				m_unk0xc0.m_z = p_time * m_unk0xc0.m_z;
+
+				float sinA = shard->m_unk0x7c;
+				float cosA = shard->m_unk0x80;
+				sVec3 pivot = shard->m_unk0x58;
+
+				for (int j = 0; j < 3; j++) {
+					sVec3 d;
+					d.m_x = v[j].m_pos.m_x - shard->m_unk0x58.m_x;
+					d.m_y = v[j].m_pos.m_y - shard->m_unk0x58.m_y;
+					d.m_z = v[j].m_pos.m_z - shard->m_unk0x58.m_z;
+					float ny = d.m_y * cosA - d.m_z * sinA;
+					float nz = d.m_z * cosA + d.m_y * sinA;
+					v[j].m_pos.m_x = (d.m_x + pivot.m_x) + m_unk0xc0.m_x;
+					v[j].m_pos.m_y = (pivot.m_y + ny) + m_unk0xc0.m_y;
+					v[j].m_pos.m_z = (pivot.m_z + nz) + m_unk0xc0.m_z;
+				}
+
+				shard->m_unk0x58.m_x = m_unk0xc0.m_x + shard->m_unk0x58.m_x;
+				shard->m_unk0x58.m_y = m_unk0xc0.m_y + shard->m_unk0x58.m_y;
+				shard->m_unk0x58.m_z = m_unk0xc0.m_z + shard->m_unk0x58.m_z;
+				shard->m_unk0x70.m_y = g_unk0x5790cc * p_time + shard->m_unk0x70.m_y;
+				v[0].m_color = m_unk0x9f4;
+				v[1].m_color = m_unk0x9f4;
+				v[2].m_color = m_unk0x9f4;
+				shard++;
+			}
+			break;
+		}
+		default:
+			m_unk0x18c = 0.0f;
+			m_unk0x188 = 2;
+			break;
+		}
+
+		((cMobileBody*) ((char*) this + 0x58))->SetPos(&m_unk0x9e8);
+		result = 1;
+	}
+
+	return result;
 }
 
 // A vector with a destructor, as the function-local statics of FUN_00486510 have.
@@ -195,6 +494,56 @@ int cIceCrystal::FUN_00486510()
 	rot.FUN_004a5850(s_up, s_zero, c, 0);
 	body->SetRot(&rot);
 	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x486700
+void cIceCrystal::FUN_00486700()
+{
+	m_unk0x188 = 5;
+	m_unk0x18c = 0.0f;
+	FUN_00481450();
+
+	sIceShard* shard = m_unk0x198;
+	sIceShardDirs* dirs = g_unk0x5741c0;
+
+	for (int i = 16; i != 0; i--) {
+		sIceVertex* v = shard->FUN_inline_Vertices();
+
+		shard->m_unk0x58 = dirs->m_v[0];
+		shard->m_unk0x58.m_x = m_unk0x9e8.m_x + shard->m_unk0x58.m_x;
+		shard->m_unk0x58.m_y = m_unk0x9e8.m_y + shard->m_unk0x58.m_y;
+		shard->m_unk0x58.m_z = m_unk0x9e8.m_z + shard->m_unk0x58.m_z;
+
+		for (int j = 0; j < 3; j++) {
+			sVec3 local;
+			if (j == 1) {
+				local = dirs->m_v[1];
+			}
+			else if (j == 2) {
+				local = dirs->m_v[2];
+			}
+			else {
+				local = dirs->m_v[0];
+			}
+
+			local.m_x = FUN_inline_IceJitter(g_unk0x533754) + local.m_x;
+			local.m_y = FUN_inline_IceJitter(g_unk0x533754) + local.m_y;
+			float jz = FUN_inline_IceJitter(g_unk0x533754) + local.m_z;
+			v[j].m_pos.m_x = local.m_x + m_unk0x9e8.m_x;
+			v[j].m_pos.m_y = local.m_y + m_unk0x9e8.m_y;
+			v[j].m_pos.m_z = jz + m_unk0x9e8.m_z;
+		}
+
+		shard->m_unk0x70.m_x = FUN_inline_IceVelocity(g_unk0x533758);
+		shard->m_unk0x70.m_y = FUN_inline_IceVelocity(g_unk0x533758 + g_unk0x533758);
+		shard->m_unk0x70.m_z = FUN_inline_IceVelocity(g_unk0x533758);
+		float spin = FUN_inline_IceVelocity(g_unk0x53375c);
+		shard->m_unk0x7c = (float) sin(spin);
+		shard->m_unk0x80 = (float) cos(spin);
+
+		shard++;
+		dirs++;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x486a70
