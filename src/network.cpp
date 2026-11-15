@@ -572,22 +572,31 @@ int cNetQueue::FUN_004f3ef0(int p_amount, int* p_total)
 // FUNCTION: LEGORACERS2 0x4f3f20
 int cNetQueue::FUN_004f3f20(sNetEvent* p_event)
 {
+	int used;
+	char* write;
+	int total;
+	unsigned int extraSize;
+	int msgSize;
+	void* extra;
+	void* message;
+
 	while (m_lock == 1) {
 	}
 	m_lock = 1;
 
-	if (m_buffer == 0) {
+	char* buffer = m_buffer;
+	if (buffer == 0) {
 		m_lock = 0;
 		return 0;
 	}
 
-	char* write = m_write;
-	unsigned int extraSize = 0;
-	void* extra = 0;
-	int msgSize = p_event->m_size;
-	int used = m_used;
-	int total = msgSize + 0x14;
-	void* message = p_event->m_message;
+	write = m_write;
+	extraSize = 0;
+	extra = 0;
+	msgSize = p_event->m_size;
+	used = m_used;
+	total = msgSize + 0x14;
+	message = p_event->m_message;
 
 	if (p_event->m_type == 0xffff0011) {
 		DPNMSG_RECEIVE* receive = (DPNMSG_RECEIVE*) message;
@@ -596,7 +605,7 @@ int cNetQueue::FUN_004f3f20(sNetEvent* p_event)
 		total += extraSize;
 	}
 
-	if (m_end < write + 4) {
+	if ((unsigned int) (write + 4) > (unsigned int) m_end) {
 		if (!FUN_004f3ef0(m_end - write, &used)) {
 			m_lock = 0;
 			return 0;
@@ -610,7 +619,7 @@ int cNetQueue::FUN_004f3f20(sNetEvent* p_event)
 
 	*(int*) write = total;
 	write += 4;
-	if ((unsigned int) m_end < (unsigned int) (write + total)) {
+	if ((unsigned int) (write + total) > (unsigned int) m_end) {
 		if (!FUN_004f3ef0(m_end - write, &used)) {
 			m_lock = 0;
 			return 0;
@@ -624,16 +633,17 @@ int cNetQueue::FUN_004f3f20(sNetEvent* p_event)
 
 	char* body = write + 0x14;
 	p_event->m_message = body;
-	COPY_ASM(write, p_event, 0x14, copy0);
-	char* dst = body;
-	COPY_ASM(dst, message, msgSize, copy1);
-	dst = body + msgSize;
+	COPY_VARS(write, p_event, 0x14, copy0);
+	write = body;
+	COPY_VARS(write, message, msgSize, copy1);
+	body += msgSize;
+	write = body;
 	if (0 < (int) extraSize) {
-		COPY_ASM(dst, extra, extraSize, copy2);
-		dst += extraSize;
+		COPY_VARS(write, extra, extraSize, copy2);
+		body += extraSize;
 	}
 
-	m_write = dst;
+	m_write = body;
 	m_used = used;
 	m_count++;
 	m_lock = 0;
@@ -650,25 +660,26 @@ int cNetQueue::FUN_004f40d0(sNetEvent** p_event)
 	char* buffer = m_buffer;
 	m_used -= m_skipped;
 	m_skipped = 0;
-	if (buffer == 0 || m_read == m_write) {
+	int read;
+	if (buffer == 0 || (read = (int) m_read) == (int) m_write) {
 		m_lock = 0;
 		return 0;
 	}
 
 	unsigned int end = (unsigned int) m_end;
-	if (end < (unsigned int) (m_read + 4)) {
+	if (read + 4U > end) {
 		m_read = buffer;
-		m_skipped = end - (int) m_read;
+		m_skipped = end - read;
 	}
 
 	int length = *(int*) m_read;
-	char* next = m_read + 4;
-	int skipped = m_skipped;
-	m_read = next;
-	m_skipped = skipped + 4;
-	if (end < (unsigned int) (next + length)) {
+	int* next = (int*) m_read + 1;
+	int skipped = m_skipped + 4;
+	m_read = (char*) next;
+	m_skipped = skipped;
+	if ((unsigned int) next + length > end) {
 		m_read = buffer;
-		m_skipped = ((skipped + 4) - (int) next) + end;
+		m_skipped = (skipped - (int) next) + end;
 	}
 
 	*p_event = (sNetEvent*) m_read;
