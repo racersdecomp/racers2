@@ -303,11 +303,11 @@ void cGfMenuC::FUN_00412770(float p_time)
 		unsigned char alpha = 0;
 		if (m_fading) {
 			m_fadeTimer = m_fadeTimer - p_time;
-			if (m_fadeTimer <= g_unk0x52f2f0) {
+			if (m_fadeTimer <= 0.0f) {
 				m_fading = 0;
 				FUN_004126e0(m_mode == 0, 0, 1);
 			}
-			int fade = FUN_inline_MenuFloatToInt(1.0f / c_unk0x52fa2c * m_fadeTimer * g_unk0x52f89c);
+			int fade = FUN_inline_MenuFloatToInt(1.0f / c_unk0x52fa2c * m_fadeTimer * 255.0f);
 			alpha = (unsigned char) fade;
 			for (int i = 0; i < 6; i++) {
 				if (m_fadeIcons[i]) {
@@ -331,7 +331,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 			if (idx >= 0 && idx <= 5) {
 				int k = idx;
 				float v = m_angles[idx];
-				while (v < g_unk0x52f2f0) {
+				while (v < 0.0f) {
 					k++;
 					if (k > 5) {
 						k = 0;
@@ -342,26 +342,26 @@ void cGfMenuC::FUN_00412770(float p_time)
 					v = m_angles[k];
 				}
 				idx = k;
-				if (m_angles[k] >= g_unk0x52f2f0) {
+				if (m_angles[k] >= 0.0f) {
 					m_target = m_angles[k];
 				}
 			}
 
 			float diff = m_target - m_angle;
-			float away = (float) fabs(diff);
-			if (g_pi < away) {
+			float away = FUN_inline_AbsBits(diff);
+			if (away > g_pi) {
 				away = (g_pi + g_pi) - away;
 			}
 
 			int moving;
 			float scale;
-			if (away <= g_unk0x52f3bc) {
+			if (away <= 0.01f) {
 				moving = 0;
 			}
 			else {
 				float step = g_unk0x55e650 * p_time;
 				moving = 1;
-				if ((float) fabs(step) >= away) {
+				if (FUN_inline_AbsBits(step) >= away) {
 					m_angle = m_target;
 				}
 				else {
@@ -373,14 +373,14 @@ void cGfMenuC::FUN_00412770(float p_time)
 					}
 					float dir;
 					if (g_pi <= target - m_angle) {
-						dir = g_unk0x52f2d4;
+						dir = -1.0f;
 					}
 					else {
 						dir = 1.0f;
 					}
 					float angle = dir * step + m_angle;
 					m_angle = angle;
-					if (angle < g_unk0x52f2f0) {
+					if (angle < 0.0f) {
 						m_angle = (g_pi + g_pi) + angle;
 					}
 					if ((g_pi + g_pi) < m_angle) {
@@ -390,7 +390,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 			}
 
 			m_blinkTimer = m_blinkTimer - p_time;
-			if (m_blinkTimer <= g_unk0x52f2f0) {
+			if (m_blinkTimer <= 0.0f) {
 				if (moving) {
 					m_blink = -1;
 					m_blinkTimer = 0;
@@ -402,7 +402,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 			}
 
 			for (int i = 0; i < 6; i++) {
-				if (m_angles[i] >= g_unk0x52f2f0) {
+				if (m_angles[i] >= 0.0f) {
 					sVec2 pos;
 					FUN_00412ca0(m_angle - m_angles[i], &pos, &scale);
 					m_icons[i]->FUN_004b2e40(&pos);
