@@ -52,8 +52,23 @@ static const float k_unk0x53279c = 0.07f;
 #define k_texBM "Game Data\\Frontend\\Ch Builder Bits\\ch bottom mid.tga"
 #define k_texBR "Game Data\\Frontend\\Ch Builder Bits\\ch bottom right.tga"
 
-// GLOBAL: LEGORACERS2 0x5463d8
-sChFrameTable g_unk0x5463d8;
+// The pieces are elements 8-25 (0x5463d8) of the car builder screen's 26-entry icon table g_unk0x5461b8
+// (carbuilderscreen.cpp, static entries 0-7 and the name of entry 8): one array in the original, partly
+// static, partly filled by this initialiser. cCarBuilderScreen passes all 26 to cIconSet::FUN_00460690,
+// so the pieces must be built inside that array (a separate object left 18 empty entries with a null
+// texture name there: crash in the standalone build, notes/workers/sb1.md).
+extern sIconDesc g_unk0x5461b8[26];
+
+inline void* operator new(size_t, void* p_where)
+{
+	return p_where;
+}
+
+struct sChFrameInit {
+	sChFrameInit() { new (&g_unk0x5461b8[8]) sChFrameTable; }
+};
+
+static sChFrameInit s_chFrameInit;
 
 sChFrameTable::sChFrameTable()
 {
