@@ -947,11 +947,6 @@ int cDisplay::FUN_004dc000()
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4dc590
-void cDisplay::FUN_004dc590(int p_value)
-{
-}
-
 // STUB: LEGORACERS2 0x4dd240
 void cUnk0x245e8::FUN_004dd240(int p_value)
 {

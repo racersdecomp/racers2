@@ -38,6 +38,32 @@ HRESULT g_unk0x67bd58;
 // and initialiser (0x4dc580), which are not annotated. Functions of more than 600 bytes are left
 // as stubs elsewhere. Names are guesses.
 
+// FUNCTION: LEGORACERS2 0x4dc590
+void cDisplay::FUN_004dc590(int p_linear)
+{
+	unsigned int i;
+	if (p_linear == 1) {
+		for (i = 0; i < 8; i++) {
+			if ((m_curAdapter->m_caps.TextureFilterCaps & D3DPTFILTERCAPS_MAGFLINEAR) != 0) {
+				SetTextureStageState(i, D3DTSS_MAGFILTER, 2);
+			}
+			if ((m_curAdapter->m_caps.TextureFilterCaps & D3DPTFILTERCAPS_MINFLINEAR) != 0) {
+				SetTextureStageState(i, D3DTSS_MINFILTER, 2);
+			}
+		}
+	}
+	else {
+		for (i = 0; i < 8; i++) {
+			if ((m_curAdapter->m_caps.TextureFilterCaps & D3DPTFILTERCAPS_MAGFPOINT) != 0) {
+				SetTextureStageState(i, D3DTSS_MAGFILTER, 1);
+			}
+			if ((m_curAdapter->m_caps.TextureFilterCaps & D3DPTFILTERCAPS_MINFPOINT) != 0) {
+				SetTextureStageState(i, D3DTSS_MINFILTER, 1);
+			}
+		}
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4dc6e0
 void cDisplay::VTable0x104(int p_value)
 {

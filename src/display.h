@@ -346,6 +346,7 @@ public:
 	int FindMode(int* p_width, int* p_height, int* p_bpp, int* p_refresh);
 	void ResetStates();
 	void SetRenderState(D3DRENDERSTATETYPE p_state, DWORD p_value);
+	void SetTextureStageState(DWORD p_stage, D3DTEXTURESTAGESTATETYPE p_type, DWORD p_value);
 	void ResetTextureStages();                                          // 0x4ae010
 	void FUN_004aebb0();
 	void FUN_004bf6e0();
@@ -473,6 +474,15 @@ inline void cDisplay::SetRenderState(D3DRENDERSTATETYPE p_state, DWORD p_value)
 }
 
 void FUN_004ddeb0(float* p_a, const float* p_b); // a = a * b (4x4 matrices)
+
+inline void cDisplay::SetTextureStageState(DWORD p_stage, D3DTEXTURESTAGESTATETYPE p_type, DWORD p_value)
+{
+	DWORD* state = &((DWORD*) m_stageStates)[p_stage << 5 | p_type];
+	if (*state != p_value) {
+		*state = p_value;
+		m_device->SetTextureStageState(p_stage, p_type, p_value);
+	}
+}
 
 extern const int g_unk0x536bac[6];
 extern HWND g_unk0x67a4a0;
