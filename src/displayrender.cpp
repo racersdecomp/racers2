@@ -526,15 +526,15 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 	}
 	m_device->SetIndices((IDirect3DIndexBuffer8*) indices->VTable0x18(), info.m_unk0x04);
 	if (!(p_call->m_flags & 4)) {
-		if (p_call->m_binding.m_material.m_type & 8) {
+		if (p_call->m_tex.m_mask & 8) {
 			FUN_004de990(p_call);
 		}
-		sMaterial* material = m_materialList.FUN_004e24c0(p_call->m_binding.m_material.m_type);
+		sMaterial* material = m_materialList.FUN_004e24c0(p_call->m_tex.m_mask);
 		int count = material->m_numPasses;
 		if (count > 0) {
 			sRenderPass* pass = material->m_passes;
 			do {
-				if (pass->FUN_004e2160(&p_call->m_binding) == 1) {
+				if (pass->FUN_004e2160(&p_call->m_tex) == 1) {
 					m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_unk0x0c], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
 				}
 				pass++;
@@ -959,15 +959,15 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 	}
 	p_call->m_source->VTable0x2c();
 	int set;
-	sTextureRef* stage = 0;
-	for (short i = 0; i < p_call->m_binding.m_material.m_index; i++) {
-		if (p_call->m_binding.m_stages[i].m_type == 0) {
-			stage = &p_call->m_binding.m_stages[i];
+	sTexEntry* stage = 0;
+	for (short i = 0; i < p_call->m_tex.m_count; i++) {
+		if (p_call->m_tex.m_entries[i].m_id == 0) {
+			stage = &p_call->m_tex.m_entries[i];
 			break;
 		}
 	}
 	if (stage != 0) {
-		set = stage->m_flags & 0xf;
+		set = stage->m_flags6 & 0xf;
 	}
 	else {
 		set = 0xf;
@@ -1130,24 +1130,24 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 	// Scroll the texture coordinates of the stage of kind 3 along a slowly rotating direction,
 	// projected on the two per-vertex vectors in m_unk0x08.
 	float* vectors = p_call->m_unk0x08;
-	sTextureRef* stage = p_call->m_binding.FUN_004dede0(0);
+	sTexEntry* stage = p_call->m_tex.FUN_004dede0(0);
 	int baseSet;
 	if (stage == 0) {
 		baseSet = 0xf;
 	}
 	else {
-		baseSet = stage->m_flags & 0xf;
+		baseSet = stage->m_flags6 & 0xf;
 	}
 	int set;
 	stage = 0;
-	for (short i = 0; i < p_call->m_binding.m_material.m_index; i++) {
-		if (p_call->m_binding.m_stages[i].m_type == 3) {
-			stage = &p_call->m_binding.m_stages[i];
+	for (short i = 0; i < p_call->m_tex.m_count; i++) {
+		if (p_call->m_tex.m_entries[i].m_id == 3) {
+			stage = &p_call->m_tex.m_entries[i];
 			break;
 		}
 	}
 	if (stage != 0) {
-		set = stage->m_flags & 0xf;
+		set = stage->m_flags6 & 0xf;
 	}
 	else {
 		set = 0xf;
@@ -1160,7 +1160,7 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 	if (baseSet == 0xf || set == 0xf || vectors == 0) {
 		return;
 	}
-	stage = p_call->m_binding.FUN_004dede0(3);
+	stage = p_call->m_tex.FUN_004dede0(3);
 	int index;
 	if (stage == 0) {
 		index = -1;
@@ -1198,11 +1198,11 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 }
 
 // FUNCTION: LEGORACERS2 0x4dede0
-sTextureRef* sMaterialBinding::FUN_004dede0(int p_type)
+sTexEntry* sTexSet::FUN_004dede0(int p_id)
 {
-	for (short i = 0; i < m_material.m_index; i++) {
-		if (m_stages[i].m_type == p_type) {
-			return &m_stages[i];
+	for (short i = 0; i < m_count; i++) {
+		if (m_entries[i].m_id == p_id) {
+			return &m_entries[i];
 		}
 	}
 	return 0;
@@ -1338,7 +1338,7 @@ void cDisplay::VTable0x0d0()
 }
 
 // FUNCTION: LEGORACERS2 0x4df260
-void cDisplay::VTable0x0f4(sOverlaySpriteDesc* p_sprite, sMaterialBinding* p_binding)
+void cDisplay::VTable0x0f4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex)
 {
 	// Draws a screen-space quad (rectangle in screen units, optionally rotated about its
 	// centre), clipped to its clip rectangle first when it is not fully inside.
@@ -1359,7 +1359,7 @@ void cDisplay::VTable0x0f4(sOverlaySpriteDesc* p_sprite, sMaterialBinding* p_bin
 	}
 	VTable0x0c8(blend);
 	SetRenderState(D3DRS_ZWRITEENABLE, 0);
-	m_materialList.FUN_004e1e20(p_binding, 0);
+	m_materialList.FUN_004e1e20(p_tex, 0);
 	if (sprite->m_unk0x40 != 0.0f) {
 		float angle = -sprite->m_unk0x40;
 		float s = (float) sin(angle);
@@ -2058,14 +2058,14 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 			return;
 		}
 		VTable0x0c8(prim2->m_blend);
-		m_unk0xc7f04.m_stages[0].m_index = prim2->m_texture0;
-		m_unk0xc7f04.m_stages[1].m_index = prim2->m_texture1;
-		m_unk0xc7f04.m_stages[1].m_type = prim2->m_unk0x10;
+		m_unk0xc7f04.m_entries[0].m_index = prim2->m_texture0;
+		m_unk0xc7f04.m_entries[1].m_index = prim2->m_texture1;
+		m_unk0xc7f04.m_entries[1].m_id = prim2->m_unk0x10;
 		pass = 1;
-		if (m_materialList.FUN_004e1e20(&m_unk0xc7f04, 0) == 1) {
+		if (m_materialList.FUN_004e1e20(m_unk0xc7f04.FUN_inline_Set(), 0) == 1) {
 			do {
 				m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, prim2->m_vertices, sizeof(sPrimVertex2));
-			} while (m_materialList.FUN_004e1e20(&m_unk0xc7f04, pass++) == 1);
+			} while (m_materialList.FUN_004e1e20(m_unk0xc7f04.FUN_inline_Set(), pass++) == 1);
 		}
 		break;
 	case 2:
@@ -2088,14 +2088,14 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 			return;
 		}
 		VTable0x0c8(prim2->m_blend);
-		m_unk0xc7f04.m_stages[0].m_index = prim2->m_texture0;
-		m_unk0xc7f04.m_stages[1].m_index = prim2->m_texture1;
-		m_unk0xc7f04.m_stages[1].m_type = prim2->m_unk0x10;
+		m_unk0xc7f04.m_entries[0].m_index = prim2->m_texture0;
+		m_unk0xc7f04.m_entries[1].m_index = prim2->m_texture1;
+		m_unk0xc7f04.m_entries[1].m_id = prim2->m_unk0x10;
 		pass = 1;
-		if (m_materialList.FUN_004e1e20(&m_unk0xc7f04, 0) == 1) {
+		if (m_materialList.FUN_004e1e20(m_unk0xc7f04.FUN_inline_Set(), 0) == 1) {
 			do {
 				m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, prim2->m_vertices, sizeof(sPrimVertex2));
-			} while (m_materialList.FUN_004e1e20(&m_unk0xc7f04, pass++) == 1);
+			} while (m_materialList.FUN_004e1e20(m_unk0xc7f04.FUN_inline_Set(), pass++) == 1);
 		}
 		break;
 	case 4: {
@@ -2143,14 +2143,14 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 			return;
 		}
 		VTable0x0c8(prim2->m_blend);
-		m_unk0xc7f04.m_stages[0].m_index = prim2->m_texture0;
-		m_unk0xc7f04.m_stages[1].m_index = prim2->m_texture1;
-		m_unk0xc7f04.m_stages[1].m_type = prim2->m_unk0x10;
+		m_unk0xc7f04.m_entries[0].m_index = prim2->m_texture0;
+		m_unk0xc7f04.m_entries[1].m_index = prim2->m_texture1;
+		m_unk0xc7f04.m_entries[1].m_id = prim2->m_unk0x10;
 		pass = 1;
-		if (m_materialList.FUN_004e1e20(&m_unk0xc7f04, 0) == 1) {
+		if (m_materialList.FUN_004e1e20(m_unk0xc7f04.FUN_inline_Set(), 0) == 1) {
 			do {
 				m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 1, vertices, sizeof(sScreenVertex2));
-			} while (m_materialList.FUN_004e1e20(&m_unk0xc7f04, pass++) == 1);
+			} while (m_materialList.FUN_004e1e20(m_unk0xc7f04.FUN_inline_Set(), pass++) == 1);
 		}
 		break;
 	}
@@ -2199,11 +2199,11 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 			return;
 		}
 		VTable0x0c8(prim2->m_blend);
-		m_unk0xc7f04.m_stages[0].m_index = prim2->m_texture0;
-		m_unk0xc7f04.m_stages[1].m_index = prim2->m_texture1;
-		m_unk0xc7f04.m_stages[1].m_type = prim2->m_unk0x10;
+		m_unk0xc7f04.m_entries[0].m_index = prim2->m_texture0;
+		m_unk0xc7f04.m_entries[1].m_index = prim2->m_texture1;
+		m_unk0xc7f04.m_entries[1].m_id = prim2->m_unk0x10;
 		pass = 1;
-		while (m_materialList.FUN_004e1e20(&m_unk0xc7f04, pass - 1) == 1) {
+		while (m_materialList.FUN_004e1e20(m_unk0xc7f04.FUN_inline_Set(), pass - 1) == 1) {
 			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(sScreenVertex2));
 			pass++;
 		}

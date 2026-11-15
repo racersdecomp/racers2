@@ -1,0 +1,60 @@
+#ifndef SHOOTINGSTARS_H
+#define SHOOTINGSTARS_H
+
+#include "model.h"
+#include "objectlist.h"
+
+// Unit 0x479050 - 0x479ba0: cShootingStars, a game object that draws streaks across the sky as a
+// mesh of quads (four vertices per star, rebuilt every update).
+
+extern char g_unk0x553888[]; // 0x80 bytes, empty name
+
+// Description of the object: the common head, the number of stars and the spawn rate.
+// SIZE 0x3c
+struct sShootingStarsDesc {
+	sShootingStarsDesc() : m_head(0, sName24("NoName"), sName24(g_unk0x553888)) {}
+
+	sObjectDescHeader m_head; // 0x00
+	int m_count;              // 0x34 number of stars
+	float m_rate;             // 0x38 spawn rate
+};
+
+// One star.
+// SIZE 0x20
+struct sShootingStar {
+	sVec3 m_pos;   // 0x00 start of the streak (fixed)
+	float m_speed; // 0x0c
+	sVec3 m_end;   // 0x10 end of the streak, moving
+	float m_time;  // 0x1c negative when the slot is free
+};
+
+// SIZE 0xb4
+// VTABLE: LEGORACERS2 0x533080
+class cShootingStars : public cObject {
+public:
+	cShootingStars(sObjectDesc* p_desc); // 0x479060
+
+	void FUN_004a2f10();           // 0x479100 init: material, mesh with count * 4 vertices
+	int VTable0x18(float p_time);  // 0x479540 update: move the stars, rebuild the vertices, spawn
+	void FUN_004a2fe0();           // 0x4794d0 shut down
+	void FUN_004aa790();           // 0x479a90 queue for drawing
+	void VTable0x34(int p_unused); // 0x479ac0 draw
+
+	sShootingStarsDesc m_params;   // 0x58
+	sModelMesh* m_mesh;            // 0x94
+	sShootingStar* m_stars;        // 0x98
+	float m_dir[3];                // 0x9c direction the streaks move in
+	int m_material;                // 0xa8
+	unsigned int m_color;          // 0xac
+	float m_threshold;             // 0xb0 a spawn needs a random value above this
+};
+
+// VTABLE: LEGORACERS2 0x5330e4
+class cShootingStarsFactory : public cObjectFactory {
+public:
+	cShootingStarsFactory(const char* p_name) : cObjectFactory(p_name) {}
+
+	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+};
+
+#endif // SHOOTINGSTARS_H

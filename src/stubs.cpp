@@ -112,18 +112,10 @@
 // GLOBAL: LEGORACERS2 0x53ef20
 extern const char g_unk0x53ef20[] = "Saved Games";
 
-// STUB: LEGORACERS2 0x401410
+// FUNCTION: LEGORACERS2 0x401410
 cTypeId::cTypeId(int p_category)
 {
 	m_id = p_category << 8;
-}
-
-CUnknown::CUnknown(const TCHAR* pName, LPUNKNOWN pUnk) : CBaseObject(pName), m_pUnknown(pUnk) {}
-
-// STUB: LEGORACERS2 0x4a0530
-STDAPI GetInterface(LPUNKNOWN pUnk, void** ppv)
-{
-	return 0;
 }
 
 // STUB: LEGORACERS2 0x4a0de0
@@ -133,18 +125,6 @@ CMediaPosition::CMediaPosition(const TCHAR* name, LPUNKNOWN pUnk) : CUnknown(nam
 CPosPassThru::CPosPassThru(const TCHAR* pName, LPUNKNOWN pUnk, HRESULT* phr, IPin* pPin)
 	: CMediaPosition(pName, pUnk), m_pPin(pPin)
 {
-}
-
-// STUB: LEGORACERS2 0x4f91f0
-sVec3* cUnk0x4f9100::FUN_004f91f0(sVec3* p_out)
-{
-	return p_out;
-}
-
-// STUB: LEGORACERS2 0x4f9340
-sVec3* cUnk0x4f9100::FUN_004f9340(sVec3* p_out)
-{
-	return p_out;
 }
 
 int cLR2App::VTable0x7c()
@@ -161,3 +141,8 @@ void cGeneralStatic::FUN_004a2fe0()
 }
 
 
+// cMobileBody slot 0x08 is the shared `return 1` at 0x403920 (annotated elsewhere): not annotated here.
+int cMobileBody::Body0x08()
+{
+	return 1;
+}

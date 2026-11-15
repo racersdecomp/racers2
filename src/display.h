@@ -134,15 +134,16 @@ struct sTextureRef {
 	unsigned char m_unk0x07;       // 0x07
 };
 
-// Material plus up to four texture stages: cDisplay+0xc7f04, sDrawCall+0x14; read by
-// cMaterialList::FUN_004e1e20 / FUN_004e2160. m_stages[i].m_type is the stage kind (3 = the
-// animated environment / bump stage of FUN_004de990), m_flags & 0xf its texture coordinate set.
+// The texture set at cDisplay+0xc7f04: a renderstate.h sTexSet with room for four entries (the
+// display object ends at 0xc7f2c); passed to cMaterialList::FUN_004e1e20 as a sTexSet.
 // SIZE 0x28
-struct sMaterialBinding {
-	sTextureRef* FUN_004dede0(int p_type); // stage of that kind, or 0
+struct sTexSet4 {
+	sTexSet* FUN_inline_Set() { return (sTexSet*) this; }
 
-	sTextureRef m_material;  // 0x00 m_type = material id (bit 3: FUN_004de990 effect), m_index = stage count
-	sTextureRef m_stages[4]; // 0x08
+	unsigned int m_mask;    // 0x00
+	short m_count;          // 0x04
+	short m_unk0x06;        // 0x06
+	sTexEntry m_entries[4]; // 0x08
 };
 
 // One of nine slots at cDisplay+0xc70a4, set by VTable0x168.
@@ -328,7 +329,7 @@ public:
 	unsigned short* m_unk0x10;   // 0x10 index data
 };
 
-// SIZE 0x3c
+// SIZE 0x5c
 struct sDrawCall {
 	unsigned short m_unk0x00;    // 0x00 primitive count
 	unsigned short m_unk0x02;    // 0x02 vertex count
@@ -337,7 +338,7 @@ struct sDrawCall {
 	float* m_unk0x08;            // 0x08 two vec3 per vertex (FUN_004de990 texture animation)
 	cRenderSource* m_source;     // 0x0c
 	cRenderIndices* m_indices;   // 0x10
-	sMaterialBinding m_binding;  // 0x14
+	sTexSet m_tex;               // 0x14 texture set (material id + stages)
 };
 
 // Four floats copied as one block.
@@ -550,10 +551,10 @@ public:
 	virtual int VTable0x0dc(const char* p_name, sTgaImage* p_image);    // 0x0dc: 0x4db650 save a normal map
 	virtual int VTable0x0e0(int p_id, sTextureSource* p_source, int, int); // 0x0e0: 0x4d9cb0
 	virtual void VTable0x0e4(int p_index);                              // 0x0e4: 0x4da1e0
-	virtual void VTable0x0e8();                                         // 0x0e8: 0x4aeb30
+	virtual int VTable0x0e8();                                          // 0x0e8: 0x4aeb30 (device caps bit: texture format flag)
 	virtual int VTable0x0ec(int p_id, sTextureSource* p_source, int p_mode, int); // 0x0ec: 0x4d9dc0
 	virtual void VTable0x0f0(cTexture*);                                         // 0x0f0: 0x4dfd80
-	virtual void VTable0x0f4(sOverlaySpriteDesc* p_sprite, sMaterialBinding* p_binding); // 0x0f4: 0x4df260 draw a screen quad
+	virtual void VTable0x0f4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex); // 0x0f4: 0x4df260 draw a screen quad
 	virtual void FUN_004ea690(cTerrain2* p_terrain);                      // 0x0f8: draw the terrain tiles
 	virtual void FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_points, int p_count, sDrawCall* p_call, int p_mode); // 0x0fc: build a mesh of the terrain under a set of points
 	virtual sD3DIndexBuffer* FUN_004e9e10(void* p_data, int p_count);  // 0x100
@@ -598,8 +599,6 @@ public:
 
 	cDisplay(); // 0x4ab9e0 (not decompiled yet)
 
-	int FUN_004e5f90(sMaterial* p_material, sMaterialDesc* p_desc, int p_flag); // renderstate.cpp
-	int FUN_004e6380(); // renderstate.cpp
 	void CheckNVidia();
 	int CreateVertexBuffers();
 	int MaskToBits(DWORD p_mask);
@@ -652,6 +651,13 @@ public:
 	void FUN_inline_SetFormat(int p_format, DWORD p_fvf);
 	void FUN_inline_SetStageTexture(int p_stage, int p_index);
 	void FUN_004e1fa0();
+	int FUN_004aec70();
+	int FUN_004e1f20(int p_value);
+	int FUN_004e1f50(int p_value);
+	int FUN_004e1f80(int p_value);
+	void FUN_004e24f0(sMaterialDesc* p_desc);
+	int FUN_004e5f90(sMaterial* p_material, sMaterialDesc* p_desc, int p_flag);
+	int FUN_004e6380();
 	int FUN_004dff90();
 	unsigned int FUN_004dffa0();
 	void FUN_004dbbe0();
@@ -739,7 +745,7 @@ public:
 	char m_unk0x245c0[0x245e8 - 0x245c0];         // 0x245c0
 	cUnk0x245e8 m_unk0x245e8;                     // 0x245e8
 	cMaterialList m_materialList;                 // 0x25148
-	char m_unk0x285d8[0x28768 - 0x285d8];         // 0x285d8
+	char m_unk0x28724[0x28768 - 0x28724];         // 0x28724
 	cVertexBuffer m_vertexBufferObjects[5000];    // 0x28768
 	sD3DVertexBuffer m_vertexBuffers[0x80];       // 0x8a1e8
 	sD3DIndexBuffer m_indexBuffers[5000];         // 0x8b3e8
@@ -783,7 +789,7 @@ public:
 	IDirect3DVertexBuffer8* m_unk0xc7ef8;         // 0xc7ef8
 	cRenderIndices* m_unk0xc7efc;                 // 0xc7efc sprite batch indices
 	unsigned char* m_unk0xc7f00;                  // 0xc7f00 locked vertex data
-	sMaterialBinding m_unk0xc7f04;                // 0xc7f04
+	sTexSet4 m_unk0xc7f04;                        // 0xc7f04
 };
 
 // Out-of-line copy at 0x4adfe0, emitted after its first user (0x4adba0), where VC6 stopped

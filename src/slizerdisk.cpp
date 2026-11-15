@@ -3,6 +3,8 @@
 #include "engineconsts.h"
 #include "maths.h"
 
+#include <math.h>
+
 // Unit 0x48b490 - 0x48da50: the slizer disk weapon and its sensor. The 2 pi initialiser is
 // 0x48b490/0x48b4a0; every global initialiser below has its own jmp thunk (0x48b4b0, 0x48b4d0,
 // ...). 0x48d9f0 - 0x48da40 are the compiler's this-adjusting thunks for the cMobileBody vtables.
@@ -33,10 +35,28 @@ const float g_unk0x533bd8 = 70.0f;
 const float g_unk0x533bdc = 5.0f;
 // GLOBAL: LEGORACERS2 0x533bb4
 const float g_unk0x533bb4 = 0.0125f;
+// GLOBAL: LEGORACERS2 0x533bb8
+const float g_unk0x533bb8 = 0.8f;
+// GLOBAL: LEGORACERS2 0x533bbc
+const float g_unk0x533bbc = 1.5f;
+// GLOBAL: LEGORACERS2 0x533bc0
+const float g_unk0x533bc0 = 1.0f;
+// GLOBAL: LEGORACERS2 0x533bc4
+const float g_unk0x533bc4 = -0.35f;
+// GLOBAL: LEGORACERS2 0x533bc8
+const float g_unk0x533bc8 = 1.8f;
+// GLOBAL: LEGORACERS2 0x533bcc
+const float g_unk0x533bcc = 1.2f;
+// GLOBAL: LEGORACERS2 0x533be0
+const float g_unk0x533be0 = 1.0f;
+// GLOBAL: LEGORACERS2 0x533ca0
+const float g_unk0x533ca0 = 0.81525f;
 // GLOBAL: LEGORACERS2 0x533bd0
 const float g_unk0x533bd0 = 10.0f;
 // GLOBAL: LEGORACERS2 0x533c9c
 const float g_unk0x533c9c = 1000000.0f;
+
+extern char g_unk0x553888[]; // 0x80 bytes, empty name
 
 // GLOBAL: LEGORACERS2 0x576340
 sName24 g_unk0x576340 = sName24("noname");
@@ -47,14 +67,45 @@ float g_unk0x5760f0 = g_unk0x52f2d0 / g_unk0x548c74;
 // GLOBAL: LEGORACERS2 0x576214
 float g_unk0x576214 = g_unk0x52f2d0 / g_unk0x533bac;
 
+// Description of the disk object ("Weapon slizer", model "slizer disk.md2"), 0xf0 bytes; built by
+// 0x48b540. The same shape as sPickupDesc except for the two placement floats.
+struct sSlizerDiskDesc : public sGeneralMobileDesc {
+	sSlizerDiskDesc(const char* p_model)
+	{
+		m_flags = 2;
+		m_name = sName24("NoName");
+		m_parentName = sName24(g_unk0x553888);
+		m_placement.m_pos.m_x = 0.0f;
+		m_placement.m_pos.m_y = 0.0f;
+		m_placement.m_pos.m_z = 0.0f;
+		m_placement.m_rot.m_x = 0.0f;
+		m_placement.m_rot.m_y = 0.0f;
+		m_placement.m_rot.m_z = 0.0f;
+		m_placement.m_rot.m_w = 1.0f;
+		m_placement.m_unk0x1c = 0.0f;
+		m_placement.m_unk0x20 = 1.0f;
+		m_placement.m_unk0x24 = 0.0f;
+		*(float*) &m_unk0x5c[0] = 1.0f;
+		*(float*) &m_unk0x60[0] = 1.0f;
+		*(float*) &m_unk0x60[4] = 1.0f;
+		*(float*) &m_unk0x60[8] = 1.0f;
+		m_model = sFileName(p_model);
+		m_mobileFlags = 0;
+		m_name = sName24("Weapon slizer");
+	}
+};
+
+// GLOBAL: LEGORACERS2 0x576490
+sSlizerDiskDesc g_unk0x576490 = sSlizerDiskDesc("game data\\common\\weapons\\slizer disk\\slizer disk.md2");
+
 // GLOBAL: LEGORACERS2 0x576218
 float g_unk0x576218 = g_unk0x52f2d0 / g_unk0x533bb0;
 
-// GLOBAL: LEGORACERS2 0x576220
-unsigned int g_unk0x576220 = 0xfff0e020;
-
 // GLOBAL: LEGORACERS2 0x576360
 sVec3C g_unk0x576360(0.0f, 1.5f, 0.0f);
+
+// GLOBAL: LEGORACERS2 0x576220
+unsigned int g_unk0x576220 = 0xfff0e020;
 
 // GLOBAL: LEGORACERS2 0x576358
 float g_unk0x576358 = g_unk0x533bd4 - g_unk0x533bd8;
@@ -66,30 +117,13 @@ float g_unk0x57621c = g_unk0x533bdc * g_unk0x52f3f8;
 float g_unk0x576488 = g_unk0x52f2d0 / g_unk0x57621c;
 
 // GLOBAL: LEGORACERS2 0x576210
-float g_unk0x576210 = g_unk0x533bd4 * g_unk0x53156c;
+float g_unk0x576210 = g_unk0x533bd4 * 30.0f;
 
 // FUNCTION: LEGORACERS2 0x48b850
 cSlizerDisk::cSlizerDisk(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = 5;
 }
-
-// Description of the disk object ("Weapon slizer", model "slizer disk.md2"), 0xf0 bytes. Its initialiser
-// is 0x48b540 (454 bytes) with the thunk 0x48b530; not reproduced yet.
-// GLOBAL: LEGORACERS2 0x576490
-sGeneralMobileDesc g_unk0x576490;
-
-// GLOBAL: LEGORACERS2 0x576228
-sWeaponSoundDesc g_unk0x576228 = sWeaponSoundDesc("noname", "SL_FLY", "game data\\sounds\\weapons\\loops\\slfly.vag");
-
-// GLOBAL: LEGORACERS2 0x576370
-sWeaponSoundDesc g_unk0x576370 = sWeaponSoundDesc("noname", "SL_BOUNCE", "game data\\sounds\\weapons\\slbounce.vag");
-
-// GLOBAL: LEGORACERS2 0x5760f8
-sWeaponSoundDesc g_unk0x5760f8 = sWeaponSoundDesc("noname", "SL_FIRE", "game data\\sounds\\weapons\\slfire.vag");
-
-// GLOBAL: LEGORACERS2 0x576580
-sWeaponSoundDesc g_unk0x576580 = sWeaponSoundDesc("noname", "SL_EXPLODE", "game data\\sounds\\weapons\\slhit.vag");
 
 // FUNCTION: LEGORACERS2 0x48b8c0
 int cSlizerDisk::VTable0x50()
@@ -141,14 +175,14 @@ void cSlizerDisk::FUN_004a2f10()
 	int i;
 	for (i = 0x40; i != 0; i--, v++) {
 		v->m_unk0x0c = handle;
-		v->m_unk0x10[0].m_unk0x0c.m_y = 0.0f;
-		v->m_unk0x10[1].m_unk0x0c.m_y = 1.0f;
-		v->m_unk0x10[2].m_unk0x0c.m_y = 0.0f;
-		v->m_unk0x10[3].m_unk0x0c.m_y = 1.0f;
-		v->m_unk0x10[0].m_unk0x0c.m_z = 1.0f;
-		v->m_unk0x10[1].m_unk0x0c.m_z = 1.0f;
-		v->m_unk0x10[2].m_unk0x0c.m_z = 0.0f;
-		v->m_unk0x10[3].m_unk0x0c.m_z = 0.0f;
+		v->m_unk0x10[0].m_unk0x10 = 0.0f;
+		v->m_unk0x10[1].m_unk0x10 = 1.0f;
+		v->m_unk0x10[2].m_unk0x10 = 0.0f;
+		v->m_unk0x10[3].m_unk0x10 = 1.0f;
+		v->m_unk0x10[0].m_unk0x14 = 1.0f;
+		v->m_unk0x10[1].m_unk0x14 = 1.0f;
+		v->m_unk0x10[2].m_unk0x14 = 0.0f;
+		v->m_unk0x10[3].m_unk0x14 = 0.0f;
 		v->m_unk0x04 = 2;
 	}
 	for (i = 0; i < 0x30; i++) {
@@ -225,21 +259,153 @@ void cSlizerDisk::VTable0x60()
 	m_unk0x2cac->VTable0x38();
 }
 
-// STUB: LEGORACERS2 0x48c060
+// FUNCTION: LEGORACERS2 0x48c060
 int cSlizerDisk::VTable0x18(float p_time)
 {
-	return 0;
+	int result = cWeapon::VTable0x18(p_time);
+	if (m_unk0x184 == 4) {
+		m_unk0x19cf = p_time + m_unk0x19cf;
+		if (m_unk0x19cf > g_unk0x533bb0) {
+			m_unk0x19cf = m_unk0x19cf - g_unk0x533bb0;
+		}
+		m_unk0x198f = (g_pi * g_unk0x576218 * m_unk0x19cf) * 2.0f;
+		sVec3* dir = &m_unk0x1b0;
+		dir->m_x = (m_unk0x1cc.m_x - dir->m_x) * p_time * g_unk0x52f3e4 + dir->m_x;
+		dir->m_y = (m_unk0x1cc.m_y - dir->m_y) * p_time * g_unk0x52f3e4 + dir->m_y;
+		dir->m_z = (m_unk0x1cc.m_z - dir->m_z) * p_time * g_unk0x52f3e4 + dir->m_z;
+		dir->FUN_004a4c80();
+		float s = (float) sin(m_unk0x198f);
+		float c = (float) cos(m_unk0x198f);
+		sVec3 w;
+		w.m_z = -(s * dir->m_y);
+		w.m_x = c * dir->m_y;
+		w.m_y = s * dir->m_z - c * dir->m_x;
+		w.FUN_004a4c80();
+		sMatrix33 mat;
+		mat.m_m[0][0] = w.m_x;
+		mat.m_m[0][1] = dir->m_x;
+		mat.m_m[0][2] = w.m_y * dir->m_z - w.m_z * dir->m_y;
+		mat.m_m[1][0] = w.m_y;
+		mat.m_m[1][1] = dir->m_y;
+		mat.m_m[1][2] = w.m_z * dir->m_x - w.m_x * dir->m_z;
+		mat.m_m[2][0] = w.m_z;
+		mat.m_m[2][1] = dir->m_z;
+		mat.m_m[2][2] = w.m_x * dir->m_y - w.m_y * dir->m_x;
+		sQuat rot;
+		rot.FUN_004a55f0(mat);
+		cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
+		body->SetRot(&rot);
+		FUN_0048ca50(p_time);
+		m_unk0x194f = p_time + m_unk0x194f;
+		if (m_unk0x194f > g_unk0x533bdc) {
+			VTable0x60();
+		}
+		cMobileBody* kartBody = (cMobileBody*) ((char*) m_unk0x190->m_unk0x1e8 + 0x58);
+		sVec3* kartPos = kartBody->GetPos();
+		sVec3* pos = body->GetPos();
+		sVec3 d = *pos;
+		d -= *kartPos;
+		if (d.m_x * d.m_x + d.m_y * d.m_y + d.m_z * d.m_z > g_unk0x533c9c) {
+			VTable0x60();
+		}
+		float t = m_unk0x194f < g_unk0x57621c ? m_unk0x194f : g_unk0x57621c;
+		m_unk0x1bc = g_unk0x533bd4 - g_unk0x576358 * g_unk0x576488 * t;
+		return 1;
+	}
+	if (m_unk0x184 == 5) {
+		m_unk0x194f = p_time + m_unk0x194f;
+		if (!(m_unk0x190->FUN_0044a4f0(0)->m_unk0x01 & 8) || m_unk0x194f > g_unk0x533be0) {
+			FUN_0048bb00();
+		}
+		return 1;
+	}
+	return result;
 }
 
-// STUB: LEGORACERS2 0x48c340
+// FUNCTION: LEGORACERS2 0x48c340
 void cSlizerDisk::FUN_004aa790()
 {
+	cObject::FUN_004aa790();
+	sUnk0x67a318Node** slot = m_unk0x1e0;
+	int i;
+	for (i = 0x30; i != 0; i--, slot++) {
+		sUnk0x67a318Node* node = *slot;
+		if (node && *(int*) ((char*) node + 0x58)) {
+			int key = g_renderer->FUN_004bdf00(&node->m_unk0x10);
+			g_renderer->m_unk0x7c->VTable0x00(2, 0, (sModelMesh*) node, key);
+		}
+	}
+	sSlizerVertex* v = m_unk0x10a4;
+	sSlizerTrail* trail = m_unk0x2a4;
+	for (i = 0; i < 0x40; i++, v++, trail++) {
+		if (trail->m_unk0x34 > g_unk0x52f2f0) {
+			unsigned char c = (unsigned char) (int) (trail->m_unk0x34 * g_unk0x52f89c);
+			unsigned char bytes[4];
+			bytes[0] = c;
+			bytes[1] = c;
+			bytes[2] = c;
+			bytes[3] = c;
+			unsigned int colour = *(unsigned int*) bytes;
+			v->m_unk0x10[0].m_unk0x00 = trail->m_unk0x0c;
+			v->m_unk0x10[1].m_unk0x00 = trail->m_unk0x18;
+			v->m_unk0x10[0].m_unk0x0c = colour;
+			v->m_unk0x10[1].m_unk0x0c = colour;
+			int prevIndex = i == 0 ? 0x3f : i - 1;
+			sSlizerTrail* prev = &m_unk0x2a4[prevIndex];
+			if (prev->m_unk0x34 == g_unk0x52f2f0 || prevIndex == m_unk0x2ca4) {
+				v->m_unk0x10[2].m_unk0x00 = trail->m_unk0x0c;
+				v->m_unk0x10[3].m_unk0x00 = trail->m_unk0x18;
+				v->m_unk0x10[2].m_unk0x0c = colour;
+				v->m_unk0x10[3].m_unk0x0c = colour;
+			} else {
+				unsigned char c2 = (unsigned char) (int) (trail->m_unk0x34 * g_unk0x52f89c);
+				unsigned char bytes2[4];
+				bytes2[0] = c2;
+				bytes2[1] = c2;
+				bytes2[2] = c2;
+				bytes2[3] = c2;
+				unsigned int colour2 = *(unsigned int*) bytes2;
+				v->m_unk0x10[2].m_unk0x00 = prev->m_unk0x0c;
+				v->m_unk0x10[3].m_unk0x00 = prev->m_unk0x18;
+				v->m_unk0x10[2].m_unk0x0c = colour2;
+				v->m_unk0x10[3].m_unk0x0c = colour2;
+			}
+			int key = g_renderer->FUN_004bdf00(&v->m_unk0x10[0].m_unk0x00);
+			g_renderer->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) v, key);
+		}
+	}
 }
 
-// STUB: LEGORACERS2 0x48c540
+// FUNCTION: LEGORACERS2 0x48c540
 int cSlizerDisk::VTable0x24()
 {
-	return 0;
+	if (m_unk0x184 == 4) {
+		m_unk0x108 = sVec3C(0.0f, 0.0f, 0.0f);
+		m_unk0xcc = sVec3C(0.0f, 0.0f, 0.0f);
+		m_unk0xb4 = sVec3C(0.0f, 0.0f, 0.0f);
+		m_unk0xfc = sVec3C(0.0f, 0.0f, 0.0f);
+		sContact contact;
+		if (m_unk0x1dc->FUN_0048d880(&contact)) {
+			m_unk0x1cc = contact.m_unk0x0c;
+			float d = contact.m_unk0x24 - g_unk0x533bcc;
+			sVec3* sensorPos = ((cMobileBody*) m_unk0x1dc)->GetPos();
+			sVec3 t = *sensorPos;
+			float k = -d;
+			t.m_x = k * m_unk0x1dc->m_unk0x194.m_x + t.m_x;
+			t.m_y = k * m_unk0x1dc->m_unk0x194.m_y + t.m_y;
+			t.m_z = k * m_unk0x1dc->m_unk0x194.m_z + t.m_z;
+			t.m_x = t.m_x - m_pos.m_x;
+			t.m_y = t.m_y - m_pos.m_y;
+			t.m_z = t.m_z - m_pos.m_z;
+			t.FUN_004a4c80();
+			m_unk0x1c0.m_x = t.m_x * m_unk0x1bc;
+			m_unk0x1c0.m_y = t.m_y * m_unk0x1bc;
+			m_unk0x1c0.m_z = t.m_z * m_unk0x1bc;
+			return 1;
+		}
+		m_unk0x1c0 = m_unk0xc0;
+	}
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x48c740
@@ -264,6 +430,105 @@ int cSlizerDisk::VTable0x20()
 	}
 	return 0;
 }
+
+// FUNCTION: LEGORACERS2 0x48bb00
+void cSlizerDisk::FUN_0048bb00()
+{
+	cMobileBody* kartBody = (cMobileBody*) ((char*) m_unk0x190->m_unk0x1e8 + 0x58);
+	sMatrix33* kartMat = kartBody->GetMatrix();
+	m_unk0x1a4.m_x = kartMat->m_m[0][2];
+	m_unk0x1a4.m_y = kartMat->m_m[1][2];
+	m_unk0x1a4.m_z = kartMat->m_m[2][2];
+	m_unk0x1b0.m_x = kartMat->m_m[0][1];
+	m_unk0x1b0.m_y = kartMat->m_m[1][1];
+	m_unk0x1b0.m_z = kartMat->m_m[2][1];
+	m_unk0xc0 = m_unk0x1a4;
+	float angle = FUN_0048bee0();
+	if (angle != g_unk0x52f2f0) {
+		FUN_004a5d20(&m_unk0x1a4, &m_unk0x1b0, angle, 0);
+	}
+	float k = g_unk0x5790d4 * g_unk0x576210;
+	m_unk0x1a4.m_x = k * m_unk0x1a4.m_x;
+	m_unk0x1a4.m_y = k * m_unk0x1a4.m_y;
+	m_unk0x1a4.m_z = k * m_unk0x1a4.m_z;
+	float mass = m_unk0x120;
+	sVec3* kartVel = &m_unk0x190->m_unk0x1e8->m_unk0x118;
+	kartVel->m_x = mass * kartVel->m_x;
+	kartVel->m_y = mass * kartVel->m_y;
+	kartVel->m_z = mass * kartVel->m_z;
+	m_unk0xa8 = *kartVel;
+	m_unk0xa8.m_x = m_unk0x1a4.m_x + m_unk0xa8.m_x;
+	m_unk0xa8.m_y = m_unk0x1a4.m_y + m_unk0xa8.m_y;
+	m_unk0xa8.m_z = m_unk0x1a4.m_z + m_unk0xa8.m_z;
+	m_unk0xc0 = m_unk0xa8;
+	m_unk0x1c0 = m_unk0xa8;
+	m_pos = *m_unk0x190->VTable0x54();
+	sVec3 offset = g_unk0x576360;
+	sMatrix33 ownerMat;
+	ownerMat.FUN_004a4d30(m_unk0x190->VTable0x58());
+	offset.FUN_004a4e00(ownerMat);
+	m_pos.m_x = offset.m_x + m_pos.m_x;
+	m_pos.m_y = offset.m_y + m_pos.m_y;
+	m_pos.m_z = offset.m_z + m_pos.m_z;
+	cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
+	body->SetRot(m_unk0x190->VTable0x58());
+	m_unk0x1cc = m_unk0x1b0;
+	if (m_flags & 8) {
+		m_flags &= ~8;
+		if (!(m_flags & 8)) {
+			m_flags |= 0x2000000;
+		}
+	}
+	if (m_flags & 2) {
+		m_flags &= ~2;
+	}
+	unsigned int& sensorFlags = m_unk0x1dc->m_flags;
+	if (sensorFlags & 2) {
+		sensorFlags &= ~2;
+	}
+	m_unk0x1a0 = 1;
+	m_unk0x184 = 4;
+	FUN_004b9850(cMobileBody::m_unk0x08);
+	FUN_004b9850(m_unk0x1dc->cMobileBody::m_unk0x08);
+	m_unk0x9c = m_unk0x190->m_unk0x60;
+	m_unk0x1dc->m_unk0x9c = m_unk0x190->m_unk0x60;
+	sVec3 next;
+	next.m_x = g_unk0x5790d4 * m_unk0xc0.m_x + m_pos.m_x;
+	next.m_y = g_unk0x5790d4 * m_unk0xc0.m_y + m_pos.m_y;
+	next.m_z = g_unk0x5790d4 * m_unk0xc0.m_z + m_pos.m_z;
+	m_unk0x1dc->FUN_0048d8d0(&next, &m_unk0x1b0, &m_unk0xc0);
+	m_unk0x1d8 = 0;
+	m_unk0x194 = 0;
+	m_unk0x1bc = g_unk0x533bd4;
+	m_unk0x2ca8->VTable0x34();
+	m_unk0x2cac->VTable0x34();
+}
+
+// Fifteen angle constants built by 0x48be10; nothing reads them.
+struct sSlizerAngles {
+	sSlizerAngles()
+	{
+		m_f[2] = 0.0f;
+		m_f[3] = 0.0f;
+		m_f[6] = 0.0f;
+		m_f[10] = 0.0f;
+		m_f[11] = 0.0f;
+		m_f[12] = 0.0f;
+		m_f[0] = g_pi * g_unk0x52fb14;
+		m_f[13] = 0.0f;
+		m_f[14] = 0.0f;
+		m_f[1] = g_pi * g_unk0x52f408;
+		m_f[4] = g_pi * g_unk0x52f7a4;
+		m_f[5] = g_pi * g_unk0x52f49c;
+		m_f[7] = -g_pi;
+		m_f[8] = g_pi * g_unk0x52f440 * g_unk0x52f7a4;
+		m_f[9] = m_f[8];
+	}
+	float m_f[15];
+};
+
+// GLOBAL: LEGORACERS2 0x57669c
+sSlizerAngles g_unk0x57669c;
 
 // FUNCTION: LEGORACERS2 0x48bee0
 float cSlizerDisk::FUN_0048bee0()
@@ -324,6 +589,117 @@ void cSlizerDisk::FUN_0048d3e0()
 {
 	FUN_004af2f0(1)->VTable0x40(this);
 }
+
+// FUNCTION: LEGORACERS2 0x48ca50
+void cSlizerDisk::FUN_0048ca50(float p_time)
+{
+	int index = (m_unk0x2ca4 + 1) % 0x40;
+	m_unk0x2a0++;
+	m_unk0x2ca4 = index;
+	sSlizerTrail* trail = &m_unk0x2a4[index];
+	sUnk0x67a318Node* node = m_unk0x1e0[m_unk0x2a0 % 0x30];
+	sMatrix33 mat;
+	mat.FUN_004a4d30(&m_rot);
+	if (node) {
+		float fwdX = mat.m_m[0][2];
+		float fwdY = mat.m_m[1][2];
+		float fwdZ = mat.m_m[2][2];
+		sVec3 pos = m_pos;
+		*(int*) ((char*) node + 0x58) = 1;
+		node->m_unk0x10.m_x = pos.m_x + fwdX;
+		node->m_unk0x10.m_y = fwdY + (pos.m_y - g_unk0x52f408);
+		node->m_unk0x10.m_z = pos.m_z + fwdZ;
+		node->m_unk0x00.m_x = fwdX;
+		node->m_unk0x00.m_y = fwdY + g_unk0x533ca0;
+		node->m_unk0x00.m_z = fwdZ;
+		node->m_unk0x4cf = g_unk0x533bb4;
+		node->m_unk0x50 = 1.0f;
+	}
+	sVec3 side;
+	side.m_z = mat.m_m[0][1] * m_unk0xc0.m_y - mat.m_m[1][1] * m_unk0xc0.m_x;
+	side.m_x = mat.m_m[1][1] * m_unk0xc0.m_z - mat.m_m[2][1] * m_unk0xc0.m_y;
+	side.m_y = mat.m_m[2][1] * m_unk0xc0.m_x - mat.m_m[0][1] * m_unk0xc0.m_z;
+	side.FUN_004a4c80();
+	side.m_x = side.m_x * g_unk0x533bc8;
+	side.m_y = side.m_y * g_unk0x533bc8;
+	side.m_z = side.m_z * g_unk0x533bc8;
+	trail->m_unk0x00 = m_pos;
+	trail->m_unk0x24 = side;
+	trail->m_unk0x30 = 1.0f;
+	trail->m_unk0x34 = 1.0f;
+	sUnk0x67a318Node** slot = m_unk0x1e0;
+	int i;
+	for (i = 0x30; i != 0; i--, slot++) {
+		node = *slot;
+		if (node) {
+			node->m_unk0x50 = node->m_unk0x50 - g_unk0x533bbc * p_time;
+			if (node->m_unk0x50 < g_unk0x52f2f0) {
+				node->m_unk0x50 = 0.0f;
+			}
+			unsigned int colour = g_unk0x576220;
+			unsigned int alpha = FUN_inline_FloatToInt(node->m_unk0x50 * g_unk0x52f89c);
+			if (alpha & 0x80000000) {
+				alpha = 0;
+			} else if (alpha > 0xff) {
+				alpha = 0xff;
+			}
+			unsigned char* cb = (unsigned char*) &colour;
+			cb[2] = (unsigned char) ((cb[2] * alpha) >> 8);
+			cb[1] = (unsigned char) ((cb[1] * alpha) >> 8);
+			cb[0] = (unsigned char) ((cb[0] * alpha) >> 8);
+			cb[3] = (unsigned char) ((cb[3] * alpha) >> 8);
+			node->m_unk0x1c = colour;
+			node->m_unk0x4cf = g_unk0x533bb8 * p_time + node->m_unk0x4cf;
+			node->m_unk0x38 = node->m_unk0x4cf;
+			node->m_unk0x3c = node->m_unk0x4cf;
+			float step = p_time * 4.0f;
+			sVec3 move = node->m_unk0x00;
+			move.m_x = move.m_x * step;
+			move.m_y = move.m_y * step;
+			move.m_z = step * move.m_z;
+			node->m_unk0x10.m_x = move.m_x + node->m_unk0x10.m_x;
+			node->m_unk0x10.m_y = move.m_y + node->m_unk0x10.m_y;
+			node->m_unk0x10.m_z = move.m_z + node->m_unk0x10.m_z;
+			node->m_unk0x40 = FUN_inline_FloatToInt((256.0f / (g_pi + g_pi)) * (m_unk0x198f * 0.2f)) & 0xff;
+		}
+	}
+	sSlizerTrail* t = m_unk0x2a4;
+	for (i = 0x40; i != 0; i--, t++) {
+		t->m_unk0x34 = t->m_unk0x34 - g_unk0x533bc0 * p_time;
+		if (t->m_unk0x34 < g_unk0x52f2f0) {
+			t->m_unk0x34 = 0.0f;
+		} else {
+			t->m_unk0x30 = t->m_unk0x30 - g_unk0x533bc4 * p_time;
+			if (t->m_unk0x30 < g_unk0x52f2f0) {
+				t->m_unk0x30 = 0.0f;
+			}
+			sVec3 offset = t->m_unk0x24;
+			offset.m_x = offset.m_x * t->m_unk0x30;
+			offset.m_y = offset.m_y * t->m_unk0x30;
+			offset.m_z = offset.m_z * t->m_unk0x30;
+			t->m_unk0x0c = t->m_unk0x00;
+			t->m_unk0x0c.m_x = t->m_unk0x0c.m_x - offset.m_x;
+			t->m_unk0x0c.m_y = t->m_unk0x0c.m_y - offset.m_y;
+			t->m_unk0x0c.m_z = t->m_unk0x0c.m_z - offset.m_z;
+			t->m_unk0x18 = t->m_unk0x00;
+			t->m_unk0x18.m_x = offset.m_x + t->m_unk0x18.m_x;
+			t->m_unk0x18.m_y = offset.m_y + t->m_unk0x18.m_y;
+			t->m_unk0x18.m_z = offset.m_z + t->m_unk0x18.m_z;
+		}
+	}
+}
+
+// GLOBAL: LEGORACERS2 0x576228
+sWeaponSoundDesc g_unk0x576228 = sWeaponSoundDesc("noname", "SL_FLY", "game data\\sounds\\weapons\\loops\\slfly.vag");
+
+// GLOBAL: LEGORACERS2 0x576370
+sWeaponSoundDesc g_unk0x576370 = sWeaponSoundDesc("noname", "SL_BOUNCE", "game data\\sounds\\weapons\\slbounce.vag");
+
+// GLOBAL: LEGORACERS2 0x5760f8
+sWeaponSoundDesc g_unk0x5760f8 = sWeaponSoundDesc("noname", "SL_FIRE", "game data\\sounds\\weapons\\slfire.vag");
+
+// GLOBAL: LEGORACERS2 0x576580
+sWeaponSoundDesc g_unk0x576580 = sWeaponSoundDesc("noname", "SL_EXPLODE", "game data\\sounds\\weapons\\slhit.vag");
 
 // FUNCTION: LEGORACERS2 0x48d310
 void cSlizerDisk::FUN_0048d310()
@@ -397,10 +773,35 @@ int cDiskSensor::FUN_0048d880(sContact* p_out)
 	return 0;
 }
 
-// Description of the sensor object ("disk sensor.md2"); its initialiser is 0x48d410 (378 bytes), not
-// reproduced yet.
+// Description of the sensor object ("disk sensor.md2"), built by 0x48d410: the same shape as
+// sPickupDesc without the name override.
+struct sDiskSensorDesc : public sGeneralMobileDesc {
+	sDiskSensorDesc(const char* p_model)
+	{
+		m_flags = 2;
+		m_name = sName24("NoName");
+		m_parentName = sName24(g_unk0x553888);
+		m_placement.m_pos.m_x = 0.0f;
+		m_placement.m_pos.m_y = 0.0f;
+		m_placement.m_pos.m_z = 0.0f;
+		m_placement.m_rot.m_x = 0.0f;
+		m_placement.m_rot.m_y = 0.0f;
+		m_placement.m_rot.m_z = 0.0f;
+		m_placement.m_rot.m_w = 1.0f;
+		m_placement.m_unk0x1c = 0.5f;
+		m_placement.m_unk0x20 = 0.5f;
+		m_placement.m_unk0x24 = 0.0f;
+		*(float*) &m_unk0x5c[0] = 1.0f;
+		*(float*) &m_unk0x60[0] = 1.0f;
+		*(float*) &m_unk0x60[4] = 1.0f;
+		*(float*) &m_unk0x60[8] = 1.0f;
+		m_model = sFileName(p_model);
+		m_mobileFlags = 0;
+	}
+};
+
 // GLOBAL: LEGORACERS2 0x576000
-sGeneralMobileDesc g_unk0x576000;
+sDiskSensorDesc g_unk0x576000 = sDiskSensorDesc("game data\\common\\weapons\\slizer disk\\disk sensor.md2");
 
 // FUNCTION: LEGORACERS2 0x48d590
 cDiskSensor::cDiskSensor() : cGeneralMobile(11, &g_unk0x576000)

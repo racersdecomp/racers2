@@ -20,9 +20,10 @@ struct sVec3Zero : public sVec3 {
 	}
 };
 
-// Best effort only (about 43%: operand orders of the cross products differ), so not annotated
-// as a function.
-// STUB: LEGORACERS2 0x4fc050
+// Normal impulse against a fixed body: same as 0x4fc1f0 without the second body's terms
+// (the caller has already multiplied the restitution at +0x10 by the other body's). Checked
+// against the disassembly term by term (r x n, inertia, (I^-1 (r x n)) x r, j = k n, r x j).
+// FUNCTION: LEGORACERS2 0x4fc050
 void FUN_004fc050(sUnk0x4fc050Body* p_body, sUnk0x4fc050Contact* p_contact)
 {
 	sVec3Zero zero;
@@ -59,10 +60,76 @@ void FUN_004fc050(sUnk0x4fc050Body* p_body, sUnk0x4fc050Contact* p_contact)
 	}
 }
 
-// Maps a value clamped to 5 .. 20 onto 0.3 .. 0.7.
-// STUB: LEGORACERS2 0x4fc1f0
+// Cross product helper 0x4d5be0 (this = a x b), defined in occlusion.cpp.
+struct sVec3Cross : public sVec3 {
+	void FUN_004d5be0(const sVec3* p_a, const sVec3* p_b);
+};
+
+// Normal impulse between two bodies: contact point r_a = c+0x00 (relative to a), r_b = c+0x3c
+// (relative to b), normal n = c+0x0c, relative velocity v = c+0x30. If approaching (n.v < 0):
+// j = n * -(1 + e_a e_b)(n.v) / (inv_a + inv_b + n.((I_a^-1 (r_a x n)) x r_a) + n.((I_b^-1 (r_b x n)) x r_b));
+// a gets +j and r_a x j, b gets -j and -(r_b x j) (results at body+0x14 / +0x20).
+// FUNCTION: LEGORACERS2 0x4fc1f0
 void FUN_004fc1f0(sUnk0x4fc050Body* p_a, sUnk0x4fc050Body* p_b, sUnk0x4fc050Contact* p_contact)
 {
+	sVec3Zero zero;
+	p_a->m_unk0x14 = zero;
+	p_a->m_unk0x20 = zero;
+	p_b->m_unk0x14 = zero;
+	p_b->m_unk0x20 = zero;
+	sUnk0x4fc050Contact* c = p_contact;
+	float dot = c->m_unk0x0c.m_z * c->m_unk0x30.m_z + c->m_unk0x0c.m_y * c->m_unk0x30.m_y +
+				c->m_unk0x0c.m_x * c->m_unk0x30.m_x;
+	if (dot < 0.0f) {
+		float t = -((p_a->m_unk0x10 * p_b->m_unk0x10 + 1.0f) * dot);
+
+		sVec3 u;
+		float z = c->m_unk0x0c.m_y * c->m_unk0x00.m_x - c->m_unk0x0c.m_x * c->m_unk0x00.m_y;
+		float x = c->m_unk0x0c.m_z * c->m_unk0x00.m_y - c->m_unk0x0c.m_y * c->m_unk0x00.m_z;
+		float y = c->m_unk0x0c.m_x * c->m_unk0x00.m_z - c->m_unk0x0c.m_z * c->m_unk0x00.m_x;
+		u.m_x = x;
+		u.m_y = y;
+		u.m_z = z;
+		u.FUN_004a4e00(*p_a->m_unk0x0c);
+		float wz = u.m_x * c->m_unk0x00.m_y - u.m_y * c->m_unk0x00.m_x;
+		float wx = u.m_y * c->m_unk0x00.m_z - u.m_z * c->m_unk0x00.m_y;
+		float wy = u.m_z * c->m_unk0x00.m_x - u.m_x * c->m_unk0x00.m_z;
+		float termA = wz * c->m_unk0x0c.m_z + wy * c->m_unk0x0c.m_y + wx * c->m_unk0x0c.m_x + p_a->m_unk0x08;
+
+		sVec3* rb = &c->m_unk0x3c;
+		z = rb->m_x * c->m_unk0x0c.m_y - rb->m_y * c->m_unk0x0c.m_x;
+		x = rb->m_y * c->m_unk0x0c.m_z - rb->m_z * c->m_unk0x0c.m_y;
+		y = c->m_unk0x0c.m_x * rb->m_z - c->m_unk0x0c.m_z * rb->m_x;
+		u.m_x = x;
+		u.m_y = y;
+		u.m_z = z;
+		u.FUN_004a4e00(*p_b->m_unk0x0c);
+		wz = u.m_x * rb->m_y - u.m_y * rb->m_x;
+		wx = u.m_y * rb->m_z - u.m_z * rb->m_y;
+		wy = u.m_z * rb->m_x - u.m_x * rb->m_z;
+		float k = t / (wz * c->m_unk0x0c.m_z + wy * c->m_unk0x0c.m_y + wx * c->m_unk0x0c.m_x + p_b->m_unk0x08 + termA);
+
+		sVec3 j = c->m_unk0x0c;
+		j.m_x = k * j.m_x;
+		j.m_y = k * j.m_y;
+		j.m_z = k * j.m_z;
+		p_a->m_unk0x14 = j;
+		float rx = j.m_z * c->m_unk0x00.m_y - j.m_y * c->m_unk0x00.m_z;
+		float ry = j.m_x * c->m_unk0x00.m_z - j.m_z * c->m_unk0x00.m_x;
+		float rz = j.m_y * c->m_unk0x00.m_x - j.m_x * c->m_unk0x00.m_y;
+		p_a->m_unk0x20.m_x = rx;
+		p_a->m_unk0x20.m_y = ry;
+		p_a->m_unk0x20.m_z = rz;
+
+		p_b->m_unk0x14.m_x = p_b->m_unk0x14.m_x - j.m_x;
+		p_b->m_unk0x14.m_y = p_b->m_unk0x14.m_y - j.m_y;
+		p_b->m_unk0x14.m_z = p_b->m_unk0x14.m_z - j.m_z;
+		sVec3Cross rj;
+		rj.FUN_004d5be0(rb, &j);
+		p_b->m_unk0x20.m_x = p_b->m_unk0x20.m_x - rj.m_x;
+		p_b->m_unk0x20.m_y = p_b->m_unk0x20.m_y - rj.m_y;
+		p_b->m_unk0x20.m_z = p_b->m_unk0x20.m_z - rj.m_z;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4fc4e0

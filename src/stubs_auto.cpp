@@ -15,9 +15,7 @@
 #include "bonussupport.h"
 #include "camera.h"
 #include "camerarig.h"
-#include "carbuilder.h"
 #include "carbuilderbrick.h"
-#include "carbuildercollision.h"
 #include "carbuilderscreen.h"
 #include "cheatinput.h"
 #include "checkpoint.h"
@@ -55,22 +53,18 @@
 #include "minifig.h"
 #include "mobilebody.h"
 #include "model.h"
-#include "modelinstance.h"
 #include "name.h"
 #include "objectlist.h"
 #include "overlay.h"
 #include "pickup.h"
 #include "pickupmanager.h"
 #include "profile.h"
-#include "rendergroupcache.h"
-#include "renderstate.h"
+#include "racemanager.h"
 #include "sclist32.h"
 #include "scrollingmenu.h"
 #include "skidmark.h"
 #include "slizerdisk.h"
-#include "soundmanager.h"
 #include "specialglyphs.h"
-#include "startlights.h"
 #include "stubs.h"
 #include "stubs_g6.h"
 #include "textbox.h"
@@ -95,11 +89,6 @@ const sComboStep** g_cheatSequences;
 // autostub: ?g_unk0x53ed7c@@3PAPBDA
 // GLOBAL: LEGORACERS2 0x53ed7c
 const char* g_unk0x53ed7c[8];
-
-// autostub: ?g_unk0x541b78@@3PAVcObjectFactory@@A
-// cBonusVortex factory
-// GLOBAL: LEGORACERS2 0x541b78
-cObjectFactory* g_unk0x541b78;
 
 // autostub: ?g_unk0x541e68@@3PAVcObjectFactory@@A
 // cGoldenBrick factory
@@ -388,23 +377,6 @@ cObjectFactory* g_unk0x54ba5c;
 // GLOBAL: LEGORACERS2 0x54ba8c
 cObjectFactory* g_unk0x54ba8c;
 
-// autostub: ?g_unk0x54baa4@@3PAXA
-// Vertex and index tables for the shapes drawn by the visualisation code (initialised data).
-// GLOBAL: LEGORACERS2 0x54baa4
-void* g_unk0x54baa4;
-
-// autostub: ?g_unk0x54baa8@@3PAXA
-// GLOBAL: LEGORACERS2 0x54baa8
-void* g_unk0x54baa8;
-
-// autostub: ?g_unk0x54babc@@3PAXA
-// GLOBAL: LEGORACERS2 0x54babc
-void* g_unk0x54babc;
-
-// autostub: ?g_unk0x54bac0@@3PAXA
-// GLOBAL: LEGORACERS2 0x54bac0
-void* g_unk0x54bac0;
-
 // autostub: ?g_unk0x553888@@3PADA
 // GLOBAL: LEGORACERS2 0x553888
 char g_unk0x553888[0x80];
@@ -500,22 +472,6 @@ cUnk0x679e38* g_unk0x679e38;
 // GLOBAL: LEGORACERS2 0x679fe0
 int g_unk0x679fe0;
 
-// autostub: ?g_unk0x6fc160@@3HA
-// GLOBAL: LEGORACERS2 0x6fc160
-int g_unk0x6fc160;
-
-// autostub: ?g_unk0x6fc164@@3HA
-// GLOBAL: LEGORACERS2 0x6fc164
-int g_unk0x6fc164;
-
-// autostub: ?g_unk0x6fc178@@3HA
-// GLOBAL: LEGORACERS2 0x6fc178
-int g_unk0x6fc178;
-
-// autostub: ?g_unk0x6fc17c@@3HA
-// GLOBAL: LEGORACERS2 0x6fc17c
-int g_unk0x6fc17c;
-
 // autostub: ?g_unk0x6ff034@@3PAUsVec3@@A
 // GLOBAL: LEGORACERS2 0x6ff034
 sVec3* g_unk0x6ff034;
@@ -537,20 +493,6 @@ cUnk0x4d7eb0* g_unk0x6ff040;
 wchar_t g_unk0x6ff400[0x40];
 
 // ---- Functions ----
-
-// autostub: ?FUN_00402d70@cCarBuilder@@QAEHHHPAUsBrickCell@@H@Z
-// STUB: LEGORACERS2 0x402d70
-int cCarBuilder::FUN_00402d70(int, int, sBrickCell*, int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_00402eb0@cCarBuilder@@QAEHHHPAUsBrickCell@@@Z
-// STUB: LEGORACERS2 0x402eb0
-int cCarBuilder::FUN_00402eb0(int, int, sBrickCell*)
-{
-	return 0;
-}
 
 // autostub: ?FUN_004037b0@cCarBuilderBrick@@QAEXHHPAVcModel@@@Z
 // STUB: LEGORACERS2 0x4037b0
@@ -596,6 +538,12 @@ void cUniqueBricks::FUN_00404e00()
 {
 }
 
+// autostub: ?FUN_00404f90@cUniqueBricks@@QAEXHPAUsFileName@@00@Z
+// STUB: LEGORACERS2 0x404f90
+void cUniqueBricks::FUN_00404f90(int, sFileName*, sFileName*, sFileName*)
+{
+}
+
 // autostub: ?FUN_00404fd0@cUniqueBricks@@QAEPAVcModel@@HH@Z
 // STUB: LEGORACERS2 0x404fd0
 cModel* cUniqueBricks::FUN_00404fd0(int, int)
@@ -624,6 +572,13 @@ cHudCar* cUnk0x554478::FUN_004067e0(cObject*)
 	return 0;
 }
 
+// autostub: ?FUN_00406810@sUnk0x554474@@QAEHG@Z
+// STUB: LEGORACERS2 0x406810
+int sUnk0x554474::FUN_00406810(unsigned short)
+{
+	return 0;
+}
+
 // autostub: ?FUN_00406930@cGfG554478@@QAEXXZ
 // STUB: LEGORACERS2 0x406930
 void cGfG554478::FUN_00406930()
@@ -647,84 +602,6 @@ int cUnk0x554478::FUN_00406980(cObject*)
 // autostub: ??0sVec2@@QAE@XZ
 // STUB: LEGORACERS2 0x409190
 sVec2::sVec2()
-{
-}
-
-// autostub: ?FUN_0040e830@cGfG554474@@QAEXH@Z
-// STUB: LEGORACERS2 0x40e830
-void cGfG554474::FUN_0040e830(int)
-{
-}
-
-// autostub: ?FUN_0040e870@cGfG554474@@QAEXHHH@Z
-// STUB: LEGORACERS2 0x40e870
-void cGfG554474::FUN_0040e870(int, int, int)
-{
-}
-
-// autostub: ?FUN_0040e8e0@sUnk0x554474@@QAEXH@Z
-// STUB: LEGORACERS2 0x40e8e0
-void sUnk0x554474::FUN_0040e8e0(int)
-{
-}
-
-// autostub: ?FUN_0040e970@sUnk0x554474@@QAEXH@Z
-// STUB: LEGORACERS2 0x40e970
-void sUnk0x554474::FUN_0040e970(int)
-{
-}
-
-// autostub: ?FUN_0040eb40@cGmObj0x7c@@QAEXXZ
-// STUB: LEGORACERS2 0x40eb40
-void cGmObj0x7c::FUN_0040eb40()
-{
-}
-
-// autostub: ?FUN_0040eb50@cGmObj0x7c@@QAEXXZ
-// STUB: LEGORACERS2 0x40eb50
-void cGmObj0x7c::FUN_0040eb50()
-{
-}
-
-// autostub: ??0cGfMenuC@@QAE@XZ
-// STUB: LEGORACERS2 0x4122d0
-cGfMenuC::cGfMenuC()
-{
-}
-
-// autostub: ?FUN_00412300@cGfMenuC@@QAEXXZ
-// STUB: LEGORACERS2 0x412300
-void cGfMenuC::FUN_00412300()
-{
-}
-
-// autostub: ?FUN_00412360@cGfMenuC@@QAEXXZ
-// STUB: LEGORACERS2 0x412360
-void cGfMenuC::FUN_00412360()
-{
-}
-
-// autostub: ?FUN_00412390@cGfMenuC@@QAEXXZ
-// STUB: LEGORACERS2 0x412390
-void cGfMenuC::FUN_00412390()
-{
-}
-
-// autostub: ?FUN_004123b0@cGfMenuC@@QAEXXZ
-// STUB: LEGORACERS2 0x4123b0
-void cGfMenuC::FUN_004123b0()
-{
-}
-
-// autostub: ?FUN_00412770@cGfMenuC@@QAEXM@Z
-// STUB: LEGORACERS2 0x412770
-void cGfMenuC::FUN_00412770(float)
-{
-}
-
-// autostub: ?FUN_00412f20@cGfMenuC@@QAEXH@Z
-// STUB: LEGORACERS2 0x412f20
-void cGfMenuC::FUN_00412f20(int)
 {
 }
 
@@ -822,151 +699,6 @@ void sVec3Sub::FUN_0043d230(const sVec3&)
 {
 }
 
-// autostub: ?FUN_0043f200@sVec3Ext@@QAEXABUsVec3@@@Z
-// STUB: LEGORACERS2 0x43f200
-void sVec3Ext::FUN_0043f200(const sVec3&)
-{
-}
-
-// autostub: ?FUN_0043f4a0@cUnk0x43eb40@@QAEXM@Z
-// STUB: LEGORACERS2 0x43f4a0
-void cUnk0x43eb40::FUN_0043f4a0(float)
-{
-}
-
-// autostub: ?FUN_0043f4e0@cUnk0x43eb40@@QAEXM@Z
-// STUB: LEGORACERS2 0x43f4e0
-void cUnk0x43eb40::FUN_0043f4e0(float)
-{
-}
-
-// autostub: ?FUN_0043f520@cUnk0x43eb40@@QAEHM@Z
-// STUB: LEGORACERS2 0x43f520
-int cUnk0x43eb40::FUN_0043f520(float)
-{
-	return 0;
-}
-
-// autostub: ?FUN_00440060@cLegoShellBrick@@QAEHXZ
-// STUB: LEGORACERS2 0x440060
-int cLegoShellBrick::FUN_00440060()
-{
-	return 0;
-}
-
-// autostub: ?FUN_00440070@cLegoShellBrick@@QAEPAUsQuat@@XZ
-// STUB: LEGORACERS2 0x440070
-sQuat* cLegoShellBrick::FUN_00440070()
-{
-	return 0;
-}
-
-// autostub: ?FUN_004403a0@cUnk0x4403a0@@QAEMXZ
-// STUB: LEGORACERS2 0x4403a0
-float cUnk0x4403a0::FUN_004403a0()
-{
-	return 0;
-}
-
-// autostub: ?FUN_004403f0@cUnk0x5430f8@@QAEXPBUsMiniFigColour@@M@Z
-// STUB: LEGORACERS2 0x4403f0
-void cUnk0x5430f8::FUN_004403f0(const sMiniFigColour*, float)
-{
-}
-
-// autostub: ?FUN_0044d870@cUnk0x554494@@QAEPBUsFileName@@HH@Z
-// STUB: LEGORACERS2 0x44d870
-const sFileName* cUnk0x554494::FUN_0044d870(int, int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_0044d8c0@cUnk0x554494@@QAEHHH@Z
-// STUB: LEGORACERS2 0x44d8c0
-int cUnk0x554494::FUN_0044d8c0(int, int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_0044d920@cUnk0x554494@@QAEHH@Z
-// STUB: LEGORACERS2 0x44d920
-int cUnk0x554494::FUN_0044d920(int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_0044d940@cUnk0x554494@@QAEHHH@Z
-// STUB: LEGORACERS2 0x44d940
-int cUnk0x554494::FUN_0044d940(int, int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_0044da70@cUnk0x554494@@QAEHH@Z
-// STUB: LEGORACERS2 0x44da70
-int cUnk0x554494::FUN_0044da70(int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_0044db00@cUnk0x554494@@QAEHPBDPAH@Z
-// STUB: LEGORACERS2 0x44db00
-int cUnk0x554494::FUN_0044db00(const char*, int*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_0044dcf0@cUnk0x554494@@QAEHPBDPAH@Z
-// STUB: LEGORACERS2 0x44dcf0
-int cUnk0x554494::FUN_0044dcf0(const char*, int*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_0044dec0@cUnk0x554494@@QAEHPBD@Z
-// STUB: LEGORACERS2 0x44dec0
-int cUnk0x554494::FUN_0044dec0(const char*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_0044df70@cGfG554494@@QAEXPBDPAX@Z
-// STUB: LEGORACERS2 0x44df70
-void cGfG554494::FUN_0044df70(const char*, void*)
-{
-}
-
-// autostub: ?FUN_0044dfe0@cUnk0x554494@@QAEXHH@Z
-// STUB: LEGORACERS2 0x44dfe0
-void cUnk0x554494::FUN_0044dfe0(int, int)
-{
-}
-
-// autostub: ?FUN_0044e060@cUnk0x554494@@QAEXHHH@Z
-// STUB: LEGORACERS2 0x44e060
-void cUnk0x554494::FUN_0044e060(int, int, int)
-{
-}
-
-// autostub: ?FUN_0044e190@cUnk0x554494@@QAEXHHH@Z
-// cUnk0x4d62b0 is the engine cluster's cSplineSkeleton (splineskeleton.h): drop these 3 stubs there.
-// STUB: LEGORACERS2 0x44e190
-void cUnk0x554494::FUN_0044e190(int, int, int)
-{
-}
-
-// autostub: ?FUN_0044e210@cGfG554494@@QAEXXZ
-// STUB: LEGORACERS2 0x44e210
-void cGfG554494::FUN_0044e210()
-{
-}
-
-// autostub: ?FUN_0044e290@cGfG554494@@QAEXXZ
-// STUB: LEGORACERS2 0x44e290
-void cGfG554494::FUN_0044e290()
-{
-}
-
 // autostub: ?FUN_0045faf0@cVoicePlayer@@QAEXIHMH@Z
 // STUB: LEGORACERS2 0x45faf0
 void cVoicePlayer::FUN_0045faf0(unsigned int, int, float, int)
@@ -1016,90 +748,6 @@ int cCarBuilderScreen::FUN_00468350(float, cInputState*)
 const DIEFFECT* FUN_00473140(int, float, float, float)
 {
 	return 0;
-}
-
-// autostub: ??0cUnk0x475a50@@QAE@XZ
-// STUB: LEGORACERS2 0x475a50
-cUnk0x475a50::cUnk0x475a50()
-{
-}
-
-// autostub: ??1cUnk0x475a50@@QAE@XZ
-// STUB: LEGORACERS2 0x475a90
-cUnk0x475a50::~cUnk0x475a50()
-{
-}
-
-// autostub: ?FUN_00475ab0@cUnk0x475a50@@QAEXXZ
-// STUB: LEGORACERS2 0x475ab0
-void cUnk0x475a50::FUN_00475ab0()
-{
-}
-
-// autostub: ?FUN_00475ad0@cUnk0x475a50@@QAEXXZ
-// STUB: LEGORACERS2 0x475ad0
-void cUnk0x475a50::FUN_00475ad0()
-{
-}
-
-// autostub: ?FUN_00475af0@cUnk0x475a50@@QAEXXZ
-// STUB: LEGORACERS2 0x475af0
-void cUnk0x475a50::FUN_00475af0()
-{
-}
-
-// autostub: ?FUN_00475b20@cUnk0x475a50@@QAEXXZ
-// STUB: LEGORACERS2 0x475b20
-void cUnk0x475a50::FUN_00475b20()
-{
-}
-
-// autostub: ?FUN_00475b80@cUnk0x475a50@@QAEXPAX@Z
-// STUB: LEGORACERS2 0x475b80
-void cUnk0x475a50::FUN_00475b80(void*)
-{
-}
-
-// autostub: ?FUN_004766c0@cUnk0x4766c0@@QAEXPAUsVec3@@0PAVcUnk0x54@@H@Z
-// STUB: LEGORACERS2 0x4766c0
-void cUnk0x4766c0::FUN_004766c0(sVec3*, sVec3*, cUnk0x54*, int)
-{
-}
-
-// autostub: ??0cUnk0x477fd0@@QAE@XZ
-// STUB: LEGORACERS2 0x477fd0
-cUnk0x477fd0::cUnk0x477fd0()
-{
-}
-
-// autostub: ??1cUnk0x477fd0@@QAE@XZ
-// STUB: LEGORACERS2 0x478010
-cUnk0x477fd0::~cUnk0x477fd0()
-{
-}
-
-// autostub: ?FUN_00478030@cUnk0x477fd0@@QAEXXZ
-// STUB: LEGORACERS2 0x478030
-void cUnk0x477fd0::FUN_00478030()
-{
-}
-
-// autostub: ?FUN_00478050@cUnk0x477fd0@@QAEXXZ
-// STUB: LEGORACERS2 0x478050
-void cUnk0x477fd0::FUN_00478050()
-{
-}
-
-// autostub: ?FUN_00478070@cUnk0x477fd0@@QAEXXZ
-// STUB: LEGORACERS2 0x478070
-void cUnk0x477fd0::FUN_00478070()
-{
-}
-
-// autostub: ?FUN_00478090@cUnk0x477fd0@@QAEXXZ
-// STUB: LEGORACERS2 0x478090
-void cUnk0x477fd0::FUN_00478090()
-{
 }
 
 // autostub: ?FUN_00478be0@cScreenFade@@QAEXXZ
@@ -1192,26 +840,6 @@ void cLR2App::VTable0x00()
 // STUB: LEGORACERS2 0x49b780
 void cLR2App::VTable0x04()
 {
-}
-
-// autostub: ??1CBaseObject@@QAE@XZ
-// STUB: LEGORACERS2 0x4a03f0
-CBaseObject::~CBaseObject()
-{
-}
-
-// autostub: ?NonDelegatingAddRef@CUnknown@@UAGKXZ
-// STUB: LEGORACERS2 0x4a04d0
-unsigned long __stdcall CUnknown::NonDelegatingAddRef()
-{
-	return 0;
-}
-
-// autostub: ?NonDelegatingRelease@CUnknown@@UAGKXZ
-// STUB: LEGORACERS2 0x4a04f0
-unsigned long __stdcall CUnknown::NonDelegatingRelease()
-{
-	return 0;
 }
 
 // autostub: ??1CBaseDispatch@@QAE@XZ
@@ -1315,6 +943,13 @@ void cDisplay::FUN_004aebb0()
 {
 }
 
+// autostub: ?FUN_004aec70@cDisplay@@QAEHXZ
+// STUB: LEGORACERS2 0x4aec70
+int cDisplay::FUN_004aec70()
+{
+	return 0;
+}
+
 // autostub: ?FUN_004aed00@@YAHPAUIDirectInputDevice8A@@JPBD@Z
 // STUB: LEGORACERS2 0x4aed00
 int FUN_004aed00(IDirectInputDevice8A*, long, const char*)
@@ -1327,74 +962,6 @@ int FUN_004aed00(IDirectInputDevice8A*, long, const char*)
 int cInputManager::VTable0x04()
 {
 	return 0;
-}
-
-// autostub: ?FUN_004b08a0@cSoundManager@@QAEPAVcSoundSample@@PBD@Z
-// STUB: LEGORACERS2 0x4b08a0
-cSoundSample* cSoundManager::FUN_004b08a0(const char*)
-{
-	return 0;
-}
-
-// autostub: ??0cSoundSample@@QAE@XZ
-// STUB: LEGORACERS2 0x4b0a20
-cSoundSample::cSoundSample()
-{
-}
-
-// autostub: ?FUN_004b0a40@cSoundSample@@QAEXXZ
-// STUB: LEGORACERS2 0x4b0a40
-void cSoundSample::FUN_004b0a40()
-{
-}
-
-// autostub: ??1cSoundSample@@QAE@XZ
-// STUB: LEGORACERS2 0x4b0a80
-cSoundSample::~cSoundSample()
-{
-}
-
-// autostub: ?FUN_004b0a90@cSoundSample@@QAEXXZ
-// STUB: LEGORACERS2 0x4b0a90
-void cSoundSample::FUN_004b0a90()
-{
-}
-
-// autostub: ?FUN_004b0d80@cSoundManager@@QAEXXZ
-// STUB: LEGORACERS2 0x4b0d80
-void cSoundManager::FUN_004b0d80()
-{
-}
-
-// autostub: ?FUN_004b0df0@cSoundManager@@QAEXPBUsVec3@@PAU2@@Z
-// STUB: LEGORACERS2 0x4b0df0
-void cSoundManager::FUN_004b0df0(const sVec3*, sVec3*)
-{
-}
-
-// autostub: ?FUN_004b0ed0@cSoundManager@@QAEXPBUsVec3@@PAPAUsSoundListener@@@Z
-// STUB: LEGORACERS2 0x4b0ed0
-void cSoundManager::FUN_004b0ed0(const sVec3*, sSoundListener**)
-{
-}
-
-// autostub: ??0cSoundUnk0x34@@QAE@XZ
-// STUB: LEGORACERS2 0x4b0fa0
-cSoundUnk0x34::cSoundUnk0x34()
-{
-}
-
-// autostub: ?FUN_004b0fc0@cSoundUnk0x34@@QAEXXZ
-// cSoundUnk0x34::FUN_004b0fc0: not referenced by our code, but names a call target in the original
-// STUB: LEGORACERS2 0x4b0fc0
-void cSoundUnk0x34::FUN_004b0fc0()
-{
-}
-
-// autostub: ??1cSoundUnk0x34@@QAE@XZ
-// STUB: LEGORACERS2 0x4b1000
-cSoundUnk0x34::~cSoundUnk0x34()
-{
 }
 
 // autostub: ?FUN_004b8f40@cUnk0x54a330@@QAEXH@Z
@@ -1412,6 +979,18 @@ void cUnk0x54a330::FUN_004b9030()
 // autostub: ?FUN_004b9040@cUnk0x54a330@@QAEXPAI0@Z
 // STUB: LEGORACERS2 0x4b9040
 void cUnk0x54a330::FUN_004b9040(unsigned int*, unsigned int*)
+{
+}
+
+// autostub: ?FUN_004b90b0@cUnk0x54a330@@QAEXHPBD@Z
+// STUB: LEGORACERS2 0x4b90b0
+void cUnk0x54a330::FUN_004b90b0(int, const char*)
+{
+}
+
+// autostub: ?FUN_004b9190@cUnk0x54a330@@QAEXHPBD@Z
+// STUB: LEGORACERS2 0x4b9190
+void cUnk0x54a330::FUN_004b9190(int, const char*)
 {
 }
 
@@ -1437,39 +1016,6 @@ void sInputDeviceRecord::FUN_004b9370(const sInputDeviceRecord*)
 // autostub: ?FUN_004b95e0@@YAXXZ
 // STUB: LEGORACERS2 0x4b95e0
 void FUN_004b95e0()
-{
-}
-
-// autostub: ?VTable0x04@cRenderGroupCacheC@@UAEXXZ
-// cRenderGroupCacheC::VTable0x04: not referenced by our code, but names a call target in the original
-// STUB: LEGORACERS2 0x4bd900
-void cRenderGroupCacheC::VTable0x04()
-{
-}
-
-// autostub: ?FUN_004bda20@cUnk0x549dfcRenderGroupView@@QAEXPAUsRenderGroupEntry@@@Z
-// STUB: LEGORACERS2 0x4bda20
-void cUnk0x549dfcRenderGroupView::FUN_004bda20(sRenderGroupEntry*)
-{
-}
-
-// autostub: ?FUN_004bdf00@cUnk0x549dfcView@@QAEHPAUsVec3@@@Z
-// STUB: LEGORACERS2 0x4bdf00
-int cUnk0x549dfcView::FUN_004bdf00(sVec3*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004bdf30@cUnk0x549dfcView@@QAEHM@Z
-// STUB: LEGORACERS2 0x4bdf30
-int cUnk0x549dfcView::FUN_004bdf30(float)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004be5e0@cUnk0x549dfcView@@QAEXPAVcObject@@@Z
-// STUB: LEGORACERS2 0x4be5e0
-void cUnk0x549dfcView::FUN_004be5e0(cObject*)
 {
 }
 
@@ -1519,85 +1065,9 @@ cUnk0x4c3540::cUnk0x4c3540(int, cUnk0x4c3540*)
 {
 }
 
-// autostub: ?FUN_004c5bb0@cModel@@QAEXHH@Z
-// STUB: LEGORACERS2 0x4c5bb0
-void cModel::FUN_004c5bb0(int, int)
-{
-}
-
-// autostub: ?FUN_004c6c90@cModel@@QAEXXZ
-// STUB: LEGORACERS2 0x4c6c90
-void cModel::FUN_004c6c90()
-{
-}
-
-// autostub: ?FUN_004c6d60@cUnk0x38@@QAEXPAV1@@Z
-// STUB: LEGORACERS2 0x4c6d60
-void cUnk0x38::FUN_004c6d60(cUnk0x38*)
-{
-}
-
-// autostub: ?FUN_004c6e80@cModel@@QAEXPAVcFile@@HI@Z
-// STUB: LEGORACERS2 0x4c6e80
-void cModel::FUN_004c6e80(cFile*, int, unsigned int)
-{
-}
-
-// autostub: ?FUN_004c75d0@cUnk0x38@@QAEXPAUsModelBounds@@MM@Z
-// STUB: LEGORACERS2 0x4c75d0
-void cUnk0x38::FUN_004c75d0(sModelBounds*, float, float)
-{
-}
-
 // autostub: ?FUN_004c80d0@cLegoCarBody@@QAEXXZ
 // STUB: LEGORACERS2 0x4c80d0
 void cLegoCarBody::FUN_004c80d0()
-{
-}
-
-// autostub: ?FUN_004e1c80@cMaterialList@@QAEHH@Z
-// STUB: LEGORACERS2 0x4e1c80
-int cMaterialList::FUN_004e1c80(int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004e1e20@cMaterialList@@QAEHPAUsMaterialBinding@@H@Z
-// STUB: LEGORACERS2 0x4e1e20
-int cMaterialList::FUN_004e1e20(sMaterialBinding*, int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004e1e60@cDisplay@@QAEXH@Z
-// STUB: LEGORACERS2 0x4e1e60
-void cDisplay::FUN_004e1e60(int)
-{
-}
-
-// autostub: ?FUN_004e1fa0@cDisplay@@QAEXXZ
-// STUB: LEGORACERS2 0x4e1fa0
-void cDisplay::FUN_004e1fa0()
-{
-}
-
-// autostub: ?FUN_004e2160@sRenderPass@@QAEHPAUsMaterialBinding@@@Z
-// STUB: LEGORACERS2 0x4e2160
-int sRenderPass::FUN_004e2160(sMaterialBinding*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004e24c0@cMaterialList@@QAEPAUsMaterial@@H@Z
-// STUB: LEGORACERS2 0x4e24c0
-sMaterial* cMaterialList::FUN_004e24c0(int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004e67c0@cObjectList@@QAEXM@Z
-// STUB: LEGORACERS2 0x4e67c0
-void cObjectList::FUN_004e67c0(float)
 {
 }
 
@@ -1651,64 +1121,6 @@ int FUN_004f8470(float*, float*, float*, float*, float*, float*, float*, float*)
 	return 0;
 }
 
-// autostub: ?FUN_004f90e0@@YAHH@Z
-// STUB: LEGORACERS2 0x4f90e0
-int FUN_004f90e0(int)
-{
-	return 0;
-}
-
-// autostub: ??0cUnk0x4f9100@@QAE@XZ
-// STUB: LEGORACERS2 0x4f9100
-cUnk0x4f9100::cUnk0x4f9100()
-{
-}
-
-// autostub: ??0cUnk0x4f9100@@QAE@H@Z
-// STUB: LEGORACERS2 0x4f9110
-cUnk0x4f9100::cUnk0x4f9100(int)
-{
-}
-
-// autostub: ?FUN_004f9150@cUnk0x4f9100@@QAEXXZ
-// STUB: LEGORACERS2 0x4f9150
-void cUnk0x4f9100::FUN_004f9150()
-{
-}
-
-// autostub: ?FUN_004f9490@cUnk0x4f9100@@QAEXHHHH@Z
-// STUB: LEGORACERS2 0x4f9490
-void cUnk0x4f9100::FUN_004f9490(int, int, int, int)
-{
-}
-
-// autostub: ??1cUnk0x4f9100@@QAE@XZ
-// STUB: LEGORACERS2 0x4f9640
-cUnk0x4f9100::~cUnk0x4f9100()
-{
-}
-
-// autostub: ?FUN_004f96a0@cUnk0x4f9100@@QAEHPAV1@@Z
-// STUB: LEGORACERS2 0x4f96a0
-int cUnk0x4f9100::FUN_004f96a0(cUnk0x4f9100*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004fa210@cUnk0x4f9100@@QAEHPAUsVec3@@0PAUsUnk0x4d81b0@@@Z
-// STUB: LEGORACERS2 0x4fa210
-int cUnk0x4f9100::FUN_004fa210(sVec3*, sVec3*, sUnk0x4d81b0*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004fa2b0@cUnk0x4f9100@@QAEHPAVcUnk0x505300@@PAUsContact@@@Z
-// STUB: LEGORACERS2 0x4fa2b0
-int cUnk0x4f9100::FUN_004fa2b0(cUnk0x505300*, sContact*)
-{
-	return 0;
-}
-
 // autostub: ??1sCollisionEntry@@QAE@XZ
 // STUB: LEGORACERS2 0x4fb680
 sCollisionEntry::~sCollisionEntry()
@@ -1719,6 +1131,27 @@ sCollisionEntry::~sCollisionEntry()
 // STUB: LEGORACERS2 0x4fb7f0
 void sUnk0x4c06d0::FUN_004fb7f0(void*)
 {
+}
+
+// autostub: ?FUN_00509a90@cUnk0x4fa9a0@@QAEHPAVcUnk0x505300@@PAX@Z
+// STUB: LEGORACERS2 0x509a90
+int cUnk0x4fa9a0::FUN_00509a90(cUnk0x505300*, void*)
+{
+	return 0;
+}
+
+// autostub: ?FUN_00509c40@cUnk0x4fa9a0@@QAEHPAMPAX@Z
+// STUB: LEGORACERS2 0x509c40
+int cUnk0x4fa9a0::FUN_00509c40(float*, void*)
+{
+	return 0;
+}
+
+// autostub: ?FUN_00509d00@cUnk0x4fa9a0@@QAEHPAM0@Z
+// STUB: LEGORACERS2 0x509d00
+int cUnk0x4fa9a0::FUN_00509d00(float*, float*)
+{
+	return 0;
 }
 
 // autostub: ?FUN_0050b4a0@sHullTriangle@@QAEHPAMMH@Z
@@ -1742,10 +1175,21 @@ int sHullTriangle::FUN_0050c410(void*, int)
 	return 0;
 }
 
-// autostub: ??0CBaseObject@@QAE@PBD@Z - not annotated (tools/stub_addresses.txt)
-// DirectShow base classes (strmbase) called by ctlutil.cpp / wxlist.cpp / mtype.cpp. combase.cpp
-CBaseObject::CBaseObject(const char*)
+// autostub: ?RemoveHeadI@CBaseList@@IAEPAXXZ
+void* CBaseList::RemoveHeadI()
 {
+	return 0;
+}
+
+// autostub: ??0CMediaType@@QAE@ABU_AMMediaType@@@Z
+CMediaType::CMediaType(const _AMMediaType&)
+{
+}
+
+// autostub: ?CreateMediaType@@YGPAU_AMMediaType@@PBU1@@Z
+_AMMediaType* __stdcall CreateMediaType(const _AMMediaType*)
+{
+	return 0;
 }
 
 // autostub: ?VTable0x54@cBonusAIObject@@UAEXXZ - not annotated (tools/stub_addresses.txt)
@@ -1886,9 +1330,10 @@ void cDisplay::VTable0x0bc(int)
 {
 }
 
-// autostub: ?VTable0x0e8@cDisplay@@UAEXXZ
-void cDisplay::VTable0x0e8()
+// autostub: ?VTable0x0e8@cDisplay@@UAEHXZ
+int cDisplay::VTable0x0e8()
 {
+	return 0;
 }
 
 // autostub: ?VTable0x110@cDisplay@@UAEXXZ
@@ -1927,12 +1372,12 @@ cDisplay::cDisplay()
 {
 }
 
-// autostub: ?FUN_0045f610@cGameManager@@QAEXXZ - 0x45f610 is annotated at src/materialfx.cpp:602
+// autostub: ?FUN_0045f610@cGameManager@@QAEXXZ - 0x45f610 is annotated at src/materialfx.cpp:598
 void cGameManager::FUN_0045f610()
 {
 }
 
-// autostub: ?FUN_0045f6c0@cGameManager@@QAEXXZ - 0x45f6c0 is annotated at src/materialfx.cpp:616
+// autostub: ?FUN_0045f6c0@cGameManager@@QAEXXZ - 0x45f6c0 is annotated at src/materialfx.cpp:612
 void cGameManager::FUN_0045f6c0()
 {
 }
@@ -1978,12 +1423,6 @@ void cMiniFigPart::FUN_00453210(int)
 // Unannotated placeholder virtual (cMobileBody 0x3c = 0x4038e0), moved from stubs.cpp with g42's signature (cUnk0x54::VTable0x24 is real in mobilebody.cpp).
 void cMobileBody::Body0x3c(int, int)
 {
-}
-
-// autostub: ?VTable0x08@cMobileBody@@UAEHXZ
-int cMobileBody::VTable0x08()
-{
-	return 0;
 }
 
 // autostub: ?VTable0x10@cMobileBody@@UAEXH@Z

@@ -1,0 +1,664 @@
+#include "firework.h"
+
+#include "dustpuffs.h"
+#include "effectsmanager.h"
+#include "flare.h"
+#include "maths.h"
+#include "random.h"
+#include "sounddesc.h"
+
+#include <math.h>
+
+// Compiler-generated: the maths.h 2 pi initialiser (0x4742b0/0x4742c0, g_twoPi at 0x5723d0), the
+// initialiser of the factory below (0x4742d0/0x4742e0) and the atexit destructors of the
+// function-local statics of cFireWork::VTable0x00 (0x474c80 - 0x474d10, empty).
+
+// The unit's own constants (right after pi and the two vtables).
+// GLOBAL: LEGORACERS2 0x532ef8
+const float g_fwDrag = 0.975f;
+
+// GLOBAL: LEGORACERS2 0x532efc
+const float g_fwGravity = 0.025f;
+
+// GLOBAL: LEGORACERS2 0x532f00
+const float g_fwRise = 0.045f;
+
+// GLOBAL: LEGORACERS2 0x532f04
+const float g_fwMaxRise = 1.545f;
+
+// GLOBAL: LEGORACERS2 0x572180
+cFireWorkFactory g_fireWorkFactory("cFireWork");
+
+// FUNCTION: LEGORACERS2 0x474300
+cObject* cFireWorkFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	float* placement = (float*) &p_desc->m_placement;
+	g_unk0x55449c->m_unk0x80->FUN_00475b40((sVec3*) placement, placement[3]);
+	return (cObject*) 1;
+}
+
+// FUNCTION: LEGORACERS2 0x474330
+cFireWork::cFireWork()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x474350
+void cFireWork::VTable0x00()
+{
+	cSoundManager* sm = FUN_004af2f0(1);
+	sName24 launchName("Launch");
+	sName24 squealName("Squeal");
+	sName24 explode1Name("Explode1");
+	sName24 explode2Name("Explode2");
+	sName24 crackleName("Crackle");
+	static sFileName launchFile("Game Data\\sounds\\Firework\\launch01.vag");
+	static sFileName squealFile("Game Data\\sounds\\Firework\\squeal01.vag");
+	static sFileName bang04File("Game Data\\sounds\\Firework\\bang04.vag");
+	static sFileName bang03File("Game Data\\sounds\\Firework\\bang03.vag");
+	static sFileName bang02File("Game Data\\sounds\\Firework\\bang02.vag");
+	static sWeaponSoundDesc launchDesc(sName24("NON C OBJECT"), launchName, launchFile);
+	static sWeaponSoundDesc squealDesc(sName24("NON C OBJECT"), squealName, squealFile);
+	static sWeaponSoundDesc explode1Desc(sName24("NON C OBJECT"), explode1Name, bang04File);
+	static sWeaponSoundDesc explode2Desc(sName24("NON C OBJECT"), explode2Name, bang03File);
+	static sWeaponSoundDesc crackleDesc(sName24("NON C OBJECT"), crackleName, bang02File);
+
+	sm->VTable0x34((sSoundDesc*) &launchDesc, (cObject*) this, 0);
+	sm->VTable0x34((sSoundDesc*) &squealDesc, (cObject*) this, 0);
+	sm->VTable0x34((sSoundDesc*) &explode1Desc, (cObject*) this, 0);
+	sm->VTable0x34((sSoundDesc*) &explode2Desc, (cObject*) this, 0);
+	sm->VTable0x34((sSoundDesc*) &crackleDesc, (cObject*) this, 0);
+
+	m_voices[0] = sm->VTable0x44((cObject*) this, &launchName);
+	m_voices[0]->VTable0x18(1.0f, 1.0f);
+	m_voices[0]->VTable0x1c(1.0f);
+	m_voices[0]->VTable0x08(0x80);
+	m_voices[0]->VTable0x28(1.0f, 0.0f, 0.0f);
+
+	m_voices[1] = sm->VTable0x44((cObject*) this, &squealName);
+	m_voices[1]->VTable0x18(1.0f, 1.0f);
+	m_voices[1]->VTable0x1c(1.0f);
+	m_voices[1]->VTable0x08(0x80);
+	m_voices[1]->VTable0x28(1.0f, 0.0f, 0.0f);
+
+	m_voices[2] = sm->VTable0x44((cObject*) this, &explode1Name);
+	m_voices[2]->VTable0x18(1.0f, 1.0f);
+	m_voices[2]->VTable0x1c(1.0f);
+	m_voices[2]->VTable0x08(0x80);
+	m_voices[2]->VTable0x28(1.0f, 0.0f, 0.0f);
+
+	m_voices[3] = sm->VTable0x44((cObject*) this, &explode2Name);
+	m_voices[3]->VTable0x18(1.0f, 1.0f);
+	m_voices[3]->VTable0x1c(1.0f);
+	m_voices[3]->VTable0x08(0x80);
+	m_voices[3]->VTable0x28(1.0f, 0.0f, 0.0f);
+
+	m_voices[4] = sm->VTable0x44((cObject*) this, &crackleName);
+	m_voices[4]->VTable0x18(1.0f, 1.0f);
+	m_voices[4]->VTable0x1c(1.0f);
+	m_voices[4]->VTable0x08(0x80);
+	m_voices[4]->VTable0x28(1.0f, 0.0f, 0.0f);
+
+	m_texture = FUN_inline_EffectView()->FUN_004c0b70("game data\\common\\textures\\Firework_ember.tga", 0, -1, 1, 1);
+	sUnk0x67a318Tex tex(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	m_tex = tex;
+	sVec3 zero;
+	zero.m_x = 0.0f;
+	zero.m_y = 0.0f;
+	zero.m_z = 0.0f;
+	m_pos = zero;
+	for (int i = 0; i < 256; i++) {
+		m_particles[i] = 0;
+	}
+
+	m_state = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x474d20
+void cFireWork::VTable0x10()
+{
+	cSoundManager* sm = FUN_004af2f0(1);
+	sm->VTable0x3c(m_voices[4]);
+	sm->VTable0x3c(m_voices[3]);
+	sm->VTable0x3c(m_voices[2]);
+	sm->VTable0x3c(m_voices[1]);
+	sm->VTable0x3c(m_voices[0]);
+	sFireWorkNode** slot = m_particles;
+	for (int i = 0x100; i != 0; i--) {
+		g_unk0x67a318.FUN_004bd590((sUnk0x67a318Node*) *slot);
+		*slot = 0;
+		slot++;
+	}
+
+	FUN_inline_EffectView()->FUN_004c0ee0(m_texture, 1);
+}
+
+// Spawns one spark of the rocket's trail from the ring of 256 particles.
+// FUNCTION: LEGORACERS2 0x474db0
+void cFireWork::FUN_00474db0(sVec3 p_pos)
+{
+	sFireWorkNode* node = m_particles[m_next];
+	m_next++;
+	cRandomInt* rnd = &FUN_004b99b0()->m_int1;
+	rnd->m_seed = rnd->m_seed * rnd->m_mul + rnd->m_add;
+	unsigned int green = rnd->m_seed & 0x7f;
+	if (m_next >= 0x100) {
+		m_next = 0;
+	}
+
+	unsigned char bytes[4];
+	bytes[0] = 0x34;
+	bytes[1] = (unsigned char) green;
+	bytes[2] = 0xfc;
+	bytes[3] = 0xff;
+	if (node) {
+		*(unsigned int*) &node->m_blue = *(unsigned int*) bytes;
+		node->m_delay = g_unk0x5790d4;
+		node->m_flag = 0;
+		node->m_pos = p_pos;
+		node->m_vel.m_x = 0.0f;
+		node->m_vel.m_y = 0.0f;
+		node->m_vel.m_z = 0.0f;
+		node->m_state = 1;
+		node->m_size = 0.15f;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x474e70
+int cFireWork::VTable0x04()
+{
+	if (!m_particles[0]) {
+		return 0;
+	}
+
+	float r1 = FUN_004b99b0()->m_float1.FUN_inline_Next();
+	float r2 = FUN_004b99b0()->m_float1.FUN_inline_Next();
+	sVec3 launchVel;
+	launchVel.m_x = (r1 - 1.0f) * 0.3f - 0.15f;
+	launchVel.m_y = 0.0f;
+	launchVel.m_z = (r2 - 1.0f) * 0.3f - 0.15f;
+	sFireWorkNode** slot = m_particles;
+
+	switch (m_state) {
+	case 1: {
+		if (0.0f < m_delay) {
+			m_delay -= g_unk0x5790d4;
+			return 0;
+		}
+
+		cRandomInt* rnd = &FUN_004b99b0()->m_int1;
+		rnd->m_seed = rnd->m_seed * rnd->m_mul + rnd->m_add;
+		switch (rnd->m_seed & 3) {
+		case 0:
+			m_colour = 0xffc0c0c0;
+			break;
+		case 1:
+			m_colour = 0xffc0c040;
+			break;
+		case 2:
+			m_colour = 0xff40c040;
+			break;
+		case 3:
+			m_colour = 0xffc04040;
+			break;
+		}
+
+		m_voices[0]->VTable0x34();
+		m_voices[1]->VTable0x34();
+		m_rocketPos = m_pos;
+		m_rocketVel = launchVel;
+		m_state++;
+	}
+	// fall through
+	case 2:
+	case 3:
+		if (m_state == 2) {
+			if (m_rocketVel.m_y < g_fwMaxRise) {
+				m_rocketVel.m_y += g_fwRise;
+			}
+			else {
+				m_state = 3;
+			}
+		}
+
+		if (!(m_rocketVel.m_y < 0.0f)) {
+			break;
+		}
+
+		m_state++;
+	// fall through
+	case 4: {
+		int burst = 0;
+		switch (m_stage) {
+		case 0:
+			m_voices[2]->VTable0x34();
+			m_crackle = 0;
+			m_stage = 1;
+			burst = 1;
+			break;
+		case 1:
+			m_voices[2]->VTable0x34();
+			m_voices[3]->VTable0x34();
+			m_stage = 2;
+			g_unk0x55449c->m_unk0x64->FUN_00473fb0(&m_rocketPos, 4.0f, 12.0f, 0x200, *(sColour*) &m_colour, 3.0f);
+			m_state = 1;
+			break;
+		case 2:
+			m_voices[3]->VTable0x34();
+			m_crackle = 1;
+			m_stage = 0;
+			burst = 1;
+			break;
+		}
+
+		if (burst) {
+			unsigned int colour = m_colour;
+			float step2 = (g_pi + g_pi) * 0.0625f;
+			float step1 = g_pi * 0.0625f;
+			for (int i = 0; i < 16; i++) {
+				float angle1 = i * step1;
+				float s1 = (float) sin(angle1);
+				cRandomInt* rnd = &FUN_004b99b0()->m_int1;
+				rnd->m_seed = rnd->m_seed * rnd->m_mul + rnd->m_add;
+				for (int j = 0; j < 32; j++) {
+					if (((j ^ i) & 1) == 0) {
+						float angle2 = j * step2;
+						float r = FUN_004b99b0()->m_float1.FUN_inline_Next();
+						sVec3 dir;
+						dir.m_x = (float) sin(angle2) * s1;
+						dir.m_y = -(float) cos(angle1);
+						dir.m_z = -((float) cos(angle2) * s1);
+						dir.FUN_004a4c80();
+						sFireWorkNode* node = *slot;
+						node->m_blue = (unsigned char) colour;
+						node->m_green = (unsigned char) (colour >> 8);
+						node->m_red = (unsigned char) (colour >> 16);
+						node->m_alpha = (unsigned char) (colour >> 24);
+						node->m_pos = m_rocketPos;
+						slot++;
+						node = slot[-1];
+						node->m_vel = dir;
+						node->m_delay = (r - 1.0f) * 2.0f;
+						node->m_state = 1;
+						node->m_size = 0.5f;
+						node->m_flag = 1;
+					}
+				}
+			}
+
+			m_state++;
+		}
+	}
+	// fall through
+	case 5: {
+		int i = 0;
+		sFireWorkNode** scan = m_particles;
+		do {
+			if ((*scan)->m_state != 0) {
+				break;
+			}
+
+			i++;
+			scan++;
+		} while (i < 0x100);
+
+		if (i == 0x100) {
+			m_state = 1;
+		}
+	}
+	}
+
+	if (m_state != 0 && m_state < 4) {
+		m_rocketVel.m_y -= g_fwGravity;
+		sVec3 oldPos = m_rocketPos;
+		m_rocketPos.m_x += m_rocketVel.m_x;
+		m_rocketPos.m_y += m_rocketVel.m_y;
+		m_rocketPos.m_z += m_rocketVel.m_z;
+		sVec3 pos = m_rocketPos;
+		float r = FUN_004b99b0()->m_float1.FUN_inline_Next();
+		unsigned int smoke = 0x80808080;
+		float size = (r - 1.0f) * 0.3f + 0.2f;
+		g_unk0x55449c->m_unk0x78->FUN_00470ad0(&pos, &smoke, 0.1f, *(int*) &size);
+
+		sVec3 delta;
+		delta.m_x = oldPos.m_x - m_rocketPos.m_x;
+		delta.m_y = oldPos.m_y - m_rocketPos.m_y;
+		delta.m_z = oldPos.m_z - m_rocketPos.m_z;
+		float length = (float) sqrt(delta.m_x * delta.m_x + delta.m_y * delta.m_y + delta.m_z * delta.m_z);
+		delta.FUN_004a4c80();
+		float travelled = 0.0f;
+		if (0.0f < length) {
+			float step = length * 0.25f;
+			do {
+				float jitterX = FUN_004b99b0()->m_float1.FUN_inline_Next();
+				float jitterZ = FUN_004b99b0()->m_float1.FUN_inline_Next();
+				FUN_00474db0(pos);
+				float x = ((jitterX - 1.0f) * 0.3f - 0.15f) + pos.m_x;
+				float z = ((jitterZ - 1.0f) * 0.3f - 0.15f) + pos.m_z;
+				pos.m_z = delta.m_z + z;
+				pos.m_x = delta.m_x + x;
+				pos.m_y = pos.m_y + delta.m_y;
+				travelled += step;
+			} while (travelled < length);
+		}
+
+		m_voices[0]->VTable0x20(m_rocketPos.m_x, m_rocketPos.m_y, m_rocketPos.m_z);
+		m_voices[1]->VTable0x20(m_rocketPos.m_x, m_rocketPos.m_y, m_rocketPos.m_z);
+		m_voices[2]->VTable0x20(m_pos.m_x, m_pos.m_y, m_pos.m_z);
+		m_voices[3]->VTable0x20(m_pos.m_x, m_pos.m_y, m_pos.m_z);
+		m_voices[4]->VTable0x20(m_pos.m_x, m_pos.m_y, m_pos.m_z);
+		m_voices[0]->VTable0x24(m_rocketVel.m_x, m_rocketVel.m_y, m_rocketVel.m_z);
+		m_voices[1]->VTable0x24(m_rocketVel.m_x, m_rocketVel.m_y, m_rocketVel.m_z);
+		m_voices[2]->VTable0x24(0.0f, 0.0f, 0.0f);
+		m_voices[3]->VTable0x24(0.0f, 0.0f, 0.0f);
+		m_voices[4]->VTable0x24(0.0f, 0.0f, 0.0f);
+	}
+
+	slot = m_particles;
+	for (int k = 0; k < 0x100; k++, slot++) {
+		sFireWorkNode* p = *slot;
+		if (!p || p->m_state == 0) {
+			continue;
+		}
+
+		int blue = p->m_blue;
+		int green = p->m_green;
+		int red = p->m_red;
+		sVec3 vel = p->m_vel;
+		sVec3 newPos;
+		newPos.m_x = vel.m_x + p->m_pos.m_x;
+		newPos.m_y = vel.m_y + p->m_pos.m_y;
+		newPos.m_z = vel.m_z + p->m_pos.m_z;
+		int state = p->m_state;
+		if (state == 1) {
+			int count = 0;
+			if (p->m_flag == 0) {
+				green += 0x10;
+			}
+			else {
+				red += 4;
+				green += 4;
+				blue += 4;
+			}
+
+			if (p->m_size < 0.3f) {
+				p->m_size += 0.04f;
+			}
+
+			if (red < 0xff) {
+				count = 1;
+			}
+			else {
+				red = 0xff;
+			}
+
+			if (green < 0xff) {
+				count++;
+			}
+			else {
+				green = 0xff;
+			}
+
+			if (blue < 0xff) {
+				count++;
+			}
+			else {
+				blue = 0xff;
+			}
+
+			if ((unsigned int) count < 3) {
+				p->m_state = 2;
+			}
+		}
+		else if (state == 2) {
+			int count = 0;
+			if (p->m_flag == 0) {
+				red -= 0x10;
+				green -= 0x10;
+				blue -= 0x10;
+			}
+			else {
+				red -= 2;
+				green -= 2;
+				blue -= 2;
+			}
+
+			if (p->m_size > 0.0f) {
+				p->m_size -= 0.001f;
+			}
+
+			if (red > 0) {
+				count = 1;
+			}
+			else {
+				red = 0;
+			}
+
+			if (green > 0) {
+				count++;
+			}
+			else {
+				green = 0;
+			}
+
+			if (blue > 0) {
+				count++;
+			}
+			else {
+				blue = 0;
+			}
+
+			if (count == 0) {
+				p->m_delay -= g_unk0x5790d4;
+				if (p->m_delay < 0.0f) {
+					int crackle = 0;
+					if (m_crackle != 0 && p->m_flag == 1) {
+						cRandomInt* rnd = &FUN_004b99b0()->m_int1;
+						rnd->m_seed = rnd->m_mul * rnd->m_seed + rnd->m_add;
+						if ((rnd->m_seed & 3) == 0) {
+							crackle = 1;
+						}
+					}
+
+					if (crackle) {
+						red = 0xfa;
+						green = 0xfa;
+						blue = 0xfa;
+						p->m_size = 2.0f;
+						p->m_state++;
+						if (k & 1) {
+							m_voices[4]->VTable0x34();
+						}
+
+						unsigned int dust = 0x40404040;
+						float one = 1.0f;
+						g_unk0x55449c->m_unk0x78->FUN_00470ad0(&p->m_pos, &dust, 1.0f, *(int*) &one);
+						p->m_delay = 0.0f;
+					}
+					else {
+						p->m_state = 0;
+						p->m_delay = 0.0f;
+					}
+				}
+			}
+		}
+		else if (state == 3) {
+			p->m_size -= 0.2f;
+			red -= 0x19;
+			green -= 0x19;
+			blue -= 0x19;
+			if (p->m_size <= 0.0f) {
+				p->m_state = 0;
+			}
+		}
+
+		if (p->m_flag == 0) {
+			vel.m_y = vel.m_y - 0.0005f;
+		}
+		else {
+			vel.m_x = vel.m_x * g_fwDrag;
+			vel.m_z = vel.m_z * g_fwDrag;
+			vel.m_y = vel.m_y * g_fwDrag - 0.005f;
+		}
+
+		p->m_pos = newPos;
+		p->m_width = p->m_size;
+		p->m_height = p->m_size;
+		p->m_vel = vel;
+		p->m_red = (unsigned char) red;
+		p->m_green = (unsigned char) green;
+		p->m_blue = (unsigned char) blue;
+	}
+
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4758d0
+void cFireWork::VTable0x08()
+{
+	if (m_particles[0]) {
+		int h = FUN_inline_EffectView()->FUN_004bdf00(&m_pos);
+		FUN_inline_EffectView()->m_unk0x7c->VTable0x00(4, 0, this, h);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x475900
+void cFireWork::VTable0x0c(int p_a)
+{
+	FUN_inline_EffectView()->VTable0x124(5);
+	sFireWorkNode** slot = m_particles;
+	int i = 0;
+	for (;;) {
+		if (*slot && (*slot)->m_state != 0) {
+			break;
+		}
+
+		i++;
+		slot++;
+		if (i >= 0x100) {
+			FUN_inline_EffectView()->VTable0x124(6);
+			return;
+		}
+	}
+
+	sFireWorkNode* first = *slot;
+	FUN_inline_EffectView()->FUN_inline_SetSprite(first->m_tex.m_unk0x00, first->m_unk0x48, first->m_width, first->m_unk0x34);
+	if (i < 0x100) {
+		for (int n = 0x100 - i; n != 0; n--) {
+			sFireWorkNode* node = *slot;
+			if (node && node->m_state != 0) {
+				FUN_inline_EffectView()->VTable0x148((sUnk0x67a318Node*) node);
+			}
+
+			slot++;
+		}
+	}
+
+	FUN_inline_EffectView()->VTable0x124(6);
+}
+
+// FUNCTION: LEGORACERS2 0x4759a0
+void cFireWork::FUN_004759a0(sVec3* p_pos)
+{
+	m_state = 0;
+	m_pos = *p_pos;
+	m_stage = 0;
+	m_next = 0;
+	m_crackle = 0;
+	sFireWorkNode** slot = m_particles;
+	if (!*slot) {
+		for (int i = 0x100; i != 0; i--) {
+			sFireWorkNode* node = (sFireWorkNode*) g_unk0x67a318.FUN_004bd4f0();
+			*slot = node;
+			if (node) {
+				node->m_delay = 0.0f;
+				node->m_state = 0;
+				node->m_size = 0.0f;
+				node->m_flag = 0;
+				node->m_unk0x5c = 0;
+				node->m_unk0x48 = 4;
+				node->m_unk0x34 = 1.0f;
+				node->m_tex = m_tex;
+			}
+
+			slot++;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x475a50
+cUnk0x475a50::cUnk0x475a50()
+{
+	for (int i = 0; i < 4; i++) {
+		m_fireworks[i] = new cFireWork;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x475a90
+cUnk0x475a50::~cUnk0x475a50()
+{
+	for (int i = 3; i >= 0; i--) {
+		delete m_fireworks[i];
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x475ab0
+void cUnk0x475a50::FUN_00475ab0()
+{
+	m_enabled = 0;
+	for (int i = 0; i < 4; i++) {
+		m_fireworks[i]->VTable0x00();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x475ad0
+void cUnk0x475a50::FUN_00475ad0()
+{
+	for (int i = 0; i < 4; i++) {
+		m_fireworks[i]->VTable0x10();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x475af0
+int cUnk0x475a50::FUN_00475af0()
+{
+	if (m_enabled == 0) {
+		return 1;
+	}
+
+	for (int i = 0; i < 4; i++) {
+		m_fireworks[i]->VTable0x04();
+	}
+
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x475b20
+void cUnk0x475a50::FUN_00475b20()
+{
+	if (m_enabled != 0) {
+		for (int i = 0; i < 4; i++) {
+			m_fireworks[i]->VTable0x08();
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x475b40
+void cUnk0x475a50::FUN_00475b40(sVec3* p_pos, float p_delay)
+{
+	for (int i = 0; i < 4; i++) {
+		if (m_fireworks[i]->m_state == 0) {
+			m_fireworks[i]->m_delay = p_delay;
+			m_fireworks[i]->FUN_004759a0(p_pos);
+			return;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x475b80
+void cUnk0x475a50::FUN_00475b80(int p_enable)
+{
+	m_enabled = p_enable;
+	for (int i = 0; i < 4; i++) {
+		m_fireworks[i]->m_state = p_enable != 0;
+	}
+}
