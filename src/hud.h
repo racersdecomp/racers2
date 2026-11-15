@@ -51,13 +51,19 @@ struct sHudStats {
 	float* m_unk0x88;     // 0x88
 };
 
-// The car's body object (cHudCar::m_unk0x1e8): a game object (it has a cUnk0x54 at +0x54 and is tested
-// with cObject::FUN_004aa540) with a velocity at +0x118. Its real class is not known.
-class sHudBody : public cObject {
+// The car's body object (cHudCar::m_unk0x1e8): a game object (cObject with a cUnk0x54 pointer at +0x54, a
+// cMobileBody at +0x58 whose velocity is at +0x118). Its real class is not known; cGeneralMobile has the
+// same layout.
+class sHudBody : public cGeneralMobile {
 public:
-	char m_unk0x58[0x118 - 0x58]; // 0x58
-	sVec3 m_unk0x118;             // 0x118 velocity
+	sVec3* FUN_inline_Velocity() { return &m_unk0xc0; }
 };
+
+// The cMobileBody part of an object. Taking a reference keeps the conversion free of a null check.
+inline cMobileBody& FUN_inline_Body(cGeneralMobile& p_object)
+{
+	return p_object;
+}
 
 struct sHudRacer {
 	sHudBody* m_key;      // 0x00 matches cHudCar::m_unk0x1e8
@@ -79,7 +85,8 @@ struct sHudSettings {
 	int m_unk0x10;         // 0x10
 	int m_unk0x14;         // 0x14
 	int m_unk0x18;         // 0x18 number of cars
-	char m_unk0x1c[0x0c];  // 0x1c
+	int m_unk0x1c;         // 0x1c camera setting
+	char m_unk0x20[8];     // 0x20
 	cHudCar* m_cars[8];    // 0x28
 };
 extern sHudSettings* g_unk0x53e3c0;
@@ -214,6 +221,7 @@ struct sUnk0x554478 {
 	char m_unk0x00[0x58]; // 0x00
 	int m_unk0x58;        // 0x58
 	int FUN_00406980(cObject* p_car);
+	cHudCar* FUN_004067e0(cObject* p_car); // the car ahead of p_car (mode 3)
 };
 extern sUnk0x554478* g_unk0x554478;
 
@@ -293,6 +301,12 @@ struct sUnk0x554474 {
 extern sUnk0x554474* g_unk0x554474;
 extern int g_unk0x554450;
 
+// The foyer's hot spot owner (g_unk0x55447c, foyerhotspot.h) as far as the HUD uses it: it gives the
+// position the arrow points at.
+struct sHudFoyer {
+	int FUN_0043abf0(sVec3* p_pos);
+};
+
 // Bit fields of cObject::m_flags used by the HUD.
 struct sHudObjectFlags {
 	unsigned int m_unk0 : 3;
@@ -369,7 +383,7 @@ public:
 	void FUN_004307a0();               // 0x4307a0: name and time of every finisher
 	void FUN_00430ee0();               // 0x430ee0
 	void FUN_00430f60();               // 0x430f60
-	void FUN_004310a0(float p_time);   // 0x4310a0 (3660 bytes)
+	void FUN_004310a0(float p_time);   // 0x4310a0 (3660 bytes): move the arrow
 	void FUN_00431f10(float p_time);   // 0x431f10 (723 bytes)
 	void FUN_00432310(float p_time);   // 0x432310 (1435 bytes)
 	void FUN_0042f620();               // 0x42f620 (2662 bytes)
@@ -391,9 +405,9 @@ public:
 	cOverlayText* m_texts[0x11];    // 0x70
 	sOverlaySprite* m_sprites[0x3b]; // 0xb4
 	cHudArrow* m_arrow;         // 0x1a0
-	int m_unk0x1a4;             // 0x1a4
+	float m_unk0x1a4;           // 0x1a4 timer / bob phase of the arrow
 	int m_unk0x1a8;             // 0x1a8
-	int m_unk0x1ac[3];          // 0x1ac
+	float m_unk0x1ac[3];        // 0x1ac velocity of the arrow
 	int m_unk0x1b8;             // 0x1b8
 	float m_unk0x1bc;           // 0x1bc
 	float m_unk0x1c0;           // 0x1c0

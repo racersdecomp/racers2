@@ -137,3 +137,15 @@ void sUnk0x5544b4::FUN_00498100()
 void cHud::FUN_0042d6e0()
 {
 }
+
+// STUB: LEGORACERS2 0x4067e0
+cHudCar* sUnk0x554478::FUN_004067e0(cObject* p_car)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x43abf0
+int sHudFoyer::FUN_0043abf0(sVec3* p_pos)
+{
+	return 0;
+}

@@ -1,6 +1,8 @@
 #include "hud.h"
 
 #include "camera.h"
+#include "checkpoint.h"
+#include "foyerhotspot.h"
 #include "maths.h"
 
 #include <math.h>
@@ -1197,7 +1199,7 @@ void cHud::FUN_00430ee0()
 // FUNCTION: LEGORACERS2 0x430f60
 void cHud::FUN_00430f60()
 {
-	sVec3* velocity = &m_unk0x64->m_unk0x1e8->m_unk0x118;
+	sVec3* velocity = m_unk0x64->m_unk0x1e8->FUN_inline_Velocity();
 	float speed = (float) sqrt(velocity->FUN_inline_LengthSq()) * g_unk0x530730;
 	if (speed < m_unk0x1f4) {
 		m_unk0x1f8 = g_unk0x5790d4 + m_unk0x1f8;
@@ -1237,9 +1239,353 @@ void cHud::FUN_00430f60()
 	}
 }
 
-// STUB: LEGORACERS2 0x4310a0
+// GLOBAL: LEGORACERS2 0x530748
+const float g_unk0x530748 = 10.0f;
+
+// GLOBAL: LEGORACERS2 0x53074c
+const float g_unk0x53074c = 0.5f;
+
+// GLOBAL: LEGORACERS2 0x530750
+const float g_unk0x530750 = 0.2f;
+
+// GLOBAL: LEGORACERS2 0x530924
+const float g_unk0x530924 = 25.0f;
+
+// GLOBAL: LEGORACERS2 0x530928
+const float g_unk0x530928 = 12.0f;
+
+// GLOBAL: LEGORACERS2 0x53092c
+const float g_unk0x53092c = 0.65f;
+
+// The chase offset of the arrow in front of the camera for the three camera settings.
+static void FUN_inline_ChaseOffset(sVec3* p_offset, int p_setting)
+{
+	if (p_setting == 0) {
+		*p_offset = g_unk0x56bb78;
+	}
+	else if (p_setting == 1) {
+		*p_offset = g_unk0x56bbe0;
+	}
+	else if (p_setting == 2) {
+		*p_offset = g_unk0x56bbd0;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4310a0
 void cHud::FUN_004310a0(float p_time)
 {
+	sMatrix33 camMatrix;
+	sVec3 camPos;
+	sVec3* pos;
+	cMobileBody& arrowBody = *m_arrow;
+	if (g_unk0x554470->m_unk0x17c->m_flags & 0x400) {
+		camMatrix = *FUN_inline_Body(*m_unk0x64->m_unk0x1e8).GetMatrix();
+		pos = FUN_inline_Body(*m_unk0x64->m_unk0x1e8).GetPos();
+	}
+	else {
+		camMatrix = *(*m_unk0x6c).GetMatrix();
+		pos = (*m_unk0x6c).GetPos();
+	}
+	camPos = *pos;
+
+	// What the arrow points at: delta is the vector to it, targetPos / targetMatrix its placement.
+	sVec3 delta;
+	sVec3 targetPos;
+	sMatrix33 targetMatrix;
+	float dist;
+	int targetIndex;
+	float threshold;
+	if (g_unk0x53e3c0->m_mode == 3) {
+		cHudCar* target = g_unk0x554478->FUN_004067e0(m_unk0x64);
+		delta = *FUN_inline_Body(*target->m_unk0x1e8).GetPos();
+		sVec3* own = FUN_inline_Body(*m_unk0x64->m_unk0x1e8).GetPos();
+		delta.m_x = delta.m_x - own->m_x;
+		delta.m_y = delta.m_y - own->m_y;
+		delta.m_z = delta.m_z - own->m_z;
+		sVec3 direction = delta;
+		dist = direction.FUN_004a4c80();
+		targetIndex = 1;
+		targetPos = *FUN_inline_Body(*target->m_unk0x1e8).GetPos();
+		targetMatrix = *target->m_unk0x1e8->cObject::m_unk0x54->VTable0x18();
+		threshold = target->m_unk0x1e8->m_unk0x48->m_unk0x08->m_radius;
+	}
+	else if (g_unk0x53e3c0->m_mode == 7) {
+		if (!((sHudFoyer*) g_unk0x55447c)->FUN_0043abf0(&targetPos)) {
+			FUN_inline_SetHidden(m_arrow, 0);
+			return;
+		}
+		delta = targetPos;
+		sVec3* own = FUN_inline_Body(*m_unk0x64->m_unk0x1e8).GetPos();
+		delta.m_x = delta.m_x - own->m_x;
+		delta.m_y = delta.m_y - own->m_y;
+		delta.m_z = delta.m_z - own->m_z;
+		dist = (float) sqrt(delta.FUN_00431ef0(delta));
+		targetIndex = 1;
+		targetMatrix = *m_unk0x64->m_unk0x1e8->cObject::m_unk0x54->VTable0x18();
+		threshold = 0.0f;
+		FUN_inline_SetHidden(m_arrow, 1);
+	}
+	else {
+		sRacerProgress* racer = (sRacerProgress*) m_unk0x68;
+		delta = *racer->FUN_004bca80();
+		dist = racer->m_distance;
+		targetIndex = racer->m_nextCheckPoint;
+		cCheckPoint* checkPoint = ((cCheckPointSupervisor*) g_unk0x554474->m_unk0x64)->m_checkPoints[targetIndex - 1];
+		cUnk0x54& checkBody = *checkPoint;
+		targetMatrix = *checkBody.VTable0x18();
+		targetPos = checkPoint->m_gate.m_centre;
+		threshold = checkPoint->m_radius;
+	}
+
+	// Which state the arrow should be in: 2 if it is to hang at the target, 0 if next to the car.
+	int wanted;
+	if (g_unk0x554450 == 4 && g_unk0x554474->m_unk0x58 != 2) {
+		wanted = 0;
+	}
+	else if (g_unk0x554470->m_unk0x17c->m_flags & 0x400) {
+		wanted = 0;
+	}
+	else if (dist <= 100.0f) {
+		sVec3 forward;
+		forward.m_x = camMatrix.m_m[0][2];
+		forward.m_y = camMatrix.m_m[1][2];
+		forward.m_z = camMatrix.m_m[2][2];
+		float limit;
+		float alignment;
+		if (dist >= threshold) {
+			alignment = forward.m_z * delta.m_z + forward.m_y * delta.m_y + forward.m_x * delta.m_x;
+			limit = g_unk0x53092c;
+		}
+		else {
+			if (delta.m_x * targetMatrix.m_m[0][2] + delta.m_y * targetMatrix.m_m[1][2]
+					+ delta.m_z * targetMatrix.m_m[2][2] < 0.0f) {
+				targetMatrix.m_m[0][2] = -targetMatrix.m_m[0][2];
+				targetMatrix.m_m[1][2] = -targetMatrix.m_m[1][2];
+				targetMatrix.m_m[2][2] = -targetMatrix.m_m[2][2];
+			}
+			alignment = camMatrix.m_m[0][2] * targetMatrix.m_m[0][2] + camMatrix.m_m[1][2] * targetMatrix.m_m[1][2]
+				+ camMatrix.m_m[2][2] * targetMatrix.m_m[2][2];
+			limit = 0.0f;
+		}
+		if (limit <= alignment) {
+			wanted = 2;
+		}
+		else {
+			wanted = 0;
+		}
+	}
+	else {
+		wanted = 0;
+	}
+
+	if (m_unk0x1b8 != targetIndex) {
+		m_unk0x1b8 = targetIndex;
+		if (m_unk0x1a8 == 2 && wanted == 2) {
+			wanted = 1;
+		}
+	}
+	int changed = 0;
+	if (m_unk0x1a8 != wanted) {
+		changed = 1;
+		m_unk0x1a8 = wanted != 0 ? 1 : 3;
+	}
+
+	// The new position of the arrow in arrowPos, its axes in right / up / forward.
+	sVec3 arrowPos;
+	sVec3 right;
+	sVec3 up;
+	sVec3 forward;
+	int bob = 1;
+	float bobSize = 0.0f;
+	int state = m_unk0x1a8;
+	if (state == 0) {
+		bobSize = g_unk0x53074c;
+		FUN_inline_ChaseOffset(&arrowPos, g_unk0x53e3c0->m_unk0x1c);
+		if (g_unk0x554470->m_unk0x17c->m_flags & 0x400) {
+			arrowPos.m_x = camMatrix.m_m[0][2];
+			arrowPos.m_z = camMatrix.m_m[2][2];
+			arrowPos.m_y = 0.0f;
+			if (g_unk0x53e3c0->m_unk0x00 == 1) {
+				arrowPos.m_x = arrowPos.m_x * g_unk0x530928;
+				arrowPos.m_z = arrowPos.m_z * g_unk0x530928;
+			}
+			else {
+				arrowPos.m_x = arrowPos.m_x * g_unk0x530924;
+				arrowPos.m_z = arrowPos.m_z * g_unk0x530924;
+			}
+			arrowPos.m_x = camPos.m_x + arrowPos.m_x;
+			arrowPos.m_y = camPos.m_y;
+		}
+		else {
+			arrowPos.FUN_004a4e00(camMatrix);
+			arrowPos.m_x = camPos.m_x + arrowPos.m_x;
+			arrowPos.m_y = camPos.m_y + arrowPos.m_y;
+		}
+		arrowPos.m_z = camPos.m_z + arrowPos.m_z;
+
+		if (g_unk0x554470->m_unk0x17c->m_flags & 0x400) {
+			up.m_x = 0.0f;
+			up.m_y = 1.0f;
+			up.m_z = 0.0f;
+		}
+		else {
+			up.m_x = camMatrix.m_m[0][1];
+			up.m_y = camMatrix.m_m[1][1];
+			up.m_z = camMatrix.m_m[2][1];
+		}
+		float along = delta.m_x * up.m_x + delta.m_y * up.m_y + delta.m_z * up.m_z;
+		forward.m_x = delta.m_x - up.m_x * along;
+		forward.m_y = delta.m_y - up.m_y * along;
+		forward.m_z = delta.m_z - along * up.m_z;
+		if (forward.m_z * forward.m_z + forward.m_x * forward.m_x + forward.m_y * forward.m_y <= 0.001f) {
+			forward.m_x = camMatrix.m_m[0][2];
+			forward.m_y = camMatrix.m_m[1][2];
+			forward.m_z = camMatrix.m_m[2][2];
+		}
+		else {
+			forward.FUN_004a4c80();
+		}
+		right.m_z = forward.m_y * up.m_x - forward.m_x * up.m_y;
+		right.m_x = forward.m_z * up.m_y - forward.m_y * up.m_z;
+		right.m_y = forward.m_x * up.m_z - forward.m_z * up.m_x;
+	}
+	else if (state == 2) {
+		bobSize = g_unk0x530750;
+		if (g_unk0x554450 == 4) {
+			arrowPos = *arrowBody.GetPos();
+		}
+		else {
+			arrowPos = g_unk0x56bbc0;
+			arrowPos.FUN_004a4e00(targetMatrix);
+			arrowPos.m_x = targetPos.m_x + arrowPos.m_x;
+			arrowPos.m_y = targetPos.m_y + arrowPos.m_y;
+			arrowPos.m_z = targetPos.m_z + arrowPos.m_z;
+		}
+		up.m_x = camMatrix.m_m[0][2];
+		up.m_z = camMatrix.m_m[2][2];
+		up.m_y = 0.0f;
+		if (up.m_z * up.m_z + up.m_x * up.m_x <= 0.001f) {
+			up.m_x = 0.0f;
+			up.m_y = 0.0f;
+			up.m_z = 1.0f;
+		}
+		else {
+			up.FUN_004a4c80();
+		}
+		forward.m_x = 0.0f;
+		forward.m_y = -1.0f;
+		forward.m_z = 0.0f;
+		right.m_x = up.m_z;
+		right.m_y = 0.0f;
+		right.m_z = -up.m_x;
+	}
+	else {
+		bob = 0;
+		sVec3 destination;
+		if (state == 1) {
+			if (g_unk0x554450 == 4) {
+				destination = g_unk0x56bd18;
+			}
+			else {
+				destination = g_unk0x56bbc0;
+			}
+			destination.FUN_004a4e00(targetMatrix);
+			destination.m_x = targetPos.m_x + destination.m_x;
+			destination.m_y = targetPos.m_y + destination.m_y;
+		}
+		else {
+			FUN_inline_ChaseOffset(&destination, g_unk0x53e3c0->m_unk0x1c);
+			destination.FUN_004a4e00(camMatrix);
+			destination.m_x = destination.m_x + camPos.m_x;
+			destination.m_y = camPos.m_y + destination.m_y;
+		}
+		destination.m_z = (state == 1 ? targetPos.m_z : camPos.m_z) + destination.m_z;
+		arrowPos = *arrowBody.GetPos();
+		if (changed) {
+			sVec3 flight;
+			flight.m_x = destination.m_x - arrowPos.m_x;
+			flight.m_y = destination.m_y - arrowPos.m_y;
+			flight.m_z = destination.m_z - arrowPos.m_z;
+			float length = (float) sqrt(flight.m_x * flight.m_x + flight.m_y * flight.m_y + flight.m_z * flight.m_z);
+			if (length <= 0.001f) {
+				flight.m_x = 0.0f;
+				flight.m_y = 0.0f;
+				flight.m_z = 0.0f;
+			}
+			else {
+				flight.FUN_004a4c80();
+			}
+			m_unk0x1ac[0] = flight.m_x;
+			m_unk0x1ac[1] = flight.m_y;
+			m_unk0x1ac[2] = flight.m_z;
+			float speed = g_unk0x530744;
+			m_unk0x1ac[0] = speed * m_unk0x1ac[0];
+			m_unk0x1ac[1] = speed * m_unk0x1ac[1];
+			m_unk0x1ac[2] = speed * m_unk0x1ac[2];
+			m_unk0x1a4 = length * g_unk0x56bc70;
+		}
+		arrowPos.m_x = m_unk0x1ac[0] * p_time + arrowPos.m_x;
+		arrowPos.m_y = m_unk0x1ac[1] * p_time + arrowPos.m_y;
+		arrowPos.m_z = m_unk0x1ac[2] * p_time + arrowPos.m_z;
+		m_unk0x1a4 = m_unk0x1a4 - p_time;
+		if (m_unk0x1a4 <= 0.0f) {
+			m_unk0x1a4 = 0.0f;
+			m_unk0x1a8 = m_unk0x1a8 != 1 ? 0 : 2;
+		}
+		up.m_x = 0.0f;
+		up.m_y = 1.0f;
+		up.m_z = 0.0f;
+		forward.m_x = targetPos.m_x;
+		forward.m_y = targetPos.m_y;
+		forward.m_z = targetPos.m_z;
+		sVec3* current = arrowBody.GetPos();
+		forward.m_x = forward.m_x - current->m_x;
+		forward.m_y = forward.m_y - current->m_y;
+		forward.m_z = forward.m_z - current->m_z;
+		forward.m_y = 0.0f;
+		if (forward.m_z * forward.m_z + forward.m_x * forward.m_x <= 0.001f) {
+			forward.m_x = 0.0f;
+			forward.m_y = 0.0f;
+			forward.m_z = 1.0f;
+		}
+		else {
+			forward.FUN_004a4c80();
+		}
+		right.m_x = forward.m_z;
+		right.m_y = 0.0f;
+		right.m_z = -forward.m_x;
+	}
+
+	sMatrix33 orientation;
+	orientation.m_m[0][0] = right.m_x;
+	orientation.m_m[1][0] = right.m_y;
+	orientation.m_m[2][0] = right.m_z;
+	orientation.m_m[0][1] = up.m_x;
+	orientation.m_m[1][1] = up.m_y;
+	orientation.m_m[2][1] = up.m_z;
+	orientation.m_m[0][2] = forward.m_x;
+	orientation.m_m[1][2] = forward.m_y;
+	orientation.m_m[2][2] = forward.m_z;
+	sQuat rotation;
+	rotation.FUN_004a55f0(orientation);
+	sQuat current = *arrowBody.GetRot();
+	rotation.FUN_004a5780(current, rotation, 0.9f);
+	if (bob) {
+		sVec3 offset;
+		offset.m_x = 0.0f;
+		offset.m_y = 0.0f;
+		m_unk0x1a4 = g_unk0x530748 * p_time + m_unk0x1a4;
+		offset.m_z = (float) sin(m_unk0x1a4) * bobSize;
+		sMatrix33 bobMatrix;
+		bobMatrix.FUN_004a4d30(&rotation);
+		offset.FUN_004a4e00(bobMatrix);
+		arrowPos.m_x = offset.m_x + arrowPos.m_x;
+		arrowPos.m_y = offset.m_y + arrowPos.m_y;
+		arrowPos.m_z = offset.m_z + arrowPos.m_z;
+	}
+	arrowBody.SetPos(&arrowPos);
+	arrowBody.SetRot(&rotation);
+	m_arrow->m_unk0x190 = m_unk0x1a8 == 0;
 }
 
 // FUNCTION: LEGORACERS2 0x431ef0
