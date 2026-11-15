@@ -35,16 +35,16 @@ static const float k_unk0x531808 = 0.5f;
 // GLOBAL: LEGORACERS2 0x531800
 static const float k_unk0x531800 = 0.2f;
 
-// GLOBAL: LEGORACERS2 0x5317f8
+// shared pool constant at 0x5317f8 (not annotated)
 static const float k_unk0x5317f8 = 8.0f;
 
-// GLOBAL: LEGORACERS2 0x5317fc
+// shared pool constant at 0x5317fc (not annotated)
 static const float k_unk0x5317fc = 20.0f;
 
-// GLOBAL: LEGORACERS2 0x531890
+// shared pool constant at 0x531890 (not annotated)
 static const float k_unk0x531890 = 0.029297162f;
 
-// GLOBAL: LEGORACERS2 0x531894
+// shared pool constant at 0x531894 (not annotated)
 static const float k_unk0x531894 = 20.0f;
 
 // GLOBAL: LEGORACERS2 0x56eb58

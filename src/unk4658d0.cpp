@@ -1,4 +1,4 @@
-#include "engineconsts.h"
+#include "maths.h"
 #include "maths.h"
 #include "scrollingmenu.h"
 
@@ -57,7 +57,7 @@ sChFrameTable g_unk0x5463d8;
 
 sChFrameTable::sChFrameTable()
 {
-	m_e[3].m_unk0x10 = k_unk0x532784 * g_unk0x52fae0;
+	m_e[3].m_unk0x10 = k_unk0x532784 * 0.05f;
 	m_e[0].m_unk0x0c = m_e[3].m_unk0x10 + k_unk0x53277c;
 	m_e[0].m_unk0x04 = k_unk0x53277c;
 	m_e[0].m_unk0x08 = k_unk0x532780;

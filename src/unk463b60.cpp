@@ -192,7 +192,7 @@ int cCharBuilder::FUN_00464240(float p_time, cInputState* p_input)
 		} else {
 			act = 0;
 			if (cursor && cursor->m_enabled) {
-				act = menu->FUN_00461cc0((int*) cursor);
+				act = menu->FUN_00461cc0(cursor);
 			}
 		}
 		int idx;
