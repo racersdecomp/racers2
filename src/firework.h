@@ -14,6 +14,15 @@
 // "Squeal", "Explode1", "Explode2", "Crackle"). The effects manager (cEffectsManager::m_unk0x80)
 // owns four of them in a cFireWorkSet (0x475a50).
 
+// Layout of sUnk0x67a318Tex without the sVec2 members: the original's cFireWork constructor only
+// clears the texture id (no sVec2 constructor calls).
+struct sFireWorkTex {
+	sFireWorkTex() : m_unk0x00(0) {}
+
+	int m_unk0x00;
+	float m_unk0x04[4];
+};
+
 // A particle of the firework as the node pool's 0x68-byte node is used here. The names are
 // guesses from behaviour (the dust puffs use the same node differently).
 // SIZE 0x68
@@ -65,7 +74,7 @@ public:
 	int m_next;                        // 0x38 next spark particle
 	cSoundVoice* m_voices[5];          // 0x3c launch, squeal, explode1, explode2, crackle
 	sFireWorkNode* m_particles[256];   // 0x50
-	sUnk0x67a318Tex m_tex;             // 0x450
+	sFireWorkTex m_tex;                // 0x450
 	int m_texture;                     // 0x464
 	int m_state;                       // 0x468 0 idle, 1 waiting, 2 and 3 rising, 4 exploding, 5 settling
 	float m_delay;                     // 0x46c

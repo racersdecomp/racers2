@@ -732,17 +732,14 @@ void cAISupervisor::FUN_004b61b0(int p_car, int p_newCar)
 // FUNCTION: LEGORACERS2 0x4b61f0
 sAIAgent* cAISupervisor::FUN_004b61f0(int p_car)
 {
-	int i = 0;
 	sAIAgent** agent = m_agents;
-	while (!*agent || (int) (*agent)->m_car != p_car) {
-		i++;
-		agent++;
-		if (i > 0x1f) {
-			return 0;
+	for (int i = 0; i < 0x20; i++, agent++) {
+		if (*agent && (int) (*agent)->m_car == p_car) {
+			return m_agents[i];
 		}
 	}
 
-	return m_agents[i];
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4b6230

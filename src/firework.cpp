@@ -103,7 +103,7 @@ void cFireWork::VTable0x00()
 
 	m_texture = FUN_inline_EffectView()->FUN_004c0b70("game data\\common\\textures\\Firework_ember.tga", 0, -1, 1, 1);
 	sUnk0x67a318Tex tex(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-	m_tex = tex;
+	*(sUnk0x67a318Tex*) &m_tex = tex;
 	sVec3 zero;
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
@@ -580,7 +580,7 @@ void cFireWork::FUN_004759a0(sVec3* p_pos)
 				node->m_unk0x5c = 0;
 				node->m_unk0x48 = 4;
 				node->m_unk0x34 = 1.0f;
-				node->m_tex = m_tex;
+				node->m_tex = *(sUnk0x67a318Tex*) &m_tex;
 			}
 
 			slot++;
@@ -648,10 +648,11 @@ void cUnk0x475a50::FUN_00475b20()
 // FUNCTION: LEGORACERS2 0x475b40
 void cUnk0x475a50::FUN_00475b40(sVec3* p_pos, float p_delay)
 {
-	for (int i = 0; i < 4; i++) {
-		if (m_fireworks[i]->m_state == 0) {
-			m_fireworks[i]->m_delay = p_delay;
-			m_fireworks[i]->FUN_004759a0(p_pos);
+	cFireWork** p = m_fireworks;
+	for (int i = 0; i < 4; i++, p++) {
+		if ((*p)->m_state == 0) {
+			(*p)->m_delay = p_delay;
+			(*p)->FUN_004759a0(p_pos);
 			return;
 		}
 	}

@@ -796,18 +796,17 @@ void cUnk0x54a330::FUN_004b9030()
 // FUNCTION: LEGORACERS2 0x4b9040
 void cUnk0x54a330::FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec)
 {
-	unsigned int* sec = (unsigned int*) &m_unk0xb4;
-	unsigned int* usec = (unsigned int*) &m_unk0xb8;
-	FUN_004b2960()->VTable0x0c(sec, usec);
-	*usec -= m_unk0x9c.m_real.m_usec;
-	while (*usec & 0x80000000) {
-		*usec += 1000000;
-		(*sec)--;
+	sControllerTimeVal* t = &m_unk0xb4;
+	FUN_004b2960()->VTable0x0c(&m_unk0xb4.m_sec, &m_unk0xb4.m_usec);
+	t->m_usec -= m_unk0x9c.m_real.m_usec;
+	while (t->m_usec & 0x80000000) {
+		t->m_usec += 1000000;
+		t->m_sec--;
 	}
 
-	*sec -= m_unk0x9c.m_real.m_sec;
-	*p_sec = *sec;
-	*p_usec = *usec;
+	t->m_sec -= m_unk0x9c.m_real.m_sec;
+	*p_sec = t->m_sec;
+	*p_usec = t->m_usec;
 }
 
 // FUNCTION: LEGORACERS2 0x4b90b0

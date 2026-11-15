@@ -263,15 +263,25 @@ void cShootingStars::FUN_004aa790()
 	queue->VTable0x00(5, 0, this, (queue->m_unk0x1c - 1) << (queue->m_unk0x14 & 0x1f));
 }
 
+inline sQuat FUN_inline_Quat(const sVec3& p_v, float p_w)
+{
+	sQuat q;
+	q.m_z = p_v.m_z;
+	q.m_y = p_v.m_y;
+	q.m_x = p_v.m_x;
+	q.m_w = p_w;
+	return q;
+}
+
 // FUNCTION: LEGORACERS2 0x479ac0
 void cShootingStars::VTable0x34(int p_unused)
 {
 	if (m_mesh->m_unk0x00 != 0) {
-		sQuat rot;
-		rot.m_x = 0.0f;
-		rot.m_y = 0.0f;
-		rot.m_z = 0.0f;
-		rot.m_w = 1.0f;
+		sVec3 pos;
+		pos.m_z = 0.0f;
+		pos.m_y = 0.0f;
+		pos.m_x = 0.0f;
+		sQuat rot = FUN_inline_Quat(pos, 1.0f);
 		((cV4Renderer*) g_unk0x549dfc)->VTable0x2c(&rot, &g_unk0x679ef0->m_pos);
 		((cV4Renderer*) g_unk0x549dfc)->VTable0x4c(m_mesh);
 	}
