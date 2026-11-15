@@ -60,22 +60,29 @@ def log(*a):
 # ---------------------------------------------------------------------------------------- inputs
 
 def load_table(path):
-	"""stub_addresses.txt: key -> (addr or None for '-', comment)."""
-	tab = {}
+	"""stub_addresses.txt: key -> (addr or None for '-', comment, array dims or ''); and the set of
+	mangled names marked `keep` (emitted even when nothing references them, e.g. a STUB whose only
+	purpose is to name a call target in the original's code)."""
+	tab, keep = {}, set()
 	if not os.path.exists(path):
-		return tab
+		return tab, keep
 	for n, line in enumerate(open(path, encoding='utf-8'), 1):
 		body, _, comment = line.partition('#')
 		body = body.strip()
 		if not body:
 			continue
-		m = re.match(r'^(.*?\S)\s+(0x[0-9a-fA-F]+|-)((?:\s*\[[^\]]+\])*)$', body)
+		m = re.match(r'^(.*?\S)\s+(0x[0-9a-fA-F]+|-)((?:\s*\[[^\]]+\])*)(\s+keep)?$', body)
 		if not m:
 			log('%s:%d: cannot parse %r' % (path, n, line.strip()))
 			continue
 		key = ' '.join(m.group(1).split())
 		tab[key] = (None if m.group(2) == '-' else int(m.group(2), 16), comment.strip(), m.group(3).replace(' ', ''))
-	return tab
+		if m.group(4):
+			if key.startswith('?'):
+				keep.add(key)
+			else:
+				log('%s:%d: `keep` needs the mangled name' % (path, n))
+	return tab, keep
 
 
 def load_function_starts():
@@ -330,9 +337,19 @@ def write_if_changed(path, text):
 
 
 def regenerate(gen, bdir, report):
-	"""From scratch: empty file, link, stub what is unresolved, repeat."""
+	"""From scratch: empty file (plus the `keep` entries), link, stub what is unresolved, repeat."""
 	entries, failed = {}, {}
-	write_if_changed(gen.outpath, gen.render({}))
+	objs, _ = find_objs(bdir)
+	defined = set()
+	for o in objs:
+		defined |= coffsym.read(o)[0]
+	for s in sorted(gen.keep - defined):
+		e, err = gen.make(s)
+		if e is None:
+			failed[s] = err
+		else:
+			entries[s] = e
+	write_if_changed(gen.outpath, gen.render(entries))
 	for it in range(12):
 		ok, out = run_build(bdir)
 		unres, dups, cerr, other = parse_log(out)
@@ -387,7 +404,9 @@ def fast_check(gen, bdir):
 	dup = cur & d_other
 	if dup:
 		return False, '%d stubs are now defined elsewhere' % len(dup)
-	stale = cur - u_other - r_auto
+	stale = cur - u_other - r_auto - gen.keep
+	if gen.keep - cur - d_other:
+		return False, 'a `keep` entry of the table is missing'
 	if stale:
 		return False, '%d stubs are no longer referenced (e.g. %s)' % (len(stale), sorted(stale)[0])
 	entries = {}
@@ -424,9 +443,10 @@ def main():
 	args = ap.parse_args()
 	bdir, src = os.path.abspath(args.build), os.path.abspath(args.src)
 	outpath = os.path.join(src, OUT_NAME)
-	table = load_table(args.table or os.path.join(args.root, 'tools', 'stub_addresses.txt'))
+	table, keep = load_table(args.table or os.path.join(args.root, 'tools', 'stub_addresses.txt'))
 	ann_dirs = [src] + [os.path.join(os.path.dirname(src), 'third_party')]
 	gen = Generator(src, outpath, table, bdir, ann_dirs)
+	gen.keep = keep
 	report = os.path.join(bdir, 'autostub_report.txt')
 
 	if args.rc is None:
