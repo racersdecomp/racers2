@@ -103,7 +103,8 @@ void cKillSphere::FUN_004a2f10()
 				m_flags |= 4;
 			}
 
-			FIND_KILL_SUPERVISOR()->FUN_004b5510(this);
+			cKillSphereSupervisor* sup = FIND_KILL_SUPERVISOR();
+			sup->FUN_004b5510(this);
 			cObject::FUN_004a2f10();
 			return;
 		}
@@ -223,22 +224,23 @@ int cKillBox::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x4b53a0
 int cKillBox::FUN_004b53a0(float* p_pos)
 {
-	float dx = p_pos[0] - m_pos.m_x;
-	float dy = p_pos[1] - m_pos.m_y;
-	float dz = p_pos[2] - m_pos.m_z;
-	if (dx < 0.0f) {
-		dx = -dx;
+	sVec3 d = *(sVec3*) p_pos;
+	d.m_x -= m_pos.m_x;
+	d.m_y -= m_pos.m_y;
+	d.m_z -= m_pos.m_z;
+	if (d.m_x < 0.0f) {
+		d.m_x = -d.m_x;
 	}
 
-	if (dy < 0.0f) {
-		dy = -dy;
+	if (d.m_y < 0.0f) {
+		d.m_y = -d.m_y;
 	}
 
-	if (dz < 0.0f) {
-		dz = -dz;
+	if (d.m_z < 0.0f) {
+		d.m_z = -d.m_z;
 	}
 
-	if (dx < m_halfSize.m_x && dy < m_halfSize.m_y && dz < m_halfSize.m_z) {
+	if (d.m_x < m_halfSize.m_x && d.m_y < m_halfSize.m_y && d.m_z < m_halfSize.m_z) {
 		return 1;
 	}
 
@@ -377,13 +379,8 @@ int cKillSphereSupervisor::FUN_004b55c0(float* p_pos)
 // ---------------------------------------------------------------------------
 
 // FUNCTION: LEGORACERS2 0x4b5680
-cAISection::cAISection(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cAISection::cAISection(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_index(((sAISectionDesc*) p_desc)->m_index), m_unk0xa0(((sAISectionDesc*) p_desc)->m_unk0x78), m_unk0xa2(((sAISectionDesc*) p_desc)->m_unk0x7a), m_unk0xa4(((sAISectionDesc*) p_desc)->m_unk0x7c)
 {
-	sAISectionDesc* desc = (sAISectionDesc*) p_desc;
-	m_index = desc->m_index;
-	m_unk0xa0 = desc->m_unk0x78;
-	m_unk0xa2 = desc->m_unk0x7a;
-	m_unk0xa4 = desc->m_unk0x7c;
 }
 
 // FUNCTION: LEGORACERS2 0x4b56e0
@@ -732,17 +729,14 @@ void cAISupervisor::FUN_004b61b0(int p_car, int p_newCar)
 // FUNCTION: LEGORACERS2 0x4b61f0
 sAIAgent* cAISupervisor::FUN_004b61f0(int p_car)
 {
-	int i = 0;
 	sAIAgent** agent = m_agents;
-	while (!*agent || (int) (*agent)->m_car != p_car) {
-		i++;
-		agent++;
-		if (i > 0x1f) {
-			return 0;
+	for (int i = 0; i < 0x20; i++, agent++) {
+		if (*agent && (int) (*agent)->m_car == p_car) {
+			return m_agents[i];
 		}
 	}
 
-	return m_agents[i];
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4b6230

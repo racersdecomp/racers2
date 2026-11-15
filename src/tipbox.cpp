@@ -85,23 +85,23 @@ void cGfTipBox::FUN_00417d40()
 	m_kind = -1;
 	m_unk0x64 = -1;
 	m_style = -1;
-	m_newStyle = -1;
+	m_source = 0;
+	m_phase = 0;
+	m_timer = 0.0f;
 	m_velocity = sVec2(0.0f, 0.0f);
+	m_newStyle = -1;
 	m_pos = sVec2(0.0f, 0.0f);
 	m_newPos = sVec2(0.0f, 0.0f);
 	m_size = sVec2(0.0f, 0.0f);
 	m_newSize = sVec2(0.0f, 0.0f);
-	m_extraPos = sVec2(0.0f, 0.0f);
-	m_newExtraPos = sVec2(0.0f, 0.0f);
-	m_extraSize = sVec2(0.0f, 0.0f);
-	m_newExtraSize = sVec2(0.0f, 0.0f);
-	m_source = 0;
-	m_phase = 0;
-	m_timer = 0.0f;
 	m_dim = 0;
 	m_newDim = 0;
 	m_hasExtra = 0;
 	m_newHasExtra = 0;
+	m_extraPos = sVec2(0.0f, 0.0f);
+	m_newExtraPos = sVec2(0.0f, 0.0f);
+	m_extraSize = sVec2(0.0f, 0.0f);
+	m_newExtraSize = sVec2(0.0f, 0.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x417e40

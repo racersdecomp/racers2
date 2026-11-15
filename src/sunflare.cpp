@@ -83,10 +83,7 @@ cObjectFactory* g_unk0x547248 = &g_sunFlareFactory;
 cSunFlare::cSunFlare(sObjectDesc* p_desc) : cObject(0xd, p_desc, 0)
 {
 	const sQuat* q = (const sQuat*) &p_desc->m_placement;
-	m_rot.m_x = q->m_x;
-	m_rot.m_y = q->m_y;
-	m_rot.m_z = q->m_z;
-	m_rot.m_w = q->m_w;
+	m_rot = *q;
 }
 
 // FUNCTION: LEGORACERS2 0x46ec10

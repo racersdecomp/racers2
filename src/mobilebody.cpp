@@ -178,7 +178,8 @@ void cUnk0x54::VTable0x24(const sQuat* p_rot)
 // FUNCTION: LEGORACERS2 0x4a6440
 sSurface* cUnk0x54::FUN_004a6440()
 {
-	return g_surfaceManager->GetSurface(*(int*) &m_unk0x58);
+	cSurfaceManagerBase* manager = g_surfaceManager;
+	return manager->GetSurface(*(int*) &m_unk0x58);
 }
 
 // FUNCTION: LEGORACERS2 0x4a6460
@@ -242,17 +243,18 @@ int cMobileBody::FUN_004a6620()
 		// the original calls 0x473140 (xor eax, eax; ret) here
 		return 0;
 	}
-	m_unk0x108.m_x = g_unk0x579118 * m_unk0xb4.m_x;
-	m_unk0x108.m_y = g_unk0x579118 * m_unk0xb4.m_y;
-	m_unk0x108.m_z = g_unk0x579118 * m_unk0xb4.m_z;
-	m_unk0xfc.m_x = g_unk0x579118 * m_unk0xa8.m_x;
-	m_unk0xfc.m_y = g_unk0x579118 * m_unk0xa8.m_y;
-	m_unk0xfc.m_z = g_unk0x579118 * m_unk0xa8.m_z;
+	float k = g_unk0x579118;
+	m_unk0x108.m_x = k * m_unk0xb4.m_x;
+	m_unk0x108.m_y = k * m_unk0xb4.m_y;
+	m_unk0x108.m_z = k * m_unk0xb4.m_z;
+	k = g_unk0x579118;
+	m_unk0xfc.m_x = k * m_unk0xa8.m_x;
+	m_unk0xfc.m_y = k * m_unk0xa8.m_y;
+	m_unk0xfc.m_z = k * m_unk0xa8.m_z;
 	m_unk0xfc.m_y = g_unk0x5790cc * m_unk0x120 + m_unk0xfc.m_y;
 	if (m_unk0x0c & 1) {
-		sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-		m_unk0x108 = zero;
-		m_unk0xfc = zero;
+		m_unk0x108 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		m_unk0xfc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	}
 	return 0;
 }
@@ -510,14 +512,15 @@ void cMobileBody::FUN_004a70c0(const sVec3* p_pos)
 // FUNCTION: LEGORACERS2 0x4a7130
 void cMobileBody::FUN_004a7130(const sQuat* p_rot)
 {
+	sQuat* q = &m_unk0x88;
 	sQuat* parentRot = m_unk0xa4->GetRot();
-	m_unk0x88.m_x = parentRot->m_x;
-	m_unk0x88.m_y = parentRot->m_y;
-	m_unk0x88.m_z = parentRot->m_z;
-	m_unk0x88.m_w = parentRot->m_w;
-	m_unk0x88.m_x = -m_unk0x88.m_x;
-	m_unk0x88.m_y = -m_unk0x88.m_y;
-	m_unk0x88.m_z = -m_unk0x88.m_z;
-	m_unk0x88.m_w = m_unk0x88.m_w;
-	m_unk0x88.FUN_004a5500(*p_rot);
+	q->m_x = parentRot->m_x;
+	q->m_y = parentRot->m_y;
+	q->m_z = parentRot->m_z;
+	q->m_w = parentRot->m_w;
+	q->m_x = -q->m_x;
+	q->m_y = -q->m_y;
+	q->m_z = -q->m_z;
+	q->m_w = q->m_w;
+	q->FUN_004a5500(*p_rot);
 }

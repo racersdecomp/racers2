@@ -19,6 +19,13 @@ No original game code or assets are included. You need your own copy of the game
 The exe has no debug info and no RTTI. The main naming aids are the strings the engine passes to
 its tagged memory allocator and object factory (`cTerrain2`, `cFileCat: File entry list`, ...).
 
+## Documentation
+
+[`docs/`](docs/README.md): how the compiler was identified and how VC6 `/O2` code generation can be
+steered for matching, the verification tooling (emulation-based equivalence testing, running our
+code inside the original game), the engine's architecture, and specifications of the game's file
+formats.
+
 ## Layout
 
 - `tools/gtc.py` - extractor for `GAMEDATA.GTC` (format documented in the file header)

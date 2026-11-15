@@ -296,9 +296,10 @@ void cGameManager::FUN_0045e930(cUnk0x48* p_model, int p_a)
 {
 	int count = g_unk0x570c20;
 	if (count != 0xbe) {
-		g_unk0x570c20 = count + 1;
-		g_unk0x570490[count].m_key = p_model;
-		*(int*) &g_unk0x570490[count].m_value = p_a;
+		sFxFade* e = &g_unk0x570490[count];
+		g_unk0x570c20++;
+		e->m_key = p_model;
+		*(int*) &e->m_value = p_a;
 	}
 }
 

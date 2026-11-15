@@ -728,10 +728,10 @@ found:
 // FUNCTION: LEGORACERS2 0x425460
 wchar_t* cNameEntry::FUN_00425460()
 {
-	if (m_done == 0) {
-		return 0;
+	if (m_done != 0) {
+		return m_name;
 	}
-	return m_name;
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x425480

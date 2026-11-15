@@ -110,8 +110,8 @@ int cSpinner::VTable0x18(float p_dt)
 				float step = direction * desc->m_moveSpeed * p_dt;
 				m_offset += step;
 				if (m_offset < 0.0f || m_offset > desc->m_range) {
-					m_direction = -direction;
 					m_offset -= step;
+					m_direction = -direction;
 				}
 
 				sVec3 p = m_basePos;

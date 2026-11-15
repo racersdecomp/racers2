@@ -232,8 +232,7 @@ public:
 	unsigned int m_pausedTicks;          // 0x94
 	int m_unk0x98;                       // 0x98
 	sControllerTime m_unk0x9c;           // 0x9c
-	int m_unk0xb4;                       // 0xb4
-	int m_unk0xb8;                       // 0xb8
+	sControllerTimeVal m_unk0xb4;        // 0xb4
 	int m_unk0xbc;                       // 0xbc
 	int m_unk0xc0;                       // 0xc0
 	int m_unk0xc4;                       // 0xc4
