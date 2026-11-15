@@ -541,6 +541,24 @@ void cLegoBrick::FUN_004a2fe0()
 	cGeneralMobile::FUN_004a2fe0();
 }
 
+// The statics of 0x43f9b0 / 0x440070: four quaternions built from constant temporaries.
+struct sBrickRotations2 {
+	sBrickRotations2()
+	{
+		*(sVec3*) &m_q[0] = sVec3C(0.0f, 0.0f, 0.0f);
+		m_q[0].m_w = 1.0f;
+		*(sVec3*) &m_q[1] = sVec3C(0.0f, 0.70711f, 0.0f);
+		m_q[1].m_w = 0.70711f;
+		*(sVec3*) &m_q[2] = sVec3C(0.0f, 1.0f, 0.0f);
+		m_q[2].m_w = 0.0f;
+		*(sVec3*) &m_q[3] = sVec3C(0.0f, 0.70711f, 0.0f);
+		m_q[3].m_w = -0.70711f;
+	}
+	~sBrickRotations2() {}
+
+	sQuat m_q[4];
+};
+
 // FUNCTION: LEGORACERS2 0x43f9b0
 int cLegoBrick::VTable0x18(float p_time)
 {
@@ -557,10 +575,9 @@ int cLegoBrick::VTable0x18(float p_time)
 		}
 		FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
 		{
-			float elapsed = m_unk0x1b4 - g_unk0x531458;
-			float span = g_unk0x53145c - g_unk0x531458;
+			p_time = (m_unk0x1b4 - g_unk0x531458) / (g_unk0x53145c - g_unk0x531458);
 			FUN_004a3120(0);
-			m_unk0x180 = elapsed / span;
+			m_unk0x180 = p_time;
 		}
 		if ((m_flags & 2) != 2) {
 			m_flags |= 2;
@@ -593,7 +610,7 @@ int cLegoBrick::VTable0x18(float p_time)
 		if ((state & 8) != 0) {
 			return 1;
 		}
-		static sBrickRotations s_rotations;
+		static sBrickRotations2 s_rotations;
 		cLegoCar* car = m_unk0x18c->m_unk0x58;
 		sLegoCarParams* params = car->m_unk0x1bc;
 		cMobileBody* body = (cMobileBody*) ((char*) car + 0x58);
@@ -725,9 +742,9 @@ int cLegoBrick::FUN_00440060()
 // FUNCTION: LEGORACERS2 0x440070
 sQuat* cLegoBrick::FUN_00440070()
 {
-	static sBrickRotations s_rotations;
+	static sBrickRotations2 s_rotations;
 	int index = m_unk0x190->m_rot;
-	if (index < 0 || index > 3) {
+	if (index < 0 || index >= 4) {
 		return &s_rotations.m_q[0];
 	}
 	return &s_rotations.m_q[index];

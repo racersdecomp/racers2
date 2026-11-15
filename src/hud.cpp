@@ -2206,21 +2206,33 @@ void cHudManager::FUN_00433130()
 	}
 }
 
+// A four-float temporary: each constructor argument passes through its own stack slot.
+struct sHudVec4T {
+	float m_v[4];
+	sHudVec4T() {}
+	sHudVec4T(float p_a, float p_b, float p_c, float p_d)
+	{
+		m_v[3] = p_d;
+		m_v[2] = p_c;
+		m_v[1] = p_b;
+		m_v[0] = p_a;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x433160
 void cHudArrow::FUN_004a2f10()
 {
 	sHudArrowEffect effect;
+	effect.m_unk0x48 = 0;
 	effect.m_unk0x54 = 0;
 	effect.m_unk0x4c = 0;
 	cGeneralMobile::FUN_004a2f10();
-	for (int i = 0; i < 4; i++) {
-		effect.m_vec[0][i] = 0.0f;
-		effect.m_vec[1][i] = 2.0f;
-		effect.m_vec[2][i] = 0.5f;
-		effect.m_vec[3][i] = 0.75f;
-	}
+	*(sHudVec4T*) effect.m_vec[0] = sHudVec4T(0.0f, 0.0f, 0.0f, 0.0f);
+	*(sHudVec4T*) effect.m_vec[1] = sHudVec4T(2.0f, 2.0f, 2.0f, 2.0f);
+	*(sHudVec4T*) effect.m_vec[2] = sHudVec4T(0.5f, 0.5f, 0.5f, 0.5f);
+	*(sHudVec4T*) effect.m_vec[3] = sHudVec4T(0.75f, 0.75f, 0.75f, 0.75f);
 	effect.m_unk0x40 = 10.0f;
-	effect.m_unk0x44 = 0;
+	*(float*) &effect.m_unk0x44 = 0.0f;
 	effect.m_unk0x48 = 7;
 	m_unk0x18c = g_renderer->FUN_004c0770(&effect, 1);
 }

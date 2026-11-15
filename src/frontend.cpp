@@ -1643,27 +1643,28 @@ found:
 // FUNCTION: LEGORACERS2 0x423260
 void cFrontEnd::FUN_00423260()
 {
-	m_unk0x1b8 = 1.0f;
-	m_unk0x1c0 = 0.0f;
-	m_unk0x1bc = 1.0f;
-	m_unk0x1c4 = 0.0f;
+	sVec2& mn = *(sVec2*) &m_unk0x1b8;
+	sVec2& mx = *(sVec2*) &m_unk0x1c0;
+	mn = sVec2(1.0f, 1.0f);
+	mx = sVec2(0.0f, 0.0f);
 	cOverlayText** text = m_texts;
 	int i;
 	for (i = 8; i != 0; i--, text++) {
 		if ((*text)->m_text[0] != 0) {
-			float box[4];
-			(*text)->FUN_004b3f30((sVec2*) &box[2], (sVec2*) &box[0]);
-			if (box[2] < m_unk0x1b8) {
-				m_unk0x1b8 = box[2];
+			sVec2 a;
+			sVec2 b;
+			(*text)->FUN_004b3f30(&a, &b);
+			if (a.m_x < mn.m_x) {
+				mn.m_x = a.m_x;
 			}
-			if (box[3] < m_unk0x1bc) {
-				m_unk0x1bc = box[3];
+			if (a.m_y < mn.m_y) {
+				mn.m_y = a.m_y;
 			}
-			if (box[0] > m_unk0x1c0) {
-				m_unk0x1c0 = box[0];
+			if (b.m_x > mx.m_x) {
+				mx.m_x = b.m_x;
 			}
-			if (box[1] > m_unk0x1c4) {
-				m_unk0x1c4 = box[1];
+			if (b.m_y > mx.m_y) {
+				mx.m_y = b.m_y;
 			}
 		}
 	}
@@ -1671,51 +1672,55 @@ void cFrontEnd::FUN_00423260()
 	for (i = 18; i != 0; i--, page++) {
 		cMenuItem* item = *page;
 		if (item != 0 && item->m_active != 0 && item->m_unk0x24 == 0) {
-			float box[4];
-			box[0] = ((float*) &item->m_boundsMin)[0];
-			box[1] = ((float*) &item->m_boundsMin)[1];
-			box[2] = ((float*) &item->m_boundsMin)[2];
-			box[3] = ((float*) &item->m_boundsMin)[3];
-			if (box[0] < m_unk0x1b8) {
-				m_unk0x1b8 = box[0];
+			sVec2 lo = item->m_boundsMin;
+			sVec2 hi = item->m_boundsMax;
+			if (lo.m_x < mn.m_x) {
+				mn.m_x = lo.m_x;
 			}
-			if (box[1] < m_unk0x1bc) {
-				m_unk0x1bc = box[1];
+			if (lo.m_y < mn.m_y) {
+				mn.m_y = lo.m_y;
 			}
-			if (box[2] > m_unk0x1c0) {
-				m_unk0x1c0 = box[2];
+			if (hi.m_x > mx.m_x) {
+				mx.m_x = hi.m_x;
 			}
-			if (box[3] > m_unk0x1c4) {
-				m_unk0x1c4 = box[3];
+			if (hi.m_y > mx.m_y) {
+				mx.m_y = hi.m_y;
 			}
 		}
 	}
-	if (m_screen == 0x16) {
+	switch (m_screen) {
+	case 0x16: {
 		float lo = m_unk0x1b0 - 0.25f;
 		float hi = m_unk0x1b0 + 0.25f;
-		if (0.0f <= lo) {
+		if (lo >= 0.0f) {
 			m_unk0x1b8 = lo;
 		}
-		if (0.0f <= hi) {
+		if (hi >= 0.0f) {
 			m_unk0x1c0 = hi;
 		}
-	} else if (m_screen == 0x17 && FE_NET->m_unk0x5c == 1) {
-		float box[4];
-		m_texts[1]->FUN_004b3b10(0x10b, 1, 0);
-		m_texts[1]->FUN_004b3f30((sVec2*) &box[2], (sVec2*) &box[0]);
-		if (box[2] < m_unk0x1b8) {
-			m_unk0x1b8 = box[2];
+		break;
+	}
+	case 0x17:
+		if (FE_NET->m_unk0x5c == 1) {
+			sVec2 a;
+			sVec2 b;
+			m_texts[1]->FUN_004b3b10(0x10b, 1, 0);
+			m_texts[1]->FUN_004b3f30(&a, &b);
+			if (a.m_x < mn.m_x) {
+				mn.m_x = a.m_x;
+			}
+			if (a.m_y < mn.m_y) {
+				mn.m_y = a.m_y;
+			}
+			if (b.m_x > mx.m_x) {
+				mx.m_x = b.m_x;
+			}
+			if (b.m_y > mx.m_y) {
+				mx.m_y = b.m_y;
+			}
+			m_texts[1]->FUN_004b3b10(0xf3, 1, 0);
 		}
-		if (box[3] < m_unk0x1bc) {
-			m_unk0x1bc = box[3];
-		}
-		if (box[0] > m_unk0x1c0) {
-			m_unk0x1c0 = box[0];
-		}
-		if (box[1] > m_unk0x1c4) {
-			m_unk0x1c4 = box[1];
-		}
-		m_texts[1]->FUN_004b3b10(0xf3, 1, 0);
+		break;
 	}
 }
 
