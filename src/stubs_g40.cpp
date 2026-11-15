@@ -80,7 +80,3 @@ void cUnk0x554488::FUN_004342a0(void* p_owner)
 void cHudManager::FUN_0042d270()
 {
 }
-
-// The empty string used as a name.
-// GLOBAL: LEGORACERS2 0x553888
-char g_unk0x553888[1];

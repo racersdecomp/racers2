@@ -181,7 +181,7 @@ extern sUnk0x554474* g_unk0x554474;
 extern int g_unk0x554450;
 
 // Bit fields of cObject::m_flags used by the HUD.
-struct sObjectFlags {
+struct sHudObjectFlags {
 	unsigned int m_unk0 : 3;
 	unsigned int m_hidden : 1;   // 0x08
 	unsigned int m_unk4 : 21;
@@ -191,7 +191,7 @@ struct sObjectFlags {
 // Shows or hides an object by bit 3 of its flags.
 inline void FUN_inline_SetHidden(cObject* p_object, int p_visible)
 {
-	sObjectFlags& flags = (sObjectFlags&) p_object->m_flags;
+	sHudObjectFlags& flags = (sHudObjectFlags&) p_object->m_flags;
 	unsigned int hidden = p_visible == 0;
 	if (flags.m_hidden != hidden) {
 		flags.m_hidden = hidden;
@@ -290,9 +290,6 @@ public:
 	float m_unk0x200;           // 0x200
 	float m_unk0x204;           // 0x204
 };
-
-// The empty string (0x553888, in .data) that sName24 constructors are given.
-extern char g_unk0x553888[];
 
 // Head of the description handed to cHud's constructor (the part cObject reads). The names are
 // plain arrays here: the original assigns them without calling sName24's default constructor.
