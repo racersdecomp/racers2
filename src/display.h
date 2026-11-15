@@ -522,7 +522,7 @@ struct sMaterial;
 class cDisplay {
 public:
 	cDisplay();           // 0x4ab9e0
-	void FUN_004ab470();  // 0x4ab470: the destructor
+	static void FUN_004ab470(); // 0x4ab470: the destructor body over g_display (atexit target, no this)
 	// The global g_display registers its destructor with atexit (0x4ab460); in the original that
 	// function is 0x4ab470 itself (the inlined destructor over the global).
 	~cDisplay() { FUN_004ab470(); }
