@@ -8,6 +8,7 @@
 #include "occlusion.h"
 
 class cSourceVertexBuffer;
+struct cUnk0x4faef0;
 
 // Image loaded from a .tga file (0x14 bytes; the loader is 0x4f54a0, the pixel lookup 0x4f5cc0,
 // the destructor 0x4f59c0 / 0x4f5a00). The name and the layout are guesses.
@@ -135,6 +136,11 @@ public:
 	virtual void FUN_004a2fe0();                               // 0x4c8fe0
 	virtual int VTable0x50() { return 0; }
 
+	int FUN_004c3f40(int p_x, int p_z, float* p_out);             // the four corners of a cell
+	int FUN_004c46e0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY);
+	void FUN_004c4970(cUnk0x4faef0* p_hull, int p_nx, int p_nz, float p_unused);
+	void FUN_004c4bf0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY);
+	int FUN_004c4d30(const sVec3* p_pos, float p_radius, int* p_xMin, int* p_zMin, int* p_xMax, int* p_zMax);
 	void FUN_004c9260(sVec3* p_out, unsigned int p_x, int p_y);   // normal at a cell
 	void FUN_004c9370(unsigned char** p_out);                      // 0x4c9370
 	void FUN_004ca630(int p_x, int p_y, unsigned short p_h, sVec3* p_out);
@@ -156,7 +162,6 @@ public:
 	void FUN_004c95b0();
 	void FUN_004c9fa0();
 	void FUN_004ca880(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int* p_width, int* p_height); // grid vertices of a tile
-	int FUN_004c3f40(int p_x, int p_y, float* p_quad); // 4 corners of a cell (stubs_u2.cpp)
 	void FUN_004cb6d0(int p_a, const sVec3* p_pos, int p_b);
 	void FUN_004cbf30();
 	void FUN_004f6eb0(int p_a);
@@ -167,14 +172,22 @@ public:
 	float m_scaleX;                   // 0x138
 	float m_scaleY;                   // 0x13c
 	float m_scaleZ;                   // 0x140
-	char m_unk0x144[0x15c - 0x144];
+	float m_unk0x144;                 // 0x144 1 / m_scaleX
+	char m_unk0x148[4];
+	float m_unk0x14c;                 // 0x14c 1 / m_scaleZ
+	char m_unk0x150[0x15c - 0x150];
 	int m_width;                      // 0x15c
 	int m_height;                     // 0x160
-	char m_unk0x164[0x1bc - 0x164];
+	float m_unk0x164;                 // 0x164 offset of the grid origin
+	float m_unk0x168;                 // 0x168
+	int m_unk0x16c;                   // 0x16c lowest height (bounds)
+	int m_unk0x170;                   // 0x170 highest height (bounds)
+	char m_unk0x174[0x1bc - 0x174];
 	int m_tilesX;                     // 0x1bc
 	int m_tilesY;                     // 0x1c0
 	int m_tileCount;                  // 0x1c4
-	char m_unk0x1c8[0x1d0 - 0x1c8];
+	int m_tileW;                      // 0x1c8 cells per tile along x
+	int m_tileH;                      // 0x1cc
 	sTerrainTile* m_tiles;            // 0x1d0
 	int m_unk0x1d4;                   // 0x1d4
 	int m_unk0x1d8;                   // 0x1d8

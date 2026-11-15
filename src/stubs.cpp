@@ -1093,23 +1093,6 @@ void sFont::FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width)
 {
 }
 
-// STUB: LEGORACERS2 0x4c4140
-sVec3* sUnk0x4faef0Owner::FUN_004c4140(sVec3* p_out)
-{
-	return p_out;
-}
-
-// STUB: LEGORACERS2 0x4c41a0
-sVec3* sUnk0x4faef0Owner::FUN_004c41a0(sVec3* p_out)
-{
-	return p_out;
-}
-
-// STUB: LEGORACERS2 0x4c4cb0
-void sUnk0x4faef0Owner::FUN_004c4cb0(cUnk0x4faef0* p_hull, void* p_a, int p_b)
-{
-}
-
 // STUB: LEGORACERS2 0x4c5bb0
 void cModel::FUN_004c5bb0(int p_a, int p_b)
 {
@@ -1154,17 +1137,6 @@ int cMaterialList::FUN_004e1c80(int p_type)
 
 // STUB: LEGORACERS2 0x4e67c0
 void cObjectList::FUN_004e67c0(float p_time)
-{
-}
-
-// STUB: LEGORACERS2 0x4ee6d0
-HWND FUN_004ee6d0()
-{
-	return 0;
-}
-
-// STUB: LEGORACERS2 0x4f50e0
-cUnk0x4f50e0::cUnk0x4f50e0()
 {
 }
 
@@ -1267,11 +1239,6 @@ int cUnk0x4f9100::FUN_004fa2b0(cUnk0x505300* p_box, sContact* p_out)
 
 // STUB: LEGORACERS2 0x4fb680
 sCollisionEntry::~sCollisionEntry()
-{
-}
-
-// STUB: LEGORACERS2 0x508ee0
-void cUnk0x4fa9a0::FUN_00508ee0()
 {
 }
 

@@ -44,12 +44,6 @@ cSourceVertexBuffer::cSourceVertexBuffer(unsigned short p_flags, short p_count, 
 	m_stride = p_align - 1 + m_stride & mask;
 }
 
-// STUB: LEGORACERS2 0x4c3f40
-int cTerrain2::FUN_004c3f40(int p_x, int p_y, float* p_quad)
-{
-	return 0;
-}
-
 // STUB: LEGORACERS2 0x4f8470
 int __cdecl FUN_004f8470(float* p_start, float* p_dir, float* p_v0, float* p_v1, float* p_v2, float* p_t, float* p_out2, float* p_out1)
 {
