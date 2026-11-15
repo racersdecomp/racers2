@@ -781,11 +781,11 @@ cObject* cSeaFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 // FUNCTION: LEGORACERS2 0x4ff8b0
 int cSeaFactory::VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
 {
-	if (p_c >= 2) {
-		return 0;
+	if (p_c < 2) {
+		sObjectDesc* desc = (sObjectDesc*) p_buffer;
+		desc->m_parentName = ((sSeaDesc*) desc)->m_terrainName;
+		return 1;
 	}
 
-	sObjectDesc* desc = (sObjectDesc*) p_buffer;
-	desc->m_parentName = ((sSeaDesc*) desc)->m_terrainName;
-	return 1;
+	return 0;
 }

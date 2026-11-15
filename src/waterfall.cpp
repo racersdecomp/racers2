@@ -815,22 +815,25 @@ void cWaterFall::VTable0x34(int p_a)
 	g_renderer->VTable0x144(m_texSmoke, 2, 1.0f, 1.0f);
 
 	int i;
-	for (i = 0; i < m_numDrops; i++) {
-		if (m_drops[i]) {
-			g_renderer->VTable0x148(m_drops[i]);
+	sUnk0x67a318Node** p = m_drops;
+	for (i = 0; i < m_numDrops; i++, p++) {
+		if (*p) {
+			g_renderer->VTable0x148(*p);
 		}
 	}
 
-	for (i = 0; i < m_numSpray; i++) {
-		if (m_spray[i]) {
-			g_renderer->VTable0x148(m_spray[i]);
+	p = m_spray;
+	for (i = 0; i < m_numSpray; i++, p++) {
+		if (*p) {
+			g_renderer->VTable0x148(*p);
 		}
 	}
 
 	g_renderer->VTable0x144(m_texDrop, 2, 1.0f, 1.0f);
-	for (i = 0; i < m_numSplash; i++) {
-		if (m_splash[i]) {
-			g_renderer->VTable0x148(m_splash[i]);
+	p = m_splash;
+	for (i = 0; i < m_numSplash; i++, p++) {
+		if (*p) {
+			g_renderer->VTable0x148(*p);
 		}
 	}
 

@@ -669,12 +669,10 @@ int cUnk0x67bafc::FUN_004d3a60(cCamera* p_camera)
 int cUnk0x67bafc::FUN_004d3e10(int p_x, int p_y)
 {
 	int i;
-	sOcclusionGrid* entry = m_invisible;
 	for (i = 0; i < m_invisibleCount; i++) {
-		if (entry->m_x == p_x && entry->m_y == p_y) {
+		if (m_invisible[i].m_x == p_x && m_invisible[i].m_y == p_y) {
 			return m_invisible[i].m_id;
 		}
-		entry++;
 	}
 	return 0;
 }

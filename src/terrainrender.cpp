@@ -83,9 +83,9 @@ float g_unk0x6e454c;
 void FUN_004ea550(cTerrain2* p_terrain)
 {
 	int x = 0;
-	int tilesY = p_terrain->m_tilesY;
+	int rows = p_terrain->m_tilesY;
 	char* tile = (char*) p_terrain->m_tiles;
-	int rows = tilesY;
+	int tilesY = rows;
 	sTerrainEdgeFlags flags;
 
 	if (0 < p_terrain->m_tilesX) {
@@ -99,15 +99,12 @@ void FUN_004ea550(cTerrain2* p_terrain)
 					if (lod != -1 && lod < p_terrain->m_unk0x1d4 - 1) {
 						int other;
 
-						flags.m_unk0x00 = 0;
-						flags.m_unk0x01 = 0;
-						flags.m_unk0x02 = 0;
-						flags.m_unk0x03 = 0;
+						*(int*) &flags = 0;
 
 						if (0 < x) {
 							other = TILE_LOD(tile - tilesY * 0x120);
 
-							if (other != -1 && lod < other) {
+							if (other != -1 && other > lod) {
 								flags.m_unk0x00 = 1;
 							}
 						}
@@ -115,7 +112,7 @@ void FUN_004ea550(cTerrain2* p_terrain)
 						if (x < p_terrain->m_tilesX - 1) {
 							other = TILE_LOD(tile + tilesY * 0x120);
 
-							if (other != -1 && lod < other) {
+							if (other != -1 && other > lod) {
 								flags.m_unk0x02 = 1;
 							}
 						}
@@ -123,7 +120,7 @@ void FUN_004ea550(cTerrain2* p_terrain)
 						if (0 < y) {
 							other = TILE_LOD(tile - 0x120);
 
-							if (other != -1 && lod < other) {
+							if (other != -1 && other > lod) {
 								flags.m_unk0x01 = 1;
 							}
 						}
@@ -131,7 +128,7 @@ void FUN_004ea550(cTerrain2* p_terrain)
 						if (y < rows - 1) {
 							other = TILE_LOD(tile + 0x120);
 
-							if (other != -1 && lod < other) {
+							if (other != -1 && other > lod) {
 								flags.m_unk0x03 = 1;
 							}
 						}

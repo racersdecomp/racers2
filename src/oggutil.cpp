@@ -120,7 +120,7 @@ unsigned int FUN_00502f20(unsigned short p_value)
 		char m_bytes[4];
 	} u;
 	u.m_dword = 0;
-	u.m_bytes[0] = (char) (p_value >> 8);
+	u.m_bytes[0] = (char) ((p_value >> 8) & 0xff);
 	u.m_bytes[1] = (char) p_value;
 	return u.m_dword;
 }
