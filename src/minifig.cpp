@@ -1007,7 +1007,7 @@ void cMiniFig::FUN_00450720(float p_time)
 			m_unk0x12c = p_time + p_time + m_unk0x12c;
 			if (speed == 0.25f) {
 				if (g_unk0x531b34 < m_unk0x12c) {
-					m_unk0x12c = g_unk0x531b34;
+					m_unk0x12c = 3.0f;
 				}
 			}
 			else if (g_unk0x531b38 < m_unk0x12c) {

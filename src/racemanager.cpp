@@ -686,7 +686,7 @@ void sUnk0x554474::FUN_0040e640()
 					diff = g_k0x52f7a4;
 				}
 
-				*(float*) ((char*) racer + 0x128) = diff * 0.8f + g_k0x52f7a0;
+				*(float*) ((char*) racer + 0x128) = diff * 0.8f + 1.1f;
 			}
 		}
 	}

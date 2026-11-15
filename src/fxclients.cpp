@@ -281,7 +281,7 @@ void cFxBurst::VTable0x0c(int p_a)
 		c[0] = (unsigned char) (c[0] * v >> 8);
 		c[-1] = (unsigned char) (c[-1] * v >> 8);
 		c[2] = (unsigned char) (c[2] * v >> 8);
-		phase = (g_pi + g_pi) * 0.0625f + phase;
+		phase = (3.1415927f + g_pi) * 0.0625f + phase;
 		c += 4;
 	}
 
@@ -780,7 +780,7 @@ void cFxHosted::FUN_004725d0(sVec3* p_pos, cModel* p_model, float p_b, int p_c, 
 	}
 
 	float a = FUN_inline_FxRandScaled(g_pi + g_pi);
-	float b = FUN_inline_FxRandScaled(p_e) + g_pi;
+	float b = FUN_inline_FxRandScaled(p_e) + 3.1415927f;
 	float r3 = FUN_inline_FxRandScaled(scale);
 	float r4 = FUN_inline_FxRandScaled(scale);
 	float r5 = FUN_inline_FxRandScaled(scale);

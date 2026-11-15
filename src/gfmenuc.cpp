@@ -185,7 +185,7 @@ void cGfMenuC::FUN_004123e0(int p_fade)
 
 	int created = 0;
 	for (int i = 0; i < 6; i++) {
-		if (m_angles[i] >= g_unk0x52f2f0) {
+		if (m_angles[i] >= 0.0f) {
 			if (p_fade == 0) {
 				m_icons[i] = g_overlayManager.FUN_004b33b0(&desc);
 				m_icons[i]->FUN_004b3070(4);
@@ -303,11 +303,11 @@ void cGfMenuC::FUN_00412770(float p_time)
 		unsigned char alpha = 0;
 		if (m_fading) {
 			m_fadeTimer = m_fadeTimer - p_time;
-			if (m_fadeTimer <= g_unk0x52f2f0) {
+			if (m_fadeTimer <= 0.0f) {
 				m_fading = 0;
 				FUN_004126e0(m_mode == 0, 0, 1);
 			}
-			int fade = FUN_inline_MenuFloatToInt(g_unk0x52f2d0 / c_unk0x52fa2c * m_fadeTimer * g_unk0x52f89c);
+			int fade = FUN_inline_MenuFloatToInt(1.0f / c_unk0x52fa2c * m_fadeTimer * 255.0f);
 			alpha = (unsigned char) fade;
 			for (int i = 0; i < 6; i++) {
 				if (m_fadeIcons[i]) {
@@ -331,7 +331,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 			if (idx >= 0 && idx <= 5) {
 				int k = idx;
 				float v = m_angles[idx];
-				while (v < g_unk0x52f2f0) {
+				while (v < 0.0f) {
 					k++;
 					if (k > 5) {
 						k = 0;
@@ -342,7 +342,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 					v = m_angles[k];
 				}
 				idx = k;
-				if (m_angles[k] >= g_unk0x52f2f0) {
+				if (m_angles[k] >= 0.0f) {
 					m_target = m_angles[k];
 				}
 			}
@@ -350,12 +350,12 @@ void cGfMenuC::FUN_00412770(float p_time)
 			float diff = m_target - m_angle;
 			float away = (float) fabs(diff);
 			if (g_pi < away) {
-				away = (g_pi + g_pi) - away;
+				away = (3.1415927f + g_pi) - away;
 			}
 
 			int moving;
 			float scale;
-			if (away <= g_unk0x52f3bc) {
+			if (away <= 0.01f) {
 				moving = 0;
 			}
 			else {
@@ -372,7 +372,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 						} while (target < m_angle);
 					}
 					float dir;
-					if (g_pi <= target - m_angle) {
+					if (3.1415927f <= target - m_angle) {
 						dir = g_unk0x52f2d4;
 					}
 					else {
@@ -380,7 +380,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 					}
 					float angle = dir * step + m_angle;
 					m_angle = angle;
-					if (angle < g_unk0x52f2f0) {
+					if (angle < 0.0f) {
 						m_angle = (g_pi + g_pi) + angle;
 					}
 					if ((g_pi + g_pi) < m_angle) {
@@ -390,7 +390,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 			}
 
 			m_blinkTimer = m_blinkTimer - p_time;
-			if (m_blinkTimer <= g_unk0x52f2f0) {
+			if (m_blinkTimer <= 0.0f) {
 				if (moving) {
 					m_blink = -1;
 					m_blinkTimer = 0;
@@ -402,7 +402,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 			}
 
 			for (int i = 0; i < 6; i++) {
-				if (m_angles[i] >= g_unk0x52f2f0) {
+				if (m_angles[i] >= 0.0f) {
 					sVec2 pos;
 					FUN_00412ca0(m_angle - m_angles[i], &pos, &scale);
 					m_icons[i]->FUN_004b2e40(&pos);
@@ -414,7 +414,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 						else {
 							t = (c_unk0x52fa48 + c_unk0x52fa48) - m_blinkTimer;
 						}
-						scale = (((c_unk0x52fa4c - g_unk0x52f2d0) / c_unk0x52fa48) * t + g_unk0x52f2d0) * scale;
+						scale = (((c_unk0x52fa4c - 1.0f) / c_unk0x52fa48) * t + 1.0f) * scale;
 					}
 					sVec2 size(g_unk0x55e648.m_x * scale, g_unk0x55e648.m_y * scale);
 					m_icons[i]->FUN_004b2f30(&size);
@@ -455,14 +455,14 @@ void cGfMenuC::FUN_00412ca0(float p_angle, sVec2* p_pos, float* p_scale)
 	if (a < g_unk0x52f2f0) {
 		do {
 			a = a + twoPi;
-		} while (a < g_unk0x52f2f0);
+		} while (a < 0.0f);
 	}
 	if (twoPi < a) {
 		do {
 			a = a - twoPi;
 		} while (twoPi < a);
 	}
-	float s1 = (float) sin((a + g_unk0x55e63c) - g_pi * g_unk0x52f408);
+	float s1 = (float) sin((a + g_unk0x55e63c) - g_pi * 0.5f);
 	float s2 = (float) sin(a + g_unk0x55e63c) * c_unk0x52fa3c;
 	p_pos->m_x = (g_unk0x55e628.m_x * s1 + g_unk0x55e640.m_x * -s2) * c_unk0x52fa38;
 	p_pos->m_y = (g_unk0x55e628.m_y * s1 + g_unk0x55e640.m_y * -s2) * c_unk0x52fa38;
@@ -470,12 +470,12 @@ void cGfMenuC::FUN_00412ca0(float p_angle, sVec2* p_pos, float* p_scale)
 	p_pos->m_y = g_unk0x55e610.m_y + p_pos->m_y;
 	p_pos->m_x = g_unk0x55e630.m_x + p_pos->m_x;
 	p_pos->m_y = g_unk0x55e630.m_y + p_pos->m_y;
-	float s3 = (float) sin(g_pi * g_unk0x52f408 + a);
+	float s3 = (float) sin(3.1415927f * 0.5f + a);
 	if (g_unk0x52f2f0 < s3) {
-		*p_scale = c_unk0x52fa40 * s3 + g_unk0x52f2d0;
+		*p_scale = c_unk0x52fa40 * s3 + 1.0f;
 	}
 	else {
-		*p_scale = c_unk0x52fa44 * s3 + g_unk0x52f2d0;
+		*p_scale = c_unk0x52fa44 * s3 + 1.0f;
 	}
 }
 
@@ -487,12 +487,12 @@ void cGfMenuC::FUN_00412dd0(int p_old)
 	if (p_old != -1) {
 		FUN_004123e0(1);
 		for (int i = 0; i < 6; i++) {
-			if (m_angles[i] >= g_unk0x52f2f0) {
+			if (m_angles[i] >= 0.0f) {
 				sOverlaySprite* icon = m_icons[i];
 				sVec2 size;
 				icon->FUN_004b2fb0(&size);
 				m_fadeIcons[i]->FUN_004b2f30(&size);
-				sVec2 half(size.m_x * g_unk0x52f408, size.m_y * g_unk0x52f408);
+				sVec2 half(size.m_x * 0.5f, size.m_y * 0.5f);
 				sVec2 pos(icon->m_desc.m_rect[0].m_x, icon->m_desc.m_rect[0].m_y);
 				pos.m_y = pos.m_y + half.m_y;
 				pos.m_x = pos.m_x + half.m_x;

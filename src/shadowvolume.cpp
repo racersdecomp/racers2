@@ -204,7 +204,7 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 							}
 
 							if (a == 3
-								&& g_unk0x52f2f0
+								&& 0.0f
 									< faces[i - 1].m_normal.m_x * faces[j].m_normal.m_x
 										+ faces[i - 1].m_normal.m_z * faces[j].m_normal.m_z
 										+ faces[j].m_normal.m_y * faces[i - 1].m_normal.m_y) {
@@ -617,8 +617,8 @@ void cUnk0x549dfcView::FUN_004c6fe0(cUnk0x48* p_inst)
 			side.m_z = fwd.m_x - g_unk0x52f2f0;
 			sVec3 corners[4];
 			shadow->FUN_004c7740(corners);
-			float invWidth = g_unk0x52f2d0 / (shadow->m_unk0x14 + shadow->m_unk0x14);
-			float invDepth = g_unk0x52f2d0 / (shadow->m_unk0x18 + shadow->m_unk0x18);
+			float invWidth = 1.0f / (shadow->m_unk0x14 + shadow->m_unk0x14);
+			float invDepth = 1.0f / (shadow->m_unk0x18 + shadow->m_unk0x18);
 			for (int c = 0; c < 4; c++) {
 				ox.m_x = side.m_x * corners[c].m_x + side.m_y * corners[c].m_y + side.m_z * corners[c].m_z;
 				ox.m_z = fwd.m_x * corners[c].m_x + fwd.m_z * corners[c].m_z + fwd.m_y * corners[c].m_y;
@@ -669,15 +669,15 @@ void cUnk0x549dfcView::FUN_004c6fe0(cUnk0x48* p_inst)
 							ox.m_z = ox.m_z - pos.m_z;
 							if (n > 0 && topY > q.m_y) {
 								float depth = botY - q.m_y;
-								if (depth < g_unk0x52f2f0) {
-									depth = g_unk0x52f2f0;
+								if (depth < 0.0f) {
+									depth = 0.0f;
 								}
 								else if (depth > 10.0f) {
 									depth = 10.0f;
 								}
 
 								unsigned int colour2 = colour;
-								unsigned int alpha2 = FUN_inline_FloatToInt((g_unk0x52f2d0 - depth * 0.1f) * strength * 255.0f);
+								unsigned int alpha2 = FUN_inline_FloatToInt((1.0f - depth * 0.1f) * strength * 255.0f);
 								if (alpha2 & 0x80000000) {
 									alpha2 = 0;
 								}

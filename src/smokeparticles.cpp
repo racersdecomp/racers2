@@ -191,7 +191,7 @@ int cSmokeParticles::FUN_00470430(sVec3* p_pos, float p_life, unsigned int p_col
 	node->m_unk0x00.m_z = offset->m_z;
 
 	sSmokeNodeState* state = (sSmokeNodeState*) &node->m_unk0x4c;
-	if (p_life == g_unk0x52f2f0) {
+	if (p_life == 0.0f) {
 		state->m_duration = 3.0f;
 		state->m_phase = 2;
 		state->m_time = FUN_inline_RandomFloat(&FUN_004b99b0()->m_float1) * 4.0f + 2.0f;
