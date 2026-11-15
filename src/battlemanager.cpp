@@ -290,7 +290,7 @@ int cBattleManager::FUN_00406810(int p_mask)
 {
 	for (int i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
 		if (g_unk0x53e3c0->m_slots[i].m_unk0x0c == 1) {
-			sAIInput* input = FUN_inline_Player(i)->FUN_0044a4f0(1);
+			sAIInput* input = ((cAIObject*) g_unk0x53e3c0->m_players[i])->FUN_0044a4f0(1);
 			if (p_mask & ((input->m_unk0x00 << 8) | input->m_flags)) {
 				return 1;
 			}

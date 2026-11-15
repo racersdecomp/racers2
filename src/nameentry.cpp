@@ -13,8 +13,8 @@
 
 static inline float AbsF(float p_x)
 {
-	*(unsigned int*) &p_x &= 0x7fffffff;
-	return p_x;
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
 }
 
 // GLOBAL: LEGORACERS2 0x5619e8
@@ -437,11 +437,11 @@ int cNameEntry::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 		}
 		else if (row > m_rows) {
 			if (m_row == 5) {
-				if (row > 4) {
-					row = (m_wrap != 0) ? 0 : 5;
+				if (row < 5) {
+					row = m_rows;
 				}
 				else {
-					row = m_rows;
+					row = (m_wrap != 0) ? 0 : 5;
 				}
 			}
 			else {
@@ -463,7 +463,7 @@ int cNameEntry::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 					col = columns[m_col];
 				}
 				if (m_grid[row][col] == 0) {
-					int step = (col <= 5) ? 1 : -1;
+					int step = ((col > 5) ? -2 : 0) + 1;
 					do {
 						col += step;
 					} while (m_grid[row][col] == 0);
@@ -519,7 +519,8 @@ int cNameEntry::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 		else {
 			int typed = 0;
 			if (m_row == 5) {
-				if (m_col == 1) {
+				switch (m_col) {
+				case 1:
 					if (m_len != 0) {
 						FUN_00424c40();
 						*p_out = 1;
@@ -527,8 +528,8 @@ int cNameEntry::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 					else {
 						*p_out = 2;
 					}
-				}
-				else if (m_col == 2) {
+					break;
+				case 2:
 					if (m_len != 0) {
 						m_done = 1;
 						*p_out = 0;
@@ -536,9 +537,10 @@ int cNameEntry::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 					else {
 						*p_out = 2;
 					}
-				}
-				else {
+					break;
+				default:
 					typed = 1;
+					break;
 				}
 			}
 			else {
@@ -822,10 +824,6 @@ void cNameEntry::VTable0x00()
 
 	sPoint2 lo;
 	sPoint2 hi;
-	lo.m_x = 0.0f;
-	lo.m_y = 0.0f;
-	hi.m_x = 0.0f;
-	hi.m_y = 0.0f;
 	for (int i = 0; i < 16; i++) {
 		cOverlayText* text;
 		if (i < 8) {
@@ -842,10 +840,10 @@ void cNameEntry::VTable0x00()
 			if (lo.m_y < m_boundsMin.m_y) {
 				m_boundsMin.m_y = lo.m_y;
 			}
-			if (m_boundsMax.m_x < hi.m_x) {
+			if (hi.m_x > m_boundsMax.m_x) {
 				m_boundsMax.m_x = hi.m_x;
 			}
-			if (m_boundsMax.m_y < hi.m_y) {
+			if (hi.m_y > m_boundsMax.m_y) {
 				m_boundsMax.m_y = hi.m_y;
 			}
 		}
@@ -861,10 +859,10 @@ void cNameEntry::VTable0x00()
 				if (lo.m_y < m_boundsMin.m_y) {
 					m_boundsMin.m_y = lo.m_y;
 				}
-				if (m_boundsMax.m_x < hi.m_x) {
+				if (hi.m_x > m_boundsMax.m_x) {
 					m_boundsMax.m_x = hi.m_x;
 				}
-				if (m_boundsMax.m_y < hi.m_y) {
+				if (hi.m_y > m_boundsMax.m_y) {
 					m_boundsMax.m_y = hi.m_y;
 				}
 			}
@@ -880,10 +878,10 @@ void cNameEntry::VTable0x00()
 			if (lo.m_y < m_boundsMin.m_y) {
 				m_boundsMin.m_y = lo.m_y;
 			}
-			if (m_boundsMax.m_x < hi.m_x) {
+			if (hi.m_x > m_boundsMax.m_x) {
 				m_boundsMax.m_x = hi.m_x;
 			}
-			if (m_boundsMax.m_y < hi.m_y) {
+			if (hi.m_y > m_boundsMax.m_y) {
 				m_boundsMax.m_y = hi.m_y;
 			}
 		}
