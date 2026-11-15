@@ -105,6 +105,7 @@ public:
 	virtual void VTable0x140() = 0;
 	virtual void VTable0x144(int p_tex, int p_a, float p_b, float p_c) = 0;
 	virtual void VTable0x148(sUnk0x67a318Node* p_node) = 0;
+	virtual void VTable0x14c(sUnk0x67a318Node* p_node) = 0; // first particle of a batch
 
 	// The original pushes the floats through stack slots, as for a float parameter of an inline.
 	void FUN_inline_SetSprite(int p_tex, int p_a, float p_b, float p_c) { VTable0x144(p_tex, p_a, p_b, p_c); }
@@ -243,17 +244,22 @@ public:
 	cUnk0x532cec() : cUnk0x47a2d0(2, 0x80, 0x10) {}
 };
 
+// The geysers (unit 0x4774e0): eight cGeyser objects created up front. m_unk0x7c of the effects
+// manager. geyser.h has cGeyser.
+class cGeyser;
 // SIZE 0x24
 class cUnk0x477fd0 {
 public:
-	cUnk0x477fd0();
+	cUnk0x477fd0();      // 0x477fd0
 	~cUnk0x477fd0();     // 0x478010
 	void FUN_00478030(); // init
 	void FUN_00478050(); // shut down
-	void FUN_00478070(); // update
+	int FUN_00478070();  // update
 	void FUN_00478090(); // draw
+	void FUN_004780b0(const sVec3* p_pos, const int* p_color, float p_strength); // start a geyser
 
-	char m_unk0x00[0x24]; // 0x00
+	int m_count;           // 0x00 geysers started so far
+	cGeyser* m_geyser[8];  // 0x04
 };
 
 // SIZE 0x14

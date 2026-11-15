@@ -1076,42 +1076,6 @@ void cUnk0x4766c0::FUN_004766c0(sVec3*, sVec3*, cUnk0x54*, int)
 {
 }
 
-// autostub: ??0cUnk0x477fd0@@QAE@XZ
-// STUB: LEGORACERS2 0x477fd0
-cUnk0x477fd0::cUnk0x477fd0()
-{
-}
-
-// autostub: ??1cUnk0x477fd0@@QAE@XZ
-// STUB: LEGORACERS2 0x478010
-cUnk0x477fd0::~cUnk0x477fd0()
-{
-}
-
-// autostub: ?FUN_00478030@cUnk0x477fd0@@QAEXXZ
-// STUB: LEGORACERS2 0x478030
-void cUnk0x477fd0::FUN_00478030()
-{
-}
-
-// autostub: ?FUN_00478050@cUnk0x477fd0@@QAEXXZ
-// STUB: LEGORACERS2 0x478050
-void cUnk0x477fd0::FUN_00478050()
-{
-}
-
-// autostub: ?FUN_00478070@cUnk0x477fd0@@QAEXXZ
-// STUB: LEGORACERS2 0x478070
-void cUnk0x477fd0::FUN_00478070()
-{
-}
-
-// autostub: ?FUN_00478090@cUnk0x477fd0@@QAEXXZ
-// STUB: LEGORACERS2 0x478090
-void cUnk0x477fd0::FUN_00478090()
-{
-}
-
 // autostub: ?FUN_00478be0@cScreenFade@@QAEXXZ
 // STUB: LEGORACERS2 0x478be0
 void cScreenFade::FUN_00478be0()
