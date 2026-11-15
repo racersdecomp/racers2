@@ -9,6 +9,8 @@
 #include <stdio.h>
 #include <math.h>
 #include "light.h"
+#include "inputstate.h"
+#include "mousecursor.h"
 #include "display.h"
 
 // ci-ui merge: views of other units forward inline to the real classes.
@@ -26,6 +28,7 @@ inline void cHudSprite::FUN_0044f610(int p_a) { ((cMiniFig*) this)->FUN_0044f610
 inline void cHudSprite::FUN_0044f650(int p_a) { ((cMiniFig*) this)->FUN_0044f650(p_a); }
 inline void cHudSprite::FUN_0044f690(int p_a) { ((cMiniFig*) this)->FUN_0044f690(p_a); }
 inline void cHudSprite::FUN_0044f6e0(int p_a) { ((cMiniFig*) this)->FUN_0044f6e0(p_a); }
+inline void cHudView::FUN_0046a8e0(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a) { ((cCarBrickDisplay*) this)->FUN_0046a8e0((int*) p_model, (float*) p_pos, (int) p_rot, p_a); }
 inline void cHudView::FUN_0046a2e0() { ((cCarBrickDisplay*) this)->FUN_0046a2e0(); }
 inline void cHudView::FUN_0046a4a0() { ((cCarBrickDisplay*) this)->FUN_0046a4a0(); }
 inline void cHudView::FUN_0046a880() { ((cCarBrickDisplay*) this)->FUN_0046a880(); }
@@ -126,6 +129,11 @@ const float g_unk0x53291c = 15.0f;
 const float g_unk0x532920 = 15.0f;
 // GLOBAL: LEGORACERS2 0x532924
 const float g_unk0x532924 = 30.0f;
+// GLOBAL: LEGORACERS2 0x532928
+const float g_unk0x532928 = 20.0f;
+// GLOBAL: LEGORACERS2 0x53292c
+const float g_unk0x53292c = 5.0f;
+
 // GLOBAL: LEGORACERS2 0x532984
 const float g_unk0x532984 = 6.0f;
 // GLOBAL: LEGORACERS2 0x532988
@@ -601,7 +609,7 @@ void cCarBuilderScreen::FUN_00467ff0(int p_a, int p_b, int p_c)
 	m_unk0x0c = p_a;
 	m_unk0x10 = 0;
 	m_selected = -1;
-	m_unk0x18 = 0;
+	m_unk0x18 = 0.0f;
 	if (mask == -1) {
 		sel = p_b;
 	}
@@ -699,6 +707,404 @@ void cCarBuilderScreen::FUN_00467ff0(int p_a, int p_b, int p_c)
 	m_texts[5]->FUN_004b3e10(6);
 	m_texts[5]->FUN_004b3e50(g_unk0x532918);
 	FUN_00469fc0();
+}
+
+// FUNCTION: LEGORACERS2 0x468350
+int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
+{
+	sInputDeviceRecord input;
+	sMenuSelection sel;
+	sMenuSelection sel2;
+	sQuat quat;
+	sVec3 vec;
+	int result;
+	int sound;
+	int active;
+	int select;
+	int bBack;
+	int bSlot;
+	int bList;
+	int r;
+	cCarBuilder* builder;
+	cMouseCursor* mouse;
+
+	input.m_stickPressed = 0;
+	input.m_stick = 0;
+	input.m_pressed = 0;
+	input.m_buttons = 0;
+	if (p_input) {
+		int i = 0;
+		do {
+			if (p_input->FUN_0042b200(i)) {
+				input.FUN_004b9370(p_input->FUN_0042b2b0(i));
+			}
+			i++;
+		} while (i <= 2);
+	}
+	mouse = g_unk0x554470->m_unk0x7c;
+	if (mouse) {
+		mouse->FUN_00424160(0);
+	}
+	result = 0;
+	sound = -1;
+	active = m_menuB.FUN_00461de0(p_time);
+	builder = (cCarBuilder*) m_object;
+	bBack = 0;
+	bSlot = 0;
+	bList = 0;
+
+	switch (m_state) {
+	case 0:
+		if (!(m_unk0x10 & 1)) {
+			m_unk0x10 |= 1;
+			g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+			m_unk0x18 = 0.0f;
+			goto L_end;
+		}
+		m_unk0x18 = p_time + m_unk0x18;
+		if (m_unk0x18 <= g_unk0x532928 && !(input.m_pressed & 1)) {
+			if ((input.m_pressed & 0x202) && m_unk0x14 != 0) {
+				result = 2;
+			}
+			goto L_end;
+		}
+		m_unk0x18 = 0.0f;
+		m_state = 1;
+		m_menuB.FUN_00460e20(m_unk0x279c, 0);
+		g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+		m_unk0x10 |= 0x10;
+		sound = 0;
+		goto L_sound;
+
+	case 1:
+		if (active == 0) {
+			goto L_end;
+		}
+		m_menuB.FUN_00461b10(&sel);
+		if (sel.m_row == 3 && m_object->m_unk0x68 == 0) {
+			bBack = 1;
+		}
+		select = input.m_pressed & 1;
+		if (select == 0) {
+			if (!(input.m_stick & 1)) {
+				if (!(input.m_stick & 2)) {
+					if (mouse != 0 && mouse->m_enabled != 0) {
+						r = m_menuB.FUN_00461cc0(mouse);
+						if (r == 1) {
+							goto L_left;
+						}
+						if (r == 2) {
+							goto L_right;
+						}
+						if (r == 3) {
+							goto L_select;
+						}
+					}
+					if (!(input.m_pressed & 0x202)) {
+						if ((input.m_pressed & 0xc) && (m_unk0x10 & 4) && m_object->m_unk0x68 > 0 && sel.m_row != 3 && sel.m_row != 9) {
+							sound = 9;
+							builder->FUN_00401cb0(((input.m_pressed & 8) ? 2 : 0) - 1);
+							builder->FUN_004021d0();
+							if (m_object->m_unk0x68 == 1) {
+								m_menuB.FUN_004618d0(3);
+							}
+							else {
+								m_state = 2;
+								m_menuB.FUN_004611c0();
+							}
+							goto L_voice;
+						}
+						goto L_after;
+					}
+					sound = 2;
+					if (sel.m_row == 0) {
+						if (m_unk0x14 != 0) {
+							result = 2;
+						}
+					}
+					else {
+						if (sel.m_row == 3) {
+							builder->FUN_00401bd0();
+							bBack = 0;
+							FUN_004696e0();
+						}
+						m_menuB.FUN_00461740();
+						g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+						if (sel.m_row == 9 && (m_unk0x10 & 4) && m_object->m_unk0x68 == 0x14) {
+							builder->FUN_00401cb0(-1);
+							builder->FUN_004021d0();
+							m_state = 2;
+							m_menuB.FUN_004611c0();
+						}
+					}
+					goto L_after;
+				}
+			L_right:
+				if (m_menuB.FUN_004615a0() != 0) {
+					sound = 3;
+				}
+				goto L_nav;
+			}
+		L_left:
+			if (m_menuB.FUN_00461410() != 0) {
+				sound = 3;
+			}
+		L_nav:
+			if (sel.m_row == 1) {
+				bSlot = 1;
+				goto L_info;
+			}
+			if (sel.m_row == 3) {
+				goto L_info;
+			}
+			if (sel.m_row == 0xb) {
+				bList = 1;
+			}
+			goto L_after;
+		}
+	L_select:
+		if (sel.m_row > 2 && sel.m_id != 999) {
+			if (sel.m_row == 9) {
+				if (sel.m_id == 0) {
+					sound = 0;
+					if (!(m_unk0x10 & 4)) {
+						*(sCarBuilderSave*) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x6c) = *(sCarBuilderSave*) m_list[m_selected];
+						m_state = 3;
+					}
+					else {
+						m_unk0x10 |= 8;
+						builder->FUN_004033c0();
+						builder->FUN_00403060(0);
+						*(sCarBuilderSave*) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x6c) = *(sCarBuilderSave*) ((char*) m_object + 0x1a8);
+						quat.m_x = 0.0f;
+						quat.m_y = 0.0f;
+						quat.m_z = 0.0f;
+						quat.m_w = 1.0f;
+						m_unk0x24->FUN_0046a8e0((sHudModel*) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x6c), (sHudVec3*) &g_unk0x571498, &quat, 0);
+						m_menuB.FUN_004618d0(10);
+					}
+					{
+						char* rec = (char*) g_unk0x53e3c0 + m_unk0x0c * 0x344;
+						int count = *(int*) (rec + 0x6c);
+						builder->m_uniqueBricks->FUN_00405cf0(*(int*) (rec + count * 0x14 + 0x88), *(int*) (rec + count * 0x14 + 0x8c), (sVec3*) (rec + 0x360), 0);
+						*(void**) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x36c) = &g_unk0x570e08[*(int*) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x74)];
+					}
+					goto L_voice;
+				}
+				sound = 2;
+				m_menuB.FUN_00461740();
+				if ((m_unk0x10 & 4) && m_object->m_unk0x68 == 0x14) {
+					builder->FUN_00401cb0(-1);
+					builder->FUN_004021d0();
+					m_state = 2;
+					m_menuB.FUN_004611c0();
+				}
+				goto L_voice;
+			}
+			if (sel.m_row == 10) {
+				sound = 0;
+				if (sel.m_id == 0) {
+					int n = 0;
+					sCarBuilderSave* save = (sCarBuilderSave*) ((char*) g_unk0x53e3bc + m_player * 0x17a0 + 0x94c);
+					do {
+						if (save->m_data[0] == 0) {
+							break;
+						}
+						n++;
+						save++;
+					} while (n < 8);
+					if (n == 8) {
+						m_menuB.FUN_004618d0(0xb);
+						bList = 1;
+						goto L_voice;
+					}
+					FUN_00467f80(n);
+				}
+				m_state = 3;
+				goto L_voice;
+			}
+			if (sel.m_row == 0xb) {
+				sound = 0;
+				FUN_00467f80(sel.m_id);
+				quat.m_x = 0.0f;
+				quat.m_y = 0.0f;
+				quat.m_z = 0.0f;
+				quat.m_w = 1.0f;
+				m_unk0x24->FUN_0046a8e0((sHudModel*) ((char*) g_unk0x53e3bc + (sel.m_id + m_player * 8) * 0x2f4 + 0x94c), (sHudVec3*) &g_unk0x571498, &quat, 0);
+				m_state = 3;
+				goto L_voice;
+			}
+			if (sel.m_row == 3) {
+				sound = 5;
+				builder->FUN_00402110();
+				FUN_004696e0();
+				m_menuB.FUN_00461740();
+				builder->FUN_00401b80();
+				g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+			}
+			else {
+				sound = 7;
+				builder->FUN_00401830(sel.m_id, 0);
+				vec.m_x = g_unk0x571498.m_x;
+				vec.m_y = g_unk0x571498.m_y;
+				vec.m_z = g_unk0x571498.m_z;
+				builder->FUN_00402220(&vec, 0);
+				m_state = 2;
+				m_menuB.FUN_004611c0();
+			}
+			g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+			r = m_object->m_unk0x68;
+			if (r == 1) {
+				m_unk0x10 |= 0x400;
+			}
+			else if (r == 2) {
+				m_unk0x10 |= 0x800;
+			}
+			else {
+				m_unk0x10 |= 0x1000;
+			}
+			goto L_after;
+		}
+		sound = 5;
+		m_menuB.FUN_004618d0(-1);
+		g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+		switch (sel.m_unk0x04) {
+		case 1:
+			bSlot = 1;
+			m_unk0x10 = (m_unk0x10 & ~4) | 0x20;
+			goto L_info;
+		case 2:
+			m_unk0x10 |= 4;
+			if (m_object->m_unk0x68 == 0) {
+				m_unk0x10 |= 0x40;
+			}
+			else {
+				m_unk0x10 |= 0x80;
+			}
+			break;
+		case 3:
+			m_unk0x10 |= 0x100;
+			goto L_info;
+		case 4:
+		case 5:
+		case 6:
+		case 7:
+		case 8:
+			m_unk0x10 |= 0x200;
+		}
+		goto L_after;
+
+	L_voice:
+		g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+	L_after:
+		if (bBack || bList) {
+		L_info:
+			m_menuB.FUN_00461b10(&sel2);
+			if (bSlot) {
+				quat.m_x = 0.0f;
+				quat.m_y = 0.0f;
+				quat.m_z = 0.0f;
+				quat.m_w = 1.0f;
+				m_selected = sel2.m_id;
+				m_unk0x24->FUN_0046a8e0((sHudModel*) m_list[sel2.m_id], (sHudVec3*) &g_unk0x5715e8, &quat, 0);
+			}
+			else if (bList) {
+				quat.m_x = 0.0f;
+				quat.m_y = 0.0f;
+				quat.m_z = 0.0f;
+				quat.m_w = 1.0f;
+				m_unk0x24->FUN_0046a8e0((sHudModel*) ((char*) g_unk0x53e3bc + (sel2.m_id + m_player * 8) * 0x2f4 + 0x94c), (sHudVec3*) &g_unk0x571498, &quat, 0);
+			}
+			else {
+				if (m_object->m_unk0x68 != 0) {
+					builder->FUN_00401bd0();
+				}
+				builder->FUN_00401830(sel2.m_id, 0);
+				vec.m_x = g_unk0x571498.m_x;
+				vec.m_y = g_unk0x571498.m_y;
+				vec.m_z = g_unk0x571498.m_z;
+				builder->FUN_00402220(&vec, 0);
+			}
+		}
+		if (sound == -1) {
+			goto L_end;
+		}
+		goto L_sound;
+
+	case 2:
+		builder->FUN_00401490(*(int*) &p_time, (sBrickInput*) &input);
+		if (input.m_pressed & 1) {
+			r = builder->FUN_00402050();
+			if (builder->FUN_00402110() == 0) {
+				sound = 2;
+			}
+			else {
+				sound = 7;
+				if (m_object->m_unk0x68 < 0x14) {
+					builder->FUN_00401830(r, 0);
+					vec.m_x = g_unk0x571498.m_x;
+					vec.m_y = g_unk0x571498.m_y;
+					vec.m_z = g_unk0x571498.m_z;
+					builder->FUN_00402220(&vec, 0);
+					m_unk0x10 |= 0x1000;
+				}
+				else {
+					FUN_00469630();
+				}
+			}
+		}
+		else if (input.m_pressed & 0x202) {
+			sound = 8;
+			builder->FUN_00401bd0();
+			FUN_00469630();
+		}
+		else if (input.m_pressed & 0xc) {
+			if (builder->FUN_00402110() == 0) {
+				sound = 2;
+			}
+			else {
+				sound = 9;
+				builder->FUN_00401cb0(((input.m_pressed & 8) ? 2 : 0) - 1);
+				builder->FUN_004021d0();
+			}
+		}
+		else {
+			goto L_end;
+		}
+		goto L_sound;
+
+	case 3:
+		if (!(m_unk0x10 & 2)) {
+			m_unk0x10 |= 2;
+			g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+			m_menuB.FUN_004611c0();
+			m_unk0x18 = 0.0f;
+		}
+		else {
+			m_unk0x18 = p_time + m_unk0x18;
+			if (m_unk0x18 > g_unk0x53292c || (input.m_pressed & 1)) {
+				result = 1;
+			}
+		}
+		goto L_end;
+
+	default:
+		goto L_end;
+	}
+
+L_sound:
+	{
+		cUnk0x554470Vtbl* ui = (cUnk0x554470Vtbl*) g_unk0x554470->m_unk0x154[sound];
+		if (ui) {
+			ui->VTable0x34();
+		}
+	}
+L_end:
+	FUN_00469c50(p_time);
+	if (!(m_unk0x10 & 8)) {
+		FUN_00469fc0();
+	}
+	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x468e30

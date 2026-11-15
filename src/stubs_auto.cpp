@@ -544,6 +544,19 @@ wchar_t g_unk0x6ff400[0x40];
 
 // ---- Functions ----
 
+// autostub: ?FUN_00401490@cCarBuilder@@QAEXHPAUsBrickInput@@@Z
+// STUB: LEGORACERS2 0x401490
+void cCarBuilder::FUN_00401490(int, sBrickInput*)
+{
+}
+
+// autostub: ?FUN_00401830@cCarBuilder@@QAEHHH@Z
+// STUB: LEGORACERS2 0x401830
+int cCarBuilder::FUN_00401830(int, int)
+{
+	return 0;
+}
+
 // autostub: ?FUN_00402d70@cCarBuilder@@QAEHHHPAUsBrickCell@@H@Z
 // STUB: LEGORACERS2 0x402d70
 int cCarBuilder::FUN_00402d70(int, int, sBrickCell*, int)
@@ -996,13 +1009,6 @@ int cGfScreen70::FUN_00464240(float, cInputState*)
 // STUB: LEGORACERS2 0x4644d0
 void cGfScreen70::FUN_004644d0(int)
 {
-}
-
-// autostub: ?FUN_00468350@cCarBuilderScreen@@QAEHMPAVcInputState@@@Z
-// STUB: LEGORACERS2 0x468350
-int cCarBuilderScreen::FUN_00468350(float, cInputState*)
-{
-	return 0;
 }
 
 // autostub: ?FUN_00473140@@YAPBUDIEFFECT@@HMMM@Z

@@ -133,7 +133,7 @@ public:
 	int m_unk0x0c;                      // 0x0c
 	int m_unk0x10;                      // 0x10
 	int m_unk0x14;                      // 0x14
-	int m_unk0x18;                      // 0x18
+	float m_unk0x18;                    // 0x18 timer
 	sFont* m_font;                      // 0x1c
 	cCarBuilderObject* m_object;        // 0x20
 	cCarBuilderSub24* m_unk0x24;        // 0x24
