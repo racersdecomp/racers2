@@ -221,7 +221,7 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 						int tileWidth = m_tileWidth;
 						unsigned char* src = source + (m_width * m_tileHeight * row + tileWidth * col) * bytesPerPixel;
 						unsigned char* dst = (unsigned char*) locked.pBits;
-						int textureBpp = *(int*) &info.m_unk0x00[0x1c];
+						int textureBpp = info.m_bytes;
 
 						int width = tileWidth;
 						int remainingWidth = m_width - tileWidth * col;
@@ -270,9 +270,9 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 								do {
 									int count = width;
 									do {
-										unsigned int blue = ((unsigned int) src[0] >> info.m_unk0x00[4]) << info.m_unk0x00[5];
-										unsigned int green = ((unsigned int) src[1] >> info.m_unk0x00[2]) << info.m_unk0x00[3];
-										unsigned int red = ((unsigned int) src[2] >> info.m_unk0x00[0]) << info.m_unk0x00[1];
+										unsigned int blue = ((unsigned int) src[0] >> info.m_bBits) << info.m_bShift;
+										unsigned int green = ((unsigned int) src[1] >> info.m_gBits) << info.m_gShift;
+										unsigned int red = ((unsigned int) src[2] >> info.m_rBits) << info.m_rShift;
 										*(unsigned short*) dst = (unsigned short) (blue | green | red);
 										src += bytesPerPixel;
 										dst += 2;
@@ -442,7 +442,7 @@ void cMovieRenderer::FUN_0049a210()
 
 	if (m_sysTextures[0] != 0) {
 		index = 0;
-		rowBytes = *(int*) &m_formatInfo.m_unk0x00[0x1c] * m_tileWidth;
+		rowBytes = m_formatInfo.m_bytes * m_tileWidth;
 		if (m_numTextures > 0) {
 			do {
 				if ((*tex)->LockRect(0, &locked, 0, 0) != 0) {
