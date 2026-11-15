@@ -48,11 +48,12 @@ struct sHudStats {
 	float* m_unk0x88;     // 0x88
 };
 
-// 0x44-byte record of a racer in the table of the global 0x554474 (at +0x140 of the record at +0x64).
-// SIZE 0x44
-struct sHudBody {
-	char m_unk0x00[0x118]; // 0x00
-	sVec3 m_unk0x118;     // 0x118 velocity
+// The car's body object (cHudCar::m_unk0x1e8): a game object (it has a cUnk0x54 at +0x54 and is tested
+// with cObject::FUN_004aa540) with a velocity at +0x118. Its real class is not known.
+class sHudBody : public cObject {
+public:
+	char m_unk0x58[0x118 - 0x58]; // 0x58
+	sVec3 m_unk0x118;             // 0x118 velocity
 };
 
 struct sHudRacer {
@@ -66,6 +67,7 @@ struct sHudRacer {
 };
 
 // The game settings global at 0x53e3c0. Not decompiled yet.
+class cHudCar;
 struct sHudSettings {
 	int m_unk0x00;         // 0x00
 	int m_unk0x04;         // 0x04 HUD enabled
@@ -73,7 +75,9 @@ struct sHudSettings {
 	int m_unk0x0c;         // 0x0c
 	int m_unk0x10;         // 0x10
 	int m_unk0x14;         // 0x14
-	int m_unk0x18;         // 0x18
+	int m_unk0x18;         // 0x18 number of cars
+	char m_unk0x1c[0x0c];  // 0x1c
+	cHudCar* m_cars[8];    // 0x28
 };
 extern sHudSettings* g_unk0x53e3c0;
 
@@ -103,10 +107,76 @@ extern sUnk0x554484* g_unk0x554484;
 
 // The global at 0x5544b4 (only +0x64 is used here).
 struct sUnk0x5544b4 {
+	void FUN_00497a90(void* p_desc); // set up the bonus map (the arguments are listed in cHud::FUN_004a2f10)
+
 	char m_unk0x00[0x64]; // 0x00
 	float m_unk0x64;      // 0x64
 };
 extern sUnk0x5544b4* g_unk0x5544b4;
+
+// Per-car record of the global 0x5544a4 (found by FUN_00490130): its class is a game object with a
+// virtual at +0x64 that returns the car and its fields at +0x180 / +0x184 / +0x188. Not decompiled.
+class sHudPlayer : public cObject {
+public:
+	virtual int VTable0x50() = 0;
+	virtual int VTable0x54() = 0;
+	virtual int VTable0x58() = 0;
+	virtual int VTable0x5c() = 0;
+	virtual int VTable0x60() = 0;
+	virtual int VTable0x64(cHudCar** p_car) = 0; // returns whether there is a car
+
+	char m_unk0x58[0x180 - 0x58]; // 0x58
+	int m_unk0x180;               // 0x180 icon index
+	int m_unk0x184;               // 0x184 state
+	int m_unk0x188;               // 0x188
+};
+
+struct sHudPlayerTable {
+	sHudPlayer* FUN_00490130(cObject* p_car); // the record whose car is p_car (0 if none)
+};
+extern sHudPlayerTable* g_unk0x5544a4;
+
+// The global at 0x554470 (the view flags at +0x17c / +0x178).
+struct sHudView {
+	char m_unk0x00[0x178]; // 0x00
+	unsigned int m_flags;  // 0x178
+};
+struct sUnk0x554470 {
+	char m_unk0x00[0x17c]; // 0x00
+	sHudView* m_unk0x17c;  // 0x17c
+};
+extern sUnk0x554470* g_unk0x554470;
+
+// The effect description FUN_004c0770 of the renderer takes (the arrow's particle / light).
+// SIZE 0x58
+struct sHudArrowEffect {
+	float m_vec[4][4];   // 0x00
+	float m_unk0x40;     // 0x40
+	int m_unk0x44;       // 0x44
+	int m_unk0x48;       // 0x48
+	unsigned char m_unk0x4c; // 0x4c
+	int m_unk0x50;       // 0x50
+	int m_unk0x54;       // 0x54
+};
+
+// A screen position as plain floats (sVec2's default constructor is a call).
+struct sHudScreenPos {
+	float m_x;
+	float m_y;
+};
+
+// One player of the table at +0xe50 of the global 0x5544b0 (0x334 bytes each).
+// SIZE 0x334
+struct sHudPlayerInfo {
+	int m_key;                 // 0x00 player index (cHudCar::m_unk0x5c)
+	wchar_t m_name[0x10];      // 0x04
+	char m_unk0x24[0x334 - 0x24]; // 0x24
+};
+struct sUnk0x5544b0 {
+	char m_unk0x00[0xe50];       // 0x00
+	sHudPlayerInfo m_players[8]; // 0xe50
+};
+extern sUnk0x5544b0* g_unk0x5544b0;
 
 // Time text: a 12-byte string buffer formatted from a time in seconds (0x4c1650, 0x4c16a0).
 // SIZE 0x0c
@@ -178,7 +248,9 @@ public:
 	virtual int VTable0x50() = 0;
 	virtual float VTable0x54() = 0;
 
-	char m_unk0x58[0xa8 - 0x58]; // 0x58
+	int m_unk0x58;               // 0x58
+	int m_unk0x5c;               // 0x5c player index
+	char m_unk0x60[0xa8 - 0x60]; // 0x60
 	cCamera* m_unk0xa8;          // 0xa8
 	char m_unk0xac[0xdc - 0xac]; // 0xac
 	int m_unk0xdc;               // 0xdc
@@ -256,7 +328,6 @@ inline void FUN_inline_SetArrowCamera(cHudArrow* p_arrow, int p_visible, cCamera
 	p_arrow->m_unk0x188 = p_camera;
 }
 
-void FUN_004307a0(); // 0x4307a0 (530 bytes): draws the finishing place of every player
 
 // The HUD object, one per player. SIZE 0x208.
 // VTABLE: LEGORACERS2 0x530788
@@ -279,6 +350,7 @@ public:
 	void FUN_00430b80();               // 0x430b80
 	void FUN_00430bf0(float p_time);   // 0x430bf0
 	void FUN_00430d20();               // 0x430d20
+	void FUN_004307a0();               // 0x4307a0: name and time of every finisher
 	void FUN_00430ee0();               // 0x430ee0
 	void FUN_00430f60();               // 0x430f60
 	void FUN_004310a0(float p_time);   // 0x4310a0 (3660 bytes)

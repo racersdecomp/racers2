@@ -95,3 +95,35 @@ int sHudCount::FUN_00410f50(int p_index)
 {
 	return 0;
 }
+
+// GLOBAL: LEGORACERS2 0x5544a4
+sHudPlayerTable* g_unk0x5544a4;
+
+// GLOBAL: LEGORACERS2 0x554470
+sUnk0x554470* g_unk0x554470;
+
+// STUB: LEGORACERS2 0x490130
+sHudPlayer* sHudPlayerTable::FUN_00490130(cObject* p_car)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4c0770
+int cUnk0x549dfcView::FUN_004c0770(void* p_desc, int p_a)
+{
+	return 0;
+}
+
+// GLOBAL: LEGORACERS2 0x5544b0
+sUnk0x5544b0* g_unk0x5544b0;
+
+// STUB: LEGORACERS2 0x4c0b70
+int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x497a90
+void sUnk0x5544b4::FUN_00497a90(void* p_desc)
+{
+}

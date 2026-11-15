@@ -186,6 +186,8 @@ public:
 	int FUN_004bdf30(float p_dist);
 	sUnk0x4c06d0* FUN_004c06d0(int p_id);
 	void FUN_004c0ee0(int p_id, int p_flag);
+	int FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
+	int FUN_004c0770(void* p_desc, int p_a); // create an effect (hud.cpp: the arrow)
 	void FUN_004c1050(int p_id);
 	void FUN_004c14f0(int p_flag);
 

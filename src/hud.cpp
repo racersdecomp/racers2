@@ -93,9 +93,262 @@ cHud::~cHud()
 {
 }
 
-// STUB: LEGORACERS2 0x42e070
+// GLOBAL: LEGORACERS2 0x5307dc
+const float g_unk0x5307dc = 1.0f / 3.0f;
+
+// GLOBAL: LEGORACERS2 0x53fc4c
+const char* g_unk0x53fc4c = "Game Data\\HUD\\Bonus Games\\map.tga";
+
+// Positions the rectangle of a sprite description: top left p_pos, bottom right p_pos + p_size.
+static void FUN_inline_PlaceSprite(sOverlaySpriteDesc& p_desc, sVec2* p_pos, sVec2* p_size)
+{
+	p_desc.m_rect[0] = *p_pos;
+	p_desc.m_rect[1] = *p_pos;
+	p_desc.m_rect[1] += *p_size;
+}
+
+// Creates a hidden sprite on a layer.
+static sOverlaySprite* FUN_inline_MakeSprite(sOverlaySpriteDesc& p_desc, int p_layer)
+{
+	sOverlaySprite* sprite = g_overlayManager.FUN_004b33b0(&p_desc);
+	sprite->FUN_004b2e20(0);
+	sprite->FUN_004b3070(p_layer);
+	return sprite;
+}
+
+// Argument of sUnk0x5544b4::FUN_00497a90 (the bonus game map).
+struct sHudBonusMap {
+	sOverlaySprite** m_unk0x00; // &m_sprites[36]
+	sOverlaySprite* m_unk0x04;  // the map sprite
+	sOverlaySprite** m_unk0x08; // &m_sprites[41]
+	sOverlaySprite* m_unk0x0c;
+	sOverlaySprite* m_unk0x10;
+	sOverlaySprite* m_unk0x14;
+	cOverlayText* m_unk0x18;
+	int m_unk0x1c;              // the texture
+};
+
+// FUNCTION: LEGORACERS2 0x42e070
 void cHud::FUN_004a2f10()
 {
+	cObject::FUN_004a2f10();
+	int owner = (int) m_manager->m_unk0x3d0;
+	if (owner == 0 || owner == 2) {
+		char name[0x38];
+		sprintf(name, "%s CPArrow", m_name.m_name);
+		sFileName model("game data\\HUD\\3D arrow\\3d arrow.md2");
+		sGeneralMobileDesc desc;
+		desc.m_flags = 0x200e;
+		desc.m_name = sName24(name);
+		desc.m_parentName = sName24(g_unk0x553888);
+		desc.m_placement.m_pos.m_x = 0.0f;
+		desc.m_placement.m_pos.m_y = 0.0f;
+		desc.m_placement.m_pos.m_z = 0.0f;
+		desc.m_placement.m_rot.m_x = 0.0f;
+		desc.m_placement.m_rot.m_y = 0.0f;
+		desc.m_placement.m_rot.m_z = 0.0f;
+		desc.m_placement.m_rot.m_w = 1.0f;
+		desc.m_placement.m_unk0x1c = 0.0f;
+		desc.m_placement.m_unk0x20 = 0.0f;
+		desc.m_placement.m_unk0x24 = 0.0f;
+		float* extra = (float*) desc.m_unk0x5c;
+		extra[0] = 1.0f;
+		extra[1] = 1.0f;
+		extra[2] = 1.0f;
+		extra[3] = 1.0f;
+		desc.m_model = model;
+		desc.m_mobileFlags = 0;
+		m_arrow = new cHudArrow(9, &desc);
+		m_arrow->FUN_004a2f10();
+		m_arrow->m_flags |= 0x400000;
+	}
+
+	sOverlayTextDesc textDesc;
+	textDesc.m_font = g_unk0x5544c4->m_unk0x0c;
+	textDesc.m_color = 0xffffff;
+	int i;
+	for (i = 0; i < 0x11; i++) {
+		m_texts[i] = g_overlayManager.FUN_004b3470(&textDesc, -1);
+	}
+
+	cUnk0x554488* table = g_unk0x554488;
+	sOverlaySpriteDesc desc;
+	desc.m_rect[0] = sVec2(0.0f, 0.0f);
+	desc.m_rect[1] = sVec2(0.0f, 0.0f);
+	FUN_inline_PlaceSprite(desc, m_manager->m_layout.FUN_0042dd40(0), m_manager->m_layout.FUN_0042dd40(1));
+	*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Rect(1);
+	desc.m_unk0x44 = 7;
+	desc.m_color = 0xffffff;
+	desc.m_unk0x40 = 0;
+	m_sprites[0] = FUN_inline_MakeSprite(desc, 2);
+
+	FUN_inline_PlaceSprite(desc, m_manager->m_layout.FUN_0042dd40(2), m_manager->m_layout.FUN_0042dd40(3));
+	*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Rect(3);
+	desc.m_unk0x44 = 7;
+	desc.m_color = 0xffffff;
+	desc.m_unk0x40 = 0;
+	m_sprites[1] = FUN_inline_MakeSprite(desc, 2);
+
+	FUN_inline_PlaceSprite(desc, m_manager->m_layout.FUN_0042dd40(4), m_manager->m_layout.FUN_0042dd40(5));
+	*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Rect(5);
+	desc.m_unk0x44 = 7;
+	desc.m_color = 0xffffff;
+	desc.m_unk0x40 = 0;
+	m_sprites[2] = FUN_inline_MakeSprite(desc, 2);
+
+	// Six speedometer digits.
+	sVec2* size = m_manager->m_layout.FUN_0042dd40(7);
+	float height = size->m_y;
+	float width = size->m_x * 0.2f;
+	sVec2* pos = m_manager->m_layout.FUN_0042dd40(6);
+	desc.m_rect[0].m_x = pos->m_x;
+	desc.m_rect[1].m_x = desc.m_rect[0].m_x + width;
+	desc.m_rect[0].m_y = pos->m_y;
+	desc.m_rect[1].m_y = desc.m_rect[0].m_y + height;
+	*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Rect(21);
+	desc.m_unk0x44 = 7;
+	desc.m_color = 0xffffff;
+	desc.m_unk0x40 = 0;
+	desc.m_mode = 0;
+	for (i = 0; i < 6; i++) {
+		m_sprites[3 + i] = FUN_inline_MakeSprite(desc, 2);
+		desc.m_rect[0].m_x += width;
+		desc.m_rect[1].m_x += width;
+	}
+	m_unk0x1f4 = 0.0f;
+	m_unk0x1f8 = 1.0f;
+
+	// Three digits (m_sprites[10 - 12]).
+	size = m_manager->m_layout.FUN_0042dd40(0x13);
+	height = size->m_y;
+	width = size->m_x * g_unk0x5307dc;
+	pos = m_manager->m_layout.FUN_0042dd40(0x12);
+	desc.m_rect[0].m_x = pos->m_x;
+	desc.m_rect[1].m_x = desc.m_rect[0].m_x + width;
+	desc.m_rect[0].m_y = pos->m_y;
+	desc.m_rect[1].m_y = desc.m_rect[0].m_y + height;
+	*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Rect(30);
+	for (i = 0; i < 3; i++) {
+		m_sprites[10 + i] = FUN_inline_MakeSprite(desc, 1);
+		desc.m_rect[0].m_x += width;
+		desc.m_rect[1].m_x += width;
+	}
+
+	if (g_unk0x53e3c0->m_unk0x04) {
+		FUN_inline_PlaceSprite(desc, m_manager->m_layout.FUN_0042dd40(8), m_manager->m_layout.FUN_0042dd40(9));
+		*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Rect(6);
+		desc.m_unk0x44 = 7;
+		desc.m_color = 0xffffff;
+		desc.m_unk0x40 = 0;
+		desc.m_mode = 0;
+		m_sprites[9] = FUN_inline_MakeSprite(desc, 2);
+	}
+
+	if (m_manager->m_unk0x3d0 == 0) {
+		int position = g_unk0x53e3c0->m_mode != 3 ? 0x14 : 0x3b;
+		FUN_inline_PlaceSprite(desc, m_manager->m_layout.FUN_0042dd40(position), m_manager->m_layout.FUN_0042dd40(0x15));
+		*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Rect(31);
+		m_sprites[13] = FUN_inline_MakeSprite(desc, 1);
+
+		FUN_inline_PlaceSprite(desc, m_manager->m_layout.FUN_0042dd40(0xc), m_manager->m_layout.FUN_0042dd40(0xd));
+		*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Rect(7);
+		desc.m_unk0x44 = 7;
+		desc.m_color = 0xffffff;
+		desc.m_unk0x40 = 0;
+		desc.m_mode = 1;
+		m_sprites[14] = FUN_inline_MakeSprite(desc, 2);
+		m_sprites[15] = FUN_inline_MakeSprite(desc, 2);
+
+		desc.m_rect[0] = sVec2(0.0f, 0.0f);
+		desc.m_rect[1] = sVec2(0.0f, 0.0f);
+		desc.m_rect[1] += *m_manager->m_layout.FUN_0042dd40(0x11);
+		*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Rect(27);
+		desc.m_unk0x44 = 7;
+		desc.m_mode = 1;
+		m_sprites[16] = FUN_inline_MakeSprite(desc, 2);
+
+		sVec2* corner;
+		int sizeIndex;
+		if (g_unk0x53e3c0->m_mode == 3) {
+			corner = m_manager->m_layout.FUN_0042dd40(0x41);
+			sizeIndex = 0x42;
+		}
+		else {
+			corner = m_manager->m_layout.FUN_0042dd40(0xe);
+			sizeIndex = 0xf;
+		}
+		FUN_inline_PlaceSprite(desc, corner, m_manager->m_layout.FUN_0042dd40(sizeIndex));
+		desc.m_color = 0xffffff;
+		*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Rect(28);
+		desc.m_unk0x44 = 7;
+		desc.m_unk0x40 = 0;
+		desc.m_mode = 1;
+		m_sprites[17] = FUN_inline_MakeSprite(desc, 2);
+
+		desc.m_rect[0] = sVec2(0.0f, 0.0f);
+		desc.m_rect[1] = sVec2(0.0f, 0.0f);
+		desc.m_rect[1] += *m_manager->m_layout.FUN_0042dd40(0x10);
+		*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Rect(29);
+		desc.m_unk0x44 = 7;
+		desc.m_color = 0xffffff;
+		desc.m_unk0x40 = 0;
+		desc.m_mode = 1;
+		for (i = 0; i < 8; i++) {
+			m_sprites[18 + i] = FUN_inline_MakeSprite(desc, 3);
+		}
+		desc.m_unk0x44 = 7;
+		desc.m_mode = 1;
+		for (i = 0; i < 8; i++) {
+			m_sprites[26 + i] = FUN_inline_MakeSprite(desc, 2);
+		}
+	}
+
+	if (m_manager->m_unk0x3d0 == (void*) 1) {
+		sOverlaySpriteDesc map;
+		map.m_rect[0] = *m_manager->m_layout.FUN_0042dd40(0x41);
+		map.m_rect[1] = map.m_rect[0];
+		map.m_rect[1] += *m_manager->m_layout.FUN_0042dd40(0x42);
+		map.m_uv[0] = sVec2(0.0f, 1.0f);
+		map.m_uv[1] = sVec2(1.0f, 0.0f);
+		int texture = g_renderer->FUN_004c0b70(g_unk0x53fc4c, 0, -1, 1, 1);
+		map.m_unk0x44 = 7;
+		map.m_color = 0xffffff;
+		map.m_texture = texture;
+		m_sprites[34] = g_overlayManager.FUN_004b33b0(&map);
+		m_sprites[34]->FUN_004b2e20(0);
+		map.m_unk0x44 = 0;
+		map.m_color = 0xffffffff;
+		for (i = 0; i < 0x18; i++) {
+			m_sprites[35 + i] = g_overlayManager.FUN_004b33b0(&map);
+			m_sprites[35 + i]->FUN_004b3070(2);
+			m_sprites[35 + i]->FUN_004b2e20(0);
+		}
+		m_sprites[57]->FUN_004b3070(3);
+		sHudBonusMap bonus;
+		bonus.m_unk0x00 = &m_sprites[36];
+		bonus.m_unk0x04 = m_sprites[34];
+		bonus.m_unk0x08 = &m_sprites[41];
+		bonus.m_unk0x0c = m_sprites[57];
+		bonus.m_unk0x10 = m_sprites[58];
+		bonus.m_unk0x14 = m_sprites[35];
+		bonus.m_unk0x18 = m_texts[6];
+		bonus.m_unk0x1c = texture;
+		g_unk0x5544b4->FUN_00497a90(&bonus);
+	}
+
+	cSoundManager* sound = FUN_004af2f0(1);
+	sName24 sample("Power spin");
+
+	// GLOBAL: LEGORACERS2 0x56bc98
+	// ?s_file@?1??FUN_004a2f10@cHud@@QAEXXZ@4VsFileName@@A
+	static sFileName s_file("Game Data\\sounds\\front end\\Powrspin.vag");
+
+	// GLOBAL: LEGORACERS2 0x56bd38
+	// ?s_desc@?1??FUN_004a2f10@cHud@@QAEXXZ@4VsSoundDesc@@A
+	static sSoundDesc s_desc(m_name, sample, s_file);
+
+	sound->VTable0x34(&s_desc, this, 0);
+	m_unk0x1fc = sound->VTable0x44(this, &sample);
 }
 
 // FUNCTION: LEGORACERS2 0x42f140
@@ -341,15 +594,100 @@ int cHud::VTable0x18(float p_time)
 	return 0;
 }
 
-// STUB: LEGORACERS2 0x4307a0
-void FUN_004307a0()
+// FUNCTION: LEGORACERS2 0x4307a0
+void cHud::FUN_004307a0()
 {
+	int count = g_unk0x53e3c0->m_unk0x18;
+	sVec2 namePos = *m_manager->m_layout.FUN_0042dd40(0x35);
+	sVec2 timePos = *m_manager->m_layout.FUN_0042dd40(0x37);
+	sHudRacerTable* table = g_unk0x554474->m_unk0x64;
+	sFont* font = g_unk0x5544c4->m_unk0x0c;
+	// The matching racer and player persist across places (the original leaves them stale when nobody
+	// finished in a given place).
+	sHudRacer* finisher = 0;
+	sHudPlayerInfo* player = 0;
+	for (int i = 0; i < count; i++) {
+		cHudCar** car = g_unk0x53e3c0->m_cars;
+		for (int n = 0; n < count; n++, car++) {
+			sHudRacer* racer = 0;
+			for (int k = 0; k < table->m_count; k++) {
+				if (table->m_racers[k].m_key == (*car)->m_unk0x1e8) {
+					racer = &table->m_racers[k];
+					break;
+				}
+			}
+			if (racer->m_unk0x3c == i + 1) {
+				finisher = racer;
+				player = 0;
+				for (int k = 0; k < 8; k++) {
+					if (g_unk0x5544b0->m_players[k].m_key == (*car)->m_unk0x5c) {
+						player = &g_unk0x5544b0->m_players[k];
+						break;
+					}
+				}
+			}
+		}
+		m_texts[3 + i]->FUN_004b3e40(font);
+		m_texts[3 + i]->FUN_004b3980(player->m_name, 1, 0);
+		m_texts[3 + i]->FUN_004b3d40(&namePos, -1);
+		m_texts[3 + i]->FUN_004b3e10(4);
+		namePos.m_y += 0.05f;
+		sHudTimeText time(finisher->m_unk0x40->m_unk0x60 + finisher->m_unk0x40->m_unk0x5c, 0x3a);
+		m_texts[11 + i]->FUN_004b3e40(font);
+		m_texts[11 + i]->FUN_004b3b70(time.m_text, 5, 0);
+		m_texts[11 + i]->FUN_004b3d40(&timePos, -1);
+		m_texts[11 + i]->FUN_004b3e10(4);
+		timePos.m_y += 0.05f;
+	}
 }
 
-// STUB: LEGORACERS2 0x4309c0
+// GLOBAL: LEGORACERS2 0x56bd24
+char g_unk0x56bd24[0x10];
+
+// FUNCTION: LEGORACERS2 0x4309c0
 int cHud::FUN_004309c0()
 {
-	return 0;
+	int place = m_unk0x68->m_unk0x2c;
+	char* out = g_unk0x56bd24;
+	int count = 2;
+	if (g_unk0x53e3c0->m_mode == 5) {
+		count = 1;
+	}
+	for (int part = 0; part < count; part++) {
+		int value;
+		if (part == 0) {
+			value = place;
+		}
+		else {
+			*out++ = '/';
+			value = g_unk0x53e3c0->m_unk0x14;
+		}
+		int digits[3];
+		digits[0] = 0;
+		digits[1] = 0;
+		digits[2] = 0;
+		int n = 0;
+		int* d = digits;
+		do {
+			*d = value % 10;
+			value /= 10;
+			if (value == 0) {
+				break;
+			}
+			n++;
+			d++;
+		} while (n < 3);
+		bool started = false;
+		for (int j = 2; j >= 0; j--) {
+			if (digits[j] != 0 || started || j == 0) {
+				started = true;
+				*out++ = (char) digits[j] + '0';
+			}
+		}
+	}
+	*out = 0;
+	m_texts[10]->FUN_004b3b70(g_unk0x56bd24, 0xc, 0);
+	return place;
 }
 
 // FUNCTION: LEGORACERS2 0x430ad0
@@ -580,19 +918,127 @@ void cHud::FUN_00432310(float p_time)
 {
 }
 
-// STUB: LEGORACERS2 0x4328d0
+// GLOBAL: LEGORACERS2 0x530778
+const float g_unk0x530778 = 10.0f;
+
+// GLOBAL: LEGORACERS2 0x53077c
+const float g_unk0x53077c = 200.0f;
+
+// GLOBAL: LEGORACERS2 0x530780
+const float g_unk0x530780 = 2.0f;
+
+// GLOBAL: LEGORACERS2 0x530784
+const float g_unk0x530784 = 0.1f;
+
+// FUNCTION: LEGORACERS2 0x4328d0
 void cHud::FUN_004328d0()
 {
+	sHudPlayerTable* table = g_unk0x5544a4;
+	sHudPlayer* me = table->FUN_00490130(m_unk0x64);
+	int hide = 0;
+	if (me == 0 || ((hide = me->m_unk0x180 != 7), me->m_unk0x184 != 5) || me->m_unk0x188 != 1) {
+		hide = 1;
+	}
+	for (int i = 0; i < g_unk0x53e3c0->m_unk0x18; i++) {
+		cHudCar* car = g_unk0x53e3c0->m_cars[i];
+		if (car != m_unk0x64) {
+			int show = 0;
+			sOverlaySprite* sprite = m_sprites[26 + i];
+			sHudPlayer* player;
+			sHudScreenPos pos;
+			float distance;
+			if (!hide && (player = table->FUN_00490130(car)) != 0 && player->m_unk0x184 == 3
+				&& FUN_00432c30(car->m_unk0x1e8, (sVec2*) &pos, &distance) != 0) {
+				float clamped;
+				if (distance >= g_unk0x530778) {
+					clamped = distance;
+					if (g_unk0x53077c < distance) {
+						clamped = g_unk0x53077c;
+					}
+				}
+				else {
+					clamped = g_unk0x530778;
+				}
+				float scale = (g_unk0x530780 * g_unk0x530778) / clamped;
+				pos.m_y = pos.m_y - g_unk0x530784 * scale;
+				sprite->FUN_004b2e40((sVec2*) &pos);
+				sVec2* base = m_manager->m_layout.FUN_0042dd40(0xd);
+				sVec2 size(base->m_x * scale, base->m_y * scale);
+				sprite->FUN_004b2f30(&size);
+				*(sHudTexRect*) &sprite->m_desc.m_texture = *g_unk0x554488->FUN_inline_Rect(7 + player->m_unk0x180);
+				sprite->FUN_004b3050(0x7f);
+				show = 1;
+			}
+			sprite->FUN_004b2e20(show);
+		}
+	}
 }
 
-// STUB: LEGORACERS2 0x432ae0
+// FUNCTION: LEGORACERS2 0x432ae0
 void cHud::FUN_00432ae0()
 {
+	int shown = 0;
+	sOverlaySprite* sprite = m_sprites[16];
+	sHudPlayer* player = g_unk0x5544a4->FUN_00490130(m_unk0x64);
+	m_texts[15]->FUN_004b3b10(-1, 0, 0);
+	if (player) {
+		cHudCar* car;
+		if (player->VTable0x64(&car)) {
+			sHudScreenPos pos;
+			float distance;
+			shown = FUN_00432c30(car->m_unk0x1e8, (sVec2*) &pos, &distance) != 0;
+			if (shown) {
+				sprite->FUN_004b2e40((sVec2*) &pos);
+				shown = 1;
+			}
+			int place = car->m_unk0x120->m_unk0x3c;
+			if (place >= 1 && place <= 8) {
+				char buffer[8];
+				sprintf(buffer, ": %d", place);
+				int id = FUN_00432e00(place);
+				m_texts[15]->FUN_004b3e40(g_unk0x5544c4->m_unk0x0c);
+				m_texts[15]->FUN_004b3e10(4);
+				m_texts[15]->FUN_004b3e50(m_manager->m_layout.FUN_0042dd40(0x30)->m_x);
+				m_texts[15]->FUN_004b3b10(0x347, 8, 0);
+				m_texts[15]->FUN_004b3d00(buffer, 0);
+				m_texts[15]->FUN_004b3cc0(id, 0);
+				m_texts[15]->FUN_004b3d40(m_manager->m_layout.FUN_0042dd40(0x2f), -1);
+			}
+		}
+	}
+	sprite->FUN_004b2e20(shown);
 }
 
-// STUB: LEGORACERS2 0x432c30
+// GLOBAL: LEGORACERS2 0x530938
+const double g_unk0x530938 = 0.001;
+
+// FUNCTION: LEGORACERS2 0x432c30
 int cHud::FUN_00432c30(cObject* p_object, sVec2* p_screen, float* p_distance)
 {
+	m_unk0x6c->FUN_004ba280();
+	if (p_object->FUN_004aa540() != 0 && p_object->m_unk0x54 != 0) {
+		sVec3 delta = *FUN_inline_GetPos(*p_object->m_unk0x54);
+		sVec3* camPos = (*m_unk0x6c).GetPos();
+		delta.m_x = delta.m_x - camPos->m_x;
+		delta.m_y = delta.m_y - camPos->m_y;
+		delta.m_z = delta.m_z - camPos->m_z;
+		sMatrix33 transposed;
+		transposed.FUN_004a5040(*(*m_unk0x6c).GetMatrix());
+		sVec3 local = delta;
+		local.FUN_004a4e00(transposed);
+		if (fabs(local.m_z) >= g_unk0x530938) {
+			float inverse = 1.0f / local.m_z;
+			float x = local.m_x;
+			if (g_unk0x554470->m_unk0x17c->m_flags & 0x800) {
+				x = x * -1.0f;
+			}
+			// The original multiplies the unflipped x by the vertical scale as well (not local.m_y).
+			p_screen->m_x = x * m_unk0x200 * inverse + 0.5f;
+			p_screen->m_y = 0.5f - local.m_x * m_unk0x204 * inverse;
+			*p_distance = (float) sqrt(delta.m_x * delta.m_x + delta.m_y * delta.m_y + delta.m_z * delta.m_z);
+			return 1;
+		}
+	}
 	return 0;
 }
 
@@ -735,9 +1181,23 @@ void cHudManager::FUN_00433130()
 	}
 }
 
-// STUB: LEGORACERS2 0x433160
+// FUNCTION: LEGORACERS2 0x433160
 void cHudArrow::FUN_004a2f10()
 {
+	sHudArrowEffect effect;
+	effect.m_unk0x54 = 0;
+	effect.m_unk0x4c = 0;
+	cGeneralMobile::FUN_004a2f10();
+	for (int i = 0; i < 4; i++) {
+		effect.m_vec[0][i] = 0.0f;
+		effect.m_vec[1][i] = 2.0f;
+		effect.m_vec[2][i] = 0.5f;
+		effect.m_vec[3][i] = 0.75f;
+	}
+	effect.m_unk0x40 = 10.0f;
+	effect.m_unk0x44 = 0;
+	effect.m_unk0x48 = 7;
+	m_unk0x18c = g_renderer->FUN_004c0770(&effect, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4332b0
@@ -747,9 +1207,34 @@ void cHudArrow::FUN_004a2fe0()
 	cGeneralMobile::FUN_004a2fe0();
 }
 
-// STUB: LEGORACERS2 0x4332d0
+// FUNCTION: LEGORACERS2 0x4332d0
 void cHudArrow::FUN_004aa790()
 {
+	if (m_unk0x184 || g_unk0x679ef0 == m_unk0x188) {
+		if (FUN_004aa540() == 1) {
+			if (m_unk0x190 == 1) {
+				FUN_00433400(0);
+				sVec3* centre = &m_unk0x48->m_bounds->m_centre;
+				sVec3 saved = *centre;
+				sMatrix33 matrix;
+				matrix.FUN_004a4d30(&g_unk0x679ef0->m_rot);
+				float dx = matrix.m_m[0][1];
+				float dy = matrix.m_m[1][1];
+				float dz = matrix.m_m[2][1];
+				sVec3 pos = g_unk0x679ef0->m_pos;
+				centre = &m_unk0x48->m_bounds->m_centre;
+				centre->m_x = pos.m_x + dx;
+				centre->m_y = pos.m_y + dy;
+				centre->m_z = pos.m_z + dz;
+				m_unk0x48->FUN_004a9bd0();
+				centre = &m_unk0x48->m_bounds->m_centre;
+				*centre = saved;
+				return;
+			}
+			FUN_00433400(1);
+			m_unk0x48->FUN_004a9bd0();
+		}
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x433400
