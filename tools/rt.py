@@ -12,6 +12,8 @@ Usage (via tools/rt.sh, from any worktree; everything is non-interactive and tim
                                        PASS / FAIL / NOT-HIT for one unit on top of the known-good set
                                        (all units minus hook/lr2hook_known_bad.txt); --isolated: that unit alone.
   rt.sh status                         known-bad list and the last results.
+  rt.sh scenario boot|menu|race|list [--zero]
+                                       canned runs (args, scripted keys, timeout) with coverage numbers.
   rt.sh addr 0xADDR ...                owner of a game or DLL address (function, unit, offset).
 
 Exit codes: 0 pass, 1 fail (crash, early exit, culprit found), 2 harness error (build, lock, setup).
@@ -46,7 +48,7 @@ CACHE_DIR = RTDIR / "cache"
 RUNS = RTDIR / "runs"
 # Machine-wide pool of concurrent game launches (named mutexes in lr2launch, released by the kernel if
 # a launcher dies). Measured ceiling: notes/tooling.md "Runtime check". Override with $RT_SLOTS.
-SLOTS = int(os.environ.get("RT_SLOTS", "4"))
+SLOTS = int(os.environ.get("RT_SLOTS", "8"))
 SLOT_WAIT = int(os.environ.get("RT_SLOT_WAIT", "1800"))
 HISTORY = RTDIR / "history.jsonl"
 DEFAULT_TIMEOUT = 15
@@ -302,6 +304,33 @@ def prune_runs(keep=150):
 
 _seq = [0]
 _seq_lock = threading.Lock()
+_disc = [None]
+
+
+def disc_state():
+    """The game's CD check (0x40a6d0): registry HKLM\\SOFTWARE\\LEGO media\\games\\LEGO Racers 2 `CDpath`, then
+    `<CDpath>\\language\\export.Swe` must exist on a CD-ROM drive. Returns (ok, message)."""
+    if _disc[0] is None:
+        import ctypes
+        import winreg
+        try:
+            k = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\LEGO media\games\LEGO Racers 2", 0,
+                               winreg.KEY_READ | winreg.KEY_WOW64_32KEY)
+            cd = winreg.QueryValueEx(k, "CDpath")[0]
+        except OSError:
+            _disc[0] = (False, "DISC CHECK WILL FAIL: no CDpath in the registry (game not installed?)")
+            return _disc[0]
+        root = cd.rstrip("\\")[:2] + "\\"
+        f = Path(cd.rstrip("\\") + "\\language\\export.Swe")
+        if not f.exists():
+            _disc[0] = (False, f"DISC NOT MOUNTED: {f} missing; the game will wait at the CD check. Mount your "
+                               "disc image (PowerShell: Mount-DiskImage -ImagePath '<path>\\LEGO Racers 2.iso') "
+                               f"so that it appears as {cd}")
+        elif ctypes.windll.kernel32.GetDriveTypeW(root) != 5:  # DRIVE_CDROM
+            _disc[0] = (False, f"DISC CHECK WILL FAIL: {root} is not a CD-ROM drive")
+        else:
+            _disc[0] = (True, f"disc: {cd} mounted")
+    return _disc[0]
 
 
 def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=True, args_game=None):
@@ -370,6 +399,9 @@ def describe(syms, r, top=8, out=None):
     """Compact human/machine-readable summary lines."""
     L = []
     base = r.get("dllbase", 0x10000000)
+    ok, msg = disc_state()
+    if not ok:
+        L.append(msg)
     L.append(f"outcome {r['outcome']} verdict {r['verdict'].upper()} exit {r.get('exitcode', 0):#x} "
              f"after {r.get('elapsed_ms', 0) / 1000:.1f}s stage {r.get('stage', '?')}{' (cached)' if r.get('cached') else ''}")
     vis = [w for w in r["windows"] if " visible " in w]
@@ -682,6 +714,57 @@ def cmd_show(a):
     return 0
 
 
+# Canned scenarios: game command line, scripted keys, timeout. Coverage (functions / units of ours that ran)
+# is the metric. Keys: ESC skips the 2nd and 3rd intro movie (FUN_00499500 polls GetAsyncKeyState(VK_ESCAPE)
+# every 100 ms; the first movie, "LEGO splash", is not skippable), so ESC is pressed every 1.5 s through the
+# movie phase.
+def _every(key, start, end, step):
+    out, t = [], start
+    while t <= end:
+        out.append(f"{t:g}:{key}")
+        t += step
+    return ",".join(out)
+
+
+_SKIP_MOVIES = _every("ESC", 3, 40, 1.5)
+SCENARIOS = {
+    "boot": ("/windowed", "", 25, "start-up and intro movies, no input"),
+    "menu": ("/windowed", _SKIP_MOVIES, 55, "skip the intro movies, reach the front end"),
+    "race": ("/windowed", _SKIP_MOVIES + "," + _every("ENTER", 45, 75, 2.5), 90,
+             "front end, then ENTER through the menus towards a race"),
+}
+
+
+def cmd_scenario(a):
+    if a.name not in SCENARIOS:
+        print("scenarios: " + "; ".join(f"{k}: {v[3]}" for k, v in SCENARIOS.items()))
+        return 2 if a.name != "list" else 0
+    global GAME_ARGS
+    args, keys, timeout, what = SCENARIOS[a.name]
+    GAME_ARGS = args.split()
+    if keys:
+        os.environ["LR2HOOK_KEYS"] = keys
+    else:
+        os.environ.pop("LR2HOOK_KEYS", None)
+    syms = Syms()
+    text = list_text("allow" if not a.zero else "deny", (), (), not a.zero)
+    r = launch(syms, text, a.timeout or timeout, tag=f"sc-{a.name}", use_cache=not a.fresh)
+    units = syms.units()
+    per = {}
+    for o, n in r["hits"].items():
+        e = syms.fn.get(o)
+        if e:
+            per[e[4]] = per.get(e[4], 0) + 1
+    total = sum(len(v) for v in units.values())
+    print(f"scenario {a.name} ({what}): {r['verdict'].upper()} {r['outcome']}; coverage: {len(r['hits'])}/{total} "
+          f"hookable functions, {len(per)}/{len(units)} units")
+    print("\n".join(describe(syms, r, top=6)[:16]))
+    out = RTDIR / f"scenario-{a.name}.units.txt"
+    out.write_text("".join(f"{u} {n}/{len(units.get(u, []))}\n" for u, n in sorted(per.items(), key=lambda kv: -kv[1])))
+    print(f"per-unit coverage: {out}")
+    return {"pass": 0, "fail": 1}.get(r["verdict"], 2)
+
+
 def cmd_addr(a):
     syms = Syms()
     for x in a.addresses:
@@ -719,6 +802,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("build")
     p = sub.add_parser("run")
+    p.add_argument("--keys", default=None, help='scripted input, e.g. "3:ESC,6.5:ENTER,8:DOWN:500" (seconds:key[:hold ms])')
     p.add_argument("--args", default=None, help="game command line (default: $LR2_GAME_ARGS or /windowed)")
     p.add_argument("--all", action="store_true", help="default allow (every hookable function)")
     p.add_argument("--allow", action="append", default=[])
@@ -730,6 +814,7 @@ def main():
     p.add_argument("--fresh", action="store_true", help="ignore the result cache")
     p.add_argument("--units", action="store_true", help="per-unit hit summary (build-hook/rt/run.units.txt)")
     p = sub.add_parser("bisect")
+    p.add_argument("--keys", default=None, help='scripted input, e.g. "3:ESC,6.5:ENTER,8:DOWN:500" (seconds:key[:hold ms])')
     p.add_argument("--args", default=None, help="game command line (default: $LR2_GAME_ARGS or /windowed)")
     p.add_argument("--from", dest="frm", default="known-good")
     p.add_argument("--max", type=int, default=40, help="launch budget for this invocation")
@@ -737,11 +822,13 @@ def main():
     p.add_argument("--reset", action="store_true", help="drop the result cache first")
     p.add_argument("--repeat", type=int, default=1, help="launches per configuration (fails if any fails)")
     p = sub.add_parser("unit")
+    p.add_argument("--keys", default=None, help='scripted input, e.g. "3:ESC,6.5:ENTER,8:DOWN:500" (seconds:key[:hold ms])')
     p.add_argument("--args", default=None, help="game command line (default: $LR2_GAME_ARGS or /windowed)")
     p.add_argument("unit")
     p.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     p.add_argument("--isolated", action="store_true")
     p = sub.add_parser("ramp")
+    p.add_argument("--keys", default=None, help='scripted input, e.g. "3:ESC,6.5:ENTER,8:DOWN:500" (seconds:key[:hold ms])')
     p.add_argument("--levels", default="1,2,4,8")
     p.add_argument("--timeout", type=int, default=20)
     p.add_argument("--all", action="store_true", help="default allow minus known-bad (else zero hooks)")
@@ -751,6 +838,11 @@ def main():
     p.add_argument("run", help="a directory under build-hook/rt/runs (name or path)")
     p.add_argument("--unit", default=None, help="list the hit functions of these units (comma-separated)")
     p.add_argument("--top", type=int, default=8)
+    p = sub.add_parser("scenario")
+    p.add_argument("name", help="boot | menu | race | list")
+    p.add_argument("--timeout", type=int, default=0)
+    p.add_argument("--zero", action="store_true", help="zero hooks (original code) for comparison")
+    p.add_argument("--fresh", action="store_true")
     p = sub.add_parser("addr")
     p.add_argument("addresses", nargs="+")
     p = sub.add_parser("status")
@@ -759,7 +851,9 @@ def main():
     global GAME_ARGS
     if getattr(a, "args", None) is not None:
         GAME_ARGS = a.args.split()
-    return {"build": cmd_build, "run": cmd_run, "bisect": cmd_bisect, "unit": cmd_unit, "status": cmd_status, "addr": cmd_addr, "ramp": cmd_ramp, "show": cmd_show}[a.cmd](a)
+    if getattr(a, "keys", None):
+        os.environ["LR2HOOK_KEYS"] = a.keys  # read by lr2hook.dll; part of the result-cache key
+    return {"build": cmd_build, "run": cmd_run, "bisect": cmd_bisect, "unit": cmd_unit, "status": cmd_status, "addr": cmd_addr, "ramp": cmd_ramp, "show": cmd_show, "scenario": cmd_scenario}[a.cmd](a)
 
 
 if __name__ == "__main__":

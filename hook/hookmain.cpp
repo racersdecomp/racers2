@@ -424,6 +424,175 @@ HANDLE WINAPI TapCreateMutexA(LPSECURITY_ATTRIBUTES p_sa, BOOL p_owner, LPCSTR p
 	return real(p_sa, p_owner, p_name);
 }
 
+// --- scripted input: LR2HOOK_KEYS="3:ESC,6.5:ENTER,8:DOWN:500" (seconds since the DLL loaded : key [: hold ms,
+// default 250]). Each key is reported held during its window to GetAsyncKeyState (with the "pressed since the
+// last call" bit on the first query) and to keyboard IDirectInputDevice8::GetDeviceState (DIK code). A failed
+// GetDeviceState (a background window has no foreground DirectInput access) is turned into success with the
+// scripted keys only, so background test instances can be driven.
+struct sKey {
+	DWORD at, until;
+	BYTE vk, dik;
+	BYTE reported;
+	char name[12];
+};
+sKey g_keys[64];
+int g_nKeys = 0;
+DWORD g_t0 = 0;
+
+struct sKeyName {
+	const char* name;
+	BYTE vk, dik;
+};
+const sKeyName c_keyNames[] = {
+	{"ESC", 0x1b, 0x01}, {"ENTER", 0x0d, 0x1c}, {"SPACE", 0x20, 0x39}, {"UP", 0x26, 0xc8}, {"DOWN", 0x28, 0xd0},
+	{"LEFT", 0x25, 0xcb}, {"RIGHT", 0x27, 0xcd}, {"TAB", 0x09, 0x0f}, {"BACK", 0x08, 0x0e}, {"Y", 'Y', 0x15},
+	{"N", 'N', 0x31}, {"F1", 0x70, 0x3b}, {"CTRL", 0x11, 0x1d}, {"SHIFT", 0x10, 0x2a}, {"ALT", 0x12, 0x38},
+};
+
+// "12.5" -> 12500
+DWORD ParseMs(const char* p)
+{
+	DWORD v = 0, frac = 0, scale = 1000;
+	for (; *p >= '0' && *p <= '9'; p++)
+		v = v * 10 + (*p - '0');
+	if (*p == '.') {
+		for (p++; *p >= '0' && *p <= '9' && scale > 1; p++) {
+			scale /= 10;
+			frac += (*p - '0') * scale;
+		}
+	}
+	return v * 1000 + frac;
+}
+
+void ParseKeys()
+{
+	char buf[1024];
+	if (!GetEnvironmentVariableA("LR2HOOK_KEYS", buf, sizeof(buf)))
+		return;
+	char* p = buf;
+	while (*p && g_nKeys < 64) {
+		char item[64];
+		int n = 0;
+		while (*p && *p != ',' && n < 63)
+			item[n++] = *p++;
+		item[n] = 0;
+		if (*p == ',')
+			p++;
+		char* f[3] = {item, 0, 0};
+		int nf = 1;
+		for (char* q = item; *q && nf < 3; q++)
+			if (*q == ':') {
+				*q = 0;
+				f[nf++] = q + 1;
+			}
+		if (nf < 2)
+			continue;
+		const sKeyName* k = 0;
+		for (int i = 0; i < (int) (sizeof(c_keyNames) / sizeof(c_keyNames[0])); i++)
+			if (StrEqI(f[1], c_keyNames[i].name))
+				k = &c_keyNames[i];
+		if (!k) {
+			Log("KEYS  unknown key \"%s\" ignored", f[1]);
+			continue;
+		}
+		sKey* e = &g_keys[g_nKeys++];
+		e->at = ParseMs(f[0]);
+		e->until = e->at + (nf > 2 ? ParseMs(f[2]) / 1000 : 250);
+		e->vk = k->vk;
+		e->dik = k->dik;
+		e->reported = 0;
+		lstrcpynA(e->name, k->name, sizeof(e->name));
+	}
+	Log("KEYS  %d scripted key presses", g_nKeys);
+}
+
+// Is the key down now (by VK when p_vk, else by DIK)? Logs each press once.
+bool ScriptedDown(int p_vk, int p_dik, bool* p_first)
+{
+	DWORD now = GetTickCount() - g_t0;
+	for (int i = 0; i < g_nKeys; i++) {
+		sKey* e = &g_keys[i];
+		if (now < e->at || now >= e->until)
+			continue;
+		if ((p_vk >= 0 && e->vk == p_vk) || (p_dik >= 0 && e->dik == p_dik)) {
+			if (!(e->reported & 3)) {
+				Log("KEY   %s down at %lu ms", e->name, now);
+				if (g_rt) {
+					DWORD m = InterlockedIncrement((LONG*) &g_rt->nMsg) - 1;
+					wsprintfA(g_rt->msg[m % RT_MAX_MSG], "key %s at %lu ms", e->name, now);
+				}
+			}
+			int bit = p_vk >= 0 ? 1 : 2;
+			if (p_first)
+				*p_first = !(e->reported & bit);
+			e->reported |= bit;
+			return true;
+		}
+	}
+	return false;
+}
+
+SHORT WINAPI TapGetAsyncKeyState(int p_vk)
+{
+	typedef SHORT(WINAPI * tGAKS)(int);
+	static tGAKS real = 0;
+	if (!real)
+		real = (tGAKS) GetProcAddress(GetModuleHandleA("user32.dll"), "GetAsyncKeyState");
+	bool first = false;
+	if (g_nKeys && ScriptedDown(p_vk, -1, &first))
+		return (SHORT) (0x8000 | (first ? 1 : 0));
+	return g_nKeys ? 0 : real(p_vk); // scripted runs ignore the real keyboard (the user's typing)
+}
+
+typedef HRESULT(STDMETHODCALLTYPE* tGetDeviceState)(void*, DWORD, LPVOID);
+tGetDeviceState g_realGetDeviceState = 0;
+
+HRESULT STDMETHODCALLTYPE TapGetDeviceState(void* p_this, DWORD p_size, LPVOID p_data)
+{
+	HRESULT hr = g_realGetDeviceState(p_this, p_size, p_data);
+	if (p_size != 256 || !g_nKeys)
+		return hr;
+	BYTE* keys = (BYTE*) p_data;
+	for (int i = 0; i < 256; i++) // scripted runs ignore the real keyboard
+		keys[i] = 0;
+	for (int k = 0; k < g_nKeys; k++)
+		if (ScriptedDown(-1, g_keys[k].dik, 0))
+			keys[g_keys[k].dik] = 0x80;
+	return 0; // DI_OK even when the background window has no device access
+}
+
+typedef HRESULT(STDMETHODCALLTYPE* tCreateDevice)(void*, REFGUID, void**, void*);
+tCreateDevice g_realCreateDevice = 0;
+
+bool PatchVtableSlot(void* p_obj, int p_slot, void* p_new, void** p_old)
+{
+	void** vtbl = *(void***) p_obj;
+	if (vtbl[p_slot] == p_new)
+		return true;
+	if (p_old && !*p_old)
+		*p_old = vtbl[p_slot];
+	return WriteBytes(&vtbl[p_slot], &p_new, 4);
+}
+
+HRESULT STDMETHODCALLTYPE TapCreateDevice(void* p_this, REFGUID p_guid, void** p_device, void* p_outer)
+{
+	HRESULT hr = g_realCreateDevice(p_this, p_guid, p_device, p_outer);
+	if (hr == 0 && p_device && *p_device) // IDirectInputDevice8A slot 9 = GetDeviceState
+		PatchVtableSlot(*p_device, 9, (void*) TapGetDeviceState, (void**) &g_realGetDeviceState);
+	return hr;
+}
+
+HRESULT WINAPI TapDirectInput8Create(HINSTANCE p_inst, DWORD p_version, REFIID p_iid, LPVOID* p_out, LPUNKNOWN p_outer)
+{
+	typedef HRESULT(WINAPI * tDI8C)(HINSTANCE, DWORD, REFIID, LPVOID*, LPUNKNOWN);
+	tDI8C real = (tDI8C) GetProcAddress(LoadLibraryA("dinput8.dll"), "DirectInput8Create");
+	HRESULT hr = real(p_inst, p_version, p_iid, p_out, p_outer);
+	if (hr == 0 && p_out && *p_out) // IDirectInput8A slot 3 = CreateDevice
+		PatchVtableSlot(*p_out, 3, (void*) TapCreateDevice, (void**) &g_realCreateDevice);
+	Log("KEYS  DirectInput8Create tapped (keyboard state scripted)");
+	return hr;
+}
+
 // Replaces the game's CRT _amsg_exit (0x51a443): a CRT runtime error R60nn. The original then exits
 // through a path that re-runs the C++ initialisers (seen as 3x hit counts and a factory-list overflow),
 // so the harness logs the number and terminates cleanly with 0xE2000000 | nn.
@@ -491,6 +660,14 @@ void InstallTaps()
 	n += PatchIat(g_base, "kernel32.dll", "CreateMutexA", (void*) TapCreateMutexA);
 	n += PatchIat(game, "kernel32.dll", "OpenMutexA", (void*) TapOpenMutexA);
 	n += PatchIat(g_base, "kernel32.dll", "OpenMutexA", (void*) TapOpenMutexA);
+	g_t0 = GetTickCount();
+	ParseKeys();
+	if (g_nKeys) {
+		n += PatchIat(game, "user32.dll", "GetAsyncKeyState", (void*) TapGetAsyncKeyState);
+		n += PatchIat(g_base, "user32.dll", "GetAsyncKeyState", (void*) TapGetAsyncKeyState);
+		n += PatchIat(game, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
+		n += PatchIat(g_base, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
+	}
 	n += PatchIat(g_base, "user32.dll", "MessageBoxA", (void*) TapMessageBoxA);
 	// AddVectoredExceptionHandler is XP+ and not in the VC6 headers.
 	tAddVeh add = (tAddVeh) GetProcAddress(GetModuleHandleA("kernel32.dll"), "AddVectoredExceptionHandler");
