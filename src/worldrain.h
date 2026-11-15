@@ -45,7 +45,7 @@ struct sWorldRainDesc : public sObjectDescHeader {
 	int m_numDrops; // 0x34
 };
 
-// VTABLE: LEGORACERS2 0x532a28 (0x532a3c is the base's)
+// VTABLE: LEGORACERS2 0x532a28
 // SIZE 0x40c
 class cRain : public cUnk0x67a318Client {
 public:

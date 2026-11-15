@@ -6,7 +6,7 @@
 // Mouse device (0xcc bytes). Unit 0x4ec3d0 - 0x4ec570; the constructor and the rest are in the
 // DirectInput unit that follows (0x4ec650 onwards).
 // SIZE 0xcc
-// VTABLE: LEGORACERS2 0x535928 cInputDevice
+// VTABLE: LEGORACERS2 0x535928
 class cMouseDevice : public cInputDevice {
 public:
 	cMouseDevice() { m_type = 2; }

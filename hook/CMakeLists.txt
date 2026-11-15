@@ -28,7 +28,30 @@ target_include_directories(lr2hook PRIVATE "${LR2_ROOT}/src" "${DX8SDK_DIR}/incl
 set_source_files_properties("${LR2_ROOT}/src/ctlutil.cpp" "${LR2_ROOT}/src/wxlist.cpp" "${LR2_ROOT}/src/mtype.cpp"
   PROPERTIES COMPILE_OPTIONS "/GX")
 target_link_directories(lr2hook PRIVATE "${DX8SDK_DIR}/lib")
-target_link_libraries(lr2hook PRIVATE strmiids kernel32 user32)
+target_link_libraries(lr2hook PRIVATE strmiids dsound d3d8 kernel32 user32)
+# Same third-party sources as the top-level CMakeLists.txt (Xiph and the rest of strmbase), so the
+# DLL links the same set of objects as the reccmp exe build.
+set(XIPH_DIR "${LR2_ROOT}/third_party/xiph")
+set(XIPH_SOURCES "")
+foreach(f vorbis/lib/block vorbis/lib/info ogg/src/framing vorbis/lib/synthesis ogg/src/bitwise
+    vorbis/lib/envelope vorbis/lib/sharedbook vorbis/lib/window vorbis/lib/mdct vorbis/lib/lpc
+    vorbis/lib/psy vorbis/lib/codebook vorbis/lib/mapping0 vorbis/lib/res0 vorbis/lib/floor1
+    vorbis/lib/floor0 vorbis/lib/time0 vorbis/lib/smallft vorbis/lib/lsp vorbis/lib/analysis
+    vorbis/lib/registry)
+  list(APPEND XIPH_SOURCES "${XIPH_DIR}/${f}.c")
+endforeach()
+target_sources(lr2hook PRIVATE ${XIPH_SOURCES})
+set_source_files_properties(${XIPH_SOURCES} PROPERTIES COMPILE_OPTIONS
+  "/I${XIPH_DIR}/vorbis/include;/I${XIPH_DIR}/vorbis/lib;/I${XIPH_DIR}/ogg/include")
+set(STRM_DIR "${DX8SDK_DIR}/samples/multimedia/directshow/baseclasses")
+set(STRM_SOURCES "")
+foreach(f renbase amfilter combase wxutil)
+  list(APPEND STRM_SOURCES "${STRM_DIR}/${f}.cpp")
+endforeach()
+target_sources(lr2hook PRIVATE ${STRM_SOURCES})
+set_source_files_properties(${STRM_SOURCES} PROPERTIES COMPILE_OPTIONS "/GX")
+set_source_files_properties("${STRM_DIR}/wxutil.cpp" PROPERTIES COMPILE_DEFINITIONS "_WIN32_DCOM")
+target_include_directories(lr2hook PRIVATE "${XIPH_DIR}/vorbis/include" "${XIPH_DIR}/ogg/include")
 # /OPT:NOREF and /OPT:NOICF keep every function at its own address so each annotation has a body.
 # /FIXED:NO keeps .reloc (the global redirection is computed from it). HookEntry is our entry point:
 # it runs the DLL's own CRT start-up first (isolated: nothing is patched yet), then applies patches.
@@ -36,4 +59,4 @@ target_link_options(lr2hook PRIVATE "/OPT:NOREF" "/OPT:NOICF" "/MAP" "/BASE:0x10
   "/ENTRY:HookEntry@12")
 
 add_executable(lr2launch launcher.cpp)
-target_link_libraries(lr2launch PRIVATE kernel32 user32)
+target_link_libraries(lr2launch PRIVATE kernel32 user32 gdi32)

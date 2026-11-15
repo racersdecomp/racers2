@@ -1,4 +1,5 @@
 #include "maths.h"
+#include "generalmobile.h"
 
 #include "eventnames.h"
 #include "goldenbrick.h"
@@ -164,7 +165,7 @@ void cGoldenBrick::FUN_004a2f10()
 // FUNCTION: LEGORACERS2 0x43b8c0
 void cGoldenBrick::FUN_004a2fe0()
 {
-	cGeneralStatic::FUN_004a2fe0();
+	((cGeneralMobile*) this)->cGeneralMobile::FUN_004a2fe0(); // the original shares 0x4bcef0 with cGeneralMobile
 	FUN_inline_EffectView()->FUN_004c0ee0(m_texture, 1);
 
 	int i;

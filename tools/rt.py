@@ -1,0 +1,963 @@
+"""Runtime check: run our decompiled functions inside the original game (lr2hook harness).
+
+Usage (via tools/rt.sh, from any worktree; everything is non-interactive and time-bounded):
+  rt.sh build                          hook_build.sh + static self-check
+  rt.sh run [--all] [--allow X ...] [--deny X ...] [--known-bad] [--timeout N] [--shot] [--nodll]
+                                       one launch; X = unit.cpp | 0xaddr | all.
+                                       Default list: `default deny` (zero hooks); --all = `default allow`.
+  rt.sh bisect [--from all|known-good|u1.cpp,u2.cpp] [--max N] [--timeout N] [--reset]
+                                       find the minimal set of units (then functions) that makes boot fail.
+                                       Results are cached, so rerunning continues where it stopped.
+  rt.sh unit <unit.cpp> [--timeout N] [--isolated]
+                                       PASS / FAIL / NOT-HIT for one unit on top of the known-good set
+                                       (all units minus hook/lr2hook_known_bad.txt); --isolated: that unit alone.
+  rt.sh status                         known-bad list and the last results.
+  rt.sh scenario boot|menu|race|list [--zero]
+                                       canned runs (args, scripted keys, timeout) with coverage numbers.
+  rt.sh addr 0xADDR ...                owner of a game or DLL address (function, unit, offset).
+
+Exit codes: 0 pass, 1 fail (crash, early exit, culprit found), 2 harness error (build, lock, setup).
+Details of every launch go to build-hook/rt/ (the paths are printed): result, mapped crash, log, list.
+Pass = the game is still running at the timeout and no unhandled exception was recorded.
+"""
+
+import argparse
+import concurrent.futures
+import bisect as bs
+import csv
+import datetime
+import hashlib
+import json
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import threading
+import zlib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SHARED = Path(os.environ.get("LR2_SHARED") or ROOT)
+BDIR = ROOT / os.environ.get("LR2_HOOK_BUILD", "build-hook")
+RTDIR = BDIR / "rt"
+GAME = os.environ.get("LR2_GAME_EXE", r"C:\Program Files (x86)\LEGO Media\LEGO Racers 2\LEGO Racers 2.exe")
+KNOWN_BAD = ROOT / "hook" / "lr2hook_known_bad.txt"
+CACHE_DIR = RTDIR / "cache"
+RUNS = RTDIR / "runs"
+# Machine-wide pool of concurrent game launches (named mutexes in lr2launch, released by the kernel if
+# a launcher dies). Measured ceiling: notes/tooling.md "Runtime check". Override with $RT_SLOTS.
+SLOTS = int(os.environ.get("RT_SLOTS", "8"))
+SLOT_WAIT = int(os.environ.get("RT_SLOT_WAIT", "1800"))
+HISTORY = RTDIR / "history.jsonl"
+DEFAULT_TIMEOUT = 15
+# Game command line for every launch: windowed, so the desktop stays usable and screenshots work.
+GAME_ARGS = os.environ.get("LR2_GAME_ARGS", "/windowed").split()
+# Screenshot spec for lr2hook's Present tap ("5,12.5,30" seconds or "every:N"); set by --shots.
+SHOTS = os.environ.get("LR2HOOK_SHOTS", "")
+
+
+def die(msg, code=2):
+    print(f"rt: {msg}")
+    sys.exit(code)
+
+
+# ---------------------------------------------------------------- symbols
+class Syms:
+    """Address -> owner, for the game (functions.csv + table) and the DLL (table + map)."""
+
+    def __init__(self):
+        tbl = BDIR / "lr2hook.tbl"
+        if not tbl.exists():
+            die("no build-hook/lr2hook.tbl: run `tools/rt.sh build` first")
+        text = tbl.read_text()
+        # result-cache identity: the table (it carries the DLL timestamp) plus the launcher
+        h = hashlib.sha1(text.encode())
+        h.update(str((BDIR / "lr2launch.exe").stat().st_mtime).encode())
+        self.stamp = h.hexdigest()[:16]
+        self.fn = {}  # orig -> (kind, rva, hookable, size, unit, name)
+        for line in text.splitlines():
+            p = line.split()
+            if not p:
+                continue
+            if p[0] in "FSC":
+                if p[0] == "F":  # F has the prologue-length field before the unit
+                    p = p[:5] + p[6:]
+                self.fn[int(p[1], 16)] = (p[0], int(p[2], 16), p[3] == "1", int(p[4], 16), p[5],
+                                          p[6] if len(p) > 6 else "?")
+        self.ostarts, self.osizes, self.onames = [], [], []
+        with open(SHARED / "ghidra_out2" / "functions.csv", newline="") as fh:
+            for row in csv.DictReader(fh):
+                self.ostarts.append(int(row["address"], 16))
+                self.osizes.append(int(row["size"]))
+                self.onames.append(row["name"])
+        order = sorted(range(len(self.ostarts)), key=lambda i: self.ostarts[i])
+        self.ostarts = [self.ostarts[i] for i in order]
+        self.osizes = [self.osizes[i] for i in order]
+        self.onames = [self.onames[i] for i in order]
+        self.ours = sorted((rva, size, orig) for orig, (k, rva, h, size, u, n) in self.fn.items())
+        self.ours_starts = [o[0] for o in self.ours]
+        self.map = []
+        mp = BDIR / "lr2hook.map"
+        if mp.exists():
+            pat = re.compile(r"^\s*0001:[0-9a-f]{8}\s+(\S+)\s+([0-9a-f]{8})\s+f?\s*(\S+)?")
+            for line in mp.read_text(errors="replace").splitlines():
+                m = pat.match(line)
+                if m:
+                    self.map.append((int(m.group(2), 16) - 0x10000000, m.group(1), m.group(3) or ""))
+            self.map.sort()
+        self.map_starts = [m[0] for m in self.map]
+        self._exe = None
+        self._dll = None
+
+    def units(self, hookable_only=True):
+        out = {}
+        for orig, (k, rva, h, size, u, n) in sorted(self.fn.items()):
+            if k == "F" and (h or not hookable_only):
+                out.setdefault(u, []).append(orig)
+        return out
+
+    def orig_owner(self, a):
+        i = bs.bisect_right(self.ostarts, a) - 1
+        if i < 0 or a >= self.ostarts[i] + max(self.osizes[i], 1):
+            return None
+        s = self.ostarts[i]
+        e = self.fn.get(s)
+        if e and e[0] == "F":
+            return f"{s:#x} {e[5]} ({e[4]}{'' if e[2] else ', not hookable'}) +{a - s:#x}"
+        return f"{s:#x} {self.onames[i]} (original{', ' + e[4] + ' stub' if e else ''}) +{a - s:#x}"
+
+    def dll_owner(self, a, base):
+        rva = a - base
+        i = bs.bisect_right(self.ours_starts, rva) - 1
+        if i >= 0 and rva < self.ours[i][0] + max(self.ours[i][1], 1):
+            orig = self.ours[i][2]
+            e = self.fn[orig]
+            return f"OURS {e[5]} ({e[4]}, orig {orig:#x}) +{rva - self.ours[i][0]:#x}"
+        j = bs.bisect_right(self.map_starts, rva) - 1
+        if j >= 0:
+            return f"OURS {self.map[j][1]} ({self.map[j][2]}) +{rva - self.map[j][0]:#x}"
+        return None
+
+    def owner(self, a, base):
+        if 0x401000 <= a < 0x530000:
+            return self.orig_owner(a) or f"{a:#x} (game, no function)"
+        if base and base <= a < base + 0x2000000:
+            return self.dll_owner(a, base) or f"{a:#x} (dll)"
+        return f"{a:#x} (outside game and dll)"
+
+    def code_bytes(self, a, base, n=8):
+        """n bytes before address a (to check that a return address follows a call)."""
+        if 0x401000 <= a < 0x530000:
+            if self._exe is None:
+                import pefile
+                pe = pefile.PE(str(SHARED / "iso" / "install" / "LEGO Racers 2.exe"), fast_load=True)
+                self._exe = bytes(pe.get_memory_mapped_image())
+            img, off = self._exe, a - 0x400000
+        else:
+            if self._dll is None:
+                import pefile
+                pe = pefile.PE(str(BDIR / "lr2hook.dll"), fast_load=True)
+                self._dll = bytes(pe.get_memory_mapped_image())
+            img, off = self._dll, a - base
+        return img[off - n:off] if n <= off <= len(img) else b""
+
+    def is_return(self, a, base):
+        b = self.code_bytes(a, base)
+        if len(b) < 8:
+            return False
+        if b[-5] == 0xE8:
+            return True
+        for k in (2, 3, 6, 7):  # call r/m32: FF /2 with 0, 1, 4, 5 bytes of modrm tail
+            if b[-k] == 0xFF and (b[-k + 1] & 0x38) == 0x10:
+                return True
+        return False
+
+
+# ---------------------------------------------------------------- lists
+def read_known_bad():
+    out = []
+    if KNOWN_BAD.exists():
+        for line in KNOWN_BAD.read_text().splitlines():
+            t = line.split("#", 1)
+            item = t[0].strip()
+            if item:
+                out.append((item, t[1].strip() if len(t) > 1 else ""))
+    return out
+
+
+def list_text(default, allow=(), deny=(), known_bad=False, except_items=()):
+    lines = [f"default {default}"]
+    lines += [f"allow {x}" for x in allow]
+    if known_bad:
+        lines += [f"deny {x}" for x, _ in read_known_bad() if x not in except_items]
+    lines += [f"deny {x}" for x in deny]
+    return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------- one launch
+def parse_result(path):
+    r = {"windows": [], "hits": {}, "exc": [], "msgs": [], "outcome": "NONE", "samples": [], "laststack": []}
+    if not path.exists():
+        return r
+    for line in path.read_text(errors="replace").splitlines():
+        p = line.split(" ", 1)
+        k, rest = p[0], p[1] if len(p) > 1 else ""
+        if k == "outcome":
+            r["outcome"] = rest
+        elif k in ("exitcode", "dllbase"):
+            r[k] = int(rest, 16)
+        elif k in ("elapsed_ms", "stage", "hooks", "exceptions", "msgboxes", "messages"):
+            r[k] = int(rest)
+        elif k == "window":
+            r["windows"].append(rest)
+        elif k == "hit":
+            a, n = rest.split()
+            r["hits"][int(a, 16)] = int(n)
+        elif k == "exc":
+            t = rest.split()
+            e = {"code": int(t[2], 16), "eip": int(t[4], 16), "info0": int(t[6], 16), "info1": int(t[7], 16),
+                 "unhandled": t[9] == "1"}
+            i = 12
+            while i < len(t) and t[i] != "stack":
+                e[t[i]] = int(t[i + 1], 16)
+                i += 2
+            e["stack"] = [int(x, 16) for x in t[i + 1:]]
+            r["exc"].append(e)
+        elif k == "msgbox":
+            r["msgbox"] = rest
+        elif k == "msg":
+            r["msgs"].append(rest.split(" ", 1)[1] if " " in rest else rest)
+        elif k == "sample":
+            ms, eip = rest.split()
+            r["samples"].append((int(ms), int(eip, 16)))
+        elif k == "laststack":
+            r["laststack"] = [int(x, 16) for x in rest.split()]
+        elif k == "shot":
+            r["shot"] = rest
+        elif k == "close":  # launcher --close: state, exit code, ms, exceptions recorded before the close
+            t = rest.split()
+            r["close"] = {"state": t[0], "code": int(t[1], 16), "ms": int(t[2]), "exc": int(t[3])}
+    if "close" in r:  # exception slots filled during the close (8 slots; the last one is overwritten when full)
+        n0, n = r["close"]["exc"], r.get("exceptions", 0)
+        for i, e in enumerate(r["exc"]):
+            e["at_close"] = i >= n0 or (n0 >= len(r["exc"]) and i == len(r["exc"]) - 1 and n > n0)
+    return r
+
+
+def verdict(r):
+    """pass = alive at the timeout, the game window visible, no dialog box up, no unhandled exception
+    (exceptions during the clean-close phase are reported separately as EXIT-CRASH)."""
+    game_win = any(" Saracen II visible " in w for w in r["windows"])
+    dialog = any(" #32770 visible " in w for w in r["windows"])
+    if r["outcome"] == "ALIVE" and game_win and not dialog and not any(e["unhandled"] and not e.get("at_close")
+                                                                        for e in r["exc"]):
+        return "pass"
+    if r["outcome"] in ("ALIVE", "CRASH", "EXIT", "RTERR"):
+        return "fail"
+    return "error"
+
+
+def bmp_to_png(bmp, png, scale=2):
+    """Pure-python 24-bit BMP -> downscaled PNG (no PIL in the venv)."""
+    d = bmp.read_bytes()
+    off, w, h = struct.unpack_from("<I", d, 10)[0], *struct.unpack_from("<ii", d, 18)
+    stride = (w * 3 + 3) & ~3
+    ow, oh = w // scale, abs(h) // scale
+    raw = bytearray()
+    for y in range(oh):
+        sy = (abs(h) - 1 - y * scale) if h > 0 else y * scale
+        row = d[off + sy * stride: off + sy * stride + w * 3]
+        raw.append(0)
+        for x in range(ow):
+            b, g, rr = row[x * scale * 3: x * scale * 3 + 3]
+            raw += bytes((rr, g, b))
+
+    def chunk(t, b):
+        return struct.pack(">I", len(b)) + t + b + struct.pack(">I", zlib.crc32(t + b) & 0xFFFFFFFF)
+    png.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", ow, oh, 8, 2, 0, 0, 0))
+                    + chunk(b"IDAT", zlib.compress(bytes(raw), 6)) + chunk(b"IEND", b""))
+
+
+def cache_key(syms, text, timeout, nodll=False, args_game=None):
+    args_game = GAME_ARGS if args_game is None else args_game
+    env = " ".join(f"{k}={v}" for k, v in sorted(os.environ.items()) if k.startswith(("LR2HOOK_", "LR2LAUNCH_")))
+    return hashlib.sha1(f"{syms.stamp}|{timeout}|{nodll}|{' '.join(args_game)}|{env}|{text}".encode()).hexdigest()[:16]
+
+
+def cache_get(key):
+    f = CACHE_DIR / f"{key}.json"
+    try:
+        r = json.loads(f.read_text())
+    except (OSError, ValueError):
+        return None
+    r["cached"] = True
+    r["hits"] = {int(k): v for k, v in r["hits"].items()}
+    return r
+
+
+def cache_put(key, r):
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = CACHE_DIR / f"{key}.{os.getpid()}.{threading.get_ident()}.tmp"
+    tmp.write_text(json.dumps({k: v for k, v in r.items() if k != "cached"}))
+    os.replace(tmp, CACHE_DIR / f"{key}.json")
+
+
+def prune_runs(keep=150):
+    try:
+        dirs = sorted(RUNS.iterdir(), key=lambda d: d.stat().st_mtime)
+    except OSError:
+        return
+    for d in dirs[:-keep]:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+_seq = [0]
+_seq_lock = threading.Lock()
+_disc = [None]
+
+
+def disc_state():
+    """The game's CD check (0x40a6d0): registry HKLM\\SOFTWARE\\LEGO media\\games\\LEGO Racers 2 `CDpath`, then
+    `<CDpath>\\language\\export.Swe` must exist on a CD-ROM drive. Returns (ok, message)."""
+    if _disc[0] is None:
+        import ctypes
+        import winreg
+        try:
+            k = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\LEGO media\games\LEGO Racers 2", 0,
+                               winreg.KEY_READ | winreg.KEY_WOW64_32KEY)
+            cd = winreg.QueryValueEx(k, "CDpath")[0]
+        except OSError:
+            _disc[0] = (False, "DISC CHECK WILL FAIL: no CDpath in the registry (game not installed?)")
+            return _disc[0]
+        root = cd.rstrip("\\")[:2] + "\\"
+        f = Path(cd.rstrip("\\") + "\\language\\export.Swe")
+        if not f.exists():
+            _disc[0] = (False, f"DISC NOT MOUNTED: {f} missing; the game will wait at the CD check. Mount your "
+                               "disc image (PowerShell: Mount-DiskImage -ImagePath '<path>\\LEGO Racers 2.iso') "
+                               f"so that it appears as {cd}")
+        elif ctypes.windll.kernel32.GetDriveTypeW(root) != 5:  # DRIVE_CDROM
+            _disc[0] = (False, f"DISC CHECK WILL FAIL: {root} is not a CD-ROM drive")
+        else:
+            _disc[0] = (True, f"disc: {cd} mounted")
+    return _disc[0]
+
+
+def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=True, args_game=None, keys=None,
+           close=None):
+    """One launch with the given list text -> result dict. Cached by (table, list, timeout, args, env).
+    Thread-safe: every launch has its own directory under build-hook/rt/runs/, the launcher waits for a
+    free machine-wide game slot (RT_SLOTS). close=S: at the timeout close the game normally (WM_CLOSE) and
+    wait S seconds before killing it (result "close" = CLEAN / EXIT-CRASH / HANG)."""
+    RTDIR.mkdir(parents=True, exist_ok=True)
+    key = cache_key(syms, text, timeout, nodll, args_game) + ("" if keys is None else "-" + hashlib.sha1(keys.encode()).hexdigest()[:8])
+    if close is not None:
+        key += f"-close{close}"
+    if use_cache and not shot and not SHOTS:
+        r = cache_get(key)
+        if r:
+            return r
+    with _seq_lock:
+        _seq[0] += 1
+        n = _seq[0]
+    rd = RUNS / f"{datetime.datetime.now():%H%M%S}-{tag}-{os.getpid()}-{n}"
+    rd.mkdir(parents=True, exist_ok=True)
+    lst, log, res, bmp = rd / "list.txt", rd / "lr2hook.log", rd / "result.txt", rd / "shot.bmp"
+    lst.write_text(text)
+    env = dict(os.environ, LR2HOOK_LIST=str(lst), LR2HOOK_LOG=str(log), LR2HOOK_TABLE=str(BDIR / "lr2hook.tbl"))
+    if keys is not None:
+        env["LR2HOOK_KEYS"] = keys  # per launch (parallel probes with different scripts)
+    if SHOTS:  # back-buffer screenshots by lr2hook's Present tap (shot-<ms>.bmp in the run dir)
+        env["LR2HOOK_SHOTS"] = SHOTS
+        env["LR2HOOK_SHOTDIR"] = str(rd)
+    cmd = [str(BDIR / "lr2launch.exe"), "--timeout", str(timeout), "--result", str(res), "--lockwait",
+           str(SLOT_WAIT), "--slots", str(SLOTS)]
+    if shot:
+        cmd += ["--shot", str(bmp)]
+    if close is not None:
+        cmd += ["--close", str(close)]
+    if nodll:
+        cmd.append("--nodll")
+    cmd.append(GAME)
+    cmd += list(GAME_ARGS if args_game is None else args_game)
+    try:
+        p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=timeout + SLOT_WAIT + 150)
+    except subprocess.TimeoutExpired:
+        # the launcher was killed; its job object takes the game down with it
+        die("launcher did not return in time (killed; its job object kills the game)")
+    (rd / "launcher.txt").write_text(p.stdout)
+    if p.returncode == 3:
+        die(f"all {SLOTS} game slots stayed busy for {SLOT_WAIT} s (other agents' launches); try again later")
+    if p.returncode != 0:
+        die(f"launcher failed (rc {p.returncode}): {p.stdout.strip()[-400:]}")
+    if "STILL RUNNING" in p.stdout:
+        die("the game was not reaped: " + p.stdout.strip())
+    r = parse_result(res)
+    r["verdict"] = verdict(r)
+    r["key"] = key
+    r["list"] = text
+    r["paths"] = {"result": str(res), "log": str(log), "list": str(lst)}
+    if shot and bmp.exists():
+        png = rd / "shot.png"
+        try:
+            bmp_to_png(bmp, png)
+            r["paths"]["shot"] = str(png)
+        except (OSError, struct.error, ValueError):
+            r["paths"]["shot"] = str(bmp)
+        else:
+            bmp.unlink()
+    shots = []
+    for b in sorted(rd.glob("shot-*.bmp")):
+        png = b.with_suffix(".png")
+        try:
+            bmp_to_png(b, png, scale=1)
+        except (OSError, struct.error, ValueError):
+            shots.append(str(b))
+        else:
+            b.unlink()
+            shots.append(str(png))
+    if shots:
+        r["paths"]["shots"] = shots
+    if r["verdict"] in ("pass", "fail"):  # harness errors are never cached
+        cache_put(key, r)
+    prune_runs()
+    with open(HISTORY, "a") as fh:
+        fh.write(json.dumps({"time": datetime.datetime.now().isoformat(timespec="seconds"), "tag": tag,
+                             "verdict": r["verdict"], "outcome": r["outcome"], "hooks": r.get("hooks"),
+                             "hit": len(r["hits"]), "list": text.replace("\n", "; ")[:300]}) + "\n")
+    return r
+
+
+def describe(syms, r, top=8, out=None):
+    """Compact human/machine-readable summary lines."""
+    L = []
+    base = r.get("dllbase", 0x10000000)
+    ok, msg = disc_state()
+    if not ok:
+        L.append(msg)
+    L.append(f"outcome {r['outcome']} verdict {r['verdict'].upper()} exit {r.get('exitcode', 0):#x} "
+             f"after {r.get('elapsed_ms', 0) / 1000:.1f}s stage {r.get('stage', '?')}{' (cached)' if r.get('cached') else ''}")
+    vis = [w for w in r["windows"] if " visible " in w]
+    L.append(f"windows {len(r['windows'])} ({len(vis)} visible): " + "; ".join(vis[:3]))
+    hits = r["hits"]
+    nh = r.get("hooks", 0)
+    L.append(f"hooks enabled {nh}, hit {len(hits)} ({sum(hits.values())} calls via original addresses)")
+    if hits and top:
+        tops = sorted(hits.items(), key=lambda kv: -kv[1])[:top]
+        L.append("top hits: " + ", ".join(f"{syms.fn[a][5] if a in syms.fn else hex(a)}={n}" for a, n in tops))
+    fatal = [e for e in r["exc"] if e["unhandled"]] or (r["exc"][-1:] if r["verdict"] != "pass" else [])
+    L.append(f"exceptions recorded {r.get('exceptions', 0)} (first-chance, incl. handled), "
+             f"msgboxes {r.get('msgboxes', 0)}, debug messages {r.get('messages', 0)}")
+    if r.get("msgbox"):
+        L.append(f"last msgbox {r['msgbox']}")
+    for m in r["msgs"][-3:]:
+        L.append(f"dbg {m}")
+    if r.get("paths", {}).get("shots"):
+        sh = r["paths"]["shots"]
+        L.append(f"screenshots {len(sh)}: {sh[0]}" + (f" ... {Path(sh[-1]).name}" if len(sh) > 1 else ""))
+    if r.get("samples"):
+        def fn_of(a):
+            if not (0x401000 <= a < 0x530000 or base <= a < base + 0x2000000):
+                return "system dll"
+            o = syms.owner(a, base)
+            return o.rsplit(" +", 1)[0]
+        late = [e for t, e in r["samples"] if t >= r["samples"][-1][0] - 5000]
+        cnt = {}
+        for e in late:
+            f = fn_of(e)
+            cnt[f] = cnt.get(f, 0) + 1
+        L.append(f"main thread, last 5 s ({len(late)} samples): " + "; ".join(
+            f"{n * 100 // len(late)}% {f}" for f, n in sorted(cnt.items(), key=lambda kv: -kv[1])[:3]))
+        if r["laststack"] and fatal == []:
+            chain = [a for a in r["laststack"][1:] if (0x401000 <= a < 0x530000 or base <= a < base + 0x2000000)
+                     and syms.is_return(a, base)]
+            L.append("  now in " + fn_of(r["laststack"][0]) + "; called from: " + " <- ".join(
+                fn_of(a).split(" (")[0] for a in chain[:8]))
+    def crash_lines(e, what):
+        L.append(f"{what} code {e['code']:#010x} eip {e['eip']:#010x} = {syms.owner(e['eip'], base)}")
+        if e["code"] == 0xC0000005:
+            L.append(f"  access violation {['reading', 'writing'][e['info0'] & 1] if e['info0'] in (0, 1) else 'dep'} "
+                     f"{e['info1']:#010x}")
+        L.append("  " + " ".join(f"{k}={e.get(k, 0):08x}" for k in ("eax", "ebx", "ecx", "edx", "esi", "edi", "ebp", "esp")))
+        rets = [a for a in e["stack"] if syms.is_return(a, base)]
+        for a in rets[:10]:
+            L.append(f"  ret {a:#010x} {syms.owner(a, base)}")
+    for e in [e for e in fatal if not e.get("at_close")][:1]:
+        crash_lines(e, "CRASH")
+    c = r.get("close")
+    if c:
+        L.append(f"exit (WM_CLOSE at the timeout): {c['state']} exit code {c['code']:#x} after {c['ms']} ms")
+        late = [e for e in r["exc"] if e.get("at_close") and e["unhandled"]] or \
+               ([e for e in r["exc"] if e.get("at_close")][-1:] if c["state"] == "EXIT-CRASH" else [])
+        for e in late[:1]:
+            crash_lines(e, "EXIT-CRASH")
+    for k, v in r.get("paths", {}).items():
+        L.append(f"{k}: {v}")
+    if out:
+        Path(out).write_text("\n".join(L) + "\n")
+    return L
+
+
+# ---------------------------------------------------------------- commands
+def cmd_build(a):
+    p = subprocess.run(["bash", str(ROOT / "tools" / "hook_build.sh")], capture_output=True, text=True, timeout=3600)
+    RTDIR.mkdir(parents=True, exist_ok=True)
+    (RTDIR / "build.out.txt").write_text(p.stdout + p.stderr)
+    keep = [l for l in p.stdout.splitlines() if l.startswith(("functions:", "self-check", "BUILD", "lr2hook table", "annotated",
+                                                               "references", "source gaps", "timing:"))]
+    print("\n".join(keep[:16]))
+    print(f"details: {RTDIR / 'build.out.txt'}, {BDIR / 'hook_report.txt'}")
+    if p.returncode != 0:
+        print("rt: BUILD/SELF-CHECK FAILED")
+        return 2
+    print("rt: build OK")
+    return 0
+
+
+def cmd_run(a):
+    syms = Syms()
+    allow = sum((x.split(",") for x in a.allow), [])
+    deny = sum((x.split(",") for x in a.deny), [])
+    text = list_text("allow" if a.all else "deny", allow, deny, a.known_bad, except_items=allow)
+    r = launch(syms, text, a.timeout, tag="run", shot=a.shot, nodll=a.nodll, use_cache=not a.fresh)
+    L = describe(syms, r, out=RTDIR / "run.summary.txt")
+    print("\n".join(L[:30]))
+    if a.units:
+        per = {}
+        for o, n in r["hits"].items():
+            e = syms.fn.get(o)
+            u = e[4] if e else "?"
+            c = per.setdefault(u, [0, 0])
+            c[0] += 1
+            c[1] += n
+        units = syms.units()
+        rows = sorted(per.items(), key=lambda kv: -kv[1][0])
+        out = RTDIR / "run.units.txt"
+        out.write_text("".join(f"{u} {c[0]}/{len(units.get(u, []))} functions hit, {c[1]} calls\n" for u, c in rows))
+        print(f"units hit: {len(per)} of {len(units)} hooked units; top: " + ", ".join(
+            f"{u} {c[0]}/{len(units.get(u, []))}" for u, c in rows[:12]) + f" (all: {out})")
+    return {"pass": 0, "fail": 1}.get(r["verdict"], 2)
+
+
+def resolve_set(syms, spec):
+    units = syms.units()
+    if spec in ("all", None):
+        return sorted(units)
+    if spec == "known-good":
+        bad = {x for x, _ in read_known_bad()}
+        return sorted(u for u in units if u not in bad)
+    out = []
+    for u in spec.split(","):
+        if u not in units:
+            die(f"unknown or unhookable unit {u}")
+        out.append(u)
+    return out
+
+
+class Bisector:
+    """Finds culprits with parallel launches: each round tests up to RT_SLOTS candidate sets at once
+    (k-ary search). Results are cached per configuration, so an interrupted bisect resumes for free."""
+
+    def __init__(self, syms, timeout, max_launches, known_bad, repeat=1):
+        self.syms, self.timeout, self.max, self.known_bad = syms, timeout, max_launches, known_bad
+        self.repeat = max(1, repeat)
+        self.launches = 0
+        self.log = []
+        self.last = None
+
+    def _texts(self, items, base_items):
+        allow = list(base_items) + list(items)
+        text = list_text("deny", allow, (), self.known_bad, except_items=allow)
+        # repeats are separate cache entries (the DLL ignores `#` lines)
+        return [text if k == 0 else text + f"# repeat {k}\n" for k in range(self.repeat)]
+
+    def test_many(self, configs):
+        """configs: [(items, base_items)] -> [True if that configuration FAILS] (any repeat failing)."""
+        jobs = []
+        for ci, (items, base) in enumerate(configs):
+            for t in self._texts(items, base):
+                jobs.append((ci, t))
+        new = sum(1 for _, t in jobs if not cache_get(cache_key(self.syms, t, self.timeout)))
+        if self.launches + new > self.max:
+            raise StopIteration
+        self.launches += new
+        fails = [False] * len(configs)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, SLOTS)) as ex:
+            futs = {ex.submit(launch, self.syms, t, self.timeout, "bisect"): ci for ci, t in jobs}
+            for f in concurrent.futures.as_completed(futs):
+                r = f.result()
+                if r["verdict"] == "error":
+                    die("harness error during bisect: " + r["outcome"])
+                if r["verdict"] == "fail":
+                    fails[futs[f]] = True
+                    self.last = r
+                elif self.last is None:
+                    self.last = r
+        for (items, base), fl in zip(configs, fails):
+            self.log.append(f"{'FAIL' if fl else 'pass'} {len(items)}+{len(base)} items")
+        return fails
+
+    def test(self, items, base_items=()):
+        return self.test_many([(items, base_items)])[0]
+
+    def minimal(self, items, base=()):
+        """Culprits among items, given that base+items fails and base alone passes: search the shortest
+        failing prefix (k cut points per round); its last item is a culprit. If base+culprits still passes,
+        the failure needs a partner from the rest of that prefix: repeat on it. Assumes enabling more
+        items never cures a failure. Returns the culprits (each necessary given the others)."""
+        found = []
+        cur = list(items)
+        base = list(base)
+        k = max(1, SLOTS)
+        while cur:
+            if found and self.test([], base + found):
+                return found
+            lo, hi = 0, len(cur)  # base+found+cur[:hi] fails, base+found+cur[:lo] passes
+            while hi - lo > 1:
+                cuts = sorted({lo + (hi - lo) * (j + 1) // (k + 1) for j in range(k)} - {lo, hi})
+                if not cuts:
+                    cuts = [(lo + hi) // 2]
+                res = self.test_many([(cur[:c], base + found) for c in cuts])
+                new_lo, new_hi = lo, hi
+                for c, fl in zip(cuts, res):
+                    if fl:
+                        new_hi = min(new_hi, c)
+                for c, fl in zip(cuts, res):
+                    if not fl and c < new_hi:
+                        new_lo = max(new_lo, c)
+                lo, hi = new_lo, new_hi
+            found.append(cur[hi - 1])
+            cur = cur[:hi - 1]
+        return found
+
+
+def cmd_bisect(a):
+    syms = Syms()
+    if a.reset:
+        shutil.rmtree(CACHE_DIR, ignore_errors=True)
+    items = resolve_set(syms, a.frm)
+    b = Bisector(syms, a.timeout, a.max, True, a.repeat)
+    state = RTDIR / "bisect.state.txt"
+    try:
+        full, none = b.test_many([(items, []), ([], [])])
+        if none:
+            print("rt: the baseline with zero hooks already fails: harness problem, not a source bug")
+            return 2
+        if not full:
+            print(f"rt: the full set ({len(items)} units) passes; nothing to bisect")
+            return 0
+        units = b.minimal(items)
+        print(f"culprit units: {', '.join(units)}")
+        fns = []
+        for u in units:
+            others = [x for x in units if x != u]
+            fn = [f"{o:#x}" for o in syms.units()[u]]
+            if len(fn) > 1:
+                fns += b.minimal(fn, others + fns)
+            else:
+                fns += fn
+        culprits = fns
+    except StopIteration:
+        state.write_text("\n".join(b.log) + "\n")
+        print(f"rt: launch budget ({a.max}) used up; rerun the same command to continue (results are cached)")
+        print(f"log: {state}")
+        return 2
+    print(f"culprit functions ({len(culprits)}): " + ", ".join(
+        f"{c} {syms.fn[int(c, 16)][5]} ({syms.fn[int(c, 16)][4]})" for c in culprits))
+    b.last = None
+    b.test([], culprits)  # reproduce with only the culprits
+    L = describe(syms, b.last, top=0, out=RTDIR / "bisect.summary.txt")
+    print("\n".join(L[:20]))
+    print(f"launches {b.launches} (+ cached), {SLOTS} in parallel; log: {state}")
+    state.write_text("\n".join(b.log) + "\nculprits " + " ".join(culprits) + "\n")
+    return 1
+
+
+def cmd_unit(a):
+    syms = Syms()
+    units = syms.units()
+    u = a.unit
+    if u not in units:
+        allu = syms.units(hookable_only=False)
+        die(f"{u}: no hookable functions ({'none hookable' if u in allu else 'unknown unit'}); see hook_report.txt", 2)
+    if a.isolated:
+        text = list_text("deny", [u])
+    else:
+        text = list_text("allow", [u], (), True, except_items=[u])
+    r = launch(syms, text, a.timeout, tag="unit")
+    mine = {o for o in units[u]}
+    hit = {o: n for o, n in r["hits"].items() if o in mine}
+    if r["verdict"] == "pass":
+        word = "PASS" if hit else "NOT-HIT"
+    elif r["verdict"] == "fail":
+        word = "FAIL"
+    else:
+        word = "ERROR"
+    if word == "FAIL" and not a.isolated:
+        base = launch(syms, list_text("allow", (), [u], True), a.timeout, tag="baseline")
+        if base["verdict"] != "pass":
+            print(f"rt: {u}: the known-good baseline itself fails ({base['outcome']}); "
+                  "result says nothing about this unit (harness/baseline problem)")
+            word = "BASELINE-FAILS"
+    print(f"{word} {u}: {len(hit)}/{len(mine)} hookable functions hit"
+          + (": " + ", ".join(f"{syms.fn[o][5]}={n}" for o, n in sorted(hit.items(), key=lambda kv: -kv[1])[:6])
+             if hit else ""))
+    L = describe(syms, r, top=0, out=RTDIR / "unit.summary.txt")
+    print("\n".join(L[:24]))
+    return {"PASS": 0, "NOT-HIT": 0, "FAIL": 1}.get(word, 2)
+
+
+def window_ms(r):
+    for w in r["windows"]:
+        if " Saracen II visible " in w:
+            m = re.search(r"at_ms (\d+)", w)
+            return int(m.group(1)) if m else None
+    return None
+
+
+def cmd_ramp(a):
+    """Concurrency ceiling: N simultaneous launches per level; time to the game window, verdicts, hits."""
+    global SLOTS
+    syms = Syms()
+    text = list_text("allow" if a.all else "deny", (), (), a.all)
+    rows = []
+    for n in [int(x) for x in a.levels.split(",")]:
+        SLOTS = n
+        with concurrent.futures.ThreadPoolExecutor(max_workers=n) as ex:
+            rs = list(ex.map(lambda i: launch(syms, text + f"# ramp {n}.{i}\n", a.timeout, f"ramp{n}",
+                                              use_cache=False, nodll=a.nodll), range(n)))
+        wins = [window_ms(r) for r in rs]
+        ok = sum(1 for r in rs if r["verdict"] == "pass")
+        got = [w for w in wins if w is not None]
+        med = sorted(got)[len(got) // 2] if got else None
+        hits = sorted(len(r["hits"]) for r in rs)
+        calls = sorted(sum(r["hits"].values()) for r in rs)
+        rows.append((n, ok, med, max(got) if got else None, hits[len(hits) // 2], calls[len(calls) // 2]))
+        print(f"level {n}: pass {ok}/{n}, window at median {med} ms max {max(got) if got else None} ms, "
+              f"functions hit median {hits[len(hits) // 2]}, calls median {calls[len(calls) // 2]}", flush=True)
+    out = RTDIR / "ramp.txt"
+    out.write_text("level pass window_median_ms window_max_ms hit_median calls_median\n"
+                   + "\n".join(" ".join(str(x) for x in r) for r in rows) + "\n")
+    print(f"table: {out}")
+    return 0
+
+
+def cmd_show(a):
+    syms = Syms()
+    d = Path(a.run)
+    if not d.is_absolute() and not d.exists():
+        d = RUNS / a.run
+    r = parse_result(d / "result.txt")
+    r["verdict"] = verdict(r)
+    r["paths"] = {"dir": str(d)}
+    print("\n".join(describe(syms, r, top=a.top)))
+    if a.unit:
+        want = set(a.unit.split(","))
+        rows = sorted(((n, o) for o, n in r["hits"].items() if o in syms.fn and syms.fn[o][4] in want), reverse=True)
+        for n, o in rows:
+            print(f"  hit {n:>10} {o:#x} {syms.fn[o][5]} ({syms.fn[o][4]})")
+    return 0
+
+
+# Canned scenarios: game command line, scripted keys, timeout. Coverage (functions / units of ours that ran)
+# is the metric. Keys: ESC skips the 2nd and 3rd intro movie (FUN_00499500 polls GetAsyncKeyState(VK_ESCAPE)
+# every 100 ms; the first movie, "LEGO splash", is not skippable), so ESC is pressed every 1.5 s through the
+# movie phase.
+def _every(key, start, end, step):
+    out, t = [], start
+    while t <= end:
+        out.append(f"{t:g}:{key}")
+        t += step
+    return ",".join(out)
+
+
+_SKIP_MOVIES = _every("ESC/A", 3, 40, 1.5)  # /A: GetAsyncKeyState only, so the menus never see it
+SCENARIOS = {
+    "boot": ("/windowed", "", 25, "start-up and intro movies, no input"),
+    "menu": ("/windowed", _SKIP_MOVIES, 55, "skip the intro movies, reach the front end"),
+    "race": ("/windowed", _SKIP_MOVIES + "," + _every("ENTER", 45, 75, 2.5), 90,
+             "front end, then ENTER through the menus towards a race"),
+}
+
+
+def cmd_scenario(a):
+    if a.name not in SCENARIOS:
+        print("scenarios: " + "; ".join(f"{k}: {v[3]}" for k, v in SCENARIOS.items()))
+        return 2 if a.name != "list" else 0
+    global GAME_ARGS
+    args, keys, timeout, what = SCENARIOS[a.name]
+    if a.keys:
+        keys = ",".join(k for k in (keys, a.keys) if k)
+    GAME_ARGS = args.split()
+    if keys:
+        os.environ["LR2HOOK_KEYS"] = keys
+    else:
+        os.environ.pop("LR2HOOK_KEYS", None)
+    syms = Syms()
+    text = list_text("allow" if not a.zero else "deny", (), (), not a.zero)
+    t0 = datetime.datetime.now()
+    r = launch(syms, text, a.timeout or timeout, tag=f"sc-{a.name}", use_cache=not a.fresh, close=CLOSE_WAIT)
+    wall = (datetime.datetime.now() - t0).total_seconds()
+    units = syms.units()
+    per = {}
+    for o, n in r["hits"].items():
+        e = syms.fn.get(o)
+        if e:
+            per[e[4]] = per.get(e[4], 0) + 1
+    total = sum(len(v) for v in units.values())
+    exit_state = r.get("close", {}).get("state", "-")
+    print(f"scenario {a.name} ({what}): {r['verdict'].upper()} {r['outcome']}; exit {exit_state}; coverage: "
+          f"{len(r['hits'])}/{total} hookable functions, {len(per)}/{len(units)} units; wall {wall:.0f} s")
+    print("\n".join([L for L in describe(syms, r, top=6) if not L.startswith(("list:", "shots:"))][:40]))
+    out = RTDIR / f"scenario-{a.name}.units.txt"
+    out.write_text("".join(f"{u} {n}/{len(units.get(u, []))}\n" for u, n in sorted(per.items(), key=lambda kv: -kv[1])))
+    print(f"per-unit coverage: {out}")
+    if not a.zero and not r.get("cached"):
+        reached = what if r["verdict"] == "pass" else f"FAIL {r['outcome']} after {r.get('elapsed_ms', 0) / 1000:.0f} s"
+        if exit_state not in ("-", "CLEAN"):
+            reached += f"; exit {exit_state}"
+        bad = {x for x, _ in read_known_bad()}
+        runtime_row(a.name, reached, nh=r.get("hooks", 0), fh=len(r["hits"]),
+                    uh=len([u for u in units if u not in bad]), uhit=len(per))
+    return {"pass": 0, "fail": 1}.get(r["verdict"], 2)
+
+
+CLOSE_WAIT = 30  # scenarios end with a normal close (WM_CLOSE) and wait this long before the kill
+
+
+def runtime_row(name, reached, nh, fh, uh, uhit):
+    """Append/update this scenario's row in $LR2_SHARED/notes/progress/runtime.json (read by the dashboard)."""
+    path = SHARED / "notes" / "progress" / "runtime.json"
+    try:
+        rows = json.loads(path.read_text()) if path.exists() else []
+    except ValueError:
+        rows = []
+    order = list(SCENARIOS).index(name) if name in SCENARIOS else len(SCENARIOS)
+    row = {"order": order, "scenario": name, "reached": reached, "functions_hooked": nh, "functions_hit": fh,
+           "units_hooked": uh, "units_hit": uhit, "time": datetime.datetime.now().isoformat(timespec="seconds")}
+    rows = [x for x in rows if x.get("scenario") != name] + [row]
+    rows.sort(key=lambda x: x.get("order", 99))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(rows, indent=1) + "\n")
+    print(f"runtime.json: {name}: {reached}; {fh}/{nh} functions, {uhit}/{uh} units")
+
+
+def cmd_play(a):
+    """Interactive session for a human: every hookable function (minus known-bad) or --zero, NO scripted
+    input (the real keyboard and mouse go to the game untouched), long timeout, normal close at the end."""
+    global GAME_ARGS
+    os.environ.pop("LR2HOOK_KEYS", None)
+    if a.args is not None:
+        GAME_ARGS = a.args.split()
+    syms = Syms()
+    text = list_text("allow" if not a.zero else "deny", (), (), not a.zero)
+    print(f"rt: play: {'zero hooks' if a.zero else 'all hooks minus known-bad'}; the window is yours for up to "
+          f"{a.minutes} min (close it to end; a crash is captured)")
+    r = launch(syms, text, a.minutes * 60, tag="play", use_cache=False, close=CLOSE_WAIT)
+    print("\n".join(describe(syms, r)[:40]))
+    return 0
+
+
+def cmd_addr(a):
+    syms = Syms()
+    for x in a.addresses:
+        v = int(x, 16)
+        print(f"{v:#010x} {syms.owner(v, 0x10000000)}")
+    return 0
+
+
+def cmd_status(a):
+    kb = read_known_bad()
+    print(f"known-bad ({len(kb)}, {KNOWN_BAD}):")
+    for x, why in kb:
+        print(f"  {x}  # {why}")
+    if (BDIR / "lr2hook.tbl").exists():
+        syms = Syms()
+        units = syms.units()
+        bad = {x for x, _ in kb}
+        nf = sum(len(v) for u, v in units.items() if u not in bad)
+        print(f"known-good: {len([u for u in units if u not in bad])} units / {nf} hookable functions "
+              f"(everything not on the known-bad list)")
+    else:
+        print("no build: run `tools/rt.sh build`")
+    if HISTORY.exists():
+        rows = HISTORY.read_text().splitlines()[-a.last:]
+        print(f"last {len(rows)} launches ({HISTORY}):")
+        for line in rows:
+            h = json.loads(line)
+            print(f"  {h['time']} {h['tag']:8} {h['verdict']:5} {h['outcome']:6} hooks {h['hooks']} hit {h['hit']}  "
+                  f"{h['list'][:70]}")
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("build")
+    p = sub.add_parser("run")
+    p.add_argument("--keys", default=None, help='scripted input, e.g. "3:ESC,6.5:ENTER,8:DOWN:500" (seconds:key[:hold ms])')
+    p.add_argument("--args", default=None, help="game command line (default: $LR2_GAME_ARGS or /windowed)")
+    p.add_argument("--all", action="store_true", help="default allow (every hookable function)")
+    p.add_argument("--allow", action="append", default=[])
+    p.add_argument("--deny", action="append", default=[])
+    p.add_argument("--known-bad", action="store_true", help="deny everything on hook/lr2hook_known_bad.txt")
+    p.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
+    p.add_argument("--shot", action="store_true", help="screenshot of the game window at the timeout (PNG)")
+    p.add_argument("--shots", default=None, help='back-buffer screenshots: "5,12.5,30" (seconds) or "every:N"')
+    p.add_argument("--nodll", action="store_true")
+    p.add_argument("--fresh", action="store_true", help="ignore the result cache")
+    p.add_argument("--units", action="store_true", help="per-unit hit summary (build-hook/rt/run.units.txt)")
+    p = sub.add_parser("bisect")
+    p.add_argument("--keys", default=None, help='scripted input, e.g. "3:ESC,6.5:ENTER,8:DOWN:500" (seconds:key[:hold ms])')
+    p.add_argument("--args", default=None, help="game command line (default: $LR2_GAME_ARGS or /windowed)")
+    p.add_argument("--from", dest="frm", default="known-good")
+    p.add_argument("--max", type=int, default=40, help="launch budget for this invocation")
+    p.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
+    p.add_argument("--reset", action="store_true", help="drop the result cache first")
+    p.add_argument("--repeat", type=int, default=1, help="launches per configuration (fails if any fails)")
+    p = sub.add_parser("unit")
+    p.add_argument("--keys", default=None, help='scripted input, e.g. "3:ESC,6.5:ENTER,8:DOWN:500" (seconds:key[:hold ms])')
+    p.add_argument("--args", default=None, help="game command line (default: $LR2_GAME_ARGS or /windowed)")
+    p.add_argument("unit")
+    p.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
+    p.add_argument("--isolated", action="store_true")
+    p = sub.add_parser("ramp")
+    p.add_argument("--keys", default=None, help='scripted input, e.g. "3:ESC,6.5:ENTER,8:DOWN:500" (seconds:key[:hold ms])')
+    p.add_argument("--levels", default="1,2,4,8")
+    p.add_argument("--timeout", type=int, default=20)
+    p.add_argument("--all", action="store_true", help="default allow minus known-bad (else zero hooks)")
+    p.add_argument("--nodll", action="store_true")
+    p.add_argument("--args", default=None)
+    p = sub.add_parser("show")
+    p.add_argument("run", help="a directory under build-hook/rt/runs (name or path)")
+    p.add_argument("--unit", default=None, help="list the hit functions of these units (comma-separated)")
+    p.add_argument("--top", type=int, default=8)
+    p = sub.add_parser("scenario")
+    p.add_argument("name", help="boot | menu | race | list")
+    p.add_argument("--timeout", type=int, default=0)
+    p.add_argument("--zero", action="store_true", help="zero hooks (original code) for comparison")
+    p.add_argument("--shots", default=None, help='back-buffer screenshots: "5,12.5,30" (seconds) or "every:N"')
+    p.add_argument("--keys", default=None, help="extra scripted keys appended to the scenario's own")
+    p.add_argument("--fresh", action="store_true")
+    p = sub.add_parser("play", help="interactive: all hooks, real keyboard/mouse, long timeout, normal close")
+    p.add_argument("--zero", action="store_true", help="zero hooks (original code)")
+    p.add_argument("--minutes", type=int, default=60)
+    p.add_argument("--args", default=None)
+    p = sub.add_parser("addr")
+    p.add_argument("addresses", nargs="+")
+    p = sub.add_parser("status")
+    p.add_argument("--last", type=int, default=10)
+    a = ap.parse_args()
+    global GAME_ARGS, SHOTS
+    if getattr(a, "shots", None):
+        SHOTS = a.shots
+    if getattr(a, "args", None) is not None:
+        GAME_ARGS = a.args.split()
+    if getattr(a, "keys", None):
+        os.environ["LR2HOOK_KEYS"] = a.keys  # read by lr2hook.dll; part of the result-cache key
+    return {"build": cmd_build, "run": cmd_run, "bisect": cmd_bisect, "unit": cmd_unit, "status": cmd_status, "addr": cmd_addr, "ramp": cmd_ramp, "show": cmd_show, "scenario": cmd_scenario, "play": cmd_play, "interactive": cmd_play}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

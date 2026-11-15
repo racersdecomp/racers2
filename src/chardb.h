@@ -39,9 +39,17 @@ void FUN_0044daa0(char* p_out, const char* p_path);
 
 // Character database. The base is a cObject (0x58 bytes); the vtable starts at 0x52f584 (slot 4 is
 // the loader). The class name is a guess; the layout comes from the loader.
+// The object is constructed in 0x407250 as gamemgr.h cGmObj0x9c (which carries the VTABLE annotation);
+// the overrides live here so that slot 4 really is the loader (an object built with a plain cObject-derived
+// placeholder never loaded the lists, found by tools/rt.sh: torso arrays null -> crash in 0x44e060).
 class cUnk0x554494 : public cObject {
 public:
+	cUnk0x554494(sObjectDesc* p_desc) : cObject(9, p_desc, 0) {}
+
 	void FUN_004a2f10(); // slot 4: 0x44cd00, load the eight lists
+	int VTable0x14() { return 0; }          // slot 5: 0x403910
+	int VTable0x18(float p_time) { return 0; } // slot 6: 0x4047a0
+	virtual int VTable0x50();                  // slot 20: 0x407f30, the size (0x49c)
 
 	const sFileName* FUN_0044d870(int p_index, int p_kind); // model record (an sCharModelPart): kind 1 alien, 2 Rama, else human
 	int FUN_0044d8c0(int p_index, int p_kind);             // torso texture

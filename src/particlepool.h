@@ -62,6 +62,7 @@ struct sUnk0x67a318Node {
 
 // A registered client. The effects share this five-slot interface (vtables 0x532c68, 0x532cd8, ...):
 // the effects manager calls all five, the pool calls slots 1 (update) and 2 (draw).
+// VTABLE: LEGORACERS2 0x532a3c
 class cUnk0x67a318Client {
 public:
 	virtual void VTable0x00() = 0;        // init

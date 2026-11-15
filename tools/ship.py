@@ -1,0 +1,192 @@
+#!/usr/bin/env python
+"""The coordinator's verify step as one command.
+
+  tools/ship.sh <ref> [--push] [--no-build] [--keep-going]
+
+1. updates ../lr2-wt/verify to <ref> (detached), clean build (rm -rf build; tools/cmp.sh)
+2. reccmp -> notes/reccmp.json (shared notes); prints implemented/annotated and game functions at 100%
+   and the delta against the previous successful ship (ledger notes/progress/ships.json)
+3. FAILS loudly (exit 1) on: build failure, any function that was at 100% at the previous ship and is not
+   now (addresses listed), tracked non-code files / blobs over 500 KB in <ref>
+4. on success: appends the ledger, runs progress_data.py and progress_history.py (dashboard JSON in
+   notes/progress), and with --push does `git push origin <sha>:refs/heads/main` (never forced).
+`tools/ship.sh --mark-pushed <ref>` flags an already-pushed ref in the ledger (history uses pushed entries).
+The ledger keeps each ship's reccmp JSON as notes/reccmp_cache/<sha>.json (shared with precheck).
+Runs under the slot pool "verify" (max 1), so two ships never share the verify worktree.
+"""
+import json
+import os
+import subprocess
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SHARED = os.environ.get('LR2_SHARED', ROOT)
+NOTES = os.path.join(SHARED, 'notes')
+LEDGER = os.path.join(NOTES, 'progress', 'ships.json')
+VERIFY = os.path.join(os.path.dirname(SHARED), 'lr2-wt', 'verify')
+DENY_EXT = {'exe', 'dll', 'iso', 'mip', 'md2', 'aif', 'aiff', 'bcd', 'gtc', 'mp3', 'wav', 'bmp', 'tga', 'avi', 'bik',
+            'lib', 'obj', 'pdb', 'zip', '7z', 'ogg', 'png', 'jpg', 'dds', 'bin', 'dat'}
+BIG = 500 * 1024
+
+
+def run(cmd, cwd=None, check=True, **kw):
+    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, errors='replace', **kw)
+    if check and p.returncode:
+        sys.exit('ship: %s failed (%d): %s' % (' '.join(cmd), p.returncode, (p.stdout + p.stderr)[-600:]))
+    return p
+
+
+def git(*a, cwd=None, check=True):
+    return run(['git'] + list(a), cwd=cwd or SHARED, check=check).stdout.strip()
+
+
+def load_ledger():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import progress_history
+    progress_history.ensure_ledger()
+    try:
+        return json.load(open(LEDGER))
+    except Exception:
+        return []
+
+
+def save_ledger(l):
+    os.makedirs(os.path.dirname(LEDGER), exist_ok=True)
+    json.dump(l, open(LEDGER, 'w'), indent=1)
+
+
+def funcs(path):
+    d = json.load(open(path))
+    e = [x for x in d['data'] if x.get('type') == 1 and not x.get('stub') and not x.get('library')]
+    return d, {int(x['address'], 16): (x.get('name'), x.get('matching', 0.0)) for x in e}
+
+
+def check_tracked(sha):
+    bad = []
+    for line in git('ls-tree', '-r', '-l', sha).splitlines():
+        meta, name = line.split('\t', 1)
+        size = meta.split()[-1]
+        size = int(size) if size.isdigit() else 0
+        ext = name.rsplit('.', 1)[-1].lower() if '.' in os.path.basename(name) else ''
+        if ext in DENY_EXT or size > BIG:
+            bad.append('%s (%d bytes)' % (name, size))
+    return bad
+
+
+def main():
+    a = sys.argv[1:]
+    push = '--push' in a
+    nobuild = '--no-build' in a
+    mark = '--mark-pushed' in a
+    refs = [x for x in a if not x.startswith('--')]
+    if len(refs) != 1:
+        print(__doc__)
+        return 2
+    sha = git('rev-parse', refs[0] + '^{commit}')
+    ledger = load_ledger()
+    if mark:
+        for e in ledger:
+            if e['commit'] == sha[:7] or e['commit'] == sha:
+                e['pushed'] = True
+        save_ledger(ledger)
+        print('marked pushed:', sha[:7])
+        return 0
+    t0 = time.time()
+    print('ship %s (%s)' % (refs[0], sha[:10]), flush=True)
+    if not os.path.isdir(VERIFY):
+        git('worktree', 'add', '--detach', VERIFY, sha)
+    if git('status', '--porcelain', '--untracked-files=no', cwd=VERIFY):
+        print('ship: verify worktree has tracked modifications; refusing (git -C %s status)' % VERIFY)
+        return 1
+    git('checkout', '-q', '--detach', sha, cwd=VERIFY)
+    bdir = os.path.join(VERIFY, 'build')
+    if not nobuild:
+        print('clean build in %s ...' % VERIFY, flush=True)
+        subprocess.run(['rm', '-rf', bdir])
+        with open(os.path.join(VERIFY, 'ship_cmp.txt'), 'w') as f:
+            r = subprocess.run(['bash', 'tools/cmp.sh'], cwd=VERIFY, stdout=f, stderr=subprocess.STDOUT)
+        if r.returncode:
+            print('ship FAIL: build failed; see %s (tail below)' % os.path.join(VERIFY, 'ship_cmp.txt'))
+            print(''.join(open(os.path.join(VERIFY, 'ship_cmp.txt'), errors='replace').readlines()[-15:]))
+            return 1
+        print('  build %d s' % (time.time() - t0), flush=True)
+    cache = os.path.join(NOTES, 'reccmp_cache', sha + '.json')
+    os.makedirs(os.path.dirname(cache), exist_ok=True)
+    tmp = cache + '.tmp'
+    if os.path.exists(tmp):
+        os.remove(tmp)
+    run(['reccmp-reccmp', '--target', 'LEGORACERS2', '--json', tmp, '--silent'], cwd=bdir, check=False)
+    if not os.path.exists(tmp):
+        print('ship FAIL: reccmp produced no JSON')
+        return 1
+    os.replace(tmp, cache)
+    with open(cache, 'rb') as s, open(os.path.join(NOTES, 'reccmp.json'), 'wb') as d:
+        d.write(s.read())
+    doc, cur = funcs(cache)
+    implemented = sum(1 for x in doc['data'] if x.get('type') == 1 and not x.get('stub'))
+    annotated = doc.get('function_count', 0)
+
+    fails = []
+    # regressions vs previous successful ship
+    prev = next((e for e in reversed(ledger) if e.get('ok') and e['commit'] != sha[:7] and e.get('exact') is not None), None)
+    lost = []
+    if prev:
+        pj = os.path.join(NOTES, 'reccmp_cache', git('rev-parse', prev['commit'] + '^{commit}') + '.json')
+        if os.path.exists(pj):
+            _, old = funcs(pj)
+            for ad in sorted(ad for ad, (_, m) in old.items() if m >= 1.0):
+                now = cur.get(ad)
+                if now is None or now[1] < 1.0:
+                    lost.append('0x%x %s: 100%% -> %s' % (ad, old[ad][0], 'missing' if now is None else '%.2f%%' % (now[1] * 100)))
+        else:
+            print('  (no saved reccmp JSON for previous ship %s: regression check skipped)' % prev['commit'])
+    if lost:
+        fails.append('%d function(s) lost 100%% since ship %s' % (len(lost), prev['commit']))
+    bad = check_tracked(sha)
+    if bad:
+        fails.append('tracked non-code / oversized files: %s' % ', '.join(bad[:8]))
+
+    # dashboard datasets (progress_data writes notes/progress/*.json from notes/reccmp.json)
+    env = dict(os.environ, LR2_SHARED=SHARED)
+    run([sys.executable, os.path.join(ROOT, 'tools', 'progress_data.py')], env=env, check=False)
+    exact = None
+    try:
+        exact = json.load(open(os.path.join(NOTES, 'progress', 'summary.json')))[0]['functions_matched']
+    except Exception as e:
+        fails.append('progress_data.py gave no summary (%s)' % e)
+
+    print('  implemented/annotated: %d/%d' % (implemented, annotated))
+    print('  game functions at 100%%: %s' % exact)
+    if prev:
+        d = lambda k, v: (v - prev[k]) if prev.get(k) is not None and v is not None else None
+        print('  delta vs %s: implemented %+d, annotated %+d, at 100%% %+d' % (
+            prev['commit'], d('implemented', implemented) or 0, d('annotated', annotated) or 0, d('exact', exact) or 0))
+    ok = not fails
+    entry = {'time': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'commit': sha[:7], 'implemented': implemented, 'annotated': annotated,
+             'exact': exact, 'ok': ok, 'pushed': False, 'regressions': len(lost)}
+    ledger = [e for e in ledger if e['commit'] != sha[:7]] + [entry]
+    save_ledger(ledger)
+    if not ok:
+        print('ship FAIL:')
+        for f in fails:
+            print('  - ' + f)
+        for l in lost[:60]:
+            print('    ' + l)
+        return 1
+    run([sys.executable, os.path.join(ROOT, 'tools', 'progress_history.py')], env=env, check=False)
+    if push:
+        r = run(['git', 'push', 'origin', '%s:refs/heads/main' % sha], cwd=SHARED, check=False)
+        print((r.stdout + r.stderr).strip())
+        if r.returncode:
+            print('ship FAIL: push refused (not a fast-forward of origin/main?)')
+            return 1
+        entry['pushed'] = True
+        save_ledger(ledger)
+        run([sys.executable, os.path.join(ROOT, 'tools', 'progress_history.py')], env=env, check=False)
+    print('ship OK %s in %d s%s' % (sha[:7], time.time() - t0, ' (pushed to origin main)' if push else ' (not pushed; use --push)'))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

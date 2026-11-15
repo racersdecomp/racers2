@@ -43,7 +43,7 @@ struct sWorldSnowDesc : public sObjectDescHeader {
 	int m_mode;      // 0x38 copied to cSnow::m_mode
 };
 
-// VTABLE: LEGORACERS2 0x532ad8 (0x532a3c is the base's)
+// VTABLE: LEGORACERS2 0x532ad8
 // SIZE 0x200
 class cSnow : public cUnk0x67a318Client {
 public:
