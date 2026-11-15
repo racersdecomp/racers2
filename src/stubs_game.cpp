@@ -9,12 +9,6 @@
 // ---------------------------------------------------------------------------
 #include "skeleton.h"
 
-// STUB: LEGORACERS2 0x43f8d0
-cUnk0x5308d0::cUnk0x5308d0(cTypeId p_type, sGeneralMobileDesc* p_desc)
-	: cGeneralMobile(p_type, p_desc), m_unk0x180(0), m_unk0x184(1), m_unk0x188(0)
-{
-}
-
 
 // Unit 0x4c77b0 (car.cpp) support
 #include "car.h"
@@ -86,23 +80,6 @@ sSkidMesh::~sSkidMesh() { ((sModelMesh*) this)->~sModelMesh(); }
 // g43 support: legocar.cpp (cLegoCar, cCarShellManager)
 // ---------------------------------------------------------------------------
 #include "legocar.h"
-
-// STUB: LEGORACERS2 0x43ff70
-void cUnk0x48::FUN_0043ff70()
-{
-	if (m_unk0xa8 == -1 && *(int*) ((char*) this + 0xac) == -1) {
-		m_flags &= ~0x10;
-	}
-	else {
-		m_flags |= 0x10;
-	}
-}
-
-// STUB: LEGORACERS2 0x43eb40
-cUnk0x43eb40::cUnk0x43eb40(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0)
-{
-}
 
 // ---------------------------------------------------------------------------
 // g42 support: minifig.cpp (cMiniFig, cMiniFigPart)

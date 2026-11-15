@@ -17,6 +17,7 @@
 #include "terrain.h"
 #include "light.h"
 #include "uniquebricks.h"
+#include "chardb.h"
 #include "inputstate.h"
 
 #include "random.h"
@@ -273,12 +274,8 @@ public:
 };
 
 // Objects of other units that the flow's menu handler calls into (placeholders).
-class cGfG554474 {
-public:
-	void FUN_0040e830(int p_a);
-	void FUN_0040e870(int p_a, int p_b, int p_c);
-	void FUN_0040e8e0(int p_a);
-};
+struct sUnk0x554474;
+typedef sUnk0x554474 cGfG554474; // the Race Manager (racemanager.h)
 class cGfG554478 {
 public:
 	void FUN_00406930();
@@ -401,12 +398,7 @@ public:
 	void FUN_00460190(int p_a);
 	void FUN_004603e0(int p_a);
 };
-class cGfG554494 { // the object at 0x554494 (cUnk0x554494)
-public:
-	void FUN_0044e210();
-	void FUN_0044df70(const char* p_name, void* p_out);
-	void FUN_0044e290();
-};
+typedef cUnk0x554494 cGfG554494; // the object at 0x554494 (chardb.h)
 class cGfG5544c0 { // the object at 0x5544c0
 public:
 	void FUN_00406d60();

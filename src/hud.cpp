@@ -822,7 +822,7 @@ int cHud::VTable0x18(float p_time)
 	case 0:
 		if (g_unk0x554450 == 4) {
 			if (race->m_state == 1) {
-				if (race->m_unk0x6c->m_unk0x58 < 3) {
+				if (race->m_unk0x6c->m_state < 3) {
 					return 0;
 				}
 			}
@@ -870,7 +870,7 @@ int cHud::VTable0x18(float p_time)
 	case 2:
 		m_unk0x5c = p_time + m_unk0x5c;
 		if (m_manager->m_unk0x3d0 == 0 && g_unk0x554450 == 4) {
-			int state = g_unk0x554474->m_unk0x6c->m_unk0x58;
+			int state = g_unk0x554474->m_unk0x6c->m_state;
 			if (state < 3 || 4 < state) {
 				if (state == 5) {
 					m_unk0x58 = 3;

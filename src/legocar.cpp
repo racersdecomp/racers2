@@ -236,8 +236,8 @@ void cLegoCar::FUN_004a2f10()
 		FUN_inline_At<unsigned int>(subDesc, 0) = 0;
 		FUN_inline_At<sName24>(subDesc, 4) = noName;
 		FUN_inline_At<sName24>(subDesc, 0x1c) = parent;
-		FUN_inline_At<sLegoCarParams*>(subDesc, 0x38) = (sLegoCarParams*) m_unk0x294;
-		FUN_inline_At<cLegoCar*>(subDesc, 0x3c) = this;
+		FUN_inline_At<int>(subDesc, 0x34) = m_unk0x294; // the layout (the sub-object constructor reads +0x34 / +0x38)
+		FUN_inline_At<cLegoCar*>(subDesc, 0x38) = this;
 		m_unk0x298 = new cUnk0x43eb40((sObjectDesc*) subDesc);
 		m_unk0x298->m_flags |= 0x400000;
 		// sounds
@@ -1455,8 +1455,6 @@ void cLegoCar::VTable0x54(float p_value)
 	FUN_inline_BodyOf(this)->VTable0x4c();
 }
 
-// GLOBAL: LEGORACERS2 0x53156c
-const float g_unk0x53156c = 30.0f;
 // GLOBAL: LEGORACERS2 0x5315a0
 const float g_unk0x5315a0 = 20.0f;
 
@@ -1512,7 +1510,7 @@ void cLegoCarBody::FUN_00444a00(sLegoCarContact* p_contact, void* p_impact)
 				speed = value;
 			}
 			else {
-				if (g_unk0x554450 != 6 && speed < g_unk0x53156c) {
+				if (g_unk0x554450 != 6 && speed < 30.0f) {
 					return;
 				}
 				touching = 1;

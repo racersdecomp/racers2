@@ -28,9 +28,6 @@
 // STUB: LEGORACERS2 0x406040
 cGmObj0x80::cGmObj0x80(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
 
-// STUB: LEGORACERS2 0x40b9c0
-cGmObj0x7c::cGmObj0x7c(sObjectDescHeader* p_desc) : cObject(9, (sObjectDesc*) p_desc, 0) {}
-
 // STUB: LEGORACERS2 0x438e50
 cTextBoxManager::cTextBoxManager(sObjectDesc* p_desc) : cObject(9, p_desc, 0) {}
 
@@ -56,12 +53,6 @@ cSkelBase::cSkelBase(void* p_desc) : cObject(9, 0, 0)
 }
 
 // (0x4c1f50 ..: the skeleton base class virtuals are inline in skelmobile.h)
-
-// STUB: LEGORACERS2 0x4be460
-unsigned char* cUnk0x549dfcView::FUN_004be460(unsigned char* p_out, int p_a, int p_b, int p_c)
-{
-	return p_out;
-}
 
 // ---- w/g15 (gameprogress.cpp, cineslot.cpp, cinespline.cpp) ----
 // GLOBAL: LEGORACERS2 0x53eb08
