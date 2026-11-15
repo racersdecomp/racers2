@@ -135,10 +135,10 @@ void cCheatInput::FUN_00417630()
 void cCheatInput::FUN_00417640(cInputState* p_input)
 {
 	sInputDeviceRecord rec;
-	rec.m_buttons = 0;
-	rec.m_pressed = 0;
-	rec.m_stick = 0;
 	rec.m_stickPressed = 0;
+	rec.m_stick = 0;
+	rec.m_pressed = 0;
+	rec.m_buttons = 0;
 	if (p_input) {
 		for (int i = 0; i <= 2; i++) {
 			if (p_input->FUN_0042b200(i)) {
