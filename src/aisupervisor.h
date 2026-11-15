@@ -135,7 +135,7 @@ extern cAIOverlay* g_unk0x5544b4;
 // 0x56ec44 / 0x56ec48 / 0x56ec4c: the strongest sound being played, its volume and the object
 extern float g_unk0x56ec44;
 extern float g_unk0x56ec48;
-extern int g_unk0x56ec4c;
+extern class cAIObject* g_unk0x56ec4c;
 
 // The object that is told when an AI object goes away (the global at 0x5543f8 viewed with this
 // method).
@@ -229,7 +229,7 @@ public:
 	void FUN_0044ad40();
 	void FUN_0044ae80();
 	void FUN_0044aec0();
-	void FUN_0044afb0();
+	void FUN_0044afb0(int p_unused);
 	int FUN_0044b060();
 
 	char m_unk0x58[0x64 - 0x58];       // 0x58

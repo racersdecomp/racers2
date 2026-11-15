@@ -376,14 +376,14 @@ void cAIObject::FUN_0044abd0(int p_index)
 	}
 	float level;
 	switch (p_index) {
-	case 1:
-		level = k_unk0x531954;
-		break;
 	case 2:
 		level = k_unk0x53195c;
 		break;
 	case 3:
 		level = k_unk0x531958;
+		break;
+	case 1:
+		level = k_unk0x531954;
 		break;
 	case 4:
 		level = 5.0f;
@@ -400,17 +400,17 @@ void cAIObject::FUN_0044abd0(int p_index)
 		float left;
 		sound->VTable0x6c(&left, &left);
 		float volume = 0.11f;
+		g_unk0x56ec48 = left;
 		if (left < 0.11f) {
 			volume = left;
 		}
-		g_unk0x56ec48 = left;
-		g_unk0x56ec4c = p_index;
+		g_unk0x56ec4c = this;
 		sound->VTable0x68(volume, volume);
 		return;
 	}
 	if (level > g_unk0x56ec44) {
 		g_unk0x56ec44 = level;
-		g_unk0x56ec4c = p_index;
+		g_unk0x56ec4c = this;
 	}
 }
 
@@ -418,17 +418,17 @@ void cAIObject::FUN_0044abd0(int p_index)
 void cAIObject::FUN_0044aec0()
 {
 	if (m_unk0x1b4 != -1 && m_unk0x1a8 > 0.0f) {
-		if (m_unk0x1a8 <= m_unk0x1ac - 0.2f) {
-			float limit = m_unk0x1ac - 2.0f;
-			if (m_unk0x1a8 <= limit) {
-				m_unk0x1b0 = (limit - m_unk0x1a8) / limit;
-			}
-			else {
-				m_unk0x1b0 = 0.0f;
-			}
+		if (m_unk0x1ac - 0.2f < m_unk0x1a8) {
+			m_unk0x1b0 = 1.0f - (m_unk0x1ac - m_unk0x1a8) * 5.0f;
 		}
 		else {
-			m_unk0x1b0 = 1.0f - (m_unk0x1ac - m_unk0x1a8) * 5.0f;
+			float limit = m_unk0x1ac - 2.0f;
+			if (limit < m_unk0x1a8) {
+				m_unk0x1b0 = 0.0f;
+			}
+			else {
+				m_unk0x1b0 = (limit - m_unk0x1a8) / limit;
+			}
 		}
 		((cAIRegistry*) &g_unk0x5543f8)->FUN_0045e9b0(m_unk0x48, *(int*) &m_unk0x1b0);
 		m_unk0x1a8 = m_unk0x1a8 - g_unk0x5790d0;
@@ -441,11 +441,14 @@ void cAIObject::FUN_0044aec0()
 }
 
 // FUNCTION: LEGORACERS2 0x44afb0
-void cAIObject::FUN_0044afb0()
+void cAIObject::FUN_0044afb0(int p_unused)
 {
 	if (m_unk0x1b4 != -1 && g_unk0x53e3c0->m_unk0x04 != 0) {
-		if (m_unk0x64 != 2 && g_unk0x554484->m_unk0x1dfc.FUN_00410e70(1) == 0) {
-			return;
+		if (m_unk0x64 != 2) {
+			cAIHudSub* sub = (cAIHudSub*) ((char*) g_unk0x554484 + 0x1dfc);
+			if (sub->FUN_00410e70(1) == 0) {
+				return;
+			}
 		}
 		if (m_unk0x1a8 <= 0.0f) {
 			sAIVoiceRecord record;

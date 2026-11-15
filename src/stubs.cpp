@@ -1395,7 +1395,7 @@ float g_unk0x56ec44;
 float g_unk0x56ec48;
 
 // GLOBAL: LEGORACERS2 0x56ec4c
-int g_unk0x56ec4c;
+cAIObject* g_unk0x56ec4c;
 
 // GLOBAL: LEGORACERS2 0x576f50
 sName24 g_unk0x576f50;
