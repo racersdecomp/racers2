@@ -1,0 +1,64 @@
+#ifndef HULLHITS_H
+#define HULLHITS_H
+
+#include "collisionbody.h"
+#include "collisiongrid.h"
+#include "hullmodel.h"
+
+// The contact features a hull search (sphere, ray or box against the triangles of a cell list)
+// collects (code in hulltriangle.cpp, 0x50b490 on). The search object lives on the stack of the
+// callers in hullgeom.cpp; the names are guesses. Three kinds of feature are kept, each with a
+// slot array (a pointer when the slot is in use, otherwise the index of the next free slot, -1 ends
+// the list) and the contact record that goes with each slot.
+
+// Projection of the triangle and the box on one separating axis candidate. SIZE 0x18
+struct sSatAxis {
+	int FUN_0050d740();                                                                                    // 1 when the extents miss
+	int FUN_0050d770(const sVec3* p_a, const sVec3* p_b, float p_radius, const sVec3* p_p, const sVec3* p_q); // axis = a x b
+
+	sVec3 m_axis;    // 0x00
+	float m_min;     // 0x0c extent of the triangle along the axis
+	float m_max;     // 0x10
+	float m_radius;  // 0x14 extent of the box
+};
+
+// An edge feature: its two end vertices and the (up to two) triangles that share it. SIZE 0x10
+struct sUnk0x5071c0 {
+	int FUN_005071c0(cUnk0x505300* p_box, sContact* p_out);
+
+	sHullVertex* m_a;   // 0x00
+	sHullVertex* m_b;   // 0x04
+	sHullTriangle* m_c; // 0x08
+	sHullTriangle* m_d; // 0x0c
+};
+
+// SIZE 0x1a9c
+struct sHullHits {
+	sContact* FUN_0050b910(sHullVertex* p_v);                 // a new vertex feature, 0 if there is one already or no room
+	int FUN_0050bbd0(sHullVertex* p_v);                       // edge slot that has p_v as an end, -1
+	int FUN_0050bc00(sHullVertex* p_v);                       // vertex slot of p_v, -1
+	void FUN_0050bc30(int p_i);                               // free edge slot p_i
+	int FUN_0050bea0(sHullVertex* p_a, sHullVertex* p_b);     // triangle slot that has p_a or p_b as a vertex, -1
+	int FUN_0050bef0(sHullVertex* p_a, sHullVertex* p_b);     // edge slot of the edge a - b, -1
+	void FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b);    // free the vertex slots of a and b
+	int FUN_0050ca30(sHullVertex* p_v);                       // triangle slot that has p_v as a vertex, -1
+	int FUN_0050ca70(sVec3* p_normal);                        // triangle slot whose normal is nearly p_normal, -1
+	void FUN_0050cad0(sHullTriangle* p_tri);                  // drop the vertex and edge features of a triangle's corners
+
+	sUnk0x5071c0 m_edges[0x20]; // 0x000
+	sHullVertex* m_verts[0x20]; // 0x200
+	sHullTriangle* m_tris[0x10]; // 0x280
+	int m_unk0x2c0[3];          // 0x2c0 free list heads of the edge, vertex and triangle slots (-1)
+	cUnk0x505300* m_box;        // 0x2cc the box being tested (0 for a sphere)
+	sContact m_recsC[0x20];     // 0x2d0 contacts of the edge slots
+	sContact m_recsA[0x10];     // 0xc50 contacts of the triangle slots
+	sContact m_recsB[0x20];     // 0x1110 contacts of the vertex slots
+	int m_numA;                 // 0x1a90 triangles
+	int m_numC;                 // 0x1a94 edges
+	int m_numB;                 // 0x1a98 vertices
+};
+
+int FUN_0050ba00(sHullTriangle* p_tri, sVec3* p_normal, float p_radius, float* p_centre, float p_dist, sHullHits* p_hits);
+int FUN_0050bc70(sHullTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullVertex* p_b, float* p_unused2, sHullVertex* p_unused3, float p_t, sHullHits* p_hits);
+
+#endif // HULLHITS_H

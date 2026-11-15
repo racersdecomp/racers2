@@ -1,0 +1,1081 @@
+#include "maths.h"
+#include "hullhits.h"
+#include "sphere.h"
+
+#include <math.h>
+
+// Compilation unit 0x50b480 - 0x50d840: the triangles of a collision hull (sHullTriangle, built in
+// hullmesh.cpp) against a sphere, a ray or a box, and the bookkeeping of the contact features the
+// search keeps (sHullHits). It opens with the maths.h initialiser (0x50b480 jmp -> 0x50b490, copy at
+// 0x6ff01c ...). A found feature is a contact record whose bits 2.. of m_unk0x4a hold the triangle's
+// index in the mesh (g_unk0x6ff018 is the mesh's triangle array).
+
+// A float's absolute value by masking the sign bit through an unsigned copy.
+inline float FUN_inline_AbsBits(float p_x)
+{
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
+}
+
+// Cross product helper 0x4d5be0 (this = a x b), defined in occlusion.cpp.
+struct sVec3Cross : public sVec3 {
+	void FUN_004d5be0(const sVec3* p_a, const sVec3* p_b);
+};
+
+// Marks the record as a feature of the triangle (the shape of all the places that do it).
+inline void FUN_inline_SetTriangle(sContact* p_rec, sHullTriangle* p_tri)
+{
+	*(unsigned char*) &p_rec->m_unk0x4a |= 2;
+	p_rec->m_unk0x4a = (unsigned short) ((p_tri - g_unk0x6ff018) * 4) | (p_rec->m_unk0x4a & 3);
+}
+
+// The sphere against one triangle: p_dist is the distance of the centre from the plane. Adds the
+// feature the sphere touches (the face, an edge or a corner) to the hits.
+// FUNCTION: LEGORACERS2 0x50b4a0
+int sHullTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
+{
+	sHullHits* hits = (sHullHits*) p_arg;
+	int prev = 2;
+	float rem = ((sSphere*) p_sphere)->m_radiusSq - p_dist * p_dist;
+	sVec3 rel;
+	rel.m_x = p_sphere[0];
+	rel.m_y = p_sphere[1];
+	rel.m_z = p_sphere[2];
+	rel.m_x -= m_verts[2]->m_unk0x00.m_x;
+	rel.m_y -= m_verts[2]->m_unk0x00.m_y;
+	rel.m_z -= m_verts[2]->m_unk0x00.m_z;
+	int i = 0;
+	sVec3 edge;
+	float cross;
+
+	while (1) {
+		sHullVertex* vi = m_verts[i];
+		sHullVertex* vp = m_verts[prev];
+		edge.m_x = vi->m_unk0x00.m_x - vp->m_unk0x00.m_x;
+		edge.m_y = vi->m_unk0x00.m_y - vp->m_unk0x00.m_y;
+		edge.m_z = vi->m_unk0x00.m_z - vp->m_unk0x00.m_z;
+		cross = (edge.m_y * m_normal.m_z - edge.m_z * m_normal.m_y) * rel.m_x +
+				(edge.m_z * m_normal.m_x - edge.m_x * m_normal.m_z) * rel.m_y +
+				(edge.m_x * m_normal.m_y - edge.m_y * m_normal.m_x) * rel.m_z;
+		if (cross > 0.0f) {
+			break;
+		}
+		rel.m_x -= edge.m_x;
+		rel.m_y -= edge.m_y;
+		rel.m_z -= edge.m_z;
+		prev = i;
+		i++;
+		if (i >= 3) {
+			return FUN_0050ba00(this, &m_normal, p_sphere[3], p_sphere, p_dist, hits);
+		}
+	}
+
+	float lenSq = edge.m_z * edge.m_z + edge.m_y * edge.m_y + edge.m_x * edge.m_x;
+	float inv = 1.0f / lenSq;
+	if (rem < inv * cross * cross) {
+		return 0;
+	}
+
+	float dot = edge.m_z * rel.m_z + edge.m_y * rel.m_y + edge.m_x * rel.m_x;
+	sContact* rec;
+	sHullVertex* vertex;
+	if (dot < 0.0f) {
+		float r2 = rel.m_z * rel.m_z + rel.m_y * rel.m_y + rel.m_x * rel.m_x;
+		if (r2 > ((sSphere*) p_sphere)->m_radiusSq) {
+			return 0;
+		}
+		float len = sqrtf(r2);
+		vertex = m_verts[prev];
+		if (len < 0.0001f) {
+			return 0;
+		}
+		float scale = -1.0f / len;
+		rel.m_x *= scale;
+		rel.m_y *= scale;
+		rel.m_z *= scale;
+		rec = hits->FUN_0050b910(vertex);
+		if (rec == 0) {
+			return 0;
+		}
+		rec->m_unk0x00 = vertex->m_unk0x00;
+	} else {
+		float proj = dot * dot * inv;
+		if (proj <= lenSq) {
+			float r2 = rel.FUN_00431ef0(rel);
+			if (r2 - proj > ((sSphere*) p_sphere)->m_radiusSq) {
+				return 0;
+			}
+			float t = dot * inv;
+			sVec3 part;
+			part.m_x = edge.m_x * t;
+			part.m_y = edge.m_y * t;
+			part.m_z = edge.m_z * t;
+			return FUN_0050bc70(this, p_sphere, m_verts[prev], m_verts[i], (float*) &part, m_verts[prev], t, hits);
+		}
+
+		rel.m_x -= edge.m_x;
+		rel.m_y -= edge.m_y;
+		rel.m_z -= edge.m_z;
+		float r2 = rel.FUN_00431ef0(rel);
+		if (r2 > ((sSphere*) p_sphere)->m_radiusSq) {
+			return 0;
+		}
+		float len = sqrtf(r2);
+		vertex = m_verts[i];
+		if (len < 0.0001f) {
+			return 0;
+		}
+		rel *= -1.0f / len;
+		rec = hits->FUN_0050b910(vertex);
+		if (rec == 0) {
+			return 0;
+		}
+		rec->m_unk0x00 = vertex->m_unk0x00;
+	}
+
+	FUN_inline_SetTriangle(rec, this);
+	rec->m_unk0x0c = vertex->m_unk0x0c;
+	rec->m_unk0x0c *= -1.0f;
+	rec->m_unk0x18 = rec->m_unk0x0c;
+	rec->m_unk0x24 = ((sSphere*) p_sphere)->FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x18);
+	return 1;
+}
+
+// A new vertex feature (not already a feature, an edge end or a corner of a feature triangle).
+// FUNCTION: LEGORACERS2 0x50b910
+sContact* sHullHits::FUN_0050b910(sHullVertex* p_v)
+{
+	int n = m_numB;
+	int i;
+	for (i = 0; i < n; i++) {
+		if (m_verts[i] == p_v) {
+			return 0;
+		}
+	}
+	for (i = 0; i < m_numC; i++) {
+		if (m_edges[i].m_a == p_v || m_edges[i].m_b == p_v) {
+			return 0;
+		}
+	}
+	for (i = 0; i < m_numA; i++) {
+		sHullTriangle* tri = m_tris[i];
+		if (tri->m_verts[0] == p_v || tri->m_verts[1] == p_v || tri->m_verts[2] == p_v) {
+			return 0;
+		}
+	}
+	if (n >= 0x20) {
+		return 0;
+	}
+
+	int slot = n;
+	int head = m_unk0x2c0[1];
+	if (head >= 0) {
+		slot = head;
+		m_unk0x2c0[1] = (int) m_verts[slot];
+	}
+	m_numB = n + 1;
+	m_verts[slot] = p_v;
+	return &m_recsB[slot];
+}
+
+// The sphere is in front of the triangle's face: adds the face feature (and drops the corner and
+// edge features of its corners, which it covers). p_dist is the sphere's distance from the plane.
+// FUNCTION: LEGORACERS2 0x50ba00
+int FUN_0050ba00(sHullTriangle* p_tri, sVec3* p_normal, float p_radius, float* p_centre, float p_dist, sHullHits* p_hits)
+{
+	float depth = p_radius - p_dist;
+	if (p_hits->m_numA >= 0x10) {
+		return 0;
+	}
+
+	int k;
+	for (k = 0; k < 3; k++) {
+		sHullVertex* v = p_tri->m_verts[k];
+		int slot = p_hits->FUN_0050bc00(v);
+		if (slot >= 0) {
+			p_hits->m_verts[slot] = (sHullVertex*) p_hits->m_unk0x2c0[1];
+			p_hits->m_unk0x2c0[1] = slot;
+			p_hits->m_numB--;
+		}
+		int edge = p_hits->FUN_0050bbd0(v);
+		if (edge >= 0) {
+			p_hits->FUN_0050bc30(edge);
+		}
+	}
+
+	int n = p_hits->m_numA;
+	for (k = 0; k < n; k++) {
+		if (p_hits->m_tris[k]->m_normal.FUN_00431ef0(p_tri->m_normal) > 0.99f) {
+			return 0;
+		}
+	}
+
+	int slot = p_hits->m_numA;
+	int head = p_hits->m_unk0x2c0[2];
+	int idx = slot;
+	if (head >= 0) {
+		idx = head;
+		p_hits->m_unk0x2c0[2] = (int) p_hits->m_tris[idx];
+	}
+	p_hits->m_numA = slot + 1;
+	p_hits->m_tris[idx] = p_tri;
+	sContact* rec = &p_hits->m_recsA[idx];
+	if (rec == 0) {
+		return 0;
+	}
+
+	rec->m_unk0x0c = *p_normal;
+	rec->m_unk0x0c *= -1.0f;
+	rec->m_unk0x18 = rec->m_unk0x0c;
+	rec->m_unk0x24 = depth;
+	rec->m_unk0x00 = *(sVec3*) p_centre;
+	float d = -p_dist;
+	rec->m_unk0x00.m_x = d * p_normal->m_x + rec->m_unk0x00.m_x;
+	rec->m_unk0x00.m_y = d * p_normal->m_y + rec->m_unk0x00.m_y;
+	rec->m_unk0x00.m_z = d * p_normal->m_z + rec->m_unk0x00.m_z;
+	FUN_inline_SetTriangle(rec, p_tri);
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x50bbd0
+int sHullHits::FUN_0050bbd0(sHullVertex* p_v)
+{
+	int i;
+	for (i = 0; i < m_numC; i++) {
+		if (m_edges[i].m_a == p_v || m_edges[i].m_b == p_v) {
+			return i;
+		}
+	}
+	return -1;
+}
+
+// FUNCTION: LEGORACERS2 0x50bc00
+int sHullHits::FUN_0050bc00(sHullVertex* p_v)
+{
+	int i;
+	for (i = 0; i < m_numB; i++) {
+		if (m_verts[i] == p_v) {
+			return i;
+		}
+	}
+	return -1;
+}
+
+// FUNCTION: LEGORACERS2 0x50bc30
+void sHullHits::FUN_0050bc30(int p_i)
+{
+	m_edges[p_i].m_a = (sHullVertex*) m_unk0x2c0[0];
+	m_edges[p_i].m_b = (sHullVertex*) m_unk0x2c0[0];
+	m_unk0x2c0[0] = p_i;
+	m_numC--;
+}
+
+// The sphere touches the edge a - b at the fraction p_t along it: adds an edge feature with the
+// interpolated normal. Returns 0 when the edge is already known or an edge of a feature triangle.
+// FUNCTION: LEGORACERS2 0x50bc70
+int FUN_0050bc70(sHullTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullVertex* p_b, float* p_unused2, sHullVertex* p_unused3, float p_t, sHullHits* p_hits)
+{
+	if (p_hits->FUN_0050bef0(p_a, p_b) >= 0) {
+		return 0;
+	}
+	if (p_hits->FUN_0050bea0(p_a, p_b) >= 0) {
+		return 0;
+	}
+
+	int n = p_hits->m_numC;
+	if (n >= 0x20) {
+		return 0;
+	}
+	int head = p_hits->m_unk0x2c0[0];
+	int idx = n;
+	if (head >= 0) {
+		idx = head;
+		p_hits->m_unk0x2c0[0] = (int) p_hits->m_edges[idx].m_a;
+	}
+	p_hits->m_numC = n + 1;
+	p_hits->m_edges[idx].m_a = p_a;
+	p_hits->m_edges[idx].m_b = p_b;
+	p_hits->FUN_0050bf30(p_a, p_b);
+
+	sContact* rec = &p_hits->m_recsC[idx];
+	if (rec == 0) {
+		return 0;
+	}
+	FUN_inline_SetTriangle(rec, p_tri);
+
+	float m = 1.0f - p_t;
+	rec->m_unk0x00.m_x = p_t * p_b->m_unk0x00.m_x + m * p_a->m_unk0x00.m_x;
+	rec->m_unk0x00.m_y = p_t * p_b->m_unk0x00.m_y + m * p_a->m_unk0x00.m_y;
+	rec->m_unk0x00.m_z = p_t * p_b->m_unk0x00.m_z + m * p_a->m_unk0x00.m_z;
+	rec->m_unk0x0c.m_x = m * p_a->m_unk0x0c.m_x + p_t * p_b->m_unk0x0c.m_x;
+	rec->m_unk0x0c.m_y = p_t * p_b->m_unk0x0c.m_y + m * p_a->m_unk0x0c.m_y;
+	rec->m_unk0x0c.m_z = p_t * p_b->m_unk0x0c.m_z + m * p_a->m_unk0x0c.m_z;
+
+	float lenSq = rec->m_unk0x0c.FUN_00431ef0(rec->m_unk0x0c);
+	if (lenSq < 0.00001f) {
+		return 0;
+	}
+	float inv = 1.0f / -sqrtf(lenSq);
+	rec->m_unk0x0c.m_x *= inv;
+	rec->m_unk0x0c.m_y *= inv;
+	rec->m_unk0x0c.m_z *= inv;
+	rec->m_unk0x18 = rec->m_unk0x0c;
+	rec->m_unk0x24 = ((sSphere*) p_sphere)->FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x18);
+	return 1;
+}
+
+// The triangle slot that has p_a or p_b as a corner.
+// FUNCTION: LEGORACERS2 0x50bea0
+int sHullHits::FUN_0050bea0(sHullVertex* p_a, sHullVertex* p_b)
+{
+	int i;
+	for (i = 0; i < m_numA; i++) {
+		sHullVertex** v = m_tris[i]->m_verts;
+		int j;
+		for (j = 0; j < 3; j++) {
+			if (v[j] == p_a || v[j] == p_b) {
+				return i;
+			}
+		}
+	}
+	return -1;
+}
+
+// FUNCTION: LEGORACERS2 0x50bef0
+int sHullHits::FUN_0050bef0(sHullVertex* p_a, sHullVertex* p_b)
+{
+	int i;
+	for (i = 0; i < m_numC; i++) {
+		if (m_edges[i].m_a == p_a && m_edges[i].m_b == p_b) {
+			return i;
+		}
+	}
+	return -1;
+}
+
+// Frees the vertex features of a and b (an edge covers its end points).
+// FUNCTION: LEGORACERS2 0x50bf30
+void sHullHits::FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b)
+{
+	int i;
+	for (i = 0; i < m_numB; i++) {
+		if (m_verts[i] == p_a) {
+			m_verts[i] = (sHullVertex*) m_unk0x2c0[1];
+			m_numB--;
+			m_unk0x2c0[1] = i;
+			break;
+		}
+	}
+	for (i = 0; i < m_numB; i++) {
+		if (m_verts[i] == p_b) {
+			m_verts[i] = (sHullVertex*) m_unk0x2c0[1];
+			m_numB--;
+			m_unk0x2c0[1] = i;
+			break;
+		}
+	}
+}
+
+// A ray against the triangle: hits when the ray starts in front of the plane, points into it, the
+// hit is nearer than the t in p_c's depth field and lies inside the three edges. Fills the record p_c.
+// FUNCTION: LEGORACERS2 0x50bfd0
+int sHullTriangle::FUN_0050bfd0(void* p_a, void* p_b, void* p_c)
+{
+	float* origin = (float*) p_a;
+	float* dir = (float*) p_b;
+	sContact* out = (sContact*) p_c;
+
+	float t = m_d - (m_normal.m_x * origin[0] + m_normal.m_y * origin[1] + m_normal.m_z * origin[2]);
+	if (t <= 0.0000001f) {
+		float denom = dir[0] * m_normal.m_x + m_normal.m_y * dir[1] + m_normal.m_z * dir[2];
+		if (denom <= -0.0000001f) {
+			t = t / denom;
+			if (t <= out->m_unk0x24 && 0.0f <= t) {
+				float hx = t * dir[0] + origin[0];
+				float hy = t * dir[1] + origin[1];
+				float hz = t * dir[2] + origin[2];
+				sVec3* v0 = &m_verts[0]->m_unk0x00;
+				sVec3* v1 = &m_verts[1]->m_unk0x00;
+				sVec3* v2 = &m_verts[2]->m_unk0x00;
+
+				float e0x = v1->m_x - v0->m_x;
+				float e0y = v1->m_y - v0->m_y;
+				float e0z = v1->m_z - v0->m_z;
+				float r0x = v0->m_x - hx;
+				float r0y = v0->m_y - hy;
+				float r0z = v0->m_z - hz;
+				if (-0.0000001f <= (e0z * r0y - e0y * r0z) * m_normal.m_x + (r0z * e0x - e0z * r0x) * m_normal.m_y +
+									   (e0y * r0x - r0y * e0x) * m_normal.m_z) {
+					float e1x = v2->m_x - v1->m_x;
+					float e1y = v2->m_y - v1->m_y;
+					float e1z = v2->m_z - v1->m_z;
+					float r1x = v1->m_x - hx;
+					float r1y = v1->m_y - hy;
+					float r1z = v1->m_z - hz;
+					if (-0.0000001f <= (e1z * r1y - e1y * r1z) * m_normal.m_x + (r1z * e1x - e1z * r1x) * m_normal.m_y +
+										   (e1y * r1x - r1y * e1x) * m_normal.m_z) {
+						float e2x = v0->m_x - v2->m_x;
+						float e2y = v0->m_y - v2->m_y;
+						float e2z = v0->m_z - v2->m_z;
+						float r2x = v2->m_x - hx;
+						float r2y = v2->m_y - hy;
+						float r2z = v2->m_z - hz;
+						sVec3 c;
+						c.m_z = e2y * r2x - r2y * e2x;
+						c.m_x = e2z * r2y - e2y * r2z;
+						c.m_y = r2z * e2x - e2z * r2x;
+						if (-0.0000001f <= c.FUN_00431ef0(m_normal)) {
+							out->m_unk0x24 = t;
+							out->m_unk0x0c = m_normal;
+							FUN_inline_SetTriangle(out, this);
+							out->m_unk0x00.m_x = hx;
+							out->m_unk0x00.m_y = hy;
+							out->m_unk0x00.m_z = hz;
+							out->m_unk0x18 = m_normal;
+							return 1;
+						}
+					}
+				}
+			}
+		}
+	}
+	return 0;
+}
+
+// The corner with the smallest dot product with p_dir.
+// FUNCTION: LEGORACERS2 0x50c390
+sHullVertex* sHullTriangle::FUN_0050c390(float* p_dir)
+{
+	sHullVertex* best = m_verts[0];
+	sHullVertex* v1 = m_verts[1];
+	float d0 = best->m_unk0x00.m_x * p_dir[0] + best->m_unk0x00.m_y * p_dir[1] + best->m_unk0x00.m_z * p_dir[2];
+	float d1 = v1->m_unk0x00.m_x * p_dir[0] + v1->m_unk0x00.m_y * p_dir[1] + v1->m_unk0x00.m_z * p_dir[2];
+	if (d1 < d0) {
+		best = v1;
+		d0 = d1;
+	}
+	sHullVertex* v2 = m_verts[2];
+	if (d0 <= v2->m_unk0x00.m_x * p_dir[0] + v2->m_unk0x00.m_y * p_dir[1] + v2->m_unk0x00.m_z * p_dir[2]) {
+		return best;
+	}
+	return v2;
+}
+
+// this = a * (1 - t) + b * t
+// FUNCTION: LEGORACERS2 0x50c9b0
+int sHullVertex::FUN_0050c9b0(sHullVertex* p_a, sHullVertex* p_b, float p_t)
+{
+	float m = 1.0f - p_t;
+	m_unk0x00.m_x = p_t * p_b->m_unk0x00.m_x + m * p_a->m_unk0x00.m_x;
+	m_unk0x00.m_y = p_t * p_b->m_unk0x00.m_y + m * p_a->m_unk0x00.m_y;
+	m_unk0x00.m_z = p_t * p_b->m_unk0x00.m_z + m * p_a->m_unk0x00.m_z;
+	m_unk0x0c.m_x = m * p_a->m_unk0x0c.m_x + p_t * p_b->m_unk0x0c.m_x;
+	m_unk0x0c.m_y = p_t * p_b->m_unk0x0c.m_y + m * p_a->m_unk0x0c.m_y;
+	m_unk0x0c.m_z = p_t * p_b->m_unk0x0c.m_z + m * p_a->m_unk0x0c.m_z;
+	return 1;
+}
+
+// The triangle slot that has p_v as a corner.
+// FUNCTION: LEGORACERS2 0x50ca30
+int sHullHits::FUN_0050ca30(sHullVertex* p_v)
+{
+	int i;
+	for (i = 0; i < m_numA; i++) {
+		sHullTriangle* tri = m_tris[i];
+		if (tri->m_verts[0] == p_v || tri->m_verts[1] == p_v || tri->m_verts[2] == p_v) {
+			return i;
+		}
+	}
+	return -1;
+}
+
+// The triangle slot whose normal is almost p_normal.
+// FUNCTION: LEGORACERS2 0x50ca70
+int sHullHits::FUN_0050ca70(sVec3* p_normal)
+{
+	int i;
+	for (i = 0; i < m_numA; i++) {
+		sVec3* n = &m_tris[i]->m_normal;
+		if (n->m_z * p_normal->m_z + n->m_y * p_normal->m_y + n->m_x * p_normal->m_x > 0.99f) {
+			return i;
+		}
+	}
+	return -1;
+}
+
+// Drops the vertex and edge features that touch the triangle's corners.
+// FUNCTION: LEGORACERS2 0x50cad0
+void sHullHits::FUN_0050cad0(sHullTriangle* p_tri)
+{
+	int k;
+	for (k = 0; k < 3; k++) {
+		sHullVertex* v = p_tri->m_verts[k];
+		int i;
+		for (i = 0; i < m_numB; i++) {
+			if (m_verts[i] == v) {
+				m_verts[i] = (sHullVertex*) m_unk0x2c0[1];
+				m_unk0x2c0[1] = i;
+				m_numB--;
+				break;
+			}
+		}
+		for (i = 0; i < m_numC; i++) {
+			if (m_edges[i].m_a == v || m_edges[i].m_b == v) {
+				m_edges[i].m_a = (sHullVertex*) m_unk0x2c0[0];
+				m_edges[i].m_b = (sHullVertex*) m_unk0x2c0[0];
+				m_unk0x2c0[0] = i;
+				m_numC--;
+				break;
+			}
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x50d740
+int sSatAxis::FUN_0050d740()
+{
+	if (m_min <= m_radius && -m_radius <= m_max) {
+		return 0;
+	}
+	return 1;
+}
+
+// this = the axis a x b; its extents are the projections of p_p and p_q (ordered).
+// FUNCTION: LEGORACERS2 0x50d770
+int sSatAxis::FUN_0050d770(const sVec3* p_a, const sVec3* p_b, float p_radius, const sVec3* p_p, const sVec3* p_q)
+{
+	float x = p_b->m_z * p_a->m_y - p_b->m_y * p_a->m_z;
+	float y = p_b->m_x * p_a->m_z - p_a->m_x * p_b->m_z;
+	m_axis.m_x = x;
+	m_radius = p_radius;
+	m_axis.m_y = y;
+	m_axis.m_z = p_a->m_x * p_b->m_y - p_b->m_x * p_a->m_y;
+	float lo = p_p->m_z * m_axis.m_z + y * p_p->m_y + x * p_p->m_x;
+	float hi = p_q->m_z * m_axis.m_z + y * p_q->m_y + x * p_q->m_x;
+	float sum = hi + lo;
+	if (!((*(unsigned int*) &hi) & 0x80000000)) {
+		m_max = sum;
+		m_min = lo;
+	} else {
+		m_min = sum;
+		m_max = lo;
+	}
+	if (m_min <= p_radius && -p_radius <= m_max) {
+		return 0;
+	}
+	return 1;
+}
+
+// A box against the triangle: the separating axis test over the triangle normal, the box's three
+// axes and the nine edge cross products. Fills the 13 axis records and returns 1 when no axis
+// separates them. The box is read as floats: centre (0), axes (3, 6, 9), half extents (12).
+// FUNCTION: LEGORACERS2 0x50cdb0
+int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
+{
+	float* b = (float*) p_box;
+	float nx = m_normal.m_x;
+	float ny = m_normal.m_y;
+	float nz = m_normal.m_z;
+	float* A0 = b + 3;
+	float* A1 = b + 6;
+	float* A2 = b + 9;
+	float h0 = b[12];
+	float h1 = b[13];
+	float h2 = b[14];
+
+	p_out[0].m_radius = h1 * FUN_inline_AbsBits(nz * b[8] + nx * A1[0] + ny * b[7]) +
+						h2 * FUN_inline_AbsBits(nz * b[11] + nx * b[9] + ny * b[10]) +
+						h0 * FUN_inline_AbsBits(ny * b[4] + nx * A0[0] + nz * b[5]);
+	float dist = m_d - (nz * b[2] + ny * b[1] + nx * b[0]);
+	p_out[0].m_min = dist;
+	if (FUN_inline_AbsBits(dist) > p_out[0].m_radius) {
+		return 0;
+	}
+
+	p_out[0].m_axis.m_x = nx;
+	p_out[0].m_axis.m_y = ny;
+	p_out[0].m_axis.m_z = nz;
+	p_out[0].m_max = p_out[0].m_min;
+
+	sVec3 base = m_verts[0]->m_unk0x00;
+	sVec3* p1 = &m_verts[1]->m_unk0x00;
+	sVec3* p2 = &m_verts[2]->m_unk0x00;
+	sVec3 e01;
+	sVec3 e02;
+	e01.m_x = p1->m_x - base.m_x;
+	e01.m_y = p1->m_y - base.m_y;
+	e01.m_z = p1->m_z - base.m_z;
+	e02.m_x = p2->m_x - base.m_x;
+	e02.m_y = p2->m_y - base.m_y;
+	e02.m_z = p2->m_z - base.m_z;
+	base.m_x -= b[0];
+	base.m_y -= b[1];
+	base.m_z -= b[2];
+
+	float e01a0 = e01.m_z * b[5] + e01.m_y * b[4] + e01.m_x * A0[0];
+	float e02a0 = e02.m_z * b[5] + e02.m_y * b[4] + e02.m_x * A0[0];
+
+	// Axis 1: the box's first axis.
+	p_out[1].m_axis.m_x = A0[0];
+	p_out[1].m_axis.m_y = b[4];
+	p_out[1].m_radius = h0;
+	p_out[1].m_axis.m_z = b[5];
+	float s = base.m_x * p_out[1].m_axis.m_x + base.m_y * p_out[1].m_axis.m_y + base.m_z * p_out[1].m_axis.m_z;
+	float t1 = e01a0 + s;
+	float t2 = e02a0 + s;
+	float lo;
+	float hi;
+	if (s <= t1) {
+		lo = s;
+	} else {
+		lo = t1;
+	}
+	p_out[1].m_min = lo;
+	if (t2 < lo) {
+		lo = t2;
+	}
+	p_out[1].m_min = lo;
+	hi = s;
+	if (s <= t1) {
+		hi = t1;
+	}
+	p_out[1].m_max = hi;
+	if (hi <= t2) {
+		hi = t2;
+	}
+	p_out[1].m_max = hi;
+	if (p_out[1].FUN_0050d740()) {
+		return 0;
+	}
+
+	// Axis 2: the second axis.
+	float e01a1 = e01.m_x * A1[0] + e01.m_y * b[7] + e01.m_z * b[8];
+	float e02a1 = e02.m_x * A1[0] + e02.m_y * b[7] + e02.m_z * b[8];
+	p_out[2].m_axis.m_x = A1[0];
+	p_out[2].m_axis.m_y = b[7];
+	p_out[2].m_radius = h1;
+	p_out[2].m_axis.m_z = b[8];
+	s = base.m_x * p_out[2].m_axis.m_x + base.m_y * p_out[2].m_axis.m_y + base.m_z * p_out[2].m_axis.m_z;
+	t1 = e01a1 + s;
+	t2 = e02a1 + s;
+	if (s <= t1) {
+		lo = s;
+	} else {
+		lo = t1;
+	}
+	p_out[2].m_min = lo;
+	if (t2 < lo) {
+		lo = t2;
+	}
+	p_out[2].m_min = lo;
+	hi = s;
+	if (s <= t1) {
+		hi = t1;
+	}
+	p_out[2].m_max = hi;
+	if (hi <= t2) {
+		hi = t2;
+	}
+	p_out[2].m_max = hi;
+	if (p_out[2].FUN_0050d740()) {
+		return 0;
+	}
+
+	// Axis 3: the third axis.
+	float e01a2 = e01.m_z * b[11] + e01.m_x * A2[0] + e01.m_y * b[10];
+	float e02a2 = e02.m_z * b[11] + e02.m_x * A2[0] + e02.m_y * b[10];
+	p_out[3].m_axis.m_x = A2[0];
+	p_out[3].m_axis.m_y = b[10];
+	p_out[3].m_radius = h2;
+	p_out[3].m_axis.m_z = b[11];
+	s = base.m_x * p_out[3].m_axis.m_x + base.m_y * p_out[3].m_axis.m_y + base.m_z * p_out[3].m_axis.m_z;
+	t1 = e01a2 + s;
+	t2 = e02a2 + s;
+	if (s <= t1) {
+		lo = s;
+	} else {
+		lo = t1;
+	}
+	p_out[3].m_min = lo;
+	if (t2 < lo) {
+		lo = t2;
+	}
+	p_out[3].m_min = lo;
+	hi = s;
+	if (s <= t1) {
+		hi = t1;
+	}
+	p_out[3].m_max = hi;
+	if (hi <= t2) {
+		hi = t2;
+	}
+	p_out[3].m_max = hi;
+	if (p_out[3].FUN_0050d740()) {
+		return 0;
+	}
+
+	// The nine edge axes: the box's axes crossed with the triangle's edges.
+	float a01a1 = FUN_inline_AbsBits(e01a1);
+	float a01a2 = FUN_inline_AbsBits(e01a2);
+	sVec3 e12;
+	e12.m_x = e02.m_x - e01.m_x;
+	e12.m_y = e02.m_y - e01.m_y;
+	e12.m_z = e02.m_z - e01.m_z;
+
+	sVec3Cross* c4 = (sVec3Cross*) &p_out[4].m_axis;
+	c4->FUN_004d5be0((sVec3*) A0, &e01);
+	p_out[4].m_radius = a01a2 * h1 + a01a1 * h2;
+	s = base.m_x * p_out[4].m_axis.m_x + base.m_y * p_out[4].m_axis.m_y + base.m_z * p_out[4].m_axis.m_z;
+	float sign = e02.FUN_00431ef0(p_out[4].m_axis);
+	if ((*(unsigned int*) &sign & 0x80000000) == 0) {
+		p_out[4].m_max = sign + s;
+		p_out[4].m_min = s;
+	} else {
+		p_out[4].m_min = sign + s;
+		p_out[4].m_max = s;
+	}
+	if (p_out[4].FUN_0050d740()) {
+		return 0;
+	}
+
+	float a02a1 = FUN_inline_AbsBits(e02a1);
+	float a02a2 = FUN_inline_AbsBits(e02a2);
+	sVec3Cross* c5 = (sVec3Cross*) &p_out[5].m_axis;
+	c5->FUN_004d5be0((sVec3*) A0, &e02);
+	p_out[5].m_radius = a02a2 * h1 + a02a1 * h2;
+	s = base.m_x * p_out[5].m_axis.m_x + base.m_y * p_out[5].m_axis.m_y + base.m_z * p_out[5].m_axis.m_z;
+	sign = e01.FUN_00431ef0(p_out[5].m_axis);
+	if ((*(unsigned int*) &sign & 0x80000000) == 0) {
+		p_out[5].m_max = sign + s;
+		p_out[5].m_min = s;
+	} else {
+		p_out[5].m_min = sign + s;
+		p_out[5].m_max = s;
+	}
+	if (p_out[5].FUN_0050d740()) {
+		return 0;
+	}
+
+	float e12a2 = FUN_inline_AbsBits(e12.m_z * b[11] + e12.m_x * b[9] + e12.m_y * b[10]);
+	float e12a1 = FUN_inline_AbsBits(e12.m_x * A1[0] + e12.m_y * b[7] + e12.m_z * b[8]);
+	sVec3Cross* c6 = (sVec3Cross*) &p_out[6].m_axis;
+	c6->FUN_004d5be0((sVec3*) A0, &e12);
+	p_out[6].m_radius = e12a2 * h1 + e12a1 * h2;
+	s = base.m_x * p_out[6].m_axis.m_x + base.m_y * p_out[6].m_axis.m_y + base.m_z * p_out[6].m_axis.m_z;
+	sign = e01.FUN_00431ef0(p_out[6].m_axis);
+	if ((*(unsigned int*) &sign & 0x80000000) == 0) {
+		p_out[6].m_max = sign + s;
+		p_out[6].m_min = s;
+	} else {
+		p_out[6].m_min = sign + s;
+		p_out[6].m_max = s;
+	}
+	if (p_out[6].FUN_0050d740()) {
+		return 0;
+	}
+
+	float a01a0 = FUN_inline_AbsBits(e01a0);
+	float a02a0 = FUN_inline_AbsBits(e02a0);
+	sVec3Cross* c7 = (sVec3Cross*) &p_out[7].m_axis;
+	c7->FUN_004d5be0((sVec3*) A1, &e01);
+	p_out[7].m_radius = a01a2 * h0 + a01a0 * h2;
+	s = base.FUN_00431ef0(p_out[7].m_axis);
+	sign = e02.FUN_00431ef0(p_out[7].m_axis);
+	if ((*(unsigned int*) &sign & 0x80000000) == 0) {
+		p_out[7].m_max = sign + s;
+		p_out[7].m_min = s;
+	} else {
+		p_out[7].m_min = sign + s;
+		p_out[7].m_max = s;
+	}
+	if (p_out[7].FUN_0050d740()) {
+		return 0;
+	}
+
+	sVec3Cross* c8 = (sVec3Cross*) &p_out[8].m_axis;
+	c8->FUN_004d5be0((sVec3*) A1, &e02);
+	p_out[8].m_radius = a02a2 * h0 + a02a0 * h2;
+	s = base.FUN_00431ef0(p_out[8].m_axis);
+	sign = e01.FUN_00431ef0(p_out[8].m_axis);
+	if ((*(unsigned int*) &sign & 0x80000000) == 0) {
+		p_out[8].m_max = sign + s;
+		p_out[8].m_min = s;
+	} else {
+		p_out[8].m_min = sign + s;
+		p_out[8].m_max = s;
+	}
+	if (p_out[8].FUN_0050d740()) {
+		return 0;
+	}
+
+	float e12a0 = FUN_inline_AbsBits(e12.m_z * b[5] + e12.m_x * A0[0] + e12.m_y * b[4]);
+	sVec3Cross* c9 = (sVec3Cross*) &p_out[9].m_axis;
+	c9->FUN_004d5be0((sVec3*) A1, &e12);
+	p_out[9].m_radius = e12a2 * h0 + e12a0 * h2;
+	s = base.FUN_00431ef0(p_out[9].m_axis);
+	sign = e01.FUN_00431ef0(p_out[9].m_axis);
+	if ((*(unsigned int*) &sign & 0x80000000) == 0) {
+		p_out[9].m_max = sign + s;
+		p_out[9].m_min = s;
+	} else {
+		p_out[9].m_min = sign + s;
+		p_out[9].m_max = s;
+	}
+	if (p_out[9].FUN_0050d740()) {
+		return 0;
+	}
+
+	if (p_out[10].FUN_0050d770((sVec3*) A2, &e01, a01a1 * h0 + a01a0 * h1, &base, &e02)) {
+		return 0;
+	}
+	if (p_out[11].FUN_0050d770((sVec3*) A2, &e02, a02a1 * h0 + a02a0 * h1, &base, &e01)) {
+		return 0;
+	}
+	if (p_out[12].FUN_0050d770((sVec3*) A2, &e12, e12a1 * h0 + e12a0 * h1, &base, &e01)) {
+		return 0;
+	}
+	return 1;
+}
+
+// The least penetration axis of the box and the triangle: returns the axis (pointing from the box
+// into the triangle), its depth and which of the 13 candidates it is (0 face, 1-3 box axes, 4-12 edges).
+// FUNCTION: LEGORACERS2 0x50cba0
+int sHullTriangle::FUN_0050cba0(cUnk0x505300* p_box, float* p_axis, float* p_depth, int* p_index)
+{
+	sSatAxis axes[13];
+	if (!FUN_0050cdb0(p_box, axes)) {
+		return 0;
+	}
+
+	sSatAxis* a = axes;
+	int i = 0;
+	*p_index = 0;
+	*p_depth = 10000000.0f;
+	do {
+		float maxE = a->m_max;
+		float radA = a->m_radius;
+		float radB = a->m_radius;
+		float minE = a->m_min;
+		if (a->m_axis.m_y * m_normal.m_y + a->m_axis.m_z * m_normal.m_z + a->m_axis.m_x * m_normal.m_x <= 0.0f) {
+			if (radB - minE < *p_depth - 0.001f) {
+				*p_index = i;
+				*p_depth = radB - minE;
+			}
+		} else if (maxE + radA < *p_depth - 0.01f) {
+			*p_index = i;
+			*p_depth = maxE + radA;
+			a->m_axis.m_x = a->m_axis.m_x * -1.0f;
+			a->m_axis.m_y = a->m_axis.m_y * -1.0f;
+			a->m_axis.m_z = a->m_axis.m_z * -1.0f;
+		}
+		i++;
+		a++;
+	} while (i < 4);
+
+	for (; i < 13; i++) {
+		float lenSq = a->m_axis.m_y * a->m_axis.m_y + a->m_axis.m_x * a->m_axis.m_x + a->m_axis.m_z * a->m_axis.m_z;
+		if (lenSq >= 0.0000001f) {
+			float inv = 1.0f / sqrtf(lenSq);
+			if (a->m_radius - a->m_min <= a->m_max + a->m_radius) {
+				float d = inv * (a->m_radius - a->m_min);
+				if (d < *p_depth - 0.01f) {
+					*p_index = i;
+					*p_depth = d;
+					a->m_axis.m_x = inv * a->m_axis.m_x;
+					a->m_axis.m_y = inv * a->m_axis.m_y;
+					a->m_axis.m_z = inv * a->m_axis.m_z;
+				}
+			} else {
+				float d = inv * (a->m_max + a->m_radius);
+				if (d < *p_depth - 0.001f) {
+					*p_index = i;
+					*p_depth = d;
+					inv = -inv;
+					a->m_axis.m_x = inv * a->m_axis.m_x;
+					a->m_axis.m_y = inv * a->m_axis.m_y;
+					a->m_axis.m_z = inv * a->m_axis.m_z;
+				}
+			}
+		}
+		a++;
+	}
+
+	p_axis[0] = axes[*p_index].m_axis.m_x;
+	p_axis[1] = axes[*p_index].m_axis.m_y;
+	p_axis[2] = axes[*p_index].m_axis.m_z;
+	return 1;
+}
+
+// A box against one triangle: adds the feature the box rests on (the face, a corner or an edge).
+// FUNCTION: LEGORACERS2 0x50c410
+int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
+{
+	cUnk0x505300* box = (cUnk0x505300*) p_a;
+	sHullHits* hits = (sHullHits*) p_arg;
+	sVec3 axis;
+	float depth;
+	int kind;
+
+	if (!FUN_0050cba0(box, (float*) &axis, &depth, &kind)) {
+		return 0;
+	}
+
+	switch (kind) {
+	case 0: {
+		if (hits->m_numA < 0x10) {
+			hits->FUN_0050cad0(this);
+			if (hits->FUN_0050ca70(&m_normal) < 0) {
+				int slot = hits->m_numA;
+				int head = hits->m_unk0x2c0[2];
+				int idx = slot;
+				if (head >= 0) {
+					idx = head;
+					hits->m_unk0x2c0[2] = (int) hits->m_tris[idx];
+				}
+				hits->m_numA = slot + 1;
+				hits->m_tris[idx] = this;
+				sContact* rec = &hits->m_recsA[idx];
+				if (rec != 0) {
+					box->FUN_005054d0((float*) &axis, (float*) rec);
+					rec->m_unk0x24 = depth;
+					rec->m_unk0x0c = axis;
+					rec->m_unk0x18 = axis;
+					depth = -depth;
+					rec->m_unk0x00.m_x = axis.m_x * depth + rec->m_unk0x00.m_x;
+					rec->m_unk0x00.m_y = axis.m_y * depth + rec->m_unk0x00.m_y;
+					rec->m_unk0x00.m_z = axis.m_z * depth + rec->m_unk0x00.m_z;
+					FUN_inline_SetTriangle(rec, this);
+					return 1;
+				}
+			}
+		}
+		break;
+	}
+	case 1:
+	case 2:
+	case 3: {
+		sHullVertex* v = FUN_0050c390((float*) &axis);
+		if (hits->FUN_0050bc00(v) < 0 && hits->FUN_0050bbd0(v) < 0 && hits->FUN_0050ca30(v) < 0 && hits->m_numB < 0x20) {
+			int slot = hits->m_numB;
+			int head = hits->m_unk0x2c0[1];
+			int idx = slot;
+			if (head >= 0) {
+				idx = head;
+				hits->m_unk0x2c0[1] = (int) hits->m_verts[idx];
+			}
+			hits->m_numB = slot + 1;
+			hits->m_verts[idx] = v;
+			sContact* rec = &hits->m_recsB[idx];
+			if (rec != 0) {
+				rec->m_unk0x00 = v->m_unk0x00;
+				rec->m_unk0x0c = axis;
+				FUN_inline_SetTriangle(rec, this);
+				rec->m_unk0x18 = rec->m_unk0x0c;
+				rec->m_unk0x24 = box->FUN_00506cf0((float*) rec, (float*) &rec->m_unk0x0c);
+				return 1;
+			}
+		}
+		break;
+	}
+	case 4:
+	case 5:
+	case 6:
+	case 7:
+	case 8:
+	case 9:
+	case 10:
+	case 11:
+	case 12: {
+		int second[3];
+		int first[3];
+		second[1] = 2;
+		second[2] = 2;
+		first[0] = 0;
+		first[1] = 0;
+		second[0] = 1;
+		first[2] = 1;
+		int axisIdx = (kind - 4) / 3;
+		int k = (kind - 4) % 3;
+		sHullVertex* va = m_verts[first[k]];
+		sHullVertex* vb = m_verts[second[k]];
+		int known = hits->FUN_0050bef0(vb, va);
+		sContact* rec;
+		sUnk0x5071c0* edge;
+		int idx;
+		if (this == 0) {
+			if (known >= 0) {
+				return 0;
+			}
+			if (hits->FUN_0050bea0(vb, va) >= 0) {
+				return 0;
+			}
+			int n = hits->m_numC;
+			if (n > 0x1f) {
+				return 0;
+			}
+			int head = hits->m_unk0x2c0[0];
+			idx = n;
+			if (head >= 0) {
+				idx = head;
+				hits->m_unk0x2c0[0] = (int) hits->m_edges[idx].m_a;
+			}
+			hits->m_numC = n + 1;
+			edge = &hits->m_edges[idx];
+			edge->m_a = vb;
+			edge->m_b = va;
+			hits->FUN_0050bf30(vb, va);
+			rec = &hits->m_recsC[idx];
+		} else {
+			if (hits->FUN_0050bea0(vb, va) >= 0) {
+				return 0;
+			}
+			if (known >= 0) {
+				hits->m_edges[known].m_d = this;
+				return 0;
+			}
+			int n = hits->m_numC;
+			if (n > 0x1f) {
+				return 0;
+			}
+			int head = hits->m_unk0x2c0[0];
+			idx = n;
+			if (head >= 0) {
+				idx = head;
+				hits->m_unk0x2c0[0] = (int) hits->m_edges[idx].m_a;
+			}
+			hits->m_numC = n + 1;
+			edge = &hits->m_edges[idx];
+			edge->m_a = vb;
+			edge->m_b = va;
+			edge->m_c = this;
+			edge->m_d = 0;
+			hits->FUN_0050bf30(vb, va);
+			rec = &hits->m_recsC[idx];
+		}
+
+		if (rec != 0) {
+			sVec3 corner;
+			box->FUN_005054d0((float*) &axis, (float*) &corner);
+			float* A = (float*) box + axisIdx * 3 + 3;
+			sVec3 cr;
+			cr.m_z = axis.m_x * A[1] - axis.m_y * A[0];
+			cr.m_x = axis.m_y * A[2] - axis.m_z * A[1];
+			cr.m_y = axis.m_z * A[0] - axis.m_x * A[2];
+			float cornerDot = corner.m_x * cr.m_x + corner.m_y * cr.m_y + corner.m_z * cr.m_z;
+			float denom = (va->m_unk0x00.m_x - vb->m_unk0x00.m_x) * cr.m_x + (va->m_unk0x00.m_y - vb->m_unk0x00.m_y) * cr.m_y +
+						  (va->m_unk0x00.m_z - vb->m_unk0x00.m_z) * cr.m_z;
+			if (FUN_inline_AbsBits(denom) < 0.0000001f) {
+				hits->FUN_0050bc30(rec - hits->m_recsC);
+				return 0;
+			}
+
+			sHullVertex tmp;
+			tmp.FUN_0050c9b0(vb, va, (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + cr.m_z * vb->m_unk0x00.m_z + cr.m_y * vb->m_unk0x00.m_y)) / denom);
+			rec->m_unk0x00 = tmp.m_unk0x00;
+			return 1;
+		}
+		break;
+	}
+	}
+	return 0;
+}

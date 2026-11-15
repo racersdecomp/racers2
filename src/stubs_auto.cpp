@@ -40,7 +40,6 @@
 #include "gameview.h"
 #include "generalmobile.h"
 #include "hud.h"
-#include "hullmodel.h"
 #include "icecrystal.h"
 #include "inputstate.h"
 #include "inputtail.h"
@@ -1102,48 +1101,6 @@ sCollisionEntry::~sCollisionEntry()
 // STUB: LEGORACERS2 0x4fb7f0
 void sUnk0x4c06d0::FUN_004fb7f0(void*)
 {
-}
-
-// autostub: ?FUN_00509a90@cUnk0x4fa9a0@@QAEHPAVcUnk0x505300@@PAX@Z
-// STUB: LEGORACERS2 0x509a90
-int cUnk0x4fa9a0::FUN_00509a90(cUnk0x505300*, void*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_00509c40@cUnk0x4fa9a0@@QAEHPAMPAX@Z
-// STUB: LEGORACERS2 0x509c40
-int cUnk0x4fa9a0::FUN_00509c40(float*, void*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_00509d00@cUnk0x4fa9a0@@QAEHPAM0@Z
-// STUB: LEGORACERS2 0x509d00
-int cUnk0x4fa9a0::FUN_00509d00(float*, float*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_0050b4a0@sHullTriangle@@QAEHPAMMH@Z
-// STUB: LEGORACERS2 0x50b4a0
-int sHullTriangle::FUN_0050b4a0(float*, float, int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_0050bfd0@sHullTriangle@@QAEHPAX00@Z
-// STUB: LEGORACERS2 0x50bfd0
-int sHullTriangle::FUN_0050bfd0(void*, void*, void*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_0050c410@sHullTriangle@@QAEHPAXH@Z
-// STUB: LEGORACERS2 0x50c410
-int sHullTriangle::FUN_0050c410(void*, int)
-{
-	return 0;
 }
 
 // autostub: ?RemoveHeadI@CBaseList@@IAEPAXXZ

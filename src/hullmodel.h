@@ -13,6 +13,7 @@
 struct cUnk0x4fa9a0;
 struct cUnk0x4faef0;
 struct sUnk0x50b380; // hullquery.h
+struct sSatAxis;     // hullhits.h
 
 // Vector that zeroes itself; the vertex constructor copies two of these.
 struct sVec3Zero : public sVec3 {
@@ -33,6 +34,7 @@ struct sHullVertex {
 		m_unk0x00 = second;
 		m_unk0x0c = first;
 	}
+	int FUN_0050c9b0(sHullVertex* p_a, sHullVertex* p_b, float p_t); // this = a * (1 - t) + b * t
 
 	sVec3 m_unk0x00; // 0x00
 	sVec3 m_unk0x0c; // 0x0c
@@ -45,6 +47,9 @@ struct sHullTriangle {
 	int FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg);
 	int FUN_0050c410(void* p_a, int p_arg);
 	int FUN_0050bfd0(void* p_a, void* p_b, void* p_c);
+	sHullVertex* FUN_0050c390(float* p_dir);                                 // the corner with the smallest dot product
+	int FUN_0050cba0(cUnk0x505300* p_box, float* p_axis, float* p_depth, int* p_index); // least penetration axis
+	int FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out);                  // the 13 axis box vs triangle test
 
 	sHullVertex* m_verts[3]; // 0x00
 	sVec3 m_normal;          // 0x0c
@@ -56,6 +61,9 @@ struct sHullTriangle {
 struct sTriCell {
 	sTriCell();  // inline in hulllist.cpp (the dynamic initialiser 0x508da0)
 	~sTriCell(); // inline in hulllist.cpp (the atexit function 0x508e10)
+	void FUN_0050a110(unsigned short* p_items, int p_count);                          // sorted insert of p_count ids
+	int FUN_0050a710(int p_id, unsigned short** p_cursor);                            // sorted insert of one id, from the cursor
+	void FUN_0050a810(unsigned short* p_src, int p_count, unsigned short** p_cursor); // append p_count ids to an empty list
 
 	unsigned short m_unk0x00;      // 0x00 not initialised
 	unsigned short m_first;        // 0x02
@@ -66,6 +74,30 @@ struct sTriCell {
 	int m_unk0x14;                 // 0x14
 };
 extern sTriCell g_unk0x6fdfd8;
+void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell); // as sTriCell::FUN_0050a110, the count is the first word
+
+// One entry of the node queues the hull cell search walks: a node offset into the packed tree, the
+// size of the node (2 per level), and the node's position on up to three axes. SIZE 0x10
+struct sNodeEntry {
+	unsigned short m_node;  // 0x00
+	unsigned short m_scale; // 0x02
+	float m_pos[3];         // 0x04
+};
+
+// Ring queue of 256 entries (0x1014 bytes); the search keeps three of them: one axis (0x701580),
+// two axes (0x700560) and three axes (0x6ff540).
+struct sNodeQueue {
+	void FUN_0050a280(float p_a, float p_b, float p_c); // reset and push the root entry
+	void FUN_0050a2e0();                                // pop: the next entry becomes the current one
+	void FUN_0050a890();                                // the entry just written is complete: advance
+
+	sNodeEntry m_ring[256]; // 0x0000
+	sNodeEntry* m_cur;      // 0x1000 entry being expanded
+	sNodeEntry* m_next;     // 0x1004 entry to write next
+	int m_head;             // 0x1008
+	int m_tail;             // 0x100c
+	int m_unk0x1010;        // 0x1010
+};
 
 struct sUnk0x4faea0Arg {
 	int m_unk0x00;
@@ -148,6 +180,10 @@ struct cUnk0x4fa9a0 {
 	int FUN_00509a90(cUnk0x505300* p_box, void* p_out);          // box vs the hull cells (0x5095e0 unit)
 	int FUN_00509c40(float* p_sphere, void* p_out);              // sphere vs the hull cells
 	int FUN_00509d00(float* p_min, float* p_max);                // bounds overlap test
+	int FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2); // two long axes
+	int FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz); // three long axes
+	unsigned int FUN_0050ab60(float* p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1);
+	void FUN_0050abf0(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue); // one long axis: expand an entry
 	int FUN_0050ad20(void* p_a, void* p_b, sUnk0x50b380* p_c); // hullquery.cpp
 	void FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c); // hullquery.cpp (stub)
 
@@ -169,7 +205,8 @@ struct cUnk0x4fa9a0 {
 		};
 	};
 	float m_unk0xb4[4][2];     // 0xb4 corners of a flat box in its plane
-	char m_unk0xd4[0x2c];      // 0xd4
+	float m_unk0xd4[2];        // 0xd4 child offsets for one long axis
+	char m_unk0xdc[0x24];      // 0xdc
 };
 
 // The model (cUnk0x4d7bc0 = cUnk0x4fa8f0), its geometry (cUnk0x4f9100, called cUnk0x4fa930 here
