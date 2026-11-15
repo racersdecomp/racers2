@@ -1339,10 +1339,12 @@ def cmd_statediff(a):
         k0 = rs.race_start(t, ix)
         print(f"zero #{k}: {r['verdict'].upper()} {r['outcome']}, {len(t)} samples, race from frame "
               f"{t[k0][0] if k0 is not None else '-'}; trace {r.get('trace', '-')}")
+    # rng1 / rng3 (cosmetic generators: effects, sound) may follow real-time sound playback: not compared here
+    cosmetic = {"rng1": 0, "rng3": 0}
     for k in range(1, len(tr)):
-        d, info = rs.diff(tr[0], tr[k], fields)
-        dabs, _ = rs.diff(tr[0], tr[k], fields, align="frame")
-        print(f"zero #0 vs zero #{k}: " + (f"IDENTICAL over {info.get('compared')} race samples" if not d else
+        d, info = rs.diff(tr[0], tr[k], fields, tol=cosmetic)
+        dabs, _ = rs.diff(tr[0], tr[k], fields, tol=cosmetic, align="frame")
+        print(f"zero #0 vs zero #{k}: " + (f"IDENTICAL over {info.get('compared')} race samples (rng1/rng3 not compared)" if not d else
                                            "DIFFERENT: " + _fmt_div(d))
               + ("; absolute frames identical" if not dabs else "; absolute frames: " + _fmt_div(dabs)))
     tol, n = rs.spread(tr, fields) if len(tr) > 1 else ({}, 0)
