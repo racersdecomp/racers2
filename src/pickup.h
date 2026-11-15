@@ -41,7 +41,7 @@ public:
 	virtual void VTable0x58(int p_a);
 	virtual void VTable0x5c() {}
 	virtual void VTable0x60();
-	virtual int VTable0x64(float p_a) { return 0; } // 0x403900
+	virtual int VTable0x64(int* p_out) { return 0; } // 0x403900 (the bloodhound overrides it: writes its target through p_out)
 
 	void FUN_00481450();
 	void FUN_00481460();

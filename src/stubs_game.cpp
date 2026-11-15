@@ -873,3 +873,13 @@ float g_unk0x579128;
 // g42's signatures.
 void cUnk0x54::VTable0x24(const sQuat* p_rot) {}
 void cMobileBody::Body0x3c(int p_a, int p_b) {}
+
+// ---------------------------------------------------------------------------
+// u6 support: bloodhound.cpp (cBloodhound)
+// ---------------------------------------------------------------------------
+#include "bloodhound.h"
+
+// STUB: LEGORACERS2 0x4741d0
+void cBhEffects::FUN_004741d0(sVec3* p_pos, float p_scale, int p_type)
+{
+}
