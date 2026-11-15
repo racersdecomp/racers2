@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """The coordinator's verify step as one command.
 
-  tools/ship.sh <ref> [--push] [--no-build] [--keep-going]
+  tools/ship.sh <ref> [--push] [--no-build] [--keep-going] [--no-cache]
 
 1. updates ../lr2-wt/verify to <ref> (detached), clean build (rm -rf build; tools/cmp.sh)
 2. reccmp -> notes/reccmp.json (shared notes); prints implemented/annotated and game functions at 100%
@@ -11,6 +11,8 @@
 4. on success: appends the ledger, runs progress_data.py and progress_history.py (dashboard JSON in
    notes/progress), and with --push does `git push origin <sha>:refs/heads/main` (never forced).
 `tools/ship.sh --mark-pushed <ref>` flags an already-pushed ref in the ledger (history uses pushed entries).
+The clean build goes through the object cache (tools/pbuild.py); --no-cache (and automatically every 10th ship)
+compiles everything from scratch, uncached, as the periodic proof that cached objects are still right.
 The ledger keeps each ship's reccmp JSON as notes/reccmp_cache/<sha>.json (shared with precheck).
 Runs under the slot pool "verify" (max 1), so two ships never share the verify worktree.
 """
@@ -79,6 +81,7 @@ def main():
     a = sys.argv[1:]
     push = '--push' in a
     nobuild = '--no-build' in a
+    nocache = '--no-cache' in a
     mark = '--mark-pushed' in a
     refs = [x for x in a if not x.startswith('--')]
     if len(refs) != 1:
@@ -103,10 +106,17 @@ def main():
     git('checkout', '-q', '--detach', sha, cwd=VERIFY)
     bdir = os.path.join(VERIFY, 'build')
     if not nobuild:
-        print('clean build in %s ...' % VERIFY, flush=True)
+        every = 10
+        if not nocache and (len(ledger) + 1) % every == 0:
+            nocache = True
+            print('ship: every %dth ship builds from scratch: object cache OFF for this verify build' % every, flush=True)
+        elif nocache:
+            print('ship: --no-cache: object cache OFF for this verify build', flush=True)
+        print('clean build in %s ...%s' % (VERIFY, ' (from scratch, uncached)' if nocache else ' (object cache on)'), flush=True)
         subprocess.run(['rm', '-rf', bdir])
         with open(os.path.join(VERIFY, 'ship_cmp.txt'), 'w') as f:
-            r = subprocess.run(['bash', 'tools/cmp.sh'], cwd=VERIFY, stdout=f, stderr=subprocess.STDOUT)
+            r = subprocess.run(['bash', 'tools/cmp.sh'], cwd=VERIFY, stdout=f, stderr=subprocess.STDOUT,
+                               env=dict(os.environ, **({'LR2_NOCACHE': '1'} if nocache else {})))
         if r.returncode:
             print('ship FAIL: build failed; see %s (tail below)' % os.path.join(VERIFY, 'ship_cmp.txt'))
             print(''.join(open(os.path.join(VERIFY, 'ship_cmp.txt'), errors='replace').readlines()[-15:]))
