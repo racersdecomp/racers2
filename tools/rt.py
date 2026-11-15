@@ -966,7 +966,7 @@ CLOSE_WAIT = 60  # scenarios end with a normal close (WM_CLOSE) and wait this lo
 RUNTIME_ROWS = {  # scenario: (order, title, reached when the scenario passes)
     "boot": (1, "Boot, 20 seconds", "intro videos"),
     "menu": (2, "Menu", "front-end main menu"),
-    "race": (3, "Towards a race", "race start on an arcade track"),
+    "race": (3, "Arcade race", "20 seconds of an arcade race (Sandy Bay)"),
     "intro": (4, "Intro videos skipped", "front-end main menu"),
 }
 

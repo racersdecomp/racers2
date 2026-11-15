@@ -584,6 +584,18 @@ SHORT WINAPI TapGetAsyncKeyState(int p_vk)
 	static tGAKS real = 0;
 	if (!real)
 		real = (tGAKS) GetProcAddress(GetModuleHandleA("user32.dll"), "GetAsyncKeyState");
+	// rt4: a WM_CLOSE waiting in the main thread's queue (the launcher's --close) while the movie player runs:
+	// its loop (0x499500: Sleep(100), GetAsyncKeyState(VK_ESCAPE)) pumps no messages, so the close was never seen
+	// until all intro movies had played (boot scenario: "hang on exit"). Report ESC so skippable movies end.
+	if (p_vk == VK_ESCAPE) {
+		MSG m;
+		if (PeekMessageA(&m, 0, WM_CLOSE, WM_CLOSE, PM_NOREMOVE)) {
+			static int s_logged = 0;
+			if (!s_logged++)
+				Log("CLOSE WM_CLOSE pending: ESC reported to the movie player");
+			return (SHORT) 0x8001;
+		}
+	}
 	bool first = false;
 	if (g_nKeys && ScriptedDown(p_vk, -1, &first))
 		return (SHORT) (0x8000 | (first ? 1 : 0));
@@ -1939,9 +1951,10 @@ void InstallTaps()
 	n += InstallClock(game);
 	g_t0 = GetTickCount(); // through the clock tap when one is installed: key and shot times are game time
 	ParseKeys();
+	// GetAsyncKeyState always (without a script it passes the real key through, plus the pending-close ESC)
+	n += PatchIat(game, "user32.dll", "GetAsyncKeyState", (void*) TapGetAsyncKeyState);
+	n += PatchIat(g_base, "user32.dll", "GetAsyncKeyState", (void*) TapGetAsyncKeyState);
 	if (g_nKeys) {
-		n += PatchIat(game, "user32.dll", "GetAsyncKeyState", (void*) TapGetAsyncKeyState);
-		n += PatchIat(g_base, "user32.dll", "GetAsyncKeyState", (void*) TapGetAsyncKeyState);
 		n += PatchIat(game, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
 		n += PatchIat(g_base, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
 	}
