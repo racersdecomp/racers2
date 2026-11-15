@@ -1452,8 +1452,10 @@ IDirect3D8* WINAPI TapDirect3DCreate8(UINT p_version)
 	return d3d;
 }
 
-// (rt3) Logs every CreateFileA of the game that fails (path, access, share, error): parallel instances that never
-// show a frame were suspected of a sharing violation.
+// (rt3) CreateFileA tap. The game opens its music streams (game data\music\menu.1 ...) read-only but with share
+// mode 0; a second instance started at the same moment then fails to open the menu music and sits on black frames
+// with no draw call for good (seen as "the zero-hook reference never reaches the menu" under parallel launches).
+// Read-only opens get FILE_SHARE_READ (no effect on a single instance; nothing is written). Failures are logged.
 HANDLE WINAPI TapCreateFileA(LPCSTR p_name, DWORD p_access, DWORD p_share, LPSECURITY_ATTRIBUTES p_sa, DWORD p_disp,
 	DWORD p_flags, HANDLE p_template)
 {
@@ -1461,6 +1463,8 @@ HANDLE WINAPI TapCreateFileA(LPCSTR p_name, DWORD p_access, DWORD p_share, LPSEC
 	static tCreateFileA real = 0;
 	if (!real)
 		real = (tCreateFileA) GetProcAddress(GetModuleHandleA("kernel32.dll"), "CreateFileA");
+	if (!(p_access & (GENERIC_WRITE | GENERIC_ALL)) && p_disp == OPEN_EXISTING)
+		p_share |= FILE_SHARE_READ;
 	HANDLE h = real(p_name, p_access, p_share, p_sa, p_disp, p_flags, p_template);
 	if (h == INVALID_HANDLE_VALUE) {
 		DWORD err = GetLastError();
