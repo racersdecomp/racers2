@@ -19,13 +19,33 @@ public:
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
 	virtual sVec3* VTable0x14(); // position
+	virtual sMatrix33* VTable0x18(); // rotation matrix
+	virtual sQuat* VTable0x1c();     // rotation
+	virtual void VTable0x20(sVec3* p_pos);  // set the position
+	virtual void VTable0x24(sQuat* p_rot);  // set the rotation
+	virtual void VTable0x28();
+	virtual void VTable0x2c();
+	virtual void VTable0x30();
+	virtual void VTable0x34();
+	virtual void VTable0x38();
+	virtual void VTable0x3c();
+	virtual void VTable0x40();
+	virtual void VTable0x44();
+	virtual void VTable0x48();
+	virtual void VTable0x4c();
 };
 
 // The car, a cObject with a body at +0x58.
 class cCarAICar : public cObject {
 public:
+	virtual int VTable0x50();           // 0x50
+	virtual void VTable0x54(float p_time); // 0x54: advance the car
+	void FUN_00444960();                // 0x444960
+
 	cCarAIBody m_body;              // 0x58
-	char m_unk0x5c[0x1bc - 0x5c];   // 0x5c
+	char m_unk0x5c[0x118 - 0x5c];   // 0x5c
+	sVec3 m_unk0x118;               // 0x118 velocity
+	char m_unk0x124[0x1bc - 0x124]; // 0x124
 	cAIEntity* m_unk0x1bc;          // 0x1bc
 };
 
@@ -48,6 +68,9 @@ struct sCarAITrack {
 class cCarAIPaths {
 public:
 	void FUN_004b6930(sCarAITrack** p_track, int* p_index, sVec3* p_pos);
+	void FUN_004b67f0(sCarAITrack** p_track, int* p_index, sVec3* p_pos, int p_dir, sVec3* p_out, int p_flag, sVec3 p_ref);
+	void FUN_004b6230(sCarAITrack** p_track, int* p_index, sVec3* p_pos, sVec3* p_dir, int p_a, int p_b, int p_c);
+	int FUN_004b6a60(sCarAITrack* p_a, int p_ia, sCarAITrack* p_b, int p_ib, int p_dir, int p_flag);
 
 	char m_unk0x00[0x58]; // 0x00
 	int m_unk0x58;        // 0x58
@@ -68,6 +91,7 @@ public:
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
 	virtual sVec3* VTable0x14(); // position
+	virtual sMatrix33* VTable0x18(); // rotation matrix
 
 	cObject* m_unk0x04; // 0x04
 };
@@ -92,7 +116,7 @@ public:
 	virtual int VTable0x54();                    // 0x455ce0
 	virtual void VTable0x58();                   // 0x458cf0
 	virtual void VTable0x5c();                   // 0x456010
-	virtual void VTable0x60();                   // 0x4586b0
+	virtual void VTable0x60();                   // 0x4586b0 (puts the car back on the track)
 	virtual void VTable0x64(sVec3* p_a, sVec3* p_b); // 0x4594f0
 	virtual void VTable0x68();                   // 0x455cf0
 	virtual int VTable0x6c();                    // 0x455d10
@@ -109,8 +133,21 @@ public:
 	void FUN_00459180();
 	void FUN_00458540();
 	void FUN_00458be0();
-	void FUN_004595c0(int p_unused);
-	void FUN_00457ab0();
+	void FUN_004595c0(float p_time);
+	int FUN_00457ab0();
+	void FUN_00456a00(float p_time);
+	void FUN_00457260();
+	void FUN_00457430();
+	void FUN_004577b0();
+	int FUN_00457dd0();
+	int FUN_00458160();
+	int FUN_00458340();
+	void FUN_00458a70(float p_time);
+
+	// Members of the same family at 0x4b6fa0 / 0x4b7250 / 0x4b73d0 (another unit, not decompiled).
+	void FUN_004b6fa0();
+	float FUN_004b7250(sVec3* p_pos, float p_radius);
+	int FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c);
 	void FUN_00457670(float p_time);
 	void FUN_00459460();
 

@@ -1471,3 +1471,133 @@ int cAIHudSub::FUN_00410e70(int p_a)
 {
 	return 0;
 }
+
+// Globals of the AI supervisor and car AI units (L47).
+// GLOBAL: LEGORACERS2 0x554470
+sAIView* g_unk0x554470;
+
+// GLOBAL: LEGORACERS2 0x554478
+sAIMode* g_unk0x554478;
+
+// GLOBAL: LEGORACERS2 0x5544b0
+sAIModeHolder* g_unk0x5544b0;
+
+// GLOBAL: LEGORACERS2 0x5544b8
+cAIWorld* g_unk0x5544b8;
+
+// GLOBAL: LEGORACERS2 0x5544bc
+cAIZone* g_unk0x5544bc;
+
+// GLOBAL: LEGORACERS2 0x554498
+cAIGlobal* g_unk0x554498;
+
+// GLOBAL: LEGORACERS2 0x572f94
+int g_unk0x572f94;
+
+// GLOBAL: LEGORACERS2 0x5544dc
+cObject* g_unk0x5544dc[11];
+
+// GLOBAL: LEGORACERS2 0x554508
+sObjectDesc* g_unk0x554508[8];
+
+// STUB: LEGORACERS2 0x4b67f0
+void cCarAIPaths::FUN_004b67f0(sCarAITrack** p_track, int* p_index, sVec3* p_pos, int p_dir, sVec3* p_out, int p_flag, sVec3 p_ref) {}
+
+// STUB: LEGORACERS2 0x4b6230
+void cCarAIPaths::FUN_004b6230(sCarAITrack** p_track, int* p_index, sVec3* p_pos, sVec3* p_dir, int p_a, int p_b, int p_c) {}
+
+// STUB: LEGORACERS2 0x4b6a60
+int cCarAIPaths::FUN_004b6a60(sCarAITrack* p_a, int p_ia, sCarAITrack* p_b, int p_ib, int p_dir, int p_flag)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b6fa0
+void cCarAIObject::FUN_004b6fa0() {}
+
+// STUB: LEGORACERS2 0x4b7250
+float cCarAIObject::FUN_004b7250(sVec3* p_pos, float p_radius)
+{
+	return 2.0f;
+}
+
+// STUB: LEGORACERS2 0x4b73d0
+int cCarAIObject::FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x444960
+void cCarAICar::FUN_00444960() {}
+
+// STUB: LEGORACERS2 0x43dc40
+int cAIZone::FUN_0043dc40(const sVec3* p_pos)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b55c0
+int cAIWorld::FUN_004b55c0(sVec3* p_pos)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b60d0
+cObject* cAIManager::FUN_004b60d0(void* p_key, sName24 p_name, int p_flag)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x409fc0
+void cAIRegistry::FUN_00409fc0(cObject* p_object) {}
+
+// STUB: LEGORACERS2 0x4b92b0
+void sAIAnalog::FUN_004b92b0(const sAIInput* p_state) {}
+
+// STUB: LEGORACERS2 0x44cb80
+void cAITilt::FUN_0044cb80() {}
+
+// STUB: LEGORACERS2 0x44cb90
+void cAITilt::FUN_0044cb90() {}
+
+// STUB: LEGORACERS2 0x44cbe0
+void cAITilt::FUN_0044cbe0() {}
+
+// STUB: LEGORACERS2 0x405cf0
+void cAIGlobal::FUN_00405cf0(int p_a, int p_b, void* p_c, int p_d) {}
+
+// STUB: LEGORACERS2 0x4c04e0
+void sAIShieldName::FUN_004c04e0(const char* p_name) {}
+
+// STUB: LEGORACERS2 0x4c0770
+int cAIRenderer::FUN_004c0770(sAIShieldDesc* p_desc, int p_flag)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4c0b70
+int cAIRenderer::FUN_004c0b70(const char* p_path, int p_a, int p_b, int p_c, int p_d)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x45c210
+int cAIPlayerStates::FUN_0045c210(int p_index)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x45ba20
+cAIPlayerStates* FUN_0045ba20()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4472c0
+cAIObject0x4472c0::cAIObject0x4472c0(sObjectDesc* p_desc) : cAIObject(p_desc) {}
+
+// STUB: LEGORACERS2 0x445ef0
+cAIObject0x445ef0::cAIObject0x445ef0(sObjectDesc* p_desc) : cAIObject(p_desc) {}
+
+// STUB: LEGORACERS2 0x43e0e0
+cAIObject0x43e0e0::cAIObject0x43e0e0(sObjectDesc* p_desc) : cAIObject(p_desc) {}

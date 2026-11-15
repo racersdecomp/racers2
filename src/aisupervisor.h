@@ -8,6 +8,7 @@
 
 class cGeneralMobile;
 class cCheckPointSupervisor;
+class cCamera;
 
 // Unit 0x4483b0 - 0x44b0d0: the abstract base of the AI driver objects (derived classes include
 // the cBonusAIObject of 0x447190, vtables 0x5313c4 / 0x53175c / 0x53180c; its own vtable is
@@ -18,6 +19,7 @@ class cCheckPointSupervisor;
 class cAIManager {
 public:
 	cAIEntity* FUN_004b61f0(void* p_key);          // 0x4b61f0: the entity registered for a key
+	cObject* FUN_004b60d0(void* p_key, sName24 p_name, int p_flag); // 0x4b60d0: make the object for a key
 	void FUN_004b61b0(void* p_a, void* p_b);       // 0x4b61b0
 	void FUN_00489970(void* p_a, int p_flag);      // 0x489970
 };
@@ -64,7 +66,7 @@ public:
 	virtual void VTable0x18(int p_flag);
 	virtual void VTable0x1c();
 	virtual void VTable0x20();
-	virtual void VTable0x24();
+	virtual int VTable0x24();
 	virtual void VTable0x28();
 	virtual void VTable0x2c();
 	virtual void VTable0x30();
@@ -141,6 +143,7 @@ extern class cAIObject* g_unk0x56ec4c;
 // method).
 class cAIRegistry {
 public:
+	void FUN_00409fc0(cObject* p_object); // 0x409fc0: add to the list
 	void FUN_00409fe0(cObject* p_object); // 0x409fe0: remove from the list
 	void FUN_0045e9b0(cUnk0x48* p_model, int p_fade); // 0x45e9b0: set the fade (a float as raw bits)
 };
@@ -183,7 +186,73 @@ public:
 
 struct sAIVoiceRecord;
 
+// The processed controller state at +0xb4 / +0xc8 (16 bytes; 0x4b92b0 is another unit).
+struct sAIAnalog {
+	void FUN_004b92b0(const sAIInput* p_state); // 0x4b92b0
+	int m_unk0x00;
+	int m_unk0x04;
+	int m_unk0x08;
+	int m_unk0x0c;
+};
+
+// The sub-object at +0xf8 of the AI object (0x44cb80 / 0x44cb90 / 0x44cbe0, another unit).
 class cAIObject;
+class cAITilt {
+public:
+	void FUN_0044cb80();
+	void FUN_0044cb90();
+	void FUN_0044cbe0();
+
+	float m_unk0x00;
+	float m_unk0x04;
+	cAIObject* m_unk0x08; // the owner
+	sVec3 m_unk0x0c;
+};
+
+// The object at 0x554498 (0x405cf0 is another unit).
+class cAIGlobal {
+public:
+	void FUN_00405cf0(int p_a, int p_b, void* p_c, int p_d); // 0x405cf0
+};
+extern cAIGlobal* g_unk0x554498;
+
+// Material description of the shield (0x58 bytes; 0x4c04e0 sets the name).
+struct sAIShieldName {
+	void FUN_004c04e0(const char* p_name); // 0x4c04e0: set the material name
+};
+struct sAIShieldDesc {
+	int m_unk[27]; // 0x6c bytes; the name is the 0x18 bytes at +0x14
+};
+
+// The renderer at 0x549dfc as the shield code uses it.
+class cAIRenderer {
+public:
+	int FUN_004c0770(sAIShieldDesc* p_desc, int p_flag); // 0x4c0770: create a material
+	int FUN_004c0b70(const char* p_path, int p_a, int p_b, int p_c, int p_d); // 0x4c0b70: load a texture
+};
+
+// The data in the description a driver is made from (the sObjectDesc head is 0x34 bytes).
+struct sAIObjectDesc {
+	char m_unk0x00[0x34];
+	int m_unk0x34;   // 0x34 player index
+	int m_unk0x38;   // 0x38
+	int m_unk0x3c;   // 0x3c kind
+	int m_unk0x40;   // 0x40 mode
+	int m_unk0x44;   // 0x44 replay flags
+	void* m_unk0x48; // 0x48 the object of the player
+	int m_unk0x4c;   // 0x4c
+	float m_unk0x50; // 0x50
+	float m_unk0x54; // 0x54
+	float m_unk0x58; // 0x58
+};
+
+// The per-player state table (0x45ba20 is the accessor of the singleton).
+class cAIPlayerStates {
+public:
+	int FUN_0045c210(int p_index); // 0x45c210
+};
+cAIPlayerStates* FUN_0045ba20(); // 0x45ba20
+
 cAIObject* FUN_004487b0(int p_player);
 int __fastcall FUN_0044b0a0(cAIObject* p_object);
 
@@ -196,10 +265,10 @@ public:
 	virtual void FUN_004a2fe0();                   // 0x448f40
 	virtual void VTable0x3c(int p_name, int p_data); // 0x44a280 (cObject slot 15): handle a message
 	virtual int VTable0x50();                      // 0x4487a0: size
-	virtual void VTable0x54() {}                   // 0x445f10
-	virtual void VTable0x58() {}                   // 0x445f20
-	virtual void VTable0x5c() = 0;
-	virtual void VTable0x60() = 0;
+	virtual sVec3* VTable0x54() { return 0; }      // 0x445f10: position
+	virtual sQuat* VTable0x58() { return 0; }      // 0x445f20: rotation
+	virtual void VTable0x5c(sVec3* p_pos, int p_flag) = 0;
+	virtual void VTable0x60(sQuat* p_rot, int p_flag) = 0;
 	virtual void VTable0x64() = 0;
 	virtual void VTable0x68() = 0;
 	virtual void VTable0x6c() = 0;
@@ -211,7 +280,7 @@ public:
 
 	cAIObject(sObjectDesc* p_desc);
 
-	int FUN_00449750(int p_a, int p_b, int p_c, int p_d);
+	int FUN_00449750(cCamera* p_camera, int p_unused, float p_distance, float p_height); // follow camera
 	void FUN_0044a920();
 	void FUN_00449640(int p_mode);
 	void FUN_004496a0(int p_flag);
@@ -222,7 +291,7 @@ public:
 	void FUN_0044a4c0();
 	void FUN_0044a4e0();
 	sAIInput* FUN_0044a4f0(int p_flag);
-	sAIInput* FUN_0044a520(int p_flag);
+	sAIAnalog* FUN_0044a520(int p_flag);
 	void FUN_0044a550(int p_flag);
 	int FUN_0044a870();
 	void FUN_0044ab90();
@@ -245,7 +314,9 @@ public:
 	char m_unk0x7c[0x88 - 0x7c];       // 0x7c
 	cAIManager* m_unk0x88;             // 0x88
 	cObject* m_unk0x8c;                // 0x8c
-	char m_unk0x90[0xb0 - 0x90];       // 0x90
+	sName24 m_unk0x90;                 // 0x90
+	cObject* m_unk0xa8;                // 0xa8
+	int m_unk0xac;                     // 0xac
 	int m_unk0xb0;                     // 0xb0
 	int m_unk0xb4;                     // 0xb4
 	char m_unk0xb8[0xc4 - 0xb8];       // 0xb8
@@ -287,8 +358,68 @@ struct sAIVoiceRecord {
 };
 
 struct sAIState {
-	char m_unk0x00[0x3c];
+	char m_unk0x00[0x2c];
+	int m_unk0x2c; // 0x2c lap
+	int m_unk0x30; // 0x30 laps
+	char m_unk0x34[4];
+	unsigned int m_unk0x38; // 0x38 flags
 	int m_unk0x3c; // 0x3c
 };
+
+// Concrete AI object classes made by FUN_004487b0 (not decompiled yet; they only add data).
+// SIZE 0x208 (0x4472c0)
+class cAIObject0x4472c0 : public cAIObject {
+public:
+	cAIObject0x4472c0(sObjectDesc* p_desc);
+	virtual void VTable0x5c(sVec3*, int) {}
+	virtual void VTable0x60(sQuat*, int) {}
+	virtual void VTable0x64() {}
+	virtual void VTable0x68() {}
+	virtual void VTable0x6c() {}
+	virtual void VTable0x70() {}
+	virtual void VTable0x74(int) {}
+	virtual void VTable0x78() {}
+	virtual void VTable0x7c(int) {}
+	virtual void VTable0x80(int, float, int) {}
+	char m_pad[0x208 - 0x1f4];
+};
+
+// SIZE 0x228 (0x445ef0)
+class cAIObject0x445ef0 : public cAIObject {
+public:
+	cAIObject0x445ef0(sObjectDesc* p_desc);
+	virtual void VTable0x5c(sVec3*, int) {}
+	virtual void VTable0x60(sQuat*, int) {}
+	virtual void VTable0x64() {}
+	virtual void VTable0x68() {}
+	virtual void VTable0x6c() {}
+	virtual void VTable0x70() {}
+	virtual void VTable0x74(int) {}
+	virtual void VTable0x78() {}
+	virtual void VTable0x7c(int) {}
+	virtual void VTable0x80(int, float, int) {}
+	char m_pad[0x228 - 0x1f4];
+};
+
+// SIZE 0x228 (0x43e0e0)
+class cAIObject0x43e0e0 : public cAIObject {
+public:
+	cAIObject0x43e0e0(sObjectDesc* p_desc);
+	virtual void VTable0x5c(sVec3*, int) {}
+	virtual void VTable0x60(sQuat*, int) {}
+	virtual void VTable0x64() {}
+	virtual void VTable0x68() {}
+	virtual void VTable0x6c() {}
+	virtual void VTable0x70() {}
+	virtual void VTable0x74(int) {}
+	virtual void VTable0x78() {}
+	virtual void VTable0x7c(int) {}
+	virtual void VTable0x80(int, float, int) {}
+	char m_pad[0x228 - 0x1f4];
+};
+
+// The preallocated descriptions and the objects of the players.
+extern sObjectDesc* g_unk0x554508[];
+extern cObject* g_unk0x5544dc[];
 
 #endif // AISUPERVISOR_H

@@ -59,6 +59,7 @@ public:
 
 // The game state object that 0x53e3c0 points at. Only the used fields are named.
 class cAIObject;
+class cAIManager;
 
 struct sAIGame {
 	int m_unk0x00;  // 0x00
@@ -66,7 +67,11 @@ struct sAIGame {
 	int m_unk0x08;  // 0x08
 	int m_unk0x0c;  // 0x0c
 	int m_unk0x10;  // 0x10
-	char m_unk0x14[0x28 - 0x14];
+	char m_unk0x14[0x18 - 0x14];
+	int m_unk0x18;           // 0x18 number of players
+	char m_unk0x1c[0x20 - 0x1c];
+	float m_unk0x20;         // 0x20 difficulty scale
+	char m_unk0x24[0x28 - 0x24];
 	cAIObject* m_unk0x28[4]; // 0x28 the players
 };
 
@@ -78,10 +83,45 @@ struct sAIMode {
 	int m_unk0x58;            // 0x58
 	char m_unk0x5c[8];
 	class cCheckPointSupervisor* m_unk0x64; // 0x64
+	cAIManager* m_unk0x68;                  // 0x68
 };
 
 extern int g_unk0x554450; // current game mode
 extern sAIMode* g_unk0x554474;
+extern sAIMode* g_unk0x554478; // the battle mode object (+0x58 is read)
+
+// The view object at 0x554470: +0x17c points at a record whose +0x178 holds flags.
+struct sAIViewRecord {
+	char m_unk0x00[0x178];
+	unsigned int m_unk0x178; // 0x178 flags
+};
+struct sAIView {
+	char m_unk0x00[0x17c];
+	sAIViewRecord* m_unk0x17c; // 0x17c
+};
+extern sAIView* g_unk0x554470;
+
+// The object at 0x5544b0 (+0x5c is a mode) and the one at 0x5544bc (tests a point).
+struct sAIModeHolder {
+	char m_unk0x00[0x5c];
+	int m_unk0x5c; // 0x5c
+};
+extern sAIModeHolder* g_unk0x5544b0;
+
+class cAIZone {
+public:
+	int FUN_0043dc40(const struct sVec3* p_pos); // 0x43dc40
+};
+extern cAIZone* g_unk0x5544bc;
+
+// The track object at 0x5544b8 (0x4b55c0 tests whether a point is blocked).
+class cAIWorld {
+public:
+	int FUN_004b55c0(struct sVec3* p_pos); // 0x4b55c0
+};
+extern cAIWorld* g_unk0x5544b8;
+
+extern int g_unk0x572f94;
 
 extern cAIEvents* g_unk0x5544a4;
 extern sName24 g_unk0x576ff8;
