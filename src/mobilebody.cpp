@@ -1,0 +1,518 @@
+#include "maths.h"
+#include "app.h"
+#include "mobilebody.h"
+#include "surfacemanager.h"
+
+#include <math.h>
+
+// Function statics of these types have an (empty) destructor in the original: guard bit plus an
+// atexit stub.
+class cVec3Static : public sVec3 {
+public:
+	~cVec3Static() {}
+};
+class cMatrix33Static : public sMatrix33 {
+public:
+	~cMatrix33Static() {}
+};
+class cQuatStatic : public sQuat {
+public:
+	~cQuatStatic() {}
+};
+
+// Unit 0x4a5e60 - 0x4a7230: the rigid body class cMobileBody, the physics constants it uses
+// and a few cUnk0x54 functions that work on it. cWorldProperties (0x4a7190, which sets the
+// gravity) is in worldproperties.cpp.
+//
+// Compiler-generated: the thunk 0x4a5e60 / initialiser 0x4a5e70 (g_twoPi, 0x579120, from
+// maths.h) and a thunk + initialiser pair for each dynamically initialised global below
+// (0x4a5e80 - 0x4a6000, 0x4a6040 / 0x4a6050); not annotated.
+
+// This unit's own constants (.rdata, right after its copy of pi at 0x535370).
+// GLOBAL: LEGORACERS2 0x53537c
+const float g_unk0x53537c = 331.0f; // maximum speed squared
+// GLOBAL: LEGORACERS2 0x535380
+const float g_unk0x535380 = -9.81f; // default gravity
+// GLOBAL: LEGORACERS2 0x535384
+const float g_unk0x535384 = 0.2f; // sleep: speed squared limit
+// GLOBAL: LEGORACERS2 0x535388
+const float g_unk0x535388 = 50.0f; // sleep: angular speed squared, damping limit
+// GLOBAL: LEGORACERS2 0x53538c
+const float g_unk0x53538c = 5.0f; // sleep: angular speed squared, sleep limit
+// GLOBAL: LEGORACERS2 0x5353e8
+const float g_unk0x5353e8 = 999999.875f; // masses above this are fixed
+
+// GLOBAL: LEGORACERS2 0x549bb0
+int g_unk0x549bb0 = 100; // body id counter (100 - 499)
+// GLOBAL: LEGORACERS2 0x549bb4
+int g_unk0x549bb4 = 1; // body serial number
+
+// GLOBAL: LEGORACERS2 0x579140
+unsigned int g_unk0x579140 = FUN_0049a760()->GetFrameRate();
+// GLOBAL: LEGORACERS2 0x5790d0
+float g_unk0x5790d0 = 1.0f / (float) (int) g_unk0x579140; // frame time
+// GLOBAL: LEGORACERS2 0x579114
+float g_unk0x579114 = 1000.0f / (float) (int) g_unk0x579140;
+// GLOBAL: LEGORACERS2 0x579128
+float g_unk0x579128 = 30.0f / (float) (int) g_unk0x579140;
+// GLOBAL: LEGORACERS2 0x5790d8
+float g_unk0x5790d8 = g_pi * 20.0f; // maximum angular speed
+// GLOBAL: LEGORACERS2 0x579124
+float g_unk0x579124 = g_unk0x5790d8 * g_unk0x5790d8;
+// GLOBAL: LEGORACERS2 0x5790dc
+float g_unk0x5790dc = g_unk0x53537c * g_unk0x53537c;
+// GLOBAL: LEGORACERS2 0x5790cc
+float g_unk0x5790cc = g_unk0x535380; // gravity
+// GLOBAL: LEGORACERS2 0x579118
+float g_unk0x579118 = g_unk0x5790cc / g_unk0x53537c; // gravity / 331
+
+// FUNCTION: LEGORACERS2 0x4a6020
+void FUN_004a6020(float p_gravity)
+{
+	g_unk0x5790cc = p_gravity;
+	g_unk0x579118 = p_gravity / g_unk0x53537c;
+}
+
+// GLOBAL: LEGORACERS2 0x5790d4
+float g_unk0x5790d4 = 1.0f / (float) (int) g_unk0x579140; // frame time step
+
+// FUNCTION: LEGORACERS2 0x4a6070
+cMobileBody::cMobileBody(cObject* p_owner, sUnk0x535398Desc* p_desc)
+{
+	m_owner = p_owner;
+	m_unk0x0c &= ~1;
+	m_unk0x08 = 0;
+	m_rot = p_desc->m_placement.m_rot;
+	m_pos = p_desc->m_placement.m_pos;
+	m_unk0x50 = p_desc->m_placement.m_unk0x1c;
+	m_unk0x54 = p_desc->m_placement.m_unk0x20;
+	m_unk0x58 = p_desc->m_placement.m_unk0x24;
+	m_unk0x0c &= ~2;
+	m_rot.FUN_004a5310();
+	m_matrix.FUN_004a4d30(&m_rot);
+	m_unk0xa0 = 0;
+	m_unk0xa1 = 0;
+	m_unk0x9c = g_unk0x549bb4;
+	g_unk0x549bb4 = g_unk0x549bb4 + 1;
+	m_unk0x120 = p_desc->m_unk0x28;
+	m_unk0x124 = 1.0f / m_unk0x120;
+	m_unk0x114 = *(sVec3*) &p_desc->m_unk0x2c;
+	m_unk0x114.m_x = m_unk0x124 * m_unk0x114.m_x;
+	m_unk0x114.m_y = m_unk0x124 * m_unk0x114.m_y;
+	m_unk0x114.m_z = m_unk0x124 * m_unk0x114.m_z;
+	m_unk0x78 = p_desc;
+	FUN_004a61d0(p_owner);
+}
+
+// FUNCTION: LEGORACERS2 0x4a6190
+void FUN_004a6190()
+{
+	if (!FUN_0049a760()->VTable0x14()) {
+		g_unk0x549bb0 = 100;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a61b0
+void FUN_004a61b0()
+{
+	g_unk0x549bb0 = g_unk0x549bb0 + 1;
+	if (g_unk0x549bb0 > 499) {
+		g_unk0x549bb0 = 100;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a61d0
+void cMobileBody::FUN_004a61d0(cObject* p_owner)
+{
+	sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_unk0xa8 = zero;
+	m_unk0x0c &= ~2;
+	m_unk0xb4 = zero;
+	m_unk0xc0 = zero;
+	m_unk0xcc = zero;
+	m_unk0xfc = zero;
+	m_unk0x108 = zero;
+	FUN_004a6480();
+	FUN_004a64c0();
+	m_unk0x7c = zero;
+	m_unk0x88.m_x = 0.0f;
+	m_unk0x88.m_y = 0.0f;
+	m_unk0x88.m_z = 0.0f;
+	m_unk0x88.m_w = 1.0f;
+	m_unk0x9c = g_unk0x549bb0;
+	m_unk0x98 = g_unk0x549bb0;
+	m_unk0xa4 = 0;
+	FUN_004a61b0();
+	if (m_unk0x78) {
+		if (m_unk0x78->m_unk0x28 > g_unk0x5353e8) {
+			int fixed = VTable0x00(0) != 0;
+			m_unk0x0c ^= (m_unk0x0c ^ fixed) & 1;
+		}
+		m_pos = m_unk0x78->m_placement.m_pos;
+		m_rot = m_unk0x78->m_placement.m_rot;
+		m_matrix.FUN_004a4d30(&m_rot);
+		m_unk0xa0 = 0;
+		FUN_004a6480();
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a63b0
+void cUnk0x54::VTable0x20(const sVec3* p_pos)
+{
+	m_pos = *p_pos;
+	if (m_owner->m_unk0x48) {
+		m_owner->FUN_004a3010((int) &m_pos, (int) &m_rot);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a63f0
+void cUnk0x54::VTable0x24(const sQuat* p_rot)
+{
+	m_rot = *p_rot;
+	m_matrix.FUN_004a4d30(&m_rot);
+	if (m_owner->m_unk0x48) {
+		m_owner->FUN_004a3010((int) &m_pos, (int) &m_rot);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a6440
+sSurface* cUnk0x54::FUN_004a6440()
+{
+	return g_surfaceManager->GetSurface(*(int*) &m_unk0x58);
+}
+
+// FUNCTION: LEGORACERS2 0x4a6460
+sSurface cUnk0x54::VTable0x0c(int p_a, int p_b)
+{
+	return *FUN_004a6440();
+}
+
+// The same function, shared by cMobileBody's vtable in the original.
+sSurface cMobileBody::VTable0x0c(int p_a, int p_b)
+{
+	return *((cUnk0x54*) this)->FUN_004a6440();
+}
+
+// FUNCTION: LEGORACERS2 0x4a6480
+void cMobileBody::FUN_004a6480()
+{
+	sMatrix33 tmp;
+	tmp.FUN_004a52c0(m_unk0x114, m_matrix);
+	m_unk0xd8.FUN_004a4ea0(m_matrix, tmp);
+}
+
+// FUNCTION: LEGORACERS2 0x4a64c0
+void cMobileBody::FUN_004a64c0()
+{
+	m_unk0xc0.m_x = m_unk0x124 * m_unk0xa8.m_x;
+	m_unk0xc0.m_y = m_unk0x124 * m_unk0xa8.m_y;
+	m_unk0xc0.m_z = m_unk0x124 * m_unk0xa8.m_z;
+	m_unk0xcc = m_unk0xb4;
+	m_unk0xcc.FUN_004a4e00(m_unk0xd8);
+
+	float speed = m_unk0xc0.m_z * m_unk0xc0.m_z + m_unk0xc0.m_y * m_unk0xc0.m_y + m_unk0xc0.m_x * m_unk0xc0.m_x;
+	if (speed > g_unk0x5790dc) {
+		float scale = (float) sqrt(g_unk0x5790dc / speed);
+		m_unk0xa8.m_x = scale * m_unk0xa8.m_x;
+		m_unk0xa8.m_y = scale * m_unk0xa8.m_y;
+		m_unk0xa8.m_z = scale * m_unk0xa8.m_z;
+		m_unk0xc0.m_x = scale * m_unk0xc0.m_x;
+		m_unk0xc0.m_y = scale * m_unk0xc0.m_y;
+		m_unk0xc0.m_z = scale * m_unk0xc0.m_z;
+	}
+	float spin = m_unk0xcc.m_z * m_unk0xcc.m_z + m_unk0xcc.m_y * m_unk0xcc.m_y + m_unk0xcc.m_x * m_unk0xcc.m_x;
+	if (spin > g_unk0x579124) {
+		float scale = (float) sqrt(g_unk0x579124 / spin);
+		m_unk0xb4.m_x = scale * m_unk0xb4.m_x;
+		m_unk0xb4.m_y = scale * m_unk0xb4.m_y;
+		m_unk0xb4.m_z = scale * m_unk0xb4.m_z;
+		m_unk0xcc.m_x = scale * m_unk0xcc.m_x;
+		m_unk0xcc.m_y = scale * m_unk0xcc.m_y;
+		m_unk0xcc.m_z = scale * m_unk0xcc.m_z;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4a6620
+int cMobileBody::FUN_004a6620()
+{
+	if (m_unk0xa4) {
+		// the original calls 0x473140 (xor eax, eax; ret) here
+		return 0;
+	}
+	m_unk0x108.m_x = g_unk0x579118 * m_unk0xb4.m_x;
+	m_unk0x108.m_y = g_unk0x579118 * m_unk0xb4.m_y;
+	m_unk0x108.m_z = g_unk0x579118 * m_unk0xb4.m_z;
+	m_unk0xfc.m_x = g_unk0x579118 * m_unk0xa8.m_x;
+	m_unk0xfc.m_y = g_unk0x579118 * m_unk0xa8.m_y;
+	m_unk0xfc.m_z = g_unk0x579118 * m_unk0xa8.m_z;
+	m_unk0xfc.m_y = g_unk0x5790cc * m_unk0x120 + m_unk0xfc.m_y;
+	if (m_unk0x0c & 1) {
+		sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		m_unk0x108 = zero;
+		m_unk0xfc = zero;
+	}
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4a6710
+void cMobileBody::FUN_004a6710()
+{
+	if ((m_unk0x0c & 2) && m_unk0xc0.FUN_inline_LengthSqZyx() < 0.01f && m_unk0xcc.FUN_inline_LengthSqZyx() < 0.5f) {
+		unsigned int& flags = m_owner->m_flags;
+		if ((flags & 2) != 2) {
+			flags |= 2;
+		}
+	}
+	m_unk0x0c &= ~2;
+}
+
+// FUNCTION: LEGORACERS2 0x4a67b0
+int cMobileBody::FUN_004a67b0()
+{
+	if (m_unk0xa4) {
+		// the original calls 0x473140 (xor eax, eax; ret) here
+		return 0;
+	}
+	FUN_004a6710();
+	unsigned int ownerFlags = m_owner->m_flags;
+	if (((ownerFlags >> 3) & 2) | (ownerFlags & 2)) {
+		return 0;
+	}
+	if (m_unk0x0c & 1) {
+		return 0;
+	}
+
+	// Semi-implicit Euler step: position, momenta, then the rotation quaternion.
+	m_pos.m_x = g_unk0x5790d4 * m_unk0xc0.m_x + m_pos.m_x;
+	m_pos.m_y = g_unk0x5790d4 * m_unk0xc0.m_y + m_pos.m_y;
+	m_pos.m_z = g_unk0x5790d4 * m_unk0xc0.m_z + m_pos.m_z;
+	m_unk0xa8.m_x = g_unk0x5790d4 * m_unk0xfc.m_x + m_unk0xa8.m_x;
+	m_unk0xa8.m_y = g_unk0x5790d4 * m_unk0xfc.m_y + m_unk0xa8.m_y;
+	m_unk0xa8.m_z = g_unk0x5790d4 * m_unk0xfc.m_z + m_unk0xa8.m_z;
+	m_unk0xb4.m_x = g_unk0x5790d4 * m_unk0x108.m_x + m_unk0xb4.m_x;
+	m_unk0xb4.m_y = g_unk0x5790d4 * m_unk0x108.m_y + m_unk0xb4.m_y;
+	m_unk0xb4.m_z = g_unk0x5790d4 * m_unk0x108.m_z + m_unk0xb4.m_z;
+
+	sQuat spinQuat;
+	spinQuat.m_x = m_unk0xcc.m_x;
+	spinQuat.m_y = m_unk0xcc.m_y;
+	spinQuat.m_z = m_unk0xcc.m_z;
+	spinQuat.m_w = 0.0f;
+	spinQuat.FUN_004a5500(m_rot);
+	float half = g_unk0x5790d4 * 0.5f;
+	spinQuat.m_x = spinQuat.m_x * half;
+	spinQuat.m_y = spinQuat.m_y * half;
+	spinQuat.m_z = spinQuat.m_z * half;
+	spinQuat.m_w = spinQuat.m_w * half;
+
+	float halfSq = g_unk0x5790d4 * g_unk0x5790d4 * 0.5f;
+	float posScale = halfSq * m_unk0x124;
+	m_pos.m_x = posScale * m_unk0xfc.m_x + m_pos.m_x;
+	m_pos.m_y = posScale * m_unk0xfc.m_y + m_pos.m_y;
+	m_pos.m_z = posScale * m_unk0xfc.m_z + m_pos.m_z;
+
+	sQuat torqueQuat;
+	torqueQuat.m_x = m_unk0x108.m_x;
+	torqueQuat.m_y = m_unk0x108.m_y;
+	torqueQuat.m_z = m_unk0x108.m_z;
+	torqueQuat.FUN_004a4e00(m_unk0xd8);
+	torqueQuat.m_w = 0.0f;
+	torqueQuat.FUN_004a5500(m_rot);
+	halfSq = halfSq * 0.5f;
+	torqueQuat.m_x = torqueQuat.m_x * halfSq;
+	torqueQuat.m_y = torqueQuat.m_y * halfSq;
+	torqueQuat.m_z = torqueQuat.m_z * halfSq;
+	torqueQuat.m_w = torqueQuat.m_w * halfSq;
+
+	m_rot.m_x = torqueQuat.m_x + m_rot.m_x;
+	m_rot.m_y = torqueQuat.m_y + m_rot.m_y;
+	m_rot.m_z = torqueQuat.m_z + m_rot.m_z;
+	m_rot.m_w = torqueQuat.m_w + m_rot.m_w;
+	m_rot.m_x = spinQuat.m_x + m_rot.m_x;
+	m_rot.m_y = spinQuat.m_y + m_rot.m_y;
+	m_rot.m_z = spinQuat.m_z + m_rot.m_z;
+	m_rot.m_w = spinQuat.m_w + m_rot.m_w;
+	m_rot.FUN_004a5310();
+	m_matrix.FUN_004a4d30(&m_rot);
+	FUN_004a6480();
+	FUN_004a64c0();
+	return 1;
+}
+
+// The cUnk0x54 functions below are called on bodies of this class (cUnk0x54 is the view of a
+// body that the object code and the constraint code use).
+
+// FUNCTION: LEGORACERS2 0x4a6a60
+void cUnk0x54::FUN_004a6a60()
+{
+	cMobileBody* self = (cMobileBody*) this;
+	if (self->VTable0x08()) {
+		if (self->m_unk0xc0.FUN_inline_LengthSqZyx() <= g_unk0x535384) {
+			float spin = self->m_unk0xcc.FUN_inline_LengthSqZyx();
+			if (spin < g_unk0x53538c) {
+				self->m_unk0x0c |= 2;
+				return;
+			}
+			if (spin < g_unk0x535388) {
+				self->m_unk0xb4.m_x = self->m_unk0xb4.m_x * 0.7f;
+				self->m_unk0xb4.m_y = self->m_unk0xb4.m_y * 0.7f;
+				self->m_unk0xb4.m_z = self->m_unk0xb4.m_z * 0.7f;
+				self->m_unk0xcc.m_x = self->m_unk0xcc.m_x * 0.5f;
+				self->m_unk0xcc.m_y = self->m_unk0xcc.m_y * 0.5f;
+				self->m_unk0xcc.m_z = self->m_unk0xcc.m_z * 0.5f;
+				sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+				self->m_unk0x108 = zero;
+			}
+		}
+	}
+	self->m_unk0x0c &= ~2;
+}
+
+// FUNCTION: LEGORACERS2 0x4a6bb0
+void cUnk0x54::FUN_004a6bb0(cUnk0x54* p_other, int p_flag)
+{
+	cMobileBody* self = (cMobileBody*) this;
+	if (p_flag == 0) {
+		self->m_unk0x7c = *self->GetPos();
+		self->m_unk0x88 = *self->GetRot();
+		self->m_unk0x98 = self->m_unk0x9c;
+		int id = p_other->VTable0x04();
+		self->m_unk0xa4 = (cMobileBody*) p_other;
+		self->m_unk0x9c = id;
+		return;
+	}
+	self->m_unk0xa4 = (cMobileBody*) p_other;
+}
+
+// FUNCTION: LEGORACERS2 0x4a6c30
+void cUnk0x54::FUN_004a6c30(int p_flag)
+{
+	cMobileBody* self = (cMobileBody*) this;
+	if (p_flag != 0) {
+		self->m_unk0xa4 = 0;
+		return;
+	}
+	self->m_pos = *self->GetPos();
+	self->m_rot = *self->GetRot();
+	self->m_matrix.FUN_004a4d30(&self->m_rot);
+	sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	self->m_unk0x108 = zero;
+	self->m_unk0xfc = zero;
+	self->m_unk0x9c = self->m_unk0x98;
+
+	sVec3 velocity;
+	self->FUN_004a6f00(&self->m_unk0x7c, &velocity);
+	self->m_unk0xa8.m_x = velocity.m_x * self->m_unk0x120;
+	self->m_unk0xa8.m_y = velocity.m_y * self->m_unk0x120;
+	self->m_unk0xa8.m_z = velocity.m_z * self->m_unk0x120;
+	self->m_unk0xb4 = zero;
+	self->FUN_004a6480();
+
+	cMobileBody* source = (cMobileBody*) self->VTable0x28();
+	if (!source->VTable0x00(0)) {
+		self->m_unk0xcc = zero;
+	}
+	else {
+		self->m_unk0xcc = source->m_unk0xcc;
+	}
+	sMatrix33 inverse;
+	inverse.FUN_004a5150(self->m_unk0xd8);
+	self->m_unk0xb4 = self->m_unk0xcc;
+	self->m_unk0xb4.FUN_004a4e00(inverse);
+	self->FUN_004a64c0();
+	self->m_unk0xa4 = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4a6e00
+sVec3* cMobileBody::FUN_004a6e00()
+{
+	// Statics with a (trivial) destructor: guard bit + atexit stub (0x4a6eb0).
+	static cVec3Static s_pos;
+	sVec3 rel = m_unk0x7c;
+	rel.FUN_004a4e00(*m_unk0xa4->GetMatrix());
+	sVec3* parentPos = m_unk0xa4->GetPos();
+	s_pos.m_z = rel.m_z + parentPos->m_z;
+	s_pos.m_x = rel.m_x + parentPos->m_x;
+	s_pos.m_y = rel.m_y + parentPos->m_y;
+	return &s_pos;
+}
+
+// FUNCTION: LEGORACERS2 0x4a6ec0
+void cUnk0x54::FUN_004a6ec0(sVec3* p_out)
+{
+	cMobileBody* self = (cMobileBody*) this;
+	*p_out = self->m_unk0x7c;
+	p_out->FUN_004a4e00(*self->m_unk0xa4->GetMatrix());
+}
+
+// FUNCTION: LEGORACERS2 0x4a6f00
+void cMobileBody::FUN_004a6f00(const sVec3* p_rel, sVec3* p_out)
+{
+	cMobileBody* parent = m_unk0xa4;
+	if (!parent->VTable0x00(0)) {
+		p_out->m_x = 0.0f;
+		p_out->m_y = 0.0f;
+		p_out->m_z = 0.0f;
+		return;
+	}
+	sVec3 r = *p_rel;
+	r.FUN_004a4e00(*parent->GetMatrix());
+	// p_out = parent velocity + parent angular velocity x r
+	float x = r.m_z * parent->m_unk0xcc.m_y - r.m_y * parent->m_unk0xcc.m_z;
+	float y = r.m_x * parent->m_unk0xcc.m_z - r.m_z * parent->m_unk0xcc.m_x;
+	p_out->m_z = r.m_y * parent->m_unk0xcc.m_x - r.m_x * parent->m_unk0xcc.m_y;
+	p_out->m_x = x;
+	p_out->m_y = y;
+	p_out->m_x = p_out->m_x + parent->m_unk0xc0.m_x;
+	p_out->m_y = p_out->m_y + parent->m_unk0xc0.m_y;
+	p_out->m_z = parent->m_unk0xc0.m_z + p_out->m_z;
+}
+
+// FUNCTION: LEGORACERS2 0x4a6ff0
+sMatrix33* cMobileBody::FUN_004a6ff0()
+{
+	static cMatrix33Static s_matrix; // atexit stub 0x4a7030
+	s_matrix.FUN_004a4d30(FUN_004a7040());
+	return &s_matrix;
+}
+
+// FUNCTION: LEGORACERS2 0x4a7040
+sQuat* cMobileBody::FUN_004a7040()
+{
+	static cQuatStatic s_rot; // atexit stub 0x4a70b0
+	sQuat* parentRot = m_unk0xa4->GetRot();
+	s_rot.m_x = parentRot->m_x;
+	s_rot.m_y = parentRot->m_y;
+	s_rot.m_z = parentRot->m_z;
+	s_rot.m_w = parentRot->m_w;
+	s_rot.FUN_004a5500(m_unk0x88);
+	return &s_rot;
+}
+
+// FUNCTION: LEGORACERS2 0x4a70c0
+void cMobileBody::FUN_004a70c0(const sVec3* p_pos)
+{
+	m_unk0x7c = *p_pos;
+	sVec3* parentPos = m_unk0xa4->GetPos();
+	m_unk0x7c.m_x = m_unk0x7c.m_x - parentPos->m_x;
+	m_unk0x7c.m_y = m_unk0x7c.m_y - parentPos->m_y;
+	m_unk0x7c.m_z = m_unk0x7c.m_z - parentPos->m_z;
+	sMatrix33 parentMatrix;
+	parentMatrix.FUN_004a4d30(m_unk0xa4->GetRot());
+	m_unk0x7c.FUN_004a4e50(parentMatrix);
+}
+
+// FUNCTION: LEGORACERS2 0x4a7130
+void cMobileBody::FUN_004a7130(const sQuat* p_rot)
+{
+	sQuat* parentRot = m_unk0xa4->GetRot();
+	m_unk0x88.m_x = parentRot->m_x;
+	m_unk0x88.m_y = parentRot->m_y;
+	m_unk0x88.m_z = parentRot->m_z;
+	m_unk0x88.m_w = parentRot->m_w;
+	m_unk0x88.m_x = -m_unk0x88.m_x;
+	m_unk0x88.m_y = -m_unk0x88.m_y;
+	m_unk0x88.m_z = -m_unk0x88.m_z;
+	m_unk0x88.m_w = m_unk0x88.m_w;
+	m_unk0x88.FUN_004a5500(*p_rot);
+}
