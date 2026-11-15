@@ -671,10 +671,8 @@ void cDisplay::VTable0x0f0(cTexture* p_texture)
 	((IDirect3DTexture8*) texture->m_d3dTexture)->GetSurfaceLevel(0, (IDirect3DSurface8**) &p_texture);
 	m_device->SetRenderTarget((IDirect3DSurface8*) p_texture, depth);
 	D3DVIEWPORT8 viewport;
-	int width = *(short*) ((char*) texture + 0x88);
-	int height = *(short*) ((char*) texture + 0x8a);
-	viewport.Width = width;
-	viewport.Height = height;
+	viewport.Width = *(short*) ((char*) texture + 0x88);
+	viewport.Height = *(short*) ((char*) texture + 0x8a);
 	viewport.X = 0;
 	viewport.Y = 0;
 	viewport.MinZ = 0.0f;
