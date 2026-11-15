@@ -465,7 +465,7 @@ int sD3DIndexBuffer::FUN_004e9ef0()
 		return 1;
 	}
 
-	g_unk0x58b8f0->CreateIndexBuffer(m_count * 2, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &m_buffer);
+	g_display.m_device->CreateIndexBuffer(m_count * 2, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &m_buffer);
 	return 1;
 }
 
@@ -613,7 +613,7 @@ int sD3DVertexBuffer::FUN_004ea130()
 		return 1;
 	}
 
-	return g_unk0x58b8f0->CreateVertexBuffer(m_size, usage, m_fvf, D3DPOOL_DEFAULT, &m_buffer) == 0;
+	return g_display.m_device->CreateVertexBuffer(m_size, usage, m_fvf, D3DPOOL_DEFAULT, &m_buffer) == 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4ea180

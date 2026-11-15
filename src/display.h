@@ -9,6 +9,8 @@ struct sVec3;
 class cTerrain2;
 struct sTerrainMip;
 struct sUnk0x4c06d0;
+struct sMaterial;
+struct sMaterialDesc;
 
 // Direct3D 8 display / renderer. One instance lives at 0x58b140 (constructed by the static
 // initialiser 0x4ab450 -> 0x4ab9e0, destroyed by 0x4ab470). The constructor first sets the
@@ -388,6 +390,9 @@ public:
 	virtual void VTable0x194();                                         // 0x194: 0x4aec60
 	virtual int IsHardwareTnL();                                        // 0x198: 0x4ac120
 
+	cDisplay(); // 0x4ab9e0 (not decompiled yet)
+
+	int FUN_004e5f90(sMaterial* p_material, sMaterialDesc* p_desc, int p_flag); // renderstate.cpp
 	void CheckNVidia();
 	int CreateVertexBuffers();
 	int MaskToBits(DWORD p_mask);
@@ -563,11 +568,8 @@ inline void cDisplay::SetRenderState(D3DRENDERSTATETYPE p_state, DWORD p_value)
 	}
 }
 
-// The display instance at 0x58b140. stubs.cpp defines it as a placeholder (renderstate.h's
-// cUnk0x58b140) until its constructor and the rest of the vtable are decompiled.
-class cUnk0x58b140;
-extern cUnk0x58b140 g_unk0x58b140;
-#define g_display (*(cDisplay*) &g_unk0x58b140)
+// The display instance at 0x58b140 (defined in display.cpp; its constructor is 0x4ab9e0).
+extern cDisplay g_display;
 
 void FUN_004dddc0(const sVec3* p_angles, float* p_out); // 4x4 rotation matrix from Euler angles
 void FUN_004ddeb0(float* p_a, const float* p_b); // a = a * b (4x4 matrices)

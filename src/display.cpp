@@ -34,6 +34,10 @@
 		__asm and ecx, 3 __asm je p_label##_done __asm rep stosb __asm p_label##_done:             \
 	}
 
+// The display (renderer) object. Its dynamic initialiser is 0x4ab450 (mov ecx, 0x58b140; jmp 0x4ab9e0).
+// GLOBAL: LEGORACERS2 0x58b140
+cDisplay g_display;
+
 // GLOBAL: LEGORACERS2 0x653078
 HRESULT g_unk0x653078;
 

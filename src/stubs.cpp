@@ -161,9 +161,3 @@ void cGeneralStatic::FUN_004a2fe0()
 }
 
 
-// The display object (really a cDisplay, see display.h's g_display). The placeholder class is
-// empty, so this is 1 byte and g_display members alias whatever the linker puts after it
-// (precheck d). Kept by hand rather than generated: its position in .bss decides how those
-// out-of-range operands are named, which cTexture::FUN_004da540's score depends on.
-// GLOBAL: LEGORACERS2 0x58b140
-cUnk0x58b140 g_unk0x58b140;

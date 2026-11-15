@@ -73,12 +73,6 @@ public:
 	int m_savedNumNodes;             // 0x348c
 };
 
-// The global at 0x58b140 (renderer / device?).
-class cUnk0x58b140 {
-public:
-	int FUN_004e5f90(sMaterial* p_material, sMaterialDesc* p_desc, int p_flag);
-};
-
 // Class with vtable 0x535554 (37 slots); only its member at 0x25148 is used here.
 class cUnk0x535554 {
 public:
@@ -88,6 +82,5 @@ public:
 	cMaterialList m_materialList;    // 0x25148
 };
 
-extern cUnk0x58b140 g_unk0x58b140;
 
 #endif // RENDERSTATE_H

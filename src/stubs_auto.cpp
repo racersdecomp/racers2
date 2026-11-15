@@ -464,11 +464,6 @@ int g_unk0x572f94;
 // GLOBAL: LEGORACERS2 0x5780e0
 sGeneralMobileDesc g_unk0x5780e0;
 
-// autostub: ?g_unk0x58b8f0@@3PAUIDirect3DDevice8@@A
-// Direct3D device (screenshot.cpp); inside the display object at 0x58b140. Provisional.
-// GLOBAL: LEGORACERS2 0x58b8f0
-IDirect3DDevice8* g_unk0x58b8f0;
-
 // autostub: ?g_unk0x653010@@3HA
 // D3D buffer code (d3dbuffer.cpp): nonzero while the device is lost? Provisional.
 // GLOBAL: LEGORACERS2 0x653010
@@ -1808,6 +1803,216 @@ void cControllerRecord::FUN_00479030()
 {
 }
 
+// autostub: ?VTable0x014@cDisplay@@UAEXXZ
+void cDisplay::VTable0x014()
+{
+}
+
+// autostub: ?VTable0x018@cDisplay@@UAEXXZ
+void cDisplay::VTable0x018()
+{
+}
+
+// autostub: ?VTable0x01c@cDisplay@@UAEXH@Z
+void cDisplay::VTable0x01c(int)
+{
+}
+
+// autostub: ?VTable0x020@cDisplay@@UAEXH@Z
+void cDisplay::VTable0x020(int)
+{
+}
+
+// autostub: ?VTable0x03c@cDisplay@@UAEXPBUsVec3@@MHPBH@Z
+void cDisplay::VTable0x03c(const sVec3*, float, int, const int*)
+{
+}
+
+// autostub: ?VTable0x040@cDisplay@@UAEPAXXZ
+void* cDisplay::VTable0x040()
+{
+	return 0;
+}
+
+// autostub: ?VTable0x04c@cDisplay@@UAEXXZ
+void cDisplay::VTable0x04c()
+{
+}
+
+// autostub: ?VTable0x050@cDisplay@@UAEXXZ
+void cDisplay::VTable0x050()
+{
+}
+
+// autostub: ?VTable0x054@cDisplay@@UAEXXZ
+void cDisplay::VTable0x054()
+{
+}
+
+// autostub: ?VTable0x058@cDisplay@@UAEXXZ
+void cDisplay::VTable0x058()
+{
+}
+
+// autostub: ?VTable0x05c@cDisplay@@UAEXPBMPAM@Z
+void cDisplay::VTable0x05c(const float*, float*)
+{
+}
+
+// autostub: ?VTable0x068@cDisplay@@UAEXXZ
+void cDisplay::VTable0x068()
+{
+}
+
+// autostub: ?VTable0x06c@cDisplay@@UAEXXZ
+void cDisplay::VTable0x06c()
+{
+}
+
+// autostub: ?VTable0x070@cDisplay@@UAEXXZ
+void cDisplay::VTable0x070()
+{
+}
+
+// autostub: ?VTable0x074@cDisplay@@UAEXXZ
+void cDisplay::VTable0x074()
+{
+}
+
+// autostub: ?VTable0x078@cDisplay@@UAEXXZ
+void cDisplay::VTable0x078()
+{
+}
+
+// autostub: ?VTable0x080@cDisplay@@UAEXPAUsVertexBufferInfo@@@Z
+void cDisplay::VTable0x080(sVertexBufferInfo*)
+{
+}
+
+// autostub: ?VTable0x084@cDisplay@@UAEXPAUsVertexBufferInfo@@@Z
+void cDisplay::VTable0x084(sVertexBufferInfo*)
+{
+}
+
+// autostub: ?VTable0x0ac@cDisplay@@UAEHHHH@Z
+int cDisplay::VTable0x0ac(int, int, int)
+{
+	return 0;
+}
+
+// autostub: ?VTable0x0b0@cDisplay@@UAEHHHHH@Z
+int cDisplay::VTable0x0b0(int, int, int, int)
+{
+	return 0;
+}
+
+// autostub: ?VTable0x0b4@cDisplay@@UAEXHUsRect@@@Z
+void cDisplay::VTable0x0b4(int, sRect)
+{
+}
+
+// autostub: ?VTable0x0b8@cDisplay@@UAEXH@Z
+void cDisplay::VTable0x0b8(int)
+{
+}
+
+// autostub: ?VTable0x0bc@cDisplay@@UAEXH@Z
+void cDisplay::VTable0x0bc(int)
+{
+}
+
+// autostub: ?VTable0x0c0@cDisplay@@UAEXUsColour4@@@Z
+void cDisplay::VTable0x0c0(sColour4)
+{
+}
+
+// autostub: ?VTable0x0c8@cDisplay@@UAEXH@Z
+void cDisplay::VTable0x0c8(int)
+{
+}
+
+// autostub: ?VTable0x0d8@cDisplay@@UAEXXZ
+void cDisplay::VTable0x0d8()
+{
+}
+
+// autostub: ?VTable0x0dc@cDisplay@@UAEXXZ
+void cDisplay::VTable0x0dc()
+{
+}
+
+// autostub: ?VTable0x0e8@cDisplay@@UAEXXZ
+void cDisplay::VTable0x0e8()
+{
+}
+
+// autostub: ?VTable0x0f4@cDisplay@@UAEXPAX0@Z
+void cDisplay::VTable0x0f4(void*, void*)
+{
+}
+
+// autostub: ?VTable0x110@cDisplay@@UAEXXZ
+void cDisplay::VTable0x110()
+{
+}
+
+// autostub: ?VTable0x118@cDisplay@@UAEXXZ
+void cDisplay::VTable0x118()
+{
+}
+
+// autostub: ?VTable0x124@cDisplay@@UAEXH@Z
+void cDisplay::VTable0x124(int)
+{
+}
+
+// autostub: ?VTable0x140@cDisplay@@UAEXXZ
+void cDisplay::VTable0x140()
+{
+}
+
+// autostub: ?VTable0x148@cDisplay@@UAEXPAUsRenderItem@@@Z
+void cDisplay::VTable0x148(sRenderItem*)
+{
+}
+
+// autostub: ?VTable0x154@cDisplay@@UAEXXZ
+void cDisplay::VTable0x154()
+{
+}
+
+// autostub: ?VTable0x160@cDisplay@@UAEXXZ
+void cDisplay::VTable0x160()
+{
+}
+
+// autostub: ?VTable0x164@cDisplay@@UAEHHHH@Z
+int cDisplay::VTable0x164(int, int, int)
+{
+	return 0;
+}
+
+// autostub: ?VTable0x18c@cDisplay@@UAEHXZ
+int cDisplay::VTable0x18c()
+{
+	return 0;
+}
+
+// autostub: ?VTable0x190@cDisplay@@UAEXXZ
+void cDisplay::VTable0x190()
+{
+}
+
+// autostub: ?VTable0x194@cDisplay@@UAEXXZ
+void cDisplay::VTable0x194()
+{
+}
+
+// autostub: ??0cDisplay@@QAE@XZ
+cDisplay::cDisplay()
+{
+}
+
 // autostub: ?FUN_0045f610@cGameManager@@QAEXXZ - 0x45f610 is annotated at src/materialfx.cpp:602
 void cGameManager::FUN_0045f610()
 {
@@ -1951,9 +2156,214 @@ void cPickupFxB::VTable0x0c(cObject*)
 {
 }
 
+// autostub: ?VTable0x00@cTexture@@UAEXXZ
+void cTexture::VTable0x00()
+{
+}
+
+// autostub: ?VTable0x04@cTexture@@UAEXXZ
+void cTexture::VTable0x04()
+{
+}
+
+// autostub: ?VTable0x08@cTexture@@UAEXXZ
+void cTexture::VTable0x08()
+{
+}
+
+// autostub: ?VTable0x0c@cTexture@@UAEXXZ
+void cTexture::VTable0x0c()
+{
+}
+
+// autostub: ?VTable0x10@cTexture@@UAEXXZ
+void cTexture::VTable0x10()
+{
+}
+
+// autostub: ?VTable0x14@cTexture@@UAEXXZ
+void cTexture::VTable0x14()
+{
+}
+
+// autostub: ?VTable0x18@cTexture@@UAEHXZ
+int cTexture::VTable0x18()
+{
+	return 0;
+}
+
+// autostub: ?VTable0x1c@cTexture@@UAEXXZ
+void cTexture::VTable0x1c()
+{
+}
+
+// autostub: ?VTable0x20@cTexture@@UAEXXZ
+void cTexture::VTable0x20()
+{
+}
+
+// autostub: ?VTable0x24@cTexture@@UAEXXZ
+void cTexture::VTable0x24()
+{
+}
+
 // autostub: ??1cUnk0x67a090@@QAE@XZ - not annotated (tools/stub_addresses.txt)
 // The 0x479030 copy (empty, shared): not annotated twice.
 cUnk0x67a090::~cUnk0x67a090()
+{
+}
+
+// autostub: ?VTable0x20@cVertexBuffer@@UAEXXZ
+void cVertexBuffer::VTable0x20()
+{
+}
+
+// autostub: ?VTable0x24@cVertexBuffer@@UAEXXZ
+void cVertexBuffer::VTable0x24()
+{
+}
+
+// autostub: ?VTable0x28@cVertexBuffer@@UAEHXZ
+int cVertexBuffer::VTable0x28()
+{
+	return 0;
+}
+
+// autostub: ?VTable0x2c@cVertexBuffer@@UAEHXZ
+int cVertexBuffer::VTable0x2c()
+{
+	return 0;
+}
+
+// autostub: ?VTable0x30@cVertexBuffer@@UAEHXZ
+int cVertexBuffer::VTable0x30()
+{
+	return 0;
+}
+
+// autostub: ?VTable0x34@cVertexBuffer@@UAEHXZ
+int cVertexBuffer::VTable0x34()
+{
+	return 0;
+}
+
+// autostub: ?VTable0x38@cVertexBuffer@@UAEPAXH@Z
+void* cVertexBuffer::VTable0x38(int)
+{
+	return 0;
+}
+
+// autostub: ?VTable0x3c@cVertexBuffer@@UAEXXZ
+void cVertexBuffer::VTable0x3c()
+{
+}
+
+// autostub: ?VTable0x40@cVertexBuffer@@UAEXXZ
+void cVertexBuffer::VTable0x40()
+{
+}
+
+// autostub: ?VTable0x44@cVertexBuffer@@UAEXXZ
+void cVertexBuffer::VTable0x44()
+{
+}
+
+// autostub: ?VTable0x48@cVertexBuffer@@UAEXXZ
+void cVertexBuffer::VTable0x48()
+{
+}
+
+// autostub: ?VTable0x4c@cVertexBuffer@@UAEXH@Z
+void cVertexBuffer::VTable0x4c(int)
+{
+}
+
+// autostub: ?VTable0x50@cVertexBuffer@@UAEXXZ
+void cVertexBuffer::VTable0x50()
+{
+}
+
+// autostub: ?VTable0x54@cVertexBuffer@@UAEXXZ
+void cVertexBuffer::VTable0x54()
+{
+}
+
+// autostub: ?VTable0x58@cVertexBuffer@@UAEPAXXZ
+void* cVertexBuffer::VTable0x58()
+{
+	return 0;
+}
+
+// autostub: ?VTable0x5c@cVertexBuffer@@UAEXXZ
+void cVertexBuffer::VTable0x5c()
+{
+}
+
+// autostub: ?VTable0x60@cVertexBuffer@@UAEPAXXZ
+void* cVertexBuffer::VTable0x60()
+{
+	return 0;
+}
+
+// autostub: ?VTable0x64@cVertexBuffer@@UAEXXZ
+void cVertexBuffer::VTable0x64()
+{
+}
+
+// autostub: ?VTable0x68@cVertexBuffer@@UAEPAXXZ
+void* cVertexBuffer::VTable0x68()
+{
+	return 0;
+}
+
+// autostub: ?VTable0x6c@cVertexBuffer@@UAEXXZ
+void cVertexBuffer::VTable0x6c()
+{
+}
+
+// autostub: ?VTable0x70@cVertexBuffer@@UAEPAXH@Z
+void* cVertexBuffer::VTable0x70(int)
+{
+	return 0;
+}
+
+// autostub: ?VTable0x74@cVertexBuffer@@UAEXXZ
+void cVertexBuffer::VTable0x74()
+{
+}
+
+// autostub: ?VTable0x78@cVertexBuffer@@UAEXPAX@Z
+void cVertexBuffer::VTable0x78(void*)
+{
+}
+
+// autostub: ?VTable0x7c@cVertexBuffer@@UAEXXZ
+void cVertexBuffer::VTable0x7c()
+{
+}
+
+// autostub: ?VTable0x80@cVertexBuffer@@UAEXPAX@Z
+void cVertexBuffer::VTable0x80(void*)
+{
+}
+
+// autostub: ?VTable0x84@cVertexBuffer@@UAEXXZ
+void cVertexBuffer::VTable0x84()
+{
+}
+
+// autostub: ?VTable0x88@cVertexBuffer@@UAEXPAX@Z
+void cVertexBuffer::VTable0x88(void*)
+{
+}
+
+// autostub: ?VTable0x8c@cVertexBuffer@@UAEXXZ
+void cVertexBuffer::VTable0x8c()
+{
+}
+
+// autostub: ?VTable0x90@cVertexBuffer@@UAEXHPAX@Z
+void cVertexBuffer::VTable0x90(int, void*)
 {
 }
 
@@ -1973,6 +2383,38 @@ sCineSlot::~sCineSlot()
 // The shared empty constructor 0x409190 (folded; not annotated).
 sCorkVertex::sCorkVertex()
 {
+}
+
+// autostub: ?VTable0x00@sD3DIndexBuffer@@UAEXXZ
+void sD3DIndexBuffer::VTable0x00()
+{
+}
+
+// autostub: ?VTable0x04@sD3DIndexBuffer@@UAEHHHH@Z
+int sD3DIndexBuffer::VTable0x04(int, int, int)
+{
+	return 0;
+}
+
+// autostub: ?VTable0x08@sD3DIndexBuffer@@UAEXHH@Z
+void sD3DIndexBuffer::VTable0x08(int, int)
+{
+}
+
+// autostub: ?VTable0x0c@sD3DIndexBuffer@@UAEXXZ
+void sD3DIndexBuffer::VTable0x0c()
+{
+}
+
+// autostub: ?VTable0x14@sD3DIndexBuffer@@UAEXXZ
+void sD3DIndexBuffer::VTable0x14()
+{
+}
+
+// autostub: ?VTable0x18@sD3DIndexBuffer@@UAEPAXXZ
+void* sD3DIndexBuffer::VTable0x18()
+{
+	return 0;
 }
 
 // autostub: ??0sIceVecPair@@QAE@XZ

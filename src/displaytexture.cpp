@@ -9,14 +9,13 @@
 // Texture management of the display (0x4d87e0 - 0x4dc570): texture slots (cTexture), the table of
 // texture entries at cDisplay+0x23960, size and format choices. The class is declared in display.h.
 
-extern IDirect3DDevice8* g_unk0x58b8f0;
 
 // GLOBAL: LEGORACERS2 0x67bb6c
 HRESULT g_unk0x67bb6c;
 
 inline cDisplay* GetDisplay()
 {
-	return (cDisplay*) &g_unk0x58b140;
+	return &g_display;
 }
 
 // FUNCTION: LEGORACERS2 0x4d8800

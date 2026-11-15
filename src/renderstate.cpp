@@ -15,6 +15,8 @@
 
 #include "renderstate.h"
 
+#include "display.h"
+
 // FUNCTION: LEGORACERS2 0x4e4e60
 sRenderState::sRenderState(int p_state, int p_value)
 {
@@ -83,7 +85,7 @@ void cMaterialList::FUN_004e5eb0(sMaterial* p_material, int p_pass, const sRende
 // FUNCTION: LEGORACERS2 0x4e5f30
 int cMaterialList::FUN_004e5f30(sMaterial* p_material, sMaterialDesc* p_desc, int p_flag)
 {
-	if (!g_unk0x58b140.FUN_004e5f90(p_material, p_desc, p_flag)) {
+	if (!g_display.FUN_004e5f90(p_material, p_desc, p_flag)) {
 		m_numMaterials = m_savedNumMaterials;
 		m_numNodes = m_savedNumNodes;
 		m_index[p_desc->m_id] = 0xff;
@@ -95,7 +97,7 @@ int cMaterialList::FUN_004e5f30(sMaterial* p_material, sMaterialDesc* p_desc, in
 
 // 972 bytes.
 // STUB: LEGORACERS2 0x4e5f90
-int cUnk0x58b140::FUN_004e5f90(sMaterial* p_material, sMaterialDesc* p_desc, int p_flag)
+int cDisplay::FUN_004e5f90(sMaterial* p_material, sMaterialDesc* p_desc, int p_flag)
 {
 	return 0;
 }
