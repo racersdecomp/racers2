@@ -827,8 +827,8 @@ void cMiniFig::FUN_00450300(const char* p_name, float p_a, int p_b)
 // FUNCTION: LEGORACERS2 0x4503e0
 void cMiniFig::FUN_004503e0()
 {
-	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
 	m_state = 4;
+	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
 	anim->m_mode = 1;
 	anim->FUN_004c55f0("DRIVE_CENTRE", 0);
 	anim->FUN_004c56a0(0, 1.0f, 1.0f, 0);
@@ -1048,8 +1048,8 @@ void cMiniFig::FUN_00450c10()
 // FUNCTION: LEGORACERS2 0x450c30
 void cMiniFig::FUN_00450c30()
 {
-	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
 	m_state = 6;
+	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
 	anim->m_mode = 1;
 	anim->FUN_004c55f0("IDLE_LOOP", 0);
 	anim->FUN_004c55f0("IDLE_LOOP", 1);

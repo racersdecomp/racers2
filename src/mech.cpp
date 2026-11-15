@@ -98,7 +98,8 @@ void cAIObject0x445ef0::FUN_004a2f10()
 		model->m_shadow->FUN_004c7700();
 	}
 
-	m_unk0x1f4->m_flags = m_unk0x1f4->m_flags & 0xffe0dfff | 0xc000;
+	unsigned int& flags = m_unk0x1f4->m_flags;
+	flags = flags & 0xffe0dfff | 0xc000;
 	FUN_004b9850(m_unk0x1f4->cMobileBody::m_unk0x08);
 	m_unk0x90 = sName24("cMechAIObject");
 	m_unk0x1f8 = m_unk0x1f4->m_unk0x1e4;
