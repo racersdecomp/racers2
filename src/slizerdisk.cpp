@@ -674,13 +674,9 @@ void cSlizerDisk::FUN_0048ca50(float p_time)
 				t->m_unk0x30 = 0.0f;
 			}
 			sVec3 offset = t->m_unk0x24;
-			offset.m_x = offset.m_x * t->m_unk0x30;
-			offset.m_y = offset.m_y * t->m_unk0x30;
-			offset.m_z = offset.m_z * t->m_unk0x30;
+			offset *= t->m_unk0x30;
 			t->m_unk0x0c = t->m_unk0x00;
-			t->m_unk0x0c.m_x = t->m_unk0x0c.m_x - offset.m_x;
-			t->m_unk0x0c.m_y = t->m_unk0x0c.m_y - offset.m_y;
-			t->m_unk0x0c.m_z = t->m_unk0x0c.m_z - offset.m_z;
+			t->m_unk0x0c -= offset;
 			t->m_unk0x18 = t->m_unk0x00;
 			t->m_unk0x18.m_x = offset.m_x + t->m_unk0x18.m_x;
 			t->m_unk0x18.m_y = offset.m_y + t->m_unk0x18.m_y;
