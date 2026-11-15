@@ -372,31 +372,6 @@ sCineEntry g_unk0x56fa28;
 // GLOBAL: LEGORACERS2 0x56fb34
 cCineController* g_unk0x56fb34;
 
-// Vertex and index tables for the shapes drawn by the visualisation code (initialised data).
-// GLOBAL: LEGORACERS2 0x54baa4
-void* g_unk0x54baa4;
-
-// GLOBAL: LEGORACERS2 0x54baa8
-void* g_unk0x54baa8;
-
-// GLOBAL: LEGORACERS2 0x54babc
-void* g_unk0x54babc;
-
-// GLOBAL: LEGORACERS2 0x54bac0
-void* g_unk0x54bac0;
-
-// GLOBAL: LEGORACERS2 0x6fc160
-int g_unk0x6fc160;
-
-// GLOBAL: LEGORACERS2 0x6fc164
-int g_unk0x6fc164;
-
-// GLOBAL: LEGORACERS2 0x6fc178
-int g_unk0x6fc178;
-
-// GLOBAL: LEGORACERS2 0x6fc17c
-int g_unk0x6fc17c;
-
 // D3D buffer code (d3dbuffer.cpp): nonzero while the device is lost? Provisional.
 // GLOBAL: LEGORACERS2 0x653010
 int g_unk0x653010;
