@@ -373,7 +373,7 @@ int sRenderPass::FUN_004e2160(sTexSet* p_tex)
 				value = display->FUN_004dffa0();
 				break;
 			case 4:
-				value = RoundToInt(display->m_unk0x24538[3] * g_unk0x52f89c) << 24 | 0xffffff;
+				value = RoundToInt(display->m_unk0x24538[3] * 255.0f) << 24 | 0xffffff;
 				break;
 			case 5:
 				value = RoundToInt(display->m_unk0x24538[3] * display->m_unk0xc7a2c * g_unk0x52f89c) << 24 | 0xffffff;

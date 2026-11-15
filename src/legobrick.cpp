@@ -222,7 +222,7 @@ void cUnk0x43eb40::FUN_004a2f10()
 						depth = 5.0f;
 					}
 					model->m_shadow->FUN_004c75d0(model->m_bounds, 2.0f - (width - 2.0f) * g_unk0x5314b4,
-												  1.5f - (depth - 2.0f) * g_unk0x5314b4 * g_unk0x52f408);
+												  1.5f - (depth - 2.0f) * g_unk0x5314b4 * 0.5f);
 				}
 				else {
 					char name[0x80];
@@ -443,9 +443,9 @@ void cUnk0x43eb40::FUN_0043f560(int p_index, float p_unused)
 	brick->m_unk0x1b0 = (brick->m_unk0x1b0 & ~1) | 4;
 	FUN_004b9850(brick->m_unk0x08);
 	brick->m_unk0x9c = *(int*) ((char*) m_unk0x58->m_unk0x1bc + 0x60) + 2;
-	float x = FUN_inline_BrickRandom() - g_unk0x52f408;
+	float x = FUN_inline_BrickRandom() - 0.5f;
 	float y = FUN_inline_BrickRandom();
-	float z = FUN_inline_BrickRandom() - g_unk0x52f408;
+	float z = FUN_inline_BrickRandom() - 0.5f;
 	cLegoCar* car = m_unk0x58;
 	x = x * g_unk0x5314b8;
 	y = y * g_unk0x5314b8;
@@ -485,7 +485,7 @@ void cUnk0x43eb40::FUN_0043f710(int p_index, float p_time)
 	brick->FUN_0043ffe0();
 	brick->m_unk0x1b0 &= ~4;
 	unsigned int state = brick->m_unk0x1b0;
-	if (p_time == g_unk0x52f2f0) {
+	if (p_time == 0.0f) {
 		brick->m_unk0x1b0 = state | 1;
 	}
 	else {
@@ -685,7 +685,7 @@ int cLegoBrick::VTable0x18(float p_time)
 		float angle = (g_pi * g_unk0x530c58) * (t * g_unk0x531564);
 		offset.m_x = cos(angle) * g_unk0x531560 * t;
 		offset.m_z = sin(angle) * g_unk0x531560 * t;
-		float half = angle * t * g_unk0x52f408;
+		float half = angle * t * 0.5f;
 		sQuat spin;
 		spin.m_x = 0.0f;
 		spin.m_y = sin(half);
@@ -839,7 +839,7 @@ void cUnk0x5430f8::FUN_004403f0(const sVec3* p_pos, float p_strength, sMiniFigCo
 			p_colour.m_scale = 0.5f;
 		}
 		float scaled = p_colour.m_scale * 0.4f;
-		p_colour.m_scale = scaled * g_unk0x52f89c;
+		p_colour.m_scale = scaled * 255.0f;
 		unsigned int alpha = FUN_inline_FloatToInt(p_colour.m_scale);
 		if ((alpha & 0x80000000) != 0) {
 			alpha = 0;

@@ -270,9 +270,9 @@ int cSlizerDisk::VTable0x18(float p_time)
 		}
 		m_unk0x198f = (g_pi * g_unk0x576218 * m_unk0x19cf) * 2.0f;
 		sVec3* dir = &m_unk0x1b0;
-		dir->m_x = (m_unk0x1cc.m_x - dir->m_x) * p_time * g_unk0x52f3e4 + dir->m_x;
-		dir->m_y = (m_unk0x1cc.m_y - dir->m_y) * p_time * g_unk0x52f3e4 + dir->m_y;
-		dir->m_z = (m_unk0x1cc.m_z - dir->m_z) * p_time * g_unk0x52f3e4 + dir->m_z;
+		dir->m_x = (m_unk0x1cc.m_x - dir->m_x) * p_time * 1e+01f + dir->m_x;
+		dir->m_y = (m_unk0x1cc.m_y - dir->m_y) * p_time * 1e+01f + dir->m_y;
+		dir->m_z = (m_unk0x1cc.m_z - dir->m_z) * p_time * 1e+01f + dir->m_z;
 		dir->FUN_004a4c80();
 		float s = (float) sin(m_unk0x198f);
 		float c = (float) cos(m_unk0x198f);
@@ -444,7 +444,7 @@ void cSlizerDisk::FUN_0048bb00()
 	m_unk0x1b0.m_z = kartMat->m_m[2][1];
 	m_unk0xc0 = m_unk0x1a4;
 	float angle = FUN_0048bee0();
-	if (angle != g_unk0x52f2f0) {
+	if (angle != 0.0f) {
 		FUN_004a5d20(&m_unk0x1a4, &m_unk0x1b0, angle, 0);
 	}
 	float k = g_unk0x5790d4 * g_unk0x576210;
@@ -633,11 +633,11 @@ void cSlizerDisk::FUN_0048ca50(float p_time)
 		node = *slot;
 		if (node) {
 			node->m_unk0x50 = node->m_unk0x50 - g_unk0x533bbc * p_time;
-			if (node->m_unk0x50 < g_unk0x52f2f0) {
+			if (node->m_unk0x50 < 0.0f) {
 				node->m_unk0x50 = 0.0f;
 			}
 			unsigned int colour = g_unk0x576220;
-			unsigned int alpha = FUN_inline_FloatToInt(node->m_unk0x50 * g_unk0x52f89c);
+			unsigned int alpha = FUN_inline_FloatToInt(node->m_unk0x50 * 255.0f);
 			if (alpha & 0x80000000) {
 				alpha = 0;
 			} else if (alpha > 0xff) {
@@ -666,11 +666,11 @@ void cSlizerDisk::FUN_0048ca50(float p_time)
 	sSlizerTrail* t = m_unk0x2a4;
 	for (i = 0x40; i != 0; i--, t++) {
 		t->m_unk0x34 = t->m_unk0x34 - g_unk0x533bc0 * p_time;
-		if (t->m_unk0x34 < g_unk0x52f2f0) {
+		if (t->m_unk0x34 < 0.0f) {
 			t->m_unk0x34 = 0.0f;
 		} else {
 			t->m_unk0x30 = t->m_unk0x30 - g_unk0x533bc4 * p_time;
-			if (t->m_unk0x30 < g_unk0x52f2f0) {
+			if (t->m_unk0x30 < 0.0f) {
 				t->m_unk0x30 = 0.0f;
 			}
 			sVec3 offset = t->m_unk0x24;
@@ -848,7 +848,7 @@ void cDiskSensor::FUN_0048d8d0(const sVec3* p_pos, const sVec3* p_dir, const sVe
 {
 	sVec3C up(0.0f, 1.0f, 0.0f);
 	sVec3 w;
-	FUN_inline_Perp(&w, p_vel, g_unk0x52f2f0);
+	FUN_inline_Perp(&w, p_vel, 0.0f);
 	w.FUN_004a4c80();
 	m_unk0x194 = *p_dir;
 	float d = (w.m_z * p_dir->m_z) + (w.m_y * p_dir->m_y) + (w.m_x * p_dir->m_x);
