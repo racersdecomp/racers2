@@ -31,6 +31,7 @@ def _strip(text):
 
 class TypeInfo:
     def __init__(self, dirs):
+        self.dirs = list(dirs)
         self.type_names = set()
         self.name_kinds = {}
         self.name_types = {}
@@ -74,6 +75,54 @@ class TypeInfo:
                 else:
                     self.name_types.setdefault(nm, set()).add((" ".join(ty.split()) + " " + ptr.replace(" ", "")).strip())
                 self.name_kinds.setdefault(nm, set()).add(k)
+
+    def class_members(self, cls):
+        """{member name: declared type text} of the data members of class/struct `cls` (header scan; methods
+        and nested bodies skipped; inherited members are not included)."""
+        if not hasattr(self, "_texts"):
+            self._texts = None
+        if self._texts is None:
+            self._texts = []
+            for d in self.dirs:
+                for fn in sorted(os.listdir(d)):
+                    if fn.endswith(".h"):
+                        try:
+                            self._texts.append(_strip(open(os.path.join(d, fn), encoding="latin-1").read()))
+                        except OSError:
+                            pass
+        pat = re.compile(r"\b(?:class|struct)\s+%s\b[^;{]*\{" % re.escape(cls))
+        out = {}
+        for t in self._texts:
+            m = pat.search(t)
+            if not m:
+                continue
+            i, depth, chunk = m.end(), 1, []
+            while i < len(t) and depth > 0:
+                c = t[i]
+                if c == "{":
+                    depth += 1
+                    if depth == 2:
+                        chunk = []          # a method body or nested type: drop the pending text
+                elif c == "}":
+                    depth -= 1
+                    if depth == 1:
+                        chunk = []
+                elif depth == 1:
+                    if c == ";":
+                        decl = " ".join("".join(chunk).split())
+                        chunk = []
+                        decl = re.sub(r"^(?:(?:public|private|protected)\s*:\s*)+", "", decl)
+                        if decl and "(" not in decl and not decl.startswith(("typedef", "friend", "using", "enum", "struct", "class", "static")):
+                            mm = re.match(r"^(.*?)(\s*[*&]*\s*)([A-Za-z_]\w*)\s*((?:\[[^\]]*\])*)$", decl)
+                            if mm:
+                                ty = (mm.group(1) + (" *" if "*" in mm.group(2) else "") + (" &" if "&" in mm.group(2) else "") + mm.group(4)).strip()
+                                out[mm.group(3)] = ty
+                    else:
+                        chunk.append(c)
+                i += 1
+            if out:
+                break
+        return out
 
     def kind_of_type(self, ty, ptr, typedef_kind=None):
         words = ty.replace("const", " ").replace("volatile", " ").split()
