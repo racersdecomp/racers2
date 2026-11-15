@@ -361,7 +361,7 @@ sTerrainTile* cTerrain2::FUN_004ca850(int p_x, int p_y)
 }
 
 // STUB: LEGORACERS2 0x4ca880
-void cTerrain2::FUN_004ca880()
+void cTerrain2::FUN_004ca880(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int* p_width, int* p_height)
 {
 }
 
@@ -1052,11 +1052,6 @@ sTgaImage::~sTgaImage()
 {
 }
 
-
-// STUB: LEGORACERS2 0x4d34d0
-sTerrainFreed::~sTerrainFreed()
-{
-}
 
 // STUB: LEGORACERS2 0x4f6eb0
 void cTerrain2::FUN_004f6eb0(int p_a)

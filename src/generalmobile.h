@@ -45,11 +45,9 @@ struct sGeneralMobileDesc : public sObjectDesc {
 	unsigned int m_unk0xfc;      // 0xfc
 };
 
-// The object FUN_004bcf30 calls (its argument). Provisional.
-class cUnk0x4d40a0 {
-public:
-	void FUN_004d40a0(sVec3* p_pos, float p_a, unsigned char* p_b);
-};
+// The object FUN_004bcf30 calls is the occlusion map (occlusion.h).
+#include "occlusion.h"
+typedef cUnk0x67bafc cUnk0x4d40a0;
 
 // Moving scenery object. Its cObject vtable is shared by the subclasses (0x532e48 ...), which
 // keep slots 4, 7, 8, 9 and 0x13.
