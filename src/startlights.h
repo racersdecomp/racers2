@@ -10,7 +10,6 @@
 #include "name.h"
 #include "light.h"
 #include "soundmanager.h"
-#include "soundmanager.h"
 #include "posobject.h"
 #include "terrain.h"
 
@@ -104,7 +103,6 @@ public:
 	void FUN_00410040();
 	void FUN_00410090(int p_which, int p_unused);
 	float FUN_00410280();
-	void FUN_0040f7e0();
 	void FUN_0040fb70();
 	void FUN_0040fbc0(int p_a);
 	void FUN_0040f7e0();          // creates the two sounds ("321" and "Go")
