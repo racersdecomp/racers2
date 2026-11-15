@@ -216,13 +216,11 @@ sNetPlayer* cNetwork::FUN_004b1810(int p_dpnid)
 
 	if (0 < m_numPlayers) {
 		sNetPlayer* player = m_players;
-		do {
+		for (; i < m_numPlayers; i++, player++) {
 			if (player->m_dpnid == p_dpnid) {
 				return &m_players[i];
 			}
-			i++;
-			player++;
-		} while (i < m_numPlayers);
+		}
 	}
 	return 0;
 }
@@ -707,13 +705,11 @@ int cNetwork::FUN_004b2670(int p_id)
 
 	if (0 < m_numPlayers) {
 		sNetPlayer* player = m_players;
-		do {
+		for (; i < m_numPlayers; i++, player++) {
 			if (player->m_playerId == p_id) {
 				return m_players[i].m_dpnid;
 			}
-			i++;
-			player++;
-		} while (i < m_numPlayers);
+		}
 	}
 	return 0;
 }
@@ -726,13 +722,11 @@ int cNetwork::FUN_004b26b0()
 
 	if (0 < m_numPlayers) {
 		sNetPlayer* player = m_players;
-		do {
+		for (; i < m_numPlayers; i++, player++) {
 			if (player->m_isHost == 1) {
 				return m_players[i].m_dpnid;
 			}
-			i++;
-			player++;
-		} while (i < m_numPlayers);
+		}
 	}
 	return 0;
 }
@@ -745,13 +739,11 @@ sNetPlayer* cNetwork::FUN_004b26f0()
 
 	if (0 < m_numPlayers) {
 		sNetPlayer* player = m_players;
-		do {
+		for (; i < m_numPlayers; i++, player++) {
 			if (player->m_dpnid == m_localDpnid) {
 				return &m_players[i];
 			}
-			i++;
-			player++;
-		} while (i < m_numPlayers);
+		}
 	}
 	return 0;
 }
@@ -816,13 +808,11 @@ int cNetwork::FUN_004b27f0()
 
 	if (0 < m_numPlayers) {
 		sNetPlayer* player = m_players;
-		do {
+		for (; i < m_numPlayers; i++, player++) {
 			if (player->m_isHost == 1) {
 				return m_players[i].m_playerId;
 			}
-			i++;
-			player++;
-		} while (i < m_numPlayers);
+		}
 	}
 	return 0;
 }
