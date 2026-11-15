@@ -444,11 +444,9 @@ void cAIObject::FUN_0044aec0()
 void cAIObject::FUN_0044afb0(int p_unused)
 {
 	if (m_unk0x1b4 != -1 && g_unk0x53e3c0->m_unk0x04 != 0) {
-		if (m_unk0x64 != 2) {
-			cAIHudSub* sub = (cAIHudSub*) ((char*) g_unk0x554484 + 0x1dfc);
-			if (sub->FUN_00410e70(1) == 0) {
-				return;
-			}
+		cAIHud* hud = g_unk0x554484;
+		if (m_unk0x64 != 2 && hud->m_unk0x1dfc.FUN_00410e70(1) == 0) {
+			return;
 		}
 		if (m_unk0x1a8 <= 0.0f) {
 			sAIVoiceRecord record;
