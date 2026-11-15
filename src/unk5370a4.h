@@ -7,13 +7,13 @@
 class cUnk0x5370a4 {
 public:
 	virtual ~cUnk0x5370a4() {}
-	virtual int VTable0x04(int) { return 0; } // 0x403900
+	virtual int VTable0x04(sSkin*) { return 0; } // 0x403900
 };
 
 // VTABLE: LEGORACERS2 0x53709c
 class cUnk0x53709c : public cUnk0x5370a4 {
 public:
-	virtual int VTable0x04(int p_a); // 0x4f5dd0 (768 bytes, left as a stub)
+	virtual int VTable0x04(sSkin* p_skin); // 0x4f5dd0: skin the vertices and copy them into the meshes
 };
 
 cUnk0x5370a4* FUN_004f5d60();

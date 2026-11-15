@@ -1,5 +1,8 @@
 #include "voiceplayer.h"
 #include "maths.h"
+#include "gameflow.h"
+#include "carbuilderscreen.h"
+#include "terrain.h"
 
 #include <stdio.h>
 
@@ -50,6 +53,158 @@ void cVoicePlayer::FUN_0045fad0(float p_speed)
 {
 	m_speed = p_speed;
 	m_manager->FUN_00439040(p_speed);
+}
+
+// Bubble position / size for the car builder prompts.
+// GLOBAL: LEGORACERS2 0x532618
+const float g_unk0x532618 = 0.15f;
+// GLOBAL: LEGORACERS2 0x53261c
+const float g_unk0x53261c = 0.8275f;
+// GLOBAL: LEGORACERS2 0x532620
+const float g_unk0x532620 = 0.7f;
+// GLOBAL: LEGORACERS2 0x532624
+const float g_unk0x532624 = 0.0f;
+
+// Show the bubble for a prompt: p_kind selects the text and where the bubble goes.
+// FUNCTION: LEGORACERS2 0x45faf0
+void cVoicePlayer::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, int p_arg)
+{
+	int textId;
+	int flag = 0;
+	sVec2 a;
+	sVec2 b;
+	a.m_x = 0;
+	a.m_y = 0;
+	b.m_x = 0;
+	b.m_y = 0;
+
+	if (p_flags != 0) {
+		return;
+	}
+
+	switch (p_kind) {
+	case 0:
+		a.m_x = 0.2f;
+		a.m_y = 0.2f;
+		b.m_x = 0.6f;
+		b.m_y = 0.0f;
+		textId = 0x35;
+		break;
+	case 1:
+	case 4:
+		if (p_kind == 1) {
+			textId = 0x34;
+		}
+		else {
+			textId = 0x8a;
+		}
+		a = *(sVec2*) g_unk0x554480->m_positions.FUN_0042dd40(10);
+		b = *(sVec2*) g_unk0x554480->m_positions.FUN_0042dd40(11);
+		break;
+	case 2:
+		switch (*(int*) g_unk0x554470->m_unk0x70) {
+		case 0:
+			textId = 0x36;
+			break;
+		case 1:
+			textId = 0x37;
+			break;
+		case 2:
+			textId = 0x38;
+			break;
+		case 3:
+			textId = 0x39;
+			break;
+		case 4:
+			textId = 0x3a;
+			break;
+		case 5:
+			textId = 0x3b;
+			break;
+		default:
+			return;
+		}
+		a.m_x = 0.45f;
+		a.m_y = 0.8f;
+		b.m_x = 0.5f;
+		b.m_y = 0.0f;
+		flag = 1;
+		break;
+	case 3:
+		switch (g_unk0x554470->m_unk0x6c->FUN_0046a000((int*) &p_flags)) {
+		case 0:
+			if (g_unk0x53e3c0->m_unk0x04 == 0) {
+				textId = 0x3c;
+			}
+			else {
+				switch (g_unk0x53e3c0->m_unk0x0c) {
+				case 1:
+					textId = 0x214;
+					break;
+				case 2:
+					textId = 0x212;
+					break;
+				case 3:
+					textId = 0x213;
+					break;
+				case 4:
+					textId = 0x215;
+					break;
+				default:
+					textId = 0x3c;
+					break;
+				}
+			}
+			break;
+		case 1:
+			textId = ((p_flags & 0x10) != 0) + 0x3d;
+			break;
+		case 2:
+			textId = ((p_flags & 0x20) != 0) + 0x3f;
+			break;
+		case 3:
+			textId = ((p_flags & 0x80) != 0) + 0x43;
+			break;
+		case 4:
+			textId = ((p_flags & 0x400) != 0) + 0x45;
+			break;
+		case 5:
+			textId = ((p_flags & 0x800) != 0) + 0x47;
+			break;
+		case 6:
+			textId = ((p_flags & 0x800) != 0) + 0x49;
+			break;
+		case 7:
+			textId = (-(unsigned int) ((p_flags & 4) != 0) & 10) + 0x41;
+			break;
+		case 8:
+			textId = 0x219;
+			break;
+		case 9:
+			textId = 0x21a;
+			break;
+		case 10:
+			textId = (-(unsigned int) ((p_flags & 4) != 0) & 10) + 0x42;
+			break;
+		default:
+			return;
+		}
+		a.m_x = g_unk0x532618;
+		a.m_y = g_unk0x53261c;
+		b.m_x = g_unk0x532620;
+		b.m_y = g_unk0x532624;
+		flag = 1;
+		break;
+	default:
+		return;
+	}
+
+	FUN_00460070();
+	wchar_t* text = 0;
+	g_unk0x55446c->FUN_004b78c0(textId, &text);
+	m_time = p_time;
+	m_id = 0;
+	m_bubble = m_manager->FUN_00438fd0(text, &a, &b, 0, flag, 2, p_arg);
 }
 
 // FUNCTION: LEGORACERS2 0x45fe80
