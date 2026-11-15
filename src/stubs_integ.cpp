@@ -365,8 +365,6 @@ cStaticChar::cStaticChar(sUnk0x56e2a0* p_desc) : cObject(9, 0, 0)
 {
 }
 
-// STUB: LEGORACERS2 0x4c4200
-void sUnk0x4faef0Owner::FUN_004c4200(const sVec3* p_pos, sVec3* p_a, sVec3* p_b) {}
 // GLOBAL: LEGORACERS2 0x56e2a0
 sUnk0x56e2a0 g_unk0x56e2a0;
 

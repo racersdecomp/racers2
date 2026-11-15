@@ -7,8 +7,8 @@
 
 // Compilation unit 0x4c3f20 - 0x4c4e90 (cTerrain2 collision queries): 0x4c3f20 (jmp thunk) /
 // 0x4c3f30: compiler-generated initialiser of this unit's g_twoPi (from maths.h), not annotated.
-// 0x4c4140, 0x4c41a0, 0x4c4200 and 0x4c4cb0 are also in this unit; they are still
-// sUnk0x4faef0Owner stubs in stubs.cpp (that placeholder is really cTerrain2).
+// 0x4c4140, 0x4c41a0, 0x4c4200 and 0x4c4cb0 are members of the sUnk0x4faef0Owner placeholder, which
+// is really cTerrain2 (the other users of this class go through that name).
 
 // Per-vertex "hole" flags of the patch built by FUN_004c46e0, one per vertex (91 = 10 * 9 + 1).
 // GLOBAL: LEGORACERS2 0x67a51c
@@ -381,4 +381,111 @@ void sUnk0x4faef0Owner::FUN_004c4cb0(cUnk0x4faef0* p_hull, void* p_a, int p_b)
 
 	p_hull->m_mesh.m_numTris = 0;
 	p_hull->m_mesh.m_numVerts = 0;
+}
+
+// The terrain surface under a point: p_a gets the point moved onto the surface, p_b the surface
+// normal (both in world space); returns 1, or 0 (p_a the point itself, p_b up) off the terrain or
+// over a hole.
+// FUNCTION: LEGORACERS2 0x4c4200
+int sUnk0x4faef0Owner::FUN_004c4200(const sVec3* p_pos, sVec3* p_a, sVec3* p_b)
+{
+	cTerrain2* terrain = (cTerrain2*) this;
+	sVec3 pos = *p_pos;
+	sTerrainPoint* points[4];
+	sVec3 verts[4];
+	sVec3 up;
+	int xMin;
+	int zMin;
+	int xMax;
+	int zMax;
+	int x;
+	int z;
+	int i;
+
+	sVec3* position = terrain->cObject::m_unk0x54->VTable0x14();
+	pos.m_x = pos.m_x - position->m_x;
+	pos.m_y = pos.m_y - position->m_y;
+	pos.m_z = pos.m_z - position->m_z;
+	pos.FUN_004a4e50(*terrain->cObject::m_unk0x54->VTable0x18());
+
+	if (!terrain->FUN_004c4d30(&pos, 0.0f, &xMin, &zMin, &xMax, &zMax)) {
+		goto flat;
+	}
+
+	i = 0;
+
+	for (x = xMin; x <= xMin + 1; x++) {
+		for (z = zMin; z <= zMin + 1; z++) {
+			sTerrainPoint* point = terrain->FUN_004cb630(x, z);
+			points[i] = point;
+			verts[i].m_x = ((float) x - terrain->m_unk0x164) * terrain->m_scaleX;
+			verts[i].m_y = (float) point->m_height * terrain->m_scaleY;
+			verts[i].m_z = ((float) z - terrain->m_unk0x168) * terrain->m_scaleZ;
+			i++;
+		}
+	}
+
+	if (points[3]->m_flags & 1) {
+		goto flat;
+	}
+
+	if (pos.m_x - verts[0].m_x <= 0.0001f
+		|| (pos.m_z - verts[0].m_z) / (pos.m_x - verts[0].m_x)
+			<= (verts[3].m_z - verts[0].m_z) / (verts[3].m_x - verts[0].m_x)) {
+		verts[1].m_x = verts[3].m_x;
+		verts[1].m_z = verts[3].m_z;
+		verts[1].m_y = verts[3].m_y;
+		verts[3].m_z = verts[2].m_z;
+		verts[3].m_y = verts[2].m_y;
+	} else {
+		verts[2].m_x = verts[3].m_x;
+	}
+
+	{
+		sVec3 a;
+		sVec3 b;
+		sVec3 n;
+
+		a.m_x = verts[1].m_x - verts[0].m_x;
+		a.m_y = verts[1].m_y - verts[0].m_y;
+		a.m_z = verts[1].m_z - verts[0].m_z;
+		b.m_x = verts[2].m_x - verts[1].m_x;
+		b.m_y = verts[3].m_y - verts[1].m_y;
+		b.m_z = verts[3].m_z - verts[1].m_z;
+		n.m_z = b.m_y * a.m_x - a.m_y * b.m_x;
+		n.m_x = b.m_z * a.m_y - b.m_y * a.m_z;
+		n.m_y = a.m_z * b.m_x - b.m_z * a.m_x;
+
+		float absY = (float) fabs(n.m_y);
+
+		if (absY < 0.00001f) {
+			return 0;
+		}
+
+		*p_a = pos;
+		sVec3 d;
+		d.m_x = 0.0f;
+		d.m_y = ((n.m_y * verts[0].m_y + n.m_z * verts[0].m_z + n.m_x * verts[0].m_x)
+					- (n.m_y * pos.m_y + n.m_z * pos.m_z + n.m_x * pos.m_x))
+			/ n.m_y;
+		d.m_z = 0.0f;
+		*p_a += d;
+		n.FUN_004a4c80();
+		*p_b = n;
+		p_a->FUN_004a4e00(*terrain->cObject::m_unk0x54->VTable0x18());
+		*p_a += *terrain->cObject::m_unk0x54->VTable0x14();
+		p_b->FUN_004a4e00(*terrain->cObject::m_unk0x54->VTable0x18());
+		return 1;
+	}
+
+flat:
+	up.m_x = 0.0f;
+	up.m_y = 1.0f;
+	up.m_z = 0.0f;
+	*p_a = pos;
+	*p_b = up;
+	p_a->FUN_004a4e00(*terrain->cObject::m_unk0x54->VTable0x18());
+	*p_a += *terrain->cObject::m_unk0x54->VTable0x14();
+	p_b->FUN_004a4e00(*terrain->cObject::m_unk0x54->VTable0x18());
+	return 0;
 }
