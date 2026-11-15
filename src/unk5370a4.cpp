@@ -20,26 +20,26 @@ cUnk0x5370a4* FUN_004f5d60()
 }
 
 // FUNCTION: LEGORACERS2 0x4f5dd0
-int cUnk0x53709c::VTable0x04(sSkin* p_skin)
+int cUnk0x53709c::VTable0x04(cUnk0x4e7f10* p_skin)
 {
 	sMatrix33 rots[64];
 	sVec3 trans[64];
 	float scale = 0.00390625f;
 
-	if (p_skin->m_dirty == 0) {
+	if (p_skin->m_unk0x14 == 0) {
 		return 1;
 	}
-	p_skin->m_dirty = 0;
+	p_skin->m_unk0x14 = 0;
 
-	int numBones = p_skin->m_owner->m_numBones;
-	sSkinBone* bone = p_skin->m_owner->m_bones;
+	int numBones = p_skin->m_unk0x00->m_numBones;
+	sSkinBone* bone = p_skin->m_unk0x00->m_bones;
 	for (int b = 0; b < numBones; b++, bone++) {
 		rots[b].FUN_004a4d30(&bone->m_rot);
 		trans[b] = bone->m_pos;
 	}
 
-	sSkinVertex* vertex = p_skin->m_vertices;
-	for (int i = p_skin->m_numVertices; i > 0; i--, vertex++) {
+	sSkinVertex* vertex = ((sSkinVertex*) p_skin->m_blend);
+	for (int i = p_skin->m_unk0x0c; i > 0; i--, vertex++) {
 		sSkinInfluence* inf = &vertex->m_inf[0];
 		sMatrix33& r = rots[inf->m_bone];
 		sVec3& t = trans[inf->m_bone];
@@ -71,15 +71,15 @@ int cUnk0x53709c::VTable0x04(sSkin* p_skin)
 		}
 	}
 
-	sSkinMeshList* list = p_skin->m_lists;
+	sBlendVertex* list = p_skin->m_vertices;
 	sModelMesh* mesh = p_skin->m_model->m_groups[0].m_meshes;
-	for (int m = p_skin->m_numMeshes; m > 0; m--, mesh++, list++) {
+	for (int m = p_skin->m_numVertices; m > 0; m--, mesh++, list++) {
 		cVertexBufferView* buffer = mesh->m_unk0x0c;
 		int count = list->m_count;
 		buffer->VTable0x1c(1);
 		if (buffer->VTable0x04(0, count, 1, 0) == 1) {
-			short* index = list->m_indices;
-			sSkinVertex* vertices = p_skin->m_vertices;
+			short* index = list->m_lookup;
+			sSkinVertex* vertices = (sSkinVertex*) p_skin->m_blend;
 			char* dst = (char*) buffer->VTable0x54(0);
 			int stride = buffer->VTable0x2c();
 			dst -= stride;

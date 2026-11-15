@@ -549,12 +549,6 @@ void sVec3Sub::FUN_0043d230(const sVec3&)
 {
 }
 
-// autostub: ?FUN_0045faf0@cVoicePlayer@@QAEXIHMH@Z
-// STUB: LEGORACERS2 0x45faf0
-void cVoicePlayer::FUN_0045faf0(unsigned int, int, float, int)
-{
-}
-
 // autostub: ?FUN_00473140@@YAPBUDIEFFECT@@HMMM@Z
 // STUB: LEGORACERS2 0x473140
 const DIEFFECT* FUN_00473140(int, float, float, float)
@@ -565,12 +559,6 @@ const DIEFFECT* FUN_00473140(int, float, float, float)
 // autostub: ?FUN_00478be0@cScreenFade@@QAEXXZ
 // STUB: LEGORACERS2 0x478be0
 void cScreenFade::FUN_00478be0()
-{
-}
-
-// autostub: ?FUN_0047a330@cSkidmark@@QAEXXZ
-// STUB: LEGORACERS2 0x47a330
-void cSkidmark::FUN_0047a330()
 {
 }
 

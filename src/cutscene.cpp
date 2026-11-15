@@ -2,6 +2,9 @@
 #include "cutscene.h"
 
 #include "unk447190.h"
+#include "eventlist.h"
+#include "splinelinker.h"
+#include "carbuilderwheel.h"
 
 #include <string.h>
 
@@ -61,9 +64,68 @@ cCutscene::~cCutscene()
 {
 }
 
-// STUB: LEGORACERS2 0x47f0b0
+// The description of the two overlay objects (a cSplineLinker, 0x84 bytes), a static of the
+// initialiser: type 10, "NoName", everything else empty.
+struct sCutsceneOverlayDesc : public sSplineLinkerDesc {
+	sCutsceneOverlayDesc()
+	{
+		m_flags = 10;
+		m_name = sName24("NoName");
+		m_parentName = sName24(g_unk0x553888);
+		*(sName24*) &m_placement = sName24(g_unk0x553888);
+		*(sName24*) ((char*) this + 0x4c) = sName24(g_unk0x553888);
+		m_unk0x64 = 0.0f;
+		m_unk0x68 = 1;
+		m_unk0x6c = 0.0f;
+		m_unk0x70 = 0.0f;
+		m_unk0x74 = 0.0f;
+		m_unk0x78 = 0.0f;
+		m_unk0x7c = 0.0f;
+		m_unk0x80 = 0;
+	}
+	~sCutsceneOverlayDesc() {}
+};
+
+// Initialise: create the 12 camera rigs and the two overlays, build the event list and prepare
+// the events (events of type 2 after the others).
+// FUNCTION: LEGORACERS2 0x47f0b0
 void cCutscene::FUN_004a2f10()
 {
+	if (!(m_flags & 0x800000)) {
+		m_unk0x6c = new cUnk0x47c060[12];
+
+		static sCutsceneOverlayDesc s_desc;
+
+		int i;
+		for (i = 0; i < 2; i++) {
+			cSplineLinker* overlay = new cSplineLinker(&s_desc);
+			m_overlays[i] = (cUnk0x4d6b00*) overlay;
+			overlay->FUN_004a2f10();
+			FUN_inline_SetFlag(&overlay->m_flags, 4);
+		}
+
+		if (g_unk0x53e3c0->m_unk0x04 != 0 || g_unk0x554450 == 6) {
+			((cEventList*) this)->FUN_0047cd00();
+		}
+
+		for (i = 0; i < m_numEvents; i++) {
+			if (m_events[i]->m_type != 2) {
+				m_events[i]->VTable0x04();
+			}
+		}
+
+		for (i = 0; i < m_numEvents; i++) {
+			if (m_events[i]->m_type == 2) {
+				m_events[i]->VTable0x04();
+			}
+		}
+
+		for (i = 0; i < 12; i++) {
+			m_unk0x6c[i].FUN_0047c090();
+		}
+	}
+
+	cObject::FUN_004a2f10();
 }
 
 // The sound manager (FUN_004af2f0(1)); slot 0x3c releases a slot's handle.
