@@ -49,6 +49,28 @@ struct sRect {
 	int m_bottom; // 0x0c
 };
 
+// Source description of a texture upload (only the bytes the texture code reads are known).
+struct sTextureSource {
+	char m_unk0x00[0x0c];
+	unsigned char m_bpp;        // 0x0c 8, 16, 24 or 32
+	char m_unk0x0d[2];
+	unsigned char m_unk0x0f;    // 0x0f bit 3: has alpha
+};
+
+// Entry of cDisplay's table at 0x23960 (0x40 of them, count at 0x2395c), 0x28 bytes. The name is a guess.
+class cTextureEntrySub {
+public:
+	void FUN_004ae660(int p_format); // fills the channel masks for a D3DFORMAT
+
+	char m_unk0x00[0x20];
+};
+
+struct sTextureEntry {
+	int m_unk0x00;              // 0x00 format
+	int m_unk0x04;              // 0x04
+	cTextureEntrySub m_sub;     // 0x08
+};
+
 // Texture slot; cDisplay has 800 of them at 0x38d8 (constructor 0x4abe50).
 // VTABLE: LEGORACERS2 0x5358e4
 // SIZE 0xa0
@@ -66,13 +88,18 @@ public:
 	virtual void VTable0x24();
 
 	void FUN_004da020();
+	int FUN_004da490(void** p_bits, int p_unused, int* p_pitch);
+	void FUN_004da500(int p_unused);
+	void FUN_004da540(int p_unused);
+	void FUN_004db920(const sTextureSource* p_source, int p_totalPhys);
+	void FUN_004dbfb0(int p_index);
 
 	unsigned short m_unk0x04;             // 0x04
 	unsigned char m_flags;                // 0x06 bit 0: in use
 	unsigned char m_unk0x07;              // 0x07
-	char m_unk0x08[0x98 - 0x08];          // 0x08
-	IDirect3DBaseTexture8* m_d3dTexture;  // 0x98
-	unsigned int m_d3dFlags;              // 0x9c bit 3: cube texture
+	char m_unk0x08[0x94 - 0x08];          // 0x08
+	IDirect3DBaseTexture8* m_d3dTextures[2]; // 0x94 (0x98 is the one tested by 0x4da020)
+	unsigned int m_d3dFlags;              // 0x9c bit 3: cube texture, bit 4, bit 5, bits 6-7 bpp code
 };
 
 // 5000 of these at cDisplay+0x28768 (constructor 0x4abde0).
@@ -185,7 +212,7 @@ public:
 	virtual void VTable0x0d8();                                         // 0x0d8: 0x4da5e0
 	virtual void VTable0x0dc();                                         // 0x0dc: 0x4db650
 	virtual void VTable0x0e0();                                         // 0x0e0: 0x4d9cb0
-	virtual void VTable0x0e4();                                         // 0x0e4: 0x4da1e0
+	virtual void VTable0x0e4(int p_index);                              // 0x0e4: 0x4da1e0
 	virtual void VTable0x0e8();                                         // 0x0e8: 0x4aeb30
 	virtual void VTable0x0ec();                                         // 0x0ec: 0x4d9dc0
 	virtual void VTable0x0f0();                                         // 0x0f0: 0x4dfd80
@@ -199,7 +226,7 @@ public:
 	virtual void VTable0x110();                                         // 0x110: 0x4aeb50
 	virtual cTexture* GetTexture(int p_index);                          // 0x114: 0x4ac040
 	virtual void VTable0x118();                                         // 0x118: 0x4ea460
-	virtual void VTable0x11c();                                         // 0x11c: 0x4db900
+	virtual void VTable0x11c(int p_index, int p_value);                  // 0x11c: 0x4db900
 	virtual void VTable0x120();                                         // 0x120: 0x4dfd10
 	virtual void VTable0x124(int);                                      // 0x124: 0x4e0560
 	virtual float GetUnk0xc7a2c();                                      // 0x128: 0x4ac060
@@ -222,11 +249,11 @@ public:
 	virtual UINT GetModeCount();                                        // 0x16c: 0x4ad5a0
 	virtual void GetMode(UINT p_mode, int* p_width, int* p_height, int* p_bpp, int* p_refresh); // 0x170: 0x4ad5c0
 	virtual int SetMode(int p_width, int p_height, int p_bpp, int p_refresh); // 0x174: 0x4ad640
-	virtual void VTable0x178();                                         // 0x178: 0x4dc4c0
+	virtual int VTable0x178();                                          // 0x178: 0x4dc4c0
 	virtual void SetUnk0x80c(int p_value);                              // 0x17c: 0x4ac0f0
 	virtual void SetUnk0x810(int p_value);                              // 0x180: 0x4ac100
 	virtual int GetUnk0x7ec();                                          // 0x184: 0x4ac110
-	virtual void VTable0x188();                                         // 0x188: 0x4dc510
+	virtual void VTable0x188(int p_value);                              // 0x188: 0x4dc510
 	virtual int VTable0x18c();                                          // 0x18c: 0x4dc250
 	virtual void VTable0x190();                                         // 0x190: 0x4aeb70
 	virtual void VTable0x194();                                         // 0x194: 0x4aec60
@@ -246,6 +273,13 @@ public:
 	void FUN_004bf0f0(int p_id);
 	void FUN_004bf6e0();
 	void FUN_004dfec0(float* p_colour);
+	void FUN_004d8800(int p_value);
+	void FUN_004d9ae0(int* p_width, int* p_height);
+	int FUN_004dc210(D3DFORMAT p_format);
+	int FUN_004da240(int p_a, int p_b, int p_c);
+	int FUN_004aeac0(int p_rect, IDirect3DSurface8* p_surface, D3DLOCKED_RECT* p_out);
+	int FUN_004aeaf0(IDirect3DSurface8* p_surface);
+	void FUN_004d8c90(int p_a, int p_b, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect);
 	void FUN_004bf7a0(int p_id, D3DLIGHT8** p_out);
 	void FUN_004bf7c0(int p_id, const sVec3* p_position, const sVec3* p_direction, float p_range);
 	sLightSlot* FUN_004bf840(int p_id);
@@ -256,7 +290,9 @@ public:
 	void FUN_004dc590(int p_value);
 	void FUN_004ec2c0(int p_value);
 
-	char m_unk0x04[0x73c - 0x04];                 // 0x0004
+	char m_unk0x04[0x4d8 - 0x04];                 // 0x0004
+	int m_unk0x4d8;                               // 0x04d8
+	char m_unk0x4dc[0x73c - 0x4dc];               // 0x04dc
 	float m_unk0x73c[16];                         // 0x073c identity matrix
 	char m_unk0x77c[0x7ac - 0x77c];               // 0x077c
 	IDirect3D8* m_d3d;                            // 0x07ac
@@ -274,13 +310,15 @@ public:
 	int m_unk0x818;                               // 0x0818
 	DWORD m_totalPhys;                            // 0x081c
 	sAdapterInfo* m_curAdapter;                   // 0x0820
-	char m_unk0x824[0x864 - 0x824];               // 0x0824
+	sTextureEntry* m_unk0x824[16];               // 0x0824 [0-7] and [8-15] point into the table at 0x23960
 	sAdapterInfo m_adapters[10];                  // 0x0864
 	int m_numAdapters;                            // 0x38d4
 	cTexture m_textures[800];                     // 0x38d8
 	int m_unk0x22cd8;                             // 0x22cd8
 	int m_unk0x22cdc[800];                        // 0x22cdc
-	char m_unk0x2395c[0x24520 - 0x2395c];         // 0x2395c
+	int m_numEntries;                             // 0x2395c
+	sTextureEntry m_entries[0x40];                // 0x23960
+	char m_unk0x24360[0x24520 - 0x24360];         // 0x24360
 	int m_unk0x24520;                             // 0x24520
 	char m_unk0x24524[0x2456c - 0x24524];         // 0x24524
 	DWORD m_vbUsage;                              // 0x2456c 0 or D3DUSAGE_WRITEONLY

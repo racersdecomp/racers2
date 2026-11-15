@@ -1367,3 +1367,31 @@ int cObject::VTable0x18(float p_time)
 void cDisplay::FUN_004dfec0(float* p_colour)
 {
 }
+
+// STUB: LEGORACERS2 0x4ae660
+void cTextureEntrySub::FUN_004ae660(int p_format)
+{
+}
+
+// STUB: LEGORACERS2 0x4aeac0
+int cDisplay::FUN_004aeac0(int p_rect, IDirect3DSurface8* p_surface, D3DLOCKED_RECT* p_out)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4aeaf0
+int cDisplay::FUN_004aeaf0(IDirect3DSurface8* p_surface)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4d8c90
+void cDisplay::FUN_004d8c90(int p_a, int p_b, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect)
+{
+}
+
+// STUB: LEGORACERS2 0x4da240
+int cDisplay::FUN_004da240(int p_a, int p_b, int p_c)
+{
+	return 0;
+}
