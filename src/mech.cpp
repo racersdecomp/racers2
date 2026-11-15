@@ -175,8 +175,8 @@ int cAIObject0x445ef0::VTable0x18(float p_time)
 
 	unsigned int bits = *(unsigned int*) FUN_0044a4f0(0);
 	int analog = ((signed char*) &bits)[2];
-	float steer = 0.0f;
 	float value = analog * 0.007874016f;
+	float steer = 0.0f;
 	if (value > 0.1f) {
 		steer = 100.0f;
 	}

@@ -25,8 +25,8 @@ static inline void SetPoint(sPoint2* p_p, sVec2 p_v)
 
 static inline float AbsF(float p_x)
 {
-	*(unsigned int*) &p_x &= 0x7fffffff;
-	return p_x;
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
 }
 
 // FUNCTION: LEGORACERS2 0x4196f0
@@ -424,10 +424,10 @@ void cMenuVolume::VTable0x00()
 	if (y < m_boundsMin.m_y) {
 		m_boundsMin.m_y = y;
 	}
-	if (m_boundsMax.m_x < right) {
+	if (right > m_boundsMax.m_x) {
 		m_boundsMax.m_x = right;
 	}
-	if (m_boundsMax.m_y < height + y) {
+	if (height + y > m_boundsMax.m_y) {
 		m_boundsMax.m_y = height + y;
 	}
 
@@ -444,10 +444,10 @@ void cMenuVolume::VTable0x00()
 		if (py < m_boundsMin.m_y) {
 			m_boundsMin.m_y = py;
 		}
-		if (m_boundsMax.m_x < size.m_x + px) {
+		if (size.m_x + px > m_boundsMax.m_x) {
 			m_boundsMax.m_x = size.m_x + px;
 		}
-		if (m_boundsMax.m_y < size.m_y + py) {
+		if (size.m_y + py > m_boundsMax.m_y) {
 			m_boundsMax.m_y = size.m_y + py;
 		}
 		sprite++;
@@ -589,8 +589,8 @@ int cMenuSlider::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 	if (cursor && cursor->m_enabled) {
 		int any = 0;
 		int hits[4];
-		int* hit = hits;
 		sOverlaySprite** sprite = m_sprites;
+		int* hit = hits;
 		int i = 4;
 		do {
 			if (cursor->FUN_00424220(*sprite)) {
@@ -1100,7 +1100,7 @@ int cMenuChoice2::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 		}
 		sPoint2 mouse;
 		cursor->FUN_00424130((sVec2*) &mouse);
-		if (0.0001f < AbsF(m_mouseX - mouse.m_x) || 0.0001f < AbsF(m_mouseY - mouse.m_y)) {
+		if (AbsF(m_mouseX - mouse.m_x) > 0.0001f || AbsF(m_mouseY - mouse.m_y) > 0.0001f) {
 			if (*hover != -1) {
 				m_selected = *hover;
 			}
@@ -1171,21 +1171,24 @@ void cMenuChoice2::VTable0x00()
 	do {
 		cOverlayText* t = *text;
 		if (t->m_text[0] != 0) {
-			float x = t->m_desc.m_x;
-			float y = t->m_desc.m_y;
-			float right = x + t->m_width;
-			float height = t->FUN_004b3ec0();
-			if (x < m_boundsMin.m_x) {
-				m_boundsMin.m_x = x;
+			sPoint2 min;
+			sPoint2 max;
+			float width = t->m_width;
+			max.m_x = min.m_x = t->m_desc.m_x;
+			max.m_y = min.m_y = t->m_desc.m_y;
+			max.m_x = max.m_x + width;
+			max.m_y = max.m_y + t->FUN_004b3ec0();
+			if (min.m_x < m_boundsMin.m_x) {
+				m_boundsMin.m_x = min.m_x;
 			}
-			if (y < m_boundsMin.m_y) {
-				m_boundsMin.m_y = y;
+			if (min.m_y < m_boundsMin.m_y) {
+				m_boundsMin.m_y = min.m_y;
 			}
-			if (m_boundsMax.m_x < right) {
-				m_boundsMax.m_x = right;
+			if (max.m_x > m_boundsMax.m_x) {
+				m_boundsMax.m_x = max.m_x;
 			}
-			if (m_boundsMax.m_y < height + y) {
-				m_boundsMax.m_y = height + y;
+			if (max.m_y > m_boundsMax.m_y) {
+				m_boundsMax.m_y = max.m_y;
 			}
 		}
 		text++;
@@ -1203,10 +1206,11 @@ int cMenuNumber::FUN_0041b840()
 		m_digits[1] = 0;
 		return value / 10;
 	}
+	int tens = value / 10;
 	m_digits[1] = digit + '0';
 	m_digits[2] = 0;
-	m_digits[0] = (char) ((value / 10) % 10) + '0';
-	return (value / 10) / 10;
+	m_digits[0] = (char) (tens % 10) + '0';
+	return tens / 10;
 }
 
 // FUNCTION: LEGORACERS2 0x41b8a0
@@ -1316,10 +1320,10 @@ void cMenuNumber::VTable0x00()
 	if (y < m_boundsMin.m_y) {
 		m_boundsMin.m_y = y;
 	}
-	if (m_boundsMax.m_x < right) {
+	if (right > m_boundsMax.m_x) {
 		m_boundsMax.m_x = right;
 	}
-	if (m_boundsMax.m_y < height + y) {
+	if (height + y > m_boundsMax.m_y) {
 		m_boundsMax.m_y = height + y;
 	}
 	m_value = saved;
@@ -1467,10 +1471,10 @@ void cMenuChoice::VTable0x00()
 			if (y < m_boundsMin.m_y) {
 				m_boundsMin.m_y = y;
 			}
-			if (m_boundsMax.m_x < width + x) {
+			if (width + x > m_boundsMax.m_x) {
 				m_boundsMax.m_x = width + x;
 			}
-			if (m_boundsMax.m_y < y + height) {
+			if (y + height > m_boundsMax.m_y) {
 				m_boundsMax.m_y = y + height;
 			}
 			i++;

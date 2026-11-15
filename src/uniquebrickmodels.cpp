@@ -528,9 +528,9 @@ void cUniqueBricks::FUN_00405820(sUniqueBrick* p_brick)
 int FUN_004059a0(const char* p_needle, const char* p_haystack)
 {
 	int needleLength = (int) strlen(p_needle);
-	int matched = 0;
 	int start = 0;
 	int length = (int) strlen(p_haystack);
+	int matched = 0;
 	for (; start < length;) {
 		if (p_needle[matched] == p_haystack[matched + start]) {
 			matched++;
@@ -557,13 +557,7 @@ int cUniqueBricks::FUN_00405a00(sModelMesh* p_mesh)
 		id = layer->m_unk0x04.m_unk0x00;
 	}
 	char* name = ((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x114(id)->m_name;
-	if (FUN_004059a0("PIN", name) && !FUN_004059a0("PINK", name)) {
-		return p_mesh->m_unk0x0c->VTable0x30();
-	}
-	if (FUN_004059a0("HOLE", name)) {
-		return p_mesh->m_unk0x0c->VTable0x30();
-	}
-	if (FUN_004059a0("UND", name)) {
+	if ((FUN_004059a0("PIN", name) && !FUN_004059a0("PINK", name)) || FUN_004059a0("HOLE", name) || FUN_004059a0("UND", name)) {
 		return p_mesh->m_unk0x0c->VTable0x30();
 	}
 	return 0;
@@ -704,10 +698,7 @@ int cUniqueBricks::FUN_00405cf0(int p_brick, int p_rot, sVec3* p_out, int p_flag
 int cUniqueBricks::FUN_00405ed0(sModelMesh* p_mesh)
 {
 	sUnk0x08* layer = p_mesh->FUN_inline_FindLayer(0);
-	int id = -1;
-	if (layer) {
-		id = layer->m_unk0x04.m_unk0x00;
-	}
+	int id = layer ? layer->m_unk0x04.m_unk0x00 : -1;
 	char* name = ((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x114(id)->m_name;
 	if (FUN_004059a0("SEAT_POS", name)) {
 		return p_mesh->m_unk0x0c->VTable0x30();

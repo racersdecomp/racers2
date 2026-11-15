@@ -83,12 +83,12 @@ cGfTipBox::cGfTipBox()
 void cGfTipBox::FUN_00417d40()
 {
 	m_kind = -1;
-	m_unk0x64 = -1;
-	m_style = -1;
 	m_source = 0;
 	m_phase = 0;
-	m_timer = 0.0f;
 	m_velocity = sVec2(0.0f, 0.0f);
+	m_timer = 0.0f;
+	m_unk0x64 = -1;
+	m_style = -1;
 	m_newStyle = -1;
 	m_pos = sVec2(0.0f, 0.0f);
 	m_newPos = sVec2(0.0f, 0.0f);
@@ -107,35 +107,39 @@ void cGfTipBox::FUN_00417d40()
 // FUNCTION: LEGORACERS2 0x417e40
 void cGfTipBox::FUN_00417e40(int p_kind, void* p_source)
 {
-	int main = 0;
 	int extra = 0;
+	int main = 0;
 	m_kind = p_kind;
 	m_source = p_source;
-	if (p_kind == 1) {
+	switch (p_kind) {
+	case 1: {
 		cMenuItem* item = (cMenuItem*) p_source;
 		int flag = item->m_unk0x24;
+		cUnk0x5544a8* mgr = g_unk0x5544a8;
 		if (flag == 0) {
 			m_newStyle = 3;
 		}
-		else if ((~g_unk0x5544a8->m_unk0x218 & 1) == 0) {
+		else if ((~mgr->m_unk0x218 & 1) == 0) {
 			m_newStyle = 0;
 		}
 		else {
 			m_newStyle = 1;
 		}
 		m_newHasExtra = item->m_unk0x20;
-		m_type = 6;
+		int type = 6;
 		if (flag == 0) {
-			m_type = 7;
+			type = 7;
 		}
+		m_type = type;
 		FUN_00419090(m_newStyle, &m_newPos, &m_newSize, &m_newExtraPos, &m_newExtraSize, &m_newDim);
 		m_timer = g_tipGrowStart;
 		m_phase = 3;
 		FUN_00418a10(3);
-		extra = m_newHasExtra;
 		main = 1;
+		extra = m_newHasExtra;
+		break;
 	}
-	else if (p_kind == 2) {
+	case 2:
 		m_newStyle = 0;
 		m_newHasExtra = 0;
 		m_type = 10;
@@ -145,8 +149,8 @@ void cGfTipBox::FUN_00417e40(int p_kind, void* p_source)
 		FUN_00418a10(3);
 		main = 1;
 		extra = 0;
-	}
-	else if (p_kind == 3) {
+		break;
+	case 3:
 		m_newStyle = 0;
 		m_newHasExtra = 0;
 		FUN_00419090(0, &m_newPos, &m_newSize, &m_newExtraPos, &m_newExtraSize, &m_newDim);
@@ -155,6 +159,7 @@ void cGfTipBox::FUN_00417e40(int p_kind, void* p_source)
 		FUN_00418a10(3);
 		main = 1;
 		extra = 0;
+		break;
 	}
 	FUN_00417fd0(main, extra);
 	FUN_004187f0();
@@ -298,11 +303,11 @@ void cGfTipBox::FUN_00418280(float p_time)
 		}
 		else {
 			m_newPos.m_x = pos.m_x;
-			m_newSize.m_x = size.m_x;
 			m_newPos.m_y = pos.m_y;
+			m_newSize.m_x = size.m_x;
 			m_newSize.m_y = size.m_y;
-			m_phase = 3;
 			m_timer = g_tipGrowStart;
+			m_phase = 3;
 			FUN_00418a10(3);
 		}
 	}
@@ -371,8 +376,8 @@ void cGfTipBox::FUN_00418280(float p_time)
 		}
 		if (m_style != -1) {
 			sPoint2 v = m_velocity;
-			m_size.m_x = v.m_x * step + m_size.m_x;
 			m_size.m_y = v.m_y * step + m_size.m_y;
+			m_size.m_x = v.m_x * step + m_size.m_x;
 			FUN_00418ba0(m_style, &m_pos, &m_size, 0);
 		}
 		p_time = p_time - step;
@@ -403,42 +408,43 @@ void cGfTipBox::FUN_00418280(float p_time)
 // FUNCTION: LEGORACERS2 0x4187f0
 void cGfTipBox::FUN_004187f0()
 {
-	float x = m_size.m_x * -0.5f + m_pos.m_x;
-	float y = m_size.m_y * -0.5f + m_pos.m_y;
-	sPoint2 corner;
-	sPoint2 min;
-	sPoint2 max;
-	sPoint2 extraMin;
-	sPoint2 extraMax;
-	if (m_style == 2) {
-		corner = g_tipCornerStyle2;
-	}
-	else if (m_style == 3) {
-		corner = g_tipCornerStyle3;
-	}
-	else {
-		corner = g_tipCornerDefault;
-	}
-	min.m_x = corner.m_x + x;
-	min.m_y = y + corner.m_y;
-	max.m_x = (x + m_size.m_x) - corner.m_x;
-	max.m_y = (y + m_size.m_y) - corner.m_y;
-	switch (m_kind) {
-	case 0:
-		((cUnk0x5544a8*) m_source)->FUN_004236a0((sVec2*) &min, (sVec2*) &max);
-		if (m_hasExtra) {
-			extraMin = m_extraPos;
-			extraMax.m_x = extraMin.m_x + m_extraSize.m_x;
-			extraMax.m_y = extraMin.m_y + m_extraSize.m_y;
-			((cUnk0x5544a8*) m_source)->FUN_00423710((sVec2*) &extraMin, (sVec2*) &extraMax);
-		}
-		break;
-	case 1:
+	sVec2 min = m_size;
+	min *= -0.5f;
+	min += m_pos;
+	sVec2 max = min;
+	max += m_size;
+	sVec2 corner;
+	switch (m_style) {
 	case 2:
-		((cMenuItem*) m_source)->VTable0x14((sVec2*) &min, (sVec2*) &max);
+		corner = g_tipCornerStyle2;
 		break;
 	case 3:
-		((cTextPair*) m_source)->FUN_00423d00((sVec2*) &min, (sVec2*) &max);
+		corner = g_tipCornerStyle3;
+		break;
+	default:
+		corner = g_tipCornerDefault;
+		break;
+	}
+	min += corner;
+	max -= corner;
+	switch (m_kind) {
+	case 0: {
+		cUnk0x5544a8* mgr = (cUnk0x5544a8*) m_source;
+		mgr->FUN_004236a0(&min, &max);
+		if (m_hasExtra) {
+			sVec2 extraMin = m_extraPos;
+			sVec2 extraMax = extraMin;
+			extraMax += m_extraSize;
+			mgr->FUN_00423710(&extraMin, &extraMax);
+		}
+		break;
+	}
+	case 1:
+	case 2:
+		((cMenuItem*) m_source)->VTable0x14(&min, &max);
+		break;
+	case 3:
+		((cTextPair*) m_source)->FUN_00423d00(&min, &max);
 		break;
 	}
 }
@@ -457,115 +463,97 @@ void cGfTipBox::FUN_004189a0()
 // FUNCTION: LEGORACERS2 0x418a10
 void cGfTipBox::FUN_00418a10(int p_phase)
 {
-	float tx;
-	float ty;
-	float cx;
-	float cy;
+	sVec2 target;
+	sVec2 cur;
 	float inv;
 	switch (p_phase) {
 	case 1:
-		tx = 0.0f;
-		ty = m_extraSize.m_y;
-		cx = m_extraSize.m_x;
-		cy = m_extraSize.m_y;
+		target = sVec2(0.0f, m_extraSize.m_y);
+		cur = m_extraSize;
 		inv = 1.0f / g_tipExtraTime;
 		break;
 	case 2:
-		tx = m_size.m_x;
-		ty = 0.0f;
-		cx = m_size.m_x;
-		cy = m_size.m_y;
+		target = sVec2(m_size.m_x, 0.0f);
+		cur = m_size;
 		inv = 1.0f / g_tipMainTime;
 		break;
 	case 3:
 		if (m_size.m_y < 0.01f) {
 			m_size.m_x = m_newSize.m_x;
 		}
-		cx = m_size.m_x;
-		tx = m_newSize.m_x;
+		target = m_newSize;
+		cur = m_size;
 		inv = 1.0f / g_tipMainTime;
-		cy = m_size.m_y;
 		m_style = m_newStyle;
-		m_pos.m_x = m_newPos.m_x;
-		m_pos.m_y = m_newPos.m_y;
+		m_pos = m_newPos;
 		m_dim = m_newDim;
-		ty = m_newSize.m_y;
 		m_hasExtra = m_newHasExtra;
-		m_extraPos.m_x = m_newExtraPos.m_x;
-		m_extraPos.m_y = m_newExtraPos.m_y;
+		m_extraPos = m_newExtraPos;
 		break;
 	case 4:
 		if (m_extraSize.m_x < 0.01f) {
 			m_extraSize.m_y = m_newExtraSize.m_y;
 		}
-		tx = m_newExtraSize.m_x;
-		ty = m_newExtraSize.m_y;
-		cx = m_extraSize.m_x;
+		target = m_newExtraSize;
+		cur = m_extraSize;
 		inv = 1.0f / g_tipExtraTime;
-		cy = m_extraSize.m_y;
 		break;
 	default:
 		return;
 	}
-	m_velocity.m_x = tx;
-	m_velocity.m_y = ty;
-	m_velocity.m_x = m_velocity.m_x - cx;
-	m_velocity.m_y = m_velocity.m_y - cy;
-	m_velocity.m_x = inv * m_velocity.m_x;
-	m_velocity.m_y = inv * m_velocity.m_y;
+	m_velocity = target;
+	m_velocity -= cur;
+	m_velocity *= inv;
 }
 
 // FUNCTION: LEGORACERS2 0x418ba0
 void cGfTipBox::FUN_00418ba0(int p_style, sPoint2* p_pos, sPoint2* p_size, int p_second)
 {
-	sPoint2 corner;
-	sPoint2 origin;
-	sPoint2 piecePos;
-	sPoint2 pieceSize;
-	sPoint2 shadowPos;
+	sVec2 corner;
+	sVec2 origin;
 	sOverlaySprite** mainp;
 	sOverlaySprite** shadowp;
 	int base;
 	int j;
-	float innerW;
-	float innerH;
-	float shadowX;
-	float shadowY;
 	sSpriteTexEntry* entry;
-	if (p_second == 0) {
-		if (p_style == 2) {
-			corner = g_tipShadowStyle2;
-		}
-		else if (p_style == 3) {
-			corner = g_tipShadowStyle3;
-		}
-		else {
-			corner = g_tipShadowDefault;
-		}
-		mainp = &m_main[0];
-		shadowp = &m_shadow[0];
-		origin.m_x = p_size->m_x * -0.5f + p_pos->m_x;
-		origin.m_y = p_size->m_y * -0.5f + p_pos->m_y;
-		if (p_style == 1) {
-			base = 0xbc;
-		}
-		else if (p_style == 2) {
-			base = 0xc5;
-		}
-		else if (p_style == 3) {
-			base = 0xce;
-		}
-		else {
-			base = 0xb3;
-		}
-	}
-	else {
+	if (p_second != 0) {
 		corner = g_tipExtraCorner;
 		mainp = &m_extra[0];
 		shadowp = &m_extraShadow[0];
-		origin.m_x = p_pos->m_x;
-		origin.m_y = p_pos->m_y;
+		origin = *p_pos;
 		base = (-(unsigned int) (p_style != 1) & 0xfffffff7) + 0xe0;
+	}
+	else {
+		switch (p_style) {
+		case 2:
+			corner = g_tipShadowStyle2;
+			break;
+		case 3:
+			corner = g_tipShadowStyle3;
+			break;
+		default:
+			corner = g_tipShadowDefault;
+			break;
+		}
+		mainp = &m_main[0];
+		shadowp = &m_shadow[0];
+		origin = *p_size;
+		origin *= -0.5f;
+		origin += *p_pos;
+		switch (p_style) {
+		case 1:
+			base = 0xbc;
+			break;
+		case 2:
+			base = 0xc5;
+			break;
+		case 3:
+			base = 0xce;
+			break;
+		default:
+			base = 0xb3;
+			break;
+		}
 	}
 	if (p_size->m_x * 0.5f < corner.m_x) {
 		corner.m_x = p_size->m_x * 0.5f;
@@ -573,65 +561,64 @@ void cGfTipBox::FUN_00418ba0(int p_style, sPoint2* p_pos, sPoint2* p_size, int p
 	if (p_size->m_y * 0.5f < corner.m_y) {
 		corner.m_y = p_size->m_y * 0.5f;
 	}
-	innerW = p_size->m_x - (corner.m_x + corner.m_x);
-	innerH = p_size->m_y - (corner.m_y + corner.m_y);
+	sVec2 inner(p_size->m_x - (corner.m_x + corner.m_x), p_size->m_y - (corner.m_y + corner.m_y));
+	sVec2 shadow = *p_size;
 	j = -1;
 	entry = &g_unk0x554488->m_entries[base];
-	shadowX = g_tipShadowScale.m_x * p_size->m_x;
-	shadowY = g_tipShadowScale.m_y * p_size->m_y;
-	pieceSize.m_x = 0.0f;
-	pieceSize.m_y = 0.0f;
-	piecePos.m_x = 0.0f;
-	piecePos.m_y = 0.0f;
+	sVec2 pos(0.0f, 0.0f);
+	sVec2 size(0.0f, 0.0f);
+	shadow.m_x = g_tipShadowScale.m_x * shadow.m_x;
+	shadow.m_y = g_tipShadowScale.m_y * shadow.m_y;
 	while (1) {
 		switch (j) {
 		case 0:
-			piecePos.m_x = (p_size->m_x - corner.m_x) + piecePos.m_x;
+			pos.m_x = (p_size->m_x - corner.m_x) + pos.m_x;
 			break;
 		case 1:
-			piecePos.m_y = (p_size->m_y - corner.m_y) + piecePos.m_y;
+			pos.m_y = (p_size->m_y - corner.m_y) + pos.m_y;
 			break;
 		case 2:
-			piecePos.m_x = piecePos.m_x - (p_size->m_x - corner.m_x);
+			pos.m_x = pos.m_x - (p_size->m_x - corner.m_x);
 			break;
 		case 3:
-			piecePos.m_x = origin.m_x + corner.m_x;
-			pieceSize.m_x = innerW;
-			pieceSize.m_y = corner.m_y;
-			piecePos.m_y = origin.m_y;
+			pos = origin;
+			pos.m_x = origin.m_x + corner.m_x;
+			size.m_x = inner.m_x;
+			size.m_y = corner.m_y;
 			break;
 		case 4:
-			piecePos.m_x = (p_size->m_x - corner.m_x) + origin.m_x;
-			pieceSize.m_x = corner.m_x;
-			pieceSize.m_y = innerH;
-			piecePos.m_y = origin.m_y + corner.m_y;
+			pos = origin;
+			pos.m_x = (p_size->m_x - corner.m_x) + origin.m_x;
+			size.m_x = corner.m_x;
+			size.m_y = inner.m_y;
+			pos.m_y += corner.m_y;
 			break;
 		case 5:
-			piecePos.m_x = origin.m_x + corner.m_x;
-			piecePos.m_y = (p_size->m_y - corner.m_y) + origin.m_y;
-			pieceSize.m_x = innerW;
-			pieceSize.m_y = corner.m_y;
+			pos = origin;
+			pos.m_x = origin.m_x + corner.m_x;
+			pos.m_y = (p_size->m_y - corner.m_y) + pos.m_y;
+			size.m_x = inner.m_x;
+			size.m_y = corner.m_y;
 			break;
 		case 6:
-			piecePos.m_y = origin.m_y + corner.m_y;
-			pieceSize.m_x = corner.m_x;
-			pieceSize.m_y = innerH;
-			piecePos.m_x = origin.m_x;
+			pos = origin;
+			pos.m_y = origin.m_y + corner.m_y;
+			size.m_x = corner.m_x;
+			size.m_y = inner.m_y;
 			break;
 		case 7:
-			piecePos.m_x = origin.m_x + corner.m_x;
-			pieceSize.m_x = innerW;
-			pieceSize.m_y = innerH;
-			piecePos.m_y = origin.m_y + corner.m_y;
+			pos = origin;
+			pos.m_x = origin.m_x + corner.m_x;
+			size = inner;
+			pos.m_y += corner.m_y;
 			break;
 		default:
-			pieceSize.m_x = corner.m_x;
-			piecePos.m_x = origin.m_x;
-			piecePos.m_y = origin.m_y;
-			pieceSize.m_y = corner.m_y;
+			pos = origin;
+			size = corner;
+			break;
 		}
-		(*mainp)->FUN_004b2e40((sVec2*) &piecePos);
-		(*mainp)->FUN_004b2f30((sVec2*) &pieceSize);
+		(*mainp)->FUN_004b2e40(&pos);
+		(*mainp)->FUN_004b2f30(&size);
 		*(sSpriteTexEntry*) ((char*) *mainp + 0x30) = *entry;
 		(*mainp)->FUN_004b2e20(1);
 		if (m_dim == 0) {
@@ -640,10 +627,10 @@ void cGfTipBox::FUN_00418ba0(int p_style, sPoint2* p_pos, sPoint2* p_size, int p
 		else {
 			(*mainp)->FUN_004b3050(200);
 		}
-		shadowPos.m_x = piecePos.m_x + shadowX;
-		shadowPos.m_y = piecePos.m_y + shadowY;
-		(*shadowp)->FUN_004b2e40((sVec2*) &shadowPos);
-		(*shadowp)->FUN_004b2f30((sVec2*) &pieceSize);
+		sVec2 shadowPos = pos;
+		shadowPos += shadow;
+		(*shadowp)->FUN_004b2e40(&shadowPos);
+		(*shadowp)->FUN_004b2f30(&size);
 		*(sSpriteTexEntry*) ((char*) *shadowp + 0x30) = *entry;
 		(*shadowp)->FUN_004b2e20(1);
 		mainp++;
@@ -692,7 +679,89 @@ int cGfTipBox::FUN_00419090(int p_style, sPoint2* p_pos, sPoint2* p_size, sPoint
 	sPoint2 extraMin;
 	sPoint2 extraMax;
 	int hasExtra;
-	if (p_style == -1) {
+	if (p_style != -1) {
+		switch (p_style) {
+		case 2:
+			corner = g_tipCornerStyle2;
+			break;
+		case 3:
+			corner = g_tipCornerStyle3;
+			break;
+		default:
+			corner = g_tipCornerDefault;
+			break;
+		}
+		min.m_x = 1.0f;
+		min.m_y = 1.0f;
+		max.m_x = 0.0f;
+		max.m_y = 0.0f;
+		extraMin.m_x = 1.0f;
+		extraMin.m_y = 1.0f;
+		extraMax.m_x = 0.0f;
+		extraMax.m_y = 0.0f;
+		hasExtra = 0;
+		switch (m_kind) {
+		case 0: {
+			cUnk0x5544a8* menu = (cUnk0x5544a8*) m_source;
+			if (!menu->FUN_00423090((float*) &min, (float*) &max)) {
+				return 0;
+			}
+			if (menu->m_unk0x1dc != 0) {
+				hasExtra = 1;
+				menu->FUN_004230d0((float*) &extraMin, (float*) &extraMax);
+			}
+			*p_dim = menu->m_unk0x1ec;
+			break;
+		}
+		case 1:
+		case 2: {
+			cMenuItem* item = (cMenuItem*) m_source;
+			min = item->m_boundsMin;
+			max = item->m_boundsMax;
+			if (item->m_unk0x20 != 0) {
+				hasExtra = 1;
+				extraMin = item->m_unk0x38;
+				extraMax = item->m_unk0x40;
+			}
+			*p_dim = (p_style == 3);
+			break;
+		}
+		case 3:
+			((cTextPair*) m_source)->FUN_00423d30((sVec2*) &min, (sVec2*) &max);
+			*p_dim = 0;
+			break;
+		}
+		min.m_x = min.m_x - corner.m_x;
+		min.m_y = min.m_y - corner.m_y;
+		*p_pos = min;
+		float mx = max.m_x;
+		max.m_x = mx + corner.m_x;
+		float my = max.m_y;
+		max.m_y = my + corner.m_y;
+		p_pos->m_x = (max.m_x + p_pos->m_x) * 0.5f;
+		p_pos->m_y = (max.m_y + p_pos->m_y) * 0.5f;
+		*p_size = max;
+		p_size->m_x = p_size->m_x - min.m_x;
+		p_size->m_y = p_size->m_y - min.m_y;
+		if (hasExtra) {
+			*p_extraPos = extraMin;
+			*p_extraSize = extraMax;
+			p_extraSize->m_x = p_extraSize->m_x - p_extraPos->m_x;
+			p_extraSize->m_y = p_extraSize->m_y - p_extraPos->m_y;
+			p_extraPos->m_x = g_tipExtraOffset.m_x + p_extraPos->m_x;
+			p_extraPos->m_y = g_tipExtraOffset.m_y + p_extraPos->m_y;
+			p_extraSize->m_x = p_extraSize->m_x - g_tipExtraOffset.m_x;
+			p_extraPos->m_y = p_extraPos->m_y - g_tipExtraSize.m_y;
+			p_extraSize->m_x = g_tipExtraSize.m_x + p_extraSize->m_x;
+			p_extraSize->m_y = g_tipExtraSize.m_y + p_extraSize->m_y;
+			p_extraSize->m_y = p_extraSize->m_y + g_tipExtraSize.m_y;
+			return 1;
+		}
+		*p_extraPos = sVec2(0.0f, 0.0f);
+		*p_extraSize = sVec2(0.0f, 0.0f);
+		return 1;
+	}
+	else {
 		*p_pos = sVec2(0.0f, 0.0f);
 		*p_size = sVec2(0.0f, 0.0f);
 		*p_extraPos = sVec2(0.0f, 0.0f);
@@ -700,82 +769,6 @@ int cGfTipBox::FUN_00419090(int p_style, sPoint2* p_pos, sPoint2* p_size, sPoint
 		*p_dim = 0;
 		return 1;
 	}
-	if (p_style == 2) {
-		corner = g_tipCornerStyle2;
-	}
-	else if (p_style == 3) {
-		corner = g_tipCornerStyle3;
-	}
-	else {
-		corner = g_tipCornerDefault;
-	}
-	hasExtra = 0;
-	min.m_x = 1.0f;
-	min.m_y = 1.0f;
-	max.m_x = 0.0f;
-	max.m_y = 0.0f;
-	extraMin.m_x = 1.0f;
-	extraMin.m_y = 1.0f;
-	extraMax.m_x = 0.0f;
-	extraMax.m_y = 0.0f;
-	switch (m_kind) {
-	case 0: {
-		cUnk0x5544a8* menu = (cUnk0x5544a8*) m_source;
-		if (!menu->FUN_00423090((float*) &min, (float*) &max)) {
-			return 0;
-		}
-		if (menu->m_unk0x1dc != 0) {
-			hasExtra = 1;
-			menu->FUN_004230d0((float*) &extraMin, (float*) &extraMax);
-		}
-		*p_dim = menu->m_unk0x1ec;
-		break;
-	}
-	case 1:
-	case 2: {
-		cMenuItem* item = (cMenuItem*) m_source;
-		min = item->m_boundsMin;
-		max = item->m_boundsMax;
-		if (item->m_unk0x20 != 0) {
-			hasExtra = 1;
-			extraMin = item->m_unk0x38;
-			extraMax = item->m_unk0x40;
-		}
-		*p_dim = (p_style == 3);
-		break;
-	}
-	case 3:
-		((cTextPair*) m_source)->FUN_00423d30((sVec2*) &min, (sVec2*) &max);
-		*p_dim = 0;
-		break;
-	}
-	min.m_x = min.m_x - corner.m_x;
-	min.m_y = min.m_y - corner.m_y;
-	*p_pos = min;
-	max.m_x = max.m_x + corner.m_x;
-	max.m_y = max.m_y + corner.m_y;
-	p_pos->m_x = (max.m_x + p_pos->m_x) * 0.5f;
-	p_pos->m_y = (max.m_y + p_pos->m_y) * 0.5f;
-	*p_size = max;
-	p_size->m_x = p_size->m_x - min.m_x;
-	p_size->m_y = p_size->m_y - min.m_y;
-	if (hasExtra) {
-		*p_extraPos = extraMin;
-		*p_extraSize = extraMax;
-		p_extraSize->m_x = p_extraSize->m_x - p_extraPos->m_x;
-		p_extraSize->m_y = p_extraSize->m_y - p_extraPos->m_y;
-		p_extraPos->m_x = g_tipExtraOffset.m_x + p_extraPos->m_x;
-		p_extraPos->m_y = g_tipExtraOffset.m_y + p_extraPos->m_y;
-		p_extraSize->m_x = p_extraSize->m_x - g_tipExtraOffset.m_x;
-		p_extraPos->m_y = p_extraPos->m_y - g_tipExtraSize.m_y;
-		p_extraSize->m_x = g_tipExtraSize.m_x + p_extraSize->m_x;
-		p_extraSize->m_y = g_tipExtraSize.m_y + p_extraSize->m_y;
-		p_extraSize->m_y = p_extraSize->m_y + g_tipExtraSize.m_y;
-		return 1;
-	}
-	*p_extraPos = sVec2(0.0f, 0.0f);
-	*p_extraSize = sVec2(0.0f, 0.0f);
-	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x419410

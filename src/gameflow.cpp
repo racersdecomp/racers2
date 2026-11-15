@@ -152,21 +152,22 @@ void cGameFlow::FUN_004a2f10()
 	m_unk0x7c = new cGfObj7c;
 	FUN_inline_Empty(m_unk0x7c);
 
-	sCameraDesc desc;
-	desc.m_parentName = sName24(g_unk0x553888);
-	desc.m_name = sName24("NoName");
-	desc.m_flags = 0;
-	desc.m_viewport = sViewport(0, 0, 0, 0);
-	desc.m_rot.m_x = 0.0f;
-	desc.m_rot.m_y = 0.0f;
-	desc.m_rot.m_z = 0.0f;
-	desc.m_rot.m_w = 1.0f;
-	desc.m_pos.m_x = 0.0f;
-	desc.m_pos.m_y = 0.0f;
-	desc.m_pos.m_z = 0.0f;
-	desc.m_unk0x60 = 0x80;
+	sObjectDescHeader camHead(0, sName24("NoName"), sName24(g_unk0x553888));
+	sGmCameraDesc desc;
+	*(sObjectDescHeader*) desc.m_head = camHead;
+	desc.m_rot = sQuatC(0.0f, 0.0f, 0.0f, 1.0f);
+	desc.m_viewport[0] = 0;
+	desc.m_viewport[1] = 0;
+	desc.m_viewport[2] = 0;
+	desc.m_viewport[3] = 0;
+	desc.m_pos = sVec3C(0.0f, 0.0f, 0.0f);
+	desc.m_bits.m_camera = 0;
+	desc.m_bits.m_b3 = 0;
+	desc.m_bits.m_b4 = 0;
+	desc.m_bits.m_b56 = 0;
+	desc.m_bits.m_b7 = 1;
 	desc.m_unk0x64 = 0.01f;
-	m_unk0x110 = new cCamera(&desc);
+	m_unk0x110 = new cCamera((sCameraDesc*) &desc);
 	m_unk0x110->FUN_004a2f10();
 	m_unk0x110->m_flags |= 0x400000;
 	m_unk0x110->m_unk0x1cc = 0;
@@ -2015,16 +2016,16 @@ void cGameFlow::FUN_0042a870()
 						n = 0x31;
 					}
 
-					step = -1;
 					dst = &m_unk0x264[n];
 					src = dst - 1;
 					moves = n - j;
+					step = -1;
 				}
 				else {
-					step = 1;
 					dst = &m_unk0x264[0];
 					src = dst + 1;
 					moves = j;
+					step = 1;
 				}
 
 				for (; moves > 0; moves--) {
@@ -2035,9 +2036,9 @@ void cGameFlow::FUN_0042a870()
 
 				sDisplayMode* slot = &m_unk0x264[j];
 				slot->m_width = mode.m_width;
-				slot->m_height = mode.m_height;
 				slot->m_bpp = mode.m_bpp;
 				m_unk0x4bc++;
+				slot->m_height = mode.m_height;
 				if (m_unk0x4bc > 0x32) {
 					m_unk0x4bc = 0x32;
 				}
