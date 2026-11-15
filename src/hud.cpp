@@ -262,6 +262,39 @@ int cHud::VTable0x18(float p_time)
 	return 0;
 }
 
+// FUNCTION: LEGORACERS2 0x430ad0
+void cHud::FUN_00430ad0()
+{
+	sHudStats* stats = m_unk0x68->m_unk0x40;
+	sHudTimeText time(0.0f, 0x3a);
+	m_manager->m_layout.FUN_0042dd40(0x1e);
+	for (int i = 0; i < 3; i++) {
+		float value;
+		int index;
+		switch (i) {
+		case 1:
+			value = stats->m_unk0x68 + stats->m_unk0x64;
+			index = 7;
+			break;
+		case 2:
+			if (stats->m_unk0x84 == 0) {
+				value = 0.0f;
+			}
+			else {
+				value = *stats->m_unk0x88;
+			}
+			index = 9;
+			break;
+		default:
+			value = stats->m_unk0x60 + stats->m_unk0x5c;
+			index = 5;
+			break;
+		}
+		time.FUN_004c16a0(value);
+		m_texts[index]->FUN_004b3b70(time.m_text, 0xc, 0);
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x430b80
 void cHud::FUN_00430b80()
 {
