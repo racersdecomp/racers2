@@ -97,7 +97,12 @@ public:
 	unsigned short m_unk0x04;             // 0x04
 	unsigned char m_flags;                // 0x06 bit 0: in use
 	unsigned char m_unk0x07;              // 0x07
-	char m_unk0x08[0x94 - 0x08];          // 0x08
+	char m_unk0x08[0x88 - 0x08];          // 0x08
+	short m_width;                        // 0x88
+	short m_height;                       // 0x8a
+	char m_unk0x8c[0x90 - 0x8c];          // 0x8c
+	unsigned short m_unk0x90;             // 0x90 bits 9-15: mip level count
+	char m_unk0x92[2];                    // 0x92
 	IDirect3DBaseTexture8* m_d3dTextures[2]; // 0x94 (0x98 is the one tested by 0x4da020)
 	unsigned int m_d3dFlags;              // 0x9c bit 3: cube texture, bit 4, bit 5, bits 6-7 bpp code
 };
@@ -111,11 +116,24 @@ public:
 
 	char m_unk0x04[0x30 - 0x04]; // 0x04
 	int m_unk0x30;               // 0x30
-	char m_unk0x34[0x50 - 0x34]; // 0x34
+	char m_unk0x34[0x4c - 0x34]; // 0x34
+	unsigned int m_flags;        // 0x4c bit 1 is cleared when the device is lost
 };
 
 struct sUnk0x8b3e8Flags {
 	unsigned int m_bit0 : 1;
+	unsigned int m_bit1 : 1;
+	unsigned int m_bit2 : 1;
+};
+
+// 0x80 of these at cDisplay+0x8a1e8, 0x24 bytes each.
+class cUnk0x8a1e8 {
+public:
+	void FUN_004ea340();
+
+	char m_unk0x00[4];
+	unsigned int m_flags; // 0x04 bit 0: in use
+	char m_unk0x08[0x24 - 0x08];
 };
 
 // 5000 of these at cDisplay+0x8b3e8 (constructor 0x4abe30).
@@ -124,6 +142,7 @@ struct sUnk0x8b3e8Flags {
 class cUnk0x8b3e8 {
 public:
 	virtual void VTable0x00(); // 0x4ab860
+	void FUN_004e9f20();
 
 	char m_unk0x04[0x2c - 0x04]; // 0x04
 	sUnk0x8b3e8Flags m_flags;    // 0x2c
@@ -286,6 +305,8 @@ public:
 	float FUN_004bf860();
 	void FUN_004d9160(cTexture* p_texture);
 	void FUN_004db9c0();
+	int FUN_004d8840();
+	int FUN_004d9050(cTexture* p_texture, int p_flag);
 	int FUN_004dc000();
 	void FUN_004dc590(int p_value);
 	void FUN_004ec2c0(int p_value);
@@ -329,7 +350,7 @@ public:
 	cUnk0x245e8 m_unk0x245e8;                     // 0x245e8
 	char m_unk0x245ec[0x28768 - 0x245ec];         // 0x245ec
 	cUnk0x28768 m_unk0x28768[5000];               // 0x28768
-	char m_unk0x8a1e8[0x8b3e8 - 0x8a1e8];         // 0x8a1e8
+	cUnk0x8a1e8 m_unk0x8a1e8[0x80];               // 0x8a1e8
 	cUnk0x8b3e8 m_unk0x8b3e8[5000];               // 0x8b3e8
 	char m_unk0xc5d68[0xc626c - 0xc5d68];         // 0xc5d68
 	int m_fillMode;                               // 0xc626c D3DFILL_SOLID, D3DFILL_WIREFRAME with "/wireframe"
@@ -372,6 +393,7 @@ inline void cDisplay::SetRenderState(D3DRENDERSTATETYPE p_state, DWORD p_value)
 }
 
 extern HRESULT g_unk0x653078;
+extern HRESULT g_unk0x67bb6c;
 extern sDisplayOptions* g_unk0x65307c;
 
 #endif // DISPLAY_H

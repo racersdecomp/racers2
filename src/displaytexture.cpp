@@ -2,10 +2,16 @@
 #include "maths.h"
 #include "renderstate.h"
 
+#include <stdlib.h>
+#include <string.h>
+
 // Texture management of the display (0x4d87e0 - 0x4dc570): texture slots (cTexture), the table of
 // texture entries at cDisplay+0x23960, size and format choices. The class is declared in display.h.
 
 extern IDirect3DDevice8* g_unk0x58b8f0;
+
+// GLOBAL: LEGORACERS2 0x67bb6c
+HRESULT g_unk0x67bb6c;
 
 inline cDisplay* GetDisplay()
 {
@@ -24,6 +30,34 @@ void cDisplay::FUN_004d8800(int p_value)
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x4d8840
+int cDisplay::FUN_004d8840()
+{
+	int formats[13] = {
+		D3DFMT_R8G8B8, D3DFMT_A8R8G8B8, D3DFMT_X8R8G8B8, D3DFMT_R5G6B5, D3DFMT_X1R5G5B5, D3DFMT_A1R5G5B5,
+		D3DFMT_A4R4G4B4, D3DFMT_X4R4G4B4, D3DFMT_DXT1, D3DFMT_DXT2, D3DFMT_DXT3, D3DFMT_DXT4, D3DFMT_DXT5
+	};
+	int* format = formats;
+	for (int n = 13; n != 0; n--, format++) {
+		int f = *format;
+		if (m_d3d->CheckDeviceFormat(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, m_mode.Format, 0, D3DRTYPE_TEXTURE, (D3DFORMAT) f) == 0) {
+			FUN_004d8800(f);
+		}
+	}
+	int i = 0;
+	sTextureEntry** slot = m_unk0x824;
+	do {
+		int r = FUN_004da240(i, 1, 0);
+		sTextureEntry* entry = &m_entries[r];
+		slot[8] = entry;
+		r = FUN_004da240(i, 0, entry->m_unk0x04);
+		i++;
+		*slot = &m_entries[r];
+		slot++;
+	} while (i < 8);
+	return 1;
+}
+
 // FUNCTION: LEGORACERS2 0x4d9030
 int __stdcall FUN_004d9030(unsigned int p_a, unsigned int p_b)
 {
@@ -35,6 +69,42 @@ int __stdcall FUN_004d9030(unsigned int p_a, unsigned int p_b)
 		n++;
 	}
 	return n;
+}
+
+// FUNCTION: LEGORACERS2 0x4d9050
+int cDisplay::FUN_004d9050(cTexture* p_texture, int p_flag)
+{
+	unsigned int flags = p_texture->m_d3dFlags;
+	if ((flags & 8) == 8 || (flags & 4) == 4) {
+		p_flag = 0;
+	}
+	if ((flags & 4) == 4) {
+		p_texture->m_d3dFlags = flags & 0xffffffef;
+		return 1;
+	}
+	sTextureEntry* entry = m_unk0x824[(flags >> 6) & 0xffff];
+	sTextureEntry* other;
+	if (p_flag == 1) {
+		other = m_unk0x824[8 + ((p_texture->m_d3dFlags >> 6) & 0xffff)];
+	}
+	else {
+		other = entry;
+	}
+	flags = ((other != entry) << 4) | (p_texture->m_d3dFlags & 0xffffffef);
+	p_texture->m_d3dFlags = flags;
+	IDirect3DDevice8* device = m_device;
+	if ((flags & 8) == 8) {
+		g_unk0x67bb6c = device->CreateCubeTexture(p_texture->m_width, p_texture->m_unk0x90 >> 9, 0, (D3DFORMAT) entry->m_unk0x00, D3DPOOL_SYSTEMMEM,
+												  (IDirect3DCubeTexture8**) &p_texture->m_d3dTextures[0]);
+	}
+	else {
+		g_unk0x67bb6c = device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_unk0x90 >> 9, 0, (D3DFORMAT) entry->m_unk0x00,
+											  D3DPOOL_SYSTEMMEM, (IDirect3DTexture8**) &p_texture->m_d3dTextures[0]);
+	}
+	if (g_unk0x67bb6c != 0) {
+		return 0;
+	}
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4d9ae0
@@ -145,6 +215,35 @@ void cTexture::FUN_004da540(int p_unused)
 	FUN_004da020();
 }
 
+// Reads the decimal number that follows p_needle in p_haystack.
+// FUNCTION: LEGORACERS2 0x4dabe0
+int FUN_004dabe0(const char* p_haystack, const char* p_needle, int* p_out)
+{
+	char buffer[260] = "";
+	char* out = buffer;
+	char* found = strstr(p_haystack, p_needle);
+	if (found) {
+		char* p = found + strlen(p_needle);
+		char c = *p;
+		while (c != 0) {
+			while (c >= '0' && c <= '9') {
+				*out = c;
+				out++;
+				p++;
+				c = *p;
+			}
+			if (out > buffer) {
+				*out = 0;
+				*p_out = atoi(buffer);
+				return 1;
+			}
+			p++;
+			c = *p;
+		}
+	}
+	return 0;
+}
+
 // Nearest palette entry (squared RGB distance) among those with the same alpha bit; the palette
 // has 256 four-byte entries. The alpha byte of the colour and the best index are kept in the
 // parameter slots.
@@ -201,6 +300,52 @@ void cTexture::FUN_004db920(const sTextureSource* p_source, int p_totalPhys)
 	}
 	if (p_source->m_unk0x0f & 8) {
 		m_d3dFlags |= 0x100;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4db9c0
+void cDisplay::FUN_004db9c0()
+{
+	cTexture* texture = m_textures;
+	for (int i = 800; i != 0; i--, texture++) {
+		if ((texture->m_flags & 1) && texture->m_d3dTextures[1]) {
+			if ((texture->m_d3dFlags & 8) == 8) {
+				texture->m_d3dTextures[1]->Release();
+			}
+			else {
+				texture->m_d3dTextures[1]->Release();
+			}
+			texture->m_d3dTextures[1] = 0;
+		}
+	}
+	cUnk0x8a1e8* a = m_unk0x8a1e8;
+	for (int j = 0x80; j != 0; j--, a++) {
+		if (a->m_flags & 1) {
+			a->FUN_004ea340();
+		}
+	}
+	cUnk0x8b3e8* b = m_unk0x8b3e8;
+	for (int k = 5000; k != 0; k--, b++) {
+		if (b->m_flags.m_bit0) {
+			b->FUN_004e9f20();
+			b->m_flags.m_bit2 = 0;
+		}
+	}
+	cUnk0x28768* c = m_unk0x28768;
+	for (int l = 5000; l != 0; l--, c++) {
+		c->m_flags &= 0xfffffffd;
+	}
+	if (m_unk0xc7ee0) {
+		m_unk0xc7ee0->Release();
+		m_unk0xc7ee0 = 0;
+	}
+	if (m_unk0xc7ee4) {
+		m_unk0xc7ee4->Release();
+		m_unk0xc7ee4 = 0;
+	}
+	if (m_unk0xc7ef8) {
+		m_unk0xc7ef8->Release();
+		m_unk0xc7ef8 = 0;
 	}
 }
 

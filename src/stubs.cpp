@@ -946,11 +946,6 @@ void cTexture::FUN_004da020()
 {
 }
 
-// STUB: LEGORACERS2 0x4db9c0
-void cDisplay::FUN_004db9c0()
-{
-}
-
 // STUB: LEGORACERS2 0x4dc000
 int cDisplay::FUN_004dc000()
 {
@@ -1394,4 +1389,14 @@ void cDisplay::FUN_004d8c90(int p_a, int p_b, sTextureEntry* p_entry, D3DLOCKED_
 int cDisplay::FUN_004da240(int p_a, int p_b, int p_c)
 {
 	return 0;
+}
+
+// STUB: LEGORACERS2 0x4ea340
+void cUnk0x8a1e8::FUN_004ea340()
+{
+}
+
+// STUB: LEGORACERS2 0x4e9f20
+void cUnk0x8b3e8::FUN_004e9f20()
+{
 }
