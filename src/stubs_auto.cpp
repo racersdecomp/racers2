@@ -38,13 +38,11 @@
 #include "generalmobile.h"
 #include "hud.h"
 #include "icecrystal.h"
-#include "inputstate.h"
 #include "inputtail.h"
 #include "joystick.h"
 #include "legocar.h"
 #include "localisation.h"
 #include "maths.h"
-#include "menuitems.h"
 #include "minifig.h"
 #include "mobilebody.h"
 #include "model.h"
@@ -559,24 +557,6 @@ sVec2::sVec2()
 {
 }
 
-// autostub: ?FUN_00419cb0@cMenuVolume@@QAEXHPBUsVec2@@MHM@Z
-// STUB: LEGORACERS2 0x419cb0
-void cMenuVolume::FUN_00419cb0(int, const sVec2*, float, int, float)
-{
-}
-
-// autostub: ?FUN_0041a340@cMenuSlider@@QAEXHPBUsVec2@@MMPBXHHM@Z
-// STUB: LEGORACERS2 0x41a340
-void cMenuSlider::FUN_0041a340(int, const sVec2*, float, float, const void*, int, int, float)
-{
-}
-
-// autostub: ?FUN_0041b0d0@cMenuChoice2@@QAEXHPBUsVec2@@HHHHHMHH@Z
-// STUB: LEGORACERS2 0x41b0d0
-void cMenuChoice2::FUN_0041b0d0(int, const sVec2*, int, int, int, int, int, float, int, int)
-{
-}
-
 // autostub: ?FUN_0042d270@cHudManager@@QAEXXZ
 // STUB: LEGORACERS2 0x42d270
 void cHudManager::FUN_0042d270()
@@ -643,25 +623,6 @@ void sVec3Sub::FUN_0043d230(const sVec3&)
 // autostub: ?FUN_0045faf0@cVoicePlayer@@QAEXIHMH@Z
 // STUB: LEGORACERS2 0x45faf0
 void cVoicePlayer::FUN_0045faf0(unsigned int, int, float, int)
-{
-}
-
-// autostub: ?FUN_00463f40@cGfScreen70@@QAEXPAUsFont@@@Z
-// STUB: LEGORACERS2 0x463f40
-void cGfScreen70::FUN_00463f40(sFont*)
-{
-}
-
-// autostub: ?FUN_00464240@cGfScreen70@@QAEHMPAVcInputState@@@Z
-// STUB: LEGORACERS2 0x464240
-int cGfScreen70::FUN_00464240(float, cInputState*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004644d0@cGfScreen70@@QAEXH@Z
-// STUB: LEGORACERS2 0x4644d0
-void cGfScreen70::FUN_004644d0(int)
 {
 }
 

@@ -62,13 +62,13 @@ const float c_unk0x5326b0 = 0.07f;
 const float c_unk0x5326b4 = 0.025f;
 
 // GLOBAL: LEGORACERS2 0x5326b8
-const float c_unk0x5326b8 = 1.3333334f;
+extern const float c_unk0x5326b8 = 1.3333334f;
 
 // GLOBAL: LEGORACERS2 0x5326bc
 const float c_unk0x5326bc = 0.19f;
 
 // GLOBAL: LEGORACERS2 0x5326c0
-const float c_unk0x5326c0 = 0.3f;
+extern const float c_unk0x5326c0 = 0.3f;
 
 // GLOBAL: LEGORACERS2 0x5326c4
 extern const float c_unk0x5326c4 = 0.4f; // also read by unk463b60.cpp

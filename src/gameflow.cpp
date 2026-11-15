@@ -32,6 +32,9 @@
 inline void cGfScreen70::FUN_00463f20() { ((cCharBuilder*) this)->~cCharBuilder(); }
 inline void cGfScreen70::FUN_00464700() { ((cCharBuilder*) this)->FUN_00464700(); }
 inline void cGfScreen70::FUN_004647c0() { ((cCharBuilder*) this)->FUN_004647c0(); }
+inline void cGfScreen70::FUN_00463f40(sFont* p_font) { ((cCharBuilder*) this)->FUN_00463f40((int) p_font); }
+inline int cGfScreen70::FUN_00464240(float p_time, cGfInput* p_input) { return ((cCharBuilder*) this)->FUN_00464240(p_time, (cInputState*) p_input); }
+inline void cGfScreen70::FUN_004644d0(int p_a) { ((cCharBuilder*) this)->FUN_004644d0(p_a); }
 inline void cGfG554478::FUN_00406960() { ((cNetScreenA*) this)->FUN_00406960(); }
 inline void cGfG5544b4::FUN_00497280() { ((cBonusGame*) this)->FUN_00497280(); }
 inline void cGfSub64::FUN_004c26e0(int p_a) { ((cSkeleton*) this)->FUN_004c26e0(p_a); }
