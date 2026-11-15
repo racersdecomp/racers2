@@ -282,6 +282,39 @@ static void PollThreads(DWORD p_pid)
 static const char* g_closeState = 0;
 static DWORD g_closeCode = 0, g_closeMs = 0, g_closeExc = 0;
 
+// --probe "0x554450;0x554474>0x58": game memory read at the timeout (before the close). "A" = dword at A,
+// "A>OFF" = dword at (dword at A) + OFF. Result lines `probe <expr> <value>` ("?" when unreadable).
+static char g_probeOut[1024];
+
+static void Probe(HANDLE p_proc, const char* p_spec)
+{
+	char* o = g_probeOut;
+	*o = 0;
+	while (p_spec && *p_spec) {
+		char expr[64];
+		int n = 0;
+		while (*p_spec && *p_spec != ';' && n < 63)
+			expr[n++] = *p_spec++;
+		expr[n] = 0;
+		if (*p_spec == ';')
+			p_spec++;
+		char* gt = strchr(expr, '>');
+		DWORD a = strtoul(expr, 0, 0), v = 0;
+		SIZE_T got = 0;
+		bool ok = ReadProcessMemory(p_proc, (void*) a, &v, 4, &got) && got == 4;
+		if (ok && gt) {
+			a = v + strtoul(gt + 1, 0, 0);
+			ok = ReadProcessMemory(p_proc, (void*) a, &v, 4, &got) && got == 4;
+		}
+		if (o + 96 < g_probeOut + sizeof(g_probeOut)) {
+			if (ok)
+				o += sprintf(o, "probe %s 0x%08lx\n", expr, v);
+			else
+				o += sprintf(o, "probe %s ?\n", expr);
+		}
+	}
+}
+
 static void WriteResult(const char* p_path, const char* p_outcome, DWORD p_code, DWORD p_ms, sRtShared* rt,
 	const char* p_shot)
 {
@@ -291,6 +324,7 @@ static void WriteResult(const char* p_path, const char* p_outcome, DWORD p_code,
 	fprintf(f, "outcome %s\nexitcode 0x%08lx\nelapsed_ms %lu\n", p_outcome, p_code, p_ms);
 	if (g_closeState)
 		fprintf(f, "close %s 0x%08lx %lu %lu\n", g_closeState, g_closeCode, g_closeMs, g_closeExc);
+	fputs(g_probeOut, f);
 	for (int t = 0; t < g_nThr; t++)
 		fprintf(f, "thread %lu start 0x%08lx at_ms %lu\n", g_thr[t].id, g_thr[t].start, g_thr[t].firstMs);
 	// main-thread samples (every 100 ms): eip and time; then the last sample's raw stack
@@ -371,6 +405,7 @@ int main(int argc, char** argv)
 	strcpy(slash ? slash + 1 : dll, "lr2hook.dll");
 	bool noDll = false;
 	int timeout = -1, lockWait = 600, slots = 1, closeWait = -1;
+	const char* probeSpec = 0;
 	bool noSample = GetEnvironmentVariableA("LR2LAUNCH_NOSAMPLE", 0, 0) > 0;
 	const char* resultPath = 0;
 	const char* shotPath = 0;
@@ -382,6 +417,8 @@ int main(int argc, char** argv)
 			noDll = true;
 		else if (!strcmp(argv[i], "--timeout") && i + 1 < argc)
 			timeout = atoi(argv[++i]);
+		else if (!strcmp(argv[i], "--probe") && i + 1 < argc)
+			probeSpec = argv[++i];
 		else if (!strcmp(argv[i], "--close") && i + 1 < argc)
 			closeWait = atoi(argv[++i]);
 		else if (!strcmp(argv[i], "--lockwait") && i + 1 < argc)
@@ -613,12 +650,20 @@ int main(int argc, char** argv)
 			best = b;
 		if (shotPath && SaveShot(best, shotPath))
 			shot = shotPath;
+		Probe(pi.hProcess, probeSpec);
 		if (closeWait >= 0 && best) {
 			// the game's own quit path (WndProc WM_CLOSE): exercises the shutdown code and atexit destructors
 			g_closeExc = rt && rt->magic == RT_MAGIC ? rt->nCrash : 0;
 			DWORD c0 = GetTickCount();
 			PostMessageA(best, WM_CLOSE, 0, 0);
-			if (WaitForSingleObject(pi.hProcess, (DWORD) closeWait * 1000) == WAIT_OBJECT_0) {
+			// keep sampling the main thread while it shuts down (a HANG then shows where it waits)
+			DWORD w = WAIT_TIMEOUT;
+			while (GetTickCount() - c0 < (DWORD) closeWait * 1000
+				&& (w = WaitForSingleObject(pi.hProcess, 100)) == WAIT_TIMEOUT) {
+				if (!noSample)
+					Sample(pi.hProcess, pi.hThread);
+			}
+			if (w == WAIT_OBJECT_0) {
 				GetExitCodeProcess(pi.hProcess, &g_closeCode);
 				g_closeState = g_closeCode >= 0x80000000 ? "EXIT-CRASH" : "CLEAN";
 			}

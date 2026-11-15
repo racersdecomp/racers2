@@ -36,6 +36,14 @@ sCollisionEntry::sCollisionEntry(const sVec3* p_centre, float p_radius)
 	m_maxZ = p_radius + p_centre->m_z;
 }
 
+// The destructor removes the entry from the collision world: 0x4fb680 is `jmp 0x4fb690`. It was an empty
+// generated stub, so a destroyed body stayed in the world's list (crash at the first race, rt2).
+// FUNCTION: LEGORACERS2 0x4fb680
+sCollisionEntry::~sCollisionEntry()
+{
+	FUN_004fb690();
+}
+
 // FUNCTION: LEGORACERS2 0x4fb690
 void sCollisionEntry::FUN_004fb690()
 {
