@@ -139,6 +139,8 @@ public:
 	void FUN_004ca6a0();
 	void FUN_004cab90_unused();
 	sTerrainTile* FUN_004ca850(int p_x, int p_y);
+	unsigned int FUN_004d42e0(int p_x, int p_y); // flags of a tile corner (sea.cpp stub)
+	void FUN_004d5c30(int p_x, int p_y, sVec3* p_out); // the eight corner points of a tile (sea.cpp stub)
 	void FUN_004caeb0();
 	void FUN_004cb470();
 	void FUN_004cb530();
