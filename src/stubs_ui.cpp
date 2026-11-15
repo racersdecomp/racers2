@@ -54,12 +54,6 @@ cSkelBase::cSkelBase(void* p_desc) : cObject(9, 0, 0)
 
 // (0x4c1f50 ..: the skeleton base class virtuals are inline in skelmobile.h)
 
-// STUB: LEGORACERS2 0x4be460
-unsigned char* cUnk0x549dfcView::FUN_004be460(unsigned char* p_out, int p_a, int p_b, int p_c)
-{
-	return p_out;
-}
-
 // ---- w/g15 (gameprogress.cpp, cineslot.cpp, cinespline.cpp) ----
 // GLOBAL: LEGORACERS2 0x53eb08
 const char* g_progressMovies[5] = {
@@ -79,7 +73,7 @@ int g_unk0x53ee48[5] = { 0, 7, 16, 23, 31 };
 
 // Float pairs (copied as raw dwords).
 // GLOBAL: LEGORACERS2 0x5327d0
-int g_unk0x5327d0[74] = {
+int g_unk0x5327d0[76] = {
 	0x3f99999a, 0x0, 0x3f800000, 0x3f000000, 0x3f800000, 0x3f333333, 0x3fb33333, 0x3e4ccccd,
 	0x3f666666, 0x0, 0x3f800000, 0x0, 0x3f666666, 0x3f99999a, 0x3fa66666, 0x3f000000,
 	0x3fa66666, 0x3e4ccccd, 0x3f800000, 0x0, 0x3f800000, 0x0, 0x3f800000, 0x3f19999a,
@@ -89,14 +83,8 @@ int g_unk0x5327d0[74] = {
 	0x3fc00000, 0x3f000000, 0x3f99999a, 0x3e4ccccd, 0x3f99999a, 0x0, 0x3f8ccccd, 0xbe99999a,
 	0x3fc00000, 0x0, 0x3f99999a, 0x3e99999a, 0x3f99999a, 0x3ecccccd, 0x3fa66666, 0x3f4ccccd,
 	0x3f99999a, 0x3f000000, 0x3f8ccccd, 0xbdcccccd, 0x3f8ccccd, 0x3e4ccccd, 0x3f8ccccd, 0x3dcccccd,
-	0x3f800000, 0x3e99999a,
+	0x3f800000, 0x3e99999a, 0x3f4ccccd, 0xbecccccd,
 };
-
-// GLOBAL: LEGORACERS2 0x5328f8
-int g_unk0x5328f8 = 0x3f4ccccd; // 0.8f
-
-// GLOBAL: LEGORACERS2 0x5328fc
-int g_unk0x5328fc = 0xbecccccd; // -0.4f
 
 int cPickupFxA::VTable0x04() { return 1; }
 // ---- w/g38 (gameflow.cpp): tables read from the original exe ----
@@ -238,9 +226,6 @@ int cUniqueBricks::VTable0x50()
 {
 	return sizeof(*this);
 }
-
-// STUB: LEGORACERS2 0x4243b0
-sPageFlag::sPageFlag() : cMenuItem(-1) {}
 
 // 0x406cd0 (a folded `return 1; ret 4`, annotated as cAttractMode::FUN_00406cd0) as the front-end calls it.
 int sFeObj78::FUN_00406cd0(int p_a)

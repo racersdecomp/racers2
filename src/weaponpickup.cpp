@@ -93,8 +93,8 @@ int cWeaponPickup::VTable0x18(float p_time)
 		FUN_004898a0(p_time);
 		p_time = p_time + m_timer;
 		m_timer = p_time;
-		if (p_time > g_unk0x52fae0) {
-			m_timer = p_time - g_unk0x52fae0;
+		if (p_time > 0.05f) {
+			m_timer = p_time - 0.05f;
 			return 0;
 		}
 		break;

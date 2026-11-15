@@ -50,8 +50,6 @@ const float c_unk0x52fa54 = 0.703f;
 const float c_unk0x52fa58 = 0.684f;
 // GLOBAL: LEGORACERS2 0x52fa5c
 const float c_unk0x52fa5c = 0.167f;
-// GLOBAL: LEGORACERS2 0x52fa60
-const float c_unk0x52fa60 = 0.125f;
 // GLOBAL: LEGORACERS2 0x52fa64
 const float c_unk0x52fa64 = 0.766f;
 // GLOBAL: LEGORACERS2 0x52fa68
@@ -70,7 +68,7 @@ sVec2 g_unk0x55e618(c_unk0x52fa30 * c_unk0x52fa58, c_unk0x52fa30 * c_unk0x52fa54
 
 // 0x412150 / 0x412160: size of an icon.
 // GLOBAL: LEGORACERS2 0x55e648
-sVec2 g_unk0x55e648(c_unk0x52fa30 * c_unk0x52fa60, c_unk0x52fa30 * c_unk0x52fa5c);
+sVec2 g_unk0x55e648(c_unk0x52fa30 * 0.125f, c_unk0x52fa30 * c_unk0x52fa5c);
 
 // 0x412190 / 0x4121a0: offset of the ring.
 // GLOBAL: LEGORACERS2 0x55e630

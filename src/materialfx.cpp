@@ -26,12 +26,8 @@ const float c_unk0x53258c = 0.25f;
 const float c_unk0x532590 = 0.45f;
 // GLOBAL: LEGORACERS2 0x532594
 const float c_unk0x532594 = 0.004f;
-// GLOBAL: LEGORACERS2 0x532598
-const float c_unk0x532598 = 0.0025f;
 // GLOBAL: LEGORACERS2 0x53259c
 const float c_unk0x53259c = 0.0013f;
-// GLOBAL: LEGORACERS2 0x5325a0
-const float c_unk0x5325a0 = 0.003921569f; // 1 / 255
 // 0x5325a4 (65536.0) is shared with other units: it is not annotated.
 // GLOBAL: LEGORACERS2 0x5325a8
 const float c_unk0x5325a8 = -3.0f;
@@ -155,7 +151,7 @@ int FUN_0045e090(sUnk0x4c06d0* p_material, int p_mode)
 	}
 	if (p_mode == 1) {
 		s_angles.m_x = s_angles.m_x + c_unk0x53259c;
-		s_angles.m_y = s_angles.m_y + c_unk0x532598;
+		s_angles.m_y = s_angles.m_y + 0.0025f;
 		s_angles.m_z = s_angles.m_z + c_unk0x532594;
 		s_matrix.FUN_004a4f60(s_angles);
 		g_unk0x570c18 = (g_pi + g_pi) / (int) (g_unk0x579140 * 8) + g_unk0x570c18;
@@ -200,7 +196,7 @@ int FUN_0045e2d0(sUnk0x4c06d0* p_material, int p_mode)
 	}
 	if (p_mode == 1) {
 		s_angles.m_x = s_angles.m_x + c_unk0x53259c;
-		s_angles.m_y = s_angles.m_y + c_unk0x532598;
+		s_angles.m_y = s_angles.m_y + 0.0025f;
 		s_angles.m_z = s_angles.m_z + c_unk0x532594;
 		s_matrix.FUN_004a4f60(s_angles);
 		g_unk0x570c1c = (g_pi + g_pi) / (int) (g_unk0x579140 << 4) + g_unk0x570c1c;
@@ -257,10 +253,10 @@ int FUN_0045e520(sUnk0x4c06d0* p_material, int p_mode)
 		unsigned char b = colour[1];
 		unsigned char a = colour[0];
 		unsigned char alpha = colour[3];
-		p_material->m_emissive.m_r = (float) colour[2] * c_unk0x5325a0;
-		p_material->m_emissive.m_g = (float) b * c_unk0x5325a0;
-		p_material->m_emissive.m_b = (float) a * c_unk0x5325a0;
-		p_material->m_emissive.m_a = (float) alpha * c_unk0x5325a0;
+		p_material->m_emissive.m_r = (float) colour[2] * 0.003921569f;
+		p_material->m_emissive.m_g = (float) b * 0.003921569f;
+		p_material->m_emissive.m_b = (float) a * 0.003921569f;
+		p_material->m_emissive.m_a = (float) alpha * 0.003921569f;
 	}
 	return 1;
 }

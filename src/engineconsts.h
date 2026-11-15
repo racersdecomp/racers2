@@ -13,8 +13,6 @@ extern const float g_unk0x52f440; // 3.0
 extern const float g_unk0x52f7a4; // -0.25
 extern const float g_unk0x52f89c; // 255.0
 extern const float g_unk0x52fb14; // -0.5
-extern const float g_unk0x53156c; // 30.0 (defined in legocar.cpp)
-extern const float g_unk0x52fae0; // 0.05 (defined in controlconfig.cpp)
 extern float g_unk0x5790d4;       // the frame time
 // Shared pool constants used as literals (the original folds nothing, but naming them drops other
 // units: see notes/integration_notes.md 4g). Kept as names so older branches still compile.
