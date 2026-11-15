@@ -246,7 +246,7 @@ void cCarAIObject::FUN_00458d70()
 		if (n > 0) {
 			int* e = (int*) &m_unk0x74[0].m_unk0x08;
 			do {
-				if (*e == m_unk0x284) {
+				if (*e == (int) m_unk0x284) {
 					ok = 0;
 				}
 				e += 3;
@@ -423,6 +423,37 @@ void cCarAIObject::FUN_00459460()
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x457670
+void cCarAIObject::FUN_00457670(float p_time)
+{
+	sVec3* target = &m_unk0x278;
+	*target = *m_unk0x284->VTable0x14();
+	sVec3* position = m_unk0x58->m_body.VTable0x14();
+	target->m_x = target->m_x - position->m_x;
+	target->m_y = target->m_y - position->m_y;
+	target->m_z = target->m_z - position->m_z;
+	if (m_unk0x278.FUN_inline_LengthSq() < 0.001f) {
+		*target = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+	}
+	float len = target->FUN_004a4c80();
+	if (len > m_unk0x2c4 || m_unk0x304 != 0) {
+		m_unk0x2c0 = m_unk0x2c0 - p_time;
+	}
+	m_unk0x2c4 = len;
+	if (m_unk0x2c0 < 0.0f) {
+		m_unk0x2c8 = 1;
+		m_unk0x26c = 0;
+		if (m_unk0x304 != 0) {
+			m_unk0x5c.SetBit3(1);
+			*(int*) &m_unk0x2e4 = *(int*) &k_unk0x5320b4;
+			m_unk0x304 = 0;
+		}
+	}
+	m_unk0x5c.SetBit0(1);
+	m_unk0x5c.SetBit1(0);
+	m_unk0x5c.SetBit2(0);
+}
+
 // FUNCTION: LEGORACERS2 0x458540
 void cCarAIObject::FUN_00458540()
 {
@@ -472,7 +503,7 @@ void cCarAIObject::FUN_004595c0(int p_unused)
 	sVec3 position = *m_unk0x58->m_body.VTable0x14();
 	target->m_x = target->m_x - position.m_x;
 	target->m_z = target->m_z - position.m_z;
-	if (target->FUN_inline_LengthSq() < 0.001f) {
+	if (m_unk0x278.FUN_inline_LengthSq() < 0.001f) {
 		*target = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
 	float dist = target->FUN_004a4c80();
@@ -484,7 +515,7 @@ void cCarAIObject::FUN_004595c0(int p_unused)
 		sCarAINear* entry = m_unk0x74;
 		do {
 			if (entry->m_unk0x04 > g_unk0x56f7dc && entry->m_unk0x00 < dist) {
-				m_unk0x284 = (int) entry->m_unk0x08;
+				m_unk0x284 = entry->m_unk0x08;
 				FUN_00457ab0();
 			}
 			i++;

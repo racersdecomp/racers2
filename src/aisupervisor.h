@@ -184,6 +184,7 @@ public:
 struct sAIVoiceRecord;
 
 class cAIObject;
+cAIObject* FUN_004487b0(int p_player);
 int __fastcall FUN_0044b0a0(cAIObject* p_object);
 
 // SIZE 0x1f4
@@ -208,6 +209,10 @@ public:
 	virtual void VTable0x7c(int p_flag) = 0;
 	virtual void VTable0x80(int p_a, float p_b, int p_c) = 0;
 
+	cAIObject(sObjectDesc* p_desc);
+
+	int FUN_00449750(int p_a, int p_b, int p_c, int p_d);
+	void FUN_0044a920();
 	void FUN_00449640(int p_mode);
 	void FUN_004496a0(int p_flag);
 	void FUN_004496d0(cGeneralMobile* p_a, cGeneralMobile* p_b);

@@ -111,6 +111,7 @@ public:
 	void FUN_00458be0();
 	void FUN_004595c0(int p_unused);
 	void FUN_00457ab0();
+	void FUN_00457670(float p_time);
 	void FUN_00459460();
 
 	cCarAICar* m_unk0x58;            // 0x58
@@ -136,7 +137,7 @@ public:
 	int m_unk0x270;                  // 0x270
 	int m_unk0x274;                  // 0x274
 	sVec3 m_unk0x278;                // 0x278
-	int m_unk0x284;                  // 0x284
+	cCarAIOther* m_unk0x284;         // 0x284
 	sVec3 m_unk0x288;                // 0x288
 	sVec3 m_unk0x294;                // 0x294
 	int m_unk0x2a0;                  // 0x2a0
@@ -147,7 +148,7 @@ public:
 	char m_unk0x2b4[0x2bc - 0x2b4];  // 0x2b4
 	int m_unk0x2bc;                  // 0x2bc
 	float m_unk0x2c0;                // 0x2c0
-	char m_unk0x2c4[4];              // 0x2c4
+	float m_unk0x2c4;                // 0x2c4
 	int m_unk0x2c8;                  // 0x2c8
 	float m_unk0x2cc;                // 0x2cc
 	char m_unk0x2d0[0x2d8 - 0x2d0];  // 0x2d0
@@ -155,7 +156,8 @@ public:
 	char m_unk0x2dc[4];              // 0x2dc
 	float m_unk0x2e0;                // 0x2e0
 	float m_unk0x2e4;                // 0x2e4
-	char m_unk0x2e8[0x308 - 0x2e8];  // 0x2e8
+	char m_unk0x2e8[0x304 - 0x2e8];  // 0x2e8
+	int m_unk0x304;                  // 0x304
 	int m_unk0x308;                  // 0x308
 	char m_unk0x30c[0x318 - 0x30c];  // 0x30c
 	int m_unk0x318;                  // 0x318

@@ -555,3 +555,35 @@ void cAIReplay::FUN_0044a780(int p_save)
 		m_unk0x0c = 0;
 	}
 }
+
+// Not matched yet (over 600 bytes, or too many unknown callees).
+
+// STUB: LEGORACERS2 0x4484b0
+cAIObject::cAIObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0) {}
+
+// STUB: LEGORACERS2 0x448980
+void cAIObject::FUN_004a2f10() {}
+
+// STUB: LEGORACERS2 0x448fc0
+int cAIObject::VTable0x18(float p_time)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x449750
+int cAIObject::FUN_00449750(int p_a, int p_b, int p_c, int p_d)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x44a920
+void cAIObject::FUN_0044a920() {}
+
+// STUB: LEGORACERS2 0x44ad40
+void cAIObject::FUN_0044ad40() {}
+
+// STUB: LEGORACERS2 0x4487b0
+cAIObject* FUN_004487b0(int p_player)
+{
+	return 0;
+}
