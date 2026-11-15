@@ -120,7 +120,7 @@ def main():
         {'order': 3, 'status': 'Rounding or NaN only', 'functions': rounding},
         {'order': 4, 'status': 'Flagged different, under triage', 'functions': different},
         {'order': 5, 'status': 'Written, not yet judged', 'functions': skipped + other_written},
-        {'order': 6, 'status': 'Compiler-generated or not written', 'functions': total - written_now},
+        {'order': 6, 'status': 'Compiler-generated, folded or split', 'functions': total - written_now},
     ]
     for r in ver:
         r['share_pct'] = round(100.0 * r['functions'] / total, 1)
