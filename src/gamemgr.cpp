@@ -1173,7 +1173,8 @@ void cGameManager::FUN_00409950()
 		mode->m_unk0x5c = g_gmData->m_unk0x28[0];
 	}
 
-	m_unk0xa4->m_unk0x80->FUN_00475b80((int) m_unk0x8c->FUN_00411760());
+	cUnk0x475a50* effects = m_unk0xa4->m_unk0x80;
+	effects->FUN_00475b80((int) m_unk0x8c->FUN_00411760());
 	if (m_unk0xb8->m_unk0x5c != 3) {
 		m_unk0xb8->FUN_00494a50();
 	}
