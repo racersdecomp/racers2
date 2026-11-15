@@ -23,6 +23,8 @@ struct sRenderState {
 
 // SIZE 0x14
 struct sRenderStateNode {
+	sRenderStateNode* FUN_004abea0(); // 0x4abea0: default state, called by the display constructor
+
 	sRenderState m_state;     // 0x00
 	sRenderStateNode* m_next; // 0x10
 };
@@ -42,6 +44,8 @@ struct sRenderPass {
 
 // SIZE 0xc4
 struct sMaterial {
+	sMaterial* FUN_004abeb0(); // 0x4abeb0: called by the display constructor
+
 	sRenderPass m_passes[4]; // 0x00
 	int m_numPasses;         // 0xc0
 };
