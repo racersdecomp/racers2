@@ -3,6 +3,7 @@
 #include "maths.h"
 
 #include "profile.h"
+#include "random.h"
 
 #include <math.h>
 
@@ -14,6 +15,14 @@ inline int FUN_inline_FxFloatToInt(float p_f)
 	__asm fld p_f
 	__asm fistp i
 	return i;
+}
+
+// The next value of a cRandomFloat generator, in [1, 2).
+inline float FUN_inline_FxNextFloat(cRandomFloat* p_rf)
+{
+	p_rf->m_seed = p_rf->m_seed * p_rf->m_mul + p_rf->m_add;
+	unsigned int bits = (p_rf->m_seed & p_rf->m_mask) | *(unsigned int*) &p_rf->m_scale;
+	return *(float*) &bits;
 }
 
 // Own-unit constants.
@@ -212,6 +221,11 @@ void cFxBurst::VTable0x08()
 	}
 }
 
+// STUB: LEGORACERS2 0x4718d0
+void cFxBurst::FUN_004718d0(sVec3* p_pos, float p_a, int p_b, int p_c, int p_d, int p_e, float p_f)
+{
+}
+
 // STUB: LEGORACERS2 0x4716e0
 void cFxBurst::VTable0x0c(int p_a)
 {
@@ -257,6 +271,66 @@ void cFxTrail::VTable0x08()
 {
 }
 
+// FUNCTION: LEGORACERS2 0x471f40
+void cFxTrail::FUN_00471f40(sVec3* p_pos, float p_a, float p_b, float p_c, int p_d, float p_e, int p_f, int p_g,
+							unsigned int p_col1, unsigned int p_col2, sVec3* p_follow)
+{
+	m_unk0xac4 = p_follow;
+	if (p_follow == 0) {
+		p_follow = p_pos;
+	}
+
+	*(sVec3*) ((char*) this + 0xa88) = *p_follow;
+	m_unk0xaa4 = 0;
+	*(int*) &m_unk0xa98 = *(int*) &p_a;
+	*(int*) &m_unk0xa9c = *(int*) &p_b;
+	m_unk0xaac = 0;
+	m_unk0xaa0 = p_a / p_c;
+	m_unk0xaa8 = (float) p_d;
+	m_unk0xa94 = p_b * 0.1f;
+	int step;
+	if (p_e > 0.0f) {
+		step = FUN_inline_FxFloatToInt((g_unk0x579114 / p_e) * 65536.0f);
+	} else {
+		step = 0;
+	}
+
+	m_unk0xab0 = step;
+	m_unk0xab4 = p_f << 16;
+	m_unk0xab8 = p_g;
+	sColor zero(0, 0, 0, 0);
+	if (p_col1 == *(unsigned int*) &zero && p_col2 == *(unsigned int*) &zero) {
+		cRandomFloat* rf = &FUN_004b99b0()->m_float1;
+		int n = FUN_inline_FxFloatToInt((FUN_inline_FxNextFloat(rf) - 1.0f) * 4.0f);
+		switch (n) {
+		case 0:
+			m_unk0xabc = 0xffff0000;
+			m_unk0xac0 = 0xffffff00;
+			VTable0x04();
+			return;
+		case 1:
+			m_unk0xabc = 0xff00ff00;
+			m_unk0xac0 = 0xffffff00;
+			VTable0x04();
+			return;
+		case 2:
+			m_unk0xabc = 0xff0000ff;
+			m_unk0xac0 = 0xffff00ff;
+			VTable0x04();
+			return;
+		default:
+			m_unk0xabc = 0xff0000ff;
+			m_unk0xac0 = 0xffffff00;
+			VTable0x04();
+			return;
+		}
+	}
+
+	m_unk0xabc = p_col1;
+	m_unk0xac0 = p_col2;
+	VTable0x04();
+}
+
 // FUNCTION: LEGORACERS2 0x472110
 void cFxHosted::VTable0x00()
 {
@@ -287,11 +361,62 @@ void cFxHosted::VTable0x14()
 	FUN_00472c80(0);
 }
 
+// STUB: LEGORACERS2 0x4721b0
+int cFxHosted::VTable0x04()
+{
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x472490
 void cFxHosted::VTable0x08()
 {
 	int key = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(m_host->m_part.VTable0x14());
 	((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(4, 0, (sModelMesh*) this, key);
+}
+
+// FUNCTION: LEGORACERS2 0x4724d0
+void cFxHosted::VTable0x0c(int p_a)
+{
+	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x124(5);
+	int i = 0;
+	sUnk0x67a318Node** node = m_nodes;
+	do {
+		if (*node != 0) {
+			sUnk0x67a318Node* first = *node;
+			((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x144(m_unk0x1e4, first->m_unk0x48, first->m_unk0x38, first->m_unk0x34);
+			break;
+		}
+
+		i++;
+		node++;
+	} while (i < 110);
+
+	if (m_unk0x1dc == 0) {
+		if (i < 110) {
+			int left = 110 - i;
+			do {
+				if (*node != 0) {
+					((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x148(*node);
+				}
+
+				node++;
+				left--;
+			} while (left != 0);
+		}
+	} else if (i < 110) {
+		int left = 110 - i;
+		do {
+			if (*node != 0) {
+				FUN_00472b70(*node);
+				((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x148(*node);
+			}
+
+			node++;
+			left--;
+		} while (left != 0);
+	}
+
+	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x124(6);
 }
 
 // FUNCTION: LEGORACERS2 0x4725a0
@@ -301,6 +426,17 @@ void cFxHosted::VTable0x10()
 		g_unk0x67a318.FUN_004bd590(m_nodes[i]);
 		m_nodes[i] = 0;
 	}
+}
+
+// STUB: LEGORACERS2 0x4725d0
+void cFxHosted::FUN_004725d0(cFxHost* p_host, int p_a, float p_b, int p_c, float p_d, float p_e, float p_f)
+{
+}
+
+// STUB: LEGORACERS2 0x472900
+sUnk0x67a318Node* cFxHosted::FUN_00472900()
+{
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x472b70

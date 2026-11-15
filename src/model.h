@@ -117,7 +117,7 @@ public:
 	virtual void VTable0x118() = 0;
 	virtual void VTable0x11c() = 0;
 	virtual void VTable0x120() = 0;
-	virtual void VTable0x124() = 0;
+	virtual void VTable0x124(int p_a) = 0;
 	virtual void VTable0x128() = 0;
 	virtual void VTable0x12c() = 0;
 	virtual void VTable0x130() = 0;
@@ -125,8 +125,8 @@ public:
 	virtual void VTable0x138() = 0;
 	virtual void VTable0x13c() = 0;
 	virtual void VTable0x140() = 0;
-	virtual void VTable0x144() = 0;
-	virtual void VTable0x148() = 0;
+	virtual void VTable0x144(int p_tex, int p_a, float p_b, float p_c) = 0;
+	virtual void VTable0x148(void* p_node) = 0;
 	virtual void VTable0x14c() = 0;
 	virtual void VTable0x150() = 0;
 	virtual void VTable0x154() = 0;

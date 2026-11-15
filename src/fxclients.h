@@ -80,6 +80,9 @@ public:
 	void VTable0x0c(int p_a);             // 0x4716e0
 	void VTable0x14();                    // 0x471480
 
+	// STUB, 675 bytes: starts the burst (called from 0x474xxx with a position, a size, a count...).
+	void FUN_004718d0(sVec3* p_pos, float p_a, int p_b, int p_c, int p_d, int p_e, float p_f);
+
 	sUnk0x67a318Node* m_nodes[1000]; // 0x008
 	int m_count;                     // 0xfa8
 	sVec3 m_pos;                     // 0xfac
@@ -111,7 +114,7 @@ struct sFxTrailEntry {
 };
 
 // A ribbon of 24 entries (vtable 0x532e98); slots 4 and 5 are the empty 0x4038d0 and 0x479030.
-// SIZE 0xab8 or more
+// SIZE 0xac8 (the entries end at 0xa8c but 0x471f40 writes a position at 0xa88)
 class cFxTrail : public cFxClient {
 public:
 	void VTable0x00();                    // 0x471b80
@@ -120,6 +123,9 @@ public:
 	void VTable0x0c(int p_a) {}
 	void VTable0x10() {}
 	void VTable0x14() {}
+
+	void FUN_00471f40(sVec3* p_pos, float p_a, float p_b, float p_c, int p_d, float p_e, int p_f, int p_g,
+					  unsigned int p_col1, unsigned int p_col2, sVec3* p_follow);
 
 	char m_unk0x08[4];                    // 0x08
 	sFxTrailEntry m_entries[24];          // 0x0c
@@ -133,6 +139,10 @@ public:
 	int m_unk0xaac;                       // 0xaac
 	int m_unk0xab0;                       // 0xab0
 	int m_unk0xab4;                       // 0xab4
+	int m_unk0xab8;                       // 0xab8
+	unsigned int m_unk0xabc;              // 0xabc colour
+	unsigned int m_unk0xac0;              // 0xac0 colour
+	sVec3* m_unk0xac4;                    // 0xac4 position to follow
 };
 
 // A game object (a cObject subclass) that cFxHosted effects hang off. The member at 0x58 has a
@@ -169,6 +179,11 @@ public:
 	void VTable0x0c(int p_a);             // 0x4724d0
 	void VTable0x10();                    // 0x4725a0
 	void VTable0x14();                    // 0x472120
+
+	// STUBs: 0x4725d0 (812 bytes) binds the effect to a host object, 0x472900 (622 bytes) allocates
+	// and fills one more node.
+	void FUN_004725d0(cFxHost* p_host, int p_a, float p_b, int p_c, float p_d, float p_e, float p_f);
+	sUnk0x67a318Node* FUN_00472900();
 
 	void FUN_00472b70(sUnk0x67a318Node* p_node);
 	void FUN_00472c80(int p_a);
