@@ -535,7 +535,7 @@ def check_equiv(base_sha, cur_json, bdir, limit=None):
 		report('equiv', 'PASS', 'no changed function below 100%')
 		return
 	if limit is not None and len(scope) > limit:
-		report('equiv', 'INFO', 'default full precheck runs equiv on at most %d changed functions (about 10 s each); this branch has %d: '
+		report('equiv', 'INFO', 'default full precheck runs equiv on at most %d changed functions (20-50 s each); this branch has %d: '
 		       'run `tools/precheck.sh --equiv` to force it' % (limit, len(scope)))
 		return
 	out = os.path.join(bdir, 'precheck_equiv.json')
@@ -653,7 +653,7 @@ def main():
 				print('[INFO] order  ordercheck failed: %s' % ex)
 			if args.equiv or not (args.quick or args.no_equiv):
 				with stage('equiv'):
-					check_equiv(base_sha, cur_json, bdir, None if args.equiv else 30)
+					check_equiv(base_sha, cur_json, bdir, None if args.equiv else 8)
 		except StopIteration:
 			pass
 		except RuntimeError as e:
