@@ -731,7 +731,7 @@ void cBloodhoundBody::FUN_00483460(sContact* p_contact, int p_unused)
 {
 #define MISSILE ((cBloodhound*) ((char*) this - 0x58))
 	cObject* other = p_contact->m_shapeA->m_owner;
-	if (other == MISSILE) {
+	if (MISSILE == other) {
 		other = p_contact->m_shapeB->m_owner;
 	}
 	if (other == g_unk0x53e3c0->m_unk0x48 || other->m_unk0x54->VTable0x04() == 0 || other->m_unk0x54->VTable0x04() >= 0x400) {
@@ -747,7 +747,7 @@ int cBloodhound::VTable0x64(int* p_out)
 	if (BhField<int>(m_unk0x190, 0xdc) != 1) {
 		return 0;
 	}
-	if (m_unk0x184 < 3) {
+	if (!(m_unk0x184 > 2)) {
 		return 0;
 	}
 	if (m_unk0x4cc == 0) {
