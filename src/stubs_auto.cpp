@@ -67,6 +67,7 @@
 #include "specialglyphs.h"
 #include "stubs.h"
 #include "stubs_g6.h"
+#include "terrain2.h"
 #include "textbox.h"
 #include "uniquebricks.h"
 #include "unk463b60.h"
@@ -1158,6 +1159,12 @@ void cAnimTrack::FUN_004f68f0(float, int)
 // autostub: ?FUN_004f6dc0@cAnimTrack@@QAEXXZ
 // STUB: LEGORACERS2 0x4f6dc0
 void cAnimTrack::FUN_004f6dc0()
+{
+}
+
+// autostub: ?FUN_004f6df0@cTerrain2@@QAEXXZ
+// STUB: LEGORACERS2 0x4f6df0
+void cTerrain2::FUN_004f6df0()
 {
 }
 
