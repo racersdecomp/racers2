@@ -38,11 +38,9 @@ struct sCarBuilderListEntry {
 struct sCarBuilderIds {
 	static void FUN_inline_Clear(sCarBuilderIds* p_ids)
 	{
-		p_ids->m_ids[0] = -1;
-		p_ids->m_ids[1] = -1;
-		p_ids->m_ids[2] = -1;
-		p_ids->m_ids[3] = -1;
-		p_ids->m_ids[4] = -1;
+		for (int i = 0; i < 5; i++) {
+			p_ids->m_ids[i] = -1;
+		}
 	}
 
 	int m_ids[5];

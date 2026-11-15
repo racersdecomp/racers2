@@ -211,14 +211,10 @@ void cNetwork::FUN_004b1700()
 // FUNCTION: LEGORACERS2 0x4b17e0
 sNetPlayer* cNetwork::FUN_004b17e0()
 {
-	int index = m_numPlayers;
-
-	if (index >= m_maxPlayers) {
+	if (m_numPlayers >= m_maxPlayers) {
 		return 0;
 	}
-	sNetPlayer* player = &m_players[index];
-	m_numPlayers = index + 1;
-	return player;
+	return &m_players[m_numPlayers++];
 }
 
 // Finds the player with DirectPlay id p_dpnid.
@@ -832,18 +828,9 @@ int cNetwork::FUN_004b27f0()
 // FUNCTION: LEGORACERS2 0x4b2830
 void cNetwork::FUN_004b2830(int* p_ids, int* p_count)
 {
-	int i = 0;
-
 	*p_count = m_numPlayers;
-	if (0 < m_numPlayers) {
-		int offset = 0;
-		do {
-			i++;
-			int* id = &((sNetPlayer*) ((char*) m_players + offset))->m_playerId;
-			offset += sizeof(sNetPlayer);
-			*p_ids = *id;
-			p_ids++;
-		} while (i < m_numPlayers);
+	for (int i = 0; i < m_numPlayers; i++) {
+		p_ids[i] = m_players[i].m_playerId;
 	}
 }
 

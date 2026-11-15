@@ -103,7 +103,8 @@ void cKillSphere::FUN_004a2f10()
 				m_flags |= 4;
 			}
 
-			FIND_KILL_SUPERVISOR()->FUN_004b5510(this);
+			cKillSphereSupervisor* sup = FIND_KILL_SUPERVISOR();
+			sup->FUN_004b5510(this);
 			cObject::FUN_004a2f10();
 			return;
 		}
@@ -377,13 +378,8 @@ int cKillSphereSupervisor::FUN_004b55c0(float* p_pos)
 // ---------------------------------------------------------------------------
 
 // FUNCTION: LEGORACERS2 0x4b5680
-cAISection::cAISection(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cAISection::cAISection(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_index(((sAISectionDesc*) p_desc)->m_index), m_unk0xa0(((sAISectionDesc*) p_desc)->m_unk0x78), m_unk0xa2(((sAISectionDesc*) p_desc)->m_unk0x7a), m_unk0xa4(((sAISectionDesc*) p_desc)->m_unk0x7c)
 {
-	sAISectionDesc* desc = (sAISectionDesc*) p_desc;
-	m_index = desc->m_index;
-	m_unk0xa0 = desc->m_unk0x78;
-	m_unk0xa2 = desc->m_unk0x7a;
-	m_unk0xa4 = desc->m_unk0x7c;
 }
 
 // FUNCTION: LEGORACERS2 0x4b56e0
@@ -732,17 +728,14 @@ void cAISupervisor::FUN_004b61b0(int p_car, int p_newCar)
 // FUNCTION: LEGORACERS2 0x4b61f0
 sAIAgent* cAISupervisor::FUN_004b61f0(int p_car)
 {
-	int i = 0;
 	sAIAgent** agent = m_agents;
-	while (!*agent || (int) (*agent)->m_car != p_car) {
-		i++;
-		agent++;
-		if (i > 0x1f) {
-			return 0;
+	for (int i = 0; i < 0x20; i++, agent++) {
+		if (*agent && (int) (*agent)->m_car == p_car) {
+			return m_agents[i];
 		}
 	}
 
-	return m_agents[i];
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4b6230

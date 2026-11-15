@@ -376,7 +376,7 @@ void cHud::FUN_004a2f10()
 
 // FUNCTION: LEGORACERS2 0x42f140
 cHudArrow::cHudArrow(cTypeId p_type, sGeneralMobileDesc* p_desc)
-	: cUnk0x5308d0(p_type, p_desc), m_unk0x190(0), m_unk0x18c(-1)
+	: cGeneralMobile(p_type, p_desc), m_unk0x180(0), m_unk0x184(1), m_unk0x188(0), m_unk0x190(0), m_unk0x18c(-1)
 {
 }
 

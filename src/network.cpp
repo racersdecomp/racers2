@@ -498,7 +498,7 @@ void cNetPacketPool::FUN_004f3a90(short p_id, int p_unused)
 				break;
 			}
 			slot++;
-			if (end <= slot) {
+			if (slot >= end) {
 				m_lock = 0;
 				return;
 			}
@@ -748,8 +748,8 @@ int cNetQueue::FUN_004f3f20(sNetEvent* p_event)
 
 	write = m_write;
 	extraSize = 0;
-	extra = 0;
 	msgSize = p_event->m_size;
+	extra = 0;
 	used = m_used;
 	total = msgSize + 0x14;
 	message = p_event->m_message;
