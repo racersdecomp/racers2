@@ -84,6 +84,8 @@ public:
 	void FUN_004342a0(void* p_owner) { FUN_inline_Gfx()->FUN_004342a0(); } // (hud.cpp)
 	void FUN_00435c40(int p_flag) { FUN_inline_Gfx()->FUN_00435c40(p_flag); } // (frontend.cpp)
 	void FUN_00436070(int p_flag) { FUN_inline_Gfx()->FUN_00436070(p_flag); } // (frontend.cpp)
+	void FUN_004360d0(int p_a) { FUN_inline_Gfx()->FUN_004360d0(p_a); } // (tipbox.cpp)
+	void FUN_00436af0(int p_a) { FUN_inline_Gfx()->FUN_00436af0(p_a); }
 
 	sSpriteTexEntry* FUN_inline_Entry(int p_index) { return &m_entries[p_index]; }
 

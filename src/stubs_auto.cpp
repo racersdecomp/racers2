@@ -738,43 +738,6 @@ void cGfMenuC::FUN_00412f20(int)
 {
 }
 
-// autostub: ?FUN_00419410@cGfMenuB@@QAEXXZ
-// STUB: LEGORACERS2 0x419410
-void cGfMenuB::FUN_00419410()
-{
-}
-
-// autostub: ?FUN_00419470@cGfMenuB@@QAEXXZ
-// STUB: LEGORACERS2 0x419470
-void cGfMenuB::FUN_00419470()
-{
-}
-
-// autostub: ?FUN_004194c0@cGfMenuB@@QAEXH@Z
-// Callees of the front-end unit (w/g36, frontend.cpp) that are not decompiled yet.
-// STUB: LEGORACERS2 0x4194c0
-void cGfMenuB::FUN_004194c0(int)
-{
-}
-
-// autostub: ?FUN_004194f0@cGfMenuB@@QAEXXZ
-// STUB: LEGORACERS2 0x4194f0
-void cGfMenuB::FUN_004194f0()
-{
-}
-
-// autostub: ?FUN_00419520@cGfMenuB@@QAEXM@Z
-// STUB: LEGORACERS2 0x419520
-void cGfMenuB::FUN_00419520(float)
-{
-}
-
-// autostub: ?FUN_00419680@cGfMenuB@@QAEXH@Z
-// STUB: LEGORACERS2 0x419680
-void cGfMenuB::FUN_00419680(int)
-{
-}
-
 // autostub: ?FUN_00419cb0@cMenuVolume@@QAEXHPBUsVec2@@MHM@Z
 // STUB: LEGORACERS2 0x419cb0
 void cMenuVolume::FUN_00419cb0(int, const sVec2*, float, int, float)
