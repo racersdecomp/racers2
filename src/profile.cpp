@@ -39,7 +39,7 @@ cProfiler::cProfiler()
 
 	FUN_0049adc0(&scale, &enabled, &fontName);
 
-	cUnk0x4c3540* font = new cUnk0x4c3540(0x62, &fontName, 0, 0x2e, 0);
+	cUnk0x4c3540* font = new cUnk0x4c3540(0x62, (const char*) &fontName, 0, 0x2e, 0);
 	m_font = font;
 	font->m_unk0x14 = 0.3f / 640.0f;
 	font->m_unk0x18 = 0.3f / 480.0f;

@@ -1196,11 +1196,6 @@ void cUnk0x549dfcView::FUN_004c14f0(int p_flag)
 {
 }
 
-// STUB: LEGORACERS2 0x4c3540
-cUnk0x4c3540::cUnk0x4c3540(int p_a, sFileName* p_name, int p_b, int p_c, int p_d)
-{
-}
-
 // STUB: LEGORACERS2 0x4c3db0
 int sFont::FUN_004c3db0(int p_char, sOverlaySpriteDesc* p_quad, float* p_width)
 {

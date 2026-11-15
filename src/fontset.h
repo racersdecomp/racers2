@@ -1,0 +1,35 @@
+#ifndef FONTSET_H
+#define FONTSET_H
+
+#include "profile.h" // cUnk0x4c3540 (font)
+
+// Unit 0x42ce40 - 0x42d0b0: the set of four on-screen fonts (two bases loaded from
+// "game data\fonts\small_font.tga" / "normal_font.tga" and two variants derived from them), built
+// from the table at 0x53fa20. The class name is a guess. The mode argument of the load / release
+// functions selects which fonts: 0 = all four, 2 = only the last (index 1), else the first two.
+// SIZE 0x20
+struct sFontPtrs {
+	sFontPtrs()
+	{
+		m_p[0] = 0;
+		m_p[1] = 0;
+		m_p[2] = 0;
+		m_p[3] = 0;
+	}
+	cUnk0x4c3540*& operator[](int p_i) { return m_p[p_i]; }
+
+	cUnk0x4c3540* m_p[4];
+};
+
+class cFontSet {
+public:
+	cFontSet();                     // 0x42ce60
+	void FUN_0042ce80();            // release all four fonts
+	void FUN_0042cef0(unsigned int p_mode); // create the selected fonts
+	void FUN_0042d020(int p_mode);          // release the selected fonts
+
+	sFontPtrs m_fonts;        // 0x00
+	int m_kinds[4];           // 0x10 character set index of each font
+};
+
+#endif // FONTSET_H
