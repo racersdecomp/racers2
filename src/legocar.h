@@ -2,6 +2,7 @@
 #define LEGOCAR_H
 
 #include "car.h"
+#include "factoryrefs.h"
 #include "model.h"
 #include "soundmanager.h"
 #include "unk679e34.h"
@@ -53,6 +54,7 @@ public:
 	virtual sQuat* VTable0x58();
 
 	void FUN_00449750(int p_a, int p_b, float p_c, float p_d);
+	int FUN_0044b060(); // 0x44b060 (another unit)
 
 	char m_unk0x04[0x58 - 0x04];
 	int m_unk0x58;         // 0x58 car index
@@ -157,6 +159,8 @@ public:
 	int VTable0x50(); // 0x440950
 
 	void FUN_004a3010(int p_pos, int p_rot); // slot 1: 0x4436e0
+	void FUN_004a2fe0(); // slot 7: 0x4425a0
+	void FUN_00445a80(int p_a, cUnk0x48* p_model);
 	void FUN_00443790(float p_a);
 	void FUN_00443830(sVec3* p_out);
 	void FUN_004438b0(sVec3* p_out);

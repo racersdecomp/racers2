@@ -1415,3 +1415,18 @@ int cLegoShellBrick::FUN_00440060() { return 0; }
 
 // STUB: LEGORACERS2 0x440070
 sQuat* cLegoShellBrick::FUN_00440070() { return 0; }
+
+// STUB: LEGORACERS2 0x44b060
+int sLegoCarParams::FUN_0044b060() { return 0; }
+
+// STUB: LEGORACERS2 0x45e960
+void cUnk0x5543f8::FUN_0045e960(cUnk0x48* p_model) {}
+
+// STUB: LEGORACERS2 0x45edf0
+void cUnk0x5543f8::FUN_0045edf0(int p_a, cMobileBody* p_b, int p_c) {}
+
+// STUB: LEGORACERS2 0x45ee30
+void cUnk0x5543f8::FUN_0045ee30(int p_a) {}
+
+// STUB: LEGORACERS2 0x445a80
+void cLegoCar::FUN_00445a80(int p_a, cUnk0x48* p_model) {}

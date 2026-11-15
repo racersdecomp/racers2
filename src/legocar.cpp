@@ -93,6 +93,61 @@ inline float FUN_inline_AbsBits(float p_value)
 	return *(float*) &bits;
 }
 
+// FUNCTION: LEGORACERS2 0x4425a0
+void cLegoCar::FUN_004a2fe0()
+{
+	FUN_00445a80(0, m_unk0x48);
+	cLegoWheel** wheel = &m_wheels[3];
+	int n = 4;
+	do {
+		cLegoWheel* w = *wheel;
+		if (m_unk0x1bc->FUN_0044b060() == 1) {
+			g_unk0x5543f8.FUN_0045e960(w->m_unk0x48);
+		}
+		if (*m_unk0x1d0 <= 8) {
+			if (g_renderer->VTable0x190() == 1) {
+				w->m_unk0x48->FUN_004aa260(0, 0, 1);
+			}
+		}
+		w->FUN_004a2fe0();
+		wheel--;
+		n--;
+	} while (n != 0);
+	m_unk0x298->FUN_004a2fe0();
+	if (m_unk0x1bc->FUN_0044b060() == 1) {
+		g_unk0x5543f8.FUN_0045e960(m_unk0x48);
+	}
+	cGeneralMobile::FUN_004a2fe0();
+	cSoundManager* sound = FUN_004af2f0(1);
+	sound->VTable0x3c(m_voices[8]);
+	sound->VTable0x3c(m_voices[7]);
+	sound->VTable0x3c(m_voices[6]);
+	sound->VTable0x3c(m_voices[5]);
+	sound->VTable0x3c(m_voices[4]);
+	sound->VTable0x3c(m_voices[3]);
+	sound->VTable0x3c(m_voices[2]);
+	sound->VTable0x3c(m_voices[1]);
+	sound->VTable0x3c(m_voices[0]);
+	if (m_unk0x298) {
+		delete m_unk0x298;
+	}
+	cLegoWheel** wheel2 = &m_wheels[3];
+	int n2 = 4;
+	do {
+		if (m_unk0x248) {
+			delete m_unk0x24c[wheel2 - m_wheels];
+			int* body = **(int***) ((char*) *wheel2 + 0x60);
+			body[3] = 0;
+			body[5] = 0;
+		}
+		if (*wheel2) {
+			delete *wheel2;
+		}
+		wheel2--;
+		n2--;
+	} while (n2 != 0);
+}
+
 // FUNCTION: LEGORACERS2 0x4436e0
 void cLegoCar::FUN_004a3010(int p_pos, int p_rot)
 {
