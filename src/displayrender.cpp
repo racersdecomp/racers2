@@ -73,6 +73,9 @@ struct sMaterialView : public sUnk0x4c06d0 {
 	void (*m_unk0x54)(sMaterialView*, int);
 };
 
+// GLOBAL: LEGORACERS2 0x54add0
+float g_unk0x54add0[16] = {1.0f, 0, 0, 0, 0, -1.0f, 0, 0, 0, 0, 1.0f, 0, 0, 0, 0, 1.0f};
+
 // GLOBAL: LEGORACERS2 0x54ae10
 int g_unk0x54ae10[8] = {0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17}; // D3DTS_TEXTURE0 + stage
 
@@ -526,6 +529,62 @@ inline float FUN_inline_Cot(float p_angle)
 	return cos(p_angle) / sin(p_angle);
 }
 
+// FUNCTION: LEGORACERS2 0x4de160
+void cDisplay::VTable0x038(const sMatrix33* p_rot, const sVec3* p_pos)
+{
+	sMatrix33 transposed;
+	transposed.FUN_004a5040(*p_rot);
+	sVec3 negPos;
+	negPos.m_x = -p_pos->m_x;
+	negPos.m_y = -p_pos->m_y;
+	negPos.m_z = -p_pos->m_z;
+	negPos.FUN_004a4e00(transposed);
+	float* view = m_matrices[2].m_m;
+	FUN_inline_SetFloat(&view[0], transposed.m_m[0][0]);
+	FUN_inline_SetFloat(&view[1], transposed.m_m[1][0]);
+	FUN_inline_SetFloat(&view[2], transposed.m_m[2][0]);
+	FUN_inline_SetFloat(&view[4], transposed.m_m[0][1]);
+	FUN_inline_SetFloat(&view[5], transposed.m_m[1][1]);
+	FUN_inline_SetFloat(&view[6], transposed.m_m[2][1]);
+	FUN_inline_SetFloat(&view[8], transposed.m_m[0][2]);
+	FUN_inline_SetFloat(&view[9], transposed.m_m[1][2]);
+	FUN_inline_SetFloat(&view[10], transposed.m_m[2][2]);
+	view[12] = negPos.m_x;
+	view[13] = negPos.m_y;
+	view[14] = negPos.m_z;
+	view[11] = 0.0f;
+	view[7] = 0.0f;
+	view[3] = 0.0f;
+	view[15] = 1.0f;
+	m_device->SetTransform(D3DTS_VIEW, (D3DMATRIX*) view);
+	float* world = m_matrices[0].m_m;
+	sVec3 zero = {0.0f, 0.0f, 0.0f};
+	sVec3 angles = {0.0f, 0.0f, 0.0f};
+	FUN_inline_SetFloat(&world[0], p_rot->m_m[0][0]);
+	FUN_inline_SetFloat(&world[1], p_rot->m_m[1][0]);
+	FUN_inline_SetFloat(&world[2], p_rot->m_m[2][0]);
+	FUN_inline_SetFloat(&world[4], p_rot->m_m[0][1]);
+	FUN_inline_SetFloat(&world[5], p_rot->m_m[1][1]);
+	FUN_inline_SetFloat(&world[6], p_rot->m_m[2][1]);
+	FUN_inline_SetFloat(&world[8], p_rot->m_m[0][2]);
+	FUN_inline_SetFloat(&world[9], p_rot->m_m[1][2]);
+	FUN_inline_SetFloat(&world[10], p_rot->m_m[2][2]);
+	world[12] = 0.0f;
+	world[13] = 0.0f;
+	world[14] = 0.0f;
+	world[11] = 0.0f;
+	world[7] = 0.0f;
+	world[3] = 0.0f;
+	world[15] = 1.0f;
+	angles.m_x = zero.m_x;
+	angles.m_y = g_pi * 0.5f;
+	angles.m_z = zero.m_z;
+	float rotation[16];
+	FUN_004dddc0(&angles, rotation);
+	FUN_004ddeb0(world, rotation);
+	FUN_004ddeb0(world, g_unk0x54add0);
+}
+
 // FUNCTION: LEGORACERS2 0x4de2e0
 void cDisplay::VTable0x028(float p_scale, float p_fovX, float p_fovY, float p_near, float p_far, int p_perspective)
 {
@@ -694,10 +753,15 @@ void cDisplay::VTable0x144(int p_a, int p_b, float, float)
 	FUN_004e1e60(p_a);
 }
 
+inline float FUN_inline_Pass(float p_value)
+{
+	return p_value;
+}
+
 // FUNCTION: LEGORACERS2 0x4df6e0
 void cDisplay::VTable0x14c(sRenderItem* p_item)
 {
-	VTable0x144(p_item->m_unk0x20, p_item->m_unk0x48, p_item->m_unk0x38, p_item->m_unk0x34);
+	VTable0x144(p_item->m_unk0x20, p_item->m_unk0x48, FUN_inline_Pass(p_item->m_unk0x38), FUN_inline_Pass(p_item->m_unk0x34));
 	VTable0x148(p_item);
 }
 
