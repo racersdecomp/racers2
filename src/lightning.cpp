@@ -330,10 +330,10 @@ void cLightningBolt::FUN_004fd400()
 	if (m_unk0x7c4 == 0) {
 		float width = m_desc->m_unk0x54;
 		cLightningVertexBuffer* vertices = (cLightningVertexBuffer*) m_unk0x7c8->m_unk0x0c;
-		width = m_desc->m_unk0x54;
 		m_unk0x790.m_x = width * m_unk0x790.m_x;
 		m_unk0x790.m_y = width * m_unk0x790.m_y;
 		m_unk0x790.m_z = width * m_unk0x790.m_z;
+		width = m_desc->m_unk0x54;
 		m_unk0x79c.m_x = width * m_unk0x79c.m_x;
 		m_unk0x79c.m_y = width * m_unk0x79c.m_y;
 		m_unk0x79c.m_z = width * m_unk0x79c.m_z;
