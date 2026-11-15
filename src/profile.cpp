@@ -132,7 +132,7 @@ inline void cProfiler::FUN_inline_SetScale(float p_scale)
 
 		for (j = 0; j < 2; j++) {
 			sVec2 pos(
-				(c_profileRight - c_profileLeft) * (((float) j * c_profile120Hz + offset + c_profile240Hz) / m_scale) +
+				(c_profileRight - c_profileLeft) * ((((float) j * c_profile120Hz + offset) + c_profile240Hz) / m_scale) +
 					c_profileLeft,
 				c_profileTop
 			);

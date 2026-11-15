@@ -767,7 +767,7 @@ float cSpline::FUN_004d1aa0(int p_index, float p_t, float p_t0, int p_store)
 					float dy = cur.m_y - prev.m_y;
 					float dz = cur.m_z - prev.m_z;
 					prev = cur;
-					seg = (float) sqrt(dy * dy + dz * dz + dx * dx);
+					seg = (float) sqrt(dy * dy + (dz * dz + dx * dx));
 					if (inRange) {
 						*cache = cur;
 						*cacheLen = seg;
@@ -796,7 +796,7 @@ float cSpline::FUN_004d1aa0(int p_index, float p_t, float p_t0, int p_store)
 	float dx = (other->m_pos.m_x - prev.m_x) * p_t;
 	float dy = (other->m_pos.m_y - prev.m_y) * p_t;
 	float dz = (other->m_pos.m_z - prev.m_z) * p_t;
-	float length = (float) sqrt(dy * dy + dz * dz + dx * dx);
+	float length = (float) sqrt(dy * dy + (dz * dz + dx * dx));
 	if (p_store != 0) {
 		point->m_length = length;
 	}
