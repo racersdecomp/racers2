@@ -121,10 +121,13 @@ void cGmWorld::FUN_004a2fe0()
 		}
 	}
 
-	cMemManager::GetInstance()->Free(m_recordBuffer);
+	cMemManager* mm = cMemManager::GetInstance();
+	mm->Free(m_recordBuffer);
 	cObject::FUN_004a2fe0();
-	cMemManager::GetInstance()->Free(m_sortedObjects);
-	cMemManager::GetInstance()->Free(m_objects);
+	mm = cMemManager::GetInstance();
+	mm->Free(m_sortedObjects);
+	mm = cMemManager::GetInstance();
+	mm->Free(m_objects);
 }
 
 // Pushes a frame for the layer p_name and creates every kept object whose layer (description
