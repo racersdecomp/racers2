@@ -44,17 +44,13 @@ int cDisplay::FUN_004d8840()
 			FUN_004d8800(f);
 		}
 	}
-	int i = 0;
-	sTextureEntry** slot = m_unk0x824;
-	do {
+	for (int i = 0; i < 8; i++) {
 		int r = FUN_004da240(i, 1, 0);
 		sTextureEntry* entry = &m_entries[r];
-		slot[8] = entry;
+		m_unk0x824[8 + i] = entry;
 		r = FUN_004da240(i, 0, entry->m_unk0x04);
-		i++;
-		*slot = &m_entries[r];
-		slot++;
-	} while (i < 8);
+		m_unk0x824[i] = &m_entries[r];
+	}
 	return 1;
 }
 
@@ -306,34 +302,31 @@ void cTexture::FUN_004db920(const sTextureSource* p_source, int p_totalPhys)
 // FUNCTION: LEGORACERS2 0x4db9c0
 void cDisplay::FUN_004db9c0()
 {
-	cTexture* texture = m_textures;
-	for (int i = 800; i != 0; i--, texture++) {
-		if ((texture->m_flags & 1) && texture->m_d3dTextures[1]) {
-			if ((texture->m_d3dFlags & 8) == 8) {
-				texture->m_d3dTextures[1]->Release();
+	int i;
+	for (i = 0; i < 800; i++) {
+		if ((m_textures[i].m_flags & 1) && m_textures[i].m_d3dTextures[1]) {
+			if ((m_textures[i].m_d3dFlags & 8) == 8) {
+				m_textures[i].m_d3dTextures[1]->Release();
 			}
 			else {
-				texture->m_d3dTextures[1]->Release();
+				m_textures[i].m_d3dTextures[1]->Release();
 			}
-			texture->m_d3dTextures[1] = 0;
+			m_textures[i].m_d3dTextures[1] = 0;
 		}
 	}
-	cUnk0x8a1e8* a = m_unk0x8a1e8;
-	for (int j = 0x80; j != 0; j--, a++) {
-		if (a->m_flags & 1) {
-			a->FUN_004ea340();
+	for (i = 0; i < 0x80; i++) {
+		if (m_unk0x8a1e8[i].m_flags & 1) {
+			m_unk0x8a1e8[i].FUN_004ea340();
 		}
 	}
-	cUnk0x8b3e8* b = m_unk0x8b3e8;
-	for (int k = 5000; k != 0; k--, b++) {
-		if (b->m_flags.m_bit0) {
-			b->FUN_004e9f20();
-			b->m_flags.m_bit2 = 0;
+	for (i = 0; i < 5000; i++) {
+		if (m_unk0x8b3e8[i].m_flags.m_bit0) {
+			m_unk0x8b3e8[i].FUN_004e9f20();
+			m_unk0x8b3e8[i].m_flags.m_bit2 = 0;
 		}
 	}
-	cUnk0x28768* c = m_unk0x28768;
-	for (int l = 5000; l != 0; l--, c++) {
-		c->m_flags &= 0xfffffffd;
+	for (i = 0; i < 5000; i++) {
+		m_unk0x28768[i].m_flags &= 0xfffffffd;
 	}
 	if (m_unk0xc7ee0) {
 		m_unk0xc7ee0->Release();
