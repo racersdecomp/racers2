@@ -557,6 +557,55 @@ void cDisplay::FUN_004db9c0()
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x4dbab0
+int cDisplay::VTable0x008(int p_mode)
+{
+	if (m_unk0xc7ed4 == 0) {
+		if (p_mode == 0) {
+			FUN_004db9c0();
+			m_unk0xc7ecc = 1;
+			m_unk0xc7ed0 = 0;
+		}
+		else if (p_mode == 1) {
+			m_unk0xc7ecc = 1;
+			m_unk0xc7ed0 = 1;
+			return 1;
+		}
+		else if (p_mode == 2) {
+			if (m_unk0xc7ed0 == 1) {
+				FUN_004db9c0();
+			}
+			FUN_004dbbe0();
+			CreateVertexBuffers();
+			int ok = FUN_004dc000();
+			while (1) {
+				if (ok) {
+					m_unk0xc7ed0 = 1;
+					m_unk0xc7ecc = 0;
+					return 1;
+				}
+				FUN_004db9c0();
+				if (VTable0x18c() == 1) {
+					if (m_device->TestCooperativeLevel() == D3DERR_DEVICELOST) {
+						return 1;
+					}
+					m_device->Reset(&m_presentParams);
+					m_device->TestCooperativeLevel();
+					FUN_004bf6e0();
+					ResetStates();
+				}
+				if (GetUnk0x7ec() == 8) {
+					break;
+				}
+				CreateVertexBuffers();
+				ok = FUN_004dc000();
+			}
+			return 0;
+		}
+	}
+	return 1;
+}
+
 // FUNCTION: LEGORACERS2 0x4dbfb0
 void cTexture::FUN_004dbfb0(int p_index)
 {

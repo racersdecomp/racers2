@@ -1422,3 +1422,8 @@ int cUnk0x8b3e8::FUN_004e9ef0()
 void cUnk0x8b3e8::FUN_004e9f40()
 {
 }
+
+// STUB: LEGORACERS2 0x4dbbe0
+void cDisplay::FUN_004dbbe0()
+{
+}

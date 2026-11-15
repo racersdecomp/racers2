@@ -186,7 +186,7 @@ class cDisplay {
 public:
 	virtual int Init();                                                 // 0x000: 0x4ac130
 	virtual void Shutdown();                                            // 0x004: 0x4ad060
-	virtual void VTable0x008();                                         // 0x008: 0x4dbab0
+	virtual int VTable0x008(int p_mode);                                // 0x008: 0x4dbab0
 	virtual void VTable0x00c();                                         // 0x00c: 0x4dd130
 	virtual void VTable0x010();                                         // 0x010: 0x4dd230
 	virtual void VTable0x014();                                         // 0x014: 0x4038d0
@@ -320,6 +320,7 @@ public:
 	float FUN_004bf860();
 	int FUN_004d9160(cTexture* p_texture);
 	void FUN_004db9c0();
+	void FUN_004dbbe0();
 	int FUN_004d8840();
 	int FUN_004d9050(cTexture* p_texture, int p_flag);
 	int FUN_004dc000();
@@ -382,7 +383,9 @@ public:
 	float m_unk0xc7a2c;                           // 0xc7a2c
 	char m_unk0xc7a30[0xc7ec4 - 0xc7a30];         // 0xc7a30
 	int m_nvidia;                                 // 0xc7ec4 NVIDIA chip with a known device id
-	char m_unk0xc7ec8[0xc7ed4 - 0xc7ec8];         // 0xc7ec8
+	char m_unk0xc7ec8[0xc7ecc - 0xc7ec8];         // 0xc7ec8
+	int m_unk0xc7ecc;                             // 0xc7ecc
+	int m_unk0xc7ed0;                             // 0xc7ed0
 	int m_unk0xc7ed4;                             // 0xc7ed4
 	char m_unk0xc7ed8[0xc7edc - 0xc7ed8];         // 0xc7ed8
 	int m_numVertices;                            // 0xc7edc
