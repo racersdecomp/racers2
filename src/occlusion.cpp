@@ -185,13 +185,13 @@ struct sVec3Cross : public sVec3 {
 int __cdecl FUN_004f8470(float* p_start, float* p_dir, float* p_v0, float* p_v1, float* p_v2, float* p_t, float* p_out2, float* p_out1);
 
 // Source vertex buffer constructor in another unit (0x4b5f10) and its use here.
-// STUB: LEGORACERS2 0x4b5f10 is in stubs_u2.cpp.
+// The constructor (0x4b5f10) is in stubs_u2.cpp.
 
 inline cSourceVertexBuffer* FUN_inline_NewVertexBuffer(unsigned short p_flags, short p_count)
 {
 	cSourceVertexBuffer* buffer = new cSourceVertexBuffer(p_flags, p_count, 0, 4);
 	if (buffer) {
-		buffer->m_data = (unsigned char*) cMemManager::GetInstance()->Alloc(buffer->m_count * buffer->m_stride, "cSourceVertexBuffer");
+		{ cMemManager* mm = cMemManager::GetInstance(); buffer->m_data = (unsigned char*) mm->Alloc(buffer->m_count * buffer->m_stride, "cSourceVertexBuffer"); }
 		buffer->m_owned = 1;
 	}
 	return buffer;
@@ -201,7 +201,7 @@ inline void FUN_inline_DeleteVertexBuffer(cSourceVertexBuffer* p_buffer)
 {
 	if (p_buffer) {
 		if (p_buffer->m_owned && p_buffer->m_data) {
-			cMemManager::GetInstance()->Free(p_buffer->m_data);
+			{ cMemManager* mm = cMemManager::GetInstance(); mm->Free(p_buffer->m_data); }
 		}
 		delete p_buffer;
 	}
@@ -259,8 +259,8 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 	}
 
 	if (m_invisibleCount > 0) {
-		m_invisible = (sOcclusionGrid*) cMemManager::GetInstance()->Alloc(m_invisibleCount << 4, "List of invisible terrain grids");
-		m_visibleList = (int**) cMemManager::GetInstance()->Alloc(m_invisibleCount << 2, "List of invisible terrain grids");
+		{ cMemManager* mm = cMemManager::GetInstance(); m_invisible = (sOcclusionGrid*) mm->Alloc(m_invisibleCount << 4, "List of invisible terrain grids"); }
+		{ cMemManager* mm = cMemManager::GetInstance(); m_visibleList = (int**) mm->Alloc(m_invisibleCount << 2, "List of invisible terrain grids"); }
 
 		int count = 0;
 		int y;
@@ -376,8 +376,8 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 		}
 		m_visSize *= m_numRows;
 
-		m_rowsBase = (sOcclusionRow*) cMemManager::GetInstance()->Alloc(m_numLevels * m_numRows * 8, "Occlusion quad trees");
-		m_visData = (unsigned char*) cMemManager::GetInstance()->Alloc(m_visSize, "Occlusion quad tree visibility data");
+		{ cMemManager* mm = cMemManager::GetInstance(); m_rowsBase = (sOcclusionRow*) mm->Alloc(m_numLevels * m_numRows * 8, "Occlusion quad trees"); }
+		{ cMemManager* mm = cMemManager::GetInstance(); m_visData = (unsigned char*) mm->Alloc(m_visSize, "Occlusion quad tree visibility data"); }
 		MemSet(m_visData, 0, m_visSize);
 
 		unsigned char* cells = m_visData;
@@ -400,7 +400,7 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 		m_log2Width = FUN_004a5df0(width);
 		for (i = 0; i < m_numLevels; i++) {
 			int size = height * width * 0x20;
-			m_grid[i] = (sOcclusionCell*) cMemManager::GetInstance()->Alloc(size, "Occlusion grid info");
+			{ cMemManager* mm = cMemManager::GetInstance(); m_grid[i] = (sOcclusionCell*) mm->Alloc(size, "Occlusion grid info"); }
 			width = width >> 1;
 			height = height >> 1;
 		}
@@ -408,12 +408,12 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 		if (p_generate == 0) {
 			m_ready = FUN_004d5f30(p_file);
 			if (m_ready == 0) {
-				FUN_004d3590();
+				FUN_004d3590(p_terrain);
 				return;
 			}
 		}
 		else {
-			FUN_004d3590();
+			FUN_004d3590(p_terrain);
 			FUN_004d4a50(p_terrain);
 			FUN_004d5e50(p_file);
 			m_ready = 1;
@@ -435,22 +435,22 @@ cUnk0x67bafc::~cUnk0x67bafc()
 	}
 	int i;
 	for (i = m_numLevels - 1; i >= 0; i--) {
-		cMemManager::GetInstance()->Free(m_grid[i]);
+		{ cMemManager* mm = cMemManager::GetInstance(); mm->Free(m_grid[i]); }
 	}
-	cMemManager::GetInstance()->Free(m_visData);
-	cMemManager::GetInstance()->Free(m_rowsBase);
+	{ cMemManager* mm = cMemManager::GetInstance(); mm->Free(m_visData); }
+	{ cMemManager* mm = cMemManager::GetInstance(); mm->Free(m_rowsBase); }
 	if (m_visibleList) {
-		cMemManager::GetInstance()->Free(m_visibleList);
+		{ cMemManager* mm = cMemManager::GetInstance(); mm->Free(m_visibleList); }
 	}
 	if (m_invisible) {
-		cMemManager::GetInstance()->Free(m_invisible);
+		{ cMemManager* mm = cMemManager::GetInstance(); mm->Free(m_invisible); }
 	}
 	g_unk0x67bafc = 0;
 }
 
 // Builds the boxes: the bounds of every terrain tile, then each level from the one below.
 // FUNCTION: LEGORACERS2 0x4d3590
-void cUnk0x67bafc::FUN_004d3590()
+void cUnk0x67bafc::FUN_004d3590(cTerrain2* p_terrain)
 {
 	float* box = (float*) m_grid[0];
 	int y;
@@ -467,17 +467,17 @@ void cUnk0x67bafc::FUN_004d3590()
 			for (ty = 0; ty < m_tilesPerCell; ty++) {
 				int tx;
 				for (tx = 0; tx < m_tilesPerCell; tx++) {
-					sTerrainTile* tile = m_terrain->FUN_004ca850(m_tilesPerCell * x + tx, m_tilesPerCell * y + ty);
+					sTerrainTile* tile = p_terrain->FUN_004ca850(m_tilesPerCell * x + tx, m_tilesPerCell * y + ty);
 					float* corner = (float*) ((char*) tile + 0x10);
 					int c;
 					for (c = 8; c != 0; c--) {
-						if (corner[0] < box[0]) {
+						if (box[0] > corner[0]) {
 							box[0] = corner[0];
 						}
-						if (corner[1] < box[1]) {
+						if (box[1] > corner[1]) {
 							box[1] = corner[1];
 						}
-						if (corner[2] < box[2]) {
+						if (box[2] > corner[2]) {
 							box[2] = corner[2];
 						}
 						if (box[4] < corner[0]) {
@@ -1212,7 +1212,7 @@ void cUnk0x67bafc::FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1, int p_
 					if (&g_unk0x67b868[0] < grid) {
 						sOcclusionGrid* other = &g_unk0x67b868[0];
 						do {
-							int dx = other->m_x - grid->m_x;
+							int dx = abs(other->m_x - grid->m_x);
 							if (dx < 0) {
 								dx = -dx;
 							}
@@ -1700,9 +1700,12 @@ int sUnk0x4faef0Owner::FUN_004d6160(float* p_a, float* p_end, float* p_t, float*
 {
 	g_unk0x67ba68 = 0;
 	g_unk0x67bae0 = p_a;
-	g_unk0x67baf0.m_x = p_end[0] - p_a[0];
-	g_unk0x67baf0.m_y = p_end[1] - p_a[1];
-	g_unk0x67baf0.m_z = p_end[2] - p_a[2];
+	g_unk0x67baf0.m_x = p_end[0];
+	g_unk0x67baf0.m_y = p_end[1];
+	g_unk0x67baf0.m_z = p_end[2];
+	g_unk0x67baf0.m_x = g_unk0x67baf0.m_x - p_a[0];
+	g_unk0x67baf0.m_y = g_unk0x67baf0.m_y - p_a[1];
+	g_unk0x67baf0.m_z = g_unk0x67baf0.m_z - p_a[2];
 	g_unk0x67b864 = p_t;
 	g_unk0x67b848 = p_out2;
 	g_unk0x67b84c = p_out1;
