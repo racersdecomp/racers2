@@ -379,7 +379,7 @@ void cWaterSheet::FUN_004f7d10()
 				float h1 = m_unk0xb8[cur + xi].m_unk0x00;
 				float gx = h - h1;
 				float gy = h - m_unk0xb8[next + xi].m_unk0x00;
-				float inv = 1.0f / sqrt(gx * gx + gy * gy + 1.0f);
+				float inv = 1.0f / (float) sqrt(gx * gx + gy * gy + 1.0f);
 				unsigned int alpha = m_unk0x2a8[FUN_inline_FloatToInt(inv * 255.0f)];
 				unsigned int argb = (alpha << 24) | rgb;
 				float uOff = inv * gx * -0.05f;
