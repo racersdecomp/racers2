@@ -499,13 +499,14 @@ def vdir():
 BLACK_RETRIES = 2
 
 
-def _launch(syms, conf, text, tag):
+def _launch(syms, conf, text, tag, exe="orig"):
     """One capture launch. With a scene clock (LR2HOOK_SCENE_DRAWS) a run that passes but never shows the scene
     (no capture at all: the intermittent black start, zero hooks included, see notes/workers/rt3.md) is relaunched
     up to BLACK_RETRIES times instead of counting as a visual difference."""
     for attempt in range(BLACK_RETRIES + 1):
         r = rt.launch(syms, text + ("" if not attempt else f"# black-start retry {attempt}\n"), conf["timeout"],
-                      tag=tag, use_cache=False, args_game=conf["args"], keys=conf["keys"] or "", shots=conf["spec"])
+                      tag=tag, use_cache=False, args_game=conf["args"], keys=conf["keys"] or "", shots=conf["spec"],
+                      exe=exe)
         if not conf["spec"].get("scene_draws") or r["verdict"] != "pass" or r.get("shots") or r.get("traces"):
             return r
         print(f"rt: {tag}: the scene never came up (black start, {r['paths']['result']}); relaunching", flush=True)
@@ -654,7 +655,7 @@ def cmd_visual(a):
         deny = sum((x.split(",") for x in a.deny), [])
         text = rt.list_text("deny" if allow and not a.all else "allow", allow, deny, not a.no_known_bad,
                             except_items=allow)
-    r = _launch(syms, conf, text, f"vis-{conf['name']}")
+    r = _launch(syms, conf, text, f"vis-{conf['name']}", exe=a.exe)
     out_dir = Path(r["paths"]["result"]).parent
     differs, lines = judge(conf, ref, r, out_dir)
     print(f"test run: {r['verdict'].upper()} {r['outcome']}, hooks {r.get('hooks', 0)}, hit {len(r['hits'])}: {out_dir}")
@@ -766,6 +767,8 @@ def add_args(sub):
     p.add_argument("--no-known-bad", action="store_true", help="do not deny hook/lr2hook_known_bad.txt")
     p.add_argument("--zero", action="store_true", help="test run with zero hooks too (oracle self-check)")
     p.add_argument("--fresh", action="store_true", help="redo the reference runs")
+    p.add_argument("--exe", default="orig", choices=["orig", "ours"], help="ours: the test run is OUR standalone exe "
+                   "(tools/sb.py); the reference stays the zero-hook original")
     p.add_argument("--oracle", default="both", choices=["trace", "pixels", "both"])
     p.add_argument("--trace", dest="oracle", action="store_const", const="trace", help="= --oracle trace")
     p.add_argument("--ignore-states", action="store_true", help="trace: render/texture-stage state differences "
