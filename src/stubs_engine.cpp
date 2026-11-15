@@ -2,9 +2,11 @@
 // that this cluster's decompiled code calls but that are not decompiled yet. Same rules as
 // stubs.cpp; kept separate so the cluster branches merge without touching stubs.cpp.
 
+#include "controller.h"
 #include "display.h"
 #include "joystick.h"
 #include "model.h"
+#include "network.h"
 
 // STUB: LEGORACERS2 0x473140
 LPCDIEFFECT FUN_00473140(int p_type, float p_a, float p_b, float p_c)
@@ -32,6 +34,45 @@ int cDisplay::FUN_004aeac0(int p_rect, IDirect3DSurface8* p_surface, D3DLOCKED_R
 int cDisplay::FUN_004aeaf0(IDirect3DSurface8* p_surface)
 {
 	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b2670
+int cNetwork::FUN_004b2670(int p_a)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b26b0
+int cNetwork::FUN_004b26b0()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b26f0
+sNetPlayer* cNetwork::FUN_004b26f0()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b2790
+void cNetwork::FUN_004b2790(int p_a, int p_b)
+{
+}
+
+// STUB: LEGORACERS2 0x4b27e0
+int cNetwork::FUN_004b27e0()
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b9030
+void cUnk0x54a330::FUN_004b9030()
+{
+}
+
+// STUB: LEGORACERS2 0x4b9040
+void cUnk0x54a330::FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec)
+{
 }
 
 // STUB: LEGORACERS2 0x4be5e0
@@ -86,3 +127,6 @@ float g_unk0x579114;
 
 // GLOBAL: LEGORACERS2 0x653080
 cInputManager g_unk0x653080;
+
+// GLOBAL: LEGORACERS2 0x654768
+char g_unk0x654768[0x240];
