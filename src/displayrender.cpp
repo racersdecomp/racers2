@@ -103,6 +103,12 @@ sDisplayStats g_unk0x67bc78;
 // GLOBAL: LEGORACERS2 0x67bd5c
 DWORD g_unk0x67bd5c;
 
+// GLOBAL: LEGORACERS2 0x67bd70
+int g_unk0x67bd70; // last VTable0x124 mode
+
+// GLOBAL: LEGORACERS2 0x67bd74
+int g_unk0x67bd74; // stencil reference of VTable0x124 modes 11 / 12
+
 // GLOBAL: LEGORACERS2 0x67bd60
 float g_unk0x67bd60; // FUN_004de990 normal-colour rotation angle
 
@@ -1751,6 +1757,50 @@ void cDisplay::VTable0x150(int p_count)
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x4e00d0
+void cDisplay::VTable0x154()
+{
+	// With a stencil buffer: shade the whole viewport with translucent white where the stencil
+	// value is at least 1 (the shadow volume pass).
+	if (m_unk0x24570 != 1) {
+		return;
+	}
+	sShadeVertex v[4];
+	float z = (1.0f - m_unk0x77c * 10.0f) * m_matrices[3].m_m[10];
+	sColour diffuse(0xff, 0xff, 0xff, 0x30);
+	sColour specular(0, 0, 0, 0);
+	for (int i = 0; i < 4; i++) {
+		v[i].m_z = z;
+		v[i].m_rhw = 10.0f;
+		v[i].m_diffuse = diffuse;
+		v[i].m_specular = specular;
+		v[i].m_u = 0.0f;
+		v[i].m_v = 0.0f;
+	}
+	v[2].m_x = m_unk0x78c;
+	v[0].m_x = m_unk0x78c;
+	v[3].m_x = m_unk0x79c + m_unk0x78c;
+	v[1].m_x = v[3].m_x;
+	v[1].m_y = m_unk0x790;
+	v[0].m_y = m_unk0x790;
+	v[3].m_y = m_unk0x7a0 + m_unk0x790;
+	v[2].m_y = v[3].m_y;
+	VTable0x098(0);
+	if (m_unk0xc7ec8 == 0) {
+		SetRenderState(D3DRS_STENCILREF, 1);
+		SetRenderState(D3DRS_STENCILFUNC, D3DCMP_LESSEQUAL);
+		SetRenderState(D3DRS_STENCILPASS, D3DSTENCILOP_KEEP);
+	}
+	SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+	m_unk0xc761c = 0;
+	if (m_unk0xc7620 != 0x1c4) {
+		m_unk0xc7620 = 0x1c4;
+		m_device->SetVertexShader(0x1c4);
+	}
+	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof(sShadeVertex));
+	VTable0x098(1);
+}
+
 // FUNCTION: LEGORACERS2 0x4e02d0
 void cDisplay::VTable0x138(const void* p_vertices, int p_count)
 {
@@ -1799,6 +1849,145 @@ void cDisplay::VTable0x13c(const void* p_vertices, int p_count)
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 0);
 	VTable0x0c8(0);
 	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, p_count / 3, p_vertices, 0x18);
+}
+
+// FUNCTION: LEGORACERS2 0x4e0560
+void cDisplay::VTable0x124(int p_mode)
+{
+	// Render-pass state switch. Odd modes begin a pass, the following even mode ends it (mode 14
+	// ends whichever pass was begun last): 1/2 unlit flat, 3/4 stencil shadow volumes, 5/6 the
+	// sprite batch, 7/8 unlit double-sided, 9/10 no depth, 11-13 stencil masking.
+	if (p_mode == 14) {
+		switch (g_unk0x67bd70) {
+		case 1:
+			p_mode = 2;
+			break;
+		case 3:
+			p_mode = 4;
+			break;
+		case 5:
+			p_mode = 6;
+			break;
+		case 7:
+			p_mode = 8;
+			break;
+		case 9:
+			p_mode = 10;
+			break;
+		default:
+			return;
+		}
+	}
+	switch (p_mode) {
+	case 1:
+		VTable0x098(0);
+		if (m_unk0xc7ec8 == 0) {
+			VTable0x08c(0);
+		}
+		SetRenderState(D3DRS_ALPHABLENDENABLE, 0);
+		SetRenderState(D3DRS_SPECULARENABLE, 0);
+		SetRenderState(D3DRS_LIGHTING, 0);
+		FUN_004e1e60(-1);
+		break;
+	case 2:
+		SetRenderState(D3DRS_LIGHTING, 1);
+		VTable0x098(1);
+		break;
+	case 3: {
+		cRenderSource* source = m_unk0xc7eec;
+		int fvf = source->m_unk0x30[2];
+		int stride = source->VTable0x2c();
+		int buffer = source->VTable0x24();
+		FUN_004e0d40(buffer, stride, fvf);
+		m_device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ef0->VTable0x18(), 0);
+		FUN_004e1e60(-1);
+		SetRenderState(D3DRS_SPECULARENABLE, 0);
+		SetRenderState(D3DRS_LIGHTING, 0);
+		SetRenderState(D3DRS_ZWRITEENABLE, 0);
+		if (m_unk0xc7ec8 == 0) {
+			SetRenderState(D3DRS_STENCILENABLE, 1);
+			SetRenderState(D3DRS_STENCILFUNC, D3DCMP_ALWAYS);
+			SetRenderState(D3DRS_STENCILZFAIL, D3DSTENCILOP_KEEP);
+			SetRenderState(D3DRS_STENCILFAIL, D3DSTENCILOP_KEEP);
+			SetRenderState(D3DRS_STENCILPASS, D3DSTENCILOP_INCR);
+		}
+		SetRenderState(D3DRS_ALPHABLENDENABLE, 1);
+		SetRenderState(D3DRS_ALPHATESTENABLE, 0);
+		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ZERO);
+		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_ONE);
+		break;
+	}
+	case 4:
+		if (m_unk0xc7ec8 == 0) {
+			SetRenderState(D3DRS_STENCILENABLE, 0);
+			SetRenderState(D3DRS_STENCILFUNC, D3DCMP_ALWAYS);
+			SetRenderState(D3DRS_STENCILZFAIL, D3DSTENCILOP_KEEP);
+			SetRenderState(D3DRS_STENCILFAIL, D3DSTENCILOP_KEEP);
+			SetRenderState(D3DRS_STENCILPASS, D3DSTENCILOP_KEEP);
+		}
+		SetRenderState(D3DRS_LIGHTING, 1);
+		break;
+	case 5:
+		VTable0x034();
+		SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+		SetRenderState(D3DRS_SPECULARENABLE, 0);
+		SetRenderState(D3DRS_LIGHTING, 0);
+		FUN_004e0d40((int) m_unk0xc7ef8, 0x20, 0x1c4);
+		if (m_unk0x788 == 0) {
+			m_matrices->FUN_004ddad0(m_matrices[5].m_m, m_matrices[1].m_m, m_matrices[2].m_m);
+			m_matrices->FUN_004ddad0(m_matrices[6].m_m, m_matrices[5].m_m, m_matrices[3].m_m);
+			m_matrices->FUN_004ddad0(m_matrices[7].m_m, m_matrices[6].m_m, m_matrices[4].m_m);
+			m_unk0x788 = 1;
+		}
+		m_device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7efc->VTable0x18(), 0);
+		m_unk0xc7ef8->Lock(0, 0x10000, &m_unk0xc7f00, D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
+		break;
+	case 6:
+		FUN_004df760();
+		m_unk0xc7ef8->Unlock();
+		SetRenderState(D3DRS_LIGHTING, 1);
+		SetRenderState(D3DRS_CULLMODE, 3 - (m_unk0x80c != 0));
+		break;
+	case 7:
+		SetRenderState(D3DRS_SPECULARENABLE, 0);
+		SetRenderState(D3DRS_LIGHTING, 0);
+		SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+		VTable0x034();
+		FUN_004e1e60(-1);
+		break;
+	case 8:
+		SetRenderState(D3DRS_CULLMODE, 3 - (m_unk0x80c != 0));
+		SetRenderState(D3DRS_LIGHTING, 1);
+		m_unk0xc7a24 = -1;
+		break;
+	case 9:
+		VTable0x098(0);
+		SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
+		break;
+	case 10:
+		SetRenderState(D3DRS_CULLMODE, 3 - (m_unk0x80c != 0));
+		VTable0x098(1);
+		break;
+	case 11:
+		m_unk0xc7ec8 = 1;
+		g_unk0x67bd74 = 0;
+		SetRenderState(D3DRS_STENCILENABLE, 1);
+		SetRenderState(D3DRS_STENCILFUNC, D3DCMP_EQUAL);
+		SetRenderState(D3DRS_STENCILREF, g_unk0x67bd74);
+		SetRenderState(D3DRS_STENCILZFAIL, D3DSTENCILOP_KEEP);
+		SetRenderState(D3DRS_STENCILFAIL, D3DSTENCILOP_KEEP);
+		SetRenderState(D3DRS_STENCILPASS, D3DSTENCILOP_KEEP);
+		SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
+		break;
+	case 12:
+		SetRenderState(D3DRS_STENCILREF, ++g_unk0x67bd74);
+		break;
+	case 13:
+		SetRenderState(D3DRS_CULLMODE, 3 - (m_unk0x80c != 0));
+		SetRenderState(D3DRS_STENCILFUNC, D3DCMP_ALWAYS);
+		break;
+	}
+	g_unk0x67bd70 = p_mode;
 }
 
 // FUNCTION: LEGORACERS2 0x4e0d40

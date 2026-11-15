@@ -95,6 +95,21 @@ struct sBatchVertex {
 	float m_v;           // 0x1c
 };
 
+// Vertex of VTable0x154's full-screen shade quad (both colours constructed by 0x474280).
+// SIZE 0x20
+struct sShadeVertex {
+	sShadeVertex() : m_z(0), m_diffuse(0), m_specular(0) {}
+
+	float m_x;           // 0x00
+	float m_y;           // 0x04
+	float m_z;           // 0x08
+	float m_rhw;         // 0x0c
+	sColour m_diffuse;   // 0x10
+	sColour m_specular;  // 0x14
+	float m_u;           // 0x18
+	float m_v;           // 0x1c
+};
+
 // Vertex of VTable0x0f4's screen quad (D3DFVF_XYZRHW | DIFFUSE | SPECULAR | TEX1).
 // SIZE 0x20
 struct sSpriteVertex {
@@ -247,7 +262,7 @@ public:
 	virtual void VTable0x18();
 	virtual void VTable0x1c(int);
 	virtual void VTable0x20();
-	virtual void VTable0x24();
+	virtual int VTable0x24(); // IDirect3DVertexBuffer8*
 	virtual void VTable0x28();
 	virtual int VTable0x2c();
 	virtual int VTable0x30();
@@ -517,7 +532,7 @@ public:
 	virtual void VTable0x118();                                         // 0x118: 0x4ea460
 	virtual void VTable0x11c(int p_index, int p_value);                  // 0x11c: 0x4db900
 	virtual int VTable0x120(sTextureRef*, int);                                         // 0x120: 0x4dfd10
-	virtual void VTable0x124(int);                                      // 0x124: 0x4e0560
+	virtual void VTable0x124(int p_mode);                               // 0x124: 0x4e0560 render-pass states
 	virtual float GetUnk0xc7a2c();                                      // 0x128: 0x4ac060
 	virtual void SetUnk0xc7a2c(float p_value);                          // 0x12c: 0x4ac070
 	virtual void VTable0x130(sDisplayStats* p_out);                     // 0x130: 0x4ac080
@@ -723,11 +738,11 @@ public:
 	IDirect3DVertexBuffer8* m_unk0xc7ee0;         // 0xc7ee0
 	IDirect3DVertexBuffer8* m_unk0xc7ee4;         // 0xc7ee4
 	sD3DIndexBuffer* m_unk0xc7ee8;                // 0xc7ee8 index buffer of the terrain
-	int m_unk0xc7eec;                             // 0xc7eec
-	int m_unk0xc7ef0;                             // 0xc7ef0
+	cRenderSource* m_unk0xc7eec;                  // 0xc7eec shadow volume vertices
+	cRenderIndices* m_unk0xc7ef0;                 // 0xc7ef0 shadow volume indices
 	int m_unk0xc7ef4;                             // 0xc7ef4
 	IDirect3DVertexBuffer8* m_unk0xc7ef8;         // 0xc7ef8
-	char m_unk0xc7efc[0xc7f00 - 0xc7efc];         // 0xc7efc
+	cRenderIndices* m_unk0xc7efc;                 // 0xc7efc sprite batch indices
 	unsigned char* m_unk0xc7f00;                  // 0xc7f00 locked vertex data
 	sMaterialBinding m_unk0xc7f04;                // 0xc7f04
 };

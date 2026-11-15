@@ -1942,16 +1942,6 @@ void cDisplay::VTable0x118()
 {
 }
 
-// autostub: ?VTable0x124@cDisplay@@UAEXH@Z
-void cDisplay::VTable0x124(int)
-{
-}
-
-// autostub: ?VTable0x154@cDisplay@@UAEXXZ
-void cDisplay::VTable0x154()
-{
-}
-
 // autostub: ?VTable0x160@cDisplay@@UAEXXZ
 void cDisplay::VTable0x160()
 {

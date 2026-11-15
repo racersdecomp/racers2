@@ -88,7 +88,7 @@ UINT cDisplay::GetMaxTextureSize()
 // FUNCTION: LEGORACERS2 0x4ac0d0
 int cDisplay::GetUnk0xc7eec()
 {
-	return m_unk0xc7eec;
+	return (int) m_unk0xc7eec;
 }
 
 // FUNCTION: LEGORACERS2 0x4ac0e0
