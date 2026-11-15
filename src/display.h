@@ -301,7 +301,7 @@ public:
 	int FUN_004d9030(unsigned int p_a, unsigned int p_b);
 	void FUN_004d9ae0(int* p_width, int* p_height, int p_unused);
 	int FUN_004d9970(cTexture* p_texture, unsigned int p_width, unsigned int p_height, unsigned int p_levels, unsigned int p_flag1,
-					 unsigned char p_byte, unsigned int p_flag2);
+					 unsigned int p_byte, unsigned int p_flag2);
 	int FUN_004dc210(D3DFORMAT p_format);
 	int FUN_004da240(int p_a, int p_b, int p_c);
 	int FUN_004aeac0(int p_rect, IDirect3DSurface8* p_surface, D3DLOCKED_RECT* p_out);

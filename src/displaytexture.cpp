@@ -187,7 +187,7 @@ void cDisplay::FUN_004d9ae0(int* p_width, int* p_height, int p_unused)
 
 // FUNCTION: LEGORACERS2 0x4d9970
 int cDisplay::FUN_004d9970(cTexture* p_texture, unsigned int p_width, unsigned int p_height, unsigned int p_levels, unsigned int p_flag1,
-						   unsigned char p_byte, unsigned int p_flag2)
+						   unsigned int p_byte, unsigned int p_flag2)
 {
 	int halved = 0;
 	if (p_width < 4 || p_height < 4) {
@@ -288,7 +288,7 @@ int cDisplay::VTable0x0ec(int p_id, sTextureSource* p_source, int p_mode, int)
 			texture->m_width = texture->m_height;
 		}
 		texture->FUN_004db920(p_source, m_totalPhys);
-		unsigned short bits;
+		unsigned int bits;
 		if (GetUnk0x7ec() < 5 && m_unk0x4d8 < 6) {
 			bits = p_source->m_unk0x0e >> 9;
 		}
