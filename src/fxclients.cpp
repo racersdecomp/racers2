@@ -218,7 +218,7 @@ void cFxBurst::VTable0x08()
 		sUnk0x67a318Node* node = m_nodes[0];
 		delta -= node->m_unk0x10;
 		float size = node->m_unk0x3c < node->m_unk0x38 ? node->m_unk0x38 : node->m_unk0x3c;
-		float radius = -(sqrt(delta.m_z * delta.m_z + delta.m_y * delta.m_y + delta.m_x * delta.m_x) + size);
+		float radius = -(sqrt((delta.m_x * delta.m_x) + ((delta.m_y * delta.m_y) + (delta.m_z * delta.m_z))) + size);
 		sCameraFrustum* frustum = &g_unk0x679ef0->m_unk0x270[0]; // world space
 		for (sVec3* normal = frustum->m_normals; normal < frustum->m_normalsEnd; normal++) {
 			sVec3* point = normal + 6;

@@ -1532,7 +1532,7 @@ void cHud::FUN_004310a0(float p_time)
 			flight.m_x = destination.m_x - arrowPos.m_x;
 			flight.m_y = destination.m_y - arrowPos.m_y;
 			flight.m_z = destination.m_z - arrowPos.m_z;
-			float length = (float) sqrt(flight.m_x * flight.m_x + flight.m_y * flight.m_y + flight.m_z * flight.m_z);
+			float length = (float) sqrt(((flight.m_x * flight.m_x) + (flight.m_z * flight.m_z)) + (flight.m_y * flight.m_y));
 			if (length <= 0.001f) {
 				flight.m_x = 0.0f;
 				flight.m_y = 0.0f;

@@ -307,13 +307,13 @@ int cSnow::VTable0x04()
 		m_prevPos.m_x = camPos2->m_x;
 		m_prevPos.m_y = camPos2->m_y;
 		m_prevPos.m_z = camPos2->m_z;
-		float speed = (float) sqrt(delta.FUN_00431ef0(delta));
+		float speed = (float) sqrt(delta.FUN_inline_LengthSqXyz());
 
 		cMobileBody* body3 = m_owner;
 		sMatrix33 m = *body3->GetMatrix();
 
 		if (speed <= 0.005f) {
-			if (0.0f <= m.m_m[0][2] * m_vel.m_x + m.m_m[1][2] * m_vel.m_y + m.m_m[2][2] * m_vel.m_z) {
+			if (0.0f <= (m.m_m[1][2] * m_vel.m_y + m.m_m[2][2] * m_vel.m_z) + m.m_m[0][2] * m_vel.m_x) {
 				goto slots;
 			}
 			if (FUN_inline_Rand() - 1.0f <= 0.95f) {

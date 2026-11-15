@@ -609,9 +609,9 @@ int cShockSparks::FUN_0048b0d0(float p_t, float p_total)
 		n[0x14] = n[0x14] - n[1];
 		n[0x15] = n[0x15] - n[2];
 		float z = n[0x15];
-		n[4] = z * a2 + a0 * n[0x13] + a1 * n[0x14];
+		n[4] = a1 * n[0x14] + (a0 * n[0x13] + z * a2);
 		n[5] = n[0x14];
-		n[6] = c2 * z + c0 * n[0x13] + c1 * n[0x14];
+		n[6] = c1 * n[0x14] + (c0 * n[0x13] + c2 * z);
 		node->m_unk0x1c = colors[i & 3];
 	}
 
