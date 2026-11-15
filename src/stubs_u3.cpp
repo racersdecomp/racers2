@@ -4,14 +4,6 @@
 #include "particlepool.h"
 #include "random.h"
 
-// STUB: LEGORACERS2 0x43bcb0
-float cRandomFloat::FUN_0043bcb0()
-{
-	m_seed = m_mul * m_seed + m_add;
-	unsigned int bits = (m_seed & m_mask) | *(unsigned int*) &m_scale;
-	return *(float*) &bits - 1.0f;
-}
-
 // STUB: LEGORACERS2 0x48b0c0
 void sUnk0x67a318Node::FUN_0048b0c0(sColorBGRA p_color)
 {
