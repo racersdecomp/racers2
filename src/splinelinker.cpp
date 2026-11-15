@@ -6,7 +6,7 @@
 // Static initialisers: 0x4d6ae0/0x4d6af0 (2 pi, from maths.h), 0x4d7330/0x4d7340 (the factory).
 
 // GLOBAL: LEGORACERS2 0x67bb20
-cSplineLinkerFactory g_splineLinkerFactory("cSplineLinker");
+cSplineLinkerFactory g_splineLinkerFactory = cSplineLinkerFactory("cSplineLinker");
 
 // FUNCTION: LEGORACERS2 0x4d6b00
 cSplineLinker::cSplineLinker(sSplineLinkerDesc* p_desc)

@@ -48,7 +48,7 @@ static inline void FUN_inline_SetFade(cUnk0x4c55f0* p_display, float p_value, in
 }
 
 // GLOBAL: LEGORACERS2 0x572b40
-sName24 g_unk0x572b40("noname");
+sName24 g_unk0x572b40 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x547ad4
 float g_unk0x547ad4 = 0.5f;

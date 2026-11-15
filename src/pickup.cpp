@@ -35,10 +35,10 @@ sPickupDesc::sPickupDesc(unsigned int p_flags, const char* p_model, unsigned int
 }
 
 // GLOBAL: LEGORACERS2 0x572fc0
-sPickupDesc g_unk0x572fc0(10, "game data\\common\\models\\pickups\\pickup.md2", 0);
+sPickupDesc g_unk0x572fc0 = sPickupDesc(10, "game data\\common\\models\\pickups\\pickup.md2", 0);
 
 // GLOBAL: LEGORACERS2 0x5730b0
-sPickupDesc g_unk0x5730b0(2, "game data\\common\\pickups\\pickup.md2", 1);
+sPickupDesc g_unk0x5730b0 = sPickupDesc(2, "game data\\common\\pickups\\pickup.md2", 1);
 
 // FUNCTION: LEGORACERS2 0x4813c0
 cPickup::cPickup(sGeneralMobileDesc* p_desc) : cGeneralMobile(11, p_desc), m_state(0)

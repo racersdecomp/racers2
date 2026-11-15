@@ -102,7 +102,7 @@ cObject* cMiniFigFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 }
 
 // GLOBAL: LEGORACERS2 0x56ccb0
-cMiniFigFactory g_miniFigFactory("cMiniFig");
+cMiniFigFactory g_miniFigFactory = cMiniFigFactory("cMiniFig");
 
 // GLOBAL: LEGORACERS2 0x541fec
 cObjectFactory* g_unk0x541fec = &g_miniFigFactory;

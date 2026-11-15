@@ -244,8 +244,8 @@ public:
 	int VTable0x20(); // slot 8: 0x4431a0
 	void VTable0x3c(const sName24* p_name, void* p_data); // slot 15: 0x4439f0 (cObject's event slot)
 	void FUN_00445a80(int p_a, cUnk0x48* p_model);
-	void FUN_004447d0(); // 0x4447d0: slot 0x34 of the object at 0x284
-	void FUN_004447e0(); // 0x4447e0: slot 0x34 of the object at 0x288
+	void FUN_004447d0(); // slot 0x34 of the object at 0x284 (original 0x4447d0)
+	void FUN_004447e0(); // slot 0x34 of the object at 0x288 (original 0x4447e0)
 	void FUN_00443790(float p_a);
 	void FUN_00443830(sVec3* p_out);
 	void FUN_004438b0(sVec3* p_out);

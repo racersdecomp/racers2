@@ -44,7 +44,7 @@ struct sStarMaterial {
 const float c_starPi = 3.1415927f;
 
 // GLOBAL: LEGORACERS2 0x572710
-cShootingStarsFactory g_shootingStarsFactory("cShootingStars");
+cShootingStarsFactory g_shootingStarsFactory = cShootingStarsFactory("cShootingStars");
 
 // FUNCTION: LEGORACERS2 0x479060
 cShootingStars::cShootingStars(sObjectDesc* p_desc) : cObject(9, p_desc, 0)

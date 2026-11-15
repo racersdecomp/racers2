@@ -6,7 +6,7 @@
 // Static initialisers: 0x4d6290/0x4d62a0 (2 pi, from maths.h), 0x4d69d0/0x4d69e0 (the factory).
 
 // GLOBAL: LEGORACERS2 0x67bb00
-cSplineSkeletonFactory g_splineSkeletonFactory("cSplineSkeleton");
+cSplineSkeletonFactory g_splineSkeletonFactory = cSplineSkeletonFactory("cSplineSkeleton");
 
 // FUNCTION: LEGORACERS2 0x4d62b0
 cSplineSkeleton::cSplineSkeleton(sSplineSkeletonDesc* p_desc)

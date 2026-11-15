@@ -71,7 +71,7 @@ const float c_unk0x547488 = 0.5f;
 // Compiler-generated: the maths.h 2 pi initialiser pair (0x473150 thunk, 0x473160).
 
 // GLOBAL: LEGORACERS2 0x571e48
-sName24 g_unk0x571e48("noname");
+sName24 g_unk0x571e48 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x571ca8
 float g_unk0x571ca8 = g_unk0x52f2d0 / c_unk0x547488;

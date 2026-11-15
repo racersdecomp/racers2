@@ -8,7 +8,7 @@
 // belongs to the instance in FUN_0047b590.
 
 // GLOBAL: LEGORACERS2 0x572a48
-sName24 g_noName("noname");
+sName24 g_noName = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x547aa8
 float g_unk0x547aa8 = 0.5f;

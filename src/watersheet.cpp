@@ -476,7 +476,7 @@ void cWaterSheet::VTable0x34(int p_a)
 }
 
 // GLOBAL: LEGORACERS2 0x6e4eb0
-cWaterSheetFactory g_waterSheetFactory("cWaterSheet");
+cWaterSheetFactory g_waterSheetFactory = cWaterSheetFactory("cWaterSheet");
 
 // FUNCTION: LEGORACERS2 0x4f8290
 cObject* cWaterSheetFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

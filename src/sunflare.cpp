@@ -74,7 +74,7 @@ const float c_sunFlareSize[21] = {
 const int c_sunFlareTexture[21] = {0, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 1, 1, 3, 1, 1, 1, 1};
 
 // GLOBAL: LEGORACERS2 0x571c20
-cSunFlareFactory g_sunFlareFactory("cSunFlare");
+cSunFlareFactory g_sunFlareFactory = cSunFlareFactory("cSunFlare");
 
 // FUNCTION: LEGORACERS2 0x46ebc0
 cSunFlare::cSunFlare(sObjectDesc* p_desc) : cObject(0xd, p_desc, 0)

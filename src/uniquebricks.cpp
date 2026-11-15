@@ -15,7 +15,7 @@
 char g_brickCategories[6][0x18] = {"CHASSIS", "SQUARE", "SLOPED", "WEIRD", "WINDOW", "TRIM"};
 
 // GLOBAL: LEGORACERS2 0x5538c8
-sFileName g_uniqueBricksFile("game data\\objects\\bricks\\UniqueBricks.txt");
+sFileName g_uniqueBricksFile = sFileName("game data\\objects\\bricks\\UniqueBricks.txt");
 
 // Directory name of the model being parsed, upper-cased.
 // GLOBAL: LEGORACERS2 0x553948

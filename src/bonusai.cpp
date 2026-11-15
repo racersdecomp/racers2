@@ -33,7 +33,7 @@ inline void cBonusAIPaths::FUN_004b67f0(sBonusAITrack** p_track, int* p_index, s
 // are the dynamic initialisers of the globals below.
 
 // GLOBAL: LEGORACERS2 0x56f7a8
-static sName24 g_unk0x56f7a8("noname");
+static sName24 g_unk0x56f7a8 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x543574
 static const float k_unk0x543574 = 0.5f;
@@ -63,7 +63,7 @@ public:
 };
 
 // GLOBAL: LEGORACERS2 0x56f788
-cBonusAIObjectFactory g_bonusAIObjectFactory("cBonusAIObject");
+cBonusAIObjectFactory g_bonusAIObjectFactory = cBonusAIObjectFactory("cBonusAIObject");
 
 // GLOBAL: LEGORACERS2 0x56f7c0
 int cBonusAIObject::s_count = 0;

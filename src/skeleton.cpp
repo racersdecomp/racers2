@@ -14,7 +14,7 @@
 const float g_skeletonPi = 3.1415927f;
 
 // GLOBAL: LEGORACERS2 0x67a3f8
-cSkeletonFactory g_skeletonFactory("cSkeleton");
+cSkeletonFactory g_skeletonFactory = cSkeletonFactory("cSkeleton");
 
 // FUNCTION: LEGORACERS2 0x4c1da0
 int cSkeleton::VTable0x18(float p_time)

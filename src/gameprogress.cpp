@@ -30,7 +30,7 @@ const float g_progressUnk0x55e540 = c_progressA * 3.0f - c_progressA;
 // GLOBAL: LEGORACERS2 0x55e538
 const float g_progressUnk0x55e538 = 1.0f / c_progressB;
 // GLOBAL: LEGORACERS2 0x55e550
-sName24 g_progressNoName("noname");
+sName24 g_progressNoName = sName24("noname");
 // GLOBAL: LEGORACERS2 0x55e53c
 const float g_progressUnk0x55e53c = 1.0f / c_progressHalf;
 // GLOBAL: LEGORACERS2 0x55e544

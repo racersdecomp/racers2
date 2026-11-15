@@ -408,9 +408,9 @@ struct sAIState {
 // cluster ci-ui's (g12 / g22) AI classes: placeholders of the right size).
 // The big stompy mech racer (unit 0x445bd0, mech.cpp / mech.h): the AI object of the "BIG STOMPY MECH RACER" (vtable 0x53175c).
 // SIZE 0x228 (0x445ef0)
-// VTABLE: LEGORACERS2 0x53175c
 class cMechBody;
 class cUnk0x4c5560;
+// VTABLE: LEGORACERS2 0x53175c
 class cAIObject0x445ef0 : public cAIObject {
 public:
 	cAIObject0x445ef0(sObjectDesc* p_desc);        // 0x445ef0

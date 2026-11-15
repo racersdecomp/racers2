@@ -24,7 +24,7 @@ const float g_unk0x53df20 = 0.5f;
 
 // 0x401050 / 0x401060: dynamic initialiser of g_unk0x553870.
 // GLOBAL: LEGORACERS2 0x553870
-sName24 g_unk0x553870("noname");
+sName24 g_unk0x553870 = sName24("noname");
 
 // 0x401070 / 0x401080
 // GLOBAL: LEGORACERS2 0x553138
@@ -36,7 +36,7 @@ float g_unk0x553868 = g_unk0x52f2d0 / g_unk0x52f2cc;
 
 // 0x4010d0 / 0x4010e0
 // GLOBAL: LEGORACERS2 0x5537e8
-sFileName g_uniqueBricksGeneric("game data\\objects\\bricks\\UniqueBricksGeneric.txt");
+sFileName g_uniqueBricksGeneric = sFileName("game data\\objects\\bricks\\UniqueBricksGeneric.txt");
 
 // 0x4010f0 / 0x401100
 // GLOBAL: LEGORACERS2 0x553140

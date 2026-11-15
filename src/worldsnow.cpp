@@ -627,7 +627,7 @@ void cWorldSnow::FUN_004a2fe0()
 
 // 0x46eb40 / 0x46eb50: compiler-generated static initialiser of the factory below.
 // GLOBAL: LEGORACERS2 0x571ba0
-cWorldSnowFactory g_worldSnowFactory("cWorldSnow");
+cWorldSnowFactory g_worldSnowFactory = cWorldSnowFactory("cWorldSnow");
 
 // FUNCTION: LEGORACERS2 0x46eb70
 cObject* cWorldSnowFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

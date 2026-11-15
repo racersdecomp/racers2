@@ -146,7 +146,7 @@ extern sVec3Init g_unk0x6e4e20;
 extern sVec3Init g_unk0x6e4e58;
 
 // GLOBAL: LEGORACERS2 0x67b7a8
-cSplineFactory g_splineFactory("cSpline");
+cSplineFactory g_splineFactory = cSplineFactory("cSpline");
 
 // GLOBAL: LEGORACERS2 0x67b710
 cSplineBasis g_splineBasis(3, 1.2f);
@@ -169,7 +169,7 @@ struct sSplineIdentity : public sQuat {
 sSplineIdentity g_splineIdentity;
 
 // GLOBAL: LEGORACERS2 0x67b7c8
-sFileName g_splineModelName("Game Data\\Editor Only\\Control Point\\Models\\1 meter white diamond.MD2");
+sFileName g_splineModelName = sFileName("Game Data\\Editor Only\\Control Point\\Models\\1 meter white diamond.MD2");
 
 // GLOBAL: LEGORACERS2 0x67b798
 short g_unk0x67b798; // material of the path model

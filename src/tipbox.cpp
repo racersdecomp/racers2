@@ -62,7 +62,7 @@ sVec2 g_tipExtraCorner(1.0f / 16.0f, 1.0f / 12.0f);
 sVec2 g_tipExtraSize(0.02f, 0.02f);
 
 // GLOBAL: LEGORACERS2 0x561180
-sVec2 g_tipExtraOffset(-0.01f, 0.0f);
+sVec2 g_tipExtraOffset = sVec2(-0.01f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x561190
 sVec2 g_tipShadowScale(0.015f, 0.015f);

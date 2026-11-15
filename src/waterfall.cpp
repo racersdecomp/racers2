@@ -844,7 +844,7 @@ public:
 };
 
 // GLOBAL: LEGORACERS2 0x67b6d8
-cWaterFallFactory g_waterFallFactory("cWaterFall");
+cWaterFallFactory g_waterFallFactory = cWaterFallFactory("cWaterFall");
 
 // FUNCTION: LEGORACERS2 0x4cfe30
 cObject* cWaterFallFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
@@ -1149,7 +1149,7 @@ public:
 };
 
 // GLOBAL: LEGORACERS2 0x67b6b8
-cSteamPointFactory g_steamPointFactory("cSteamPoint");
+cSteamPointFactory g_steamPointFactory = cSteamPointFactory("cSteamPoint");
 
 // FUNCTION: LEGORACERS2 0x4d0b10
 cObject* cSteamPointFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

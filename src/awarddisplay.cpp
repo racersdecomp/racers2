@@ -11,7 +11,7 @@ static const float g_unkQuarter = 0.25f;
 static float g_unkInvQuarter = 1.0f / g_unkQuarter;
 
 // GLOBAL: LEGORACERS2 0x56c2f0
-cAwardDisplayFactory g_awardDisplayFactory("cAwardDisplay");
+cAwardDisplayFactory g_awardDisplayFactory = cAwardDisplayFactory("cAwardDisplay");
 
 // GLOBAL: LEGORACERS2 0x541b64
 cObjectFactory* g_unk0x541b64 = &g_awardDisplayFactory;

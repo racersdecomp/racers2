@@ -29,7 +29,7 @@ struct sLaserQuadDefaults {
 sLaserQuadDefaults g_laserQuadDefaults(sLaserUVRect(0.0f, 1.0f, 1.0f, 0.0f));
 
 // GLOBAL: LEGORACERS2 0x5726c8
-cLaserFactory g_laserFactory("cLaser");
+cLaserFactory g_laserFactory = cLaserFactory("cLaser");
 
 // FUNCTION: LEGORACERS2 0x478110
 cLaser::cLaser(sLaserDesc* p_desc)

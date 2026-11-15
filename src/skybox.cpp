@@ -3,7 +3,7 @@
 #include "modelinstance.h"
 
 // GLOBAL: LEGORACERS2 0x6844e0
-cSkyBoxFactory g_skyBoxFactory("cSkyBox");
+cSkyBoxFactory g_skyBoxFactory = cSkyBoxFactory("cSkyBox");
 
 // FUNCTION: LEGORACERS2 0x4e8ea0
 cSkyBox::cSkyBox(sObjectDesc* p_desc) : cObject(2, p_desc, 0), m_unk0x58(-1)

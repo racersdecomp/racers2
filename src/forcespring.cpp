@@ -11,10 +11,10 @@
 #define AT(T, p, off) (*(T*) ((char*) (p) + (off)))
 
 // GLOBAL: LEGORACERS2 0x6f99b0
-cForceSpringFactory g_forceSpringFactory("cForceSpring");
+cForceSpringFactory g_forceSpringFactory = cForceSpringFactory("cForceSpring");
 
 // GLOBAL: LEGORACERS2 0x6f9990
-cForceUniJointFactory g_forceUniJointFactory("cForceUniJoint");
+cForceUniJointFactory g_forceUniJointFactory = cForceUniJointFactory("cForceUniJoint");
 
 // FUNCTION: LEGORACERS2 0x4fba30
 int cForceConstraint::FUN_004fba30()

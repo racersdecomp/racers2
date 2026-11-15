@@ -767,7 +767,7 @@ void cSea::FUN_004fed90()
 }
 
 // GLOBAL: LEGORACERS2 0x6f9ac0
-cSeaFactory g_seaFactory("cSea");
+cSeaFactory g_seaFactory = cSeaFactory("cSea");
 
 // FUNCTION: LEGORACERS2 0x4ff880
 cObject* cSeaFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

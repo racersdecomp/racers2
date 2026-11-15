@@ -20,7 +20,7 @@ sBergBodyDesc::sBergBodyDesc(const char* p_skn, const char* p_bsb, const char* p
 }
 
 // GLOBAL: LEGORACERS2 0x56cdb8
-sBergBodyDesc g_unk0x56cdb8("game data\\animation\\theberg\\theberg.skn", "game data\\animation\\theberg\\theberg.bsb", "game data\\animation\\theberg\\theberg.md2");
+sBergBodyDesc g_unk0x56cdb8 = sBergBodyDesc("game data\\animation\\theberg\\theberg.skn", "game data\\animation\\theberg\\theberg.bsb", "game data\\animation\\theberg\\theberg.md2");
 
 // Per-unit constants (loaded from this unit's .rdata, not folded).
 static const float g_half = 0.5f;

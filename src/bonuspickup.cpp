@@ -43,7 +43,7 @@ struct sBonusPickupDesc : public sGeneralMobileDesc {
 sBonusPickupDesc g_unk0x5780e0;
 
 // GLOBAL: LEGORACERS2 0x5781d8
-static sName24 g_noName("noname");
+static sName24 g_noName = sName24("noname");
 
 static const float k_unk0x549330 = 0.5f;
 static const float k_unk0x53447c = 0.25f;
