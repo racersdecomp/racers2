@@ -23,8 +23,6 @@
 #include "corkscrew.h"
 #include "d3dbuffer.h"
 #include "display.h"
-#include "effectsmanager.h"
-#include "enginefactoryrefs.h"
 #include "fade.h"
 #include "gameflow.h"
 #include "gamenet.h"
@@ -46,9 +44,6 @@
 #include "slizerdisk.h"
 #include "specialglyphs.h"
 #include "stubs.h"
-#include "terrain2.h"
-#include "textbox.h"
-#include "stubs_g6.h"
 #include "uniquebricks.h"
 #include "voiceplayer.h"
 #include <streams.h>
