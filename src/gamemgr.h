@@ -8,6 +8,7 @@
 #include "mousecursor.h"
 
 #include "objectlist.h"
+#include "layermanager.h" // cUnk0x534b18, the base of cGmWorld
 #include "pausemode.h" // sObjectDescHeader
 #include "random.h"
 #include "camera.h"
@@ -359,34 +360,49 @@ public:
 	virtual void VTable0x188(int p_a);
 };
 
-// The world object that is created for a race (0x345c bytes, constructed by 0x49ae10).
-class cGmWorld : public cObject {
-public:
-	cGmWorld(const char* p_name); // 0x49ae10
-	void FUN_0049b190(const sName24& p_name, int p_a);
-	void FUN_0049b340(float p_a, float p_b);
-	void FUN_0049b2e0(const sName24& p_name);
-	void FUN_0049b4d0();
-	void FUN_0049b120(); // shut down: destroys the world object and frees the description buffer
+// One object record of a world file (.WRL): the record header (tag 'OBMG', class name, description
+// version), the description size, then the description itself (m_descSize bytes, of which only the
+// common head is typed here). See notes/workers/z1.md for the file format.
+struct sGmWorldRecord {
+	sObjectRecordHeader m_header; // 0x00
+	int m_descSize;               // 0x20
+	sObjectDesc m_desc;           // 0x24 (variable size)
+};
 
-	// One frame of the nested load stack (0x24 bytes): the name, then the first object it owns.
+// The world object that is created for a race (0x345c bytes, constructed by 0x49ae10): it loads a
+// world file (slot 4, 0x49ae80) and creates and initialises its objects by layer (0x49b190, 0x49b340).
+// SIZE 0x345c
+// VTABLE: LEGORACERS2 0x534ac8
+class cGmWorld : public cUnk0x534b18 {
+public:
+	cGmWorld(const char* p_name); // 0x49ae10: p_name points to a 0x80-byte file name
+
+	void FUN_004a2f10(); // vtable+0x10, 0x49ae80: load the world file
+	void FUN_004a2fe0(); // vtable+0x1c, 0x49b120: shut down
+
+	void FUN_0049b190(const sName24& p_name, int p_a); // push a frame: create the objects of a layer
+	void FUN_0049b2e0(const sName24& p_name);         // pop a frame: delete its objects
+	void FUN_0049b340(float p_from, float p_to);      // initialise the objects of every frame
+	void FUN_0049b4d0();                              // shut down the objects of every frame
+
+	// One frame of the nested load stack (0x24 bytes): the layer name, then the objects it owns.
 	struct sFrame {
-		sName24 m_name; // 0x00
+		sName24 m_name; // 0x00 layer name ("Static", "Track 1", "Foyer", ...)
 		int m_first;    // 0x18 index of its first object in the object list
 		int m_count;    // 0x1c number of objects it owns
-		int m_unk0x20;  // 0x20
+		int m_unk0x20;  // 0x20 wanted state of layer bit 0xfd (1 for "Static")
 	};
 
-	char m_unk0x58[0x80];      // 0x58 copy of the description (the world's name first)
-	void* m_unk0xd8;           // 0xd8 copy of the world file's description blocks
-	int m_unk0xdc;             // 0xdc number of blocks
-	void* m_unk0xe0[0xc80];    // 0xe0 pointers to the blocks
-	cObject* m_unk0x32e0;      // 0x32e0 the world object created from the layer manager block
-	int m_unk0x32e4;           // 0x32e4 object count
-	cObject** m_unk0x32e8;     // 0x32e8 object list
-	cObject** m_unk0x32ec;     // 0x32ec sorted copy of the object list
-	int m_unk0x32f0;           // 0x32f0 frame count
-	sFrame m_unk0x32f4[10];    // 0x32f4
+	// m_fileName (0x58, from the base): the world file name
+	sGmWorldRecord* m_recordBuffer;  // 0xd8 the kept records, copied together
+	int m_numRecords;                // 0xdc
+	sGmWorldRecord* m_records[0xc80]; // 0xe0 pointers into m_recordBuffer
+	cLayerManager* m_layerManager;   // 0x32e0 created from the record named "ceLayerManager"
+	int m_numObjects;                // 0x32e4
+	cObject** m_objects;             // 0x32e8 objects in creation order
+	cObject** m_sortedObjects;       // 0x32ec the same, stably sorted by type category
+	int m_numFrames;                 // 0x32f0
+	sFrame m_frames[10];             // 0x32f4
 };
 
 void FUN_0042a860();
