@@ -16,7 +16,6 @@
 #include "camera.h"
 #include "camerarig.h"
 #include "carbuilderbrick.h"
-#include "carbuilderscreen.h"
 #include "cheatinput.h"
 #include "checkpoint.h"
 #include "cinematicmanager.h"
@@ -68,6 +67,7 @@
 #include "terrain2.h"
 #include "textbox.h"
 #include "uniquebricks.h"
+#include "unk4337b0.h"
 #include "unk463b60.h"
 #include "unk679e34.h"
 #include "voiceplayer.h"
@@ -527,45 +527,6 @@ void cCarBuilderBrick::FUN_00403850(const sVec3*)
 // autostub: ?FUN_004047a0@cUnk0x535fa0@@QAEHPAUsUnk0x4f4eb0@@@Z
 // STUB: LEGORACERS2 0x4047a0
 int cUnk0x535fa0::FUN_004047a0(sUnk0x4f4eb0*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_00404a40@cUniqueBricks@@QAEXH@Z
-// STUB: LEGORACERS2 0x404a40
-void cUniqueBricks::FUN_00404a40(int)
-{
-}
-
-// autostub: ?FUN_00404e00@cUniqueBricks@@QAEXXZ
-// STUB: LEGORACERS2 0x404e00
-void cUniqueBricks::FUN_00404e00()
-{
-}
-
-// autostub: ?FUN_00404f90@cUniqueBricks@@QAEXHPAUsFileName@@00@Z
-// STUB: LEGORACERS2 0x404f90
-void cUniqueBricks::FUN_00404f90(int, sFileName*, sFileName*, sFileName*)
-{
-}
-
-// autostub: ?FUN_00404fd0@cUniqueBricks@@QAEPAVcModel@@HH@Z
-// STUB: LEGORACERS2 0x404fd0
-cModel* cUniqueBricks::FUN_00404fd0(int, int)
-{
-	return 0;
-}
-
-// autostub: ?FUN_004059a0@@YAHPBD0@Z
-// STUB: LEGORACERS2 0x4059a0
-int FUN_004059a0(const char*, const char*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_00405cf0@cUniqueBricks@@QAEHHHPAUsVec3@@H@Z
-// STUB: LEGORACERS2 0x405cf0
-int cUniqueBricks::FUN_00405cf0(int, int, sVec3*, int)
 {
 	return 0;
 }
@@ -1475,6 +1436,11 @@ void cTexture::VTable0x20()
 
 // autostub: ?VTable0x24@cTexture@@UAEXXZ
 void cTexture::VTable0x24()
+{
+}
+
+// autostub: ?FUN_00502a10@cUnk0x4338c0@@QAEXM@Z - 0x502a10 is annotated at src/vizshapes.cpp:422
+void cUnk0x4338c0::FUN_00502a10(float)
 {
 }
 

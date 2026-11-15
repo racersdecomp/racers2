@@ -81,12 +81,6 @@ sSkidMesh::~sSkidMesh() { ((sModelMesh*) this)->~sModelMesh(); }
 // ---------------------------------------------------------------------------
 #include "legocar.h"
 
-// STUB: LEGORACERS2 0x44b2f0
-cLegoWheel::cLegoWheel(sObjectDesc* p_desc)
-	: cUnk0x5308d0(9, (sGeneralMobileDesc*) p_desc)
-{
-}
-
 // ---------------------------------------------------------------------------
 // g42 support: minifig.cpp (cMiniFig, cMiniFigPart)
 // ---------------------------------------------------------------------------
