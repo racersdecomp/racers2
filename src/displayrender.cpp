@@ -859,7 +859,7 @@ void cDisplay::VTable0x0f0(cTexture* p_texture)
 		m_device->GetRenderTarget(&g_unk0x67bd68);
 	}
 	if (g_unk0x67bd6c == 0) {
-		g_unk0x67bd6c = &m_unk0x24364[m_unk0x24524];
+		g_unk0x67bd6c = (sViewportRecord*) &m_unk0x24360[m_unk0x24524].m_viewport;
 	}
 	// The surface goes into the (now dead) parameter slot.
 	((IDirect3DTexture8*) texture->m_d3dTextures[1])->GetSurfaceLevel(0, (IDirect3DSurface8**) &p_texture);

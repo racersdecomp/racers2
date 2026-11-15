@@ -1,6 +1,7 @@
 #include "maths.h"
 #include "collisionbody.h"
 #include "collisiongrid.h"
+#include "hullhits.h"
 #include "hullmodel.h"
 #include "sphere.h"
 
@@ -12,31 +13,6 @@
 // 0x4f90c0 jmp -> 0x4f90d0). 0x4f97f0 / 0x4f9d50 collect the contacts of a sphere / a box with the
 // geometry into the shared contact buffer; the lists they gather from the hull queries are kept in
 // a big stack object, sHullHits below (names are guesses).
-
-// Result of the hull queries (0x509c40, 0x4fae70, 0x509a90, 0x4faea0), on the stack of the
-// contact functions. SIZE 0x1a9c
-struct sUnk0x5071c0 {
-	int FUN_005071c0(cUnk0x505300* p_box, sContact* p_out);
-
-	sContact* m_a; // 0x00
-	sContact* m_b; // 0x04
-	sContact* m_c; // 0x08
-	sContact* m_d; // 0x0c
-};
-
-struct sHullHits {
-	sUnk0x5071c0 m_edges[0x20]; // 0x000 entries whose contacts are built by FUN_005071c0
-	int m_flagsB[0x20];         // 0x200
-	int m_flagsA[0x10];         // 0x280
-	int m_unk0x2c0[3];          // 0x2c0 -1
-	cUnk0x505300* m_box;        // 0x2cc the box being tested (0 for a sphere)
-	sContact m_recsC[0x20];     // 0x2d0 contacts of the edge entries
-	sContact m_recsA[0x10];     // 0xc50
-	sContact m_recsB[0x20];     // 0x1110
-	int m_numA;                 // 0x1a90
-	int m_numC;                 // 0x1a94
-	int m_numB;                 // 0x1a98
-};
 
 // Absolute value through the sign bit.
 inline float FUN_inline_Abs(float p_value)
@@ -409,7 +385,7 @@ int cUnk0x4f9100::FUN_004f97f0(sSphere* p_sphere)
 		if (hits.m_numA > 0) {
 			int added = 0;
 			for (i = 0; i < 0x10; i++) {
-				if (hits.m_flagsA[i] > 0x10) {
+				if ((int) hits.m_tris[i] > 0x10) {
 					FUN_inline_StoreContact(buf, &hits.m_recsA[i], pos);
 					(*count)++;
 					added++;
@@ -422,7 +398,7 @@ int cUnk0x4f9100::FUN_004f97f0(sSphere* p_sphere)
 		if (hits.m_numB > 0) {
 			int added = 0;
 			for (i = 0; i < 0x20; i++) {
-				if (hits.m_flagsB[i] > 0x20) {
+				if ((int) hits.m_verts[i] > 0x20) {
 					FUN_inline_StoreContact(buf, &hits.m_recsB[i], pos);
 					(*count)++;
 					added++;
@@ -550,7 +526,7 @@ int cUnk0x4f9100::FUN_004f9d50(cUnk0x505300* p_box)
 		if (hits.m_numA > 0) {
 			int added = 0;
 			for (i = 0; i < 0x10; i++) {
-				if (hits.m_flagsA[i] > 0x10) {
+				if ((int) hits.m_tris[i] > 0x10) {
 					FUN_inline_StoreContact(buf, &hits.m_recsA[i], pos);
 					(*count)++;
 					added++;
@@ -563,7 +539,7 @@ int cUnk0x4f9100::FUN_004f9d50(cUnk0x505300* p_box)
 		if (hits.m_numB > 0) {
 			int added = 0;
 			for (i = 0; i < 0x20; i++) {
-				if (hits.m_flagsB[i] > 0x20) {
+				if ((int) hits.m_verts[i] > 0x20) {
 					FUN_inline_StoreContact(buf, &hits.m_recsB[i], pos);
 					(*count)++;
 					added++;

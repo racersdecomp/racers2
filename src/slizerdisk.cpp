@@ -117,7 +117,7 @@ float g_unk0x57621c = g_unk0x533bdc * g_unk0x52f3f8;
 float g_unk0x576488 = g_unk0x52f2d0 / g_unk0x57621c;
 
 // GLOBAL: LEGORACERS2 0x576210
-float g_unk0x576210 = g_unk0x533bd4 * g_unk0x53156c;
+float g_unk0x576210 = g_unk0x533bd4 * 30.0f;
 
 // FUNCTION: LEGORACERS2 0x48b850
 cSlizerDisk::cSlizerDisk(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)

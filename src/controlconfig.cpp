@@ -23,8 +23,6 @@ const float g_unk0x52fa88 = 0.1f;
 const int g_unk0x52fa8c[15] = {0xa9, 0x33d, 0xe8, 0xe9, 0x1e4, 0x1e5, 0xea, 0xeb, 0xec, 0xed, 0x338, 0x33e, 0x337, 0x39c, 6};
 // GLOBAL: LEGORACERS2 0x52facc
 const int g_unk0x52facc[4] = {0xe5, 0xe4, 0xe6, 0xe7};
-// GLOBAL: LEGORACERS2 0x52fae0
-const float g_unk0x52fae0 = 0.05f;
 // GLOBAL: LEGORACERS2 0x52fb1c
 const float g_unk0x52fb1c = 0.06f;
 
@@ -350,7 +348,7 @@ sMenuString g_unk0x55e8a0[2] = {
 };
 
 // GLOBAL: LEGORACERS2 0x55e898
-float g_unk0x55e898 = g_unk0x52fa80 * g_unk0x52fae0;
+float g_unk0x55e898 = g_unk0x52fa80 * 0.05f;
 
 // FUNCTION: LEGORACERS2 0x415570
 const wchar_t* __stdcall FUN_00415570(sCtlConfig* p_config, int p_index)

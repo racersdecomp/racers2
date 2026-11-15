@@ -1923,7 +1923,7 @@ int cFrontEnd::FUN_00423940(int p_id, int* p_out)
 	for (int i = 12; i < 13; i++) {
 		cMenuItem* item = m_pages[i];
 		if (item->m_id == p_id) {
-			int value = ((sPageFlag*) item)->FUN_00425460();
+			int value = (int) ((sPageFlag*) item)->FUN_00425460();
 			*p_out = value;
 			return value != 0;
 		}
@@ -2621,7 +2621,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 			sFrontEndPoint at;
 			at.m_x = 0.5f;
 			at.m_y = 0.25f;
-			flag->FUN_00424430(0, (sVec2*) &at, (char*) g_unk0x53e3bc + (~(unsigned int) m_unk0x218 & 1) * 0x14 + 4, 1);
+			flag->FUN_00424430(0, (sVec2*) &at, (const wchar_t*) ((char*) g_unk0x53e3bc + (~(unsigned int) m_unk0x218 & 1) * 0x14 + 4), 1);
 		}
 		break;
 	}
