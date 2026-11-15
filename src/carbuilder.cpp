@@ -124,13 +124,24 @@ public:
 	virtual void VTable0x34(); // plays the sound
 };
 
+struct sSlWheelDesc {
+	sSlWheelDesc(const sObjectDescHeader& p_head, const sPlacementDesc& p_placement, sFileName p_model)
+		: m_head(p_head), m_placement(p_placement), m_model(p_model)
+	{
+	}
+
+	sObjectDescHeader m_head;
+	sPlacementDesc m_placement;
+	sFileName m_model;
+};
+
 // Creates the bricks and pegs of the builder.
 // FUNCTION: LEGORACERS2 0x4011b0
 void cCarBuilder::FUN_004a2f10()
 {
 	m_uniqueBricks = *(cUniqueBricks**) ((char*) FUN_inline_Unk554470() + 0x74);
 	sFileName* list = &g_brickFiles.m_sandy;
-	for (int i = 0; i < 5; i++, list++) {
+	for (int i = 0; list < (sFileName*) &g_specialBrickFiles; i++, list++) {
 		if (m_worlds & (1 << i)) {
 			sFileName extra(g_unk0x553888);
 			m_uniqueBricks->FUN_00404f90(i, &g_uniqueBricksGeneric, list, &extra);
@@ -154,19 +165,10 @@ void cCarBuilder::FUN_004a2f10()
 
 	cCarBuilderBrick** peg = &m_pegs[0][0];
 	for (int w = 0; w < 9; w++) {
-		sObjectDescModel desc;
-		desc.m_flags = 0xe;
-		desc.m_name = sName24("NoName");
-		desc.m_parentName = sName24(g_unk0x553888);
-		desc.m_placement.m_pos.FUN_inline_Set(0.0f, 0.0f, 0.0f);
-		desc.m_placement.m_rot.FUN_inline_Set(0.0f, 0.0f, 0.0f);
-		desc.m_placement.m_rot.m_w = 1.0f;
-		desc.m_placement.m_unk0x1c = 0.0f;
-		desc.m_placement.m_unk0x20 = 0.0f;
-		desc.m_placement.m_unk0x24 = 0.0f;
-		*(sFileName*) desc.m_unk0x5c = g_wheelModels[w];
+		sSlWheelDesc desc(sObjectDescHeader(0xe, sName24("NoName"), sName24(g_unk0x553888)),
+			sPlacementDescC(sVec3C(0.0f, 0.0f, 0.0f), sQuatC(0.0f, 0.0f, 0.0f, 1.0f), 0.0f, 0.0f, 0.0f), g_wheelModels[w]);
 		for (int k = 0; k < 4; k++, peg++) {
-			cGeneralStatic* object = new cGeneralStatic(9, &desc);
+			cGeneralStatic* object = new cGeneralStatic(9, (sObjectDesc*) &desc);
 			*peg = (cCarBuilderBrick*) object;
 			object->FUN_004a2f10();
 			(*peg)->m_flags |= 0x400000;
@@ -327,15 +329,13 @@ int cCarBuilder::FUN_00401830(int p_brick, int p_rot)
 {
 	int i = 0;
 	cCarBuilderBrick** bricks = m_bricks;
-	if (m_numBricks < 1) {
-		return 0;
-	}
-	while ((*bricks)->m_state & 0x10) {
-		i++;
-		bricks++;
-		if (i >= m_numBricks) {
-			return 0;
+	for (; i < m_numBricks; i++, bricks++) {
+		if (!((*bricks)->m_state & 0x10)) {
+			break;
 		}
+	}
+	if (i >= m_numBricks) {
+		return 0;
 	}
 
 	if (m_current > -1) {
@@ -362,10 +362,10 @@ int cCarBuilder::FUN_00401830(int p_brick, int p_rot)
 
 		if (info->m_row <= 8) {
 			sQuat flipped;
-			flipped.FUN_inline_Set(0.0f, 1.0f, 0.0f);
+			*(sVec3*) &flipped = sVec3C(0.0f, 1.0f, 0.0f);
 			flipped.m_w = 0.0f;
 			sQuat identity;
-			identity.FUN_inline_Set(0.0f, 0.0f, 0.0f);
+			*(sVec3*) &identity = sVec3C(0.0f, 0.0f, 0.0f);
 			identity.m_w = 1.0f;
 			for (int j = 0; j < 4; j++) {
 				float x;

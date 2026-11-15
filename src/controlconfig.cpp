@@ -863,25 +863,20 @@ void cControlConfig::VTable0x14(const sVec2* p_a, const sVec2* p_b)
 // FUNCTION: LEGORACERS2 0x416130
 void cControlConfig::VTable0x00()
 {
-	m_unk0x38.m_x = 1.0f;
-	m_unk0x38.m_y = 1.0f;
-	m_unk0x40.m_x = 0.0f;
-	m_unk0x40.m_y = 0.0f;
+	m_unk0x38 = sVec2(1.0f, 1.0f);
+	m_unk0x40 = sVec2(0.0f, 0.0f);
 	float width = FUN_00416780();
 	float height = FUN_004167e0();
 	float diff = (width - height) * 0.5f;
 	float margin = g_unk0x52fa88 * 0.5f;
-	m_boundsMin.m_x = m_posX;
-	m_boundsMin.m_y = m_posY;
-	m_boundsMax.m_x = m_posX;
-	m_boundsMax.m_y = m_posY;
+	m_boundsMin = *(sVec2*) &m_posX;
+	m_boundsMax = *(sVec2*) &m_posX;
 	m_extentL = (width * 0.5f + margin) - diff;
 	m_extentR = height * 0.5f + margin + diff;
 	m_boundsMin.m_x = m_boundsMin.m_x - ((margin + width) - diff);
 	m_boundsMax.m_x = margin + diff + height + m_boundsMax.m_x;
-	float y = g_unk0x55e898 * 15.0f + m_boundsMax.m_y;
-	m_boundsMax.m_y = y;
-	m_boundsMax.m_y = y + g_unk0x52fa84;
+	m_boundsMax.m_y = g_unk0x55e898 * 15.0f + m_boundsMax.m_y;
+	m_boundsMax.m_y = m_boundsMax.m_y + g_unk0x52fa84;
 }
 
 // FUNCTION: LEGORACERS2 0x416210
