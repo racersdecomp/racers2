@@ -142,6 +142,7 @@ def main():
 
     problems = []
     delta = ''
+    order_note, order_detail, equiv_note = '', [], ''
     if not nobuild:
         out = precheck(wt, '--base', orig)
         after = parse(out)
@@ -157,9 +158,19 @@ def main():
             problems.append('precheck produced no build check:\n' + out[-800:])
         elif e[0] == 'FAIL':
             problems.append('build/regression: ' + '; '.join(sorted(e[1]))[:1500] if e[1] else 'build/regression check failed:\n' + out[-800:])
-        for line in out.splitlines():
+        lines = out.splitlines()
+        for i, line in enumerate(lines):
             if line.startswith('[PASS] e') or line.startswith('[FAIL] e'):
                 delta = line[9:].strip()
+            # advisory ordercheck result (tools/ordercheck.py): shown in the ledger line, never blocks the land
+            m = re.match(r'\[(?:WARN|PASS)\] order\s+moved loads/stores across calls vs the original: (\d+) in (\d+)', line)
+            if m:
+                order_note = 'ordercheck %s WARN in %s fn' % (m.group(1), m.group(2))
+                if m.group(1) != '0':
+                    order_detail = [x.strip() for x in lines[i + 1:i + 41] if x.startswith('       ')]
+            m = re.match(r'\[(?:FAIL|PASS)\] equiv\s+equiv on (\d+) changed functions: (.*)', line)
+            if m:
+                equiv_note = 'equiv %s: %s' % (m.group(1), m.group(2)[:60])
     else:
         before = {}
     if problems:
@@ -192,8 +203,12 @@ def main():
             pass
     if not nobuild:
         record_fixes(wt, orig, git(wt, 'rev-parse', 'HEAD'), name or branch)
+    extra = '; '.join(x for x in (order_note, equiv_note) if x)
+    if order_detail:
+        print('ordercheck WARNs (advisory: a load/store crossed a call differently from the original; read the original order):')
+        print(chr(10).join('  ' + x for x in order_detail))
     print('land OK: %s -> %s  %s' % (orig[:7], git(wt, 'rev-parse', '--short', 'HEAD'), delta))
-    print('LAND-RESULT: OK %s' % delta)
+    print('LAND-RESULT: OK %s%s' % (delta, ('  [' + extra + ']') if extra else ''))
     return 0
 
 

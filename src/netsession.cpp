@@ -635,7 +635,7 @@ int cNetwork::FUN_004b2410()
 int cNetwork::FUN_004b2470(char* p_names, int* p_count)
 {
 	int count = m_numDevices;
-	if (*p_count <= m_numDevices) {
+	if (m_numDevices >= *p_count) {
 		count = *p_count;
 	}
 	*p_count = count;
@@ -653,7 +653,7 @@ int cNetwork::FUN_004b2470(char* p_names, int* p_count)
 			p_names += 0x80;
 		} while (1);
 	}
-	return m_numDevices <= *p_count;
+	return *p_count >= m_numDevices;
 }
 
 // Copies the provider names and types.
@@ -661,7 +661,7 @@ int cNetwork::FUN_004b2470(char* p_names, int* p_count)
 int cNetwork::FUN_004b24f0(sNetProviderInfo* p_out, int* p_count)
 {
 	int count = m_numProviders;
-	if (*p_count <= m_numProviders) {
+	if (m_numProviders >= *p_count) {
 		count = *p_count;
 	}
 	*p_count = count;
@@ -677,7 +677,7 @@ int cNetwork::FUN_004b24f0(sNetProviderInfo* p_out, int* p_count)
 			p_out++;
 		} while (i < *p_count);
 	}
-	return m_numProviders <= *p_count;
+	return *p_count >= m_numProviders;
 }
 
 // Copies the session list (names, max players, current players); the message handler updates it

@@ -87,6 +87,10 @@ def main():
             'bytes_written': written_bytes, 'bytes_to_write': total_bytes - written_bytes,
             'pct_written_bytes': round(100.0 * written_bytes / total_bytes, 1),
         })
+    # Burndown towards the real goal: hand-written functions (the latest written count) not yet byte-identical.
+    target = hist[-1]['functions_written'] if hist else 0
+    for r in hist:
+        r['functions_to_match'] = max(0, target - r['exact_matches'])
     json.dump(hist, open(os.path.join(OUT, 'history.json'), 'w'), indent=1)
 
     # verification split, today
