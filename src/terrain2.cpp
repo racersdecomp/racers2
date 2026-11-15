@@ -5,6 +5,8 @@
 #include "maths.h"
 #include "memmanager.h"
 #include "model.h"
+#include "app.h"
+#include "name.h"
 #include "profile.h"
 
 #include <math.h>
@@ -14,15 +16,331 @@
 // Unit 0x4c8160 - 0x4cc800: the static initialisers are the 2 pi pair (0x4c8160 / 0x4c8170) and the
 // factory (0x4c8180 / 0x4c8190). The shared trivial virtuals are folded in the original.
 
-// STUB: LEGORACERS2 0x4c81e0
+// GLOBAL: LEGORACERS2 0x67b670
+cTerrain2Factory g_terrain2Factory("cTerrain2");
+
+// GLOBAL: LEGORACERS2 0x5367e8
+const float g_terrain2HeightScale = 0.015564915f;
+
+// GLOBAL: LEGORACERS2 0x5367ec
+const float g_terrain2HeightSum = 7.138562f;
+
+// FUNCTION: LEGORACERS2 0x4c81b0
+cObject* cTerrain2Factory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	return new cTerrain2(p_desc);
+}
+
+// FUNCTION: LEGORACERS2 0x4c81e0
 cTerrain2::cTerrain2(sObjectDesc* p_desc)
 	: cObject(9, p_desc, this), cUnk0x54(this, &p_desc->m_placement)
 {
+	sTerrainDesc* desc = (sTerrainDesc*) p_desc;
+
+	m_unk0x16c = -1;
+	m_unk0x170 = -1;
+	m_unk0x1d8 = -1;
+	m_unk0x4a0c = -1;
+	m_unk0x4a10 = -1;
+	m_unk0x4a14 = -1;
+	m_unk0x4a58 = -1;
+	m_unk0x4a08 = 0;
+	m_material.m_blend = 0;
+	m_unk0x4a80 = 0;
+	m_unk0x4a84 = 0;
+	m_unk0x4a88 = 0;
+	m_unk0x4a8c = 0;
+	m_unk0x4ad0 = 0;
+	m_unk0x4ad4 = 0;
+	m_unk0x4ad8 = 0;
+
+	cUnk0x54::VTable0x20(&p_desc->m_placement.m_pos);
+	cUnk0x54::VTable0x24(&p_desc->m_placement.m_rot);
+
+	m_scaleX = desc->m_scale[0];
+	m_scaleY = desc->m_scale[1];
+	m_scaleZ = desc->m_scale[2];
+	m_unk0x144 = 1.0f / m_scaleX;
+	m_unk0x148 = 1.0f / m_scaleY;
+	m_unk0x14c = 1.0f / m_scaleZ;
+	m_tilesX = desc->m_tilesX;
+	m_tilesY = desc->m_tilesY;
+	m_tileCount = m_tilesY * m_tilesX;
+	*(sVec3*) ((char*) this + 0x49f8) = *(sVec3*) &desc->m_unk0xf4[0];
+	*(int*) ((char*) this + 0x4a04) = desc->m_unk0xf4[3];
+	m_dir = desc->m_dir;
+	m_material = desc->m_material;
+	m_material.m_blend = (m_material.m_opacity != 0.0f);
+	m_unk0x4adc = desc->m_flags & 1;
+	m_unk0x4ae0 = (desc->m_flags >> 2) & 1;
+	for (int i = 0; i < 16; i++) {
+		m_unk0x4a90[i] = desc->m_unk0x124[i];
+	}
 }
 
-// STUB: LEGORACERS2 0x4c84c0
+// FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::FUN_004a2f10()
 {
+	if ((m_flags & 0x800000) == 0) {
+		sFileName path;
+		sVec3 zero;
+		sQuat identity;
+		sFileName modelName(g_unk0x553888);
+		zero.m_x = 0.0f;
+		zero.m_y = 0.0f;
+		zero.m_z = 0.0f;
+		identity.m_x = 0.0f;
+		identity.m_y = 0.0f;
+		identity.m_z = 0.0f;
+		identity.m_w = 1.0f;
+		m_unk0x48 = new cTerrain2Unk0x5367f0(this, modelName, zero, identity, 0);
+
+		m_unk0x4a0c = g_renderer->FUN_004be050(&m_material, 1);
+		m_unk0x4a08 = new sModelMesh;
+		m_unk0x4a08->m_unk0x04 = (short) m_unk0x4a0c;
+
+		int load = 1;
+		if (FUN_0049a760()->VTable0x14() != 0) {
+			load = 0;
+		}
+
+		int scan = 1;
+		if (FUN_004cc7b0() != 0) {
+			if (load != 0) {
+				FUN_004cc300();
+				scan = 0;
+			}
+		} else {
+			load = 0;
+		}
+
+		if (scan != 0) {
+			char name[0x80];
+			int found = 1;
+			m_unk0x134 = 0;
+			while (1) {
+				sprintf(name, "Texture%i.tga", m_unk0x134 + 1);
+				m_dir.FUN_004a2480(&path, name);
+				{
+					cFile file(path.m_name, 0, &found);
+				}
+
+				if (found == 0) {
+					break;
+				}
+
+				sprintf(name, "Alpha%i.tga", m_unk0x134 + 1);
+				m_dir.FUN_004a2480(&path, name);
+				{
+					cFile file(path.m_name, 0, &found);
+				}
+
+				if (found == 0) {
+					break;
+				}
+
+				m_unk0x134++;
+			}
+
+			if (m_unk0x134 < 1) {
+				FUN_004ab2a0("NumTexLayers < 1");
+			}
+		}
+
+		m_dir.FUN_004a2480(&path, "DRILLER_ROCK.TGA");
+		m_unk0x4a58 = g_renderer->FUN_004c0b70(path.m_name, 0, -1, 1, 1);
+
+		int i = 0;
+		if (m_unk0x134 > 0) {
+			int* id = m_layerIds;
+			do {
+				char name[0x80];
+				i++;
+				sprintf(name, "Texture%i.tga", i);
+				m_dir.FUN_004a2480(&path, name);
+				*id = g_renderer->FUN_004c0b70(path.m_name, 0, -1, 1, 1);
+				id++;
+			} while (i < m_unk0x134);
+		}
+
+		sUnk0x08 layer;
+		layer.m_unk0x00 = 0;
+		layer.m_unk0x04.m_unk0x00 = (short) m_layerIds[0];
+		layer.m_unk0x04.m_unk0x02 = 0;
+		layer.m_unk0x04.m_unk0x03 = 0;
+		m_unk0x4a08->m_layers.FUN_inline_Add(layer);
+
+		if (load == 0) {
+			sTgaImage tga;
+			sFileName mapName;
+			m_dir.FUN_004a2480(&mapName, "HeightMap.tga");
+			tga.FUN_004f54a0(mapName.m_name, 1);
+			m_width = tga.m_width;
+			m_height = tga.m_height;
+			m_unk0x164 = (float) (m_width >> 1);
+			m_unk0x168 = (float) (m_height >> 1);
+			m_points = (sTerrainPoint*) cMemManager::GetInstance()->FUN_004a40d0(m_height * m_width * 8, "Terrain Height Data");
+
+			unsigned char* pixels = tga.m_data;
+			int x;
+			for (x = 0; x < m_width; x++) {
+				int y;
+				for (y = 0; y < m_height; y++) {
+					int sum = 0;
+					int dx;
+					for (dx = -1; dx < 2; dx++) {
+						int cx = dx + x;
+						if (cx < 0) {
+							cx = 0;
+						}
+
+						if (cx >= m_width) {
+							cx = m_width - 1;
+						}
+
+						int dy;
+						for (dy = -1; dy < 2; dy++) {
+							int cy = dy + y;
+							if (cy < 0) {
+								cy = 0;
+							}
+
+							if (cy >= m_height) {
+								cy = m_height - 1;
+							}
+
+							sum += pixels[cy * m_height + cx];
+						}
+					}
+
+					float average = (float) sum * g_terrain2HeightSum;
+					int h = FUN_inline_FloatToInt(average);
+					m_points[y * m_width + x].m_height = (unsigned short) (h + 0x1fff);
+				}
+			}
+
+			float scaleY = m_scaleY * g_terrain2HeightScale;
+			*(sVec3*) &m_unk0x150 = *(sVec3*) &m_scaleX;
+			m_scaleY = scaleY;
+			m_unk0x148 = 1.0f / scaleY;
+			FUN_004cbb80();
+
+			for (x = 0; x < m_width; x++) {
+				int y;
+				for (y = 0; y < m_height; y++) {
+					sVec3 normal;
+					FUN_004c9260(&normal, x, y);
+					normal.m_x = normal.m_x * 127.0f;
+					normal.m_y = normal.m_y * 127.0f;
+					normal.m_z = normal.m_z * 127.0f;
+					sTerrainPoint* point = &m_points[y * m_width + x];
+					point->m_unk0x02 = (char) (int) normal.m_x;
+					point->m_unk0x03 = (char) (int) normal.m_y;
+					point->m_unk0x04 = (char) (int) normal.m_z;
+				}
+			}
+
+			FUN_004cbd10();
+
+			unsigned char* levels[16];
+			int k = 16;
+			unsigned char** level = levels;
+			do {
+				*level = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(m_height * m_width, "Temp Alpha Levels");
+				level++;
+				k--;
+			} while (k != 0);
+
+			FUN_004c9370(levels);
+			FUN_004c95b0(levels);
+			m_unk0x1d4 = 1;
+			FUN_004f6df0();
+
+			level = &levels[15];
+			k = 16;
+			do {
+				cMemManager::GetInstance()->Free(*level);
+				level--;
+				k--;
+			} while (k != 0);
+
+			cMemManager::GetInstance()->Free(m_points);
+			m_points = 0;
+			FUN_004cb470();
+			FUN_004ca6a0();
+			FUN_004caeb0();
+			FUN_004c9fa0(0);
+
+			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
+			cUnk0x54* body = cObject::m_unk0x54;
+			m_unk0x4a80 = shell;
+			body->m_unk0x08 = FUN_004b9810((int) shell, body);
+			cObject::FUN_004e6a30();
+
+			sFileName occName;
+			m_dir.FUN_004a2480(&occName, "Occlusion Data");
+			cUnk0x67bafc* occ = new cUnk0x67bafc(occName.m_name, this, 0x20, 0);
+			m_unk0x4a84 = occ;
+			FUN_004cbf30();
+		} else {
+			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
+			cUnk0x54* body = cObject::m_unk0x54;
+			m_unk0x4a80 = shell;
+			body->m_unk0x08 = FUN_004b9810((int) shell, body);
+			cObject::FUN_004e6a30();
+
+			sFileName occName;
+			m_dir.FUN_004a2480(&occName, "Occlusion Data");
+			cUnk0x67bafc* occ = new cUnk0x67bafc(occName.m_name, this, 0x20, 0);
+			m_unk0x4a84 = occ;
+			FUN_004cb470();
+		}
+
+		m_unk0x1b4 = 1.0f / ((float) (m_tileW - 1) * m_scaleX);
+		m_unk0x1b8 = 1.0f / ((float) (m_tileH - 1) * m_scaleZ);
+		m_matrix.FUN_004a5040(*cObject::m_unk0x54->VTable0x18());
+		m_offset.m_y = 0.0f;
+		m_offset.m_x = (float) (m_tileW - 1) * m_tilesX * m_scaleX * 0.5f;
+		m_offset.m_z = (float) (m_tileH - 1) * m_tilesY * m_scaleZ * 0.5f;
+
+		sQuat* rot = cObject::m_unk0x54->VTable0x1c();
+		int axisAligned = 0;
+		if (rot->m_w == 1.0f && FUN_inline_Abs(-rot->m_x) <= 0.0001f && FUN_inline_Abs(-rot->m_y) <= 0.0001f && FUN_inline_Abs(-rot->m_z) <= 0.0001f) {
+			axisAligned = 1;
+		}
+
+		m_rotated = (axisAligned == 0);
+		if (m_rotated == 1) {
+			m_origin = m_offset;
+			g_renderer->FUN_004be5b0(this);
+		} else {
+			sVec3* pos = cObject::m_unk0x54->VTable0x14();
+			m_origin = *pos;
+			m_origin.m_x = m_origin.m_x - m_offset.m_x;
+			m_origin.m_y = m_origin.m_y - m_offset.m_y;
+			m_origin.m_z = m_origin.m_z - m_offset.m_z;
+			g_renderer->FUN_004be5b0(this);
+		}
+	}
+
+	cObject::FUN_004a2f10();
+	FUN_004b9850(cUnk0x54::m_unk0x08);
+	m_unk0x16c = 10000000;
+	m_unk0x170 = 0xff676980;
+	int x;
+	for (x = 0; x < m_width; x++) {
+		int y;
+		for (y = 0; y < m_height; y++) {
+			sTerrainPoint* point = FUN_004cb630(x, y);
+			if ((int) point->m_height < m_unk0x16c) {
+				m_unk0x16c = point->m_height;
+			}
+
+			if (m_unk0x170 < (int) point->m_height) {
+				m_unk0x170 = point->m_height;
+			}
+		}
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4c8f90
@@ -270,12 +588,12 @@ void cTerrain2::FUN_004c9370(unsigned char** p_out)
 }
 
 // STUB: LEGORACERS2 0x4c95b0
-void cTerrain2::FUN_004c95b0()
+void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 {
 }
 
 // STUB: LEGORACERS2 0x4c9fa0
-void cTerrain2::FUN_004c9fa0()
+void cTerrain2::FUN_004c9fa0(int p_a)
 {
 }
 
@@ -1028,11 +1346,11 @@ void cTerrain2::FUN_004cc300()
 }
 
 // FUNCTION: LEGORACERS2 0x4cc7b0
-void cTerrain2::FUN_004cc7b0()
+int cTerrain2::FUN_004cc7b0()
 {
 	sFileName path;
 	m_dir.FUN_004a2480(&path, "TerrData.tdf");
-	cFile::FUN_004a2300(path.m_name);
+	return cFile::FUN_004a2300(path.m_name);
 }
 
 // STUB: LEGORACERS2 0x4f6eb0

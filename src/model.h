@@ -332,6 +332,7 @@ public:
 	void FUN_004c0ec0(int p_id);
 	void FUN_004c1050(int p_id);
 	void FUN_004be5e0(cObject* p_object);
+	void FUN_004be5b0(cObject* p_object); // register a terrain
 	int FUN_004c0770(void* p_desc, int p_a) { return FUN_004c0770((sMaterialInfo*) p_desc, p_a); } // game callers
 	void FUN_004c14f0(int p_flag);
 
