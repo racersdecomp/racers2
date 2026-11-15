@@ -311,7 +311,7 @@ int cLightningBolt::FUN_004fce60()
 	m_unk0x7a8.m_y *= 0.5f;
 	m_unk0x7a8.m_z *= 0.5f;
 	float radius = desc->m_unk0x64 * 0.5f + desc->m_unk0x5c + desc->m_unk0x58;
-	float length = (float) sqrt(m_unk0x7a8.m_z * m_unk0x7a8.m_z + m_unk0x7a8.m_y * m_unk0x7a8.m_y + m_unk0x7a8.m_x * m_unk0x7a8.m_x);
+	float length = (float) sqrt(m_unk0x7a8.m_z * m_unk0x7a8.m_z + (m_unk0x7a8.m_x * m_unk0x7a8.m_x + m_unk0x7a8.m_y * m_unk0x7a8.m_y));
 	if (length > radius) {
 		radius = length;
 	}
@@ -468,7 +468,7 @@ void cLightning::FUN_004a2f10()
 // FUNCTION: LEGORACERS2 0x4fda30
 int cLightning::VTable0x18(float p_time)
 {
-	float scale = FUN_inline_Random01() * m_desc.m_unk0x6c + m_desc.m_unk0x6c;
+	float scale = (FUN_inline_Random01() * m_desc.m_unk0x6c) + m_desc.m_unk0x6c;
 	int i = 0;
 	if (0 < m_desc.m_numBolts) {
 		do {

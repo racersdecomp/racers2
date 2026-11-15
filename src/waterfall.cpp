@@ -279,7 +279,7 @@ void cWaterFall::FUN_004ce7a0(int p_unused)
 					float dx = prev->m_x - cur->m_x;
 					float dy = prev->m_y - cur->m_y;
 					float dz = prev->m_z - cur->m_z;
-					float d = dz * dz + dy * dy + dx * dx;
+					float d = (dx * dx + dy * dy) + dz * dz;
 					if (d < bestLength) {
 						bestLength = d;
 						bestIndex = j;
@@ -345,7 +345,7 @@ void cWaterFall::FUN_004ce7a0(int p_unused)
 			m_centre.m_x = minX;
 			m_centre.m_y = minY;
 			m_centre.m_z = minZ;
-			m_radius = sqrt(hy * hy + hz * hz + hx * hx);
+			m_radius = sqrt(hy * hy + (hx * hx + hz * hz));
 			m_centre.m_x = maxX + m_centre.m_x;
 			m_centre.m_y = maxY + m_centre.m_y;
 			m_centre.m_z = maxZ + m_centre.m_z;
@@ -559,7 +559,7 @@ void cWaterFall::FUN_004cf2b0()
 					node->m_unk0x4c = 0;
 					float rate = (1000.0f / g_unk0x579114) * 0.001f;
 					float random = FUN_004b99b0()->m_float1.FUN_0043bcb0();
-					rate = (random * rate * 0.5f + rate) * 65536.0f;
+					rate = (((random * rate) * 0.5f) + rate) * 65536.0f;
 					*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt(rate);
 					float rise;
 					if ((i & 1) == 0) {
@@ -616,7 +616,7 @@ void cWaterFall::FUN_004cf2b0()
 					*(int*) &node->m_unk0x4c = FUN_inline_FloatToInt(value);
 					float rate = (1000.0f / g_unk0x579114) * 0.0025f;
 					rng = &FUN_004b99b0()->m_float1;
-					value = ((rng->FUN_inline_Next() - 1.0f) * rate + rate) * 65536.0f * (256.0f / (g_pi + g_pi));
+					value = ((((rng->FUN_inline_Next() - 1.0f) * rate) + rate) * 65536.0f) * (256.0f / (g_pi + g_pi));
 					*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt(value);
 					rng = &FUN_004b99b0()->m_float1;
 					float r2 = rng->FUN_inline_Next();
@@ -660,7 +660,7 @@ void cWaterFall::FUN_004cf740()
 				}
 
 				node->m_unk0x1c = *(unsigned int*) &color;
-				float size = (float) (((age >> 1) + 0x10000) * 3) * 1.52587890625e-05f * m_desc.m_scale;
+				float size = ((float) (((age >> 1) + 0x10000) * 3) * 1.52587890625e-05f) * m_desc.m_scale;
 				node->m_unk0x38 = size;
 				node->m_unk0x3c = size;
 				node->m_unk0x10.m_y = *(float*) &node->m_unk0x54 + node->m_unk0x10.m_y;
@@ -699,7 +699,7 @@ void cWaterFall::FUN_004cf900()
 	int i = 0;
 	sUnk0x67a318Node** slot = m_splash;
 	float segments = (float) (m_numPoints - 2);
-	float scale = m_desc.m_scale * 0.5f + 0.5f;
+	float scale = (m_desc.m_scale * 0.5f) + 0.5f;
 	if (0 < m_numSplash) {
 		do {
 			sUnk0x67a318Node** current = slot;
@@ -875,14 +875,14 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_rate = m_desc.m_unk0x64 / ((float) (int) g_unk0x579140 * m_desc.m_unk0x54);
 
 	float a = m_desc.m_unk0x54 * 0.4f;
-	m_unk0x138 = FUN_inline_FloatToInt(m_desc.m_unk0x54 * 0.2f * 256.0f);
-	float b = m_desc.m_unk0x54 * 0.4f * 256.0f;
+	m_unk0x138 = FUN_inline_FloatToInt((m_desc.m_unk0x54 * 0.2f) * 256.0f);
+	float b = (m_desc.m_unk0x54 * 0.4f) * 256.0f;
 	m_unk0x13c = m_unk0x138 + FUN_inline_FloatToInt(a * 256.0f);
 	float c = 1.0f / (m_desc.m_unk0x54 * 0.2f);
 	m_unk0x140 = m_unk0x13c + FUN_inline_FloatToInt(b);
 	float d = m_desc.m_unk0x54 * 0.4f;
-	m_unk0x144 = FUN_inline_FloatToInt(c * 255.0f * m_desc.m_unk0x74 * 256.0f);
-	m_unk0x148 = FUN_inline_FloatToInt((1.0f / d) * 255.0f * m_desc.m_unk0x74 * 256.0f);
+	m_unk0x144 = FUN_inline_FloatToInt(((c * 255.0f) * m_desc.m_unk0x74) * 256.0f);
+	m_unk0x148 = FUN_inline_FloatToInt((((1.0f / d) * 255.0f) * m_desc.m_unk0x74) * 256.0f);
 
 	m_velocity.m_x = 0.0f;
 	m_velocity.m_y = 0.0f;
@@ -893,7 +893,7 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	float half = m_desc.m_unk0x64 * 0.5f;
 	m_centre = m_desc.m_pos;
 	m_centre.m_y = half + m_centre.m_y;
-	float dx = (m_desc.m_unk0x58 * m_rate + m_desc.m_pos.m_x + m_desc.m_unk0x60 + m_desc.m_unk0x5c) * 1.25f - m_centre.m_x;
+	float dx = (m_desc.m_unk0x58 * m_rate + ((m_desc.m_pos.m_x + m_desc.m_unk0x60) + m_desc.m_unk0x5c)) * 1.25f - m_centre.m_x;
 	m_radius = sqrt(
 		dx * dx + (m_desc.m_pos.m_y - m_centre.m_y) * (m_desc.m_pos.m_y - m_centre.m_y) +
 		(m_desc.m_pos.m_z - m_centre.m_z) * (m_desc.m_pos.m_z - m_centre.m_z)
@@ -1017,12 +1017,12 @@ int cSteamPoint::VTable0x18(float p_time)
 					float rate = (1000.0f / g_unk0x579114) * 0.001f;
 					node->m_unk0x4c = 0;
 					cRandomFloat* rng2 = &FUN_004b99b0()->m_float1;
-					*(float*) &node->m_unk0x50 = (rng2->FUN_inline_Next() - 1.0f) * rate * 0.25f + rate;
+					*(float*) &node->m_unk0x50 = (((rng2->FUN_inline_Next() - 1.0f) * rate) * 0.25f) + rate;
 					rng2 = &FUN_004b99b0()->m_float1;
 					float half = m_rate * 0.5f;
 					float r2 = rng2->FUN_inline_Next() - 1.0f;
 					*(float*) &node->m_unk0x54 = m_rate * 0.75f + r2 * half;
-					*(float*) &node->m_unk0x50 = ((distance / m_desc.m_unk0x60) * 0.5f + 0.5f) * *(float*) &node->m_unk0x50;
+					*(float*) &node->m_unk0x50 = ((((distance / m_desc.m_unk0x60) * 0.5f) + 0.5f) * *(float*) &node->m_unk0x50);
 					current = slot;
 				}
 			}
@@ -1056,7 +1056,7 @@ int cSteamPoint::VTable0x18(float p_time)
 					node->m_unk0x1c = *(unsigned int*) &color;
 					node->m_unk0x38 = size;
 					node->m_unk0x3c = size;
-					int spin = FUN_inline_FloatToInt(m_desc.m_unk0x70 * *(float*) &node->m_unk0x4c * (256.0f / (g_pi + g_pi)));
+					int spin = FUN_inline_FloatToInt((m_desc.m_unk0x70 * *(float*) &node->m_unk0x4c) * (256.0f / (g_pi + g_pi)));
 					node->m_unk0x40 = spin & 0xff;
 					node->m_unk0x10.m_y = *(float*) &node->m_unk0x54 + node->m_unk0x10.m_y;
 				}

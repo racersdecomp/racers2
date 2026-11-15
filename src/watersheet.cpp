@@ -430,7 +430,7 @@ void cWaterSheet::VTable0x30()
 		float thr = 2.0f;
 		sVec3* cam = ((cMobileBody*) g_unk0x679ef0)->GetPos();
 		pos -= *cam;
-		float dist = sqrt(pos.m_z * pos.m_z + pos.m_y * pos.m_y + pos.m_x * pos.m_x) / m_unk0x68;
+		float dist = sqrt(pos.m_x * pos.m_x + (pos.m_y * pos.m_y + pos.m_z * pos.m_z)) / m_unk0x68;
 		int lod = 3;
 		for (int i = 0; i < 4; i++) {
 			if (dist < thr) {
