@@ -356,6 +356,8 @@ public:
 	}
 
 	void FUN_004c6d60(cUnk0x38* p_other); // copy, shadow unit
+	void FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b); // stub in stubs_u18.cpp
+	void FUN_004c7700();                                            // stub in stubs_u18.cpp
 
 	int m_unk0x00;   // 0x00
 	int m_unk0x04;   // 0x04
