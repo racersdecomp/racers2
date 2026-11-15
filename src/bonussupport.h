@@ -7,6 +7,7 @@
 #include "skeleton.h"
 #include "startlights.h"
 #include "terrain.h"
+#include "aisupervisor.h"
 
 class cBonusPerson;
 struct sOverlaySprite;
@@ -88,8 +89,8 @@ extern cUnk0x5544a0* g_unk0x5544a0;
 class cCamera;
 class cBonusKart {
 public:
-	void FUN_004496a0(int p_a);
-	void FUN_0044a550(int p_a);
+	void FUN_004496a0(int p_a) { ((cAIObject*) this)->FUN_004496a0(p_a); } // (aisupervisor.h)
+	void FUN_0044a550(int p_a) { ((cAIObject*) this)->FUN_0044a550(p_a); }
 	unsigned char* FUN_0044a4f0(int p_a); // inline in bonusgame.h (cWeaponOwner's)
 
 	virtual void VTable0x00();

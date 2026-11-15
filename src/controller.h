@@ -101,7 +101,7 @@ public:
 	virtual int VTable0x60();                                                    // local player id
 	virtual void VTable0x64();
 	virtual void VTable0x68(int* p_ids, int* p_count);
-	virtual void VTable0x6c();
+	virtual void VTable0x6c(int p_a, cControllerRecord* p_record);
 	virtual void VTable0x70(cControllerRecord* p_record, sControllerState* p_state, unsigned int p_frame);
 	virtual void VTable0x74();
 	virtual int VTable0x78(cControllerRecord* p_record, unsigned int p_frame);

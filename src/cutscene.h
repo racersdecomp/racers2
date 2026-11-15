@@ -184,8 +184,8 @@ public:
 	void FUN_004496a0(int p_a) { ((cUnk0xe0*) this)->FUN_004496a0(p_a); }
 	void FUN_00447990(); // cBonusAIObject's (unk447190.h; inline in cutscene.cpp)
 	void FUN_00447a00(); // likewise
-	void FUN_0044a4c0();
-	void FUN_0044a4e0();
+	void FUN_0044a4c0(); // cAIObject's (aisupervisor.h; inline in cutscene.cpp)
+	void FUN_0044a4e0(); // likewise
 	void FUN_0044a550(int p_a) { ((cUnk0xe0*) this)->FUN_0044a550(p_a); }
 
 	int m_unk0x58;        // 0x58 player index

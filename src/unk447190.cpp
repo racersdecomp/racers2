@@ -44,7 +44,7 @@ static float g_unk0x56eb50 = 1.0f / k_unk0x531808;
 
 // FUNCTION: LEGORACERS2 0x4472c0
 cUnk0x53180c::cUnk0x53180c(sObjectDesc* p_desc)
-	: cUnk0x4484b0(p_desc), m_unk0x1fc(0), m_unk0x200(0), m_unk0x204(0)
+	: cAIObject(p_desc), m_unk0x1fc(0), m_unk0x200(0), m_unk0x204(0)
 {
 }
 
@@ -60,7 +60,7 @@ void cUnk0x53180c::FUN_004a2f10() {}
 // FUNCTION: LEGORACERS2 0x4474d0
 void cUnk0x53180c::FUN_004a2fe0()
 {
-	FUN_00448f40();
+	cAIObject::FUN_004a2fe0();
 	if (m_unk0x204) {
 		m_unk0x204->FUN_inline_Sub()->FUN_004bed30(0);
 		delete m_unk0x204;
@@ -79,7 +79,7 @@ int cUnk0x53180c::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x447920
-void cUnk0x53180c::FUN_00447920()
+void cUnk0x53180c::VTable0x70()
 {
 	FUN_00447990();
 }
@@ -90,9 +90,9 @@ void cUnk0x53180c::FUN_00447930()
 	m_unk0x1f8->FUN_00444370();
 	m_unk0x1f4->FUN_0044f6e0(2);
 	m_unk0xdc = 2;
-	FUN_004496d0(m_unk0x1e8, m_unk0x1f4->m_unk0x64);
+	FUN_004496d0((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_unk0x1f4->m_unk0x64);
 	if (m_unk0xa8) {
-		m_unk0xa8->m_unk0x180 = m_unk0x1f4;
+		((sUnk0xa8*) m_unk0xa8)->m_unk0x180 = m_unk0x1f4;
 	}
 }
 
@@ -102,10 +102,10 @@ void cUnk0x53180c::FUN_00447990()
 	m_unk0x1f8->FUN_00444580(1.0f);
 	m_unk0x1f8->FUN_00444440();
 	m_unk0x1f4->FUN_0044f6e0(1);
-	FUN_004496d0(m_unk0x1e8, m_unk0x1f8);
+	FUN_004496d0((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_unk0x1f8);
 	m_unk0xdc = 1;
 	if (m_unk0xa8) {
-		m_unk0xa8->m_unk0x180 = m_unk0x1f8;
+		((sUnk0xa8*) m_unk0xa8)->m_unk0x180 = m_unk0x1f8;
 	}
 }
 
@@ -114,11 +114,11 @@ void cUnk0x53180c::FUN_00447a00()
 {
 	m_unk0x1f4->FUN_0044f6e0(6);
 	m_unk0xdc = 4;
-	FUN_004496d0(m_unk0x1e8, m_unk0x1f4->m_unk0x64);
+	FUN_004496d0((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_unk0x1f4->m_unk0x64);
 }
 
 // FUNCTION: LEGORACERS2 0x447a40
-void cUnk0x53180c::FUN_00447a40(int p_a, int p_b)
+void cUnk0x53180c::VTable0x5c(sVec3* p_a, int p_b)
 {
 	m_unk0x1f8->FUN_inline_Body()->VTable0x20(p_a);
 	m_unk0x1f4->FUN_0044f7c0(p_a);
@@ -133,7 +133,7 @@ void cUnk0x53180c::FUN_00447a40(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x447ac0
-void cUnk0x53180c::FUN_00447ac0(int p_a, int p_b)
+void cUnk0x53180c::VTable0x60(sQuat* p_a, int p_b)
 {
 	m_unk0x1f8->FUN_inline_Body()->VTable0x24(p_a);
 	if (p_b) {
@@ -145,7 +145,7 @@ void cUnk0x53180c::FUN_00447ac0(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x447b20
-void cUnk0x53180c::FUN_00447b20(int p_a)
+void cUnk0x53180c::VTable0x74(int p_a)
 {
 	unsigned int flags = m_unk0x1f8->m_unk0x1ac;
 	if (p_a) {
@@ -162,13 +162,13 @@ void cUnk0x53180c::FUN_00447b20(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x447b70
-void cUnk0x53180c::FUN_00447b70()
+void cUnk0x53180c::VTable0x78()
 {
 	m_unk0x1f8->VTable0x54(g_unk0x5790d0 * 4.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x447b90
-void cUnk0x53180c::FUN_00447b90()
+void cUnk0x53180c::VTable0x64()
 {
 	if (m_unk0xdc != 1) {
 		FUN_00447990();
@@ -177,7 +177,7 @@ void cUnk0x53180c::FUN_00447b90()
 }
 
 // FUNCTION: LEGORACERS2 0x447bb0
-void cUnk0x53180c::FUN_00447bb0(float p_a)
+void cUnk0x53180c::VTable0x6c(float p_a)
 {
 	cUnk0x1f8Obj* car = m_unk0x1f8;
 	car->m_unk0x1f4 = p_a + car->m_unk0x1f4;
@@ -189,7 +189,7 @@ void cUnk0x53180c::FUN_00447bb0(float p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x447c10
-void cUnk0x53180c::FUN_00447c10(int p_a)
+void cUnk0x53180c::VTable0x68(int p_a)
 {
 	m_unk0x1f8->FUN_004445e0(p_a);
 	if (m_unk0x1a4 == 0.0f) {
@@ -245,7 +245,7 @@ void cUnk0x53180c::FUN_00447c80(float p_a)
 }
 
 // STUB: LEGORACERS2 0x447e50
-void cUnk0x53180c::FUN_00447e50(int p_a, float p_b, int* p_c) {}
+void cUnk0x53180c::VTable0x80(int p_a, float p_b, int* p_c) {}
 
 // FUNCTION: LEGORACERS2 0x448330
 void cUnk0x53180c::FUN_00448330()

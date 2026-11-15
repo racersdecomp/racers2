@@ -5,6 +5,7 @@
 #include "soundmanager.h"
 #include "thepits.h"
 #include "pickup.h"
+#include "aisupervisor.h"
 
 // The object that carries a weapon (a racer's kart): the weapons keep a pointer to it at 0x190.
 // Only the fields and slots the weapon units touch are declared; the real class is not decompiled
@@ -19,7 +20,7 @@ public:
 		char m_unk0x00;
 		unsigned char m_unk0x01;
 	};
-	sUnk0x44a4f0* FUN_0044a4f0(int p_a);
+	sUnk0x44a4f0* FUN_0044a4f0(int p_a) { return (sUnk0x44a4f0*) ((cAIObject*) this)->FUN_0044a4f0(p_a); } // (aisupervisor.h)
 	sVec3* FUN_0043e9b0();
 	sVec3* FUN_0043e9c0();
 

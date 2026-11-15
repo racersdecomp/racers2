@@ -90,15 +90,8 @@ cStealthVictim* cUnk0x5544a4::FUN_00490130(int p_a)
 }
 
 
-
 sSlizerVecPair::sSlizerVecPair()
 {
-}
-
-// STUB: LEGORACERS2 0x44a4f0
-cWeaponOwner::sUnk0x44a4f0* cWeaponOwner::FUN_0044a4f0(int p_a)
-{
-	return 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -258,16 +251,6 @@ void cUnk0x554490::FUN_0045ffb0(int p_a, int p_b, float p_c, int p_d)
 {
 }
 
-// STUB: LEGORACERS2 0x4496a0
-void cUnk0xe0::FUN_004496a0(int p_a)
-{
-}
-
-// STUB: LEGORACERS2 0x44a550
-void cUnk0xe0::FUN_0044a550(int p_a)
-{
-}
-
 // STUB: LEGORACERS2 0x4c4200
 void FUN_004c4200(sVec3* p_from, sVec3* p_to, sVec3* p_normal)
 {
@@ -327,12 +310,6 @@ float cRandomFloat::FUN_0043bcb0()
 {
 	return 0.0f;
 }
-
-// STUB: LEGORACERS2 0x44a4c0
-void cCutsceneTarget::FUN_0044a4c0() {}
-
-// STUB: LEGORACERS2 0x44a4e0
-void cCutsceneTarget::FUN_0044a4e0() {}
 
 // STUB: LEGORACERS2 0x45fad0
 void cUnk0x554490::FUN_0045fad0(float p_a) {}
@@ -420,21 +397,6 @@ void cBonusRecords::FUN_0040af90(int p_a, int p_b, sBonusRecord* p_record) {}
 #include "unk447190.h"
 #include "unk463b60.h"
 
-// STUB: LEGORACERS2 0x4484b0
-cUnk0x4484b0::cUnk0x4484b0(sObjectDesc* p_desc) : cObject(9, p_desc, 0) {}
-
-// STUB: LEGORACERS2 0x448980
-void cUnk0x4484b0::FUN_00448980() {}
-
-// STUB: LEGORACERS2 0x448f40
-void cUnk0x4484b0::FUN_00448f40() {}
-
-// STUB: LEGORACERS2 0x448fc0
-void cUnk0x4484b0::FUN_00448fc0(float p_a) {}
-
-// STUB: LEGORACERS2 0x4496d0
-void cUnk0x4484b0::FUN_004496d0(void* p_a, void* p_b) {}
-
 // STUB: LEGORACERS2 0x443790
 void cUnk0x1f8Obj::FUN_00443790(float p_a) {}
 
@@ -472,7 +434,7 @@ void cUnk0x1f4Obj::FUN_0044f690(int p_a) {}
 void cUnk0x1f4Obj::FUN_0044f6e0(int p_a) {}
 
 // STUB: LEGORACERS2 0x44f7c0
-void cUnk0x1f4Obj::FUN_0044f7c0(int p_a) {}
+void cUnk0x1f4Obj::FUN_0044f7c0(sVec3* p_a) {}
 
 // STUB: LEGORACERS2 0x450300
 void cUnk0x1f4Obj::FUN_00450300(const char* p_name, float p_a, int p_b) {}
@@ -618,11 +580,6 @@ sNetName::sNetName()
 {
 }
 
-// STUB: LEGORACERS2 0x449640
-void cNetRacer::FUN_00449640(int p_a)
-{
-}
-
 // STUB: LEGORACERS2 0x423a00
 void cNetSound::FUN_00423a00()
 {
@@ -665,3 +622,121 @@ sSkidMesh::~sSkidMesh() { ((sModelMesh*) this)->~sModelMesh(); }
 void cUnk0x5544a4::FUN_004911e0(cObject* p_object)
 {
 }
+
+// ---------------------------------------------------------------------------
+// g47 support: aisupervisor.cpp (cAIObject), carai.cpp (cCarAIObject)
+// ---------------------------------------------------------------------------
+#include "aiinput.h"
+#include "aisupervisor.h"
+#include "carai.h"
+
+// STUB: LEGORACERS2 0x427470
+sAIInput::sAIInput() {}
+
+// STUB: LEGORACERS2 0x4b6930
+void cCarAIPaths::FUN_004b6930(sCarAITrack** p_track, int* p_index, sVec3* p_pos) {}
+
+// STUB: LEGORACERS2 0x409fe0
+void cAIRegistry::FUN_00409fe0(cObject* p_object) {}
+
+// STUB: LEGORACERS2 0x45e9b0
+void cAIRegistry::FUN_0045e9b0(cUnk0x48* p_model, int p_fade) {}
+
+// STUB: LEGORACERS2 0x489970
+void cAIManager::FUN_00489970(void* p_a, int p_flag) {}
+
+// STUB: LEGORACERS2 0x4b61f0
+cAIEntity* cAIManager::FUN_004b61f0(void* p_key)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b61b0
+void cAIManager::FUN_004b61b0(void* p_a, void* p_b) {}
+
+// STUB: LEGORACERS2 0x411260
+void cAIHud::FUN_00411260(void* p_data) {}
+
+// STUB: LEGORACERS2 0x4113e0
+void cAIHud::FUN_004113e0(void* p_data) {}
+
+// STUB: LEGORACERS2 0x410e70
+int cAIHudSub::FUN_00410e70(int p_a)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b67f0
+void cCarAIPaths::FUN_004b67f0(sCarAITrack** p_track, int* p_index, sVec3* p_pos, int p_dir, sVec3* p_out, int p_flag, sVec3 p_ref) {}
+
+// STUB: LEGORACERS2 0x4b6230
+void cCarAIPaths::FUN_004b6230(sCarAITrack** p_track, int* p_index, sVec3* p_pos, sVec3* p_dir, int p_a, int p_b, int p_c) {}
+
+// STUB: LEGORACERS2 0x4b6a60
+int cCarAIPaths::FUN_004b6a60(sCarAITrack* p_a, int p_ia, sCarAITrack* p_b, int p_ib, int p_dir, int p_flag)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b6fa0
+void cCarAIObject::FUN_004b6fa0() {}
+
+// STUB: LEGORACERS2 0x4b7250
+float cCarAIObject::FUN_004b7250(sVec3* p_pos, float p_radius)
+{
+	return 2.0f;
+}
+
+// STUB: LEGORACERS2 0x4b73d0
+int cCarAIObject::FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x444960
+void cCarAICar::FUN_00444960() {}
+
+// STUB: LEGORACERS2 0x43dc40
+int cAIZone::FUN_0043dc40(const sVec3* p_pos)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b55c0
+int cAIWorld::FUN_004b55c0(sVec3* p_pos)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x4b60d0
+cObject* cAIManager::FUN_004b60d0(void* p_key, sName24 p_name, int p_flag)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x409fc0
+void cAIRegistry::FUN_00409fc0(cObject* p_object) {}
+
+// STUB: LEGORACERS2 0x4b92b0
+void sAIAnalog::FUN_004b92b0(const sAIInput* p_state) {}
+
+// STUB: LEGORACERS2 0x4c04e0
+void sAIShieldName::FUN_004c04e0(const char* p_name) {}
+
+// STUB: LEGORACERS2 0x4c0770
+int cAIRenderer::FUN_004c0770(sAIShieldDesc* p_desc, int p_flag)
+{
+	return 0;
+}
+
+// STUB: LEGORACERS2 0x445ef0
+cAIObject0x445ef0::cAIObject0x445ef0(sObjectDesc* p_desc) : cAIObject(p_desc) {}
+
+// STUB: LEGORACERS2 0x43e0e0
+cAIObject0x43e0e0::cAIObject0x43e0e0(sObjectDesc* p_desc) : cAIObject(p_desc) {}
+
+// cGameManager members (0x5543f8 - 0x55dfd8): never annotated, see worktree_brief.md.
+cAIWorld* g_unk0x5544b8;
+cAIZone* g_unk0x5544bc;
+cAIGlobal* g_unk0x554498;
+sObjectDesc* g_unk0x554508[8];

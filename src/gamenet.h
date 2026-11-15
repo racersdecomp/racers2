@@ -71,7 +71,7 @@ struct sNetPlayer {
 // A racer, as far as the session uses it.
 class cNetRacer {
 public:
-	void FUN_00449640(int p_a);
+	void FUN_00449640(int p_a); // cAIObject's (aisupervisor.h; inline in gamenet.cpp)
 
 	char m_unk0x00[0x5c];
 	int m_playerId; // 0x5c

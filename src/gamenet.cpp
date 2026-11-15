@@ -5,6 +5,10 @@
 
 #include <string.h>
 
+#include "aisupervisor.h"
+
+inline void cNetRacer::FUN_00449640(int p_a) { ((cAIObject*) this)->FUN_00449640(p_a); }
+
 // Unit 0x493450 - 0x494ea0. The 0x493450 jmp thunk and 0x493460 initialiser come from maths.h; the
 // further dynamic initialisers are 0x493480 (g_unk0x578048), 0x4934b0 (g_unk0x578040), 0x4934e0
 // (g_unk0x578058, a name), 0x493500 (g_unk0x578044) and 0x493530 (g_unk0x57804c).
