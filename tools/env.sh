@@ -19,3 +19,15 @@ export INCLUDE="$(cygpath -w "$LR2_SHARED/tools/$_vc/VC98/Include")"
 export LIB="$(cygpath -w "$LR2_SHARED/tools/$_vc/VC98/Lib")"
 unset _root _common _wshared _vc
 export PYTHONIOENCODING=utf-8 PYTHONUTF8=1
+
+# Guard: `python -` (script on stdin / heredoc) hangs under Git Bash here and has filled the disk twice.
+python() {
+    local a
+    for a in "$@"; do
+        if [ "$a" = "-" ]; then
+            echo "tools/env.sh: 'python -' is banned (hangs and floods the disk). Write a script FILE and run that." >&2
+            return 2
+        fi
+    done
+    command python "$@"
+}
