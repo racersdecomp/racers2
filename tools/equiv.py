@@ -54,6 +54,11 @@ PAGE = 0x1000
 # both ways, and tiny/huge "pointer floats" made precision differences flip branches.
 ARENA = 0x3F000000
 DSHIFT_BASE = 0x10000000      # where our .data is mapped when it would overlap the original's data
+
+
+def avoid(v):
+    """random dwords must not land in our moved .rdata/.data (they would be un-shifted when compared)."""
+    return v ^ 0x80000000 if DSHIFT_BASE <= v < DSHIFT_BASE + 0x1000000 else v
 ARENA_PAGES = 1024
 STACK_LO, STACK_HI = 0x7EFC0000, 0x7F000000
 ESP0 = 0x7EFFC000            # [ESP0] = return address; args above
@@ -265,19 +270,18 @@ class Model:
         self.orig = Image(tgt.original_path)
         self.ours = Image(tgt.recompiled_path)
         # Our image sits at 0x400000 like the original and has grown past the original's .rdata
-        # (0x52f000): the part that overlaps is our .data (writable globals, mostly bss). There it is
+        # (0x52f000): our .rdata and .data (constants, writable globals, bss) are then
         # mapped at DSHIFT_BASE instead (the unpaired writable operands of our code are rewritten to
         # match), so both images coexist whatever our image's size. LR2_EQUIV_SHIFT=1 forces this.
         self.dshift = 0
-        dlo, dhi = self.ours.secs[".data"]
+        dlo, dhi = self.ours.secs[".rdata"][0], self.ours.secs[".data"][1]
         if self.ours.base + self.ours.size > self.orig.data_lo or os.environ.get("LR2_EQUIV_SHIFT"):
-            if dlo < self.ours.secs[".rdata"][0] or self.ours.secs[".rdata"][1] > self.orig.data_lo:
-                raise SystemExit("our .text/.rdata reach the original's data sections (%#x > %#x); only our .data "
-                                 "can be moved aside" % (self.ours.secs[".rdata"][1], self.orig.data_lo))
-            if DSHIFT_BASE <= self.ours.base + self.ours.size and self.ours.base <= DSHIFT_BASE + dhi - dlo:
-                raise SystemExit("our image overlaps DSHIFT_BASE")
-            if dhi - dlo > ARENA - DSHIFT_BASE:
-                raise SystemExit("our .data is too large to move aside")
+            if self.ours.secs[".text"][0] > self.orig.data_lo:
+                raise SystemExit("our .text starts inside the original's data sections")
+            global DSHIFT_BASE  # pylint: disable=global-statement
+            DSHIFT_BASE = self._free_window(dhi - dlo)
+            if dhi - dlo > 0x1000000:
+                raise SystemExit("our .rdata/.data are too large to move aside")
             self.dshift = DSHIFT_BASE - dlo
         self.sh_lo, self.sh_hi = dlo + self.dshift, dhi + self.dshift
         cmp = Compare.from_target(tgt)
@@ -353,6 +357,20 @@ class Model:
                     out.setdefault(int(m.group(2), 16), (m.group(1), f"{f.name}:{n}"))
         return out
 
+    def _free_window(self, size):
+        """a 4 MB-aligned window for our moved sections that no dword of the original's initialised data
+        points into (the data both sides read must not look like a pointer into it)."""
+        vals = set()
+        for va, b in self.orig.chunks:
+            if len(b) >= 4 and va >= self.orig.data_lo:
+                for (v,) in struct.iter_unpack("<I", b[:len(b) & ~3]):
+                    vals.add(v >> 22)
+        need = (size + 0x3FFFFF) >> 22
+        for g in range(0x08000000 >> 22, 0x3E000000 >> 22):
+            if all(g + k not in vals for k in range(need)):
+                return g << 22
+        raise SystemExit("no free address window for our moved data")
+
     def shifted(self, a):
         """a lies in our .data as mapped inside the emulator (moved aside by dshift)."""
         return self.dshift != 0 and self.sh_lo <= a < self.sh_hi
@@ -365,7 +383,7 @@ class Model:
         """a is an address of our image (link-time range) or of our moved .data."""
         if self.dshift:
             # our native .data range holds the original's data in the emulator
-            return self.ours.base <= a < self.ours.secs[".data"][0] or self.shifted(a)
+            return self.ours.base <= a < self.ours.secs[".rdata"][0] or self.shifted(a)
         return self.ours.base <= a < self.ours.base + self.ours.size
 
     # address translation ours -> orig
@@ -754,10 +772,11 @@ def pair_operands(model, ours, orig):
             if t is None:
                 t = aligned.get(v)
             if t is None:
-                if wlo <= v < m.ours.data_hi:
-                    unpaired.append(v)
+                if m.ours.data_lo <= v < m.ours.data_hi:
+                    if wlo <= v:
+                        unpaired.append(v)
                     if m.dshift:
-                        t = v + m.dshift       # our .data lives elsewhere inside the emulator
+                        t = v + m.dshift       # our .rdata/.data live elsewhere inside the emulator
                 if t is None:
                     continue
             p = a - ours.addr + off
@@ -804,7 +823,7 @@ def smart_word(r, flavour=0):
         return ARENA + r.randrange(ARENA_PAGES) * PAGE + 4 * r.randrange(0x300)
     v = r.getrandbits(32)
     # never into the images: the original's .text and our image share those addresses
-    return v if not 0x3F0000 <= v < 0x720000 else v ^ 0x80000000
+    return v if not (0x3F0000 <= v < 0x720000 or DSHIFT_BASE <= v < DSHIFT_BASE + 0x1000000) else v ^ 0x80000000
 
 
 def page_content(seed, page, flavour=0):
@@ -835,10 +854,10 @@ def arg_value(r, t, flavour=0):
         return ("double", r.uniform(-8, 8))
     if t in ("bool", "char", "byte", "uchar", "undefined1", "undefined"):
         v = r.choice((0, 1, 1, 2, 3, r.randrange(256)))
-        return v if r.random() < 0.5 else (v | (r.getrandbits(24) << 8))
+        return v if r.random() < 0.5 else avoid(v | (r.getrandbits(24) << 8))
     if t in ("short", "ushort", "undefined2", "word"):
         v = r.choice((0, 1, 2, 3, r.randrange(0x10000)))
-        return v if r.random() < 0.5 else (v | (r.getrandbits(16) << 16))
+        return v if r.random() < 0.5 else avoid(v | (r.getrandbits(16) << 16))
     if t in ("int", "uint", "ulong", "long", "dword"):
         return r.choice((0, 1, 2, 3, 4, 5, 8, 0xFFFFFFFF, r.randrange(32), r.randrange(256)))
     return smart_word(r)
@@ -900,7 +919,7 @@ def ret_values(seed, key, ordinal):
         eax = r.choice((0, 1, 1, 2, 3, 0xFFFFFFFF, r.randrange(16)))
     else:
         eax = smart_word(r)
-    return eax, r.getrandbits(32), r.getrandbits(32), r.uniform(-8, 8)
+    return eax, avoid(r.getrandbits(32)), avoid(r.getrandbits(32)), r.uniform(-8, 8)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -958,7 +977,7 @@ class Run:
         imgs = [m.orig] if s.name == "orig" else [m.ours]
         for img in imgs:
             for va, b in img.chunks:
-                if s.name == "ours" and m.dshift and m.ours.secs[".data"][0] <= va < m.ours.secs[".data"][1]:
+                if s.name == "ours" and m.dshift and m.ours.data_lo <= va < m.ours.data_hi:
                     va += m.dshift
                 self._write(va, b)
         if s.name == "ours":
@@ -971,7 +990,7 @@ class Run:
             self._write(s.addr, s.code)        # patched copy of our function
         self.bss = []
         for img in [m.orig, m.ours] if s.name == "ours" else [m.orig]:
-            self.bss += [(lo + m.dshift, hi + m.dshift) if img is m.ours and m.ours.secs[".data"][0] <= lo < m.ours.secs[".data"][1]
+            self.bss += [(lo + m.dshift, hi + m.dshift) if img is m.ours and m.ours.data_lo <= lo < m.ours.data_hi
                          else (lo, hi) for lo, hi in img.bss]
         # bss pages that share a page with initialised data: fill their tail
         for lo, hi in self.bss:
@@ -1648,6 +1667,8 @@ def check_function(model, oaddr, opts, keep=None):
         return dict(res, verdict="SKIPPED", reason="function size unknown")
     if model.rstub.get(oaddr):
         return dict(res, verdict="SKIPPED", reason="stub or library function")
+    if model.dshift and raddr + rsize > model.orig.data_lo:
+        return dict(res, verdict="SKIPPED", reason="our code lies in the original's data address range (%#x)" % raddr)
     orig = Side(model, "orig", oaddr, osize)
     ours = Side(model, "ours", raddr, rsize)
     unpaired = pair_operands(model, ours, orig)
@@ -1895,6 +1916,7 @@ def main():
     t0 = time.time()
     results = []
     if a.jobs > 1 and len(addrs) > 1:
+        Model(bdir, a.bss)          # fail here, not in every respawned worker
         with multiprocessing.Pool(a.jobs, initializer=_init, initargs=(str(bdir), a.bss, os.getpid())) as pool:
             for r in pool.imap_unordered(_work, [(ad, opts) for ad in addrs]):
                 results.append(r)
