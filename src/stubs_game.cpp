@@ -63,11 +63,6 @@ float g_unk0x530928 = 12.0f;
 #include "slizerdisk.h"
 #include "stealth.h"
 
-// STUB: LEGORACERS2 0x473f80
-void cUnk0x4731f0::FUN_00473f80(sVec3* p_pos, float p_scale)
-{
-}
-
 // Shared engine float constants (0x52f2d0 ...): deliberately NOT annotated (annotating them
 // regresses other units, see worktree_brief.md).
 const float g_unk0x52f2d0 = 1.0f;
@@ -308,9 +303,6 @@ void cUnk0x554490::FUN_0045fad0(float p_a) {}
 
 // STUB: LEGORACERS2 0x460070
 void cUnk0x554490::FUN_00460070() {}
-
-// STUB: LEGORACERS2 0x474170
-void cUnk0x4731f0::FUN_00474170(sVec3* p_pos, int p_a, int p_b, cModel* p_model) {}
 
 // STUB: LEGORACERS2 0x47b400
 sVec3* cUnk0x47b230::FUN_0047b400(float p_scale)
@@ -879,11 +871,6 @@ void cMobileBody::Body0x3c(int p_a, int p_b) {}
 // ---------------------------------------------------------------------------
 #include "bloodhound.h"
 
-// STUB: LEGORACERS2 0x4741d0
-void cUnk0x4731f0::FUN_004741d0(sVec3* p_pos, float p_scale, int p_type)
-{
-}
-
 // ---------------------------------------------------------------------------
 // u5 support: corkscrew.cpp (cCorkscrew)
 // ---------------------------------------------------------------------------
@@ -894,7 +881,3 @@ sCorkVertex::sCorkVertex()
 {
 }
 
-// STUB: LEGORACERS2 0x474010
-void cUnk0x4731f0::FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, int p_d, unsigned int p_colour1, unsigned int p_colour2, int p_e)
-{
-}

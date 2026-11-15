@@ -222,7 +222,7 @@ void cFxBurst::VTable0x08()
 }
 
 // STUB: LEGORACERS2 0x4718d0
-void cFxBurst::FUN_004718d0(sVec3* p_pos, float p_a, int p_b, int p_c, int p_d, int p_e, float p_f)
+void cFxBurst::FUN_004718d0(sVec3* p_pos, float p_a, float p_b, int p_tex, int p_d, int p_e, float p_f)
 {
 }
 
@@ -370,7 +370,7 @@ int cFxHosted::VTable0x04()
 // FUNCTION: LEGORACERS2 0x472490
 void cFxHosted::VTable0x08()
 {
-	int key = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(m_host->m_part.VTable0x14());
+	int key = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(m_host->FUN_inline_GetPos());
 	((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(4, 0, (sModelMesh*) this, key);
 }
 
@@ -429,7 +429,7 @@ void cFxHosted::VTable0x10()
 }
 
 // STUB: LEGORACERS2 0x4725d0
-void cFxHosted::FUN_004725d0(cFxHost* p_host, int p_a, float p_b, int p_c, float p_d, float p_e, float p_f)
+void cFxHosted::FUN_004725d0(sVec3* p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e)
 {
 }
 
@@ -471,7 +471,7 @@ void cFxHosted::FUN_00472b70(sUnk0x67a318Node* p_node)
 void cFxHosted::FUN_00472c80(int p_a)
 {
 	cFxHost* host = m_host;
-	int id = host->m_unk0x60;
+	int id = host->m_unk0x08;
 	unsigned int flags = host->m_flags;
 	if (p_a == 1) {
 		if ((flags & 8) != 0) {
@@ -518,7 +518,7 @@ void cFxHosted::FUN_00472c80(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x472d60
-void cFxHost::VTable0x30()
+void cFxHost::FUN_004aa790()
 {
 	if (FUN_004aa540() == 1) {
 		cUnk0x48View* inst = (cUnk0x48View*) m_unk0x48;
@@ -531,7 +531,7 @@ void cFxHost::VTable0x30()
 		if (*(float*) &m_unk0x184 == 0.0f) {
 			VTable0x34(0);
 		} else {
-			int key = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(m_part.VTable0x14());
+			int key = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(FUN_inline_GetPos());
 			((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(5, 0, (sModelMesh*) this, key);
 		}
 	}

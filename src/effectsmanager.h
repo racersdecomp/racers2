@@ -153,21 +153,76 @@ public:
 // Unit 0x47a9c0: the star effect (cStarFx, starfx.h). Constructed inline by the effects manager.
 typedef cStarFx cUnk0x532d14;
 
+// A pool of equal-sized effect clients (cFxClient subclasses, fxclients.h) owned by the spawner.
+// Item +4 is the in-use flag. m_used is decremented when an item is released but never
+// incremented by the allocator (the original's behaviour).
+// SIZE 0x10
+class cFxClient;
+struct sFxPool {
+	sFxPool() : m_data(0) {}
+
+	// item p_index, or 0 (0x473b30 where the compiler does not inline it)
+	cFxClient* FUN_00473b30(int p_index)
+	{
+		if (p_index < m_count) {
+			return (cFxClient*) ((char*) m_data + m_stride * p_index);
+		}
+		return 0;
+	}
+	void FUN_00473ec0();                  // shut down every item (slot 4) and free the storage
+
+	void* m_data;   // 0x00
+	int m_stride;   // 0x04 item size
+	int m_count;    // 0x08
+	int m_used;     // 0x0c
+};
+
+// One entry of the spawner's active list: the pool and the item taken from it.
+// SIZE 0x08
+struct sFxActive {
+	sFxPool* m_pool;    // 0x00
+	cFxClient* m_item;  // 0x04
+};
+
+class cModel;
+
+// The effect spawner (names follow the constructor address 0x4731f0; unit 0x473150, effects.cpp):
+// it owns pools of flipbooks, bursts, trails, hosted effects and sprites, takes items out of them on
+// request (FUN_00473f00) and keeps the live ones in an active list that it updates and draws.
 // SIZE 0xd0
 class cUnk0x4731f0 {
 public:
-	cUnk0x4731f0();
+	cUnk0x4731f0();                              // 0x4731f0
+	void FUN_00473210(int p_count, sFxPool* p_pool); // shut down the first p_count items of a pool (slot 5)
 	void FUN_00473250(); // after the manager's init
-	void FUN_00473bf0(); // update
+	int FUN_00473bf0();  // update
 	void FUN_00473c60(); // draw
 	void FUN_00473c80(); // shut down
+	cFxClient* FUN_00473f00(sFxPool* p_pool); // take a free item from the pool and make it active, or 0
 	void FUN_00473f80(sVec3* p_pos, float p_scale);
 	void FUN_00473fb0(sVec3* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d);
 	void FUN_00474170(sVec3* p_pos, int p_a, int p_b, cModel* p_model); // spawn rock particles (boulderspitter.cpp)
 	void FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, int p_d, unsigned int p_colour1, unsigned int p_colour2, int p_e); // (corkscrew.cpp)
-	void FUN_004741d0(sVec3* p_pos, float p_scale, int p_type); // spawn sparks (corkscrew.cpp, bloodhound.cpp)
+	void FUN_00474070(sVec3* p_pos, float p_a, int p_count, cModel* p_model); // spawn p_count rocks
+	void FUN_00474120(unsigned int p_colour, sVec3* p_pos, float p_speed, float p_range); // spawn a sprite
+	void FUN_004741d0(sVec3* p_pos, float p_scale, int p_type); // spawn effects by type bits (corkscrew.cpp, bloodhound.cpp)
 
-	char m_unk0x00[0xd0]; // 0x00
+	sFxActive* m_unk0x00;   // 0x00 active list (0x69 entries)
+	int m_unk0x04;          // 0x04 capacity
+	int m_unk0x08;          // 0x08 count
+	sFxPool m_unk0x0c;      // 0x0c 32 flipbooks (cFxFlipbook)
+	sFxPool m_unk0x1c;      // 0x1c 8 bursts (cFxBurst)
+	sFxPool m_unk0x2c;      // 0x2c 8 trails (cFxTrail)
+	sFxPool m_unk0x3c;      // 0x3c 16 idle clients (vtable 0x532d98)
+	sFxPool m_unk0x4c;      // 0x4c 32 hosted effects (cFxHosted)
+	sFxPool m_unk0x5c;      // 0x5c 1 sprite (cFxSprite)
+	sFxPool m_unk0x6c;      // 0x6c 8 idle clients (vtable 0x532d68)
+	int m_unk0x7c[16];      // 0x7c ring textures
+	int m_unk0xbc;          // 0xbc explosion texture
+	int m_unk0xc0;          // 0xc0 fireball texture
+	int m_unk0xc4;          // 0xc4 snowflake texture
+	cModel* m_unk0xc8;      // 0xc8 the rock model
+	int m_unk0xcc;          // 0xcc set once the terrain's sound id has been applied
 };
 
 // No vtable: cUnk0x684 (unk0x684.h), unit 0x46fab0.

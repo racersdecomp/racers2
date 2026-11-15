@@ -602,41 +602,6 @@ void cUnk0x554490::FUN_00460050(int p_a)
 {
 }
 
-// STUB: LEGORACERS2 0x4731f0
-cUnk0x4731f0::cUnk0x4731f0()
-{
-}
-
-// STUB: LEGORACERS2 0x473250
-void cUnk0x4731f0::FUN_00473250()
-{
-}
-
-// STUB: LEGORACERS2 0x473bf0
-void cUnk0x4731f0::FUN_00473bf0()
-{
-}
-
-// STUB: LEGORACERS2 0x473c60
-void cUnk0x4731f0::FUN_00473c60()
-{
-}
-
-// STUB: LEGORACERS2 0x473c80
-void cUnk0x4731f0::FUN_00473c80()
-{
-}
-
-// STUB: LEGORACERS2 0x473fb0
-void cUnk0x496130::FUN_00473fb0(sVec3* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d)
-{
-}
-
-// STUB: LEGORACERS2 0x474280
-sColour::sColour(unsigned int p_rgb)
-{
-}
-
 // STUB: LEGORACERS2 0x475a50
 cUnk0x475a50::cUnk0x475a50()
 {
