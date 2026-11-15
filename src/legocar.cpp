@@ -877,6 +877,7 @@ void FUN_00443360(sLegoCarParams* p_params, const char* p_name, sVec3* p_pos)
 		FUN_inline_At<float>(t, 0x60) = 0.001f;
 		FUN_inline_At<float>(t, 0x64) = 0.001f;
 		FUN_inline_At<float>(t, 0x68) = 0.001f;
+		FUN_inline_At<sFileName>(t, 0x6c) = sFileName("game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2");
 		FUN_inline_At<unsigned int>(t, 0xec) = 0;
 		FUN_inline_At<float>(t, 0xf0) = 10000.0f;
 		FUN_inline_At<float>(t, 0xf4) = 1.0f;
@@ -1499,7 +1500,7 @@ void cLegoCarBody::FUN_00444a00(sLegoCarContact* p_contact, void* p_impact)
 			vel.m_x = inv * vel.m_x;
 			vel.m_y = inv * vel.m_y;
 			float vz = inv * vel.m_z;
-			float value = (normal.m_z * vz + normal.m_y * vel.m_y + vel.m_x * normal.m_x) * len * -1.0f;
+			float value = (normal.m_z * vz + normal.m_y * vel.m_y + vel.m_x * normal.m_x) * speed * -1.0f;
 			if (other->VTable0x00(0) == 0) {
 				if (value < g_unk0x5315a0) {
 					return;
