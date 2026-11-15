@@ -815,11 +815,11 @@ void cGmObj0x90::FUN_00435b40(int* p_pos)
 			if (m_slot[0] == -1) {
 				m_slot[0] = idx;
 				FUN_00435a30(idx);
-				return;
 			}
-
-			m_slot[1] = idx;
-			FUN_00435a30(idx);
+			else {
+				m_slot[1] = idx;
+				FUN_00435a30(idx);
+			}
 		}
 	}
 	else {
