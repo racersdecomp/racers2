@@ -188,7 +188,7 @@ int cSea::VTable0x18(float p_time)
 {
 	float phase = g_unk0x579128 * 0.02f + m_unk0x22c;
 	m_unk0x22c = phase;
-	if (g_pi + g_pi < phase) {
+	if (phase > g_pi + g_pi) {
 		m_unk0x22c = phase - (g_pi + g_pi);
 	}
 

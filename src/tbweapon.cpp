@@ -233,13 +233,28 @@ void cTBWeapon::FUN_004a2fe0()
 	}
 }
 
+// 4-byte colour built on the stack (R, G, B, A).
+struct sTbColor {
+	sTbColor(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
+	{
+		m_r = p_r;
+		m_g = p_g;
+		m_b = p_b;
+		m_a = p_a;
+	}
+	unsigned char m_r;
+	unsigned char m_g;
+	unsigned char m_b;
+	unsigned char m_a;
+};
+
 // FUNCTION: LEGORACERS2 0x48f060
 void cTBWeapon::VTable0x58(int p_a)
 {
 	cWeapon::VTable0x58(p_a);
 	m_radius = 2.0f;
-	m_blastColor1 = 0x801010ff;
-	m_blastColor0 = 0x808080ff;
+	m_blastColor0 = *(unsigned int*) &sTbColor(0xff, 0x80, 0x80, 0x80);
+	m_blastColor1 = *(unsigned int*) &sTbColor(0xff, 0x10, 0x10, 0x80);
 	m_wavePhase = 0;
 	m_state = 0;
 }
@@ -312,7 +327,7 @@ int cTBWeapon::VTable0x18(float p_time)
 	}
 
 	if (m_phase == 2 && !(inputs.m_unk0x01 & 8)) {
-		if (m_time < g_unk0x52f2d0) {
+		if (m_time < 1.0f) {
 			m_phase = 0;
 		} else {
 			m_drop->VTable0x34();
@@ -338,7 +353,7 @@ int cTBWeapon::VTable0x18(float p_time)
 			body->m_unk0xa8.m_y = f * body->m_unk0xa8.m_y;
 			body->m_unk0xa8.m_z = f * body->m_unk0xa8.m_z;
 			body->FUN_004a64c0();
-			float v = (m_time * g_unk0x52f408) / g_unk0x533e64;
+			float v = (m_time * 0.5f) / g_unk0x533e64;
 			if (dev) {
 				if (v < 0.2f) {
 					dev->VTable0x28(0, 0.2f);
@@ -359,26 +374,26 @@ int cTBWeapon::VTable0x18(float p_time)
 			body->m_unk0xa8.m_y = f * body->m_unk0xa8.m_y;
 			body->m_unk0xa8.m_z = f * body->m_unk0xa8.m_z;
 			body->FUN_004a64c0();
-			hit = FUN_0048f710(m_state, FUN_inline_Round(m_fade * g_unk0x52f89c));
+			hit = FUN_0048f710(m_state, FUN_inline_Round(m_fade * 255.0f));
 		}
 		if (m_time < 2.0f) {
-			float f = m_time * 0.25f + g_unk0x52f408;
+			float f = m_time * 0.25f + 0.5f;
 			m_charge->VTable0x18(f, f);
 		} else {
 			m_charge->VTable0x18(1.0f, 1.0f);
 		}
 		if (m_time < 4.0f) {
-			m_charge->VTable0x1c(m_time * 0.125f + g_unk0x52f408);
-			m_fire->VTable0x1c(m_time * 0.125f + g_unk0x52f408);
+			m_charge->VTable0x1c(m_time * 0.125f + 0.5f);
+			m_fire->VTable0x1c(m_time * 0.125f + 0.5f);
 		} else {
 			m_charge->VTable0x1c(1.0f);
 			m_fire->VTable0x1c(1.0f);
 		}
 		FUN_0048f850(m_radius, 1);
-		if (m_fade < g_unk0x52f2d0) {
-			m_fade = g_unk0x52f2d0 / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140) + m_fade;
+		if (m_fade < 1.0f) {
+			m_fade = 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140) + m_fade;
 		}
-		if (g_unk0x52f2d0 < m_fade) {
+		if (1.0f < m_fade) {
 			m_fade = 1.0f;
 		}
 		m_radius = m_radius + 0.005f;
@@ -411,8 +426,8 @@ int cTBWeapon::VTable0x18(float p_time)
 		if (m_radius > 50.0f) {
 			VTable0x60();
 		}
-		m_fade = g_unk0x52f2d0 - m_radius * 0.02f;
-		FUN_0048f710(m_state, FUN_inline_Round(m_fade * g_unk0x52f89c));
+		m_fade = 1.0f - m_radius * 0.02f;
+		FUN_0048f710(m_state, FUN_inline_Round(m_fade * 255.0f));
 		return r;
 	}
 	return r;

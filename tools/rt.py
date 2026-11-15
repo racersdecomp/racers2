@@ -66,6 +66,10 @@ SHOTS = os.environ.get("LR2HOOK_SHOTS", "")
 # a pass requires ("0x554450=4"): a run that is alive but did not get there is a FAIL with outcome NOT-REACHED.
 PROBE = ""
 EXPECT = []
+# State trace (rt4, tools/rtstate.py): spec text ("name expr [count]" lines) and the frame interval; when set, every
+# launch writes trace.txt (lr2hook Present tap) and the result carries its path in r["trace"].
+TRACE = ""
+TRACE_EVERY = 1
 
 
 def die(msg, code=2):
@@ -371,7 +375,7 @@ def disc_state():
     return _disc[0]
 
 
-def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=True, args_game=None, keys=None,
+def _launch1(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=True, args_game=None, keys=None,
            close=None, shots=None):
     """One launch with the given list text -> result dict. Cached by (table, list, timeout, args, env).
     Thread-safe: every launch has its own directory under build-hook/rt/runs/, the launcher waits for a
@@ -385,6 +389,8 @@ def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=Tr
         key += "-v" + hashlib.sha1(json.dumps(shots, sort_keys=True).encode()).hexdigest()[:8]
     if PROBE or EXPECT:
         key += "-p" + hashlib.sha1((PROBE + "|" + ",".join(EXPECT)).encode()).hexdigest()[:8]
+    if TRACE:
+        key += "-t" + hashlib.sha1(f"{TRACE}|{TRACE_EVERY}".encode()).hexdigest()[:8]
     if use_cache and not shot and not SHOTS:
         r = cache_get(key)
         if r and all(Path(f).exists() for f in r.get("shots", []) + r.get("traces", [])):
@@ -405,6 +411,10 @@ def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=Tr
     elif SHOTS:  # back-buffer screenshots by lr2hook's Present tap (shot-<ms>-0.bmp in the run dir)
         env["LR2HOOK_SHOTS"] = SHOTS
         env["LR2HOOK_SHOTDIR"] = str(rd)
+    if TRACE:  # rt4 state trace
+        (rd / "trace.spec").write_text(TRACE)
+        env.update(LR2HOOK_TRACE=str(rd / "trace.spec"), LR2HOOK_TRACEOUT=str(rd / "trace.txt"),
+                   LR2HOOK_TRACE_EVERY=str(TRACE_EVERY))
     cmd = [str(BDIR / "lr2launch.exe"), "--timeout", str(timeout), "--result", str(res), "--lockwait",
            str(SLOT_WAIT), "--slots", str(SLOTS)]
     if PROBE:
@@ -461,6 +471,11 @@ def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=Tr
             found.append(str(png))
     if found:
         r["paths"]["shots"] = found
+    if TRACE and (rd / "trace.txt").exists():  # kept with the cache entry (run dirs are pruned)
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        tr = CACHE_DIR / f"{key}.trace.txt"
+        shutil.copyfile(rd / "trace.txt", tr)
+        r["trace"] = str(tr)
     if r["verdict"] in ("pass", "fail"):  # harness errors are never cached
         cache_put(key, r)
     prune_runs()
@@ -470,6 +485,34 @@ def launch(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=Tr
                              "hit": len(r["hits"]), "list": text.replace("\n", "; ")[:300]}) + "\n")
     return r
 
+
+
+def device_failed(r):
+    """The game's D3D device could not be created (D3DERR_NOTAVAILABLE etc. when many instances start at once,
+    seen at 8 parallel launches): the game quits at once. A machine problem, not a result (rt4)."""
+    if r.get("outcome") != "EXIT":
+        return False
+    try:
+        return "SHOTS CreateDevice -> 8876" in Path(r["paths"]["log"]).read_text(errors="replace")
+    except (OSError, KeyError):
+        return False
+
+
+def launch(syms, text, timeout, tag="run", **kw):
+    """_launch1 with up to 3 retries of runs whose D3D device creation failed (those are never cached)."""
+    for attempt in range(4):
+        r = _launch1(syms, text, timeout, tag, **kw)
+        if not device_failed(r):
+            return r
+        try:
+            (CACHE_DIR / f"{r['key']}.json").unlink()
+        except (OSError, KeyError):
+            pass
+        print(f"rt: D3D device creation failed in {tag} launch (machine busy); retry {attempt + 1}", flush=True)
+        kw["use_cache"] = False
+    r["verdict"] = "error"
+    r["outcome"] = "DEVICE-FAILED"
+    return r
 
 def describe(syms, r, top=8, out=None):
     """Compact human/machine-readable summary lines."""
@@ -618,6 +661,7 @@ class Bisector:
         self.launches = 0
         self.log = []
         self.last = None
+        self.oracle = None  # rt4: r -> True if the run counts as failing (state oracle, bisect --state)
 
     def _texts(self, items, base_items):
         allow = list(base_items) + list(items)
@@ -642,7 +686,7 @@ class Bisector:
                 r = f.result()
                 if r["verdict"] == "error":
                     die("harness error during bisect: " + r["outcome"])
-                if r["verdict"] == "fail":
+                if r["verdict"] == "fail" or (self.oracle and r["verdict"] == "pass" and self.oracle(r)):
                     fails[futs[f]] = True
                     self.last = r
                 elif self.last is None:
@@ -691,6 +735,8 @@ def cmd_bisect(a):
         shutil.rmtree(CACHE_DIR, ignore_errors=True)
     items = resolve_set(syms, a.frm)
     b = Bisector(syms, a.timeout, a.max, True, a.repeat)
+    if getattr(a, "state", None):
+        b.oracle = state_oracle(syms, a, b)
     state = RTDIR / "bisect.state.txt"
     try:
         full, none = b.test_many([(items, []), ([], [])])
@@ -920,7 +966,7 @@ CLOSE_WAIT = 60  # scenarios end with a normal close (WM_CLOSE) and wait this lo
 RUNTIME_ROWS = {  # scenario: (order, title, reached when the scenario passes)
     "boot": (1, "Boot, 20 seconds", "intro videos"),
     "menu": (2, "Menu", "front-end main menu"),
-    "race": (3, "Towards a race", "race start on an arcade track"),
+    "race": (3, "Arcade race", "20 seconds of an arcade race (Sandy Bay)"),
     "intro": (4, "Intro videos skipped", "front-end main menu"),
 }
 
@@ -1049,6 +1095,13 @@ def main():
     p.add_argument("--oracle", default="both", choices=["trace", "pixels", "both"])
     p.add_argument("--only", default=None, help="--visual trace oracle: only these categories count, e.g. pos,col")
     p.add_argument("--ignore-states", action="store_true", help="--visual: state-only differences do not count")
+    p.add_argument("--state", default=None,
+                   help="rt4: fail = the race trace deviates from the zero-hook reference (exact: any field beyond "
+                        "the zero-hook spread; coarse: player position/velocity beyond 3 m or 3 m/s; speed: the player's top speed "
+                        "> 1.3 x the reference's + 10 mph; field:NAME[,NAME]: these trace columns differ, e.g. field:r0.place); "
+                        "use with --scenario race")
+    p.add_argument("--scenario", default=None, help="take keys / args / clock / timeout from this scenario (race)")
+    p.add_argument("--ref-runs", dest="ref_runs", type=int, default=2, help="zero-hook reference runs (--state)")
     p = sub.add_parser("unit")
     clock_args(p)
     p.add_argument("--keys", default=None, help='scripted input, e.g. "3:ESC,6.5:ENTER,8:DOWN:500" (seconds:key[:hold ms])')
@@ -1082,6 +1135,18 @@ def main():
     p.add_argument("--zero", action="store_true", help="zero hooks (original code)")
     p.add_argument("--minutes", type=int, default=60)
     p.add_argument("--args", default=None)
+    p = sub.add_parser("statediff", help="rt4: per-frame game state, zero hooks vs a hook set: first divergence")
+    clock_args(p)
+    p.add_argument("name", nargs="?", default="race", help="scenario (race)")
+    p.add_argument("--allow", action="append", default=[])
+    p.add_argument("--deny", action="append", default=[])
+    p.add_argument("--zero-runs", dest="ref_runs", type=int, default=2, help="zero-hook runs (determinism check)")
+    p.add_argument("--every", type=int, default=2, help="sample every N frames")
+    p.add_argument("--timeout", type=int, default=0)
+    p.add_argument("--fresh", action="store_true")
+    p.add_argument("--keys", default=None, help="extra scripted keys appended to the scenario's own")
+    p.add_argument("--show", type=float, default=5.0, help="timeline step (s of race time)")
+    p.add_argument("--only-zero", action="store_true", help="only the zero-hook runs (determinism)")
     p = sub.add_parser("addr")
     p.add_argument("addresses", nargs="+")
     p = sub.add_parser("status")
@@ -1108,7 +1173,212 @@ def main():
     rtvisual.rt = sys.modules[__name__]
     if a.cmd == "bisect" and a.visual:
         return rtvisual.cmd_bisect_visual(a)
-    return {"visual": rtvisual.cmd_visual, "build": cmd_build, "run": cmd_run, "bisect": cmd_bisect, "unit": cmd_unit, "status": cmd_status, "addr": cmd_addr, "ramp": cmd_ramp, "show": cmd_show, "scenario": cmd_scenario, "play": cmd_play, "interactive": cmd_play}[a.cmd](a)
+    return {"visual": rtvisual.cmd_visual, "build": cmd_build, "run": cmd_run, "bisect": cmd_bisect, "unit": cmd_unit, "status": cmd_status, "addr": cmd_addr, "ramp": cmd_ramp, "show": cmd_show, "scenario": cmd_scenario, "statediff": cmd_statediff, "play": cmd_play, "interactive": cmd_play}[a.cmd](a)
+
+
+# ---------------------------------------------------------------- state traces (rt4; tools/rtstate.py)
+STATE_FIXED_STEP = "33333"  # us per frame (30 fps: half the frames to render per game second): the deterministic clock statediff / bisect --state use by default
+
+
+def scenario_env(name, extra_keys=None, fixed_step=True):
+    """Set the environment of scenario `name` (keys, args, fast start, key clock, probe) for later launches;
+    with fixed_step the deterministic clock (and main-thread timers) unless --fixed-step / --speed were given.
+    Returns the scenario's timeout."""
+    global GAME_ARGS, PROBE, EXPECT
+    if name not in SCENARIOS:
+        die(f"unknown scenario {name}")
+    args, keys, timeout, what, fast = SCENARIOS[name]
+    if "LR2HOOK_FASTSTART" not in os.environ and fast:
+        set_clock(fast=True)
+    if name == "race":
+        os.environ.setdefault("LR2HOOK_KEYCLOCK", "active")
+        if not EXPECT:
+            PROBE, EXPECT = _RACE_PROBE[0], list(_RACE_PROBE[1])
+    if extra_keys:
+        keys = ",".join(k for k in (keys, extra_keys) if k)
+    GAME_ARGS = args.split()
+    if keys:
+        os.environ["LR2HOOK_KEYS"] = keys
+    if fixed_step and "LR2HOOK_FIXEDSTEP" not in os.environ and "LR2HOOK_SPEED" not in os.environ:
+        os.environ["LR2HOOK_FIXEDSTEP"] = STATE_FIXED_STEP
+    return timeout
+
+
+def state_setup(every):
+    import rtstate
+    global TRACE, TRACE_EVERY
+    fields = rtstate.race_fields()
+    TRACE, TRACE_EVERY = rtstate.spec_text(fields), every
+    return rtstate, fields
+
+
+def state_refs(syms, timeout, n, fresh=False):
+    """n zero-hook runs (separate cache entries) in parallel -> results."""
+    text = list_text("deny")
+    texts = [text + (f"# ref {k}\n" if k else "") for k in range(n)]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(SLOTS, n))) as ex:
+        return list(ex.map(lambda t: launch(syms, t, timeout, "ref", use_cache=not fresh), texts))
+
+
+COARSE_TOL = {"pos": 3.0, "vel": 3.0}  # coarse oracle: player position (m) / velocity (m/s) beyond these
+
+
+def state_oracle(syms, a, bis):
+    """bisect --state: build the zero-hook reference, return r -> deviates?"""
+    timeout = scenario_env(a.scenario or "race")
+    if a.timeout == DEFAULT_TIMEOUT:
+        a.timeout = timeout
+        bis.timeout = timeout
+    rs, fields = state_setup(5 if a.state in ("coarse", "speed") else 2)
+    refs = state_refs(syms, a.timeout, max(1, a.ref_runs))
+    tr = [rs.load(r.get("trace", ""), fields) for r in refs]
+    if any(r["verdict"] != "pass" for r in refs) or any(not t for t in tr):
+        die("zero-hook reference runs failed or wrote no trace: " + ", ".join(r["outcome"] for r in refs))
+    tol, n = rs.spread(tr, fields)
+    if tol is None:
+        die("a zero-hook reference run never reached the race")
+    noisy = {k: v for k, v in tol.items() if v > 0}
+    print(f"state reference: {len(refs)} zero-hook runs, {n} race samples compared; "
+          f"{len(noisy)} float columns vary between them"
+          + (f" (max {max(noisy.values()):.4g})" if noisy else " (bit-identical)"), flush=True)
+    cols = rs.columns(fields)
+    if a.state == "first":
+        # the earliest divergence of the whole hook set (absolute frames, runs are deterministic); a configuration
+        # fails when it diverges at that frame or earlier: bisects to the function behind the FIRST difference
+        items = resolve_set(syms, a.frm)
+        full = launch(syms, list_text("deny", items, (), True, except_items=items), a.timeout, "first")
+        d, _ = rs.diff(tr[0], rs.load(full.get("trace", ""), fields), fields, tol=tol, align="frame")
+        if not d or d["kind"] != "value":
+            die(f"the full set does not diverge from the reference ({d})")
+        limit = d["frame_ref"]
+        print(f"first-divergence oracle: the full set diverges at frame {limit}: {_fmt_div(d)}", flush=True)
+
+        def dev_first(r):
+            e, _ = rs.diff(tr[0], rs.load(r.get("trace", ""), fields), fields, tol=tol, align="frame")
+            if e and (e["kind"] != "value" or e["frame_ref"] <= limit):
+                print("  deviates: " + _fmt_div(e), flush=True)
+                return True
+            return False
+        return dev_first
+    if a.state.startswith("field:"):
+        want = set(a.state[6:].split(","))
+        names = {c for c, _ in cols}
+        if not want <= names:
+            die(f"unknown trace columns: {sorted(want - names)}")
+        # rtstate.diff: a float column may differ by its tol; an int column may differ only when it has a tol key
+        ftol = {}
+        for c, t in cols:
+            if c in want:
+                if t == "f":
+                    ftol[c] = tol.get(c, 0.0)
+            else:
+                ftol[c] = float("inf") if t == "f" else 0
+
+        def dev_field(r):
+            t = rs.load(r.get("trace", ""), fields)
+            d, _ = rs.diff(tr[0], t, fields, tol=ftol)
+            if d:
+                print("  deviates: " + _fmt_div(d), flush=True)
+            return d is not None
+        return dev_field
+    if a.state == "speed":
+        ix = rs.col_index(fields)
+
+        def top(t):
+            k0 = rs.race_start(t, ix)
+            return max((rs.speed(v, ix) or 0.0) for _, _, v in t[k0:]) if k0 is not None else None
+        ref_top = top(tr[0])
+        limit = ref_top * 1.3 + 10
+        print(f"speed oracle: reference top speed {ref_top:.1f} mph; fail above {limit:.1f} mph", flush=True)
+
+        def dev_speed(r):
+            t = top(rs.load(r.get("trace", ""), fields))
+            if t is None or t > limit:
+                print(f"  deviates: top speed {t if t is None else round(t, 1)} mph", flush=True)
+                return True
+            return False
+        return dev_speed
+    if a.state == "coarse":
+        # only the player's position / velocity count (ints such as laps or checkpoints do not)
+        ctol = {c: float("inf") for c, _ in cols}
+        for c, _ in cols:
+            if c.startswith(("r0.pos", "r0.vel")):
+                ctol[c] = max(COARSE_TOL[c.split(".")[1]], 3 * tol.get(c, 0.0))
+        ints_ok = {c: 0 for c, t in cols if t != "f"}  # any int difference allowed
+        ctol.update(ints_ok)
+
+        def dev(r):
+            t = rs.load(r.get("trace", ""), fields)
+            d, _ = rs.diff(tr[0], t, fields, tol=ctol)
+            if d:
+                print("  deviates: " + _fmt_div(d), flush=True)
+            return d is not None
+        return dev
+
+    def dev_exact(r):
+        t = rs.load(r.get("trace", ""), fields)
+        d, _ = rs.diff(tr[0], t, fields, tol=tol)
+        return d is not None
+    return dev_exact
+
+
+def cmd_statediff(a):
+    """Zero hooks (a.ref_runs times) vs the hook set: first frame / field that diverges."""
+    syms = Syms()
+    timeout = scenario_env(a.name, a.keys)
+    if a.timeout:
+        timeout = a.timeout
+    rs, fields = state_setup(a.every)
+    print(f"statediff {a.name}: clock {os.environ.get('LR2HOOK_FIXEDSTEP', '-')} us/frame fixed step, "
+          f"speed {os.environ.get('LR2HOOK_SPEED', '1')}, key clock {os.environ.get('LR2HOOK_KEYCLOCK', 'game')}, "
+          f"every {a.every} frames, {len(rs.columns(fields))} dwords per sample", flush=True)
+    refs = state_refs(syms, timeout, max(1, a.ref_runs), a.fresh)
+    tr = [rs.load(r.get("trace", ""), fields) for r in refs]
+    ix = rs.col_index(fields)
+    for k, (r, t) in enumerate(zip(refs, tr)):
+        k0 = rs.race_start(t, ix)
+        print(f"zero #{k}: {r['verdict'].upper()} {r['outcome']}, {len(t)} samples, race from frame "
+              f"{t[k0][0] if k0 is not None else '-'}; trace {r.get('trace', '-')}")
+    # rng1 / rng3 (cosmetic generators: effects, sound) may follow real-time sound playback: not compared here
+    cosmetic = {"rng1": 0, "rng3": 0}
+    for k in range(1, len(tr)):
+        d, info = rs.diff(tr[0], tr[k], fields, tol=cosmetic)
+        dabs, _ = rs.diff(tr[0], tr[k], fields, tol=cosmetic, align="frame")
+        print(f"zero #0 vs zero #{k}: " + (f"IDENTICAL over {info.get('compared')} race samples (rng1/rng3 not compared)" if not d else
+                                           "DIFFERENT: " + _fmt_div(d))
+              + ("; absolute frames identical" if not dabs else "; absolute frames: " + _fmt_div(dabs)))
+    tol, n = rs.spread(tr, fields) if len(tr) > 1 else ({}, 0)
+    if tol:
+        noisy = sorted(((v, c) for c, v in tol.items() if v > 0), reverse=True)
+        if noisy:
+            print(f"zero-hook spread: {len(noisy)} float columns vary; largest: "
+                  + ", ".join(f"{c} {v:.4g}" for v, c in noisy[:6]))
+    print("zero-hook timeline (player = racer 0):")
+    print("\n".join(rs.summary(tr[0], fields, every_s=a.show)))
+    if a.only_zero:
+        return 0
+    allow = sum((x.split(",") for x in a.allow), [])
+    deny = sum((x.split(",") for x in a.deny), [])
+    text = list_text("deny" if allow else "allow", allow, deny, True, except_items=allow)
+    r = launch(syms, text, timeout, tag="statediff", use_cache=not a.fresh)
+    t = rs.load(r.get("trace", ""), fields)
+    print(f"hooks ({r.get('hooks', 0)} enabled): {r['verdict'].upper()} {r['outcome']}, {len(t)} samples; trace "
+          f"{r.get('trace', '-')}")
+    print("\n".join(rs.summary(t, fields, every_s=a.show)))
+    d, info = rs.diff(tr[0], t, fields, tol=tol or None)
+    print(("SAME as zero hooks over %s race samples" % info.get("compared")) if not d else
+          "FIRST DIVERGENCE (race-aligned): " + _fmt_div(d))
+    dabs, _ = rs.diff(tr[0], t, fields, tol=tol or None, align="frame")
+    if dabs:
+        print("first divergence (absolute frames): " + _fmt_div(dabs))
+    return 0 if not d else 1
+
+
+def _fmt_div(d):
+    if d["kind"] == "no-race":
+        return f"no race in the {d['detail']} trace"
+    return (f"sample {d['sample']} (frame {d['frame_ref']} / {d['frame_other']}) field {d['field']}: "
+            f"ref {d['ref']!r} vs {d['other']!r}")
 
 
 if __name__ == "__main__":

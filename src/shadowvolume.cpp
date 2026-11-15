@@ -531,11 +531,11 @@ cUnk0x38* cUnk0x38::FUN_004c6d60(cUnk0x38* p_other)
 	}
 
 	if (p_other->m_unk0x04 != 0) {
+		m_unk0x30 |= 1 << m_unk0x34;
 		m_unk0x04 = (char*) cMemManager::GetInstance()->Alloc(m_unk0x0c * 12, "Shadow face info");
 		m_unk0x00 = (char*) cMemManager::GetInstance()->Alloc(m_unk0x08 * 0x24, "Shadow edge info");
 		FUN_inline_Memcpy(m_unk0x00, p_other->m_unk0x00, m_unk0x08 * 0x24);
 		FUN_inline_Memcpy(m_unk0x04, p_other->m_unk0x04, m_unk0x0c * 12);
-		m_unk0x30 |= 1 << m_unk0x34;
 	}
 
 	m_unk0x34++;

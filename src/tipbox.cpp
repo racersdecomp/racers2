@@ -303,11 +303,11 @@ void cGfTipBox::FUN_00418280(float p_time)
 		}
 		else {
 			m_newPos.m_x = pos.m_x;
-			m_newSize.m_x = size.m_x;
 			m_newPos.m_y = pos.m_y;
+			m_newSize.m_x = size.m_x;
 			m_newSize.m_y = size.m_y;
-			m_phase = 3;
 			m_timer = g_tipGrowStart;
+			m_phase = 3;
 			FUN_00418a10(3);
 		}
 	}
@@ -376,8 +376,8 @@ void cGfTipBox::FUN_00418280(float p_time)
 		}
 		if (m_style != -1) {
 			sPoint2 v = m_velocity;
-			m_size.m_x = v.m_x * step + m_size.m_x;
 			m_size.m_y = v.m_y * step + m_size.m_y;
+			m_size.m_x = v.m_x * step + m_size.m_x;
 			FUN_00418ba0(m_style, &m_pos, &m_size, 0);
 		}
 		p_time = p_time - step;

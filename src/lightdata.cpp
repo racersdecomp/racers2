@@ -408,8 +408,8 @@ sLightSlot* cDisplay::FUN_004bf840(int p_id)
 // FUNCTION: LEGORACERS2 0x4bf860
 float cDisplay::FUN_004bf860()
 {
-	float b = 0.0f;
 	float g = 0.0f;
+	float b = 0.0f;
 	float local_c = 0.0f;
 	float r = 0.0f;
 	float local_10 = 0.0f;

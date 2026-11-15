@@ -178,7 +178,7 @@ int cShockwave::VTable0x18(float p_time)
 		switch (m_unk0x188) {
 		case 1:
 			for (i = 0; i < 6; i++) {
-				m_unk0x670[i] = (float) i * g_unk0x52f3e4 + 80.0f;
+				m_unk0x670[i] = (float) i * 10.0f + 80.0f;
 				m_unk0x688[i] = 0;
 			}
 
@@ -488,18 +488,18 @@ void cShockRing::FUN_0048ad00(float p_a, float p_b, float p_c, unsigned int p_d,
 float __stdcall FUN_0048ada0(float p_a)
 {
 	if (p_a > 80.0f) {
-		return g_unk0x52f2f0;
+		return 0.0f;
 	}
 
 	if (p_a < 5.0f) {
-		return g_unk0x52f2f0;
+		return 0.0f;
 	}
 
 	if (p_a > 20.0f) {
-		return g_unk0x52f2d0 - (p_a - 20.0f) * 0.016666668f;
+		return 1.0f - (p_a - 20.0f) * 0.016666668f;
 	}
 
-	return g_unk0x52f2d0 - (20.0f - p_a) * g_unk0x533b9c;
+	return 1.0f - (20.0f - p_a) * g_unk0x533b9c;
 }
 
 // FUNCTION: LEGORACERS2 0x48ae20

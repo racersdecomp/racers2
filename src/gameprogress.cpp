@@ -59,8 +59,8 @@ void cSaveGame::FUN_00410a30()
 		FUN_00410b60(&g_unk0x53e3bc->m_controls.m_names[i], i);
 	}
 	for (i = 0; i < m_numPlayers; i++) {
-		m_colours[i].m_x = 0;
 		m_colours[i].m_y = 0;
+		m_colours[i].m_x = 0;
 		m_colours[i].m_z = 0;
 		m_colours[i].m_w = 0;
 	}
@@ -442,9 +442,9 @@ int cSaveGame::FUN_004112b0(cSaveTracked* p_obj)
 	if (!g_unk0x53e3c0->m_unk0x04) {
 		return -2;
 	}
+	int obj = p_obj->m_unk0xb4;
 	sRaceBits bits = m_raceBits;
 	int r = -1;
-	int obj = p_obj->m_unk0xb4;
 	int a = bits.FUN_0040b1b0(g_unk0x53e3c0->m_unk0x0c, 0);
 	int b = bits.FUN_0040b1b0(g_unk0x53e3c0->m_unk0x0c, 1);
 	if (a || b) {
@@ -906,9 +906,9 @@ int cSaveGame::FUN_00411eb0(int p_i)
 	int i;
 	int bRace = 0;
 	int bSetA = 0;
-	int bSetB = 0;
-	int bMedals = 0;
 	int bFlags = 0;
+	int bMedals = 0;
+	int bSetB = 0;
 	int bOne = 0;
 	int bTwo = 0;
 	int stage = -1;

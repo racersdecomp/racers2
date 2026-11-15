@@ -49,9 +49,9 @@ int cUnk0x4fa9a0::FUN_00509a90(cUnk0x505300* p_box, void* p_out)
 	lo.m_x -= ex;
 	lo.m_y -= ey;
 	lo.m_z -= ez;
-	hi.m_z += ez;
 	hi.m_x += ex;
 	hi.m_y += ey;
+	hi.m_z += ez;
 
 	if (!FUN_00509d00((float*) &lo, (float*) &hi)) {
 		return 0;
