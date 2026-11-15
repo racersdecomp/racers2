@@ -34,6 +34,12 @@ extern const float g_unk0x533838 = 6.0f;
 // GLOBAL: LEGORACERS2 0x5320ac
 static const float k_unk0x5320ac = 6.0f;
 
+// GLOBAL: LEGORACERS2 0x5320b0
+static const float k_unk0x5320b0 = 4096.0f;
+
+// GLOBAL: LEGORACERS2 0x532208
+static const float k_unk0x532208 = 0.014285714f;
+
 // GLOBAL: LEGORACERS2 0x5320b4
 static const float k_unk0x5320b4 = 0.1f;
 
@@ -308,6 +314,47 @@ void cCarAIObject::FUN_00458fe0(int p_flag)
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x458e70
+void cCarAIObject::FUN_00458e70(int p_flag)
+{
+	float near2 = 0.0f;
+	float far2 = 0.0f;
+	int n = m_unk0x1f4;
+	if (n > 0) {
+		sCarAINear* entry = m_unk0x74;
+		do {
+			if ((char) (entry->m_unk0x08->m_unk0x04->m_flags >> 13) == 3) {
+				if (entry->m_unk0x00 < k_unk0x5320b0) {
+					near2 = near2 + 1.0f;
+				}
+				else {
+					far2 = far2 + 1.0f;
+				}
+			}
+			entry++;
+			n--;
+		} while (n != 0);
+	}
+	float quarter = m_unk0x250 * 0.25f;
+	if ((near2 * 10.0f + far2 * 5.0f) * k_unk0x532208 > quarter + m_unk0x240 * 0.25f) {
+		m_unk0x5c.SetBit3(1);
+		if (p_flag != 0) {
+			cRandom* r = FUN_004b99b0();
+			if (r->m_unk0x48 != 0 && FUN_inline_RandFloat(r) >= 0.3f) {
+				r = FUN_004b99b0();
+				if (r->m_unk0x48 == 0) {
+					m_unk0x2e4 = 0.0f + 1.0f;
+				}
+				else {
+					m_unk0x2e4 = FUN_inline_RandFloat(r) + 1.0f;
+				}
+				return;
+			}
+		}
+		*(int*) &m_unk0x2e4 = *(int*) &k_unk0x5320b4;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x459040
 void cCarAIObject::FUN_00459040(int p_flag)
 {
@@ -437,9 +484,6 @@ int cCarAIObject::VTable0x18(float p_time)
 
 // STUB: LEGORACERS2 0x4586b0
 void cCarAIObject::VTable0x60() {}
-
-// STUB: LEGORACERS2 0x458e70
-void cCarAIObject::FUN_00458e70(int p_flag) {}
 
 // STUB: LEGORACERS2 0x459180
 void cCarAIObject::FUN_00459180() {}
