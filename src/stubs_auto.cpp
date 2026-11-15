@@ -998,18 +998,6 @@ void cGfScreen70::FUN_004644d0(int)
 {
 }
 
-// autostub: ?FUN_00467ba0@cCarBuilderScreen@@QAEXPAUsFont@@H@Z
-// STUB: LEGORACERS2 0x467ba0
-void cCarBuilderScreen::FUN_00467ba0(sFont*, int)
-{
-}
-
-// autostub: ?FUN_00467ff0@cCarBuilderScreen@@QAEXHHH@Z
-// STUB: LEGORACERS2 0x467ff0
-void cCarBuilderScreen::FUN_00467ff0(int, int, int)
-{
-}
-
 // autostub: ?FUN_00468350@cCarBuilderScreen@@QAEHMPAVcInputState@@@Z
 // STUB: LEGORACERS2 0x468350
 int cCarBuilderScreen::FUN_00468350(float, cInputState*)
@@ -1784,6 +1772,11 @@ void cBonusMars::VTable0x60()
 
 // autostub: ?FUN_00452a40@cBonusPerson@@QAEXPAUsQuat@@@Z - 0x452a40 is annotated at src/skelmobile.cpp:115
 void cBonusPerson::FUN_00452a40(sQuat*)
+{
+}
+
+// autostub: ?FUN_004a2f10@cCarBuilder@@UAEXXZ - 0x4a2f10 is annotated at src/objectlist.cpp:91
+void cCarBuilder::FUN_004a2f10()
 {
 }
 
