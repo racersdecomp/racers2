@@ -1,4 +1,5 @@
 #include "mech.h"
+#include "skelmobile.h" // with minifig.h: the cMiniFigPart -> cSkelMobile forwarders (skelfwd.h)
 
 #include "eventnames.h"
 #include "gamestatics.h"

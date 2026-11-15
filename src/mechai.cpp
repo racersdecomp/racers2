@@ -1,4 +1,5 @@
 #include "mechai.h"
+#include <new.h>
 
 #include "aitrack.h" // (u12's aisupervisor.h)
 #include "terrain.h"
@@ -91,11 +92,13 @@ cMechAIObjectFactory g_mechAIObjectFactory("cMechAIObject");
 // FUNCTION: LEGORACERS2 0x4598e0
 cObject* cMechAIObjectFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
-	return new cMechAIObject(p_desc);
+	// The original object is 0x2e0 bytes (no weapon timer / threshold at 0x2e0 / 0x2e4).
+	void* mem = operator new(0x2e0);
+	return mem ? new (mem) cMechAIObject(p_desc) : 0;
 }
 
 // FUNCTION: LEGORACERS2 0x459910
-cMechAIObject::cMechAIObject(sObjectDesc* p_desc) : cAIController(p_desc)
+cMechAIObject::cMechAIObject(sObjectDesc* p_desc) : cAIController(p_desc, 0)
 {
 }
 

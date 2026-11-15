@@ -67,6 +67,8 @@ struct sAIEventData {
 class cAIController : public cObject {
 public:
 	cAIController(sObjectDesc* p_desc); // 0x453480
+	// For cMechAIObject, whose original constructor (0x459910) runs cObject directly, not 0x453480.
+	cAIController(sObjectDesc* p_desc, int) : cObject(9, p_desc, 0) {}
 
 	virtual void FUN_004a2f10();           // slot 4: copies the AI skill into 0x240 / 0x24c, then VTable0x50 (0x459950 folded)
 	virtual int VTable0x14() { return 1; } // slot 5, 0x403920 (shared, not annotated)

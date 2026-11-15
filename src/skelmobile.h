@@ -119,9 +119,9 @@ public:
 	virtual void Body0x10(int) {}
 	virtual sVec3* Body0x14() { return 0; }
 	virtual sQuat* Body0x18() { return 0; }
-	virtual void Body0x1c() {}
+	virtual sQuat* Body0x1c() { return 0; } // rotation
 	virtual void Body0x20() {}
-	virtual void Body0x24() {}
+	virtual void Body0x24(const sQuat* p_rot) {} // set the rotation
 	virtual void Body0x28() {}
 	virtual void Body0x2c() {}
 	virtual void Body0x30() {}
@@ -154,6 +154,9 @@ public:
 class cSkelBase : public cObject, public cSkelBodyBase {
 public:
 	cSkelBase(void* p_desc);
+
+	// 0x4c24b0 (skeleton.h cSkeleton)
+	void FUN_004c24b0(const sVec3* p_vec);
 
 	char m_unk0x180[0x18c - 0x180];
 	unsigned int m_unk0x18c;       // 0x18c flags
@@ -193,7 +196,7 @@ public:
 	int m_unk0x2ec;              // 0x2ec
 	float m_unk0x2f0;            // 0x2f0
 	float m_unk0x2f4;            // 0x2f4
-	int m_unk0x2f8;              // 0x2f8
+	float m_unk0x2f8;            // 0x2f8 timer
 	int m_unk0x2fc;              // 0x2fc
 	int m_unk0x300;              // 0x300
 	int m_unk0x304;              // 0x304
@@ -205,5 +208,8 @@ public:
 	int m_unk0x338;              // 0x338
 	float m_unk0x33c[8][3];      // 0x33c
 };
+
+#define SKELMOBILE_H_DONE
+#include "skelfwd.h" // the cMiniFigPart / cBonusPerson forwarders, if their headers are complete
 
 #endif // SKELMOBILE_H

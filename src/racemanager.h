@@ -64,10 +64,6 @@ struct sUnk0x554474 : public cObject {
 	// FUNCTION: LEGORACERS2 0x40ba00
 	virtual int VTable0x50() { return sizeof(*this); }
 
-	// 0x406810 is in the battle manager's unit (it ignores its this): true when any human has one
-	// of the buttons in the mask down, or the flow object reports a press.
-	int FUN_00406810(unsigned short p_mask);
-
 	void FUN_0040e490();           // adjust the saved rubber banding value by how the human did
 	void FUN_0040e640();           // rubber banding of the cars
 	void FUN_0040e730(int p_flag); // shut the race down

@@ -95,7 +95,6 @@ struct sAIMode {
 
 struct sUnk0x554474;
 class cNetScreenA;
-struct cUnk0x554478; // gameview.h
 inline sAIMode* FUN_inline_AIMode() { return (sAIMode*) g_unk0x554474; }
 inline sAIMode* FUN_inline_AIBattle() { return (sAIMode*) g_unk0x554478; } // the battle mode object (+0x58 is read)
 

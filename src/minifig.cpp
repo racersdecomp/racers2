@@ -16,11 +16,7 @@ inline void cMiniFigPart::FUN_004c2b60(sVec3* p_pos, sQuat* p_rot) { ((cSkeleton
 #include "skelmobile.h"
 #include "carbuilderscreen.h"
 inline int cMiniFigPart::FUN_00452fc0() { return ((cSkelMobile*) this)->cSkelMobile::VTable0x20(); }
-inline void cMiniFigPart::FUN_004524c0(cMiniFigCar* p_car, int p_a) { ((cSkelMobile*) this)->FUN_004524c0((cSkelOwner*) p_car, p_a); }
-inline void cMiniFigPart::FUN_004525b0(float p_a, int p_b) { ((cSkelMobile*) this)->FUN_004525b0(p_a, p_b); }
-inline void cMiniFigPart::FUN_00452a80(float p_a) { ((cSkelMobile*) this)->FUN_00452a80(p_a); }
-inline void cMiniFigPart::FUN_00453210(int p_a) { ((cSkelMobile*) this)->FUN_00453210(p_a); }
-inline void cBonusPerson::FUN_00452a40(sQuat* p_rot) { ((cSkelMobile*) this)->FUN_00452a40(p_rot); }
+// (FUN_004524c0 / 0x4525b0 / 0x452a80 / 0x453210 forward in minifig.h, cBonusPerson's in bonussupport.h)
 inline void cUnk0x46a100::FUN_0046a100(sVec3* p_out) { ((cCarBuilderScreen*) this)->FUN_0046a100(p_out); }
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),

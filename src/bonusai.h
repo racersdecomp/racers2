@@ -75,6 +75,8 @@ public:
 	sVec3 m_unk0x118;              // 0x118
 	char m_unk0x124[0x1bc - 0x124]; // 0x124
 	cBonusAIAux* m_unk0x1bc;       // 0x1bc
+	char m_unk0x1c0[0x1d8 - 0x1c0]; // 0x1c0
+	int m_unk0x1d8;                // 0x1d8 nonzero while the car cannot steer (resets the steering timer)
 };
 
 // One node of a path, 0x24 bytes.
@@ -97,6 +99,7 @@ class cBonusAIPaths {
 public:
 	void FUN_004b6230(sBonusAITrack** p_track, int* p_index, sVec3* p_pos, sVec3* p_dir, int p_a, int p_b, int p_c);
 	void FUN_004b6930(sBonusAITrack** p_track, int* p_index, sVec3* p_pos);
+	void FUN_004b67f0(sBonusAITrack** p_track, int* p_index, sVec3* p_pos, int p_forward, sVec3* p_out, int p_a6, sVec3 p_dir);
 
 	char m_unk0x00[0x58]; // 0x00
 	int m_unk0x58;        // 0x58
