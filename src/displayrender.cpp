@@ -868,7 +868,7 @@ void cDisplay::VTable0x0f0(cTexture* p_texture)
 		g_unk0x67bd6c = &m_unk0x24364[m_unk0x24524];
 	}
 	// The surface goes into the (now dead) parameter slot.
-	((IDirect3DTexture8*) texture->m_d3dTexture)->GetSurfaceLevel(0, (IDirect3DSurface8**) &p_texture);
+	((IDirect3DTexture8*) texture->m_d3dTextures[1])->GetSurfaceLevel(0, (IDirect3DSurface8**) &p_texture);
 	m_device->SetRenderTarget((IDirect3DSurface8*) p_texture, depth);
 	D3DVIEWPORT8 viewport;
 	viewport.Width = *(short*) ((char*) texture + 0x88);

@@ -38,7 +38,10 @@ struct sD3DVertexBuffer {
 	void FUN_004ea340();
 
 	IDirect3DVertexBuffer8* m_buffer; // 0x00
-	sD3DVertexBufferFlags m_flags;    // 0x04
+	union {
+		sD3DVertexBufferFlags m_flags; // 0x04
+		unsigned int m_flagsRaw;
+	};
 	unsigned int m_fvf;               // 0x08
 	int m_used;                       // 0x0c: vertices handed out
 	int m_size;                       // 0x10: bytes
@@ -80,7 +83,10 @@ public:
 	char m_unk0x1c[4];
 	sD3DAlloc* m_alloc;                // 0x20
 	char m_unk0x24[8];
-	sD3DIndexBufferFlags m_flags;      // 0x2c
+	union {
+		sD3DIndexBufferFlags m_flags;  // 0x2c
+		unsigned int m_flagsRaw;
+	};
 };
 
 
@@ -178,7 +184,10 @@ public:
 	int m_first;                        // 0x40
 	int m_count;                        // 0x44
 	int m_entryFirst;                   // 0x48
-	sVertexBufferObjectFlags m_flags;   // 0x4c
+	union {
+		sVertexBufferObjectFlags m_flags; // 0x4c
+		unsigned int m_flagsRaw;
+	};
 };
 
 // Argument of cDisplay::FUN_004e9db0; only some members are known.
