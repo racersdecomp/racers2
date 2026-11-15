@@ -53,6 +53,7 @@ PAGE = 0x1000
 # pointer read as a float is a harmless 0.5..0.75 (0x3f000000..0x3f3fffff): random structs are read
 # both ways, and tiny/huge "pointer floats" made precision differences flip branches.
 ARENA = 0x3F000000
+DSHIFT_BASE = 0x10000000      # where our .data is mapped when it would overlap the original's data
 ARENA_PAGES = 1024
 STACK_LO, STACK_HI = 0x7EFC0000, 0x7F000000
 ESP0 = 0x7EFFC000            # [ESP0] = return address; args above
@@ -263,9 +264,22 @@ class Model:
         self.shared = find_shared(self.root)
         self.orig = Image(tgt.original_path)
         self.ours = Image(tgt.recompiled_path)
-        if self.ours.base + self.ours.size > self.orig.data_lo:
-            raise SystemExit("our image overlaps the original's data sections; the shared address space "
-                             "layout used by this tool does not work for this build")
+        # Our image sits at 0x400000 like the original and has grown past the original's .rdata
+        # (0x52f000): the part that overlaps is our .data (writable globals, mostly bss). There it is
+        # mapped at DSHIFT_BASE instead (the unpaired writable operands of our code are rewritten to
+        # match), so both images coexist whatever our image's size. LR2_EQUIV_SHIFT=1 forces this.
+        self.dshift = 0
+        dlo, dhi = self.ours.secs[".data"]
+        if self.ours.base + self.ours.size > self.orig.data_lo or os.environ.get("LR2_EQUIV_SHIFT"):
+            if dlo < self.ours.secs[".rdata"][0] or self.ours.secs[".rdata"][1] > self.orig.data_lo:
+                raise SystemExit("our .text/.rdata reach the original's data sections (%#x > %#x); only our .data "
+                                 "can be moved aside" % (self.ours.secs[".rdata"][1], self.orig.data_lo))
+            if DSHIFT_BASE <= self.ours.base + self.ours.size and self.ours.base <= DSHIFT_BASE + dhi - dlo:
+                raise SystemExit("our image overlaps DSHIFT_BASE")
+            if dhi - dlo > ARENA - DSHIFT_BASE:
+                raise SystemExit("our .data is too large to move aside")
+            self.dshift = DSHIFT_BASE - dlo
+        self.sh_lo, self.sh_hi = dlo + self.dshift, dhi + self.dshift
         cmp = Compare.from_target(tgt)
         db = cmp._db  # pylint: disable=protected-access
         # functions
@@ -338,6 +352,18 @@ class Model:
                 if m:
                     out.setdefault(int(m.group(2), 16), (m.group(1), f"{f.name}:{n}"))
         return out
+
+    def shifted(self, a):
+        """a lies in our .data as mapped inside the emulator (moved aside by dshift)."""
+        return self.dshift != 0 and self.sh_lo <= a < self.sh_hi
+
+    def unshift(self, a):
+        """runtime value in our moved .data -> its link-time address (other values unchanged)."""
+        return a - self.dshift if self.shifted(a) else a
+
+    def ours_addr(self, a):
+        """a is an address of our image (link-time range) or of our moved .data."""
+        return self.ours.base <= a < self.ours.base + self.ours.size or self.shifted(a)
 
     # address translation ours -> orig
     def tr_data(self, v):
@@ -727,7 +753,10 @@ def pair_operands(model, ours, orig):
             if t is None:
                 if wlo <= v < m.ours.data_hi:
                     unpaired.append(v)
-                continue
+                    if m.dshift:
+                        t = v + m.dshift       # our .data lives elsewhere inside the emulator
+                if t is None:
+                    continue
             p = a - ours.addr + off
             if 0 <= p and p + 4 <= len(ours.code):
                 ours.code[p:p + 4] = struct.pack("<I", t)
@@ -926,6 +955,8 @@ class Run:
         imgs = [m.orig] if s.name == "orig" else [m.ours]
         for img in imgs:
             for va, b in img.chunks:
+                if s.name == "ours" and m.dshift and m.ours.secs[".data"][0] <= va < m.ours.secs[".data"][1]:
+                    va += m.dshift
                 self._write(va, b)
         if s.name == "ours":
             # the original's data, so that rewritten absolute operands see the same globals
@@ -937,7 +968,8 @@ class Run:
             self._write(s.addr, s.code)        # patched copy of our function
         self.bss = []
         for img in [m.orig, m.ours] if s.name == "ours" else [m.orig]:
-            self.bss += img.bss
+            self.bss += [(lo + m.dshift, hi + m.dshift) if img is m.ours and m.ours.secs[".data"][0] <= lo < m.ours.secs[".data"][1]
+                         else (lo, hi) for lo, hi in img.bss]
         # bss pages that share a page with initialised data: fill their tail
         for lo, hi in self.bss:
             pg = lo & ~(PAGE - 1)
@@ -1310,18 +1342,18 @@ class Run:
         self.unpaired_writes = set()
         for a, n in self.wranges:
             t0 = a
-            if self.s.name == "ours" and self.m.ours.base <= a < self.m.ours.base + self.m.ours.size:
-                t0 = self.m.tr(a)
+            if self.s.name == "ours" and self.m.ours_addr(a):
+                t0 = self.m.tr(self.m.unshift(a))
             if t0 is not None:
                 self.units[t0] = max(self.units.get(t0, 0), n)
             for k in range(n):
                 x = a + k
                 key = x
-                if self.s.name == "ours" and self.m.ours.base <= x < self.m.ours.base + self.m.ours.size:
-                    t = self.m.tr(x)
+                if self.s.name == "ours" and self.m.ours_addr(x):
+                    t = self.m.tr(self.m.unshift(x))
                     if t is None:
-                        self.unpaired_writes.add(x & ~3)
-                        key = ("ours", x)
+                        self.unpaired_writes.add(self.m.unshift(x) & ~3)
+                        key = ("ours", self.m.unshift(x))
                     else:
                         key = t
                 self.mem[key] = x
@@ -1334,7 +1366,7 @@ class Run:
         if isinstance(key, tuple):
             return None
         x = key
-        if self.s.name == "ours" and self.m.ours.base <= x < self.m.ours.base + self.m.ours.size:
+        if self.s.name == "ours" and self.m.ours_addr(x):
             # inside our own image the original address is not visible on our side
             return None
         return self._rd(x, 1)[0]
@@ -1436,6 +1468,8 @@ def compare_runs(model, ro, rr, proto, opts):
         """classify_word, plus: an original constant address vs one of OUR unpaired constants
         (string literal, vtable, float table) is equal when the contents are (our code pointers
         inside translated); unequal or writable -> 'unpaired' (no original counterpart)."""
+        if isinstance(y, int):
+            y = m.unshift(y)           # a pointer into our moved .data: compare by its link-time address
         c = classify_word(x, y)
         if c == "eq" or not (isinstance(x, int) and isinstance(y, int)):
             return c

@@ -13,9 +13,14 @@ Checks (each prints PASS / FAIL / INFO with file:line details; the exit code is 
   e  regression gate: every function at 100% on the base (default: merge-base with integration)
      is still at 100%. The base is built once per commit in a temporary git worktree and its
      reccmp JSON cached in <shared>/notes/reccmp_cache/<commit>.json
+  g  no generated stub (src/stubs_auto.cpp) named FUN_<address> for an address that a FUNCTION annotation
+     implements elsewhere ("view class shadowing": the stub silently replaces the real function for
+     callers that use the view class)
   f  functions below 70% that this branch annotates (lines added since the base; --all-low: all)
      and that have no CLOSE-REVIEWED / REVIEWED-OK mark in the --notes file (INFO without --notes)
---static runs a-d only; --no-build reuses the exe in build/ for e and f.
+--equiv (needs a build): run tools/equiv.py on the functions this branch changed (FUNCTION lines
+added, or similarity different from the base) and FAIL on DIFFERENT.
+--static runs a-d and g only; --no-build reuses the exe in build/ for e and f.
 """
 import argparse
 import bisect
@@ -25,6 +30,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lr2ann   # noqa: E402
@@ -33,6 +39,7 @@ ROOT = os.getcwd()
 SHARED = os.environ.get('LR2_SHARED', ROOT)
 GM = (0x5543f8, 0x55dfd8)            # cGameManager object, size 0x9be0
 FLOAT_POOL = (0x52f2d0, 0x52f408)    # inclusive
+LOCK_STALE_S = 20 * 60
 results = []
 
 
@@ -307,6 +314,27 @@ def check_d(src_files):
 	report('d', 'FAIL' if bad else 'PASS', 'empty placeholder classes allocated or embedded: %d' % len(bad), bad)
 
 
+# ------------------------------------------------------------------------- g: view class shadowing
+
+def check_g(anns, src_root):
+	stub_file = os.path.normcase(os.path.abspath(os.path.join(src_root, 'stubs_auto.cpp')))
+	impl = {}
+	for path, line, kind, addr, rest in anns:
+		if kind == 'FUNCTION' and os.path.normcase(os.path.abspath(path)) != stub_file:
+			impl.setdefault(addr, (path, line))
+	bad = []
+	if os.path.exists(stub_file):
+		with open(stub_file, encoding='latin-1') as f:
+			for n, line in enumerate(f, 1):
+				m = re.match(r'// autostub: \?FUN_([0-9a-f]{8})@(.*)', line)
+				if m and int(m.group(1), 16) in impl and int(m.group(1), 16) not in lr2ann.FOLDED_SHARED:
+					a = int(m.group(1), 16)
+					cls = [c for c in m.group(2).split('@') if c][:1]
+					bad.append('%s:%d stub %s::FUN_%08x shadows the FUNCTION at %s:%d' % (
+						rel(stub_file), n, cls[0] if cls else '?', a, rel(impl[a][0]), impl[a][1]))
+	report('g', 'FAIL' if bad else 'PASS', 'generated stubs shadowing an implemented function: %d' % len(bad), bad)
+
+
 # ------------------------------------------------------------------------------- e/f: build checks
 
 def reccmp_json(bdir, out):
@@ -323,7 +351,13 @@ def build_base(sha, cache):
 	try:
 		os.mkdir(lock)
 	except FileExistsError:
-		raise RuntimeError('another precheck is building %s (remove %s if stale)' % (sha[:10], lock))
+		# a killed run leaves its lock behind and would block everyone: take over locks older than 20 min
+		age = time.time() - os.path.getmtime(lock)
+		if age < LOCK_STALE_S:
+			raise RuntimeError('another precheck is building %s (lock %s is %d min old; taken over after %d min)' % (
+				sha[:10], lock, age // 60, LOCK_STALE_S // 60))
+		print('       taking over stale lock %s (%d min old)' % (lock, age // 60), flush=True)
+		os.utime(lock, None)
 	wt = os.path.join(ROOT, 'build', 'precheck-base-' + sha[:10])
 	try:
 		if os.path.exists(wt):
@@ -396,12 +430,47 @@ def check_f(base_sha, cur_json, notes, all_low):
 		report('f', 'FAIL' if rows else 'PASS', '%s below 70%% without a review mark in %s: %d' % (what, rel(notes), len(rows)), rows)
 
 
+def check_equiv(base_sha, cur_json, bdir):
+	cache = os.path.join(SHARED, 'notes', 'reccmp_cache', base_sha + '.json')
+	cur = load_funcs(cur_json)
+	base = load_funcs(cache) if os.path.exists(cache) else {}
+	scope = branch_functions(base_sha)
+	scope |= {a for a, (_, m) in cur.items() if m < 1.0 and a in base and abs(base[a][1] - m) > 1e-9}
+	scope = sorted(a for a in scope if a in cur and cur[a][1] < 1.0)    # 100% needs no test
+	if not scope:
+		report('equiv', 'PASS', 'no changed function below 100%')
+		return
+	out = os.path.join(bdir, 'precheck_equiv.json')
+	if os.path.exists(out):
+		os.remove(out)
+	cmd = [sys.executable, os.path.join(ROOT, 'tools', 'equiv.py'), '--build', bdir, '--json', out] + ['0x%x' % a for a in scope]
+	try:
+		subprocess.run(cmd, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=1800)
+	except subprocess.TimeoutExpired:
+		pass
+	if not os.path.exists(out):
+		report('equiv', 'FAIL', 'tools/equiv.py produced no result (run it by hand: python tools/equiv.py %s)' % ' '.join('0x%x' % a for a in scope[:3]))
+		return
+	res = json.load(open(out))
+	res = res.get('functions', res) if isinstance(res, dict) else res
+	items = res.items() if isinstance(res, dict) else [(r.get('addr'), r) for r in res]
+	counts, bad = {}, []
+	for k, r in items:
+		v = r.get('verdict', '?')
+		counts[v] = counts.get(v, 0) + 1
+		if v == 'DIFFERENT':
+			bad.append('%s %s: %s' % (k, r.get('name', ''), r.get('reason', r.get('first', ''))))
+	report('equiv', 'FAIL' if bad else 'PASS', 'equiv on %d changed functions: %s' % (
+		len(scope), ', '.join('%s %d' % kv for kv in sorted(counts.items()))), bad)
+
+
 def main():
 	ap = argparse.ArgumentParser(description='pre-report gate')
 	ap.add_argument('--base', help='base ref for e/f (default: merge-base of HEAD and integration)')
 	ap.add_argument('--notes', help='worker notes file for f')
 	ap.add_argument('--no-build', action='store_true', help='reuse the exe in build/ (no tools/cmp.sh run)')
 	ap.add_argument('--static', action='store_true', help='source checks a-d only')
+	ap.add_argument('--equiv', action='store_true', help='run tools/equiv.py on the functions changed since the base; FAIL on DIFFERENT')
 	ap.add_argument('--all-low', action='store_true', help='f: consider every function, not just this branch\'s')
 	args = ap.parse_args()
 	if not os.path.exists(os.path.join(ROOT, 'tools', 'cmp.sh')):
@@ -414,6 +483,7 @@ def main():
 	check_b(anns)
 	check_c(files)
 	check_d(files)
+	check_g(anns, os.path.join(ROOT, 'src'))
 	if not args.static:
 		try:
 			base_ref = args.base or git('merge-base', 'HEAD', 'integration')
@@ -430,6 +500,8 @@ def main():
 			reccmp_json(bdir, cur_json)
 			check_e(base_sha, cur_json)
 			check_f(base_sha, cur_json, args.notes, args.all_low)
+			if args.equiv:
+				check_equiv(base_sha, cur_json, bdir)
 		except RuntimeError as e:
 			report('e', 'FAIL', str(e))
 	n = results.count('FAIL')
