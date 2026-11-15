@@ -189,7 +189,7 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 			}
 
 			// Drop the faces that repeat another face.
-			for (i = 1; i <= numFaces - 1 + 1 && i - 1 < numFaces; i++) {
+			for (i = 1; i - 1 < numFaces; i++) {
 				if (faces[i - 1].m_flag != 0 && i < numFaces) {
 					for (j = i; j < numFaces; j++) {
 						if (faces[j].m_flag != 0) {
@@ -597,9 +597,9 @@ void cUnk0x549dfcView::FUN_004c6fe0(cUnk0x48* p_inst)
 		float upY = matrix.FUN_inline_Get(4);
 		float upZ = matrix.FUN_inline_Get(7);
 		sVec3 pos = p_inst->m_pos;
-		if (upY >= g_unk0x52f408) {
-			float strength = ((upY - g_unk0x52f408) + (upY - g_unk0x52f408)) * (g_unk0x52f2d0 - p_inst->m_fade);
-			unsigned int alpha = FUN_inline_FloatToInt(strength * g_unk0x52f89c);
+		if (upY >= 0.5f) {
+			float strength = ((upY - 0.5f) + (upY - 0.5f)) * (g_unk0x52f2d0 - p_inst->m_fade);
+			unsigned int alpha = FUN_inline_FloatToInt(strength * 255.0f);
 			if (alpha & 0x80000000) {
 				alpha = 0;
 			}
@@ -674,12 +674,12 @@ void cUnk0x549dfcView::FUN_004c6fe0(cUnk0x48* p_inst)
 								if (depth < g_unk0x52f2f0) {
 									depth = g_unk0x52f2f0;
 								}
-								else if (depth > g_unk0x52f3e4) {
-									depth = g_unk0x52f3e4;
+								else if (depth > 10.0f) {
+									depth = 10.0f;
 								}
 
 								unsigned int colour2 = colour;
-								unsigned int alpha2 = FUN_inline_FloatToInt((g_unk0x52f2d0 - depth * 0.1f) * strength * g_unk0x52f89c);
+								unsigned int alpha2 = FUN_inline_FloatToInt((g_unk0x52f2d0 - depth * 0.1f) * strength * 255.0f);
 								if (alpha2 & 0x80000000) {
 									alpha2 = 0;
 								}
@@ -696,8 +696,8 @@ void cUnk0x549dfcView::FUN_004c6fe0(cUnk0x48* p_inst)
 									r.m_y = r.m_y + ox.m_y;
 									r.m_z = r.m_z + ox.m_z;
 									float uv[2];
-									uv[0] = (r.m_x * side.m_x + r.m_z * side.m_z + r.m_y * side.m_y) * invWidth + g_unk0x52f408;
-									uv[1] = (r.m_y * fwd.m_y + r.m_x * fwd.m_x + r.m_z * fwd.m_z) * invDepth + g_unk0x52f408;
+									uv[0] = (r.m_x * side.m_x + r.m_z * side.m_z + r.m_y * side.m_y) * invWidth + 0.5f;
+									uv[1] = (r.m_y * fwd.m_y + r.m_x * fwd.m_x + r.m_z * fwd.m_z) * invDepth + 0.5f;
 									vb->VTable0x90(0, uv);
 									vb->VTable0x88((unsigned char*) &colour2);
 									vb->VTable0x50();
@@ -772,8 +772,8 @@ void cUnk0x38::FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b)
 		corner++;
 	}
 
-	float halfX = (maxX - minX) * g_unk0x52f408;
-	float halfZ = (maxZ - minZ) * g_unk0x52f408;
+	float halfX = (maxX - minX) * 0.5f;
+	float halfZ = (maxZ - minZ) * 0.5f;
 	sVec3 centre;
 	centre.m_x = halfX + minX;
 	centre.m_y = 0;
