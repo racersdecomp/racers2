@@ -164,7 +164,7 @@ public:
 	int m_unk0xe0;               // 0xe0
 	int m_unk0xe4;               // 0xe4
 	int m_unk0xe8;               // 0xe8
-	cCutscene* m_jumps[5][5];    // 0xec
+	cCutscene* m_jumps[5][5];    // 0xec [level][FUN_00411cb0 result - 7] (0x43a480 / 0x43b000 index it from 0xd0 + 4 * (5 * level + result))
 	cCutscene* m_unk0x150;       // 0x150
 	int m_unk0x154;              // 0x154
 	float m_unk0x158;            // 0x158
