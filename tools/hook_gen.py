@@ -568,21 +568,29 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
         rends.setdefault(rr[1], rr)
     o_fn_of = {base + fe["rva"]: (o, fe["osize"]) for o, fe in fentries.items()}
 
-    def one_past_end(v, site_abs):
+    def one_past_end(v, site_abs, maxd=0):
         """A loop bound `&array[N]` is one past the end of a redirected object, so it is not inside any
         range. Redirect it to the original's end, but only if the original of the function holding
         the reference uses exactly that address (else it may be a reference to the next object)."""
-        rr = rends.get(v)
-        if rr is None:
-            return None
+        # Also a field of the element one past the end (`&table[N].field`, a loop over a member of each
+        # element: 0x460190 compares with &g_textBoxVoices[6].m_stem = end + 8): up to 16 bytes past the end.
         fn = map_owner(site_abs, fn=True)
         if fn is None or fn[0] not in o_fn_of:
             return None
         o, osz = o_fn_of[fn[0]]
-        oend = rr[2] + (rr[1] - rr[0])
-        if struct.pack("<I", oend) in orig_bytes[o - obase:o - obase + osz]:
-            report.append(f"  one-past-end {v:#x} ({rr[3]} {rr[0]:#x}-{rr[1]:#x} -> {rr[2]:#x}, {rr[4]}) -> {oend:#x} in {fn[1]}")
-            return oend
+        site = site_abs - base
+        is_cmp = (mem[site - 1] == 0x3D or (mem[site - 2] == 0x81 and mem[site - 1] >= 0xF8))  # cmp r32, imm32
+        for d in range(0, maxd + 1):
+            rr = rends.get(v - d)
+            if rr is None:
+                continue
+            # past the end by a field offset: only a loop bound (cmp reg, imm) over a data array
+            if d and not (is_cmp and "vftable" not in rr[3] and rr[1] - rr[0] >= 0x20):
+                continue
+            oend = rr[2] + (rr[1] - rr[0]) + d
+            if struct.pack("<I", oend) in orig_bytes[o - obase:o - obase + osz]:
+                report.append(f"  one-past-end {v:#x} ({rr[3]} {rr[0]:#x}-{rr[1]:#x} -> {rr[2]:#x}, {rr[4]}, +{d}) -> {oend:#x} in {fn[1]}")
+                return oend
         return None
     gaps = defaultdict(lambda: {"refs": 0, "users": set(), "cat": "", "obj": "", "inferred": None})
     for blk in pe.DIRECTORY_ENTRY_BASERELOC:
@@ -606,7 +614,7 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
                         new = alt
                         n_past_end += 1
             if new is None and t_lo <= site_abs < t_hi:
-                new = one_past_end(val, site_abs)
+                new = one_past_end(val, site_abs, 16)  # not inside any object: may be a field past the end
                 if new is not None:
                     n_past_end += 1
             if new is None and val in rends:

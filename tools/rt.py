@@ -773,12 +773,29 @@ def _every(key, start, end, step):
 
 
 _SKIP_MOVIES = _every("ESC/A", 3, 40, 1.5)  # /A: GetAsyncKeyState only, so the menus never see it
+# Front end -> arcade race (zero-hook walk checked with screenshots, fast start; the main menu is up at ~10 s):
+# 1 PLAYER, DOWN to ARCADE, world SANDY BAY, track DIG-A-BRICK, LAPS 2, ENTER NAME (the tick is preselected),
+# CHOOSE RACER, car, -> loading -> race (racing at ~50 s). /D = DirectInput only.
+_TO_RACE = "13:ENTER/D,15:DOWN/D,17:ENTER/D,20:ENTER/D,23:ENTER/D,26:ENTER/D,29:ENTER/D,32:ENTER/D,35:ENTER/D,38:ENTER/D"
+# name: (game command line, scripted keys, timeout s, what "reached" means, fast start)
 SCENARIOS = {
-    "boot": ("/windowed", "", 25, "start-up and intro movies, no input"),
-    "menu": ("/windowed", _SKIP_MOVIES, 55, "skip the intro movies, reach the front end"),
-    "race": ("/windowed", _SKIP_MOVIES + "," + _every("ENTER", 45, 75, 2.5), 90,
-             "front end, then ENTER through the menus towards a race"),
+    "boot": ("/windowed", "", 25, "start-up and the intro movies (DirectShow), no input", False),
+    "intro": ("/windowed", _SKIP_MOVIES, 55, "intro movies skipped with ESC, front end", False),
+    "menu": ("/windowed", "", 20, "front end main menu (fast start)", True),
+    "race": ("/windowed", _TO_RACE + ",50:UP/D:20000", 75, "arcade race Sandy Bay, accelerating 20 s", True),
 }
+
+
+def set_clock(speed=None, fixed_step=None, fast=None):
+    """Clock / fast-start options for lr2hook.dll (env vars, part of the result-cache key)."""
+    for k, v in (("LR2HOOK_SPEED", speed), ("LR2HOOK_FIXEDSTEP", fixed_step)):
+        if v is not None:
+            os.environ[k] = str(v)
+    if fast is not None:
+        if fast:
+            os.environ["LR2HOOK_FASTSTART"] = "1"
+        else:
+            os.environ.pop("LR2HOOK_FASTSTART", None)
 
 
 def cmd_scenario(a):
@@ -786,7 +803,9 @@ def cmd_scenario(a):
         print("scenarios: " + "; ".join(f"{k}: {v[3]}" for k, v in SCENARIOS.items()))
         return 2 if a.name != "list" else 0
     global GAME_ARGS
-    args, keys, timeout, what = SCENARIOS[a.name]
+    args, keys, timeout, what, fast = SCENARIOS[a.name]
+    if a.fast is None:
+        set_clock(fast=fast)
     if a.keys:
         keys = ",".join(k for k in (keys, a.keys) if k)
     GAME_ARGS = args.split()
@@ -823,7 +842,7 @@ def cmd_scenario(a):
     return {"pass": 0, "fail": 1}.get(r["verdict"], 2)
 
 
-CLOSE_WAIT = 30  # scenarios end with a normal close (WM_CLOSE) and wait this long before the kill
+CLOSE_WAIT = 60  # scenarios end with a normal close (WM_CLOSE) and wait this long before the kill
 
 
 def runtime_row(name, reached, nh, fh, uh, uhit):
@@ -894,8 +913,17 @@ def cmd_status(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+
+    def clock_args(p):
+        p.add_argument("--speed", default=None, help="game clocks run X times faster than wall time (e.g. 4)")
+        p.add_argument("--fixed-step", dest="fixed_step", default=None,
+                       help="deterministic fake clock: microseconds of game time per presented frame (e.g. 16667)")
+        p.add_argument("--fast", dest="fast", action="store_true", default=None,
+                       help="fast start: the movie player returns at once (no intro movies)")
+        p.add_argument("--no-fast", dest="fast", action="store_false")
     sub.add_parser("build")
     p = sub.add_parser("run")
+    clock_args(p)
     p.add_argument("--keys", default=None, help='scripted input, e.g. "3:ESC,6.5:ENTER,8:DOWN:500" (seconds:key[:hold ms])')
     p.add_argument("--args", default=None, help="game command line (default: $LR2_GAME_ARGS or /windowed)")
     p.add_argument("--all", action="store_true", help="default allow (every hookable function)")
@@ -909,6 +937,7 @@ def main():
     p.add_argument("--fresh", action="store_true", help="ignore the result cache")
     p.add_argument("--units", action="store_true", help="per-unit hit summary (build-hook/rt/run.units.txt)")
     p = sub.add_parser("bisect")
+    clock_args(p)
     p.add_argument("--keys", default=None, help='scripted input, e.g. "3:ESC,6.5:ENTER,8:DOWN:500" (seconds:key[:hold ms])')
     p.add_argument("--args", default=None, help="game command line (default: $LR2_GAME_ARGS or /windowed)")
     p.add_argument("--from", dest="frm", default="known-good")
@@ -917,6 +946,7 @@ def main():
     p.add_argument("--reset", action="store_true", help="drop the result cache first")
     p.add_argument("--repeat", type=int, default=1, help="launches per configuration (fails if any fails)")
     p = sub.add_parser("unit")
+    clock_args(p)
     p.add_argument("--keys", default=None, help='scripted input, e.g. "3:ESC,6.5:ENTER,8:DOWN:500" (seconds:key[:hold ms])')
     p.add_argument("--args", default=None, help="game command line (default: $LR2_GAME_ARGS or /windowed)")
     p.add_argument("unit")
@@ -934,13 +964,15 @@ def main():
     p.add_argument("--unit", default=None, help="list the hit functions of these units (comma-separated)")
     p.add_argument("--top", type=int, default=8)
     p = sub.add_parser("scenario")
-    p.add_argument("name", help="boot | menu | race | list")
+    clock_args(p)
+    p.add_argument("name", help="boot | intro | menu | race | list")
     p.add_argument("--timeout", type=int, default=0)
     p.add_argument("--zero", action="store_true", help="zero hooks (original code) for comparison")
     p.add_argument("--shots", default=None, help='back-buffer screenshots: "5,12.5,30" (seconds) or "every:N"')
     p.add_argument("--keys", default=None, help="extra scripted keys appended to the scenario's own")
     p.add_argument("--fresh", action="store_true")
     p = sub.add_parser("play", help="interactive: all hooks, real keyboard/mouse, long timeout, normal close")
+    clock_args(p)
     p.add_argument("--zero", action="store_true", help="zero hooks (original code)")
     p.add_argument("--minutes", type=int, default=60)
     p.add_argument("--args", default=None)
@@ -956,6 +988,7 @@ def main():
         GAME_ARGS = a.args.split()
     if getattr(a, "keys", None):
         os.environ["LR2HOOK_KEYS"] = a.keys  # read by lr2hook.dll; part of the result-cache key
+    set_clock(getattr(a, "speed", None), getattr(a, "fixed_step", None), getattr(a, "fast", None))
     return {"build": cmd_build, "run": cmd_run, "bisect": cmd_bisect, "unit": cmd_unit, "status": cmd_status, "addr": cmd_addr, "ramp": cmd_ramp, "show": cmd_show, "scenario": cmd_scenario, "play": cmd_play, "interactive": cmd_play}[a.cmd](a)
 
 
