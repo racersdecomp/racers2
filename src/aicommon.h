@@ -58,12 +58,16 @@ public:
 };
 
 // The game state object that 0x53e3c0 points at. Only the used fields are named.
+class cAIObject;
+
 struct sAIGame {
 	int m_unk0x00;  // 0x00
 	int m_unk0x04;  // 0x04
 	int m_unk0x08;  // 0x08
 	int m_unk0x0c;  // 0x0c
 	int m_unk0x10;  // 0x10
+	char m_unk0x14[0x28 - 0x14];
+	cAIObject* m_unk0x28[4]; // 0x28 the players
 };
 
 extern sAIGame* g_unk0x53e3c0;

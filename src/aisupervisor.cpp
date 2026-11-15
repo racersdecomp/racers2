@@ -1,5 +1,6 @@
 #include "aisupervisor.h"
 
+#include "asmmem.h"
 #include "camera.h"
 #include "checkpoint.h"
 #include "controller.h"
@@ -142,10 +143,12 @@ void cAIObject::FUN_0044a1b0(float p_time)
 				return;
 			}
 		}
+	}
+	else {
+		m_unk0x194 = 0.0f;
 		m_unk0x198 = 0.0f;
 		return;
 	}
-	m_unk0x194 = 0.0f;
 	m_unk0x198 = 0.0f;
 }
 
@@ -192,7 +195,7 @@ void cAIObject::VTable0x3c(int p_name, int p_data)
 		((cAIDriver*) p_data)->VTable0x60();
 	}
 	if (name->FUN_inline_Equals(&g_unk0x576fe0)) {
-		VTable0x80(3, 42.0f, 0);
+		VTable0x80(3, 170.0f, 0);
 	}
 	if (name->FUN_inline_Equals(&g_unk0x576f98)) {
 		VTable0x80(9, 200.0f, 0);
@@ -293,10 +296,10 @@ int cAIObject::FUN_0044a870()
 	if (m_unk0x1a4 > 0.0f) {
 		return 5;
 	}
-	if (m_unk0xdc == 2) {
-		return 3;
+	if (m_unk0xdc != 2) {
+		return m_unk0x120->m_unk0x3c != 1 ? 4 : 7;
 	}
-	return (-(unsigned int) (m_unk0x120->m_unk0x3c != 1) & 0xfffffffd) + 7;
+	return 3;
 }
 
 // FUNCTION: LEGORACERS2 0x44ab90
@@ -460,14 +463,92 @@ void cAIObject::FUN_0044afb0()
 }
 
 // FUNCTION: LEGORACERS2 0x44b0a0
-int FUN_0044b0a0(cAIObject* p_object)
+int __fastcall FUN_0044b0a0(cAIObject* p_object)
 {
 	cAIEntity* entity = g_unk0x5544a4->FUN_00490130(p_object);
 	if (entity == 0) {
-		return 0;
+		return (int) entity;
 	}
 	if (entity->m_unk0x180 == 7) {
 		return entity->m_unk0x184 == 5;
 	}
 	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x44a5f0
+void cAIReplay::FUN_0044a5f0(sAIReplayTarget* p_object)
+{
+	unsigned int count = m_unk0x0c;
+	if (count == m_unk0x04) {
+		m_unk0x00 = 0;
+		p_object->m_unk0x70 = 1.0f;
+	}
+	else {
+		unsigned int step = count < m_unk0x04 - 1 ? 3 : m_unk0x10;
+		if (m_unk0x08 % step == 0) {
+			sVec3* position = (sVec3*) ((char*) this + count * 16 + 0x14);
+			m_unk0x46514 = *position;
+			m_unk0x46520.FUN_004a5440(*(sPackedQuat*) ((char*) this + (count + 2) * 16));
+			m_unk0x0c = m_unk0x0c + 1;
+			m_unk0x08 = m_unk0x08 + 1;
+		}
+		else {
+			sQuat current;
+			current.FUN_004a5440(m_unk0x14[count].m_rot);
+			sQuat previous;
+			previous.FUN_004a5440(m_unk0x14[m_unk0x0c - 1].m_rot);
+			float t = (float) (int) (m_unk0x08 % step) / (float) (int) step;
+			m_unk0x46514.FUN_004a4ce0(m_unk0x14[m_unk0x0c].m_pos, m_unk0x14[m_unk0x0c - 1].m_pos, t);
+			m_unk0x46520.FUN_004a5780(current, previous, t);
+			p_object->m_unk0x70 = 0.75f;
+			m_unk0x08 = m_unk0x08 + 1;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x44a710
+void cAIReplay::FUN_0044a710()
+{
+	if (g_unk0x554474->m_unk0x58 == 2 && m_unk0x0c < 18000) {
+		if (m_unk0x08 % 3 == 0) {
+			m_unk0x14[m_unk0x0c].m_pos = m_unk0x46514;
+			sPackedQuat* packed = &m_unk0x14[m_unk0x0c].m_rot;
+			m_unk0x0c = m_unk0x0c + 1;
+			packed->FUN_004a5380(m_unk0x46520);
+		}
+		m_unk0x08 = m_unk0x08 + 1;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x44a780
+void cAIReplay::FUN_0044a780(int p_save)
+{
+	cAIReplay* target;
+	char* copyDestination;
+	if (m_unk0x46530 == 1) {
+		m_unk0x10 = m_unk0x08 % 3;
+		if (m_unk0x10 == 0) {
+			m_unk0x10 = 3;
+		}
+		target = g_unk0x53e3c0->m_unk0x28[m_unk0x46534]->m_unk0x11c;
+		if (m_unk0x0c < 18000) {
+			m_unk0x04 = m_unk0x0c;
+			m_unk0x14[m_unk0x0c].m_pos = m_unk0x46514;
+			sPackedQuat* packed = &m_unk0x14[m_unk0x0c].m_rot;
+			packed->FUN_004a5380(m_unk0x46520);
+			if (p_save == 1) {
+				p_save = (int) &m_unk0x14;
+				copyDestination = (char*) &target->m_unk0x14;
+				COPY_VARS(copyDestination, p_save, 0x46500, copyReplay);
+				target->m_unk0x04 = m_unk0x04;
+				target->m_unk0x10 = m_unk0x10;
+			}
+		}
+		target->m_unk0x00 = 1;
+		target->m_unk0x08 = 0;
+		target->m_unk0x0c = 0;
+		m_unk0x04 = 0;
+		m_unk0x08 = 0;
+		m_unk0x0c = 0;
+	}
 }

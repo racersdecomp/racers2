@@ -183,7 +183,8 @@ public:
 
 struct sAIVoiceRecord;
 
-int FUN_0044b0a0(class cAIObject* p_object);
+class cAIObject;
+int __fastcall FUN_0044b0a0(cAIObject* p_object);
 
 // SIZE 0x1f4
 // VTABLE: LEGORACERS2 0x5318b0
