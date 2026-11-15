@@ -81,8 +81,8 @@ float g_unk0x571cb0 = g_unk0x52f2d0 / c_unk0x532d64;
 
 // FUNCTION: LEGORACERS2 0x4731f0
 cUnk0x4731f0::cUnk0x4731f0()
+	: m_unk0x00(0)
 {
-	m_unk0x00 = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x473210

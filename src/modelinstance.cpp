@@ -143,6 +143,11 @@ void cUnk0x48::FUN_004a9b40()
 	}
 }
 
+static inline float FUN_inline_ModelRadius(cModel* p_model)
+{
+	return p_model->m_radius;
+}
+
 // FUNCTION: LEGORACERS2 0x4a9bd0
 void cUnk0x48::FUN_004a9bd0()
 {
@@ -156,7 +161,7 @@ void cUnk0x48::FUN_004a9bd0()
 			g_renderer->VTable0x3c(FUN_004a9d20(), radius, model->m_unk0x04, &m_unk0xd4);
 		}
 		else {
-			g_renderer->VTable0x3c(&m_pos, model->m_radius, model->m_unk0x04, &m_unk0xd4);
+			g_renderer->VTable0x3c(&m_pos, FUN_inline_ModelRadius(model), model->m_unk0x04, &m_unk0xd4);
 		}
 
 		if (m_bits.m_bit1 == 1 && m_unk0xbc > 0.026666667f) {

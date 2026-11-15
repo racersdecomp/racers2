@@ -41,17 +41,17 @@ int cTerrain2::FUN_004c3f40(int p_x, int p_z, float* p_out)
 		return 0;
 	}
 
-	if (m_width - 1 <= p_x) {
+	if (p_x >= m_width - 1) {
 		return 0;
 	}
 
-	if (m_height - 1 <= p_z) {
+	if (p_z >= m_height - 1) {
 		return 0;
 	}
 
 	sTerrainTile* tile = FUN_004cb680(p_x, p_z);
 
-	if (m_tileW <= (p_x - tile->m_originX) + 1 || m_tileH <= (p_z - tile->m_originY) + 1) {
+	if ((p_x - tile->m_originX) + 1 >= m_tileW || (p_z - tile->m_originY) + 1 >= m_tileH) {
 		tile = 0;
 	}
 
@@ -260,10 +260,10 @@ void cTerrain2::FUN_004c4bf0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1,
 {
 	p_hull->m_mesh.m_numTris = 0;
 	p_hull->m_mesh.m_numVerts = 0;
-	int nz = p_z1 - p_z0;
 	int nx = p_x1 - p_x0;
+	int nz = p_z1 - p_z0;
 
-	if (nz * nx > 0x48) {
+	if (nx * nz > 0x48) {
 		if (nx > 9) {
 			nx = 9;
 			p_x0 = (p_x1 + -9 + p_x0) / 2;
@@ -303,10 +303,10 @@ int cTerrain2::FUN_004c4d30(const sVec3* p_pos, float p_radius, int* p_xMin, int
 	*p_zMin = FUN_inline_TerrainFloatToInt((cz - rz) - 0.5f);
 	*p_zMax = FUN_inline_TerrainFloatToInt((rz + cz) + 0.5f);
 
-	if (*p_xMax < 1 || *p_zMax < 1) {
-		outside = 1;
-	} else {
+	if (*p_xMax > 0 && *p_zMax > 0) {
 		outside = 0;
+	} else {
+		outside = 1;
 	}
 
 	if (*p_xMin < 0) {
@@ -325,11 +325,14 @@ int cTerrain2::FUN_004c4d30(const sVec3* p_pos, float p_radius, int* p_xMin, int
 		*p_zMax = m_height - 1;
 	}
 
+	int bad;
 	if (*p_xMin < m_width - 1 && *p_zMin < m_height - 1) {
-		return !outside;
+		bad = 0;
+	} else {
+		bad = 1;
 	}
 
-	return 0;
+	return !(bad | outside);
 }
 
 // The terrain's lowest corner (the placeholder owner class is really cTerrain2).

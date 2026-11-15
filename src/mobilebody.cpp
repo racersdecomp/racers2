@@ -204,11 +204,14 @@ void cMobileBody::FUN_004a6480()
 // FUNCTION: LEGORACERS2 0x4a64c0
 void cMobileBody::FUN_004a64c0()
 {
-	m_unk0xc0.m_x = m_unk0x124 * m_unk0xa8.m_x;
-	m_unk0xc0.m_y = m_unk0x124 * m_unk0xa8.m_y;
-	m_unk0xc0.m_z = m_unk0x124 * m_unk0xa8.m_z;
-	m_unk0xcc = m_unk0xb4;
-	m_unk0xcc.FUN_004a4e00(m_unk0xd8);
+	float invMass = m_unk0x124;
+	sVec3& ang = m_unk0xb4;
+	sVec3& angVel = m_unk0xcc;
+	m_unk0xc0.m_x = invMass * m_unk0xa8.m_x;
+	m_unk0xc0.m_y = invMass * m_unk0xa8.m_y;
+	m_unk0xc0.m_z = invMass * m_unk0xa8.m_z;
+	angVel = ang;
+	angVel.FUN_004a4e00(m_unk0xd8);
 
 	float speed = m_unk0xc0.m_z * m_unk0xc0.m_z + m_unk0xc0.m_y * m_unk0xc0.m_y + m_unk0xc0.m_x * m_unk0xc0.m_x;
 	if (speed > g_unk0x5790dc) {
@@ -220,15 +223,15 @@ void cMobileBody::FUN_004a64c0()
 		m_unk0xc0.m_y = scale * m_unk0xc0.m_y;
 		m_unk0xc0.m_z = scale * m_unk0xc0.m_z;
 	}
-	float spin = m_unk0xcc.m_z * m_unk0xcc.m_z + m_unk0xcc.m_y * m_unk0xcc.m_y + m_unk0xcc.m_x * m_unk0xcc.m_x;
+	float spin = angVel.m_z * angVel.m_z + angVel.m_y * angVel.m_y + angVel.m_x * angVel.m_x;
 	if (spin > g_unk0x579124) {
 		float scale = (float) sqrt(g_unk0x579124 / spin);
-		m_unk0xb4.m_x = scale * m_unk0xb4.m_x;
-		m_unk0xb4.m_y = scale * m_unk0xb4.m_y;
-		m_unk0xb4.m_z = scale * m_unk0xb4.m_z;
-		m_unk0xcc.m_x = scale * m_unk0xcc.m_x;
-		m_unk0xcc.m_y = scale * m_unk0xcc.m_y;
-		m_unk0xcc.m_z = scale * m_unk0xcc.m_z;
+		ang.m_x = scale * ang.m_x;
+		ang.m_y = scale * ang.m_y;
+		ang.m_z = scale * ang.m_z;
+		angVel.m_x = scale * angVel.m_x;
+		angVel.m_y = scale * angVel.m_y;
+		angVel.m_z = scale * angVel.m_z;
 	}
 }
 
@@ -448,14 +451,16 @@ void cUnk0x54::FUN_004a6ec0(sVec3* p_out)
 // FUNCTION: LEGORACERS2 0x4a6f00
 void cMobileBody::FUN_004a6f00(const sVec3* p_rel, sVec3* p_out)
 {
-	cMobileBody* parent = m_unk0xa4;
-	if (!parent->VTable0x00(0)) {
-		p_out->m_x = 0.0f;
-		p_out->m_y = 0.0f;
-		p_out->m_z = 0.0f;
+	sVec3 r;
+	if (!m_unk0xa4->VTable0x00(0)) {
+		r.m_x = 0.0f;
+		r.m_y = 0.0f;
+		r.m_z = 0.0f;
+		*p_out = r;
 		return;
 	}
-	sVec3 r = *p_rel;
+	cMobileBody* parent = m_unk0xa4;
+	r = *p_rel;
 	r.FUN_004a4e00(*parent->GetMatrix());
 	// p_out = parent velocity + parent angular velocity x r
 	float x = r.m_z * parent->m_unk0xcc.m_y - r.m_y * parent->m_unk0xcc.m_z;

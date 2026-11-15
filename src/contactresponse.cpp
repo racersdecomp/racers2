@@ -144,7 +144,7 @@ float FUN_004fc4e0(float p_x)
 		clamped = p_x;
 	}
 
-	return (clamped - 5.0f) * g_unk0x533b9c * g_unk0x537234 + 0.3f;
+	return (clamped - 5.0f) * g_unk0x537234 * g_unk0x533b9c + 0.3f;
 }
 
 // Splits a unit of weight between two masses in inverse proportion.

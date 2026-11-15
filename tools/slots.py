@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 """Machine-wide slot pool: limit how many heavy jobs (builds) run at once, across all worktrees.
 
-  slots.sh run <pool> <max> [--weight W] [--timeout SEC] [--quiet] -- cmd args...
-  slots.sh status [pool]
+  slots.sh run <pool> <max> [--weight W] [--cpu N] [--class C] [--timeout SEC] [--quiet] -- cmd args...
+  slots.sh status [pool]     (no argument: every pool plus the CPU budget by class)
   slots.sh clean <pool>          drop stale holders now
 
 `run` blocks until W units (default 1) of the pool's <max> units are free, runs the command with the
@@ -12,6 +12,12 @@ a short-lived mkdir lock (.lock) serialises the check-and-take. A holder is stal
 its PID is gone, or its heartbeat file mtime is older than STALE_S (the holder touches it every
 HEARTBEAT_S; covers a reused PID or a frozen holder). Waiters poll with jitter, oldest waiter wins
 (a ticket file w-*.json is kept while waiting; a newer waiter never overtakes an older one that fits).
+GLOBAL CPU BUDGET (machine-wide, LR2_CPU_BUDGET threads, default 20): `--cpu N` additionally draws N threads from
+one budget shared by all pools, with priority classes (--class or LR2_CPU_CLASS, default build):
+verify (= ship/land) > build (cmp.sh, precheck, rt build) > game (rt.py launches) > equiv > perm. A waiting higher
+class that can run gets freed units before any lower class; same class is FIFO. perm is background filler: at
+most budget-8 threads. Pool "-" = budget only (no pool). Callers declare real thread use. In python:
+`with slots.hold(cpu=8, cls="equiv"): ...`. LR2_NOSLOT=1 skips everything.
 Environment: LR2_SLOTS_TIMEOUT (default 5400 s), LR2_SLOTS_DIR (override the state root).
 """
 import ctypes
@@ -127,22 +133,71 @@ def scan(d, prefix, drop_stale=True):
     return out
 
 
+CPU_POOL = 'cpu'
+# priority classes of the global CPU budget: lower rank wins freed units
+RANKS = {'verify': 0, 'ship': 0, 'land': 0, 'build': 1, 'game': 2, 'equiv': 3, 'perm': 4}
+PERM_HEADROOM = 8          # permuter (rank 4) may hold at most budget - PERM_HEADROOM threads
+
+
+def cpu_budget():
+    return int(os.environ.get('LR2_CPU_BUDGET', '20'))
+
+
+def pool_free(pool, mx):
+    if pool == '-':
+        return 10 ** 9
+    return mx - sum(int(h.get('weight', 1)) for h in scan(pool_dir(pool), 'h-'))
+
+
+class _Null:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        pass
+
+
 def try_take(d, mx, w, me, ticket):
-    """Under the lock: take w units if free and no older waiter that fits is ahead of us."""
-    with Lock(d):
-        holders = scan(d, 'h-')
-        used = sum(int(h.get('weight', 1)) for h in holders)
-        waiters = [x for x in scan(d, 'w-') if x['_file'] != ticket]
-        free = mx - used
-        for x in waiters:
-            if x['seq'] < me['seq'] and int(x.get('weight', 1)) <= free:
-                return None  # an older waiter will take what is free
-        if w <= free or (not holders and w > mx):  # an oversized job may run alone
-            path = os.path.join(d, 'h-%s.json' % me['id'])
-            with open(path, 'w') as f:
-                json.dump(me, f)
-            return path
-    return None
+    """Under the locks: take w pool units and me['cpu'] budget threads if free and no waiter that should go first
+    (an older waiter of the same pool that fits; any higher-priority cpu waiter that could run; an older same-class
+    cpu waiter that fits) is ahead of us. Returns the holder file paths or None."""
+    cpu = int(me.get('cpu', 0))
+    cd = pool_dir(CPU_POOL) if cpu else None
+    with (Lock(cd) if cd else _Null()):
+        with (Lock(d) if d else _Null()):
+            if d:
+                holders = scan(d, 'h-')
+                used = sum(int(h.get('weight', 1)) for h in holders)
+                waiters = [x for x in scan(d, 'w-') if x['_file'] != ticket]
+                free = mx - used
+                for x in waiters:
+                    if x['seq'] < me['seq'] and int(x.get('weight', 1)) <= free and int(x.get('rank', 0)) <= int(me.get('rank', 0)):  # a lower-priority older waiter must not block (deadlocks with the cpu rule below)
+                        return None  # an older waiter will take what is free
+                if not (w <= free or (not holders and w > mx)):  # an oversized job may run alone
+                    return None
+            if cpu:
+                budget = cpu_budget()
+                hs = scan(cd, 'h-')
+                cfree = budget - sum(int(h['cpu']) for h in hs)
+                if me['cls'] == 'perm' and sum(int(h['cpu']) for h in hs if h['cls'] == 'perm') + cpu > budget - PERM_HEADROOM:
+                    return None
+                if cpu > cfree:
+                    return None
+                for x in scan(cd, 'w-'):
+                    if x['_file'] == ticket:
+                        continue
+                    if x['rank'] < me['rank'] and pool_free(x['pool'], int(x['max'])) >= int(x['weight']):
+                        return None  # a higher class is waiting and can run as soon as units free up
+                    if x['rank'] == me['rank'] and x['seq'] < me['seq'] and int(x['cpu']) <= cfree:
+                        return None
+            paths = []
+            for dd in (d, cd):
+                if dd:
+                    path = os.path.join(dd, 'h-%s.json' % me['id'])
+                    with open(path, 'w') as f:
+                        json.dump(me, f)
+                    paths.append(path)
+            return paths
 
 
 def heartbeat(paths, stop):
@@ -154,10 +209,108 @@ def heartbeat(paths, stop):
                 pass
 
 
+class Held:
+    """Pool units + CPU-budget threads held by this process until release()."""
+
+    def __init__(self, paths, stop):
+        self.paths, self.stop = paths, stop
+
+    def release(self):
+        self.stop.set()
+        for p in self.paths:
+            try:
+                os.remove(p)
+            except OSError:
+                pass
+
+
+def _drop(tickets, stop):
+    stop.set()
+    for t in tickets:
+        try:
+            os.remove(t)
+        except OSError:
+            pass
+
+
+def acquire(pool, mx, w=1, cpu=0, cls='build', timeout=None, quiet=False, cmd=''):
+    """Block until `w` units of pool `pool` (max `mx`; '-' = no pool) and `cpu` threads of the global budget are
+    free, honouring class priority. Returns a Held, or None on timeout."""
+    if timeout is None:
+        timeout = float(os.environ.get('LR2_SLOTS_TIMEOUT', TIMEOUT_DEFAULT))
+    if cls not in RANKS:
+        cls = 'build'
+    budget = cpu_budget()
+    if cpu:
+        cpu = max(1, min(int(cpu), budget - (PERM_HEADROOM if cls == 'perm' else 0)))
+    d = None if pool == '-' else pool_dir(pool)
+    pid = os.getpid()
+    ident = '%d-%d' % (pid, int(time.time() * 1000))
+    me = {'id': ident, 'pid': pid, 'weight': w, 'cmd': cmd[:200], 'cwd': os.getcwd(), 'since': time.time(),
+          'seq': time.time_ns(), 'cpu': cpu, 'cls': cls, 'rank': RANKS[cls], 'pool': pool, 'max': mx}
+    ticket = 'w-%s.json' % ident
+    tickets = [os.path.join(dd, ticket) for dd in ([d] if d else []) + ([pool_dir(CPU_POOL)] if cpu else [])]
+    for t in tickets:
+        with open(t, 'w') as f:
+            json.dump(me, f)
+    tstop = threading.Event()
+    threading.Thread(target=heartbeat, args=(list(tickets), tstop), daemon=True).start()
+    t0 = time.time()
+    told = False
+    try:
+        while True:
+            paths = try_take(d, mx, w, me, ticket)
+            if paths is not None:
+                break
+            if time.time() - t0 > timeout:
+                hs = scan(d, 'h-') if d else []
+                print('slots: timed out after %d s waiting for pool "%s" cpu=%d class=%s (%d/%s units in use by: %s). '
+                      'Raise LR2_SLOTS_TIMEOUT, or check `tools/slots.sh status`.' % (
+                          timeout, pool, cpu, cls, sum(int(h.get('weight', 1)) for h in hs), mx,
+                          '; '.join('pid %s %s' % (h['pid'], h['cwd']) for h in hs)), file=sys.stderr)
+                _drop(tickets, tstop)
+                return None
+            if not told and not quiet:
+                print('slots: waiting for pool "%s" (class %s, %d cpu threads of budget %d)...' % (pool, cls, cpu, budget),
+                      file=sys.stderr, flush=True)
+                told = True
+            time.sleep(0.5 + random.random())
+    except BaseException:
+        _drop(tickets, tstop)
+        raise
+    _drop(tickets, tstop)
+    hstop = threading.Event()
+    threading.Thread(target=heartbeat, args=(list(paths), hstop), daemon=True).start()
+    if told and not quiet:
+        print('slots: got %s after %d s' % (pool, time.time() - t0), file=sys.stderr, flush=True)
+    return Held(paths, hstop)
+
+
+class hold:
+    """with slots.hold(cpu=8, cls='equiv'): ...  (in-process use by python tools; budget only, no pool)"""
+
+    def __init__(self, cpu, cls, timeout=None, quiet=True):
+        self.args = ('-', 0, 0, cpu, cls, timeout, quiet, 'in-process %s' % ' '.join(sys.argv)[:120])
+        self.h = None
+
+    def __enter__(self):
+        if not os.environ.get('LR2_NOSLOT'):
+            self.h = acquire(*self.args)
+            if self.h is None:
+                raise RuntimeError('slots: timed out waiting for the CPU budget')
+        return self
+
+    def __exit__(self, *a):
+        if self.h:
+            self.h.release()
+
+
 def cmd_run(args):
     timeout = float(os.environ.get('LR2_SLOTS_TIMEOUT', TIMEOUT_DEFAULT))
     w = 1
     quiet = False
+    cpu = 0
+    cls = os.environ.get('LR2_CPU_CLASS', 'build')
     rest = args
     pos = []
     while rest and rest[0] != '--':
@@ -166,6 +319,10 @@ def cmd_run(args):
             w = int(rest.pop(0))
         elif a == '--timeout':
             timeout = float(rest.pop(0))
+        elif a == '--cpu':
+            cpu = int(rest.pop(0))
+        elif a == '--class':
+            cls = rest.pop(0)
         elif a == '--quiet':
             quiet = True
         else:
@@ -175,63 +332,22 @@ def cmd_run(args):
         return 2
     pool, mx = pos[0], int(pos[1])
     command = rest[1:]
-    d = pool_dir(pool)
-    pid = os.getpid()
-    ident = '%d-%d' % (pid, int(time.time() * 1000))
-    me = {'id': ident, 'pid': pid, 'weight': w, 'cmd': ' '.join(command)[:200], 'cwd': os.getcwd(),
-          'since': time.time(), 'seq': time.time_ns()}
-    ticket = 'w-%s.json' % ident
-    tpath = os.path.join(d, ticket)
-    with open(tpath, 'w') as f:
-        json.dump(me, f)
-    stop = threading.Event()
-    threading.Thread(target=heartbeat, args=([tpath], stop), daemon=True).start()
-    t0 = time.time()
-    told = False
-    hpath = None
+    h = acquire(pool, mx, w, cpu, cls, timeout, quiet, ' '.join(command))
+    if h is None:
+        return 75
     try:
-        while True:
-            hpath = try_take(d, mx, w, me, ticket)
-            if hpath:
-                break
-            if time.time() - t0 > timeout:
-                hs = scan(d, 'h-')
-                print('slots: timed out after %d s waiting for pool "%s" (%d/%d units in use by: %s). '
-                      'Raise LR2_SLOTS_TIMEOUT, or check `tools/slots.sh status %s`.' % (
-                          timeout, pool, sum(int(h.get('weight', 1)) for h in hs), mx,
-                          '; '.join('pid %s %s' % (h['pid'], h['cwd']) for h in hs), pool), file=sys.stderr)
-                return 75
-            if not told and not quiet:
-                hs = scan(d, 'h-')
-                print('slots: waiting for pool "%s" (%d/%d in use)...' % (
-                    pool, sum(int(h.get('weight', 1)) for h in hs), mx), file=sys.stderr, flush=True)
-                told = True
-            time.sleep(0.5 + random.random())
-        stop.set()
-        try:
-            os.remove(tpath)
-        except OSError:
-            pass
-        stop = threading.Event()
-        threading.Thread(target=heartbeat, args=([hpath], stop), daemon=True).start()
-        if told and not quiet:
-            print('slots: got %s after %d s' % (pool, time.time() - t0), file=sys.stderr, flush=True)
-        try:
-            return subprocess.call(command)
-        except KeyboardInterrupt:
-            return 130
-        except FileNotFoundError:
-            exe = shutil.which(command[0])
-            print('slots: cannot run %s' % command[0], file=sys.stderr)
-            return 127
+        return subprocess.call(command)
+    except KeyboardInterrupt:
+        return 130
+    except FileNotFoundError:
+        print('slots: cannot run %s' % command[0], file=sys.stderr)
+        return 127
     finally:
-        stop.set()
-        for p in (hpath, tpath):
-            if p:
-                try:
-                    os.remove(p)
-                except OSError:
-                    pass
+        h.release()
+
+
+def _cls_match(h, cl):
+    return h['cls'] == cl or (cl == 'verify' and h['cls'] in ('ship', 'land'))
 
 
 def cmd_status(args):
@@ -240,6 +356,17 @@ def cmd_status(args):
     for pool in pools:
         d = pool_dir(pool)
         hs, ws = scan(d, 'h-'), scan(d, 'w-')
+        if pool == CPU_POOL:
+            print('CPU budget: %d/%d threads in use, %d waiting (LR2_CPU_BUDGET)' % (sum(int(h['cpu']) for h in hs), cpu_budget(), len(ws)))
+            for cl in ('verify', 'build', 'game', 'equiv', 'perm'):
+                mine = [h for h in hs if _cls_match(h, cl)]
+                print('  class %-7s rank %d: %2d threads in %d jobs, %d waiting' % (
+                    cl, RANKS[cl], sum(int(h['cpu']) for h in mine), len(mine), len([x for x in ws if _cls_match(x, cl)])))
+            for h in hs:
+                print('  held  pid %-6s cpu=%-2s %-6s %4d s  %s  [%s]' % (h['pid'], h['cpu'], h['cls'], time.time() - h['since'], h['cmd'][:50], h['cwd']))
+            for x in ws:
+                print('  wait  pid %-6s cpu=%-2s %-6s %4d s  %s' % (x['pid'], x['cpu'], x['cls'], time.time() - x['since'], x['cmd'][:50]))
+            continue
         print('pool %s: %d units held by %d, %d waiting' % (pool, sum(int(h.get('weight', 1)) for h in hs), len(hs), len(ws)))
         for h in hs:
             print('  held  pid %-6s w=%s %4d s  %s  [%s]' % (h['pid'], h.get('weight', 1), time.time() - h['since'], h['cmd'][:60], h['cwd']))

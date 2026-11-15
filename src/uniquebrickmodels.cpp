@@ -125,9 +125,9 @@ void cUniqueBricks::FUN_00404a40(int p_turn)
 void cUniqueBricks::FUN_00404e00()
 {
 	for (int i = m_count - 1; i >= 0; i--) {
-		sUniqueBrickVariant* variants = FUN_inline_Variants(&m_bricks[i]);
+		sUniqueBrick* brick = &m_bricks[i];
 		for (int v = 3; v >= 0; v--) {
-			cModel* model = variants[v].m_model;
+			cModel* model = FUN_inline_Variants(brick)[v].m_model;
 			if (model) {
 				if (v == 0) {
 					g_modelCache.FUN_004a7a70(model);
@@ -490,9 +490,8 @@ void cUniqueBricks::FUN_00405820(sUniqueBrick* p_brick)
 			cVertexBufferView* vb = ((sModelMesh*) ((char*) model->m_groups->m_meshes + offset))->m_unk0x0c;
 			vb->VTable0x04(0, vb->VTable0x30(), 0, 0);
 			vb->VTable0x4c(0);
-			int n = vb->VTable0x30();
-			if (n > 0) {
-				do {
+			for (int n = vb->VTable0x30(); n > 0; n--) {
+				{
 					sVec3* p = vb->VTable0x58();
 					if (p->m_x < min.m_x) {
 						min.m_x = p->m_x;
@@ -513,8 +512,7 @@ void cUniqueBricks::FUN_00405820(sUniqueBrick* p_brick)
 						max.m_z = p->m_z;
 					}
 					vb->VTable0x50();
-					n--;
-				} while (n != 0);
+				}
 			}
 			vb->VTable0x08(0);
 		}

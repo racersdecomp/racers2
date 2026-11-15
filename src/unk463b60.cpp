@@ -100,8 +100,9 @@ cCharBuilder::cCharBuilder()
 	m_unk0x279c = 0;
 	m_unk0x27a0 = 0;
 	m_unk0x27a4 = 0;
-	m_unk0x273c[0] = -1;
-	m_unk0x273c[1] = -1;
+	for (int i = 0; i < 2; i++) {
+		m_unk0x273c[i] = -1;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x463f20
