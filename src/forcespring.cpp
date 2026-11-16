@@ -40,6 +40,13 @@ int cForceConstraint::FUN_004fba30()
 
 // 0.3 (wheel.cpp)
 extern const float g_unk0x5368dc;
+// 0.03 (wheel.cpp)
+extern const float g_unk0x5368d8;
+
+inline float FUN_inline_LengthSq3(float p_x, float p_y, float p_z)
+{
+	return (p_x * p_x + p_y * p_y) + p_z * p_z;
+}
 
 // FUNCTION: LEGORACERS2 0x4fbab0
 int cForceConstraint::FUN_004fbab0()
@@ -54,83 +61,75 @@ int cForceConstraint::FUN_004fbab0()
 
 	m_unk0xbc = 0;
 
-	sVec3 sep;
-	FUN_004cd870(&sep);
+	float dist;
+	{
+		sVec3 sep;
+		FUN_004cd870(&sep);
+		dist = m_unk0xc0.FUN_inline_Dot(sep);
+	}
 	sVec3* dir = &m_unk0xc0;
-	// rt6: the chains below are written with the original's grouping (race culprit)
-	float dist = ((sep.m_y * dir->m_y) + (sep.m_z * dir->m_z)) + (sep.m_x * dir->m_x);
-	if (0.0f <= dist) {
-		sVec3 rel;
-		FUN_004cd8c0(&rel);
-
-		sVec3 push;
-		push.m_x = 0.0f;
-		push.m_y = 0.0f;
-		push.m_z = 0.0f;
-		float v = ((rel.m_z * dir->m_z) + (rel.m_y * dir->m_y)) + (rel.m_x * dir->m_x);
-		sep.m_x = dir->m_x * v;
-		sep.m_y = dir->m_y * v;
-		sep.m_z = dir->m_z * v;
-		rel.m_x = rel.m_x - sep.m_x;
-		rel.m_y = rel.m_y - sep.m_y;
-		rel.m_z = rel.m_z - sep.m_z;
-
-		if (v < g_unk0x5368dc) {
-			sVec3 accel;
-			FUN_004cdc10(&accel);
-			float along = (accel.m_y * dir->m_y + accel.m_z * dir->m_z) + accel.m_x * dir->m_x;
-			if (along < 0.0f) {
-				along = -along;
-				push.m_x = dir->m_x * along;
-				push.m_y = dir->m_y * along;
-				push.m_z = dir->m_z * along;
-			}
-		}
-
-		float k = (0.03f * 0.5f - dist) * -16.0f;
-		float px;
-		float py;
-		float pz;
-		if (g_unk0x5368dc <= v) {
-			float c = g_unk0x5368dc * -7.0f;
-			px = dir->m_x * c;
-			py = dir->m_y * c;
-			pz = dir->m_z * c;
-		}
-		else {
-			px = sep.m_x * -7.0f;
-			py = sep.m_y * -7.0f;
-			pz = sep.m_z * -7.0f;
-		}
-
-		push.m_x = px + ((dir->m_x * k) + push.m_x);
-		push.m_y = (push.m_y + (dir->m_y * k)) + py;
-		push.m_z = ((k * dir->m_z) + push.m_z) + pz;
-		FUN_004cdc60(&m_unk0x5c, &push, dir);
-
-		float mass = AT(float, m_ends[1].m_body, 0x50);
-		float mass0 = AT(float, m_ends[0].m_body, 0x50);
-		if (mass < mass0) {
-			mass0 = mass;
-		}
-
-		float lengthSq = (rel.m_z * rel.m_z + rel.m_y * rel.m_y) + rel.m_x * rel.m_x;
-		if (lengthSq < 0.001f) {
-			FUN_004cd910(0);
-			return 0;
-		}
-
-		float scale = (float) sqrt((((m_unk0x5c.m_x * m_unk0x5c.m_x) + (m_unk0x5c.m_y * m_unk0x5c.m_y)) + (m_unk0x5c.m_z * m_unk0x5c.m_z)) / lengthSq) * mass0;
-		rel.m_x = scale * rel.m_x;
-		rel.m_y = rel.m_y * scale;
-		rel.m_z = rel.m_z * scale;
-		m_unk0x5c.m_x = m_unk0x5c.m_x - rel.m_x;
-		m_unk0x5c.m_y = m_unk0x5c.m_y - rel.m_y;
-		m_unk0x5c.m_z = m_unk0x5c.m_z - rel.m_z;
-		FUN_004cd910(0);
+	if (dist < 0.0f) {
 		return 0;
 	}
 
+	sVec3 rel;
+	FUN_004cd8c0(&rel);
+
+	sVec3 push;
+	push.FUN_inline_Set(0.0f, 0.0f, 0.0f);
+	float v = rel.FUN_inline_Dot(*dir);
+	sVec3 sep = *dir;
+	sep.m_x = sep.m_x * v;
+	sep.m_y = sep.m_y * v;
+	sep.m_z = sep.m_z * v;
+	rel -= sep;
+
+	if (v < g_unk0x5368dc) {
+		sVec3 accel;
+		FUN_004cdc10(&accel);
+		float along = accel.FUN_inline_Dot(*dir);
+		if (along < 0.0f) {
+			along = -along;
+			push = *dir;
+			push.m_x = push.m_x * along;
+			push.m_y = push.m_y * along;
+			push.m_z = push.m_z * along;
+		}
+	}
+
+	float limit = g_unk0x5368dc;
+	float k = (g_unk0x5368d8 * 0.5f - dist) * -16.0f;
+	sVec3 a = *dir;
+	a.m_x = a.m_x * k;
+	a.m_y = a.m_y * k;
+	a.m_z = a.m_z * k;
+	push += a;
+	sVec3 t;
+	if (v < limit) {
+		t = sep;
+		t *= -7.0f;
+	}
+	else {
+		v = limit * -7.0f;
+		t = *dir;
+		t *= v;
+	}
+	push += t;
+	sVec3* impulse = &m_unk0x5c;
+	FUN_004cdc60(impulse, &push, dir);
+
+	float mass = AT(float, m_ends[1].m_body, 0x50);
+	float mass0 = AT(float, m_ends[0].m_body, 0x50);
+	if (mass < mass0) {
+		mass0 = mass;
+	}
+
+	float lengthSq = rel.FUN_inline_LengthSq();
+	if (lengthSq >= 0.001f) {
+		rel *= (float) sqrt(FUN_inline_LengthSq3(impulse->m_x, impulse->m_y, impulse->m_z) / lengthSq) * mass0;
+		*impulse -= rel;
+	}
+	FUN_004cd910(0);
 	return 0;
 }
 
