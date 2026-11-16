@@ -164,7 +164,7 @@ inline int cLR2App::GetFrameRate()
 	return 30;
 }
 
-// FUNCTION: LEGORACERS2 0x49a6a0
+// FUNCTION: LEGORACERS2 0x49a6a0 FOLDED
 inline int cLR2App::VTable0x34()
 {
 	return m_unk0x10;

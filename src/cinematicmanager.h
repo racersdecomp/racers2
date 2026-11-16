@@ -168,6 +168,8 @@ struct sCineState {
 // VTABLE: LEGORACERS2 0x53241c
 class cCinematicManager : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cCinematicManager();
 	~cCinematicManager();
 	virtual void FUN_004a2f10();
@@ -180,6 +182,7 @@ public:
 	void FUN_0045bca0(int p_slot, float p_value);
 	void FUN_0045bcc0(int p_slot, sCineEntry* p_entry);
 	int FUN_0045bcf0(int p_arg);
+	virtual int VTable0x18(float p_time) { return FUN_0045bcf0(*(int*) &p_time); } // 0x45bcf0
 	int FUN_0045c210(int p_slot);
 
 	sCineState* m_unk0x58; // 0x58

@@ -78,6 +78,8 @@ struct sSkeletonDesc : public sGeneralMobileDesc {
 // VTABLE: LEGORACERS2 0x536500 cMobileBody
 class cSkeleton : public cUnk0x5308d0 {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int Body0x08() { return 0; }
 	cSkeleton(sSkeletonDesc* p_desc); // 0x4c1ee0, out of line
 
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
@@ -127,10 +129,12 @@ public:
 // VTABLE: LEGORACERS2 0x5365a4
 class cSkeletonFactory : public cObjectFactory {
 public:
+	// FUNCTION: LEGORACERS2 0x403920 FOLDED
+	int VTable0x08() { return 1; }
 	cSkeletonFactory(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
-	int VTable0x0c(int p_a, int p_b, int p_c, int p_d);
+	int VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned int p_dV);
 };
 
 #endif // SKELETON_H

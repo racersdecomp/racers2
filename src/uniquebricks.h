@@ -73,6 +73,8 @@ struct sUniqueBricksInit {
 // VTABLE: LEGORACERS2 0x52f68c
 class cUniqueBricks : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	// The inline constructor (w/g38, at 0x42a11d): every brick is default-constructed (its name and
 	// its four 0x28-byte records, the vector constructor iterator over 0x200 bricks).
 	cUniqueBricks(sObjectDesc* p_desc, const sUniqueBricksInit* p_init)

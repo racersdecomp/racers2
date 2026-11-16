@@ -627,7 +627,7 @@ float cStartLights::FUN_00410280()
 }
 
 // FUNCTION: LEGORACERS2 0x410330
-void cStartLights::FUN_00410330()
+void cStartLights::FUN_004aa790()
 {
 	m_lights.FUN_0040ef50();
 }

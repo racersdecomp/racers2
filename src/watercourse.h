@@ -208,6 +208,8 @@ struct sWaterSegment {
 // VTABLE: LEGORACERS2 0x537438
 class cWaterCourse : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cWaterCourse(sObjectDesc* p_desc); // 0x5004e0, out of line
 
 	virtual void FUN_004a2f10();           // 0x500580: build the meshes

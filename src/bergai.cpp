@@ -224,6 +224,19 @@ void cBergAIObject::FUN_0043e5c0(float p_time)
 	}
 }
 
+void cBergAIObject::VTable0x5c(sVec3* p_pos, int p_flag)
+{
+	((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x20(p_pos);
+	if (p_flag) {
+		sVec3* dst = &m_unk0x14c;
+		sVec3* pos = ((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x14();
+		*dst = *pos;
+		dst->m_x = m_unk0x130.m_x + dst->m_x;
+		dst->m_y = m_unk0x130.m_y + dst->m_y;
+		dst->m_z = m_unk0x130.m_z + dst->m_z;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x43e710
 void cBergAIObject::VTable0x60(sQuat* p_rot, int p_update)
 {

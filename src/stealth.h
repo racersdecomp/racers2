@@ -16,6 +16,8 @@ typedef cPickup cStealthVictim;
 // VTABLE: LEGORACERS2 0x533da0 cMobileBody
 class cStealth : public cWeapon {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cStealth(sGeneralMobileDesc* p_desc);
 	~cStealth();
 
