@@ -46,8 +46,10 @@ def main():
     for line in open(a.spec, encoding='utf-8'):
         line = line.split('#', 1)[0].strip()
         if line:
-            addr, name = line.split()
-            spec.append((int(addr, 16), name))
+            parts = line.split()
+            addr, name = parts[0], parts[1]
+            # optional third word FOLDED: a GAME fold group that can end up with a library survivor (L1e)
+            spec.append((int(addr, 16), name, len(parts) > 2 and parts[2].upper() == 'FOLDED'))
 
     # map: every alias -> section:offset
     where = {}
@@ -69,14 +71,19 @@ def main():
              os.path.relpath(a.spec, ROOT).replace('\\', '/'),
              '// Each SYMBOL is the one public name the PDB keeps for the (possibly ICF-folded) body.', '']
     missing = 0
-    for addr, name in spec:
+    for addr, name, folded in spec:
         key = where.get(name)
         sym = pub.get(key) if key else None
         if not sym:
             print('foldsyms: 0x%x %s: not in the map / no public at its address - left unannotated' % (addr, name))
             missing += 1
             continue
-        lines += ['// LIBRARY: LEGORACERS2 0x%x SYMBOL' % addr, '// ' + sym, '']
+        if folded:
+            # The address also carries `FUNCTION ... FOLDED` line annotations in src/; reccmp keeps a duplicate
+            # address only when the annotation is FOLDED, and a name starting with '?' is taken as a symbol.
+            lines += ['// LIBRARY: LEGORACERS2 0x%x FOLDED' % addr, '// ' + sym, '']
+        else:
+            lines += ['// LIBRARY: LEGORACERS2 0x%x SYMBOL' % addr, '// ' + sym, '']
     tmp = a.out + '.tmp'
     with open(tmp, 'w', newline='\r\n') as f:
         f.write('\n'.join(lines))

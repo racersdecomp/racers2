@@ -427,92 +427,409 @@ int sUnk0x554474::VTable0x18(float p_time)
 	return 1;
 }
 
+// The colour of a credits text style, built per assignment (bytes b, g, r, a).
+struct sCreditsColor {
+	sCreditsColor(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
+	{
+		m_b = p_b;
+		m_g = p_g;
+		m_r = p_r;
+		m_a = p_a;
+	}
+
+	unsigned char m_b; // 0x00
+	unsigned char m_g; // 0x01
+	unsigned char m_r; // 0x02
+	unsigned char m_a; // 0x03
+};
+
+// The text description as the credits code writes it (layout of sOverlayTextDesc; the position is one vector).
+// SIZE 0x34
+struct sCreditsTextDesc {
+	sCreditsTextDesc() : m_font(0), m_color(0xffffffff)
+	{
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
+		m_flags = 0;
+		m_layer = 0;
+		m_scale = 1.0f;
+		m_speed = 0;
+		m_viewport = 0;
+	}
+
+	struct sFont* m_font;  // 0x00
+	unsigned int m_color;  // 0x04
+	sVec2 m_pos;           // 0x08
+	sVec2 m_clip[2];       // 0x10
+	unsigned int m_flags;  // 0x20
+	int m_layer;           // 0x24
+	float m_scale;         // 0x28
+	float m_speed;         // 0x2c
+	int m_viewport;        // 0x30
+};
+
+// Credits: creates the 159 texts. The original writes one statement per text (no table): the string
+// id, the style (red headings, orange sub-headings, pale blue names) and the gap to the previous
+// text (0.1 for headings, none for names). The first text sits at m_unk0x2d4.
 // FUNCTION: LEGORACERS2 0x40c460
 void sGmTextList::FUN_0040c460()
 {
 	sHudFontHolder* fontHolder = g_unk0x5544c4;
 	sFont* font = (sFont*) fontHolder->m_unk0x0c;
 
-	m_unk0x2d8 = 0;
-	m_unk0x2dc = 0.0f;
-	m_unk0x2e0 = 1.0f;
-	m_unk0x2e4 = 1.0f;
+	m_unk0x2d8 = sVec2(0.0f, 0.0f);
+	m_unk0x2e0 = sVec2(1.0f, 1.0f);
 	m_unk0x2d4 = 0.55f;
 
-	// The three text styles: A (red, 1.3), B (orange, 1.2) and C (pale blue, 1.0).
-	sOverlayTextDesc descs[3];
-	descs[0].m_font = font;
-	descs[0].m_color = 0xffff5a5a;
-	descs[0].m_x = 0.5f;
-	descs[0].m_y = 0.0f;
-	descs[0].m_flags = 9;
-	descs[0].m_layer = 0;
-	descs[0].m_scale = 1.3f;
-	descs[0].m_speed = 1.0f;
-	descs[0].m_viewport = 0;
-	descs[1].m_font = font;
-	descs[1].m_color = 0xffffa000;
-	descs[1].m_x = 0.5f;
-	descs[1].m_y = 0.0f;
-	descs[1].m_flags = 9;
-	descs[1].m_layer = 0;
-	descs[1].m_scale = 1.2f;
-	descs[1].m_speed = 0.0f;
-	descs[1].m_viewport = 0;
-	descs[2].m_font = font;
-	descs[2].m_color = 0xffc3c3ff;
-	descs[2].m_x = 0.5f;
-	descs[2].m_y = 0.0f;
-	descs[2].m_flags = 9;
-	descs[2].m_layer = 0;
-	descs[2].m_scale = 1.0f;
-	descs[2].m_speed = 1.0f;
-	descs[2].m_viewport = 0;
+	sCreditsTextDesc red;
+	red.m_font = font;
+	red.m_pos = sVec2(0.5f, 0.0f);
+	red.m_color = *(unsigned int*) &sCreditsColor(0xff, 0x5a, 0x5a, 0xff);
+	red.m_flags = 9;
+	red.m_scale = 1.3f;
+	red.m_speed = 1.0f;
+	red.m_layer = 0;
+	red.m_viewport = 0;
 
-	// The texts in order: the string id and the style (0 A, 1 B, 2 C). A and B texts are put 0.1
-	// below the previous text, C texts directly below.
-	static const struct {
-		int m_id;
-		int m_style;
-	} items[159] = {
-	{0x248,0},{0x249,1},{0x21d,2},{0x24a,1},{0x21c,2},{0x295,1},{0x224,2},{0x24b,1},{0x220,2},{0x22c,2},
-	{0x223,2},{0x21e,2},{0x21f,2},{0x225,2},{0x24e,1},{0x22d,2},{0x24f,1},{0x221,2},{0x222,2},{0x250,1},
-	{0x22a,2},{0x251,1},{0x229,2},{0x22b,2},{0x228,2},{0x226,2},{0x330,2},{0x3a9,2},{0x252,1},{0x227,2},
-	{0x253,1},{0x26e,2},{0x293,2},{0x254,1},{0x331,2},{0x255,1},{0x26f,2},{0x256,1},{0x332,2},{0x25a,1},
-	{0x22e,2},{0x25b,1},{0x22f,2},{0x25c,1},{0x274,2},{0x374,0},{0x25d,1},{0x275,2},{0x25e,1},{0x276,2},
-	{0x373,0},{0x257,1},{0x271,2},{0x258,1},{0x272,2},{0x259,1},{0x273,2},{0x25f,0},{0x267,1},{0x27f,2},
-	{0x3b7,1},{0x3b8,2},{0x32e,1},{0x277,2},{0x32f,1},{0x27b,2},{0x278,2},{0x262,0},{0x263,1},{0x279,2},
-	{0x264,1},{0x27a,2},{0x3ad,2},{0x3ba,1},{0x380,2},{0x265,1},{0x27d,2},{0x381,2},{0x382,2},{0x3ae,2},
-	{0x3af,2},{0x266,1},{0x3b9,2},{0x27c,2},{0x27e,2},{0x383,2},{0x384,2},{0x385,2},{0x386,2},{0x387,2},
-	{0x3b0,2},{0x3b1,2},{0x3b2,2},{0x3b3,2},{0x3b4,2},{0x388,1},{0x389,2},{0x3ab,2},{0x3ac,2},{0x38a,1},
-	{0x38b,2},{0x38c,2},{0x38d,2},{0x38e,2},{0x268,0},{0x37e,1},{0x280,2},{0x37f,1},{0x341,2},{0x376,1},
-	{0x281,2},{0x3b5,2},{0x342,1},{0x343,2},{0x344,2},{0x345,2},{0x346,2},{0x3a6,2},{0x269,0},{0x377,1},
-	{0x282,2},{0x378,1},{0x283,2},{0x26a,0},{0x379,1},{0x284,2},{0x37a,1},{0x285,2},{0x37b,1},{0x286,2},
-	{0x37c,1},{0x287,2},{0x3a0,1},{0x3a1,2},{0x26b,0},{0x37d,1},{0x291,2},{0x3a4,1},{0x3a5,2},{0x26c,0},
-	{0x28f,2},{0x290,2},{0x339,2},{0x38f,2},{0x288,2},{0x289,2},{0x28a,2},{0x28b,2},{0x28c,2},{0x28d,2},
-	{0x28e,2},{0x33a,2},{0x3a7,2},{0x3a8,2},{0x3c0,2},{0x3c1,2},{0x3bd,2},{0x3be,2},{0x3bf,2},
-	};
+	sCreditsTextDesc blue;
+	blue.m_font = font;
+	blue.m_pos = sVec2(0.5f, 0.0f);
+	blue.m_color = *(unsigned int*) &sCreditsColor(0xc3, 0xc3, 0xff, 0xff);
+	blue.m_flags = 9;
+	blue.m_scale = 1.0f;
+	blue.m_speed = 1.0f;
+	blue.m_layer = 0;
+	blue.m_viewport = 0;
+
+	sCreditsTextDesc orange;
+	orange.m_font = font;
+	orange.m_pos = sVec2(0.5f, 0.0f);
+	orange.m_color = *(unsigned int*) &sCreditsColor(0xff, 0xa0, 0, 0xff);
+	orange.m_flags = 9;
+	orange.m_scale = 1.2f;
+	orange.m_layer = 0;
+	orange.m_viewport = 0;
 
 	sGmTextSlot* slot = (sGmTextSlot*) &m_items[0];
+	slot->FUN_0040e360(0x248, (sOverlayTextDesc*) &red, m_unk0x2d4, 1);
+	slot++;
+	slot->FUN_0040e360(0x249, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x21d, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x24a, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x21c, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x295, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x224, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x24b, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x220, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x22c, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x223, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x21e, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x21f, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x225, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x24e, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x22d, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x24f, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x221, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x222, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x250, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x22a, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x251, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x229, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x22b, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x228, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x226, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x330, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3a9, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x252, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x227, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x253, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x26e, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x293, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x254, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x331, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x255, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x26f, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x256, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x332, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x25a, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x22e, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x25b, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x22f, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x25c, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x274, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x374, (sOverlayTextDesc*) &red, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x25d, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x275, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x25e, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x276, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x373, (sOverlayTextDesc*) &red, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x257, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x271, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x258, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x272, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x259, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x273, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x25f, (sOverlayTextDesc*) &red, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x267, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x27f, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3b7, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3b8, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x32e, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x277, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x32f, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x27b, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x278, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x262, (sOverlayTextDesc*) &red, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x263, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x279, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x264, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x27a, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3ad, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3ba, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x380, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x265, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x27d, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x381, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x382, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3ae, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3af, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x266, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3b9, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x27c, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x27e, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x383, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x384, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x385, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x386, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x387, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3b0, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3b1, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3b2, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3b3, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3b4, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x388, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x389, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3ab, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3ac, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x38a, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x38b, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x38c, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x38d, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x38e, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x268, (sOverlayTextDesc*) &red, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x37e, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x280, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x37f, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x341, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x376, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x281, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3b5, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x342, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x343, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x344, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x345, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x346, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3a6, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x269, (sOverlayTextDesc*) &red, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x377, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x282, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x378, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x283, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x26a, (sOverlayTextDesc*) &red, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x379, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x284, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x37a, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x285, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x37b, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x286, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x37c, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x287, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3a0, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3a1, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x26b, (sOverlayTextDesc*) &red, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x37d, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x291, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3a4, (sOverlayTextDesc*) &orange, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3a5, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x26c, (sOverlayTextDesc*) &red, 0.1f, 0);
+	slot++;
+	slot->FUN_0040e360(0x28f, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x290, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x339, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x38f, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x288, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x289, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x28a, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x28b, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x28c, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x28d, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x28e, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x33a, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3a7, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3a8, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3c0, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3c1, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3bd, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3be, (sOverlayTextDesc*) &blue, 0.0f, 0);
+	slot++;
+	slot->FUN_0040e360(0x3bf, (sOverlayTextDesc*) &blue, 0.0f, 0);
 
-	// The first text sits at m_unk0x2d4.
-	sVec2 pos(descs[0].m_x, m_unk0x2d4 + descs[0].m_y);
-	slot->m_text = g_overlayManager.FUN_004b3470(&descs[0], items[0].m_id);
-	slot->FUN_0040e450();
-	slot->m_text->FUN_004b3b10(items[0].m_id, 9, 0);
-	if (slot->m_text != 0) {
-		slot->m_text->FUN_004b3950(0);
-		slot->m_text->FUN_004b3d40(&pos, -1);
-	}
-
-	int i;
-	for (i = 1; i < 159; i++) {
-		slot++;
-		int style = items[i].m_style;
-		slot->FUN_0040e360(items[i].m_id, &descs[style], style != 2 ? 0.1f : 0.0f, 0);
-	}
-
-	m_count = ((char*) slot - (char*) this) >> 2;
+	m_count = slot - (sGmTextSlot*) this;
 	if (m_count > 180) {
 		FUN_004ab2a0("Too Many Strings in credits.");
 	}
@@ -521,33 +838,21 @@ void sGmTextList::FUN_0040c460()
 	m_unk0x2e8 = -((((sGmTextSlot*) &m_items[m_count - 1])->FUN_0040e430() + 0.5f) / (fps * g_k0x52f798));
 }
 
+// Creates a text: p_flag 0 puts it p_delta below the previous entry's text, otherwise p_delta below
+// the description's own position.
 // FUNCTION: LEGORACERS2 0x40e360
-void sGmTextSlot::FUN_0040e360(int p_id, const sOverlayTextDesc* p_desc, float p_delta, int p_flag)
+inline void sGmTextSlot::FUN_0040e360(int p_id, const sOverlayTextDesc* p_desc, float p_delta, int p_flag)
 {
 	sVec2 pos = *(const sVec2*) &p_desc->m_x;
-	float y;
 	if (p_flag == 0) {
-		if (((sGmTextSlot*) this)[-1].m_text == 0) {
-			y = 0.0f;
-		}
-		else {
-			y = ((sGmTextSlot*) this)[-1].m_text->FUN_004b3ec0() + ((sGmTextSlot*) this)[-1].m_text->m_desc.m_y;
-		}
+		pos.m_y = this[-1].FUN_0040e430() + p_delta;
 	}
 	else {
-		y = pos.m_y;
+		pos.m_y += p_delta;
 	}
 
-	pos.m_y = y + p_delta;
 	m_text = g_overlayManager.FUN_004b3470(p_desc, p_id);
-	if (m_text != 0) {
-		// match-only: the original keeps the width in the (dead) p_delta slot
-		p_delta = m_text->m_width;
-		if (p_delta > 0.9f) {
-			m_text->FUN_004b3e50((m_text->FUN_004b3ea0() / p_delta) * 0.9f);
-		}
-	}
-
+	FUN_0040e450();
 	m_text->FUN_004b3b10(p_id, 9, 0);
 	if (m_text != 0) {
 		m_text->FUN_004b3950(0);
@@ -556,7 +861,7 @@ void sGmTextSlot::FUN_0040e360(int p_id, const sOverlayTextDesc* p_desc, float p
 }
 
 // FUNCTION: LEGORACERS2 0x40e430
-float sGmTextSlot::FUN_0040e430()
+inline float sGmTextSlot::FUN_0040e430()
 {
 	if (m_text == 0) {
 		return 0.0f;
@@ -566,7 +871,7 @@ float sGmTextSlot::FUN_0040e430()
 }
 
 // FUNCTION: LEGORACERS2 0x40e450
-void sGmTextSlot::FUN_0040e450()
+inline void sGmTextSlot::FUN_0040e450()
 {
 	if (m_text != 0) {
 		float width = m_text->m_width;
