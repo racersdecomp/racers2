@@ -343,8 +343,7 @@ void cRain::VTable0x00()
 	desc.m_unk0x40 = 0.0f;
 	for (i = 0; i < 32; i++) {
 		desc.m_pos = desc.m_size = sVec2(0.0f, 0.0f);
-		desc.m_size.m_x = 0.05f;
-		desc.m_size.m_y += 0.05f;
+		desc.m_size += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
 		FUN_inline_RainSetTexture(desc.m_texture, m_texDrop2);
 		desc.m_unk0x44 = 2;
 		m_splash[i].m_a = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);

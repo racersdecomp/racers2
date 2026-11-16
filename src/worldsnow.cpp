@@ -214,8 +214,7 @@ void cSnow::VTable0x00()
 	*(sSnowSpriteTex*) &desc.m_texture = sSnowSpriteTex(m_tex1, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 	for (i = 0; i < 15; i++) {
 		desc.m_pos = desc.m_size = sVec2(0.0f, 0.0f);
-		desc.m_size.m_x = 0.05f;
-		desc.m_size.m_y += 0.05f;
+		desc.m_size += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
 		desc.m_unk0x40 = 0.0f;
 		m_slots[i].m_sprite = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
 		m_slots[i].m_sprite->FUN_004b2e20(0);
