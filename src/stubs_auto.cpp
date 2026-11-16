@@ -46,22 +46,6 @@ char g_unk0x553888[0x80];
 // GLOBAL: LEGORACERS2 0x561b60
 sGfSaveBuf g_unk0x561b60;
 
-// autostub: ?g_unk0x569b14@@3IA
-// GLOBAL: LEGORACERS2 0x569b14
-unsigned int g_unk0x569b14;
-
-// autostub: ?g_unk0x569b18@@3HA
-// GLOBAL: LEGORACERS2 0x569b18
-int g_unk0x569b18;
-
-// autostub: ?g_unk0x569b1c@@3UsGfBlockB@@A
-// GLOBAL: LEGORACERS2 0x569b1c
-sGfBlockB g_unk0x569b1c;
-
-// autostub: ?g_unk0x56b94c@@3HA
-// GLOBAL: LEGORACERS2 0x56b94c
-int g_unk0x56b94c;
-
 // autostub: ?g_unk0x56b950@@3HA
 // GLOBAL: LEGORACERS2 0x56b950
 int g_unk0x56b950;

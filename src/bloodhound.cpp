@@ -592,10 +592,10 @@ int cBloodhound::FUN_00482de0()
 	m_unk0x1dc.m_x = (cross.m_z * a.m_y) - (cross.m_y * a.m_z);
 	m_unk0x1dc.m_y = (a.m_z * cross.m_x) - (cross.m_z * a.m_x);
 	m_unk0x1dc.FUN_004a4c80();
-	sVec3 aim;
-	aim.m_x = a.m_x + a.m_x + m_unk0x1dc.m_x + m_unk0x1dc.m_x + np.m_x;
-	aim.m_y = a.m_y + a.m_y + m_unk0x1dc.m_y + m_unk0x1dc.m_y + np.m_y;
-	aim.m_z = a.m_z + a.m_z + m_unk0x1dc.m_z + m_unk0x1dc.m_z + np.m_z;
+	sVec3 aim; // rt6: the original's grouping (race culprit)
+	aim.m_x = (a.m_x + a.m_x) + ((m_unk0x1dc.m_x + m_unk0x1dc.m_x) + np.m_x);
+	aim.m_y = (a.m_y + a.m_y) + ((m_unk0x1dc.m_y + m_unk0x1dc.m_y) + np.m_y);
+	aim.m_z = (a.m_z + a.m_z) + ((m_unk0x1dc.m_z + m_unk0x1dc.m_z) + np.m_z);
 	FUN_00483110(&aim, 0);
 	if (target != 0) {
 		sVec3 tp = *((cGeneralMobile*) target)->GetPos();
@@ -603,7 +603,7 @@ int cBloodhound::FUN_00482de0()
 		float dx = tp.m_x - mine->m_x;
 		float dy = tp.m_y - mine->m_y;
 		float dz = tp.m_z - mine->m_z;
-		if (dx * dx + dy * dy + dz * dz < g_unk0x533588) {
+		if (((dz * dz) + (dy * dy)) + (dx * dx) < g_unk0x533588) {
 			return 1;
 		}
 	}
@@ -649,7 +649,7 @@ void cBloodhound::FUN_00483110(sVec3* p_target, int p_mode)
 	d.m_y = d.m_y - mine->m_y;
 	d.m_z = d.m_z - mine->m_z;
 	d.FUN_004a4c80();
-	float dot = d.m_z * fwd.m_z + d.m_y * fwd.m_y + d.m_x * fwd.m_x;
+	float dot = ((d.m_z * fwd.m_z) + (d.m_y * fwd.m_y)) + (d.m_x * fwd.m_x);
 	float cosLimit;
 	float sinLimit;
 	if (p_mode != 0) {

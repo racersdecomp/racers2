@@ -619,9 +619,11 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 	float h1 = b[13];
 	float h2 = b[14];
 
-	p_out[0].m_radius = h1 * FUN_inline_AbsBits(nz * b[8] + (ny * b[7] + nx * A1[0])) +
-						h2 * FUN_inline_AbsBits(nz * b[11] + (ny * b[10] + nx * b[9])) +
-						h0 * FUN_inline_AbsBits(ny * b[4] + (nz * b[5] + nx * A0[0]));
+	// rt6: every chain in this function is written with the original's grouping (read from its x87 code)
+	float c1 = FUN_inline_AbsBits(nz * b[8] + (ny * b[7] + nx * A1[0]));
+	float c2 = FUN_inline_AbsBits(nz * b[11] + (ny * b[10] + nx * b[9]));
+	float c0 = FUN_inline_AbsBits(ny * b[4] + (nz * b[5] + nx * A0[0]));
+	p_out[0].m_radius = ((h0 * c0) + (h2 * c2)) + (h1 * c1);
 	float dist = m_d - (nz * b[2] + (nx * b[0] + ny * b[1]));
 	p_out[0].m_min = dist;
 	if (FUN_inline_AbsBits(dist) > p_out[0].m_radius) {
@@ -649,14 +651,14 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 	base.m_z -= b[2];
 
 	float e01a0 = e01.m_z * b[5] + (e01.m_x * A0[0] + e01.m_y * b[4]);
-	float e02a0 = e02.m_z * b[5] + e02.m_y * b[4] + e02.m_x * A0[0];
+	float e02a0 = ((e02.m_x * A0[0]) + (e02.m_y * b[4])) + (e02.m_z * b[5]);
 
 	// Axis 1: the box's first axis.
 	p_out[1].m_axis.m_x = A0[0];
 	p_out[1].m_axis.m_y = b[4];
 	p_out[1].m_radius = h0;
 	p_out[1].m_axis.m_z = b[5];
-	float s = base.m_x * p_out[1].m_axis.m_x + base.m_y * p_out[1].m_axis.m_y + base.m_z * p_out[1].m_axis.m_z;
+	float s = ((base.m_z * p_out[1].m_axis.m_z) + (base.m_y * p_out[1].m_axis.m_y)) + (base.m_x * p_out[1].m_axis.m_x);
 	float t1 = e01a0 + s;
 	float t2 = e02a0 + s;
 	float lo;
@@ -685,13 +687,13 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 	}
 
 	// Axis 2: the second axis.
-	float e01a1 = e01.m_x * A1[0] + e01.m_y * b[7] + e01.m_z * b[8];
-	float e02a1 = e02.m_x * A1[0] + e02.m_y * b[7] + e02.m_z * b[8];
+	float e01a1 = ((e01.m_z * b[8]) + (e01.m_y * b[7])) + (e01.m_x * A1[0]);
+	float e02a1 = ((e02.m_z * b[8]) + (e02.m_y * b[7])) + (e02.m_x * A1[0]);
 	p_out[2].m_axis.m_x = A1[0];
 	p_out[2].m_axis.m_y = b[7];
 	p_out[2].m_radius = h1;
 	p_out[2].m_axis.m_z = b[8];
-	s = base.m_x * p_out[2].m_axis.m_x + base.m_y * p_out[2].m_axis.m_y + base.m_z * p_out[2].m_axis.m_z;
+	s = ((base.m_z * p_out[2].m_axis.m_z) + (base.m_y * p_out[2].m_axis.m_y)) + (base.m_x * p_out[2].m_axis.m_x);
 	t1 = e01a1 + s;
 	t2 = e02a1 + s;
 	if (s <= t1) {
@@ -718,13 +720,13 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 	}
 
 	// Axis 3: the third axis.
-	float e01a2 = e01.m_z * b[11] + e01.m_x * A2[0] + e01.m_y * b[10];
-	float e02a2 = e02.m_z * b[11] + e02.m_x * A2[0] + e02.m_y * b[10];
+	float e01a2 = ((e01.m_y * b[10]) + (e01.m_x * A2[0])) + (e01.m_z * b[11]);
+	float e02a2 = ((e02.m_y * b[10]) + (e02.m_x * A2[0])) + (e02.m_z * b[11]);
 	p_out[3].m_axis.m_x = A2[0];
 	p_out[3].m_axis.m_y = b[10];
 	p_out[3].m_radius = h2;
 	p_out[3].m_axis.m_z = b[11];
-	s = base.m_x * p_out[3].m_axis.m_x + base.m_y * p_out[3].m_axis.m_y + base.m_z * p_out[3].m_axis.m_z;
+	s = ((base.m_z * p_out[3].m_axis.m_z) + (base.m_y * p_out[3].m_axis.m_y)) + (base.m_x * p_out[3].m_axis.m_x);
 	t1 = e01a2 + s;
 	t2 = e02a2 + s;
 	if (s <= t1) {
@@ -761,7 +763,7 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 	sVec3Cross* c4 = (sVec3Cross*) &p_out[4].m_axis;
 	c4->FUN_004d5be0((sVec3*) A0, &e01);
 	p_out[4].m_radius = a01a2 * h1 + a01a1 * h2;
-	s = base.m_x * p_out[4].m_axis.m_x + base.m_y * p_out[4].m_axis.m_y + base.m_z * p_out[4].m_axis.m_z;
+	s = ((base.m_z * p_out[4].m_axis.m_z) + (base.m_y * p_out[4].m_axis.m_y)) + (base.m_x * p_out[4].m_axis.m_x);
 	float sign = e02.FUN_00431ef0(p_out[4].m_axis);
 	if ((*(unsigned int*) &sign & 0x80000000) == 0) {
 		p_out[4].m_max = sign + s;
@@ -779,7 +781,7 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 	sVec3Cross* c5 = (sVec3Cross*) &p_out[5].m_axis;
 	c5->FUN_004d5be0((sVec3*) A0, &e02);
 	p_out[5].m_radius = a02a2 * h1 + a02a1 * h2;
-	s = base.m_x * p_out[5].m_axis.m_x + base.m_y * p_out[5].m_axis.m_y + base.m_z * p_out[5].m_axis.m_z;
+	s = ((base.m_z * p_out[5].m_axis.m_z) + (base.m_y * p_out[5].m_axis.m_y)) + (base.m_x * p_out[5].m_axis.m_x);
 	sign = e01.FUN_00431ef0(p_out[5].m_axis);
 	if ((*(unsigned int*) &sign & 0x80000000) == 0) {
 		p_out[5].m_max = sign + s;
@@ -792,12 +794,12 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 		return 0;
 	}
 
-	float e12a2 = FUN_inline_AbsBits(e12.m_z * b[11] + e12.m_x * b[9] + e12.m_y * b[10]);
-	float e12a1 = FUN_inline_AbsBits(e12.m_x * A1[0] + e12.m_y * b[7] + e12.m_z * b[8]);
+	float e12a2 = FUN_inline_AbsBits(((e12.m_y * b[10]) + (e12.m_x * b[9])) + (e12.m_z * b[11]));
+	float e12a1 = FUN_inline_AbsBits(((e12.m_z * b[8]) + (e12.m_y * b[7])) + (e12.m_x * A1[0]));
 	sVec3Cross* c6 = (sVec3Cross*) &p_out[6].m_axis;
 	c6->FUN_004d5be0((sVec3*) A0, &e12);
 	p_out[6].m_radius = e12a2 * h1 + e12a1 * h2;
-	s = base.m_x * p_out[6].m_axis.m_x + base.m_y * p_out[6].m_axis.m_y + base.m_z * p_out[6].m_axis.m_z;
+	s = ((base.m_z * p_out[6].m_axis.m_z) + (base.m_y * p_out[6].m_axis.m_y)) + (base.m_x * p_out[6].m_axis.m_x);
 	sign = e01.FUN_00431ef0(p_out[6].m_axis);
 	if ((*(unsigned int*) &sign & 0x80000000) == 0) {
 		p_out[6].m_max = sign + s;
@@ -844,7 +846,7 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 		return 0;
 	}
 
-	float e12a0 = FUN_inline_AbsBits(e12.m_z * b[5] + e12.m_x * A0[0] + e12.m_y * b[4]);
+	float e12a0 = FUN_inline_AbsBits(((e12.m_y * b[4]) + (e12.m_x * A0[0])) + (e12.m_z * b[5]));
 	sVec3Cross* c9 = (sVec3Cross*) &p_out[9].m_axis;
 	c9->FUN_004d5be0((sVec3*) A1, &e12);
 	p_out[9].m_radius = e12a2 * h0 + e12a0 * h2;

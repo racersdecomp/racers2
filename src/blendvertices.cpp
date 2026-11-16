@@ -94,9 +94,9 @@ void cUnk0x4e7f10::FUN_004e8090()
 				sMatrix33& cr = rots[prev[1].m_bone];
 				sVec3& ct = trans[prev[1].m_bone];
 				w = (float) prev[1].m_weight * 0.00390625f;
-				vertex->m_out[0] = (cur->m_x * cr.m_m[0][0] + cur->m_y * cr.m_m[0][1] + cur->m_z * cr.m_m[0][2] + ct.m_x) * w + vertex->m_out[0];
-				vertex->m_out[1] = (cur->m_x * cr.m_m[1][0] + cur->m_y * cr.m_m[1][1] + cur->m_z * cr.m_m[1][2] + ct.m_y) * w + vertex->m_out[1];
-				vertex->m_out[2] = (cur->m_x * cr.m_m[2][0] + cur->m_y * cr.m_m[2][1] + cur->m_z * cr.m_m[2][2] + ct.m_z) * w + vertex->m_out[2];
+				vertex->m_out[0] = ((cur->m_x * cr.m_m[0][0] + (cur->m_y * cr.m_m[0][1] + cur->m_z * cr.m_m[0][2])) + ct.m_x) * w + vertex->m_out[0];
+				vertex->m_out[1] = ((cur->m_z * cr.m_m[1][2] + (cur->m_x * cr.m_m[1][0] + cur->m_y * cr.m_m[1][1])) + ct.m_y) * w + vertex->m_out[1];
+				vertex->m_out[2] = ((cur->m_z * cr.m_m[2][2] + (cur->m_x * cr.m_m[2][0] + cur->m_y * cr.m_m[2][1])) + ct.m_z) * w + vertex->m_out[2];
 				prev = cur;
 			}
 		}

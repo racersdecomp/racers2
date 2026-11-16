@@ -22,6 +22,9 @@ Checks (each prints PASS / FAIL / INFO with file:line details; the exit code is 
      callers that use the view class)
   f  functions below 70% that this branch annotates (lines added since the base; --all-low: all)
      and that have no CLOSE-REVIEWED / REVIEWED-OK mark in the --notes file (INFO without --notes)
+  spec  when docs/spec/ (or tools/speclint.py) changed since the base or in the working tree: tools/speclint.py
+     must pass (no addresses, placeholder identifiers, C/asm code fences, code vocabulary or links out of the
+     clean-room specification set; see docs/spec/CONTRIBUTING.md). Runs with the static checks.
   order  (WARN only, never FAILs) tools/ordercheck.py on the functions whose source changed vs the base and are
      below 100%: a memory load/store that crossed a call in a different direction than in the original (automated
      statement moves can raise the score while contradicting the original's order; equiv.py cannot see it).
@@ -620,6 +623,26 @@ def check_equiv(base_sha, cur_json, bdir, limit=None):
 		(' (%d DIFFERENT already hand-judged)' % len(judged)) if judged else ''), bad + judged)
 
 
+def check_spec(base_ref):
+	"""spec: tools/speclint.py over docs/spec/ when this branch (or the working tree) changes anything under it."""
+	try:
+		base = base_ref or git('merge-base', 'HEAD', 'integration')
+		names = set(git('diff', '--name-only', base, 'HEAD', check=False).splitlines())
+	except Exception:
+		names = set()
+	names |= set(git('diff', '--name-only', 'HEAD', check=False).splitlines())
+	names |= set(git('ls-files', '--others', '--exclude-standard', 'docs/spec', check=False).splitlines())
+	changed = sorted(n for n in names if n.startswith('docs/spec/') or n == 'tools/speclint.py')
+	if not changed:
+		return
+	r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'speclint.py')], stdout=subprocess.PIPE,
+	                   stderr=subprocess.STDOUT, universal_newlines=True, encoding='utf-8', errors='replace')
+	lines = [ln for ln in r.stdout.splitlines() if ln.strip()]
+	summary = lines[-1] if lines else 'speclint produced no output'
+	report('spec', 'FAIL' if r.returncode else 'PASS', 'docs/spec changed (%d file(s)): %s' % (len(changed), summary),
+		lines[:-1] if r.returncode else ())
+
+
 def quick_scope(base_sha):
 	"""(addresses annotated in the .cpp files changed since the base or in the working tree - at HEAD/working tree
 	or at the base -, those files, changed headers)"""
@@ -664,6 +687,7 @@ def main():
 		check_c(files)
 		check_d(files)
 		check_g(anns, os.path.join(ROOT, 'src'))
+		check_spec(args.base)
 	if not args.static:
 		try:
 			base_ref = args.base or git('merge-base', 'HEAD', 'integration')

@@ -78,9 +78,16 @@ class cUnk0x5308d0 : public cGeneralMobile {
 public:
 	cUnk0x5308d0(cTypeId p_type, sGeneralMobileDesc* p_desc); // 0x43f8d0, out of line (stubs.cpp)
 
-	~cUnk0x5308d0() {} // inline: 0x42f3a0 is its scalar deleting destructor (shared by the classes without a destructor); 0x440980 is an out-of-line copy used by cLegoCar
+	// The original inlines this empty destructor everywhere (0x42f3a0 is the folded scalar deleting destructor of
+	// the classes without their own) except in the cLegoCar unit, where it is out of line (0x440980) and
+	// cLegoCar's scalar deleting destructor (0x440960) calls it. legocar.cpp reproduces that by defining
+	// LR2_DTOR_5308D0_OUTOFLINE before its includes. match-only: one definition seen two ways (VC6 accepts it).
+#ifdef LR2_DTOR_5308D0_OUTOFLINE
+	~cUnk0x5308d0();
+#else
+	~cUnk0x5308d0() {}
+#endif
 	void FUN_004aa790();
-	void FUN_00440980(); // the out-of-line copy of the destructor at 0x440980 (the original's cLegoCar calls it; nothing here does)
 
 	float m_unk0x180; // 0x180 fade
 	int m_unk0x184;   // 0x184
