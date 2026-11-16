@@ -918,8 +918,8 @@ void cDisplay::FUN_004d9b70(sTextureSource* p_source)
 		__asm {
 			mov esi, src
 			mov edi, dst
-		expand24:
 			mov edx, count
+		expand24:
 			mov eax, [esi]
 			sub esi, 3
 			or eax, 0xff000000
