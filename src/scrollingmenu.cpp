@@ -1465,12 +1465,12 @@ void cScrollingMenu::FUN_004626e0(int p_row, sMenuItem* p_item, float p_x, float
 					desc.m_unk0x30 = 0;
 					desc.m_clip0 = sMenuPair(0.0f, 0.0f);
 					desc.m_unk0x20 = 0;
-					desc.m_unk0x24 = 0;
+					desc.m_unk0x24 = 3;
 					desc.m_unk0x28 = 1.0f;
 					desc.m_clip1 = sMenuPair(1.0f, 1.0f);
 					desc.m_unk0x04 = -1;
 					desc.m_font = (sFont*) g_unk0x5544c4->m_font;
-					*(int*) &desc.m_unk0x2c = 3;
+					desc.m_unk0x2c = 0.0f;
 					m_texts[m_numTexts] = g_overlayManager.FUN_004b3470((const sOverlayTextDesc*) &desc, -1);
 				}
 				cOverlayText* text = m_texts[m_numTexts];
