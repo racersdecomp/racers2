@@ -456,6 +456,48 @@ def load_vtables(path):
 	return out
 
 
+def vtable_highwater():
+	"""{vtable address: (commit, name)} for every vtable that was at 100% in the cached reccmp JSON of ANY ancestor of HEAD.
+	The base commit alone is not enough: a branch that merged a state with a vtable at 100% and then lost it before it
+	was landed (chk1: cMovieRenderer 0x534814/0x534828 after the cLegoCar destructor change) is compared against an
+	integration head that never had it. Incremental: <shared>/notes/reccmp_cache/vtable_highwater.json remembers the
+	scanned commits. Waive a vtable that legitimately stopped being 100% by listing its address in
+	<shared>/notes/reccmp_cache/vtable_waivers.txt (one per line, # comments)."""
+	cdir = os.path.join(SHARED, 'notes', 'reccmp_cache')
+	idx_path = os.path.join(cdir, 'vtable_highwater.json')
+	try:
+		idx = json.load(open(idx_path))
+	except (OSError, ValueError):
+		idx = {'scanned': [], 'vt': {}}
+	scanned = set(idx['scanned'])
+	anc = set(git('rev-list', 'HEAD', check=False).split())
+	todo = [f for f in os.listdir(cdir) if f.endswith('.json') and f[:-5] in anc and f[:-5] not in scanned and len(f) == 45]
+	for f in sorted(todo, key=lambda f: os.path.getmtime(os.path.join(cdir, f))):
+		try:
+			for a, (nm, m) in load_vtables(os.path.join(cdir, f)).items():
+				if m >= 1.0:
+					idx['vt'].setdefault(str(a), [f[:10], nm])
+			idx['scanned'].append(f[:-5])
+		except (OSError, ValueError):
+			continue
+	if todo:
+		try:
+			tmp = idx_path + '.%d.tmp' % os.getpid()
+			json.dump(idx, open(tmp, 'w'))
+			os.replace(tmp, idx_path)
+		except OSError:
+			pass
+	waived = set()
+	try:
+		for line in open(os.path.join(cdir, 'vtable_waivers.txt')):
+			t = line.split('#')[0].split()
+			if t:
+				waived.add(int(t[0], 16))
+	except OSError:
+		pass
+	return {int(a): tuple(v) for a, v in idx['vt'].items() if int(a) not in waived}
+
+
 FOLD_HINT = 'fold group survivor changed: run tools/icffold.py --members --apply (then rebuild, tools/cmp.sh)'
 
 
@@ -492,6 +534,17 @@ def check_e(base_sha, cur_json, scope=None):
 		if m >= 1.0 and not (a in vc and vc[a][1] >= 1.0):
 			missing += 1
 			drops.append('vtable 0x%x %s: 100%% -> %s' % (a, nm, 'not compared' if a not in vc else '%.2f%%' % (vc[a][1] * 100)))
+	try:
+		hw = vtable_highwater()
+	except Exception:   # the high-water check must never break the gate itself
+		hw = {}
+	for a, (sha, nm) in sorted(hw.items()):
+		if a in vb and vb[a][1] >= 1.0:
+			continue   # already reported above when it dropped from the base
+		if not (a in vc and vc[a][1] >= 1.0):
+			missing += 1
+			drops.append('vtable 0x%x %s: was 100%% at %s (an ancestor), now %s (waive: notes/reccmp_cache/vtable_waivers.txt)' % (
+				a, nm, sha, 'not compared' if a not in vc else '%.2f%%' % (vc[a][1] * 100)))
 	if missing:
 		drops.append(FOLD_HINT + ' (when the entries above are shared bodies of classes without their own destructors / inline functions)')
 	report('e', 'FAIL' if drops else 'PASS', 'regressions vs base %s%s: %d dropped from 100%% (%d -> %d at 100%%, +%d new)' % (
