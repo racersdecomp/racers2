@@ -71,10 +71,25 @@ struct sSeaCorners {
 
 // Description FUN_004c0770 of the renderer takes to create the water material: all zero except a
 // flag. 0x58 bytes on the stack.
+// A D3DCOLORVALUE built in place (the original assigns each colour from a temporary).
+struct sSeaColourValue {
+	sSeaColourValue() {}
+	sSeaColourValue(float p_r, float p_g, float p_b, float p_a) : m_r(p_r), m_g(p_g), m_b(p_b), m_a(p_a) {}
+
+	float m_r;
+	float m_g;
+	float m_b;
+	float m_a;
+};
+
 struct sSeaMaterial {
 	sSeaMaterial() : m_unk0x48(0), m_unk0x54(0), m_unk0x4c(0) {}
 
-	int m_values[17];   // 0x00 (the diffuse, ambient, specular and emissive colours and the power)
+	sSeaColourValue m_diffuse;  // 0x00
+	sSeaColourValue m_ambient;  // 0x10
+	sSeaColourValue m_specular; // 0x20
+	sSeaColourValue m_emissive; // 0x30
+	int m_power;                // 0x40
 	int m_unk0x44;      // 0x44
 	int m_unk0x48;      // 0x48 set to 1
 	char m_unk0x4c;     // 0x4c

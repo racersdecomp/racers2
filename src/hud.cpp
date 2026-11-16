@@ -823,35 +823,35 @@ void cHud::FUN_004302c0(int p_value)
 // FUNCTION: LEGORACERS2 0x430300
 int cHud::VTable0x18(float p_time)
 {
-	sUnk0x554474* race = g_unk0x554474;
-	int result = 0;
+	volatile int result = 0; // match-only: the original keeps result in its stack slot (as 0x47eab0)
 	int i;
 	switch (m_unk0x58) {
-	case 0:
+	case 0: {
+		sUnk0x554474* race = g_unk0x554474;
 		if (g_unk0x554450 == 4) {
 			if (race->m_state == 1) {
-				if (race->m_unk0x6c->m_state < 3) {
-					return 0;
+				if (race->m_unk0x6c->m_state <= 2) {
+					return result;
 				}
 			}
 			else if (race->m_state != 2) {
-				return 0;
+				return result;
 			}
 		}
 		m_unk0x5c = 0;
-		if (race == 0 || race->m_unk0x60 == 0) {
-			m_unk0x58 = 1;
+		if (race != 0 && race->m_unk0x60 != 0) {
+			m_unk0x58 = 6;
 			FUN_0042f620();
-			return 0;
+			return result;
 		}
-		m_unk0x58 = 6;
+		m_unk0x58 = 1;
 		FUN_0042f620();
-		return 0;
+		return result;
+	}
 	case 1:
-		p_time = p_time + m_unk0x5c;
-		m_unk0x5c = p_time;
-		p_time = p_time * g_unk0x56bc78;
-		if (1.0f <= p_time) {
+		m_unk0x5c = p_time + m_unk0x5c;
+		p_time = m_unk0x5c * g_unk0x56bc78;
+		if (p_time >= 1.0f) {
 			cHudArrow* arrow = m_arrow;
 			p_time = 1.0f;
 			m_unk0x5c = 0;
@@ -867,27 +867,25 @@ int cHud::VTable0x18(float p_time)
 		}
 		for (i = 0; i < 0x3b; i++) {
 			if (m_sprites[i]) {
-				if (i == 0x22) {
-					m_sprites[i]->FUN_004b3050(FUN_inline_FloatToInt(p_time * 128.0f));
+				if (i != 0x22) {
+					m_sprites[i]->FUN_004b3050(FUN_inline_FloatToInt(p_time * 255.0f));
 				}
 				else {
-					m_sprites[i]->FUN_004b3050(FUN_inline_FloatToInt(p_time * 255.0f));
+					m_sprites[i]->FUN_004b3050(FUN_inline_FloatToInt(p_time * 128.0f));
 				}
 			}
 		}
-		return 0;
+		return result;
 	case 2:
 		m_unk0x5c = p_time + m_unk0x5c;
 		if (m_manager->m_unk0x3d0 == 0 && g_unk0x554450 == 4) {
 			int state = g_unk0x554474->m_unk0x6c->m_state;
-			if (state < 3 || 4 < state) {
-				if (state == 5) {
-					m_unk0x58 = 3;
-					m_unk0x5c = 0;
-				}
-			}
-			else {
+			if (state > 2 && state < 5) {
 				FUN_004310a0(p_time);
+			}
+			else if (state == 5) {
+				m_unk0x58 = 3;
+				m_unk0x5c = 0;
 			}
 		}
 		else {
@@ -899,13 +897,7 @@ int cHud::VTable0x18(float p_time)
 		m_unk0x5c = p_time + m_unk0x5c;
 		if (m_manager->m_unk0x3d0 == 0 && g_unk0x554450 == 4) {
 			int place = FUN_004309c0();
-			if (g_unk0x53e3c0->m_unk0x14 < place) {
-				FUN_00432d90();
-				m_unk0x58 = 4;
-				m_unk0x5c = 0;
-				FUN_0042f620();
-			}
-			else {
+			if (place <= g_unk0x53e3c0->m_unk0x14) {
 				FUN_00430ad0();
 				FUN_00430ee0();
 				FUN_00430f60();
@@ -917,6 +909,12 @@ int cHud::VTable0x18(float p_time)
 				FUN_004328d0();
 				FUN_00432ae0();
 				FUN_00430bf0(p_time);
+			}
+			else {
+				FUN_00432d90();
+				m_unk0x58 = 4;
+				m_unk0x5c = 0;
+				FUN_0042f620();
 			}
 		}
 		else if (g_unk0x554450 == 5) {
@@ -948,39 +946,12 @@ int cHud::VTable0x18(float p_time)
 			FUN_004310a0(p_time);
 		}
 		break;
-	case 4:
-		m_unk0x5c = p_time + m_unk0x5c;
-		if (m_manager->m_unk0x3d0 == 0) {
-			int state;
-			if (g_unk0x53e3c0->m_unk0x00 == 2 && g_unk0x554450 == 4) {
-				FUN_004307a0();
-			}
-			if (g_unk0x554450 != 4) {
-				state = g_unk0x554478->m_state;
-			}
-			else {
-				state = g_unk0x554474->m_state;
-				if (g_unk0x554474->m_unk0x60 != 0) {
-					break;
-				}
-			}
-			if (state == 6) {
-				m_texts[2]->FUN_004b3e40(g_unk0x5544c4->m_unk0x0c);
-				m_texts[2]->FUN_004b3b10(0x2b, 1, 0);
-				m_texts[2]->FUN_004b3e50(m_manager->m_positions.FUN_0042dd40(0x39)->m_x);
-				m_texts[2]->FUN_004b3d40(m_manager->m_positions.FUN_0042dd40(0x38), -1);
-				m_texts[2]->FUN_004b3e10(4);
-				m_unk0x58 = 5;
-				m_unk0x5c = 0;
-			}
-		}
-		break;
 	case 6:
 		if (m_manager->m_unk0x3d0 != 0) {
-			return 0;
+			return result;
 		}
 		if (m_unk0x68->m_lap <= g_unk0x53e3c0->m_unk0x14) {
-			return 0;
+			return result;
 		}
 		FUN_00432d90();
 		m_unk0x58 = 4;
@@ -992,8 +963,38 @@ int cHud::VTable0x18(float p_time)
 			}
 		}
 		break;
+	case 4:
+		m_unk0x5c = p_time + m_unk0x5c;
+		if (m_manager->m_unk0x3d0 == 0) {
+			int done;
+			if (g_unk0x53e3c0->m_unk0x00 == 2 && g_unk0x554450 == 4) {
+				FUN_004307a0();
+			}
+			if (g_unk0x554450 == 4) {
+				sUnk0x554474* race = g_unk0x554474;
+				done = race->m_state == 6;
+				if (race->m_unk0x60 != 0) {
+					break;
+				}
+			}
+			else {
+				done = g_unk0x554478->m_state == 6;
+			}
+			if (done) {
+				m_texts[2]->FUN_004b3e40(g_unk0x5544c4->m_unk0x0c);
+				m_texts[2]->FUN_004b3b10(0x2b, 1, 0);
+				cHudManager* mgr = m_manager;
+				m_texts[2]->FUN_004b3e50(mgr->m_positions.FUN_0042dd40(0x39)->m_x);
+				cHudManager* mgr2 = m_manager;
+				m_texts[2]->FUN_004b3d40(mgr2->m_positions.FUN_0042dd40(0x38), -1);
+				m_texts[2]->FUN_004b3e10(4);
+				m_unk0x58 = 5;
+				m_unk0x5c = 0;
+			}
+		}
+		break;
 	default:
-		return 0;
+		return result;
 	}
 	result = 1;
 	return result;
@@ -1215,7 +1216,8 @@ void cHud::FUN_00430ee0()
 	if (g_unk0x53e3c0->m_unk0x08 != 5) {
 		int index;
 		if (g_unk0x53e3c0->m_unk0x08 == 3) {
-			index = g_unk0x554478->FUN_00406980(m_unk0x64);
+			cBattleManager* bm = g_unk0x554478;
+			index = bm->FUN_00406980(m_unk0x64);
 		}
 		else {
 			index = m_unk0x68->m_place;
@@ -1759,11 +1761,11 @@ void cHud::FUN_00432310(float p_time)
 		case 3:
 			kind = 1;
 			break;
-		case 4:
-			kind = -1;
-			break;
 		case 5:
 			kind = 2;
+			break;
+		case 4:
+			kind = -1;
 			break;
 		}
 	}
@@ -1778,11 +1780,11 @@ void cHud::FUN_00432310(float p_time)
 	case 0:
 		if (m_unk0x1d8 > 10) {
 			m_unk0x1dc = p_time * 0.1f + m_unk0x1dc;
-			if (g_unk0x530764 < m_unk0x1dc) {
+			if (m_unk0x1dc > g_unk0x530764) {
 				m_unk0x1dc = g_unk0x530764;
 			}
 		}
-		if (kind != 0 && m_unk0x1dc < m_unk0x1c8) {
+		if (kind != 0 && m_unk0x1c8 > m_unk0x1dc) {
 			if (m_unk0x1d4 == icon) {
 				alphaA = 1.0f;
 				rectA = icon + 7;
@@ -1882,7 +1884,7 @@ void cHud::FUN_00432310(float p_time)
 		if (wave > 1.0f) {
 			wave = 2.0f - wave;
 		}
-		scaleA = scaleB = (g_unk0x530774 - 1.0f) * wave + 1.0f;
+		scaleB = scaleA = (g_unk0x530774 - 1.0f) * wave + 1.0f;
 		if (m_unk0x1f0 == 0) {
 			alphaA = g_unk0x530770 * phase;
 			alphaB = (1.0f - phase) * g_unk0x530770;
@@ -1933,9 +1935,12 @@ apply:
 alpha:
 	m_sprites[14]->FUN_004b3050((int) (alphaA * 255.0f));
 	m_sprites[15]->FUN_004b3050((int) (alphaB * 255.0f));
-	sVec2* base = m_manager->m_positions.FUN_0042dd40(0xd);
-	sVec2 sizeA(base->m_x * scaleA, base->m_y * scaleA);
-	sVec2 sizeB(base->m_x * scaleB, base->m_y * scaleB);
+	cHudManager* mgr = m_manager;
+	sVec2* base = mgr->m_positions.FUN_0042dd40(0xd);
+	sVec2 sizeA = *base;
+	sVec2 sizeB = *base;
+	sizeA *= scaleA;
+	sizeB *= scaleB;
 	m_sprites[14]->FUN_004b2f30(&sizeA);
 	m_sprites[15]->FUN_004b2f30(&sizeB);
 }

@@ -912,31 +912,16 @@ void cMiniFig::FUN_00450720(float p_time)
 	float steer = 0.0f;
 	unsigned int input = *m_unk0x5c->FUN_0044a4f0(0);
 	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
-	if (m_unk0x11c == 2) {
-		m_unk0x120 = p_time * 3.0f + m_unk0x120;
-		anim->FUN_004c5720(m_unk0x120);
-		if (m_unk0x120 > 1.0f) {
-			anim->FUN_004c5640(m_unk0x118, 1);
-			anim->FUN_004c5640(m_unk0x110, 2);
-			anim->FUN_004c5640(m_unk0x114, 3);
-			anim->FUN_004c56a0(1, g_unk0x531b30, 0.0f, 0);
-			anim->FUN_004c56a0(2, g_unk0x531b30, 0.0f, 0);
-			anim->FUN_004c56a0(3, g_unk0x531b30, 0.0f, 0);
-			anim->FUN_004c5720(1.0f);
-			m_unk0x11c = 3;
-			m_unk0x120 = 0.0f;
-			m_unk0x64->m_unk0x9c = m_unk0x5c->m_unk0x60 + 1;
-		}
-	}
-	else if (m_unk0x11c != 3) {
+	switch (m_unk0x11c) {
+	default:
 		if (m_unk0x64->m_unk0x2a8 & 4) {
 			m_unk0x11c = 2;
 			m_unk0x124 = 0.0f;
 			m_unk0x120 = 0.0f;
 			m_unk0x12c = g_unk0x531b30;
 		}
-	}
-	else {
+		break;
+	case 3: {
 		if (input & 0x100) {
 			m_unk0x124 = m_unk0x124 + 0.05f;
 			if (m_unk0x124 > 1.0f) {
@@ -997,33 +982,31 @@ void cMiniFig::FUN_00450720(float p_time)
 		}
 
 		float speed = m_unk0x5c->m_unk0x194;
-		if (speed == 0.0f) {
-			m_unk0x12c = m_unk0x12c - p_time * 5.0f;
-			if (m_unk0x12c < g_unk0x531b30) {
-				m_unk0x12c = g_unk0x531b30;
-			}
-		}
-		else {
-			m_unk0x12c = p_time + p_time + m_unk0x12c;
+		if (speed != 0.0f) {
+			m_unk0x12c = (p_time + p_time) + m_unk0x12c;
 			if (speed == 0.25f) {
-				if (g_unk0x531b34 < m_unk0x12c) {
-					m_unk0x12c = 3.0f;
+				if (m_unk0x12c > g_unk0x531b34) {
+					m_unk0x12c = g_unk0x531b34;
 				}
 			}
-			else if (g_unk0x531b38 < m_unk0x12c) {
+			else if (m_unk0x12c > g_unk0x531b38) {
 				m_unk0x12c = g_unk0x531b38;
 			}
 
 			sMatrix33 matrix;
 			matrix.FUN_004a4d30(&m_unk0x64->m_unk0x48->m_rot);
 			sVec3 dir;
-			dir.m_x = matrix.m_m[0][0];
-			dir.m_y = matrix.m_m[1][0];
-			dir.m_z = matrix.m_m[2][0];
+			dir.FUN_inline_Set(matrix.m_m[0][0], matrix.m_m[1][0], matrix.m_m[2][0]);
 			if (dir.m_y > 0.25f) {
 				sVec3 pos = m_unk0x18c;
 				pos.m_y += 0.2f;
 				((sUnk0x55449cView*) g_unk0x55449c)->m_unk0x88->FUN_004766c0(&pos, &dir, m_unk0x54, 1);
+			}
+		}
+		else {
+			m_unk0x12c = m_unk0x12c - p_time * 5.0f;
+			if (m_unk0x12c < g_unk0x531b30) {
+				m_unk0x12c = g_unk0x531b30;
 			}
 		}
 
@@ -1034,6 +1017,24 @@ void cMiniFig::FUN_00450720(float p_time)
 		if (m_unk0x124 > 0.05f) {
 			m_unk0x64->FUN_00453210(1);
 		}
+		break;
+	}
+	case 2:
+		m_unk0x120 = p_time * 3.0f + m_unk0x120;
+		anim->FUN_004c5720(m_unk0x120);
+		if (m_unk0x120 > 1.0f) {
+			anim->FUN_004c5640(m_unk0x118, 1);
+			anim->FUN_004c5640(m_unk0x110, 2);
+			anim->FUN_004c5640(m_unk0x114, 3);
+			anim->FUN_004c56a0(1, g_unk0x531b30, 0.0f, 0);
+			anim->FUN_004c56a0(2, g_unk0x531b30, 0.0f, 0);
+			anim->FUN_004c56a0(3, g_unk0x531b30, 0.0f, 0);
+			anim->FUN_004c5720(1.0f);
+			m_unk0x11c = 3;
+			m_unk0x120 = 0.0f;
+			m_unk0x64->m_unk0x9c = m_unk0x5c->m_unk0x60 + 1;
+		}
+		break;
 	}
 
 	FUN_0044f920();

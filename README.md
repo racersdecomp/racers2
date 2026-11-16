@@ -21,10 +21,12 @@ its tagged memory allocator and object factory (`cTerrain2`, `cFileCat: File ent
 
 ## Documentation
 
-[`docs/`](docs/README.md): how the compiler was identified and how VC6 `/O2` code generation can be
-steered for matching, the verification tooling (emulation-based equivalence testing, running our
-code inside the original game), the engine's architecture, and specifications of the game's file
-formats.
+[`docs/`](docs/README.md), in two sets. [`docs/spec/`](docs/spec/README.md) is a clean-room-safe
+specification of what the game and its data do (file formats, behaviour, interfaces, test oracles);
+a clean-side implementer may read it and nothing else in this repository.
+[`docs/internal/`](docs/internal/README.md) covers the decompilation: how the compiler was identified,
+how VC6 `/O2` code generation can be steered for matching, the verification tooling, and the engine's
+internals by address.
 
 ## Layout
 

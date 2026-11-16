@@ -125,11 +125,11 @@ void cUnk0x554494::FUN_004a2f10()
 		}
 
 		// read the entries
-		cursor = buffer;
+		char* read = buffer;
 		int i;
 		for (i = 0; i < count; i++) {
 			int store = 0;
-			FUN_0045de20(&cursor, end, word, 1, 1, 1);
+			FUN_0045de20(&read, end, word, 1, 1, 1);
 			if (list == 0) {
 				int len = strlen(word);
 				if (strcmp(word + len - 5, "store") == 0) {
