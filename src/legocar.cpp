@@ -1258,6 +1258,14 @@ void cLegoCar::FUN_00444440()
 }
 
 
+// Length from three by-value components: the original loads the last two onto the FPU as copies,
+// uses the first from memory and pops the copies after the root (b16 length idiom).
+// match-only: the double parameters reproduce those copies; the real signature is unknown.
+inline float FUN_inline_CarLen3(float p_x, double p_y, double p_z)
+{
+	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
+}
+
 // FUNCTION: LEGORACERS2 0x443cd0
 void cLegoCar::FUN_00443cd0()
 {
@@ -1280,10 +1288,15 @@ void cLegoCar::FUN_00443cd0()
 	FUN_inline_At<int>(this, 0x1d8) = count;
 	sMatrix33* m = body->GetMatrix();
 	sQuat target;
+	sVec3 fwd;
+	float fx = m->m_m[0][2]; // float locals: fld / fstp copies as in the original (S28)
+	fwd.m_x = fx;
+	float fy = m->m_m[1][2];
+	fwd.m_y = fy;
+	float fz = m->m_m[2][2];
+	fwd.m_z = fz;
 	*(sVec3*) &target = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	target.m_w = 1.0f;
-	sVec3 fwd;
-	fwd.FUN_inline_Set(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]);
 	sQuat rot = *body->GetRot();
 	int backwards = 0;
 	sVec3 from = fwd;
@@ -1313,7 +1326,7 @@ void cLegoCar::FUN_00443cd0()
 			return;
 		}
 		if (state == 0) {
-			FUN_inline_At<int>(this, 0x1e0)++;
+			(*(int*) ((char*) this + 0x1e0))++;
 			from = FUN_inline_At<sVec3>(this, 0x1f8);
 		}
 		else {
@@ -1341,18 +1354,19 @@ void cLegoCar::FUN_00443cd0()
 			sVec3 pos = *body->GetPos();
 			sVec3 hit;
 			char scratch[12];
-			if (((cUnk0x4c4200*) FUN_inline_At<void*>(g_unk0x53e3c0, 0x48))->FUN_004c4200(&pos, scratch, &hit) != 0) {
+			// called on the real class: the inline forwarder cUnk0x4c4200::FUN_004c4200 loads the object
+			// before the arguments (scratch rotation, G4)
+			if (((sUnk0x4faef0Owner*) FUN_inline_At<void*>(g_unk0x53e3c0, 0x48))->FUN_004c4200(&pos, (sVec3*) scratch, &hit) != 0) {
 				up = hit;
 			}
 		}
 		target.FUN_004a5850(from, sVec3C(0.0f, 0.0f, 0.0f), up, 0);
-		float mx = m->m_m[0][1];
-		float my = m->m_m[1][1];
-		float mz = m->m_m[2][1];
-		float d = (up.m_z * mz + up.m_y * my) + up.m_x * mx;
-		if (d < 0.0f) {
-			d = 0.0f;
-		}
+		// match-only: double locals and the dot written twice (a clamp macro in the original?) keep the
+		// three matrix values on the FPU as copies, popped after the sum (b16 idiom, b13 double locals).
+		double mx = m->m_m[0][1];
+		double my = m->m_m[1][1];
+		double mz = m->m_m[2][1];
+		float d = (float) ((up.m_z * mz + up.m_y * my) + up.m_x * mx) < 0.0f ? 0.0f : (float) ((up.m_z * mz + up.m_y * my) + up.m_x * mx);
 		rot.FUN_004a5780(target, rot, (1.0f - d) * 0.08f);
 	}
 	else {
@@ -1368,11 +1382,14 @@ void cLegoCar::FUN_00443cd0()
 			return;
 		}
 		// rt6: the original sums (x*x + z*z) + y*y (runtime culprit, 1-ulp AI racer rotation at race frame 18)
-		float len = (float) sqrt(((sum.m_x * sum.m_x) + (sum.m_z * sum.m_z)) + (sum.m_y * sum.m_y));
+		float len = FUN_inline_CarLen3(sum.m_x, sum.m_z, sum.m_y);
 		if (len < 0.01f) {
 			return;
 		}
-		sum *= 1.0f / len;
+		double inv = 1.0f / len; // match-only: double keeps the factor on the FPU, popped after z
+		sum.m_x *= inv;
+		sum.m_y *= inv;
+		sum.m_z *= inv;
 		target.FUN_004a5850(fwd, sVec3C(0.0f, 0.0f, 0.0f), sum, 0);
 		rot.FUN_004a5780(target, rot, 0.08f);
 	}
