@@ -81,7 +81,7 @@ void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell); // as sTriCell::FU
 struct sNodeEntry {
 	unsigned short m_node;  // 0x00
 	unsigned short m_scale; // 0x02
-	float m_pos[3];         // 0x04
+	sVec3 m_pos;            // 0x04
 };
 
 // Ring queue of 256 entries (0x1014 bytes); the search keeps three of them: one axis (0x701580),
@@ -89,7 +89,7 @@ struct sNodeEntry {
 struct sNodeQueue {
 	void FUN_0050a280(float p_a, float p_b, float p_c); // reset and push the root entry
 	sNodeEntry* FUN_0050a2e0();                         // pop: the next entry becomes the current one (returned)
-	void FUN_0050a890();                                // the entry just written is complete: advance
+	sNodeEntry* FUN_0050a890();                         // the entry just written is complete: advance (returns m_next)
 
 	sNodeEntry m_ring[256]; // 0x0000
 	sNodeEntry* m_cur;      // 0x1000 entry being expanded

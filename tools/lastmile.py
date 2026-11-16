@@ -950,7 +950,9 @@ def cmd_apply(a):
             tail = open(os.path.join(sdir(), 'precheck.log'), errors='replace').read().splitlines()[-6:]
             print('precheck --quick exit %d\n  %s' % (rc, '\n  '.join(tail)))
             if rc == 0:
-                subprocess.run(['git', '-C', ROOT, 'branch', '-f', a.submit, 'HEAD'], check=True)
+                cur = subprocess.run(['git', '-C', ROOT, 'rev-parse', '--abbrev-ref', 'HEAD'], capture_output=True, text=True).stdout.strip()
+                if cur != a.submit:   # `branch -f` refuses the checked-out branch (it already is HEAD)
+                    subprocess.run(['git', '-C', ROOT, 'branch', '-f', a.submit, 'HEAD'], check=True)
                 note = 'lastmile batch: %d functions to 100%% (%s); precheck --quick PASS, equiv checked' % (len(applied), ' '.join(st['addr'] for st in applied))
                 sh_run('tools/queue.sh submit %s --note "%s" > build/lastmile/queue.log 2>&1' % (a.submit, note), logf)
                 print(open(os.path.join(sdir(), 'queue.log'), errors='replace').read().strip())

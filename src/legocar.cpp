@@ -8,6 +8,13 @@
 #include "engineconsts.h" // g_unk0x53156c defined here (external)
 #include "objflags.h"
 
+// The rotation speed of a wheel. (Kept out of legowheel.h: that header's declaration count is tie-sensitive for
+// mech.cpp 0x446790 and gameflow.cpp 0x428650, G10.) // match-only placement
+inline float FUN_inline_WheelSlip(cLegoWheel* p_wheel)
+{
+	return p_wheel->m_unk0x260;
+}
+
 inline void sLegoCarParams::FUN_00447c60(float p_time) { ((cUnk0x53180c*) this)->FUN_00447c60(p_time); }
 
 // Static initialisers: 0x440610/0x440620 (2 pi, from maths.h), 0x440630 (g_noname), 0x440650,
@@ -1383,7 +1390,7 @@ void cLegoCar::FUN_00444280()
 	float best = 0;
 	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
-		float v = FUN_inline_AbsBits((*wheel)->FUN_inline_Slip());
+		float v = FUN_inline_AbsBits(FUN_inline_WheelSlip(*wheel));
 		if (v < 12.0f) {
 			v = 12.0f;
 		}

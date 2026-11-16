@@ -123,11 +123,10 @@ int cThrusterMobile::FUN_00452110(sVec3* p_out, const char* p_name)
 		sModelMesh* mesh = (sModelMesh*) ((char*) model->m_groups->m_meshes + offset);
 		sUnk0x08* layer = mesh->FUN_inline_FindLayer(0);
 		int id;
-		if (!layer) {
-			id = -1;
-		}
-		else {
+		if (layer) {
 			id = layer->m_unk0x04.m_unk0x00;
+		} else {
+			id = -1;
 		}
 
 		cTextureObject* texture = g_renderer->VTable0x114(id);

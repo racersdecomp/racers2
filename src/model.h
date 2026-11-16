@@ -431,6 +431,7 @@ struct sUnk0x04 {
 // the 4-byte sUnk0x04), so it has a user-defined operator=.
 // SIZE 0x08
 struct sUnk0x08 {
+	// FUNCTION: LEGORACERS2 0x43b860
 	sUnk0x08() : m_unk0x00(-1)
 	{
 		m_unk0x04.m_unk0x00 = -1;
