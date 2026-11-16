@@ -302,6 +302,9 @@ def record_fixes(wt, orig, head, tag):
 
 def main():
     a = sys.argv[1:]
+    # sizecheck never failed in 168 lands (17-37 s each); ship.py runs it on every ship. LR2_LAND_SIZECHECK=1 restores it.
+    if not os.environ.get('LR2_LAND_SIZECHECK'):
+        os.environ['LR2_SKIP_SIZECHECK'] = '1'
     wt = os.environ.get('LR2_INTEGRATOR') or os.path.join(os.path.dirname(SHARED), 'lr2-wt', 'integrator')
     nobuild = '--no-build' in a
     if '--wt' in a:
