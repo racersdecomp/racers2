@@ -1100,6 +1100,12 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 	cMemManager::GetInstance()->Free(faces);
 }
 
+// Texture coordinates copied as one block.
+struct sUVPair {
+	float m_u;
+	float m_v;
+};
+
 // FUNCTION: LEGORACERS2 0x4de990
 void cDisplay::FUN_004de990(sDrawCall* p_call)
 {
@@ -1143,76 +1149,77 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 			source->VTable0x08(1);
 		}
 		source->VTable0x1c(0);
-		return;
-	}
-
-	// Scroll the texture coordinates of the stage of kind 3 along a slowly rotating direction,
-	// projected on the two per-vertex vectors in m_unk0x08.
-	float* vectors = p_call->m_unk0x08;
-	sTexEntry* stage = p_call->m_tex.FUN_004dede0(0);
-	int baseSet;
-	if (stage == 0) {
-		baseSet = 0xf;
 	}
 	else {
-		baseSet = stage->m_flags6 & 0xf;
-	}
-	int set;
-	stage = 0;
-	for (short i = 0; i < p_call->m_tex.m_count; i++) {
-		if (p_call->m_tex.m_entries[i].m_id == 3) {
-			stage = &p_call->m_tex.m_entries[i];
-			break;
+		// Scroll the texture coordinates of the stage of kind 3 along a slowly rotating direction,
+		// projected on the two per-vertex vectors in m_unk0x08.
+		float* vectors = p_call->m_unk0x08;
+		sTexSet* tex = &p_call->m_tex;
+		sTexEntry* stage = tex->FUN_004dede0(0);
+		int baseSet;
+		if (stage != 0) {
+			baseSet = stage->m_flags6 & 0xf;
 		}
-	}
-	if (stage != 0) {
-		set = stage->m_flags6 & 0xf;
-	}
-	else {
-		set = 0xf;
-	}
-	sMatrix33 world;
-	world.FUN_inline_SetColumn(0, m_matrices[1].m_m[0], m_matrices[1].m_m[4], m_matrices[1].m_m[8]);
-	world.FUN_inline_SetColumn(1, m_matrices[1].m_m[1], m_matrices[1].m_m[5], m_matrices[1].m_m[9]);
-	world.FUN_inline_SetColumn(2, m_matrices[1].m_m[2], m_matrices[1].m_m[6], m_matrices[1].m_m[10]);
-	cRenderSource* source = p_call->m_source;
-	if (baseSet == 0xf || set == 0xf || vectors == 0) {
-		return;
-	}
-	stage = p_call->m_tex.FUN_004dede0(3);
-	int index;
-	if (stage == 0) {
-		index = -1;
-	}
-	else {
-		index = stage->m_index;
-	}
-	cTexture* texture = &m_textures[m_unk0x22cdc[index]];
-	float scaleU = 1.0f / (float) texture->m_width;
-	float scaleV = 1.0f / (float) texture->m_height;
-	sVec3 dir;
-	dir.m_x = (float) sin(g_unk0x67bd64);
-	dir.m_y = 1.0f;
-	dir.m_z = (float) cos(g_unk0x67bd64);
-	dir.FUN_004a4c80();
-	g_unk0x67bd64 += 0.002f;
-	dir.FUN_004a4e00(world);
-	if (source->VTable0x04(0, p_call->m_unk0x02, 0, 0) == 1) {
-		source->VTable0x4c(0);
-		for (unsigned int v = 0; v < p_call->m_unk0x02; v++) {
-			float s = ((dir.m_z * vectors[2]) + (dir.m_y * vectors[1])) + (dir.m_x * vectors[0]);
-			float t = ((dir.m_z * vectors[5]) + (dir.m_y * vectors[4])) + (dir.m_x * vectors[3]);
-			vectors += 6;
-			float* base = source->VTable0x70(baseSet);
-			float uv[2];
-			uv[0] = base[0];
-			uv[1] = base[1];
-			uv[0] = s * scaleU + uv[0];
-			uv[1] = t * scaleV + uv[1];
-			source->VTable0x90(set, uv);
-			source->VTable0x50();
+		else {
+			baseSet = 0xf;
 		}
-		p_call->m_source->VTable0x08(1);
+		int set;
+		stage = 0;
+		for (short i = 0; i < tex->m_count; i++) {
+			if (tex->m_entries[i].m_id == 3) {
+				stage = &tex->m_entries[i];
+				break;
+			}
+		}
+		if (stage != 0) {
+			set = stage->m_flags6 & 0xf;
+		}
+		else {
+			set = 0xf;
+		}
+		sMatrix33 world;
+		world.FUN_inline_SetColumn(0, m_matrices[1].m_m[0], m_matrices[1].m_m[4], m_matrices[1].m_m[8]);
+		world.FUN_inline_SetColumn(1, m_matrices[1].m_m[1], m_matrices[1].m_m[5], m_matrices[1].m_m[9]);
+		world.FUN_inline_SetColumn(2, m_matrices[1].m_m[2], m_matrices[1].m_m[6], m_matrices[1].m_m[10]);
+		cRenderSource* source = p_call->m_source;
+		if (baseSet == 0xf || set == 0xf || vectors == 0) {
+			return;
+		}
+		stage = p_call->m_tex.FUN_004dede0(3);
+		int index;
+		if (stage == 0) {
+			index = -1;
+		}
+		else {
+			index = stage->m_index;
+		}
+		cTexture* texture = &m_textures[m_unk0x22cdc[index]];
+		float scaleU = 1.0f / (float) texture->m_width;
+		float scaleV = 1.0f / (float) texture->m_height;
+		sVec3 dir;
+		dir.m_x = (float) sin(g_unk0x67bd64);
+		dir.m_y = 1.0f;
+		dir.m_z = (float) cos(g_unk0x67bd64);
+		dir.FUN_004a4c80();
+		g_unk0x67bd64 += 0.002f;
+		dir.FUN_004a4e00(world);
+		if (source->VTable0x04(0, p_call->m_unk0x02, 0, 0) == 1) {
+			source->VTable0x4c(0);
+			for (unsigned int v = 0; v < p_call->m_unk0x02; v++) {
+				float* a = vectors;
+				vectors += 3;
+				float s = ((dir.m_z * a[2]) + (dir.m_y * a[1])) + (dir.m_x * a[0]);
+				float* b = vectors;
+				vectors += 3;
+				float t = ((dir.m_z * b[2]) + (dir.m_y * b[1])) + (dir.m_x * b[0]);
+				sUVPair uv = *(sUVPair*) source->VTable0x70(baseSet);
+				uv.m_u = s * scaleU + uv.m_u;
+				uv.m_v = t * scaleV + uv.m_v;
+				source->VTable0x90(set, &uv.m_u);
+				source->VTable0x50();
+			}
+			p_call->m_source->VTable0x08(1);
+		}
 	}
 }
 

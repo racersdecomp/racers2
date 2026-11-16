@@ -595,11 +595,13 @@ void cTerrain2::FUN_004c9370(unsigned char** p_out)
 void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 {
 	int overflow = 0;
-	m_tiles = new sTerrainTile[m_tileCount];
+	sTerrainTile* tiles = new sTerrainTile[m_tileCount];
 	int lastX = m_width - 1;
 	int lastZ = m_height - 1;
 	int cellsX = lastX / m_tilesX;
+	m_tiles = tiles;
 	int cellsZ = lastZ / m_tilesY;
+	int index = 0;
 
 	sTgaImage alpha;
 	char path[0x200];
@@ -607,185 +609,157 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 	strcat(path, "\\alpha1.tga");
 	alpha.FUN_004f54a0(path, 1);
 	unsigned int i;
-	i = 0;
-	do {
-		unsigned char value = (unsigned char) (i * 30);
+	for (i = 0; i <= 4; i++) {
 		sMaterialColour colour;
+		unsigned char value = (unsigned char) (i * 30);
 		colour.m_r = value;
 		colour.m_g = value;
 		colour.m_b = value;
 		colour.m_a = 0xff;
-		*(sMaterialColour*) (alpha.m_palette + i * 4) = colour;
-		i++;
-	} while (i < 5);
-
-	if (i < 0x10) {
-		do {
-			sMaterialColour colour;
-			colour.m_r = 0;
-			colour.m_g = 0;
-			colour.m_a = 0xff;
-			colour.m_b = (unsigned char) (i * 30);
-			*(sMaterialColour*) (alpha.m_palette + i * 4) = colour;
-			i++;
-		} while (i < 0x10);
+		((sMaterialColour*) alpha.m_palette)[i] = colour;
 	}
 
-	m_tileW = cellsX + 1;
-	m_tileH = cellsZ + 1;
+	for (; i < 0x10; i++) {
+		sMaterialColour colour;
+		colour.m_r = 0;
+		colour.m_g = 0;
+		colour.m_b = (unsigned char) (i * 30);
+		colour.m_a = 0xff;
+		((sMaterialColour*) alpha.m_palette)[i] = colour;
+	}
 
-	int index = 0;
+	int tileW = cellsX + 1;
+	m_tileW = tileW;
+	int tileH = cellsZ + 1;
+	m_tileH = tileH;
+
 	int x;
 	int z;
-	if (lastX > 0) {
-		x = 0;
-		do {
-			z = 0;
-			if (lastZ > 0) {
-				do {
-					sTerrainTile* tile = &m_tiles[index];
-					tile->m_originX = (short) x;
-					tile->m_originY = (short) z;
-					tile->m_flags = (tile->m_flags & 1) | 0xe;
-					index++;
-					z += cellsZ;
-				} while (z < lastZ);
-			}
-
-			x += cellsX;
-		} while (x < lastX);
+	for (x = 0; x < lastX; x += cellsX) {
+		for (z = 0; z < lastZ; z += cellsZ) {
+			tiles[index].m_originX = (short) x;
+			tiles[index].m_originY = (short) z;
+			tiles[index].m_level = 7;
+			index++;
+		}
 	}
 
 	sTerrainTile* tile = m_tiles;
-	unsigned int t = 0;
-	if (m_tileCount != 0) {
-		do {
-			int minH = 0xffff;
-			int maxH = 0;
-			for (x = tile->m_originX; x < tile->m_originX + m_tileW; x++) {
-				for (z = tile->m_originY; z < tile->m_originY + m_tileH; z++) {
-					sTerrainPoint* point = &m_points[z * m_width + x];
-					unsigned short h = point->m_height;
-					if (h > maxH) {
-						maxH = h;
-					}
+	unsigned int t;
+	for (t = 0; t < (unsigned int) m_tileCount; t++) {
+		unsigned short maxH = 0;
+		unsigned short minH = 0xffff;
+		for (x = tile->m_originX; x < tile->m_originX + m_tileW; x++) {
+			for (z = tile->m_originY; z < tile->m_originY + m_tileH; z++) {
+				sTerrainPoint* point = &m_points[z * m_width + x];
+				unsigned short h = point->m_height;
+				if (h > maxH) {
+					maxH = h;
+				}
 
-					if (h < minH) {
-						minH = h;
-					}
+				if (h < minH) {
+					minH = h;
+				}
 
-					if (x != tile->m_originX && z != tile->m_originY && (point->m_flags & 0x80) != 0) {
-						tile->m_flags = (m_unk0x1d8 << 1) | (tile->m_flags & 1);
-					}
+				if (x != tile->m_originX && z != tile->m_originY && (point->m_flags & 0x80) != 0) {
+					tile->m_level = m_unk0x1d8;
 				}
 			}
+		}
 
-			int x0 = tile->m_originX;
-			int z0 = tile->m_originY;
-			FUN_004ca630(x0, z0, minH, &tile->m_corner[0].m_pos);
-			FUN_004ca630(x0, z0, maxH, &tile->m_corner[1].m_pos);
-			FUN_004ca630(x0 + cellsX, z0, minH, &tile->m_corner[2].m_pos);
-			FUN_004ca630(x0 + cellsX, z0, maxH, &tile->m_corner[3].m_pos);
-			FUN_004ca630(x0, z0 + cellsZ, minH, &tile->m_corner[4].m_pos);
-			FUN_004ca630(x0, z0 + cellsZ, maxH, &tile->m_corner[5].m_pos);
-			FUN_004ca630(x0 + cellsX, z0 + cellsZ, minH, &tile->m_corner[6].m_pos);
-			FUN_004ca630(x0 + cellsX, z0 + cellsZ, maxH, &tile->m_corner[7].m_pos);
-			FUN_004ca630(m_tileW / 2 + x0, m_tileH / 2 + z0, (minH + maxH) / 2, &tile->m_centre);
-			t++;
-			tile++;
-		} while (t < (unsigned int) m_tileCount);
+		FUN_004ca630(tile->m_originX, tile->m_originY, minH, &tile->m_corner[0].m_pos);
+		FUN_004ca630(tile->m_originX, tile->m_originY, maxH, &tile->m_corner[1].m_pos);
+		FUN_004ca630(tile->m_originX + cellsX, tile->m_originY, minH, &tile->m_corner[2].m_pos);
+		FUN_004ca630(tile->m_originX + cellsX, tile->m_originY, maxH, &tile->m_corner[3].m_pos);
+		FUN_004ca630(tile->m_originX, tile->m_originY + cellsZ, minH, &tile->m_corner[4].m_pos);
+		FUN_004ca630(tile->m_originX, tile->m_originY + cellsZ, maxH, &tile->m_corner[5].m_pos);
+		FUN_004ca630(tile->m_originX + cellsX, tile->m_originY + cellsZ, minH, &tile->m_corner[6].m_pos);
+		FUN_004ca630(tile->m_originX + cellsX, tile->m_originY + cellsZ, maxH, &tile->m_corner[7].m_pos);
+		FUN_004ca630(m_tileW / 2 + tile->m_originX, m_tileH / 2 + tile->m_originY, (minH + maxH) / 2, &tile->m_centre);
+		tile++;
 	}
 
-	int cells = m_tileH * m_tileW;
-	sTerrainTile* tiles = m_tiles;
-	sTerrainPoint* dest = (sTerrainPoint*) cMemManager::GetInstance()->Alloc(cells * m_tileCount * 8, "Mip0 sHMapPoint Data");
-	m_unk0x4ae4 = dest;
-	t = 0;
-	if (m_tileCount != 0) {
-		tile = tiles;
-		do {
-			int used[16];
-			for (i = 0; i < 16; i++) {
-				used[i] = 0;
-			}
-
-			for (x = tile->m_originX; x < tile->m_originX + m_tileW; x++) {
-				for (z = tile->m_originY; z < tile->m_originY + m_tileH; z++) {
-					int l;
-					for (l = 0; l < m_unk0x134; l++) {
-						if (p_levels[l][z * m_width + x] > 1) {
-							used[l] = 1;
-						}
+	int cells = tileH * tileW;
+	tile = m_tiles;
+	sTerrainPoint* data = (sTerrainPoint*) cMemManager::GetInstance()->Alloc(cells * m_tileCount * 8, "Mip0 sHMapPoint Data");
+	m_unk0x4ae4 = data;
+	int total = 0;
+	for (t = 0; t < (unsigned int) m_tileCount; t++) {
+		int used[16];
+		memset(used, 0, sizeof(used));
+		int l;
+		for (x = tile->m_originX; x < tile->m_originX + m_tileW; x++) {
+			for (z = tile->m_originY; z < tile->m_originY + m_tileH; z++) {
+				for (l = 0; l < m_unk0x134; l++) {
+					if (p_levels[l][z * m_width + x] > 1) {
+						used[l] = 1;
 					}
 				}
 			}
+		}
 
-			*(int*) tile->m_layers = -1;
-			int count = 0;
-			int l;
-			if (m_unk0x134 > 0) {
+		*(int*) tile->m_layers = -1;
+		int count = 0;
+		if (m_unk0x134 > 0) {
+			for (l = 0; l < m_unk0x134; l++) {
+				if (used[l] != 0) {
+					if (count >= 4) {
+						overflow++;
+					}
+					else {
+						tile->m_layers[count] = (signed char) l;
+					}
+
+					count++;
+				}
+			}
+
+			if (count > 4) {
+				FUN_004ab3b0("Too many layers in grid box %d:", t);
 				for (l = 0; l < m_unk0x134; l++) {
 					if (used[l] != 0) {
-						if (count < 4) {
-							tile->m_layers[count] = (signed char) l;
-						} else {
-							overflow++;
-						}
-
-						count++;
-					}
-				}
-
-				if (count > 4) {
-					FUN_004ab3b0("Too many layers in grid box %d:", t);
-					for (l = 0; l < m_unk0x134; l++) {
-						if (used[l] != 0) {
-							FUN_004ab3b0("\tlayer %d", l);
-						}
+						FUN_004ab3b0("\tlayer %d", l);
 					}
 				}
 			}
+		}
 
-			FUN_004cbaa0(&alpha, t, count);
-			tile->m_mip[0].m_data = dest;
-			tile->m_mip[0].m_width = (short) m_tileW;
-			tile->m_mip[0].m_height = (short) m_tileH;
-			for (z = tile->m_originY; z < tile->m_originY + m_tileH; z++) {
-				for (x = tile->m_originX; x < tile->m_originX + m_tileW; x++) {
-					sTerrainPoint* source = &m_points[z * m_width + x];
-					*(int*) dest = *(int*) source;
-					*((int*) dest + 1) = *((int*) source + 1);
-					int n = 0;
-					do {
-						int layer = tile->m_layers[n];
-						if (layer == -1) {
-							break;
-						}
+		FUN_004cbaa0(&alpha, t, count);
+		sTerrainPoint* dest = &data[t * cells];
+		tile->m_mip[0].m_data = dest;
+		total += count;
+		tile->m_mip[0].m_width = (short) m_tileW;
+		tile->m_mip[0].m_height = (short) m_tileH;
+		for (z = tile->m_originY; z < tile->m_originY + m_tileH; z++) {
+			for (x = tile->m_originX; x < tile->m_originX + m_tileW; x++) {
+				*dest = m_points[z * m_width + x];
+				for (int n = 0; n < 4; n++) {
+					int layer = tile->m_layers[n];
+					if (layer == -1) {
+						break;
+					}
 
-						unsigned char* pixel = p_levels[layer] + z * m_width + x;
-						switch (n) {
-						case 0:
-							dest->m_bits.m_n0 = *pixel;
-							break;
-						case 1:
-							dest->m_bits.m_n1 = *pixel;
-							break;
-						case 2:
-							dest->m_bits.m_n2 = *pixel;
-							break;
-						case 3:
-							dest->m_bits.m_n3 = *pixel;
-						}
-
-						n++;
-					} while (n < 4);
-					dest++;
+					unsigned char* pixel = p_levels[layer] + z * m_width + x;
+					switch (n) {
+					case 0:
+						dest->m_bits.m_n0 = *pixel;
+						break;
+					case 1:
+						dest->m_bits.m_n1 = *pixel;
+						break;
+					case 2:
+						dest->m_bits.m_n2 = *pixel;
+						break;
+					case 3:
+						dest->m_bits.m_n3 = *pixel;
+					}
 				}
-			}
 
-			t++;
-			tile++;
-		} while (t < (unsigned int) m_tileCount);
+				dest++;
+			}
+		}
+
+		tile++;
 	}
 
 	char savePath[0x200];
@@ -798,100 +772,65 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 
 	alpha.FUN_004f59c0();
 
-	sTerrainTile* firstTile = m_tiles;
-	unsigned int* order = (unsigned int*) cMemManager::GetInstance()->Alloc(m_tileCount * 4, "Texture ordering for terrain");
+	// Texture order: tiles with the same layers next to each other.
+	sTerrainTile* first = m_tiles;
+	sTerrainTile** order = (sTerrainTile**) cMemManager::GetInstance()->Alloc(m_tileCount * 4, "Texture ordering for terrain");
 	m_unk0x4a7c = order;
-	order[0] = (unsigned int) firstTile;
-	unsigned int o = 0;
-	if (m_tileCount != 0) {
-		int offset = 0;
-		do {
-			((int*) m_unk0x4a7c)[o] = offset + (int) m_tiles;
-			offset += 0x120;
-			o++;
-		} while (o < (unsigned int) m_tileCount);
+	order[0] = first;
+	for (i = 0; i < (unsigned int) m_tileCount; i++) {
+		((sTerrainTile**) m_unk0x4a7c)[i] = &m_tiles[i];
 	}
 
-	if (m_tileCount - 1 != 0) {
-		unsigned int a = 1;
-		int* slot = (int*) m_unk0x4a7c + 1;
-		do {
-			int* table = (int*) m_unk0x4a7c;
-			char* previous = (char*) slot[-1];
-			unsigned int b = a;
-			if (b < (unsigned int) m_tileCount) {
-				int* scan = slot;
-				do {
-					char* current = (char*) *scan;
-					unsigned int k = 0;
-					char* pa = previous + 0x118;
-					do {
-						if (*pa != pa[current - previous]) {
-							break;
-						}
-
-						k++;
-						pa++;
-					} while (k < 4);
-					if (k == 4) {
-						break;
-					}
-
-					b++;
-					scan++;
-				} while (b < (unsigned int) m_tileCount);
+	unsigned int k;
+	for (i = 0; i < (unsigned int) m_tileCount - 1; i++) {
+		sTerrainTile** table = (sTerrainTile**) m_unk0x4a7c;
+		sTerrainTile* previous = table[i];
+		unsigned int b;
+		for (b = i + 1; b < (unsigned int) m_tileCount; b++) {
+			for (k = 0; k < 4; k++) {
+				if (previous->m_layers[k] != table[b]->m_layers[k]) {
+					break;
+				}
 			}
 
-			if (b < (unsigned int) m_tileCount && b != a) {
-				int swap = table[b];
-				int other = *slot;
-				*slot = swap;
-				((int*) m_unk0x4a7c)[b] = other;
+			if (k == 4) {
+				break;
 			}
+		}
 
-			slot++;
-			a++;
-		} while (a - 1 < (unsigned int) m_tileCount - 1);
+		if (b < (unsigned int) m_tileCount && b != i + 1) {
+			sTerrainTile* swap = table[b];
+			sTerrainTile* other = table[i + 1];
+			table[i + 1] = swap;
+			((sTerrainTile**) m_unk0x4a7c)[b] = other;
+		}
 	}
 
 	sTerrainTile* head = ((sTerrainTile**) m_unk0x4a7c)[0];
-	head->m_flags = head->m_flags & 0xfe;
-	unsigned int k = 0;
-	do {
+	head->m_same = 0;
+	for (k = 0; k < 4; k++) {
 		if (head->m_layers[k] == -1) {
 			break;
 		}
-
-		k++;
-	} while (k < 4);
+	}
 	head->m_layerCount = (unsigned char) k;
 
-	unsigned int u = 1;
-	if (u < (unsigned int) m_tileCount) {
-		do {
-			sTerrainTile** table = (sTerrainTile**) m_unk0x4a7c;
-			sTerrainTile* previous = table[u - 1];
-			sTerrainTile* current = table[u];
-			k = 0;
-			do {
-				if (previous->m_layers[k] != current->m_layers[k]) {
-					break;
-				}
-
-				k++;
-			} while (k < 4);
-			current->m_flags = (current->m_flags & 0xfe) | (k == 4);
-			k = 0;
-			do {
-				if (current->m_layers[k] == -1) {
-					break;
-				}
-
-				k++;
-			} while (k < 4);
-			current->m_layerCount = (unsigned char) k;
-			u++;
-		} while (u < (unsigned int) m_tileCount);
+	for (unsigned int u = 1; u < (unsigned int) m_tileCount; u++) {
+		sTerrainTile** table = (sTerrainTile**) m_unk0x4a7c;
+		sTerrainTile* previous = table[u - 1];
+		sTerrainTile* current = table[u];
+		for (k = 0; k < 4; k++) {
+			if (previous->m_layers[k] != current->m_layers[k]) {
+				break;
+			}
+		}
+		current->m_same = k == 4;
+		for (k = 0; k < 4; k++) {
+			if (current->m_layers[k] == -1) {
+				break;
+			}
+		}
+		current->m_layerCount = (unsigned char) k;
 	}
 }
 
@@ -2214,7 +2153,7 @@ void cTerrain2::FUN_004cc300()
 		int data = levelData[j];
 		sTerrainTile* tile = m_tiles;
 		for (int t = 0; t < m_tileCount; t++) {
-			sTerrainMip* mip = &tile[t].m_mip[j];
+			sTerrainMip* mip = &tile->m_mip[j];
 			*(int*) &mip->m_data += data;
 			*(int*) &mip->m_edges += edges;
 		}
