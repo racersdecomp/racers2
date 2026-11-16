@@ -1,4 +1,5 @@
 #include "rageflame.h"
+#include "engineconsts.h"
 
 #include "flare.h"
 #include "maths.h"
@@ -549,8 +550,8 @@ void cRageFlame::FUN_00476dd0(sVec3* p_dir, sRageFlameTrail* p_trail)
 		delta.m_y = delta.m_y * inv;
 		delta.m_z = delta.m_z * inv;
 		point->m_dir.m_y = 0.0f;
-		point->m_dir.m_z = delta.m_x - 0.0f;
-		point->m_dir.m_x = 0.0f - delta.m_z;
+		point->m_dir.m_z = delta.m_x - g_unk0x52f2f0;
+		point->m_dir.m_x = g_unk0x52f2f0 - delta.m_z;
 		point->m_dir.m_y = 0.0f;
 		float scale = (float) sqrt(point->m_dir.m_z * point->m_dir.m_z + point->m_dir.m_y * point->m_dir.m_y + point->m_dir.m_x * point->m_dir.m_x) * g_flameSideScale;
 		point->m_dir.m_x = scale * point->m_dir.m_x;
