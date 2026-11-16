@@ -1408,7 +1408,7 @@ int cMenuChoice::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 	int dir = FUN_00419940(p_input, 1);
 	if (dir) {
 		int old = m_selected;
-		int selected = dir + old;
+		int selected = dir + m_selected;
 		m_selected = selected;
 		if (selected < 0) {
 			if (m_wrap != 0) {

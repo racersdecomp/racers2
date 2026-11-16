@@ -392,7 +392,8 @@ void cSnow::VTable0x08()
 		for (i = 0; i < 15; i++) {
 			m_slots[i].m_sprite->FUN_004b2e20(m_slots[i].m_active);
 		}
-		FUN_inline_EffectView()->m_unk0x7c->VTable0x00(4, 0, this, 1);
+		cUnk0x549dfcEffectView* view2 = FUN_inline_EffectView();
+		view2->m_unk0x7c->VTable0x00(4, 0, this, 1);
 	}
 }
 

@@ -292,7 +292,8 @@ void cIceCrystal::FUN_004aa790()
 			sIceShard* shard = m_unk0x198;
 
 			for (int i = 16; i != 0; i--) {
-				g_renderer->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) shard, 100);
+				cUnk0x549dfcView* r = g_renderer;
+				r->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) shard, 100);
 				shard++;
 			}
 		} else {
