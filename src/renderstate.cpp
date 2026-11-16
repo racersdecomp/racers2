@@ -18,6 +18,7 @@
 #include "display.h"
 #include "renderstate.h"
 #include "engineconsts.h"
+#include "secondaryfxmanager.h"
 
 // Rounds with the FPU's current rounding mode (hand-written fistp in the original).
 static inline int RoundToInt(float p_f)
@@ -368,12 +369,6 @@ inline sTexEntry* FUN_inline_FindEntry(sTexSet* p_set, int p_id)
 	return 0;
 }
 
-// The display as the two computed states use it: an empty member (the shared bare ret 0x479030) is called on it
-// before the value is fetched.
-struct sDisplayStateView {
-	void FUN_00479030();
-};
-
 // Applies the render states of a pass and sets up its textures. Returns m_unk0x2c.
 // FUNCTION: LEGORACERS2 0x4e2160
 int sRenderPass::FUN_004e2160(sTexSet* p_tex)
@@ -392,14 +387,16 @@ int sRenderPass::FUN_004e2160(sTexSet* p_tex)
 		else {
 			switch (node->m_state.m_type) {
 			case 2:
-				((sDisplayStateView*) &g_display)->FUN_00479030();
+				// The shared empty function 0x479030 (reccmp names it cSecondaryFXManager::FUN_004aa790), called on
+				// the display before the value is fetched.
+				((cSecondaryFXManager*) &g_display)->cSecondaryFXManager::FUN_004aa790();
 				{
 				int state = node->m_state.m_state;
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, g_display.FUN_004dff90());
 				}
 				break;
 			case 3:
-				((sDisplayStateView*) &g_display)->FUN_00479030();
+				((cSecondaryFXManager*) &g_display)->cSecondaryFXManager::FUN_004aa790();
 				{
 				int state = node->m_state.m_state;
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, g_display.FUN_004dffa0());
@@ -1566,8 +1563,3 @@ int cDisplay::FUN_004e6380()
 	return m_materialList.FUN_004e1c80(0x18);
 }
 
-// Stand-in for the shared empty function 0x479030 (not annotated; the real one lives in another unit). Defined last
-// and out of line so the calls in 0x4e2160 stay real calls.
-void sDisplayStateView::FUN_00479030()
-{
-}
