@@ -126,6 +126,8 @@ struct sSnowSpriteTex {
 	sVec2 m_uv1;   // 0x0c
 };
 
+// match-only: one more inline level around the clip pair gives the original's vector constructor
+// iterator call (see sRainClip in worldrain.cpp).
 // SIZE 0x10
 struct sSnowClip {
 	sVec2 m_v[2];
@@ -160,14 +162,6 @@ struct sSnowSpriteDesc {
 	int m_viewport;         // 0x4c
 	int m_layer;            // 0x50
 };
-
-// Vector assignment through an inline helper that returns the destination (the shape of a
-// user-defined operator=; see worldrain.cpp).
-inline sVec3& FUN_inline_SnowCopy(sVec3& p_dst, const sVec3& p_src)
-{
-	p_dst = p_src;
-	return p_dst;
-}
 
 // FUNCTION: LEGORACERS2 0x46da20
 void cSnow::VTable0x00()
@@ -214,8 +208,7 @@ void cSnow::VTable0x00()
 	*(sSnowSpriteTex*) &desc.m_texture = sSnowSpriteTex(m_tex1, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 	for (i = 0; i < 15; i++) {
 		desc.m_pos = desc.m_size = sVec2(0.0f, 0.0f);
-		desc.m_size.m_x = 0.05f;
-		desc.m_size.m_y += 0.05f;
+		desc.m_size += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
 		desc.m_unk0x40 = 0.0f;
 		m_slots[i].m_sprite = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
 		m_slots[i].m_sprite->FUN_004b2e20(0);

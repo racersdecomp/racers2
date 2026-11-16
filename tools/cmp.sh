@@ -51,6 +51,12 @@ if [ "${LR2_AUTOSTUB:-1}" != 0 ] && [ ! -f "$srcdir/stubs_auto.cpp" ]; then
 fi
 # reccmp-user.yml (location of the original exe) is local-only; take it from the main checkout.
 [ -f "$proj/reccmp-user.yml" ] || cp -p "$LR2_SHARED/reccmp-user.yml" "$proj/" || exit 1
+# Build-time copy of every file reccmp reads annotations from (fscore pairs functions against THIS copy, not the live
+# src/, so line shifts from edits made after the build cannot unpair or mispair functions: tools/fscore.py, fs2).
+if [ "$proj" = "$root" ]; then
+  rm -rf "$bdir/srcsnap.new"; mkdir -p "$bdir/srcsnap.new/src" "$bdir/srcsnap.new/third_party"
+  cp -p "$root"/src/*.cpp "$root"/src/*.h "$bdir/srcsnap.new/src/" 2>/dev/null
+fi
 _lap setup
 cmake "$root" -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DDX8SDK_DIR=$(cygpath -m "$LR2_SHARED/tools/dx8sdk")" "-DLR2_ONLY=${LR2_ONLY}" "-DLR2_LINK_BASE=${LR2_LINK_BASE}" "-DLR2_SRC_DIR=$(cygpath -m "$srcdir")" > cmake_configure.log 2>&1 || { cat cmake_configure.log; exit 1; }
 w="$(cygpath -w "$bdir")"
@@ -98,6 +104,11 @@ grep -E "warning" build.log
 # SYMBOL annotations of ICF-folded library bodies, read from this link's PDB (tools/foldsyms.py; L4c).
 if [ "$proj" = "$root" ] && [ -f "$root/third_party/strmbase/library_folds.txt" ]; then
   python "$root/tools/foldsyms.py" --build "$bdir" || echo "foldsyms: some folded library functions left unannotated"
+fi
+if [ -d "$bdir/srcsnap.new" ]; then   # stubs_auto.cpp and the fold annotations are (re)written after the compile
+  cp -p "$srcdir/stubs_auto.cpp" "$bdir/srcsnap.new/src/" 2>/dev/null
+  cp -rp "$root/third_party/xiph" "$root/third_party/strmbase" "$bdir/srcsnap.new/third_party/" 2>/dev/null
+  rm -rf "$bdir/srcsnap"; mv "$bdir/srcsnap.new" "$bdir/srcsnap"
 fi
 _lap autostub+foldsyms
 if [ -n "$1" ]; then reccmp-reccmp --target LEGORACERS2 --verbose "$1" 2>&1 | sed 's/\x1b\[[0-9;]*m//g'

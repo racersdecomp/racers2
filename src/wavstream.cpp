@@ -501,7 +501,6 @@ static const int g_adpcmCoef2[7] = {0, -256, 0, 64, 0, -208, -232};
 // FUNCTION: LEGORACERS2 0x4f1d70
 void cWavStream::FUN_004f1d70()
 {
-	__asm { } // match-only
 	int st[4];
 	int channels = m_channels;
 	int mask = channels - 1;
@@ -547,13 +546,25 @@ void cWavStream::FUN_004f1d70()
 	bytes -= header;
 	unsigned char* src = m_decoder->m_compressed + header;
 	short* cur = m_decoder->m_decoded + m_channels * 2;
-	unsigned int* out = (unsigned int*) cur - 1;
-	do {
-		unsigned int b = *src++;
-		out++;
-		*out = (b >> 4) | ((b & 0xf) << 16);
-		bytes--;
-	} while (bytes != 0);
+	// split every code byte into two samples, one per 32-bit word (original hand-written asm)
+	__asm {
+		mov ebx, src
+		mov edi, cur
+		mov ecx, bytes
+		sub edi, 4
+	split:
+		movzx eax, byte ptr [ebx]
+		inc ebx
+		add edi, 4
+		mov edx, eax
+		shr eax, 4
+		and edx, 0xf
+		shl edx, 0x10
+		or eax, edx
+		dec ecx
+		mov [edi], eax
+		jne split
+	}
 
 	for (int n = m_channels * 2; n < count; n++, cur++) {
 		int idx = n & mask;
