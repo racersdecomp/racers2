@@ -80,9 +80,11 @@ int cLegoCar::VTable0x50()
 // cBergBody::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x440980
-cUnk0x5308d0::~cUnk0x5308d0()
+void cUnk0x5308d0::FUN_00440980()
 {
+	this->cUnk0x5308d0::~cUnk0x5308d0();
 }
+
 
 // The cMobileBody at +0x58 of an object, without the null check of a pointer conversion.
 inline cMobileBody* FUN_inline_BodyOf(cObject* p_object)
@@ -1255,7 +1257,8 @@ void cLegoCar::FUN_00443cd0()
 		if (fwd.FUN_inline_Dot(*(sVec3*) ((char*) this + 0x118)) < 0.3f) {
 			return;
 		}
-		float len = (float) sqrt(sum.FUN_inline_LengthSq());
+		// rt6: the original sums (x*x + z*z) + y*y (runtime culprit, 1-ulp AI racer rotation at race frame 18)
+		float len = (float) sqrt(((sum.m_x * sum.m_x) + (sum.m_z * sum.m_z)) + (sum.m_y * sum.m_y));
 		if (len < 0.01f) {
 			return;
 		}
@@ -1983,4 +1986,24 @@ void cLegoCar::FUN_00445a80(int p_a, cUnk0x48* p_model)
 			}
 		}
 	}
+}
+
+void cLegoCar::VTable0x10(int p_a)
+{
+	((cLegoCarBody*) FUN_inline_MobileBody())->FUN_00445990(p_a);
+}
+
+int cLegoCar::VTable0x34(sContact* p_contact)
+{
+	return ((cLegoCarBody*) FUN_inline_MobileBody())->VTable0x34((int) p_contact);
+}
+
+void cLegoCar::Body0x3c(int p_a, int p_b)
+{
+	((cLegoCarBody*) FUN_inline_MobileBody())->FUN_00444a00((sLegoCarContact*) p_a, (void*) p_b);
+}
+
+void cLegoCar::VTable0x4c()
+{
+	((cLegoCarBody*) FUN_inline_MobileBody())->VTable0x4c();
 }

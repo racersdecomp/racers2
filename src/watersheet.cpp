@@ -421,7 +421,7 @@ void cWaterSheet::FUN_004f7d10()
 }
 
 // FUNCTION: LEGORACERS2 0x4f8050
-void cWaterSheet::VTable0x30()
+void cWaterSheet::FUN_004aa790()
 {
 	float radius = m_unk0x68;
 	if (g_unk0x679ef0->m_unk0x270[0].FUN_004aa730(&m_desc.m_pos, radius) == 1) {
@@ -488,8 +488,9 @@ cObject* cWaterSheetFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4f82c0
-int cWaterSheetFactory::VTable0x0c(sWaterSheetDesc* p_desc, int* p_size, int p_mode, unsigned int p_avail)
+int cWaterSheetFactory::VTable0x0c(void* p_descV, int* p_size, int p_mode, unsigned int p_avail)
 {
+	sWaterSheetDesc* p_desc = (sWaterSheetDesc*) p_descV;
 	if (p_mode != 1 || p_avail < 0x1d4) {
 		return 0;
 	}

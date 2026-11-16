@@ -102,6 +102,8 @@ public:
 // VTABLE: LEGORACERS2 0x5361d0
 class cCheckPointSupervisor : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cCheckPointSupervisor(sObjectDesc* p_desc);
 	~cCheckPointSupervisor();
 

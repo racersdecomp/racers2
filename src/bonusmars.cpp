@@ -1,9 +1,19 @@
 #include "bonusmars.h"
 #include "bonuspickup.h"
+#include "model.h" // g_renderer
 
 #include "maths.h"
 
 // Unit 0x498400-0x498540. 0x498400/0x498410 are the maths.h initialiser.
+
+// Same code as cBonusXalax::VTable0x60 (0x4983b0): the original's cBonusMars vtable points at it.
+void cBonusMars::VTable0x60()
+{
+	cBonusGame::VTable0x60();
+
+	m_unk0x84 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\PC\\power crystals full.tga", 0, -1, 1, 1);
+	m_unk0x80 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\PC\\power crystals grey.tga", 0, -1, 1, 1);
+}
 
 // FUNCTION: LEGORACERS2 0x498420
 cBonusMars::cBonusMars()
