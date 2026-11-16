@@ -4,26 +4,26 @@
 // This header is never included; reccmp scans it through the source-root entry in reccmp-project.yml.
 // One entry per function: address, then the symbol name. See notes/strmbase_library.md in the local (non-git) notes.
 
-// LIBRARY: LEGORACERS2 0x49a300
-// CBaseVideoRenderer::Release
+// LIBRARY: LEGORACERS2 0x49a300 SYMBOL
+// ?Release@CBaseVideoRenderer@@W3AGKXZ
 
-// LIBRARY: LEGORACERS2 0x49a310
-// CBaseVideoRenderer::QueryInterface
+// LIBRARY: LEGORACERS2 0x49a310 SYMBOL
+// ?QueryInterface@CBaseVideoRenderer@@WLM@AGJABU_GUID@@PAPAX@Z
 
-// LIBRARY: LEGORACERS2 0x49a320
-// CBaseVideoRenderer::AddRef
+// LIBRARY: LEGORACERS2 0x49a320 SYMBOL
+// ?AddRef@CBaseVideoRenderer@@WLM@AGKXZ
 
-// LIBRARY: LEGORACERS2 0x49a330
-// CBaseVideoRenderer::Release
+// LIBRARY: LEGORACERS2 0x49a330 SYMBOL
+// ?Release@CBaseVideoRenderer@@WLM@AGKXZ
 
-// LIBRARY: LEGORACERS2 0x49a340
-// CBaseVideoRenderer::QueryInterface
+// LIBRARY: LEGORACERS2 0x49a340 SYMBOL
+// ?QueryInterface@CBaseVideoRenderer@@WMA@AGJABU_GUID@@PAPAX@Z
 
-// LIBRARY: LEGORACERS2 0x49a350
-// CBaseVideoRenderer::AddRef
+// LIBRARY: LEGORACERS2 0x49a350 SYMBOL
+// ?AddRef@CBaseVideoRenderer@@WMA@AGKXZ
 
-// LIBRARY: LEGORACERS2 0x49a360
-// CBaseVideoRenderer::Release
+// LIBRARY: LEGORACERS2 0x49a360 SYMBOL
+// ?Release@CBaseVideoRenderer@@WMA@AGKXZ
 
 // LIBRARY: LEGORACERS2 0x49b940
 // CBaseRenderer::CBaseRenderer
