@@ -48,8 +48,6 @@ const float g_unk0x533bc0 = 1.0f;
 // GLOBAL: LEGORACERS2 0x533bc4
 const float g_unk0x533bc4 = -0.35f;
 // 0x533bc8 (1.8f, the trail's half width) is a literal in FUN_0048ca50.
-// GLOBAL: LEGORACERS2 0x533ba0
-static const float c_pi = 3.1415927f; // this unit's pi (maths.h g_pi as emitted here); match-only name
 // GLOBAL: LEGORACERS2 0x533bcc
 const float g_unk0x533bcc = 1.2f;
 // GLOBAL: LEGORACERS2 0x533be0
