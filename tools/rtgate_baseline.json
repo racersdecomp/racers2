@@ -1,7 +1,12 @@
 {
  "menu_visual": {
-  "draws": [],
-  "max_pixels": 0,
+  "draws": [
+   "uv@65",
+   "uv@66",
+   "uv@67",
+   "uv@68"
+  ],
+  "max_pixels": 79,
   "pixel_slack": 40
  },
  "ours_menu_visual": {
