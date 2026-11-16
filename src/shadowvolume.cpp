@@ -53,6 +53,7 @@ inline int FUN_inline_GroupCount(cModel* p_model, int p_type)
 	return group != 0 ? group->m_numMeshes : 0;
 }
 
+// HELPERS-BEGIN b7
 // The absolute value through a copy of the bits (model.h FUN_inline_Abs masks in place).
 inline float FUN_inline_AbsCopy(float p_x)
 {
@@ -60,6 +61,14 @@ inline float FUN_inline_AbsCopy(float p_x)
 	return *(float*) &bits;
 }
 
+// Whether two points coincide (each component within 0.0001).
+inline int FUN_inline_VecNear(const sVec3& p_a, const sVec3& p_b)
+{
+	return FUN_inline_AbsCopy(p_a.m_x - p_b.m_x) <= 0.0001f && FUN_inline_AbsCopy(p_a.m_y - p_b.m_y) <= 0.0001f
+		&& FUN_inline_AbsCopy(p_a.m_z - p_b.m_z) <= 0.0001f;
+}
+
+// HELPERS-END b7
 // Builds the shadow data of the model (the edge list with the face normals) from the triangles of
 // its group 2 (or 1), or only counts a user when the model already has it. p_texture is the
 // shadow texture name (a char*), 0 = the renderer's default shadow texture.
@@ -168,9 +177,7 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 			if (retry == 0) {
 				for (i = 0; i < numVerts; i++) {
 					for (j = i + 1; j < numVerts; j++) {
-						if (FUN_inline_AbsCopy(vectors[j].m_x - vectors[i].m_x) <= 0.0001f
-							&& FUN_inline_AbsCopy(vectors[j].m_y - vectors[i].m_y) <= 0.0001f
-							&& FUN_inline_AbsCopy(vectors[j].m_z - vectors[i].m_z) <= 0.0001f) {
+						if (FUN_inline_VecNear(vectors[j], vectors[i])) {
 							for (k = 0; k < numFaces; k++) {
 								for (int c = 0; c < 3; c++) {
 									if (faces[k].m_idx[c] == j) {
@@ -232,8 +239,7 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 						if (j == numEdges) {
 							edges[numEdges].m_flips[0] = 0;
 							edges[numEdges].m_v[0] = faces[i].m_idx[k];
-							numEdges++;
-							edges[numEdges - 1].m_v[1] = faces[i].m_idx[next];
+							edges[numEdges++].m_v[1] = faces[i].m_idx[next];
 							edges[numEdges - 1].m_faces[0] = (short) i;
 							edges[numEdges - 1].m_count = 1;
 						}
@@ -261,11 +267,7 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 		// Remove the edges whose faces all lie in one plane.
 		for (i = 0; i < numEdges; i++) {
 			for (k = 1; k < edges[i].m_count; k++) {
-				if (FUN_inline_AbsCopy(faces[edges[i].m_faces[k]].m_normal.m_x - faces[edges[i].m_faces[0]].m_normal.m_x) > 0.0001f
-					|| FUN_inline_AbsCopy(faces[edges[i].m_faces[k]].m_normal.m_y - faces[edges[i].m_faces[0]].m_normal.m_y)
-						> 0.0001f
-					|| FUN_inline_AbsCopy(faces[edges[i].m_faces[k]].m_normal.m_z - faces[edges[i].m_faces[0]].m_normal.m_z)
-						> 0.0001f) {
+				if (!FUN_inline_VecNear(faces[edges[i].m_faces[k]].m_normal, faces[edges[i].m_faces[0]].m_normal)) {
 					break;
 				}
 			}
@@ -293,9 +295,7 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 				if (used == 1) {
 					int index;
 					for (index = 0; index < kept; index++) {
-						if (i != index && FUN_inline_AbsCopy(faces[index].m_normal.m_x - faces[i].m_normal.m_x) <= 0.0001f
-							&& FUN_inline_AbsCopy(faces[index].m_normal.m_y - faces[i].m_normal.m_y) <= 0.0001f
-							&& FUN_inline_AbsCopy(faces[index].m_normal.m_z - faces[i].m_normal.m_z) <= 0.0001f) {
+						if (i != index && FUN_inline_VecNear(faces[index].m_normal, faces[i].m_normal)) {
 							break;
 						}
 					}
