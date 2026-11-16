@@ -1216,7 +1216,8 @@ void cHud::FUN_00430ee0()
 	if (g_unk0x53e3c0->m_unk0x08 != 5) {
 		int index;
 		if (g_unk0x53e3c0->m_unk0x08 == 3) {
-			index = g_unk0x554478->FUN_00406980(m_unk0x64);
+			cBattleManager* bm = g_unk0x554478;
+			index = bm->FUN_00406980(m_unk0x64);
 		}
 		else {
 			index = m_unk0x68->m_place;

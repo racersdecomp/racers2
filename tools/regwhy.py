@@ -1,5 +1,7 @@
-"""regwhy.py 0xADDR [--src FILE] [--all]: explain a callee-saved register difference with the VC6 colour model
-(notes/vc6_register_allocation.md). STATIC ESTIMATOR, no instrumentation:
+"""regwhy.py 0xADDR [--src FILE] [--all] [--scratch]: explain a callee-saved register difference with the VC6 colour
+model (notes/vc6_register_allocation.md). STATIC ESTIMATOR, no instrumentation. Always ends with the reg3
+scratch-register report (eax/ecx/edx round-robin of the local pass: first differing pick, rotation vs isolated
+skip, rules R21/R22/R26); --scratch prints only that.
 
 - ours: our unit is compiled with the build's own flags + /FAs (unmodified compiler); the original: tools/x86dis.py.
 - both listings are cut into basic blocks (labels / jump targets / after jumps), loop depth from back edges
@@ -258,6 +260,70 @@ def suggest(ow, uw):
                   "immediate)." % (label(u), u["reg"]))
 
 
+SCR = ("eax", "ecx", "edx")
+NEXT = {"eax": "ecx", "ecx": "edx", "edx": "eax"}
+
+
+def scratch_defs(ins):
+    """scratch-register definitions in layout order: (index, reg, register-free text, src line)"""
+    out = []
+    for i, x in enumerate(ins):
+        r, kind = written(x["text"])
+        if r in SCR and kind == "def":
+            out.append((i, r, _norm_text(x["text"]), x.get("src")))
+    return out
+
+
+def _norm_text(t):
+    """register-free, format-free text so /FAs (ours) and x86dis (original) lines compare: lower case, no size
+    keywords, no symbol names or `_name$` stack names, numbers in decimal, stack offsets dropped."""
+    t = t.lower()
+    t = re.sub(r"\b(dword|word|byte|qword) ptr\b", "", t)
+    t = re.sub(r"\b(offset|flat:|short)\b", "", t)
+    t = re.sub(r"_\w+\$(\d+)?", "", t)                  # _p_name$123 stack names (ours)
+    t = re.sub(r"\?\S+@@\S*|\"[^\"]*\"|\b[a-z_]\w*\s*\(\w+\)", "SYM", t)  # mangled / named globals / x86dis tags
+    t = re.sub(r"\b0x([0-9a-f]+)\b", lambda m: str(int(m.group(1), 16)), t)
+    t = re.sub(r"\b([0-9a-f]+)h\b", lambda m: str(int(m.group(1), 16)), t)
+    t = REG_RE.sub("R", t)
+    t = re.sub(r"\[\s*esp[^\]]*\]|\[\s*R\s*\+\s*esp[^\]]*\]", "[STK]", t)
+    t = re.sub(r"\s+", "", t)
+    return t
+
+
+def scratch_report(oi, ui):
+    """reg3: the LOCAL pass hands eax, ecx, edx round-robin through the function (R21). Pair the scratch-register
+    definitions of both listings by their register-free text; show the first pair that differs and whether the rest
+    is a rotation (one pick more/fewer upstream) or an isolated precoloured skip / hint (R22, R26)."""
+    import difflib
+    od, ud = scratch_defs(oi), scratch_defs(ui)
+    sm = difflib.SequenceMatcher(a=[d[2] for d in od], b=[d[2] for d in ud], autojunk=False)
+    pairs = []
+    for tag, a0, a1, b0, b1 in sm.get_opcodes():
+        if tag == "equal":
+            pairs += list(zip(od[a0:a1], ud[b0:b1]))
+    diff = [(o, u) for o, u in pairs if o[1] != u[1]]
+    print("== scratch registers (local pass, R21/R22): %d paired definitions, %d differ" % (len(pairs), len(diff)))
+    if not diff:
+        return
+    o, u = diff[0]
+    print("   first difference: orig %s / ours %s at `%s` (ours src line %s)" % (o[1], u[1], ui[u[0]]["text"], u[3]))
+    fwd = sum(1 for o2, u2 in diff if NEXT[o2[1]] == u2[1])
+    bwd = sum(1 for o2, u2 in diff if NEXT[u2[1]] == o2[1])
+    after = pairs[pairs.index((o, u)):]
+    same_after = sum(1 for o2, u2 in after if o2[1] == u2[1])
+    if len(diff) >= 2 and (fwd == len(diff) or bwd == len(diff)):
+        print("   all %d differing picks rotate %s: ours is one round-robin pick %s -> look for one scratch temp %s in "
+              "OURS before that line (named temp, cached global, inline return value, reload), R21" % (
+                  len(diff), "orig->ours eax->ecx->edx" if fwd == len(diff) else "orig->ours eax->edx->ecx",
+                  "ahead" if fwd == len(diff) else "behind", "too many" if fwd == len(diff) else "missing"))
+    elif len(diff) <= 2 and same_after > len(diff):
+        print("   isolated pick (later picks agree): a precoloured skip or hint on one side - evaluation order around "
+              "a thiscall (object before args, R22) or a pointer-chain root local (R26)")
+    else:
+        print("   mixed (%d forward, %d backward, %d other): several upstream differences or load-op splits (R24)" % (
+            fwd, bwd, len(diff) - fwd - bwd))
+
+
 def main(argv):
     if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
@@ -266,12 +332,15 @@ def main(argv):
     unit, name, line = find_function(addr)
     text = open(argv[argv.index("--src") + 1]).read() if "--src" in argv else None
     print("0x%x %s (%s:%d)" % (addr, name, unit, line))
-    ow, *_ = analyse(parse_orig(addr))
-    uw, *_ = analyse(parse_ours(our_listing(unit, name, text)))
+    oi, ui = parse_orig(addr), parse_ours(our_listing(unit, name, text))
+    ow, *_ = analyse(oi)
+    uw, *_ = analyse(ui)
     top = 200 if "--all" in argv else 14
-    report("ORIGINAL", ow, top)
-    report("OURS", uw, top)
-    suggest(ow, uw)
+    if "--scratch" not in argv:
+        report("ORIGINAL", ow, top)
+        report("OURS", uw, top)
+        suggest(ow, uw)
+    scratch_report(oi, ui)
 
 
 if __name__ == "__main__":

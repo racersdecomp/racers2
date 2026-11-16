@@ -104,8 +104,8 @@ cUnk0x4d7eb0** cUnk0x4fa5e0::FUN_004fa7f0(cUnk0x4d7eb0* p_owner, int* p_count)
 	*p_count = count;
 	cUnk0x4d7eb0** objects = (cUnk0x4d7eb0**) operator new(count * 4);
 	for (int i = 0; i < m_unk0x08; i++) {
-		int index = m_unk0x04[i];
-		cUnk0x4d7eb0* object = (cUnk0x4d7eb0*) FUN_004b9810((int) m_unk0x0c[index], p_owner->m_owner);
+		cUnk0x54* owner = p_owner->m_owner;
+		cUnk0x4d7eb0* object = (cUnk0x4d7eb0*) FUN_004b9810((int) m_unk0x0c[m_unk0x04[i]], owner);
 		objects[i] = object;
 		object->m_parent = p_owner;
 		((sUnk0x88Bits*) &object->m_unk0x88)->m_index = i;

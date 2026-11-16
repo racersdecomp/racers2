@@ -75,7 +75,8 @@ void cUnk0x477170::VTable0x08()
 				node->m_unk0x40 = FUN_inline_FloatToInt(angle * (256.0f / (g_pi * 2.0f))) & 0xff;
 				cUnk0x549dfcEffectView* view = FUN_inline_EffectView();
 				int depth = view->FUN_004bdf00(&node->m_unk0x10);
-				FUN_inline_EffectView()->m_unk0x7c->VTable0x00(2, 0, node, depth);
+				cUnk0x549dfcEffectView* view2 = FUN_inline_EffectView();
+				view2->m_unk0x7c->VTable0x00(2, 0, node, depth);
 				i++;
 			}
 		}
