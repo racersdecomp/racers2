@@ -603,11 +603,11 @@ int cFxHosted::VTable0x04()
 {
 	if (m_host->m_unk0x180 == 0) {
 		if (m_unk0x1dc != 0) {
-			sVec3* pos = m_host->FUN_inline_GetPos();
-			float dx = pos->m_x - m_unk0x1e8.m_x;
-			float dy = pos->m_y - m_unk0x1e8.m_y;
-			float dz = pos->m_z - m_unk0x1e8.m_z;
-			if (0.25f < dx * dx + dy * dy + dz * dz) {
+			sVec3 pos = *m_host->FUN_inline_GetPos();
+			float dx = pos.m_x - m_unk0x1e8.m_x;
+			float dy = pos.m_y - m_unk0x1e8.m_y;
+			float dz = pos.m_z - m_unk0x1e8.m_z;
+			if (dx * dx + dy * dy + dz * dz > 0.25f) {
 				FUN_00472900();
 				m_unk0x1e8 = *m_host->FUN_inline_GetPos();
 			}
