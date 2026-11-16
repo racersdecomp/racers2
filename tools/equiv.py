@@ -71,6 +71,7 @@ TRIVSIZE = 0x20000
 SENTINEL = 0x7FFF0000        # return address of the tested function
 MAX_INSNS = 200000
 MIN_CONCLUSIVE = 20          # fewer conclusive trials than this (or 10%) -> SKIPPED
+LWIN = 0x40                    # bytes behind a local's address that the callee is assumed to read AND write (struct window)
 OUT_FILL = 0x100               # bytes of callee "output" written behind a stack pointer passed to a callee
 STACK_FILL = 0xCC            # uninitialised locals look the same on both sides whatever the frame layout
 REGS = ("eax", "ebx", "ecx", "edx", "esi", "edi", "ebp")
@@ -776,6 +777,7 @@ class Side:
         self.sites = {a: i for a, i in self.ins.items() if i.kind in ("call", "icall", "ijmp")
                       or (i.kind == "jmp" and not self.lo <= i.target < self.hi)}
         self.prologue = self._prologue()
+        self.saved = self._saved_slots()
         # code-section data the function itself addresses (switch tables after the body)
         self.tables = sorted({v for i in self.ins.values() for v, k, _ in i.absv
                               if k != "imm" and self.img.in_text(v) and not self.lo <= v < self.hi})
@@ -813,6 +815,31 @@ class Side:
             # without an SEH frame only the callee-saved/reserve pushes count
             pro = {a for a in pro if self.ins[a].text.split()[-1] in ("ebx", "esi", "edi", "ebp", "ecx")}
         return pro
+
+    def _saved_slots(self):
+        """stack addresses of the prologue pushes (callee-saved registers, SEH frame), whatever order
+        `sub esp, N` and the pushes come in: they must survive a callee-window overwrite."""
+        d = 0
+        slots = set()
+        for a in self.order[:40]:
+            i = self.ins[a]
+            if i.kind != "other":
+                break
+            t = i.text
+            if i.mn == "push":
+                d -= 4
+                if a in self.prologue:
+                    slots.add(ESP0 + d)
+            elif t.startswith("sub esp, ") :
+                try:
+                    d -= int(t.split(",")[1], 0)
+                except ValueError:
+                    break
+            elif t == "mov ebp, esp" or (i.mn == "mov" and "fs:" in t):
+                pass
+            else:
+                break
+        return slots
 
     def arg_words_before(self, site):
         """static estimate of argument words pushed for the call at site."""
@@ -1168,6 +1195,8 @@ class Run:
     def __init__(self, model, side, trial, opts):
         self.m, self.s, self.t, self.o = model, side, trial, opts
         self.events = []
+        self.clobbered = False  # a callee window was overwritten behind a local passed by address
+        self.snap = None        # stack contents at the previous call event (locals' freshness)
         self.aligned_code = side.aligned_code
         self.written = {}       # address -> written by tested code (True) ; collected per byte range
         self.wranges = []
@@ -1187,6 +1216,7 @@ class Run:
         self.no_garb = False
         self.garb_w = None      # number of stores before the first garbage touch
         self.garb_ev = None     # number of call events before the first garbage touch
+        self.wild_pages = []    # every null / wild page touched, in order (both sides touching the same ones share one garbage state)
         self.garbage = None     # a null / wild page was touched, or the run faulted (random garbage state)
         self.fillvar = getattr(opts, "fillvar", 0)
         self.fillw = 0xCCCCCCCC if self.fillvar == 0 else 0xA5A5A5A5
@@ -1295,6 +1325,8 @@ class Run:
         return False
 
     def _fill_page(self, p):
+        if not self.no_garb and (p < 0x10000 or not self._is_legit_page(p)):
+            self.wild_pages.append(p)
         if self.garbage is None and not self.no_garb and (p < 0x10000 or not self._is_legit_page(p)):
             self.garbage = f"touched page {p:#x}"
             self.garb_ev = len(self.events)
@@ -1443,10 +1475,30 @@ class Run:
         v = u32(v)
         if STACK_LO <= v < STACK_HI:
             # the frames differ, so only the first dword behind a local's address is compared
-            return ("stack", self._rd(v, 4).hex())
+            win, fresh = self._window(v)
+            return ("stack", self._rd(v, 4).hex(), win, fresh)
         # no translation here: our absolute operands were already rewritten to original addresses,
         # and those can fall inside our own image's range (it overlaps the original .text)
         return v
+
+    def _window(self, p):
+        """contents behind a local's address as the callee would see them: dwords [p, p+lwin) below
+        the return address (saved-register slots skipped), None for a dword still holding the fill
+        pattern (uninitialised padding)."""
+        out = []
+        fresh = []
+        for a in range(p, min(p + self.o.lwin, ESP0) - 3, 4):
+            w = self._rd32(a)
+            out.append(None if w == self.fillw or a in self.s.saved else w)
+            # written since the previous call event: a dword nobody touched since is a neighbouring
+            # local from earlier work (the frames differ), not part of what was just built for this call
+            fresh.append(self.snap is None or self.snap.get(a) != w)
+        return tuple(out), tuple(fresh)
+
+    def _snapshot(self):
+        base = ESP0 - 0x800
+        raw = bytes(self.uc.mem_read(base, 0x800))
+        self.snap = {base + 4 * k: struct.unpack_from("<I", raw, 4 * k)[0] for k in range(0x200)}
 
     def _key(self, target, direct=True):
         """callee key in ORIGINAL address space (direct: target is one of our own code addresses)."""
@@ -1611,6 +1663,7 @@ class Run:
         self.ordinals[str(ordkey)] += 1
         eax, edx, ecx2, fval = ret_values(self.t.seed, str(ordkey), ordn)
         self._fill_outputs(raw + [self._reg("ecx")], str(ordkey), ordn)
+        self._snapshot()
         if self.o.clobber:
             self._clobber(raw + [self._reg("ecx")], str(ordkey), ordn)
         if known and self.m.returns_this(okey):
@@ -1627,6 +1680,10 @@ class Run:
             nxt = address + ins.size
         uc.reg_write(R.UC_X86_REG_ESP, new_esp)
         if fret:
+            if proto.ret != "double":
+                # the callee returns a float: its st0 already holds a float32 value (a double here would make
+                # `x + call()` round once on one side and twice on the other, which no real call can show)
+                fval = struct.unpack("<f", struct.pack("<f", fval))[0]
             uc.mem_write(FCELL, struct.pack("<d", fval))
             uc.mem_write(RCELL, struct.pack("<I", nxt))
             uc.reg_write(R.UC_X86_REG_EIP, THUNK)
@@ -1657,15 +1714,26 @@ class Run:
         """the callee is not run, so a local passed by address (an out-parameter, or a temporary
         object as `this`) would keep the 0xCC fill and all its fields would be equal; fill it with
         values keyed by callee and ordinal instead, identically on both sides."""
-        top = ESP0 - 4 * len(self.s.prologue)
+        top = ESP0
         ptrs = sorted({v for v in vals if STACK_LO <= v < top})
         for k, p in enumerate(ptrs):
             end = min(p + OUT_FILL, top, ptrs[k + 1] if k + 1 < len(ptrs) else top)
             if end <= p:
                 continue
             r = rng_for("out", self.t.seed, key, ordn, vals.index(p), self.fillvar)
+            r2 = rng_for("outw", self.t.seed, key, ordn, vals.index(p))   # independent of the fill pattern
+            lend = min(p + self.o.lwin, end)
             for a in range(p, end - 3, 4):
                 w = smart_word(r)
+                if a < lend and a in self.s.saved:
+                    continue
+                if a < lend:
+                    # the callee's struct window: every dword is overwritten (an in/out struct whose fields
+                    # the function set before the call is changed by the callee too), paired by offset
+                    # behind the argument, identical on both sides
+                    self.uc.mem_write(a, struct.pack("<I", smart_word(r2)))
+                    self.clobbered = True
+                    continue
                 # only still-uninitialised dwords: a neighbouring local that already holds a value
                 # (and sits at a different offset in the other build) is left alone
                 if self._rd32(a) == self.fillw:
@@ -1905,7 +1973,15 @@ def compare_runs(model, ro, rr, proto, opts):
             if isinstance(x, tuple) and isinstance(y, tuple):
                 # both pass a local's address: the pointee is only informative (frames and slot reuse
                 # differ, and the callee is not run), so it does not decide the verdict
-                if x != y:
+                bad = [i for i, (u, v) in enumerate(zip(x[2], y[2])) if u is not None and v is not None and u != v
+                       and (x[3][i] or y[3][i])]
+                if bad and opts.lwin:
+                    i = bad[0]
+                    # the window can be wider than the struct the callee really takes (a 12-byte vector
+                    # next to a colour word): a review class, not a failure, but never EQUIVALENT
+                    cls.append(("art", f"call #{k} {fmt_callee(a)} {what}: local struct +{4 * i:#x}: "
+                                       f"orig {x[2][i]:#x} / ours {y[2][i]:#x} ({len(bad)} dwords differ)", "localwin"))
+                elif x[:2] != y[:2]:
                     cls.append(("local", f"call #{k} {fmt_callee(a)} {what}: first dword of the local differs: "
                                          f"orig {x[1]} / ours {y[1]}"))
                 continue
@@ -2004,6 +2080,7 @@ ARTEFACT_KINDS = {
     "rdtsc": "the function reads the time-stamp counter",
     "retn": "callee cleanup (ret N) differs, stack arguments unused",
     "x87": "the original leaves a stale value on the x87 stack",
+    "localwin": "a local passed by address differs behind its first dword (struct window; may be a neighbouring local): read it",
     "nullthis": "a method called on a null object: the original passes null + member offset as this",
 }
 
@@ -2012,6 +2089,10 @@ def garbage_taints(ro, rr, what, info):
     """does the garbage state (a null / wild pointer already dereferenced, or a fault) explain this
     difference? Calls: only those made after the first touch. Stores: only a store made after it.
     Return value, esp, x87, how the run ended: any garbage touch."""
+    if (ro.garbage or "").startswith("touched") and (rr.garbage or "").startswith("touched")             and sorted(set(ro.wild_pages)) == sorted(set(rr.wild_pages)) and ro.end[0] == rr.end[0] == "ret" and what == "write" and ro.clobbered and rr.clobbered and info.get("ad", 0) >= 0x10000 and ro._is_legit_page(info["ad"] & ~(PAGE - 1)):
+        # both sides touched exactly the same wild pages (their contents are keyed by seed and page, so
+        # both read identical data): the random state is shared, a later difference is not its doing
+        return False
     if what == "write":
         for r in (ro, rr):
             if r.garbage and r.garb_w is not None and r.wlast.get(info["ad"], -1) >= r.garb_w - 1:
@@ -2127,6 +2208,7 @@ class Opts:
         self.harness = None
         self.fillvar = 0
         self.clobber = 0
+        self.lwin = LWIN
         self.__dict__.update(kw)
 
 
@@ -2406,12 +2488,14 @@ def main():
     ap.add_argument("--verbose", metavar="ADDR", nargs="+", help="dump the first differing trial of each address")
     ap.add_argument("--fpcw", type=lambda x: int(x, 0), default=0x27F,
                     help="x87 control word (default 0x27f, 53-bit precision; 0x7f = 24-bit as under Direct3D)")
+    ap.add_argument("--lwin", type=lambda x: int(x, 0), default=LWIN, metavar="N",
+                    help="bytes behind a passed local that the callee reads and writes (0: old first-dword model)")
     ap.add_argument("--clobber", type=lambda x: int(x, 0), default=0, metavar="N",
                     help="every call event overwrites N bytes of each arena object it receives (finds loads/stores moved across calls)")
     a = ap.parse_args()
     bdir = Path(a.build).resolve()
     opts = Opts(trials=a.trials, seed=a.seed, nargs=a.nargs, ret=a.ret, harness=a.harness, timeout=a.timeout, budget=a.budget,
-                fpcw=a.fpcw, clobber=a.clobber)
+                fpcw=a.fpcw, clobber=a.clobber, lwin=a.lwin)
     if a.verbose:
         model = Model(bdir, a.bss)
         for v in a.verbose + a.addrs:

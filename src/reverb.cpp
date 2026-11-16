@@ -1,4 +1,5 @@
 #include "reverb.h"
+#include "checkpoint.h"
 
 // Static initialisers: 0x43cd60/0x43cd70 (2 pi, from maths.h), 0x43cd80/0x43cd90, 0x43cda0/0x43cdb0
 // and 0x43cdd0/0x43cde0 (gamestatics.h), 0x43cea0/0x43ceb0 (cReverbArea factory), 0x43cf10/0x43cf20
@@ -50,6 +51,17 @@ cObject* cReverbGatewayFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 	}
 
 	return new cReverbGateway(p_desc);
+}
+
+// The sVec3 subtraction of checkpoint.h (declared there; it sits in this unit). Was a stub: in the
+// standalone exe the checkpoint distance was then |position| instead of |position - gate centre|.
+// FUNCTION: LEGORACERS2 0x43d230
+sVec3Sub& sVec3Sub::FUN_0043d230(const sVec3& p_other)
+{
+	m_x -= p_other.m_x;
+	m_y -= p_other.m_y;
+	m_z -= p_other.m_z;
+	return *this;
 }
 
 // FUNCTION: LEGORACERS2 0x43d260
