@@ -43,6 +43,8 @@ extern const float g_unk0x5368dc;
 // 0.03 (wheel.cpp)
 extern const float g_unk0x5368d8;
 
+// match-only: the original loads the impulse's z, y, x onto the FPU before squaring them (three by-value float
+// arguments of an inlined helper; what that helper was is not known).
 inline float FUN_inline_LengthSq3(float p_x, float p_y, float p_z)
 {
 	return (p_x * p_x + p_y * p_y) + p_z * p_z;
@@ -61,8 +63,12 @@ int cForceConstraint::FUN_004fbab0()
 
 	m_unk0xbc = 0;
 
+	// The float chains below are maths.h's FUN_inline_Dot / operators: VC6 picks their grouping per site and the
+	// generated code has the original's (rt6: race culprit) - re-check with tools/fporder.py after any edit here.
 	float dist;
 	{
+		// match-only scope: the original keeps this vector and the scaled direction below in one slot, as two
+		// variables (F7 / F9 frame order; one reused variable numbers its fields too early, X16).
 		sVec3 sep;
 		FUN_004cd870(&sep);
 		dist = m_unk0xc0.FUN_inline_Dot(sep);
@@ -76,7 +82,7 @@ int cForceConstraint::FUN_004fbab0()
 	FUN_004cd8c0(&rel);
 
 	sVec3 push;
-	push.FUN_inline_Set(0.0f, 0.0f, 0.0f);
+	push.FUN_inline_Set(0.0f, 0.0f, 0.0f); // match-only form: plain member stores number the fields early (X16)
 	float v = rel.FUN_inline_Dot(*dir);
 	sVec3 sep = *dir;
 	sep.m_x = sep.m_x * v;
@@ -110,7 +116,7 @@ int cForceConstraint::FUN_004fbab0()
 		t *= -7.0f;
 	}
 	else {
-		v = limit * -7.0f;
+		v = limit * -7.0f; // the original stores this product in v's slot
 		t = *dir;
 		t *= v;
 	}

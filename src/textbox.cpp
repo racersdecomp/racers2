@@ -212,8 +212,8 @@ int cTextBox::VTable0x18(float p_dt)
 	return 1;
 }
 
-// sOverlaySpriteDesc as this function builds it: the texture handle and uv pair at 0x2c are a
-// sHudSprite (its sVec2 pair is built by the vector constructor iterator, 0x401020 / 0x409190).
+// sOverlaySpriteDesc as this function builds it (constructor body order clip, scalars, rect): the m_uv pair is
+// left to the vector constructor iterator (0x401020 / 0x409190) because the nested inline share runs out there.
 // SIZE 0x54
 struct sTextBoxSpriteDesc {
 	sTextBoxSpriteDesc() : m_color(0xffffffff), m_texture(0)

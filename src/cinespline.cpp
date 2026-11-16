@@ -7,7 +7,7 @@
 
 // GLOBAL: LEGORACERS2 0x532568
 const float c_cineSplineA = 7.0f;
-// GLOBAL: LEGORACERS2 0x53256c
+// -7.0 at 0x53256c: not annotated - other units' -7.0f literals resolve to the same address (pooled, D2).
 const float c_cineSplineB = -7.0f;
 
 // FUNCTION: LEGORACERS2 0x45db10
