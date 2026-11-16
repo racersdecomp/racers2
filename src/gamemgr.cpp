@@ -486,47 +486,48 @@ int cGameManager::VTable0x18(float p_time)
 
 	switch (m_unk0x58) {
 	case 0:
-		if (m_unk0x5c) {
-			return 1;
+		if (m_unk0x5c == 0) {
+			m_unk0xa8->m_unk0x58->FUN_00478dd0(0, 0);
+			m_unk0x78->FUN_004279b0();
+			m_unk0x5c = 1;
 		}
 
-		m_unk0xa8->m_unk0x58->FUN_00478dd0(0, 0);
-		m_unk0x78->FUN_004279b0();
 		break;
 	case 1: {
 		if (m_unk0x78->m_unk0x64) {
 			if (!m_unk0x78->FUN_0042ac90(1)) {
-				return 1;
+				break;
 			}
 
 			m_unk0x78->FUN_0042a380(1);
 		}
 
 		m_unk0x78->FUN_00428650();
-		if (!FUN_004b4a60("/foyer")) {
+		if (FUN_004b4a60("/foyer")) {
+			m_unk0x58 = 3;
+		}
+		else {
 			if (FUN_004b4a60("/track")) {
 				g_gmData->m_unk0x10 = FUN_004b4b30("/track");
 			}
 
-			int type = g_gmData->m_unk0x08;
 			int mode;
-			if (type == 3) {
-				mode = 5;
-			}
-			else if (type == 4) {
-				mode = 6;
-			}
-			else if (type == 7) {
+			switch (g_gmData->m_unk0x08) {
+			case 7:
 				mode = 3;
-			}
-			else {
+				break;
+			case 4:
+				mode = 6;
+				break;
+			case 3:
+				mode = 5;
+				break;
+			default:
 				mode = 4;
+				break;
 			}
 
 			m_unk0x58 = mode;
-		}
-		else {
-			m_unk0x58 = 3;
 		}
 
 		m_unk0x5c = 0;
@@ -534,71 +535,73 @@ int cGameManager::VTable0x18(float p_time)
 		unsigned int option = (m_unk0x78->m_unk0x17c->m_active >> 11) & 1;
 		((cGmRenderer*) g_unk0x549dfc)->VTable0x17c(option);
 		g_unk0x54a330->m_unk0x68 = option;
-		return 1;
+		break;
 	}
 	case 2: {
 		if (!m_unk0x78->FUN_0042ac90(1)) {
-			return 1;
+			break;
 		}
 
 		FUN_00408850();
 		int next = m_unk0x60;
-		if (next < 0 || next > 4) {
+		if (next >= 0 && next < 5) {
+			g_gmData->m_unk0x0c = next;
+			m_unk0x60 = -1;
+			m_unk0x58 = 1;
+			m_unk0x5c = 0;
+		}
+		else {
 			m_unk0x58 = 0;
 			m_unk0x5c = 0;
 			((cGmRenderer*) g_unk0x549dfc)->VTable0x17c(0);
 			g_unk0x54a330->m_unk0x68 = 0;
-			return 1;
 		}
 
-		g_gmData->m_unk0x0c = next;
-		m_unk0x60 = -1;
-		m_unk0x58 = 1;
-		m_unk0x5c = 0;
-		return 1;
+		break;
 	}
 	case 3:
-		if (m_unk0x5c) {
-			return 1;
+		if (m_unk0x5c == 0) {
+			FUN_004095e0();
+			FUN_inline_GetFrameTimer()->FUN_004a3810(0);
+			g_unk0x5543f8.FUN_004095b0();
+			m_unk0x84->FUN_0043a3d0();
+			m_unk0x5c = 1;
 		}
 
-		FUN_004095e0();
-		FUN_inline_GetFrameTimer()->FUN_004a3810(0);
-		g_unk0x5543f8.FUN_004095b0();
-		m_unk0x84->FUN_0043a3d0();
 		break;
 	case 4: {
 		sGmTextList* list = m_unk0xd8;
 		if (list && list->m_active) {
-			for (int i = 0; i < list->m_count; i++) {
-				cOverlayText* item = list->m_items[i];
+			cOverlayText** it = list->m_items;
+			for (int i = 0; i < list->m_count; it++, i++) {
+				// original: the text is moved before its pointer is tested for null
 				sVec2 delta(0.0f, list->m_unk0x2e8);
-				item->FUN_004b3dc0(&delta);
+				(*it)->FUN_004b3dc0(&delta);
+				cOverlayText* item = *it;
 				int visible;
-				if (!item) {
-					visible = 0;
-				}
-				else {
+				if (item) {
 					float top = item->m_desc.m_y;
-					float height = item->FUN_004b3ec0();
-					if (height + item->m_desc.m_y <= list->m_unk0x2dc || list->m_unk0x2e4 <= top) {
-						visible = 0;
-					}
-					else {
+					if (item->FUN_004b3ec0() + item->m_desc.m_y > list->m_unk0x2dc && top < list->m_unk0x2e4) {
 						visible = 1;
 					}
+					else {
+						visible = 0;
+					}
+				}
+				else {
+					visible = 0;
 				}
 
 				item->FUN_004b3950(visible);
 			}
 
-			cOverlayText* last = list->m_items[list->m_count - 1];
 			float bottom;
-			if (!last) {
+			cOverlayText** last = &list->m_items[list->m_count - 1];
+			if (!*last) {
 				bottom = -1.0f;
 			}
 			else {
-				bottom = last->FUN_004b3ec0() + last->m_desc.m_y;
+				bottom = (*last)->FUN_004b3ec0() + (*last)->m_desc.m_y;
 			}
 
 			if (bottom < list->m_unk0x2dc) {
@@ -606,43 +609,40 @@ int cGameManager::VTable0x18(float p_time)
 			}
 		}
 
-		if (m_unk0x5c) {
-			return 1;
-		}
+		if (m_unk0x5c == 0) {
+			FUN_00409950();
+			if (m_unk0xb8->m_unk0x5c == 3) {
+				m_unk0x7c->m_state = 0;
+			}
 
-		FUN_00409950();
-		if (m_unk0xb8->m_unk0x5c == 3) {
-			m_unk0x7c->m_state = 0;
+			m_unk0x5c = 1;
 		}
 
 		break;
 	}
 	case 5:
-		if (m_unk0x5c) {
-			return 1;
-		}
+		if (m_unk0x5c == 0) {
+			FUN_00409950();
+			FUN_inline_GetFrameTimer()->FUN_004a3810(0);
+			if (m_unk0xb8->m_unk0x5c == 3) {
+				m_unk0x80->m_state = 0;
+			}
 
-		FUN_00409950();
-		FUN_inline_GetFrameTimer()->FUN_004a3810(0);
-		if (m_unk0xb8->m_unk0x5c == 3) {
-			m_unk0x80->m_state = 0;
+			m_unk0x5c = 1;
 		}
 
 		break;
 	case 6:
-		if (m_unk0x5c) {
-			return 1;
+		if (m_unk0x5c == 0) {
+			FUN_00409950();
+			FUN_inline_GetFrameTimer()->FUN_004a3810(0);
+			m_unk0xbc->VTable0x54(g_gmData->m_unk0x10 - 1);
+			m_unk0x5c = 1;
 		}
 
-		FUN_00409950();
-		FUN_inline_GetFrameTimer()->FUN_004a3810(0);
-		m_unk0xbc->VTable0x54(g_gmData->m_unk0x10 - 1);
 		break;
-	default:
-		return 1;
 	}
 
-	m_unk0x5c = 1;
 	return 1;
 }
 

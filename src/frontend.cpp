@@ -1226,6 +1226,18 @@ int g_unk0x5302f0[2] = {3, 574};
 void cFrontEnd::FUN_00422710()
 {
 	switch (Level(m_depth).m_screen) {
+	case 11: {
+		int* table = FUN_0049a760()->VTable0x7c() != 0 ? g_unk0x5302f0 : g_unk0x5302b0;
+		int value = table[FUN_00423870(0) * 2];
+		if (value != g_unk0x53e3bc->m_language) {
+			g_unk0x53e3bc->m_language = value;
+			g_unk0x554470->FUN_0042a6b0(value);
+		}
+		break;
+	}
+	case 12:
+		g_unk0x53e3bc->m_unk0xa4 = FUN_004237e0(0);
+		break;
 	case 10: {
 		int a = FrontEndFloatToInt(FUN_004237a0(0) * 9.0f) + 1;
 		int b = FrontEndFloatToInt(FUN_004237a0(1) * 9.0f) + 1;
@@ -1241,13 +1253,12 @@ void cFrontEnd::FUN_00422710()
 		int count = g_unk0x554470->m_unk0x4bc;
 		if (count > 1) {
 			int index = FrontEndFloatToInt(FUN_004237a0(3) * (count - 1));
-			int* entry = &((int*) g_unk0x554470->m_unk0x264)[index * 3];
-			if ((entry[0] != ((int*) g_unk0x65307c)[0] || entry[1] != ((int*) g_unk0x65307c)[1]
-				|| entry[2] != ((int*) g_unk0x65307c)[2])
-				&& g_unk0x554470->FUN_00429620((const sDisplayMode*) entry) != 0) {
-				g_unk0x53e3bc->m_unk0x218 = 0;
-				g_unk0x53e3bc->m_unk0x21c = 0;
-				return;
+			sDisplayMode* entry = &g_unk0x554470->m_unk0x264[index];
+			sDisplayMode cur = *(sDisplayMode*) g_unk0x65307c;
+			if (entry->m_width != cur.m_width || entry->m_height != cur.m_height || entry->m_bpp != cur.m_bpp) {
+				if (g_unk0x554470->FUN_00429620(entry) != 0) {
+					changed = 1;
+				}
 			}
 		}
 		if (changed) {
@@ -1256,25 +1267,6 @@ void cFrontEnd::FUN_00422710()
 		}
 		break;
 	}
-	case 11: {
-		int* table = g_unk0x5302f0;
-		if (FUN_0049a760()->VTable0x7c() == 0) {
-			table = g_unk0x5302b0;
-		}
-		int value = table[FUN_00423870(0) * 2];
-		if (value != g_unk0x53e3bc->m_language) {
-			g_unk0x53e3bc->m_language = value;
-			g_unk0x554470->FUN_0042a6b0(value);
-		}
-		break;
-	}
-	case 12:
-		g_unk0x53e3bc->m_unk0xa4 = FUN_004237e0(0);
-		break;
-	case 13:
-	case 0x27:
-		g_unk0x53e3bc->m_unk0x9c = FUN_00423770(0);
-		break;
 	case 14:
 		g_unk0x53e3bc->m_musicVolume = FUN_00423770(0);
 		break;
@@ -1314,7 +1306,8 @@ void cFrontEnd::FUN_00422710()
 	}
 	case 0x21: {
 		unsigned int player = ~(unsigned int) m_unk0x218 & 1;
-		int value = FUN_004238e0(0, FE_PLAYERS(g_unk0x53e3c0)[player].m_unk0x20);
+		sFePlayerRec* rec = &FE_PLAYERS(g_unk0x53e3c0)[player];
+		int value = FUN_004238e0(0, rec->m_unk0x20);
 		if (g_unk0x53e3c0->m_unk0x08 != 4 || g_unk0x53e3c0->m_unk0x0c != 0) {
 			g_unk0x53e3bc->m_unk0x7f94[player] = value;
 		}
@@ -1322,6 +1315,10 @@ void cFrontEnd::FUN_00422710()
 	}
 	case 0x26:
 		g_unk0x53e3bc->m_musicVolume = FUN_00423770(0);
+		break;
+	case 13:
+	case 0x27:
+		g_unk0x53e3bc->m_unk0x9c = FUN_00423770(0);
 		break;
 	}
 }
