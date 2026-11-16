@@ -627,6 +627,41 @@ SHORT WINAPI TapGetAsyncKeyState(int p_vk)
 	return (g_nKeys || g_fixedStep) ? 0 : real(p_vk);
 }
 
+// (rt8) fixed step: GetActiveWindow reports the game's own top-level window. cDisplay::VTable0x00c (0x4dd130) begins a
+// scene only while GetActiveWindow() is the game window (cLR2App::VTable0x94 = 0), and Present runs either way, so a
+// run whose window lost the focus (another launch came up) skipped drawing for those frames. Draw-time code has side
+// effects on game state (draw-time random draws, lazy loads), so focus changed the results: zero-hook demo runs
+// differed by a frame at race loads and rng1/rng3 split into families.
+BOOL CALLBACK FindGameWindow(HWND p_hwnd, LPARAM p_out)
+{
+	if (!GetParent(p_hwnd) && IsWindowVisible(p_hwnd)) {
+		*(HWND*) p_out = p_hwnd;
+		return FALSE;
+	}
+	return TRUE;
+}
+
+HWND WINAPI TapGetActiveWindow()
+{
+	static HWND s_game = 0;
+	if (!s_game || !IsWindow(s_game)) {
+		s_game = 0;
+		EnumThreadWindows(GetCurrentThreadId(), FindGameWindow, (LPARAM) &s_game);
+		if (s_game) {
+			char title[64] = "";
+			GetWindowTextA(s_game, title, sizeof(title));
+			Log("FOCUS GetActiveWindow reports the game window %08x \"%s\" (fixed step)", (DWORD) s_game, title);
+		}
+	}
+	if (s_game)
+		return s_game;
+	typedef HWND(WINAPI * tGAW)(void);
+	static tGAW real = 0; // not through our own (patched) import
+	if (!real)
+		real = (tGAW) GetProcAddress(GetModuleHandleA("user32.dll"), "GetActiveWindow");
+	return real();
+}
+
 typedef HRESULT(STDMETHODCALLTYPE* tGetDeviceState)(void*, DWORD, LPVOID);
 tGetDeviceState g_realGetDeviceState = 0;
 
@@ -2160,6 +2195,10 @@ void InstallTaps()
 	if (g_nKeys || g_fixedStep) { // (rt8) fixed step without a key script: no input, not the real devices
 		n += PatchIat(game, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
 		n += PatchIat(g_base, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
+	}
+	if (g_fixedStep) { // (rt8) the window counts as active: cDisplay::VTable0x00c draws only then
+		n += PatchIat(game, "user32.dll", "GetActiveWindow", (void*) TapGetActiveWindow);
+		n += PatchIat(g_base, "user32.dll", "GetActiveWindow", (void*) TapGetActiveWindow);
 	}
 	ParseStateTrace(); // rt4 state trace
 	ParseAutosteer();  // rt7
