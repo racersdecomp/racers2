@@ -262,7 +262,6 @@ cUnk0x4f9100::~cUnk0x4f9100()
 // FUNCTION: LEGORACERS2 0x4f96a0
 int cUnk0x4f9100::FUN_004f96a0(cUnk0x4f9100* p_other)
 {
-	__asm { } // match-only
 	int result = 0;
 
 	if (p_other->m_unk0x10) {
@@ -270,8 +269,15 @@ int cUnk0x4f9100::FUN_004f96a0(cUnk0x4f9100* p_other)
 		sUnk0x14* end = s + p_other->m_unk0x10;
 		if (s != end) {
 			sSphere local;
+			sSphere* dst = &local;
 			do {
-				local = *(sSphere*) s;
+				// original hand-written asm: copies the 20-byte sphere
+				__asm {
+					mov ecx, 5
+					mov edi, dst
+					mov esi, s
+					rep movsd
+				}
 				local.FUN_00509a40(&g_unk0x679e30->m_rel);
 				if (FUN_004f97f0(&local)) {
 					result = 1;
@@ -287,15 +293,15 @@ int cUnk0x4f9100::FUN_004f96a0(cUnk0x4f9100* p_other)
 		cUnk0x505300* end = b + p_other->m_unk0x14;
 		if (b != end) {
 			do {
-				cContactBuffer* buf = g_unk0x679e30;
+				cUnk0x4f50e0* rel = &g_unk0x679e30->m_rel;
 				local = *b;
-				local.m_centre.FUN_004a4e00(buf->m_rel.m_rot);
-				local.m_centre.m_x += buf->m_rel.m_pos.m_x;
-				local.m_centre.m_y += buf->m_rel.m_pos.m_y;
-				local.m_centre.m_z += buf->m_rel.m_pos.m_z;
-				local.m_axis[0].FUN_004a4e00(buf->m_rel.m_rot);
-				local.m_axis[1].FUN_004a4e00(buf->m_rel.m_rot);
-				local.m_axis[2].FUN_004a4e00(buf->m_rel.m_rot);
+				local.m_centre.FUN_004a4e00(rel->m_rot);
+				local.m_centre.m_x += rel->m_pos.m_x;
+				local.m_centre.m_y += rel->m_pos.m_y;
+				local.m_centre.m_z += rel->m_pos.m_z;
+				local.m_axis[0].FUN_004a4e00(rel->m_rot);
+				local.m_axis[1].FUN_004a4e00(rel->m_rot);
+				local.m_axis[2].FUN_004a4e00(rel->m_rot);
 				if (FUN_004f9d50(&local)) {
 					result = 1;
 				}

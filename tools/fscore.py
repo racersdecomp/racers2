@@ -44,6 +44,23 @@ ANN = re.compile(r'//\s*(?:FUNCTION|STUB):\s*LEGORACERS2\s+0x([0-9a-fA-F]+)')
 SNAP_FILES = ('LEGORacers2.exe', 'LEGORacers2.pdb', 'LEGORacers2.map', 'reccmp.json')
 
 
+def ensure_pairing_hook():
+    """The build's reccmp.json comes from a reccmp run with tools/pysite's staticpairs hook (tools/env.sh puts it on
+    PYTHONPATH). Without it the scorer's own reccmp database pairs fewer function-local statics and the self-check
+    refuses units that have them (worldrain, movierenderer, ...; fs2). Install it here when the caller forgot env.sh."""
+    import importlib.util
+    if any(type(f).__name__ == '_Finder' for f in sys.meta_path):
+        return
+    p = os.path.join(ROOT, 'tools', 'pysite', 'sitecustomize.py')
+    if os.path.exists(p) and not os.environ.get('LR2_NOSTATICPAIRS'):
+        spec = importlib.util.spec_from_file_location('lr2_pysite_hook', p)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+
+ensure_pairing_hook()
+
+
 def shared():
     return os.environ.get('LR2_SHARED') or os.path.join(os.path.dirname(os.path.dirname(ROOT)), 'lr2')
 
@@ -88,7 +105,8 @@ def snapshot(bdir, fresh=False):
 
     def sig():
         return '|'.join('%s:%d:%d' % (f, os.path.getsize(os.path.join(bdir, f)), int(os.path.getmtime(os.path.join(bdir, f))))
-                        for f in SNAP_FILES[:3] if os.path.exists(os.path.join(bdir, f)))
+                        for f in SNAP_FILES[:3] if os.path.exists(os.path.join(bdir, f))) + \
+            ('|src:%d' % int(os.path.getmtime(os.path.join(bdir, 'srcsnap'))) if os.path.isdir(os.path.join(bdir, 'srcsnap')) else '')
     s0 = sig()
     if not fresh and os.path.exists(stamp) and open(stamp).read() == s0:
         return snap
@@ -108,6 +126,20 @@ def snapshot(bdir, fresh=False):
         y = open(os.path.join(bdir, 'reccmp-build.yml')).read()
         wb, wt = os.path.normpath(bdir), os.path.normpath(tmp)
         y = y.replace(wb + '\\LEGORacers2', os.path.normpath(snap) + '\\LEGORacers2')
+        ss = os.path.join(bdir, 'srcsnap')
+        if os.path.isdir(ss):
+            # reccmp pairs functions by the annotations' line numbers against the PDB: read the sources as they were
+            # when the build compiled (tools/cmp.sh srcsnap/), not the live src/ (edited since: unpaired / mispaired)
+            vw = os.path.join(tmp, 'view')
+            shutil.copytree(ss, vw)
+            os.makedirs(os.path.join(vw, 'tools'), exist_ok=True)
+            for f, d in (('reccmp-project.yml', ''), ('tools/orig_sizes.csv', 'tools'), ('reccmp-user.yml', '')):
+                for srcroot in (ROOT, shared()):
+                    if os.path.exists(os.path.join(srcroot, f)):
+                        shutil.copy2(os.path.join(srcroot, f), os.path.join(vw, d, os.path.basename(f)))
+                        break
+            vfinal = os.path.join(snap, 'view')
+            y = re.sub(r'^project:.*$', lambda m: 'project: ' + vfinal, y, count=1, flags=re.M)
         open(os.path.join(tmp, 'reccmp-build.yml'), 'w').write(y)
         if sig() != s0:          # relinked while we copied: try again
             s0 = sig()
