@@ -428,19 +428,17 @@ int cTornado::VTable0x24()
 	if (m_unk0x184 < 5) {
 		return FUN_004a6620();
 	}
+	float range = g_unk0x533830;
 	g_unk0x575698[0] = 0x80;
-	float range2 = g_unk0x533830 * g_unk0x533830;
+	float range2 = range * range;
 	int i;
 	for (i = 0; i < g_unk0x53e3c0->m_count; i++) {
 		cTorKart* racer = (cTorKart*) g_unk0x53e3c0->m_players[i];
 		if (racer != (cTorKart*) m_unk0x190) {
 			cGeneralMobile* kart = TorField<cGeneralMobile*>(racer, 0x1e8);
-			sVec3* kp = kart->GetPos();
-			sVec3 d;
-			d.m_x = kp->m_x - m_unk0x198.m_x;
-			d.m_y = kp->m_y - m_unk0x198.m_y;
-			d.m_z = kp->m_z - m_unk0x198.m_z;
-			float dist2 = ((d.m_x * d.m_x) + (d.m_y * d.m_y)) + (d.m_z * d.m_z);
+			sVec3 d = *kart->GetPos();
+			d -= m_unk0x198;
+			float dist2 = d.FUN_inline_LengthSq();
 			if (dist2 <= range2) {
 				float& stun = TorField<float>(racer, 0x110);
 				stun = stun + 0.05f;
@@ -463,29 +461,24 @@ int cTornado::VTable0x24()
 			}
 		}
 	}
-	int count = g_unk0x679e34->VTable0x08(&m_unk0x198, g_unk0x533830, (int) g_unk0x575698);
+	sVec3* centre = &m_unk0x198;
+	int count = g_unk0x679e34->VTable0x08(centre, g_unk0x533830, (int) g_unk0x575698);
 	int* entry = g_unk0x575698;
 	if (count > 0) {
+		int left = count;
 		do {
 			cMobileBody* item = (cMobileBody*) *entry;
-			sVec3* ip = item->GetPos();
-			sVec3 d;
-			d.m_x = ip->m_x;
-			d.m_y = ip->m_y;
-			d.m_z = ip->m_z;
-			d.m_x = d.m_x - m_unk0x198.m_x;
-			d.m_y = d.m_y - m_unk0x198.m_y;
-			d.m_z = d.m_z - m_unk0x198.m_z;
-			if (d.m_x * d.m_x + d.m_y * d.m_y + d.m_z * d.m_z <= range2) {
+			sVec3 p = *item->GetPos();
+			float dx = p.m_x - centre->m_x;
+			float dy = p.m_y - centre->m_y;
+			p.m_z = p.m_z - centre->m_z;
+			if (p.m_z * p.m_z + dy * dy + dx * dx <= range2) {
 				cGeneralMobile* other = (cGeneralMobile*) item->m_owner;
 				int type = other->VTable0x04();
 				if ((type < 0x400 || (type & 0x7f) == 2) && type != -4) {
 					other = (cGeneralMobile*) item->m_owner;
-					sVec3* op = other->GetPos();
-					sVec3 v;
-					v.m_x = op->m_x - m_unk0x198.m_x;
-					v.m_y = op->m_y - m_unk0x198.m_y;
-					v.m_z = op->m_z - m_unk0x198.m_z;
+					sVec3 v = *other->GetPos();
+					v -= *centre;
 					float len = (float) sqrt(v.FUN_00431ef0(v));
 					float f = (g_unk0x533830 - len) * g_unk0x5753f8;
 					float t = f + f;
@@ -493,47 +486,49 @@ int cTornado::VTable0x24()
 					if (f < 0.0f) {
 						f = 0.0f;
 					}
-					if (t <= 1.0f) {
-						if (t < 0.0f) {
-							t = 0.0f;
+					if (t > 1.0f) {
+						if (t > 1.5f) {
+							t = 1.0f - (t - 1.0f);
+						}
+						else {
+							t = 1.0f;
 						}
 					}
-					else if (t > 1.5f) {
-						t = 1.0f - (t - 1.0f);
-						if (t < 0.0f) {
-							t = 0.0f;
-						}
+					if (t < 0.0f) {
+						t = 0.0f;
 					}
-					else {
-						t = 1.0f;
-					}
-					float inv = 1.0f / len;
 					v.m_y = 0.0f;
-					float k = 1.0f / g_unk0x5790d4;
-					float ax = (v.m_x * inv) * k;
-					float az = (inv * v.m_z) * k;
-					float fx = ax * t * -10.0f;
-					float fz = t * az * -10.0f;
-					float bz = az * f;
-					float bx = -ax * f + -ax * f;
+					v *= 1.0f / len;
+					v *= 1.0f / g_unk0x5790d4;
+					sVec3 w = v;
+					v *= t;
+					v *= -10.0f;
+					float wz = w.m_z;
+					w.m_z = -w.m_x;
+					w.m_x = wz;
+					w *= f;
+					w.m_x = w.m_x + w.m_x;
+					w.m_y = w.m_y + w.m_y;
+					w.m_z = w.m_z + w.m_z;
+					v += w;
 					cObject* body = other->m_owner;
-					unsigned int& flags = body->m_flags;
-					if (((flags >> 3) & 2) | (flags & 2)) {
-						if (flags & 2) {
-							flags &= ~2;
+					if ((unsigned char) (((body->m_flags >> 3) & 2) | (body->m_flags & 2))) {
+						if (body->m_flags & 2) {
+							body->m_flags &= ~2;
 						}
 					}
-					float push_x = (fx + bz + bz) * 0.2f;
-					float push_z = (fz + bx) * 0.2f;
-					float push_y = -(TorField<float>(this, 0x178) * g_unk0x5790cc);
-					TorField<float>(other, 0x154) = push_x + TorField<float>(other, 0x154);
-					TorField<float>(other, 0x158) = push_y + TorField<float>(other, 0x158);
-					TorField<float>(other, 0x15c) = push_z + TorField<float>(other, 0x15c);
+					v.m_x = v.m_x * 0.2f;
+					v.m_z = v.m_z * 0.2f;
+					float y = TorField<float>(this, 0x178);
+					v.m_y = -(y * g_unk0x5790cc);
+					TorField<float>(other, 0x154) = v.m_x + TorField<float>(other, 0x154);
+					TorField<float>(other, 0x158) = v.m_y + TorField<float>(other, 0x158);
+					TorField<float>(other, 0x15c) = v.m_z + TorField<float>(other, 0x15c);
 				}
 			}
 			entry++;
-			count--;
-		} while (count != 0);
+			left--;
+		} while (left != 0);
 	}
 	return 0;
 }
