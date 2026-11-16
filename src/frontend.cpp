@@ -3063,6 +3063,17 @@ struct sFeColourArg {
 	unsigned int m_value;
 };
 
+// A cleared input record built in the argument list.
+struct sFeInputClear : public sInputDeviceRecord {
+	sFeInputClear()
+	{
+		m_stickPressed = 0;
+		m_stick = 0;
+		m_pressed = 0;
+		m_buttons = 0;
+	}
+};
+
 // The 0x2f4-byte profile block of a player slot, copied as a whole.
 struct sFeProfileCopy {
 	int m_unk0x00[0x2f4 / 4];
@@ -3079,6 +3090,7 @@ int cFrontEnd::FUN_00420d30()
 	int result = 1;
 	sFeObj78* A = (sFeObj78*) g_unk0x554470->m_unk0x78;
 	int item = Selected(m_depth);
+	sFeNetState* net;
 	switch (Level(m_depth).m_screen) {
 	case 0:
 		switch (item) {
@@ -3345,6 +3357,10 @@ int cFrontEnd::FUN_00420d30()
 		break;
 	case 0x13:
 		switch (item) {
+		case 3:
+			g_unk0x53e3c0->m_unk0x04 = 1;
+			FUN_0041dbf0(0x19, -1, 0);
+			break;
 		case 0:
 			g_unk0x53e3c0->m_unk0x08 = 0;
 			FUN_0041dbf0(0x1b, -1, 0);
@@ -3361,16 +3377,12 @@ int cFrontEnd::FUN_00420d30()
 				FUN_00423000(2);
 			}
 			break;
-		case 2:
-			g_unk0x53e3c0->m_unk0x08 = 3;
-			FUN_0041dbf0(0x1b, -1, 0);
-			break;
-		case 3:
-			g_unk0x53e3c0->m_unk0x04 = 1;
-			FUN_0041dbf0(0x19, -1, 0);
-			break;
 		case 4:
 			g_unk0x53e3c0->m_unk0x08 = 4;
+			FUN_0041dbf0(0x1b, -1, 0);
+			break;
+		case 2:
+			g_unk0x53e3c0->m_unk0x08 = 3;
 			FUN_0041dbf0(0x1b, -1, 0);
 			break;
 		case 5:
@@ -3385,13 +3397,15 @@ int cFrontEnd::FUN_00420d30()
 		switch (item) {
 		case 0:
 			FUN_0041dbf0(0x15, -1, 0);
-			FE_NET->m_unk0x5c = 1;
-			FE_NET->m_unk0x60 = 0;
+			net = FE_NET;
+			net->m_unk0x5c = 1;
+			net->m_unk0x60 = 0;
 			break;
 		case 1:
 			FUN_0041dbf0(0x1f, -1, 0);
-			FE_NET->m_unk0x5c = 2;
-			FE_NET->m_unk0x64 = 0;
+			net = FE_NET;
+			net->m_unk0x5c = 2;
+			net->m_unk0x64 = 0;
 			break;
 		case 5:
 			FUN_0041dcc0(1, 1);
@@ -3490,10 +3504,10 @@ int cFrontEnd::FUN_00420d30()
 			if (FE_NET->m_unk0x5c == 1) {
 				FE_NET->FUN_004938b0();
 				FUN_0041dcc0(1, 1);
-			} else {
-				FE_NET->FUN_00493930();
-				FUN_0041dcc0(1, 1);
+				break;
 			}
+			FE_NET->FUN_00493930();
+			FUN_0041dcc0(1, 1);
 			break;
 		default:
 			result = 0;
@@ -3542,15 +3556,13 @@ int cFrontEnd::FUN_00420d30()
 					int slot = list->m_selected;
 					g_unk0x53e3c0->m_unk0x1a6c = g_unk0x53e3c0->m_unk0x1a6c - 1;
 					while (slot < g_unk0x53e3c0->m_unk0x1a6c) {
+						g_unk0x53e3c0->m_kind[slot] = g_unk0x53e3c0->m_kind[slot + 1];
+						g_unk0x53e3c0->m_item[slot] = g_unk0x53e3c0->m_item[slot + 1];
+						g_unk0x53e3c0->m_value[slot] = g_unk0x53e3c0->m_value[slot + 1];
 						slot++;
-						g_unk0x53e3c0->m_kind[slot - 1] = g_unk0x53e3c0->m_kind[slot];
-						g_unk0x53e3c0->m_item[slot - 1] = g_unk0x53e3c0->m_item[slot];
-						g_unk0x53e3c0->m_value[slot - 1] = g_unk0x53e3c0->m_value[slot];
 					}
-					sInputDeviceRecord rect;
-					FUN_inline_ClearInput(&rect);
 					int changed;
-					((cMenuList*) m_pages[17])->VTable0x10(&changed, &rect);
+					((cMenuList*) m_pages[17])->VTable0x10(&changed, &sFeInputClear());
 				} else {
 					list->FUN_00416fe0(1);
 					FUN_00422f50(0);
@@ -3588,14 +3600,9 @@ int cFrontEnd::FUN_00420d30()
 			// falls through (as in the original)
 		case 4:
 			if (g_unk0x53e3c0->m_unk0x1a6c < 10) {
-				int roll[2];
-				int devices[5];
+				int roll[2] = {0, 0};
+				int devices[5] = {0, 0, 0, 0, 0};
 				int i;
-				roll[0] = 0;
-				roll[1] = 0;
-				for (i = 0; i < 5; i++) {
-					devices[i] = 0;
-				}
 				for (i = 0; i < 2; i++) {
 					int n = 0;
 					if (i == 0) {
@@ -3621,29 +3628,25 @@ int cFrontEnd::FUN_00420d30()
 				g_unk0x53e3c0->m_value[g_unk0x53e3c0->m_unk0x1a6c] =
 					g_unk0x53ee64[g_unk0x53e3c0->m_kind[g_unk0x53e3c0->m_unk0x1a6c] * 5 + g_unk0x53e3c0->m_item[g_unk0x53e3c0->m_unk0x1a6c]];
 				g_unk0x53e3c0->m_unk0x1a6c = g_unk0x53e3c0->m_unk0x1a6c + 1;
-				{
-					sInputDeviceRecord rect;
-					FUN_inline_ClearInput(&rect);
-					int changed;
-					((cMenuList*) m_pages[17])->VTable0x10(&changed, &rect);
-				}
-				if (g_unk0x53e3c0->m_unk0x1a6c < 10) {
-					m_unk0x1f0[0] = 0;
-					m_texts[0]->FUN_004b3df0((unsigned int*) &sFeColourArg(0xffffffff));
-					m_unk0x1f0[2] = 0;
-					m_texts[2]->FUN_004b3df0((unsigned int*) &sFeColourArg(0xffffffff));
-					m_unk0x1f0[3] = 0;
-					m_texts[3]->FUN_004b3df0((unsigned int*) &sFeColourArg(0xffffffff));
-					break;
-				}
+				int changed2;
+				((cMenuList*) m_pages[17])->VTable0x10(&changed2, &sFeInputClear());
 			}
-			Selected(m_depth) = 0;
-			FUN_004235a0(4, 0);
-			FUN_004235a0(0, 1);
-			m_unk0x1f0[4] = 1;
-			m_texts[4]->FUN_004b3df0(&g_unk0x561700.m_value);
-			m_unk0x1f0[1] = 1;
-			m_texts[1]->FUN_004b3df0(&g_unk0x561700.m_value);
+			if (g_unk0x53e3c0->m_unk0x1a6c >= 10) {
+				Selected(m_depth) = 0;
+				FUN_004235a0(4, 0);
+				FUN_004235a0(0, 1);
+				m_unk0x1f0[4] = 1;
+				m_texts[4]->FUN_004b3df0(&g_unk0x561700.m_value);
+				m_unk0x1f0[1] = 1;
+				m_texts[1]->FUN_004b3df0(&g_unk0x561700.m_value);
+			} else {
+				m_unk0x1f0[0] = 0;
+				m_texts[0]->FUN_004b3df0((unsigned int*) &sFeColourArg(0xffffffff));
+				m_unk0x1f0[2] = 0;
+				m_texts[2]->FUN_004b3df0((unsigned int*) &sFeColourArg(0xffffffff));
+				m_unk0x1f0[3] = 0;
+				m_texts[3]->FUN_004b3df0((unsigned int*) &sFeColourArg(0xffffffff));
+			}
 			break;
 		case 5:
 			if (g_unk0x53e3c0->m_unk0x00 == 2) {
