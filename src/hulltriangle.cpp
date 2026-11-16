@@ -961,36 +961,44 @@ int sHullTriangle::FUN_0050cba0(cUnk0x505300* p_box, float* p_axis, float* p_dep
 	}
 
 	sSatAxis* a = axes;
-	int i = 0;
+	int i;
 	*p_index = 0;
 	*p_depth = 10000000.0f;
-	do {
-		float maxE = a->m_max;
-		float radA = a->m_radius;
-		float radB = a->m_radius;
-		float minE = a->m_min;
-		if ((a->m_axis.m_x * m_normal.m_x + a->m_axis.m_z * m_normal.m_z) + a->m_axis.m_y * m_normal.m_y <= 0.0f) {
-			if (radB - minE < *p_depth - 0.001f) {
+	for (i = 0; i < 4; i++, a++) {
+		float sum = a->m_max + a->m_radius;
+		float diff = a->m_radius - a->m_min;
+		if ((a->m_axis.m_x * m_normal.m_x + a->m_axis.m_z * m_normal.m_z) + a->m_axis.m_y * m_normal.m_y > 0.0f) {
+			if (sum < *p_depth - 0.01f) {
 				*p_index = i;
-				*p_depth = radB - minE;
+				*p_depth = sum;
+				a->m_axis *= -1.0f;
 			}
-		} else if (maxE + radA < *p_depth - 0.01f) {
-			*p_index = i;
-			*p_depth = maxE + radA;
-			a->m_axis.m_x = a->m_axis.m_x * -1.0f;
-			a->m_axis.m_y = a->m_axis.m_y * -1.0f;
-			a->m_axis.m_z = a->m_axis.m_z * -1.0f;
 		}
-		i++;
-		a++;
-	} while (i < 4);
+		else if (*p_depth - 0.001f > diff) {
+			*p_index = i;
+			*p_depth = diff;
+		}
+	}
 
-	for (; i < 13; i++) {
-		float lenSq = a->m_axis.m_y * a->m_axis.m_y + a->m_axis.m_x * a->m_axis.m_x + a->m_axis.m_z * a->m_axis.m_z;
+	for (; i < 13; i++, a++) {
+		float sum = a->m_max + a->m_radius;
+		float diff = a->m_radius - a->m_min;
+		float z = a->m_axis.m_z;
+		float y = a->m_axis.m_y;
+		float x = a->m_axis.m_x;
+		float lenSq = (z * z + x * x) + y * y;
 		if (lenSq >= 0.0000001f) {
 			float inv = 1.0f / sqrtf(lenSq);
-			if (a->m_radius - a->m_min <= a->m_max + a->m_radius) {
-				float d = inv * (a->m_radius - a->m_min);
+			if (sum < diff) {
+				float d = inv * sum;
+				if (d < *p_depth - 0.001f) {
+					*p_index = i;
+					*p_depth = d;
+					a->m_axis *= -inv;
+				}
+			}
+			else {
+				float d = inv * diff;
 				if (d < *p_depth - 0.01f) {
 					*p_index = i;
 					*p_depth = d;
@@ -998,24 +1006,11 @@ int sHullTriangle::FUN_0050cba0(cUnk0x505300* p_box, float* p_axis, float* p_dep
 					a->m_axis.m_y = inv * a->m_axis.m_y;
 					a->m_axis.m_z = inv * a->m_axis.m_z;
 				}
-			} else {
-				float d = inv * (a->m_max + a->m_radius);
-				if (d < *p_depth - 0.001f) {
-					*p_index = i;
-					*p_depth = d;
-					inv = -inv;
-					a->m_axis.m_x = inv * a->m_axis.m_x;
-					a->m_axis.m_y = inv * a->m_axis.m_y;
-					a->m_axis.m_z = inv * a->m_axis.m_z;
-				}
 			}
 		}
-		a++;
 	}
 
-	p_axis[0] = axes[*p_index].m_axis.m_x;
-	p_axis[1] = axes[*p_index].m_axis.m_y;
-	p_axis[2] = axes[*p_index].m_axis.m_z;
+	*(sVec3*) p_axis = axes[*p_index].m_axis;
 	return 1;
 }
 
