@@ -1504,10 +1504,10 @@ int cUnk0x67bafc::FUN_004d5720(int p_quad, float* p_point)
 	origin = *v2;
 	a = *v0;
 	b = *v3;
-	((sVec3Sub*) &a)->FUN_0043d230(origin);
-	((sVec3Sub*) &b)->FUN_0043d230(origin);
+	a -= origin;
+	b -= origin;
 	d = *point;
-	((sVec3Sub*) &d)->FUN_0043d230(origin);
+	d -= origin;
 	((sVec3Cross*) &n)->FUN_004d5be0(&b, &a);
 	if (n.FUN_00431ef0(d) >= 0.0f) {
 		return 0;

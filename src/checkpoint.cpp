@@ -84,7 +84,7 @@ int cCheckPoint::FUN_004bbb70(sRacerProgress* p_racer, float p_time, float* p_di
 {
 	cGeneralMobile* racer = p_racer->m_racer;
 	sVec3 d = *FUN_inline_GetPos(*racer->cObject::m_unk0x54);
-	((sVec3Sub&) d).FUN_0043d230(m_gate.m_centre);
+	d -= m_gate.m_centre;
 	float distSq = d.FUN_00431ef0(d);
 	*p_distSq = distSq;
 

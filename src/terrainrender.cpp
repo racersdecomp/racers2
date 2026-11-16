@@ -775,9 +775,9 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 
 	if (p_count > 0) {
 		do {
-			sVec3Sub v;
+			sVec3 v;
 
-			*(sVec3*) &v = *(const sVec3*) p_points;
+			v = *(const sVec3*) p_points;
 
 			if (p_terrain->m_rotated == 1) {
 				sVec3* pos = p_terrain->cObject::m_unk0x54->VTable0x14();
@@ -788,7 +788,7 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 				v.FUN_004a4e00(p_terrain->m_matrix);
 			}
 
-			v.FUN_0043d230(p_terrain->m_origin);
+			v -= p_terrain->m_origin;
 
 			if (min.m_x > v.m_x) {
 				min.m_x = v.m_x;
