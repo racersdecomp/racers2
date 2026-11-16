@@ -28,7 +28,8 @@ is only meaningful if those are the original's too. Count every candidate you tr
 width/1024 must stay small).
 ANCHORS file (default notes/name_anchors.txt): lines `0xORIG key-or-name  # comment`; a bare name for a
 static is substituted into its current key. Names listed there are treated as the original's.
-Defaults: BUILD=build, PAIRS=build/scratch-nm1/pairs.txt.
+Defaults: BUILD=build, PAIRS=build/staticpairs_all.txt (write it with
+  LR2_RECCMP_ALWAYS=1 LR2_STATICPAIRS_DUMP=$PWD/build/staticpairs_all.txt tools/cmp.sh).
 """
 import os
 import re
@@ -69,7 +70,9 @@ def annotations():
 def load(build='build', pairs_file=None):
     """{unit: [row]} row = dict(orig, our, key, name, func, kind) sorted by original address."""
     import pefile
-    pairs_file = pairs_file or os.path.join(build, 'scratch-nm1', 'pairs.txt')
+    pairs_file = pairs_file or os.path.join(build, 'staticpairs_all.txt')
+    if not os.path.exists(pairs_file):
+        sys.exit('no %s: run LR2_RECCMP_ALWAYS=1 LR2_STATICPAIRS_DUMP=$PWD/%s tools/cmp.sh first' % (pairs_file, pairs_file))
     pe = pefile.PE(os.path.join(build, 'LEGORacers2.exe'), fast_load=True)
     secva = {i + 1: pe.OPTIONAL_HEADER.ImageBase + s.VirtualAddress for i, s in enumerate(pe.sections)}
     pdb = os.path.join(build, 'LEGORacers2.pdb')
@@ -103,7 +106,7 @@ def load(build='build', pairs_file=None):
                 continue
             our = base[0] + o
             orig = our2orig.get(our) or ann.get((src, n)) or (uniq.get(n) if f == '' else None)
-            if orig is None:
+            if orig is None or orig < ORIG_BSS:  # paired to initialised data in the original: not walked
                 continue
             kind = 'guard' if n.startswith('$S') else ('global' if f == '' else
                                                      ('local' if LOCALRE.match(k) else 'cstatic'))
@@ -117,6 +120,7 @@ def load(build='build', pairs_file=None):
 
 
 LOCALRE = so.LOCAL_RE
+ORIG_BSS = 0x554000  # original .data: raw data ends here, the uninitialised part starts
 
 
 def load_anchors(path):
@@ -146,9 +150,6 @@ def apply_anchors(units, anchors):
             r['anchor'] = False
             if r['orig'] in anchors:
                 r['akey'] = key_for(r, anchors[r['orig']])
-                r['anchor'] = True
-            elif r['kind'] == 'guard' and not PLACEHOLDER.search(r['func']) and r.get('guard_ok'):
-                r['akey'] = r['key']
                 r['anchor'] = True
 
 
@@ -237,6 +238,10 @@ def check(units, addr, cands):
                 continue
             lo, hi = interval(rows, i)
             print('%x %s (%s in %s): interval [%03x,%03x] width %d' % (addr, r['name'], r['kind'], u, lo, hi, hi - lo + 1))
+            if hi - lo + 1 >= 512:
+                print('  WARNING: interval wider than half the table - a FIT here carries (almost) no information')
+            if r['kind'] != 'global':
+                print('  NOTE: bare candidates are substituted into OUR decorated key (our function name/signature/type)')
             ok = 0
             for c in cands:
                 b = so.bucket(key_for(r, c))
