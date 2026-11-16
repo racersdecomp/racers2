@@ -31,7 +31,9 @@ stores | other]`, operands as sym#id(name), t#id(#n), constants, [..+disp]; --pl
 compare that involves a temp names the temp's expression.
 """
 import argparse
+import glob
 import os
+import shutil
 import re
 import subprocess
 import sys
@@ -197,6 +199,9 @@ def main():
     filt = fn_filter(unit, a.fn)
     dbg = build_dbg()
     os.makedirs(os.path.join(ROOT, 'build', 'tiepredict'), exist_ok=True)
+    old = sorted((p for p in glob.glob(os.path.join(ROOT, 'build', 'tiepredict', 'tiepredict-*'))), key=os.path.getmtime)
+    for p in old[:-3]:          # each run leaves obj/asm/log (MBs with the VN breakpoints): keep the last 3
+        shutil.rmtree(p, ignore_errors=True)
     tmp = tempfile.mkdtemp(prefix='tiepredict-', dir=os.path.join(ROOT, 'build', 'tiepredict'))
     bp = os.path.join(tmp, 'bp.txt')
     vn = ''
