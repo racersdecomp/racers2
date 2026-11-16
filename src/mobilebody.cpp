@@ -431,9 +431,9 @@ sVec3* cMobileBody::FUN_004a6e00()
 	rel.m_x = rel.m_x + parentPos->m_x;
 	rel.m_y = rel.m_y + parentPos->m_y;
 	rel.m_z = rel.m_z + parentPos->m_z;
-	static cVec3Static s_pos;
-	(sVec3&) s_pos = rel;
-	return &s_pos;
+	static cVec3Static s_zpos; // match-only name: VC6 lays out function statics by name; s_pos put it before the matrix static (orig: after)
+	(sVec3&) s_zpos = rel;
+	return &s_zpos;
 }
 
 // FUNCTION: LEGORACERS2 0x4a6ec0

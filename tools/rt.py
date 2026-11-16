@@ -61,7 +61,9 @@ class _cpu_hold:
         import slots
         import time
         t0 = time.time()
-        self.h = slots.hold(GAME_CPU, "game", timeout=SLOT_WAIT + 600)
+        # perfB2: a land's runtime smoke launches in class verify (LR2_RT_CLASS), so the verify hold on class game
+        # (slots.held_for_verify) does not make the merge pipeline's own launch wait behind its own equiv/build
+        self.h = slots.hold(GAME_CPU, os.environ.get("LR2_RT_CLASS", "game"), timeout=SLOT_WAIT + 600)
         self.h.__enter__()
         self.wait = time.time() - t0
         return self
