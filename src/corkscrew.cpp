@@ -645,10 +645,10 @@ int cCorkscrew::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x485110
 void cCorkscrew::FUN_004aa790()
 {
+	sCorkQuad* quad = m_unk0x22c;
 	cObject::FUN_004aa790();
 
 	if (m_unk0x1a0 == 3) {
-		sCorkQuad* quad = m_unk0x22c;
 
 		for (int i = 8; i != 0; i--) {
 			int key = g_renderer->FUN_004bdf00(&quad->m_verts[0].m_unk0x00);

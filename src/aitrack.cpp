@@ -1,6 +1,7 @@
 #define LR2_MODEL_UNIT // match-only: the original calls the sModelMesh constructor out of line from array new (see model.cpp)
 #include "aicontroller.h"
 #include "aitrack.h"
+#include "camera.h"
 #include "engineconsts.h"
 
 #include "d3dbuffer.h"
@@ -469,12 +470,8 @@ void cAIQuad::FUN_004a2f10()
 		}
 
 		m_unk0x8c = desc->m_unk0x64;
-		float zero[3];
 		m_model = 0;
-		zero[0] = 0.0f;
-		zero[1] = 0.0f;
-		zero[2] = 0.0f;
-		FUN_004aa410(g_aiQuadModelName.m_name, zero, (float*) &g_splineIdentity, 1);
+		FUN_004aa410(g_aiQuadModelName.m_name, (float*) &sVec3C(0.0f, 0.0f, 0.0f), (float*) &g_splineIdentity, 1);
 		m_model = new cModel;
 		FUN_004b5a60();
 		m_unk0x48->m_unk0x08 = m_model;
@@ -1402,12 +1399,7 @@ float cAIAgent::FUN_004b7250(sVec3* p_target, float p_radius)
 	}
 
 	sVec3 velocity = m_car->m_unk0xc0;
-	if (velocity.m_x == 0.0f && velocity.m_z == 0.0f) {
-		return 255.0f;
-	}
-
-	float velocityLength = velocity.FUN_004a4c80();
-	if (velocityLength < 1.0f) {
+	if ((velocity.m_x == 0.0f && velocity.m_z == 0.0f) || velocity.FUN_004a4c80() < 1.0f) {
 		return 255.0f;
 	}
 

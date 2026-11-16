@@ -130,6 +130,9 @@ int cSpinner::VTable0x18(float p_dt)
 				move = desc->m_direction;
 				move *= m_direction * desc->m_moveSpeed;
 			}
+			// Own exit for the main path: the early exits then share an epilogue without ebx and the
+			// push of ebx is placed after them (shrink-wrapping, notes/vc6_layout.md B).
+			return 1;
 		}
 	}
 
