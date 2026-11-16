@@ -21,7 +21,6 @@
 #include "corkscrew.h"
 #include "d3dbuffer.h"
 #include "display.h"
-#include "fade.h"
 #include "gameflow.h"
 #include "gamenet.h"
 #include "generalmobile.h"
@@ -146,23 +145,11 @@ sSkidStage::sSkidStage()
 {
 }
 
-// autostub: ?FUN_0043d230@sVec3Sub@@QAEXABUsVec3@@@Z
-// STUB: LEGORACERS2 0x43d230
-void sVec3Sub::FUN_0043d230(const sVec3&)
-{
-}
-
 // autostub: ?FUN_00473140@@YAPBUDIEFFECT@@HMMM@Z
 // STUB: LEGORACERS2 0x473140
 const DIEFFECT* FUN_00473140(int, float, float, float)
 {
 	return 0;
-}
-
-// autostub: ?FUN_00478be0@cScreenFade@@QAEXXZ
-// STUB: LEGORACERS2 0x478be0
-void cScreenFade::FUN_00478be0()
-{
 }
 
 // autostub: ?FUN_00489970@cAIManager@@QAEXPAXH@Z
