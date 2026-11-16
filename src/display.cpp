@@ -678,43 +678,14 @@ int cDisplay::IsHardwareTnL()
 	return !(m_behaviorFlags & D3DCREATE_SOFTWARE_VERTEXPROCESSING);
 }
 
-// Stores a display mode into the options (aspect = height / width).
-static inline void FUN_inline_SetOptionsMode(sDisplayOptions* p_options, int p_width, int p_height, int p_bpp, int p_fullscreen)
-{
-	p_options->m_width = p_width;
-	p_options->m_height = p_height;
-	p_options->m_bpp = p_bpp;
-	p_options->m_fullscreen = p_fullscreen;
-	p_options->m_aspect = (float) p_height / p_options->m_width;
-}
-
-// The layer header reset (mask, count, flag 7) of a mesh's layers.
-static inline void FUN_inline_ResetLayers(sModelMeshLayers* p_layers, unsigned char p_flag)
-{
-	p_layers->m_mask = 0;
-	p_layers->m_count = 0;
-	p_layers->m_unk0x07 = p_flag;
-}
-
-// Appends one layer (the fields as arguments; the mask bit is the layer id).
-static inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
-{
-	if (p_layers->m_count < 4) {
-		sUnk0x08& layer = p_layers->m_layers[p_layers->m_count++];
-		layer.m_unk0x00 = p_id;
-		layer.m_unk0x04.m_unk0x00 = (short) p_texture;
-		layer.m_unk0x04.m_unk0x02 = p_a;
-		layer.m_unk0x04.m_unk0x03 = p_b;
-		p_layers->m_mask |= 1 << p_id;
-	}
-}
-
 // Creates Direct3D and the device. Parses the command-line switches through 0x4b4a60 (switch
 // present) / 0x4b4b30 (integer value): "/width", "/height", "/bpp", "/hz", "/device",
 // "/wireframe" (m_fillMode = D3DFILL_WIREFRAME), "/windowed", "/options" (cApp slot 0x90).
 // Allocates g_unk0x65307c, Direct3DCreate8(D3D_SDK_VERSION), EnumAdapters, picks the first
 // adapter with hardware T&L (or "/device"), FindMode, CreateDevice, CheckNVidia, ResetStates, a
-// 4x4 white texture, the vertex buffer of 12000 vertices and the two quad index buffers.
+// 4x4 white texture, the vertex buffer of 12000 vertices and the two quad index buffers. In the
+// original the high byte of the texture source's flags word is read from uninitialised stack; it
+// is cleared here.
 // FUNCTION: LEGORACERS2 0x4ac130
 int cDisplay::Init()
 {
@@ -728,6 +699,8 @@ int cDisplay::Init()
 	int n;
 	MEMORYSTATUS status;
 	sDisplayMode* appMode;
+	D3DDISPLAYMODE displayMode;
+	RECT clientRect;
 
 	appMode = FUN_0049a760()->GetDisplayMode();
 	width = appMode->m_width;
@@ -770,7 +743,11 @@ int cDisplay::Init()
 	}
 
 	fullscreen = windowed == 0;
-	FUN_inline_SetOptionsMode(g_unk0x65307c, width, height, bpp, fullscreen);
+	g_unk0x65307c->m_width = width;
+	g_unk0x65307c->m_bpp = bpp;
+	g_unk0x65307c->m_height = height;
+	g_unk0x65307c->m_fullscreen = fullscreen;
+	g_unk0x65307c->m_aspect = (float) height / g_unk0x65307c->m_width;
 	g_unk0x65307c->m_device = m_adapter;
 
 	if (FUN_004b4a60("/options")) {
@@ -815,9 +792,6 @@ int cDisplay::Init()
 	m_curAdapter = &m_adapters[i];
 
 	if (windowed == 1) {
-		D3DDISPLAYMODE displayMode;
-		RECT clientRect;
-
 		m_d3d->GetAdapterDisplayMode(0, &displayMode);
 		width = displayMode.Width;
 		height = displayMode.Height;
@@ -829,41 +803,45 @@ int cDisplay::Init()
 		m_mode.Width = clientRect.right;
 		m_mode.Height = clientRect.bottom;
 		if (!FUN_0049a760()->VTable0x14()) {
-			FUN_inline_SetOptionsMode(g_unk0x65307c, clientRect.right, clientRect.bottom, bpp, 0);
+			g_unk0x65307c->m_width = clientRect.right;
+			g_unk0x65307c->m_height = clientRect.bottom;
+			g_unk0x65307c->m_bpp = bpp;
+			g_unk0x65307c->m_fullscreen = 0;
+			g_unk0x65307c->m_aspect = (float) clientRect.bottom / g_unk0x65307c->m_width;
 		}
 		m_curAdapter->m_adapter = 0;
 	}
-	else {
+	else if (FindMode(&width, &height, &bpp, &hz) != 1) {
+		hz = 0;
 		if (FindMode(&width, &height, &bpp, &hz) != 1) {
-			hz = 0;
+			bpp = 0x10;
 			if (FindMode(&width, &height, &bpp, &hz) != 1) {
-				bpp = 0x10;
-				if (FindMode(&width, &height, &bpp, &hz) != 1) {
-					return 0;
-				}
+				return 0;
 			}
 		}
 	}
 
-	if ((m_curAdapter->m_caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) && g_unk0x65307c->m_hardwareTnL == 1) {
+	if (!(m_curAdapter->m_caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) || g_unk0x65307c->m_hardwareTnL != 1) {
+		m_behaviorFlags = D3DCREATE_SOFTWARE_VERTEXPROCESSING;
+	}
+	else {
 		m_behaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING;
 		if (m_curAdapter->m_caps.DevCaps & D3DDEVCAPS_PUREDEVICE) {
 			m_behaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_PUREDEVICE;
 		}
 	}
-	else {
-		m_behaviorFlags = D3DCREATE_SOFTWARE_VERTEXPROCESSING;
-	}
 	if (FUN_0049a760()->VTable0x14()) {
 		m_behaviorFlags |= D3DCREATE_MULTITHREADED;
 	}
 
-	ZERO_MEMORY(&m_presentParams, 0x34, zeroPresent);
+	for (i = 0; i < 13; i++) {
+		((DWORD*) &m_presentParams)[i] = 0;
+	}
 	m_presentParams.Windowed = windowed;
 	m_presentParams.EnableAutoDepthStencil = TRUE;
 	m_presentParams.hDeviceWindow = g_unk0x67a4a0.m_view;
-	m_presentParams.BackBufferFormat = m_mode.Format;
 	m_presentParams.SwapEffect = D3DSWAPEFFECT_DISCARD;
+	m_presentParams.BackBufferFormat = m_mode.Format;
 	m_presentParams.MultiSampleType = D3DMULTISAMPLE_NONE;
 	m_presentParams.BackBufferWidth = m_mode.Width;
 	m_presentParams.BackBufferHeight = m_mode.Height;
@@ -927,7 +905,11 @@ int cDisplay::Init()
 			}
 		}
 
-		FUN_inline_SetOptionsMode(g_unk0x65307c, m_mode.Width, m_mode.Height, bpp, fullscreen);
+		g_unk0x65307c->m_width = m_mode.Width;
+		g_unk0x65307c->m_bpp = bpp;
+		g_unk0x65307c->m_height = m_mode.Height;
+		g_unk0x65307c->m_fullscreen = fullscreen;
+		g_unk0x65307c->m_aspect = (float) (int) m_mode.Height / g_unk0x65307c->m_width;
 	}
 
 	m_textureMem = m_device->GetAvailableTextureMem();
@@ -944,10 +926,7 @@ int cDisplay::Init()
 		return 0;
 	}
 
-	{
-		sRect rect = { 0, 0, (int) m_mode.Width, (int) m_mode.Height };
-		m_unk0x24520 = VTable0x0b0(rect);
-	}
+	m_unk0x24520 = VTable0x0b0(0, 0, m_mode.Width, m_mode.Height);
 	if (m_unk0x24520 == -1) {
 		return 0;
 	}
@@ -979,7 +958,7 @@ int cDisplay::Init()
 	source.m_height = 0;
 	source.m_bpp = 0;
 	source.m_levels = 1;
-	// original: the high byte of the flags word is read from uninitialised stack (kept)
+	source.m_unk0x0e = 0;
 	source.m_unk0x0e = (((source.m_unk0x0e & 0xff00) | 0x100) & 0xfdff) | 0x400;
 	source.m_kind = -1;
 	m_unk0x22cd8 = ((cUnk0x549dfcView*) this)->FUN_004c0b70(g_unk0x553888, 0, -1, 0, 1);
@@ -1000,12 +979,13 @@ int cDisplay::Init()
 	if (m_unk0xc7ef0->VTable0x04(0, 18000, 1) == 1) {
 		short* index = (short*) m_unk0xc7ef0->m_data;
 		for (i = 0; i < 3000; i++) {
-			*index++ = (short) ((i << 2) + 0);
-			*index++ = (short) ((i << 2) + 1);
-			*index++ = (short) ((i << 2) + 2);
-			*index++ = (short) ((i << 2) + 1);
-			*index++ = (short) ((i << 2) + 3);
-			*index++ = (short) ((i << 2) + 2);
+			short base = (short) i * 4;
+			*index++ = base;
+			*index++ = base + 1;
+			*index++ = base + 2;
+			*index++ = base + 1;
+			*index++ = base + 3;
+			*index++ = base + 2;
 		}
 		m_unk0xc7ef0->VTable0x08(1, 1);
 	}
@@ -1014,12 +994,13 @@ int cDisplay::Init()
 	if (m_unk0xc7efc->VTable0x04(0, 0xc00, 1) == 1) {
 		short* index = (short*) m_unk0xc7efc->m_data;
 		for (i = 0; i < 0x200; i++) {
-			*index++ = (short) ((i << 2) + 0);
-			*index++ = (short) ((i << 2) + 1);
-			*index++ = (short) ((i << 2) + 2);
-			*index++ = (short) ((i << 2) + 1);
-			*index++ = (short) ((i << 2) + 3);
-			*index++ = (short) ((i << 2) + 2);
+			short base = (short) i * 4;
+			*index++ = base;
+			*index++ = base + 1;
+			*index++ = base + 2;
+			*index++ = base + 1;
+			*index++ = base + 3;
+			*index++ = base + 2;
 		}
 		m_unk0xc7efc->VTable0x08(1, 1);
 	}
@@ -1027,12 +1008,28 @@ int cDisplay::Init()
 	FUN_004ec2c0(1);
 
 	sModelMeshLayers* layers = (sModelMeshLayers*) &m_unk0xc7f04;
-	FUN_inline_ResetLayers(layers, 2);
-	FUN_inline_AddLayer(layers, 0, -1, 0, 0);
-	FUN_inline_AddLayer(layers, 4, -1, 1, 0);
+	layers->m_mask = 0;
+	layers->m_count = 0;
+	layers->m_unk0x07 = 2;
+
+	sUnk0x08 layer;
+	layer.m_unk0x00 = 0;
+	layer.m_unk0x04.m_unk0x00 = -1;
+	layer.m_unk0x04.m_unk0x02 = 0;
+	layer.m_unk0x04.m_unk0x03 = 0;
+	layers->FUN_inline_Add(layer);
+	layer.m_unk0x00 = 4;
+	layer.m_unk0x04.m_unk0x00 = -1;
+	layer.m_unk0x04.m_unk0x02 = 1;
+	layer.m_unk0x04.m_unk0x03 = 0;
+	layers->FUN_inline_Add(layer);
 
 	sModelMesh mesh;
-	FUN_inline_AddLayer(&mesh.m_layers, 0, 0, 0, 0);
+	layer.m_unk0x00 = 0;
+	layer.m_unk0x04.m_unk0x00 = 0;
+	layer.m_unk0x04.m_unk0x02 = 0;
+	layer.m_unk0x04.m_unk0x03 = 0;
+	mesh.m_layers.FUN_inline_Add(layer);
 	FUN_004e24f0((sMaterialDesc*) &mesh);
 
 	if (m_unk0xc7ed4 == 1) {
@@ -1315,6 +1312,16 @@ struct sSetModeTexEntry {
 	sVec2 m_uv[2]; // 0x04
 };
 
+// Stores a display mode into the options (aspect = height / width).
+static inline void FUN_inline_SetOptionsMode(sDisplayOptions* p_options, int p_width, int p_height, int p_bpp, int p_fullscreen)
+{
+	p_options->m_width = p_width;
+	p_options->m_height = p_height;
+	p_options->m_bpp = p_bpp;
+	p_options->m_fullscreen = p_fullscreen;
+	p_options->m_aspect = (float) p_height / p_options->m_width;
+}
+
 // Changes the full-screen mode: finds the closest mode (retrying with any refresh rate), resets the
 // device to it and redraws the loading texture on four buffers. Only does anything when the
 // options say full screen. Returns 0 when the display asks to quit afterwards (0x7ec == 8).
@@ -1566,7 +1573,7 @@ void cDisplay::ResetTextureStages()
 }
 
 // FUNCTION: LEGORACERS2 0x4ae360
-int cDisplay::VTable0x0b0(sRect p_rect)
+int cDisplay::VTable0x0b0(int p_a, int p_b, int p_c, int p_d)
 {
 	int i;
 
@@ -1580,7 +1587,8 @@ int cDisplay::VTable0x0b0(sRect p_rect)
 	}
 
 	m_unk0x24360[i].m_used = 1;
-	VTable0x0b4(i, p_rect);
+	sRect rect = { p_a, p_b, p_c, p_d };
+	VTable0x0b4(i, rect);
 	return i;
 }
 
