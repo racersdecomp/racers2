@@ -98,9 +98,17 @@ struct sRainSpriteTex {
 	sVec2 m_uv1;   // 0x0c
 };
 
-// Sprite description as this unit builds it (layout of sOverlaySpriteDesc): the clip pair is an
-// array (vector constructor iterator), the texture handle is built by the out-of-line
-// constructor 0x40b840, the other pairs are single vectors.
+// The clip rectangle of a sprite description: a struct of its own (its implicit constructor is
+// one more inline level, which is why the original builds the pair with the vector constructor
+// iterator).
+// SIZE 0x10
+struct sRainClip {
+	sVec2 m_v[2];
+};
+
+// Sprite description as this unit builds it (layout of sOverlaySpriteDesc): the clip rectangle
+// is a struct holding an array, the texture handle is built by the out-of-line constructor
+// 0x40b840, the other pairs are single vectors.
 // SIZE 0x54
 struct sRainSpriteDesc {
 	sRainSpriteDesc() : m_color(0xffffffff)
@@ -110,15 +118,14 @@ struct sRainSpriteDesc {
 		m_mode = 0;
 		m_viewport = 0;
 		m_layer = 0;
-		m_pos = sVec2(0.0f, 0.0f);
-		m_size = sVec2(0.0f, 0.0f);
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
+		m_pos = m_size = sVec2(0.0f, 0.0f);
+		m_clip.m_v[0] = sVec2(0.0f, 0.0f);
+		m_clip.m_v[1] = sVec2(1.0f, 1.0f);
 	}
 
 	sVec2 m_pos;            // 0x00
 	sVec2 m_size;           // 0x08 bottom right corner
-	sVec2 m_clip[2];        // 0x10
+	sRainClip m_clip;       // 0x10
 	float m_tileW;          // 0x20
 	float m_tileH;          // 0x24
 	unsigned int m_color;   // 0x28
@@ -149,6 +156,22 @@ struct sRainMaterialParams {
 inline void FUN_inline_RainSetShort(short* p_dst, int p_value)
 {
 	*p_dst = (short) p_value;
+}
+
+// Sets the texture handle of a sprite description.
+// match-only: the original has at least three more inline call sites after the second mesh than
+// plain member stores give (its second sModelMesh constructor calls the layer constructor 0x43b860
+// in a loop: a nested inline share between the iterator and the inlined loop, measured with
+// tools/inlprobe.py); the handle class probably had an inline setter like this one.
+inline void FUN_inline_RainSetTexture(cUnk0x40b840& p_handle, int p_texture)
+{
+	p_handle.m_unk0x00 = p_texture;
+}
+
+// The locked index data of an index buffer.
+inline short* FUN_inline_RainIndices(cIndexBufferView* p_ib)
+{
+	return p_ib->m_unk0x10;
 }
 
 // Empties the layer list of a mesh.
@@ -252,7 +275,7 @@ void cRain::VTable0x00()
 		m_lines->m_unk0x10 = (cIndexBufferView*) g_renderer->VTable0x100(3, m_numDrops * 2);
 		cIndexBufferView* ib = m_lines->m_unk0x10;
 		if (ib->VTable0x04(0, 0, 1) == 1) {
-			short* index = ib->m_unk0x10;
+			short* index = FUN_inline_RainIndices(ib);
 			for (i = 0; i < m_numDrops; i++) {
 				int base = i * 6;
 				*index++ = base;
@@ -278,7 +301,7 @@ void cRain::VTable0x00()
 
 		cIndexBufferView* ib = m_quads->m_unk0x10;
 		if (ib->VTable0x04(0, 0, 1) == 1) {
-			short* index = ib->m_unk0x10;
+			short* index = FUN_inline_RainIndices(ib);
 			for (i = 0; i < m_numDrops; i++) {
 				int base = i * 6;
 				*index++ = base;
@@ -312,12 +335,12 @@ void cRain::VTable0x00()
 		desc.m_pos = desc.m_size = sVec2(0.0f, 0.0f);
 		desc.m_size.m_x = 0.05f;
 		desc.m_size.m_y += 0.05f;
-		desc.m_texture.m_unk0x00 = m_texDrop2;
+		FUN_inline_RainSetTexture(desc.m_texture, m_texDrop2);
 		desc.m_unk0x44 = 2;
 		m_splash[i].m_a = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
 		m_splash[i].m_a->FUN_004b2e20(0);
 
-		desc.m_texture.m_unk0x00 = m_texDrop1;
+		FUN_inline_RainSetTexture(desc.m_texture, m_texDrop1);
 		desc.m_unk0x44 = 6;
 		m_splash[i].m_b = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
 		m_splash[i].m_b->FUN_004b2e20(0);
@@ -328,7 +351,7 @@ void cRain::VTable0x00()
 	desc.m_color = *(unsigned int*) &sColor(0xff, 0xc0, 0xc0, 0);
 	desc.m_pos = sVec2(0.0f, 0.0f);
 	desc.m_size = sVec2(1.0f, 1.0f);
-	desc.m_texture.m_unk0x00 = -1;
+	FUN_inline_RainSetTexture(desc.m_texture, -1);
 	desc.m_viewport = 3;
 	desc.m_unk0x44 = 3;
 	m_flash = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
