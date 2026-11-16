@@ -766,83 +766,72 @@ void cNetSession::FUN_00494670(float p_time)
 	}
 
 	int ids[8];
-	int fill;
 	int i;
 	g_unk0x549fbc->VTable0x68(ids, &m_numPlayers);
 
-	if (m_clientState > 3 || m_serverState > 1) {
+	if (m_clientState >= 4 || m_serverState >= 2) {
 		for (int slot = 0; slot < 8; slot++) {
 			sNetPlayer* player = &m_players[slot];
 			int id = player->m_id;
+			int found = 0;
 			if (id < 0) {
 				continue;
 			}
 
-			if (m_numPlayers > 0) {
-				int found = 0;
-				for (i = 0; i < m_numPlayers; i++) {
-					if (ids[i] == id) {
-						found = 1;
-					}
-				}
-
-				if (found) {
-					*(float*) &player->m_unk0x18 = 0.0f;
-					continue;
+			for (i = 0; i < m_numPlayers; i++) {
+				if (ids[i] == id) {
+					found = 1;
 				}
 			}
 
-			float absent = *(float*) &player->m_unk0x18;
-			*(float*) &player->m_unk0x18 = p_time + absent;
-			if (p_time + absent <= 2.0f) {
-				continue;
-			}
+			if (!found) {
+				if ((*(float*) &player->m_unk0x18 = p_time + *(float*) &player->m_unk0x18) > k_unk0x5342b8) {
+					if (id == g_unk0x549fbc->VTable0x64() && m_mode == 2) {
+						if (m_clientState == 4) {
+							FUN_00493930();
+							g_unk0x5544a8->FUN_0041dcc0(1, 1);
+							sVec2 pos(0.5f, 0.5f);
+							FUN_inline_Unk554470()->m_unk0x8c->FUN_00423a30(0x10c, &pos, 0.8f);
+							m_timer = 5.0f;
+						}
+						else {
+							for (i = 0; i < FUN_inline_NetSettings()->m_numRacers; i++) {
+								if (FUN_inline_NetSettings()->m_racers[i]->m_unk0x68 == 3) {
+									FUN_inline_NetSettings()->m_racers[i]->FUN_00449640(2);
+								}
+							}
 
-			if (id == g_unk0x549fbc->VTable0x64() && m_mode == 2) {
-				if (m_clientState == 4) {
-					FUN_00493930();
-					g_unk0x5544a8->FUN_0041dcc0(1, 1);
-					sVec2 pos(0.5f, 0.5f);
-					FUN_inline_Unk554470()->m_unk0x8c->FUN_00423a30(0x10c, &pos, 0.8f);
-					m_timer = 5.0f;
-				}
-				else {
-					for (i = 0; i < FUN_inline_NetSettings()->m_numRacers; i++) {
-						if (FUN_inline_NetSettings()->m_racers[i]->m_unk0x68 == 3) {
-							FUN_inline_NetSettings()->m_racers[i]->FUN_00449640(2);
+							m_unk0x2a88 = 1;
+							sVec2 pos(0.5f, 0.5f);
+							FUN_inline_Unk554470()->m_unk0x8c->FUN_00423a30(0x10c, &pos, 0.8f);
+							m_timer = 5.0f;
 						}
 					}
-
-					m_unk0x2a88 = 1;
-					sVec2 pos(0.5f, 0.5f);
-					FUN_inline_Unk554470()->m_unk0x8c->FUN_00423a30(0x10c, &pos, 0.8f);
-					m_timer = 5.0f;
+					else if ((m_serverState < 7 || m_serverState >= 10) && (m_clientState < 9 || m_clientState >= 12)) {
+						FILL_MEMORY(player, 0, 0x334, fillA);
+						player->m_id = -1;
+						player->m_unk0x28 = 0;
+						player->m_unk0x2c = -1;
+					}
 				}
 			}
-			else if ((m_serverState < 7 || m_serverState > 9) && (m_clientState < 9 || m_clientState > 11)) {
-				FILL_MEMORY(player, 0, 0x334, fillA);
-				player->m_id = -1;
-				player->m_unk0x28 = 0;
-				player->m_unk0x2c = -1;
+			else {
+				*(float*) &player->m_unk0x18 = 0.0f;
 			}
 		}
 	}
 
 	for (int n = 0; n < m_numPlayers; n++) {
-		int index = FUN_inline_FindPlayer(ids[n]);
-		if (index != -1) {
-			continue;
-		}
-
-		for (i = 0; i < 8; i++) {
-			sNetPlayer* player = &m_players[i];
-			if (player->m_id == -1) {
-				FILL_MEMORY(player, 0, 0x334, fillB);
-				player->m_id = ids[n];
-				player->m_unk0x28 = 0;
-				// The original stores -1 into the +0x2c field of slot n, not of the new slot.
-				m_players[n].m_unk0x2c = -1;
-				break;
+		if (FUN_inline_FindPlayer(ids[n]) == -1) {
+			for (i = 0; i < 8; i++) {
+				if (m_players[i].m_id == -1) {
+					FILL_MEMORY(&m_players[i], 0, 0x334, fillB);
+					m_players[i].m_id = ids[n];
+					m_players[i].m_unk0x28 = 0;
+					// The original stores -1 into the +0x2c field of slot n, not of the new slot.
+					m_players[n].m_unk0x2c = -1;
+					i = 8;
+				}
 			}
 		}
 	}

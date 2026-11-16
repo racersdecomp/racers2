@@ -204,9 +204,8 @@ int cMenuUnk530460::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 	int i;
 	int n;
 	unsigned int canAdd;
-	cNetSession* session = FUN_inline_Session();
-
 	*p_changed = -1;
+	cNetSession* session = FUN_inline_Session();
 	i = 0;
 	switch (m_state) {
 	case 2:
@@ -215,14 +214,23 @@ int cMenuUnk530460::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 		}
 
 		return 0;
-	case 1: {
+	case 1:
 		m_texts[0]->FUN_004b3980((const wchar_t*) session->m_chat.FUN_00495130(&canAdd), 8, 0);
 		if (canAdd != 0 && (FUN_inline_Session()->m_serverState == 2 || FUN_inline_Session()->m_clientState == 4) &&
 			FUN_inline_Session()->m_unk0x2a84 != 0) {
+			canAdd = 1;
+		}
+		else {
+			canAdd = 0;
+		}
+
+		if (canAdd) {
 			cOverlayText* line = m_texts[1];
-			sVec2 pos(m_texts[0]->m_desc.m_x + m_texts[0]->m_width, m_texts[0]->m_desc.m_y);
-			if (line->m_text[0] == '-' && FUN_inline_Abs(line->m_desc.m_x - pos.m_x) <= 0.0001f &&
-				FUN_inline_Abs(line->m_desc.m_y - pos.m_y) <= 0.0001f) {
+			sVec2 cur = *(sVec2*) &line->m_desc.m_x;
+			sVec2 pos = *(sVec2*) &m_texts[0]->m_desc.m_x;
+			pos.m_x = m_texts[0]->m_width + pos.m_x;
+			if (line->m_text[0] == (wchar_t) (unsigned char) "-"[0] && FUN_inline_AbsBits(cur.m_x - pos.m_x) <= 0.0001f &&
+				FUN_inline_AbsBits(cur.m_y - pos.m_y) <= 0.0001f) {
 				return 0;
 			}
 
@@ -233,7 +241,6 @@ int cMenuUnk530460::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 
 		m_texts[1]->FUN_004b3b10(-1, 0, 0);
 		return 0;
-	}
 	case 0: {
 		for (n = 0; n < 8; n++) {
 			sNetName* name = session->FUN_00494cd0(n);
@@ -270,22 +277,24 @@ int cMenuUnk530460::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 				base = 0x92;
 			}
 
-			m_texts[i]->FUN_004b3b10(base + rank - 1, 9, 0);
-			i++;
+			m_texts[i++]->FUN_004b3b10(base + rank - 1, 9, 0);
+			int text;
 			switch (session->m_unk0x27f0) {
 			case 0:
-				m_texts[i]->FUN_004b3b10(0x68, 9, 0);
-				return 0;
+				text = 0x68;
+				break;
 			case 2:
-				m_texts[i]->FUN_004b3b10(0x78, 9, 0);
-				return 0;
+				text = 0x78;
+				break;
 			case 3:
-				m_texts[i]->FUN_004b3b10(0x79, 9, 0);
-				return 0;
+				text = 0x79;
+				break;
 			default:
-				m_texts[i]->FUN_004b3b10(-1, 9, 0);
-				return 0;
+				text = -1;
 			}
+
+			m_texts[i]->FUN_004b3b10(text, 9, 0);
+			return 0;
 		}
 
 		m_sprite->FUN_004b2e20(0);

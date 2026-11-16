@@ -148,20 +148,12 @@ inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	sMatrix33 m;
 	m.FUN_004a4d30(&p_desc->m_placement.m_rot);
 
-	sVec3 c0;
-	c0.m_x = m.m_m[0][0];
-	c0.m_y = m.m_m[1][0];
-	c0.m_z = m.m_m[2][0];
+	sVec3C c0(m.m_m[0][0], m.m_m[1][0], m.m_m[2][0]);
 	c0 *= p_desc->m_placement.m_unk0x1c * 0.5f;
-	sVec3 c1;
-	c1.m_x = m.m_m[0][1];
-	c1.m_y = m.m_m[1][1];
-	c1.m_z = m.m_m[2][1];
+	sVec3C c1(m.m_m[0][1], m.m_m[1][1], m.m_m[2][1]);
 	c1 *= p_desc->m_placement.m_unk0x20 * 0.5f;
 
-	m_normal.m_x = m.m_m[0][2];
-	m_normal.m_y = m.m_m[1][2];
-	m_normal.m_z = m.m_m[2][2];
+	m_normal.FUN_inline_Set(m.m_m[0][2], m.m_m[1][2], m.m_m[2][2]);
 	m_normal *= -1.0f;
 
 	m_corners[0] = m_pos;
