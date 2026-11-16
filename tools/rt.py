@@ -566,6 +566,50 @@ def cache_get(key, f=None):
     return r
 
 
+class ref_lock:
+    """(perfA) one process computes a missing shared reference; the others wait for it instead of launching the
+    same zero-hook runs again (two gates on a cold cache doubled the reference launches). Lock = a file created
+    exclusively, holding the pid; a dead holder's or > 1 h old lock is taken over."""
+
+    def __init__(self, name):
+        self.path = REF_DIR / f"{name}.lock"
+
+    def __enter__(self):
+        import time
+        REF_DIR.mkdir(parents=True, exist_ok=True)
+        said = False
+        while True:
+            try:
+                fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                os.write(fd, str(os.getpid()).encode())
+                os.close(fd)
+                return self
+            except FileExistsError:
+                try:
+                    pid = int(self.path.read_text() or 0)
+                    old = time.time() - self.path.stat().st_mtime > 3600
+                except (OSError, ValueError):
+                    pid, old = 0, False
+                sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+                import slots
+                if old or (pid and not slots.pid_alive(pid)):
+                    try:
+                        self.path.unlink()
+                    except OSError:
+                        pass
+                    continue
+                if not said:
+                    print(f"rt: waiting for another process computing the reference {self.path.stem}", flush=True)
+                    said = True
+                time.sleep(2)
+
+    def __exit__(self, *exc):
+        try:
+            self.path.unlink()
+        except OSError:
+            pass
+
+
 def cache_put(key, r):
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     tmp = CACHE_DIR / f"{key}.{os.getpid()}.{threading.get_ident()}.tmp"
@@ -640,7 +684,7 @@ def _ours_trace(spec):
 
 
 def _launch1(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=True, args_game=None, keys=None,
-           close=None, shots=None, exe="orig", shared_ref=False):
+           close=None, shots=None, exe="orig", shared_ref=False, _locked=False):
     """exe="ours": run OUR standalone exe (build/LEGORacers2.exe; cwd = the install dir) with lr2tap.dll (taps only,
     tools/sb.py) instead of the original with lr2hook.dll; the list text is ignored, probe / trace addresses are
     translated to ours through the GLOBAL annotations (sb.DataMap)."""
@@ -676,6 +720,15 @@ def _launch1(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=
             if r:
                 perf_log(tag, r, 0.0, 0.0, cached="ref")
                 return r
+        if not _locked:
+            with ref_lock(rkey):
+                if not REFRESH_REF:  # computed by the process we waited for?
+                    r = ref_get(rkey)
+                    if r:
+                        perf_log(tag, r, 0.0, 0.0, cached="ref")
+                        return r
+                return _launch1(syms, text, timeout, tag, shot, nodll, use_cache, args_game, keys, close, shots, exe,
+                                shared_ref, _locked=True)
     if use_cache and not shot and not SHOTS:
         r = cache_get(key)
         if r and all(Path(f).exists() for f in r.get("shots", []) + r.get("traces", [])):

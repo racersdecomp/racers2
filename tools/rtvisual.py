@@ -544,8 +544,15 @@ def reference(syms, conf, fresh=False):
                                          conf["spec"]], sort_keys=True).encode()).hexdigest()[:12]
         root = vdir()
     d = root / f"ref-{conf['name']}-{ident}"
-    if (fresh or rt.REFRESH_REF) and d.exists():
-        shutil.rmtree(d, ignore_errors=True)
+    import contextlib
+    with (rt.ref_lock("visual-" + d.name) if shared else contextlib.nullcontext()):
+        if (fresh or rt.REFRESH_REF) and d.exists():
+            shutil.rmtree(d, ignore_errors=True)
+        _make_reference(syms, conf, d, root, ident, shared)
+    return _load_reference(d, ident)
+
+
+def _make_reference(syms, conf, d, root, ident, shared):
     if not (d / "ok").exists():
         text = rt.list_text("deny")
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
@@ -574,6 +581,9 @@ def reference(syms, conf, fresh=False):
             shutil.rmtree(tmp, ignore_errors=True)
         for old in sorted(root.glob("ref-*"), key=lambda x: x.stat().st_mtime)[:-(24 if shared else 8)]:
             shutil.rmtree(old, ignore_errors=True)  # keep the newest 8 (shared: 24)
+
+
+def _load_reference(d, ident):
     ref = {"ident": ident, "dir": d, "frames": {}, "unstable": {}, "traces": {}}
     ga = group_shots([str(p) for p in sorted((d / "A").glob("shot-*.png"))])
     gb = group_shots([str(p) for p in sorted((d / "B").glob("shot-*.png"))])
