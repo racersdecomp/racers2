@@ -625,29 +625,27 @@ void sUnk0x5069e0Obj::FUN_005069e0(sUnk0x4faea0Arg* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x506a30
-void cUnk0x505300::FUN_00506a30(float* p_out)
+void cUnk0x505300::FUN_00506a30(sVec3* p_out)
 {
-	float* f = (float*) this;
 	sVec3 e;
-	e.m_x = (FUN_inline_AbsBits(f[9]) * f[14] + FUN_inline_AbsBits(f[3]) * f[12]) + FUN_inline_AbsBits(f[6]) * f[13];
-	e.m_y = (FUN_inline_AbsBits(f[10]) * f[14] + FUN_inline_AbsBits(f[4]) * f[12]) + FUN_inline_AbsBits(f[7]) * f[13];
-	e.m_z = (FUN_inline_AbsBits(f[11]) * f[14] + FUN_inline_AbsBits(f[5]) * f[12]) + FUN_inline_AbsBits(f[8]) * f[13];
-	sVec3 r = *(sVec3*) f;
+	e.m_x = FUN_inline_AbsBits(m_axis[0].m_x) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_x) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_x) * m_half.m_z;
+	e.m_y = FUN_inline_AbsBits(m_axis[0].m_y) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_y) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_y) * m_half.m_z;
+	e.m_z = FUN_inline_AbsBits(m_axis[0].m_z) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_z) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_z) * m_half.m_z;
+	sVec3 r = m_centre;
 	r -= e;
-	*(sVec3*) p_out = r;
+	*p_out = r;
 }
 
 // FUNCTION: LEGORACERS2 0x506b90
-void cUnk0x505300::FUN_00506b90(float* p_out)
+void cUnk0x505300::FUN_00506b90(sVec3* p_out)
 {
-	float* f = (float*) this;
 	sVec3 e;
-	e.m_x = (FUN_inline_AbsBits(f[9]) * f[14] + FUN_inline_AbsBits(f[3]) * f[12]) + FUN_inline_AbsBits(f[6]) * f[13];
-	e.m_y = (FUN_inline_AbsBits(f[10]) * f[14] + FUN_inline_AbsBits(f[4]) * f[12]) + FUN_inline_AbsBits(f[7]) * f[13];
-	e.m_z = (FUN_inline_AbsBits(f[11]) * f[14] + FUN_inline_AbsBits(f[5]) * f[12]) + FUN_inline_AbsBits(f[8]) * f[13];
-	sVec3 r = *(sVec3*) f;
+	e.m_x = FUN_inline_AbsBits(m_axis[0].m_x) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_x) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_x) * m_half.m_z;
+	e.m_y = FUN_inline_AbsBits(m_axis[0].m_y) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_y) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_y) * m_half.m_z;
+	e.m_z = FUN_inline_AbsBits(m_axis[0].m_z) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_z) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_z) * m_half.m_z;
+	sVec3 r = m_centre;
 	r += e;
-	*(sVec3*) p_out = r;
+	*p_out = r;
 }
 
 // FUNCTION: LEGORACERS2 0x506cf0
@@ -693,11 +691,8 @@ float cUnk0x505300::FUN_00506cf0(float* p_origin, float* p_dir)
 // FUNCTION: LEGORACERS2 0x506e60
 void cUnk0x505300::FUN_00506e60(int p_a, int p_b, int p_c, int p_d)
 {
-	cUnk0x4d7eb0** list = (cUnk0x4d7eb0**) p_a;
-	int count = p_b;
-	float* pmin = (float*) p_c;
-	float* pmax = (float*) p_d;
-	float* f = (float*) this;
+	sVec3* pmin = (sVec3*) p_c;
+	sVec3* pmax = (sVec3*) p_d;
 	sVec3 lo;
 	sVec3 hi;
 	lo.m_x = 1e6f;
@@ -707,15 +702,17 @@ void cUnk0x505300::FUN_00506e60(int p_a, int p_b, int p_c, int p_d)
 	hi.m_y = -1e6f;
 	hi.m_z = -1e6f;
 
-	if (0 < count) {
+	if (0 < p_b) {
+		cUnk0x4d7eb0** list = (cUnk0x4d7eb0**) p_a;
+		int count = p_b;
 		do {
 			if (*list != 0 && (*list)->m_model != 0) {
 				cUnk0x505300 box;
 				sVec3 bmin;
 				sVec3 bmax;
 				(*list)->FUN_004d8330(&box);
-				box.FUN_00506b90((float*) &bmax);
-				box.FUN_00506a30((float*) &bmin);
+				box.FUN_00506b90(&bmax);
+				box.FUN_00506a30(&bmin);
 				FUN_00507120(&lo, bmin);
 				FUN_00507170(&hi, bmax);
 			}
@@ -726,54 +723,51 @@ void cUnk0x505300::FUN_00506e60(int p_a, int p_b, int p_c, int p_d)
 			goto haveBounds;
 		}
 	}
-	lo.m_x = -0.1f;
-	lo.m_y = -0.1f;
-	lo.m_z = -0.1f;
-	hi.m_x = 0.1f;
-	hi.m_y = 0.1f;
-	hi.m_z = 0.1f;
+	{
+		sVec3 dflt;
+		dflt.FUN_inline_Set(-0.1f, -0.1f, -0.1f);
+		lo = dflt;
+	}
+	{
+		sVec3 dflt;
+		dflt.FUN_inline_Set(0.1f, 0.1f, 0.1f);
+		hi = dflt;
+	}
 haveBounds:
 	if (pmin != 0) {
-		if (lo.m_x < pmin[0]) {
-			lo.m_x = pmin[0];
+		if (lo.m_x < pmin->m_x) {
+			lo.m_x = pmin->m_x;
 		}
-		if (lo.m_y < pmin[1]) {
-			lo.m_y = pmin[1];
+		if (lo.m_y < pmin->m_y) {
+			lo.m_y = pmin->m_y;
 		}
-		if (lo.m_z < pmin[2]) {
-			lo.m_z = pmin[2];
+		if (lo.m_z < pmin->m_z) {
+			lo.m_z = pmin->m_z;
 		}
 	}
 	if (pmax != 0) {
-		if (pmax[0] < hi.m_x) {
-			hi.m_x = pmax[0];
+		// the original compares hi first (fld hi / fcomp max / test 0x41): a NaN keeps hi
+		if (hi.m_x > pmax->m_x) {
+			hi.m_x = pmax->m_x;
 		}
-		if (pmax[1] < hi.m_y) {
-			hi.m_y = pmax[1];
+		if (hi.m_y > pmax->m_y) {
+			hi.m_y = pmax->m_y;
 		}
-		if (pmax[2] < hi.m_z) {
-			hi.m_z = pmax[2];
+		if (hi.m_z > pmax->m_z) {
+			hi.m_z = pmax->m_z;
 		}
 	}
-	f[0] = hi.m_x;
-	f[1] = hi.m_y;
-	f[2] = hi.m_z;
-	float* h = f + 12;
-	float cx = (lo.m_x + f[0]) * 0.5f;
-	*h = hi.m_x;
-	f[13] = hi.m_y;
+	m_centre = hi;
+	m_half = hi;
+	m_centre.m_x = (lo.m_x + m_centre.m_x) * 0.5f;
+	m_centre.m_y = (lo.m_y + m_centre.m_y) * 0.5f;
+	m_centre.m_z = (lo.m_z + m_centre.m_z) * 0.5f;
+	m_half -= lo;
+	m_half *= 0.5f;
+
+	float* f = (float*) this;
 	unsigned int row = 0;
-	f[0] = cx;
-	f[14] = hi.m_z;
 	unsigned int base = 0;
-	f[1] = (lo.m_y + f[1]) * 0.5f;
-	f[2] = (lo.m_z + f[2]) * 0.5f;
-	*h = *h - lo.m_x;
-	f[13] = f[13] - lo.m_y;
-	f[14] = f[14] - lo.m_z;
-	*h = *h * 0.5f;
-	f[13] = f[13] * 0.5f;
-	f[14] = f[14] * 0.5f;
 	do {
 		unsigned int col = 0;
 		do {
