@@ -201,11 +201,15 @@ struct sGfSaveBuf {
 struct sGfBlockB {
 	unsigned int m_d[0x78d];
 };
-extern sGfSaveBuf g_unk0x561b60;
-extern unsigned int g_unk0x569b14;
-extern sGfBlockB g_unk0x569b1c;
-extern int g_unk0x569b18;
-extern int g_unk0x56b94c;
+extern sGfSaveBuf g_unk0x561b60; // the 0x9df0-byte GameSave file image
+// 0x569b14 / 0x569b18 / 0x569b1c / 0x56b94c are fields of that image (the file is read into it whole), not
+// separate globals: +0x7fb4 the 0xf00cf00c magic (the settings block's last dwords), +0x7fb8 the settings
+// checksum, +0x7fbc the progress block, +0x9dec its checksum. As separate globals the checks of 0x4285a0 always
+// failed, so a saved game's settings (texture detail etc.) were never loaded.
+#define g_unk0x569b14 (*(unsigned int*) ((char*) &g_unk0x561b60 + 0x7fb4))
+#define g_unk0x569b18 (*(int*) ((char*) &g_unk0x561b60 + 0x7fb8))
+#define g_unk0x569b1c (*(sGfBlockB*) ((char*) &g_unk0x561b60 + 0x7fbc))
+#define g_unk0x56b94c (*(int*) ((char*) &g_unk0x561b60 + 0x9dec))
 class cGfG554488 { // the object at 0x554488
 public:
 	void FUN_00437380();

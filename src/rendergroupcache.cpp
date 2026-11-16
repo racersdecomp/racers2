@@ -215,7 +215,7 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 		}
 
 		if ((inst->m_flags & 0x10) == 0) {
-			if (inst->m_fade == 0) {
+			if (*(int*) &inst->m_fade == 0) {
 				VTable0x4c(mesh);
 				return;
 			}
@@ -239,7 +239,7 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 		savedLayers.m_mask = 0;
 		savedLayers.m_count = 0;
 		savedLayers.m_unk0x07 = 1;
-		if (inst->m_fade != 0) {
+		if (*(int*) &inst->m_fade != 0) {
 			material = FUN_004c06d0(mesh->m_unk0x04);
 			oldBlend = material->m_unk0x48;
 			oldOpacity = material->m_unk0x44;
@@ -287,7 +287,7 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 			mesh->m_unk0x04 = (short) savedMaterial;
 		}
 
-		if (inst->m_fade != 0) {
+		if (*(int*) &inst->m_fade != 0) {
 			material->m_unk0x48 = oldBlend;
 			material->m_unk0x44 = oldOpacity;
 		}

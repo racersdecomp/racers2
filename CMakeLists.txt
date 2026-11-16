@@ -78,6 +78,20 @@ set(LR2_LINKOPT "/OPT:REF /OPT:ICF" CACHE STRING "Linker /OPT flags (for experim
 set(LR2_LINK_OPT "${LR2_LINKOPT}")
 separate_arguments(LR2_LINK_OPT_LIST WINDOWS_COMMAND "${LR2_LINK_OPT}")
 target_link_options(lr2 PRIVATE ${LR2_LINK_OPT_LIST} "/MAP")
+# Resources (sb2): the original's .rsrc (window icon 101, the /options dialog 102) are copied at configure time from the
+# installed exe into this build directory by tools/mkres.py (never committed: copyrighted data). Without the exe (or
+# pefile) the exe is linked without resources: no icon, and /options shows nothing.
+set(LR2_ORIG_EXE "$ENV{LR2_SHARED}/iso/install/LEGO Racers 2.exe")
+if(NOT EXISTS "${LR2_ORIG_EXE}")
+  set(LR2_ORIG_EXE "${CMAKE_SOURCE_DIR}/iso/install/LEGO Racers 2.exe")
+endif()
+if(NOT LR2_ONLY AND EXISTS "${LR2_ORIG_EXE}")
+  execute_process(COMMAND python "${CMAKE_SOURCE_DIR}/tools/mkres.py" "${LR2_ORIG_EXE}" "${CMAKE_BINARY_DIR}/lr2rsrc.res"
+    RESULT_VARIABLE LR2_RES_RC OUTPUT_QUIET ERROR_QUIET)
+  if(LR2_RES_RC EQUAL 0)
+    target_link_options(lr2 PRIVATE "${CMAKE_BINARY_DIR}/lr2rsrc.res")
+  endif()
+endif()
 # tools/equiv.py needs our image clear of the original's data sections: LR2_LINK_BASE=0x10000000 relocates it.
 if(LR2_LINK_BASE)
   target_link_options(lr2 PRIVATE "/BASE:${LR2_LINK_BASE}")

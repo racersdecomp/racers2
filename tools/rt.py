@@ -1116,7 +1116,7 @@ def cmd_scenario(a):
     out = RTDIR / f"scenario-{a.name}.units.txt"
     out.write_text("".join(f"{u} {n}/{len(units.get(u, []))}\n" for u, n in sorted(per.items(), key=lambda kv: -kv[1])))
     print(f"per-unit coverage: {out}")
-    if not a.zero and not r.get("cached") and a.exe != "ours":
+    if not a.zero and not r.get("cached"):
         secs = r.get("elapsed_ms", 0) / 1000
         if r["verdict"] == "pass":
             outcome = {"CLEAN": "clean exit", "EXIT-CRASH": "crash on exit", "HANG": "hang on exit"}.get(exit_state, "ok")
@@ -1126,9 +1126,13 @@ def cmd_scenario(a):
             outcome = "timeout"
         else:
             outcome = f"{r['outcome'].lower()} after {secs:.0f} s"
-        bad = {x for x, _ in read_known_bad()}
-        runtime_row(a.name, r["verdict"] == "pass", outcome, nh=r.get("hooks", 0), fh=len(r["hits"]),
-                    uh=len([u for u in units if u not in bad]), uhit=len(per))
+        if a.exe == "ours":
+            # standalone exe (sb2): every function is ours, there is no hook coverage to count -> null counts
+            runtime_row(a.name, r["verdict"] == "pass", outcome, nh=None, fh=None, uh=None, uhit=None, standalone=True)
+        else:
+            bad = {x for x, _ in read_known_bad()}
+            runtime_row(a.name, r["verdict"] == "pass", outcome, nh=r.get("hooks", 0), fh=len(r["hits"]),
+                        uh=len([u for u in units if u not in bad]), uhit=len(per))
     return {"pass": 0, "fail": 1}.get(r["verdict"], 2)
 
 
@@ -1150,12 +1154,16 @@ RUNTIME_ROWS = {  # scenario: (order, title, reached when the scenario passes)
 }
 
 
-def runtime_row(name, passed, outcome, nh, fh, uh, uhit):
+def runtime_row(name, passed, outcome, nh, fh, uh, uhit, standalone=False):
     """Update this scenario's row (by order) in $LR2_SHARED/notes/progress/runtime.json (read by the dashboard).
-    A failed run keeps the previous `reached` (the furthest point is not known automatically)."""
+    A failed run keeps the previous `reached` (the furthest point is not known automatically).
+    standalone: the exe built only from our source (`--exe ours`): order 100 + the hooked row's order, title
+    "Standalone: ...", function / unit counts null (no hooks)."""
     if name not in RUNTIME_ROWS:
         return
     order, title, target = RUNTIME_ROWS[name]
+    if standalone:
+        order, title = 100 + order, "Standalone: " + title[0].lower() + title[1:]
     path = SHARED / "notes" / "progress" / "runtime.json"
     try:
         rows = json.loads(path.read_text()) if path.exists() else []
@@ -1170,7 +1178,7 @@ def runtime_row(name, passed, outcome, nh, fh, uh, uhit):
     rows.sort(key=lambda x: x.get("order", 99))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("[\n" + ",\n".join(" " + json.dumps(x) for x in rows) + "\n]\n")  # one row per line
-    print(f"runtime.json: {title}: {reached} ({outcome}); {fh}/{nh} functions, {uhit}/{uh} units")
+    print(f"runtime.json: {title}: {reached} ({outcome})" + ("" if standalone else f"; {fh}/{nh} functions, {uhit}/{uh} units"))
 
 
 def cmd_play(a):
