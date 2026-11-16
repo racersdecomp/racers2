@@ -112,7 +112,8 @@ def main():
     exact_now = set()
     rc = os.path.join(SHARED, 'notes', 'reccmp.json')
     if os.path.exists(rc):
-        for e in json.load(open(rc))['data']:
+        import reccmp_noise
+        for e in reccmp_noise.normalize(json.load(open(rc))['data']):
             if e.get('matching') == 1.0 and not e.get('stub'):
                 exact_now.add(int(e['address'], 16))
     for name in equiv_names(os.path.join(SHARED, 'notes')):

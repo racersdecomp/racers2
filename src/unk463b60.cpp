@@ -1,5 +1,6 @@
 #include "unk463b60.h"
 
+#include "carbuilderentry.h"
 #include "factoryrefs.h"
 #include "maths.h"
 #include "profile.h"
@@ -664,7 +665,7 @@ void cCharBuilder::FUN_00464aa0()
 	((cUnk0x429220*) m_unk0x272c)->FUN_004bedb0();
 	sUnk0x570d88* l = g_unk0x570d88Table.m_light;
 	int i = 0;
-	for (; (int) &l->m_direction < (int) &g_unk0x570d88Table.m_light[2].m_direction; l++, i++) {
+	for (; (int) &l->m_direction < (int) g_unk0x570e08; l++, i++) {
 		if (m_unk0x273c[i] == -1) {
 			m_unk0x273c[i] = FUN_inline_Unk554470()->FUN_004292a0(&m_unk0x2734[i]);
 			l->m_direction.FUN_004a4c80();
