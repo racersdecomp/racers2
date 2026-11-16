@@ -503,6 +503,15 @@ void cPickupManager::FUN_004907f0()
 	}
 }
 
+// The layer reset of 0x490830 (orig: add eax,0x14 then three stores); file-local so that model.h
+// stays unchanged (a model.h inline flipped a register tie in 0x4a7d40).
+static inline void FUN_inline_PickupResetLayers(sModelMeshLayers* p_layers)
+{
+	p_layers->m_mask = 0;
+	p_layers->m_count = 0;
+	p_layers->m_unk0x07 = 1;
+}
+
 // FUNCTION: LEGORACERS2 0x490830
 void cPickupFxA::VTable0x00()
 {
@@ -537,7 +546,7 @@ void cPickupFxA::VTable0x00()
 	m_unk0x54->m_unk0x02 = n;
 	m_unk0x54->m_unk0x0c = g_renderer->VTable0x44(0xb, n, 1, 0);
 	m_unk0x54->m_unk0x10 = g_renderer->VTable0x100(1, n);
-	m_unk0x54->m_layers.FUN_inline_Reset();
+	FUN_inline_PickupResetLayers(&m_unk0x54->m_layers);
 	{
 		sUnk0x08 layer;
 		layer.m_unk0x00 = 0;

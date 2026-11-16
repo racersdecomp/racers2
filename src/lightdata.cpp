@@ -184,8 +184,8 @@ void cDisplay::FUN_004bf0f0(int p_id)
 	}
 }
 
-// A light range of 2^31 means "always on" (0x53545c, this unit's constant, compared from memory).
-// GLOBAL: LEGORACERS2 0x53545c
+// A light range of 2^31 means "always on" (compared from memory: a named const, not a literal; the orig
+// address 0x53545c is the pooled 2^31 literal that model.cpp uses too, so it is not annotated here).
 static const float c_lightRangeAlways = 2147483648.0f;
 
 // Absolute value by clearing the sign bit (same inline as cineslot.cpp).

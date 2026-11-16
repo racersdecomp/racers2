@@ -456,13 +456,6 @@ struct sUnk0x08 {
 struct sModelMeshLayers {
 	sModelMeshLayers() : m_mask(0), m_count(0), m_unk0x06(0), m_unk0x07(1) {}
 
-	void FUN_inline_Reset()
-	{
-		m_mask = 0;
-		m_count = 0;
-		m_unk0x07 = 1;
-	}
-
 	void FUN_inline_Add(const sUnk0x08& p_layer)
 	{
 		if (m_count < 4) {
