@@ -17,7 +17,18 @@ This tool compiles the unit with the build's real cl.exe and flags under a break
 prints, per function, every operand compare: both keys decoded, the operands (kind, displacement, base symbol and its
 id), the order c2 chose, and for hash-decided compares what id change would flip it. Pick the function with --fn
 (substring of the decorated name, or an original address whose `// FUNCTION:` annotation is in the unit).
-Only compares whose two keys share the high 16 bits (same shape) are printed unless --all.
+Only compares whose two keys share the high 16 bits (same shape) are printed unless --all (--all also shows the
+compares made before the global optimizer; their operands are re-sorted later, so they never decide the code).
+
+Optimizer temps (cmp6, notes/vc6_numbering.md section 10): every temp is a VALUE-NUMBERING table entry. The global
+optimizer's sub-pass FUN_10711209 walks the function's tuple list (block order) and looks every expression tuple up
+in the VN table (FUN_10707fc4: op + type + operands); a MISS inserts an entry (FUN_10707e22) and gives it a fresh temp
+(FUN_10707ebc, symbol kind 0xf, own 32-record pools without reuse); a hit (same op/type/operands seen earlier) makes
+none. After the walk the stores (op 0x15b) are entered (FUN_10708c14). So temp id mod 4 = (number of earlier misses)
+mod 4. --temps prints them in creation order: `t#id (temp #n, id&3): op(operands) [walk | walk:operand-load |
+stores | other]`, operands as sym#id(name), t#id(#n), constants, [..+disp]; --plain prints the same id-free
+("temp #n: ...") so two source variants can be diffed to see which construct added or removed a value. Every hash
+compare that involves a temp names the temp's expression.
 """
 import argparse
 import os
@@ -32,6 +43,45 @@ SHARED = os.environ.get('LR2_SHARED', ROOT)
 BIN = os.path.join(SHARED, 'tools', 'msvc600-sp5', 'VC98', 'Bin')
 CMP_FN = 0x1070f6ae      # operand rank comparator (ecx, edx = operand nodes)
 FN_START = 0x1071b95b    # per-function compile start, before any operand sort (ecx = function symbol; [ecx+0x18] = name)
+VN_INSERT = 0x10707e22   # value-numbering table insert on a miss (edx = op, key operands in the list at 0x10799620)
+TEMP_MADE = 0x10707ec6   # inside FUN_10707ebc right after the temp symbol record is taken (eax = record, +0x1c = id)
+WHERE = {0x107115dc: 'walk', 0x10711250: 'walk:operand-load', 0x10711676: 'stores', 0x10708c77: 'stores'}
+OPS = {0x16d: '+', 0x16e: '-', 0x16f: '*', 0x14c: 'load', 0x15b: 'store', 0x15d: 'value'}
+
+
+def opnd_text(node, sym, name):
+    if len(node) < 10:
+        return '?'
+    k = node[2] & 0xff
+    if k in (1, 2) and len(sym) > 7:
+        if (sym[1] & 0xff) == 3:
+            return 't#%x' % sym[7]
+        nm = dstr(name) if name else ''
+        nm = nm if nm and all(32 < ord(c) < 127 for c in nm) else ''
+        return 'sym#%x%s' % (sym[7], ('(' + nm + ')') if nm else '')
+    if k == 7:
+        v = node[6]
+        return '%d' % (v - (1 << 32) if v & 0x80000000 else v) if v < 0x10000 or v > 0xffff0000 else '%#x' % v
+    if k == 6:
+        disp = node[9] - (1 << 32) if node[9] & 0x80000000 else node[9]
+        return '[..%+#x]' % disp
+    return 'k%d' % k
+
+
+def vn_text(pending, temps):
+    """pending = (op, dumps of the VN insert breakpoint) -> 'op(a, b)' with temps named by ordinal."""
+    op, ds = pending
+    n = len([w for w in (ds[1] if len(ds) > 1 else [])[:2] if w])
+    args = []
+    for i in range(min(n, 2)):
+        b = 2 + 3 * i
+        if len(ds) > b + 2:
+            t = opnd_text(ds[b], ds[b + 1], ds[b + 2])
+            m = re.match(r't#([0-9a-f]+)$', t)
+            if m and int(m.group(1), 16) in temps:
+                t += '(#%d)' % temps[int(m.group(1), 16)][0]
+            args.append(t)
+    return '%s(%s)' % (OPS.get(op, 'op%x' % op), ', '.join(args))
 
 
 def build_dbg():
@@ -136,16 +186,28 @@ def main():
     ap.add_argument('--fn')
     ap.add_argument('--all', action='store_true', help='also print compares decided by shape (height/count)')
     ap.add_argument('--raw', action='store_true')
+    ap.add_argument('--temps', action='store_true',
+                    help='also list the optimizer temps in creation order (value-numbering inserts, see below)')
+    ap.add_argument('--plain', action='store_true',
+                    help='with --temps: id-free lines ("temp #n: expr") to diff two source variants')
     a = ap.parse_args()
+    if a.plain:
+        a.temps = True
     unit = os.path.abspath(a.unit)
     filt = fn_filter(unit, a.fn)
     dbg = build_dbg()
+    os.makedirs(os.path.join(ROOT, 'build', 'tiepredict'), exist_ok=True)
     tmp = tempfile.mkdtemp(prefix='tiepredict-', dir=os.path.join(ROOT, 'build', 'tiepredict'))
     bp = os.path.join(tmp, 'bp.txt')
+    vn = ''
+    for o in (0x10799620, 0x10799624):          # the VN key's operand list (up to 9 entries; 2 shown)
+        vn += ' [abs+%#x]+0:12 [[abs+%#x]+0x14]+0:8 [[[abs+%#x]+0x14]+0x18]+0:6' % (o, o, o)
     open(bp, 'w').write(
         '%x [ecx+0x18]+0:24\n' % FN_START +
         '%x ecx+0:12 edx+0:12 [ecx+0x28]+0:8 [edx+0x28]+0:8 [[ecx+0x28]+0x14]+0:8 [[edx+0x28]+0x14]+0:8 '
-        '[ecx+0x14]+0:8 [edx+0x14]+0:8 [[ecx+0x14]+0x18]+0:6 [[edx+0x14]+0x18]+0:6\n' % CMP_FN)   # logger: <= 12 dumps
+        '[ecx+0x14]+0:8 [edx+0x14]+0:8 [[ecx+0x14]+0x18]+0:6 [[edx+0x14]+0x18]+0:6\n' % CMP_FN +   # <= 12 dumps
+        '%x esp+0:3 abs+0x10799620:3%s\n' % (VN_INSERT, vn) +   # always: compares name their temps
+        '%x eax+0x1c:1 esp+0:24\n' % TEMP_MADE)
     log = os.path.join(tmp, 'log.txt')
     env = dict(os.environ)
     env['DBG_OUT'] = log
@@ -160,6 +222,8 @@ def main():
     cur = '?'
     shown = 0
     seen = set()
+    temps = {}             # temp id -> (ordinal, text)
+    pending = None
     for line in open(log, encoding='latin-1'):
         parts = line.rstrip('\n').split(' |')
         head = parts[0].split()
@@ -169,17 +233,39 @@ def main():
         ds = [words(p.partition(':')[2]) for p in parts[1:]]
         if addr == FN_START:
             cur = dstr(ds[0]) if ds else '?'
+            temps = {}
             continue
         if filt:
             name, cls = filt
             if name not in cur or (cls and cls not in cur):
                 continue
+        if addr == VN_INSERT:
+            regs = dict(x.split('=') for x in head[3:] if '=' in x)
+            pending = (int(regs.get('edx', '0'), 16), ds)
+            continue
+        if addr == TEMP_MADE:
+            tid = ds[0][0] if ds and ds[0] else -1
+            stack = [w for w in (ds[1] if len(ds) > 1 else []) if 0x10700000 <= w < 0x107b0000]
+            where = next((WHERE[w] for w in stack if w in WHERE), 'other')
+            txt = vn_text(pending, temps) if pending else '?'
+            temps[tid] = (len(temps), '%s  [%s]' % (txt, where))
+            if a.plain:      # id-free, for diffing two variants: temp ordinals only
+                print('temp #%d: %s  [%s]' % (len(temps) - 1, re.sub(r't#[0-9a-f]+\(#(\d+)\)', r'#\1', txt), where))
+            elif a.temps:
+                print('%-40s t#%x (temp #%d, id&3=%d): %s  [%s]' % (cur[:40], tid, len(temps) - 1, tid & 3, txt, where))
+            pending = None
+            continue
+        if addr != CMP_FN:
+            continue
         if len(ds) < 8 or len(ds[0]) < 12 or len(ds[1]) < 12:
             continue
         na, nb = ds[0], ds[1]
         ka, kb = na[3], nb[3]
         same_shape = (ka >> 16) == (kb >> 16)
         if not same_shape and not a.all:
+            continue
+        pre = not temps     # before the global optimizer: its operands (recycled kind-3 temps) are re-sorted later
+        if pre and not a.all:
             continue
         da, ida = describe(na, ds[2], ds[4], ds[6], ds[8] if len(ds) > 8 else [])
         db, idb = describe(nb, ds[3], ds[5], ds[7], ds[9] if len(ds) > 9 else [])
@@ -191,8 +277,13 @@ def main():
         seen.add(key)
         print('%-40s %s %08x vs %s %08x  -> %s first%s%s' % (
             cur[:40], da, ka, db, kb, first,
-            '  [hash]' if same_shape else '  [shape]',
-            ('  ' + flip_hint(ida, idb)) if same_shape else ''))
+            '  [pre-opt, re-sorted later]' if pre else '  [hash]' if same_shape else '  [shape]',
+            ('  ' + flip_hint(ida, idb)) if same_shape and not pre else ''))
+        if same_shape and not pre:
+            for d in (ida, idb):
+                if d and d[1] == 'tmp' and d[2] in temps:
+                    o, t = temps[d[2]]
+                    print('%-40s     tmp#%x = temp #%d of the function: %s' % ('', d[2], o, t))
         if a.raw:
             print('   ', line.strip()[:400])
         shown += 1
