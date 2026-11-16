@@ -199,6 +199,34 @@ def log_stall(msg):
         pass
 
 
+GRANT_LOG_MAX = 5 * 1024 * 1024
+
+
+def log_grant(kind, me, waited=None, held=None, forced=False):
+    """Grant/release log (perfB; logging only, no effect on scheduling): one TSV line per event in
+    <state root>/grants.log (rotated to grants.log.1 at 5 MB) and, when LR2_SLOTS_TRACE names a file, there too
+    (tools/land.py sets it to collect the waits of its own children). Columns: time, G(rant)/R(elease)/T(imeout),
+    pid, pool, class, weight, cpu, waited s, held s, forced (stall watchdog), cwd, command."""
+    try:
+        line = '\t'.join([time.strftime('%Y-%m-%dT%H:%M:%S'), kind, str(me.get('pid')), str(me.get('pool')), str(me.get('cls')),
+                          str(me.get('weight')), str(me.get('cpu')), '' if waited is None else '%.1f' % waited,
+                          '' if held is None else '%.1f' % held, '1' if forced else '0', str(me.get('cwd', ''))[:120],
+                          str(me.get('cmd', '')).replace('\t', ' ').replace('\n', ' ')[:160]]) + '\n'
+        targets = [os.path.join(base_dir(), 'grants.log')]
+        if os.environ.get('LR2_SLOTS_TRACE'):
+            targets.append(os.environ['LR2_SLOTS_TRACE'])
+        for t in targets:
+            try:
+                if t == targets[0] and os.path.getsize(t) > GRANT_LOG_MAX:
+                    os.replace(t, t + '.1')
+            except OSError:
+                pass
+            with open(t, 'a') as f:
+                f.write(line)
+    except Exception:
+        pass
+
+
 def fits(x, cd):
     """Could waiter x run right now (capacity only)?"""
     cfree = cpu_budget() - sum(int(h['cpu']) for h in scan(cd, 'h-'))
@@ -234,6 +262,7 @@ def break_stall(d, mx, w, me, ticket, waited):
         return None
     paths = try_take(d, mx, w, me, ticket, force=True)
     if paths is not None:
+        me['_forced'] = True
         log_stall('pid %s (%s, class %s, pool %s) granted after %d s with no grant anywhere for %d s; waiters: %s' % (
             me['pid'], me['cwd'], me['cls'], me['pool'], waited, n,
             ', '.join('%s/%s/w%s' % (x['pid'], x['cls'], x.get('weight', 1)) for x in cands.values())))
@@ -272,7 +301,8 @@ def try_take(d, mx, w, me, ticket, force=False):
                         continue
                     if x['rank'] < me['rank'] and pool_free(x['pool'], int(x['max'])) >= int(x['weight']):
                         return None  # a higher class is waiting and can run as soon as units free up
-                    if x['rank'] == me['rank'] and x['seq'] < me['seq'] and int(x['cpu']) <= cfree:
+                    if x['rank'] == me['rank'] and x['seq'] < me['seq'] and int(x['cpu']) <= cfree \
+                            and pool_free(x['pool'], int(x['max'])) >= int(x['weight']):   # perfB: not behind one stuck on its full pool
                         return None
             paths = []
             for dd in (d, cd):
@@ -297,10 +327,13 @@ def heartbeat(paths, stop):
 class Held:
     """Pool units + CPU-budget threads held by this process until release()."""
 
-    def __init__(self, paths, stop):
+    def __init__(self, paths, stop, me=None, waited=None):
         self.paths, self.stop = paths, stop
+        self.me, self.waited, self.t0 = me, waited, time.time()
 
     def release(self):
+        if self.me is not None and not self.stop.is_set():
+            log_grant('R', self.me, self.waited, time.time() - self.t0, self.me.get('_forced', False))
         self.stop.set()
         for p in self.paths:
             try:
@@ -354,6 +387,7 @@ def acquire(pool, mx, w=1, cpu=0, cls='build', timeout=None, quiet=False, cmd=''
                           timeout, pool, cpu, cls, sum(int(h.get('weight', 1)) for h in hs), mx,
                           '; '.join('pid %s %s' % (h['pid'], h['cwd']) for h in hs)), file=sys.stderr)
                 _drop(tickets, tstop)
+                log_grant('T', me, time.time() - t0)
                 return None
             if not told and not quiet:
                 print('slots: waiting for pool "%s" (class %s, %d cpu threads of budget %d)...' % (pool, cls, cpu, budget),
@@ -368,7 +402,8 @@ def acquire(pool, mx, w=1, cpu=0, cls='build', timeout=None, quiet=False, cmd=''
     threading.Thread(target=heartbeat, args=(list(paths), hstop), daemon=True).start()
     if told and not quiet:
         print('slots: got %s after %d s' % (pool, time.time() - t0), file=sys.stderr, flush=True)
-    return Held(paths, hstop)
+    log_grant('G', me, time.time() - t0, None, me.get('_forced', False))
+    return Held(paths, hstop, me, time.time() - t0)
 
 
 class hold:

@@ -525,6 +525,12 @@ def check_tf(base_sha, cur_json, anns):
 # ------------------------------------------------------------------------------- e/f: build checks
 
 def reccmp_json(bdir, out):
+	# perfB: the cmp.sh that just ran already wrote <bdir>/reccmp.json; reuse it when nothing reccmp reads changed since
+	# (tools/reccmp_fresh.py), instead of a second identical 30-60 s reccmp run
+	fr = os.path.join(ROOT, 'tools', 'reccmp_fresh.py')
+	if os.path.exists(fr) and subprocess.run([sys.executable, fr, bdir, '--copy-to', out]).returncode == 0 and os.path.exists(out):
+		print('[INFO] reccmp  reused %s (up to date)' % os.path.join(bdir, 'reccmp.json'))
+		return
 	p = subprocess.run(['reccmp-reccmp', '--target', 'LEGORACERS2', '--json', out, '--silent'], cwd=bdir,
 	                   capture_output=True, text=True, errors='replace')
 	if not os.path.exists(out):
