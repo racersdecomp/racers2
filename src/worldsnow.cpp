@@ -4,6 +4,7 @@
 
 #include "memmanager.h"
 #include "model.h"
+#include "profile.h" // cUnk0x40b840
 #include "random.h"
 #include "reverb.h"
 
@@ -108,12 +109,65 @@ float cSnow::FUN_0046d9e0()
 	return (r - 0.5f) * 50.0f;
 }
 
+// The sprite description as the weather effects build it (see worldrain.cpp, whose init has the
+// same shapes): the clip rectangle is a struct of its own (vector constructor iterator), the
+// texture handle is built by the out-of-line constructor 0x40b840, and the texture part is
+// assigned as one 20-byte temporary.
+// SIZE 0x14
+struct sSnowSpriteTex {
+	sSnowSpriteTex(int p_texture, const sVec2& p_uv0, const sVec2& p_uv1) : m_texture(p_texture)
+	{
+		m_uv0 = p_uv0;
+		m_uv1 = p_uv1;
+	}
+
+	int m_texture; // 0x00
+	sVec2 m_uv0;   // 0x04
+	sVec2 m_uv1;   // 0x0c
+};
+
+// match-only: one more inline level around the clip pair gives the original's vector constructor
+// iterator call (see sRainClip in worldrain.cpp).
+// SIZE 0x10
+struct sSnowClip {
+	sVec2 m_v[2];
+};
+
+// SIZE 0x54
+struct sSnowSpriteDesc {
+	sSnowSpriteDesc() : m_color(0xffffffff)
+	{
+		m_unk0x40 = 0.0f;
+		m_unk0x44 = 0;
+		m_mode = 0;
+		m_viewport = 0;
+		m_layer = 0;
+		m_pos = m_size = sVec2(0.0f, 0.0f);
+		m_clip.m_v[0] = sVec2(0.0f, 0.0f);
+		m_clip.m_v[1] = sVec2(1.0f, 1.0f);
+	}
+
+	sVec2 m_pos;            // 0x00
+	sVec2 m_size;           // 0x08 bottom right corner
+	sSnowClip m_clip;       // 0x10
+	float m_tileW;          // 0x20
+	float m_tileH;          // 0x24
+	unsigned int m_color;   // 0x28
+	cUnk0x40b840 m_texture; // 0x2c
+	sVec2 m_uv0;            // 0x30
+	sVec2 m_uv1;            // 0x38
+	float m_unk0x40;        // 0x40
+	int m_unk0x44;          // 0x44
+	int m_mode;             // 0x48
+	int m_viewport;         // 0x4c
+	int m_layer;            // 0x50
+};
+
 // FUNCTION: LEGORACERS2 0x46da20
 void cSnow::VTable0x00()
 {
 	int i;
-	sOverlaySpriteDesc desc;
-	desc.m_color = 0xffffffff;
+	sSnowSpriteDesc desc;
 
 	m_pos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_prevPos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
@@ -131,15 +185,13 @@ void cSnow::VTable0x00()
 	m_flakes = (sUnk0x67a318Node**) mm->Alloc(m_numFlakes * 4, "Snow particles");
 
 	// Take the flakes from the pool; an odd number is trimmed so that both halves are equal.
-	int got = 0;
-	if (m_numFlakes > 0) {
-		do {
-			sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
-			if (node == 0) {
-				break;
-			}
-			m_flakes[got++] = node;
-		} while (got < m_numFlakes);
+	int got;
+	for (got = 0; got < m_numFlakes; got++) {
+		sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
+		if (node == 0) {
+			break;
+		}
+		m_flakes[got] = node;
 	}
 	if (got & 1) {
 		got--;
@@ -149,18 +201,16 @@ void cSnow::VTable0x00()
 	FUN_0046e770();
 
 	// The lens sprites, hidden until a flake lands.
-	desc.m_texture = m_tex1;
-	desc.m_uv[0] = sVec2(0.0f, 0.0f);
-	desc.m_uv[1] = sVec2(1.0f, 1.0f);
-	desc.m_unk0x44 = 2;
+	desc.m_color = 0xffffffff;
 	desc.m_mode = 0;
+	desc.m_unk0x44 = 2;
 	desc.m_viewport = 3;
-	desc.m_layer = 0;
+	*(sSnowSpriteTex*) &desc.m_texture = sSnowSpriteTex(m_tex1, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 	for (i = 0; i < 15; i++) {
-		desc.m_rect[0] = sVec2(0.0f, 0.0f);
-		desc.m_rect[1] = sVec2(0.05f, 0.0f + 0.05f);
-		desc.m_unk0x40 = 0;
-		m_slots[i].m_sprite = g_overlayManager.FUN_004b33b0(&desc);
+		desc.m_pos = desc.m_size = sVec2(0.0f, 0.0f);
+		desc.m_size += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
+		desc.m_unk0x40 = 0.0f;
+		m_slots[i].m_sprite = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
 		m_slots[i].m_sprite->FUN_004b2e20(0);
 		m_slots[i].m_active = 0;
 	}

@@ -21,6 +21,15 @@ inline float FUN_inline_Abs(float p_value)
 	return p_value;
 }
 
+// Absolute value through an unsigned copy of the bits, the result in its own variable (the original copies the
+// value to a stack slot, masks a register copy and stores it elsewhere: `mov r,[t]; and r,0x7fffffff; mov [c],r`;
+// the in-place form above makes 0x7fffffff a register constant). Used by 0x505ae0, 0x5066f0 and the extents.
+static inline float FUN_inline_AbsBits(float p_x)
+{
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
+}
+
 void FUN_00507120(sVec3* p_dst, sVec3 p_v);
 void FUN_00507170(sVec3* p_dst, sVec3 p_v);
 
@@ -298,186 +307,163 @@ int cUnk0x505300::FUN_00505630(float* p_sphere, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x505ae0
-int cUnk0x505300::FUN_00505ae0(cUnk0x505300* p_other, float* p_rel, float* p_axes, float* p_depths)
+int cUnk0x505300::FUN_00505ae0(cUnk0x505300* p_other, sVec3* p_rel, sVec3* p_axes, float* p_depths)
 {
-	float* a = (float*) this;
-	float* b = (float*) p_other;
-	float* rel = p_rel;
-	float* ax = p_axes;
-	float* dp = p_depths;
-
-	rel[0] = b[0];
-	rel[1] = b[1];
-	rel[2] = b[2];
-	rel[0] = rel[0] - a[0];
-	rel[1] = rel[1] - a[1];
-	rel[2] = rel[2] - a[2];
+	*p_rel = p_other->m_centre;
+	p_rel->m_x = p_rel->m_x - m_centre.m_x;
+	p_rel->m_y = p_rel->m_y - m_centre.m_y;
+	p_rel->m_z = p_rel->m_z - m_centre.m_z;
+	sVec3* A = m_axis;
+	sVec3* B = p_other->m_axis;
 
 	// rt6: every float chain below is written with the original's grouping (read from its x87 code; it was the
 	// race culprit at frame 30: VC6 regrouped the unparenthesised chains). Dots are (z*z' + y*y') + x*x'.
 	// absolute dot products of A's axes with B's axes: cNM = |A_n . B_m|
-	float c00 = FUN_inline_Abs(((a[5] * b[5]) + (a[4] * b[4])) + (b[3] * a[3]));
-	float c01 = FUN_inline_Abs(((b[8] * a[5]) + (b[7] * a[4])) + (b[6] * a[3]));
-	float c02 = FUN_inline_Abs(((b[11] * a[5]) + (b[10] * a[4])) + (a[3] * b[9]));
-	ax[0] = a[3];
-	ax[1] = a[4];
-	ax[2] = a[5];
-	dp[0] = ((((c02 * b[14]) + (c01 * b[13])) + (c00 * b[12])) + a[12]) -
-			FUN_inline_Abs(((ax[2] * rel[2]) + (ax[1] * rel[1])) + (rel[0] * ax[0]));
-	if (dp[0] < 0.0f) {
+	float c00 = FUN_inline_AbsBits(((A[0].m_z * B[0].m_z) + (A[0].m_y * B[0].m_y)) + (B[0].m_x * A[0].m_x));
+	sVec3* b1 = &B[1];
+	float c01 = FUN_inline_AbsBits(((b1->m_z * A[0].m_z) + (b1->m_y * A[0].m_y)) + (b1->m_x * A[0].m_x));
+	sVec3* b2 = &B[2];
+	float c02 = FUN_inline_AbsBits(((b2->m_z * A[0].m_z) + (b2->m_y * A[0].m_y)) + (A[0].m_x * b2->m_x));
+	*p_axes = A[0];
+	*p_depths = ((((c02 * p_other->m_half.m_z) + (c01 * p_other->m_half.m_y)) + (c00 * p_other->m_half.m_x)) + m_half.m_x) -
+			FUN_inline_AbsBits(((p_axes->m_z * p_rel->m_z) + (p_axes->m_y * p_rel->m_y)) + (p_rel->m_x * p_axes->m_x));
+	if (*p_depths < 0.0f) {
 		return 0;
 	}
+	p_axes++;
+	p_depths++;
 
-	float c10 = FUN_inline_Abs(((a[8] * b[5]) + (a[7] * b[4])) + (b[3] * a[6]));
-	float c11 = FUN_inline_Abs(((a[8] * b[8]) + (a[7] * b[7])) + (a[6] * b[6]));
-	float c12 = FUN_inline_Abs(((a[8] * b[11]) + (a[7] * b[10])) + (b[9] * a[6]));
-	ax[3] = a[6];
-	ax[4] = a[7];
-	ax[5] = a[8];
-	dp[1] = ((((c12 * b[14]) + (c11 * b[13])) + (c10 * b[12])) + a[13]) -
-			FUN_inline_Abs(((ax[5] * rel[2]) + (ax[4] * rel[1])) + (rel[0] * ax[3]));
-	if (dp[1] < 0.0f) {
+	sVec3* a1 = &A[1];
+	float c10 = FUN_inline_AbsBits(((a1->m_z * B[0].m_z) + (a1->m_y * B[0].m_y)) + (B[0].m_x * a1->m_x));
+	float c11 = FUN_inline_AbsBits(((a1->m_z * b1->m_z) + (a1->m_y * b1->m_y)) + (a1->m_x * b1->m_x));
+	float c12 = FUN_inline_AbsBits(((a1->m_z * b2->m_z) + (a1->m_y * b2->m_y)) + (b2->m_x * a1->m_x));
+	*p_axes = *a1;
+	*p_depths = ((((c12 * p_other->m_half.m_z) + (c11 * p_other->m_half.m_y)) + (c10 * p_other->m_half.m_x)) + m_half.m_y) -
+			FUN_inline_AbsBits(((p_axes->m_z * p_rel->m_z) + (p_axes->m_y * p_rel->m_y)) + (p_rel->m_x * p_axes->m_x));
+	if (*p_depths < 0.0f) {
 		return 0;
 	}
+	p_axes++;
+	p_depths++;
 
-	float c20 = FUN_inline_Abs(((a[11] * b[5]) + (a[10] * b[4])) + (b[3] * a[9]));
-	float c21 = FUN_inline_Abs(((a[11] * b[8]) + (a[10] * b[7])) + (a[9] * b[6]));
-	float c22 = FUN_inline_Abs(((a[11] * b[11]) + (a[10] * b[10])) + (a[9] * b[9]));
-	ax[6] = a[9];
-	ax[7] = a[10];
-	ax[8] = a[11];
-	dp[2] = ((((c22 * b[14]) + (c21 * b[13])) + (c20 * b[12])) + a[14]) -
-			FUN_inline_Abs(((ax[8] * rel[2]) + (ax[7] * rel[1])) + (rel[0] * ax[6]));
-	if (dp[2] < 0.0f) {
+	sVec3* a2 = &A[2];
+	float c20 = FUN_inline_AbsBits(((a2->m_z * B[0].m_z) + (a2->m_y * B[0].m_y)) + (B[0].m_x * a2->m_x));
+	float c21 = FUN_inline_AbsBits(((a2->m_z * b1->m_z) + (a2->m_y * b1->m_y)) + (a2->m_x * b1->m_x));
+	float c22 = FUN_inline_AbsBits(((a2->m_z * b2->m_z) + (a2->m_y * b2->m_y)) + (a2->m_x * b2->m_x));
+	*p_axes = *a2;
+	*p_depths = ((((c22 * p_other->m_half.m_z) + (c21 * p_other->m_half.m_y)) + (c20 * p_other->m_half.m_x)) + m_half.m_z) -
+			FUN_inline_AbsBits(((p_axes->m_z * p_rel->m_z) + (p_axes->m_y * p_rel->m_y)) + (p_rel->m_x * p_axes->m_x));
+	if (*p_depths < 0.0f) {
 		return 0;
 	}
+	p_axes++;
+	p_depths++;
 
-	ax[9] = b[3];
-	ax[10] = b[4];
-	ax[11] = b[5];
-	dp[3] = ((((c00 * a[12]) + (c20 * a[14])) + (c10 * a[13])) + b[12]) -
-			FUN_inline_Abs(((ax[11] * rel[2]) + (ax[10] * rel[1])) + (rel[0] * ax[9]));
-	if (dp[3] < 0.0f) {
+	*p_axes = B[0];
+	*p_depths = ((((c00 * m_half.m_x) + (c20 * m_half.m_z)) + (c10 * m_half.m_y)) + p_other->m_half.m_x) -
+			FUN_inline_AbsBits(((p_axes->m_z * p_rel->m_z) + (p_axes->m_y * p_rel->m_y)) + (p_rel->m_x * p_axes->m_x));
+	if (*p_depths < 0.0f) {
 		return 0;
 	}
+	p_axes++;
+	p_depths++;
 
-	ax[12] = b[6];
-	ax[13] = b[7];
-	ax[14] = b[8];
-	dp[4] = ((((c01 * a[12]) + (c21 * a[14])) + (c11 * a[13])) + b[13]) -
-			FUN_inline_Abs(((ax[14] * rel[2]) + (ax[13] * rel[1])) + (rel[0] * ax[12]));
-	if (dp[4] < 0.0f) {
+	*p_axes = *b1;
+	*p_depths = ((((c01 * m_half.m_x) + (c21 * m_half.m_z)) + (c11 * m_half.m_y)) + p_other->m_half.m_y) -
+			FUN_inline_AbsBits(((p_axes->m_z * p_rel->m_z) + (p_axes->m_y * p_rel->m_y)) + (p_rel->m_x * p_axes->m_x));
+	if (*p_depths < 0.0f) {
 		return 0;
 	}
+	p_axes++;
+	p_depths++;
 
-	ax[15] = b[9];
-	ax[16] = b[10];
-	ax[17] = b[11];
-	dp[5] = ((((c02 * a[12]) + (c22 * a[14])) + (c12 * a[13])) + b[14]) -
-			FUN_inline_Abs(((ax[17] * rel[2]) + (ax[16] * rel[1])) + (rel[0] * ax[15]));
-	if (dp[5] < 0.0f) {
+	*p_axes = *b2;
+	*p_depths = ((((c02 * m_half.m_x) + (c22 * m_half.m_z)) + (c12 * m_half.m_y)) + p_other->m_half.m_z) -
+			FUN_inline_AbsBits(((p_axes->m_z * p_rel->m_z) + (p_axes->m_y * p_rel->m_y)) + (p_rel->m_x * p_axes->m_x));
+	if (*p_depths < 0.0f) {
 		return 0;
 	}
+	p_axes++;
+	p_depths++;
 
 	// cross products A_i x B_j
-	float x, y;
 
-	x = a[5] * b[4] - a[4] * b[5];
-	y = a[3] * b[5] - b[3] * a[5];
-	ax[20] = b[3] * a[4] - a[3] * b[4];
-	ax[18] = x;
-	ax[19] = y;
-	dp[6] = (((c01 * b[14]) + (c02 * b[13])) + ((c10 * a[14]) + (c20 * a[13]))) -
-			FUN_inline_Abs(((y * rel[1]) + (rel[2] * ax[20])) + (x * rel[0]));
-	if (dp[6] < 0.0f) {
+	p_axes->FUN_inline_Cross(B[0], A[0]);
+	*p_depths = (((c01 * p_other->m_half.m_z) + (c02 * p_other->m_half.m_y)) + ((c10 * m_half.m_z) + (c20 * m_half.m_y))) -
+			FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_rel->m_z * p_axes->m_z)) + (p_axes->m_x * p_rel->m_x));
+	if (*p_depths < 0.0f) {
 		return 0;
 	}
+	p_axes++;
+	p_depths++;
 
-	x = a[8] * b[4] - b[5] * a[7];
-	y = b[5] * a[6] - b[3] * a[8];
-	ax[23] = b[3] * a[7] - b[4] * a[6];
-	ax[21] = x;
-	ax[22] = y;
-	dp[7] = (((c11 * b[14]) + (c12 * b[13])) + ((c20 * a[12]) + (c00 * a[14]))) -
-			FUN_inline_Abs(((y * rel[1]) + (rel[2] * ax[23])) + (x * rel[0]));
-	if (dp[7] < 0.0f) {
+	p_axes->FUN_inline_Cross(B[0], *a1);
+	*p_depths = (((c11 * p_other->m_half.m_z) + (c12 * p_other->m_half.m_y)) + ((c20 * m_half.m_x) + (c00 * m_half.m_z))) -
+			FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_rel->m_z * p_axes->m_z)) + (p_axes->m_x * p_rel->m_x));
+	if (*p_depths < 0.0f) {
 		return 0;
 	}
+	p_axes++;
+	p_depths++;
 
-	x = b[4] * a[11] - a[10] * b[5];
-	y = b[5] * a[9] - b[3] * a[11];
-	ax[26] = b[3] * a[10] - b[4] * a[9];
-	ax[24] = x;
-	ax[25] = y;
-	dp[8] = (((c10 * a[12]) + (c00 * a[13])) + ((c21 * b[14]) + (c22 * b[13]))) -
-			FUN_inline_Abs(((y * rel[1]) + (rel[2] * ax[26])) + (x * rel[0]));
-	if (dp[8] < 0.0f) {
+	p_axes->FUN_inline_Cross(B[0], *a2);
+	*p_depths = (((c10 * m_half.m_x) + (c00 * m_half.m_y)) + ((c21 * p_other->m_half.m_z) + (c22 * p_other->m_half.m_y))) -
+			FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_rel->m_z * p_axes->m_z)) + (p_axes->m_x * p_rel->m_x));
+	if (*p_depths < 0.0f) {
 		return 0;
 	}
+	p_axes++;
+	p_depths++;
 
-	x = b[7] * a[5] - a[4] * b[8];
-	y = a[3] * b[8] - a[5] * b[6];
-	ax[29] = a[4] * b[6] - b[7] * a[3];
-	ax[27] = x;
-	ax[28] = y;
-	dp[9] = (((c00 * b[14]) + (c02 * b[12])) + ((c11 * a[14]) + (c21 * a[13]))) -
-			FUN_inline_Abs(((y * rel[1]) + (rel[2] * ax[29])) + (x * rel[0]));
-	if (dp[9] < 0.0f) {
+	p_axes->FUN_inline_Cross(*b1, A[0]);
+	*p_depths = (((c00 * p_other->m_half.m_z) + (c02 * p_other->m_half.m_x)) + ((c11 * m_half.m_z) + (c21 * m_half.m_y))) -
+			FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_rel->m_z * p_axes->m_z)) + (p_axes->m_x * p_rel->m_x));
+	if (*p_depths < 0.0f) {
 		return 0;
 	}
+	p_axes++;
+	p_depths++;
 
-	x = a[8] * b[7] - a[7] * b[8];
-	y = a[6] * b[8] - b[6] * a[8];
-	ax[32] = b[6] * a[7] - a[6] * b[7];
-	ax[30] = x;
-	ax[31] = y;
-	dp[10] = (((c10 * b[14]) + (c12 * b[12])) + ((c21 * a[12]) + (c01 * a[14]))) -
-			 FUN_inline_Abs(((y * rel[1]) + (x * rel[0])) + (rel[2] * ax[32]));
-	if (dp[10] < 0.0f) {
+	p_axes->FUN_inline_Cross(*b1, *a1);
+	*p_depths = (((c10 * p_other->m_half.m_z) + (c12 * p_other->m_half.m_x)) + ((c21 * m_half.m_x) + (c01 * m_half.m_z))) -
+			 FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_axes->m_x * p_rel->m_x)) + (p_rel->m_z * p_axes->m_z));
+	if (*p_depths < 0.0f) {
 		return 0;
 	}
+	p_axes++;
+	p_depths++;
 
-	x = b[7] * a[11] - b[8] * a[10];
-	y = b[8] * a[9] - b[6] * a[11];
-	ax[35] = b[6] * a[10] - b[7] * a[9];
-	ax[33] = x;
-	ax[34] = y;
-	dp[11] = (((c11 * a[12]) + (c01 * a[13])) + ((c20 * b[14]) + (c22 * b[12]))) -
-			 FUN_inline_Abs(((y * rel[1]) + (x * rel[0])) + (rel[2] * ax[35]));
-	if (dp[11] < 0.0f) {
+	p_axes->FUN_inline_Cross(*b1, *a2);
+	*p_depths = (((c11 * m_half.m_x) + (c01 * m_half.m_y)) + ((c20 * p_other->m_half.m_z) + (c22 * p_other->m_half.m_x))) -
+			 FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_axes->m_x * p_rel->m_x)) + (p_rel->m_z * p_axes->m_z));
+	if (*p_depths < 0.0f) {
 		return 0;
 	}
+	p_axes++;
+	p_depths++;
 
-	x = a[5] * b[10] - a[4] * b[11];
-	y = a[3] * b[11] - b[9] * a[5];
-	ax[38] = b[9] * a[4] - a[3] * b[10];
-	ax[36] = x;
-	ax[37] = y;
-	dp[12] = (((c01 * b[12]) + (c00 * b[13])) + ((c12 * a[14]) + (c22 * a[13]))) -
-			 FUN_inline_Abs(((y * rel[1]) + (x * rel[0])) + (rel[2] * ax[38]));
-	if (dp[12] < 0.0f) {
+	p_axes->FUN_inline_Cross(*b2, A[0]);
+	*p_depths = (((c01 * p_other->m_half.m_x) + (c00 * p_other->m_half.m_y)) + ((c12 * m_half.m_z) + (c22 * m_half.m_y))) -
+			 FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_axes->m_x * p_rel->m_x)) + (p_rel->m_z * p_axes->m_z));
+	if (*p_depths < 0.0f) {
 		return 0;
 	}
+	p_axes++;
+	p_depths++;
 
-	x = b[10] * a[8] - b[11] * a[7];
-	y = b[11] * a[6] - b[9] * a[8];
-	ax[41] = b[9] * a[7] - b[10] * a[6];
-	ax[39] = x;
-	ax[40] = y;
-	dp[13] = (((c22 * a[12]) + (c02 * a[14])) + ((c10 * b[13]) + (c11 * b[12]))) -
-			 FUN_inline_Abs(((y * rel[1]) + (x * rel[0])) + (rel[2] * ax[41]));
-	if (dp[13] < 0.0f) {
+	p_axes->FUN_inline_Cross(*b2, *a1);
+	*p_depths = (((c22 * m_half.m_x) + (c02 * m_half.m_z)) + ((c10 * p_other->m_half.m_y) + (c11 * p_other->m_half.m_x))) -
+			 FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_axes->m_x * p_rel->m_x)) + (p_rel->m_z * p_axes->m_z));
+	if (*p_depths < 0.0f) {
 		return 0;
 	}
+	p_axes++;
+	p_depths++;
 
-	x = a[11] * b[10] - a[10] * b[11];
-	y = a[9] * b[11] - b[9] * a[11];
-	ax[44] = b[9] * a[10] - a[9] * b[10];
-	ax[42] = x;
-	ax[43] = y;
-	dp[14] = (((c12 * a[12]) + (c02 * a[13])) + ((c20 * b[13]) + (c21 * b[12]))) -
-			 FUN_inline_Abs(((y * rel[1]) + (x * rel[0])) + (rel[2] * ax[44]));
-	if (dp[14] < 0.0f) {
+	p_axes->FUN_inline_Cross(*b2, *a2);
+	*p_depths = (((c12 * m_half.m_x) + (c02 * m_half.m_y)) + ((c20 * p_other->m_half.m_y) + (c21 * p_other->m_half.m_x))) -
+			 FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_axes->m_x * p_rel->m_x)) + (p_rel->m_z * p_axes->m_z));
+	if (*p_depths < 0.0f) {
 		return 0;
 	}
 	return 1;
@@ -493,7 +479,7 @@ int cUnk0x505300::FUN_00506580(cUnk0x505300* p_other, float* p_rel, float* p_axi
 	float* d;
 	float* v;
 
-	if (FUN_00505ae0(p_other, p_rel, axes, depths) == 0) {
+	if (FUN_00505ae0(p_other, (sVec3*) p_rel, (sVec3*) axes, depths) == 0) {
 		return 0;
 	}
 
@@ -604,7 +590,7 @@ int cUnk0x505300::FUN_005066f0(cUnk0x505300* p_other)
 		float cz = ea[0] * c[5] - ea[2] * n[0];
 		float* eb = (float*) this + 3 + ib * 3;
 		float denom = cy * eb[0] + (cx * eb[2] + cz * eb[1]);
-		if (FUN_inline_Abs(denom) < 1e-7f) {
+		if (FUN_inline_AbsBits(denom) < 1e-7f) {
 			return 0;
 		}
 		c[0] = pA[0];
@@ -636,14 +622,6 @@ void sUnk0x5069e0Obj::FUN_005069e0(sUnk0x4faea0Arg* p_out)
 	float* o = (float*) p_out;
 	*(sVec3*) o = *(sVec3*) f;
 	o[3] = sqrtf(f[14] * f[14] + f[13] * f[13] + f[12] * f[12]);
-}
-
-// The extents use an absolute value through an unsigned copy of the bits (the original copies
-// each axis component to a stack slot, masks a register copy and reloads it).
-static inline float FUN_inline_AbsBits(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
 }
 
 // FUNCTION: LEGORACERS2 0x506a30
