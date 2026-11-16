@@ -75,6 +75,12 @@ public:
 
 // 32-bit particle colour (0xAARRGGBB). profile.h's sColor names the bytes r, g, b, a.
 struct sColorBGRA {
+	sColorBGRA() {}
+	sColorBGRA(unsigned char p_b, unsigned char p_g, unsigned char p_r, unsigned char p_a) : m_b(p_b), m_g(p_g), m_r(p_r), m_a(p_a) {}
+	// A user copy constructor: the original builds by-value colour arguments in the argument slot
+	// (push ecx; mov eax, esp; byte stores), which VC6 does only for a class with one (0x4cf2b0).
+	sColorBGRA(const sColorBGRA& p_o) { *(unsigned int*) this = *(const unsigned int*) &p_o; }
+
 	// Scales all four channels by p_scale / 256.
 	void FUN_inline_Scale(unsigned int p_scale)
 	{

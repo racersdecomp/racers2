@@ -1,3 +1,5 @@
+// Out-of-line ~cUnk0x5308d0 in this unit only (0x440980; generalmobile.h).
+#define LR2_DTOR_5308D0_OUTOFLINE
 #include "legocar.h"
 #include <math.h>
 #include <string.h>
@@ -73,23 +75,13 @@ int cLegoCar::VTable0x50()
 	return sizeof(cLegoCar);
 }
 
-// The original's cLegoCar scalar deleting destructor is `call 0x440980; delete`: its classes keep the out-of-line
-// ~cUnk0x5308d0 (0x440980) while ours folds all the destructor-less classes onto one inline body (0x42f3a0), so there is
-// no function of ours to pair with it. Written out by hand (nothing calls it; sits next to the destructor it calls).
-// FUNCTION: LEGORACERS2 0x440960
-void* cLegoCar::FUN_00440960(unsigned int p_flags)
-{
-	FUN_00440980();
-	if (p_flags & 1) {
-		::operator delete(this);
-	}
-	return this;
-}
+// SYNTHETIC: LEGORACERS2 0x440960
+// cLegoCar::`scalar deleting destructor'
 
+// The out-of-line copy of cUnk0x5308d0's destructor (inline in every other unit; generalmobile.h).
 // FUNCTION: LEGORACERS2 0x440980
-void cUnk0x5308d0::FUN_00440980()
+cUnk0x5308d0::~cUnk0x5308d0()
 {
-	this->cUnk0x5308d0::~cUnk0x5308d0();
 }
 
 
