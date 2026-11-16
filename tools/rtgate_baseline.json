@@ -1,12 +1,7 @@
 {
  "menu_visual": {
-  "draws": [
-   "uv@65",
-   "uv@66",
-   "uv@67",
-   "uv@68"
-  ],
-  "max_pixels": 79,
+  "draws": [],
+  "max_pixels": 0,
   "pixel_slack": 40
  },
  "ours_menu_visual": {
@@ -14,6 +9,7 @@
   "max_pixels": 0,
   "pixel_slack": 40
  },
+ "ours_race_first_frame": 1000000000,
  "race_first_frame": 1000000000,
- "updated": "2026-11-16 (rt7: statediff race SAME after the 0x456a00 fix; 10**9 = no divergence in the window)"
+ "updated": "2026-11-16 04:39 (fixed-step 33333 gate)"
 }

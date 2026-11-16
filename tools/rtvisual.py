@@ -15,7 +15,9 @@ Screenshots are copyrighted game imagery: they live under build-hook/ (git-ignor
 import concurrent.futures
 import hashlib
 import json
+import os
 import shutil
+import time
 import struct
 import zlib
 from pathlib import Path
@@ -501,14 +503,14 @@ def vdir():
 BLACK_RETRIES = 2
 
 
-def _launch(syms, conf, text, tag, exe="orig"):
+def _launch(syms, conf, text, tag, exe="orig", ref=False):
     """One capture launch. With a scene clock (LR2HOOK_SCENE_DRAWS) a run that passes but never shows the scene
     (no capture at all: the intermittent black start, zero hooks included, see notes/workers/rt3.md) is relaunched
     up to BLACK_RETRIES times instead of counting as a visual difference."""
     for attempt in range(BLACK_RETRIES + 1):
         r = rt.launch(syms, text + ("" if not attempt else f"# black-start retry {attempt}\n"), conf["timeout"],
                       tag=tag, use_cache=False, args_game=conf["args"], keys=conf["keys"] or "", shots=conf["spec"],
-                      exe=exe)
+                      exe=exe, close=None if ref else conf.get("close"))
         if not conf["spec"].get("scene_draws") or r["verdict"] != "pass" or r.get("shots") or r.get("traces"):
             return r
         print(f"rt: {tag}: the scene never came up (black start, {r['paths']['result']}); relaunching", flush=True)
@@ -528,32 +530,60 @@ def group_traces(paths):
 def reference(syms, conf, fresh=False):
     """Two zero-hook runs of the scenario, copied to build-hook/rt/visual/ref-*/A and B (pruning cannot drop
     them) -> dict(ident, dir, frames {ms: (A Imgs, B Imgs)}, unstable {ms: cells}, traces {ms: (A, B)})."""
-    ident = hashlib.sha1(json.dumps([syms.stamp, conf["name"], conf["args"], conf["keys"], conf["timeout"],
-                                     conf["spec"]], sort_keys=True).encode()).hexdigest()[:12]
-    d = vdir() / f"ref-{conf['name']}-{ident}"
-    if fresh and d.exists():
-        shutil.rmtree(d, ignore_errors=True)
+    # (perfA) fixed-step references are deterministic: kept machine-wide (rt.REF_DIR/visual), keyed on the harness as
+    # built + the game's inputs + every launch input (rt.ref_key), shared by all worktrees. Real-time references
+    # stay per hook build in this tree. --fresh / --refresh-ref redo them.
+    shared = rt.frame_stop(conf["timeout"])[0] and rt.harness_hash()
+    if shared:
+        ident = rt.ref_key("default deny\n", conf["timeout"], conf["args"],
+                           json.dumps([conf["name"], conf["keys"], conf["spec"], rt.frame_stop(conf["timeout"])[0]],
+                                      sort_keys=True))[4:16]
+        root = rt.REF_DIR / "visual"
+    else:
+        ident = hashlib.sha1(json.dumps([syms.stamp, conf["name"], conf["args"], conf["keys"], conf["timeout"],
+                                         conf["spec"]], sort_keys=True).encode()).hexdigest()[:12]
+        root = vdir()
+    d = root / f"ref-{conf['name']}-{ident}"
+    import contextlib
+    with (rt.ref_lock("visual-" + d.name) if shared else contextlib.nullcontext()):
+        if (fresh or rt.REFRESH_REF) and d.exists():
+            shutil.rmtree(d, ignore_errors=True)
+        _make_reference(syms, conf, d, root, ident, shared)
+    return _load_reference(d, ident)
+
+
+def _make_reference(syms, conf, d, root, ident, shared):
     if not (d / "ok").exists():
         text = rt.list_text("deny")
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
-            rs = list(ex.map(lambda i: _launch(syms, conf, text + f"# visual ref {i}\n", f"vref{i}"), range(2)))
+            rs = list(ex.map(lambda i: _launch(syms, conf, text + f"# visual ref {i}\n", f"vref{i}", ref=True), range(2)))
         want = (len(conf["spec"]["times"]) * int(conf["spec"]["burst"].split(":")[0])
                 + len(conf["spec"]["trace_at"]) * TRACE_N)
+        tmp = root / f"tmp-{conf['name']}-{ident}-{os.getpid()}"
+        shutil.rmtree(tmp, ignore_errors=True)
         for i, r in enumerate(rs):
             got = len(r.get("shots", [])) + len(r.get("traces", []))
             if r["verdict"] != "pass" or got < want:  # one retry: a slow start-up or a stalled frame loop
-                rs[i] = r = _launch(syms, conf, text + f"# visual ref {i} retry\n", f"vref{i}r")
+                rs[i] = r = _launch(syms, conf, text + f"# visual ref {i} retry\n", f"vref{i}r", ref=True)
             if r["verdict"] != "pass" or not (r.get("shots") or r.get("traces")):
                 rt.die(f"zero-hook reference run {i} did not pass with captures ({r['verdict']} {r['outcome']}, "
                        f"{len(r.get('shots', []))} shots, {len(r.get('traces', []))} traces): harness problem. "
                        f"{r['paths'].get('result')}")
-            sub = d / "AB"[i]
+            sub = tmp / "AB"[i]
             sub.mkdir(parents=True, exist_ok=True)
             for p in r.get("shots", []) + r.get("traces", []):
                 shutil.copy2(p, sub / Path(p).name)
-        (d / "ok").write_text("ok\n")
-        for old in sorted(vdir().glob("ref-*"), key=lambda x: x.stat().st_mtime)[:-8]:  # keep the newest 8
-            shutil.rmtree(old, ignore_errors=True)
+        (tmp / "ok").write_text("ok\n")
+        shutil.rmtree(d, ignore_errors=True)
+        try:
+            os.replace(tmp, d)  # atomic: a concurrent gate sees no reference or a whole one
+        except OSError:
+            shutil.rmtree(tmp, ignore_errors=True)
+        for old in sorted(root.glob("ref-*"), key=lambda x: x.stat().st_mtime)[:-(24 if shared else 8)]:
+            shutil.rmtree(old, ignore_errors=True)  # keep the newest 8 (shared: 24)
+
+
+def _load_reference(d, ident):
     ref = {"ident": ident, "dir": d, "frames": {}, "unstable": {}, "traces": {}}
     ga = group_shots([str(p) for p in sorted((d / "A").glob("shot-*.png"))])
     gb = group_shots([str(p) for p in sorted((d / "B").glob("shot-*.png"))])
@@ -663,20 +693,38 @@ def cmd_visual(a):
                             except_items=allow)
     # (vis1) the test launch runs in parallel with the two reference launches: one round of wall time instead of
     # two (the reference is keyed on the hook build, so every new tree needs it again)
+    if getattr(a, "close", False):  # (perfA) the test run also ends with a normal close (scenario's clean-exit check)
+        conf["close"] = rt.CLOSE_WAIT
+    t0 = time.time()
+    tref = [0.0]
+
+    def timed_ref():
+        ref = reference(syms, conf, fresh=a.fresh)
+        tref[0] = time.time() - t0
+        return ref
     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as ex:
         fut = ex.submit(_launch, syms, conf, text, f"vis-{conf['name']}", exe=a.exe)
-        ref = reference(syms, conf, fresh=a.fresh)
+        ref = timed_ref()
         r = fut.result()
+    t1 = time.time()
     times = conf['spec']['times'] or conf['spec']['trace_at']
     print(f"reference: 2 zero-hook runs of `{conf['name']}`, oracle {conf['oracle']}, at {', '.join(f'{t:g}' for t in times)} s "
           f"(burst {conf['spec']['burst']}, {TRACE_N} traced frames): {ref['dir']}")
     out_dir = Path(r["paths"]["result"]).parent
     summary = {}
     differs, lines = judge(conf, ref, r, out_dir, summary=summary)
+    exit_state = r.get("close", {}).get("state", "-")
+    if conf.get("close") and exit_state != "CLEAN":
+        differs = True
+        lines.append(f"exit (WM_CLOSE at the end): {exit_state}")
+    print(f"timing: reference {tref[0]:.0f} s (incl. loading), launches {t1 - t0:.0f} s, judge {time.time() - t1:.0f} s",
+          flush=True)
     if getattr(a, "json", None):
-        summary.update(scenario=conf["name"], differs=differs, run=str(out_dir), hooks=r.get("hooks", 0))
+        summary.update(scenario=conf["name"], differs=differs, run=str(out_dir), hooks=r.get("hooks", 0),
+                       exit=exit_state)
         Path(a.json).write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
-    print(f"test run: {r['verdict'].upper()} {r['outcome']}, hooks {r.get('hooks', 0)}, hit {len(r['hits'])}: {out_dir}")
+    print(f"test run: {r['verdict'].upper()} {r['outcome']}, hooks {r.get('hooks', 0)}, hit {len(r['hits'])}, "
+          f"exit {exit_state}: {out_dir}")
     print("\n".join(lines))
     print(f"visual {conf['name']}: {'DIFFERENT' if differs else 'SAME'}")
     return 1 if differs else 0
@@ -788,6 +836,10 @@ def add_args(sub):
     p.add_argument("--exe", default="orig", choices=["orig", "ours"], help="ours: the test run is OUR standalone exe "
                    "(tools/sb.py); the reference stays the zero-hook original")
     p.add_argument("--json", default=None, help="write the numbers (pixels per shot, differing draws) to this file")
+    p.add_argument("--fixed-step", dest="fixed_step", default=None, help="deterministic clock (us per frame); the run "
+                   "ends at a frame count, the reference is cached machine-wide (perfA)")
+    p.add_argument("--frames", type=int, default=None, help="with --fixed-step: frame budget (default timeout s)")
+    p.add_argument("--close", action="store_true", help="the test run ends with a normal close; not CLEAN = different")
     p.add_argument("--oracle", default="both", choices=["trace", "pixels", "both"])
     p.add_argument("--trace", dest="oracle", action="store_const", const="trace", help="= --oracle trace")
     p.add_argument("--ignore-states", action="store_true", help="trace: render/texture-stage state differences "

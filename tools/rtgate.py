@@ -1,30 +1,34 @@
 #!/usr/bin/env python
-"""Runtime regression gate (vis1): the original game with ALL our hooks must still behave as it did.
+"""Runtime regression gate (vis1; restructured by perfA): the original game with ALL our hooks, and our standalone exe,
+must still behave as the original does.
 
-  tools/rtgate.sh [--no-build] [--update] [--race-div] [--skip menu,visual,race]
+  tools/rtgate.sh [--no-build] [--update] [--ship] [--refresh-ref] [--skip menu,race,builder,ours,ours-menu,ours-race]
 
-1. tools/rt.sh build (hook DLL for this tree; object cache makes it ~1.5 min on a warm tree, skip: --no-build)
-2. in parallel:
-   (i)   `rt.sh scenario menu --fresh`  must PASS with a clean exit
-   (ii)  `rt.sh visual menu --json`     differing pixels per shot <= baseline + slack and the set of differing
-                                        draw calls (category@reference draw) a subset of the baseline's
-   (iii) `rt.sh scenario race --fresh`  must PASS with a clean exit
-   (iii-b) `rt.sh scenario builder --fresh` (adventure character builder; bld1: crashed unnoticed once) PASS + clean
-         exit, alongside the race (--skip builder)
-   (iv)  with --race-div (or baseline race_first_frame set and --race-div): `rt.sh statediff race`, first
-         divergence frame (race-aligned) not earlier than the baseline's
-   the STANDALONE exe (build/LEGORacers2.exe, our code only, `--exe ours`; sb2), unless --skip ours:
-   (v)   `rt.sh scenario menu --exe ours --fresh`   PASS + clean exit       (--skip ours-menu)
-   (vi)  `rt.sh visual menu --exe ours --json`      vs baseline ours_menu_visual, same rules as (ii) (--skip ours-visual)
-   (vii) `rt.sh scenario race --exe ours --fresh`   PASS + clean exit       (--skip ours-race)
+1. tools/rt.sh build (hook DLL for this tree; skip: --no-build)
+2. in parallel, every launch on the deterministic fixed-step clock (`--fixed-step 33333`: 30 game frames per second,
+   the run ends at a FRAME COUNT, so a busy machine makes a run slower but never cuts it short; references are the
+   zero-hook original, cached machine-wide - see notes/tooling.md "Launch cost"):
+   (i)   menu:    `visual menu --close --json`  (all hooks) PASS + clean exit; differing pixels per shot <= baseline +
+                  slack and the differing draw calls (category@reference draw) a subset of baseline menu_visual
+   (ii)  race:    `statediff race --close --json` (all hooks): one traced launch is both the race scenario (PASS =
+                  racing at the end, clean exit) and the behaviour check: the race-aligned first divergence from the
+                  zero-hook reference must not be earlier than baseline race_first_frame (10**9 = none allowed)
+   (iii) builder: `scenario builder --fresh` (adventure character builder; bld1) PASS + clean exit
+   the STANDALONE exe (build/LEGORacers2.exe, `--exe ours`; sb2), unless --skip ours:
+   (iv)  ours-menu: `visual menu --exe ours --close --json` vs baseline ours_menu_visual, rules as (i)
+   (v)   ours-race: `statediff race --exe ours --close --json` vs baseline ours_race_first_frame, rules as (ii)
+         (the standalone exe reads our own data: the 3-row AI tuning table bug of rt7 showed only here)
    The exe is whatever tools/cmp.sh last built in this tree (ship.py builds it before the gate); the tap DLL is
-   rebuilt here (`python tools/sb.py build`, a few seconds). No exe = no verdict for these three.
-3. exit 0 PASS, 1 FAIL (regression), 2 harness trouble (no verdict after the retries)
+   rebuilt here (`python tools/sb.py build`, a few seconds). No exe = no verdict for these.
+3. --ship (tools/ship.py passes it) adds the paths a player uses, on the real clock:
+   (vi)  `scenario race --fresh` (real time; a NOT-REACHED run is retried once with --timeout 150)
+   and re-checks the cached race reference with one fresh zero-hook launch (statediff --verify-ref).
+4. exit 0 PASS, 1 FAIL (regression), 2 harness trouble (no verdict after one retry)
 
 The baseline is tools/rtgate_baseline.json (numbers and draw indices only, never images). --update rewrites it from
-this run (do that only on a tree whose picture you have checked, and say so in the commit).
-Black-start noise: the visual check relaunches a run whose scene never came up (rtvisual, 2x); on top of that a
-visual result over the baseline is re-measured once (bounded: at most 2 visual runs) and only fails if BOTH exceed.
+this run (do that only on a tree whose picture you have checked, and say so in the commit). Fixed-step runs are
+deterministic, so a result over the baseline is not re-measured; only a run without a verdict (TOO-SLOW, harness
+trouble) is retried once.
 """
 import concurrent.futures
 import json
@@ -38,45 +42,25 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.path.join(ROOT, "tools", "rtgate_baseline.json")
 RT = ["bash", os.path.join(ROOT, "tools", "rt.sh")]
+FIXED = ["--fixed-step", "33333"]
+OURS = ["--exe", "ours"]
+NO_DIVERGENCE = 10 ** 9
+# race window of the gate: frames 0..3600 = race seconds 0..80 (the race starts at frame ~1200). rt7's two race bugs
+# diverged at frames 2565 (0x456a00 brake bit) and ~1202-1248 (standalone AI tuning table); `statediff race` alone
+# compares to frame 6000.
+RACE_FRAMES = 3600
 
 
-def sh(args, timeout=900):
+def sh(args, timeout=1800):
     t0 = time.time()
     p = subprocess.run(RT + args, cwd=ROOT, capture_output=True, text=True, errors="replace", timeout=timeout)
     return p.returncode, p.stdout + p.stderr, time.time() - t0
 
 
-def scenario(name, extra=()):
-    """One retry: under load (other agents' games, the visual runs alongside) the real-time race scenario can miss
-    its probe point (NOT-REACHED) although the same tree passes alone."""
-    r = scenario_once(name, extra)
-    if not r["ok"]:
-        # (rt7) the retry of a NOT-REACHED race gets a longer timeout: under load the key clock (frames <= 50 ms) and
-        # slow loading push the race start (~42 s game time) past the scenario's 70 s wall timeout (the ship of
-        # c28f2b2 failed twice so; the same tree passed alone). The race state stays 2 long after (the scripted
-        # player never finishes), so the probe still means "racing".
-        more = ["--timeout", "150"] if "NOT-REACHED" in r["why"] and name == "race" else []
-        r2 = scenario_once(name, list(extra) + more)
-        r2["why"] += f" (retry; first: {r['why']})"
-        r2["wall"] += r["wall"]
-        r = r2 if r2["ok"] is not None or r["ok"] is None else r
-    return r
-
-
-def scenario_once(name, extra=()):
-    code, out, wall = sh(["scenario", name, "--fresh"] + list(extra))
-    m = re.search(rf"scenario {name} \(.*?\): (\w+) (\S+); exit (\S+); coverage: (\d+)/(\d+)", out)
-    if not m:
-        return {"ok": None, "why": f"no scenario line (rt exit {code}): " + out.strip()[-300:], "wall": wall}
-    verdict, outcome, ex, hit, tot = m.groups()
-    ok = verdict == "PASS" and ex == "CLEAN"
-    return {"ok": ok, "why": f"{verdict} {outcome}, exit {ex}, coverage {hit}/{tot}", "hit": int(hit), "wall": wall}
-
-
-def visual_once(extra=()):
+def _json_run(args, timeout=1800):
     fd, path = tempfile.mkstemp(suffix=".json", prefix="rtgate-")
     os.close(fd)
-    code, out, wall = sh(["visual", "menu", "--json", path] + list(extra))
+    code, out, wall = sh(args + ["--json", path], timeout)
     try:
         s = json.load(open(path))
     except (OSError, ValueError):
@@ -85,12 +69,49 @@ def visual_once(extra=()):
     return s, out, wall
 
 
-def judge_visual(s, base, key="menu_visual"):
+def once_more(check):
+    """Run check() -> (ok, why, wall, data); a result without a verdict (ok None) is retried once."""
+    r = check()
+    if r[0] is None:
+        r2 = check()
+        r = (r2[0], f"{r2[1]} (retry; first: {r[1]})", r[2] + r2[2], r2[3])
+    return r
+
+
+# ---------------------------------------------------------------- checks
+def scenario_check(name, extra=()):
+    code, out, wall = sh(["scenario", name, "--fresh"] + list(extra))
+    m = re.search(rf"scenario {name} \(.*?\): (\w+) (\S+); exit (\S+); coverage: (\d+)/(\d+)", out)
+    if not m:
+        return None, f"no scenario line (rt exit {code}): " + out.strip()[-300:], wall, None
+    verdict, outcome, ex, hit, tot = m.groups()
+    if verdict == "ERROR":
+        return None, f"{verdict} {outcome}", wall, None
+    ok = verdict == "PASS" and ex == "CLEAN"
+    return ok, f"{verdict} {outcome}, exit {ex}, coverage {hit}/{tot}", wall, None
+
+
+def realtime_race():
+    """(ship) the real-clock race; under load the key clock and loading can push the race start past the 70 s
+    timeout (NOT-REACHED): retried once with --timeout 150 (rt7)."""
+    r = scenario_check("race")
+    if not r[0]:
+        more = ["--timeout", "150"] if "NOT-REACHED" in r[1] else []
+        r2 = scenario_check("race", more)
+        r = (r2[0] if r2[0] is not None or r[0] is None else r[0], f"{r2[1]} (retry; first: {r[1]})", r[2] + r2[2], None)
+    return r
+
+
+def judge_visual(s, base, key):
     """-> (ok, reason). None ok = no usable verdict (harness)."""
     if s is None:
         return None, "visual menu wrote no summary"
+    if s.get("verdict") == "error":
+        return None, f"test run {s.get('verdict')} {s.get('outcome')}"
     if s.get("verdict") != "pass":
         return False, f"test run {s.get('verdict')} {s.get('outcome')}"
+    if s.get("exit") not in (None, "-", "CLEAN"):
+        return False, f"exit {s.get('exit')} (normal close at the end)"
     b = base.get(key, {})
     lim = b.get("max_pixels", 0) + b.get("pixel_slack", 40)
     px = max(s["pixels"].values()) if s["pixels"] else None
@@ -104,48 +125,34 @@ def judge_visual(s, base, key="menu_visual"):
     return (px <= lim and not new), why
 
 
-def race_div():
-    code, out, wall = sh(["statediff", "race"], timeout=1200)
-    m = re.search(r"FIRST DIVERGENCE \(race-aligned\): sample \d+ \(frame (\d+) / \d+\) field (\S+)", out)
-    if m:
-        return int(m.group(1)), m.group(2), wall
-    if "SAME as zero hooks" in out:
-        return 10 ** 9, "-", wall
-    return None, out.strip()[-300:], wall
-
-
-def visual_check(base, key, extra, label):
-    """Up to two visual runs (re-measured once when over the baseline) -> (runs, fail reason, harness reason)."""
-    vis = []
-    for attempt in range(2):
-        s, out, wall = visual_once(extra)
+def visual_check(base, key, extra):
+    def one():
+        s, out, wall = _json_run(["visual", "menu", "--close"] + FIXED + list(extra))
         ok, why = judge_visual(s, base, key)
-        vis.append((s, ok, why, wall))
-        print(f"rtgate: {label} #{attempt + 1}: {'ok' if ok else 'NO VERDICT' if ok is None else 'OVER BASELINE'}: "
-              f"{why} ({wall:.0f} s)", flush=True)
-        if ok:
-            break
-    fail = harness = None
-    if not any(v[1] for v in vis):
-        if any(v[1] is False for v in vis):
-            fail = f"{label}: " + next(v[2] for v in vis if v[1] is False) + (
-                f"; run {vis[-1][0].get('run')}" if vis[-1][0] else "")
-        else:
-            harness = f"{label}: " + vis[-1][2]
-    return vis, fail, harness
+        if s is None:
+            why += ": " + out.strip()[-300:]
+        return ok, why + (f"; run {s.get('run')}" if s and not ok else ""), wall, s
+    return once_more(one)
 
 
-def baseline_visual(vis):
-    good = next((v[0] for v in vis if v[1] is not None), None)
-    if not good:
-        return None
-    draws = set()
-    for v in good["draws"].values():
-        draws |= set(v)
-    return {"max_pixels": max(good["pixels"].values()), "pixel_slack": 40, "draws": sorted(draws)}
-
-
-OURS = ["--exe", "ours"]
+def race_check(base, key, extra, ship=False):
+    def one():
+        s, out, wall = _json_run(["statediff", "race", "--fresh", "--close", "--frames", str(RACE_FRAMES)] + FIXED + list(extra)
+                                 + (["--verify-ref"] if ship else []))
+        if s is None:
+            return None, "statediff wrote no summary: " + out.strip()[-400:], wall, None
+        want = base.get(key, NO_DIVERGENCE)  # a missing key must not switch the check off
+        why = (f"{s.get('verdict', '?').upper()} {s.get('outcome')}, exit {s.get('exit')}, "
+               + ("no divergence" if s.get("first_frame") == NO_DIVERGENCE else
+                  f"first divergence frame {s.get('first_frame')} field {s.get('field')}")
+               + f" over {s.get('samples')} race samples (baseline {want})")
+        if s.get("ref_problem"):
+            return None, "reference: " + s["ref_problem"], wall, s
+        if s.get("verdict") == "error" or s.get("first_frame") is None:
+            return None, why, wall, s
+        ok = s.get("verdict") == "pass" and s.get("exit") == "CLEAN" and (want is None or s["first_frame"] >= want)
+        return ok, why + (f"; trace {s.get('trace')}" if not ok else ""), wall, s
+    return once_more(one)
 
 
 def ours_ready():
@@ -157,12 +164,75 @@ def ours_ready():
     return None if p.returncode == 0 else "sb.py build failed: " + (p.stdout + p.stderr).strip()[-300:]
 
 
+def baseline_visual(s):
+    if not s:
+        return None
+    draws = set()
+    for v in s["draws"].values():
+        draws |= set(v)
+    return {"max_pixels": max(s["pixels"].values()), "pixel_slack": 40, "draws": sorted(draws)}
+
+
+# ---------------------------------------------------------------- perf summary
+def perf_summary(path):
+    """(perfA) launches of this gate (rt.py writes one line each to $LR2_RT_PERFLOG): count, cache hits, CPU-budget /
+    slot waits, run wall, game CPU, frames - per launch tag."""
+    try:
+        rows = [json.loads(l) for l in open(path) if l.strip()]
+    except OSError:
+        return
+    if not rows:
+        return
+    g = {}
+    for r in rows:
+        k = f"{r['tag']}{' ours' if r.get('exe') == 'ours' else ''}"
+        e = g.setdefault(k, {"n": 0, "cached": 0, "wait": 0.0, "slot": 0.0, "run": 0.0, "cpu": 0.0, "lcpu": 0.0,
+                             "frames": 0})
+        if r.get("cached"):
+            e["cached"] += 1
+            continue
+        e["n"] += 1
+        e["wait"] += r.get("wait_s") or 0
+        e["slot"] += (r.get("slotwait_ms") or 0) / 1000
+        e["run"] += r.get("run_s") or 0
+        e["cpu"] += (r.get("cpu_ms") or 0) / 1000
+        e["lcpu"] += (r.get("launcher_cpu_ms") or 0) / 1000
+        e["frames"] += r.get("frames") or 0
+    print("rtgate: launches (tag: launched / cache hits; cpu-budget wait, slot wait, launcher wall, game CPU-s, "
+          "launcher CPU-s, frames):")
+    tot = {"n": 0, "cached": 0, "wait": 0.0, "run": 0.0, "cpu": 0.0, "lcpu": 0.0}
+    for k, e in sorted(g.items()):
+        print(f"  {k:18} {e['n']} / {e['cached']}; wait {e['wait']:.0f} s, slot {e['slot']:.0f} s, run {e['run']:.0f} s, "
+              f"cpu {e['cpu']:.0f} s, launcher {e['lcpu']:.1f} s, frames {e['frames']}")
+        for t in tot:
+            tot[t] += e[t]
+    print(f"  {'TOTAL':18} {tot['n']} / {tot['cached']}; wait {tot['wait']:.0f} s, run {tot['run']:.0f} s, "
+          f"game CPU {tot['cpu']:.0f} s, launcher CPU {tot['lcpu']:.1f} s", flush=True)
+
+
 def main():
     a = sys.argv[1:]
+    if not os.environ.get("LR2_RT_PERFLOG"):
+        fd, plog = tempfile.mkstemp(suffix=".jsonl", prefix="rtgate-perf-")
+        os.close(fd)
+        os.environ["LR2_RT_PERFLOG"] = plog
+    if "--refresh-ref" in a:
+        os.environ["RT_REFRESH_REF"] = "1"
+    try:
+        return gate(a)
+    except BaseException:
+        perf_summary(os.environ["LR2_RT_PERFLOG"])
+        raise
+
+
+def gate(a):
     skip = set()
     for i, x in enumerate(a):
         if x == "--skip" and i + 1 < len(a):
             skip |= set(a[i + 1].split(","))
+    if "visual" in skip:  # old name of the hooked menu check
+        skip.add("menu")
+    ship = "--ship" in a
     t0 = time.time()
     base = json.load(open(BASE)) if os.path.exists(BASE) else {}
     if "--no-build" not in a:
@@ -176,63 +246,52 @@ def main():
         why = ours_ready()
         if why:
             harness.append("standalone: " + why)
-            skip |= {"ours", "ours-menu", "ours-visual", "ours-race"}
+            skip |= {"ours", "ours-menu", "ours-race"}
+    checks = []  # (label, kind, baseline key, future)
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
-        fm = ex.submit(scenario, "menu") if "menu" not in skip else None
-        fr = ex.submit(scenario, "race") if "race" not in skip else None
-        fb = ex.submit(scenario, "builder") if "builder" not in skip else None  # (bld1) ~70 s: runs alongside race
-        fd = ex.submit(race_div) if "--race-div" in a else None
-        vis = []
-        if "visual" not in skip:
-            vis, fail, harm = visual_check(base, "menu_visual", (), "visual menu")
-            fails += [fail] if fail else []
-            harness += [harm] if harm else []
-
-        def collect(pairs):
-            for name, f in pairs:
-                if f is None:
-                    continue
-                r = f.result()
-                print(f"rtgate: scenario {name}: {'ok' if r['ok'] else 'FAIL'}: {r['why']} ({r['wall']:.0f} s)", flush=True)
-                if r["ok"] is None:
-                    harness.append(f"scenario {name}: {r['why']}")
-                elif not r["ok"]:
-                    fails.append(f"scenario {name}: {r['why']}")
-
-        collect((("menu", fm), ("race", fr), ("builder", fb)))
-        # Phase 2, the standalone exe, after the hooked runs: run alongside them, the extra launches pushed the
-        # real-time hooked race past its probe point (NOT-REACHED under load; measured, sb2).
-        fom = ex.submit(scenario, "menu", OURS) if not skip & {"ours", "ours-menu"} else None
-        fore = ex.submit(scenario, "race", OURS) if not skip & {"ours", "ours-race"} else None
-        ovis = []
-        if not skip & {"ours", "ours-visual"}:
-            ovis, fail, harm = visual_check(base, "ours_menu_visual", OURS, "standalone visual menu")
-            fails += [fail] if fail else []
-            harness += [harm] if harm else []
-        collect((("menu --exe ours", fom), ("race --exe ours", fore)))
-        div = None
-        if fd is not None:
-            div = fd.result()
-            want = base.get("race_first_frame")
-            print(f"rtgate: statediff race: first divergence frame {div[0]} field {div[1]} (baseline {want}; {div[2]:.0f} s)",
+        if "menu" not in skip:
+            checks.append(("visual menu", "visual", "menu_visual", ex.submit(visual_check, base, "menu_visual", ())))
+        if "race" not in skip:
+            checks.append(("race", "race", "race_first_frame",
+                           ex.submit(race_check, base, "race_first_frame", (), ship)))
+        if "builder" not in skip:
+            checks.append(("builder", "scenario", None, ex.submit(once_more, lambda: scenario_check("builder", FIXED))))
+        if not skip & {"ours", "ours-menu"}:
+            checks.append(("standalone visual menu", "visual", "ours_menu_visual",
+                           ex.submit(visual_check, base, "ours_menu_visual", OURS)))
+        if not skip & {"ours", "ours-race"}:
+            checks.append(("standalone race", "race", "ours_race_first_frame",
+                           ex.submit(race_check, base, "ours_race_first_frame", OURS)))
+        if ship and "race" not in skip:
+            checks.append(("race (real time)", "scenario", None, ex.submit(realtime_race)))
+        results = {}
+        for label, kind, key, f in checks:
+            ok, why, wall, data = f.result()
+            results[label] = (kind, key, ok, data)
+            print(f"rtgate: {label}: {'ok' if ok else 'NO VERDICT' if ok is None else 'FAIL'}: {why} ({wall:.0f} s)",
                   flush=True)
-            if div[0] is None:
-                harness.append("statediff race: no verdict")
-            elif want and div[0] < want:
-                fails.append(f"statediff race: first divergence frame {div[0]} < baseline {want}")
+            if ok is None:
+                harness.append(f"{label}: {why}")
+            elif not ok:
+                fails.append(f"{label}: {why}")
     if "--update" in a and not harness:
-        # explicit: takes this run's numbers even when they exceed the old baseline (a scenario must still pass)
-        fails = [f for f in fails if f.startswith("scenario")]
-        for key, v in (("menu_visual", vis), ("ours_menu_visual", ovis)):
-            b = baseline_visual(v) if v and not fails else None
-            if b:
-                base[key] = b
-        if div and div[0]:
-            base["race_first_frame"] = div[0]
-        base["updated"] = time.strftime("%Y-%m-%d %H:%M")
+        # explicit: takes this run's numbers even when they exceed the old baseline (runs must still pass + exit clean)
+        for label, (kind, key, ok, data) in results.items():
+            if not key or not data:
+                continue
+            if data.get("exit") not in (None, "-", "CLEAN"):
+                continue
+            if kind == "visual" and data.get("verdict") == "pass":
+                base[key] = baseline_visual(data)
+                fails = [f for f in fails if not f.startswith(label + ":")]
+            elif kind == "race" and data.get("verdict") == "pass" and data.get("first_frame") is not None:
+                base[key] = data["first_frame"]
+                fails = [f for f in fails if not f.startswith(label + ":")]
+        base["updated"] = time.strftime("%Y-%m-%d %H:%M") + " (fixed-step 33333 gate)"
         json.dump(base, open(BASE, "w"), indent=1, sort_keys=True)
         open(BASE, "a").write("\n")
         print(f"rtgate: baseline updated: {BASE}")
+    perf_summary(os.environ["LR2_RT_PERFLOG"])  # before the verdict: ship.py shows the last 8 lines
     wall = time.time() - t0
     if fails:
         print(f"rtgate FAIL ({wall:.0f} s):\n" + "\n".join("  - " + f for f in fails + harness))

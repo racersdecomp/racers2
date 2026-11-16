@@ -315,6 +315,20 @@ static void Probe(HANDLE p_proc, const char* p_spec)
 	}
 }
 
+// (perfA) accounting: slot wait, CPU time of the game and of this launcher (user + kernel ms), frames presented
+static DWORD g_slotWaitMs = 0, g_gameCpuMs = 0, g_launchCpuMs = 0, g_frames = (DWORD) -1, g_stopFrame = 0;
+static const char* g_stopState = 0;
+
+static DWORD CpuMs(HANDLE p_proc)
+{
+	FILETIME c, e, k, u;
+	if (!GetProcessTimes(p_proc, &c, &e, &k, &u))
+		return 0;
+	ULONGLONG t = ((ULONGLONG) k.dwHighDateTime << 32 | k.dwLowDateTime)
+		+ ((ULONGLONG) u.dwHighDateTime << 32 | u.dwLowDateTime);
+	return (DWORD) (t / 10000);
+}
+
 static void WriteResult(const char* p_path, const char* p_outcome, DWORD p_code, DWORD p_ms, sRtShared* rt,
 	const char* p_shot)
 {
@@ -322,6 +336,11 @@ static void WriteResult(const char* p_path, const char* p_outcome, DWORD p_code,
 	if (!f)
 		return;
 	fprintf(f, "outcome %s\nexitcode 0x%08lx\nelapsed_ms %lu\n", p_outcome, p_code, p_ms);
+	fprintf(f, "slotwait_ms %lu\ncpu_ms %lu\nlauncher_cpu_ms %lu\n", g_slotWaitMs, g_gameCpuMs, g_launchCpuMs);
+	if (g_frames != (DWORD) -1)
+		fprintf(f, "frames %lu\n", g_frames);
+	if (g_stopState)
+		fprintf(f, "stop %s %lu\n", g_stopState, g_stopFrame);
 	if (g_closeState)
 		fprintf(f, "close %s 0x%08lx %lu %lu\n", g_closeState, g_closeCode, g_closeMs, g_closeExc);
 	fputs(g_probeOut, f);
@@ -503,7 +522,8 @@ int main(int argc, char** argv)
 		}
 		Sleep(250);
 	}
-	printf("lr2launch: slot %d of %d\n", slot, slots);
+	g_slotWaitMs = GetTickCount() - waitStart;
+	printf("lr2launch: slot %d of %d (waited %lu ms)\n", slot, slots, g_slotWaitMs);
 	DWORD other = FindRunningGame();
 	if (other && slots == 1) {
 		// with one slot, a running game is not ours: most likely the user's own
@@ -618,7 +638,8 @@ int main(int argc, char** argv)
 	HANDLE map = 0;
 	sRtShared* rt = 0;
 	DWORD deadline = timeout < 0 ? INFINITE : (DWORD) timeout * 1000;
-	DWORD lastPoll = 0;
+	DWORD lastPoll = 0, lastFrames = 0, lastFrameMs = 0, lastThreads = 0;
+	const DWORD STALL_MS = 90000;
 	HWND best = 0;
 	bool alive = false;
 	for (;;) {
@@ -633,17 +654,48 @@ int main(int argc, char** argv)
 			break;
 		if (!noSample)
 			Sample(pi.hProcess, pi.hThread);
-		PollThreads(pi.dwProcessId);
+		// (perfA) a thread snapshot covers every thread of the machine (~50-100 ms of CPU each here): at 10 per
+		// second it cost this launcher ~0.65 of a core (3-4x the game's own CPU, measured with GetProcessTimes on a
+		// busy machine). Threads are polled every 0.5 s for the first 5 s, then every 10 s (first-seen times are
+		// only diagnostic; result.txt `thread` lines).
+		if (now - lastThreads >= (now < 5000 ? 500u : 10000u)) {
+			lastThreads = now;
+			PollThreads(pi.dwProcessId);
+		}
 		if (now - lastPoll >= 500) {
 			lastPoll = now;
 			HWND b = PollWindows(pi.dwProcessId);
 			if (b)
 				best = b;
 		}
+		if (rt && rt->magic == RT_MAGIC && rt->stopFrame) {
+			// (perfA) fixed-step frame-count stop: the DLL says the stop frame was presented -> end the run as at a
+			// timeout. Frames not advancing for STALL_MS = the game hangs (a real failure, not a slow machine).
+			if (rt->stopped) {
+				g_stopState = "REACHED";
+				alive = true;
+				break;
+			}
+			if (rt->frames != lastFrames) {
+				lastFrames = rt->frames;
+				lastFrameMs = now;
+			}
+			else if (lastFrames && now - lastFrameMs >= STALL_MS) {
+				g_stopState = "STALLED";
+				alive = true;
+				break;
+			}
+		}
 		if (deadline != INFINITE && now >= deadline) {
+			if (rt && rt->magic == RT_MAGIC && rt->stopFrame)
+				g_stopState = "WALL-TIMEOUT"; // still presenting frames, just slowly: no verdict
 			alive = true;
 			break;
 		}
+	}
+	if (rt && rt->magic == RT_MAGIC) {
+		g_frames = rt->frames;
+		g_stopFrame = rt->stopFrame;
 	}
 	DWORD ms = GetTickCount() - g_t0;
 	DWORD code = 0;
@@ -688,6 +740,8 @@ int main(int argc, char** argv)
 		outcome = (code & 0xff000000) == 0xe1000000 ? "DLLFAIL" : (code & 0xff000000) == 0xe2000000 ? "RTERR" : code >= 0x80000000 ? "CRASH" : "EXIT";
 	}
 	DWORD still = WaitForSingleObject(pi.hProcess, 0);
+	g_gameCpuMs = CpuMs(pi.hProcess);
+	g_launchCpuMs = CpuMs(GetCurrentProcess());
 	printf("lr2launch: outcome %s exit 0x%08lx after %lu ms, %d windows seen, game %s\n", outcome, code, ms, g_nWins,
 		still == WAIT_OBJECT_0 ? "reaped" : "STILL RUNNING");
 	if (resultPath)
