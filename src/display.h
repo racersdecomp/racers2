@@ -9,6 +9,7 @@
 #include "visualise.h"
 struct sMatrix33;
 struct sOverlaySpriteDesc;
+struct sSpriteQuad;
 struct sTgaImage;
 struct sModelMesh;
 struct sModelMeshLayers;
@@ -683,6 +684,8 @@ public:
 	void FUN_004dd0b0(int p_index);
 	unsigned char* FUN_004df720();
 	void FUN_004df760();
+	void FUN_inline_SetDrawFlags(unsigned short p_flags); // displayrender.cpp, expanded in VTable0x04c
+	int FUN_004fb880(sSpriteQuad* p_quad); // 0x4fb880 (spriteclip.cpp): clips a quad; this is unused (VTable0x0f4 passes ecx)
 	void FUN_004e0d40(int p_buffer, int p_stride, int p_shader);
 	void FUN_004e1e60(int p_value);
 	void FUN_inline_SetFormat(int p_format, DWORD p_fvf);
