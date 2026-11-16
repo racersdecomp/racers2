@@ -1,0 +1,217 @@
+"""Pair the anonymous "function-local static" operands of matched functions (installed into reccmp by
+tools/pysite/sitecustomize.py; notes/tooling.md "Static pairing", rule D8).
+
+Problem: some operands have a name in neither image or only on our side, so reccmp prints raw addresses (or
+names that differ) although the code is the same:
+  * class-typed / POD function-local statics: no symbol at all in our PDB;
+  * the atexit thunks `$E<n>` registered after such a static is constructed: one PDB name in many units, so
+    reccmp cannot give the original's thunk an exact partner;
+  * the hidden init guard bytes `$S<n>`: named in our PDB, raw in the original.
+How: after Compare.run() has paired everything it can, walk every matched function pair, disassemble both
+(capstone), align the instructions whose shape is identical (operands that are addresses are ignored for the
+alignment) and read the address operands of each aligned pair. A pair (orig address, our address) is
+recorded when our address is one of the three kinds above and not yet matched; the pairs are kept only if
+they are 1:1 over the whole program. Both addresses then get one shared entity (name 's_<orig addr>' for a
+static, our PDB name for a guard / thunk) and are matched, so the diff shows the same name on both sides.
+Everything is derived from the current build on every reccmp run: nothing is generated, committed or stale.
+Disable with LR2_NOSTATICPAIRS=1; LR2_STATICPAIRS_VERBOSE=1 prints the statistics.
+"""
+import os
+import re
+import sys
+from collections import defaultdict
+
+
+def _log(msg):
+    if os.environ.get('LR2_STATICPAIRS_VERBOSE'):
+        sys.stderr.write('staticpairs: %s\n' % msg)
+
+
+def run(cmp):
+    """cmp: a finished reccmp.compare.core.Compare. Adds entities and matches to cmp._db."""
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_32
+    from capstone.x86 import X86_OP_MEM, X86_OP_IMM
+    from reccmp.types import EntityType, ImageId
+    import difflib
+
+    db = cmp._db
+    orig_bin, recomp_bin = cmp.orig_bin, cmp.recomp_bin
+    md = Cs(CS_ARCH_X86, CS_MODE_32)
+    md.detail = True
+
+    def ranges(binf):
+        code = [r.range for r in binf.get_code_regions()]
+        data = [r.range for r in binf.get_data_regions()]
+        return code, data
+
+    rng = {ImageId.ORIG: ranges(orig_bin), ImageId.RECOMP: ranges(recomp_bin)}
+
+    def in_ranges(img, kind, v):
+        return any(v in r for r in rng[img][kind])
+
+    def decode(binf, img, addr, size):
+        """-> list of (key, [address operands])"""
+        out = []
+        try:
+            code = binf.read(addr, size)
+        except Exception:
+            return out
+        for ins in md.disasm(code, addr):
+            key = [ins.mnemonic]
+            addrs = []
+            is_branch = ins.mnemonic.startswith('j') or ins.mnemonic in ('call', 'loop', 'loope', 'loopne')
+            for op in ins.operands:
+                if op.type == X86_OP_MEM:
+                    v = op.mem.disp & 0xffffffff
+                    if op.mem.base == 0 and v >= 0x400000 and (in_ranges(img, 1, v) or in_ranges(img, 0, v)):
+                        key.append(('m', op.mem.index, op.mem.scale, op.size))
+                        addrs.append(v)
+                    else:
+                        key.append(('M', op.mem.base, op.mem.index, op.mem.scale, op.mem.disp if v < 0x400000 else 0, op.size))
+                elif op.type == X86_OP_IMM:
+                    v = op.imm & 0xffffffff
+                    if is_branch:
+                        key.append('T')
+                    elif 0x400000 <= v < 0x800000 and (in_ranges(img, 1, v) or in_ranges(img, 0, v)):
+                        key.append('A')
+                        addrs.append(v)
+                    else:
+                        key.append(('i', v))
+                else:
+                    key.append(('r', op.type, getattr(op, 'reg', 0)))
+            out.append((tuple(key), addrs))
+        return out
+
+    def covered(img, addr):
+        """An existing named entity (not a bare analysis guess) covers addr."""
+        e = db.get(img, addr, exact=False)
+        if e is None:
+            return False
+        base = e.addr(img)
+        if addr == base or addr < base + e.any_size(img):
+            return e.entity_type not in (EntityType.FLOAT, EntityType.STRING, EntityType.WIDECHAR) or e.matched
+        return False
+
+    def is_interesting(r):
+        er = db.get(ImageId.RECOMP, r, exact=True)
+        if er is not None and er.matched:
+            return False
+        if er is not None:
+            nm = er.get('symbol') or er.name or ''
+            if nm.startswith('?$S') or (er.entity_type == EntityType.FUNCTION and nm.startswith('$E')):
+                return True
+        return in_ranges(ImageId.RECOMP, 1, r) and not covered(ImageId.RECOMP, r)
+
+    cand = defaultdict(set)   # orig addr -> {(recomp addr, kind)}
+    rcand = defaultdict(set)  # recomp addr -> {orig addr}
+    nfunc = 0
+    for m in list(db.get_functions()):
+        if m.entity_type != EntityType.FUNCTION:
+            continue
+        osz, rsz = m.any_size(ImageId.ORIG), m.any_size(ImageId.RECOMP)
+        if not osz or not rsz:
+            continue
+        ri = decode(recomp_bin, ImageId.RECOMP, m.recomp_addr, rsz)
+        # cheap prefilter: does our side reference anything of the three kinds at all?
+        if not any(is_interesting(r) for _, a in ri for r in a):
+            continue
+        oi = decode(orig_bin, ImageId.ORIG, m.orig_addr, osz)
+        nfunc += 1
+        ok_, rk_ = [k for k, _ in oi], [k for k, _ in ri]
+        if ok_ == rk_:
+            ops = [('equal', 0, len(ok_), 0, len(rk_))]
+        else:
+            ops = difflib.SequenceMatcher(None, ok_, rk_, autojunk=False).get_opcodes()
+        for tag, i1, i2, j1, j2 in ops:
+            if tag != 'equal':
+                continue
+            for d in range(i2 - i1):
+                oa, ra = oi[i1 + d][1], ri[j1 + d][1]
+                if len(oa) != len(ra):
+                    continue
+                for o, r in zip(oa, ra):
+                    if o == r and False:
+                        continue
+                    er = db.get(ImageId.RECOMP, r, exact=True)
+                    if er is not None and er.matched:
+                        continue
+                    eo = db.get(ImageId.ORIG, o, exact=True)
+                    if eo is not None and eo.matched:
+                        continue
+                    nm = er.get('symbol') or er.name if er is not None else None
+                    if er is not None and nm and nm.startswith('?$S') and in_ranges(ImageId.RECOMP, 1, r):
+                        kind = 'guard'
+                    elif (er is not None and er.entity_type == EntityType.FUNCTION and (er.name or '').startswith('$E')
+                          and in_ranges(ImageId.ORIG, 0, o)):
+                        kind = 'thunk'
+                    elif (er is None or not covered(ImageId.RECOMP, r)) and not covered(ImageId.ORIG, o) \
+                            and in_ranges(ImageId.RECOMP, 1, r) and in_ranges(ImageId.ORIG, 1, o) \
+                            and not in_ranges(ImageId.ORIG, 0, o):
+                        kind = 'static'
+                    else:
+                        continue
+                    if os.environ.get('LR2_STATICPAIRS_DEBUG') == '%x' % o:
+                        _log('cand o=%x r=%x kind=%s in %x' % (o, r, kind, m.orig_addr))
+                    cand[o].add((r, kind))
+                    rcand[r].add(o)
+
+    # Evidence rank: a name from the PDB (guard, thunk) beats "uncovered address" (static): a near-miss
+    # function that aligns wrongly can only produce static-kind noise.
+    prio = {'guard': 2, 'thunk': 2, 'static': 1}
+    pairs = []
+    drop = 0
+    best_o = {}
+    for o, rs in cand.items():
+        top = max(prio[k] for _, k in rs)
+        best_o[o] = {(r, k) for r, k in rs if prio[k] == top}
+    rbest = defaultdict(set)
+    for o, rs in best_o.items():
+        for r, k in rs:
+            rbest[r].add((o, prio[k]))
+    for o, rs in best_o.items():
+        if len(rs) != 1:
+            drop += 1
+            continue
+        (r, kind), = rs
+        top = max(p_ for _, p_ in rbest[r])
+        if {x for x, p_ in rbest[r] if p_ == top} != {o}:
+            drop += 1
+            continue
+        pairs.append((o, r, kind))
+
+    stats = defaultdict(int)
+    with db.batch() as batch:
+        for o, r, kind in pairs:
+            er = db.get(ImageId.RECOMP, r, exact=True)
+            if kind == 'static':
+                name = 's_%x' % o
+                batch.set(ImageId.ORIG, o, name=name, type=EntityType.DATA, size=4)
+                batch.set(ImageId.RECOMP, r, name=name, type=EntityType.DATA, size=4)
+            elif kind == 'guard':
+                nm = er.name or er.get('symbol')
+                batch.set(ImageId.ORIG, o, name=nm, type=EntityType.DATA, size=1)
+                batch.set(ImageId.RECOMP, r, type=EntityType.DATA)
+            else:  # thunk: keep it out of the function statistics
+                nm = er.best_name()
+                batch.set(ImageId.ORIG, o, name=nm, computed_name=nm, type=EntityType.LABEL, size=er.any_size(ImageId.RECOMP))
+                batch.set(ImageId.RECOMP, r, type=EntityType.LABEL)
+            batch.match(o, r)
+            stats[kind] += 1
+    _log('%d functions scanned, pairs %s, %d dropped (ambiguous)' % (nfunc, dict(stats), drop))
+
+
+def install(core):
+    """core: the freshly imported module reccmp.compare.core"""
+    if os.environ.get('LR2_NOSTATICPAIRS'):
+        return
+    orig_run = core.Compare.run
+
+    def run_with_pairs(self, *a, **k):
+        r = orig_run(self, *a, **k)
+        try:
+            run(self)
+        except Exception as ex:  # never break the comparison
+            sys.stderr.write('staticpairs: skipped (%s: %s)\n' % (type(ex).__name__, ex))
+        return r
+
+    core.Compare.run = run_with_pairs

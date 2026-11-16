@@ -39,6 +39,18 @@ def initialised(img, a, n):
     return k
 
 
+def starts_of(m):
+    """addresses of the original's data region that its code, tables or pointers reference (one dword scan)."""
+    out = set()
+    lo, hi = m.orig.data_lo, m.orig.data_hi
+    for va, b in m.orig.chunks:
+        for i in range(0, len(b) - 3):
+            v = struct.unpack_from("<I", b, i)[0]
+            if lo <= v < hi:
+                out.add(v)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--build", default="build")
@@ -113,12 +125,28 @@ def main():
             if masked:
                 row["masked_pointer_dwords"] = masked
         rows.append(row)
+    # Short-table check (found by rt7/arr1: k_unk0x5320d0 3 rows not 8, g_unk0x543734 54 entries not 61, the car
+    # file table 8 not 46): our object ends where the original's object does not. The end offset is an object
+    # boundary in the original when something references it (code / pointer immediate / paired global); if it is
+    # not, and the original's bytes there are initialised, non-zero and not text, our object is probably too short.
+    ref = set(starts_of(m))
+    possibly_short = []
+    for o, (ad, size, _, name, src) in sorted(items.items()):
+        if size < 8 or size % 4 or not m.orig.data_lo <= o < m.orig.data_hi or name.startswith('"') or 'vftable' in name:
+            continue                       # scalars, strings, vtables: not tables
+        e = o + size
+        if e in ref or e in items or initialised(m.orig, e, 8) < 8 or any(x in ref for x in (e + 4,)):
+            continue
+        tb = m.orig.read(e, 8)
+        if not any(tb) or all(32 <= c < 127 or c == 0 for c in tb[:6]) and tb[0]:
+            continue                       # zero fill or a string literal that our compiler placed elsewhere
+        possibly_short.append((o, name, size, tb[:8].hex()))
     rows.sort(key=lambda r: (ORDER[r["verdict"]], int(r["orig"], 16)))
     cnt = {}
     for r in rows:
         cnt[r["verdict"]] = cnt.get(r["verdict"], 0) + 1
     out_md.parent.mkdir(parents=True, exist_ok=True)
-    out_md.with_suffix(".json").write_text(json.dumps({"counts": cnt, "rows": rows}, indent=1))
+    out_md.with_suffix(".json").write_text(json.dumps({"counts": cnt, "rows": rows, "possibly_short": [dict(orig="%#x" % o, symbol=n, size=sz, tail=tb) for o, n, sz, tb in possibly_short]}, indent=1))
     with open(out_md, "w", encoding="utf-8") as f:
         f.write("# Data audit: original initial bytes vs ours (tools/dataaudit.py)\n\n")
         f.write("Counts: " + ", ".join(f"{k} {v}" for k, v in sorted(cnt.items(), key=lambda kv: ORDER[kv[0]])) + "\n\n")
@@ -129,6 +157,14 @@ def main():
                 continue
             det = r.get("note") or ("first diff at +%#x" % r["first_diff_offset"] if "first_diff_offset" in r else "")
             f.write(f"| {r['verdict']} | {r['symbol']} | {r['orig']} | {r['ours']} | {r['size']} | {det} |\n")
+    if possibly_short:
+        with open(out_md, "a", encoding="utf-8") as f:
+            f.write("\n## POSSIBLY-SHORT (our object ends at an offset nothing in the original references; the original "
+                    "has non-text initialised data there: a table declared too short? verify against loop bounds)\n\n"
+                    "| orig | symbol | our size | original bytes at our end |\n|---|---|---|---|\n")
+            for o, name, size, tb in possibly_short:
+                f.write(f"| {o:#x} | {name} | {size:#x} | {tb} |\n")
+        print("POSSIBLY-SHORT:", len(possibly_short), "(listed at the end of the report)")
     print("data audit:", ", ".join(f"{k} {v}" for k, v in sorted(cnt.items(), key=lambda kv: ORDER[kv[0]])), "->", out_md)
 
 
