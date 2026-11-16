@@ -1300,79 +1300,60 @@ sTerrainEdgeFlags g_terrainNoEdges;
 // FUNCTION: LEGORACERS2 0x4caeb0
 void cTerrain2::FUN_004caeb0()
 {
-	int offset = 0;
-	int count = 0;
-
-	do {
-		int next = count + 1;
-		if (m_unk0x1d4 <= next) {
+	int i;
+	for (i = 0; i < 4; i++) {
+		if (i + 1 >= m_unk0x1d4) {
 			break;
 		}
 
-		short height = ((sTerrainMip*) ((char*) m_tiles + 0x90 + offset))->m_height;
-		int level = height + ((sTerrainMip*) ((char*) m_tiles + 0x90 + offset))->m_width;
-		int size = m_tileCount * level * 2 * 2;
-		cMemManager* mm = cMemManager::GetInstance();
-		char* edges = (char*) mm->Alloc(size, "Terrain Edge Mip Data");
+		int width = m_tiles->m_mip[i].m_width;
+		int height = m_tiles->m_mip[i].m_height;
+		int level = width + height;
+		int perTile = level * 2;
+		unsigned short* edges =
+			(unsigned short*) cMemManager::GetInstance()->Alloc(m_tileCount * perTile * 2, "Terrain Edge Mip Data");
 		int tileIndex = 0;
-		int x = 0;
-		if (m_tilesX > 0) {
-			do {
-				int y = 0;
-				if (m_tilesY > 0) {
-					short total = (short) level + height;
-					int tileOffset = tileIndex * 0x120;
-					char* cursor = edges + tileIndex * level * 2 * 2;
-					do {
-						sTerrainTile* tile = (sTerrainTile*) ((char*) m_tiles + tileOffset);
-						FUN_004ca850(x, y);
-						sTerrainMip* left = 0;
-						sTerrainMip* up = 0;
-						if (x > 0) {
-							left = (sTerrainMip*) ((char*) FUN_004ca850(x - 1, y) + 0x90 + offset);
-						}
-
-						if (y > 0) {
-							up = (sTerrainMip*) ((char*) FUN_004ca850(x, y - 1) + 0x90 + offset);
-						}
-
-						sTerrainMip* mip = (sTerrainMip*) ((char*) tile + 0x90 + offset);
-						mip->m_unk0x12 = height;
-						mip->m_unk0x16 = -1;
-						mip->m_unk0x14 = -1;
-						mip->m_unk0x0e = -1;
-						mip->m_unk0x0c = -1;
-						mip->m_unk0x18 = (short) level;
-						mip->m_edges = (unsigned short*) cursor;
-						mip->m_unk0x10 = 0;
-						mip->m_unk0x1a = total;
-						if (left != 0) {
-							mip->m_unk0x0c = (short) (((left->m_unk0x10 * 2 - (int) cursor) + (int) left->m_edges) >> 1);
-							mip->m_unk0x14 = (short) (((left->m_unk0x18 * 2 - (int) cursor) + (int) left->m_edges) >> 1);
-						}
-
-						if (up != 0) {
-							mip->m_unk0x0e = (short) (((up->m_unk0x12 * 2 - (int) cursor) + (int) up->m_edges) >> 1);
-							mip->m_unk0x16 = (short) (((up->m_unk0x1a * 2 - (int) cursor) + (int) up->m_edges) >> 1);
-						}
-
-						mip->FUN_004cb100(mip + 1);
-						y++;
-						cursor += level * 4;
-						tileIndex++;
-						tileOffset += 0x120;
-					} while (y < m_tilesY);
+		for (int x = 0; x < m_tilesX; x++) {
+			for (int y = 0; y < m_tilesY; y++) {
+				sTerrainTile* tile = &m_tiles[tileIndex];
+				FUN_004ca850(x, y);
+				sTerrainMip* left = 0;
+				sTerrainMip* up = 0;
+				if (x > 0) {
+					left = &FUN_004ca850(x - 1, y)->m_mip[i];
 				}
 
-				x++;
-			} while (x < m_tilesX);
+				if (y > 0) {
+					up = &FUN_004ca850(x, y - 1)->m_mip[i];
+				}
+
+				sTerrainMip* mip = &tile->m_mip[i];
+				mip->m_unk0x12 = height;
+				mip->m_unk0x16 = -1;
+				mip->m_unk0x14 = -1;
+				mip->m_unk0x0e = -1;
+				mip->m_unk0x0c = -1;
+				mip->m_unk0x18 = level;
+				mip->m_edges = &edges[tileIndex * perTile];
+				mip->m_unk0x10 = 0;
+				mip->m_unk0x1a = level + height;
+				if (left) {
+					mip->m_unk0x0c = &left->m_edges[left->m_unk0x10] - mip->m_edges;
+					mip->m_unk0x14 = &left->m_edges[left->m_unk0x18] - mip->m_edges;
+				}
+
+				if (up) {
+					mip->m_unk0x0e = &up->m_edges[up->m_unk0x12] - mip->m_edges;
+					mip->m_unk0x16 = &up->m_edges[up->m_unk0x1a] - mip->m_edges;
+				}
+
+				mip->FUN_004cb100(&tile->m_mip[i + 1]);
+				tileIndex++;
+			}
 		}
+	}
 
-		count = next;
-		offset += 0x20;
-	} while (offset < 0x80);
-
-	m_unk0x4ae8 = count;
+	m_unk0x4ae8 = i;
 }
 
 // FUNCTION: LEGORACERS2 0x4cb100

@@ -465,6 +465,25 @@ void cStartLights::FUN_0040fbc0(int p_a)
 	}
 }
 
+// A light colour built as a temporary and copied into the light as one block.
+struct sStartLightsColour : public sVec4 {
+	sStartLightsColour(float p_x, float p_y, float p_z, float p_w)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+		m_w = p_w;
+	}
+};
+
+// Sets the brightness of the light set and updates its colour (virtual slot 0x04).
+inline void FUN_inline_SetLevel(cStartLights* p_this, float p_level)
+{
+	p_this->m_lights.m_unk0x28 = p_level;
+	cStartLightSet* lights = &p_this->m_lights;
+	lights->FUN_0040edb0();
+}
+
 // FUNCTION: LEGORACERS2 0x40fdd0
 int cStartLights::VTable0x18(float p_time)
 {
@@ -485,71 +504,69 @@ int cStartLights::VTable0x18(float p_time)
 	int state = m_unk0x98;
 	if (state == -1 || state == 6) {
 		m_unk0xb4 = 0.0f;
-		m_lights.m_unk0x28 = 0.0f;
-		cStartLightSet* lights = &m_lights;
-		lights->FUN_0040edb0();
+		FUN_inline_SetLevel(this, 0.0f);
 		return 0;
 	}
 
-	float t = m_unk0x9c - p_time;
-	m_unk0x9c = t;
-	if (0.0f < t) {
-		if (state == 5) {
-			cStartLightSource* light = m_unk0xac;
-			float f = (1.0f / g_k0x52f7c8) * t * g_k0x52f7e0;
-			m_unk0xb4 = f;
-			light->m_diffuse.m_x = 0.0f;
-			light->m_diffuse.m_y = f;
-			light->m_diffuse.m_z = 0.0f;
-			light->m_diffuse.m_w = 0.0f;
-			light->FUN_004bee30();
-			m_unk0xb4 = m_unk0xb4 / g_k0x52f7e0;
-			FUN_00410090(0, 2);
-			FUN_00410090(1, 2);
-			FUN_00410090(2, 2);
-		}
-	}
-	else {
+	p_time = m_unk0x9c - p_time;
+	m_unk0x9c = p_time;
+	if (p_time <= 0.0f) {
 		m_unk0x98 = state + 1;
 		m_unk0x9c = g_k0x52f7c0;
 		cStartLightsVoice* voice;
-		switch (state) {
-		case 0:
-			voice = m_unk0xa0;
-			FUN_00410090(0, 1);
-			goto play;
+		switch (m_unk0x98) {
 		case 1:
 			voice = m_unk0xa0;
-			FUN_00410090(1, 1);
-			goto play;
+			FUN_00410090(0, 1);
+			if (voice) {
+				voice->VTable0x34();
+			}
+			break;
 		case 2:
 			voice = m_unk0xa0;
-			FUN_00410090(2, 1);
-			goto play;
+			FUN_00410090(1, 1);
+			if (voice) {
+				voice->VTable0x34();
+			}
+			break;
 		case 3:
-			voice = m_unk0xa4;
-			FUN_00410090(0, 2);
-			FUN_00410090(1, 2);
-			FUN_00410090(2, 2);
-			m_unk0x9c = g_k0x52f7c4;
-		play:
+			voice = m_unk0xa0;
+			FUN_00410090(2, 1);
 			if (voice) {
 				voice->VTable0x34();
 			}
 			break;
 		case 4:
-			m_unk0x9c = g_k0x52f7c8;
+			voice = m_unk0xa4;
+			FUN_00410090(0, 2);
+			FUN_00410090(1, 2);
+			FUN_00410090(2, 2);
+			m_unk0x9c = g_k0x52f7c4;
+			if (voice) {
+				voice->VTable0x34();
+			}
 			break;
 		case 5:
+			m_unk0x9c = g_k0x52f7c8;
+			break;
+		case 6:
 			m_unk0xb4 = 0.0f;
 			m_unk0xac->FUN_004bed30(0);
 			break;
 		}
 	}
+	else if (state == 5) {
+		float f = (1.0f / g_k0x52f7c8) * p_time * g_k0x52f7e0;
+		m_unk0xb4 = f;
+		m_unk0xac->m_diffuse = sStartLightsColour(0.0f, f, 0.0f, 0.0f);
+		m_unk0xac->FUN_004bee30();
+		m_unk0xb4 = m_unk0xb4 / g_k0x52f7e0;
+		FUN_00410090(0, 2);
+		FUN_00410090(1, 2);
+		FUN_00410090(2, 2);
+	}
 
-	m_lights.m_unk0x28 = m_unk0xb4;
-	cStartLightSet* lights = &m_lights;
-	lights->FUN_0040edb0();
+	FUN_inline_SetLevel(this, m_unk0xb4);
 	return 1;
 }
 

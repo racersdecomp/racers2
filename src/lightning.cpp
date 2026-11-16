@@ -419,68 +419,62 @@ cLightning::cLightning(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_desc = *(sLightningDesc*) p_desc;
 }
 
+// A colour value of the material description, built as a temporary and copied as one block.
+struct sLightningColour : public sMaterialColourValue {
+	sLightningColour(float p_r, float p_g, float p_b, float p_a)
+	{
+		m_r = p_r;
+		m_g = p_g;
+		m_b = p_b;
+		m_a = p_a;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x4fd730
 void cLightning::FUN_004a2f10()
 {
+	int i = 0;
+	sMaterialInfo material;
+
 	cObject::FUN_004a2f10();
 
-	sLightningMaterial material;
-	material.m_dw[12] = 0x3f800000;
-	material.m_dw[13] = 0x3f800000;
-	material.m_dw[14] = 0x3f800000;
-	material.m_dw[15] = 0x3f800000;
-	material.m_dw[18] = 4;
-
+	material.m_diffuse = sLightningColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_ambient = sLightningColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_specular = sLightningColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_emissive = sLightningColour(1.0f, 1.0f, 1.0f, 1.0f);
+	material.m_power = 0.0f;
+	material.m_unk0x44 = 0.0f;
+	material.m_unk0x48 = 4;
 	m_unk0x20b4 = 1;
-	cLightningRenderer* renderer = (cLightningRenderer*) g_unk0x549dfc;
-	m_unk0x20a8 = renderer->FUN_004c0770(&material, 0);
-	renderer = (cLightningRenderer*) g_unk0x549dfc;
-	m_unk0x20ac = renderer->FUN_004c0b70("game data\\common\\textures\\lightning.tga", 0, -1, 1, 1);
-	renderer = (cLightningRenderer*) g_unk0x549dfc;
-	m_unk0x20b0 = renderer->FUN_004c0b70("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", 0, -1, 1, 1);
+	m_unk0x20a8 = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c0770(&material, 0);
+	m_unk0x20ac = ((cLightningRenderer*) g_unk0x549dfc)
+					  ->FUN_004c0b70("game data\\common\\textures\\lightning.tga", 0, -1, 1, 1);
+	m_unk0x20b0 = ((cLightningRenderer*) g_unk0x549dfc)
+					  ->FUN_004c0b70("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", 0, -1, 1, 1);
 
 	sVec3 delta = m_desc.m_end;
 	delta.m_x -= m_desc.m_start.m_x;
 	delta.m_y -= m_desc.m_start.m_y;
 	delta.m_z -= m_desc.m_start.m_z;
-	if ((delta.m_x * delta.m_x + delta.m_y * delta.m_y + delta.m_z * delta.m_z) < 0.001f) {
+	if (delta.m_x * delta.m_x + (delta.m_y * delta.m_y + delta.m_z * delta.m_z) < 0.001f) {
 		m_desc.m_end = m_desc.m_start;
-		m_desc.m_end.m_x = m_desc.m_end.m_x + 1.0f;
+		m_desc.m_end.m_x += 1.0f;
 	}
 
-	int i = 0;
-	do {
-		sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
-		m_unk0x20b8[i] = node;
-		if (node) {
-			sVec3* pos = &m_desc.m_start;
-			if (i != 0) {
-				pos = &m_desc.m_end;
-			}
-
-			node->m_unk0x10 = *pos;
-			// The texture and its coordinates (0, 1), (1, 0), built without sVec2's constructor.
-			sLightningTexture tex;
-			tex.m_texture = m_unk0x20b0;
-			tex.m_uv[0] = 0.0f;
-			tex.m_uv[1] = 1.0f;
-			tex.m_uv[2] = 1.0f;
-			tex.m_uv[3] = 0.0f;
-			*(sLightningTexture*) &node->m_unk0x20 = tex;
-			node->FUN_inline_SetSize(m_desc.m_unk0x6c, m_desc.m_unk0x6c);
-			node->m_unk0x48 = 4;
-			*(float*) &node->m_unk0x44 = -0.01f;
+	for (; i < 2; i++) {
+		m_unk0x20b8[i] = g_unk0x67a318.FUN_004bd4f0();
+		if (m_unk0x20b8[i]) {
+			sVec3* pos = &m_unk0x20b8[i]->m_unk0x10;
+			*pos = i == 0 ? m_desc.m_start : m_desc.m_end;
+			m_unk0x20b8[i]->m_unk0x20 = sUnk0x67a318Tex(m_unk0x20b0, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+			m_unk0x20b8[i]->FUN_inline_SetSize(m_desc.m_unk0x6c, m_desc.m_unk0x6c);
+			m_unk0x20b8[i]->m_unk0x48 = 4;
+			*(float*) &m_unk0x20b8[i]->m_unk0x44 = -0.01f;
 		}
+	}
 
-		i++;
-	} while (i < 2);
-
-	i = 0;
-	if (0 < m_desc.m_numBolts) {
-		do {
-			m_unk0x058[i].FUN_004fc770(&m_desc, m_unk0x20a8, m_unk0x20ac);
-			i++;
-		} while (i < m_desc.m_numBolts);
+	for (i = 0; i < m_desc.m_numBolts; i++) {
+		m_unk0x058[i].FUN_004fc770(&m_desc, m_unk0x20a8, m_unk0x20ac);
 	}
 
 	VTable0x18(0.0f);
