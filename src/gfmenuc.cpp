@@ -106,6 +106,22 @@ inline sSpriteTexEntry* FUN_inline_Template(int p_index)
 	return g_unk0x554488->FUN_inline_Entry(p_index);
 }
 
+// A sprite colour built byte by byte (r, g, b, a in memory order).
+struct sGfColour {
+	sGfColour(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
+	{
+		m_r = p_r;
+		m_g = p_g;
+		m_b = p_b;
+		m_a = p_a;
+	}
+
+	unsigned char m_r;
+	unsigned char m_g;
+	unsigned char m_b;
+	unsigned char m_a;
+};
+
 // FUNCTION: LEGORACERS2 0x4122d0
 cGfMenuC::cGfMenuC()
 {
@@ -167,11 +183,12 @@ void cGfMenuC::FUN_004123b0()
 	}
 }
 
-// Creates the sprites of the icons that have an angle. p_fade 0: the main set (and the centre icon
+/// Creates the sprites of the icons that have an angle. p_fade 0: the main set (and the centre icon
 // and its shadow); 1: the fading copy.
 // FUNCTION: LEGORACERS2 0x4123e0
 void cGfMenuC::FUN_004123e0(int p_fade)
 {
+	sUnk0x554488* entries = g_unk0x554488;
 	sSpriteDescV desc;
 	desc.m_unk0x44 = 7;
 	desc.m_mode = 1;
@@ -179,25 +196,25 @@ void cGfMenuC::FUN_004123e0(int p_fade)
 	int created = 0;
 	for (int i = 0; i < 6; i++) {
 		if (m_angles[i] >= 0.0f) {
-			if (p_fade == 0) {
-				m_icons[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-				m_icons[i]->FUN_004b3070(4);
-				m_icons[i]->FUN_004b2f30(&g_unk0x55e648);
-				m_shadows[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-				m_shadows[i]->FUN_004b3070(3);
-				m_shadows[i]->FUN_004b2f30(&g_unk0x55e648);
-				unsigned int shadow = 0x80000000;
-				m_shadows[i]->FUN_004b3040(&shadow);
-			}
-			else {
+			if (p_fade) {
 				m_fadeIcons[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 				m_fadeIcons[i]->FUN_004b3070(4);
 				m_fadeIcons[i]->FUN_004b2f30(&g_unk0x55e648);
 				m_fadeShadows[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 				m_fadeShadows[i]->FUN_004b3070(3);
 				m_fadeShadows[i]->FUN_004b2f30(&g_unk0x55e648);
-				unsigned int shadow = 0x80000000;
-				m_fadeShadows[i]->FUN_004b3040(&shadow);
+				sGfColour shadow(0, 0, 0, 0x80);
+				m_fadeShadows[i]->FUN_004b3040((unsigned int*) &shadow);
+			}
+			else {
+				m_icons[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
+				m_icons[i]->FUN_004b3070(4);
+				m_icons[i]->FUN_004b2f30(&g_unk0x55e648);
+				m_shadows[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
+				m_shadows[i]->FUN_004b3070(3);
+				m_shadows[i]->FUN_004b2f30(&g_unk0x55e648);
+				sGfColour shadow(0, 0, 0, 0x80);
+				m_shadows[i]->FUN_004b3040((unsigned int*) &shadow);
 			}
 			created++;
 		}
@@ -210,20 +227,21 @@ void cGfMenuC::FUN_004123e0(int p_fade)
 			m_icons[6]->FUN_004b3070(2);
 			m_icons[6]->FUN_004b2e40(&g_unk0x55e610);
 			m_icons[6]->FUN_004b2f30(&g_unk0x55e618);
-			FUN_inline_SetTemplate(m_icons[6], FUN_inline_Template(249));
+			FUN_inline_SetTemplate(m_icons[6], entries->FUN_inline_Entry(249));
 		}
 		if (m_shadows[6] == 0) {
 			m_shadows[6] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 			m_shadows[6]->FUN_004b3070(1);
-			sVec2 size = g_unk0x55e618;
-			sVec2 pos;
-			pos.m_x = g_unk0x55e610.m_x + g_unk0x55e618.m_x * g_unk0x55e620.m_x;
-			pos.m_y = g_unk0x55e610.m_y + g_unk0x55e620.m_y * g_unk0x55e618.m_y;
+			sVec2 pos = g_unk0x55e610;
+			sVec2 offset = g_unk0x55e618;
+			offset.m_x *= g_unk0x55e620.m_x;
+			offset.m_y *= g_unk0x55e620.m_y;
+			pos += offset;
 			m_shadows[6]->FUN_004b2e40(&pos);
-			m_shadows[6]->FUN_004b2f30(&size);
-			unsigned int shadow = 0x80000000;
-			m_shadows[6]->FUN_004b3040(&shadow);
-			FUN_inline_SetTemplate(m_shadows[6], FUN_inline_Template(249));
+			m_shadows[6]->FUN_004b2f30(&g_unk0x55e618);
+			sGfColour shadow(0, 0, 0, 0x80);
+			m_shadows[6]->FUN_004b3040((unsigned int*) &shadow);
+			FUN_inline_SetTemplate(m_shadows[6], entries->FUN_inline_Entry(249));
 		}
 	}
 }

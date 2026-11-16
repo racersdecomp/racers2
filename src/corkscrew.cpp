@@ -793,41 +793,44 @@ void cCorkscrew::FUN_004852e0()
 	}
 }
 
+// p_out += p_v * p_s (the scale stays on the FPU).
+static inline void FUN_inline_CorkAddScaled(sVec3& p_out, const sVec3& p_v, float p_s)
+{
+	p_out.m_x = p_s * p_v.m_x + p_out.m_x;
+	p_out.m_y = p_s * p_v.m_y + p_out.m_y;
+	p_out.m_z = p_s * p_v.m_z + p_out.m_z;
+}
+
+static inline void FUN_inline_CorkScale(sVec3& p_out, const sVec3& p_v, float p_s)
+{
+	p_out.m_x = p_s * p_v.m_x;
+	p_out.m_y = p_s * p_v.m_y;
+	p_out.m_z = p_s * p_v.m_z;
+}
+
 // FUNCTION: LEGORACERS2 0x485520
 int cCorkscrew::VTable0x24()
 {
 	if (m_unk0x1a0 == 3) {
-		CS_V3(0x160).FUN_inline_Set(0.0f, 0.0f, 0.0f);
-		CS_V3(0x124).FUN_inline_Set(0.0f, 0.0f, 0.0f);
-		CS_V3(0x10c).FUN_inline_Set(0.0f, 0.0f, 0.0f);
-		CS_V3(0x154).FUN_inline_Set(0.0f, 0.0f, 0.0f);
+		CS_V3(0x160) = sVec3C(0.0f, 0.0f, 0.0f);
+		CS_V3(0x124) = sVec3C(0.0f, 0.0f, 0.0f);
+		CS_V3(0x10c) = sVec3C(0.0f, 0.0f, 0.0f);
+		CS_V3(0x154) = sVec3C(0.0f, 0.0f, 0.0f);
 
-		sCorkHit hit;
-		if (m_unk0x208->FUN_0048d880((sContact*) &hit)) {
+		sContact hit;
+		if (m_unk0x208->FUN_0048d880(&hit)) {
 			m_unk0x1b8 = hit.m_unk0x0c;
 			float back = hit.m_unk0x24 - 1.2f;
 
-			sVec3 target = *((cMobileBody&) *m_unk0x208).GetPos();
-			float neg = -back;
-			sVec3 axis = *(sVec3*) ((char*) m_unk0x208 + 0x194);
-			target.m_x = neg * axis.m_x + target.m_x;
-			target.m_y = neg * axis.m_y + target.m_y;
-			target.m_z = neg * axis.m_z + target.m_z;
-			target.m_x = target.m_x - m_pos.m_x;
-			target.m_y = target.m_y - m_pos.m_y;
-			target.m_z = target.m_z - m_pos.m_z;
+			sVec3 target = *((cMobileBody*) ((char*) m_unk0x208 + 0x58))->GetPos();
+			FUN_inline_CorkAddScaled(target, *(sVec3*) ((char*) m_unk0x208 + 0x194), -back);
+			target -= m_pos;
 			target.FUN_004a4c80();
 
-			float speed = m_unk0x1e8;
-			m_unk0x20c.m_x = speed * target.m_x;
-			m_unk0x20c.m_y = target.m_y * speed;
-			m_unk0x20c.m_z = target.m_z * speed;
+			FUN_inline_CorkScale(m_unk0x20c, target, m_unk0x1e8);
 
-			sVec3 trail = *((cMobileBody&) *m_unk0x208).GetPos();
-			float negBack = -hit.m_unk0x24;
-			trail.m_x = negBack * axis.m_x + trail.m_x;
-			trail.m_y = negBack * axis.m_y + trail.m_y;
-			trail.m_z = negBack * axis.m_z + trail.m_z;
+			sVec3 trail = *((cMobileBody*) ((char*) m_unk0x208 + 0x58))->GetPos();
+			FUN_inline_CorkAddScaled(trail, *(sVec3*) ((char*) m_unk0x208 + 0x194), -hit.m_unk0x24);
 			m_unk0x1dc = m_unk0x1b8;
 			FUN_00485160(&trail, 0);
 			return 0;
