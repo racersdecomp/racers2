@@ -189,7 +189,7 @@ int cStealth::VTable0x18(float p_time)
 				}
 			}
 			m_unk0x190->m_unk0x70 = p_time;
-			return one;
+			break;
 		case 1:
 			m_unk0x194 += p_time;
 			if (m_unk0x194 > g_unk0x533d5c) {
@@ -198,7 +198,7 @@ int cStealth::VTable0x18(float p_time)
 				m_unk0x19c = m_unk0x190->FUN_inline_Unk0x70();
 				m_unk0x1a0 = 0;
 				m_unk0x190->m_unk0x80 = one;
-				return one;
+				break;
 			}
 			break;
 		case 0:
