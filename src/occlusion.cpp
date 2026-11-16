@@ -1133,6 +1133,16 @@ int __cdecl FUN_004d4ec0(int p_x, int p_y)
 	return 1;
 }
 
+// Stores the 2-bit visibility of the cell (p_x, p_y) in a row of the table.
+inline void FUN_inline_SetVisibility(sOcclusionRow* p_row, int p_x, int p_y, int p_value)
+{
+	unsigned int index = (p_y << p_row->m_log2Width) + p_x;
+	int shift = (index & 3) << 1;
+	unsigned char* cell = p_row->m_cells + (index >> 2);
+	unsigned char keep = ~(3 << shift) & *cell;
+	*cell = keep | ((p_value & 3) << shift);
+}
+
 // Casts the visibility rays between two cells' boxes. Returns 2 if every ray from the first box
 // to the second is blocked by the terrain, 1 if they are only partly visible (checked against the
 // quads), 0 if visible.
@@ -1140,128 +1150,95 @@ int __cdecl FUN_004d4ec0(int p_x, int p_y)
 void cUnk0x67bafc::FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2)
 {
 	sOcclusionRow* row = (sOcclusionRow*) ((char*) m_rowsBase + (m_width * p_y2 + p_x2) * m_numLevels * 8);
-	unsigned char* byte;
-	unsigned char keep;
-	unsigned char value;
-	int shift;
 	if (p_x2 == p_x1 && p_y2 == p_y1) {
-		unsigned int index = (p_y1 << (row->m_log2Width & 0x1f)) + p_x1;
-		shift = (index & 3) << 1;
-		byte = row->m_cells + (index >> 2);
-		keep = ~(3 << shift) & *byte;
-		value = 0;
+		FUN_inline_SetVisibility(row, p_x1, p_y1, 0);
 	}
 	else {
 		g_unk0x67b858 = p_terrain;
+		sVec3 dir;
+		dir.m_y = 0.0f;
 		int result = FUN_004d5310(p_terrain, p_x1, p_y1, p_x2, p_y2);
 		if (result != 0) {
+			// Walk the 16 rays between the corners of the two cells and collect the undrawn grids they cross.
 			g_unk0x67ba6c = 0;
-			unsigned int a = 0;
-			do {
-				unsigned int b = 0;
-				do {
-					int sh = m_unk0xf4;
-					float startX = (float) (int) ((p_x2 + (a & 1)) << (sh & 0x1f));
-					float startZ = (float) (int) (((b & 1) + p_y2) << (sh & 0x1f));
-					float dirX = (float) (((((int) a >> 1) + p_x1) << (sh & 0x1f))) - startX;
-					float dirZ = (float) (((((int) b >> 1) + p_y1) << (sh & 0x1f))) - startZ;
-					FUN_004f88f0(startX, startZ, dirX, dirZ, TERRAIN_INT(p_terrain, 0x1bc), TERRAIN_INT(p_terrain, 0x1c0),
-						FUN_004d4ec0);
-					b++;
-				} while ((int) b < 4);
-				a++;
-			} while ((int) a < 4);
+			int a;
+			for (a = 0; a < 4; a++) {
+				for (int b = 0; b < 4; b++) {
+					sVec3 start;
+					start.m_x = (float) ((p_x2 + (a & 1)) << m_unk0xf4);
+					start.m_z = (float) ((p_y2 + (b & 1)) << m_unk0xf4);
+					dir.m_x = (float) ((p_x1 + (a >> 1)) << m_unk0xf4);
+					dir.m_z = (float) ((p_y1 + (b >> 1)) << m_unk0xf4);
+					dir.m_x -= start.m_x;
+					dir.m_z -= start.m_z;
+					FUN_004f88f0(start.m_x, start.m_z, dir.m_x, dir.m_z, TERRAIN_INT(p_terrain, 0x1bc),
+						TERRAIN_INT(p_terrain, 0x1c0), FUN_004d4ec0);
+				}
+			}
 
+			// The first grid of each group of touching grids.
 			int groups = 0;
-			if (0 < g_unk0x67ba6c) {
-				int i = 0;
-				sOcclusionGrid* grid = &g_unk0x67b868[0];
-				int count = g_unk0x67ba6c;
-				do {
-					int j = 0;
-					if (&g_unk0x67b868[0] < grid) {
-						sOcclusionGrid* other = &g_unk0x67b868[0];
-						do {
-							int dx = abs(other->m_x - grid->m_x);
-							if (dx < 0) {
-								dx = -dx;
-							}
-							if (dx < 2) {
-								int dy = other->m_y - grid->m_y;
-								if (dy < 0) {
-									dy = -dy;
-								}
-								if (dy < 2) {
-									break;
-								}
-							}
-							j++;
-							other++;
-						} while (j < i);
-						count = g_unk0x67ba6c;
+			int i;
+			for (i = 0; i < g_unk0x67ba6c; i++) {
+				int j;
+				for (j = 0; j < i; j++) {
+					if (abs(g_unk0x67b868[j].m_x - g_unk0x67b868[i].m_x) < 2 &&
+						abs(g_unk0x67b868[j].m_y - g_unk0x67b868[i].m_y) < 2) {
+						break;
 					}
-					if (j == i) {
-						grid->m_group = 1;
-						groups++;
-					}
-					i++;
-					grid++;
-				} while (i < count);
+				}
 
-				if (0 < groups) {
-					i = 0;
-					sOcclusionCell* cell = &m_grid[0][(p_y2 << m_log2Width) + p_x2];
-					sOcclusionGrid* g = &g_unk0x67b868[0];
-					do {
-						int sh = m_unk0xf4;
-						int gx = g->m_x >> (sh & 0x1f);
-						int gy = g->m_y >> (sh & 0x1f);
-						float boxB[24];
-						float boxG[24];
-						cell->FUN_004d5da0(boxB, m_unk0xc8);
-						m_grid[0][(gy << m_log2Width) + gx].FUN_004d5da0(boxG, 0.0f);
-						int outer = 4;
-						float* from = &boxB[12];
-						do {
-							int inner = 4;
-							float* to = &boxG[12];
-							do {
-								float t = 1.0f;
-								sVec3 out1;
-								sVec3 out2;
-								if (((sUnk0x4faef0Owner*) p_terrain)->FUN_004d6160(from, to, &t, &out1.m_x, &out2.m_x) == 0) {
-									goto done;
-								}
-								inner++;
-								to += 3;
-							} while (inner < 8);
-							outer++;
-							from += 3;
-						} while (outer < 8);
-					done:
-						if (outer != 8) {
-							int visible = FUN_004d5310(p_terrain, p_x1, p_y1, gx, gy);
-							if (visible == 0) {
-								result = 0;
+				if (j == i) {
+					g_unk0x67b868[i].m_group = 1;
+					groups++;
+				}
+			}
+
+			if (groups > 0) {
+				sOcclusionCell* cell = &m_grid[0][(p_y2 << m_log2Width) + p_x2];
+				for (i = 0; i < g_unk0x67ba6c; i++) {
+					int gx = g_unk0x67b868[i].m_x >> m_unk0xf4;
+					int gy = g_unk0x67b868[i].m_y >> m_unk0xf4;
+					float boxB[24];
+					float boxG[24];
+					sOcclusionCell* other = &m_grid[0][(gy << m_log2Width) + gx];
+					cell->FUN_004d5da0(boxB, m_unk0xc8);
+					other->FUN_004d5da0(boxG, 0.0f);
+					int outer;
+					for (outer = 4; outer < 8; outer++) {
+						int inner;
+						for (inner = 4; inner < 8; inner++) {
+							float t = 1.0f;
+							sVec3 out1;
+							sVec3 out2;
+							if (((sUnk0x4faef0Owner*) p_terrain)
+									->FUN_004d6160(&boxB[outer * 3], &boxG[inner * 3], &t, &out1.m_x, &out2.m_x) == 0) {
 								break;
 							}
-							if (visible == 1) {
-								result = 1;
-							}
 						}
-						i++;
-						g++;
-					} while (i < g_unk0x67ba6c);
+
+						if (inner < 8) {
+							break;
+						}
+					}
+
+					if (outer != 8) {
+						int visible = FUN_004d5310(p_terrain, p_x1, p_y1, gx, gy);
+						if (visible == 0) {
+							result = 0;
+							break;
+						}
+
+						if (visible == 1) {
+							result = 1;
+						}
+					}
 				}
 			}
 		}
-		unsigned int index = (p_y1 << (row->m_log2Width & 0x1f)) + p_x1;
-		shift = (index & 3) << 1;
-		byte = row->m_cells + (index >> 2);
-		keep = ~(3 << shift) & *byte;
-		value = (unsigned char) result & 3;
+
+		FUN_inline_SetVisibility(row, p_x1, p_y1, result);
 	}
-	*byte = keep | value << shift;
 }
 
 // FUNCTION: LEGORACERS2 0x4d5310

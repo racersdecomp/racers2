@@ -218,9 +218,8 @@ sContact* sHullHits::FUN_0050b910(sHullVertex* p_v)
 	}
 
 	int slot = n;
-	int head = m_unk0x2c0[1];
-	if (head >= 0) {
-		slot = head;
+	if (m_unk0x2c0[1] >= 0) {
+		slot = m_unk0x2c0[1];
 		m_unk0x2c0[1] = (int) m_verts[slot];
 	}
 	m_numB = n + 1;
@@ -444,18 +443,6 @@ void sHullHits::FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b)
 	}
 }
 
-// match-only: an inline twin of the cross product 0x4d5be0 (this = a x b, stored z, x, y), as the original
-// expands it in 0x50bfd0 (the same twin occlusion.cpp's sOccVec has). The original's inliner budget runs out
-// there: the first two edge dots are expanded, the third is a call of 0x431ef0 - written by hand below.
-struct sHullVec : public sVec3 {
-	void FUN_inline_Cross(const sVec3& p_a, const sVec3& p_b)
-	{
-		m_z = p_b.m_y * p_a.m_x - p_a.m_y * p_b.m_x;
-		m_x = p_b.m_z * p_a.m_y - p_b.m_y * p_a.m_z;
-		m_y = p_a.m_z * p_b.m_x - p_b.m_z * p_a.m_x;
-	}
-};
-
 // A ray against the triangle: hits when the ray starts in front of the plane, points into it, the
 // hit is nearer than the t in p_c's depth field and lies inside the three edges. Fills the record p_c.
 // FUNCTION: LEGORACERS2 0x50bfd0
@@ -464,65 +451,53 @@ int sHullTriangle::FUN_0050bfd0(void* p_a, void* p_b, void* p_c)
 	sVec3* origin = (sVec3*) p_a;
 	sVec3* dir = (sVec3*) p_b;
 	sContact* out = (sContact*) p_c;
-	sVec3* n = &m_normal;
-	float denom;
 
-	// every chain is written with the original's grouping (read from its x87 code): dots are (z + y) + x
-	float t = m_d - (((n->m_z * origin->m_z) + (n->m_y * origin->m_y)) + (origin->m_x * n->m_x));
-	if (t > 0.0000001f) {
-		return 0;
-	}
-	denom = ((n->m_z * dir->m_z) + (n->m_y * dir->m_y)) + (dir->m_x * n->m_x);
-	if (denom > -0.0000001f) {
-		return 0;
-	}
-	t = t / denom;
-	if (t > out->m_unk0x24 || t < 0.0f) {
-		return 0;
-	}
+	float dist = m_d - origin->FUN_inline_Dot(m_normal);
+	if (dist <= 0.0000001f) {
+		float denom = dir->FUN_inline_Dot(m_normal);
+		if (denom > -0.0000001f) {
+			return 0;
+		}
 
-	sVec3 h = *origin;
-	h.m_x = t * dir->m_x + h.m_x;
-	h.m_y = t * dir->m_y + h.m_y;
-	h.m_z = t * dir->m_z + h.m_z;
+		float t = dist / denom;
+		if (t <= out->m_unk0x24 && t >= 0.0f) {
+			sVec3 h = *origin;
+			h.m_x = t * dir->m_x + h.m_x;
+			h.m_y = t * dir->m_y + h.m_y;
+			h.m_z = t * dir->m_z + h.m_z;
 
-	sHullVertex* v1 = m_verts[1];
-	sVec3 e = v1->m_unk0x00;
-	sHullVertex* v0 = m_verts[0];
-	sVec3 r = v0->m_unk0x00;
-	sHullVec c;
-	e -= r;
-	r -= h;
-	c.FUN_inline_Cross(r, e);
-	if (((c.m_z * n->m_z) + (c.m_y * n->m_y)) + (c.m_x * n->m_x) < -0.0000001f) {
-		return 0;
-	}
-
-	e = m_verts[2]->m_unk0x00;
-	r = v1->m_unk0x00;
-	e -= r;
-	r -= h;
-	c.FUN_inline_Cross(r, e);
-	if (((c.m_z * n->m_z) + (c.m_y * n->m_y)) + (c.m_x * n->m_x) < -0.0000001f) {
-		return 0;
-	}
-
-	e = v0->m_unk0x00;
-	r = m_verts[2]->m_unk0x00;
-	e -= r;
-	r -= h;
-	c.FUN_inline_Cross(r, e);
-	// match-only: the third dot as a call (the original's budget cut, see sHullVec)
-	if (n->FUN_00431ef0(c) < -0.0000001f) {
-		return 0;
+			sVec3 e = m_verts[1]->m_unk0x00;
+			sVec3 r = m_verts[0]->m_unk0x00;
+			e -= r;
+			r -= h;
+			sVec3 c;
+			c.FUN_inline_Cross(r, e);
+			if (m_normal.FUN_inline_Dot(c) >= -0.0000001f) {
+				e = m_verts[2]->m_unk0x00;
+				r = m_verts[1]->m_unk0x00;
+				e -= r;
+				r -= h;
+				c.FUN_inline_Cross(r, e);
+				if (m_normal.FUN_inline_Dot(c) >= -0.0000001f) {
+					e = m_verts[0]->m_unk0x00;
+					r = m_verts[2]->m_unk0x00;
+					e -= r;
+					r -= h;
+					c.FUN_inline_Cross(r, e);
+					if (m_normal.FUN_00431ef0(c) >= -0.0000001f) {
+						out->m_unk0x24 = t;
+						out->m_unk0x0c = m_normal;
+						out->m_unk0x00 = h;
+						FUN_inline_SetTriangle(out, this);
+						out->m_unk0x18 = m_normal;
+						return 1;
+					}
+				}
+			}
+		}
 	}
 
-	out->m_unk0x24 = t;
-	out->m_unk0x0c = *n;
-	FUN_inline_SetTriangle(out, this);
-	out->m_unk0x00 = h;
-	out->m_unk0x18 = *n;
-	return 1;
+	return 0;
 }
 
 // The corner with the smallest dot product with p_dir.
@@ -691,32 +666,16 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 
 	// Axis 1: the box's axis 0.
 	p_out->m_axis = *A0;
-	p_out->m_radius = p_box->m_half.m_x;
+	float h0 = p_box->m_half.m_x;
+	p_out->m_radius = h0;
 	{
 		float s = ((rel.m_z * p_out->m_axis.m_z) + (rel.m_y * p_out->m_axis.m_y)) + (rel.m_x * p_out->m_axis.m_x);
 		float t1 = e01a0 + s;
 		float t2 = e02a0 + s;
-		float lo;
-		float hi;
-		if (s <= t1) {
-			lo = s;
-		} else {
-			lo = t1;
-		}
-		p_out->m_min = lo;
-		if (t2 < lo) {
-			lo = t2;
-		}
-		p_out->m_min = lo;
-		hi = s;
-		if (s <= t1) {
-			hi = t1;
-		}
-		p_out->m_max = hi;
-		if (hi <= t2) {
-			hi = t2;
-		}
-		p_out->m_max = hi;
+		p_out->m_min = s > t1 ? t1 : s;
+		p_out->m_min = p_out->m_min > t2 ? t2 : p_out->m_min;
+		p_out->m_max = s <= t1 ? t1 : s;
+		p_out->m_max = p_out->m_max <= t2 ? t2 : p_out->m_max;
 	}
 	if (p_out->FUN_0050d740()) {
 		return 0;
@@ -727,32 +686,16 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 	float e01a1 = ((e01z * A1->m_z) + (e01y * A1->m_y)) + (e01x * A1->m_x);
 	float e02a1 = ((e02z * A1->m_z) + (e02y * A1->m_y)) + (e02x * A1->m_x);
 	p_out->m_axis = *A1;
-	p_out->m_radius = p_box->m_half.m_y;
+	float h1 = p_box->m_half.m_y;
+	p_out->m_radius = h1;
 	{
 		float s = ((rel.m_z * p_out->m_axis.m_z) + (rel.m_y * p_out->m_axis.m_y)) + (rel.m_x * p_out->m_axis.m_x);
 		float t1 = e01a1 + s;
 		float t2 = e02a1 + s;
-		float lo;
-		float hi;
-		if (s <= t1) {
-			lo = s;
-		} else {
-			lo = t1;
-		}
-		p_out->m_min = lo;
-		if (t2 < lo) {
-			lo = t2;
-		}
-		p_out->m_min = lo;
-		hi = s;
-		if (s <= t1) {
-			hi = t1;
-		}
-		p_out->m_max = hi;
-		if (hi <= t2) {
-			hi = t2;
-		}
-		p_out->m_max = hi;
+		p_out->m_min = s > t1 ? t1 : s;
+		p_out->m_min = p_out->m_min > t2 ? t2 : p_out->m_min;
+		p_out->m_max = s <= t1 ? t1 : s;
+		p_out->m_max = p_out->m_max <= t2 ? t2 : p_out->m_max;
 	}
 	if (p_out->FUN_0050d740()) {
 		return 0;
@@ -764,32 +707,16 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 	float e01a2 = ((e01y * A2->m_y) + (e01x * A2->m_x)) + (e01z * A2->m_z);
 	float e02a2 = ((e02y * A2->m_y) + (e02x * A2->m_x)) + (e02z * A2->m_z);
 	p_out->m_axis = *A2;
-	p_out->m_radius = p_box->m_half.m_z;
+	float h2 = p_box->m_half.m_z;
+	p_out->m_radius = h2;
 	{
 		float s = ((rel.m_z * p_out->m_axis.m_z) + (rel.m_y * p_out->m_axis.m_y)) + (rel.m_x * p_out->m_axis.m_x);
 		float t1 = e01a2 + s;
 		float t2 = e02a2 + s;
-		float lo;
-		float hi;
-		if (s <= t1) {
-			lo = s;
-		} else {
-			lo = t1;
-		}
-		p_out->m_min = lo;
-		if (t2 < lo) {
-			lo = t2;
-		}
-		p_out->m_min = lo;
-		hi = s;
-		if (s <= t1) {
-			hi = t1;
-		}
-		p_out->m_max = hi;
-		if (hi <= t2) {
-			hi = t2;
-		}
-		p_out->m_max = hi;
+		p_out->m_min = s > t1 ? t1 : s;
+		p_out->m_min = p_out->m_min > t2 ? t2 : p_out->m_min;
+		p_out->m_max = s <= t1 ? t1 : s;
+		p_out->m_max = p_out->m_max <= t2 ? t2 : p_out->m_max;
 	}
 	if (p_out->FUN_0050d740()) {
 		return 0;

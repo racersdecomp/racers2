@@ -41,6 +41,16 @@ inline float FUN_inline_FxRandScaled(float p_scale)
 	return r->m_float0.FUN_0043bcb0() * p_scale;
 }
 
+// The same with the generator as an argument (the getter call then comes before the scale).
+inline float FUN_inline_FxRandScaled2(float p_scale, cRandom* p_rnd)
+{
+	if (p_rnd->m_unk0x48 == 0) {
+		return 0.0f;
+	}
+
+	return p_rnd->m_float0.FUN_0043bcb0() * p_scale;
+}
+
 // Own-unit constants.
 // GLOBAL: LEGORACERS2 0x532d48
 const float c_fxTimeScale = 0.001f;
@@ -769,6 +779,44 @@ void cFxHosted::VTable0x10()
 	}
 }
 
+// The cMobileBody of a hosted effect's object (at +0x58; no null test in the original).
+inline cMobileBody* FUN_inline_FxBody(cFxHost* p_host)
+{
+	return (cMobileBody*) ((char*) p_host + 0x58);
+}
+
+// Sets the body's momentum from a velocity (momentum = velocity * mass), then derives the velocities.
+// match-only: the original CALLS the vector `*=` 0x43d1d0 here (a nested inline share cut, I2: about 13 more
+// inline sites after this one would give it; inlprobe: share 83..94 IL). A body defined under inline_depth(0)
+// is itself inlined but its own call sites stay calls (I4).
+#pragma inline_depth(0)
+inline void FUN_inline_FxSetVelocity(cMobileBody* p_body, const sVec3& p_vel)
+{
+	p_body->m_unk0xa8 = p_vel;
+	p_body->m_unk0xa8 *= p_body->m_unk0x120;
+	p_body->FUN_004a64c0();
+}
+#pragma inline_depth()
+
+// Sets the body's angular momentum from an angular velocity given in world space.
+inline void FUN_inline_FxSetSpin(cMobileBody* p_body, const sVec3& p_spin)
+{
+	p_body->m_unk0xb4 = p_spin;
+	sMatrix33 inverse;
+	inverse.FUN_004a5150(p_body->m_unk0xd8);
+	p_body->m_unk0xb4.FUN_004a4e00(inverse);
+	p_body->FUN_004a64c0();
+}
+
+struct sFxVec : sVec3 {
+	sFxVec(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x4725d0
 void cFxHosted::FUN_004725d0(sVec3* p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e)
 {
@@ -801,11 +849,9 @@ void cFxHosted::FUN_004725d0(sVec3* p_pos, cModel* p_model, float p_b, int p_c, 
 		m_unk0x1c4 = (float) (int) g_unk0x579140 * 10.0f;
 	}
 
-	float a = FUN_inline_FxRandScaled(c_fxPi + c_fxPi);
-	float b = FUN_inline_FxRandScaled(p_e) + 3.1415927f;
-	float r3 = FUN_inline_FxRandScaled(scale);
-	float r4 = FUN_inline_FxRandScaled(scale);
-	float r5 = FUN_inline_FxRandScaled(scale);
+	float a = FUN_inline_FxRandScaled2(c_fxPi + c_fxPi, FUN_004b99b0());
+	float b = FUN_inline_FxRandScaled(p_e) + c_fxPi;
+	sFxVec rnd(FUN_inline_FxRandScaled(scale), FUN_inline_FxRandScaled(scale), FUN_inline_FxRandScaled(scale));
 	// The original keeps sin(b) on the FPU stack (extended precision, never rounded to a float) and
 	// rounds each direction component to a float before adding the random offset (rt9: storing sin(b)
 	// in a float local moved a demo AI racer's collision by 1 ulp at frame 34026).
@@ -813,27 +859,19 @@ void cFxHosted::FUN_004725d0(sVec3* p_pos, cModel* p_model, float p_b, int p_c, 
 	dir.m_x = (float) (sin(a) * sin(b)) * p_d;
 	dir.m_y = -(cos(b) * p_d);
 	dir.m_z = (float) (cos(a) * sin(b)) * p_d;
-	cMobileBody* body = m_host;
-	body->m_unk0xa8.m_x = r5 + dir.m_x;
-	body->m_unk0xa8.m_y = r4 + dir.m_y;
-	body->m_unk0xa8.m_z = r3 + dir.m_z;
-	body->m_unk0xa8 *= body->m_unk0x120;
-	body->FUN_004a64c0();
-	float s6 = FUN_inline_FxRandScaled(10.0f);
+	dir.m_x = rnd.m_x + dir.m_x;
+	dir.m_y = rnd.m_y + dir.m_y;
+	dir.m_z = rnd.m_z + dir.m_z;
+	FUN_inline_FxSetVelocity(FUN_inline_FxBody(m_host), dir);
+	a = FUN_inline_FxRandScaled(10.0f);
 	float s7 = FUN_inline_FxRandScaled(10.0f);
 	float s8 = FUN_inline_FxRandScaled(10.0f);
-	body = m_host;
-	body->m_unk0xb4.m_x = s8;
-	body->m_unk0xb4.m_y = s7;
-	body->m_unk0xb4.m_z = s6;
-	sMatrix33 inverse;
-	inverse.FUN_004a5150(body->m_unk0xd8);
-	body->m_unk0xb4.FUN_004a4e00(inverse);
-	body->FUN_004a64c0();
-	body = m_host;
-	body->SetPos(p_pos);
+	dir.FUN_inline_Set(s8, s7, a);
+	FUN_inline_FxSetSpin(FUN_inline_FxBody(m_host), dir);
+	FUN_inline_FxBody(m_host)->SetPos(p_pos);
 	m_host->m_unk0x48->m_unk0x08 = p_model;
-	m_host->cObject::m_unk0x50 = m_host->m_unk0x48->m_unk0x08->m_radius;
+	float radius = m_host->m_unk0x48->m_unk0x08->m_radius;
+	m_host->cObject::m_unk0x50 = radius;
 	FUN_00472c80(1);
 	for (int i = 0; i < 110; i++) {
 		m_nodes[i] = 0;
