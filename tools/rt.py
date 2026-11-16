@@ -357,8 +357,8 @@ def env_key_text():
 
 
 # (rt10) Save fixtures: LR2_SAVES=<name> (a scenario's env) = the directory $LR2_SHARED/build-hook/rtsaves/<name>/ holding
-# a GameSave (+ LR2.cfg). Every launch gets a private copy as <run dir>/docs/Games/LEGO Racers 2/Saved Games/ and
-# lr2hook / lr2tap answer the game's "My Documents" query with <run dir>/docs (LR2HOOK_DOCS): the scenario starts from
+# a GameSave (+ LR2.cfg). Every launch gets a private copy as <docs>/Games/LEGO Racers 2/Saved Games/ (<docs> = build-hook/rtd/<id>, short: see saves_env) and
+# lr2hook / lr2tap answer the game's "My Documents" query with <docs> (LR2HOOK_DOCS): the scenario starts from
 # that saved game (CONTINUE GAME), every launch reads the same bytes, and nothing the game saves reaches the user's
 # documents. Fixtures are local-only (a player's save: never committed); a missing fixture stops the run.
 SAVES_DIR = SHARED / "build-hook" / "rtsaves"
@@ -401,12 +401,29 @@ def saves_env(rd, env):
     d = saves_fixture()
     if not d:
         return
-    sg = rd / "docs" / "Games" / "LEGO Racers 2" / "Saved Games"
+    # A SHORT directory: the game builds "<docs>\Games\LEGO Racers 2\Saved Games\LR2.cfg" in a 128-byte buffer
+    # (0x40a7d0 callers; cLR2App's constructor at start-up) - a docs dir under the run directory (~90 chars) overflowed
+    # it and crashed our exe in its static initialisers (rt10). Here: $LR2_SHARED/build-hook/rtd/<8 hex> (~45 chars).
+    import time
+    root = SAVES_DIR.parent / "rtd"
+    root.mkdir(parents=True, exist_ok=True)
+    for old in root.iterdir():  # leftovers of earlier launches (a day old): bounded size
+        try:
+            if time.time() - old.stat().st_mtime > 86400:
+                shutil.rmtree(old, ignore_errors=True)
+        except OSError:
+            pass
+    docs = root / hashlib.sha1(str(rd).encode()).hexdigest()[:8]
+    shutil.rmtree(docs, ignore_errors=True)
+    sg = docs / "Games" / "LEGO Racers 2" / "Saved Games"
+    if len(str(sg / "LR2.cfg")) > 120:
+        die(f"save fixture docs path too long for the game's 128-byte path buffer: {sg}")
     sg.mkdir(parents=True, exist_ok=True)
     for f in d.iterdir():
         if f.is_file():
             shutil.copyfile(f, sg / f.name)
-    env["LR2HOOK_DOCS"] = str(rd / "docs")
+    (rd / "docs.txt").write_text(str(docs) + "\n")
+    env["LR2HOOK_DOCS"] = str(docs)
 
 
 REFRESH_REF = os.environ.get("RT_REFRESH_REF") == "1"
