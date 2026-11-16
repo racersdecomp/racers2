@@ -206,13 +206,20 @@ def fold_sync(wt):
     before = set(git(wt, 'diff', '--name-only').splitlines())
     with PH('fold sync: build (cmp.sh)'):
         p = sh(['bash', '-c', 'source tools/env.sh && tools/cmp.sh >/dev/null 2>&1'], wt)
-    if not p.returncode:
+    built = not p.returncode
+    if built:
+        tree_after_build = git(wt, 'diff', 'HEAD', '--', '.', ':!' + GEN)
         with PH('fold sync: icffold --apply'):
             p = sh(['bash', '-c', 'source tools/env.sh && python tools/icffold.py --members --apply'], wt)
     if p.returncode:
         print('  icffold: skipped (%s)' % ((p.stdout + p.stderr).strip().splitlines() or ['failed'])[-1][:200])
         return []
+    # perfB: icffold changed nothing -> build/ already holds exactly this tree; precheck can skip its own cmp.sh
+    FOLD_STATE['built_clean'] = built and git(wt, 'diff', 'HEAD', '--', '.', ':!' + GEN) == tree_after_build
     return sorted(set(git(wt, 'diff', '--name-only').splitlines()) - before - {GEN})
+
+
+FOLD_STATE = {'built_clean': False}
 
 
 def record_fixes(wt, orig, head, tag):
@@ -351,8 +358,11 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
     delta = ''
     order_note, order_detail, equiv_note = '', [], ''
     if not nobuild:
-        with PH('precheck --base (build, reccmp, checks)'):
-            out = precheck(wt, '--base', orig)
+        # perfB: when the fold-sync build succeeded and icffold changed nothing, build/ already IS this tree: skip the
+        # second (no-op) cmp.sh; precheck still runs every check on that build (LR2_LAND_REBUILD=1: old behaviour)
+        reuse = FOLD_STATE['built_clean'] and not os.environ.get('LR2_LAND_REBUILD')
+        with PH('precheck --base (%s, reccmp, checks)' % ('reusing the fold-sync build' if reuse else 'build')):
+            out = precheck(wt, '--base', orig, *(['--no-build'] if reuse else []))
         PH.precheck_stages(out)
         after = parse(out)
         for k, (st, det) in after.items():
