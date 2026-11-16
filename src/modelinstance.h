@@ -39,6 +39,26 @@ public:
 		m_unk0xdc = 0;
 		m_unk0xe0 = 0;
 	}
+	// The same with the model file name given as a string (built in place; cGoldenBrick, 0x43b550).
+	cUnk0x48(cObject* p_owner, const char* p_name, const sVec3& p_pos, const sQuat& p_rot, int p_flag)
+		: m_owner(p_owner), m_unk0x08(0), m_name(p_name), m_rot(p_rot), m_pos(p_pos), m_unk0xa8(-1)
+	{
+		m_bits.m_bit0 = p_flag;
+		m_bits.m_bit1 = 0;
+		m_bits.m_bit2 = 0;
+		m_bits.m_bit3 = 1;
+		m_bits.m_bit4 = 0;
+		m_bits.m_bit5 = 0;
+		m_fade = 0.0f;
+		m_unk0xc4 = 1.0f / (g_unk0x549c78 - g_unk0x549c74);
+		m_near = g_unk0x549c74;
+		m_far = g_unk0x549c78;
+		m_bounds = 0;
+		m_unk0xd4 = -1;
+		m_unk0xd8 = 0;
+		m_unk0xdc = 0;
+		m_unk0xe0 = 0;
+	}
 
 	virtual ~cUnk0x48();          // vtable+0x00 (0x4a9870)
 	virtual void FUN_004a9bd0();  // vtable+0x04, draw

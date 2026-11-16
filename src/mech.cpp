@@ -358,64 +358,55 @@ void cMechBody::VTable0x3c(const sName24* p_name, void* p_data)
 // FUNCTION: LEGORACERS2 0x446790
 void cAIObject0x445ef0::FUN_00446790()
 {
-	cMechBody* body = m_unk0x1f4;
-	body->m_footsteps.m_on = 1;
+	sSkelFootsteps* steps = &m_unk0x1f4->m_footsteps;
+	steps->m_on = 1;
 	cSoundManager* sound = FUN_004af2f0(1);
-	static sSoundDesc thud(body->m_name, sName24("Thud"), sFileName("game data\\sounds\\mars\\bluemech\\foot.vag"));
-	static sSoundDesc piston(body->m_name, sName24("Piston"), sFileName("game data\\sounds\\mars\\bluemech\\pressure.vag"));
-	static sSoundDesc swivel(body->m_name, sName24("Swivel"), sFileName("game data\\sounds\\mars\\bluemech\\turner.vag"));
-	static sSoundDesc thud2(body->m_name, sName24("Thud2"), sFileName("game data\\sounds\\mars\\bluemech\\foot.vag"));
-	static sSoundDesc piston2(body->m_name, sName24("Piston2"), sFileName("game data\\sounds\\mars\\bluemech\\pressure.vag"));
-	static sSoundDesc swivel2(body->m_name, sName24("Swivel2"), sFileName("game data\\sounds\\mars\\bluemech\\turner.vag"));
+	sName24* owner = &m_unk0x1f4->m_name;
+	static sSoundDesc thud(*owner, "Thud", "game data\\sounds\\mars\\bluemech\\foot.vag");
+	static sSoundDesc piston(*owner, "Piston", "game data\\sounds\\mars\\bluemech\\pressure.vag");
+	static sSoundDesc swivel(*owner, "Swivel", "game data\\sounds\\mars\\bluemech\\turner.vag");
+	static sSoundDesc thud2(*owner, "Thud2", "game data\\sounds\\mars\\bluemech\\foot.vag");
+	static sSoundDesc piston2(*owner, "Piston2", "game data\\sounds\\mars\\bluemech\\pressure.vag");
+	static sSoundDesc swivel2(*owner, "Swivel2", "game data\\sounds\\mars\\bluemech\\turner.vag");
 	sound->VTable0x34(&thud, m_unk0x1f4, 0);
 	sound->VTable0x34(&piston, m_unk0x1f4, 0);
 	sound->VTable0x34(&swivel, m_unk0x1f4, 0);
 	sound->VTable0x34(&thud2, m_unk0x1f4, 0);
 	sound->VTable0x34(&piston2, m_unk0x1f4, 0);
 	sound->VTable0x34(&swivel2, m_unk0x1f4, 0);
-	sName24 nameA("Thud");
-	body->m_footsteps.m_voices[0] = sound->VTable0x44(m_unk0x1f4, &nameA);
-	sName24 nameB("Piston");
-	body->m_footsteps.m_voices[1] = sound->VTable0x44(m_unk0x1f4, &nameB);
-	sName24 nameC("Swivel");
-	body->m_footsteps.m_voices[2] = sound->VTable0x44(m_unk0x1f4, &nameC);
-	sName24 nameD("Thud2");
-	body->m_footsteps.m_voices[3] = sound->VTable0x44(m_unk0x1f4, &nameD);
-	sName24 nameE("Piston2");
-	body->m_footsteps.m_voices[4] = sound->VTable0x44(m_unk0x1f4, &nameE);
-	sName24 nameF("Swivel2");
-	body->m_footsteps.m_voices[5] = sound->VTable0x44(m_unk0x1f4, &nameF);
-	body->m_footsteps.m_numVoices = 6;
-	cSoundVoice** voice = &body->m_footsteps.m_voices[0];
-	int i = 6;
-	do {
-		(*voice)->VTable0x18(0.5f, 0.5f);
-		(*voice)->VTable0x1c(1.0f);
-		(*voice)->VTable0x08(0x80);
-		(*voice)->VTable0x38();
-		voice++;
-		i--;
-	} while (i != 0);
+	steps->m_voices[0] = sound->VTable0x44(m_unk0x1f4, &sName24("Thud"));
+	steps->m_voices[1] = sound->VTable0x44(m_unk0x1f4, &sName24("Piston"));
+	steps->m_voices[2] = sound->VTable0x44(m_unk0x1f4, &sName24("Swivel"));
+	steps->m_voices[3] = sound->VTable0x44(m_unk0x1f4, &sName24("Thud2"));
+	steps->m_voices[4] = sound->VTable0x44(m_unk0x1f4, &sName24("Piston2"));
+	steps->m_voices[5] = sound->VTable0x44(m_unk0x1f4, &sName24("Swivel2"));
+	steps->m_numVoices = 6;
+	for (int i = 0; i < 6; i++) {
+		steps->m_voices[i]->VTable0x18(0.5f, 0.5f);
+		steps->m_voices[i]->VTable0x1c(1.0f);
+		steps->m_voices[i]->VTable0x08(0x80);
+		steps->m_voices[i]->VTable0x38();
+	}
 
-	body->m_footsteps.m_numSteps = 6;
-	body->m_footsteps.m_steps[0].m_unk0x00 = 0.0f;
-	body->m_footsteps.m_steps[0].m_unk0x04 = 8.0f;
-	body->m_footsteps.m_steps[0].m_unk0x08 = 0;
-	body->m_footsteps.m_steps[1].m_unk0x00 = 2.0f;
-	body->m_footsteps.m_steps[1].m_unk0x04 = 0.0f;
-	body->m_footsteps.m_steps[1].m_unk0x08 = 1;
-	body->m_footsteps.m_steps[2].m_unk0x00 = 5.0f;
-	body->m_footsteps.m_steps[2].m_unk0x04 = 0.0f;
-	body->m_footsteps.m_steps[2].m_unk0x08 = 2;
-	body->m_footsteps.m_steps[3].m_unk0x00 = 15.0f;
-	body->m_footsteps.m_steps[3].m_unk0x04 = 8.0f;
-	body->m_footsteps.m_steps[3].m_unk0x08 = 3;
-	body->m_footsteps.m_steps[4].m_unk0x00 = 17.0f;
-	body->m_footsteps.m_steps[4].m_unk0x04 = 0.0f;
-	body->m_footsteps.m_steps[4].m_unk0x08 = 4;
-	body->m_footsteps.m_steps[5].m_unk0x00 = 20.0f;
-	body->m_footsteps.m_steps[5].m_unk0x04 = 0.0f;
-	body->m_footsteps.m_steps[5].m_unk0x08 = 5;
+	steps->m_numSteps = 6;
+	steps->m_steps[0].m_unk0x00 = 0.0f;
+	steps->m_steps[0].m_unk0x08 = 0;
+	steps->m_steps[0].m_unk0x04 = 8.0f;
+	steps->m_steps[1].m_unk0x00 = 2.0f;
+	steps->m_steps[1].m_unk0x08 = 1;
+	steps->m_steps[1].m_unk0x04 = 0.0f;
+	steps->m_steps[2].m_unk0x00 = 5.0f;
+	steps->m_steps[2].m_unk0x08 = 2;
+	steps->m_steps[2].m_unk0x04 = 0.0f;
+	steps->m_steps[3].m_unk0x00 = 15.0f;
+	steps->m_steps[3].m_unk0x08 = 3;
+	steps->m_steps[3].m_unk0x04 = 8.0f;
+	steps->m_steps[4].m_unk0x00 = 17.0f;
+	steps->m_steps[4].m_unk0x08 = 4;
+	steps->m_steps[4].m_unk0x04 = 0.0f;
+	steps->m_steps[5].m_unk0x00 = 20.0f;
+	steps->m_steps[5].m_unk0x08 = 5;
+	steps->m_steps[5].m_unk0x04 = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x447120
