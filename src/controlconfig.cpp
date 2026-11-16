@@ -652,41 +652,35 @@ int cControlConfig::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 			return 0;
 		}
 
-		if (row < 0xb) {
-			int offset = row * 8 - 0x10;
-			do {
-				if (row != m_editing) {
-					sCtlPair* other;
-					int other_slot;
-					if (type == 1) {
-						if (offset >= 0) {
-							other = m_config.m_pairs1;
-							other_slot = row - 2;
-						}
-						else {
-							other = m_config.m_pairs0;
-							other_slot = row;
-						}
+		for (; row < 0xb; row++) {
+			if (row != m_editing) {
+				sCtlPair* other;
+				int other_slot;
+				if (type == 1) {
+					if (row < 2) {
+						other = m_config.m_pairs0;
+						other_slot = row;
 					}
 					else {
-						other = m_config.m_pairs2;
+						other = m_config.m_pairs1;
 						other_slot = row - 2;
 					}
-
-					if (other[other_slot].m_value == replacement.m_value && other[other_slot].m_kind == replacement.m_kind) {
-						other[other_slot] = old;
-						const wchar_t* oldName = FUN_004155b0(type, &old);
-						if (oldName != 0) {
-							m_binds[row]->FUN_004b3980(oldName, 0xd, 0);
-						}
-
-						break;
-					}
+				}
+				else {
+					other = m_config.m_pairs2;
+					other_slot = row - 2;
 				}
 
-				offset += 8;
-				row++;
-			} while (offset < 0x48);
+				if (other[other_slot].m_value == replacement.m_value && other[other_slot].m_kind == replacement.m_kind) {
+					other[other_slot] = old;
+					const wchar_t* oldName = FUN_004155b0(type, &old);
+					if (oldName != 0) {
+						m_binds[row]->FUN_004b3980(oldName, 0xd, 0);
+					}
+
+					break;
+				}
+			}
 		}
 
 		base[slot] = replacement;
@@ -759,21 +753,16 @@ int cControlConfig::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 	}
 
 	int current = m_selected;
-	int next = current + step;
-	while (1) {
+	int next = current;
+	do {
+		next += step;
 		if (next < 0) {
 			next = 0xe;
 		}
 		else if (next >= 0xf) {
 			next = 0;
 		}
-
-		if (m_texts[next]->m_text[0] != 0) {
-			break;
-		}
-
-		next += step;
-	}
+	} while (m_texts[next]->m_text[0] == 0);
 
 	if (next != current) {
 		FUN_00416700(current, 0);
@@ -896,12 +885,15 @@ void cControlConfig::FUN_00416210()
 	wchar_t number[2];
 	number[0] = m_index + 0x31;
 	number[1] = 0;
+	cOverlayText* title = m_texts[0];
+	float top = m_posY;
 	sHudVec2 pos;
-	pos.m_y = (g_unk0x52fa84 + m_posY) + g_unk0x55e898;
 	pos.m_x = left;
-	m_texts[0]->FUN_004b3b10(0xa9, 0xd, 0);
-	m_texts[0]->FUN_004b3bb0(number, 1);
-	m_texts[0]->FUN_004b3d40((sVec2*) &pos, -1);
+	pos.m_y = (g_unk0x52fa84 + top) + g_unk0x55e898;
+	title->FUN_004b3b10(0xa9, 0xd, 0);
+	title->FUN_004b3bb0(number, 1);
+	title->FUN_004b3d40((sVec2*) &pos, -1);
+	pos.m_x = right;
 
 	int vals[3];
 	int ids[3];
@@ -943,7 +935,6 @@ void cControlConfig::FUN_00416210()
 		}
 	}
 
-	pos.m_x = right;
 	if (m_list1->m_active != 0) {
 		m_list1->VTable0x0c();
 	}
@@ -956,10 +947,11 @@ void cControlConfig::FUN_00416210()
 	sCtlPair* pairs;
 	int row;
 	if (type == 3) {
+		cOverlayText* text = m_texts[1];
 		pos.m_y = g_unk0x55e898 + pos.m_y;
 		pos.m_x = left;
-		m_texts[1]->FUN_004b3b10(0x33d, 9, 0);
-		m_texts[1]->FUN_004b3d40((sVec2*) &pos, -1);
+		text->FUN_004b3b10(0x33d, 9, 0);
+		text->FUN_004b3d40((sVec2*) &pos, -1);
 		int ids2[2];
 		ids2[0] = 0xe6;
 		ids2[1] = 0xe7;
@@ -1054,14 +1046,19 @@ void cControlConfig::FUN_00416210()
 
 	while (m_texts[m_selected]->m_text[0] == 0) {
 		m_selected = m_selected + 1;
-		if (m_selected > 0xe) {
+		if (m_selected >= 0xf) {
 			m_selected = 0;
 		}
 	}
 
 	for (int n = 0; n < 15; n++) {
 		if (m_texts[n]->m_text[0] != 0) {
-			FUN_00416700(n, n == m_selected);
+			if (n == m_selected) {
+				FUN_00416700(n, 1);
+			}
+			else {
+				FUN_00416700(n, 0);
+			}
 		}
 	}
 }
