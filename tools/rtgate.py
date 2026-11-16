@@ -49,7 +49,12 @@ def scenario(name, extra=()):
     its probe point (NOT-REACHED) although the same tree passes alone."""
     r = scenario_once(name, extra)
     if not r["ok"]:
-        r2 = scenario_once(name, extra)
+        # (rt7) the retry of a NOT-REACHED race gets a longer timeout: under load the key clock (frames <= 50 ms) and
+        # slow loading push the race start (~42 s game time) past the scenario's 70 s wall timeout (the ship of
+        # c28f2b2 failed twice so; the same tree passed alone). The race state stays 2 long after (the scripted
+        # player never finishes), so the probe still means "racing".
+        more = ["--timeout", "150"] if "NOT-REACHED" in r["why"] and name == "race" else []
+        r2 = scenario_once(name, list(extra) + more)
         r2["why"] += f" (retry; first: {r['why']})"
         r2["wall"] += r["wall"]
         r = r2 if r2["ok"] is not None or r["ok"] is None else r
