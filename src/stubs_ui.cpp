@@ -146,7 +146,7 @@ int g_unk0x53eed4[8] = { 0, 5, 2, 1, 3, 7, 6, 4 };
 int g_unk0x53eef4[8] = { 53, 54, 55, 56, 57, 58, 59, 60 };
 
 // GLOBAL: LEGORACERS2 0x543734
-sGfCharacter g_unk0x543734[0x36] = {
+sGfCharacter g_unk0x543734[0x3e] = {
 	{ "sparky", -2, { 487, -1, 2 } },
 	{ "mr cunningham", -2, { 488, 52, 1 } },
 	{ "pippin", -2, { 489, -1, 2 } },
@@ -201,6 +201,16 @@ sGfCharacter g_unk0x543734[0x36] = {
 	{ "scientist", 28, { 509, 98, 3 } },
 	{ "antares", 29, { 510, 95, 2 } },
 	{ "rocket racer", 37, { 511, -1, 4 } },
+	// rt8: rows 54-61 were missing (g_unk0x53eef4 indexes 53-60: demo races in world 4 read past the end
+	// in the standalone exe; the hook harness redirected the table to the original's).
+	{ "lightor", 42, { 512, 96, 4 } },
+	{ "warrior", 44, { 513, -1, 4 } },
+	{ "halloween", 41, { 514, -1, 4 } },
+	{ "xmas2", 38, { 515, -1, 4 } },
+	{ "beige racer", 39, { 516, -1, 4 } },
+	{ "xmas1", 40, { 517, -1, 4 } },
+	{ "green racer", 43, { -1, -1, 2 } },
+	{ "", -1, { -1, -1, 2 } },
 };
 
 // GLOBAL: LEGORACERS2 0x53eecc
