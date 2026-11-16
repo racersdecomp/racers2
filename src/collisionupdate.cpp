@@ -177,11 +177,8 @@ int cObjectList::FUN_004e6ad0(cContactBuffer** p_out)
 				b = a;
 				a = (cMobileBody*) c->m_shapeA;
 			}
-			sVec3* pos = a->GetPos();
-			c->m_unk0x3c.m_x = pos->m_x;
-			c->m_unk0x3c.m_y = pos->m_y;
-			c->m_unk0x3c.m_z = pos->m_z;
-			pos = b->GetPos();
+			c->m_unk0x3c = *a->GetPos();
+			sVec3* pos = b->GetPos();
 			// rt6: three separate stages as in the original (the plain statements were forwarded into one
 			// regrouped sum: race culprit, 1-ulp player rotation at race frame 30)
 			c->m_unk0x3c -= *pos;
@@ -224,18 +221,16 @@ int cObjectList::FUN_004e6ad0(cContactBuffer** p_out)
 
 			float approach = (c->m_unk0x0c.m_x * c->m_unk0x30.m_x + c->m_unk0x0c.m_y * c->m_unk0x30.m_y)
 				+ c->m_unk0x0c.m_z * c->m_unk0x30.m_z;
-			if (g_unk0x5368dc * -0.5f < approach) {
-				if (approach < g_unk0x5368dc) {
-					c->m_unk0x48 = 2;
-				}
-				else {
-					c->m_unk0x48 = 0x10;
-				}
-			}
-			else {
+			if (approach <= g_unk0x5368dc * -0.5f) {
 				c->m_unk0x48 = 1;
 				a->m_unk0x0c &= ~2;
 				b->m_unk0x0c &= ~2;
+			}
+			else if (approach < g_unk0x5368dc) {
+				c->m_unk0x48 = 2;
+			}
+			else {
+				c->m_unk0x48 = 0x10;
 			}
 
 			int veto = 0;
