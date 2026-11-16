@@ -51,16 +51,13 @@ struct sCbVec2Init {
 	float m_y;
 };
 
-struct sCbVec3Init {
+struct sCbVec3Init : public sVec3 {
 	sCbVec3Init(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
 		m_y = p_y;
 		m_z = p_z;
 	}
-	float m_x;
-	float m_y;
-	float m_z;
 };
 
 struct sCbRgbInit {
@@ -135,10 +132,7 @@ const float g_unk0x532928 = 20.0f;
 const float g_unk0x53292c = 5.0f;
 
 // 0x532984 (6.0) is shared with other units: used as a literal.
-// GLOBAL: LEGORACERS2 0x532988
-const float g_unk0x532988 = 0.45454544f;
-// GLOBAL: LEGORACERS2 0x53298c
-const float g_unk0x53298c = 2.2f;
+// 0x532988 (1 / 2.2) and 0x53298c (2.2) are literals in FUN_00469c50.
 
 // GLOBAL: LEGORACERS2 0x546b90
 float g_unk0x546b90 = 0.5f;
@@ -1621,54 +1615,43 @@ void cCarBuilderScreen::FUN_00469aa0()
 // FUNCTION: LEGORACERS2 0x469c50
 void cCarBuilderScreen::FUN_00469c50(float p_dt)
 {
+	float dist = 1.0f;
 	float scale = 1.0f;
 	float zoom = 0.0f;
-	float dist = 1.0f;
-	sVec3 base;
 	sVec3 off;
-	sVec3 a;
-	sVec3 b;
+	sVec3 base;
 
 	if (m_unk0x10 & 4) {
-		off.m_x = g_unk0x571498.m_x;
-		off.m_y = g_unk0x571498.m_y;
-		off.m_z = g_unk0x571498.m_z;
-		base.m_x = g_unk0x5715c0.m_x;
-		base.m_y = g_unk0x5715c0.m_y;
-		base.m_z = g_unk0x5715c0.m_z;
+		off = g_unk0x571498;
+		base = g_unk0x5715c0;
 		scale = 1.2f;
 	}
 	else {
-		base.m_x = g_unk0x571470.m_x;
-		base.m_y = g_unk0x571470.m_y;
-		base.m_z = g_unk0x571470.m_z;
-		off.m_x = g_unk0x5715e8.m_x;
-		off.m_y = g_unk0x5715e8.m_y;
-		off.m_z = g_unk0x5715e8.m_z;
+		base = g_unk0x571470;
+		off = g_unk0x5715e8;
 		float* box = (float*) *(int*) ((char*) m_unk0x24 + 0xc);
 		if (box != 0) {
-			scale = 1.0f;
-			dist = scale;
 			if (m_selected > -1) {
 				int index;
-				if (m_selected < m_countA) {
-					index = g_unk0x53ee48[m_player] + m_selected;
-				}
-				else {
+				if (m_selected >= m_countA) {
 					index = 0x25;
 				}
-				float v = ((float*) g_unk0x5327d0)[index * 2];
-				if (v > 0.001f) {
-					scale = 1.0f / v;
+				else {
+					index = g_unk0x53ee48[m_player] + m_selected;
+				}
+				zoom = ((float*) g_unk0x5327d0)[index * 2];
+				if (zoom > 0.001f) {
+					dist = 1.0f / zoom;
 				}
 			}
+			scale = dist;
 			float w = -box[3];
-			if (w < box[6]) {
+			float w2 = box[6]; // match-only: the named copy gives the original's fld / fcomp st(1) compare
+			if (w2 > w) {
 				w = box[6];
 			}
-			dist = scale;
-			if (w > g_unk0x53298c) {
-				dist = w * g_unk0x532988 * scale;
+			if (w > 2.2f) {
+				dist = w * 0.45454544f * dist;
 			}
 			float h = box[8] - box[5];
 			if (h > 6.0f) {
@@ -1683,28 +1666,28 @@ void cCarBuilderScreen::FUN_00469c50(float p_dt)
 			}
 		}
 	}
-	b.m_y = base.m_y;
-	b.m_z = base.m_z + zoom;
-	a.m_x = base.m_x + off.m_x + g_unk0x571488.m_x * dist;
-	a.m_y = off.m_y + g_unk0x571488.m_y * dist + b.m_y;
-	a.m_z = ((dist * g_unk0x571488.m_z) + off.m_z) + b.m_z;
-	b.m_x = off.m_x + base.m_x;
-	b.m_y = off.m_y + b.m_y;
-	b.m_z = off.m_z + b.m_z;
+
+	sVec3 up = g_unk0x571488;
+	up.m_x = g_unk0x571488.m_x * dist; // match-only: written out (the original reads x from the global); = up *= dist
+	up.m_y *= dist;
+	up.m_z *= dist;
+	sVec3 a = off;
+	a += up;
+	sVec3 t = base;
+	t.m_z += zoom;
+	sVec3 b = off;
+	a += t;
+	b += t;
 	((cHudCamera*) m_ptrs2[0])->FUN_004bb120((sHudVec3*) &a, (sHudVec3*) &b, (sHudVec3*) &g_unk0x5714b8);
 
-	float c = (float) cos(m_unk0x27b0);
-	float s = (float) sin(m_unk0x27b0);
-	sVec3 eye;
-	sVec3 target;
-	float oy = g_unk0x5714d8.m_y * scale;
-	float oz = (g_unk0x5714d8.m_z + s * g_unk0x532924) * scale;
-	eye.m_x = off.m_x + (c * g_unk0x532924 + g_unk0x5714d8.m_x) * scale;
-	eye.m_y = off.m_y + oy;
-	eye.m_z = off.m_z + oz;
-	target.m_x = off.m_x + g_unk0x5714c8.m_x;
-	target.m_y = off.m_y + g_unk0x5714c8.m_y;
-	target.m_z = off.m_z + g_unk0x5714c8.m_z;
+	sVec3 orbit;
+	orbit.FUN_inline_Set((float) cos(m_unk0x27b0) * g_unk0x532924, 0.0f, (float) sin(m_unk0x27b0) * g_unk0x532924);
+	orbit += g_unk0x5714d8;
+	orbit *= scale;
+	sVec3 eye = off;
+	eye += orbit;
+	sVec3 target = off;
+	target += g_unk0x5714c8;
 	((cHudCamera*) m_ptrs2[1])->FUN_004bb120((sHudVec3*) &eye, (sHudVec3*) &target, (sHudVec3*) &g_unk0x5715d0);
 	m_unk0x27b0 = p_dt * m_unk0x27b4 + m_unk0x27b0;
 }
