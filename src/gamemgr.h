@@ -129,9 +129,14 @@ class cGmObj0x9c : public cUnk0x554494 {
 public:
 	cGmObj0x9c(sObjectDescHeader* p_desc, const sFileName* p_files) : cUnk0x554494((sObjectDesc*) p_desc)
 	{
-		for (int i = 0; i < 8; i++) {
-			m_names[i] = p_files[i];
-		}
+		*(sFileName*) &m_names[0] = p_files[0];
+		*(sFileName*) &m_names[1] = p_files[1];
+		*(sFileName*) &m_names[2] = p_files[2];
+		*(sFileName*) &m_names[3] = p_files[3];
+		*(sFileName*) &m_names[4] = p_files[4];
+		*(sFileName*) &m_names[5] = p_files[5];
+		*(sFileName*) &m_names[6] = p_files[6];
+		*(sFileName*) &m_names[7] = p_files[7];
 	}
 };
 
