@@ -869,7 +869,7 @@ void cHud::FUN_004302c0(int p_value)
 // FUNCTION: LEGORACERS2 0x430300
 int cHud::VTable0x18(float p_time)
 {
-	volatile int result = 0; // match-only: the original keeps result in its stack slot (as 0x47eab0)
+	int result = 0;
 	int i;
 	switch (m_unk0x58) {
 	case 0: {
@@ -877,22 +877,22 @@ int cHud::VTable0x18(float p_time)
 		if (g_unk0x554450 == 4) {
 			if (race->m_state == 1) {
 				if (race->m_unk0x6c->m_state <= 2) {
-					return result;
+					goto finish;
 				}
 			}
 			else if (race->m_state != 2) {
-				return result;
+				goto finish;
 			}
 		}
 		m_unk0x5c = 0;
 		if (race != 0 && race->m_unk0x60 != 0) {
 			m_unk0x58 = 6;
 			FUN_0042f620();
-			return result;
+			goto finish;
 		}
 		m_unk0x58 = 1;
 		FUN_0042f620();
-		return result;
+		goto finish;
 	}
 	case 1:
 		m_unk0x5c = p_time + m_unk0x5c;
@@ -921,7 +921,7 @@ int cHud::VTable0x18(float p_time)
 				}
 			}
 		}
-		return result;
+		goto finish;
 	case 2:
 		m_unk0x5c = p_time + m_unk0x5c;
 		if (m_manager->m_unk0x3d0 == 0 && g_unk0x554450 == 4) {
@@ -994,10 +994,10 @@ int cHud::VTable0x18(float p_time)
 		break;
 	case 6:
 		if (m_manager->m_unk0x3d0 != 0) {
-			return result;
+			goto finish;
 		}
 		if (m_unk0x68->m_lap <= g_unk0x53e3c0->m_unk0x14) {
-			return result;
+			goto finish;
 		}
 		FUN_00432d90();
 		m_unk0x58 = 4;
@@ -1040,9 +1040,12 @@ int cHud::VTable0x18(float p_time)
 		}
 		break;
 	default:
-		return result;
+		goto finish;
 	}
 	result = 1;
+	// match-only: every exit jumps here so that VC6 reloads `result` from its stack slot at each exit,
+	// as the original does (a direct `return result;` is constant-propagated). Was a volatile device.
+finish:
 	return result;
 }
 
