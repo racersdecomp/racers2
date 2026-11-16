@@ -576,6 +576,10 @@ void cUnk0x549dfcView::FUN_004c6fe0(cUnk0x48* p_inst)
 {
 	unsigned int colour = 0xa0a0a0a0;
 	sVec3 ox;
+	unsigned int colour2;
+	sVec3 fwd;
+	sVec3 q;
+	sVec3 r;
 	ox.m_x = 0;
 	ox.m_y = 0;
 	ox.m_z = 0;
@@ -589,14 +593,17 @@ void cUnk0x549dfcView::FUN_004c6fe0(cUnk0x48* p_inst)
 		m_unk0x4b4->m_layers.m_layers[0].m_unk0x04.m_unk0x00 = (short) texture;
 		cVertexBufferView* vb = m_unk0x4b4->m_unk0x0c;
 		cIndexBufferView* ib = m_unk0x4b4->m_unk0x10;
+		float uv[2];
 		sMatrix33 matrix;
+		sMatrix33 objectMatrix;
 		matrix.FUN_004a4d30(&p_inst->m_rot);
-		float upX = matrix.FUN_inline_Get(1);
+		sVec3 up;
+		up.m_x = matrix.FUN_inline_Get(1);
 		float upY = matrix.FUN_inline_Get(4);
-		float upZ = matrix.FUN_inline_Get(7);
+		up.m_z = matrix.FUN_inline_Get(7);
 		sVec3 pos = p_inst->m_pos;
 		if (upY >= 0.5f) {
-			float strength = ((upY - 0.5f) + (upY - 0.5f)) * (g_unk0x52f2d0 - p_inst->m_fade);
+			float strength = ((upY - 0.5f) + (upY - 0.5f)) * (1.0f - p_inst->m_fade);
 			unsigned int alpha = FUN_inline_FloatToInt(strength * 255.0f);
 			if (alpha & 0x80000000) {
 				alpha = 0;
@@ -606,25 +613,20 @@ void cUnk0x549dfcView::FUN_004c6fe0(cUnk0x48* p_inst)
 			}
 
 			FUN_inline_ScaleColour((unsigned char*) &colour, alpha);
-			sVec3 fwd;
 			fwd.m_x = matrix.FUN_inline_Get(2);
 			fwd.m_y = 0;
 			fwd.m_z = matrix.FUN_inline_Get(8);
 			fwd.FUN_004a4c80();
 			sVec3 side;
-			side.m_x = g_unk0x52f2f0 - fwd.m_z;
-			side.m_y = 0;
-			side.m_z = fwd.m_x - g_unk0x52f2f0;
+			side.FUN_inline_Cross(fwd, FUN_inline_Vec3(0.0f, 1.0f, 0.0f));
 			sVec3 corners[4];
 			shadow->FUN_004c7740(corners);
-			float invWidth = 1.0f / (shadow->m_unk0x14 + shadow->m_unk0x14);
-			float invDepth = 1.0f / (shadow->m_unk0x18 + shadow->m_unk0x18);
+			up.m_x = 1.0f / (shadow->m_unk0x14 + shadow->m_unk0x14); // match-only: the orig reuses up's slots
+			up.m_z = 1.0f / (shadow->m_unk0x18 + shadow->m_unk0x18);
 			for (int c = 0; c < 4; c++) {
-				ox.m_x = side.m_x * corners[c].m_x + side.m_y * corners[c].m_y + side.m_z * corners[c].m_z;
-				ox.m_z = fwd.m_x * corners[c].m_x + fwd.m_z * corners[c].m_z + fwd.m_y * corners[c].m_y;
-				corners[c].m_x = ox.m_x;
-				corners[c].m_y = ox.m_y;
-				corners[c].m_z = ox.m_z;
+				ox.m_x = (side.m_x * corners[c].m_x + side.m_y * corners[c].m_y) + side.m_z * corners[c].m_z;
+				ox.m_z = (fwd.m_x * corners[c].m_x + fwd.m_z * corners[c].m_z) + fwd.m_y * corners[c].m_y;
+				corners[c] = ox;
 				corners[c].m_x = pos.m_x + corners[c].m_x;
 				corners[c].m_y = pos.m_y + corners[c].m_y;
 				corners[c].m_z = pos.m_z + corners[c].m_z;
@@ -634,18 +636,22 @@ void cUnk0x549dfcView::FUN_004c6fe0(cUnk0x48* p_inst)
 			float topY;
 			float botY;
 			if (model->m_bounds != 0) {
-				topY = model->m_bounds->m_corners[0].m_y + pos.m_y;
-				botY = model->m_bounds->m_corners[1].m_y + pos.m_y;
+				float y0 = model->m_bounds->m_corners[0].m_y;
+				topY = y0 + pos.m_y;
+				float y1 = model->m_bounds->m_corners[1].m_y;
+				botY = y1 + pos.m_y;
 			}
 			else {
-				topY = model->m_radius + pos.m_y;
-				botY = pos.m_y - model->m_radius;
+				float radius = model->m_radius;
+				topY = radius + pos.m_y;
+				radius = model->m_radius;
+				botY = pos.m_y - radius;
 			}
 
 			ox.m_x = 0;
 			ox.m_y = 0;
 			ox.m_z = 0;
-			sVec3 q = ox;
+			q = ox;
 			vb->VTable0x1c(1);
 			ib->VTable0x10(1);
 			sSimpleList* list = m_unk0x4c4;
@@ -654,7 +660,7 @@ void cUnk0x549dfcView::FUN_004c6fe0(cUnk0x48* p_inst)
 				do {
 					cObject* object = *(cObject**) (list->m_elemSize * index + list->m_data);
 					ox = *object->m_unk0x54->VTable0x14();
-					sMatrix33 objectMatrix = *object->m_unk0x54->VTable0x18();
+					objectMatrix = *object->m_unk0x54->VTable0x18();
 					m_unk0x4b4->m_unk0x00 = 0;
 					if (vb->VTable0x04(0, 0, 0, 0) == 1) {
 						if (ib->VTable0x04(0, 0, 1) == 1) {
@@ -676,7 +682,7 @@ void cUnk0x549dfcView::FUN_004c6fe0(cUnk0x48* p_inst)
 									depth = 10.0f;
 								}
 
-								unsigned int colour2 = colour;
+								colour2 = colour;
 								unsigned int alpha2 = FUN_inline_FloatToInt((1.0f - depth * 0.1f) * strength * 255.0f);
 								if (alpha2 & 0x80000000) {
 									alpha2 = 0;
@@ -688,14 +694,13 @@ void cUnk0x549dfcView::FUN_004c6fe0(cUnk0x48* p_inst)
 								FUN_inline_ScaleColour((unsigned char*) &colour2, alpha2);
 								vb->VTable0x4c(0);
 								do {
-									sVec3 r = *vb->VTable0x58();
+									r = *vb->VTable0x58();
 									r.FUN_004a4e00(objectMatrix);
 									r.m_x = r.m_x + ox.m_x;
 									r.m_y = r.m_y + ox.m_y;
 									r.m_z = r.m_z + ox.m_z;
-									float uv[2];
-									uv[0] = (r.m_x * side.m_x + r.m_z * side.m_z + r.m_y * side.m_y) * invWidth + 0.5f;
-									uv[1] = (r.m_y * fwd.m_y + r.m_x * fwd.m_x + r.m_z * fwd.m_z) * invDepth + 0.5f;
+									uv[0] = ((r.m_x * side.m_x + r.m_z * side.m_z) + r.m_y * side.m_y) * up.m_x + 0.5f;
+									uv[1] = ((r.m_y * fwd.m_y + r.m_x * fwd.m_x) + r.m_z * fwd.m_z) * up.m_z + 0.5f;
 									vb->VTable0x90(0, uv);
 									vb->VTable0x88((unsigned char*) &colour2);
 									vb->VTable0x50();
