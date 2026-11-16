@@ -8,6 +8,7 @@
 #include "hullmodel.h"
 #include "memmanager.h"
 #include "memops.h"
+#include "asmmem.h"
 #include "model.h"
 #include "stubs.h"
 #include "terrain2.h"
@@ -21,6 +22,7 @@
 #define TERRAIN_INT(p_terrain, p_offset) (*(int*) ((char*) (p_terrain) + (p_offset)))
 #define TERRAIN_FLOAT(p_terrain, p_offset) (*(float*) ((char*) (p_terrain) + (p_offset)))
 // The tile type byte: 0xe and 0xf are grids that are not drawn.
+#define TERRAIN_PART(p_terrain) (*(cOcclusionPart**) ((char*) (p_terrain) + 0x54))
 #define TILE_TYPE(p_tile) (((unsigned char*) (p_tile))[0x11e])
 
 // The renderer g_unk0x549dfc, as far as this unit uses it (slots 0x44, 0xfc and 0x100).
@@ -222,17 +224,13 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 	m_unk0xc8 = 5.0f;
 
 	// The terrain's position and rotation (slots 5 and 6 of its cUnk0x54 part).
-	cOcclusionPart* part = *(cOcclusionPart**) ((char*) p_terrain + 0x54);
-	sVec3* pos = part->S14();
-	m_origin.m_x = pos->m_x;
-	m_origin.m_y = pos->m_y;
-	m_origin.m_z = pos->m_z;
-	sMatrix33* rot = part->S18();
-	m_rot.FUN_004a55f0(*rot);
+	sVec3* pos = TERRAIN_PART(p_terrain)->S14();
+	m_origin = *pos;
+	m_rot.FUN_004a55f0(*TERRAIN_PART(p_terrain)->S18());
 
 	int tilesX = TERRAIN_INT(p_terrain, 0x1bc);
-	int tilesY = TERRAIN_INT(p_terrain, 0x1c0);
 	m_width = tilesX;
+	int tilesY = TERRAIN_INT(p_terrain, 0x1c0);
 	m_height = tilesY;
 	int big = tilesY;
 	if (tilesX > tilesY) {
@@ -270,41 +268,30 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 				sTerrainTile* tile = p_terrain->FUN_004ca850(x, y);
 				if ((TILE_TYPE(tile) & 0xfe) != 0xe) {
 					m_invisible[count].m_x = x >> m_unk0xf4;
+					m_invisible[count].m_y = y >> m_unk0xf4;
 					count++;
-					m_invisible[count - 1].m_y = y >> m_unk0xf4;
 				}
 			}
 		}
 
 		// Group the grids that touch each other.
 		int group = 0;
-		sOcclusionGrid* entry = m_invisible;
-		for (i = 0; i < m_invisibleCount; i++, entry++) {
+		for (i = 0; i < m_invisibleCount; i++) {
 			int j = 0;
 			if (i > 0) {
 				sOcclusionGrid* other = m_invisible;
-				int x = entry->m_x;
+				int x = other[i].m_x;
 				do {
-					int dx = other->m_x - x;
-					if (dx < 0) {
-						dx = -dx;
-					}
-					if (dx < 2) {
-						int dy = other->m_y - m_invisible[i].m_y;
-						if (dy < 0) {
-							dy = -dy;
-						}
-						if (dy < 2) {
-							break;
-						}
+					if (abs(other->m_x - x) < 2 && abs(other->m_y - m_invisible[i].m_y) < 2) {
+						break;
 					}
 					j++;
 					other++;
 				} while (j < i);
 			}
-			entry->m_group = j;
+			m_invisible[i].m_group = j;
 			if (i == j) {
-				entry->m_id = group;
+				m_invisible[i].m_id = group;
 				group++;
 			}
 		}
@@ -324,13 +311,14 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 	}
 
 	int smaller = m_width;
-	if (m_height <= m_width) {
+	if (m_width >= m_height) {
 		smaller = m_height;
 	}
-	if (smaller > 1) {
-		m_tilesPerCell = TERRAIN_INT(p_terrain, 0x1bc) / m_width;
-		m_cellSizeX = (float) ((TERRAIN_INT(p_terrain, 0x1c8) - 1) * m_tilesPerCell) * p_terrain->m_scaleX;
-		m_cellSizeZ = (float) ((TERRAIN_INT(p_terrain, 0x1cc) - 1) * m_tilesPerCell) * p_terrain->m_scaleZ;
+	if (smaller >= 2) {
+		int tiles = TERRAIN_INT(p_terrain, 0x1bc) / m_width;
+		m_tilesPerCell = tiles;
+		m_cellSizeX = (float) ((TERRAIN_INT(p_terrain, 0x1c8) - 1) * tiles) * p_terrain->m_scaleX;
+		m_cellSizeZ = (float) ((TERRAIN_INT(p_terrain, 0x1cc) - 1) * tiles) * p_terrain->m_scaleZ;
 		m_invSizeX = 1.0f / m_cellSizeX;
 		m_invSizeZ = 1.0f / m_cellSizeZ;
 
@@ -338,47 +326,44 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 		matrix.FUN_004a4d30(&m_rot);
 		m_matrix.FUN_004a5040(matrix);
 		int identity;
-		if (m_rot.m_w != 1.0f || 0.0001f < FUN_inline_Abs(-m_rot.m_x) || 0.0001f < FUN_inline_Abs(-m_rot.m_y) ||
-			0.0001f < FUN_inline_Abs(-m_rot.m_z)) {
-			identity = 0;
-		}
-		else {
+		if (m_rot.m_w == 1.0f && FUN_inline_Abs(-m_rot.m_x) <= 0.0001f && FUN_inline_Abs(-m_rot.m_y) <= 0.0001f &&
+			FUN_inline_Abs(-m_rot.m_z) <= 0.0001f) {
 			identity = 1;
 		}
+		else {
+			identity = 0;
+		}
 		m_half.m_y = 0.0f;
-		m_rotated = !identity;
+		m_rotated = identity == 0;
 		m_half.m_x = (float) m_width * m_cellSizeX * 0.5f;
 		m_half.m_z = (float) m_height * m_cellSizeZ * 0.5f;
 		if (m_rotated == 1) {
-			m_offset.m_x = m_half.m_x;
-			m_offset.m_y = 0.0f;
-			m_offset.m_z = m_half.m_z;
+			m_offset = m_half;
 		}
 		else {
-			m_offset.m_x = m_origin.m_x;
-			m_offset.m_y = m_origin.m_y;
-			m_offset.m_z = m_origin.m_z;
-			m_offset.m_x = m_offset.m_x - m_half.m_x;
-			m_offset.m_y = m_offset.m_y - m_half.m_y;
-			m_offset.m_z = m_offset.m_z - m_half.m_z;
+			m_offset = m_origin;
+			m_offset -= m_half;
 		}
 
-		int log2 = FUN_004a5df0(smaller);
-		m_numLevels = log2 + 1;
+		m_numLevels = FUN_004a5df0(smaller) + 1;
 		m_numRows = m_height * m_width + 1;
 		m_visSize = 0;
 		for (i = 0; i < m_numLevels; i++) {
-			int width = m_width >> i;
+			char level = (char) i;
+			int width = m_width >> level;
 			FUN_004a5df0(width);
-			int bytes = (((m_height >> i) * width) + 3) >> 2;
+			int bytes = (((m_height >> level) * width) + 3) >> 2;
 			m_levelBytes[i] = bytes;
 			m_visSize += bytes;
 		}
-		m_visSize *= m_numRows;
+		m_visSize = m_visSize * m_numRows;
 
 		{ cMemManager* mm = cMemManager::GetInstance(); m_rowsBase = (sOcclusionRow*) mm->Alloc(m_numLevels * m_numRows * 8, "Occlusion quad trees"); }
 		{ cMemManager* mm = cMemManager::GetInstance(); m_visData = (unsigned char*) mm->Alloc(m_visSize, "Occlusion quad tree visibility data"); }
-		MemSet(m_visData, 0, m_visSize);
+		{
+			int visBytes = m_visSize;
+			FILL_MEMORY(m_visData, 0, visBytes, vis);
+		}
 
 		unsigned char* cells = m_visData;
 		sOcclusionRow* row = m_rowsBase;
@@ -387,7 +372,7 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 			for (level = 0; level < m_numLevels; level++) {
 				row->m_cells = cells;
 				row->m_level = (unsigned char) level;
-				row->m_log2Width = (unsigned char) FUN_004a5df0(m_width >> level);
+				row->m_log2Width = (unsigned char) FUN_004a5df0(m_width >> row->m_level);
 				row++;
 				cells += m_levelBytes[level];
 			}
@@ -395,12 +380,11 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 
 		int width = m_width;
 		int height = m_height;
-		m_unk0xb4 = (sOcclusionRow*) ((char*) m_rowsBase + width * height * m_numLevels * 8);
+		m_unk0xb4 = m_rowsBase + m_width * m_height * m_numLevels;
 		m_unk0xb0 = m_unk0xb4;
 		m_log2Width = FUN_004a5df0(width);
 		for (i = 0; i < m_numLevels; i++) {
-			int size = height * width * 0x20;
-			{ cMemManager* mm = cMemManager::GetInstance(); m_grid[i] = (sOcclusionCell*) mm->Alloc(size, "Occlusion grid info"); }
+			m_grid[i] = (sOcclusionCell*) cMemManager::GetInstance()->Alloc(height * width * 0x20, "Occlusion grid info");
 			width = width >> 1;
 			height = height >> 1;
 		}
@@ -420,9 +404,8 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 		}
 
 		m_mesh = new sModelMesh;
-		cOcclusionRenderer* renderer = (cOcclusionRenderer*) g_unk0x549dfc;
-		m_mesh->m_unk0x0c = (cVertexBufferView*) renderer->S44(1, 0x10, 0, 1);
-		m_mesh->m_unk0x10 = (cIndexBufferView*) renderer->S100(0, 0x60);
+		m_mesh->m_unk0x0c = (cVertexBufferView*) ((cOcclusionRenderer*) g_unk0x549dfc)->S44(1, 0x10, 0, 1);
+		m_mesh->m_unk0x10 = (cIndexBufferView*) ((cOcclusionRenderer*) g_unk0x549dfc)->S100(0, 0x60);
 	}
 }
 

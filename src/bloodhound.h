@@ -6,6 +6,7 @@
 #include "eventnames.h"
 #include "flarelist.h"
 #include "maths.h"
+#include "overlay.h"
 #include "random.h"
 #include "sounddesc.h"
 #include "aisupervisor.h"
@@ -26,8 +27,7 @@ struct sBhVertex {
 	float m_y;          // 0x04
 	float m_z;          // 0x08
 	unsigned int m_col; // 0x0c
-	float m_u;          // 0x10
-	float m_v;          // 0x14
+	sVec2 m_uv;         // 0x10
 };
 
 // One of the eight exhaust quads (0x58 bytes), queued to the renderer as a primitive.

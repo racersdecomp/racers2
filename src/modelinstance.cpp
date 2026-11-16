@@ -152,13 +152,15 @@ static inline float FUN_inline_ModelRadius(cModel* p_model)
 void cUnk0x48::FUN_004a9bd0()
 {
 	if (m_unk0x08) {
-		m_unk0xbc = g_renderer->FUN_inline_Size(m_dist, m_unk0x08->m_radius);
+		float d = m_dist;
+		m_unk0xbc = g_renderer->FUN_inline_Size(d, m_unk0x08->m_radius);
 		cModel* model = m_unk0x08;
 		m_unk0xd4 = -1;
 
 		if (m_bounds) {
 			float radius = m_bounds->m_radius;
-			g_renderer->VTable0x3c(FUN_004a9d20(), radius, model->m_unk0x04, &m_unk0xd4);
+			int unk = model->m_unk0x04;
+			g_renderer->VTable0x3c(FUN_004a9d20(), radius, unk, &m_unk0xd4);
 		}
 		else {
 			g_renderer->VTable0x3c(&m_pos, FUN_inline_ModelRadius(model), model->m_unk0x04, &m_unk0xd4);
