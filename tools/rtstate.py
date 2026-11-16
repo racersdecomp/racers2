@@ -109,10 +109,11 @@ def col_index(fields):
 
 
 def race_start(rows, ix):
-    """Index of the first sample in the race (mode 4, race state 2; 3 = an attract-mode demo race), or None."""
+    """Index of the first sample in the race (mode 4, race state 2; 3 = an attract-mode demo race), or None.
+    (rt9) Game mode 3 (the adventure world: foyer / explore, no race manager) counts as the start too."""
     m, s = ix["mode"], ix["racestate"]
     for k, (_, _, v) in enumerate(rows):
-        if v[m] == 4 and v[s] in (2, 3):
+        if (v[m] == 4 and v[s] in (2, 3)) or v[m] == 3:
             return k
     return None
 

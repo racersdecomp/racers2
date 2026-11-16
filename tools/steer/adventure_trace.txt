@@ -1,0 +1,9 @@
+# rt9: extra state-trace fields for the adventure scenario (LR2_TRACE_EXTRA format: name expr count type).
+# 0x55447c = the Game Manager's foyer manager pointer (cUnk0x55447c, foyer.h): +0x58 state, +0x5c next state,
+# +0x64 the player's AI object (FUN_004487b0(0), aisupervisor.h), whose +0x1f8 is the player's car (unk447190.h) (a cGeneralMobile
+# like a race record's racer: rotation +0x68, position +0x78, velocity +0x118, angular velocity +0x124).
+fstate 0x55447c>0x58 2 i
+p.rot 0x55447c>0x64>0x1f8>0x68 4 f
+p.pos 0x55447c>0x64>0x1f8>0x78 3 f
+p.vel 0x55447c>0x64>0x1f8>0x118 3 f
+p.angvel 0x55447c>0x64>0x1f8>0x124 3 f
