@@ -109,7 +109,7 @@ void cUnk0x4e7f10::FUN_004e82b0()
 	sModelMesh* mesh = m_model->m_groups->m_meshes;
 	sBlendVertex* vertex = m_vertices;
 
-	for (int i = m_numVertices; i > 0; i--, vertex++, mesh++) {
+	for (int i = m_numVertices; i > 0; i--, mesh++, vertex++) {
 		cVertexBufferView* vb = mesh->m_unk0x0c;
 		int count = vertex->m_count;
 		vb->VTable0x1c(1);

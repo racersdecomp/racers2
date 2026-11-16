@@ -626,7 +626,8 @@ void cShockSparks::FUN_0048b2e0(const sVec3* p_pos)
 {
 	m_unk0x400 = *p_pos;
 	int z = g_renderer->FUN_004bdf00(&m_unk0x400);
-	((cRendererView*) g_unk0x549dfc)->m_drawer->VTable0x00(4, 0, this, z);
+	cRendererView* r = (cRendererView*) g_unk0x549dfc;
+	r->m_drawer->VTable0x00(4, 0, this, z);
 }
 
 // FUNCTION: LEGORACERS2 0x48b330

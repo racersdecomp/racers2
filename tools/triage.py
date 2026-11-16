@@ -46,7 +46,7 @@ def shared_root():
 
 
 SHARED = shared_root()
-OUTDIR = os.path.join(SHARED, 'notes', 'triage')
+OUTDIR = os.environ.get('TRIAGE_OUT') or os.path.join(SHARED, 'notes', 'triage')
 
 # ------------------------------------------------------------------------------------------------ rule book
 RULES = {
@@ -68,6 +68,11 @@ RULES = {
     'R14': 'x87 sums: right operand evaluated first for equal-weight sides (reverse the term order; for products use R5c)',
     'R15': 'chained assignment `a = b = expr` keeps the value on the FPU stack',
     'R16': 'compare/assign with a shared-pool float global where the original used a literal: use 0.0f / 1.0f / 0.5f ...',
+    'R21': 'scratch ROTATION (eax->ecx->edx): the local allocator hands eax,ecx,edx round-robin through the whole function; one more/fewer scratch temp EARLIER (or a precoloured skip) shifts every later one - find the first differing scratch register and fix the shape there',
+    'R22': 'scratch 2-swap with ecx/eax: a temp live across a precoloured ecx (thiscall `this`, shift count, rep) or eax (return) skips it: object-before-args (`T* o = g_x; o->F(arg)`) / evaluation order of the call',
+    'R23': 'operand order: `cmp a,b` vs `cmp b,a` / commutative op sides: write the comparison the other way round (`end <= p` -> `p >= end`), or swap kinds (indirect [reg] operand stays memory on the right of -/cmp)',
+    'R24': 'load-op split: a global/stack operand of add/sub/and/or/xor/cmp is loaded into a free scratch register first (post-pass, per block, from eax); an indirect [reg+n] operand is not - the free registers at that point decide',
+    'R25': 'reg-reg copy: parameter copied to a register vs read from its slot, or copy not coalesced - number of uses / uses across calls of the parameter, named copy',
     'C1': 'compare form: `a < b` vs `b > a`, `x < 9` vs `x <= 8`, `> -1` vs `>= 0`, `!(a > b)`: swap operand order / bound form until the cmp+jcc match',
     'K1': 'search/copy loop: walking pointer + counter (`int i = 0;` BEFORE the pointer local; countdown + `return total - n`)',
     'K2': 'switch vs if-chain/formula: write the switch out with every case so the jump table matches',
@@ -90,6 +95,12 @@ CATEGORY_RULES = {
     'vptr-order': ['R2', 'R9', 'K3', 'K5'],
     'structcopy-order': ['R4', 'R1'],
     'regswap': ['R6', 'R10', 'R1', 'R3', 'R11', 'K3'],
+    # reg3: regswap split by WHICH allocator decision differs (notes/vc6_register_allocation.md, reg3 sections)
+    'regswap-callee': ['R6', 'R10', 'R1', 'K3'],        # global colouring: priority / tie (regwhy.py)
+    'regswap-scratch': ['R21', 'R22', 'R10', 'R6'],     # local pass: round-robin cursor / precoloured conflict
+    'regswap-operand': ['R23', 'R19', 'R5a'],           # operand order of a commutative op / compare
+    'regswap-reload': ['R24', 'R10', 'R6'],             # load-op split, or memory re-read vs register
+    'regswap-copy': ['R25', 'R10', 'R6'],               # extra/missing reg-reg copy: parameter copy / coalescing
     'fpcommute': ['R5a', 'R5b', 'R5c', 'R14', 'R15', 'R16'],
     'addrorder': ['R3', 'K1'],
     'stackslot': ['R8', 'R5c', 'S3'],
@@ -124,6 +135,7 @@ MECHANICAL = {
 
 CATEGORY_PRIO = ['int-fp-copy', 'type-cast', 'literal-type', 'block-missing', 'block-extra', 'call-diff', 'switch', 'loop', 'rebias', 'nullcheck', 'stack-temps',
                  'calling-conv', 'frame', 'shape', 'branch-cond', 'const-value', 'litconst', 'symbol', 'stackslot', 'fpcommute', 'addrorder', 'regswap',
+                 'regswap-callee', 'regswap-scratch', 'regswap-operand', 'regswap-reload', 'regswap-copy',
                  'structcopy-order', 'vptr-order', 'reorder']
 
 # ------------------------------------------------------------------------------------------------ instruction text
@@ -744,7 +756,7 @@ def classify_cluster(cl):
             info['reordered'] = not ordered_same
             info['detail'] = 'registers orig->ours: ' + ', '.join('%s->%s' % kv for kv in sorted(mp.items())) + \
                              ('' if cons else ' (INCONSISTENT)') + ('; also reordered' if not ordered_same else '')
-            return dict(info, category='regswap', rules=_uniq(CATEGORY_RULES['regswap']))
+            return regswap_split(info, mp, cons, pairs)
         if level == 'stackslot':
             info['detail'] = '[esp+N] offsets differ (' + n_stack(O[0]) + ')'
             return dict(info, category='stackslot', rules=_uniq(CATEGORY_RULES['stackslot']))
@@ -787,7 +799,19 @@ def classify_cluster(cl):
             if collections.Counter(f1) == collections.Counter(f2):
                 info['detail'] = 'register allocation differs incl. extra/missing reg-reg copy (orig %d, ours %d `mov r,r`); level %s' % (
                     nO - len(O2), nR - len(R2), _n)
-                return dict(info, category='regswap', rules=_uniq(CATEGORY_RULES['regswap']))
+                info['detail'] += '; copy coalescing / parameter copy (R25)'
+                return dict(info, category='regswap-copy', rules=_uniq(CATEGORY_RULES['regswap-copy']))
+    # ---- reg3: load-op split / reload (`mov r,[m]; op x,r` on one side, `op x,[m]` on the other)
+    lo, lr = _loadop_fold(O), _loadop_fold(R)
+    if (lo != O or lr != R) and nO and nR:
+        f1, f2 = lo, lr
+        for _n, fn in LEVELS:
+            f1 = [fn(x) for x in f1]
+            f2 = [fn(x) for x in f2]
+            if collections.Counter(f1) == collections.Counter(f2):
+                info['detail'] = 'load-op split / memory operand vs register (orig %d, ours %d split loads); level %s (R24)' % (
+                    nO - len(lo), nR - len(lr), _n)
+                return dict(info, category='regswap-reload', rules=_uniq(CATEGORY_RULES['regswap-reload']))
     # ---- compare bound form (cmp x, 9; jl  vs  cmp x, 8; jle)
     def n_cmp2(t):
         t = n_cmp(t)
@@ -803,6 +827,80 @@ def classify_cluster(cl):
         if mn_o == mn_r:
             return _symbol_cluster(cl, info)
     return _structural_cluster(cl, info, O, R, flat_o, flat_r, vptr)
+
+
+SCRATCH = {'eax', 'ecx', 'edx', 'al', 'cl', 'dl', 'ah', 'ch', 'dh', 'ax', 'cx', 'dx'}
+_FULL = {'al': 'eax', 'ah': 'eax', 'ax': 'eax', 'cl': 'ecx', 'ch': 'ecx', 'cx': 'ecx', 'dl': 'edx', 'dh': 'edx', 'dx': 'edx'}
+
+
+def regswap_split(info, mp, cons, pairs):
+    """reg3: name the allocator decision behind a register difference.
+    operand - every paired instruction has the same operands in another order (commutative op / compare side)
+    callee  - a callee-saved register is involved: global colouring (priority / tie; tools/regwhy.py)
+    scratch - only eax/ecx/edx: the LOCAL pass. A 3-cycle (eax->ecx->edx->eax or reverse) is the round-robin cursor
+              offset by one pick (one scratch temp more/fewer EARLIER in the function, R21); a 2-swap with ecx is
+              usually a precoloured-register conflict (ecx `this` / cl shift count) one side has (R22)."""
+    ops = []
+    for o, r in pairs or []:
+        mo, oo = parse_ins(clean(o['t']))
+        mr, orr = parse_ins(clean(r['t']))
+        ops.append(mo == mr and oo != orr and sorted(oo) == sorted(orr))
+    if ops and all(ops):
+        info['detail'] += ' [operand order: same operands, other side (R23)]'
+        return dict(info, category='regswap-operand', rules=_uniq(CATEGORY_RULES['regswap-operand']))
+    regs = set(mp) | set(mp.values())
+    if not mp:
+        info['detail'] += ' [no integer register pairs (x87 stack / other)]'
+        return dict(info, category='regswap', rules=_uniq(CATEGORY_RULES['regswap']))
+    width = lambda r: 32 if r.startswith('e') else (16 if r.endswith('x') or r in ('si', 'di', 'bp', 'sp') else 8)
+    if any(width(a) != width(b) for a, b in mp.items()):
+        info['detail'] += ' [operand WIDTH differs (e.g. edx vs dx): type of the value (short/char vs int), K11]'
+        return dict(info, category='type-cast', rules=_uniq(CATEGORY_RULES['type-cast']))
+    if 'esp' in regs:
+        info['detail'] += ' [register vs stack slot: spill / reload (R24)]'
+        return dict(info, category='regswap-reload', rules=_uniq(CATEGORY_RULES['regswap-reload']))
+    if not cons and len(set(mp.values())) < len(mp):
+        info['detail'] += ' [several original registers -> one of ours: base-pointer reload vs this+offset addressing (R24/R10)]'
+        return dict(info, category='regswap-reload', rules=_uniq(CATEGORY_RULES['regswap-reload']))
+    if regs - SCRATCH:
+        return dict(info, category='regswap-callee', rules=_uniq(CATEGORY_RULES['regswap-callee']))
+    full = {}
+    for a, b in mp.items():
+        full.setdefault(_FULL.get(a, a), _FULL.get(b, b))
+    fwd = {'eax': 'ecx', 'ecx': 'edx', 'edx': 'eax'}
+    back = {v: k for k, v in fwd.items()}
+    if len(full) >= 2 and all(a in fwd for a in full) and (all(fwd[a] == b for a, b in full.items())
+                                                         or all(back[a] == b for a, b in full.items())):
+        ahead = all(fwd[a] == b for a, b in full.items())
+        info['detail'] += (' [scratch ROTATION: ours is one round-robin pick %s the original -> %s scratch temp '
+                           'earlier in the function, or a precoloured skip the other side lacks (R21)]') % (
+            'ahead of' if ahead else 'behind', 'ours has one more' if ahead else 'ours has one fewer')
+    elif len(full) == 2 and 'ecx' in full and full.get(full['ecx']) == 'ecx':
+        info['detail'] += ' [scratch 2-swap with ecx: precoloured ecx (this / shift / rep) conflict - object-before-args (R22)]'
+    else:
+        info['detail'] += ' [scratch register choice (local pass, R21/R22)]'
+    return dict(info, category='regswap-scratch', rules=_uniq(CATEGORY_RULES['regswap-scratch']))
+
+
+def _loadop_fold(seq):
+    """fold `mov r, [m]` + a later single use `op x, r` into `op x, [m]` (the post-pass load-op split, R24)."""
+    out = list(seq)
+    i = 0
+    while i < len(out):
+        m = re.match(r'^mov (e[abcd]x), (dword ptr \[[^\]]+\])$', out[i])
+        if m:
+            r, mem = m.group(1), m.group(2)
+            for j in range(i + 1, min(i + 6, len(out))):
+                mm = re.match(r'^(add|sub|and|or|xor|cmp|adc|sbb) (e\w\w), %s$' % r, out[j])
+                if mm and mm.group(2) != r:
+                    out[j] = '%s %s, %s' % (mm.group(1), mm.group(2), mem)
+                    del out[i]
+                    i -= 1
+                    break
+                if re.search(r'\b%s\b' % r, out[j]):
+                    break
+        i += 1
+    return out
 
 
 def _uniq(l):
@@ -881,7 +979,7 @@ def _symbol_cluster(cl, info):
         info['regmap_consistent'] = cons
         info['detail'] = 'registers orig->ours: ' + ', '.join('%s->%s' % kv for kv in sorted(mp.items())) + \
                          ('' if cons else ' (INCONSISTENT)')
-        return dict(info, category='regswap', rules=_uniq(CATEGORY_RULES['regswap']))
+        return regswap_split(info, mp, cons, pr)
     if kinds.get('addrorder') or kinds.get('scale'):
         info['detail'] = 'address operand order differs'
         return dict(info, category='addrorder', rules=_uniq(CATEGORY_RULES['addrorder']))
@@ -1398,7 +1496,7 @@ def write_outputs(results, src, info):
         small = [r for r in rs if r['ndiff'] <= 4]
         L.append('- %s: %d functions (%d with <= 4 differing instructions). %s.' % (cat, len(rs), len(small), how))
     L.append('- regswap with a consistent mapping: %d functions (needs a lever search; no deterministic fix).' % sum(
-        1 for r in game if r['dominant'] == 'regswap' and all(c.get('regmap_consistent', True) for c in r['clusters'])))
+        1 for r in game if r['dominant'].startswith('regswap') and all(c.get('regmap_consistent', True) for c in r['clusters'])))
     L.append('')
     L.append('NOT FIXABLE (naming / folded / static-local): %d functions; callee-name-only (possible folded duplicates): %d.' % (
         sum(1 for r in game if r['not_fixable']), sum(1 for r in game if any(c.get('notfixable_maybe') for c in r['clusters']))))

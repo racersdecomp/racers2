@@ -678,9 +678,8 @@ unsigned int cUnk0x4fa9a0::FUN_0050ab60(float* p_pos, float p_x0, float p_x1, fl
 		mask &= 0x133;
 	}
 	if (p_pos[2] < p_z0) {
-		return mask & 0x1f0;
-	}
-	if (p_pos[2] > p_z1) {
+		mask &= 0x1f0;
+	} else if (p_pos[2] > p_z1) {
 		mask &= 0x10f;
 	}
 	return mask;
