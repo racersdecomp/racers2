@@ -24,7 +24,7 @@ public:
 	void FUN_00505370(float* p_dir, float* p_out);        // support point: centre + sign-selected half-axes
 	void FUN_005054d0(float* p_dir, float* p_out);        // the opposite corner
 	int FUN_00505630(float* p_sphere, int p_flag);        // box vs sphere (x, y, z, radius, radius^2): adds a contact
-	int FUN_00505ae0(cUnk0x505300* p_other, float* p_rel, float* p_axes, float* p_depths); // box vs box SAT, 15 axes
+	int FUN_00505ae0(cUnk0x505300* p_other, sVec3* p_rel, sVec3* p_axes, float* p_depths); // box vs box SAT, 15 axes
 	int FUN_00506580(cUnk0x505300* p_other, float* p_rel, float* p_axis, float* p_depth, int* p_index);
 	int FUN_005066f0(cUnk0x505300* p_other);              // box vs box: adds a contact
 	void FUN_00506a30(float* p_out);                      // minimum corner of the axis-aligned bounds
