@@ -3,7 +3,7 @@
 #include "legocar.h"
 #include <math.h>
 #include <string.h>
-
+#include "camera.h"
 #include "unk447190.h"
 #include "engineconsts.h" // g_unk0x53156c defined here (external)
 
@@ -1150,36 +1150,36 @@ void cLegoCar::FUN_00443cd0()
 		return;
 	}
 	int count = 0;
-	sVec3 sum = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	cLegoWheel** wheel = m_wheels;
-	int n = 4;
-	do {
-		cLegoWheel* w = *wheel;
-		if (FUN_inline_At<int>(w, 0x280) != 0) {
+	sVec3 sum;
+	sum.m_x = 0.0f;
+	sum.m_y = 0.0f;
+	sum.m_z = 0.0f;
+	for (int i = 0; i < 4; i++) {
+		if (FUN_inline_At<int>(m_wheels[i], 0x280) != 0) {
 			count++;
-			sum += FUN_inline_At<sVec3>(w, 0x240);
+			sVec3 contact = FUN_inline_At<sVec3>(m_wheels[i], 0x240);
+			sum += contact;
 		}
-		wheel++;
-		n--;
-	} while (n != 0);
+	}
 	cMobileBody* body = FUN_inline_BodyOf(this);
 	FUN_inline_At<int>(this, 0x1d8) = count;
 	sMatrix33* m = body->GetMatrix();
-	sVec3 fwd = FUN_inline_Vec3(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]);
 	sQuat target;
-	target.m_x = 0.0f;
-	target.m_y = 0.0f;
-	target.m_z = 0.0f;
+	*(sVec3*) &target = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	target.m_w = 1.0f;
+	sVec3 fwd;
+	fwd.FUN_inline_Set(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]);
 	sQuat rot = *body->GetRot();
+	int backwards = 0;
 	sVec3 from = fwd;
 	sVec3 vel = FUN_inline_At<sVec3>(this, 0x118);
-	int backwards = 0;
-	if (fwd.FUN_inline_Dot(vel) < 0.0f) {
+	if ((vel.m_z * fwd.m_z + vel.m_y * fwd.m_y) + vel.m_x * fwd.m_x < 0.0f) {
 		backwards = 1;
 	}
-	sVec3 up = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
-	float t;
+	sVec3 up;
+	up.m_x = 0.0f;
+	up.m_y = 1.0f;
+	up.m_z = 0.0f;
 	if (count == 4) {
 		if (FUN_inline_At<int>(this, 0x1dc) == 1) {
 			FUN_inline_At<int>(this, 0x1e0)++;
@@ -1189,20 +1189,10 @@ void cLegoCar::FUN_00443cd0()
 		FUN_inline_At<int>(this, 0x1e0) = 0;
 		return;
 	}
-	float* damp = (float*) ((char*) this + 0x10c);
-	damp[0] = damp[0] * 0.8f;
-	damp[1] = damp[1] * 0.8f;
-	damp[2] = damp[2] * 0.8f;
-	damp = (float*) ((char*) this + 0x124);
-	damp[0] = damp[0] * 0.8f;
-	damp[1] = damp[1] * 0.8f;
-	damp[2] = damp[2] * 0.8f;
-	damp = (float*) ((char*) this + 0x160);
-	damp[0] = damp[0] * 0.8f;
-	damp[1] = damp[1] * 0.8f;
-	damp[2] = damp[2] * 0.8f;
+	FUN_inline_At<sVec3>(this, 0x10c) *= 0.8f;
+	FUN_inline_At<sVec3>(this, 0x124) *= 0.8f;
+	FUN_inline_At<sVec3>(this, 0x160) *= 0.8f;
 	int state = FUN_inline_At<int>(this, 0x1dc);
-	sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	if (count < 2) {
 		if (state == -1) {
 			return;
@@ -1215,7 +1205,7 @@ void cLegoCar::FUN_00443cd0()
 			FUN_inline_At<int>(this, 0x1dc) = 0;
 			FUN_inline_At<int>(this, 0x1e0) = 0;
 			FUN_inline_At<sQuat>(this, 0x1e4) = rot;
-			from = vel;
+			from = FUN_inline_At<sVec3>(this, 0x118);
 			from.m_y = 0.0f;
 			if (from.m_x == 0.0f && from.m_z == 0.0f) {
 				from = fwd;
@@ -1240,12 +1230,15 @@ void cLegoCar::FUN_00443cd0()
 				up = hit;
 			}
 		}
-		target.FUN_004a5850(from, zero, up, 0);
-		float d = up.m_x * m->m_m[0][1] + up.m_y * m->m_m[1][1] + up.m_z * m->m_m[2][1];
+		target.FUN_004a5850(from, sVec3C(0.0f, 0.0f, 0.0f), up, 0);
+		float mx = m->m_m[0][1];
+		float my = m->m_m[1][1];
+		float mz = m->m_m[2][1];
+		float d = (up.m_z * mz + up.m_y * my) + up.m_x * mx;
 		if (d < 0.0f) {
 			d = 0.0f;
 		}
-		t = (1.0f - d) * 0.08f;
+		rot.FUN_004a5780(target, rot, (1.0f - d) * 0.08f);
 	}
 	else {
 		if (state == 1) {
@@ -1255,7 +1248,8 @@ void cLegoCar::FUN_00443cd0()
 			FUN_inline_At<int>(this, 0x1dc) = 1;
 			FUN_inline_At<int>(this, 0x1e0) = 0;
 		}
-		if (fwd.FUN_inline_Dot(*(sVec3*) ((char*) this + 0x118)) < 0.3f) {
+		sVec3* v = (sVec3*) ((char*) this + 0x118);
+		if ((fwd.m_z * v->m_z + fwd.m_y * v->m_y) + fwd.m_x * v->m_x < 0.3f) {
 			return;
 		}
 		// rt6: the original sums (x*x + z*z) + y*y (runtime culprit, 1-ulp AI racer rotation at race frame 18)
@@ -1263,12 +1257,10 @@ void cLegoCar::FUN_00443cd0()
 		if (len < 0.01f) {
 			return;
 		}
-		float inv = 1.0f / len;
-		sum *= inv;
-		target.FUN_004a5850(fwd, zero, sum, 0);
-		t = 0.08f;
+		sum *= 1.0f / len;
+		target.FUN_004a5850(fwd, sVec3C(0.0f, 0.0f, 0.0f), sum, 0);
+		rot.FUN_004a5780(target, rot, 0.08f);
 	}
-	rot.FUN_004a5780(target, rot, t);
 	body->SetRot(&rot);
 }
 

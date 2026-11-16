@@ -945,35 +945,53 @@ int cAIObject::VTable0x18(float p_time)
 {
 	int i;
 	sUnk0x448750 state;
-	if (m_unk0x68 == 1 || m_unk0x68 == 3) {
-		for (i = 0; i < 2; i++) {
-			state.FUN_00448750(i, 0);
+	if (m_unk0x68 != 1 && m_unk0x68 != 3) {
+		if (AF(int, 0x6c) == 1) {
+			for (i = 0; i < 2; i++) {
+				state.FUN_00448750(i, 0);
+			}
+			state.m_unk0x00 = 0;
+			state.m_buttons = 0;
+			g_unk0x54a330->FUN_004b8250(this, (sControllerState*) &state, 0, 1);
+			AF(sAIAnalog, 0xb4).FUN_004b92b0((sAIInput*) &state);
+			AF(int, 0xb0) = *(int*) &state;
 		}
-		*(unsigned short*) &state = 0;
-		g_unk0x54a330->FUN_004b8250(this, (sControllerState*) &state, 0, 0);
-		AF(sAIAnalog, 0xb4).FUN_004b92b0((sAIInput*) &state);
-	}
-	else if (AF(int, 0x6c) != 1) {
-		AF(int, 0xc0) = 0;
-		AF(int, 0xbc) = 0;
-		AF(int, 0xb8) = 0;
-		AF(int, 0xb4) = 0;
-		for (i = 0; i < 2; i++) {
-			state.FUN_00448750(i, 0);
+		else {
+			AF(int, 0xc0) = 0;
+			AF(int, 0xbc) = 0;
+			AF(int, 0xb8) = 0;
+			AF(int, 0xb4) = 0;
+			for (i = 0; i < 2; i++) {
+				state.FUN_00448750(i, 0);
+			}
+			state.m_unk0x00 = 0;
+			state.m_buttons = 0;
+			AF(int, 0xb0) = *(int*) &state;
 		}
-		*(unsigned short*) &state = 0;
 	}
 	else {
 		for (i = 0; i < 2; i++) {
 			state.FUN_00448750(i, 0);
 		}
-		*(unsigned short*) &state = 0;
-		g_unk0x54a330->FUN_004b8250(this, (sControllerState*) &state, 0, 1);
+		state.m_unk0x00 = 0;
+		state.m_buttons = 0;
+		g_unk0x54a330->FUN_004b8250(this, (sControllerState*) &state, 0, 0);
 		AF(sAIAnalog, 0xb4).FUN_004b92b0((sAIInput*) &state);
+		AF(int, 0xb0) = *(int*) &state;
 	}
-	AF(int, 0xb0) = *(int*) &state;
 	int mode = m_unk0x68;
-	if (mode == 1 || mode == 3 || mode == 4) {
+	if (mode != 1 && mode != 3 && mode != 4) {
+		for (i = 0; i < 2; i++) {
+			state.FUN_00448750(i, 0);
+		}
+		state.m_unk0x00 = 0;
+		state.m_buttons = 0;
+		cAIEntity* entity = m_unk0x88->FUN_004b61f0(m_unk0x1e8);
+		*(int*) &state = AT(int, entity, 0x5c);
+		AF(sAIAnalog, 0xc8).FUN_004b92b0((sAIInput*) &state);
+		AF(int, 0xc4) = *(int*) &state;
+	}
+	else {
 		AF(int, 0xd4) = 0;
 		AF(int, 0xd0) = 0;
 		AF(int, 0xcc) = 0;
@@ -981,7 +999,8 @@ int cAIObject::VTable0x18(float p_time)
 		for (i = 0; i < 2; i++) {
 			state.FUN_00448750(i, 0);
 		}
-		*(unsigned short*) &state = 0;
+		state.m_unk0x00 = 0;
+		state.m_buttons = 0;
 		AF(int, 0xc4) = *(int*) &state;
 		cAIReplay* replay = m_unk0x11c;
 		if (replay != 0) {
@@ -998,51 +1017,38 @@ int cAIObject::VTable0x18(float p_time)
 				sQuat* rotation = VTable0x58();
 				m_unk0x11c->m_unk0x46520 = *rotation;
 				m_unk0x11c->FUN_0044a710();
-				if ((m_unk0x120->m_unk0x38 & 4) != 0) {
-					m_unk0x11c->FUN_0044a780((((int) (char) m_unk0x120->m_unk0x38) & 8U) >> 3);
+				unsigned int flags = m_unk0x120->m_unk0x38;
+				if ((flags & 4) != 0) {
+					m_unk0x11c->FUN_0044a780((((int) (char) flags) & 8U) >> 3);
 				}
 			}
 		}
 	}
-	else {
-		for (i = 0; i < 2; i++) {
-			state.FUN_00448750(i, 0);
-		}
-		*(unsigned short*) &state = 0;
-		cAIEntity* entity = m_unk0x88->FUN_004b61f0(m_unk0x1e8);
-		*(int*) &state = AT(int, entity, 0x5c);
-		AF(sAIAnalog, 0xc8).FUN_004b92b0((sAIInput*) &state);
-		AF(int, 0xc4) = *(int*) &state;
-	}
 	FUN_0044aec0();
 	AF(cAITilt, 0xf8).FUN_0044cbe0();
 	FUN_0044a1b0(p_time);
-	float timer = AF(float, 0x19c);
-	if (0.0f < timer) {
-		AF(float, 0x19c) = timer - p_time;
-		if (timer - p_time < 0.0f) {
+	if (AF(float, 0x19c) > 0.0f) {
+		AF(float, 0x19c) = AF(float, 0x19c) - p_time;
+		if (AF(float, 0x19c) < 0.0f) {
 			AF(int, 0x19c) = 0;
 			m_unk0xd8 = m_unk0xd8 & 0xfffffffd;
 		}
 	}
-	timer = AF(float, 0x1a0);
-	if (0.0f < timer) {
-		AF(float, 0x1a0) = timer - p_time;
-		if (timer - p_time < 0.0f) {
+	if (AF(float, 0x1a0) > 0.0f) {
+		AF(float, 0x1a0) = AF(float, 0x1a0) - p_time;
+		if (AF(float, 0x1a0) < 0.0f) {
 			AF(int, 0x1a0) = 0;
 		}
 	}
-	timer = AF(float, 0x1a4);
-	if (0.0f < timer) {
-		AF(float, 0x1a4) = timer - p_time;
-		if (timer - p_time < 0.0f) {
+	if (AF(float, 0x1a4) > 0.0f) {
+		AF(float, 0x1a4) = AF(float, 0x1a4) - p_time;
+		if (AF(float, 0x1a4) < 0.0f) {
 			AF(int, 0x1a4) = 0;
 		}
 	}
-	if (0.0f < AF(float, 0x110)) {
-		float v = AF(float, 0x110) - p_time * 0.4f;
-		AF(float, 0x110) = v;
-		if (v < 0.0f) {
+	if (AF(float, 0x110) > 0.0f) {
+		AF(float, 0x110) -= p_time * 0.4f;
+		if (AF(float, 0x110) < 0.0f) {
 			AF(int, 0x110) = 0;
 		}
 	}
@@ -1054,7 +1060,7 @@ int cAIObject::VTable0x18(float p_time)
 		flags = m_unk0xd8 & 0xfffffeff;
 	}
 	m_unk0xd8 = flags;
-	if (0.0f < g_unk0x56ec44 && this == g_unk0x56ec4c) {
+	if (g_unk0x56ec44 > 0.0f && this == g_unk0x56ec4c) {
 		g_unk0x56ec44 = g_unk0x56ec44 - p_time;
 		if (g_unk0x56ec44 <= 0.0f) {
 			g_unk0x56ec44 = 0.0f;
@@ -1064,8 +1070,9 @@ int cAIObject::VTable0x18(float p_time)
 			g_unk0x56ec4c = 0;
 		}
 	}
-	if (m_unk0x120 != 0 && (m_unk0x120->m_unk0x38 & 1) != 0) {
-		unsigned int bit2 = (((int) (char) m_unk0x120->m_unk0x38) & 4U) >> 2;
+	unsigned int bits;
+	if (m_unk0x120 != 0 && ((bits = m_unk0x120->m_unk0x38) & 1) != 0) {
+		unsigned int bit2 = (((int) (char) bits) & 4U) >> 2;
 		cCarAIObject* ai = (cCarAIObject*) m_unk0x88->FUN_004b61f0(m_unk0x1e8);
 		cCarAICar* car = (cCarAICar*) m_unk0x1e8;
 		sQuat* rotation = car->m_body.VTable0x1c();
@@ -1079,8 +1086,8 @@ int cAIObject::VTable0x18(float p_time)
 			ai->m_unk0x60->FUN_004b6930(track, &ai->m_unk0x6c, ai->m_unk0x58->m_body.VTable0x14());
 			sMatrix33* matrix = ai->m_unk0x58->m_body.VTable0x18();
 			sCarAINode* node = &(*track)->m_nodes[ai->m_unk0x6c];
-			if (matrix->m_m[0][2] * node->m_dir.m_x + matrix->m_m[1][2] * node->m_dir.m_y
-					+ matrix->m_m[2][2] * node->m_dir.m_z < 0.9f) {
+			if ((matrix->m_m[2][2] * node->m_dir.m_z + matrix->m_m[1][2] * node->m_dir.m_y)
+					+ matrix->m_m[0][2] * node->m_dir.m_x < 0.9f) {
 				sVec3 none;
 				sVec3 up;
 				up.m_x = 0.0f;

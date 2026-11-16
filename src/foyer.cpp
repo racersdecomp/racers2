@@ -200,40 +200,35 @@ void cUnk0x55447c::FUN_0043a460(cFoyerStartPos* p_pos)
 // FUNCTION: LEGORACERS2 0x43a480
 int cUnk0x55447c::VTable0x18(float p_time)
 {
-	cAIObject* target = (cAIObject*) m_unk0x64;
-
 	switch (m_state) {
 	case 0: {
 		m_unk0x60 = -1;
 		int slot;
-		if (g_unk0x53e3c0->m_unk0x04 == 0 || m_unk0xe4 != 0) {
-			slot = 8;
+		if (g_unk0x53e3c0->m_unk0x04 != 0 && m_unk0xe4 == 0) {
+			slot = g_unk0x554484->m_unk0x1df0;
 		}
 		else {
-			slot = g_unk0x554484->m_unk0x1df0;
+			slot = 8;
 		}
 
 		cFoyerStartPos* start = m_startPos[slot];
-		target->VTable0x5c(&start->m_pos, 1);
-		target->VTable0x60(&start->m_rot, 1);
+		((cAIObject*) m_unk0x64)->VTable0x5c(&start->m_pos, 1);
+		((cAIObject*) m_unk0x64)->VTable0x60(&start->m_rot, 1);
 		g_unk0x554480->FUN_00433050((cHudCar*) m_unk0x64);
 		FUN_0043ac30(1);
 		m_unk0x150 = 0;
 		int scene = g_unk0x554484->FUN_00411a30(g_unk0x53e3c0->m_unk0x0c);
 		m_unk0x154 = scene;
 		if (scene != -1) {
-			const char* name;
 			if (scene == 0xc) {
-				name = "foyer_intro";
+				m_unk0x150 = (cCutscene*) FUN_0047f990("foyer_intro");
 			}
 			else if (scene == 0xd) {
-				name = "world_completed";
+				m_unk0x150 = (cCutscene*) FUN_0047f990("world_completed");
 			}
 			else {
-				name = g_progressScriptNames[scene].m_name;
+				m_unk0x150 = (cCutscene*) FUN_0047f990(g_progressScriptNames[scene].m_name);
 			}
-
-			m_unk0x150 = (cCutscene*) FUN_0047f990(name);
 			if (m_unk0x150) {
 				m_unk0x150->FUN_0047fa00((cCutsceneTarget*) m_unk0x64, 1);
 				m_state = 2;
@@ -263,7 +258,7 @@ int cUnk0x55447c::VTable0x18(float p_time)
 		int spot = -1;
 		for (int i = 0; i < 13; i++) {
 			if (m_hotSpots[i]) {
-				if (m_hotSpots[i]->FUN_0043c330(target->VTable0x54())) {
+				if (m_hotSpots[i]->FUN_0043c330(((cAIObject*) m_unk0x64)->VTable0x54())) {
 					spot = m_hotSpots[i]->m_index;
 					break;
 				}
@@ -280,13 +275,13 @@ int cUnk0x55447c::VTable0x18(float p_time)
 				sRaceBits bits = g_unk0x554484->m_raceBits;
 				if (bits.FUN_0040b0f0(g_unk0x53e3c0->m_unk0x0c, spot + 1) || g_unk0x53e3c0->m_unk0x04 == 0) {
 					FUN_0043aaf0(spot + 1);
-					m_unk0x60 = spot;
-					return 1;
 				}
 				break;
 			}
 			case 5:
+				break;
 			case 6:
+				break;
 			case 7:
 				break;
 			case 8: {
@@ -298,8 +293,6 @@ int cUnk0x55447c::VTable0x18(float p_time)
 					m_unk0x150 = scene;
 					m_state = 2;
 					FUN_0043ac30(0);
-					m_unk0x60 = spot;
-					return 1;
 				}
 				break;
 			}
@@ -372,8 +365,8 @@ int cUnk0x55447c::VTable0x18(float p_time)
 		FUN_0043aa60();
 		g_unk0x53e3c0->m_unk0x08 = 6;
 		FUN_inline_Unk554470()->FUN_00428650();
-		g_unk0x554450 = 2;
 		g_unk0x554458 = g_unk0x53e3c0->m_unk0x0c;
+		g_unk0x554450 = 2;
 		g_unk0x554454 = 0;
 		return 1;
 	case 5:
@@ -385,14 +378,14 @@ int cUnk0x55447c::VTable0x18(float p_time)
 		FUN_0043aa60();
 		g_unk0x53e3c0->m_unk0x08 = 4;
 		FUN_inline_Unk554470()->FUN_00428650();
-		g_unk0x554450 = 2;
 		g_unk0x554458 = g_unk0x53e3c0->m_unk0x0c;
+		g_unk0x554450 = 2;
 		g_unk0x554454 = 0;
 		return 1;
 	case 7: {
-		unsigned int buttons = FUN_inline_Unk554470()->m_unk0x78->FUN_0042b330();
+		unsigned int buttons = FUN_inline_Unk554470()->m_unk0x78->FUN_0042b330() & 0x202;
 		m_unk0x158 = m_unk0x158 - p_time;
-		if (m_unk0x158 < 0.0f || (buttons & 0x202) != 0) {
+		if (m_unk0x158 < 0.0f || buttons != 0) {
 			g_unk0x554490->FUN_00460070();
 			FUN_0043aba0(0);
 			m_state = 1;
