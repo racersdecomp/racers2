@@ -66,8 +66,8 @@ inline float FUN_inline_GetSpriteSpin(sOverlaySprite* p_sprite)
 // FUNCTION: LEGORACERS2 0x46d7f0
 float sSnowSlot::FUN_0046d7f0()
 {
-	return (FUN_inline_Rand() - 1.0f - 0.1f) * 1.2f;
-	int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
+	float r = FUN_inline_Rand() - 1.0f;
+	return (r - 0.1f) * 1.2f;
 }
 
 // FUNCTION: LEGORACERS2 0x46d830
@@ -104,8 +104,8 @@ void sSnowSlot::FUN_0046d880(float p_aspect)
 // FUNCTION: LEGORACERS2 0x46d9e0
 float cSnow::FUN_0046d9e0()
 {
-	return (FUN_inline_Rand() - 1.0f - 0.5f) * 50.0f;
-	int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
+	float r = FUN_inline_Rand() - 1.0f;
+	return (r - 0.5f) * 50.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x46da20
