@@ -688,6 +688,7 @@ public:
 	void FUN_inline_SetDrawFlags(unsigned short p_flags); // displayrender.cpp, expanded in VTable0x04c
 	int FUN_004fb880(sSpriteQuad* p_quad); // 0x4fb880 (spriteclip.cpp): clips a quad; this is unused (VTable0x0f4 passes ecx)
 	void FUN_004e0d40(int p_buffer, int p_stride, int p_shader);
+	void FUN_inline_SetSource(int p_buffer, int p_stride, int p_shader); // copy of 0x4e0d40 expanded in VTable0x124
 	void FUN_004e1e60(int p_value);
 	void FUN_inline_SetFormat(int p_format, DWORD p_fvf);
 	void FUN_inline_SetStageTexture(int p_stage, int p_index);
@@ -822,13 +823,16 @@ public:
 };
 
 // Out-of-line copy at 0x4adfe0, emitted after its first user (0x4adba0), where VC6 stopped
-// inlining it after the first 20 calls.
+// inlining it after the first 19 calls (inliner budget). The `device` local generates the same
+// code but makes the body a few IL units bigger: that size is what makes 0x4adba0 stop at the
+// original's 19th call (notes/vc6_inlining.md).
 // FUNCTION: LEGORACERS2 0x4adfe0
 inline void cDisplay::SetRenderState(D3DRENDERSTATETYPE p_state, DWORD p_value)
 {
 	if (m_renderStates[p_state] != p_value) {
 		m_renderStates[p_state] = p_value;
-		m_device->SetRenderState(p_state, p_value);
+		IDirect3DDevice8* device = m_device;
+		device->SetRenderState(p_state, p_value);
 	}
 }
 

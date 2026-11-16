@@ -9,6 +9,7 @@
 #include "model.h"
 #include "modelinstance.h"
 #include "overlay.h"
+#include "profile.h" // cUnk0x40b840
 #include "stubs.h"
 #include "window.h"
 
@@ -1274,6 +1275,53 @@ void cDisplay::GetMode(UINT p_mode, int* p_width, int* p_height, int* p_bpp, int
 	*p_bpp = FormatToBpp(mode.Format);
 }
 
+// The sprite description of the loading texture in SetMode: sOverlaySpriteDesc's layout, but the
+// texture handle is built by the out-of-line constructor 0x40b840 (the original calls it for this
+// local, as for the clip copy in displayrender.cpp's VTable0x0f4).
+// SIZE 0x54
+struct sSetModeSpriteDesc {
+	sSetModeSpriteDesc() : m_color(0xffffffff)
+	{
+		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
+		m_unk0x40 = 0;
+		m_unk0x44 = 0;
+		m_mode = 0;
+		m_viewport = 0;
+		m_layer = 0;
+	}
+
+	sVec2 m_rect[2];        // 0x00
+	sVec2 m_clip[2];        // 0x10
+	float m_tileW;          // 0x20
+	float m_tileH;          // 0x24
+	unsigned int m_color;   // 0x28
+	cUnk0x40b840 m_texture; // 0x2c
+	sVec2 m_uv[2];          // 0x30
+	float m_unk0x40;        // 0x40
+	int m_unk0x44;          // 0x44
+	int m_mode;             // 0x48
+	int m_viewport;         // 0x4c
+	int m_layer;            // 0x50
+};
+
+// The texture block copied into it (texture handle + two uv corners, 5 dwords).
+struct sSetModeTexEntry {
+	int m_texture; // 0x00
+	sVec2 m_uv[2]; // 0x04
+};
+
+// Stores a display mode into the options (aspect = height / width).
+static inline void FUN_inline_SetOptionsMode(sDisplayOptions* p_options, int p_width, int p_height, int p_bpp, int p_fullscreen)
+{
+	p_options->m_width = p_width;
+	p_options->m_height = p_height;
+	p_options->m_bpp = p_bpp;
+	p_options->m_fullscreen = p_fullscreen;
+	p_options->m_aspect = (float) p_height / p_options->m_width;
+}
+
 // Changes the full-screen mode: finds the closest mode (retrying with any refresh rate), resets the
 // device to it and redraws the loading texture on four buffers. Only does anything when the
 // options say full screen. Returns 0 when the display asks to quit afterwards (0x7ec == 8).
@@ -1282,37 +1330,31 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 {
 	if (g_unk0x65307c->m_fullscreen == 1) {
 		while (p_refresh != -1) {
-			if (FindMode(&p_width, &p_height, &p_bpp, &p_refresh) == 1) {
-				m_presentParams.BackBufferWidth = m_mode.Width;
-				m_presentParams.BackBufferHeight = m_mode.Height;
-				m_presentParams.BackBufferFormat = m_mode.Format;
-				FUN_004aebb0();
+			if (FindMode(&p_width, &p_height, &p_bpp, &p_refresh) != 1) {
+				if (p_refresh == 0) {
+					p_refresh = -1;
+					break;
+				}
+				if (p_refresh > 0) {
+					p_refresh = 0;
+				}
+				continue;
+			}
 
-				sDisplayOptions* options = g_unk0x65307c;
-				int height = m_mode.Height;
-				int bpp = m_bpp;
-				int fullscreen = options->m_fullscreen;
-				options->m_width = m_mode.Width;
-				options->m_height = height;
-				options->m_bpp = bpp;
-				options->m_fullscreen = fullscreen;
-				options->m_aspect = (float) height / options->m_width;
+			m_presentParams.BackBufferWidth = m_mode.Width;
+			m_presentParams.BackBufferHeight = m_mode.Height;
+			m_presentParams.BackBufferFormat = m_mode.Format;
+			FUN_004aebb0();
 
-				sRect rect = { 0, 0, (int) m_mode.Width, (int) m_mode.Height };
-				VTable0x0b4(m_unk0x24520, rect);
-				break;
-			}
-			if (p_refresh == 0) {
-				p_refresh = -1;
-				break;
-			}
-			if (p_refresh > 0) {
-				p_refresh = 0;
-			}
+			FUN_inline_SetOptionsMode(g_unk0x65307c, m_mode.Width, m_mode.Height, m_bpp, g_unk0x65307c->m_fullscreen);
+
+			sRect rect = { 0, 0, (int) m_mode.Width, (int) m_mode.Height };
+			VTable0x0b4(m_unk0x24520, rect);
+			break;
 		}
 
 		FUN_004db9c0();
-		do {
+		while (1) {
 			if (m_device->TestCooperativeLevel() == D3DERR_DEVICELOST) {
 				return 1;
 			}
@@ -1320,21 +1362,21 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 			m_device->TestCooperativeLevel();
 			ResetStates();
 
-			// 0x54-byte sprite description at esp+0x7c in the original: rect, clip (0,0)-(1,1), colour -1,
-			// then texture / uv block copied from esp+0x40 ({m_unk0x810, (0,1), (1,0)}), +0x40..+0x50 zero.
-			sOverlaySpriteDesc desc;
-			desc.m_texture = m_unk0x810;
-			desc.m_uv[0] = sVec2(0.0f, 1.0f);
-			desc.m_uv[1] = sVec2(1.0f, 0.0f);
+			sSetModeSpriteDesc desc;
+			sModelMeshLayers state;
+			sSetModeTexEntry texture;
+			texture.m_texture = m_unk0x810;
+			texture.m_uv[0] = sVec2(0.0f, 1.0f);
+			texture.m_uv[1] = sVec2(1.0f, 0.0f);
+			*(sSetModeTexEntry*) &desc.m_texture = texture;
 			desc.m_rect[0] = sVec2(0.375f, 0.47f);
 			desc.m_rect[1] = sVec2(0.625f, 0.53f);
-			sModelMeshLayers state;
-			sUnk0x08 stateLayer;
-			stateLayer.m_unk0x00 = 0;
-			stateLayer.m_unk0x04.m_unk0x00 = (short) m_unk0x810;
-			stateLayer.m_unk0x04.m_unk0x02 = 0;
-			stateLayer.m_unk0x04.m_unk0x03 = 0;
-			state.FUN_inline_Add(stateLayer);
+			state.m_count = 1;
+			state.m_layers[0].m_unk0x00 = 0;
+			state.m_layers[0].m_unk0x04.m_unk0x00 = (short) m_unk0x810;
+			state.m_layers[0].m_unk0x04.m_unk0x02 = 0;
+			state.m_layers[0].m_unk0x04.m_unk0x03 = 0;
+			state.m_mask = 1;
 
 			if (m_unk0x810 != -1 && (m_textures[m_unk0x810].m_flags & 1)) {
 				FUN_004d9160(&m_textures[m_unk0x810]);
@@ -1345,7 +1387,7 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 				VTable0x020(7);
 				if (m_unk0x810 != -1) {
 					VTable0x124(9);
-					VTable0x0f4(&desc, (sTexSet*) &state);
+					VTable0x0f4((sOverlaySpriteDesc*) &desc, (sTexSet*) &state);
 					VTable0x124(10);
 				}
 				VTable0x024();
@@ -1355,7 +1397,12 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 				cTexture* texture = &m_textures[m_unk0x810];
 				IDirect3DBaseTexture8* d3dTexture = texture->m_d3dTextures[1];
 				if (d3dTexture) {
-					d3dTexture->Release();
+					if ((texture->m_d3dFlags & 8) == 8) {
+						((IDirect3DCubeTexture8*) d3dTexture)->Release();
+					}
+					else {
+						((IDirect3DTexture8*) d3dTexture)->Release();
+					}
 					texture->m_d3dTextures[1] = 0;
 				}
 			}
@@ -1366,7 +1413,10 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 				break;
 			}
 			FUN_004db9c0();
-		} while (VTable0x18c() != 0);
+			if (VTable0x18c() == 0) {
+				break;
+			}
+		}
 
 		ResetStates();
 		if (GetUnk0x7ec() == 8) {
@@ -1456,10 +1506,10 @@ void cDisplay::ResetStates()
 		SetRenderState(D3DRS_FOGTABLEMODE, D3DFOG_LINEAR);
 		SetRenderState(D3DRS_FOGSTART, 0);
 		SetRenderState(D3DRS_FOGEND, 0);
-		SetRenderState(D3DRS_ALPHAREF, 0x7f);
 		SetRenderState(D3DRS_RANGEFOGENABLE, FALSE);
 		SetRenderState(D3DRS_FOGVERTEXMODE, D3DFOG_NONE);
 		SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
+		SetRenderState(D3DRS_ALPHAREF, 0x7f);
 		SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_GREATER);
 		SetRenderState(D3DRS_STENCILMASK, 0xffffffff);
 		SetRenderState(D3DRS_STENCILWRITEMASK, 0xffffffff);

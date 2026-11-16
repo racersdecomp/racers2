@@ -274,9 +274,7 @@ static inline void FUN_DrawDebugBars()
 // is placed at the camera, the first drawable object is drawn alone (when the display asks for it),
 // then all of them, and the caches are flushed in three passes before the camera's overlay layers
 // are drawn. With the debug flag of the application on, a strip of 32 and a ring of colour bars is
-// drawn over the view (FUN_DrawDebugBars, inlined here as in the original). The original reuses the
-// stack slot of the "Rendering Time" timer handle for a float temporary of that debug code, so the
-// timer is ended with a bogus handle there; ours now does too (another temporary of the same code).
+// drawn over the view (FUN_DrawDebugBars, inlined here as in the original).
 // FUNCTION: LEGORACERS2 0x4aa8e0
 void cObjectList::FUN_004aa8e0(float p_dt)
 {
