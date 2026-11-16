@@ -981,6 +981,7 @@ inline float FUN_inline_BumpLen3(float p_x, float p_y, float p_z)
 // FUNCTION: LEGORACERS2 0x4de460
 void cDisplay::VTable0x084(sDrawCall* p_call)
 {
+	__asm { } // match-only: ebp frame, no visible asm in the original (F12)
 	// Builds the per-vertex bump map tangent / binormal pairs (p_call->m_unk0x08) of a triangle
 	// list once: per face from the positions and the coordinates of the base texture stage, then
 	// summed per vertex and normalised.

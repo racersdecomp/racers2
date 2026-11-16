@@ -454,11 +454,15 @@ void cLightning::FUN_004a2f10()
 // FUNCTION: LEGORACERS2 0x4fda30
 int cLightning::VTable0x18(float p_time)
 {
-	float scale = (FUN_inline_Random01() * m_desc.m_unk0x6c) + m_desc.m_unk0x6c;
+	// Named intermediates (r, bolt, nd, chance): they compile to the same code but set the RNG imul
+	// operand tie (matching_rules X15); the dead-local padding they replace was match-only.
+	float r = FUN_inline_Random01();
+	float scale = (r * m_desc.m_unk0x6c) + m_desc.m_unk0x6c;
 	int i = 0;
 	if (0 < m_desc.m_numBolts) {
 		do {
-			m_unk0x058[i].FUN_004fce60();
+			cLightningBolt* bolt = &m_unk0x058[i];
+			bolt->FUN_004fce60();
 			i++;
 		} while (i < m_desc.m_numBolts);
 	}
@@ -466,8 +470,9 @@ int cLightning::VTable0x18(float p_time)
 	sUnk0x67a318Node** node = m_unk0x20b8;
 	int n = 2;
 	do {
-		if (*node) {
-			(*node)->FUN_inline_SetSize(scale, scale);
+		sUnk0x67a318Node* nd = *node;
+		if (nd) {
+			nd->FUN_inline_SetSize(scale, scale);
 		}
 
 		node++;
@@ -475,7 +480,8 @@ int cLightning::VTable0x18(float p_time)
 	} while (n);
 
 	if (m_desc.m_unk0x68 != 1.0f) {
-		if (FUN_inline_Random01() < m_desc.m_unk0x68) {
+		float chance = FUN_inline_Random01();
+		if (chance < m_desc.m_unk0x68) {
 			m_unk0x20b4 ^= 1;
 		}
 	}

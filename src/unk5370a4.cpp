@@ -22,6 +22,7 @@ cUnk0x5370a4* FUN_004f5d60()
 // FUNCTION: LEGORACERS2 0x4f5dd0
 int cUnk0x53709c::VTable0x04(cUnk0x4e7f10* p_skin)
 {
+	__asm { } // match-only
 	sMatrix33 rots[64];
 	sVec3 trans[64];
 	float scale = 0.00390625f;

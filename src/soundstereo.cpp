@@ -133,6 +133,7 @@ int cSoundStereo::StopBuffer(IDirectSoundBuffer* p_buf)
 // FUNCTION: LEGORACERS2 0x4f0730
 void cSoundStereo::Update(cSoundInstance* p_sound)
 {
+	__asm { } // match-only
 	IDirectSoundBuffer* buffer = p_sound->m_buffer;
 
 	if (buffer) {

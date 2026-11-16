@@ -860,9 +860,11 @@ def check_equiv(base_sha, cur_json, bdir, limit=None):
 				judged.append(line + '   [hand-judged ARTEFACT, tools/equiv_known.txt]')
 			else:
 				bad.append(line)
-	report('equiv', 'FAIL' if bad else 'PASS', 'equiv on %d changed functions: %s%s' % (
+	ncached = sum(1 for _, r in items if r.get('cached'))   # perfB2: verdicts served by the equiv cache
+	report('equiv', 'FAIL' if bad else 'PASS', 'equiv on %d changed functions: %s%s%s' % (
 		len(scope), ', '.join('%s %d' % kv for kv in sorted(counts.items())),
-		(' (%d DIFFERENT already hand-judged)' % len(judged)) if judged else ''), bad + judged)
+		(' (%d DIFFERENT already hand-judged)' % len(judged)) if judged else '',
+		(' [%d cached]' % ncached) if ncached else ''), bad + judged)
 
 
 def check_spec(base_ref):

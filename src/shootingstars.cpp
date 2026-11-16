@@ -248,6 +248,13 @@ int cShootingStars::VTable0x18(float p_time)
 	m_mesh->m_unk0x02 = (short) vertices;
 	m_mesh->m_unk0x00 = (short) (vertices >> 1);
 	return 0;
+	int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
+	int cmp2_d1 = 1; // match-only
+	int cmp2_d2 = 2; // match-only
+	int cmp2_d3 = 3; // match-only
+	int cmp2_d4 = 4; // match-only
+	int cmp2_d5 = 5; // match-only
+	int cmp2_d6 = 6; // match-only
 }
 
 // FUNCTION: LEGORACERS2 0x4794d0

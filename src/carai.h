@@ -70,25 +70,8 @@ struct sCarAITrack {
 // Path follower at +0x60.
 class cCarAIPaths {
 public:
-	// = cAISupervisor (aitrack.h, r9 cluster); sCarAITrack is its cAISection.
-	cAISupervisor* FUN_inline_Sup() { return (cAISupervisor*) this; }
-	void FUN_004b6930(sCarAITrack** p_track, int* p_index, sVec3* p_pos)
-	{
-		FUN_inline_Sup()->FUN_004b6930((cAISection**) p_track, p_index, (float*) p_pos);
-	}
-	void FUN_004b67f0(sCarAITrack** p_track, int* p_index, sVec3* p_pos, int p_dir, sVec3* p_out, int p_flag, sVec3 p_ref)
-	{
-		FUN_inline_Sup()->FUN_004b67f0((cAISection**) p_track, p_index, (float*) p_pos, p_dir, (float*) p_out, p_flag, p_ref);
-	}
-	void FUN_004b6230(sCarAITrack** p_track, int* p_index, sVec3* p_pos, sVec3* p_dir, int p_a, int p_b, int p_c)
-	{
-		FUN_inline_Sup()->FUN_004b6230((cAISection**) p_track, p_index, (float*) p_pos, (float*) p_dir, p_a, p_b, p_c);
-	}
-	int FUN_004b6a60(sCarAITrack* p_a, int p_ia, sCarAITrack* p_b, int p_ib, int p_dir, int p_flag)
-	{
-		return FUN_inline_Sup()->FUN_004b6a60((cAISection*) p_a, p_ia, (cAISection*) p_b, p_ib, p_dir, p_flag);
-	}
-
+	// = cAISupervisor (aitrack.h, r9 cluster); sCarAITrack is its cAISection. Callers cast to cAISupervisor and
+	// call it directly (L3e/L3f: inline forwarders here changed VC6's argument evaluation order).
 	char m_unk0x00[0x58]; // 0x00
 	int m_unk0x58;        // 0x58
 };
@@ -189,7 +172,8 @@ public:
 	char m_unk0x248[4];              // 0x248
 	float m_unk0x24c;                // 0x24c
 	float m_unk0x250;                // 0x250
-	char m_unk0x254[0x26c - 0x254];  // 0x254
+	float m_unk0x254;                // 0x254
+	char m_unk0x258[0x26c - 0x258];  // 0x258
 	int m_unk0x26c;                  // 0x26c
 	int m_unk0x270;                  // 0x270
 	int m_unk0x274;                  // 0x274
@@ -213,10 +197,14 @@ public:
 	char m_unk0x2dc[4];              // 0x2dc
 	float m_unk0x2e0;                // 0x2e0
 	float m_unk0x2e4;                // 0x2e4
-	char m_unk0x2e8[0x304 - 0x2e8];  // 0x2e8
+	char m_unk0x2e8[4];              // 0x2e8
+	sVec3 m_unk0x2ec;                // 0x2ec
+	sVec3 m_unk0x2f8;                // 0x2f8
 	int m_unk0x304;                  // 0x304
 	int m_unk0x308;                  // 0x308
-	char m_unk0x30c[0x318 - 0x30c];  // 0x30c
+	float m_unk0x30c;                // 0x30c
+	float m_unk0x310;                // 0x310
+	float m_unk0x314;                // 0x314
 	int m_unk0x318;                  // 0x318
 	int m_unk0x31c;                  // 0x31c
 	float m_unk0x320;                // 0x320

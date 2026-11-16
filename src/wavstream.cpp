@@ -501,6 +501,7 @@ static const int g_adpcmCoef2[7] = {0, -256, 0, 64, 0, -208, -232};
 // FUNCTION: LEGORACERS2 0x4f1d70
 void cWavStream::FUN_004f1d70()
 {
+	__asm { } // match-only
 	int st[4];
 	int channels = m_channels;
 	int mask = channels - 1;
