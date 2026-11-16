@@ -468,7 +468,7 @@ public:
 };
 
 extern const int g_unk0x53ee68[25];      // default values of the table at 0x15c
-extern const char* g_unk0x53ed7c[8];     // car file names of the eight default players
+extern const char* g_unk0x53ed7c[46];    // car file names (the first eight: the default players)
 extern sCarBuilderEntry g_unk0x570e08[41];  // wheel placement table (carbuilderscreen.cpp); the address is stored in a player slot
 void FUN_00403380(const char* p_name, void* p_buf); // carbuilder.cpp (reads 0x2f4 bytes)
 inline void FUN_00403380(const sFileName& p_src, sFileName* p_dst) { FUN_00403380((const char*) &p_src, (void*) p_dst); }
