@@ -1335,35 +1335,49 @@ const float g_unk0x530750 = 0.2f;
 
 
 // The chase offset of the arrow in front of the camera for the three camera settings.
-static void FUN_inline_ChaseOffset(sVec3* p_offset, int p_setting)
+static inline void FUN_inline_ChaseOffset(sVec3* p_offset, int p_setting)
 {
-	if (p_setting == 0) {
-		*p_offset = g_unk0x56bb78;
-	}
-	else if (p_setting == 1) {
-		*p_offset = g_unk0x56bbe0;
-	}
-	else if (p_setting == 2) {
+	switch (p_setting) {
+	case 2:
 		*p_offset = g_unk0x56bbd0;
+		break;
+	case 1:
+		*p_offset = g_unk0x56bbe0;
+		break;
+	case 0:
+		*p_offset = g_unk0x56bb78;
+		break;
 	}
+}
+
+// The cMobileBody part (+0x58) of a game object, as a byte-offset cast: the original makes no null test here.
+static inline cMobileBody* FUN_inline_Mobile(void* p_object)
+{
+	return (cMobileBody*) ((char*) p_object + 0x58);
+}
+
+// Sets column p_c of a matrix (by-value floats: the copies go through the FPU).
+static inline void FUN_inline_SetColumn(sMatrix33& p_m, int p_c, float p_x, float p_y, float p_z)
+{
+	p_m.m_m[0][p_c] = p_x;
+	p_m.m_m[1][p_c] = p_y;
+	p_m.m_m[2][p_c] = p_z;
 }
 
 // FUNCTION: LEGORACERS2 0x4310a0
 void cHud::FUN_004310a0(float p_time)
 {
 	sMatrix33 camMatrix;
-	sVec3 camPos;
 	sVec3* pos;
-	cMobileBody& arrowBody = *m_arrow;
 	if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
-		camMatrix = *FUN_inline_Body(*m_unk0x64->m_unk0x1e8).GetMatrix();
-		pos = FUN_inline_Body(*m_unk0x64->m_unk0x1e8).GetPos();
+		camMatrix = *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetMatrix();
+		pos = FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
 	}
 	else {
-		camMatrix = *(*m_unk0x6c).GetMatrix();
-		pos = (*m_unk0x6c).GetPos();
+		camMatrix = *FUN_inline_Mobile(m_unk0x6c)->GetMatrix();
+		pos = FUN_inline_Mobile(m_unk0x6c)->GetPos();
 	}
-	camPos = *pos;
+	sVec3 camPos = *pos;
 
 	// What the arrow points at: delta is the vector to it, targetPos / targetMatrix its placement.
 	sVec3 delta;
@@ -1372,49 +1386,46 @@ void cHud::FUN_004310a0(float p_time)
 	float dist;
 	int targetIndex;
 	float threshold;
-	if (g_unk0x53e3c0->m_unk0x08 == 3) {
+	switch (g_unk0x53e3c0->m_unk0x08) {
+	case 7:
+		if (g_unk0x55447c->FUN_0043abf0(&targetPos)) {
+			delta = targetPos;
+			delta -= *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
+			dist = (float) sqrt(delta.FUN_00431ef0(delta));
+			targetIndex = 1;
+			targetMatrix = *m_unk0x64->m_unk0x1e8->cObject::m_unk0x54->VTable0x18();
+			threshold = 0.0f;
+			FUN_inline_SetHidden(m_arrow, 1);
+			break;
+		}
+		FUN_inline_SetHidden(m_arrow, 0);
+		return;
+	case 3: {
 		cHudCar* target = g_unk0x554478->FUN_004067e0(m_unk0x64);
-		delta = *FUN_inline_Body(*target->m_unk0x1e8).GetPos();
-		sVec3* own = FUN_inline_Body(*m_unk0x64->m_unk0x1e8).GetPos();
-		delta.m_x = delta.m_x - own->m_x;
-		delta.m_y = delta.m_y - own->m_y;
-		delta.m_z = delta.m_z - own->m_z;
+		delta = *FUN_inline_Mobile(target->m_unk0x1e8)->GetPos();
+		delta -= *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
 		sVec3 direction = delta;
 		dist = direction.FUN_004a4c80();
 		targetIndex = 1;
-		targetPos = *FUN_inline_Body(*target->m_unk0x1e8).GetPos();
+		targetPos = *FUN_inline_Mobile(target->m_unk0x1e8)->GetPos();
 		targetMatrix = *target->m_unk0x1e8->cObject::m_unk0x54->VTable0x18();
 		threshold = target->m_unk0x1e8->m_unk0x48->m_unk0x08->m_radius;
+		break;
 	}
-	else if (g_unk0x53e3c0->m_unk0x08 == 7) {
-		if (!g_unk0x55447c->FUN_0043abf0(&targetPos)) {
-			FUN_inline_SetHidden(m_arrow, 0);
-			return;
-		}
-		delta = targetPos;
-		sVec3* own = FUN_inline_Body(*m_unk0x64->m_unk0x1e8).GetPos();
-		delta.m_x = delta.m_x - own->m_x;
-		delta.m_y = delta.m_y - own->m_y;
-		delta.m_z = delta.m_z - own->m_z;
-		dist = (float) sqrt(delta.FUN_00431ef0(delta));
-		targetIndex = 1;
-		targetMatrix = *m_unk0x64->m_unk0x1e8->cObject::m_unk0x54->VTable0x18();
-		threshold = 0.0f;
-		FUN_inline_SetHidden(m_arrow, 1);
-	}
-	else {
-		sRacerProgress* racer = m_unk0x68;
-		delta = *racer->FUN_004bca80();
-		dist = racer->m_distance;
-		targetIndex = racer->m_nextCheckPoint;
+	default: {
+		delta = *m_unk0x68->FUN_004bca80();
+		dist = m_unk0x68->m_distance;
+		targetIndex = m_unk0x68->m_nextCheckPoint;
 		cCheckPoint* checkPoint = ((cCheckPointSupervisor*) g_unk0x554474->m_unk0x64)->m_checkPoints[targetIndex - 1];
-		cUnk0x54& checkBody = *checkPoint;
-		targetMatrix = *checkBody.VTable0x18();
+		targetMatrix = *FUN_inline_Mobile(checkPoint)->GetMatrix();
 		targetPos = checkPoint->m_gate.m_centre;
 		threshold = checkPoint->m_radius;
+		break;
+	}
 	}
 
 	// Which state the arrow should be in: 2 if it is to hang at the target, 0 if next to the car.
+	int changed = 0;
 	int wanted;
 	if (g_unk0x554450 == 4 && g_unk0x554474->m_state != 2) {
 		wanted = 0;
@@ -1422,37 +1433,36 @@ void cHud::FUN_004310a0(float p_time)
 	else if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
 		wanted = 0;
 	}
-	else if (dist <= 100.0f) {
-		sVec3 forward;
-		forward.m_x = camMatrix.m_m[0][2];
-		forward.m_y = camMatrix.m_m[1][2];
-		forward.m_z = camMatrix.m_m[2][2];
-		float limit;
-		float alignment;
-		if (dist >= threshold) {
-			alignment = forward.m_z * delta.m_z + forward.m_y * delta.m_y + forward.m_x * delta.m_x;
-			limit = 0.65f;
-		}
-		else {
-			if (delta.m_x * targetMatrix.m_m[0][2] + delta.m_y * targetMatrix.m_m[1][2]
-					+ delta.m_z * targetMatrix.m_m[2][2] < 0.0f) {
-				targetMatrix.m_m[0][2] = -targetMatrix.m_m[0][2];
-				targetMatrix.m_m[1][2] = -targetMatrix.m_m[1][2];
-				targetMatrix.m_m[2][2] = -targetMatrix.m_m[2][2];
-			}
-			alignment = camMatrix.m_m[0][2] * targetMatrix.m_m[0][2] + camMatrix.m_m[1][2] * targetMatrix.m_m[1][2]
-				+ camMatrix.m_m[2][2] * targetMatrix.m_m[2][2];
-			limit = 0.0f;
-		}
-		if (limit <= alignment) {
-			wanted = 2;
-		}
-		else {
-			wanted = 0;
-		}
+	else if (dist > 100.0f) {
+		wanted = 0;
 	}
 	else {
-		wanted = 0;
+		sVec3 forward;
+		forward.FUN_inline_Set(camMatrix.m_m[0][2], camMatrix.m_m[1][2], camMatrix.m_m[2][2]);
+		float limit;
+		float alignment;
+		if (dist < threshold) {
+			float x = targetMatrix.m_m[0][2];
+			float y = targetMatrix.m_m[1][2];
+			float z = targetMatrix.m_m[2][2];
+			limit = 0.0f;
+			if ((delta.m_z * z + delta.m_y * y) + delta.m_x * x < 0.0f) {
+				x = -x;
+				y = -y;
+				z = -z;
+			}
+			alignment = (forward.m_z * z + forward.m_y * y) + forward.m_x * x;
+		}
+		else {
+			limit = 0.65f;
+			alignment = (delta.m_z * forward.m_z + delta.m_y * forward.m_y) + forward.m_x * delta.m_x;
+		}
+		if (alignment < limit) {
+			wanted = 0;
+		}
+		else {
+			wanted = 2;
+		}
 	}
 
 	if (m_unk0x1b8 != targetIndex) {
@@ -1461,7 +1471,6 @@ void cHud::FUN_004310a0(float p_time)
 			wanted = 1;
 		}
 	}
-	int changed = 0;
 	if (m_unk0x1a8 != wanted) {
 		changed = 1;
 		m_unk0x1a8 = wanted != 0 ? 1 : 3;
@@ -1501,26 +1510,21 @@ void cHud::FUN_004310a0(float p_time)
 		arrowPos.m_z = camPos.m_z + arrowPos.m_z;
 
 		if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
-			up.m_x = 0.0f;
-			up.m_y = 1.0f;
-			up.m_z = 0.0f;
+			up = sVec3C(0.0f, 1.0f, 0.0f);
 		}
 		else {
-			up.m_x = camMatrix.m_m[0][1];
-			up.m_y = camMatrix.m_m[1][1];
-			up.m_z = camMatrix.m_m[2][1];
+			up.FUN_inline_Set(camMatrix.m_m[0][1], camMatrix.m_m[1][1], camMatrix.m_m[2][1]);
 		}
-		float along = delta.m_x * up.m_x + delta.m_y * up.m_y + delta.m_z * up.m_z;
-		forward.m_x = delta.m_x - up.m_x * along;
-		forward.m_y = delta.m_y - up.m_y * along;
-		forward.m_z = delta.m_z - along * up.m_z;
-		if (forward.m_z * forward.m_z + forward.m_x * forward.m_x + forward.m_y * forward.m_y <= 0.001f) {
-			forward.m_x = camMatrix.m_m[0][2];
-			forward.m_y = camMatrix.m_m[1][2];
-			forward.m_z = camMatrix.m_m[2][2];
-		}
-		else {
+		float along = (delta.m_z * up.m_z + delta.m_y * up.m_y) + delta.m_x * up.m_x;
+		sVec3 offset = up;
+		forward = delta;
+		offset *= along;
+		forward -= offset;
+		if ((forward.m_z * forward.m_z + forward.m_x * forward.m_x) + forward.m_y * forward.m_y > 0.001f) {
 			forward.FUN_004a4c80();
+		}
+		else {
+			forward.FUN_inline_Set(camMatrix.m_m[0][2], camMatrix.m_m[1][2], camMatrix.m_m[2][2]);
 		}
 		right.m_z = forward.m_y * up.m_x - forward.m_x * up.m_y;
 		right.m_x = forward.m_z * up.m_y - forward.m_y * up.m_z;
@@ -1529,7 +1533,7 @@ void cHud::FUN_004310a0(float p_time)
 	else if (state == 2) {
 		bobSize = g_unk0x530750;
 		if (g_unk0x554450 == 4) {
-			arrowPos = *arrowBody.GetPos();
+			arrowPos = *FUN_inline_Mobile(m_arrow)->GetPos();
 		}
 		else {
 			arrowPos = g_unk0x56bbc0;
@@ -1538,26 +1542,19 @@ void cHud::FUN_004310a0(float p_time)
 			arrowPos.m_y = targetPos.m_y + arrowPos.m_y;
 			arrowPos.m_z = targetPos.m_z + arrowPos.m_z;
 		}
-		up.m_x = camMatrix.m_m[0][2];
-		up.m_z = camMatrix.m_m[2][2];
-		up.m_y = 0.0f;
-		if (up.m_z * up.m_z + up.m_x * up.m_x <= 0.001f) {
-			up.m_x = 0.0f;
-			up.m_y = 0.0f;
-			up.m_z = 1.0f;
-		}
-		else {
+		up.FUN_inline_Set(camMatrix.m_m[0][2], 0.0f, camMatrix.m_m[2][2]);
+		if (up.m_z * up.m_z + up.m_x * up.m_x > 0.001f) {
 			up.FUN_004a4c80();
 		}
-		forward.m_x = 0.0f;
-		forward.m_y = -1.0f;
-		forward.m_z = 0.0f;
-		right.m_x = up.m_z;
-		right.m_y = 0.0f;
-		right.m_z = -up.m_x;
+		else {
+			up = sVec3C(0.0f, 0.0f, 1.0f);
+		}
+		forward = sVec3C(0.0f, -1.0f, 0.0f);
+		right = sVec3C(up.m_z, 0.0f, -up.m_x);
 	}
 	else {
 		bob = 0;
+		sVec3 goal = targetPos;
 		sVec3 destination;
 		if (state == 1) {
 			if (g_unk0x554450 == 4) {
@@ -1567,85 +1564,58 @@ void cHud::FUN_004310a0(float p_time)
 				destination = g_unk0x56bbc0;
 			}
 			destination.FUN_004a4e00(targetMatrix);
-			destination.m_x = targetPos.m_x + destination.m_x;
-			destination.m_y = targetPos.m_y + destination.m_y;
+			destination += goal;
 		}
 		else {
 			FUN_inline_ChaseOffset(&destination, g_unk0x53e3c0->m_splitMode);
 			destination.FUN_004a4e00(camMatrix);
 			destination.m_x = destination.m_x + camPos.m_x;
 			destination.m_y = camPos.m_y + destination.m_y;
+			destination.m_z = camPos.m_z + destination.m_z;
 		}
-		destination.m_z = (state == 1 ? targetPos.m_z : camPos.m_z) + destination.m_z;
-		arrowPos = *arrowBody.GetPos();
+		arrowPos = *FUN_inline_Mobile(m_arrow)->GetPos();
 		if (changed) {
-			sVec3 flight;
-			flight.m_x = destination.m_x - arrowPos.m_x;
-			flight.m_y = destination.m_y - arrowPos.m_y;
-			flight.m_z = destination.m_z - arrowPos.m_z;
-			float length = (float) sqrt(((flight.m_x * flight.m_x) + (flight.m_z * flight.m_z)) + (flight.m_y * flight.m_y));
-			if (length <= 0.001f) {
-				flight.m_x = 0.0f;
-				flight.m_y = 0.0f;
-				flight.m_z = 0.0f;
-			}
-			else {
+			sVec3 flight = destination;
+			flight -= arrowPos;
+			float length = (float) sqrt(flight.FUN_inline_LengthSqXzy());
+			if (length > 0.001f) {
 				flight.FUN_004a4c80();
 			}
-			m_unk0x1ac[0] = flight.m_x;
-			m_unk0x1ac[1] = flight.m_y;
-			m_unk0x1ac[2] = flight.m_z;
-			float speed = g_unk0x530744;
-			m_unk0x1ac[0] = speed * m_unk0x1ac[0];
-			m_unk0x1ac[1] = speed * m_unk0x1ac[1];
-			m_unk0x1ac[2] = speed * m_unk0x1ac[2];
+			else {
+				flight = sVec3C(0.0f, 0.0f, 0.0f);
+			}
+			m_unk0x1ac = flight;
+			m_unk0x1ac *= g_unk0x530744;
 			m_unk0x1a4 = length * g_unk0x56bc70;
 		}
-		arrowPos.m_x = m_unk0x1ac[0] * p_time + arrowPos.m_x;
-		arrowPos.m_y = m_unk0x1ac[1] * p_time + arrowPos.m_y;
-		arrowPos.m_z = m_unk0x1ac[2] * p_time + arrowPos.m_z;
+		sVec3 step = m_unk0x1ac;
+		step *= p_time;
+		arrowPos += step;
 		m_unk0x1a4 = m_unk0x1a4 - p_time;
 		if (m_unk0x1a4 <= 0.0f) {
 			m_unk0x1a4 = 0.0f;
 			m_unk0x1a8 = m_unk0x1a8 != 1 ? 0 : 2;
 		}
-		up.m_x = 0.0f;
-		up.m_y = 1.0f;
-		up.m_z = 0.0f;
-		forward.m_x = targetPos.m_x;
-		forward.m_y = targetPos.m_y;
-		forward.m_z = targetPos.m_z;
-		sVec3* current = arrowBody.GetPos();
-		forward.m_x = forward.m_x - current->m_x;
-		forward.m_y = forward.m_y - current->m_y;
-		forward.m_z = forward.m_z - current->m_z;
+		up = sVec3C(0.0f, 1.0f, 0.0f);
+		forward = goal;
+		forward -= *FUN_inline_Mobile(m_arrow)->GetPos();
 		forward.m_y = 0.0f;
-		if (forward.m_z * forward.m_z + forward.m_x * forward.m_x <= 0.001f) {
-			forward.m_x = 0.0f;
-			forward.m_y = 0.0f;
-			forward.m_z = 1.0f;
-		}
-		else {
+		if (forward.m_z * forward.m_z + forward.m_x * forward.m_x > 0.001f) {
 			forward.FUN_004a4c80();
 		}
-		right.m_x = forward.m_z;
-		right.m_y = 0.0f;
-		right.m_z = -forward.m_x;
+		else {
+			forward = sVec3C(0.0f, 0.0f, 1.0f);
+		}
+		right = sVec3C(forward.m_z, 0.0f, -forward.m_x);
 	}
 
 	sMatrix33 orientation;
-	orientation.m_m[0][0] = right.m_x;
-	orientation.m_m[1][0] = right.m_y;
-	orientation.m_m[2][0] = right.m_z;
-	orientation.m_m[0][1] = up.m_x;
-	orientation.m_m[1][1] = up.m_y;
-	orientation.m_m[2][1] = up.m_z;
-	orientation.m_m[0][2] = forward.m_x;
-	orientation.m_m[1][2] = forward.m_y;
-	orientation.m_m[2][2] = forward.m_z;
+	FUN_inline_SetColumn(orientation, 0, right.m_x, right.m_y, right.m_z);
+	FUN_inline_SetColumn(orientation, 1, up.m_x, up.m_y, up.m_z);
+	FUN_inline_SetColumn(orientation, 2, forward.m_x, forward.m_y, forward.m_z);
 	sQuat rotation;
 	rotation.FUN_004a55f0(orientation);
-	sQuat current = *arrowBody.GetRot();
+	sQuat current = *FUN_inline_Mobile(m_arrow)->GetRot();
 	rotation.FUN_004a5780(current, rotation, 0.9f);
 	if (bob) {
 		sVec3 offset;
@@ -1660,8 +1630,8 @@ void cHud::FUN_004310a0(float p_time)
 		arrowPos.m_y = offset.m_y + arrowPos.m_y;
 		arrowPos.m_z = offset.m_z + arrowPos.m_z;
 	}
-	arrowBody.SetPos(&arrowPos);
-	arrowBody.SetRot(&rotation);
+	FUN_inline_Mobile(m_arrow)->SetPos(&arrowPos);
+	FUN_inline_Mobile(m_arrow)->SetRot(&rotation);
 	m_arrow->m_unk0x190 = m_unk0x1a8 == 0;
 }
 
@@ -1679,57 +1649,56 @@ void cHud::FUN_00431f10(float p_time)
 {
 	if (g_unk0x53e3c0->m_unk0x08 != 5) {
 		float target = m_unk0x64->m_unk0x190;
-		if (target <= m_unk0x1bc) {
-			if (target < m_unk0x1bc) {
-				float value = m_unk0x1bc - g_unk0x530754 * p_time;
-				m_unk0x1bc = value;
-				if (value < target) {
-					m_unk0x1bc = target;
-				}
-			}
-		}
-		else {
+		if (target > m_unk0x1bc) {
 			float value = g_unk0x530754 * p_time + m_unk0x1bc;
 			m_unk0x1bc = value;
-			if (target < value) {
+			if (value > target) {
+				m_unk0x1bc = target;
+			}
+		}
+		else if (target < m_unk0x1bc) {
+			float value = m_unk0x1bc - g_unk0x530754 * p_time;
+			m_unk0x1bc = value;
+			if (value < target) {
 				m_unk0x1bc = target;
 			}
 		}
 		float fill = m_unk0x1bc;
-		sVec2 pos = *m_manager->m_positions.FUN_0042dd40(6);
-		sVec2* base = m_manager->m_positions.FUN_0042dd40(7);
-		sVec2 size(base->m_x * 0.2f, base->m_y);
+		cHudManager* mgr = m_manager;
+		sVec2 pos = *mgr->m_positions.FUN_0042dd40(6);
+		mgr = m_manager;
+		sVec2 size = *mgr->m_positions.FUN_0042dd40(7);
+		size.m_x *= 0.2f;
 		m_sprites[8]->FUN_004b2e20(0);
-		sUnk0x554488* table = g_unk0x554488;
 		for (int i = 0; i < 5; i++) {
-			sOverlaySprite* sprite = m_sprites[3 + i];
-			if (fill < 0.2f) {
-				if (0.0f < fill) {
-					float f = fill * 5.0f;
-					sVec2 part(f * size.m_x, size.m_y);
-					sprite->FUN_004b2f30(&part);
-					sHudTexRect rect = *table->FUN_inline_Entry(22 + i);
-					rect.m_uv[1].m_x = rect.m_uv[0].m_x + (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * f;
-					*(sHudTexRect*) &sprite->m_desc.m_texture = rect;
-					sVec2 rest(f * size.m_x + pos.m_x, pos.m_y);
-					m_sprites[8]->FUN_004b2e40(&rest);
-					sVec2 restSize(size.m_x - part.m_x, size.m_y);
-					m_sprites[8]->FUN_004b2f30(&restSize);
-					rect = *table->FUN_inline_Entry(21);
-					rect.m_uv[0].m_x = (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * f + rect.m_uv[0].m_x;
-					*(sHudTexRect*) &m_sprites[8]->m_desc.m_texture = rect;
-					m_sprites[8]->FUN_004b2e20(1);
-				}
-				else {
-					sprite->FUN_004b2f30(&size);
-					*(sHudTexRect*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(21);
-				}
+			if (fill >= 0.2f) {
+				m_sprites[3 + i]->FUN_004b2f30(&size);
+				*(sHudTexRect*) &m_sprites[3 + i]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(22 + i);
+			}
+			else if (fill <= 0.0f) {
+				m_sprites[3 + i]->FUN_004b2f30(&size);
+				*(sHudTexRect*) &m_sprites[3 + i]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(21);
 			}
 			else {
-				sprite->FUN_004b2f30(&size);
-				*(sHudTexRect*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(22 + i);
+				float f = fill * 5.0f;
+				sVec2 part = size;
+				part.m_x = f * size.m_x;
+				m_sprites[3 + i]->FUN_004b2f30(&part);
+				sHudTexRect rect = *g_unk0x554488->FUN_inline_Entry(22 + i);
+				rect.m_uv[1].m_x = rect.m_uv[0].m_x + (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * f;
+				*(sHudTexRect*) &m_sprites[3 + i]->m_desc.m_texture = rect;
+				sVec2 rest = pos;
+				rest.m_x = f * size.m_x + pos.m_x;
+				m_sprites[8]->FUN_004b2e40(&rest);
+				sVec2 restSize = size;
+				restSize.m_x = size.m_x - part.m_x;
+				m_sprites[8]->FUN_004b2f30(&restSize);
+				rect = *g_unk0x554488->FUN_inline_Entry(21);
+				rect.m_uv[0].m_x = (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * f + rect.m_uv[0].m_x;
+				*(sHudTexRect*) &m_sprites[8]->m_desc.m_texture = rect;
+				m_sprites[8]->FUN_004b2e20(1);
 			}
-			sprite->FUN_004b2e20(1);
+			m_sprites[3 + i]->FUN_004b2e20(1);
 			pos.m_x += size.m_x;
 			fill -= 0.2f;
 		}
@@ -2012,8 +1981,16 @@ void cHud::FUN_004328d0()
 	cPickupManager* table = g_unk0x5544a4;
 	sHudPlayer* me = (sHudPlayer*) table->FUN_00490130(m_unk0x64);
 	int hide = 0;
-	if (me == 0 || ((hide = me->m_unk0x180 != 7), me->m_unk0x184 != 5) || me->m_unk0x188 != 1) {
+	if (me == 0) {
 		hide = 1;
+	}
+	else {
+		if (me->m_unk0x180 != 7) {
+			hide = 1;
+		}
+		if (me->m_unk0x184 != 5 || me->m_unk0x188 != 1) {
+			hide = 1;
+		}
 	}
 	for (int i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
 		cHudCar* car = ((cHudCar**) g_unk0x53e3c0->m_players)[i];
@@ -2025,21 +2002,19 @@ void cHud::FUN_004328d0()
 			float distance;
 			if (!hide && (player = (sHudPlayer*) table->FUN_00490130(car)) != 0 && player->m_unk0x184 == 3
 				&& FUN_00432c30(car->m_unk0x1e8, (sVec2*) &pos, &distance) != 0) {
-				float clamped;
-				if (distance >= g_unk0x530778) {
-					clamped = distance;
-					if (g_unk0x53077c < distance) {
-						clamped = g_unk0x53077c;
-					}
-				}
-				else {
+				float clamped = distance;
+				if (distance < g_unk0x530778) {
 					clamped = g_unk0x530778;
+				}
+				else if (distance > g_unk0x53077c) {
+					clamped = g_unk0x53077c;
 				}
 				float scale = (g_unk0x530780 * g_unk0x530778) / clamped;
 				pos.m_y = pos.m_y - g_unk0x530784 * scale;
 				sprite->FUN_004b2e40((sVec2*) &pos);
-				sVec2* base = m_manager->m_positions.FUN_0042dd40(0xd);
-				sVec2 size(base->m_x * scale, base->m_y * scale);
+				cHudManager* mgr = m_manager;
+				sVec2 size = *mgr->m_positions.FUN_0042dd40(0xd);
+				size *= scale;
 				sprite->FUN_004b2f30(&size);
 				*(sHudTexRect*) &sprite->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(7 + player->m_unk0x180);
 				sprite->FUN_004b3050(0x7f);

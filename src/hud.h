@@ -269,7 +269,7 @@ public:
 	cHudArrow* m_arrow;         // 0x1a0
 	float m_unk0x1a4;           // 0x1a4 timer / bob phase of the arrow
 	int m_unk0x1a8;             // 0x1a8
-	float m_unk0x1ac[3];        // 0x1ac velocity of the arrow
+	sVec3 m_unk0x1ac;           // 0x1ac velocity of the arrow
 	int m_unk0x1b8;             // 0x1b8
 	float m_unk0x1bc;           // 0x1bc
 	float m_unk0x1c0;           // 0x1c0
