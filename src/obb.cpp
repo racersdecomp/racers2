@@ -518,45 +518,39 @@ int cUnk0x505300::FUN_00506580(cUnk0x505300* p_other, float* p_rel, float* p_axi
 int cUnk0x505300::FUN_005066f0(cUnk0x505300* p_other)
 {
 	float rel[3];
-	float axis[3];
+	sVec3 axis;
 	float depth;
 	int index;
 
-	if (FUN_00506580(p_other, rel, axis, &depth, &index) == 0) {
+	if (FUN_00506580(p_other, rel, (float*) &axis, &depth, &index) == 0) {
 		return 0;
 	}
 
-	float* c = (float*) &g_unk0x679e30->m_contacts[g_unk0x679e30->m_count];
+	sContact* c = &g_unk0x679e30->m_contacts[g_unk0x679e30->m_count];
 	switch (index) {
 	case 0:
 	case 1:
-	case 2:
-		p_other->FUN_005054d0(axis, c);
-		((sContact*) c)->m_unk0x4a &= 0xfffd;
-		c[3] = axis[0];
-		c[4] = axis[1];
-		c[5] = axis[2];
-		c[6] = axis[0];
-		c[7] = axis[1];
-		c[8] = axis[2];
-		c[9] = depth;
-		depth = -depth;
-		c[0] = depth * c[3] + c[0];
-		c[1] = depth * c[4] + c[1];
-		c[2] = depth * c[5] + c[2];
+	case 2: {
+		p_other->FUN_005054d0((float*) &axis, (float*) c);
+		c->m_unk0x4a &= 0xfffd;
+		sVec3* n = &c->m_unk0x0c;
+		*n = axis;
+		c->m_unk0x18 = axis;
+		c->m_unk0x24 = depth;
+		float d = -depth;
+		c->m_unk0x00.m_x = d * n->m_x + c->m_unk0x00.m_x;
+		c->m_unk0x00.m_y = d * n->m_y + c->m_unk0x00.m_y;
+		c->m_unk0x00.m_z = d * n->m_z + c->m_unk0x00.m_z;
 		break;
+	}
 	case 3:
 	case 4:
 	case 5:
-		FUN_00505370(axis, c);
-		((sContact*) c)->m_unk0x4a &= 0xfffd;
-		c[3] = axis[0];
-		c[4] = axis[1];
-		c[5] = axis[2];
-		c[6] = axis[0];
-		c[7] = axis[1];
-		c[8] = axis[2];
-		c[9] = depth;
+		FUN_00505370((float*) &axis, (float*) c);
+		c->m_unk0x4a &= 0xfffd;
+		c->m_unk0x0c = axis;
+		c->m_unk0x18 = axis;
+		c->m_unk0x24 = depth;
 		break;
 	case 6:
 	case 7:
@@ -567,39 +561,34 @@ int cUnk0x505300::FUN_005066f0(cUnk0x505300* p_other)
 	case 12:
 	case 13:
 	case 14: {
-		int ia = (index - 6) / 3;
-		int ib = (index - 6) % 3;
-		float pA[3];
-		float pB[3];
-		float* n = c + 3;
+		int k = index - 6;
+		int ia = k / 3;
+		c->m_unk0x4a &= 0xfffd;
+		sVec3* n = &c->m_unk0x0c;
+		int ib = k - ia * 3;
+		sVec3 pA;
+		sVec3 pB;
 
-		((sContact*) c)->m_unk0x4a &= 0xfffd;
-		n[0] = axis[0];
-		c[4] = axis[1];
-		c[5] = axis[2];
-		c[6] = axis[0];
-		c[7] = axis[1];
-		c[8] = axis[2];
-		c[9] = depth;
-		FUN_00505370(n, pA);
-		p_other->FUN_005054d0(n, pB);
-		float* ea = (float*) p_other + 3 + ia * 3;
-		float cx = ea[1] * n[0] - ea[0] * c[4];
-		float cy = c[4] * ea[2] - ea[1] * c[5];
-		float cz = ea[0] * c[5] - ea[2] * n[0];
-		float* eb = (float*) this + 3 + ib * 3;
-		float denom = cy * eb[0] + (cx * eb[2] + cz * eb[1]);
+		*n = axis;
+		c->m_unk0x18 = axis;
+		c->m_unk0x24 = depth;
+		FUN_00505370((float*) n, (float*) &pA);
+		p_other->FUN_005054d0((float*) n, (float*) &pB);
+		sVec3* ea = &p_other->m_axis[ia];
+		float cx = ea->m_y * n->m_x - ea->m_x * n->m_y;
+		float cy = n->m_y * ea->m_z - ea->m_y * n->m_z;
+		float cz = ea->m_x * n->m_z - ea->m_z * n->m_x;
+		sVec3* eb = &m_axis[ib];
+		float denom = cy * eb->m_x + (cx * eb->m_z + cz * eb->m_y);
 		if (FUN_inline_AbsBits(denom) < 1e-7f) {
 			return 0;
 		}
-		c[0] = pA[0];
-		c[1] = pA[1];
-		c[2] = pA[2];
+		c->m_unk0x00 = pA;
 		// rt6: the original's grouping (z + y) + x on both sides
-		float t = ((((pB[2] * cx) + (pB[1] * cz)) + (pB[0] * cy)) - (((pA[2] * cx) + (pA[1] * cz)) + (pA[0] * cy))) / denom;
-		c[0] = t * eb[0] + c[0];
-		c[1] = t * eb[1] + c[1];
-		c[2] = t * eb[2] + c[2];
+		float t = ((((pB.m_z * cx) + (pB.m_y * cz)) + (pB.m_x * cy)) - (((pA.m_z * cx) + (pA.m_y * cz)) + (pA.m_x * cy))) / denom;
+		c->m_unk0x00.m_x = t * eb->m_x + c->m_unk0x00.m_x;
+		c->m_unk0x00.m_y = t * eb->m_y + c->m_unk0x00.m_y;
+		c->m_unk0x00.m_z = t * eb->m_z + c->m_unk0x00.m_z;
 		if (g_unk0x679e30->m_count < 0xff) {
 			g_unk0x679e30->m_count++;
 		}
