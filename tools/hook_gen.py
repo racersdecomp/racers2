@@ -553,6 +553,16 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
                     if secs[".rdata"][0] <= ov < secs[".rdata"][1] and \
                             bytes(mem[ov - base:ov - base + 4]) != orig_bytes[tv - obase:tv - obase + 4]:
                         continue
+                    # (rt7) the same for string literals, which VC6 puts in .data: a misaligned pair in
+                    # cRain::VTable0x00 (0x46b4d0) sent our "...thund_04.vag" to the original's "NON C OBJECT"
+                    # (0x546fc8), so the third thunder voice had no sample and a NULL buffer -> the attract-mode
+                    # demo crashed in cSoundManager::FUN_004af980 at ~frame 15360 (all hooks)
+                    lit = map_owner(ov)
+                    if lit and (lit[1].startswith("??_C@") or lit[1].startswith("$SG")):
+                        so = bytes(mem[ov - base:ov - base + 64]).split(b"\0", 1)[0]
+                        st = orig_bytes[tv - obase:tv - obase + 64].split(b"\0", 1)[0]
+                        if so != st:
+                            continue
                     obs[ov][tv] += 1
                     obs_fn[ov].add(orig)
     try:
@@ -621,6 +631,19 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
             # got alpha 0 (the selected main-menu item was invisible with all hooks).
             if "vftable" in rr[3] or 0xD8 <= mem[site - 2] <= 0xDF:
                 continue
+            # (rt7) never when `v` is the start of one of our string literals whose text differs from the original
+            # bytes there: cRain::VTable0x00 pushes "...thund_04.vag", our literal right after g_unk0x546fc4, and the
+            # original function happens to use 0x546fc8 (its own "NON C OBJECT"), so the third thunder voice got the
+            # wrong file, no sample, a NULL buffer -> the attract-mode demo crashed in cSoundManager::FUN_004af980
+            # (~frame 15360). cSnow::VTable0x00 had the same pair (0x1017315c -> 0x547150).
+            lit = map_owner(v)
+            if not d and not is_cmp and lit and lit[0] == v and (lit[1].startswith("??_C@") or lit[1].startswith("$SG")):
+                oend0 = rr[2] + (rr[1] - rr[0])
+                so = bytes(mem[v - base:v - base + 64]).split(b"\0", 1)[0]
+                st = orig_bytes[oend0 - obase:oend0 - obase + 64].split(b"\0", 1)[0]
+                if so != st:
+                    report.append(f"  not redirected: {v:#x} = string literal {lit[1]}, not one past {rr[3]} (text differs)")
+                    continue
             # past the end by a field offset: only a loop bound (cmp reg, imm) over a data array
             if d and not (is_cmp and "vftable" not in rr[3] and rr[1] - rr[0] >= 0x20):
                 continue
