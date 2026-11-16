@@ -1006,7 +1006,7 @@ void cCarAIObject::FUN_00456a00(float p_time)
 	side.m_x = matrix->m_m[0][2];
 	side.m_y = matrix->m_m[1][2];
 	side.m_z = matrix->m_m[2][2];
-	if (target.FUN_inline_LengthSq() < 0.001f) {
+	if (target.FUN_inline_LengthSqXzy() < 0.001f) { // rt7: the original's grouping (x*x + z*z) + y*y
 		aux.m_x = 0.0f;
 		aux.m_y = 0.0f;
 		aux.m_z = 1.0f;
@@ -1115,10 +1115,10 @@ void cCarAIObject::FUN_00456a00(float p_time)
 		}
 		if (absLat >= 10.0f || lat <= 0.9f || F(float, 0x2cc) <= 20.0f) {
 			if (1.0f < lat) {
-				// the original jumps into the branch below after clearing bit 0, so bit 1 is set,
-				// the steer is scaled and the timer advances as well
+				// the original clears bit 0 and jumps into the branch below at its STORE (0x456fbc, past
+				// `or al, 2`): bit 1 is NOT set here; the steer is scaled and the timer advances
+				// (rt7, REAL BUG: we also set bit 1 - AI racer 3 braked at race frame 2565)
 				m_unk0x5c.m_flags = m_unk0x5c.m_flags & 0xfe;
-				m_unk0x5c.m_flags = m_unk0x5c.m_flags | 2;
 				steer = (m_unk0x244 + 1.0f) * steer;
 				F(float, 0x2c0) = p_time + F(float, 0x2c0);
 			}
