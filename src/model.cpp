@@ -729,7 +729,10 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 		m_resources.FUN_004a9830(i, id);
 	}
 
-	if (m_magic >= 0x314c444d) {
+	if (m_magic < 0x314c444d) {
+		geoTag = 0x304f4547;
+	}
+	else {
 		int chunkSize;
 		file->FUN_004a2290(&geoTag, 4, 1);
 		file->FUN_004a2290(&chunkSize, 4, 1);
@@ -743,9 +746,6 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 			file->FUN_004a2290(&geoTag, 4, 1);
 			file->FUN_004a2290(&chunkSize, 4, 1);
 		}
-	}
-	else {
-		geoTag = 0x304f4547;
 	}
 
 	if (geoTag == 0x304f4547 || geoTag == 0x314f4547) {
@@ -869,7 +869,8 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 					local84 += header.m_count;
 					mesh->m_unk0x0c = g_renderer->VTable0x44(header.m_flags | format, header.m_count, (signed char) mesh->m_layers.m_unk0x07, unique);
 					mesh->m_unk0x0c->VTable0x10(&header, 0);
-					cMemManager::GetInstance()->Free(header.m_data);
+					mm = cMemManager::GetInstance();
+					mm->Free(header.m_data);
 				}
 
 				// The indices
@@ -900,25 +901,27 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 					}
 				}
 				else {
+					int count;
 					file->FUN_004a2290(&type, 4, 1);
 					switch (type) {
 					case 0:
-						numIndices = (unsigned short) mesh->m_unk0x00 * 3;
+						count = (unsigned short) mesh->m_unk0x00 * 3;
 						break;
 					case 1:
 					case 2:
-						numIndices = (unsigned short) mesh->m_unk0x00 + 2;
+						count = (unsigned short) mesh->m_unk0x00 + 2;
 						break;
 					case 3:
-						numIndices = (unsigned short) mesh->m_unk0x00 << 1;
+						count = (unsigned short) mesh->m_unk0x00 << 1;
 						break;
 					case 4:
-						numIndices = (unsigned short) mesh->m_unk0x00 + 1;
+						count = (unsigned short) mesh->m_unk0x00 + 1;
 						break;
 					case 5:
-						numIndices = (unsigned short) mesh->m_unk0x00;
+						count = (unsigned short) mesh->m_unk0x00;
 						break;
 					}
+					numIndices = count;
 				}
 
 				if (streamed == 1) {
@@ -943,7 +946,8 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 				}
 
 				if (header.m_unk0x1c != 0 && header.m_data != 0) {
-					cMemManager::GetInstance()->Free(header.m_data);
+					cMemManager* mm = cMemManager::GetInstance();
+					mm->Free(header.m_data);
 				}
 			}
 		}
