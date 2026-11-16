@@ -81,7 +81,7 @@ def main():
         if folded:
             # The address also carries `FUNCTION ... FOLDED` line annotations in src/; reccmp keeps a duplicate
             # address only when the annotation is FOLDED, and a name starting with '?' is taken as a symbol.
-            lines += ['// LIBRARY: LEGORACERS2 0x%x FOLDED' % addr, '// ' + sym, '']
+            lines += ['// SYNTHETIC: LEGORACERS2 0x%x FOLDED' % addr, '// ' + sym, '']   # SYNTHETIC: by name, not flagged library
         else:
             lines += ['// LIBRARY: LEGORACERS2 0x%x SYMBOL' % addr, '// ' + sym, '']
     tmp = a.out + '.tmp'

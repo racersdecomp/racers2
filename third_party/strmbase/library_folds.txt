@@ -21,6 +21,6 @@
 0x49df50 ?Release@CBaseInputPin@@WIM@AGKXZ
 # The two biggest game fold groups (empty function, return 0): ~660 members each; when the linker keeps a
 # DirectShow copy (renbase.h) as the survivor no FOLDED source annotation can pair them (worker L1e).
-# Third word FOLDED: emitted as `LIBRARY ... FOLDED` so it coexists with the FUNCTION ... FOLDED annotations in src/.
+# Third word FOLDED: emitted as `SYNTHETIC ... FOLDED` so it coexists with the FUNCTION ... FOLDED annotations in src/.
 0x4038d0 ?VTable0x2c@cObject@@UAEXXZ FOLDED
 0x403910 ?VTable0x40@cObject@@UAEHXZ FOLDED
