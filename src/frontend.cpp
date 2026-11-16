@@ -3057,27 +3057,42 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 	FUN_0041d1e0(1);
 }
 
+// A text colour built in the argument list (each call site has its own 4-byte temporary in the original).
+struct sFeColourArg {
+	sFeColourArg(unsigned int p_value) : m_value(p_value) {}
+	unsigned int m_value;
+};
+
+// The 0x2f4-byte profile block of a player slot, copied as a whole.
+struct sFeProfileCopy {
+	int m_unk0x00[0x2f4 / 4];
+};
+
 // The "accept" action of the front-end menus: switches on the current screen and the selected item.
 // Returns 1 when something happened (the menus then swallow the click).
 // FUNCTION: LEGORACERS2 0x420d30
 int cFrontEnd::FUN_00420d30()
 {
-	int result = 1;
-	int arg = 1;
-	int tmp;
-	int ok;
-	int flag;
-	int item;
-
 	if (m_depth == 0) {
 		return 0;
 	}
+	int result = 1;
 	sFeObj78* A = (sFeObj78*) g_unk0x554470->m_unk0x78;
-	item = Selected(m_depth);
+	int item = Selected(m_depth);
 	switch (Level(m_depth).m_screen) {
 	case 0:
-		if (item >= 0 && item <= 3) {
-			goto done;
+		switch (item) {
+		case 0:
+			break;
+		case 1:
+			break;
+		case 2:
+			break;
+		case 3:
+			break;
+		default:
+			result = 0;
+			break;
 		}
 		break;
 	case 1:
@@ -3085,193 +3100,255 @@ int cFrontEnd::FUN_00420d30()
 		case 0:
 			if (A->FUN_00406cd0(1) != 0) {
 				FUN_0041dbf0(2, -1, 0);
-				g_unk0x5544c0->FUN_00406d60();
-				goto done;
+			} else {
+				result = 0;
+				FUN_00423000(2);
 			}
 			break;
 		case 1:
 			if (A->FUN_00406cd0(3) != 0) {
 				FUN_0041dbf0(0x13, -1, 0);
-				g_unk0x5544c0->FUN_00406d60();
-				goto done;
+			} else {
+				result = 0;
+				FUN_00423000(2);
 			}
 			break;
 		case 2:
 			FUN_0041dbf0(0x18, -1, 0);
-			g_unk0x5544c0->FUN_00406d60();
-			goto done;
+			break;
 		case 3:
 			FUN_0041dbf0(5, -1, 0);
-			g_unk0x5544c0->FUN_00406d60();
-			goto done;
+			break;
 		case 4:
 			FUN_0041dbf0(6, -1, 0);
-			g_unk0x5544c0->FUN_00406d60();
-			goto done;
+			break;
 		case 5:
 			m_unk0x214 = 0;
 			FUN_00423640((int) &sVec2(0.5f, 0.5f), 0, -1, -1, 0x348, 0x1b);
-			g_unk0x5544c0->FUN_00406d60();
-			goto done;
+			break;
 		default:
-			g_unk0x5544c0->FUN_00406d60();
-			return 0;
+			result = 0;
+			break;
 		}
-		FUN_00423000(2);
 		g_unk0x5544c0->FUN_00406d60();
-		return 0;
+		break;
 	case 2:
 		switch (item) {
 		case 0:
-			goto L_caseD_3;
+			g_unk0x53e3c0->m_unk0x04 = 1;
+			FUN_0041dbf0(0x19, -1, 0);
+			break;
 		case 1:
-			goto L_caseD_0;
+			g_unk0x53e3c0->m_unk0x08 = 0;
+			FUN_0041dbf0(0x1b, -1, 0);
+			break;
 		case 2:
 			g_unk0x53e3c0->m_unk0x08 = -1;
-			goto L_20f40;
+			FUN_0041dbf0(0x1b, -1, 0);
+			break;
 		case 3:
 			g_unk0x53e3c0->m_unk0x08 = 5;
-			goto L_20f40;
+			FUN_0041dbf0(0x1b, -1, 0);
+			break;
 		case 4:
 			g_unk0x53e3c0->m_unk0x08 = 4;
-			goto L_20f40;
+			FUN_0041dbf0(0x1b, -1, 0);
+			break;
 		case 5:
-			goto L_211ff;
+			FUN_0041dcc0(1, 1);
+			break;
+		default:
+			result = 0;
+			break;
 		}
 		break;
 	case 3:
-		if (item == 0) {
+		switch (item) {
+		case 0:
 			FUN_0041dbf0(0x13, -1, 0);
-			goto done;
-		}
-		if (item == 1) {
+			break;
+		case 1:
 			FUN_0041dbf0(0x14, -1, 0);
-			goto done;
+			break;
+		case 5:
+			FUN_0041dcc0(1, 1);
+			break;
+		default:
+			result = 0;
+			break;
 		}
-		flag = item == 5;
-		goto L_211f8;
+		break;
 	case 4:
-		if (item == 0) {
-			goto L_21d26;
+		switch (item) {
+		case 0:
+			FUN_0041de70(0);
+			m_unk0x1d8 = 2;
+			break;
+		case 1:
+			FUN_0041dbf0(0x1b, -1, 0);
+			break;
+		case 5:
+			FUN_0041dcc0(1, 1);
+			break;
+		default:
+			result = 0;
+			break;
 		}
-		if (item == 1) {
-			goto L_20f40;
-		}
-		flag = item == 5;
-		goto L_211f8;
+		break;
 	case 5:
 		switch (item) {
 		case 0:
 			FUN_0041dbf0(8, -1, 0);
-			goto done;
+			break;
 		case 1:
 			FUN_0041dbf0(9, -1, 0);
-			goto done;
+			break;
 		case 2:
 			FUN_0041dbf0(10, -1, 0);
-			goto done;
+			break;
 		case 3:
 			FUN_0041dbf0(0xb, -1, 0);
-			goto done;
+			break;
 		case 4:
 			FUN_0041dbf0(0xc, -1, 0);
-			goto done;
+			break;
 		case 5:
-			goto L_211ff;
+			FUN_0041dcc0(1, 1);
+			break;
+		default:
+			result = 0;
+			break;
 		}
 		break;
 	case 6:
-		if (item == 0) {
+		switch (item) {
+		case 0:
 			m_unk0x204 = 1;
 			FUN_0041dbf0(0x2a, -1, 0);
-			goto done;
+			break;
+		case 1:
+			m_unk0x204 = 3;
+			FUN_0041dbf0(0x2a, -1, 0);
+			break;
+		case 5:
+			FUN_0041dcc0(1, 1);
+			break;
+		default:
+			result = 0;
+			break;
 		}
-		if (item == 1) {
-			goto L_2203b;
-		}
-		flag = item == 5;
-		goto L_211f8;
+		break;
 	case 7:
-		if (item >= 0) {
-			if (item < 2) {
-				g_unk0x554470->FUN_004293f0(item + 1);
-				FUN_0041dbf0(0x2a, -1, 0);
-				goto done;
-			}
-			goto L_211f5;
+		switch (item) {
+		case 0:
+		case 1:
+			g_unk0x554470->FUN_004293f0(item + 1);
+			FUN_0041dbf0(0x2a, -1, 0);
+			break;
+		case 5:
+			FUN_0041dcc0(1, 1);
+			break;
+		default:
+			result = 0;
+			break;
 		}
 		break;
 	case 8:
 		switch (item) {
 		case 0:
 			FUN_0041dbf0(0xd, -1, 0);
-			goto done;
+			break;
 		case 1:
 			FUN_0041dbf0(0xe, -1, 0);
-			goto done;
+			break;
 		case 2:
 			FUN_0041dbf0(0xf, -1, 0);
-			goto done;
+			break;
 		case 5:
-			goto L_211ff;
+			FUN_0041dcc0(1, 1);
+			break;
+		default:
+			result = 0;
+			break;
 		}
 		break;
 	case 9:
-		if (item >= 0) {
-			if (item < 2) {
-				if (A->FUN_00406cd0(item + 1) != 0) {
-					m_unk0x21c = item + 1;
-					goto L_211ad;
-				}
-				goto L_211ce;
+		switch (item) {
+		case 0:
+		case 1:
+			if (A->FUN_00406cd0(item + 1) != 0) {
+				m_unk0x21c = item + 1;
+				FUN_0041dbf0(0x11, -1, 0);
+			} else {
+				result = 0;
+				FUN_00423000(2);
 			}
-			goto L_211f5;
+			break;
+		case 5:
+			FUN_0041dcc0(1, 1);
+			break;
+		default:
+			result = 0;
+			break;
 		}
 		break;
 	case 10:
-		if (item >= 0 && item > 3) {
-			goto L_211f5;
+		switch (item) {
+		case 0:
+		case 1:
+		case 2:
+		case 3:
+			result = 0;
+			break;
+		case 5:
+			FUN_0041dcc0(1, 1);
+			break;
+		default:
+			result = 0;
+			break;
 		}
 		break;
 	case 0xb:
 		if (item == 0) {
 			if (FUN_00423230() == 0xb) {
 				FUN_0041dd80(1);
-				goto done;
+			} else {
+				FUN_0041dcc0(1, 1);
 			}
-			goto L_211ff;
+		} else {
+			result = 0;
 		}
 		break;
-	case 0xc:
-	case 0xd:
-	case 0xe:
-	case 0xf:
-	case 0x12:
-	case 0x26:
-	case 0x27:
-		flag = item == 0;
-		goto L_211f8;
 	case 0x10:
-		if (item == 0) {
-			goto L_211ad;
-		}
-		if (item == 1) {
+		switch (item) {
+		case 0:
+			FUN_0041dbf0(0x11, -1, 0);
+			break;
+		case 1:
 			FUN_0041dbf0(0x12, -1, 0);
-			goto done;
+			break;
+		case 5:
+			FUN_0041dcc0(1, 1);
+			break;
+		default:
+			result = 0;
+			break;
 		}
-		flag = item == 5;
-		goto L_211f8;
+		break;
 	case 0x11:
 		if (item == 0
 			&& FUN_00423980(0, (int) ((char*) g_unk0x53e3bc + (~(unsigned int) m_unk0x218 & 1) * 0xac + 0xb4)) != 0) {
 			FUN_0041dcc0(1, 1);
-			goto done;
+		} else {
+			result = 0;
 		}
 		break;
 	case 0x13:
 		switch (item) {
 		case 0:
-			goto L_caseD_0;
+			g_unk0x53e3c0->m_unk0x08 = 0;
+			FUN_0041dbf0(0x1b, -1, 0);
+			break;
 		case 1:
 			if (A->FUN_00406cd0(1) != 0) {
 				g_unk0x53e3c0->m_unk0x08 = 2;
@@ -3279,150 +3356,190 @@ int cFrontEnd::FUN_00420d30()
 				FUN_0041dbf0(0x1f, -1, 0);
 				g_unk0x53e3c0->m_unk0x1a6c = 0;
 				g_unk0x53e3c0->m_unk0x1a70[0] = 0;
-				goto done;
+			} else {
+				result = 0;
+				FUN_00423000(2);
 			}
-			goto L_211ce;
+			break;
 		case 2:
-			goto L_caseD_2;
+			g_unk0x53e3c0->m_unk0x08 = 3;
+			FUN_0041dbf0(0x1b, -1, 0);
+			break;
 		case 3:
-			goto L_caseD_3;
+			g_unk0x53e3c0->m_unk0x04 = 1;
+			FUN_0041dbf0(0x19, -1, 0);
+			break;
 		case 4:
 			g_unk0x53e3c0->m_unk0x08 = 4;
 			FUN_0041dbf0(0x1b, -1, 0);
-			goto done;
+			break;
 		case 5:
-			goto L_211ff;
+			FUN_0041dcc0(1, 1);
+			break;
+		default:
+			result = 0;
+			break;
 		}
 		break;
 	case 0x14:
-		if (item == 0) {
+		switch (item) {
+		case 0:
 			FUN_0041dbf0(0x15, -1, 0);
 			FE_NET->m_unk0x5c = 1;
 			FE_NET->m_unk0x60 = 0;
-			goto done;
-		}
-		if (item == 1) {
+			break;
+		case 1:
 			FUN_0041dbf0(0x1f, -1, 0);
 			FE_NET->m_unk0x5c = 2;
 			FE_NET->m_unk0x64 = 0;
-			goto done;
+			break;
+		case 5:
+			FUN_0041dcc0(1, 1);
+			break;
+		default:
+			result = 0;
+			break;
 		}
-		flag = item == 5;
-		goto L_211f8;
+		break;
 	case 0x15:
 		switch (item) {
 		case 0:
 			g_unk0x53e3c0->m_unk0x08 = 0;
 			FUN_0041dbf0(0x1b, -1, 0);
-			goto done;
+			break;
 		case 1:
 			g_unk0x53e3c0->m_unk0x08 = 2;
-			goto L_21e08;
+			m_unk0x21c = 1;
+			FUN_0041dbf0(0x1f, -1, 0);
+			break;
 		case 2:
-			goto L_caseD_2;
+			g_unk0x53e3c0->m_unk0x08 = 3;
+			FUN_0041dbf0(0x1b, -1, 0);
+			break;
 		case 5:
-			goto L_211ff;
+			FUN_0041dcc0(1, 1);
+			break;
+		default:
+			result = 0;
+			break;
 		}
 		break;
 	case 0x16:
-		if (item >= 0) {
-			if (item < 5) {
-				if (FE_NET->FUN_004939c0(item) == 0) {
-					goto done;
-				}
+		switch (item) {
+		case 0:
+		case 1:
+		case 2:
+		case 3:
+		case 4:
+			if (FE_NET->FUN_004939c0(item) != 0) {
 				FUN_0041dbf0(0x17, -1, 0);
-				goto done;
 			}
-			if (item == 5) {
-				FE_NET->FUN_00493930();
-				goto L_211ff;
+			break;
+		case 5:
+			FE_NET->FUN_00493930();
+			FUN_0041dcc0(1, 1);
+			break;
+		default:
+			result = 0;
+			break;
+		}
+		break;
+	case 0x18:
+		switch (item) {
+		case 0:
+		case 1:
+			if (A->FUN_00406cd0(item + 1) != 0) {
+				m_unk0x21c = item + 1;
+				FUN_0041dbf0(4, -1, 0);
+			} else {
+				result = 0;
+				FUN_00423000(2);
 			}
+			break;
+		case 5:
+			FUN_0041dcc0(1, 1);
+			break;
+		default:
+			result = 0;
+			break;
 		}
 		break;
 	case 0x17:
 		if ((FE_NET->m_unk0x60 == 2 || FE_NET->m_unk0x64 == 4) && FE_NET->m_unk0x2a84 != 0) {
-			goto done;
+			break;
 		}
 		switch (item) {
 		case 0:
 			FE_NET->FUN_004943b0();
-			goto done;
+			break;
 		case 1: {
-			sFeObj549fbc* sync = (sFeObj549fbc*) g_unk0x549fbc;
-			int value = sync->VTable0x40();
-			sync->VTable0x3c(value == 0);
-			if (value == 0) {
+			int off = ((sFeObj549fbc*) g_unk0x549fbc)->VTable0x40() == 0;
+			((sFeObj549fbc*) g_unk0x549fbc)->VTable0x3c(off);
+			if (off != 0) {
 				m_texts[1]->FUN_004b3b10(0xf3, 0x41, 0);
 			} else {
 				m_texts[1]->FUN_004b3b10(0x10b, 0x41, 0);
 			}
-			goto done;
+			break;
 		}
 		case 2:
 			FE_NET->m_unk0x2a84 = 1;
 			FUN_00422f50(0);
-			goto done;
+			break;
 		case 5:
 			if (FE_NET->m_unk0x5c == 1) {
 				FE_NET->FUN_004938b0();
 				FUN_0041dcc0(1, 1);
-				goto done;
+			} else {
+				FE_NET->FUN_00493930();
+				FUN_0041dcc0(1, 1);
 			}
-			FE_NET->FUN_00493930();
-			FUN_0041dcc0(1, 1);
-			goto done;
-		}
-		break;
-	case 0x18:
-		if (item >= 0) {
-			if (item < 2) {
-				if (A->FUN_00406cd0(item + 1) != 0) {
-					m_unk0x21c = item + 1;
-					FUN_0041dbf0(4, -1, 0);
-					goto done;
-				}
-				goto L_211ce;
-			}
-			goto L_211f5;
+			break;
+		default:
+			result = 0;
+			break;
 		}
 		break;
 	case 0x19:
-		if (item == 0) {
+		switch (item) {
+		case 0:
 			g_unk0x554484->FUN_00411670();
 			FUN_0041dbf0(0x1f, -1, 0);
-			goto done;
-		}
-		if (item == 1) {
+			break;
+		case 1:
 			m_unk0x214 = 1;
 			FUN_00423640((int) &sVec2(0.5f, 0.55f), 0, -1, -1, 0x1b, -1);
-			goto done;
+			break;
+		case 5:
+			FUN_0041dcc0(1, 1);
+			break;
+		default:
+			result = 0;
+			break;
 		}
-		flag = item == 5;
-		goto L_211f8;
+		break;
 	case 0x1a:
 		switch (item) {
 		case 0:
 			if (A->FUN_00406cd0(3) != 0) {
 				m_unk0x214 = 2;
 				FUN_00423640((int) &sVec2(0.5f, 0.5f), 1, -1, -1, 0x1b, -1);
-				goto done;
+			} else {
+				result = 0;
+				FUN_00423000(2);
 			}
-			goto L_211ce;
+			break;
 		case 1:
 			if (g_unk0x53e3c0->m_unk0x1a6c < 10) {
 				g_unk0x53e3c0->m_unk0x1a70[0] = g_unk0x53e3c0->m_unk0x1a6c;
 				FUN_0041dbf0(0x1b, 0, 0);
-				goto done;
 			}
-			goto done;
+			break;
 		case 2:
-			tmp = g_unk0x53e3c0->m_unk0x1a6c;
-			if (tmp > 0) {
-				if ((m_unk0x1e0 & 1) == 0) {
-					((cMenuList*) m_pages[17])->FUN_00416fe0(1);
-					FUN_00422f50(0);
-				} else {
-					int slot = ((cMenuList*) m_pages[17])->m_selected;
+			if (g_unk0x53e3c0->m_unk0x1a6c > 0) {
+				cMenuList* list = (cMenuList*) m_pages[17];
+				if ((m_unk0x1e0 & 1) != 0) {
+					int slot = list->m_selected;
 					g_unk0x53e3c0->m_unk0x1a6c = g_unk0x53e3c0->m_unk0x1a6c - 1;
 					while (slot < g_unk0x53e3c0->m_unk0x1a6c) {
 						slot++;
@@ -3432,12 +3549,14 @@ int cFrontEnd::FUN_00420d30()
 					}
 					sInputDeviceRecord rect;
 					FUN_inline_ClearInput(&rect);
-					int scratch;
-					((cMenuList*) m_pages[17])->VTable0x10(&scratch, &rect);
+					int changed;
+					((cMenuList*) m_pages[17])->VTable0x10(&changed, &rect);
+				} else {
+					list->FUN_00416fe0(1);
+					FUN_00422f50(0);
 				}
-				tmp = g_unk0x53e3c0->m_unk0x1a6c;
 			}
-			if (tmp == 0) {
+			if (g_unk0x53e3c0->m_unk0x1a6c == 0) {
 				Selected(m_depth) = 1;
 				FUN_004235a0(2, 0);
 				FUN_004235a0(1, 1);
@@ -3447,43 +3566,40 @@ int cFrontEnd::FUN_00420d30()
 				m_texts[2]->FUN_004b3df0(&g_unk0x561700.m_value);
 				m_unk0x1f0[3] = 1;
 				m_texts[3]->FUN_004b3df0(&g_unk0x561700.m_value);
-				goto done;
-			}
-			m_unk0x1f0[1] = 0;
-			{
-				unsigned int white = 0xffffffff;
-				m_texts[1]->FUN_004b3df0(&white);
+			} else {
+				m_unk0x1f0[1] = 0;
+				m_texts[1]->FUN_004b3df0((unsigned int*) &sFeColourArg(0xffffffff));
 				m_unk0x1f0[4] = 0;
-				m_texts[4]->FUN_004b3df0(&white);
+				m_texts[4]->FUN_004b3df0((unsigned int*) &sFeColourArg(0xffffffff));
 			}
-			goto done;
+			break;
 		case 3:
 			if (g_unk0x53e3c0->m_unk0x1a6c > 0) {
-				if ((m_unk0x1e0 & 1) == 0) {
-					((cMenuList*) m_pages[17])->FUN_00416fe0(1);
+				cMenuList* list = (cMenuList*) m_pages[17];
+				if ((m_unk0x1e0 & 1) != 0) {
+					g_unk0x53e3c0->m_unk0x1a70[0] = list->m_selected;
+					FUN_0041dbf0(0x1b, 0, 0);
+				} else {
+					list->FUN_00416fe0(1);
 					FUN_00422f50(0);
-					goto done;
 				}
-				g_unk0x53e3c0->m_unk0x1a70[0] = ((cMenuList*) m_pages[17])->m_selected;
-				FUN_0041dbf0(0x1b, 0, 0);
-				goto done;
+				break;
 			}
 			// falls through (as in the original)
 		case 4:
 			if (g_unk0x53e3c0->m_unk0x1a6c < 10) {
-				int devices[5];
 				int roll[2];
-				int found = 0;
-				int n;
+				int devices[5];
 				int i;
+				roll[0] = 0;
+				roll[1] = 0;
 				for (i = 0; i < 5; i++) {
 					devices[i] = 0;
 				}
-				roll[0] = 0;
-				roll[1] = 0;
 				for (i = 0; i < 2; i++) {
+					int n = 0;
 					if (i == 0) {
-						found = 0;
+						int found = 0;
 						int* out = devices;
 						for (n = 0; n < 5; n++) {
 							if (g_unk0x53e3bc->m_unlocks.FUN_0042b200(n) != 0) {
@@ -3508,18 +3624,17 @@ int cFrontEnd::FUN_00420d30()
 				{
 					sInputDeviceRecord rect;
 					FUN_inline_ClearInput(&rect);
-					int scratch[6];
-					((cMenuList*) m_pages[17])->VTable0x10(scratch, &rect);
+					int changed;
+					((cMenuList*) m_pages[17])->VTable0x10(&changed, &rect);
 				}
 				if (g_unk0x53e3c0->m_unk0x1a6c < 10) {
-					unsigned int white = 0xffffffff;
 					m_unk0x1f0[0] = 0;
-					m_texts[0]->FUN_004b3df0(&white);
+					m_texts[0]->FUN_004b3df0((unsigned int*) &sFeColourArg(0xffffffff));
 					m_unk0x1f0[2] = 0;
-					m_texts[2]->FUN_004b3df0(&white);
+					m_texts[2]->FUN_004b3df0((unsigned int*) &sFeColourArg(0xffffffff));
 					m_unk0x1f0[3] = 0;
-					m_texts[3]->FUN_004b3df0(&white);
-					goto done;
+					m_texts[3]->FUN_004b3df0((unsigned int*) &sFeColourArg(0xffffffff));
+					break;
 				}
 			}
 			Selected(m_depth) = 0;
@@ -3529,85 +3644,109 @@ int cFrontEnd::FUN_00420d30()
 			m_texts[4]->FUN_004b3df0(&g_unk0x561700.m_value);
 			m_unk0x1f0[1] = 1;
 			m_texts[1]->FUN_004b3df0(&g_unk0x561700.m_value);
-			goto done;
+			break;
 		case 5:
 			if (g_unk0x53e3c0->m_unk0x00 == 2) {
 				FUN_0041ddb0(0, 0x15);
-				goto done;
+			} else {
+				FUN_0041ddb0(0, 0x13);
 			}
-			FUN_0041ddb0(0, 0x13);
-			goto done;
+			break;
+		default:
+			result = 0;
+			break;
 		}
 		break;
 	case 0x1b:
-		if (item >= 0) {
-			if (item < 5) {
-				int v;
-				switch (item) {
-				case 1:
-					v = 2;
-					break;
-				case 2:
-					v = 3;
-					break;
-				case 3:
-					v = 1;
-					break;
-				case 4:
-					v = 4;
-					break;
-				default:
-					v = 0;
-					break;
-				}
-				if (g_unk0x53e3c0->m_unk0x08 == 2) {
-					g_unk0x53e3c0->m_kind[g_unk0x53e3c0->m_unk0x1a70[0]] = v;
-				} else {
-					g_unk0x53e3c0->m_unk0x0c = v;
-				}
-				g_unk0x53e3bc->m_unk0x7f9c = v;
-				if (g_unk0x53e3c0->m_unk0x08 != 3) {
-					if (g_unk0x53e3c0->m_unk0x08 == 4) {
-						FUN_0041dbf0(0x1e, -1, 0);
-						goto done;
-					}
-					if (FUN_004231d0() == 4) {
-						FUN_0041de70(0);
-						m_unk0x1d8 = 3;
-						goto done;
-					}
-					FUN_0041dbf0(0x1c, -1, 0);
-					goto done;
-				}
-				goto L_21cbc;
+		switch (item) {
+		case 0:
+		case 1:
+		case 2:
+		case 3:
+		case 4: {
+			int v;
+			switch (item) {
+			case 1:
+				v = 2;
+				break;
+			case 2:
+				v = 3;
+				break;
+			case 3:
+				v = 1;
+				break;
+			case 4:
+				v = 4;
+				break;
+			default:
+				v = 0;
+				break;
 			}
-			goto L_211f5;
+			if (g_unk0x53e3c0->m_unk0x08 == 2) {
+				g_unk0x53e3c0->m_kind[g_unk0x53e3c0->m_unk0x1a70[0]] = v;
+			} else {
+				g_unk0x53e3c0->m_unk0x0c = v;
+			}
+			g_unk0x53e3bc->m_unk0x7f9c = v;
+			if (g_unk0x53e3c0->m_unk0x08 == 3) {
+				if (A->FUN_00406cd0(1) != 0) {
+					m_unk0x21c = 1;
+					FUN_0041dbf0(0x1f, -1, 0);
+				} else {
+					result = 0;
+					FUN_00423000(2);
+				}
+			} else if (g_unk0x53e3c0->m_unk0x08 == 4) {
+				FUN_0041dbf0(0x1e, -1, 0);
+			} else if (FUN_004231d0() == 4) {
+				FUN_0041de70(0);
+				m_unk0x1d8 = 3;
+			} else {
+				FUN_0041dbf0(0x1c, -1, 0);
+			}
+			break;
+		}
+		case 5:
+			FUN_0041dcc0(1, 1);
+			break;
+		default:
+			result = 0;
+			break;
 		}
 		break;
 	case 0x1c:
-		if (item >= 0) {
-			if (item < 5) {
-				int v;
-				if (g_unk0x53e3c0->m_unk0x08 == -1) {
-					goto done;
-				}
-				item = item + 1;
-				if (g_unk0x53e3c0->m_unk0x08 == 2) {
-					v = g_unk0x53e3c0->m_kind[g_unk0x53e3c0->m_unk0x1a70[0]];
-					g_unk0x53e3c0->m_item[g_unk0x53e3c0->m_unk0x1a70[0]] = item;
-				} else {
-					v = g_unk0x53e3c0->m_unk0x0c;
-					g_unk0x53e3c0->m_unk0x10 = item;
-				}
-				g_unk0x53e3bc->m_unk0x7fa0[v] = item;
-				if (g_unk0x53e3c0->m_unk0x08 == 5) {
-					FUN_0041dbf0(0x1f, -1, 0);
-					goto done;
-				}
-				FUN_0041dbf0(0x1d, -1, 0);
-				goto done;
+		switch (item) {
+		case 0:
+		case 1:
+		case 2:
+		case 3:
+		case 4: {
+			int v;
+			if (g_unk0x53e3c0->m_unk0x08 == -1) {
+				break;
 			}
-			goto L_211f5;
+			item = item + 1;
+			if (g_unk0x53e3c0->m_unk0x08 == 2) {
+				v = g_unk0x53e3c0->m_kind[g_unk0x53e3c0->m_unk0x1a70[0]];
+				g_unk0x53e3c0->m_item[g_unk0x53e3c0->m_unk0x1a70[0]] = item;
+			} else {
+				v = g_unk0x53e3c0->m_unk0x0c;
+				g_unk0x53e3c0->m_unk0x10 = item;
+			}
+			g_unk0x53e3bc->m_unk0x7fa0[v] = item;
+			if (g_unk0x53e3c0->m_unk0x08 == 5) {
+				FUN_0041dbf0(0x1f, -1, 0);
+			} else {
+				FUN_0041dbf0(0x1d, -1, 0);
+			}
+			break;
+		}
+		case 5:
+			FUN_0041dcc0(1, 1);
+			break;
+		default:
+			result = 0;
+			break;
 		}
 		break;
 	case 0x1d:
@@ -3615,153 +3754,206 @@ int cFrontEnd::FUN_00420d30()
 			if (g_unk0x53e3c0->m_unk0x08 == 2) {
 				FUN_00422710();
 				g_unk0x53e3c0->m_unk0x1a70[0] = g_unk0x53e3c0->m_unk0x1a70[0] + 1;
-				if (g_unk0x53e3c0->m_unk0x1a6c < g_unk0x53e3c0->m_unk0x1a70[0]) {
+				if (g_unk0x53e3c0->m_unk0x1a70[0] > g_unk0x53e3c0->m_unk0x1a6c) {
 					g_unk0x53e3c0->m_unk0x1a6c = g_unk0x53e3c0->m_unk0x1a70[0];
 				}
 				FUN_0041ddb0(0, 0x1a);
-				goto done;
+			} else if (A->FUN_00406cd0(1) != 0) {
+				m_unk0x21c = 1;
+				FUN_0041dbf0(0x1f, -1, 0);
+			} else {
+				result = 0;
+				FUN_00423000(2);
 			}
-			goto L_21cbc;
+		} else {
+			result = 0;
 		}
 		break;
 	case 0x1e:
-		if (item >= 0) {
-			if (item < 2) {
-				g_unk0x53e3c0->m_unk0x10 = item + 1;
-				goto L_21cbc;
+		switch (item) {
+		case 0:
+		case 1:
+			g_unk0x53e3c0->m_unk0x10 = item + 1;
+			if (A->FUN_00406cd0(1) != 0) {
+				m_unk0x21c = 1;
+				FUN_0041dbf0(0x1f, -1, 0);
+			} else {
+				result = 0;
+				FUN_00423000(2);
 			}
-			goto L_211f5;
+			break;
+		case 5:
+			FUN_0041dcc0(1, 1);
+			break;
+		default:
+			result = 0;
+			break;
 		}
 		break;
-	case 0x1f: {
+	case 0x1f:
 		result = 0;
-		if (item != 0) {
-			return 0;
+		if (item == 0) {
+			int name;
+			if (FUN_00423940(0, &name) != 0) {
+				sWideName buf;
+				g_unk0x53e3bc->m_controls.FUN_0040ad30(
+					buf.FUN_0040af30((const wchar_t*) name),
+					~(unsigned int) m_unk0x218 & 1
+				);
+				if (g_unk0x53e3c0->m_unk0x04 != 0) {
+					FUN_0041de70(0);
+					m_unk0x1d8 = 2;
+				} else {
+					FUN_0041dbf0(0x20, -1, 0);
+				}
+			}
 		}
-		int name;
-		if (FUN_00423940(0, &name) == 0) {
-			return 0;
-		}
-		unsigned int player = ~(unsigned int) m_unk0x218 & 1;
-		sWideName buf;
-		g_unk0x53e3bc->m_controls.FUN_0040ad30(buf.FUN_0040af30((const wchar_t*) name), player);
-		if (g_unk0x53e3c0->m_unk0x04 == 0) {
-			FUN_0041dbf0(0x20, -1, 0);
-			return 0;
-		}
-		goto L_21d26;
-	}
+		break;
 	case 0x20:
 		if (item == 0) {
-			if (g_unk0x53e3c0->m_unk0x08 != 4 || g_unk0x53e3c0->m_unk0x0c != 0) {
+			if (g_unk0x53e3c0->m_unk0x08 == 4 && g_unk0x53e3c0->m_unk0x0c == 0) {
+				*(sFeProfileCopy*) FE_PLAYERS(g_unk0x53e3c0)[~(unsigned int) m_unk0x218 & 1].m_unk0x20 =
+					*(sFeProfileCopy*) g_unk0x554470->m_unk0x180[0x2d]; // 0x234
+				FUN_0041dbf0(0x22, -1, 0);
+			} else {
 				FUN_0041dbf0(0x21, -1, 0);
-				goto done;
 			}
-			int* src = (int*) g_unk0x554470->m_unk0x180[0x2d]; // 0x234
-			int* dst = FE_PLAYERS(g_unk0x53e3c0)[~(unsigned int) m_unk0x218 & 1].m_unk0x20;
-			for (int i = 0xbd; i != 0; i--) {
-				*dst++ = *src++;
-			}
-			FUN_0041dbf0(0x22, -1, 0);
-			goto done;
+		} else {
+			result = 0;
 		}
 		break;
 	case 0x21:
 		if (item == 0) {
-			arg = 2;
-			if (g_unk0x53e3c0->m_unk0x08 != 2) {
+			if (g_unk0x53e3c0->m_unk0x08 == 2) {
+				if (g_unk0x53e3c0->m_unk0x00 == 1 && m_unk0x218 == 1) {
+					if (A->FUN_00406cd0(2) != 0) {
+						m_unk0x21c = 2;
+						FUN_0041dbf0(0x1f, -1, 0);
+					} else {
+						result = 0;
+						FUN_00423000(2);
+					}
+				} else {
+					m_unk0x21c = m_unk0x218 | 1;
+					FUN_0041dbf0(0x1a, -1, 0);
+				}
+			} else {
 				FUN_0041dbf0(0x22, -1, 0);
-				goto done;
 			}
-			if (g_unk0x53e3c0->m_unk0x00 != 1 || m_unk0x218 != 1) {
-				m_unk0x21c = m_unk0x218 | 1;
-				FUN_0041dbf0(0x1a, -1, 0);
-				goto done;
-			}
-			ok = A->FUN_00406cd0(2);
-			if (ok != 0) {
-				goto L_21e08;
-			}
-			goto L_211ce;
+		} else {
+			result = 0;
 		}
 		break;
 	case 0x22:
 		if (item == 0) {
-			if (FUN_00423810(0) == 0) {
-				if (g_unk0x53e3c0->m_unk0x08 == 2 || (g_unk0x53e3c0->m_unk0x00 == 2 && FE_NET->m_unk0x5c == 2)) {
-					FUN_0041ddb0(0, 0x1f);
-					goto done;
+			if (FUN_00423810(0) != 0) {
+				int flag = 1;
+				if (g_unk0x53e3c0->m_unk0x00 == 1 && m_unk0x218 == 1) {
+					flag = 0;
+					if (A->FUN_00406cd0(2) != 0) {
+						m_unk0x21c = 2;
+						FUN_0041dbf0(0x1f, -1, 0);
+					} else {
+						result = 0;
+						FUN_00423000(2);
+					}
 				}
+				if (g_unk0x53e3c0->m_unk0x00 == 2) {
+					if (FE_NET->m_unk0x5c == 1) {
+						if (FE_NET->FUN_004937f0() != 0) {
+							FUN_0041dbf0(0x17, -1, 0);
+						}
+					} else {
+						FUN_0041dbf0(0x16, -1, 0);
+					}
+				} else if (flag != 0) {
+					if (A->FUN_00406cd0(m_unk0x218 | 1) != 0) {
+						m_unk0x218 = m_unk0x218 | 1;
+						FUN_0041de70(1);
+						m_unk0x1d8 = 1;
+					} else {
+						result = 0;
+						FUN_00423000(2);
+					}
+				}
+			} else if (g_unk0x53e3c0->m_unk0x08 != 2 && (g_unk0x53e3c0->m_unk0x00 != 2 || FE_NET->m_unk0x5c != 2)) {
 				FUN_0041ddb0(0, 0x1b);
-				goto done;
+			} else {
+				FUN_0041ddb0(0, 0x1f);
 			}
-			flag = 1;
-			if (g_unk0x53e3c0->m_unk0x00 == 1 && m_unk0x218 == 1) {
-				flag = 0;
-				if (A->FUN_00406cd0(2) == 0) {
-					result = 0;
-					FUN_00423000(2);
-				} else {
-					m_unk0x21c = 2;
-					FUN_0041dbf0(0x1f, -1, 0);
-				}
-			}
-			if (g_unk0x53e3c0->m_unk0x00 == 2) {
-				if (FE_NET->m_unk0x5c != 1) {
-					FUN_0041dbf0(0x16, -1, 0);
-					goto done;
-				}
-				if (FE_NET->FUN_004937f0() == 0) {
-					goto done;
-				}
-				FUN_0041dbf0(0x17, -1, 0);
-				goto done;
-			}
-			if (!flag) {
-				goto done;
-			}
-			if (A->FUN_00406cd0(m_unk0x218 | 1) != 0) {
-				m_unk0x218 = m_unk0x218 | 1;
-				FUN_0041de70(1);
-				m_unk0x1d8 = 1;
-				goto done;
-			}
-			goto L_211ce;
+		} else {
+			result = 0;
 		}
 		break;
 	case 0x23:
 		switch (item) {
 		case 0:
-			arg = m_unk0x218;
-			goto L_22077;
+			if (A->FUN_00406cd0(m_unk0x218) != 0) {
+				FUN_0041dcc0(1, 1);
+				m_unk0x1d8 = 7;
+			} else {
+				result = 0;
+				FUN_00423000(2);
+			}
+			break;
 		case 1:
 			FUN_0041dbf0(0x25, -1, 0);
-			goto done;
+			break;
 		case 2:
-			goto L_22069_1;
+			FUN_0041dbf0(0x26, -1, 0);
+			break;
 		case 3:
-			goto L_22069_2;
+			FUN_0041dbf0(0x27, -1, 0);
+			break;
 		case 4:
-			tmp = g_unk0x53e3c0->m_unk0x04;
-			goto L_22014;
+			if (g_unk0x53e3c0->m_unk0x04 != 0) {
+				m_unk0x204 = 4;
+				FUN_0041dbf0(0x2a, -1, 0);
+			} else {
+				m_unk0x204 = 3;
+				FUN_0041dbf0(0x2a, -1, 0);
+			}
+			break;
 		case 5:
-			goto L_22069_5;
+			FUN_0041dbf0(0x28, -1, 0);
+			break;
+		default:
+			result = 0;
+			break;
 		}
 		break;
 	case 0x24:
 		switch (item) {
 		case 0:
-			arg = m_unk0x218;
-			goto L_22077;
+			if (A->FUN_00406cd0(m_unk0x218) != 0) {
+				FUN_0041dcc0(1, 1);
+				m_unk0x1d8 = 7;
+			} else {
+				result = 0;
+				FUN_00423000(2);
+			}
+			break;
 		case 1:
-			goto L_22069_1;
+			FUN_0041dbf0(0x26, -1, 0);
+			break;
 		case 2:
-			goto L_22069_2;
+			FUN_0041dbf0(0x27, -1, 0);
+			break;
 		case 3:
-			tmp = g_unk0x53e3c0->m_unk0x04;
-			goto L_22014;
+			if (g_unk0x53e3c0->m_unk0x04 != 0) {
+				m_unk0x204 = 4;
+				FUN_0041dbf0(0x2a, -1, 0);
+			} else {
+				m_unk0x204 = 3;
+				FUN_0041dbf0(0x2a, -1, 0);
+			}
+			break;
 		case 5:
-			goto L_22069_5;
+			FUN_0041dbf0(0x28, -1, 0);
+			break;
+		default:
+			result = 0;
+			break;
 		}
 		break;
 	case 0x25:
@@ -3770,48 +3962,40 @@ int cFrontEnd::FUN_00420d30()
 				if (A->FUN_00406cd0(m_unk0x218) != 0) {
 					FUN_0041de70(1);
 					m_unk0x1d8 = 8;
-					goto done;
+				} else {
+					result = 0;
+					FUN_00423000(2);
 				}
-				goto L_211ce;
+			} else {
+				FUN_0041dcc0(1, 1);
 			}
-			goto L_211ff;
+		} else {
+			result = 0;
+		}
+		break;
+	case 0xc:
+	case 0xd:
+	case 0xe:
+	case 0xf:
+	case 0x12:
+	case 0x26:
+	case 0x27:
+		if (item == 0) {
+			FUN_0041dcc0(1, 1);
+		} else {
+			result = 0;
 		}
 		break;
 	case 0x28:
 		if (item == 0) {
 			if (FUN_00423810(0) != 0) {
-				goto L_222b4;
-			}
-			goto L_211ff;
-		}
-		break;
-	case 0x29:
-		switch (item) {
-		case 0:
-			if (A->FUN_00406cd0(m_unk0x218) != 0) {
+				FUN_0041de70(1);
+				m_unk0x1d8 = 0xd;
+			} else {
 				FUN_0041dcc0(1, 1);
-				m_unk0x1d8 = 9;
-				goto done;
 			}
-			goto L_211ce;
-		case 1:
-			if (A->FUN_00406cd0(m_unk0x218) != 0) {
-				FUN_0041dcc0(1, 1);
-				m_unk0x1d8 = 8;
-				goto done;
-			}
-			goto L_211ce;
-		case 2:
-			FUN_0041dcc0(1, 1);
-			m_unk0x1d8 = 0xc;
-			goto done;
-		case 3:
-			goto L_221f4_3;
-		case 5:
-			if (g_unk0x53e3c0->m_unk0x04 == 0) {
-				goto L_222b4;
-			}
-			goto L_22069_5;
+		} else {
+			result = 0;
 		}
 		break;
 	case 0x2a:
@@ -3819,36 +4003,89 @@ int cFrontEnd::FUN_00420d30()
 			if (FUN_00423810(0) != 0) {
 				if (m_unk0x204 != 1 && m_unk0x204 != 2) {
 					g_unk0x554470->FUN_00429370();
-					goto done;
+				} else {
+					g_unk0x554470->FUN_004293b0();
 				}
-				goto L_221ba;
+			} else {
+				FUN_0041dcc0(1, 1);
 			}
-			goto L_211ff;
+		} else {
+			result = 0;
 		}
 		break;
 	case 0x2b:
 		if (item == 0) {
-			if (FUN_00423810(0) == 0) {
+			if (FUN_00423810(0) != 0) {
+				m_unk0x204 = 1;
+				g_unk0x554470->FUN_004293b0();
+			} else {
 				FUN_0041dd80(1);
-				goto done;
 			}
-			m_unk0x204 = 1;
-			goto L_221ba;
+		} else {
+			result = 0;
+		}
+		break;
+	case 0x29:
+		switch (item) {
+		case 1:
+			if (A->FUN_00406cd0(m_unk0x218) != 0) {
+				FUN_0041dcc0(1, 1);
+				m_unk0x1d8 = 8;
+			} else {
+				result = 0;
+				FUN_00423000(2);
+			}
+			break;
+		case 0:
+			if (A->FUN_00406cd0(m_unk0x218) != 0) {
+				FUN_0041dcc0(1, 1);
+				m_unk0x1d8 = 9;
+			} else {
+				result = 0;
+				FUN_00423000(2);
+			}
+			break;
+		case 2:
+			FUN_0041dcc0(1, 1);
+			m_unk0x1d8 = 0xc;
+			break;
+		case 3:
+			FUN_0041dcc0(1, 1);
+			m_unk0x1d8 = 10;
+			break;
+		case 5:
+			if (g_unk0x53e3c0->m_unk0x04 != 0) {
+				FUN_0041dbf0(0x28, -1, 0);
+			} else {
+				FUN_0041de70(1);
+				m_unk0x1d8 = 0xd;
+			}
+			break;
+		default:
+			result = 0;
+			break;
 		}
 		break;
 	case 0x2c:
+		result = 0;
 		break;
 	case 0x2d:
-		if (item == 0) {
-			goto L_22086;
-		}
-		if (item == 1) {
+		switch (item) {
+		case 0:
+			FUN_0041dcc0(1, 1);
+			m_unk0x1d8 = 7;
+			break;
+		case 1:
 			m_unk0x204 = 4;
 			FUN_0041dbf0(0x2a, -1, 0);
-			goto done;
-		}
-		if (item == 2) {
-			goto L_221f4_3;
+			break;
+		case 2:
+			FUN_0041dcc0(1, 1);
+			m_unk0x1d8 = 10;
+			break;
+		default:
+			result = 0;
+			break;
 		}
 		break;
 	case 0x2e:
@@ -3856,129 +4093,51 @@ int cFrontEnd::FUN_00420d30()
 			if (FUN_00423810(0) != 0) {
 				m_unk0x204 = 4;
 				g_unk0x554470->FUN_00429370();
-				goto done;
+			} else {
+				FUN_0041de70(1);
+				m_unk0x1d8 = 4;
 			}
-			goto L_223a5;
+		} else {
+			result = 0;
 		}
 		break;
 	case 0x2f:
-		if (item >= 0 && item < 4) {
+		if (item >= 0 && item <= 3) {
 			int v;
-			if (item == 1) {
+			switch (item) {
+			case 1:
 				v = 0xb;
-			} else if (item == 2) {
+				break;
+			case 2:
 				v = 9;
-			} else if (item == 3) {
+				break;
+			case 3:
 				v = 0xc;
-			} else {
+				break;
+			default:
 				v = 10;
+				break;
 			}
 			g_unk0x554484->FUN_00411e90(v);
-			goto L_223a5;
+			FUN_0041de70(1);
+			m_unk0x1d8 = 4;
+		} else {
+			result = 0;
 		}
 		break;
 	case 0x30:
-		if (item >= 0 && item < 3) {
+		if (item >= 0 && item <= 2) {
 			g_unk0x554484->FUN_004114f0(item);
 			if (g_unk0x53e3c0->m_players[0] != 0) {
 				g_unk0x53e3c0->m_players[0]->FUN_0044abd0(5);
 			}
+			result = 0;
 			FUN_0041de70(1);
 			m_unk0x1d8 = 0xb;
-			return 0;
+		} else {
+			result = 0;
 		}
 		break;
-	default:
-		goto done;
 	}
-	result = 0;
-	goto done;
-
-	// Shared tails of the switch above.
-L_211f5:
-	flag = item == 5;
-L_211f8:
-	if (flag) {
-		goto L_211ff;
-	}
-	result = 0;
-	goto done;
-L_211ff:
-	FUN_0041dcc0(1, 1);
-	goto done;
-L_211ce:
-	FUN_00423000(2);
-	return 0;
-L_caseD_3:
-	g_unk0x53e3c0->m_unk0x04 = 1;
-	FUN_0041dbf0(0x19, -1, 0);
-	goto done;
-L_caseD_0:
-	g_unk0x53e3c0->m_unk0x08 = 0;
-L_20f40:
-	FUN_0041dbf0(0x1b, -1, 0);
-	goto done;
-L_caseD_2:
-	g_unk0x53e3c0->m_unk0x08 = 3;
-	goto L_20f40;
-L_211ad:
-	FUN_0041dbf0(0x11, -1, 0);
-	goto done;
-L_21d26:
-	FUN_0041de70(0);
-	m_unk0x1d8 = 2;
-	goto done;
-L_21cbc:
-	ok = A->FUN_00406cd0(1);
-	if (ok == 0) {
-		goto L_211ce;
-	}
-L_21e08:
-	m_unk0x21c = arg;
-	FUN_0041dbf0(0x1f, -1, 0);
-	goto done;
-L_22077:
-	if (A->FUN_00406cd0(arg) == 0) {
-		goto L_211ce;
-	}
-L_22086:
-	FUN_0041dcc0(1, 1);
-	m_unk0x1d8 = 7;
-	goto done;
-L_22014:
-	if (tmp != 0) {
-		m_unk0x204 = 4;
-		FUN_0041dbf0(0x2a, -1, 0);
-		goto done;
-	}
-L_2203b:
-	m_unk0x204 = 3;
-	FUN_0041dbf0(0x2a, -1, 0);
-	goto done;
-L_22069_1:
-	FUN_0041dbf0(0x26, -1, 0);
-	goto done;
-L_22069_2:
-	FUN_0041dbf0(0x27, -1, 0);
-	goto done;
-L_22069_5:
-	FUN_0041dbf0(0x28, -1, 0);
-	goto done;
-L_221ba:
-	g_unk0x554470->FUN_004293b0();
-	goto done;
-L_222b4:
-	FUN_0041de70(1);
-	m_unk0x1d8 = 0xd;
-	goto done;
-L_221f4_3:
-	FUN_0041dcc0(1, 1);
-	m_unk0x1d8 = 10;
-	goto done;
-L_223a5:
-	FUN_0041de70(1);
-	m_unk0x1d8 = 4;
-	goto done;
-done:
 	return result;
 }
