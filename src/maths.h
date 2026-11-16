@@ -32,6 +32,7 @@ struct sVec3 {
 		m_z += p_other.m_z;
 		return *this;
 	}
+	// FUNCTION: LEGORACERS2 0x43d230
 	sVec3& operator-=(const sVec3& p_other)
 	{
 		m_x -= p_other.m_x;

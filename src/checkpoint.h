@@ -13,11 +13,6 @@
 
 class cCheckPointSupervisor;
 
-// sVec3 helper that is not in maths.h (0x43d230, outside this unit).
-struct sVec3Sub : public sVec3 {
-	sVec3Sub& FUN_0043d230(const sVec3& p_other); // this -= other (reverb.cpp)
-};
-
 // Lap timers (cLapTimer, cLapTimes = "Lap Timer Manager"): laptimes.h.
 
 // Debug line drawing (sColour, FUN_004e8b40 set colour, FUN_004e89e0 draw an arrow): visualise.h.

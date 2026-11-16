@@ -53,16 +53,8 @@ cObject* cReverbGatewayFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 	return new cReverbGateway(p_desc);
 }
 
-// The sVec3 subtraction of checkpoint.h (declared there; it sits in this unit). Was a stub: in the
-// standalone exe the checkpoint distance was then |position| instead of |position - gate centre|.
-// FUNCTION: LEGORACERS2 0x43d230
-sVec3Sub& sVec3Sub::FUN_0043d230(const sVec3& p_other)
-{
-	m_x -= p_other.m_x;
-	m_y -= p_other.m_y;
-	m_z -= p_other.m_z;
-	return *this;
-}
+// 0x43d230 is maths.h's sVec3::operator-= (its out-of-line copy lands here after its first caller above, like
+// operator*= 0x43d1d0 and operator+= 0x43d200).
 
 // FUNCTION: LEGORACERS2 0x43d260
 sBitSetInit::sBitSetInit(unsigned char p_group)
