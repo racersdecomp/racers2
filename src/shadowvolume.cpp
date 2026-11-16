@@ -25,8 +25,7 @@ struct sShadowFace {
 // An edge shared by up to 8 faces while the model is processed (the temp buffer).
 // SIZE 0x3c
 struct sShadowEdge {
-	short m_a;         // 0x00 vertex index
-	short m_b;         // 0x02 vertex index
+	unsigned short m_v[2]; // 0x00 the two vertex indices
 	short m_faces[16]; // 0x04 (8 used)
 	short m_flips[8];  // 0x24 1 = the face uses the edge in the opposite direction
 	int m_pad;         // 0x34
@@ -54,14 +53,28 @@ inline int FUN_inline_GroupCount(cModel* p_model, int p_type)
 	return group != 0 ? group->m_numMeshes : 0;
 }
 
+// The absolute value through a copy of the bits (model.h FUN_inline_Abs masks in place).
+inline float FUN_inline_AbsCopy(float p_x)
+{
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
+}
+
+// Whether two points coincide (each component within 0.0001).
+inline int FUN_inline_VecNear(const sVec3& p_a, const sVec3& p_b)
+{
+	return FUN_inline_AbsCopy(p_a.m_x - p_b.m_x) <= 0.0001f && FUN_inline_AbsCopy(p_a.m_y - p_b.m_y) <= 0.0001f
+		&& FUN_inline_AbsCopy(p_a.m_z - p_b.m_z) <= 0.0001f;
+}
+
 // Builds the shadow data of the model (the edge list with the face normals) from the triangles of
 // its group 2 (or 1), or only counts a user when the model already has it. p_texture is the
 // shadow texture name (a char*), 0 = the renderer's default shadow texture.
 // FUNCTION: LEGORACERS2 0x4c5bb0
 void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 {
-	int type = 2;
 	int retry = 0;
+	int type = 2;
 	int i;
 	int j;
 	int k;
@@ -93,12 +106,12 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 			type = 1;
 		}
 
-		int total = 0;
-		for (meshIndex = 0; meshIndex < FUN_inline_GroupCount(this, type); meshIndex++) {
-			total += (unsigned short) FUN_inline_GroupMeshes(this, type)[meshIndex].m_unk0x00;
+		numFaces = 0;
+		for (i = 0; i < FUN_inline_GroupCount(this, type); i++) {
+			numFaces += (unsigned short) FUN_inline_GroupMeshes(this, type)[i].m_unk0x00;
 		}
 
-		if (total > 1000) {
+		if (numFaces > 1000) {
 			return;
 		}
 
@@ -120,11 +133,9 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 					if (vb->VTable0x04(0, vcount, 0, 0) == 1) {
 						vb->VTable0x4c(0);
 						if (vcount > 0) {
-							sVec3* dst = &vectors[numVerts];
-							numVerts += vcount;
-							for (i = vcount; i != 0; i--) {
-								*dst = *vb->VTable0x58();
-								dst++;
+							for (int n = 0; n < vcount; n++) {
+								vectors[numVerts] = *vb->VTable0x58();
+								numVerts++;
 								vb->VTable0x50();
 							}
 						}
@@ -134,27 +145,22 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 
 					if (ib->VTable0x04(0, ib->m_unk0x14 - ib->m_unk0x10, 0) == 1) {
 						if (numTris > 0) {
-							sShadowFace* face = &faces[numFaces];
-							numFaces += numTris;
-							for (i = 0; i < numTris; i++) {
-								face->m_idx[0] = ib->m_unk0x10[i * 3] + vbase;
-								face->m_idx[1] = ib->m_unk0x10[i * 3 + 1] + vbase;
-								face->m_idx[2] = ib->m_unk0x10[i * 3 + 2] + vbase;
+							for (int t = 0; t < numTris; t++) {
+								sShadowFace* face = &faces[numFaces];
+								face->m_idx[0] = ib->m_unk0x10[t * 3] + vbase;
+								face->m_idx[1] = ib->m_unk0x10[t * 3 + 1] + vbase;
+								face->m_idx[2] = ib->m_unk0x10[t * 3 + 2] + vbase;
 								sVec3* v0 = &vectors[face->m_idx[0]];
 								sVec3* v1 = &vectors[face->m_idx[1]];
 								sVec3* v2 = &vectors[face->m_idx[2]];
-								sVec3 a;
-								sVec3 b;
-								a.m_x = v0->m_x - v1->m_x;
-								a.m_y = v0->m_y - v1->m_y;
-								a.m_z = v0->m_z - v1->m_z;
-								b.m_x = v1->m_x - v2->m_x;
-								b.m_y = v1->m_y - v2->m_y;
-								b.m_z = v1->m_z - v2->m_z;
+								sVec3 a = *v0;
+								a -= *v1;
+								sVec3 b = *v1;
+								b -= *v2;
 								face->m_normal.FUN_inline_Cross(a, b);
 								face->m_normal.FUN_004a4c80();
 								face->m_flag = 1;
-								face++;
+								numFaces++;
 							}
 						}
 
@@ -169,9 +175,7 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 			if (retry == 0) {
 				for (i = 0; i < numVerts; i++) {
 					for (j = i + 1; j < numVerts; j++) {
-						if (FUN_inline_Abs(vectors[j].m_x - vectors[i].m_x) <= 0.0001f
-							&& FUN_inline_Abs(vectors[j].m_y - vectors[i].m_y) <= 0.0001f
-							&& FUN_inline_Abs(vectors[j].m_z - vectors[i].m_z) <= 0.0001f) {
+						if (FUN_inline_VecNear(vectors[j], vectors[i])) {
 							for (k = 0; k < numFaces; k++) {
 								for (int c = 0; c < 3; c++) {
 									if (faces[k].m_idx[c] == j) {
@@ -185,15 +189,15 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 			}
 
 			// Drop the faces that repeat another face.
-			for (i = 1; i - 1 < numFaces; i++) {
-				if (faces[i - 1].m_flag != 0 && i < numFaces) {
-					for (j = i; j < numFaces; j++) {
+			for (i = 0; i < numFaces; i++) {
+				if (faces[i].m_flag != 0) {
+					for (j = i + 1; j < numFaces; j++) {
 						if (faces[j].m_flag != 0) {
 							int a;
 							int b = 0;
 							for (a = 0; a < 3; a++) {
 								for (b = 0; b < 3; b++) {
-									if (faces[i - 1].m_idx[a] == faces[j].m_idx[b]) {
+									if (faces[i].m_idx[a] == faces[j].m_idx[b]) {
 										break;
 									}
 								}
@@ -204,10 +208,9 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 							}
 
 							if (a == 3
-								&& 0.0f
-									< faces[i - 1].m_normal.m_x * faces[j].m_normal.m_x
-										+ faces[i - 1].m_normal.m_z * faces[j].m_normal.m_z
-										+ faces[j].m_normal.m_y * faces[i - 1].m_normal.m_y) {
+								&& faces[i].m_normal.m_x * faces[j].m_normal.m_x + faces[i].m_normal.m_z * faces[j].m_normal.m_z
+										+ faces[j].m_normal.m_y * faces[i].m_normal.m_y
+									> 0.0f) {
 								faces[j].m_flag = 0;
 							}
 						}
@@ -219,12 +222,12 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 			for (i = 0; i < numFaces; i++) {
 				if (faces[i].m_flag != 0) {
 					for (k = 0; k < 3; k++) {
-						int a = faces[i].m_idx[k];
-						int b = faces[i].m_idx[(k + 1) % 3];
+						int next = (k + 1) % 3;
 						for (j = 0; j < numEdges; j++) {
-							if (((edges[j].m_a == a && edges[j].m_b == b) || (edges[j].m_a == b && edges[j].m_b == a))
+							if (((edges[j].m_v[0] == faces[i].m_idx[k] && edges[j].m_v[1] == faces[i].m_idx[next])
+									|| (edges[j].m_v[0] == faces[i].m_idx[next] && edges[j].m_v[1] == faces[i].m_idx[k]))
 								&& edges[j].m_count < 8) {
-								edges[j].m_flips[edges[j].m_count] = edges[j].m_a != a;
+								edges[j].m_flips[edges[j].m_count] = edges[j].m_v[0] != faces[i].m_idx[k];
 								edges[j].m_faces[edges[j].m_count] = (short) i;
 								edges[j].m_count++;
 								break;
@@ -232,12 +235,11 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 						}
 
 						if (j == numEdges) {
-							edges[j].m_flips[0] = 0;
-							edges[j].m_a = faces[i].m_idx[k];
-							numEdges++;
-							edges[j].m_b = faces[i].m_idx[(k + 1) % 3];
-							edges[j].m_faces[0] = (short) i;
-							edges[j].m_count = 1;
+							edges[numEdges].m_flips[0] = 0;
+							edges[numEdges].m_v[0] = faces[i].m_idx[k];
+							edges[numEdges++].m_v[1] = faces[i].m_idx[next];
+							edges[numEdges - 1].m_faces[0] = (short) i;
+							edges[numEdges - 1].m_count = 1;
 						}
 					}
 				}
@@ -245,7 +247,7 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 
 			// An edge with more than two faces (a mesh that is not closed the usual way): redo
 			// the whole pass once without welding the vertices.
-			if (retry == 0 && numEdges > 0) {
+			if (retry == 0) {
 				for (i = 0; i < numEdges; i++) {
 					if (edges[i].m_count > 2) {
 						retry++;
@@ -262,16 +264,9 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 
 		// Remove the edges whose faces all lie in one plane.
 		for (i = 0; i < numEdges; i++) {
-			k = 1;
-			if (edges[i].m_count > 1) {
-				sVec3* first = &faces[edges[i].m_faces[0]].m_normal;
-				for (; k < edges[i].m_count; k++) {
-					sVec3* other = &faces[edges[i].m_faces[k]].m_normal;
-					if (FUN_inline_Abs(other->m_x - first->m_x) > 0.0001f
-						|| FUN_inline_Abs(other->m_y - first->m_y) > 0.0001f
-						|| FUN_inline_Abs(other->m_z - first->m_z) > 0.0001f) {
-						break;
-					}
+			for (k = 1; k < edges[i].m_count; k++) {
+				if (!FUN_inline_VecNear(faces[edges[i].m_faces[k]].m_normal, faces[edges[i].m_faces[0]].m_normal)) {
+					break;
 				}
 			}
 
@@ -298,9 +293,7 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 				if (used == 1) {
 					int index;
 					for (index = 0; index < kept; index++) {
-						if (i != index && FUN_inline_Abs(faces[index].m_normal.m_x - faces[i].m_normal.m_x) <= 0.0001f
-							&& FUN_inline_Abs(faces[index].m_normal.m_y - faces[i].m_normal.m_y) <= 0.0001f
-							&& FUN_inline_Abs(faces[index].m_normal.m_z - faces[i].m_normal.m_z) <= 0.0001f) {
+						if (i != index && FUN_inline_VecNear(faces[index].m_normal, faces[i].m_normal)) {
 							break;
 						}
 					}
@@ -327,11 +320,11 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 		// The edges with more than two faces are written out once per face.
 		int outEdges = 0;
 		for (i = 0; i < numEdges; i++) {
-			if (edges[i].m_count < 3) {
-				outEdges++;
+			if (edges[i].m_count > 2) {
+				outEdges += edges[i].m_count;
 			}
 			else {
-				outEdges += edges[i].m_count;
+				outEdges++;
 			}
 		}
 
@@ -347,9 +340,23 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 		}
 
 		for (i = 0; i < numEdges; i++) {
-			if (edges[i].m_count < 3) {
-				out->m_v[0] = vectors[edges[i].m_a];
-				out->m_v[1] = vectors[edges[i].m_b];
+			if (edges[i].m_count > 2) {
+				for (k = 0; k < edges[i].m_count; k++) {
+					for (j = 0; j < 2; j++) {
+						out->m_v[j] = vectors[edges[i].m_v[j]];
+					}
+
+					out->m_face[0] = edges[i].m_faces[k];
+					out->m_flip[0] = edges[i].m_flips[k];
+					out->m_count = 1;
+					out++;
+				}
+			}
+			else {
+				for (j = 0; j < 2; j++) {
+					out->m_v[j] = vectors[edges[i].m_v[j]];
+				}
+
 				for (k = 0; k < edges[i].m_count; k++) {
 					out->m_face[k] = edges[i].m_faces[k];
 					out->m_flip[k] = edges[i].m_flips[k];
@@ -357,16 +364,6 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 
 				out->m_count = edges[i].m_count;
 				out++;
-			}
-			else {
-				for (k = 0; k < edges[i].m_count; k++) {
-					out->m_v[0] = vectors[edges[i].m_a];
-					out->m_v[1] = vectors[edges[i].m_b];
-					out->m_face[0] = edges[i].m_faces[k];
-					out->m_flip[0] = edges[i].m_flips[k];
-					out->m_count = 1;
-					out++;
-				}
 			}
 		}
 
