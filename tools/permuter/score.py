@@ -234,9 +234,6 @@ class Scorer:
             n = len(body)
             while n > 0 and body[n - 1] == 0x90:
                 n -= 1
-        if sec.is_comdat:
-            body = body[:n]
-            relocs = [r for r in relocs if r[0] + 4 <= n]
         out = bytearray(body)
         base = tgt.recomp_addr
         ordinal = {}
