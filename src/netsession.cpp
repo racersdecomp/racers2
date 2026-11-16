@@ -21,6 +21,19 @@
 #pragma comment(lib, "dxguid.lib")
 #pragma comment(lib, "ole32.lib")
 
+// LIBRARY data of dxguid, named so reccmp pairs the original's copies.
+// GLOBAL: LEGORACERS2 0x538338
+// IID_IDirectPlay8Peer
+
+// GLOBAL: LEGORACERS2 0x538348
+// CLSID_DirectPlay8Peer
+
+// GLOBAL: LEGORACERS2 0x538298
+// IID_IDirectPlay8LobbiedApplication
+
+// GLOBAL: LEGORACERS2 0x5382a8
+// CLSID_DirectPlay8LobbiedApplication
+
 // The application GUID passed to DirectPlay (EnumHosts / Host).
 // Hand-written zero fill with the destination in a function-level local named zeroDst (it lives in
 // memory, which also forces an ebp frame); same sequence as FUN_inline_ZeroMemory in rendergroupcache.h.
