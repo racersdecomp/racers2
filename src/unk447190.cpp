@@ -38,7 +38,8 @@ static const float k_unk0x531804 = 5.0f;
 // GLOBAL: LEGORACERS2 0x531800
 static const float k_unk0x531800 = 0.2f;
 
-// shared pool constant at 0x5317f8 (not annotated)
+// shared pool constant at 0x5317f8; the original's float argument is a load from the pool
+// GLOBAL: LEGORACERS2 0x5317f8
 static const float k_unk0x5317f8 = 8.0f;
 
 // 0x5317fc / 0x531894 (20.0) and 0x531890 (0.029297162) are source literals in 0x447e50.
