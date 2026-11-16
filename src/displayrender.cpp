@@ -971,6 +971,13 @@ void cDisplay::VTable0x028(float p_scale, float p_fovX, float p_fovY, float p_ne
 	m_device->SetTransform(D3DTS_PROJECTION, (D3DMATRIX*) projection);
 }
 
+// Length from three by-value floats (the original loads z, y, x onto the FPU and pops the copies
+// after the root).
+inline float FUN_inline_BumpLen3(float p_x, float p_y, float p_z)
+{
+	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
+}
+
 // FUNCTION: LEGORACERS2 0x4de460
 void cDisplay::VTable0x084(sDrawCall* p_call)
 {
@@ -1003,103 +1010,92 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 	p_call->m_unk0x08 = (float*) cMemManager::GetInstance()->Alloc(p_call->m_unk0x02 * 0x18, "Bump map vectors");
 	float* faces = (float*) cMemManager::GetInstance()->FUN_004a40d0(p_call->m_unk0x00 * 0x18, "FaceDirections");
 	unsigned short* index = indices->m_unk0x10;
-	unsigned int numFaces = p_call->m_unk0x00;
+	sVec3* tangent = (sVec3*) faces;
+	sVec3* binormal = (sVec3*) faces + p_call->m_unk0x00;
 	if (source->VTable0x04(0, p_call->m_unk0x02, 0, 0) == 1) {
-		float* tangent = faces;
-		float* binormal = faces + numFaces * 3;
 		for (unsigned int f = 0; f < p_call->m_unk0x00; f++) {
-			float* p0 = source->VTable0x54(index[0]);
-			float* uv0 = source->VTable0x6c(index[0], 0);
-			float* p1 = source->VTable0x54(index[1]);
-			float* uv1 = source->VTable0x6c(index[1], 0);
-			float* p2 = source->VTable0x54(index[2]);
-			float* uv2 = source->VTable0x6c(index[2], 0);
-			index += 3;
+			float* p0 = source->VTable0x54(*index);
+			float* uv0 = source->VTable0x6c(*index++, 0);
+			float* p1 = source->VTable0x54(*index);
+			float* uv1 = source->VTable0x6c(*index++, 0);
+			float* p2 = source->VTable0x54(*index);
+			float* uv2 = source->VTable0x6c(*index++, 0);
+			float e1x = p0[0] - p1[0];
+			float e1y = p0[1] - p1[1];
+			float e1z = p0[2] - p1[2];
 			float du1 = uv0[set * 2] - uv1[set * 2];
 			float dv1 = uv0[set * 2 + 1] - uv1[set * 2 + 1];
+			float e2x = p1[0] - p2[0];
+			float e2y = p1[1] - p2[1];
+			float e2z = p1[2] - p2[2];
 			float du2 = uv1[set * 2] - uv2[set * 2];
 			float dv2 = uv1[set * 2 + 1] - uv2[set * 2 + 1];
 			sVec3 t;
-			t.m_x = dv2 * (p0[0] - p1[0]) - (p1[0] - p2[0]) * dv1;
-			t.m_y = dv2 * (p0[1] - p1[1]) - (p1[1] - p2[1]) * dv1;
-			t.m_z = dv2 * (p0[2] - p1[2]) - (p1[2] - p2[2]) * dv1;
+			t.m_x = dv2 * e1x - e2x * dv1;
+			t.m_y = dv2 * e1y - e2y * dv1;
+			t.m_z = dv2 * e1z - e2z * dv1;
 			sVec3 b;
-			b.m_x = (p1[0] - p2[0]) * du1 - du2 * (p0[0] - p1[0]);
-			b.m_y = (p1[1] - p2[1]) * du1 - du2 * (p0[1] - p1[1]);
-			b.m_z = (p1[2] - p2[2]) * du1 - du2 * (p0[2] - p1[2]);
-			float len = (float) sqrt(t.m_z * t.m_z + t.m_y * t.m_y + t.m_x * t.m_x);
+			b.m_x = e2x * du1 - du2 * e1x;
+			b.m_y = e2y * du1 - du2 * e1y;
+			b.m_z = e2z * du1 - du2 * e1z;
+			float len = FUN_inline_BumpLen3(t.m_x, t.m_y, t.m_z);
 			if (len > 0.0001f) {
 				len = 1.0f / len;
 				t.m_x = len * t.m_x;
 				t.m_y = len * t.m_y;
 				t.m_z = len * t.m_z;
 			}
-			len = (float) sqrt(b.m_z * b.m_z + b.m_y * b.m_y + b.m_x * b.m_x);
+			len = FUN_inline_BumpLen3(b.m_x, b.m_y, b.m_z);
 			if (len > 0.0001f) {
 				len = 1.0f / len;
 				b.m_x = len * b.m_x;
 				b.m_y = len * b.m_y;
 				b.m_z = len * b.m_z;
 			}
-			tangent[0] = t.m_x;
-			tangent[1] = t.m_y;
-			tangent[2] = t.m_z;
-			binormal[0] = b.m_x;
-			binormal[1] = b.m_y;
-			binormal[2] = b.m_z;
-			tangent += 3;
-			binormal += 3;
+			*tangent++ = t;
+			*binormal++ = b;
 		}
 		p_call->m_source->VTable0x08(0);
 	}
-	float* out = p_call->m_unk0x08;
+	sVec3* tangents = (sVec3*) faces;
+	sVec3* binormals = (sVec3*) faces + p_call->m_unk0x00;
+	sVec3* out = (sVec3*) p_call->m_unk0x08;
 	for (unsigned int v = 0; v < p_call->m_unk0x02; v++) {
-		sVec3 t;
-		t.m_x = 0.0f;
-		t.m_y = 0.0f;
-		t.m_z = 0.0f;
-		sVec3 b;
-		b.m_x = 0.0f;
-		b.m_y = 0.0f;
-		b.m_z = 0.0f;
+		sVec3 t = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		sVec3 b = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		unsigned short* faceIndex = indices->m_unk0x10;
-		float* tangent = faces;
-		float* binormal = faces + numFaces * 3;
+		tangent = tangents;
+		binormal = binormals;
 		for (unsigned int f = p_call->m_unk0x00; f != 0; f--) {
 			for (int corner = 3; corner != 0; corner--) {
 				if (*faceIndex++ == v) {
-					t.m_x += tangent[0];
-					t.m_y += tangent[1];
-					t.m_z += tangent[2];
-					b.m_x += binormal[0];
-					b.m_y += binormal[1];
-					b.m_z += binormal[2];
+					t.m_x += tangent->m_x;
+					t.m_y += tangent->m_y;
+					t.m_z += tangent->m_z;
+					b.m_x += binormal->m_x;
+					b.m_y += binormal->m_y;
+					b.m_z += binormal->m_z;
 				}
 			}
-			tangent += 3;
-			binormal += 3;
+			tangent++;
+			binormal++;
 		}
-		float len = (float) sqrt(t.m_z * t.m_z + t.m_y * t.m_y + t.m_x * t.m_x);
+		float len = FUN_inline_BumpLen3(t.m_x, t.m_y, t.m_z);
 		if (len > 0.0001f) {
 			len = 1.0f / len;
 			t.m_x = len * t.m_x;
 			t.m_y = len * t.m_y;
 			t.m_z = len * t.m_z;
 		}
-		len = (float) sqrt(b.m_z * b.m_z + b.m_y * b.m_y + b.m_x * b.m_x);
+		len = FUN_inline_BumpLen3(b.m_x, b.m_y, b.m_z);
 		if (len > 0.0001f) {
 			len = 1.0f / len;
 			b.m_x = len * b.m_x;
 			b.m_y = len * b.m_y;
 			b.m_z = len * b.m_z;
 		}
-		out[0] = t.m_x;
-		out[1] = t.m_y;
-		out[2] = t.m_z;
-		out[3] = b.m_x;
-		out[4] = b.m_y;
-		out[5] = b.m_z;
-		out += 6;
+		*out++ = t;
+		*out++ = b;
 	}
 	cMemManager::GetInstance()->Free(faces);
 }
