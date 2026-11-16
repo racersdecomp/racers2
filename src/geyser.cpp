@@ -175,7 +175,7 @@ int cGeyser::VTable0x04()
 					((unsigned char*) &color)[1] = 0x40;
 					((unsigned char*) &color)[2] = 0x40;
 					((unsigned char*) &color)[3] = 0;
-					float size = FUN_004b99b0()->m_float1.FUN_inline_Next01() * 0.5f + 0.5f;
+					float size = (FUN_004b99b0()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
 					g_unk0x55449c->m_unk0x78->FUN_00470ad0(&pos, &color, size + 2.0f, *(int*) &size);
 				}
 
@@ -244,7 +244,7 @@ int cGeyser::VTable0x04()
 						((unsigned char*) &color)[1] = 0x40;
 						((unsigned char*) &color)[2] = 0x40;
 						((unsigned char*) &color)[3] = 0;
-						float size = FUN_004b99b0()->m_float1.FUN_inline_Next01() * 0.5f + 0.5f;
+						float size = (FUN_004b99b0()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
 						g_unk0x55449c->m_unk0x78->FUN_00470ad0(&p->m_pos, &color, size + 1.0f, *(int*) &size);
 					}
 				}

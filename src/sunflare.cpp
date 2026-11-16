@@ -180,107 +180,124 @@ int cSunFlare::VTable0x18(float p_time)
 	return 0;
 }
 
+// A float's absolute value through an unsigned copy of its bits (menulist.h's FUN_inline_AbsBits shape;
+// fabs compiles to the fabs instruction, the original masks the bits).
+inline float FUN_inline_SunFlareAbs(float p_x)
+{
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
+}
+
+// The flare's 4-byte colour (sColorBGRA's layout): a grey of one byte (the constructor stores alpha first),
+// modulated by another colour, or set to another colour scaled by a byte. The products are unsigned (shr).
+struct sSunFlareColor {
+	sSunFlareColor() {}
+	sSunFlareColor(unsigned char p_v) { m_a = p_v; m_b = p_v; m_g = p_v; m_r = p_v; }
+
+	void FUN_inline_Modulate(sSunFlareColor p_c)
+	{
+		m_r = (m_r * (unsigned int) p_c.m_r) >> 8;
+		m_g = (m_g * (unsigned int) p_c.m_g) >> 8;
+		m_b = (m_b * (unsigned int) p_c.m_b) >> 8;
+		m_a = (m_a * (unsigned int) p_c.m_a) >> 8;
+	}
+	void FUN_inline_SetScaled(sSunFlareColor p_c, unsigned int p_s)
+	{
+		m_r = (p_c.m_r * p_s) >> 8;
+		m_g = (p_c.m_g * p_s) >> 8;
+		m_b = (p_c.m_b * p_s) >> 8;
+		m_a = (p_c.m_a * p_s) >> 8;
+	}
+
+	unsigned char m_b; // 0x00
+	unsigned char m_g; // 0x01
+	unsigned char m_r; // 0x02
+	unsigned char m_a; // 0x03
+};
+// The ray test's result record: 0x4c bytes (the layout of collisiongrid.h's sContact; the frame size
+// and the slot order of the original need the full record).
+struct sSunFlareHit : public sUnk0x4f53e0 {
+	char m_unk0x28[0x4c - 0x28];
+};
+
 // FUNCTION: LEGORACERS2 0x46f130
 void cSunFlare::FUN_004aa790()
 {
-	cV4Renderer* renderer = (cV4Renderer*) g_unk0x549dfc;
-
-	if (renderer->m_detail >= 5 && renderer->m_detail2 >= 4 && m_time == 1) {
-		cUnk0x67bafc* occlusion = g_unk0x67bafc;
-		sViewport* viewport = &g_unk0x679ef0->m_viewport;
-		float aspect = (float) viewport->m_height / (float) viewport->m_width;
+	if (((cV4Renderer*) g_unk0x549dfc)->m_detail >= 5 && ((cV4Renderer*) g_unk0x549dfc)->m_detail2 >= 4 && m_time == 1) {
+		float aspect = (float) g_unk0x679ef0->m_viewport.m_height / (float) g_unk0x679ef0->m_viewport.m_width;
 		sVec3 dir;
-		float screen[2];
-		sMatrix33 matrix;
-		sUnk0x4f53e0 hit[2];
-		int i;
-
 		dir.m_x = 0.0f;
 		dir.m_y = 0.0f;
 		dir.m_z = 8192.0f;
+		cUnk0x67bafc* occlusion = g_unk0x67bafc;
+		// x, y and a third float: the original's frame has it, and the original copies it onto itself after
+		// the * 0.5f / * -0.5f below (not reproduced; the two instructions are the rest of the diff).
+		float screen[3];
+		int i;
+		sSunFlareHit hit;
+		sVec2 pos[21];
 
 		for (i = 0; i < 22; i++) {
 			m_sprite[i]->FUN_004b2e20(0);
 		}
 
-		renderer->VTable0x34();
+		((cV4Renderer*) g_unk0x549dfc)->VTable0x34();
 		((cV4Renderer*) g_unk0x549dfc)->VTable0x68();
-		matrix.FUN_004a4d30(&m_rot);
-		dir.FUN_004a4e00(matrix);
+		{
+			// The matrix lives in its own block: the original's frame has it below every other local.
+			sMatrix33 matrix;
+			matrix.FUN_004a4d30(&m_rot);
+			dir.FUN_004a4e00(matrix);
+		}
 		m_visible = 0;
 
-		float depth = ((cV4Renderer*) g_unk0x549dfc)->VTable0x60(&dir, screen);
-		if (0.0f < depth) {
-			float edgeDist = screen[1];
-			if (fabs(screen[1]) < fabs(screen[0])) {
-				edgeDist = screen[0];
-			}
-			edgeDist = fabs(edgeDist);
-			float edge = 1.0f - edgeDist * 0.5f;
-
-			if (0.0f < edge) {
+		if (((cV4Renderer*) g_unk0x549dfc)->VTable0x60(&dir, screen) > 0.0f) {
+			// windows.h max(): the original evaluates each abs twice (compare, then the chosen side).
+			float edge = 1.0f - max(FUN_inline_SunFlareAbs(screen[0]), FUN_inline_SunFlareAbs(screen[1])) * 0.5f;
+			if (edge > 0.0f) {
 				if (((cV4Renderer*) g_unk0x549dfc)->VTable0xac(screen[0], screen[1], &m_visible) == 0) {
-					cSunFlareCameraPos* camPos = (cSunFlareCameraPos*) ((char*) g_unk0x679ef0 + 0x58);
-					int result = g_unk0x679e34->VTable0x0c(camPos->VTable0x14(), &dir, hit);
-					m_visible = (result != 1);
+					sVec3* camPos = g_unk0x679ef0->GetPos();
+					m_visible = g_unk0x679e34->VTable0x0c(camPos, &dir, &hit) != 1;
 				}
 				if (occlusion && occlusion->m_hidden == 1) {
 					m_visible = 0;
 				}
 
-				if (0.0f < m_fade) {
+				if (m_fade > 0.0f) {
 					edge = edge * m_fade;
+					float v = max((1.0f - max(FUN_inline_SunFlareAbs(screen[0]), FUN_inline_SunFlareAbs(screen[1]))) * m_fade, 0.0f);
 
-					float t = screen[1];
-					if (fabs(screen[1]) < fabs(screen[0])) {
-						t = screen[0];
-					}
-					float v;
-					if ((1.0f - fabs(t)) * m_fade <= 0.0f) {
-						v = 0.0f;
-					}
-					else {
-						t = screen[1];
-						if (fabs(screen[1]) < fabs(screen[0])) {
-							t = screen[0];
-						}
-						v = (1.0f - fabs(t)) * m_fade;
-					}
+					sSunFlareColor scale;
+					scale = sSunFlareColor((unsigned char) FUN_inline_FloatToInt(edge * 255.0f));
+					sSunFlareColor scale2((unsigned char) FUN_inline_FloatToInt(v * 255.0f));
 
-					unsigned int g1 = (unsigned char) FUN_inline_FloatToInt(edge * 255.0f);
-					unsigned int g2 = (unsigned char) FUN_inline_FloatToInt(v * 255.0f);
-
-					float px = screen[0] * 0.5f;
-					float py = screen[1] * -0.5f;
-					float dx = (px * 0.0625f) + (px * 0.0625f);
-					float dy = (py * 0.0625f) + (py * 0.0625f);
-					float pos[42];
-					pos[0] = px + 0.5f;
-					pos[1] = py + 0.5f;
-					for (i = 0; i < 20; i++) {
-						pos[2 * i + 2] = pos[2 * i] - dx;
-						pos[2 * i + 3] = pos[2 * i + 1] - dy;
+					screen[0] = screen[0] * 0.5f;
+					screen[1] = screen[1] * -0.5f;
+					sVec2 d((screen[0] * 0.0625f) + (screen[0] * 0.0625f), (screen[1] * 0.0625f) + (screen[1] * 0.0625f));
+					screen[0] = screen[0] + 0.5f;
+					screen[1] = screen[1] + 0.5f;
+					pos[0] = sVec2(screen[0], screen[1]);
+					for (i = 1; i < 21; i++) {
+						pos[i] = pos[i - 1];
+						pos[i] -= d;
 					}
 
-					unsigned int g = g1;
 					for (i = 0; i < 21; i++) {
-						sColorBGRA color = *(sColorBGRA*) &m_color[i];
-						float size[2];
-						color.FUN_inline_Scale(g);
-						size[0] = (m_size[i][0] + m_size[i][0]) * aspect;
-						size[1] = m_size[i][1] + m_size[i][1];
-						m_sprite[i]->FUN_004b2e40((const sVec2*) &pos[2 * i]);
-						m_sprite[i]->FUN_004b2f30((const sVec2*) size);
-						m_sprite[i]->FUN_004b3040((const unsigned int*) &color);
+						sVec2 size((m_size[i][0] + m_size[i][0]) * aspect, m_size[i][1] + m_size[i][1]);
+						sSunFlareColor c = scale;
+						c.FUN_inline_Modulate(*(sSunFlareColor*) &m_color[i]);
+						m_sprite[i]->FUN_004b2e40(&pos[i]);
+						m_sprite[i]->FUN_004b2f30(&size);
+						m_sprite[i]->FUN_004b3040((const unsigned int*) &c);
 						m_sprite[i]->FUN_004b2e20(1);
-						g = g2;
+						scale = scale2;
 					}
 
-					if (0.75f < edge) {
-						unsigned int a = (unsigned int) FUN_inline_FloatToInt((edge - 0.75f) * 4.0f * 255.0f) & 0xff;
-						sColorBGRA color = *(sColorBGRA*) &m_color[0];
-						color.FUN_inline_Scale(a);
-						m_sprite[21]->FUN_004b3040((const unsigned int*) &color);
+					if (edge > 0.75f) {
+						unsigned int a = FUN_inline_FloatToInt(((edge - 0.75f) * 4.0f) * 255.0f) & 0xff;
+						sSunFlareColor c;
+						c.FUN_inline_SetScaled(*(sSunFlareColor*) &m_color[0], a);
+						m_sprite[21]->FUN_004b3040((const unsigned int*) &c);
 						m_sprite[21]->FUN_004b2e20(1);
 					}
 				}
