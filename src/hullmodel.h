@@ -88,7 +88,7 @@ struct sNodeEntry {
 // two axes (0x700560) and three axes (0x6ff540).
 struct sNodeQueue {
 	void FUN_0050a280(float p_a, float p_b, float p_c); // reset and push the root entry
-	void FUN_0050a2e0();                                // pop: the next entry becomes the current one
+	sNodeEntry* FUN_0050a2e0();                         // pop: the next entry becomes the current one (returned)
 	void FUN_0050a890();                                // the entry just written is complete: advance
 
 	sNodeEntry m_ring[256]; // 0x0000
