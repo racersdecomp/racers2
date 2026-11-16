@@ -56,10 +56,10 @@ void FUN_004bb210()
 		y0 = windowHeight - client.bottom - x0;
 		x1 = client.right - x0;
 		y1 = y0 + client.bottom;
-		rect.left = FUN_004b4be0(g_unk0x67a4a0.m_view) + client.left;
-		rect.right = FUN_004b4be0(g_unk0x67a4a0.m_view) + client.right;
-		rect.bottom = FUN_004b4c00(g_unk0x67a4a0.m_view) + client.bottom;
-		rect.top = FUN_004b4c00(g_unk0x67a4a0.m_view) + client.top;
+		rect.left = (unsigned short) FUN_004b4be0(g_unk0x67a4a0.m_view) + client.left;
+		rect.right = (unsigned short) FUN_004b4be0(g_unk0x67a4a0.m_view) + client.right;
+		rect.bottom = (unsigned short) FUN_004b4c00(g_unk0x67a4a0.m_view) + client.bottom;
+		rect.top = (unsigned short) FUN_004b4c00(g_unk0x67a4a0.m_view) + client.top;
 	}
 	else {
 		x1 = g_unk0x65307c->m_width & 0xffff;
@@ -119,8 +119,8 @@ void FUN_004bb210()
 
 	int found = 0;
 	char path[0x80];
-	do {
-		char name[0x20];
+	char name[0x20];
+	while (1) {
 		strcpy(path, g_unk0x679ef8.m_name);
 		sprintf(name, "\\Photo%03d.bmp", number++);
 		strcat(path, name);
@@ -129,7 +129,10 @@ void FUN_004bb210()
 			found = 1;
 			break;
 		}
-	} while (number < 1000);
+		if (number >= 1000) {
+			break;
+		}
+	}
 
 	if (found) {
 		cFile file(path, 1, &found);

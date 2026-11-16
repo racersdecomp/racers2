@@ -104,9 +104,7 @@ class Lock:
             try:
                 os.mkdir(self.p)
                 return self
-            except (FileExistsError, PermissionError):
-                # (rt7) Windows: mkdir of a lock dir that another process is removing fails with "Access is denied"
-                # (it killed a bisect); treat it as held
+            except (FileExistsError, PermissionError):   # Windows: mkdir during another process's rmdir -> access denied; retry
                 try:
                     if time.time() - os.path.getmtime(self.p) > LOCK_STALE_S:
                         os.rmdir(self.p)

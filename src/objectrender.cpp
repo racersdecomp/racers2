@@ -209,33 +209,41 @@ static inline void FUN_inline_FlushCache(int p_index)
 	}
 }
 
+// match-only: the bar edges are written through one-float temporaries (orig: temp slot + dword copy).
+struct sBarEdge {
+	sBarEdge(float p_x) : m_x(p_x) {}
+
+	float m_x;
+};
+
 // Debug display of the application (cApp::VTable0x34): a strip of 32 bars (VTable0x094 selects the
 // sampler states per bar) and a ring of colour bars over the view.
-static void FUN_DrawDebugBars()
+static inline void FUN_DrawDebugBars()
 {
 	int i;
 	int j;
 	sOverlaySpriteDesc quad;
 	sModelMeshLayers state;
-	sUnk0x08 layer;
 	sSpriteTexEntry texture;
 
 	texture.m_texture = -1;
 	texture.m_uv[0] = sVec2(0.0f, 0.0f);
 	texture.m_uv[1] = sVec2(1.0f, 1.0f);
-	layer.m_unk0x00 = 0;
-	layer.m_unk0x04.m_unk0x02 = 0;
-	layer.m_unk0x04.m_unk0x03 = 0;
-	state.FUN_inline_Add(layer);
+	state.m_count = 1;
+	state.m_mask = 1;
+	state.m_layers[0].m_unk0x00 = 0;
+	state.m_layers[0].m_unk0x04.m_unk0x00 = -1;
+	state.m_layers[0].m_unk0x04.m_unk0x02 = 0;
+	state.m_layers[0].m_unk0x04.m_unk0x03 = 0;
 	*(sSpriteTexEntry*) &quad.m_texture = texture;
 	quad.m_color = 0xffffffff;
 
 	RENDER_DISPLAY->VTable0x098(0);
 	for (i = 0; i < 32; i++) {
-		quad.m_rect[0].m_x = 0.0f;
-		quad.m_rect[1].m_x = 0.02349624f;
-		quad.m_clip[0].m_x = (float) i * 0.03125f;
-		quad.m_clip[1].m_x = (float) (i + 1) * 0.03125f;
+		*(sBarEdge*) &quad.m_rect[0].m_x = sBarEdge(0.0f);
+		*(sBarEdge*) &quad.m_rect[1].m_x = sBarEdge(0.02349624f);
+		*(sBarEdge*) &quad.m_clip[0].m_x = sBarEdge((float) i * 0.03125f);
+		*(sBarEdge*) &quad.m_clip[1].m_x = sBarEdge((float) (i + 1) * 0.03125f);
 		RENDER_DISPLAY->VTable0x094(2, 2, i);
 		RENDER_DISPLAY->VTable0x094(1, 2, i);
 		RENDER_DISPLAY->VTable0x094(0, 2, i);
@@ -266,8 +274,7 @@ static void FUN_DrawDebugBars()
 // is placed at the camera, the first drawable object is drawn alone (when the display asks for it),
 // then all of them, and the caches are flushed in three passes before the camera's overlay layers
 // are drawn. With the debug flag of the application on, a strip of 32 and a ring of colour bars is
-// drawn over the view. (The original reuses the stack slot of the "Rendering Time" timer handle
-// for a temporary in that debug code, so the timer ends with handle 0 there; not reproduced.)
+// drawn over the view (FUN_DrawDebugBars, inlined here as in the original).
 // FUNCTION: LEGORACERS2 0x4aa8e0
 void cObjectList::FUN_004aa8e0(float p_dt)
 {
@@ -319,22 +326,15 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 			}
 
 			camera->FUN_004ba280();
-			if (camera->m_unk0x1cc == 0) {
-				if (FUN_0049a760()->VTable0x34()) {
-					RENDER_DISPLAY->VTable0x088(1);
-					RENDER_DISPLAY->VTable0x090(7);
-					RENDER_DISPLAY->VTable0x094(2, 6, 0);
-					RENDER_DISPLAY->VTable0x094(1, 6, 0);
-				}
-			}
-			else {
+			if (camera->m_unk0x1cc != 0) {
 				int j;
-				int drawn = 0;
+				int drawn;
 				cObject** list;
 				cObject** end;
 
+				cDisplay* display = RENDER_DISPLAY;
 				for (j = 0; j < 3; j++) {
-					RENDER_DISPLAY->m_caches[j]->FUN_004bd710();
+					display->m_caches[j]->FUN_004bd710();
 				}
 
 				for (j = 0; j < g_objectCount; j++) {
@@ -348,10 +348,12 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 					}
 				}
 
+				drawn = 0;
+				int count = g_objectCount;
 				if (RENDER_DISPLAY->VTable0x0a8()) {
 					cObject* firstObject;
-					for (j = 0; j < g_objectCount; j++) {
-						firstObject = g_objectList[j];
+					for (; drawn < count; drawn++) {
+						firstObject = g_objectList[drawn];
 						if (!(((firstObject->m_flags >> 1) & 8) | (firstObject->m_flags & 8)) && firstObject->m_unk0x48 != 0) {
 							break;
 						}
@@ -365,7 +367,7 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 					FUN_inline_FlushCache(1);
 					RENDER_DISPLAY->VTable0x088(0);
 					RENDER_DISPLAY->VTable0x098(1);
-					drawn = j + 1;
+					drawn++;
 				}
 
 				if (FUN_0049a760()->VTable0x34()) {
@@ -376,7 +378,7 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 				}
 
 				list = &g_objectList[drawn];
-				end = &g_objectList[g_objectCount];
+				end = &g_objectList[count];
 				do {
 					cObject* drawable = *list;
 					if (!(((drawable->m_flags >> 1) & 8) | (drawable->m_flags & 8))) {
@@ -391,6 +393,14 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 				FUN_inline_FlushCache(2);
 				RENDER_DISPLAY->VTable0x014();
 				FUN_inline_FlushCache(0);
+			}
+			else {
+				if (FUN_0049a760()->VTable0x34()) {
+					RENDER_DISPLAY->VTable0x088(1);
+					RENDER_DISPLAY->VTable0x090(7);
+					RENDER_DISPLAY->VTable0x094(2, 6, 0);
+					RENDER_DISPLAY->VTable0x094(1, 6, 0);
+				}
 			}
 
 			RENDER_DISPLAY->VTable0x018();

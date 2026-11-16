@@ -709,6 +709,20 @@ void cCarBuilderScreen::FUN_00467ff0(int p_a, int p_b, int p_c)
 	FUN_00469fc0();
 }
 
+// The identity rotation as an argument temporary (the original builds it from a zero vector).
+struct sCbIdentityQuat : public sQuat {
+	sCbIdentityQuat()
+	{
+		*(sCbVec3Init*) this = sCbVec3Init(0.0f, 0.0f, 0.0f);
+		m_w = 1.0f;
+	}
+};
+
+// A copy of a vector as an argument temporary.
+struct sCbVec3Copy : public sVec3 {
+	sCbVec3Copy(const sVec3& p_v) { *(sVec3*) this = p_v; }
+};
+
 // FUNCTION: LEGORACERS2 0x468350
 int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 {
@@ -857,10 +871,7 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 						((cCarBuilder*) m_object)->FUN_004033c0();
 						((cCarBuilder*) m_object)->FUN_00403060(0);
 						*(sCarBuilderSave*) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x6c) = *(sCarBuilderSave*) ((char*) m_object + 0x1a8);
-						sQuat quat;
-						*(sCbVec3Init*) &quat = sCbVec3Init(0.0f, 0.0f, 0.0f);
-						quat.m_w = 1.0f;
-						m_unk0x24->FUN_0046a8e0((sHudModel*) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x6c), (sHudVec3*) &g_unk0x571498, &quat, 0);
+						m_unk0x24->FUN_0046a8e0((sHudModel*) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x6c), (sHudVec3*) &g_unk0x571498, &sCbIdentityQuat(), 0);
 						m_menuB.FUN_004618d0(10);
 					}
 					else {
@@ -911,10 +922,7 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 			if (sel.m_row == 0xb) {
 				FUN_00467f80(sel.m_id);
 				sound = 0;
-				sQuat quat;
-				*(sCbVec3Init*) &quat = sCbVec3Init(0.0f, 0.0f, 0.0f);
-				quat.m_w = 1.0f;
-				m_unk0x24->FUN_0046a8e0((sHudModel*) ((char*) g_unk0x53e3bc + (sel.m_id + m_player * 8) * 0x2f4 + 0x94c), (sHudVec3*) &g_unk0x571498, &quat, 0);
+				m_unk0x24->FUN_0046a8e0((sHudModel*) ((char*) g_unk0x53e3bc + (sel.m_id + m_player * 8) * 0x2f4 + 0x94c), (sHudVec3*) &g_unk0x571498, &sCbIdentityQuat(), 0);
 				m_state = 3;
 				g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
 				goto L_after;
@@ -930,8 +938,7 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 			else {
 				((cCarBuilder*) m_object)->FUN_00401830(sel.m_id, 0);
 				sound = 7;
-				sVec3 vec = *(sVec3*) &g_unk0x571498;
-				((cCarBuilder*) m_object)->FUN_00402220(&vec, 0);
+				((cCarBuilder*) m_object)->FUN_00402220(&sCbVec3Copy(*(sVec3*) &g_unk0x571498), 0);
 				m_state = 2;
 				m_menuB.FUN_004611c0();
 			}
@@ -982,24 +989,17 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 			m_menuB.FUN_00461b10(&sel2);
 			if (bSlot) {
 				m_selected = sel2.m_id;
-				sQuat quat;
-				*(sCbVec3Init*) &quat = sCbVec3Init(0.0f, 0.0f, 0.0f);
-				quat.m_w = 1.0f;
-				m_unk0x24->FUN_0046a8e0((sHudModel*) m_list[sel2.m_id], (sHudVec3*) &g_unk0x5715e8, &quat, 0);
+				m_unk0x24->FUN_0046a8e0((sHudModel*) m_list[sel2.m_id], (sHudVec3*) &g_unk0x5715e8, &sCbIdentityQuat(), 0);
 			}
 			else if (bList) {
-				sQuat quat;
-				*(sCbVec3Init*) &quat = sCbVec3Init(0.0f, 0.0f, 0.0f);
-				quat.m_w = 1.0f;
-				m_unk0x24->FUN_0046a8e0((sHudModel*) ((char*) g_unk0x53e3bc + (sel2.m_id + m_player * 8) * 0x2f4 + 0x94c), (sHudVec3*) &g_unk0x571498, &quat, 0);
+				m_unk0x24->FUN_0046a8e0((sHudModel*) ((char*) g_unk0x53e3bc + (sel2.m_id + m_player * 8) * 0x2f4 + 0x94c), (sHudVec3*) &g_unk0x571498, &sCbIdentityQuat(), 0);
 			}
 			else {
 				if (m_object->m_unk0x68 != 0) {
 					((cCarBuilder*) m_object)->FUN_00401bd0();
 				}
 				((cCarBuilder*) m_object)->FUN_00401830(sel2.m_id, 0);
-				sVec3 vec = *(sVec3*) &g_unk0x571498;
-				((cCarBuilder*) m_object)->FUN_00402220(&vec, 0);
+				((cCarBuilder*) m_object)->FUN_00402220(&sCbVec3Copy(*(sVec3*) &g_unk0x571498), 0);
 			}
 		}
 		if (sound == -1) {
@@ -1022,8 +1022,7 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 				}
 				else {
 					((cCarBuilder*) m_object)->FUN_00401830(r, 0);
-					sVec3 vec = *(sVec3*) &g_unk0x571498;
-					((cCarBuilder*) m_object)->FUN_00402220(&vec, 0);
+					((cCarBuilder*) m_object)->FUN_00402220(&sCbVec3Copy(*(sVec3*) &g_unk0x571498), 0);
 					m_unk0x10 |= 0x1000;
 				}
 			}

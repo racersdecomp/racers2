@@ -669,6 +669,7 @@ public:
 	int FUN_004aeaf0(IDirect3DSurface8* p_surface);
 	void FUN_004d8950(const sTextureSource* p_src, sTextureSource* p_dst);
 	int FUN_004dac90(int p_level, sTgaImage* p_image); // box-filter mip level p_level
+	unsigned char FUN_004db5c0(const unsigned char* p_palette, struct sMipColour p_colour); // nearest palette entry
 	int FUN_004aeb10(D3DSURFACE_DESC* p_desc, IDirect3DSurface8* p_surface);
 	void FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect);
 	void FUN_004bf7a0(int p_id, D3DLIGHT8** p_out);

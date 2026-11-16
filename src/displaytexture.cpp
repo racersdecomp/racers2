@@ -11,6 +11,10 @@
 #include <d3dx8tex.h>
 #include <stdlib.h>
 #include <string.h>
+#include "memops.h"
+
+// Zero fill with the destination in a block local (the sequence display.cpp uses as well).
+#define ZERO_MEMORY(p_dst, p_size, p_label)                                                       	{                                                                                              		void* zeroDst = (p_dst);                                                                   		__asm mov edx, p_size __asm mov eax, 0 __asm mov ecx, edx __asm mov edi, zeroDst          		__asm shr ecx, 2 __asm jecxz p_label##_bytes __asm rep stosd __asm p_label##_bytes:        		__asm mov ecx, edx __asm and ecx, 3 __asm je p_label##_done __asm rep stosb                		__asm p_label##_done:                                                                      	}
 
 // Texture management of the display (0x4d87e0 - 0x4dc570): texture slots (cTexture), the table of
 // texture entries at cDisplay+0x23960, size and format choices. The class is declared in display.h.
@@ -19,7 +23,13 @@
 #pragma comment(lib, "d3dx8.lib")
 
 int FUN_004dabe0(const char* p_haystack, const char* p_needle, int* p_out);
-unsigned char __stdcall FUN_004db5c0(const unsigned char* p_palette, int p_colour);
+// A palette entry / averaged colour of the mip builder (bytes b, g, r, a).
+struct sMipColour {
+	unsigned char m_b; // 0x00
+	unsigned char m_g; // 0x01
+	unsigned char m_r; // 0x02
+	unsigned char m_a; // 0x03
+};
 
 // GLOBAL: LEGORACERS2 0x54acdc
 const D3DCUBEMAP_FACES g_unk0x54acdc[6] = {
@@ -1021,7 +1031,7 @@ int cDisplay::VTable0x0d8(const char* p_name, const char* p_ext, sTgaImage* p_im
 {
 	// Builds the mip chain of an image and saves it as <name><p_ext> (e.g. .MIP), then the top
 	// level alone as <name>.NOMIP. Options in the file name are parsed by FUN_004da9f0.
-	sTgaImage image;
+	sFontTga image;
 	char path[0x104];
 	sMipOptions options;
 	options.m_maxLevel = 0;
@@ -1042,16 +1052,13 @@ int cDisplay::VTable0x0d8(const char* p_name, const char* p_ext, sTgaImage* p_im
 	options.m_recommend = 1;
 	options.m_maxLevel = 100;
 	FUN_004da9f0(p_name, &options);
-	image = *p_image;
-	short size = image.m_width;
-	if (image.m_height <= size) {
-		size = image.m_height;
-	}
+	*(sTgaImage*) &image = *p_image;
+	int size = image.m_width < image.m_height ? image.m_width : image.m_height;
 	int levels = 0;
-	for (int s = size; s > 0; s >>= 1) {
+	for (; size > 0; size >>= 1) {
 		levels++;
 	}
-	image.m_unk0x0d = levels;
+	image.m_levels = levels;
 	int maxLevel = options.m_maxLevel;
 	if (strstr(p_name, "_PACKED") != 0) {
 		if (maxLevel == 100) {
@@ -1061,8 +1068,8 @@ int cDisplay::VTable0x0d8(const char* p_name, const char* p_ext, sTgaImage* p_im
 	else if (maxLevel == 100) {
 		goto flags;
 	}
-	if (image.m_unk0x0d > maxLevel + 1) {
-		image.m_unk0x0d = maxLevel + 1;
+	if (image.m_levels > maxLevel + 1) {
+		image.m_levels = maxLevel + 1;
 	}
 flags:
 	image.m_flags.m_bit10 = options.m_allow & 1;
@@ -1073,24 +1080,25 @@ flags:
 	}
 	else {
 		image.m_palette = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(0x400, "MipMap Palette");
-		memcpy(image.m_palette, p_image->m_palette, 0x400);
+		MemCopy(image.m_palette, p_image->m_palette, 0x400);
 	}
-	unsigned int bytes = 0;
-	for (i = 0; i < image.m_unk0x0d; i++) {
-		bytes += (image.m_height >> i) * (image.m_width >> i) * (image.m_unk0x0c >> 3);
+	int bytes = 0;
+	int level;
+	for (level = 0; level < image.m_levels; level++) {
+		bytes += (image.m_height >> level) * (image.m_width >> level) * (image.m_bpp >> 3);
 	}
 	image.m_data = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(bytes, "MipMap Bitmap");
 	bytes = 0;
-	for (i = 0; i < image.m_unk0x0d; i++) {
-		bytes += (image.m_height >> i) * (image.m_width >> i) * (image.m_unk0x0c >> 3);
+	for (level = 0; level < image.m_levels; level++) {
+		bytes += (image.m_height >> level) * (image.m_width >> level) * (image.m_bpp >> 3);
 	}
-	memset(image.m_data, 0, bytes);
+	ZERO_MEMORY(image.m_data, bytes, mipZero);
 	bytes = 0;
-	for (i = 0; i < p_image->m_unk0x0d; i++) {
-		bytes += (p_image->m_width >> i) * (p_image->m_height >> i) * (p_image->m_unk0x0c >> 3);
+	for (level = 0; level < p_image->m_unk0x0d; level++) {
+		bytes += (p_image->m_width >> level) * (p_image->m_height >> level) * (p_image->m_unk0x0c >> 3);
 	}
-	memcpy(image.m_data, p_image->m_data, bytes);
-	if (image.m_flags.m_bit11 && image.m_unk0x0c == 8) {
+	MemCopy(image.m_data, p_image->m_unk0x0d > 1 ? p_image->m_data : p_image->m_data, bytes);
+	if (image.m_flags.m_bit11 == 1 && image.m_bpp == 8) {
 		// Palette alpha = the brightest channel.
 		for (i = 0; i < 0x400; i += 4) {
 			unsigned char a = image.m_palette[i + 2];
@@ -1103,20 +1111,22 @@ flags:
 			image.m_palette[i + 3] = a;
 		}
 	}
-	for (i = 1; i < image.m_unk0x0d; i++) {
-		FUN_004dac90(i, &image);
+	for (i = 1; i < image.m_levels; i++) {
+		FUN_004dac90(i, (sTgaImage*) &image);
 	}
-	image.FUN_004f5a10(path);
-	for (i = strlen(path) + 1; i - 1 >= 1; i--) {
-		if (path[i - 1] == '.') {
+	((sTgaImage*) &image)->FUN_004f5a10(path);
+	for (i = strlen(path); i > 0; i--) {
+		if (path[i] == '.') {
 			break;
 		}
 	}
-	strcpy(&path[i - 1], ".NOMIP");
-	image.m_unk0x0d = 1;
-	image.FUN_004f5a10(path);
+	strcpy(&path[i], ".NOMIP");
+	image.m_levels = 1;
+	((sTgaImage*) &image)->FUN_004f5a10(path);
+	((sTgaImage*) &image)->~sTgaImage();
 	return 1;
 }
+
 
 // FUNCTION: LEGORACERS2 0x4da9f0
 int FUN_004da9f0(const char* p_name, sMipOptions* p_options)
@@ -1215,82 +1225,89 @@ int cDisplay::FUN_004dac90(int p_level, sTgaImage* p_image)
 	int i;
 	int y;
 	int x;
-	unsigned char* srcLevel;
-	unsigned char* dstLevel;
+	int bytes;
 	switch (p_image->m_unk0x0c) {
 	case 8:
 		for (y = 0; y < height; y++) {
+			bytes = p_image->m_unk0x0c >> 3;
 			int offset;
-			if (p_image->m_unk0x0d < 2) {
-				dstLevel = p_image->m_data;
-				srcLevel = dstLevel;
-			}
-			else {
+			unsigned char* srcLevel;
+			if (p_image->m_unk0x0d > 1) {
 				offset = 0;
 				for (i = 0; i < p_level - 1; i++) {
-					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * (p_image->m_unk0x0c >> 3);
+					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * bytes;
 				}
-				dstLevel = p_image->m_data;
-				srcLevel = dstLevel + offset;
+				srcLevel = p_image->m_data + offset;
 			}
-			unsigned char* src = srcLevel + y * 2 * srcWidth;
+			else {
+				srcLevel = p_image->m_data;
+			}
+			unsigned char* src = srcLevel + (y << 1) * srcWidth;
+			unsigned char* dstLevel;
 			if (p_image->m_unk0x0d > 1) {
 				offset = 0;
 				for (i = 0; i < p_level; i++) {
-					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * (p_image->m_unk0x0c >> 3);
+					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * bytes;
 				}
 				dstLevel = p_image->m_data + offset;
 			}
+			else {
+				dstLevel = p_image->m_data;
+			}
 			unsigned char* dst = dstLevel + y * width;
-			const unsigned int* palette = (const unsigned int*) p_image->m_palette;
+			const sMipColour* palette = (const sMipColour*) p_image->m_palette;
 			for (x = width; x > 0; x--) {
-				unsigned int c0 = palette[src[0]];
-				unsigned int c1 = palette[src[1]];
-				unsigned int c2 = palette[src[srcWidth]];
-				unsigned int c3 = palette[src[srcWidth + 1]];
-				unsigned char colour[4];
-				colour[0] = (unsigned char) (((c3 & 0xff) + (c2 & 0xff) + (c1 & 0xff) + (c0 & 0xff)) >> 2);
-				colour[1] = (unsigned char) ((((c3 >> 8) & 0xff) + ((c2 >> 8) & 0xff) + ((c1 >> 8) & 0xff) + ((c0 >> 8) & 0xff)) >> 2);
-				colour[2] = (unsigned char) ((((c3 >> 16) & 0xff) + ((c2 >> 16) & 0xff) + ((c1 >> 16) & 0xff) + ((c0 >> 16) & 0xff)) >> 2);
-				colour[3] = (unsigned char) (((c3 >> 24) + (c2 >> 24) + (c1 >> 24) + (c0 >> 24)) >> 2);
-				*dst++ = FUN_004db5c0((const unsigned char*) palette, *(int*) colour);
+				sMipColour c0 = palette[src[0]];
+				sMipColour c1 = palette[src[1]];
+				sMipColour c2 = palette[src[srcWidth]];
+				sMipColour c3 = palette[src[srcWidth + 1]];
+				sMipColour colour;
+				colour.m_r = (unsigned int) (c0.m_r + c1.m_r + c2.m_r + c3.m_r) >> 2;
+				colour.m_g = (unsigned int) (c0.m_g + c1.m_g + c2.m_g + c3.m_g) >> 2;
+				colour.m_b = (unsigned int) (c0.m_b + c1.m_b + c2.m_b + c3.m_b) >> 2;
+				colour.m_a = (unsigned int) (c0.m_a + c1.m_a + c2.m_a + c3.m_a) >> 2;
+				*dst++ = FUN_004db5c0((const unsigned char*) palette, colour);
 				src += 2;
 			}
 		}
 		return 1;
 	case 16:
 		for (y = 0; y < height; y++) {
+			bytes = p_image->m_unk0x0c >> 3;
 			int offset;
-			if (p_image->m_unk0x0d < 2) {
-				dstLevel = p_image->m_data;
-				srcLevel = dstLevel;
-			}
-			else {
+			unsigned char* srcLevel;
+			if (p_image->m_unk0x0d > 1) {
 				offset = 0;
 				for (i = 0; i < p_level - 1; i++) {
-					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * (p_image->m_unk0x0c >> 3);
+					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * bytes;
 				}
-				dstLevel = p_image->m_data;
-				srcLevel = dstLevel + offset;
+				srcLevel = p_image->m_data + offset;
+			}
+			else {
+				srcLevel = p_image->m_data;
 			}
 			unsigned short* src = (unsigned short*) (srcLevel + y * srcWidth * 4);
+			unsigned char* dstLevel;
 			if (p_image->m_unk0x0d > 1) {
 				offset = 0;
 				for (i = 0; i < p_level; i++) {
-					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * (p_image->m_unk0x0c >> 3);
+					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * bytes;
 				}
 				dstLevel = p_image->m_data + offset;
 			}
+			else {
+				dstLevel = p_image->m_data;
+			}
 			unsigned short* dst = (unsigned short*) (dstLevel + y * width * 2);
 			for (x = width; x > 0; x--) {
-				unsigned int c0 = src[0];
-				unsigned int c1 = src[1];
-				unsigned int c2 = src[srcWidth];
-				unsigned int c3 = src[srcWidth + 1];
-				unsigned int r = (((c0 >> 10) & 0x1f) + ((c1 >> 10) & 0x1f) + ((c2 >> 10) & 0x1f) + ((c3 >> 10) & 0x1f)) >> 2;
-				unsigned int a = ((c0 >> 15) + (c1 >> 15) + (c2 >> 15) + (c3 >> 15)) >> 2;
-				unsigned int g = (((c0 >> 5) & 0x1f) + ((c1 >> 5) & 0x1f) + ((c2 >> 5) & 0x1f) + ((c3 >> 5) & 0x1f)) >> 2;
-				unsigned int b = ((c0 & 0x1f) + (c1 & 0x1f) + (c2 & 0x1f) + (c3 & 0x1f)) >> 2;
+				unsigned short c0 = src[0];
+				unsigned short c1 = src[1];
+				unsigned short c2 = src[srcWidth];
+				unsigned short c3 = src[srcWidth + 1];
+				unsigned int r = (unsigned int) (((c0 >> 10) & 0x1f) + ((c1 >> 10) & 0x1f) + ((c2 >> 10) & 0x1f) + ((c3 >> 10) & 0x1f)) >> 2;
+				unsigned int a = (unsigned int) ((c0 >> 15) + (c1 >> 15) + (c2 >> 15) + (c3 >> 15)) >> 2;
+				unsigned int g = (unsigned int) (((c0 >> 5) & 0x1f) + ((c1 >> 5) & 0x1f) + ((c2 >> 5) & 0x1f) + ((c3 >> 5) & 0x1f)) >> 2;
+				unsigned int b = (unsigned int) ((c0 & 0x1f) + (c1 & 0x1f) + (c2 & 0x1f) + (c3 & 0x1f)) >> 2;
 				*dst++ = (unsigned short) ((((r | a << 5) << 5 | g) << 5) | b);
 				src += 2;
 			}
@@ -1298,63 +1315,70 @@ int cDisplay::FUN_004dac90(int p_level, sTgaImage* p_image)
 		return 1;
 	case 24:
 		for (y = 0; y < height; y++) {
+			bytes = p_image->m_unk0x0c >> 3;
 			int offset;
-			if (p_image->m_unk0x0d < 2) {
-				dstLevel = p_image->m_data;
-				srcLevel = dstLevel;
-			}
-			else {
+			unsigned char* srcLevel;
+			if (p_image->m_unk0x0d > 1) {
 				offset = 0;
 				for (i = 0; i < p_level - 1; i++) {
-					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * (p_image->m_unk0x0c >> 3);
+					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * bytes;
 				}
-				dstLevel = p_image->m_data;
-				srcLevel = dstLevel + offset;
+				srcLevel = p_image->m_data + offset;
+			}
+			else {
+				srcLevel = p_image->m_data;
 			}
 			unsigned char* src = srcLevel + y * srcWidth * 6;
+			unsigned char* dstLevel;
 			if (p_image->m_unk0x0d > 1) {
 				offset = 0;
 				for (i = 0; i < p_level; i++) {
-					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * (p_image->m_unk0x0c >> 3);
+					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * bytes;
 				}
 				dstLevel = p_image->m_data + offset;
 			}
+			else {
+				dstLevel = p_image->m_data;
+			}
 			unsigned char* dst = dstLevel + y * width * 3;
 			for (x = width; x > 0; x--) {
-				unsigned int c1 = *(unsigned int*) (src + 3);
 				unsigned int c0 = *(unsigned int*) src;
+				unsigned int c1 = *(unsigned int*) (src + 3);
 				unsigned int c2 = *(unsigned int*) (src + srcWidth * 3);
 				unsigned int c3 = *(unsigned int*) (src + srcWidth * 3 + 3);
 				src += 6;
-				dst[0] = (unsigned char) (((c3 & 0xff) + (c2 & 0xff) + (c1 & 0xff) + (c0 & 0xff)) >> 2);
-				dst[1] = (unsigned char) ((((c3 >> 8) & 0xff) + ((c2 >> 8) & 0xff) + ((c1 >> 8) & 0xff) + ((c0 >> 8) & 0xff)) >> 2);
-				dst[2] = (unsigned char) ((((c3 >> 16) & 0xff) + ((c2 >> 16) & 0xff) + ((c1 >> 16) & 0xff) + ((c0 >> 16) & 0xff)) >> 2);
-				dst += 3;
+				*dst++ = (unsigned char) (((c3 & 0xff) + (c2 & 0xff) + (c1 & 0xff) + (c0 & 0xff)) >> 2);
+				*dst++ = (unsigned char) ((((c3 >> 8) & 0xff) + ((c2 >> 8) & 0xff) + ((c1 >> 8) & 0xff) + ((c0 >> 8) & 0xff)) >> 2);
+				*dst++ = (unsigned char) ((((c3 >> 16) & 0xff) + ((c2 >> 16) & 0xff) + ((c1 >> 16) & 0xff) + ((c0 >> 16) & 0xff)) >> 2);
 			}
 		}
 		return 1;
 	case 32:
 		for (y = 0; y < height; y++) {
+			bytes = p_image->m_unk0x0c >> 3;
 			int offset;
-			if (p_image->m_unk0x0d < 2) {
-				dstLevel = p_image->m_data;
-				srcLevel = dstLevel;
-			}
-			else {
+			unsigned char* srcLevel;
+			if (p_image->m_unk0x0d > 1) {
 				offset = 0;
 				for (i = 0; i < p_level - 1; i++) {
-					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * (p_image->m_unk0x0c >> 3);
+					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * bytes;
 				}
-				dstLevel = p_image->m_data;
-				srcLevel = dstLevel + offset;
+				srcLevel = p_image->m_data + offset;
+			}
+			else {
+				srcLevel = p_image->m_data;
 			}
 			unsigned int* src = (unsigned int*) (srcLevel + y * srcWidth * 8);
+			unsigned char* dstLevel;
 			if (p_image->m_unk0x0d > 1) {
 				offset = 0;
 				for (i = 0; i < p_level; i++) {
-					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * (p_image->m_unk0x0c >> 3);
+					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * bytes;
 				}
 				dstLevel = p_image->m_data + offset;
+			}
+			else {
+				dstLevel = p_image->m_data;
 			}
 			unsigned int* dst = (unsigned int*) (dstLevel + y * width * 4);
 			for (x = width; x > 0; x--) {
@@ -1362,12 +1386,12 @@ int cDisplay::FUN_004dac90(int p_level, sTgaImage* p_image)
 				unsigned int c1 = src[1];
 				unsigned int c2 = src[srcWidth];
 				unsigned int c3 = src[srcWidth + 1];
-				src += 2;
 				unsigned int b0 = ((c3 & 0xff) + (c2 & 0xff) + (c1 & 0xff) + (c0 & 0xff)) >> 2;
 				unsigned int b1 = (((c0 >> 8) & 0xff) + ((c1 >> 8) & 0xff) + ((c2 >> 8) & 0xff) + ((c3 >> 8) & 0xff)) >> 2;
 				unsigned int b2 = (((c0 >> 16) & 0xff) + ((c1 >> 16) & 0xff) + ((c2 >> 16) & 0xff) + ((c3 >> 16) & 0xff)) >> 2;
 				unsigned int b3 = ((c0 >> 24) + (c1 >> 24) + (c2 >> 24) + (c3 >> 24)) >> 2;
 				*dst++ = b3 << 24 | b2 << 16 | b1 << 8 | b0;
+				src += 2;
 			}
 		}
 		return 1;
@@ -1379,17 +1403,16 @@ int cDisplay::FUN_004dac90(int p_level, sTgaImage* p_image)
 // has 256 four-byte entries. The alpha byte of the colour and the best index are kept in the
 // parameter slots.
 // FUNCTION: LEGORACERS2 0x4db5c0
-unsigned char __stdcall FUN_004db5c0(const unsigned char* p_palette, int p_colour)
+unsigned char cDisplay::FUN_004db5c0(const unsigned char* p_palette, sMipColour p_colour)
 {
 	unsigned int bestDistance = 0xffffffff;
-	unsigned char* colourBytes = (unsigned char*) &p_colour;
-	colourBytes[3] = -((colourBytes[3] & 0x80) != 0);
+	p_colour.m_a = -((p_colour.m_a & 0x80) != 0);
 	const unsigned char* entry = p_palette;
 	for (unsigned int i = 0; i < 0x100; i++, entry += 4) {
-		if (colourBytes[3] == entry[3]) {
-			int dg = ((p_colour >> 8) & 0xff) - entry[1];
-			int db = ((p_colour >> 16) & 0xff) - entry[2];
-			int dr = (p_colour & 0xff) - entry[0];
+		if (p_colour.m_a == entry[3]) {
+			int dg = p_colour.m_g - entry[1];
+			int db = p_colour.m_r - entry[2];
+			int dr = p_colour.m_b - entry[0];
 			unsigned int distance = (db * db) + (dg * dg) + (dr * dr);
 			if (bestDistance > distance) {
 				bestDistance = distance;

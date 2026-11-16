@@ -31,6 +31,8 @@
 #include "bonusgame.h"
 #include "camerarig.h"
 #include "minifig.h"
+#include "objflags.h"
+#include "profile.h"
 inline void cGfScreen70::FUN_00463f20() { ((cCharBuilder*) this)->~cCharBuilder(); }
 inline void cGfScreen70::FUN_00464700() { ((cCharBuilder*) this)->FUN_00464700(); }
 inline void cGfScreen70::FUN_004647c0() { ((cCharBuilder*) this)->FUN_004647c0(); }
@@ -1545,6 +1547,66 @@ void cGameFlow::FUN_00429790(const char* p_name)
 	sprintf(m_unk0x90.m_name, "%s%s", base, p_name);
 }
 
+// File-local helpers for FUN_004297d0 (the original builds every description in place on the stack).
+
+// Four floats set in the body of an inline constructor (the original's temporaries: one stack slot
+// per argument, like sQuatC / sVec3C).
+struct sGfVec4C : public sVec4 {
+	sGfVec4C(float p_x, float p_y, float p_z, float p_w)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+		m_w = p_w;
+	}
+};
+
+// The directional lights' description: the header (the original copies g_unk0x67a418 into a
+// header local first and that into the description) and what cLightData and
+// cDirectionalLight read at 0x34 / 0x64 (sLightDesc layout; 0x70 bytes on the stack).
+struct sGfLightDesc {
+	sGfLightDesc(const sObjectDescHeader& p_head) : m_head(p_head) {}
+
+	sObjectDescHeader m_head; // 0x00
+	sVec4 m_ambient;          // 0x34
+	sVec4 m_diffuse;          // 0x44
+	sVec4 m_specular;         // 0x54
+	sVec3 m_direction;        // 0x64
+};
+
+// The ambient light's description (sAmbientLightDesc layout), flags from an sObjectFlags temporary
+// and a 4-byte colour built byte by byte.
+struct sGfAmbientLightDesc {
+	sGfAmbientLightDesc(const sObjectFlags& p_flags, const sName24& p_name, const sName24& p_parentName, sColor p_colour)
+		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName), m_colour(p_colour)
+	{
+	}
+
+	sObjectFlags m_flags; // 0x00
+	sName24 m_name;       // 0x04
+	sName24 m_parentName; // 0x1c
+	sColor m_colour;      // 0x34
+};
+
+// The brick list's description: the header copied from a temporary, then sUniqueBricksInit (as
+// plain data: the original calls no sFileName constructor for it).
+struct sGfBricksDesc {
+	sGfBricksDesc(const sObjectDescHeader& p_head) : m_head(p_head) {}
+
+	sObjectDescHeader m_head; // 0x00
+	char m_name0x60[0x80];    // 0x34
+	char m_name0xe0[0x80];    // 0xb4
+	char m_name0x160[0x80];   // 0x134
+	void** m_unk0x1e0;        // 0x1b4
+	int m_unk0x1e4;           // 0x1b8
+	void** m_unk0x1e8;        // 0x1bc
+	int m_unk0x1ec;           // 0x1c0
+	int m_unk0x1f0;           // 0x1c4
+	int m_useCollision;       // 0x1c8
+	float m_unk0x279fc;       // 0x1cc
+	float m_unk0x27a00;       // 0x1d0
+};
+
 // FUNCTION: LEGORACERS2 0x4297d0
 void cGameFlow::FUN_004297d0(int p_a)
 {
@@ -1585,24 +1647,24 @@ void cGameFlow::FUN_004297d0(int p_a)
 	progress->FUN_004339e0(0);
 
 	// The three cameras.
-	sCameraDesc desc;
-	desc.m_parentName = sName24(g_unk0x553888);
-	desc.m_name = sName24("NoName");
-	desc.m_flags = 0;
-	desc.m_viewport = sViewport(0, 0, 0, 0);
-	desc.m_rot.m_x = 0.0f;
-	desc.m_rot.m_y = 0.0f;
-	desc.m_rot.m_z = 0.0f;
-	desc.m_rot.m_w = 1.0f;
-	desc.m_pos.m_x = 0.0f;
-	desc.m_pos.m_y = 0.0f;
-	desc.m_pos.m_z = 0.0f;
-	desc.m_unk0x60 = 0x80;
+	sGmCameraDesc desc;
+	sObjectDescHeader camHead(0, sName24("NoName"), sName24(g_unk0x553888));
+	*(sObjectDescHeader*) desc.m_head = camHead;
+	desc.m_rot = sQuatC(0.0f, 0.0f, 0.0f, 1.0f);
+	desc.m_viewport[0] = 0;
+	desc.m_viewport[1] = 0;
+	desc.m_viewport[2] = 0;
+	desc.m_viewport[3] = 0;
+	desc.m_pos = sVec3C(0.0f, 0.0f, 0.0f);
+	desc.m_bits.m_camera = 0;
+	desc.m_bits.m_b3 = 0;
+	desc.m_bits.m_b4 = 0;
+	desc.m_bits.m_b56 = 0;
+	desc.m_bits.m_b7 = 1;
 	desc.m_unk0x64 = 0.01f;
 	for (i = 0; i < 3; i++) {
-		cCamera* camera = new cCamera(&desc);
-		m_unk0x114[i] = camera;
-		camera->FUN_004a2f10();
+		m_unk0x114[i] = new cCamera((sCameraDesc*) &desc);
+		m_unk0x114[i]->FUN_004a2f10();
 		m_unk0x114[i]->m_flags |= 0x400000;
 		m_unk0x114[i]->m_unk0x1c8 = -1;
 		m_unk0x114[i]->m_unk0x1c0 = 0;
@@ -1615,38 +1677,28 @@ void cGameFlow::FUN_004297d0(int p_a)
 
 	// The character.
 	sMiniFigDesc figure(0, 5, 0, 0, 0, g_noname);
-	cMiniFig* mini = new cMiniFig(&figure);
-	m_unk0x12c = (cGfObj12c*) mini;
+	m_unk0x12c = (cGfObj12c*) new cMiniFig(&figure);
 	m_unk0x12c->FUN_004a2f10();
 	progress->FUN_00502a10(0.33f);
 	progress->FUN_004339e0(0);
 
 	// The ambient light.
-	sGfAmbientDesc ambient(sName24("NoName"), sName24(g_unk0x553888), 0xff969696);
-	cGfAmbientLight* light = new cGfAmbientLight((sObjectDesc*) &ambient);
-	m_unk0x134 = light;
+	sGfAmbientLightDesc ambient(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24(g_unk0x553888),
+		sColor(0x96, 0x96, 0x96, 0xff));
+	m_unk0x134 = new cGfAmbientLight((sObjectDesc*) &ambient);
 	m_unk0x134->FUN_004a2f10();
 
-	// The three directional lights.
-	sObjectDescHead head = *(sObjectDescHead*) &g_unk0x67a418;
-	sGfLightInit init;
-	init.m_ambient.m_x = 0.5f;
-	init.m_ambient.m_y = 0.5f;
-	init.m_ambient.m_z = 0.5f;
-	init.m_ambient.m_w = 1.0f;
-	init.m_diffuse.m_x = 1.0f;
-	init.m_diffuse.m_y = 1.0f;
-	init.m_diffuse.m_z = 1.0f;
-	init.m_diffuse.m_w = 1.0f;
-	init.m_specular.m_x = 0.5f;
-	init.m_specular.m_y = 0.5f;
-	init.m_specular.m_z = 0.5f;
-	init.m_specular.m_w = 1.0f;
-	init.m_direction.m_x = 0.0f;
-	init.m_direction.m_y = -1.0f;
-	init.m_direction.m_z = 0.0f;
+	// The three directional lights. REAL BUG fixed (L1b): the colours were given in the order of the
+	// two-argument constructor (sLightInit), which swapped cLightData's 0x10 and 0x20 colours against the
+	// original; the original builds an sLightDesc-shaped block and uses the one-argument constructor.
+	sObjectDescHeader head = g_unk0x67a418;
+	sGfLightDesc lightDesc(head);
+	lightDesc.m_ambient = sGfVec4C(0.5f, 0.5f, 0.5f, 1.0f);
+	lightDesc.m_diffuse = sGfVec4C(1.0f, 1.0f, 1.0f, 1.0f);
+	lightDesc.m_specular = sGfVec4C(0.5f, 0.5f, 0.5f, 1.0f);
+	lightDesc.m_direction = sVec3C(0.0f, -1.0f, 0.0f);
 	for (i = 0; i < 3; i++) {
-		m_unk0x13c[i] = new cGfObj13c((sObjectDesc*) &head, &init);
+		m_unk0x13c[i] = new cGfObj13c((sObjectDesc*) &lightDesc);
 		m_unk0x13c[i]->FUN_004a2f10();
 		m_unk0x13c[i]->FUN_004bed30(0);
 	}
@@ -1656,35 +1708,32 @@ void cGameFlow::FUN_004297d0(int p_a)
 
 	// The car builder's brick list.
 	sFileName empty(g_unk0x553888);
-	sFileName* nameC = &g_unk0x5538c8;
 	sFileName* nameD = &empty;
-	sFileName* nameB = &g_unk0x5538c8;
-	if (p_a >= 0) {
+	sFileName* nameC;
+	if (p_a < 0) {
+		nameC = &g_uniqueBricksFile;
+	}
+	else {
 		nameC = &g_uniqueBricksGeneric;
 		nameD = &((sFileName*) &g_brickFiles)[p_a];
 	}
 
-	void* list[41];
-	void** out = list;
+	void* list[40];
 	int total = 0;
-	char* set = (char*) ((sGfSettings*) g_unk0x53e3bc) + 0x94c;
-	for (i = 0; i < 5; i++, set += 0x17a0) {
+	for (i = 0; i < 5; i++) {
 		if (i == p_a || p_a == -1) {
-			char* brick = set;
-			for (int k = 0; k < 8; k++) {
-				*out++ = brick;
-				brick += 0x2f4;
-			}
-
+			void** out = &list[total];
 			total += 8;
+			for (int k = 0; k < 8; k++) {
+				out[k] = (char*) g_unk0x53e3bc + 0x94c + i * 0x17a0 + k * 0x2f4;
+			}
 		}
 	}
 
-	sObjectDescHead brickHead(2, sName24("NoName"), sName24(g_unk0x553888));
-	sGfBricksInit bricks;
-	bricks.m_name0x60 = *nameB;
-	bricks.m_name0xe0 = *nameC;
-	bricks.m_name0x160 = *nameD;
+	sGfBricksDesc bricks(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)));
+	*(sFileName*) bricks.m_name0x60 = g_uniqueBricksFile;
+	*(sFileName*) bricks.m_name0xe0 = *nameC;
+	*(sFileName*) bricks.m_name0x160 = *nameD;
 	bricks.m_unk0x1e0 = m_unk0x180;
 	bricks.m_unk0x1e4 = 0x2e;
 	bricks.m_unk0x1e8 = list;
@@ -1693,7 +1742,7 @@ void cGameFlow::FUN_004297d0(int p_a)
 	bricks.m_useCollision = 1;
 	bricks.m_unk0x279fc = 0.34f;
 	bricks.m_unk0x27a00 = 0.7f;
-	m_unk0x74 = new cGfUniqueBricks((sObjectDesc*) &brickHead, &bricks);
+	m_unk0x74 = new cGfUniqueBricks((sObjectDesc*) &bricks, (sGfBricksInit*) bricks.m_name0x60);
 	m_unk0x74->FUN_004a2f10();
 
 	m_unk0x6c->FUN_00467ba0(g_unk0x5544c4->m_font, p_a);
