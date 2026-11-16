@@ -529,11 +529,7 @@ void sWheelEffect::FUN_0044c4d0()
 // FUNCTION: LEGORACERS2 0x44c4f0
 void sWheelEffect::FUN_0044c4f0(sVec3* p_pos, sVec3* p_dir)
 {
-	unsigned char colour[4];
-	colour[0] = 0x14;
-	colour[1] = 0x14;
-	colour[2] = 0x32;
-	colour[3] = 0xff;
+	unsigned char colour[4] = { 0x14, 0x14, 0x32, 0xff };
 
 	float scaled = FUN_004b99b0()->m_float1.FUN_inline_Next01() * 255.0f;
 	unsigned int alpha = FUN_inline_FloatToInt(scaled);
@@ -548,16 +544,14 @@ void sWheelEffect::FUN_0044c4f0(sVec3* p_pos, sVec3* p_dir)
 	colour[0] = colour[0] + (unsigned char) ((alpha * 100) >> 8);
 	colour[3] = colour[3] + (unsigned char) ((alpha * 255) >> 8);
 
-	float life = m_unk0x08 - (FUN_004b99b0()->m_float1.FUN_inline_Next01() - 0.5f) * m_unk0x08 * 0.4f;
+	float flicker = FUN_004b99b0()->m_float1.FUN_inline_Next01() - 0.5f;
+	float life = m_unk0x08 - flicker * m_unk0x08 * 0.4f;
 	cSkidmark* trails = (cSkidmark*) g_unk0x55449c->m_unk0x74;
 	if (m_unk0x04 == -1) {
 		m_unk0x04 = trails->FUN_0047a780(*(int*) &life, (int) p_pos, (int) p_dir, (int) colour);
 		return;
 	}
 	trails->FUN_0047a820(m_unk0x04, p_pos, p_dir, (unsigned int*) colour);
-	int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
-	int cmp2_d1 = 1; // match-only
-	int cmp2_d2 = 2; // match-only
 }
 
 // Body slot 0x10: a contact of a front wheel makes a spray of sparks with the surface's colour.

@@ -53,14 +53,7 @@ int cCineController::VTable0x10(int p_slot)
 // FUNCTION: LEGORACERS2 0x45c380
 int cCineController::VTable0x14(int p_slot, int p_count, void* p_entries)
 {
-	int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
-	int cmp2_d1 = 1; // match-only
-	int cmp2_d2 = 2; // match-only
-	cRandomFloat* rnd = &FUN_004b99b0()->m_float1;
-	unsigned int seed = rnd->m_seed * rnd->m_mul + rnd->m_add;
-	unsigned int bits = (rnd->m_mask & seed) | *(unsigned int*) &rnd->m_scale;
-	rnd->m_seed = seed;
-	float extra = (*(float*) &bits - 1.0f) * 3.0f;
+	float extra = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * 3.0f;
 	if (g_unk0x53e3c0->m_count <= 0) {
 		return g_unk0x53e3c0->m_count;
 	}
@@ -73,8 +66,7 @@ int cCineController::VTable0x14(int p_slot, int p_count, void* p_entries)
 		if (p_slot == *(int*) ((char*) player + 0x58) && priority < 8) {
 			priority = 8;
 		}
-		char* object = *(char**) ((char*) player + 0x1e8);
-		entry->m_unk0x34 = object ? (cCineTarget*) (object + 0x58) : 0;
+		entry->m_unk0x34 = *(char**) ((char*) player + 0x1e8) ? (cCineTarget*) (*(char**) ((char*) player + 0x1e8) + 0x58) : 0;
 		entry->m_unk0x04 = priority;
 		entry->m_unk0x58 = 7.5f;
 		if (priority == 9) {
