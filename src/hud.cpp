@@ -645,13 +645,14 @@ void cHud::FUN_0042f600()
 void cHud::FUN_0042f620()
 {
 	int i;
+	float scale;
 	switch (m_unk0x58) {
 	case 4: {
 		if (m_manager->m_unk0x3d0 != 0 || g_unk0x554450 != 4 || g_unk0x554474->m_unk0x60 != 0) {
 			return;
 		}
-		int place = m_unk0x68->m_place;
 		sFont* font = g_unk0x5544c4->m_unk0x0c;
+		int place = m_unk0x68->m_place;
 		int placeText = place + 0x2b;
 		int message;
 		if (place > 3 || place == g_unk0x53e3c0->m_numPlayers) {
@@ -696,7 +697,7 @@ void cHud::FUN_0042f620()
 			cHudManager* m5 = m_manager;
 			m_texts[4]->FUN_004b3d40(m5->m_positions.FUN_0042dd40(0x36), -1);
 			m_texts[4]->FUN_004b3e10(4);
-			float scale = 0.8f;
+			scale = 0.8f;
 			if (g_unk0x53e3c0->m_unk0x00 != 1) {
 				scale = 1.0f;
 			}
@@ -720,8 +721,9 @@ void cHud::FUN_0042f620()
 				step = 0.04f;
 			}
 			for (i = 0; i < laps; i++) {
-				time.FUN_004c16a0(lapTimes[i]);
+				float lap = lapTimes[i];
 				cOverlayText* text = m_texts[6 + i];
+				time.FUN_004c16a0(lap);
 				text->FUN_004b3e40(font);
 				text->FUN_004b3e50(scale);
 				text->FUN_004b3b70(time.m_text, 0xd, 0);
@@ -746,7 +748,7 @@ void cHud::FUN_0042f620()
 			m_texts[0]->FUN_004b3e50(m9->m_positions.FUN_0042dd40(0x28)->m_x);
 			FUN_00430f60();
 			cHudManager* m10 = m_manager;
-			float scale = m10->m_positions.FUN_0042dd40(0x2c)->m_x;
+			scale = m10->m_positions.FUN_0042dd40(0x2c)->m_x;
 			m_texts[1]->FUN_004b3e50(scale);
 			m_texts[2]->FUN_004b3e50(scale);
 			m_texts[3]->FUN_004b3e50(scale);
@@ -799,13 +801,13 @@ void cHud::FUN_0042f620()
 				cHudManager* m19 = m_manager;
 				m_texts[9]->FUN_004b3d40(m19->m_positions.FUN_0042dd40(0x1d), -1);
 				cHudManager* m20 = m_manager;
-				float timeScale = m20->m_positions.FUN_0042dd40(0x1e)->m_x;
-				m_texts[4]->FUN_004b3e50(timeScale);
-				m_texts[5]->FUN_004b3e50(timeScale);
-				m_texts[6]->FUN_004b3e50(timeScale);
-				m_texts[7]->FUN_004b3e50(timeScale);
-				m_texts[8]->FUN_004b3e50(timeScale);
-				m_texts[9]->FUN_004b3e50(timeScale);
+				scale = m20->m_positions.FUN_0042dd40(0x1e)->m_x;
+				m_texts[4]->FUN_004b3e50(scale);
+				m_texts[5]->FUN_004b3e50(scale);
+				m_texts[6]->FUN_004b3e50(scale);
+				m_texts[7]->FUN_004b3e50(scale);
+				m_texts[8]->FUN_004b3e50(scale);
+				m_texts[9]->FUN_004b3e50(scale);
 				FUN_00430ad0();
 				FUN_00430d20();
 				cHudManager* m21 = m_manager;
