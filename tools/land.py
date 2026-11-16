@@ -22,6 +22,7 @@ import re
 import shutil
 import subprocess
 import sys
+os.environ.setdefault("LR2_SLOT_CLASS", "verify")   # children (equiv.py) queue for CPU in the land class
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHARED = os.environ.get('LR2_SHARED', ROOT)
