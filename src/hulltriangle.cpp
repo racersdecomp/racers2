@@ -666,32 +666,16 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 
 	// Axis 1: the box's axis 0.
 	p_out->m_axis = *A0;
-	p_out->m_radius = p_box->m_half.m_x;
+	float h0 = p_box->m_half.m_x;
+	p_out->m_radius = h0;
 	{
 		float s = ((rel.m_z * p_out->m_axis.m_z) + (rel.m_y * p_out->m_axis.m_y)) + (rel.m_x * p_out->m_axis.m_x);
 		float t1 = e01a0 + s;
 		float t2 = e02a0 + s;
-		float lo;
-		float hi;
-		if (s <= t1) {
-			lo = s;
-		} else {
-			lo = t1;
-		}
-		p_out->m_min = lo;
-		if (t2 < lo) {
-			lo = t2;
-		}
-		p_out->m_min = lo;
-		hi = s;
-		if (s <= t1) {
-			hi = t1;
-		}
-		p_out->m_max = hi;
-		if (hi <= t2) {
-			hi = t2;
-		}
-		p_out->m_max = hi;
+		p_out->m_min = s > t1 ? t1 : s;
+		p_out->m_min = p_out->m_min > t2 ? t2 : p_out->m_min;
+		p_out->m_max = s <= t1 ? t1 : s;
+		p_out->m_max = p_out->m_max <= t2 ? t2 : p_out->m_max;
 	}
 	if (p_out->FUN_0050d740()) {
 		return 0;
@@ -702,32 +686,16 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 	float e01a1 = ((e01z * A1->m_z) + (e01y * A1->m_y)) + (e01x * A1->m_x);
 	float e02a1 = ((e02z * A1->m_z) + (e02y * A1->m_y)) + (e02x * A1->m_x);
 	p_out->m_axis = *A1;
-	p_out->m_radius = p_box->m_half.m_y;
+	float h1 = p_box->m_half.m_y;
+	p_out->m_radius = h1;
 	{
 		float s = ((rel.m_z * p_out->m_axis.m_z) + (rel.m_y * p_out->m_axis.m_y)) + (rel.m_x * p_out->m_axis.m_x);
 		float t1 = e01a1 + s;
 		float t2 = e02a1 + s;
-		float lo;
-		float hi;
-		if (s <= t1) {
-			lo = s;
-		} else {
-			lo = t1;
-		}
-		p_out->m_min = lo;
-		if (t2 < lo) {
-			lo = t2;
-		}
-		p_out->m_min = lo;
-		hi = s;
-		if (s <= t1) {
-			hi = t1;
-		}
-		p_out->m_max = hi;
-		if (hi <= t2) {
-			hi = t2;
-		}
-		p_out->m_max = hi;
+		p_out->m_min = s > t1 ? t1 : s;
+		p_out->m_min = p_out->m_min > t2 ? t2 : p_out->m_min;
+		p_out->m_max = s <= t1 ? t1 : s;
+		p_out->m_max = p_out->m_max <= t2 ? t2 : p_out->m_max;
 	}
 	if (p_out->FUN_0050d740()) {
 		return 0;
@@ -739,32 +707,16 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 	float e01a2 = ((e01y * A2->m_y) + (e01x * A2->m_x)) + (e01z * A2->m_z);
 	float e02a2 = ((e02y * A2->m_y) + (e02x * A2->m_x)) + (e02z * A2->m_z);
 	p_out->m_axis = *A2;
-	p_out->m_radius = p_box->m_half.m_z;
+	float h2 = p_box->m_half.m_z;
+	p_out->m_radius = h2;
 	{
 		float s = ((rel.m_z * p_out->m_axis.m_z) + (rel.m_y * p_out->m_axis.m_y)) + (rel.m_x * p_out->m_axis.m_x);
 		float t1 = e01a2 + s;
 		float t2 = e02a2 + s;
-		float lo;
-		float hi;
-		if (s <= t1) {
-			lo = s;
-		} else {
-			lo = t1;
-		}
-		p_out->m_min = lo;
-		if (t2 < lo) {
-			lo = t2;
-		}
-		p_out->m_min = lo;
-		hi = s;
-		if (s <= t1) {
-			hi = t1;
-		}
-		p_out->m_max = hi;
-		if (hi <= t2) {
-			hi = t2;
-		}
-		p_out->m_max = hi;
+		p_out->m_min = s > t1 ? t1 : s;
+		p_out->m_min = p_out->m_min > t2 ? t2 : p_out->m_min;
+		p_out->m_max = s <= t1 ? t1 : s;
+		p_out->m_max = p_out->m_max <= t2 ? t2 : p_out->m_max;
 	}
 	if (p_out->FUN_0050d740()) {
 		return 0;

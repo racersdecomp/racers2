@@ -360,6 +360,11 @@ int cUnk0x549dfcView::FUN_004bdf00(sVec3* p_pos)
 	return FUN_004bdf30(g_unk0x679ef0->FUN_004ba370(p_pos));
 }
 
+// The unit's pi (maths.h g_pi as emitted into this unit's .rdata). match-only: named so reccmp pairs the
+// original's unannotated 0x536380 with ours.
+// GLOBAL: LEGORACERS2 0x536380
+static const float c_pi = 3.1415927f;
+
 // GLOBAL: LEGORACERS2 0x53638c
 const float g_unk0x53638c = 1.8189894e-12f;
 
@@ -691,81 +696,95 @@ void cUnk0x549dfcView::FUN_004be860()
 	}
 }
 
+// The layer header reset (mask, count, flag 7), through the layers' address as in the original.
+static inline void FUN_inline_ResetLayers(sModelMeshLayers* p_layers)
+{
+	p_layers->m_mask = 0;
+	p_layers->m_count = 0;
+	p_layers->m_unk0x07 = 1;
+}
+
+// Appends one layer (the fields as arguments; the mask bit is the layer id).
+static inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
+{
+	if (p_layers->m_count < 4) {
+		sUnk0x08& layer = p_layers->m_layers[p_layers->m_count++];
+		layer.m_unk0x00 = p_id;
+		layer.m_unk0x04.m_unk0x00 = (short) p_texture;
+		layer.m_unk0x04.m_unk0x02 = p_a;
+		layer.m_unk0x04.m_unk0x03 = p_b;
+		p_layers->m_mask |= 1 << p_id;
+	}
+}
+
+// The caller's mesh pointer, read again through an inline accessor at every use. match-only: the accessor
+// calls (with sinf / cosf and the vector's constructor) are the inline sites that leave the mesh
+// constructor's layer array to the vector constructor iterator, as in the original.
+struct sSphereMeshRef {
+	sModelMesh* operator->() const { return m_mesh; }
+
+	sModelMesh* m_mesh;
+};
+
 // Builds a sphere of p_radius with p_count * 2 segments around and p_count & ~1 rings, as one
 // indexed triangle strip: positions, normals and texture coordinates (v scaled by p_vscale).
 // FUNCTION: LEGORACERS2 0x4be8d0
 void __stdcall FUN_004be8d0(sModelMesh** p_out, short p_material, short p_texture, unsigned int p_count, float p_radius, float p_vscale)
 {
 	int segments = p_count * 2;
-	unsigned int rings = p_count & 0xfffffffe;
-	unsigned int indexCount = (p_count * 4 + 3) * rings;
+	int rings = p_count & 0xfffffffe;
+	int indexCount = (segments * 2 + 3) * rings;
 	int rowVertices = segments + 1;
 	int vertexCount = (rings + 1) * rowVertices;
 
+	sSphereMeshRef& out = *(sSphereMeshRef*) p_out;
 	sModelMesh* mesh = new sModelMesh;
-	*p_out = mesh;
+	out.m_mesh = mesh;
 	mesh->m_unk0x04 = p_material;
-	(*p_out)->m_unk0x00 = (short) indexCount - 3;
-	(*p_out)->m_unk0x02 = (short) vertexCount;
+	out->m_unk0x00 = (short) indexCount - 3;
+	out->m_unk0x02 = (short) vertexCount;
 	(*p_out)->m_unk0x0c = g_renderer->VTable0x44(0xb, vertexCount, 1, 0);
 	(*p_out)->m_unk0x10 = g_renderer->VTable0x100(1, indexCount);
 
-	sModelMeshLayers& layers = (*p_out)->m_layers;
-	layers.m_mask = 0;
-	layers.m_count = 0;
-	layers.m_unk0x07 = 1;
-	if (layers.m_count < 4) {
-		sUnk0x08* layer = &layers.m_layers[layers.m_count];
-		layers.m_count++;
-		layer->m_unk0x00 = 0;
-		layer->m_unk0x04.m_unk0x00 = p_texture;
-		layer->m_unk0x04.m_unk0x02 = 0;
-		layer->m_unk0x04.m_unk0x03 = 3;
-		layers.m_mask |= 1;
-	}
+	FUN_inline_ResetLayers(&out->m_layers);
+	FUN_inline_AddLayer(&out->m_layers, 0, p_texture, 0, 3);
 
 	int i;
-	cVertexBufferView* vertices = (*p_out)->m_unk0x0c;
+	cVertexBufferView* vertices = out->m_unk0x0c;
 	if (vertices->VTable0x04(0, vertexCount, 1, 0) == 1) {
 		float fsegments = (float) segments;
-		float azimuthStep = (g_pi + g_pi) / fsegments;
-		float frings = (float) (int) rings;
-		float ringStep = 3.1415927f / frings;
+		float azimuthStep = (c_pi + c_pi) / fsegments;
+		float frings = (float) rings;
+		float ringStep = c_pi / frings;
 		vertices->VTable0x4c(0);
-		for (int ring = 0; ring <= (int) rings; ring++) {
+		for (int ring = 0; ring <= rings; ring++) {
 			float angle = (float) ring * ringStep;
-			float j = 0;
-			float ringRadius = (float) sin(angle) * p_radius;
-			if (segments >= 0) {
-				float y = -((float) cos(angle) * p_radius);
-				float v = (float) ring / frings;
-				for (int segment = 0; segment <= segments; segment++) {
-					sVec3 normal;
-					float uv[2];
-					j = (float) segment;
-					normal.m_y = y;
-					normal.m_x = (float) sin(j * azimuthStep) * ringRadius;
-					normal.m_z = -((float) cos(j * azimuthStep) * ringRadius);
-					vertices->VTable0x78(&normal);
-					normal.FUN_004a4c80();
-					vertices->VTable0x80(&normal);
-					uv[1] = v;
-					uv[0] = (j / fsegments) * p_vscale;
-					vertices->VTable0x90(0, uv);
-					vertices->VTable0x50();
-				}
+			float ringRadius = sinf(angle) * p_radius;
+			for (int segment = 0; segment <= segments; segment++) {
+				sVec3C normal;
+				float uv[2];
+				float j = (float) segment;
+				normal.m_x = sinf(j * azimuthStep) * ringRadius;
+				normal.m_y = -(cosf(angle) * p_radius);
+				normal.m_z = -(cosf(j * azimuthStep) * ringRadius);
+				vertices->VTable0x78(&normal);
+				normal.FUN_004a4c80();
+				vertices->VTable0x80(&normal);
+				uv[0] = (j / fsegments) * p_vscale;
+				uv[1] = (float) ring / frings;
+				vertices->VTable0x90(0, uv);
+				vertices->VTable0x50();
 			}
 		}
 
-		cIndexBufferView* indices = (*p_out)->m_unk0x10;
+		cIndexBufferView* indices = out->m_unk0x10;
 		if (indices->VTable0x04(0, indexCount, 1) == 1) {
-			unsigned int bytes = indexCount * 2;
-			cMemManager* mm = cMemManager::GetInstance();
-			short* temp = (short*) mm->FUN_004a40d0(bytes, "Temp indices");
+			int bytes = indexCount * 2;
+			short* temp = (short*) cMemManager::GetInstance()->FUN_004a40d0(bytes, "Temp indices");
 			short* p = temp;
 			int a = 0;
-			int b = rowVertices;
-			for (int pass = (int) rings >> 1; pass > 0; pass--) {
+			int b = segments + 1;
+			for (int pass = rings >> 1; pass > 0; pass--) {
 				for (i = rowVertices; i > 0; i--) {
 					*p++ = (short) a++;
 					*p++ = (short) b++;
@@ -774,22 +793,24 @@ void __stdcall FUN_004be8d0(sModelMesh** p_out, short p_material, short p_textur
 				*p = p[-1];
 				p++;
 				b--;
-				a = rowVertices + b;
+				a = segments + 1 + b;
+				// The way back counts down by adding 0xffff (only the low words are stored).
 				for (i = rowVertices; i > 0; i--) {
-					*p++ = (short) b--;
-					*p++ = (short) a--;
+					*p++ = (short) b;
+					b += 0xffff;
+					*p++ = (short) a;
+					a += 0xffff;
 				}
 
 				*p = p[-1];
 				p++;
 				a++;
-				b = rowVertices + a;
+				b = segments + 1 + a;
 			}
 
 			FUN_inline_Memcpy(indices->m_unk0x14, temp, bytes);
 			indices->m_unk0x14 = (short*) ((char*) indices->m_unk0x14 + bytes);
-			mm = cMemManager::GetInstance();
-			mm->Free(temp);
+			cMemManager::GetInstance()->Free(temp);
 			vertices->VTable0x08(1);
 			indices->VTable0x08(1, 1);
 		}
