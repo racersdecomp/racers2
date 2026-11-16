@@ -4,6 +4,10 @@
 #include "memmanager.h"
 #include <math.h>
 
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x5372a4
+static const float c_pi = 3.1415927f;
+
 // VC6 leaks the variable of a for loop into the enclosing scope.
 #define for if (0) {} else for
 
@@ -202,8 +206,8 @@ int cSea::VTable0x18(float p_time)
 {
 	float phase = g_unk0x579128 * 0.02f + m_unk0x22c;
 	m_unk0x22c = phase;
-	if (phase > g_pi + g_pi) {
-		m_unk0x22c = phase - (g_pi + g_pi);
+	if (phase > c_pi + c_pi) {
+		m_unk0x22c = phase - (c_pi + c_pi);
 	}
 
 	m_unk0x230 = (float) sin(m_unk0x22c) * m_desc.m_depth;

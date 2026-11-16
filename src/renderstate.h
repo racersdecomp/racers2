@@ -30,6 +30,18 @@ struct sRenderState {
 		m_stage = p_stage;
 	}
 
+	// A render state whose value is computed when the pass is applied (sRenderPass::FUN_004e2160): p_source 4 = the
+	// alpha of cDisplay::m_unk0x24538 as the top byte, 5 = that alpha scaled by cDisplay::m_unk0xc7a2c, 6 = scaled by
+	// 1 - m_unk0xc7a2c (2 and 3 read cDisplay::FUN_004dff90 / FUN_004dffa0). m_value is not stored. Small enough to
+	// stay inline after the builders' inliner budget ran out. The first parameter is `unsigned` only to tell it from
+	// the render-state constructor (the original's type is unknown; an enum here flips a file-context tie in
+	// minifig.cpp 0x450e70, G10). // match-only signature
+	sRenderState(unsigned int p_source, int p_state)
+	{
+		m_type = p_source;
+		m_state = p_state;
+	}
+
 	~sRenderState() {} // see renderstate.cpp: the static arrays of 0x4e2850 / 0x4e4fd0 register atexit destructors
 
 	int m_type;  // 0x00 0 = render state, 1 = texture stage state

@@ -667,7 +667,7 @@ def vtable_highwater():
 FOLD_HINT = 'fold group survivor changed: run tools/icffold.py --members --apply (then rebuild, tools/cmp.sh)'
 
 
-def check_e(base_sha, cur_json, scope=None):
+def check_e(base_sha, cur_json, scope=None, hdr_full=False):
 	"""scope: set of addresses (--quick: functions annotated in the changed units); None = everything.
 	In quick mode an uncached base is NOT built (that is the slow part): e is skipped with an INFO line.
 	Presence is ALWAYS checked for the whole set (a JSON diff, no build): every function / vtable at 100% in the base must
@@ -675,6 +675,13 @@ def check_e(base_sha, cur_json, scope=None):
 	that is missing or paired elsewhere is how a changed ICF survivor shows up, and an unchanged unit cannot cause it."""
 	cache = os.path.join(SHARED, 'notes', 'reccmp_cache', base_sha + '.json')
 	if not os.path.exists(cache):
+		if hdr_full:
+			# --quick with a changed header: the full comparison is needed but building the base is the slow part
+			print('[WARN] e  quick: a header changed (file-context ties, rule G10, can flip functions in UNTOUCHED units) '
+			      'but base %s has no cached reccmp JSON, so the full regression check could not run. Get it: run the full '
+			      '`tools/precheck.sh` once (builds the base and caches notes/reccmp_cache/%s.json), or merge a newer '
+			      '`integration` whose head is cached. Do not rely on --quick for this branch.' % (base_sha[:10], base_sha[:10]))
+			return
 		if scope is not None:
 			report('e', 'INFO', 'quick: base %s has no cached reccmp JSON (nobody built/landed it yet); regression check skipped - '
 			       'run the full precheck once to create it' % base_sha[:10])
@@ -897,7 +904,8 @@ def quick_scope(base_sha):
 	names = set(git('diff', '--name-only', base_sha, 'HEAD', check=False).splitlines())
 	names |= set(git('diff', '--name-only', 'HEAD', check=False).splitlines())
 	cpp = sorted(n for n in names if n.startswith('src/') and n.endswith('.cpp') and not n.endswith('stubs_auto.cpp'))
-	hdr = sorted(n for n in names if n.endswith('.h'))
+	hdr = sorted(n for n in names if n.endswith(('.h', '.hpp', '.inl')) and n.startswith(('src/', 'third_party/'))
+	             and 'stubs_auto' not in n)
 	pat = re.compile(r'^\s*// (?:FUNCTION|STUB): LEGORACERS2 (0x[0-9a-fA-F]+)', re.M)
 	addrs = set()
 	for n in cpp:
@@ -953,16 +961,21 @@ def main():
 			base_ref = args.base or git('merge-base', 'HEAD', 'integration')
 			base_sha = git('rev-parse', base_ref + '^{commit}')
 			scope = None
+			hdr_full = False
 			bdir = os.path.join(ROOT, 'build')
 			if args.quick:
 				scope, cpp, hdr = quick_scope(base_sha)
 				if hdr:
-					print('[INFO] quick  %d header(s) changed (%s): functions of units that merely include them are not checked' % (
+					# a header edit can flip file-context ties (G10) in units nobody touched: compare EVERYTHING
+					hdr_full = True
+					scope = None
+					print('[INFO] quick  %d header(s) changed (%s): full regression check against the base JSON (all units)' % (
 						len(hdr), ', '.join(hdr[:5])))
-				if not cpp:
+				if not cpp and not hdr:
 					report('e', 'PASS', 'quick: no .cpp unit changed since base %s' % base_sha[:10])
 					raise StopIteration
-				print('[INFO] quick  %d changed unit(s), %d functions in scope: %s' % (len(cpp), len(scope), ', '.join(cpp[:8])))
+				if not hdr_full:
+					print('[INFO] quick  %d changed unit(s), %d functions in scope: %s' % (len(cpp), len(scope), ', '.join(cpp[:8])))
 			if not args.no_build:
 				os.makedirs(bdir, exist_ok=True)
 				env = dict(os.environ)
@@ -981,7 +994,7 @@ def main():
 				reccmp_json(bdir, cur_json)
 			save_head_cache(cur_json)
 			with stage('regression check e (base build if uncached)'):
-				check_e(base_sha, cur_json, scope)
+				check_e(base_sha, cur_json, scope, hdr_full)
 			try:
 				check_tf(base_sha, cur_json, lr2ann.scan(src))
 			except Exception as ex:          # informational: never break the gate

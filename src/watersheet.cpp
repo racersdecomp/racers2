@@ -248,38 +248,44 @@ int cWaterSheet::VTable0x18(float p_time)
 			int w = m_desc.m_unk0x150;
 			if (m_desc.m_unk0x16c != 0) {
 				m_unk0x80++;
-				if (m_desc.m_unk0x16c <= m_unk0x80) {
+				if (m_unk0x80 >= m_desc.m_unk0x16c) {
 					m_unk0x80 = 0;
 					FUN_004f7690();
 				}
 			}
 
 			m_unk0x70 = 0.0f;
-			int h = m_desc.m_unk0x154;
-			for (int y = 0; y < h; y++) {
-				int up;
-				int down;
-				if (y == 0) {
-					up = h - 1;
-				}
-				else {
-					up = y - 1;
-				}
 
-				if (y == h - 1) {
-					down = 0;
-				}
-				else {
-					down = y + 1;
-				}
-
-				FUN_004f7c90(0, y, w - 1, 1, up, down);
-				for (int x = 1; x < w - 1; x++) {
-					FUN_004f7c90(x, y, x - 1, x + 1, up, down);
-				}
-
-				FUN_004f7c90(w - 1, y, w - 2, 0, up, down);
+			// The wave step (FUN_004f7c90, an inline member) is written out per cell class: first row,
+			// middle rows (interior cells through a walking pointer), last row. The original inlines
+			// the first five sites and calls the copy at 0x4f7c90 for the last row.
+			int x;
+			int y;
+			FUN_004f7c90(0, 0, w - 1, 1, m_desc.m_unk0x154 - 1, 1);
+			for (x = 1; x < m_desc.m_unk0x150 - 1; x++) {
+				FUN_004f7c90(x, 0, x - 1, x + 1, m_desc.m_unk0x154 - 1, 1);
 			}
+
+			FUN_004f7c90(x, 0, x - 1, 0, m_desc.m_unk0x154 - 1, 1);
+
+			sWaterSheetSample* p = &m_unk0xb8[m_desc.m_unk0x150];
+			for (y = 1; y < m_desc.m_unk0x154 - 1; y++) {
+				FUN_004f7c90(0, y, w - 1, 1, y - 1, y + 1);
+				p++;
+				for (x = 1; x < m_desc.m_unk0x150 - 1; x++) {
+					FUN_inline_Step(p);
+				}
+
+				FUN_004f7c90(w - 1, y, w - 2, 0, y - 1, y + 1);
+				p++;
+			}
+
+			FUN_004f7c90(0, y, w - 1, 1, m_desc.m_unk0x154 - 2, 0);
+			for (x = 1; x < m_desc.m_unk0x150 - 1; x++) {
+				FUN_004f7c90(x, y, x - 1, x + 1, m_desc.m_unk0x154 - 2, 0);
+			}
+
+			FUN_004f7c90(x, y, x - 1, 0, m_desc.m_unk0x154 - 2, 0);
 
 			int count = m_unk0x94[0];
 			m_unk0x70 = m_unk0x70 / (float) count;
@@ -297,21 +303,6 @@ int cWaterSheet::VTable0x18(float p_time)
 	}
 
 	return 0;
-}
-
-// FUNCTION: LEGORACERS2 0x4f7c90
-void cWaterSheet::FUN_004f7c90(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
-{
-	int row = p_b << m_unk0x7c;
-	float t = m_unk0xb8[(p_e << m_unk0x7c) + p_a].m_unk0x00 + m_unk0xb8[(p_f << m_unk0x7c) + p_a].m_unk0x00 +
-			  m_unk0xb8[row + p_c].m_unk0x00 + m_unk0xb8[row + p_d].m_unk0x00;
-	sWaterSheetSample* cell = &m_unk0xb8[row + p_a];
-	t = (t * 0.25f - cell->m_unk0x00) * m_desc.m_unk0x1d0 + cell->m_unk0x04;
-	cell->m_unk0x04 = t;
-	t *= m_desc.m_unk0x170;
-	cell->m_unk0x04 = t;
-	t += cell->m_unk0x00;
-	m_unk0x70 += t;
 }
 
 // FUNCTION: LEGORACERS2 0x4f7d10

@@ -742,12 +742,12 @@ int cNetQueue::FUN_004f3f20(sNetEvent* p_event)
 		return 0;
 	}
 
-	write = m_write;
 	extraSize = 0;
 	msgSize = p_event->m_size;
 	extra = 0;
 	used = m_used;
 	total = msgSize + 0x14;
+	write = m_write;
 	message = p_event->m_message;
 
 	if (p_event->m_type == 0xffff0011) {
