@@ -939,45 +939,50 @@ void cMenuChoice2::FUN_0041b0d0(int p_id, const sVec2* p_pos, int p_selected, in
 	m_selected = p_selected;
 
 	sMenuTextDesc desc;
-	desc.m_font = m_font;
-	desc.m_color = 0xffffffff;
-	desc.m_clip[0] = sVec2(0.0f, 0.0f);
-	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_flags = 0;
-	int layer = (p_d ? 2 : 0) + 9;
-	desc.m_layer = layer;
-	desc.m_scale = 1.0f;
 	desc.m_speed = 0;
 	desc.m_viewport = 0;
-	cOverlayText** text = m_texts;
-	int i = 5;
-	do {
-		*text = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
-		text++;
-		i--;
-	} while (i);
+	desc.m_clip[0] = sVec2(0.0f, 0.0f);
+	desc.m_color = 0xffffffff;
+	desc.m_scale = 1.0f;
+	int layer = (p_d ? 2 : 0) + 9;
+	desc.m_clip[1] = sVec2(1.0f, 1.0f);
+	desc.m_font = m_font;
+	desc.m_layer = layer;
+	int i;
+	for (i = 0; i < 5; i++) {
+		m_texts[i] = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
+	}
 
+	// each bracket caption is shrunk to fit p_width (orig keeps the measured width on the FPU stack)
 	m_texts[3]->FUN_004b3e50(1.0f);
 	m_texts[3]->FUN_004b3b10(p_textA, 8, 0);
-	if (m_texts[3]->m_width > p_width) {
-		m_texts[3]->FUN_004b3e50(p_width / m_texts[3]->m_width);
+	float widthA = m_texts[3]->m_width;
+	if (widthA > p_width) {
+		m_texts[3]->FUN_004b3e50(p_width / widthA);
 		m_texts[3]->FUN_004b3b10(p_textA, 8, 0);
 	}
 	m_texts[4]->FUN_004b3e50(1.0f);
 	m_texts[4]->FUN_004b3b10(p_textB, 8, 0);
-	if (m_texts[4]->m_width > p_width) {
-		m_texts[4]->FUN_004b3e50(p_width / m_texts[4]->m_width);
+	float widthB = m_texts[4]->m_width;
+	if (widthB > p_width) {
+		m_texts[4]->FUN_004b3e50(p_width / widthB);
 		m_texts[4]->FUN_004b3b10(p_textB, 8, 0);
 	}
+	// orig: both arms push their own id into one shared call (tail-merged)
 	if (p_b == -1) {
-		p_b = 2;
+		m_texts[0]->FUN_004b3b10(2, 0, 0);
 	}
-	m_texts[0]->FUN_004b3b10(p_b, 0, 0);
+	else {
+		m_texts[0]->FUN_004b3b10(p_b, 0, 0);
+	}
 	m_texts[1]->FUN_004b3b70("/", 0, 0);
 	if (p_a == -1) {
-		p_a = 3;
+		m_texts[2]->FUN_004b3b10(3, 0, 0);
 	}
-	m_texts[2]->FUN_004b3b10(p_a, 0, 0);
+	else {
+		m_texts[2]->FUN_004b3b10(p_a, 0, 0);
+	}
 
 	unsigned int color;
 	if (!(~g_unk0x5544a8->m_unk0x218 & 1)) {
@@ -986,33 +991,27 @@ void cMenuChoice2::FUN_0041b0d0(int p_id, const sVec2* p_pos, int p_selected, in
 	else {
 		color = *(unsigned int*) &g_unk0x561238;
 	}
-	unsigned int white;
-	if (p_selected == 0) {
-		white = 0xffffffff;
+	if (p_selected != 0) {
+		m_texts[0]->FUN_004b3df0(&color);
+		unsigned int white = 0xffffffff;
+		m_texts[2]->FUN_004b3df0(&white);
+		m_texts[0]->m_desc.m_flags = 0x40;
+		m_texts[2]->m_desc.m_flags = 0;
+	}
+	else {
+		unsigned int white = 0xffffffff;
 		m_texts[0]->FUN_004b3df0(&white);
 		m_texts[2]->FUN_004b3df0(&color);
 		m_texts[2]->m_desc.m_flags = 0x40;
 		m_texts[0]->m_desc.m_flags = 0;
 	}
-	else {
-		m_texts[0]->FUN_004b3df0(&color);
-		white = 0xffffffff;
-		m_texts[2]->FUN_004b3df0(&white);
-		m_texts[0]->m_desc.m_flags = 0x40;
-		m_texts[2]->m_desc.m_flags = 0;
-	}
 
 	float widths[3];
 	float total = 0.0f;
-	text = m_texts;
-	i = 3;
-	do {
-		cOverlayText* t = *text;
-		text++;
-		i--;
-		widths[3 - i - 1] = t->m_width;
-		total = t->m_width + total;
-	} while (i);
+	for (i = 0; i < 3; i++) {
+		widths[i] = m_texts[i]->m_width;
+		total += widths[i];
+	}
 
 	sVec2 pos = *p_pos;
 	if (p_textA != -1) {
@@ -1024,25 +1023,19 @@ void cMenuChoice2::FUN_0041b0d0(int p_id, const sVec2* p_pos, int p_selected, in
 		pos.m_y = pos.m_y + 0.05f;
 	}
 	pos.m_x = pos.m_x - total * 0.5f;
-	float* w = widths;
-	text = m_texts;
-	i = 3;
-	do {
-		(*text)->FUN_004b3d40(&pos, -1);
-		pos.m_x = pos.m_x + *w;
-		text++;
-		w++;
-		i--;
-	} while (i);
+	for (i = 0; i < 3; i++) {
+		m_texts[i]->FUN_004b3d40(&pos, -1);
+		pos.m_x = pos.m_x + widths[i];
+	}
 
 	sVec2 min;
 	sVec2 max;
 	m_texts[0]->FUN_004b3f30(&min, &max);
 	float left = min.m_x;
 	m_texts[2]->FUN_004b3f30(&min, &max);
-	sVec2 center;
-	center.m_x = (max.m_x + left) * 0.5f;
-	center.m_y = m_texts[0]->FUN_004b3ec0() * 0.5f + min.m_y;
+	float right = max.m_x;
+	// orig: the height call is evaluated first (constructor arguments right to left), x stored first
+	sVec2 center((right + left) * 0.5f, m_texts[0]->FUN_004b3ec0() * 0.5f + min.m_y);
 	FUN_00419780(&center, center.m_x - left, layer, 1.0f);
 
 	cMouseCursor* cursor = g_unk0x554470->m_cursor;
