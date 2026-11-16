@@ -39,13 +39,14 @@ inline void FUN_inline_AddLeaf(unsigned short* p_items, sTriCell* p_cell)
 		return;
 	}
 
+	unsigned short* cursor;
 	if (p_cell->m_unk0x0c == 0) {
 		p_cell->FUN_0050a810(items, count, (unsigned short**) &sTriCursor(p_cell));
 	}
 	else {
-		sTriCursor cursor(p_cell);
+		cursor = (unsigned short*) p_cell;
 		for (; count > 0; count--) {
-			p_cell->FUN_0050a710(*items, (unsigned short**) &cursor);
+			p_cell->FUN_0050a710(*items, &cursor);
 			items++;
 		}
 	}
@@ -59,10 +60,10 @@ inline sNodeEntry* FUN_inline_Pop(sNodeQueue* p_queue)
 	return p_queue->m_cur = &p_queue->m_ring[p_queue->m_head & 0xff];
 }
 
-inline void FUN_inline_Advance(sNodeQueue* p_queue)
+inline sNodeEntry* FUN_inline_Advance(sNodeQueue* p_queue)
 {
 	p_queue->m_tail++;
-	p_queue->m_next = &p_queue->m_ring[p_queue->m_tail & 0xff];
+	return p_queue->m_next = &p_queue->m_ring[p_queue->m_tail & 0xff];
 }
 
 // match-only: 0x50a280 (reset the queue and push the root entry) as the searches expand it: the

@@ -466,9 +466,9 @@ sNodeEntry* sNodeQueue::FUN_0050a2e0()
 }
 
 // FUNCTION: LEGORACERS2 0x50a890
-void sNodeQueue::FUN_0050a890()
+sNodeEntry* sNodeQueue::FUN_0050a890()
 {
-	FUN_inline_Advance(this);
+	return FUN_inline_Advance(this);
 }
 
 // Two long axes: the same walk as FUN_00509d00 with entries that carry two coordinates. p_c1 and
@@ -483,15 +483,15 @@ int cUnk0x4fa9a0::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p
 
 	FUN_inline_Reset(&g_unk0x700560, p_c1, p_c2, 0.0f);
 
+	sNodeEntry* e = g_unk0x700560.m_cur;
 	while (g_unk0x700560.m_head != g_unk0x700560.m_tail) {
-		sNodeEntry* e = g_unk0x700560.m_cur;
 		unsigned short* tree = m_unk0x00;
 		unsigned int node = e->m_node;
-		unsigned int bits = tree[node];
-
+		unsigned short bits = tree[node];
 		if (bits == 0) {
 			FUN_inline_AddLeaf(&tree[node + 1], &g_unk0x6fdfd8);
-		} else {
+		}
+		else {
 			if ((g_unk0x700560.m_tail - g_unk0x700560.m_head) + 8 > 0x100) {
 				return 1;
 			}
@@ -499,43 +499,47 @@ int cUnk0x4fa9a0::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p
 			unsigned int mask = 0x1f;
 			if (e->m_pos.m_x < p_min1) {
 				mask = 0x1a;
-			} else if (e->m_pos.m_x > p_max1) {
+			}
+			else if (e->m_pos.m_x > p_max1) {
 				mask = 0x15;
 			}
+
 			if (e->m_pos.m_y < p_min2) {
 				mask &= 0x1c;
-			} else if (e->m_pos.m_y > p_max2) {
+			}
+			else if (e->m_pos.m_y > p_max2) {
 				mask &= 0x13;
 			}
+
 			unsigned int hit = bits;
 			mask &= hit;
 			if (mask != 0) {
+				int scale = e->m_scale << 1;
 				float* off = m_unk0xb4[0];
-				unsigned short scale = e->m_scale;
+				sNodeEntry* out = g_unk0x700560.m_next;
 				unsigned short* child = &tree[node + 1];
 				int bit = 1;
-				int k = 4;
-				float factor = 1.0f / (float) (scale << 1);
-				sNodeEntry* out = g_unk0x700560.m_next;
-				do {
+				float factor = 1.0f / (float) scale;
+				for (int k = 4; k != 0; k--) {
 					if (hit & bit) {
 						if (mask & bit) {
 							out->m_pos.m_x = factor * off[0] + e->m_pos.m_x;
 							out->m_pos.m_y = factor * off[1] + e->m_pos.m_y;
-							out->m_scale = (unsigned short) (scale << 1);
+							out->m_scale = (unsigned short) scale;
 							out->m_node = *child + e->m_node;
-							g_unk0x700560.FUN_0050a890();
-							out = g_unk0x700560.m_next;
+							out = g_unk0x700560.FUN_0050a890();
 						}
+
 						child++;
 					}
+
 					off += 2;
 					bit <<= 1;
-					k--;
-				} while (k != 0);
+				}
 			}
 		}
-		FUN_inline_Pop(&g_unk0x700560);
+
+		e = FUN_inline_Pop(&g_unk0x700560);
 	}
 
 	return 1;
@@ -553,50 +557,49 @@ int cUnk0x4fa9a0::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p
 
 	FUN_inline_Reset(&g_unk0x6ff540, m_unk0x18.m_x, m_unk0x18.m_y, m_unk0x18.m_z);
 
+	sNodeEntry* e8;
+	e8 = g_unk0x6ff540.m_cur;
 	while (g_unk0x6ff540.m_head != g_unk0x6ff540.m_tail) {
-		sNodeEntry* e = g_unk0x6ff540.m_cur;
-		unsigned short* tree = m_unk0x00;
-		unsigned int node = e->m_node;
-
-		if (tree[node] != 0) {
+		if (m_unk0x00[e8->m_node] == 0) {
+			FUN_inline_AddLeaf(&m_unk0x00[e8->m_node + 1], &g_unk0x6fdfd8);
+		}
+		else {
 			if ((g_unk0x6ff540.m_tail - g_unk0x6ff540.m_head) + 8 > 0x100) {
 				return 1;
 			}
 
-			unsigned int mask = FUN_0050ab60(&e->m_pos.m_x, p_minx, p_maxx, p_miny, p_maxy, p_minz, p_maxz);
-			unsigned int hit = tree[e->m_node];
-			mask &= hit;
-			if (mask != 0) {
-				unsigned short* child = &tree[e->m_node + 1];
-				unsigned short scale = e->m_scale;
+			float* pos = &e8->m_pos.m_x;
+			unsigned int mask = FUN_0050ab60(pos, p_minx, p_maxx, p_miny, p_maxy, p_minz, p_maxz);
+			unsigned int hit = m_unk0x00[e8->m_node];
+			unsigned int both = hit & mask;
+			if (both != 0) {
+				unsigned short* child = &m_unk0x00[e8->m_node + 1];
+				sNodeEntry* out = g_unk0x6ff540.m_next;
+				int scale = e8->m_scale << 1;
 				sVec3* off = m_unk0x30;
 				int bit = 1;
-				int k = 8;
-				float factor = 1.0f / (float) (scale << 1);
-				sNodeEntry* out = g_unk0x6ff540.m_next;
-				do {
+				float factor = 1.0f / (float) scale;
+				for (int k = 8; k != 0; k--) {
 					if (hit & bit) {
-						if (mask & bit) {
-							out->m_pos.m_x = factor * off->m_x + e->m_pos.m_x;
-							out->m_pos.m_y = factor * off->m_y + e->m_pos.m_y;
-							out->m_pos.m_z = factor * off->m_z + e->m_pos.m_z;
-							out->m_scale = (unsigned short) (scale << 1);
-							out->m_node = *child + e->m_node;
-							g_unk0x6ff540.m_tail++;
-							out = &g_unk0x6ff540.m_ring[g_unk0x6ff540.m_tail & 0xff];
-							g_unk0x6ff540.m_next = out;
+						if (both & bit) {
+							out->m_pos.m_x = factor * off->m_x + pos[0];
+							out->m_pos.m_y = factor * off->m_y + pos[1];
+							out->m_pos.m_z = factor * off->m_z + pos[2];
+							out->m_scale = (unsigned short) scale;
+							out->m_node = *child + e8->m_node;
+							out = FUN_inline_Advance(&g_unk0x6ff540);
 						}
+
 						child++;
 					}
+
 					off++;
 					bit <<= 1;
-					k--;
-				} while (k != 0);
+				}
 			}
-		} else {
-			FUN_inline_AddLeaf(&tree[node + 1], &g_unk0x6fdfd8);
 		}
-		FUN_inline_Pop(&g_unk0x6ff540);
+
+		e8 = FUN_inline_Pop(&g_unk0x6ff540);
 	}
 
 	return 1;

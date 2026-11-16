@@ -137,15 +137,15 @@ void cUnk0x4fa9a0::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 			unsigned int bit = 1;
 			for (int c = m_unk0x90; c > 0; c--) {
 				if (bit & mask) {
-					out->m_pos = *pos;
-					out->m_pos.m_x = step * corner->m_x + out->m_pos.m_x;
-					out->m_pos.m_y = step * corner->m_y + out->m_pos.m_y;
-					out->m_pos.m_z = step * corner->m_z + out->m_pos.m_z;
-					if (FUN_0050ad60((float*) p_a, (float*) p_b, &tmax, &out->m_pos.m_x, &half.m_x)) {
+					sVec3* o = &out->m_pos;
+					*o = *pos;
+					o->m_x = step * corner->m_x + o->m_x;
+					o->m_y = step * corner->m_y + o->m_y;
+					o->m_z = step * corner->m_z + o->m_z;
+					if (FUN_0050ad60((float*) p_a, (float*) p_b, &tmax, &o->m_x, &half.m_x)) {
 						out->m_scale = (unsigned short) scale;
 						out->m_node = *child + e->m_node;
-						FUN_inline_Advance(&g_unk0x6fe000);
-						out = g_unk0x6fe000.m_next;
+						out = FUN_inline_Advance(&g_unk0x6fe000);
 					}
 
 					child++;

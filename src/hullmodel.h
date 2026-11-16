@@ -89,7 +89,7 @@ struct sNodeEntry {
 struct sNodeQueue {
 	void FUN_0050a280(float p_a, float p_b, float p_c); // reset and push the root entry
 	sNodeEntry* FUN_0050a2e0();                         // pop: the next entry becomes the current one (returned)
-	void FUN_0050a890();                                // the entry just written is complete: advance
+	sNodeEntry* FUN_0050a890();                         // the entry just written is complete: advance (returns m_next)
 
 	sNodeEntry m_ring[256]; // 0x0000
 	sNodeEntry* m_cur;      // 0x1000 entry being expanded
