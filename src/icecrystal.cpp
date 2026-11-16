@@ -302,28 +302,26 @@ void cIceCrystal::FUN_004aa790()
 	}
 }
 
-// A random offset in [-p_scale, p_scale) from the first generator (0 while the generators are off).
-static inline float FUN_inline_IceJitter(float p_scale)
+// A random offset in [-p_scale, p_scale) from the first generator (0 while the generators are off). The
+// generators are the LAST argument: the original fetches them (0x4b99b0) before it reads the scale, and
+// VC6 evaluates the arguments of an inlined call right to left.
+static inline float FUN_inline_IceJitter(float p_scale, cRandom* p_random)
 {
-	cRandom* r = FUN_004b99b0();
-	float scale = p_scale;
-	if (r->m_unk0x48 == 0) {
-		return g_unk0x52f2f0;
+	if (p_random->m_unk0x48 == 0) {
+		return 0.0f;
 	}
-	float v = r->m_float0.FUN_0043bcb0() * scale;
-	return (v + v) - scale;
+	float v = p_random->m_float0.FUN_0043bcb0() * p_scale;
+	return (v + v) - p_scale;
 }
 
 // The same, stepping the generator inline.
-static inline float FUN_inline_IceVelocity(float p_scale)
+static inline float FUN_inline_IceVelocity(float p_scale, cRandom* p_random)
 {
-	cRandom* r = FUN_004b99b0();
-	float scale = p_scale;
-	if (r->m_unk0x48 == 0) {
-		return g_unk0x52f2f0;
+	if (p_random->m_unk0x48 == 0) {
+		return 0.0f;
 	}
-	float v = r->m_float0.FUN_inline_Next01() * scale;
-	return (v + v) - scale;
+	float v = p_random->m_float0.FUN_inline_Next01() * p_scale;
+	return (v + v) - p_scale;
 }
 
 // Small jitter used on the hover position: (random - 1) * 0.1 - 0.05
@@ -518,37 +516,34 @@ void cIceCrystal::FUN_00486700()
 	sIceShardDirs* dirs = g_unk0x5741c0;
 
 	for (int i = 16; i != 0; i--) {
-		sIceVertex* v = shard->FUN_inline_Vertices();
-
 		shard->m_unk0x58 = dirs->m_v[0];
-		shard->m_unk0x58.m_x = m_unk0x9e8.m_x + shard->m_unk0x58.m_x;
-		shard->m_unk0x58.m_y = m_unk0x9e8.m_y + shard->m_unk0x58.m_y;
-		shard->m_unk0x58.m_z = m_unk0x9e8.m_z + shard->m_unk0x58.m_z;
+		shard->m_unk0x58 += m_unk0x9e8;
 
 		for (int j = 0; j < 3; j++) {
 			sVec3 local;
-			if (j == 1) {
-				local = dirs->m_v[1];
-			}
-			else if (j == 2) {
-				local = dirs->m_v[2];
-			}
-			else {
+			switch (j) {
+			default:
 				local = dirs->m_v[0];
+				break;
+			case 2:
+				local = dirs->m_v[2];
+				break;
+			case 1:
+				local = dirs->m_v[1];
+				break;
 			}
 
-			local.m_x = FUN_inline_IceJitter(g_unk0x533754) + local.m_x;
-			local.m_y = FUN_inline_IceJitter(g_unk0x533754) + local.m_y;
-			float jz = FUN_inline_IceJitter(g_unk0x533754) + local.m_z;
-			v[j].m_pos.m_x = local.m_x + m_unk0x9e8.m_x;
-			v[j].m_pos.m_y = local.m_y + m_unk0x9e8.m_y;
-			v[j].m_pos.m_z = jz + m_unk0x9e8.m_z;
+			local.m_x = FUN_inline_IceJitter(g_unk0x533754, FUN_004b99b0()) + local.m_x;
+			local.m_y = FUN_inline_IceJitter(g_unk0x533754, FUN_004b99b0()) + local.m_y;
+			local.m_z = FUN_inline_IceJitter(g_unk0x533754, FUN_004b99b0()) + local.m_z;
+			local += m_unk0x9e8;
+			shard->FUN_inline_Vertices()[j].m_pos = local;
 		}
 
-		shard->m_unk0x70.m_x = FUN_inline_IceVelocity(g_unk0x533758);
-		shard->m_unk0x70.m_y = FUN_inline_IceVelocity(g_unk0x533758 + g_unk0x533758);
-		shard->m_unk0x70.m_z = FUN_inline_IceVelocity(g_unk0x533758);
-		float spin = FUN_inline_IceVelocity(g_unk0x53375c);
+		shard->m_unk0x70.m_x = FUN_inline_IceVelocity(g_unk0x533758, FUN_004b99b0());
+		shard->m_unk0x70.m_y = FUN_inline_IceVelocity(g_unk0x533758 + g_unk0x533758, FUN_004b99b0());
+		shard->m_unk0x70.m_z = FUN_inline_IceVelocity(g_unk0x533758, FUN_004b99b0());
+		float spin = FUN_inline_IceVelocity(g_unk0x53375c, FUN_004b99b0());
 		shard->m_unk0x7c = (float) sin(spin);
 		shard->m_unk0x80 = (float) cos(spin);
 
