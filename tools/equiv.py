@@ -2532,7 +2532,10 @@ def main():
         import atexit
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import slots
-        _held = slots.acquire("-", 0, 0, a.jobs if len(addrs) > 1 else 1, "equiv", quiet=True, cmd="equiv.py")
+        # a land/ship sets LR2_SLOT_CLASS=verify so its check is not starved by game launches; never ask for
+        # more than half the budget, or a busy machine can keep this waiting indefinitely
+        a.jobs = max(1, min(a.jobs, slots.cpu_budget() // 2)) if hasattr(slots, "cpu_budget") else min(a.jobs, 10)
+        _held = slots.acquire("-", 0, 0, a.jobs if len(addrs) > 1 else 1, os.environ.get("LR2_SLOT_CLASS", "equiv"), quiet=True, cmd="equiv.py")
         if _held:
             atexit.register(_held.release)
     except Exception:
