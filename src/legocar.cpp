@@ -1255,7 +1255,8 @@ void cLegoCar::FUN_00443cd0()
 		if (fwd.FUN_inline_Dot(*(sVec3*) ((char*) this + 0x118)) < 0.3f) {
 			return;
 		}
-		float len = (float) sqrt(sum.FUN_inline_LengthSq());
+		// rt6: the original sums (x*x + z*z) + y*y (runtime culprit, 1-ulp AI racer rotation at race frame 18)
+		float len = (float) sqrt(((sum.m_x * sum.m_x) + (sum.m_z * sum.m_z)) + (sum.m_y * sum.m_y));
 		if (len < 0.01f) {
 			return;
 		}
