@@ -67,11 +67,15 @@ def main():
         for m in re.finditer(r'// GLOBAL: LEGORACERS2 0x([0-9a-f]+)\s*\r?\n\s*// (\?\$S\S+)', t):
             have[m.group(2)] = int(m.group(1), 16)
     elsewhere = set()
+    elsewhere_addr = set()
     for p in glob.glob(os.path.join(ROOT, 'src', '*.cpp')) + glob.glob(os.path.join(ROOT, 'src', '*.h')):
         if os.path.abspath(p) == os.path.abspath(a.out):
             continue
-        for m in re.finditer(r'//\s*(\?\$S\d+@\S+)', open(p, encoding='latin-1').read()):
+        txt = open(p, encoding='latin-1').read()
+        for m in re.finditer(r'//\s*(\?\$S\d+@\S+)', txt):
             elsewhere.add(m.group(1))
+        for m in re.finditer(r'GLOBAL: LEGORACERS2 0x([0-9a-f]+)', txt):
+            elsewhere_addr.add(int(m.group(1), 16))
 
     seen = {}
     bad = set()
@@ -117,7 +121,7 @@ def main():
             bad |= names
             continue
         n = next(iter(names))
-        if n in elsewhere:
+        if n in elsewhere or v in elsewhere_addr:
             continue
         out[n] = v
     for n in sorted(bad):
