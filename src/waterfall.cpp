@@ -37,9 +37,7 @@ cWaterFall::cWaterFall(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_color.m_g = m_desc.m_color[1];
 	m_color.m_b = m_desc.m_color[2];
 	m_color.m_a = m_desc.m_color[3];
-	m_centre.m_x = 0.0f;
-	m_centre.m_y = 0.0f;
-	m_centre.m_z = 0.0f;
+	m_centre = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_radius = 0.0f;
 	m_numSplash = 0;
 	m_numDrops = 0;
@@ -833,12 +831,8 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_unk0x144 = FUN_inline_FloatToInt(((c * 255.0f) * m_desc.m_unk0x74) * 256.0f);
 	m_unk0x148 = FUN_inline_FloatToInt((((1.0f / d) * 255.0f) * m_desc.m_unk0x74) * 256.0f);
 
-	m_velocity.m_x = 0.0f;
-	m_velocity.m_y = 0.0f;
-	m_velocity.m_z = 0.0f;
-	m_velocity2.m_x = 0.0f;
-	m_velocity2.m_y = 0.0f;
-	m_velocity2.m_z = 0.0f;
+	m_velocity = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_velocity2 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	float half = m_desc.m_unk0x64 * 0.5f;
 	m_centre = m_desc.m_pos;
 	m_centre.m_y = half + m_centre.m_y;
