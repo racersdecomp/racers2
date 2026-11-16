@@ -1510,15 +1510,15 @@ void cHud::FUN_004310a0(float p_time)
 {
 	sMatrix33 camMatrix;
 	sVec3* pos;
+	sVec3 camPos;
 	if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
 		camMatrix = *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetMatrix();
-		pos = FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
+		camPos = *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
 	}
 	else {
 		camMatrix = *FUN_inline_Mobile(m_unk0x6c)->GetMatrix();
-		pos = FUN_inline_Mobile(m_unk0x6c)->GetPos();
+		camPos = *FUN_inline_Mobile(m_unk0x6c)->GetPos();
 	}
-	sVec3 camPos = *pos;
 
 	// What the arrow points at: delta is the vector to it, targetPos / targetMatrix its placement.
 	sVec3 delta;
@@ -1527,9 +1527,11 @@ void cHud::FUN_004310a0(float p_time)
 	float dist;
 	int targetIndex;
 	float threshold;
+	cUnk0x55447c* game;
 	switch (g_unk0x53e3c0->m_unk0x08) {
 	case 7:
-		if (g_unk0x55447c->FUN_0043abf0(&targetPos)) {
+		game = g_unk0x55447c;
+		if (game->FUN_0043abf0(&targetPos)) {
 			delta = targetPos;
 			delta -= *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
 			dist = (float) sqrt(delta.FUN_00431ef0(delta));
@@ -1583,11 +1585,11 @@ void cHud::FUN_004310a0(float p_time)
 		float limit;
 		float alignment;
 		if (dist < threshold) {
-			float x = targetMatrix.m_m[0][2];
-			float y = targetMatrix.m_m[1][2];
-			float z = targetMatrix.m_m[2][2];
 			limit = 0.0f;
-			if ((delta.m_z * z + delta.m_y * y) + delta.m_x * x < 0.0f) {
+			double x = targetMatrix.m_m[0][2];
+			double y = targetMatrix.m_m[1][2];
+			double z = targetMatrix.m_m[2][2];
+			if ((float) ((delta.m_z * z + delta.m_y * y) + delta.m_x * x) < 0.0f) {
 				x = -x;
 				y = -y;
 				z = -z;
@@ -1629,9 +1631,7 @@ void cHud::FUN_004310a0(float p_time)
 		bobSize = g_unk0x53074c;
 		FUN_inline_ChaseOffset(&arrowPos, g_unk0x53e3c0->m_splitMode);
 		if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
-			arrowPos.m_x = camMatrix.m_m[0][2];
-			arrowPos.m_z = camMatrix.m_m[2][2];
-			arrowPos.m_y = 0.0f;
+			arrowPos.FUN_inline_Set(camMatrix.m_m[0][2], 0.0f, camMatrix.m_m[2][2]);
 			if (g_unk0x53e3c0->m_unk0x00 == 1) {
 				arrowPos.m_x = arrowPos.m_x * 12.0f;
 				arrowPos.m_z = arrowPos.m_z * 12.0f;
