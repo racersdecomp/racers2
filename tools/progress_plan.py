@@ -55,7 +55,8 @@ def main():
     exact, eq = ver.get(1, 0), ver.get(2, 0)
     written = total - ver.get(6, 0)
     rt = load('runtime.json', [])
-    best = max(rt, key=lambda r: r.get('functions_hit', 0)) if rt else None
+    rt = [r for r in rt if r.get('functions_hit') is not None and r.get('functions_hooked')]
+    best = max(rt, key=lambda r: r['functions_hit']) if rt else None
     pct = lambda a, b: round(100.0 * a / b, 1) if b else None
     phases = [
         ('Unpack the disc and reproduce the original compiler', 'done', 100.0,
