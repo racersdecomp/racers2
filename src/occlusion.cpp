@@ -1422,113 +1422,94 @@ void cUnk0x67bafc::FUN_004d54f0(cTerrain2* p_terrain, int p_x, int p_y, int* p_c
 }
 
 // Tests p_point against the four edges of a quad of m_vbB and the quad's plane (inside = 1).
+// Inline twins of the vector helpers 0x43d230 (-=), 0x4d5be0 (cross) and 0x431ef0 (dot): the original routes the
+// four edge tests through them and its inline budget runs out in the third and fourth test.
+struct sOccVec : public sVec3 {
+	sOccVec& FUN_inline_Sub(const sVec3& p_other)
+	{
+		m_x -= p_other.m_x;
+		m_y -= p_other.m_y;
+		m_z -= p_other.m_z;
+		return *this;
+	}
+	void FUN_inline_Cross(const sVec3& p_a, const sVec3& p_b)
+	{
+		m_z = p_b.m_y * p_a.m_x - p_a.m_y * p_b.m_x;
+		m_x = p_b.m_z * p_a.m_y - p_b.m_y * p_a.m_z;
+		m_y = p_a.m_z * p_b.m_x - p_b.m_z * p_a.m_x;
+	}
+	float FUN_inline_Dot(const sVec3& p_other) const
+	{
+		return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
+	}
+};
+
+// Position of vertex p_index of a source vertex buffer.
+inline sOccVec* FUN_inline_VertexPos(cSourceVertexBuffer* p_vb, int p_index)
+{
+	return (sOccVec*) (p_vb->m_stride * p_index + p_vb->m_data + p_vb->m_posOffset);
+}
+
 // FUNCTION: LEGORACERS2 0x4d5720
 int cUnk0x67bafc::FUN_004d5720(int p_quad, float* p_point)
 {
 	cSourceVertexBuffer* vb = m_vbB;
 	int base = p_quad * 4;
-	float* v0 = (float*) (vb->m_stride * base + vb->m_data + vb->m_posOffset);
-	float* v1 = (float*) (vb->m_stride * (base + 1) + vb->m_data + vb->m_posOffset);
-	float* v2 = (float*) (vb->m_stride * (base + 2) + vb->m_data + vb->m_posOffset);
-	float* v3 = (float*) (vb->m_stride * (base + 3) + vb->m_data + vb->m_posOffset);
+	sOccVec* v0 = FUN_inline_VertexPos(vb, base);
+	sOccVec* v1 = FUN_inline_VertexPos(vb, base + 1);
+	sOccVec* v2 = FUN_inline_VertexPos(vb, base + 2);
+	sOccVec* v3 = FUN_inline_VertexPos(vb, base + 3);
+	sOccVec* point = (sOccVec*) p_point;
+	sOccVec origin;
+	sOccVec a;
+	sOccVec b;
+	sOccVec d;
+	sOccVec n;
 
-	{
-		sVec3 origin;
-		origin.m_x = v0[0];
-		origin.m_y = v0[1];
-		origin.m_z = v0[2];
-		sVec3 a;
-		a.m_x = v1[0] - origin.m_x;
-		a.m_y = v1[1] - origin.m_y;
-		a.m_z = v1[2] - origin.m_z;
-		sVec3 b;
-		b.m_x = v2[0] - origin.m_x;
-		b.m_y = v2[1] - origin.m_y;
-		b.m_z = v2[2] - origin.m_z;
-		sVec3 d;
-		d.m_x = p_point[0] - origin.m_x;
-		d.m_y = p_point[1] - origin.m_y;
-		d.m_z = p_point[2] - origin.m_z;
-		sVec3 n;
-		n.m_z = a.m_y * b.m_x - b.m_y * a.m_x;
-		n.m_x = a.m_z * b.m_y - a.m_y * b.m_z;
-		n.m_y = b.m_z * a.m_x - a.m_z * b.m_x;
-		if (0.0f <= n.m_z * d.m_z + n.m_y * d.m_y + n.m_x * d.m_x) {
-			return 0;
-		}
-	}
-	{
-		sVec3 origin;
-		origin.m_x = v1[0];
-		origin.m_y = v1[1];
-		origin.m_z = v1[2];
-		sVec3 a;
-		a.m_x = v3[0] - origin.m_x;
-		a.m_y = v3[1] - origin.m_y;
-		a.m_z = v3[2] - origin.m_z;
-		sVec3 b;
-		b.m_x = v0[0] - origin.m_x;
-		b.m_y = v0[1] - origin.m_y;
-		b.m_z = v0[2] - origin.m_z;
-		sVec3 d;
-		d.m_x = p_point[0] - origin.m_x;
-		d.m_y = p_point[1] - origin.m_y;
-		d.m_z = p_point[2] - origin.m_z;
-		sVec3 n;
-		n.m_z = a.m_y * b.m_x - b.m_y * a.m_x;
-		n.m_x = a.m_z * b.m_y - a.m_y * b.m_z;
-		n.m_y = b.m_z * a.m_x - a.m_z * b.m_x;
-		if (0.0f <= n.m_z * d.m_z + n.m_y * d.m_y + n.m_x * d.m_x) {
-			return 0;
-		}
-	}
-
-	sVec3 origin;
-	origin.m_x = v3[0];
-	origin.m_y = v3[1];
-	origin.m_z = v3[2];
-	sVec3 a;
-	a.m_x = v2[0] - origin.m_x;
-	a.m_y = v2[1] - origin.m_y;
-	a.m_z = v2[2] - origin.m_z;
-	sVec3 b;
-	b.m_x = v1[0] - origin.m_x;
-	b.m_y = v1[1] - origin.m_y;
-	b.m_z = v1[2] - origin.m_z;
-	sVec3 d;
-	d.m_x = p_point[0] - origin.m_x;
-	d.m_y = p_point[1] - origin.m_y;
-	d.m_z = p_point[2] - origin.m_z;
-	sVec3 n;
-	n.m_z = a.m_y * b.m_x - b.m_y * a.m_x;
-	n.m_x = a.m_z * b.m_y - a.m_y * b.m_z;
-	n.m_y = b.m_z * a.m_x - a.m_z * b.m_x;
-	if (0.0f <= n.FUN_00431ef0(d)) {
+	origin = *v0;
+	a = *v1;
+	b = *v2;
+	a.FUN_inline_Sub(origin);
+	b.FUN_inline_Sub(origin);
+	d = *point;
+	d.FUN_inline_Sub(origin);
+	n.FUN_inline_Cross(b, a);
+	if (n.FUN_inline_Dot(d) >= 0.0f) {
 		return 0;
 	}
-
-	sVec3 c;
-	c.m_x = v2[0];
-	c.m_y = v2[1];
-	c.m_z = v2[2];
-	sVec3Sub e;
-	e.m_x = v0[0];
-	e.m_y = v0[1];
-	e.m_z = v0[2];
-	sVec3Sub f;
-	f.m_x = v3[0];
-	f.m_y = v3[1];
-	f.m_z = v3[2];
-	e.FUN_0043d230(c);
-	f.FUN_0043d230(c);
-	sVec3Sub g;
-	g.m_x = p_point[0];
-	g.m_z = p_point[2];
-	g.m_y = p_point[1];
-	g.FUN_0043d230(c);
-	sVec3Cross cross;
-	cross.FUN_004d5be0(&f, &e);
-	if (0.0f <= cross.FUN_00431ef0(g)) {
+	origin = *v1;
+	a = *v3;
+	b = *v0;
+	a.FUN_inline_Sub(origin);
+	b.FUN_inline_Sub(origin);
+	d = *point;
+	d.FUN_inline_Sub(origin);
+	n.FUN_inline_Cross(b, a);
+	if (n.FUN_inline_Dot(d) >= 0.0f) {
+		return 0;
+	}
+	origin = *v3;
+	a = *v2;
+	b = *v1;
+	a.FUN_inline_Sub(origin);
+	b.FUN_inline_Sub(origin);
+	d = *point;
+	d.FUN_inline_Sub(origin);
+	n.FUN_inline_Cross(b, a);
+	// match-only: the original's inline budget runs out here (its caller is ~100 IL units smaller than ours,
+	// measured with tools/inlprobe.py); the rest goes through the out-of-line helpers by hand.
+	if (n.FUN_00431ef0(d) >= 0.0f) {
+		return 0;
+	}
+	origin = *v2;
+	a = *v0;
+	b = *v3;
+	((sVec3Sub*) &a)->FUN_0043d230(origin);
+	((sVec3Sub*) &b)->FUN_0043d230(origin);
+	d = *point;
+	((sVec3Sub*) &d)->FUN_0043d230(origin);
+	((sVec3Cross*) &n)->FUN_004d5be0(&b, &a);
+	if (n.FUN_00431ef0(d) >= 0.0f) {
 		return 0;
 	}
 	return 1;
