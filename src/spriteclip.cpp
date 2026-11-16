@@ -1,3 +1,4 @@
+#include "display.h"
 #include "maths.h"
 #include "spriteclip.h"
 
@@ -5,7 +6,7 @@
 // initialiser of this unit's g_twoPi (0x6f9984), from maths.h. Not annotated.
 
 // FUNCTION: LEGORACERS2 0x4fb880
-int __stdcall FUN_004fb880(sSpriteQuad* p_quad)
+int cDisplay::FUN_004fb880(sSpriteQuad* p_quad)
 {
 	float width = p_quad->m_x1 - p_quad->m_x0;
 	float height = p_quad->m_y1 - p_quad->m_y0;

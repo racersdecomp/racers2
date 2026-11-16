@@ -117,6 +117,10 @@ public:
 	void FUN_00469a30();
 	void FUN_00469c10();
 	void FUN_0046a100(sVec3* p_out);
+	// Helpers that fill a menu item description (members: the callers load ecx = this; they do not use it).
+	void FUN_00469450(int p_a, sCarBuilderItemDesc* p_desc);
+	void FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemDesc* p_desc);
+	void FUN_00469530(int p_a, int p_b, sCarBuilderItemDesc* p_desc);
 	void FUN_00469590(cUniqueBricks* p_bricks, const char* p_name, int p_flag, int p_id, sCarBuilderItemDesc* p_desc);
 	void FUN_00469630();
 	void FUN_004696e0();
@@ -156,10 +160,6 @@ public:
 	cModel** m_wheelModels;             // 0x27e0
 };
 
-// Free helpers that fill a menu item description.
-void __stdcall FUN_00469450(int p_a, sCarBuilderItemDesc* p_desc);
-void __stdcall FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemDesc* p_desc);
-void __stdcall FUN_00469530(int p_a, int p_b, sCarBuilderItemDesc* p_desc);
 int FUN_004059a0(const char* p_a, const char* p_b);
 
 #endif // CARBUILDERSCREEN_H

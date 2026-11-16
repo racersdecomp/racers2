@@ -1453,9 +1453,9 @@ int cCarAIObject::FUN_00457ab0()
 		aim = forward;
 	}
 	sVec3 side;
-	side.m_x = position.m_z - 0.0f;
+	side.m_x = position.m_z - g_unk0x52f2f0;
 	side.m_y = 0.0f;
-	side.m_z = 0.0f - position.m_x;
+	side.m_z = g_unk0x52f2f0 - position.m_x;
 	sVec3 axis;
 	axis.m_x = 0.0f;
 	axis.m_y = 1.0f;
@@ -1628,9 +1628,9 @@ int cCarAIObject::FUN_00458340()
 	}
 	float a = t.m_x;
 	float b = t.m_z;
-	t.m_z = 0.0f - a;
+	t.m_z = g_unk0x52f2f0 - a;
 	t.m_y = 0.0f;
-	t.m_x = b - 0.0f;
+	t.m_x = b - g_unk0x52f2f0;
 	if (0.001f <= t.FUN_inline_LengthSq()) {
 		t.FUN_004a4c80();
 	}

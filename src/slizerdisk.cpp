@@ -844,7 +844,7 @@ void cDiskSensor::FUN_0048d8d0(const sVec3* p_pos, const sVec3* p_dir, const sVe
 {
 	sVec3C up(0.0f, 1.0f, 0.0f);
 	sVec3 w;
-	FUN_inline_Perp(&w, p_vel, 0.0f);
+	FUN_inline_Perp(&w, p_vel, g_unk0x52f2f0);
 	w.FUN_004a4c80();
 	m_unk0x194 = *p_dir;
 	float d = (w.m_z * p_dir->m_z) + (w.m_y * p_dir->m_y) + (w.m_x * p_dir->m_x);
