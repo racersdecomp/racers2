@@ -505,33 +505,29 @@ void cWavStream::FUN_004f1d70()
 	int channels = m_channels;
 	int mask = channels - 1;
 	int total = m_unk0xac - m_decoder->m_samplesDecoded;
-	int count = m_unk0xa4;
-	if (count >= total) {
-		count = total;
-	}
+	int count = m_unk0xa4 < total ? m_unk0xa4 : total;
 
 	int back = channels * -2;
 	int bytes = count / channels + m_unk0xa0;
 	FUN_004f2070(m_decoder->m_compressed, bytes);
-	unsigned char* block = m_decoder->m_compressed;
 	int header;
 	if (m_channels == 1) {
-		st[0] = block[0];
+		st[0] = m_decoder->m_compressed[0];
 		st[3] = 0;
-		st[2] = *(short*) (block + 1);
-		m_decoder->m_decoded[1] = *(short*) (block + 3);
-		m_decoder->m_decoded[0] = *(short*) (block + 5);
+		st[2] = *(short*) (m_decoder->m_compressed + 1);
+		m_decoder->m_decoded[1] = *(short*) (m_decoder->m_compressed + 3);
+		m_decoder->m_decoded[0] = *(short*) (m_decoder->m_compressed + 5);
 		header = 7;
 	}
 	else {
-		st[0] = block[0];
-		st[1] = block[1];
-		st[2] = *(short*) (block + 2);
-		st[3] = *(short*) (block + 4);
-		m_decoder->m_decoded[2] = *(short*) (block + 6);
-		m_decoder->m_decoded[3] = *(short*) (block + 8);
-		m_decoder->m_decoded[0] = *(short*) (block + 10);
-		m_decoder->m_decoded[1] = *(short*) (block + 12);
+		st[0] = m_decoder->m_compressed[0];
+		st[1] = m_decoder->m_compressed[1];
+		st[2] = *(short*) (m_decoder->m_compressed + 2);
+		st[3] = *(short*) (m_decoder->m_compressed + 4);
+		m_decoder->m_decoded[2] = *(short*) (m_decoder->m_compressed + 6);
+		m_decoder->m_decoded[3] = *(short*) (m_decoder->m_compressed + 8);
+		m_decoder->m_decoded[0] = *(short*) (m_decoder->m_compressed + 10);
+		m_decoder->m_decoded[1] = *(short*) (m_decoder->m_compressed + 12);
 		header = 14;
 	}
 
@@ -566,9 +562,10 @@ void cWavStream::FUN_004f1d70()
 		jne split
 	}
 
-	for (int n = m_channels * 2; n < count; n++, cur++) {
+	short* p = cur;
+	for (int n = m_channels * 2; n < count; p++, n++) {
 		int idx = n & mask;
-		int nibble = *cur;
+		int nibble = *p;
 		int delta = st[idx + 2];
 		int step = (g_adpcmAdapt[nibble] * delta) >> 8;
 		st[idx + 2] = step;
@@ -581,8 +578,8 @@ void cWavStream::FUN_004f1d70()
 		}
 
 		int pred = st[idx];
-		int s2 = cur[back];
-		int s1 = *(short*) ((char*) cur + back);
+		int s2 = p[back];
+		int s1 = *(short*) ((char*) p + back);
 		int value = ((s2 * g_adpcmCoef2[pred] + s1 * g_adpcmCoef1[pred]) >> 8) + delta * nibble;
 		if (value > 0x7fff) {
 			value = 0x7fff;
@@ -591,7 +588,7 @@ void cWavStream::FUN_004f1d70()
 			value = -0x8000;
 		}
 
-		*cur = (short) value;
+		*p = (short) value;
 	}
 
 	m_decoder->m_blocks++;
