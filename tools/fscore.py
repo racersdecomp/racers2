@@ -1,0 +1,428 @@
+#!/usr/bin/env python
+"""fscore.py - score single functions from a scratch compile, exactly as the full build would (perfB).
+
+  python tools/fscore.py 0xADDR [0xADDR ...] [--src FILE] [--variant SPEC.py [NAME ...]] [--header FILE ...]
+                         [--diff] [--others] [--jobs N] [--unit x.cpp] [--build DIR] [--fresh-snapshot]
+  python tools/fscore.py --validate [UNIT.cpp ...] [--sample N]     (accuracy check against the build's reccmp.json)
+
+What it does:
+  * compiles the function's unit with the build's OWN command line (CMake's build.make + flags.make of the build dir:
+    /Ox /Gf, include order, defines; the INCLUDE of tools/env.sh), in a private scratch directory;
+  * "links" the function in place at the full build's address (permuter scorer: relocations resolved through the
+    build's .map, own jump tables section-relative, the size from the object's CodeView proc record = the PDB size
+    reccmp uses) and scores it with reccmp's own FunctionComparator (orig sizes from tools/orig_sizes.csv as in
+    reccmp-project.yml) -> the same number `tools/cmp.sh` / reccmp.json would show;
+  * never touches the shared build dir: the exe/pdb/map/objects it needs are snapshotted into <worktree>/build-fscore/
+    (refreshed when the build's exe changes; a cmp.sh run during scoring cannot break it).
+Inputs:
+  --src FILE        score this file instead of src/<unit> (e.g. a copy you are editing; same file name not needed)
+  --header FILE     use FILE instead of src/<basename FILE> (repeatable). The whole src/ is mirrored (hard links), so
+                    a replaced header is seen by every include path, also from other headers.
+  --variant SPEC.py tryv-compatible spec: VARIANTS = {name: [(old, new[, count]), ...]} text replacements on the unit;
+                    an entry ('x.h', old, new) edits header src/x.h; optional CHAIN = [names applied to every variant]
+                    and COMBOS = [(name, name), ...]. NAMEs after the spec select variants. Variants compile in parallel
+                    (--jobs, default 4) inside the machine-wide CPU budget (tools/slots.py, class build).
+  --diff            print the instruction diff (orig '-', ours '+') for each scored function
+  --others          also report the unit's other functions whose score changed versus the base compile
+Output: one line per variant and address: `name 0xaddr score% (base x%, build y%)`; `PERFECT` at 100%.
+Needs a successful tools/cmp.sh in the build dir first (LR2_BUILD / --build select another one).
+"""
+import argparse
+import os
+import re
+import runpy
+import shutil
+import subprocess
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+ANN = re.compile(r'//\s*(?:FUNCTION|STUB):\s*LEGORACERS2\s+0x([0-9a-fA-F]+)')
+SNAP_FILES = ('LEGORacers2.exe', 'LEGORacers2.pdb', 'LEGORacers2.map', 'reccmp.json')
+
+
+def shared():
+    return os.environ.get('LR2_SHARED') or os.path.join(os.path.dirname(os.path.dirname(ROOT)), 'lr2')
+
+
+def cl_env():
+    sh = shared()
+    vc = os.path.join(sh, 'tools', os.environ.get('LR2_MSVC', 'msvc600-sp5'))
+    if not os.path.isdir(vc):
+        vc = os.path.join(sh, 'tools', 'msvc600')
+    env = dict(os.environ)
+    env['INCLUDE'] = os.path.join(vc, 'VC98', 'Include')     # exactly tools/env.sh
+    env['LIB'] = os.path.join(vc, 'VC98', 'Lib')
+    env['PATH'] = os.pathsep.join([os.path.join(vc, 'VC98', 'Bin'), os.path.join(vc, 'VC', 'Common', 'MSDev98', 'Bin'),
+                                   env.get('PATH', '')])
+    return env
+
+
+# ---------------------------------------------------------------- snapshot of the build
+def snapshot(bdir, fresh=False):
+    """Private copy of what scoring reads from the build dir; -> snapshot dir. Consistent: retried if the build
+    relinks while copying."""
+    exe = os.path.join(bdir, 'LEGORacers2.exe')
+    if not os.path.exists(exe) or not os.path.exists(os.path.join(bdir, 'reccmp-build.yml')):
+        sys.exit('fscore: no build in %s; run tools/cmp.sh first' % bdir)
+    snap = os.path.join(ROOT, 'build-fscore', 'snap')
+    stamp = os.path.join(snap, 'STAMP')
+
+    def sig():
+        return '|'.join('%s:%d:%d' % (f, os.path.getsize(os.path.join(bdir, f)), int(os.path.getmtime(os.path.join(bdir, f))))
+                        for f in SNAP_FILES[:3] if os.path.exists(os.path.join(bdir, f)))
+    s0 = sig()
+    if not fresh and os.path.exists(stamp) and open(stamp).read() == s0:
+        return snap
+    for attempt in range(5):
+        tmp = snap + '.tmp%d' % os.getpid()
+        shutil.rmtree(tmp, ignore_errors=True)
+        os.makedirs(os.path.join(tmp, 'CMakeFiles', 'lr2.dir', 'src'))
+        for f in SNAP_FILES:
+            if os.path.exists(os.path.join(bdir, f)):
+                shutil.copy2(os.path.join(bdir, f), os.path.join(tmp, f))
+        for f in ('flags.make', 'build.make'):
+            shutil.copy2(os.path.join(bdir, 'CMakeFiles', 'lr2.dir', f), os.path.join(tmp, 'CMakeFiles', 'lr2.dir', f))
+        od = os.path.join(bdir, 'CMakeFiles', 'lr2.dir', 'src')
+        for f in os.listdir(od):
+            if f.endswith('.obj'):
+                shutil.copy2(os.path.join(od, f), os.path.join(tmp, 'CMakeFiles', 'lr2.dir', 'src', f))
+        y = open(os.path.join(bdir, 'reccmp-build.yml')).read()
+        wb, wt = os.path.normpath(bdir), os.path.normpath(tmp)
+        y = y.replace(wb + '\\LEGORacers2', os.path.normpath(snap) + '\\LEGORacers2')
+        open(os.path.join(tmp, 'reccmp-build.yml'), 'w').write(y)
+        if sig() != s0:          # relinked while we copied: try again
+            s0 = sig()
+            time.sleep(2)
+            continue
+        open(os.path.join(tmp, 'STAMP'), 'w').write(s0)
+        shutil.rmtree(snap, ignore_errors=True)
+        os.replace(tmp, snap)
+        return snap
+    sys.exit('fscore: the build dir kept changing while it was copied; try again when tools/cmp.sh has finished')
+
+
+# ---------------------------------------------------------------- sources
+def find_unit(addr, srcdir):
+    hits = []
+    for n in sorted(os.listdir(srcdir)):
+        if not n.endswith(('.cpp', '.c')):
+            continue
+        t = open(os.path.join(srcdir, n), errors='replace').read()
+        if any(int(m, 16) == addr for m in ANN.findall(t)):
+            hits.append(n)
+    return hits
+
+
+def read_text(path):
+    """source text with LF line ends (variant texts are written with \\n; line numbers and code are unchanged)"""
+    return open(path, 'rb').read().decode('latin-1').replace('\r\n', '\n')
+
+
+def unit_funcs(text):
+    return [int(m, 16) for m in ANN.findall(text)]
+
+
+def apply_reps(text, reps, hdr_texts, srcdir):
+    """tryv semantics; -> (text, {header: text}) or raises ValueError"""
+    hdrs = dict(hdr_texts)
+    for rep in reps:
+        if len(rep) == 3 and isinstance(rep[0], str) and rep[0].endswith('.h') and os.path.exists(os.path.join(srcdir, rep[0])):
+            h = rep[0]
+            ht = hdrs.get(h)
+            if ht is None:
+                ht = read_text(os.path.join(srcdir, h))
+            if ht.count(rep[1]) != 1:
+                raise ValueError('header %s: %d occurrences of %r' % (h, ht.count(rep[1]), rep[1][:60]))
+            hdrs[h] = ht.replace(rep[1], rep[2])
+            continue
+        old, new = rep[0], rep[1]
+        cnt = rep[2] if len(rep) > 2 else 1
+        if text.count(old) != cnt:
+            raise ValueError('%d occurrences (want %d) of %r' % (text.count(old), cnt, old[:60]))
+        text = text.replace(old, new)
+    return text, hdrs
+
+
+class Compiler:
+    def __init__(self, snap):
+        from permuter import project as PJ
+        self.prj = PJ.Project(ROOT, snap)
+        self.env = cl_env()
+        self.work = os.path.join(ROOT, 'build-fscore', 'w%d' % os.getpid())
+        os.makedirs(self.work, exist_ok=True)
+        self.srcdir = os.path.join(ROOT, 'src')
+        self.n = 0
+        self.lk = threading.Lock()
+
+    def compile(self, unit, text, headers=None):
+        """-> (obj path or None, log). text = unit source (latin-1 str), headers = {name: text}."""
+        with self.lk:
+            self.n += 1
+            d = os.path.join(self.work, 'j%d' % self.n)
+        shutil.rmtree(d, ignore_errors=True)
+        os.makedirs(d)
+        real = os.path.join(self.srcdir, unit)
+        argv = None
+        if headers:
+            # mirror src/ (hard links; copies where links fail) so the replaced header wins on every include path
+            md = os.path.join(d, 'src')
+            os.makedirs(md)
+            for n in os.listdir(self.srcdir):
+                p = os.path.join(self.srcdir, n)
+                if os.path.isfile(p) and not n.endswith(('.cpp', '.c')):
+                    if n in headers:
+                        continue
+                    try:
+                        os.link(p, os.path.join(md, n))
+                    except OSError:
+                        shutil.copy2(p, os.path.join(md, n))
+            for n, t in headers.items():
+                open(os.path.join(md, n), 'wb').write(t.encode('latin-1'))
+            scratch = os.path.join(md, unit)
+        else:
+            scratch = os.path.join(d, unit)
+        open(scratch, 'wb').write(text.encode('latin-1'))
+        obj = os.path.join(d, unit + '.obj')
+        argv = self.prj.compile_cmd(real, scratch, obj)
+        if headers:
+            src_norm = os.path.normcase(os.path.normpath(self.srcdir))
+            argv = [('-I' + os.path.join(d, 'src')) if a.startswith('-I') and os.path.normcase(os.path.normpath(a[2:])) == src_norm
+                    else a for a in argv]
+        p = subprocess.run(argv, cwd=d, capture_output=True, text=True, errors='replace', env=self.env,
+                           creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0), timeout=600)
+        log = p.stdout + p.stderr
+        if p.returncode or not os.path.exists(obj):
+            return None, log
+        return obj, log
+
+    def cleanup(self):
+        shutil.rmtree(self.work, ignore_errors=True)
+
+
+class Scoring:
+    def __init__(self, snap):
+        from permuter.score import Scorer
+        self.snap = snap
+        self.sc = Scorer(snap)
+        import json
+        self.build = {}
+        try:
+            for e in json.load(open(os.path.join(snap, 'reccmp.json')))['data']:
+                if e.get('type', 1) == 1:
+                    self.build[int(e['address'], 16)] = e
+        except (OSError, ValueError, KeyError):
+            pass
+
+    def base_obj(self, unit):
+        return os.path.join(self.snap, 'CMakeFiles', 'lr2.dir', 'src', unit + '.obj')
+
+    def score(self, addr, unit, objpath, obj=None):
+        """-> dict(ratio, effective, result) or None (not paired / missing in the object)"""
+        try:
+            t = self.sc.target_for(addr, self.base_obj(unit))
+        except LookupError:
+            return None
+        from permuter import coff
+        try:
+            return self.sc.score_obj(t, obj=obj or coff.Obj(objpath))
+        except Exception as ex:   # pylint: disable=broad-except
+            return {'ratio': -1.0, 'effective': False, 'result': None, 'error': repr(ex)}
+
+
+def pct(r):
+    return 'n/a' if r is None else ('%.2f%%' % (100 * r['ratio']) if r['ratio'] >= 0 else 'ERR')
+
+
+def cpu_hold(n):
+    if os.environ.get('LR2_NOSLOT'):
+        import contextlib
+        return contextlib.nullcontext()
+    import slots
+    return slots.hold(cpu=n, cls=os.environ.get('LR2_CPU_CLASS', 'build'))
+
+
+# ---------------------------------------------------------------- main modes
+def run_score(a):
+    bdir = os.path.abspath(a.build or os.path.join(ROOT, os.environ.get('LR2_BUILD', 'build')))
+    addrs = [int(x, 16) for x in a.addr]
+    srcdir = os.path.join(ROOT, 'src')
+    unit = a.unit
+    if not unit:
+        units = set()
+        for ad in addrs:
+            u = find_unit(ad, srcdir)
+            if not u:
+                sys.exit('fscore: no `// FUNCTION: LEGORACERS2 0x%x` in src/*.cpp (header-inline function? give --unit)' % ad)
+            units.add(u[0])
+        if len(units) > 1:
+            sys.exit('fscore: addresses are in different units (%s); score one unit at a time' % ', '.join(sorted(units)))
+        unit = units.pop()
+    t0 = time.time()
+    snap = snapshot(bdir, a.fresh_snapshot)
+    base_text = read_text(a.src or os.path.join(srcdir, unit))
+    hdr0 = {}
+    for h in a.header or []:
+        hdr0[os.path.basename(h)] = read_text(h)
+    jobs = [('base', base_text, hdr0)]
+    if a.variant:
+        g = runpy.run_path(a.variant)
+        V = g.get('VARIANTS', {})
+        chain = [r for c in g.get('CHAIN', []) for r in V[c]]
+        sel = a.names
+        todo = [(n, reps) for n, reps in V.items() if (not sel or n in sel) and n not in g.get('CHAIN', [])]
+        todo += [('+'.join(c), [r for x in c for r in V[x]]) for c in g.get('COMBOS', []) if not sel or '+'.join(c) in sel]
+        if chain:
+            jobs = [('base+chain',) + apply_reps(base_text, chain, hdr0, srcdir)]
+        for n, reps in todo:
+            try:
+                jobs.append((n,) + apply_reps(base_text, chain + list(reps), hdr0, srcdir))
+            except ValueError as ex:
+                print('%-20s SKIPPED: %s' % (n, ex))
+    comp = Compiler(snap)
+    scoring_box = {}
+
+    def load_scorer():
+        scoring_box['s'] = Scoring(snap)
+    lt = threading.Thread(target=load_scorer)
+    lt.start()                                   # reccmp's database loads while the compiles run
+    nj = max(1, min(a.jobs, len(jobs)))
+    with cpu_hold(nj):
+        with ThreadPoolExecutor(nj) as ex:
+            objs = list(ex.map(lambda j: comp.compile(unit, j[1], j[2] or None), jobs))
+    lt.join()
+    sc = scoring_box['s']
+    tc = time.time()
+    from permuter import coff
+    from permuter.score import diff_text
+    base_scores = None
+    allf = unit_funcs(base_text)
+    for (name, text, _h), (obj, log) in zip(jobs, objs):
+        if obj is None:
+            errs = [l for l in log.splitlines() if ' error ' in l or 'fatal error' in l][:8]
+            print('%-20s COMPILE FAILED\n    %s' % (name, '\n    '.join(errs or log.splitlines()[-8:])))
+            continue
+        o = coff.Obj(obj)
+        res = {ad: sc.score(ad, unit, obj, o) for ad in addrs}
+        if a.others or name == 'base':
+            others = {ad: sc.score(ad, unit, obj, o) for ad in allf if ad not in addrs} if a.others else {}
+        for ad in addrs:
+            r = res[ad]
+            b = sc.build.get(ad, {}).get('matching')
+            bs = base_scores[ad] if base_scores and base_scores.get(ad) else None
+            extra = []
+            if name != 'base' and bs:
+                extra.append('base %s' % pct(bs))
+            if b is not None:
+                extra.append('build %.2f%%' % (100 * b))
+            flag = ' PERFECT' if r and r['ratio'] == 1.0 else (' effective' if r and r.get('effective') else '')
+            print('%-20s 0x%x %s%s  (%s)' % (name, ad, pct(r), flag, ', '.join(extra)))
+            if r and r.get('error'):
+                print('    error: %s' % r['error'])
+            if a.diff and r and r.get('result') is not None and r['ratio'] < 1.0:
+                print('    ' + diff_text(r['result']).replace('\n', '\n    '))
+        if a.others:
+            if name == 'base':
+                base_others = others
+            else:
+                ch = ['%x:%s>%s' % (ad, pct(base_others.get(ad)), pct(r)) for ad, r in others.items()
+                      if r and base_others.get(ad) and abs(r['ratio'] - base_others[ad]['ratio']) > 1e-9]
+                if ch:
+                    print('    others changed: ' + ' '.join(ch))
+        if name == 'base':
+            base_scores = res
+    if not a.keep:
+        comp.cleanup()
+    print('[fscore] %d compile(s) in %.1f s, scoring %.1f s, total %.1f s' % (len(jobs), tc - t0, time.time() - tc, time.time() - t0),
+          file=sys.stderr)
+
+
+def run_validate(a):
+    """Compile units unchanged and compare every annotated function's score with the build's reccmp.json."""
+    bdir = os.path.abspath(a.build or os.path.join(ROOT, os.environ.get('LR2_BUILD', 'build')))
+    snap = snapshot(bdir, a.fresh_snapshot)
+    srcdir = os.path.join(ROOT, 'src')
+    units = a.addr or []
+    if not units:
+        import random
+        allu = sorted(n for n in os.listdir(srcdir) if n.endswith('.cpp') and n != 'stubs_auto.cpp')
+        random.seed(1)
+        units = random.sample(allu, min(a.sample, len(allu)))
+    comp = Compiler(snap)
+    with cpu_hold(min(a.jobs, len(units))):
+        with ThreadPoolExecutor(min(a.jobs, len(units))) as ex:
+            objs = list(ex.map(lambda u: comp.compile(u, read_text(os.path.join(srcdir, u))), units))
+    sc = Scoring(snap)
+    from permuter import coff
+    n = exact = within = 0
+    worst = []
+    for u, (obj, log) in zip(units, objs):
+        if obj is None:
+            print('%s: COMPILE FAILED' % u)
+            continue
+        o = coff.Obj(obj)
+        text = read_text(os.path.join(srcdir, u))
+        un = ue = 0
+        for ad in unit_funcs(text):
+            e = sc.build.get(ad)
+            if not e or e.get('stub') or e.get('matching') is None or not e.get('recomp'):
+                continue
+            r = sc.score(ad, u, obj, o)
+            if r is None or r['ratio'] < 0:
+                worst.append((1.0, ad, u, e['matching'], None))
+                n += 1
+                un += 1
+                continue
+            d = abs(r['ratio'] - e['matching'])
+            n += 1
+            un += 1
+            if d < 1e-9:
+                exact += 1
+                ue += 1
+            if d <= 0.005:
+                within += 1
+            if d > 1e-9:
+                worst.append((d, ad, u, e['matching'], r['ratio']))
+        print('%-28s %3d functions, %3d exact' % (u, un, ue), flush=True)
+    worst.sort(reverse=True)
+    print('validate: %d functions in %d units: %d exact (%.1f%%), %d within 0.5 points' % (n, len(units), exact, 100.0 * exact / max(n, 1), within))
+    for d, ad, u, b, r in worst[:25]:
+        print('  0x%x %-24s build %.2f%%  fscore %s' % (ad, u, 100 * b, 'n/a' if r is None else '%.2f%%' % (100 * r)))
+    if not a.keep:
+        comp.cleanup()
+    return 0 if within == n else 1
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('addr', nargs='*')
+    ap.add_argument('--src')
+    ap.add_argument('--unit')
+    ap.add_argument('--header', action='append')
+    ap.add_argument('--variant')
+    ap.add_argument('--names', nargs='*', default=[])
+    ap.add_argument('--diff', action='store_true')
+    ap.add_argument('--others', action='store_true')
+    ap.add_argument('--jobs', type=int, default=4)
+    ap.add_argument('--build')
+    ap.add_argument('--fresh-snapshot', action='store_true')
+    ap.add_argument('--keep', action='store_true', help='keep the scratch objects (build-fscore/w<pid>)')
+    ap.add_argument('--validate', action='store_true')
+    ap.add_argument('--sample', type=int, default=30)
+    a = ap.parse_args()
+    if a.validate:
+        return run_validate(a)
+    if a.variant:   # positional words after the spec that are not addresses are variant names
+        a.names = a.names + [x for x in a.addr if not re.match(r'^0x[0-9a-fA-F]+$', x)]
+        a.addr = [x for x in a.addr if re.match(r'^0x[0-9a-fA-F]+$', x)]
+    if not a.addr:
+        ap.error('give at least one 0xADDR')
+    run_score(a)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
