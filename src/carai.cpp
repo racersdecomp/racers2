@@ -975,20 +975,14 @@ void cCarAIObject::FUN_00456a00(float p_time)
 		node = &m_unk0x68->m_nodes[m_unk0x6c];
 	}
 	sVec3 target;
-	sVec3 aux;
 	if (F(int, 0x2c8) == 1) {
 		sVec3 ref;
 		if (F(float, 0x2ec) == 0.0f && F(float, 0x2f4) == 0.0f) {
 			sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
-			ref.m_x = matrix->m_m[0][2];
-			ref.m_y = matrix->m_m[1][2];
-			ref.m_z = matrix->m_m[2][2];
-			aux = ref;
+			ref = sVec3C(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		}
 		else {
-			ref.m_x = F(float, 0x2ec);
-			ref.m_y = F(float, 0x2f0);
-			ref.m_z = F(float, 0x2f4);
+			ref = F(sVec3, 0x2ec);
 		}
 		if (m_unk0x60->m_unk0x58 < 1 || m_unk0x68 == 0) {
 			target = m_unk0x278;
@@ -1002,47 +996,27 @@ void cCarAIObject::FUN_00456a00(float p_time)
 		target = m_unk0x278;
 	}
 	sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
-	sVec3 side;
-	side.m_x = matrix->m_m[0][2];
-	side.m_y = matrix->m_m[1][2];
-	side.m_z = matrix->m_m[2][2];
-	if (target.FUN_inline_LengthSqXzy() < 0.001f) { // rt7: the original's grouping (x*x + z*z) + y*y
-		aux.m_x = 0.0f;
-		aux.m_y = 0.0f;
-		aux.m_z = 1.0f;
-		target.m_x = 0.0f;
-		target.m_y = 0.0f;
-		target.m_z = 1.0f;
+	sVec3 side = sVec3C(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+	if (target.FUN_inline_LengthSqXzy() < 0.001f) {
+		target = sVec3C(0.0f, 0.0f, 1.0f);
 	}
 	if (side.FUN_inline_LengthSqXzy() < 0.001f) {
-		aux.m_x = 0.0f;
-		aux.m_y = 0.0f;
-		aux.m_z = 1.0f;
-		side.m_x = 0.0f;
-		side.m_y = 0.0f;
-		side.m_z = 1.0f;
+		side = sVec3C(0.0f, 0.0f, 1.0f);
 	}
-	target.FUN_004a4c80();
 	side.FUN_004a4c80();
+	target.FUN_004a4c80();
 	float dot = (target.m_x * side.m_x + target.m_z * side.m_z) + target.m_y * side.m_y;
-	if (dot <= 1.0f) {
-		if (dot < -1.0f) {
-			dot = -1.0f;
-		}
-	}
-	else {
+	if (dot > 1.0f) {
 		dot = 1.0f;
+	}
+	else if (dot < -1.0f) {
+		dot = -1.0f;
 	}
 	float steer = (float) sqrt(1.0f - dot);
 	matrix = m_unk0x58->m_body.VTable0x18();
-	sVec3 right;
-	right.m_x = matrix->m_m[0][0];
-	right.m_y = matrix->m_m[1][0];
-	right.m_z = matrix->m_m[2][0];
+	sVec3 right = sVec3C(matrix->m_m[0][0], matrix->m_m[1][0], matrix->m_m[2][0]);
 	if (right.FUN_inline_LengthSqXzy() < 0.001f) {
-		right.m_x = 1.0f;
-		right.m_y = 0.0f;
-		right.m_z = 0.0f;
+		right = sVec3C(1.0f, 0.0f, 0.0f);
 	}
 	right.FUN_004a4c80();
 	float side_dot = (target.m_x * right.m_x + target.m_z * right.m_z) + target.m_y * right.m_y;
@@ -1056,13 +1030,10 @@ void cCarAIObject::FUN_00456a00(float p_time)
 		steer = -steer;
 	}
 	if (F(int, 0x2c8) == 1 && node != 0) {
-		sVec3 want = node->m_pos;
-		sVec3 cur = *m_unk0x58->m_body.VTable0x14();
+		sVec3 delta = node->m_pos;
+		delta -= *m_unk0x58->m_body.VTable0x14();
 		matrix = m_unk0x58->m_body.VTable0x18();
-		sVec3 up;
-		up.m_x = matrix->m_m[0][1];
-		up.m_y = matrix->m_m[1][1];
-		up.m_z = matrix->m_m[2][1];
+		sVec3C up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
 		sVec3 dir = node->m_dir;
 		if (F(int, 0x2b0) == 0) {
 			dir.m_x = -dir.m_x;
@@ -1070,40 +1041,36 @@ void cCarAIObject::FUN_00456a00(float p_time)
 		}
 		sVec3 cross;
 		cross.FUN_inline_Cross(up, dir);
-		if (0.001f <= cross.FUN_inline_LengthSqXzy()) {
+		if (cross.FUN_inline_LengthSqXzy() < 0.001f) {
+			cross = sVec3C(0.0f, 1.0f, 0.0f);
+		}
+		else {
 			cross.FUN_004a4c80();
 		}
-		else {
-			dir.m_x = 0.0f;
-			dir.m_y = 1.0f;
-			dir.m_z = 0.0f;
-			cross.m_x = 0.0f;
-			cross.m_y = 1.0f;
-			cross.m_z = 0.0f;
-		}
-		float lat = (cross.m_x * (want.m_x - cur.m_x) + cross.m_z * (want.m_z - cur.m_z))
-					+ cross.m_y * (want.m_y - cur.m_y);
+		float lat = (cross.m_x * delta.m_x + cross.m_z * delta.m_z) + cross.m_y * delta.m_y;
+		float right1c = node->m_unk0x1c;
+		float right18 = node->m_unk0x18;
 		float absLat;
-		if (lat < 0.0f) {
-			absLat = -lat;
-			if (F(int, 0x2b0) == 0) {
-				lat = lat / node->m_unk0x18;
-			}
-			else {
-				lat = lat / node->m_unk0x1c;
-			}
-		}
-		else {
+		if (lat >= 0.0f) {
 			absLat = lat;
 			if (F(int, 0x2b0) == 0) {
-				lat = lat / node->m_unk0x1c;
+				lat = lat / right1c;
 			}
 			else {
-				lat = lat / node->m_unk0x18;
+				lat = lat / right18;
+			}
+		}
+		else {
+			absLat = -lat;
+			if (F(int, 0x2b0) != 0) {
+				lat = lat / right1c;
+			}
+			else {
+				lat = lat / right18;
 			}
 		}
 		F(float, 0x30c) = lat;
-		if (5.0f < F(float, 0x310)) {
+		if (F(float, 0x310) > 5.0f) {
 			F(sVec3, 0x2f8) = *m_unk0x58->m_body.VTable0x14();
 			F(float, 0x310) = F(float, 0x30c);
 		}
@@ -1113,28 +1080,26 @@ void cCarAIObject::FUN_00456a00(float p_time)
 		if (lat < 0.0f) {
 			lat = -lat;
 		}
-		if (absLat >= 10.0f || lat <= 0.9f || F(float, 0x2cc) <= 20.0f) {
-			if (1.0f < lat) {
-				// the original clears bit 0 and jumps into the branch below at its STORE (0x456fbc, past
-				// `or al, 2`): bit 1 is NOT set here; the steer is scaled and the timer advances
-				// (rt7, REAL BUG: we also set bit 1 - AI racer 3 braked at race frame 2565)
-				m_unk0x5c.m_flags = m_unk0x5c.m_flags & 0xfe;
-				steer = (m_unk0x244 + 1.0f) * steer;
-				F(float, 0x2c0) = p_time + F(float, 0x2c0);
-			}
-			else {
-				m_unk0x5c.SetBit1(0);
-				m_unk0x5c.SetBit0(1);
-				m_unk0x5c.SetBit2(0);
-				F(float, 0x2c0) = 0.0f;
-			}
-		}
-		else {
+		if (absLat < 10.0f && lat > 0.9f && F(float, 0x2cc) > 20.0f) {
 			m_unk0x5c.m_flags = m_unk0x5c.m_flags | 2;
 			steer = (m_unk0x244 + 1.0f) * steer;
 			F(float, 0x2c0) = p_time + F(float, 0x2c0);
 		}
-		if (0.5f < lat) {
+		else if (lat > 1.0f) {
+			// the original clears bit 0 and jumps into the branch above at its STORE (0x456fbc, past
+			// `or al, 2`): bit 1 is NOT set here (rt7, REAL BUG: we set it - AI racer 3 braked at race
+			// frame 2565, the hooked race's and the demo's first divergence)
+			m_unk0x5c.m_flags = m_unk0x5c.m_flags & 0xfe;
+			steer = (m_unk0x244 + 1.0f) * steer;
+			F(float, 0x2c0) = p_time + F(float, 0x2c0);
+		}
+		else {
+			m_unk0x5c.SetBit1(0);
+			m_unk0x5c.SetBit0(1);
+			m_unk0x5c.SetBit2(0);
+			F(float, 0x2c0) = 0.0f;
+		}
+		if (lat > 0.5f) {
 			F(float, 0x2e0) = 0.0f;
 		}
 		unsigned short extra = AT(unsigned short, node, 0x20);
@@ -1157,13 +1122,11 @@ void cCarAIObject::FUN_00456a00(float p_time)
 			if (0x32 < extra) {
 				F(float, 0x2e0) = 0.0f;
 			}
-			if (F(float, 0x2cc) <= high) {
-				if (low < F(float, 0x2cc)) {
-					m_unk0x5c.m_flags = m_unk0x5c.m_flags & 0xfe;
-				}
-			}
-			else {
+			if (high < F(float, 0x2cc)) {
 				m_unk0x5c.m_flags = m_unk0x5c.m_flags | 2;
+			}
+			else if (low < F(float, 0x2cc)) {
+				m_unk0x5c.m_flags = m_unk0x5c.m_flags & 0xfe;
 			}
 		}
 		if (FUN_inline_IsCar(m_unk0x58) && low < F(float, 0x2cc) && 4.0f < AT(float, m_unk0x58, 0x260)) {
@@ -1180,25 +1143,17 @@ void cCarAIObject::FUN_00456a00(float p_time)
 		}
 	}
 	if (!FUN_inline_IsCar(m_unk0x58)) {
-		if (steer <= 0.1f) {
-			if (steer < -0.1f) {
-				steer = -1.0f;
-			}
-		}
-		else {
+		if (steer > 0.1f) {
 			steer = 1.0f;
+		}
+		else if (steer < -0.1f) {
+			steer = -1.0f;
 		}
 		m_unk0x5c.SetBit1(0);
 		m_unk0x5c.SetBit0(1);
 		F(float, 0x314) = 0.0f;
 	}
-	if (steer < -1.0f) {
-		steer = -1.0f;
-	}
-	else if (steer > 1.0f) {
-		steer = 1.0f;
-	}
-	m_unk0x5c.m_unk0x02 = (char) (int) (steer * 127.0f);
+	m_unk0x5c.m_unk0x02 = (char) (int) ((steer < -1.0f ? -1.0f : (steer > 1.0f ? 1.0f : steer)) * 127.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x457260
@@ -1453,9 +1408,9 @@ int cCarAIObject::FUN_00457ab0()
 		aim = forward;
 	}
 	sVec3 side;
-	side.m_x = position.m_z - g_unk0x52f2f0;
+	side.m_x = position.m_z - 0.0f;
 	side.m_y = 0.0f;
-	side.m_z = g_unk0x52f2f0 - position.m_x;
+	side.m_z = 0.0f - position.m_x;
 	sVec3 axis;
 	axis.m_x = 0.0f;
 	axis.m_y = 1.0f;
@@ -1628,9 +1583,9 @@ int cCarAIObject::FUN_00458340()
 	}
 	float a = t.m_x;
 	float b = t.m_z;
-	t.m_z = g_unk0x52f2f0 - a;
+	t.m_z = 0.0f - a;
 	t.m_y = 0.0f;
-	t.m_x = b - g_unk0x52f2f0;
+	t.m_x = b - 0.0f;
 	if (0.001f <= t.FUN_inline_LengthSq()) {
 		t.FUN_004a4c80();
 	}

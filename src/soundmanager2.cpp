@@ -462,9 +462,10 @@ void cSoundManager::VTable0x0c()
 	cMemManager::GetInstance()->m_useCrt = 0;
 	if (m_disabled == 0) {
 		for (i = 0; i < 0x100; i++) {
-			if (m_samples[i].m_unk0x84 != 0) {
+			if (m_samples[i].m_unk0x84 != 0 && &m_samples[i] != 0) {
 				m_samples[i].FUN_004b0ad0(m_samples[i].m_name);
-				m_samples[i].m_unk0x90 = (int) g_soundDriver->CreateBuffer((void*) m_samples[i].m_unk0x8c, m_samples[i].m_unk0x88);
+				int len = m_samples[i].m_unk0x88;
+				m_samples[i].m_unk0x90 = (int) g_soundDriver->CreateBuffer((void*) m_samples[i].m_unk0x8c, len);
 				m_samples[i].FUN_004b0bd0();
 			}
 		}

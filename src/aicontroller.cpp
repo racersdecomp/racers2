@@ -212,9 +212,7 @@ int cAIController::VTable0x18(float p_time)
 	if (m_tick & 1) {
 		sMatrix33* matrix = m_car->GetMatrix();
 		sVec3 dir;
-		dir.m_x = matrix->m_m[0][2];
-		dir.m_y = matrix->m_m[1][2];
-		dir.m_z = matrix->m_m[2][2];
+		dir.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		m_vel = m_car->m_unk0xc0;
 		if (m_supervisor->m_count > 0 && m_section != 0) {
 			m_lastSection = m_section;
@@ -264,6 +262,9 @@ int cAIController::VTable0x18(float p_time)
 	}
 
 	switch (m_state) {
+	case 7:
+		FUN_0045a4e0();
+		break;
 	case 2:
 	case 5:
 	case 6:
@@ -273,39 +274,34 @@ int cAIController::VTable0x18(float p_time)
 			m_unk0x26c = 0;
 		}
 		break;
-	case 7:
-		FUN_0045a4e0();
 	}
 
 	int state = m_state;
-	if (state != 0) {
-		if (state != 7 && m_supervisor->m_count > 0 && m_section != 0) {
-			if (m_lastSection == m_section && m_lastQuad == m_quad) {
-				m_unk0x2c0 += p_time;
-			}
-			else {
-				m_unk0x2c0 = 0.0f;
-			}
-		}
-
-		if (m_unk0x2c0 > g_unk2p5) {
-			m_input.m_steer = 0x7f;
-			m_input.m_flags &= 0xfe;
-			m_input.m_flags |= 4;
-			VTable0x60();
-			m_unk0x26c = 1;
-			m_unk0x2c0 = 0.0f;
+	if (state != 0 && state != 7 && m_supervisor->m_count > 0 && m_section != 0) {
+		if (m_lastSection == m_section && m_lastQuad == m_quad) {
+			m_unk0x2c0 += p_time;
 		}
 		else {
-			FUN_00453a60(p_time);
+			m_unk0x2c0 = 0.0f;
 		}
 	}
-	else {
+	if (state == 0) {
 		m_unk0x2a8 -= p_time;
 		if (m_unk0x2a8 < 0.0f) {
 			m_state = 1;
 			m_unk0x26c = 0;
 		}
+	}
+	else if (m_unk0x2c0 > g_unk2p5) {
+		m_input.m_steer = 0x7f;
+		m_input.m_flags &= 0xfe;
+		m_input.m_flags |= 4;
+		VTable0x60();
+		m_unk0x26c = 1;
+		m_unk0x2c0 = 0.0f;
+	}
+	else {
+		FUN_00453a60(p_time);
 	}
 
 	if (m_unk0x2d8 > 0.0f) {

@@ -78,20 +78,19 @@ void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_
 		short* p = indices;
 		if (0 < (m_unk0x7cc & ~3)) {
 			do {
-				short base = (short) (i * 4);
-				p[0] = base;
-				p[1] = base + 1;
-				p[2] = base + 5;
-				p[3] = base;
-				p[4] = base + 5;
-				p[5] = base + 4;
-				p[6] = base + 3;
-				p[7] = base + 2;
-				p[8] = base + 6;
-				p[9] = base + 3;
-				p[10] = base + 6;
-				p[11] = base + 7;
-				p += 12;
+				int base = i * 4;
+				*p++ = (short) base;
+				*p++ = (short) (base + 1);
+				*p++ = (short) (base + 5);
+				*p++ = (short) base;
+				*p++ = (short) (base + 5);
+				*p++ = (short) (base + 4);
+				*p++ = (short) (base + 3);
+				*p++ = (short) (base + 2);
+				*p++ = (short) (base + 6);
+				*p++ = (short) (base + 3);
+				*p++ = (short) (base + 6);
+				*p++ = (short) (base + 7);
 				i++;
 			} while (i < (m_unk0x7cc >> 2));
 		}
@@ -108,17 +107,14 @@ void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_
 		vertices->VTable0x4c(0);
 		if (0 < (m_unk0x7d0 & ~3)) {
 			do {
-				sVec2 uv(0.0f, 0.0f);
-				vertices->VTable0x90(0, &uv);
+				// match-only: each uv is its own temporary built in the argument list (orig: four slots)
+				vertices->VTable0x90(0, &sVec2(0.0f, 0.0f));
 				vertices->VTable0x50();
-				uv = sVec2(1.0f, 0.0f);
-				vertices->VTable0x90(0, &uv);
+				vertices->VTable0x90(0, &sVec2(1.0f, 0.0f));
 				vertices->VTable0x50();
-				uv = sVec2(0.0f, 1.0f);
-				vertices->VTable0x90(0, &uv);
+				vertices->VTable0x90(0, &sVec2(0.0f, 1.0f));
 				vertices->VTable0x50();
-				uv = sVec2(1.0f, 1.0f);
-				vertices->VTable0x90(0, &uv);
+				vertices->VTable0x90(0, &sVec2(1.0f, 1.0f));
 				vertices->VTable0x50();
 				i++;
 			} while (i < (m_unk0x7d0 >> 2));
@@ -219,11 +215,11 @@ int cLightningBolt::FUN_004fce60()
 	FUN_004fcba0(0);
 
 	sLightningDesc* desc = m_desc;
-	sVec3 dir;
-	dir.m_x = desc->m_end.m_x - desc->m_start.m_x;
-	dir.m_y = desc->m_end.m_y - desc->m_start.m_y;
-	dir.m_z = desc->m_end.m_z - desc->m_start.m_z;
-	sVec3 step = dir;
+	sVec3 step = desc->m_end;
+	step.m_x -= desc->m_start.m_x;
+	step.m_y -= desc->m_start.m_y;
+	step.m_z -= desc->m_start.m_z;
+	sVec3 dir = step;
 	float inv = 1.0f / (float) desc->m_numPoints;
 	step.m_x *= inv;
 	step.m_y *= inv;
@@ -232,20 +228,15 @@ int cLightningBolt::FUN_004fce60()
 
 	desc = m_desc;
 	sVec3 pos = desc->m_start;
-	m_unk0x610[0].m_x = desc->m_start.m_x;
-	m_unk0x610[0].m_y = desc->m_start.m_y;
-	m_unk0x610[0].m_z = desc->m_start.m_z;
-	sVec3* last = (sVec3*) ((char*) this + 0x604 + desc->m_numPoints * 12);
-	last->m_x = desc->m_end.m_x;
-	last->m_y = desc->m_end.m_y;
-	last->m_z = desc->m_end.m_z;
+	*(sVec3*) &m_unk0x610[0] = desc->m_start;
+	*(sVec3*) &m_unk0x610[desc->m_numPoints - 1] = desc->m_end;
 
 	int i = 1;
 	if (1 < m_desc->m_numPoints - 1) {
 		do {
-			pos.m_x += step.m_x;
-			pos.m_y += step.m_y;
-			pos.m_z += step.m_z;
+			pos.m_x = step.m_x + pos.m_x;
+			pos.m_y = step.m_y + pos.m_y;
+			pos.m_z = step.m_z + pos.m_z;
 			m_unk0x610[i].m_x = (FUN_inline_Random01() * m_desc->m_unk0x64 + pos.m_x) - half;
 			m_unk0x610[i].m_y = (FUN_inline_Random01() * m_desc->m_unk0x64 + pos.m_y) - half;
 			m_unk0x610[i].m_z = (FUN_inline_Random01() * m_desc->m_unk0x64 + pos.m_z) - half;
@@ -254,14 +245,9 @@ int cLightningBolt::FUN_004fce60()
 	}
 
 	// A vector that is not (nearly) parallel to the direction, to build the side vector from.
-	sVec3 ref;
-	ref.m_x = 0.0f;
-	ref.m_y = 0.0f;
-	ref.m_z = 1.0f;
+	sVec3 ref = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	if (FUN_inline_Abs(dir.m_z) > 0.9f) {
-		ref.m_x = 0.0f;
-		ref.m_y = 1.0f;
-		ref.m_z = 0.0f;
+		ref = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
 	}
 
 	m_unk0x790.FUN_inline_Cross(ref, dir);
@@ -295,9 +281,9 @@ int cLightningBolt::FUN_004fce60()
 			offset.m_z = m_unk0x300[i].m_z * wave;
 			offset.FUN_004a4e00(m_unk0x7d4);
 			i++;
-			m_unk0x610[i - 1].m_x += offset.m_x;
-			m_unk0x610[i - 1].m_y += offset.m_y;
-			m_unk0x610[i - 1].m_z += offset.m_z;
+			m_unk0x610[i - 1].m_x = offset.m_x + m_unk0x610[i - 1].m_x;
+			m_unk0x610[i - 1].m_y = offset.m_y + m_unk0x610[i - 1].m_y;
+			m_unk0x610[i - 1].m_z = offset.m_z + m_unk0x610[i - 1].m_z;
 		} while (i < m_desc->m_numPoints);
 	}
 
