@@ -2188,7 +2188,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 					sprintf(s_modeNames[k].m_name, "%d x %d x %d", flow->m_unk0x264[k].m_width,
 						flow->m_unk0x264[k].m_height, flow->m_unk0x264[k].m_bpp);
 				}
-				int found = 0;
+				int found;
 				sDisplayMode cur = *(sDisplayMode*) g_unk0x65307c;
 				for (k = 0; k < count; k++) {
 					sDisplayMode* e = &flow->m_unk0x264[k];
@@ -2205,8 +2205,8 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 							}
 						}
 					}
-					found++;
 				}
+				found = k;
 				if (found >= count) {
 					found = count - 1;
 				}

@@ -197,97 +197,109 @@ int cCharBuilder::FUN_00464240(float p_time, cInputState* p_input)
 {
 	int result = 0;
 	sInputDeviceRecord input;
-	input.m_buttons = 0;
-	input.m_pressed = 0;
-	input.m_stick = 0;
 	input.m_stickPressed = 0;
+	input.m_stick = 0;
+	input.m_pressed = 0;
+	input.m_buttons = 0;
 	if (p_input) {
-		int i = 0;
-		do {
+		for (int i = 0; i <= 2; i++) {
 			if (p_input->FUN_0042b200(i)) {
 				input.FUN_004b9370(p_input->FUN_0042b2b0(i));
 			}
-			i++;
-		} while (i <= 2);
+		}
 	}
+
 	cMouseCursor* cursor = g_unk0x554470->m_cursor;
 	if (cursor) {
 		cursor->FUN_00424160(0);
 	}
+
 	FUN_00464d70(p_time);
-	if (m_unk0x00 == 5) {
+	if (m_unk0x00 != 5) {
+		cScrollingMenu* menu = &m_unk0x410;
+		if (menu->FUN_00461de0(p_time)) {
+			sMenuSelection selection;
+			menu->FUN_00461b10(&selection);
+			if (m_unk0x27ac) {
+				m_unk0x27ac = 0;
+				FUN_004653b0((sUnk0x4653b0Msg*) &selection);
+			}
+
+			int select = input.m_pressed & 1;
+			int nav = 0;
+			if (select == 0) {
+				if (input.m_stick & 1) {
+					nav = 1;
+				}
+				else if (input.m_stick & 2) {
+					nav = 2;
+				}
+				else if (cursor && cursor->m_enabled) {
+					switch (menu->FUN_00461cc0(cursor)) {
+					case 1:
+						nav = 1;
+						break;
+					case 2:
+						nav = 2;
+						break;
+					case 3:
+						select = 1;
+						break;
+					}
+				}
+			}
+
+			int idx = -1;
+			if (nav == 1) {
+				if (menu->FUN_00461410()) {
+					FUN_00465210(1, *(int*) &c_unk0x5326c0);
+					idx = 3;
+				}
+			}
+			else if (nav == 2) {
+				if (menu->FUN_004615a0()) {
+					FUN_00465210(2, *(int*) &c_unk0x5326c0);
+					idx = 3;
+				}
+			}
+			else if (select) {
+				idx = FUN_00465240((sUnk0x4653b0Msg*) &selection);
+			}
+			else if (input.m_pressed & 0x202) {
+				idx = 2;
+				if (selection.m_row != 0) {
+					menu->FUN_00461740();
+					FUN_00465210(3, *(int*) &c_unk0x5326c4);
+					m_unk0x00--;
+					g_unk0x554490->FUN_0045faf0(0, idx, -1.0f, m_unk0x04);
+				}
+				else {
+					result = -1;
+				}
+			}
+
+			if (idx != -1) {
+				cSoundVoice* sound = g_unk0x554470->m_unk0x154[idx];
+				if (sound) {
+					sound->VTable0x34();
+				}
+			}
+		}
+	}
+	else {
 		m_unk0x27b0 = p_time + m_unk0x27b0;
 		if (m_unk0x27b0 > 5.0f || (input.m_pressed & 1)) {
 			result = 1;
-			char* slot = (char*) g_unk0x53e3c0 + m_unk0x04 * 0x344 + 0x370;
-			*(sUnk0x53e3bcEntry*) slot = *(sUnk0x53e3bcEntry*) &m_unk0x2798;
-			*(int*) (slot + 0x10) = m_unk0x27a8;
-			sUnk0x53e3bcEntry* chosen = (sUnk0x53e3bcEntry*) ((char*) g_unk0x53e3bc + 0x7f6c) + m_unk0x04;
-			*chosen = *(sUnk0x53e3bcEntry*) &m_unk0x2798;
-			*(int*) ((char*) g_unk0x53e3bc + m_unk0x04 * 4 + 0x7f8c) = m_unk0x04 + 8;
-		}
-		return result;
-	}
-	cScrollingMenu* menu = &m_unk0x410;
-	if (menu->FUN_00461de0(p_time)) {
-		sMenuSelection selection;
-		menu->FUN_00461b10(&selection);
-		if (m_unk0x27ac) {
-			m_unk0x27ac = 0;
-			FUN_004653b0((sUnk0x4653b0Msg*) &selection);
-		}
-		int pressed = input.m_pressed & 1;
-		int which = 0;
-		int act;
-		if (pressed) {
-			act = 3;
-		} else if (input.m_stick & 1) {
-			act = 1;
-		} else if (input.m_stick & 2) {
-			act = 2;
-		} else {
-			act = 0;
-			if (cursor && cursor->m_enabled) {
-				act = menu->FUN_00461cc0(cursor);
-			}
-		}
-		int idx;
-		if (act == 1) {
-			if (!menu->FUN_00461410()) {
-				return result;
-			}
-			FUN_00465210(1, *(int*) &c_unk0x5326c0);
-			idx = 3;
-		} else if (act == 2) {
-			if (!menu->FUN_004615a0()) {
-				return result;
-			}
-			FUN_00465210(2, *(int*) &c_unk0x5326c0);
-			idx = 3;
-		} else if (act == 3) {
-			idx = FUN_00465240((sUnk0x4653b0Msg*) &selection);
-			if (idx == -1) {
-				return result;
-			}
-		} else {
-			if (!(input.m_pressed & 0x202)) {
-				return result;
-			}
-			idx = 2;
-			if (selection.m_row == 0) {
-				result = -1;
-			} else {
-				menu->FUN_00461740();
-				FUN_00465210(3, *(int*) &c_unk0x5326c4);
-				m_unk0x00--;
-				g_unk0x554490->FUN_0045faf0(0, idx, -1.0f, m_unk0x04);
-			}
-		}
-		cSoundVoice* sound = g_unk0x554470->m_unk0x154[idx];
-		if (sound) {
-			sound->VTable0x34();
+			sGfPlayer* player = GfPlayer(m_unk0x04);
+			sGfColor* choice = (sGfColor*) &m_unk0x2798;
+			player->m_color = *choice;
+			*(int*) &player->m_unk0x334[0] = m_unk0x27a8;
+			int who = m_unk0x04;
+			*((sGfColor*) ((char*) g_unk0x53e3bc + 0x7f6c) + who) = *choice;
+			*(int*) ((char*) g_unk0x53e3bc + m_unk0x04 * 4 + 0x7f8c) = who + 8;
 		}
 	}
+
 	return result;
 }
 
