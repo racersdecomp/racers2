@@ -77,8 +77,9 @@ void cShockwave::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		m_ring.VTable0x00();
-		m_unk0x5b0 = g_renderer->FUN_004c0b70("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
-		m_sparks.m_tex = m_unk0x5b0;
+		int& tex = m_unk0x5b0; // match-only: the reference keeps the two texture stores apart (Q6)
+		tex = g_renderer->FUN_004c0b70("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
+		m_sparks.m_tex = tex;
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
 		static sName24 chargeName("SWCharge");
 		static sName24 fireName("SWFire");
@@ -95,9 +96,18 @@ void cShockwave::FUN_004a2f10()
 		m_unk0x6b0 = sm->VTable0x44(this, &chargeName);
 		m_unk0x6b4 = sm->VTable0x44(this, &fireName);
 		m_unk0x6b8 = sm->VTable0x44(this, &rumbleName);
-		FUN_inline_SetupVoice(m_unk0x6b0);
-		FUN_inline_SetupVoice(m_unk0x6b4);
-		FUN_inline_SetupVoice(m_unk0x6b8);
+		m_unk0x6b0->VTable0x18(1.0f, 1.0f);
+		m_unk0x6b0->VTable0x1c(1.0f);
+		m_unk0x6b0->VTable0x08(0x140);
+		m_unk0x6b0->VTable0x38();
+		m_unk0x6b4->VTable0x18(1.0f, 1.0f);
+		m_unk0x6b4->VTable0x1c(1.0f);
+		m_unk0x6b4->VTable0x08(0x140);
+		m_unk0x6b4->VTable0x38();
+		m_unk0x6b8->VTable0x18(1.0f, 1.0f);
+		m_unk0x6b8->VTable0x1c(1.0f);
+		m_unk0x6b8->VTable0x08(0x140);
+		m_unk0x6b8->VTable0x38();
 	}
 
 	cWeapon::FUN_004a2f10();
