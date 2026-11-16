@@ -620,6 +620,7 @@ void cTornado::FUN_004aa790()
 				float rad = radius * 1.1f + 0.2f;
 				float b1 = m_unk0x1c0[k];
 				float b2 = m_unk0x1bc;
+				float lift = rad * 0.2f;
 				float step = c_pi * 0.0055555557f;
 				step = step * 15.0f;
 				for (j = 0; j < 7; j++) {
@@ -627,7 +628,7 @@ void cTornado::FUN_004aa790()
 					whisps.m_p[k][j * 2].m_y = (float) cos(b2) * rad * 0.1f + centres.m_p[k].m_y;
 					whisps.m_p[k][j * 2].m_z = (float) sin(b1) * rad * 1.1f + centres.m_p[k].m_z;
 					whisps.m_p[k][j * 2 + 1] = whisps.m_p[k][j * 2];
-					whisps.m_p[k][j * 2 + 1].m_y = rad * 0.2f + whisps.m_p[k][j * 2 + 1].m_y;
+					whisps.m_p[k][j * 2 + 1].m_y = lift + whisps.m_p[k][j * 2 + 1].m_y;
 					b1 = step + b1;
 					b2 = step + b2;
 				}
