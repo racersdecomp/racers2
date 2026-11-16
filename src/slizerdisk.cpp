@@ -23,6 +23,10 @@ int g_unk0x548c80 = -1;
 // GLOBAL: LEGORACERS2 0x548c84
 int g_unk0x548c84 = -1;
 
+// match-only: the unit's own copy of pi named per unit (maths.h g_pi is one name for every copy; D3).
+// GLOBAL: LEGORACERS2 0x533ba0
+static const float c_pi = 3.1415927f;
+
 // GLOBAL: LEGORACERS2 0x533bac
 const float g_unk0x533bac = 0.25f;
 // GLOBAL: LEGORACERS2 0x533bb0
@@ -261,20 +265,37 @@ void cSlizerDisk::VTable0x60()
 	m_unk0x2cac->VTable0x38();
 }
 
+// a x b by value; z is computed first.
+inline sVec3 FUN_inline_SdCross(const sVec3& p_a, const sVec3& p_b)
+{
+	sVec3 r;
+	r.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
+	r.m_x = p_a.m_y * p_b.m_z - p_a.m_z * p_b.m_y;
+	r.m_y = p_a.m_z * p_b.m_x - p_a.m_x * p_b.m_z;
+	return r;
+}
+
 // FUNCTION: LEGORACERS2 0x48c060
 int cSlizerDisk::VTable0x18(float p_time)
 {
 	int result = cWeapon::VTable0x18(p_time);
-	if (m_unk0x184 == 4) {
+	switch (m_unk0x184) {
+	case 5:
+		m_unk0x194f = p_time + m_unk0x194f;
+		if (!(m_unk0x190->FUN_0044a4f0(0)->m_unk0x01 & 8) || m_unk0x194f > g_unk0x533be0) {
+			FUN_0048bb00();
+		}
+		return 1;
+	case 4:
 		m_unk0x19cf = p_time + m_unk0x19cf;
 		if (m_unk0x19cf > g_unk0x533bb0) {
 			m_unk0x19cf = m_unk0x19cf - g_unk0x533bb0;
 		}
-		m_unk0x198f = (g_pi * g_unk0x576218 * m_unk0x19cf) * 2.0f;
+		m_unk0x198f = (g_unk0x576218 * c_pi * m_unk0x19cf) * 2.0f;
 		sVec3* dir = &m_unk0x1b0;
-		dir->m_x = (m_unk0x1cc.m_x - dir->m_x) * p_time * 1e+01f + dir->m_x;
-		dir->m_y = (m_unk0x1cc.m_y - dir->m_y) * p_time * 1e+01f + dir->m_y;
-		dir->m_z = (m_unk0x1cc.m_z - dir->m_z) * p_time * 1e+01f + dir->m_z;
+		m_unk0x1b0.m_x = (m_unk0x1cc.m_x - m_unk0x1b0.m_x) * p_time * 1e+01f + m_unk0x1b0.m_x;
+		m_unk0x1b0.m_y = (m_unk0x1cc.m_y - m_unk0x1b0.m_y) * p_time * 1e+01f + m_unk0x1b0.m_y;
+		m_unk0x1b0.m_z = (m_unk0x1cc.m_z - m_unk0x1b0.m_z) * p_time * 1e+01f + m_unk0x1b0.m_z;
 		dir->FUN_004a4c80();
 		float s = (float) sin(m_unk0x198f);
 		float c = (float) cos(m_unk0x198f);
@@ -284,15 +305,10 @@ int cSlizerDisk::VTable0x18(float p_time)
 		w.m_y = s * dir->m_z - c * dir->m_x;
 		w.FUN_004a4c80();
 		sMatrix33 mat;
-		mat.m_m[0][0] = w.m_x;
-		mat.m_m[0][1] = dir->m_x;
-		mat.m_m[0][2] = w.m_y * dir->m_z - w.m_z * dir->m_y;
-		mat.m_m[1][0] = w.m_y;
-		mat.m_m[1][1] = dir->m_y;
-		mat.m_m[1][2] = w.m_z * dir->m_x - w.m_x * dir->m_z;
-		mat.m_m[2][0] = w.m_z;
-		mat.m_m[2][1] = dir->m_z;
-		mat.m_m[2][2] = w.m_x * dir->m_y - w.m_y * dir->m_x;
+		sVec3 up = FUN_inline_SdCross(w, *dir);
+		mat.FUN_inline_SetColumn(0, w.m_x, w.m_y, w.m_z);
+		mat.FUN_inline_SetColumn(1, dir->m_x, dir->m_y, dir->m_z);
+		mat.FUN_inline_SetColumn(2, up.m_x, up.m_y, up.m_z);
 		sQuat rot;
 		rot.FUN_004a55f0(mat);
 		cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
@@ -302,8 +318,8 @@ int cSlizerDisk::VTable0x18(float p_time)
 		if (m_unk0x194f > g_unk0x533bdc) {
 			VTable0x60();
 		}
-		cMobileBody* kartBody = (cMobileBody*) ((char*) m_unk0x190->m_unk0x1e8 + 0x58);
-		sVec3* kartPos = kartBody->GetPos();
+		cObject* kart = (cObject*) m_unk0x190->m_unk0x1e8;
+		sVec3* kartPos = ((cMobileBody*) ((char*) kart + 0x58))->GetPos();
 		sVec3* pos = body->GetPos();
 		sVec3 d = *pos;
 		d -= *kartPos;
@@ -311,14 +327,7 @@ int cSlizerDisk::VTable0x18(float p_time)
 			VTable0x60();
 		}
 		float t = m_unk0x194f < g_unk0x57621c ? m_unk0x194f : g_unk0x57621c;
-		m_unk0x1bc = g_unk0x533bd4 - (g_unk0x576358 * g_unk0x576488) * t;
-		return 1;
-	}
-	if (m_unk0x184 == 5) {
-		m_unk0x194f = p_time + m_unk0x194f;
-		if (!(m_unk0x190->FUN_0044a4f0(0)->m_unk0x01 & 8) || m_unk0x194f > g_unk0x533be0) {
-			FUN_0048bb00();
-		}
+		m_unk0x1bc = g_unk0x533bd4 - (g_unk0x576488 * g_unk0x576358) * t;
 		return 1;
 	}
 	return result;
