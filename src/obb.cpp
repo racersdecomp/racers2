@@ -474,7 +474,7 @@ int cUnk0x505300::FUN_00506580(cUnk0x505300* p_other, float* p_rel, float* p_axi
 {
 	float axes[45];
 	float depths[15];
-	float scale = 1.0f;
+	float scale;
 	int i;
 	float* d;
 	float* v;
@@ -483,12 +483,14 @@ int cUnk0x505300::FUN_00506580(cUnk0x505300* p_other, float* p_rel, float* p_axi
 		return 0;
 	}
 
+	scale = 1.0f;
 	*p_depth = 1e6f;
-	d = depths;
-	v = axes;
-	for (i = 0; i < 15; i++, v += 3, d++) {
-		float lenSq = ((v[0] * v[0]) + (v[2] * v[2])) + (v[1] * v[1]); // rt6: the original's grouping (race culprit)
-		if (1e-7f <= lenSq) {
+	for (i = 0, d = depths, v = axes; i < 15; i++, v += 3, d++) {
+		float z = v[2];
+		float y = v[1];
+		float x = v[0];
+		float lenSq = ((x * x) + (z * z)) + (y * y); // rt6: the original's grouping (race culprit)
+		if (lenSq >= 1e-7f) {
 			float len = sqrtf(lenSq);
 			*d = *d / len;
 			if (*d < *p_depth) {
@@ -500,18 +502,15 @@ int cUnk0x505300::FUN_00506580(cUnk0x505300* p_other, float* p_rel, float* p_axi
 	}
 	scale = 1.0f / scale;
 	i = *p_index;
-	p_axis[0] = axes[i * 3];
-	p_axis[1] = axes[i * 3 + 1];
-	p_axis[2] = axes[i * 3 + 2];
+	*(sVec3*) p_axis = *(sVec3*) &axes[i * 3];
 	p_axis[0] = scale * p_axis[0];
 	p_axis[1] = scale * p_axis[1];
 	p_axis[2] = scale * p_axis[2];
-	if (((p_axis[2] * p_rel[2]) + (p_axis[1] * p_rel[1])) + (p_axis[0] * p_rel[0]) <= 0.0f) {
-		return 1;
+	if (((p_axis[2] * p_rel[2]) + (p_axis[1] * p_rel[1])) + (p_axis[0] * p_rel[0]) > 0.0f) {
+		p_axis[0] = p_axis[0] * -1.0f;
+		p_axis[1] = p_axis[1] * -1.0f;
+		p_axis[2] = p_axis[2] * -1.0f;
 	}
-	p_axis[0] = p_axis[0] * -1.0f;
-	p_axis[1] = p_axis[1] * -1.0f;
-	p_axis[2] = p_axis[2] * -1.0f;
 	return 1;
 }
 
@@ -651,41 +650,44 @@ void cUnk0x505300::FUN_00506b90(sVec3* p_out)
 // FUNCTION: LEGORACERS2 0x506cf0
 float cUnk0x505300::FUN_00506cf0(float* p_origin, float* p_dir)
 {
-	float* f = (float*) this;
+	sVec3* origin = (sVec3*) p_origin;
+	sVec3* dir = (sVec3*) p_dir;
+	float* h = &m_half.m_x;
+	sVec3* axis = m_axis;
 	float best = 1e7f;
-	bool found = false;
-	float* h = f + 12;
-	float* ax = f;
+	int found = 0;
 	int i;
 
+	// rt6: every chain is written with the original's grouping
 	for (i = 3; i != 0; i--) {
-		float nx = ax[3];
-		float ny = ax[4];
-		float nz = ax[5];
-		if (0.0f < ny * p_dir[1] + (nx * p_dir[0] + nz * p_dir[2])) {
-			nx = nx * -1.0f;
-			ny = ny * -1.0f;
-			nz = nz * -1.0f;
+		sVec3 n = *axis;
+		if (((n.m_z * dir->m_z) + (n.m_x * dir->m_x)) + (n.m_y * dir->m_y) > 0.0f) {
+			n.m_x = n.m_x * -1.0f;
+			n.m_y = n.m_y * -1.0f;
+			n.m_z = n.m_z * -1.0f;
 		}
-		float dn = ny * p_dir[1] + (nx * p_dir[0] + nz * p_dir[2]);
+		sVec3 rel = *origin;
+		rel.m_x = rel.m_x - m_centre.m_x;
+		rel.m_y = rel.m_y - m_centre.m_y;
+		rel.m_z = rel.m_z - m_centre.m_z;
+		float dn = ((n.m_z * dir->m_z) + (n.m_x * dir->m_x)) + (n.m_y * dir->m_y);
 		if (dn <= -1e-6f) {
-			// rt6: the original's grouping (z + y) + x
-			dn = (-*h - ((((p_origin[2] - f[2]) * nz) + ((p_origin[1] - f[1]) * ny)) + ((p_origin[0] - f[0]) * nx))) / dn;
-			if (dn < best) {
-				found = true;
-				best = dn;
+			float t = (-*h - (((rel.m_z * n.m_z) + (rel.m_y * n.m_y)) + (rel.m_x * n.m_x))) / dn;
+			if (t < best) {
+				best = t;
+				found = 1;
 			}
 		}
 		h++;
-		ax += 3;
+		axis++;
 	}
-	if (found) {
-		if (0.0f <= best) {
-			return best;
-		}
+	if (!found) {
 		return 0.0f;
 	}
-	return 0.0f;
+	if (best < 0.0f) {
+		return 0.0f;
+	}
+	return best;
 }
 
 // FUNCTION: LEGORACERS2 0x506e60
