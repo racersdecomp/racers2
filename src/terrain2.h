@@ -75,6 +75,9 @@ struct sTerrainCorner {
 };
 
 struct sTerrainTile {
+	// The original's `new sTerrainTile[n]` keeps the (dead) count of an emptied constructor loop.
+	sTerrainTile() {}
+
 	sVec3 m_centre;       // 0x00
 	short m_originX;      // 0x0c
 	short m_originY;      // 0x0e

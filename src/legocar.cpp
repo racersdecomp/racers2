@@ -678,6 +678,8 @@ int cLegoCar::VTable0x18(float p_time)
 	else {
 		float limit = (s * 10000.0f) + 10000.0f;
 		m_unk0x1a0 = limit;
+		// The original rounds (forward + 1) * limit to a float local before the product with f12.
+		float t = (FUN_inline_At<float>(this, 0x1f4) + 1.0f) * limit;
 		float f1 = FUN_inline_At<float>(m_unk0x1bc, 0x194);
 		float f3 = (float) ((bits >> 2) & 1) * 0.1f + (float) (bits & 1) * -0.1f;
 		float f12 = FUN_inline_At<float>(this, 0x218) + 1.0f;
@@ -688,7 +690,7 @@ int cLegoCar::VTable0x18(float p_time)
 			m_unk0x214 |= 4;
 			f12 = (f1 + f1) + f12;
 		}
-		float f13 = f12 * ((FUN_inline_At<float>(this, 0x1f4) + 1.0f) * limit);
+		float f13 = f12 * t;
 		float w = ((f12 * m_unk0x1a4) * f3) * f13;
 		if ((m_unk0x18c > 0.0f && w < 0.0f) || (m_unk0x18c < 0.0f && w > 0.0f)) {
 			m_unk0x18c = 0.0f;
@@ -765,6 +767,7 @@ int cLegoCar::VTable0x18(float p_time)
 	}
 	FUN_00444280();
 	FUN_00444310();
+	((cGameManager*) this)->FUN_00479030(); // the shared empty function (orig calls 0x479030 here)
 	FUN_00445640(speed);
 	params = m_unk0x1bc;
 	if ((FUN_inline_At<unsigned char>(params, 0xd8) & 4) && FUN_inline_At<int>(this, 0x1d8) != 0 && FUN_inline_At<short>(params, 0xf4) != 100) {
