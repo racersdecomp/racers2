@@ -73,14 +73,14 @@ struct sOverlayRenderState {
 struct sOverlaySpriteDesc {
 	sOverlaySpriteDesc() : m_color(0xffffffff), m_texture(0)
 	{
-		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
 		m_unk0x40 = 0;
 		m_unk0x44 = 0;
 		m_mode = 0;
 		m_viewport = 0;
 		m_layer = 0;
+		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
 	}
 
 	sVec2 m_rect[2];        // 0x00 top left, bottom right (screen fractions)
