@@ -1760,11 +1760,11 @@ void cHud::FUN_00432310(float p_time)
 		case 3:
 			kind = 1;
 			break;
-		case 4:
-			kind = -1;
-			break;
 		case 5:
 			kind = 2;
+			break;
+		case 4:
+			kind = -1;
 			break;
 		}
 	}
@@ -1779,11 +1779,11 @@ void cHud::FUN_00432310(float p_time)
 	case 0:
 		if (m_unk0x1d8 > 10) {
 			m_unk0x1dc = p_time * 0.1f + m_unk0x1dc;
-			if (g_unk0x530764 < m_unk0x1dc) {
+			if (m_unk0x1dc > g_unk0x530764) {
 				m_unk0x1dc = g_unk0x530764;
 			}
 		}
-		if (kind != 0 && m_unk0x1dc < m_unk0x1c8) {
+		if (kind != 0 && m_unk0x1c8 > m_unk0x1dc) {
 			if (m_unk0x1d4 == icon) {
 				alphaA = 1.0f;
 				rectA = icon + 7;
@@ -1883,7 +1883,7 @@ void cHud::FUN_00432310(float p_time)
 		if (wave > 1.0f) {
 			wave = 2.0f - wave;
 		}
-		scaleA = scaleB = (g_unk0x530774 - 1.0f) * wave + 1.0f;
+		scaleB = scaleA = (g_unk0x530774 - 1.0f) * wave + 1.0f;
 		if (m_unk0x1f0 == 0) {
 			alphaA = g_unk0x530770 * phase;
 			alphaB = (1.0f - phase) * g_unk0x530770;
@@ -1934,9 +1934,12 @@ apply:
 alpha:
 	m_sprites[14]->FUN_004b3050((int) (alphaA * 255.0f));
 	m_sprites[15]->FUN_004b3050((int) (alphaB * 255.0f));
-	sVec2* base = m_manager->m_positions.FUN_0042dd40(0xd);
-	sVec2 sizeA(base->m_x * scaleA, base->m_y * scaleA);
-	sVec2 sizeB(base->m_x * scaleB, base->m_y * scaleB);
+	cHudManager* mgr = m_manager;
+	sVec2* base = mgr->m_positions.FUN_0042dd40(0xd);
+	sVec2 sizeA = *base;
+	sVec2 sizeB = *base;
+	sizeA *= scaleA;
+	sizeB *= scaleB;
 	m_sprites[14]->FUN_004b2f30(&sizeA);
 	m_sprites[15]->FUN_004b2f30(&sizeB);
 }
