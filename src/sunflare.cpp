@@ -277,7 +277,7 @@ void cSunFlare::FUN_004aa790()
 					}
 
 					if (0.75f < edge) {
-						unsigned int a = (unsigned int) FUN_inline_FloatToInt((edge - 0.75f) * 4.0f * 255.0f) & 0xff;
+						unsigned int a = (unsigned int) FUN_inline_FloatToInt(((edge - 0.75f) * 4.0f) * 255.0f) & 0xff;
 						sColorBGRA color = *(sColorBGRA*) &m_color[0];
 						color.FUN_inline_Scale(a);
 						m_sprite[21]->FUN_004b3040((const unsigned int*) &color);
