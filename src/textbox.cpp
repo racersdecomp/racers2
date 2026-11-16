@@ -212,11 +212,40 @@ int cTextBox::VTable0x18(float p_dt)
 	return 1;
 }
 
+// sOverlaySpriteDesc as this function builds it: the texture handle and uv pair at 0x2c are a
+// sHudSprite (its sVec2 pair is built by the vector constructor iterator, 0x401020 / 0x409190).
+// SIZE 0x54
+struct sTextBoxSpriteDesc {
+	sTextBoxSpriteDesc() : m_color(0xffffffff)
+	{
+		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
+		m_unk0x40 = 0;
+		m_unk0x44 = 0;
+		m_mode = 0;
+		m_viewport = 0;
+		m_layer = 0;
+	}
+
+	sVec2 m_rect[2];        // 0x00
+	sVec2 m_clip[2];        // 0x10
+	float m_tileW;          // 0x20
+	float m_tileH;          // 0x24
+	unsigned int m_color;   // 0x28
+	sHudSprite m_texture;   // 0x2c
+	float m_unk0x40;        // 0x40
+	int m_unk0x44;          // 0x44
+	int m_mode;             // 0x48
+	int m_viewport;         // 0x4c
+	int m_layer;            // 0x50
+};
+
 // FUNCTION: LEGORACERS2 0x437dc0
 void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_size, int p_speaker,
 							int p_mode, int p_maxLines, int p_player)
 {
-	sHudVec2 size(p_size->m_x, p_size->m_y);
+	sVec2 size = *p_size;
 	cTextBoxResources* res = (cTextBoxResources*) g_unk0x554488;
 
 	m_speaker = p_speaker;
@@ -234,8 +263,8 @@ void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVe
 	m_variant = -1;
 
 	// The nine frame pieces, the icon and the cursor are sprites made from the templates.
-	sOverlaySpriteDesc desc;
-	desc.m_rect[1] = sVec2(g_unk0x56c028.m_x, g_unk0x56c028.m_y);
+	sTextBoxSpriteDesc desc;
+	desc.m_rect[1] = *(const sVec2*) &g_unk0x56c028;
 	desc.m_unk0x44 = 7;
 
 	const sTextBoxSpriteTemplate* tpl = &res->m_templates[40];
@@ -244,7 +273,7 @@ void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVe
 	do {
 		*(sTextBoxSpriteTemplate*) &desc.m_texture = *tpl;
 		if (*sprite == 0) {
-			*sprite = g_overlayManager.FUN_004b33b0(&desc);
+			*sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 		}
 		(*sprite)->FUN_004b3070(5);
 		sprite++;
@@ -253,13 +282,13 @@ void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVe
 	} while (i != 0);
 
 	if (m_sprites[9] == 0) {
-		m_sprites[9] = g_overlayManager.FUN_004b33b0(&desc);
+		m_sprites[9] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 	}
 	m_sprites[9]->FUN_004b3070(6);
 
 	*(sTextBoxSpriteTemplate*) &desc.m_texture = res->m_templates[49];
 	if (m_sprites[10] == 0) {
-		m_sprites[10] = g_overlayManager.FUN_004b33b0(&desc);
+		m_sprites[10] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 	}
 	m_sprites[10]->FUN_004b3070(6);
 
@@ -281,16 +310,16 @@ void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVe
 	} while (j != 0);
 
 	float height = (g_unk0x56bfc8.m_y + g_unk0x56bfd0.m_y) + FUN_004385c0(p_text, &size.m_x);
-	float minHeight = g_unk0x56c020.m_y + g_unk0x56c020.m_y + g_unk0x56c2d8.m_y;
-	if (height < minHeight) {
-		height = minHeight;
+	if (height < (g_unk0x56c020.m_y + g_unk0x56c020.m_y) + g_unk0x56c2d8.m_y) {
+		height = (g_unk0x56c020.m_y + g_unk0x56c020.m_y) + g_unk0x56c2d8.m_y;
 	}
 	if (size.m_y <= 0.0f) {
 		size.m_y = height;
 	}
 
-	sHudVec2 textPos((g_unk0x56c020.m_x + g_unk0x56c2d8.m_x) + m_x + g_unk0x56c2d0.m_x,
-					 m_y + g_unk0x56c2d0.m_y);
+	sVec2 textPos = *(const sVec2*) &m_x;
+	textPos.m_x = ((g_unk0x56c020.m_x + g_unk0x56c2d8.m_x) + textPos.m_x) + g_unk0x56c2d0.m_x;
+	textPos.m_y = textPos.m_y + g_unk0x56c2d0.m_y;
 
 	if (p_speaker == 0x3d || p_speaker == 0x3e) {
 		const char* name;
@@ -305,7 +334,7 @@ void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVe
 	} else {
 		m_text->FUN_004b3b10(g_textBoxSpeakers[p_speaker].m_textId, 0, 0);
 	}
-	m_text->FUN_004b3d40((const sVec2*) &textPos, -1);
+	m_text->FUN_004b3d40(&textPos, -1);
 	m_text->FUN_004b3df0((unsigned int*) &g_unk0x561714);
 
 	// The speaker's icon.
@@ -318,61 +347,62 @@ void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVe
 	if (icon == -1) {
 		m_sprites[9]->FUN_004b2e20(0);
 	} else {
-		sHudVec2 iconSize(g_unk0x56c2d8.m_x, g_unk0x56c2d8.m_y);
-		sHudVec2 iconPos(p_pos->m_x + g_unk0x56c020.m_x, p_pos->m_y + g_unk0x56c020.m_y);
-		*(sTextBoxSpriteTemplate*) &m_sprites[9]->m_desc.m_texture = res->m_templates[icon];
-		m_sprites[9]->FUN_004b2e40((const sVec2*) &iconPos);
-		m_sprites[9]->FUN_004b2f30((const sVec2*) &iconSize);
+		sVec2 iconSize = *(const sVec2*) &g_unk0x56c2d8;
+		sVec2 iconPos = *p_pos;
+		iconPos.m_x = iconPos.m_x + g_unk0x56c020.m_x;
+		iconPos.m_y = iconPos.m_y + g_unk0x56c020.m_y;
+		*(sTextBoxSpriteTemplate*) &m_sprites[9]->m_desc.m_texture =
+			((cTextBoxResources*) g_unk0x554488)->m_templates[icon];
+		m_sprites[9]->FUN_004b2e40(&iconPos);
+		m_sprites[9]->FUN_004b2f30(&iconSize);
 	}
 
 	// The frame: corners 0 - 3, top 4, right 5, bottom 6, left 7, centre 8.
-	const float frameX = g_unk0x56c028.m_x;
-	const float frameY = g_unk0x56c028.m_y;
-	sHudVec2 pos(p_pos->m_x, p_pos->m_y);
-	m_sprites[0]->FUN_004b2e40((const sVec2*) &pos);
-	pos.m_x = (size.m_x - frameX) + pos.m_x;
-	m_sprites[1]->FUN_004b2e40((const sVec2*) &pos);
-	pos.m_y = (size.m_y - frameY) + pos.m_y;
-	m_sprites[2]->FUN_004b2e40((const sVec2*) &pos);
+	sVec2 pos = *p_pos;
+	m_sprites[0]->FUN_004b2e40(&pos);
+	pos.m_x = (size.m_x - g_unk0x56c028.m_x) + pos.m_x;
+	m_sprites[1]->FUN_004b2e40(&pos);
+	pos.m_y = (size.m_y - g_unk0x56c028.m_y) + pos.m_y;
+	m_sprites[2]->FUN_004b2e40(&pos);
 	pos.m_x = p_pos->m_x;
-	m_sprites[3]->FUN_004b2e40((const sVec2*) &pos);
+	m_sprites[3]->FUN_004b2e40(&pos);
 
-	pos.m_x = p_pos->m_x;
-	pos.m_y = p_pos->m_y;
-	sHudVec2 edge(size.m_x - (frameX + frameX), frameY);
-	pos.m_x = pos.m_x + frameX;
-	m_sprites[4]->FUN_004b2e40((const sVec2*) &pos);
-	m_sprites[4]->FUN_004b2f30((const sVec2*) &edge);
-	pos.m_y = (size.m_y - frameY) + pos.m_y;
-	m_sprites[6]->FUN_004b2e40((const sVec2*) &pos);
-	m_sprites[6]->FUN_004b2f30((const sVec2*) &edge);
+	pos = *p_pos;
+	sVec2 edge;
+	edge.m_x = size.m_x - (g_unk0x56c028.m_x + g_unk0x56c028.m_x);
+	edge.m_y = g_unk0x56c028.m_y;
+	pos.m_x = pos.m_x + g_unk0x56c028.m_x;
+	m_sprites[4]->FUN_004b2e40(&pos);
+	m_sprites[4]->FUN_004b2f30(&edge);
+	pos.m_y = (size.m_y - g_unk0x56c028.m_y) + pos.m_y;
+	m_sprites[6]->FUN_004b2e40(&pos);
+	m_sprites[6]->FUN_004b2f30(&edge);
 
-	pos.m_x = p_pos->m_x;
-	pos.m_y = p_pos->m_y;
-	edge.m_x = frameX;
-	edge.m_y = size.m_y - (frameY + frameY);
-	pos.m_y = pos.m_y + frameY;
-	m_sprites[7]->FUN_004b2e40((const sVec2*) &pos);
-	m_sprites[7]->FUN_004b2f30((const sVec2*) &edge);
-	pos.m_x = (size.m_x - frameX) + pos.m_x;
-	m_sprites[5]->FUN_004b2e40((const sVec2*) &pos);
-	m_sprites[5]->FUN_004b2f30((const sVec2*) &edge);
+	pos = *p_pos;
+	edge.m_x = g_unk0x56c028.m_x;
+	edge.m_y = size.m_y - (g_unk0x56c028.m_y + g_unk0x56c028.m_y);
+	pos.m_y = pos.m_y + g_unk0x56c028.m_y;
+	m_sprites[7]->FUN_004b2e40(&pos);
+	m_sprites[7]->FUN_004b2f30(&edge);
+	pos.m_x = (size.m_x - g_unk0x56c028.m_x) + pos.m_x;
+	m_sprites[5]->FUN_004b2e40(&pos);
+	m_sprites[5]->FUN_004b2f30(&edge);
 
-	pos.m_x = p_pos->m_x;
-	pos.m_y = p_pos->m_y;
-	edge.m_x = size.m_x - (frameX + frameX);
-	edge.m_y = size.m_y - (frameY + frameY);
-	pos.m_x = pos.m_x + frameX;
-	pos.m_y = pos.m_y + frameY;
-	m_sprites[8]->FUN_004b2e40((const sVec2*) &pos);
-	m_sprites[8]->FUN_004b2f30((const sVec2*) &edge);
+	pos = *p_pos;
+	edge.m_x = size.m_x - (g_unk0x56c028.m_x + g_unk0x56c028.m_x);
+	edge.m_y = size.m_y - (g_unk0x56c028.m_y + g_unk0x56c028.m_y);
+	pos.m_x = pos.m_x + g_unk0x56c028.m_x;
+	pos.m_y = pos.m_y + g_unk0x56c028.m_y;
+	m_sprites[8]->FUN_004b2e40(&pos);
+	m_sprites[8]->FUN_004b2f30(&edge);
 
 	// The cursor in the lower right corner.
-	sHudVec2 cursorSize(g_unk0x56bfd0.m_x, g_unk0x56bfd0.m_y);
-	sHudVec2 cursorPos((size.m_x - g_unk0x56bfd0.m_x) * 0.5f + p_pos->m_x + g_unk0x56bfc8.m_x,
-					   ((size.m_y - g_unk0x56bfd0.m_y) - g_unk0x56bfc8.m_y) + p_pos->m_y);
-	m_sprites[10]->FUN_004b2e40((const sVec2*) &cursorPos);
-	m_sprites[10]->FUN_004b2f30((const sVec2*) &cursorSize);
+	sVec2 cursorPos = *p_pos;
+	sVec2 cursorSize = *(const sVec2*) &g_unk0x56bfd0;
+	cursorPos.m_x = ((size.m_x - g_unk0x56bfd0.m_x) * 0.5f + cursorPos.m_x) + g_unk0x56bfc8.m_x;
+	cursorPos.m_y = ((size.m_y - g_unk0x56bfd0.m_y) - g_unk0x56bfc8.m_y) + cursorPos.m_y;
+	m_sprites[10]->FUN_004b2e40(&cursorPos);
+	m_sprites[10]->FUN_004b2f30(&cursorSize);
 
 	FUN_00438c40();
 }

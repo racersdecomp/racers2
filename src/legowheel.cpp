@@ -89,8 +89,7 @@ int cLegoWheel::VTable0x20()
 	sWheelSurface* surface = (sWheelSurface*) ((char*) params + 0xe4);
 
 	if (car->m_unk0x1b0 > 0.0f) {
-		cMobileBody& selfBody = *this;
-		selfBody.VTable0x4c();
+		((cMobileBody*) ((char*) this + 0x58))->VTable0x4c();
 	}
 	if (m_unk0x2ac > 0) {
 		m_unk0x2ac--;
@@ -103,18 +102,22 @@ int cLegoWheel::VTable0x20()
 		return 1;
 	}
 
-	sVec3 force = sVec3Init(0, 0, 0);
+	sVec3 force;
+	force.m_x = 0.0f;
+	force.m_y = 0.0f;
+	force.m_z = 0.0f;
 	cMobileBody* body = (cMobileBody*) m_parent->m_unk0x54;
 	sMatrix33* bodyMatrix = body->GetMatrix();
 	sVec3 axis = m_unk0x204;
 	axis.FUN_004a4e00(*bodyMatrix);
-	cMobileBody& carBody = *car;
-	sVec3 carPos = *carBody.GetPos();
-	cUnk0x531adc* link = FUN_inline_Link();
-	unsigned int other = link->m_ends[0].m_body == (cUnk0x54RigidView*) body;
-	sUnk0x4cdd70* ground = &link->m_ends[other];
-	sUnk0x4cdd70* own = &link->m_ends[1 - other];
-	m_unk0x280 = link->m_ends[other].m_body->m_owner;
+	sVec3 carPos = *((cMobileBody*) ((char*) car + 0x58))->GetPos();
+	unsigned int other = 0;
+	if (FUN_inline_Link()->m_ends[0].m_body == (cUnk0x54RigidView*) body) {
+		other = 1;
+	}
+	sUnk0x4cdd70* ground = &FUN_inline_Link()->m_ends[other];
+	sUnk0x4cdd70* own = &FUN_inline_Link()->m_ends[1 - other];
+	m_unk0x280 = FUN_inline_Link()->m_ends[other].m_body->m_owner;
 
 	if (surface) {
 		cObject* terrain = (cObject*) g_unk0x53e3c0->m_unk0x48;
@@ -145,9 +148,11 @@ int cLegoWheel::VTable0x20()
 	sVec3 p = m_unk0x268;
 	p.FUN_004a4e00(*bodyMatrix);
 
-	float compression = (p.m_y + carPos.m_y - groundPoint.m_y) * axis.m_y
-		+ (p.m_z + carPos.m_z - groundPoint.m_z) * axis.m_z
-		+ axis.m_x * (p.m_x + carPos.m_x - groundPoint.m_x);
+	// The original's grouping: (x + z) + y.
+	sVec3 v = p;
+	v += carPos;
+	float compression = ((axis.m_x * (v.m_x - groundPoint.m_x)) + ((v.m_z - groundPoint.m_z) * axis.m_z))
+		+ ((v.m_y - groundPoint.m_y) * axis.m_y);
 	if (compression < 0.0f) {
 		compression = 0.0f;
 	}
@@ -158,16 +163,16 @@ int cLegoWheel::VTable0x20()
 		}
 	}
 
-	sVec3 bodyVel;
+	sVec3& bodyVel = v;
 	bodyVel.m_x = body->m_unk0xc0.m_x + (p.m_z * body->m_unk0xcc.m_y - p.m_y * body->m_unk0xcc.m_z);
 	bodyVel.m_y = (p.m_x * body->m_unk0xcc.m_z - p.m_z * body->m_unk0xcc.m_x) + body->m_unk0xc0.m_y;
 	bodyVel.m_z = (p.m_y * body->m_unk0xcc.m_x - p.m_x * body->m_unk0xcc.m_y) + body->m_unk0xc0.m_z;
 	sVec3 groundVel;
 	ground->FUN_004cdf10(&groundVel);
 
-	float f = (compression - m_unk0x228) * m_unk0x220
-		+ ((bodyVel.m_y - groundVel.m_y) * axis.m_y + (bodyVel.m_z - groundVel.m_z) * axis.m_z
-			+ (bodyVel.m_x - groundVel.m_x) * axis.m_x) * m_unk0x224;
+	float f = ((compression - m_unk0x228) * m_unk0x220)
+		+ ((((bodyVel.m_x - groundVel.m_x) * axis.m_x) + ((bodyVel.m_z - groundVel.m_z) * axis.m_z))
+			+ ((bodyVel.m_y - groundVel.m_y) * axis.m_y)) * m_unk0x224;
 	if (f > 0.0f) {
 		if (f > g_unk0x531ae0) {
 			f = 25000.0f;
@@ -176,7 +181,8 @@ int cLegoWheel::VTable0x20()
 		force.m_y = axis.m_y * f;
 		force.m_z = axis.m_z * f;
 	}
-	if (force.FUN_inline_Dot(m_unk0x240) <= 0.0f) {
+	sVec3* normal = &m_unk0x240;
+	if (((force.m_z * normal->m_z) + (force.m_y * normal->m_y)) + (force.m_x * normal->m_x) <= 0.0f) {
 		force = sVec3Init(0, 0, 0);
 		compression = m_unk0x228;
 		f = 0.0f;
@@ -185,14 +191,16 @@ int cLegoWheel::VTable0x20()
 	float friction = m_unk0x22c;
 	sQuat q;
 	FUN_004cd2d0(&q, 0);
-	sQuat bodyRot;
-	bodyRot.FUN_004a55f0(*bodyMatrix);
-	q.FUN_004a5500(bodyRot);
+	{
+		sQuat bodyRot;
+		bodyRot.FUN_004a55f0(*bodyMatrix);
+		q.FUN_004a5500(bodyRot);
+	}
 	sMatrix33 m;
 	m.FUN_004a4d30(&q);
 
 	sVec3 rel;
-	link->FUN_004cd8c0(&rel);
+	FUN_inline_Link()->FUN_004cd8c0(&rel);
 	rel.m_x = rel.m_x * -1.0f;
 	rel.m_y = rel.m_y * -1.0f;
 	rel.m_z = rel.m_z * -1.0f;
@@ -203,12 +211,14 @@ int cLegoWheel::VTable0x20()
 	float spin = m_unk0x260 * m_unk0x21c;
 	m_unk0x288 = spinAxis;
 	m_unk0x288 *= spin;
-	rel += m_unk0x288;
+	rel.m_x = rel.m_x + m_unk0x288.m_x;
+	rel.m_y = rel.m_y + m_unk0x288.m_y;
+	rel.m_z = rel.m_z + m_unk0x288.m_z;
 
-	float normalPart = -rel.FUN_inline_Dot(m_unk0x240);
-	rel.m_x = normalPart * m_unk0x240.m_x + rel.m_x;
-	rel.m_y = normalPart * m_unk0x240.m_y + rel.m_y;
-	rel.m_z = normalPart * m_unk0x240.m_z + rel.m_z;
+	float normalPart = -(((rel.m_z * normal->m_z) + (rel.m_y * normal->m_y)) + (rel.m_x * normal->m_x));
+	rel.m_x = normalPart * normal->m_x + rel.m_x;
+	rel.m_y = normalPart * normal->m_y + rel.m_y;
+	rel.m_z = normalPart * normal->m_z + rel.m_z;
 
 	m_unk0x284 = (float) sqrt(rel.FUN_00431ef0(rel));
 	sVec3 sideForce = sVec3Init(0, 0, 0);
@@ -228,19 +238,21 @@ int cLegoWheel::VTable0x20()
 			* m_unk0x21c);
 	}
 
-	own->m_local.m_y = own->m_local.m_y * m_unk0x234;
+	{
+		sVec3 local = own->m_local;
+		local.m_y = local.m_y * m_unk0x234;
+		own->m_local = local;
+	}
 	own->FUN_004cdec0();
 
 	int front = m_unk0x238 == 0x40 || m_unk0x238 == 0x80;
-	link->m_unk0x5c.m_x = force.m_x;
-	link->m_unk0x5c.m_y = force.m_y;
-	link->m_unk0x5c.m_z = force.m_z;
+	FUN_inline_Link()->m_unk0x5c = force;
 	if ((car->m_unk0x1ac & 8) != 8) {
-		link->m_unk0x5c.m_x = sideForce.m_x + link->m_unk0x5c.m_x;
-		link->m_unk0x5c.m_y = sideForce.m_y + link->m_unk0x5c.m_y;
-		link->m_unk0x5c.m_z = sideForce.m_z + link->m_unk0x5c.m_z;
+		FUN_inline_Link()->m_unk0x5c.m_x = sideForce.m_x + FUN_inline_Link()->m_unk0x5c.m_x;
+		FUN_inline_Link()->m_unk0x5c.m_y = sideForce.m_y + FUN_inline_Link()->m_unk0x5c.m_y;
+		FUN_inline_Link()->m_unk0x5c.m_z = sideForce.m_z + FUN_inline_Link()->m_unk0x5c.m_z;
 	}
-	link->FUN_004cd910(0);
+	FUN_inline_Link()->FUN_004cd910(0);
 
 	sWheelSurface* carSurface = (sWheelSurface*) car->m_unk0x1d4;
 	if (carSurface->m_flags.m_bit1) {
@@ -249,13 +261,13 @@ int cLegoWheel::VTable0x20()
 		colour[1] = 0xc8;
 		colour[2] = 0xc8;
 		colour[3] = 0x20;
-		m_unk0x2b0.FUN_0044c340(&groundPoint, &m_unk0x240, colour, m_unk0x284);
+		m_unk0x2b0.FUN_0044c340(&groundPoint, normal, colour, m_unk0x284);
 	}
 	else {
 		m_unk0x2b0.FUN_0044c4b0();
 	}
 	if (carSurface->m_flags.m_bit0 && front) {
-		m_unk0x2b0.FUN_0044c4f0(&groundPoint, &m_unk0x240);
+		m_unk0x2b0.FUN_0044c4f0(&groundPoint, normal);
 	}
 	else {
 		m_unk0x2b0.FUN_0044c4d0();
@@ -264,27 +276,18 @@ int cLegoWheel::VTable0x20()
 	if (front && params) {
 		unsigned int fast = 0;
 		int moving = FUN_inline_At<float>(params, 0x194) != 0.0f;
-		int go = 1;
-		sVec3* driverVel = &((cMobileBody*) FUN_inline_At<cObject*>(params, 0x1e8))->m_unk0xc0;
-		if (FUN_inline_At<float>(car, 0x218) == 0.0f
-			|| (float) sqrt(driverVel->m_z * driverVel->m_z + driverVel->m_y * driverVel->m_y + driverVel->m_x * driverVel->m_x)
+		if (FUN_inline_At<float>(car, 0x218) != 0.0f
+			&& (float) sqrt(((sVec3*) ((char*) FUN_inline_At<cObject*>(params, 0x1e8) + 0x118))->FUN_inline_LengthSq())
 					* g_unk0x531a28
-				<= 50.0f) {
-			if (!moving) {
-				go = 0;
-			}
-		}
-		else {
+				> 50.0f) {
 			fast = 1;
 		}
-		if (go) {
+		if (fast || moving) {
 			cObject* driver = FUN_inline_At<cObject*>(params, 0x1e8);
 			sMatrix33 mat;
 			mat.FUN_004a4d30(&driver->m_unk0x48->m_rot);
 			sVec3 dir;
-			dir.m_x = mat.m_m[0][0];
-			dir.m_y = mat.m_m[1][0];
-			dir.m_z = mat.m_m[2][0];
+			dir.FUN_inline_Set(mat.m_m[0][0], mat.m_m[1][0], mat.m_m[2][0]);
 			if (dir.m_y > 0.25f) {
 				((cRageFlame*) g_unk0x55449c->m_unk0x88)->FUN_004766c0(&groundPoint, &dir, (cUnk0x54*) (cMobileBody*) this, fast);
 			}
