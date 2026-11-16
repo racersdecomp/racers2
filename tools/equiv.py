@@ -2386,6 +2386,149 @@ def check_function(model, oaddr, opts, keep=None):
     return res
 
 
+# ----------------------------------------------------------------------------------------------
+# Verdict cache (perfB2): a function whose test inputs are unchanged is not retested
+# ----------------------------------------------------------------------------------------------
+# The key covers everything check_function's verdict depends on, made independent of where the linker put our
+# function (so the land's merged build hits what the branch's own precheck tested), with every address that is
+# normalised away replaced by what it denotes:
+#   - this file's bytes, the options, the harness file, --bss, the prototype, the original address and size;
+#   - our code AFTER pair_operands (absolute operands rewritten to original addresses), with offsets inside the
+#     function / its switch tables made function-relative, branch/call displacements out of the function replaced
+#     by (paired original callee, or our raw address) + the bytes that callee pops (retn);
+#   - the content (32 bytes) of every location of OUR image the code addresses in .rdata/.data (float literals,
+#     unpaired globals), and of its switch tables (entries made function-relative);
+#   - dshift (where our data sits in the emulator).
+# Something not normalised stays a raw address: a layout change then only causes a miss, never a stale hit.
+# Only complete runs are stored (all trials, or a DIFFERENT that stopped early); SKIPPED and tool errors never.
+# LR2_EQUIV_CACHE=0 or --no-cache disables it; <shared>/notes/equiv_cache/<k[:2]>/<k>.json.
+_TOOL_SHA = None
+
+
+def _tool_sha():
+    global _TOOL_SHA  # pylint: disable=global-statement
+    if _TOOL_SHA is None:
+        import hashlib
+        _TOOL_SHA = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    return _TOOL_SHA
+
+
+def verdict_key(model, oaddr, opts, bss):
+    """-> hex key, or None when the function cannot be keyed (the normal check then runs)."""
+    import hashlib
+    raddr = model.o2r.get(oaddr)
+    osize = model.ofuncs.get(oaddr)
+    rsize = model.rsize.get(raddr) if raddr is not None else None
+    if raddr is None or not osize or not rsize or model.rstub.get(oaddr):
+        return None
+    raw = Side(model, "ours", raddr, rsize)            # unpatched (our own addresses)
+    ours = Side(model, "ours", raddr, rsize)
+    orig = Side(model, "orig", oaddr, osize)
+    pair_operands(model, ours, orig)
+    lo, hi = raddr, raddr + rsize
+    tab_hi = hi
+    for t in raw.tables:
+        if lo <= t < hi + 0x1000:
+            tab_hi = max(tab_hi, t + 4)
+    toks = []
+    code = bytearray(ours.code)
+    img = model.ours
+
+    def content(v, n=32):
+        try:
+            return img.read(v, n).hex()
+        except Exception:  # pylint: disable=broad-except
+            return "?"
+    for a in raw.order:
+        ri = raw.ins[a]
+        for v, k, off in ri.absv:
+            p = a - raddr + off
+            if not (0 <= p and p + 4 <= len(code)):
+                continue
+            pv = struct.unpack("<I", bytes(code[p:p + 4]))[0]
+            if img.in_text(v) and lo <= v < tab_hi:
+                code[p:p + 4] = b"\0\0\0\0"
+                toks.append(("self", p, v - raddr))
+            elif pv == v and img.in_text(v):
+                toks.append(("text", p, v))                         # unpaired code address: raw (layout-dependent)
+            if img.in_data(v):
+                # what the emulator may read from OUR image: the operand's own bytes (a whole window when the
+                # access is indexed: a table). A paired location is read from the original and its address in the
+                # code is already the original's. An unpaired READ-ONLY constant (pooled float literals) is
+                # identified by its content alone (its address follows the layout); writable data keeps its address.
+                paired = pv not in (v, (v + model.dshift) & 0xFFFFFFFF)
+                size, indexed = 4, False
+                for o in ri.ops:
+                    if o.type == cx.X86_OP_MEM and u32(o.mem.disp) == v:
+                        size, indexed = max(o.size, 1), bool(o.mem.index)
+                n = 64 if indexed else max(size, 4)
+                if not paired and v < img.secs[".data"][0]:
+                    code[p:p + 4] = b"\0\0\0\0"
+                    toks.append(("rodata", p, content(v, n), ri.mn))
+                else:
+                    toks.append(("data", p, content(v, n)))
+        if ri.kind in ("call", "jmp", "jcc") and ri.target is not None and not lo <= ri.target < hi \
+                and ri.size >= 5:
+            p = a - raddr + ri.size - 4
+            code[p:p + 4] = b"\0\0\0\0"
+            t = ri.target
+            o = model.tr(t)
+            if o is None:
+                o = ours.aligned_code.get(t)
+            o = model.fold.get(o, o) if o is not None else ("ours", t)
+            toks.append(("call", p, repr(o), model.retn("ours", t)))
+    for t in raw.tables:
+        if lo <= t < tab_hi:
+            ent = []
+            for q in range(t, t + 4 * 256, 4):
+                try:
+                    e = struct.unpack("<I", img.read(q, 4))[0]
+                except Exception:  # pylint: disable=broad-except
+                    break
+                if not lo <= e < hi:
+                    break
+                ent.append(e - raddr)
+            toks.append(("table", t - raddr, ent))
+        else:
+            toks.append(("xtable", t, content(t, 64)))
+    proto = model.protos.get(oaddr)
+    hfile = Path(opts.harness).read_bytes().hex() if opts.harness else ""
+    h = hashlib.sha256()
+    for part in (_tool_sha(), json.dumps(sorted((k, repr(v)) for k, v in opts.__dict__.items())), bss, hfile,
+                 repr(proto and (proto.ret, proto.conv, tuple(proto.params), proto.known)), oaddr, osize, rsize,
+                 model.dshift, model.retn("ours", raddr), bytes(code).hex(), repr(toks)):
+        h.update(str(part).encode())
+        h.update(b"\x00")
+    return h.hexdigest()
+
+
+def cache_dir(model):
+    return Path(model.shared) / "notes" / "equiv_cache"
+
+
+def cache_get(model, key):
+    try:
+        return json.loads((cache_dir(model) / key[:2] / (key + ".json")).read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def cache_put(model, key, res, opts):
+    v = res.get("verdict", "")
+    if v in ("SKIPPED", "") or "trace" in res:
+        return
+    if res.get("trials", 0) < opts.trials and v != "DIFFERENT":
+        return            # cut by the time budget (machine under load): a weaker test, not stored
+    d = cache_dir(model) / key[:2]
+    try:
+        d.mkdir(parents=True, exist_ok=True)
+        tmp = d / (key + ".%d.tmp" % os.getpid())
+        tmp.write_text(json.dumps(dict(res, cache_key=key, cached_at=time.strftime("%Y-%m-%dT%H:%M:%S"))))
+        os.replace(tmp, d / (key + ".json"))
+    except OSError:
+        pass
+
+
 def dump_trial(model, oaddr, opts):
     keep = {}
     res = check_function(model, oaddr, opts, keep)
@@ -2479,6 +2622,7 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--json")
+    ap.add_argument("--no-cache", action="store_true", help="ignore and do not fill the verdict cache (LR2_EQUIV_CACHE=0)")
     ap.add_argument("--nargs", type=int, default=4)
     ap.add_argument("--ret", choices=("eax", "st0", "none", "edx:eax", "al", "ax"))
     ap.add_argument("--harness")
@@ -2528,32 +2672,63 @@ def main():
         ap.error("no functions given")
     t0 = time.time()
     results = []
-    try:   # draw our threads from the machine-wide CPU budget (tools/slots.py, class "equiv")
-        import atexit
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        import slots
-        # a land/ship sets LR2_SLOT_CLASS=verify so its check is not starved by game launches; never ask for
-        # more than half the budget, or a busy machine can keep this waiting indefinitely
-        a.jobs = max(1, min(a.jobs, slots.cpu_budget() // 2)) if hasattr(slots, "cpu_budget") else min(a.jobs, 10)
-        _held = slots.acquire("-", 0, 0, a.jobs if len(addrs) > 1 else 1, os.environ.get("LR2_SLOT_CLASS", "equiv"), quiet=True, cmd="equiv.py")
-        if _held:
-            atexit.register(_held.release)
-    except Exception:
-        pass
+    # verdict cache (perfB2): key every function in this process with one Model, run only the misses
+    use_cache = not a.no_cache and os.environ.get("LR2_EQUIV_CACHE", "1") != "0"
+    keys, model0 = {}, None
+    if use_cache:
+        model0 = Model(bdir, a.bss)
+        todo = []
+        for ad in addrs:
+            try:
+                k = verdict_key(model0, ad, opts, a.bss)
+            except Exception:  # pylint: disable=broad-except
+                k = None
+            hit = cache_get(model0, k) if k else None
+            if hit and hit.get("address") == f"{ad:#x}":
+                hit = dict(hit, cached=True)
+                results.append(hit)
+                print(f"  {hit['address']:>9} {hit['verdict']:<10} (cached {hit.get('cached_at', '')}) "
+                      f"{hit.get('description') or hit.get('reason') or ''}"[:200], flush=True)
+            else:
+                keys[ad] = k
+                todo.append(ad)
+        print(f"equiv cache: {len(addrs) - len(todo)} hit(s), {len(todo)} to test", flush=True)
+        addrs = todo
+    a.jobs = max(1, min(a.jobs, len(addrs)))     # perfB2: never more workers (each loads a ~15 s Model) than functions
+    if addrs:
+        try:   # draw our threads from the machine-wide CPU budget (tools/slots.py, class "equiv")
+            import atexit
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import slots
+            # a land/ship sets LR2_SLOT_CLASS=verify so its check is not starved by game launches; never ask for
+            # more than half the budget, or a busy machine can keep this waiting indefinitely
+            a.jobs = max(1, min(a.jobs, slots.cpu_budget() // 2)) if hasattr(slots, "cpu_budget") else min(a.jobs, 10)
+            _held = slots.acquire("-", 0, 0, a.jobs if len(addrs) > 1 else 1, os.environ.get("LR2_SLOT_CLASS", "equiv"), quiet=True, cmd="equiv.py")
+            if _held:
+                atexit.register(_held.release)
+        except Exception:
+            pass
+
+    def done(r):
+        results.append(r)
+        k = keys.get(int(r["address"], 16))
+        if k and model0 is not None:
+            cache_put(model0, k, r, opts)
+        print(f"  {r['address']:>9} {r['verdict']:<10} {r.get('description') or r.get('reason') or ''}"[:200], flush=True)
     if a.jobs > 1 and len(addrs) > 1:
-        Model(bdir, a.bss)          # fail here, not in every respawned worker
+        if model0 is None:
+            Model(bdir, a.bss)          # fail here, not in every respawned worker
         with multiprocessing.Pool(a.jobs, initializer=_init, initargs=(str(bdir), a.bss, os.getpid())) as pool:
             for r in pool.imap_unordered(_work, [(ad, opts) for ad in addrs]):
-                results.append(r)
-                print(f"  {r['address']:>9} {r['verdict']:<10} {r.get('description') or r.get('reason') or ''}"[:200],
-                      flush=True)
-    else:
-        _init(str(bdir), a.bss)
+                done(r)
+    elif addrs:
+        global _MODEL  # pylint: disable=global-statement
+        if model0 is not None:
+            _MODEL = model0
+        else:
+            _init(str(bdir), a.bss)
         for ad in addrs:
-            r = _work((ad, opts))
-            results.append(r)
-            print(f"  {r['address']:>9} {r['verdict']:<10} {r.get('description') or r.get('reason') or ''}"[:200],
-                  flush=True)
+            done(_work((ad, opts)))
     for r in results:
         ad = int(r["address"], 16)
         if ad in sim:
