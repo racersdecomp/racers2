@@ -1130,28 +1130,25 @@ int cAIObject::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x449750
 int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, float p_height)
 {
-	cMobileBody& body = *p_camera;
 	if (((cAIPlayerStates*) cCinematicManager::FUN_0045ba20())->FUN_0045c210(AF(int, 0x58)) == 1) {
 		return 0;
 	}
-	cCarAICar* car = (cCarAICar*) m_unk0x1e8;
+	// The car (m_unk0x1e8) is re-read at every use in the original.
 	if ((FUN_inline_AIView()->m_unk0x17c->m_unk0x178 & 0x400) != 0) {
-		sVec3 position = *car->m_body.VTable0x14();
+		sVec3 position = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
 		int blocked = (int) g_unk0x5544bc->FUN_0043dc40(&position);
 		int cond = (blocked == 0 && (m_unk0xd8 & 4) == 0) ? 1 : 0;
-		if (cond == AF(int, 0x1bc)) {
-			if (0 < AF(int, 0x1c0)) {
-				AF(int, 0x1c0) = AF(int, 0x1c0) - 1;
-			}
-		}
-		else {
+		if (cond != AF(int, 0x1bc)) {
 			int count = AF(int, 0x1c0) + 1;
 			AF(int, 0x1c0) = count;
-			if (4 < count) {
+			if (count >= 5) {
 				AF(int, 0x1c0) = 0;
 				AF(int, 0x1bc) = AF(int, 0x1bc) == 0;
 				AF(int, 0xac) = 1;
 			}
+		}
+		else if (0 < AF(int, 0x1c0)) {
+			AF(int, 0x1c0) = AF(int, 0x1c0) - 1;
 		}
 		if (AF(int, 0x1bc) != 0) {
 			sVec3 dir;
@@ -1169,16 +1166,17 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 				}
 			}
 			sVec3 target = position;
-			float distance = (((float) sqrt(car->m_unk0x118.FUN_00431ef0(car->m_unk0x118)) * 2.2374146f) * 0.4f) + 24.0f;
-			p_distance = distance;
+			sVec3* vel = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
+			p_distance = (((float) sqrt(vel->FUN_00431ef0(*vel)) * 2.2374146f) * 0.4f) + 24.0f;
 			if (FUN_inline_AIGame()->m_unk0x0c == 2 && 32.0f < p_distance) {
 				p_distance = 32.0f;
 			}
 			target.m_y = target.m_y + p_distance;
 			p_camera->FUN_004bb120(&target, &position, &dir);
-			sMatrix33* matrix = car->m_body.VTable0x18();
-			float sideways = matrix->m_m[2][0] * p_distance * 0.5f;
-			float forward = matrix->m_m[0][0] * p_distance * 0.66666f;
+			sMatrix33* matrix = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x18();
+			float forward = matrix->m_m[0][0];
+			float sideways = (matrix->m_m[2][0] * p_distance) * 0.5f;
+			forward = (forward * p_distance) * 0.66666f;
 			if (FUN_inline_AIGame()->m_unk0x00 == 1) {
 				sideways = sideways * 0.5f;
 				forward = forward * 0.5f;
@@ -1191,27 +1189,20 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 				target.m_x = target.m_x + sideways;
 				target.m_z = target.m_z - forward;
 			}
-			if (AF(int, 0xac) == 0) {
-				target.m_x = target.m_x * 0.1f;
-				target.m_y = target.m_y * 0.1f;
-				target.m_z = target.m_z * 0.1f;
-				AF(float, 0x180) = AF(float, 0x180) * 0.9f;
-				AF(float, 0x184) = AF(float, 0x184) * 0.9f;
-				AF(float, 0x188) = AF(float, 0x188) * 0.9f;
-				target.m_x = target.m_x + AF(float, 0x180);
-				target.m_y = target.m_y + AF(float, 0x184);
-				target.m_z = target.m_z + AF(float, 0x188);
-			}
-			else {
+			if (AF(int, 0xac) != 0) {
 				AF(int, 0xac) = 0;
 			}
-			body.SetPos(&target);
-			sVec3* newPosition = body.GetPos();
-			AF(sVec3, 0x180) = *newPosition;
+			else {
+				target *= 0.1f;
+				AF(sVec3, 0x180) *= 0.9f;
+				target += AF(sVec3, 0x180);
+			}
+			cMobileBody* body = (cMobileBody*) ((char*) p_camera + 0x58);
+			body->SetPos(&target);
+			AF(sVec3, 0x180) = target;
+			AF(sVec3, 0x180) = *body->GetPos();
 			AF(sVec3, 0x168) = target;
-			AF(float, 0x168) = AF(float, 0x168) - position.m_x;
-			AF(float, 0x16c) = AF(float, 0x16c) - position.m_y;
-			AF(float, 0x170) = AF(float, 0x170) - position.m_z;
+			AF(sVec3, 0x168) -= position;
 			*p_result = 1;
 			return 1;
 		}
@@ -1219,26 +1210,26 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 	if (FUN_inline_AIGame()->m_unk0x00 == 1) {
 		p_height = p_height * 0.7f;
 	}
-	if (g_unk0x554450 == 4) {
+	switch (g_unk0x554450) {
+	case 4:
 		if (FUN_inline_AIMode()->m_unk0x58 < 2) {
 			p_distance = p_distance * 1.5f;
 			p_height = 0.0f;
 		}
+		break;
+	case 5:
+		if (FUN_inline_AIBattle()->m_unk0x58 < 3) {
+			p_distance = p_distance * 1.5f;
+			p_height = 0.0f;
+		}
+		break;
 	}
-	else if (g_unk0x554450 == 5 && FUN_inline_AIBattle()->m_unk0x58 < 3) {
-		p_distance = p_distance * 1.5f;
-		p_height = 0.0f;
-	}
-	sVec3 pos = *car->m_body.VTable0x14();
-	sMatrix33* matrix = car->m_body.VTable0x18();
+	sVec3 pos = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
+	sMatrix33* matrix = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x18();
 	sVec3 forward;
-	forward.m_x = matrix->m_m[0][2];
-	forward.m_y = matrix->m_m[1][2];
-	forward.m_z = matrix->m_m[2][2];
+	forward.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	sVec3 up;
-	up.m_x = matrix->m_m[0][1];
-	up.m_y = matrix->m_m[1][1];
-	up.m_z = matrix->m_m[2][1];
+	up.FUN_inline_Set(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
 	sVec3 lift;
 	lift.m_x = 0.0f;
 	lift.m_y = 1.0f;
@@ -1249,40 +1240,38 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 			lift = up;
 		}
 		else {
-			lift.m_x = up.m_x * s + 0.0f;
-			lift.m_y = up.m_y * s + (1.0f - s);
-			lift.m_z = up.m_z * s + 0.0f;
+			lift.FUN_inline_Set(0.0f, 1.0f - s, 0.0f);
+			lift.m_x = up.m_x * s + lift.m_x;
+			lift.m_y = up.m_y * s + lift.m_y;
+			lift.m_z = up.m_z * s + lift.m_z;
 			lift.FUN_004a4c80();
 		}
 	}
-	if ((float) fabs(lift.m_x - forward.m_x) > 0.0001f || (float) fabs(lift.m_y - forward.m_y) > 0.0001f
-		|| (float) fabs(lift.m_z - forward.m_z) > 0.0001f) {
-		AF(float, 0x174) = forward.m_x;
-		AF(float, 0x178) = forward.m_y;
-		AF(float, 0x17c) = forward.m_z;
+	if (!((float) fabs(lift.m_x - forward.m_x) > 0.0001f) && !((float) fabs(lift.m_y - forward.m_y) > 0.0001f)
+		&& !((float) fabs(lift.m_z - forward.m_z) > 0.0001f)) {
+		forward = FUN_inline_Vec3(0.0f, 0.0f, -1.0f);
 	}
 	else {
-		forward.m_x = 0.0f;
-		forward.m_y = 0.0f;
-		forward.m_z = -1.0f;
+		AF(sVec3, 0x174) = forward;
 	}
 	pos.m_x = lift.m_x * 3.0f + pos.m_x;
 	pos.m_y = lift.m_y * 3.0f + pos.m_y;
 	pos.m_z = lift.m_z * 3.0f + pos.m_z;
-	sVec3 current;
-	current.m_x = AF(float, 0x180);
-	current.m_y = AF(float, 0x184);
-	current.m_z = AF(float, 0x188);
-	float raise = p_distance * p_height * 0.5f;
+	sVec3 current = AF(sVec3, 0x180);
+	float raise = (p_distance * p_height) * 0.5f;
 	float back = -p_distance;
 	sVec3 want;
-	want.m_x = up.m_x * raise + back * forward.m_x + pos.m_x;
-	want.m_y = up.m_y * raise + forward.m_y * back + pos.m_y;
-	want.m_z = up.m_z * raise + back * forward.m_z + pos.m_z;
-	sVec3 offset;
-	if (AF(int, 0xac) == 0) {
-		float along = forward.m_x * car->m_unk0x118.m_x + forward.m_y * car->m_unk0x118.m_y
-					  + forward.m_z * car->m_unk0x118.m_z;
+	want.m_x = (up.m_x * raise + back * forward.m_x) + pos.m_x;
+	want.m_y = (up.m_y * raise + forward.m_y * back) + pos.m_y;
+	want.m_z = (up.m_z * raise + back * forward.m_z) + pos.m_z;
+	if (AF(int, 0xac) != 0) {
+		AF(int, 0xac) = 0;
+	}
+	else {
+		sVec3 offset = want;
+		offset -= current;
+		sVec3* vel = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
+		float along = ((forward.m_z * vel->m_z) + (forward.m_y * vel->m_y)) + (forward.m_x * vel->m_x);
 		float blend = 0.04f;
 		if (along < 0.0f) {
 			blend = along * -0.01f;
@@ -1291,27 +1280,19 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 			}
 			blend = blend + 0.04f;
 		}
-		float x = current.m_x + (want.m_x - current.m_x) * blend;
-		offset.m_x = x - pos.m_x;
-		offset.m_y = ((want.m_y - current.m_y) * blend + current.m_y) - pos.m_y;
-		offset.m_z = ((want.m_z - current.m_z) * blend + current.m_z) - pos.m_z;
-		float length = (float) sqrt(offset.m_z * offset.m_z + offset.m_y * offset.m_y + offset.m_x * offset.m_x);
+		offset *= blend;
+		current += offset;
+		offset = current;
+		offset -= pos;
+		float length = (float) sqrt(offset.FUN_inline_LengthSqXyz());
 		if (p_distance * 1.5f < length) {
-			float scale = (p_distance * 1.5f) / length;
-			offset.m_x = scale * offset.m_x;
-			offset.m_y = offset.m_y * scale;
-			offset.m_z = offset.m_z * scale;
+			offset *= (p_distance * 1.5f) / length;
 		}
-		want.m_x = offset.m_x + pos.m_x;
-		want.m_y = offset.m_y + pos.m_y;
-		want.m_z = offset.m_z + pos.m_z;
-	}
-	else {
-		AF(int, 0xac) = 0;
+		want = pos;
+		want += offset;
 	}
 	p_camera->FUN_004bb120(&want, &pos, &lift);
-	sVec3* newPosition = body.GetPos();
-	AF(sVec3, 0x180) = *newPosition;
+	AF(sVec3, 0x180) = *((cMobileBody*) ((char*) p_camera + 0x58))->GetPos();
 	if ((m_unk0xd8 & 0x100) != 0) {
 		// the original overwrites want with the eye and pos with the look-at point, and the final
 		// offset below is taken from the overwritten values
@@ -1324,22 +1305,20 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 		p_camera->FUN_004bb120(&want, &pos, &lift);
 	}
 	unsigned int cameraFlags = FUN_inline_AIView()->m_unk0x17c->m_unk0x178;
-	if ((cameraFlags & 0x1000) == 0 || (cameraFlags & 0x400) != 0) {
-		p_camera->m_fov = 90.0f;
-	}
-	else {
-		float speed = ((float) sqrt(car->m_unk0x118.FUN_inline_LengthSqXyz()) * 2.2374146f) * 0.0076923077f;
+	if ((cameraFlags & 0x1000) != 0 && (cameraFlags & 0x400) == 0) {
+		float speed = ((float) sqrt(((cCarAICar*) m_unk0x1e8)->m_unk0x118.FUN_inline_LengthSq()) * 2.2374146f) * 0.0076923077f;
 		if (1.0f < speed) {
 			speed = 1.0f;
 		}
-		float fov = AF(float, 300) * 0.75f + (speed * 50.0f + 90.0f) * 0.25f;
+		float fov = (speed * 50.0f + 90.0f) * 0.25f + AF(float, 300) * 0.75f;
 		AF(float, 300) = fov;
 		p_camera->m_fov = fov;
 	}
+	else {
+		p_camera->m_fov = 90.0f;
+	}
 	AF(sVec3, 0x168) = want;
-	AF(float, 0x168) = AF(float, 0x168) - pos.m_x;
-	AF(float, 0x16c) = AF(float, 0x16c) - pos.m_y;
-	AF(float, 0x170) = AF(float, 0x170) - pos.m_z;
+	AF(sVec3, 0x168) -= pos;
 	*p_result = 1;
 	return 1;
 }
