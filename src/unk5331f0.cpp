@@ -63,6 +63,8 @@ inline void FUN_inline_FlashNodeSize(sUnk0x67a318Node* p_node, float p_w, float 
 	p_node->m_unk0x3c = p_h;
 }
 
+// match-only: one more inline level around the clip pair gives the original's vector constructor
+// iterator call (see sRainClip in worldrain.cpp).
 // SIZE 0x10
 struct sFlashClip {
 	sVec2 m_v[2];

@@ -98,9 +98,10 @@ struct sRainSpriteTex {
 	sVec2 m_uv1;   // 0x0c
 };
 
-// The clip rectangle of a sprite description: a struct of its own (its implicit constructor is
-// one more inline level, which is why the original builds the pair with the vector constructor
-// iterator).
+// The clip rectangle of a sprite description as a struct of its own.
+// match-only: the original calls the vector constructor iterator for the clip pair here; one more
+// inline level around the array (this struct's implicit constructor) reproduces that. What the
+// original's extra level was is unknown (fxclients.cpp's description has the plain array).
 // SIZE 0x10
 struct sRainClip {
 	sVec2 m_v[2];
@@ -169,6 +170,7 @@ inline void FUN_inline_RainSetTexture(cUnk0x40b840& p_handle, int p_texture)
 }
 
 // The locked index data of an index buffer.
+// match-only: one of the extra inline call sites after the second mesh (see FUN_inline_RainSetTexture).
 inline short* FUN_inline_RainIndices(cIndexBufferView* p_ib)
 {
 	return p_ib->m_unk0x10;
@@ -177,6 +179,8 @@ inline short* FUN_inline_RainIndices(cIndexBufferView* p_ib)
 // Vector assignment through an inline helper that returns the destination (the shape of a
 // user-defined operator=, matching_rules S6 / Q1): the copy goes through a pointer of its own, so
 // the member stores around it keep their source order, as in the original.
+// match-only: the snow's init (worldsnow.cpp) matches with plain assignments, so this steers the
+// scheduling here rather than reconstructing a known helper.
 inline sVec3& FUN_inline_RainCopy(sVec3& p_dst, const sVec3& p_src)
 {
 	p_dst = p_src;
