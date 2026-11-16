@@ -265,58 +265,53 @@ void cSpline::FUN_004a2f10()
 	m_unk0x6c = -1;
 }
 
+// p_out += p_v * p_s, without a temporary.
+static inline void FUN_inline_AddScaled(sVec3& p_out, const sVec3& p_v, float p_s)
+{
+	p_out.m_x = p_s * p_v.m_x + p_out.m_x;
+	p_out.m_y = p_s * p_v.m_y + p_out.m_y;
+	p_out.m_z = p_s * p_v.m_z + p_out.m_z;
+}
+
 // FUNCTION: LEGORACERS2 0x4d0f60
 void cSpline::FUN_004d0f60(sVec3* p_out, int p_index, float p_t)
 {
-	int count = m_count;
 	int next = p_index + 1;
-	if (count <= next) {
-		if (m_closed == 0) {
-			next = count - 1;
+	if (next >= m_count) {
+		if (m_closed != 0) {
+			next = 0;
 		}
 		else {
-			next = 0;
+			next = m_count - 1;
 		}
 	}
 
-	sSplinePoint* points = m_points;
-	if (points[p_index].m_flags & 1) {
-		*p_out = points[next].m_pos;
-		p_out->m_x = p_out->m_x - m_points[p_index].m_pos.m_x;
-		p_out->m_y = p_out->m_y - m_points[p_index].m_pos.m_y;
-		p_out->m_z = p_out->m_z - m_points[p_index].m_pos.m_z;
-		float x = p_out->m_x;
-		p_out->m_x = p_t * x;
-		float y = p_out->m_y;
-		p_out->m_y = p_t * y;
-		float z = p_out->m_z;
-		p_out->m_z = p_t * z;
-		p_out->m_x = p_t * x + m_points[p_index].m_pos.m_x;
-		p_out->m_y = p_t * y + m_points[p_index].m_pos.m_y;
-		p_out->m_z = p_t * z + m_points[p_index].m_pos.m_z;
+	if (m_points[p_index].m_flags & 1) {
+		*p_out = m_points[next].m_pos;
+		*p_out -= m_points[p_index].m_pos;
+		*p_out *= p_t;
+		*p_out += m_points[p_index].m_pos;
 		return;
 	}
 
 	int prev;
-	if (p_index < 1) {
-		if (m_closed == 0) {
-			prev = 0;
-		}
-		else {
-			prev = count - 1;
-		}
+	if (p_index > 0) {
+		prev = p_index - 1;
+	}
+	else if (m_closed != 0) {
+		prev = m_count - 1;
 	}
 	else {
-		prev = p_index - 1;
+		prev = 0;
 	}
 
 	int next2 = next + 1;
-	if (count <= next2) {
-		if (m_closed == 0) {
-			next2 = count - 1;
+	if (next2 >= m_count) {
+		if (m_closed != 0) {
+			next2 = 0;
 		}
 		else {
-			next2 = 0;
+			next2 = m_count - 1;
 		}
 	}
 
@@ -334,146 +329,104 @@ void cSpline::FUN_004d0f60(sVec3* p_out, int p_index, float p_t)
 		w3 = t3 * b[15] + t2 * b[14] + p_t * b[13] + w3;
 	}
 
-	sVec3* a = &points[prev].m_pos;
-	sVec3* c = &m_points[p_index].m_pos;
-	sVec3* d = &m_points[next].m_pos;
-	sVec3* e = &m_points[next2].m_pos;
-	p_out->m_x = w0 * a->m_x;
-	p_out->m_y = w0 * a->m_y;
-	p_out->m_z = w0 * a->m_z;
-	p_out->m_x = w1 * c->m_x + p_out->m_x;
-	p_out->m_y = w1 * c->m_y + p_out->m_y;
-	p_out->m_z = w1 * c->m_z + p_out->m_z;
-	p_out->m_x = w2 * d->m_x + p_out->m_x;
-	p_out->m_y = w2 * d->m_y + p_out->m_y;
-	p_out->m_z = w2 * d->m_z + p_out->m_z;
-	p_out->m_x = w3 * e->m_x + p_out->m_x;
-	p_out->m_y = w3 * e->m_y + p_out->m_y;
-	p_out->m_z = w3 * e->m_z + p_out->m_z;
+	*p_out = m_points[prev].m_pos;
+	*p_out *= w0;
+	FUN_inline_AddScaled(*p_out, m_points[p_index].m_pos, w1);
+	FUN_inline_AddScaled(*p_out, m_points[next].m_pos, w2);
+	FUN_inline_AddScaled(*p_out, m_points[next2].m_pos, w3);
 }
 
 // FUNCTION: LEGORACERS2 0x4d11c0
 void cSpline::FUN_004d11c0(sVec3* p_out, int p_index, float p_t)
 {
-	int count = m_count;
 	int next = p_index + 1;
-	if (count <= next) {
-		if (m_closed == 0) {
-			next = count - 1;
+	if (next >= m_count) {
+		if (m_closed != 0) {
+			next = 0;
 		}
 		else {
-			next = 0;
+			next = m_count - 1;
 		}
 	}
 
-	sSplinePoint* points = m_points;
-	if (points[p_index].m_flags & 1) {
-		*p_out = points[next].m_pos;
-		p_out->m_x = p_out->m_x - m_points[p_index].m_pos.m_x;
-		p_out->m_y = p_out->m_y - m_points[p_index].m_pos.m_y;
-		p_out->m_z = p_out->m_z - m_points[p_index].m_pos.m_z;
+	if (m_points[p_index].m_flags & 1) {
+		*p_out = m_points[next].m_pos;
+		*p_out -= m_points[p_index].m_pos;
 		return;
 	}
 
 	int prev;
-	if (p_index < 1) {
-		if (m_closed == 0) {
-			prev = 0;
-		}
-		else {
-			prev = count - 1;
-		}
+	if (p_index > 0) {
+		prev = p_index - 1;
+	}
+	else if (m_closed != 0) {
+		prev = m_count - 1;
 	}
 	else {
-		prev = p_index - 1;
+		prev = 0;
 	}
 
 	int next2 = next + 1;
-	if (count <= next2) {
-		if (m_closed == 0) {
-			next2 = count - 1;
+	if (next2 >= m_count) {
+		if (m_closed != 0) {
+			next2 = 0;
 		}
 		else {
-			next2 = 0;
+			next2 = m_count - 1;
 		}
 	}
 
 	float t2 = p_t * p_t;
-	float* d = m_basis->m_d;
-	float w0 = t2 * d[3] + p_t * d[2] + d[1];
-	float w1 = t2 * d[7] + p_t * d[6] + d[5];
-	float w2 = t2 * d[11] + p_t * d[10] + d[9];
-	float w3 = t2 * d[15] + p_t * d[14] + d[13];
-	sVec3* a = &points[prev].m_pos;
-	sVec3* c = &m_points[p_index].m_pos;
-	sVec3* n = &m_points[next].m_pos;
-	sVec3* e = &m_points[next2].m_pos;
-	p_out->m_x = w0 * a->m_x;
-	p_out->m_y = w0 * a->m_y;
-	p_out->m_z = w0 * a->m_z;
-	p_out->m_x = w1 * c->m_x + p_out->m_x;
-	p_out->m_y = w1 * c->m_y + p_out->m_y;
-	p_out->m_z = w1 * c->m_z + p_out->m_z;
-	p_out->m_x = w2 * n->m_x + p_out->m_x;
-	p_out->m_y = w2 * n->m_y + p_out->m_y;
-	p_out->m_z = w2 * n->m_z + p_out->m_z;
-	p_out->m_x = w3 * e->m_x + p_out->m_x;
-	p_out->m_y = w3 * e->m_y + p_out->m_y;
-	p_out->m_z = w3 * e->m_z + p_out->m_z;
+	float w0 = t2 * m_basis->m_d[3] + p_t * m_basis->m_d[2] + m_basis->m_d[1];
+	float w1 = t2 * m_basis->m_d[7] + p_t * m_basis->m_d[6] + m_basis->m_d[5];
+	float w2 = t2 * m_basis->m_d[11] + p_t * m_basis->m_d[10] + m_basis->m_d[9];
+	float w3 = t2 * m_basis->m_d[15] + p_t * m_basis->m_d[14] + m_basis->m_d[13];
+	*p_out = m_points[prev].m_pos;
+	*p_out *= w0;
+	FUN_inline_AddScaled(*p_out, m_points[p_index].m_pos, w1);
+	FUN_inline_AddScaled(*p_out, m_points[next].m_pos, w2);
+	FUN_inline_AddScaled(*p_out, m_points[next2].m_pos, w3);
 }
 
 // FUNCTION: LEGORACERS2 0x4d1390
 void cSpline::FUN_004d1390(sVec3* p_out, int p_index, float p_t)
 {
-	int count = m_count;
 	int next = p_index + 1;
-	if (count <= next) {
-		if (m_closed == 0) {
-			next = count - 1;
+	if (next >= m_count) {
+		if (m_closed != 0) {
+			next = 0;
 		}
 		else {
-			next = 0;
+			next = m_count - 1;
 		}
 	}
 
-	sSplinePoint* points = m_points;
-	if (points[p_index].m_flags & 1) {
-		*p_out = points[next].m_up;
-		p_out->m_x = p_out->m_x - m_points[p_index].m_up.m_x;
-		p_out->m_y = p_out->m_y - m_points[p_index].m_up.m_y;
-		p_out->m_z = p_out->m_z - m_points[p_index].m_up.m_z;
-		float x = p_out->m_x;
-		p_out->m_x = p_t * x;
-		float y = p_out->m_y;
-		p_out->m_y = p_t * y;
-		float z = p_out->m_z;
-		p_out->m_z = p_t * z;
-		p_out->m_x = p_t * x + m_points[p_index].m_up.m_x;
-		p_out->m_y = p_t * y + m_points[p_index].m_up.m_y;
-		p_out->m_z = p_t * z + m_points[p_index].m_up.m_z;
+	if (m_points[p_index].m_flags & 1) {
+		*p_out = m_points[next].m_up;
+		*p_out -= m_points[p_index].m_up;
+		*p_out *= p_t;
+		*p_out += m_points[p_index].m_up;
 		return;
 	}
 
 	int prev;
-	if (p_index < 1) {
-		if (m_closed == 0) {
-			prev = 0;
-		}
-		else {
-			prev = count - 1;
-		}
+	if (p_index > 0) {
+		prev = p_index - 1;
+	}
+	else if (m_closed != 0) {
+		prev = m_count - 1;
 	}
 	else {
-		prev = p_index - 1;
+		prev = 0;
 	}
 
 	int next2 = next + 1;
-	if (count <= next2) {
-		if (m_closed == 0) {
-			next2 = count - 1;
+	if (next2 >= m_count) {
+		if (m_closed != 0) {
+			next2 = 0;
 		}
 		else {
-			next2 = 0;
+			next2 = m_count - 1;
 		}
 	}
 
@@ -484,22 +437,11 @@ void cSpline::FUN_004d1390(sVec3* p_out, int p_index, float p_t)
 	float w1 = t3 * b[7] + t2 * b[6] + p_t * b[5] + b[4];
 	float w2 = t3 * b[11] + t2 * b[10] + p_t * b[9] + b[8];
 	float w3 = t3 * b[15] + t2 * b[14] + p_t * b[13] + b[12];
-	sVec3* a = &points[prev].m_up;
-	sVec3* c = &m_points[p_index].m_up;
-	sVec3* n = &m_points[next].m_up;
-	sVec3* e = &m_points[next2].m_up;
-	p_out->m_x = w0 * a->m_x;
-	p_out->m_y = w0 * a->m_y;
-	p_out->m_z = w0 * a->m_z;
-	p_out->m_x = w1 * c->m_x + p_out->m_x;
-	p_out->m_y = w1 * c->m_y + p_out->m_y;
-	p_out->m_z = w1 * c->m_z + p_out->m_z;
-	p_out->m_x = w2 * n->m_x + p_out->m_x;
-	p_out->m_y = w2 * n->m_y + p_out->m_y;
-	p_out->m_z = w2 * n->m_z + p_out->m_z;
-	p_out->m_x = w3 * e->m_x + p_out->m_x;
-	p_out->m_y = w3 * e->m_y + p_out->m_y;
-	p_out->m_z = w3 * e->m_z + p_out->m_z;
+	*p_out = m_points[prev].m_up;
+	*p_out *= w0;
+	FUN_inline_AddScaled(*p_out, m_points[p_index].m_up, w1);
+	FUN_inline_AddScaled(*p_out, m_points[next].m_up, w2);
+	FUN_inline_AddScaled(*p_out, m_points[next2].m_up, w3);
 }
 
 // FUNCTION: LEGORACERS2 0x4d15e0
