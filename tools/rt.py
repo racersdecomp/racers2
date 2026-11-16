@@ -1036,6 +1036,32 @@ SCENARIOS = {
     "intro": ("/windowed", _SKIP_MOVIES, 55, "intro movies skipped with ESC, front end", False),
     "menu": ("/windowed", "", 20, "front end main menu (fast start)", True),
     "race": ("/windowed", _TO_RACE + ",42:UP/D:20000", 70, "arcade race Sandy Bay, accelerating 20 s", True),
+    # (rt6) zero-hook walks checked with screenshots (fast start, --fixed-step 33333, key clock active):
+    # pause: the race, ESC at 50 s opens PAUSED (RESUME / RESTART / MUSIC VOL / SFX VOL / QUIT RACE), DOWN DOWN to
+    # MUSIC VOL, LEFT / RIGHT (volume back where it was), ESC resumes.
+    "pause": ("/windowed", _TO_RACE + ",42:UP/D:20000,50:ESC/D,53:DOWN/D,55:DOWN/D,57:LEFT/D,59:RIGHT/D,61:ESC/D",
+              80, "arcade race with the pause menu", True),
+    # builder: MAIN MENU 1 PLAYER -> ADVENTURE -> NEW GAME -> the character builder (up at ~40 s), browse faces.
+    "builder": ("/windowed", "6:ENTER/D,9:ENTER/D,13:ENTER/D,17:ENTER/D,44:RIGHT/D,46:RIGHT/D,48:LEFT/D,50:ENTER/D,"
+                "53:RIGHT/D,55:ENTER/D", 65, "adventure new game, character builder", True),
+    # options: GAME OPTIONS -> SOUND, ESC, CONTROLS, ESC, CATCH UP, ESC (GRAPHICS is skipped: nothing is changed or
+    # written).
+    "options": ("/windowed", "6:DOWN/D,7:DOWN/D,8:DOWN/D,9:ENTER/D,12:ENTER/D,15:ESC/D,17:DOWN/D,18:ENTER/D,21:ESC/D,"
+                "23:DOWN/D,24:DOWN/D,25:ENTER/D,28:ESC/D,30:ESC/D", 40, "game options screens", True),
+    # twoplayer: MAIN MENU 2 PLAYER, ENTER through both players' choices -> split-screen race (~52 s), both idle
+    # then player 1 accelerating.
+    "twoplayer": ("/windowed", "6:DOWN/D,7:ENTER/D," + ",".join(f"{t}:ENTER/D" for t in range(10, 65, 3))
+                  + ",70:UP/D:20000", 100, "2-player split-screen arcade race", True),
+    # demo: no input; after 45 s idle on the main menu the attract mode starts AI-only demo races that cycle the
+    # worlds (Mars at ~90 s, Arctic at ~210 s of game time); race state 3 = demo racing.
+    "demo": ("/windowed", "", 240, "attract-mode demo races (AI only, other worlds)", True),
+}
+# Scenarios whose "reached" is checked by a memory probe at the timeout (mode 4 = race; race state 2 / 3 = demo).
+_PROBES = {
+    "race": _RACE_PROBE,
+    "pause": _RACE_PROBE,
+    "twoplayer": _RACE_PROBE,
+    "demo": ("0x554450;0x554474>0x58", ["0x554450=4"]),
 }
 
 
@@ -1060,10 +1086,10 @@ def cmd_scenario(a):
     if a.fast is None:
         set_clock(fast=fast)
     global PROBE, EXPECT
-    if a.name == "race":
+    if keys or a.keys:
         os.environ["LR2HOOK_KEYCLOCK"] = "active"
-        if not EXPECT:
-            PROBE, EXPECT = _RACE_PROBE[0], list(_RACE_PROBE[1])
+    if a.name in _PROBES and not EXPECT:
+        PROBE, EXPECT = _PROBES[a.name][0], list(_PROBES[a.name][1])
     if a.keys:
         keys = ",".join(k for k in (keys, a.keys) if k)
     GAME_ARGS = args.split()
@@ -1116,6 +1142,11 @@ RUNTIME_ROWS = {  # scenario: (order, title, reached when the scenario passes)
     "menu": (2, "Menu", "front-end main menu"),
     "race": (3, "Arcade race", "20 seconds of an arcade race (Sandy Bay)"),
     "intro": (4, "Intro videos skipped", "front-end main menu"),
+    "pause": (5, "Pause menu", "the pause menu of an arcade race"),
+    "builder": (6, "Character builder", "adventure mode's character builder"),
+    "options": (7, "Options screens", "the game options screens (sound, controls, catch up)"),
+    "twoplayer": (8, "2-player race", "a 2-player split-screen arcade race"),
+    "demo": (9, "Demo races", "attract-mode demo races on Mars and Arctic (AI only, several laps)"),
 }
 
 
@@ -1345,10 +1376,10 @@ def scenario_env(name, extra_keys=None, fixed_step=True):
     args, keys, timeout, what, fast = SCENARIOS[name]
     if "LR2HOOK_FASTSTART" not in os.environ and fast:
         set_clock(fast=True)
-    if name == "race":
+    if keys or extra_keys:
         os.environ.setdefault("LR2HOOK_KEYCLOCK", "active")
-        if not EXPECT:
-            PROBE, EXPECT = _RACE_PROBE[0], list(_RACE_PROBE[1])
+    if name in _PROBES and not EXPECT:
+        PROBE, EXPECT = _PROBES[name][0], list(_PROBES[name][1])
     if extra_keys:
         keys = ",".join(k for k in (keys, extra_keys) if k)
     GAME_ARGS = args.split()

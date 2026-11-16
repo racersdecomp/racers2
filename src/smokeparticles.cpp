@@ -201,7 +201,7 @@ int cSmokeParticles::FUN_00470430(sVec3* p_pos, float p_life, unsigned int p_col
 	state->m_duration = p_life;
 	float half = p_life * 0.5f;
 	state->m_phase = 2;
-	state->m_time = FUN_inline_RandomFloat(&FUN_004b99b0()->m_float1) * half + half;
+	state->m_time = (FUN_inline_RandomFloat(&FUN_004b99b0()->m_float1) * half) + half;
 	return 1;
 }
 

@@ -582,10 +582,13 @@ def reference(syms, conf, fresh=False):
     return ref
 
 
-def judge(conf, ref, r, out_dir=None, detail=8):
+def judge(conf, ref, r, out_dir=None, detail=8, summary=None):
     """Verdict of one launch against the reference -> (differs, [result lines]). Pixels and/or draw trace per
-    conf["oracle"]; a run that does not pass counts as different."""
+    conf["oracle"]; a run that does not pass counts as different. summary (a dict) receives the numbers for
+    `visual --json` / tools/rtgate.sh: pixels {ms: n}, draws {ms: ["cat@refdraw", ...]}."""
     lines, differs = [], False
+    if summary is not None:
+        summary.update(verdict=r["verdict"], outcome=r["outcome"], pixels={}, draws={})
     if r["verdict"] != "pass":
         return True, [f"run {r['verdict'].upper()} ({r['outcome']}): counts as different"]
     got = group_shots(r.get("shots", []))
@@ -598,6 +601,8 @@ def judge(conf, ref, r, out_dir=None, detail=8):
             continue
         tests = [read_png(p) for p in got[ms]]
         res = compare_shot(tests, fa + fb, unstable)
+        if summary is not None:
+            summary["pixels"][str(ms)] = res["pixels"]
         n_unst = len(unstable) * CELL * CELL
         masked = f", {min(100.0, 100.0 * n_unst / (res['w'] * res['h'])):.1f}% masked as unstable" if unstable else ""
         if res["pixels"] >= MIN_PIXELS:
@@ -621,6 +626,9 @@ def judge(conf, ref, r, out_dir=None, detail=8):
         tests = [read_trace(p) for p in gt[ms]]
         diffs, which, ti, noise, nref, ntest = trace_compare(tests, ra, rb, set(conf["only"]) if conf.get("only") else None)
         vis = [e for e in diffs if e[0] in VISIBLE]
+        if summary is not None:  # identity of a difference: category + the reference draw index (extra: signature)
+            summary["draws"][str(ms)] = sorted({f"{e[0]}@{e[1].i}" if e[1] else f"{e[0]}@x{hashlib.sha1(str(e[2].sig).encode()).hexdigest()[:8]}"
+                                                for e in diffs})
         if diffs:
             differs = True
             cats = {}
@@ -644,10 +652,6 @@ def judge(conf, ref, r, out_dir=None, detail=8):
 def cmd_visual(a):
     syms = rt.Syms()
     conf = scenario_conf(a)
-    ref = reference(syms, conf, fresh=a.fresh)
-    times = conf['spec']['times'] or conf['spec']['trace_at']
-    print(f"reference: 2 zero-hook runs of `{conf['name']}`, oracle {conf['oracle']}, at {', '.join(f'{t:g}' for t in times)} s "
-          f"(burst {conf['spec']['burst']}, {TRACE_N} traced frames): {ref['dir']}")
     if a.zero:
         text = rt.list_text("deny") + "# visual zero check\n"
     else:
@@ -655,9 +659,21 @@ def cmd_visual(a):
         deny = sum((x.split(",") for x in a.deny), [])
         text = rt.list_text("deny" if allow and not a.all else "allow", allow, deny, not a.no_known_bad,
                             except_items=allow)
-    r = _launch(syms, conf, text, f"vis-{conf['name']}", exe=a.exe)
+    # (vis1) the test launch runs in parallel with the two reference launches: one round of wall time instead of
+    # two (the reference is keyed on the hook build, so every new tree needs it again)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as ex:
+        fut = ex.submit(_launch, syms, conf, text, f"vis-{conf['name']}", exe=a.exe)
+        ref = reference(syms, conf, fresh=a.fresh)
+        r = fut.result()
+    times = conf['spec']['times'] or conf['spec']['trace_at']
+    print(f"reference: 2 zero-hook runs of `{conf['name']}`, oracle {conf['oracle']}, at {', '.join(f'{t:g}' for t in times)} s "
+          f"(burst {conf['spec']['burst']}, {TRACE_N} traced frames): {ref['dir']}")
     out_dir = Path(r["paths"]["result"]).parent
-    differs, lines = judge(conf, ref, r, out_dir)
+    summary = {}
+    differs, lines = judge(conf, ref, r, out_dir, summary=summary)
+    if getattr(a, "json", None):
+        summary.update(scenario=conf["name"], differs=differs, run=str(out_dir), hooks=r.get("hooks", 0))
+        Path(a.json).write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
     print(f"test run: {r['verdict'].upper()} {r['outcome']}, hooks {r.get('hooks', 0)}, hit {len(r['hits'])}: {out_dir}")
     print("\n".join(lines))
     print(f"visual {conf['name']}: {'DIFFERENT' if differs else 'SAME'}")
@@ -769,6 +785,7 @@ def add_args(sub):
     p.add_argument("--fresh", action="store_true", help="redo the reference runs")
     p.add_argument("--exe", default="orig", choices=["orig", "ours"], help="ours: the test run is OUR standalone exe "
                    "(tools/sb.py); the reference stays the zero-hook original")
+    p.add_argument("--json", default=None, help="write the numbers (pixels per shot, differing draws) to this file")
     p.add_argument("--oracle", default="both", choices=["trace", "pixels", "both"])
     p.add_argument("--trace", dest="oracle", action="store_const", const="trace", help="= --oracle trace")
     p.add_argument("--ignore-states", action="store_true", help="trace: render/texture-stage state differences "
