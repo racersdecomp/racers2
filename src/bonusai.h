@@ -94,13 +94,9 @@ struct sBonusAITrack {
 	sBonusAINode m_nodes[1]; // 0xa8
 };
 
-// Path follower at +0x60.
+// Path follower at +0x60: the cAISupervisor (aitrack.h); its path calls are made through a cast to it.
 class cBonusAIPaths {
 public:
-	void FUN_004b6230(sBonusAITrack** p_track, int* p_index, sVec3* p_pos, sVec3* p_dir, int p_a, int p_b, int p_c);
-	void FUN_004b6930(sBonusAITrack** p_track, int* p_index, sVec3* p_pos);
-	void FUN_004b67f0(sBonusAITrack** p_track, int* p_index, sVec3* p_pos, int p_forward, sVec3* p_out, int p_a6, sVec3 p_dir);
-
 	char m_unk0x00[0x58]; // 0x00
 	int m_unk0x58;        // 0x58
 	sBonusAITrack* m_unk0x5c; // 0x5c
