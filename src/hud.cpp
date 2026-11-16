@@ -645,13 +645,15 @@ void cHud::FUN_0042f600()
 void cHud::FUN_0042f620()
 {
 	int i;
+	float scale;
 	switch (m_unk0x58) {
 	case 4: {
 		if (m_manager->m_unk0x3d0 != 0 || g_unk0x554450 != 4 || g_unk0x554474->m_unk0x60 != 0) {
 			return;
 		}
-		int place = m_unk0x68->m_place;
 		sFont* font = g_unk0x5544c4->m_unk0x0c;
+		int place = m_unk0x68->m_place;
+		int placeText = place + 0x2b;
 		int message;
 		if (place > 3 || place == g_unk0x53e3c0->m_numPlayers) {
 			message = 0x24;
@@ -671,70 +673,60 @@ void cHud::FUN_0042f620()
 		if (message != -1) {
 			m_texts[0]->FUN_004b3e40(font);
 			m_texts[0]->FUN_004b3b10(message, 1, 0);
-			cHudManager* m1 = m_manager;
-			m_texts[0]->FUN_004b3e50(m1->m_positions.FUN_0042dd40(0x32)->m_x);
-			cHudManager* m2 = m_manager;
-			m_texts[0]->FUN_004b3d40(m2->m_positions.FUN_0042dd40(0x31), -1);
+			m_texts[0]->FUN_004b3e50(FUN_inline_HudPos(m_manager, 0x32)->m_x);
+			m_texts[0]->FUN_004b3d40(FUN_inline_HudPos(m_manager, 0x31), -1);
 			m_texts[0]->FUN_004b3e10(4);
 		}
-		if (place + 0x2b != -1) {
+		if (placeText != -1) {
 			m_texts[1]->FUN_004b3e40(font);
-			m_texts[1]->FUN_004b3b10(place + 0x2b, 1, 0);
-			cHudManager* m3 = m_manager;
-			m_texts[1]->FUN_004b3d40(m3->m_positions.FUN_0042dd40(0x33), -1);
+			m_texts[1]->FUN_004b3b10(placeText, 1, 0);
+			m_texts[1]->FUN_004b3d40(FUN_inline_HudPos(m_manager, 0x33), -1);
 			m_texts[1]->FUN_004b3e10(4);
 		}
-		if (g_unk0x53e3c0->m_unk0x00 == 2) {
-			FUN_004307a0();
-			return;
-		}
-		m_texts[3]->FUN_004b3e40(font);
-		m_texts[3]->FUN_004b3b10(0x25, 1, 0);
-		cHudManager* m4 = m_manager;
-		m_texts[3]->FUN_004b3d40(m4->m_positions.FUN_0042dd40(0x34), -1);
-		m_texts[3]->FUN_004b3e10(4);
-		m_texts[4]->FUN_004b3e40(font);
-		m_texts[4]->FUN_004b3b10(0x26, 1, 0);
-		cHudManager* m5 = m_manager;
-		m_texts[4]->FUN_004b3d40(m5->m_positions.FUN_0042dd40(0x36), -1);
-		m_texts[4]->FUN_004b3e10(4);
-		float scale = 0.8f;
-		if (g_unk0x53e3c0->m_unk0x00 != 1) {
-			scale = 1.0f;
-		}
-		sHudStats* stats = FUN_inline_Stats(m_unk0x68);
-		sLapTimeString time(stats->m_unk0x60 + stats->m_unk0x5c, 0x3a);
-		m_texts[5]->FUN_004b3e40(font);
-		m_texts[5]->FUN_004b3e50(scale);
-		m_texts[5]->FUN_004b3b70(time.m_text, 0xd, 0);
-		cHudManager* m6 = m_manager;
-		m_texts[5]->FUN_004b3d40(m6->m_positions.FUN_0042dd40(0x35), -1);
-		m_texts[5]->FUN_004b3e10(4);
-		float* lapTimes = stats->m_unk0x7c;
-		int laps = stats->m_unk0x78;
-		if (laps > 9) {
-			laps = 9;
-		}
-		cHudManager* m7 = m_manager;
-		sVec2 pos = *m7->m_positions.FUN_0042dd40(0x37);
-		float step = 0.055f;
-		if (g_unk0x53e3c0->m_unk0x00 != 1) {
-			step = 0.04f;
-		}
-		if (laps > 0) {
-			cOverlayText** text = &m_texts[6];
-			do {
-				time.FUN_004c16a0(*lapTimes);
-				(*text)->FUN_004b3e40(font);
-				(*text)->FUN_004b3e50(scale);
-				(*text)->FUN_004b3b70(time.m_text, 0xd, 0);
-				(*text)->FUN_004b3d40(&pos, -1);
-				(*text)->FUN_004b3e10(4);
+		if (g_unk0x53e3c0->m_unk0x00 != 2) {
+			m_texts[3]->FUN_004b3e40(font);
+			m_texts[3]->FUN_004b3b10(0x25, 1, 0);
+			m_texts[3]->FUN_004b3d40(FUN_inline_HudPos(m_manager, 0x34), -1);
+			m_texts[3]->FUN_004b3e10(4);
+			m_texts[4]->FUN_004b3e40(font);
+			m_texts[4]->FUN_004b3b10(0x26, 1, 0);
+			m_texts[4]->FUN_004b3d40(FUN_inline_HudPos(m_manager, 0x36), -1);
+			m_texts[4]->FUN_004b3e10(4);
+			scale = 0.8f;
+			if (g_unk0x53e3c0->m_unk0x00 != 1) {
+				scale = 1.0f;
+			}
+			sHudStats* stats = FUN_inline_Stats(m_unk0x68);
+			sLapTimeString time(stats->m_unk0x60 + stats->m_unk0x5c, 0x3a);
+			m_texts[5]->FUN_004b3e40(font);
+			m_texts[5]->FUN_004b3e50(scale);
+			m_texts[5]->FUN_004b3b70(time.m_text, 0xd, 0);
+			m_texts[5]->FUN_004b3d40(FUN_inline_HudPos(m_manager, 0x35), -1);
+			m_texts[5]->FUN_004b3e10(4);
+			float* lapTimes = stats->m_unk0x7c;
+			int laps = stats->m_unk0x78;
+			if (laps > 9) {
+				laps = 9;
+			}
+			sVec2 pos = *FUN_inline_HudPos(m_manager, 0x37);
+			float step = 0.055f;
+			if (g_unk0x53e3c0->m_unk0x00 != 1) {
+				step = 0.04f;
+			}
+			for (i = 0; i < laps; i++) {
+				float lap = lapTimes[i];
+				cOverlayText* text = m_texts[6 + i];
+				time.FUN_004c16a0(lap);
+				text->FUN_004b3e40(font);
+				text->FUN_004b3e50(scale);
+				text->FUN_004b3b70(time.m_text, 0xd, 0);
+				text->FUN_004b3d40(&pos, -1);
+				text->FUN_004b3e10(4);
 				pos.m_y += step;
-				text++;
-				lapTimes++;
-				laps--;
-			} while (laps != 0);
+			}
+		}
+		else {
+			FUN_004307a0();
 		}
 		break;
 	}
@@ -743,13 +735,10 @@ void cHud::FUN_0042f620()
 			m_texts[0]->FUN_004b3e40(font);
 			m_texts[0]->FUN_004b3e10(4);
 			m_texts[0]->FUN_004b3b10(0x20, 0, 0);
-			cHudManager* m8 = m_manager;
-			m_texts[0]->FUN_004b3d40(m8->m_positions.FUN_0042dd40(0x27), -1);
-			cHudManager* m9 = m_manager;
-			m_texts[0]->FUN_004b3e50(m9->m_positions.FUN_0042dd40(0x28)->m_x);
+			m_texts[0]->FUN_004b3d40(FUN_inline_HudPos(m_manager, 0x27), -1);
+			m_texts[0]->FUN_004b3e50(FUN_inline_HudPos(m_manager, 0x28)->m_x);
 			FUN_00430f60();
-			cHudManager* m10 = m_manager;
-			float scale = m10->m_positions.FUN_0042dd40(0x2c)->m_x;
+			scale = FUN_inline_HudPos(m_manager, 0x2c)->m_x;
 			m_texts[1]->FUN_004b3e50(scale);
 			m_texts[2]->FUN_004b3e50(scale);
 			m_texts[3]->FUN_004b3e50(scale);
@@ -764,13 +753,10 @@ void cHud::FUN_0042f620()
 				m_sprites[9]->FUN_004b2e20(1);
 				m_texts[16]->FUN_004b3e40(font);
 				m_texts[16]->FUN_004b3e10(4);
-				cHudManager* m11 = m_manager;
-				sVec2 pos = *m11->m_positions.FUN_0042dd40(8);
-				cHudManager* m12 = m_manager;
-				pos += *m12->m_positions.FUN_0042dd40(0x2d);
+				sVec2 pos = *FUN_inline_HudPos(m_manager, 8);
+				pos += *FUN_inline_HudPos(m_manager, 0x2d);
 				m_texts[16]->FUN_004b3d40(&pos, -1);
-				cHudManager* m13 = m_manager;
-				m_texts[16]->FUN_004b3e50(m13->m_positions.FUN_0042dd40(0x2e)->m_x);
+				m_texts[16]->FUN_004b3e50(FUN_inline_HudPos(m_manager, 0x2e)->m_x);
 				FUN_004321f0();
 			}
 			if (m_manager->m_unk0x3d0 == 0 && g_unk0x554450 == 4) {
@@ -789,30 +775,22 @@ void cHud::FUN_0042f620()
 				m_texts[4]->FUN_004b3b10(0x1d, 0, 0);
 				m_texts[6]->FUN_004b3b10(0x1e, 0, 0);
 				m_texts[8]->FUN_004b3b10(0x1f, 0, 0);
-				cHudManager* m14 = m_manager;
-				m_texts[4]->FUN_004b3d40(m14->m_positions.FUN_0042dd40(0x18), -1);
-				cHudManager* m15 = m_manager;
-				m_texts[5]->FUN_004b3d40(m15->m_positions.FUN_0042dd40(0x19), -1);
-				cHudManager* m16 = m_manager;
-				m_texts[6]->FUN_004b3d40(m16->m_positions.FUN_0042dd40(0x1a), -1);
-				cHudManager* m17 = m_manager;
-				m_texts[7]->FUN_004b3d40(m17->m_positions.FUN_0042dd40(0x1b), -1);
-				cHudManager* m18 = m_manager;
-				m_texts[8]->FUN_004b3d40(m18->m_positions.FUN_0042dd40(0x1c), -1);
-				cHudManager* m19 = m_manager;
-				m_texts[9]->FUN_004b3d40(m19->m_positions.FUN_0042dd40(0x1d), -1);
-				cHudManager* m20 = m_manager;
-				float timeScale = m20->m_positions.FUN_0042dd40(0x1e)->m_x;
-				m_texts[4]->FUN_004b3e50(timeScale);
-				m_texts[5]->FUN_004b3e50(timeScale);
-				m_texts[6]->FUN_004b3e50(timeScale);
-				m_texts[7]->FUN_004b3e50(timeScale);
-				m_texts[8]->FUN_004b3e50(timeScale);
-				m_texts[9]->FUN_004b3e50(timeScale);
+				m_texts[4]->FUN_004b3d40(FUN_inline_HudPos(m_manager, 0x18), -1);
+				m_texts[5]->FUN_004b3d40(FUN_inline_HudPos(m_manager, 0x19), -1);
+				m_texts[6]->FUN_004b3d40(FUN_inline_HudPos(m_manager, 0x1a), -1);
+				m_texts[7]->FUN_004b3d40(FUN_inline_HudPos(m_manager, 0x1b), -1);
+				m_texts[8]->FUN_004b3d40(FUN_inline_HudPos(m_manager, 0x1c), -1);
+				m_texts[9]->FUN_004b3d40(FUN_inline_HudPos(m_manager, 0x1d), -1);
+				scale = FUN_inline_HudPos(m_manager, 0x1e)->m_x;
+				m_texts[4]->FUN_004b3e50(scale);
+				m_texts[5]->FUN_004b3e50(scale);
+				m_texts[6]->FUN_004b3e50(scale);
+				m_texts[7]->FUN_004b3e50(scale);
+				m_texts[8]->FUN_004b3e50(scale);
+				m_texts[9]->FUN_004b3e50(scale);
 				FUN_00430ad0();
 				FUN_00430d20();
-				cHudManager* m21 = m_manager;
-				float placeScale = m21->m_positions.FUN_0042dd40(0x20)->m_x;
+				float placeScale = FUN_inline_HudPos(m_manager, 0x20)->m_x;
 				cOverlayText* last = m_texts[6];
 				float gap = font->m_unk0x28 * font->m_unk0x14 * placeScale;
 				sVec2 pos = *(sVec2*) &last->m_desc.m_x;
@@ -824,13 +802,10 @@ void cHud::FUN_0042f620()
 				FUN_004309c0();
 				m_texts[11]->FUN_004b3e40(font);
 				m_texts[11]->FUN_004b3e10(4);
-				cHudManager* m22 = m_manager;
-				m_texts[11]->FUN_004b3d40(m22->m_positions.FUN_0042dd40(0x21), -1);
-				cHudManager* m23 = m_manager;
-				m_texts[11]->FUN_004b3e50(m23->m_positions.FUN_0042dd40(0x22)->m_x);
+				m_texts[11]->FUN_004b3d40(FUN_inline_HudPos(m_manager, 0x21), -1);
+				m_texts[11]->FUN_004b3e50(FUN_inline_HudPos(m_manager, 0x22)->m_x);
 				FUN_00430ee0();
-				cHudManager* m24 = m_manager;
-				m_sprites[17]->FUN_004b2e40(m24->m_positions.FUN_0042dd40(0xe));
+				m_sprites[17]->FUN_004b2e40(FUN_inline_HudPos(m_manager, 0xe));
 				m_sprites[17]->FUN_004b2f30((sVec2*) ((char*) m_manager + 0x3e4));
 				m_sprites[17]->FUN_004b2e20(1);
 				FUN_0042d6e0();
@@ -849,8 +824,7 @@ void cHud::FUN_0042f620()
 				return;
 			}
 			if (g_unk0x554450 == 5) {
-				cHudManager* m25 = m_manager;
-				m_sprites[17]->FUN_004b2e40(m25->m_positions.FUN_0042dd40(0x3a));
+				m_sprites[17]->FUN_004b2e40(FUN_inline_HudPos(m_manager, 0x3a));
 				m_sprites[17]->FUN_004b2f30((sVec2*) ((char*) m_manager + 0x3e4));
 				m_sprites[17]->FUN_004b2e20(1);
 				FUN_0042d6e0();
@@ -866,10 +840,8 @@ void cHud::FUN_0042f620()
 				m_sprites[15]->FUN_004b3050(0);
 				m_texts[11]->FUN_004b3e40(font);
 				m_texts[11]->FUN_004b3e10(4);
-				cHudManager* m26 = m_manager;
-				m_texts[11]->FUN_004b3d40(m26->m_positions.FUN_0042dd40(0x3c), -1);
-				cHudManager* m27 = m_manager;
-				m_texts[11]->FUN_004b3e50(m27->m_positions.FUN_0042dd40(0x22)->m_x);
+				m_texts[11]->FUN_004b3d40(FUN_inline_HudPos(m_manager, 0x3c), -1);
+				m_texts[11]->FUN_004b3e50(FUN_inline_HudPos(m_manager, 0x22)->m_x);
 				FUN_00430ee0();
 				return;
 			}
@@ -879,14 +851,10 @@ void cHud::FUN_0042f620()
 				m_texts[4]->FUN_004b3e10(4);
 				m_texts[5]->FUN_004b3e10(4);
 				m_texts[4]->FUN_004b3b10(0x89, 0, 0);
-				cHudManager* m28 = m_manager;
-				m_texts[4]->FUN_004b3d40(m28->m_positions.FUN_0042dd40(0x3f), -1);
-				cHudManager* m29 = m_manager;
-				m_texts[5]->FUN_004b3d40(m29->m_positions.FUN_0042dd40(0x3d), -1);
-				cHudManager* m30 = m_manager;
-				m_texts[4]->FUN_004b3e50(m30->m_positions.FUN_0042dd40(0x40)->m_x);
-				cHudManager* m31 = m_manager;
-				m_texts[5]->FUN_004b3e50(m31->m_positions.FUN_0042dd40(0x3e)->m_x);
+				m_texts[4]->FUN_004b3d40(FUN_inline_HudPos(m_manager, 0x3f), -1);
+				m_texts[5]->FUN_004b3d40(FUN_inline_HudPos(m_manager, 0x3d), -1);
+				m_texts[4]->FUN_004b3e50(FUN_inline_HudPos(m_manager, 0x40)->m_x);
+				m_texts[5]->FUN_004b3e50(FUN_inline_HudPos(m_manager, 0x3e)->m_x);
 				FUN_00430b80();
 			}
 		break;
@@ -1488,6 +1456,13 @@ static inline void FUN_inline_SetColumn(sMatrix33& p_m, int p_c, float p_x, floa
 	p_m.m_m[2][p_c] = p_z;
 }
 
+// Length from three by-value components (b16 length idiom).
+// match-only: the double parameters keep the last two on the FPU as copies, popped after the root.
+inline float FUN_inline_HudLen3(float p_x, double p_y, double p_z)
+{
+	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
+}
+
 // FUNCTION: LEGORACERS2 0x4310a0
 void cHud::FUN_004310a0(float p_time)
 {
@@ -1702,7 +1677,7 @@ void cHud::FUN_004310a0(float p_time)
 		if (changed) {
 			sVec3 flight = view;
 			flight -= arrowPos;
-			float length = (float) sqrt(flight.FUN_inline_LengthSqXzy());
+			float length = FUN_inline_HudLen3(flight.m_x, flight.m_z, flight.m_y);
 			if (length > 0.001f) {
 				flight.FUN_004a4c80();
 			}
