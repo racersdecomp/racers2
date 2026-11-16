@@ -15,6 +15,7 @@
 #include "icecrystal.h"
 #include "rendergroupcache.h"
 #include "maths.h"
+#include "camera.h"
 #include <math.h>
 #include <string.h>
 inline void cPickupItem::FUN_004814f0() { ((cPickup*) this)->FUN_004814f0(); }
@@ -54,6 +55,32 @@ const float g_unk0x5340e0[4][7] = {{0.0f, 0.0f, 20.0f, 7.0f, 45.0f, 5.0f, 23.0f}
 								   {18.0f, 6.0f, 11.0f, 11.0f, 26.0f, 22.0f, 6.0f},
 								   {10.0f, 15.0f, 15.0f, 15.0f, 20.0f, 15.0f, 10.0f},
 								   {4.0f, 20.0f, 25.0f, 20.0f, 13.0f, 5.0f, 13.0f}};
+
+// The unit's pi (maths.h g_pi as emitted into this unit's .rdata; match-only name).
+// GLOBAL: LEGORACERS2 0x533f48
+static const float c_pickupPi = 3.1415927f;
+
+// Temporaries of the band set-up (built in place, copied as blocks).
+struct sPickupColour : public sMaterialColourValue {
+	sPickupColour(float p_r, float p_g, float p_b, float p_a)
+	{
+		m_r = p_r;
+		m_g = p_g;
+		m_b = p_b;
+		m_a = p_a;
+	}
+};
+
+struct sPickupUv {
+	sPickupUv(float p_u, float p_v)
+	{
+		m_u = p_u;
+		m_v = p_v;
+	}
+
+	float m_u;
+	float m_v;
+};
 
 // GLOBAL: LEGORACERS2 0x548f58
 const float c_unk0x548f58 = 0.5f;
@@ -479,74 +506,38 @@ void cPickupManager::FUN_004907f0()
 // FUNCTION: LEGORACERS2 0x490830
 void cPickupFxA::VTable0x00()
 {
-	sVec3 v;
 	m_unk0x10 = 0;
-	v.m_x = 0.0f;
-	v.m_y = 0.0f;
-	v.m_z = 0.0f;
-	m_unk0x18 = v;
+	m_unk0x18 = sVec3C(0.0f, 0.0f, 0.0f);
 	sMaterialInfo material;
-	material.m_unk0x4c = 0;
-	material.m_unk0x54 = 0;
 	m_unk0x14 = 0x1680000 / (int) (g_unk0x579140 * 5);
-	v.m_x = 3.1415927f;
-	v.m_y = g_pi * -2.0f;
-	v.m_z = 0.0f;
-	m_unk0x24 = v;
-	float k = 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
-	m_unk0x24.m_x = k * m_unk0x24.m_x;
-	m_unk0x24.m_y = k * m_unk0x24.m_y;
-	m_unk0x24.m_z = k * m_unk0x24.m_z;
+	m_unk0x24 = sVec3C(c_pickupPi, c_pickupPi * -2.0f, 0.0f);
+	m_unk0x24 *= 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
 	m_unk0x04 = 0x20;
+	m_unk0x80 = sVec3C(0.0f, 0.0f, 0.0f);
 	m_unk0x78 = 0xb40000;
 	m_unk0xd4 = 0.0f;
-	v.m_x = 0.0f;
-	v.m_y = 0.0f;
-	v.m_z = 0.0f;
-	m_unk0x80 = v;
 	m_unk0x7c = 0x1680000 / (int) (g_unk0x579140 * 5);
-	v.m_x = -g_pi;
-	v.m_y = g_pi + g_pi;
-	v.m_z = 0.0f;
-	m_unk0x8c = v;
-	material.m_diffuse.m_r = 0.0f;
-	material.m_diffuse.m_g = 0.0f;
-	material.m_diffuse.m_b = 0.0f;
-	material.m_diffuse.m_a = 0.0f;
-	material.m_ambient.m_r = 0.6f;
-	material.m_ambient.m_g = 0.6f;
-	material.m_ambient.m_b = 0.6f;
-	material.m_ambient.m_a = 0.0f;
-	material.m_specular.m_r = 0.0f;
-	material.m_specular.m_g = 0.0f;
-	material.m_specular.m_b = 0.0f;
-	material.m_specular.m_a = 0.0f;
-	material.m_emissive.m_r = 0.0f;
-	material.m_emissive.m_g = 0.0f;
-	material.m_emissive.m_b = 0.0f;
-	material.m_emissive.m_a = 0.0f;
+	m_unk0x8c = sVec3C(-c_pickupPi, c_pickupPi + c_pickupPi, 0.0f);
+	material.m_diffuse = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_ambient = sPickupColour(0.6f, 0.6f, 0.6f, 0.0f);
+	material.m_specular = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_emissive = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_power = 0.0f;
 	material.m_unk0x44 = 0.0f;
 	material.m_unk0x48 = 1;
-	k = 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
-	m_unk0x8c.m_x = k * m_unk0x8c.m_x;
-	m_unk0x8c.m_y = k * m_unk0x8c.m_y;
-	m_unk0x8c.m_z = k * m_unk0x8c.m_z;
+	m_unk0x8c *= 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
 	m_unk0x08 = g_renderer->FUN_004c0770(&material, 0);
 	m_unk0x58 = g_renderer->FUN_004c06d0(m_unk0x08);
 	m_unk0x0c = g_renderer->FUN_004c0b70("game data\\common\\textures\\pickup band.tga", 0, -1, 1, 1);
-	sModelMesh* mesh = new sModelMesh;
-	int segments = m_unk0x04;
-	m_unk0x54 = mesh;
-	mesh->m_unk0x04 = m_unk0x08;
-	m_unk0x54->m_layers.m_mask = 0;
-	m_unk0x54->m_layers.m_count = 0;
-	m_unk0x54->m_layers.m_unk0x07 = 1;
-	int n = segments * 2;
+	m_unk0x54 = new sModelMesh;
+	int n = m_unk0x04;
+	m_unk0x54->m_unk0x04 = m_unk0x08;
+	n *= 2;
 	m_unk0x54->m_unk0x00 = n - 2;
 	m_unk0x54->m_unk0x02 = n;
 	m_unk0x54->m_unk0x0c = g_renderer->VTable0x44(0xb, n, 1, 0);
 	m_unk0x54->m_unk0x10 = g_renderer->VTable0x100(1, n);
+	m_unk0x54->m_layers.FUN_inline_Reset();
 	{
 		sUnk0x08 layer;
 		layer.m_unk0x00 = 0;
@@ -558,37 +549,26 @@ void cPickupFxA::VTable0x00()
 
 	cVertexBufferView* vertices = m_unk0x54->m_unk0x0c;
 	if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
-		float angleStep = (g_pi + g_pi) / (float) m_unk0x04;
 		float angle = 0.0f;
 		float v = 1.0f;
+		float angleStep = (c_pickupPi + c_pickupPi) / (float) m_unk0x04;
 		float vStep = -2.0f / (float) m_unk0x04;
 		vertices->VTable0x4c(0);
 		int i = 0;
 		if (m_unk0x04 > 0) {
 			do {
 				float c = (float) cos(angle);
-				sVec3 normal;
-				normal.m_x = -c;
-				normal.m_y = 0.0f;
-				float s = (float) sin(angle);
-				normal.m_z = s;
-				sVec3 pos;
-				pos.m_x = c * -0.95f;
-				pos.m_y = 0.15f;
-				pos.m_z = s * 0.95f;
-				vertices->VTable0x78(&pos);
+				sVec3 normal = sVec3C(-c, 0.0f, (float) sin(angle));
+				float s = normal.m_z;
+				float x = c * -0.95f;
+				float z = s * 0.95f;
+				vertices->VTable0x78(&sVec3C(x, 0.15f, z));
 				vertices->VTable0x80(&normal);
-				float uv[2];
-				uv[0] = 0.0f;
-				uv[1] = v;
-				vertices->VTable0x90(0, uv);
+				vertices->VTable0x90(0, (float*) &sPickupUv(0.0f, v));
 				vertices->VTable0x50();
-				pos.m_y = -0.15f;
-				vertices->VTable0x78(&pos);
+				vertices->VTable0x78(&sVec3C(x, -0.15f, z));
 				vertices->VTable0x80(&normal);
-				uv[0] = 1.0f;
-				uv[1] = v;
-				vertices->VTable0x90(0, uv);
+				vertices->VTable0x90(0, (float*) &sPickupUv(1.0f, v));
 				vertices->VTable0x50();
 				v = vStep + v;
 				i++;

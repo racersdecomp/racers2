@@ -184,12 +184,15 @@ void cDisplay::FUN_004bf0f0(int p_id)
 	}
 }
 
+// A light range of 2^31 means "always on" (0x53545c, this unit's constant, compared from memory).
+// GLOBAL: LEGORACERS2 0x53545c
+static const float c_lightRangeAlways = 2147483648.0f;
+
 // Absolute value by clearing the sign bit (same inline as cineslot.cpp).
 inline float FUN_inline_LightAbs(float p_x)
 {
-	int bits = *reinterpret_cast<int*>(&p_x) & 0x7fffffff;
-	*reinterpret_cast<int*>(&p_x) = bits;
-	return p_x;
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
 }
 
 // Chooses which lights are on for an object at p_pos with a radius p_range, and the direction the
@@ -202,11 +205,13 @@ inline float FUN_inline_LightAbs(float p_x)
 void cDisplay::VTable0x03c(const sVec3* p_pos, float p_range, int p_computeDir, unsigned int* p_state)
 {
 	int i;
+	sLightSlot* slot;
+
 	if (p_state[0] != 0xffffffff) {
-		sLightSlot* slot = m_lights;
+		slot = m_lights;
 		for (i = 0; i < m_numLights; i++, slot++) {
 			if ((p_state[0] >> i) & 1) {
-				*(unsigned char*) &slot->m_flags |= 4;
+				slot->m_flags |= 4;
 				slot->FUN_004bf680(1);
 			}
 			else {
@@ -219,65 +224,67 @@ void cDisplay::VTable0x03c(const sVec3* p_pos, float p_range, int p_computeDir, 
 		return;
 	}
 
-	int count = 0;
-	int selected[32];
-	int* out = selected;
-	int numOn = 0;
 	sVec3 sum;
+	sVec3 d;
+	sVec3 dir;
+	sVec3 fallback;
+	int selected[32];
+	int count;
+	int numOn;
+
 	sum.m_x = 0.0f;
 	sum.m_y = 0.0f;
 	sum.m_z = 0.0f;
 	p_state[0] = 0;
-	sLightSlot* slot = m_lights;
+	count = 0;
+	numOn = 0;
+	slot = m_lights;
 	for (i = 0; i < m_numLights; i++, slot++) {
 		if ((slot->m_flags & 2) == 2) {
-			if (slot->m_range == 2147483648.0f) {
+			if (m_lights[i].m_range == c_lightRangeAlways) {
 				if (p_computeDir == 1) {
-					sum.m_x += slot->m_light.Direction.x;
-					sum.m_y += slot->m_light.Direction.y;
-					sum.m_z += slot->m_light.Direction.z;
+					sum.m_x += m_lights[i].m_light.Direction.x;
+					sum.m_y += m_lights[i].m_light.Direction.y;
+					sum.m_z += m_lights[i].m_light.Direction.z;
 				}
 
 				p_state[0] |= 1 << i;
-				*(unsigned char*) &slot->m_flags |= 4;
+				slot->m_flags |= 4;
 				slot->FUN_004bf680(1);
 				numOn++;
 			}
 			else {
-				sVec3 d = *p_pos;
-				d.m_x = d.m_x - slot->m_light.Position.x;
-				d.m_y = d.m_y - slot->m_light.Position.y;
-				d.m_z = d.m_z - slot->m_light.Position.z;
-				float distSq = d.m_x * d.m_x + d.m_y * d.m_y + d.m_z * d.m_z;
-				float reach = slot->m_range + p_range;
+				d = *p_pos;
+				d.m_x = d.m_x - m_lights[i].m_light.Position.x;
+				d.m_y = d.m_y - m_lights[i].m_light.Position.y;
+				d.m_z = d.m_z - m_lights[i].m_light.Position.z;
+				float distSq = d.FUN_inline_LengthSqZyx();
+				float range = m_lights[i].m_range;
+				float reach = range + p_range;
 				float reachSq = reach * reach;
-				if (reachSq <= distSq) {
-					slot->m_flags &= 0xfffb;
-					slot->FUN_004bf680(0);
-				}
-				else {
+				if (reachSq > distSq) {
 					if (p_computeDir == 1 && distSq > 0.001f) {
 						float weight = 1.0f - distSq / reachSq;
-						if (slot->m_light.Type == 2) {
+						if (m_lights[i].m_light.Type == 2) {
 							weight = weight * 0.25f;
 						}
 
-						sVec3 dir = d;
+						dir = d;
 						dir.FUN_004a4c80();
 						dir.m_x = dir.m_x * weight;
 						dir.m_y = dir.m_y * weight;
 						dir.m_z = dir.m_z * weight;
 						sum.m_x += dir.m_x;
-						sum.m_y += dir.m_y;
-						sum.m_z += dir.m_z;
+						float sy = sum.m_y; // match-only: y and z load the sum first
+						sum.m_y = sy + dir.m_y;
+						float sz = sum.m_z;
+						sum.m_z = sz + dir.m_z;
 					}
 
 					if (count < 0x20) {
-						count++;
-						*out = i;
-						out++;
+						selected[count++] = i;
 						p_state[0] |= 1 << i;
-						*(unsigned char*) &slot->m_flags |= 4;
+						slot->m_flags |= 4;
 						slot->FUN_004bf680(1);
 						numOn++;
 					}
@@ -286,6 +293,10 @@ void cDisplay::VTable0x03c(const sVec3* p_pos, float p_range, int p_computeDir, 
 						slot->FUN_004bf680(0);
 					}
 				}
+				else {
+					slot->m_flags &= 0xfffb;
+					slot->FUN_004bf680(0);
+				}
 			}
 		}
 	}
@@ -293,7 +304,6 @@ void cDisplay::VTable0x03c(const sVec3* p_pos, float p_range, int p_computeDir, 
 	if (p_computeDir == 1) {
 		if (FUN_inline_LightAbs(-sum.m_x) <= 0.0001f && FUN_inline_LightAbs(-sum.m_y) <= 0.0001f
 			&& FUN_inline_LightAbs(-sum.m_z) <= 0.0001f) {
-			sVec3 fallback;
 			fallback.m_x = 0.35f;
 			fallback.m_y = -1.0f;
 			fallback.m_z = 0.35f;
@@ -310,13 +320,10 @@ void cDisplay::VTable0x03c(const sVec3* p_pos, float p_range, int p_computeDir, 
 		int farthest = -1;
 		float best = 0.0f;
 		for (int k = 0; k < count; k++) {
-			sVec3 d = *p_pos;
-			sLightSlot* s = &m_lights[selected[k]];
-			d.m_x = d.m_x - s->m_light.Position.x;
-			d.m_y = d.m_y - s->m_light.Position.y;
-			d.m_z = d.m_z - s->m_light.Position.z;
-			float distSq = d.m_x * d.m_x + d.m_y * d.m_y + d.m_z * d.m_z;
-			if (best < distSq) {
+			d = *p_pos;
+			d -= *(sVec3*) &m_lights[selected[k]].m_light.Position;
+			float distSq = d.FUN_inline_LengthSqZyx();
+			if (distSq > best) {
 				best = distSq;
 				farthest = k;
 			}
