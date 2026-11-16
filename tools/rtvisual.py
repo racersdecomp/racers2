@@ -457,6 +457,8 @@ def scenario_conf(a):
         rt.die(f"unknown scenario {a.scenario}; known: {', '.join(known)}")
     args, keys, timeout, what = known[a.scenario][:4]
     opts = known[a.scenario][4] if len(known[a.scenario]) > 4 else {}
+    if not isinstance(opts, dict):  # (rt6) rt.SCENARIOS' 5th field is the fast-start flag
+        opts = {"nomovies": True} if opts else {}
     timeout = getattr(a, "timeout", 0) or timeout
     if getattr(a, "shots", None):
         times = [float(x) for x in a.shots.split(",")]
