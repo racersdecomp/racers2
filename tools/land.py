@@ -471,7 +471,7 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
         if rt_word == 'FAIL':
             full['runtime'] = rt_lines
             problems.append('runtime smoke (hooked race, tools/rtgate.sh) FAIL: ' + ' / '.join(
-                l.strip() for l in rt_lines if l.startswith('  - '))[:400])
+                l.strip()[2:] for l in rt_lines if l.startswith('  - '))[:400])
     if problems:
         sh(['git', 'reset', '--hard', orig], wt)
         print('land FAILED, tree reset to %s (nothing kept):' % orig[:7])
