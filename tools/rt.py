@@ -48,10 +48,26 @@ CACHE_DIR = RTDIR / "cache"
 RUNS = RTDIR / "runs"
 # Machine-wide pool of concurrent game launches (named mutexes in lr2launch, released by the kernel if
 # a launcher dies). Measured ceiling: notes/tooling.md "Runtime check". Override with $RT_SLOTS.
-def _cpu_hold():  # one game instance = ~2 threads of the machine-wide CPU budget (tools/slots.py, class "game")
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import slots
-    return slots.hold(2, "game", timeout=SLOT_WAIT + 600)
+# CPU threads one game launch reserves from the machine-wide budget (tools/slots.py, class "game"). (perfA) measured
+# with the launcher's process accounting (result.txt cpu_ms / elapsed_ms): see notes/tooling.md "Launch cost".
+GAME_CPU = int(os.environ.get("RT_GAME_CPU", "1"))
+
+
+class _cpu_hold:
+    """slots.hold(GAME_CPU, "game") that records how long the acquisition waited (self.wait, seconds)."""
+
+    def __enter__(self):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import slots
+        import time
+        t0 = time.time()
+        self.h = slots.hold(GAME_CPU, "game", timeout=SLOT_WAIT + 600)
+        self.h.__enter__()
+        self.wait = time.time() - t0
+        return self
+
+    def __exit__(self, *exc):
+        return self.h.__exit__(*exc)
 
 
 SLOTS = int(os.environ.get("RT_SLOTS", "8"))
@@ -222,7 +238,8 @@ def parse_result(path):
             r["outcome"] = rest
         elif k in ("exitcode", "dllbase"):
             r[k] = int(rest, 16)
-        elif k in ("elapsed_ms", "stage", "hooks", "exceptions", "msgboxes", "messages"):
+        elif k in ("elapsed_ms", "stage", "hooks", "exceptions", "msgboxes", "messages", "slotwait_ms", "cpu_ms",
+                   "launcher_cpu_ms", "frames"):
             r[k] = int(rest)
         elif k == "window":
             r["windows"].append(rest)
@@ -253,6 +270,10 @@ def parse_result(path):
         elif k == "probe":
             e, v = rest.rsplit(" ", 1)
             r.setdefault("probe", {})[e] = None if v == "?" else int(v, 16)
+        elif k == "stop":  # (perfA) fixed-step frame-count stop: REACHED / STALLED / WALL-TIMEOUT, stop frame
+            t = rest.split()
+            r["stop"] = t[0]
+            r["stop_frame"] = int(t[1])
         elif k == "close":  # launcher --close: state, exit code, ms, exceptions recorded before the close
             t = rest.split()
             r["close"] = {"state": t[0], "code": int(t[1], 16), "ms": int(t[2]), "exc": int(t[3])}
@@ -277,6 +298,15 @@ def expect_ok(r):
 def verdict(r):
     """pass = alive at the timeout, the game window visible, no dialog box up, no unhandled exception
     (exceptions during the clean-close phase are reported separately as EXIT-CRASH)."""
+    if r.get("stop") == "STALLED" and r["outcome"] == "ALIVE":  # (perfA) frames stopped advancing: a hang
+        r["outcome"] = "STALLED"
+        return "fail"
+    if r.get("stop") == "WALL-TIMEOUT" and r["outcome"] == "ALIVE" and not r.get("frames"):  # never presented
+        r["outcome"] = "NO-FRAMES"  # a frame: a hang in start-up (STALLED needs a first frame)
+        return "fail"
+    if r.get("stop") == "WALL-TIMEOUT" and r["outcome"] == "ALIVE":  # still running, too slowly: no verdict
+        r["outcome"] = "TOO-SLOW"
+        return "error"
     game_win = any(" Saracen II visible " in w for w in r["windows"])
     dialog = any(" #32770 visible " in w for w in r["windows"])
     if r["outcome"] == "ALIVE" and game_win and not dialog and not any(e["unhandled"] and not e.get("at_close")
@@ -324,14 +354,213 @@ def env_key_text():
     return env
 
 
+REFRESH_REF = os.environ.get("RT_REFRESH_REF") == "1"
+# (perfA) fixed-step runs end at a FRAME COUNT (game time) instead of a wall-clock timeout: timeout s of game time =
+# timeout * 1e6 / step frames. The wall clock is only a safety cap (RT_WALL_FACTOR x + 60 s): a run still presenting
+# frames at the cap is TOO-SLOW (no verdict), one whose frames stop for 90 s is STALLED (a hang: fail), one that never
+# presented a frame by the cap is NO-FRAMES (fail).
+# RT_WALLCLOCK=1 restores the old behaviour (fixed-step clock, wall-clock timeout).
+WALL_FACTOR = float(os.environ.get("RT_WALL_FACTOR", "8"))
+
+
+FRAMES = None  # explicit frame budget (--frames, or the scenario's FIXED_FRAMES); None = timeout s of game time
+
+
+def frame_stop(timeout):
+    """-> (stop frame or None, wall-clock timeout in s for the launcher)."""
+    step = os.environ.get("LR2HOOK_FIXEDSTEP")
+    if not step or os.environ.get("RT_WALLCLOCK") == "1":
+        return None, timeout
+    us = int(float(step))
+    if us <= 0:
+        return None, timeout
+    stop = FRAMES or max(1, int(round(timeout * 1e6 / us)))
+    game_s = stop * us / 1e6
+    return stop, int(max(timeout, game_s) * WALL_FACTOR + 60)
+
+
+def _now():
+    import time
+    return time.time()
+
+
+def perf_log(tag, r, wait_s, run_s, cached=None):
+    """(perfA) one line per launch (or cache hit) to $LR2_RT_PERFLOG (tools/rtgate.py sets it): where the time and
+    the CPU went. wait = CPU-budget wait in rt.py; slotwait = the launcher's game-slot wait; cpu = game process user +
+    kernel CPU; launcher_cpu = lr2launch's own."""
+    path = os.environ.get("LR2_RT_PERFLOG")
+    if not path:
+        return
+    row = {"tag": tag, "pid": os.getpid(), "exe": r.get("exe", "orig"), "verdict": r.get("verdict"),
+           "outcome": r.get("outcome"), "cached": cached, "wait_s": round(wait_s, 1), "run_s": round(run_s, 1),
+           "elapsed_ms": r.get("elapsed_ms"), "slotwait_ms": r.get("slotwait_ms"), "cpu_ms": r.get("cpu_ms"),
+           "launcher_cpu_ms": r.get("launcher_cpu_ms"), "frames": r.get("frames"), "stop": r.get("stop"),
+           "fixed_step": os.environ.get("LR2HOOK_FIXEDSTEP"), "zero": zero_hooks(r.get("list", ""))}
+    if cached:
+        row.update(wait_s=0, run_s=0, cpu_ms=0, launcher_cpu_ms=0, slotwait_ms=0, elapsed_ms=0)
+    with open(path, "a") as fh:
+        fh.write(json.dumps(row) + "\n")
+
+
 def cache_key(syms, text, timeout, nodll=False, args_game=None):
     args_game = GAME_ARGS if args_game is None else args_game
     env = env_key_text()
     return hashlib.sha1(f"{syms.stamp}|{timeout}|{nodll}|{' '.join(args_game)}|{env}|{text}".encode()).hexdigest()[:16]
 
 
-def cache_get(key):
-    f = CACHE_DIR / f"{key}.json"
+# ---------------------------------------------------------------- shared reference cache (perfA)
+# Zero-hook launches of the ORIGINAL run none of our code: the game is patched only by lr2hook's taps. So their
+# result depends on the game exe, the harness (tap/launcher sources), and the launch inputs (args, keys, clock, probe,
+# trace spec, screenshots, timeout / stop frame) - not on the hook build. They are cached machine-wide here, shared by
+# every worktree, keyed on all of those; a change in any part makes a new key (automatic invalidation).
+# `--refresh-ref` (env RT_REFRESH_REF=1) relaunches them. The key must be complete: a stale reference would let a
+# zero-divergence check pass silently.
+REF_DIR = SHARED / "build-hook" / "rtref"
+REF_SOURCES = ("hook/hookmain.cpp", "hook/rtshared.h", "hook/launcher.cpp", "hook/CMakeLists.txt",
+               "tools/hook_gen.py", "tools/hook_build.sh")
+_ref_ident = {}
+
+
+HARNESS_STAMP = BDIR / "harness.stamp"
+
+
+def source_hash():
+    """Hash of the harness sources now (rt.sh build stamps it into build-hook/harness.stamp)."""
+    h = hashlib.sha1()
+    for f in REF_SOURCES:
+        try:
+            h.update(f.encode() + b"\0" + (ROOT / f).read_bytes().replace(b"\r\n", b"\n"))
+        except OSError:
+            h.update(f.encode() + b"\0missing")
+    return h.hexdigest()[:16]
+
+
+def _built_files():
+    return [BDIR / "lr2hook.dll", BDIR / "lr2launch.exe"]
+
+
+def write_harness_stamp(src):
+    """After a successful build: the source hash the build compiled + the mtimes of the DLL and launcher it made."""
+    HARNESS_STAMP.write_text(json.dumps({"src": src, "built": [f.stat().st_mtime for f in _built_files()]}))
+
+
+def _game_inputs():
+    """What else a zero-hook run reads: the game exe (bytes), the install dir (names / sizes / mtimes), the saved
+    settings and saves under My Documents (sb2: the saved texture detail changes the picture), the registry key."""
+    h = hashlib.sha1()
+    try:
+        h.update(hashlib.sha1(Path(GAME).read_bytes()).digest())
+        for f in sorted(Path(GAME).parent.iterdir()):
+            st = f.stat()
+            h.update(f"{f.name}|{st.st_size}|{int(st.st_mtime)}\n".encode())
+    except OSError:
+        h.update(b"no game exe")
+    try:
+        import ctypes
+        buf = ctypes.create_unicode_buffer(260)
+        ctypes.windll.shell32.SHGetFolderPathW(None, 5, None, 0, buf)  # CSIDL_PERSONAL
+        docs = Path(buf.value) / "Games" / "LEGO Racers 2"
+        for f in sorted(docs.rglob("*")):
+            if f.is_file():
+                h.update(str(f.relative_to(docs)).encode() + b"\0" + f.read_bytes())
+    except OSError:
+        h.update(b"no documents dir")
+    try:
+        import winreg
+        for root, name in ((winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\LEGO media\games\LEGO Racers 2"),
+                           (winreg.HKEY_CURRENT_USER, r"Software\LEGO media\games\LEGO Racers 2")):
+            try:
+                k = winreg.OpenKey(root, name, 0, winreg.KEY_READ | winreg.KEY_WOW64_32KEY)
+            except OSError:
+                h.update(b"no key")
+                continue
+            i = 0
+            while True:
+                try:
+                    v = winreg.EnumValue(k, i)
+                except OSError:
+                    break
+                h.update(repr(v).encode())
+                i += 1
+    except ImportError:
+        pass
+    return h.hexdigest()[:16]
+
+
+def harness_hash():
+    """Identity of what a zero-hook run executes besides the launch inputs: the harness as BUILT (the source hash
+    stamped by the last successful `rt.sh build`, valid only while the DLL / launcher are the files that build made)
+    + the game's own inputs. None = unknown (hook_build.sh run directly, files replaced): no shared caching."""
+    if "h" not in _ref_ident:
+        h = None
+        try:
+            st = json.loads(HARNESS_STAMP.read_text())
+            if st.get("built") == [f.stat().st_mtime for f in _built_files()]:
+                h = f"{st['src']}-{_game_inputs()}"
+        except (OSError, ValueError, KeyError):
+            pass
+        _ref_ident["h"] = h
+    return _ref_ident["h"]
+
+
+def zero_hooks(text):
+    """The list enables nothing (default deny, no allow line) -> the run executes only original code."""
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    return "default deny" in lines and not any(l.startswith("allow") or l == "default allow" for l in lines)
+
+
+def ref_key(text, timeout, args_game, extra):
+    """Shared-cache key of a zero-hook launch: harness + exe + every launch input (deny lines and the DLL build
+    do not matter with nothing enabled; `#` comment lines separate repeats and stay in)."""
+    norm = "\n".join(l for l in text.splitlines() if l.startswith("#") or l.startswith("default"))
+    env = " ".join(f"{k}={v}" for k, v in sorted(os.environ.items())
+                   if k.startswith(("LR2HOOK_", "LR2LAUNCH_")) and k != "LR2HOOK_AUTOSTEER")
+    steer = os.environ.get("LR2HOOK_AUTOSTEER")
+    if steer:
+        try:
+            env += " steer=" + hashlib.sha1(Path(steer).read_bytes()).hexdigest()
+        except OSError:
+            env += " steer=missing"
+    ident = f"v1|{harness_hash()}|{timeout}|{' '.join(args_game)}|{env}|{norm}|{extra}|{PROBE}|{EXPECT}|{TRACE}|{TRACE_EVERY}"
+    return "ref-" + hashlib.sha1(ident.encode()).hexdigest()[:20]
+
+
+def ref_put(key, r):
+    """Store a zero-hook result with its trace / captures copied next to it (run dirs get pruned)."""
+    d = REF_DIR / key
+    tmp = REF_DIR / f"{key}.{os.getpid()}.{threading.get_ident()}.tmp"
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True, exist_ok=True)
+    r = dict(r)
+    for k in ("shots", "traces"):
+        if r.get(k):
+            out = []
+            for f in r[k]:
+                shutil.copy2(f, tmp / Path(f).name)
+                out.append(str(d / Path(f).name))
+            r[k] = out
+    if r.get("trace"):
+        shutil.copy2(r["trace"], tmp / "state.trace.txt")
+        r["trace"] = str(d / "state.trace.txt")
+    (tmp / "result.json").write_text(json.dumps({k: v for k, v in r.items() if k != "cached"}))
+    shutil.rmtree(d, ignore_errors=True)
+    try:
+        os.replace(tmp, d)
+    except OSError:  # another process stored the same key meanwhile: theirs is as good
+        shutil.rmtree(tmp, ignore_errors=True)
+    return r
+
+
+def ref_get(key):
+    r = cache_get(key, REF_DIR / key / "result.json")
+    if r and all(Path(f).exists() for f in r.get("shots", []) + r.get("traces", []) + ([r["trace"]] if r.get("trace") else [])):
+        r["ref_cached"] = True
+        return r
+    return None
+
+
+def cache_get(key, f=None):
+    f = f or CACHE_DIR / f"{key}.json"
     try:
         r = json.loads(f.read_text())
     except (OSError, ValueError):
@@ -339,6 +568,50 @@ def cache_get(key):
     r["cached"] = True
     r["hits"] = {int(k): v for k, v in r["hits"].items()}
     return r
+
+
+class ref_lock:
+    """(perfA) one process computes a missing shared reference; the others wait for it instead of launching the
+    same zero-hook runs again (two gates on a cold cache doubled the reference launches). Lock = a file created
+    exclusively, holding the pid; a dead holder's or > 1 h old lock is taken over."""
+
+    def __init__(self, name):
+        self.path = REF_DIR / f"{name}.lock"
+
+    def __enter__(self):
+        import time
+        REF_DIR.mkdir(parents=True, exist_ok=True)
+        said = False
+        while True:
+            try:
+                fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                os.write(fd, str(os.getpid()).encode())
+                os.close(fd)
+                return self
+            except FileExistsError:
+                try:
+                    pid = int(self.path.read_text() or 0)
+                    old = time.time() - self.path.stat().st_mtime > 3600
+                except (OSError, ValueError):
+                    pid, old = 0, False
+                sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+                import slots
+                if old or (pid and not slots.pid_alive(pid)):
+                    try:
+                        self.path.unlink()
+                    except OSError:
+                        pass
+                    continue
+                if not said:
+                    print(f"rt: waiting for another process computing the reference {self.path.stem}", flush=True)
+                    said = True
+                time.sleep(2)
+
+    def __exit__(self, *exc):
+        try:
+            self.path.unlink()
+        except OSError:
+            pass
 
 
 def cache_put(key, r):
@@ -415,7 +688,7 @@ def _ours_trace(spec):
 
 
 def _launch1(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=True, args_game=None, keys=None,
-           close=None, shots=None, exe="orig"):
+           close=None, shots=None, exe="orig", shared_ref=False, _locked=False):
     """exe="ours": run OUR standalone exe (build/LEGORacers2.exe; cwd = the install dir) with lr2tap.dll (taps only,
     tools/sb.py) instead of the original with lr2hook.dll; the list text is ignored, probe / trace addresses are
     translated to ours through the GLOBAL annotations (sb.DataMap)."""
@@ -426,6 +699,7 @@ def _launch1(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=
     free machine-wide game slot (RT_SLOTS). close=S: at the timeout close the game normally (WM_CLOSE) and
     wait S seconds before killing it (result "close" = CLEAN / EXIT-CRASH / HANG)."""
     RTDIR.mkdir(parents=True, exist_ok=True)
+    stop, wall = frame_stop(timeout)
     key = cache_key(syms, text, timeout, nodll, args_game) + ("" if keys is None else "-" + hashlib.sha1(keys.encode()).hexdigest()[:8])
     if close is not None:
         key += f"-close{close}"
@@ -435,9 +709,34 @@ def _launch1(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=
         key += "-p" + hashlib.sha1((PROBE + "|" + ",".join(EXPECT)).encode()).hexdigest()[:8]
     if TRACE:
         key += "-t" + hashlib.sha1(f"{TRACE}|{TRACE_EVERY}".encode()).hexdigest()[:8]
+    if stop:
+        key += f"-sf{stop}"
+    rkey = None
+    if (use_cache or shared_ref) and stop and zero_hooks(text) and not nodll and not shot and not SHOTS \
+            and harness_hash():
+        # (perfA) zero hooks, deterministic clock: the machine-wide reference cache (any worktree's run of the same
+        # inputs counts). Real-time runs are samples, not references: never shared. use_cache=False skips it unless
+        # the caller asks for a reference explicitly (shared_ref=True: rtvisual.reference, statediff's zero runs).
+        rkey = ref_key(text, timeout, list(GAME_ARGS if args_game is None else args_game),
+                       f"{keys}|{close}|{json.dumps(shots, sort_keys=True)}|{stop}")
+        if not REFRESH_REF:
+            r = ref_get(rkey)
+            if r:
+                perf_log(tag, r, 0.0, 0.0, cached="ref")
+                return r
+        if not _locked:
+            with ref_lock(rkey):
+                if not REFRESH_REF:  # computed by the process we waited for?
+                    r = ref_get(rkey)
+                    if r:
+                        perf_log(tag, r, 0.0, 0.0, cached="ref")
+                        return r
+                return _launch1(syms, text, timeout, tag, shot, nodll, use_cache, args_game, keys, close, shots, exe,
+                                shared_ref, _locked=True)
     if use_cache and not shot and not SHOTS:
         r = cache_get(key)
         if r and all(Path(f).exists() for f in r.get("shots", []) + r.get("traces", [])):
+            perf_log(tag, r, 0.0, 0.0, cached="tree")
             return r
     with _seq_lock:
         _seq[0] += 1
@@ -459,7 +758,9 @@ def _launch1(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=
         (rd / "trace.spec").write_text(TRACE)
         env.update(LR2HOOK_TRACE=str(rd / "trace.spec"), LR2HOOK_TRACEOUT=str(rd / "trace.txt"),
                    LR2HOOK_TRACE_EVERY=str(TRACE_EVERY))
-    cmd = [str(BDIR / "lr2launch.exe"), "--timeout", str(timeout), "--result", str(res), "--lockwait",
+    if stop:
+        env["LR2HOOK_STOPFRAME"] = str(stop)
+    cmd = [str(BDIR / "lr2launch.exe"), "--timeout", str(wall), "--result", str(res), "--lockwait",
            str(SLOT_WAIT), "--slots", str(SLOTS)]
     if PROBE:
         cmd += ["--probe", PROBE]
@@ -471,9 +772,11 @@ def _launch1(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=
         cmd.append("--nodll")
     cmd.append(GAME)
     cmd += list(GAME_ARGS if args_game is None else args_game)
+    t0 = _now()
     try:
         with _cpu_hold():
-            p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=timeout + SLOT_WAIT + 150)
+            t1 = _now()
+            p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=wall + SLOT_WAIT + 150)
     except subprocess.TimeoutExpired:
         # the launcher was killed; its job object takes the game down with it
         die("launcher did not return in time (killed; its job object kills the game)")
@@ -522,6 +825,10 @@ def _launch1(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=
         r["trace"] = str(tr)
     if r["verdict"] in ("pass", "fail"):  # harness errors are never cached
         cache_put(key, r)
+    if rkey and r["verdict"] == "pass" and not device_failed(r) and (
+            not (shots or {}).get("scene_draws") or r.get("shots") or r.get("traces")):
+        r = ref_put(rkey, r)  # only good references are shared (a failed zero-hook run is a harness problem)
+    perf_log(tag, r, t1 - t0, _now() - t1)
     prune_runs()
     with open(HISTORY, "a") as fh:
         fh.write(json.dumps({"time": datetime.datetime.now().isoformat(timespec="seconds"), "tag": tag,
@@ -537,11 +844,12 @@ def _launch_ours(timeout, tag, shot, use_cache, args_game, keys, close, shots):
     RTDIR.mkdir(parents=True, exist_ok=True)
     args_game = list(GAME_ARGS if args_game is None else args_game)
     env_key = env_key_text()
-    ident = f"ours|{sb.EXE.stat().st_mtime}|{(sb.SBDIR / 'lr2tap.dll').stat().st_mtime}|{timeout}|{' '.join(args_game)}|{env_key}|{keys}|{close}|{json.dumps(shots, sort_keys=True)}|{PROBE}|{EXPECT}|{TRACE}|{TRACE_EVERY}"
+    ident = f"ours|{sb.EXE.stat().st_mtime}|{(sb.SBDIR / 'lr2tap.dll').stat().st_mtime}|{timeout}|{' '.join(args_game)}|{env_key}|{keys}|{close}|{json.dumps(shots, sort_keys=True)}|{PROBE}|{EXPECT}|{TRACE}|{TRACE_EVERY}|{frame_stop(timeout)[0]}"
     key = "ours-" + hashlib.sha1(ident.encode()).hexdigest()[:16]
     if use_cache and not shot and not SHOTS:
         r = cache_get(key)
         if r and all(Path(f).exists() for f in r.get("shots", []) + r.get("traces", [])):
+            perf_log(tag, r, 0.0, 0.0, cached="tree")
             return r
     with _seq_lock:
         _seq[0] += 1
@@ -564,7 +872,10 @@ def _launch_ours(timeout, tag, shot, use_cache, args_game, keys, close, shots):
         (rd / "trace.spec").write_text(_ours_trace(TRACE))
         env.update(LR2HOOK_TRACE=str(rd / "trace.spec"), LR2HOOK_TRACEOUT=str(rd / "trace.txt"),
                    LR2HOOK_TRACE_EVERY=str(TRACE_EVERY))
-    cmd = [str(sb.SBDIR / "lr2launch.exe"), "--timeout", str(timeout), "--result", str(res), "--lockwait",
+    stop, wall = frame_stop(timeout)
+    if stop:
+        env["LR2HOOK_STOPFRAME"] = str(stop)
+    cmd = [str(sb.SBDIR / "lr2launch.exe"), "--timeout", str(wall), "--result", str(res), "--lockwait",
            str(SLOT_WAIT), "--slots", str(SLOTS), "--cwd", str(sb.INSTALL), "--dll", str(sb.SBDIR / "lr2tap.dll")]
     probe_map = {}
     if PROBE:
@@ -577,9 +888,11 @@ def _launch_ours(timeout, tag, shot, use_cache, args_game, keys, close, shots):
         cmd += ["--close", str(close)]
     cmd.append(str(sb.EXE))
     cmd += args_game
+    t0 = _now()
     try:
         with _cpu_hold():
-            p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=timeout + SLOT_WAIT + 150)
+            t1 = _now()
+            p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=wall + SLOT_WAIT + 150)
     except subprocess.TimeoutExpired:
         die("launcher did not return in time (killed; its job object kills the game)")
     (rd / "launcher.txt").write_text(p.stdout)
@@ -622,6 +935,7 @@ def _launch_ours(timeout, tag, shot, use_cache, args_game, keys, close, shots):
         r["trace"] = str(tr)
     if r["verdict"] in ("pass", "fail"):
         cache_put(key, r)
+    perf_log(tag, r, t1 - t0, _now() - t1)
     prune_runs()
     return r
 
@@ -728,7 +1042,17 @@ def describe(syms, r, top=8, out=None):
 
 # ---------------------------------------------------------------- commands
 def cmd_build(a):
+    src = source_hash()  # (perfA) the harness sources this build compiles (shared reference cache key)
+    try:
+        HARNESS_STAMP.unlink()
+    except OSError:
+        pass
     p = subprocess.run(["bash", str(ROOT / "tools" / "hook_build.sh")], capture_output=True, text=True, timeout=3600)
+    if p.returncode == 0 and source_hash() == src:  # sources edited during the build: no stamp (no shared refs)
+        try:
+            write_harness_stamp(src)
+        except OSError:
+            pass
     RTDIR.mkdir(parents=True, exist_ok=True)
     (RTDIR / "build.out.txt").write_text(p.stdout + p.stderr)
     keep = [l for l in p.stdout.splitlines() if l.startswith(("functions:", "self-check", "BUILD", "lr2hook table", "annotated",
@@ -1075,6 +1399,10 @@ SCENARIOS = {
     # results screen. The decision is a function of the presented state, so fixed-step runs stay deterministic.
     "fullrace": ("/windowed", _TO_RACE, 260, "arcade race Sandy Bay driven to the finish (autosteer)", True),
 }
+# (perfA) frame budgets of fixed-step runs (frames at 33333 us = 30 per game second), where the scenario's timeout
+# (wall seconds, tuned for the real clock) would be too short as game time: the race's statediff window must reach
+# well past the race start (frame ~1260) - rt7's culprits diverged at frames 2565 (0x456a00) and 6544 (demo).
+FIXED_FRAMES = {"race": 6000}
 # Extra lr2hook environment per scenario (rt7).
 _SCENARIO_ENV = {
     "fullrace": {"LR2HOOK_AUTOSTEER": str(Path(__file__).resolve().parent / "steer" / "sandybay.txt")},
@@ -1123,6 +1451,7 @@ def cmd_scenario(a):
         os.environ["LR2HOOK_KEYS"] = keys
     else:
         os.environ.pop("LR2HOOK_KEYS", None)
+    _scenario_frames(a.name)
     syms = Syms()
     text = list_text("allow" if not a.zero else "deny", (), (), not a.zero)
     t0 = datetime.datetime.now()
@@ -1276,6 +1605,11 @@ def main():
         p.add_argument("--probe", default=None, help='game memory read at the timeout, e.g. "0x554450;0x554474>0x58"')
         p.add_argument("--expect", action="append", default=None,
                        help='pass also requires a probed value, e.g. 0x554450=4 (else outcome NOT-REACHED)')
+        p.add_argument("--frames", type=int, default=None,
+                       help="with --fixed-step: the run ends at this presented frame (default: the scenario's frame "
+                       "budget, else --timeout seconds of game time); the wall clock is only a safety cap")
+        p.add_argument("--refresh-ref", dest="refresh_ref", action="store_true",
+                       help="relaunch the zero-hook references instead of using the machine-wide reference cache")
     sub.add_parser("build")
     p = sub.add_parser("run")
     clock_args(p)
@@ -1368,6 +1702,11 @@ def main():
     p.add_argument("--show", type=float, default=5.0, help="timeline step (s of race time)")
     p.add_argument("--only-zero", action="store_true", help="only the zero-hook runs (determinism)")
     p.add_argument("--exe", default="orig", choices=["orig", "ours"], help=EXE_HELP)
+    p.add_argument("--close", action="store_true", help="the test run ends with a normal close (the scenario's "
+                   "clean-exit check; tools/rtgate.py)")
+    p.add_argument("--json", default=None, help="write verdict / exit / first divergence to this file (rtgate)")
+    p.add_argument("--verify-ref", dest="verify_ref", action="store_true",
+                   help="one more fresh zero-hook launch must be identical to the (cached) reference")
     p = sub.add_parser("addr")
     p.add_argument("addresses", nargs="+")
     p = sub.add_parser("status")
@@ -1384,6 +1723,11 @@ def main():
     global PROBE, EXPECT
     if getattr(a, "keyclock", None):
         os.environ["LR2HOOK_KEYCLOCK"] = a.keyclock
+    global FRAMES, REFRESH_REF
+    if getattr(a, "frames", None):
+        FRAMES = a.frames
+    if getattr(a, "refresh_ref", False):
+        REFRESH_REF = True
     if getattr(a, "probe", None):
         PROBE = a.probe
     if getattr(a, "expect", None):
@@ -1424,7 +1768,17 @@ def scenario_env(name, extra_keys=None, fixed_step=True):
         os.environ["LR2HOOK_KEYS"] = keys
     if fixed_step and "LR2HOOK_FIXEDSTEP" not in os.environ and "LR2HOOK_SPEED" not in os.environ:
         os.environ["LR2HOOK_FIXEDSTEP"] = STATE_FIXED_STEP
+    _scenario_frames(name)
     return timeout
+
+
+def _scenario_frames(name):
+    """Fixed-step clock and no --frames: the scenario's frame budget (FIXED_FRAMES) at 33333 us per frame, scaled
+    to the step in use (the same game time)."""
+    global FRAMES
+    step = os.environ.get("LR2HOOK_FIXEDSTEP")
+    if FRAMES is None and step and name in FIXED_FRAMES:
+        FRAMES = int(round(FIXED_FRAMES[name] * 33333 / int(float(step))))
 
 
 def state_setup(every):
@@ -1440,7 +1794,7 @@ def state_refs(syms, timeout, n, fresh=False):
     text = list_text("deny")
     texts = [text + (f"# ref {k}\n" if k else "") for k in range(n)]
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(SLOTS, n))) as ex:
-        return list(ex.map(lambda t: launch(syms, t, timeout, "ref", use_cache=not fresh), texts))
+        return list(ex.map(lambda t: launch(syms, t, timeout, "ref", use_cache=not fresh, shared_ref=True), texts))
 
 
 COARSE_TOL = {"pos": 3.0, "vel": 3.0}  # coarse oracle: player position (m) / velocity (m/s) beyond these
@@ -1563,6 +1917,17 @@ def cmd_statediff(a):
     refs = state_refs(syms, timeout, max(1, a.ref_runs), a.fresh)
     tr = [rs.load(r.get("trace", ""), fields) for r in refs]
     ix = rs.col_index(fields)
+    js = {"verdict": None, "outcome": None, "exit": None, "first_frame": None, "field": None, "samples": None,
+          "ref_problem": None, "refs_cached": sum(1 for r in refs if r.get("ref_cached")),
+          "frames": FRAMES or frame_stop(timeout)[0]}
+
+    def out_json():
+        if getattr(a, "json", None):
+            Path(a.json).write_text(json.dumps(js, indent=1, sort_keys=True) + "\n")
+    bad = [f"#{k} {r['verdict']} {r['outcome']}" for k, (r, t) in enumerate(zip(refs, tr))
+           if r["verdict"] != "pass" or not t or rs.race_start(t, ix) is None]
+    if bad:
+        js["ref_problem"] = "zero-hook reference runs failed or never reached the race: " + ", ".join(bad)
     for k, (r, t) in enumerate(zip(refs, tr)):
         k0 = rs.race_start(t, ix)
         print(f"zero #{k}: {r['verdict'].upper()} {r['outcome']}, {len(t)} samples, race from frame "
@@ -1575,6 +1940,19 @@ def cmd_statediff(a):
         print(f"zero #0 vs zero #{k}: " + (f"IDENTICAL over {info.get('compared')} race samples (rng1/rng3 not compared)" if not d else
                                            "DIFFERENT: " + _fmt_div(d))
               + ("; absolute frames identical" if not dabs else "; absolute frames: " + _fmt_div(dabs)))
+        if d or dabs:
+            js["ref_problem"] = js["ref_problem"] or f"zero #0 vs zero #{k} differ: " + _fmt_div(d or dabs)
+    if getattr(a, "verify_ref", False) and not js["ref_problem"]:
+        # (perfA) the cached reference must still be what a fresh zero-hook launch produces (ship-level check of the
+        # machine-wide reference cache: a stale reference would make a zero-divergence check pass silently)
+        v = launch(syms, list_text("deny") + "# verify-ref\n", timeout, "verify-ref", use_cache=False)
+        tv = rs.load(v.get("trace", ""), fields)
+        dv, iv = rs.diff(tr[0], tv, fields, tol=cosmetic, align="frame")
+        print(f"verify-ref: fresh zero-hook run {v['verdict'].upper()} {v['outcome']}: "
+              + (f"IDENTICAL to the reference over {iv.get('compared')} samples" if not dv and tv else
+                 "DIFFERENT: " + (_fmt_div(dv) if dv else "no trace")), flush=True)
+        if dv or not tv or v["verdict"] != "pass":
+            js["ref_problem"] = "the cached reference differs from a fresh zero-hook run (rerun with --refresh-ref)"
     tol, n = rs.spread(tr, fields) if len(tr) > 1 else ({}, 0)
     if tol:
         noisy = sorted(((v, c) for c, v in tol.items() if v > 0), reverse=True)
@@ -1584,14 +1962,17 @@ def cmd_statediff(a):
     print("zero-hook timeline (player = racer 0):")
     print("\n".join(rs.summary(tr[0], fields, every_s=a.show)))
     if a.only_zero:
+        out_json()
         return 0
     allow = sum((x.split(",") for x in a.allow), [])
     deny = sum((x.split(",") for x in a.deny), [])
     text = list_text("deny" if allow else "allow", allow, deny, True, except_items=allow)
-    r = launch(syms, text, timeout, tag="statediff", use_cache=not a.fresh, exe=a.exe)
+    r = launch(syms, text, timeout, tag="statediff", use_cache=not a.fresh, exe=a.exe,
+               close=CLOSE_WAIT if getattr(a, "close", False) else None)
     t = rs.load(r.get("trace", ""), fields)
-    print(f"{'OUR STANDALONE EXE' if a.exe == 'ours' else 'hooks'} ({r.get('hooks', 0)} enabled): {r['verdict'].upper()} {r['outcome']}, {len(t)} samples; trace "
-          f"{r.get('trace', '-')}")
+    exit_state = r.get("close", {}).get("state", "-")
+    print(f"{'OUR STANDALONE EXE' if a.exe == 'ours' else 'hooks'} ({r.get('hooks', 0)} enabled): {r['verdict'].upper()} {r['outcome']}, "
+          f"exit {exit_state}, {len(t)} samples; trace {r.get('trace', '-')}")
     print("\n".join(rs.summary(t, fields, every_s=a.show)))
     d, info = rs.diff(tr[0], t, fields, tol=tol or None)
     print(("SAME as zero hooks over %s race samples" % info.get("compared")) if not d else
@@ -1599,6 +1980,15 @@ def cmd_statediff(a):
     dabs, _ = rs.diff(tr[0], t, fields, tol=tol or None, align="frame")
     if dabs:
         print("first divergence (absolute frames): " + _fmt_div(dabs))
+    js.update(verdict=r["verdict"], outcome=r["outcome"], exit=exit_state, samples=info.get("compared"),
+              trace=r.get("trace"), field=d["field"] if d and d["kind"] == "value" else None)
+    if not d:
+        js["first_frame"] = 10 ** 9
+    elif d["kind"] == "value":
+        js["first_frame"] = d["frame_ref"]
+    elif d.get("detail") == "other":  # the test run never reached the race: a failure, frame 0
+        js["first_frame"] = 0
+    out_json()
     return 0 if not d else 1
 
 

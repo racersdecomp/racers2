@@ -273,7 +273,8 @@ def main():
             and os.environ.get('LR2_RTGATE', '1') != '0' and not nobuild:
         tg = time.time()
         with open(os.path.join(VERIFY, 'ship_rtgate.txt'), 'w') as f:
-            r = subprocess.run(['bash', 'tools/rtgate.sh'], cwd=VERIFY, stdout=f, stderr=subprocess.STDOUT,
+            # --ship (perfA): + the real-clock race (the path a player uses) and a fresh check of the cached reference
+            r = subprocess.run(['bash', 'tools/rtgate.sh', '--ship'], cwd=VERIFY, stdout=f, stderr=subprocess.STDOUT,
                                env=dict(os.environ, LR2_SHARED=SHARED, LR2_CPU_CLASS='game'))
         tail = ''.join(open(os.path.join(VERIFY, 'ship_rtgate.txt'), errors='replace').readlines()[-8:])
         print('  rtgate %s in %d s (%s)' % ({0: 'PASS', 1: 'FAIL', 2: 'NO VERDICT'}.get(r.returncode, r.returncode),
