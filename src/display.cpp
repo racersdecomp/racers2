@@ -1506,10 +1506,10 @@ void cDisplay::ResetStates()
 		SetRenderState(D3DRS_FOGTABLEMODE, D3DFOG_LINEAR);
 		SetRenderState(D3DRS_FOGSTART, 0);
 		SetRenderState(D3DRS_FOGEND, 0);
-		SetRenderState(D3DRS_ALPHAREF, 0x7f);
 		SetRenderState(D3DRS_RANGEFOGENABLE, FALSE);
 		SetRenderState(D3DRS_FOGVERTEXMODE, D3DFOG_NONE);
 		SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
+		SetRenderState(D3DRS_ALPHAREF, 0x7f);
 		SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_GREATER);
 		SetRenderState(D3DRS_STENCILMASK, 0xffffffff);
 		SetRenderState(D3DRS_STENCILWRITEMASK, 0xffffffff);

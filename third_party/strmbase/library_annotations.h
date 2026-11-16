@@ -3,9 +3,19 @@
 // baseclasses, see CMakeLists.txt) and is not annotated in place; no SDK source is stored in this repository.
 // This header is never included; reccmp scans it through the source-root entry in reccmp-project.yml.
 // One entry per function: address, then the symbol name. See notes/strmbase_library.md in the local (non-git) notes.
+// Identical bodies are folded by the linker (ICF) and reccmp pairs duplicate demangled names by address order, so
+// the IUnknown methods and adjustor thunks are annotated by their exact mangled SYMBOL. For a folded body this is the
+// one S_PUB32 name the PDB keeps for that address (e.g. CBaseAllocator / CBaseFilter for the CBaseVideoRenderer
+// copies); `cvdump -p` on the PDB lists it.
+
+// LIBRARY: LEGORACERS2 0x4999c0 SYMBOL
+// ?AddRef@CBaseAllocator@@UAGKXZ
+
+// LIBRARY: LEGORACERS2 0x4999d0 SYMBOL
+// ?Release@CBaseAllocator@@UAGKXZ
 
 // LIBRARY: LEGORACERS2 0x49a300 SYMBOL
-// ?Release@CBaseVideoRenderer@@W3AGKXZ
+// ?Release@CBaseFilter@@W3AGKXZ
 
 // LIBRARY: LEGORACERS2 0x49a310 SYMBOL
 // ?QueryInterface@CBaseVideoRenderer@@WLM@AGJABU_GUID@@PAPAX@Z
@@ -202,8 +212,8 @@
 // LIBRARY: LEGORACERS2 0x49d160
 // CBaseVideoRenderer::ResetStreamingTimes
 
-// LIBRARY: LEGORACERS2 0x49d220
-// CBaseVideoRenderer::QueryInterface
+// LIBRARY: LEGORACERS2 0x49d220 SYMBOL
+// ?QueryInterface@CBaseAllocator@@UAGJABU_GUID@@PAPAX@Z
 
 // LIBRARY: LEGORACERS2 0x49d250
 // CBaseVideoRenderer::OnStopStreaming
@@ -271,20 +281,20 @@
 // LIBRARY: LEGORACERS2 0x49dec0
 // CBaseVideoRenderer::JoinFilterGraph
 
-// LIBRARY: LEGORACERS2 0x49df10
-// CBaseVideoRenderer::QueryInterface
+// LIBRARY: LEGORACERS2 0x49df10 SYMBOL
+// ?QueryInterface@CBaseVideoRenderer@@W3AGJABU_GUID@@PAPAX@Z
 
-// LIBRARY: LEGORACERS2 0x49df20
-// CBaseVideoRenderer::AddRef
+// LIBRARY: LEGORACERS2 0x49df20 SYMBOL
+// ?AddRef@CBaseFilter@@W3AGKXZ
 
-// LIBRARY: LEGORACERS2 0x49df30
-// CBaseInputPin::QueryInterface
+// LIBRARY: LEGORACERS2 0x49df30 SYMBOL
+// ?QueryInterface@CBaseInputPin@@WIM@AGJABU_GUID@@PAPAX@Z
 
-// LIBRARY: LEGORACERS2 0x49df40
-// CBaseInputPin::AddRef
+// LIBRARY: LEGORACERS2 0x49df40 SYMBOL
+// ?AddRef@CBaseInputPin@@WIM@AGKXZ
 
-// LIBRARY: LEGORACERS2 0x49df50
-// CBaseInputPin::Release
+// LIBRARY: LEGORACERS2 0x49df50 SYMBOL
+// ?Release@CBaseInputPin@@WIM@AGKXZ
 
 // LIBRARY: LEGORACERS2 0x49df60
 // CreateMemoryAllocator
@@ -330,6 +340,9 @@
 
 // LIBRARY: LEGORACERS2 0x49e610
 // CBaseFilter::JoinFilterGraph
+
+// LIBRARY: LEGORACERS2 0x49e6f0
+// CBaseFilter::QueryVendorInfo
 
 // LIBRARY: LEGORACERS2 0x49e700
 // CBaseFilter::NotifyEvent
