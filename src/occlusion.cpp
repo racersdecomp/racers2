@@ -445,114 +445,117 @@ cUnk0x67bafc::~cUnk0x67bafc()
 	g_unk0x67bafc = 0;
 }
 
+inline void FUN_inline_Min3(sVec3& p_a, const sVec3& p_b)
+{
+	if (p_a.m_x > p_b.m_x) {
+		p_a.m_x = p_b.m_x;
+	}
+	if (p_a.m_y > p_b.m_y) {
+		p_a.m_y = p_b.m_y;
+	}
+	if (p_a.m_z > p_b.m_z) {
+		p_a.m_z = p_b.m_z;
+	}
+}
+
+inline void FUN_inline_Max3(sVec3& p_a, const sVec3& p_b)
+{
+	if (p_a.m_x < p_b.m_x) {
+		p_a.m_x = p_b.m_x;
+	}
+	if (p_a.m_y < p_b.m_y) {
+		p_a.m_y = p_b.m_y;
+	}
+	if (p_a.m_z < p_b.m_z) {
+		p_a.m_z = p_b.m_z;
+	}
+}
+
 // Builds the boxes: the bounds of every terrain tile, then each level from the one below.
 // FUNCTION: LEGORACERS2 0x4d3590
 void cUnk0x67bafc::FUN_004d3590(cTerrain2* p_terrain)
 {
-	float* box = (float*) m_grid[0];
+	sOcclusionCell* cell = m_grid[0];
 	int y;
+	int x;
+	int ty;
+	int tx;
 	for (y = 0; y < m_height; y++) {
-		int x;
 		for (x = 0; x < m_width; x++) {
-			box[0] = 2.1474836e+09f;
-			box[1] = 2.1474836e+09f;
-			box[2] = 2.1474836e+09f;
-			box[4] = -2.1474836e+09f;
-			box[5] = -2.1474836e+09f;
-			box[6] = -2.1474836e+09f;
-			int ty;
+			cell->m_centre.m_x = 2.1474836e+09f;
+			cell->m_centre.m_y = 2.1474836e+09f;
+			cell->m_centre.m_z = 2.1474836e+09f;
+			cell->m_half.m_x = -2.1474836e+09f;
+			cell->m_half.m_y = -2.1474836e+09f;
+			cell->m_half.m_z = -2.1474836e+09f;
 			for (ty = 0; ty < m_tilesPerCell; ty++) {
-				int tx;
 				for (tx = 0; tx < m_tilesPerCell; tx++) {
 					sTerrainTile* tile = p_terrain->FUN_004ca850(m_tilesPerCell * x + tx, m_tilesPerCell * y + ty);
-					float* corner = (float*) ((char*) tile + 0x10);
 					int c;
-					for (c = 8; c != 0; c--) {
-						if (box[0] > corner[0]) {
-							box[0] = corner[0];
+					for (c = 0; c < 8; c++) {
+						if (cell->m_centre.m_x > tile->m_corner[c].m_pos.m_x) {
+							cell->m_centre.m_x = tile->m_corner[c].m_pos.m_x;
 						}
-						if (box[1] > corner[1]) {
-							box[1] = corner[1];
+						if (cell->m_centre.m_y > tile->m_corner[c].m_pos.m_y) {
+							cell->m_centre.m_y = tile->m_corner[c].m_pos.m_y;
 						}
-						if (box[2] > corner[2]) {
-							box[2] = corner[2];
+						if (cell->m_centre.m_z > tile->m_corner[c].m_pos.m_z) {
+							cell->m_centre.m_z = tile->m_corner[c].m_pos.m_z;
 						}
-						if (box[4] < corner[0]) {
-							box[4] = corner[0];
+						if (cell->m_half.m_x < tile->m_corner[c].m_pos.m_x) {
+							cell->m_half.m_x = tile->m_corner[c].m_pos.m_x;
 						}
-						if (box[5] < corner[1]) {
-							box[5] = corner[1];
+						if (cell->m_half.m_y < tile->m_corner[c].m_pos.m_y) {
+							cell->m_half.m_y = tile->m_corner[c].m_pos.m_y;
 						}
-						if (box[6] < corner[2]) {
-							box[6] = corner[2];
+						if (cell->m_half.m_z < tile->m_corner[c].m_pos.m_z) {
+							cell->m_half.m_z = tile->m_corner[c].m_pos.m_z;
 						}
-						corner += 4;
 					}
 				}
 			}
-			box += 8;
+			cell++;
 		}
 	}
 
 	int level;
 	for (level = 1; level < m_numLevels; level++) {
-		float* dst = (float*) m_grid[level];
+		sOcclusionCell* dst = m_grid[level];
 		for (y = 0; y < (m_height >> level); y++) {
-			int x;
 			for (x = 0; x < (m_width >> level); x++) {
-				dst[0] = 2.1474836e+09f;
-				dst[1] = 2.1474836e+09f;
-				dst[2] = 2.1474836e+09f;
-				dst[4] = -2.1474836e+09f;
-				dst[5] = -2.1474836e+09f;
-				dst[6] = -2.1474836e+09f;
-				int sy;
-				for (sy = 0; sy < 2; sy++) {
-					int sx;
-					for (sx = 0; sx < 2; sx++) {
-						float* src = (float*) ((char*) m_grid[level - 1] +
-							(((sy + y * 2) << (m_log2Width - (level - 1))) + x * 2 + sx) * 0x20);
-						if (src[0] < dst[0]) {
-							dst[0] = src[0];
-						}
-						if (src[1] < dst[1]) {
-							dst[1] = src[1];
-						}
-						if (src[2] < dst[2]) {
-							dst[2] = src[2];
-						}
-						if (dst[4] < src[4]) {
-							dst[4] = src[4];
-						}
-						if (dst[5] < src[5]) {
-							dst[5] = src[5];
-						}
-						if (dst[6] < src[6]) {
-							dst[6] = src[6];
-						}
+				dst->m_centre.m_x = 2.1474836e+09f;
+				dst->m_centre.m_y = 2.1474836e+09f;
+				dst->m_centre.m_z = 2.1474836e+09f;
+				dst->m_half.m_x = -2.1474836e+09f;
+				dst->m_half.m_y = -2.1474836e+09f;
+				dst->m_half.m_z = -2.1474836e+09f;
+				for (ty = 0; ty < 2; ty++) {
+					for (tx = 0; tx < 2; tx++) {
+						sOcclusionCell* src =
+							FUN_inline_Cell(level - 1, x * 2 + tx, ty + y * 2);
+						FUN_inline_Min3(dst->m_centre, src->m_centre);
+						FUN_inline_Max3(dst->m_half, src->m_half);
 					}
 				}
-				dst += 8;
+				dst++;
 			}
 		}
 	}
 
+	// The boxes hold min / max so far: turn them into centre / half size / radius.
 	for (level = 0; level < m_numLevels; level++) {
-		float* box2 = (float*) m_grid[level];
+		sOcclusionCell* box = m_grid[level];
 		for (y = 0; y < (m_height >> level); y++) {
-			int x;
 			for (x = 0; x < (m_width >> level); x++) {
-				float hx = (box2[4] - box2[0]) * 0.5f;
-				float hy = (box2[5] - box2[1]) * 0.5f;
-				float hz = (box2[6] - box2[2]) * 0.5f;
-				box2[0] = box2[0] + hx;
-				box2[1] = box2[1] + hy;
-				box2[2] = box2[2] + hz;
-				box2[4] = hx;
-				box2[5] = hy;
-				box2[6] = hz;
-				box2[3] = (float) sqrt(hx * hx + hz * hz + hy * hy);
-				box2 += 8;
+				sVec3 half = box->m_half;
+				half -= box->m_centre;
+				half *= 0.5f;
+				sVec3 centre = box->m_centre;
+				centre += half;
+				box->m_centre = centre;
+				box->m_half = half;
+				box->m_radius = (float) sqrt(half.m_x * half.m_x + half.m_z * half.m_z + half.m_y * half.m_y);
+				box++;
 			}
 		}
 	}
@@ -1419,113 +1422,94 @@ void cUnk0x67bafc::FUN_004d54f0(cTerrain2* p_terrain, int p_x, int p_y, int* p_c
 }
 
 // Tests p_point against the four edges of a quad of m_vbB and the quad's plane (inside = 1).
+// Inline twins of the vector helpers 0x43d230 (-=), 0x4d5be0 (cross) and 0x431ef0 (dot): the original routes the
+// four edge tests through them and its inline budget runs out in the third and fourth test.
+struct sOccVec : public sVec3 {
+	sOccVec& FUN_inline_Sub(const sVec3& p_other)
+	{
+		m_x -= p_other.m_x;
+		m_y -= p_other.m_y;
+		m_z -= p_other.m_z;
+		return *this;
+	}
+	void FUN_inline_Cross(const sVec3& p_a, const sVec3& p_b)
+	{
+		m_z = p_b.m_y * p_a.m_x - p_a.m_y * p_b.m_x;
+		m_x = p_b.m_z * p_a.m_y - p_b.m_y * p_a.m_z;
+		m_y = p_a.m_z * p_b.m_x - p_b.m_z * p_a.m_x;
+	}
+	float FUN_inline_Dot(const sVec3& p_other) const
+	{
+		return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
+	}
+};
+
+// Position of vertex p_index of a source vertex buffer.
+inline sOccVec* FUN_inline_VertexPos(cSourceVertexBuffer* p_vb, int p_index)
+{
+	return (sOccVec*) (p_vb->m_stride * p_index + p_vb->m_data + p_vb->m_posOffset);
+}
+
 // FUNCTION: LEGORACERS2 0x4d5720
 int cUnk0x67bafc::FUN_004d5720(int p_quad, float* p_point)
 {
 	cSourceVertexBuffer* vb = m_vbB;
 	int base = p_quad * 4;
-	float* v0 = (float*) (vb->m_stride * base + vb->m_data + vb->m_posOffset);
-	float* v1 = (float*) (vb->m_stride * (base + 1) + vb->m_data + vb->m_posOffset);
-	float* v2 = (float*) (vb->m_stride * (base + 2) + vb->m_data + vb->m_posOffset);
-	float* v3 = (float*) (vb->m_stride * (base + 3) + vb->m_data + vb->m_posOffset);
+	sOccVec* v0 = FUN_inline_VertexPos(vb, base);
+	sOccVec* v1 = FUN_inline_VertexPos(vb, base + 1);
+	sOccVec* v2 = FUN_inline_VertexPos(vb, base + 2);
+	sOccVec* v3 = FUN_inline_VertexPos(vb, base + 3);
+	sOccVec* point = (sOccVec*) p_point;
+	sOccVec origin;
+	sOccVec a;
+	sOccVec b;
+	sOccVec d;
+	sOccVec n;
 
-	{
-		sVec3 origin;
-		origin.m_x = v0[0];
-		origin.m_y = v0[1];
-		origin.m_z = v0[2];
-		sVec3 a;
-		a.m_x = v1[0] - origin.m_x;
-		a.m_y = v1[1] - origin.m_y;
-		a.m_z = v1[2] - origin.m_z;
-		sVec3 b;
-		b.m_x = v2[0] - origin.m_x;
-		b.m_y = v2[1] - origin.m_y;
-		b.m_z = v2[2] - origin.m_z;
-		sVec3 d;
-		d.m_x = p_point[0] - origin.m_x;
-		d.m_y = p_point[1] - origin.m_y;
-		d.m_z = p_point[2] - origin.m_z;
-		sVec3 n;
-		n.m_z = a.m_y * b.m_x - b.m_y * a.m_x;
-		n.m_x = a.m_z * b.m_y - a.m_y * b.m_z;
-		n.m_y = b.m_z * a.m_x - a.m_z * b.m_x;
-		if (0.0f <= n.m_z * d.m_z + n.m_y * d.m_y + n.m_x * d.m_x) {
-			return 0;
-		}
-	}
-	{
-		sVec3 origin;
-		origin.m_x = v1[0];
-		origin.m_y = v1[1];
-		origin.m_z = v1[2];
-		sVec3 a;
-		a.m_x = v3[0] - origin.m_x;
-		a.m_y = v3[1] - origin.m_y;
-		a.m_z = v3[2] - origin.m_z;
-		sVec3 b;
-		b.m_x = v0[0] - origin.m_x;
-		b.m_y = v0[1] - origin.m_y;
-		b.m_z = v0[2] - origin.m_z;
-		sVec3 d;
-		d.m_x = p_point[0] - origin.m_x;
-		d.m_y = p_point[1] - origin.m_y;
-		d.m_z = p_point[2] - origin.m_z;
-		sVec3 n;
-		n.m_z = a.m_y * b.m_x - b.m_y * a.m_x;
-		n.m_x = a.m_z * b.m_y - a.m_y * b.m_z;
-		n.m_y = b.m_z * a.m_x - a.m_z * b.m_x;
-		if (0.0f <= n.m_z * d.m_z + n.m_y * d.m_y + n.m_x * d.m_x) {
-			return 0;
-		}
-	}
-
-	sVec3 origin;
-	origin.m_x = v3[0];
-	origin.m_y = v3[1];
-	origin.m_z = v3[2];
-	sVec3 a;
-	a.m_x = v2[0] - origin.m_x;
-	a.m_y = v2[1] - origin.m_y;
-	a.m_z = v2[2] - origin.m_z;
-	sVec3 b;
-	b.m_x = v1[0] - origin.m_x;
-	b.m_y = v1[1] - origin.m_y;
-	b.m_z = v1[2] - origin.m_z;
-	sVec3 d;
-	d.m_x = p_point[0] - origin.m_x;
-	d.m_y = p_point[1] - origin.m_y;
-	d.m_z = p_point[2] - origin.m_z;
-	sVec3 n;
-	n.m_z = a.m_y * b.m_x - b.m_y * a.m_x;
-	n.m_x = a.m_z * b.m_y - a.m_y * b.m_z;
-	n.m_y = b.m_z * a.m_x - a.m_z * b.m_x;
-	if (0.0f <= n.FUN_00431ef0(d)) {
+	origin = *v0;
+	a = *v1;
+	b = *v2;
+	a.FUN_inline_Sub(origin);
+	b.FUN_inline_Sub(origin);
+	d = *point;
+	d.FUN_inline_Sub(origin);
+	n.FUN_inline_Cross(b, a);
+	if (n.FUN_inline_Dot(d) >= 0.0f) {
 		return 0;
 	}
-
-	sVec3 c;
-	c.m_x = v2[0];
-	c.m_y = v2[1];
-	c.m_z = v2[2];
-	sVec3Sub e;
-	e.m_x = v0[0];
-	e.m_y = v0[1];
-	e.m_z = v0[2];
-	sVec3Sub f;
-	f.m_x = v3[0];
-	f.m_y = v3[1];
-	f.m_z = v3[2];
-	e.FUN_0043d230(c);
-	f.FUN_0043d230(c);
-	sVec3Sub g;
-	g.m_x = p_point[0];
-	g.m_z = p_point[2];
-	g.m_y = p_point[1];
-	g.FUN_0043d230(c);
-	sVec3Cross cross;
-	cross.FUN_004d5be0(&f, &e);
-	if (0.0f <= cross.FUN_00431ef0(g)) {
+	origin = *v1;
+	a = *v3;
+	b = *v0;
+	a.FUN_inline_Sub(origin);
+	b.FUN_inline_Sub(origin);
+	d = *point;
+	d.FUN_inline_Sub(origin);
+	n.FUN_inline_Cross(b, a);
+	if (n.FUN_inline_Dot(d) >= 0.0f) {
+		return 0;
+	}
+	origin = *v3;
+	a = *v2;
+	b = *v1;
+	a.FUN_inline_Sub(origin);
+	b.FUN_inline_Sub(origin);
+	d = *point;
+	d.FUN_inline_Sub(origin);
+	n.FUN_inline_Cross(b, a);
+	// match-only: the original's inline budget runs out here (its caller is ~100 IL units smaller than ours,
+	// measured with tools/inlprobe.py); the rest goes through the out-of-line helpers by hand.
+	if (n.FUN_00431ef0(d) >= 0.0f) {
+		return 0;
+	}
+	origin = *v2;
+	a = *v0;
+	b = *v3;
+	((sVec3Sub*) &a)->FUN_0043d230(origin);
+	((sVec3Sub*) &b)->FUN_0043d230(origin);
+	d = *point;
+	((sVec3Sub*) &d)->FUN_0043d230(origin);
+	((sVec3Cross*) &n)->FUN_004d5be0(&b, &a);
+	if (n.FUN_00431ef0(d) >= 0.0f) {
 		return 0;
 	}
 	return 1;

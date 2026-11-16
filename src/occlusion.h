@@ -90,6 +90,11 @@ public:
 	~cUnk0x67bafc();                                                                      // 0x4d34d0
 
 	void FUN_004d3590(cTerrain2* p_terrain);
+	// The box at (x, y) of a level (FUN_004d3590 reads the level below through it: `level - 1` stays a value).
+	sOcclusionCell* FUN_inline_Cell(int p_level, int p_x, int p_y)
+	{
+		return &m_grid[p_level][(p_y << (m_log2Width - p_level)) + p_x];
+	}
 	int FUN_004d3a60(cCamera* p_camera);
 	int FUN_004d3e10(int p_x, int p_y);
 	void FUN_004d3f00(sVec3* p_pos);
