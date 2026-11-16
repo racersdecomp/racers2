@@ -1339,6 +1339,7 @@ void cFrontEnd::FUN_00422710()
 // FUNCTION: LEGORACERS2 0x422b30
 int cFrontEnd::FUN_00422b30(sInputDeviceRecord* p_rect, int* p_hit, int* p_item)
 {
+	int changed;
 	int result = 0;
 	cMenuItem** page = m_pages;
 	int count = 18;
@@ -1350,7 +1351,6 @@ int cFrontEnd::FUN_00422b30(sInputDeviceRecord* p_rect, int* p_hit, int* p_item)
 	do {
 		cMenuItem* item = *page;
 		if (item && item->m_active) {
-			int changed = -1;
 			if (item->m_id == selected) {
 				rect = *p_rect;
 			} else {
@@ -1359,6 +1359,7 @@ int cFrontEnd::FUN_00422b30(sInputDeviceRecord* p_rect, int* p_hit, int* p_item)
 				rect.m_pressed = 0;
 				rect.m_buttons = 0;
 			}
+			changed = -1;
 			switch (item->VTable0x10(&changed, &rect)) {
 			case 1:
 				if (Level(m_depth).m_transient == 0) {

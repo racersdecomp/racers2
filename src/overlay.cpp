@@ -957,15 +957,16 @@ void cOverlayText::VTable0x04(float p_dt)
 // FUNCTION: LEGORACERS2 0x4b44e0
 float cOverlayText::VTable0x00()
 {
+	const wchar_t* text = m_text;
 	cUnk0x679b74* glyphs = g_unk0x679b74;
-	int pos = 0;
 	int next = -1;
 	int marker = 0;
-	const wchar_t* text = m_text;
 
 	if (m_numMarkers) {
 		next = m_markers[0];
 	}
+
+	int pos = 0;
 
 	float width = 0;
 	int scaled = 0;

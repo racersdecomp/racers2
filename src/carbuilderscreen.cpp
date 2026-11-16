@@ -763,7 +763,7 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 		g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
 		m_unk0x10 |= 0x10;
 		sound = 0;
-		goto L_sound;
+		break;
 
 	case 1: {
 		int bSlot = 0;
@@ -778,84 +778,50 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 			bBack = 1;
 		}
 		int select = input.m_pressed & 1;
+		int nav = 0;
 		if (select == 0) {
 			if (input.m_stick & 1) {
-				goto L_left;
+				nav = 1;
 			}
-			if (input.m_stick & 2) {
-				goto L_right;
+			else if (input.m_stick & 2) {
+				nav = 2;
 			}
-			if (mouse != 0 && mouse->m_enabled != 0) {
+			else if (mouse != 0 && mouse->m_enabled != 0) {
 				switch (m_menuB.FUN_00461cc0(mouse)) {
 				case 1:
-					goto L_left;
+					nav = 1;
+					break;
 				case 2:
-					goto L_right;
+					nav = 2;
+					break;
 				case 3:
-					goto L_select;
+					select = 1;
+					break;
 				}
 			}
-			if (input.m_pressed & 0x202) {
-				sound = 2;
-				if (sel.m_row == 0) {
-					if (m_unk0x14 != 0) {
-						result = 2;
-					}
-				}
-				else {
-					if (sel.m_row == 3) {
-						((cCarBuilder*) m_object)->FUN_00401bd0();
-						bBack = 0;
-						FUN_004696e0();
-					}
-					m_menuB.FUN_00461740();
-					g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
-					if (sel.m_row == 9 && (m_unk0x10 & 4) && m_object->m_unk0x68 == 0x14) {
-						((cCarBuilder*) m_object)->FUN_00401cb0(-1);
-						((cCarBuilder*) m_object)->FUN_004021d0();
-						m_state = 2;
-						m_menuB.FUN_004611c0();
-					}
+		}
+		if (nav != 0) {
+			if (nav == 1) {
+				if (m_menuB.FUN_00461410() != 0) {
+					sound = 3;
 				}
 			}
-			else if ((input.m_pressed & 0xc) && (m_unk0x10 & 4) && m_object->m_unk0x68 > 0 && sel.m_row != 3 && sel.m_row != 9) {
-				sound = 9;
-				((cCarBuilder*) m_object)->FUN_00401cb0(((input.m_pressed & 8) ? 2 : 0) - 1);
-				((cCarBuilder*) m_object)->FUN_004021d0();
-				if (m_object->m_unk0x68 == 1) {
-					m_menuB.FUN_004618d0(3);
+			else {
+				if (m_menuB.FUN_004615a0() != 0) {
+					sound = 3;
 				}
-				else {
-					m_state = 2;
-					m_menuB.FUN_004611c0();
-				}
-				g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
 			}
-			goto L_after;
-
-		L_left:
-			if (m_menuB.FUN_00461410() != 0) {
-				sound = 3;
-			}
-			goto L_nav;
-		L_right:
-			if (m_menuB.FUN_004615a0() != 0) {
-				sound = 3;
-			}
-		L_nav:
 			if (sel.m_row == 1) {
 				bSlot = 1;
-				goto L_info;
 			}
-			if (sel.m_row == 3) {
-				goto L_info;
+			else if (sel.m_row == 3) {
+				bBack = 1;
 			}
-			if (sel.m_row == 0xb) {
+			else if (sel.m_row == 0xb) {
 				bList = 1;
 			}
-			goto L_after;
 		}
-	L_select:
+		else if (select != 0) {
 		if (sel.m_row > 2 && sel.m_id != 999) {
 			if (sel.m_row == 9) {
 				if (sel.m_id == 0) {
@@ -955,7 +921,7 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 		case 1:
 			bSlot = 1;
 			m_unk0x10 = (m_unk0x10 & ~4) | 0x20;
-			goto L_info;
+				break;
 		case 2:
 			m_unk0x10 |= 4;
 			if (m_object->m_unk0x68 == 0) {
@@ -967,7 +933,8 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 			break;
 		case 3:
 			m_unk0x10 |= 0x100;
-			goto L_info;
+				bBack = 1;
+				break;
 		case 4:
 		case 5:
 		case 6:
@@ -976,9 +943,46 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 			m_unk0x10 |= 0x200;
 			break;
 		}
+		}
+		else
+			if (input.m_pressed & 0x202) {
+				sound = 2;
+				if (sel.m_row == 0) {
+					if (m_unk0x14 != 0) {
+						result = 2;
+					}
+				}
+				else {
+					if (sel.m_row == 3) {
+						((cCarBuilder*) m_object)->FUN_00401bd0();
+						bBack = 0;
+						FUN_004696e0();
+					}
+					m_menuB.FUN_00461740();
+					g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+					if (sel.m_row == 9 && (m_unk0x10 & 4) && m_object->m_unk0x68 == 0x14) {
+						((cCarBuilder*) m_object)->FUN_00401cb0(-1);
+						((cCarBuilder*) m_object)->FUN_004021d0();
+						m_state = 2;
+						m_menuB.FUN_004611c0();
+					}
+				}
+			}
+			else if ((input.m_pressed & 0xc) && (m_unk0x10 & 4) && m_object->m_unk0x68 > 0 && sel.m_row != 3 && sel.m_row != 9) {
+				sound = 9;
+				((cCarBuilder*) m_object)->FUN_00401cb0(((input.m_pressed & 8) ? 2 : 0) - 1);
+				((cCarBuilder*) m_object)->FUN_004021d0();
+				if (m_object->m_unk0x68 == 1) {
+					m_menuB.FUN_004618d0(3);
+				}
+				else {
+					m_state = 2;
+					m_menuB.FUN_004611c0();
+				}
+				g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
+			}
 	L_after:
-		if (bBack || bList) {
-		L_info:
+		if (bSlot || bBack || bList) {
 			sMenuSelection sel2;
 			m_menuB.FUN_00461b10(&sel2);
 			if (bSlot) {
@@ -996,10 +1000,7 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 				((cCarBuilder*) m_object)->FUN_00402220(&sCbVec3Copy(*(sVec3*) &g_unk0x571498), 0);
 			}
 		}
-		if (sound == -1) {
-			break;
-		}
-		goto L_sound;
+		break;
 	}
 
 	case 2:
@@ -1036,10 +1037,7 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 				((cCarBuilder*) m_object)->FUN_004021d0();
 			}
 		}
-		else {
-			break;
-		}
-		goto L_sound;
+		break;
 
 	case 3:
 		if (!(m_unk0x10 & 2)) {
@@ -1056,16 +1054,12 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 		}
 		break;
 	}
-	goto L_end;
-
-L_sound:
-	{
+	if (sound != -1) {
 		cUnk0x554470Vtbl* ui = (cUnk0x554470Vtbl*) g_unk0x554470->m_unk0x154[sound];
 		if (ui) {
 			ui->VTable0x34();
 		}
 	}
-L_end:
 	FUN_00469c50(p_time);
 	if (!(m_unk0x10 & 8)) {
 		FUN_00469fc0();
