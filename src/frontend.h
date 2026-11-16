@@ -227,6 +227,8 @@ extern float g_unk0x5302ac;
 // VTABLE: LEGORACERS2 0x5302fc
 class cFrontEnd : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cFrontEnd(sObjectDesc* p_desc);
 	virtual ~cFrontEnd();
 	void FUN_004a2f10();

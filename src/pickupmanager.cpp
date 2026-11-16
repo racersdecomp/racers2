@@ -129,7 +129,7 @@ int cPickupManager::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x48ffb0
-void cPickupManager::VTable0x3c(int p_name, int p_data)
+void cPickupManager::VTable0x3c(const sName24* p_name, void* p_data)
 {
 	sName24* name = (sName24*) p_name;
 	int* data = (int*) p_data;

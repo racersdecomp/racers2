@@ -99,7 +99,10 @@ public:
 // VTABLE: LEGORACERS2 0x533590 cMobileBody
 class cBloodhound : public cWeapon {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cBloodhound(sGeneralMobileDesc* p_desc);
+	virtual void Body0x3c(int p_a, int p_b); // cMobileBody slot 0x3c: forwarder to cBloodhoundBody::FUN_00483460
 
 	void FUN_004a2f10();
 	int VTable0x18(float p_time);

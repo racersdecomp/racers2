@@ -55,6 +55,8 @@ struct sRaceCarState {
 // SIZE 0x7c
 // VTABLE: LEGORACERS2 0x52f740
 struct sUnk0x554474 : public cObject {
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	sUnk0x554474(sObjectDescHeader* p_desc); // 0x40b9c0
 	~sUnk0x554474();                         // 0x40ba30 (deleting destructor 0x40ba10)
 

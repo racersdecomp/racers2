@@ -79,6 +79,7 @@ struct sBonusHudSetup {
 // VTABLE: LEGORACERS2 0x534574
 class cBonusGame : public cObject {
 public:
+	void FUN_004aa790() {}
 	cBonusGame();          // 0x496700
 	virtual ~cBonusGame(); // 0x496750 (body), 0x496730 (deleting)
 	virtual void FUN_004a2f10();             // 0x496860
