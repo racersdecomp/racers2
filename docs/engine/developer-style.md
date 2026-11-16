@@ -60,6 +60,8 @@ Its include block has eight lines: the engine's umbrella header reached two leve
 
 Its single function selects a table with a `switch` (one `case ... break;` per table and a `default`), then walks the chosen table with a `while` loop over a pointer until an entry with a null key, comparing the member keyword buffer against each key with `strcmp` and returning the entry's value on a match; if nothing matches it runs a debug-only statement wrapped in a `DBG( ... )` macro and returns a named "invalid key" constant. (The file itself is game data and is not reproduced here.)
 
+**Provenance.** Our version of that function (annotated at 0x47cb60) was written from the compiled code alone and committed on 14 November 2026 (commit 74d44d6); the shipped source snapshot was first noticed a day later, on 15 November 2026, while this page was being researched. The agreement between the two is therefore an after-the-fact check of the method, not the result of consulting the original text. The snapshot has been used only for the facts it reveals (folder and header names, naming conventions, the overall shape of one function); none of its text is reproduced in this repository.
+
 What this one file establishes **[D]**:
 
 - **Tree layout.** `…\Engine\` beside `…\Game Code\`; the engine is included through one umbrella
