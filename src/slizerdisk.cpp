@@ -226,6 +226,7 @@ void cSlizerDisk::VTable0x60()
 {
 	sVec3* ownerPos = m_unk0x190->VTable0x54();
 	sVec3* pos = GetPos();
+	{ // match-only scope (lastmile: F1 frame layout)
 	sVec3 d = *pos;
 	d -= *ownerPos;
 	if (d.FUN_00431ef0(d) < g_unk0x533c9c) {
@@ -238,6 +239,7 @@ void cSlizerDisk::VTable0x60()
 		colour.m_a = 0;
 		g_unk0x55449c->m_unk0x64->FUN_00473fb0(at, 1.5f, 3.0f, 0x100, colour, 1.0f);
 		m_unk0x2cb4->VTable0x34();
+	}
 	}
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;

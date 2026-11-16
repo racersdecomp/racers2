@@ -113,9 +113,9 @@ void cGfTipBox::FUN_00417e30()
 // FUNCTION: LEGORACERS2 0x417e40
 void cGfTipBox::FUN_00417e40(int p_kind, void* p_source)
 {
-	int extra = 0;
-	int main = 0;
 	m_kind = p_kind;
+	int main = 0;
+	int extra = 0;
 	m_source = p_source;
 	switch (p_kind) {
 	case 1: {
