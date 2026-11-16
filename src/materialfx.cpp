@@ -163,7 +163,7 @@ int FUN_0045e090(sUnk0x4c06d0* p_material, int p_mode)
 		diffuse.m_b = dark;
 		diffuse.m_a = dark;
 		p_material->m_diffuse = diffuse;
-		float bright = s * 0.5f + 0.5f;
+		float bright = (0.5f * s) + 0.5f;
 		sMaterialColourValue ambient;
 		ambient.m_r = bright;
 		ambient.m_g = bright;

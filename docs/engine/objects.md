@@ -41,11 +41,15 @@ Virtual methods with an established role:
 | 0x14 | "restart?" query | [inferred from its caller] |
 | **0x18** | per-tick update (time step) | called every simulation step for every object not flagged frozen |
 | 0x1C | release / shut down | |
-| 0x24 | post-physics hook | called after collision resolution |
+| 0x24 | physics: compute forces and accelerations | runs after contact collection, before 0x20 |
+| 0x20 | physics: integrate (for a camera: update the rig) | runs after 0x24, in reverse list order |
 | 0x30 | draw | |
 | 0x3C | event / message (name, data) | |
 | 0x48 | bounding sphere for occlusion | |
-| 0x50 | object size | e.g. the game manager returns 0x9BE0 |
+| 0x50 | object size | not in the base table (which ends at 0x4C); the first slot subclasses add. E.g. the game manager returns 0x9BE0 |
+
+The full slot-by-slot table, with override counts, is in
+[developer-style.md](developer-style.md#22-the-base-interface).
 
 The placeholder names `FUN_004a2f10` (slot 0x10) and `FUN_004a2fe0` (slot 0x1C) appear on many
 classes in the source. They are the overrides of these two slots, named after the base class's

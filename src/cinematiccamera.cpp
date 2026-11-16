@@ -195,11 +195,39 @@ cCinematicTarget::cCinematicTarget(sObjectDesc* p_desc)
 	}
 }
 
-// The original builds a description (name "NoName", parent "", identity placement, id 1) in its
-// own frame without default-constructing it, then calls cCinematicCamera's constructor.
-// STUB: LEGORACERS2 0x45b780
+extern char g_unk0x553888[]; // empty name
+
+// The null camera's description: name "NoName", parent "", identity placement, m_unk0x1c = 1 (an
+// int, read back as such by cCinematicCamera). Raw name arrays, so nothing is default-constructed:
+// the original fills the frame directly (two sName24 temporaries copied in).
+struct sCinematicNullDesc {
+	sCinematicNullDesc()
+	{
+		m_flags = 0;
+		*(sName24*) m_name = sName24("NoName");
+		*(sName24*) m_parentName = sName24(g_unk0x553888);
+		m_placement.m_rot.m_x = 0;
+		m_placement.m_rot.m_y = 0;
+		m_placement.m_pos.m_x = 0;
+		m_placement.m_pos.m_y = 0;
+		m_placement.m_pos.m_z = 0;
+		m_placement.m_rot.m_z = 0;
+		m_placement.m_rot.m_w = 1.0f;
+		*(int*) &m_placement.m_unk0x1c = 1;
+	}
+
+	sObjectDesc* Get() { return (sObjectDesc*) this; }
+
+	unsigned int m_flags;       // 0x00
+	char m_name[0x18];          // 0x04
+	char m_parentName[0x18];    // 0x1c
+	sPlacementDesc m_placement; // 0x34
+	char m_unk0x5c[4];          // 0x5c
+};
+
+// FUNCTION: LEGORACERS2 0x45b780
 cCinematicNullCamera::cCinematicNullCamera()
-	: cCinematicCamera(0)
+	: cCinematicCamera(sCinematicNullDesc().Get())
 {
 }
 

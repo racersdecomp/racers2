@@ -73,8 +73,11 @@ int cLegoCar::VTable0x50()
 	return sizeof(cLegoCar);
 }
 
+// cLegoCar::`scalar deleting destructor'. Our linker folds it with the identical ones of cBergBody, cCar, cWheel,
+// cSkeleton, ... (they all end in the same destructor here), the original keeps cLegoCar's apart: those classes
+// lack their own destructors. reccmp sees the folded body under the first name in the PDB (tools/icffold.py).
 // SYNTHETIC: LEGORACERS2 0x440960
-// cLegoCar::`scalar deleting destructor'
+// cBergBody::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x440980
 cUnk0x5308d0::~cUnk0x5308d0()
@@ -1252,7 +1255,8 @@ void cLegoCar::FUN_00443cd0()
 		if (fwd.FUN_inline_Dot(*(sVec3*) ((char*) this + 0x118)) < 0.3f) {
 			return;
 		}
-		float len = (float) sqrt(sum.FUN_inline_LengthSq());
+		// rt6: the original sums (x*x + z*z) + y*y (runtime culprit, 1-ulp AI racer rotation at race frame 18)
+		float len = (float) sqrt(((sum.m_x * sum.m_x) + (sum.m_z * sum.m_z)) + (sum.m_y * sum.m_y));
 		if (len < 0.01f) {
 			return;
 		}

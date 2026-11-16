@@ -31,9 +31,7 @@ cTextBoxManager::cTextBoxManager(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_boxes[0] = 0;
 }
 
-// The command line switch tested by cCheatInput::FUN_004178a0 (right after the sequence table).
-// GLOBAL: LEGORACERS2 0x53ecc8
-char g_cheatSwitch[] = "fol";
+// g_cheatSwitch (0x53ecc8) is defined in cheatinput.cpp, right after the sequence table.
 
 // GLOBAL: LEGORACERS2 0x53ec84
 char g_menuWidthText[] = " 99";

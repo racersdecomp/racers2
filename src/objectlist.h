@@ -46,27 +46,41 @@ public:
 	cObject(cTypeId p_type, sObjectDesc* p_desc, cUnk0x54* p_unk0x54);
 	virtual ~cObject();
 	virtual void FUN_004a3010(int p_a, int p_b); // vtable+0x04
-	virtual void VTable0x08();                   // vtable+0x08
-	virtual void VTable0x0c();                   // vtable+0x0c
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
+	virtual void VTable0x08() {}                 // vtable+0x08: 0x4038d0 (folded ret)
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
+	virtual void VTable0x0c() {}                 // vtable+0x0c: 0x4038d0 (folded ret)
 	virtual void FUN_004a2f10();                 // vtable+0x10
-	virtual int VTable0x14();                    // vtable+0x14
-	virtual int VTable0x18(float p_time);        // vtable+0x18; base 0x403900 is xor eax, eax; ret 4
+	// FUNCTION: LEGORACERS2 0x403920 FOLDED
+	virtual int VTable0x14() { return 1; }      // vtable+0x14: 0x403920 (folded return 1)
+	// FUNCTION: LEGORACERS2 0x403900 FOLDED
+	virtual int VTable0x18(float p_time) { return 0; } // vtable+0x18: 0x403900 (folded xor eax, eax; ret 4)
 	virtual void FUN_004a2fe0();                 // vtable+0x1c
 	// Slots 0x20 - 0x4c of the original vtable. Placeholder bodies (inline so that no stub file
 	// needs them), except 0x30 (0x4aa790, objectrender.cpp); 0x48 is 0x4a30e0 in the original, the rest are shared
 	// trivial functions.
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x20() { return 0; }
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x24() { return 0; }
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x28() {}
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x2c() {}
 	virtual void FUN_004aa790(); // vtable+0x30 (objectrender.cpp): draw the model instance; named after
 	                             // its address because cUnk0x54 has an int VTable0x30
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x34(int) {}
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x38() { return 0; }
+	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	virtual void VTable0x3c(const sName24* p_event, void* p_data) {} // event notification (0x4038e0): data is the sender or a value
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x40() { return 0; }
+	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
 	virtual int VTable0x44(int, int) { return 0; }
 	virtual void VTable0x48(int p_a); // 0x4a30e0: add the model's bounding sphere to an occlusion map (objectlist.cpp)
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x4c(int) {}
 
 	void FUN_004a3040(cObject* p_parent, int p_flag);

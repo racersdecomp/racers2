@@ -7,9 +7,10 @@ that uses [reccmp](https://github.com/isledecomp/reccmp).
 ## Build
 
 - **Generator.** CMake writes NMake makefiles. The configuration is `RelWithDebInfo`, which the
-  top-level `CMakeLists.txt` maps to `/O2 /Z7 /DNDEBUG`. The base flags are `/W3 /DWIN32
-  /D_WINDOWS`, the CRT is the static multithreaded one, and the link uses `/incremental:no /debug
-  /OPT:NOREF /MAP`. CMake's own default flags are overwritten so none of them leak in.
+  top-level `CMakeLists.txt` maps to `/Ox /Gf /Z7 /DNDEBUG` (VC6's `/O2` without `/Gy`, see
+  [COMDAT folding](#comdat-folding)). The base flags are `/W3 /DWIN32 /D_WINDOWS`, the CRT is the
+  static multithreaded one, and the link uses `/incremental:no /debug /OPT:REF /OPT:ICF /MAP`.
+  CMake's own default flags are overwritten so none of them leak in.
 - **Sources.** Every `src/*.cpp` is built, plus the vendored Xiph C files and the DirectShow base
   class files at the end of the link line, in the original link order (see
   [compiler.md](compiler.md)). Three strmbase files that live in `src/` get `/GX`.
@@ -95,6 +96,45 @@ as byte-identical only if the two extents have the same length and every compare
 failure fails the gate, and known ones are listed in `tools/sizecheck_known.txt`. Two causes of
 disagreement are not code differences: Ghidra sometimes splits one function in two (the piece
 after the split has no callers), and the CRT is linked from our libc rather than the original's.
+
+### COMDAT folding
+
+The original was linked with identical-COMDAT folding, and only some of its functions were COMDATs.
+The evidence, from the original's bytes (identical bodies compared with call targets made absolute):
+
+- Inline, template and compiler-generated functions are folded across classes: `0x403910`
+  (`xor eax, eax; ret`) fills 731 vtable slots, several of them in one vtable, so it cannot be one
+  source function; `0x4038d0` (`ret`), `0x409190` (every empty constructor) and others are the same.
+- Out-of-line functions are never folded, not even within one unit: 24 groups of byte-identical
+  functions stay apart (`0x458fc0`/`0x459160` in `carai.cpp`, the two Xiph `_ilog` copies,
+  `0x49a730`/`0x4c8150`), and 200 identical one-byte `ret` destructor thunks of function-local statics
+  stay apart.
+- The exe has no debug directory, so it was linked without `/debug`, where LINK 6.00 defaults to
+  `/OPT:REF`, which implies `/OPT:ICF`.
+
+Measured with LINK 6.00.8447 on small test objects: `/OPT:REF` (or `/OPT:ICF`) folds every pair of
+identical COMDAT functions, within one object or across objects, but only within one kind: external
+`/Gy` functions fold with each other, static ones with each other, and inline (pick-any) ones with
+each other; the `$E` atexit thunks are never folded. The copy that is kept is the one from the
+**second** object, in link order, that contains the function. `/debug` turns both options off unless
+they are given. VC6's `/O2` includes `/Gy`, and cl 12.00 has no `/Gy-` (it reads it as `/Gy` plus an
+unknown option), so every function of an `/O2` object is a COMDAT. `/Ox /Gf` is `/O2` minus `/Gy`:
+out-of-line functions land in the object's one `.text` section, inline functions stay COMDATs. That
+reproduces the original's rule, and the code is the same as with `/O2`. With `/O2` and `/OPT:ICF`
+instead, our link folds out-of-line functions the original keeps apart (37 functions lost their 100%
+and 112 lost their pairing when that was tried).
+
+reccmp pairs one original address with one recomp address. After folding, only the kept copy has
+source lines in the PDB, so an annotation on a copy that was folded away resolves to nothing, and a
+shared body nobody annotated never pairs (every vtable slot pointing at it is then a mismatch).
+reccmp's `FOLDED` option handles this: `// FUNCTION: LEGORACERS2 0x403910 FOLDED` may be placed on any
+number of functions; the folded-away ones resolve silently to nothing and the kept one pairs.
+`tools/icffold.py` finds the places from the vtables (original slot target and our slot target) and
+the linker map (which functions share an address), and `--members --apply` annotates every member
+of each fold group, so the pairing does not depend on which copy the linker keeps. Folded bodies
+without source lines (compiler-generated functions, `SYNTHETIC` annotations) are named by reccmp after
+the first symbol at the address in the PDB, so their nameref must use that name. The hook DLL keeps
+`/OPT:NOREF /OPT:NOICF`, so every function has its own address there.
 
 ## Stubs
 

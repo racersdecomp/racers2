@@ -12,6 +12,7 @@
 #include "pausescreen.h"
 #include "reverb.h"
 #include "secondaryfxmanager.h"
+#include "uniquebricks.h"
 #include "vizshapes.h"
 
 #include "display.h"
@@ -722,57 +723,10 @@ char* cGameManager::FUN_00408910(int p_level)
 	return s_path.m_name;
 }
 
-// The "NoName" object at 0xa0 of the manager (0x27a10 bytes, vtable 0x52f68c, slot 20 is 0x409180)
-// belongs to a unit that is not decompiled yet; its constructor is inline in 0x408bf0 and is
-// reproduced here (the sizes and offsets are from that code).
-struct sGmRaw128 {
-	int m_d[32];
-};
-
-// SIZE 0x27a10
-class cGmObj0xa0 : public cObject {
-public:
-	cGmObj0xa0(sObjectDescHeader* p_desc, int** p_players, int p_count, float p_a, float p_b)
-		: cObject(9, (sObjectDesc*) p_desc, 0)
-	{
-		m_unk0x58 = 0.4f;
-		m_unk0x5c = 0.16f;
-		m_unk0x60 = *(sGmRaw128*) &g_uniqueBricksFile; // the unique bricks file name (0x5538c8)
-		sFileName second(g_unk0x553888);
-		sFileName first(g_unk0x553888);
-		m_unk0xe0 = *(sGmRaw128*) &second;
-		m_unk0x160 = *(sGmRaw128*) &first;
-		m_unk0x1e0 = p_players;
-		m_unk0x1e4 = p_count;
-		m_unk0x1e8 = 0;
-		m_unk0x1ec = 0;
-		m_unk0x1f0 = 0;
-		m_unk0x1f4 = 0;
-		for (int i = 0; i < 0x200; i++) {
-			// An sFileName at the start of each 0x13c byte entry (the rest is four empty 0x28 byte elements).
-			new ((char*) this + 0x200 + i * 0x13c) sFileName;
-		}
-
-		m_unk0x279fc = p_a;
-		m_unk0x27a00 = p_b;
-	}
-
-	float m_unk0x58;             // 0x58
-	float m_unk0x5c;             // 0x5c
-	sGmRaw128 m_unk0x60;         // 0x60
-	sGmRaw128 m_unk0xe0;         // 0xe0 (a path)
-	sGmRaw128 m_unk0x160;        // 0x160 (a path)
-	int** m_unk0x1e0;            // 0x1e0 the eight player blocks
-	int m_unk0x1e4;              // 0x1e4 number of players
-	int m_unk0x1e8;              // 0x1e8
-	int m_unk0x1ec;              // 0x1ec
-	int m_unk0x1f0;              // 0x1f0
-	int m_unk0x1f4;              // 0x1f4
-	char m_unk0x1f8[0x279fc - 0x1f8]; // 0x1f8 .. entries from 0x200, 0x13c bytes each
-	float m_unk0x279fc;          // 0x279fc
-	float m_unk0x27a00;          // 0x27a00
-	char m_unk0x27a04[0x27a10 - 0x27a04];
-};
+// The "NoName" object at 0xa0 of the manager is the unique brick list (cUniqueBricks, vtable 0x52f68c,
+// uniquebricks.h); its constructor is inline here (0x408ec2). It was a placeholder class with the
+// cObject vtable, so its FUN_004a2f10 never loaded the list (the standalone race crashed building the
+// car's bricks from it).
 
 // FUNCTION: LEGORACERS2 0x408bf0
 void cGameManager::FUN_00408bf0(float p_a, float p_b)
@@ -801,7 +755,19 @@ void cGameManager::FUN_00408bf0(float p_a, float p_b)
 	}
 
 	sObjectDescHeader noNameDesc(2, sName24("NoName"), sName24(g_unk0x553888));
-	m_unk0xa0 = new cGmObj0xa0(&noNameDesc, s_players, g_gmData->m_unk0x18, second, span * 0.7f + p_a);
+	sUniqueBricksInit init;
+	init.m_name0x60 = g_uniqueBricksFile;
+	init.m_name0xe0 = sFileName(g_unk0x553888);
+	init.m_name0x160 = sFileName(g_unk0x553888);
+	init.m_unk0x1e0 = (void**) s_players;
+	init.m_unk0x1e4 = g_gmData->m_unk0x18;
+	init.m_unk0x1e8 = 0;
+	init.m_unk0x1ec = 0;
+	init.m_unk0x1f0 = 0;
+	init.m_useCollision = 0;
+	init.m_unk0x279fc = second;
+	init.m_unk0x27a00 = span * 0.7f + p_a;
+	m_unk0xa0 = new cUniqueBricks((sObjectDesc*) &noNameDesc, &init);
 	m_unk0xa0->FUN_004a2f10();
 	m_unk0x98->FUN_00460190(g_gmData->m_unk0x0c);
 	m_unk0xd4->FUN_00502a10(span * 0.75f + p_a);

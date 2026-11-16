@@ -75,14 +75,17 @@ public:
 	cAIAgent(sObjectDesc* p_desc) : cObject(9, p_desc, 0) {}
 
 	virtual void FUN_004a2f10();           // slot 4: copies the AI skill into 0x240 / 0x24c, then VTable0x50 (0x459950)
+	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x14() { return 1; } // slot 5, 0x403920 (shared, not annotated)
 	virtual int VTable0x18(float p_time) = 0; // slot 6: the per-frame update
 	// New slots of the driver classes.
 	virtual void VTable0x50() = 0;         // reset the controller state
 	virtual int VTable0x54() = 0;          // size
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x58() {}           // 0x4038d0
 	virtual void VTable0x5c() = 0;
 	virtual void VTable0x60() = 0;         // put the car back on the track (respawn)
+	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	virtual void VTable0x64(int, int) {}   // 0x4038e0
 	virtual void VTable0x68();             // 0x4534b0
 	virtual int VTable0x6c() { return m_unk0x2a4; } // 0x455d10 (folded)

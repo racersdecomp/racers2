@@ -152,6 +152,7 @@ public:
 	virtual ~cTerrain2();                                      // 0x4c9210 (body)
 	virtual void FUN_004a2f10();                               // 0x4c84c0
 	virtual void FUN_004a2fe0();                               // 0x4c8fe0
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x50() { return 0; }
 
 	int FUN_004c3f40(int p_x, int p_z, float* p_out);             // the four corners of a cell

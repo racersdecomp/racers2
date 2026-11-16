@@ -41,11 +41,13 @@ public:
 
 	virtual int VTable0x00(int p_a);                 // 0x00: 0x42f210
 	virtual int VTable0x04();                        // 0x04: 0x42f230
-	virtual int Body0x08();                          // 0x08: 0x403920 (named apart from cObject::VTable0x08 so a subclass can override only one)
+	// FUNCTION: LEGORACERS2 0x403920 FOLDED
+	virtual int Body0x08() { return 1; }             // 0x08: 0x403920 (named apart from cObject::VTable0x08 so a subclass can override only one)
 	// Callers (0x4402b0, 0x445990, 0x44b3d0, 0x451640) pass (out buffer, const sVec3* point, 1.0f);
 	// the base version ignores both arguments. Hidden out pointer first, ret 0xc, eax not used.
 	virtual sSurface VTable0x0c(int p_a, int p_b);   // 0x0c: 0x4a6460, returns a copy of the surface m_unk0x58
-	virtual void VTable0x10(int p_a);                // 0x10: 0x403930
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
+	virtual void VTable0x10(int p_a) {}             // 0x10: 0x403930
 	// FUNCTION: LEGORACERS2 0x42f2b0
 	virtual sVec3* GetPos()                          // 0x14: 0x42f2b0
 	{
@@ -96,9 +98,12 @@ public:
 	virtual int VTable0x20();                        // 0x2c: 0x403910
 	// Same name as cObject's slot 9 (cGeneralMobile overrides both with one function).
 	virtual int VTable0x24();                        // 0x30: 0x403910
-	virtual int VTable0x34(struct sContact* p_contact); // 0x34: 0x403900, collision response (collisiongrid.h)
-	virtual void VTable0x38(int p_a);                // 0x38: 0x403930
-	virtual void Body0x3c(int p_a, int p_b);         // 0x3c: 0x4038e0 (named apart from cObject::VTable0x3c so a subclass can override only one)
+	// FUNCTION: LEGORACERS2 0x403900 FOLDED
+	virtual int VTable0x34(struct sContact* p_contact) { return 0; } // 0x34: 0x403900, collision response (collisiongrid.h)
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
+	virtual void VTable0x38(int p_a) {}             // 0x38: 0x403930
+	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
+	virtual void Body0x3c(int p_a, int p_b) {}       // 0x3c: 0x4038e0 (named apart from cObject::VTable0x3c so a subclass can override only one)
 	// FUNCTION: LEGORACERS2 0x42f190
 	virtual void FUN_0042f190()                      // 0x40: 0x42f190, store the current state
 	{

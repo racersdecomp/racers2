@@ -26,8 +26,10 @@ public:
 
 	virtual void VTable0x00();                                   // 0x4266d0: bounds
 	virtual void VTable0x04(sFont* p_font) { m_font = p_font; }  // 0x416b80
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x426660: shut down
+	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
 	virtual int VTable0x10(int* p_changed, sInputDeviceRecord* p_input) { return 0; } // 0x4038f0
 	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max); // 0x426690
 
@@ -48,6 +50,7 @@ public:
 
 	virtual void VTable0x00();                                   // 0x426330: bounds
 	virtual void VTable0x04(sFont* p_font) { m_font = p_font; }  // 0x416b80
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x425d70: shut down
 	virtual int VTable0x10(int* p_changed, sInputDeviceRecord* p_input); // 0x425dc0

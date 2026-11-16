@@ -1291,7 +1291,7 @@ void cScrollingMenu::FUN_004626e0(int p_row, sMenuItem* p_item, float p_x, float
 		if (x > -0.1f && x < 1.1f) {
 			size = c_unk0x5326a4;
 			if (0.5f - c_unk0x5326ac <= x && x <= c_unk0x5326ac + 0.5f) {
-				size = (c_unk0x5326a8 - c_unk0x5326a4) * (c_unk0x5326ac - (float) fabs(x - 0.5f)) * g_unk0x570c7c + c_unk0x5326a4;
+				size = (((c_unk0x5326ac - (float) fabs(x - 0.5f)) * g_unk0x570c7c) * (c_unk0x5326a8 - c_unk0x5326a4)) + c_unk0x5326a4;
 			}
 			if (item->m_unk0x34 == 0) {
 				sOverlaySprite* sprite = m_sprites[m_numSprites];

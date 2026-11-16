@@ -63,6 +63,7 @@ public:
 
 	virtual void VTable0x00();                                  // 0x417350: recompute the bounds
 	virtual void VTable0x04(sFont* p_font);                     // 0x416b80
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                // 0x479030 (a ret)
 	virtual void VTable0x0c();                                  // 0x416da0: free the texts
 	virtual int VTable0x10(int* p_out, sMenuInput* p_input);    // 0x416df0: update

@@ -9,6 +9,7 @@
 class cUnk0x5370a4 {
 public:
 	virtual ~cUnk0x5370a4() {}
+	// FUNCTION: LEGORACERS2 0x403900 FOLDED
 	virtual int VTable0x04(cUnk0x4e7f10*) { return 0; } // 0x403900
 };
 

@@ -331,7 +331,9 @@ public:
 	~cGmMoviePlayer() {} // (the static's atexit function, 0x49a3d0)
 
 	virtual void VTable0x00(const char* p_name, int p_loop); // 0x49a3e0
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x04() {}                             // 0x479030
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x08() { return 0; }                   // 0x473140
 };
 typedef cGmMoviePlayer cGfMoviePlayer;

@@ -21,7 +21,7 @@ public:
 	{
 	}
 
-	// FUNCTION: LEGORACERS2 0x42d260
+	// FUNCTION: LEGORACERS2 0x42d260 FOLDED
 	int VTable0x50() { return sizeof(*this); }
 
 	int m_unk0x64; // 0x64

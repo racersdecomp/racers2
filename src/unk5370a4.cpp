@@ -45,9 +45,9 @@ int cUnk0x53709c::VTable0x04(cUnk0x4e7f10* p_skin)
 		sVec3& t = trans[inf->m_bone];
 		vertex->m_unk0x2e = 0;
 		float w = (float) inf->m_weight * scale;
-		float x = inf->m_z * r.m_m[0][2] + inf->m_y * r.m_m[0][1] + inf->m_x * r.m_m[0][0] + t.m_x;
-		float y = inf->m_z * r.m_m[1][2] + inf->m_y * r.m_m[1][1] + inf->m_x * r.m_m[1][0] + t.m_y;
-		float z = inf->m_z * r.m_m[2][2] + inf->m_y * r.m_m[2][1] + inf->m_x * r.m_m[2][0] + t.m_z;
+		float x = ((inf->m_x * r.m_m[0][0] + inf->m_y * r.m_m[0][1]) + inf->m_z * r.m_m[0][2]) + t.m_x;
+		float y = ((inf->m_x * r.m_m[1][0] + inf->m_y * r.m_m[1][1]) + inf->m_z * r.m_m[1][2]) + t.m_y;
+		float z = ((inf->m_x * r.m_m[2][0] + inf->m_y * r.m_m[2][1]) + inf->m_z * r.m_m[2][2]) + t.m_z;
 		if (vertex->m_count < 2) {
 			vertex->m_out[0] = x;
 			vertex->m_out[2] = z;
