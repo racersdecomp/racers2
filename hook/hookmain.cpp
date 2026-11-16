@@ -1987,7 +1987,23 @@ HANDLE WINAPI TapCreateFileA(LPCSTR p_name, DWORD p_access, DWORD p_share, LPSEC
 // \Games\LEGO Racers 2\Saved Games\ for GameSave and LR2.cfg) is that directory instead. tools/rt.py fills it per
 // launch from a save fixture (LR2_SAVES), so a scenario can start from a saved game, every launch reads the same
 // bytes, and a save the game writes lands in the run directory, never in the user's documents.
+// Our source (gamemgr.cpp 0x40a7d0, so lr2hook's copy and our standalone exe) resolves SHGetFolderPathA with
+// GetProcAddress (the VC6 toolchain has no SHFOLDER import library), so GetProcAddress is tapped too, in the game
+// image and in lr2hook.dll, and answers that one name with the tap.
 char g_docsDir[MAX_PATH] = "";
+typedef FARPROC(WINAPI* tGetProcAddress)(HMODULE, LPCSTR);
+tGetProcAddress g_realGetProcAddress = 0;
+
+HRESULT WINAPI TapSHGetFolderPathA(HWND p_wnd, int p_csidl, HANDLE p_token, DWORD p_flags, LPSTR p_path);
+
+FARPROC WINAPI TapGetProcAddress(HMODULE p_module, LPCSTR p_name)
+{
+	if (g_docsDir[0] && HIWORD((DWORD) p_name) && StrEqI(p_name, "SHGetFolderPathA")) {
+		Log("DOCS  GetProcAddress(SHGetFolderPathA) -> tap");
+		return (FARPROC) TapSHGetFolderPathA;
+	}
+	return g_realGetProcAddress(p_module, p_name);
+}
 
 HRESULT WINAPI TapSHGetFolderPathA(HWND p_wnd, int p_csidl, HANDLE p_token, DWORD p_flags, LPSTR p_path)
 {
@@ -2001,7 +2017,7 @@ HRESULT WINAPI TapSHGetFolderPathA(HWND p_wnd, int p_csidl, HANDLE p_token, DWOR
 		return 0;
 	}
 	if (!real)
-		real = (tSHGFPA) GetProcAddress(LoadLibraryA("shfolder.dll"), "SHGetFolderPathA");
+		real = (tSHGFPA) g_realGetProcAddress(LoadLibraryA("shfolder.dll"), "SHGetFolderPathA");
 	return real ? real(p_wnd, p_csidl, p_token, p_flags, p_path) : E_FAIL;
 }
 
@@ -2011,11 +2027,14 @@ int InstallShotTaps()
 	PatchIat(g_base, "kernel32.dll", "CreateFileA", (void*) TapCreateFileA);
 	if (GetEnvironmentVariableA("LR2HOOK_DOCS", g_docsDir, sizeof(g_docsDir))) {
 		// the game imports it from SHFOLDER.dll (the redistributable wrapper); shell32 too, in case a build links that
+		g_realGetProcAddress = (tGetProcAddress) GetProcAddress(GetModuleHandleA("kernel32.dll"), "GetProcAddress");
 		int n = PatchIat((char*) 0x400000, "shfolder.dll", "SHGetFolderPathA", (void*) TapSHGetFolderPathA)
 			+ PatchIat((char*) 0x400000, "shell32.dll", "SHGetFolderPathA", (void*) TapSHGetFolderPathA);
-		Log("DOCS  documents dir %s (%d import slots)", g_docsDir, n);
-		if (!n)
-			Log("DOCS  WARNING: no SHGetFolderPathA import patched: the game uses the real documents dir");
+		int g = PatchIat((char*) 0x400000, "kernel32.dll", "GetProcAddress", (void*) TapGetProcAddress)
+			+ PatchIat(g_base, "kernel32.dll", "GetProcAddress", (void*) TapGetProcAddress);
+		Log("DOCS  documents dir %s (%d SHGetFolderPathA + %d GetProcAddress import slots)", g_docsDir, n, g);
+		if (!n && !g)
+			Log("DOCS  WARNING: nothing patched: the game uses the real documents dir");
 	}
 	bool shots = ParseShots();
 	bool trace = ParseTrace();
