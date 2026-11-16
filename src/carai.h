@@ -62,7 +62,8 @@ struct sCarAINode {
 
 // A path; the nodes start at +0xa8.
 struct sCarAITrack {
-	char m_unk0x00[0xa8];
+	char m_unk0x00[0xa4];
+	float m_unk0xa4;
 	sCarAINode m_nodes[1]; // 0xa8
 };
 
@@ -207,7 +208,7 @@ public:
 	float m_unk0x2c4;                // 0x2c4
 	int m_unk0x2c8;                  // 0x2c8
 	float m_unk0x2cc;                // 0x2cc
-	char m_unk0x2d0[0x2d8 - 0x2d0];  // 0x2d0
+	float m_unk0x2d0; float m_unk0x2d4;
 	int m_unk0x2d8;                  // 0x2d8
 	char m_unk0x2dc[4];              // 0x2dc
 	float m_unk0x2e0;                // 0x2e0

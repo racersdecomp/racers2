@@ -16,19 +16,8 @@ inline void cBonusAIObject::VTable0x6c() { ((cCarAIObject*) this)->cCarAIObject:
 inline void cBonusAIObject::VTable0x68() { ((cAIAgent*) this)->cAIAgent::VTable0x68(); }
 inline void cBonusAIObject::FUN_004b6fa0() { ((sAIAgent*) this)->FUN_004b6fa0(); }
 inline int cBonusAIObject::FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c) { return ((sAIAgent*) this)->FUN_004b73d0(p_a, p_b, p_c); }
-inline void cBonusAIPaths::FUN_004b6230(sBonusAITrack** p_track, int* p_index, sVec3* p_pos, sVec3* p_dir, int p_a, int p_b, int p_c)
-{
-	((cAISupervisor*) this)->FUN_004b6230((cAISection**) p_track, p_index, (float*) p_pos, (float*) p_dir, p_a, p_b, p_c);
-}
-inline void cBonusAIPaths::FUN_004b6930(sBonusAITrack** p_track, int* p_index, sVec3* p_pos)
-{
-	((cAISupervisor*) this)->FUN_004b6930((cAISection**) p_track, p_index, (float*) p_pos);
-}
-
-inline void cBonusAIPaths::FUN_004b67f0(sBonusAITrack** p_track, int* p_index, sVec3* p_pos, int p_forward, sVec3* p_out, int p_a6, sVec3 p_dir)
-{
-	((cAISupervisor*) this)->FUN_004b67f0((cAISection**) p_track, p_index, (float*) p_pos, p_forward, (float*) p_out, p_a6, p_dir);
-}
+// m_unk0x60 is the cAISupervisor (aitrack.h): its path calls are made on it directly, as the original's argument
+// order shows (the pushes come before the GetPos call; an inline forwarding wrapper evaluated GetPos first).
 
 // Unit 0x454be0 - 0x455ae0. 0x454be0 / 0x454bf0 are the maths.h initialiser; 0x454c00 .. 0x454c80
 // are the dynamic initialisers of the globals below.
@@ -132,7 +121,8 @@ int cBonusAIObject::VTable0x18(float p_time)
 			dir.m_y = fy;
 			float fz = m->m_m[2][2];
 			dir.m_z = fz;
-			m_unk0x60->FUN_004b6230(&m_unk0x68, &m_unk0x6c, m_unk0x58->m_body.VTable0x14(), &dir, 1, 0, 0);
+			((cAISupervisor*) m_unk0x60)->FUN_004b6230((cAISection**) &m_unk0x68, &m_unk0x6c,
+													   (float*) m_unk0x58->m_body.VTable0x14(), (float*) &dir, 1, 0, 0);
 		}
 		else {
 			sVec3 v = m_unk0x58->m_unk0x118;
@@ -163,7 +153,8 @@ int cBonusAIObject::VTable0x18(float p_time)
 		if (m_unk0x260 == 0) {
 			m_unk0x258 -= p_time;
 			if (m_unk0x258 < 0.0f) {
-				m_unk0x60->FUN_004b6930(&m_unk0x68, &m_unk0x6c, m_unk0x58->m_body.VTable0x14());
+				((cAISupervisor*) m_unk0x60)->FUN_004b6930((cAISection**) &m_unk0x68, &m_unk0x6c,
+														   (float*) m_unk0x58->m_body.VTable0x14());
 				m_unk0x260 = 1;
 			}
 		}
