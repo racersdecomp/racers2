@@ -102,13 +102,13 @@ const float g_unk0x532624 = 0.0f;
 void cVoicePlayer::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, int p_arg)
 {
 	int textId;
-	int flag = 0;
 	sVec2 a;
 	sVec2 b;
-	a.m_x = 0;
-	a.m_y = 0;
-	b.m_x = 0;
-	b.m_y = 0;
+	a.m_x = 0.0f;
+	a.m_y = 0.0f;
+	b.m_x = 0.0f;
+	b.m_y = 0.0f;
+	int flag = 0;
 
 	if (p_flags != 0) {
 		return;
@@ -162,10 +162,7 @@ void cVoicePlayer::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, 
 	case 3:
 		switch (g_unk0x554470->m_unk0x6c->FUN_0046a000((int*) &p_flags)) {
 		case 0:
-			if (g_unk0x53e3c0->m_unk0x04 == 0) {
-				textId = 0x3c;
-			}
-			else {
+			if (g_unk0x53e3c0->m_unk0x04 != 0) {
 				switch (g_unk0x53e3c0->m_unk0x0c) {
 				case 1:
 					textId = 0x214;
@@ -184,27 +181,30 @@ void cVoicePlayer::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, 
 					break;
 				}
 			}
+			else {
+				textId = 0x3c;
+			}
 			break;
 		case 1:
-			textId = ((p_flags & 0x10) != 0) + 0x3d;
+			textId = (p_flags & 0x10) ? 0x3e : 0x3d;
 			break;
 		case 2:
-			textId = ((p_flags & 0x20) != 0) + 0x3f;
+			textId = (p_flags & 0x20) ? 0x40 : 0x3f;
 			break;
 		case 3:
-			textId = ((p_flags & 0x80) != 0) + 0x43;
+			textId = (p_flags & 0x80) ? 0x44 : 0x43;
 			break;
 		case 4:
-			textId = ((p_flags & 0x400) != 0) + 0x45;
+			textId = (p_flags & 0x400) ? 0x46 : 0x45;
 			break;
 		case 5:
-			textId = ((p_flags & 0x800) != 0) + 0x47;
+			textId = (p_flags & 0x800) ? 0x48 : 0x47;
 			break;
 		case 6:
-			textId = ((p_flags & 0x800) != 0) + 0x49;
+			textId = (p_flags & 0x800) ? 0x4a : 0x49;
 			break;
 		case 7:
-			textId = (-(unsigned int) ((p_flags & 4) != 0) & 10) + 0x41;
+			textId = (p_flags & 4) ? 0x4b : 0x41;
 			break;
 		case 8:
 			textId = 0x219;
@@ -213,7 +213,7 @@ void cVoicePlayer::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, 
 			textId = 0x21a;
 			break;
 		case 10:
-			textId = (-(unsigned int) ((p_flags & 4) != 0) & 10) + 0x42;
+			textId = (p_flags & 4) ? 0x4c : 0x42;
 			break;
 		default:
 			return;
