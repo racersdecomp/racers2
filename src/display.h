@@ -576,7 +576,7 @@ public:
 	virtual void VTable0x0a4(int);                                         // 0x0a4: 0x4dc960
 	virtual int VTable0x0a8();                                         // 0x0a8: 0x4dc990
 	virtual int VTable0x0ac(int, int, int);                             // 0x0ac: 0x4abdd0
-	virtual int VTable0x0b0(sRect);                                      // 0x0b0: 0x4ae360 (find a free viewport slot)
+	virtual int VTable0x0b0(int, int, int, int);                        // 0x0b0: 0x4ae360 (find a free viewport slot)
 	virtual void VTable0x0b4(int, sRect);                               // 0x0b4: 0x4ae3d0
 	virtual void VTable0x0b8(int);                                      // 0x0b8: 0x4ae430
 	virtual void VTable0x0bc(int);                                      // 0x0bc: 0x4ae5a0
