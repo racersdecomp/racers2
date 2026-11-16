@@ -77,7 +77,7 @@ public:
 	sBhAIEntity* FUN_004b61f0(cObject* p_key) { return (sBhAIEntity*) ((cAIManager*) this)->FUN_004b61f0(p_key); }
 	void FUN_004b6230(sBhTrack** p_track, int* p_index, sVec3* p_pos, sVec3* p_dir, int p_a, int p_b, cObject* p_c)
 	{
-		((cCarAIPaths*) this)->FUN_004b6230((sCarAITrack**) p_track, p_index, p_pos, p_dir, p_a, p_b, (int) p_c);
+		((cAISupervisor*) this)->FUN_004b6230((cAISection**) p_track, p_index, (float*) p_pos, (float*) p_dir, p_a, p_b, (int) p_c);
 	}
 };
 // g_unk0x55449c->m_unk0x64 (cUnk0x4731f0): spawns an effect.

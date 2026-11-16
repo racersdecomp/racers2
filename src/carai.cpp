@@ -36,6 +36,12 @@ static const float k_unk0x532054 = 0.8f;
 // GLOBAL: LEGORACERS2 0x532058
 static const float k_unk0x532058 = 0.25f;
 
+// GLOBAL: LEGORACERS2 0x532074
+static const float k_unk0x532074 = 1.5f;
+
+// GLOBAL: LEGORACERS2 0x532078
+static const float k_unk0x532078 = 0.21f;
+
 // GLOBAL: LEGORACERS2 0x53207c
 static const float k_unk0x53207c = 4.0f;
 
@@ -50,6 +56,21 @@ static const float k_unk0x532088 = 10.0f;
 
 // GLOBAL: LEGORACERS2 0x53208c
 static const float k_unk0x53208c = 10.0f;
+
+// GLOBAL: LEGORACERS2 0x532090
+static const float k_unk0x532090 = 20.0f;
+
+// GLOBAL: LEGORACERS2 0x532094
+static const float k_unk0x532094 = 35.0f;
+
+// GLOBAL: LEGORACERS2 0x532098
+static const float k_unk0x532098 = 15.0f;
+
+// GLOBAL: LEGORACERS2 0x53209c
+static const float k_unk0x53209c = 25.0f;
+
+// GLOBAL: LEGORACERS2 0x5320a0
+static const float k_unk0x5320a0 = 60.0f;
 
 // 0x533838 (6.0) is the tornado unit's constant (tornado.cpp).
 extern const float g_unk0x533838;
@@ -967,6 +988,8 @@ int cCarAIObject::VTable0x18(float p_time)
 	return 1;
 }
 
+static inline float FUN_inline_MGet(sMatrix33* p_m, int p_r, int p_c) { return p_m->m_m[p_r][p_c]; }
+
 // FUNCTION: LEGORACERS2 0x456a00
 void cCarAIObject::FUN_00456a00(float p_time)
 {
@@ -975,37 +998,41 @@ void cCarAIObject::FUN_00456a00(float p_time)
 		node = &m_unk0x68->m_nodes[m_unk0x6c];
 	}
 	sVec3 target;
-	if (F(int, 0x2c8) == 1) {
+	if (m_unk0x2c8 == 1) {
 		sVec3 ref;
-		if (F(float, 0x2ec) == 0.0f && F(float, 0x2f4) == 0.0f) {
+		if (m_unk0x2ec.m_x == 0.0f && m_unk0x2ec.m_z == 0.0f) {
 			sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
 			ref = sVec3C(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		}
 		else {
-			ref = F(sVec3, 0x2ec);
+			ref = m_unk0x2ec;
 		}
-		if (m_unk0x60->m_unk0x58 < 1 || m_unk0x68 == 0) {
-			target = m_unk0x278;
+		if (m_unk0x60->m_unk0x58 > 0 && m_unk0x68 != 0) {
+			((cAISupervisor*) m_unk0x60)->FUN_004b67f0((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14(), m_unk0x2b0,
+									(float*) &target, F(int, 0x2ac), ref);
 		}
 		else {
-			((cAISupervisor*) m_unk0x60)->FUN_004b67f0((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14(), F(int, 0x2b0),
-									(float*) &target, F(int, 0x2ac), ref);
+			target = m_unk0x278;
 		}
 	}
 	else {
 		target = m_unk0x278;
 	}
+	// one vector for the facing column, the right column and the offset to the node (orig [esp+0x20])
+	sVec3 axis;
 	sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
-	sVec3 side = sVec3C(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+	axis.m_x = FUN_inline_MGet(matrix, 0, 2);
+	axis.m_y = FUN_inline_MGet(matrix, 1, 2);
+	axis.m_z = FUN_inline_MGet(matrix, 2, 2);
 	if (target.FUN_inline_LengthSqXzy() < 0.001f) {
 		target = sVec3C(0.0f, 0.0f, 1.0f);
 	}
-	if (side.FUN_inline_LengthSqXzy() < 0.001f) {
-		side = sVec3C(0.0f, 0.0f, 1.0f);
+	if (axis.FUN_inline_LengthSqXzy() < 0.001f) {
+		axis = sVec3C(0.0f, 0.0f, 1.0f);
 	}
-	side.FUN_004a4c80();
+	axis.FUN_004a4c80();
 	target.FUN_004a4c80();
-	float dot = (target.m_x * side.m_x + target.m_z * side.m_z) + target.m_y * side.m_y;
+	float dot = (axis.m_z * target.m_z + axis.m_x * target.m_x) + axis.m_y * target.m_y;
 	if (dot > 1.0f) {
 		dot = 1.0f;
 	}
@@ -1014,28 +1041,30 @@ void cCarAIObject::FUN_00456a00(float p_time)
 	}
 	float steer = (float) sqrt(1.0f - dot);
 	matrix = m_unk0x58->m_body.VTable0x18();
-	sVec3 right = sVec3C(matrix->m_m[0][0], matrix->m_m[1][0], matrix->m_m[2][0]);
-	if (right.FUN_inline_LengthSqXzy() < 0.001f) {
-		right = sVec3C(1.0f, 0.0f, 0.0f);
+	axis.m_x = FUN_inline_MGet(matrix, 0, 0);
+	axis.m_y = FUN_inline_MGet(matrix, 1, 0);
+	axis.m_z = FUN_inline_MGet(matrix, 2, 0);
+	if (axis.FUN_inline_LengthSqXzy() < 0.001f) {
+		axis = sVec3C(1.0f, 0.0f, 0.0f);
 	}
-	right.FUN_004a4c80();
-	float side_dot = (target.m_x * right.m_x + target.m_z * right.m_z) + target.m_y * right.m_y;
+	axis.FUN_004a4c80();
+	float side = (axis.m_z * target.m_z + axis.m_x * target.m_x) + axis.m_y * target.m_y;
 	if (steer < 0.2f) {
-		F(float, 0x2e0) = p_time + F(float, 0x2e0);
+		m_unk0x2e0 += p_time;
 	}
 	else {
-		F(float, 0x2e0) = 0.0f;
+		m_unk0x2e0 = 0.0f;
 	}
-	if (side_dot < 0.0f) {
+	if (side < 0.0f) {
 		steer = -steer;
 	}
-	if (F(int, 0x2c8) == 1 && node != 0) {
-		sVec3 delta = node->m_pos;
-		delta -= *m_unk0x58->m_body.VTable0x14();
+	if (m_unk0x2c8 == 1 && node != 0) {
+		axis = node->m_pos;
+		axis -= *m_unk0x58->m_body.VTable0x14();
 		matrix = m_unk0x58->m_body.VTable0x18();
 		sVec3C up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
 		sVec3 dir = node->m_dir;
-		if (F(int, 0x2b0) == 0) {
+		if (m_unk0x2b0 == 0) {
 			dir.m_x = -dir.m_x;
 			dir.m_z = -dir.m_z;
 		}
@@ -1047,13 +1076,13 @@ void cCarAIObject::FUN_00456a00(float p_time)
 		else {
 			cross.FUN_004a4c80();
 		}
-		float lat = (cross.m_x * delta.m_x + cross.m_z * delta.m_z) + cross.m_y * delta.m_y;
+		float lat = (axis.m_z * cross.m_z + axis.m_x * cross.m_x) + axis.m_y * cross.m_y;
 		float right1c = node->m_unk0x1c;
 		float right18 = node->m_unk0x18;
 		float absLat;
 		if (lat >= 0.0f) {
 			absLat = lat;
-			if (F(int, 0x2b0) == 0) {
+			if (m_unk0x2b0 == 0) {
 				lat = lat / right1c;
 			}
 			else {
@@ -1062,45 +1091,45 @@ void cCarAIObject::FUN_00456a00(float p_time)
 		}
 		else {
 			absLat = -lat;
-			if (F(int, 0x2b0) != 0) {
+			if (m_unk0x2b0 != 0) {
 				lat = lat / right1c;
 			}
 			else {
 				lat = lat / right18;
 			}
 		}
-		F(float, 0x30c) = lat;
-		if (F(float, 0x310) > 5.0f) {
-			F(sVec3, 0x2f8) = *m_unk0x58->m_body.VTable0x14();
-			F(float, 0x310) = F(float, 0x30c);
+		m_unk0x30c = lat;
+		if (m_unk0x310 > 5.0f) {
+			m_unk0x2f8 = *m_unk0x58->m_body.VTable0x14();
+			m_unk0x310 = m_unk0x30c;
 		}
-		steer = steer - (F(float, 0x310) - F(float, 0x30c)) * 0.6f;
+		steer = steer - (m_unk0x310 - m_unk0x30c) * 0.6f;
 		FUN_00457260();
-		lat = F(float, 0x30c);
+		lat = m_unk0x30c;
 		if (lat < 0.0f) {
 			lat = -lat;
 		}
-		if (absLat < 10.0f && lat > 0.9f && F(float, 0x2cc) > 20.0f) {
+		if (absLat < 10.0f && lat > 0.9f && m_unk0x2cc > k_unk0x532090) {
 			m_unk0x5c.m_flags = m_unk0x5c.m_flags | 2;
 			steer = (m_unk0x244 + 1.0f) * steer;
-			F(float, 0x2c0) = p_time + F(float, 0x2c0);
+			m_unk0x2c0 += p_time;
 		}
 		else if (lat > 1.0f) {
 			// the original clears bit 0 and jumps into the branch above at its STORE (0x456fbc, past
 			// `or al, 2`): bit 1 is NOT set here (rt7, REAL BUG: we set it - AI racer 3 braked at race
 			// frame 2565, the hooked race's and the demo's first divergence)
-			m_unk0x5c.m_flags = m_unk0x5c.m_flags & 0xfe;
+			m_unk0x5c.SetBit0(0);
 			steer = (m_unk0x244 + 1.0f) * steer;
-			F(float, 0x2c0) = p_time + F(float, 0x2c0);
+			m_unk0x2c0 += p_time;
 		}
 		else {
 			m_unk0x5c.SetBit1(0);
 			m_unk0x5c.SetBit0(1);
 			m_unk0x5c.SetBit2(0);
-			F(float, 0x2c0) = 0.0f;
+			m_unk0x2c0 = 0.0f;
 		}
 		if (lat > 0.5f) {
-			F(float, 0x2e0) = 0.0f;
+			m_unk0x2e0 = 0.0f;
 		}
 		unsigned short extra = AT(unsigned short, node, 0x20);
 		float speedScale = (float) extra * 0.01f;
@@ -1111,35 +1140,35 @@ void cCarAIObject::FUN_00456a00(float p_time)
 		float low;
 		float high;
 		if (FUN_inline_AIGame()->m_unk0x0c == 1) {
-			low = (60.0f - 15.0f) * speedScale + 15.0f;
-			high = (60.0f - 25.0f) * speedScale + 25.0f;
+			low = (k_unk0x5320a0 - k_unk0x532098) * speedScale + k_unk0x532098;
+			high = (k_unk0x5320a0 - k_unk0x53209c) * speedScale + k_unk0x53209c;
 		}
 		else {
-			low = (60.0f - 20.0f) * speedScale + 20.0f;
-			high = (60.0f - 35.0f) * speedScale + 35.0f;
+			low = (k_unk0x5320a0 - k_unk0x532090) * speedScale + k_unk0x532090;
+			high = (k_unk0x5320a0 - k_unk0x532094) * speedScale + k_unk0x532094;
 		}
-		if (extra != 0) {
-			if (0x32 < extra) {
-				F(float, 0x2e0) = 0.0f;
+		if (extra > 0) {
+			if (extra > 0x32) {
+				m_unk0x2e0 = 0.0f;
 			}
-			if (high < F(float, 0x2cc)) {
+			if (high < m_unk0x2cc) {
 				m_unk0x5c.m_flags = m_unk0x5c.m_flags | 2;
 			}
-			else if (low < F(float, 0x2cc)) {
+			else if (low < m_unk0x2cc) {
 				m_unk0x5c.m_flags = m_unk0x5c.m_flags & 0xfe;
 			}
 		}
-		if (FUN_inline_IsCar(m_unk0x58) && low < F(float, 0x2cc) && 4.0f < AT(float, m_unk0x58, 0x260)) {
+		if (FUN_inline_IsCar(m_unk0x58) && low < m_unk0x2cc && AT(float, m_unk0x58, 0x260) > 4.0f) {
 			m_unk0x5c.m_flags = m_unk0x5c.m_flags & 0xfe;
 		}
-		if ((m_unk0x5c.m_flags & 0x10) == 0 && F(float, 0x254) < F(float, 0x2cc)) {
-			m_unk0x5c.m_flags = m_unk0x5c.m_flags & 0xfe;
+		if ((m_unk0x5c.m_flags & 0x10) == 0 && m_unk0x2cc > m_unk0x254) {
+			m_unk0x5c.SetBit0(0);
 		}
-		if (1.5f < F(float, 0x2c0)) {
-			F(int, 0x270) = (int) m_unk0x68;
-			F(int, 0x274) = m_unk0x6c;
+		if (m_unk0x2c0 > k_unk0x532074) {
+			m_unk0x270 = (int) m_unk0x68;
+			m_unk0x274 = m_unk0x6c;
 			((cAISupervisor*) m_unk0x60)->FUN_004b6930((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14());
-			F(int, 0x2c8) = 7;
+			m_unk0x2c8 = 7;
 		}
 	}
 	if (!FUN_inline_IsCar(m_unk0x58)) {
@@ -1151,9 +1180,16 @@ void cCarAIObject::FUN_00456a00(float p_time)
 		}
 		m_unk0x5c.SetBit1(0);
 		m_unk0x5c.SetBit0(1);
-		F(float, 0x314) = 0.0f;
+		m_unk0x314 = 0.0f;
 	}
-	m_unk0x5c.m_unk0x02 = (char) (int) ((steer < -1.0f ? -1.0f : (steer > 1.0f ? 1.0f : steer)) * 127.0f);
+	float out = steer;
+	if (steer < -1.0f) {
+		out = -1.0f;
+	}
+	else if (steer > 1.0f) {
+		out = 1.0f;
+	}
+	m_unk0x5c.m_unk0x02 = (char) (int) (out * 127.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x457260
@@ -1230,15 +1266,13 @@ void cCarAIObject::FUN_00457430()
 			*target = sVec3C(0.0f, 0.0f, 1.0f);
 		}
 		float dist = target->FUN_004a4c80();
-		float smaller;
-		if (n[7] <= n[6]) {
-			smaller = n[7];
+		float smaller = n[7] > n[6] ? n[6] : n[7];
+		if (dist < smaller) {
+			F(int, 0x2c8) = 1;
+			F(int, 0x2d8) = 0;
 		}
-		else {
-			smaller = n[6];
-		}
-		if (smaller <= dist) {
-			if (dist < smaller * 4.0f) {
+		else if (smaller * 4.0f > dist) {
+			{
 				float t = (dist - smaller) / (smaller * 3.0f);
 				sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
 				sVec3 out;
@@ -1249,10 +1283,6 @@ void cCarAIObject::FUN_00457430()
 				*target *= t;
 				*target += out;
 			}
-		}
-		else {
-			F(int, 0x2c8) = 1;
-			F(int, 0x2d8) = 0;
 		}
 	}
 	m_unk0x5c.SetBit0(1);
@@ -1385,61 +1415,61 @@ int cCarAIObject::FUN_00457ab0()
 		return 0;
 	}
 	sVec3 position = *m_unk0x284->VTable0x14();
-	float r = FUN_004b7250(&position, m_unk0x284->m_unk0x04->m_unk0x50);
-	if (1.0f < r) {
+	// one float local for the radius argument and, later, the closeness (orig [esp+8] for both)
+	float closeness = m_unk0x284->m_unk0x04->m_unk0x50;
+	float r = FUN_004b7250(&position, closeness);
+	if (r > 1.0f) {
 		return 0;
 	}
-	float closeness = 1.0f - r;
+	closeness = 1.0f - r;
 	position = *m_unk0x284->VTable0x14();
 	sVec3* own = m_unk0x58->m_body.VTable0x14();
 	position.m_x = position.m_x - own->m_x;
 	position.m_y = position.m_y - own->m_y;
 	position.m_z = position.m_z - own->m_z;
-	sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
-	sVec3 forward;
-	forward.m_x = matrix->m_m[0][2];
-	forward.m_y = matrix->m_m[1][2];
-	forward.m_z = matrix->m_m[2][2];
 	sVec3 aim;
-	if (m_unk0x2c8 == 1 && 0 < m_unk0x60->m_unk0x58 && m_unk0x68 != 0) {
-		((cAISupervisor*) m_unk0x60)->FUN_004b67f0((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14(), m_unk0x2b0, (float*) &aim, 0, forward);
-	}
-	else {
-		aim = forward;
+	{
+		sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
+		sVec3 forward;
+		{ float t = matrix->m_m[0][2]; forward.m_x = t; }
+		{ float t = matrix->m_m[1][2]; forward.m_y = t; }
+		{ float t = matrix->m_m[2][2]; forward.m_z = t; }
+		if (m_unk0x2c8 == 1 && m_unk0x60->m_unk0x58 > 0 && m_unk0x68 != 0) {
+			((cAISupervisor*) m_unk0x60)->FUN_004b67f0((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14(), m_unk0x2b0, (float*) &aim, 0, forward);
+		}
+		else {
+			aim = forward;
+		}
 	}
 	sVec3 side;
-	side.m_x = position.m_z - 0.0f;
-	side.m_y = 0.0f;
-	side.m_z = 0.0f - position.m_x;
 	sVec3 axis;
 	axis.m_x = 0.0f;
 	axis.m_y = 1.0f;
 	axis.m_z = 0.0f;
-	if (0.001f <= side.FUN_inline_LengthSq()) {
-		side.FUN_004a4c80();
+	side.FUN_inline_Cross(axis, position);
+	if ((side.m_z * side.m_z + side.m_y * side.m_y) + side.m_x * side.m_x < 0.001f) {
+		side = sVec3C(0.0f, 1.0f, 0.0f);
 	}
 	else {
-		side.m_x = 0.0f;
-		side.m_y = 1.0f;
-		side.m_z = 0.0f;
+		side.FUN_004a4c80();
 	}
-	float angle = g_pi * 0.0055555557f * 50.0f;
-	if (aim.m_x * side.m_x + side.m_y * aim.m_y + side.m_z * aim.m_z < 0.0f) {
+	float angle = (g_pi * 0.0055555557f) * 50.0f;
+	if ((side.m_z * aim.m_z + side.m_y * aim.m_y) + aim.m_x * side.m_x < 0.0f) {
 		angle = -angle;
 	}
-	FUN_004a5d20(&aim, &axis, (closeness * 0.5f + 0.5f) * angle, 0);
+	FUN_004a5d20(&aim, &axis, ((closeness * 0.5f) + 0.5f) * angle, 0);
 	m_unk0x278 = aim;
 	m_unk0x2c8 = (m_unk0x2c8 != 9) ? 2 : 10;
-	m_unk0x2c0 = 0.21f;
+	m_unk0x2c0 = k_unk0x532078;
 	m_unk0x5c.SetBit0(1);
 	m_unk0x5c.SetBit1(0);
 	m_unk0x5c.SetBit2(0);
-	if (35.0f < m_unk0x2cc) {
-		if (0.5f < closeness) {
-			m_unk0x5c.m_flags = m_unk0x5c.m_flags & 0xfe;
+	if (m_unk0x2cc > k_unk0x532094) {
+		if (closeness > 0.5f) {
+			m_unk0x5c.SetBit0(0);
 		}
-		if (0.8f < closeness) {
-			m_unk0x5c.m_flags = m_unk0x5c.m_flags | 2;
+		if (closeness > 0.8f) {
+			m_unk0x5c.SetBit1(1);
 		}
 	}
 	return 1;
@@ -1565,54 +1595,53 @@ int cCarAIObject::FUN_00458340()
 	if (FUN_inline_AIEvents()->FUN_00490130(m_unk0x58->m_unk0x1bc) != 0) {
 		return 0;
 	}
+	int result = 0;
 	sCarAITrack* track = m_unk0x68;
 	int index = m_unk0x6c;
 	sVec3 position = *m_unk0x284->VTable0x14();
 	((cAISupervisor*) m_unk0x60)->FUN_004b6930((cAISection**) &track, &index, (float*) &position);
-	if (((cAISupervisor*) m_unk0x60)->FUN_004b6a60((cAISection*) m_unk0x68, m_unk0x6c, (cAISection*) track, index, m_unk0x2b0, 1) == 0) {
-		return 0;
-	}
-	sCarAINode* node = &track->m_nodes[index];
-	sVec3 d = node->m_pos;
-	d.m_x = d.m_x - position.m_x;
-	d.m_z = d.m_z - position.m_z;
-	sVec3 t = node->m_dir;
-	if (m_unk0x2b0 == 0) {
-		t.m_x = -t.m_x;
-		t.m_z = -t.m_z;
-	}
-	float a = t.m_x;
-	float b = t.m_z;
-	t.m_z = 0.0f - a;
-	t.m_y = 0.0f;
-	t.m_x = b - 0.0f;
-	if (0.001f <= t.FUN_inline_LengthSq()) {
-		t.FUN_004a4c80();
-	}
-	else {
-		t = sVec3C(0.0f, 1.0f, 0.0f);
-	}
-	float v = t.m_z * d.m_z + t.m_x * d.m_x;
-	float k6 = node->m_unk0x18;
-	float k7 = node->m_unk0x1c;
-	if (v < 0.0f) {
-		if (m_unk0x2b0 != 0) {
-			v = v / k7;
-			F(float, 0x314) = v;
-			m_unk0x26c = 1;
-			return 1;
+	if (((cAISupervisor*) m_unk0x60)->FUN_004b6a60((cAISection*) m_unk0x68, m_unk0x6c, (cAISection*) track, index, m_unk0x2b0, 1) != 0) {
+		sCarAINode* node = &track->m_nodes[index];
+		sVec3 d = node->m_pos;
+		d.m_x = d.m_x - position.m_x;
+		d.m_z = d.m_z - position.m_z;
+		sVec3 t = node->m_dir;
+		if (m_unk0x2b0 == 0) {
+			t.m_x = -t.m_x;
+			t.m_z = -t.m_z;
 		}
-	}
-	else if (m_unk0x2b0 == 0) {
-		v = v / k7;
-		F(float, 0x314) = v;
+		sVec3 b = t;
+		t.FUN_inline_Cross(sVec3C(0.0f, 1.0f, 0.0f), b);
+		if ((t.m_z * t.m_z + t.m_y * t.m_y) + t.m_x * t.m_x < 0.001f) {
+			t = sVec3C(0.0f, 1.0f, 0.0f);
+		}
+		else {
+			t.FUN_004a4c80();
+		}
+		float v = t.m_z * d.m_z + t.m_x * d.m_x;
+		float k18 = node->m_unk0x18;
+		float k1c = node->m_unk0x1c;
+		if (v >= 0.0f) {
+			if (m_unk0x2b0 == 0) {
+				v = v / k1c;
+			}
+			else {
+				v = v / k18;
+			}
+		}
+		else {
+			if (m_unk0x2b0 != 0) {
+				v = v / k1c;
+			}
+			else {
+				v = v / k18;
+			}
+		}
+		m_unk0x314 = v;
+		result = 1;
 		m_unk0x26c = 1;
-		return 1;
 	}
-	v = v / k6;
-	F(float, 0x314) = v;
-	m_unk0x26c = 1;
-	return 1;
+	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x4586b0
@@ -1703,53 +1732,43 @@ void cCarAIObject::VTable0x60()
 // FUNCTION: LEGORACERS2 0x458a70
 void cCarAIObject::FUN_00458a70(float p_time)
 {
-	if (m_unk0x60->m_unk0x58 < 1) {
+	if (m_unk0x60->m_unk0x58 <= 0) {
 		return;
 	}
-	sCarAITrack* track = m_unk0x68;
-	if (track == 0) {
+	if (m_unk0x68 == 0) {
 		return;
 	}
 	char* supervisor = (char*) FUN_inline_AIMode()->m_unk0x64;
 	if (supervisor == 0) {
 		return;
 	}
-	int i = 0;
-	if (AT(int, supervisor, 0x138) < 1) {
-		return;
-	}
-	while (AT(int, supervisor, 0x140 + i * 0x44) != (int) m_unk0x58) {
-		i++;
-		if (AT(int, supervisor, 0x138) <= i) {
-			return;
-		}
-	}
-	char* record = supervisor + 0x140 + i * 0x44;
+	char* record = FUN_inline_CarRecord(supervisor, m_unk0x58);
 	if (record == 0) {
 		return;
 	}
-	if (AT(int, record, 0x30) < AT(int, record, 0x2c)) {
+	if (AT(int, record, 0x2c) > AT(int, record, 0x30)) {
 		m_unk0x2b0 = 1;
 		return;
 	}
-	if (AT(int, record, 0x14) == 0) {
+	int slot = AT(int, record, 0x14);
+	if (slot == 0) {
 		return;
 	}
+	sCarAITrack* track = m_unk0x68;
 	int index = m_unk0x6c;
-	cCarAICar* ahead = AT(cCarAICar*, supervisor, 0x68 + AT(int, record, 0x14) * 4);
+	cCarAICar* ahead = AT(cCarAICar*, supervisor, 0x68 + slot * 4);
 	sVec3 position = *ahead->m_body.VTable0x14();
 	((cAISupervisor*) m_unk0x60)->FUN_004b6930((cAISection**) &track, &index, (float*) &position);
 	int r = ((cAISupervisor*) m_unk0x60)->FUN_004b6a60((cAISection*) m_unk0x68, m_unk0x6c, (cAISection*) track, index, m_unk0x2b0, 0);
-	int dir = m_unk0x2b0;
-	if ((r != 0) == (dir == 0)) {
-		F(float, 0x2d0) = p_time + F(float, 0x2d0);
+	if ((m_unk0x2b0 != 0 && r == 0) || (m_unk0x2b0 == 0 && r != 0)) {
+		m_unk0x2d0 = p_time + m_unk0x2d0;
 	}
 	else {
-		F(float, 0x2d0) = 0.0f;
+		m_unk0x2d0 = 0.0f;
 	}
-	if (1.5f < F(float, 0x2d0)) {
-		m_unk0x2b0 = (dir == 0);
-		F(float, 0x2d0) = 0.0f;
+	if (m_unk0x2d0 > k_unk0x532074) {
+		m_unk0x2b0 = (m_unk0x2b0 == 0);
+		m_unk0x2d0 = 0.0f;
 	}
 }
 
