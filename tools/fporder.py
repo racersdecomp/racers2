@@ -14,6 +14,15 @@ usage:
   options: --show (print every event of both sides), --build DIR (default build)
 Leaves: m(BASE+off) memory (BASE = this/argN/ld(...)), c(value) constant from read-only data, g global,
 call (a call's st0 result), out (a stack slot a call may have written), arg-N, ?  (unknown).
+
+Leaf identity (chk1): every function is interpreted twice. The first pass keeps the old loose labels (m(0x4): offset
+only); the second keeps the whole base (m(arg1+0x4), m(m(this+0x8)+0x4), g(0x6e0f30) = the global's ORIGINAL address,
+ours mapped through the .map file's g_unk0x<addr> names) and, per event, is paired with the first by position. An event
+whose TREE SHAPE the other side also computes is "label noise" only when a relabelling exists that keeps constants,
+globals, parameters and register-relative leaves with a resolvable base (this / argN / global, also through loaded
+pointers) IDENTICAL; leaves with an unresolvable base (call results, merges, unknown registers) still match by offset
+order as before. That catches e.g. (cy*s1 + cz*s2) + cx*s0 vs (cz*s2 + cx*s0) + cy*s1 when cx, s0 and v0.x are all
+"offset 0" of different objects. --noleaves turns it off (old behaviour).
 """
 import sys, os, re, json, struct, argparse, functools
 from collections import Counter
@@ -183,11 +192,23 @@ def node(op, *kids):
 
 
 class Interp:
-    def __init__(self, img, ins_list, name):
+    def __init__(self, img, ins_list, name, gmap=None):
         self.img = img
         self.ins = ins_list
         self.name = name
         self.events = []
+        self.gmap = gmap  # (strict pass) callable: this image's address -> original address or None
+
+    def gname(self, va):
+        """label of a writable global: 'g' in the loose pass, g(0xORIGINAL) (or g(?) when ours has no pairing) in the strict one"""
+        if LOOSE:
+            return 'g'
+        va &= 0xffffffff
+        if self.gmap is not None:
+            va = self.gmap(va)
+            if va is None:
+                return 'g(?)'
+        return 'g(%#x)' % va
 
     # --- symbolic machine state ---
     def fresh(self):
@@ -269,7 +290,7 @@ class Interp:
                         return 'c(%s)' % fmtnum(struct.unpack('<d', b)[0])
                     if size == 10:
                         return 'c(x80)'
-            return 'g'
+            return self.gname(va)
         name = 'm(%s+%#x)' % (key[1] if isinstance(key[1], str) else '?', key[2])
         if name in s['mem']:
             return s['mem'][name]  # a member stored earlier in the function (no call in between)
@@ -314,7 +335,7 @@ class Interp:
             else:
                 self.ev(ins, 'loc', v)
         else:
-            name = 'm(%s+%#x)' % (key[1] if isinstance(key[1], str) else '?', key[2]) if key[0] == 'm' else 'g'
+            name = 'm(%s+%#x)' % (key[1] if isinstance(key[1], str) else '?', key[2]) if key[0] == 'm' else self.gname(key[1])
             self.ev(ins, kind + ':' + ('m(%#x)' % key[2] if LOOSE and key[0] == 'm' else name), v)
             if key[0] == 'm':
                 s['mem'][name] = v
@@ -424,7 +445,7 @@ class Interp:
                     if v.startswith('c(') and src.size == 4:
                         pass  # a float constant copied through an integer register
                     else:
-                        v = 'g'
+                        v = self.gname(key[1])
                 else:
                     # pointer loads: name them ld(base+off) so later member accesses are comparable
                     v = self.leaf_of_mem(s, key, 4, False) if src.size == 4 else '?'
@@ -451,7 +472,7 @@ class Interp:
             elif key[0] == 'm':
                 s['reg'][r] = ('ptr', key[1] if isinstance(key[1], str) else '?', key[2])
             else:
-                s['reg'][r] = 'g'
+                s['reg'][r] = self.gname(key[1])
             return
         if mn in ('add', 'sub') and ops[0].type == X.X86_OP_REG and ops[1].type == X.X86_OP_IMM:
             r = ins.reg_name(ops[0].reg)
@@ -823,6 +844,139 @@ def same_modulo_labels(ea, eb):
     return False
 
 
+LEAFID = True   # --noleaves turns the leaf-identity pass off
+_STABLE = re.compile(r'^(this|arg(?:\d|1[0-5])|g\(0x[0-9a-f]+\))$')  # argN: N > 15 is stack tracking gone astray
+
+
+def _mparts(a):
+    """'m(BASE+0xOFF)' -> (BASE, OFF) or None"""
+    if not (a.startswith('m(') and a.endswith(')')):
+        return None
+    base, _, off = a[2:-1].rpartition('+')
+    try:
+        return base, int(off, 16)
+    except ValueError:
+        return None
+
+
+def _stable(base):
+    """a base that names the same object on both sides: this / a parameter / a global, also through loaded pointers"""
+    if _STABLE.match(base):
+        return True
+    p = _mparts(base)
+    return p is not None and _stable(p[0])
+
+
+def _gen2(a, b, mp):
+    """_gen with leaf identity: constants, globals, parameters and member leaves with a stable base must be IDENTICAL;
+    member leaves with an unstable base are mapped injectively (checked for offset order by the caller)."""
+    import itertools
+    if isinstance(a, str) or isinstance(b, str):
+        if not (isinstance(a, str) and isinstance(b, str)):
+            return
+        if a.startswith('c('):
+            if a == b:
+                yield mp
+            return
+        if a.startswith('g('):
+            if b.startswith('g(') and (a == b or '?' in a or '?' in b):
+                yield mp
+            return
+        pa, pb = _mparts(a), _mparts(b)
+        if pa is not None and pb is not None:
+            if _stable(pa[0]) and _stable(pb[0]):
+                if a == b:
+                    yield mp
+                return
+            if a in mp:
+                if mp[a] == b:
+                    yield mp
+            elif b not in mp.values():
+                m2 = dict(mp)
+                m2[a] = b
+                yield m2
+            return
+        yield mp  # stack slots, call results, merges: any variable matches any variable
+        return
+    if a[0] != b[0] or len(a[1]) != len(b[1]):
+        return
+    perms = itertools.permutations(b[1]) if (a[0] in COMM or a[0] == 'cmp') else [b[1]]
+
+    def go(i, ka, kb, mp):
+        if i == len(ka):
+            yield mp
+            return
+        for m2 in _gen2(ka[i], kb[i], mp):
+            yield from go(i + 1, ka, kb, m2)
+    for perm in perms:
+        yield from go(0, a[1], perm, mp)
+
+
+def same_leaves(sa, sb):
+    """strict event strings: is there a relabelling under which the trees are equal AND every leaf with a stable base,
+    every global, parameter and constant is identical? (unstable member leaves: offsets keep their order, as before)"""
+    try:
+        ta, tb = _parse(sa)[0], _parse(sb)[0]
+    except Exception:
+        return True
+    if _rawshape(ta) != _rawshape(tb):
+        return True
+    for mp in _gen2(ta, tb, {}):
+        pairs = sorted((_mparts(k)[1], _mparts(v)[1]) for k, v in mp.items())
+        if all(pairs[i][1] < pairs[i + 1][1] for i in range(len(pairs) - 1)) or len(pairs) <= 1:
+            return True
+    return False
+
+
+def leaf_pass(oe, oe2, re_, re2):
+    """events of equal TREE SHAPE: an original event with NO leaf-identical event of ours (same_leaves against every
+    event of that shape; multiplicity is ignored, a CSE'd duplicate is not a difference) is the same arithmetic over
+    DIFFERENT operands, or grouped over differently-sourced leaves. Our events of that shape with no counterpart in the
+    original are listed with it.
+    -> ([(strict event, address)] only in orig, [...] only in ours)"""
+    if len(oe) != len(oe2) or len(re_) != len(re2):
+        return [], []
+    go, gr = {}, {}
+    for (k, v, a), (k2, v2, a2) in zip(oe, oe2):
+        if a == a2:
+            go.setdefault(shape(v), {}).setdefault(v2, a)
+    for (k, v, a), (k2, v2, a2) in zip(re_, re2):
+        if a == a2:
+            gr.setdefault(shape(v), {}).setdefault(v2, a)
+    lo, lr = [], []
+
+    def subtrees(t, acc):
+        if isinstance(t, str):
+            return acc
+        acc.append(_unparse(t))
+        for k in t[1]:
+            subtrees(k, acc)
+        return acc
+
+    def inside(v, other):
+        # a partial result the other side folds into a larger expression is not a difference
+        sh_ = shape(v)
+        for w in other:
+            for sub in subtrees(_parse(w)[0], []):
+                if shape(sub) == sh_ and same_leaves(v, sub):
+                    return True
+        return False
+    allr = [w for g in gr.values() for w in g]
+    allo = [w for g in go.values() for w in g]
+    for sh_ in set(go) & set(gr):
+        ua = [(v, a) for v, a in go[sh_].items() if not any(same_leaves(v, w) for w in gr[sh_]) and not inside(v, allr)]
+        if ua:
+            lo += ua
+            lr += [(w, a) for w, a in gr[sh_].items() if not any(same_leaves(v, w) for v in go[sh_]) and not inside(w, allo)]
+    return lo, lr
+
+
+def _unparse(t):
+    if isinstance(t, str):
+        return t
+    return '%s(%s)' % (t[0], ','.join(_unparse(k) for k in t[1]))
+
+
 @functools.lru_cache(maxsize=None)
 def subshapes(v):
     """shapes of v and of every sub-expression of v"""
@@ -845,6 +999,31 @@ def canon_events(evs):
     return Counter((k if k in ('cmp', 'arg', 'loc') else k, v) for k, v, a in evs)
 
 
+GMAP = None  # our address -> original address for writable globals (from the .map file), set by main
+
+
+def load_gmap(build):
+    """our global address -> original address through the .map's g_unk0x<orig> symbols (exact addresses only)"""
+    import bisect
+    syms = []
+    try:
+        txt = open(os.path.join(build, 'LEGORacers2.map'), errors='replace').read()
+    except OSError:
+        return None
+    for m in re.finditer(r'^\s*[0-9a-f]{4}:[0-9a-f]{8}\s+(\S+)\s+([0-9a-f]{8})', txt, re.M):
+        n = re.search(r'g_unk0x([0-9a-f]+)', m.group(1))
+        if n:
+            syms.append((int(m.group(2), 16), int(n.group(1), 16)))
+    syms.sort()
+    keys = [x[0] for x in syms]
+
+    exact = dict(syms)
+
+    def f(va):
+        return exact.get(va)  # only symbols named by their original address: anything else is 'g(?)', which matches any global
+    return f
+
+
 def analyse(orig_img, our_img, entry, show=False, out=sys.stdout, obj=None):
     if not entry.get('recomp'):
         return None
@@ -859,6 +1038,18 @@ def analyse(orig_img, our_img, entry, show=False, out=sys.stdout, obj=None):
     else:
         ri = Interp(our_img, disasm_func(our_img, ra), 'ours')
     oe, re_ = oi.run(), ri.run()
+    leaf_o = leaf_r = []
+    if LEAFID:
+        global LOOSE
+        saved = LOOSE
+        LOOSE = False
+        try:
+            oi2 = Interp(orig_img, oi.ins, 'orig')
+            ri2 = Interp(our_img if obj is None else obj[0], ri.ins, 'ours', GMAP)
+            oe2, re2 = oi2.run(), ri2.run()
+        finally:
+            LOOSE = saved
+        leaf_o, leaf_r = leaf_pass(oe, oe2, re_, re2)
     # member stores are matched with their target; everything else (locals, args, compares) by value only
     def keyed(evs):
         c = Counter()
@@ -961,6 +1152,7 @@ def analyse(orig_img, our_img, entry, show=False, out=sys.stdout, obj=None):
            'orig_events': len(oe), 'our_events': len(re_),
            'only_orig': [(k, v, n, addr_o.get(v)) for (k, v), n in only_o.items()],
            'only_ours': [(k, v, n, addr_r.get(v)) for (k, v), n in only_r.items()],
+           'leaf_orig': leaf_o, 'leaf_ours': leaf_r,
            'events_orig': oe, 'events_ours': re_}
     if show:
         print('--- orig events', file=out)
@@ -988,10 +1180,13 @@ def main():
     ap.add_argument('--phi', action='store_true', help='joins keep their two inputs (finds groupings over loop-carried values)')
     ap.add_argument('--strict', action='store_true', help='memory leaves keep their base pointer expression')
     ap.add_argument('--full', action='store_true', help='list every differing event, not only the innermost')
+    ap.add_argument('--noleaves', action='store_true', help='skip the leaf-identity pass (labels: offsets only)')
     ap.add_argument('--obj', help='take OUR side from this .obj (scratch compile) instead of the build')
     ap.add_argument('--sym', help='with --obj: substring of the function mangled name')
     a = ap.parse_args()
-    global LOOSE, FULL, PHI, SHAPE
+    global LOOSE, FULL, PHI, SHAPE, LEAFID, GMAP
+    LEAFID = not a.noleaves
+    GMAP = load_gmap(a.build)
     SHAPE = not a.labels
     LOOSE = not a.strict
     PHI = a.phi
@@ -1032,10 +1227,16 @@ def main():
         if r is None:
             continue
         results.append(r)
-        if r['only_orig'] or r['only_ours'] or not a.all:
-            print('%s %s (%.1f%%): %d / %d float events, %d only in orig, %d only in ours' % (
+        if r['only_orig'] or r['only_ours'] or r['leaf_orig'] or r['leaf_ours'] or not a.all:
+            print('%s %s (%.1f%%): %d / %d float events, %d only in orig, %d only in ours%s' % (
                 r['address'], r['name'], 100 * (r['matching'] or 0), r['orig_events'], r['our_events'],
-                sum(x[2] for x in r['only_orig']), sum(x[2] for x in r['only_ours'])))
+                sum(x[2] for x in r['only_orig']), sum(x[2] for x in r['only_ours']),
+                ', LEAF: %d / %d same-shape events over different operands' % (len(r['leaf_orig']), len(r['leaf_ours']))
+                if r['leaf_orig'] or r['leaf_ours'] else ''))
+            for v, ad in r['leaf_orig']:
+                print('   orig %08x leaf %s' % (ad or 0, short(v, 220)))
+            for v, ad in r['leaf_ours']:
+                print('   ours %08x leaf %s' % (ad or 0, short(v, 220)))
             for k, v, n, ad in r['only_orig']:
                 print('   orig %08x %s %s%s' % (ad or 0, k, short(v), ' x%d' % n if n > 1 else ''))
             for k, v, n, ad in r['only_ours']:
