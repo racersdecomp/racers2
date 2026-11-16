@@ -32,11 +32,10 @@ void cFoyerHotSpot::FUN_004a2fe0()
 int cFoyerHotSpot::FUN_0043c330(const sVec3* p_pos)
 {
 	sVec3 d = *p_pos;
-	d.m_x -= m_pos.m_x;
-	d.m_y -= m_pos.m_y;
-	d.m_z -= m_pos.m_z;
+	d -= m_pos;
 
-	if (m_radiusSq > d.m_x * d.m_x + d.m_y * d.m_y + d.m_z * d.m_z) {
+	float distSq = d.FUN_inline_LengthSqZyx();
+	if (m_radiusSq > distSq) {
 		return 1;
 	}
 

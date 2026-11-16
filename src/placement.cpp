@@ -11,10 +11,11 @@ cUnk0x4f50e0::cUnk0x4f50e0()
 	m_pos.m_y = 0.0f;
 	m_pos.m_z = 0.0f;
 
+	unsigned int j = 0;
 	unsigned int i = 0;
 
 	for (unsigned int base = 0; base < 9; base += 3) {
-		for (unsigned int j = 0; j < 3; j++) {
+		for (j = 0; j < 3; j++) {
 			if (i == j) {
 				((float*) &m_rot)[j + base] = 1.0f;
 			} else {

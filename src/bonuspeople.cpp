@@ -419,7 +419,8 @@ void cBonusPeople::FUN_00498fe0()
 	person->SetRot(rot);
 	person->FUN_00452a40(rot);
 	person->m_unk0x2e8 = 0;
-	FUN_004b9830((cUnk0x4d7eb0*) person->cMobileBody::m_unk0x08);
+	cMobileBody* body = (cMobileBody*) ((char*) person + 0x58);
+	FUN_004b9830((cUnk0x4d7eb0*) body->m_unk0x08);
 }
 
 // FUNCTION: LEGORACERS2 0x499100

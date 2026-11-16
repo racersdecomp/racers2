@@ -759,10 +759,11 @@ haveBounds:
 	m_half *= 0.5f;
 
 	float* f = (float*) this;
+	unsigned int col = 0;
 	unsigned int row = 0;
 	unsigned int base = 0;
 	do {
-		unsigned int col = 0;
+		col = 0;
 		do {
 			if (row == col) {
 				f[base + col + 3] = 1.0f;
