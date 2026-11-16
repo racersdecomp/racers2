@@ -215,9 +215,9 @@ void cRain::VTable0x00()
 	FUN_inline_RainCopy(m_pos, FUN_inline_Vec3(0.0f, 0.0f, 0.0f));
 	FUN_inline_RainCopy(m_prevPos, FUN_inline_Vec3(0.0f, 0.0f, 0.0f));
 	FUN_inline_RainCopy(m_vel, FUN_inline_Vec3(0.0f, -0.3f, 0.0f));
+	m_thunderTimer = g_unk0x579140 * 7;
 	m_outside = 1;
 	m_intensity = 1.0f;
-	m_thunderTimer = g_unk0x579140 * 7;
 	m_aspect = ((float) m_owner->m_viewport.m_width / (float) m_owner->m_viewport.m_height) * 1.3f;
 	m_detail = 1;
 	m_lineMode = 1;
