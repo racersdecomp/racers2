@@ -969,60 +969,98 @@ int cLegoCar::VTable0x20()
 	return cGeneralMobile::VTable0x20();
 }
 
+// The description of a "cLegoCar" is built by 0x443360 in five function-local statics, each with an (empty)
+// destructor registered through atexit (plain `ret` thunks 0x443690 - 0x4436d0).
+// match-only: the original's types are unknown; derived types with empty destructors give the registrations.
+// SIZE 0x28
+struct sLcCarPlacement : public sPlacementDesc {
+	sLcCarPlacement(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+	{
+		m_pos = p_pos;
+		m_rot = p_rot;
+		m_unk0x1c = p_a;
+		m_unk0x20 = p_b;
+		m_unk0x24 = p_c;
+	}
+	~sLcCarPlacement() {}
+};
+
+// SIZE 0x38
+struct sLcCarBody : public sLcWheelBody {
+	sLcCarBody(const sPlacementDesc& p_placement, float p_mass, const sVec3& p_scale)
+		: sLcWheelBody(p_placement, p_mass, p_scale)
+	{
+	}
+	~sLcCarBody() {}
+};
+
+// SIZE 0x104
+struct sLcCarDesc {
+	sLcCarDesc(const sLcWheelHead& p_head) : m_head(p_head)
+	{
+		m_unk0xf0 = 10000.0f;
+		m_unk0xf4 = 1.0f;
+		m_unk0xf8 = 0.8f;
+		m_unk0xfc = 1.0f;
+		m_unk0x100 = 2000.0f;
+	}
+	~sLcCarDesc() {}
+
+	sLcWheelHead m_head; // 0x00
+	float m_unk0xf0;     // 0xf0
+	float m_unk0xf4;     // 0xf4
+	float m_unk0xf8;     // 0xf8
+	float m_unk0xfc;     // 0xfc
+	float m_unk0x100;    // 0x100
+};
+
+// SIZE 0x0c
+struct sLcCarExtra : public sVec3 {
+	sLcCarExtra(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+	~sLcCarExtra() {}
+};
+
+// What the "cLegoCar" factory receives.
+// SIZE 0x110
+struct sLcCarFullDesc {
+	sLcCarFullDesc(const sLcCarDesc& p_desc, sLegoCarParams* p_params, void* p_entry, sLcCarExtra* p_extra)
+		: m_desc(p_desc), m_params(p_params), m_entry(p_entry), m_extra(p_extra)
+	{
+	}
+	~sLcCarFullDesc() {}
+
+	sLcCarDesc m_desc;        // 0x00
+	sLegoCarParams* m_params; // 0x104
+	void* m_entry;            // 0x108 the car's settings entry (g_unk0x53e3c0 table)
+	sLcCarExtra* m_extra;     // 0x10c
+};
+
 // Creates a "cLegoCar" object from the parameter block p_params at the position *p_pos, named
-// p_name. The original builds the description in function-local statics (initialised once, guarded
-// by the bit mask at 0x56e290); here the statics are plain buffers filled on the first call.
+// p_name. The description lives in function-local statics (initialised once, guard bits at
+// 0x56e290): the position of the FIRST call stays in them.
 // FUNCTION: LEGORACERS2 0x443360
 cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, sVec3* p_pos)
 {
-	static char s_template[0x104]; // 0x56d370: the car description before the extension
-	static char s_desc[0x110];     // 0x56d758
-	static char s_extra[12];       // 0x56d868: three floats
-	static int s_ready;
-	if (!s_ready) {
-		s_ready = 1;
-		char* t = s_template;
-		sObjectDesc* head = (sObjectDesc*) t;
-		head->m_flags = 0;
-		head->m_name = sName24("NoName");
-		head->m_parentName = sName24((const char*) g_unk0x553888);
-		float* place = (float*) (t + 0x34);
-		place[0] = p_pos->m_x;
-		place[1] = p_pos->m_y;
-		place[2] = p_pos->m_z;
-		place[3] = 0.0f;
-		place[4] = 0.0f;
-		place[5] = 0.0f;
-		place[6] = 1.0f;
-		place[7] = 0.05f;
-		place[8] = 0.0f;
-		place[9] = 0.0f;
-		FUN_inline_At<float>(t, 0x5c) = 1000.0f;
-		FUN_inline_At<float>(t, 0x60) = 0.001f;
-		FUN_inline_At<float>(t, 0x64) = 0.001f;
-		FUN_inline_At<float>(t, 0x68) = 0.001f;
-		FUN_inline_At<sFileName>(t, 0x6c) = sFileName("game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2");
-		FUN_inline_At<unsigned int>(t, 0xec) = 0;
-		FUN_inline_At<float>(t, 0xf0) = 10000.0f;
-		FUN_inline_At<float>(t, 0xf4) = 1.0f;
-		FUN_inline_At<float>(t, 0xf8) = 0.8f;
-		FUN_inline_At<float>(t, 0xfc) = 1.0f;
-		FUN_inline_At<float>(t, 0x100) = 2000.0f;
-		FUN_inline_At<float>(s_extra, 0) = 2.4f;
-		FUN_inline_At<float>(s_extra, 4) = 2.4f;
-		FUN_inline_At<float>(s_extra, 8) = 0.7f;
-		memcpy(s_desc, s_template, 0x104);
-		FUN_inline_At<void*>(s_desc, 0x10c) = s_extra;
-	}
-	char* base = (char*) g_unk0x53e3c0;
-	void* entry = base + FUN_inline_At<int>(p_params, 0x58) * 0x344 + 0x6c;
-	sName24 name(p_name);
-	FUN_inline_At<sName24>(s_template, 4) = name;
-	FUN_inline_At<sName24>(s_desc, 4) = sName24(p_name);
-	FUN_inline_At<float>(s_template, 0xf0) = 10000.0f;
-	FUN_inline_At<void*>(s_desc, 0x108) = entry;
-	FUN_inline_At<sLegoCarParams*>(s_desc, 0x104) = p_params;
-	return g_objectFactoryList.FUN_004bd1b0("cLegoCar", 0x110, (sObjectDesc*) s_desc, 1);
+	static sLcCarPlacement s_placement(*p_pos, sLcQuatC(sLcVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0.0f);
+	static sLcCarBody s_body(s_placement, 1000.0f, sLcVec3C(0.001f, 0.001f, 0.001f));
+	static sLcCarDesc s_desc(sLcWheelHead(
+		sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)), s_body,
+		"game data\objects\bricks\arctic\Chassis\arctic buggy chassis.MD2"
+	));
+	static sLcCarExtra s_extra(2.4f, 2.4f, 0.7f);
+	static sLcCarFullDesc s_full(s_desc, p_params, 0, &s_extra);
+	void* entry = (char*) g_unk0x53e3c0 + FUN_inline_At<int>(p_params, 0x58) * 0x344 + 0x6c;
+	s_desc.m_head.m_head.m_name = sName24(p_name);
+	s_full.m_desc.m_head.m_head.m_name = sName24(p_name);
+	s_desc.m_unk0xf0 = 10000.0f;
+	s_full.m_entry = entry;
+	s_full.m_params = p_params;
+	return g_objectFactoryList.FUN_004bd1b0((const char*) &sName24("cLegoCar"), 0x110, (sObjectDesc*) &s_full, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4436e0

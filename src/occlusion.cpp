@@ -807,6 +807,20 @@ found:
 	return 1;
 }
 
+// The 2-bit value of (p_x, p_y) in a row of the quad tree table; 3 = look one level down.
+inline unsigned int FUN_inline_RowBits(sOcclusionRow* p_row, int p_x, int p_y, int p_level)
+{
+	int index = ((p_y >> p_level) << p_row->m_log2Width) + (p_x >> p_level);
+	unsigned int bits = (p_row->m_cells[index >> 2] >> ((index & 3) << 1)) & 3;
+	while (bits == 3) {
+		p_level--;
+		p_row--;
+		index = ((p_y >> p_level) << p_row->m_log2Width) + (p_x >> p_level);
+		bits = (p_row->m_cells[index >> 2] >> ((index & 3) << 1)) & 3;
+	}
+	return bits;
+}
+
 // The visibility state of the cell (p_x, p_y): the box state of the highest level that is not
 // 8, with bit 0 added when the invisible grids cannot see it (0x100 list) or the viewer's row
 // says so.
@@ -814,78 +828,44 @@ found:
 unsigned int cUnk0x67bafc::FUN_004d42e0(int p_x, int p_y)
 {
 	int shift = m_unk0xf4;
-	p_y = p_y >> shift;
+	p_y >>= shift;
 	int x = p_x >> shift;
-	int level = m_numLevels - 1;
-	unsigned int state;
-	if (level >= 0) {
-		sOcclusionCell** grid = &m_grid[level];
-		int diff = m_log2Width - level;
-		do {
-			state = ((sOcclusionCell*) ((char*) *grid + (((p_y >> level) << diff) + (x >> level)) * 0x20))->m_state;
-			if (state != 8) {
-				goto found;
-			}
-			level--;
-			grid--;
-			diff++;
-		} while (level >= 0);
-	}
-	level = 0;
-found:
-	if (state == 4) {
-		return 4;
-	}
-	unsigned int value;
-	if (m_unk0xb0 == m_unk0xb4) {
-		int count = m_visibleCount;
-		if (count < 1) {
-			return state;
+	unsigned int state; // read unassigned when there are no levels, as in the original
+	int level;
+	for (level = m_numLevels - 1; level >= 0; level--) {
+		state = m_grid[level][((p_y >> level) << (m_log2Width - level)) + (x >> level)].m_state;
+		if (state != 8) {
+			break;
 		}
-		value = 0;
-		unsigned int accumulated = 0;
-		int i = 0;
-		if (0 < count) {
-			int** list = m_visibleList;
-			while (1) {
-				int* row = (int*) (*list + level * 2);
-				int index = ((p_y >> level) << *(unsigned char*) ((char*) *list + 5 + level * 8)) + (x >> level);
-				unsigned char bits = *(unsigned char*) ((index >> 2) + row[0]) >> ((index & 3) << 1);
-				int l = level;
-				while ((bits & 3) == 3) {
-					l--;
-					index = ((p_y >> l) << *(unsigned char*) ((char*) row - 3)) + (x >> l);
-					bits = *(unsigned char*) ((index >> 2) + row[-2]) >> ((index & 3) << 1);
-					row -= 2;
-				}
-				if ((bits & 3) == 0) {
+	}
+	if (level < 0) {
+		level = 0;
+	}
+	if (state != 4) {
+		unsigned int value;
+		if (m_unk0xb0 != m_unk0xb4) {
+			value = FUN_inline_RowBits(&m_unk0xb0[level], x, p_y, level);
+		}
+		else {
+			int count = m_visibleCount;
+			if (count <= 0) {
+				return state;
+			}
+			value = 0;
+			for (int i = 0; i < count; i++) {
+				unsigned int bits = FUN_inline_RowBits(&((sOcclusionRow**) m_visibleList)[i][level], x, p_y, level);
+				if (bits == 0) {
 					return state;
 				}
-				value = accumulated | (bits & 3);
-				i++;
-				list++;
-				if (count <= i) {
-					break;
-				}
-				accumulated = value;
+				value |= bits;
 			}
 			if (value == 3) {
 				return state | 1;
 			}
 		}
+		return value | state;
 	}
-	else {
-		int* row = (int*) ((char*) m_unk0xb0 + level * 8);
-		int index = ((p_y >> level) << *((unsigned char*) row + 5)) + (x >> level);
-		unsigned char bits = *(unsigned char*) ((index >> 2) + row[0]) >> ((index & 3) << 1);
-		while ((value = bits & 3) == 3) {
-			level--;
-			index = ((p_y >> level) << *((unsigned char*) row - 3)) + (x >> level);
-			bits = *(unsigned char*) ((index >> 2) + row[-2]) >> ((index & 3) << 1);
-			row -= 2;
-		}
-	}
-	return value | state;
+	return state;
 }
 
 // Tests a box against the five planes. Returns 4 if it is outside, 0 if completely inside, 8 if
