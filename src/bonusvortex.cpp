@@ -23,6 +23,10 @@ const float c_unk0x530b94 = 0.25f;
 // GLOBAL: LEGORACERS2 0x530b98
 const float c_unk0x530b98 = 1.0f;
 
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x530b84
+static const float c_pi = 3.1415927f;
+
 // GLOBAL: LEGORACERS2 0x56c338
 float g_unk0x56c338 = c_unk0x530b90 * 3.0f - c_unk0x530b90;
 // GLOBAL: LEGORACERS2 0x56c314
@@ -112,29 +116,18 @@ void cBonusVortex::FUN_004a2f10()
 	int i;
 	if (!(m_flags & 0x800000)) {
 		char nameA[] = "game data\\common\\effects\\common\\textures\\tornado\\test01.tga";
-		i = 1;
-		int* tex = m_funnelTex;
-		int more;
-		do {
-			nameA[53] = (char) (i / 10) + '0';
-			nameA[54] = (char) (i % 10) + '0';
-			*tex = g_renderer->FUN_004c0b70(nameA, 0, -1, 1, 1);
-			tex++;
-			more = i < 16;
-			i++;
-		} while (more);
+		for (i = 0; i < 16; i++) {
+			nameA[53] = (char) ((i + 1) / 10) + '0';
+			nameA[54] = (char) ((i + 1) % 10) + '0';
+			m_funnelTex[i] = g_renderer->FUN_004c0b70(nameA, 0, -1, 1, 1);
+		}
 
 		char nameB[] = "game data\\common\\effects\\common\\textures\\tornado\\whisp01.tga";
-		i = 1;
-		tex = m_coneTex;
-		do {
-			nameB[54] = (char) (i / 10) + '0';
-			nameB[55] = (char) (i % 10) + '0';
-			*tex = g_renderer->FUN_004c0b70(nameB, 0, -1, 1, 1);
-			tex++;
-			more = i < 6;
-			i++;
-		} while (more);
+		for (i = 0; i < 6; i++) {
+			nameB[54] = (char) ((i + 1) / 10) + '0';
+			nameB[55] = (char) ((i + 1) % 10) + '0';
+			m_coneTex[i] = g_renderer->FUN_004c0b70(nameB, 0, -1, 1, 1);
+		}
 	}
 
 	cGeneralStatic::FUN_004a2f10();
@@ -145,64 +138,61 @@ void cBonusVortex::FUN_004a2f10()
 
 	unsigned int colA;
 	unsigned int colB;
-	if (r == 0) {
-		colA = *(unsigned int*) &g_unk0x56c310;
-		colB = *(unsigned int*) &g_unk0x56cb20;
-	}
-	else if (r == 1) {
+	switch (r) {
+	case 1:
 		colB = *(unsigned int*) &g_unk0x56c344;
 		colA = *(unsigned int*) &g_unk0x56c33c;
-	}
-	else {
+		break;
+	case 0:
+		colA = *(unsigned int*) &g_unk0x56c310;
+		colB = *(unsigned int*) &g_unk0x56cb20;
+		break;
+	default:
 		colA = *(unsigned int*) &g_unk0x56cb70;
 		colB = *(unsigned int*) &g_unk0x56c334;
+		break;
 	}
 
 	// The same colour with alpha 0 (the outer edge of the funnel).
 	unsigned int colAClear = colA;
 	((sOilColour*) &colAClear)->m_a = 0;
 
-	sOilQuad* q = m_funnel;
-	int ring = 5;
-	do {
-		int n = 16;
-		do {
-			q->m_unk0x0c = m_funnelTex[0];
-			q->m_v[0].m_uv[0].m_x = 0.0f;
-			q->m_v[1].m_uv[0].m_x = 1.0f;
-			q->m_v[2].m_uv[0].m_x = 0.0f;
-			q->m_v[3].m_uv[0].m_x = 1.0f;
-			q->m_v[0].m_uv[0].m_y = 0.0f;
-			q->m_v[1].m_uv[0].m_y = 0.0f;
-			q->m_v[2].m_uv[0].m_y = 1.0f;
-			q->m_v[3].m_uv[0].m_y = 1.0f;
-			q->m_unk0x04 = 1;
-			*(unsigned int*) &q->m_v[0].m_colour = colA;
-			*(unsigned int*) &q->m_v[1].m_colour = colA;
-			*(unsigned int*) &q->m_v[2].m_colour = colA;
-			*(unsigned int*) &q->m_v[3].m_colour = colA;
-			q++;
-			n--;
-		} while (n != 0);
-		ring--;
-	} while (ring != 0);
+	int ring;
+	int n;
+	for (ring = 0; ring < 5; ring++) {
+		for (n = 0; n < 16; n++) {
+			m_funnel[ring * 16 + n].m_unk0x0c = m_funnelTex[0];
+			m_funnel[ring * 16 + n].m_v[0].m_uv[0].m_x = 0.0f;
+			m_funnel[ring * 16 + n].m_v[1].m_uv[0].m_x = 1.0f;
+			m_funnel[ring * 16 + n].m_v[2].m_uv[0].m_x = 0.0f;
+			m_funnel[ring * 16 + n].m_v[3].m_uv[0].m_x = 1.0f;
+			m_funnel[ring * 16 + n].m_v[0].m_uv[0].m_y = 0.0f;
+			m_funnel[ring * 16 + n].m_v[1].m_uv[0].m_y = 0.0f;
+			m_funnel[ring * 16 + n].m_v[2].m_uv[0].m_y = 1.0f;
+			m_funnel[ring * 16 + n].m_v[3].m_uv[0].m_y = 1.0f;
+			m_funnel[ring * 16 + n].m_unk0x04 = 1;
+			*(unsigned int*) &m_funnel[ring * 16 + n].m_v[0].m_colour = colA;
+			*(unsigned int*) &m_funnel[ring * 16 + n].m_v[1].m_colour = colA;
+			*(unsigned int*) &m_funnel[ring * 16 + n].m_v[2].m_colour = colA;
+			*(unsigned int*) &m_funnel[ring * 16 + n].m_v[3].m_colour = colA;
+		}
+	}
 
 	// The outermost ring fades out.
 	for (i = 0; i < 16; i++) {
-		*(unsigned int*) &m_funnel[64 + i].m_v[2].m_colour = colAClear;
 		*(unsigned int*) &m_funnel[64 + i].m_v[3].m_colour = colAClear;
+		*(unsigned int*) &m_funnel[64 + i].m_v[2].m_colour = colAClear;
 	}
 
 	sOilColour clear;
 	unsigned char zero = (unsigned char) FUN_inline_FloatToInt(0.0f);
 	clear.m_r = clear.m_g = clear.m_b = clear.m_a = zero;
 
-	q = m_cone;
-	ring = 5;
-	do {
-		for (i = 0; i < 6; i++) {
-			q->m_v[0].m_uv[0].m_x = 0.0f;
+	for (ring = 0; ring < 5; ring++) {
+		sOilQuad* q = &m_cone[ring * 6];
+		for (i = 0; i < 6; i++, q++) {
 			q->m_unk0x0c = m_coneTex[i];
+			q->m_v[0].m_uv[0].m_x = 0.0f;
 			q->m_v[1].m_uv[0].m_x = 1.0f;
 			q->m_v[2].m_uv[0].m_x = 0.0f;
 			q->m_v[3].m_uv[0].m_x = 1.0f;
@@ -223,10 +213,8 @@ void cBonusVortex::FUN_004a2f10()
 				q->m_v[3].m_colour = clear;
 				q->m_v[1].m_colour = clear;
 			}
-			q++;
 		}
-		ring--;
-	} while (ring != 0);
+	}
 
 	sVec3* pos = ((cUnk0x54*) ((char*) this + 0x58))->VTable0x14();
 	m_pos = *pos;
@@ -238,22 +226,17 @@ void cBonusVortex::FUN_004a2f10()
 	m_angleB = 0.0f;
 	m_angleC = 0.0f;
 
-	i = 5;
-	float* w = &m_whisp[4];
-	do {
+	for (i = 4; i >= 0; i--) {
 		cRandomFloat* rnd = &FUN_004b99b0()->m_float1;
-		float tau = g_pi + g_pi;
-		*w = (rnd->FUN_inline_Next() - 1.0f) * tau;
-		w--;
-		i--;
-	} while (i != 0);
+		m_whisp[i] = (rnd->FUN_inline_Next() - 1.0f) * (c_pi + c_pi);
+	}
 
 	FUN_00439b50(active);
-	if (active == 0) {
-		m_active = 0;
+	if (active != 0) {
+		m_active = 1;
 	}
 	else {
-		m_active = 1;
+		m_active = 0;
 	}
 }
 
@@ -355,132 +338,84 @@ void cObject::FUN_00439b50(int p_param)
 void cBonusVortex::FUN_004aa790()
 {
 	if (m_active && (m_unk0x48 == 0 || FUN_004aa540())) {
-		float cx = m_pos.m_x;
-		float cy = m_pos.m_y;
-		float cz = m_pos.m_z;
+		sVec3 centre = m_pos;
 
 		static sVortexStaticA s_a;
 		static sVortexStaticB s_b;
 		static sVortexStaticC s_c;
 
 		// The centre line: a spiral of six points rising with the scale.
-		int i = 0;
-		sVec3* pt = g_unk0x56cb28;
-		do {
-			int j = i;
-			i++;
-			float a = j * 0.6f + m_angleA;
-			pt->m_x = (0.2f * i) * cos(a);
-			pt->m_z = (0.2f * i) * sin(a);
-			pt->m_y = j * m_scale * 0.8f;
-			pt->m_x = cx + pt->m_x;
-			pt->m_y = cy + pt->m_y;
-			pt->m_z = cz + pt->m_z;
-			pt++;
-		} while (i < 6);
+		int i;
+		for (i = 0; i < 6; i++) {
+			float r = (i + 1) * 0.2f;
+			float a = i * 0.6f + m_angleA;
+			g_unk0x56cb28[i].m_x = (float) cos(a) * r;
+			g_unk0x56cb28[i].m_z = (float) sin(a) * r;
+			g_unk0x56cb28[i].m_y = i * m_scale * 0.8f;
+			g_unk0x56cb28[i].m_x = centre.m_x + g_unk0x56cb28[i].m_x;
+			g_unk0x56cb28[i].m_y = centre.m_y + g_unk0x56cb28[i].m_y;
+			g_unk0x56cb28[i].m_z = centre.m_z + g_unk0x56cb28[i].m_z;
+		}
 
 		// Around each point a ring of 16 points; around the first five also a cone.
 		float scale = m_scale;
-		float* whisp = m_whisp;
-		sVortexCone* cone = &g_unk0x56c7d8[0][0];
-		sVec3* ringPt = &g_unk0x56c350[0][0];
-		pt = g_unk0x56cb28;
-		do {
+		for (i = 0; i < 6; i++) {
 			float radius = scale * 1.5f;
 			scale = scale * 1.2f;
 			float aB = m_angleB;
 			float aC = m_angleC;
-			int n = 16;
-			sVec3* rp = ringPt;
-			do {
-				rp->m_x = cos(aB) * radius + pt->m_x;
-				rp->m_y = cos(aC) * radius * 0.1f + pt->m_y;
-				rp->m_z = sin(aB) * radius + pt->m_z;
+			int n;
+			for (n = 0; n < 16; n++) {
+				g_unk0x56c350[i][n].m_x = (float) cos(aB) * radius + g_unk0x56cb28[i].m_x;
+				g_unk0x56c350[i][n].m_y = (float) cos(aC) * radius * 0.1f + g_unk0x56cb28[i].m_y;
+				g_unk0x56c350[i][n].m_z = (float) sin(aB) * radius + g_unk0x56cb28[i].m_z;
 				aB = g_unk0x56c340 + aB;
 				aC = aC + g_unk0x56c340;
-				rp++;
-				n--;
-			} while (n != 0);
+			}
 
-			if (pt != &g_unk0x56cb28[5]) {
-				int j = 7;
+			if (i != 5) {
 				float r2 = radius * 1.1f + 0.2f;
-				float aW = *whisp;
+				float aW = m_whisp[i];
 				float aY = m_angleC;
-				float step = g_pi * (1.0f / 180.0f) * 15.0f;
-				sVortexCone* c = cone;
-				do {
-					c->m_a.m_x = cos(aW) * r2 * 1.1f + pt->m_x;
-					c->m_a.m_y = cos(aY) * r2 * 0.1f + pt->m_y;
-					c->m_a.m_z = sin(aW) * r2 * 1.1f + pt->m_z;
-					c->m_b = c->m_a;
-					j--;
-					c->m_b.m_y = r2 * 0.2f + c->m_b.m_y;
+				float step = (c_pi * (1.0f / 180.0f)) * 15.0f;
+				for (n = 0; n < 7; n++) {
+					g_unk0x56c7d8[i][n].m_a.m_x = (float) cos(aW) * r2 * 1.1f + g_unk0x56cb28[i].m_x;
+					g_unk0x56c7d8[i][n].m_a.m_y = (float) cos(aY) * r2 * 0.1f + g_unk0x56cb28[i].m_y;
+					g_unk0x56c7d8[i][n].m_a.m_z = (float) sin(aW) * r2 * 1.1f + g_unk0x56cb28[i].m_z;
+					g_unk0x56c7d8[i][n].m_b = g_unk0x56c7d8[i][n].m_a;
+					g_unk0x56c7d8[i][n].m_b.m_y = r2 * 0.2f + g_unk0x56c7d8[i][n].m_b.m_y;
 					aW = step + aW;
 					aY = step + aY;
-					c++;
-				} while (j != 0);
+				}
 			}
-
-			pt++;
-			whisp++;
-			cone += 7;
-			ringPt += 16;
-		} while (pt < &g_unk0x56cb28[6]);
+		}
 
 		// The funnel: five bands of 16 quads between neighbouring rings.
-		sOilQuad* q = m_funnel;
-		sVec3* ringA = &g_unk0x56c350[0][0];
-		sVec3* ringB = &g_unk0x56c350[1][0];
-		for (int r = 0; r < 5; r++) {
-			int k = 1;
-			sOilQuad* cur = q;
-			while (1) {
-				int next = k;
-				if (k > 15) {
+		int r;
+		for (r = 0; r < 5; r++) {
+			for (int j = 0; j < 16; j++) {
+				int next = j + 1;
+				if (next >= 16) {
 					next = 0;
 				}
-
-				cur->m_v[0].m_pos = ringA[k - 1];
-				cur->m_v[2].m_pos = ringB[k - 1];
-				cur->m_v[1].m_pos = ringA[next];
-				cur->m_v[3].m_pos = ringB[next];
-				int t = (m_frame + r) % 16;
-				cur->m_unk0x0c = m_funnelTex[t];
-				g_renderer->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) cur, 100);
-				cur++;
-				if (k > 15) {
-					break;
-				}
-
-				k++;
+				m_funnel[r * 16 + j].m_v[0].m_pos = g_unk0x56c350[r][j];
+				m_funnel[r * 16 + j].m_v[2].m_pos = g_unk0x56c350[r + 1][j];
+				m_funnel[r * 16 + j].m_v[1].m_pos = g_unk0x56c350[r][next];
+				m_funnel[r * 16 + j].m_v[3].m_pos = g_unk0x56c350[r + 1][next];
+				m_funnel[r * 16 + j].m_unk0x0c = m_funnelTex[(m_frame + r) % 16];
+				g_renderer->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) &m_funnel[r * 16 + j], 100);
 			}
-
-			ringA += 16;
-			ringB += 16;
-			q += 16;
 		}
 
 		// The whisps: five cones of six quads.
-		cone = &g_unk0x56c7d8[0][0];
-		q = m_cone;
-		for (int g = 0; g < 5; g++) {
-			sVortexCone* c = cone;
-			sOilQuad* cur = q;
-			int n = 6;
-			do {
-				cur->m_v[0].m_pos = c[0].m_a;
-				cur->m_v[1].m_pos = c[1].m_a;
-				cur->m_v[2].m_pos = c[0].m_b;
-				cur->m_v[3].m_pos = c[1].m_b;
-				g_renderer->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) cur, 100);
-				cur++;
-				c++;
-				n--;
-			} while (n != 0);
-
-			cone += 7;
-			q += 6;
+		for (r = 0; r < 5; r++) {
+			for (int j = 0; j < 6; j++) {
+				m_cone[r * 6 + j].m_v[0].m_pos = g_unk0x56c7d8[r][j].m_a;
+				m_cone[r * 6 + j].m_v[1].m_pos = g_unk0x56c7d8[r][j + 1].m_a;
+				m_cone[r * 6 + j].m_v[2].m_pos = g_unk0x56c7d8[r][j].m_b;
+				m_cone[r * 6 + j].m_v[3].m_pos = g_unk0x56c7d8[r][j + 1].m_b;
+				g_renderer->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) &m_cone[r * 6 + j], 100);
+			}
 		}
 	}
 }

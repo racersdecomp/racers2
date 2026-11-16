@@ -292,15 +292,14 @@ void cTornado::VTable0x5c()
 	float* w = &m_unk0x1c0[6];
 	int n = 7;
 	do {
-		int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
 		cRandom* rnd = FUN_004b99b0();
 		float scale = g_pi + g_pi;
 		if (rnd->m_unk0x48 == 0) {
 			scale = 0.0f;
 		}
 		else {
-			float r = rnd->m_float0.FUN_inline_Next();
-			scale = (r - 1.0f) * scale;
+			cRandomFloat* gen = &rnd->m_float0;
+			scale = (gen->FUN_inline_Next() - 1.0f) * scale;
 		}
 		*w = scale;
 		w--;
