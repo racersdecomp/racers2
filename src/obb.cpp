@@ -610,6 +610,10 @@ void sUnk0x5069e0Obj::FUN_005069e0(sUnk0x4faea0Arg* p_out)
 	o[3] = sqrtf(f[14] * f[14] + f[13] * f[13] + f[12] * f[12]);
 }
 
+// 0x506a30 / 0x506b90: the extent sums are UNPARENTHESISED on purpose. VC6 regroups them to the original's
+// (a0 + a2) + a1 only in this spelling (member access, no `float* f` view; explicit parentheses put the three
+// Abs expansions in the wrong order). The grouping is behaviour: after ANY change to these two functions or to
+// FUN_inline_AbsBits run tools/fporder.py 0x506a30 0x506b90 (must report 0 only-in-orig / 0 only-in-ours).
 // FUNCTION: LEGORACERS2 0x506a30
 void cUnk0x505300::FUN_00506a30(sVec3* p_out)
 {

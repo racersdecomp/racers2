@@ -426,8 +426,9 @@ void sHullHits::FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b)
 	}
 }
 
-// Inline twins of the cross product 0x4d5be0 (this = a x b, stored z, x, y) and the dot product 0x431ef0, as
-// the original expands them here (the same pair occlusion.cpp's sOccVec has).
+// match-only: an inline twin of the cross product 0x4d5be0 (this = a x b, stored z, x, y), as the original
+// expands it in 0x50bfd0 (the same twin occlusion.cpp's sOccVec has). The original's inliner budget runs out
+// there: the first two edge dots are expanded, the third is a call of 0x431ef0 - written by hand below.
 struct sHullVec : public sVec3 {
 	void FUN_inline_Cross(const sVec3& p_a, const sVec3& p_b)
 	{
@@ -493,6 +494,7 @@ int sHullTriangle::FUN_0050bfd0(void* p_a, void* p_b, void* p_c)
 	e -= r;
 	r -= h;
 	c.FUN_inline_Cross(r, e);
+	// match-only: the third dot as a call (the original's budget cut, see sHullVec)
 	if (n->FUN_00431ef0(c) < -0.0000001f) {
 		return 0;
 	}
