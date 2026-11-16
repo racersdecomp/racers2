@@ -724,6 +724,20 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
                 new = one_past_end(val, site_abs, 16)  # not inside any object: may be a field past the end
                 if new is not None:
                     n_past_end += 1
+                    # (L4d) not a loop bound and `val` is the exact start of an operand-paired object B: as in
+                    # the range case above, B's start wins when the original of this function uses it too.
+                    # Without this, cTBWeapon::FUN_004a2f10's `push &fireDesc` (our static right after the
+                    # drop desc, whose last field is a 4-byte reccmp pair) went to the drop desc's end inside
+                    # the original's statics: the sound manager registered garbage, VTable0x44("Fire")
+                    # returned NULL -> hooked race crash at load (ship 85bbb13).
+                    is_cmp = mem[site - 1] == 0x3D or (mem[site - 2] == 0x81 and mem[site - 1] >= 0xF8)
+                    if not is_cmp and val in inferred and inferred[val] != new:
+                        o, osz = o_fn_of[map_owner(site_abs, fn=True)[0]]
+                        if struct.pack("<I", inferred[val]) in orig_bytes[o - obase:o - obase + osz]:
+                            report.append(f"  start-of-paired-object {val:#x} -> {inferred[val]:#x} (not one-past-end "
+                                          f"{new:#x})")
+                            new = inferred[val]
+                            n_past_end -= 1
             if new is None and val in rends:
                 # one past a known object but not confirmed by the original: an operand-pairing
                 # inference here is not trusted (it once turned a loop bound into another table's end)
