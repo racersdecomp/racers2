@@ -723,7 +723,8 @@ void cMiniFig::FUN_0044fec0()
 	m_unk0x154 = 1.0f;
 	m_unk0x164 = 0;
 	m_unk0x168 = 1.3f;
-	float a = FUN_inline_RandomFloat(&FUN_004b99b0()->m_float1);
+	cRandomFloat* ga = &FUN_004b99b0()->m_float1;
+	float a = FUN_inline_RandomFloat(ga);
 	float b = FUN_inline_RandomFloat(&FUN_004b99b0()->m_float1);
 
 	v.m_x = (b - 1.0f) * 0.5f - 0.25f;
@@ -732,11 +733,6 @@ void cMiniFig::FUN_0044fec0()
 	v.m_z = 1.0f;
 	m_unk0x64->m_unk0x19c = v;
 	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x64->m_unk0x08);
-	int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
-	int cmp2_d1 = 1; // match-only
-	int cmp2_d2 = 2; // match-only
-	int cmp2_d3 = 3; // match-only
-	int cmp2_d4 = 4; // match-only
 }
 
 // FUNCTION: LEGORACERS2 0x450070

@@ -12,6 +12,7 @@
 #include "model.h"
 #include "modelinstance.h"
 #include "occlusion.h"
+#include "asmmem.h"
 
 // Static initialisers of this unit: 0x4d0b40/0x4d0b50 (2 pi, from maths.h), 0x4d0b60/0x4d0b70 (the factory),
 // 0x4d0bd0/0x4d0be0 (g_splineBasis), 0x4d0c00/0x4d0c10 (g_splineIdentity), 0x4d0c60/0x4d0c70 (the
@@ -909,60 +910,125 @@ void cSpline::FUN_004d1f70(int* p_cursor)
 	FUN_004d1fc0(p_cursor, &pos, &tangent, &m_points[0].m_up);
 }
 
+// Vertex writers of the eight-vertex quad pair (FUN_004d1fc0); every value goes through one sVec3 there.
+struct sSplineUV {
+	float m_u;
+	float m_v;
+};
+
+inline void FUN_inline_SetPos(cSourceVertexBuffer& p_vb, int p_i, const sVec3& p_v)
+{
+	*(sVec3*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_posOffset) = p_v;
+}
+
+inline void FUN_inline_SetNormal(cSourceVertexBuffer& p_vb, int p_i, const sVec3& p_v)
+{
+	*(sVec3*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_unk0x04) = p_v;
+}
+
+inline void FUN_inline_SetUV(cSourceVertexBuffer& p_vb, int p_i, const sVec3& p_uv)
+{
+	*(sSplineUV*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_unk0x0c) = *(const sSplineUV*) &p_uv;
+}
+
 // FUNCTION: LEGORACERS2 0x4d1fc0
 void cSpline::FUN_004d1fc0(int* p_cursor, sVec3* p_pos, sVec3* p_tangent, sVec3* p_up)
 {
+	sVec3 t; // one scratch vector for every position, negated normal and uv pair (the original reuses one slot)
 	sVec3 side;
 	side.m_z = p_tangent->m_x * p_up->m_y - p_tangent->m_y * p_up->m_x;
 	side.m_x = p_tangent->m_y * p_up->m_z - p_tangent->m_z * p_up->m_y;
 	side.m_y = p_tangent->m_z * p_up->m_x - p_tangent->m_x * p_up->m_z;
 	if (side.FUN_00431ef0(side) == 0.0f) {
-		side.m_x = 0.0f;
-		side.m_y = 1.0f;
-		side.m_z = 0.0f;
+		side = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
 	}
 	else {
 		side.FUN_004a4c80();
 	}
-
-	side.m_x = side.m_x * 0.5f;
-	side.m_y = side.m_y * 0.5f;
-	side.m_z = side.m_z * 0.5f;
+	side *= 0.5f;
 
 	cSourceVertexBuffer source(0xb, 8, 2, 4);
-	{ cMemManager* mm = cMemManager::GetInstance(); source.m_data = (unsigned char*) mm->Alloc(source.m_count * source.m_stride, "cSourceVertexBuffer"); }
+	cMemManager* mm0 = cMemManager::GetInstance();
+	source.m_data = (unsigned char*) mm0->Alloc(source.m_count * source.m_stride, "cSourceVertexBuffer");
 	source.m_owned = 1;
 
-	int stride = source.m_stride;
-	unsigned char* base = source.m_data;
-	sVec3 pos = *p_pos;
-	sVec3 up = *p_up;
-	sVec3 a = pos;
-	a.m_x = side.m_x + pos.m_x;
-	a.m_y = side.m_y + pos.m_y;
-	a.m_z = side.m_z + pos.m_z;
-	sVec3 b;
-	b.m_x = pos.m_x - side.m_x;
-	b.m_y = pos.m_y - side.m_y;
-	b.m_z = pos.m_z - side.m_z;
-	sVec3 n;
-	n.m_x = -up.m_x;
-	n.m_y = -up.m_y;
-	n.m_z = -up.m_z;
-
 	// Eight vertices: the top side on the left, then the right (position, normal, texture coordinates).
-	static const float s_u[8] = { 0.0f, 0.89f, 0.0f, 0.88f, 1.0f, 0.89f, 1.0f, 0.88f };
-	static const float s_v[8] = { 1.0f, 0.88f, 0.0f, 0.88f, 1.0f, 0.89f, 0.0f, 0.89f };
-	for (int k = 0; k < 8; k++) {
-		sVec3* position = (k < 4) ? &a : &b;
-		sVec3* normal = (k & 1) ? &n : &up;
-		float* vertex = (float*) (base + stride * k);
-		*(sVec3*) ((char*) vertex + source.m_posOffset) = *position;
-		*(sVec3*) ((char*) vertex + source.m_unk0x04) = *normal;
-		float* uv = (float*) ((char*) vertex + source.m_unk0x0c);
-		uv[0] = s_u[k];
-		uv[1] = s_v[k];
-	}
+	t.m_x = side.m_x + p_pos->m_x;
+	t.m_y = side.m_y + p_pos->m_y;
+	t.m_z = side.m_z + p_pos->m_z;
+	FUN_inline_SetPos(source, 0, t);
+	FUN_inline_SetNormal(source, 0, *p_up);
+	t.m_x = 0.0f;
+	t.m_y = 1.0f;
+	FUN_inline_SetUV(source, 0, t);
+	t.m_x = side.m_x + p_pos->m_x;
+	t.m_y = side.m_y + p_pos->m_y;
+	t.m_z = side.m_z + p_pos->m_z;
+	FUN_inline_SetPos(source, 1, t);
+	t.m_x = -p_up->m_x;
+	t.m_y = -p_up->m_y;
+	t.m_z = -p_up->m_z;
+	FUN_inline_SetNormal(source, 1, t);
+	t.m_x = 0.89f;
+	t.m_y = 0.88f;
+	FUN_inline_SetUV(source, 1, t);
+	t.m_x = side.m_x + p_pos->m_x;
+	t.m_y = side.m_y + p_pos->m_y;
+	t.m_z = side.m_z + p_pos->m_z;
+	FUN_inline_SetPos(source, 2, t);
+	FUN_inline_SetNormal(source, 2, *p_up);
+	t.m_x = 0.0f;
+	t.m_y = 0.0f;
+	FUN_inline_SetUV(source, 2, t);
+	t.m_x = side.m_x + p_pos->m_x;
+	t.m_y = side.m_y + p_pos->m_y;
+	t.m_z = side.m_z + p_pos->m_z;
+	FUN_inline_SetPos(source, 3, t);
+	t.m_x = -p_up->m_x;
+	t.m_y = -p_up->m_y;
+	t.m_z = -p_up->m_z;
+	FUN_inline_SetNormal(source, 3, t);
+	t.m_x = 0.88f;
+	t.m_y = 0.88f;
+	FUN_inline_SetUV(source, 3, t);
+	t.m_x = p_pos->m_x - side.m_x;
+	t.m_y = p_pos->m_y - side.m_y;
+	t.m_z = p_pos->m_z - side.m_z;
+	FUN_inline_SetPos(source, 4, t);
+	FUN_inline_SetNormal(source, 4, *p_up);
+	t.m_x = 1.0f;
+	t.m_y = 1.0f;
+	FUN_inline_SetUV(source, 4, t);
+	t.m_x = p_pos->m_x - side.m_x;
+	t.m_y = p_pos->m_y - side.m_y;
+	t.m_z = p_pos->m_z - side.m_z;
+	FUN_inline_SetPos(source, 5, t);
+	t.m_x = -p_up->m_x;
+	t.m_y = -p_up->m_y;
+	t.m_z = -p_up->m_z;
+	FUN_inline_SetNormal(source, 5, t);
+	t.m_x = 0.89f;
+	t.m_y = 0.89f;
+	FUN_inline_SetUV(source, 5, t);
+	t.m_x = p_pos->m_x - side.m_x;
+	t.m_y = p_pos->m_y - side.m_y;
+	t.m_z = p_pos->m_z - side.m_z;
+	FUN_inline_SetPos(source, 6, t);
+	FUN_inline_SetNormal(source, 6, *p_up);
+	t.m_x = 1.0f;
+	t.m_y = 0.0f;
+	FUN_inline_SetUV(source, 6, t);
+	t.m_x = p_pos->m_x - side.m_x;
+	t.m_y = p_pos->m_y - side.m_y;
+	t.m_z = p_pos->m_z - side.m_z;
+	FUN_inline_SetPos(source, 7, t);
+	t.m_x = -p_up->m_x;
+	t.m_y = -p_up->m_y;
+	t.m_z = -p_up->m_z;
+	FUN_inline_SetNormal(source, 7, t);
+	t.m_x = 0.88f;
+	t.m_y = 0.89f;
+	FUN_inline_SetUV(source, 7, t);
 
 	((cSplineVertexView*) m_model->m_groups->m_meshes[0].m_unk0x0c)->V10(&source, *p_cursor);
 	*p_cursor = *p_cursor + 8;
@@ -1016,7 +1082,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	}
 
 	mesh = &p_model->m_groups->m_meshes[0];
-	mesh->m_unk0x0c = (cVertexBufferView*) ((cSplineRenderer*) g_unk0x549dfc)->S44(0xb, mesh->m_unk0x02, 1, 1);
+	mesh->m_unk0x0c = (cVertexBufferView*) ((cSplineRenderer*) g_unk0x549dfc)->S44(0xb, (unsigned short) mesh->m_unk0x02, 1, 1);
 	int cursor = 0;
 	if (m_closed == 0) {
 		FUN_004d1f70(&cursor);
@@ -1040,30 +1106,27 @@ void cSpline::FUN_004d2670(cModel* p_model)
 			total--;
 		}
 
-		unsigned int k = 0;
+		unsigned short k = 0;
 		short idx[12];
-		if (total > 0) {
-			short b = 6;
-			do {
-				idx[0] = b - 4;
-				idx[1] = b + 2;
-				idx[2] = b;
-				idx[3] = b;
-				idx[4] = b + 2;
-				idx[5] = b + 6;
-				idx[6] = b - 3;
-				idx[7] = b + 1;
-				idx[8] = b + 3;
-				idx[9] = b + 3;
-				idx[10] = b + 1;
-				idx[11] = b + 7;
-				cIndexBufferView* target = p_model->m_groups->m_meshes[0].m_unk0x10;
-				short* destination = target->m_unk0x14;
-				FUN_inline_Memcpy(destination, idx, 0x18);
-				target->m_unk0x14 = (short*) ((char*) target->m_unk0x14 + 0x18);
-				k++;
-				b += 8;
-			} while ((int) (k & 0xffff) < total);
+		short* source = idx;
+		int bytes = sizeof(idx);
+		for (k = 0; k < total; k++) {
+			idx[0] = k * 8 + 2;
+			idx[1] = k * 8 + 8;
+			idx[2] = k * 8 + 6;
+			idx[3] = k * 8 + 6;
+			idx[4] = k * 8 + 8;
+			idx[5] = k * 8 + 12;
+			idx[6] = k * 8 + 3;
+			idx[7] = k * 8 + 7;
+			idx[8] = k * 8 + 9;
+			idx[9] = k * 8 + 9;
+			idx[10] = k * 8 + 7;
+			idx[11] = k * 8 + 13;
+			cIndexBufferView* target = p_model->m_groups->m_meshes[0].m_unk0x10;
+			short* destination = target->m_unk0x14;
+			COPY_VARS(destination, source, bytes, splQuad);
+			target->m_unk0x14 = (short*) ((char*) target->m_unk0x14 + 0x18);
 		}
 
 		if (m_closed != 0) {
@@ -1082,8 +1145,10 @@ void cSpline::FUN_004d2670(cModel* p_model)
 			idx[11] = 5;
 			cIndexBufferView* target = p_model->m_groups->m_meshes[0].m_unk0x10;
 			short* destination = target->m_unk0x14;
-			FUN_inline_Memcpy(destination, idx, 0x18);
-			target->m_unk0x14 = (short*) ((char*) target->m_unk0x14 + 0x18);
+			short* source = idx;
+			int bytes = sizeof(idx);
+			COPY_VARS(destination, source, bytes, splClose);
+			target->m_unk0x14 = (short*) ((char*) target->m_unk0x14 + bytes);
 		}
 
 		p_model->m_groups->m_meshes[0].m_unk0x10->VTable0x08(1, 1);

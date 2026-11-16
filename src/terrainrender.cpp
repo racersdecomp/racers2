@@ -8,6 +8,8 @@
 #include "model.h"
 #include "terrain2.h"
 
+#include <string.h>
+
 // The thunk at 0x4ea530 and the 2 pi initialiser at 0x4ea540 are compiler-generated.
 
 // Raw access to the members of cTerrain2 and its tiles that terrain2.h does not name.
@@ -156,6 +158,35 @@ inline void FUN_inline_BindTexture(cDisplay* p_display, int p_index)
 	}
 }
 
+// The vertex scale of the terrain vertex set-up (by-value floats: the original loads z, y, x and stores x, y, z).
+inline void FUN_inline_SetVertexScale(float p_x, float p_y, float p_z)
+{
+	g_unk0x6e4518 = p_x;
+	g_unk0x6e451c = p_y;
+	g_unk0x6e4520 = p_z;
+}
+
+// The vertex source / shader set-up 0x4e0d40, expanded inline here as in the original (the same body as
+// displayrender.cpp's twin; other units call the out-of-line copy).
+inline void cDisplay::FUN_inline_SetSource(int p_buffer, int p_stride, int p_shader)
+{
+	if (p_buffer == 0) {
+		m_unk0xc761c = 0;
+		if (m_unk0xc7620 != p_shader) {
+			m_unk0xc7620 = p_shader;
+			m_device->SetVertexShader(p_shader);
+		}
+	}
+	else if (m_unk0xc761c != p_buffer) {
+		m_unk0xc761c = p_buffer;
+		m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) p_buffer, p_stride);
+		if (m_unk0xc7620 != p_shader) {
+			m_unk0xc7620 = p_shader;
+			m_device->SetVertexShader(p_shader);
+		}
+	}
+}
+
 // Draws the visible tiles of the terrain: chooses a level of detail for each tile, then batches the tiles
 // that share a texture layer into the vertex and index buffers and draws them once per layer.
 // FUNCTION: LEGORACERS2 0x4ea690
@@ -168,7 +199,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	int layerIds[16];
 	char* batch[32];
 	float distance[3];
-	float material[4];
+	sFloat4 material;
 	int i;
 
 	lightColour[0] = -1;
@@ -190,7 +221,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	SetRenderState((D3DRENDERSTATETYPE) 0x93, 1);
 	SetRenderState((D3DRENDERSTATETYPE) 0x91, 1);
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 1);
-	FUN_004e0d40((int) m_unk0xc7ee0, 0x24, 0x152);
+	FUN_inline_SetSource((int) m_unk0xc7ee0, 0x24, 0x152);
 
 	m_device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ee8->VTable0x18(), 0);
 	FUN_004e1e60(-1);
@@ -206,38 +237,34 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	if (IsHardwareTnL() == 0) {
 		float intensity = FUN_004bf860();
 
-		material[0] = 1.0f;
-		material[1] = 1.0f;
-		material[2] = 1.0f;
-		material[3] = 1.0f;
+		material.m_v[0] = 1.0f;
+		material.m_v[1] = 1.0f;
+		material.m_v[2] = 1.0f;
+		material.m_v[3] = 1.0f;
 		sUnk0x4c06d0* mat = ((cUnk0x549dfcView*) this)->FUN_004c06d0(m_unk0xc7ed8);
 
-		if (1.0f < intensity) {
-			material[0] = intensity;
-			material[1] = intensity;
-			material[2] = intensity;
-			material[3] = intensity;
+		if (intensity > 1.0f) {
+			material.m_v[0] = intensity;
+			material.m_v[1] = intensity;
+			material.m_v[2] = intensity;
+			material.m_v[3] = intensity;
 		}
 
-		float* diffuse = (float*) ((char*) mat + 0x10);
-		diffuse[0] = material[0];
-		diffuse[1] = material[1];
-		diffuse[2] = material[2];
-		diffuse[3] = material[3];
+		*(sFloat4*) ((char*) mat + 0x10) = material;
 	}
 
-	g_unk0x6e4520 = p_terrain->m_scaleZ;
-	g_unk0x6e451c = p_terrain->m_scaleY;
-	g_unk0x6e4518 = p_terrain->m_scaleX;
+	FUN_inline_SetVertexScale(p_terrain->m_scaleX, p_terrain->m_scaleY, p_terrain->m_scaleZ);
 	g_unk0x6e4524 = 0;
 	g_unk0x6e4530 = 0;
 	g_unk0x6e4534 = 0;
-	g_unk0x6e4528 = (FIELD(float, p_terrain, 0x4a00) - FIELD(float, p_terrain, 0x49f8)) * (1.0f / (float) (FIELD(int, p_terrain, 0x1c8) - 1));
+	g_unk0x6e4528 = 1.0f / (float) (FIELD(int, p_terrain, 0x1c8) - 1);
+	g_unk0x6e452c = 1.0f / (float) (FIELD(int, p_terrain, 0x1cc) - 1);
+	g_unk0x6e4528 = (FIELD(float, p_terrain, 0x4a00) - FIELD(float, p_terrain, 0x49f8)) * g_unk0x6e4528;
 	g_unk0x6e4538 = 0.007874016f;
 	g_unk0x6e453c = 0.007874016f;
 	g_unk0x6e4540 = 0.007874016f;
 	g_unk0x6e4544 = 0;
-	g_unk0x6e452c = (FIELD(float, p_terrain, 0x4a04) - FIELD(float, p_terrain, 0x49fc)) * (1.0f / (float) (FIELD(int, p_terrain, 0x1cc) - 1));
+	g_unk0x6e452c = (FIELD(float, p_terrain, 0x4a04) - FIELD(float, p_terrain, 0x49fc)) * g_unk0x6e452c;
 
 	int visible = 0;
 	int lodBias = 0;
@@ -252,7 +279,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 	p_terrain->FUN_004cb530();
 
-	if (m_unk0x4d0 < 4) {
+	if (m_unk0x4d0 <= 3) {
 		maxLod--;
 		thresholds--;
 		indexLimit = indexLimit >> 3;
@@ -262,11 +289,11 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	tileIndex = 0;
 	if (0 < p_terrain->m_tileCount) {
 		do {
-			float depth = ((((float*) cursor)[0] * m_matrices[5].m_m[2] + ((float*) cursor)[1] * m_matrices[5].m_m[6]) +
-						   ((float*) cursor)[2] * m_matrices[5].m_m[10]) + depthBias;
+			float depth = ((((float*) cursor)[1] * g_display.m_matrices[5].m_m[6] + ((float*) cursor)[0] * g_display.m_matrices[5].m_m[2]) +
+						   ((float*) cursor)[2] * g_display.m_matrices[5].m_m[10]) + depthBias;
 
 			if (((*(unsigned int*) &depth & 0x80000000) == 0) &&
-				(grid->FUN_004d42e0(tileIndex >> (grid->m_log2Height & 0x1f), grid->m_unk0xec & tileIndex) & 7) == 0) {
+				(grid->FUN_004d42e0(tileIndex >> grid->m_log2Height, grid->m_unk0xec & tileIndex) & 7) == 0) {
 				int lod = maxLod;
 				float* threshold = thresholds;
 
@@ -277,15 +304,15 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 					lod--;
 					threshold--;
 
-					if (lod < 1) {
+					if (lod <= 0) {
 						break;
 					}
 				}
 
-				signed char maxLevel = FIELD(signed char, cursor, 0x11e) >> 1;
 				signed char level = (signed char) (lodBias + lod);
+				signed char maxLevel = FIELD(signed char, cursor, 0x11e) >> 1;
 
-				if (maxLevel <= level) {
+				if (level >= maxLevel) {
 					level = maxLevel;
 				}
 
@@ -317,13 +344,11 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 			int n;
 
 			if (0 < p_terrain->m_unk0x134) {
-				for (n = 0; n < p_terrain->m_unk0x134; n++) {
-					layerIds[n] = p_terrain->m_layerIds[n];
-				}
+				memcpy(layerIds, p_terrain->m_layerIds, p_terrain->m_unk0x134 * 4);
 			}
 
 			i = 0;
-			if (-1 < tileCount) {
+			if (tileCount >= 0) {
 				do {
 					if (i < tileCount) {
 						current = *order;
@@ -337,7 +362,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 							mode = (signed char) (FIELD(char, current, 0x11e) << 7) >> 7;
 						}
 
-						if (mode == 0 || count == 0x20 || maxVertices < vertexCount) {
+						if (mode == 0 || count == 0x20 || vertexCount > maxVertices) {
 							goto flush;
 						}
 
@@ -406,7 +431,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 								}
 								else {
 									m_device->ProcessVertices(0, 0, vertexBase, (IDirect3DVertexBuffer8*) m_unk0xc7ee4, 0);
-									FUN_004e0d40((int) m_unk0xc7ee4, 0x1c, 0x144);
+									FUN_inline_SetSource((int) m_unk0xc7ee4, 0x1c, 0x144);
 									SetRenderState((D3DRENDERSTATETYPE) 0x14, 1);
 									m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
 									SetRenderState((D3DRENDERSTATETYPE) 0x14, 2);
@@ -436,7 +461,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 										}
 									}
 
-									FUN_004e0d40((int) m_unk0xc7ee0, 0x24, 0x152);
+									FUN_inline_SetSource((int) m_unk0xc7ee0, 0x24, 0x152);
 								}
 
 								if (FUN_0049a760()->VTable0x30() != 0) {
