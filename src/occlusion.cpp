@@ -195,7 +195,8 @@ class cOwnedVertexBuffer : public cSourceVertexBuffer {
 public:
 	cOwnedVertexBuffer(unsigned short p_flags, short p_count) : cSourceVertexBuffer(p_flags, p_count, 0, 4)
 	{
-		m_data = (unsigned char*) cMemManager::GetInstance()->Alloc(m_count * m_stride, "cSourceVertexBuffer");
+		cMemManager* mm = cMemManager::GetInstance();
+		m_data = (unsigned char*) mm->Alloc(m_count * m_stride, "cSourceVertexBuffer");
 		m_owned = 1;
 	}
 };
