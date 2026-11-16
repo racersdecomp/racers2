@@ -3505,10 +3505,10 @@ int cFrontEnd::FUN_00420d30()
 			if (FE_NET->m_unk0x5c == 1) {
 				FE_NET->FUN_004938b0();
 				FUN_0041dcc0(1, 1);
-				break;
+			} else {
+				FE_NET->FUN_00493930();
+				FUN_0041dcc0(1, 1);
 			}
-			FE_NET->FUN_00493930();
-			FUN_0041dcc0(1, 1);
 			break;
 		default:
 			result = 0;
@@ -3983,10 +3983,13 @@ int cFrontEnd::FUN_00420d30()
 	case 0x12:
 	case 0x26:
 	case 0x27:
-		if (item == 0) {
+		switch (item) {
+		case 0:
 			FUN_0041dcc0(1, 1);
-		} else {
+			break;
+		default:
 			result = 0;
+			break;
 		}
 		break;
 	case 0x28:
