@@ -1139,7 +1139,8 @@ void cModel::FUN_004a9680(cUnk0x48* p_instance)
 {
 	if (m_shadow) {
 		if (g_unk0x679ef0->m_unk0x270[0].FUN_inline_IsVisible(&p_instance->m_pos, m_radius + 50.0f)) {
-			g_renderer->m_unk0x84->VTable0x00(1, p_instance, 0, 0);
+			cUnk0x549dfcView* r = g_renderer;
+			r->m_unk0x84->VTable0x00(1, p_instance, 0, 0);
 		}
 	}
 }
