@@ -426,70 +426,83 @@ void sHullHits::FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b)
 	}
 }
 
+// Inline twins of the cross product 0x4d5be0 (this = a x b, stored z, x, y) and the dot product 0x431ef0, as
+// the original expands them here (the same pair occlusion.cpp's sOccVec has).
+struct sHullVec : public sVec3 {
+	void FUN_inline_Cross(const sVec3& p_a, const sVec3& p_b)
+	{
+		m_z = p_b.m_y * p_a.m_x - p_a.m_y * p_b.m_x;
+		m_x = p_b.m_z * p_a.m_y - p_b.m_y * p_a.m_z;
+		m_y = p_a.m_z * p_b.m_x - p_b.m_z * p_a.m_x;
+	}
+};
+
 // A ray against the triangle: hits when the ray starts in front of the plane, points into it, the
 // hit is nearer than the t in p_c's depth field and lies inside the three edges. Fills the record p_c.
 // FUNCTION: LEGORACERS2 0x50bfd0
 int sHullTriangle::FUN_0050bfd0(void* p_a, void* p_b, void* p_c)
 {
-	float* origin = (float*) p_a;
-	float* dir = (float*) p_b;
+	sVec3* origin = (sVec3*) p_a;
+	sVec3* dir = (sVec3*) p_b;
 	sContact* out = (sContact*) p_c;
+	sVec3* n = &m_normal;
+	float denom;
 
-	float t = m_d - (m_normal.m_x * origin[0] + m_normal.m_y * origin[1] + m_normal.m_z * origin[2]);
-	if (t <= 0.0000001f) {
-		float denom = dir[0] * m_normal.m_x + m_normal.m_y * dir[1] + m_normal.m_z * dir[2];
-		if (denom <= -0.0000001f) {
-			t = t / denom;
-			if (t <= out->m_unk0x24 && 0.0f <= t) {
-				float hx = t * dir[0] + origin[0];
-				float hy = t * dir[1] + origin[1];
-				float hz = t * dir[2] + origin[2];
-				sVec3* v0 = &m_verts[0]->m_unk0x00;
-				sVec3* v1 = &m_verts[1]->m_unk0x00;
-				sVec3* v2 = &m_verts[2]->m_unk0x00;
-
-				float e0x = v1->m_x - v0->m_x;
-				float e0y = v1->m_y - v0->m_y;
-				float e0z = v1->m_z - v0->m_z;
-				float r0x = v0->m_x - hx;
-				float r0y = v0->m_y - hy;
-				float r0z = v0->m_z - hz;
-				if (-0.0000001f <= (e0z * r0y - e0y * r0z) * m_normal.m_x + (r0z * e0x - e0z * r0x) * m_normal.m_y +
-									   (e0y * r0x - r0y * e0x) * m_normal.m_z) {
-					float e1x = v2->m_x - v1->m_x;
-					float e1y = v2->m_y - v1->m_y;
-					float e1z = v2->m_z - v1->m_z;
-					float r1x = v1->m_x - hx;
-					float r1y = v1->m_y - hy;
-					float r1z = v1->m_z - hz;
-					if (-0.0000001f <= (e1z * r1y - e1y * r1z) * m_normal.m_x + (r1z * e1x - e1z * r1x) * m_normal.m_y +
-										   (e1y * r1x - r1y * e1x) * m_normal.m_z) {
-						float e2x = v0->m_x - v2->m_x;
-						float e2y = v0->m_y - v2->m_y;
-						float e2z = v0->m_z - v2->m_z;
-						float r2x = v2->m_x - hx;
-						float r2y = v2->m_y - hy;
-						float r2z = v2->m_z - hz;
-						sVec3 c;
-						c.m_z = e2y * r2x - r2y * e2x;
-						c.m_x = e2z * r2y - e2y * r2z;
-						c.m_y = r2z * e2x - e2z * r2x;
-						if (-0.0000001f <= m_normal.FUN_00431ef0(c)) {
-							out->m_unk0x24 = t;
-							out->m_unk0x0c = m_normal;
-							FUN_inline_SetTriangle(out, this);
-							out->m_unk0x00.m_x = hx;
-							out->m_unk0x00.m_y = hy;
-							out->m_unk0x00.m_z = hz;
-							out->m_unk0x18 = m_normal;
-							return 1;
-						}
-					}
-				}
-			}
-		}
+	// every chain is written with the original's grouping (read from its x87 code): dots are (z + y) + x
+	float t = m_d - (((n->m_z * origin->m_z) + (n->m_y * origin->m_y)) + (origin->m_x * n->m_x));
+	if (t > 0.0000001f) {
+		return 0;
 	}
-	return 0;
+	denom = ((n->m_z * dir->m_z) + (n->m_y * dir->m_y)) + (dir->m_x * n->m_x);
+	if (denom > -0.0000001f) {
+		return 0;
+	}
+	t = t / denom;
+	if (t > out->m_unk0x24 || t < 0.0f) {
+		return 0;
+	}
+
+	sVec3 h = *origin;
+	h.m_x = t * dir->m_x + h.m_x;
+	h.m_y = t * dir->m_y + h.m_y;
+	h.m_z = t * dir->m_z + h.m_z;
+
+	sHullVertex* v1 = m_verts[1];
+	sVec3 e = v1->m_unk0x00;
+	sHullVertex* v0 = m_verts[0];
+	sVec3 r = v0->m_unk0x00;
+	sHullVec c;
+	e -= r;
+	r -= h;
+	c.FUN_inline_Cross(r, e);
+	if (((c.m_z * n->m_z) + (c.m_y * n->m_y)) + (c.m_x * n->m_x) < -0.0000001f) {
+		return 0;
+	}
+
+	e = m_verts[2]->m_unk0x00;
+	r = v1->m_unk0x00;
+	e -= r;
+	r -= h;
+	c.FUN_inline_Cross(r, e);
+	if (((c.m_z * n->m_z) + (c.m_y * n->m_y)) + (c.m_x * n->m_x) < -0.0000001f) {
+		return 0;
+	}
+
+	e = v0->m_unk0x00;
+	r = m_verts[2]->m_unk0x00;
+	e -= r;
+	r -= h;
+	c.FUN_inline_Cross(r, e);
+	if (n->FUN_00431ef0(c) < -0.0000001f) {
+		return 0;
+	}
+
+	out->m_unk0x24 = t;
+	out->m_unk0x0c = *n;
+	FUN_inline_SetTriangle(out, this);
+	out->m_unk0x00 = h;
+	out->m_unk0x18 = *n;
+	return 1;
 }
 
 // The corner with the smallest dot product with p_dir.

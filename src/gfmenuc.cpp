@@ -5,6 +5,7 @@
 #include "frontend.h"
 #include "gmglobals.h"
 #include "mousecursor.h"
+#include "spritedescv.h"
 
 #include <math.h>
 
@@ -171,36 +172,28 @@ void cGfMenuC::FUN_004123b0()
 // FUNCTION: LEGORACERS2 0x4123e0
 void cGfMenuC::FUN_004123e0(int p_fade)
 {
-	sOverlaySpriteDesc desc;
-	desc.m_color = 0xffffffff;
-	desc.m_rect[0] = sVec2(0.0f, 0.0f);
-	desc.m_rect[1] = sVec2(0.0f, 0.0f);
-	desc.m_clip[0] = sVec2(0.0f, 0.0f);
-	desc.m_clip[1] = sVec2(1.0f, 1.0f);
-	desc.m_unk0x40 = 0;
+	sSpriteDescV desc;
 	desc.m_unk0x44 = 7;
 	desc.m_mode = 1;
-	desc.m_viewport = 0;
-	desc.m_layer = 0;
 
 	int created = 0;
 	for (int i = 0; i < 6; i++) {
 		if (m_angles[i] >= 0.0f) {
 			if (p_fade == 0) {
-				m_icons[i] = g_overlayManager.FUN_004b33b0(&desc);
+				m_icons[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 				m_icons[i]->FUN_004b3070(4);
 				m_icons[i]->FUN_004b2f30(&g_unk0x55e648);
-				m_shadows[i] = g_overlayManager.FUN_004b33b0(&desc);
+				m_shadows[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 				m_shadows[i]->FUN_004b3070(3);
 				m_shadows[i]->FUN_004b2f30(&g_unk0x55e648);
 				unsigned int shadow = 0x80000000;
 				m_shadows[i]->FUN_004b3040(&shadow);
 			}
 			else {
-				m_fadeIcons[i] = g_overlayManager.FUN_004b33b0(&desc);
+				m_fadeIcons[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 				m_fadeIcons[i]->FUN_004b3070(4);
 				m_fadeIcons[i]->FUN_004b2f30(&g_unk0x55e648);
-				m_fadeShadows[i] = g_overlayManager.FUN_004b33b0(&desc);
+				m_fadeShadows[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 				m_fadeShadows[i]->FUN_004b3070(3);
 				m_fadeShadows[i]->FUN_004b2f30(&g_unk0x55e648);
 				unsigned int shadow = 0x80000000;
@@ -213,14 +206,14 @@ void cGfMenuC::FUN_004123e0(int p_fade)
 	if (p_fade == 0 && created > 0) {
 		desc.m_unk0x44 = 1;
 		if (m_icons[6] == 0) {
-			m_icons[6] = g_overlayManager.FUN_004b33b0(&desc);
+			m_icons[6] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 			m_icons[6]->FUN_004b3070(2);
 			m_icons[6]->FUN_004b2e40(&g_unk0x55e610);
 			m_icons[6]->FUN_004b2f30(&g_unk0x55e618);
 			FUN_inline_SetTemplate(m_icons[6], FUN_inline_Template(249));
 		}
 		if (m_shadows[6] == 0) {
-			m_shadows[6] = g_overlayManager.FUN_004b33b0(&desc);
+			m_shadows[6] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 			m_shadows[6]->FUN_004b3070(1);
 			sVec2 size = g_unk0x55e618;
 			sVec2 pos;
