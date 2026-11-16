@@ -26,7 +26,6 @@
 #include "mobilebody.h"
 #include "pickup.h"
 #include "skeleton.h"
-#include "skidmark.h"
 #include "slizerdisk.h"
 #include "stubs.h"
 #include "uniquebricks.h"
@@ -115,13 +114,6 @@ wchar_t g_unk0x6ff400[0x80];
 int cUnk0x535fa0::FUN_004047a0(sUnk0x4f4eb0*)
 {
 	return 0;
-}
-
-// autostub: ??0sSkidStage@@QAE@XZ
-// sSkidStage::sSkidStage: not referenced by our code, but names a call target in the original
-// STUB: LEGORACERS2 0x43b860
-sSkidStage::sSkidStage()
-{
 }
 
 // autostub: ?FUN_00473140@@YAPBUDIEFFECT@@HMMM@Z
