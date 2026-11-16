@@ -3091,6 +3091,7 @@ int cFrontEnd::FUN_00420d30()
 	sFeObj78* A = (sFeObj78*) g_unk0x554470->m_unk0x78;
 	int item = Selected(m_depth);
 	sFeNetState* net;
+	sWideName buf;
 	switch (Level(m_depth).m_screen) {
 	case 0:
 		switch (item) {
@@ -3798,7 +3799,6 @@ int cFrontEnd::FUN_00420d30()
 		if (item == 0) {
 			int name;
 			if (FUN_00423940(0, &name) != 0) {
-				sWideName buf;
 				g_unk0x53e3bc->m_controls.FUN_0040ad30(
 					buf.FUN_0040af30((const wchar_t*) name),
 					~(unsigned int) m_unk0x218 & 1
