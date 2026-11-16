@@ -30,4 +30,14 @@
 		__asm and ecx, 3 __asm je p_label##_done __asm rep stosb __asm p_label##_done:             \
 	}
 
+// Zero fill: the byte count in a variable, the destination in a function-level local named by the asm
+// (0x4f3100: `mov eax, 0`, not the byte-pattern build of FILL_MEMORY).
+#define ZERO_VARS(p_dst, p_size, p_label)                                                         \
+	{                                                                                              \
+		__asm mov edx, p_size __asm mov eax, 0 __asm mov ecx, edx __asm mov edi, p_dst             \
+		__asm shr ecx, 2 __asm jecxz p_label##_bytes __asm rep stosd __asm p_label##_bytes:        \
+		__asm mov ecx, edx __asm and ecx, 3 __asm je p_label##_done __asm rep stosb                \
+		__asm p_label##_done:                                                                      \
+	}
+
 #endif // ASMMEM_H

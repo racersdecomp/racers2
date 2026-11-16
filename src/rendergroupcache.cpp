@@ -196,7 +196,6 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 	sUnk0x4c06d0* material;
 	int oldBlend;
 	float oldOpacity;
-	sModelMeshLayers savedLayers;
 	int savedMaterial;
 
 	if (p_entry->m_unk0x00 == 0) {
@@ -211,10 +210,12 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 		if (m_unk0x4cc != inst) {
 			m_unk0x4cc = inst;
 			VTable0x2c((sQuat*) &inst->m_rot, &inst->m_pos);
-			VTable0x3c(&inst->m_pos, inst->m_unk0x08->m_radius, inst->m_unk0x08->m_unk0x04, &inst->m_unk0xd4);
+			float radius = inst->m_unk0x08->m_radius;
+			VTable0x3c(&inst->m_pos, radius, inst->m_unk0x08->m_unk0x04, &inst->m_unk0xd4);
 		}
 
 		if ((inst->m_flags & 0x10) == 0) {
+			// The original tests the fade's bits (cmp dword, 0), not a float compare.
 			if (*(int*) &inst->m_fade == 0) {
 				VTable0x4c(mesh);
 				return;
@@ -236,9 +237,7 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 			return;
 		}
 
-		savedLayers.m_mask = 0;
-		savedLayers.m_count = 0;
-		savedLayers.m_unk0x07 = 1;
+		sModelMeshLayers savedLayers;
 		if (*(int*) &inst->m_fade != 0) {
 			material = FUN_004c06d0(mesh->m_unk0x04);
 			oldBlend = material->m_unk0x48;
@@ -267,14 +266,7 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 			mesh->m_layers.m_mask = 0;
 			mesh->m_layers.m_count = 0;
 			mesh->m_layers.m_unk0x07 = 1;
-			if (mesh->m_layers.m_count < 4) {
-				sUnk0x08* layer = &mesh->m_layers.m_layers[mesh->m_layers.m_count];
-				mesh->m_layers.m_count++;
-				layer->m_unk0x00 = inst->m_unk0xac.m_unk0x00;
-				layer->m_unk0x04 = inst->m_unk0xac.m_unk0x04;
-				mesh->m_layers.m_mask |= 1 << inst->m_unk0xac.m_unk0x00;
-			}
-
+			mesh->m_layers.FUN_inline_Add(inst->m_unk0xac);
 			VTable0x80(mesh);
 		}
 
@@ -297,7 +289,9 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 		case 1: {
 			inst = (cUnk0x48*) p_entry->m_unk0x0c;
 			cModel* model = inst->m_unk0x08;
-			inst->m_unk0xbc = VTable0x58(model->m_radius, inst->m_dist);
+			float dist = inst->m_dist;
+			float radius = model->m_radius;
+			inst->m_unk0xbc = VTable0x58(radius, dist);
 			if (m_unk0x4c8 != 0) {
 				m_unk0x4c8 = 0;
 				VTable0x124(0xe);
@@ -307,7 +301,8 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 			m_unk0x4cc = inst;
 			break;
 		}
-		case 2:
+		case 2: {
+			void* object = p_entry->m_unk0x08;
 			if (m_unk0x4c8 != 5) {
 				m_unk0x4c8 = 5;
 				VTable0x124(0xe);
@@ -315,9 +310,11 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 			}
 
 			m_unk0x4cc = 0;
-			VTable0x14c(p_entry->m_unk0x08);
+			VTable0x14c(object);
 			break;
-		case 3:
+		}
+		case 3: {
+			void* object = p_entry->m_unk0x08;
 			if (m_unk0x4c8 != 7) {
 				m_unk0x4c8 = 7;
 				VTable0x124(0xe);
@@ -325,8 +322,9 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 			}
 
 			m_unk0x4cc = 0;
-			VTable0x140(p_entry->m_unk0x08);
+			VTable0x140(object);
 			break;
+		}
 		case 4: {
 			cRenderGroupObject* object = (cRenderGroupObject*) p_entry->m_unk0x08;
 			if (m_unk0x4c8 != 0) {
