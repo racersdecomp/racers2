@@ -407,16 +407,18 @@ void sQuat::FUN_004a5910(const sVec3& p_dir, sVec3& p_up, int p_flag)
 		if (len == 0.0f) {
 			return;
 		}
-		len = 1.0f / len;
-		p_up *= len;
+		p_up.m_x = p_up.m_x * (len = 1.0f / len);
+		p_up.m_y = p_up.m_y * len;
+		p_up.m_z = p_up.m_z * len;
 
 		side.FUN_inline_Cross(p_up, p_dir);
 		len = sqrt(side.FUN_00431ef0(side));
 		if (len == 0.0f) {
 			return;
 		}
-		len = 1.0f / len;
-		side *= len;
+		side.m_x = side.m_x * (len = 1.0f / len);
+		side.m_y = side.m_y * len;
+		side.m_z = side.m_z * len;
 	}
 	else {
 		side.FUN_inline_Cross(p_up, p_dir);
@@ -424,16 +426,18 @@ void sQuat::FUN_004a5910(const sVec3& p_dir, sVec3& p_up, int p_flag)
 		if (len == 0.0f) {
 			return;
 		}
-		len = 1.0f / len;
-		side *= len;
+		side.m_x = side.m_x * (len = 1.0f / len);
+		side.m_y = side.m_y * len;
+		side.m_z = side.m_z * len;
 
 		p_up.FUN_inline_Cross(p_dir, side);
 		len = sqrt(p_up.FUN_00431ef0(p_up));
 		if (len == 0.0f) {
 			return;
 		}
-		len = 1.0f / len;
-		p_up *= len;
+		p_up.m_x = p_up.m_x * (len = 1.0f / len);
+		p_up.m_y = p_up.m_y * len;
+		p_up.m_z = p_up.m_z * len;
 	}
 
 	sMatrix33 m;

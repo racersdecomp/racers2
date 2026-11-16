@@ -18,6 +18,7 @@
 #include "display.h"
 #include "renderstate.h"
 #include "engineconsts.h"
+#include "secondaryfxmanager.h"
 
 // Rounds with the FPU's current rounding mode (hand-written fistp in the original).
 static inline int RoundToInt(float p_f)
@@ -357,76 +358,90 @@ void cDisplay::FUN_004e1fa0()
 	SetTextureStageState(1, (D3DTEXTURESTAGESTATETYPE) 4, 1);
 }
 
+// The body of sTexSet::FUN_004dede0 (displayrender.cpp), which the original expands inline here.
+inline sTexEntry* FUN_inline_FindEntry(sTexSet* p_set, int p_id)
+{
+	for (short i = 0; i < p_set->m_count; i++) {
+		if (p_set->m_entries[i].m_id == p_id) {
+			return &p_set->m_entries[i];
+		}
+	}
+	return 0;
+}
+
 // Applies the render states of a pass and sets up its textures. Returns m_unk0x2c.
 // FUNCTION: LEGORACERS2 0x4e2160
 int sRenderPass::FUN_004e2160(sTexSet* p_tex)
 {
-	cDisplay* display = &g_display;
-	sRenderStateNode* node = m_head;
-	while (node != 0) {
-		int type = node->m_state.m_type;
-		if (type == 1) {
-			display->SetTextureStageState(node->m_state.m_stage, (D3DTEXTURESTAGESTATETYPE) node->m_state.m_state, node->m_state.m_value);
-		} else if (type == 0) {
-			display->SetRenderState((D3DRENDERSTATETYPE) node->m_state.m_state, node->m_state.m_value);
-		} else {
-			unsigned int value;
-			switch (type) {
+	for (sRenderStateNode* node = m_head; node != 0; node = node->m_next) {
+		if (node->m_state.m_type == 1) {
+			g_display.SetTextureStageState(
+				node->m_state.m_stage,
+				(D3DTEXTURESTAGESTATETYPE) node->m_state.m_state,
+				node->m_state.m_value
+			);
+		}
+		else if (node->m_state.m_type == 0) {
+			g_display.SetRenderState((D3DRENDERSTATETYPE) node->m_state.m_state, node->m_state.m_value);
+		}
+		else {
+			switch (node->m_state.m_type) {
 			case 2:
-				value = display->FUN_004dff90();
+				// The shared empty function 0x479030 (reccmp names it cSecondaryFXManager::FUN_004aa790), called on
+				// the display before the value is fetched.
+				((cSecondaryFXManager*) &g_display)->cSecondaryFXManager::FUN_004aa790();
+				{
+				int state = node->m_state.m_state;
+				g_display.SetRenderState((D3DRENDERSTATETYPE) state, g_display.FUN_004dff90());
+				}
 				break;
 			case 3:
-				value = display->FUN_004dffa0();
+				((cSecondaryFXManager*) &g_display)->cSecondaryFXManager::FUN_004aa790();
+				{
+				int state = node->m_state.m_state;
+				g_display.SetRenderState((D3DRENDERSTATETYPE) state, g_display.FUN_004dffa0());
+				}
 				break;
 			case 4:
-				value = RoundToInt(display->m_unk0x24538[3] * 255.0f) << 24 | 0xffffff;
+				g_display.SetRenderState(
+					(D3DRENDERSTATETYPE) node->m_state.m_state,
+					RoundToInt(g_display.m_unk0x24538[3] * 255.0f) << 24 | 0xffffff
+				);
 				break;
 			case 5:
-				value = RoundToInt(display->m_unk0x24538[3] * display->m_unk0xc7a2c * g_unk0x52f89c) << 24 | 0xffffff;
+				g_display.SetRenderState(
+					(D3DRENDERSTATETYPE) node->m_state.m_state,
+					RoundToInt(g_display.m_unk0x24538[3] * g_display.m_unk0xc7a2c * 255.0f) << 24 | 0xffffff
+				);
 				break;
 			case 6:
-				value = RoundToInt((1.0f - display->m_unk0xc7a2c) * display->m_unk0x24538[3] * g_unk0x52f89c) << 24 | 0xffffff;
+				g_display.SetRenderState(
+					(D3DRENDERSTATETYPE) node->m_state.m_state,
+					RoundToInt((1.0f - g_display.m_unk0xc7a2c) * g_display.m_unk0x24538[3] * 255.0f) << 24 | 0xffffff
+				);
 				break;
-			default:
-				node = node->m_next;
-				continue;
 			}
-			display->SetRenderState((D3DRENDERSTATETYPE) node->m_state.m_state, value);
 		}
-		node = node->m_next;
 	}
 
-	int stage = m_maxIndex;
-	if (stage >= 0) {
-		int* cache = (int*) display->m_stageTextures;
-		do {
-			if (m_unk0x00[stage] != -1) {
-				sTexEntry* entry = 0;
-				short i = 0;
-				if (p_tex->m_count > 0) {
-					do {
-						if (p_tex->m_entries[i].m_id == m_unk0x00[stage]) {
-							entry = &p_tex->m_entries[i];
-							break;
-						}
-						i++;
-					} while (i < p_tex->m_count);
-				}
-
-				unsigned int texcoord = (((int) entry->m_flags6 & 0xfffffff0U) << 12) | ((int) entry->m_flags6 & 0xf);
-				int texture = display->m_unk0x22cdc[entry->m_index];
-				if (cache[stage] != texture) {
-					cache[stage] = texture;
-					display->m_device->SetTexture(stage, display->m_textures[texture].m_d3dTextures[1]);
-				}
-				display->SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xd, DISPLAY_ADDRESS_MODES[entry->m_flags7 & 5]);
-				display->SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xe, DISPLAY_ADDRESS_MODES[entry->m_flags7 & 10]);
-				display->SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xb, texcoord);
-				display->FUN_004dfb60((sTextureRef*) entry, stage);
+	for (int stage = m_maxIndex; stage >= 0; stage--) {
+		if (m_unk0x00[stage] != -1) {
+			sTexEntry* entry = FUN_inline_FindEntry(p_tex, m_unk0x00[stage]);
+			unsigned int texcoord = (((int) entry->m_flags6 & 0xfffffff0U) << 12) | ((int) entry->m_flags6 & 0xf);
+			int texture = g_display.m_unk0x22cdc[entry->m_index];
+			int* cache = (int*) &g_display.m_stageTextures[stage];
+			if (*cache != texture) {
+				*cache = texture;
+				g_display.m_device->SetTexture(stage, g_display.m_textures[texture].m_d3dTextures[1]);
 			}
-			stage--;
-		} while (stage >= 0);
+
+			g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xd, DISPLAY_ADDRESS_MODES[entry->m_flags7 & 5]);
+			g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xe, DISPLAY_ADDRESS_MODES[entry->m_flags7 & 10]);
+			g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xb, texcoord);
+			g_display.FUN_004dfb60((sTextureRef*) entry, stage);
+		}
 	}
+
 	return m_unk0x2c;
 }
 
@@ -1547,3 +1562,4 @@ int cDisplay::FUN_004e6380()
 {
 	return m_materialList.FUN_004e1c80(0x18);
 }
+

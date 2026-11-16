@@ -8,6 +8,10 @@
 #include <math.h>
 #include <string.h>
 
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x53742c
+static const float c_pi = 3.1415927f;
+
 // VC6 leaks the variable of a for loop into the enclosing scope; give it standard scoping.
 #define for if (0) {} else for
 
@@ -417,7 +421,7 @@ void sWaterSegment::FUN_00500f30(int p_mode, int p_index, int p_frame, float p_a
 			float base = (float) ((m_grid - 1) * p_index) + (float) p_frame * 0.05f;
 			for (int row = 0; row < m_grid; row++) {
 				float height = m_heights[row];
-				int phase = FUN_inline_FloatToInt(256.0f / (g_pi + g_pi) * ((float) row + base));
+				int phase = FUN_inline_FloatToInt(256.0f / (c_pi + c_pi) * ((float) row + base));
 				for (int col = 0; col < m_grid; col++) {
 					int index = ((g_waterOctaves[col & 3] * phase) >> 16) & 0xff;
 					*(float*) (a + 4) = FUN_inline_SinTable(index) * p_amplitude + height;
@@ -596,6 +600,14 @@ void cWaterCourse::FUN_00501580(float p_t, sVec3* p_edges)
 	p_edges[0].m_y = p0.m_y;
 }
 
+// Length through double copies of y and z (the original keeps both on the x87 stack: fld st(0); fmul st(1)).
+inline float FUN_inline_WaterLen3(float p_x, double p_y, double p_z)
+{
+	double z = p_z;
+	double y = p_y;
+	return (float) sqrt((y * y + z * z) + p_x * p_x);
+}
+
 // Centres the grid's vertices on their bounding box, keeps the heights and the bounding sphere.
 // FUNCTION: LEGORACERS2 0x501880
 void sWaterSegment::FUN_00501880(const sVec3* p_offset)
@@ -663,7 +675,7 @@ void sWaterSegment::FUN_00501880(const sVec3* p_offset)
 		centre->m_x = centre->m_x + p_offset->m_x;
 		centre->m_y = p_offset->m_y + centre->m_y;
 		centre->m_z = p_offset->m_z + centre->m_z;
-		m_radius = (float) sqrt(max.FUN_inline_LengthSqZyx()) * 1.2f;
+		m_radius = FUN_inline_WaterLen3(max.m_x, max.m_y, max.m_z) * 1.2f;
 		m_vertices->VTable0x08(1);
 	}
 }

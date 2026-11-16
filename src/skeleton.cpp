@@ -20,6 +20,27 @@ inline sQuat FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
 }
 #endif
 
+// A rotation from a vector part and w (file-local; 0x4c1f50 builds the identity with it: the vector
+// temporary's x, y, z are copied through, w goes through the quaternion temporary).
+inline sQuat FUN_inline_QuatVW(const sVec3& p_v, float p_w)
+{
+	sQuat q;
+	q.m_x = p_v.m_x;
+	q.m_y = p_v.m_y;
+	q.m_z = p_v.m_z;
+	q.m_w = p_w;
+	return q;
+}
+
+struct sVec3F : public sVec3 {
+	sVec3F(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
 struct sQuatT : public sQuat {
 	sQuatT(float p_x, float p_y, float p_z, float p_w)
 	{
@@ -125,10 +146,9 @@ void cSkeleton::FUN_004a2f10()
 		sSkelFileHeader* header = (sSkelFileHeader*) cMemManager::GetInstance()->FUN_004a40d0(size, "skeleton buffer space");
 		file.FUN_004a2290(header, size, 1);
 
-		int count = header->m_numBones;
-		m_unk0x190 = count;
+		m_unk0x190 = header->m_numBones;
 		m_unk0x198 = header->m_root;
-		bones = new sSkelBone[count];
+		bones = new sSkelBone[m_unk0x190];
 		m_unk0x194 = bones;
 
 		const short* entry = (const short*) ((char*) header + header->m_boneOffset);
@@ -138,10 +158,9 @@ void cSkeleton::FUN_004a2f10()
 			entry += 0x10;
 		}
 
-		cAnimMaster* master = new cAnimMaster((sAnimOwner*) this, header);
-		m_unk0x1e4 = master;
-		master->FUN_004a2f10();
-		master->m_flags |= 0x400000;
+		m_unk0x1e4 = new cAnimMaster((sAnimOwner*) this, header);
+		m_unk0x1e4->FUN_004a2f10();
+		m_unk0x1e4->m_flags |= 0x400000;
 
 		cMemManager::GetInstance()->Free(header);
 	}
@@ -163,25 +182,23 @@ void cSkeleton::FUN_004a2f10()
 		sSkelBone* root = &m_unk0x194[m_unk0x198];
 		sMatrix33 matrix;
 		matrix.FUN_004a4d30(&root->m_worldRot);
-		sVec3 axis = FUN_inline_Vec3(matrix.m_m[0][0], matrix.m_m[1][0], matrix.m_m[2][0]);
+		sVec3F axis(matrix.m_m[0][0], matrix.m_m[1][0], matrix.m_m[2][0]);
 
 		sQuat parentInv = root->m_parent->m_worldRot;
 		parentInv.m_x = -parentInv.m_x;
 		parentInv.m_y = -parentInv.m_y;
 		parentInv.m_z = -parentInv.m_z;
-		matrix.FUN_004a4d30(&parentInv);
-		axis.FUN_004a4e00(matrix);
+		sMatrix33 parentMatrix;
+		parentMatrix.FUN_004a4d30(&parentInv);
+		axis.FUN_004a4e00(parentMatrix);
 
-		m_unk0x1cc = 0.0f;
 		m_unk0x1a8 = axis;
+		m_unk0x1cc = 0.0f;
 		m_unk0x1b8 = 0.0f;
 		m_unk0x1b4 = 0;
 		m_unk0x1d0 = 0;
 		m_unk0x19c = FUN_inline_Vec3(0, 0, 0);
-		m_unk0x1bc.m_x = 0.0f;
-		m_unk0x1bc.m_y = 0.0f;
-		m_unk0x1bc.m_z = 0.0f;
-		m_unk0x1bc.m_w = 1.0f;
+		m_unk0x1bc = FUN_inline_QuatVW(FUN_inline_Vec3(0, 0, 0), 1.0f);
 	}
 }
 
