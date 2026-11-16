@@ -122,22 +122,46 @@ cHud::~cHud()
 // GLOBAL: LEGORACERS2 0x53fc4c
 const char* g_unk0x53fc4c = "Game Data\\HUD\\Bonus Games\\map.tga";
 
-// Positions the rectangle of a sprite description: top left p_pos, bottom right p_pos + p_size.
-static void FUN_inline_PlaceSprite(sOverlaySpriteDesc& p_desc, sVec2* p_pos, sVec2* p_size)
-{
-	p_desc.m_rect[0] = *p_pos;
-	p_desc.m_rect[1] = *p_pos;
-	p_desc.m_rect[1] += *p_size;
-}
+// The description of the HUD's 3D arrow, built from temporaries like legobrick.cpp's sBrickDescHead.
+struct sHudQuatC : public sQuat {
+	sHudQuatC(const sVec3& p_v, float p_w)
+	{
+		sVec3::operator=(p_v);
+		m_w = p_w;
+	}
+};
 
-// Creates a hidden sprite on a layer.
-static sOverlaySprite* FUN_inline_MakeSprite(sOverlaySpriteDesc& p_desc, int p_layer)
-{
-	sOverlaySprite* sprite = g_overlayManager.FUN_004b33b0(&p_desc);
-	sprite->FUN_004b2e20(0);
-	sprite->FUN_004b3070(p_layer);
-	return sprite;
-}
+// SIZE 0x38
+struct sHudArrowBody {
+	sHudArrowBody(const sPlacementDesc& p_placement, float p_mass, const sVec3& p_scale)
+	{
+		m_placement = p_placement;
+		m_mass = p_mass;
+		m_scale = p_scale;
+	}
+
+	sPlacementDesc m_placement; // 0x00 (0x34 in the description)
+	float m_mass;               // 0x28 (0x5c)
+	sVec3 m_scale;              // 0x2c (0x60)
+};
+
+// SIZE 0xf0
+struct sHudArrowDesc {
+	sHudArrowDesc(const sObjectDescHeader& p_head, const sHudArrowBody& p_body, const sFileName& p_model)
+		: m_head(p_head), m_body(p_body), m_model(p_model)
+	{
+		m_bit0 = 0;
+		m_bit1 = 0;
+		m_rest = 0;
+	}
+
+	sObjectDescHeader m_head; // 0x00
+	sHudArrowBody m_body;     // 0x34
+	sFileName m_model;        // 0x6c
+	unsigned int m_bit0 : 1;  // 0xec
+	unsigned int m_bit1 : 1;
+	unsigned int m_rest : 30;
+};
 
 // Argument of sUnk0x5544b4::FUN_00497a90 (the bonus game map).
 struct sHudBonusMap {
@@ -151,6 +175,93 @@ struct sHudBonusMap {
 	int m_unk0x1c;              // the texture
 };
 
+// 4-byte colour built from int components.
+struct sHudColorC {
+	sHudColorC(int p_r, int p_g, int p_b, int p_a)
+	{
+		m_r = p_r;
+		m_g = p_g;
+		m_b = p_b;
+		m_a = p_a;
+	}
+
+	unsigned char m_r; // 0x00
+	unsigned char m_g; // 0x01
+	unsigned char m_b; // 0x02
+	unsigned char m_a; // 0x03
+};
+
+// The sprite description as this unit builds it (layout of sOverlaySpriteDesc): the texture handle is
+// built by the out-of-line constructor 0x40b840 and the texture coordinates are plain floats.
+// SIZE 0x54
+struct sHudSpriteDescC {
+	sHudSpriteDescC() : m_color(0xffffffff)
+	{
+		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
+		m_unk0x40 = 0;
+		m_unk0x44 = 0;
+		m_mode = 0;
+		m_viewport = 0;
+		m_layer = 0;
+	}
+
+	sVec2 m_rect[2];        // 0x00
+	sVec2 m_clip[2];        // 0x10
+	float m_tileW;          // 0x20
+	float m_tileH;          // 0x24
+	unsigned int m_color;   // 0x28
+	cUnk0x40b840 m_texture; // 0x2c
+	float m_uv[4];          // 0x30
+	float m_unk0x40;        // 0x40
+	int m_unk0x44;          // 0x44
+	int m_mode;             // 0x48
+	int m_viewport;         // 0x4c
+	int m_layer;            // 0x50
+};
+
+// soundmanager.h's sSoundDesc with m_unk0xd8 = 0: the original constructs the HUD's "Power spin"
+// description with 0 there (every other sound description has 1). A local copy, because another
+// constructor in the shared header moves allocator ties in other units.
+// SIZE 0x118
+struct sHudSoundDesc {
+	sHudSoundDesc(const sName24& p_ownerName, const sName24& p_name, const sFileName& p_file)
+		: m_ownerName(p_ownerName), m_name(p_name), m_file(p_file), m_volume(1.0f), m_pan(1.0f), m_pitch(1.0f),
+		  m_unk0xd4(0), m_unk0xd8(0), m_unk0xdc(1), m_priority(5), m_unk0xe4(30.0f), m_unk0xe8(150.0f), m_unk0xec(0),
+		  m_unk0xf0(0), m_unk0xf4(0), m_unk0xf8(0)
+	{
+		m_unk0xfc[0] = 0;
+		m_unk0xfc[1] = 0;
+		m_unk0xfc[2] = 0;
+		m_unk0xfc[3] = 0;
+		m_unk0xfc[4] = 0;
+		m_unk0xfc[5] = 0;
+		m_unk0x114 = 0;
+		m_unk0xb0 = sName24("Empty");
+	}
+
+	sName24 m_ownerName;     // 0x00
+	sName24 m_name;          // 0x18
+	sFileName m_file;        // 0x30
+	sName24 m_unk0xb0;       // 0xb0
+	float m_volume;          // 0xc8
+	float m_pan;             // 0xcc
+	float m_pitch;           // 0xd0
+	int m_unk0xd4;           // 0xd4
+	int m_unk0xd8;           // 0xd8
+	int m_unk0xdc;           // 0xdc
+	unsigned int m_priority; // 0xe0
+	float m_unk0xe4;         // 0xe4
+	float m_unk0xe8;         // 0xe8
+	int m_unk0xec;           // 0xec
+	int m_unk0xf0;           // 0xf0
+	int m_unk0xf4;           // 0xf4
+	int m_unk0xf8;           // 0xf8
+	float m_unk0xfc[6];      // 0xfc
+	int m_unk0x114;          // 0x114
+};
+
 // FUNCTION: LEGORACERS2 0x42e070
 void cHud::FUN_004a2f10()
 {
@@ -160,184 +271,216 @@ void cHud::FUN_004a2f10()
 		char name[0x38];
 		sprintf(name, "%s CPArrow", m_name.m_name);
 		sFileName model("game data\\HUD\\3D arrow\\3d arrow.md2");
-		sGeneralMobileDesc desc;
-		desc.m_flags = 0x200e;
-		desc.m_name = sName24(name);
-		desc.m_parentName = sName24(g_unk0x553888);
-		desc.m_placement.m_pos.m_x = 0.0f;
-		desc.m_placement.m_pos.m_y = 0.0f;
-		desc.m_placement.m_pos.m_z = 0.0f;
-		desc.m_placement.m_rot.m_x = 0.0f;
-		desc.m_placement.m_rot.m_y = 0.0f;
-		desc.m_placement.m_rot.m_z = 0.0f;
-		desc.m_placement.m_rot.m_w = 1.0f;
-		desc.m_placement.m_unk0x1c = 0.0f;
-		desc.m_placement.m_unk0x20 = 0.0f;
-		desc.m_placement.m_unk0x24 = 0.0f;
-		float* extra = (float*) desc.m_unk0x5c;
-		extra[0] = 1.0f;
-		extra[1] = 1.0f;
-		extra[2] = 1.0f;
-		extra[3] = 1.0f;
-		desc.m_model = model;
-		desc.m_mobileFlags = 0;
-		m_arrow = new cHudArrow(9, &desc);
+		sHudArrowDesc desc(
+			sObjectDescHeader(0xe, sName24(name), sName24(g_unk0x553888)),
+			sHudArrowBody(sPlacementDescC(sVec3C(0.0f, 0.0f, 0.0f), sHudQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f), 1.0f, sVec3C(1.0f, 1.0f, 1.0f)),
+			model);
+		desc.m_head.m_flags = 0x200e;
+		m_arrow = new cHudArrow(9, (sGeneralMobileDesc*) &desc);
 		m_arrow->FUN_004a2f10();
-		m_arrow->m_flags |= 0x400000;
+		unsigned int& flags = m_arrow->m_flags;
+		flags |= 0x400000;
 	}
 
 	sOverlayTextDesc textDesc;
 	textDesc.m_font = g_unk0x5544c4->m_unk0x0c;
-	textDesc.m_color = 0xffffff;
+	textDesc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
 	int i;
 	for (i = 0; i < 0x11; i++) {
 		m_texts[i] = g_overlayManager.FUN_004b3470(&textDesc, -1);
 	}
 
 	sUnk0x554488* table = g_unk0x554488;
-	sOverlaySpriteDesc desc;
-	desc.m_rect[0] = sVec2(0.0f, 0.0f);
-	desc.m_rect[1] = sVec2(0.0f, 0.0f);
-	FUN_inline_PlaceSprite(desc, m_manager->m_positions.FUN_0042dd40(0), m_manager->m_positions.FUN_0042dd40(1));
+	sHudSpriteDescC desc;
+	cHudManager* mgr1 = m_manager;
+	desc.m_rect[1] = desc.m_rect[0] = *mgr1->m_positions.FUN_0042dd40(0);
+	cHudManager* mgr2 = m_manager;
+	desc.m_rect[1] += *mgr2->m_positions.FUN_0042dd40(1);
 	*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(1);
 	desc.m_unk0x44 = 7;
-	desc.m_color = 0xffffff;
+	desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
 	desc.m_unk0x40 = 0;
-	m_sprites[0] = FUN_inline_MakeSprite(desc, 2);
+	desc.m_mode = 0;
+	m_sprites[0] = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+	m_sprites[0]->FUN_004b2e20(0);
+	m_sprites[0]->FUN_004b3070(2);
 
-	FUN_inline_PlaceSprite(desc, m_manager->m_positions.FUN_0042dd40(2), m_manager->m_positions.FUN_0042dd40(3));
+	cHudManager* mgr3 = m_manager;
+	desc.m_rect[1] = desc.m_rect[0] = *mgr3->m_positions.FUN_0042dd40(2);
+	cHudManager* mgr4 = m_manager;
+	desc.m_rect[1] += *mgr4->m_positions.FUN_0042dd40(3);
 	*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(3);
 	desc.m_unk0x44 = 7;
-	desc.m_color = 0xffffff;
+	desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
 	desc.m_unk0x40 = 0;
-	m_sprites[1] = FUN_inline_MakeSprite(desc, 2);
+	desc.m_mode = 0;
+	m_sprites[1] = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+	m_sprites[1]->FUN_004b2e20(0);
+	m_sprites[1]->FUN_004b3070(2);
 
-	FUN_inline_PlaceSprite(desc, m_manager->m_positions.FUN_0042dd40(4), m_manager->m_positions.FUN_0042dd40(5));
+	cHudManager* mgr5 = m_manager;
+	desc.m_rect[1] = desc.m_rect[0] = *mgr5->m_positions.FUN_0042dd40(4);
+	cHudManager* mgr6 = m_manager;
+	desc.m_rect[1] += *mgr6->m_positions.FUN_0042dd40(5);
 	*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(5);
 	desc.m_unk0x44 = 7;
-	desc.m_color = 0xffffff;
+	desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
 	desc.m_unk0x40 = 0;
-	m_sprites[2] = FUN_inline_MakeSprite(desc, 2);
+	desc.m_mode = 0;
+	m_sprites[2] = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+	m_sprites[2]->FUN_004b2e20(0);
+	m_sprites[2]->FUN_004b3070(2);
 
 	// Six speedometer digits.
-	sVec2* size = m_manager->m_positions.FUN_0042dd40(7);
-	float height = size->m_y;
-	float width = size->m_x * 0.2f;
-	sVec2* pos = m_manager->m_positions.FUN_0042dd40(6);
-	desc.m_rect[0].m_x = pos->m_x;
-	desc.m_rect[1].m_x = desc.m_rect[0].m_x + width;
-	desc.m_rect[0].m_y = pos->m_y;
-	desc.m_rect[1].m_y = desc.m_rect[0].m_y + height;
+	cHudManager* mgr7 = m_manager;
+	sVec2 size = *mgr7->m_positions.FUN_0042dd40(7);
+	size.m_x *= 0.2f;
+	cHudManager* mgr8 = m_manager;
+	desc.m_rect[1] = desc.m_rect[0] = *mgr8->m_positions.FUN_0042dd40(6);
+	desc.m_rect[1] += size;
 	*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(21);
 	desc.m_unk0x44 = 7;
-	desc.m_color = 0xffffff;
+	desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
 	desc.m_unk0x40 = 0;
 	desc.m_mode = 0;
 	for (i = 0; i < 6; i++) {
-		m_sprites[3 + i] = FUN_inline_MakeSprite(desc, 2);
-		desc.m_rect[0].m_x += width;
-		desc.m_rect[1].m_x += width;
+		m_sprites[3 + i] = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+		m_sprites[3 + i]->FUN_004b2e20(0);
+		m_sprites[3 + i]->FUN_004b3070(2);
+		desc.m_rect[0].m_x += size.m_x;
+		desc.m_rect[1].m_x += size.m_x;
 	}
 	m_unk0x1f4 = 0.0f;
 	m_unk0x1f8 = 1.0f;
 
 	// Three digits (m_sprites[10 - 12]).
-	size = m_manager->m_positions.FUN_0042dd40(0x13);
-	height = size->m_y;
-	width = size->m_x * (1.0f / 3.0f);
-	pos = m_manager->m_positions.FUN_0042dd40(0x12);
-	desc.m_rect[0].m_x = pos->m_x;
-	desc.m_rect[1].m_x = desc.m_rect[0].m_x + width;
-	desc.m_rect[0].m_y = pos->m_y;
-	desc.m_rect[1].m_y = desc.m_rect[0].m_y + height;
+	cHudManager* mgr9 = m_manager;
+	size = *mgr9->m_positions.FUN_0042dd40(0x13);
+	size.m_x *= (1.0f / 3.0f);
+	cHudManager* mgr10 = m_manager;
+	desc.m_rect[1] = desc.m_rect[0] = *mgr10->m_positions.FUN_0042dd40(0x12);
+	desc.m_rect[1] += size;
 	*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(30);
 	for (i = 0; i < 3; i++) {
-		m_sprites[10 + i] = FUN_inline_MakeSprite(desc, 1);
-		desc.m_rect[0].m_x += width;
-		desc.m_rect[1].m_x += width;
+		m_sprites[10 + i] = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+		m_sprites[10 + i]->FUN_004b2e20(0);
+		m_sprites[10 + i]->FUN_004b3070(1);
+		desc.m_rect[0].m_x += size.m_x;
+		desc.m_rect[1].m_x += size.m_x;
 	}
 
 	if (g_unk0x53e3c0->m_unk0x04) {
-		FUN_inline_PlaceSprite(desc, m_manager->m_positions.FUN_0042dd40(8), m_manager->m_positions.FUN_0042dd40(9));
+		cHudManager* mgr11 = m_manager;
+		desc.m_rect[1] = desc.m_rect[0] = *mgr11->m_positions.FUN_0042dd40(8);
+		cHudManager* mgr12 = m_manager;
+		desc.m_rect[1] += *mgr12->m_positions.FUN_0042dd40(9);
 		*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(6);
 		desc.m_unk0x44 = 7;
-		desc.m_color = 0xffffff;
+		desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
 		desc.m_unk0x40 = 0;
 		desc.m_mode = 0;
-		m_sprites[9] = FUN_inline_MakeSprite(desc, 2);
+		m_sprites[9] = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+		m_sprites[9]->FUN_004b2e20(0);
+		m_sprites[9]->FUN_004b3070(2);
 	}
 
 	if (m_manager->m_unk0x3d0 == 0) {
 		int position = g_unk0x53e3c0->m_unk0x08 != 3 ? 0x14 : 0x3b;
-		FUN_inline_PlaceSprite(desc, m_manager->m_positions.FUN_0042dd40(position), m_manager->m_positions.FUN_0042dd40(0x15));
+		cHudManager* mgr13 = m_manager;
+		desc.m_rect[1] = desc.m_rect[0] = *mgr13->m_positions.FUN_0042dd40(position);
+		cHudManager* mgr14 = m_manager;
+		desc.m_rect[1] += *mgr14->m_positions.FUN_0042dd40(0x15);
 		*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(31);
-		m_sprites[13] = FUN_inline_MakeSprite(desc, 1);
+		m_sprites[13] = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+		m_sprites[13]->FUN_004b2e20(0);
+		m_sprites[13]->FUN_004b3070(1);
 
-		FUN_inline_PlaceSprite(desc, m_manager->m_positions.FUN_0042dd40(0xc), m_manager->m_positions.FUN_0042dd40(0xd));
+		cHudManager* mgr15 = m_manager;
+		desc.m_rect[1] = desc.m_rect[0] = *mgr15->m_positions.FUN_0042dd40(0xc);
+		cHudManager* mgr16 = m_manager;
+		desc.m_rect[1] += *mgr16->m_positions.FUN_0042dd40(0xd);
 		*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(7);
 		desc.m_unk0x44 = 7;
-		desc.m_color = 0xffffff;
+		desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
 		desc.m_unk0x40 = 0;
 		desc.m_mode = 1;
-		m_sprites[14] = FUN_inline_MakeSprite(desc, 2);
-		m_sprites[15] = FUN_inline_MakeSprite(desc, 2);
+		m_sprites[14] = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+		m_sprites[14]->FUN_004b2e20(0);
+		m_sprites[14]->FUN_004b3070(2);
+		m_sprites[15] = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+		m_sprites[15]->FUN_004b2e20(0);
+		m_sprites[15]->FUN_004b3070(2);
 
-		desc.m_rect[0] = sVec2(0.0f, 0.0f);
-		desc.m_rect[1] = sVec2(0.0f, 0.0f);
-		desc.m_rect[1] += *m_manager->m_positions.FUN_0042dd40(0x11);
+		desc.m_rect[0] = desc.m_rect[1] = sVec2(0.0f, 0.0f);
+		cHudManager* mgr17 = m_manager;
+		desc.m_rect[1] += *mgr17->m_positions.FUN_0042dd40(0x11);
 		*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(27);
 		desc.m_unk0x44 = 7;
 		desc.m_mode = 1;
-		m_sprites[16] = FUN_inline_MakeSprite(desc, 2);
+		m_sprites[16] = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+		m_sprites[16]->FUN_004b2e20(0);
+		m_sprites[16]->FUN_004b3070(2);
 
-		sVec2* corner;
-		int sizeIndex;
-		if (g_unk0x53e3c0->m_unk0x08 == 3) {
-			corner = m_manager->m_positions.FUN_0042dd40(0x41);
-			sizeIndex = 0x42;
+		if (g_unk0x53e3c0->m_unk0x08 != 3) {
+			cHudManager* mgr18 = m_manager;
+			desc.m_rect[1] = desc.m_rect[0] = *mgr18->m_positions.FUN_0042dd40(0xe);
+			cHudManager* mgr19 = m_manager;
+			desc.m_rect[1] += *mgr19->m_positions.FUN_0042dd40(0xf);
 		}
 		else {
-			corner = m_manager->m_positions.FUN_0042dd40(0xe);
-			sizeIndex = 0xf;
+			cHudManager* mgr20 = m_manager;
+			desc.m_rect[1] = desc.m_rect[0] = *mgr20->m_positions.FUN_0042dd40(0x41);
+			cHudManager* mgr21a = m_manager;
+			desc.m_rect[1] += *mgr21a->m_positions.FUN_0042dd40(0x42);
 		}
-		FUN_inline_PlaceSprite(desc, corner, m_manager->m_positions.FUN_0042dd40(sizeIndex));
-		desc.m_color = 0xffffff;
+		desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
 		*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(28);
 		desc.m_unk0x44 = 7;
 		desc.m_unk0x40 = 0;
 		desc.m_mode = 1;
-		m_sprites[17] = FUN_inline_MakeSprite(desc, 2);
+		m_sprites[17] = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+		m_sprites[17]->FUN_004b2e20(0);
+		m_sprites[17]->FUN_004b3070(2);
 
-		desc.m_rect[0] = sVec2(0.0f, 0.0f);
-		desc.m_rect[1] = sVec2(0.0f, 0.0f);
-		desc.m_rect[1] += *m_manager->m_positions.FUN_0042dd40(0x10);
+		desc.m_rect[0] = desc.m_rect[1] = sVec2(0.0f, 0.0f);
+		cHudManager* mgr21 = m_manager;
+		desc.m_rect[1] += *mgr21->m_positions.FUN_0042dd40(0x10);
 		*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(29);
 		desc.m_unk0x44 = 7;
-		desc.m_color = 0xffffff;
+		desc.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
 		desc.m_unk0x40 = 0;
 		desc.m_mode = 1;
 		for (i = 0; i < 8; i++) {
-			m_sprites[18 + i] = FUN_inline_MakeSprite(desc, 3);
+			m_sprites[18 + i] = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+			m_sprites[18 + i]->FUN_004b2e20(0);
+			m_sprites[18 + i]->FUN_004b3070(3);
 		}
 		desc.m_unk0x44 = 7;
 		desc.m_mode = 1;
 		for (i = 0; i < 8; i++) {
-			m_sprites[26 + i] = FUN_inline_MakeSprite(desc, 2);
+			m_sprites[26 + i] = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+			m_sprites[26 + i]->FUN_004b2e20(0);
+			m_sprites[26 + i]->FUN_004b3070(2);
 		}
 	}
 
 	if (m_manager->m_unk0x3d0 == (void*) 1) {
 		sOverlaySpriteDesc map;
-		map.m_rect[0] = *m_manager->m_positions.FUN_0042dd40(0x41);
-		map.m_rect[1] = map.m_rect[0];
-		map.m_rect[1] += *m_manager->m_positions.FUN_0042dd40(0x42);
-		map.m_uv[0] = sVec2(0.0f, 1.0f);
-		map.m_uv[1] = sVec2(1.0f, 0.0f);
+		sHudBonusMap bonus;
+		cHudManager* mgr22 = m_manager;
+		map.m_rect[1] = map.m_rect[0] = *mgr22->m_positions.FUN_0042dd40(0x41);
+		cHudManager* mgr23 = m_manager;
+		map.m_rect[1] += *mgr23->m_positions.FUN_0042dd40(0x42);
+		map.m_mode = 0;
+		map.m_uv[0].m_x = 0.0f;
+		map.m_uv[0].m_y = 1.0f;
+		map.m_uv[1].m_x = 1.0f;
+		map.m_uv[1].m_y = 0.0f;
 		int texture = g_renderer->FUN_004c0b70(g_unk0x53fc4c, 0, -1, 1, 1);
-		map.m_unk0x44 = 7;
-		map.m_color = 0xffffff;
 		map.m_texture = texture;
-		m_sprites[34] = g_overlayManager.FUN_004b33b0(&map);
+		map.m_unk0x44 = 7;
+		map.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
+		bonus.m_unk0x04 = m_sprites[34] = g_overlayManager.FUN_004b33b0(&map);
 		m_sprites[34]->FUN_004b2e20(0);
 		map.m_unk0x44 = 0;
 		map.m_color = 0xffffffff;
@@ -347,9 +490,7 @@ void cHud::FUN_004a2f10()
 			m_sprites[35 + i]->FUN_004b2e20(0);
 		}
 		m_sprites[57]->FUN_004b3070(3);
-		sHudBonusMap bonus;
 		bonus.m_unk0x00 = &m_sprites[36];
-		bonus.m_unk0x04 = m_sprites[34];
 		bonus.m_unk0x08 = &m_sprites[41];
 		bonus.m_unk0x0c = m_sprites[57];
 		bonus.m_unk0x10 = m_sprites[58];
@@ -368,9 +509,9 @@ void cHud::FUN_004a2f10()
 
 	// GLOBAL: LEGORACERS2 0x56bd38
 	// ?s_desc@?1??FUN_004a2f10@cHud@@QAEXXZ@4VsSoundDesc@@A
-	static sSoundDesc s_desc(m_name, sample, s_file);
+	static sHudSoundDesc s_desc(m_name, sample, s_file);
 
-	sound->VTable0x34(&s_desc, this, 0);
+	sound->VTable0x34((sSoundDesc*) &s_desc, this, 0);
 	m_unk0x1fc = sound->VTable0x44(this, &sample);
 }
 
