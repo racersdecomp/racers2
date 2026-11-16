@@ -12,6 +12,10 @@
 #include <string.h>
 #include <windows.h>
 
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x536ba8
+static const float c_pi = 3.1415927f;
+
 // Rounds with the FPU's current rounding mode (hand-written fistp, which is why the callers have
 // an ebp frame).
 inline int FUN_inline_DisplayFloatToInt(float p_f)
@@ -933,7 +937,7 @@ void cDisplay::VTable0x038(const sMatrix33* p_rot, const sVec3* p_pos)
 	world[3] = 0.0f;
 	world[15] = 1.0f;
 	angles.m_x = zero.m_x;
-	angles.m_y = g_pi * 0.5f;
+	angles.m_y = c_pi * 0.5f;
 	angles.m_z = zero.m_z;
 	float rotation[16];
 	FUN_004dddc0(&angles, rotation);

@@ -446,9 +446,10 @@ sD3DIndexBuffer* cDisplay::FUN_004e9e10(void* p_data, int p_count)
 			buffer->m_data = allocation;
 			buffer->m_buffer = 0;
 			buffer->m_alloc = alloc;
-			buffer->m_flags.m_bit1 = 0;
-			buffer->m_flags.m_bit2 = 0;
-			buffer->m_flags.m_bit0 = 1;
+			sD3DIndexBufferFlags& flags = buffer->m_flags; // match-only: the flag word load stays below the stores (Q6)
+			flags.m_bit1 = 0;
+			flags.m_bit2 = 0;
+			flags.m_bit0 = 1;
 
 			if (m_unk0xc7ed4 == 1) {
 				buffer->FUN_004e9ef0();
