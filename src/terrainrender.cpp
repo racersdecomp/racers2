@@ -486,6 +486,31 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	FUN_004dfec0((float*) &saved);
 }
 
+// One vertex from one height-field point (p_tableColours: diffuse from the 16-entry table, else the
+// nibble as alpha over white).
+inline void FUN_inline_TerrainVertex(sTerrainVertex* p_v, sTerrainPoint* p_point, int p_col, int p_tableColours)
+{
+	p_v->m_u = (float) p_col * g_unk0x6e4528;
+	p_v->m_x = ((float) p_col + g_unk0x6e4548) * g_unk0x6e4520;
+	p_v->m_y = (float) *(short*) &p_point->m_height * g_unk0x6e451c;
+	p_v->m_nx = (float) p_point->m_unk0x02 * g_unk0x6e4538;
+	p_v->m_ny = (float) p_point->m_unk0x03 * g_unk0x6e453c;
+	p_v->m_nz = (float) p_point->m_unk0x04 * g_unk0x6e4540;
+	if (p_tableColours) {
+		p_v->m_diffuse = g_unk0x54b0bc[p_point->m_nibbles & 0xf];
+	}
+	else {
+		p_v->m_diffuse = ((unsigned int) p_point->m_nibbles << 0x1c) | 0xffffff;
+	}
+}
+
+// The per-row values shared by a row of terrain vertices (depth and v coordinate).
+inline void FUN_inline_TerrainRow(sTerrainVertex* p_v, int p_row)
+{
+	p_v->m_v = (float) p_row * g_unk0x6e452c;
+	p_v->m_z = ((float) p_row + g_unk0x6e454c) * g_unk0x6e4520;
+}
+
 // Writes the vertices and the triangle strip indices of one terrain tile (level p_level) at the write
 // cursors; p_mode is the tile's flag byte shifted right once (7 = regular grid strip).
 // FUNCTION: LEGORACERS2 0x4eb530
@@ -496,32 +521,32 @@ void cDisplay::FUN_004eb530(char** p_cursor, sTerrainMip* p_mip, int p_level, in
 	int count = height * width;
 	int lastRow = height - 1;
 	sTerrainPoint* point = p_mip->m_data;
-	unsigned int base = (unsigned short) *p_vertexBase;
-	int next = width + base;
-	int rows = height << (p_level & 0x1f);
+	unsigned short base = (unsigned short) *p_vertexBase;
+	unsigned short next = width + base;
 	unsigned short* indices = (unsigned short*) ((char*) m_unk0xc7ee8->m_data + *p_indexPos * 2);
-	int step = 1 << (p_level & 0x1f);
-	int cols = width << (p_level & 0x1f);
+	int rows = height << p_level;
+	int step = 1 << p_level;
+	int cols = width << p_level;
+	sTerrainVertex rowVertex;
 	int row;
 	int col;
 
 	if (IsHardwareTnL() == 1) {
 		for (row = 0; row < rows; row += step) {
-			float z = ((float) row + g_unk0x6e454c) * g_unk0x6e4520;
-			float v = (float) row * g_unk0x6e452c;
+			FUN_inline_TerrainRow(&rowVertex, row);
 
 			for (col = 0; col < cols; col += step) {
-				sTerrainVertex* vertex = (sTerrainVertex*) *p_cursor;
+				FUN_inline_TerrainVertex((sTerrainVertex*) *p_cursor, point, col, 1);
 
-				vertex->m_u = (float) col * g_unk0x6e4528;
-				vertex->m_x = ((float) col + g_unk0x6e4548) * g_unk0x6e4520;
-				vertex->m_y = (float) (short) point->m_height * g_unk0x6e451c;
-				vertex->m_nx = (float) point->m_unk0x02 * g_unk0x6e4538;
-				vertex->m_ny = (float) point->m_unk0x03 * g_unk0x6e453c;
-				vertex->m_nz = (float) point->m_unk0x04 * g_unk0x6e4540;
-				vertex->m_diffuse = g_unk0x54b0bc[point->m_nibbles & 0xf];
-				vertex->m_z = z;
-				vertex->m_v = v;
+
+
+
+
+
+
+
+				((sTerrainVertex*) *p_cursor)->m_z = rowVertex.m_z;
+				((sTerrainVertex*) *p_cursor)->m_v = rowVertex.m_v;
 				point++;
 				*p_cursor += 0x24;
 			}
@@ -529,21 +554,20 @@ void cDisplay::FUN_004eb530(char** p_cursor, sTerrainMip* p_mip, int p_level, in
 	}
 	else {
 		for (row = 0; row < rows; row += step) {
-			float z = ((float) row + g_unk0x6e454c) * g_unk0x6e4520;
-			float v = (float) row * g_unk0x6e452c;
+			FUN_inline_TerrainRow(&rowVertex, row);
 
 			for (col = 0; col < cols; col += step) {
-				sTerrainVertex* vertex = (sTerrainVertex*) *p_cursor;
+				FUN_inline_TerrainVertex((sTerrainVertex*) *p_cursor, point, col, 0);
 
-				vertex->m_u = (float) col * g_unk0x6e4528;
-				vertex->m_x = ((float) col + g_unk0x6e4548) * g_unk0x6e4520;
-				vertex->m_y = (float) (short) point->m_height * g_unk0x6e451c;
-				vertex->m_nx = (float) point->m_unk0x02 * g_unk0x6e4538;
-				vertex->m_ny = (float) point->m_unk0x03 * g_unk0x6e453c;
-				vertex->m_nz = (float) point->m_unk0x04 * g_unk0x6e4540;
-				vertex->m_diffuse = ((unsigned int) point->m_nibbles << 0x1c) | 0xffffff;
-				vertex->m_z = z;
-				vertex->m_v = v;
+
+
+
+
+
+
+
+				((sTerrainVertex*) *p_cursor)->m_z = rowVertex.m_z;
+				((sTerrainVertex*) *p_cursor)->m_v = rowVertex.m_v;
 				point++;
 				*p_cursor += 0x24;
 			}
@@ -552,65 +576,20 @@ void cDisplay::FUN_004eb530(char** p_cursor, sTerrainMip* p_mip, int p_level, in
 
 	int prefix;
 
-	if (*p_indexPos == 0) {
+	if (*p_indexPos != 0) {
+		*indices = indices[-1];
+		prefix = 2;
+		indices++;
+		*indices++ = base;
+	}
+	else {
 		prefix = 0;
 	}
-	else {
-		prefix = 2;
-		indices[0] = indices[-1];
-		indices[1] = (unsigned short) base;
-		indices += 2;
-	}
 
-	if (p_mode == 7) {
-		unsigned int a = (unsigned short) base;
-		unsigned int pairs = (unsigned int) lastRow >> 1;
-		unsigned int b = (unsigned short) next;
-		int n;
-
-		do {
-			n = width;
-
-			do {
-				*(unsigned int*) indices = a;
-				*(unsigned int*) (indices + 1) = b;
-				a++;
-				n--;
-				b++;
-				indices += 2;
-			} while (n != 0);
-
-			b--;
-			*(unsigned int*) indices = b;
-			indices += 1;
-			a = b;
-			b += width;
-			n = width;
-
-			do {
-				*(unsigned int*) indices = a;
-				*(unsigned int*) (indices + 1) = b;
-				a--;
-				b--;
-				n--;
-				indices += 2;
-			} while (n != 0);
-
-			b++;
-			*(unsigned int*) indices = b;
-			indices += 1;
-			a = b;
-			b += width;
-			pairs--;
-		} while (pairs != 0);
-
-		*p_indexPos += prefix + (width * 2 + 1) * lastRow;
-	}
-	else {
+	if (p_mode != 7) {
+		// Triangle strip over the cells, skipping the cells whose flag (bit 7 of byte 5) is set: a run of
+		// skipped cells is bridged with degenerate triangles.
 		unsigned short* limit;
-		unsigned short* cur = indices;
-		unsigned int a = base;
-		unsigned int b = next;
 
 		if (prefix == 0) {
 			limit = indices;
@@ -619,79 +598,118 @@ void cDisplay::FUN_004eb530(char** p_cursor, sTerrainMip* p_mip, int p_level, in
 			limit = indices - 1;
 		}
 
+		unsigned short* start = indices;
 		sTerrainPoint* cell = p_mip->m_data + width + 1;
-		unsigned int prev = (cell->m_flags >> 7) & 1;
+		unsigned int prev = cell->m_flags >> 7;
 
-		if (0 < lastRow) {
+		if (lastRow > 0) {
 			int rowsLeft = lastRow;
 
 			do {
-				if (0 < width - 1) {
+				if (width - 1 > 0) {
 					int n = width - 1;
 
 					do {
-						unsigned int flag = (cell->m_flags >> 7) & 1;
+						unsigned int flag = cell->m_flags >> 7;
 
-						if (prev == flag) {
-							if (prev != 0) {
-								goto step;
-							}
-						}
-						else {
+						if (prev != flag) {
 							prev = flag;
 
-							if (flag != 0) {
-								*cur++ = (unsigned short) a;
-								*cur++ = (unsigned short) b;
-								goto step;
+							if (prev == 0) {
+								if (indices > limit) {
+									*indices = indices[-1];
+									indices++;
+									*indices++ = base;
+									*indices++ = base;
+									*indices++ = base;
+								}
 							}
-
-							if (limit < cur) {
-								*cur = cur[-1];
-								cur++;
-								*cur++ = (unsigned short) a;
-								*cur++ = (unsigned short) a;
-								*cur++ = (unsigned short) a;
+							else {
+								*indices++ = base;
+								*indices++ = next;
 							}
 						}
 
-						*cur++ = (unsigned short) a;
-						*cur++ = (unsigned short) b;
+						if (prev == 0) {
+							*indices++ = base;
+							*indices++ = next;
+						}
 
-					step:
 						cell++;
-						a++;
-						b++;
+						base++;
+						next++;
 						n--;
 					} while (n != 0);
 				}
 
 				if (prev == 0) {
-					*cur++ = (unsigned short) a;
-					*cur++ = (unsigned short) b;
+					*indices++ = base;
+					*indices++ = next;
 				}
 
 				cell++;
-				a++;
-				b++;
+				base++;
+				next++;
 				rowsLeft--;
 				prev = 1;
 			} while (rowsLeft != 0);
 		}
 
-		// Counted from after the 2-index join prefix (the original keeps that pointer, not the entry one).
-		int emitted = cur - indices;
+		int emitted = indices - start;
 
-		if (0 < emitted) {
-			*cur = cur[-1];
-			cur++;
-			*cur = cur[-1];
+		if (emitted > 0) {
+			*indices = indices[-1];
+			indices++;
+			*indices = indices[-1];
 			*p_indexPos += prefix + emitted + 2;
 			*p_vertexBase += count;
 			return;
 		}
 
 		*p_indexPos += 0;
+	}
+	else {
+		// Regular grid: one strip, a row pair at a time (forward, then back), written as dword pairs.
+		prefix += (width * 2 + 1) * lastRow;
+		__asm {
+			movzx eax, base
+			movzx ebx, next
+			mov edi, indices
+			mov edx, lastRow
+			shr edx, 1
+			mov ecx, width
+		forward:
+			mov dword ptr [edi], eax
+			mov dword ptr [edi + 2], ebx
+			add edi, 4
+			inc eax
+			inc ebx
+			dec ecx
+			jne forward
+			dec ebx
+			mov ecx, width
+			mov dword ptr [edi], ebx
+			add edi, 2
+			mov eax, ebx
+			add ebx, ecx
+		back:
+			mov dword ptr [edi], eax
+			mov dword ptr [edi + 2], ebx
+			add edi, 4
+			dec eax
+			dec ebx
+			dec ecx
+			jne back
+			inc ebx
+			mov ecx, width
+			mov dword ptr [edi], ebx
+			add edi, 2
+			mov eax, ebx
+			add ebx, ecx
+			dec edx
+			jne forward
+		}
+		*p_indexPos += prefix;
 	}
 
 	*p_vertexBase += count;

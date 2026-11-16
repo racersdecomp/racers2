@@ -6,6 +6,7 @@
   tools/queue.sh run [--once] [--push] [--ship-every N] [--loop SEC] [--no-ship] [--no-build]
   tools/queue.sh retry <id|branch>                 put a FAILED entry back in the queue (a new submit also works)
   tools/queue.sh cancel <id|branch>
+  tools/queue.sh front <id|branch>                 move a PENDING entry to the front (lowest seq; works with any runner)
 
 `run` (one runner at a time; lock with heartbeat and stale takeover) takes PENDING entries oldest first and
 runs `tools/land.py <commit>` on the integrator worktree (default ../lr2-wt/integrator or $LR2_INTEGRATOR),
@@ -23,7 +24,19 @@ aborted, a landed-but-unrecorded entry is marked LANDED, otherwise the entry goe
 State: $LR2_SHARED/notes/landq/ (override: LR2_LANDQ): e/<id>.json one file per submission, ledger.md one
 line per finished entry (the coordinator only needs `grep FAILED notes/landq/ledger.md`), log-<id>.txt per
 land, runner.lock.
+
+Runner control (auto1; read by runners started from this version on - a runner keeps the code it was started with):
+  notes/landq/STOP          the runner exits cleanly after the current entry (and removes the file)
+  notes/landq/config.json   re-read every loop: {"ship_every": N (0 = only when drained), "no_ship": false,
+                            "priority": ["w/ctools", "w/guard*", "tools-only"]}  PENDING entries whose branch matches
+                            a pattern (fnmatch) go first, in pattern order, oldest first within a pattern;
+                            "tools-only" = the branch's own diff touches only tools/, docs/ and *.md files.
+Shipping is safe to repeat: tools/ship.py skips a commit ships.json already has as verified (and pushed), so the
+runner's drain-ship and the tools/shipwatch.py sidecar never verify the same commit twice. With land gating
+(tools/land.py) the integrator worktree is on a detached candidate during a land; submit/recover read the
+branch ref (refs/heads/integration), not HEAD, and recover() restores the branch after a killed land.
 """
+import fnmatch
 import json
 import os
 import re
@@ -50,6 +63,9 @@ QDIR = os.environ.get('LR2_LANDQ') or os.path.join(SHARED, 'notes', 'landq')
 EDIR = os.path.join(QDIR, 'e')
 LEDGER = os.path.join(QDIR, 'ledger.md')
 LOCK = os.path.join(QDIR, 'runner.lock')
+STOP = os.path.join(QDIR, 'STOP')
+CONFIG = os.path.join(QDIR, 'config.json')
+MARKER = 'LR2_LAND_CANDIDATE'   # written by tools/land.py while a land runs on a detached candidate
 
 
 def integrator():
@@ -59,6 +75,24 @@ def integrator():
 def git(*a, cwd=None):
     p = subprocess.run(['git'] + list(a), cwd=cwd or SHARED, capture_output=True, text=True, errors='replace')
     return p.returncode, p.stdout.strip(), p.stderr.strip()
+
+
+def land_marker(integ):
+    gd = git('rev-parse', '--absolute-git-dir', cwd=integ)[1]
+    p = os.path.join(gd, MARKER) if gd else ''
+    try:
+        return json.load(open(p))
+    except Exception:
+        return None
+
+
+def target_ref(integ):
+    """The integration branch of the integrator worktree: HEAD when attached; during a gated land (detached candidate)
+    the branch named in land.py's marker. Never the candidate itself."""
+    if git('symbolic-ref', '-q', 'HEAD', cwd=integ)[0] == 0:
+        return 'HEAD'
+    m = land_marker(integ)
+    return 'refs/heads/' + m['target'] if m and m.get('target') else 'HEAD'
 
 
 def now():
@@ -126,7 +160,7 @@ def cmd_submit(a):
             if st:
                 print('queue: WARNING %s has uncommitted tracked changes; only the committed tip %s is queued' % (cur, sha[:7]))
     integ = integrator()
-    if os.path.isdir(integ) and git('merge-base', '--is-ancestor', sha, 'HEAD', cwd=integ)[0] == 0:
+    if os.path.isdir(integ) and git('merge-base', '--is-ancestor', sha, target_ref(integ), cwd=integ)[0] == 0:
         print('queue: %s (%s) is already contained in the integration branch; nothing to land' % (branch, sha[:7]))
         return 0
     es = load_all()
@@ -158,7 +192,14 @@ def cmd_status(a):
         done = [e for e in es if e['status'] not in ('PENDING', 'RUNNING')][-15:]
         show = sorted([e for e in es if e['status'] in ('PENDING', 'RUNNING')] + done, key=lambda e: e['seq'])
     h = lock_holder()
-    print('runner: %s' % ('pid %s since %s' % (h['pid'], h['since']) if h else 'not running'))
+    print('runner: %s%s' % ('pid %s since %s' % (h['pid'], h['since']) if h else 'not running',
+                            '  [STOP requested]' if os.path.exists(STOP) else ''))
+    try:
+        sw = json.load(open(os.path.join(QDIR, 'shipwatch.lock', 'holder.json')))
+        if time.time() - os.path.getmtime(os.path.join(QDIR, 'shipwatch.lock', 'holder.json')) < STALE_S:
+            print('shipwatch: pid %s since %s' % (sw.get('pid'), sw.get('since')))
+    except Exception:
+        pass
     print('open: %d pending, %d running; failed: %d' % tuple(len([e for e in es if e['status'] == s]) for s in ('PENDING', 'RUNNING', 'FAILED')))
     for e in show:
         print('  %-10s %s %-26s %s %s%s%s' % (e['status'], e['id'][-6:], e['branch'], e['commit'][:7], e['time'][5:16],
@@ -178,6 +219,24 @@ def cmd_retry(a):
     e['status'], e['reason'] = 'PENDING', ''
     save(e)
     print('queue: %s back in the queue @ %s' % (e['branch'], e['commit'][:7]))
+    return 0
+
+
+def cmd_front(a):
+    e = find(a[0]) if a else None
+    if e and e['status'] != 'PENDING':
+        # find() returns the newest entry of a branch; prefer its PENDING one
+        p = [x for x in load_all() if x['branch'] == e['branch'] and x['status'] == 'PENDING']
+        e = p[-1] if p else e
+    if not e or e['status'] != 'PENDING':
+        print('queue: no such PENDING entry')
+        return 2
+    pend = [x for x in load_all() if x['status'] == 'PENDING' and x['id'] != e['id']]
+    if pend and min(x['seq'] for x in pend) < e['seq']:
+        e['seq'] = min(x['seq'] for x in pend) - 1
+    e['fronted'] = now()
+    save(e)
+    print('queue: %s @ %s is now first in the queue (id %s)' % (e['branch'], e['commit'][:7], e['id'][-6:]))
     return 0
 
 
@@ -254,10 +313,22 @@ def heartbeat(stop):
 
 def recover(integ):
     """After a runner crash RUNNING entries have no runner: restore the integration tree, then mark/requeue them."""
+    gd = git('rev-parse', '--absolute-git-dir', cwd=integ)[1]
+    m = land_marker(integ)
+    if m and m.get('target') and not (m.get('pid') and pid_alive(int(m['pid']))):
+        # a gated land was killed: the candidate was never published; discard it and check the branch out again
+        if os.path.exists(os.path.join(gd, 'MERGE_HEAD')):
+            git('merge', '--abort', cwd=integ)
+        git('reset', '-q', '--hard', cwd=integ)
+        git('checkout', '-q', '-f', m['target'], cwd=integ)
+        try:
+            os.remove(os.path.join(gd, MARKER))
+        except OSError:
+            pass
+        print('queue: discarded the unfinished land candidate; %s checked out again' % m['target'])
     run = [e for e in load_all() if e['status'] == 'RUNNING']
     if not run:
         return
-    gd = git('rev-parse', '--absolute-git-dir', cwd=integ)[1]
     if os.path.exists(os.path.join(gd, 'MERGE_HEAD')):
         git('merge', '--abort', cwd=integ)
     for e in run:
@@ -318,6 +389,61 @@ def ship(integ, push):
     return rc == 0
 
 
+_cfg = {'mtime': None, 'data': {}}
+_tools_only = {}
+
+
+def config():
+    """notes/landq/config.json, re-read when it changes; {} when missing or unreadable"""
+    try:
+        mt = os.path.getmtime(CONFIG)
+    except OSError:
+        return {}
+    if mt != _cfg['mtime']:
+        try:
+            _cfg['data'] = json.load(open(CONFIG))
+        except Exception as ex:
+            print('queue: config.json unreadable (%s); ignored' % ex, flush=True)
+            _cfg['data'] = {}
+        _cfg['mtime'] = mt
+    return _cfg['data'] if isinstance(_cfg['data'], dict) else {}
+
+
+def tools_only(e, integ):
+    key = e['commit']
+    if key not in _tools_only:
+        rc, mb, _ = git('merge-base', e['commit'], target_ref(integ), cwd=integ)
+        rc2, files, _ = git('diff', '--name-only', mb, e['commit'], cwd=integ) if not rc else (1, '', '')
+        fl = files.splitlines()
+        _tools_only[key] = bool(fl) and not rc2 and all(
+            f.startswith('tools/') or f.startswith('docs/') or f.endswith('.md') for f in fl)
+    return _tools_only[key]
+
+
+def pick(pend, integ, cfg):
+    """next entry: config priority patterns first (in pattern order), then oldest seq"""
+    pats = cfg.get('priority') or []
+
+    def rank(e):
+        for i, p in enumerate(pats):
+            if (p == 'tools-only' and tools_only(e, integ)) or (p != 'tools-only' and fnmatch.fnmatchcase(e['branch'], p)):
+                return i
+        return len(pats)
+    return min(pend, key=lambda x: (rank(x), x['seq']))
+
+
+def stop_requested():
+    if os.path.exists(STOP):
+        try:
+            os.remove(STOP)
+        except OSError:
+            pass
+        ledger('RUNNER pid %d stopped by notes/landq/STOP' % os.getpid())
+        print('queue: STOP file found; exiting', flush=True)
+        return True
+    return False
+
+
 def cmd_run(a):
     once, push, nobuild, noship = ('--once' in a), ('--push' in a), ('--no-build' in a), ('--no-ship' in a)
     every = int(a[a.index('--ship-every') + 1]) if '--ship-every' in a else 0
@@ -336,19 +462,26 @@ def cmd_run(a):
     try:
         recover(integ)
         while True:
+            if stop_requested():
+                break
+            cfg = config()
+            ev = int(cfg.get('ship_every', every) or 0)
+            ns = noship or bool(cfg.get('no_ship'))
             pend = [e for e in load_all() if e['status'] == 'PENDING']
             if not pend:
-                if since_ship and not noship:
+                if since_ship and not ns:
                     ship(integ, push)
                     since_ship = 0
                 if loop:
-                    time.sleep(loop)
+                    t_end = time.time() + loop
+                    while time.time() < t_end and not os.path.exists(STOP):
+                        time.sleep(min(5, max(0.1, t_end - time.time())))
                     continue
                 break
-            e = min(pend, key=lambda x: x['seq'])
+            e = pick(pend, integ, cfg)
             if land_one(e, integ, nobuild):
                 since_ship += 1
-                if every and since_ship >= every and not noship:
+                if ev and since_ship >= ev and not ns:
                     ship(integ, push)
                     since_ship = 0
             if once:
@@ -361,7 +494,8 @@ def cmd_run(a):
 
 def main():
     a = sys.argv[1:]
-    f = {'submit': cmd_submit, 'status': cmd_status, 'run': cmd_run, 'retry': cmd_retry, 'cancel': cmd_cancel}.get(a[0]) if a else None
+    f = {'submit': cmd_submit, 'status': cmd_status, 'run': cmd_run, 'retry': cmd_retry, 'cancel': cmd_cancel,
+         'front': cmd_front}.get(a[0]) if a else None
     if not f:
         print(__doc__)
         return 2

@@ -9,11 +9,24 @@ import bisect
 import csv
 import json
 import os
+import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHARED = os.environ.get('LR2_SHARED', ROOT)
 OUT = os.path.join(SHARED, 'notes', 'progress')
 GAME_END = 0x519E90
+
+
+
+def equiv_names(notes):
+    """notes/equiv_full<N>.json names, newest (highest N) first: the scripts use the first that exists"""
+    import glob
+    found = []
+    for p in glob.glob(os.path.join(notes, 'equiv_full*.json')):
+        m = re.match(r'equiv_full(\d+)\.json$', os.path.basename(p))
+        if m:
+            found.append((int(m.group(1)), os.path.basename(p)))
+    return [n for _, n in sorted(found, reverse=True)]
 
 
 def main():
@@ -32,7 +45,7 @@ def main():
         if m == 1.0:   # exact only, the same rule as the headline count
             exact.add(a)
     equiv = set()
-    for name in ('equiv_full4.json', 'equiv_full3.json', 'equiv_full2.json'):
+    for name in equiv_names(os.path.join(SHARED, 'notes')):
         p = os.path.join(SHARED, 'notes', name)
         if os.path.exists(p):
             for e in json.load(open(p))['results']:
