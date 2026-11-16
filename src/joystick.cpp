@@ -6,6 +6,10 @@
 #pragma comment(lib, "dinput8.lib")
 #pragma comment(lib, "dxguid.lib")
 
+// LIBRARY data of dinput8/dxguid, named so reccmp pairs the original's copy.
+// GLOBAL: LEGORACERS2 0x53ae04
+// c_dfDIJoystick
+
 // The DirectInput joystick and its force-feedback effects (0x4ec650 - 0x4ee6b0). The unit starts
 // with the maths.h initialiser (0x4ec650 thunk, 0x4ec660).
 

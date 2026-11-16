@@ -8,6 +8,9 @@
 #include "image.h"
 #include "memmanager.h"
 
+// LIBRARY: LEGORACERS2 0x52ded6
+// __strupr
+
 #include <d3dx8tex.h>
 #include <stdlib.h>
 #include <string.h>

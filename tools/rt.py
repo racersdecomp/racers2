@@ -311,9 +311,22 @@ def bmp_to_png(bmp, png, scale=2):
                     + chunk(b"IDAT", zlib.compress(bytes(raw), 6)) + chunk(b"IEND", b""))
 
 
+def env_key_text():
+    """The LR2HOOK_* / LR2LAUNCH_* environment as part of a cache key; a file named by LR2HOOK_AUTOSTEER counts by
+    its content (rt7: tuning the waypoint file must not hit stale results)."""
+    env = " ".join(f"{k}={v}" for k, v in sorted(os.environ.items()) if k.startswith(("LR2HOOK_", "LR2LAUNCH_")))
+    steer = os.environ.get("LR2HOOK_AUTOSTEER")
+    if steer:
+        try:
+            env += " steer=" + hashlib.sha1(Path(steer).read_bytes()).hexdigest()[:12]
+        except OSError:
+            pass
+    return env
+
+
 def cache_key(syms, text, timeout, nodll=False, args_game=None):
     args_game = GAME_ARGS if args_game is None else args_game
-    env = " ".join(f"{k}={v}" for k, v in sorted(os.environ.items()) if k.startswith(("LR2HOOK_", "LR2LAUNCH_")))
+    env = env_key_text()
     return hashlib.sha1(f"{syms.stamp}|{timeout}|{nodll}|{' '.join(args_game)}|{env}|{text}".encode()).hexdigest()[:16]
 
 
@@ -523,7 +536,7 @@ def _launch_ours(timeout, tag, shot, use_cache, args_game, keys, close, shots):
     sb = o["sb"]
     RTDIR.mkdir(parents=True, exist_ok=True)
     args_game = list(GAME_ARGS if args_game is None else args_game)
-    env_key = " ".join(f"{k}={v}" for k, v in sorted(os.environ.items()) if k.startswith(("LR2HOOK_", "LR2LAUNCH_")))
+    env_key = env_key_text()
     ident = f"ours|{sb.EXE.stat().st_mtime}|{(sb.SBDIR / 'lr2tap.dll').stat().st_mtime}|{timeout}|{' '.join(args_game)}|{env_key}|{keys}|{close}|{json.dumps(shots, sort_keys=True)}|{PROBE}|{EXPECT}|{TRACE}|{TRACE_EVERY}"
     key = "ours-" + hashlib.sha1(ident.encode()).hexdigest()[:16]
     if use_cache and not shot and not SHOTS:
@@ -545,6 +558,8 @@ def _launch_ours(timeout, tag, shot, use_cache, args_game, keys, close, shots):
     elif SHOTS:
         env["LR2HOOK_SHOTS"] = SHOTS
         env["LR2HOOK_SHOTDIR"] = str(rd)
+    if os.environ.get("LR2HOOK_AUTOSTEER"):  # (rt7) autosteer's state reads: our exe's addresses
+        env["LR2HOOK_STEER_AT"] = o["data"].translate_expr("0x554450;0x554474>0x58;0x554474>0x64>0x140")
     if TRACE:
         (rd / "trace.spec").write_text(_ours_trace(TRACE))
         env.update(LR2HOOK_TRACE=str(rd / "trace.spec"), LR2HOOK_TRACEOUT=str(rd / "trace.txt"),
@@ -1055,6 +1070,14 @@ SCENARIOS = {
     # demo: no input; after 45 s idle on the main menu the attract mode starts AI-only demo races that cycle the
     # worlds (Mars at ~90 s, Arctic at ~210 s of game time); race state 3 = demo racing.
     "demo": ("/windowed", "", 240, "attract-mode demo races (AI only, other worlds)", True),
+    # (rt7) fullrace: the race scenario's menu path, then lr2hook's autosteer (LR2HOOK_AUTOSTEER, hook/hookmain.cpp)
+    # drives the player round Sandy Bay along an AI racer's lap (tools/steer/sandybay.txt) to the finish and the
+    # results screen. The decision is a function of the presented state, so fixed-step runs stay deterministic.
+    "fullrace": ("/windowed", _TO_RACE, 260, "arcade race Sandy Bay driven to the finish (autosteer)", True),
+}
+# Extra lr2hook environment per scenario (rt7).
+_SCENARIO_ENV = {
+    "fullrace": {"LR2HOOK_AUTOSTEER": str(Path(__file__).resolve().parent / "steer" / "sandybay.txt")},
 }
 # Scenarios whose "reached" is checked by a memory probe at the timeout (mode 4 = race; race state 2 / 3 = demo).
 _PROBES = {
@@ -1062,6 +1085,7 @@ _PROBES = {
     "pause": _RACE_PROBE,
     "twoplayer": _RACE_PROBE,
     "demo": ("0x554450;0x554474>0x58", ["0x554450=4"]),
+    "fullrace": ("0x554450;0x554474>0x58", ["0x554450=4", "0x554474>0x58=6"]),  # race over: state 2 racing -> 4 finished -> 6 results
 }
 
 
@@ -1083,6 +1107,8 @@ def cmd_scenario(a):
         return 2 if a.name != "list" else 0
     global GAME_ARGS
     args, keys, timeout, what, fast = SCENARIOS[a.name]
+    for k, v in _SCENARIO_ENV.get(a.name, {}).items():
+        os.environ.setdefault(k, v)
     if a.fast is None:
         set_clock(fast=fast)
     global PROBE, EXPECT
@@ -1151,6 +1177,7 @@ RUNTIME_ROWS = {  # scenario: (order, title, reached when the scenario passes)
     "options": (7, "Options screens", "the game options screens (sound, controls, catch up)"),
     "twoplayer": (8, "2-player race", "a 2-player split-screen arcade race"),
     "demo": (9, "Demo races", "attract-mode demo races on Mars and Arctic (AI only, several laps)"),
+    "fullrace": (10, "Full race", "the finish of an arcade race (Sandy Bay, player autosteered) and its results"),
 }
 
 
@@ -1382,6 +1409,8 @@ def scenario_env(name, extra_keys=None, fixed_step=True):
     if name not in SCENARIOS:
         die(f"unknown scenario {name}")
     args, keys, timeout, what, fast = SCENARIOS[name]
+    for k, v in _SCENARIO_ENV.get(name, {}).items():
+        os.environ.setdefault(k, v)
     if "LR2HOOK_FASTSTART" not in os.environ and fast:
         set_clock(fast=True)
     if keys or extra_keys:

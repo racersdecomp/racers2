@@ -66,6 +66,10 @@ sKillBoxCorners g_killBoxCorners;
 const unsigned short g_killBoxIndices[36] = {0, 1, 2, 2, 3, 0, 6, 5, 4, 7, 6, 4, 2, 6, 7, 2, 7, 3,
 											 4, 5, 1, 0, 4, 1, 5, 6, 2, 5, 2, 1, 4, 3, 7, 0, 3, 4};
 
+// This unit's pi, in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it.
+// GLOBAL: LEGORACERS2 0x535d0c
+static const float c_pi = 3.1415927f;
+
 // Turn angle of FUN_004b73d0, in degrees.
 // GLOBAL: LEGORACERS2 0x535f70
 const float g_aiTurnDegrees = 45.0f;
@@ -444,10 +448,6 @@ short g_aiQuadTexture;
 // FUNCTION: LEGORACERS2 0x4b57f0
 cAIQuad::cAIQuad(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_model(0)
 {
-	sVec3* p = m_corners;
-	for (int i = 4; i > 0; i--) {
-		*p++ = g_unk0x6e4e20;
-	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b5a50
@@ -461,7 +461,7 @@ void cAIQuad::FUN_004a2f10()
 	if (FUN_0049a760()->VTable0x14()) {
 		sAIQuadDesc* desc = (sAIQuadDesc*) m_desc;
 		for (int i = 0; i < 4; i++) {
-			m_corners[i] = desc->m_corners[i];
+			(sVec3&) m_corners[i] = desc->m_corners[i];
 		}
 
 		m_unk0x8c = desc->m_unk0x64;
@@ -480,7 +480,7 @@ void cAIQuad::FUN_004a2f10()
 
 	sAIQuadDesc* desc = (sAIQuadDesc*) m_desc;
 	for (int i = 0; i < 4; i++) {
-		m_corners[i] = desc->m_corners[i];
+		(sVec3&) m_corners[i] = desc->m_corners[i];
 	}
 
 	m_unk0x8c = desc->m_unk0x64;
@@ -1424,7 +1424,7 @@ float cAIAgent::FUN_004b7250(sVec3* p_target, float p_radius)
 // FUNCTION: LEGORACERS2 0x4b73d0
 int cAIAgent::FUN_004b73d0(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis)
 {
-	float angle = g_pi * g_unk0x530c58;
+	float angle = c_pi * g_unk0x530c58;
 	angle *= g_aiTurnDegrees;
 	sVec3 v = *p_pos;
 	v.FUN_004a4c80();

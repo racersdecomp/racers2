@@ -151,10 +151,10 @@ void cCorkscrew::FUN_004a2f10()
 	// The drill and the spinner are named after the weapon.
 	strcpy(g_unk0x573eb8.m_parentName.m_name, m_name.m_name);
 	strcpy(g_unk0x573eb8.m_name.m_name, m_name.m_name);
-	strcpy(g_unk0x573eb8.m_name.m_name + strlen(g_unk0x573eb8.m_name.m_name), "Drill");
+	strcat(g_unk0x573eb8.m_name.m_name, "Drill");
 	strcpy(g_unk0x573a80.m_parentName.m_name, g_unk0x573eb8.m_name.m_name);
 	strcpy(g_unk0x573a80.m_name.m_name, g_unk0x573eb8.m_name.m_name);
-	strcpy(g_unk0x573a80.m_name.m_name + strlen(g_unk0x573a80.m_name.m_name), "SPN");
+	strcat(g_unk0x573a80.m_name.m_name, "SPN");
 
 	if (!(m_flags & 0x800000)) {
 		cSoundManagerBase* sound = FUN_004af2f0(1);
@@ -239,34 +239,44 @@ void cCorkscrew::FUN_004a2f10()
 
 	FUN_004b9830((cUnk0x4d7eb0*) cMobileBody::m_unk0x08);
 	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x208->cMobileBody::m_unk0x08);
-	m_flags = (m_flags & 0xffe09fff) | 0x8000;
+	unsigned int& flags = m_flags;
+	flags = (flags & 0xffe09fff) | 0x8000;
 	m_unk0x1f4->FUN_004a2f10();
 	m_unk0x1f8->FUN_004a2f10();
 
-	unsigned int& drillFlags = m_unk0x1f4->m_flags;
-	if ((drillFlags & 8) != 8) {
-		drillFlags |= 8;
+	{
+		unsigned int& flags = m_unk0x1f4->m_flags;
+		if ((flags & 8) != 8) {
+			flags |= 8;
 
-		if (!(drillFlags & 8)) {
-			drillFlags |= 0x2000000;
+			if (!(flags & 8)) {
+				flags |= 0x2000000;
+			}
 		}
 	}
-
-	if ((drillFlags & 4) != 4) {
-		drillFlags |= 4;
+	{
+		unsigned int& flags = m_unk0x1f4->m_flags;
+		if ((flags & 4) != 4) {
+			flags |= 4;
+		}
 	}
-
-	if ((drillFlags & 2) != 2) {
-		drillFlags |= 2;
+	{
+		unsigned int& flags = m_unk0x1f4->m_flags;
+		if ((flags & 2) != 2) {
+			flags |= 2;
+		}
 	}
-
-	unsigned int& sensorFlags = m_unk0x208->m_flags;
-	if ((sensorFlags & 2) != 2) {
-		sensorFlags |= 2;
+	{
+		unsigned int& flags = m_unk0x208->m_flags;
+		if ((flags & 2) != 2) {
+			flags |= 2;
+		}
 	}
-
-	if ((sensorFlags & 4) != 4) {
-		sensorFlags |= 4;
+	{
+		unsigned int& flags = m_unk0x208->m_flags;
+		if ((flags & 4) != 4) {
+			flags |= 4;
+		}
 	}
 
 	sVec3 up;
@@ -286,7 +296,7 @@ void cCorkscrew::FUN_004a2fe0()
 	m_unk0x1f8->FUN_004a2fe0();
 	m_unk0x1f4->FUN_004a2fe0();
 	m_unk0x208->FUN_004a2fe0();
-	cGeneralMobile::FUN_004a2fe0();
+	cWeapon::FUN_004a2fe0();
 	g_renderer->FUN_004c0ee0(m_unk0x218[3], 1);
 	g_renderer->FUN_004c0ee0(m_unk0x218[2], 1);
 	g_renderer->FUN_004c0ee0(m_unk0x218[1], 1);
@@ -384,12 +394,14 @@ void cCorkscrew::VTable0x5c()
 
 	sMatrix33 mat;
 	mat.FUN_004a4d30(m_unk0x190->VTable0x58());
-	m_unk0x1ac.m_x = mat.m_m[0][0];
-	m_unk0x1ac.m_y = mat.m_m[1][0];
-	m_unk0x1ac.m_z = mat.m_m[2][0];
-	m_unk0x1c4.m_x = mat.m_m[0][1];
-	m_unk0x1c4.m_y = mat.m_m[1][1];
-	m_unk0x1c4.m_z = mat.m_m[2][1];
+	// rt7, REAL BUG: the original reads columns 1 and 2 (mat + 4 / + 0x10 / + 0x1c and + 8 / + 0x14 / + 0x20);
+	// we read columns 0 and 1 (the demo's first divergence on Mars, frame 6544)
+	m_unk0x1ac.m_x = mat.m_m[0][1];
+	m_unk0x1ac.m_y = mat.m_m[1][1];
+	m_unk0x1ac.m_z = mat.m_m[2][1];
+	m_unk0x1c4.m_x = mat.m_m[0][2];
+	m_unk0x1c4.m_y = mat.m_m[1][2];
+	m_unk0x1c4.m_z = mat.m_m[2][2];
 	m_unk0x1c4.m_x = m_unk0x1c4.m_x * g_unk0x53371c;
 	m_unk0x1c4.m_y = m_unk0x1c4.m_y * g_unk0x53371c;
 	m_unk0x1c4.m_z = m_unk0x1c4.m_z * g_unk0x53371c;
