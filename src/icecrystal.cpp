@@ -348,7 +348,7 @@ int cIceCrystal::VTable0x18(float p_time)
 		case 2: {
 			float t = p_time + m_unk0x18c;
 			m_unk0x18c = t;
-			m_unk0x9d8 = (1.0f / g_unk0x53373c) * t * g_unk0x53374c;
+			m_unk0x9d8 = (t * (1.0f / g_unk0x53373c)) * g_unk0x53374c;
 
 			if (g_unk0x53373c < t) {
 				m_unk0x18c = 0.0f;

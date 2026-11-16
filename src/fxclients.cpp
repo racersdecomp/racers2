@@ -268,7 +268,7 @@ void cFxBurst::VTable0x0c(int p_a)
 	for (int i = 16; i != 0; i--) {
 		float s = (float) sin(phase);
 		*(int*) (c - 1) = m_color;
-		float level = ((s * 0.5f + 0.5f) * a + b) * 255.0f;
+		float level = ((((0.5f * s) + 0.5f) * a) + b) * 255.0f;
 		unsigned int v = FUN_inline_FxFloatToInt(level);
 		if ((v & 0x80000000) == 0) {
 			if (v > 0xff) {

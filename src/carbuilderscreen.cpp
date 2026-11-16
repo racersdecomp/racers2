@@ -1730,7 +1730,7 @@ void cCarBuilderScreen::FUN_00469c50(float p_dt)
 	b.m_z = base.m_z + zoom;
 	a.m_x = base.m_x + off.m_x + g_unk0x571488.m_x * dist;
 	a.m_y = off.m_y + g_unk0x571488.m_y * dist + b.m_y;
-	a.m_z = dist * g_unk0x571488.m_z + off.m_z + b.m_z;
+	a.m_z = ((dist * g_unk0x571488.m_z) + off.m_z) + b.m_z;
 	b.m_x = off.m_x + base.m_x;
 	b.m_y = off.m_y + b.m_y;
 	b.m_z = off.m_z + b.m_z;

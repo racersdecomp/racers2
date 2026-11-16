@@ -56,12 +56,12 @@ int sTgaImage::FUN_004f54a0(const char* p_name, int p_unused)
 		}
 	}
 
-	m_unk0x0c = header.m_bpp;
-	m_height = header.m_height;
 	m_width = header.m_width;
-	m_flagBits = (header.m_mapLength & 0x1ff) ^ (m_flagBits & 0xfe00);
+	m_height = header.m_height;
+	m_unk0x0c = header.m_bpp;
+	m_flagBits = ((((unsigned char*) &header.m_mapLength)[0] | ((unsigned char*) &header.m_mapLength)[1] << 8) & 0x1ff) ^ (m_flagBits & 0xfe00);
 
-	if (FUN_0049a760()->VTable0x14() && header.m_idLength > 0x100) {
+	if (FUN_0049a760()->VTable0x14() && header.m_idLength > sizeof(id)) {
 		FUN_004ab2a0("ID field too large in TGA");
 	}
 	file.FUN_004a2290(id, header.m_idLength, 1);
@@ -74,9 +74,10 @@ int sTgaImage::FUN_004f54a0(const char* p_name, int p_unused)
 			info = &defaults;
 		}
 	}
-	m_unk0x0d = (unsigned char) info->m_levels;
-	m_flagBits = (((((info->m_flag11 & 1) << 1) | (info->m_flag10 & 1)) << 1 | (info->m_flag9 & 1)) << 9) |
-				 (m_flagBits & 0xf1ff);
+	int bits = (((((info->m_flag11 & 1) << 1) | (info->m_flag10 & 1)) << 1 | (info->m_flag9 & 1)) << 9);
+	m_flagBits = bits | (m_flagBits & 0xf1ff);
+	int levels = info->m_levels;
+	m_unk0x0d = levels;
 
 	if (header.m_bpp == 8) {
 		m_unk0x10 = 2;
@@ -84,10 +85,11 @@ int sTgaImage::FUN_004f54a0(const char* p_name, int p_unused)
 		m_palette = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(0x400, "Palette Data TGA::LoadFile");
 		m_data = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(FUN_inline_DataSize(), "BitMap Data TGA::LoadFile");
 		file.FUN_004a2290(m_palette, (m_flagBits & 0x1ff) * (header.m_mapEntrySize >> 3), 1);
-		int entry = header.m_mapEntrySize >> 3;
-		remaining -= (m_flagBits & 0x1ff) * entry;
-		if (header.m_mapEntrySize == 0x18) {
+		remaining -= (m_flagBits & 0x1ff) * (header.m_mapEntrySize >> 3);
+		switch (header.m_mapEntrySize) {
+		case 0x18: {
 			// Expand the 3-byte entries to 4 bytes in place, last first.
+			int entry = header.m_mapEntrySize >> 3;
 			unsigned char* src = m_palette + entry * 0xff;
 			unsigned char* dst = m_palette + 0x3fc;
 			int n = 0x100;
@@ -107,13 +109,17 @@ int sTgaImage::FUN_004f54a0(const char* p_name, int p_unused)
 			if (*(unsigned int*) (m_palette + 0x3fc) == 0xff000000) {
 				m_palette[0x3ff] = 0;
 			}
+			break;
 		}
-		else if (header.m_mapEntrySize != 0x20) {
+		case 0x20:
+			break;
+		default:
 			if (FUN_0049a760()->VTable0x14() && header.m_imageType != 3) {
 				FUN_004ab2a0("'%s' has %d bits per colour map entry (which is bad)", p_name, header.m_mapEntrySize);
 			}
+			break;
 		}
-		file.FUN_004a2290(m_data, min(remaining, FUN_inline_DataSize()), 1);
+		file.FUN_004a2290(FUN_inline_Level(0), min(remaining, FUN_inline_DataSize()), 1);
 	}
 	else {
 		m_flagBits &= 0xfe00;
@@ -132,9 +138,9 @@ int sTgaImage::FUN_004f54a0(const char* p_name, int p_unused)
 // FUNCTION: LEGORACERS2 0x4f59c0
 void sTgaImage::FUN_004f59c0()
 {
-	if (m_unk0x0d == 1) {
-	}
-	unsigned char* data = m_data;
+	// The pixel pointer goes through the mip-level accessor (orig: its dead `cmp al, 1`).
+
+	unsigned char* data = FUN_inline_Level(0);
 	if (data != 0) {
 		cMemManager::GetInstance()->Free(data);
 		m_data = 0;
@@ -210,7 +216,7 @@ int sTgaImage::FUN_004f5a10(const char* p_name)
 				file.Write(m_palette + i * 4, header.m_mapEntrySize >> 3);
 			}
 		}
-		file.Write(m_data, FUN_inline_DataSize());
+		file.Write(FUN_inline_Level(0), FUN_inline_DataSize());
 		return 1;
 	}
 	return 0;
@@ -219,9 +225,9 @@ int sTgaImage::FUN_004f5a10(const char* p_name)
 // FUNCTION: LEGORACERS2 0x4f5c40
 unsigned int sTgaImage::FUN_004f5c40(int p_x, int p_y)
 {
+	unsigned char* data = FUN_inline_Level(0);
 	int bytes = m_unk0x0c >> 3;
 	int row = m_width * bytes;
-	unsigned char* data = m_data;
 	switch (bytes) {
 	case 1:
 		return data[row * p_y + p_x];
