@@ -71,14 +71,12 @@ void cMenuUnk530460::FUN_00425900(int p_id, const sVec2* p_pos, int p_state)
 
 	sMenuTextDesc textDesc;
 	textDesc.m_color = 0xffffffff;
-	textDesc.m_clip[0].m_x = 0.0f;
-	textDesc.m_clip[0].m_y = 0.0f;
 	textDesc.m_flags = 0;
-	textDesc.m_clip[1].m_x = 1.0f;
-	textDesc.m_clip[1].m_y = 1.0f;
-	textDesc.m_scale = 1.0f;
 	textDesc.m_speed = 0;
 	textDesc.m_viewport = 0;
+	textDesc.m_clip[0] = sVec2(0.0f, 0.0f);
+	textDesc.m_scale = 1.0f;
+	textDesc.m_clip[1] = sVec2(1.0f, 1.0f);
 	textDesc.m_font = m_font;
 	textDesc.m_layer = 9;
 	cOverlayText** slot = m_texts;
