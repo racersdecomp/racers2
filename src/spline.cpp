@@ -692,7 +692,7 @@ float cSpline::FUN_004d1aa0(int p_index, float p_t, float p_t0, int p_store)
 	}
 
 	// A curve: summed in steps, the steps of the last query are cached.
-	const float k_step = 0.0625f;
+	const float k_step = 0.0625f; // match-only: a local const makes the static's initialiser dynamic (guard + immediate store)
 	static float step = k_step;
 	float total = 0.0f;
 	float s = p_t0;
