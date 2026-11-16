@@ -454,92 +454,83 @@ cSplineBasis::cSplineBasis(int p_type, float p_param)
 // FUNCTION: LEGORACERS2 0x4d1610
 void cSplineBasis::FUN_004d1610()
 {
-	unsigned int* r = (unsigned int*) this;
-	int type = m_type;
-	if (type == 1) {
-		r[0] = 0x3e2aaac1;
-		r[1] = 0xbf000000;
-		r[2] = 0x3f000000;
-		r[3] = 0xbe2aaac1;
-		r[4] = 0x3f2aaab0;
-		r[5] = 0x00000000;
-		r[6] = 0xbf800000;
-		r[7] = 0x3f000000;
-		r[8] = 0x3e2aaac1;
-		r[9] = 0x3f000000;
-		r[10] = 0x3f000000;
-		r[11] = 0xbf000000;
-		r[12] = 0x00000000;
-		r[13] = 0x00000000;
-		r[14] = 0x3f000000;
-		r[15] = 0x3e2aaac1;
-		FUN_004d17d0();
-		return;
+	switch (m_type) {
+	case 1:
+		m_m[0] = 0.166667f;
+		m_m[1] = -0.5f;
+		m_m[2] = 0.5f;
+		m_m[3] = -0.166667f;
+		m_m[4] = 0.666667f;
+		m_m[5] = 0.0f;
+		m_m[6] = -1.0f;
+		m_m[7] = 0.5f;
+		m_m[8] = 0.166667f;
+		m_m[9] = 0.5f;
+		m_m[10] = 0.5f;
+		m_m[11] = -0.5f;
+		m_m[12] = 0.0f;
+		m_m[13] = 0.0f;
+		m_m[14] = 0.5f;
+		m_m[15] = 0.166667f;
+		break;
+	case 2:
+		m_m[0] = 0.0f;
+		m_m[1] = -0.5f;
+		m_m[2] = 1.0f;
+		m_m[3] = -0.5f;
+		m_m[4] = 1.0f;
+		m_m[5] = 0.0f;
+		m_m[6] = -2.5f;
+		m_m[7] = 1.5f;
+		m_m[8] = 0.0f;
+		m_m[9] = 0.5f;
+		m_m[10] = 2.0f;
+		m_m[11] = -1.5f;
+		m_m[12] = 0.0f;
+		m_m[13] = 0.0f;
+		m_m[14] = -0.5f;
+		m_m[15] = 0.5f;
+		break;
+	case 4:
+		m_m[0] = 1.0f;
+		m_m[1] = -3.0f;
+		m_m[2] = 3.0f;
+		m_m[3] = -1.0f;
+		m_m[4] = 0.0f;
+		m_m[5] = 3.0f;
+		m_m[6] = -6.0f;
+		m_m[7] = 3.0f;
+		m_m[8] = 0.0f;
+		m_m[9] = 0.0f;
+		m_m[10] = 3.0f;
+		m_m[11] = -3.0f;
+		m_m[12] = 0.0f;
+		m_m[13] = 0.0f;
+		m_m[14] = 0.0f;
+		m_m[15] = 1.0f;
+		break;
+	default: {
+		float scale = m_param;
+		m_m[0] = 0.0f;
+		m_m[1] = -1.0f / scale;
+		m_m[2] = 2.0f / scale;
+		m_m[3] = -1.0f / scale;
+		m_m[4] = 1.0f;
+		m_m[5] = 0.0f;
+		m_m[6] = 1.0f / scale - 3.0f;
+		m_m[7] = 2.0f - 1.0f / scale;
+		m_m[8] = 0.0f;
+		m_m[9] = 1.0f / scale;
+		m_m[10] = 3.0f - 2.0f / scale;
+		m_m[11] = 1.0f / scale - 2.0f;
+		m_m[12] = 0.0f;
+		m_m[13] = 0.0f;
+		m_m[14] = -1.0f / scale;
+		m_m[15] = 1.0f / scale;
+		break;
+	}
 	}
 
-	if (type == 2) {
-		r[0] = 0x00000000;
-		r[1] = 0xbf000000;
-		r[2] = 0x3f800000;
-		r[3] = 0xbf000000;
-		r[4] = 0x3f800000;
-		r[5] = 0x00000000;
-		r[6] = 0xc0200000;
-		r[7] = 0x3fc00000;
-		r[8] = 0x00000000;
-		r[9] = 0x3f000000;
-		r[10] = 0x40000000;
-		r[11] = 0xbfc00000;
-		r[12] = 0x00000000;
-		r[13] = 0x00000000;
-		r[14] = 0xbf000000;
-		r[15] = 0x3f000000;
-		FUN_004d17d0();
-		return;
-	}
-
-	if (type == 4) {
-		r[0] = 0x3f800000;
-		r[1] = 0xc0400000;
-		r[2] = 0x40400000;
-		r[3] = 0xbf800000;
-		r[4] = 0x00000000;
-		r[5] = 0x40400000;
-		r[6] = 0xc0c00000;
-		r[7] = 0x40400000;
-		r[8] = 0x00000000;
-		r[9] = 0x00000000;
-		r[10] = 0x40400000;
-		r[11] = 0xc0400000;
-		r[12] = 0x00000000;
-		r[13] = 0x00000000;
-		r[14] = 0x00000000;
-		r[15] = 0x3f800000;
-		FUN_004d17d0();
-		return;
-	}
-
-	float param = m_param;
-	float neg = -1.0f / param;
-	m_m[4] = 1.0f;
-	m_m[0] = 0.0f;
-	m_m[5] = 0.0f;
-	m_m[8] = 0.0f;
-	m_m[12] = 0.0f;
-	m_m[13] = 0.0f;
-	m_m[1] = neg;
-	float two = 2.0f / param;
-	m_m[2] = two;
-	m_m[3] = neg;
-	param = 1.0f / param;
-	float v = param - 3.0f;
-	m_m[9] = param;
-	m_m[15] = param;
-	m_m[6] = v;
-	m_m[7] = 2.0f - param;
-	m_m[10] = 3.0f - two;
-	m_m[11] = param - 2.0f;
-	m_m[14] = neg;
 	FUN_004d17d0();
 }
 
