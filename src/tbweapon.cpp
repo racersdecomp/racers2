@@ -490,21 +490,25 @@ int cTBWeapon::FUN_0048f710(int p_state, int p_value)
 	return result;
 }
 
+// A colour scaled by the fade: the original copies the colour into a temporary, scales it in
+// place and copies it out as a block.
+static inline sMaterialColourValue FUN_inline_Fade(sMaterialColourValue p_colour, float p_fade)
+{
+	p_colour.m_r *= p_fade;
+	p_colour.m_g *= p_fade;
+	p_colour.m_b *= p_fade;
+	p_colour.m_a *= p_fade;
+	return p_colour;
+}
+
 // FUNCTION: LEGORACERS2 0x48f850
 void cTBWeapon::FUN_0048f850(float p_radius, int p_mode)
 {
+	int i;
 	cTBVertexBuffer* vb = (cTBVertexBuffer*) m_mesh->m_unk0x0c;
 	m_params = (float*) g_renderer->FUN_004c06d0(m_material);
-	float* params = m_params;
-	params[0] = m_color0[0] * m_fade;
-	params[1] = m_color0[1] * m_fade;
-	params[2] = m_color0[2] * m_fade;
-	params[3] = m_color0[3] * m_fade;
-	params = m_params + 4;
-	params[0] = m_color1[0] * m_fade;
-	params[1] = m_color1[1] * m_fade;
-	params[2] = m_color1[2] * m_fade;
-	params[3] = m_color1[3] * m_fade;
+	((sMaterialColourValue*) m_params)[0] = FUN_inline_Fade(*(sMaterialColourValue*) m_color0, m_fade);
+	((sMaterialColourValue*) m_params)[1] = FUN_inline_Fade(*(sMaterialColourValue*) m_color1, m_fade);
 
 	if (vb->VTable0x04(0, 0x121, 1, 0) != 1) {
 		return;
@@ -513,15 +517,16 @@ void cTBWeapon::FUN_0048f850(float p_radius, int p_mode)
 	if (p_mode == 0) {
 		// A unit sphere of 17 x 17 vertices, with the normals and the texture coordinates.
 		float v = 0.0f;
-		int i = 0;
+		i = 0;
 		do {
 			float u = 0.0f;
 			float ring = (float) sin((float) i * g_unk0x576a48) * p_radius;
+			float fi = (float) i;
 			int j = 0;
 			do {
 				sVec3 pos;
 				pos.m_x = (float) sin((float) j * g_unk0x576f20) * ring;
-				pos.m_y = -((float) cos(g_unk0x576a48 * (float) i) * p_radius);
+				pos.m_y = -((float) cos(g_unk0x576a48 * fi) * p_radius);
 				pos.m_z = -((float) cos((float) j * g_unk0x576f20) * ring);
 				vb->VTable0x78(&pos);
 				pos.FUN_004a4c80();
@@ -537,66 +542,64 @@ void cTBWeapon::FUN_0048f850(float p_radius, int p_mode)
 			v = g_unk0x533e84 + v;
 			i++;
 		} while (i <= 0x10);
-		vb->VTable0x08(1);
-		return;
-	}
-
-	// Wobble: every vertex is moved along its normal by an amount from a table of 8 steps
-	// rotated by the wave phase.
-	float shrink = p_radius * 0.0625f;
-	float step = shrink * g_unk0x533f44;
-	int phase = m_wavePhase;
-	int row = 0;
-	do {
-		int pos0;
-		int first;
-		phase &= 0xf;
-		if (row == 0x10) {
-			pos0 = m_wavePhase;
-			first = 1;
-		} else {
-			pos0 = phase;
-			first = 0;
-			if (row == 0) {
-				first = 1;
-			}
-		}
-		int col = 0;
+	} else {
+		// Wobble: every vertex is moved along its normal by an amount from a table of 8 steps
+		// rotated by the wave phase.
+		float shrink;
+		float step = (shrink = p_radius * 0.0625f) * g_unk0x533f44; // match-only: the assignment inside keeps the value on the FPU
+		int phase = m_wavePhase;
+		i = 0;
 		do {
-			int k;
-			if (col == 0x10 || first) {
-				k = pos0;
-			} else {
-				k = phase;
-			}
-			if (k >= 8) {
-				k = 0x10 - k;
-			}
-			sVec3* normal = vb->VTable0x60();
-			sVec3 pos = *normal;
-			float scale;
-			if (p_mode == 2) {
-				scale = p_radius;
-			} else {
-				scale = (float) k * step + (p_radius - shrink);
-			}
-			pos.m_x = pos.m_x * scale;
-			pos.m_y = pos.m_y * scale;
-			pos.m_z = pos.m_z * scale;
-			vb->VTable0x78(&pos);
-			vb->VTable0x50();
-			phase++;
+			int pos0;
+			int first;
 			phase &= 0xf;
-			col++;
-		} while (col <= 0x10);
-		cRandomInt* rnd = &FUN_004b99b0()->m_int1;
-		rnd->m_seed = rnd->m_mul * rnd->m_seed + rnd->m_add;
-		phase += rnd->m_seed & 7;
-		row++;
-	} while (row <= 0x10);
-	m_wavePhase++;
-	if (m_wavePhase > 0x10) {
-		m_wavePhase = 0;
+			if (i == 0x10) {
+				pos0 = m_wavePhase;
+				first = 1;
+			} else {
+				pos0 = phase;
+				first = 0;
+				if (i == 0) {
+					first = 1;
+				}
+			}
+			int col = 0;
+			do {
+				int k;
+				if (col == 0x10 || first) {
+					k = pos0;
+				} else {
+					k = phase;
+				}
+				if (k >= 8) {
+					k = 0x10 - k;
+				}
+				sVec3* normal = vb->VTable0x60();
+				sVec3 pos = *normal;
+				float scale;
+				if (p_mode == 2) {
+					scale = p_radius;
+				} else {
+					scale = (float) k * step + (p_radius - shrink);
+				}
+				pos.m_x = pos.m_x * scale;
+				pos.m_y = pos.m_y * scale;
+				pos.m_z = pos.m_z * scale;
+				vb->VTable0x78(&pos);
+				vb->VTable0x50();
+				phase++;
+				phase &= 0xf;
+				col++;
+			} while (col <= 0x10);
+			cRandomInt* rnd = &FUN_004b99b0()->m_int1;
+			rnd->m_seed = rnd->m_mul * rnd->m_seed + rnd->m_add;
+			phase += rnd->m_seed & 7;
+			i++;
+		} while (i <= 0x10);
+		m_wavePhase++;
+		if (m_wavePhase > 0x10) {
+			m_wavePhase = 0;
+		}
 	}
 	vb->VTable0x08(1);
 }
