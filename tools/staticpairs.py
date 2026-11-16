@@ -91,19 +91,25 @@ def _sanity(db, pairs, width, EntityType, ImageId):
         while i >= 0:
             keep.add(i)
             i = prev[i]
-        for i in range(n):
-            if i in keep:
-                continue
+        out = [i for i in range(n) if i not in keep]
+        for i in out:
             inv = [j for j in keep if (cl[j][0] < cl[i][0]) != (cl[j][1] < cl[i][1]) and abs(cl[j][1] - cl[i][1]) < 0x40]
-            if len(inv) >= 2:   # a lone swapped pair is ambiguous (which of the two is wrong?): kept
+            # Only a single outlier against >= 2 consistent pairs is evidence of a wrong pair (the inline desc
+            # ctor storing its last field in another order: one field of a run of fields). Two or more pairs
+            # out of the chain are a block of statics our link order put elsewhere (kept), and a lone swapped
+            # pair is ambiguous (which of the two is wrong?): kept, counted.
+            if len(out) == 1 and len(inv) >= 2:
                 why[cl[i]].append('R order inverted against %d consistent pairs (e.g. %x<->%x)' % (
                     len(inv), cl[inv[0]][0], cl[inv[0]][1]))
             elif inv:
                 swaps.append(cl[i])
+    only = os.environ.get('LR2_STATICPAIRS_SANITY_ONLY')  # debugging: 'I', 'O' or 'R' limits which checks drop
+    if only:
+        why = defaultdict(list, {k: v for k, v in why.items() if any(m[0] in only for m in v)})
     bad = set(why)
     lines = ['%x <-> %x: %s' % (o, r, '; '.join(sorted(set(w)))) for (o, r), w in sorted(why.items())]
     msg = 'staticpairs sanity: %d of %d static pairs dropped as inconsistent' % (len(bad), len(statics))
-    msg += ' (%d lone swapped pairs kept)' % len(swaps)
+    msg += ' (%d reordered/swapped pairs kept)' % len(swaps)
     sys.stderr.write(msg + '\n')
     for ln in lines[:10]:
         sys.stderr.write('  ' + ln + '\n')
@@ -272,7 +278,8 @@ def run(cmp):
             continue
         pairs.append((o, r, kind))
 
-    pairs = _sanity(db, pairs, width, EntityType, ImageId)
+    if not os.environ.get('LR2_STATICPAIRS_NOSANITY'):
+        pairs = _sanity(db, pairs, width, EntityType, ImageId)
 
     stats = defaultdict(int)
     with db.batch() as batch:
