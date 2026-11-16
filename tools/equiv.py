@@ -2089,7 +2089,7 @@ def garbage_taints(ro, rr, what, info):
     """does the garbage state (a null / wild pointer already dereferenced, or a fault) explain this
     difference? Calls: only those made after the first touch. Stores: only a store made after it.
     Return value, esp, x87, how the run ended: any garbage touch."""
-    if (ro.garbage or "").startswith("touched") and (rr.garbage or "").startswith("touched")             and sorted(set(ro.wild_pages)) == sorted(set(rr.wild_pages)) and ro.end[0] == rr.end[0] == "ret" and what == "write" and ro.clobbered and rr.clobbered:
+    if (ro.garbage or "").startswith("touched") and (rr.garbage or "").startswith("touched")             and sorted(set(ro.wild_pages)) == sorted(set(rr.wild_pages)) and ro.end[0] == rr.end[0] == "ret" and what == "write" and ro.clobbered and rr.clobbered and info.get("ad", 0) >= 0x10000 and ro._is_legit_page(info["ad"] & ~(PAGE - 1)):
         # both sides touched exactly the same wild pages (their contents are keyed by seed and page, so
         # both read identical data): the random state is shared, a later difference is not its doing
         return False
