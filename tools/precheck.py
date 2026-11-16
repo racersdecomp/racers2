@@ -20,6 +20,10 @@ Checks (each prints PASS / FAIL / INFO with file:line details; the exit code is 
   g  no generated stub (src/stubs_auto.cpp) named FUN_<address> for an address that a FUNCTION annotation
      implements elsewhere ("view class shadowing": the stub silently replaces the real function for
      callers that use the view class)
+  h  no address that had a real FUNCTION body at the base is now a generated (empty) or hand STUB annotation:
+     `inline`-ing / deleting an annotated function makes autostub write an empty stub for other units' callers
+  t  (INFO) slight drops of functions whose own source did not change, with a declaration added/removed earlier in the unit or
+     in an included header: labelled `tie-flip candidate`, appended to <shared>/notes/tieflips.tsv (see tools/tieflip.py)
   f  functions below 70% that this branch annotates (lines added since the base; --all-low: all)
      and that have no CLOSE-REVIEWED / REVIEWED-OK mark in the --notes file (INFO without --notes)
   spec  when docs/spec/ (or tools/speclint.py) changed since the base or in the working tree: tools/speclint.py
@@ -365,6 +369,156 @@ def check_g(anns, src_root):
 	report('g', 'FAIL' if bad else 'PASS', 'generated stubs shadowing an implemented function: %d' % len(bad), bad)
 
 
+# ------------------------------------------------------------------ h: real function became an empty stub
+
+def check_h(anns, base_sha, src_root, label='h'):
+	"""Every address that had a FUNCTION annotation (a real body) at the base and is now a STUB annotation - the
+	generated stubs of src/stubs_auto.cpp or a hand-written // STUB: - is lost behaviour: typically someone made
+	the function `inline` (or deleted the body) and tools/autostub.py wrote an EMPTY out-of-line stub for the callers
+	in other units. FAIL, naming the function and the commit that removed the body."""
+	out = git('grep', '-h', '-I', '-E', r'^\s*// FUNCTION: LEGORACERS2 0x[0-9a-fA-F]+', base_sha, '--', 'src', 'third_party', check=False)
+	base_fn = {int(m, 16) for m in re.findall(r'LEGORACERS2 (0x[0-9a-fA-F]+)', out)}
+	stub_file = os.path.normcase(os.path.abspath(os.path.join(src_root, 'stubs_auto.cpp')))
+	cur_fn = {a for p, n, k, a, r in anns if k == 'FUNCTION'}
+	bad = []
+	stubs = [(p, n, k, a, r) for p, n, k, a, r in anns if k == 'STUB']
+	# generated stubs of functions that are annotated elsewhere carry no // STUB: line, only the autostub marker:
+	#   // autostub: ?FUN_004e0d40@cDisplay@@QAEXHHH@Z - 0x4e0d40 is annotated at src/displayrender.cpp:2004
+	if os.path.exists(stub_file):
+		with open(stub_file, encoding='latin-1') as f:
+			for n, text in enumerate(f, 1):
+				m = re.match(r'// autostub: .*?FUN_([0-9a-f]{8})@', text) or re.match(r'// autostub: .* - (0x[0-9a-f]+) is annotated', text)
+				if m:
+					stubs.append((stub_file, n, 'STUB', int(m.group(1), 16), ''))
+	# already (empty) stubs at the base are not new losses (e.g. the folded shared bodies)
+	bst = git('show', base_sha + ':src/stubs_auto.cpp', check=False)
+	base_stub = {int(m, 16) for m in re.findall(r'(?m)^// autostub: .*?FUN_([0-9a-f]{8})@', bst)}
+	base_stub |= {int(m, 16) for m in re.findall(r'STUB: LEGORACERS2 (0x[0-9a-f]+)', bst)}
+	base_stub |= {int(m, 16) for m in re.findall(r'autostub: .* - (0x[0-9a-f]+) is annotated', bst)}
+	seen = set()
+	for path, line, kind, addr, rest in stubs:
+		if addr not in base_fn or addr in base_stub or addr in lr2ann.FOLDED_SHARED or (addr, path) in seen:
+			continue
+		seen.add((addr, path))
+		auto = os.path.normcase(os.path.abspath(path)) == stub_file
+		sig = ''
+		try:
+			ls = open(path, encoding='latin-1').read().split(chr(10))
+			k = line
+			while k < len(ls) and (not ls[k].strip() or ls[k].strip().startswith('//')):
+				k += 1
+			sig = ls[k].strip() if k < len(ls) else ''
+		except OSError:
+			pass
+		who = git('log', '-i', '--format=%h %s', '-G', r'(LEGORACERS2 0x|FUN_0*)0*%x\b' % addr, base_sha + '..HEAD', '--', 'src', 'third_party',
+		          ':!src/stubs_auto.cpp', check=False).splitlines()
+		cul = who[-1] if who else 'not found in %s..HEAD (working tree change or merge)' % base_sha[:7]
+		bad.append('0x%x %s: had a real body at base, now %s %s:%d%s; body removed in: %s' % (
+			addr, sig[:90] or '?', 'a GENERATED EMPTY STUB' if auto else 'a STUB', rel(path), line,
+			' (still annotated FUNCTION elsewhere)' if addr in cur_fn else '', cul))
+	if bad:
+		bad.append('fix: keep an out-of-line copy (not `inline`) or give the callers a real definition; do not let autostub fill it in')
+	report(label, 'FAIL' if bad else 'PASS', 'functions with a real body at base %s that are now (empty) stubs: %d' % (base_sha[:10], len(bad) - bool(bad)), bad)
+
+
+# ------------------------------------------------------------------ tf: tie-flip candidates (informational)
+
+INC = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
+
+
+def includes_of(path, cache):
+	"""transitive set of src/ headers (repo-relative paths) included by path"""
+	out, todo = set(), [path]
+	while todo:
+		p = todo.pop()
+		if p not in cache:
+			try:
+				cache[p] = INC.findall(open(os.path.join(ROOT, p), encoding='latin-1').read())
+			except OSError:
+				cache[p] = []
+		for h in cache[p]:
+			hp = 'src/' + h.replace(chr(92), '/')
+			if hp not in out and os.path.exists(os.path.join(ROOT, hp)):
+				out.add(hp)
+				todo.append(hp)
+	return out
+
+
+def fn_body(text, addr):
+	lines = text.split(chr(10))
+	pat = re.compile(r'// FUNCTION: LEGORACERS2 0x0*%x\b' % addr, re.I)
+	for i, l in enumerate(lines):
+		if pat.search(l):
+			j = i + 1
+			while j < len(lines) and not lr2ann.ANN.match(lines[j]):
+				j += 1
+			return i + 1, re.sub(r'\s+', ' ', ' '.join(lines[i:j]))
+	return None, None
+
+
+def check_tf(base_sha, cur_json, anns):
+	"""Functions that dropped slightly (base < 100%) although their own source text is unchanged, while something
+	was added/removed before them in their unit or in an included header, are labelled `tie-flip candidate`
+	(VC6 breaks ties between equally weighted register candidates with a file-wide symbol counter mod 64, so a
+	declaration earlier in the translation unit can flip registers in untouched functions; see tools/tieflip.py).
+	INFO only; candidates are appended to <shared>/notes/tieflips.tsv."""
+	cache = os.path.join(SHARED, 'notes', 'reccmp_cache', base_sha + '.json')
+	if not os.path.exists(cache):
+		return
+	base, cur = load_funcs(cache), load_funcs(cur_json)
+	drops = [(a, base[a][1], cur[a][1]) for a in sorted(base) if a in cur and base[a][1] < 1.0 and cur[a][1] < base[a][1] - 1e-6]
+	if not drops:
+		report('t', 'PASS', 'slight drops (base < 100%): 0')
+		return
+	where = {}
+	for p, n, kind, addr, rest in anns:
+		if kind == 'FUNCTION' and p.endswith('.cpp'):
+			where.setdefault(addr, (rel(p), n))
+	changed = set(git('diff', '--name-only', base_sha, check=False).splitlines())
+	icache, dcache, cand, plain, rows = {}, {}, [], [], []
+	head = git('rev-parse', '--short', 'HEAD')
+	for a, b, c in drops:
+		desc = '0x%x %s %.2f%% -> %.2f%%' % (a, cur[a][0], b * 100, c * 100)
+		w = where.get(a)
+		if not w:
+			plain.append(desc)
+			continue
+		unit, line = w
+		old = git('show', base_sha + ':' + unit, check=False)
+		new = open(os.path.join(ROOT, unit), encoding='latin-1', newline='').read().replace(chr(13) + chr(10), chr(10))
+		_, ob = fn_body(old.replace(chr(13) + chr(10), chr(10)), a)
+		_, nb = fn_body(new, a)
+		if ob is None or ob != nb:
+			plain.append(desc + ' (function source changed)')
+			continue
+		why = []
+		if unit in changed:
+			hunks = dcache.setdefault(unit, git('diff', '-U0', base_sha, '--', unit, check=False))
+			for m in re.finditer(r'^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@', hunks, re.M):
+				if int(m.group(1)) < line:
+					why.append('%s changed before the function (new line %s)' % (unit, m.group(1)))
+					break
+		hdrs = [h for h in sorted(includes_of(unit, icache)) if h in changed]
+		if hdrs:
+			why.append('included header changed: ' + ', '.join(hdrs[:4]))
+		if why:
+			cand.append('tie-flip candidate  ' + desc + '  [' + '; '.join(why) + ']')
+			rows.append('%s	%s	%.4f	%.4f	%s' % ('0x%x' % a, unit, b, c, head))
+		else:
+			plain.append(desc + ' (unchanged source, no earlier change found)')
+	report('t', 'INFO', 'slight drops (base < 100%%): %d, tie-flip candidates: %d (list: notes/tieflips.tsv; tools/tieflip.py 0xADDR)' % (
+		len(drops), len(cand)), cand + ['plain drop  ' + d for d in plain])
+	if rows:
+		tsv = os.path.join(SHARED, 'notes', 'tieflips.tsv')
+		try:
+			have = open(tsv).read() if os.path.exists(tsv) else '#address' + chr(9) + 'unit' + chr(9) + 'before' + chr(9) + 'after' + chr(9) + 'commit' + chr(10)
+			add = [r for r in rows if r not in have.split(chr(10))]
+			if add:
+				open(tsv, 'w', newline=chr(10)).write(have + chr(10).join(add) + chr(10))
+		except OSError:
+			pass
+
+
 # ------------------------------------------------------------------------------- e/f: build checks
 
 def reccmp_json(bdir, out):
@@ -687,6 +841,18 @@ def main():
 		check_c(files)
 		check_d(files)
 		check_g(anns, os.path.join(ROOT, 'src'))
+		try:
+			hbase = git('rev-parse', (args.base or git('merge-base', 'HEAD', 'integration')) + '^{commit}')
+		except RuntimeError:
+			hbase = None
+		if hbase:
+			check_h(anns, hbase, os.path.join(ROOT, 'src'))
+		def stub_text():
+			try:
+				return open(os.path.join(ROOT, 'src', 'stubs_auto.cpp'), 'rb').read()
+			except OSError:
+				return None
+		stub_before = stub_text()
 		check_spec(args.base)
 	if not args.static:
 		try:
@@ -711,6 +877,9 @@ def main():
 						r = subprocess.run(['bash', 'tools/cmp.sh'], stdout=f, stderr=subprocess.STDOUT, env=env)
 					if r.returncode:
 						raise RuntimeError('the tree does not build (see build/precheck_cmp.txt)')
+			if hbase and not args.no_build and stub_text() != stub_before:
+				# the build regenerated src/stubs_auto.cpp: check the regenerated file
+				check_h(lr2ann.scan(src), hbase, os.path.join(ROOT, 'src'))
 			cur_json = os.path.join(bdir, 'precheck_cur.json')
 			if os.path.exists(cur_json):
 				os.remove(cur_json)
@@ -719,6 +888,10 @@ def main():
 			save_head_cache(cur_json)
 			with stage('regression check e (base build if uncached)'):
 				check_e(base_sha, cur_json, scope)
+			try:
+				check_tf(base_sha, cur_json, lr2ann.scan(src))
+			except Exception as ex:          # informational: never break the gate
+				print('[INFO] t  tie-flip report failed: %s' % ex)
 			with stage('sizecheck s (full original extent)'):
 				check_s(bdir, cur_json, scope)
 			check_f(base_sha, cur_json, args.notes, args.all_low)
