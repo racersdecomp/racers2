@@ -25,6 +25,12 @@ static inline float TileFloat(sTerrainTile* p_tile, int p_offset)
 // 95.0f, a constant of an earlier unit (stubs_game.cpp) that the original loads from there.
 extern const float g_unk0x535d04;
 
+// One sample of a terrain tile's height grid, 8 bytes; only the height is read here.
+struct sSeaHeight {
+	unsigned short m_height; // 0x00
+	char m_unk0x02[6];       // 0x02
+};
+
 // Texture coordinates of a sea vertex (copied as a pair).
 struct sSeaUv {
 	float m_u;
@@ -34,9 +40,11 @@ struct sSeaUv {
 // Appends one vertex at the write cursor: position, colour, texture coordinates (struct copies).
 static inline void AddVertex(cSea* p_sea, const sVec3& p_pos, const sSeaUv& p_uv)
 {
+	int* colour = (int*) p_sea->m_unk0x240; // match-only: numbers this+0x240 before this+0x25c (operand-order tie)
+	const sSeaUv* uv = &p_uv;                // match-only: same, for the uv address
 	*(sVec3*) p_sea->m_unk0x25c = p_pos;
-	*(int*) (p_sea->m_unk0x25c + p_sea->m_unk0x250) = *(int*) p_sea->m_unk0x240;
-	*(sSeaUv*) (p_sea->m_unk0x25c + p_sea->m_unk0x254) = p_uv;
+	*(int*) (p_sea->m_unk0x25c + p_sea->m_unk0x250) = *colour;
+	*(sSeaUv*) (p_sea->m_unk0x25c + p_sea->m_unk0x254) = *uv;
 	p_sea->m_unk0x25c += p_sea->m_unk0x258;
 }
 
@@ -306,15 +314,17 @@ void cSea::FUN_004fe700(sSeaCell* p_cell)
 	int addVertices = grid->m_vertices;
 	int addIndices = grid->m_indices;
 	sSeaUv cellUv = *(sSeaUv*) &p_cell->m_u;
-	float stepX = p_cell->m_size.m_x * grid->m_stepX;
+	sVec3 step;
+	step.m_x = p_cell->m_size.m_x * grid->m_stepX;
 	pos.m_z = p_cell->m_pos.m_z;
 	int columns = grid->m_columns;
-	float stepZ = p_cell->m_size.m_z * grid->m_stepY;
+	step.m_y = p_cell->m_size.m_z * grid->m_stepY;
 	cellUv.m_u += m_unk0x238;
 	sSeaUv uv;
 	uv.m_v = cellUv.m_v + m_unk0x23c;
-	float du = stepX * m_unk0x224;
-	float dv = stepZ * m_unk0x224;
+	sSeaUv duv;
+	duv.m_u = step.m_x * m_unk0x224;
+	duv.m_v = step.m_y * m_unk0x224;
 	if (type < 2) {
 		if (p_cell->m_flags & 0x10) {
 			int tileX = p_cell->m_tileX;
@@ -323,17 +333,16 @@ void cSea::FUN_004fe700(sSeaCell* p_cell)
 			int halfRows = grid->m_rows >> 1;
 			int stride = *(short*) ((char*) m_unk0x248->FUN_004ca850(0, 0) + 0xd4);
 			for (int pass = 0; pass < 2; pass++) {
-				unsigned short* heights[2];
-				heights[0] = *(unsigned short**) ((char*) m_unk0x248->FUN_004ca850(tileX, tileY) + 0xd0);
-				heights[1] = *(unsigned short**) ((char*) m_unk0x248->FUN_004ca850(tileX + 1, tileY) + 0xd0);
-				int rowOffset = 0;
+				sSeaHeight* heights[2];
+				heights[0] = *(sSeaHeight**) ((char*) m_unk0x248->FUN_004ca850(tileX, tileY + pass) + 0xd0);
+				heights[1] = *(sSeaHeight**) ((char*) m_unk0x248->FUN_004ca850(tileX + 1, tileY + pass) + 0xd0);
 				for (int row = 0; row < halfRows; row++) {
 					pos.m_x = p_cell->m_pos.m_x;
 					uv.m_u = cellUv.m_u;
 					for (int half = 0; half < 2; half++) {
-						unsigned short* height = (unsigned short*) ((char*) heights[half] + rowOffset);
-						for (int column = halfColumns; column > 0; column--) {
-							float depth = pos.m_y - (float) *height * m_unk0x228;
+						sSeaHeight* height = &heights[half][row * stride];
+						for (int column = 0; column < halfColumns; column++) {
+							float depth = pos.m_y - (float) height[column].m_height * m_unk0x228;
 							if (((unsigned int&) depth & 0x80000000) != 0) {
 								m_unk0x240[3] = 0x40;
 							}
@@ -341,28 +350,25 @@ void cSea::FUN_004fe700(sSeaCell* p_cell)
 								m_unk0x240[3] = 0xff;
 							}
 							else {
-								depth = depth * g_unk0x535d04;
-								int alpha = FUN_inline_FloatToInt(depth);
+								float scaled = depth * g_unk0x535d04;
+								int alpha = FUN_inline_FloatToInt(scaled);
 								m_unk0x240[3] = (char) alpha + 0x40;
 							}
 
 							AddVertex(this, pos, uv);
-							pos.m_x += stepX;
-							uv.m_u += du;
-							height += 4;
+							pos.m_x += step.m_x;
+							uv.m_u += duv.m_u;
 						}
 
 						halfColumns++;
 					}
 
 					halfColumns -= 2;
-					pos.m_z += stepZ;
-					uv.m_v += dv;
-					rowOffset += stride * 8;
+					pos.m_z += step.m_y;
+					uv.m_v += duv.m_v;
 				}
 
 				halfRows++;
-				tileY++;
 			}
 		}
 		else {
@@ -372,82 +378,77 @@ void cSea::FUN_004fe700(sSeaCell* p_cell)
 				uv.m_u = cellUv.m_u;
 				for (int column = columns; column > 0; column--) {
 					AddVertex(this, pos, uv);
-					pos.m_x += stepX;
-					uv.m_u += du;
+					pos.m_x += step.m_x;
+					uv.m_u += duv.m_u;
 				}
 
-				pos.m_z += stepZ;
-				uv.m_v += dv;
+				pos.m_z += step.m_y;
+				uv.m_v += duv.m_v;
 			}
 		}
 	}
 	else {
-		unsigned char c0 = p_cell->m_colour[0];
-		unsigned char c1 = p_cell->m_colour[1];
-		unsigned char c2 = p_cell->m_colour[2];
-		unsigned char c3 = p_cell->m_colour[3];
-		int right = c1 << 16;
-		int left = c0 << 16;
-		int dLeft = FUN_inline_FloatToInt((float) ((c2 - c0) << 16) * grid->m_stepY);
-		int dRight = FUN_inline_FloatToInt((float) ((c3 - c1) << 16) * grid->m_stepY);
+		int right = p_cell->m_colour[1] << 16;
+		int left = p_cell->m_colour[0] << 16;
+		int dLeft = FUN_inline_FloatToInt((float) ((p_cell->m_colour[2] - p_cell->m_colour[0]) << 16) * grid->m_stepY);
+		int dRight = FUN_inline_FloatToInt((float) ((p_cell->m_colour[3] - p_cell->m_colour[1]) << 16) * grid->m_stepY);
 		for (int row = grid->m_rows; row > 0; row--) {
 			uv.m_u = cellUv.m_u;
 			pos.m_x = p_cell->m_pos.m_x;
-			int dAlpha = FUN_inline_FloatToInt((float) (right - left) * grid->m_stepX);
 			int alpha = left;
+			int dAlpha = FUN_inline_FloatToInt((float) (right - left) * grid->m_stepX);
 			for (int column = columns; column > 0; column--) {
 				m_unk0x240[3] = (unsigned char) (alpha >> 16);
 				AddVertex(this, pos, uv);
-				pos.m_x += stepX;
+				pos.m_x += step.m_x;
 				alpha += dAlpha;
-				uv.m_u += du;
+				uv.m_u += duv.m_u;
 			}
 
-			pos.m_z += stepZ;
+			pos.m_z += step.m_y;
 			left += dLeft;
 			right += dRight;
-			uv.m_v += dv;
+			uv.m_v += duv.m_v;
 		}
 	}
 
-	unsigned short base = (unsigned short) m_unk0x214;
-	unsigned int index = base;
+	unsigned short index = (unsigned short) m_unk0x214;
+	unsigned short other = columns + index;
 	if (m_unk0x21c != 0) {
 		*m_unk0x244 = m_unk0x244[-1];
 		m_unk0x244++;
-		*m_unk0x244 = base;
+		*m_unk0x244 = index;
 		m_unk0x244++;
 		addIndices += 2;
 	}
 
 	for (int strips = (grid->m_rows - 1) >> 1; strips > 0; strips--) {
-		int other = columns + index;
 		for (int column = columns; column > 0; column--) {
-			*m_unk0x244 = (short) index;
+			*m_unk0x244 = index;
+			m_unk0x244++;
 			index++;
+			*m_unk0x244 = other;
 			m_unk0x244++;
-			*m_unk0x244 = (short) other;
 			other++;
-			m_unk0x244++;
 		}
 
 		*m_unk0x244 = m_unk0x244[-1];
 		m_unk0x244++;
-		other--;
-		int back = other;
-		other = columns + other;
+		unsigned short top = other - 1;
+		unsigned short back = columns + top;
 		for (int column = columns; column > 0; column--) {
-			*m_unk0x244 = (short) back;
+			*m_unk0x244 = top;
+			m_unk0x244++;
+			top--;
+			*m_unk0x244 = back;
+			m_unk0x244++;
 			back--;
-			m_unk0x244++;
-			*m_unk0x244 = (short) other;
-			other--;
-			m_unk0x244++;
 		}
 
 		*m_unk0x244 = m_unk0x244[-1];
-		index = other + 1;
 		m_unk0x244++;
+		index = back + 1;
+		other = columns + index;
 	}
 
 	m_unk0x214 += addVertices;
