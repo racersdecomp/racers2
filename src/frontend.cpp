@@ -2113,21 +2113,13 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 	case 7: {
 		m_unk0x1b0 = sVec2(0.5f, 0.5f);
 		style = 0;
-		int id = 0x19;
-		if (m_unk0x204 == 1 || m_unk0x204 == 2) {
-			id = 0x83;
-		}
-		m_texts[6]->FUN_004b3b10(id, 0, 0);
+		m_texts[6]->FUN_004b3b10((m_unk0x204 == 1 || m_unk0x204 == 2) ? 0x83 : 0x19, 0, 0);
 		m_texts[0]->FUN_004b3b10(0x31e, 0, 0);
 		m_texts[0]->FUN_004b3d00("1", 1);
 		m_texts[1]->FUN_004b3b10(0x31e, 0, 0);
 		m_texts[1]->FUN_004b3d00("2", 1);
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		int hint = 7;
-		if (FUN_004231d0() == 6 || FUN_004231d0() == 0x19) {
-			hint = 8;
-		}
-		m_texts[hint]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[(FUN_004231d0() == 6 || FUN_004231d0() == 0x19) ? 8 : 7]->FUN_004b3b10(0xa8, 0, 0);
 		p_selected = g_unk0x554470->m_unk0x240 == 2;
 		break;
 	}
@@ -2195,10 +2187,10 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 					sprintf(s_modeNames[k].m_name, "%d x %d x %d", flow->m_unk0x264[k].m_width,
 						flow->m_unk0x264[k].m_height, flow->m_unk0x264[k].m_bpp);
 				}
+				int found = 0;
 				sDisplayMode cur = *(sDisplayMode*) g_unk0x65307c;
-				int found;
-				for (found = 0; found < count; found++) {
-					sDisplayMode* e = &flow->m_unk0x264[found];
+				for (k = 0; k < count; k++) {
+					sDisplayMode* e = &flow->m_unk0x264[k];
 					if (e->m_width >= cur.m_width) {
 						if (e->m_width != cur.m_width) {
 							break;
@@ -2212,6 +2204,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 							}
 						}
 					}
+					found++;
 				}
 				if (found >= count) {
 					found = count - 1;
@@ -2313,8 +2306,8 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
 		break;
 	case 0x11: {
-		m_unk0x1b0 = sVec2(0.5f, 0.37f);
 		m_unk0x1e8 = 0;
+		m_unk0x1b0 = sVec2(0.5f, 0.37f);
 		m_texts[0]->FUN_004b3b10(0x7d, 0, 0);
 		sPageMode* mode = (sPageMode*) FUN_00420c80(0xd);
 		if (mode != 0) {
@@ -2572,7 +2565,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 			}
 		}
 		int chosen = g_unk0x53e3bc->m_unk0x7fa0[car];
-		if ((&m_unk0x1ec)[chosen] == 0) {
+		if (m_unk0x1f0[chosen - 1] == 0) {
 			p_selected = chosen - 1;
 		}
 		break;
@@ -2607,14 +2600,15 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
 		for (i = 0; i < 2; i++) {
-			if (g_unk0x53e3bc->m_unlocks.FUN_0040b1b0(g_unk0x53e3c0->m_unk0x0c, i) == 0) {
+			sUnlockSet* unlocks = &g_unk0x53e3bc->m_unlocks;
+			if (unlocks->FUN_0040b1b0(g_unk0x53e3c0->m_unk0x0c, i) == 0) {
 				m_unk0x1f0[i] = 1;
 			}
 		}
 		break;
 	case 0x1f: {
-		m_unk0x1b0 = sVec2(0.5f, 0.36f);
 		m_unk0x1e8 = 0;
+		m_unk0x1b0 = sVec2(0.5f, 0.36f);
 		m_texts[0]->FUN_004b3b10(0xb6, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xb1, 0, 0);
 		sPageFlag* flag = (sPageFlag*) FUN_00420c80(0xc);
@@ -2634,14 +2628,16 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 			choice->m_unk0x1c = 1;
 			int* db = (int*) g_unk0x554494;
 			int rec[4];
-			int j = 0;
-			for (int n = 8; n != 0; n--) {
-				rec[0] = db[0x458 / 4] - 8 + j;
-				rec[1] = db[0x470 / 4] - 8 + j;
-				rec[2] = db[0x460 / 4] - 8 + j;
-				rec[3] = db[0x468 / 4] - 8 + j;
+			int a = db[0x458 / 4] - 8;
+			int b = db[0x470 / 4] - 8;
+			int c = db[0x460 / 4] - 8;
+			int d = db[0x468 / 4] - 8;
+			for (int j = 0; j < 8; j++) {
+				rec[0] = a + j;
+				rec[1] = b + j;
+				rec[2] = c + j;
+				rec[3] = d + j;
 				choice->FUN_0042c670((sHudIconEntry*) rec);
-				j++;
 			}
 			for (int off = 0; off < 0x20; off += 0x10) {
 				choice->FUN_0042c670((sHudIconEntry*) ((char*) g_unk0x53e3bc + 0x7f6c + off));
@@ -2689,8 +2685,8 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 			blob->FUN_0042b7c0(0, (sHudVec2*) &sVec2(0.5f, 0.3f), 1.0f, first, 1, 1);
 			blob->m_unk0x1c = 1;
 			for (i = 0; i < 5; i++) {
-				int n = counts[i];
 				int* p = (int*) ((char*) g_unk0x554470 + 0x180) + ids[i];
+				int n = counts[i];
 				if (n > 0) {
 					total += n;
 					do {
@@ -2707,8 +2703,8 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 					blob->FUN_0042b900((sHudModel*) rec);
 					rec += 0x2f4;
 				}
-				sTrackFlags* unlock = &g_unk0x53e3bc->m_trackFlags;
 				int* table = (int*) ((char*) g_unk0x554470 + 0x180);
+				sTrackFlags* unlock = &g_unk0x53e3bc->m_trackFlags;
 				for (i = 0; i < g_unk0x53ee64[0]; i++) {
 					int id = g_unk0x53ee5c[i];
 					if (unlock->FUN_0040b390(id) != 0) {
@@ -2734,10 +2730,9 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[0]->FUN_004b3980((const wchar_t*) ((char*) g_unk0x53e3bc + who * 0x14 + 4), 0, 0);
 		m_texts[8]->FUN_004b3b10(0xb7, 0, 0);
 		sFePlayerRec* player = &FE_PLAYERS(g_unk0x53e3c0)[who];
-		sVec2 at;
 		cHudIconSelect* choice = (cHudIconSelect*) FUN_00420c80(10);
 		if (choice != 0) {
-			at = m_unk0x1b0;
+			sVec2 at = m_unk0x1b0;
 			at.m_x = at.m_x + 0.125f;
 			at.m_y = at.m_y + 0.09f;
 			choice->FUN_0042c510(-1, (sHudVec2*) &at, 0.5f, 1, 0, 1);
@@ -2747,7 +2742,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		}
 		cHudModelSelect* blob = (cHudModelSelect*) FUN_00420c80(0xb);
 		if (blob != 0) {
-			at = m_unk0x1b0;
+			sVec2 at = m_unk0x1b0;
 			at.m_x = at.m_x - 0.1f;
 			at.m_y = at.m_y - 0.06f;
 			blob->FUN_0042b7c0(-1, (sHudVec2*) &at, 0.5f, 1, 1, 1);
@@ -2757,8 +2752,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		}
 		cMenuChoice2* ch = (cMenuChoice2*) FUN_00420c80(1);
 		if (ch != 0) {
-			at.m_y = m_unk0x1b0.m_y + 0.44f;
-			at.m_x = 0.5f;
+			sVec2 at(0.5f, m_unk0x1b0.m_y + 0.44f);
 			ch->FUN_0041b0d0(0, &at, 1, -1, -1, 0xb8, -1, 0.8f, 0, 1);
 			ch->m_unk0x1c = 1;
 			ch->m_unk0x24 = 1;
@@ -2793,7 +2787,8 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[1]->FUN_004b3b10(8, 0, 0);
 		m_texts[2]->FUN_004b3b10(9, 0, 0);
 		m_texts[3]->FUN_004b3b10(0x19, 0, 0);
-		m_texts[5]->FUN_004b3b10(*(int*) ((char*) g_unk0x55447c + 0xe4) != 0 ? 0x247 : 0x23a, 0, 0);
+		int id = *(int*) ((char*) g_unk0x55447c + 0xe4) != 0 ? 0x247 : 0x23a;
+		m_texts[5]->FUN_004b3b10(id, 0, 0);
 		break;
 	}
 	case 0x25: {
@@ -2940,7 +2935,8 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 				m_texts[3]->FUN_004b3b10(0x23b, 0, 0);
 			}
 		}
-		if (g_unk0x53e3c0->m_unk0x08 == 2) {
+		switch (g_unk0x53e3c0->m_unk0x08) {
+		case 2: {
 			if (g_unk0x53e3c0->m_unk0x1a70[0] < g_unk0x53e3c0->m_unk0x1a6c) {
 				m_texts[0]->FUN_004b3b10(0x13f, 0, 0);
 			}
@@ -2952,15 +2948,14 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 				page->m_unk0x1c = 1;
 				page->m_unk0x24 = 1;
 			}
-		} else {
-			// The original switches on the mode here with every arm setting the same text.
-			switch (g_unk0x53e3c0->m_unk0x08) {
-			case 3:
-			case 4:
-			default:
-				m_texts[1]->FUN_004b3b10(0x238, 0, 0);
-				break;
-			}
+			break;
+		}
+		// The original tests 3 and 4 as well; every remaining arm sets the same text.
+		case 3:
+		case 4:
+		default:
+			m_texts[1]->FUN_004b3b10(0x238, 0, 0);
+			break;
 		}
 		if (g_unk0x53e3c0->m_unk0x08 != 3 && g_unk0x53e3c0->m_unk0x08 != 4 && g_unk0x53e3c0->m_unk0x00 != 2 &&
 			g_unk0x54a330->FUN_004b9280() != 0) {
@@ -3019,8 +3014,9 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 			m_texts[i]->FUN_004b3df0(&white);
 		}
 	}
-	int sel = p_selected;
+	int sel;
 	if (m_numTexts != 0) {
+		sel = p_selected;
 		int ok = FUN_00423020(p_selected);
 		while (ok == 0) {
 			sel++;
@@ -3032,6 +3028,8 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 			}
 			ok = FUN_00423020(sel);
 		}
+	} else {
+		sel = p_selected;
 	}
 	Selected(m_depth) = sel;
 	FUN_004235a0(Selected(m_depth), 1);
