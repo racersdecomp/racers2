@@ -227,6 +227,26 @@ def log_grant(kind, me, waited=None, held=None, forced=False):
         pass
 
 
+def verify_hold_s():
+    return float(os.environ.get('LR2_SLOTS_VERIFY_HOLD_S', '600'))
+
+
+def held_for_verify(me, cd):
+    """perfB2 (coordinator: the merge pipeline wins): a game-class or lower waiter does not start while a verify-class
+    (land/ship) CPU waiter is queued - also when that waiter is blocked on its own pool, and also not via the stall
+    watchdog - so verify gets the budget as game launches finish. Guard: a waiter that has waited longer than
+    LR2_SLOTS_VERIFY_HOLD_S (600 s) is no longer held (no starvation). Pure deferral of lower classes to verify:
+    verify never defers to them, so it adds no wait cycle."""
+    if int(me.get('rank', 0)) < RANKS['game'] or not cd:
+        return False
+    try:
+        if time.time() - float(me.get('since', time.time())) > verify_hold_s():
+            return False
+    except (TypeError, ValueError):
+        return False
+    return any(int(x.get('rank', 9)) == RANKS['verify'] and x['id'] != me['id'] for x in scan(cd, 'w-'))
+
+
 def fits(x, cd):
     """Could waiter x run right now (capacity only)?"""
     cfree = cpu_budget() - sum(int(h['cpu']) for h in scan(cd, 'h-'))
@@ -248,6 +268,8 @@ def break_stall(d, mx, w, me, ticket, waited):
     if waited < n or since_grant() < n:
         return None
     cd = pool_dir(CPU_POOL)
+    if held_for_verify(me, cd):
+        return None   # perfB2: the watchdog does not push a game launch past a queued verify waiter
     cands = {}
     for dd in ([d] if d else []) + [cd]:
         for x in scan(dd, 'w-'):
@@ -295,6 +317,8 @@ def try_take(d, mx, w, me, ticket, force=False):
                 if me['cls'] == 'perm' and sum(int(h['cpu']) for h in hs if h['cls'] == 'perm') + cpu > budget - PERM_HEADROOM:
                     return None
                 if cpu > cfree:
+                    return None
+                if not force and held_for_verify(me, cd):
                     return None
                 for x in ([] if force else scan(cd, 'w-')):
                     if x['_file'] == ticket:

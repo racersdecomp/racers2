@@ -1083,7 +1083,7 @@ int cAIObject::VTable0x18(float p_time)
 		if (*track != 0) {
 			ai->m_unk0x270 = (int) *track;
 			ai->m_unk0x274 = ai->m_unk0x6c;
-			ai->m_unk0x60->FUN_004b6930(track, &ai->m_unk0x6c, ai->m_unk0x58->m_body.VTable0x14());
+			((cAISupervisor*) ai->m_unk0x60)->FUN_004b6930((cAISection**) track, &ai->m_unk0x6c, (float*) ai->m_unk0x58->m_body.VTable0x14());
 			sMatrix33* matrix = ai->m_unk0x58->m_body.VTable0x18();
 			sCarAINode* node = &(*track)->m_nodes[ai->m_unk0x6c];
 			if ((matrix->m_m[2][2] * node->m_dir.m_z + matrix->m_m[1][2] * node->m_dir.m_y)
