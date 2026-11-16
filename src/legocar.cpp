@@ -1,3 +1,5 @@
+// Out-of-line ~cUnk0x5308d0 in this unit only (0x440980; generalmobile.h).
+#define LR2_DTOR_5308D0_OUTOFLINE
 #include "legocar.h"
 #include <math.h>
 #include <string.h>
@@ -73,16 +75,13 @@ int cLegoCar::VTable0x50()
 	return sizeof(cLegoCar);
 }
 
-// cLegoCar::`scalar deleting destructor'. Our linker folds it with the identical ones of cBergBody, cCar, cWheel,
-// cSkeleton, ... (they all end in the same destructor here), the original keeps cLegoCar's apart: those classes
-// lack their own destructors. reccmp sees the folded body under the first name in the PDB (tools/icffold.py).
 // SYNTHETIC: LEGORACERS2 0x440960
-// cBergBody::`scalar deleting destructor'
+// cLegoCar::`scalar deleting destructor'
 
+// The out-of-line copy of cUnk0x5308d0's destructor (inline in every other unit; generalmobile.h).
 // FUNCTION: LEGORACERS2 0x440980
-void cUnk0x5308d0::FUN_00440980()
+cUnk0x5308d0::~cUnk0x5308d0()
 {
-	this->cUnk0x5308d0::~cUnk0x5308d0();
 }
 
 
