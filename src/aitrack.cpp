@@ -448,10 +448,6 @@ short g_aiQuadTexture;
 // FUNCTION: LEGORACERS2 0x4b57f0
 cAIQuad::cAIQuad(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_model(0)
 {
-	sVec3* p = m_corners;
-	for (int i = 4; i > 0; i--) {
-		*p++ = g_unk0x6e4e20;
-	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b5a50
@@ -465,7 +461,7 @@ void cAIQuad::FUN_004a2f10()
 	if (FUN_0049a760()->VTable0x14()) {
 		sAIQuadDesc* desc = (sAIQuadDesc*) m_desc;
 		for (int i = 0; i < 4; i++) {
-			m_corners[i] = desc->m_corners[i];
+			(sVec3&) m_corners[i] = desc->m_corners[i];
 		}
 
 		m_unk0x8c = desc->m_unk0x64;
@@ -484,7 +480,7 @@ void cAIQuad::FUN_004a2f10()
 
 	sAIQuadDesc* desc = (sAIQuadDesc*) m_desc;
 	for (int i = 0; i < 4; i++) {
-		m_corners[i] = desc->m_corners[i];
+		(sVec3&) m_corners[i] = desc->m_corners[i];
 	}
 
 	m_unk0x8c = desc->m_unk0x64;
