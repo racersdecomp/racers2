@@ -189,14 +189,20 @@ int __cdecl FUN_004f8470(float* p_start, float* p_dir, float* p_v0, float* p_v1,
 // Source vertex buffer constructor in another unit (0x4b5f10) and its use here.
 // The constructor (0x4b5f10) is in stubs_u2.cpp.
 
+// A vertex buffer that allocates its own data (the allocation is part of the inlined constructor:
+// the original does it inside the new-expression's non-null arm).
+class cOwnedVertexBuffer : public cSourceVertexBuffer {
+public:
+	cOwnedVertexBuffer(unsigned short p_flags, short p_count) : cSourceVertexBuffer(p_flags, p_count, 0, 4)
+	{
+		m_data = (unsigned char*) cMemManager::GetInstance()->Alloc(m_count * m_stride, "cSourceVertexBuffer");
+		m_owned = 1;
+	}
+};
+
 inline cSourceVertexBuffer* FUN_inline_NewVertexBuffer(unsigned short p_flags, short p_count)
 {
-	cSourceVertexBuffer* buffer = new cSourceVertexBuffer(p_flags, p_count, 0, 4);
-	if (buffer) {
-		{ cMemManager* mm = cMemManager::GetInstance(); buffer->m_data = (unsigned char*) mm->Alloc(buffer->m_count * buffer->m_stride, "cSourceVertexBuffer"); }
-		buffer->m_owned = 1;
-	}
-	return buffer;
+	return new cOwnedVertexBuffer(p_flags, p_count);
 }
 
 inline void FUN_inline_DeleteVertexBuffer(cSourceVertexBuffer* p_buffer)
@@ -1041,48 +1047,34 @@ void cUnk0x67bafc::FUN_004d4a50(cTerrain2* p_terrain)
 	m_vbB = FUN_inline_NewVertexBuffer(1, 0x1000);
 	m_vbA = FUN_inline_NewVertexBuffer(1, 0x121);
 
-	int width = m_width;
-	int total = width * m_height;
-	int y = 0;
+	int total = m_width * m_height;
 	int done = 0;
-	if (0 < m_height) {
-		do {
-			int x = 0;
-			if (0 < width) {
-				do {
-					int b = 0;
-					if (0 < m_height) {
-						do {
-							int a = 0;
-							if (0 < width) {
-								do {
-									FUN_004d4f40(p_terrain, a, b, x, y);
-									width = m_width;
-									a++;
-								} while (a < width);
-							}
-							b++;
-						} while (b < m_height);
-					}
-					float progress = (float) done / (float) total;
-					float minutes = ((float) (int) FUN_004b2960()->VTable0x08() - start) * 1.6666667e-05f;
-					if (minutes <= 5.0f || progress <= 0.0f) {
-						cApp* printer = FUN_0049a760();
-						APP_PRINT(printer)(printer, "Generating occlusion information, %0.1f%% complete", progress * 100.0);
-					}
-					else {
-						minutes = (1.0f / progress) * minutes;
-						cApp* printer = FUN_0049a760();
-						APP_PRINT(printer)(printer, "Generating occlusion information, %0.1f%% complete, %0.0f minutes left",
-							progress * 100.0, minutes - minutes * progress);
-					}
-					width = m_width;
-					x++;
-					done++;
-				} while (x < width);
+	int y;
+	for (y = 0; y < m_height; y++) {
+		int x;
+		for (x = 0; x < m_width; x++) {
+			int b;
+			for (b = 0; b < m_height; b++) {
+				int a;
+				for (a = 0; a < m_width; a++) {
+					FUN_004d4f40(p_terrain, a, b, x, y);
+				}
 			}
-			y++;
-		} while (y < m_height);
+
+			float progress = (float) done / total;
+			float minutes = ((float) (int) FUN_004b2960()->VTable0x08() - start) * 1.6666667e-05f;
+			if (minutes > 5.0f && progress > 0.0f) {
+				minutes = (1.0f / progress) * minutes;
+				cApp* printer = FUN_0049a760();
+				APP_PRINT(printer)(printer, "Generating occlusion information, %0.1f%% complete, %0.0f minutes left",
+					progress * 100.0f, minutes - minutes * progress);
+			}
+			else {
+				cApp* printer = FUN_0049a760();
+				APP_PRINT(printer)(printer, "Generating occlusion information, %0.1f%% complete", progress * 100.0f);
+			}
+			done++;
+		}
 	}
 
 	// Upper levels: a cell is hidden / visible only when all four cells below agree (3 otherwise).
