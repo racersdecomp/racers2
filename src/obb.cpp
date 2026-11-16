@@ -516,7 +516,7 @@ int cUnk0x505300::FUN_00506580(cUnk0x505300* p_other, float* p_rel, float* p_axi
 	d = depths;
 	v = axes;
 	for (i = 0; i < 15; i++, v += 3, d++) {
-		float lenSq = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+		float lenSq = ((v[0] * v[0]) + (v[2] * v[2])) + (v[1] * v[1]); // rt6: the original's grouping (race culprit)
 		if (1e-7f <= lenSq) {
 			float len = sqrtf(lenSq);
 			*d = *d / len;
@@ -535,7 +535,7 @@ int cUnk0x505300::FUN_00506580(cUnk0x505300* p_other, float* p_rel, float* p_axi
 	p_axis[0] = scale * p_axis[0];
 	p_axis[1] = scale * p_axis[1];
 	p_axis[2] = scale * p_axis[2];
-	if (p_axis[0] * p_rel[0] + p_axis[1] * p_rel[1] + p_axis[2] * p_rel[2] <= 0.0f) {
+	if (((p_axis[2] * p_rel[2]) + (p_axis[1] * p_rel[1])) + (p_axis[0] * p_rel[0]) <= 0.0f) {
 		return 1;
 	}
 	p_axis[0] = p_axis[0] * -1.0f;
