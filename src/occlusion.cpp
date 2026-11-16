@@ -445,114 +445,117 @@ cUnk0x67bafc::~cUnk0x67bafc()
 	g_unk0x67bafc = 0;
 }
 
+inline void FUN_inline_Min3(sVec3& p_a, const sVec3& p_b)
+{
+	if (p_a.m_x > p_b.m_x) {
+		p_a.m_x = p_b.m_x;
+	}
+	if (p_a.m_y > p_b.m_y) {
+		p_a.m_y = p_b.m_y;
+	}
+	if (p_a.m_z > p_b.m_z) {
+		p_a.m_z = p_b.m_z;
+	}
+}
+
+inline void FUN_inline_Max3(sVec3& p_a, const sVec3& p_b)
+{
+	if (p_a.m_x < p_b.m_x) {
+		p_a.m_x = p_b.m_x;
+	}
+	if (p_a.m_y < p_b.m_y) {
+		p_a.m_y = p_b.m_y;
+	}
+	if (p_a.m_z < p_b.m_z) {
+		p_a.m_z = p_b.m_z;
+	}
+}
+
 // Builds the boxes: the bounds of every terrain tile, then each level from the one below.
 // FUNCTION: LEGORACERS2 0x4d3590
 void cUnk0x67bafc::FUN_004d3590(cTerrain2* p_terrain)
 {
-	float* box = (float*) m_grid[0];
+	sOcclusionCell* cell = m_grid[0];
 	int y;
+	int x;
+	int ty;
+	int tx;
 	for (y = 0; y < m_height; y++) {
-		int x;
 		for (x = 0; x < m_width; x++) {
-			box[0] = 2.1474836e+09f;
-			box[1] = 2.1474836e+09f;
-			box[2] = 2.1474836e+09f;
-			box[4] = -2.1474836e+09f;
-			box[5] = -2.1474836e+09f;
-			box[6] = -2.1474836e+09f;
-			int ty;
+			cell->m_centre.m_x = 2.1474836e+09f;
+			cell->m_centre.m_y = 2.1474836e+09f;
+			cell->m_centre.m_z = 2.1474836e+09f;
+			cell->m_half.m_x = -2.1474836e+09f;
+			cell->m_half.m_y = -2.1474836e+09f;
+			cell->m_half.m_z = -2.1474836e+09f;
 			for (ty = 0; ty < m_tilesPerCell; ty++) {
-				int tx;
 				for (tx = 0; tx < m_tilesPerCell; tx++) {
 					sTerrainTile* tile = p_terrain->FUN_004ca850(m_tilesPerCell * x + tx, m_tilesPerCell * y + ty);
-					float* corner = (float*) ((char*) tile + 0x10);
 					int c;
-					for (c = 8; c != 0; c--) {
-						if (box[0] > corner[0]) {
-							box[0] = corner[0];
+					for (c = 0; c < 8; c++) {
+						if (cell->m_centre.m_x > tile->m_corner[c].m_pos.m_x) {
+							cell->m_centre.m_x = tile->m_corner[c].m_pos.m_x;
 						}
-						if (box[1] > corner[1]) {
-							box[1] = corner[1];
+						if (cell->m_centre.m_y > tile->m_corner[c].m_pos.m_y) {
+							cell->m_centre.m_y = tile->m_corner[c].m_pos.m_y;
 						}
-						if (box[2] > corner[2]) {
-							box[2] = corner[2];
+						if (cell->m_centre.m_z > tile->m_corner[c].m_pos.m_z) {
+							cell->m_centre.m_z = tile->m_corner[c].m_pos.m_z;
 						}
-						if (box[4] < corner[0]) {
-							box[4] = corner[0];
+						if (cell->m_half.m_x < tile->m_corner[c].m_pos.m_x) {
+							cell->m_half.m_x = tile->m_corner[c].m_pos.m_x;
 						}
-						if (box[5] < corner[1]) {
-							box[5] = corner[1];
+						if (cell->m_half.m_y < tile->m_corner[c].m_pos.m_y) {
+							cell->m_half.m_y = tile->m_corner[c].m_pos.m_y;
 						}
-						if (box[6] < corner[2]) {
-							box[6] = corner[2];
+						if (cell->m_half.m_z < tile->m_corner[c].m_pos.m_z) {
+							cell->m_half.m_z = tile->m_corner[c].m_pos.m_z;
 						}
-						corner += 4;
 					}
 				}
 			}
-			box += 8;
+			cell++;
 		}
 	}
 
 	int level;
 	for (level = 1; level < m_numLevels; level++) {
-		float* dst = (float*) m_grid[level];
+		sOcclusionCell* dst = m_grid[level];
 		for (y = 0; y < (m_height >> level); y++) {
-			int x;
 			for (x = 0; x < (m_width >> level); x++) {
-				dst[0] = 2.1474836e+09f;
-				dst[1] = 2.1474836e+09f;
-				dst[2] = 2.1474836e+09f;
-				dst[4] = -2.1474836e+09f;
-				dst[5] = -2.1474836e+09f;
-				dst[6] = -2.1474836e+09f;
-				int sy;
-				for (sy = 0; sy < 2; sy++) {
-					int sx;
-					for (sx = 0; sx < 2; sx++) {
-						float* src = (float*) ((char*) m_grid[level - 1] +
-							(((sy + y * 2) << (m_log2Width - (level - 1))) + x * 2 + sx) * 0x20);
-						if (src[0] < dst[0]) {
-							dst[0] = src[0];
-						}
-						if (src[1] < dst[1]) {
-							dst[1] = src[1];
-						}
-						if (src[2] < dst[2]) {
-							dst[2] = src[2];
-						}
-						if (dst[4] < src[4]) {
-							dst[4] = src[4];
-						}
-						if (dst[5] < src[5]) {
-							dst[5] = src[5];
-						}
-						if (dst[6] < src[6]) {
-							dst[6] = src[6];
-						}
+				dst->m_centre.m_x = 2.1474836e+09f;
+				dst->m_centre.m_y = 2.1474836e+09f;
+				dst->m_centre.m_z = 2.1474836e+09f;
+				dst->m_half.m_x = -2.1474836e+09f;
+				dst->m_half.m_y = -2.1474836e+09f;
+				dst->m_half.m_z = -2.1474836e+09f;
+				for (ty = 0; ty < 2; ty++) {
+					for (tx = 0; tx < 2; tx++) {
+						sOcclusionCell* src =
+							FUN_inline_Cell(level - 1, x * 2 + tx, ty + y * 2);
+						FUN_inline_Min3(dst->m_centre, src->m_centre);
+						FUN_inline_Max3(dst->m_half, src->m_half);
 					}
 				}
-				dst += 8;
+				dst++;
 			}
 		}
 	}
 
+	// The boxes hold min / max so far: turn them into centre / half size / radius.
 	for (level = 0; level < m_numLevels; level++) {
-		float* box2 = (float*) m_grid[level];
+		sOcclusionCell* box = m_grid[level];
 		for (y = 0; y < (m_height >> level); y++) {
-			int x;
 			for (x = 0; x < (m_width >> level); x++) {
-				float hx = (box2[4] - box2[0]) * 0.5f;
-				float hy = (box2[5] - box2[1]) * 0.5f;
-				float hz = (box2[6] - box2[2]) * 0.5f;
-				box2[0] = box2[0] + hx;
-				box2[1] = box2[1] + hy;
-				box2[2] = box2[2] + hz;
-				box2[4] = hx;
-				box2[5] = hy;
-				box2[6] = hz;
-				box2[3] = (float) sqrt(hx * hx + hz * hz + hy * hy);
-				box2 += 8;
+				sVec3 half = box->m_half;
+				half -= box->m_centre;
+				half *= 0.5f;
+				sVec3 centre = box->m_centre;
+				centre += half;
+				box->m_centre = centre;
+				box->m_half = half;
+				box->m_radius = (float) sqrt(half.m_x * half.m_x + half.m_z * half.m_z + half.m_y * half.m_y);
+				box++;
 			}
 		}
 	}
