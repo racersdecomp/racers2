@@ -115,12 +115,14 @@ struct sCloudsDesc {
 // VTABLE: LEGORACERS2 0x5329ac
 class cClouds : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cClouds(sObjectDesc* p_desc);
 	~cClouds();
 	void FUN_004a2f10();
 	int VTable0x18(float p_time);
 	void FUN_004a2fe0();
-	void VTable0x30();
+	void FUN_004aa790();
 
 	sCloudsDesc m_desc; // 0x58
 	sCloud* m_clouds;   // 0x1d8

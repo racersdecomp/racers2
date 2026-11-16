@@ -68,13 +68,15 @@ struct sWaterSheetSample {
 // VTABLE: LEGORACERS2 0x5370f4
 class cWaterSheet : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cWaterSheet(sObjectDesc* p_desc); // 0x4f6f70, out of line
 	~cWaterSheet();                   // 0x4f71e0 (0x4f71c0 is the scalar deleting destructor)
 
 	virtual void FUN_004a2f10();                  // 0x4f71f0 
 	virtual int VTable0x18(float p_time);         // 0x4f78b0 
 	virtual void FUN_004a2fe0();                  // 0x4f75c0
-	virtual void VTable0x30();                    // 0x4f8050
+	virtual void FUN_004aa790();                 // 0x4f8050
 	virtual void VTable0x34(int p_a);             // 0x4f81d0
 
 	void FUN_004f7690();                                                       // stub
@@ -115,7 +117,7 @@ public:
 
 	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc); // 0x4f8290
 	virtual int VTable0x08() { return 2; }                            // 0x49a730
-	virtual int VTable0x0c(sWaterSheetDesc* p_desc, int* p_size, int p_mode, unsigned int p_avail); // 0x4f82c0 (slot 3): convert an editor record
+	virtual int VTable0x0c(void* p_descV, int* p_size, int p_mode, unsigned int p_avail); // 0x4f82c0 (slot 3): convert an editor record
 };
 
 #endif // WATERSHEET_H

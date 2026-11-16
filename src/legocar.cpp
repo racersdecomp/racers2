@@ -73,16 +73,25 @@ int cLegoCar::VTable0x50()
 	return sizeof(cLegoCar);
 }
 
-// cLegoCar::`scalar deleting destructor'. Our linker folds it with the identical ones of cBergBody, cCar, cWheel,
-// cSkeleton, ... (they all end in the same destructor here), the original keeps cLegoCar's apart: those classes
-// lack their own destructors. reccmp sees the folded body under the first name in the PDB (tools/icffold.py).
-// SYNTHETIC: LEGORACERS2 0x440960
-// cBergBody::`scalar deleting destructor'
+// The original's cLegoCar scalar deleting destructor is `call 0x440980; delete`: its classes keep the out-of-line
+// ~cUnk0x5308d0 (0x440980) while ours folds all the destructor-less classes onto one inline body (0x42f3a0), so there is
+// no function of ours to pair with it. Written out by hand (nothing calls it; sits next to the destructor it calls).
+// FUNCTION: LEGORACERS2 0x440960
+void* cLegoCar::FUN_00440960(unsigned int p_flags)
+{
+	FUN_00440980();
+	if (p_flags & 1) {
+		::operator delete(this);
+	}
+	return this;
+}
 
 // FUNCTION: LEGORACERS2 0x440980
-cUnk0x5308d0::~cUnk0x5308d0()
+void cUnk0x5308d0::FUN_00440980()
 {
+	this->cUnk0x5308d0::~cUnk0x5308d0();
 }
+
 
 // The cMobileBody at +0x58 of an object, without the null check of a pointer conversion.
 inline cMobileBody* FUN_inline_BodyOf(cObject* p_object)
@@ -1984,4 +1993,24 @@ void cLegoCar::FUN_00445a80(int p_a, cUnk0x48* p_model)
 			}
 		}
 	}
+}
+
+void cLegoCar::VTable0x10(int p_a)
+{
+	((cLegoCarBody*) FUN_inline_MobileBody())->FUN_00445990(p_a);
+}
+
+int cLegoCar::VTable0x34(sContact* p_contact)
+{
+	return ((cLegoCarBody*) FUN_inline_MobileBody())->VTable0x34((int) p_contact);
+}
+
+void cLegoCar::Body0x3c(int p_a, int p_b)
+{
+	((cLegoCarBody*) FUN_inline_MobileBody())->FUN_00444a00((sLegoCarContact*) p_a, (void*) p_b);
+}
+
+void cLegoCar::VTable0x4c()
+{
+	((cLegoCarBody*) FUN_inline_MobileBody())->VTable0x4c();
 }

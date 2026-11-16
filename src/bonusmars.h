@@ -8,6 +8,7 @@
 // VTABLE: LEGORACERS2 0x5346ac
 class cBonusMars : public cBonusCollectGame {
 public:
+	void FUN_004aa790() {}
 	cBonusMars();          // 0x498420
 	virtual ~cBonusMars(); // 0x498460 (body), 0x498440 (deleting)
 	virtual void VTable0x54(int p_flag);

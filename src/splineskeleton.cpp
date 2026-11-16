@@ -213,8 +213,11 @@ cObject* cSplineSkeletonFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4d6a30
-int cSplineSkeletonFactory::VTable0x0c(int p_a, int p_b, int p_c, int p_d)
+int cSplineSkeletonFactory::VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned int p_dV)
 {
+	int p_a = (int) p_aV;
+	int p_b = (int) p_bV;
+	int p_d = (int) p_dV;
 	sSplineSkeletonDesc* desc = (sSplineSkeletonDesc*) p_a;
 	switch (p_c) {
 	case 2:

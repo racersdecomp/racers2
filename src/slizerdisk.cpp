@@ -902,3 +902,18 @@ int cDiskSensorBody::FUN_0048d6c0(sContact* p_contact)
 	}
 	return 1;
 }
+
+int cDiskSensor::VTable0x34(sContact* p_contact)
+{
+	return ((cDiskSensorBody*) FUN_inline_MobileBody())->FUN_0048d6c0(p_contact);
+}
+
+int cSlizerDisk::VTable0x34(sContact* p_contact)
+{
+	return ((cSlizerDiskBody*) FUN_inline_MobileBody())->FUN_0048c8f0((int) p_contact);
+}
+
+void cSlizerDisk::Body0x3c(int p_a, int p_b)
+{
+	((cSlizerDiskBody*) FUN_inline_MobileBody())->FUN_0048c880((sContact*) p_a, p_b);
+}

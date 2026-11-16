@@ -309,3 +309,8 @@ cObject* cWeaponPickupFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWeaponPickup(p_desc);
 }
+
+int cWeaponPickup::VTable0x34(sContact* p_contact)
+{
+	return ((sWeaponPickupHook*) ((char*) this + 0x58))->FUN_00489860((sHitInfo*) p_contact);
+}

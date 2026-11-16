@@ -448,9 +448,23 @@ def load_funcs(path):
 	return out
 
 
+def load_vtables(path):
+	out = {}
+	for e in json.load(open(path))['data']:
+		if e.get('type') == 5 and not e.get('stub') and not e.get('library'):
+			out[int(e['address'], 16)] = (e.get('name'), e.get('matching', 0.0))
+	return out
+
+
+FOLD_HINT = 'fold group survivor changed: run tools/icffold.py --members --apply (then rebuild, tools/cmp.sh)'
+
+
 def check_e(base_sha, cur_json, scope=None):
 	"""scope: set of addresses (--quick: functions annotated in the changed units); None = everything.
-	In quick mode an uncached base is NOT built (that is the slow part): e is skipped with an INFO line."""
+	In quick mode an uncached base is NOT built (that is the slow part): e is skipped with an INFO line.
+	Presence is ALWAYS checked for the whole set (a JSON diff, no build): every function / vtable at 100% in the base must
+	still be compared in the current tree and, for functions outside the quick scope, still be at 100%% ... a function
+	that is missing or paired elsewhere is how a changed ICF survivor shows up, and an unchanged unit cannot cause it."""
 	cache = os.path.join(SHARED, 'notes', 'reccmp_cache', base_sha + '.json')
 	if not os.path.exists(cache):
 		if scope is not None:
@@ -462,11 +476,26 @@ def check_e(base_sha, cur_json, scope=None):
 	full_b = {a for a, (_, m) in base.items() if m >= 1.0 and (scope is None or a in scope)}
 	full_c = {a for a, (_, m) in cur.items() if m >= 1.0 and (scope is None or a in scope)}
 	drops = []
+	missing = 0
 	for a in sorted(full_b - full_c):
 		now = cur.get(a)
+		missing += now is None
 		drops.append('0x%x %s: 100%% -> %s' % (a, base[a][0], 'not compared (removed / stub)' if now is None else '%.2f%%' % (now[1] * 100)))
+	if scope is not None:
+		# outside the quick scope only PRESENCE is checked (a drop in percent there needs a rebuilt unit to be real)
+		for a, (nm, m) in sorted(base.items()):
+			if m >= 1.0 and a not in scope and a not in cur:
+				missing += 1
+				drops.append('0x%x %s: 100%% -> not compared (removed / stub)' % (a, nm))
+	vb, vc = load_vtables(cache), load_vtables(cur_json)
+	for a, (nm, m) in sorted(vb.items()):
+		if m >= 1.0 and not (a in vc and vc[a][1] >= 1.0):
+			missing += 1
+			drops.append('vtable 0x%x %s: 100%% -> %s' % (a, nm, 'not compared' if a not in vc else '%.2f%%' % (vc[a][1] * 100)))
+	if missing:
+		drops.append(FOLD_HINT + ' (when the entries above are shared bodies of classes without their own destructors / inline functions)')
 	report('e', 'FAIL' if drops else 'PASS', 'regressions vs base %s%s: %d dropped from 100%% (%d -> %d at 100%%, +%d new)' % (
-		base_sha[:10], '' if scope is None else ' [quick: %d functions of the changed units]' % len(scope), len(drops), len(full_b), len(full_c), len(full_c - full_b)), drops)
+		base_sha[:10], '' if scope is None else ' [quick: %d functions of the changed units + presence of all]' % len(scope), len(drops) - bool(missing), len(full_b), len(full_c), len(full_c - full_b)), drops)
 
 
 def check_s(bdir, cur_json, scope=None):

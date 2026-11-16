@@ -96,7 +96,7 @@ public:
 	void FUN_004a2f10();        // 0x40f3d0
 	int VTable0x18(float p_time); // 0x40fdd0
 	void FUN_004a2fe0();        // 0x40f790
-	void FUN_00410330();        // vtable+0x30 (0x410330)
+	void FUN_004aa790();        // vtable+0x30 (0x410330)
 	// FUNCTION: LEGORACERS2 0x40f390
 	virtual int VTable0x50() { return sizeof(*this); }
 

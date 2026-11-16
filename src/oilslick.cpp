@@ -84,6 +84,13 @@ void cOilSlick::FUN_004a2f10()
 	}
 }
 
+// Same code as cIceCrystal::FUN_004a2fe0 (0x485f90), which the original's vtable shares.
+void cOilSlick::FUN_004a2fe0()
+{
+	cPickup::FUN_004a2fe0();
+	g_renderer->FUN_004c0ee0(m_unk0x194, 1);
+}
+
 // FUNCTION: LEGORACERS2 0x488b00
 void cOilSlick::VTable0x58(int p_a)
 {
