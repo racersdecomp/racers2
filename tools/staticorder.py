@@ -1,25 +1,42 @@
-"""Predict the .bss/.data order of a unit's function-local statics (VC6 c1xx 12.00.8804; rule D9, cmp4).
+"""Predict the .bss order of a unit's variables (VC6 c1xx 12.00.8804; rules D9/D10, cmp4).
 
-How the original compiler lays them out (read in c1xx.dll with a breakpoint tracer, notes/vc6_numbering.md
-section 7): at the end of the unit the front end walks its GLOBAL symbol hash table, bucket 0 -> 1023, and
-emits every variable definition it meets; c2 then allocates .bss/.data in that emission order. A
-function-local static (and its init guard `$S<n>`) is entered in that table under its DECORATED name
-(`?s_pos@?1??Update@cFoo@@QAEXXZ@4UsVec3@@A`, exactly as in the .obj, without the leading `_`); a file-scope
-variable under its plain identifier. Key:
+How the compiler lays a unit's .bss out (found in c1xx.dll with a breakpoint tracer, notes/vc6_numbering.md
+section 7):
+1. Variables WITHOUT an initialiser (incl. dynamically initialised objects, class-static members, function-local
+   statics and their init guards `$S<n>`) are emitted at the end of the unit by a walk over the front end's
+   GLOBAL symbol hash table, bucket 0 -> 1023; c2 allocates in emission order. Then
+2. variables with an explicit constant initialiser that is zero (`int g = 0;`, `static int s_n = 0;`) follow in
+   .bss in DECLARATION order. Non-zero constant initialisers go to .data, also in declaration order.
+Hash key of a symbol: function-local statics, guards and class-static members use the DECORATED name exactly
+as in the .obj (without the leading `_`: `?s_pos@?1??Update@cFoo@@QAEXXZ@4UsVec3@@A`); plain file-scope
+variables use the bare identifier (`g_foo`).
 
     h = 0;  for each byte c of the key:  h = (c + (h >> 4) + 4 * h) mod 2^32     (c1xx 0x10401213, interning)
-    bucket = ((h >> 16) ^ h) & 0x3ff                                             (1024 buckets, fixed)
+    bucket = ((h >> 16) ^ h) & 0x3ff                                             (1024 buckets, fixed size)
 
-Ascending bucket = ascending address. Same bucket: the later-DECLARED symbol comes first (chains are LIFO).
-Declaration order and use order matter only for such collisions. The decorated name contains the static's
-type and the enclosing function's full decorated name, so renaming the function, changing a parameter or
-the static's type also reorders. Measured on 26-name, collision, 3000-global and two-function probes and
-checked against every function-local static of our build (`obj` mode below).
+Ascending bucket = ascending address. Same bucket: the later-DECLARED symbol first (LIFO chains).
+The decorated key also contains: the enclosing function's full decorated name (class, parameter types), the
+static's type, the block number `?<n>??` (counts the function's blocks, dead ones included) and name
+back-references (a static named like its function gets `?F@?1??0@...`). Renaming a function, changing a
+signature or adding a block reorders its statics: always take keys from the .obj, never build them by hand.
+`$S<n>`: n is ONE unit-wide counter shared by guards and `$E` atexit thunks (every dynamically initialised
+file-scope object advances it), so a guard's bucket depends on everything before it in the unit.
+Guard BITS (not names): one guard byte per function scope, bits 1,2,4,... given to the dynamically initialised
+statics in SOURCE order; statics in dead code (`if (0) { static T x = f(); }`) still take a bit but get no
+storage; constant-initialised statics take none. A skipped bit in the original = a dynamic-init static the
+original declares there that our source lacks (or one in compiled-out code).
+Validated: 26-name / collision / 3000-global / two-function / zero-init probes; `all --globals` on our build:
+1246 adjacent .bss pairs, the only 8 exceptions are explicit `= 0` variables (rule 2).
 
 usage:
   python tools/staticorder.py names KEY [KEY ...]        predicted order of decorated keys (bucket shown)
   python tools/staticorder.py obj FILE.obj [...]         check the model against an object's real offsets
-  python tools/staticorder.py all [BUILD_DIR]            `obj` over every src/*.obj of the build
+  python tools/staticorder.py all [BUILD_DIR] [--globals] the check over every src/*.obj (default: local statics)
+  python tools/staticorder.py layout BUILD PAIRS          per unit: original vs our order of the paired statics
+        PAIRS = file written by `LR2_STATICPAIRS_DUMP=<abs path> tools/cmp.sh` (with LR2_RECCMP_ALWAYS=1)
+  python tools/staticorder.py fitunit BUILD PAIRS UNIT.cpp.obj
+        greedy names that give the unit the original's order with the CURRENT function names (guards fixed);
+        mostly yields implausible names while functions are FUN_ placeholders: a validator, not a namer
   python tools/staticorder.py rename OBJ OLDNAME NEW ...  bucket of a static if renamed (same function/type)
   python tools/staticorder.py fit OBJ FUNCNAME ORDER [--words w1,w2,...]
         ORDER = our static names in the ORIGINAL's address order (comma list); prints which names are
@@ -49,8 +66,13 @@ def bucket(key):
 LOCAL_RE = re.compile(r'^_?(\?(\$?[A-Za-z_0-9]+)@\?(\d+)\?\?(.+?)@4.*)$')
 
 
-def obj_symbols(path):
-    """[(section, offset, key, static-name, function-part)] for every function-local static in an .obj."""
+GLOBAL_RE = re.compile(r'^\?([A-Za-z_][A-Za-z_0-9]*)@(?:([A-Za-z_0-9@]*?)@)?@[23].*$|^_([A-Za-z_][A-Za-z_0-9]*)$')
+
+
+def obj_symbols(path, globals_too=False):
+    """[(section, offset, key, static-name, function-part)] for every function-local static in an .obj.
+    globals_too: also file-scope / class-static variables, keyed by their plain identifier (function-part
+    '' for file scope, the scope string for class statics)."""
     out = subprocess.run(['dumpbin', '-nologo', '-symbols', path], capture_output=True, text=True).stdout
     secname = {}
     res = []
@@ -65,11 +87,17 @@ def obj_symbols(path):
         lm = LOCAL_RE.match(name)
         if lm and cls == 'Static':
             res.append((sect, off, lm.group(1), lm.group(2), lm.group(4)))
+        elif globals_too and not lm:
+            gm = GLOBAL_RE.match(name)
+            if gm:
+                ident = gm.group(1) or gm.group(3)
+                # class-static members are keyed by the decorated name, plain variables by the identifier
+                res.append((sect, off, name if gm.group(2) else ident, ident, gm.group(2) or ''))
     return [(secname.get(s, s), o, k, n, f) for s, o, k, n, f in res]
 
 
-def check_obj(path, verbose=True):
-    syms = obj_symbols(path)
+def check_obj(path, verbose=True, globals_too=False):
+    syms = obj_symbols(path, globals_too)
     bad = 0
     total = 0
     for sec in sorted({s for s, *_ in syms}):
@@ -226,13 +254,16 @@ def main(argv):
             t, b = check_obj(p)
             print('%s: %d adjacent pairs, %d out of model order' % (p, t, b))
     elif mode == 'all':
+        g = '--globals' in argv
+        argv = [a for a in argv if a != '--globals']
         build = argv[1] if len(argv) > 1 else 'build'
         T = B = 0
         for p in find_objs(build):
-            t, b = check_obj(p)
+            t, b = check_obj(p, globals_too=g)
             T += t
             B += b
-        print('all objects: %d adjacent function-local static pairs, %d out of model order' % (T, B))
+        print('all objects: %d adjacent .bss %s pairs, %d out of model order' % (
+            T, 'variable' if g else 'function-local static', B))
     elif mode == 'layout':
         report_layout(argv[1] if len(argv) > 1 else 'build', argv[2] if len(argv) > 2 else 'build/staticpairs_all.txt')
     elif mode == 'fitunit':

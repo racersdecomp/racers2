@@ -30,7 +30,8 @@ cRandomInt::cRandomInt()
 cRandom* FUN_004b99b0()
 {
 	if (!g_unk0x679e94) {
-		// The name sets the .bss order (D9): the original has the guard $S4 before the object.
+		// The name sets the .bss order (D9): the original has the guard $S4 before the object;
+		// renaming this function or the type reorders them again (tools/staticorder.py).
 		static cRandom s_rng;
 		g_unk0x679e94 = &s_rng;
 	}
