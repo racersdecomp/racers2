@@ -1585,6 +1585,17 @@ int cCarAIObject::FUN_00458160()
 	return result;
 }
 
+// match-only: a cross product whose store order is y, z, x with only x held in a local (the original's in-place
+// `t = up x t` in 0x458340: y = 0 stored first, then z, then x). sVec3::FUN_inline_Cross (x, y locals, z first) is
+// right for its 30+ other users; switching it to this order dropped 6 functions from 100% (L3g).
+static inline void FUN_inline_CrossInPlace(sVec3& p_t, const sVec3& p_a, const sVec3& p_b)
+{
+	float x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
+	p_t.m_y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
+	p_t.m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
+	p_t.m_x = x;
+}
+
 // FUNCTION: LEGORACERS2 0x458340
 int cCarAIObject::FUN_00458340()
 {
@@ -1606,8 +1617,7 @@ int cCarAIObject::FUN_00458340()
 			t.m_x = -t.m_x;
 			t.m_z = -t.m_z;
 		}
-		sVec3 b = t;
-		t.FUN_inline_Cross(sVec3C(0.0f, 1.0f, 0.0f), b);
+		FUN_inline_CrossInPlace(t, sVec3C(0.0f, 1.0f, 0.0f), t);
 		if ((t.m_z * t.m_z + t.m_y * t.m_y) + t.m_x * t.m_x < 0.001f) {
 			t = sVec3C(0.0f, 1.0f, 0.0f);
 		}
