@@ -134,11 +134,9 @@ int cBonusArctic::VTable0x7c(float p_time)
 		sVec3 pos = m_unk0x88;
 		const sVec3* target = m_unk0xe0->VTable0x54();
 
-		pos.m_x -= target->m_x;
-		pos.m_y -= target->m_y;
-		pos.m_z -= target->m_z;
-
-		if (pos.m_x * pos.m_x + pos.m_y * pos.m_y + pos.m_z * pos.m_z < k_unk0x5343d4) {
+		pos -= *target;
+		float distSq = pos.FUN_inline_LengthSq();
+		if (distSq < k_unk0x5343d4) {
 			m_unk0x6c -= p_time;
 			if (m_unk0x6c < 0.0f) {
 				m_unk0x6c = k_unk0x5343d8;
@@ -155,7 +153,7 @@ int cBonusArctic::VTable0x7c(float p_time)
 			if (m_unk0x160 > 1.0f) {
 				m_unk0x164 = 1;
 				cVoicePlayer* voice = g_unk0x554490;
-				voice->FUN_0045feb0(0, sName24("BONUS_ARC1"), 7.5f, 0);
+				voice->FUN_0045feb0(0, (const char*) &sName24("BONUS_ARC1"), 7.5f, 0);
 				return 1;
 			}
 			break;

@@ -486,7 +486,8 @@ void cUnk0x43eb40::FUN_0043f710(int p_index, float p_time)
 	g_brickRing.FUN_0043eb10(brick);
 	FUN_004b9830((cUnk0x4d7eb0*) brick->m_unk0x08);
 	brick->m_unk0x9c = *(int*) ((char*) m_unk0x58->m_unk0x1bc + 0x60);
-	brick->m_unk0x1b0 = brick->m_unk0x1b0 & ~8;
+	unsigned int& f1b0 = brick->m_unk0x1b0; // match-only: the m_flags load stays below this store (Q6)
+	f1b0 = f1b0 & ~8;
 	if (brick->m_flags & 2) {
 		brick->m_flags &= ~2;
 	}
