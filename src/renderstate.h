@@ -12,8 +12,24 @@
 // SIZE 0x10
 struct sRenderState {
 	sRenderState() : m_type(7) {} // the state of a fresh list node (0x4abea0)
-	sRenderState(int p_state, int p_value);              // 0x4e4e60: render state
-	sRenderState(int p_state, int p_value, int p_stage); // 0x4e4e80: texture stage state
+	// Inline in the original; out of line (COMDAT) where the inliner's budget ran out in the material builders.
+	// FUNCTION: LEGORACERS2 0x4e4e60
+	sRenderState(int p_state, int p_value) // render state
+	{
+		m_type = 0;
+		m_state = p_state;
+		m_value = p_value;
+	}
+
+	// FUNCTION: LEGORACERS2 0x4e4e80
+	sRenderState(int p_state, int p_value, int p_stage) // texture stage state
+	{
+		m_type = 1;
+		m_state = p_state;
+		m_value = p_value;
+		m_stage = p_stage;
+	}
+
 	~sRenderState() {} // see renderstate.cpp: the static arrays of 0x4e2850 / 0x4e4fd0 register atexit destructors
 
 	int m_type;  // 0x00 0 = render state, 1 = texture stage state
@@ -34,7 +50,16 @@ struct sTexSet;
 
 // SIZE 0x30
 struct sRenderPass {
-	void FUN_004e4ea0(int p_value, int p_index);
+	// Inline in the original (out of line where the budget ran out).
+	// FUNCTION: LEGORACERS2 0x4e4ea0
+	void FUN_004e4ea0(int p_value, int p_index)
+	{
+		m_unk0x00[p_index] = p_value;
+		if (m_maxIndex < p_index) {
+			m_maxIndex = p_index;
+		}
+	}
+
 	void FUN_004e5e70(sRenderStateNode* p_node, int p_stage, int p_state, int p_value);
 	void FUN_004e5ea0(sRenderStateNode* p_node); // push front
 	void FUN_004e2490();                         // sets the value of every MIPFILTER (0x12) texture stage state to 1
