@@ -164,52 +164,59 @@ void cFireWork::FUN_00474db0(sVec3 p_pos)
 	}
 }
 
+// Length from three components passed by value (the original keeps them on the FPU).
+inline float FUN_inline_FireWorkLength(float p_x, float p_y, float p_z)
+{
+	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
+}
+
 // FUNCTION: LEGORACERS2 0x474e70
 int cFireWork::VTable0x04()
 {
-	if (!m_particles[0]) {
+	sFireWorkNode** slot = m_particles;
+	if (!*slot) {
 		return 0;
 	}
 
+	// One vector for the launch velocity, the spark direction, the trail position and the particle
+	// position (the original's slot at esp+0x38), one for the old rocket position / the particle
+	// velocity (esp+0x2c).
+	sVec3 v;
+	sVec3 w;
 	float r1 = FUN_004b99b0()->m_float1.FUN_inline_Next();
 	float r2 = FUN_004b99b0()->m_float1.FUN_inline_Next();
-	sVec3 launchVel;
-	launchVel.m_x = (r1 - 1.0f) * 0.3f - 0.15f;
-	launchVel.m_y = 0.0f;
-	launchVel.m_z = (r2 - 1.0f) * 0.3f - 0.15f;
-	sFireWorkNode** slot = m_particles;
+	v.m_x = (r1 - 1.0f) * 0.3f - 0.15f;
+	v.m_y = 0.0f;
+	v.m_z = (r2 - 1.0f) * 0.3f - 0.15f;
 
 	switch (m_state) {
-	case 1: {
+	case 1:
 		if (m_delay > 0.0f) {
 			m_delay -= g_unk0x5790d4;
 			return 0;
 		}
 
-		cRandomInt* rnd = &FUN_004b99b0()->m_int1;
-		rnd->m_seed = rnd->m_seed * rnd->m_mul + rnd->m_add;
-		switch (rnd->m_seed & 3) {
+		switch (FUN_004b99b0()->m_int1.FUN_inline_Next() & 3) {
 		case 0:
-			m_colour = 0xffc0c0c0;
+			m_colour = *(unsigned int*) &sColour(0xc0, 0xc0, 0xc0, 0xff);
 			break;
 		case 1:
-			m_colour = 0xffc0c040;
+			m_colour = *(unsigned int*) &sColour(0x40, 0xc0, 0xc0, 0xff);
 			break;
 		case 2:
-			m_colour = 0xff40c040;
+			m_colour = *(unsigned int*) &sColour(0x40, 0xc0, 0x40, 0xff);
 			break;
 		case 3:
-			m_colour = 0xffc04040;
+			m_colour = *(unsigned int*) &sColour(0x40, 0x40, 0xc0, 0xff);
 			break;
 		}
 
 		m_voices[0]->VTable0x34();
 		m_voices[1]->VTable0x34();
 		m_rocketPos = m_pos;
-		m_rocketVel = launchVel;
+		m_rocketVel = v;
 		m_state++;
-	}
-	// fall through
+		// fall through
 	case 2:
 	case 3:
 		if (m_state == 2) {
@@ -226,7 +233,7 @@ int cFireWork::VTable0x04()
 		}
 
 		m_state++;
-	// fall through
+		// fall through
 	case 4: {
 		int burst = 0;
 		switch (m_stage) {
@@ -254,34 +261,27 @@ int cFireWork::VTable0x04()
 		if (burst) {
 			unsigned int colour = m_colour;
 			float step2 = (g_pi + g_pi) * 0.0625f;
-			float step1 = 3.1415927f * 0.0625f;
+			float step1 = g_pi * 0.0625f;
 			for (int i = 0; i < 16; i++) {
 				float angle1 = i * step1;
 				float s1 = (float) sin(angle1);
-				cRandomInt* rnd = &FUN_004b99b0()->m_int1;
-				rnd->m_seed = rnd->m_seed * rnd->m_mul + rnd->m_add;
+				FUN_004b99b0()->m_int1.FUN_inline_Next();
 				for (int j = 0; j < 32; j++) {
 					if (((j ^ i) & 1) == 0) {
-						float angle2 = j * step2;
 						float r = FUN_004b99b0()->m_float1.FUN_inline_Next();
-						sVec3 dir;
-						dir.m_x = (float) sin(angle2) * s1;
-						dir.m_y = -(float) cos(angle1);
-						dir.m_z = -((float) cos(angle2) * s1);
-						dir.FUN_004a4c80();
-						sFireWorkNode* node = *slot;
-						node->m_blue = (unsigned char) colour;
-						node->m_green = (unsigned char) (colour >> 8);
-						node->m_red = (unsigned char) (colour >> 16);
-						node->m_alpha = (unsigned char) (colour >> 24);
-						node->m_pos = m_rocketPos;
+						float angle2 = j * step2;
+						v.m_x = (float) sin(angle2) * s1;
+						v.m_y = -(float) cos(angle1);
+						v.m_z = -((float) cos(angle2) * s1);
+						v.FUN_004a4c80();
+						*(unsigned int*) &(*slot)->m_blue = colour;
+						(*slot)->m_pos = m_rocketPos;
 						slot++;
-						node = slot[-1];
-						node->m_vel = dir;
-						node->m_delay = (r - 1.0f) * 2.0f;
-						node->m_state = 1;
-						node->m_size = 0.5f;
-						node->m_flag = 1;
+						slot[-1]->m_vel = v;
+						slot[-1]->m_delay = (r - 1.0f) * 2.0f;
+						slot[-1]->m_state = 1;
+						slot[-1]->m_size = 0.5f;
+						slot[-1]->m_flag = 1;
 					}
 				}
 			}
@@ -289,18 +289,14 @@ int cFireWork::VTable0x04()
 			m_state++;
 		}
 	}
-	// fall through
+		// fall through
 	case 5: {
-		int i = 0;
 		sFireWorkNode** scan = m_particles;
-		do {
-			if ((*scan)->m_state != 0) {
-				break;
-			}
-
+		int i = 0;
+		while (i < 0x100 && (*scan)->m_state == 0) {
 			i++;
 			scan++;
-		} while (i < 0x100);
+		}
 
 		if (i == 0x100) {
 			m_state = 1;
@@ -310,34 +306,29 @@ int cFireWork::VTable0x04()
 
 	if (m_state != 0 && m_state < 4) {
 		m_rocketVel.m_y -= g_fwGravity;
-		sVec3 oldPos = m_rocketPos;
-		m_rocketPos.m_x += m_rocketVel.m_x;
-		m_rocketPos.m_y += m_rocketVel.m_y;
-		m_rocketPos.m_z += m_rocketVel.m_z;
-		sVec3 pos = m_rocketPos;
+		sVec3* rp = &m_rocketPos;
+		w = *rp;
+		rp->m_x += m_rocketVel.m_x;
+		rp->m_y += m_rocketVel.m_y;
+		rp->m_z += m_rocketVel.m_z;
+		v = *rp;
 		float r = FUN_004b99b0()->m_float1.FUN_inline_Next();
-		unsigned int smoke = 0x80808080;
 		float size = (r - 1.0f) * 0.3f + 0.2f;
-		g_unk0x55449c->m_unk0x78->FUN_00470ad0(&pos, &smoke, 0.1f, *(int*) &size);
+		g_unk0x55449c->m_unk0x78->FUN_00470ad0(&v, (unsigned int*) &sColour(0x80, 0x80, 0x80, 0x80), 0.1f, size);
 
-		sVec3 delta;
-		delta.m_x = oldPos.m_x - m_rocketPos.m_x;
-		delta.m_y = oldPos.m_y - m_rocketPos.m_y;
-		delta.m_z = oldPos.m_z - m_rocketPos.m_z;
-		float length = (float) sqrt(delta.m_x * delta.m_x + delta.m_y * delta.m_y + delta.m_z * delta.m_z);
-		delta.FUN_004a4c80();
+		w -= *rp;
+		float length = FUN_inline_FireWorkLength(w.m_x, w.m_y, w.m_z);
+		w.FUN_004a4c80();
 		float travelled = 0.0f;
 		if (0.0f < length) {
 			float step = length * 0.25f;
 			do {
 				float jitterX = FUN_004b99b0()->m_float1.FUN_inline_Next();
 				float jitterZ = FUN_004b99b0()->m_float1.FUN_inline_Next();
-				FUN_00474db0(pos);
-				float x = ((jitterX - 1.0f) * 0.3f - 0.15f) + pos.m_x;
-				float z = ((jitterZ - 1.0f) * 0.3f - 0.15f) + pos.m_z;
-				pos.m_z = delta.m_z + z;
-				pos.m_x = delta.m_x + x;
-				pos.m_y = pos.m_y + delta.m_y;
+				FUN_00474db0(v);
+				v.m_x = ((jitterX - 1.0f) * 0.3f - 0.15f) + v.m_x;
+				v.m_z = ((jitterZ - 1.0f) * 0.3f - 0.15f) + v.m_z;
+				v += w;
 				travelled += step;
 			} while (travelled < length);
 		}
@@ -361,17 +352,16 @@ int cFireWork::VTable0x04()
 			continue;
 		}
 
-		int blue = p->m_blue;
-		int green = p->m_green;
 		int red = p->m_red;
-		sVec3 vel = p->m_vel;
-		sVec3 newPos;
-		newPos.m_x = vel.m_x + p->m_pos.m_x;
-		newPos.m_y = vel.m_y + p->m_pos.m_y;
-		newPos.m_z = vel.m_z + p->m_pos.m_z;
-		int state = p->m_state;
-		if (state == 1) {
-			int count = 0;
+		int green = p->m_green;
+		int blue = p->m_blue;
+		v = p->m_pos;
+		w = p->m_vel;
+		v += w;
+		int count;
+		switch (p->m_state) {
+		case 1:
+			count = 0;
 			if (p->m_flag == 0) {
 				green += 0x10;
 			}
@@ -409,9 +399,9 @@ int cFireWork::VTable0x04()
 			if ((unsigned int) count < 3) {
 				p->m_state = 2;
 			}
-		}
-		else if (state == 2) {
-			int count = 0;
+			break;
+		case 2:
+			count = 0;
 			if (p->m_flag == 0) {
 				red -= 0x10;
 				green -= 0x10;
@@ -451,16 +441,7 @@ int cFireWork::VTable0x04()
 			if (count == 0) {
 				p->m_delay -= g_unk0x5790d4;
 				if (p->m_delay < 0.0f) {
-					int crackle = 0;
-					if (m_crackle != 0 && p->m_flag == 1) {
-						cRandomInt* rnd = &FUN_004b99b0()->m_int1;
-						rnd->m_seed = rnd->m_mul * rnd->m_seed + rnd->m_add;
-						if ((rnd->m_seed & 3) == 0) {
-							crackle = 1;
-						}
-					}
-
-					if (crackle) {
+					if (m_crackle != 0 && p->m_flag == 1 && (FUN_004b99b0()->m_int1.FUN_inline_Next() & 3) == 0) {
 						red = 0xfa;
 						green = 0xfa;
 						blue = 0xfa;
@@ -470,9 +451,7 @@ int cFireWork::VTable0x04()
 							m_voices[4]->VTable0x34();
 						}
 
-						unsigned int dust = 0x40404040;
-						float one = 1.0f;
-						g_unk0x55449c->m_unk0x78->FUN_00470ad0(&p->m_pos, &dust, 1.0f, *(int*) &one);
+						g_unk0x55449c->m_unk0x78->FUN_00470ad0(&p->m_pos, (unsigned int*) &sColour(0x40, 0x40, 0x40, 0x40), 1.0f, 1.0f);
 						p->m_delay = 0.0f;
 					}
 					else {
@@ -481,8 +460,8 @@ int cFireWork::VTable0x04()
 					}
 				}
 			}
-		}
-		else if (state == 3) {
+			break;
+		case 3:
 			p->m_size -= 0.2f;
 			red -= 0x19;
 			green -= 0x19;
@@ -490,21 +469,21 @@ int cFireWork::VTable0x04()
 			if (p->m_size <= 0.0f) {
 				p->m_state = 0;
 			}
+			break;
 		}
 
 		if (p->m_flag == 0) {
-			vel.m_y = vel.m_y - 0.0005f;
+			w.m_y -= 0.0005f;
 		}
 		else {
-			vel.m_x = vel.m_x * g_fwDrag;
-			vel.m_z = vel.m_z * g_fwDrag;
-			vel.m_y = vel.m_y * g_fwDrag - 0.005f;
+			w *= g_fwDrag;
+			w.m_y -= 0.005f;
 		}
 
-		p->m_pos = newPos;
+		p->m_pos = v;
 		p->m_width = p->m_size;
 		p->m_height = p->m_size;
-		p->m_vel = vel;
+		p->m_vel = w;
 		p->m_red = (unsigned char) red;
 		p->m_green = (unsigned char) green;
 		p->m_blue = (unsigned char) blue;

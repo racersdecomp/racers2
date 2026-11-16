@@ -403,8 +403,8 @@ int cRain::VTable0x04()
 		sRainSplash* s = &m_splash[i];
 		if (s->m_active == 1) {
 			if (s->m_age++ >= 30) {
-				s->m_age = 0;
 				s->m_target = FUN_inline_FloatToInt((FUN_inline_Rand() - 1.0f) * 8.0f) + 2;
+				s->m_age = 0;
 			}
 			if (s->m_cur < s->m_target) {
 				s->m_cur++;
