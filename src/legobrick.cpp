@@ -17,6 +17,10 @@
 
 #include "dustpuffs.h"
 
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x531448
+static const float c_pi = 3.1415927f;
+
 // Unit 0x43e9f0 - 0x440610: the bricks that fly off a damaged car. Static initialisers: 2 pi
 // (0x43e9f0/0x43ea00, maths.h), the statics of gamestatics.h (0x43ea10 - 0x43ea70) and the ring
 // g_brickRing (0x43ea90/0x43eaa0).
@@ -691,7 +695,7 @@ int cLegoBrick::VTable0x18(float p_time)
 		float t = m_unk0x1b8;
 		sVec3 offset;
 		offset.m_y = t * 1.5f;
-		float angle = (g_pi * g_unk0x530c58) * (t * g_unk0x531564);
+		float angle = (c_pi * g_unk0x530c58) * (t * g_unk0x531564);
 		offset.m_x = (g_unk0x531560 * cos(angle)) * t;
 		offset.m_z = (g_unk0x531560 * sin(angle)) * t;
 		float half = angle * t * 0.5f;

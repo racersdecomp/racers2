@@ -19,6 +19,10 @@
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "carbrickdisplay.h"
+
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x532688
+static const float c_pi = 3.1415927f;
 inline void cHudView::FUN_0046a2e0() { ((cCarBrickDisplay*) this)->FUN_0046a2e0(); }
 inline void cHudView::FUN_0046a4a0() { ((cCarBrickDisplay*) this)->FUN_0046a4a0(); }
 inline void cHudView::FUN_0046a880() { ((cCarBrickDisplay*) this)->FUN_0046a880(); }
@@ -1797,7 +1801,7 @@ void cScrollingMenu::FUN_004637f0(float* p_out, int p_degrees)
 	float zero = 0.0f;
 	float turns = (float) (p_degrees % 360);
 	turns = turns * c_unk0x5326f4;
-	float angle = turns * (g_pi + g_pi) * 0.5f;
+	float angle = turns * (c_pi + c_pi) * 0.5f;
 	float s = (float) sin(angle);
 	p_out[0] = zero;
 	float c = (float) cos(angle);

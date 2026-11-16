@@ -9,6 +9,10 @@
 
 #include <math.h>
 
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x52fa20
+static const float c_pi = 3.1415927f;
+
 // Compilation unit 0x4120c0 - 0x4131b0. 0x4120c0 / 0x4120d0 is the maths.h initialiser of this
 // unit's g_twoPi (0x55e638); the other dynamic initialisers below each build one of the layout
 // constants of the ring (a pair of floats as an sVec2, or one float).
@@ -85,11 +89,11 @@ sVec2 g_unk0x55e640(c_unk0x52fa30 * c_unk0x52fa64, c_unk0x52fa30 * c_unk0x52fa6c
 
 // 0x412240 / 0x412250: angle of the first icon.
 // GLOBAL: LEGORACERS2 0x55e63c
-float g_unk0x55e63c = g_pi * g_unk0x52f408;
+float g_unk0x55e63c = c_pi * g_unk0x52f408;
 
 // 0x412270 / 0x412280: how fast the ring turns.
 // GLOBAL: LEGORACERS2 0x55e650
-float g_unk0x55e650 = g_pi * 1.5f;
+float g_unk0x55e650 = c_pi * 1.5f;
 
 // 0x4122a0 / 0x4122b0: offset of the shadows.
 // GLOBAL: LEGORACERS2 0x55e620
@@ -347,7 +351,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 			float diff = m_target - m_angle;
 			float away = FUN_inline_AbsBits(diff);
 			if (away > 3.1415927f) {
-				away = (g_pi + g_pi) - away;
+				away = (c_pi + c_pi) - away;
 			}
 
 			int moving;
@@ -362,7 +366,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 					float target = m_target;
 					if (target < m_angle) {
 						do {
-							target = (g_pi + g_pi) + target;
+							target = (c_pi + c_pi) + target;
 						} while (target < m_angle);
 					}
 					float dir;
@@ -375,10 +379,10 @@ void cGfMenuC::FUN_00412770(float p_time)
 					float angle = dir * step + m_angle;
 					m_angle = angle;
 					if (angle < 0.0f) {
-						m_angle = (g_pi + g_pi) + angle;
+						m_angle = (c_pi + c_pi) + angle;
 					}
-					if ((g_pi + g_pi) < m_angle) {
-						m_angle = m_angle - (g_pi + g_pi);
+					if ((c_pi + c_pi) < m_angle) {
+						m_angle = m_angle - (c_pi + c_pi);
 					}
 				}
 			}
@@ -451,7 +455,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 // FUNCTION: LEGORACERS2 0x412ca0
 void cGfMenuC::FUN_00412ca0(float p_angle, sVec2* p_pos, float* p_scale)
 {
-	float twoPi = g_pi + g_pi;
+	float twoPi = c_pi + c_pi;
 	if (p_angle < 0.0f) {
 		do {
 			p_angle = p_angle + twoPi;
@@ -462,7 +466,7 @@ void cGfMenuC::FUN_00412ca0(float p_angle, sVec2* p_pos, float* p_scale)
 			p_angle = p_angle - twoPi;
 		} while (p_angle > twoPi);
 	}
-	float s1 = (float) sin((p_angle + g_unk0x55e63c) - g_pi * 0.5f);
+	float s1 = (float) sin((p_angle + g_unk0x55e63c) - c_pi * 0.5f);
 	float ns = -((float) sin(p_angle + g_unk0x55e63c) * c_unk0x52fa3c);
 	p_pos->m_x = (g_unk0x55e628.m_x * s1 + g_unk0x55e640.m_x * ns) * c_unk0x52fa38;
 	p_pos->m_y = (g_unk0x55e628.m_y * s1 + g_unk0x55e640.m_y * ns) * c_unk0x52fa38;
@@ -470,7 +474,7 @@ void cGfMenuC::FUN_00412ca0(float p_angle, sVec2* p_pos, float* p_scale)
 	p_pos->m_y = g_unk0x55e610.m_y + p_pos->m_y;
 	p_pos->m_x = g_unk0x55e630.m_x + p_pos->m_x;
 	p_pos->m_y = g_unk0x55e630.m_y + p_pos->m_y;
-	float s3 = (float) sin(g_pi * 0.5f + p_angle);
+	float s3 = (float) sin(c_pi * 0.5f + p_angle);
 	if (s3 > 0.0f) {
 		*p_scale = c_unk0x52fa40 * s3 + 1.0f;
 	}
@@ -580,7 +584,7 @@ int cGfMenuC::FUN_00412f70(int p_mode)
 			m_angles[i] = -1.0f;
 		}
 		else {
-			m_angles[i] = ((g_pi + g_pi) / (float) count) * (float) (i - gaps);
+			m_angles[i] = ((c_pi + c_pi) / (float) count) * (float) (i - gaps);
 		}
 	}
 

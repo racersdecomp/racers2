@@ -588,8 +588,8 @@ void cStartLights::FUN_00410090(int p_which, int p_mode)
 
 	sUnk0x4c06d0* material = m_unk0x8c[p_which];
 	if (material) {
-		float scale = m_unk0xb4;
-		col.m_x = col.m_x * scale;
+		float scale;
+		col.m_x = col.m_x * (scale = m_unk0xb4);
 		col.m_y = col.m_y * scale;
 		col.m_z = col.m_z * scale;
 		col.m_w = col.m_w * scale;

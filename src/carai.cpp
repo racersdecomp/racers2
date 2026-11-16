@@ -10,6 +10,10 @@
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "inputstate.h"
 
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x532044
+static const float c_pi = 3.1415927f;
+
 inline void cCarAICar::FUN_00444960() { ((cLegoCar*) this)->FUN_00444960(); }
 
 extern float g_unk0x5790d4; // frame time (camera.h)
@@ -130,7 +134,7 @@ static float g_unk0x56f7cc = 1.0f / k_unk0x532058;
 static float g_unk0x56f7c8 = k_unk0x5320ac * k_unk0x5320ac;
 
 // GLOBAL: LEGORACERS2 0x56f7dc
-static float g_unk0x56f7dc = (float) cos(g_pi * 0.0055555557f * 20.0f);
+static float g_unk0x56f7dc = (float) cos(c_pi * 0.0055555557f * 20.0f);
 
 // A random float in [0, 1) from the shared generator (0 when it is not enabled).
 static inline float FUN_inline_RandFloat(cRandom* p_random)
@@ -1432,7 +1436,7 @@ int cCarAIObject::FUN_00457ab0()
 	else {
 		side.FUN_004a4c80();
 	}
-	float angle = (g_pi * 0.0055555557f) * 50.0f;
+	float angle = (c_pi * 0.0055555557f) * 50.0f;
 	if ((side.m_z * aim.m_z + side.m_y * aim.m_y) + aim.m_x * side.m_x < 0.0f) {
 		angle = -angle;
 	}

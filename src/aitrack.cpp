@@ -617,7 +617,7 @@ void cAIQuad::FUN_004b5a60()
 }
 
 // FUNCTION: LEGORACERS2 0x4b5f10
-void sVertexSource::FUN_004b5f10(unsigned short p_flags, short p_count, int p_texCount, int p_align)
+void sVertexSource::FUN_004b5f10(unsigned int p_flags, short p_count, int p_texCount, int p_align)
 {
 	m_stride = 0;
 	m_count = p_count;

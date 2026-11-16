@@ -750,7 +750,7 @@ void cPickupFxB::VTable0x00()
 	material.m_unk0x54 = 0;
 	m_angleSpeed = 0x1680000 / (int) (g_unk0x579140 * 5);
 	v.m_x = 0.0f;
-	v.m_y = g_pi + g_pi;
+	v.m_y = c_pickupPi + c_pickupPi;
 	v.m_z = 3.1415927f;
 	m_rotSpeed = v;
 	float k = 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);

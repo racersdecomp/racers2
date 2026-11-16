@@ -10,6 +10,10 @@
 #include "texture.h"
 #include "watercourse.h"
 
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x536380
+static const float c_pi = 3.1415927f;
+
 // The unit starts with the maths.h 2 pi initialiser (0x4bd5d0/0x4bd5e0, g_twoPi at 0x67a3cc).
 
 // FUNCTION: LEGORACERS2 0x4bd5f0
@@ -728,7 +732,7 @@ void __stdcall FUN_004be8d0(sModelMesh** p_out, short p_material, short p_textur
 	cVertexBufferView* vertices = (*p_out)->m_unk0x0c;
 	if (vertices->VTable0x04(0, vertexCount, 1, 0) == 1) {
 		float fsegments = (float) segments;
-		float azimuthStep = (g_pi + g_pi) / fsegments;
+		float azimuthStep = (c_pi + c_pi) / fsegments;
 		float frings = (float) (int) rings;
 		float ringStep = 3.1415927f / frings;
 		vertices->VTable0x4c(0);
