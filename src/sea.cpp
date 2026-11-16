@@ -40,9 +40,11 @@ struct sSeaUv {
 // Appends one vertex at the write cursor: position, colour, texture coordinates (struct copies).
 static inline void AddVertex(cSea* p_sea, const sVec3& p_pos, const sSeaUv& p_uv)
 {
+	int* colour = (int*) p_sea->m_unk0x240;
+	const sSeaUv* uv = &p_uv;
 	*(sVec3*) p_sea->m_unk0x25c = p_pos;
-	*(int*) (p_sea->m_unk0x250 + p_sea->m_unk0x25c) = *(int*) p_sea->m_unk0x240;
-	*(sSeaUv*) (p_sea->m_unk0x254 + p_sea->m_unk0x25c) = p_uv;
+	*(int*) (p_sea->m_unk0x25c + p_sea->m_unk0x250) = *colour;
+	*(sSeaUv*) (p_sea->m_unk0x25c + p_sea->m_unk0x254) = *uv;
 	p_sea->m_unk0x25c += p_sea->m_unk0x258;
 }
 
@@ -432,12 +434,12 @@ void cSea::FUN_004fe700(sSeaCell* p_cell)
 
 		*m_unk0x244 = m_unk0x244[-1];
 		m_unk0x244++;
-		other = other - 1;
-		unsigned short back = columns + other;
+		unsigned short top = other - 1;
+		unsigned short back = columns + top;
 		for (int column = columns; column > 0; column--) {
-			*m_unk0x244 = other;
+			*m_unk0x244 = top;
 			m_unk0x244++;
-			other--;
+			top--;
 			*m_unk0x244 = back;
 			m_unk0x244++;
 			back--;
