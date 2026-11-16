@@ -1031,6 +1031,14 @@ void cGameManager::FUN_004095e0()
 	cMemManager::GetInstance()->FUN_004a4530();
 }
 
+// The Race Manager's description: the header copied in by value (the original builds the header
+// in a temporary and copies it).
+struct sGmRaceDesc {
+	sGmRaceDesc(const sObjectDescHeader& p_head) : m_head(p_head) {}
+
+	sObjectDescHeader m_head; // 0x00
+};
+
 // FUNCTION: LEGORACERS2 0x409950
 void cGameManager::FUN_00409950()
 {
@@ -1040,8 +1048,8 @@ void cGameManager::FUN_00409950()
 	random->m_unk0x48 = 0;
 
 	if (m_unk0x58 == 4) {
-		sObjectDescHeader raceDesc(2, sName24("Race Manager"), sName24(g_unk0x553888));
-		m_unk0x7c = new cGmObj0x7c(&raceDesc);
+		sGmRaceDesc raceDesc(sObjectDescHeader(2, sName24("Race Manager"), sName24(g_unk0x553888)));
+		m_unk0x7c = new cGmObj0x7c(&raceDesc.m_head);
 		m_unk0x7c->m_flags |= 0x400000;
 		m_unk0x7c->FUN_004a2f10();
 	}
@@ -1052,8 +1060,7 @@ void cGameManager::FUN_00409950()
 	m_unk0xd4->FUN_00502a10(0.24f);
 	m_unk0xd4->FUN_004339e0(0);
 
-	char name[0x2c];
-	name[0] = 0;
+	char name[0x14]; // not cleared, as in the original (set for modes 4, 5 and 6)
 	if (m_unk0x58 == 4) {
 		sprintf(name, "Track %d", g_gmData->m_unk0x10);
 	}
@@ -1069,7 +1076,10 @@ void cGameManager::FUN_00409950()
 	m_unk0xd4->FUN_004339e0(0);
 	m_unk0xdc->FUN_0049b340(0.25f, 0.85f);
 
-	sGmHudDesc hudDesc(sObjectDescHeader(2, sName24("HUD Manager"), sName24(g_unk0x553888)), m_unk0x58 == 6);
+	sGmHudDesc hudDesc(sObjectDescHeader(2, sName24("HUD Manager"), sName24(g_unk0x553888)), 0);
+	if (m_unk0x58 == 6) {
+		hudDesc.m_mode = 1;
+	}
 	m_unk0x88 = new cHudManager((sObjectDesc*) &hudDesc);
 	m_unk0x88->FUN_004a2f10();
 	m_unk0x88->m_flags |= 0x400000;
@@ -1099,14 +1109,18 @@ void cGameManager::FUN_00409950()
 		if (g_gmData->m_unk0x08 == 6) {
 			g_unk0x554484->FUN_00411110();
 		}
-		else if (g_gmData->m_unk0x0c == 0) {
-			g_gmData->m_unk0x20 = 0.35f;
-		}
-		else if (g_gmData->m_unk0x0c == 2) {
-			g_gmData->m_unk0x20 = 0.5f;
-		}
 		else {
-			g_gmData->m_unk0x20 = 0.7f;
+			switch (g_gmData->m_unk0x0c) {
+			case 0:
+				g_gmData->m_unk0x20 = 0.35f;
+				break;
+			case 2:
+				g_gmData->m_unk0x20 = 0.5f;
+				break;
+			default:
+				g_gmData->m_unk0x20 = 0.7f;
+				break;
+			}
 		}
 	}
 
@@ -1131,12 +1145,12 @@ void cGameManager::FUN_00409950()
 	m_unk0xd4->FUN_00502a10(0.98f);
 	m_unk0xd4->FUN_004339e0(0);
 	cGmObj0x47e360* mode = (cGmObj0x47e360*) FUN_0047e360();
-	if (g_gmData->m_unk0x04 == 0) {
-		mode->m_unk0x58 = 0;
-	}
-	else {
+	if (g_gmData->m_unk0x04 != 0) {
 		mode->m_unk0x58 = 1;
 		mode->m_unk0x5c = g_gmData->m_unk0x28[0];
+	}
+	else {
+		mode->m_unk0x58 = 0;
 	}
 
 	cUnk0x475a50* effects = m_unk0xa4->m_unk0x80;

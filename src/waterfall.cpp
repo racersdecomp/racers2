@@ -526,109 +526,81 @@ void cWaterFall::FUN_004cf1f0(float p_distance, int* p_segment, float* p_fractio
 // FUNCTION: LEGORACERS2 0x4cf2b0
 void cWaterFall::FUN_004cf2b0()
 {
-	sUnk0x67a318Node** slot = m_spray;
-	float position = 0.0f;
-	unsigned int i = 0;
-	float step = m_length / (float) (m_numSpray >> 1);
-	if (0 < m_numSpray) {
-		do {
-			sUnk0x67a318Node** current = slot;
-			if (*slot == 0) {
-				sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
-				*current = node;
-				if (node) {
-					int segment;
-					float fraction;
-					FUN_004cf1f0(position, &segment, &fraction);
-					sWaterFallPoint* a = &m_points[segment];
-					sWaterFallPoint* b = a + 1;
-					node->m_unk0x20 = sUnk0x67a318Tex(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
-					float x = (b->m_pos.m_x - a->m_pos.m_x) * fraction + a->m_pos.m_x;
-					float y = (b->m_pos.m_y - a->m_pos.m_y) * fraction + a->m_pos.m_y;
-					float z = (b->m_pos.m_z - a->m_pos.m_z) * fraction;
-					z = z + a->m_pos.m_z;
-					node->m_unk0x10.m_x = x;
-					node->m_unk0x10.m_y = y;
-					node->m_unk0x10.m_z = z;
-					sColorBGRA none;
-					none.m_b = 0;
-					none.m_g = 0;
-					none.m_r = 0;
-					none.m_a = 0;
-					node->FUN_0048b0c0(none);
-					node->m_unk0x4c = 0;
-					float rate = (1000.0f / g_unk0x579114) * 0.001f;
-					float random = FUN_004b99b0()->m_float1.FUN_0043bcb0();
-					rate = (((random * rate) * 0.5f) + rate) * 65536.0f;
-					*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt(rate);
-					float rise;
-					if ((i & 1) == 0) {
-						rise = 0.0f;
-					}
-					else {
-						random = FUN_004b99b0()->m_float1.FUN_0043bcb0();
-						rise = (random + random + 1.0f) * 0.04f;
-					}
+	int segment;
+	float fraction;
+	int i;
+	sUnk0x67a318Node** slot;
+	float position;
+	float step;
+	sUnk0x67a318Node* node;
+	sVec3 pos;
 
-					*(float*) &node->m_unk0x54 = rise;
-					*(float*) &node->m_unk0x54 = rise * m_desc.m_scale;
-					current = slot;
-				}
-			}
-
-			if ((i & 1) != 0) {
-				position = step + position;
-			}
-
-			i++;
-			slot = current + 1;
-		} while ((int) i < m_numSpray);
-	}
-
-	int numDrops = m_numDrops;
-	slot = m_drops;
 	position = 0.0f;
 	i = 0;
-	step = m_length / (float) numDrops;
-	if (0 < numDrops) {
-		do {
-			sUnk0x67a318Node** current = slot;
-			if (*slot == 0) {
-				sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
-				*current = node;
-				if (node) {
-					int segment;
-					float fraction;
-					FUN_004cf1f0(position, &segment, &fraction);
-					sWaterFallPoint* a = &m_points[segment];
-					sWaterFallPoint* b = a + 1;
-					node->m_unk0x20 = sUnk0x67a318Tex(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
-					float x = (b->m_pos.m_x - a->m_pos.m_x) * fraction + a->m_pos.m_x;
-					float y = (b->m_pos.m_y - a->m_pos.m_y) * fraction + a->m_pos.m_y;
-					float z = (b->m_pos.m_z - a->m_pos.m_z) * fraction;
-					z = z + a->m_pos.m_z;
-					node->m_unk0x10.m_x = x;
-					node->m_unk0x10.m_y = y;
-					node->m_unk0x10.m_z = z;
-					node->m_unk0x1c = *(unsigned int*) &m_color;
-					cRandomFloat* rng = &FUN_004b99b0()->m_float1;
-					float value = (rng->FUN_inline_Next() - 1.0f) * 65536.0f;
-					*(int*) &node->m_unk0x4c = FUN_inline_FloatToInt(value);
-					float rate = (1000.0f / g_unk0x579114) * 0.0025f;
-					rng = &FUN_004b99b0()->m_float1;
-					value = ((((rng->FUN_inline_Next() - 1.0f) * rate) + rate) * 65536.0f) * (256.0f / (g_pi + g_pi));
-					*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt(value);
-					rng = &FUN_004b99b0()->m_float1;
-					float r2 = rng->FUN_inline_Next();
-					*(float*) &node->m_unk0x54 = (r2 - 1.0f) + (r2 - 1.0f) + 3.5f;
-					current = slot;
+	slot = m_spray;
+	step = m_length / (float) (m_numSpray >> 1);
+	for (; i < m_numSpray; i++, slot++) {
+		if (*slot == 0) {
+			node = g_unk0x67a318.FUN_004bd4f0();
+			*slot = node;
+			if (node) {
+				FUN_004cf1f0(position, &segment, &fraction);
+				pos = m_points[segment + 1].m_pos;
+				pos -= m_points[segment].m_pos;
+				pos *= fraction;
+				pos += m_points[segment].m_pos;
+				node->m_unk0x20 = sUnk0x67a318Tex(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
+				node->m_unk0x10 = pos;
+				node->FUN_0048b0c0(sColorBGRA(0, 0, 0, 0));
+				node->m_unk0x4c = 0;
+				float rate = (1000.0f / g_unk0x579114) * 0.001f;
+				float random = FUN_004b99b0()->m_float1.FUN_0043bcb0();
+				rate = (((random * rate) * 0.5f) + rate) * 65536.0f;
+				*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt(rate);
+				float rise;
+				if (i & 1) {
+					random = FUN_004b99b0()->m_float1.FUN_0043bcb0();
+					rise = (random + random + 1.0f) * 0.04f;
 				}
+				else {
+					rise = 0.0f;
+				}
+				*(float*) &node->m_unk0x54 = rise;
+				*(float*) &node->m_unk0x54 = rise * m_desc.m_scale;
 			}
-
+		}
+		if (i & 1) {
 			position = step + position;
-			i++;
-			slot = current + 1;
-		} while ((int) i < m_numDrops);
+		}
+	}
+
+	position = 0.0f;
+	i = 0;
+	slot = m_drops;
+	step = m_length / (float) m_numDrops;
+	for (; i < m_numDrops; i++, slot++) {
+		if (*slot == 0) {
+			node = g_unk0x67a318.FUN_004bd4f0();
+			*slot = node;
+			if (node) {
+				FUN_004cf1f0(position, &segment, &fraction);
+				pos = m_points[segment + 1].m_pos;
+				pos -= m_points[segment].m_pos;
+				pos *= fraction;
+				pos += m_points[segment].m_pos;
+				node->m_unk0x20 = sUnk0x67a318Tex(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
+				node->m_unk0x10 = pos;
+				node->m_unk0x1c = *(unsigned int*) &m_color;
+				float value = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * 65536.0f;
+				*(int*) &node->m_unk0x4c = FUN_inline_FloatToInt(value);
+				float rate = (1000.0f / g_unk0x579114) * 0.0025f;
+				value = ((((FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * rate) + rate) * 65536.0f) * (256.0f / (g_pi + g_pi));
+				*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt(value);
+				float r2 = FUN_004b99b0()->m_float1.FUN_inline_Next();
+				*(float*) &node->m_unk0x54 = (r2 - 1.0f) + (r2 - 1.0f) + 3.5f;
+			}
+		}
+		position = step + position;
 	}
 }
 
