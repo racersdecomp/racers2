@@ -905,19 +905,19 @@ void cGameFlow::FUN_00428650()
 			humans = 1;
 			((sGfRace*) g_unk0x53e3c0)->m_unk0x18 = FUN_00498270(((sGfRace*) g_unk0x53e3c0)->m_unk0x0c);
 			break;
-		case 5:
-		case 6:
-			if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 6 && ((sGfRace*) g_unk0x53e3c0)->m_unk0x0c != 0 && ((sGfRace*) g_unk0x53e3c0)->m_unk0x10 != 5) {
-				humans = 1;
-				((sGfRace*) g_unk0x53e3c0)->m_unk0x18 = FUN_00428bf0();
-			}
-			else {
-				((sGfRace*) g_unk0x53e3c0)->m_unk0x18 = 2;
-				humans = 1;
-			}
-			break;
 		case 7:
 			((sGfRace*) g_unk0x53e3c0)->m_unk0x18 = 1;
+			humans = 1;
+			break;
+		case 6:
+			if (((sGfRace*) g_unk0x53e3c0)->m_unk0x0c != 0 && ((sGfRace*) g_unk0x53e3c0)->m_unk0x10 != 5) {
+				((sGfRace*) g_unk0x53e3c0)->m_unk0x18 = FUN_00428bf0();
+				humans = 1;
+				break;
+			}
+			// fall through
+		case 5:
+			((sGfRace*) g_unk0x53e3c0)->m_unk0x18 = 2;
 			humans = 1;
 			break;
 		case 8:
@@ -938,6 +938,15 @@ void cGameFlow::FUN_00428650()
 
 	if (((sGfRace*) g_unk0x53e3c0)->m_unk0x00 != 2) {
 		switch (((sGfRace*) g_unk0x53e3c0)->m_unk0x08) {
+		case 5:
+			((sGfRace*) g_unk0x53e3c0)->m_unk0x14 = 999;
+			break;
+		case 8:
+			((sGfRace*) g_unk0x53e3c0)->m_unk0x14 = 1;
+			break;
+		case 6:
+			((sGfRace*) g_unk0x53e3c0)->m_unk0x14 = g_unk0x53ee64[((sGfRace*) g_unk0x53e3c0)->m_unk0x0c * 5 + ((sGfRace*) g_unk0x53e3c0)->m_unk0x10];
+			break;
 		case 0:
 		case 1:
 			((sGfRace*) g_unk0x53e3c0)->m_unk0x14 =
@@ -946,42 +955,29 @@ void cGameFlow::FUN_00428650()
 		case 2:
 			((sGfRace*) g_unk0x53e3c0)->m_unk0x14 = ((sGfRace*) g_unk0x53e3c0)->m_unk0x1ac8[((sGfRace*) g_unk0x53e3c0)->m_unk0x1a70];
 			break;
-		case 5:
-			((sGfRace*) g_unk0x53e3c0)->m_unk0x14 = 999;
-			break;
-		case 6:
-			((sGfRace*) g_unk0x53e3c0)->m_unk0x14 = g_unk0x53ee64[((sGfRace*) g_unk0x53e3c0)->m_unk0x0c * 5 + ((sGfRace*) g_unk0x53e3c0)->m_unk0x10];
-			break;
-		case 8:
-			((sGfRace*) g_unk0x53e3c0)->m_unk0x14 = 1;
 		}
 	}
 
 	if (((sGfRace*) g_unk0x53e3c0)->m_unk0x00 != 2) {
 		int mode = ((sGfRace*) g_unk0x53e3c0)->m_unk0x08;
-		if (mode < 3 || (mode > 5 && mode != 7)) {
-			((sGfRace*) g_unk0x53e3c0)->m_unk0x1c[2] = ((sGfSettings*) g_unk0x53e3bc)->m_unk0xa4;
+		if (mode >= 3 && (mode <= 5 || mode == 7)) {
+			((sGfRace*) g_unk0x53e3c0)->m_unk0x1c[2] = 0;
 		}
 		else {
-			((sGfRace*) g_unk0x53e3c0)->m_unk0x1c[2] = 0;
+			((sGfRace*) g_unk0x53e3c0)->m_unk0x1c[2] = ((sGfSettings*) g_unk0x53e3bc)->m_unk0xa4;
 		}
 
 		if (((sGfRace*) g_unk0x53e3c0)->m_unk0x00 != 2) {
-			int next = 0;
-			if (humans) {
-				for (i = 0; i < humans; i++) {
-					GfPlayer(i)->m_type = 1;
-					GfPlayer(i)->m_unk0x08 = 1;
-					GfPlayer(i)->m_unk0x18 = 0;
-					if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 5) {
-						GfPlayer(i)->m_unk0x18 = 9;
-					}
+			for (i = 0; i < humans; i++) {
+				GfPlayer(i)->m_type = 1;
+				GfPlayer(i)->m_unk0x08 = 1;
+				GfPlayer(i)->m_unk0x18 = 0;
+				if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 5) {
+					GfPlayer(i)->m_unk0x18 = 9;
 				}
-
-				next = humans;
 			}
 
-			for (i = next; i < ((sGfRace*) g_unk0x53e3c0)->m_unk0x18; i++) {
+			for (; i < ((sGfRace*) g_unk0x53e3c0)->m_unk0x18; i++) {
 				if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 5) {
 					GfPlayer(i)->m_type = 4;
 					GfPlayer(i)->m_unk0x18 = 0x10;
@@ -991,47 +987,44 @@ void cGameFlow::FUN_00428650()
 					GfPlayer(i)->m_unk0x18 = 0;
 				}
 
-				if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 4) {
+				switch (((sGfRace*) g_unk0x53e3c0)->m_unk0x08) {
+				case 4:
 					GfPlayer(i)->m_unk0x08 = 3;
-				}
-				else if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 6) {
+					break;
+				case 6: {
 					int kind = 1;
-					if (((sGfRace*) g_unk0x53e3c0)->m_unk0x10 != 5) {
-						GfPlayer(i)->m_unk0x08 = kind;
-					}
-					else {
+					if (((sGfRace*) g_unk0x53e3c0)->m_unk0x10 == 5) {
 						switch (((sGfRace*) g_unk0x53e3c0)->m_unk0x0c) {
 						case 1:
-							GfPlayer(i)->m_unk0x08 = 4;
+							kind = 4;
 							break;
 						case 2:
-							GfPlayer(i)->m_unk0x08 = 5;
+							kind = 5;
 							break;
 						case 3:
-							GfPlayer(i)->m_unk0x08 = 2;
+							kind = 2;
 							break;
 						case 4:
 							kind = 6;
-						default:
-							GfPlayer(i)->m_unk0x08 = kind;
+							break;
 						}
 					}
+					GfPlayer(i)->m_unk0x08 = kind;
+					break;
 				}
-				else {
+				default:
 					GfPlayer(i)->m_unk0x08 = 1;
 				}
 			}
 		}
 	}
 
-	int offset = 0xa8;
-	int slot = 0;
+	int pad = 0;
 	for (i = 0; i < ((sGfRace*) g_unk0x53e3c0)->m_unk0x18; i++) {
-		if (GfPlayer(i)->m_type == 1 && offset < 0xb0) {
-			GfPlayer(i)->m_unk0x1c = *(int*) ((char*) ((sGfSettings*) g_unk0x53e3bc) + offset);
-			((sControllerConfig*) ((char*) ((sGfSettings*) g_unk0x53e3bc) + 0xb4 + slot))->FUN_0040ad60((cControlSink*) g_unk0x5544e8[i]);
-			offset += 4;
-			slot += 0xac;
+		if (GfPlayer(i)->m_type == 1 && pad < 2) {
+			GfPlayer(i)->m_unk0x1c = g_unk0x53e3bc->m_unk0xa8[pad];
+			((sControllerConfig*) g_unk0x53e3bc->m_unk0xb4)[pad].FUN_0040ad60((cControlSink*) g_unk0x5544e8[i]);
+			pad++;
 		}
 		else {
 			GfPlayer(i)->m_unk0x1c = 0;
@@ -1058,23 +1051,21 @@ void cGameFlow::FUN_00428650()
 	for (i = 0; i < ((sGfRace*) g_unk0x53e3c0)->m_unk0x18; i++) {
 		sGfPlayer* player = GfPlayer(i);
 		if (player->m_type == 1) {
-			if (((sGfRace*) g_unk0x53e3c0)->m_unk0x04 == 0) {
-				if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 5) {
-					player->m_unk0x334[1] = 0.4f;
-					player->m_unk0x334[2] = 0.0f;
-					player->m_unk0x334[3] = 0.4f;
-				}
-				else {
-					player->m_unk0x334[1] = 0.0f;
-					player->m_unk0x334[2] = 0.0f;
-					player->m_unk0x334[3] = 0.0f;
-				}
-			}
-			else {
+			if (((sGfRace*) g_unk0x53e3c0)->m_unk0x04 != 0) {
 				sMedals* sub = &g_unk0x554484->m_medals;
 				player->m_unk0x334[1] = sub->FUN_00410f70(0);
 				player->m_unk0x334[2] = sub->FUN_00410f70(1);
 				player->m_unk0x334[3] = sub->FUN_00410f70(2);
+			}
+			else if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 5) {
+				player->m_unk0x334[1] = 0.4f;
+				player->m_unk0x334[2] = 0.0f;
+				player->m_unk0x334[3] = 0.4f;
+			}
+			else {
+				player->m_unk0x334[1] = 0.0f;
+				player->m_unk0x334[2] = 0.0f;
+				player->m_unk0x334[3] = 0.0f;
 			}
 
 			if (m_unk0x17c->m_active & 0x2000) {
@@ -1082,20 +1073,23 @@ void cGameFlow::FUN_00428650()
 				player->m_unk0x334[1] = 1.0f;
 			}
 		}
-		else if (player->m_unk0x08 == 5) {
-			player->m_unk0x334[1] = 1.0f;
-			player->m_unk0x334[2] = 0.0f;
-			player->m_unk0x334[3] = 0.1f;
-		}
-		else if (player->m_unk0x08 == 6) {
-			player->m_unk0x334[1] = 1.0f;
-			player->m_unk0x334[2] = 0.5f;
-			player->m_unk0x334[3] = 0.6f;
-		}
 		else {
-			player->m_unk0x334[1] = 0.0f;
-			player->m_unk0x334[2] = 0.0f;
-			player->m_unk0x334[3] = 0.0f;
+			switch (player->m_unk0x08) {
+			case 5:
+				player->m_unk0x334[1] = 1.0f;
+				player->m_unk0x334[2] = 0.0f;
+				player->m_unk0x334[3] = 0.1f;
+				break;
+			case 6:
+				player->m_unk0x334[1] = 1.0f;
+				player->m_unk0x334[2] = 0.5f;
+				player->m_unk0x334[3] = 0.6f;
+				break;
+			default:
+				player->m_unk0x334[1] = 0.0f;
+				player->m_unk0x334[2] = 0.0f;
+				player->m_unk0x334[3] = 0.0f;
+			}
 		}
 	}
 
