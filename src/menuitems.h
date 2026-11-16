@@ -240,8 +240,7 @@ public:
 
 	int m_selected;               // 0x48
 	cOverlayText* m_texts[5];     // 0x4c
-	float m_mouseX;               // 0x60
-	float m_mouseY;               // 0x64
+	sVec2 m_mouse;                // 0x60
 	int m_hover;                  // 0x68
 };
 

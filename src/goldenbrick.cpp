@@ -87,8 +87,9 @@ cObject* cGoldenBrickFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 cGoldenBrick::cGoldenBrick(sObjectDesc* p_desc)
 	: cGeneralStatic(9, p_desc), m_state(0), m_fade(0.0f), m_inst(0), m_angle(0.0f), m_counter(0)
 {
-	m_shards[0] = 0;
-	m_shards[1] = 0;
+	for (int i = 0; i < 2; i++) {
+		m_shards[i] = 0;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x43b550

@@ -921,13 +921,11 @@ void cMenuToggle::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x41b080
-cMenuChoice2::cMenuChoice2() : cMenuItem(-1), m_mouseX(-1.0f), m_mouseY(-1.0f), m_hover(-1)
+cMenuChoice2::cMenuChoice2() : cMenuItem(-1), m_mouse(-1.0f, -1.0f), m_hover(-1)
 {
-	m_texts[0] = 0;
-	m_texts[1] = 0;
-	m_texts[2] = 0;
-	m_texts[3] = 0;
-	m_texts[4] = 0;
+	for (int i = 0; i < 5; i++) {
+		m_texts[i] = 0;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x41b0c0
@@ -1048,7 +1046,7 @@ void cMenuChoice2::FUN_0041b0d0(int p_id, const sVec2* p_pos, int p_selected, in
 
 	cMouseCursor* cursor = g_unk0x554470->m_cursor;
 	if (cursor && cursor->m_enabled) {
-		cursor->FUN_00424130((sVec2*) &m_mouseX);
+		cursor->FUN_00424130(&m_mouse);
 		FUN_0041b6f0(&m_hover, cursor);
 	}
 	VTable0x00();
@@ -1094,12 +1092,12 @@ int cMenuChoice2::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 		}
 		sPoint2 mouse;
 		cursor->FUN_00424130((sVec2*) &mouse);
-		if (0.0001f < AbsF(m_mouseX - mouse.m_x) || 0.0001f < AbsF(m_mouseY - mouse.m_y)) {
+		if (0.0001f < AbsF(m_mouse.m_x - mouse.m_x) || 0.0001f < AbsF(m_mouse.m_y - mouse.m_y)) {
 			if (*hover != -1) {
 				m_selected = *hover;
 			}
-			m_mouseX = mouse.m_x;
-			m_mouseY = mouse.m_y;
+			m_mouse.m_x = mouse.m_x;
+			m_mouse.m_y = mouse.m_y;
 		}
 		if (cursor->m_pressed & 1) {
 			int h = *hover;
