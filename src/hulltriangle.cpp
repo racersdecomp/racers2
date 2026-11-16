@@ -25,7 +25,7 @@ struct sVec3Cross : public sVec3 {
 // Marks the record as a feature of the triangle (the shape of all the places that do it).
 inline void FUN_inline_SetTriangle(sContact* p_rec, sHullTriangle* p_tri)
 {
-	*(unsigned char*) &p_rec->m_unk0x4a |= 2;
+	p_rec->m_unk0x4a |= 2;
 	p_rec->m_unk0x4a = (unsigned short) ((p_tri - g_unk0x6ff018) * 4) | (p_rec->m_unk0x4a & 3);
 }
 
@@ -978,10 +978,10 @@ int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
 					rec->m_unk0x24 = depth;
 					rec->m_unk0x0c = axis;
 					rec->m_unk0x18 = axis;
-					depth = -depth;
-					rec->m_unk0x00.m_x = axis.m_x * depth + rec->m_unk0x00.m_x;
-					rec->m_unk0x00.m_y = axis.m_y * depth + rec->m_unk0x00.m_y;
-					rec->m_unk0x00.m_z = axis.m_z * depth + rec->m_unk0x00.m_z;
+					float d = -depth;
+					rec->m_unk0x00.m_x = axis.m_x * d + rec->m_unk0x00.m_x;
+					rec->m_unk0x00.m_y = axis.m_y * d + rec->m_unk0x00.m_y;
+					rec->m_unk0x00.m_z = axis.m_z * d + rec->m_unk0x00.m_z;
 					FUN_inline_SetTriangle(rec, this);
 					return 1;
 				}
@@ -1032,8 +1032,9 @@ int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
 		first[1] = 0;
 		second[0] = 1;
 		first[2] = 1;
-		int axisIdx = (kind - 4) / 3;
-		int k = (kind - 4) % 3;
+		kind -= 4;
+		int axisIdx = kind / 3;
+		int k = kind - axisIdx * 3;
 		sHullVertex* va = m_verts[first[k]];
 		sHullVertex* vb = m_verts[second[k]];
 		int known = hits->FUN_0050bef0(vb, va);
@@ -1048,7 +1049,7 @@ int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
 				return 0;
 			}
 			int n = hits->m_numC;
-			if (n > 0x1f) {
+			if (n >= 0x20) {
 				return 0;
 			}
 			int head = hits->m_unk0x2c0[0];
@@ -1072,7 +1073,7 @@ int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
 				return 0;
 			}
 			int n = hits->m_numC;
-			if (n > 0x1f) {
+			if (n >= 0x20) {
 				return 0;
 			}
 			int head = hits->m_unk0x2c0[0];
@@ -1108,7 +1109,7 @@ int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
 			}
 
 			sHullVertex tmp;
-			tmp.FUN_0050c9b0(vb, va, (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + cr.m_z * vb->m_unk0x00.m_z + cr.m_y * vb->m_unk0x00.m_y)) / denom);
+			tmp.FUN_0050c9b0(vb, va, (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + (cr.m_z * vb->m_unk0x00.m_z + cr.m_y * vb->m_unk0x00.m_y))) / denom);
 			rec->m_unk0x00 = tmp.m_unk0x00;
 			return 1;
 		}
