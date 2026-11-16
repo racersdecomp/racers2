@@ -64,7 +64,7 @@ float cShockwave::VTable0x54()
 }
 
 // Plays the fire sound / sets up the voice with the usual parameters.
-inline void FUN_inline_SetupVoice(cSoundVoice* p_voice)
+inline void FUN_inline_SetupVoice(cSoundVoice*& p_voice)
 {
 	p_voice->VTable0x18(1.0f, 1.0f);
 	p_voice->VTable0x1c(1.0f);
