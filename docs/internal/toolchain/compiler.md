@@ -1,5 +1,7 @@
 # Reproducing the original compiler
 
+> **Internal page** (decompilation material): not for clean-side readers. See [internal/README.md](../README.md).
+
 A matching decompilation is only possible when the compiler is the right one. Even then, the
 binary has to show which build of that compiler was used: the service packs of Visual C++ 6.0
 changed the optimiser, and a close version gives code that is "nearly the same" and never byte

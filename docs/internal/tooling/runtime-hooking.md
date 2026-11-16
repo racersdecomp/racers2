@@ -1,5 +1,7 @@
 # Running our code inside the original game
 
+> **Internal page** (decompilation material): not for clean-side readers. See [internal/README.md](../README.md).
+
 The decompiled source does not yet build a complete, working game on its own. To test it at run
 time anyway, the project uses the approach of the re3/reVC projects. The original executable runs,
 and our compiled functions are swapped in for the original ones while it runs, any subset at a time.

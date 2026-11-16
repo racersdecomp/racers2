@@ -1,5 +1,7 @@
 # The verification stack
 
+> **Internal page** (decompilation material): not for clean-side readers. See [internal/README.md](../README.md).
+
 A matching decompilation can claim one strong thing: *this function compiles to the same bytes as
 the original*. Everything short of that needs another kind of evidence. This project had about
 4,200 hand-written functions, most of them produced quickly and many not yet byte-identical. It

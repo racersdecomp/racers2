@@ -1,5 +1,7 @@
 # The unreleased network layer
 
+> **Internal page** (decompilation material): not for clean-side readers. See [internal/README.md](../README.md).
+
 The retail game has no multiplayer-over-network option in its menus. The executable nevertheless
 contains a complete peer-to-peer session layer on **DirectPlay 8**, and a **deterministic-lockstep
 input exchange** wired into the controller code. A page object, apparently a developer test page,

@@ -1,5 +1,7 @@
 # Infrastructure for many concurrent workers
 
+> **Internal page** (decompilation material): not for clean-side readers. See [internal/README.md](../README.md).
+
 This project was worked on by many automated workers at once (see [../history.md](../history.md)),
 each in its own git worktree, building and testing on one shared 22-thread machine. The tools below
 let many workers change the tree at the same time while every change stays checked. They are

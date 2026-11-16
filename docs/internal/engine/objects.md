@@ -1,5 +1,7 @@
 # Objects, factories and the class hierarchy
 
+> **Internal page** (decompilation material): not for clean-side readers. See [internal/README.md](../README.md).
+
 Saracen II is built around one object model. Almost everything in a running game is a `cObject`:
 managers, cars, scenery, cameras, effects and the HUD. These objects live in one sorted object list,
 are created by name through registered factories, and receive the same virtual calls every frame.
@@ -76,7 +78,7 @@ plus two further methods [inferred: a validity query and a description fix-up].
   nothing else refers to; the split suggests 31 game and 25 engine factories].
 
 World files are lists of (class name, description) records; see
-[../formats/world.md](../formats/world.md).
+[spec/formats/world.md](../../spec/formats/world.md).
 
 ## The game manager
 

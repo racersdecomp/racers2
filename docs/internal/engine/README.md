@@ -1,5 +1,7 @@
 # The Saracen II engine
 
+> **Internal page** (decompilation material): not for clean-side readers. See [internal/README.md](../README.md).
+
 LEGO Racers 2 (PC, 2001) was developed by Attention to Detail (ATD) on an in-house engine. The
 engine names itself only in its window class and single-instance mutex, both `"Saracen II"`. A
 registry key under `Attention To Detail` holds its rendering options. One source path survived in the

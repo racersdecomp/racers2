@@ -1,5 +1,7 @@
 # Building and comparing
 
+> **Internal page** (decompilation material): not for clean-side readers. See [internal/README.md](../README.md).
+
 This page describes how the source tree becomes an executable, and how that executable is compared
 with the original. The commands are the project's (`tools/`). The ideas carry over to any project
 that uses [reccmp](https://github.com/isledecomp/reccmp).

@@ -1,5 +1,7 @@
 # How this code was written: a portrait of the developers' style
 
+> **Internal page** (decompilation material): not for clean-side readers. See [internal/README.md](../README.md).
+
 This page describes how the original source of LEGO Racers 2 was most likely written, from the
 architecture down to instruction-level habits. It is built from three kinds of evidence, and every
 claim carries a tag saying which:

@@ -1,5 +1,7 @@
 # Differential equivalence testing under emulation
 
+> **Internal page** (decompilation material): not for clean-side readers. See [internal/README.md](../README.md).
+
 `tools/equiv.py` answers one question for a function that does not byte-match: *does our compiled
 function behave like the original on the same inputs?* It runs the original function's bytes and
 our compiled function's bytes in a CPU emulator ([Unicorn](https://www.unicorn-engine.org/),

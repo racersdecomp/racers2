@@ -1,5 +1,7 @@
 # Steering Visual C++ 6.0 `/O2` code generation
 
+> **Internal page** (decompilation material): not for clean-side readers. See [internal/README.md](../README.md).
+
 A guide to the last few percent of a matching decompilation with VC6. The compiler and flags are
 already right ([compiler.md](compiler.md)), and a function is written and behaves correctly, but its
 bytes still differ from the original's: two instructions in another order, one value in another

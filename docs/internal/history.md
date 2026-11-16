@@ -1,5 +1,7 @@
 # How this project was done
 
+> **Internal page** (decompilation material): not for clean-side readers. See [internal/README.md](README.md).
+
 ## Method
 
 The decompilation was carried out almost entirely by AI agents (Anthropic's Claude models), working

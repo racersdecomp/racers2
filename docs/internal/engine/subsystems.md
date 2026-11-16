@@ -1,5 +1,7 @@
 # Subsystems
 
+> **Internal page** (decompilation material): not for clean-side readers. See [internal/README.md](../README.md).
+
 A tour of the engine's main subsystems as far as the decompiled code establishes them. Addresses
 are original virtual addresses. Purposes marked [inferred] are guesses from use. Class names follow
 the conventions in [objects.md](objects.md#where-the-class-names-come-from).
@@ -49,9 +51,9 @@ the conventions in [objects.md](objects.md#where-the-class-names-come-from).
 - **Renderer view.** Set up at 0x4be0a0. It holds:
   - tables for 0x7D materials, 0x340 texture entries and 0x20 animated texture sequences;
   - three render-group caches [inferred: batching by material and state].
-- **Textures** are loaded as described in [../formats/textures.md](../formats/textures.md).
+- **Textures** are loaded as described in [spec/formats/textures.md](../../spec/formats/textures.md).
   Animated textures (`.IFL`) and video textures are separate texture classes.
-- **Models** ([../formats/models.md](../formats/models.md)) are drawn through model instances held by
+- **Models** ([spec/formats/models.md](../../spec/formats/models.md)) are drawn through model instances held by
   objects.
 - **Draw order.** The draw pass (0x4aa8e0) runs once per frame over the object list.
 
@@ -61,7 +63,7 @@ the conventions in [objects.md](objects.md#where-the-class-names-come-from).
 - **Output device.** An abstract output device has three implementations: mono, stereo and 3D. Each
   creates its own DirectSound 8 object. The quality mode chooses between them.
 - **Effects** are loaded from `.aif` (or RIFF WAVE) files, as described in
-  [../formats/other.md](../formats/other.md).
+  [spec/formats/audio.md](../../spec/formats/audio.md).
 - **Music** comes from MS-ADPCM WAVE streams decoded on a worker thread, or from CD audio through
   MCI.
 - **The Ogg Vorbis player** feeds a streaming buffer. The source calls it the commentary player

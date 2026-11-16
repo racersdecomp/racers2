@@ -1,5 +1,7 @@
 # Boot sequence and main loop
 
+> **Internal page** (decompilation material): not for clean-side readers. See [internal/README.md](../README.md).
+
 What the executable does from process start to the first rendered frame, and what happens in each
 frame afterwards. Everything here is read from the decompiled code (addresses given). The runtime
 harness ([../tooling/runtime-hooking.md](../tooling/runtime-hooking.md)) confirmed the order by running

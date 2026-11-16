@@ -1,5 +1,7 @@
 # The permuter
 
+> **Internal page** (decompilation material): not for clean-side readers. See [internal/README.md](../README.md).
+
 `tools/perm.sh` searches automatically for meaning-preserving rewrites of one function's body until
 the compiled bytes match the original. The idea is the one popularised by
 [decomp-permuter](https://github.com/simonlindholm/decomp-permuter) for N64 projects. This
