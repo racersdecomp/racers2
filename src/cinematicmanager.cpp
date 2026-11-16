@@ -343,7 +343,7 @@ int sCineState::FUN_0045c1d0(float p_value)
 		return 0;
 	}
 
-	if (g_unk0x53246c * g_unk0x5322e8 > p_value) {
+	if (g_unk0x5322e8 * g_unk0x53246c > p_value) {
 		return 1;
 	}
 

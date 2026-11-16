@@ -10,6 +10,22 @@
 #pragma comment(lib, "dinput8.lib")
 #pragma comment(lib, "dxguid.lib")
 
+// LIBRARY data of dinput8/dxguid, named so reccmp pairs the original's copies.
+// GLOBAL: LEGORACERS2 0x538478
+// IID_IDirectInput8A
+
+// GLOBAL: LEGORACERS2 0x5383c8
+// GUID_SysKeyboard
+
+// GLOBAL: LEGORACERS2 0x53abfc
+// c_dfDIKeyboard
+
+// GLOBAL: LEGORACERS2 0x5383d8
+// GUID_SysMouse
+
+// GLOBAL: LEGORACERS2 0x53a9f4
+// c_dfDIMouse
+
 // DirectInput result check: 1 on success; on failure the original asks the device for its force
 // feedback state (the call is vtable slot 0x54, the message text p_what is unused).
 // FUNCTION: LEGORACERS2 0x4aed00
