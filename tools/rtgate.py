@@ -11,6 +11,12 @@
    (iii) `rt.sh scenario race --fresh`  must PASS with a clean exit
    (iv)  with --race-div (or baseline race_first_frame set and --race-div): `rt.sh statediff race`, first
          divergence frame (race-aligned) not earlier than the baseline's
+   the STANDALONE exe (build/LEGORacers2.exe, our code only, `--exe ours`; sb2), unless --skip ours:
+   (v)   `rt.sh scenario menu --exe ours --fresh`   PASS + clean exit       (--skip ours-menu)
+   (vi)  `rt.sh visual menu --exe ours --json`      vs baseline ours_menu_visual, same rules as (ii) (--skip ours-visual)
+   (vii) `rt.sh scenario race --exe ours --fresh`   PASS + clean exit       (--skip ours-race)
+   The exe is whatever tools/cmp.sh last built in this tree (ship.py builds it before the gate); the tap DLL is
+   rebuilt here (`python tools/sb.py build`, a few seconds). No exe = no verdict for these three.
 3. exit 0 PASS, 1 FAIL (regression), 2 harness trouble (no verdict after the retries)
 
 The baseline is tools/rtgate_baseline.json (numbers and draw indices only, never images). --update rewrites it from
@@ -38,20 +44,20 @@ def sh(args, timeout=900):
     return p.returncode, p.stdout + p.stderr, time.time() - t0
 
 
-def scenario(name):
+def scenario(name, extra=()):
     """One retry: under load (other agents' games, the visual runs alongside) the real-time race scenario can miss
     its probe point (NOT-REACHED) although the same tree passes alone."""
-    r = scenario_once(name)
+    r = scenario_once(name, extra)
     if not r["ok"]:
-        r2 = scenario_once(name)
+        r2 = scenario_once(name, extra)
         r2["why"] += f" (retry; first: {r['why']})"
         r2["wall"] += r["wall"]
         r = r2 if r2["ok"] is not None or r["ok"] is None else r
     return r
 
 
-def scenario_once(name):
-    code, out, wall = sh(["scenario", name, "--fresh"])
+def scenario_once(name, extra=()):
+    code, out, wall = sh(["scenario", name, "--fresh"] + list(extra))
     m = re.search(rf"scenario {name} \(.*?\): (\w+) (\S+); exit (\S+); coverage: (\d+)/(\d+)", out)
     if not m:
         return {"ok": None, "why": f"no scenario line (rt exit {code}): " + out.strip()[-300:], "wall": wall}
@@ -60,10 +66,10 @@ def scenario_once(name):
     return {"ok": ok, "why": f"{verdict} {outcome}, exit {ex}, coverage {hit}/{tot}", "hit": int(hit), "wall": wall}
 
 
-def visual_once():
+def visual_once(extra=()):
     fd, path = tempfile.mkstemp(suffix=".json", prefix="rtgate-")
     os.close(fd)
-    code, out, wall = sh(["visual", "menu", "--json", path])
+    code, out, wall = sh(["visual", "menu", "--json", path] + list(extra))
     try:
         s = json.load(open(path))
     except (OSError, ValueError):
@@ -72,13 +78,13 @@ def visual_once():
     return s, out, wall
 
 
-def judge_visual(s, base):
+def judge_visual(s, base, key="menu_visual"):
     """-> (ok, reason). None ok = no usable verdict (harness)."""
     if s is None:
         return None, "visual menu wrote no summary"
     if s.get("verdict") != "pass":
         return False, f"test run {s.get('verdict')} {s.get('outcome')}"
-    b = base.get("menu_visual", {})
+    b = base.get(key, {})
     lim = b.get("max_pixels", 0) + b.get("pixel_slack", 40)
     px = max(s["pixels"].values()) if s["pixels"] else None
     if px is None:
@@ -101,6 +107,49 @@ def race_div():
     return None, out.strip()[-300:], wall
 
 
+def visual_check(base, key, extra, label):
+    """Up to two visual runs (re-measured once when over the baseline) -> (runs, fail reason, harness reason)."""
+    vis = []
+    for attempt in range(2):
+        s, out, wall = visual_once(extra)
+        ok, why = judge_visual(s, base, key)
+        vis.append((s, ok, why, wall))
+        print(f"rtgate: {label} #{attempt + 1}: {'ok' if ok else 'NO VERDICT' if ok is None else 'OVER BASELINE'}: "
+              f"{why} ({wall:.0f} s)", flush=True)
+        if ok:
+            break
+    fail = harness = None
+    if not any(v[1] for v in vis):
+        if any(v[1] is False for v in vis):
+            fail = f"{label}: " + next(v[2] for v in vis if v[1] is False) + (
+                f"; run {vis[-1][0].get('run')}" if vis[-1][0] else "")
+        else:
+            harness = f"{label}: " + vis[-1][2]
+    return vis, fail, harness
+
+
+def baseline_visual(vis):
+    good = next((v[0] for v in vis if v[1] is not None), None)
+    if not good:
+        return None
+    draws = set()
+    for v in good["draws"].values():
+        draws |= set(v)
+    return {"max_pixels": max(good["pixels"].values()), "pixel_slack": 40, "draws": sorted(draws)}
+
+
+OURS = ["--exe", "ours"]
+
+
+def ours_ready():
+    """Standalone exe present and the tap DLL / symbols rebuilt for it -> None, else the reason."""
+    if not os.path.exists(os.path.join(ROOT, "build", "LEGORacers2.exe")):
+        return "no build/LEGORacers2.exe (run tools/cmp.sh)"
+    p = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "sb.py"), "build"], cwd=ROOT, capture_output=True,
+                       text=True, errors="replace", timeout=600)
+    return None if p.returncode == 0 else "sb.py build failed: " + (p.stdout + p.stderr).strip()[-300:]
+
+
 def main():
     a = sys.argv[1:]
     skip = set()
@@ -116,35 +165,43 @@ def main():
             print("rtgate FAIL: hook build failed\n" + out[-1500:])
             return 1
     fails, harness = [], []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+    if "ours" not in skip:
+        why = ours_ready()
+        if why:
+            harness.append("standalone: " + why)
+            skip |= {"ours", "ours-menu", "ours-visual", "ours-race"}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
         fm = ex.submit(scenario, "menu") if "menu" not in skip else None
         fr = ex.submit(scenario, "race") if "race" not in skip else None
         fd = ex.submit(race_div) if "--race-div" in a else None
         vis = []
         if "visual" not in skip:
-            for attempt in range(2):
-                s, out, wall = visual_once()
-                ok, why = judge_visual(s, base)
-                vis.append((s, ok, why, wall))
-                print(f"rtgate: visual menu #{attempt + 1}: {'ok' if ok else 'NO VERDICT' if ok is None else 'OVER BASELINE'}: "
-                      f"{why} ({wall:.0f} s)", flush=True)
-                if ok:
-                    break
-            if not any(v[1] for v in vis):
-                if any(v[1] is False for v in vis):
-                    fails.append("visual menu: " + next(v[2] for v in vis if v[1] is False)
-                                 + (f"; run {vis[-1][0].get('run')}" if vis[-1][0] else ""))
-                else:
-                    harness.append("visual menu: " + vis[-1][2])
-        for name, f in (("menu", fm), ("race", fr)):
-            if f is None:
-                continue
-            r = f.result()
-            print(f"rtgate: scenario {name}: {'ok' if r['ok'] else 'FAIL'}: {r['why']} ({r['wall']:.0f} s)", flush=True)
-            if r["ok"] is None:
-                harness.append(f"scenario {name}: {r['why']}")
-            elif not r["ok"]:
-                fails.append(f"scenario {name}: {r['why']}")
+            vis, fail, harm = visual_check(base, "menu_visual", (), "visual menu")
+            fails += [fail] if fail else []
+            harness += [harm] if harm else []
+
+        def collect(pairs):
+            for name, f in pairs:
+                if f is None:
+                    continue
+                r = f.result()
+                print(f"rtgate: scenario {name}: {'ok' if r['ok'] else 'FAIL'}: {r['why']} ({r['wall']:.0f} s)", flush=True)
+                if r["ok"] is None:
+                    harness.append(f"scenario {name}: {r['why']}")
+                elif not r["ok"]:
+                    fails.append(f"scenario {name}: {r['why']}")
+
+        collect((("menu", fm), ("race", fr)))
+        # Phase 2, the standalone exe, after the hooked runs: run alongside them, the extra launches pushed the
+        # real-time hooked race past its probe point (NOT-REACHED under load; measured, sb2).
+        fom = ex.submit(scenario, "menu", OURS) if not skip & {"ours", "ours-menu"} else None
+        fore = ex.submit(scenario, "race", OURS) if not skip & {"ours", "ours-race"} else None
+        ovis = []
+        if not skip & {"ours", "ours-visual"}:
+            ovis, fail, harm = visual_check(base, "ours_menu_visual", OURS, "standalone visual menu")
+            fails += [fail] if fail else []
+            harness += [harm] if harm else []
+        collect((("menu --exe ours", fom), ("race --exe ours", fore)))
         div = None
         if fd is not None:
             div = fd.result()
@@ -158,12 +215,10 @@ def main():
     if "--update" in a and not harness:
         # explicit: takes this run's numbers even when they exceed the old baseline (a scenario must still pass)
         fails = [f for f in fails if f.startswith("scenario")]
-        good = next((v[0] for v in vis if v[1] is not None), None) if "visual" not in skip else None
-        if good and not fails:
-            draws = set()
-            for v in good["draws"].values():
-                draws |= set(v)
-            base["menu_visual"] = {"max_pixels": max(good["pixels"].values()), "pixel_slack": 40, "draws": sorted(draws)}
+        for key, v in (("menu_visual", vis), ("ours_menu_visual", ovis)):
+            b = baseline_visual(v) if v and not fails else None
+            if b:
+                base[key] = b
         if div and div[0]:
             base["race_first_frame"] = div[0]
         base["updated"] = time.strftime("%Y-%m-%d %H:%M")

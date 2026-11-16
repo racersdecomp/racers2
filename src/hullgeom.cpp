@@ -451,9 +451,9 @@ void __stdcall FUN_004f9cb0(sContact* p_contacts, int* p_count)
 			int j;
 			for (j = 0; j < n; j++) {
 				if (!(p_contacts[j].m_unk0x4a & 1)) {
-					float dot = p_contacts[i].m_unk0x0c.m_y * p_contacts[j].m_unk0x0c.m_y +
-								p_contacts[j].m_unk0x0c.m_x * p_contacts[i].m_unk0x0c.m_x +
-								p_contacts[i].m_unk0x0c.m_z * p_contacts[j].m_unk0x0c.m_z;
+					float dot = (p_contacts[i].m_unk0x0c.m_z * p_contacts[j].m_unk0x0c.m_z +
+								 p_contacts[j].m_unk0x0c.m_x * p_contacts[i].m_unk0x0c.m_x) +
+								p_contacts[i].m_unk0x0c.m_y * p_contacts[j].m_unk0x0c.m_y;
 					if (dot < 0.0f) {
 						break;
 					}
