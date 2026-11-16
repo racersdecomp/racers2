@@ -9,6 +9,15 @@
 // (27 ALPHABLENDENABLE, 15 ALPHATESTENABLE, 19 SRCBLEND, 20 DESTBLEND) for type 0 and
 // D3DTEXTURESTAGESTATETYPE (1 COLOROP, 2 COLORARG1, 4 ALPHAOP, 18 MIPFILTER, 24
 // TEXTURETRANSFORMFLAGS ...) for type 1.
+// m_type values of a render state that takes its value from the display when the pass is applied.
+enum eRenderStateSource {
+	e_stateDisplay2 = 2,     // cDisplay::FUN_004dff90()
+	e_stateDisplay3 = 3,     // cDisplay::FUN_004dffa0()
+	e_stateAlpha = 4,        // alpha of cDisplay::m_unk0x24538
+	e_stateAlphaFade = 5,    // that alpha scaled by cDisplay::m_unk0xc7a2c
+	e_stateAlphaFadeInv = 6  // that alpha scaled by 1 - m_unk0xc7a2c
+};
+
 // SIZE 0x10
 struct sRenderState {
 	sRenderState() : m_type(7) {} // the state of a fresh list node (0x4abea0)
@@ -28,6 +37,14 @@ struct sRenderState {
 		m_state = p_state;
 		m_value = p_value;
 		m_stage = p_stage;
+	}
+
+	// A render state whose value is computed when the pass is applied (types 2-6, see sRenderPass::FUN_004e2160);
+	// m_value is not stored. Small enough to stay inline after the builders' inliner budget ran out.
+	sRenderState(eRenderStateSource p_source, int p_state)
+	{
+		m_type = p_source;
+		m_state = p_state;
 	}
 
 	~sRenderState() {} // see renderstate.cpp: the static arrays of 0x4e2850 / 0x4e4fd0 register atexit destructors
