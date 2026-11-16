@@ -48,6 +48,21 @@ def shared():
     return os.environ.get('LR2_SHARED') or os.path.join(os.path.dirname(os.path.dirname(ROOT)), 'lr2')
 
 
+def warn_stale(bdir, unit, src_override):
+    """Scores are relative to the build's link (callee / data addresses come from its map): sources of OTHER files
+    newer than the build make them drift. The unit itself (or --src) may differ - that is the point."""
+    try:
+        t = os.path.getmtime(os.path.join(bdir, 'LEGORacers2.exe'))
+    except OSError:
+        return
+    srcdir = os.path.join(ROOT, 'src')
+    newer = [n for n in os.listdir(srcdir) if n != unit and os.path.getmtime(os.path.join(srcdir, n)) > t]
+    if newer:
+        print('fscore: WARNING %d file(s) in src/ are newer than the build (%s%s): scores can differ from a fresh '
+              'build; run tools/cmp.sh first' % (len(newer), ', '.join(newer[:4]), ' ...' if len(newer) > 4 else ''),
+              file=sys.stderr)
+
+
 def cl_env():
     sh = shared()
     vc = os.path.join(sh, 'tools', os.environ.get('LR2_MSVC', 'msvc600-sp5'))
@@ -262,6 +277,7 @@ def run_score(a):
             sys.exit('fscore: addresses are in different units (%s); score one unit at a time' % ', '.join(sorted(units)))
         unit = units.pop()
     t0 = time.time()
+    warn_stale(bdir, unit, a.src)
     snap = snapshot(bdir, a.fresh_snapshot)
     base_text = read_text(a.src or os.path.join(srcdir, unit))
     hdr0 = {}
