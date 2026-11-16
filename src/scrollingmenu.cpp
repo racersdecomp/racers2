@@ -179,6 +179,39 @@ cIconSet::cIconSet()
 {
 }
 
+// Sprite description as the icon set builds it (layout of sOverlaySpriteDesc; the shapes of
+// worldrain.cpp's, here with the value at 0x40 handled as an integer): position, size, tile and
+// uv corners are single vectors, the texture handle is built by the out-of-line constructor
+// 0x40b840.
+// SIZE 0x54
+struct sIconSpriteDesc {
+	sIconSpriteDesc() : m_color(0xffffffff)
+	{
+		m_unk0x40 = 0;
+		m_unk0x44 = 0;
+		m_mode = 0;
+		m_viewport = 0;
+		m_layer = 0;
+		m_pos = m_size = sVec2(0.0f, 0.0f);
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
+	}
+
+	sVec2 m_pos;            // 0x00
+	sVec2 m_size;           // 0x08
+	sVec2 m_clip[2];        // 0x10
+	sVec2 m_tile;           // 0x20
+	unsigned int m_color;   // 0x28
+	cUnk0x40b840 m_texture; // 0x2c
+	sVec2 m_uv0;            // 0x30
+	sVec2 m_uv1;            // 0x38
+	int m_unk0x40;          // 0x40
+	int m_unk0x44;          // 0x44
+	int m_mode;             // 0x48
+	int m_viewport;         // 0x4c
+	int m_layer;            // 0x50
+};
+
 // FUNCTION: LEGORACERS2 0x460690
 void cIconSet::FUN_00460690(const sIconDesc* p_descs, int p_count)
 {
@@ -186,32 +219,25 @@ void cIconSet::FUN_00460690(const sIconDesc* p_descs, int p_count)
 
 	m_count = 0;
 
-	sScrollSpriteDesc desc;
-	sMenuPair zero(0.0f, 0.0f);
-	desc.m_unk0x00.m_x = zero.m_x;
-	desc.m_unk0x00.m_y = zero.m_y;
-	desc.m_unk0x08.m_x = zero.m_x;
-	desc.m_unk0x08.m_y = zero.m_y;
-	desc.m_unk0x10[0] = sMenuPair(0.0f, 0.0f);
-	desc.m_unk0x10[1] = sMenuPair(1.0f, 1.0f);
-	desc.m_unk0x40 = 0;
-	desc.m_unk0x44 = 0;
-	desc.m_unk0x48 = 0;
-	desc.m_unk0x4c = 0;
-	desc.m_unk0x50 = 0;
+	sIconSpriteDesc desc;
 
 	for (i = 0; i < p_count; i++, p_descs++) {
 		sColor color(p_descs->m_r, p_descs->m_g, p_descs->m_b, p_descs->m_a);
-		desc.m_unk0x30[0] = sMenuPair(p_descs->m_unk0x24, p_descs->m_unk0x28);
-		desc.m_unk0x30[1] = sMenuPair(p_descs->m_unk0x2c, p_descs->m_unk0x30);
-		desc.m_unk0x28 = *(unsigned int*) &color;
-		desc.m_unk0x2c.m_unk0x00 = g_renderer->FUN_004c0b70(p_descs->m_texture, 0, -1, 1, 1);
-		desc.m_unk0x00 = sMenuPair(p_descs->m_unk0x04, p_descs->m_unk0x08);
-		desc.m_unk0x08 = sMenuPair(p_descs->m_unk0x0c, p_descs->m_unk0x10);
-		desc.m_unk0x20 = sMenuPair(p_descs->m_unk0x14, p_descs->m_unk0x18);
+		sVec2 uv0(p_descs->m_unk0x24, p_descs->m_unk0x28);
+		sVec2 uv1(p_descs->m_unk0x2c, p_descs->m_unk0x30);
+		desc.m_color = *(unsigned int*) &color;
+		desc.m_uv0 = uv0;
+		desc.m_uv1 = uv1;
+		desc.m_texture.m_unk0x00 = g_renderer->FUN_004c0b70(p_descs->m_texture, 0, -1, 1, 1);
+		sVec2 pos(p_descs->m_unk0x04, p_descs->m_unk0x08);
+		sVec2 size(p_descs->m_unk0x0c, p_descs->m_unk0x10);
+		sVec2 tile(p_descs->m_unk0x14, p_descs->m_unk0x18);
 		desc.m_unk0x40 = p_descs->m_unk0x34;
 		desc.m_unk0x44 = p_descs->m_unk0x38;
-		desc.m_unk0x48 = p_descs->m_unk0x3c;
+		desc.m_pos = pos;
+		desc.m_size = size;
+		desc.m_tile = tile;
+		desc.m_mode = p_descs->m_unk0x3c;
 
 		m_sprites[m_count] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 		m_sprites[m_count]->FUN_004b3070(p_descs->m_unk0x40);
