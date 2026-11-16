@@ -216,6 +216,7 @@ struct sLcBricksDesc {
 // The sound file names of 0x4409a0 are function-local statics whose type has an (empty) destructor: each one
 // registers an atexit thunk that is a plain `ret` (0x442500 - 0x442580). sFileName itself has none (the
 // g_wheelModels array registers nothing), so this is a separate type in the original.
+// match-only: the original's type is unknown; a derived type with an empty destructor gives the atexit registrations.
 // SIZE 0x80
 struct sLcFileName : public sFileName {
 	sLcFileName() {}
@@ -462,7 +463,7 @@ void cLegoCar::FUN_004a2f10()
 	sLcQuatC rot(sLcVec3C(0.0f, 0.0f, 0.0f), 1.0f);
 	body->SetPos(&sLcVec3C(0.0f, 0.0f, 0.0f));
 	body->SetRot(&rot);
-	body->m_unk0x9c = FUN_inline_At<int>(m_unk0x1bc, 0x60);
+	body->m_unk0x9c = FUN_inline_At<int>(m_unk0x1bc, 0x60); // match-only: orig stores through this (+0xf4) yet reloads m_unk0x1bc
 	int* t = FUN_inline_At<int*>(g_unk0x53e3c0, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c);
 	FUN_inline_At<float>(this, 0x224) = 0.3f;
 	m_unk0x1d0 = t;
