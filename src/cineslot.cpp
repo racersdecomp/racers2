@@ -519,13 +519,13 @@ void sCineSlot::FUN_0045d480(float p_dt)
 	smooth->m_y = v.m_y * p_dt + smooth->m_y;
 	smooth->m_z = v.m_z * p_dt + smooth->m_z;
 	if (m_unk0xbc != 0) {
-		v = m_entry.m_unk0x3c;
-		v.FUN_004a4e00(*target->VTable0x18());
+		sVec3 offset = m_entry.m_unk0x3c;
+		offset.FUN_004a4e00(*target->VTable0x18());
 		m_unk0xac = *smooth;
-		m_unk0xac += v;
+		m_unk0xac += offset;
 	}
 	else {
-		m_unk0xac = *smooth;
+		m_unk0xac = m_unk0xa0;
 	}
 }
 

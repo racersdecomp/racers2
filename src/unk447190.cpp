@@ -89,10 +89,13 @@ void cUnk0x53180c::FUN_004a2f10()
 		m_unk0x1e8 = car;
 	}
 	m_unk0x1f4->FUN_004a2f10();
-	m_unk0x1f4->m_flags |= 0x400000;
+	unsigned int& flags1 = m_unk0x1f4->m_flags;
+	flags1 = flags1 | 0x400000;
 	m_unk0x1f8->FUN_004a2f10();
-	m_unk0x1f8->m_flags |= 0x400000;
-	m_unk0x1f8->m_flags = (m_unk0x1f8->m_flags & 0xffe07fff) | 0x6000;
+	unsigned int& flags2 = m_unk0x1f8->m_flags;
+	flags2 = flags2 | 0x400000;
+	unsigned int& flags3 = m_unk0x1f8->m_flags;
+	flags3 = (flags3 & 0xffe07fff) | 0x6000;
 	*(int*) ((char*) m_unk0x1f8 + 0x264) = 0;
 	m_unk0x1e8 = m_unk0x1f8;
 	m_unk0x1fc = 0;
