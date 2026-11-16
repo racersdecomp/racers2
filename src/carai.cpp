@@ -36,6 +36,9 @@ static const float k_unk0x532054 = 0.8f;
 // GLOBAL: LEGORACERS2 0x532058
 static const float k_unk0x532058 = 0.25f;
 
+// GLOBAL: LEGORACERS2 0x532070
+static const float k_unk0x532070 = 0.3f;
+
 // GLOBAL: LEGORACERS2 0x532074
 static const float k_unk0x532074 = 1.5f;
 
@@ -74,6 +77,12 @@ static const float k_unk0x5320a0 = 60.0f;
 
 // 0x533838 (6.0) is the tornado unit's constant (tornado.cpp).
 extern const float g_unk0x533838;
+
+// GLOBAL: LEGORACERS2 0x5320a4
+static const float k_unk0x5320a4 = 26.0f;
+
+// GLOBAL: LEGORACERS2 0x5320a8
+static const float k_unk0x5320a8 = 10.0f;
 
 // GLOBAL: LEGORACERS2 0x5320ac
 static const float k_unk0x5320ac = 6.0f;
@@ -1406,7 +1415,7 @@ void cCarAIObject::FUN_004577b0()
 // FUNCTION: LEGORACERS2 0x457ab0
 int cCarAIObject::FUN_00457ab0()
 {
-	if (m_unk0x2cc < 10.0f) {
+	if (m_unk0x2cc < k_unk0x5320a8) {
 		return 0;
 	}
 	sVec3 position = *m_unk0x284->VTable0x14();
@@ -1470,65 +1479,72 @@ int cCarAIObject::FUN_00457ab0()
 	return 1;
 }
 
+// The other car's collision shape (+0x48 -> +8): +8 is its radius.
+struct sCarAIShapeRadius {
+	int m_unk0x00[2];
+	float m_radius; // 0x08
+};
+
 // FUNCTION: LEGORACERS2 0x457dd0
 int cCarAIObject::FUN_00457dd0()
 {
 	int result = 0;
 	float diff = F(float, 0x314) - F(float, 0x310);
-	if (0.05f < diff || diff < -0.05f
+	if (diff > 0.05f || diff < -0.05f
 		|| (FUN_inline_IsCar(m_unk0x58) && AT(int, AT(char*, m_unk0x284->m_unk0x04, 0x1bc), 0x80) == 0)) {
 		return 0;
 	}
 	sVec3 other = *m_unk0x284->VTable0x14();
-	float r = FUN_004b7250(&other, AT(float, AT(void*, m_unk0x284->m_unk0x04->m_unk0x48, 8), 8));
-	cCarAICar* car = m_unk0x58;
-	F(sVec3, 0x2ec) = car->m_unk0x118;
-	sVec3 own = car->m_unk0x118;
-	if (0.001f < (own.m_y * own.m_y + own.m_z * own.m_z) + own.m_x * own.m_x) {
+	float r = ((sCarAIShapeRadius*) AT(void*, m_unk0x284->m_unk0x04->m_unk0x48, 8))->m_radius;
+	r = FUN_004b7250(&other, r);
+	sVec3* velocity = &m_unk0x58->m_unk0x118;
+	F(sVec3, 0x2ec) = *velocity;
+	sVec3 own = *velocity;
+	if ((own.m_y * own.m_y + own.m_z * own.m_z) + own.m_x * own.m_x > 0.001f) {
 		own.FUN_004a4c80();
 	}
-	cCarAICar* otherCar = (cCarAICar*) m_unk0x284->m_unk0x04;
-	sVec3 theirs = otherCar->m_unk0x118;
+	sVec3 theirs = ((cCarAICar*) m_unk0x284->m_unk0x04)->m_unk0x118;
 	// The original takes the other car's velocity for the closing speed BEFORE normalising it (the normalised
 	// copy is not used afterwards).
-	float relative = m_unk0x2cc - ((own.m_z * theirs.m_z + own.m_y * theirs.m_y) + own.m_x * theirs.m_x);
-	if (0.001f <= (theirs.m_z * theirs.m_z + theirs.m_y * theirs.m_y) + theirs.m_x * theirs.m_x) {
+	float relative = m_unk0x2cc - ((own.m_z * theirs.m_z + own.m_y * theirs.m_y) + theirs.m_x * own.m_x);
+	if ((theirs.m_z * theirs.m_z + theirs.m_y * theirs.m_y) + theirs.m_x * theirs.m_x >= 0.001f) {
 		theirs.FUN_004a4c80();
 	}
-	if (1.0 <= (double) r) {
-		F(float, 0x314) = 0.0f;
-		return 0;
-	}
-	sVec3 offset = other;
-	sVec3* position = m_unk0x58->m_body.VTable0x14();
-	offset.m_x = offset.m_x - position->m_x;
-	offset.m_y = offset.m_y - position->m_y;
-	offset.m_z = offset.m_z - position->m_z;
-	float dist = offset.FUN_004a4c80();
-	cRandom* rnd = FUN_004b99b0();
-	if (m_unk0x240 <= FUN_inline_RandFloat(rnd)) {
-		if ((26.0f < relative && dist < 20.0f) || (10.0f < relative && dist < 5.0f)) {
-			result = FUN_00457ab0();
-			if (result != 0) {
-				F(int, 0x308) = 1;
-			}
-		}
-		else if (0.0f < relative && relative < 10.0f && dist < 6.0f) {
-			if (0.05f < F(float, 0x314)) {
-				F(float, 0x314) = 0.3f;
-				return 0;
-			}
-			if (-0.05f <= F(float, 0x314)) {
-				cRandom* r2 = FUN_004b99b0();
-				if (r2->m_unk0x48 != 0 && 0.5f < FUN_inline_RandFloat(r2)) {
-					F(float, 0x314) = 0.3f;
-					return 0;
+	if (r < 1.0) {
+		sVec3 position = *m_unk0x58->m_body.VTable0x14();
+		other.m_x = other.m_x - position.m_x;
+		other.m_y = other.m_y - position.m_y;
+		other.m_z = other.m_z - position.m_z;
+		float dist = other.FUN_004a4c80();
+		cRandom* rnd = FUN_004b99b0();
+		if (FUN_inline_RandFloat(rnd) >= m_unk0x240) {
+			if ((relative > k_unk0x5320a4 && dist < 20.0f) || (relative > k_unk0x5320a8 && dist < 5.0f)) {
+				result = FUN_00457ab0();
+				if (result != 0) {
+					F(int, 0x308) = 1;
 				}
 			}
-			F(float, 0x314) = -0.3f;
-			return 0;
+			else if (relative > 0.0f && relative < k_unk0x5320a8 && dist < k_unk0x5320ac) {
+				if (F(float, 0x314) > 0.05f) {
+					*(int*) &F(float, 0x314) = *(int*) &k_unk0x532070;
+					return result;
+				}
+				if (F(float, 0x314) < -0.05f) {
+					F(float, 0x314) = -k_unk0x532070;
+					return result;
+				}
+				cRandom* r2 = FUN_004b99b0();
+				if (r2->m_unk0x48 != 0 && FUN_inline_RandFloat(r2) > 0.5f) {
+					*(int*) &F(float, 0x314) = *(int*) &k_unk0x532070;
+					return result;
+				}
+				F(float, 0x314) = -k_unk0x532070;
+				return result;
+			}
 		}
+		return result;
 	}
+	F(float, 0x314) = 0.0f;
 	return result;
 }
 
