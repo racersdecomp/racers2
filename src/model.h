@@ -127,7 +127,12 @@ struct sMaterialColourValue {
 // 0x4be050 clears.
 // SIZE 0x58
 struct sMaterialInfo {
-	sMaterialInfo() : m_unk0x48(0), m_unk0x54(0), m_unk0x4c(0) {}
+	sMaterialInfo()
+	{
+		m_unk0x48 = 0;
+		m_unk0x54 = 0;
+		m_unk0x4c = 0;
+	}
 
 	void FUN_004c04e0(char* p_name);
 	void FUN_004c11e0(sMaterialParams p_params);
