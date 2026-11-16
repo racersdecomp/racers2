@@ -281,3 +281,10 @@ int cCar::VTable0x40()
 {
 	return 2;
 }
+
+// The original's slot points straight at the body-side function; ours is this forwarder (the body views are
+// separate classes). Behaviour identical.
+void cCar::VTable0x4c()
+{
+	((cLegoCarBody*) FUN_inline_MobileBody())->FUN_004c80d0();
+}

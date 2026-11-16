@@ -15,6 +15,7 @@ observations from running the game with our code substituted are marked **[run]*
 | [boot-and-main-loop.md](boot-and-main-loop.md) | static initialisers, `WinMain`, device start-up, disc check, intro movies, the main loop, one frame, the timing model |
 | [objects.md](objects.md) | `cObject`, the object list, factories, the game manager and its sub-managers, the class hierarchy, where names come from |
 | [subsystems.md](subsystems.md) | memory, timing, display, sound, input, AI, physics and collision, cameras, game flow and front end |
+| [developer-style.md](developer-style.md) | how the original source was written: layering, the object model as a design, style differences between subsystems, statement- and instruction-level idioms, a proposed source tree |
 | [network.md](network.md) | the unreleased DirectPlay 8 session layer and lockstep input exchange |
 
 ## Architecture in one paragraph

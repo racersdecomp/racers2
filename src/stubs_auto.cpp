@@ -7,8 +7,6 @@
 #include "aicommon.h"
 #include "aisupervisor.h"
 #include "app.h"
-#include "bonusai.h"
-#include "bonusmars.h"
 #include "camerarig.h"
 #include "checkpoint.h"
 #include "cinematicmanager.h"
@@ -19,7 +17,6 @@
 #include "controlconfig.h"
 #include "controller.h"
 #include "corkscrew.h"
-#include "d3dbuffer.h"
 #include "display.h"
 #include "fade.h"
 #include "gameflow.h"
@@ -230,18 +227,6 @@ _AMMediaType* __stdcall CreateMediaType(const _AMMediaType*)
 	return 0;
 }
 
-// autostub: ?VTable0x54@cBonusAIObject@@UAEXXZ - not annotated (tools/stub_addresses.txt)
-// 0x41c3f0 is cFrontEnd::VTable0x50 (frontend.cpp; this slot points at the same folded body): unannotated.
-void cBonusAIObject::VTable0x54()
-{
-}
-
-// autostub: ?VTable0x60@cBonusMars@@UAEXXZ - not annotated (tools/stub_addresses.txt)
-// Slot 0x60 of cBonusMars is cBonusXalax::VTable0x60 (0x4983b0) in the original.
-void cBonusMars::VTable0x60()
-{
-}
-
 // autostub: ?VTable0x04@cCineController@@UAEXXZ - not annotated (tools/stub_addresses.txt)
 // Slots 1 and 2 of cCineController are the shared empty function 0x479030.
 void cCineController::VTable0x04()
@@ -273,12 +258,6 @@ void cDisplay::VTable0x018()
 int cDisplay::VTable0x164(int, int, int)
 {
 	return 0;
-}
-
-// autostub: ?VTable0x58@cIceCrystal@@UAEXH@Z - not annotated (tools/stub_addresses.txt)
-// 0x488b00 is cOilSlick::VTable0x58 (oilslick.cpp).
-void cIceCrystal::VTable0x58(int)
-{
 }
 
 // autostub: ?VTable0x44@cLR2App@@UAEXXZ - not annotated (tools/stub_addresses.txt)
@@ -317,12 +296,6 @@ cUnk0x67a090::~cUnk0x67a090()
 {
 }
 
-// autostub: ?VTable0x44@cVertexBuffer@@UAEHXZ
-int cVertexBuffer::VTable0x44()
-{
-	return 0;
-}
-
 // autostub: ?FUN_00479030@sCineSlot@@QAEXXZ - not annotated (tools/stub_addresses.txt)
 // Shared bare ret at 0x479030 (annotated elsewhere).
 void sCineSlot::FUN_00479030()
@@ -338,11 +311,6 @@ sCineSlot::~sCineSlot()
 // autostub: ??0sCorkVertex@@QAE@XZ - not annotated (tools/stub_addresses.txt)
 // The shared empty constructor 0x409190 (folded; not annotated).
 sCorkVertex::sCorkVertex()
-{
-}
-
-// autostub: ?VTable0x14@sD3DIndexBuffer@@UAEXXZ
-void sD3DIndexBuffer::VTable0x14()
 {
 }
 

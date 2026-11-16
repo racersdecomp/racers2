@@ -15,6 +15,8 @@
 // VTABLE: LEGORACERS2 0x5325b8
 class cScreenPrinter : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cScreenPrinter(sObjectDesc* p_desc); // 0x45f770, out of line
 	void FUN_004a2f10();                 // slot 4 (0x45f7a0): create the texts
 	int VTable0x18(float p_time);        // slot 6 (0x45f8a0): clear the texts
