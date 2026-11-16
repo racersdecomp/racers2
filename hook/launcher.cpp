@@ -409,6 +409,7 @@ int main(int argc, char** argv)
 	bool noSample = GetEnvironmentVariableA("LR2LAUNCH_NOSAMPLE", 0, 0) > 0;
 	const char* resultPath = 0;
 	const char* shotPath = 0;
+	const char* cwd = 0; // --cwd: the game's working directory (default: the exe's directory)
 	int i = 1;
 	for (; i < argc && argv[i][0] == '-' && argv[i][1] == '-'; i++) {
 		if (!strcmp(argv[i], "--dll") && i + 1 < argc)
@@ -429,6 +430,8 @@ int main(int argc, char** argv)
 			resultPath = argv[++i];
 		else if (!strcmp(argv[i], "--shot") && i + 1 < argc)
 			shotPath = argv[++i];
+		else if (!strcmp(argv[i], "--cwd") && i + 1 < argc)
+			cwd = argv[++i];
 		else {
 			Usage();
 			return 2;
@@ -446,6 +449,8 @@ int main(int argc, char** argv)
 	slash = strrchr(dir, '\\');
 	if (slash)
 		*slash = 0;
+	if (cwd) // standalone build (tools/sb.py): our exe runs from the build tree with the install dir as cwd
+		GetFullPathNameA(cwd, MAX_PATH, dir, 0);
 	char cmd[4096];
 	sprintf(cmd, "\"%s\"", exe);
 	for (i++; i < argc; i++) {

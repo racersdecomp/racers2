@@ -13,6 +13,7 @@
 // Probably the real sVec3 has these constructors (see also the temporaries in 0x4b9d50 and
 // 0x4b9e40); maths.h's sVec3 has none yet.
 struct sVec3C : public sVec3 {
+	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sVec3C() {} // 0x409190 when emitted (folded with every empty constructor)
 	sVec3C(float p_x, float p_y, float p_z)
 	{
@@ -304,7 +305,7 @@ public:
 	cCameraFactory() : cObjectFactory("cCamera") {}
 
 	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
-	int VTable0x0c(int p_desc, int p_b, int p_c, int p_d);
+	int VTable0x0c(void* p_descV, int* p_bV, int p_c, unsigned int p_dV);
 };
 
 extern cCamera* g_unk0x679ef0;

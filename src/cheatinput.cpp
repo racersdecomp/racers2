@@ -92,8 +92,11 @@ const sComboStep* g_cheatSequences[16] = {
 	g_cheatSequence15
 };
 
-// The command line switch string follows the table in the original's data.
-extern char g_cheatSwitch[];
+// The command line switch tested by cCheatInput::FUN_004178a0. It must directly follow the sequence
+// table: FUN_004175d0 uses its address as the table's end (defined here, after the table, so that our
+// .data has the same adjacency; standalone build, notes/workers/sb1.md).
+// GLOBAL: LEGORACERS2 0x53ecc8
+char g_cheatSwitch[] = "fol";
 int FUN_004b4a60(const char* p_switch); // is a command line switch present
 
 // FUNCTION: LEGORACERS2 0x4175d0

@@ -7,8 +7,6 @@
 #include "aicommon.h"
 #include "aisupervisor.h"
 #include "app.h"
-#include "bonusai.h"
-#include "bonusmars.h"
 #include "camerarig.h"
 #include "checkpoint.h"
 #include "cinematicmanager.h"
@@ -19,26 +17,20 @@
 #include "controlconfig.h"
 #include "controller.h"
 #include "corkscrew.h"
-#include "d3dbuffer.h"
 #include "display.h"
 #include "fade.h"
 #include "gameflow.h"
 #include "gamenet.h"
 #include "generalmobile.h"
 #include "icecrystal.h"
-#include "image.h"
 #include "inputtail.h"
 #include "joystick.h"
-#include "localisation.h"
 #include "maths.h"
 #include "mobilebody.h"
-#include "model.h"
-#include "overlay.h"
 #include "pickup.h"
 #include "skeleton.h"
 #include "skidmark.h"
 #include "slizerdisk.h"
-#include "specialglyphs.h"
 #include "stubs.h"
 #include "uniquebricks.h"
 #include "voiceplayer.h"
@@ -98,18 +90,6 @@ cInputManager g_unk0x653080;
 // autostub: ?g_unk0x653114@@3JA
 // GLOBAL: LEGORACERS2 0x653114
 HRESULT g_unk0x653114;
-
-// autostub: ?g_unk0x679b6c@@3HA
-// GLOBAL: LEGORACERS2 0x679b6c
-int g_unk0x679b6c;
-
-// autostub: ?g_unk0x679b70@@3PAVcLocalisation@@A
-// GLOBAL: LEGORACERS2 0x679b70
-cLocalisation* g_unk0x679b70;
-
-// autostub: ?g_unk0x679b74@@3PAVcUnk0x679b74@@A
-// GLOBAL: LEGORACERS2 0x679b74
-cUnk0x679b74* g_unk0x679b74;
 
 // autostub: ?g_unk0x679e30@@3PAVcContactBuffer@@A
 // GLOBAL: LEGORACERS2 0x679e30
@@ -247,18 +227,6 @@ _AMMediaType* __stdcall CreateMediaType(const _AMMediaType*)
 	return 0;
 }
 
-// autostub: ?VTable0x54@cBonusAIObject@@UAEXXZ - not annotated (tools/stub_addresses.txt)
-// 0x41c3f0 is cFrontEnd::VTable0x50 (frontend.cpp; this slot points at the same folded body): unannotated.
-void cBonusAIObject::VTable0x54()
-{
-}
-
-// autostub: ?VTable0x60@cBonusMars@@UAEXXZ - not annotated (tools/stub_addresses.txt)
-// Slot 0x60 of cBonusMars is cBonusXalax::VTable0x60 (0x4983b0) in the original.
-void cBonusMars::VTable0x60()
-{
-}
-
 // autostub: ?VTable0x04@cCineController@@UAEXXZ - not annotated (tools/stub_addresses.txt)
 // Slots 1 and 2 of cCineController are the shared empty function 0x479030.
 void cCineController::VTable0x04()
@@ -286,61 +254,10 @@ void cDisplay::VTable0x018()
 {
 }
 
-// autostub: ?VTable0x050@cDisplay@@UAEXXZ
-void cDisplay::VTable0x050()
-{
-}
-
-// autostub: ?VTable0x054@cDisplay@@UAEXXZ
-void cDisplay::VTable0x054()
-{
-}
-
-// autostub: ?VTable0x058@cDisplay@@UAEXXZ
-void cDisplay::VTable0x058()
-{
-}
-
-// autostub: ?VTable0x06c@cDisplay@@UAEXXZ
-void cDisplay::VTable0x06c()
-{
-}
-
-// autostub: ?VTable0x070@cDisplay@@UAEXXZ
-void cDisplay::VTable0x070()
-{
-}
-
-// autostub: ?VTable0x074@cDisplay@@UAEXXZ
-void cDisplay::VTable0x074()
-{
-}
-
-// autostub: ?VTable0x078@cDisplay@@UAEXXZ
-void cDisplay::VTable0x078()
-{
-}
-
-// autostub: ?VTable0x080@cDisplay@@UAEXPAUsModelMesh@@@Z
-void cDisplay::VTable0x080(sModelMesh*)
-{
-}
-
-// autostub: ?VTable0x160@cDisplay@@UAEXXZ
-void cDisplay::VTable0x160()
-{
-}
-
 // autostub: ?VTable0x164@cDisplay@@UAEHHHH@Z
 int cDisplay::VTable0x164(int, int, int)
 {
 	return 0;
-}
-
-// autostub: ?VTable0x58@cIceCrystal@@UAEXH@Z - not annotated (tools/stub_addresses.txt)
-// 0x488b00 is cOilSlick::VTable0x58 (oilslick.cpp).
-void cIceCrystal::VTable0x58(int)
-{
 }
 
 // autostub: ?VTable0x44@cLR2App@@UAEXXZ - not annotated (tools/stub_addresses.txt)
@@ -366,12 +283,6 @@ int cMobileBody::VTable0x24()
 	return 0;
 }
 
-// autostub: ?VTable0x28@cMobileBody@@UAEHXZ
-int cMobileBody::VTable0x28()
-{
-	return 0;
-}
-
 // autostub: ?VTable0x54@cPickup@@UAEMXZ - not annotated (tools/stub_addresses.txt)
 // 0x4ba130 (folded with cCamera::VTable0x58: return 0.0f).
 float cPickup::VTable0x54()
@@ -379,61 +290,10 @@ float cPickup::VTable0x54()
 	return 0;
 }
 
-// autostub: ?VTable0x00@cTexture@@UAEXXZ
-void cTexture::VTable0x00()
-{
-}
-
-// autostub: ?VTable0x04@cTexture@@UAEXXZ
-void cTexture::VTable0x04()
-{
-}
-
-// autostub: ?VTable0x08@cTexture@@UAEXXZ
-void cTexture::VTable0x08()
-{
-}
-
-// autostub: ?VTable0x0c@cTexture@@UAEXXZ
-void cTexture::VTable0x0c()
-{
-}
-
-// autostub: ?VTable0x10@cTexture@@UAEXXZ
-void cTexture::VTable0x10()
-{
-}
-
-// autostub: ?VTable0x14@cTexture@@UAEXXZ
-void cTexture::VTable0x14()
-{
-}
-
-// autostub: ?VTable0x1c@cTexture@@UAEXXZ
-void cTexture::VTable0x1c()
-{
-}
-
-// autostub: ?VTable0x20@cTexture@@UAEXXZ
-void cTexture::VTable0x20()
-{
-}
-
-// autostub: ?VTable0x24@cTexture@@UAEXPAUsTgaImage@@@Z
-void cTexture::VTable0x24(sTgaImage*)
-{
-}
-
 // autostub: ??1cUnk0x67a090@@QAE@XZ - not annotated (tools/stub_addresses.txt)
 // The 0x479030 copy (empty, shared): not annotated twice.
 cUnk0x67a090::~cUnk0x67a090()
 {
-}
-
-// autostub: ?VTable0x44@cVertexBuffer@@UAEHXZ
-int cVertexBuffer::VTable0x44()
-{
-	return 0;
 }
 
 // autostub: ?FUN_00479030@sCineSlot@@QAEXXZ - not annotated (tools/stub_addresses.txt)
@@ -451,11 +311,6 @@ sCineSlot::~sCineSlot()
 // autostub: ??0sCorkVertex@@QAE@XZ - not annotated (tools/stub_addresses.txt)
 // The shared empty constructor 0x409190 (folded; not annotated).
 sCorkVertex::sCorkVertex()
-{
-}
-
-// autostub: ?VTable0x14@sD3DIndexBuffer@@UAEXXZ
-void sD3DIndexBuffer::VTable0x14()
 {
 }
 

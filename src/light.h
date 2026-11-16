@@ -195,6 +195,8 @@ public:
 	{
 	}
 
+	void FUN_004a2f10(); // 0x42a360 (the original shares the function with cDirectionalLight)
+
 	sAmbientLightDesc m_desc; // 0x58
 };
 

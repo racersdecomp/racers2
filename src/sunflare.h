@@ -13,6 +13,8 @@
 // VTABLE: LEGORACERS2 0x532b60
 class cSunFlare : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cSunFlare(sObjectDesc* p_desc); // 0x46ebc0
 
 	void FUN_004a2f10();           // 0x46ec10 init: textures, 22 sprites

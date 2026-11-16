@@ -90,7 +90,7 @@ public:
 	virtual void VTable0x08(int p_mode, int p_unused);  // 0x4ab900: unlock (mode 1: written)
 	virtual void VTable0x0c(unsigned int p_flag);       // 0x4ab9c0: sets bit 4
 	virtual void FUN_004e9fa0(int p_a);
-	virtual void VTable0x14();
+	virtual void VTable0x14() = 0; // pure in the original (_purecall in the vtable)
 	virtual void* VTable0x18() { return m_buffer; } // 0x4ab850 (shared with cVertexBuffer::VTable0x2c)
 
 	int FUN_004e9ef0();
@@ -169,7 +169,8 @@ public:
 	virtual void* VTable0x38(int p_index);                  // 0x4ab5d0: address of vertex p_index
 	virtual int VTable0x3c();                               // 0x4ab5e0: offset of the position
 	virtual int VTable0x40();                               // 0x4ab5f0: offset of the normal
-	virtual int VTable0x44();                               // 0x49a6a0 (another unit)
+	// FUNCTION: LEGORACERS2 0x49a6a0 FOLDED
+	virtual int VTable0x44() { return m_unk0x10; }          // 0x49a6a0 (the same body as cLR2App::VTable0x34)
 	virtual int VTable0x48();                               // 0x4ab600: offset of the texture coordinates
 	virtual void VTable0x4c(int p_index);                   // 0x4ab610: select the current vertex
 	virtual void VTable0x50();                              // 0x4ab630: advance the current vertex

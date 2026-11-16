@@ -185,6 +185,8 @@ inline sNetProfile* FUN_inline_NetProfile() { return (sNetProfile*) g_unk0x53e3b
 // SIZE 0x2b0c
 class cNetSession : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cNetSession(sObjectDesc* p_desc);
 	// 0x493690 is the scalar deleting destructor with this inline body expanded; not annotated
 	~cNetSession() { ((cGameManager*) &m_chat.m_keys)->FUN_00479030(); }

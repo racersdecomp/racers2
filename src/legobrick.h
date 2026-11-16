@@ -62,6 +62,8 @@ struct sBrickRotations {
 // VTABLE: LEGORACERS2 0x5314bc cMobileBody
 class cLegoBrick : public cUnk0x5308d0 {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cLegoBrick(sGeneralMobileDesc* p_desc); // 0x43f870, out of line
 
 	void FUN_004a2f10();               // slot 4: 0x43f920
