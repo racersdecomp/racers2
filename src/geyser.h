@@ -10,6 +10,20 @@
 // (0x532f70) only starts the next free one from the description (0x477520).
 // Textures: game data\common\textures\geyser01.tga - geyser04.tga
 
+// A 4-byte colour as the update function handles it (local copies, byte fades, the dust puff colour).
+struct sGeyserColor {
+	sGeyserColor() {}
+	sGeyserColor(unsigned char p_b, unsigned char p_g, unsigned char p_r, unsigned char p_a)
+		: m_b(p_b), m_g(p_g), m_r(p_r), m_a(p_a)
+	{
+	}
+
+	unsigned char m_b; // 0x00
+	unsigned char m_g; // 0x01
+	unsigned char m_r; // 0x02
+	unsigned char m_a; // 0x03
+};
+
 // One particle of a geyser: the 0x68-byte node of the particle pool seen with this effect's use
 // of its fields.
 // SIZE 0x68

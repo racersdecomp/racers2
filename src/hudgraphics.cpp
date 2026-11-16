@@ -947,7 +947,6 @@ void cGmObj0x90::FUN_00435c40(int p_a)
 			m_s[177].m_uv[0].m_y = 1.0f;
 			m_s[177].m_uv[1].m_x = 1.0f;
 			m_s[177].m_uv[1].m_y = 0.0f;
-			sFileName name;
 			const char* lang;
 			switch (g_unk0x53e3bc->m_language) {
 			case 0:
@@ -974,6 +973,7 @@ void cGmObj0x90::FUN_00435c40(int p_a)
 			case 8:
 				lang = "Swedish";
 			}
+			sFileName name;
 			sprintf(name.m_name, "Game Data\\Frontend\\Frontend bits\\Misc\\Loading languages\\Loading word %s.tga", lang);
 			tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
 			m_s[178].m_tex = tex;

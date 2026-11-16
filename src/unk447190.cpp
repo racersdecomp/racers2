@@ -41,14 +41,7 @@ static const float k_unk0x531800 = 0.2f;
 // shared pool constant at 0x5317f8 (not annotated)
 static const float k_unk0x5317f8 = 8.0f;
 
-// shared pool constant at 0x5317fc (not annotated)
-static const float k_unk0x5317fc = 20.0f;
-
-// shared pool constant at 0x531890 (not annotated)
-static const float k_unk0x531890 = 0.029297162f;
-
-// shared pool constant at 0x531894 (not annotated)
-static const float k_unk0x531894 = 20.0f;
+// 0x5317fc / 0x531894 (20.0) and 0x531890 (0.029297162) are source literals in 0x447e50.
 
 // GLOBAL: LEGORACERS2 0x56eb58
 static float g_unk0x56eb58 = 1.0f / k_unk0x542c54;
@@ -425,6 +418,14 @@ public:
 	virtual void VTable0x40(float p_a, float p_b, float p_c);
 };
 
+// Sets the momentum of the body from a velocity (momentum = velocity * mass), then derives the velocities.
+static inline void FUN_inline_SetVelocity(cMobileBody* p_body, const sVec3& p_vel)
+{
+	p_body->m_unk0xa8 = p_vel;
+	p_body->m_unk0xa8 *= p_body->m_unk0x120;
+	p_body->FUN_004a64c0();
+}
+
 // Applies an impulse to the car (p_a is the kind of event; p_c is its data: for kind 1 the first int
 // is a mode, the floats from +4 are a scale and a direction). The momentum is velocity * mass.
 // FUNCTION: LEGORACERS2 0x447e50
@@ -435,45 +436,28 @@ void cUnk0x53180c::VTable0x80(int p_a, float p_b, int* p_c)
 		case 1: {
 			cUnk0x1f8Obj* car = m_unk0x1f8;
 			if (m_unk0x1e8 == car) {
-				cMobileBody* body = (cMobileBody*) ((char*) car + 0x58);
-				float* data = (float*) p_c;
-				if (p_c[0] == 1) {
-					float x = FUN_inline_At<float>(car, 0x118) * 0.5f;
-					float y = FUN_inline_At<float>(car, 0x11c) * 0.5f + k_unk0x531894;
-					float z = FUN_inline_At<float>(car, 0x120) * 0.5f;
-					body->m_unk0xa8.m_x = x;
-					body->m_unk0xa8.m_y = y;
-					body->m_unk0xa8.m_z = z;
-					float mass = body->m_unk0x120;
-					body->m_unk0xa8.m_x = mass * body->m_unk0xa8.m_x;
-					body->m_unk0xa8.m_y = mass * body->m_unk0xa8.m_y;
-					body->m_unk0xa8.m_z = mass * body->m_unk0xa8.m_z;
-					body->FUN_004a64c0();
+				switch (p_c[0]) {
+				default: {
+					sVec3 vel = FUN_inline_At<sVec3>(car, 0x118);
+					sVec3 dir = *(sVec3*) (p_c + 2);
+					dir *= ((float*) p_c)[1];
+					vel += dir;
+					FUN_inline_SetVelocity((cMobileBody*) ((char*) car + 0x58), vel);
+					return;
+				}
+				case 1: {
+					sVec3 vel = FUN_inline_At<sVec3>(car, 0x118);
+					vel *= 0.5f;
+					vel.m_y += 20.0f;
+					FUN_inline_SetVelocity((cMobileBody*) ((char*) car + 0x58), vel);
 					m_unk0x19c = m_unk0x19c + 2.0f;
 					m_unk0xd8 |= 2;
 					return;
 				}
-				float scale = data[1];
-				float x = FUN_inline_At<float>(car, 0x118) + data[2] * scale;
-				float y = FUN_inline_At<float>(car, 0x11c) + data[3] * scale;
-				float z = FUN_inline_At<float>(car, 0x120) + scale * data[4];
-				body->m_unk0xa8.m_x = x;
-				body->m_unk0xa8.m_y = y;
-				body->m_unk0xa8.m_z = z;
-				float mass = body->m_unk0x120;
-				body->m_unk0xa8.m_x = mass * body->m_unk0xa8.m_x;
-				body->m_unk0xa8.m_y = mass * body->m_unk0xa8.m_y;
-				body->m_unk0xa8.m_z = mass * body->m_unk0xa8.m_z;
-				body->FUN_004a64c0();
-				return;
+				}
 			}
 			break;
 		}
-		default:
-			if (m_unk0x1e8 == m_unk0x1f8) {
-				m_unk0x1f8->FUN_inline_Car()->FUN_004447f0(1.0f);
-			}
-			break;
 		case 3:
 		case 4:
 		case 6:
@@ -482,7 +466,7 @@ void cUnk0x53180c::VTable0x80(int p_a, float p_b, int* p_c)
 			}
 			if (m_unk0x1e8 == m_unk0x1f8) {
 				cUnk0x1f8Obj* car = m_unk0x1f8;
-				p_b = p_b * k_unk0x531890;
+				p_b = p_b * 0.029297162f;
 				sVec3 vel = FUN_inline_At<sVec3>(car, 0x118);
 				car->FUN_inline_Car()->FUN_004447f0(p_b);
 				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->FUN_0044afb0(0.0f);
@@ -491,12 +475,23 @@ void cUnk0x53180c::VTable0x80(int p_a, float p_b, int* p_c)
 				vel.m_y = (p_b + p_b) + vel.m_y;
 				vel.m_z = vel.m_z * 0.5f;
 				m_unk0x19c = m_unk0x19c + 2.0f;
-				body->m_unk0xa8 = vel;
-				float mass = body->m_unk0x120;
-				body->m_unk0xa8.m_x = mass * body->m_unk0xa8.m_x;
-				body->m_unk0xa8.m_y = mass * body->m_unk0xa8.m_y;
-				body->m_unk0xa8.m_z = mass * body->m_unk0xa8.m_z;
-				body->FUN_004a64c0();
+				FUN_inline_SetVelocity(body, vel);
+				return;
+			}
+			break;
+		case 9:
+			if (m_unk0x1e8 == m_unk0x1f8) {
+				cUnk0x1f8Obj* car = m_unk0x1f8;
+				sVec3 vel = FUN_inline_At<sVec3>(car, 0x118);
+				p_b = p_b * 0.029297162f;
+				car->FUN_inline_Car()->FUN_004447f0(p_b * 0.1f);
+				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->FUN_0044afb0(0.0f);
+				vel.m_x = vel.m_x * 0.5f;
+				cMobileBody* body = (cMobileBody*) ((char*) m_unk0x1f8 + 0x58);
+				vel.m_y = (p_b + p_b) + vel.m_y;
+				vel.m_z = vel.m_z * 0.5f;
+				m_unk0x19c = m_unk0x19c + 2.0f;
+				FUN_inline_SetVelocity(body, vel);
 				return;
 			}
 			break;
@@ -509,37 +504,16 @@ void cUnk0x53180c::VTable0x80(int p_a, float p_b, int* p_c)
 				vel.m_x = vel.m_x * 0.5f;
 				cMobileBody* body = (cMobileBody*) ((char*) m_unk0x1f8 + 0x58);
 				vel.m_z = vel.m_z * 0.5f;
-				vel.m_y = vel.m_y + k_unk0x5317fc;
-				body->m_unk0xa8 = vel;
-				float mass = body->m_unk0x120;
-				body->m_unk0xa8.m_x = mass * body->m_unk0xa8.m_x;
-				body->m_unk0xa8.m_y = mass * body->m_unk0xa8.m_y;
-				body->m_unk0xa8.m_z = mass * body->m_unk0xa8.m_z;
-				body->FUN_004a64c0();
+				vel.m_y = vel.m_y + 20.0f;
+				FUN_inline_SetVelocity(body, vel);
 				m_unk0x19c = m_unk0x19c + 2.0f;
 				m_unk0xd8 |= 2;
 				return;
 			}
 			break;
-		case 9:
+		default:
 			if (m_unk0x1e8 == m_unk0x1f8) {
-				cUnk0x1f8Obj* car = m_unk0x1f8;
-				p_b = p_b * k_unk0x531890;
-				sVec3 vel = FUN_inline_At<sVec3>(car, 0x118);
-				car->FUN_inline_Car()->FUN_004447f0(p_b * 0.1f);
-				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->FUN_0044afb0(0.0f);
-				vel.m_x = vel.m_x * 0.5f;
-				cMobileBody* body = (cMobileBody*) ((char*) m_unk0x1f8 + 0x58);
-				vel.m_y = (p_b + p_b) + vel.m_y;
-				vel.m_z = vel.m_z * 0.5f;
-				m_unk0x19c = m_unk0x19c + 2.0f;
-				body->m_unk0xa8 = vel;
-				float mass = body->m_unk0x120;
-				body->m_unk0xa8.m_x = mass * body->m_unk0xa8.m_x;
-				body->m_unk0xa8.m_y = mass * body->m_unk0xa8.m_y;
-				body->m_unk0xa8.m_z = mass * body->m_unk0xa8.m_z;
-				body->FUN_004a64c0();
-				return;
+				m_unk0x1f8->FUN_inline_Car()->FUN_004447f0(1.0f);
 			}
 			break;
 		}

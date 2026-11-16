@@ -4,6 +4,7 @@
 #include "memmanager.h"
 #include "model.h"
 #include "overlay.h"
+#include "profile.h" // cUnk0x40b840
 #include "spriteclip.h" // FUN_004fb880
 #include "window.h"
 
@@ -493,13 +494,11 @@ void cUnk0x245e8::FUN_004dd240(sDisplayStats* p_out)
 	*p_out = g_unk0x67bc78;
 }
 
-// FUNCTION: LEGORACERS2 0x4dd460
-void cDisplay::VTable0x04c(sDrawCall* p_call)
+// The draw call's render-state overrides. An inline helper in the original: VC6 does not expand
+// SetRenderState inside it once it is itself expanded into VTable0x04c (0x4dd460 calls 0x4adfe0 for
+// these eight but inlines the restores below).
+inline void cDisplay::FUN_inline_SetDrawFlags(unsigned short flags)
 {
-	cRenderSource* source = p_call->m_source;
-	cRenderIndices* indices = p_call->m_indices;
-	unsigned short flags = p_call->m_flags;
-	m_unk0xc7a28 = flags;
 	if (flags & 0x100) {
 		SetRenderState(D3DRS_CLIPPING, 0);
 	}
@@ -524,18 +523,31 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 			SetRenderState((D3DRENDERSTATETYPE) 0x8d, 1);
 		}
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x4dd460
+void cDisplay::VTable0x04c(sDrawCall* p_call)
+{
+	cRenderSource* source = p_call->m_source;
+	cRenderIndices* indices = p_call->m_indices;
+	unsigned short flags = p_call->m_flags;
+	m_unk0xc7a28 = flags;
+	FUN_inline_SetDrawFlags(flags);
 	FUN_004dcf30((sTextureRef*) p_call);
-	sSurfaceInfo info;
-	source->FUN_004dd8d0(&info);
-	if (m_unk0xc761c != info.m_unk0x00) {
-		m_unk0xc761c = info.m_unk0x00;
-		m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) info.m_unk0x00, info.m_unk0x08);
-		if (m_unk0xc7620 != info.m_unk0x0c) {
-			m_unk0xc7620 = info.m_unk0x0c;
-			m_device->SetVertexShader(info.m_unk0x0c);
+	{
+		sSurfaceInfo info;
+		source->FUN_004dd8d0(&info);
+		if (m_unk0xc761c != info.m_unk0x00) {
+			m_unk0xc761c = info.m_unk0x00;
+			m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) info.m_unk0x00, info.m_unk0x08);
+			if (m_unk0xc7620 != info.m_unk0x0c) {
+				m_unk0xc7620 = info.m_unk0x0c;
+				m_device->SetVertexShader(info.m_unk0x0c);
+			}
 		}
+		IDirect3DDevice8* device = m_device;
+		device->SetIndices((IDirect3DIndexBuffer8*) indices->VTable0x18(), info.m_unk0x04);
 	}
-	m_device->SetIndices((IDirect3DIndexBuffer8*) indices->VTable0x18(), info.m_unk0x04);
 	if (!(p_call->m_flags & 4)) {
 		if (p_call->m_tex.m_mask & 8) {
 			FUN_004de990(p_call);
@@ -560,7 +572,7 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 		colour.m_r = FUN_inline_DisplayFloatToInt(emissive.m_r * 255.0f);
 		colour.m_g = FUN_inline_DisplayFloatToInt(emissive.m_g * 255.0f);
 		colour.m_b = FUN_inline_DisplayFloatToInt(emissive.m_b * 255.0f);
-		colour.m_a = FUN_inline_DisplayFloatToInt((1.0f - material->m_unk0x44) * 255.0f);
+		float alpha = material->m_unk0x44; colour.m_a = FUN_inline_DisplayFloatToInt((1.0f - alpha) * 255.0f);
 		VTable0x0c0(colour);
 		SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
 		FUN_004dcf30((sTextureRef*) p_call);
@@ -1352,70 +1364,102 @@ void cDisplay::VTable0x0d0()
 	m_unk0xc6288 = 0;
 }
 
+// The clip copy in VTable0x0f4: sOverlaySpriteDesc's layout, but the texture handle is built
+// by the out-of-line constructor 0x40b840 (the original calls it for this local).
+// SIZE 0x54
+struct sClipSpriteDesc {
+	sClipSpriteDesc() : m_color(0xffffffff)
+	{
+		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
+		m_unk0x40 = 0;
+		m_unk0x44 = 0;
+		m_mode = 0;
+		m_viewport = 0;
+		m_layer = 0;
+	}
+
+	sVec2 m_rect[2];        // 0x00
+	sVec2 m_clip[2];        // 0x10
+	float m_tileW;          // 0x20
+	float m_tileH;          // 0x24
+	unsigned int m_color;   // 0x28
+	cUnk0x40b840 m_texture; // 0x2c
+	sVec2 m_uv[2];          // 0x30
+	float m_unk0x40;        // 0x40
+	int m_unk0x44;          // 0x44
+	int m_mode;             // 0x48
+	int m_viewport;         // 0x4c
+	int m_layer;            // 0x50
+};
+
 // FUNCTION: LEGORACERS2 0x4df260
 void cDisplay::VTable0x0f4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex)
 {
 	// Draws a screen-space quad (rectangle in screen units, optionally rotated about its
 	// centre), clipped to its clip rectangle first when it is not fully inside.
 	sSpriteVertex v[4];
-	sOverlaySpriteDesc clipped;
+	sClipSpriteDesc clipped;
 	sOverlaySpriteDesc* sprite = p_sprite;
 	if (sprite->m_rect[0].m_x < sprite->m_clip[0].m_x || sprite->m_rect[0].m_y < sprite->m_clip[0].m_y
-		|| sprite->m_clip[1].m_x < sprite->m_rect[1].m_x || sprite->m_clip[1].m_y < sprite->m_rect[1].m_y) {
-		clipped = *p_sprite;
+		|| sprite->m_rect[1].m_x > sprite->m_clip[1].m_x || sprite->m_rect[1].m_y > sprite->m_clip[1].m_y) {
+		*(sOverlaySpriteDesc*) &clipped = *p_sprite;
 		if (FUN_004fb880((sSpriteQuad*) &clipped) == 0) {
 			return;
 		}
-		sprite = &clipped;
+		sprite = (sOverlaySpriteDesc*) &clipped;
 	}
 	int blend = sprite->m_unk0x44;
-	if (blend == 7 && (sprite->m_color >> 24) == 0xff) {
+	if (blend == 7 && ((unsigned char*) &sprite->m_color)[3] == 0xff) {
 		blend = 0;
 	}
 	VTable0x0c8(blend);
 	SetRenderState(D3DRS_ZWRITEENABLE, 0);
 	m_materialList.FUN_004e1e20(p_tex, 0);
-	if (sprite->m_unk0x40 != 0.0f) {
+	if (*(int*) &sprite->m_unk0x40 != 0) { // match-only: the original tests the angle's bits (cmp dword, 0)
 		float angle = -sprite->m_unk0x40;
 		float s = (float) sin(angle);
 		float c = (float) cos(angle);
-		float hw = (sprite->m_rect[1].m_x - sprite->m_rect[0].m_x) * 0.5f;
-		float hh = (sprite->m_rect[1].m_y - sprite->m_rect[0].m_y) * 0.5f;
-		float cx = (hw + sprite->m_rect[0].m_x) * m_unk0x78c[4] + m_unk0x78c[0];
-		float cy = (sprite->m_rect[0].m_y + hh) * m_unk0x78c[5] + m_unk0x78c[1];
-		hw = hw * m_unk0x78c[4];
-		hh = hh * m_unk0x78c[5];
-		float a = hw * c;
-		float b = hh * s;
-		float cc = hh * c;
-		float d = hw * s;
-		v[0].m_x = (-a - -b) + cx;
-		v[0].m_y = (-d + -cc) + cy;
-		v[1].m_x = (a - -b) + cx;
-		v[1].m_y = (d - cc) + cy;
-		v[2].m_x = (-a - b) + cx;
-		v[2].m_y = (-d + cc) + cy;
-		v[3].m_x = (a - b) + cx;
-		v[3].m_y = (d + cc) + cy;
+		sVec2 half = sprite->m_rect[1];
+		sVec2 centre = sprite->m_rect[0];
+		half -= sprite->m_rect[0];
+		half *= 0.5f;
+		centre.m_x = centre.m_x + half.m_x; centre.m_y += half.m_y;
+		centre.m_x *= m_unk0x78c[4];
+		centre.m_y *= m_unk0x78c[5];
+		centre.m_x += m_unk0x78c[0];
+		centre.m_y += m_unk0x78c[1];
+		half.m_x *= m_unk0x78c[4];
+		half.m_y *= m_unk0x78c[5];
+		float a = half.m_x * c;
+		float na = -a;
+		float b = half.m_y * s;
+		float nb = -b;
+		v[0].m_x = (na - nb) + centre.m_x;
+		float cc = half.m_y * c;
+		float ncc = -cc;
+		float d = half.m_x * s;
+		float nd = -d;
+		v[0].m_y = (nd + ncc) + centre.m_y;
+		v[1].m_x = (a - nb) + centre.m_x;
+		v[1].m_y = (d + ncc) + centre.m_y;
+		v[2].m_x = (na - b) + centre.m_x;
+		v[2].m_y = (nd + cc) + centre.m_y;
+		v[3].m_x = (a - b) + centre.m_x;
+		v[3].m_y = (d + cc) + centre.m_y;
 	}
 	else {
-		v[0].m_x = sprite->m_rect[0].m_x * m_unk0x78c[4] + m_unk0x78c[0];
-		v[0].m_y = sprite->m_rect[0].m_y * m_unk0x78c[5] + m_unk0x78c[1];
-		v[1].m_x = sprite->m_rect[1].m_x * m_unk0x78c[4] + m_unk0x78c[0];
-		v[1].m_y = v[0].m_y;
-		v[3].m_x = v[1].m_x;
-		v[2].m_x = v[0].m_x;
-		v[2].m_y = sprite->m_rect[1].m_y * m_unk0x78c[5] + m_unk0x78c[1];
-		v[3].m_y = v[2].m_y;
+		v[0].m_x = sprite->m_rect[0].m_x * m_unk0x78c[4] + m_unk0x78c[0]; v[0].m_y = sprite->m_rect[0].m_y * m_unk0x78c[5] + m_unk0x78c[1]; v[3].m_x = v[1].m_x = sprite->m_rect[1].m_x * m_unk0x78c[4] + m_unk0x78c[0]; v[1].m_y = v[0].m_y; v[2].m_x = v[0].m_x; v[2].m_y = sprite->m_rect[1].m_y * m_unk0x78c[5] + m_unk0x78c[1]; v[3].m_y = v[2].m_y;
 	}
 	v[0].m_u = sprite->m_uv[0].m_x;
 	v[0].m_v = sprite->m_uv[0].m_y;
-	v[2].m_u = sprite->m_uv[0].m_x;
 	v[1].m_u = sprite->m_uv[1].m_x;
-	v[3].m_v = sprite->m_uv[1].m_y;
 	v[1].m_v = sprite->m_uv[0].m_y;
-	v[3].m_u = sprite->m_uv[1].m_x;
+	v[2].m_u = sprite->m_uv[0].m_x;
 	v[2].m_v = sprite->m_uv[1].m_y;
+	v[3].m_u = sprite->m_uv[1].m_x;
+	v[3].m_v = sprite->m_uv[1].m_y;
 	DWORD colour = sprite->m_color;
 	sColour specular(0, 0, 0, 0);
 	for (int i = 0; i < 4; i++) {

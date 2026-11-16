@@ -9,6 +9,21 @@
 // Compilation unit 0x4f8450 - 0x4f8e00. 0x4f8450 (jmp thunk) / 0x4f8460: compiler-generated
 // dynamic initialiser of this unit's copy of g_twoPi, from maths.h. Not annotated.
 
+// Swaps two floats through their bit patterns (the original's xor swap on the integer registers).
+inline void FUN_inline_SwapBits(float& p_a, float& p_b)
+{
+	*(int*) &p_a ^= *(int*) &p_b;
+	*(int*) &p_b ^= *(int*) &p_a;
+	*(int*) &p_a ^= *(int*) &p_b;
+}
+
+// Absolute value by masking the sign bit in place (model.h's FUN_inline_Abs shape).
+inline float FUN_inline_GridAbs(float p_value)
+{
+	unsigned int bits = *(unsigned int*) &p_value & 0x7fffffff;
+	return *(float*) &bits;
+}
+
 // Sweeps the segment p_start + t * p_dir, t in [0, *p_t], against the triangle p_v0 p_v1 p_v2. On a hit
 // the face normal goes to p_normal, the start to p_hit, which is advanced to the hit point, and *p_t
 // becomes the fraction of the original length at which it was hit.
@@ -16,81 +31,69 @@
 int __cdecl FUN_004f8470(float* p_start, float* p_dir, float* p_v0, float* p_v1, float* p_v2, float* p_t,
 	float* p_normal, float* p_hit)
 {
-	float e1x = p_v1[0] - p_v0[0];
-	float e1y = p_v1[1] - p_v0[1];
-	float e1z = p_v1[2] - p_v0[2];
-	float e2x = p_v2[0] - p_v1[0];
-	float e2y = p_v2[1] - p_v1[1];
-	float e2z = p_v2[2] - p_v1[2];
+	// The two edges: vector copies with an in-place subtract. The third edge reuses edge[1] and the last axis
+	// is written into edge[0]: the original's frame holds just these two vectors, edge[0] below edge[1].
+	sVec3 edge[2];
+	edge[0] = *(sVec3*) p_v1;
+	edge[0] -= *(sVec3*) p_v0;
+	edge[1] = *(sVec3*) p_v2;
+	edge[1] -= *(sVec3*) p_v1;
 
-	float nz = e2y * e1x - e1y * e2x;
+	float nz = edge[0].m_x * edge[1].m_y - edge[1].m_x * edge[0].m_y;
 	p_normal[2] = nz;
-	float nx = e2z * e1y - e2y * e1z;
+	float nx = edge[1].m_z * edge[0].m_y - edge[0].m_z * edge[1].m_y;
 	p_normal[0] = nx;
-	float ny = e1z * e2x - e2z * e1x;
+	float ny = edge[0].m_z * edge[1].m_x - edge[1].m_z * edge[0].m_x;
 	p_normal[1] = ny;
 
 	float lo = (ny * p_start[1] + nx * p_start[0]) + nz * p_start[2];
 	float hi = ((nx * p_dir[0] + nz * p_dir[2]) + ny * p_dir[1]) * *p_t + lo;
 	float plane = (nx * p_v0[0] + ny * p_v0[1]) + nz * p_v0[2];
-	if (hi < lo) {
-		float swap = hi;
-		hi = lo;
-		lo = swap;
+	if (lo > hi) {
+		FUN_inline_SwapBits(lo, hi);
 	}
 
-	if (lo <= plane && plane <= hi) {
-		float cz = e1y * p_dir[0] - e1x * p_dir[1];
-		float cx = e1z * p_dir[1] - e1y * p_dir[2];
-		float cy = e1x * p_dir[2] - e1z * p_dir[0];
-		float s = (cz * p_start[2] + cx * p_start[0]) + cy * p_start[1];
-		lo = cx * p_v0[0] + cy * p_v0[1] + cz * p_v0[2];
-		hi = cy * p_v2[1] + cx * p_v2[0] + cz * p_v2[2];
-		if (hi < lo) {
-			float swap = hi;
-			hi = lo;
-			lo = swap;
+	if (plane >= lo && plane <= hi) {
+		float cz = edge[0].m_y * p_dir[0] - edge[0].m_x * p_dir[1];
+		float cx = edge[0].m_z * p_dir[1] - edge[0].m_y * p_dir[2];
+		float cy = edge[0].m_x * p_dir[2] - edge[0].m_z * p_dir[0];
+		float s = (cz * p_start[2] + cy * p_start[1]) + cx * p_start[0];
+		lo = (cx * p_v0[0] + cy * p_v0[1]) + cz * p_v0[2];
+		hi = (cx * p_v2[0] + cy * p_v2[1]) + cz * p_v2[2];
+		if (lo > hi) {
+			FUN_inline_SwapBits(lo, hi);
 		}
 
-		if (lo <= s && s <= hi) {
-			cz = e2y * p_dir[0] - e2x * p_dir[1];
-			cx = e2z * p_dir[1] - e2y * p_dir[2];
-			cy = e2x * p_dir[2] - e2z * p_dir[0];
-			s = cy * p_start[1] + cz * p_start[2] + cx * p_start[0];
-			lo = cx * p_v1[0] + cy * p_v1[1] + cz * p_v1[2];
-			hi = cx * p_v0[0] + cy * p_v0[1] + cz * p_v0[2];
-			if (hi < lo) {
-				float swap = hi;
-				hi = lo;
-				lo = swap;
+		if (s >= lo && s <= hi) {
+			cz = edge[1].m_y * p_dir[0] - edge[1].m_x * p_dir[1];
+			cx = edge[1].m_z * p_dir[1] - edge[1].m_y * p_dir[2];
+			cy = edge[1].m_x * p_dir[2] - edge[1].m_z * p_dir[0];
+			s = (cz * p_start[2] + cy * p_start[1]) + cx * p_start[0];
+			lo = (cx * p_v1[0] + cy * p_v1[1]) + cz * p_v1[2];
+			hi = (cx * p_v0[0] + cy * p_v0[1]) + cz * p_v0[2];
+			if (lo > hi) {
+				FUN_inline_SwapBits(lo, hi);
 			}
 
-			if (lo <= s && s <= hi) {
-				sVec3 e3;
-				e3.m_x = p_v0[0];
-				e3.m_y = p_v0[1];
-				e3.m_z = p_v0[2] - p_v2[2];
-				sVec3 cross;
-				cross.m_z = (e3.m_y - p_v2[1]) * p_dir[0] - (e3.m_x - p_v2[0]) * p_dir[1];
-				cross.m_x = e3.m_z * p_dir[1] - (e3.m_y - p_v2[1]) * p_dir[2];
-				cross.m_y = (e3.m_x - p_v2[0]) * p_dir[2] - e3.m_z * p_dir[0];
-				s = cross.m_y * p_start[1] + cross.m_z * p_start[2] + cross.m_x * p_start[0];
-				lo = ((sVec3*) p_v2)->FUN_00431ef0(cross);
-				hi = ((sVec3*) p_v1)->FUN_00431ef0(cross);
-				if (hi < lo) {
-					float swap = hi;
-					hi = lo;
-					lo = swap;
+			if (s >= lo && s <= hi) {
+				edge[1] = *(sVec3*) p_v0;
+				edge[1] -= *(sVec3*) p_v2;
+				edge[0].m_z = edge[1].m_y * p_dir[0] - edge[1].m_x * p_dir[1];
+				edge[0].m_x = edge[1].m_z * p_dir[1] - edge[1].m_y * p_dir[2];
+				edge[0].m_y = edge[1].m_x * p_dir[2] - edge[1].m_z * p_dir[0];
+				s = (edge[0].m_y * p_start[1] + edge[0].m_z * p_start[2]) + edge[0].m_x * p_start[0];
+				lo = ((sVec3*) p_v2)->FUN_00431ef0(edge[0]);
+				hi = ((sVec3*) p_v1)->FUN_00431ef0(edge[0]);
+				if (lo > hi) {
+					FUN_inline_SwapBits(lo, hi);
 				}
 
-				if (lo <= s && s <= hi) {
-					float startDot = ((sVec3*) p_start)->FUN_00431ef0(*(sVec3*) p_normal);
-					float dirDot = ((sVec3*) p_dir)->FUN_00431ef0(*(sVec3*) p_normal);
-					if (fabs(dirDot) >= 0.00001f) {
-						p_hit[0] = p_start[0];
-						p_hit[1] = p_start[1];
-						p_hit[2] = p_start[2];
-						float f = (plane - startDot) / dirDot;
+				if (s >= lo && s <= hi) {
+					float num = plane - ((sVec3*) p_start)->FUN_00431ef0(*(sVec3*) p_normal);
+					float den = ((sVec3*) p_dir)->FUN_00431ef0(*(sVec3*) p_normal);
+					if (FUN_inline_GridAbs(den) >= 0.00001f) {
+						float f = num / den;
+						*(sVec3*) p_hit = *(sVec3*) p_start;
 						((sGridVec3*) p_hit)->FUN_004f88c0(f, (sGridVec3*) p_dir);
 						*p_t = f / *p_t;
 						return 1;

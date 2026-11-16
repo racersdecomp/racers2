@@ -10,6 +10,7 @@ Runtime coverage comes from notes/progress/runtime.json (rows appended by hand o
 import csv
 import json
 import os
+import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHARED = os.environ.get('LR2_SHARED', ROOT)
@@ -17,6 +18,18 @@ OUT = os.path.join(SHARED, 'notes', 'progress')
 GAME_END = 0x519E90
 BANDS = [(0.99, 1.0, '99% to under 100%'), (0.95, 0.99, '95-99%'), (0.90, 0.95, '90-95%'), (0.80, 0.90, '80-90%'),
          (0.60, 0.80, '60-80%'), (0.0, 0.60, 'under 60%')]
+
+
+
+def equiv_names(notes):
+    """notes/equiv_full<N>.json names, newest (highest N) first: the scripts use the first that exists"""
+    import glob
+    found = []
+    for p in glob.glob(os.path.join(notes, 'equiv_full*.json')):
+        m = re.match(r'equiv_full(\d+)\.json$', os.path.basename(p))
+        if m:
+            found.append((int(m.group(1)), os.path.basename(p)))
+    return [n for _, n in sorted(found, reverse=True)]
 
 
 def load(name, default=None):
@@ -30,7 +43,7 @@ def main():
     if os.path.exists(lp):
         lib = {int(r['address'], 16) for r in csv.DictReader(open(lp))}
     equiv = {}
-    for name in ('equiv_full3.json', 'equiv_full2.json'):
+    for name in equiv_names(os.path.join(SHARED, 'notes')):
         p = os.path.join(SHARED, 'notes', name)
         if os.path.exists(p):
             for e in json.load(open(p))['results']:
@@ -55,7 +68,8 @@ def main():
     exact, eq = ver.get(1, 0), ver.get(2, 0)
     written = total - ver.get(6, 0)
     rt = load('runtime.json', [])
-    best = max(rt, key=lambda r: r.get('functions_hit', 0)) if rt else None
+    rt = [r for r in rt if r.get('functions_hit') is not None and r.get('functions_hooked')]
+    best = max(rt, key=lambda r: r['functions_hit']) if rt else None
     pct = lambda a, b: round(100.0 * a / b, 1) if b else None
     phases = [
         ('Unpack the disc and reproduce the original compiler', 'done', 100.0,
@@ -68,8 +82,8 @@ def main():
         ('Run our code inside the original game', 'active', pct(best['functions_hit'], best['functions_hooked']) if best else None,
          ('Share of our hooked functions that have actually executed; furthest point so far: %s' % best['reached']) if best
          else 'Our functions swapped into the running game; share that have actually executed'),
-        ('Boot a build made only from our source', 'todo', None,
-         'The rebuilt exe on its own, without the original underneath'),
+        ('Boot a build made only from our source', 'done', 100.0,
+         'The rebuilt exe runs on its own: window, intro, main menu and a scripted arcade race, compared frame by frame with the original'),
         ('Every function byte-identical', 'active', pct(exact, total),
          'Share of all game functions whose compiled bytes equal the original'),
         ('Clarity pass that keeps the match', 'todo', None,
