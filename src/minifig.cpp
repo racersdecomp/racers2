@@ -996,7 +996,7 @@ void cMiniFig::FUN_00450720(float p_time)
 			sMatrix33 matrix;
 			matrix.FUN_004a4d30(&m_unk0x64->m_unk0x48->m_rot);
 			sVec3 dir;
-			dir.FUN_inline_Set(matrix.m_m[0][0], matrix.m_m[1][0], matrix.m_m[2][0]);
+			dir.FUN_inline_Set(matrix.m_m[0][1], matrix.m_m[1][1], matrix.m_m[2][1]);
 			if (dir.m_y > 0.25f) {
 				sVec3 pos = m_unk0x18c;
 				pos.m_y += 0.2f;
