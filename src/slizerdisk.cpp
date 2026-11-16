@@ -47,14 +47,12 @@ const float g_unk0x533bbc = 1.5f;
 const float g_unk0x533bc0 = 1.0f;
 // GLOBAL: LEGORACERS2 0x533bc4
 const float g_unk0x533bc4 = -0.35f;
-// GLOBAL: LEGORACERS2 0x533bc8
-const float g_unk0x533bc8 = 1.8f;
+// 0x533bc8 (1.8f, the trail's half width) is a literal in FUN_0048ca50.
 // GLOBAL: LEGORACERS2 0x533bcc
 const float g_unk0x533bcc = 1.2f;
 // GLOBAL: LEGORACERS2 0x533be0
 const float g_unk0x533be0 = 1.0f;
-// GLOBAL: LEGORACERS2 0x533ca0
-const float g_unk0x533ca0 = 0.81525f;
+// 0x533ca0 (0.81525f, upward drift of the spark) is a literal in FUN_0048ca50.
 // GLOBAL: LEGORACERS2 0x533bd0
 const float g_unk0x533bd0 = 10.0f;
 // GLOBAL: LEGORACERS2 0x533c9c
@@ -599,44 +597,40 @@ void cSlizerDisk::FUN_0048d3e0()
 // FUNCTION: LEGORACERS2 0x48ca50
 void cSlizerDisk::FUN_0048ca50(float p_time)
 {
-	int index = (m_unk0x2ca4 + 1) % 0x40;
+	m_unk0x2ca4 = (m_unk0x2ca4 + 1) % 0x40;
+	sSlizerTrail* trail = &m_unk0x2a4[m_unk0x2ca4];
 	m_unk0x2a0++;
-	m_unk0x2ca4 = index;
-	sSlizerTrail* trail = &m_unk0x2a4[index];
 	sUnk0x67a318Node* node = m_unk0x1e0[m_unk0x2a0 % 0x30];
 	sMatrix33 mat;
 	mat.FUN_004a4d30(&m_rot);
+	sVec3 up;
+	up.FUN_inline_Set(mat.m_m[0][1], mat.m_m[1][1], mat.m_m[2][1]);
 	if (node) {
-		float fwdX = mat.m_m[0][2];
-		float fwdY = mat.m_m[1][2];
-		float fwdZ = mat.m_m[2][2];
+		sVec3 fwd;
+		fwd.FUN_inline_Set(mat.m_m[0][2], mat.m_m[1][2], mat.m_m[2][2]);
 		sVec3 pos = m_pos;
 		*(int*) ((char*) node + 0x58) = 1;
-		node->m_unk0x10.m_x = pos.m_x + fwdX;
-		node->m_unk0x10.m_y = fwdY + (pos.m_y - g_unk0x52f408);
-		node->m_unk0x10.m_z = pos.m_z + fwdZ;
-		node->m_unk0x00.m_x = fwdX;
-		node->m_unk0x00.m_y = fwdY + g_unk0x533ca0;
-		node->m_unk0x00.m_z = fwdZ;
+		pos.m_y -= 0.5f;
+		pos += fwd;
+		node->m_unk0x10 = pos;
+		fwd.m_y += 0.81525f;
+		node->m_unk0x00 = fwd;
 		node->m_unk0x4cf = g_unk0x533bb4;
 		node->m_unk0x50 = 1.0f;
 	}
 	sVec3 side;
-	side.m_z = mat.m_m[0][1] * m_unk0xc0.m_y - mat.m_m[1][1] * m_unk0xc0.m_x;
-	side.m_x = mat.m_m[1][1] * m_unk0xc0.m_z - mat.m_m[2][1] * m_unk0xc0.m_y;
-	side.m_y = mat.m_m[2][1] * m_unk0xc0.m_x - mat.m_m[0][1] * m_unk0xc0.m_z;
+	side.m_z = up.m_x * m_unk0xc0.m_y - up.m_y * m_unk0xc0.m_x;
+	side.m_x = up.m_y * m_unk0xc0.m_z - up.m_z * m_unk0xc0.m_y;
+	side.m_y = up.m_z * m_unk0xc0.m_x - up.m_x * m_unk0xc0.m_z;
 	side.FUN_004a4c80();
-	side.m_x = side.m_x * g_unk0x533bc8;
-	side.m_y = side.m_y * g_unk0x533bc8;
-	side.m_z = side.m_z * g_unk0x533bc8;
+	side *= 1.8f;
 	trail->m_unk0x00 = m_pos;
 	trail->m_unk0x24 = side;
 	trail->m_unk0x30 = 1.0f;
 	trail->m_unk0x34 = 1.0f;
-	sUnk0x67a318Node** slot = m_unk0x1e0;
 	int i;
-	for (i = 0x30; i != 0; i--, slot++) {
-		node = *slot;
+	for (i = 0; i < 0x30; i++) {
+		node = m_unk0x1e0[i];
 		if (node) {
 			node->m_unk0x50 = node->m_unk0x50 - g_unk0x533bbc * p_time;
 			if (node->m_unk0x50 < 0.0f) {
@@ -655,14 +649,13 @@ void cSlizerDisk::FUN_0048ca50(float p_time)
 			cb[0] = (unsigned char) ((cb[0] * alpha) >> 8);
 			cb[3] = (unsigned char) ((cb[3] * alpha) >> 8);
 			node->m_unk0x1c = colour;
-			node->m_unk0x4cf = g_unk0x533bb8 * p_time + node->m_unk0x4cf;
-			node->m_unk0x38 = node->m_unk0x4cf;
-			node->m_unk0x3c = node->m_unk0x4cf;
+			float size = g_unk0x533bb8 * p_time + node->m_unk0x4cf;
+			node->m_unk0x4cf = size;
+			node->m_unk0x38 = size;
+			*(int*) &node->m_unk0x3c = *(int*) &size;
 			float step = p_time * 4.0f;
 			sVec3 move = node->m_unk0x00;
-			move.m_x = move.m_x * step;
-			move.m_y = move.m_y * step;
-			move.m_z = step * move.m_z;
+			move *= step;
 			node->m_unk0x10.m_x = move.m_x + node->m_unk0x10.m_x;
 			node->m_unk0x10.m_y = move.m_y + node->m_unk0x10.m_y;
 			node->m_unk0x10.m_z = move.m_z + node->m_unk0x10.m_z;
@@ -670,7 +663,7 @@ void cSlizerDisk::FUN_0048ca50(float p_time)
 		}
 	}
 	sSlizerTrail* t = m_unk0x2a4;
-	for (i = 0x40; i != 0; i--, t++) {
+	for (i = 0; i < 0x40; i++, t++) {
 		t->m_unk0x34 = t->m_unk0x34 - g_unk0x533bc0 * p_time;
 		if (t->m_unk0x34 < 0.0f) {
 			t->m_unk0x34 = 0.0f;
@@ -680,7 +673,8 @@ void cSlizerDisk::FUN_0048ca50(float p_time)
 				t->m_unk0x30 = 0.0f;
 			}
 			sVec3 offset = t->m_unk0x24;
-			offset *= t->m_unk0x30;
+			float width = t->m_unk0x30;
+			offset *= width;
 			t->m_unk0x0c = t->m_unk0x00;
 			t->m_unk0x0c -= offset;
 			t->m_unk0x18 = t->m_unk0x00;
