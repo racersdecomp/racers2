@@ -1168,7 +1168,7 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 			sVec3 target = position;
 			sVec3* vel = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
 			p_distance = (((float) sqrt(vel->FUN_00431ef0(*vel)) * 2.2374146f) * 0.4f) + 24.0f;
-			if (FUN_inline_AIGame()->m_unk0x0c == 2 && 32.0f < p_distance) {
+			if (FUN_inline_AIGame()->m_unk0x0c == 2 && p_distance > 32.0f) {
 				p_distance = 32.0f;
 			}
 			target.m_y = target.m_y + p_distance;
@@ -1275,7 +1275,7 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 		float blend = 0.04f;
 		if (along < 0.0f) {
 			blend = along * -0.01f;
-			if (0.4f < blend) {
+			if (blend > 0.4f) {
 				blend = 0.4f;
 			}
 			blend = blend + 0.04f;
@@ -1285,7 +1285,7 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 		offset = current;
 		offset -= pos;
 		float length = (float) sqrt(offset.FUN_inline_LengthSqXyz());
-		if (p_distance * 1.5f < length) {
+		if (length > p_distance * 1.5f) {
 			offset *= (p_distance * 1.5f) / length;
 		}
 		want = pos;
