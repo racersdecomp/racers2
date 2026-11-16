@@ -579,12 +579,14 @@ int cLegoCar::VTable0x18(float p_time)
 	sLegoCarParams* params = m_unk0x1bc;
 	if (params) {
 		m_unk0x180 = FUN_inline_At<float>(params, 0x70);
-		if (FUN_inline_At<int>(params, 0x80) == 0) {
-			*(int*) &m_unk0x188 = FUN_inline_At<int>(params, 0x84);
-			m_unk0x184 = 0;
+		int follow = FUN_inline_At<int>(params, 0x80);
+		int camera = FUN_inline_At<int>(params, 0x84);
+		if (follow != 0) {
+			m_unk0x184 = 1;
 		}
 		else {
-			m_unk0x184 = 1;
+			*(int*) &m_unk0x188 = camera;
+			m_unk0x184 = 0;
 		}
 		if (params->FUN_0044b060() == 1) {
 			FUN_inline_At<int>(m_unk0x48, 0xa8) = FUN_inline_At<short>(m_unk0x1bc, 0x1cc);
@@ -601,12 +603,15 @@ int cLegoCar::VTable0x18(float p_time)
 		do {
 			cLegoWheel* w = *wheel;
 			w->m_unk0x180 = FUN_inline_At<float>(m_unk0x1bc, 0x70);
-			if (FUN_inline_At<int>(m_unk0x1bc, 0x80) == 0) {
-				*(int*) &w->m_unk0x188 = FUN_inline_At<int>(m_unk0x1bc, 0x84);
-				w->m_unk0x184 = 0;
+			sLegoCarParams* p = m_unk0x1bc;
+			int wfollow = FUN_inline_At<int>(p, 0x80);
+			int wcamera = FUN_inline_At<int>(p, 0x84);
+			if (wfollow != 0) {
+				w->m_unk0x184 = 1;
 			}
 			else {
-				w->m_unk0x184 = 1;
+				*(int*) &w->m_unk0x188 = wcamera;
+				w->m_unk0x184 = 0;
 			}
 			if (m_unk0x1bc->FUN_0044b060() == 1) {
 				void* model = w->m_unk0x48;
