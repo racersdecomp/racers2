@@ -127,12 +127,12 @@ struct sOverlayTextDesc {
 	sOverlayTextDesc() : m_font(0), m_color(0xffffffff)
 	{
 		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
 		m_flags = 0;
 		m_layer = 0;
 		m_scale = 1.0f;
 		m_speed = 0;
 		m_viewport = 0;
+		m_clip[1] = sVec2(1.0f, 1.0f);
 	}
 
 	struct sFont* m_font;  // 0x00
