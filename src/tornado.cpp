@@ -302,6 +302,16 @@ void cTornado::VTable0x60()
 	m_unk0x459c->VTable0x38();
 }
 
+// A random value in [p_min, p_max) from the generator's float state (p_min while it is off).
+inline float FUN_inline_TorRange(cRandom* p_r, float p_min, float p_max)
+{
+	if (p_r->m_unk0x48 == 0) {
+		return p_min;
+	}
+
+	return (p_r->m_float0.FUN_inline_Next() - 1.0f) * (p_max - p_min) + p_min;
+}
+
 // FUNCTION: LEGORACERS2 0x4878b0
 int cTornado::VTable0x18(float p_time)
 {
@@ -328,7 +338,8 @@ int cTornado::VTable0x18(float p_time)
 			sMatrix33 mat;
 			mat.FUN_004a4d30(((cTorKart*) m_unk0x190)->VTable0x58());
 			off.FUN_004a4e00(mat);
-			base.m_x = off.m_x + base.m_x;
+			float ox = off.m_x; // match-only: off.x is loaded first
+			base.m_x = ox + base.m_x;
 			base.m_y = base.m_y + off.m_y;
 			base.m_z = base.m_z + off.m_z;
 			m_unk0x198 = base;
@@ -348,9 +359,7 @@ int cTornado::VTable0x18(float p_time)
 				sTorForce force;
 				force.m_kind = 1;
 				force.m_mag = 15.0f;
-				force.m_x = 0.0f;
-				force.m_y = 0.0f;
-				force.m_z = 0.0f;
+				*(sVec3*) &force.m_x = sVec3C(0.0f, 0.0f, 0.0f);
 				((cTorKart*) m_unk0x190)->VTable0x80(m_unk0x180, 0, (float*) &force);
 				m_unk0x188 = 5;
 				m_unk0x194 = 0.0f;
@@ -403,32 +412,9 @@ int cTornado::VTable0x18(float p_time)
 		float s = m_unk0x1a4 * 0.5f;
 		float lo = -s;
 		sVec3 pos = m_unk0x198;
-		cRandom* rnd = FUN_004b99b0();
-		float r;
-		if (rnd->m_unk0x48 == 0) {
-			r = lo;
-		}
-		else {
-			r = (rnd->m_float0.FUN_inline_Next() - 1.0f) * (s - lo) + lo;
-		}
-		pos.m_x = r + pos.m_x;
-		rnd = FUN_004b99b0();
-		float height = m_unk0x1a4 * 1.5f;
-		if (rnd->m_unk0x48 == 0) {
-			r = 0.0f;
-		}
-		else {
-			r = (rnd->m_float0.FUN_inline_Next() - 1.0f) * height;
-		}
-		pos.m_y = r + pos.m_y;
-		rnd = FUN_004b99b0();
-		if (rnd->m_unk0x48 == 0) {
-			r = lo;
-		}
-		else {
-			r = (rnd->m_float0.FUN_inline_Next() - 1.0f) * (s - lo) + lo;
-		}
-		pos.m_z = r + pos.m_z;
+		pos.m_x = FUN_inline_TorRange(FUN_004b99b0(), lo, s) + pos.m_x;
+		pos.m_y = FUN_inline_TorRange(FUN_004b99b0(), 0.0f, m_unk0x1a4 * 1.5f) + pos.m_y;
+		pos.m_z = FUN_inline_TorRange(FUN_004b99b0(), lo, s) + pos.m_z;
 		TorField<cTorParticles*>(g_unk0x55449c, 0x58)->FUN_004706d0(&pos, m_unk0x1a4 * 1.5f, 0xffff9030);
 		SetPos(&m_unk0x198);
 		return 1;
