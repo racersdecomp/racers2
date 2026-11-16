@@ -135,53 +135,88 @@ void cUnk0x505300::FUN_005054d0(float* p_dir, float* p_out)
 	p_out[2] = c * f[11] + p_out[2];
 }
 
+// The sign bit of a float (the original passes the float through a stack slot).
+inline unsigned int FUN_inline_SignBit(float p_value)
+{
+	return *(unsigned int*) &p_value & 0x80000000;
+}
+
 // FUNCTION: LEGORACERS2 0x505630
 int cUnk0x505300::FUN_00505630(float* p_sphere, int p_flag)
 {
 	float* f = (float*) this;
+	float radius = p_sphere[3];
+	sVec3 rel = *(sVec3*) p_sphere;
 	float pen[3];
 	float dist[3];
 	unsigned int mask = 0;
-	float radius = p_sphere[3];
 	int i;
 
+	rel.m_x = rel.m_x - f[0];
+	rel.m_y = rel.m_y - f[1];
+	rel.m_z = rel.m_z - f[2];
+
 	for (i = 0; i < 3; i++) {
-		float d = (p_sphere[1] - f[1]) * f[4 + i * 3] + (p_sphere[0] - f[0]) * f[3 + i * 3] +
-				  (p_sphere[2] - f[2]) * f[5 + i * 3];
+		float d = (rel.m_x * f[3 + i * 3] + rel.m_z * f[5 + i * 3]) + rel.m_y * f[4 + i * 3];
 		dist[i] = d;
-		d = FUN_inline_Abs(d);
-		pen[i] = (radius + f[12 + i]) - d;
+		float a = FUN_inline_Abs(d);
+		pen[i] = (radius + f[12 + i]) - a;
 		if (pen[i] < 0.0f) {
 			return 0;
 		}
-		if (f[12 + i] <= d) {
-			mask |= 1 << i;
-		}
+		mask |= a < f[12 + i] ? 0 : 1 << i;
 	}
 
-	float* c = (float*) &g_unk0x679e30->m_contacts[g_unk0x679e30->m_count];
-	int axis;
+	sContact* c = &g_unk0x679e30->m_contacts[g_unk0x679e30->m_count];
 	switch (mask) {
-	case 0:
+	case 0: {
+		// inside the box: push out along the axis of least penetration
+		float least = pen[0];
+		mask = 1;
+		if (pen[1] < pen[0]) {
+			least = pen[1];
+			mask = 2;
+		}
+		if (pen[2] < least) {
+			mask = 4;
+		}
+	}
 	case 1:
 	case 2:
 	case 4: {
-		unsigned int sel = mask;
-		if (mask == 0) {
-			sel = 1;
-			if (pen[1] < pen[0]) {
-				sel = 2;
-				pen[0] = pen[1];
-			}
-			if (!(pen[0] <= pen[2])) {
-				sel = 4;
-			}
-		}
-		if (sel == 1) {
-			axis = 0;
+		int axis = mask == 1 ? 0 : (mask != 2) + 1;
+		float* n = f + axis * 3 + 3;
+		float sgn;
+		if (rel.m_z * n[2] + rel.m_y * n[1] + rel.m_x * n[0] > 0.0f) {
+			sgn = -1.0f;
 		}
 		else {
-			axis = (sel != 2) + 1;
+			sgn = 1.0f;
+		}
+		float* depth = &pen[axis];
+		c->m_unk0x24 = *depth;
+		sVec3* n0 = &c->m_unk0x0c;
+		*n0 = *(sVec3*) n;
+		sVec3* n1 = &c->m_unk0x18;
+		n0->m_x = sgn * n0->m_x;
+		n0->m_y = sgn * n0->m_y;
+		n0->m_z = sgn * n0->m_z;
+		*n1 = *n0;
+		c->m_unk0x00 = *(sVec3*) p_sphere;
+		c->m_unk0x4a &= 0xfffd;
+		float r = radius - *depth;
+		c->m_unk0x00.m_x = r * n0->m_x + c->m_unk0x00.m_x;
+		c->m_unk0x00.m_y = r * n0->m_y + c->m_unk0x00.m_y;
+		c->m_unk0x00.m_z = r * n0->m_z + c->m_unk0x00.m_z;
+		if (p_flag != 0) {
+			float d = c->m_unk0x24;
+			c->m_unk0x00.m_x = d * n1->m_x + c->m_unk0x00.m_x;
+			c->m_unk0x00.m_y = d * n1->m_y + c->m_unk0x00.m_y;
+			c->m_unk0x00.m_z = d * n1->m_z + c->m_unk0x00.m_z;
+			n0->m_x = n0->m_x * -1.0f;
+			n0->m_y = n0->m_y * -1.0f;
+			n0->m_z = n0->m_z * -1.0f;
+			*n1 = *n0;
 		}
 		break;
 	}
@@ -189,123 +224,73 @@ int cUnk0x505300::FUN_00505630(float* p_sphere, int p_flag)
 	case 5:
 	case 6:
 	case 7: {
+		// outside an edge or a corner: push out along the offset from the nearest point
 		float vx = 0.0f;
-		float vy = 0.0f;
-		float vz = 0.0f;
+		rel.m_y = 0.0f;
+		rel.m_z = 0.0f;
 		if (mask & 1) {
-			vz = radius - pen[0];
-			if (((*(unsigned int*) &dist[0]) & 0x80000000) == 0) {
-				vz = -vz;
+			float s = radius - pen[0];
+			if (!FUN_inline_SignBit(dist[0])) {
+				s = -s;
 			}
-			vx = vz * f[3];
-			vy = vz * f[4];
-			vz = vz * f[5];
+			vx = s * f[3];
+			rel.m_y = s * f[4];
+			rel.m_z = s * f[5];
 		}
 		if (mask & 2) {
 			float s = radius - pen[1];
-			if (((*(unsigned int*) &dist[1]) & 0x80000000) == 0) {
+			if (!FUN_inline_SignBit(dist[1])) {
 				s = -s;
 			}
 			vx = s * f[6] + vx;
-			vy = s * f[7] + vy;
-			vz = s * f[8] + vz;
+			rel.m_y = s * f[7] + rel.m_y;
+			rel.m_z = s * f[8] + rel.m_z;
 		}
 		if (mask & 4) {
 			float s = radius - pen[2];
-			if (((*(unsigned int*) &dist[2]) & 0x80000000) == 0) {
+			if (!FUN_inline_SignBit(dist[2])) {
 				s = -s;
 			}
 			vx = s * f[9] + vx;
-			vy = s * f[10] + vy;
-			vz = s * f[11] + vz;
+			rel.m_y = s * f[10] + rel.m_y;
+			rel.m_z = s * f[11] + rel.m_z;
 		}
-		float lenSq = vx * vx + vy * vy + vz * vz;
-		if (p_sphere[4] < lenSq) {
+		float lenSq = (rel.m_z * rel.m_z + rel.m_y * rel.m_y) + vx * vx;
+		if (lenSq > p_sphere[4]) {
 			return 0;
 		}
 		float len = sqrtf(lenSq);
 		float inv = 1.0f / len;
-		float* n0 = c + 3;
-		float* n1 = c + 6;
-		*n0 = inv * vx;
-		c[4] = vy * inv;
-		c[5] = vz * inv;
+		rel.m_x = inv * vx;
+		rel.m_y = rel.m_y * inv;
+		rel.m_z = rel.m_z * inv;
+		sVec3* n0 = &c->m_unk0x0c;
+		*n0 = rel;
 		float depth = radius - len;
-		c[9] = depth;
-		*n1 = inv * vx;
-		c[7] = vy * inv;
-		c[8] = vz * inv;
+		c->m_unk0x24 = depth;
+		sVec3* n1 = &c->m_unk0x18;
+		*n1 = rel;
+		c->m_unk0x00 = *(sVec3*) p_sphere;
 		float r = radius - depth;
-		c[0] = p_sphere[0];
-		c[1] = p_sphere[1];
-		c[2] = p_sphere[2];
-		c[0] = r * *n1 + c[0];
-		c[1] = r * c[7] + c[1];
-		((sContact*) c)->m_unk0x4a &= 0xfffd;
-		c[2] = r * c[8] + c[2];
+		c->m_unk0x00.m_x = r * n1->m_x + c->m_unk0x00.m_x;
+		c->m_unk0x00.m_y = r * n1->m_y + c->m_unk0x00.m_y;
+		c->m_unk0x4a &= 0xfffd;
+		c->m_unk0x00.m_z = r * n1->m_z + c->m_unk0x00.m_z;
 		if (p_flag != 0) {
-			c[0] = depth * *n1 + c[0];
-			c[1] = depth * c[7] + c[1];
-			c[2] = depth * c[8] + c[2];
-			*n0 = *n0 * -1.0f;
-			c[4] = c[4] * -1.0f;
-			c[5] = c[5] * -1.0f;
+			c->m_unk0x00.m_x = depth * n1->m_x + c->m_unk0x00.m_x;
+			c->m_unk0x00.m_y = depth * n1->m_y + c->m_unk0x00.m_y;
+			c->m_unk0x00.m_z = depth * n1->m_z + c->m_unk0x00.m_z;
+			n0->m_x = n0->m_x * -1.0f;
+			n0->m_y = n0->m_y * -1.0f;
+			n0->m_z = n0->m_z * -1.0f;
 			*n1 = *n0;
-			c[7] = c[4];
-			c[8] = c[5];
 		}
-		if (g_unk0x679e30->m_count < 0xff) {
-			g_unk0x679e30->m_count++;
-		}
-		return 1;
+		break;
 	}
 	default:
 		return 0;
 	}
 
-	float* n = f + axis * 3 + 3;
-	float sgn;
-	if ((p_sphere[0] - f[0]) * *n + (p_sphere[1] - f[1]) * f[axis * 3 + 4] +
-			(p_sphere[2] - f[2]) * f[axis * 3 + 5] <=
-		0.0f) {
-		sgn = 1.0f;
-	}
-	else {
-		sgn = -1.0f;
-	}
-	c[9] = pen[axis];
-	float* n0 = c + 3;
-	*n0 = *n;
-	c[4] = n[1];
-	c[5] = n[2];
-	float* n1 = c + 6;
-	*n0 = sgn * *n0;
-	c[4] = sgn * c[4];
-	c[5] = sgn * c[5];
-	*n1 = *n0;
-	c[7] = c[4];
-	c[8] = c[5];
-	c[0] = p_sphere[0];
-	c[1] = p_sphere[1];
-	float pz = p_sphere[2];
-	((sContact*) c)->m_unk0x4a &= 0xfffd;
-	c[2] = pz;
-	float r = radius - pen[axis];
-	c[0] = r * *n0 + c[0];
-	c[1] = r * c[4] + c[1];
-	c[2] = r * c[5] + c[2];
-	if (p_flag != 0) {
-		float d = c[9];
-		c[0] = d * *n1 + c[0];
-		c[1] = d * c[7] + c[1];
-		c[2] = d * c[8] + c[2];
-		*n0 = *n0 * -1.0f;
-		c[4] = c[4] * -1.0f;
-		c[5] = c[5] * -1.0f;
-		*n1 = *n0;
-		c[7] = c[4];
-		c[8] = c[5];
-	}
 	if (g_unk0x679e30->m_count < 0xff) {
 		g_unk0x679e30->m_count++;
 	}

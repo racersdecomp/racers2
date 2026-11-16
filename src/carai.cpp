@@ -36,6 +36,9 @@ static const float k_unk0x532054 = 0.8f;
 // GLOBAL: LEGORACERS2 0x532058
 static const float k_unk0x532058 = 0.25f;
 
+// GLOBAL: LEGORACERS2 0x532070
+static const float k_unk0x532070 = 0.3f;
+
 // GLOBAL: LEGORACERS2 0x532074
 static const float k_unk0x532074 = 1.5f;
 
@@ -74,6 +77,12 @@ static const float k_unk0x5320a0 = 60.0f;
 
 // 0x533838 (6.0) is the tornado unit's constant (tornado.cpp).
 extern const float g_unk0x533838;
+
+// GLOBAL: LEGORACERS2 0x5320a4
+static const float k_unk0x5320a4 = 26.0f;
+
+// GLOBAL: LEGORACERS2 0x5320a8
+static const float k_unk0x5320a8 = 10.0f;
 
 // GLOBAL: LEGORACERS2 0x5320ac
 static const float k_unk0x5320ac = 6.0f;
@@ -1255,13 +1264,12 @@ void cCarAIObject::FUN_00457430()
 	if (0 < m_unk0x60->m_unk0x58 && m_unk0x68 != 0) {
 		sCarAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];
 		float* n = (float*) node;
-		sVec3* target = &m_unk0x278;
-		*target = node->m_pos;
-		*target -= *m_unk0x58->m_body.VTable0x14();
-		if (target->FUN_inline_LengthSqXyz() < 0.001f) {
-			*target = sVec3C(0.0f, 0.0f, 1.0f);
+		m_unk0x278 = node->m_pos;
+		m_unk0x278 -= *m_unk0x58->m_body.VTable0x14();
+		if (m_unk0x278.FUN_inline_LengthSqXyz() < 0.001f) {
+			m_unk0x278 = sVec3C(0.0f, 0.0f, 1.0f);
 		}
-		float dist = target->FUN_004a4c80();
+		float dist = m_unk0x278.FUN_004a4c80();
 		float smaller = n[7] > n[6] ? n[6] : n[7];
 		if (dist < smaller) {
 			F(int, 0x2c8) = 1;
@@ -1276,8 +1284,8 @@ void cCarAIObject::FUN_00457430()
 										FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]));
 				float rest = 1.0f - t;
 				out *= rest;
-				*target *= t;
-				*target += out;
+				m_unk0x278 *= t;
+				m_unk0x278 += out;
 			}
 		}
 	}
@@ -1292,122 +1300,97 @@ void cCarAIObject::FUN_004577b0()
 	if (!FUN_inline_IsCar(m_unk0x58) || m_unk0x1f4 == 0) {
 		return;
 	}
-	int count = m_unk0x1f4;
-	if (1 < count) {
+	if (m_unk0x1f4 > 1) {
 		F(int, 0x308) = 0;
 		int swapped;
 		do {
 			swapped = 0;
-			int i = 0;
-			if (count - 1 < 1) {
-				break;
-			}
-			sCarAINear* entry = &m_unk0x74[1];
-			do {
-				if (entry[-1].m_unk0x04 < entry[0].m_unk0x04) {
+			for (int i = 0; i < m_unk0x1f4 - 1; i++) {
+				if (m_unk0x74[i].m_unk0x04 < m_unk0x74[i + 1].m_unk0x04) {
 					swapped = 1;
-					sCarAINear tmp = entry[0];
-					entry[0] = entry[-1];
-					entry[-1] = tmp;
+					sCarAINear tmp = m_unk0x74[i + 1];
+					m_unk0x74[i + 1] = m_unk0x74[i];
+					m_unk0x74[i] = tmp;
 				}
-				count = m_unk0x1f4;
-				i++;
-				entry++;
-			} while (i < count - 1);
+			}
 		} while (swapped);
 	}
 	cCarAIOther* saved = m_unk0x284;
 	int selected = -1;
-	const int* priority = k_unk0x5320b8;
-	do {
+	for (int j = 0; j < 6; j++) {
 		int found = 0;
-		int i = 0;
-		if (0 < m_unk0x1f4) {
-			do {
-				sCarAINear* entry = &m_unk0x74[i];
-				cCarAIOther* other = entry->m_unk0x08;
-				m_unk0x284 = other;
-				int type = (char) (other->m_unk0x04->m_flags >> 13);
-				if (type == *priority) {
-					switch (type) {
-					case 4: {
-						cRandom* r = FUN_004b99b0();
-						if (FUN_inline_RandFloat(r) >= m_unk0x250) {
-							break;
-						}
-						if (entry->m_unk0x00 < m_unk0x70 * 0.5f) {
-							found = FUN_00457ab0();
-						}
+		for (int i = 0; i < m_unk0x1f4;) {
+			m_unk0x284 = m_unk0x74[i].m_unk0x08;
+			int type = (char) (m_unk0x284->m_unk0x04->m_flags >> 13);
+			if (type == k_unk0x5320b8[j]) {
+				switch (type) {
+				case 4: {
+					cRandom* r = FUN_004b99b0();
+					if (FUN_inline_RandFloat(r) >= m_unk0x250) {
 						break;
 					}
-					case 0:
-						if (entry->m_unk0x00 < m_unk0x70 * 0.5f) {
-							found = FUN_00457ab0();
-						}
-						break;
-					case 2:
-						if (g_unk0x56f7dc < entry->m_unk0x04) {
-							found = FUN_00458340();
-						}
-						break;
-					case 3:
-						if (entry->m_unk0x00 < m_unk0x70 * 0.5f) {
-							found = FUN_00457dd0();
-						}
-						break;
-					case 5:
-						if (entry->m_unk0x00 < m_unk0x70 * 0.5f) {
-							found = FUN_00458160();
-						}
-						break;
-					case 6:
-						if (m_unk0x2c8 == 9 && entry->m_unk0x00 < m_unk0x70 * 0.5f) {
-							FUN_00457ab0();
-						}
-						found = 0;
-						i++;
-						continue;
-					default:
-						found = 0;
-						i++;
-						continue;
+				}
+				case 0:
+					if (m_unk0x70 * 0.5f > m_unk0x74[i].m_unk0x00) {
+						found = FUN_00457ab0();
 					}
+					break;
+				case 3:
+					if (m_unk0x70 * 0.5f > m_unk0x74[i].m_unk0x00) {
+						found = FUN_00457dd0();
+					}
+					break;
+				case 5:
+					if (m_unk0x70 * 0.5f > m_unk0x74[i].m_unk0x00) {
+						found = FUN_00458160();
+					}
+					break;
+				case 2:
+					if (m_unk0x74[i].m_unk0x04 > g_unk0x56f7dc) {
+						found = FUN_00458340();
+					}
+					break;
+				case 6:
+					if (m_unk0x2c8 == 9 && m_unk0x70 * 0.5f > m_unk0x74[i].m_unk0x00) {
+						FUN_00457ab0();
+					}
+					found = 0;
+					break;
+				default:
+					found = 0;
+					break;
 				}
-				if (found == 0) {
-					i++;
-				}
-				else {
-					selected = i;
-					i = m_unk0x1f4;
-				}
-			} while (i < m_unk0x1f4);
-			if (found) {
-				if (m_unk0x284 == saved) {
-					return;
-				}
-				F(int, 0x328) = 0;
-				if (!FUN_inline_IsCar(m_unk0x74[selected].m_unk0x08->m_unk0x04)) {
-					return;
-				}
-				cRandom* r = FUN_004b99b0();
-				if (FUN_inline_RandFloat(r) < m_unk0x250) {
-					F(int, 0x328) = (int) m_unk0x284->m_unk0x04;
-				}
-				return;
+			}
+			if (found != 0) {
+				selected = i;
+				i = m_unk0x1f4;
+			}
+			else {
+				i++;
 			}
 		}
-		priority++;
-		if (priority >= k_unk0x5320b8 + 6) {
-			m_unk0x284 = saved;
+		if (found) {
+			if (m_unk0x284 == saved) {
+				return;
+			}
+			F(int, 0x328) = 0;
+			if (!FUN_inline_IsCar(m_unk0x74[selected].m_unk0x08->m_unk0x04)) {
+				return;
+			}
+			cRandom* r = FUN_004b99b0();
+			if (FUN_inline_RandFloat(r) < m_unk0x250) {
+				F(int, 0x328) = (int) m_unk0x284->m_unk0x04;
+			}
 			return;
 		}
-	} while (1);
+	}
+	m_unk0x284 = saved;
 }
 
 // FUNCTION: LEGORACERS2 0x457ab0
 int cCarAIObject::FUN_00457ab0()
 {
-	if (m_unk0x2cc < 10.0f) {
+	if (m_unk0x2cc < k_unk0x5320a8) {
 		return 0;
 	}
 	sVec3 position = *m_unk0x284->VTable0x14();
@@ -1471,65 +1454,72 @@ int cCarAIObject::FUN_00457ab0()
 	return 1;
 }
 
+// The other car's collision shape (+0x48 -> +8): +8 is its radius.
+struct sCarAIShapeRadius {
+	int m_unk0x00[2];
+	float m_radius; // 0x08
+};
+
 // FUNCTION: LEGORACERS2 0x457dd0
 int cCarAIObject::FUN_00457dd0()
 {
 	int result = 0;
 	float diff = F(float, 0x314) - F(float, 0x310);
-	if (0.05f < diff || diff < -0.05f
+	if (diff > 0.05f || diff < -0.05f
 		|| (FUN_inline_IsCar(m_unk0x58) && AT(int, AT(char*, m_unk0x284->m_unk0x04, 0x1bc), 0x80) == 0)) {
 		return 0;
 	}
 	sVec3 other = *m_unk0x284->VTable0x14();
-	float r = FUN_004b7250(&other, AT(float, AT(void*, m_unk0x284->m_unk0x04->m_unk0x48, 8), 8));
-	cCarAICar* car = m_unk0x58;
-	F(sVec3, 0x2ec) = car->m_unk0x118;
-	sVec3 own = car->m_unk0x118;
-	if (0.001f < (own.m_y * own.m_y + own.m_z * own.m_z) + own.m_x * own.m_x) {
+	float r = ((sCarAIShapeRadius*) AT(void*, m_unk0x284->m_unk0x04->m_unk0x48, 8))->m_radius;
+	r = FUN_004b7250(&other, r);
+	sVec3* velocity = &m_unk0x58->m_unk0x118;
+	F(sVec3, 0x2ec) = *velocity;
+	sVec3 own = *velocity;
+	if ((own.m_y * own.m_y + own.m_z * own.m_z) + own.m_x * own.m_x > 0.001f) {
 		own.FUN_004a4c80();
 	}
-	cCarAICar* otherCar = (cCarAICar*) m_unk0x284->m_unk0x04;
-	sVec3 theirs = otherCar->m_unk0x118;
+	sVec3 theirs = ((cCarAICar*) m_unk0x284->m_unk0x04)->m_unk0x118;
 	// The original takes the other car's velocity for the closing speed BEFORE normalising it (the normalised
 	// copy is not used afterwards).
-	float relative = m_unk0x2cc - ((own.m_z * theirs.m_z + own.m_y * theirs.m_y) + own.m_x * theirs.m_x);
-	if (0.001f <= (theirs.m_z * theirs.m_z + theirs.m_y * theirs.m_y) + theirs.m_x * theirs.m_x) {
+	float relative = m_unk0x2cc - ((own.m_z * theirs.m_z + own.m_y * theirs.m_y) + theirs.m_x * own.m_x);
+	if ((theirs.m_z * theirs.m_z + theirs.m_y * theirs.m_y) + theirs.m_x * theirs.m_x >= 0.001f) {
 		theirs.FUN_004a4c80();
 	}
-	if (1.0 <= (double) r) {
-		F(float, 0x314) = 0.0f;
-		return 0;
-	}
-	sVec3 offset = other;
-	sVec3* position = m_unk0x58->m_body.VTable0x14();
-	offset.m_x = offset.m_x - position->m_x;
-	offset.m_y = offset.m_y - position->m_y;
-	offset.m_z = offset.m_z - position->m_z;
-	float dist = offset.FUN_004a4c80();
-	cRandom* rnd = FUN_004b99b0();
-	if (m_unk0x240 <= FUN_inline_RandFloat(rnd)) {
-		if ((26.0f < relative && dist < 20.0f) || (10.0f < relative && dist < 5.0f)) {
-			result = FUN_00457ab0();
-			if (result != 0) {
-				F(int, 0x308) = 1;
-			}
-		}
-		else if (0.0f < relative && relative < 10.0f && dist < 6.0f) {
-			if (0.05f < F(float, 0x314)) {
-				F(float, 0x314) = 0.3f;
-				return 0;
-			}
-			if (-0.05f <= F(float, 0x314)) {
-				cRandom* r2 = FUN_004b99b0();
-				if (r2->m_unk0x48 != 0 && 0.5f < FUN_inline_RandFloat(r2)) {
-					F(float, 0x314) = 0.3f;
-					return 0;
+	if (r < 1.0) {
+		sVec3 position = *m_unk0x58->m_body.VTable0x14();
+		other.m_x = other.m_x - position.m_x;
+		other.m_y = other.m_y - position.m_y;
+		other.m_z = other.m_z - position.m_z;
+		float dist = other.FUN_004a4c80();
+		cRandom* rnd = FUN_004b99b0();
+		if (FUN_inline_RandFloat(rnd) >= m_unk0x240) {
+			if ((relative > k_unk0x5320a4 && dist < 20.0f) || (relative > k_unk0x5320a8 && dist < 5.0f)) {
+				result = FUN_00457ab0();
+				if (result != 0) {
+					F(int, 0x308) = 1;
 				}
 			}
-			F(float, 0x314) = -0.3f;
-			return 0;
+			else if (relative > 0.0f && relative < k_unk0x5320a8 && dist < k_unk0x5320ac) {
+				if (F(float, 0x314) > 0.05f) {
+					*(int*) &F(float, 0x314) = *(int*) &k_unk0x532070;
+					return result;
+				}
+				if (F(float, 0x314) < -0.05f) {
+					F(float, 0x314) = -k_unk0x532070;
+					return result;
+				}
+				cRandom* r2 = FUN_004b99b0();
+				if (r2->m_unk0x48 != 0 && FUN_inline_RandFloat(r2) > 0.5f) {
+					*(int*) &F(float, 0x314) = *(int*) &k_unk0x532070;
+					return result;
+				}
+				F(float, 0x314) = -k_unk0x532070;
+				return result;
+			}
 		}
+		return result;
 	}
+	F(float, 0x314) = 0.0f;
 	return result;
 }
 
@@ -1585,6 +1575,17 @@ int cCarAIObject::FUN_00458160()
 	return result;
 }
 
+// match-only: a cross product whose store order is y, z, x with only x held in a local (the original's in-place
+// `t = up x t` in 0x458340: y = 0 stored first, then z, then x). sVec3::FUN_inline_Cross (x, y locals, z first) is
+// right for its 30+ other users; switching it to this order dropped 6 functions from 100% (L3g).
+static inline void FUN_inline_CrossInPlace(sVec3& p_t, const sVec3& p_a, const sVec3& p_b)
+{
+	float x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
+	p_t.m_y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
+	p_t.m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
+	p_t.m_x = x;
+}
+
 // FUNCTION: LEGORACERS2 0x458340
 int cCarAIObject::FUN_00458340()
 {
@@ -1606,8 +1607,7 @@ int cCarAIObject::FUN_00458340()
 			t.m_x = -t.m_x;
 			t.m_z = -t.m_z;
 		}
-		sVec3 b = t;
-		t.FUN_inline_Cross(sVec3C(0.0f, 1.0f, 0.0f), b);
+		FUN_inline_CrossInPlace(t, sVec3C(0.0f, 1.0f, 0.0f), t);
 		if ((t.m_z * t.m_z + t.m_y * t.m_y) + t.m_x * t.m_x < 0.001f) {
 			t = sVec3C(0.0f, 1.0f, 0.0f);
 		}
@@ -1646,13 +1646,13 @@ void cCarAIObject::VTable0x60()
 	sVec3 position;
 	sQuat rotation;
 	if (g_unk0x554450 == 4 && F(int, 0x318) == 0) {
-		if (F(int, 0x218) == 0) {
-			position = m_unk0x1fc;
-			rotation = m_unk0x208;
-		}
-		else {
+		if (F(int, 0x218) != 0) {
 			position = F(sVec3, 0x21c);
 			rotation = F(sQuat, 0x228);
+		}
+		else {
+			position = m_unk0x1fc;
+			rotation = m_unk0x208;
 		}
 	}
 	else {
@@ -1692,7 +1692,13 @@ void cCarAIObject::VTable0x60()
 	}
 	cCarAICar* car = m_unk0x58;
 	char* driver;
-	if (FUN_inline_IsCar(car)) {
+	if (!FUN_inline_IsCar(car)) {
+		m_unk0x58->m_body.VTable0x20(&position);
+		m_unk0x58->m_body.VTable0x24(&rotation);
+		m_unk0x58->m_body.VTable0x4c();
+		driver = AT(char*, AT(char*, m_unk0x58, 0x39c), 0x5c);
+	}
+	else {
 		cAIObject* ai = (cAIObject*) car->m_unk0x1bc;
 		driver = (char*) ai;
 		ai->VTable0x5c(&position, 0);
@@ -1701,12 +1707,6 @@ void cCarAIObject::VTable0x60()
 		car->m_body.VTable0x24(&rotation);
 		car->VTable0x54(g_unk0x5790d0 * 4.0f);
 		car->FUN_00444960();
-	}
-	else {
-		car->m_body.VTable0x20(&position);
-		car->m_body.VTable0x24(&rotation);
-		car->m_body.VTable0x4c();
-		driver = AT(char*, AT(char*, m_unk0x58, 0x39c), 0x5c);
 	}
 	if (g_unk0x554450 == 4 && 0 < m_unk0x60->m_unk0x58) {
 		if (m_unk0x68 != 0) {

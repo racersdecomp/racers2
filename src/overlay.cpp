@@ -870,7 +870,7 @@ void cOverlayText::VTable0x08(sOverlayRenderState* p_state)
 			}
 
 			int drawn;
-			int special = 0;
+			int special = 0; // match-only: one font call site (two identical calls are not merged); a goto compiles the same
 			if (index == next) {
 				marker++;
 				if (marker < m_numMarkers) {

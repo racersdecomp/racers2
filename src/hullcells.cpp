@@ -81,34 +81,41 @@ int cUnk0x4fa9a0::FUN_00509d00(float* p_min, float* p_max)
 	g_unk0x6fdfd8.m_unk0x0c = 0;
 	g_unk0x6fdfd8.m_first = 0xffff;
 
-	if (p_min[0] > m_unk0xa8.m_x) {
+	float minX = p_min[0];
+	if (minX > m_unk0xa8.m_x) {
 		return 0;
 	}
-	if (m_unk0x9c.m_x > p_max[0]) {
+	float maxX = p_max[0];
+	if (m_unk0x9c.m_x > maxX) {
 		return 0;
 	}
-	if (p_min[1] > m_unk0xa8.m_y) {
+	float minY = p_min[1];
+	if (minY > m_unk0xa8.m_y) {
 		return 0;
 	}
-	if (m_unk0x9c.m_y > p_max[1]) {
+	float maxY = p_max[1];
+	if (m_unk0x9c.m_y > maxY) {
 		return 0;
 	}
-	if (p_min[2] > m_unk0xa8.m_z) {
+	float minZ = p_min[2];
+	if (minZ > m_unk0xa8.m_z) {
 		return 0;
 	}
-	if (m_unk0x9c.m_z > p_max[2]) {
+	float maxZ = p_max[2];
+	if (m_unk0x9c.m_z > maxZ) {
 		return 0;
 	}
 
 	switch (m_unk0x94_mask) {
 	case 4: {
-		float lo = p_min[0];
+		float c = m_unk0x18.m_x;
 		float hi = p_max[0];
+		float lo = p_min[0];
 		if (*m_unk0x00 == 0) {
 			g_unk0x6fdfd8.FUN_0050a110(m_unk0x00 + 2, m_unk0x00[1]);
 			return 1;
 		}
-		g_unk0x701580.FUN_0050a280(m_unk0x18.m_x, 0, 0);
+		g_unk0x701580.FUN_0050a280(c, 0, 0);
 		sNodeEntry* e = g_unk0x701580.m_cur;
 		while (g_unk0x701580.m_head != g_unk0x701580.m_tail) {
 			if (m_unk0x00[e->m_node] == 0) {
@@ -119,19 +126,19 @@ int cUnk0x4fa9a0::FUN_00509d00(float* p_min, float* p_max)
 				}
 				FUN_0050abf0(lo, hi, e, &g_unk0x701580);
 			}
-			g_unk0x701580.FUN_0050a2e0();
-			e = g_unk0x701580.m_cur;
+			e = g_unk0x701580.FUN_0050a2e0();
 		}
 		return 1;
 	}
 	case 2: {
-		float lo = p_min[1];
+		float c = m_unk0x18.m_y;
 		float hi = p_max[1];
+		float lo = p_min[1];
 		if (*m_unk0x00 == 0) {
 			g_unk0x6fdfd8.FUN_0050a110(m_unk0x00 + 2, m_unk0x00[1]);
 			return 1;
 		}
-		g_unk0x701580.FUN_0050a280(m_unk0x18.m_y, 0, 0);
+		g_unk0x701580.FUN_0050a280(c, 0, 0);
 		sNodeEntry* e = g_unk0x701580.m_cur;
 		while (g_unk0x701580.m_head != g_unk0x701580.m_tail) {
 			if (m_unk0x00[e->m_node] == 0) {
@@ -142,19 +149,19 @@ int cUnk0x4fa9a0::FUN_00509d00(float* p_min, float* p_max)
 				}
 				FUN_0050abf0(lo, hi, e, &g_unk0x701580);
 			}
-			g_unk0x701580.FUN_0050a2e0();
-			e = g_unk0x701580.m_cur;
+			e = g_unk0x701580.FUN_0050a2e0();
 		}
 		return 1;
 	}
 	case 1: {
-		float lo = p_min[2];
+		float c = m_unk0x18.m_y;
 		float hi = p_max[2];
+		float lo = p_min[2];
 		if (*m_unk0x00 == 0) {
 			FUN_0050a300(m_unk0x00 + 1, &g_unk0x6fdfd8);
 			return 1;
 		}
-		g_unk0x701580.FUN_0050a280(m_unk0x18.m_y, 0, 0);
+		g_unk0x701580.FUN_0050a280(c, 0, 0);
 		sNodeEntry* e = g_unk0x701580.m_cur;
 		while (g_unk0x701580.m_head != g_unk0x701580.m_tail) {
 			if (m_unk0x00[e->m_node] == 0) {
@@ -165,29 +172,28 @@ int cUnk0x4fa9a0::FUN_00509d00(float* p_min, float* p_max)
 				}
 				FUN_0050abf0(lo, hi, e, &g_unk0x701580);
 			}
-			g_unk0x701580.FUN_0050a2e0();
-			e = g_unk0x701580.m_cur;
+			e = g_unk0x701580.FUN_0050a2e0();
 		}
 		return 1;
 	}
 	case 6:
-		if (!FUN_0050a470(p_min[0], p_min[1], p_max[0], p_max[1], m_unk0x18.m_x, m_unk0x18.m_y)) {
-			return 0;
+		if (FUN_0050a470(minX, minY, maxX, maxY, m_unk0x18.m_x, m_unk0x18.m_y)) {
+			return 1;
 		}
-		return 1;
+		return 0; // match-only: cases 5 / 3 end in `break;` - this arm's own `return 0` scores higher (89.5 vs 88.1); the original keeps one shared `return 0` block right after this case
 	case 5:
-		if (!FUN_0050a470(p_min[0], p_min[2], p_max[0], p_max[2], m_unk0x18.m_x, m_unk0x18.m_z)) {
-			return 0;
+		if (FUN_0050a470(minX, minZ, maxX, maxZ, m_unk0x18.m_x, m_unk0x18.m_z)) {
+			return 1;
 		}
-		return 1;
+		break;
 	case 3:
-		if (!FUN_0050a470(p_min[1], p_min[2], p_max[1], p_max[2], m_unk0x18.m_y, m_unk0x18.m_z)) {
-			return 0;
+		if (FUN_0050a470(minY, minZ, maxY, maxZ, m_unk0x18.m_y, m_unk0x18.m_z)) {
+			return 1;
 		}
-		return 1;
+		break;
 	case 7:
-		if (!FUN_0050a8b0(p_min[0], p_min[1], p_min[2], p_max[0], p_max[1], p_max[2])) {
-			return 0;
+		if (!FUN_0050a8b0(minX, minY, minZ, maxX, maxY, maxZ)) {
+			break;
 		}
 		return 1;
 	}
@@ -449,10 +455,10 @@ void sNodeQueue::FUN_0050a280(float p_a, float p_b, float p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x50a2e0
-void sNodeQueue::FUN_0050a2e0()
+sNodeEntry* sNodeQueue::FUN_0050a2e0()
 {
 	m_head++;
-	m_cur = &m_ring[m_head & 0xff];
+	return m_cur = &m_ring[m_head & 0xff];
 }
 
 // FUNCTION: LEGORACERS2 0x50a890

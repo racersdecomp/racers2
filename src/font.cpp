@@ -38,8 +38,7 @@ struct sFontSurface {
 		m_height = 0;
 		m_bpp = 0;
 		m_levels = 1;
-		m_flags.m_unk0 = 0;
-		m_flags.m_bit8 = 1;
+		m_flags.m_unk0 = 0x100;
 		m_flags.m_bit9 = 0;
 		m_flags.m_bit10 = 1;
 		m_kind = -1;
@@ -247,7 +246,6 @@ int sFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int
 	surf.m_palette = image.m_palette;
 	surf.m_kind = image.m_kind;
 	surf.m_flags.m_unk0 = image.m_flags.m_unk0;
-	surf.m_flags.m_bit8 = image.m_flags.m_bit8;
 	surf.m_bpp = image.m_bpp;
 	surf.m_data = bitmap;
 	surf.m_width = (short) m_texSize;
@@ -393,8 +391,7 @@ sFontTga::sFontTga()
 	m_height = 0;
 	m_bpp = 0;
 	m_levels = 1;
-	m_flags.m_unk0 = 0;
-	m_flags.m_bit8 = 1;
+	m_flags.m_unk0 = 0x100;
 	m_flags.m_bit9 = 0;
 	m_flags.m_bit10 = 1;
 	m_kind = -1;
