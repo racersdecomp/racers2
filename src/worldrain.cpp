@@ -76,19 +76,106 @@ struct sThunderFiles {
 
 struct sThunderDescs {
 	sThunderDescs(sThunderNames& p_names, sThunderFiles& p_files)
-		: m_a(sName24("NON C OBJECT"), p_names.m_a, p_files.m_a), m_b(sName24("NON C OBJECT"), p_names.m_b, p_files.m_b),
-		  m_c(sName24("NON C OBJECT"), p_names.m_c, p_files.m_c)
+		: m_a("NON C OBJECT", p_names.m_a, p_files.m_a), m_b("NON C OBJECT", p_names.m_b, p_files.m_b),
+		  m_c("NON C OBJECT", p_names.m_c, p_files.m_c)
 	{
 	}
 	sSoundDesc m_a, m_b, m_c;
 };
 
+// The texture part of the sprite description (0x2c - 0x40) as the rain builds it: one temporary
+// copied as a block.
+// SIZE 0x14
+struct sRainSpriteTex {
+	sRainSpriteTex(int p_texture, const sVec2& p_uv0, const sVec2& p_uv1) : m_texture(p_texture)
+	{
+		m_uv0 = p_uv0;
+		m_uv1 = p_uv1;
+	}
+
+	int m_texture; // 0x00
+	sVec2 m_uv0;   // 0x04
+	sVec2 m_uv1;   // 0x0c
+};
+
+// Sprite description as this unit builds it (layout of sOverlaySpriteDesc): the clip pair is an
+// array (vector constructor iterator), the texture handle is built by the out-of-line
+// constructor 0x40b840, the other pairs are single vectors.
+// SIZE 0x54
+struct sRainSpriteDesc {
+	sRainSpriteDesc() : m_color(0xffffffff)
+	{
+		m_unk0x40 = 0.0f;
+		m_unk0x44 = 0;
+		m_mode = 0;
+		m_viewport = 0;
+		m_layer = 0;
+		m_pos = m_size = sVec2(0.0f, 0.0f);
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
+	}
+
+	sVec2 m_pos;            // 0x00
+	sVec2 m_size;           // 0x08 bottom right corner
+	sVec2 m_clip[2];        // 0x10
+	float m_tileW;          // 0x20
+	float m_tileH;          // 0x24
+	unsigned int m_color;   // 0x28
+	cUnk0x40b840 m_texture; // 0x2c
+	sVec2 m_uv0;            // 0x30
+	sVec2 m_uv1;            // 0x38
+	float m_unk0x40;        // 0x40
+	int m_unk0x44;          // 0x44
+	int m_mode;             // 0x48
+	int m_viewport;         // 0x4c
+	int m_layer;            // 0x50
+};
+
+// Material description passed to the renderer's FUN_004be050 (layout of sMaterialParams, the
+// three colours as byte quads and the three values stored as integers).
+// SIZE 0x1c
+struct sRainMaterialParams {
+	int m_blend;       // 0x00
+	sColor m_diffuse;  // 0x04
+	sColor m_ambient;  // 0x08
+	sColor m_specular; // 0x0c
+	int m_emissive;    // 0x10
+	int m_power;       // 0x14
+	int m_opacity;     // 0x18
+};
+
+// Stores a mesh count or id (16 bits) from an integer.
+inline void FUN_inline_RainSetShort(short* p_dst, int p_value)
+{
+	*p_dst = (short) p_value;
+}
+
+// Empties the layer list of a mesh.
+inline void FUN_inline_RainResetLayers(sModelMeshLayers* p_layers)
+{
+	p_layers->m_mask = 0;
+	p_layers->m_count = 0;
+	p_layers->m_unk0x07 = 1;
+}
+
+// Appends a layer, written field by field into its slot.
+inline void FUN_inline_RainAddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, int p_a, int p_b)
+{
+	if (p_layers->m_count < 4) {
+		sUnk0x08* layer = &p_layers->m_layers[p_layers->m_count++];
+		layer->m_unk0x00 = p_id;
+		layer->m_unk0x04.m_unk0x00 = (short) p_texture;
+		layer->m_unk0x04.m_unk0x02 = (unsigned char) p_a;
+		layer->m_unk0x04.m_unk0x03 = (unsigned char) p_b;
+		p_layers->m_mask |= 1 << p_id;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x46b4d0
 void cRain::VTable0x00()
 {
-	int i, j;
-	sOverlaySpriteDesc desc;
-	desc.m_color = 0xffffffff;
+	int i;
+	sRainSpriteDesc desc;
 
 	m_gustTimer = -300;
 	m_pos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
@@ -106,61 +193,56 @@ void cRain::VTable0x00()
 	m_drops = (sVec3*) mm->Alloc(m_numDrops * 0xc, "Rain drops");
 	FUN_0046d3c0();
 
-	sRainMaterialDesc materialDesc;
-	materialDesc.m_type = 2;
-	for (i = 0; i < 6; i++) {
-		materialDesc.m_unk[i] = 0;
-	}
+	sRainMaterialParams materialDesc;
+	materialDesc.m_diffuse = sColor(0, 0, 0, 0);
+	materialDesc.m_ambient = sColor(0, 0, 0, 0);
+	materialDesc.m_specular = sColor(0, 0, 0, 0);
+	materialDesc.m_emissive = 0;
+	materialDesc.m_power = 0;
+	materialDesc.m_opacity = 0;
+	materialDesc.m_blend = 2;
 	m_material = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004be050((sMaterialParams*) &materialDesc, 0);
 	m_texScale = g_renderer->FUN_004c0b70("game data\\common\\effects\\common\\textures\\rain scale.tga", 0, -1, 1, 1);
 
 	// The line mesh: one line (two vertices) per drop, in a vertex buffer with room for six
 	// vertices per drop.
 	m_lines = new sModelMesh;
-	m_lines->m_unk0x00 = (short) m_numDrops;
-	m_lines->m_unk0x02 = (short) (m_numDrops * 2);
-	cVertexBuffer* vb = ((cDisplay*) g_unk0x549dfc)->FUN_004e94b0(9, m_numDrops * 6, 1, 1);
-	m_lines->m_unk0x0c = (cVertexBufferView*) vb;
-	m_lines->m_unk0x04 = (short) m_material;
+	FUN_inline_RainSetShort(&m_lines->m_unk0x00, m_numDrops);
+	FUN_inline_RainSetShort(&m_lines->m_unk0x02, m_numDrops * 2);
+	m_lines->m_unk0x0c = (cVertexBufferView*) ((cDisplay*) g_unk0x549dfc)->FUN_004e94b0(9, m_numDrops * 6, 1, 1);
+	FUN_inline_RainSetShort(&m_lines->m_unk0x04, m_material);
 	m_lines->m_unk0x06 |= 0x20;
-	m_lines->m_layers.m_mask = 0;
-	m_lines->m_layers.m_count = 0;
-	m_lines->m_layers.m_unk0x07 = 1;
-	{
-		sUnk0x08 layer;
-		layer.m_unk0x00 = 0;
-		layer.m_unk0x04.m_unk0x00 = (short) m_texScale;
-		layer.m_unk0x04.m_unk0x02 = 0;
-		layer.m_unk0x04.m_unk0x03 = 0;
-		m_lines->m_layers.FUN_inline_Add(layer);
-	}
+	FUN_inline_RainResetLayers(&m_lines->m_layers);
+	FUN_inline_RainAddLayer(&m_lines->m_layers, 0, m_texScale, 0, 0);
 
-	vb = (cVertexBuffer*) m_lines->m_unk0x0c;
+	cVertexBuffer* vb = (cVertexBuffer*) m_lines->m_unk0x0c;
 	if (vb->FUN_004e9770(0, 0, 1, 0) == 1) {
 		vb->VTable0x4c(0);
 		for (i = 0; i < m_numDrops; i++) {
-			sVec3 pos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-			float uv[2];
-
-			vb->VTable0x78(&pos);
-			uv[0] = 0.5f;
-			uv[1] = 1.0f;
-			vb->VTable0x90(0, uv);
+			vb->VTable0x78(&sVec3C(0.0f, 0.0f, 0.0f));
+			vb->VTable0x90(0, &sVec2(0.5f, 1.0f));
 			vb->VTable0x50();
 
-			vb->VTable0x78(&pos);
-			uv[0] = 0.5f;
-			uv[1] = 0.0f;
-			vb->VTable0x90(0, uv);
+			vb->VTable0x78(&sVec3C(0.0f, 0.0f, 0.0f));
+			vb->VTable0x90(0, &sVec2(0.5f, 0.0f));
 			vb->VTable0x50();
 
-			for (j = 0; j < 4; j++) {
-				vb->VTable0x78(&pos);
-				uv[0] = 1.0f;
-				uv[1] = 0.2f;
-				vb->VTable0x90(0, uv);
-				vb->VTable0x50();
-			}
+			// The four corners of the drop's quad.
+			vb->VTable0x78(&sVec3C(0.0f, 0.0f, 0.0f));
+			vb->VTable0x90(0, &sVec2(1.0f, 0.2f));
+			vb->VTable0x50();
+
+			vb->VTable0x78(&sVec3C(0.0f, 0.0f, 0.0f));
+			vb->VTable0x90(0, &sVec2(1.0f, 0.2f));
+			vb->VTable0x50();
+
+			vb->VTable0x78(&sVec3C(0.0f, 0.0f, 0.0f));
+			vb->VTable0x90(0, &sVec2(1.0f, 0.2f));
+			vb->VTable0x50();
+
+			vb->VTable0x78(&sVec3C(0.0f, 0.0f, 0.0f));
+			vb->VTable0x90(0, &sVec2(1.0f, 0.2f));
+			vb->VTable0x50();
 		}
 		vb->FUN_004e9810(1);
 	}
@@ -170,11 +252,10 @@ void cRain::VTable0x00()
 		cIndexBufferView* ib = m_lines->m_unk0x10;
 		if (ib->VTable0x04(0, 0, 1) == 1) {
 			short* index = ib->m_unk0x10;
-			short base = 0;
 			for (i = 0; i < m_numDrops; i++) {
+				int base = i * 6;
 				*index++ = base;
 				*index++ = base + 1;
-				base += 6;
 			}
 			ib->VTable0x08(1, 1);
 		}
@@ -185,44 +266,32 @@ void cRain::VTable0x00()
 	if (m_detail) {
 		// The quad mesh shares the vertex buffer: four more vertices per drop.
 		m_quads = new sModelMesh;
-		m_quads->m_unk0x00 = (short) (m_numDrops * 4);
-		m_quads->m_unk0x02 = (short) (m_numDrops * 6);
-		m_quads->m_unk0x0c = m_lines->m_unk0x0c;
+		FUN_inline_RainSetShort(&m_quads->m_unk0x00, m_numDrops * 4);
+		FUN_inline_RainSetShort(&m_quads->m_unk0x02, m_numDrops * 6);
+		m_quads->m_unk0x0c = (cVertexBufferView*) vb;
 		m_quads->m_unk0x10 = (cIndexBufferView*) g_renderer->VTable0x100(0, m_numDrops * 12);
-		m_quads->m_unk0x04 = (short) m_material;
+		FUN_inline_RainSetShort(&m_quads->m_unk0x04, m_material);
 		m_quads->m_unk0x06 |= 0x20;
-		m_quads->m_layers.m_mask = 0;
-		m_quads->m_layers.m_count = 0;
-		m_quads->m_layers.m_unk0x07 = 1;
-		{
-			sUnk0x08 layer;
-			layer.m_unk0x00 = 0;
-			layer.m_unk0x04.m_unk0x00 = (short) m_texScale;
-			layer.m_unk0x04.m_unk0x02 = 0;
-			layer.m_unk0x04.m_unk0x03 = 0;
-			m_quads->m_layers.FUN_inline_Add(layer);
-		}
+		FUN_inline_RainResetLayers(&m_quads->m_layers);
+		FUN_inline_RainAddLayer(&m_quads->m_layers, 0, m_texScale, 0, 0);
 
 		cIndexBufferView* ib = m_quads->m_unk0x10;
 		if (ib->VTable0x04(0, 0, 1) == 1) {
 			short* index = ib->m_unk0x10;
-			short base = 0;
 			for (i = 0; i < m_numDrops; i++) {
-				short b = base;
-				index[0] = b;
-				index[1] = b + 1;
-				index[2] = b + 2;
-				index[3] = b;
-				index[4] = b + 1;
-				index[5] = b + 3;
-				index[6] = b;
-				index[7] = b + 1;
-				index[8] = b + 4;
-				index[9] = b;
-				index[10] = b + 1;
-				index[11] = b + 5;
-				base += 6;
-				index += 12;
+				int base = i * 6;
+				*index++ = base;
+				*index++ = base + 1;
+				*index++ = base + 2;
+				*index++ = base;
+				*index++ = base + 1;
+				*index++ = base + 3;
+				*index++ = base;
+				*index++ = base + 1;
+				*index++ = base + 4;
+				*index++ = base;
+				*index++ = base + 1;
+				*index++ = base + 5;
 			}
 			ib->VTable0x08(1, 1);
 		}
@@ -233,34 +302,35 @@ void cRain::VTable0x00()
 	m_texDrop2 = g_renderer->FUN_004c0b70("game data\\common\\effects\\common\\textures\\raindrop2.tga", 0, -1, 1, 1);
 
 	// The splash sprites, hidden until a splash starts.
-	desc.m_texture = m_texDrop1;
-	desc.m_uv[0] = sVec2(0.0f, 1.0f);
-	desc.m_uv[1] = sVec2(1.0f, 0.0f);
+	desc.m_color = 0xffffffff;
 	desc.m_mode = 0;
 	desc.m_viewport = 3;
+	*(sRainSpriteTex*) &desc.m_texture = sRainSpriteTex(m_texDrop1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	desc.m_unk0x40 = 0.0f;
 	for (i = 0; i < 32; i++) {
-		desc.m_rect[0] = sVec2(0.0f, 0.0f);
-		desc.m_rect[1] = sVec2(0.05f, 0.05f);
-		desc.m_texture = m_texDrop2;
+		desc.m_pos = desc.m_size = sVec2(0.0f, 0.0f);
+		desc.m_size.m_x = 0.05f;
+		desc.m_size.m_y += 0.05f;
+		desc.m_texture.m_unk0x00 = m_texDrop2;
 		desc.m_unk0x44 = 2;
-		m_splash[i].m_a = g_overlayManager.FUN_004b33b0(&desc);
+		m_splash[i].m_a = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
 		m_splash[i].m_a->FUN_004b2e20(0);
 
-		desc.m_texture = m_texDrop1;
+		desc.m_texture.m_unk0x00 = m_texDrop1;
 		desc.m_unk0x44 = 6;
-		m_splash[i].m_b = g_overlayManager.FUN_004b33b0(&desc);
+		m_splash[i].m_b = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
 		m_splash[i].m_b->FUN_004b2e20(0);
 		m_splash[i].m_active = 0;
 	}
 
 	// The lightning flash covers the whole screen.
-	desc.m_color = 0x00c0c0ff;
-	desc.m_rect[0] = sVec2(0.0f, 0.0f);
-	desc.m_rect[1] = sVec2(1.0f, 1.0f);
-	desc.m_texture = -1;
-	desc.m_unk0x44 = 3;
+	desc.m_color = *(unsigned int*) &sColor(0xff, 0xc0, 0xc0, 0);
+	desc.m_pos = sVec2(0.0f, 0.0f);
+	desc.m_size = sVec2(1.0f, 1.0f);
+	desc.m_texture.m_unk0x00 = -1;
 	desc.m_viewport = 3;
-	m_flash = g_overlayManager.FUN_004b33b0(&desc);
+	desc.m_unk0x44 = 3;
+	m_flash = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
 	m_flash->FUN_004b2e20(0);
 
 	static sThunderNames s_names;
