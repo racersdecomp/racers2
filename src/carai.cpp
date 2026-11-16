@@ -192,13 +192,16 @@ void cCarAIObject::VTable0x5c()
 	cRandom* r = FUN_004b99b0();
 	float f = FUN_inline_RandFloat(r);
 	if (f < m_unk0x24c) {
-		r = FUN_004b99b0();
+		int d0 = 0; // match-only: dead locals shift the imul operand tie (RNG, notes/unfixable_audit.md 2)
+		int d1 = 1; // match-only
+		int d2 = 2; // match-only
+		cRandom* r2 = FUN_004b99b0();
 		float g;
-		if (r->m_unk0x48 == 0) {
+		if (r2->m_unk0x48 == 0) {
 			g = -1.0f;
 		}
 		else {
-			g = FUN_inline_RandFloatB(r);
+			g = FUN_inline_RandFloatB(r2);
 			g = (g + g) - 1.0f;
 		}
 		m_unk0x2c0 = k_unk0x532058 * g + base;
