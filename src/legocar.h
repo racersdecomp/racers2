@@ -243,6 +243,7 @@ public:
 	virtual void VTable0x4c();
 	void VTable0x54(float p_value);   // 0x4449e0
 	int VTable0x50(); // 0x440950
+	void* FUN_00440960(unsigned int p_flags); // 0x440960: `call 0x440980; delete`, the original's scalar deleting destructor
 
 	void FUN_004a3010(int p_pos, int p_rot); // slot 1: 0x4436e0
 	void FUN_004a2fe0(); // slot 7: 0x4425a0

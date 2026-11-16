@@ -59,6 +59,20 @@ def parse(out):
     return res
 
 
+def fold_sync(wt):
+    """build the merged tree, run `icffold.py --members --apply`; -> list of the tracked files it changed (empty: in sync)"""
+    cmp_sh = os.path.join(wt, 'tools', 'cmp.sh')
+    fold = os.path.join(wt, 'tools', 'icffold.py')
+    if not (os.path.exists(cmp_sh) and os.path.exists(fold)):
+        return []
+    before = set(git(wt, 'diff', '--name-only').splitlines())
+    p = sh(['bash', '-c', 'source tools/env.sh && tools/cmp.sh >/dev/null 2>&1 && python tools/icffold.py --members --apply'], wt)
+    if p.returncode:
+        print('  icffold: skipped (%s)' % ((p.stdout + p.stderr).strip().splitlines() or ['failed'])[-1][:200])
+        return []
+    return sorted(set(git(wt, 'diff', '--name-only').splitlines()) - before - {GEN})
+
+
 def record_fixes(wt, orig, head, tag):
     """append the per-function fix records of this land to notes/fixledger/fixes.jsonl (tools/fixledger.py); never fails a land"""
     try:
@@ -141,6 +155,14 @@ def main():
     print('  merged cleanly (%s), running precheck + build ...' % ('fast-forward' if ff else 'merge commit'), flush=True)
 
     problems = []
+    fold_files = []
+    if not nobuild:
+        # ICF fold-annotation sync: which copy of a folded inline / compiler-generated function the linker keeps depends on
+        # the objects and link order, so after ANY merge the FOLDED annotations (and the names of SYNTHETIC folded bodies)
+        # may have to follow. Build, re-run tools/icffold.py --members --apply, and keep what it changes in the land commit.
+        fold_files = fold_sync(wt)
+        if fold_files:
+            print('  icffold: annotation update in %s' % ', '.join(fold_files), flush=True)
     delta = ''
     order_note, order_detail, equiv_note = '', [], ''
     if not nobuild:
@@ -183,8 +205,8 @@ def main():
     # regenerated stubs
     dirty = git(wt, 'status', '--porcelain', '--untracked-files=no').splitlines()
     if dirty:
-        rest = [l for l in dirty if not l.endswith('src/stubs_auto.cpp')]
-        sh(['git', 'add', 'src/stubs_auto.cpp'], wt)
+        rest = [l for l in dirty if not l.endswith('src/stubs_auto.cpp') and l[3:].replace(chr(92), '/') not in fold_files]
+        sh(['git', 'add', 'src/stubs_auto.cpp'] + fold_files, wt)
         if ff:
             sh(['git', 'commit', '-q', '-m', 'Regenerate stubs after merging %s' % branch], wt)
         else:
