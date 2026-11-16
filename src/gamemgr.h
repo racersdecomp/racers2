@@ -42,9 +42,9 @@ public:
 // The address of one entry of sGmTextList::m_items: the helpers of the race manager unit take it as
 // their this (the previous entry is at this[-1]).
 struct sGmTextSlot {
-	void FUN_0040e360(int p_id, const sOverlayTextDesc* p_desc, float p_delta, int p_flag); // create a text under the previous one
-	float FUN_0040e430();                                                                    // bottom edge of the text
-	void FUN_0040e450();                                                                     // shrink it to fit the screen
+	inline void FUN_0040e360(int p_id, const sOverlayTextDesc* p_desc, float p_delta, int p_flag); // create a text under the previous one
+	inline float FUN_0040e430();                                                                    // bottom edge of the text
+	inline void FUN_0040e450();                                                                     // shrink it to fit the screen
 
 	cOverlayText* m_text; // 0x00
 };
@@ -68,10 +68,8 @@ struct sGmTextList {
 	int m_count;                 // 0x00
 	cOverlayText* m_items[180];  // 0x04
 	float m_unk0x2d4;            // 0x2d4 top of the first text
-	int m_unk0x2d8;              // 0x2d8
-	float m_unk0x2dc;            // 0x2dc lowest visible bottom edge
-	float m_unk0x2e0;            // 0x2e0
-	float m_unk0x2e4;            // 0x2e4 highest visible top edge
+	sVec2 m_unk0x2d8;            // 0x2d8 visible window, top left (texts whose bottom edge is above m_y are hidden)
+	sVec2 m_unk0x2e0;            // 0x2e0 visible window, bottom right (texts whose top edge is below m_y are hidden)
 	float m_unk0x2e8;            // 0x2e8 scroll step per frame
 	int m_active;                // 0x2ec
 };
