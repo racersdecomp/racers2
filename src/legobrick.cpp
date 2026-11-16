@@ -550,7 +550,7 @@ int cLegoBrick::VTable0x18(float p_time)
 	if ((state & 4) != 0) {
 		// loose: it fades in and out of the world
 		m_unk0x1b4 = p_time + m_unk0x1b4;
-		int fading = (m_unk0x1b0 >> 4) & 1;
+		int fading = (state >> 4) & 1;
 		if (m_unk0x1b4 < g_unk0x531458) {
 			if (fading == 0) {
 				goto check;
@@ -567,10 +567,12 @@ int cLegoBrick::VTable0x18(float p_time)
 			m_flags |= 2;
 		}
 	check:
-		if (m_unk0x1b4 < g_unk0x53145c && ((m_unk0x1b0 >> 3) & 1) == 0) {
+		state = m_unk0x1b0;
+		int done = (state >> 3) & 1;
+		if (m_unk0x1b4 < g_unk0x53145c && done == 0) {
 			return 1;
 		}
-		m_unk0x1b0 = (m_unk0x1b0 & 0xffffffef) | 8;
+		m_unk0x1b0 = (state & 0xffffffef) | 8;
 		if ((m_flags & 2) != 2) {
 			m_flags |= 2;
 		}
@@ -598,20 +600,26 @@ int cLegoBrick::VTable0x18(float p_time)
 		cLegoCar* car = m_unk0x18c->m_unk0x58;
 		sLegoCarParams* params = car->m_unk0x1bc;
 		cMobileBody* body = (cMobileBody*) ((char*) car + 0x58);
-		sVec3* carPos = body->GetPos();
-		sVec3 base;
-		base.m_x = carPos->m_x + params->m_unk0x130.m_x;
-		base.m_y = carPos->m_y + params->m_unk0x130.m_y;
-		base.m_z = carPos->m_z + params->m_unk0x130.m_z;
-		sQuat* carRot = body->GetRot();
-		sQuat rot;
-		rot.m_x = carRot->m_x;
-		rot.m_y = carRot->m_y;
-		rot.m_z = carRot->m_z;
-		rot.m_w = carRot->m_w;
+		sVec3 base = *body->GetPos();
+		base += params->m_unk0x130;
+		sQuat rot = *body->GetRot();
 		rot.FUN_004a5500(params->m_unk0x13c);
 		params = m_unk0x18c->m_unk0x58->m_unk0x1bc;
-		if ((m_unk0x1b0 & 1) == 0) {
+		if (m_unk0x1b0 & 1) {
+			if (params != 0) {
+				m_unk0x180 = FUN_inline_At<float>(params, 0x70);
+				if (params->FUN_0044b060() == 1) {
+					m_unk0x48->m_unk0xa8 = FUN_inline_At<short>(params, 0x1cc);
+					m_unk0x48->FUN_0043ff70();
+					m_unk0x48->FUN_004aa2a0((const sUnk0x08*) ((char*) params + 0x1c4));
+					m_unk0x48->m_flags |= 0x20;
+					if (FUN_inline_At<float>(params, 0x1ac) > 0.0f) {
+						g_unk0x5543f8.FUN_0045e9b0(m_unk0x48, FUN_inline_At<float>(params, 0x1b0));
+					}
+				}
+			}
+		}
+		else {
 			cUnk0x48* inst = m_unk0x48;
 			m_unk0x180 = 0;
 			inst->m_unk0xa8 = -1;
@@ -623,25 +631,15 @@ int cLegoBrick::VTable0x18(float p_time)
 			}
 			*(int*) &m_unk0x48->m_unk0xac = -1;
 		}
-		else if (params != 0) {
-			m_unk0x180 = FUN_inline_At<float>(params, 0x70);
-			if (params->FUN_0044b060() == 1) {
-				m_unk0x48->m_unk0xa8 = FUN_inline_At<short>(params, 0x1cc);
-				m_unk0x48->FUN_0043ff70();
-				m_unk0x48->FUN_004aa2a0((const sUnk0x08*) ((char*) params + 0x1c4));
-				m_unk0x48->m_flags |= 0x20;
-				if (g_unk0x52f2f0 < FUN_inline_At<float>(params, 0x1ac)) {
-					g_unk0x5543f8.FUN_0045e9b0(m_unk0x48, FUN_inline_At<float>(params, 0x1b0));
-				}
-			}
-		}
 		if (params != 0) {
-			if (FUN_inline_At<int>(params, 0x80) == 0) {
-				m_unk0x188 = FUN_inline_At<cCamera*>(params, 0x84);
-				m_unk0x184 = 0;
+			int follow = FUN_inline_At<int>(params, 0x80);
+			cCamera* camera = FUN_inline_At<cCamera*>(params, 0x84);
+			if (follow != 0) {
+				m_unk0x184 = 1;
 			}
 			else {
-				m_unk0x184 = 1;
+				m_unk0x188 = camera;
+				m_unk0x184 = 0;
 			}
 		}
 
@@ -649,9 +647,7 @@ int cLegoBrick::VTable0x18(float p_time)
 		sMatrix33 matrix;
 		matrix.FUN_004a4d30(&rot);
 		pos.FUN_004a4e00(matrix);
-		pos.m_x = pos.m_x + base.m_x;
-		pos.m_y = pos.m_y + base.m_y;
-		pos.m_z = pos.m_z + base.m_z;
+		pos += base;
 		if (m_unk0x190->m_rot != 0) {
 			rot.FUN_004a5500(s_rotations.m_q[m_unk0x190->m_rot]);
 		}

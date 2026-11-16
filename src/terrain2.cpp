@@ -8,6 +8,7 @@
 #include "app.h"
 #include "name.h"
 #include "profile.h"
+#include "asmmem.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -892,6 +893,18 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 	}
 }
 
+// A material colour built in a temporary and copied as one dword (the orig's byte stores to one
+// stack slot, then a dword copy).
+inline sMaterialColour FUN_inline_MaterialColour(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
+{
+	sMaterialColour c;
+	c.m_r = p_r;
+	c.m_g = p_g;
+	c.m_b = p_b;
+	c.m_a = p_a;
+	return c;
+}
+
 // FUNCTION: LEGORACERS2 0x4c9fa0
 void cTerrain2::FUN_004c9fa0(cFile* p_file)
 {
@@ -969,26 +982,18 @@ void cTerrain2::FUN_004c9fa0(cFile* p_file)
 	}
 
 	ib->VTable0x04(0, 0, 1);
+	int bytes = indexCount * 2;
 	short* dest = ib->m_unk0x14;
-	memcpy(dest, indices, indexCount * 2);
+	COPY_VARS(dest, indices, bytes, copyIndices);
 	ib->m_unk0x14 += indexCount;
 	ib->VTable0x08(1, 1);
 	cMemManager::GetInstance()->Free(indices);
 
 	sMaterialParams params;
 	params.m_blend = 0;
-	params.m_diffuse.m_r = 0;
-	params.m_diffuse.m_g = 0;
-	params.m_diffuse.m_b = 0;
-	params.m_diffuse.m_a = 0;
-	params.m_ambient.m_r = 0x70;
-	params.m_ambient.m_g = 0x70;
-	params.m_ambient.m_b = 0x70;
-	params.m_ambient.m_a = 0x70;
-	params.m_specular.m_r = 0;
-	params.m_specular.m_g = 0;
-	params.m_specular.m_b = 0;
-	params.m_specular.m_a = 0;
+	params.m_diffuse = FUN_inline_MaterialColour(0, 0, 0, 0);
+	params.m_ambient = FUN_inline_MaterialColour(0x70, 0x70, 0x70, 0x70);
+	params.m_specular = FUN_inline_MaterialColour(0, 0, 0, 0);
 	params.m_emissive = 0.0f;
 	params.m_power = 0.0f;
 	params.m_opacity = 0.0f;
@@ -999,13 +1004,13 @@ void cTerrain2::FUN_004c9fa0(cFile* p_file)
 	sFileName path;
 	m_dir.FUN_004a2480(&path, name);
 
-	char* data = 0;
 	char* cursor = 0;
+	char* data = 0;
 	if (p_file != 0) {
 		int size = rows * cols << 13;
-		data = (char*) cMemManager::GetInstance()->FUN_004a40d0(size, "Temporary file Mip4 data");
-		p_file->FUN_004a2290(data, size, 1);
-		cursor = data;
+		cursor = (char*) cMemManager::GetInstance()->FUN_004a40d0(size, "Temporary file Mip4 data");
+		p_file->FUN_004a2290(cursor, size, 1);
+		data = cursor;
 	}
 
 	int vertexCount = rows * cols;
@@ -1048,9 +1053,9 @@ void cTerrain2::FUN_004c9fa0(cFile* p_file)
 						int w = tile->m_mip[3].m_width;
 						ok = 1;
 						if (xi >= w) {
-							ok = 0;
 							tx++;
 							xi += 1 - w;
+							ok = 0;
 						}
 
 						int h = tile->m_mip[3].m_height;
@@ -1087,11 +1092,14 @@ void cTerrain2::FUN_004c9fa0(cFile* p_file)
 					sVec3 pos;
 					sVec3 normal;
 					float uv[2];
-					memcpy(&pos, cursor, 0xc);
+					void* dst = &pos;
+					COPY_VARS(dst, cursor, 0xc, copyPos);
 					cursor += 0xc;
-					memcpy(&normal, cursor, 0xc);
+					dst = &normal;
+					COPY_VARS(dst, cursor, 0xc, copyNormal);
 					cursor += 0xc;
-					memcpy(uv, cursor, 8);
+					dst = uv;
+					COPY_VARS(dst, cursor, 8, copyUv);
 					cursor += 8;
 					vb->VTable0x78(&pos);
 					vb->VTable0x80(&normal);
@@ -2127,7 +2135,7 @@ void cTerrain2::FUN_004cbf30()
 // FUNCTION: LEGORACERS2 0x4cc300
 void cTerrain2::FUN_004cc300()
 {
-	int levelData[4] = {0, 0, 0, 0};
+	int levelData[4] = {0};
 	sFileName path;
 	m_dir.FUN_004a2480(&path, "TerrData.tdf");
 	cFile file(path.m_name, 0, 0);
@@ -2144,9 +2152,8 @@ void cTerrain2::FUN_004cc300()
 	float ratio;
 	file.FUN_004a2290(&ratio, 4, 1);
 	*(sVec3*) &m_unk0x150 = *(sVec3*) &m_scaleX;
-	ratio = ratio * m_scaleY;
-	m_scaleY = ratio;
-	m_unk0x148 = 1.0f / ratio;
+	m_scaleY = ratio * m_scaleY;
+	m_unk0x148 = 1.0f / m_scaleY;
 	file.FUN_004a2290(&m_unk0x4aec, 4, 1);
 	file.FUN_004a2290(&m_unk0x1d4, 4, 1);
 	file.FUN_004a2290(&m_unk0x4ae8, 4, 1);
@@ -2156,37 +2163,27 @@ void cTerrain2::FUN_004cc300()
 
 	int mip0Size = ((m_height / m_tilesY) + 1) * ((m_width / m_tilesX) + 1) * m_tileCount * 8;
 	m_unk0x4ae4 = cMemManager::GetInstance()->Alloc(mip0Size, "Mip0 sHMapPoint Data - loaded");
-	m_unk0x4a7c = cMemManager::GetInstance()->Alloc(m_tileCount * 4, "Texture ordering for terrain - loaded");
+	cMemManager* mm = cMemManager::GetInstance();
+	m_unk0x4a7c = mm->Alloc(m_tileCount * 4, "Texture ordering for terrain - loaded");
 
 	int w = m_width / m_tilesX + 1;
 	int h = m_height / m_tilesY + 1;
-	int k = 1;
-	if (k < m_unk0x4aec) {
-		int* slot = &levelData[1];
-		do {
-			w = (w - 1) / 2 + 1;
-			h = (h - 1) / 2 + 1;
-			*slot = (int) cMemManager::GetInstance()->Alloc(m_tileCount * h * w * 8, "MipX sHMapPoint Data - loaded");
-			k++;
-			slot++;
-		} while (k < m_unk0x4aec);
+	int k;
+	for (k = 1; k < m_unk0x4aec; k++) {
+		w = (w - 1) / 2 + 1;
+		h = (h - 1) / 2 + 1;
+		levelData[k] = (int) cMemManager::GetInstance()->Alloc(m_tileCount * h * w * 8, "MipX sHMapPoint Data - loaded");
 	}
 
 	levelData[0] = (int) m_unk0x4ae4;
 	file.FUN_004a2290(m_unk0x4ae4, mip0Size, 1);
 
-	k = 1;
 	w = m_width / m_tilesX + 1;
 	h = m_height / m_tilesY + 1;
-	if (k < m_unk0x4aec) {
-		int* slot = &levelData[1];
-		do {
-			w = (w - 1) / 2 + 1;
-			h = (h - 1) / 2 + 1;
-			file.FUN_004a2290((void*) *slot, m_tileCount * h * w * 8, 1);
-			k++;
-			slot++;
-		} while (k < m_unk0x4aec);
+	for (k = 1; k < m_unk0x4aec; k++) {
+		w = (w - 1) / 2 + 1;
+		h = (h - 1) / 2 + 1;
+		file.FUN_004a2290((void*) levelData[k], m_tileCount * h * w * 8, 1);
 	}
 
 	w = m_width / m_tilesX;
@@ -2194,43 +2191,37 @@ void cTerrain2::FUN_004cc300()
 	h = m_height / m_tilesY;
 	w++;
 	h++;
-	int* edgeSlot = edgeData;
-	k = 0;
-	do {
-		k++;
-		if (m_unk0x1d4 <= k) {
+	for (k = 0; k < 4; k++) {
+		if (k + 1 >= m_unk0x1d4) {
 			break;
 		}
 
 		int size = (w + h) * m_tileCount * 4;
 		void* edges = cMemManager::GetInstance()->Alloc(size, "Terrain Edge Mip Data - loaded");
-		*edgeSlot = (int) edges;
+		edgeData[k] = (int) edges;
 		file.FUN_004a2290(edges, size, 1);
 		w = (w - 1) / 2 + 1;
 		h = (h - 1) / 2 + 1;
-		edgeSlot++;
-	} while (k < 4);
+	}
 
 	file.FUN_004a2290(m_tiles, tilesSize, 1);
 
 	int j;
 	for (j = 0; j < m_unk0x1d4; j++) {
-		int data = levelData[j];
 		int edges = edgeData[j];
-		sTerrainMip* mip = &m_tiles->m_mip[j];
-		int t;
-		for (t = 0; t < m_tileCount; t++) {
+		int data = levelData[j];
+		sTerrainTile* tile = m_tiles;
+		for (int t = 0; t < m_tileCount; t++) {
+			sTerrainMip* mip = &tile[t].m_mip[j];
 			*(int*) &mip->m_data += data;
 			*(int*) &mip->m_edges += edges;
-			mip = (sTerrainMip*) ((char*) mip + 0x120);
 		}
 	}
 
 	file.FUN_004a2290(m_unk0x4a7c, m_tileCount * 4, 1);
 	int base = (int) m_tiles;
-	int* table = (int*) m_unk0x4a7c;
 	for (j = 0; j < m_tileCount; j++) {
-		table[j] = table[j] + base;
+		((int*) m_unk0x4a7c)[j] += base;
 	}
 
 	FUN_004c9fa0(&file);

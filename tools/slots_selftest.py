@@ -41,8 +41,7 @@ def run():
         """A fake waiter ('w') or holder ('h') with a live pid (this process) and a fresh heartbeat."""
         _seq[0] += 1
         ident = '%d-%s%d' % (os.getpid(), label, _seq[0])
-        me = {'id': ident, 'pid': os.getpid(), 'weight': w, 'cmd': 'fake ' + label, 'cwd': 'x', 'since': time.time() - 250,   # older than the stall watchdog (120 s), younger than ageing (300 s)
-             
+        me = {'id': ident, 'pid': os.getpid(), 'weight': w, 'cmd': 'fake ' + label, 'cwd': 'x', 'since': time.time() - 500,
               'seq': 1000 + _seq[0], 'cpu': cpu, 'cls': cls, 'rank': slots.RANKS[cls], 'pool': pool, 'max': mx}
         dirs = ([slots.pool_dir(pool)] if pool != '-' else []) + ([slots.pool_dir(slots.CPU_POOL)] if cpu else [])
         for d in dirs:

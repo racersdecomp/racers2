@@ -37,6 +37,18 @@ MILESTONES = [
 ]
 
 
+
+def equiv_names(notes):
+    """notes/equiv_full<N>.json names, newest (highest N) first: the scripts use the first that exists"""
+    import glob
+    found = []
+    for p in glob.glob(os.path.join(notes, 'equiv_full*.json')):
+        m = re.match(r'equiv_full(\d+)\.json$', os.path.basename(p))
+        if m:
+            found.append((int(m.group(1)), os.path.basename(p)))
+    return [n for _, n in sorted(found, reverse=True)]
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     gdir = 'ghidra_out2' if os.path.exists(os.path.join(ROOT, 'ghidra_out2', 'functions.csv')) else 'ghidra_out'
@@ -64,7 +76,7 @@ def main():
     matched_addrs = {f['addr'] for f in matched}
     # Functions the differential tester (tools/equiv.py) judged equivalent but that do not byte-match.
     equiv_addrs = set()
-    for name in ('equiv_full3.json', 'equiv_full2.json'):
+    for name in equiv_names(os.path.join(ROOT, 'notes')):
         ep = os.path.join(ROOT, 'notes', name)
         if os.path.exists(ep):
             for e in json.load(open(ep))['results']:

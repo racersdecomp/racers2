@@ -29,6 +29,18 @@ SEED_PUSHES = [
 LEDGER = os.path.join(OUT, 'ships.json')
 
 
+
+def equiv_names(notes):
+    """notes/equiv_full<N>.json names, newest (highest N) first: the scripts use the first that exists"""
+    import glob
+    found = []
+    for p in glob.glob(os.path.join(notes, 'equiv_full*.json')):
+        m = re.match(r'equiv_full(\d+)\.json$', os.path.basename(p))
+        if m:
+            found.append((int(m.group(1)), os.path.basename(p)))
+    return [n for _, n in sorted(found, reverse=True)]
+
+
 def ensure_ledger():
     """Create the ledger from SEED_PUSHES if it does not exist yet (tools/ship.py calls this too)."""
     if not os.path.exists(LEDGER):
@@ -103,7 +115,7 @@ def main():
         for e in json.load(open(rc))['data']:
             if e.get('matching') == 1.0 and not e.get('stub'):
                 exact_now.add(int(e['address'], 16))
-    for name in ('equiv_full3.json', 'equiv_full2.json'):
+    for name in equiv_names(os.path.join(SHARED, 'notes')):
         p = os.path.join(SHARED, 'notes', name)
         if os.path.exists(p):
             raw = json.load(open(p))

@@ -133,16 +133,20 @@ void sUnk0x554474::FUN_004a2fe0()
 	cObject::FUN_004a2fe0();
 }
 
+// The first five dwords of a record (the name).
+struct sRmName20 {
+	int m_v[5];
+};
+
 // FUNCTION: LEGORACERS2 0x40bb20
 int sUnk0x554474::VTable0x18(float p_time)
 {
 	int i;
 	int count;
 
-	p_time = p_time + m_time;
-	m_time = p_time;
+	float now = p_time + m_time;
+	m_time = now;
 
-	sGmTextList* list = g_unk0x5543f8.m_unk0xd8;
 	switch (m_state) {
 	case 0: {
 		g_unk0x5544a0->m_unk0x58->FUN_00478dd0(2, g_k0x52f73c);
@@ -153,8 +157,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 		m_unk0x70 = 0;
 		((cSoundManager*) &g_unk0x67a090)->FUN_004ef550((m_unk0x60 != 0) + 1);
 		if (FUN_004b4a60("/loadcontroldata")) {
-			sFileName name("ControlData.dat");
-			g_unk0x54a330->FUN_004b9190(0, name.m_name);
+			g_unk0x54a330->FUN_004b9190(0, sFileName("ControlData.dat").m_name);
 			m_unk0x60 = 1;
 		}
 
@@ -218,12 +221,10 @@ int sUnk0x554474::VTable0x18(float p_time)
 		if (gs->m_unk0x08 == 5 && (FUN_inline_RaceState(0)->m_flags & 4) != 0) {
 			float time = FUN_inline_RaceState(0)->m_unk0x40->m_unk0x6c;
 			sTableEntry* entry = g_unk0x53e3bc->FUN_inline_Records()->FUN_0040afc0(gs->m_unk0x0c, gs->m_unk0x10);
-			if (((float*) entry)[5] < 0.0f || time < ((float*) entry)[5]) {
+			float best = ((float*) entry)[5];
+			if (best < 0.0f || time < best) {
 				sTableEntry copy;
-				const int* src = (const int*) ((char*) g_unk0x53e3bc + 4);
-				for (i = 0; i < 5; i++) {
-					copy.m_unk0x00[i] = src[i];
-				}
+				*(sRmName20*) copy.m_unk0x00 = *(sRmName20*) ((char*) g_unk0x53e3bc + 4);
 
 				*(float*) &copy.m_unk0x00[5] = time;
 				g_unk0x53e3bc->FUN_inline_Records()->FUN_0040af60(g_unk0x53e3c0->m_unk0x0c, g_unk0x53e3c0->m_unk0x10, &copy);
@@ -235,19 +236,18 @@ int sUnk0x554474::VTable0x18(float p_time)
 			cAIObject* racer = FUN_inline_Racer(i);
 			if (racer->m_unk0x68 == 1 || racer->m_unk0x68 == 3) {
 				sRaceCarState* state = (sRaceCarState*) racer->m_unk0x120;
-				if (state->m_lap <= state->m_laps) {
-					count++;
-				}
-				else {
-					cNetSession* session = FUN_inline_Session();
-					if ((session->m_serverState < 7 || session->m_serverState > 9) &&
-						(session->m_clientState < 9 || session->m_clientState > 11)) {
+				if (state->m_lap > state->m_laps) {
+					if ((FUN_inline_Session()->m_serverState >= 7 && FUN_inline_Session()->m_serverState < 10) ||
+						(FUN_inline_Session()->m_clientState >= 9 && FUN_inline_Session()->m_clientState < 12)) {
+						FUN_inline_Session()->FUN_00494d10(*(int*) ((char*) racer + 0x5c));
+					}
+					else {
 						g_unk0x5543f8.FUN_0040a150((cGmPlayerObj*) racer, 0);
 						racer->FUN_00449640(2);
 					}
-					else {
-						FUN_inline_Session()->FUN_00494d10(*(int*) ((char*) racer + 0x5c));
-					}
+				}
+				else {
+					count++;
 				}
 			}
 			else if (racer->m_unk0xdc == 5) {
@@ -265,7 +265,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 					return 1;
 				}
 
-				if (list != 0 && list->m_active != 0) {
+				if (g_unk0x5543f8.m_unk0xd8 != 0 && g_unk0x5543f8.m_unk0xd8->m_active != 0) {
 					return 1;
 				}
 			}
@@ -279,19 +279,18 @@ int sUnk0x554474::VTable0x18(float p_time)
 		}
 
 		if (FUN_004b4a60("/savecontroldata")) {
-			sFileName name("ControlData.dat");
-			g_unk0x54a330->FUN_004b90b0(0, name.m_name);
+			g_unk0x54a330->FUN_004b90b0(0, sFileName("ControlData.dat").m_name);
 		}
 
-		if (m_unk0x60 == 0) {
-			m_time = 0;
-			m_unk0x78 = FUN_0040ea20();
-			m_unk0x70 = (sUnk0x554474Sub0x70*) g_unk0x554470->FUN_0042a7e0();
-		}
-		else {
+		if (m_unk0x60 != 0) {
 			g_unk0x554470->FUN_00427d90(0x29);
 			m_state = 8;
 			m_time = g_k0x52f72c;
+		}
+		else {
+			m_time = 0;
+			m_unk0x78 = FUN_0040ea20();
+			m_unk0x70 = (sUnk0x554474Sub0x70*) g_unk0x554470->FUN_0042a7e0();
 		}
 
 		if (g_unk0x53e3c0->m_unk0x00 == 2 && g_unk0x53e3c0->m_numPlayers > 0) {
@@ -307,10 +306,31 @@ int sUnk0x554474::VTable0x18(float p_time)
 
 		break;
 	}
-	case 3:
+	case 12: {
+		sGmTextList* list = g_unk0x5543f8.m_unk0xd8;
+		if (list != 0 && list->m_active == 0) {
+			list->FUN_0040c460();
+			float bottom = list->m_unk0x2d4 + 1.0f;
+			list->m_active = 1;
+			float dy = bottom - list->m_items[0]->m_desc.m_y;
+			for (i = 0; i < list->m_count; i++) {
+				sVec2 delta(0.0f, dy);
+				list->m_items[i]->FUN_004b3dc0(&delta);
+				list->m_items[i]->FUN_004b3950(0);
+			}
+		}
+
+		m_state = 0;
+		return 1;
+	}
+	case 3: {
 		FUN_0040e640();
-		if (g_unk0x554470->FUN_00429060(0xffffffff) != 0 || g_k0x52f794 < m_time ||
-			FUN_inline_RaceState(0)->m_laps < FUN_inline_RaceState(0)->m_lap) {
+		int done = g_unk0x554470->FUN_00429060(0xffffffff);
+		int over = FUN_inline_RaceState(0)->m_lap > FUN_inline_RaceState(0)->m_laps;
+		if (m_time > 60.0f) {
+			over = 1;
+		}
+		if (done != 0 || over != 0) {
 			m_time = 0;
 			m_state = 9;
 			g_unk0x5544a0->m_unk0x58->FUN_00478dd0(3, g_k0x52f738);
@@ -319,9 +339,19 @@ int sUnk0x554474::VTable0x18(float p_time)
 		}
 
 		break;
+	}
+	case 5:
+		FUN_0040e640();
+		if (FUN_inline_Session()->FUN_00494d80() != 0) {
+			m_time = 0;
+			m_state = 4;
+			return 1;
+		}
+
+		break;
 	case 4:
 		FUN_0040e640();
-		if (g_k0x52f72c <= m_time) {
+		if (m_time >= g_k0x52f72c) {
 			if (g_unk0x53e3c0->m_unk0x00 == 2 && FUN_inline_Session()->m_mode == 2) {
 				m_state = 8;
 				m_unk0x60 = 0;
@@ -332,15 +362,6 @@ int sUnk0x554474::VTable0x18(float p_time)
 			m_state = 6;
 			m_unk0x60 = 0;
 			m_time = 0;
-			return 1;
-		}
-
-		break;
-	case 5:
-		FUN_0040e640();
-		if (FUN_inline_Session()->FUN_00494d80() != 0) {
-			m_time = 0;
-			m_state = 4;
 			return 1;
 		}
 
@@ -396,26 +417,11 @@ int sUnk0x554474::VTable0x18(float p_time)
 		FUN_0040e640();
 		return 1;
 	case 9:
-		if (g_k0x52f738 < p_time) {
+		if (now > g_k0x52f738) {
 			FUN_0040e8e0(1);
 		}
 
 		break;
-	case 12:
-		if (list != 0 && list->m_active == 0) {
-			list->FUN_0040c460();
-			float bottom = list->m_unk0x2d4 + 1.0f;
-			list->m_active = 1;
-			float top = list->m_items[0]->m_desc.m_y;
-			for (i = 0; i < list->m_count; i++) {
-				sVec2 delta(0.0f, bottom - top);
-				list->m_items[i]->FUN_004b3dc0(&delta);
-				list->m_items[i]->FUN_004b3950(0);
-			}
-		}
-
-		m_state = 0;
-		return 1;
 	}
 
 	return 1;
@@ -701,7 +707,7 @@ void sUnk0x554474::FUN_0040e730(int p_flag)
 	if (list != 0 && list->m_active != 0) {
 		cOverlayText** p = list->m_items;
 		int k;
-		for (k = 0; k < list->m_count; k++, p++) {
+		for (k = 0; k < list->m_count; p++, k++) {
 			(*p)->FUN_004b3920();
 		}
 
