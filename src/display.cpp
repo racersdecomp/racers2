@@ -349,9 +349,8 @@ int sD3DIndexBuffer::VTable0x04(int p_start, int p_count, int p_unused)
 void sD3DIndexBuffer::VTable0x08(int p_mode, int p_unused)
 {
 	if (p_mode == 1) {
-		int end = m_lockCount + m_lockStart;
-		if ((((int) m_unk0x14 - (int) m_data) >> 1) < end) {
-			m_unk0x14 = (char*) m_data + end * 2;
+		if ((((int) m_unk0x14 - (int) m_data) >> 1) < (m_lockCount + m_lockStart)) {
+			m_unk0x14 = (char*) m_data + (m_lockCount + m_lockStart) * 2;
 		}
 	}
 
