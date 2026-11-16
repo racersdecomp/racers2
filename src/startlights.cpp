@@ -298,15 +298,25 @@ struct sSlVec4 : public sVec4 {
 };
 
 struct sSlLightDesc {
-	char m_head[0x34];
-	sVec4 m_ambient;
-	sVec4 m_diffuse;
-	sVec4 m_specular;
-	sVec3 m_unk0x64;
-	sVec4 m_unk0x70;
-	sVec3 m_unk0x80;
-	sVec3 m_unk0x8c;
-	char m_model[4];
+	sSlLightDesc(
+		const sObjectDescHeader& p_head,
+		const sVec4& p_ambient,
+		const sVec4& p_diffuse,
+		const sVec4& p_specular,
+		const sVec3& p_unk0x64,
+		const sVec4& p_unk0x70
+	)
+		: m_head(p_head), m_ambient(p_ambient), m_diffuse(p_diffuse), m_specular(p_specular), m_unk0x64(p_unk0x64),
+		  m_unk0x70(p_unk0x70)
+	{
+	}
+
+	sObjectDescHeader m_head; // 0x00
+	sVec4 m_ambient;          // 0x34
+	sVec4 m_diffuse;          // 0x44
+	sVec4 m_specular;         // 0x54
+	sVec3 m_unk0x64;          // 0x64
+	sVec4 m_unk0x70;          // 0x70
 };
 
 // FUNCTION: LEGORACERS2 0x40f3d0
@@ -315,22 +325,24 @@ void cStartLights::FUN_004a2f10()
 	if (!(m_flags & 0x800000)) {
 		m_unk0xb0 = g_renderer->FUN_004c0b70("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", 0, -1, 1, 1);
 
-		sSlLightDesc desc;
-		*(sObjectDescHeader*) desc.m_head = sObjectDescHeader(0, sName24("Start Light Source"), sName24(g_unk0x553888));
-		desc.m_ambient = sSlVec4(0.0f, 0.0f, 0.0f, 0.0f);
-		desc.m_diffuse = sSlVec4(0.0f, 0.0f, 0.0f, 0.0f);
-		desc.m_specular = sSlVec4(0.0f, 0.0f, 0.0f, 0.0f);
-		desc.m_unk0x64 = sVec3C(0.0f, 0.0f, 0.0f);
-		desc.m_unk0x70 = sSlVec4(30.0f, 0.0f, 1.0f, 0.0f);
+		sObjectDescHeader head(0, sName24("Start Light Source"), sName24(g_unk0x553888));
+		sSlLightDesc desc(
+			head,
+			sSlVec4(0.0f, 0.0f, 0.0f, 0.0f),
+			sSlVec4(0.0f, 0.0f, 0.0f, 0.0f),
+			sSlVec4(0.0f, 0.0f, 0.0f, 0.0f),
+			sVec3C(0.0f, 0.0f, 0.0f),
+			sSlVec4(30.0f, 0.0f, 1.0f, 0.0f)
+		);
 		m_unk0xac = new cPointLight((sObjectDesc*) &desc);
 		m_unk0xac->FUN_004a2f10();
 	}
 
 	cObject::FUN_004a2f10();
 	m_unk0xac->FUN_004bed30(0);
-	m_unk0x8c[0] = 0;
-	m_unk0x8c[1] = 0;
-	m_unk0x8c[2] = 0;
+	for (int i = 0; i < 3; i++) {
+		m_unk0x8c[i] = 0;
+	}
 	m_unk0xb4 = 1.0f;
 }
 
