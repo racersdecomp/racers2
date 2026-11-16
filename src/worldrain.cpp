@@ -174,6 +174,15 @@ inline short* FUN_inline_RainIndices(cIndexBufferView* p_ib)
 	return p_ib->m_unk0x10;
 }
 
+// Vector assignment through an inline helper that returns the destination (the shape of a
+// user-defined operator=, matching_rules S6 / Q1): the copy goes through a pointer of its own, so
+// the member stores around it keep their source order, as in the original.
+inline sVec3& FUN_inline_RainCopy(sVec3& p_dst, const sVec3& p_src)
+{
+	p_dst = p_src;
+	return p_dst;
+}
+
 // Empties the layer list of a mesh.
 inline void FUN_inline_RainResetLayers(sModelMeshLayers* p_layers)
 {
@@ -203,9 +212,9 @@ void cRain::VTable0x00()
 	sRainSpriteDesc desc;
 
 	m_gustTimer = -300;
-	m_pos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_prevPos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_vel = FUN_inline_Vec3(0.0f, -0.3f, 0.0f);
+	FUN_inline_RainCopy(m_pos, FUN_inline_Vec3(0.0f, 0.0f, 0.0f));
+	FUN_inline_RainCopy(m_prevPos, FUN_inline_Vec3(0.0f, 0.0f, 0.0f));
+	FUN_inline_RainCopy(m_vel, FUN_inline_Vec3(0.0f, -0.3f, 0.0f));
 	m_outside = 1;
 	m_intensity = 1.0f;
 	m_thunderTimer = g_unk0x579140 * 7;
