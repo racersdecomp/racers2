@@ -444,6 +444,7 @@ int cTornado::VTable0x18(float p_time)
 		return 1;
 	}
 	return result;
+	int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
 	int cmp2_d1 = 1; // match-only
 	int cmp2_d2 = 2; // match-only
 	int cmp2_d3 = 3; // match-only
