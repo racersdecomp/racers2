@@ -123,15 +123,19 @@ int cUnk0x4d7eb0::FUN_004d81b0(const sVec3* p_start, const sVec3* p_dir, sUnk0x4
 	inv.FUN_inline_Transform(start);
 	dir.FUN_004a4e00(inv.m_rot);
 
-	if (!m_model->FUN_004d8190(&start, &dir, p_out)) {
-		return 0;
-	}
+	int result;
 
-	m_placement.FUN_inline_Transform(p_out->m_pos);
-	p_out->m_normal.FUN_004a4e00(m_placement.m_rot);
-	p_out->m_unk0x28 = m_owner;
-	p_out->m_unk0x2c = m_owner;
-	return 1;
+	if (!m_model->FUN_004d8190(&start, &dir, p_out)) {
+		result = 0;
+	}
+	else {
+		m_placement.FUN_inline_Transform(p_out->m_pos);
+		p_out->m_normal.FUN_004a4e00(m_placement.m_rot);
+		p_out->m_unk0x28 = m_owner;
+		p_out->m_unk0x2c = m_owner;
+		result = 1;
+	}
+	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x4d8300
