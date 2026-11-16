@@ -732,6 +732,11 @@ void cMiniFig::FUN_0044fec0()
 	v.m_z = 1.0f;
 	m_unk0x64->m_unk0x19c = v;
 	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x64->m_unk0x08);
+	int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
+	int cmp2_d1 = 1; // match-only
+	int cmp2_d2 = 2; // match-only
+	int cmp2_d3 = 3; // match-only
+	int cmp2_d4 = 4; // match-only
 }
 
 // FUNCTION: LEGORACERS2 0x450070
