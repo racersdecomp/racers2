@@ -710,10 +710,9 @@ float cSpline::FUN_004d1a70()
 // FUNCTION: LEGORACERS2 0x4d1aa0
 float cSpline::FUN_004d1aa0(int p_index, float p_t, float p_t0, int p_store)
 {
-	float total = 0.0f;
 	if (p_t == 0.0f) {
 		if (p_store != 0) {
-			m_points[p_index].m_length = 0;
+			m_points[p_index].m_length = 0.0f;
 		}
 
 		return 0.0f;
@@ -725,84 +724,88 @@ float cSpline::FUN_004d1aa0(int p_index, float p_t, float p_t0, int p_store)
 
 	m_unk0x6c = p_index;
 	sSplinePoint* point = &m_points[p_index];
-	sVec3 prev = point->m_pos;
+	sVec3 delta = point->m_pos;
 	int next = p_index + 1;
-	if (m_count <= next) {
-		if (m_closed == 0) {
-			next = m_count - 1;
+	if (next >= m_count) {
+		if (m_closed != 0) {
+			next = 0;
 		}
 		else {
-			next = 0;
+			next = m_count - 1;
 		}
 	}
 
 	if (next == p_index) {
 		if (p_store != 0) {
-			point->m_length = 0;
+			point->m_length = 0.0f;
 		}
 
 		return 0.0f;
 	}
 
 	sSplinePoint* other = &m_points[next];
-	if ((point->m_flags & 1) == 0) {
-		static float step = 0.0625f;
-		float s = p_t0;
-		int i = 0;
-		int inRange = 1;
-		if (p_t0 < p_t) {
-			sVec3* cache = m_cache;
-			float* cacheLen = m_cacheLen;
-			do {
-				float seg;
-				s = step + s;
-				if (p_t < s) {
-					inRange = 0;
-					s = p_t;
-				}
-
-				if (m_unk0x70 < i || !inRange) {
-					sVec3 cur;
-					FUN_004d0f60(&cur, p_index, s);
-					float dx = cur.m_x - prev.m_x;
-					float dy = cur.m_y - prev.m_y;
-					float dz = cur.m_z - prev.m_z;
-					prev = cur;
-					seg = (float) sqrt(dy * dy + (dz * dz + dx * dx));
-					if (inRange) {
-						*cache = cur;
-						*cacheLen = seg;
-						m_unk0x70 = i;
-					}
-				}
-				else {
-					prev = *cache;
-					seg = *cacheLen;
-				}
-
-				total = total + seg;
-				i++;
-				cache++;
-				cacheLen++;
-			} while (s < p_t);
-		}
-
+	sVec3 pos;
+	if (point->m_flags & 1) {
+		// A straight segment.
+		pos = other->m_pos;
+		pos -= delta;
+		pos *= p_t;
+		float length = (float) sqrt(pos.m_y * pos.m_y + (pos.m_z * pos.m_z + pos.m_x * pos.m_x));
 		if (p_store != 0) {
-			m_points[p_index].m_length = total;
+			point->m_length = length;
 		}
 
-		return total;
+		return length;
 	}
 
-	float dx = (other->m_pos.m_x - prev.m_x) * p_t;
-	float dy = (other->m_pos.m_y - prev.m_y) * p_t;
-	float dz = (other->m_pos.m_z - prev.m_z) * p_t;
-	float length = (float) sqrt(dy * dy + (dz * dz + dx * dx));
+	// A curve: summed in steps, the steps of the last query are cached.
+	const float k_step = 0.0625f;
+	static float step = k_step;
+	float total = 0.0f;
+	float s = p_t0;
+	pos = delta;
+	int i = 0;
+	int inRange = 1;
+	if (p_t0 < p_t) {
+		sVec3* cache = m_cache;
+		float* cacheLen = m_cacheLen;
+		do {
+			s = step + s;
+			if (s > p_t) {
+				inRange = 0;
+				s = p_t;
+			}
+
+			if (i <= m_unk0x70 && inRange) {
+				pos = *cache;
+				total = total + *cacheLen;
+			}
+			else {
+				sVec3 cur;
+				FUN_004d0f60(&cur, p_index, s);
+				delta = cur;
+				delta -= pos;
+				pos = cur;
+				float seg = (float) sqrt(delta.m_y * delta.m_y + (delta.m_z * delta.m_z + delta.m_x * delta.m_x));
+				total = seg + total;
+				if (inRange) {
+					*cache = cur;
+					*cacheLen = seg;
+					m_unk0x70 = i;
+				}
+			}
+
+			i++;
+			cache++;
+			cacheLen++;
+		} while (s < p_t);
+	}
+
 	if (p_store != 0) {
-		point->m_length = length;
+		m_points[p_index].m_length = total;
 	}
 
-	return length;
+	return total;
 }
 
 // FUNCTION: LEGORACERS2 0x4d1d90
