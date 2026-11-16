@@ -40,11 +40,14 @@ const float c_unk0x530c70 = 0.8f;
 // GLOBAL: LEGORACERS2 0x530c74
 const float c_unk0x530c74 = 0.25f;
 
-// GLOBAL: LEGORACERS2 0x530c78
-const float c_unk0x530c78 = 0.7f;
-
 // GLOBAL: LEGORACERS2 0x541c08
 const float c_unk0x541c08 = 0.5f;
+
+// (rt10) Keep this float directly before g_unk0x530c7c, as in the original: 0x43b1f0's 1-based index into the
+// name table compiles to [c_unk0x530c78 + 4 * k], and the hook harness redirects that operand by the object it
+// points at (with c_unk0x541c08 there it read the original's 0x541c0c table and crashed hooked runs).
+// GLOBAL: LEGORACERS2 0x530c78
+const float c_unk0x530c78 = 0.7f;
 
 // Names for the jump point script paths (0x43aec0) and the characters (0x43b1f0), in .rdata.
 // GLOBAL: LEGORACERS2 0x530c7c
