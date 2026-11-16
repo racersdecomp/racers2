@@ -9,5 +9,11 @@
   "max_pixels": 79,
   "pixel_slack": 40
  },
- "updated": "2026-11-15 17:25"
+ "ours_menu_visual": {
+  "draws": [],
+  "max_pixels": 0,
+  "pixel_slack": 40
+ },
+ "race_first_frame": 2568,
+ "updated": "2026-11-15 22:30 (rt6: race_first_frame)"
 }

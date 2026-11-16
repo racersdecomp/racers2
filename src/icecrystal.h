@@ -73,7 +73,11 @@ struct sIceContact {
 // VTABLE: LEGORACERS2 0x533764 cMobileBody
 class cIceCrystal : public cWeapon {
 public:
+	int VTable0x24() { return 0; }
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cIceCrystal(sGeneralMobileDesc* p_desc); // 0x485c90
+	virtual int VTable0x34(sContact* p_contact); // cMobileBody slot 0x34: forwarder to cIceCrystalBody::FUN_00486a20
 
 	void FUN_004a2f10();           // slot 4: 0x485d40
 	int VTable0x18(float p_time);  // slot 6: 0x486080

@@ -154,36 +154,26 @@ void cSkelMobile::FUN_004525b0(float p_time, int p_a)
 	mat.FUN_004a4d30(GetRot());
 	v.FUN_004a4e00(mat);
 	m_unk0x2a8 &= 0xfffffff7;
-	if (v.m_y * v.m_y + v.m_z * v.m_z + v.m_x * v.m_x < 0.001f) {
+	if ((v.m_z * v.m_z + v.m_y * v.m_y) + v.m_x * v.m_x < 0.001f) {
 		m_unk0x2a8 |= 8;
 	}
 
-	float scale = m_unk0x2f4;
-	sVec3 d;
-	d.m_x = v.m_x * p_time * scale - m_unk0xc0.m_x;
-	d.m_y = v.m_y * p_time * scale - m_unk0xc0.m_y;
-	d.m_z = v.m_z * p_time * scale - m_unk0xc0.m_z;
-	float dot = d.m_z * m_unk0x2ac.m_z + d.m_y * m_unk0x2ac.m_y + d.m_x * m_unk0x2ac.m_x;
+	v *= p_time;
+	v *= m_unk0x2f4;
+	sVec3 d = v;
+	d -= m_unk0xc0;
+	float dot = (d.m_z * m_unk0x2ac.m_z + d.m_y * m_unk0x2ac.m_y) + d.m_x * m_unk0x2ac.m_x;
 	sVec3 e = d;
-	if (dot != 0.0f && sqrt(e.FUN_00431ef0(e)) != 0.0f) {
+	if (dot != 0.0f && (float) sqrt(e.FUN_00431ef0(e)) != 0.0f) {
 		e.FUN_004a4c80();
-		e.m_x = e.m_x * dot;
-		e.m_y = e.m_y * dot;
-		e.m_z = e.m_z * dot;
-		d.m_x = d.m_x - e.m_x;
-		d.m_y = d.m_y - e.m_y;
-		d.m_z = d.m_z - e.m_z;
+		e *= dot;
+		d -= e;
 	}
 
 	float inv = 1.0f / g_unk0x5790d4;
-	sVec3 w;
-	w.m_x = inv * d.m_x;
-	w.m_y = inv * d.m_y;
-	w.m_z = inv * d.m_z;
-	float f = m_unk0x120 * 0.4f;
-	w.m_x = f * w.m_x;
-	w.m_y = w.m_y * f;
-	w.m_z = w.m_z * f;
+	sVec3 w = d;
+	w *= inv;
+	w *= m_unk0x120 * 0.4f;
 	if (p_a == 0) {
 		m_unk0x2f8 = 0;
 	}
@@ -194,29 +184,26 @@ void cSkelMobile::FUN_004525b0(float p_time, int p_a)
 
 	FUN_004c24b0(&w);
 	m_unk0x2a8 |= 0x10;
+	{
 	sVec3 a = m_unk0x2b8;
 	sVec3 b = m_unk0x2c4;
 	sVec3 c;
-	c.m_z = a.m_y * b.m_x - b.m_y * a.m_x;
+	c.m_z = b.m_x * a.m_y - a.m_x * b.m_y;
 	c.m_x = a.m_z * b.m_y - a.m_y * b.m_z;
 	c.m_y = b.m_z * a.m_x - a.m_z * b.m_x;
-	float len = sqrt(c.FUN_00431ef0(c));
+	float len = (float) sqrt(c.FUN_00431ef0(c));
 	if (len != 0.0f) {
-		float negInv = -1.0f / len;
-		c.m_x = negInv * c.m_x;
-		c.m_y = c.m_y * negInv;
-		c.m_z = c.m_z * negInv;
+		c *= -1.0f / len;
 		sVec3 n;
 		n.m_z = c.m_y * b.m_x - b.m_y * c.m_x;
 		n.m_x = c.m_z * b.m_y - c.m_y * b.m_z;
 		n.m_y = b.m_z * c.m_x - c.m_z * b.m_x;
-		float nlen = sqrt(n.m_y * n.m_y + n.m_z * n.m_z + n.m_x * n.m_x);
+		float nlen = (float) sqrt((n.m_y * n.m_y + n.m_z * n.m_z) + n.m_x * n.m_x);
 		if (nlen != 0.0f) {
-			float nInv = 1.0f / nlen;
-			m_unk0x2b8.m_x = n.m_x * nInv;
-			m_unk0x2b8.m_y = n.m_y * nInv;
-			m_unk0x2b8.m_z = n.m_z * nInv;
+			n *= 1.0f / nlen;
+			m_unk0x2b8 = n;
 		}
+	}
 	}
 
 	if (m_unk0x2e8 != 0) {

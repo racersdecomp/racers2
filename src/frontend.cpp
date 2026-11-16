@@ -393,6 +393,7 @@ unsigned int cFrontEnd::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord*
 		return 0;
 	}
 	m_unk0x1a4 = 1;
+	unsigned int result;
 	int active = 1;
 	if (depth == 0 && m_unk0x208 == 0) {
 		active = 0;
@@ -436,7 +437,7 @@ unsigned int cFrontEnd::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord*
 	if (m_unk0x208 != 0 && ok != 0) {
 		// A pop-up choice page is open: it takes the input.
 		int choice = -1;
-		unsigned int result = 0;
+		result = 0;
 		int r = m_unk0x20c->VTable0x10(&choice, &rect);
 		int handled = 1;
 		if ((rect.m_pressed & 1) != 0 || r == 2) {
@@ -453,15 +454,18 @@ unsigned int cFrontEnd::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord*
 			int mode = m_unk0x214;
 			m_unk0x208 = 0;
 			m_unk0x214 = -1;
-			if (mode == 0) {
+			switch (mode) {
+			case 0:
 				result = (m_unk0x210 != 0) ? 5 : 0;
-			} else if (mode == 1) {
+				break;
+			case 1:
 				if (m_unk0x210 != 0) {
 					g_unk0x554484->FUN_00411690();
 					FUN_0041de70(1);
 					m_unk0x1d8 = 4;
 				}
-			} else if (mode == 2) {
+				break;
+			case 2:
 				if (m_unk0x210 != 0) {
 					g_unk0x53e3c0->m_unk0x1a70[0] = 0;
 					g_unk0x53e3c0->m_unk0x1a70[1] = 0;
@@ -471,8 +475,10 @@ unsigned int cFrontEnd::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord*
 					FUN_0041de70(1);
 					m_unk0x1d8 = 1;
 				}
-			} else {
+				break;
+			default:
 				result = 0xe;
+				break;
 			}
 		}
 		if (choice != -1) {
@@ -483,8 +489,8 @@ unsigned int cFrontEnd::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord*
 	if (m_numTexts == 0 && m_state == 0) {
 		return 0;
 	}
-	int clickLeft = 0;
-	int clickRight = 0;
+	int clickLeft;
+	int clickRight;
 	if (ok != 0) {
 		int sel;
 		if (m_depth == 0) {
@@ -499,8 +505,11 @@ unsigned int cFrontEnd::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord*
 		} else if ((rect.m_stickPressed & 4) != 0) {
 			step = -1;
 		}
+		clickLeft = 0;
+		clickRight = 0;
 		int move;
-		if (mouse == 0 || mouse->m_enabled == 0) {
+		// The original reads the cursor here without a null check.
+		if (mouse->m_enabled == 0) {
 			mouse = 0;
 			move = step;
 		} else {
@@ -518,9 +527,7 @@ unsigned int cFrontEnd::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord*
 			}
 			float pos[2];
 			mouse->FUN_00424130((sVec2*) pos);
-			float dx = (float) fabs(m_unk0x220 - pos[0]);
-			float dy = (float) fabs(m_unk0x224 - pos[1]);
-			if (0.0001f < dx || 0.0001f < dy) {
+			if (FUN_inline_AbsBits(m_unk0x220 - pos[0]) > 0.0001f || FUN_inline_AbsBits(m_unk0x224 - pos[1]) > 0.0001f) {
 				if (m_unk0x228 != -1) {
 					move = m_unk0x228 - sel;
 				} else {
@@ -578,13 +585,16 @@ unsigned int cFrontEnd::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord*
 				goto finish;
 			}
 		}
-		if (m_screen == 0x23 || m_screen == 0x24) {
+		switch (m_screen) {
+		case 0x23:
+		case 0x24:
 			if ((rect.m_pressed & 0x42) != 0) {
 				FUN_0041dcc0(0, 1);
 				FUN_00423000(1);
 				m_unk0x1d8 = 7;
 			}
-		} else if (m_screen == 1) {
+			break;
+		case 1:
 			if ((rect.m_pressed & 0x42) != 0) {
 				int old;
 				if (m_depth == 0) {
@@ -599,17 +609,19 @@ unsigned int cFrontEnd::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord*
 					FUN_00423000(0);
 				}
 			}
+			break;
 		}
 	}
 finish:
 	FUN_00422c60(&rect);
+	result = 0;
 	if (m_state != 0) {
-		return FUN_0041d100(p_dt);
+		result = FUN_0041d100(p_dt);
 	}
-	if (mouse != 0 && m_unk0x228 != -1) {
+	else if (mouse != 0 && m_unk0x228 != -1) {
 		mouse->FUN_00424160(1);
 	}
-	return 0;
+	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x41d100
@@ -683,6 +695,11 @@ void cFrontEnd::FUN_0041d1e0(int p_flag)
 
 // Lays out (p_a == 0: measures only) or places (p_a == 1) the texts and the sprite of the current
 // screen at p_pos; p_size receives the extent.
+/// A 24-byte record (name + lap time) copied out of the records table.
+struct sFeRecord24 {
+	int m_v[6];
+};
+
 // FUNCTION: LEGORACERS2 0x41d360
 void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_size)
 {
@@ -691,8 +708,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 	}
 	char* table = (char*) g_unk0x554488;
 	if (p_a == 0) {
-		p_size[0] = 0.0f;
-		p_size[1] = 0.0f;
+		*(sVec2*) p_size = sVec2(0.0f, 0.0f);
 	}
 	float top = 0.0f;
 	sFrontEndPoint ext;
@@ -702,38 +718,18 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 	sFeTex5 tex;
 	float yoff;
 	sFrontEndPoint at;
-	int name[6];
+	sFeRecord24 name;
 	int id;
 	switch (m_screen) {
-	case 0xd:
-	case 0xe:
-		tex = *(sFeTex5*) (table + 0xd4c);
-		ext.m_x = 0.125f;
-		ext.m_y = 0.16666667f;
-		yoff = 0.0f;
-		break;
-	case 0x1a: {
-		cMenuList* page = (cMenuList*) m_pages[17];
-		float* box = (float*) &page->m_boundsMin;
-		float x0 = box[0];
-		float y0 = box[1];
-		p_size[0] = box[2];
-		p_size[1] = box[3];
-		p_size[0] = p_size[0] - x0;
-		p_size[1] = p_size[1] - y0;
-		top = p_size[1] + p_pos[1];
-		at.m_x = p_size[0] * 0.5f + p_pos[0];
-		at.m_y = p_pos[1];
-		page->FUN_00417450((sVec2*) &at);
-		goto measure;
-	}
 	case 0x1c: {
-		sGameState* state = g_unk0x53e3c0;
-		at.m_x = p_size[0] * 0.5f + p_pos[0];
-		at.m_y = p_pos[1];
+		at = *(sVec2*) p_pos;
+		at.m_x = p_size[0] * 0.5f + at.m_x;
 		count = 10;
 		cOverlayText* title = m_texts[9];
-		switch (state->m_unk0x08) {
+		switch (g_unk0x53e3c0->m_unk0x08) {
+		case -1:
+			id = 0x69;
+			break;
 		case 0:
 			id = 0x68;
 			break;
@@ -743,9 +739,6 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 		case 5:
 			id = 0x6a;
 			break;
-		case -1:
-			id = 0x69;
-			break;
 		default:
 			id = -1;
 			break;
@@ -753,27 +746,26 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 		title->FUN_004b3b10(id, 9, 0);
 		title->FUN_004b3e50(g_unk0x5302ac);
 		title->FUN_004b3d40((sVec2*) &at, -1);
+		sGameState* state = g_unk0x53e3c0;
 		int index = state->m_unk0x0c;
 		if (state->m_unk0x08 == 2) {
 			index = state->m_kind[state->m_unk0x1a70[0]];
 		}
-		ext.m_x = 0.125f;
-		ext.m_y = 0.16666667f;
-		yoff = 0.02f;
 		tex = *(sFeTex5*) (table + 0x147c + index * 0x14);
+		ext = sVec2(0.125f, 0.16666667f);
+		yoff = 0.02f;
 		if ((state->m_unk0x08 == 5 || state->m_unk0x08 == -1) && p_c >= 0 && p_c <= 4) {
-			at.m_x = p_size[0] * 0.5f + p_pos[0];
-			at.m_y = p_pos[1] + g_unk0x530384;
+			at = *(sVec2*) p_pos;
+			at.m_x = p_size[0] * 0.5f + at.m_x;
+			at.m_y += g_unk0x530384;
 			cOverlayText* label = m_texts[10];
 			label->FUN_004b3b10(0xa6, 5, 0);
 			label->FUN_004b3e50(g_unk0x5302ac);
 			label->FUN_004b3d40((sVec2*) &at, -1);
 			at.m_y = at.m_y + 0.02f;
-			int* record = (int*) g_unk0x53e3bc->FUN_inline_Records()->FUN_0040afc0(state->m_unk0x0c, p_c + 1);
-			for (int i = 0; i < 6; i++) {
-				name[i] = record[i];
-			}
-			sLapTimeString timeText(*(float*) &name[5], ':');
+			name = *(sFeRecord24*) g_unk0x53e3bc->FUN_inline_Records()->FUN_0040afc0(
+				g_unk0x53e3c0->m_unk0x0c, p_c + 1);
+			sLapTimeString timeText(*(float*) &name.m_v[5], ':');
 			cOverlayText* time = m_texts[11];
 			time->FUN_004b3b70(timeText.m_text, 5, 0);
 			time->FUN_004b3e50(g_unk0x5302ac);
@@ -781,7 +773,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 			at.m_y = at.m_y + 0.03f;
 			count = 0xd;
 			cOverlayText* who = m_texts[12];
-			who->FUN_004b3980((const wchar_t*) name, 1, 0);
+			who->FUN_004b3980((const wchar_t*) name.m_v, 1, 0);
 			who->FUN_004b3e50(g_unk0x5302ac);
 			who->FUN_004b3d40((sVec2*) &at, -1);
 		} else {
@@ -794,18 +786,15 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 	}
 	case 0x1e: {
 		sGameState* state = g_unk0x53e3c0;
-		ext.m_x = 0.125f;
-		ext.m_y = 0.16666667f;
-		yoff = 0.0f;
 		tex = *(sFeTex5*) (table + 0x147c + state->m_unk0x0c * 0x14);
+		ext = sVec2(0.125f, 0.16666667f);
+		yoff = 0.0f;
 		if (p_c >= 0 && p_c <= 4) {
-			at.m_x = p_size[0] * 0.5f + p_pos[0];
-			at.m_y = p_pos[1] + 0.16666667f;
-			int* record = (int*) g_unk0x53e3bc->FUN_inline_Records()->FUN_0040afe0(state->m_unk0x0c, p_c);
-			for (int i = 0; i < 6; i++) {
-				name[i] = record[i];
-			}
-			sLapTimeString timeText(*(float*) &name[5], ':');
+			at = *(sVec2*) p_pos;
+			at.m_x = p_size[0] * 0.5f + at.m_x;
+			at.m_y = at.m_y + 0.16666667f;
+			name = *(sFeRecord24*) g_unk0x53e3bc->FUN_inline_Records()->FUN_0040afe0(state->m_unk0x0c, p_c);
+			sLapTimeString timeText(*(float*) &name.m_v[5], ':');
 			count = 10;
 			cOverlayText* text = m_texts[9];
 			text->FUN_004b3b10(0xaf, 5, 0);
@@ -817,30 +806,41 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 		}
 		break;
 	}
+	case 0x1a: {
+		cMenuList* page = (cMenuList*) m_pages[17];
+		sVec2 min = page->m_boundsMin;
+		*(sVec2*) p_size = page->m_boundsMax;
+		p_size[0] = p_size[0] - min.m_x;
+		p_size[1] = p_size[1] - min.m_y;
+		top = p_size[1] + p_pos[1];
+		at = *(sVec2*) p_pos;
+		at.m_x = p_size[0] * 0.5f + at.m_x;
+		page->FUN_00417450((sVec2*) &at);
+		goto measure;
+	}
 	case 0x22: {
-		sGameState* state = g_unk0x53e3c0;
-		at.m_x = p_size[0] * 0.5f + p_pos[0];
-		at.m_y = p_pos[1];
+		at = *(sVec2*) p_pos;
+		at.m_x = p_size[0] * 0.5f + at.m_x;
 		count = 10;
 		cOverlayText* title = m_texts[9];
-		switch (state->m_unk0x08) {
+		switch (g_unk0x53e3c0->m_unk0x08) {
+		case -1:
+			id = 0x69;
+			break;
 		case 0:
 			id = 0x68;
 			break;
 		case 2:
 			id = 0x78;
 			break;
-		case 3:
-			id = 0x79;
+		case 5:
+			id = 0x6a;
 			break;
 		case 4:
 			id = 0x141;
 			break;
-		case 5:
-			id = 0x6a;
-			break;
-		case -1:
-			id = 0x69;
+		case 3:
+			id = 0x79;
 			break;
 		default:
 			id = -1;
@@ -849,16 +849,18 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 		title->FUN_004b3b10(id, 9, 0);
 		title->FUN_004b3e50(g_unk0x5302ac);
 		title->FUN_004b3d40((sVec2*) &at, -1);
-		ext.m_x = 0.125f;
-		ext.m_y = 0.16666667f;
-		yoff = 0.02f;
+		sGameState* state = g_unk0x53e3c0;
 		tex = *(sFeTex5*) (table + 0x147c + state->m_unk0x0c * 0x14);
-		at.m_x = p_size[0] * 0.5f + p_pos[0];
-		at.m_y = p_pos[1] + g_unk0x530384;
-		if (state->m_unk0x08 != 3) {
+		ext = sVec2(0.125f, 0.16666667f);
+		yoff = 0.02f;
+		at = *(sVec2*) p_pos;
+		at.m_x = p_size[0] * 0.5f + at.m_x;
+		at.m_y += g_unk0x530384;
+		int type = state->m_unk0x08;
+		if (type != 3) {
 			char digits[4];
 			digits[0] = 0;
-			if (state->m_unk0x08 == 4) {
+			if (type == 4) {
 				id = (state->m_unk0x10 != 1) + 0xad;
 			} else {
 				int base;
@@ -880,7 +882,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 					break;
 				}
 				id = base - 1 + state->m_unk0x10;
-				if (state->m_unk0x08 != 5) {
+				if (type != 5) {
 					int value = ((int*) g_unk0x53e3bc)[state->m_unk0x10 + (state->m_unk0x0c + 2) * 5];
 					digits[0] = (char) (value / 10 % 10 + '0');
 					digits[1] = (char) (value % 10 + '0');
@@ -898,27 +900,33 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 		}
 		break;
 	}
+	case 0xd:
+	case 0xe:
+		tex = *(sFeTex5*) (table + 0xd4c);
+		ext = sVec2(0.125f, 0.16666667f);
+		yoff = 0.0f;
+		break;
 	default:
 		return;
 	}
 	if (tex.m_v[0] != -1) {
-		at.m_x = p_pos[0];
-		at.m_y = p_pos[1];
-		if (p_a == 0) {
-			if (p_size[0] < ext.m_x) {
-				p_size[0] = ext.m_x;
-			}
-			float bottom = at.m_y + yoff + ext.m_y;
-			if (0.0f < bottom) {
-				top = bottom;
-			}
-		} else {
+		at = *(sVec2*) p_pos;
+		float y = at.m_y + yoff;
+		if (p_a != 0) {
 			at.m_x = p_size[0] * 0.5f + at.m_x;
-			at.m_y = ext.m_y * 0.5f + (at.m_y + yoff);
+			at.m_y = ext.m_y * 0.5f + y;
 			m_sprite->FUN_004b2e40((sVec2*) &at);
 			m_sprite->FUN_004b2f30((sVec2*) &ext);
 			*(sFeTex5*) &m_sprite->m_desc.m_texture = tex;
 			m_sprite->FUN_004b2e20(1);
+		} else {
+			if (ext.m_x > p_size[0]) {
+				p_size[0] = ext.m_x;
+			}
+			float bottom = y + ext.m_y;
+			if (bottom > 0.0f) {
+				top = bottom;
+			}
 		}
 	}
 measure:
@@ -926,10 +934,9 @@ measure:
 		cOverlayText** text = &m_texts[9];
 		for (int n = count - 9; n != 0; n--, text++) {
 			if ((*text)->m_text[0] != 0) {
-				sFrontEndPoint lo;
 				sFrontEndPoint hi;
-				(*text)->FUN_004b3f30((sVec2*) &lo, (sVec2*) &hi);
-				float width = hi.m_x - lo.m_x;
+				(*text)->FUN_004b3f30((sVec2*) &at, (sVec2*) &hi);
+				float width = hi.m_x - at.m_x;
 				if (width > p_size[0]) {
 					p_size[0] = width;
 				}

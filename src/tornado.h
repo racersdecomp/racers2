@@ -73,6 +73,8 @@ public:
 // VTABLE: LEGORACERS2 0x533848 cMobileBody
 class cTornado : public cWeapon {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cTornado(sGeneralMobileDesc* p_desc);
 
 	void FUN_004a2f10();

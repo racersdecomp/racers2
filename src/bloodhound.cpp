@@ -29,6 +29,8 @@ struct sBhStaticVec {
 	float m_z;
 };
 
+// GLOBAL: LEGORACERS2 0x533554
+const float g_unk0x533554 = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x533564
 const float g_unk0x533564 = 0.8f;
 // GLOBAL: LEGORACERS2 0x533568
@@ -175,28 +177,26 @@ void cBloodhound::FUN_004a2f10()
 		m_flags |= 2;
 	}
 	float angle = 0.0f;
+	float step = (g_unk0x533554 + g_unk0x533554) * 0.125f;
 	for (i = 0; i < 8; i++) {
 		float c = (float) cos(angle) * g_unk0x533648;
 		m_unk0x1b4[i] = c;
 		m_unk0x194[i] = c;
-		angle += (g_pi + g_pi) * 0.125f;
+		angle += step;
 	}
 	unsigned char byte = (unsigned char) FUN_inline_FloatToInt(255.0f);
 	unsigned char bytes[4];
+	bytes[3] = byte;
 	bytes[0] = byte;
 	bytes[1] = byte;
 	bytes[2] = byte;
-	bytes[3] = byte;
 	unsigned int colour = *(unsigned int*) bytes;
 	for (i = 0; i < 8; i++) {
 		sBhQuad* q = &m_unk0x1f8[i];
+		q->m_v[0].m_uv = sVec2(0.0f, 1.0f);
+		q->m_v[1].m_uv = sVec2(1.0f, 1.0f);
+		q->m_v[2].m_uv = sVec2(1.0f, 0.0f);
 		q->m_unk0x04 = 2;
-		q->m_v[0].m_u = 0.0f;
-		q->m_v[0].m_v = 1.0f;
-		q->m_v[1].m_u = 1.0f;
-		q->m_v[1].m_v = 1.0f;
-		q->m_v[2].m_u = 1.0f;
-		q->m_v[2].m_v = 0.0f;
 		q->m_v[0].m_col = colour;
 		q->m_v[1].m_col = colour;
 		q->m_v[2].m_col = colour;
@@ -592,10 +592,10 @@ int cBloodhound::FUN_00482de0()
 	m_unk0x1dc.m_x = (cross.m_z * a.m_y) - (cross.m_y * a.m_z);
 	m_unk0x1dc.m_y = (a.m_z * cross.m_x) - (cross.m_z * a.m_x);
 	m_unk0x1dc.FUN_004a4c80();
-	sVec3 aim;
-	aim.m_x = a.m_x + a.m_x + m_unk0x1dc.m_x + m_unk0x1dc.m_x + np.m_x;
-	aim.m_y = a.m_y + a.m_y + m_unk0x1dc.m_y + m_unk0x1dc.m_y + np.m_y;
-	aim.m_z = a.m_z + a.m_z + m_unk0x1dc.m_z + m_unk0x1dc.m_z + np.m_z;
+	sVec3 aim; // rt6: the original's grouping (race culprit)
+	aim.m_x = (a.m_x + a.m_x) + ((m_unk0x1dc.m_x + m_unk0x1dc.m_x) + np.m_x);
+	aim.m_y = (a.m_y + a.m_y) + ((m_unk0x1dc.m_y + m_unk0x1dc.m_y) + np.m_y);
+	aim.m_z = (a.m_z + a.m_z) + ((m_unk0x1dc.m_z + m_unk0x1dc.m_z) + np.m_z);
 	FUN_00483110(&aim, 0);
 	if (target != 0) {
 		sVec3 tp = *((cGeneralMobile*) target)->GetPos();
@@ -603,7 +603,7 @@ int cBloodhound::FUN_00482de0()
 		float dx = tp.m_x - mine->m_x;
 		float dy = tp.m_y - mine->m_y;
 		float dz = tp.m_z - mine->m_z;
-		if (dx * dx + dy * dy + dz * dz < g_unk0x533588) {
+		if (((dz * dz) + (dy * dy)) + (dx * dx) < g_unk0x533588) {
 			return 1;
 		}
 	}
@@ -649,7 +649,7 @@ void cBloodhound::FUN_00483110(sVec3* p_target, int p_mode)
 	d.m_y = d.m_y - mine->m_y;
 	d.m_z = d.m_z - mine->m_z;
 	d.FUN_004a4c80();
-	float dot = d.m_z * fwd.m_z + d.m_y * fwd.m_y + d.m_x * fwd.m_x;
+	float dot = ((d.m_z * fwd.m_z) + (d.m_y * fwd.m_y)) + (d.m_x * fwd.m_x);
 	float cosLimit;
 	float sinLimit;
 	if (p_mode != 0) {
@@ -744,4 +744,9 @@ int cBloodhound::VTable0x64(int* p_out)
 	}
 	*p_out = (int) m_unk0x4cc;
 	return 1;
+}
+
+void cBloodhound::Body0x3c(int p_a, int p_b)
+{
+	((cBloodhoundBody*) FUN_inline_MobileBody())->FUN_00483460((sContact*) p_a, p_b);
 }

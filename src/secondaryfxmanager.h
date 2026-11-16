@@ -13,6 +13,8 @@ typedef cScreenFade cUnk0x478bc0;
 // VTABLE: LEGORACERS2 0x533024
 class cSecondaryFXManager : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cSecondaryFXManager(sObjectDesc* p_desc);
 	~cSecondaryFXManager();
 

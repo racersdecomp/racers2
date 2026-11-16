@@ -20,8 +20,8 @@ struct sSpriteQuad {
 	float m_unk0x40;   // 0x40 only an unrotated quad (0) is clipped
 };
 
-// Clips the quad to its clip rectangle, moving the texture coordinates with it. Returns 0 when
-// nothing is left (or the quad is rotated).
-int __stdcall FUN_004fb880(sSpriteQuad* p_quad);
+// cDisplay::FUN_004fb880 (display.h) clips the quad to its clip rectangle, moving the texture
+// coordinates with it. Returns 0 when nothing is left (or the quad is rotated). A thiscall member:
+// the caller 0x4df260 sets ecx to the display (the body never reads it).
 
 #endif // SPRITECLIP_H

@@ -9,10 +9,28 @@
 // when the sun direction (the object's quaternion rotating (0, 0, 8192)) is visible.
 // Textures: game data\common\effects\common\textures\flares\{big_flare,sml_flare,sml_flare2,sml_flare3}.tga
 
+// A 4-byte colour as the init function builds it: the static flare colour table (dword constants, the
+// unused entries zeroed byte by byte) and the zero colour of the sprite descriptions.
+struct sSunFlareInitColor {
+	sSunFlareInitColor(unsigned int p_c) { *(unsigned int*) this = p_c; }
+	sSunFlareInitColor(unsigned char p_b, unsigned char p_g, unsigned char p_r, unsigned char p_a)
+		: m_b(p_b), m_g(p_g), m_r(p_r), m_a(p_a)
+	{
+	}
+	~sSunFlareInitColor() {}
+
+	unsigned char m_b; // 0x00
+	unsigned char m_g; // 0x01
+	unsigned char m_r; // 0x02
+	unsigned char m_a; // 0x03
+};
+
 // SIZE 0x1dc
 // VTABLE: LEGORACERS2 0x532b60
 class cSunFlare : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cSunFlare(sObjectDesc* p_desc); // 0x46ebc0
 
 	void FUN_004a2f10();           // 0x46ec10 init: textures, 22 sprites

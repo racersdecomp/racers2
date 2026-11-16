@@ -45,6 +45,8 @@ public:
 // VTABLE: LEGORACERS2 0x532310
 class cCinematicCamera : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cCinematicCamera(sObjectDesc* p_desc);
 	virtual void FUN_004a2f10();
 	virtual void FUN_004a2fe0();
@@ -81,6 +83,9 @@ public:
 class cCinematicNullCamera : public cCinematicCamera {
 public:
 	cCinematicNullCamera();
+	// FUNCTION: LEGORACERS2 0x49a640 FOLDED
+	virtual int VTable0x50(const sVec3* p_pos) { return 1; } // 0x49a640
+	virtual int VTable0x54() { return 0; }                    // 0x403910
 };
 
 #endif // CINEMATICCAMERA_H

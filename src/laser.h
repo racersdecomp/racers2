@@ -106,7 +106,7 @@ public:
 	int VTable0x14() { return 1; }
 	int VTable0x18(float p_time);
 	void FUN_004a2fe0();
-	void VTable0x30();
+	void FUN_004aa790();
 
 	char m_unk0x58[0x10];     // 0x58
 	sVec3 m_start;            // 0x68

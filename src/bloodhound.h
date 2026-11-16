@@ -6,6 +6,7 @@
 #include "eventnames.h"
 #include "flarelist.h"
 #include "maths.h"
+#include "overlay.h"
 #include "random.h"
 #include "sounddesc.h"
 #include "aisupervisor.h"
@@ -26,8 +27,7 @@ struct sBhVertex {
 	float m_y;          // 0x04
 	float m_z;          // 0x08
 	unsigned int m_col; // 0x0c
-	float m_u;          // 0x10
-	float m_v;          // 0x14
+	sVec2 m_uv;         // 0x10
 };
 
 // One of the eight exhaust quads (0x58 bytes), queued to the renderer as a primitive.
@@ -99,7 +99,10 @@ public:
 // VTABLE: LEGORACERS2 0x533590 cMobileBody
 class cBloodhound : public cWeapon {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cBloodhound(sGeneralMobileDesc* p_desc);
+	virtual void Body0x3c(int p_a, int p_b); // cMobileBody slot 0x3c: forwarder to cBloodhoundBody::FUN_00483460
 
 	void FUN_004a2f10();
 	int VTable0x18(float p_time);

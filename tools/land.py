@@ -16,12 +16,24 @@ selects another worktree, e.g. a scratch worktree for testing). Steps:
   4. all good -> commit the regenerated stubs (amended into the merge commit, or a new commit after a
      fast-forward), print the delta, exit 0. Anything bad -> `git reset --hard ORIG`, print a short report, exit 1.
 Nothing is ever pushed.
+
+CANDIDATE GATING (auto1): steps 2-4 run on a DETACHED HEAD (the candidate) in the integrator worktree; the branch
+that was checked out (integration) is not touched until everything passed, then it is fast-forwarded with a
+compare-and-swap `git update-ref refs/heads/<branch> NEW ORIG` and checked out again. Nobody (agents merging
+integration, `queue.sh submit`, the ship sidecar) ever sees an unverified merge, and a commit made to the branch
+during a land is never reset away: the land fails with "LAND-RESULT: MOVED ..." instead (resubmit). HEAD is
+re-attached on every exit (try/finally); a land that was killed leaves <git dir>/LR2_LAND_CANDIDATE, and the next
+land.py (or queue runner start) aborts the half merge and checks the branch out again before doing anything.
+Kill switch: the file notes/landq/NOGATE (or LR2_LAND_NOGATE=1) -> the old in-place behaviour (merge into the
+branch, reset on failure). A final machine-readable line `LAND-DETAIL: {json}` carries the full problem lists
+(the LAND-RESULT line is cut at 300 characters) for tools/shipwatch.py's auto-retry.
 """
 import os
 import re
 import shutil
 import subprocess
 import sys
+import json
 os.environ.setdefault("LR2_SLOT_CLASS", "verify")   # children (equiv.py) queue for CPU in the land class
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -60,6 +72,69 @@ def parse(out):
     return res
 
 
+MARKER = 'LR2_LAND_CANDIDATE'
+
+
+def git_dir(wt):
+    return git(wt, 'rev-parse', '--absolute-git-dir')
+
+
+def landq_dir():
+    return os.environ.get('LR2_LANDQ') or os.path.join(SHARED, 'notes', 'landq')
+
+
+def gating_on():
+    return not (os.environ.get('LR2_LAND_NOGATE') or os.path.exists(os.path.join(landq_dir(), 'NOGATE')))
+
+
+def reattach(wt, target):
+    """Leave the worktree on `target` (the branch checked out before the land): abort a half merge, check it out."""
+    if os.path.exists(os.path.join(git_dir(wt), 'MERGE_HEAD')):
+        sh(['git', 'merge', '--abort'], wt)
+    if git(wt, 'symbolic-ref', '-q', '--short', 'HEAD') != target:
+        if sh(['git', 'checkout', '-q', target], wt).returncode:
+            sh(['git', 'checkout', '-q', '-f', target], wt)
+    try:
+        os.remove(os.path.join(git_dir(wt), MARKER))
+    except OSError:
+        pass
+
+
+def heal(wt):
+    """A land that was killed mid-way (exit 143, crash) left the worktree on a detached candidate: restore the branch."""
+    p = os.path.join(git_dir(wt), MARKER)
+    if not os.path.exists(p):
+        return
+    try:
+        m = json.load(open(p))
+    except Exception:
+        m = {}
+    target = m.get('target')
+    if not target:
+        print('land: unreadable %s; leaving the worktree as it is' % p)
+        return
+    print('land: previous land (%s, pid %s) did not finish; discarding its candidate %s and checking out %s again' % (
+        m.get('branch'), m.get('pid'), git(wt, 'rev-parse', '--short', 'HEAD'), target), flush=True)
+    if os.path.exists(os.path.join(git_dir(wt), 'MERGE_HEAD')):
+        sh(['git', 'merge', '--abort'], wt)
+    sh(['git', 'reset', '-q', '--hard'], wt)
+    reattach(wt, target)
+
+
+def fold_sync(wt):
+    """build the merged tree, run `icffold.py --members --apply`; -> list of the tracked files it changed (empty: in sync)"""
+    cmp_sh = os.path.join(wt, 'tools', 'cmp.sh')
+    fold = os.path.join(wt, 'tools', 'icffold.py')
+    if not (os.path.exists(cmp_sh) and os.path.exists(fold)):
+        return []
+    before = set(git(wt, 'diff', '--name-only').splitlines())
+    p = sh(['bash', '-c', 'source tools/env.sh && tools/cmp.sh >/dev/null 2>&1 && python tools/icffold.py --members --apply'], wt)
+    if p.returncode:
+        print('  icffold: skipped (%s)' % ((p.stdout + p.stderr).strip().splitlines() or ['failed'])[-1][:200])
+        return []
+    return sorted(set(git(wt, 'diff', '--name-only').splitlines()) - before - {GEN})
+
+
 def record_fixes(wt, orig, head, tag):
     """append the per-function fix records of this land to notes/fixledger/fixes.jsonl (tools/fixledger.py); never fails a land"""
     try:
@@ -96,21 +171,48 @@ def main():
     if len(args) != 1:
         print(__doc__)
         return 2
+    heal(wt)
+    target = git(wt, 'symbolic-ref', '-q', '--short', 'HEAD')
+    gate = gating_on()
+    if gate and not target:
+        print('land: %s has a detached HEAD (no branch checked out) and no land marker; check the branch out first' % wt)
+        return 2
     branch = args[0]
     if sh(['git', 'rev-parse', '--verify', '-q', branch + '^{commit}'], wt).returncode:
         print('land: unknown branch %s' % branch)
         return 2
+    dirty = git(wt, 'status', '--porcelain', '--untracked-files=no').splitlines()
+    if dirty and all(l[3:].strip().replace(chr(92), '/') == GEN for l in dirty):
+        # only the generated stubs (a build that outlived a killed land rewrote them): every build regenerates the file
+        sh(['git', 'checkout', '--', GEN], wt)
+        print('land: discarded a leftover regenerated %s' % GEN, flush=True)
     if git(wt, 'status', '--porcelain', '--untracked-files=no'):
         print('land: %s has tracked modifications; commit or discard them first' % wt)
         return 2
     orig = git(wt, 'rev-parse', 'HEAD')
-    head_name = git(wt, 'rev-parse', '--abbrev-ref', 'HEAD')
+    head_name = target or git(wt, 'rev-parse', '--abbrev-ref', 'HEAD')
     if sh(['git', 'merge-base', '--is-ancestor', branch, 'HEAD'], wt).returncode == 0:
         print('land: %s is already contained in %s (%s)' % (branch, head_name, orig[:7]))
         return 0
-    print('land %s into %s @ %s (%s)' % (branch, head_name, orig[:7], wt), flush=True)
+    print('land %s into %s @ %s (%s)%s' % (branch, head_name, orig[:7], wt, ' on a detached candidate' if gate else ''), flush=True)
     before = parse(precheck(wt, '--static'))
+    if not gate:
+        return land_steps(wt, branch, name, nobuild, orig, before, None)
+    with open(os.path.join(git_dir(wt), MARKER), 'w') as f:
+        json.dump({'target': target, 'orig': orig, 'branch': name or branch, 'pid': os.getpid()}, f)
+    sh(['git', 'checkout', '-q', '--detach'], wt)
+    try:
+        return land_steps(wt, branch, name, nobuild, orig, before, target)
+    finally:
+        reattach(wt, target)
 
+
+def detail(**kw):
+    print('LAND-DETAIL: ' + json.dumps(kw))
+
+
+def land_steps(wt, branch, name, nobuild, orig, before, target):
+    """merge + checks + commit; target = the branch to fast-forward on success (None: merging in place, no gating)"""
     m = sh(['git', 'merge', '--no-edit', '-m', "Merge branch '%s'" % (name or branch), branch], wt)
     if m.returncode:
         files = git(wt, 'diff', '--name-only', '--diff-filter=U').splitlines()
@@ -136,12 +238,22 @@ def main():
         print('land CONFLICT: %d file(s); tree restored to %s; needs the Opus integrator:' % (len(files), orig[:7]))
         print('LAND-RESULT: CONFLICT %s' % ', '.join(os.path.basename(f) for f in files)[:200])
         print('\n'.join(report) if report else m.stdout[-600:] + m.stderr[-600:])
+        detail(kind='CONFLICT', files=files)
         return 2
     new = git(wt, 'rev-parse', 'HEAD')
     ff = len(git(wt, 'rev-list', '--parents', '-n', '1', 'HEAD').split()) == 2
     print('  merged cleanly (%s), running precheck + build ...' % ('fast-forward' if ff else 'merge commit'), flush=True)
 
     problems = []
+    full = {'precheck': {}, 'regressions': []}
+    fold_files = []
+    if not nobuild:
+        # ICF fold-annotation sync: which copy of a folded inline / compiler-generated function the linker keeps depends on
+        # the objects and link order, so after ANY merge the FOLDED annotations (and the names of SYNTHETIC folded bodies)
+        # may have to follow. Build, re-run tools/icffold.py --members --apply, and keep what it changes in the land commit.
+        fold_files = fold_sync(wt)
+        if fold_files:
+            print('  icffold: annotation update in %s' % ', '.join(fold_files), flush=True)
     delta = ''
     order_note, order_detail, equiv_note = '', [], ''
     if not nobuild:
@@ -153,11 +265,13 @@ def main():
             b = before.get(k, ('PASS', set()))
             newdet = det - b[1]
             if b[0] != 'FAIL' or newdet:
+                full['precheck'][k] = sorted(newdet)
                 problems.append('precheck %s FAIL: %s' % (k, '; '.join(sorted(newdet))[:400] or '(new)'))
         e = after.get('e')
         if e is None:
             problems.append('precheck produced no build check:\n' + out[-800:])
         elif e[0] == 'FAIL':
+            full['regressions'] = sorted(e[1])
             problems.append('build/regression: ' + '; '.join(sorted(e[1]))[:1500] if e[1] else 'build/regression check failed:\n' + out[-800:])
         lines = out.splitlines()
         for i, line in enumerate(lines):
@@ -172,6 +286,11 @@ def main():
             m = re.match(r'\[(?:FAIL|PASS)\] equiv\s+equiv on (\d+) changed functions: (.*)', line)
             if m:
                 equiv_note = 'equiv %s: %s' % (m.group(1), m.group(2)[:60])
+        # informational: slight drops of untouched functions after a declaration moved earlier in their unit (tools/tieflip.py)
+        tf = [x.strip() for x in out.splitlines() if x.startswith('       tie-flip candidate')]
+        if tf:
+            print('tie-flip candidates (notes/tieflips.tsv; tools/tieflip.py 0xADDR):')
+            print(chr(10).join('  ' + x for x in tf[:30]))
     else:
         before = {}
     if problems:
@@ -180,18 +299,30 @@ def main():
         for p in problems:
             print('  - ' + p)
         print('LAND-RESULT: REGRESSION ' + ' | '.join(problems)[:300].replace(chr(10), ' '))
+        detail(kind='REGRESSION', problems=problems, **full)
         return 1
     # regenerated stubs
     dirty = git(wt, 'status', '--porcelain', '--untracked-files=no').splitlines()
     if dirty:
-        rest = [l for l in dirty if not l.endswith('src/stubs_auto.cpp')]
-        sh(['git', 'add', 'src/stubs_auto.cpp'], wt)
+        rest = [l for l in dirty if not l.endswith('src/stubs_auto.cpp') and l[3:].replace(chr(92), '/') not in fold_files]
+        sh(['git', 'add', 'src/stubs_auto.cpp'] + fold_files, wt)
         if ff:
             sh(['git', 'commit', '-q', '-m', 'Regenerate stubs after merging %s' % branch], wt)
         else:
             sh(['git', 'commit', '-q', '--amend', '--no-edit'], wt)
         if rest:
             print('  note: other tracked files changed during the build and were left uncommitted:\n' + '\n'.join(rest))
+    if target:
+        # publish the verified candidate: fast-forward the branch only if nobody moved it during the land
+        new = git(wt, 'rev-parse', 'HEAD')
+        u = sh(['git', 'update-ref', '-m', 'land %s (verified candidate)' % (name or branch), 'refs/heads/' + target, new, orig], wt)
+        if u.returncode:
+            now_ = git(wt, 'rev-parse', '--short', 'refs/heads/' + target)
+            print('land FAILED: %s moved during the land (%s, was %s); the verified candidate %s is discarded' % (
+                target, now_, orig[:7], new[:7]))
+            print('LAND-RESULT: MOVED %s moved during the land (now %s, was %s); resubmit' % (target, now_, orig[:7]))
+            detail(kind='MOVED', target=target, now=now_, orig=orig)
+            return 1
     # the built tree is the new HEAD (only generated stubs differ): share its reccmp JSON as HEAD's base cache
     cur = os.path.join(wt, 'build', 'precheck_cur.json')
     if not nobuild and os.path.exists(cur):

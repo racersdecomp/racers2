@@ -72,6 +72,7 @@ extern float g_unk0x579114;
 // VTABLE: LEGORACERS2 0x532bcc
 class cBoulderSpitter : public cObject {
 public:
+	void FUN_004aa790() {}
 	cBoulderSpitter(sObjectDesc* p_desc); // 0x46f740
 
 	void FUN_004a2f10();

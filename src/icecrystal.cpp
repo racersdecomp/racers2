@@ -223,6 +223,13 @@ void cIceCrystal::FUN_004a2fe0()
 	g_renderer->FUN_004c0ee0(m_unk0x194, 1);
 }
 
+// Same code as cOilSlick::VTable0x58 (0x488b00), which the original's vtable shares.
+void cIceCrystal::VTable0x58(int p_a)
+{
+	cPickup::VTable0x58(p_a);
+	m_state = 3;
+}
+
 // FUNCTION: LEGORACERS2 0x485fb0
 void cIceCrystal::VTable0x5c()
 {
@@ -285,7 +292,8 @@ void cIceCrystal::FUN_004aa790()
 			sIceShard* shard = m_unk0x198;
 
 			for (int i = 16; i != 0; i--) {
-				g_renderer->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) shard, 100);
+				cUnk0x549dfcView* r = g_renderer;
+				r->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) shard, 100);
 				shard++;
 			}
 		} else {
@@ -323,9 +331,9 @@ static inline float FUN_inline_IceWobble()
 {
 	cRandom* r = FUN_004b99b0();
 	if (r->m_unk0x48 == 0) {
-		return g_unk0x52f2f0;
+		return 0.0f;
 	}
-	return (r->m_float0.FUN_inline_Next() - g_unk0x52f2d0) * 0.1f - 0.05f;
+	return (r->m_float0.FUN_inline_Next() - 1.0f) * 0.1f - 0.05f;
 }
 
 // FUNCTION: LEGORACERS2 0x486080
@@ -343,7 +351,7 @@ int cIceCrystal::VTable0x18(float p_time)
 			m_unk0x18c = t;
 			m_unk0x9d8 = (t * (1.0f / g_unk0x53373c)) * g_unk0x53374c;
 
-			if (g_unk0x53373c < t) {
+			if (t > g_unk0x53373c) {
 				m_unk0x18c = 0.0f;
 				m_unk0x188 = 3;
 				m_unk0x9d8 = g_unk0x53374c;
@@ -357,7 +365,7 @@ int cIceCrystal::VTable0x18(float p_time)
 			float t = p_time + m_unk0x18c;
 			m_unk0x18c = t;
 
-			if (g_unk0x533740 < t) {
+			if (t > g_unk0x533740) {
 				m_unk0x18c = 0.0f;
 				m_unk0x188 = 4;
 			}
@@ -368,7 +376,7 @@ int cIceCrystal::VTable0x18(float p_time)
 			m_unk0x18c = t;
 			m_unk0x9d8 = (1.0f - (1.0f / g_unk0x533744) * t) * g_unk0x53374c;
 
-			if (g_unk0x533744 < t) {
+			if (t > g_unk0x533744) {
 				VTable0x60();
 			}
 			break;
@@ -383,19 +391,16 @@ int cIceCrystal::VTable0x18(float p_time)
 				m_unk0x9d8 = 0.0f;
 			}
 
-			if (g_unk0x533748 < t) {
+			if (t > g_unk0x533748) {
 				VTable0x60();
 			}
 
 			float fade = 2.0f - (2.0f / g_unk0x533744) * m_unk0x18c;
-			if (g_unk0x52f2d0 < fade) {
+			if (fade > 1.0f) {
 				fade = 1.0f;
 			}
 
-			float scaled = fade * g_unk0x52f89c;
-			int fadeInt;
-			__asm { fld scaled }
-			__asm { fistp fadeInt }
+			int fadeInt = FUN_inline_FloatToInt(fade * 255.0f);
 			unsigned char col[4];
 			col[3] = (unsigned char) fadeInt;
 			col[0] = (unsigned char) fadeInt;
@@ -404,32 +409,38 @@ int cIceCrystal::VTable0x18(float p_time)
 			m_unk0x9f4 = *(int*) col;
 
 			sIceShard* shard = m_unk0x198;
+			sVec3* vel = &m_unk0xc0;
 			for (int i = 16; i != 0; i--) {
 				sIceVertex* v = shard->FUN_inline_Vertices();
-				m_unk0xc0 = shard->m_unk0x70;
-				m_unk0xc0.m_x = p_time * m_unk0xc0.m_x;
-				m_unk0xc0.m_y = p_time * m_unk0xc0.m_y;
-				m_unk0xc0.m_z = p_time * m_unk0xc0.m_z;
+				*vel = shard->m_unk0x70;
+				vel->m_x = p_time * vel->m_x;
+				vel->m_y = p_time * vel->m_y;
+				vel->m_z = p_time * vel->m_z;
 
-				float sinA = shard->m_unk0x7c;
 				float cosA = shard->m_unk0x80;
+				float sinA = shard->m_unk0x7c;
 				sVec3 pivot = shard->m_unk0x58;
 
 				for (int j = 0; j < 3; j++) {
-					sVec3 d;
-					d.m_x = v[j].m_pos.m_x - shard->m_unk0x58.m_x;
-					d.m_y = v[j].m_pos.m_y - shard->m_unk0x58.m_y;
-					d.m_z = v[j].m_pos.m_z - shard->m_unk0x58.m_z;
-					float ny = d.m_y * cosA - d.m_z * sinA;
-					float nz = d.m_z * cosA + d.m_y * sinA;
-					v[j].m_pos.m_x = (d.m_x + pivot.m_x) + m_unk0xc0.m_x;
-					v[j].m_pos.m_y = (pivot.m_y + ny) + m_unk0xc0.m_y;
-					v[j].m_pos.m_z = (pivot.m_z + nz) + m_unk0xc0.m_z;
+					sVec3 d = v[j].m_pos;
+					d.m_x = d.m_x - shard->m_unk0x58.m_x;
+					d.m_y = d.m_y - shard->m_unk0x58.m_y;
+					d.m_z = d.m_z - shard->m_unk0x58.m_z;
+					float y = d.m_y;
+					d.m_y = y * cosA - d.m_z * sinA;
+					d.m_z = d.m_z * cosA + y * sinA;
+					d.m_x = d.m_x + pivot.m_x;
+					d.m_y = pivot.m_y + d.m_y;
+					d.m_z = pivot.m_z + d.m_z;
+					d.m_x = d.m_x + vel->m_x;
+					d.m_y = d.m_y + vel->m_y;
+					d.m_z = d.m_z + vel->m_z;
+					v[j].m_pos = d;
 				}
 
-				shard->m_unk0x58.m_x = m_unk0xc0.m_x + shard->m_unk0x58.m_x;
-				shard->m_unk0x58.m_y = m_unk0xc0.m_y + shard->m_unk0x58.m_y;
-				shard->m_unk0x58.m_z = m_unk0xc0.m_z + shard->m_unk0x58.m_z;
+				shard->m_unk0x58.m_x = vel->m_x + shard->m_unk0x58.m_x;
+				shard->m_unk0x58.m_y = vel->m_y + shard->m_unk0x58.m_y;
+				shard->m_unk0x58.m_z = vel->m_z + shard->m_unk0x58.m_z;
 				shard->m_unk0x70.m_y = g_unk0x5790cc * p_time + shard->m_unk0x70.m_y;
 				v[0].m_color = m_unk0x9f4;
 				v[1].m_color = m_unk0x9f4;
@@ -568,4 +579,9 @@ int cIceCrystalBody::FUN_00486a20(sIceContact* p_contact)
 	other->VTable0x3c(&g_hitAnIceSpike, FUN_inline_Crystal());
 	FUN_inline_Crystal()->FUN_00486700();
 	return 0;
+}
+
+int cIceCrystal::VTable0x34(sContact* p_contact)
+{
+	return ((cIceCrystalBody*) FUN_inline_MobileBody())->FUN_00486a20((sIceContact*) p_contact);
 }

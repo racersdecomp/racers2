@@ -274,7 +274,7 @@ void cGfMenuC::FUN_004126e0(int p_centre, int p_main, int p_fade)
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x412770
+/// FUNCTION: LEGORACERS2 0x412770
 void cGfMenuC::FUN_00412770(float p_time)
 {
 	if (m_enabled && m_loaded) {
@@ -304,8 +304,12 @@ void cGfMenuC::FUN_00412770(float p_time)
 		if (m_fading) {
 			m_fadeTimer = m_fadeTimer - p_time;
 			if (m_fadeTimer <= 0.0f) {
+				int show = 0;
 				m_fading = 0;
-				FUN_004126e0(m_mode == 0, 0, 1);
+				if (m_mode == 0) {
+					show = 1;
+				}
+				FUN_004126e0(show, 0, 1);
 			}
 			int fade = FUN_inline_MenuFloatToInt(1.0f / c_unk0x52fa2c * m_fadeTimer * 255.0f);
 			alpha = (unsigned char) fade;
@@ -355,13 +359,10 @@ void cGfMenuC::FUN_00412770(float p_time)
 
 			int moving;
 			float scale;
-			if (away <= 0.01f) {
-				moving = 0;
-			}
-			else {
+			if (away > 0.01f) {
 				float step = g_unk0x55e650 * p_time;
 				moving = 1;
-				if (FUN_inline_AbsBits(step) >= away) {
+				if (away < FUN_inline_AbsBits(step)) {
 					m_angle = m_target;
 				}
 				else {
@@ -372,11 +373,11 @@ void cGfMenuC::FUN_00412770(float p_time)
 						} while (target < m_angle);
 					}
 					float dir;
-					if (3.1415927f <= target - m_angle) {
-						dir = -1.0f;
+					if (target - m_angle < 3.1415927f) {
+						dir = 1.0f;
 					}
 					else {
-						dir = 1.0f;
+						dir = -1.0f;
 					}
 					float angle = dir * step + m_angle;
 					m_angle = angle;
@@ -387,6 +388,9 @@ void cGfMenuC::FUN_00412770(float p_time)
 						m_angle = m_angle - (g_pi + g_pi);
 					}
 				}
+			}
+			else {
+				moving = 0;
 			}
 
 			m_blinkTimer = m_blinkTimer - p_time;
@@ -408,15 +412,17 @@ void cGfMenuC::FUN_00412770(float p_time)
 					m_icons[i]->FUN_004b2e40(&pos);
 					if (i == m_blink) {
 						float t;
-						if (m_blinkTimer <= c_unk0x52fa48) {
-							t = m_blinkTimer;
+						if (m_blinkTimer > c_unk0x52fa48) {
+							t = (c_unk0x52fa48 + c_unk0x52fa48) - m_blinkTimer;
 						}
 						else {
-							t = (c_unk0x52fa48 + c_unk0x52fa48) - m_blinkTimer;
+							t = m_blinkTimer;
 						}
 						scale = (((c_unk0x52fa4c - 1.0f) / c_unk0x52fa48) * t + 1.0f) * scale;
 					}
-					sVec2 size(g_unk0x55e648.m_x * scale, g_unk0x55e648.m_y * scale);
+					sVec2 size = g_unk0x55e648;
+					size.m_x = g_unk0x55e648.m_x * scale;
+					size.m_y = size.m_y * scale;
 					m_icons[i]->FUN_004b2f30(&size);
 					unsigned char a;
 					if (m_fading) {
@@ -426,8 +432,10 @@ void cGfMenuC::FUN_00412770(float p_time)
 						a = 255;
 					}
 					m_icons[i]->FUN_004b3050(a);
-					pos.m_x = pos.m_x + size.m_x * g_unk0x55e620.m_x;
-					pos.m_y = pos.m_y + g_unk0x55e620.m_y * size.m_y;
+					sVec2 off = size;
+					off.m_x = off.m_x * g_unk0x55e620.m_x;
+					off.m_y = g_unk0x55e620.m_y * off.m_y;
+					pos += off;
 					m_shadows[i]->FUN_004b2e40(&pos);
 					m_shadows[i]->FUN_004b2f30(&size);
 					m_shadows[i]->FUN_004b3050((unsigned char) (a >> 1));

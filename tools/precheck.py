@@ -20,8 +20,15 @@ Checks (each prints PASS / FAIL / INFO with file:line details; the exit code is 
   g  no generated stub (src/stubs_auto.cpp) named FUN_<address> for an address that a FUNCTION annotation
      implements elsewhere ("view class shadowing": the stub silently replaces the real function for
      callers that use the view class)
+  h  no address that had a real FUNCTION body at the base is now a generated (empty) or hand STUB annotation:
+     `inline`-ing / deleting an annotated function makes autostub write an empty stub for other units' callers
+  t  (INFO) slight drops of functions whose own source did not change, with a declaration added/removed earlier in the unit or
+     in an included header: labelled `tie-flip candidate`, appended to <shared>/notes/tieflips.tsv (see tools/tieflip.py)
   f  functions below 70% that this branch annotates (lines added since the base; --all-low: all)
      and that have no CLOSE-REVIEWED / REVIEWED-OK mark in the --notes file (INFO without --notes)
+  spec  when docs/spec/ (or tools/speclint.py) changed since the base or in the working tree: tools/speclint.py
+     must pass (no addresses, placeholder identifiers, C/asm code fences, code vocabulary or links out of the
+     clean-room specification set; see docs/spec/CONTRIBUTING.md). Runs with the static checks.
   order  (WARN only, never FAILs) tools/ordercheck.py on the functions whose source changed vs the base and are
      below 100%: a memory load/store that crossed a call in a different direction than in the original (automated
      statement moves can raise the score while contradicting the original's order; equiv.py cannot see it).
@@ -362,6 +369,156 @@ def check_g(anns, src_root):
 	report('g', 'FAIL' if bad else 'PASS', 'generated stubs shadowing an implemented function: %d' % len(bad), bad)
 
 
+# ------------------------------------------------------------------ h: real function became an empty stub
+
+def check_h(anns, base_sha, src_root, label='h'):
+	"""Every address that had a FUNCTION annotation (a real body) at the base and is now a STUB annotation - the
+	generated stubs of src/stubs_auto.cpp or a hand-written // STUB: - is lost behaviour: typically someone made
+	the function `inline` (or deleted the body) and tools/autostub.py wrote an EMPTY out-of-line stub for the callers
+	in other units. FAIL, naming the function and the commit that removed the body."""
+	out = git('grep', '-h', '-I', '-E', r'^\s*// FUNCTION: LEGORACERS2 0x[0-9a-fA-F]+', base_sha, '--', 'src', 'third_party', check=False)
+	base_fn = {int(m, 16) for m in re.findall(r'LEGORACERS2 (0x[0-9a-fA-F]+)', out)}
+	stub_file = os.path.normcase(os.path.abspath(os.path.join(src_root, 'stubs_auto.cpp')))
+	cur_fn = {a for p, n, k, a, r in anns if k == 'FUNCTION'}
+	bad = []
+	stubs = [(p, n, k, a, r) for p, n, k, a, r in anns if k == 'STUB']
+	# generated stubs of functions that are annotated elsewhere carry no // STUB: line, only the autostub marker:
+	#   // autostub: ?FUN_004e0d40@cDisplay@@QAEXHHH@Z - 0x4e0d40 is annotated at src/displayrender.cpp:2004
+	if os.path.exists(stub_file):
+		with open(stub_file, encoding='latin-1') as f:
+			for n, text in enumerate(f, 1):
+				m = re.match(r'// autostub: .*?FUN_([0-9a-f]{8})@', text) or re.match(r'// autostub: .* - (0x[0-9a-f]+) is annotated', text)
+				if m:
+					stubs.append((stub_file, n, 'STUB', int(m.group(1), 16), ''))
+	# already (empty) stubs at the base are not new losses (e.g. the folded shared bodies)
+	bst = git('show', base_sha + ':src/stubs_auto.cpp', check=False)
+	base_stub = {int(m, 16) for m in re.findall(r'(?m)^// autostub: .*?FUN_([0-9a-f]{8})@', bst)}
+	base_stub |= {int(m, 16) for m in re.findall(r'STUB: LEGORACERS2 (0x[0-9a-f]+)', bst)}
+	base_stub |= {int(m, 16) for m in re.findall(r'autostub: .* - (0x[0-9a-f]+) is annotated', bst)}
+	seen = set()
+	for path, line, kind, addr, rest in stubs:
+		if addr not in base_fn or addr in base_stub or addr in lr2ann.FOLDED_SHARED or (addr, path) in seen:
+			continue
+		seen.add((addr, path))
+		auto = os.path.normcase(os.path.abspath(path)) == stub_file
+		sig = ''
+		try:
+			ls = open(path, encoding='latin-1').read().split(chr(10))
+			k = line
+			while k < len(ls) and (not ls[k].strip() or ls[k].strip().startswith('//')):
+				k += 1
+			sig = ls[k].strip() if k < len(ls) else ''
+		except OSError:
+			pass
+		who = git('log', '-i', '--format=%h %s', '-G', r'(LEGORACERS2 0x|FUN_0*)0*%x\b' % addr, base_sha + '..HEAD', '--', 'src', 'third_party',
+		          ':!src/stubs_auto.cpp', check=False).splitlines()
+		cul = who[-1] if who else 'not found in %s..HEAD (working tree change or merge)' % base_sha[:7]
+		bad.append('0x%x %s: had a real body at base, now %s %s:%d%s; body removed in: %s' % (
+			addr, sig[:90] or '?', 'a GENERATED EMPTY STUB' if auto else 'a STUB', rel(path), line,
+			' (still annotated FUNCTION elsewhere)' if addr in cur_fn else '', cul))
+	if bad:
+		bad.append('fix: keep an out-of-line copy (not `inline`) or give the callers a real definition; do not let autostub fill it in')
+	report(label, 'FAIL' if bad else 'PASS', 'functions with a real body at base %s that are now (empty) stubs: %d' % (base_sha[:10], len(bad) - bool(bad)), bad)
+
+
+# ------------------------------------------------------------------ tf: tie-flip candidates (informational)
+
+INC = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
+
+
+def includes_of(path, cache):
+	"""transitive set of src/ headers (repo-relative paths) included by path"""
+	out, todo = set(), [path]
+	while todo:
+		p = todo.pop()
+		if p not in cache:
+			try:
+				cache[p] = INC.findall(open(os.path.join(ROOT, p), encoding='latin-1').read())
+			except OSError:
+				cache[p] = []
+		for h in cache[p]:
+			hp = 'src/' + h.replace(chr(92), '/')
+			if hp not in out and os.path.exists(os.path.join(ROOT, hp)):
+				out.add(hp)
+				todo.append(hp)
+	return out
+
+
+def fn_body(text, addr):
+	lines = text.split(chr(10))
+	pat = re.compile(r'// FUNCTION: LEGORACERS2 0x0*%x\b' % addr, re.I)
+	for i, l in enumerate(lines):
+		if pat.search(l):
+			j = i + 1
+			while j < len(lines) and not lr2ann.ANN.match(lines[j]):
+				j += 1
+			return i + 1, re.sub(r'\s+', ' ', ' '.join(lines[i:j]))
+	return None, None
+
+
+def check_tf(base_sha, cur_json, anns):
+	"""Functions that dropped slightly (base < 100%) although their own source text is unchanged, while something
+	was added/removed before them in their unit or in an included header, are labelled `tie-flip candidate`
+	(VC6 breaks ties between equally weighted register candidates with a file-wide symbol counter mod 64, so a
+	declaration earlier in the translation unit can flip registers in untouched functions; see tools/tieflip.py).
+	INFO only; candidates are appended to <shared>/notes/tieflips.tsv."""
+	cache = os.path.join(SHARED, 'notes', 'reccmp_cache', base_sha + '.json')
+	if not os.path.exists(cache):
+		return
+	base, cur = load_funcs(cache), load_funcs(cur_json)
+	drops = [(a, base[a][1], cur[a][1]) for a in sorted(base) if a in cur and base[a][1] < 1.0 and cur[a][1] < base[a][1] - 1e-6]
+	if not drops:
+		report('t', 'PASS', 'slight drops (base < 100%): 0')
+		return
+	where = {}
+	for p, n, kind, addr, rest in anns:
+		if kind == 'FUNCTION' and p.endswith('.cpp'):
+			where.setdefault(addr, (rel(p), n))
+	changed = set(git('diff', '--name-only', base_sha, check=False).splitlines())
+	icache, dcache, cand, plain, rows = {}, {}, [], [], []
+	head = git('rev-parse', '--short', 'HEAD')
+	for a, b, c in drops:
+		desc = '0x%x %s %.2f%% -> %.2f%%' % (a, cur[a][0], b * 100, c * 100)
+		w = where.get(a)
+		if not w:
+			plain.append(desc)
+			continue
+		unit, line = w
+		old = git('show', base_sha + ':' + unit, check=False)
+		new = open(os.path.join(ROOT, unit), encoding='latin-1', newline='').read().replace(chr(13) + chr(10), chr(10))
+		_, ob = fn_body(old.replace(chr(13) + chr(10), chr(10)), a)
+		_, nb = fn_body(new, a)
+		if ob is None or ob != nb:
+			plain.append(desc + ' (function source changed)')
+			continue
+		why = []
+		if unit in changed:
+			hunks = dcache.setdefault(unit, git('diff', '-U0', base_sha, '--', unit, check=False))
+			for m in re.finditer(r'^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@', hunks, re.M):
+				if int(m.group(1)) < line:
+					why.append('%s changed before the function (new line %s)' % (unit, m.group(1)))
+					break
+		hdrs = [h for h in sorted(includes_of(unit, icache)) if h in changed]
+		if hdrs:
+			why.append('included header changed: ' + ', '.join(hdrs[:4]))
+		if why:
+			cand.append('tie-flip candidate  ' + desc + '  [' + '; '.join(why) + ']')
+			rows.append('%s	%s	%.4f	%.4f	%s' % ('0x%x' % a, unit, b, c, head))
+		else:
+			plain.append(desc + ' (unchanged source, no earlier change found)')
+	report('t', 'INFO', 'slight drops (base < 100%%): %d, tie-flip candidates: %d (list: notes/tieflips.tsv; tools/tieflip.py 0xADDR)' % (
+		len(drops), len(cand)), cand + ['plain drop  ' + d for d in plain])
+	if rows:
+		tsv = os.path.join(SHARED, 'notes', 'tieflips.tsv')
+		try:
+			have = open(tsv).read() if os.path.exists(tsv) else '#address' + chr(9) + 'unit' + chr(9) + 'before' + chr(9) + 'after' + chr(9) + 'commit' + chr(10)
+			add = [r for r in rows if r not in have.split(chr(10))]
+			if add:
+				open(tsv, 'w', newline=chr(10)).write(have + chr(10).join(add) + chr(10))
+		except OSError:
+			pass
+
+
 # ------------------------------------------------------------------------------- e/f: build checks
 
 def reccmp_json(bdir, out):
@@ -448,9 +605,65 @@ def load_funcs(path):
 	return out
 
 
+def load_vtables(path):
+	out = {}
+	for e in json.load(open(path))['data']:
+		if e.get('type') == 5 and not e.get('stub') and not e.get('library'):
+			out[int(e['address'], 16)] = (e.get('name'), e.get('matching', 0.0))
+	return out
+
+
+def vtable_highwater():
+	"""{vtable address: (commit, name)} for every vtable that was at 100% in the cached reccmp JSON of ANY ancestor of HEAD.
+	The base commit alone is not enough: a branch that merged a state with a vtable at 100% and then lost it before it
+	was landed (chk1: cMovieRenderer 0x534814/0x534828 after the cLegoCar destructor change) is compared against an
+	integration head that never had it. Incremental: <shared>/notes/reccmp_cache/vtable_highwater.json remembers the
+	scanned commits. Waive a vtable that legitimately stopped being 100% by listing its address in
+	<shared>/notes/reccmp_cache/vtable_waivers.txt (one per line, # comments)."""
+	cdir = os.path.join(SHARED, 'notes', 'reccmp_cache')
+	idx_path = os.path.join(cdir, 'vtable_highwater.json')
+	try:
+		idx = json.load(open(idx_path))
+	except (OSError, ValueError):
+		idx = {'scanned': [], 'vt': {}}
+	scanned = set(idx['scanned'])
+	anc = set(git('rev-list', 'HEAD', check=False).split())
+	todo = [f for f in os.listdir(cdir) if f.endswith('.json') and f[:-5] in anc and f[:-5] not in scanned and len(f) == 45]
+	for f in sorted(todo, key=lambda f: os.path.getmtime(os.path.join(cdir, f))):
+		try:
+			for a, (nm, m) in load_vtables(os.path.join(cdir, f)).items():
+				if m >= 1.0:
+					idx['vt'].setdefault(str(a), [f[:10], nm])
+			idx['scanned'].append(f[:-5])
+		except (OSError, ValueError):
+			continue
+	if todo:
+		try:
+			tmp = idx_path + '.%d.tmp' % os.getpid()
+			json.dump(idx, open(tmp, 'w'))
+			os.replace(tmp, idx_path)
+		except OSError:
+			pass
+	waived = set()
+	try:
+		for line in open(os.path.join(cdir, 'vtable_waivers.txt')):
+			t = line.split('#')[0].split()
+			if t:
+				waived.add(int(t[0], 16))
+	except OSError:
+		pass
+	return {int(a): tuple(v) for a, v in idx['vt'].items() if int(a) not in waived}
+
+
+FOLD_HINT = 'fold group survivor changed: run tools/icffold.py --members --apply (then rebuild, tools/cmp.sh)'
+
+
 def check_e(base_sha, cur_json, scope=None):
 	"""scope: set of addresses (--quick: functions annotated in the changed units); None = everything.
-	In quick mode an uncached base is NOT built (that is the slow part): e is skipped with an INFO line."""
+	In quick mode an uncached base is NOT built (that is the slow part): e is skipped with an INFO line.
+	Presence is ALWAYS checked for the whole set (a JSON diff, no build): every function / vtable at 100% in the base must
+	still be compared in the current tree and, for functions outside the quick scope, still be at 100%% ... a function
+	that is missing or paired elsewhere is how a changed ICF survivor shows up, and an unchanged unit cannot cause it."""
 	cache = os.path.join(SHARED, 'notes', 'reccmp_cache', base_sha + '.json')
 	if not os.path.exists(cache):
 		if scope is not None:
@@ -462,11 +675,37 @@ def check_e(base_sha, cur_json, scope=None):
 	full_b = {a for a, (_, m) in base.items() if m >= 1.0 and (scope is None or a in scope)}
 	full_c = {a for a, (_, m) in cur.items() if m >= 1.0 and (scope is None or a in scope)}
 	drops = []
+	missing = 0
 	for a in sorted(full_b - full_c):
 		now = cur.get(a)
+		missing += now is None
 		drops.append('0x%x %s: 100%% -> %s' % (a, base[a][0], 'not compared (removed / stub)' if now is None else '%.2f%%' % (now[1] * 100)))
+	if scope is not None:
+		# outside the quick scope only PRESENCE is checked (a drop in percent there needs a rebuilt unit to be real)
+		for a, (nm, m) in sorted(base.items()):
+			if m >= 1.0 and a not in scope and a not in cur:
+				missing += 1
+				drops.append('0x%x %s: 100%% -> not compared (removed / stub)' % (a, nm))
+	vb, vc = load_vtables(cache), load_vtables(cur_json)
+	for a, (nm, m) in sorted(vb.items()):
+		if m >= 1.0 and not (a in vc and vc[a][1] >= 1.0):
+			missing += 1
+			drops.append('vtable 0x%x %s: 100%% -> %s' % (a, nm, 'not compared' if a not in vc else '%.2f%%' % (vc[a][1] * 100)))
+	try:
+		hw = vtable_highwater()
+	except Exception:   # the high-water check must never break the gate itself
+		hw = {}
+	for a, (sha, nm) in sorted(hw.items()):
+		if a in vb and vb[a][1] >= 1.0:
+			continue   # already reported above when it dropped from the base
+		if not (a in vc and vc[a][1] >= 1.0):
+			missing += 1
+			drops.append('vtable 0x%x %s: was 100%% at %s (an ancestor), now %s (waive: notes/reccmp_cache/vtable_waivers.txt)' % (
+				a, nm, sha, 'not compared' if a not in vc else '%.2f%%' % (vc[a][1] * 100)))
+	if missing:
+		drops.append(FOLD_HINT + ' (when the entries above are shared bodies of classes without their own destructors / inline functions)')
 	report('e', 'FAIL' if drops else 'PASS', 'regressions vs base %s%s: %d dropped from 100%% (%d -> %d at 100%%, +%d new)' % (
-		base_sha[:10], '' if scope is None else ' [quick: %d functions of the changed units]' % len(scope), len(drops), len(full_b), len(full_c), len(full_c - full_b)), drops)
+		base_sha[:10], '' if scope is None else ' [quick: %d functions of the changed units + presence of all]' % len(scope), len(drops) - bool(missing), len(full_b), len(full_c), len(full_c - full_b)), drops)
 
 
 def check_s(bdir, cur_json, scope=None):
@@ -591,6 +830,26 @@ def check_equiv(base_sha, cur_json, bdir, limit=None):
 		(' (%d DIFFERENT already hand-judged)' % len(judged)) if judged else ''), bad + judged)
 
 
+def check_spec(base_ref):
+	"""spec: tools/speclint.py over docs/spec/ when this branch (or the working tree) changes anything under it."""
+	try:
+		base = base_ref or git('merge-base', 'HEAD', 'integration')
+		names = set(git('diff', '--name-only', base, 'HEAD', check=False).splitlines())
+	except Exception:
+		names = set()
+	names |= set(git('diff', '--name-only', 'HEAD', check=False).splitlines())
+	names |= set(git('ls-files', '--others', '--exclude-standard', 'docs/spec', check=False).splitlines())
+	changed = sorted(n for n in names if n.startswith('docs/spec/') or n == 'tools/speclint.py')
+	if not changed:
+		return
+	r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'speclint.py')], stdout=subprocess.PIPE,
+	                   stderr=subprocess.STDOUT, universal_newlines=True, encoding='utf-8', errors='replace')
+	lines = [ln for ln in r.stdout.splitlines() if ln.strip()]
+	summary = lines[-1] if lines else 'speclint produced no output'
+	report('spec', 'FAIL' if r.returncode else 'PASS', 'docs/spec changed (%d file(s)): %s' % (len(changed), summary),
+		lines[:-1] if r.returncode else ())
+
+
 def quick_scope(base_sha):
 	"""(addresses annotated in the .cpp files changed since the base or in the working tree - at HEAD/working tree
 	or at the base -, those files, changed headers)"""
@@ -635,6 +894,19 @@ def main():
 		check_c(files)
 		check_d(files)
 		check_g(anns, os.path.join(ROOT, 'src'))
+		try:
+			hbase = git('rev-parse', (args.base or git('merge-base', 'HEAD', 'integration')) + '^{commit}')
+		except RuntimeError:
+			hbase = None
+		if hbase:
+			check_h(anns, hbase, os.path.join(ROOT, 'src'))
+		def stub_text():
+			try:
+				return open(os.path.join(ROOT, 'src', 'stubs_auto.cpp'), 'rb').read()
+			except OSError:
+				return None
+		stub_before = stub_text()
+		check_spec(args.base)
 	if not args.static:
 		try:
 			base_ref = args.base or git('merge-base', 'HEAD', 'integration')
@@ -658,6 +930,9 @@ def main():
 						r = subprocess.run(['bash', 'tools/cmp.sh'], stdout=f, stderr=subprocess.STDOUT, env=env)
 					if r.returncode:
 						raise RuntimeError('the tree does not build (see build/precheck_cmp.txt)')
+			if hbase and not args.no_build and stub_text() != stub_before:
+				# the build regenerated src/stubs_auto.cpp: check the regenerated file
+				check_h(lr2ann.scan(src), hbase, os.path.join(ROOT, 'src'))
 			cur_json = os.path.join(bdir, 'precheck_cur.json')
 			if os.path.exists(cur_json):
 				os.remove(cur_json)
@@ -666,6 +941,10 @@ def main():
 			save_head_cache(cur_json)
 			with stage('regression check e (base build if uncached)'):
 				check_e(base_sha, cur_json, scope)
+			try:
+				check_tf(base_sha, cur_json, lr2ann.scan(src))
+			except Exception as ex:          # informational: never break the gate
+				print('[INFO] t  tie-flip report failed: %s' % ex)
 			with stage('sizecheck s (full original extent)'):
 				check_s(bdir, cur_json, scope)
 			check_f(base_sha, cur_json, args.notes, args.all_low)

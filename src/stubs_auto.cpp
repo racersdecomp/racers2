@@ -7,8 +7,6 @@
 #include "aicommon.h"
 #include "aisupervisor.h"
 #include "app.h"
-#include "bonusai.h"
-#include "bonusmars.h"
 #include "camerarig.h"
 #include "checkpoint.h"
 #include "cinematicmanager.h"
@@ -19,9 +17,7 @@
 #include "controlconfig.h"
 #include "controller.h"
 #include "corkscrew.h"
-#include "d3dbuffer.h"
 #include "display.h"
-#include "fade.h"
 #include "gameflow.h"
 #include "gamenet.h"
 #include "generalmobile.h"
@@ -49,22 +45,6 @@ char g_unk0x553888[0x80];
 // w/g38: .bss of the game flow unit (save buffer, checksums) and other units' globals it reads.
 // GLOBAL: LEGORACERS2 0x561b60
 sGfSaveBuf g_unk0x561b60;
-
-// autostub: ?g_unk0x569b14@@3IA
-// GLOBAL: LEGORACERS2 0x569b14
-unsigned int g_unk0x569b14;
-
-// autostub: ?g_unk0x569b18@@3HA
-// GLOBAL: LEGORACERS2 0x569b18
-int g_unk0x569b18;
-
-// autostub: ?g_unk0x569b1c@@3UsGfBlockB@@A
-// GLOBAL: LEGORACERS2 0x569b1c
-sGfBlockB g_unk0x569b1c;
-
-// autostub: ?g_unk0x56b94c@@3HA
-// GLOBAL: LEGORACERS2 0x56b94c
-int g_unk0x56b94c;
 
 // autostub: ?g_unk0x56b950@@3HA
 // GLOBAL: LEGORACERS2 0x56b950
@@ -146,23 +126,11 @@ sSkidStage::sSkidStage()
 {
 }
 
-// autostub: ?FUN_0043d230@sVec3Sub@@QAEXABUsVec3@@@Z
-// STUB: LEGORACERS2 0x43d230
-void sVec3Sub::FUN_0043d230(const sVec3&)
-{
-}
-
 // autostub: ?FUN_00473140@@YAPBUDIEFFECT@@HMMM@Z
 // STUB: LEGORACERS2 0x473140
 const DIEFFECT* FUN_00473140(int, float, float, float)
 {
 	return 0;
-}
-
-// autostub: ?FUN_00478be0@cScreenFade@@QAEXXZ
-// STUB: LEGORACERS2 0x478be0
-void cScreenFade::FUN_00478be0()
-{
 }
 
 // autostub: ?FUN_00489970@cAIManager@@QAEXPAXH@Z
@@ -230,18 +198,6 @@ _AMMediaType* __stdcall CreateMediaType(const _AMMediaType*)
 	return 0;
 }
 
-// autostub: ?VTable0x54@cBonusAIObject@@UAEXXZ - not annotated (tools/stub_addresses.txt)
-// 0x41c3f0 is cFrontEnd::VTable0x50 (frontend.cpp; this slot points at the same folded body): unannotated.
-void cBonusAIObject::VTable0x54()
-{
-}
-
-// autostub: ?VTable0x60@cBonusMars@@UAEXXZ - not annotated (tools/stub_addresses.txt)
-// Slot 0x60 of cBonusMars is cBonusXalax::VTable0x60 (0x4983b0) in the original.
-void cBonusMars::VTable0x60()
-{
-}
-
 // autostub: ?VTable0x04@cCineController@@UAEXXZ - not annotated (tools/stub_addresses.txt)
 // Slots 1 and 2 of cCineController are the shared empty function 0x479030.
 void cCineController::VTable0x04()
@@ -273,12 +229,6 @@ void cDisplay::VTable0x018()
 int cDisplay::VTable0x164(int, int, int)
 {
 	return 0;
-}
-
-// autostub: ?VTable0x58@cIceCrystal@@UAEXH@Z - not annotated (tools/stub_addresses.txt)
-// 0x488b00 is cOilSlick::VTable0x58 (oilslick.cpp).
-void cIceCrystal::VTable0x58(int)
-{
 }
 
 // autostub: ?VTable0x44@cLR2App@@UAEXXZ - not annotated (tools/stub_addresses.txt)
@@ -317,12 +267,6 @@ cUnk0x67a090::~cUnk0x67a090()
 {
 }
 
-// autostub: ?VTable0x44@cVertexBuffer@@UAEHXZ
-int cVertexBuffer::VTable0x44()
-{
-	return 0;
-}
-
 // autostub: ?FUN_00479030@sCineSlot@@QAEXXZ - not annotated (tools/stub_addresses.txt)
 // Shared bare ret at 0x479030 (annotated elsewhere).
 void sCineSlot::FUN_00479030()
@@ -338,11 +282,6 @@ sCineSlot::~sCineSlot()
 // autostub: ??0sCorkVertex@@QAE@XZ - not annotated (tools/stub_addresses.txt)
 // The shared empty constructor 0x409190 (folded; not annotated).
 sCorkVertex::sCorkVertex()
-{
-}
-
-// autostub: ?VTable0x14@sD3DIndexBuffer@@UAEXXZ
-void sD3DIndexBuffer::VTable0x14()
 {
 }
 

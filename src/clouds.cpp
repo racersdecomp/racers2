@@ -134,7 +134,7 @@ int cClouds::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x46afd0
-void cClouds::VTable0x30()
+void cClouds::FUN_004aa790()
 {
 	float larger = max(m_desc.m_unk0x58, m_desc.m_unk0x5c);
 	float span = m_desc.m_extent - larger;

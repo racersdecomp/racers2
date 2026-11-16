@@ -8,6 +8,14 @@
 // GLOBAL: LEGORACERS2 0x533014
 const float c_fadeDefaultTime = 0.75f;
 
+// The out-of-line copy (a jmp) the SecondaryFX manager calls: release the fade sprite. Was a stub,
+// so the standalone exe never released it.
+// FUNCTION: LEGORACERS2 0x478be0
+void cScreenFade::FUN_00478be0()
+{
+	FUN_00478d00();
+}
+
 // FUNCTION: LEGORACERS2 0x478bf0
 void cScreenFade::FUN_00478bf0()
 {

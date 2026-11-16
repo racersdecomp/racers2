@@ -1750,6 +1750,15 @@ void cDirectionalLight::FUN_0042a360()
 	}
 }
 
+// Same code as above: the original's cAmbientLight vtable points at 0x42a360.
+void cAmbientLight::FUN_004a2f10()
+{
+	cObject::FUN_004a2f10();
+	if (((sObjectDesc*) &m_flags)->FUN_004a3140() == 0) {
+		((cHudScene*) this)->FUN_004bedb0();
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x42a380
 void cGameFlow::FUN_0042a380(int p_a)
 {

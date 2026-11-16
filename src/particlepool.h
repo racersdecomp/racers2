@@ -68,12 +68,19 @@ public:
 	virtual void VTable0x00() = 0;        // init
 	virtual int VTable0x04() = 0;         // update
 	virtual void VTable0x08() = 0;        // queue for drawing
-	virtual void VTable0x0c(int p_a) = 0; // draw (called back by the render queue)
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
+	virtual void VTable0x0c(int p_a) {}   // draw (called back by the render queue); empty (0x403930) in the original base
 	virtual void VTable0x10() = 0;        // shut down
 };
 
 // 32-bit particle colour (0xAARRGGBB). profile.h's sColor names the bytes r, g, b, a.
 struct sColorBGRA {
+	sColorBGRA() {}
+	sColorBGRA(unsigned char p_b, unsigned char p_g, unsigned char p_r, unsigned char p_a) : m_b(p_b), m_g(p_g), m_r(p_r), m_a(p_a) {}
+	// A user copy constructor: the original builds by-value colour arguments in the argument slot
+	// (push ecx; mov eax, esp; byte stores), which VC6 does only for a class with one (0x4cf2b0).
+	sColorBGRA(const sColorBGRA& p_o) { *(unsigned int*) this = *(const unsigned int*) &p_o; }
+
 	// Scales all four channels by p_scale / 256.
 	void FUN_inline_Scale(unsigned int p_scale)
 	{
@@ -105,6 +112,8 @@ inline unsigned int FUN_inline_ClampByte(unsigned int p_value)
 // SIZE 0xa8
 class cUnk0x67a318 : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cUnk0x67a318() : cObject(7, 0, 0), m_count(0), m_pool(0) {}
 
 	void FUN_004a2f10();                 // vtable+0x10

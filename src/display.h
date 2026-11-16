@@ -9,6 +9,7 @@
 #include "visualise.h"
 struct sMatrix33;
 struct sOverlaySpriteDesc;
+struct sSpriteQuad;
 struct sTgaImage;
 struct sModelMesh;
 struct sModelMeshLayers;
@@ -426,11 +427,14 @@ public:
 	// Same slots as cTextureObject (model.h): cTexture is the renderer's view of a cTextureItem (texture.h),
 	// whose load / release bodies fill slots 1 and 3 (forwarders in texture.cpp); 0, 2, 4, 5 are the shared
 	// folded bodies 0x49a640 (`return 1`, ret 4), 0x4038d0, 0x403910, 0x403930.
+	// FUNCTION: LEGORACERS2 0x49a640 FOLDED
 	virtual int VTable0x00(char*) { return 1; }
 	virtual int VTable0x04();        // 0x4bfd70 cTextureItem::FUN_004bfd70 (load)
 	virtual void VTable0x08() {}
 	virtual void VTable0x0c();       // 0x4c0050 cTextureItem::FUN_004c0050 (release)
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x10() { return 0; }
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x14(unsigned int) {}
 	virtual int VTable0x18(); // 0x4abe80
 	virtual int FUN_004da490(void** p_bits, int p_unused, int* p_pitch); // 0x1c
@@ -557,6 +561,7 @@ public:
 	virtual int FUN_004e1f20(int p_value);                              // 0x06c: 0x4e1f20
 	virtual int FUN_004e1f50(int p_value);                              // 0x070: 0x4e1f50
 	virtual int FUN_004e1f80(int p_value);                              // 0x074: 0x4e1f80
+	// FUNCTION: LEGORACERS2 0x49a640 FOLDED
 	virtual int VTable0x078(int) { return 1; }                          // 0x078: 0x406cd0 (folded `return 1`, ret 4)
 	virtual int GetUnk0x24570();                                        // 0x07c: 0x4ac030
 	virtual void FUN_004e24f0(sMaterialDesc* p_desc);                   // 0x080: 0x4e24f0 (apply the mesh's layers)
@@ -615,6 +620,7 @@ public:
 	virtual void VTable0x154();                                         // 0x154: 0x4e00d0
 	virtual int GetUnk0xc7eec();                                        // 0x158: 0x4ac0d0
 	virtual int VTable0x15c(int, int, int, int, int, int);              // 0x15c: 0x4ac0e0
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x160(void*) {}                                  // 0x160: 0x403930 (folded `ret 4`)
 	virtual int VTable0x164(int, int, int);                             // 0x164: 0x4abdd0
 	virtual void VTable0x168(int, const sMatrix33*, const sVec3*);                                         // 0x168: 0x4e18a0
@@ -678,6 +684,8 @@ public:
 	void FUN_004dd0b0(int p_index);
 	unsigned char* FUN_004df720();
 	void FUN_004df760();
+	void FUN_inline_SetDrawFlags(unsigned short p_flags); // displayrender.cpp, expanded in VTable0x04c
+	int FUN_004fb880(sSpriteQuad* p_quad); // 0x4fb880 (spriteclip.cpp): clips a quad; this is unused (VTable0x0f4 passes ecx)
 	void FUN_004e0d40(int p_buffer, int p_stride, int p_shader);
 	void FUN_004e1e60(int p_value);
 	void FUN_inline_SetFormat(int p_format, DWORD p_fvf);

@@ -332,40 +332,37 @@ void cUniqueBricks::FUN_00405330(sUniqueBrick* p_brick, int p_rot)
 	shift.m_x = 0.0f;
 	shift.m_y = 0.0f;
 	shift.m_z = 0.0f;
-	sUniqueBrickVariant* variant = &FUN_inline_Variants(p_brick)[p_rot];
-	cModel* model = variant->m_model;
+	cModel* model = FUN_inline_Variants(p_brick)[p_rot].m_model;
 	int meshCount = model->m_groups->m_numMeshes;
-	sVec3 min = variant->m_min;
+	sVec3 min = FUN_inline_Variants(p_brick)[p_rot].m_min;
+	sVec3 size = FUN_inline_Variants(p_brick)[p_rot].m_max;
 	float invHeight = 1.0f / m_unk0x5c;
-	sVec3 size;
-	size.m_x = variant->m_max.m_x - min.m_x;
-	size.m_y = variant->m_max.m_y - min.m_y;
-	size.m_z = variant->m_max.m_z - min.m_z;
+	size -= min;
 
 	// Dead in the original too (the result is never read), but the compiler kept the loop.
 	int remainder[2];
 	for (int k = 0; k < 2; k++) {
-		float comp = size.m_x;
-		if (k != 0) {
-			comp = size.m_z;
-		}
+		float comp = k == 0 ? size.m_x : size.m_z;
 		if ((float) FUN_inline_FloatToInt(comp * invGrid) * m_unk0x58 != comp) {
 			remainder[k] = 0;
 		}
 	}
 
-	float centreX = size.m_x * 0.5f + min.m_x;
-	float centreZ = size.m_z * 0.5f + min.m_z;
+	sVec3 centre = size;
+	centre *= 0.5f;
+	centre.m_y = min.m_y;
+	centre.m_x += min.m_x;
+	centre.m_z += min.m_z;
 
 	int found = 0;
-	int offset = 0;
-	for (int m = 0; m < meshCount; m++, offset += 0x3c) {
-		sModelMesh* mesh = (sModelMesh*) ((char*) model->m_groups->m_meshes + offset);
-		sVec3 pos;
+	sVec3 base;
+	sVec3 pos;
+	for (int m = 0; m < meshCount; m++) {
+		sModelMesh* mesh = &model->m_groups->m_meshes[m];
 		if (FUN_00405a00(mesh) && FUN_00405ab0(mesh, &pos.m_x)) {
-			pos.m_x = pos.m_x - centreX;
+			pos.m_x = pos.m_x - centre.m_x;
 			pos.m_y = pos.m_y - min.m_y;
-			pos.m_z = pos.m_z - centreZ;
+			pos.m_z = pos.m_z - centre.m_z;
 			float a = pos.m_x * invGrid;
 			float b = pos.m_y * invHeight;
 			float c = pos.m_z * invGrid;
@@ -405,68 +402,55 @@ void cUniqueBricks::FUN_00405330(sUniqueBrick* p_brick, int p_rot)
 		}
 	}
 
-	sVec3 base;
 	if (p_brick->m_category == 0 && FUN_00405cf0(p_brick->m_unk0x84, p_rot, &base, 0)) {
 		float t = (base.m_y - min.m_y) * invHeight;
 		float rounded = (float) FUN_inline_FloatToInt(t + 0.49f);
 		shift.m_y = -((rounded - t) * m_unk0x5c);
 	}
 
-	float minX = centreX + shift.m_x;
-	float minZ = centreZ + shift.m_z;
-	float limit = variant->m_min.m_x + 0.01f;
-	float x = minX;
-	if (limit < x) {
+	// The snapped box: `size` now holds the new minimum corner, `pos` the new maximum corner.
+	float minX;
+	size = centre;
+	size.m_x = minX = size.m_x + shift.m_x;
+	size.m_z += shift.m_z;
+	float limit = FUN_inline_Variants(p_brick)[p_rot].m_min.m_x + 0.01f;
+	if (limit < size.m_x) {
 		do {
-			x = x - m_unk0x58;
-		} while (limit < x);
+			size.m_x -= m_unk0x58;
+		} while (size.m_x > limit);
 	}
-	limit = variant->m_min.m_z + 0.01f;
-	float z = minZ;
-	if (limit < z) {
+	float limitZ = FUN_inline_Variants(p_brick)[p_rot].m_min.m_z + 0.01f;
+	while (size.m_z > limitZ) {
+		size.m_z -= m_unk0x58;
+	}
+	FUN_inline_Variants(p_brick)[p_rot].m_min = size;
+	pos = centre;
+	pos.m_x = minX;
+	pos.m_z += shift.m_z;
+	float limitMaxX = FUN_inline_Variants(p_brick)[p_rot].m_max.m_x - 0.01f;
+	if (limitMaxX > pos.m_x) {
 		do {
-			z = z - m_unk0x58;
-		} while (limit < z);
+			pos.m_x += m_unk0x58;
+		} while (pos.m_x < limitMaxX);
 	}
-	variant->m_min.m_x = x;
-	variant->m_min.m_y = min.m_y;
-	variant->m_min.m_z = z;
+	while (pos.m_y < FUN_inline_Variants(p_brick)[p_rot].m_max.m_y) {
+		pos.m_y += m_unk0x5c;
+	}
+	float limitMaxZ = FUN_inline_Variants(p_brick)[p_rot].m_max.m_z - 0.01f;
+	while (pos.m_z < limitMaxZ) {
+		pos.m_z += m_unk0x58;
+	}
+	FUN_inline_Variants(p_brick)[p_rot].m_max = pos;
 
-	limit = variant->m_max.m_x - 0.01f;
-	float maxX = minX;
-	if (maxX < limit) {
-		do {
-			maxX = maxX + m_unk0x58;
-		} while (maxX < limit);
-	}
-	float maxY = min.m_y;
-	if (maxY < variant->m_max.m_y) {
-		do {
-			maxY = maxY + m_unk0x5c;
-		} while (maxY < variant->m_max.m_y);
-	}
-	limit = variant->m_max.m_z - 0.01f;
-	float maxZ = minZ;
-	if (maxZ < limit) {
-		do {
-			maxZ = maxZ + m_unk0x58;
-		} while (maxZ < limit);
-	}
-	variant->m_max.m_x = maxX;
-	variant->m_max.m_y = maxY;
-	variant->m_max.m_z = maxZ;
-
-	int cellsX = FUN_inline_FloatToInt((maxX - x) * invGrid);
-	int cellsZ = FUN_inline_FloatToInt((maxZ - z) * invGrid);
-	variant->m_offset.m_x = x;
-	variant->m_offset.m_y = min.m_y;
-	variant->m_offset.m_z = z;
-	variant->m_offset.m_x = (float) (cellsX >> 1) * m_unk0x58 + variant->m_offset.m_x;
-	variant->m_offset.m_y = shift.m_y + variant->m_offset.m_y;
-	variant->m_offset.m_z = (float) (cellsZ >> 1) * m_unk0x58 + variant->m_offset.m_z;
-	variant->m_offset.m_x = variant->m_offset.m_x * -1.0f;
-	variant->m_offset.m_y = variant->m_offset.m_y * -1.0f;
-	variant->m_offset.m_z = variant->m_offset.m_z * -1.0f;
+	int cellsX = FUN_inline_FloatToInt((pos.m_x - size.m_x) * invGrid);
+	int cellsZ = FUN_inline_FloatToInt((pos.m_z - size.m_z) * invGrid);
+	FUN_inline_Variants(p_brick)[p_rot].m_offset = size;
+	FUN_inline_Variants(p_brick)[p_rot].m_offset.m_x =
+		(float) (cellsX >> 1) * m_unk0x58 + FUN_inline_Variants(p_brick)[p_rot].m_offset.m_x;
+	FUN_inline_Variants(p_brick)[p_rot].m_offset.m_y = shift.m_y + FUN_inline_Variants(p_brick)[p_rot].m_offset.m_y;
+	FUN_inline_Variants(p_brick)[p_rot].m_offset.m_z =
+		(float) (cellsZ >> 1) * m_unk0x58 + FUN_inline_Variants(p_brick)[p_rot].m_offset.m_z;
+	FUN_inline_Variants(p_brick)[p_rot].m_offset *= -1.0f;
 }
 
 // The bounding box of rotation 0 over every vertex of every mesh.
