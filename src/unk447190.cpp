@@ -177,7 +177,9 @@ int cUnk0x53180c::VTable0x18(float p_time)
 		}
 		int state = m_unk0xdc;
 		if (state == 2) {
-			if (FUN_inline_At<float>(m_unk0x1f8, 0x2bc) / FUN_inline_At<float>(m_unk0x1f8, 0x2b0) == 0.0f) {
+			// back into the car once it is repaired (ratio non-zero; rt8: was == 0, so an ejected driver got
+			// straight back in on the next frame)
+			if (FUN_inline_At<float>(m_unk0x1f8, 0x2bc) / FUN_inline_At<float>(m_unk0x1f8, 0x2b0) != 0.0f) {
 				FUN_00447990();
 			}
 			if (FUN_0044a4f0(0)->m_flags & 0x10) {
