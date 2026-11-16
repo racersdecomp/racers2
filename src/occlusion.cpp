@@ -752,57 +752,59 @@ void cUnk0x67bafc::FUN_004d3f00(sVec3* p_pos)
 int cUnk0x67bafc::FUN_004d40a0(sVec3* p_pos, float p_radius, unsigned char* p_out)
 {
 	int level = 0;
+	int cellX;
+	int cellZ;
 	p_out[0] = 0xfe;
 	p_out[1] = 0;
 	*(short*) (p_out + 2) = 0;
 	if (m_ready == 1) {
-		float x = p_pos->m_x;
-		float y = p_pos->m_y;
-		float z = p_pos->m_z;
+		sVec3 pos = *p_pos;
 		if (m_rotated == 1) {
-			x = x - m_origin.m_x;
-			y = y - m_origin.m_y;
-			z = z - m_origin.m_z;
-			((sVec3*) &x)->FUN_004a4e00(m_matrix);
+			pos -= m_origin;
+			pos.FUN_004a4e00(m_matrix);
 		}
-		x = x - m_offset.m_x;
-		z = z - m_offset.m_z;
-		int cellX = FUN_inline_FloatToInt(x * m_invSizeX - 0.5f);
-		int cellZ = FUN_inline_FloatToInt(z * m_invSizeZ - 0.5f);
+
+		pos -= m_offset;
+		cellX = FUN_inline_FloatToInt(pos.m_x * m_invSizeX - 0.5f);
+		cellZ = FUN_inline_FloatToInt(pos.m_z * m_invSizeZ - 0.5f);
 		if (cellX >= 0 && cellZ >= 0 && cellX < m_width && cellZ < m_height) {
-			x = x - m_half.m_x;
-			z = z - m_half.m_z;
-			float minX = x - p_radius;
-			x = x + p_radius;
-			float minZ = z - p_radius;
-			z = z + p_radius;
-			float top = (y - m_offset.m_y) + p_radius;
-			if (0 < m_numLevels) {
-				int shift = m_log2Width;
-				sOcclusionCell** grid = &m_grid[0];
-				do {
-					sOcclusionCell* cell = (sOcclusionCell*) ((char*) *grid + ((cellZ << (shift & 0x1f)) + cellX) * 0x20);
-					if (cell->m_centre.m_x - cell->m_half.m_x <= minX && x <= cell->m_centre.m_x + cell->m_half.m_x &&
-						cell->m_centre.m_z - cell->m_half.m_z <= minZ && z <= cell->m_centre.m_z + cell->m_half.m_z &&
-						cell->m_centre.m_y - cell->m_half.m_y <= top &&
-						top <= (cell->m_centre.m_y + cell->m_half.m_y) + m_unk0xcc) {
-						unsigned char log2 = *((unsigned char*) m_rowsBase + 5 + level * 8);
-						p_out[0] = (unsigned char) level;
-						int index = (cellZ << (log2 & 0x1f)) + cellX;
-						p_out[1] = (unsigned char) ((index & 3) << 1);
-						*(short*) (p_out + 2) = (short) (index >> 2);
-						return 1;
-					}
-					grid++;
-					level++;
-					shift--;
-					cellX = cellX >> 1;
-					cellZ = cellZ >> 1;
-				} while (level < m_numLevels);
+			pos.m_x -= m_half.m_x;
+			pos.m_z -= m_half.m_z;
+			float minX = pos.m_x - p_radius;
+			float maxX = pos.m_x + p_radius;
+			float minZ = pos.m_z - p_radius;
+			float maxZ = pos.m_z + p_radius;
+			float top = pos.m_y + p_radius;
+			for (level = 0; level < m_numLevels; level++) {
+				sOcclusionCell* cell = (sOcclusionCell*) ((char*) m_grid[level] + ((cellZ << (m_log2Width - level)) + cellX) * 0x20);
+				sVec3 min;
+				min.m_x = cell->m_centre.m_x - cell->m_half.m_x;
+				min.m_y = cell->m_centre.m_y - cell->m_half.m_y;
+				min.m_z = cell->m_centre.m_z - cell->m_half.m_z;
+				sVec3 max;
+				max.m_x = cell->m_centre.m_x + cell->m_half.m_x;
+				max.m_y = cell->m_centre.m_y + cell->m_half.m_y;
+				max.m_z = cell->m_centre.m_z + cell->m_half.m_z;
+				if (minX >= min.m_x && maxX <= max.m_x && minZ >= min.m_z && maxZ <= max.m_z && top >= min.m_y &&
+					max.m_y + m_unk0xcc >= top) {
+					goto found; // match-only: the original lays this block out after the function's `return 0`
+				}
+
+				cellX = cellX >> 1;
+				cellZ = cellZ >> 1;
 			}
 		}
 	}
+
 	return 0;
+
+found:
+	unsigned char log2 = *((unsigned char*) m_rowsBase + 5 + level * 8);
+	p_out[0] = (unsigned char) level;
+	int index = (cellZ << log2) + cellX;
+	p_out[1] = (unsigned char) ((index & 3) << 1);
+	*(short*) (p_out + 2) = (short) (index >> 2);
+	return 1;
 }
 
 // The visibility state of the cell (p_x, p_y): the box state of the highest level that is not
@@ -1354,71 +1356,50 @@ clear:
 	return 1;
 }
 
+// Position of vertex p_index / of the vertex at the cursor, and the cursor's step.
+inline sVec3* FUN_inline_VbAt(cSourceVertexBuffer* p_vb, int p_index)
+{
+	return (sVec3*) (p_index * p_vb->m_stride + p_vb->m_data + p_vb->m_posOffset);
+}
+
+inline sVec3* FUN_inline_VbCur(cSourceVertexBuffer* p_vb)
+{
+	return (sVec3*) (p_vb->m_cursor + p_vb->m_posOffset);
+}
+
+inline void FUN_inline_VbNext(cSourceVertexBuffer* p_vb)
+{
+	p_vb->m_cursor += p_vb->m_stride;
+}
+
 // Fills the quads vertex buffer (m_vbB) with the terrain quads of the grid at (p_x, p_y).
 // FUNCTION: LEGORACERS2 0x4d54f0
 void cUnk0x67bafc::FUN_004d54f0(cTerrain2* p_terrain, int p_x, int p_y, int* p_count)
 {
 	int shift = m_unk0xf4;
 	*p_count = 0;
+	p_x <<= shift;
+	p_y <<= shift;
 	m_vbB->m_cursor = m_vbB->m_data;
-	int n = m_tilesPerCell;
-	int a = 0;
-	if (0 < n) {
-		do {
-			int b = 0;
-			if (0 < n) {
-				int baseY = a + (p_y << (shift & 0x1f));
-				do {
-					int width;
-					int height;
-					p_terrain->FUN_004ca880(m_vbA, 0, b + (p_x << (shift & 0x1f)), baseY, &width, &height);
-					int r = 0;
-					if (0 < height - 1) {
-						do {
-							int step = 0;
-							if (0 < width - 1) {
-								do {
-									cSourceVertexBuffer* source = m_vbA;
-									float* from = (float*) ((r * width + step) * source->m_stride + source->m_data + source->m_posOffset);
-									float* to = (float*) (m_vbB->m_cursor + m_vbB->m_posOffset);
-									to[0] = from[0];
-									to[1] = from[1];
-									to[2] = from[2];
-									m_vbB->m_cursor += m_vbB->m_stride;
-									source = m_vbA;
-									from = (float*) ((step + 1 + r * width) * source->m_stride + source->m_data + source->m_posOffset);
-									to = (float*) (m_vbB->m_cursor + m_vbB->m_posOffset);
-									to[0] = from[0];
-									to[1] = from[1];
-									to[2] = from[2];
-									m_vbB->m_cursor += m_vbB->m_stride;
-									source = m_vbA;
-									from = (float*) (((r + 1) * width + step) * source->m_stride + source->m_data + source->m_posOffset);
-									to = (float*) (m_vbB->m_cursor + m_vbB->m_posOffset);
-									to[0] = from[0];
-									to[1] = from[1];
-									to[2] = from[2];
-									m_vbB->m_cursor += m_vbB->m_stride;
-									source = m_vbA;
-									from = (float*) ((step + 1 + (r + 1) * width) * source->m_stride + source->m_data + source->m_posOffset);
-									to = (float*) (m_vbB->m_cursor + m_vbB->m_posOffset);
-									to[0] = from[0];
-									to[1] = from[1];
-									to[2] = from[2];
-									m_vbB->m_cursor += m_vbB->m_stride;
-									step++;
-									(*p_count)++;
-								} while (step < width - 1);
-							}
-							r++;
-						} while (r < height - 1);
-					}
-					b++;
-				} while (b < m_tilesPerCell);
+	for (int a = 0; a < m_tilesPerCell; a++) {
+		for (int b = 0; b < m_tilesPerCell; b++) {
+			int width;
+			int height;
+			p_terrain->FUN_004ca880(m_vbA, 0, b + p_x, a + p_y, &width, &height);
+			for (int r = 0; r < height - 1; r++) {
+				for (int step = 0; step < width - 1; step++) {
+					*FUN_inline_VbCur(m_vbB) = *FUN_inline_VbAt(m_vbA, r * width + step);
+					FUN_inline_VbNext(m_vbB);
+					*FUN_inline_VbCur(m_vbB) = *FUN_inline_VbAt(m_vbA, r * width + step + 1);
+					FUN_inline_VbNext(m_vbB);
+					*FUN_inline_VbCur(m_vbB) = *FUN_inline_VbAt(m_vbA, (r + 1) * width + step);
+					FUN_inline_VbNext(m_vbB);
+					*FUN_inline_VbCur(m_vbB) = *FUN_inline_VbAt(m_vbA, (r + 1) * width + step + 1);
+					FUN_inline_VbNext(m_vbB);
+					(*p_count)++;
+				}
 			}
-			n = m_tilesPerCell;
-			a++;
-		} while (a < n);
+		}
 	}
 }
 

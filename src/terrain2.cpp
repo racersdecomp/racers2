@@ -1,4 +1,5 @@
 #include "terrain2.h"
+#include "vec3init.h"
 
 #include "engineconsts.h"
 #include "file.h"
@@ -1147,6 +1148,7 @@ sTerrainTile* cTerrain2::FUN_004ca850(int p_x, int p_y)
 // FUNCTION: LEGORACERS2 0x4ca880
 void cTerrain2::FUN_004ca880(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int* p_width, int* p_height)
 {
+	// Writes the positions of one tile's height points (or, for level -1, of its four corners) into p_out.
 	sTerrainTile* tile = FUN_004ca850(p_x, p_y);
 	unsigned int level = p_level & ((p_level < 0) - 1);
 	sTerrainMip* mip = &tile->m_mip[level];
@@ -1157,50 +1159,37 @@ void cTerrain2::FUN_004ca880(cSourceVertexBuffer* p_out, int p_level, int p_x, i
 	*p_height = mip->m_height;
 	p_out->m_cursor = p_out->m_data;
 	if (p_level == -1) {
-		float* v = (float*) (p_out->m_posOffset + (int) p_out->m_cursor);
-		v[0] = (float) originX * m_scaleX;
-		v[1] = (float) *(unsigned short*) mip->m_data * m_scaleY;
-		v[2] = (float) originZ * m_scaleZ;
+		*(sVec3*) (p_out->m_posOffset + (int) p_out->m_cursor) = sVec3Init((float) originX * m_scaleX, (float) *(unsigned short*) mip->m_data * m_scaleY, (float) originZ * m_scaleZ);
 		p_out->m_cursor += p_out->m_stride;
 
-		v = (float*) (p_out->m_posOffset + (int) p_out->m_cursor);
-		v[0] = (float) (originX - 1 + *p_width) * m_scaleX;
-		v[1] = (float) *(unsigned short*) ((char*) mip->m_data - 8 + *p_width * 8) * m_scaleY;
-		v[2] = (float) originZ * m_scaleZ;
+		*(sVec3*) (p_out->m_posOffset + (int) p_out->m_cursor) = sVec3Init(
+			(float) (originX - 1 + *p_width) * m_scaleX,
+			(float) *(unsigned short*) ((char*) mip->m_data - 8 + *p_width * 8) * m_scaleY,
+			(float) originZ * m_scaleZ
+		);
 		p_out->m_cursor += p_out->m_stride;
 
-		v = (float*) (p_out->m_posOffset + (int) p_out->m_cursor);
-		v[0] = (float) originX * m_scaleX;
-		v[1] = (float) *(unsigned short*) ((char*) mip->m_data + (*p_height - 1) * *p_width * 8) * m_scaleY;
-		v[2] = (float) (*p_height - 1 + originZ) * m_scaleZ;
+		*(sVec3*) (p_out->m_posOffset + (int) p_out->m_cursor) = sVec3Init(
+			(float) originX * m_scaleX,
+			(float) *(unsigned short*) ((char*) mip->m_data + (*p_height - 1) * *p_width * 8) * m_scaleY,
+			(float) (*p_height - 1 + originZ) * m_scaleZ
+		);
 		p_out->m_cursor += p_out->m_stride;
 
-		v = (float*) (p_out->m_posOffset + (int) p_out->m_cursor);
-		v[0] = (float) (*p_width - 1 + originX) * m_scaleX;
-		v[1] = (float) *(unsigned short*) ((char*) mip->m_data - 8 + *p_height * *p_width * 8) * m_scaleY;
-		v[2] = (float) (*p_height - 1 + originZ) * m_scaleZ;
+		*(sVec3*) (p_out->m_posOffset + (int) p_out->m_cursor) = sVec3Init(
+			(float) (*p_width - 1 + originX) * m_scaleX,
+			(float) *(unsigned short*) ((char*) mip->m_data - 8 + *p_height * *p_width * 8) * m_scaleY,
+			(float) (*p_height - 1 + originZ) * m_scaleZ
+		);
 		return;
 	}
 
-	int z = 0;
-	if (0 < *p_height) {
-		do {
-			int x = 0;
-			if (0 < *p_width) {
-				do {
-					unsigned short height = *points;
-					points += 4;
-					float* v = (float*) (p_out->m_posOffset + (int) p_out->m_cursor);
-					v[0] = (float) ((x << level) + originX) * m_scaleX;
-					v[1] = (float) height * m_scaleY;
-					v[2] = (float) ((z << level) + originZ) * m_scaleZ;
-					x++;
-					p_out->m_cursor += p_out->m_stride;
-				} while (x < *p_width);
-			}
-
-			z++;
-		} while (z < *p_height);
+	for (int z = 0; z < *p_height; z++) {
+		for (int x = 0; x < *p_width; x++, points += 4) {
+			unsigned short height = *points;
+			*(sVec3*) (p_out->m_posOffset + (int) p_out->m_cursor) = sVec3Init((float) ((x << level) + originX) * m_scaleX, (float) height * m_scaleY, (float) ((z << level) + originZ) * m_scaleZ);
+			p_out->m_cursor += p_out->m_stride;
+		}
 	}
 }
 
