@@ -50,10 +50,20 @@ INSTR = {"opcode": 0x04}  # opcode indexes OPNAME_TABLE
 
 WINDOW_NODE_LIMIT = 81
 
-# Inliner budget (measured on our cl.exe)
+# Inliner (read from c2.dll by inl1 and measured on our cl.exe; notes/vc6_inlining.md)
+INLINER_DRIVER = 0x107180fd    # budget = clamp(2 * size, 1000, 35000); running total := caller size
+INLINER_EXPAND = 0x107181a8    # recursive expander (body, depth, budget, flag); nested budget = budget / sites left
+INLINER_COLLECT = 0x10718a2a   # candidate call sites in IL order + their count
+INLINER_GROWTH_CHECK = 0x10794a84  # /Os only: reject bodies larger than (args + 2) * vol tuples
+G_INLINE_RUNNING_TOTAL = 0x1079f234  # caller size + inlined sizes; > 35000 stops all inlining
+SYM_SIZE_W = 0x6d              # callee/caller size (front-end units, int16), read from the IL file
+SYM_NPARAMS_W = 0x6b
+SYM_FLAGS = 0x73               # 0x2000 __forceinline, 0x80 inline-declared, 0x10 being expanded
 INLINE_FREE_IL = 40
 INLINE_BUDGET_FLOOR = 1000
 INLINE_BUDGET_CAP = 35000
+INLINE_TOTAL_CAP = 35000
+INLINE_DEFAULT_DEPTH = 8
 
 # Register colouring (measured): callee-saved order and the ranking rule.
 CALLEE_SAVED_ORDER = ["esi", "edi", "ebx", "ebp"]  # then spill

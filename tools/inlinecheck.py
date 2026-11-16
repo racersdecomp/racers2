@@ -8,11 +8,16 @@ first documented by the Black & White decomp project (docs/msvc6_inliner.md), cr
 
 Model (per translation unit, processed in source/IL order, depth first):
   - free threshold: a callee whose body is <= ~40 IL nodes ALWAYS inlines and is NOT charged.
-  - per-caller budget = max(1000, 2 * caller_IL). If 2*caller_IL > 35000 the caller inlines nothing.
+  - per-caller budget = clamp(2 * caller_IL, 1000, 35000) (c2.dll 0x107180fd; 2*IL > 35000 is CAPPED,
+    not "inline nothing"). Separately a running total (caller IL + every inlined body, free ones too)
+    above 35000 stops ALL further inlining, so a caller of > 35000 IL inlines nothing.
   - a charged (larger) callee inlines only if it still fits the remaining budget, then is subtracted.
   - greedy: a rejected big callee does not block a later smaller one; __forceinline skips the size test.
-  - nested sites get remaining/count where count includes unprocessed candidates at the parent level,
-    so an EARLY heavy call site starves its own nested helpers.
+  - nested sites get remaining / n, n = candidate sites of the parent level not yet processed (this one
+    included; empty inline calls and locals with an empty inline ctor count), so call sites LATER in
+    the caller starve the helpers nested in an earlier inline call.
+  Full algorithm, addresses and probes: notes/vc6_inlining.md. Measure the real numbers at one point
+  of a function with tools/inlprobe.py (remaining budget / nested share).
 
 Consequence for matching: when the original inlines a call that OURS keeps (or the reverse) and the
 callee body is identical, the cause is the caller's IL size relative to the cut, i.e. ONE call
@@ -90,6 +95,10 @@ def main(argv):
                   " at this point OR the callee is an out-of-line COMDAT the original did not inline." % (k, n))
         print("  To flip: make OUR caller reach this site with LESS budget (the original inlined fewer"
               " earlier sites) -- usually a statement/call earlier in the function costs different IL.")
+        print("  If the call is NESTED in an inline helper / ctor (element ctor, ??_H iterator, a helper's"
+              " helper): its budget is remaining / (candidate sites from the helper call to the end), so"
+              " the original had MORE inline call sites after it (helpers, empty-ctor locals) or a"
+              " bigger callee. Measure with tools/inlprobe.py --mode share.")
     if ours_only:
         print("\nCALLS ONLY IN OURS (we kept a call where the ORIGINAL inlined it):")
         for k, n in sorted(ours_only.items(), key=lambda x: -x[1]):

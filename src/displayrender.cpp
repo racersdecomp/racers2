@@ -1902,6 +1902,28 @@ void cDisplay::VTable0x13c(const void* p_vertices, int p_count)
 	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, p_count / 3, p_vertices, 0x18);
 }
 
+// The original expands this copy of FUN_004e0d40 in VTable0x124's case 3 but calls the out-of-line
+// 0x4e0d40 in case 5 (with the inliner's budget that cut cannot fall between two calls of ONE inline
+// function there: the case-5 call would still fit). An inline twin reproduces the shape.
+inline void cDisplay::FUN_inline_SetSource(int p_buffer, int p_stride, int p_shader)
+{
+	if (p_buffer == 0) {
+		m_unk0xc761c = 0;
+		if (m_unk0xc7620 != p_shader) {
+			m_unk0xc7620 = p_shader;
+			m_device->SetVertexShader(p_shader);
+		}
+	}
+	else if (m_unk0xc761c != p_buffer) {
+		m_unk0xc761c = p_buffer;
+		m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) p_buffer, p_stride);
+		if (m_unk0xc7620 != p_shader) {
+			m_unk0xc7620 = p_shader;
+			m_device->SetVertexShader(p_shader);
+		}
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4e0560
 void cDisplay::VTable0x124(int p_mode)
 {
@@ -1949,7 +1971,7 @@ void cDisplay::VTable0x124(int p_mode)
 		int fvf = source->m_unk0x30[2];
 		int stride = source->VTable0x2c();
 		int buffer = source->VTable0x24();
-		FUN_004e0d40(buffer, stride, fvf);
+		FUN_inline_SetSource(buffer, stride, fvf);
 		m_device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ef0->VTable0x18(), 0);
 		FUN_004e1e60(-1);
 		SetRenderState(D3DRS_SPECULARENABLE, 0);
