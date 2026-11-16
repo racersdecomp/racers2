@@ -1772,86 +1772,73 @@ void cCarAIObject::FUN_00458a70(float p_time)
 void cCarAIObject::FUN_00459180()
 {
 	int count = 0;
-	sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
-	sVec3 forward;
-	forward.m_x = matrix->m_m[0][2];
-	forward.m_y = matrix->m_m[1][2];
-	forward.m_z = matrix->m_m[2][2];
-	matrix = m_unk0x58->m_body.VTable0x18();
-	sVec3 up;
-	up.m_x = matrix->m_m[0][1];
-	up.m_y = matrix->m_m[1][1];
-	up.m_z = matrix->m_m[2][1];
+	int i;
 	cCarAICar* others[8];
-	int players = FUN_inline_AIGame()->m_unk0x18;
-	if (0 < players) {
-		int i = 0;
-		do {
-			cAIObject* player = FUN_inline_AIGame()->m_unk0x28[i];
-			cCarAICar* car = (cCarAICar*) AT(cObject*, player, 0x1e8);
-			sVec3 position = *car->m_body.VTable0x14();
-			int blocked = FUN_004b73d0(&forward, &position, &up);
-			int alive = 1;
-			int type = AT(int, player, 0x64);
-			if (type != 4 && type != 2) {
-				alive = AT(int, player, 0x80);
-			}
-			if (blocked == 0 && car != m_unk0x58 && alive != 0) {
-				others[count] = car;
-				count++;
-			}
-			i++;
-		} while (i < players);
-		if (count != 0) {
-			matrix = m_unk0x58->m_body.VTable0x18();
-			forward.m_x = matrix->m_m[0][2];
-			forward.m_z = matrix->m_m[2][2];
-			forward.m_y = 0.0f;
-			if (0.001f <= forward.m_x * forward.m_x + forward.m_z * forward.m_z) {
-				forward.FUN_004a4c80();
+	sVec3 forward;
+	sVec3 unit; // one variable for both fallback directions (they share a frame slot in the original)
+	sVec3 up;
+	sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
+	forward.m_x = matrix->FUN_inline_Get(2);
+	forward.m_y = matrix->FUN_inline_Get(5);
+	forward.m_z = matrix->FUN_inline_Get(8);
+	matrix = m_unk0x58->m_body.VTable0x18();
+	up.m_x = matrix->FUN_inline_Get(1);
+	up.m_y = matrix->FUN_inline_Get(4);
+	up.m_z = matrix->FUN_inline_Get(7);
+
+	// The live cars in front of this one.
+	for (i = 0; i < FUN_inline_AIGame()->m_unk0x18; i++) {
+		cCarAICar* car = (cCarAICar*) AT(cObject*, FUN_inline_AIGame()->m_unk0x28[i], 0x1e8);
+		sVec3 position = *car->m_body.VTable0x14();
+		int blocked = FUN_004b73d0(&forward, &position, &up);
+		int alive = 1;
+		cAIObject* player = FUN_inline_AIGame()->m_unk0x28[i];
+		int type = AT(int, player, 0x64);
+		if (type != 4 && type != 2) {
+			alive = AT(int, player, 0x80);
+		}
+		if (blocked == 0 && car != m_unk0x58 && alive != 0) {
+			others[count] = car;
+			count++;
+		}
+	}
+
+	if (count != 0) {
+		matrix = m_unk0x58->m_body.VTable0x18();
+		forward.m_x = matrix->FUN_inline_Get(2);
+		forward.m_y = matrix->FUN_inline_Get(5);
+		forward.m_z = matrix->FUN_inline_Get(8);
+		forward.m_y = 0.0f;
+		if (forward.m_x * forward.m_x + forward.m_z * forward.m_z < 0.001f) {
+			unit.FUN_inline_Set(0.0f, 0.0f, 1.0f);
+			forward = unit;
+		}
+		else {
+			forward.FUN_004a4c80();
+		}
+
+		// Is one of them nearly straight ahead?
+		for (i = 0; i < count; i++) {
+			sVec3 d = *others[i]->m_body.VTable0x14();
+			d -= *m_unk0x58->m_body.VTable0x14();
+			if (d.m_x * d.m_x + (d.m_y * d.m_y + d.m_z * d.m_z) < 0.001f) {
+				unit.FUN_inline_Set(0.0f, 0.0f, 1.0f);
+				d = unit;
 			}
 			else {
-				forward.m_x = 0.0f;
-				forward.m_y = 0.0f;
-				forward.m_z = 1.0f;
+				d.FUN_004a4c80();
 			}
-			i = 0;
-			if (0 < count) {
-				cCarAICar** other = others;
-				while (1) {
-					sVec3 d = *(*other)->m_body.VTable0x14();
-					sVec3* position = m_unk0x58->m_body.VTable0x14();
-					d.m_x = d.m_x - position->m_x;
-					d.m_y = d.m_y - position->m_y;
-					d.m_z = d.m_z - position->m_z;
-					if (0.001f <= d.FUN_inline_LengthSq()) {
-						d.FUN_004a4c80();
-					}
-					else {
-						d.m_x = 0.0f;
-						d.m_y = 0.0f;
-						d.m_z = 1.0f;
-					}
-					float dot = d.FUN_inline_Dot(forward);
-					if (dot <= 1.0f) {
-						if (dot < -1.0f) {
-							dot = -1.0f;
-						}
-					}
-					else {
-						dot = 1.0f;
-					}
-					if (g_unk0x56f7dc < dot) {
-						break;
-					}
-					i++;
-					other++;
-					if (count <= i) {
-						return;
-					}
-				}
+			float dot = d.m_x * forward.m_x + (d.m_y * forward.m_y + d.m_z * forward.m_z);
+			if (dot > 1.0f) {
+				dot = 1.0f;
+			}
+			else if (dot < -1.0f) {
+				dot = -1.0f;
+			}
+			if (dot > g_unk0x56f7dc) {
 				m_unk0x5c.m_flags = m_unk0x5c.m_flags | 8;
 				F(float, 0x2e4) = k_unk0x5320b4;
+				return;
 			}
 		}
 	}
