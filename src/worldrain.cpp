@@ -199,6 +199,7 @@ inline void FUN_inline_RainAddLayer(sModelMeshLayers* p_layers, int p_id, int p_
 void cRain::VTable0x00()
 {
 	int i;
+	cIndexBufferView* ib;
 	sRainSpriteDesc desc;
 
 	m_gustTimer = -300;
@@ -273,7 +274,7 @@ void cRain::VTable0x00()
 
 	if (m_lineMode == 1) {
 		m_lines->m_unk0x10 = (cIndexBufferView*) g_renderer->VTable0x100(3, m_numDrops * 2);
-		cIndexBufferView* ib = m_lines->m_unk0x10;
+		ib = m_lines->m_unk0x10;
 		if (ib->VTable0x04(0, 0, 1) == 1) {
 			short* index = FUN_inline_RainIndices(ib);
 			for (i = 0; i < m_numDrops; i++) {
@@ -299,7 +300,7 @@ void cRain::VTable0x00()
 		FUN_inline_RainResetLayers(&m_quads->m_layers);
 		FUN_inline_RainAddLayer(&m_quads->m_layers, 0, m_texScale, 0, 0);
 
-		cIndexBufferView* ib = m_quads->m_unk0x10;
+		ib = m_quads->m_unk0x10;
 		if (ib->VTable0x04(0, 0, 1) == 1) {
 			short* index = FUN_inline_RainIndices(ib);
 			for (i = 0; i < m_numDrops; i++) {
