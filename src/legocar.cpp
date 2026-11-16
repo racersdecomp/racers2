@@ -154,11 +154,13 @@ struct sLcWheelHead {
 
 // SIZE 0x134
 struct sLcWheelDesc {
-	sLcWheelDesc(const sLcWheelHead& p_head) : m_head(p_head)
+	sLcWheelDesc(const sLcWheelHead& p_head, const sVec3& p_unk0xfc, const sVec3& p_unk0x108) : m_head(p_head)
 	{
-		m_unk0xf0 = sLcVec3C(0.0f, 0.0f, 0.0f);
-		m_unk0xfc = sLcVec3C(0.0f, 1.0f, 0.0f);
-		m_unk0x108 = sLcVec3C(1.0f, 0.0f, 0.0f);
+		m_unk0xf0.m_x = 0.0f;
+		m_unk0xf0.m_y = 0.0f;
+		m_unk0xf0.m_z = 0.0f;
+		m_unk0xfc = p_unk0xfc;
+		m_unk0x108 = p_unk0x108;
 		m_unk0x114 = 0.375f;
 		m_unk0x118 = 50000.0f;
 		m_unk0x11c = 7000.0f;
@@ -218,6 +220,7 @@ struct sLcBricksDesc {
 struct sLcFileName : public sFileName {
 	sLcFileName() {}
 	sLcFileName(const char* p_name) : sFileName(p_name) {}
+	void operator=(const sFileName& p_other) { *(sFileName*) this = p_other; }
 	~sLcFileName() {}
 };
 
@@ -256,7 +259,7 @@ void cLegoCar::FUN_004a2f10()
 		sLcWheelBody(sPlacementDescC(sLcVec3C(0.0f, 0.0f, 0.0f), sLcQuatC(sLcVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0.0f), 10.0f,
 					 sLcVec3C(1.0f, 1.0f, 1.0f)),
 		g_wheelModels[0]
-	));
+	), sLcVec3C(0.0f, 1.0f, 0.0f), sLcVec3C(1.0f, 0.0f, 0.0f));
 	if ((m_flags & 0x800000) == 0) {
 		created = 1;
 		m_unk0x1d0 = FUN_inline_At<int*>(g_unk0x53e3c0, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c);
@@ -353,32 +356,32 @@ void cLegoCar::FUN_004a2f10()
 		static sLcFileName s_fileIdle;
 		switch (m_unk0x228) {
 		case 0:
-			s_fileRev = sLcFileName("Game Data\\sounds\\engines\\looped\\2strrev.vag");
-			s_fileIdle = sLcFileName("Game Data\\sounds\\engines\\looped\\2stidle.vag");
+			s_fileRev = sFileName("Game Data\\sounds\\engines\\looped\\2strrev.vag");
+			s_fileIdle = sFileName("Game Data\\sounds\\engines\\looped\\2stidle.vag");
 			break;
 		case 1:
-			s_fileRev = sLcFileName("Game Data\\sounds\\engines\\looped\\smaldrev.vag");
-			s_fileIdle = sLcFileName("Game Data\\sounds\\engines\\looped\\smaldidl.vag");
+			s_fileRev = sFileName("Game Data\\sounds\\engines\\looped\\smaldrev.vag");
+			s_fileIdle = sFileName("Game Data\\sounds\\engines\\looped\\smaldidl.vag");
 			break;
 		case 3:
-			s_fileRev = sLcFileName("Game Data\\sounds\\engines\\looped\\revpet1.vag");
-			s_fileIdle = sLcFileName("Game Data\\sounds\\engines\\looped\\idlepet2.vag");
+			s_fileRev = sFileName("Game Data\\sounds\\engines\\looped\\revpet1.vag");
+			s_fileIdle = sFileName("Game Data\\sounds\\engines\\looped\\idlepet2.vag");
 			break;
 		case 4:
-			s_fileRev = sLcFileName("Game Data\\sounds\\engines\\looped\\revpet2.vag");
-			s_fileIdle = sLcFileName("Game Data\\sounds\\engines\\looped\\idlepet2.vag");
+			s_fileRev = sFileName("Game Data\\sounds\\engines\\looped\\revpet2.vag");
+			s_fileIdle = sFileName("Game Data\\sounds\\engines\\looped\\idlepet2.vag");
 			break;
 		case 5:
-			s_fileRev = sLcFileName("Game Data\\sounds\\mars\\ufo02.vag");
-			s_fileIdle = sLcFileName("Game Data\\sounds\\mars\\blueeng.vag");
+			s_fileRev = sFileName("Game Data\\sounds\\mars\\ufo02.vag");
+			s_fileIdle = sFileName("Game Data\\sounds\\mars\\blueeng.vag");
 			break;
 		case 6:
-			s_fileRev = sLcFileName("Game Data\\sounds\\engines\\looped\\landyat.vag");
-			s_fileIdle = sLcFileName("Game Data\\sounds\\car effects\\looped\\gravel.vag");
+			s_fileRev = sFileName("Game Data\\sounds\\engines\\looped\\landyat.vag");
+			s_fileIdle = sFileName("Game Data\\sounds\\car effects\\looped\\gravel.vag");
 			break;
 		default:
-			s_fileRev = sLcFileName("Game Data\\sounds\\engines\\looped\\bigdrev.vag");
-			s_fileIdle = sLcFileName("Game Data\\sounds\\engines\\looped\\bigdidle.vag");
+			s_fileRev = sFileName("Game Data\\sounds\\engines\\looped\\bigdrev.vag");
+			s_fileIdle = sFileName("Game Data\\sounds\\engines\\looped\\bigdidle.vag");
 			break;
 		}
 		static sLcFileName s_fileGravel("Game Data\\sounds\\car effects\\looped\\gravel.vag");
@@ -456,9 +459,10 @@ void cLegoCar::FUN_004a2f10()
 	}
 	m_unk0x298->FUN_004a2f10();
 	cMobileBody* body = FUN_inline_BodyOf(this);
+	sLcQuatC rot(sLcVec3C(0.0f, 0.0f, 0.0f), 1.0f);
 	body->SetPos(&sLcVec3C(0.0f, 0.0f, 0.0f));
-	body->SetRot(&sLcQuatC(sLcVec3C(0.0f, 0.0f, 0.0f), 1.0f));
-	FUN_inline_At<int>(this, 0xf4) = FUN_inline_At<int>(m_unk0x1bc, 0x60);
+	body->SetRot(&rot);
+	body->m_unk0x9c = FUN_inline_At<int>(m_unk0x1bc, 0x60);
 	int* t = FUN_inline_At<int*>(g_unk0x53e3c0, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c);
 	FUN_inline_At<float>(this, 0x224) = 0.3f;
 	m_unk0x1d0 = t;
@@ -566,8 +570,10 @@ void cLegoCar::FUN_004a2f10()
 	FUN_inline_At<int>(this, 0x1d8) = 0;
 	FUN_inline_At<int>(this, 0x1e0) = 0;
 	FUN_inline_At<float>(this, 0x218) = FUN_inline_At<float>(params, 0x7c) + FUN_inline_At<float>(params, 0x7c);
-	FUN_inline_At<float>(this, 0x21c) = FUN_inline_At<float>(params, 0x74);
-	FUN_inline_At<float>(this, 0x220) = FUN_inline_At<float>(params, 0x78);
+	float f74 = FUN_inline_At<float>(params, 0x74);
+	FUN_inline_At<float>(this, 0x21c) = f74;
+	float f78 = FUN_inline_At<float>(params, 0x78);
+	FUN_inline_At<float>(this, 0x220) = f78;
 	m_unk0x2b8 = 3.0f;
 	m_unk0x2b4 = 12.0f;
 	m_unk0x2b0 = 15.0f;
