@@ -200,31 +200,40 @@ void cTerrain2::FUN_004c4970(cUnk0x4faef0* p_hull, int p_nx, int p_nz, float p_u
 	sHullTriangle* tri = p_hull->m_mesh.m_tris;
 	sHullVertex* v00 = p_hull->m_mesh.m_verts;
 	p_hull->m_mesh.m_numTris = p_nx * p_nz * 2;
-	sHullVertex* v11 = v00 + (p_nz + 2);
+	sHullVertex* v01 = v00 + 1;
+	sHullVertex* v11 = v01 + (p_nz + 2) - 1;
 	sHullVertex* v10 = v11 - 1;
-	sHullVertex* v01 = v00;
 	int i;
 	int j;
 
 	for (i = p_nx; i > 0; i--) {
-		v01++;
-
 		for (j = p_nz; j > 0; j--) {
-			if (*flag == 0) {
+			if (*flag != 0) {
+				p_hull->m_mesh.m_numTris -= 2;
+			} else {
 				float x0 = v00->m_unk0x00.m_x;
 				float y0 = v00->m_unk0x00.m_y;
 				float z0 = v00->m_unk0x00.m_z;
-				float ex = v11->m_unk0x00.m_x - x0;
-				float ey = v11->m_unk0x00.m_y - y0;
-				float ez = v11->m_unk0x00.m_z - z0;
-				float nx = ez * (v01->m_unk0x00.m_y - y0) - ey * (v01->m_unk0x00.m_z - z0);
-				float ny = ex * (v01->m_unk0x00.m_z - z0) - ez * (v01->m_unk0x00.m_x - x0);
-				float nz = ey * (v01->m_unk0x00.m_x - x0) - ex * (v01->m_unk0x00.m_y - y0);
+				float ax = v10->m_unk0x00.m_x - x0;
+				float ay = v10->m_unk0x00.m_y - y0;
+				float az = v10->m_unk0x00.m_z - z0;
+				float bx = v01->m_unk0x00.m_x - x0;
+				float by = v01->m_unk0x00.m_y - y0;
+				float bz = v01->m_unk0x00.m_z - z0;
+				float cx = v11->m_unk0x00.m_x - x0;
+				float cy = v11->m_unk0x00.m_y - y0;
+				float cz = v11->m_unk0x00.m_z - z0;
+				float nx;
+				float ny;
+				float nz;
 				float inv;
 
 				tri->m_verts[0] = v00;
 				tri->m_verts[1] = v01;
 				tri->m_verts[2] = v11;
+				nx = cz * by - cy * bz;
+				ny = cx * bz - cz * bx;
+				nz = cy * bx - cx * by;
 				inv = 1.0f / (float) sqrt((nz * nz + ny * ny) + nx * nx);
 				tri->m_normal.m_y = inv * ny;
 				tri->m_normal.m_z = inv * nz;
@@ -235,17 +244,15 @@ void cTerrain2::FUN_004c4970(cUnk0x4faef0* p_hull, int p_nx, int p_nz, float p_u
 				tri->m_verts[0] = v00;
 				tri->m_verts[1] = v11;
 				tri->m_verts[2] = v10;
-				nx = ey * (v10->m_unk0x00.m_z - z0) - ez * (v10->m_unk0x00.m_y - y0);
-				ny = ez * (v10->m_unk0x00.m_x - x0) - ex * (v10->m_unk0x00.m_z - z0);
-				nz = ex * (v10->m_unk0x00.m_y - y0) - ey * (v10->m_unk0x00.m_x - x0);
+				nx = cy * az - cz * ay;
+				ny = cz * ax - cx * az;
+				nz = cx * ay - cy * ax;
 				inv = 1.0f / (float) sqrt((nz * nz + ny * ny) + nx * nx);
 				tri->m_normal.m_y = inv * ny;
 				tri->m_normal.m_z = inv * nz;
 				tri->m_d = ((inv * nz) * z0 + (inv * ny) * y0) + (inv * nx) * x0;
 				tri->m_normal.m_x = inv * nx;
 				tri++;
-			} else {
-				p_hull->m_mesh.m_numTris -= 2;
 			}
 
 			v00++;
@@ -256,6 +263,7 @@ void cTerrain2::FUN_004c4970(cUnk0x4faef0* p_hull, int p_nx, int p_nz, float p_u
 		}
 
 		v00++;
+		v01++;
 		v11++;
 		v10++;
 		flag++;
