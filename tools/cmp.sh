@@ -82,5 +82,9 @@ if [ "${LR2_AUTOSTUB:-1}" != 0 ]; then
 fi
 if [ $rc != 0 ]; then pdb_hint && exit 1; grep -E "error|Error|fatal" build.log; echo "BUILD FAILED (see $bdir/build.log)"; exit 1; fi
 grep -E "warning" build.log
+# SYMBOL annotations of ICF-folded library bodies, read from this link's PDB (tools/foldsyms.py; L4c).
+if [ "$proj" = "$root" ] && [ -f "$root/third_party/strmbase/library_folds.txt" ]; then
+  python "$root/tools/foldsyms.py" --build "$bdir" || echo "foldsyms: some folded library functions left unannotated"
+fi
 if [ -n "$1" ]; then reccmp-reccmp --target LEGORACERS2 --verbose "$1" 2>&1 | sed 's/\x1b\[[0-9;]*m//g'
 else reccmp-reccmp --target LEGORACERS2 --json "$bdir/reccmp.json" 2>&1 | sed 's/\x1b\[[0-9;]*m//g'; fi

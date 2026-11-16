@@ -82,8 +82,10 @@ public:
 class cKillBox : public cObject {
 public:
 	cKillBox(sKillBoxDesc* p_desc)
-		: cObject(9, (sObjectDesc*) p_desc, 0), m_pos(p_desc->m_pos), m_size(p_desc->m_size), m_verts(0)
+		: cObject(9, (sObjectDesc*) p_desc, 0), m_verts(0)
 	{
+		m_pos = p_desc->m_pos;
+		m_size = p_desc->m_size;
 		m_group = (unsigned char) (p_desc->m_flags >> 5);
 	}
 
@@ -211,6 +213,13 @@ public:
 	sAIQuadRec m_quads[8];       // 0xa8
 };
 
+// A cAIQuad corner: an sVec3 whose default constructor copies the default offset g_unk0x6e4e20 (globalvecs.cpp).
+// The original builds m_corners with the member-array construction loop BEFORE the vptr store.
+extern sVec3Init g_unk0x6e4e20;
+struct sAIQuadCorner : public sVec3 {
+	sAIQuadCorner() { *(sVec3*) this = g_unk0x6e4e20; }
+};
+
 // Debug quad of the AI track: four corners drawn as a double-sided textured model.
 // SIZE 0xc0
 // VTABLE: LEGORACERS2 0x535dc0
@@ -227,7 +236,7 @@ public:
 	void FUN_004b5a60();      // build the quad model (cModel with one mesh of 4 vertices, 4 triangles)
 
 	cModel* m_model;          // 0x58
-	sVec3 m_corners[4];       // 0x5c
+	sAIQuadCorner m_corners[4]; // 0x5c each starts as g_unk0x6e4e20 (member-array construction loop)
 	sVec3 m_unk0x8c;          // 0x8c copied from the description at 0x64
 	char m_unk0x98[0x28];     // 0x98 not used by this unit
 };

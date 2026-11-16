@@ -1,0 +1,21 @@
+# Library functions annotated through tools/foldsyms.py (run by tools/cmp.sh after the link): `0xORIG ?mangled`,
+# where the name is ANY member of the body's fold group in our link map. The generated library_folds_auto.h
+# (git-ignored) carries the SYMBOL the current PDB keeps for that body, so the pairing does not depend on which
+# copy the linker's ICF kept. These are the DirectShow IUnknown methods (DECLARE_IUNKNOWN, this adjusted by 8)
+# and the compiler's adjustor thunks into them (`sub [esp+4],N; jmp`), which fold with identical bodies of other
+# strmbase classes (CBaseAllocator, CBaseFilter, CBaseInputPin).
+0x4999c0 ?AddRef@CBaseVideoRenderer@@UAGKXZ
+0x4999d0 ?Release@CBaseVideoRenderer@@UAGKXZ
+0x49a300 ?Release@CBaseVideoRenderer@@W3AGKXZ
+0x49a310 ?QueryInterface@CBaseVideoRenderer@@WLM@AGJABU_GUID@@PAPAX@Z
+0x49a320 ?AddRef@CBaseVideoRenderer@@WLM@AGKXZ
+0x49a330 ?Release@CBaseVideoRenderer@@WLM@AGKXZ
+0x49a340 ?QueryInterface@CBaseVideoRenderer@@WMA@AGJABU_GUID@@PAPAX@Z
+0x49a350 ?AddRef@CBaseVideoRenderer@@WMA@AGKXZ
+0x49a360 ?Release@CBaseVideoRenderer@@WMA@AGKXZ
+0x49d220 ?QueryInterface@CBaseVideoRenderer@@UAGJABU_GUID@@PAPAX@Z
+0x49df10 ?QueryInterface@CBaseVideoRenderer@@W3AGJABU_GUID@@PAPAX@Z
+0x49df20 ?AddRef@CBaseVideoRenderer@@W3AGKXZ
+0x49df30 ?QueryInterface@CBaseInputPin@@WIM@AGJABU_GUID@@PAPAX@Z
+0x49df40 ?AddRef@CBaseInputPin@@WIM@AGKXZ
+0x49df50 ?Release@CBaseInputPin@@WIM@AGKXZ

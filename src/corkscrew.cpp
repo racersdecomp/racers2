@@ -296,7 +296,7 @@ void cCorkscrew::FUN_004a2fe0()
 	m_unk0x1f8->FUN_004a2fe0();
 	m_unk0x1f4->FUN_004a2fe0();
 	m_unk0x208->FUN_004a2fe0();
-	cGeneralMobile::FUN_004a2fe0();
+	cWeapon::FUN_004a2fe0();
 	g_renderer->FUN_004c0ee0(m_unk0x218[3], 1);
 	g_renderer->FUN_004c0ee0(m_unk0x218[2], 1);
 	g_renderer->FUN_004c0ee0(m_unk0x218[1], 1);
@@ -645,10 +645,10 @@ int cCorkscrew::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x485110
 void cCorkscrew::FUN_004aa790()
 {
+	sCorkQuad* quad = m_unk0x22c;
 	cObject::FUN_004aa790();
 
 	if (m_unk0x1a0 == 3) {
-		sCorkQuad* quad = m_unk0x22c;
 
 		for (int i = 8; i != 0; i--) {
 			int key = g_renderer->FUN_004bdf00(&quad->m_verts[0].m_unk0x00);

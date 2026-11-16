@@ -66,7 +66,7 @@ struct sKeySpriteDesc {
 
 // FUNCTION: LEGORACERS2 0x4243b0
 cNameEntry::cNameEntry()
-    : cMenuItem(-1), m_mouseX(-1.0f), m_mouseY(-1.0f), m_hoverRow(-1), m_hoverCol(-1), m_lastKey(-1)
+    : cMenuItem(-1), m_mouse(-1.0f, -1.0f), m_hoverRow(-1), m_hoverCol(-1), m_lastKey(-1)
 {
 	int i;
 	for (i = 0; i < 5; i++) {
@@ -263,7 +263,7 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 		FUN_00424d10(1);
 		cMouseCursor* cursor = g_unk0x554470->m_cursor;
 		if (cursor != 0 && cursor->m_enabled != 0) {
-			cursor->FUN_00424130((sVec2*) &m_mouseX);
+			cursor->FUN_00424130(&m_mouse);
 			FUN_00425480(&m_hoverRow, &m_hoverCol, cursor);
 		}
 		VTable0x00();
@@ -402,7 +402,7 @@ int cNameEntry::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 		}
 		sPoint2 mouse;
 		cursor->FUN_00424130((sVec2*) &mouse);
-		if (AbsF(m_mouseX - mouse.m_x) > 0.0001f || AbsF(m_mouseY - mouse.m_y) > 0.0001f || click != 0) {
+		if (AbsF(m_mouse.m_x - mouse.m_x) > 0.0001f || AbsF(m_mouse.m_y - mouse.m_y) > 0.0001f || click != 0) {
 			if (m_hoverRow != -1 && m_hoverCol != -1) {
 				row = m_hoverRow;
 				col = m_hoverCol;
@@ -414,8 +414,8 @@ int cNameEntry::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 					*p_out = 3;
 				}
 			}
-			m_mouseX = mouse.m_x;
-			m_mouseY = mouse.m_y;
+			m_mouse.m_x = mouse.m_x;
+			m_mouse.m_y = mouse.m_y;
 		}
 	}
 

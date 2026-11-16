@@ -232,9 +232,11 @@ unsigned int sTgaImage::FUN_004f5c40(int p_x, int p_y)
 	case 1:
 		return data[row * p_y + p_x];
 	case 3:
-		p_x = *(int*) (data + row * p_y + p_x);
-		((unsigned char*) &p_x)[3] = 0xff;
-		return p_x;
+	{
+		unsigned int c = *(unsigned int*) (data + row * p_y + p_x);
+		((unsigned char*) &c)[3] = 0xff;
+		return c;
+	}
 	case 4:
 		return *(unsigned int*) (data + row * p_y + p_x);
 	}
