@@ -194,7 +194,8 @@ def run():
     os.remove(os.path.join(slots.pool_dir(slots.CPU_POOL), tb))   # its ticket would hold the game waiter (higher class)
     g['since'] = time.time() - 1000
     check('verify hold: a game waiter older than the guard is granted', granted(g, tg))
-    # the watchdog must not force a game launch past a queued verify waiter (03:48-03:55: verify 97108 waited 9+ min)
+    # the watchdog must not force a game launch past a queued verify waiter (game class only, as decided; the forced
+    # grants in stalls.log 03:48-04:28 were BUILDS past verify 97108 / 74124, which this rule does not cover)
     reset()
     os.environ['LR2_SLOTS_STALL_S'] = '120'
     mk('-', 0, 0, 18, 'game', kind='h', label='G')
