@@ -384,12 +384,14 @@ void cCorkscrew::VTable0x5c()
 
 	sMatrix33 mat;
 	mat.FUN_004a4d30(m_unk0x190->VTable0x58());
-	m_unk0x1ac.m_x = mat.m_m[0][0];
-	m_unk0x1ac.m_y = mat.m_m[1][0];
-	m_unk0x1ac.m_z = mat.m_m[2][0];
-	m_unk0x1c4.m_x = mat.m_m[0][1];
-	m_unk0x1c4.m_y = mat.m_m[1][1];
-	m_unk0x1c4.m_z = mat.m_m[2][1];
+	// rt7, REAL BUG: the original reads columns 1 and 2 (mat + 4 / + 0x10 / + 0x1c and + 8 / + 0x14 / + 0x20);
+	// we read columns 0 and 1 (the demo's first divergence on Mars, frame 6544)
+	m_unk0x1ac.m_x = mat.m_m[0][1];
+	m_unk0x1ac.m_y = mat.m_m[1][1];
+	m_unk0x1ac.m_z = mat.m_m[2][1];
+	m_unk0x1c4.m_x = mat.m_m[0][2];
+	m_unk0x1c4.m_y = mat.m_m[1][2];
+	m_unk0x1c4.m_z = mat.m_m[2][2];
 	m_unk0x1c4.m_x = m_unk0x1c4.m_x * g_unk0x53371c;
 	m_unk0x1c4.m_y = m_unk0x1c4.m_y * g_unk0x53371c;
 	m_unk0x1c4.m_z = m_unk0x1c4.m_z * g_unk0x53371c;
