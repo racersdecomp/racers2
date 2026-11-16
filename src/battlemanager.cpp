@@ -57,7 +57,6 @@ int cBattleManager::VTable0x18(float p_dt)
 {
 	int i;
 	int count;
-	float pos[2];
 
 	p_dt = p_dt + m_time;
 	m_time = p_dt;
@@ -89,9 +88,7 @@ int cBattleManager::VTable0x18(float p_dt)
 		g_unk0x5543f8.FUN_004095b0();
 		m_state = 1;
 		m_time = 0.0f;
-		pos[0] = 0.5f;
-		pos[1] = 0.5f;
-		g_unk0x554470->m_unk0x8c->FUN_00423a30(0x153, (sVec2*) pos, 0.8f);
+		g_unk0x554470->m_unk0x8c->FUN_00423a30(0x153, &sVec2(0.5f, 0.5f), 0.8f);
 		g_unk0x5543f8.FUN_0040a290(1, 1);
 		FUN_inline_GetFrameTimer()->FUN_004a3810(0);
 		return 1;
@@ -102,9 +99,7 @@ int cBattleManager::VTable0x18(float p_dt)
 			m_state = 2;
 			for (i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
 				FUN_inline_Player(i)->FUN_004496a0(0);
-				pos[0] = 0.5f;
-				pos[1] = 0.5f;
-				g_unk0x554470->m_unk0x8c->FUN_00423a30(0x154, (sVec2*) pos, 0.8f);
+				g_unk0x554470->m_unk0x8c->FUN_00423a30(0x154, &sVec2(0.5f, 0.5f), 0.8f);
 			}
 
 			g_unk0x5543f8.FUN_0040a290(1, 2);
@@ -154,13 +149,11 @@ int cBattleManager::VTable0x18(float p_dt)
 			}
 
 			if (g_unk0x53e3c0->m_unk0x00 != 2) {
-				pos[0] = 0.5f;
-				pos[1] = 0.25f;
+				float y = 0.25f;
 				if (m_slots[0].m_out != 0) {
-					pos[1] = 0.75f;
+					y = 0.75f;
 				}
-
-				g_unk0x554470->m_unk0x8c->FUN_00423a30(0x210, (sVec2*) pos, 0.8f);
+				g_unk0x554470->m_unk0x8c->FUN_00423a30(0x210, &sVec2(0.5f, y), 0.8f);
 				return 1;
 			}
 
@@ -172,15 +165,11 @@ int cBattleManager::VTable0x18(float p_dt)
 			}
 
 			FUN_inline_Session()->FUN_00494d10(FUN_inline_PlayerId(FUN_inline_Player(winner)));
-			if (m_slots[winner].m_out == 0) {
-				pos[0] = 0.5f;
-				pos[1] = 0.5f;
-				g_unk0x554470->m_unk0x8c->FUN_00423a30(0x210, (sVec2*) pos, 0.8f);
+			if (m_slots[winner].m_out != 0) {
+				g_unk0x554470->m_unk0x8c->FUN_00423a30(0x211, &sVec2(0.5f, 0.5f), 0.8f);
 			}
 			else {
-				pos[0] = 0.5f;
-				pos[1] = 0.5f;
-				g_unk0x554470->m_unk0x8c->FUN_00423a30(0x211, (sVec2*) pos, 0.8f);
+				g_unk0x554470->m_unk0x8c->FUN_00423a30(0x210, &sVec2(0.5f, 0.5f), 0.8f);
 			}
 
 			if (FUN_inline_Session()->m_mode == 1) {
