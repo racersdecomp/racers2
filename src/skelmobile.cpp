@@ -301,7 +301,9 @@ int cSkelMobile::VTable0x34(sContact* p_contact)
 	}
 	float d = up.m_x * m_unk0x2ac.m_x + up.m_y * m_unk0x2ac.m_y + up.m_z * m_unk0x2ac.m_z;
 	if (d < 0.2f) {
-		m_unk0x2f8 = 0.0f;
+		// rt8: the original starts the 0.5 s no-drive timer here (mov [ebx+0x2a0], 0x3f000000); 0 let a
+		// minifig that lands on a steep contact keep driving (demo divergence at frame 30038)
+		m_unk0x2f8 = 0.5f;
 		if (d < k_unk0x52f2f0) {
 			d = k_unk0x52f2f0;
 		}
