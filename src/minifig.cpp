@@ -1130,33 +1130,32 @@ int cMiniFig::VTable0x44(int p_a, int p_b)
 // FUNCTION: LEGORACERS2 0x450e70
 void cMiniFig::FUN_00450e70()
 {
-	cMiniFigPart* part = m_unk0x64;
-	part->m_footsteps.m_on = 1;
+	sSkelFootsteps* steps = &m_unk0x64->m_footsteps;
+	steps->m_on = 1;
 	cSoundManager* sound = FUN_004af2f0(1);
-	static sSoundDesc stepA(part->m_name, sName24("MFStep1"), sFileName("game data\\sounds\\footstep\\grass04.vag"));
-	static sSoundDesc stepB(part->m_name, sName24("MFStep2"), sFileName("game data\\sounds\\footstep\\grass05.vag"));
-	sound->VTable0x34(&stepA, part, 0);
-	sound->VTable0x34(&stepB, part, 0);
-	sName24 nameA("MFStep1");
-	part->m_footsteps.m_voices[0] = sound->VTable0x44(part, &nameA);
-	sName24 nameB("MFStep2");
-	part->m_footsteps.m_voices[1] = sound->VTable0x44(part, &nameB);
-	part->m_footsteps.m_voices[0]->VTable0x18(0.5f, 0.5f);
-	part->m_footsteps.m_voices[0]->VTable0x1c(1.0f);
-	part->m_footsteps.m_voices[0]->VTable0x08(0x80);
-	part->m_footsteps.m_voices[0]->VTable0x38();
-	part->m_footsteps.m_voices[1]->VTable0x18(0.5f, 0.5f);
-	part->m_footsteps.m_voices[1]->VTable0x1c(1.0f);
-	part->m_footsteps.m_voices[1]->VTable0x08(0x80);
-	part->m_footsteps.m_voices[1]->VTable0x38();
-	part->m_footsteps.m_numVoices = 2;
-	part->m_footsteps.m_numSteps = 2;
-	part->m_footsteps.m_steps[0].m_unk0x00 = 6.0f;
-	part->m_footsteps.m_steps[0].m_unk0x04 = 0;
-	part->m_footsteps.m_steps[0].m_unk0x08 = 0;
-	part->m_footsteps.m_steps[1].m_unk0x00 = 16.0f;
-	part->m_footsteps.m_steps[1].m_unk0x04 = 0;
-	part->m_footsteps.m_steps[1].m_unk0x08 = 1;
+	sName24* owner = &m_unk0x64->m_name;
+	static sSoundDesc stepA(*owner, "MFStep1", "game data\\sounds\\footstep\\grass04.vag");
+	static sSoundDesc stepB(*owner, "MFStep2", "game data\\sounds\\footstep\\grass05.vag");
+	sound->VTable0x34(&stepA, m_unk0x64, 0);
+	sound->VTable0x34(&stepB, m_unk0x64, 0);
+	steps->m_voices[0] = sound->VTable0x44(m_unk0x64, &sName24("MFStep1"));
+	steps->m_voices[1] = sound->VTable0x44(m_unk0x64, &sName24("MFStep2"));
+	steps->m_voices[0]->VTable0x18(0.5f, 0.5f);
+	steps->m_voices[0]->VTable0x1c(1.0f);
+	steps->m_voices[0]->VTable0x08(0x80);
+	steps->m_voices[0]->VTable0x38();
+	steps->m_voices[1]->VTable0x18(0.5f, 0.5f);
+	steps->m_voices[1]->VTable0x1c(1.0f);
+	steps->m_voices[1]->VTable0x08(0x80);
+	steps->m_voices[1]->VTable0x38();
+	steps->m_numVoices = 2;
+	steps->m_numSteps = 2;
+	steps->m_steps[0].m_unk0x00 = 6.0f;
+	steps->m_steps[0].m_unk0x04 = 0;
+	steps->m_steps[0].m_unk0x08 = 0;
+	steps->m_steps[1].m_unk0x00 = 16.0f;
+	steps->m_steps[1].m_unk0x04 = 0;
+	steps->m_steps[1].m_unk0x08 = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x451210

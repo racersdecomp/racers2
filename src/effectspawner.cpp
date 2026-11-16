@@ -160,7 +160,7 @@ void cUnk0x4731f0::FUN_00473250()
 		static sBoulderDesc s_desc(sFxDescHead(2, sName24("Explosion Object"), sName24(g_unk0x553888)),
 			sFxDescBody(sFxPlacementC(sFxVec3C(0.0f, 0.0f, 0.0f), sFxQuatC(sFxVec3C(0.0f, 0.0f, 0.0f), 1.0f), 2.0f, 0.8f, 0.0f),
 				1000.0f, sFxVec3C(1.0f, 1.0f, 1.0f)),
-			sFileName("game data\\common\\effects\\explosions\\models\\rock.md2"));
+			"game data\\common\\effects\\explosions\\models\\rock.md2");
 
 		m_unk0x08 = 0;
 		m_unk0x04 = 0x69;
