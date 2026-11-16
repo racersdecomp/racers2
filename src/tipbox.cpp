@@ -521,7 +521,7 @@ void cGfTipBox::FUN_00418ba0(int p_style, sPoint2* p_pos, sPoint2* p_size, int p
 		mainp = &m_extra[0];
 		shadowp = &m_extraShadow[0];
 		origin = *p_pos;
-		base = (-(unsigned int) (p_style != 1) & 0xfffffff7) + 0xe0;
+		base = p_style == 1 ? 0xe0 : 0xd7;
 	}
 	else {
 		switch (p_style) {
@@ -555,10 +555,10 @@ void cGfTipBox::FUN_00418ba0(int p_style, sPoint2* p_pos, sPoint2* p_size, int p
 			break;
 		}
 	}
-	if (p_size->m_x * 0.5f < corner.m_x) {
+	if (corner.m_x > p_size->m_x * 0.5f) {
 		corner.m_x = p_size->m_x * 0.5f;
 	}
-	if (p_size->m_y * 0.5f < corner.m_y) {
+	if (corner.m_y > p_size->m_y * 0.5f) {
 		corner.m_y = p_size->m_y * 0.5f;
 	}
 	sVec2 inner(p_size->m_x - (corner.m_x + corner.m_x), p_size->m_y - (corner.m_y + corner.m_y));
@@ -569,7 +569,7 @@ void cGfTipBox::FUN_00418ba0(int p_style, sPoint2* p_pos, sPoint2* p_size, int p
 	sVec2 size(0.0f, 0.0f);
 	shadow.m_x = g_tipShadowScale.m_x * shadow.m_x;
 	shadow.m_y = g_tipShadowScale.m_y * shadow.m_y;
-	while (1) {
+	for (; j + 1 < 9; j++) {
 		switch (j) {
 		case 0:
 			pos.m_x = (p_size->m_x - corner.m_x) + pos.m_x;
@@ -621,11 +621,11 @@ void cGfTipBox::FUN_00418ba0(int p_style, sPoint2* p_pos, sPoint2* p_size, int p
 		(*mainp)->FUN_004b2f30(&size);
 		*(sSpriteTexEntry*) ((char*) *mainp + 0x30) = *entry;
 		(*mainp)->FUN_004b2e20(1);
-		if (m_dim == 0) {
-			(*mainp)->FUN_004b3050(0xff);
+		if (m_dim != 0) {
+			(*mainp)->FUN_004b3050(200);
 		}
 		else {
-			(*mainp)->FUN_004b3050(200);
+			(*mainp)->FUN_004b3050(0xff);
 		}
 		sVec2 shadowPos = pos;
 		shadowPos += shadow;
@@ -636,10 +636,6 @@ void cGfTipBox::FUN_00418ba0(int p_style, sPoint2* p_pos, sPoint2* p_size, int p
 		mainp++;
 		entry++;
 		shadowp++;
-		if (8 < j + 2) {
-			return;
-		}
-		j++;
 	}
 }
 

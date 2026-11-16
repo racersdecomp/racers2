@@ -433,7 +433,7 @@ int cNameEntry::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 
 	unsigned int stick = p_input->m_stickPressed;
 	if (stick & 0xc) {
-		row += ((stick & 4) ? -2 : 0) + 1;
+		row += (stick & 4) ? -1 : 1;
 		if (row < 0) {
 			row = (m_wrap != 0) ? 5 : 0;
 		}
