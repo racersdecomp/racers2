@@ -81,7 +81,7 @@ void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell); // as sTriCell::FU
 struct sNodeEntry {
 	unsigned short m_node;  // 0x00
 	unsigned short m_scale; // 0x02
-	float m_pos[3];         // 0x04
+	sVec3 m_pos;            // 0x04
 };
 
 // Ring queue of 256 entries (0x1014 bytes); the search keeps three of them: one axis (0x701580),
