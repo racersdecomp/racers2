@@ -150,6 +150,20 @@ void cUnk0x4731f0::FUN_00473210(int p_count, sFxPool* p_pool)
 	}
 }
 
+// Fills a pool and starts every item. An inline helper in the original too (L3g): from pool 0x3c on its accessor
+// 0x473b30 is CALLED with the pool pointer that also did the field stores (`lea esi,[ebp+0x3c]`), i.e. the calls sit
+// inside an inlined body (nested share), while the boulder loop's direct accessor site is inlined again.
+static inline void FUN_inline_InitPool(sFxPool* p_pool, void* p_data, int p_stride, int p_count)
+{
+	p_pool->m_data = p_data;
+	p_pool->m_stride = p_stride;
+	p_pool->m_count = p_count;
+	p_pool->m_used = 0;
+	for (int i = 0; i < p_pool->m_count; i++) {
+		p_pool->FUN_00473b30(i)->VTable0x00();
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x473250
 void cUnk0x4731f0::FUN_00473250()
 {
@@ -166,61 +180,19 @@ void cUnk0x4731f0::FUN_00473250()
 		m_unk0x04 = 0x69;
 		m_unk0x00 = (sFxActive*) operator new(0x348);
 
-		m_unk0x0c.m_data = new cFxFlipbook[0x20];
-		m_unk0x0c.m_stride = 0x30;
-		m_unk0x0c.m_count = 0x20;
-		m_unk0x0c.m_used = 0;
-		for (i = 0; i < m_unk0x0c.m_count; i++) {
-			m_unk0x0c.FUN_00473b30(i)->VTable0x00();
-		}
+		FUN_inline_InitPool(&m_unk0x0c, new cFxFlipbook[0x20], 0x30, 0x20);
 
-		m_unk0x1c.m_data = new cFxBurst[8];
-		m_unk0x1c.m_stride = 0xfcc;
-		m_unk0x1c.m_count = 8;
-		m_unk0x1c.m_used = 0;
-		for (i = 0; i < m_unk0x1c.m_count; i++) {
-			m_unk0x1c.FUN_00473b30(i)->VTable0x00();
-		}
+		FUN_inline_InitPool(&m_unk0x1c, new cFxBurst[8], 0xfcc, 8);
 
-		m_unk0x2c.m_data = new cFxTrail[8];
-		m_unk0x2c.m_stride = 0xac8;
-		m_unk0x2c.m_count = 8;
-		m_unk0x2c.m_used = 0;
-		for (i = 0; i < m_unk0x2c.m_count; i++) {
-			m_unk0x2c.FUN_00473b30(i)->VTable0x00();
-		}
+		FUN_inline_InitPool(&m_unk0x2c, new cFxTrail[8], 0xac8, 8);
 
-		m_unk0x3c.m_data = new cFxIdleA[0x10];
-		m_unk0x3c.m_stride = 8;
-		m_unk0x3c.m_count = 0x10;
-		m_unk0x3c.m_used = 0;
-		for (i = 0; i < m_unk0x3c.m_count; i++) {
-			m_unk0x3c.FUN_00473b30(i)->VTable0x00();
-		}
+		FUN_inline_InitPool(&m_unk0x3c, new cFxIdleA[0x10], 8, 0x10);
 
-		m_unk0x4c.m_data = new cFxHosted[0x20];
-		m_unk0x4c.m_stride = 0x1fc;
-		m_unk0x4c.m_count = 0x20;
-		m_unk0x4c.m_used = 0;
-		for (i = 0; i < m_unk0x4c.m_count; i++) {
-			m_unk0x4c.FUN_00473b30(i)->VTable0x00();
-		}
+		FUN_inline_InitPool(&m_unk0x4c, new cFxHosted[0x20], 0x1fc, 0x20);
 
-		m_unk0x5c.m_data = new cFxSprite;
-		m_unk0x5c.m_stride = 0x28;
-		m_unk0x5c.m_count = 1;
-		m_unk0x5c.m_used = 0;
-		for (i = 0; i < m_unk0x5c.m_count; i++) {
-			m_unk0x5c.FUN_00473b30(i)->VTable0x00();
-		}
+		FUN_inline_InitPool(&m_unk0x5c, new cFxSprite, 0x28, 1);
 
-		m_unk0x6c.m_data = new cFxIdleB[8];
-		m_unk0x6c.m_stride = 8;
-		m_unk0x6c.m_count = 8;
-		m_unk0x6c.m_used = 0;
-		for (i = 0; i < m_unk0x6c.m_count; i++) {
-			m_unk0x6c.FUN_00473b30(i)->VTable0x00();
-		}
+		FUN_inline_InitPool(&m_unk0x6c, new cFxIdleB[8], 8, 8);
 
 		cUnk0x549dfcEffectView* renderer = FUN_inline_EffectView();
 		m_unk0xbc = renderer->FUN_004c0b70("game data\\common\\textures\\explosion2\\combined.tga", 0, -1, 1, 1);
