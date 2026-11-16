@@ -601,24 +601,24 @@ int sSatAxis::FUN_0050d770(const sVec3* p_a, const sVec3* p_b, float p_radius, c
 {
 	float x = p_b->m_z * p_a->m_y - p_b->m_y * p_a->m_z;
 	float y = p_b->m_x * p_a->m_z - p_a->m_x * p_b->m_z;
+	m_axis.m_z = p_a->m_x * p_b->m_y - p_b->m_x * p_a->m_y;
 	m_axis.m_x = x;
 	m_radius = p_radius;
 	m_axis.m_y = y;
-	m_axis.m_z = p_a->m_x * p_b->m_y - p_b->m_x * p_a->m_y;
 	float lo = p_p->m_z * m_axis.m_z + y * p_p->m_y + x * p_p->m_x;
 	float hi = p_q->m_z * m_axis.m_z + y * p_q->m_y + x * p_q->m_x;
 	float sum = hi + lo;
-	if (!((*(unsigned int*) &hi) & 0x80000000)) {
-		m_max = sum;
-		m_min = lo;
-	} else {
+	if ((*(unsigned int*) &hi) & 0x80000000) {
 		m_min = sum;
 		m_max = lo;
+	} else {
+		m_max = sum;
+		m_min = lo;
 	}
-	if (m_min <= p_radius && -p_radius <= m_max) {
-		return 0;
+	if (p_radius < m_min || -p_radius > m_max) {
+		return 1;
 	}
-	return 1;
+	return 0;
 }
 
 // A box against the triangle: the separating axis test over the triangle normal, the box's three
