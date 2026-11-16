@@ -426,17 +426,6 @@ void sHullHits::FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b)
 	}
 }
 
-// Inline twins of the cross product 0x4d5be0 (this = a x b, stored z, x, y) and the dot product 0x431ef0, as
-// the original expands them here (the same pair occlusion.cpp's sOccVec has).
-struct sHullVec : public sVec3 {
-	void FUN_inline_Cross(const sVec3& p_a, const sVec3& p_b)
-	{
-		m_z = p_b.m_y * p_a.m_x - p_a.m_y * p_b.m_x;
-		m_x = p_b.m_z * p_a.m_y - p_b.m_y * p_a.m_z;
-		m_y = p_a.m_z * p_b.m_x - p_b.m_z * p_a.m_x;
-	}
-};
-
 // A ray against the triangle: hits when the ray starts in front of the plane, points into it, the
 // hit is nearer than the t in p_c's depth field and lies inside the three edges. Fills the record p_c.
 // FUNCTION: LEGORACERS2 0x50bfd0
@@ -445,8 +434,6 @@ int sHullTriangle::FUN_0050bfd0(void* p_a, void* p_b, void* p_c)
 	sVec3* origin = (sVec3*) p_a;
 	sVec3* dir = (sVec3*) p_b;
 	sContact* out = (sContact*) p_c;
-	sVec3* n = &m_normal;
-	float denom;
 
 	float dist = m_d - origin->FUN_inline_Dot(m_normal);
 	if (dist <= 0.0000001f) {
