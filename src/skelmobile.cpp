@@ -255,7 +255,9 @@ void cSkelMobile::FUN_00452a80(float p_time)
 int cSkelMobile::VTable0x34(sContact* p_contact)
 {
 	sCollisionShape* side = p_contact->m_shapeA;
-	if (side->m_owner == (cObject*) cObject::m_unk0x54) {
+	// rt8: the original compares the SHAPE with this object's own (0x452b3d: cmp [contact+0x28], [this+0x54]); ours
+	// compared the shape's owner, never equal, so `other` was this object itself whenever it was shape A
+	if (side == (sCollisionShape*) cObject::m_unk0x54) {
 		side = p_contact->m_shapeB;
 	}
 	cObject* other = side->m_owner;
@@ -278,7 +280,8 @@ int cSkelMobile::VTable0x34(sContact* p_contact)
 			else {
 				m_unk0x2c4 = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
 			}
-			((cSkelPlayer*) g_unk0x53e3c0->m_unk0x48)->m_body.VTable0x0c(record, (sVec3*) &m_unk0x2dc, 2.0f);
+			// rt8: the original passes the body position (lea edx, [ebx+0x20]), not +0x2dc (set only further down)
+			((cSkelPlayer*) g_unk0x53e3c0->m_unk0x48)->m_body.VTable0x0c(record, &m_pos, 2.0f);
 		}
 		else if (other->m_unk0x54) {
 			sSkelRecord* rec = ((cSkelUnk54*) other->m_unk0x54)->FUN_004a6440();
@@ -301,7 +304,9 @@ int cSkelMobile::VTable0x34(sContact* p_contact)
 	}
 	float d = up.m_x * m_unk0x2ac.m_x + up.m_y * m_unk0x2ac.m_y + up.m_z * m_unk0x2ac.m_z;
 	if (d < 0.2f) {
-		m_unk0x2f8 = 0.0f;
+		// rt8: the original starts the 0.5 s no-drive timer here (mov [ebx+0x2a0], 0x3f000000); 0 let a
+		// minifig that lands on a steep contact keep driving (demo divergence at frame 30038)
+		m_unk0x2f8 = 0.5f;
 		if (d < k_unk0x52f2f0) {
 			d = k_unk0x52f2f0;
 		}

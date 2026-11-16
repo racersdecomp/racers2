@@ -278,6 +278,12 @@ def run(cmp):
             continue
         pairs.append((o, r, kind))
 
+    if os.environ.get('LR2_STATICPAIRS_DUMP'):  # tools/staticorder.py `layout`: every pair, before the sanity pass
+        try:
+            with open(os.environ['LR2_STATICPAIRS_DUMP'], 'w') as f:
+                f.write(''.join('%x %x %s\n' % p_ for p_ in sorted(pairs)))
+        except OSError:
+            pass
     if not os.environ.get('LR2_STATICPAIRS_NOSANITY'):
         pairs = _sanity(db, pairs, width, EntityType, ImageId)
 
