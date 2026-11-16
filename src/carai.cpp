@@ -742,13 +742,9 @@ int cCarAIObject::VTable0x18(float p_time)
 		&& (AT(unsigned int, m_unk0x58->m_unk0x1bc, 0xd8) & 4) == 0) {
 		if (g_unk0x554450 != 4) {
 			sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
-			sVec3 up;
-			float ux = matrix->m_m[0][1];
-			up.m_x = ux;
-			float uy = matrix->m_m[1][1];
-			up.m_y = uy;
-			float uz = matrix->m_m[2][1];
-			up.m_z = uz;
+			// Built with the inline sVec3C constructor: the inlined call also sets the x87 operand tie of the
+			// velocity length-squared below (matching_rules X15).
+			sVec3C up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
 			up.FUN_004a4c80();
 			if (up.m_y > 0.95f) {
 				m_unk0x1fc = *m_unk0x58->m_body.VTable0x14();
