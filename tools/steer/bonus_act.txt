@@ -1,0 +1,3 @@
+# rt10: scripted teleport for the bonus scenario (format: tools/steer/bossmars_act.txt).
+# Sandy Bay (world 0): into the lower bonus vortex (cBonusVortex) -> the Sandy Bay bonus game (game mode 6).
+teleport 30000 39280 2680 -3800 0

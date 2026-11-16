@@ -1,0 +1,5 @@
+# rt10: scripted teleports for the bossarctic scenario (format: tools/steer/bossmars_act.txt).
+# Sandy Bay (world 0): into the Arctic jump point's script trigger.
+teleport 30000 -50340 3190 16700 0
+# Arctic (world 1): into the foyer's fifth gate (hot spot index 4, radius 6 m) = the boss challenge (berg race).
+teleport 90000 59190 8100 -25000 1
