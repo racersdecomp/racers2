@@ -5,18 +5,34 @@ history.json   one row per verified push of origin/main: when, exact matches, fu
                 (FUNCTION-annotated game functions at that commit) and functions still to write.
 verification.json  how the game's functions split today: byte-identical, proven equivalent by
                 tools/equiv.py, rounding-only, flagged different, not judged, compiler-generated.
-Counts only - no game content. Inputs are local (git history, Ghidra function list, equiv JSON).
+Counts and bytes only - no game content. Inputs are local (git history, Ghidra function list, equiv JSON,
+notes/reccmp_cache/<sha>.json per-commit reccmp results).
+Function set and rules (identical, equivalent, % similar): tools/progress_common.py - the same set every dataset uses.
+
+history.json rows gain, where notes/reccmp_cache/<commit>.json exists (else null):
+  similarity_pct        size-weighted mean reccmp similarity over all game-function bytes (nosource = 0)
+  identical_bytes_pct   bytes of byte-identical functions / game-function bytes
+  identical_bytes       bytes of byte-identical functions
+  identical_functions   byte-identical functions by the common rule (exact_matches then also uses it; the ledger's
+                        own figure is kept as exact_matches_ledger)
+  similarity_comparable false for commits before a1c52b1 (scores then covered only our function's length,
+                        not the original's, so they are not comparable with later ones), else true
 """
 import bisect
 import csv
+import glob
 import json
 import os
 import re
 import subprocess
+import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHARED = os.environ.get('LR2_SHARED', ROOT)
-OUT = os.path.join(SHARED, 'notes', 'progress')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import progress_common
+
+ROOT = progress_common.ROOT
+SHARED = progress_common.SHARED
+OUT = progress_common.OUT
 GAME_END = 0x519E90
 
 # Seed for the ledger notes/progress/ships.json (written by tools/ship.sh; this table is only used to create it).
@@ -30,15 +46,7 @@ LEDGER = os.path.join(OUT, 'ships.json')
 
 
 
-def equiv_names(notes):
-    """notes/equiv_full<N>.json names, newest (highest N) first: the scripts use the first that exists"""
-    import glob
-    found = []
-    for p in glob.glob(os.path.join(notes, 'equiv_full*.json')):
-        m = re.match(r'equiv_full(\d+)\.json$', os.path.basename(p))
-        if m:
-            found.append((int(m.group(1)), os.path.basename(p)))
-    return [n for _, n in sorted(found, reverse=True)]
+equiv_names = progress_common.equiv_names
 
 
 def ensure_ledger():
@@ -63,17 +71,26 @@ def git(*a):
     return subprocess.run(['git', '-C', SHARED] + list(a), capture_output=True, text=True).stdout
 
 
-def game_functions():
-    lib = set()
-    lp = os.path.join(SHARED, 'notes', 'library_functions.csv')
-    if os.path.exists(lp):
-        lib = {int(r['address'], 16) for r in csv.DictReader(open(lp))}
-    fns = {}
-    for r in csv.DictReader(open(os.path.join(SHARED, 'ghidra_out2', 'functions.csv'))):
-        a = int(r['address'], 16)
-        if 0x401000 <= a < GAME_END and r['thunk'] != 'true' and a not in lib:
-            fns[a] = int(r['size'])
-    return fns
+game_functions = progress_common.game_functions
+
+
+def comparable(commit):
+    """True when the commit contains a1c52b1 (scores over the original's function extent); falls back to None if git cannot tell"""
+    r = subprocess.run(['git', '-C', SHARED, 'merge-base', '--is-ancestor', progress_common.ORIG_SIZES_COMMIT, commit])
+    return True if r.returncode == 0 else (False if r.returncode == 1 else None)
+
+
+def cache_scores(commit):
+    """{addr: score} from notes/reccmp_cache/<full sha>.json, or None when this commit has no cached result"""
+    full = git('rev-parse', '--verify', '-q', commit + '^{commit}').strip() or commit
+    p = os.path.join(SHARED, 'notes', 'reccmp_cache', full + '.json')
+    if not os.path.exists(p):
+        g = glob.glob(os.path.join(SHARED, 'notes', 'reccmp_cache', commit + '*.json'))
+        if not g:
+            return None
+        p = g[0]
+    s = progress_common.load_scores(p)
+    return s or None
 
 
 def annotated(ref, kinds=('FUNCTION',)):
@@ -82,11 +99,16 @@ def annotated(ref, kinds=('FUNCTION',)):
 
 
 def main():
+    os.makedirs(OUT, exist_ok=True)
     fns = game_functions()
     total = len(fns)
     total_bytes = sum(fns.values())
     hist = []
     PUSHES = load_pushes()
+    try:
+        prev = {r['commit']: r for r in json.load(open(os.path.join(OUT, 'history.json')))}
+    except Exception:
+        prev = {}
     for commit, exact in PUSHES:
         when = git('show', '-s', '--format=%cI', commit).strip()
         if not when:
@@ -98,7 +120,24 @@ def main():
             'functions_written': len(done), 'functions_to_write': total - len(done),
             'bytes_written': written_bytes, 'bytes_to_write': total_bytes - written_bytes,
             'pct_written_bytes': round(100.0 * written_bytes / total_bytes, 1),
+            'similarity_pct': None, 'identical_bytes_pct': None, 'identical_bytes': None, 'identical_functions': None,
+            'similarity_comparable': comparable(commit),
         })
+        old = prev.get(commit)
+        if old and old.get('similarity_pct') is not None and old.get('game_bytes') == total_bytes and not os.environ.get('LR2_HISTORY_FULL'):
+            t = old   # already computed for this game-function set: skip reloading the large cache JSON
+            hist[-1]['exact_matches_ledger'] = old.get('exact_matches_ledger', exact)
+            hist[-1]['game_bytes'] = total_bytes
+            hist[-1].update({k: t[k] for k in ('similarity_pct', 'identical_bytes_pct', 'identical_bytes', 'identical_functions')})
+            hist[-1]['exact_matches'] = t['identical_functions']
+            continue
+        sc = cache_scores(commit)
+        if sc is not None:
+            hist[-1]['game_bytes'] = total_bytes
+            t = progress_common.tally(fns, sc)
+            hist[-1].update({k: t[k] for k in ('similarity_pct', 'identical_bytes_pct', 'identical_bytes', 'identical_functions')})
+            hist[-1]['exact_matches_ledger'] = exact
+            hist[-1]['exact_matches'] = t['identical_functions']
     # Burndown towards the real goal: hand-written functions (the latest written count) not yet byte-identical.
     target = hist[-1]['functions_written'] if hist else 0
     for r in hist:
@@ -106,47 +145,37 @@ def main():
     json.dump(hist, open(os.path.join(OUT, 'history.json'), 'w'), indent=1)
 
     # verification split, today
-    head = PUSHES[-1]
-    exact = head[1]
+    scores = progress_common.current_scores()
+    exact_now = {a for a in fns if scores.get(a, 0.0) >= 1.0}
+    exact = len(exact_now)                      # same rule and set as summary.json and treemap.json
     eq = {}
-    exact_now = set()
-    rc = os.path.join(SHARED, 'notes', 'reccmp.json')
-    if os.path.exists(rc):
-        import reccmp_noise
-        for e in reccmp_noise.normalize(json.load(open(rc))['data']):
-            if e.get('matching') == 1.0 and not e.get('stub'):
-                exact_now.add(int(e['address'], 16))
-    for name in equiv_names(os.path.join(SHARED, 'notes')):
-        p = os.path.join(SHARED, 'notes', name)
-        if os.path.exists(p):
-            raw = json.load(open(p))
-            rows = raw.get('functions', raw.get('results', raw)) if isinstance(raw, dict) else raw
-            if isinstance(rows, dict):
-                rows = [dict(v, address=k) for k, v in rows.items()]
-            for r in rows:
-                a = r.get('address', r.get('addr'))
-                a = int(a, 16) if isinstance(a, str) else a
-                v = str(r.get('verdict', r.get('status', ''))).upper()
-                if a in fns and a not in exact_now:   # a function that matches byte-for-byte today counts once, as exact
-                    eq[a] = v
-            break
-    count = lambda pred: sum(1 for v in eq.values() if pred(v))
-    equivalent = count(lambda v: v.startswith('EQUIV'))
-    rounding = count(lambda v: v.startswith('ROUND') or v.startswith('NAN'))
-    different = count(lambda v: v.startswith('DIFF'))
-    skipped = count(lambda v: v.startswith('SKIP'))
+    verdicts, _ = progress_common.equiv_verdicts()
+    for a, v in verdicts.items():
+        if a in fns and a not in exact_now:     # a function that matches byte-for-byte today counts once, as exact
+            eq[a] = v
+    sel = lambda pred: [a for a, v in eq.items() if pred(v)]
+    eq_l = sel(lambda v: v.startswith('EQUIV'))
+    rd_l = sel(lambda v: v.startswith('ROUND') or v.startswith('NAN'))
+    df_l = sel(lambda v: v.startswith('DIFF'))
+    sk_l = sel(lambda v: v.startswith('SKIP'))
+    equivalent, rounding, different, skipped = len(eq_l), len(rd_l), len(df_l), len(sk_l)
     written_now = hist[-1]['functions_written'] if hist else 0
     other_written = max(0, written_now - exact - equivalent - rounding - different - skipped)
+    by_ = lambda l: sum(fns[a] for a in l)
+    exact_b = by_(exact_now)
+    written_b = hist[-1]['bytes_written'] if hist else 0
+    other_b = max(0, written_b - exact_b - by_(eq_l) - by_(rd_l) - by_(df_l) - by_(sk_l))
     ver = [
-        {'order': 1, 'status': 'Byte-identical', 'functions': exact},
-        {'order': 2, 'status': 'Tested equivalent', 'functions': equivalent},
-        {'order': 3, 'status': 'Rounding or NaN only', 'functions': rounding},
-        {'order': 4, 'status': 'Flagged different, under triage', 'functions': different},
-        {'order': 5, 'status': 'Written, not yet judged', 'functions': skipped + other_written},
-        {'order': 6, 'status': 'Compiler-generated, folded or split', 'functions': total - written_now},
+        {'order': 1, 'status': 'Byte-identical', 'functions': exact, 'bytes': exact_b},
+        {'order': 2, 'status': 'Tested equivalent', 'functions': equivalent, 'bytes': by_(eq_l)},
+        {'order': 3, 'status': 'Rounding or NaN only', 'functions': rounding, 'bytes': by_(rd_l)},
+        {'order': 4, 'status': 'Flagged different, under triage', 'functions': different, 'bytes': by_(df_l)},
+        {'order': 5, 'status': 'Written, not yet judged', 'functions': skipped + other_written, 'bytes': by_(sk_l) + other_b},
+        {'order': 6, 'status': 'Compiler-generated, folded or split', 'functions': total - written_now, 'bytes': total_bytes - written_b},
     ]
     for r in ver:
         r['share_pct'] = round(100.0 * r['functions'] / total, 1)
+        r['bytes_pct'] = round(100.0 * r['bytes'] / total_bytes, 1)
     json.dump(ver, open(os.path.join(OUT, 'verification.json'), 'w'), indent=1)
     print('history rows', len(hist), '| total game functions (non-thunk)', total)
     for r in hist:

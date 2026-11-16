@@ -4,12 +4,19 @@ Reads local analysis output (ghidra_out/functions.csv, notes/exe_strings.txt, no
 and the reccmp report (notes/reccmp.json, written by
 `reccmp-reccmp --target LEGORACERS2 --json ../notes/reccmp.json --silent` from build/). Writes notes/progress/*.json.
 
-usage: python tools/progress_data.py
-"""
-import collections, csv, datetime, json, os, re
+Function set and rules (identical / equivalent / % similar): see tools/progress_common.py. summary.json
+functions_matched and code_bytes_matched count identical functions of that set (no thunks, no library rows), so they
+agree with treemap.json and verification.json. functions_found/functions_game/functions_library keep their older
+meaning (all Ghidra functions; all non-library functions incl. thunks; library code).
 
-ROOT = os.environ.get('LR2_SHARED') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # inputs/outputs live in the shared checkout
-OUT = os.path.join(ROOT, 'notes', 'progress')
+usage: python tools/progress_data.py      (env LR2_PROGRESS_OUT redirects the output directory)
+"""
+import collections, csv, datetime, json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import progress_common
+
+ROOT = progress_common.SHARED  # inputs live in the shared checkout
+OUT = progress_common.OUT      # outputs: notes/progress, or $LR2_PROGRESS_OUT
 TEXT_START, TEXT_SIZE = 0x401000, 0x12da08
 REGION = 0x10000
 LIB_START = 0x519e90  # first CRT function; game code is below this
@@ -65,25 +72,15 @@ def main():
     library = [f for f in funcs if f['addr'] >= LIB_START or (f['addr'] in libaddrs and f['addr'] not in GAME_OPERATORS)]
     libset = {f['addr'] for f in library}
     game = [f for f in funcs if f['addr'] not in libset]
-    matched = []
-    rc = os.path.join(ROOT, 'notes', 'reccmp.json')
-    if os.path.exists(rc):
-        by_addr = {f['addr']: f for f in funcs}
-        for e in json.load(open(rc))['data']:
-            f = by_addr.get(int(e['address'], 16))
-            if f and f['addr'] not in libset and e.get('matching') == 1.0 and not e.get('stub'):
-                matched.append(f)
+    # The canonical game-function set and identical/equivalent rules live in progress_common (see its docstring).
+    gfns = progress_common.game_functions()
+    scores = progress_common.current_scores()
+    verdicts, _ = progress_common.equiv_verdicts()
+    st = progress_common.classify(gfns, scores, verdicts)
+    matched = [f for f in funcs if st.get(f['addr']) == 'identical']
     matched_addrs = {f['addr'] for f in matched}
-    # Functions the differential tester (tools/equiv.py) judged equivalent but that do not byte-match.
-    equiv_addrs = set()
-    for name in equiv_names(os.path.join(ROOT, 'notes')):
-        ep = os.path.join(ROOT, 'notes', name)
-        if os.path.exists(ep):
-            for e in json.load(open(ep))['results']:
-                a = int(e['address'], 16)
-                if str(e.get('verdict', '')).upper().startswith('EQUIV') and a not in matched_addrs and a not in libset:
-                    equiv_addrs.add(a)
-            break
+    equiv_addrs = {a for a, k in st.items() if k == 'equivalent'}
+    tl = progress_common.tally(gfns, scores, st)
 
     strings = [l[9:].rstrip('\n') for l in open(os.path.join(ROOT, 'notes', 'exe_strings.txt'), encoding='utf-8')]
     classes = sorted({s for s in strings if re.fullmatch(r'c[A-Z][A-Za-z0-9]+', s)})
@@ -104,6 +101,18 @@ def main():
         'code_bytes': TEXT_SIZE,
         'code_bytes_in_functions': covered,
         'code_bytes_matched': sum(f['size'] for f in matched),
+        # canonical game-function set (progress_common): functions_matched / code_bytes_matched above use it too
+        'game_set_functions': len(gfns),
+        'game_set_bytes': tl['game_bytes'],
+        'bytes_identical': tl['identical_bytes'],
+        'bytes_equivalent': tl['equivalent_bytes'],
+        'bytes_written': tl['written_bytes'],
+        'functions_equivalent': tl['equivalent_functions'],
+        'functions_written_with_source': tl['written_functions'],
+        'similarity_pct': tl['similarity_pct'],
+        'similarity_with_equivalent_pct': tl['similarity_with_equivalent_pct'],
+        'identical_pct': tl['identical_bytes_pct'],
+        'equivalent_pct': tl['equivalent_bytes_pct'],
         'class_names': len(classes),
         'asset_files': len(files),
         'asset_bytes': sum(s for _, s in files),
@@ -126,6 +135,10 @@ def main():
             'bytes_matched': sum(f['size'] for f in by[r] if f['addr'] in matched_addrs),
             'bytes_equivalent': sum(f['size'] for f in by[r] if f['addr'] in equiv_addrs),
         })
+        rg = {a: gfns[a] for a in (f['addr'] for f in by[r]) if a in gfns}
+        regions[-1].update({k: v for k, v in progress_common.tally(rg, scores, st).items()
+                            if k in ('game_bytes', 'identical_bytes', 'written_bytes', 'similarity_pct')})
+        regions[-1]['equivalent_bytes'] = regions[-1]['bytes_equivalent']
 
     kinds = {'MIP': 'Textures (.MIP)', 'MD2': 'Models (.MD2)', 'AIF': 'Sounds (.AIF)', 'BCD': 'Brick data (.BCD)',
              'TXT': 'Scripts and config (.TXT)', 'BSA': 'Animations (.BSA)', 'BSB': 'Animations (.BSB)',
