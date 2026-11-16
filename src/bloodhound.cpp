@@ -29,6 +29,8 @@ struct sBhStaticVec {
 	float m_z;
 };
 
+// GLOBAL: LEGORACERS2 0x533554
+const float g_unk0x533554 = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x533564
 const float g_unk0x533564 = 0.8f;
 // GLOBAL: LEGORACERS2 0x533568
@@ -175,28 +177,26 @@ void cBloodhound::FUN_004a2f10()
 		m_flags |= 2;
 	}
 	float angle = 0.0f;
+	float step = (g_unk0x533554 + g_unk0x533554) * 0.125f;
 	for (i = 0; i < 8; i++) {
 		float c = (float) cos(angle) * g_unk0x533648;
 		m_unk0x1b4[i] = c;
 		m_unk0x194[i] = c;
-		angle += (g_pi + g_pi) * 0.125f;
+		angle += step;
 	}
 	unsigned char byte = (unsigned char) FUN_inline_FloatToInt(255.0f);
 	unsigned char bytes[4];
+	bytes[3] = byte;
 	bytes[0] = byte;
 	bytes[1] = byte;
 	bytes[2] = byte;
-	bytes[3] = byte;
 	unsigned int colour = *(unsigned int*) bytes;
 	for (i = 0; i < 8; i++) {
 		sBhQuad* q = &m_unk0x1f8[i];
+		q->m_v[0].m_uv = sVec2(0.0f, 1.0f);
+		q->m_v[1].m_uv = sVec2(1.0f, 1.0f);
+		q->m_v[2].m_uv = sVec2(1.0f, 0.0f);
 		q->m_unk0x04 = 2;
-		q->m_v[0].m_u = 0.0f;
-		q->m_v[0].m_v = 1.0f;
-		q->m_v[1].m_u = 1.0f;
-		q->m_v[1].m_v = 1.0f;
-		q->m_v[2].m_u = 1.0f;
-		q->m_v[2].m_v = 0.0f;
 		q->m_v[0].m_col = colour;
 		q->m_v[1].m_col = colour;
 		q->m_v[2].m_col = colour;
