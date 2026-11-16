@@ -40,11 +40,14 @@ const float c_unk0x530c70 = 0.8f;
 // GLOBAL: LEGORACERS2 0x530c74
 const float c_unk0x530c74 = 0.25f;
 
-// GLOBAL: LEGORACERS2 0x530c78
-const float c_unk0x530c78 = 0.7f;
-
 // GLOBAL: LEGORACERS2 0x541c08
 const float c_unk0x541c08 = 0.5f;
+
+// (rt10) Keep this float directly before g_unk0x530c7c, as in the original: 0x43b1f0's 1-based index into the
+// name table compiles to [c_unk0x530c78 + 4 * k], and the hook harness redirects that operand by the object it
+// points at (with c_unk0x541c08 there it read the original's 0x541c0c table and crashed hooked runs).
+// GLOBAL: LEGORACERS2 0x530c78
+const float c_unk0x530c78 = 0.7f;
 
 // Names for the jump point script paths (0x43aec0) and the characters (0x43b1f0), in .rdata.
 // GLOBAL: LEGORACERS2 0x530c7c
@@ -696,8 +699,11 @@ void cUnk0x55447c::FUN_0043b1f0(int p_a)
 		cObject* challenge = FUN_004a37f0(
 			&sName24(*(const char* const*) ((const char*) g_unk0x541c48 + offset)), 1, 0);
 		if (entry[0] != 0) {
-			// The name table starts one entry after c_unk0x530c78 (g_unk0x530c7c); the entry is never 0 here.
-			sName24 name(((const char* const*) &c_unk0x530c78)[entry[0] + index]);
+			// The name table g_unk0x530c7c starts one entry after c_unk0x530c78; the entry is never 0 here (1-based).
+			// The original addresses it as 0x530c78 + 4 * (entry + index). (rt10) Indexing through
+			// &c_unk0x530c78 only worked hooked (redirected to the original's .rdata): the standalone exe has no
+			// table after its float and crashed on a garbage name when a saved game with progress was continued.
+			sName24 name(g_unk0x530c7c[entry[0] + index - 1]);
 			cPosRotObject* spot = (cPosRotObject*) FUN_004a37f0(&name, 1, 0);
 			character->m_inner.VTable0x20(&spot->m_pos);
 			character->m_inner.VTable0x24(&spot->m_rot);

@@ -73,14 +73,14 @@ struct sOverlayRenderState {
 struct sOverlaySpriteDesc {
 	sOverlaySpriteDesc() : m_color(0xffffffff), m_texture(0)
 	{
-		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
 		m_unk0x40 = 0;
 		m_unk0x44 = 0;
 		m_mode = 0;
 		m_viewport = 0;
 		m_layer = 0;
+		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
 	}
 
 	sVec2 m_rect[2];        // 0x00 top left, bottom right (screen fractions)
@@ -177,7 +177,7 @@ struct sFont {
 	int FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode);
 	void FUN_004c3ed0(int p_id, sFont* p_parent); // derived font
 
-	int FUN_004c3db0(int p_char, sOverlaySpriteDesc* p_quad, float* p_width);
+	int FUN_004c3db0(wchar_t p_char, sOverlaySpriteDesc* p_quad, float* p_width);
 	int FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width);
 
 	int m_id;                       // 0x00

@@ -1,0 +1,7 @@
+# rt10: scripted teleports for the bossmars scenario (LR2HOOK_ACTIONS, hook/hookmain.cpp): "teleport MS X Y Z W"
+# (key-clock ms, position in cm, world). Positions are the centres of trigger spheres from the world files.
+# Sandy Bay (world 0): into the Mars jump point's script trigger (radius 25 m); the scenario then presses the talk
+# button (key 3) and answers YES.
+teleport 30000 45520 6100 43210 0
+# Mars (world 3): into the foyer's fifth gate (hot spot index 4, radius 10 m) = the boss challenge (mech race).
+teleport 90000 16000 14730 -43560 3
