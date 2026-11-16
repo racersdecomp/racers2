@@ -610,7 +610,7 @@ int cMechAIObject::FUN_0045a8c0()
 	perp.FUN_004a4c80();
 	float angle = g_pi * (1.0f / 180.0f);
 	angle = angle * g_unk50;
-	if (perp.m_z * dir.m_z + perp.m_y * dir.m_y + perp.m_x * dir.m_x < 0.0f) {
+	if ((perp.m_z * dir.m_z + perp.m_y * dir.m_y) + perp.m_x * dir.m_x < 0.0f) {
 		angle = -angle;
 	}
 
