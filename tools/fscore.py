@@ -290,12 +290,17 @@ def run_score(a):
     lt = threading.Thread(target=load_scorer)
     lt.start()                                   # reccmp's database loads while the compiles run
     nj = max(1, min(a.jobs, len(jobs)))
+    t_snap = time.time()
     with cpu_hold(nj):
+        t_wait = time.time()
         with ThreadPoolExecutor(nj) as ex:
             objs = list(ex.map(lambda j: comp.compile(unit, j[1], j[2] or None), jobs))
+        t_comp = time.time()
     lt.join()
     sc = scoring_box['s']
     tc = time.time()
+    print('[fscore] snapshot %.1f s, cpu-budget wait %.1f s, compile %.1f s, reccmp db load (overlapped) +%.1f s' % (
+        t_snap - t0, t_wait - t_snap, t_comp - t_wait, tc - t_comp), file=sys.stderr)
     from permuter import coff
     from permuter.score import diff_text
     base_scores = None
