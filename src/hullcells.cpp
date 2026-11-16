@@ -196,166 +196,192 @@ int cUnk0x4fa9a0::FUN_00509d00(float* p_min, float* p_max)
 }
 
 // Sorted insert of p_count ids into the list; ids that are already in it are skipped when the list
-// is a set (m_unk0x14).
+// is a set (m_unk0x14). Written out in the original (not through 0x50a810 / 0x50a710): when a
+// search reaches the end of the list at once, `last` keeps its previous value - at first the
+// value of the dead parameter whose slot it has (HAZARD of the original, kept).
 // FUNCTION: LEGORACERS2 0x50a110
 void sTriCell::FUN_0050a110(unsigned short* p_items, int p_count)
 {
-	int count = p_count;
 	int used = m_unk0x0c;
+	int count = p_count;
 	int last = p_count;
-	sTriNode* pool;
-
 	if (used + count > m_unk0x10) {
 		count = m_unk0x10 - used;
 		if (count <= 0) {
 			return;
 		}
 	}
+
 	if (count == 0) {
 		return;
 	}
 
-	if (m_unk0x0c == 0) {
-		unsigned short oldFirst = m_first;
+	if (used == 0) {
+		unsigned int oldFirst = m_first;
 		m_first = (unsigned short) m_unk0x0c;
+		unsigned short* items = p_items;
 		sTriNode* node = (sTriNode*) m_pool;
 		if (count > 1) {
-			int k = count - 1;
+			count--;
 			do {
 				m_unk0x0c++;
-				node->m_id = *p_items;
-				node->m_next = (unsigned short) m_unk0x0c;
 				node++;
-				p_items++;
-				k--;
-			} while (k != 0);
+				items++;
+				node[-1].m_id = items[-1];
+				node[-1].m_next = (unsigned short) m_unk0x0c;
+				count--;
+			} while (count != 0);
 		}
-		node->m_id = *p_items;
-		node->m_next = oldFirst;
+
+		node->m_id = *items;
+		node->m_next = (unsigned short) oldFirst;
 		m_unk0x0c++;
 		return;
 	}
 
-	if (count > 0) {
-		sTriNode* cur = (sTriNode*) this;
-		int k = count;
-		do {
-			unsigned short item = *p_items;
-			if (m_unk0x0c == 0) {
-				if (m_unk0x10 > 0) {
-					unsigned short oldFirst = m_first;
-					m_first = (unsigned short) m_unk0x0c;
-					((sTriNode*) m_pool)->m_next = oldFirst;
-					((sTriNode*) m_pool)[m_unk0x0c].m_id = item;
-					m_unk0x0c++;
-				}
-			} else {
-				pool = (sTriNode*) m_pool;
-				sTriNode* node = &pool[cur->m_next];
-				if (node != (sTriNode*) m_end) {
-					do {
-						last = node->m_id;
-						if (last >= item) {
-							break;
-						}
-						cur = &pool[cur->m_next];
-						node = &pool[node->m_next];
-					} while (node != (sTriNode*) m_end);
-				}
-				if ((last != item || !m_unk0x14) && m_unk0x0c < m_unk0x10) {
-					unsigned short oldNext = cur->m_next;
-					cur->m_next = (unsigned short) m_unk0x0c;
-					((sTriNode*) m_pool)[m_unk0x0c].m_next = oldNext;
-					((sTriNode*) m_pool)[m_unk0x0c].m_id = item;
-					m_unk0x0c++;
+	unsigned short* items = p_items;
+	sTriNode* cur = (sTriNode*) this;
+	for (int k = count; k > 0; k--) {
+		int item = *items;
+		if (m_unk0x0c == 0) {
+			if (m_unk0x10 <= 0) {
+				goto next;
+			}
+
+			unsigned int oldFirst = m_first;
+			m_first = (unsigned short) m_unk0x0c;
+			((sTriNode*) m_pool)->m_next = (unsigned short) oldFirst;
+		}
+		else {
+			sTriNode* pool = (sTriNode*) m_pool;
+			sTriNode* end = (sTriNode*) m_end;
+			sTriNode* node = &pool[cur->m_next];
+			if (node != end) {
+				while (1) {
+					last = node->m_id;
+					if (last >= item) {
+						break;
+					}
+
+					cur = &pool[cur->m_next];
+					node = &pool[node->m_next];
+					if (node == end) {
+						break;
+					}
 				}
 			}
-			p_items++;
-			k--;
-		} while (k != 0);
+
+			if (last == item && m_unk0x14) {
+				goto next;
+			}
+
+			if (m_unk0x0c >= m_unk0x10) {
+				goto next;
+			}
+
+			unsigned int oldNext = cur->m_next;
+			cur->m_next = (unsigned short) m_unk0x0c;
+			((sTriNode*) m_pool)[m_unk0x0c].m_next = (unsigned short) oldNext;
+		}
+
+		((sTriNode*) m_pool)[m_unk0x0c].m_id = (unsigned short) item;
+		m_unk0x0c++;
+	next:
+		items++;
 	}
 }
 
-
 // As FUN_0050a110, written out again for an array whose first word is the count (p_items points
-// at that word).
+// at that word); `last` starts as the dead p_cell slot there.
 // FUNCTION: LEGORACERS2 0x50a300
 void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell)
 {
-	int count = *p_items;
-	unsigned short* items = p_items + 1;
 	int used = p_cell->m_unk0x0c;
-	unsigned int last = (unsigned int) p_cell;
-	sTriNode* pool;
-
+	int count = *p_items;
+	int last = (int) p_cell;
 	if (used + count > p_cell->m_unk0x10) {
 		count = p_cell->m_unk0x10 - used;
 		if (count <= 0) {
 			return;
 		}
 	}
+
 	if (count == 0) {
 		return;
 	}
 
-	if (p_cell->m_unk0x0c == 0) {
-		unsigned short oldFirst = p_cell->m_first;
+	if (used == 0) {
+		unsigned int oldFirst = p_cell->m_first;
 		p_cell->m_first = (unsigned short) p_cell->m_unk0x0c;
+		unsigned short* items = p_items + 1;
 		sTriNode* node = (sTriNode*) p_cell->m_pool;
 		if (count > 1) {
-			int k = count - 1;
+			count--;
 			do {
 				p_cell->m_unk0x0c++;
-				node->m_id = *items;
-				node->m_next = (unsigned short) p_cell->m_unk0x0c;
 				node++;
 				items++;
-				k--;
-			} while (k != 0);
+				node[-1].m_id = items[-1];
+				node[-1].m_next = (unsigned short) p_cell->m_unk0x0c;
+				count--;
+			} while (count != 0);
 		}
+
 		node->m_id = *items;
-		node->m_next = oldFirst;
+		node->m_next = (unsigned short) oldFirst;
 		p_cell->m_unk0x0c++;
 		return;
 	}
 
-	if (count > 0) {
-		sTriNode* cur = (sTriNode*) p_cell;
-		int k = count;
-		do {
-			unsigned short item = *items;
-			if (p_cell->m_unk0x0c == 0) {
-				if (p_cell->m_unk0x10 > 0) {
-					unsigned short oldFirst = p_cell->m_first;
-					p_cell->m_first = (unsigned short) p_cell->m_unk0x0c;
-					((sTriNode*) p_cell->m_pool)->m_next = oldFirst;
-					((sTriNode*) p_cell->m_pool)[p_cell->m_unk0x0c].m_id = item;
-					p_cell->m_unk0x0c++;
-				}
-			} else {
-				pool = (sTriNode*) p_cell->m_pool;
-				sTriNode* node = &pool[cur->m_next];
-				if (node != (sTriNode*) p_cell->m_end) {
-					do {
-						last = node->m_id;
-						if (last >= item) {
-							break;
-						}
-						cur = &pool[cur->m_next];
-						node = &pool[node->m_next];
-					} while (node != (sTriNode*) p_cell->m_end);
-				}
-				if ((last != item || !p_cell->m_unk0x14) && p_cell->m_unk0x0c < p_cell->m_unk0x10) {
-					unsigned short oldNext = cur->m_next;
-					cur->m_next = (unsigned short) p_cell->m_unk0x0c;
-					((sTriNode*) p_cell->m_pool)[p_cell->m_unk0x0c].m_next = oldNext;
-					((sTriNode*) p_cell->m_pool)[p_cell->m_unk0x0c].m_id = item;
-					p_cell->m_unk0x0c++;
+	unsigned short* items = p_items + 1;
+	sTriNode* cur = (sTriNode*) p_cell;
+	for (int k = count; k > 0; k--) {
+		int item = *items;
+		if (p_cell->m_unk0x0c == 0) {
+			if (p_cell->m_unk0x10 <= 0) {
+				goto next;
+			}
+
+			unsigned int oldFirst = p_cell->m_first;
+			p_cell->m_first = (unsigned short) p_cell->m_unk0x0c;
+			((sTriNode*) p_cell->m_pool)->m_next = (unsigned short) oldFirst;
+		}
+		else {
+			sTriNode* pool = (sTriNode*) p_cell->m_pool;
+			sTriNode* end = (sTriNode*) p_cell->m_end;
+			sTriNode* node = &pool[cur->m_next];
+			if (node != end) {
+				while (1) {
+					last = node->m_id;
+					if (last >= item) {
+						break;
+					}
+
+					cur = &pool[cur->m_next];
+					node = &pool[node->m_next];
+					if (node == end) {
+						break;
+					}
 				}
 			}
-			items++;
-			k--;
-		} while (k != 0);
+
+			if (last == item && p_cell->m_unk0x14) {
+				goto next;
+			}
+
+			if (p_cell->m_unk0x0c >= p_cell->m_unk0x10) {
+				goto next;
+			}
+
+			unsigned int oldNext = cur->m_next;
+			cur->m_next = (unsigned short) p_cell->m_unk0x0c;
+			((sTriNode*) p_cell->m_pool)[p_cell->m_unk0x0c].m_next = (unsigned short) oldNext;
+		}
+
+		((sTriNode*) p_cell->m_pool)[p_cell->m_unk0x0c].m_id = (unsigned short) item;
+		p_cell->m_unk0x0c++;
+	next:
+		items++;
 	}
 }
 
