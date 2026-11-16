@@ -233,7 +233,8 @@ int cShootingStars::VTable0x18(float p_time)
 	if (FUN_004b99b0()->m_float1.FUN_inline_Next01() > m_threshold && freeStar) {
 		freeStar->m_time = 0.0f;
 		float base = ((1.0f / (float) (int) g_unk0x579140) * 1536.0f) * 4.0f;
-		// No named `low`: one local fewer gives the first Next01's inline `this` the original's id (vc6_numbering 10).
+		// match-only: no named `low`; one local fewer gives the first Next01's inline `this` the original's id
+		// (vc6_numbering 10, X17).
 		freeStar->m_speed = (base - base * 0.75f) * FUN_004b99b0()->m_float1.FUN_0043bcb0() + base * 0.75f;
 		cRandom* rnd = FUN_004b99b0();
 		float twoPi = c_starPi + c_starPi;

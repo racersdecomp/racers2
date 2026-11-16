@@ -66,7 +66,8 @@ int cCineController::VTable0x14(int p_slot, int p_count, void* p_entries)
 		if (p_slot == *(int*) ((char*) player + 0x58) && priority < 8) {
 			priority = 8;
 		}
-		entry->m_unk0x34 = *(char**) ((char*) player + 0x1e8) ? (cCineTarget*) (*(char**) ((char*) player + 0x1e8) + 0x58) : 0;
+		// match-only: the object pointer read twice, not named (one local fewer moves the inline Next()'s ids; X17)
+		entry->m_unk0x34 = *(char**) ((char*) player + 0x1e8) ?(cCineTarget*) (*(char**) ((char*) player + 0x1e8) + 0x58) : 0;
 		entry->m_unk0x04 = priority;
 		entry->m_unk0x58 = 7.5f;
 		if (priority == 9) {
