@@ -11,6 +11,10 @@
 #include <d3dx8tex.h>
 #include <stdlib.h>
 #include <string.h>
+#include "memops.h"
+
+// Zero fill with the destination in a block local (the sequence display.cpp uses as well).
+#define ZERO_MEMORY(p_dst, p_size, p_label)                                                       	{                                                                                              		void* zeroDst = (p_dst);                                                                   		__asm mov edx, p_size __asm mov eax, 0 __asm mov ecx, edx __asm mov edi, zeroDst          		__asm shr ecx, 2 __asm jecxz p_label##_bytes __asm rep stosd __asm p_label##_bytes:        		__asm mov ecx, edx __asm and ecx, 3 __asm je p_label##_done __asm rep stosb                		__asm p_label##_done:                                                                      	}
 
 // Texture management of the display (0x4d87e0 - 0x4dc570): texture slots (cTexture), the table of
 // texture entries at cDisplay+0x23960, size and format choices. The class is declared in display.h.
@@ -1021,7 +1025,7 @@ int cDisplay::VTable0x0d8(const char* p_name, const char* p_ext, sTgaImage* p_im
 {
 	// Builds the mip chain of an image and saves it as <name><p_ext> (e.g. .MIP), then the top
 	// level alone as <name>.NOMIP. Options in the file name are parsed by FUN_004da9f0.
-	sTgaImage image;
+	sFontTga image;
 	char path[0x104];
 	sMipOptions options;
 	options.m_maxLevel = 0;
@@ -1042,16 +1046,13 @@ int cDisplay::VTable0x0d8(const char* p_name, const char* p_ext, sTgaImage* p_im
 	options.m_recommend = 1;
 	options.m_maxLevel = 100;
 	FUN_004da9f0(p_name, &options);
-	image = *p_image;
-	short size = image.m_width;
-	if (image.m_height <= size) {
-		size = image.m_height;
-	}
+	*(sTgaImage*) &image = *p_image;
+	int size = image.m_width < image.m_height ? image.m_width : image.m_height;
 	int levels = 0;
-	for (int s = size; s > 0; s >>= 1) {
+	for (; size > 0; size >>= 1) {
 		levels++;
 	}
-	image.m_unk0x0d = levels;
+	image.m_levels = levels;
 	int maxLevel = options.m_maxLevel;
 	if (strstr(p_name, "_PACKED") != 0) {
 		if (maxLevel == 100) {
@@ -1061,8 +1062,8 @@ int cDisplay::VTable0x0d8(const char* p_name, const char* p_ext, sTgaImage* p_im
 	else if (maxLevel == 100) {
 		goto flags;
 	}
-	if (image.m_unk0x0d > maxLevel + 1) {
-		image.m_unk0x0d = maxLevel + 1;
+	if (image.m_levels > maxLevel + 1) {
+		image.m_levels = maxLevel + 1;
 	}
 flags:
 	image.m_flags.m_bit10 = options.m_allow & 1;
@@ -1073,24 +1074,25 @@ flags:
 	}
 	else {
 		image.m_palette = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(0x400, "MipMap Palette");
-		memcpy(image.m_palette, p_image->m_palette, 0x400);
+		MemCopy(image.m_palette, p_image->m_palette, 0x400);
 	}
-	unsigned int bytes = 0;
-	for (i = 0; i < image.m_unk0x0d; i++) {
-		bytes += (image.m_height >> i) * (image.m_width >> i) * (image.m_unk0x0c >> 3);
+	int bytes = 0;
+	int level;
+	for (level = 0; level < image.m_levels; level++) {
+		bytes += (image.m_height >> level) * (image.m_width >> level) * (image.m_bpp >> 3);
 	}
 	image.m_data = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(bytes, "MipMap Bitmap");
 	bytes = 0;
-	for (i = 0; i < image.m_unk0x0d; i++) {
-		bytes += (image.m_height >> i) * (image.m_width >> i) * (image.m_unk0x0c >> 3);
+	for (level = 0; level < image.m_levels; level++) {
+		bytes += (image.m_height >> level) * (image.m_width >> level) * (image.m_bpp >> 3);
 	}
-	memset(image.m_data, 0, bytes);
+	ZERO_MEMORY(image.m_data, bytes, mipZero);
 	bytes = 0;
-	for (i = 0; i < p_image->m_unk0x0d; i++) {
-		bytes += (p_image->m_width >> i) * (p_image->m_height >> i) * (p_image->m_unk0x0c >> 3);
+	for (level = 0; level < p_image->m_unk0x0d; level++) {
+		bytes += (p_image->m_width >> level) * (p_image->m_height >> level) * (p_image->m_unk0x0c >> 3);
 	}
-	memcpy(image.m_data, p_image->m_data, bytes);
-	if (image.m_flags.m_bit11 && image.m_unk0x0c == 8) {
+	MemCopy(image.m_data, p_image->m_unk0x0d > 1 ? p_image->m_data : p_image->m_data, bytes);
+	if (image.m_flags.m_bit11 == 1 && image.m_bpp == 8) {
 		// Palette alpha = the brightest channel.
 		for (i = 0; i < 0x400; i += 4) {
 			unsigned char a = image.m_palette[i + 2];
@@ -1103,20 +1105,22 @@ flags:
 			image.m_palette[i + 3] = a;
 		}
 	}
-	for (i = 1; i < image.m_unk0x0d; i++) {
-		FUN_004dac90(i, &image);
+	for (i = 1; i < image.m_levels; i++) {
+		FUN_004dac90(i, (sTgaImage*) &image);
 	}
-	image.FUN_004f5a10(path);
-	for (i = strlen(path) + 1; i - 1 >= 1; i--) {
-		if (path[i - 1] == '.') {
+	((sTgaImage*) &image)->FUN_004f5a10(path);
+	for (i = strlen(path); i > 0; i--) {
+		if (path[i] == '.') {
 			break;
 		}
 	}
-	strcpy(&path[i - 1], ".NOMIP");
-	image.m_unk0x0d = 1;
-	image.FUN_004f5a10(path);
+	strcpy(&path[i], ".NOMIP");
+	image.m_levels = 1;
+	((sTgaImage*) &image)->FUN_004f5a10(path);
+	((sTgaImage*) &image)->~sTgaImage();
 	return 1;
 }
+
 
 // FUNCTION: LEGORACERS2 0x4da9f0
 int FUN_004da9f0(const char* p_name, sMipOptions* p_options)

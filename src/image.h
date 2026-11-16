@@ -115,4 +115,20 @@ struct sTgaImage {
 	int m_unk0x10; // 0x10 1 true colour, 2 palettised
 };
 
+// The same layout with an out-of-line constructor (0x4c3d70, font.cpp) and no destructor of its own: the
+// image the font loader and the mip builder (cDisplay::VTable0x0d8) work on, destroyed as an sTgaImage.
+// SIZE 0x14
+struct sFontTga {
+	sFontTga(); // 0x4c3d70
+
+	unsigned char* m_palette; // 0x00
+	unsigned char* m_data;    // 0x04
+	short m_width;            // 0x08
+	short m_height;           // 0x0a
+	unsigned char m_bpp;      // 0x0c
+	unsigned char m_levels;   // 0x0d
+	sTgaImageFlags m_flags;   // 0x0e
+	int m_kind;               // 0x10
+};
+
 #endif // IMAGE_H
