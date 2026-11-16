@@ -40,7 +40,8 @@ struct sNetVec4 {
 // 0x14 bytes with an empty out-of-line constructor (shared with sVec2, 0x409190).
 // SIZE 0x14
 struct sNetRec {
-	sNetRec(); // 0x409190
+	// FUNCTION: LEGORACERS2 0x409190 FOLDED
+	sNetRec() {} // 0x409190, folded with every empty constructor
 
 	int m_data[5]; // 0x00
 };

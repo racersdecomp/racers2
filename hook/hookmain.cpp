@@ -962,6 +962,8 @@ void StateTraceFrame()
 	g_stFrame++;
 	if (g_traceOut == INVALID_HANDLE_VALUE || g_stFrame % g_traceEvery)
 		return;
+	if (g_rt && g_rt->stopFrame && g_rt->frames > g_rt->stopFrame) // (perfA) past the frame-count stop: every
+		return; // run's trace ends at the same frame, whatever the launcher's reaction time
 	static char line[96 * 64 * 9 + 64];
 	char* o = line + wsprintfA(line, "%lu %lu", g_stFrame, KeyClockMs());
 	for (int i = 0; i < g_nTrace; i++) {
@@ -1223,6 +1225,14 @@ void ClockFrame();
 HRESULT STDMETHODCALLTYPE TapPresent8(IDirect3DDevice8* p_this, CONST RECT* p_src, CONST RECT* p_dst, HWND p_wnd,
 	CONST RGNDATA* p_dirty)
 {
+	if (g_rt) { // (perfA) frame count + the fixed-step frame-count stop (the launcher ends the run on `stopped`)
+		g_rt->frames++;
+		if (g_rt->stopFrame && g_rt->frames >= g_rt->stopFrame) {
+			if (!g_rt->stopped)
+				Log("STOP  frame %lu reached (LR2HOOK_STOPFRAME): the launcher ends the run here", g_rt->frames);
+			g_rt->stopped = 1;
+		}
+	}
 	StateTraceFrame(); // rt4 state trace: before the clock moves, the state the game just presented
 	AutosteerFrame();  // rt7: keys for the next frame from the same state
 	ClockFrame();
@@ -2150,6 +2160,12 @@ void InstallTaps()
 	ParseStateTrace(); // rt4 state trace
 	ParseAutosteer();  // rt7
 	char kc[16];
+	// (perfA) LR2HOOK_STOPFRAME=N (fixed-step runs, tools/rt.py): the run ends at presented frame N instead of at a
+	// wall-clock timeout, so a busy machine makes the run slower but never shorter
+	if (g_rt && g_fixedStep && GetEnvironmentVariableA("LR2HOOK_STOPFRAME", kc, sizeof(kc))) {
+		g_rt->stopFrame = ParseMs(kc) / 1000;
+		Log("STOP  the run ends at frame %lu", g_rt->stopFrame);
+	}
 	g_activeClock = g_nKeys && GetEnvironmentVariableA("LR2HOOK_KEYCLOCK", kc, sizeof(kc)) && kc[0] == 'a';
 	if (g_activeClock)
 		Log("KEYS  key times are active time (frames, at most 50 ms each)");
