@@ -1,4 +1,5 @@
 /* Used by tools/tiepredict.py (copy of cmp4's scratch p/dbg.c). Env DBG_OUT=<file>: log to that file.
+   Register name "abs" = 0 (absolute addresses: abs+0x10799620:4); up to three derefs: [[[reg+a]+b]+c]+off:n.
    Minimal 32-bit breakpoint logger (build with VC6 cl: cl -nologo dbg.c).
    usage: dbg.exe <bpfile> <cmdline...>
    bpfile lines: <hexaddr> [maxhits] [dump spec ...]
@@ -12,7 +13,7 @@
 
 #define MAXBP 4096
 #define MAXD 12
-typedef struct { char reg[4]; int deref; int doff; int doff2; int off; int n; } DUMP;
+typedef struct { char reg[4]; int deref; int doff; int doff2; int doff3; int off; int n; } DUMP;
 typedef struct { DWORD addr; BYTE orig; int armed; int hits; int maxhits; int nd; DUMP d[MAXD]; int sslot; char sreg[4]; int shit; } BP;
 static DWORD slots[10];
 static BP bps[MAXBP];
@@ -27,6 +28,7 @@ static DWORD regval(CONTEXT* c, const char* r) {
     if (!strcmp(r, "esi")) return c->Esi; if (!strcmp(r, "edi")) return c->Edi;
     if (!strcmp(r, "ebp")) return c->Ebp; if (!strcmp(r, "esp")) return c->Esp;
     if (r[0] == 's' && r[1] >= '0' && r[1] <= '9') return slots[r[1] - '0'];
+    if (!strcmp(r, "abs")) return 0;
     return 0;
 }
 
@@ -40,7 +42,8 @@ static void arm(BP* b) {
 static void parsedump(DUMP* d, char* s) {
     /* [reg+doff]+off:n  or reg+off:n */
     memset(d, 0, sizeof *d);
-    if (s[0] == '[' && s[1] == '[') { d->deref = 2; s += 2; strncpy(d->reg, s, 3); s += 3; d->doff = (int) strtol(s, &s, 0); if (*s == ']') s++; d->doff2 = (int) strtol(s, &s, 0); if (*s == ']') s++; }
+    if (s[0] == '[' && s[1] == '[' && s[2] == '[') { d->deref = 3; s += 3; strncpy(d->reg, s, 3); s += 3; d->doff = (int) strtol(s, &s, 0); if (*s == ']') s++; d->doff2 = (int) strtol(s, &s, 0); if (*s == ']') s++; d->doff3 = (int) strtol(s, &s, 0); if (*s == ']') s++; }
+    else if (s[0] == '[' && s[1] == '[') { d->deref = 2; s += 2; strncpy(d->reg, s, 3); s += 3; d->doff = (int) strtol(s, &s, 0); if (*s == ']') s++; d->doff2 = (int) strtol(s, &s, 0); if (*s == ']') s++; }
     else if (*s == '[') { d->deref = 1; s++; strncpy(d->reg, s, 3); s += 3; d->doff = (int) strtol(s, &s, 0); if (*s == ']') s++; }
     else { strncpy(d->reg, s, 3); s += 3; }
     d->off = (int) strtol(s, &s, 0);
@@ -98,7 +101,9 @@ int main(int argc, char** argv) {
                     for (k = 0; k < b->nd; k++) {
                         DUMP* d = &b->d[k]; DWORD base = regval(&c, d->reg), buf[64];
                         if (d->deref) { DWORD p = 0; ReadProcessMemory(hp, (void*) (base + d->doff), &p, 4, &n); base = p; }
-                        if (d->deref == 2) { DWORD p = 0; ReadProcessMemory(hp, (void*) (base + d->doff2), &p, 4, &n); base = p; }
+                        if (d->deref >= 2) { DWORD p = 0; ReadProcessMemory(hp, (void*) (base + d->doff2), &p, 4, &n); base = p; }
+                        if (d->deref == 3) { DWORD p = 0; ReadProcessMemory(hp, (void*) (base + d->doff3), &p, 4, &n); base = p; }
+                        if (0) { DWORD p = 0; ReadProcessMemory(hp, (void*) (base + d->doff2), &p, 4, &n); base = p; }
                         memset(buf, 0, sizeof buf);
                         ReadProcessMemory(hp, (void*) (base + d->off), buf, d->n * 4, &n);
                         printf(" |%s%s%x@%lx:", d->deref ? "*" : "", d->reg, d->off, base + d->off);

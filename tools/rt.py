@@ -1394,12 +1394,21 @@ SCENARIOS = {
     "twoplayer": ("/windowed", "6:DOWN/D,7:ENTER/D," + ",".join(f"{t}:ENTER/D" for t in range(10, 65, 3))
                   + ",70:UP/D:20000", 100, "2-player split-screen arcade race", True),
     # demo: no input; after 45 s idle on the main menu the attract mode starts AI-only demo races that cycle the
-    # worlds (Mars at ~90 s, Arctic at ~210 s of game time); race state 3 = demo racing.
-    "demo": ("/windowed", "", 240, "attract-mode demo races (AI only, other worlds)", True),
+    # worlds (Mars at ~90 s, Arctic at ~210 s of game time); race state 3 = demo racing. (rt9) Timeout 200 s: the
+    # second demo race runs ~172-232 s; at 240 s even the zero-hook original was between races (NOT-REACHED).
+    "demo": ("/windowed", "", 200, "attract-mode demo races (AI only, other worlds)", True),
     # (rt7) fullrace: the race scenario's menu path, then lr2hook's autosteer (LR2HOOK_AUTOSTEER, hook/hookmain.cpp)
     # drives the player round Sandy Bay along an AI racer's lap (tools/steer/sandybay.txt) to the finish and the
     # results screen. The decision is a function of the presented state, so fixed-step runs stay deterministic.
     "fullrace": ("/windowed", _TO_RACE, 260, "arcade race Sandy Bay driven to the finish (autosteer)", True),
+    # (rt9) adventure: 1P > ADVENTURE > NEW GAME, ENTER through the character builder (~40 s) and the car builder's
+    # tutorial (~66 s), three ESCs up to the car builder's top bar, RIGHT to the garage, ENTER through Sparky's
+    # introduction in the Sandy Bay adventure world (game mode 3 = foyer / explore, ~150 s), then drive 30 s
+    # (UP, a LEFT and a RIGHT tap; the car ends in the sea and respawns). Zero-hook walk checked with screenshots.
+    "adventure": ("/windowed", "6:ENTER/D,9:ENTER/D,13:ENTER/D,17:ENTER/D," + _every("ENTER/D", 44, 120, 4)
+                  + ",124:ESC/D,128:ESC/D,132:ESC/D,136:RIGHT/D," + _every("ENTER/D", 140, 196, 4)
+                  + ",200:UP/D:30000,210:LEFT/D:600,220:RIGHT/D:600", 248,
+                  "adventure new game: character + car builder, then driving in the Sandy Bay world", True),
 }
 # (perfA) frame budgets of fixed-step runs (frames at 33333 us = 30 per game second), where the scenario's timeout
 # (wall seconds, tuned for the real clock) would be too short as game time: the race's statediff window must reach
@@ -1408,6 +1417,8 @@ FIXED_FRAMES = {"race": 6000}
 # Extra lr2hook environment per scenario (rt7).
 _SCENARIO_ENV = {
     "fullrace": {"LR2HOOK_AUTOSTEER": str(Path(__file__).resolve().parent / "steer" / "sandybay.txt")},
+    # (rt9) the adventure world has no race manager: trace the foyer manager's state and its player car
+    "adventure": {"LR2_TRACE_EXTRA": str(Path(__file__).resolve().parent / "steer" / "adventure_trace.txt")},
 }
 # Scenarios whose "reached" is checked by a memory probe at the timeout (mode 4 = race; race state 2 / 3 = demo).
 _PROBES = {
@@ -1415,6 +1426,7 @@ _PROBES = {
     "pause": _RACE_PROBE,
     "twoplayer": _RACE_PROBE,
     "demo": ("0x554450;0x554474>0x58", ["0x554450=4"]),
+    "adventure": ("0x554450", ["0x554450=3"]),  # game mode 3: foyer / explore (adventure world)
     "fullrace": ("0x554450;0x554474>0x58", ["0x554450=4", "0x554474>0x58=6"]),  # race over: state 2 racing -> 4 finished -> 6 results
 }
 
@@ -1509,6 +1521,7 @@ RUNTIME_ROWS = {  # scenario: (order, title, reached when the scenario passes)
     "twoplayer": (8, "2-player race", "a 2-player split-screen arcade race"),
     "demo": (9, "Demo races", "attract-mode demo races on Mars and Arctic (AI only, several laps)"),
     "fullrace": (10, "Full race", "the finish of an arcade race (Sandy Bay, player autosteered) and its results"),
+    "adventure": (12, "Adventure", "adventure mode's car builder and driving in the Sandy Bay world"),
 }
 
 
