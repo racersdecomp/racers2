@@ -97,11 +97,6 @@ const float c_unk0x5326e0 = 4.166667f;
 // GLOBAL: LEGORACERS2 0x5326e4
 const float c_unk0x5326e4 = 0.24f;
 
-const float c_unk0x5326e8 = 0.002f;
-
-// GLOBAL: LEGORACERS2 0x5326ec
-const float c_unk0x5326ec = 55.0f;
-
 // GLOBAL: LEGORACERS2 0x5326f0
 const float c_unk0x5326f0 = 69.0f;
 
@@ -1676,29 +1671,55 @@ void cScrollingMenu::FUN_00463550(sMenuBox* p_box, sVec3* p_out)
 	p_out->m_y = p_out->m_y * -0.5f;
 }
 
+// Sprite description as the arrow set-up builds it (layout of sOverlaySpriteDesc; the shapes
+// of worldrain.cpp's): position, size and uv corners are single vectors, the texture handle is
+// built by the out-of-line constructor 0x40b840.
+// SIZE 0x54
+struct sArrowSpriteDesc {
+	sArrowSpriteDesc() : m_color(0xffffffff)
+	{
+		m_unk0x40 = 0.0f;
+		m_unk0x44 = 0;
+		m_mode = 0;
+		m_viewport = 0;
+		m_layer = 0;
+		m_pos = m_size = sVec2(0.0f, 0.0f);
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
+	}
+
+	sVec2 m_pos;            // 0x00
+	sVec2 m_size;           // 0x08 bottom right corner
+	sVec2 m_clip[2];        // 0x10
+	float m_tileW;          // 0x20
+	float m_tileH;          // 0x24
+	unsigned int m_color;   // 0x28
+	cUnk0x40b840 m_texture; // 0x2c
+	sVec2 m_uv0;            // 0x30
+	sVec2 m_uv1;            // 0x38
+	float m_unk0x40;        // 0x40
+	int m_unk0x44;          // 0x44
+	int m_mode;             // 0x48
+	int m_viewport;         // 0x4c
+	int m_layer;            // 0x50
+};
+
 // FUNCTION: LEGORACERS2 0x4635c0
 void cScrollingMenu::FUN_004635c0()
 {
-	int i = 0;
+	int i;
 
 	m_arrowTex0 = g_renderer->FUN_004c0b70(g_unk0x543e4c, 0, -1, 1, 1);
 	m_arrowTex1 = g_renderer->FUN_004c0b70(g_unk0x543e50, 0, -1, 1, 1);
 
-	sScrollSpriteDesc desc;
+	sArrowSpriteDesc desc;
 
-	desc.m_unk0x10[1] = sMenuPair(1.0f, 1.0f);
-	desc.m_unk0x10[0] = sMenuPair(0.0f, 0.0f);
-	desc.m_unk0x08.m_x = g_unk0x570c60.m_x;
-	desc.m_unk0x08.m_y = g_unk0x570c60.m_y + 0.0f;
-	desc.m_unk0x00 = sMenuPair(0.0f, 0.0f);
-	desc.m_unk0x2c.m_unk0x00 = m_arrowTex0;
-	desc.m_unk0x40 = 0;
-	desc.m_unk0x44 = 0;
-	desc.m_unk0x4c = 0;
-	desc.m_unk0x50 = 0;
-	desc.m_unk0x48 = 1;
+	desc.m_size = desc.m_pos = sVec2(0.0f, 0.0f);
+	desc.m_size += g_unk0x570c60;
+	desc.m_mode = 1;
+	desc.m_texture.m_unk0x00 = m_arrowTex0;
 
-	do {
+	for (i = 0; i < 2; i++) {
 		float x;
 
 		if (i == 0) {
@@ -1708,15 +1729,15 @@ void cScrollingMenu::FUN_004635c0()
 			x = c_unk0x5326f0;
 		}
 
-		desc.m_unk0x30[0] = sMenuPair(x * 0.0078125f, 0.1328125f);
-		desc.m_unk0x30[1] = sMenuPair((x + c_unk0x5326ec) * 0.0078125f, 0.8671875f);
+		desc.m_uv0 = sVec2(x * 0.0078125f, 0.1328125f);
+		desc.m_uv1 = sVec2((x + 55.0f) * 0.0078125f, 0.8671875f);
 
 		m_arrows[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 		m_arrows[i]->FUN_004b3070(0xe);
 		m_arrows[i]->FUN_004b2e20(0);
 
 		sMenuPairRaw pos;
-		pos.m_x = ((c_unk0x5326a8 + c_unk0x5326a4) * 0.5f + c_unk0x5326b0) * 0.5f;
+		pos.m_x = ((c_unk0x5326a4 + c_unk0x5326a8) * 0.5f + c_unk0x5326b0) * 0.5f;
 
 		if (i == 0) {
 			pos.m_x = 0.5f - pos.m_x;
@@ -1725,10 +1746,9 @@ void cScrollingMenu::FUN_004635c0()
 			pos.m_x = pos.m_x + 0.5f;
 		}
 
-		pos.m_y = c_unk0x5326bc + c_unk0x5326e8;
+		pos.m_y = c_unk0x5326bc + 0.002f;
 		m_arrows[i]->FUN_004b2e40((const sVec2*) &pos);
-		i++;
-	} while (i < 2);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4637a0
