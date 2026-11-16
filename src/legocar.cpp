@@ -1995,7 +1995,7 @@ void cLegoCar::VTable0x10(int p_a)
 
 int cLegoCar::VTable0x34(sContact* p_contact)
 {
-	return ((cLegoCarBody*) FUN_inline_MobileBody())->VTable0x34((int) p_contact);
+	return ((cLegoCarBody*) FUN_inline_MobileBody())->cLegoCarBody::VTable0x34((int) p_contact);
 }
 
 void cLegoCar::Body0x3c(int p_a, int p_b)
@@ -2005,5 +2005,5 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 
 void cLegoCar::VTable0x4c()
 {
-	((cLegoCarBody*) FUN_inline_MobileBody())->VTable0x4c();
+	((cLegoCarBody*) FUN_inline_MobileBody())->cLegoCarBody::VTable0x4c();
 }
