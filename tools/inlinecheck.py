@@ -10,7 +10,7 @@ Model (per translation unit, processed in source/IL order, depth first):
   - free threshold: a callee whose body is <= ~40 IL nodes ALWAYS inlines and is NOT charged.
   - per-caller budget = clamp(2 * caller_IL, 1000, 35000) (c2.dll 0x107180fd; 2*IL > 35000 is CAPPED,
     not "inline nothing"). Separately a running total (caller IL + every inlined body, free ones too)
-    above 35000 stops ALL further inlining, so a caller of > 35000 IL inlines nothing.
+    above 35000 stops ALL further inlining (free callees included).
   - a charged (larger) callee inlines only if it still fits the remaining budget, then is subtracted.
   - greedy: a rejected big callee does not block a later smaller one; __forceinline skips the size test.
   - nested sites get remaining / n, n = candidate sites of the parent level not yet processed (this one

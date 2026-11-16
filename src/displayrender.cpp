@@ -1902,9 +1902,11 @@ void cDisplay::VTable0x13c(const void* p_vertices, int p_count)
 	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, p_count / 3, p_vertices, 0x18);
 }
 
-// The original expands this copy of FUN_004e0d40 in VTable0x124's case 3 but calls the out-of-line
-// 0x4e0d40 in case 5 (with the inliner's budget that cut cannot fall between two calls of ONE inline
-// function there: the case-5 call would still fit). An inline twin reproduces the shape.
+// MITIGATION, not the original's source: the original expands 0x4e0d40 in VTable0x124's case 3 and
+// calls it in case 5, where its inline budget runs out (every SetRenderState after case 5 is a call
+// too). The original most likely had FUN_004e0d40 itself inline, but our VTable0x124 has more budget
+// (~3 SetRenderState more) and would expand both, leaving no out-of-line copy for terrainrender.cpp.
+// This twin gives the case-3 / case-5 shape until the caller's size is fixed (notes/vc6_inlining.md).
 inline void cDisplay::FUN_inline_SetSource(int p_buffer, int p_stride, int p_shader)
 {
 	if (p_buffer == 0) {
