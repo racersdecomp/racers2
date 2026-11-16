@@ -209,6 +209,13 @@ inline void FUN_inline_DeleteVertexBuffer(cSourceVertexBuffer* p_buffer)
 	}
 }
 
+// Absolute value through an unsigned copy of the bits (the original's code shape here).
+inline float FUN_inline_OccAbs(float p_x)
+{
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
+}
+
 // FUNCTION: LEGORACERS2 0x4d2cb0
 cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSize, int p_generate)
 {
@@ -326,8 +333,9 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 		matrix.FUN_004a4d30(&m_rot);
 		m_matrix.FUN_004a5040(matrix);
 		int identity;
-		if (m_rot.m_w == 1.0f && FUN_inline_Abs(-m_rot.m_x) <= 0.0001f && FUN_inline_Abs(-m_rot.m_y) <= 0.0001f &&
-			FUN_inline_Abs(-m_rot.m_z) <= 0.0001f) {
+		float w = m_rot.m_w;
+		if (w == 1.0f && FUN_inline_OccAbs(-m_rot.m_x) <= 0.0001f && FUN_inline_OccAbs(-m_rot.m_y) <= 0.0001f &&
+			FUN_inline_OccAbs(-m_rot.m_z) <= 0.0001f) {
 			identity = 1;
 		}
 		else {
