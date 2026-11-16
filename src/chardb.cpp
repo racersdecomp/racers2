@@ -79,8 +79,8 @@ void cUnk0x554494::FUN_004a2f10()
 		}
 
 		// count the entries
-		char* end = buffer + size - 1;
 		char* cursor = buffer;
+		char* end = buffer + size - 1;
 		int count = 0;
 		unsigned int kind;
 		while (cursor < end && (kind = FUN_0045dcb0(&cursor, end)) != 3) {
@@ -125,11 +125,11 @@ void cUnk0x554494::FUN_004a2f10()
 		}
 
 		// read the entries
-		char* read = buffer;
+		cursor = buffer;
 		int i;
 		for (i = 0; i < count; i++) {
 			int store = 0;
-			FUN_0045de20(&read, end, word, 1, 1, 1);
+			FUN_0045de20(&cursor, end, word, 1, 1, 1);
 			if (list == 0) {
 				int len = strlen(word);
 				if (strcmp(word + len - 5, "store") == 0) {
@@ -197,29 +197,29 @@ void cUnk0x554494::FUN_004a2f10()
 
 		switch (list) {
 		case 1:
-			m_unk0x460 = count;
+			m_unk0x460 = i;
 			break;
 		case 2:
-			m_unk0x468 = count;
+			m_unk0x468 = i;
 			break;
 		case 3:
-			m_unk0x470 = count >> 3;
+			m_unk0x470 = i >> 3;
 			m_unk0x474 = 8;
 			break;
 		case 4:
-			m_unk0x47c = count;
+			m_unk0x47c = i;
 			break;
 		case 5:
-			m_unk0x484 = count;
+			m_unk0x484 = i;
 			break;
 		case 6:
-			m_unk0x48c = count;
+			m_unk0x48c = i;
 			break;
 		case 7:
-			m_unk0x494 = count;
+			m_unk0x494 = i;
 			break;
 		default:
-			m_unk0x458 = count;
+			m_unk0x458 = i;
 		}
 	}
 
