@@ -1394,8 +1394,9 @@ SCENARIOS = {
     "twoplayer": ("/windowed", "6:DOWN/D,7:ENTER/D," + ",".join(f"{t}:ENTER/D" for t in range(10, 65, 3))
                   + ",70:UP/D:20000", 100, "2-player split-screen arcade race", True),
     # demo: no input; after 45 s idle on the main menu the attract mode starts AI-only demo races that cycle the
-    # worlds (Mars at ~90 s, Arctic at ~210 s of game time); race state 3 = demo racing.
-    "demo": ("/windowed", "", 240, "attract-mode demo races (AI only, other worlds)", True),
+    # worlds (Mars at ~90 s, Arctic at ~210 s of game time); race state 3 = demo racing. (rt9) Timeout 200 s: the
+    # second demo race runs ~172-232 s; at 240 s even the zero-hook original was between races (NOT-REACHED).
+    "demo": ("/windowed", "", 200, "attract-mode demo races (AI only, other worlds)", True),
     # (rt7) fullrace: the race scenario's menu path, then lr2hook's autosteer (LR2HOOK_AUTOSTEER, hook/hookmain.cpp)
     # drives the player round Sandy Bay along an AI racer's lap (tools/steer/sandybay.txt) to the finish and the
     # results screen. The decision is a function of the presented state, so fixed-step runs stay deterministic.
