@@ -180,7 +180,7 @@ int cUnk0x4fa9a0::FUN_00509d00(float* p_min, float* p_max)
 		if (FUN_0050a470(minX, minY, maxX, maxY, m_unk0x18.m_x, m_unk0x18.m_y)) {
 			return 1;
 		}
-		return 0;
+		return 0; // match-only: cases 5 / 3 end in `break;` - this arm's own `return 0` scores higher (89.5 vs 88.1); the original keeps one shared `return 0` block right after this case
 	case 5:
 		if (FUN_0050a470(minX, minZ, maxX, maxZ, m_unk0x18.m_x, m_unk0x18.m_z)) {
 			return 1;
