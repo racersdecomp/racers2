@@ -55,7 +55,8 @@ def main():
     exact, eq = ver.get(1, 0), ver.get(2, 0)
     written = total - ver.get(6, 0)
     rt = load('runtime.json', [])
-    best = max(rt, key=lambda r: r.get('functions_hit', 0)) if rt else None
+    rt = [r for r in rt if r.get('functions_hit') is not None and r.get('functions_hooked')]
+    best = max(rt, key=lambda r: r['functions_hit']) if rt else None
     pct = lambda a, b: round(100.0 * a / b, 1) if b else None
     phases = [
         ('Unpack the disc and reproduce the original compiler', 'done', 100.0,
@@ -68,8 +69,8 @@ def main():
         ('Run our code inside the original game', 'active', pct(best['functions_hit'], best['functions_hooked']) if best else None,
          ('Share of our hooked functions that have actually executed; furthest point so far: %s' % best['reached']) if best
          else 'Our functions swapped into the running game; share that have actually executed'),
-        ('Boot a build made only from our source', 'todo', None,
-         'The rebuilt exe on its own, without the original underneath'),
+        ('Boot a build made only from our source', 'done', 100.0,
+         'The rebuilt exe runs on its own: window, intro, main menu and a scripted arcade race, compared frame by frame with the original'),
         ('Every function byte-identical', 'active', pct(exact, total),
          'Share of all game functions whose compiled bytes equal the original'),
         ('Clarity pass that keeps the match', 'todo', None,
