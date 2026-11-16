@@ -261,7 +261,8 @@ def trace(e, keys=None):
 
 
 def load(path):
-    return json.load(open(path))['data']
+    import reccmp_noise
+    return reccmp_noise.normalize(json.load(open(path))['data'])
 
 
 def changed_set(cur, base):

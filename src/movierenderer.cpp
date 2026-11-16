@@ -475,20 +475,21 @@ void cMovieRenderer::FUN_0049a210()
 // FUNCTION: LEGORACERS2 0x499500
 int FUN_00499500(const char* p_file, int p_skippable)
 {
-	IGraphBuilder* graph = NULL;
-	IBaseFilter* splitter = NULL;
-	IBaseFilter* audioRenderer = NULL;
-	IBaseFilter* source;
-	IMediaControl* control = NULL;
-	IMediaEvent* events = NULL;
-	IEnumPins* enumPins;
-	IPin* pin = NULL;
-	IPin* sourceOut = NULL;
+	// NULL-initialised in the original's store order; pin has no initialiser (only Next() writes it)
 	IPin* splitterIn = NULL;
+	IPin* rendererIn = NULL;
+	IPin* audioIn = NULL;
+	IPin* sourceOut = NULL;
 	IPin* splitterAudio = NULL;
 	IPin* splitterVideo = NULL;
-	IPin* audioIn = NULL;
-	IPin* rendererIn = NULL;
+	IBaseFilter* audioRenderer = NULL;
+	IBaseFilter* splitter = NULL;
+	IGraphBuilder* graph = NULL;
+	IMediaControl* control = NULL;
+	IMediaEvent* events = NULL;
+	IBaseFilter* source;
+	IEnumPins* enumPins;
+	IPin* pin;
 	PIN_INFO pinInfo;
 	HRESULT hr;
 	WCHAR wideName[0x104];
