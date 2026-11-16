@@ -2153,7 +2153,7 @@ void cTerrain2::FUN_004cc300()
 		int data = levelData[j];
 		sTerrainTile* tile = m_tiles;
 		for (int t = 0; t < m_tileCount; t++) {
-			sTerrainMip* mip = &tile->m_mip[j];
+			sTerrainMip* mip = &tile[t].m_mip[j];
 			*(int*) &mip->m_data += data;
 			*(int*) &mip->m_edges += edges;
 		}
