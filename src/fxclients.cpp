@@ -436,36 +436,45 @@ int cFxTrail::VTable0x04()
 	return 1;
 }
 
+struct sFxVec : sVec3 {
+	sFxVec(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
+// The ring centre: the 12 bytes after the 24 quads (0xa88), written by 0x471f40.
+#define FX_TRAIL_POS (*(sVec3*) ((char*) this + 0xa88))
+
 // FUNCTION: LEGORACERS2 0x471c30
 void cFxTrail::VTable0x08()
 {
 	sVec3 points[50];
 	float angleStep = (c_fxPi + c_fxPi) * 0.041666668f;
 	float total = m_unk0xa9c + m_unk0xa94;
+	sVec3* p = points;
 	int tex = ((int*) m_unk0xab8)[m_unk0xaac >> 16];
 	float half = m_unk0xa98 * 0.5f;
-	sVec3* pos = (sVec3*) ((char*) this + 0xa88);
 	if (m_unk0xac4 != 0) {
-		*pos = *m_unk0xac4;
+		FX_TRAIL_POS = *m_unk0xac4;
 	}
 
+	// 25 inner / outer point pairs round the ring. The offsets are whole vectors (z rounded to a float
+	// before the add; the 0.0 y term is what leaves the original's y self-copy).
 	float angle = 0.0f;
-	sVec3* p = points;
 	for (int n = 25; n != 0; n--) {
-		float s = (float) sin(angle);
-		p[0] = *pos;
-		p[0].m_y = p[0].m_y;
-		float c = (float) cos(angle);
-		float cr = c * m_unk0xa94;
-		p[0].m_x = s * m_unk0xa94 + p[0].m_x;
-		p[0].m_z = cr + p[0].m_z;
-		p[1] = *pos;
-		p[1].m_y = p[1].m_y;
-		float cs = c * total;
-		p[1].m_x = s * total + p[1].m_x;
-		p[1].m_z = cs + p[1].m_z;
-		angle = angleStep + angle;
-		p += 2;
+		double a = angle;
+		float s = (float) sin(a);
+		*p = FX_TRAIL_POS;
+		float c = (float) cos(a);
+		*p += sFxVec(s * m_unk0xa94, 0.0f, c * m_unk0xa94);
+		p++;
+		*p = FX_TRAIL_POS;
+		*p += sFxVec(s * total, 0.0f, c * total);
+		p++;
+		angle = angleStep + a;
 	}
 
 	float fade;
@@ -481,7 +490,8 @@ void cFxTrail::VTable0x08()
 	unsigned char col2[4];
 	*(unsigned int*) col1 = m_unk0xabc;
 	*(unsigned int*) col2 = m_unk0xac0;
-	unsigned int v = FUN_inline_FxFloatToInt(fade);
+	const float& f = fade; // match-only: keeps fade in its own slot, copied to the helper's argument (S18)
+	unsigned int v = FUN_inline_FxFloatToInt(f);
 	if ((v & 0x80000000) != 0) {
 		v = 0;
 	}
@@ -493,7 +503,7 @@ void cFxTrail::VTable0x08()
 	col1[1] = (unsigned char) (col1[1] * v >> 8);
 	col1[0] = (unsigned char) (col1[0] * v >> 8);
 	col1[3] = (unsigned char) (col1[3] * v >> 8);
-	v = FUN_inline_FxFloatToInt(fade);
+	v = FUN_inline_FxFloatToInt(f);
 	if ((v & 0x80000000) != 0) {
 		v = 0;
 	}
@@ -507,22 +517,14 @@ void cFxTrail::VTable0x08()
 	col2[3] = (unsigned char) (col2[3] * v >> 8);
 	sFxTrailQuad* quad = (sFxTrailQuad*) ((char*) this + 8);
 	sVec3* q = points;
-	for (int i = 24; i != 0; i--, quad++, q += 2) {
+	for (int i = 24; i != 0; i--, q += 2, quad++) {
 		quad->m_v[0].m_pos = q[1];
 		quad->m_v[1].m_pos = q[3];
 		quad->m_v[2].m_pos = q[0];
 		quad->m_v[3].m_pos = q[2];
 		quad->m_tex = tex;
 		for (unsigned int j = 0; (int) j < 4; j++) {
-			unsigned char* col = col2;
-			if ((j & 2) == 0) {
-				col = col2;
-			}
-			else {
-				col = col1;
-			}
-
-			quad->m_v[j].m_colour = *(unsigned int*) col;
+			quad->m_v[j].m_colour = *(unsigned int*) ((j & 2) ? col1 : col2);
 		}
 
 		int key = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&quad->m_v[0].m_pos);
@@ -803,15 +805,6 @@ inline void FUN_inline_FxSetSpin(cMobileBody* p_body, const sVec3& p_spin)
 	p_body->m_unk0xb4.FUN_004a4e00(inverse);
 	p_body->FUN_004a64c0();
 }
-
-struct sFxVec : sVec3 {
-	sFxVec(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 // A random offset: x and y drawn by the caller, z drawn last from a generator fetched before both (as the last
 // argument the getter call comes first; the original's order: getter, draw y, draw x, draw z).
