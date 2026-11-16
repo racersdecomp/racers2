@@ -1166,21 +1166,20 @@ void cCarBuilderScreen::FUN_00468ee0()
 void cCarBuilderScreen::FUN_00468f40()
 {
 	sCarBuilderItemDesc desc;
-	int unused[5];
-	int counts[5];
 	int cols[5];
-	int quot[5];
-	int rem[5];
 	int pos[5];
+	int counts[5];
 	int left[5];
 	int acc[5];
+	int quot[5];
+	int rem[5];
+	int unused[5]; // written below, never read (as in the original)
 	int i;
 	int k;
+	int world;
 	int category;
-	int sel = -1;
-	int world = 0;
-	int offset = 0;
 	int cat;
+	int sel;
 
 	m_menuB.FUN_00460a60();
 	for (i = 0; i < g_unk0x545c30; i++) {
@@ -1190,59 +1189,50 @@ void cCarBuilderScreen::FUN_00468f40()
 		m_menuB.FUN_00460b60(&g_unk0x545c50[i], 1);
 	}
 
-	do {
-		unsigned int bit = 1 << world;
-		if (bit & m_unk0x00) {
+	sel = -1;
+	for (world = 0; world < 5; world++) {
+		if ((1 << world) & m_unk0x00) {
 			unsigned int mask;
 			if (m_unk0x00 == -1) {
-				mask = bit;
+				mask = 1 << world;
 			}
 			else {
 				sel = world;
 				mask = 1;
 			}
+
 			int first = g_unk0x53ee48[world];
 			int last = g_unk0x53ee34[world] - 1 + first;
-			if (first <= last) {
-				cHudResources* mgr = g_unk0x554470;
-				int* src = (int*) &mgr->m_unk0x180[first];
-				for (i = first; i <= last; i++) {
-					FUN_004694b0(i - first, i, *src, &desc);
-					m_menuB.FUN_00460b60((sItemDesc*) &desc, mask);
-					src++;
-				}
+			for (i = first; i <= last; i++) {
+				FUN_004694b0(i - first, i, *(int*) &g_unk0x554470->m_unk0x180[i], &desc);
+				m_menuB.FUN_00460b60((sItemDesc*) &desc, mask);
 			}
-			int n = last - first;
-			int slotOffset = offset;
+
+			int n = last - first + 1;
 			for (k = 0; k < 8; k++) {
+				int save = world * 0x17a0 + (int) g_unk0x53e3bc + k * 0x2f4 + 0x94c;
+				FUN_004694b0(n, k + 0x25, save, &desc);
+				m_menuB.FUN_00460b60((sItemDesc*) &desc, mask);
+				FUN_00469530(k, save, &desc);
+				m_menuB.FUN_00460b60((sItemDesc*) &desc, mask);
 				n++;
-				int* save = (int*) ((char*) g_unk0x53e3bc + slotOffset + 0x94c);
-				FUN_004694b0(n, k + 0x25, (int) save, &desc);
-				m_menuB.FUN_00460b60((sItemDesc*) &desc, mask);
-				FUN_00469530(k, (int) save, &desc);
-				m_menuB.FUN_00460b60((sItemDesc*) &desc, mask);
-				slotOffset += 0x2f4;
 			}
 		}
-		world++;
-		offset += 0x17a0;
-	} while (world < 5);
+	}
 
 	cUniqueBricks* bricks = (cUniqueBricks*) m_object->m_unk0x1a0;
 	int count = bricks->m_count;
 	sFileName name;
-	category = 0;
-	do {
+	for (category = 0; category <= 5; category++) {
 		counts[0] = 0;
 		counts[1] = 0;
 		counts[2] = 0;
 		counts[3] = 0;
 		counts[4] = 0;
 		for (i = 0; i < count; i++) {
-			int brickMask = bricks->FUN_004049e0(i) & m_unk0x00;
+			unsigned int brickMask = bricks->FUN_004049e0(i) & m_unk0x00;
 			if (brickMask != 0) {
-				sFileName* brickName = bricks->FUN_00404830(i, &cat);
-				name = *brickName;
+				name = *bricks->FUN_00404830(i, &cat);
 				if (cat == category) {
 					for (k = 0; k < 5; k++) {
 						if (brickMask & (1 << k)) {
@@ -1252,39 +1242,38 @@ void cCarBuilderScreen::FUN_00468f40()
 				}
 			}
 		}
+
 		cols[0] = 1;
 		cols[1] = 1;
 		cols[2] = 1;
 		cols[3] = 1;
 		cols[4] = 1;
 		for (k = 0; k < 5; k++) {
-			int num = counts[k];
-			if (num > 0) {
-				cols[k] = (num - 1) / 6 + 1;
+			if (counts[k] > 0) {
+				cols[k] = (counts[k] - 1) / 6 + 1;
 			}
-			quot[k] = num / cols[k];
-			rem[k] = num - quot[k] * cols[k];
+			quot[k] = counts[k] / cols[k];
+			rem[k] = counts[k] - quot[k] * cols[k];
 		}
+
 		pos[0] = 0;
 		pos[1] = 0;
 		pos[2] = 0;
 		pos[3] = 0;
 		pos[4] = 0;
 		for (k = 0; k < 5; k++) {
-			int r = rem[k];
-			int q = quot[k];
-			left[k] = q;
-			acc[k] = r;
-			if (r >= cols[k]) {
-				left[k] = q + 1;
-				acc[k] = r - cols[k];
+			left[k] = quot[k];
+			acc[k] = rem[k];
+			if (acc[k] >= cols[k]) {
+				left[k] = quot[k] + 1;
+				acc[k] = rem[k] - cols[k];
 			}
 		}
+
 		for (i = 0; i < count; i++) {
 			unsigned int brickMask = bricks->FUN_004049e0(i) & m_unk0x00;
 			if (brickMask != 0) {
-				sFileName* brickName = bricks->FUN_00404830(i, &cat);
-				name = *brickName;
+				name = *bricks->FUN_00404830(i, &cat);
 				if (cat == category) {
 					FUN_00469590(bricks, (const char*) &name, cat, i, &desc);
 					unsigned int visible = 1;
@@ -1292,12 +1281,12 @@ void cCarBuilderScreen::FUN_00468f40()
 						visible = brickMask;
 					}
 					m_menuB.FUN_00460b60((sItemDesc*) &desc, visible);
+
 					unsigned int rowEnd = 0;
 					for (k = 0; k < 5; k++) {
 						unsigned int kbit = 1 << k;
 						if (brickMask & kbit) {
-							left[k]--;
-							if (left[k] == 0) {
+							if (--left[k] == 0) {
 								if (m_unk0x00 == -1) {
 									rowEnd |= kbit;
 								}
@@ -1314,9 +1303,11 @@ void cCarBuilderScreen::FUN_00468f40()
 							}
 						}
 					}
+
 					if (rowEnd != 0 && category != 0) {
 						FUN_00469450(cat + 3, &desc);
 						m_menuB.FUN_00460b60((sItemDesc*) &desc, rowEnd);
+						unsigned int done = 0; // never read (as in the original)
 						for (k = 0; k < 5; k++) {
 							unsigned int kbit = 1 << k;
 							if (rowEnd & kbit) {
@@ -1326,7 +1317,8 @@ void cCarBuilderScreen::FUN_00468f40()
 								}
 								int number = pos[index] + 1;
 								pos[index] = number;
-								if (((number & 1) == 0) || (number == cols[index])) {
+								if ((number & 1) == 0 || number == cols[index]) {
+									done |= kbit;
 									if (number == cols[index]) {
 										unused[k] = 1;
 									}
@@ -1340,15 +1332,14 @@ void cCarBuilderScreen::FUN_00468f40()
 				}
 			}
 		}
-		category++;
-	} while (category <= 5);
+	}
 
 	m_menuB.FUN_00461260((sFont*) m_font);
 	m_menuB.FUN_00460cd0();
 }
 
 // FUNCTION: LEGORACERS2 0x469450
-void __stdcall FUN_00469450(int p_a, sCarBuilderItemDesc* p_desc)
+void cCarBuilderScreen::FUN_00469450(int p_a, sCarBuilderItemDesc* p_desc)
 {
 	p_desc->m_type = p_a;
 	p_desc->m_unk0x04 = 9;
@@ -1366,7 +1357,7 @@ void __stdcall FUN_00469450(int p_a, sCarBuilderItemDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4694b0
-void __stdcall FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemDesc* p_desc)
+void cCarBuilderScreen::FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemDesc* p_desc)
 {
 	if (p_b > 0x25) {
 		p_b = 0x25;
@@ -1387,7 +1378,7 @@ void __stdcall FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemDesc* p_de
 }
 
 // FUNCTION: LEGORACERS2 0x469530
-void __stdcall FUN_00469530(int p_a, int p_b, sCarBuilderItemDesc* p_desc)
+void cCarBuilderScreen::FUN_00469530(int p_a, int p_b, sCarBuilderItemDesc* p_desc)
 {
 	p_desc->m_id = p_a;
 	p_desc->m_unk0x0c = 0;

@@ -101,6 +101,22 @@ struct sCorkMobileDesc : public sGeneralMobileDesc {
 	sCorkMobileDesc(float p_a, float p_b, const char* p_model, const char* p_name);
 };
 
+// Helpers of the update (0x484a60): velocity = momentum * scale (the scale stays on the FPU stack), and
+// a matrix column from three by-value floats (the original copies the columns through the FPU).
+inline void FUN_inline_CorkScale(sVec3* p_out, const sVec3* p_in, float p_s)
+{
+	p_out->m_x = p_in->m_x * p_s;
+	p_out->m_y = p_in->m_y * p_s;
+	p_out->m_z = p_in->m_z * p_s;
+}
+
+inline void FUN_inline_CorkColumn(sMatrix33& p_m, int p_c, float p_x, float p_y, float p_z)
+{
+	p_m.m_m[0][p_c] = p_x;
+	p_m.m_m[1][p_c] = p_y;
+	p_m.m_m[2][p_c] = p_z;
+}
+
 // SIZE 0x5bc
 // VTABLE: LEGORACERS2 0x5336b4 cObject
 // VTABLE: LEGORACERS2 0x533664 cMobileBody
