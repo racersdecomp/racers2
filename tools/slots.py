@@ -240,6 +240,15 @@ def break_stall(d, mx, w, me, ticket, waited):
     return paths
 
 
+def aged_rank(x):
+    try:
+        if time.time() - float(x.get('since', time.time())) > float(os.environ.get('LR2_SLOTS_AGE_S', '300')):
+            return -1
+    except (TypeError, ValueError):
+        pass
+    return int(x.get('rank', 0))
+
+
 def try_take(d, mx, w, me, ticket, force=False):
     """Under the locks: take w pool units and me['cpu'] budget threads if free and no waiter that should go first
     (an older waiter of the same pool that fits; any higher-priority cpu waiter that could run; an older same-class
@@ -270,9 +279,12 @@ def try_take(d, mx, w, me, ticket, force=False):
                 for x in ([] if force else scan(cd, 'w-')):
                     if x['_file'] == ticket:
                         continue
-                    if x['rank'] < me['rank'] and pool_free(x['pool'], int(x['max'])) >= int(x['weight']):
+                    # AGING: a waiter older than LR2_SLOTS_AGE_S (300 s) outranks every class, so a steady stream of
+                    # short higher-class jobs (game launches) cannot starve a large low-class one (equiv)
+                    xr, mr = aged_rank(x), aged_rank(me)
+                    if xr < mr and pool_free(x['pool'], int(x['max'])) >= int(x['weight']):
                         return None  # a higher class is waiting and can run as soon as units free up
-                    if x['rank'] == me['rank'] and x['seq'] < me['seq'] and int(x['cpu']) <= cfree:
+                    if xr == mr and x['seq'] < me['seq'] and int(x['cpu']) <= cfree:
                         return None
             paths = []
             for dd in (d, cd):
