@@ -29,6 +29,12 @@ inline float FUN_inline_Random01()
 	return FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f;
 }
 
+// Length of a vector from its components (by value: the original loads z, y, x and squares them on the FPU stack).
+inline float FUN_inline_BoltLength(float p_x, float p_y, float p_z)
+{
+	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
+}
+
 // The wave's offset of one bolt point: the float argument stays on the FPU stack over the three products.
 inline void FUN_inline_BoltOffset(sVec3& p_out, const sVec3& p_in, float p_base, float p_wave)
 {
@@ -307,23 +313,20 @@ int cLightningBolt::FUN_004fce60()
 
 	desc = m_desc;
 	m_unk0x7b8 = m_unk0x7bc + m_unk0x7b8;
-	m_unk0x7a8 = desc->m_end;
-	m_unk0x7a8.m_x -= desc->m_start.m_x;
-	m_unk0x7a8.m_y -= desc->m_start.m_y;
-	m_unk0x7a8.m_z -= desc->m_start.m_z;
-	m_unk0x7a8.m_x *= 0.5f;
-	m_unk0x7a8.m_y *= 0.5f;
-	m_unk0x7a8.m_z *= 0.5f;
+	sVec3* centre = &m_unk0x7a8;
+	*centre = desc->m_end;
+	*centre -= desc->m_start;
+	*centre *= 0.5f;
+	desc = m_desc;
 	float radius = desc->m_unk0x64 * 0.5f + desc->m_unk0x5c + desc->m_unk0x58;
-	float length = (float) sqrt(m_unk0x7a8.m_z * m_unk0x7a8.m_z + (m_unk0x7a8.m_x * m_unk0x7a8.m_x + m_unk0x7a8.m_y * m_unk0x7a8.m_y));
-	if (length > radius) {
-		radius = length;
+	if (FUN_inline_BoltLength(centre->m_x, centre->m_y, centre->m_z) > radius) {
+		radius = FUN_inline_BoltLength(centre->m_x, centre->m_y, centre->m_z);
 	}
 
 	m_unk0x7b4 = desc->m_unk0x6c + desc->m_unk0x6c + radius;
-	m_unk0x7a8.m_x += desc->m_start.m_x;
-	m_unk0x7a8.m_y = desc->m_start.m_y + m_unk0x7a8.m_y;
-	m_unk0x7a8.m_z = desc->m_start.m_z + m_unk0x7a8.m_z;
+	centre->m_x += desc->m_start.m_x;
+	centre->m_y = desc->m_start.m_y + centre->m_y;
+	centre->m_z = desc->m_start.m_z + centre->m_z;
 	m_unk0x7c4 = 0;
 	return 1;
 }
