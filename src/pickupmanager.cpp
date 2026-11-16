@@ -528,7 +528,7 @@ void cPickupFxA::VTable0x00()
 	m_unk0x8c *= 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
 	m_unk0x08 = g_renderer->FUN_004c0770(&material, 0);
 	m_unk0x58 = g_renderer->FUN_004c06d0(m_unk0x08);
-	m_unk0x0c = g_renderer->FUN_004c0b70("game data\common\textures\pickup band.tga", 0, -1, 1, 1);
+	m_unk0x0c = g_renderer->FUN_004c0b70("game data\\common\\textures\\pickup band.tga", 0, -1, 1, 1);
 	m_unk0x54 = new sModelMesh;
 	int n = m_unk0x04;
 	m_unk0x54->m_unk0x04 = m_unk0x08;
@@ -599,7 +599,7 @@ void cPickupFxA::VTable0x00()
 	material.m_unk0x48 = 2;
 	m_unk0x70 = g_renderer->FUN_004c0770(&material, 0);
 	m_unk0xc0 = g_renderer->FUN_004c06d0(m_unk0x70);
-	m_unk0x74 = g_renderer->FUN_004c0b70("game data\common\textures\pickup shell.tga", 0, -1, 1, 1);
+	m_unk0x74 = g_renderer->FUN_004c0b70("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
 	FUN_004be8d0(&m_unk0xbc, (short) m_unk0x70, (short) m_unk0x74, (((g_renderer->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
 	VTable0x04();
 }
