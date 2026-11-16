@@ -432,7 +432,8 @@ void cShockRing::FUN_0048ab80(cShockVB* p_vb, float p_a, float p_b, int p_c, uns
 				g_sineTableReady = 1;
 			}
 
-			pos.m_x = g_sineTable[p_d] * p_a;
+			float f0 = g_sineTable[p_d]; // match-only (lastmile: operand-order tie)
+			pos.m_x = f0 * p_a;
 			int j = p_d + 0x40;
 			if (j > 0xff) {
 				j -= 0x100;
@@ -443,7 +444,8 @@ void cShockRing::FUN_0048ab80(cShockVB* p_vb, float p_a, float p_b, int p_c, uns
 				g_sineTableReady = 1;
 			}
 
-			pos.m_z = g_sineTable[j] * p_a;
+			float f1 = g_sineTable[j]; // match-only (lastmile: operand-order tie)
+			pos.m_z = f1 * p_a;
 			uv[1] = 0.0f;
 			float y = p_b;
 			for (int k = 3; k != 0; k--) {
