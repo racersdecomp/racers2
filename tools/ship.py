@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """The coordinator's verify step as one command.
 
-  tools/ship.sh <ref> [--push] [--no-build] [--keep-going] [--no-cache]
+  tools/ship.sh <ref> [--push] [--no-build] [--keep-going] [--no-cache] [--force]
 
 1. updates ../lr2-wt/verify to <ref> (detached), clean build (rm -rf build; tools/cmp.sh)
 2. reccmp -> notes/reccmp.json (shared notes); prints implemented/annotated and game functions at 100%
@@ -16,7 +16,16 @@
 The clean build goes through the object cache (tools/pbuild.py); --no-cache (and automatically every 10th ship)
 compiles everything from scratch, uncached, as the periodic proof that cached objects are still right.
 The ledger keeps each ship's reccmp JSON as notes/reccmp_cache/<sha>.json (shared with precheck).
-Runs under the slot pool "verify" (max 1), so two ships never share the verify worktree.
+Runs under the slot pool "verify" (max 1), so two ships never share the verify worktree: ship.py takes the pool
+ITSELF (the queue runner calls ship.py directly, not ship.sh). The verify worktree is ../lr2-wt/verify (LR2_VERIFY
+overrides), never the integrator worktree, so a ship cannot disturb or see a land in progress; with land gating
+(tools/land.py) the integration branch only ever points at verified lands.
+NO DOUBLE SHIPS (auto1): once the pool is held, a commit that ships.json already has as verified (and pushed, when
+--push) is skipped with exit 0; verified but not pushed + --push -> push only; a commit that is an ancestor of the
+last pushed ship is skipped (its push would not be a fast-forward). --force verifies anyway.
+POST-SHIP HOOK: after a successful ship (and push when --push) tools/postship.py regenerates every dashboard dataset
+(progress_data/history/plan/treemap), updates the "Verified state" line of notes/HANDOFF.md (when pushed) and writes
+notes/progress/DASHBOARD_STALE for the coordinator's upload. A hook failure never fails the ship.
 """
 import json
 import os
@@ -29,7 +38,7 @@ os.environ.setdefault('LR2_CPU_CLASS', 'verify')   # CPU budget class of the cle
 SHARED = os.environ.get('LR2_SHARED', ROOT)
 NOTES = os.path.join(SHARED, 'notes')
 LEDGER = os.path.join(NOTES, 'progress', 'ships.json')
-VERIFY = os.path.join(os.path.dirname(SHARED), 'lr2-wt', 'verify')
+VERIFY = os.environ.get('LR2_VERIFY') or os.path.join(os.path.dirname(SHARED), 'lr2-wt', 'verify')
 DENY_EXT = {'exe', 'dll', 'iso', 'mip', 'md2', 'aif', 'aiff', 'bcd', 'gtc', 'mp3', 'wav', 'bmp', 'tga', 'avi', 'bik',
             'lib', 'obj', 'pdb', 'zip', '7z', 'ogg', 'png', 'jpg', 'dds', 'bin', 'dat'}
 BIG = 500 * 1024
@@ -79,8 +88,60 @@ def check_tracked(sha):
     return bad
 
 
+def post_hook(sha, pushed):
+    """tools/postship.py: dashboard datasets + HANDOFF verified line + DASHBOARD_STALE. Never fails the ship."""
+    try:
+        r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'postship.py'), sha] + (['--pushed'] if pushed else []),
+                           capture_output=True, text=True, errors='replace', timeout=1800, env=dict(os.environ, LR2_SHARED=SHARED))
+        out = (r.stdout + r.stderr).strip().splitlines()
+        for l in out[-6:]:
+            print('  ' + l)
+        if r.returncode:
+            print('  post-ship hook exit %d (ship still OK)' % r.returncode)
+    except Exception as ex:
+        print('  post-ship hook failed: %r (ship still OK)' % (ex,))
+
+
+def do_push(sha, ledger, entry, env):
+    r = run(['git', 'push', 'origin', '%s:refs/heads/main' % sha], cwd=SHARED, check=False)
+    print((r.stdout + r.stderr).strip())
+    if r.returncode:
+        print('ship FAIL: push refused (not a fast-forward of origin/main?)')
+        return False
+    entry['pushed'] = True
+    save_ledger(ledger)
+    run([sys.executable, os.path.join(ROOT, 'tools', 'progress_history.py')], env=env, check=False)
+    return True
+
+
+def is_ancestor(a, b):
+    return run(['git', 'merge-base', '--is-ancestor', a, b], cwd=SHARED, check=False).returncode == 0
+
+
+def already_done(sha, ledger, push):
+    """-> (exit code, message) when this ship has nothing to do, 'push' when only the push is missing, else None"""
+    done = [e for e in ledger if e['commit'] == sha[:7] and e.get('ok')]
+    if done and (done[-1].get('pushed') or not push):
+        return 0, 'ship: %s already verified%s (%s); nothing to do (--force re-verifies)' % (
+            sha[:7], ' and pushed' if done[-1].get('pushed') else '', done[-1].get('time'))
+    last = next((e for e in reversed(ledger) if e.get('ok') and e.get('pushed')), None)
+    if last and last['commit'] != sha[:7]:
+        p = run(['git', 'rev-parse', '-q', '--verify', last['commit'] + '^{commit}'], cwd=SHARED, check=False).stdout.strip()
+        if p and is_ancestor(sha, p):
+            return 0, 'ship: %s is already contained in the last pushed ship %s; nothing to do' % (sha[:7], last['commit'])
+    if done and push:
+        return 'push'
+    return None
+
+
 def main():
     a = sys.argv[1:]
+    if not os.environ.get('LR2_SHIP_LOCKED') and not os.environ.get('LR2_NOSLOT'):
+        # one ship at a time in the verify worktree, whoever calls (ship.sh, the queue runner, tools/shipwatch.py)
+        env = dict(os.environ, LR2_SHIP_LOCKED='1')
+        env.setdefault('LR2_CPU_CLASS', 'verify')
+        return subprocess.call([sys.executable, os.path.join(ROOT, 'tools', 'slots.py'), 'run', 'verify', '1', '--',
+                                sys.executable, os.path.abspath(__file__)] + a, env=env)
     push = '--push' in a
     nobuild = '--no-build' in a
     nocache = '--no-cache' in a
@@ -98,6 +159,20 @@ def main():
         save_ledger(ledger)
         print('marked pushed:', sha[:7])
         return 0
+    env = dict(os.environ, LR2_SHARED=SHARED)
+    if '--force' not in a:
+        d = already_done(sha, ledger, push)
+        if d == 'push':
+            entry = [e for e in ledger if e['commit'] == sha[:7] and e.get('ok')][-1]
+            print('ship: %s already verified (%s); pushing only' % (sha[:7], entry.get('time')), flush=True)
+            if not do_push(sha, ledger, entry, env):
+                return 1
+            post_hook(sha, True)
+            print('ship OK %s (verified earlier; pushed to origin main)' % sha[:7])
+            return 0
+        if d:
+            print(d[1])
+            return d[0]
     t0 = time.time()
     print('ship %s (%s)' % (refs[0], sha[:10]), flush=True)
     if not os.path.isdir(VERIFY):
@@ -188,7 +263,6 @@ def main():
             print(tail)
 
     # dashboard datasets (progress_data writes notes/progress/*.json from notes/reccmp.json)
-    env = dict(os.environ, LR2_SHARED=SHARED)
     run([sys.executable, os.path.join(ROOT, 'tools', 'progress_data.py')], env=env, check=False)
     exact = None
     try:
@@ -215,15 +289,9 @@ def main():
             print('    ' + l)
         return 1
     run([sys.executable, os.path.join(ROOT, 'tools', 'progress_history.py')], env=env, check=False)
-    if push:
-        r = run(['git', 'push', 'origin', '%s:refs/heads/main' % sha], cwd=SHARED, check=False)
-        print((r.stdout + r.stderr).strip())
-        if r.returncode:
-            print('ship FAIL: push refused (not a fast-forward of origin/main?)')
-            return 1
-        entry['pushed'] = True
-        save_ledger(ledger)
-        run([sys.executable, os.path.join(ROOT, 'tools', 'progress_history.py')], env=env, check=False)
+    if push and not do_push(sha, ledger, entry, env):
+        return 1
+    post_hook(sha, push)
     print('ship OK %s in %d s%s' % (sha[:7], time.time() - t0, ' (pushed to origin main)' if push else ' (not pushed; use --push)'))
     return 0
 
