@@ -3116,21 +3116,17 @@ int cFrontEnd::FUN_00420d30()
 	int tmp;
 	int ok;
 	int flag;
-	sFrontEndPoint vec;
-	sGameState* S = g_unk0x53e3c0;
-	sFeNetState* G = FE_NET;
-	sFeObj78* A = (sFeObj78*) g_unk0x554470->m_unk0x78;
-	cMenuList* page17 = (cMenuList*) m_pages[17];
 	int item;
 
 	if (m_depth == 0) {
 		return 0;
 	}
+	sFeObj78* A = (sFeObj78*) g_unk0x554470->m_unk0x78;
 	item = Selected(m_depth);
 	switch (Level(m_depth).m_screen) {
 	case 0:
 		if (item >= 0 && item <= 3) {
-			return result;
+			goto done;
 		}
 		break;
 	case 1:
@@ -3139,35 +3135,33 @@ int cFrontEnd::FUN_00420d30()
 			if (A->FUN_00406cd0(1) != 0) {
 				FUN_0041dbf0(2, -1, 0);
 				g_unk0x5544c0->FUN_00406d60();
-				return 1;
+				goto done;
 			}
 			break;
 		case 1:
 			if (A->FUN_00406cd0(3) != 0) {
 				FUN_0041dbf0(0x13, -1, 0);
 				g_unk0x5544c0->FUN_00406d60();
-				return 1;
+				goto done;
 			}
 			break;
 		case 2:
 			FUN_0041dbf0(0x18, -1, 0);
 			g_unk0x5544c0->FUN_00406d60();
-			return 1;
+			goto done;
 		case 3:
 			FUN_0041dbf0(5, -1, 0);
 			g_unk0x5544c0->FUN_00406d60();
-			return 1;
+			goto done;
 		case 4:
 			FUN_0041dbf0(6, -1, 0);
 			g_unk0x5544c0->FUN_00406d60();
-			return 1;
+			goto done;
 		case 5:
 			m_unk0x214 = 0;
-			vec.m_x = 0.5f;
-			vec.m_y = 0.5f;
-			FUN_00423640((int) &vec, 0, -1, -1, 0x348, 0x1b);
+			FUN_00423640((int) &sVec2(0.5f, 0.5f), 0, -1, -1, 0x348, 0x1b);
 			g_unk0x5544c0->FUN_00406d60();
-			return 1;
+			goto done;
 		default:
 			g_unk0x5544c0->FUN_00406d60();
 			return 0;
@@ -3182,13 +3176,13 @@ int cFrontEnd::FUN_00420d30()
 		case 1:
 			goto L_caseD_0;
 		case 2:
-			S->m_unk0x08 = -1;
+			g_unk0x53e3c0->m_unk0x08 = -1;
 			goto L_20f40;
 		case 3:
-			S->m_unk0x08 = 5;
+			g_unk0x53e3c0->m_unk0x08 = 5;
 			goto L_20f40;
 		case 4:
-			S->m_unk0x08 = 4;
+			g_unk0x53e3c0->m_unk0x08 = 4;
 			goto L_20f40;
 		case 5:
 			goto L_211ff;
@@ -3197,11 +3191,11 @@ int cFrontEnd::FUN_00420d30()
 	case 3:
 		if (item == 0) {
 			FUN_0041dbf0(0x13, -1, 0);
-			return 1;
+			goto done;
 		}
 		if (item == 1) {
 			FUN_0041dbf0(0x14, -1, 0);
-			return 1;
+			goto done;
 		}
 		flag = item == 5;
 		goto L_211f8;
@@ -3218,19 +3212,19 @@ int cFrontEnd::FUN_00420d30()
 		switch (item) {
 		case 0:
 			FUN_0041dbf0(8, -1, 0);
-			return 1;
+			goto done;
 		case 1:
 			FUN_0041dbf0(9, -1, 0);
-			return 1;
+			goto done;
 		case 2:
 			FUN_0041dbf0(10, -1, 0);
-			return 1;
+			goto done;
 		case 3:
 			FUN_0041dbf0(0xb, -1, 0);
-			return 1;
+			goto done;
 		case 4:
 			FUN_0041dbf0(0xc, -1, 0);
-			return 1;
+			goto done;
 		case 5:
 			goto L_211ff;
 		}
@@ -3239,7 +3233,7 @@ int cFrontEnd::FUN_00420d30()
 		if (item == 0) {
 			m_unk0x204 = 1;
 			FUN_0041dbf0(0x2a, -1, 0);
-			return 1;
+			goto done;
 		}
 		if (item == 1) {
 			goto L_2203b;
@@ -3251,7 +3245,7 @@ int cFrontEnd::FUN_00420d30()
 			if (item < 2) {
 				g_unk0x554470->FUN_004293f0(item + 1);
 				FUN_0041dbf0(0x2a, -1, 0);
-				return 1;
+				goto done;
 			}
 			goto L_211f5;
 		}
@@ -3260,13 +3254,13 @@ int cFrontEnd::FUN_00420d30()
 		switch (item) {
 		case 0:
 			FUN_0041dbf0(0xd, -1, 0);
-			return 1;
+			goto done;
 		case 1:
 			FUN_0041dbf0(0xe, -1, 0);
-			return 1;
+			goto done;
 		case 2:
 			FUN_0041dbf0(0xf, -1, 0);
-			return 1;
+			goto done;
 		case 5:
 			goto L_211ff;
 		}
@@ -3292,7 +3286,7 @@ int cFrontEnd::FUN_00420d30()
 		if (item == 0) {
 			if (FUN_00423230() == 0xb) {
 				FUN_0041dd80(1);
-				return 1;
+				goto done;
 			}
 			goto L_211ff;
 		}
@@ -3312,7 +3306,7 @@ int cFrontEnd::FUN_00420d30()
 		}
 		if (item == 1) {
 			FUN_0041dbf0(0x12, -1, 0);
-			return 1;
+			goto done;
 		}
 		flag = item == 5;
 		goto L_211f8;
@@ -3320,7 +3314,7 @@ int cFrontEnd::FUN_00420d30()
 		if (item == 0
 			&& FUN_00423980(0, (int) ((char*) g_unk0x53e3bc + (~(unsigned int) m_unk0x218 & 1) * 0xac + 0xb4)) != 0) {
 			FUN_0041dcc0(1, 1);
-			return 1;
+			goto done;
 		}
 		break;
 	case 0x13:
@@ -3329,12 +3323,12 @@ int cFrontEnd::FUN_00420d30()
 			goto L_caseD_0;
 		case 1:
 			if (A->FUN_00406cd0(1) != 0) {
-				S->m_unk0x08 = 2;
+				g_unk0x53e3c0->m_unk0x08 = 2;
 				m_unk0x21c = 1;
 				FUN_0041dbf0(0x1f, -1, 0);
-				S->m_unk0x1a6c = 0;
-				S->m_unk0x1a70[0] = 0;
-				return 1;
+				g_unk0x53e3c0->m_unk0x1a6c = 0;
+				g_unk0x53e3c0->m_unk0x1a70[0] = 0;
+				goto done;
 			}
 			goto L_211ce;
 		case 2:
@@ -3342,9 +3336,9 @@ int cFrontEnd::FUN_00420d30()
 		case 3:
 			goto L_caseD_3;
 		case 4:
-			S->m_unk0x08 = 4;
+			g_unk0x53e3c0->m_unk0x08 = 4;
 			FUN_0041dbf0(0x1b, -1, 0);
-			return 1;
+			goto done;
 		case 5:
 			goto L_211ff;
 		}
@@ -3352,26 +3346,26 @@ int cFrontEnd::FUN_00420d30()
 	case 0x14:
 		if (item == 0) {
 			FUN_0041dbf0(0x15, -1, 0);
-			G->m_unk0x5c = 1;
-			G->m_unk0x60 = 0;
-			return 1;
+			FE_NET->m_unk0x5c = 1;
+			FE_NET->m_unk0x60 = 0;
+			goto done;
 		}
 		if (item == 1) {
 			FUN_0041dbf0(0x1f, -1, 0);
-			G->m_unk0x5c = 2;
-			G->m_unk0x64 = 0;
-			return 1;
+			FE_NET->m_unk0x5c = 2;
+			FE_NET->m_unk0x64 = 0;
+			goto done;
 		}
 		flag = item == 5;
 		goto L_211f8;
 	case 0x15:
 		switch (item) {
 		case 0:
-			S->m_unk0x08 = 0;
+			g_unk0x53e3c0->m_unk0x08 = 0;
 			FUN_0041dbf0(0x1b, -1, 0);
-			return 1;
+			goto done;
 		case 1:
-			S->m_unk0x08 = 2;
+			g_unk0x53e3c0->m_unk0x08 = 2;
 			goto L_21e08;
 		case 2:
 			goto L_caseD_2;
@@ -3382,26 +3376,26 @@ int cFrontEnd::FUN_00420d30()
 	case 0x16:
 		if (item >= 0) {
 			if (item < 5) {
-				if (G->FUN_004939c0(item) == 0) {
-					return 1;
+				if (FE_NET->FUN_004939c0(item) == 0) {
+					goto done;
 				}
 				FUN_0041dbf0(0x17, -1, 0);
-				return 1;
+				goto done;
 			}
 			if (item == 5) {
-				G->FUN_00493930();
+				FE_NET->FUN_00493930();
 				goto L_211ff;
 			}
 		}
 		break;
 	case 0x17:
-		if ((G->m_unk0x60 == 2 || G->m_unk0x64 == 4) && G->m_unk0x2a84 != 0) {
-			return 1;
+		if ((FE_NET->m_unk0x60 == 2 || FE_NET->m_unk0x64 == 4) && FE_NET->m_unk0x2a84 != 0) {
+			goto done;
 		}
 		switch (item) {
 		case 0:
-			G->FUN_004943b0();
-			return 1;
+			FE_NET->FUN_004943b0();
+			goto done;
 		case 1: {
 			sFeObj549fbc* sync = (sFeObj549fbc*) g_unk0x549fbc;
 			int value = sync->VTable0x40();
@@ -3411,21 +3405,21 @@ int cFrontEnd::FUN_00420d30()
 			} else {
 				m_texts[1]->FUN_004b3b10(0x10b, 0x41, 0);
 			}
-			return 1;
+			goto done;
 		}
 		case 2:
-			G->m_unk0x2a84 = 1;
+			FE_NET->m_unk0x2a84 = 1;
 			FUN_00422f50(0);
-			return 1;
+			goto done;
 		case 5:
-			if (G->m_unk0x5c == 1) {
-				G->FUN_004938b0();
+			if (FE_NET->m_unk0x5c == 1) {
+				FE_NET->FUN_004938b0();
 				FUN_0041dcc0(1, 1);
-				return 1;
+				goto done;
 			}
-			G->FUN_00493930();
+			FE_NET->FUN_00493930();
 			FUN_0041dcc0(1, 1);
-			return 1;
+			goto done;
 		}
 		break;
 	case 0x18:
@@ -3434,7 +3428,7 @@ int cFrontEnd::FUN_00420d30()
 				if (A->FUN_00406cd0(item + 1) != 0) {
 					m_unk0x21c = item + 1;
 					FUN_0041dbf0(4, -1, 0);
-					return 1;
+					goto done;
 				}
 				goto L_211ce;
 			}
@@ -3445,14 +3439,12 @@ int cFrontEnd::FUN_00420d30()
 		if (item == 0) {
 			g_unk0x554484->FUN_00411670();
 			FUN_0041dbf0(0x1f, -1, 0);
-			return 1;
+			goto done;
 		}
 		if (item == 1) {
 			m_unk0x214 = 1;
-			vec.m_x = 0.5f;
-			vec.m_y = 0.55f;
-			FUN_00423640((int) &vec, 0, -1, -1, 0x1b, -1);
-			return 1;
+			FUN_00423640((int) &sVec2(0.5f, 0.55f), 0, -1, -1, 0x1b, -1);
+			goto done;
 		}
 		flag = item == 5;
 		goto L_211f8;
@@ -3461,40 +3453,38 @@ int cFrontEnd::FUN_00420d30()
 		case 0:
 			if (A->FUN_00406cd0(3) != 0) {
 				m_unk0x214 = 2;
-				vec.m_x = 0.5f;
-				vec.m_y = 0.5f;
-				FUN_00423640((int) &vec, 1, -1, -1, 0x1b, -1);
-				return 1;
+				FUN_00423640((int) &sVec2(0.5f, 0.5f), 1, -1, -1, 0x1b, -1);
+				goto done;
 			}
 			goto L_211ce;
 		case 1:
-			if (S->m_unk0x1a6c < 10) {
-				S->m_unk0x1a70[0] = S->m_unk0x1a6c;
+			if (g_unk0x53e3c0->m_unk0x1a6c < 10) {
+				g_unk0x53e3c0->m_unk0x1a70[0] = g_unk0x53e3c0->m_unk0x1a6c;
 				FUN_0041dbf0(0x1b, 0, 0);
-				return 1;
+				goto done;
 			}
-			return 1;
+			goto done;
 		case 2:
-			tmp = S->m_unk0x1a6c;
+			tmp = g_unk0x53e3c0->m_unk0x1a6c;
 			if (tmp > 0) {
 				if ((m_unk0x1e0 & 1) == 0) {
-					page17->FUN_00416fe0(1);
+					((cMenuList*) m_pages[17])->FUN_00416fe0(1);
 					FUN_00422f50(0);
 				} else {
-					int slot = page17->m_selected;
-					S->m_unk0x1a6c = S->m_unk0x1a6c - 1;
-					while (slot < S->m_unk0x1a6c) {
+					int slot = ((cMenuList*) m_pages[17])->m_selected;
+					g_unk0x53e3c0->m_unk0x1a6c = g_unk0x53e3c0->m_unk0x1a6c - 1;
+					while (slot < g_unk0x53e3c0->m_unk0x1a6c) {
 						slot++;
-						S->m_kind[slot - 1] = S->m_kind[slot];
-						S->m_item[slot - 1] = S->m_item[slot];
-						S->m_value[slot - 1] = S->m_value[slot];
+						g_unk0x53e3c0->m_kind[slot - 1] = g_unk0x53e3c0->m_kind[slot];
+						g_unk0x53e3c0->m_item[slot - 1] = g_unk0x53e3c0->m_item[slot];
+						g_unk0x53e3c0->m_value[slot - 1] = g_unk0x53e3c0->m_value[slot];
 					}
 					sInputDeviceRecord rect;
 					FUN_inline_ClearInput(&rect);
 					int scratch;
-					page17->VTable0x10(&scratch, &rect);
+					((cMenuList*) m_pages[17])->VTable0x10(&scratch, &rect);
 				}
-				tmp = S->m_unk0x1a6c;
+				tmp = g_unk0x53e3c0->m_unk0x1a6c;
 			}
 			if (tmp == 0) {
 				Selected(m_depth) = 1;
@@ -3506,7 +3496,7 @@ int cFrontEnd::FUN_00420d30()
 				m_texts[2]->FUN_004b3df0(&g_unk0x561700.m_value);
 				m_unk0x1f0[3] = 1;
 				m_texts[3]->FUN_004b3df0(&g_unk0x561700.m_value);
-				return 1;
+				goto done;
 			}
 			m_unk0x1f0[1] = 0;
 			{
@@ -3515,21 +3505,21 @@ int cFrontEnd::FUN_00420d30()
 				m_unk0x1f0[4] = 0;
 				m_texts[4]->FUN_004b3df0(&white);
 			}
-			return 1;
+			goto done;
 		case 3:
-			if (S->m_unk0x1a6c > 0) {
+			if (g_unk0x53e3c0->m_unk0x1a6c > 0) {
 				if ((m_unk0x1e0 & 1) == 0) {
-					page17->FUN_00416fe0(1);
+					((cMenuList*) m_pages[17])->FUN_00416fe0(1);
 					FUN_00422f50(0);
-					return 1;
+					goto done;
 				}
-				S->m_unk0x1a70[0] = page17->m_selected;
+				g_unk0x53e3c0->m_unk0x1a70[0] = ((cMenuList*) m_pages[17])->m_selected;
 				FUN_0041dbf0(0x1b, 0, 0);
-				return 1;
+				goto done;
 			}
 			// falls through (as in the original)
 		case 4:
-			if (S->m_unk0x1a6c < 10) {
+			if (g_unk0x53e3c0->m_unk0x1a6c < 10) {
 				int devices[5];
 				int roll[2];
 				int found = 0;
@@ -3559,18 +3549,18 @@ int cFrontEnd::FUN_00420d30()
 					rng->m_seed = rng->m_seed * rng->m_mul + rng->m_add;
 					roll[i] = ((int) ((((int) rng->m_seed >> 8) & 0xffffff) * n)) >> 24;
 				}
-				S->m_kind[S->m_unk0x1a6c] = devices[roll[0]];
-				S->m_item[S->m_unk0x1a6c] = roll[1] + 1;
-				S->m_value[S->m_unk0x1a6c] =
-					g_unk0x53ee64[S->m_kind[S->m_unk0x1a6c] * 5 + S->m_item[S->m_unk0x1a6c]];
-				S->m_unk0x1a6c = S->m_unk0x1a6c + 1;
+				g_unk0x53e3c0->m_kind[g_unk0x53e3c0->m_unk0x1a6c] = devices[roll[0]];
+				g_unk0x53e3c0->m_item[g_unk0x53e3c0->m_unk0x1a6c] = roll[1] + 1;
+				g_unk0x53e3c0->m_value[g_unk0x53e3c0->m_unk0x1a6c] =
+					g_unk0x53ee64[g_unk0x53e3c0->m_kind[g_unk0x53e3c0->m_unk0x1a6c] * 5 + g_unk0x53e3c0->m_item[g_unk0x53e3c0->m_unk0x1a6c]];
+				g_unk0x53e3c0->m_unk0x1a6c = g_unk0x53e3c0->m_unk0x1a6c + 1;
 				{
 					sInputDeviceRecord rect;
 					FUN_inline_ClearInput(&rect);
 					int scratch[6];
-					page17->VTable0x10(scratch, &rect);
+					((cMenuList*) m_pages[17])->VTable0x10(scratch, &rect);
 				}
-				if (S->m_unk0x1a6c < 10) {
+				if (g_unk0x53e3c0->m_unk0x1a6c < 10) {
 					unsigned int white = 0xffffffff;
 					m_unk0x1f0[0] = 0;
 					m_texts[0]->FUN_004b3df0(&white);
@@ -3578,7 +3568,7 @@ int cFrontEnd::FUN_00420d30()
 					m_texts[2]->FUN_004b3df0(&white);
 					m_unk0x1f0[3] = 0;
 					m_texts[3]->FUN_004b3df0(&white);
-					return 1;
+					goto done;
 				}
 			}
 			Selected(m_depth) = 0;
@@ -3588,14 +3578,14 @@ int cFrontEnd::FUN_00420d30()
 			m_texts[4]->FUN_004b3df0(&g_unk0x561700.m_value);
 			m_unk0x1f0[1] = 1;
 			m_texts[1]->FUN_004b3df0(&g_unk0x561700.m_value);
-			return 1;
+			goto done;
 		case 5:
-			if (S->m_unk0x00 == 2) {
+			if (g_unk0x53e3c0->m_unk0x00 == 2) {
 				FUN_0041ddb0(0, 0x15);
-				return 1;
+				goto done;
 			}
 			FUN_0041ddb0(0, 0x13);
-			return 1;
+			goto done;
 		}
 		break;
 	case 0x1b:
@@ -3619,24 +3609,24 @@ int cFrontEnd::FUN_00420d30()
 					v = 0;
 					break;
 				}
-				if (S->m_unk0x08 == 2) {
-					S->m_kind[S->m_unk0x1a70[0]] = v;
+				if (g_unk0x53e3c0->m_unk0x08 == 2) {
+					g_unk0x53e3c0->m_kind[g_unk0x53e3c0->m_unk0x1a70[0]] = v;
 				} else {
-					S->m_unk0x0c = v;
+					g_unk0x53e3c0->m_unk0x0c = v;
 				}
 				g_unk0x53e3bc->m_unk0x7f9c = v;
-				if (S->m_unk0x08 != 3) {
-					if (S->m_unk0x08 == 4) {
+				if (g_unk0x53e3c0->m_unk0x08 != 3) {
+					if (g_unk0x53e3c0->m_unk0x08 == 4) {
 						FUN_0041dbf0(0x1e, -1, 0);
-						return 1;
+						goto done;
 					}
 					if (FUN_004231d0() == 4) {
 						FUN_0041de70(0);
 						m_unk0x1d8 = 3;
-						return 1;
+						goto done;
 					}
 					FUN_0041dbf0(0x1c, -1, 0);
-					return 1;
+					goto done;
 				}
 				goto L_21cbc;
 			}
@@ -3647,38 +3637,38 @@ int cFrontEnd::FUN_00420d30()
 		if (item >= 0) {
 			if (item < 5) {
 				int v;
-				if (S->m_unk0x08 == -1) {
-					return 1;
+				if (g_unk0x53e3c0->m_unk0x08 == -1) {
+					goto done;
 				}
 				item = item + 1;
-				if (S->m_unk0x08 == 2) {
-					v = S->m_kind[S->m_unk0x1a70[0]];
-					S->m_item[S->m_unk0x1a70[0]] = item;
+				if (g_unk0x53e3c0->m_unk0x08 == 2) {
+					v = g_unk0x53e3c0->m_kind[g_unk0x53e3c0->m_unk0x1a70[0]];
+					g_unk0x53e3c0->m_item[g_unk0x53e3c0->m_unk0x1a70[0]] = item;
 				} else {
-					v = S->m_unk0x0c;
-					S->m_unk0x10 = item;
+					v = g_unk0x53e3c0->m_unk0x0c;
+					g_unk0x53e3c0->m_unk0x10 = item;
 				}
 				g_unk0x53e3bc->m_unk0x7fa0[v] = item;
-				if (S->m_unk0x08 == 5) {
+				if (g_unk0x53e3c0->m_unk0x08 == 5) {
 					FUN_0041dbf0(0x1f, -1, 0);
-					return 1;
+					goto done;
 				}
 				FUN_0041dbf0(0x1d, -1, 0);
-				return 1;
+				goto done;
 			}
 			goto L_211f5;
 		}
 		break;
 	case 0x1d:
 		if (item == 0) {
-			if (S->m_unk0x08 == 2) {
+			if (g_unk0x53e3c0->m_unk0x08 == 2) {
 				FUN_00422710();
-				S->m_unk0x1a70[0] = S->m_unk0x1a70[0] + 1;
-				if (S->m_unk0x1a6c < S->m_unk0x1a70[0]) {
-					S->m_unk0x1a6c = S->m_unk0x1a70[0];
+				g_unk0x53e3c0->m_unk0x1a70[0] = g_unk0x53e3c0->m_unk0x1a70[0] + 1;
+				if (g_unk0x53e3c0->m_unk0x1a6c < g_unk0x53e3c0->m_unk0x1a70[0]) {
+					g_unk0x53e3c0->m_unk0x1a6c = g_unk0x53e3c0->m_unk0x1a70[0];
 				}
 				FUN_0041ddb0(0, 0x1a);
-				return 1;
+				goto done;
 			}
 			goto L_21cbc;
 		}
@@ -3686,7 +3676,7 @@ int cFrontEnd::FUN_00420d30()
 	case 0x1e:
 		if (item >= 0) {
 			if (item < 2) {
-				S->m_unk0x10 = item + 1;
+				g_unk0x53e3c0->m_unk0x10 = item + 1;
 				goto L_21cbc;
 			}
 			goto L_211f5;
@@ -3704,7 +3694,7 @@ int cFrontEnd::FUN_00420d30()
 		unsigned int player = ~(unsigned int) m_unk0x218 & 1;
 		sWideName buf;
 		g_unk0x53e3bc->m_controls.FUN_0040ad30(buf.FUN_0040af30((const wchar_t*) name), player);
-		if (S->m_unk0x04 == 0) {
+		if (g_unk0x53e3c0->m_unk0x04 == 0) {
 			FUN_0041dbf0(0x20, -1, 0);
 			return 0;
 		}
@@ -3712,30 +3702,30 @@ int cFrontEnd::FUN_00420d30()
 	}
 	case 0x20:
 		if (item == 0) {
-			if (S->m_unk0x08 != 4 || S->m_unk0x0c != 0) {
+			if (g_unk0x53e3c0->m_unk0x08 != 4 || g_unk0x53e3c0->m_unk0x0c != 0) {
 				FUN_0041dbf0(0x21, -1, 0);
-				return 1;
+				goto done;
 			}
 			int* src = (int*) g_unk0x554470->m_unk0x180[0x2d]; // 0x234
-			int* dst = FE_PLAYERS(S)[~(unsigned int) m_unk0x218 & 1].m_unk0x20;
+			int* dst = FE_PLAYERS(g_unk0x53e3c0)[~(unsigned int) m_unk0x218 & 1].m_unk0x20;
 			for (int i = 0xbd; i != 0; i--) {
 				*dst++ = *src++;
 			}
 			FUN_0041dbf0(0x22, -1, 0);
-			return 1;
+			goto done;
 		}
 		break;
 	case 0x21:
 		if (item == 0) {
 			arg = 2;
-			if (S->m_unk0x08 != 2) {
+			if (g_unk0x53e3c0->m_unk0x08 != 2) {
 				FUN_0041dbf0(0x22, -1, 0);
-				return 1;
+				goto done;
 			}
-			if (S->m_unk0x00 != 1 || m_unk0x218 != 1) {
+			if (g_unk0x53e3c0->m_unk0x00 != 1 || m_unk0x218 != 1) {
 				m_unk0x21c = m_unk0x218 | 1;
 				FUN_0041dbf0(0x1a, -1, 0);
-				return 1;
+				goto done;
 			}
 			ok = A->FUN_00406cd0(2);
 			if (ok != 0) {
@@ -3747,15 +3737,15 @@ int cFrontEnd::FUN_00420d30()
 	case 0x22:
 		if (item == 0) {
 			if (FUN_00423810(0) == 0) {
-				if (S->m_unk0x08 == 2 || (S->m_unk0x00 == 2 && G->m_unk0x5c == 2)) {
+				if (g_unk0x53e3c0->m_unk0x08 == 2 || (g_unk0x53e3c0->m_unk0x00 == 2 && FE_NET->m_unk0x5c == 2)) {
 					FUN_0041ddb0(0, 0x1f);
-					return 1;
+					goto done;
 				}
 				FUN_0041ddb0(0, 0x1b);
-				return 1;
+				goto done;
 			}
 			flag = 1;
-			if (S->m_unk0x00 == 1 && m_unk0x218 == 1) {
+			if (g_unk0x53e3c0->m_unk0x00 == 1 && m_unk0x218 == 1) {
 				flag = 0;
 				if (A->FUN_00406cd0(2) == 0) {
 					result = 0;
@@ -3765,25 +3755,25 @@ int cFrontEnd::FUN_00420d30()
 					FUN_0041dbf0(0x1f, -1, 0);
 				}
 			}
-			if (S->m_unk0x00 == 2) {
-				if (G->m_unk0x5c != 1) {
+			if (g_unk0x53e3c0->m_unk0x00 == 2) {
+				if (FE_NET->m_unk0x5c != 1) {
 					FUN_0041dbf0(0x16, -1, 0);
-					return result;
+					goto done;
 				}
-				if (G->FUN_004937f0() == 0) {
-					return result;
+				if (FE_NET->FUN_004937f0() == 0) {
+					goto done;
 				}
 				FUN_0041dbf0(0x17, -1, 0);
-				return result;
+				goto done;
 			}
 			if (!flag) {
-				return result;
+				goto done;
 			}
 			if (A->FUN_00406cd0(m_unk0x218 | 1) != 0) {
 				m_unk0x218 = m_unk0x218 | 1;
 				FUN_0041de70(1);
 				m_unk0x1d8 = 1;
-				return result;
+				goto done;
 			}
 			goto L_211ce;
 		}
@@ -3795,13 +3785,13 @@ int cFrontEnd::FUN_00420d30()
 			goto L_22077;
 		case 1:
 			FUN_0041dbf0(0x25, -1, 0);
-			return 1;
+			goto done;
 		case 2:
 			goto L_22069_1;
 		case 3:
 			goto L_22069_2;
 		case 4:
-			tmp = S->m_unk0x04;
+			tmp = g_unk0x53e3c0->m_unk0x04;
 			goto L_22014;
 		case 5:
 			goto L_22069_5;
@@ -3817,7 +3807,7 @@ int cFrontEnd::FUN_00420d30()
 		case 2:
 			goto L_22069_2;
 		case 3:
-			tmp = S->m_unk0x04;
+			tmp = g_unk0x53e3c0->m_unk0x04;
 			goto L_22014;
 		case 5:
 			goto L_22069_5;
@@ -3829,7 +3819,7 @@ int cFrontEnd::FUN_00420d30()
 				if (A->FUN_00406cd0(m_unk0x218) != 0) {
 					FUN_0041de70(1);
 					m_unk0x1d8 = 8;
-					return 1;
+					goto done;
 				}
 				goto L_211ce;
 			}
@@ -3850,24 +3840,24 @@ int cFrontEnd::FUN_00420d30()
 			if (A->FUN_00406cd0(m_unk0x218) != 0) {
 				FUN_0041dcc0(1, 1);
 				m_unk0x1d8 = 9;
-				return 1;
+				goto done;
 			}
 			goto L_211ce;
 		case 1:
 			if (A->FUN_00406cd0(m_unk0x218) != 0) {
 				FUN_0041dcc0(1, 1);
 				m_unk0x1d8 = 8;
-				return 1;
+				goto done;
 			}
 			goto L_211ce;
 		case 2:
 			FUN_0041dcc0(1, 1);
 			m_unk0x1d8 = 0xc;
-			return 1;
+			goto done;
 		case 3:
 			goto L_221f4_3;
 		case 5:
-			if (S->m_unk0x04 == 0) {
+			if (g_unk0x53e3c0->m_unk0x04 == 0) {
 				goto L_222b4;
 			}
 			goto L_22069_5;
@@ -3878,7 +3868,7 @@ int cFrontEnd::FUN_00420d30()
 			if (FUN_00423810(0) != 0) {
 				if (m_unk0x204 != 1 && m_unk0x204 != 2) {
 					g_unk0x554470->FUN_00429370();
-					return 1;
+					goto done;
 				}
 				goto L_221ba;
 			}
@@ -3889,7 +3879,7 @@ int cFrontEnd::FUN_00420d30()
 		if (item == 0) {
 			if (FUN_00423810(0) == 0) {
 				FUN_0041dd80(1);
-				return 1;
+				goto done;
 			}
 			m_unk0x204 = 1;
 			goto L_221ba;
@@ -3904,7 +3894,7 @@ int cFrontEnd::FUN_00420d30()
 		if (item == 1) {
 			m_unk0x204 = 4;
 			FUN_0041dbf0(0x2a, -1, 0);
-			return 1;
+			goto done;
 		}
 		if (item == 2) {
 			goto L_221f4_3;
@@ -3915,7 +3905,7 @@ int cFrontEnd::FUN_00420d30()
 			if (FUN_00423810(0) != 0) {
 				m_unk0x204 = 4;
 				g_unk0x554470->FUN_00429370();
-				return 1;
+				goto done;
 			}
 			goto L_223a5;
 		}
@@ -3939,8 +3929,8 @@ int cFrontEnd::FUN_00420d30()
 	case 0x30:
 		if (item >= 0 && item < 3) {
 			g_unk0x554484->FUN_004114f0(item);
-			if (S->m_players[0] != 0) {
-				S->m_players[0]->FUN_0044abd0(5);
+			if (g_unk0x53e3c0->m_players[0] != 0) {
+				g_unk0x53e3c0->m_players[0]->FUN_0044abd0(5);
 			}
 			FUN_0041de70(1);
 			m_unk0x1d8 = 0xb;
@@ -3948,10 +3938,10 @@ int cFrontEnd::FUN_00420d30()
 		}
 		break;
 	default:
-		return result;
+		goto done;
 	}
 	result = 0;
-	return result;
+	goto done;
 
 	// Shared tails of the switch above.
 L_211f5:
@@ -3961,32 +3951,32 @@ L_211f8:
 		goto L_211ff;
 	}
 	result = 0;
-	return result;
+	goto done;
 L_211ff:
 	FUN_0041dcc0(1, 1);
-	return 1;
+	goto done;
 L_211ce:
 	FUN_00423000(2);
 	return 0;
 L_caseD_3:
-	S->m_unk0x04 = 1;
+	g_unk0x53e3c0->m_unk0x04 = 1;
 	FUN_0041dbf0(0x19, -1, 0);
-	return 1;
+	goto done;
 L_caseD_0:
-	S->m_unk0x08 = 0;
+	g_unk0x53e3c0->m_unk0x08 = 0;
 L_20f40:
 	FUN_0041dbf0(0x1b, -1, 0);
-	return 1;
+	goto done;
 L_caseD_2:
-	S->m_unk0x08 = 3;
+	g_unk0x53e3c0->m_unk0x08 = 3;
 	goto L_20f40;
 L_211ad:
 	FUN_0041dbf0(0x11, -1, 0);
-	return 1;
+	goto done;
 L_21d26:
 	FUN_0041de70(0);
 	m_unk0x1d8 = 2;
-	return result;
+	goto done;
 L_21cbc:
 	ok = A->FUN_00406cd0(1);
 	if (ok == 0) {
@@ -3995,7 +3985,7 @@ L_21cbc:
 L_21e08:
 	m_unk0x21c = arg;
 	FUN_0041dbf0(0x1f, -1, 0);
-	return 1;
+	goto done;
 L_22077:
 	if (A->FUN_00406cd0(arg) == 0) {
 		goto L_211ce;
@@ -4003,39 +3993,41 @@ L_22077:
 L_22086:
 	FUN_0041dcc0(1, 1);
 	m_unk0x1d8 = 7;
-	return 1;
+	goto done;
 L_22014:
 	if (tmp != 0) {
 		m_unk0x204 = 4;
 		FUN_0041dbf0(0x2a, -1, 0);
-		return 1;
+		goto done;
 	}
 L_2203b:
 	m_unk0x204 = 3;
 	FUN_0041dbf0(0x2a, -1, 0);
-	return 1;
+	goto done;
 L_22069_1:
 	FUN_0041dbf0(0x26, -1, 0);
-	return 1;
+	goto done;
 L_22069_2:
 	FUN_0041dbf0(0x27, -1, 0);
-	return 1;
+	goto done;
 L_22069_5:
 	FUN_0041dbf0(0x28, -1, 0);
-	return 1;
+	goto done;
 L_221ba:
 	g_unk0x554470->FUN_004293b0();
-	return 1;
+	goto done;
 L_222b4:
 	FUN_0041de70(1);
 	m_unk0x1d8 = 0xd;
-	return 1;
+	goto done;
 L_221f4_3:
 	FUN_0041dcc0(1, 1);
 	m_unk0x1d8 = 10;
-	return 1;
+	goto done;
 L_223a5:
 	FUN_0041de70(1);
 	m_unk0x1d8 = 4;
-	return 1;
+	goto done;
+done:
+	return result;
 }
