@@ -16,33 +16,84 @@
 
 // The description of the rock the explosion boulders are built from: the head of a
 // sGeneralMobileDesc up to and including the mobile flags (0xf0 bytes; the static ends at 0x571e3c).
-// SIZE 0xf0
-struct sBoulderDesc {
-	sBoulderDesc() : m_name("Explosion Object"), m_parentName(""), m_model("game data\\common\\effects\\explosions\\models\\rock.md2")
+// The original builds it from temporaries: the name block, the placement + mass + scale block and
+// the model file name are each built on the stack and copied in.
+struct sFxVec3C : public sVec3 {
+	sFxVec3C(float p_x, float p_y, float p_z)
 	{
-		m_flags = 2;
-		m_f[0] = 0.0f;
-		m_f[1] = 0.0f;
-		m_f[2] = 0.0f;
-		m_f[3] = 0.0f;
-		m_f[4] = 0.0f;
-		m_f[5] = 1.0f;
-		m_f[6] = 2.0f;
-		m_f[7] = 0.8f;
-		m_f[8] = 0.0f;
-		m_f[10] = 1.0f;
-		m_f[11] = 1000.0f;
-		m_f[12] = 1.0f;
-		m_f[13] = 1.0f;
-		m_mobileFlags = 0;
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
+struct sFxQuatC : public sQuat {
+	sFxQuatC(const sVec3& p_v, float p_w)
+	{
+		m_x = p_v.m_x;
+		m_y = p_v.m_y;
+		m_z = p_v.m_z;
+		m_w = p_w;
+	}
+};
+
+struct sFxPlacementC : public sPlacementDesc {
+	sFxPlacementC(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+	{
+		m_pos = p_pos;
+		m_rot = p_rot;
+		m_unk0x1c = p_a;
+		m_unk0x20 = p_b;
+		m_unk0x24 = p_c;
+	}
+};
+
+// SIZE 0x34
+struct sFxDescHead {
+	sFxDescHead(unsigned int p_flags, const sName24& p_name, const sName24& p_parentName)
+		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
+	{
 	}
 
-	unsigned int m_flags;       // 0x00
-	sName24 m_name;             // 0x04 (overwritten with "Explosion Boulder %d")
-	sName24 m_parentName;       // 0x1c
-	float m_f[14];              // 0x34 placement and the fields up to the model name
-	sFileName m_model;          // 0x6c
-	unsigned int m_mobileFlags; // 0xec
+	unsigned int m_flags;   // 0x00
+	sName24 m_name;         // 0x04 (overwritten with "Explosion Boulder %d")
+	sName24 m_parentName;   // 0x1c
+};
+
+// SIZE 0x38
+struct sFxDescBody {
+	sFxDescBody(const sPlacementDesc& p_placement, float p_mass, const sVec3& p_scale)
+	{
+		m_placement = p_placement;
+		m_mass = p_mass;
+		m_scale = p_scale;
+	}
+
+	sPlacementDesc m_placement; // 0x00 (0x34 in the description)
+	float m_mass;               // 0x28 (0x5c)
+	sVec3 m_scale;              // 0x2c (0x60)
+};
+
+struct sFxMobileFlags {
+	unsigned int m_bit0 : 1;
+	unsigned int m_bit1 : 1;
+	unsigned int m_rest : 30;
+};
+
+// SIZE 0xf0
+struct sBoulderDesc {
+	sBoulderDesc(const sFxDescHead& p_head, const sFxDescBody& p_body, const sFileName& p_model)
+		: m_head(p_head), m_body(p_body), m_model(p_model)
+	{
+		m_mobileFlags.m_bit0 = 0;
+		m_mobileFlags.m_bit1 = 0;
+		m_mobileFlags.m_rest = 0;
+	}
+
+	sFxDescHead m_head;            // 0x00
+	sFxDescBody m_body;            // 0x34
+	sFileName m_model;             // 0x6c
+	sFxMobileFlags m_mobileFlags;  // 0xec
 };
 
 // Idle clients (vtables 0x532d98 and 0x532d68): every slot does nothing and the update ends the
@@ -105,7 +156,109 @@ void cUnk0x4731f0::FUN_00473250()
 	int i;
 
 	m_unk0xcc = 0;
-	if (m_unk0x00 != 0) {
+	if (m_unk0x00 == 0) {
+		static sBoulderDesc s_desc(sFxDescHead(2, sName24("Explosion Object"), sName24(g_unk0x553888)),
+			sFxDescBody(sFxPlacementC(sFxVec3C(0.0f, 0.0f, 0.0f), sFxQuatC(sFxVec3C(0.0f, 0.0f, 0.0f), 1.0f), 2.0f, 0.8f, 0.0f),
+				1000.0f, sFxVec3C(1.0f, 1.0f, 1.0f)),
+			sFileName("game data\\common\\effects\\explosions\\models\\rock.md2"));
+
+		m_unk0x08 = 0;
+		m_unk0x04 = 0x69;
+		m_unk0x00 = (sFxActive*) operator new(0x348);
+
+		m_unk0x0c.m_data = new cFxFlipbook[0x20];
+		m_unk0x0c.m_stride = 0x30;
+		m_unk0x0c.m_count = 0x20;
+		m_unk0x0c.m_used = 0;
+		for (i = 0; i < m_unk0x0c.m_count; i++) {
+			m_unk0x0c.FUN_00473b30(i)->VTable0x00();
+		}
+
+		m_unk0x1c.m_data = new cFxBurst[8];
+		m_unk0x1c.m_stride = 0xfcc;
+		m_unk0x1c.m_count = 8;
+		m_unk0x1c.m_used = 0;
+		for (i = 0; i < m_unk0x1c.m_count; i++) {
+			m_unk0x1c.FUN_00473b30(i)->VTable0x00();
+		}
+
+		m_unk0x2c.m_data = new cFxTrail[8];
+		m_unk0x2c.m_stride = 0xac8;
+		m_unk0x2c.m_count = 8;
+		m_unk0x2c.m_used = 0;
+		for (i = 0; i < m_unk0x2c.m_count; i++) {
+			m_unk0x2c.FUN_00473b30(i)->VTable0x00();
+		}
+
+		m_unk0x3c.m_data = new cFxIdleA[0x10];
+		m_unk0x3c.m_stride = 8;
+		m_unk0x3c.m_count = 0x10;
+		m_unk0x3c.m_used = 0;
+		for (i = 0; i < m_unk0x3c.m_count; i++) {
+			m_unk0x3c.FUN_00473b30(i)->VTable0x00();
+		}
+
+		m_unk0x4c.m_data = new cFxHosted[0x20];
+		m_unk0x4c.m_stride = 0x1fc;
+		m_unk0x4c.m_count = 0x20;
+		m_unk0x4c.m_used = 0;
+		for (i = 0; i < m_unk0x4c.m_count; i++) {
+			m_unk0x4c.FUN_00473b30(i)->VTable0x00();
+		}
+
+		m_unk0x5c.m_data = new cFxSprite;
+		m_unk0x5c.m_stride = 0x28;
+		m_unk0x5c.m_count = 1;
+		m_unk0x5c.m_used = 0;
+		for (i = 0; i < m_unk0x5c.m_count; i++) {
+			m_unk0x5c.FUN_00473b30(i)->VTable0x00();
+		}
+
+		m_unk0x6c.m_data = new cFxIdleB[8];
+		m_unk0x6c.m_stride = 8;
+		m_unk0x6c.m_count = 8;
+		m_unk0x6c.m_used = 0;
+		for (i = 0; i < m_unk0x6c.m_count; i++) {
+			m_unk0x6c.FUN_00473b30(i)->VTable0x00();
+		}
+
+		cUnk0x549dfcEffectView* renderer = FUN_inline_EffectView();
+		m_unk0xbc = renderer->FUN_004c0b70("game data\\common\\textures\\explosion2\\combined.tga", 0, -1, 1, 1);
+		renderer = FUN_inline_EffectView();
+		m_unk0xc0 = renderer->FUN_004c0b70("game data\\common\\effects\\common\\textures\\fireball\\combined.tga", 0, -1, 1, 1);
+		renderer = FUN_inline_EffectView();
+		m_unk0xc4 = renderer->FUN_004c0b70("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
+
+		for (i = 0; i < 0x10;) {
+			char path[0x100];
+			i++;
+			sprintf(path, "game data\\common\\effects\\explosions\\textures\\ring%02d.tga", i);
+			m_unk0x7c[i - 1] = FUN_inline_EffectView()->FUN_004c0b70(path, 0, -1, 1, 1);
+		}
+
+		static sName24 s_lavaName("Lava Fire");
+		static sFileName s_lavaFile("Game Data\\sounds\\common\\lavashot.vag");
+
+		cSoundManager* sm = FUN_004af2f0(1);
+		for (i = 0; i < 0x20; i++) {
+			cFxHosted* item = (cFxHosted*) m_unk0x4c.FUN_00473b30(i);
+			sprintf(s_desc.m_head.m_name.m_name, "Explosion Boulder %d", i);
+			item->m_host = new cFxHost(8, (sGeneralMobileDesc*) &s_desc);
+			item->m_host->FUN_004a2f10();
+			item->m_host->m_flags |= 0x400000;
+			item->FUN_00472c80(0);
+
+			sWeaponSoundDesc sound(s_desc.m_head.m_name, s_lavaName, s_lavaFile);
+			sm->VTable0x34((sSoundDesc*) &sound, item->m_host, 0);
+			item->m_sound = sm->VTable0x44(item->m_host, &s_lavaName);
+			item->m_sound->VTable0x08(0x180);
+			item->m_sound->VTable0x2c(150.0f, 250.0f);
+		}
+
+		cFxHosted* first = (cFxHosted*) (m_unk0x4c.m_count > 0 ? m_unk0x4c.m_data : 0);
+		m_unk0xc8 = first->m_host->m_unk0x48->m_unk0x08;
+	}
+	else {
 		// Already built: shut every client down again and clear the active list.
 		FUN_00473210(0x20, &m_unk0x0c);
 		FUN_00473210(8, &m_unk0x1c);
@@ -130,106 +283,7 @@ void cUnk0x4731f0::FUN_00473250()
 				last--;
 			} while (cur < end);
 		}
-		return;
 	}
-
-	static sBoulderDesc s_desc;
-
-	m_unk0x08 = 0;
-	m_unk0x04 = 0x69;
-	m_unk0x00 = (sFxActive*) operator new(0x348);
-
-	m_unk0x0c.m_data = new cFxFlipbook[0x20];
-	m_unk0x0c.m_stride = 0x30;
-	m_unk0x0c.m_count = 0x20;
-	m_unk0x0c.m_used = 0;
-	for (i = 0; i < m_unk0x0c.m_count; i++) {
-		m_unk0x0c.FUN_00473b30(i)->VTable0x00();
-	}
-
-	m_unk0x1c.m_data = new cFxBurst[8];
-	m_unk0x1c.m_stride = 0xfcc;
-	m_unk0x1c.m_count = 8;
-	m_unk0x1c.m_used = 0;
-	for (i = 0; i < m_unk0x1c.m_count; i++) {
-		m_unk0x1c.FUN_00473b30(i)->VTable0x00();
-	}
-
-	m_unk0x2c.m_data = new cFxTrail[8];
-	m_unk0x2c.m_stride = 0xac8;
-	m_unk0x2c.m_count = 8;
-	m_unk0x2c.m_used = 0;
-	for (i = 0; i < m_unk0x2c.m_count; i++) {
-		m_unk0x2c.FUN_00473b30(i)->VTable0x00();
-	}
-
-	m_unk0x3c.m_data = new cFxIdleA[0x10];
-	m_unk0x3c.m_stride = 8;
-	m_unk0x3c.m_count = 0x10;
-	m_unk0x3c.m_used = 0;
-	for (i = 0; i < m_unk0x3c.m_count; i++) {
-		m_unk0x3c.FUN_00473b30(i)->VTable0x00();
-	}
-
-	m_unk0x4c.m_data = new cFxHosted[0x20];
-	m_unk0x4c.m_stride = 0x1fc;
-	m_unk0x4c.m_count = 0x20;
-	m_unk0x4c.m_used = 0;
-	for (i = 0; i < m_unk0x4c.m_count; i++) {
-		m_unk0x4c.FUN_00473b30(i)->VTable0x00();
-	}
-
-	m_unk0x5c.m_data = new cFxSprite;
-	m_unk0x5c.m_stride = 0x28;
-	m_unk0x5c.m_count = 1;
-	m_unk0x5c.m_used = 0;
-	for (i = 0; i < m_unk0x5c.m_count; i++) {
-		m_unk0x5c.FUN_00473b30(i)->VTable0x00();
-	}
-
-	m_unk0x6c.m_data = new cFxIdleB[8];
-	m_unk0x6c.m_stride = 8;
-	m_unk0x6c.m_count = 8;
-	m_unk0x6c.m_used = 0;
-	for (i = 0; i < m_unk0x6c.m_count; i++) {
-		m_unk0x6c.FUN_00473b30(i)->VTable0x00();
-	}
-
-	cUnk0x549dfcEffectView* renderer = FUN_inline_EffectView();
-	m_unk0xbc = renderer->FUN_004c0b70("game data\\common\\textures\\explosion2\\combined.tga", 0, -1, 1, 1);
-	renderer = FUN_inline_EffectView();
-	m_unk0xc0 = renderer->FUN_004c0b70("game data\\common\\effects\\common\\textures\\fireball\\combined.tga", 0, -1, 1, 1);
-	renderer = FUN_inline_EffectView();
-	m_unk0xc4 = renderer->FUN_004c0b70("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
-
-	for (i = 0; i < 0x10;) {
-		char path[0x100];
-		i++;
-		sprintf(path, "game data\\common\\effects\\explosions\\textures\\ring%02d.tga", i);
-		m_unk0x7c[i - 1] = FUN_inline_EffectView()->FUN_004c0b70(path, 0, -1, 1, 1);
-	}
-
-	static sName24 s_lavaName("Lava Fire");
-	static sFileName s_lavaFile("Game Data\\sounds\\common\\lavashot.vag");
-
-	cSoundManager* sm = FUN_004af2f0(1);
-	for (i = 0; i < 0x20; i++) {
-		cFxHosted* item = (cFxHosted*) m_unk0x4c.FUN_00473b30(i);
-		sprintf(s_desc.m_name.m_name, "Explosion Boulder %d", i);
-		item->m_host = new cFxHost(8, (sGeneralMobileDesc*) &s_desc);
-		item->m_host->FUN_004a2f10();
-		item->m_host->m_flags |= 0x400000;
-		item->FUN_00472c80(0);
-
-		sWeaponSoundDesc sound(s_desc.m_name, s_lavaName, s_lavaFile);
-		sm->VTable0x34((sSoundDesc*) &sound, item->m_host, 0);
-		item->m_sound = sm->VTable0x44(item->m_host, &s_lavaName);
-		item->m_sound->VTable0x08(0x180);
-		item->m_sound->VTable0x2c(150.0f, 250.0f);
-	}
-
-	cFxHosted* first = (cFxHosted*) (m_unk0x4c.m_count > 0 ? m_unk0x4c.m_data : 0);
-	m_unk0xc8 = first->m_host->m_unk0x48->m_unk0x08;
 }
 
 // (0x473ab0 cFxHost::cFxHost, cFxClient::cFxClient 0x473aa0, cFxTrail::cFxTrail 0x473b80 and cFxHosted's 0x473be0 are

@@ -280,6 +280,24 @@ int cMechAIObject::VTable0x18(float p_time)
 	return 1;
 }
 
+// Dot and horizontal length as the original evaluates them (z first).
+inline float FUN_inline_MechDot(const sVec3& p_a, const sVec3& p_b)
+{
+	return p_a.m_z * p_b.m_z + p_a.m_x * p_b.m_x + p_a.m_y * p_b.m_y;
+}
+
+inline float FUN_inline_MechLenXZ(const sVec3& p_v)
+{
+	return p_v.m_z * p_v.m_z + p_v.m_x * p_v.m_x;
+}
+
+inline void FUN_inline_MechPerp(sVec3& p_out, sVec3 p_dir, float p_k)
+{
+	p_out.m_y = 0.0f;
+	p_out.m_z = p_k - p_dir.m_x;
+	p_out.m_x = p_dir.m_z - p_k;
+}
+
 // Steering decision, as cAIController::FUN_00453a60 with this unit's constants.
 // FUNCTION: LEGORACERS2 0x459ed0
 void cMechAIObject::FUN_00459ed0(float p_time)
@@ -305,20 +323,21 @@ void cMechAIObject::FUN_00459ed0(float p_time)
 	}
 
 	sMatrix33* matrix = m_car->GetMatrix();
-	sVec3 fwd = FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+	sVec3 fwd;
+	fwd.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	fwd.m_y = 0.0f;
 	target.m_y = 0.0f;
-	if (target.m_z * target.m_z + target.m_x * target.m_x < 0.001f) {
+	if (FUN_inline_MechLenXZ(target) < 0.001f) {
 		target = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
 
-	if (fwd.m_z * fwd.m_z + fwd.m_x * fwd.m_x < 0.001f) {
+	if (FUN_inline_MechLenXZ(fwd) < 0.001f) {
 		fwd = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
 
 	fwd.FUN_004a4c80();
 	target.FUN_004a4c80();
-	float dot = target.m_z * fwd.m_z + target.m_x * fwd.m_x + target.m_y * fwd.m_y;
+	float dot = FUN_inline_MechDot(target, fwd);
 	if (dot > 1.0f) {
 		dot = 1.0f;
 	}
@@ -328,39 +347,34 @@ void cMechAIObject::FUN_00459ed0(float p_time)
 
 	float steer = (float) sqrt(1.0f - dot);
 	matrix = m_car->GetMatrix();
-	sVec3 right = FUN_inline_Vec3(matrix->m_m[0][0], matrix->m_m[1][0], matrix->m_m[2][0]);
-	right.m_y = 0.0f;
-	if (right.m_z * right.m_z + right.m_x * right.m_x < 0.001f) {
-		right = FUN_inline_Vec3(1.0f, 0.0f, 0.0f);
+	fwd.FUN_inline_Set(matrix->m_m[0][0], matrix->m_m[1][0], matrix->m_m[2][0]);
+	fwd.m_y = 0.0f;
+	if (FUN_inline_MechLenXZ(fwd) < 0.001f) {
+		fwd = FUN_inline_Vec3(1.0f, 0.0f, 0.0f);
 	}
 
-	right.FUN_004a4c80();
-	float side = target.m_z * right.m_z + target.m_x * right.m_x + target.m_y * right.m_y;
+	fwd.FUN_004a4c80();
+	float side = FUN_inline_MechDot(target, fwd);
 	if (side < 0.0f) {
 		steer = -steer;
 	}
 
 	if (m_state == 1 && quad != 0) {
-		sVec3 diff = quad->m_pos;
-		sVec3* carPos = m_car->GetPos();
-		diff.m_x = diff.m_x - carPos->m_x;
-		diff.m_y = diff.m_y - carPos->m_y;
-		diff.m_z = diff.m_z - carPos->m_z;
-		diff.m_y = 0.0f;
+		fwd = quad->m_pos;
+		fwd -= *m_car->GetPos();
+		fwd.m_y = 0.0f;
 		sVec3 qdir = quad->m_dir;
-		float w0 = quad->m_width0;
-		float w1 = quad->m_width1;
 		if (m_forward == 0) {
 			qdir.m_x = -qdir.m_x;
 			qdir.m_z = -qdir.m_z;
 		}
 
 		sVec3 perp;
-		perp.m_z = g_unk0x52f2f0 - qdir.m_x;
-		perp.m_y = 0.0f;
-		perp.m_x = qdir.m_z - g_unk0x52f2f0;
+		FUN_inline_MechPerp(perp, qdir, g_unk0x52f2f0);
 		perp.FUN_004a4c80();
-		float lat = perp.m_z * diff.m_z + perp.m_x * diff.m_x + perp.m_y * diff.m_y;
+		float lat = FUN_inline_MechDot(perp, fwd);
+		float w0 = quad->m_width0;
+		float w1 = quad->m_width1;
 		float ratio;
 		if (lat >= 0.0f) {
 			if (m_forward != 0) {
@@ -395,14 +409,14 @@ void cMechAIObject::FUN_00459ed0(float p_time)
 			m_unk0x2a8 = p_time + m_unk0x2a8;
 		}
 		else {
-			m_input.m_flags &= 0xfd;
-			m_input.m_flags |= 1;
-			m_input.m_flags &= 0xfb;
+			m_input.SetBit1(0);
+			m_input.SetBit0(1);
+			m_input.SetBit2(0);
 			m_unk0x2a8 = 0.0f;
 		}
 
 		unsigned short extra = *(unsigned short*) &quad->m_unk0x20;
-		if (extra != 0) {
+		if (extra > 0) {
 			float f = 1.0f - (float) extra * 0.00125f;
 			float lo = (g_unk45 - g_unk15) * f + g_unk15;
 			float hi = (g_unk45 - g_unk30) * f + g_unk30;
@@ -426,14 +440,15 @@ void cMechAIObject::FUN_00459ed0(float p_time)
 		}
 	}
 
-	if (steer < -1.0f) {
-		steer = -1.0f;
+	float out = steer;
+	if (out < -1.0f) {
+		out = -1.0f;
 	}
-	else if (steer > 1.0f) {
-		steer = 1.0f;
+	else if (out > 1.0f) {
+		out = 1.0f;
 	}
 
-	m_input.m_steer = (signed char) (steer * 127.0f);
+	m_input.m_steer = (signed char) (out * 127.0f);
 }
 
 // State 7 (recovering): steer towards the centre of the current quad until the car is within the
