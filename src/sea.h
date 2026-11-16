@@ -34,13 +34,32 @@ struct sSeaDesc {
 	unsigned char m_colour[4]; // 0x158 r, g, b, a
 };
 
+// A point or a size in the xz plane, 8 bytes (FUN_004fed90 builds them as temporaries and copies
+// them into the cells whole).
+struct sSeaVec2 {
+	sSeaVec2() {}
+	sSeaVec2(float p_x, float p_z) : m_x(p_x), m_z(p_z) {}
+
+	sSeaVec2& operator-=(const sSeaVec2& p_other)
+	{
+		m_x -= p_other.m_x;
+		m_z -= p_other.m_z;
+		return *this;
+	}
+
+	float m_x; // 0x00
+	float m_z; // 0x04
+};
+
 // One cell of the sea, 0x20 bytes: a rectangle in the xz plane that is drawn as a small grid.
+// The empty constructor: the original's `new sSeaCell[n]` keeps the (dead) count of the emptied
+// constructor loop.
 // SIZE 0x20
 struct sSeaCell {
-	float m_x;                  // 0x00
-	float m_z;                  // 0x04
-	float m_width;              // 0x08
-	float m_depth;              // 0x0c
+	sSeaCell() {}
+
+	sSeaVec2 m_pos;             // 0x00 x, z
+	sSeaVec2 m_size;            // 0x08 width, depth
 	float m_u;                  // 0x10
 	float m_v;                  // 0x14
 	signed char m_tileX;        // 0x18
