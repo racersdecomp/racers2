@@ -1422,16 +1422,9 @@ void cUnk0x67bafc::FUN_004d54f0(cTerrain2* p_terrain, int p_x, int p_y, int* p_c
 }
 
 // Tests p_point against the four edges of a quad of m_vbB and the quad's plane (inside = 1).
-// Inline twins of the vector helpers 0x43d230 (-=), 0x4d5be0 (cross) and 0x431ef0 (dot): the original routes the
-// four edge tests through them and its inline budget runs out in the third and fourth test.
+// The edge tests use maths.h's operator-= (0x43d230) and inline twins of the cross 0x4d5be0 and the dot 0x431ef0:
+// the original's inline budget runs out in the third and fourth test.
 struct sOccVec : public sVec3 {
-	sOccVec& FUN_inline_Sub(const sVec3& p_other)
-	{
-		m_x -= p_other.m_x;
-		m_y -= p_other.m_y;
-		m_z -= p_other.m_z;
-		return *this;
-	}
 	void FUN_inline_Cross(const sVec3& p_a, const sVec3& p_b)
 	{
 		m_z = p_b.m_y * p_a.m_x - p_a.m_y * p_b.m_x;
@@ -1443,6 +1436,16 @@ struct sOccVec : public sVec3 {
 		return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
 	}
 };
+
+// match-only: the original's budget cut leaves the 4th test's three subtractions as calls of 0x43d230; ours
+// inlines them (caller ~100 IL units bigger, L5e). A body defined under inline_depth(0) is itself inlined but
+// its own call sites are not (I4), which reproduces the calls.
+#pragma inline_depth(0)
+inline void FUN_inline_SubCalled(sVec3& p_v, const sVec3& p_o)
+{
+	p_v -= p_o;
+}
+#pragma inline_depth()
 
 // Position of vertex p_index of a source vertex buffer.
 inline sOccVec* FUN_inline_VertexPos(cSourceVertexBuffer* p_vb, int p_index)
@@ -1469,10 +1472,10 @@ int cUnk0x67bafc::FUN_004d5720(int p_quad, float* p_point)
 	origin = *v0;
 	a = *v1;
 	b = *v2;
-	a.FUN_inline_Sub(origin);
-	b.FUN_inline_Sub(origin);
+	a -= origin;
+	b -= origin;
 	d = *point;
-	d.FUN_inline_Sub(origin);
+	d -= origin;
 	n.FUN_inline_Cross(b, a);
 	if (n.FUN_inline_Dot(d) >= 0.0f) {
 		return 0;
@@ -1480,10 +1483,10 @@ int cUnk0x67bafc::FUN_004d5720(int p_quad, float* p_point)
 	origin = *v1;
 	a = *v3;
 	b = *v0;
-	a.FUN_inline_Sub(origin);
-	b.FUN_inline_Sub(origin);
+	a -= origin;
+	b -= origin;
 	d = *point;
-	d.FUN_inline_Sub(origin);
+	d -= origin;
 	n.FUN_inline_Cross(b, a);
 	if (n.FUN_inline_Dot(d) >= 0.0f) {
 		return 0;
@@ -1491,10 +1494,10 @@ int cUnk0x67bafc::FUN_004d5720(int p_quad, float* p_point)
 	origin = *v3;
 	a = *v2;
 	b = *v1;
-	a.FUN_inline_Sub(origin);
-	b.FUN_inline_Sub(origin);
+	a -= origin;
+	b -= origin;
 	d = *point;
-	d.FUN_inline_Sub(origin);
+	d -= origin;
 	n.FUN_inline_Cross(b, a);
 	// match-only: the original's inline budget runs out here (its caller is ~100 IL units smaller than ours,
 	// measured with tools/inlprobe.py); the rest goes through the out-of-line helpers by hand.
@@ -1504,10 +1507,10 @@ int cUnk0x67bafc::FUN_004d5720(int p_quad, float* p_point)
 	origin = *v2;
 	a = *v0;
 	b = *v3;
-	a -= origin;
-	b -= origin;
+	FUN_inline_SubCalled(a, origin);
+	FUN_inline_SubCalled(b, origin);
 	d = *point;
-	d -= origin;
+	FUN_inline_SubCalled(d, origin);
 	((sVec3Cross*) &n)->FUN_004d5be0(&b, &a);
 	if (n.FUN_00431ef0(d) >= 0.0f) {
 		return 0;
