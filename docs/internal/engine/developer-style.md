@@ -839,7 +839,9 @@ not an `if` chain. [S]
   tag "Memory for New"); for buffers the manager is fetched into a local first
   (`cMemManager* mm = cMemManager::GetInstance(); p = mm->Alloc(size, "tag");`, 67 matched sites,
   against 44 chained calls, a difference that is visible in the code because arguments are
-  evaluated before the object expression). Temporary load buffers come from the far end of the
+  evaluated before the object expression). It is not universal: the image loader pushes the
+  arguments before fetching the manager, i.e. the chained form (0x4f54a0), so each site is read
+  from the code. Temporary load buffers come from the far end of the
   heap. `delete` of a member is followed by zeroing it. [S]
 - **Strings**: fixed 24-character name structs compared by value; 128-byte file-name structs;
   wide-character fixed buffers for player-visible text; `sprintf`, `strcpy`, `strcat` compiled as
@@ -890,6 +892,75 @@ not an `if` chain. [S]
 - **Game-side and engine-side large functions differ** in the same directions as small ones:
   single exit 67% against 44%; frame pointer 17% against 42%; member re-reads 6.5% against 20% of
   member loads.
+
+### 6.10 What the large-function rewrites added (2026-11-16)
+
+A day of structural rewrites of 1-2 KB functions (about forty functions, most raised by 20-60 points),
+the compiler investigations behind them (register allocator, inliner) and the runtime traces
+refined the picture above. Tags as before; addresses are the original's.
+
+- **More code went through small inline helpers than a decompiler suggests.** The inliner's budget
+  arithmetic, read from the compiler and reproduced on it, lets the original's cuts be inverted:
+  where the original stops inlining a helper (calls a vector-constructor iterator, loops over
+  direct constructor calls, or calls a header helper at a late site) the original function must
+  have contained more inline call sites than a hand-expanded reconstruction - about six more after
+  one helper in a draw-state function (0x4dd460), ten to twenty in an occlusion loader (0x4c84c0),
+  thirty to forty in a water-course constructor (0x500580). Empty inline calls and locals of types
+  with empty inline constructors count as sites. So vector operators, accessors, small setters and
+  "Set"-style helpers taking floats by value were used throughout, including in engine code, and
+  the same helper is inlined early in a long function and called late (render-state setter: 19
+  sites expanded, then calls, 0x4adba0; a source-setting helper expanded in one case and called in
+  the next, 0x4e0560). **[S]** for the cut points that now match, **[W]** for the counts.
+- **One temporary per assignment.** Vector, colour, name and description values are built as
+  by-value temporaries at each use, including inside argument lists, and each such temporary has
+  its own stack slot; frame sizes of the original are reproduced only with that (0x40bb20, 0x4060b0,
+  0x46f130). Description records are built from one header temporary and copied wholesale into
+  their own slot (0x407250, 0x408bf0, 0x409950). **[S]**
+- **Scope shapes the frame.** Locals are declared in the block that uses them; inner blocks sit
+  below the enclosing scope and sibling blocks overlap, and several originals only reproduce with a
+  stretch of code in its own `{ }` or `else` block (0x46f130, 0x4c6fe0, 0x4de990, 0x4525b0).
+  Declaration order inside one scope does not show in the code. **[S]**
+- **Shared exits.** Long state functions keep a result variable and leave through one exit; in some
+  the result is reloaded from its stack slot at every exit, which reproduces only when every return
+  jumps to one shared `return result` at the bottom (front-end accept handler 0x420d30, HUD update
+  0x430300). Pairs of calls differing in one argument are written as two calls in an if/else that
+  the compiler tail-merges, not as one call with a conditional argument (0x41b0d0). In at least one
+  AI function a branch jumps into the middle of another branch's tail, which our first
+  transcription got wrong (0x456a00). **[S]**
+- **Switch layout.** Case bodies were written in an order of their own, not sorted by value, and the
+  jump tables follow the written order (0x428650, 0x41d360, 0x4b86f0); labels are written one per
+  case even when bodies are equal; the default is often absent, and in one renderer function an
+  unassigned local is read for the missing default (0x4deff0). Two-way choices between constants
+  are switches with an empty case and a default (0x4f54a0). **[S]**
+- **Loops share counters.** One counter is declared at the top and reused by consecutive loops;
+  a later loop often continues from where the previous one stopped (0x428650). Loop bounds are
+  members or globals re-read every iteration. **[S]**
+- **Globals and members are never cached.** The rewrites confirmed the earlier statistic directly:
+  a 1 KB set-up function reads one global pointer 23 times, and caching it in a local makes the
+  match worse (0x428650, 0x420d30, 0x46f130). **[S]**
+- **Assembly copy and fill blocks.** Besides the float-to-int helper, engine functions contain
+  hand-written copy and zero-fill blocks (a dword `rep movs`/`rep stos` guarded by `jecxz`,
+  followed by the byte remainder), written as small macros used inline; they account for the frame
+  pointer in functions without any float conversion (0x4c9fa0, 0x4da5e0, 0x4f3100, 0x500580). **[S]**
+- **Function-local statics** hold constant tables built by small constructors (a 21-entry colour
+  table in the sun-flare unit, 0x46ec10, with an empty destructor registered at exit) and scratch
+  quaternions in the minifig code (0x43f9b0). **[S]**/[W]
+- **Per-unit definitions.** A mesh constructor and a small destructor are inline in every unit but
+  one, where they are compiled out of line (0x440980 in the car unit; the mesh constructor in the
+  model unit); the original evidently compiled one definition two ways, by a unit-level setting or
+  by the inliner's budget. [W]
+- **Floats: grouping was chosen by hand and matters.** About forty physics, wheel, AI and
+  collision functions on the race path needed the original's exact grouping of sums (for example
+  `(z*z + y*y) + x*x` in one function and `(x*x + z*z) + y*y` in its neighbour); with them in place
+  a traced race and the attract-mode demo run identically to the original for their whole length.
+  The grouping differs from function to function, so it reflects the authors' writing, not a
+  macro. Window macros `max`/`min` are nested with their arguments re-evaluated (0x46f130). **[S]**
+- **Data is bigger than its first use suggests.** Several tables and objects turned out longer than
+  the code first seen implied (an AI tuning table of eight rows, a save buffer whose "separate
+  globals" are fields, an object four bytes larger than its constructor writes). **[B]**
+- **Leftovers are real.** Dead accumulators, arrays written and never read, a stack array's address
+  stored in a long-lived object (0x408bf0), and explicit null tests of an element's address that
+  can never fail (0x4b1150) are all in the shipped code. **[S]**
 
 ## 7. Class-level idioms
 
@@ -985,7 +1056,8 @@ each. Its core rules:
 5. Constructors: initialiser list first on the game side, body assignment first on the engine
    side; then move members across the vtable store as the binary dictates.
 6. Vectors, colours and names as by-value temporaries per assignment; struct assignment for copies.
-7. Memory manager fetched into a local before the call.
+7. Memory manager fetched into a local before the call (the more common form, not a rule: the
+   argument push order shows which one each site used).
 8. Float to int through the assembly helper, always when the function has a frame pointer.
 9. Repeated blocks are written out; get one right, then clone.
 10. Do not tidy: keep dead stores, unused parameters, repeated member reads.
