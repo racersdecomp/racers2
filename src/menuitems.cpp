@@ -488,7 +488,19 @@ void cMenuSlider::VTable0x0c()
 	cMenuItem::VTable0x0c();
 }
 
-// Creates the slider: the track in three pieces and the thumb (four sprites), the two end texts and
+// GLOBAL: LEGORACERS2 0x5301f0
+const float c_sliderEndWidth = 0.009765625f; // width of a track end piece
+
+// GLOBAL: LEGORACERS2 0x5301f4
+const float c_sliderLabelScale = 0.35f;
+
+// GLOBAL: LEGORACERS2 0x5301f8
+const float c_sliderLabelOffset = 0.0f;
+
+// GLOBAL: LEGORACERS2 0x5301fc
+const float c_sliderSpeedDiv = 2.0f;
+
+/// Creates the slider: the track in three pieces and the thumb (four sprites), the two end texts and
 // the label text.
 // FUNCTION: LEGORACERS2 0x41a340
 void cMenuSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, float p_step, const void* p_labels,
@@ -499,66 +511,68 @@ void cMenuSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, floa
 	m_value = p_value;
 	m_width = p_width;
 	m_step = p_step;
-	m_x = p_pos->m_x;
-	m_y = p_pos->m_y;
+	*(sPoint2*) &m_x = *(const sPoint2*) p_pos;
 	m_x = p_width * 0.5f + m_x;
 	m_y = g_sliderThumbSize.m_y * 0.5f + m_y;
 	m_shown = p_value;
 	m_dragging = 0;
 	m_labels = (const char*) p_labels;
-	m_speed = (1.0f / 2.0f) * p_step;
+	m_speed = (1.0f / c_sliderSpeedDiv) * p_step;
 
-	sMenuSpriteDesc desc;
 	sUnk0x554488* table = g_unk0x554488;
+	sMenuSpriteDesc desc;
 	desc.m_mode = 1;
-	int i = 0;
-	do {
-		sOverlaySprite* sprite = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
-		m_sprites[i] = sprite;
-		*(sSpriteTexEntry*) &sprite->m_desc.m_texture = table->m_entries[0xac + i];
-		sprite->FUN_004b3070((i == 3) + 9);
-		sprite->FUN_004b2e20(1);
-		i++;
-	} while (i < 4);
+	int i;
+	for (i = 0; i < 4; i++) {
+		m_sprites[i] = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+		// REAL BUG fixed (L1b): the index was 0xac; the original copies from table + 0xd60 = entry 0xab.
+		*(sSpriteTexEntry*) &m_sprites[i]->m_desc.m_texture = table->m_entries[0xab + i];
+		m_sprites[i]->FUN_004b3070((i == 3) + 9);
+		m_sprites[i]->FUN_004b2e20(1);
+	}
 
 	m_sprites[1]->FUN_004b2e40((sVec2*) &m_x);
-	sVec2 pos(m_x - (m_width - 0.009765625f) * 0.5f, m_y);
+	sVec2 pos = *(sVec2*) &m_x;
+	pos.m_x = pos.m_x - (m_width - c_sliderEndWidth) * 0.5f;
 	m_sprites[0]->FUN_004b2e40(&pos);
-	pos.m_x = pos.m_x + (m_width - 0.009765625f);
+	pos.m_x = (m_width - c_sliderEndWidth) + pos.m_x;
 	m_sprites[2]->FUN_004b2e40(&pos);
 	m_sprites[3]->FUN_004b2e40(&pos);
-	sVec2 size(m_width - (0.009765625f + 0.009765625f), g_sliderThumbSize.m_y);
+	sVec2 size;
+	size.m_x = m_width - (c_sliderEndWidth + c_sliderEndWidth);
+	size.m_y = g_sliderThumbSize.m_y;
 	m_sprites[1]->FUN_004b2f30(&size);
-	size.m_x = 0.009765625f;
+	size.m_x = c_sliderEndWidth;
 	m_sprites[0]->FUN_004b2f30(&size);
 	m_sprites[2]->FUN_004b2f30(&size);
 	m_sprites[3]->FUN_004b2f30(&g_sliderThumbSize);
 	FUN_0041a7c0();
 
 	sMenuTextDesc textDesc;
-	textDesc.m_font = m_font;
-	textDesc.m_color = 0xffffffff;
-	textDesc.m_clip[0] = sVec2(0.0f, 0.0f);
-	textDesc.m_clip[1] = sVec2(1.0f, 1.0f);
 	textDesc.m_flags = 0;
-	textDesc.m_layer = 9;
-	textDesc.m_scale = 1.0f;
 	textDesc.m_speed = 0;
 	textDesc.m_viewport = 0;
+	textDesc.m_clip[0] = sVec2(0.0f, 0.0f);
+	textDesc.m_color = 0xffffffff;
+	textDesc.m_scale = 1.0f;
+	textDesc.m_clip[1] = sVec2(1.0f, 1.0f);
+	textDesc.m_font = m_font;
+	textDesc.m_layer = 9;
 	for (i = 0; i < 3; i++) {
 		m_texts[i] = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &textDesc, -1);
 	}
 	m_texts[0]->FUN_004b3b10(p_leftText, 0, 0);
-	m_texts[0]->FUN_004b3e50(0.35f);
-	sVec2 textPos(m_x - m_width * 0.5f, g_sliderThumbSize.m_y * 0.5f + 0.0f + m_y);
+	m_texts[0]->FUN_004b3e50(c_sliderLabelScale);
+	sVec2 textPos = *(sVec2*) &m_x;
+	textPos.m_y += g_sliderThumbSize.m_y * 0.5f + c_sliderLabelOffset;
+	textPos.m_x = textPos.m_x - m_width * 0.5f;
 	m_texts[0]->FUN_004b3d40(&textPos, -1);
 	m_texts[1]->FUN_004b3b10(p_rightText, 2, 0);
-	m_texts[1]->FUN_004b3e50(0.35f);
+	m_texts[1]->FUN_004b3e50(c_sliderLabelScale);
 	textPos.m_x = textPos.m_x + m_width;
 	m_texts[1]->FUN_004b3d40(&textPos, -1);
 	FUN_0041ac50();
-	sVec2 bracketPos(m_x, m_y);
-	FUN_00419780(&bracketPos, m_width * 0.5f, -1, 1.0f);
+	FUN_00419780(&sVec2(*(sVec2*) &m_x), m_width * 0.5f, -1, 1.0f);
 	VTable0x00();
 }
 
@@ -766,12 +780,6 @@ int cMenuSlider::FUN_0041abf0(float p_value, float* p_out)
 	return best;
 }
 
-
-// GLOBAL: LEGORACERS2 0x5301f4
-const float c_sliderLabelScale = 0.35f;
-
-// GLOBAL: LEGORACERS2 0x5301f8
-const float c_sliderLabelOffset = 0.0f;
 
 // FUNCTION: LEGORACERS2 0x41ac50
 void cMenuSlider::FUN_0041ac50()
