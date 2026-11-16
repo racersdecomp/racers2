@@ -2413,7 +2413,25 @@ def _tool_sha():
     return _TOOL_SHA
 
 
-def verdict_key(model, oaddr, opts, bss):
+def _lib_sha(model):
+    """the shared tables the run depends on besides the two images (which callees run for real, prototypes)."""
+    global _LIB_SHA  # pylint: disable=global-statement
+    if _LIB_SHA is None:
+        import hashlib
+        h = hashlib.sha256()
+        for f in ("notes/library_functions.csv", "ghidra_out2/functions.csv"):
+            try:
+                h.update((Path(model.shared) / f).read_bytes())
+            except OSError:
+                h.update(b"missing")
+        _LIB_SHA = h.hexdigest()
+    return _LIB_SHA
+
+
+_LIB_SHA = None
+
+
+def verdict_key(model, oaddr, opts, bss, debug=None):
     """-> hex key, or None when the function cannot be keyed (the normal check then runs)."""
     import hashlib
     raddr = model.o2r.get(oaddr)
@@ -2465,6 +2483,11 @@ def verdict_key(model, oaddr, opts, bss):
                 if not paired and v < img.secs[".data"][0]:
                     code[p:p + 4] = b"\0\0\0\0"
                     toks.append(("rodata", p, content(v, n), ri.mn))
+                elif paired:
+                    # rewritten to the original's address: the emulator reads the ORIGINAL image there (Run.setup maps
+                    # the original's .rdata/.data on our side too), so our bytes at v do not matter. Their content is
+                    # often a pointer into our own image (layout-dependent: a needless miss in every land).
+                    toks.append(("pdata", p))
                 else:
                     toks.append(("data", p, content(v, n)))
         if ri.kind in ("call", "jmp", "jcc") and ri.target is not None and not lo <= ri.target < hi \
@@ -2494,9 +2517,12 @@ def verdict_key(model, oaddr, opts, bss):
     proto = model.protos.get(oaddr)
     hfile = Path(opts.harness).read_bytes().hex() if opts.harness else ""
     h = hashlib.sha256()
-    for part in (_tool_sha(), json.dumps(sorted((k, repr(v)) for k, v in opts.__dict__.items())), bss, hfile,
-                 repr(proto and (proto.ret, proto.conv, tuple(proto.params), proto.known)), oaddr, osize, rsize,
-                 model.dshift, model.retn("ours", raddr), bytes(code).hex(), repr(toks)):
+    parts = (_tool_sha(), json.dumps(sorted((k, repr(v)) for k, v in opts.__dict__.items())), bss, hfile,
+             repr(proto and (proto.ret, proto.conv, tuple(proto.params), proto.known)), oaddr, osize, rsize,
+             model.dshift, model.retn("ours", raddr), bytes(code).hex(), repr(toks), _lib_sha(model))
+    if debug is not None:
+        debug.extend(parts)
+    for part in parts:
         h.update(str(part).encode())
         h.update(b"\x00")
     return h.hexdigest()

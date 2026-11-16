@@ -221,9 +221,55 @@ def fold_sync(wt):
 
 FOLD_STATE = {'built_clean': False}
 
+# perfB2: runtime smoke. Lands had no runtime check, so a hooked-race crash first showed at ship time (log-ship-85bbb13).
+# A land whose merge changes code that runs in the game (RT_PATHS) runs `rtgate.sh --skip menu,builder,ours`: hook
+# build + ONE fixed-step `statediff race --close` with every hook against the machine-wide cached zero-hook reference
+# (race PASS, clean exit, no divergence earlier than tools/rtgate_baseline.json race_first_frame). It runs IN PARALLEL
+# with the precheck (it only needs the merged sources, which are final after fold_sync). Exit 1 blocks the land;
+# exit 2 (no verdict: harness trouble) is noted but does not. LR2_LAND_RTSMOKE=0 turns it off.
+RT_PATHS = ('src/', 'third_party/', 'hook/', 'tools/hook_gen.py', 'tools/hook_build.sh')
+RT_TIMEOUT = 1200
+
+
+def rtsmoke_start(wt, orig):
+    if os.environ.get('LR2_LAND_RTSMOKE', '1') == '0' or not os.path.exists(os.path.join(wt, 'tools', 'rtgate.py')):
+        return None
+    changed = git(wt, 'diff', '--name-only', orig, 'HEAD').splitlines()
+    if not any(f.startswith(RT_PATHS) and f != GEN for f in changed):
+        return None
+    log = os.path.join(wt, 'build', 'land_rtsmoke.txt')
+    os.makedirs(os.path.dirname(log), exist_ok=True)
+    f = open(log, 'w')
+    # launches in class verify (tools/rt.py LR2_RT_CLASS): the land's own launch is not held behind its own verify waiters
+    p = subprocess.Popen(['bash', 'tools/rtgate.sh', '--skip', 'menu,builder,ours'], cwd=wt, stdout=f, stderr=subprocess.STDOUT,
+                         env=dict(os.environ, LR2_SHARED=SHARED, LR2_RT_CLASS='verify'))
+    print('  runtime smoke started (hooked race, in parallel with the precheck; %s)' % log, flush=True)
+    return p, f, log, time.time()
+
+
+def rtsmoke_finish(st):
+    """-> (verdict word, detail lines). Waits for the gate (it must not outlive the tree it was built from)."""
+    if st is None:
+        return None, []
+    p, f, log, t0 = st
+    try:
+        rc = p.wait(timeout=max(1, RT_TIMEOUT - (time.time() - t0)))
+    except subprocess.TimeoutExpired:
+        p.kill()            # our own child, by handle; rt.py's launcher cleans its game up itself
+        p.wait()
+        rc = 2
+    f.close()
+    lines = open(log, errors='replace').read().splitlines()
+    PH.add('runtime smoke (hooked race, parallel)', time.time() - t0)
+    word = {0: 'PASS', 1: 'FAIL'}.get(rc, 'NO-VERDICT')
+    return word, [l for l in lines if l.startswith(('rtgate:', '  - '))][-6:]
+
 
 def record_fixes(wt, orig, head, tag):
     """append the per-function fix records of this land to notes/fixledger/fixes.jsonl (tools/fixledger.py); never fails a land"""
+    if os.environ.get('LR2_LAND_NOFIXLEDGER'):      # perfB2: replays/measurements of a land must not record fixes
+        print('  fixledger: skipped (LR2_LAND_NOFIXLEDGER)')
+        return
     try:
         script = os.path.join(ROOT, 'tools', 'fixledger.py')
         bj = os.path.join(SHARED, 'notes', 'reccmp_cache', orig + '.json')
@@ -355,6 +401,8 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
         fold_files = fold_sync(wt)
         if fold_files:
             print('  icffold: annotation update in %s' % ', '.join(fold_files), flush=True)
+    rts = None if nobuild else rtsmoke_start(wt, orig)
+    rt_note = ''
     delta = ''
     order_note, order_detail, equiv_note = '', [], ''
     if not nobuild:
@@ -399,6 +447,14 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
             print(chr(10).join('  ' + x for x in tf[:30]))
     else:
         before = {}
+    rt_word, rt_lines = rtsmoke_finish(rts)
+    if rt_word:
+        rt_note = 'rtsmoke ' + rt_word
+        print('  runtime smoke %s:%s' % (rt_word, ''.join('\n    ' + l for l in rt_lines)), flush=True)
+        if rt_word == 'FAIL':
+            full['runtime'] = rt_lines
+            problems.append('runtime smoke (hooked race, tools/rtgate.sh) FAIL: ' + ' / '.join(
+                l.strip() for l in rt_lines if l.startswith('  - '))[:400])
     if problems:
         sh(['git', 'reset', '--hard', orig], wt)
         print('land FAILED, tree reset to %s (nothing kept):' % orig[:7])
@@ -442,7 +498,7 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
     if not nobuild:
         with PH('fixledger'):
             record_fixes(wt, orig, git(wt, 'rev-parse', 'HEAD'), name or branch)
-    extra = '; '.join(x for x in (order_note, equiv_note) if x)
+    extra = '; '.join(x for x in (order_note, equiv_note, rt_note) if x)
     if order_detail:
         print('ordercheck WARNs (advisory: a load/store crossed a call differently from the original; read the original order):')
         print(chr(10).join('  ' + x for x in order_detail))
