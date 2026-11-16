@@ -306,32 +306,38 @@ int cTBWeapon::VTable0x18(float p_time)
 {
 	int r = cWeapon::VTable0x18(p_time);
 	int hit = 0;
-	cWeaponOwner::sUnk0x44a4f0 inputs = *m_unk0x190->FUN_0044a4f0(0);
+	// The two input bytes as one word, first byte high (orig: xor ebx; mov bh,[eax]; mov bl,[eax+1]).
+	cWeaponOwner::sUnk0x44a4f0* in = m_unk0x190->FUN_0044a4f0(0);
+	unsigned short buttons = (unsigned short) ((unsigned char) in->m_unk0x00 << 8 | in->m_unk0x01);
 
 	// The owner's input device, if it is a human player's and has force feedback.
 	cTBDevice* dev;
-	if (((cAIObject*) m_unk0x190)->m_unk0x68 == 1) {
+	if (((cAIObject*) m_unk0x190)->m_unk0x68 != 1) {
+		dev = 0;
+	}
+	else {
 		cControllerRecord* rec = g_unk0x54a330->FUN_004b7f60(m_unk0x190, 0, 0, 1);
 		if (!rec) {
 			dev = 0;
-		} else {
+		}
+		else {
 			cTBDevice* d = (cTBDevice*) rec->FUN_004b7dd0();
 			if (!d) {
 				dev = 0;
-			} else {
+			}
+			else {
 				dev = d->VTable0x24() ? d : 0;
 			}
 		}
-	} else {
-		dev = 0;
 	}
 
-	if (m_phase == 2 && !(inputs.m_unk0x01 & 8)) {
-		if (m_time < 1.0f) {
-			m_phase = 0;
-		} else {
+	if (m_phase == 2 && !(buttons & 8)) {
+		if (m_time >= 1.0f) {
 			m_drop->VTable0x34();
 			m_phase = 1;
+		}
+		else {
+			m_phase = 0;
 		}
 	}
 	m_time = p_time + m_time;
@@ -340,72 +346,6 @@ int cTBWeapon::VTable0x18(float p_time)
 	m_angle.m_z = m_angleSpeed.m_z + m_angle.m_z;
 
 	switch (m_state) {
-	case 2: {
-		cCarAICar* car = (cCarAICar*) ((cAIObject*) m_unk0x190)->m_unk0x1e8;
-		cTBBody* body = (cTBBody*) (cMobileBody*) this;
-		if (m_phase != 1) {
-			sVec3 vel = car->m_unk0x118;
-			m_pos = *car->m_body.VTable0x14();
-			body->SetPos(&m_pos);
-			body->m_unk0xa8 = vel;
-			float f = body->FUN_inline_Unk0x120();
-			body->m_unk0xa8.m_x = f * body->m_unk0xa8.m_x;
-			body->m_unk0xa8.m_y = f * body->m_unk0xa8.m_y;
-			body->m_unk0xa8.m_z = f * body->m_unk0xa8.m_z;
-			body->FUN_004a64c0();
-			float v = (m_time * 0.5f) / g_unk0x533e64;
-			if (dev) {
-				if (v < 0.2f) {
-					dev->VTable0x28(0, 0.2f);
-				} else {
-					dev->VTable0x28(0, v);
-				}
-			}
-		} else {
-			if (dev) {
-				dev->VTable0x48();
-			}
-			body->SetPos(&m_pos);
-			body->m_unk0xa8.m_x = 0.0f;
-			body->m_unk0xa8.m_y = 0.0f;
-			body->m_unk0xa8.m_z = 0.0f;
-			float f = body->FUN_inline_Unk0x120();
-			body->m_unk0xa8.m_x = f * body->m_unk0xa8.m_x;
-			body->m_unk0xa8.m_y = f * body->m_unk0xa8.m_y;
-			body->m_unk0xa8.m_z = f * body->m_unk0xa8.m_z;
-			body->FUN_004a64c0();
-			hit = FUN_0048f710(m_state, FUN_inline_Round(m_fade * 255.0f));
-		}
-		if (m_time < 2.0f) {
-			float f = m_time * 0.25f + 0.5f;
-			m_charge->VTable0x18(f, f);
-		} else {
-			m_charge->VTable0x18(1.0f, 1.0f);
-		}
-		if (m_time < 4.0f) {
-			m_charge->VTable0x1c(m_time * 0.125f + 0.5f);
-			m_fire->VTable0x1c(m_time * 0.125f + 0.5f);
-		} else {
-			m_charge->VTable0x1c(1.0f);
-			m_fire->VTable0x1c(1.0f);
-		}
-		FUN_0048f850(m_radius, 1);
-		if (m_fade < 1.0f) {
-			m_fade = 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140) + m_fade;
-		}
-		if (1.0f < m_fade) {
-			m_fade = 1.0f;
-		}
-		m_radius = m_radius + 0.005f;
-		if (m_time >= g_unk0x533e64 || hit) {
-			if (dev) {
-				dev->VTable0x48();
-			}
-			m_state = 3;
-			m_time = g_unk0x533e64;
-		}
-		return r;
-	}
 	case 3:
 		((cTBEffects*) g_unk0x55449c->m_unk0x64)->FUN_00474010(&m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_blastColor0, m_blastColor1, 0);
 		if (dev) {
@@ -422,13 +362,81 @@ int cTBWeapon::VTable0x18(float p_time)
 	case 4:
 		FUN_0048f850(m_radius, 2);
 		m_radius = m_radius + m_radiusSpeed;
-		m_radiusSpeed = m_radiusSpeed * g_unk0x533f40;
+		{
+			float speed = m_radiusSpeed; // match-only: the speed is loaded before the factor
+			m_radiusSpeed = speed * g_unk0x533f40;
+		}
 		if (m_radius > 50.0f) {
 			VTable0x60();
 		}
 		m_fade = 1.0f - m_radius * 0.02f;
 		FUN_0048f710(m_state, FUN_inline_Round(m_fade * 255.0f));
 		return r;
+	case 2: {
+		sVec3 vel;
+		if (m_phase != 1) {
+			// The cMobileBody part at +0x58 (no null check in the original).
+			cTBBody* body = (cTBBody*) ((char*) this + 0x58);
+			cCarAICar* car = (cCarAICar*) ((cAIObject*) m_unk0x190)->m_unk0x1e8;
+			vel = car->m_unk0x118;
+			m_pos = *car->m_body.VTable0x14();
+			body->SetPos(&m_pos);
+			body->m_unk0xa8 = vel;
+			body->m_unk0xa8 *= body->FUN_inline_Unk0x120();
+			body->FUN_004a64c0();
+			float v = (m_time * 0.5f) / g_unk0x533e64;
+			if (dev) {
+				dev->VTable0x28(0, v < 0.2f ? 0.2f : v);
+			}
+		}
+		else {
+			if (dev) {
+				dev->VTable0x48();
+			}
+			cTBBody* body = (cTBBody*) ((char*) this + 0x58);
+			body->SetPos(&m_pos);
+			vel.m_x = 0.0f;
+			vel.m_y = 0.0f;
+			vel.m_z = 0.0f;
+			body->m_unk0xa8 = vel;
+			body->m_unk0xa8 *= body->FUN_inline_Unk0x120();
+			body->FUN_004a64c0();
+			hit = FUN_0048f710(m_state, FUN_inline_Round(m_fade * 255.0f));
+		}
+		cSoundVoice* charge = m_charge; // match-only: loaded before the test
+		if (m_time < 2.0f) {
+			float f = m_time * 0.25f + 0.5f;
+			charge->VTable0x18(f, f);
+		}
+		else {
+			charge->VTable0x18(1.0f, 1.0f);
+		}
+		cSoundVoice* charge2 = m_charge;
+		if (m_time < 4.0f) {
+			charge2->VTable0x1c(m_time * 0.125f + 0.5f);
+			m_fire->VTable0x1c(m_time * 0.125f + 0.5f);
+		}
+		else {
+			charge2->VTable0x1c(1.0f);
+			m_fire->VTable0x1c(1.0f);
+		}
+		FUN_0048f850(m_radius, 1);
+		if (m_fade < 1.0f) {
+			m_fade = 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140) + m_fade;
+		}
+		if (m_fade > 1.0f) {
+			m_fade = 1.0f;
+		}
+		m_radius = m_radius + 0.005f;
+		if (m_time >= g_unk0x533e64 || hit) {
+			if (dev) {
+				dev->VTable0x48();
+			}
+			m_state = 3;
+			m_time = g_unk0x533e64;
+		}
+		return r;
+	}
 	}
 	return r;
 }
