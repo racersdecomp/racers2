@@ -44,17 +44,17 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 VERSION = 3
 
 FAMILY = {
-    'TIE': 'lm_double hoist_temp hoist_multi float_temp inline_temp unhoist ref_temp elem_ptr lm_global_local stmt_move '
+    'TIE': 'lm_double lm_call_temp lm_dup_expr hoist_temp hoist_multi float_temp inline_temp unhoist ref_temp elem_ptr lm_global_local stmt_move '
            'reorder_stmts stmt_move_far sink_decl split_merge_decl fp_commute_same commute compound_assign index_form '
            'ptr_walk unwalk lm_step_perm lm_merge_locals fresh_local reuse_local fold_helper inline_helper',
-    'SCHED': 'stmt_move reorder_stmts stmt_move_far lm_step_perm hoist_temp hoist_multi ref_temp float_temp unhoist '
+    'SCHED': 'stmt_move lm_store_perm reorder_stmts stmt_move_far lm_step_perm lm_call_temp lm_dup_expr hoist_temp hoist_multi ref_temp float_temp unhoist '
              'inline_temp sink_decl split_merge_decl temp_sink_move ctor_init_split lm_global_local compound_assign incdec',
-    'STACK': 'lm_merge_locals reuse_local fresh_local lm_param_reuse lm_scope lm_hoist_decl move_decl sink_decl '
+    'STACK': 'lm_call_temp lm_merge_locals reuse_local fresh_local lm_param_reuse lm_scope lm_hoist_decl move_decl sink_decl '
              'split_merge_decl inline_temp unhoist hoist_temp float_temp lm_single_exit ternary_form',
     'SAVE': 'lm_single_exit lm_switch_break early_return swap_if_else ternary_form ternary and_chain',
     'STRUCT': 'loop_form unwalk ptr_walk index_form elem_ptr lm_single_exit lm_switch_break early_return swap_if_else '
               'and_chain ternary ternary_form switch_order cond_style flip_compare lm_step_perm incdec fold_helper inline_helper',
-    'REG': 'lm_step_perm stmt_move reorder_stmts lm_global_local hoist_temp hoist_multi unhoist inline_temp sink_decl '
+    'REG': 'lm_step_perm lm_call_temp lm_dup_expr stmt_move lm_store_perm reorder_stmts lm_global_local hoist_temp hoist_multi unhoist inline_temp sink_decl '
            'split_merge_decl move_decl reuse_local fresh_local ref_temp elem_ptr commute flip_compare ternary_form stmt_move_far',
 }
 CLASS_FAM = {'OPERAND-ORDER TIE': ['TIE'], 'SCHEDULING': ['SCHED'], 'STRUCTURE': ['STRUCT', 'SAVE'], 'REGISTER': ['REG'],
@@ -364,6 +364,13 @@ def pass_order(ses, fams, tie_lines, unsafe):
     return names
 
 
+def all_passes(ses, first):
+    """the routed passes first, then every other value-preserving pass (the classes are heuristics; compiles are cheap)"""
+    rest = [n for n, p in ses.passes.items() if n not in first and (p.preserving or n in CHECKED)]
+    lm = [n for n in rest if n.startswith('lm_')]
+    return list(first) + lm + [n for n in rest if n not in lm]
+
+
 def func_hash(sh):
     return hashlib.sha1((' '.join(t.text for t in sh.prefix[sh.loc.sig_lo:]) + ' ' + ' '.join(t.text for t in sh.body0)).encode('latin-1', 'replace')).hexdigest()[:16]
 
@@ -525,6 +532,8 @@ def run_function(ses, addr):
                 if f and f not in pf and rnd > 1:
                     pf.append(f)
             names = pass_order(ses, pf, fd.get('tie'), a.unsafe)
+            if not a.routed_only:
+                names = all_passes(ses, names)
             per_pass = max(4, (per_parent * 2) // max(len(names), 1))
             got = []
             for n in names:
@@ -1011,11 +1020,12 @@ def main():
     r.add_argument('--jobs', type=int, default=8)
     r.add_argument('--rounds', type=int, default=3)
     r.add_argument('--beam', type=int, default=3)
-    r.add_argument('--cap', type=int, default=200, help='variants per round')
+    r.add_argument('--cap', type=int, default=300, help='variants per round')
     r.add_argument('--slack', type=float, default=0.01, help='how far below the best a beam parent may score (ratio)')
     r.add_argument('--time', type=float, default=240, help='seconds per function (checked between rounds)')
     r.add_argument('--total-time', type=float, default=0, help='stop starting new functions after this many seconds')
     r.add_argument('--unsafe', action='store_true')
+    r.add_argument('--routed-only', action='store_true', help='only the passes of the diff classes (default: those first, then the rest)')
     r.add_argument('--fresh', action='store_true')
     r.add_argument('--no-pch', action='store_true')
     r.add_argument('--no-review', action='store_true')

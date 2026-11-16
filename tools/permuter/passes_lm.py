@@ -15,6 +15,9 @@ Rule ids are those of notes/matching_rules.md.
 | lm_scope         | F1   | wrap a declaration and its uses in `{ }` / remove a bare block |
 | lm_hoist_decl    | F1   | declaration of a nested block -> function scope (`T x;` + assignment in place) |
 | lm_param_reuse   | F8   | local <-> dead parameter of the same type (both directions) |
+| lm_call_temp     | G5/G9| a member read feeding a call gets a named local (`T* mgr = m_manager; ..mgr->..`) |
+| lm_store_perm    | S1   | run of constant stores into one object reversed / permuted |
+| lm_dup_expr      | G7   | one use of a named copy reads the member again |
 All of them are meant to be value-preserving; the side conditions are syntactic and name based, so lastmile runs
 tools/equiv.py on every accepted variant anyway.
 """
@@ -269,6 +272,7 @@ def p_double(ctx):
 
 # ------------------------------------------------------------------------------------------------ G5 / G8
 _GT = {}
+_GDEF = re.compile(r"^[ \t]*#define\s+(g_\w+)\s+\(\(\s*([A-Za-z_]\w*\s*\*+)\s*\)\s*\w+\s*\)\s*$", re.M)
 _GRE = re.compile(r"^[ \t]*extern\s+((?:const\s+)?[A-Za-z_]\w*(?:\s*\*)+)\s*(g_\w+)\s*;", re.M)
 
 
@@ -287,8 +291,217 @@ def global_types(dirs):
                         continue
                     for m in _GRE.finditer(text):
                         out.setdefault(m.group(2), re.sub(r"\s+", "", m.group(1)).replace("const", "const "))
+                    for m in _GDEF.finditer(text):
+                        out.setdefault(m.group(1), re.sub(r"\s+", "", m.group(2)))
         _GT[key] = out
     return _GT[key]
+
+
+def _read_first_ok(ctx, lo, hi, q0, q1):
+    """The value at tokens [q0, q1) of the statement expression [lo, hi) may be read before the statement: every call
+    of the statement either encloses it or is applied to it (`x->a.F(..)`), the statement has at most one assignment
+    (the top-level one) and no ++/--. (Arguments are evaluated before the call; callees cannot run before the read.)"""
+    t = ctx.toks
+    nass = 0
+    for q in range(lo, hi):
+        x = t[q].text
+        if x in ("++", "--"):
+            return False
+        if x in S.ASSIGN_OPS:
+            nass += 1
+    if nass > 1:
+        return False
+    # end of the postfix chain that starts at the value
+    depth, q = 0, q1
+    chain_end = hi
+    while q < hi:
+        x = t[q].text
+        if x in ("(", "["):
+            depth += 1
+        elif x in (")", "]"):
+            if depth == 0:
+                chain_end = q
+                break
+            depth -= 1
+        elif depth == 0 and x not in ("->", ".") and t[q].kind != "id":
+            chain_end = q
+            break
+        q += 1
+    for q in range(lo + 1, hi):
+        if t[q].text == "(" and t[q - 1].kind == "id" and t[q - 1].text not in S.KEYWORDS and t[q - 1].text not in ctx.types:
+            try:
+                e = S.match_brace(t, q)
+            except S.ParseError:
+                return False
+            if q < q0 and e >= q1:
+                continue                 # encloses the value
+            if q1 <= q < chain_end:
+                # applied to the value; a call nested in its arguments would run before the original read (C1)
+                if sum(1 for z in range(q1, q) if t[z].text in ("(", "[")) - sum(1 for z in range(q1, q) if t[z].text in (")", "]")) == 0:
+                    continue
+            return False
+    return True
+
+
+def p_call_temp(ctx):
+    """G5/G9: name a member read that feeds a call: `F(a, p->m)` -> `T v = p->m; F(a, v)`; `m_mgr->x.G()` ->
+    `T* mgr = m_mgr; mgr->x.G()` (one occurrence, one statement)."""
+    t = ctx.toks
+    sites = []
+    for st, par in ctx.root.walk():
+        if par is None or par.kind != "block":
+            continue
+        if st.kind in ("expr", "return"):
+            lo, hi = st.expr
+        elif st.kind == "decl" and len(st.names) == 1 and st.names[0]["init"] and st.names[0]["init"][2] == "=":
+            lo, hi = st.names[0]["init"][:2]
+        else:
+            continue
+        if hi <= lo or not any(t[q].text == "(" for q in range(lo, hi)):
+            continue
+        try:
+            e = ctx.expr(lo, hi)
+        except S.ParseError:
+            continue
+        top = e.kids[1] if e.kind == "bin" and e.op == "=" else e
+        seen = set()
+        for n, npar in top.walk():
+            if n.kind == "member" and ctx.pure(n) and not any(t[q].text in ("(", "[") for q in range(n.lo, n.hi)):
+                nm = t[n.hi - 1].text
+            elif n.kind == "atom" and P2.tok_is_name(ctx, n) and t[n.lo].text.startswith("m_") and t[n.lo].text not in ctx.locals:
+                nm = t[n.lo].text
+            else:
+                continue
+            if npar is not None and npar.kind == "member" and npar.kids and npar.kids[0] is n and n.kind == "member" and \
+                    t[n.hi].text == ".":
+                continue                 # a sub-object path, not a value
+            if npar is not None and npar.kind == "un" and npar.op == "&":
+                continue
+            if npar is not None and npar.kind == "call" and npar.kids and npar.kids[0] is n:
+                continue                 # the callee name itself
+            if n.hi < len(t) and t[n.hi].text == "(":
+                continue
+            ty = ctx.ti.type_text(nm)
+            if not ty or ctx.ti.kind_of(nm) not in ("int", "ptr", "fp") or "[" in ty:
+                continue
+            txt = S.text_of(t, n.lo, n.hi)
+            if txt in seen or sum(1 for q in range(lo, hi) if S.text_of(t, q, q + n.hi - n.lo) == txt) != 1:
+                continue
+            seen.add(txt)
+            if _read_first_ok(ctx, lo, hi, n.lo, n.hi):
+                sites.append((st, n, ty, nm))
+    s = ctx.pick(sites)
+    if s is None:
+        return None
+    st, n, ty, nm = s
+    base = nm[2:] if nm.startswith("m_") else nm
+    base = re.sub(r"^unk0x", "v", base)
+    loc = _fresh(ctx, base[:1].lower() + base[1:])
+    if loc is None:
+        return None
+    decl = T("%s %s =" % (ty, loc)) + ctx.sub(n.lo, n.hi) + T(";")
+    decl[0].ws = t[st.lo].ws
+    toks = list(t)
+    toks[n.lo:n.hi] = [S.Tok("id", loc, t[n.lo].ws)]
+    toks[st.lo:st.lo] = decl
+    return toks
+
+
+def p_store_perm(ctx):
+    """S1 for constant stores: a run of `base.m_a = K; base.m_b = K2;` (same base, distinct members, literal values)
+    reversed / permuted."""
+    t = ctx.toks
+    sites = []
+
+    def store(st):
+        if st.kind != "expr":
+            return None
+        x = _texts(ctx, st.expr[0], st.expr[1])
+        if "=" not in x:
+            return None
+        k = x.index("=")
+        lhs, rhs = x[:k], x[k + 1:]
+        if not lhs or not rhs or any(v in S.ASSIGN_OPS or v in ("++", "--", "(", "[", "*", "&") for v in lhs + rhs[1:]):
+            return None
+        if len(rhs) > 2 or t[st.expr[1] - 1].kind != "num" or (len(rhs) == 2 and rhs[0] != "-"):
+            return None
+        if any(t[st.expr[0] + i].kind != "id" and v not in (".", "->") for i, v in enumerate(lhs)):
+            return None
+        return (" ".join(lhs[:-1]), lhs[-1])
+
+    for blk, _ in ctx.stmts(("block",)):
+        body = blk.body
+        i = 0
+        while i < len(body):
+            j = i
+            base, mem = None, []
+            while j < len(body):
+                r = store(body[j])
+                if r is None or (base is not None and r[0] != base) or r[1] in mem:
+                    break
+                base = r[0]
+                mem.append(r[1])
+                j += 1
+            n = j - i
+            if n >= 2:
+                if n <= 4:
+                    perms = [list(p) for p in itertools.permutations(range(n))]
+                else:
+                    perms = [list(range(n))[::-1]]
+                    for k in range(n - 1):
+                        q = list(range(n))
+                        q[k], q[k + 1] = q[k + 1], q[k]
+                        perms.append(q)
+                    for k in range(1, n):
+                        perms.append(list(range(k, n)) + list(range(k)))
+                perms.sort(key=lambda p: p != list(range(n))[::-1])
+                for pm in perms:
+                    if pm != list(range(n)):
+                        sites.append((blk, i, j, pm))
+            i = max(j, i + 1)
+    s = ctx.pick(sites)
+    if s is None:
+        return None
+    blk, i, j, pm = s
+    from . import passes3 as P3
+    return P3._regroup(ctx, blk.body, i, j, pm)
+
+
+def p_dup_expr(ctx):
+    """G7: `T x = this->m; S(x)` -> `T x = m; S(m)`: one use of a named copy in the NEXT statement reads the member
+    again (the copy stays for its other uses)."""
+    t = ctx.toks
+    sites = []
+    for blk, _ in ctx.stmts(("block",)):
+        body = blk.body
+        for i in range(len(body) - 1):
+            st, nx = body[i], body[i + 1]
+            if st.kind != "decl" or len(st.names) != 1 or st.static:
+                continue
+            d = st.names[0]
+            if not d["init"] or d["init"][2] != "=" or d["arr"]:
+                continue
+            init = _texts(ctx, d["init"][0], d["init"][1])
+            if _has_side(ctx, d["init"][0], d["init"][1]) or any(x in ("(", "[", "*", "&") for x in init) or len(init) > 5:
+                continue
+            if not any(x.startswith("m_") or x.startswith("g_") for x in init):
+                continue
+            if nx.kind not in ("expr", "decl", "return") or any(t[q].text in ("++", "--", "(") for q in range(nx.lo, nx.hi)):
+                continue
+            if sum(1 for q in range(nx.lo, nx.hi) if t[q].text in S.ASSIGN_OPS) > 1:
+                continue
+            for q in _occ(ctx, d["name"], nx.lo, nx.hi):
+                if t[q + 1].text in S.ASSIGN_OPS:
+                    continue
+                sites.append((d, q))
+    s = ctx.pick(sites)
+    if s is None:
+        return None
+    d, q = s
+    new = ctx.sub(d["init"][0], d["init"][1])
+    if len(new) > 1 and t[q - 1].text in ("*", "/", "-", "%"):
+        new = T("(") + new + T(")")
+    return ctx.splice(q, q + 1, new)
 
 
 def p_global_local(ctx):
@@ -306,16 +519,15 @@ def p_global_local(ctx):
             lo, hi = st.names[0]["init"][:2]
         else:
             continue
-        ncall = sum(1 for q in range(lo + 1, hi) if t[q].text == "(" and t[q - 1].kind == "id"
-                    and t[q - 1].text not in S.KEYWORDS and t[q - 1].text not in ctx.types)
-        if ncall > 1:
-            continue
         seen = set()
         for q in range(lo, hi - 1):
             nm = t[q].text
             if t[q].kind == "id" and nm in gt and nm not in seen and t[q + 1].text == "->" and (q == 0 or t[q - 1].text not in FWD):
                 seen.add(nm)
-                sites.append((st, lo, hi, nm))
+                occ = _occ(ctx, nm, lo, hi)
+                if st.kind in ("if", "switch") or all(_read_first_ok(ctx, lo, hi, o, o + 1) for o in occ):
+                    if st.kind not in ("if", "switch") or sum(1 for z in range(lo + 1, hi) if t[z].text == "(" and t[z - 1].kind == "id") <= 1:
+                        sites.append((st, lo, hi, nm))
     s = ctx.pick(sites)
     if s is None:
         return None
@@ -416,6 +628,29 @@ def p_single_exit(ctx):
     if name is None:
         return None
     rest = ctx.root.body[extra + 1:-1]
+    rx = _texts(ctx, ret.expr[0], ret.expr[1])
+    own = [x for x in rest if x.kind == "decl" and len(x.names) == 1 and len(rx) == 1 and x.names[0]["name"] == rx[0]
+           and not x.names[0]["arr"] and (not x.names[0]["init"] or x.names[0]["init"][2] == "=")]
+    if own and ctx.rng.random() < 0.5:
+        dcl = own[0]
+        dd = dcl.names[0]
+        name = dd["name"]
+        e1 = T(name + " =") + ctx.sub(last.expr[0], last.expr[1]) + T(";")
+        e1[0].ws = t[last.lo].ws
+        head = _decl_only(ctx, dcl, dd)
+        head[0].ws = t[st.lo].ws
+        out = list(t)
+        out[ret.lo:ret.lo] = T("}")
+        if dd["init"]:
+            asg = T(name + " =") + ctx.sub(dd["init"][0], dd["init"][1]) + T(";")
+            asg[0].ws = t[dcl.lo].ws
+        else:
+            asg = []
+        out[dcl.lo:dcl.hi] = asg
+        out[st.hi:st.hi] = T("else {")
+        out[last.lo:last.hi] = e1
+        out[st.lo:st.lo] = head
+        return out
     e1 = T(name + " =") + ctx.sub(last.expr[0], last.expr[1]) + T(";")
     e1[0].ws = t[last.lo].ws
     e2 = T(name + " =") + ctx.sub(ret.expr[0], ret.expr[1]) + T(";")
@@ -482,12 +717,24 @@ def p_merge_locals(ctx):
             if a is b or ka != kb:
                 continue
             rb = _active(ctx, b, pb, db)
-            if rb is None or not ra[1] < rb[0]:
+            if rb is None:
                 continue
             oa = [a.lo] + _occ(ctx, da["name"], a.hi, pa.hi)
             ob = [b.lo] + _occ(ctx, db["name"], b.hi, pb.hi)
-            if any(q > rb[0] for q in oa):
-                continue
+            if not ra[1] < rb[0]:
+                # `b = f(a);` as b's first definition, a dead afterwards
+                if db["init"]:
+                    dlo, dhi = b.lo, b.hi
+                else:
+                    f = rb[0]
+                    dst = [x for x, _p in ctx.root.walk() if x.kind == "expr" and x.lo == f]
+                    if not dst or t[f + 1].text != "=":
+                        continue
+                    dlo, dhi = dst[0].lo, dst[0].hi
+                if not (ra[0] < dlo and dlo <= ra[1] < dhi) or len(_occ(ctx, db["name"], dlo, dhi)) != (0 if db["init"] else 1):
+                    continue
+                if any(t[q].text in ("++", "--") for q in range(dlo, dhi)) or sum(1 for q in range(dlo, dhi) if t[q].text in S.ASSIGN_OPS) != 1:
+                    continue
             ok = True
             for L in loops:
                 if any(L.lo <= q < L.hi for q in oa) and any(L.lo <= q < L.hi for q in ob):
@@ -618,11 +865,19 @@ def p_param_reuse(ctx):
                     continue
                 p = x[0]
                 po = _occ(ctx, p, 0, len(t))
-                if any(q >= blk.hi for q in po):
+                k = blk.body.index(st)
+                end = k + 1
+                while end < len(blk.body) and blk.body[end].kind not in ("case", "default", "label"):
+                    end += 1
+                cased = end < len(blk.body) or any(z.kind in ("case", "default") for z in blk.body[:k])
+                rhi = blk.body[end - 1].hi
+                if cased and blk.body[end - 1].kind != "return":
+                    continue
+                if any(q >= (rhi if cased else blk.hi) for q in po) and not cased:
                     continue
                 if any(L.lo <= st.lo < L.hi and any(L.lo <= q < st.lo for q in po) for L in loops):
                     continue
-                sites.append(("fresh", st, blk, None, p))
+                sites.append(("fresh", st, blk, (rhi, cased), p))
     s = ctx.pick(sites)
     if s is None:
         return None
@@ -639,8 +894,14 @@ def p_param_reuse(ctx):
     name = _fresh(ctx, base)
     if name is None:
         return None
-    P2.rename_uses(ctx, st.hi, par.hi, p, name, toks)
+    rhi, cased = d
+    P2.rename_uses(ctx, st.hi, rhi, p, name, toks)
     new = T("%s %s =" % (pt[p], name)) + [S.clone(x) for x in toks[st.expr[0] + 2:st.expr[1]]] + T(";")
+    if cased:
+        cl = T("}")
+        cl[0].ws = t[st.lo].ws
+        toks[rhi:rhi] = cl
+        new = T("{") + new
     return _apply(toks, [(st.lo, st.hi, new)])
 
 
@@ -654,6 +915,9 @@ LM_PASSES = [
     P.Pass("lm_scope", p_scope, True, False, 1.0),
     P.Pass("lm_hoist_decl", p_hoist_decl, True, False, 1.0),
     P.Pass("lm_param_reuse", p_param_reuse, True, False, 1.0),
+    P.Pass("lm_call_temp", p_call_temp, True, False, 1.0),
+    P.Pass("lm_store_perm", p_store_perm, True, False, 1.0),
+    P.Pass("lm_dup_expr", p_dup_expr, True, False, 1.0),
 ]
 
 # negative cases: (pass name, body, why) - the pass must not produce any variant
@@ -669,4 +933,11 @@ NEG = [
     ("lm_hoist_decl", "{ int a = 1; h(a); }", "already at function scope"),
     ("lm_global_local", "{ g_lmtest->F(G(1), H(2)); }", "more than one call in the statement"),
     ("lm_double", "{ x = f() + f(); }", "impure operand"),
+    ("lm_call_temp", "{ F(G(1), p->m_lmptr); }", "another call could run before the read"),
+    ("lm_call_temp", "{ F(i++, p->m_lmptr); }", "side effect in the statement"),
+    ("lm_store_perm", "{ r.m_a = 0; r.m_a = 1; }", "same member twice"),
+    ("lm_store_perm", "{ r.m_a = 0; q.m_b = 1; }", "different bases"),
+    ("lm_dup_expr", "{ int old = m_sel; m_sel = f(); int s = old + 1; }", "member written in between"),
+    ("lm_dup_expr", "{ int old = m_sel; g(old); }", "next statement has a call"),
+    ("lm_param_reuse", "{ switch (c) { case 1: p_x = 3; h(p_x); break; case 2: h(p_x); } return p_x; }", "case arm without return"),
 ]
