@@ -835,8 +835,8 @@ void cHud::FUN_00430090()
 				key = 2;
 				break;
 			default:
-				sprite = 0;
 				rect = 0;
+				sprite = 0;
 				key = 0;
 				break;
 			}

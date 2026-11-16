@@ -608,6 +608,20 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
         rends.setdefault(rr[1], rr)
     o_fn_of = {base + fe["rva"]: (o, fe["osize"]) for o, fe in fentries.items()}
 
+    paired_users = {}  # (function name, our value, new value) -> (how, site count): redirects resting on an operand pair
+    last_rr = [None]
+
+    def pair_based(rr):
+        """A range that is not a PDB-named object: inferred from operands by hook_gen, or an anonymous static
+        paired by tools/staticpairs.py (reccmp entity named s_<orig address>)."""
+        if rr is None:
+            return None
+        if rr[4] == "operand-pairing":
+            return "hook_gen operand-paired object " + rr[3]
+        if str(rr[3]).startswith("s_"):
+            return "staticpairs static " + rr[3]
+        return None
+
     def one_past_end(v, site_abs, maxd=0):
         """A loop bound `&array[N]` is one past the end of a redirected object, so it is not inside any
         range. Redirect it to the original's end, but only if the original of the function holding
@@ -649,6 +663,7 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
                 continue
             oend = rr[2] + (rr[1] - rr[0]) + d
             if struct.pack("<I", oend) in orig_bytes[o - obase:o - obase + osz]:
+                last_rr[0] = rr
                 report.append(f"  one-past-end {v:#x} ({rr[3]} {rr[0]:#x}-{rr[1]:#x} -> {rr[2]:#x}, {rr[4]}, +{d}) -> {oend:#x} in {fn[1]}")
                 return oend
         return None
@@ -690,6 +705,7 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
             if 0 < d <= maxd:
                 cand = rr[2] - d
                 if struct.pack("<I", cand) in ob:
+                    last_rr[0] = rr
                     report.append(f"  before-start {v:#x} ({rr[3]} {rr[0]:#x} -> {rr[2]:#x}, -{d}) -> {cand:#x} "
                                   f"(was {new if new is None else hex(new)}) in {fn[1]}")
                     return cand
@@ -703,6 +719,7 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
             val = struct.unpack_from("<I", mem, site)[0]
             r = in_ranges(val, ranges, rstarts)
             new = (r[2] + val - r[0]) if r else None
+            via = pair_based(r) if new is not None else None
             site_abs = base + site
             if r and r[0] == val and val in rends and t_lo <= site_abs < t_hi:
                 # our object B starts exactly where object A ends (in the original they need not be
@@ -714,15 +731,18 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
                     o, osz = o_fn_of[fn[0]]
                     if struct.pack("<I", new) not in orig_bytes[o - obase:o - obase + osz]:
                         new = alt
+                        via = pair_based(last_rr[0])
                         n_past_end += 1
             if t_lo <= site_abs < t_hi:
                 alt = before_start(val, new, site_abs)
                 if alt is not None:
                     new = alt
+                    via = pair_based(last_rr[0])  # the object the operand points before
                     n_past_end += 1
             if new is None and t_lo <= site_abs < t_hi:
                 new = one_past_end(val, site_abs, 16)  # not inside any object: may be a field past the end
                 if new is not None:
+                    via = pair_based(last_rr[0])
                     n_past_end += 1
                     # (L4d) not a loop bound and `val` is the exact start of an operand-paired object B: as in
                     # the range case above, B's start wins when the original of this function uses it too.
@@ -737,6 +757,7 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
                             report.append(f"  start-of-paired-object {val:#x} -> {inferred[val]:#x} (not one-past-end "
                                           f"{new:#x})")
                             new = inferred[val]
+                            via = "hook_gen single inferred address (start of paired object)"
                             n_past_end -= 1
             if new is None and val in rends:
                 # one past a known object but not confirmed by the original: an operand-pairing
@@ -744,11 +765,18 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
                 report.append(f"  not redirected: {val:#x} one past {rends[val][3]} (inferred {inferred.get(val, 0):#x})")
             elif new is None:
                 new = inferred.get(val)
+                if new is not None:
+                    via = "hook_gen single inferred address"
             if new is not None:
                 if in_ranges(site_abs, ranges, rstarts):
                     dead += 1  # inside our own (dead) copy of a redirected object
                     continue
                 table.append(f"R {site:08x} {new:08x}")
+                if via:
+                    fnu = map_owner(site_abs, fn=True)
+                    key = (f"{o_fn_of[fnu[0]][0]:#x} " if fnu and fnu[0] in o_fn_of else "") + (fnu[1] if fnu else "?")
+                    k2 = (key, val, new, via)
+                    paired_users[k2] = paired_users.get(k2, 0) + 1
                 nrel += 1
                 continue
             # not redirected: a reference from game-source code to game-source data?
@@ -869,6 +897,9 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
     out += not_hookable
     out.append(f"\noperand-pairing conflicts, not used ({len(conflicts)}):")
     out += conflicts
+    out.append(f"\nredirects relying on an operand-paired (not PDB-named) object, for review ({len(paired_users)} "
+               f"function/value pairs, {sum(paired_users.values())} sites): function, our value -> original, basis")
+    out += [f"  {k[0]}: {k[1]:#x} -> {k[2]:#x} ({k[3]}{', x%d' % n if n > 1 else ''})" for k, n in sorted(paired_users.items())]
     out.append(f"\nredirections inferred by operand pairing:")
     out += [f"  {r[3]} {r[0]:#x}-{r[1]:#x} -> {r[2]:#x}" for r in ranges if r[4] == "operand-pairing"]
     out += [f"  {ov:#x} -> {tv:#x} (functions {', '.join(hex(f) for f in sorted(obs_fn[ov]))})" for ov, tv in sorted(inferred.items())]

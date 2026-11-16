@@ -176,6 +176,40 @@ def run():
     b, tb = mk('build', 8, 1, 2, 'build', label='B')           # newer, other pool, fits
     check('same class across pools: waiter stuck on its full pool does not block another pool', granted(b, tb))
 
+    # perfB2 (2026-11-16, coordinator decision "the merge pipeline wins"): a new GAME-class (or lower) launch waits
+    # while a verify (land/ship) CPU waiter is queued, even when that verify waiter is blocked on its own pool, and the
+    # stall watchdog does not force a game launch past it either; a game waiter older than LR2_SLOTS_VERIFY_HOLD_S
+    # (default 600 s) is no longer held back (no starvation).
+    os.environ.pop('LR2_SLOTS_STALL_S', None)
+    os.environ.pop('LR2_SLOTS_VERIFY_HOLD_S', None)
+    reset()
+    mk('-', 0, 0, 18, 'game', kind='h', label='G')             # game launches hold 18 of 20
+    mk('build', 8, 8, 0, 'build', kind='h', label='B')         # pool build full (verify cannot take it yet)
+    v, tv = mk('build', 8, 4, 4, 'verify', label='V')          # land precheck build waiting
+    g, tg = mk('-', 0, 0, 2, 'game', label='N')                # new game launch: 2 threads, they are free
+    g['since'] = time.time() - 10
+    check('verify hold: a new game launch waits while a verify waiter is queued', not granted(g, tg))
+    b, tb = mk('-', 0, 0, 2, 'build', label='C')
+    check('verify hold: build class is not affected', granted(b, tb))
+    os.remove(os.path.join(slots.pool_dir(slots.CPU_POOL), tb))   # its ticket would hold the game waiter (higher class)
+    g['since'] = time.time() - 1000
+    check('verify hold: a game waiter older than the guard is granted', granted(g, tg))
+    # the watchdog must not force a game launch past a queued verify waiter (game class only, as decided; the forced
+    # grants in stalls.log 03:48-04:28 were BUILDS past verify 97108 / 74124, which this rule does not cover)
+    reset()
+    os.environ['LR2_SLOTS_STALL_S'] = '120'
+    mk('-', 0, 0, 18, 'game', kind='h', label='G')
+    v, tv = mk('-', 0, 0, 4, 'verify', label='V')              # needs 4, only 2 free
+    g, tg = mk('-', 0, 0, 2, 'game', label='N')
+    g['since'] = time.time() - 300
+    stamp(1000)
+    check('verify hold: watchdog does not force a game launch past the verify waiter', slots.break_stall(None, 0, 0, g, tg, 300) is None)
+    g['since'] = time.time() - 1000
+    p = slots.break_stall(None, 0, 0, g, tg, 1000)
+    check('verify hold: watchdog still rescues a game waiter older than the guard', p is not None)
+    release(p)
+    os.environ.pop('LR2_SLOTS_STALL_S', None)
+
     shutil.rmtree(tmp, ignore_errors=True)
     print('slots selftest: %d checks, %d failed' % (n[0], len(fails)))
     return 1 if fails else 0

@@ -1,6 +1,7 @@
 #include "overlay.h"
 
 #include "localisation.h"
+#include "profile.h" // cUnk0x40b840
 #include "specialglyphs.h"
 
 #include <math.h>
@@ -756,93 +757,118 @@ void cOverlayText::FUN_004b3f30(sVec2* p_min, sVec2* p_max)
 	p_max->m_y += FUN_004b3ec0();
 }
 
+// The glyph quad: sOverlaySpriteDesc with the texture as the out-of-line-constructed handle
+// (cUnk0x40b840, 0x40b840), as the original builds it here (as displayrender.cpp's sClipSpriteDesc).
+struct sTextGlyphQuad {
+	sTextGlyphQuad() : m_color(0xffffffff)
+	{
+		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
+		m_unk0x40 = 0;
+		m_unk0x44 = 0;
+		m_mode = 0;
+		m_viewport = 0;
+		m_layer = 0;
+	}
+
+	sVec2 m_rect[2];        // 0x00
+	sVec2 m_clip[2];        // 0x10
+	float m_tileW;          // 0x20
+	float m_tileH;          // 0x24
+	unsigned int m_color;   // 0x28
+	cUnk0x40b840 m_texture; // 0x2c
+	sVec2 m_uv[2];          // 0x30
+	float m_unk0x40;        // 0x40
+	int m_unk0x44;          // 0x44
+	int m_mode;             // 0x48
+	int m_viewport;         // 0x4c
+	int m_layer;            // 0x50
+};
+
+// Draws the text glyph by glyph from the pen position (m_desc.m_x, m_desc.m_y): '\n' moves the pen
+// down a line, '\r' back to the left edge, ' ' right by the space width; special glyphs (marker
+// positions) come from g_unk0x679b74. Scaling, the wave (0x20) and pulse (0x40) effects and the
+// fixed digit width (4) follow m_desc.m_flags.
 // FUNCTION: LEGORACERS2 0x4b3fd0
 void cOverlayText::VTable0x08(sOverlayRenderState* p_state)
 {
-	sOverlaySpriteDesc quad;
-	cUnk0x679b74* glyphs = g_unk0x679b74;
+	sTextGlyphQuad quad;
 	sFont* font = m_desc.m_font;
-	float width;
-	int marker = 0;
-
-	quad.m_unk0x40 = 0;
-	quad.m_unk0x44 = 0;
-	quad.m_mode = 0;
-	quad.m_rect[0].m_y = 0.0f;
-	quad.m_rect[1] = sVec2(0.0f, 0.0f);
-	quad.m_clip[0] = m_desc.m_clip[0];
-	quad.m_clip[1] = m_desc.m_clip[1];
-
 	float lineHeight = font->m_unk0x20 * font->m_unk0x18;
 	float spaceWidth = font->m_unk0x28 * font->m_unk0x14;
 	float digitWidth = (font->m_unk0x2c + font->m_unk0x24) * font->m_unk0x14;
-	float y = m_desc.m_y;
-	quad.m_rect[0].m_x = m_desc.m_x;
-	quad.m_color = m_desc.m_color;
-
 	int next = -1;
+	float penX = m_desc.m_x;
+	float penY = m_desc.m_y;
 	const wchar_t* text = m_text;
 	int index = 0;
+	int marker = 0;
+	float scale2 = 1.0f;
 	float scale = 1.0f;
+	unsigned int color = m_desc.m_color;
+	cUnk0x679b74* glyphs = g_unk0x679b74;
+	float width;
+
 	int scaled = (m_desc.m_flags >> 3) & 1;
 	if (scaled) {
-		scale = m_desc.m_scale;
+		scale = scale2 = m_desc.m_scale;
 	}
 
-	float scale2 = scale;
-	if (m_desc.m_viewport == 0) {
-		if (!scaled) {
-			goto unscaled;
+	if (m_desc.m_viewport != 0) {
+		if (g_unk0x679b6c != 0) {
+			scale = scale + scale;
+			scaled = 1;
+		}
+		else {
+			scale2 = scale2 + scale2;
+			scaled = 1;
 		}
 	}
-	else if (!g_unk0x679b6c) {
-		scale2 = scale + scale;
-		scaled = 1;
-	}
-	else {
-		scaled = 1;
-		scale = scale + scale;
-	}
-	lineHeight = scale * lineHeight;
-	spaceWidth = scale2 * spaceWidth;
-	digitWidth = scale2 * digitWidth;
 
-unscaled:
+	if (scaled) {
+		lineHeight = scale * lineHeight;
+		spaceWidth = scale2 * spaceWidth;
+		digitWidth = scale2 * digitWidth;
+	}
+
 	if (m_numMarkers) {
 		next = m_markers[0];
 	}
 
+	quad.m_clip[0] = m_desc.m_clip[0];
+	quad.m_clip[1] = m_desc.m_clip[1];
 	if (m_desc.m_flags & 0x40) {
 		float v = sin(c_pi * m_time * 3.0f) * g_unk0x535d04 + g_unk0x535d00;
-		quad.m_color = (quad.m_color & 0xffffff) | ((unsigned int) FUN_inline_FloatToInt(v) << 24);
+		((unsigned char*) &color)[3] = (unsigned char) FUN_inline_FloatToInt(v);
 	}
 
 	quad.m_unk0x44 = 7;
 
 	while (*text) {
-		int c = *text;
-		float nextX = quad.m_rect[0].m_x;
-
-		if (c == 10) {
-			y += lineHeight;
-		}
-		else if (c == 13) {
-			nextX = m_desc.m_x;
-		}
-		else if (c == 0x20) {
-			nextX = quad.m_rect[0].m_x + spaceWidth;
-		}
-		else {
-			float rectY = y;
+		wchar_t c = *text;
+		switch (c) {
+		case ' ':
+			penX = penX + spaceWidth;
+			break;
+		case '\r':
+			penX = m_desc.m_x;
+			break;
+		case '\n':
+			penY = penY + lineHeight;
+			break;
+		default: {
+			quad.m_color = color;
+			quad.m_rect[0].m_x = penX;
+			quad.m_rect[0].m_y = penY;
 			if (m_desc.m_flags & 0x20) {
-				float wave = sin(m_time * m_desc.m_speed + (float) (index * 4)) * 0.01f;
+				float wave = (float) sin(m_time * m_desc.m_speed + (float) (index * 4)) * 0.01f;
 				if (scaled) {
 					wave = wave * scale;
 				}
-				rectY = wave + y;
+				quad.m_rect[0].m_y = wave + penY;
 			}
 
-			quad.m_rect[0].m_y = rectY;
 			int drawn;
 			if (index == next) {
 				marker++;
@@ -854,15 +880,15 @@ unscaled:
 				}
 
 				if (glyphs) {
-					glyphs->FUN_004c4fc0(c - 0xd903, this, &quad, &width);
+					glyphs->FUN_004c4fc0(c - 0xd903, this, (sOverlaySpriteDesc*) &quad, &width);
 					drawn = 1;
 				}
 				else {
-					drawn = font->FUN_004c3db0(c, &quad, &width);
+					drawn = m_desc.m_font->FUN_004c3db0(c, (sOverlaySpriteDesc*) &quad, &width);
 				}
 			}
 			else {
-				drawn = font->FUN_004c3db0(c, &quad, &width);
+				drawn = m_desc.m_font->FUN_004c3db0(c, (sOverlaySpriteDesc*) &quad, &width);
 			}
 
 			if (drawn == 1) {
@@ -870,33 +896,33 @@ unscaled:
 					width = width * scale2;
 					quad.m_rect[1].m_x = quad.m_rect[0].m_x + (quad.m_rect[1].m_x - quad.m_rect[0].m_x) * scale2;
 					// relative to the quad's top: a special glyph (FUN_004c4fc0) has moved it down to centre itself
-					quad.m_rect[1].m_y = (quad.m_rect[1].m_y - quad.m_rect[0].m_y) * scale + quad.m_rect[0].m_y;
+					quad.m_rect[1].m_y = quad.m_rect[1].m_y - quad.m_rect[0].m_y;
+					quad.m_rect[1].m_y = quad.m_rect[1].m_y * scale;
+					quad.m_rect[1].m_y = quad.m_rect[1].m_y + quad.m_rect[0].m_y;
 				}
 
-				float advance;
 				if ((m_desc.m_flags & 4) && c >= '0' && c <= '9') {
+					penX = penX + digitWidth;
 					float shift = (digitWidth - width) * 0.5f;
-					quad.m_rect[0].m_x += shift;
-					quad.m_rect[1].m_x += shift;
-					advance = digitWidth;
+					quad.m_rect[0].m_x = quad.m_rect[0].m_x + shift;
+					quad.m_rect[1].m_x = shift + quad.m_rect[1].m_x;
 				}
 				else {
-					advance = width;
+					penX = width + penX;
 				}
 
-				nextX += advance;
-
-				if (quad.m_clip[0].m_x <= quad.m_rect[1].m_x && quad.m_clip[0].m_y <= quad.m_rect[1].m_y &&
+				if (quad.m_rect[1].m_x >= quad.m_clip[0].m_x && quad.m_rect[1].m_y >= quad.m_clip[0].m_y &&
 					quad.m_rect[0].m_x <= quad.m_clip[1].m_x && quad.m_rect[0].m_y <= quad.m_clip[1].m_y) {
-					p_state->m_stages[0].m_texture = (short) quad.m_texture;
-					FUN_inline_OverlayRenderer()->VTable0xf4(&quad, p_state);
+					p_state->m_stages[0].m_texture = (short) quad.m_texture.m_unk0x00;
+					FUN_inline_OverlayRenderer()->VTable0xf4((sOverlaySpriteDesc*) &quad, p_state);
 				}
 			}
+			break;
+		}
 		}
 
 		text++;
 		index++;
-		quad.m_rect[0].m_x = nextX;
 	}
 }
 
