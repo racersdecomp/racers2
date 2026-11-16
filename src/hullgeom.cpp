@@ -615,65 +615,92 @@ int cUnk0x4f9100::FUN_004fa210(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out
 	return 1;
 }
 
+// Absolute value through a copy of the bits.
+static inline float FUN_inline_AbsCopy(float p_value)
+{
+	unsigned int bits = *(unsigned int*) &p_value & 0x7fffffff;
+	return *(float*) &bits;
+}
+
+// The sphere around a segment that starts at p_start and runs p_length along p_dir.
+static inline void FUN_inline_SweepSphere(sSphere* p_sphere, const sVec3* p_start, const sVec3* p_dir, const cUnk0x505300* p_box)
+{
+	p_sphere->m_centre = *p_start;
+	p_sphere->m_radius = p_box->m_half.m_x * 0.5f;
+	p_sphere->m_centre.m_x = p_sphere->m_radius * p_dir->m_x + p_sphere->m_centre.m_x;
+	p_sphere->m_centre.m_y = p_sphere->m_radius * p_dir->m_y + p_sphere->m_centre.m_y;
+	p_sphere->m_centre.m_z = p_sphere->m_radius * p_dir->m_z + p_sphere->m_centre.m_z;
+	float len = p_box->m_half.m_x;
+	p_sphere->m_radiusSq = len * len;
+}
+
 // Sweeps a box along its first axis against the spheres and the hull; p_out is a contact.
 // FUNCTION: LEGORACERS2 0x4fa2b0
 int cUnk0x4f9100::FUN_004fa2b0(cUnk0x505300* p_box, sContact* p_out)
 {
-	float* box = (float*) p_box;
-	float len = box[12];
 	int hit = 0;
-	sVec3 sweep;
-	sweep.m_x = box[3] * len;
-	sweep.m_y = box[4];
-	sweep.m_z = box[5];
+	float* box = (float*) p_box;
+	float len = p_box->m_half.m_x;
+	sVec3* dir = &p_box->m_axis[0];
+	sVec3 sweep = *dir;
 	p_out->m_unk0x24 = 1.0f;
-	sweep.m_y = sweep.m_y * len;
-	sweep.m_z = sweep.m_z * len;
+	sweep *= len;
 
 	if (m_unk0x10) {
 		sSphere* s = (sSphere*) m_unk0x08;
 		sSphere* end = s + m_unk0x10;
 		for (; s != end; s++) {
-			if (s->FUN_00509760((const sVec3*) box, &sweep, p_out)) {
+			if (s->FUN_00509760(&p_box->m_centre, &sweep, p_out)) {
 				hit = 1;
 			}
 		}
 	}
 
-	if (m_unk0x00 == 0) {
-		if (m_unk0x04 == 0) {
-			return hit;
+	// The boxes of the model are walked without doing anything.
+	if (m_unk0x14) {
+		cUnk0x505300* b = m_unk0x0c;
+		cUnk0x505300* end = b + m_unk0x14;
+		for (; b != end; b++) {
 		}
 	}
-	else {
-		float ext[3];
-		ext[0] = FUN_inline_Abs(box[6]) * box[13] + FUN_inline_Abs(box[9]) * box[14] + FUN_inline_Abs(box[3]) * box[12];
-		ext[1] = FUN_inline_Abs(box[7]) * box[13] + FUN_inline_Abs(box[10]) * box[14] + FUN_inline_Abs(box[4]) * box[12];
-		ext[2] = FUN_inline_Abs(box[8]) * box[13] + FUN_inline_Abs(box[11]) * box[14] + FUN_inline_Abs(box[5]) * box[12];
-		float lo[3];
-		float hi[3];
-		lo[0] = box[0] - ext[0];
-		lo[1] = box[1] - ext[1];
-		lo[2] = box[2] - ext[2];
-		hi[0] = box[0] + ext[0];
-		hi[1] = box[1] + ext[1];
-		hi[2] = box[2] + ext[2];
-		if (m_unk0x00->FUN_00509d00(lo, hi) && m_unk0x00->m_mesh.FUN_004fb3e0(box, &sweep, p_out, &g_unk0x6fdfd8)) {
+
+	if (m_unk0x00 == 0 && m_unk0x04 == 0) {
+		return hit;
+	}
+
+	if (m_unk0x00 != 0) {
+		float ax = FUN_inline_AbsCopy(dir->m_x);
+		float bx = FUN_inline_AbsCopy(p_box->m_axis[1].m_x);
+		float cx = FUN_inline_AbsCopy(p_box->m_axis[2].m_x);
+		float ex = (ax * p_box->m_half.m_x + cx * p_box->m_half.m_z) + bx * p_box->m_half.m_y;
+		float ay = FUN_inline_AbsCopy(dir->m_y);
+		float by = FUN_inline_AbsCopy(p_box->m_axis[1].m_y);
+		float cy = FUN_inline_AbsCopy(p_box->m_axis[2].m_y);
+		float ey = (ay * p_box->m_half.m_x + cy * p_box->m_half.m_z) + by * p_box->m_half.m_y;
+		float az = FUN_inline_AbsCopy(dir->m_z);
+		float bz = FUN_inline_AbsCopy(p_box->m_axis[1].m_z);
+		float cz = FUN_inline_AbsCopy(p_box->m_axis[2].m_z);
+		float ez = (az * p_box->m_half.m_x + cz * p_box->m_half.m_z) + bz * p_box->m_half.m_y;
+		sVec3 hi = p_box->m_centre;
+		sVec3 lo = p_box->m_centre;
+		lo.m_x -= ex;
+		lo.m_y -= ey;
+		lo.m_z -= ez;
+		hi.m_x += ex;
+		hi.m_y += ey;
+		hi.m_z += ez;
+		if (m_unk0x00->FUN_00509d00((float*) &lo, (float*) &hi) && m_unk0x00->m_mesh.FUN_004fb3e0(box, &sweep, p_out, &g_unk0x6fdfd8)) {
 			hit = 1;
 		}
 	}
 
 	if (m_unk0x04 != 0) {
 		sSphere probe;
-		float half = box[12] * 0.5f;
-		probe.m_radius = half;
-		probe.m_centre.m_x = half * box[3] + box[0];
-		probe.m_centre.m_y = half * box[4] + box[1];
-		probe.m_centre.m_z = half * box[5] + box[2];
-		probe.m_radiusSq = box[12] * box[12];
+		FUN_inline_SweepSphere(&probe, &p_box->m_centre, dir, p_box);
 		if (m_unk0x04->FUN_004fae40(&probe) && m_unk0x04->m_mesh.FUN_004fb460(box, &sweep, p_out)) {
 			return 1;
 		}
 	}
+
 	return hit;
 }

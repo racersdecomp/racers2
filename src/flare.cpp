@@ -25,6 +25,10 @@ struct sFlareCircleParams {
 // Static initialisers: 0x43c5b0/0x43c5c0 (2 pi, from maths.h), 0x43c5d0/0x43c5e0 (cFlare
 // factory), 0x43c720/0x43c730 (cFlareCircle factory).
 
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x531038
+static const float c_pi = 3.1415927f;
+
 // GLOBAL: LEGORACERS2 0x56ccf0
 cFlareFactory g_flareFactory = cFlareFactory("cFlare");
 
@@ -102,7 +106,7 @@ void cFlareCircle::FUN_004a2f10()
 			m_count = FUN_inline_FloatToInt((float) (g_unk0x549dfc->m_unk0x4d0 + 3) * count * 0.1f);
 		}
 
-		float step = g_pi * 2.0f / m_count;
+		float step = (c_pi + c_pi) / m_count;
 		float angle = 0.0f;
 		for (int i = 0; i < m_count; i++, angle += step) {
 			flare.m_pos = desc->m_placement.m_pos;

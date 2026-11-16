@@ -218,9 +218,8 @@ sContact* sHullHits::FUN_0050b910(sHullVertex* p_v)
 	}
 
 	int slot = n;
-	int head = m_unk0x2c0[1];
-	if (head >= 0) {
-		slot = head;
+	if (m_unk0x2c0[1] >= 0) {
+		slot = m_unk0x2c0[1];
 		m_unk0x2c0[1] = (int) m_verts[slot];
 	}
 	m_numB = n + 1;
@@ -444,18 +443,6 @@ void sHullHits::FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b)
 	}
 }
 
-// match-only: an inline twin of the cross product 0x4d5be0 (this = a x b, stored z, x, y), as the original
-// expands it in 0x50bfd0 (the same twin occlusion.cpp's sOccVec has). The original's inliner budget runs out
-// there: the first two edge dots are expanded, the third is a call of 0x431ef0 - written by hand below.
-struct sHullVec : public sVec3 {
-	void FUN_inline_Cross(const sVec3& p_a, const sVec3& p_b)
-	{
-		m_z = p_b.m_y * p_a.m_x - p_a.m_y * p_b.m_x;
-		m_x = p_b.m_z * p_a.m_y - p_b.m_y * p_a.m_z;
-		m_y = p_a.m_z * p_b.m_x - p_b.m_z * p_a.m_x;
-	}
-};
-
 // A ray against the triangle: hits when the ray starts in front of the plane, points into it, the
 // hit is nearer than the t in p_c's depth field and lies inside the three edges. Fills the record p_c.
 // FUNCTION: LEGORACERS2 0x50bfd0
@@ -464,65 +451,53 @@ int sHullTriangle::FUN_0050bfd0(void* p_a, void* p_b, void* p_c)
 	sVec3* origin = (sVec3*) p_a;
 	sVec3* dir = (sVec3*) p_b;
 	sContact* out = (sContact*) p_c;
-	sVec3* n = &m_normal;
-	float denom;
 
-	// every chain is written with the original's grouping (read from its x87 code): dots are (z + y) + x
-	float t = m_d - (((n->m_z * origin->m_z) + (n->m_y * origin->m_y)) + (origin->m_x * n->m_x));
-	if (t > 0.0000001f) {
-		return 0;
-	}
-	denom = ((n->m_z * dir->m_z) + (n->m_y * dir->m_y)) + (dir->m_x * n->m_x);
-	if (denom > -0.0000001f) {
-		return 0;
-	}
-	t = t / denom;
-	if (t > out->m_unk0x24 || t < 0.0f) {
-		return 0;
-	}
+	float dist = m_d - origin->FUN_inline_Dot(m_normal);
+	if (dist <= 0.0000001f) {
+		float denom = dir->FUN_inline_Dot(m_normal);
+		if (denom > -0.0000001f) {
+			return 0;
+		}
 
-	sVec3 h = *origin;
-	h.m_x = t * dir->m_x + h.m_x;
-	h.m_y = t * dir->m_y + h.m_y;
-	h.m_z = t * dir->m_z + h.m_z;
+		float t = dist / denom;
+		if (t <= out->m_unk0x24 && t >= 0.0f) {
+			sVec3 h = *origin;
+			h.m_x = t * dir->m_x + h.m_x;
+			h.m_y = t * dir->m_y + h.m_y;
+			h.m_z = t * dir->m_z + h.m_z;
 
-	sHullVertex* v1 = m_verts[1];
-	sVec3 e = v1->m_unk0x00;
-	sHullVertex* v0 = m_verts[0];
-	sVec3 r = v0->m_unk0x00;
-	sHullVec c;
-	e -= r;
-	r -= h;
-	c.FUN_inline_Cross(r, e);
-	if (((c.m_z * n->m_z) + (c.m_y * n->m_y)) + (c.m_x * n->m_x) < -0.0000001f) {
-		return 0;
-	}
-
-	e = m_verts[2]->m_unk0x00;
-	r = v1->m_unk0x00;
-	e -= r;
-	r -= h;
-	c.FUN_inline_Cross(r, e);
-	if (((c.m_z * n->m_z) + (c.m_y * n->m_y)) + (c.m_x * n->m_x) < -0.0000001f) {
-		return 0;
-	}
-
-	e = v0->m_unk0x00;
-	r = m_verts[2]->m_unk0x00;
-	e -= r;
-	r -= h;
-	c.FUN_inline_Cross(r, e);
-	// match-only: the third dot as a call (the original's budget cut, see sHullVec)
-	if (n->FUN_00431ef0(c) < -0.0000001f) {
-		return 0;
+			sVec3 e = m_verts[1]->m_unk0x00;
+			sVec3 r = m_verts[0]->m_unk0x00;
+			e -= r;
+			r -= h;
+			sVec3 c;
+			c.FUN_inline_Cross(r, e);
+			if (m_normal.FUN_inline_Dot(c) >= -0.0000001f) {
+				e = m_verts[2]->m_unk0x00;
+				r = m_verts[1]->m_unk0x00;
+				e -= r;
+				r -= h;
+				c.FUN_inline_Cross(r, e);
+				if (m_normal.FUN_inline_Dot(c) >= -0.0000001f) {
+					e = m_verts[0]->m_unk0x00;
+					r = m_verts[2]->m_unk0x00;
+					e -= r;
+					r -= h;
+					c.FUN_inline_Cross(r, e);
+					if (m_normal.FUN_00431ef0(c) >= -0.0000001f) {
+						out->m_unk0x24 = t;
+						out->m_unk0x0c = m_normal;
+						out->m_unk0x00 = h;
+						FUN_inline_SetTriangle(out, this);
+						out->m_unk0x18 = m_normal;
+						return 1;
+					}
+				}
+			}
+		}
 	}
 
-	out->m_unk0x24 = t;
-	out->m_unk0x0c = *n;
-	FUN_inline_SetTriangle(out, this);
-	out->m_unk0x00 = h;
-	out->m_unk0x18 = *n;
-	return 1;
+	return 0;
 }
 
 // The corner with the smallest dot product with p_dir.

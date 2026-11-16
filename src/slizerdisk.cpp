@@ -5,6 +5,10 @@
 
 #include <math.h>
 
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x533ba0
+static const float c_pi = 3.1415927f;
+
 // Unit 0x48b490 - 0x48da50: the slizer disk weapon and its sensor. The 2 pi initialiser is
 // 0x48b490/0x48b4a0; every global initialiser below has its own jmp thunk (0x48b4b0, 0x48b4d0,
 // ...). 0x48d9f0 - 0x48da40 are the compiler's this-adjusting thunks for the cMobileBody vtables.
@@ -270,7 +274,7 @@ int cSlizerDisk::VTable0x18(float p_time)
 		if (m_unk0x19cf > g_unk0x533bb0) {
 			m_unk0x19cf = m_unk0x19cf - g_unk0x533bb0;
 		}
-		m_unk0x198f = (g_pi * g_unk0x576218 * m_unk0x19cf) * 2.0f;
+		m_unk0x198f = (c_pi * g_unk0x576218 * m_unk0x19cf) * 2.0f;
 		sVec3* dir = &m_unk0x1b0;
 		dir->m_x = (m_unk0x1cc.m_x - dir->m_x) * p_time * 1e+01f + dir->m_x;
 		dir->m_y = (m_unk0x1cc.m_y - dir->m_y) * p_time * 1e+01f + dir->m_y;
@@ -516,14 +520,14 @@ struct sSlizerAngles {
 		m_f[10] = 0.0f;
 		m_f[11] = 0.0f;
 		m_f[12] = 0.0f;
-		m_f[0] = g_pi * g_unk0x52fb14;
+		m_f[0] = c_pi * g_unk0x52fb14;
 		m_f[13] = 0.0f;
 		m_f[14] = 0.0f;
-		m_f[1] = g_pi * g_unk0x52f408;
-		m_f[4] = g_pi * g_unk0x52f7a4;
-		m_f[5] = g_pi * g_unk0x52f49c;
-		m_f[7] = -g_pi;
-		m_f[8] = g_pi * g_unk0x52f440 * g_unk0x52f7a4;
+		m_f[1] = c_pi * g_unk0x52f408;
+		m_f[4] = c_pi * g_unk0x52f7a4;
+		m_f[5] = c_pi * g_unk0x52f49c;
+		m_f[7] = -c_pi;
+		m_f[8] = c_pi * g_unk0x52f440 * g_unk0x52f7a4;
 		m_f[9] = m_f[8];
 	}
 	float m_f[15];
@@ -536,7 +540,7 @@ sSlizerAngles g_unk0x57669c;
 float cSlizerDisk::FUN_0048bee0()
 {
 	if (m_unk0x190->FUN_0044a4f0(1)->m_unk0x01 & 0x40) {
-		return -g_pi;
+		return -c_pi;
 	}
 	return 0.0f;
 }
@@ -662,7 +666,7 @@ void cSlizerDisk::FUN_0048ca50(float p_time)
 			node->m_unk0x10.m_x = move.m_x + node->m_unk0x10.m_x;
 			node->m_unk0x10.m_y = move.m_y + node->m_unk0x10.m_y;
 			node->m_unk0x10.m_z = move.m_z + node->m_unk0x10.m_z;
-			node->m_unk0x40 = FUN_inline_FloatToInt((256.0f / (g_pi + g_pi)) * (m_unk0x198f * 0.2f)) & 0xff;
+			node->m_unk0x40 = FUN_inline_FloatToInt((256.0f / (c_pi + c_pi)) * (m_unk0x198f * 0.2f)) & 0xff;
 		}
 	}
 	sSlizerTrail* t = m_unk0x2a4;

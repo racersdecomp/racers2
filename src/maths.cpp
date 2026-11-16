@@ -2,6 +2,10 @@
 
 #include <math.h>
 
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x535360
+static const float c_pi = 3.1415927f;
+
 // 0x4a4c60 (jmp thunk) / 0x4a4c70: compiler-generated dynamic initialiser of this unit's copy of
 // g_twoPi (0x578cbc), from maths.h. Not annotated.
 
@@ -522,6 +526,6 @@ void FUN_004a5e10(float* p_table, int p_count)
 {
 	float inv = 1.0f / p_count;
 	for (int i = 0; i < p_count; i++) {
-		p_table[i] = sin(i * g_pi * inv * 2.0f);
+		p_table[i] = sin(i * c_pi * inv * 2.0f);
 	}
 }

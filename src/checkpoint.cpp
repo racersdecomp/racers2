@@ -79,13 +79,53 @@ void cCheckPoint::FUN_004a2fe0()
 	((cGeneralMobile*) this)->cGeneralMobile::FUN_004a2fe0(); // the original shares 0x4bcef0 with cGeneralMobile
 }
 
+// The engine's by-value vector helpers as this function uses them: a - b through a copy of a, and the cross
+// product stored z, x, y.
+struct sGateVec : public sVec3 {
+	// (x + y) + z, the grouping of the original's expansions (0x431ef0 is the same sum out of line)
+	float FUN_inline_Dot3(const sVec3& p_other) const
+	{
+		return (m_x * p_other.m_x + m_y * p_other.m_y) + m_z * p_other.m_z;
+	}
+};
+
+static inline sGateVec FUN_inline_GateSub(const sVec3& p_a, const sVec3& p_b)
+{
+	sGateVec r;
+	*(sVec3*) &r = p_a;
+	r -= p_b;
+	return r;
+}
+
+static inline sGateVec FUN_inline_GateCross(const sVec3& p_a, const sVec3& p_b)
+{
+	sGateVec r;
+	r.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
+	r.m_x = p_a.m_y * p_b.m_z - p_a.m_z * p_b.m_y;
+	r.m_y = p_a.m_z * p_b.m_x - p_a.m_x * p_b.m_z;
+	return r;
+}
+
+// Squared distance of two points. The original calls the subtraction (0x43d230) and the dot product (0x431ef0)
+// here, at the first use, and expands them later in the function (nested inline share).
+// match-only: a body defined under inline_depth(0) is itself inlined but its own call sites are not (I4), which
+// reproduces the call of 0x43d230; no natural nesting found that makes VC6 cut it here.
+#pragma inline_depth(0)
+static inline float FUN_inline_GateDistSq(const sVec3& p_a, const sVec3& p_b)
+{
+	sVec3 d = p_a;
+	d -= p_b;
+	return d.FUN_00431ef0(d);
+}
+#pragma inline_depth()
+
+// Tells whether the racer crossed the gate since its last position: the point where the segment from the
+// last position to the current one meets the gate's plane must lie inside the gate's polygon.
 // FUNCTION: LEGORACERS2 0x4bbb70
 int cCheckPoint::FUN_004bbb70(sRacerProgress* p_racer, float p_time, float* p_distSq)
 {
 	cGeneralMobile* racer = p_racer->m_racer;
-	sVec3 d = *FUN_inline_GetPos(*racer->cObject::m_unk0x54);
-	d -= m_gate.m_centre;
-	float distSq = d.FUN_00431ef0(d);
+	float distSq = FUN_inline_GateDistSq(*FUN_inline_GetPos(*racer->cObject::m_unk0x54), m_gate.m_centre);
 	*p_distSq = distSq;
 
 	if (distSq > m_radius * m_radius) {
@@ -93,34 +133,33 @@ int cCheckPoint::FUN_004bbb70(sRacerProgress* p_racer, float p_time, float* p_di
 	}
 
 	sVec3 p = p_racer->m_lastPos;
-	sVec3* pos = FUN_inline_GetPos(*racer->cObject::m_unk0x54);
-	sVec3 c = m_gate.m_centre;
-	float da = ((c.m_x - p.m_x) * m_gate.m_normal.m_x + (c.m_y - p.m_y) * m_gate.m_normal.m_y) +
-			   (c.m_z - p.m_z) * m_gate.m_normal.m_z;
-	c = m_gate.m_centre;
-	float db = ((c.m_x - pos->m_x) * m_gate.m_normal.m_x + (c.m_y - pos->m_y) * m_gate.m_normal.m_y) +
-			   (c.m_z - pos->m_z) * m_gate.m_normal.m_z;
+	const sVec3& pos = *FUN_inline_GetPos(*racer->cObject::m_unk0x54);
+	sVec3 cur = pos;
+	float da = FUN_inline_GateSub(m_gate.m_centre, p).FUN_inline_Dot3(m_gate.m_normal);
+	float db = FUN_inline_GateSub(m_gate.m_centre, cur).FUN_inline_Dot3(m_gate.m_normal);
 
+	sVec3 hit;
 	if (da == 0.0f) {
 		if (db == 0.0f) {
-			p.m_x = (pos->m_x + p.m_x) * 0.5f;
-			p.m_y = (p.m_y + pos->m_y) * 0.5f;
-			p.m_z = (p.m_z + pos->m_z) * 0.5f;
+			hit = p;
+			hit += cur;
+			hit *= 0.5f;
+		}
+		else {
+			hit = p;
 		}
 	}
 	else if (db == 0.0f) {
-		p = *pos;
+		hit = pos;
 	}
 	else {
 		if ((da < 0.0f && db > 0.0f) || (da > 0.0f && db < 0.0f)) {
-			sVec3 dir = *pos;
-			dir.m_x -= p.m_x;
-			dir.m_y -= p.m_y;
-			dir.m_z -= p.m_z;
-			float t = da / ((dir.m_x * m_gate.m_normal.m_x + dir.m_y * m_gate.m_normal.m_y) + dir.m_z * m_gate.m_normal.m_z);
-			p.m_x = dir.m_x * t + p.m_x;
-			p.m_y = dir.m_y * t + p.m_y;
-			p.m_z = dir.m_z * t + p.m_z;
+			sGateVec dir = FUN_inline_GateSub(pos, p);
+			hit = p;
+			float t = da / dir.FUN_inline_Dot3(m_gate.m_normal);
+			hit.m_x = dir.m_x * t + hit.m_x;
+			hit.m_y = dir.m_y * t + hit.m_y;
+			hit.m_z = dir.m_z * t + hit.m_z;
 		}
 		else {
 			return 0;
@@ -128,29 +167,16 @@ int cCheckPoint::FUN_004bbb70(sRacerProgress* p_racer, float p_time, float* p_di
 	}
 
 	int count = m_gate.m_count;
-	sVec3* prev = &m_gate.m_verts[count - 1];
-	sVec3* cur = m_gate.m_verts;
-	for (int i = 0; i < count; i++) {
-		sVec3 u = *prev;
-		u.m_x -= p.m_x;
-		u.m_y -= p.m_y;
-		u.m_z -= p.m_z;
-		sVec3 v = *cur;
-		v.m_x -= p.m_x;
-		v.m_y -= p.m_y;
-		v.m_z -= p.m_z;
-
-		sVec3 n;
-		n.m_x = u.m_y * v.m_z - u.m_z * v.m_y;
-		n.m_y = u.m_z * v.m_x - u.m_x * v.m_z;
-		n.m_z = u.m_x * v.m_y - u.m_y * v.m_x;
-
-		if (n.m_x * m_gate.m_normal.m_x + n.m_y * m_gate.m_normal.m_y + n.m_z * m_gate.m_normal.m_z < 0.0f) {
+	sVec3* vert = m_gate.m_verts;
+	sVec3* prev = &vert[count - 1];
+	for (int i = 0; i < count; i++, vert++) {
+		sVec3 u = FUN_inline_GateSub(*prev, hit);
+		sVec3 v = FUN_inline_GateSub(*vert, hit);
+		if (FUN_inline_GateCross(u, v).FUN_inline_Dot3(m_gate.m_normal) < 0.0f) {
 			return 0;
 		}
 
-		prev = cur;
-		cur++;
+		prev = vert;
 	}
 
 	return 1;

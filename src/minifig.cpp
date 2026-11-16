@@ -211,7 +211,8 @@ void cMiniFig::FUN_004a2f10()
 	}
 
 	cObject::FUN_004a2f10();
-	m_flags = m_flags & 0xffe0dfff | 0xc000;
+	unsigned int& flags = m_flags;
+	flags = flags & 0xffe0dfff | 0xc000;
 	m_unk0x94 = 0;
 	m_unk0x6c = 0;
 	m_unk0x64->FUN_004a2f10();
