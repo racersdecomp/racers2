@@ -629,6 +629,8 @@ tGetDeviceState g_realGetDeviceState = 0;
 
 extern DWORD g_fixedStep; // the clock section below
 
+extern DWORD g_autoKeys; // rt7 autosteer (below)
+
 HRESULT STDMETHODCALLTYPE TapGetDeviceState(void* p_this, DWORD p_size, LPVOID p_data)
 {
 	HRESULT hr = g_realGetDeviceState(p_this, p_size, p_data);
@@ -657,6 +659,10 @@ HRESULT STDMETHODCALLTYPE TapGetDeviceState(void* p_this, DWORD p_size, LPVOID p
 	for (int k = 0; k < g_nKeys; k++)
 		if (ScriptedDown(-1, g_keys[k].dik, 0))
 			keys[g_keys[k].dik] = 0x80;
+	if (g_autoKeys & 1) keys[0xc8] = 0x80; // rt7 autosteer: UP LEFT RIGHT DOWN
+	if (g_autoKeys & 2) keys[0xcb] = 0x80;
+	if (g_autoKeys & 4) keys[0xcd] = 0x80;
+	if (g_autoKeys & 8) keys[0xd0] = 0x80;
 	return 0; // DI_OK even when the background window has no device access
 }
 
@@ -983,6 +989,163 @@ void StateTraceFrame()
 	WriteFile(g_traceOut, line, (DWORD) (o - line), &w, 0);
 }
 
+// --- autosteer (rt7): LR2HOOK_AUTOSTEER=<file> drives the player's car round the track in a race. The file holds
+// waypoints "x z" (integers, cm; a closed loop, e.g. an AI racer's path from a zero-hook trace) and optional lines
+// "look N" (waypoints ahead to aim at, default 4), "dead D" (no steer while |cross| < D/1000 * dot, default 60),
+// "from MS" (key clock ms before which autosteer is off, default 0). Each presented frame, in a race (mode 4, race
+// state 2), it reads the player's position (+0x78) and velocity (+0x118) and holds UP plus LEFT or RIGHT towards
+// the target waypoint; stuck (< 1 m/s for 2 s): DOWN with the opposite steer for 1.5 s. The decision is a
+// function of the game state at Present only, so fixed-step runs stay deterministic. The keys are added to the
+// keyboard's DirectInput state (needs a key script: the menu path to the race).
+struct sWaypoint {
+	float x, z;
+};
+sWaypoint* g_wp = 0;
+int g_nWp = 0, g_wpLook = 4, g_wpAt = -1;
+float g_wpDead = 0.06f;
+DWORD g_autoFrom = 0, g_autoKeys = 0; // bits 1 UP, 2 LEFT, 4 RIGHT, 8 DOWN
+DWORD g_autoSlow = 0, g_autoBackUntil = 0, g_autoFrames = 0;
+int g_autoBackDir = 0;
+// game mode, race state, player racer: original addresses; rt.py passes our exe's (LR2HOOK_STEER_AT) for --exe ours
+char g_steerAt[3][96] = {"0x554450", "0x554474>0x58", "0x554474>0x64>0x140"};
+
+void ParseAutosteer()
+{
+	char path[MAX_PATH];
+	if (!GetEnvironmentVariableA("LR2HOOK_AUTOSTEER", path, sizeof(path)))
+		return;
+	const char* p = ReadWholeFile(path);
+	if (!p) {
+		Log("STEER cannot read %s", path);
+		return;
+	}
+	int cap = 0;
+	for (const char* q = p; *q; q = NextLine(q))
+		cap++;
+	g_wp = (sWaypoint*) VirtualAlloc(0, (cap + 1) * sizeof(sWaypoint), MEM_COMMIT, PAGE_READWRITE);
+	for (; *p; p = NextLine(p)) {
+		char a[32], b[32];
+		const char* q = Token(p, a, sizeof(a));
+		Token(q, b, sizeof(b));
+		if (!a[0] || a[0] == '#')
+			continue;
+		if (StrEqI(a, "look"))
+			g_wpLook = atoi(b);
+		else if (StrEqI(a, "dead"))
+			g_wpDead = atoi(b) / 1000.0f;
+		else if (StrEqI(a, "from"))
+			g_autoFrom = (DWORD) atoi(b);
+		else if (g_wp && b[0])
+			g_wp[g_nWp].x = atoi(a) / 100.0f, g_wp[g_nWp++].z = atoi(b) / 100.0f;
+	}
+	char at[300];
+	if (GetEnvironmentVariableA("LR2HOOK_STEER_AT", at, sizeof(at))) {
+		char* q = at;
+		for (int i = 0; i < 3 && *q; i++) {
+			int n = 0;
+			while (*q && *q != ';' && n < 95)
+				g_steerAt[i][n++] = *q++;
+			g_steerAt[i][n] = 0;
+			if (*q == ';')
+				q++;
+		}
+	}
+	Log("STEER %d waypoints, look %d, dead %d/1000, from %lu ms", g_nWp, g_wpLook, (int) (g_wpDead * 1000), g_autoFrom);
+}
+
+bool ReadDword(DWORD p_addr, DWORD* p_out)
+{
+	if (!Readable(p_addr, 4))
+		return false;
+	*p_out = *(DWORD*) p_addr;
+	return true;
+}
+
+// "A>OFF>OFF2" (as the trace spec) -> the dword there; false when unreadable.
+bool EvalChain(const char* p_expr, DWORD* p_out)
+{
+	char e[96];
+	lstrcpynA(e, p_expr, sizeof(e));
+	char* q = e;
+	char* gt = q;
+	while (*gt && *gt != '>')
+		gt++;
+	char c = *gt;
+	*gt = 0;
+	DWORD a;
+	if (!ParseHex(q, &a))
+		return false;
+	while (c == '>') {
+		q = gt + 1;
+		for (gt = q; *gt && *gt != '>'; gt++)
+			;
+		c = *gt;
+		*gt = 0;
+		DWORD off;
+		if (!ParseHex(q, &off) || !ReadDword(a, &a))
+			return false;
+		a += off;
+	}
+	return ReadDword(a, p_out);
+}
+
+
+void AutosteerFrame()
+{
+	g_autoKeys = 0;
+	if (g_nWp < 3)
+		return;
+	DWORD mode, state, car;
+	if (KeyClockMs() < g_autoFrom || !EvalChain(g_steerAt[0], &mode) || mode != 4 || !EvalChain(g_steerAt[1], &state) ||
+		state != 2 || !EvalChain(g_steerAt[2], &car) || !Readable(car + 0x78, 12) || !Readable(car + 0x118, 12))
+		return;
+	float px = *(float*) (car + 0x78), pz = *(float*) (car + 0x80);
+	float vx = *(float*) (car + 0x118), vz = *(float*) (car + 0x120);
+	g_autoFrames++;
+	// nearest waypoint: the whole loop once, then a window ahead of the last one
+	int best = -1;
+	float bd = 0;
+	int from = g_wpAt < 0 ? 0 : g_wpAt, n = g_wpAt < 0 ? g_nWp : 40;
+	for (int k = 0; k < n; k++) {
+		int i = (from + k) % g_nWp;
+		float dx = g_wp[i].x - px, dz = g_wp[i].z - pz, d = dx * dx + dz * dz;
+		if (best < 0 || d < bd)
+			best = i, bd = d;
+	}
+	g_wpAt = best;
+	const sWaypoint* t = &g_wp[(best + g_wpLook) % g_nWp];
+	float dx = t->x - px, dz = t->z - pz;
+	float v2 = vx * vx + vz * vz;
+	DWORD now = KeyClockMs();
+	if (now < g_autoBackUntil) {
+		g_autoKeys = 8 | (g_autoBackDir > 0 ? 4 : 2);
+		return;
+	}
+	if (v2 < 1.0f) {
+		if (!g_autoSlow)
+			g_autoSlow = now;
+		else if (now - g_autoSlow > 2000 && g_autoFrames > 300) {
+			g_autoBackUntil = now + 1500;
+			float cr = vx * dz - vz * dx;
+			g_autoBackDir = cr > 0 ? -1 : 1; // reverse with the opposite lock
+			g_autoSlow = 0;
+			Log("STEER stuck at %lu ms (wp %d): reversing", now, best);
+		}
+	}
+	else
+		g_autoSlow = 0;
+	g_autoKeys = 1;
+	// heading: the velocity (moving), else straight at the target (no steer)
+	if (v2 < 4.0f)
+		return;
+	float cross = vx * dz - vz * dx, dot = vx * dx + vz * dz;
+	float lim = (g_wpDead < 0 ? -g_wpDead : g_wpDead) * (dot > 0 ? dot : -dot);
+	if (dot < 0 || cross > lim || cross < -lim)
+		g_autoKeys |= cross > 0 ? 2 : 4; // sign: checked on the track (rt7); swap with "dead -D"
+	if (g_wpDead < 0 && (g_autoKeys & 6))
+		g_autoKeys ^= 6;
+}
+
 // Capture clock: ms since the DLL loaded, or, with LR2HOOK_SCENE_DRAWS=K, ms since the first frame that had at
 // least K draw calls (the scene came up: loading time varies a lot between runs and with machine load, so time
 // points relative to the scene are far more repeatable). False while waiting for the scene.
@@ -1061,6 +1224,7 @@ HRESULT STDMETHODCALLTYPE TapPresent8(IDirect3DDevice8* p_this, CONST RECT* p_sr
 	CONST RGNDATA* p_dirty)
 {
 	StateTraceFrame(); // rt4 state trace: before the clock moves, the state the game just presented
+	AutosteerFrame();  // rt7: keys for the next frame from the same state
 	ClockFrame();
 	ActiveFrame();
 	SceneFrameEnd();
@@ -1984,6 +2148,7 @@ void InstallTaps()
 		n += PatchIat(g_base, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
 	}
 	ParseStateTrace(); // rt4 state trace
+	ParseAutosteer();  // rt7
 	char kc[16];
 	g_activeClock = g_nKeys && GetEnvironmentVariableA("LR2HOOK_KEYCLOCK", kc, sizeof(kc)) && kc[0] == 'a';
 	if (g_activeClock)
