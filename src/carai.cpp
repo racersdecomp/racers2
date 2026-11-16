@@ -60,12 +60,19 @@ static const float k_unk0x5320b4 = 0.1f;
 // GLOBAL: LEGORACERS2 0x5320b8
 static const int k_unk0x5320b8[6] = {2, 5, 3, 4, 6, 0};
 
-// Per-car AI tuning (rows for cars 1 to 3, five floats each; indexed by the car's number).
+// Per-car AI tuning (rows for cars 1 to 8, five floats each; indexed by the car's number).
+// rt7, REAL BUG: we had only the first 3 rows, so cars 4 - 8 read whatever followed (standalone exe only: the
+// hook harness redirects the table to the original's): the standalone race's first divergence (frame 1238).
 // GLOBAL: LEGORACERS2 0x5320d0
-static const float k_unk0x5320d0[3][5] = {
+static const float k_unk0x5320d0[8][5] = {
 	{0.9f, 0.9f, 0.9f, 0.9f, 0.9f},
 	{0.3f, 0.8f, 0.6f, 0.9f, 0.9f},
 	{0.4f, 0.8f, 0.6f, 0.8f, 0.6f},
+	{0.9f, 0.5f, 0.2f, 0.4f, 0.5f},
+	{0.8f, 0.4f, 0.6f, 0.8f, 0.8f},
+	{0.9f, 0.3f, 0.6f, 0.6f, 0.6f},
+	{0.8f, 0.8f, 0.8f, 0.8f, 0.8f},
+	{0.6f, 0.9f, 0.8f, 0.8f, 0.8f},
 };
 
 // GLOBAL: LEGORACERS2 0x56f7d0
