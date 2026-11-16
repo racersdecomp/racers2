@@ -350,21 +350,24 @@ void cRain::VTable0x00()
 
 	// The lightning flash covers the whole screen.
 	desc.m_color = *(unsigned int*) &sColor(0xff, 0xc0, 0xc0, 0);
-	desc.m_pos = sVec2(0.0f, 0.0f);
-	desc.m_size = sVec2(1.0f, 1.0f);
 	FUN_inline_RainSetTexture(desc.m_texture, -1);
 	desc.m_viewport = 3;
+	desc.m_pos = sVec2(0.0f, 0.0f);
+	desc.m_size = sVec2(1.0f, 1.0f);
 	desc.m_unk0x44 = 3;
 	m_flash = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
 	m_flash->FUN_004b2e20(0);
 
-	static sThunderNames s_names;
+	// match-only name: the statics are laid out by the hash of their decorated names (matching_rules
+	// D10); this name puts the names right after the descriptions, as in the original, so that the
+	// loop's end address (the end of the descriptions) is the same symbol on both sides.
+	static sThunderNames s_namesTable;
 	static sThunderFiles s_files;
-	static sThunderDescs s_descs(s_names, s_files);
+	static sThunderDescs s_descs(s_namesTable, s_files);
 
 	cSoundManager* sound = FUN_004af2f0(1);
 	sSoundDesc* descs = &s_descs.m_a;
-	sName24* names = &s_names.m_a;
+	sName24* names = &s_namesTable.m_a;
 	for (i = 0; i < 3; i++) {
 		sound->VTable0x34(&descs[i], (cObject*) (void*) this, 0);
 		cSoundVoice* voice = sound->VTable0x44((cObject*) (void*) this, &names[i]);
