@@ -1703,7 +1703,7 @@ void cDisplay::FUN_004dbbe0()
 					FUN_004aeb10(&srcDesc, src);
 					FUN_004aeb10(&dstDesc, dst);
 					if (srcDesc.Size == dstDesc.Size) {
-						memcpy(dstRect.pBits, srcRect.pBits, srcDesc.Size);
+						COPY_VARS(dstRect.pBits, srcRect.pBits, srcDesc.Size, cubeCopy);
 					}
 					FUN_004aeaf0(dst);
 					FUN_004aeaf0(src);
@@ -1721,7 +1721,7 @@ void cDisplay::FUN_004dbbe0()
 				FUN_004aeb10(&srcDesc, src);
 				FUN_004aeb10(&dstDesc, dst);
 				if (srcDesc.Size == dstDesc.Size) {
-					memcpy(dstRect.pBits, srcRect.pBits, srcDesc.Size);
+					COPY_VARS(dstRect.pBits, srcRect.pBits, srcDesc.Size, texCopy);
 				}
 				FUN_004aeaf0(dst);
 				FUN_004aeaf0(src);
