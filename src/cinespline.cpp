@@ -7,8 +7,6 @@
 
 // GLOBAL: LEGORACERS2 0x532568
 const float c_cineSplineA = 7.0f;
-// GLOBAL: LEGORACERS2 0x53256c
-const float c_cineSplineB = -7.0f;
 
 // FUNCTION: LEGORACERS2 0x45db10
 sVec3* cUnk0x45dc40::FUN_0045db10(float p_t)
@@ -33,8 +31,8 @@ void cUnk0x45dc40::FUN_0045db50()
 	float z = p->m_z;
 	float f = 2.0f - m.m_m[1][2] * c_cineSplineA;
 	sVec3* point = reinterpret_cast<sVec3*>(reinterpret_cast<char*>(m_unk0x00->m_points) + (n - 1) * 0x20);
-	m.m_m[2][2] = m.m_m[2][2] * c_cineSplineB;
-	point->m_x = m.m_m[0][2] * c_cineSplineB + p->m_x;
+	m.m_m[2][2] = m.m_m[2][2] * -7.0f;
+	point->m_x = m.m_m[0][2] * -7.0f + p->m_x;
 	point->m_y = f + y;
 	point->m_z = z + m.m_m[2][2];
 	m_unk0x00->FUN_004d1aa0(n - 2, 1.0f, 0, 1);

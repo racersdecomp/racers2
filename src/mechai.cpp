@@ -172,13 +172,12 @@ int cMechAIObject::VTable0x18(float p_time)
 	}
 
 	m_tick++;
-	int zero = 0;
 	if (m_tick & 1) {
 		sMatrix33* matrix = m_car->GetMatrix();
 		sVec3 dir;
-		dir.m_x = matrix->m_m[0][2];
-		dir.m_y = matrix->m_m[1][2];
-		dir.m_z = matrix->m_m[2][2];
+		dir.m_x = matrix->FUN_inline_Get(2);
+		dir.m_y = matrix->FUN_inline_Get(5);
+		dir.m_z = matrix->FUN_inline_Get(8);
 		m_vel = m_car->m_unk0xc0;
 		if (m_supervisor->m_count > 0 && m_section != 0) {
 			m_lastSection = m_section;
@@ -228,6 +227,9 @@ int cMechAIObject::VTable0x18(float p_time)
 	}
 
 	switch (m_state) {
+	case 7:
+		FUN_0045a4e0();
+		break;
 	case 2:
 	case 5:
 	case 6:
@@ -237,46 +239,40 @@ int cMechAIObject::VTable0x18(float p_time)
 			m_unk0x26c = 0;
 		}
 		break;
-	case 7:
-		FUN_0045a4e0();
 	}
 
-	int state = m_state;
-	if (state != 0) {
-		if (state != 7 && m_supervisor->m_count > 0 && m_section != 0) {
-			if (m_lastSection == m_section && m_lastQuad == m_quad) {
-				m_unk0x2c0 += p_time;
-			}
-			else {
-				m_unk0x2c0 = 0.0f;
-			}
-		}
-
-		if (m_unk0x2c0 > g_unk2p5) {
-			m_input.m_steer = 0x7f;
-			m_input.m_flags &= 0xfe;
-			m_input.m_flags |= 4;
-			VTable0x60();
-			m_unk0x2c0 = 0.0f;
+	if (m_state != 0 && m_state != 7 && m_supervisor->m_count > 0 && m_section != 0) {
+		if (m_lastSection == m_section && m_lastQuad == m_quad) {
+			m_unk0x2c0 += p_time;
 		}
 		else {
-			FUN_00459ed0(p_time);
+			m_unk0x2c0 = 0.0f;
 		}
 	}
-	else {
+	if (m_state == 0) {
 		m_unk0x2a8 -= p_time;
 		if (m_unk0x2a8 < 0.0f) {
 			m_state = 1;
 			m_unk0x26c = 0;
 		}
 	}
+	else if (m_unk0x2c0 > g_unk2p5) {
+		m_input.m_steer = 0x7f;
+		m_input.SetBit0(0);
+		m_input.SetBit2(1);
+		VTable0x60();
+		m_unk0x2c0 = 0.0f;
+	}
+	else {
+		FUN_00459ed0(p_time);
+	}
 
 	if (m_unk0x2d8 > 0.0f) {
 		m_unk0x2d8 -= p_time;
-		return 1;
 	}
-
-	m_input.m_flags &= 0xf7;
+	else {
+		m_input.SetBit3(0);
+	}
 	return 1;
 }
 
@@ -461,52 +457,38 @@ void cAIAgent::FUN_0045a4e0()
 		m_unk0x2c0 = g_unk0x5790d4 * 0.2f + m_unk0x2c0;
 		m_dir = quad->m_pos;
 		sVec3 carPos = *m_car->GetPos();
-		float below = carPos.m_y - 4.0f;
-		m_dir.m_x = m_dir.m_x - carPos.m_x;
-		m_dir.m_y = m_dir.m_y - below;
-		m_dir.m_z = m_dir.m_z - carPos.m_z;
-		if (((m_dir.m_x * m_dir.m_x) + (m_dir.m_y * m_dir.m_y)) + (m_dir.m_z * m_dir.m_z) < 0.001f) {
+		carPos.m_y -= 4.0f;
+		m_dir -= carPos;
+		if (m_dir.FUN_inline_LengthSq() < 0.001f) {
 			m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 		}
 
 		float dist = m_dir.FUN_004a4c80();
-		float width;
-		if (quad->m_width1 <= quad->m_width0) {
-			width = quad->m_width1;
-		}
-		else {
-			width = quad->m_width0;
-		}
-
+		float width = (quad->m_width0 < (double) quad->m_width1) ? quad->m_width0 : quad->m_width1;
 		if (dist < width) {
 			m_state = 1;
 			m_unk0x2c0 = 0.0f;
 		}
 		else if (width * 4.0f > dist) {
-			float t = (dist - width) / (width * 3.0f);
+			dist = (dist - width) / (width * 3.0f);
 			sMatrix33* matrix = m_car->GetMatrix();
 			sVec3 fwd;
-			fwd.m_x = matrix->m_m[0][2];
-			fwd.m_y = matrix->m_m[1][2];
-			fwd.m_z = matrix->m_m[2][2];
+			fwd.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 			sVec3 track;
 			m_supervisor->FUN_004b67f0(&m_section, &m_quad, (float*) m_car->GetPos(), m_forward, (float*) &track, 0, fwd);
-			float inv = 1.0f - t;
-			track.m_x = inv * track.m_x;
-			track.m_y = inv * track.m_y;
-			track.m_z = inv * track.m_z;
-			m_dir.m_x = t * m_dir.m_x;
-			m_dir.m_y = t * m_dir.m_y;
-			m_dir.m_z = t * m_dir.m_z;
-			m_dir.m_x = track.m_x + m_dir.m_x;
-			m_dir.m_y = track.m_y + m_dir.m_y;
-			m_dir.m_z = track.m_z + m_dir.m_z;
+			track.m_x = (1.0f - dist) * track.m_x;
+			track.m_y = (1.0f - dist) * track.m_y;
+			track.m_z = (1.0f - dist) * track.m_z;
+			m_dir.m_x = dist * m_dir.m_x;
+			m_dir.m_y = dist * m_dir.m_y;
+			m_dir.m_z = dist * m_dir.m_z;
+			m_dir += track;
 		}
 	}
 
-	m_input.m_flags |= 1;
-	m_input.m_flags &= 0xfd;
-	m_input.m_flags &= 0xfb;
+	m_input.SetBit0(1);
+	m_input.SetBit1(0);
+	m_input.SetBit2(0);
 }
 
 // Choose which nearby object to avoid, see cAIController::FUN_00454070.

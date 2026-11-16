@@ -42,47 +42,43 @@ struct sWaterCourseRenderSub {
 	int m_unk0x1c; // 0x1c
 };
 
-// FUNCTION: LEGORACERS2 0x500290
-sWaterCourseDesc::sWaterCourseDesc()
-{
-	sName24 parent(g_unk0x553888);
-	sName24 name("NoName");
-	m_flags = 0;
-	m_name = name;
-	m_parentName = parent;
+// Four floats built as one temporary and copied (the description's colours).
+struct sWaterColour {
+	sWaterColour(float p_r, float p_g, float p_b, float p_a)
+	{
+		m_r = p_r;
+		m_g = p_g;
+		m_b = p_b;
+		m_a = p_a;
+	}
 
+	float m_r; // 0x00
+	float m_g; // 0x04
+	float m_b; // 0x08
+	float m_a; // 0x0c
+};
+
+// FUNCTION: LEGORACERS2 0x500290
+sWaterCourseDesc::sWaterCourseDesc() : m_head(0, sName24("NoName"), sName24(g_unk0x553888))
+{
 	m_origin.FUN_inline_Set(0.0f, 0.0f, 0.0f);
 	m_unk0x188 = 0;
 	m_unk0x194 = 0;
 	m_unk0x18c = 0;
 	m_numPoints = 8;
 
-	float x = -15.0f;
+	sVec3C p(-15.0f, 0.0f, 0.0f);
 	for (int i = 0; i < m_numPoints; i++) {
-		m_points[i].m_x = x;
-		m_points[i].m_y = 0.0f;
-		m_points[i].m_z = 0.0f;
+		*(sVec3*) &m_points[i].m_x = p;
 		m_points[i].m_length = 1.0f;
 		m_points[i].m_width = 5.0f;
-		x += 10.0f;
+		p += sVec3C(10.0f, 0.0f, 0.0f);
 	}
 
-	m_colour0[0] = 0.5f;
-	m_colour0[1] = 0.5f;
-	m_colour0[2] = 0.5f;
-	m_colour0[3] = 0.0f;
-	m_unk0x150[0] = 1.0f;
-	m_unk0x150[1] = 1.0f;
-	m_unk0x150[2] = 1.0f;
-	m_unk0x150[3] = 0.0f;
-	m_unk0x160[0] = 0.2f;
-	m_unk0x160[1] = 0.2f;
-	m_unk0x160[2] = 0.2f;
-	m_unk0x160[3] = 0.0f;
-	m_unk0x170[0] = 0.0f;
-	m_unk0x170[1] = 0.0f;
-	m_unk0x170[2] = 0.0f;
-	m_unk0x170[3] = 0.0f;
+	*(sWaterColour*) m_colour0 = sWaterColour(0.5f, 0.5f, 0.5f, 0.0f);
+	*(sWaterColour*) m_unk0x150 = sWaterColour(1.0f, 1.0f, 1.0f, 0.0f);
+	*(sWaterColour*) m_unk0x160 = sWaterColour(0.2f, 0.2f, 0.2f, 0.0f);
+	*(sWaterColour*) m_unk0x170 = sWaterColour(0.0f, 0.0f, 0.0f, 0.0f);
 	m_unk0x180 = 10.0f;
 	m_unk0x184 = 0;
 	m_unk0x188 = 0;

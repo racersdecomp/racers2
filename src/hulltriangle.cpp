@@ -322,14 +322,15 @@ void sHullHits::FUN_0050bc30(int p_i)
 	m_numC--;
 }
 
-// The sphere touches the edge a - b at the fraction p_t along it: adds an edge feature with the
-// interpolated normal. Returns 0 when the edge is already known or an edge of a feature triangle.
-// FUNCTION: LEGORACERS2 0x50bc70
-int FUN_0050bc70(sHullTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullVertex* p_b, float* p_unused2, sHullVertex* p_unused3, float p_t, sHullHits* p_hits)
+// Takes an edge feature slot for the edge a - b and returns its contact record, or 0 when the
+// edge is already known, is an edge of a feature triangle or the list is full (the original tests
+// the returned address for 0, so this was a function returning the record).
+inline sContact* FUN_inline_AddEdge(sHullHits* p_hits, sHullVertex* p_a, sHullVertex* p_b)
 {
 	if (p_hits->FUN_0050bef0(p_a, p_b) >= 0) {
 		return 0;
 	}
+
 	if (p_hits->FUN_0050bea0(p_a, p_b) >= 0) {
 		return 0;
 	}
@@ -338,41 +339,58 @@ int FUN_0050bc70(sHullTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullV
 	if (n >= 0x20) {
 		return 0;
 	}
-	int head = p_hits->m_unk0x2c0[0];
+
 	int idx = n;
-	if (head >= 0) {
-		idx = head;
+	if (p_hits->m_unk0x2c0[0] >= 0) {
+		idx = p_hits->m_unk0x2c0[0];
 		p_hits->m_unk0x2c0[0] = (int) p_hits->m_edges[idx].m_a;
 	}
+
 	p_hits->m_numC = n + 1;
 	p_hits->m_edges[idx].m_a = p_a;
 	p_hits->m_edges[idx].m_b = p_b;
 	p_hits->FUN_0050bf30(p_a, p_b);
+	return &p_hits->m_recsC[idx];
+}
 
-	sContact* rec = &p_hits->m_recsC[idx];
+// match-only: sHullVertex::FUN_0050c9b0 (p_out = a * (1 - t) + b * t) as 0x50bc70 expands it.
+inline void FUN_inline_Lerp(sHullVertex* p_out, sHullVertex* p_a, sHullVertex* p_b, float p_t)
+{
+	float m = 1.0f - p_t;
+	p_out->m_unk0x00.m_x = p_t * p_b->m_unk0x00.m_x + m * p_a->m_unk0x00.m_x;
+	p_out->m_unk0x00.m_y = p_t * p_b->m_unk0x00.m_y + m * p_a->m_unk0x00.m_y;
+	p_out->m_unk0x00.m_z = p_t * p_b->m_unk0x00.m_z + m * p_a->m_unk0x00.m_z;
+	p_out->m_unk0x0c.m_x = m * p_a->m_unk0x0c.m_x + p_t * p_b->m_unk0x0c.m_x;
+	p_out->m_unk0x0c.m_y = p_t * p_b->m_unk0x0c.m_y + m * p_a->m_unk0x0c.m_y;
+	p_out->m_unk0x0c.m_z = p_t * p_b->m_unk0x0c.m_z + m * p_a->m_unk0x0c.m_z;
+}
+
+// The sphere touches the edge a - b at the fraction p_t along it: adds an edge feature with the
+// interpolated normal. Returns 0 when the edge is already known or an edge of a feature triangle.
+// FUNCTION: LEGORACERS2 0x50bc70
+int FUN_0050bc70(sHullTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullVertex* p_b, float* p_unused2, sHullVertex* p_unused3, float p_t, sHullHits* p_hits)
+{
+	sContact* rec = FUN_inline_AddEdge(p_hits, p_a, p_b);
 	if (rec == 0) {
 		return 0;
 	}
+
 	FUN_inline_SetTriangle(rec, p_tri);
 
-	float m = 1.0f - p_t;
-	rec->m_unk0x00.m_x = p_t * p_b->m_unk0x00.m_x + m * p_a->m_unk0x00.m_x;
-	rec->m_unk0x00.m_y = p_t * p_b->m_unk0x00.m_y + m * p_a->m_unk0x00.m_y;
-	rec->m_unk0x00.m_z = p_t * p_b->m_unk0x00.m_z + m * p_a->m_unk0x00.m_z;
-	rec->m_unk0x0c.m_x = m * p_a->m_unk0x0c.m_x + p_t * p_b->m_unk0x0c.m_x;
-	rec->m_unk0x0c.m_y = p_t * p_b->m_unk0x0c.m_y + m * p_a->m_unk0x0c.m_y;
-	rec->m_unk0x0c.m_z = p_t * p_b->m_unk0x0c.m_z + m * p_a->m_unk0x0c.m_z;
+	sHullVertex v;
+	FUN_inline_Lerp(&v, p_a, p_b, p_t);
+	rec->m_unk0x00 = v.m_unk0x00;
+	rec->m_unk0x0c = v.m_unk0x0c;
 
 	float lenSq = rec->m_unk0x0c.FUN_00431ef0(rec->m_unk0x0c);
 	if (lenSq < 0.00001f) {
 		return 0;
 	}
-	float inv = 1.0f / -sqrtf(lenSq);
-	rec->m_unk0x0c.m_x *= inv;
-	rec->m_unk0x0c.m_y *= inv;
-	rec->m_unk0x0c.m_z *= inv;
+
+	float len = -sqrtf(lenSq);
+	rec->m_unk0x0c *= 1.0f / len;
 	rec->m_unk0x18 = rec->m_unk0x0c;
-	rec->m_unk0x24 = ((sSphere*) p_sphere)->FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x18);
+	rec->m_unk0x24 = ((sSphere*) p_sphere)->FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x0c);
 	return 1;
 }
 
@@ -943,36 +961,44 @@ int sHullTriangle::FUN_0050cba0(cUnk0x505300* p_box, float* p_axis, float* p_dep
 	}
 
 	sSatAxis* a = axes;
-	int i = 0;
+	int i;
 	*p_index = 0;
 	*p_depth = 10000000.0f;
-	do {
-		float maxE = a->m_max;
-		float radA = a->m_radius;
-		float radB = a->m_radius;
-		float minE = a->m_min;
-		if ((a->m_axis.m_x * m_normal.m_x + a->m_axis.m_z * m_normal.m_z) + a->m_axis.m_y * m_normal.m_y <= 0.0f) {
-			if (radB - minE < *p_depth - 0.001f) {
+	for (i = 0; i < 4; i++, a++) {
+		float sum = a->m_max + a->m_radius;
+		float diff = a->m_radius - a->m_min;
+		if ((a->m_axis.m_x * m_normal.m_x + a->m_axis.m_z * m_normal.m_z) + a->m_axis.m_y * m_normal.m_y > 0.0f) {
+			if (sum < *p_depth - 0.01f) {
 				*p_index = i;
-				*p_depth = radB - minE;
+				*p_depth = sum;
+				a->m_axis *= -1.0f;
 			}
-		} else if (maxE + radA < *p_depth - 0.01f) {
-			*p_index = i;
-			*p_depth = maxE + radA;
-			a->m_axis.m_x = a->m_axis.m_x * -1.0f;
-			a->m_axis.m_y = a->m_axis.m_y * -1.0f;
-			a->m_axis.m_z = a->m_axis.m_z * -1.0f;
 		}
-		i++;
-		a++;
-	} while (i < 4);
+		else if (*p_depth - 0.001f > diff) {
+			*p_index = i;
+			*p_depth = diff;
+		}
+	}
 
-	for (; i < 13; i++) {
-		float lenSq = a->m_axis.m_y * a->m_axis.m_y + a->m_axis.m_x * a->m_axis.m_x + a->m_axis.m_z * a->m_axis.m_z;
+	for (; i < 13; i++, a++) {
+		float sum = a->m_max + a->m_radius;
+		float diff = a->m_radius - a->m_min;
+		float z = a->m_axis.m_z;
+		float y = a->m_axis.m_y;
+		float x = a->m_axis.m_x;
+		float lenSq = (z * z + x * x) + y * y;
 		if (lenSq >= 0.0000001f) {
 			float inv = 1.0f / sqrtf(lenSq);
-			if (a->m_radius - a->m_min <= a->m_max + a->m_radius) {
-				float d = inv * (a->m_radius - a->m_min);
+			if (sum < diff) {
+				float d = inv * sum;
+				if (d < *p_depth - 0.001f) {
+					*p_index = i;
+					*p_depth = d;
+					a->m_axis *= -inv;
+				}
+			}
+			else {
+				float d = inv * diff;
 				if (d < *p_depth - 0.01f) {
 					*p_index = i;
 					*p_depth = d;
@@ -980,24 +1006,11 @@ int sHullTriangle::FUN_0050cba0(cUnk0x505300* p_box, float* p_axis, float* p_dep
 					a->m_axis.m_y = inv * a->m_axis.m_y;
 					a->m_axis.m_z = inv * a->m_axis.m_z;
 				}
-			} else {
-				float d = inv * (a->m_max + a->m_radius);
-				if (d < *p_depth - 0.001f) {
-					*p_index = i;
-					*p_depth = d;
-					inv = -inv;
-					a->m_axis.m_x = inv * a->m_axis.m_x;
-					a->m_axis.m_y = inv * a->m_axis.m_y;
-					a->m_axis.m_z = inv * a->m_axis.m_z;
-				}
 			}
 		}
-		a++;
 	}
 
-	p_axis[0] = axes[*p_index].m_axis.m_x;
-	p_axis[1] = axes[*p_index].m_axis.m_y;
-	p_axis[2] = axes[*p_index].m_axis.m_z;
+	*(sVec3*) p_axis = axes[*p_index].m_axis;
 	return 1;
 }
 
