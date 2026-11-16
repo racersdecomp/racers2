@@ -1,4 +1,5 @@
 #include "aicontroller.h"
+#include "engineconsts.h"
 
 #include "aitrack.h" // (u12's aisupervisor.h)
 #include "inputstate.h"
@@ -393,9 +394,9 @@ void cAIController::FUN_00453a60(float p_time)
 		}
 
 		sVec3 perp;
-		perp.m_z = 0.0f - qdir.m_x;
+		perp.m_z = g_unk0x52f2f0 - qdir.m_x;
 		perp.m_y = 0.0f;
-		perp.m_x = qdir.m_z - 0.0f;
+		perp.m_x = qdir.m_z - g_unk0x52f2f0;
 		perp.FUN_004a4c80();
 		float lat = perp.m_z * diff.m_z + perp.m_x * diff.m_x + perp.m_y * diff.m_y;
 		float ratio;
@@ -581,11 +582,11 @@ int cAIController::FUN_004541f0()
 
 	sVec3 perp;
 	sVec3 up;
-	perp.m_z = 0.0f - tp.m_x;
+	perp.m_z = g_unk0x52f2f0 - tp.m_x;
 	up.m_x = 0.0f;
 	up.m_y = 1.0f;
 	up.m_z = 0.0f;
-	perp.m_x = tp.m_z - 0.0f;
+	perp.m_x = tp.m_z - g_unk0x52f2f0;
 	perp.m_y = 0.0f;
 	perp.FUN_004a4c80();
 	float angle = g_pi * (1.0f / 180.0f);
@@ -669,11 +670,11 @@ int cAIController::FUN_004544a0()
 
 			sVec3 perp;
 			sVec3 axis;
-			perp.m_z = 0.0f - diff.m_x;
+			perp.m_z = g_unk0x52f2f0 - diff.m_x;
 			axis.m_x = 0.0f;
 			axis.m_y = 1.0f;
 			axis.m_z = 0.0f;
-			perp.m_x = diff.m_z - 0.0f;
+			perp.m_x = diff.m_z - g_unk0x52f2f0;
 			perp.m_y = 0.0f;
 			perp.FUN_004a4c80();
 			float angle = g_pi * (1.0f / 180.0f);

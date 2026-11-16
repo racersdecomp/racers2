@@ -318,6 +318,18 @@ static inline void FUN_inline_StoreContact(cContactBuffer* p_buf, const sContact
 	c->m_unk0x4a = (unsigned short) ((c->m_unk0x4a & ~1) | flag);
 }
 
+// The edge list's copy of the above: the original computes the contact's own plane offset through the
+// real sVec3 dot product call there (same value as the inline sum).
+static inline void FUN_inline_StoreContactEdge(cContactBuffer* p_buf, const sContact* p_src, const float* p_pos)
+{
+	sContact* c = &p_buf->m_contacts[p_buf->m_count];
+	*c = *p_src;
+	float d = c->m_unk0x0c.m_z * p_pos[2] + c->m_unk0x0c.m_y * p_pos[1] + c->m_unk0x0c.m_x * p_pos[0];
+	float own = c->m_unk0x00.FUN_00431ef0(c->m_unk0x0c);
+	int flag = own < d;
+	c->m_unk0x4a = (unsigned short) ((c->m_unk0x4a & ~1) | flag);
+}
+
 // FUNCTION: LEGORACERS2 0x4f97f0
 int cUnk0x4f9100::FUN_004f97f0(sSphere* p_sphere)
 {
@@ -407,7 +419,7 @@ int cUnk0x4f9100::FUN_004f97f0(sSphere* p_sphere)
 			for (i = 0; i < 0x20; i++) {
 				if ((int) hits.m_edges[i].m_a > 0x20) {
 					if (hits.m_edges[i].FUN_005071c0(hits.m_box, &hits.m_recsC[i])) {
-						FUN_inline_StoreContact(buf, &hits.m_recsC[i], pos);
+						FUN_inline_StoreContactEdge(buf, &hits.m_recsC[i], pos);
 						(*count)++;
 					}
 					added++;
@@ -439,9 +451,9 @@ void __stdcall FUN_004f9cb0(sContact* p_contacts, int* p_count)
 			int j;
 			for (j = 0; j < n; j++) {
 				if (!(p_contacts[j].m_unk0x4a & 1)) {
-					float dot = p_contacts[i].m_unk0x0c.m_y * p_contacts[j].m_unk0x0c.m_y +
-								p_contacts[j].m_unk0x0c.m_x * p_contacts[i].m_unk0x0c.m_x +
-								p_contacts[i].m_unk0x0c.m_z * p_contacts[j].m_unk0x0c.m_z;
+					float dot = (p_contacts[i].m_unk0x0c.m_z * p_contacts[j].m_unk0x0c.m_z +
+								 p_contacts[j].m_unk0x0c.m_x * p_contacts[i].m_unk0x0c.m_x) +
+								p_contacts[i].m_unk0x0c.m_y * p_contacts[j].m_unk0x0c.m_y;
 					if (dot < 0.0f) {
 						break;
 					}
@@ -548,7 +560,7 @@ int cUnk0x4f9100::FUN_004f9d50(cUnk0x505300* p_box)
 			for (i = 0; i < 0x20; i++) {
 				if ((int) hits.m_edges[i].m_a > 0x20) {
 					if (hits.m_edges[i].FUN_005071c0(hits.m_box, &hits.m_recsC[i])) {
-						FUN_inline_StoreContact(buf, &hits.m_recsC[i], pos);
+						FUN_inline_StoreContactEdge(buf, &hits.m_recsC[i], pos);
 						(*count)++;
 					}
 					added++;
