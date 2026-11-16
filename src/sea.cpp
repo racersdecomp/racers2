@@ -22,16 +22,21 @@ static inline float TileFloat(sTerrainTile* p_tile, int p_offset)
 }
 
 // Appends one vertex at the write pointer of the batch.
-static inline void AddVertex(cSea* p_sea, float p_x, float p_y, float p_z, float p_u, float p_v)
+// 95.0f, a constant of an earlier unit (stubs_game.cpp) that the original loads from there.
+extern const float g_unk0x535d04;
+
+// Texture coordinates of a sea vertex (copied as a pair).
+struct sSeaUv {
+	float m_u;
+	float m_v;
+};
+
+// Appends one vertex at the write cursor: position, colour, texture coordinates (struct copies).
+static inline void AddVertex(cSea* p_sea, const sVec3& p_pos, const sSeaUv& p_uv)
 {
-	float* vertex = (float*) p_sea->m_unk0x25c;
-	vertex[0] = p_x;
-	vertex[1] = p_y;
-	vertex[2] = p_z;
+	*(sVec3*) p_sea->m_unk0x25c = p_pos;
 	*(int*) (p_sea->m_unk0x25c + p_sea->m_unk0x250) = *(int*) p_sea->m_unk0x240;
-	float* uv = (float*) (p_sea->m_unk0x25c + p_sea->m_unk0x254);
-	uv[0] = p_u;
-	uv[1] = p_v;
+	*(sSeaUv*) (p_sea->m_unk0x25c + p_sea->m_unk0x254) = p_uv;
 	p_sea->m_unk0x25c += p_sea->m_unk0x258;
 }
 
@@ -291,38 +296,26 @@ void cSea::FUN_004fe700(sSeaCell* p_cell)
 		grid = &m_unk0x1e4[0];
 	}
 
-	if (m_unk0x218 < m_unk0x214 + grid->m_vertices || m_unk0x220 < m_unk0x21c + 2 + grid->m_indices) {
+	if (m_unk0x214 + grid->m_vertices > m_unk0x218 || m_unk0x21c + 2 + grid->m_indices > m_unk0x220) {
 		FUN_004fe600();
 	}
 
-	float y = m_unk0x230 + m_desc.m_level;
+	sVec3 pos;
+	pos.m_y = m_unk0x230 + m_desc.m_level;
 	int addVertices = grid->m_vertices;
 	int addIndices = grid->m_indices;
+	sSeaUv cellUv = *(sSeaUv*) &p_cell->m_u;
 	float stepX = p_cell->m_width * grid->m_stepX;
-	float z = p_cell->m_z;
+	pos.m_z = p_cell->m_z;
 	int columns = grid->m_columns;
-	float v = p_cell->m_v + m_unk0x23c;
 	float stepZ = p_cell->m_depth * grid->m_stepY;
-	float u0 = p_cell->m_u + m_unk0x238;
+	cellUv.m_u += m_unk0x238;
+	sSeaUv uv;
+	uv.m_v = cellUv.m_v + m_unk0x23c;
 	float du = stepX * m_unk0x224;
 	float dv = stepZ * m_unk0x224;
 	if (type < 2) {
-		if ((p_cell->m_flags & 0x10) == 0) {
-			m_unk0x240[3] = 0xff;
-			for (int row = grid->m_rows; row > 0; row--) {
-				float x = p_cell->m_x;
-				float u = u0;
-				for (int column = columns; column > 0; column--) {
-					AddVertex(this, x, y, z, u, v);
-					x += stepX;
-					u += du;
-				}
-
-				z += stepZ;
-				v += dv;
-			}
-		}
-		else {
+		if (p_cell->m_flags & 0x10) {
 			int tileX = p_cell->m_tileX;
 			int tileY = p_cell->m_tileY;
 			int halfColumns = columns >> 1;
@@ -334,40 +327,56 @@ void cSea::FUN_004fe700(sSeaCell* p_cell)
 				heights[1] = *(unsigned short**) ((char*) m_unk0x248->FUN_004ca850(tileX + 1, tileY) + 0xd0);
 				int rowOffset = 0;
 				for (int row = 0; row < halfRows; row++) {
-					float x = p_cell->m_x;
-					float u = u0;
+					pos.m_x = p_cell->m_x;
+					uv.m_u = cellUv.m_u;
 					for (int half = 0; half < 2; half++) {
 						unsigned short* height = (unsigned short*) ((char*) heights[half] + rowOffset);
-						for (int column = halfColumns + half; column > 0; column--) {
-							float depth = y - (float) *height * m_unk0x228;
-							if (((unsigned int&) depth & 0x80000000) == 0) {
-								if (depth <= m_unk0x234) {
-									depth = depth * 95.0f;
-									int alpha = FUN_inline_FloatToInt(depth);
-									m_unk0x240[3] = (char) alpha + 0x40;
-								}
-								else {
-									m_unk0x240[3] = 0xff;
-								}
-							}
-							else {
+						for (int column = halfColumns; column > 0; column--) {
+							float depth = pos.m_y - (float) *height * m_unk0x228;
+							if (((unsigned int&) depth & 0x80000000) != 0) {
 								m_unk0x240[3] = 0x40;
 							}
+							else if (depth > m_unk0x234) {
+								m_unk0x240[3] = 0xff;
+							}
+							else {
+								depth = depth * g_unk0x535d04;
+								int alpha = FUN_inline_FloatToInt(depth);
+								m_unk0x240[3] = (char) alpha + 0x40;
+							}
 
-							AddVertex(this, x, y, z, u, v);
-							x += stepX;
-							u += du;
+							AddVertex(this, pos, uv);
+							pos.m_x += stepX;
+							uv.m_u += du;
 							height += 4;
 						}
+
+						halfColumns++;
 					}
 
-					z += stepZ;
-					v += dv;
+					halfColumns -= 2;
+					pos.m_z += stepZ;
+					uv.m_v += dv;
 					rowOffset += stride * 8;
 				}
 
 				halfRows++;
 				tileY++;
+			}
+		}
+		else {
+			m_unk0x240[3] = 0xff;
+			for (int row = grid->m_rows; row > 0; row--) {
+				pos.m_x = p_cell->m_x;
+				uv.m_u = cellUv.m_u;
+				for (int column = columns; column > 0; column--) {
+					AddVertex(this, pos, uv);
+					pos.m_x += stepX;
+					uv.m_u += du;
+				}
+
+				pos.m_z += stepZ;
+				uv.m_v += dv;
 			}
 		}
 	}
@@ -378,27 +387,25 @@ void cSea::FUN_004fe700(sSeaCell* p_cell)
 		unsigned char c3 = p_cell->m_colour[3];
 		int right = c1 << 16;
 		int left = c0 << 16;
-		float stepLeft = grid->m_stepY;
-		float stepRight = grid->m_stepY;
+		int dLeft = FUN_inline_FloatToInt((float) ((c2 - c0) << 16) * grid->m_stepY);
+		int dRight = FUN_inline_FloatToInt((float) ((c3 - c1) << 16) * grid->m_stepY);
 		for (int row = grid->m_rows; row > 0; row--) {
-			float x = p_cell->m_x;
-			float stepAlpha = grid->m_stepX;
-			if (columns > 0) {
-				int alpha = left;
-				float u = u0;
-				for (int column = columns; column > 0; column--) {
-					m_unk0x240[3] = (unsigned char) (alpha >> 16);
-					AddVertex(this, x, y, z, u, v);
-					x += stepX;
-					alpha += FUN_inline_FloatToInt((float) (right - left) * stepAlpha);
-					u += du;
-				}
+			uv.m_u = cellUv.m_u;
+			pos.m_x = p_cell->m_x;
+			int dAlpha = FUN_inline_FloatToInt((float) (right - left) * grid->m_stepX);
+			int alpha = left;
+			for (int column = columns; column > 0; column--) {
+				m_unk0x240[3] = (unsigned char) (alpha >> 16);
+				AddVertex(this, pos, uv);
+				pos.m_x += stepX;
+				alpha += dAlpha;
+				uv.m_u += du;
 			}
 
-			z += stepZ;
-			left += FUN_inline_FloatToInt((float) (int) ((c2 - c0) * 0x10000) * stepLeft);
-			right += FUN_inline_FloatToInt((float) (int) ((c3 - c1) * 0x10000) * stepRight);
-			v += dv;
+			pos.m_z += stepZ;
+			left += dLeft;
+			right += dRight;
+			uv.m_v += dv;
 		}
 	}
 

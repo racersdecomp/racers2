@@ -54,23 +54,23 @@ void cAnimTrack::FUN_004f68f0(float p_dt, int p_flag)
 	float frames = m_entry->m_unk0x130;
 	float step = m_entry->m_unk0x138 * m_speed * p_dt;
 	if (step != 0.0f) {
-		float pos = m_pose.m_frame + step;
+		float pos = step + m_pose.m_frame;
 		if (pos < 0.0f) {
 			do {
 				pos += frames;
 			} while (pos < 0.0f);
 		}
 
-		if (frames <= pos) {
+		if (pos >= frames) {
 			do {
 				pos -= frames;
-			} while (frames <= pos);
+			} while (pos >= frames);
 		}
 
 		m_pose.m_frame = pos;
 		if (m_weight != 0.0f) {
 			int frame = FUN_inline_FloatToInt(pos);
-			if (pos < (float) frame) {
+			if ((float) frame > pos) {
 				frame--;
 			}
 
@@ -85,21 +85,14 @@ void cAnimTrack::FUN_004f68f0(float p_dt, int p_flag)
 			int stride = entry->m_unk0x134;
 			if (next == frame) {
 				float* a = (float*) (base + stride * frame);
-				if (!(entry->m_unk0x124 & 1)) {
-					m_pose.m_pos = *(sVec3*) a;
-					m_pose.m_unk0x10.m_x = 0.0f;
-					m_pose.m_unk0x10.m_y = 0.0f;
-					m_pose.m_unk0x10.m_z = 0.0f;
+				if (entry->m_unk0x124 & 1) {
+					m_pose.m_pos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+					m_pose.m_unk0x10 = *(sVec3*) (a + 3);
+					m_pose.m_unk0x10 *= m_speed;
 				}
 				else {
-					float speed = m_speed;
-					m_pose.m_pos.m_x = 0.0f;
-					m_pose.m_pos.m_y = 0.0f;
-					m_pose.m_pos.m_z = 0.0f;
-					m_pose.m_unk0x10 = *(sVec3*) (a + 3);
-					m_pose.m_unk0x10.m_x = speed * m_pose.m_unk0x10.m_x;
-					m_pose.m_unk0x10.m_y = speed * m_pose.m_unk0x10.m_y;
-					m_pose.m_unk0x10.m_z = speed * m_pose.m_unk0x10.m_z;
+					m_pose.m_pos = *(sVec3*) a;
+					m_pose.m_unk0x10 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 				}
 
 				if (p_flag) {
@@ -115,24 +108,10 @@ void cAnimTrack::FUN_004f68f0(float p_dt, int p_flag)
 			else {
 				float* a = (float*) (base + stride * frame);
 				float* b = (float*) (base + stride * next);
-				if (!(entry->m_unk0x124 & 1)) {
-					float w2 = 1.0f - w;
-					m_pose.m_pos.m_x = w2 * b[0] + w * a[0];
-					m_pose.m_pos.m_y = w2 * b[1] + w * a[1];
-					m_pose.m_pos.m_z = w2 * b[2] + w * a[2];
-					m_pose.m_unk0x10.m_x = 0.0f;
-					m_pose.m_unk0x10.m_y = 0.0f;
-					m_pose.m_unk0x10.m_z = 0.0f;
-				}
-				else {
+				if (entry->m_unk0x124 & 1) {
 					float end = pos + step;
-					sVec3 sum;
-					m_pose.m_pos.m_x = 0.0f;
-					sum.m_x = 0.0f;
-					m_pose.m_pos.m_y = 0.0f;
-					sum.m_y = 0.0f;
-					sum.m_z = 0.0f;
-					m_pose.m_pos.m_z = 0.0f;
+					m_pose.m_pos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+					sVec3 sum = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 					p_dt = pos;
 					if (pos < end) {
 						do {
@@ -143,13 +122,13 @@ void cAnimTrack::FUN_004f68f0(float p_dt, int p_flag)
 
 							int index = FUN_inline_FloatToInt(p_dt);
 							float whole = (float) index;
-							if (p_dt < whole) {
+							if (whole > p_dt) {
 								whole -= 1.0f;
 								index--;
 							}
 
 							float left = (whole + 1.0f) - p_dt;
-							if (left < span) {
+							if (span > left) {
 								span = left;
 							}
 
@@ -165,10 +144,20 @@ void cAnimTrack::FUN_004f68f0(float p_dt, int p_flag)
 						} while (p_dt < end);
 					}
 
-					float scale = m_speed / step;
-					m_pose.m_unk0x10.m_x = scale * sum.m_x;
-					m_pose.m_unk0x10.m_y = sum.m_y * scale;
-					m_pose.m_unk0x10.m_z = sum.m_z * scale;
+					sum *= m_speed / step;
+					m_pose.m_unk0x10 = sum;
+				}
+				else {
+					sVec3 p;
+					p.m_x = w * a[0];
+					p.m_y = w * a[1];
+					p.m_z = w * a[2];
+					float w2 = 1.0f - w;
+					p.m_x = w2 * b[0] + p.m_x;
+					p.m_y = w2 * b[1] + p.m_y;
+					p.m_z = w2 * b[2] + p.m_z;
+					m_pose.m_pos = p;
+					m_pose.m_unk0x10 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 				}
 
 				if (p_flag) {
@@ -202,6 +191,7 @@ void cAnimTrack::FUN_004f68f0(float p_dt, int p_flag)
 		}
 	}
 }
+
 
 // FUNCTION: LEGORACERS2 0x4f6dc0
 void cAnimTrack::FUN_004f6dc0()
