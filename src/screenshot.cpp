@@ -120,16 +120,13 @@ void FUN_004bb210()
 	int found = 0;
 	char path[0x80];
 	char name[0x20];
-	while (1) {
+	for (; number < 1000;) {
 		strcpy(path, g_unk0x679ef8.m_name);
 		sprintf(name, "\\Photo%03d.bmp", number++);
 		strcat(path, name);
 
 		if (!cFile::FUN_004a2300(path)) {
 			found = 1;
-			break;
-		}
-		if (number >= 1000) {
 			break;
 		}
 	}
