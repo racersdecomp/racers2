@@ -50,7 +50,8 @@ void cSplineSkeleton::FUN_004a2f10()
 			FUN_inline_SyncBody(body);
 			float len = m_spline->m_length;
 			m_length = len;
-			len = len * *(float*) &m_unk0xb4;
+			float* scale = (float*) &m_unk0xb4;
+			len = len * *scale;
 			m_unk0xbc = 1;
 			m_unk0x98 = len * 0.01f;
 			if (((cSplineTarget*) m_target)->m_unk0x1e4) {
