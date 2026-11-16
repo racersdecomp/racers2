@@ -150,3 +150,4 @@
 0x40f7e0 write global 0x55e3c0
 0x41b0d0 call #8 arg 0 orig 0x8 / ours 0x1
 0x412dd0 stores differ by the same bit flip 0x1 (orig xor ours) in many trials e.g. write arena 0x3f204018: orig 0x382 / ours 0x383
+0x4fed90 stores differ by the same bit flip 0x80000000 (orig xor ours) in many trials e.g. write arena 0x3f290384: orig 0x4 / ours 0x80000004

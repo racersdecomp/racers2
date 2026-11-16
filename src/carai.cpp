@@ -399,16 +399,10 @@ void cCarAIObject::FUN_00458e70(int p_flag)
 		} while (n != 0);
 	}
 	float quarter = m_unk0x250 * 0.25f;
-	if ((near2 * 10.0f + far2 * 5.0f) * k_unk0x532208 > quarter + m_unk0x240 * 0.25f) {
+	float limit = quarter + m_unk0x240 * 0.25f;
+	if ((near2 * 10.0f + far2 * 5.0f) * k_unk0x532208 > limit) {
 		m_unk0x5c.SetBit3(1);
 		if (p_flag != 0) {
-			int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
-			int cmp2_d1 = 1; // match-only
-			int cmp2_d2 = 2; // match-only
-			int cmp2_d3 = 3; // match-only
-			int cmp2_d4 = 4; // match-only
-			int cmp2_d5 = 5; // match-only
-			int cmp2_d6 = 6; // match-only
 			cRandom* r = FUN_004b99b0();
 			if (r->m_unk0x48 != 0 && FUN_inline_RandFloat(r) >= 0.3f) {
 				r = FUN_004b99b0();
