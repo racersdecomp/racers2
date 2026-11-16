@@ -192,18 +192,19 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 	unsigned int bPos = f->m_bShift;
 	unsigned int aPos = f->m_aShift;
 	int bytes = f->m_bytes;
-	int rows = p_source->m_height >> p_level;
-	int width = p_source->m_width >> p_level;
+	unsigned int rows = p_source->m_height >> (short) p_level;
+	unsigned int width = p_source->m_width >> (short) p_level;
+	int pixelBytes = p_source->m_bpp >> 3;
 	unsigned char* src;
-	if (p_source->m_levels < 2) {
-		src = (unsigned char*) p_source->m_data;
-	}
-	else {
+	if (p_source->m_levels > 1) {
 		int offset = 0;
 		for (int i = 0; i < p_level; i++) {
-			offset += (p_source->m_width >> i) * (p_source->m_height >> i) * (p_source->m_bpp >> 3);
+			offset += (p_source->m_width >> (short) i) * (p_source->m_height >> (short) i) * pixelBytes;
 		}
 		src = (unsigned char*) p_source->m_data + offset;
+	}
+	else {
+		src = (unsigned char*) p_source->m_data;
 	}
 	unsigned char* dst = (unsigned char*) p_rect->pBits;
 	int skip = p_rect->Pitch - width * bytes;
@@ -211,7 +212,8 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 	switch (p_source->m_kind) {
 	case 0:
 		// the pixel loops below are hand-written assembly in the original
-		if (bytes == 2) {
+		switch (bytes) {
+		case 2:
 			__asm {
 				mov esi, src
 				mov edi, dst
@@ -253,8 +255,8 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 				dec edx
 				jne rgba2Row
 			}
-		}
-		else if (bytes == 4) {
+			break;
+		case 4:
 			__asm {
 				mov esi, src
 				mov edi, dst
@@ -296,10 +298,12 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 				dec edx
 				jne rgba4Row
 			}
+			break;
 		}
 		break;
 	case 1:
-		if (bytes == 2) {
+		switch (bytes) {
+		case 2:
 			__asm {
 				mov esi, src
 				mov edi, dst
@@ -341,8 +345,8 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 				dec edx
 				jne bgra2Row
 			}
-		}
-		else if (bytes == 4) {
+			break;
+		case 4:
 			__asm {
 				mov esi, src
 				mov edi, dst
@@ -384,6 +388,7 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 				dec edx
 				jne bgra4Row
 			}
+			break;
 		}
 		break;
 	case 2: {
@@ -399,8 +404,8 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 			mov ecx, bShift
 			shr ebx, cl
 			mov ecx, bPos
-			shl ebx, cl
 			movzx eax, byte ptr [esi + 1]
+			shl ebx, cl
 			mov ecx, gShift
 			shr eax, cl
 			mov ecx, gPos
@@ -424,7 +429,8 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 			dec edx
 			jne palLoop
 		}
-		if (bytes == 2) {
+		switch (bytes) {
+		case 2:
 			__asm {
 				lea ebx, palette
 				mov esi, src
@@ -446,8 +452,8 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 				dec edx
 				jne pal2Row
 			}
-		}
-		else if (bytes == 4) {
+			break;
+		case 4:
 			__asm {
 				lea ebx, palette
 				mov esi, src
@@ -469,6 +475,7 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 				dec edx
 				jne pal4Row
 			}
+			break;
 		}
 		break;
 	}
@@ -860,20 +867,64 @@ void cDisplay::FUN_004d9b70(sTextureSource* p_source)
 	// Expands 16-bit (X1R5G5B5, bit 15 set = transparent) or 24-bit pixels to 32 bits in place,
 	// all mip levels, working backwards from the end of the buffer. The two pixel loops are
 	// hand-written assembly in the original.
-	int total;
-	short i;
 	int bpp = p_source->m_bpp;
 	switch (bpp) {
-	case 16: {
-		total = 0;
-		for (i = 0; i < p_source->m_levels; i++) {
+	case 24: {
+		int total = 0;
+		int levels = p_source->m_levels;
+		for (int i = 0; i < levels; i++) {
 			int h = p_source->m_height;
 			int w = p_source->m_width;
-			total += (h >> i) * (w >> i);
+			total += (w >> (short) i) * (h >> (short) i);
 		}
-		int count = total;
-		short* src = (short*) p_source->m_data + count - 1;
-		unsigned int* dst = (unsigned int*) p_source->m_data + count - 1;
+		int count;
+		unsigned char* src;
+		unsigned int* dst;
+		// match-only: the original compares the level count with 1 here and does not use the
+		// result; two identical arms reproduce the left-over compare (they are merged)
+		if (p_source->m_levels == 1) {
+			count = total;
+			src = (unsigned char*) p_source->m_data + count * 3 - 3;
+			dst = (unsigned int*) p_source->m_data + count - 1;
+		}
+		else {
+			count = total;
+			src = (unsigned char*) p_source->m_data + count * 3 - 3;
+			dst = (unsigned int*) p_source->m_data + count - 1;
+		}
+		// original hand-written asm
+		__asm {
+			mov esi, src
+			mov edi, dst
+			mov edx, count
+		expand24:
+			mov eax, [esi]
+			sub esi, 3
+			or eax, 0xff000000
+			mov [edi], eax
+			sub edi, 4
+			dec edx
+			jne expand24
+		}
+		break;
+	}
+	case 16: {
+		int count = 0;
+		int levels = p_source->m_levels;
+		for (int i = 0; i < levels; i++) {
+			count += (p_source->m_height >> (short) i) * (p_source->m_width >> (short) i);
+		}
+		short* src;
+		unsigned int* dst;
+		// match-only: identical arms, as in case 24 (here ours does not merge them)
+		if (p_source->m_levels == 1) {
+			src = (short*) p_source->m_data + count - 1;
+			dst = (unsigned int*) p_source->m_data + count - 1;
+		}
+		else {
+			src = (short*) p_source->m_data + count - 1;
+			dst = (unsigned int*) p_source->m_data + count - 1;
+		}
 		// original hand-written asm
 		__asm {
 			mov esi, src
@@ -900,33 +951,6 @@ void cDisplay::FUN_004d9b70(sTextureSource* p_source)
 			sub edi, 4
 			dec count
 			jne expand16
-			mov ebx, p_source
-		}
-		break;
-	}
-	case 24: {
-		total = 0;
-		for (i = 0; i < p_source->m_levels; i++) {
-			int h = p_source->m_height;
-			int w = p_source->m_width;
-			total += (w >> i) * (h >> i);
-		}
-		int count = total;
-		unsigned char* src = (unsigned char*) p_source->m_data + count * 3 - 3;
-		unsigned int* dst = (unsigned int*) p_source->m_data + count - 1;
-		// original hand-written asm
-		__asm {
-			mov esi, src
-			mov edi, dst
-			mov edx, count
-		expand24:
-			mov eax, [esi]
-			sub esi, 3
-			or eax, 0xff000000
-			mov [edi], eax
-			sub edi, 4
-			dec edx
-			jne expand24
 		}
 		break;
 	}
