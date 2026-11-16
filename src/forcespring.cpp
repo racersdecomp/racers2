@@ -57,7 +57,8 @@ int cForceConstraint::FUN_004fbab0()
 	sVec3 sep;
 	FUN_004cd870(&sep);
 	sVec3* dir = &m_unk0xc0;
-	float dist = sep.m_y * dir->m_y + sep.m_z * dir->m_z + sep.m_x * dir->m_x;
+	// rt6: the chains below are written with the original's grouping (race culprit)
+	float dist = ((sep.m_y * dir->m_y) + (sep.m_z * dir->m_z)) + (sep.m_x * dir->m_x);
 	if (0.0f <= dist) {
 		sVec3 rel;
 		FUN_004cd8c0(&rel);
@@ -66,7 +67,7 @@ int cForceConstraint::FUN_004fbab0()
 		push.m_x = 0.0f;
 		push.m_y = 0.0f;
 		push.m_z = 0.0f;
-		float v = rel.m_z * dir->m_z + rel.m_y * dir->m_y + rel.m_x * dir->m_x;
+		float v = ((rel.m_z * dir->m_z) + (rel.m_y * dir->m_y)) + (rel.m_x * dir->m_x);
 		sep.m_x = dir->m_x * v;
 		sep.m_y = dir->m_y * v;
 		sep.m_z = dir->m_z * v;
@@ -102,9 +103,9 @@ int cForceConstraint::FUN_004fbab0()
 			pz = sep.m_z * -7.0f;
 		}
 
-		push.m_x = px + dir->m_x * k + push.m_x;
-		push.m_y = push.m_y + dir->m_y * k + py;
-		push.m_z = k * dir->m_z + push.m_z + pz;
+		push.m_x = px + ((dir->m_x * k) + push.m_x);
+		push.m_y = (push.m_y + (dir->m_y * k)) + py;
+		push.m_z = ((k * dir->m_z) + push.m_z) + pz;
 		FUN_004cdc60(&m_unk0x5c, &push, dir);
 
 		float mass = AT(float, m_ends[1].m_body, 0x50);
@@ -119,7 +120,7 @@ int cForceConstraint::FUN_004fbab0()
 			return 0;
 		}
 
-		float scale = (float) sqrt((m_unk0x5c.m_z * m_unk0x5c.m_z + m_unk0x5c.m_y * m_unk0x5c.m_y + m_unk0x5c.m_x * m_unk0x5c.m_x) / lengthSq) * mass0;
+		float scale = (float) sqrt((((m_unk0x5c.m_x * m_unk0x5c.m_x) + (m_unk0x5c.m_y * m_unk0x5c.m_y)) + (m_unk0x5c.m_z * m_unk0x5c.m_z)) / lengthSq) * mass0;
 		rel.m_x = scale * rel.m_x;
 		rel.m_y = rel.m_y * scale;
 		rel.m_z = rel.m_z * scale;

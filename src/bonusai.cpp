@@ -1,4 +1,5 @@
 #include "bonusai.h"
+#include "engineconsts.h"
 
 #include "maths.h"
 #include <math.h>
@@ -242,9 +243,9 @@ void cBonusAIObject::FUN_00455070(float p_time)
 		toNode -= *m_unk0x58->m_body.VTable0x14();
 		toNode.m_y = 0.0f;
 		sVec3 side;
-		side.m_x = node->m_dir.m_z - 0.0f;
+		side.m_x = node->m_dir.m_z - g_unk0x52f2f0;
 		side.m_y = 0.0f;
-		side.m_z = 0.0f - node->m_dir.m_x;
+		side.m_z = g_unk0x52f2f0 - node->m_dir.m_x;
 		side.FUN_004a4c80();
 		float lateral = side.m_z * toNode.m_z + side.m_x * toNode.m_x + side.m_y * toNode.m_y;
 		if (lateral >= 0.0f) {
