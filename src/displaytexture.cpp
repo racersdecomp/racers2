@@ -557,6 +557,18 @@ int cDisplay::FUN_004d9160(cTexture* p_texture)
 	return 1;
 }
 
+// Bytes of all the mip levels together.
+inline int FUN_inline_TexSize(const sTextureSource* p_image)
+{
+	int bytes = p_image->m_bpp >> 3;
+	int size = 0;
+	for (int i = 0; i < p_image->m_levels; i++) {
+		size += FUN_inline_TexHeight(p_image, i) * FUN_inline_TexWidth(p_image, i) * bytes;
+	}
+
+	return size;
+}
+
 // FUNCTION: LEGORACERS2 0x4d92a0
 int cDisplay::FUN_004d92a0(cTexture* p_texture, sTextureSource* p_source, int p_mode)
 {
@@ -564,43 +576,42 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, sTextureSource* p_source, int p_
 	// source mip level has the texture's size, the image is first rescaled into a temporary copy.
 	sTextureSource image = *p_source;
 	int levels = p_source->m_levels;
+	int srcWidth = p_source->m_width;
+	int srcHeight = p_source->m_height;
 	int start = 0;
 	if ((p_texture->m_d3dFlags & 0x20) == 0x20) {
 		start = 1;
 	}
+
 	short width = p_texture->m_width;
-	if (width != p_source->m_width >> start || p_texture->m_height != p_source->m_height >> start) {
+	if (width != srcWidth >> start || p_texture->m_height != srcHeight >> start) {
 		int i;
-		int shift = start;
-		for (i = 0; i < levels; i++, shift++) {
-			if (width == p_source->m_width >> shift && p_texture->m_height == p_source->m_height >> shift) {
+		for (i = 0; i < levels; i++) {
+			if (width == p_source->m_width >> (start + i) && p_texture->m_height == p_source->m_height >> (start + i)) {
 				start += i;
 				break;
 			}
 		}
+
 		if (i == levels) {
-			short w = width << start;
-			short h = p_texture->m_height << start;
-			image.m_width = w;
-			image.m_height = h;
+			image.m_width = width << start;
+			image.m_height = p_texture->m_height << start;
 			int n = 0;
-			for (int s = w < h ? w : h; s > 0; s >>= 1) {
+			for (int s = image.m_width < image.m_height ? image.m_width : image.m_height; s > 0; s >>= 1) {
 				n++;
 			}
+
 			n &= 0xff;
 			if (levels > n) {
 				levels = n;
 			}
+
 			image.m_levels = levels;
-			unsigned int bytes = image.m_bpp >> 3;
-			unsigned int size = 0;
-			for (i = 0; i < (levels & 0xff); i++) {
-				size += (h >> i) * (w >> i) * bytes;
-			}
-			image.m_data = cMemManager::GetInstance()->FUN_004a40d0(size, "Temporary scaled bitmap");
+			image.m_data = cMemManager::GetInstance()->FUN_004a40d0(FUN_inline_TexSize(&image), "Temporary scaled bitmap");
 			FUN_004d8950(p_source, &image);
 		}
 	}
+
 	IDirect3DSurface8* surface;
 	D3DLOCKED_RECT rect;
 	int level;
@@ -621,6 +632,9 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, sTextureSource* p_source, int p_
 			break;
 		case 5:
 			face = D3DCUBEMAP_FACE_NEGATIVE_Z;
+			break;
+		case 0:
+			face = D3DCUBEMAP_FACE_POSITIVE_X;
 			break;
 		default:
 			face = D3DCUBEMAP_FACE_POSITIVE_X;
@@ -645,7 +659,7 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, sTextureSource* p_source, int p_
 			surface->Release();
 		}
 	}
-	if (image.m_data != p_source->m_data) {
+	if (image.m_data != FUN_inline_TexLevel(p_source, 0)) {
 		cMemManager::GetInstance()->Free(image.m_data);
 	}
 	return 1;
