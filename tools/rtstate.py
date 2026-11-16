@@ -125,9 +125,10 @@ def speed(v, ix, r=0):
 
 
 # (rt8) cRandom's COSMETIC generators, never compared: m_float1 (rng1, +0x24) and m_int1 (rng3, +0x3c). Their draw
-# count differs between zero-hook runs of the same build (two families, no code change); the trigger is not pinned
-# down - most likely real-time audio (rt4: "follows sound playback"; e.g. the voice-line pick in cTextBoxManager draws
-# m_int1), which the fixed-step clock does not virtualise. The game
+# count differed between zero-hook runs of the same build (two families, no code change). One cause found (rt8):
+# the game draws only while GetActiveWindow() is its window, so focus changes skipped draw-time code (particles etc.
+# draw cosmetic randoms); lr2hook now reports the game window as active in fixed-step runs. Other real-time sources
+# (audio playback: rt4 "follows sound playback") are not virtualised, so the columns stay excluded. The game
 # itself treats them as cosmetic: cGameManager saves / restores only m_float0 / m_int0 (rng / rng2, +0x40/+0x44, the
 # gameplay generators used by the AI, pickups, corkscrew); m_float1 / m_int1 feed particles, camera shake, minifig
 # idle animations, HUD icons, voice picks. Any gameplay consequence of a cosmetic draw still shows in the compared
