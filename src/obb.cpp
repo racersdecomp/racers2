@@ -255,7 +255,7 @@ int cUnk0x505300::FUN_00505630(float* p_sphere, int p_flag)
 			rel.m_y = s * f[10] + rel.m_y;
 			rel.m_z = s * f[11] + rel.m_z;
 		}
-		float lenSq = rel.m_z * rel.m_z + rel.m_y * rel.m_y + vx * vx;
+		float lenSq = (rel.m_z * rel.m_z + rel.m_y * rel.m_y) + vx * vx;
 		if (lenSq > p_sphere[4]) {
 			return 0;
 		}

@@ -567,6 +567,74 @@ struct sModelIndexInfo {
 	int m_count; // number of indices
 };
 
+// A bitmap entry of the model file.
+// SIZE 0x108
+struct sModelBitmap {
+	char m_name[0x100]; // 0x000
+	int m_type;         // 0x100
+	int m_shared;       // 0x104 index of the bitmap this one shares with (itself: none)
+};
+
+// sVec3 with the (x, y, z) constructor inline (camera.h's sVec3C; 0x404100 is its out-of-line copy, which
+// the bounds code below calls as sVec3InitCB).
+struct sVec3Inl : public sVec3 {
+	sVec3Inl() {}
+	sVec3Inl(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
+// The loader clears the blend flag of the compact material record before reading it: the record type
+// has an inline constructor in the original. Kept local: the same constructor in model.h's
+// sMaterialParams (0x4c81e0 gains 2.5 with it) shifts the header's declaration count and flips the
+// file-context tie of 0x450e70 (G10).
+struct sMaterialParamsRead : public sMaterialParams {
+	sMaterialParamsRead() { m_blend = 0; }
+};
+
+// The box of a model as stored in the file: two opposite corners and the translation applied after
+// the rotation about y.
+struct sModelBoundsRecord {
+	float m_box[6];      // 0x00 x0, y0, z0, x1, y1, z1
+	sVec3 m_translation; // 0x18
+};
+
+// Builds the eight corners, the centre and the radius from the file's record. The original has this
+// code inside the loader with every vector helper after the first CALLED: an inline member (nested
+// inline share, I2).
+struct sModelBoundsLoad : public sModelBounds {
+	void FUN_inline_Set(const sVec3& p_first, const sModelBoundsRecord& p_box, const sMatrix33& p_matrix);
+};
+
+#pragma inline_depth(0) // match-only: the original calls every vector helper in this body (I4 device for I7)
+inline void sModelBoundsLoad::FUN_inline_Set(const sVec3& p_first, const sModelBoundsRecord& p_box, const sMatrix33& p_matrix)
+{
+	m_corners[0] = p_first;
+	m_corners[1] = sVec3InitCB(p_box.m_box[0], p_box.m_box[1], p_box.m_box[2]);
+	m_corners[2] = sVec3InitCB(p_box.m_box[3], p_box.m_box[4], p_box.m_box[2]);
+	m_corners[3] = sVec3InitCB(p_box.m_box[3], p_box.m_box[1], p_box.m_box[2]);
+	m_corners[4] = sVec3InitCB(p_box.m_box[0], p_box.m_box[4], p_box.m_box[5]);
+	m_corners[5] = sVec3InitCB(p_box.m_box[0], p_box.m_box[1], p_box.m_box[5]);
+	m_corners[6] = sVec3InitCB(p_box.m_box[3], p_box.m_box[4], p_box.m_box[5]);
+	m_corners[7] = sVec3InitCB(p_box.m_box[3], p_box.m_box[1], p_box.m_box[5]);
+
+	for (int i = 0; i < 8; i++) {
+		m_corners[i].FUN_004a4e00(p_matrix);
+		m_corners[i] += p_box.m_translation;
+	}
+
+	m_centre = m_corners[6];
+	m_centre -= m_corners[1];
+	m_centre *= 0.5f;
+	m_radius = m_centre.FUN_00431ef0(m_centre) > 0.0f ? (float) sqrt(m_centre.FUN_00431ef0(m_centre)) : 0.0f;
+	m_centre += m_corners[1];
+	FUN_004a8ed0();
+}
+#pragma inline_depth()
+
 // Reads the model (MDL0 / MDL1 / MDL2) from the file: header, bounds, the bitmap and material
 // tables, then the geometry groups with their meshes (vertex and index buffers).
 // FUNCTION: LEGORACERS2 0x4a8140
@@ -576,9 +644,6 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 	int streamed = 0;
 	int local84 = 0; // running vertex total (never read)
 	int totalMeshes = 0;
-	int ignored;
-	int boundsFlag;
-	int chunkSize;
 	int numBitmaps;
 	int numMaterials;
 	int geoTag;
@@ -587,80 +652,52 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 
 	file->FUN_004a2290(&m_magic, 4, 1);
 	if (m_magic >= 0x314c444d) {
+		int ignored;
 		file->FUN_004a2290(&ignored, 4, 1);
 	}
 
 	file->FUN_004a2290(&m_unk0x34, 0xc, 1);
 	file->FUN_004a2290(&m_radius, 4, 1);
 
-	if (m_magic < 0x314c444d) {
-		m_unk0x24 = 0;
-	}
-	else {
+	if (m_magic >= 0x314c444d) {
+		int boundsFlag;
 		file->FUN_004a2290(&m_unk0x24, 4, 1);
 		file->FUN_004a2290(&boundsFlag, 4, 1);
 		if (boundsFlag != 0) {
-			sModelBounds* bounds = new sModelBounds;
-			m_bounds = bounds;
+			m_bounds = new sModelBounds;
 
-			float box[9];
+			sModelBoundsRecord box;
 			float angle;
-			file->FUN_004a2290(box, 0x24, 1);
+			file->FUN_004a2290(&box, 0x24, 1);
 			file->FUN_004a2290(&angle, 4, 1);
 
-			sVec3 euler = FUN_inline_Vec3(0.0f, angle, 0.0f);
 			sMatrix33 matrix;
-			matrix.FUN_004a4f60(euler);
-
-			bounds = m_bounds;
-			bounds->m_corners[0] = FUN_inline_Vec3(box[0], box[4], box[2]);
-			bounds->m_corners[1] = sVec3InitCB(box[0], box[1], box[2]);
-			bounds->m_corners[2] = sVec3InitCB(box[3], box[4], box[2]);
-			bounds->m_corners[3] = sVec3InitCB(box[3], box[1], box[2]);
-			bounds->m_corners[4] = sVec3InitCB(box[0], box[4], box[5]);
-			bounds->m_corners[5] = sVec3InitCB(box[0], box[1], box[5]);
-			bounds->m_corners[6] = sVec3InitCB(box[3], box[4], box[5]);
-			bounds->m_corners[7] = sVec3InitCB(box[3], box[1], box[5]);
-
-			sVec3 translation = FUN_inline_Vec3(box[6], box[7], box[8]);
-			for (i = 0; i < 8; i++) {
-				bounds->m_corners[i].FUN_004a4e00(matrix);
-				bounds->m_corners[i] += translation;
-			}
-
-			bounds->m_centre = bounds->m_corners[6];
-			bounds->m_centre -= bounds->m_corners[1];
-			bounds->m_centre *= 0.5f;
-			if (bounds->m_centre.FUN_00431ef0(bounds->m_centre) <= 0.0f) {
-				bounds->m_radius = 0.0f;
-			}
-			else {
-				bounds->m_radius = (float) sqrt(bounds->m_centre.FUN_00431ef0(bounds->m_centre));
-			}
-			bounds->m_centre += bounds->m_corners[1];
-			bounds->FUN_004a8ed0();
+			matrix.FUN_004a4f60(sVec3Inl(0.0f, angle, 0.0f));
+			((sModelBoundsLoad*) m_bounds)->FUN_inline_Set(sVec3Inl(box.m_box[0], box.m_box[4], box.m_box[2]), box, matrix);
 		}
 
 		char skip[0x40];
 		file->FUN_004a2290(skip, 0x40, 1);
 	}
+	else {
+		m_unk0x24 = 0;
+	}
 
 	// Bitmaps: names and flags, loaded through the renderer.
 	file->FUN_004a2290(&numBitmaps, 4, 1);
-	char* bitmaps = (char*) cMemManager::GetInstance()->FUN_004a40d0(numBitmaps * 0x108, "Temporary model bitmaps");
-	int* indices = (int*) cMemManager::GetInstance()->FUN_004a40d0(numBitmaps * 4, "Temporary model bitmap indices");
+	cMemManager* mm = cMemManager::GetInstance();
+	sModelBitmap* bitmaps = (sModelBitmap*) mm->FUN_004a40d0(numBitmaps * 0x108, "Temporary model bitmaps");
+	mm = cMemManager::GetInstance();
+	int* indices = (int*) mm->FUN_004a40d0(numBitmaps * 4, "Temporary model bitmap indices");
 	file->FUN_004a2290(bitmaps, numBitmaps * 0x108, 1);
 
 	for (bitmapIndex = 0; bitmapIndex < numBitmaps; bitmapIndex++) {
-		char* bitmap = bitmaps + bitmapIndex * 0x108;
-		int type = *(int*) (bitmap + 0x100);
-		int shared = *(int*) (bitmap + 0x104);
-		if (g_renderer->VTable0x78(type) == 1) {
-			if (shared == bitmapIndex) {
-				indices[bitmapIndex] = g_renderer->FUN_004c0b70(bitmap, type, -1, 1, 1);
+		if (g_renderer->VTable0x78(bitmaps[bitmapIndex].m_type) == 1) {
+			if (bitmaps[bitmapIndex].m_shared == bitmapIndex) {
+				indices[bitmapIndex] = g_renderer->FUN_004c0b70(bitmaps[bitmapIndex].m_name, bitmaps[bitmapIndex].m_type, -1, 1, 1);
 			}
 			else {
-				indices[bitmapIndex] = g_renderer->FUN_004c0b70(bitmap, type, indices[shared], 1, 1);
+				indices[bitmapIndex] = g_renderer->FUN_004c0b70(bitmaps[bitmapIndex].m_name, bitmaps[bitmapIndex].m_type, indices[bitmaps[bitmapIndex].m_shared], 1, 1);
 			}
 		}
 		else {
@@ -679,12 +716,12 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 
 	// Materials
 	for (i = 0; i < numMaterials; i++) {
+		sMaterialParamsRead params;
 		sMaterialInfo material;
 		if (m_magic >= 0x324c444d) {
 			file->FUN_004a2290(&material, 0x58, 1);
 		}
 		else {
-			sMaterialParams params;
 			file->FUN_004a2290(&params, 0x1c, 1);
 			material.FUN_004c11e0(params);
 		}
@@ -692,22 +729,23 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 		m_resources.FUN_004a9830(i, id);
 	}
 
-	if (m_magic < 0x314c444d) {
-		geoTag = 0x304f4547;
-	}
-	else {
+	if (m_magic >= 0x314c444d) {
+		int chunkSize;
 		file->FUN_004a2290(&geoTag, 4, 1);
 		file->FUN_004a2290(&chunkSize, 4, 1);
 		if (geoTag == 0x30473250) {
-			if (g_renderer->VTable0x15c(file, this, 0x30473250, chunkSize, p_unique, p_unk) == 0) {
-				file->FUN_004a22e0(chunkSize);
+			if (g_renderer->VTable0x15c(file, this, 0x30473250, chunkSize, p_unique, p_unk) != 0) {
+				streamed = 1;
 			}
 			else {
-				streamed = 1;
+				file->FUN_004a22e0(chunkSize);
 			}
 			file->FUN_004a2290(&geoTag, 4, 1);
 			file->FUN_004a2290(&chunkSize, 4, 1);
 		}
+	}
+	else {
+		geoTag = 0x304f4547;
 	}
 
 	if (geoTag == 0x304f4547 || geoTag == 0x314f4547) {
@@ -725,7 +763,7 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 				file->FUN_004a2290(&m_groups[group], 0x14, 1);
 				numMeshes = m_groups[group].m_numMeshes;
 				if (m_groups[group].m_unk0x0c != 0) {
-					m_groups[group].m_unk0x0c = new sVec3[numMeshes];
+					m_groups[group].m_unk0x0c = new sVec3Inl[numMeshes];
 					file->FUN_004a2290(m_groups[group].m_unk0x0c, numMeshes * 0xc, 1);
 				}
 			}
@@ -750,8 +788,7 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 				mesh->m_unk0x0c = 0;
 				mesh->m_unk0x10 = 0;
 
-				short count = mesh->m_layers.m_count;
-				for (j = 0; j < count; j++) {
+				for (j = 0; j < mesh->m_layers.m_count; j++) {
 					sUnk0x08* layer = &mesh->m_layers.m_layers[j];
 					if (g_renderer->VTable0x74(layer->m_unk0x00) == 1) {
 						usesLayers = 1;
@@ -767,14 +804,14 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 				mesh->m_unk0x04 = (short) m_resources.FUN_004a97f0(mesh->m_unk0x04);
 
 				for (j = 0; j < mesh->m_layers.m_count; j++) {
-					sUnk0x08* layer = &mesh->m_layers.m_layers[j];
-					if (g_renderer->VTable0x70(layer->m_unk0x00) == 0) {
-						layer->m_unk0x04.m_unk0x02 = 0xf;
+					if (g_renderer->VTable0x70(mesh->m_layers.m_layers[j].m_unk0x00) == 0) {
+						mesh->m_layers.m_layers[j].m_unk0x04.m_unk0x02 = 0xf;
 					}
 				}
 
 				int maxValue = 0;
-				for (j = 0; j < mesh->m_layers.m_count; j++) {
+				short count = mesh->m_layers.m_count;
+				for (j = 0; j < count; j++) {
 					int value = mesh->m_layers.m_layers[j].m_unk0x04.m_unk0x02 & 0xf;
 					if (value != 0xf && value > maxValue) {
 						maxValue = value;
@@ -791,14 +828,11 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 							int n = mesh->m_layers.m_count;
 							value = 0;
 							do {
-								int k = 0;
-								if (n > 0) {
-									do {
-										if ((mesh->m_layers.m_layers[k].m_unk0x04.m_unk0x02 & 0xf) == value) {
-											break;
-										}
-										k++;
-									} while (k < n);
+								int k;
+								for (k = 0; k < n; k++) {
+									if ((mesh->m_layers.m_layers[k].m_unk0x04.m_unk0x02 & 0xf) == value) {
+										break;
+									}
 								}
 								if (k == n) {
 									break;
@@ -827,7 +861,8 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 				}
 				else {
 					int stride = header.m_stride;
-					header.m_data = cMemManager::GetInstance()->FUN_004a40d0(header.m_count * stride, "Temporary vertex buffer");
+					cMemManager* mm = cMemManager::GetInstance();
+					header.m_data = mm->FUN_004a40d0(header.m_count * stride, "Temporary vertex buffer");
 					header.m_unk0x1c = 0;
 					file->FUN_004a2290(header.m_data, header.m_count * header.m_stride, 1);
 					unsigned int format = g_renderer->VTable0x110(mesh->m_layers.m_mask);
@@ -866,7 +901,6 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 				}
 				else {
 					file->FUN_004a2290(&type, 4, 1);
-					numIndices = 0;
 					switch (type) {
 					case 0:
 						numIndices = (unsigned short) mesh->m_unk0x00 * 3;
