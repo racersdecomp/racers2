@@ -1187,6 +1187,94 @@ void AutosteerFrame()
 		g_autoKeys ^= 6;
 }
 
+// --- scripted actions (rt10): LR2HOOK_ACTIONS=<file> of lines "teleport MS X Y Z [W]" (cm, integers). At the first
+// presented frame whose key clock is >= MS while the game is in the adventure world (game mode 3 and the foyer
+// manager idle, state 1; with W: in world W, the game state's +0xc: 0 Sandy, 1 Arctic, 3 Mars), the player is placed at (X, Y, Z) through the game's own call: the player's AI object
+// (foyer manager +0x64, cUnk0x53180c) slot 0x5c = 0x447a40 SetPos(pos, 1), the call the cutscene scripts'
+// "$carposition" use. Each line fires once. Run from the Present tap (end of a frame), so a fixed-step run stays
+// deterministic. Used to reach script triggers / jump points / foyer gates without driving across the map.
+// Chains (original addresses; rt.py passes our exe's for --exe ours in LR2HOOK_ACT_AT "mode;fstate;aiobject;world").
+struct sAction {
+	DWORD at;
+	float x, y, z;
+	int world; // -1 any
+	bool done;
+};
+sAction g_act[16];
+int g_nAct = 0;
+char g_actAt[4][96] = {"0x554450", "0x55447c>0x58", "0x55447c>0x64", "0x53e3c0>0xc"};
+
+void ParseActions()
+{
+	char path[MAX_PATH];
+	if (!GetEnvironmentVariableA("LR2HOOK_ACTIONS", path, sizeof(path)))
+		return;
+	const char* p = ReadWholeFile(path);
+	if (!p) {
+		Log("ACT   cannot read %s", path);
+		return;
+	}
+	for (; *p && g_nAct < 16; p = NextLine(p)) {
+		char w[6][32];
+		const char* q = p;
+		for (int i = 0; i < 6; i++)
+			q = Token(q, w[i], sizeof(w[i]));
+		if (!w[0][0] || w[0][0] == '#')
+			continue;
+		if (StrEqI(w[0], "teleport") && w[4][0]) {
+			sAction* a = &g_act[g_nAct++];
+			a->at = (DWORD) atoi(w[1]);
+			a->x = atoi(w[2]) / 100.0f, a->y = atoi(w[3]) / 100.0f, a->z = atoi(w[4]) / 100.0f;
+			a->world = w[5][0] ? atoi(w[5]) : -1;
+			a->done = false;
+		}
+		else
+			Log("ACT   unknown line ignored: %s", w[0]);
+	}
+	char at[300];
+	if (GetEnvironmentVariableA("LR2HOOK_ACT_AT", at, sizeof(at))) {
+		char* q = at;
+		for (int i = 0; i < 4 && *q; i++) {
+			int n = 0;
+			while (*q && *q != ';' && n < 95)
+				g_actAt[i][n++] = *q++;
+			g_actAt[i][n] = 0;
+			if (*q == ';')
+				q++;
+		}
+	}
+	Log("ACT   %d actions from %s", g_nAct, path);
+}
+
+void ActionsFrame()
+{
+	if (!g_nAct)
+		return;
+	DWORD now = KeyClockMs(), mode, fstate, obj, world;
+	for (int i = 0; i < g_nAct; i++) {
+		sAction* a = &g_act[i];
+		if (a->done || now < a->at)
+			continue;
+		if (!EvalChain(g_actAt[0], &mode) || mode != 3 || !EvalChain(g_actAt[1], &fstate) || fstate != 1 ||
+			!EvalChain(g_actAt[2], &obj) || !obj || !Readable(obj, 4) || !Readable(*(DWORD*) obj + 0x5c, 4))
+			return; // not in the adventure world (yet): try again next frame
+		if (a->world >= 0 && (!EvalChain(g_actAt[3], &world) || (int) world != a->world))
+			return; // not in that world (yet)
+		float pos[3] = {a->x, a->y, a->z};
+		DWORD fn = *(DWORD*) (*(DWORD*) obj + 0x5c);
+		float* pp = pos;
+		__asm {
+			push 1
+			push pp
+			mov ecx, obj
+			call fn
+		}
+		a->done = true;
+		Log("ACT   teleport at %lu ms (frame key clock, frame %lu): (%d, %d, %d) cm via %08lx", now,
+			g_rt ? g_rt->frames : 0, (int) (a->x * 100), (int) (a->y * 100), (int) (a->z * 100), fn);
+	}
+}
+
 // Capture clock: ms since the DLL loaded, or, with LR2HOOK_SCENE_DRAWS=K, ms since the first frame that had at
 // least K draw calls (the scene came up: loading time varies a lot between runs and with machine load, so time
 // points relative to the scene are far more repeatable). False while waiting for the scene.
@@ -1274,6 +1362,7 @@ HRESULT STDMETHODCALLTYPE TapPresent8(IDirect3DDevice8* p_this, CONST RECT* p_sr
 	}
 	StateTraceFrame(); // rt4 state trace: before the clock moves, the state the game just presented
 	AutosteerFrame();  // rt7: keys for the next frame from the same state
+	ActionsFrame();    // rt10: scripted teleports (adventure)
 	ClockFrame();
 	ActiveFrame();
 	SceneFrameEnd();
@@ -1894,10 +1983,40 @@ HANDLE WINAPI TapCreateFileA(LPCSTR p_name, DWORD p_access, DWORD p_share, LPSEC
 	return h;
 }
 
+// (rt10) LR2HOOK_DOCS=<dir>: the game's "My Documents" (SHGetFolderPathA, CSIDL_PERSONAL; it appends
+// \Games\LEGO Racers 2\Saved Games\ for GameSave and LR2.cfg) is that directory instead. tools/rt.py fills it per
+// launch from a save fixture (LR2_SAVES), so a scenario can start from a saved game, every launch reads the same
+// bytes, and a save the game writes lands in the run directory, never in the user's documents.
+char g_docsDir[MAX_PATH] = "";
+
+HRESULT WINAPI TapSHGetFolderPathA(HWND p_wnd, int p_csidl, HANDLE p_token, DWORD p_flags, LPSTR p_path)
+{
+	typedef HRESULT(WINAPI * tSHGFPA)(HWND, int, HANDLE, DWORD, LPSTR);
+	static tSHGFPA real = 0;
+	if (g_docsDir[0] && (p_csidl & 0xff) == 5) { // CSIDL_PERSONAL (+ CSIDL_FLAG_CREATE)
+		lstrcpynA(p_path, g_docsDir, MAX_PATH);
+		static int s_logged = 0;
+		if (s_logged++ < 4)
+			Log("DOCS  SHGetFolderPathA(csidl %x) -> %s", p_csidl, g_docsDir);
+		return 0;
+	}
+	if (!real)
+		real = (tSHGFPA) GetProcAddress(LoadLibraryA("shfolder.dll"), "SHGetFolderPathA");
+	return real ? real(p_wnd, p_csidl, p_token, p_flags, p_path) : E_FAIL;
+}
+
 int InstallShotTaps()
 {
 	PatchIat((char*) 0x400000, "kernel32.dll", "CreateFileA", (void*) TapCreateFileA);
 	PatchIat(g_base, "kernel32.dll", "CreateFileA", (void*) TapCreateFileA);
+	if (GetEnvironmentVariableA("LR2HOOK_DOCS", g_docsDir, sizeof(g_docsDir))) {
+		// the game imports it from SHFOLDER.dll (the redistributable wrapper); shell32 too, in case a build links that
+		int n = PatchIat((char*) 0x400000, "shfolder.dll", "SHGetFolderPathA", (void*) TapSHGetFolderPathA)
+			+ PatchIat((char*) 0x400000, "shell32.dll", "SHGetFolderPathA", (void*) TapSHGetFolderPathA);
+		Log("DOCS  documents dir %s (%d import slots)", g_docsDir, n);
+		if (!n)
+			Log("DOCS  WARNING: no SHGetFolderPathA import patched: the game uses the real documents dir");
+	}
 	bool shots = ParseShots();
 	bool trace = ParseTrace();
 	if (!shots && !trace)
@@ -2202,6 +2321,7 @@ void InstallTaps()
 	}
 	ParseStateTrace(); // rt4 state trace
 	ParseAutosteer();  // rt7
+	ParseActions();    // rt10
 	char kc[16];
 	// (perfA) LR2HOOK_STOPFRAME=N (fixed-step runs, tools/rt.py): the run ends at presented frame N instead of at a
 	// wall-clock timeout, so a busy machine makes the run slower but never shorter

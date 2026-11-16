@@ -353,7 +353,60 @@ def env_key_text():
             env += " steer=" + hashlib.sha1(Path(steer).read_bytes()).hexdigest()[:12]
         except OSError:
             pass
-    return env
+    return env + saves_key() + actions_key()
+
+
+# (rt10) Save fixtures: LR2_SAVES=<name> (a scenario's env) = the directory $LR2_SHARED/build-hook/rtsaves/<name>/ holding
+# a GameSave (+ LR2.cfg). Every launch gets a private copy as <run dir>/docs/Games/LEGO Racers 2/Saved Games/ and
+# lr2hook / lr2tap answer the game's "My Documents" query with <run dir>/docs (LR2HOOK_DOCS): the scenario starts from
+# that saved game (CONTINUE GAME), every launch reads the same bytes, and nothing the game saves reaches the user's
+# documents. Fixtures are local-only (a player's save: never committed); a missing fixture stops the run.
+SAVES_DIR = SHARED / "build-hook" / "rtsaves"
+
+
+def saves_fixture():
+    name = os.environ.get("LR2_SAVES")
+    if not name:
+        return None
+    d = SAVES_DIR / name
+    if not (d / "GameSave").is_file():
+        die(f"save fixture {d} has no GameSave (local-only: see notes/workers/rt10.md for how it was made)")
+    return d
+
+
+def saves_key():
+    d = saves_fixture()
+    if not d:
+        return ""
+    h = hashlib.sha1()
+    for f in sorted(d.iterdir()):
+        if f.is_file():
+            h.update(f.name.encode() + b"\0" + f.read_bytes())
+    return " saves=" + h.hexdigest()[:12]
+
+
+def actions_key():
+    """(rt10) LR2HOOK_ACTIONS (scripted teleports, hook/hookmain.cpp) counts by its content."""
+    act = os.environ.get("LR2HOOK_ACTIONS")
+    if not act:
+        return ""
+    try:
+        return " actions=" + hashlib.sha1(Path(act).read_bytes()).hexdigest()[:12]
+    except OSError:
+        return " actions=missing"
+
+
+def saves_env(rd, env):
+    """Per-launch copy of the save fixture (if any) + LR2HOOK_DOCS in the launch environment."""
+    d = saves_fixture()
+    if not d:
+        return
+    sg = rd / "docs" / "Games" / "LEGO Racers 2" / "Saved Games"
+    sg.mkdir(parents=True, exist_ok=True)
+    for f in d.iterdir():
+        if f.is_file():
+            shutil.copyfile(f, sg / f.name)
+    env["LR2HOOK_DOCS"] = str(rd / "docs")
 
 
 REFRESH_REF = os.environ.get("RT_REFRESH_REF") == "1"
@@ -516,13 +569,14 @@ def ref_key(text, timeout, args_game, extra):
     do not matter with nothing enabled; `#` comment lines separate repeats and stay in)."""
     norm = "\n".join(l for l in text.splitlines() if l.startswith("#") or l.startswith("default"))
     env = " ".join(f"{k}={v}" for k, v in sorted(os.environ.items())
-                   if k.startswith(("LR2HOOK_", "LR2LAUNCH_")) and k != "LR2HOOK_AUTOSTEER")
+                   if k.startswith(("LR2HOOK_", "LR2LAUNCH_")) and k not in ("LR2HOOK_AUTOSTEER", "LR2HOOK_ACTIONS"))
     steer = os.environ.get("LR2HOOK_AUTOSTEER")
     if steer:
         try:
             env += " steer=" + hashlib.sha1(Path(steer).read_bytes()).hexdigest()
         except OSError:
             env += " steer=missing"
+    env += saves_key() + actions_key()
     ident = f"v1|{harness_hash()}|{timeout}|{' '.join(args_game)}|{env}|{norm}|{extra}|{PROBE}|{EXPECT}|{TRACE}|{TRACE_EVERY}"
     return "ref-" + hashlib.sha1(ident.encode()).hexdigest()[:20]
 
@@ -750,6 +804,7 @@ def _launch1(syms, text, timeout, tag="run", shot=False, nodll=False, use_cache=
     env = dict(os.environ, LR2HOOK_LIST=str(lst), LR2HOOK_LOG=str(log), LR2HOOK_TABLE=str(BDIR / "lr2hook.tbl"))
     if keys is not None:
         env["LR2HOOK_KEYS"] = keys  # per launch (parallel probes with different scripts)
+    saves_env(rd, env)
     if shots:  # screenshots (time points, bursts) and draw-call traces: tools/rtvisual.py
         import rtvisual
         env.update(rtvisual.shot_env(shots, rd))
@@ -862,6 +917,7 @@ def _launch_ours(timeout, tag, shot, use_cache, args_game, keys, close, shots):
     env = dict(os.environ, LR2HOOK_LOG=str(log), LR2TAP_SYMS=str(sb.SBDIR / "lr2tap.syms"))
     if keys is not None:
         env["LR2HOOK_KEYS"] = keys
+    saves_env(rd, env)
     if shots:
         import rtvisual
         env.update(rtvisual.shot_env(shots, rd))
@@ -870,6 +926,8 @@ def _launch_ours(timeout, tag, shot, use_cache, args_game, keys, close, shots):
         env["LR2HOOK_SHOTDIR"] = str(rd)
     if os.environ.get("LR2HOOK_AUTOSTEER"):  # (rt7) autosteer's state reads: our exe's addresses
         env["LR2HOOK_STEER_AT"] = o["data"].translate_expr("0x554450;0x554474>0x58;0x554474>0x64>0x140")
+    if os.environ.get("LR2HOOK_ACTIONS"):  # (rt10) scripted teleports: our exe's addresses
+        env["LR2HOOK_ACT_AT"] = o["data"].translate_expr("0x554450;0x55447c>0x58;0x55447c>0x64;0x53e3c0>0xc")
     if TRACE:
         (rd / "trace.spec").write_text(_ours_trace(TRACE))
         env.update(LR2HOOK_TRACE=str(rd / "trace.spec"), LR2HOOK_TRACEOUT=str(rd / "trace.txt"),
@@ -1369,6 +1427,19 @@ _SKIP_MOVIES = _every("ESC/A", 3, 40, 1.5)  # /A: GetAsyncKeyState only, so the 
 # ENTERs (34, 37) cover a late "ARE YOU HAPPY WITH YOUR CHOICES"; they are harmless in the race.
 _TO_RACE = ("6:ENTER/D,8:DOWN/D,10:ENTER/D,13:ENTER/D,16:ENTER/D,19:ENTER/D,22:ENTER/D,25:ENTER/D,28:ENTER/D,"
             "31:ENTER/D,34:ENTER/D,37:ENTER/D")
+# (rt10) Adventure > CONTINUE GAME > YES (the confirmation defaults to NO): the saved game's world, mode 3 at ~25 s.
+_ADV_CONTINUE = "6:ENTER/D,9:ENTER/D,12:DOWN/D,14:ENTER/D,17:LEFT/D,19:ENTER/D"
+
+
+def _yes_pairs(start, end, step):
+    """LEFT then ENTER one second later, every step s: advances dialogs and answers a YES/NO question YES."""
+    out, t = [], start
+    while t <= end:
+        out.append(f"{t:g}:LEFT/D,{t + 1:g}:ENTER/D")
+        t += step
+    return ",".join(out)
+
+
 # In a race: g_unk0x554450 (game mode) = 4 and the race manager's state [[0x554474]+0x58] = 2 (arcade, racing).
 _RACE_PROBE = ("0x554450;0x554474>0x58", ["0x554450=4", "0x554474>0x58=2"])
 # name: (game command line, scripted keys, timeout s, what "reached" means, fast start)
@@ -1409,6 +1480,21 @@ SCENARIOS = {
                   + ",124:ESC/D,128:ESC/D,132:ESC/D,136:RIGHT/D," + _every("ENTER/D", 140, 196, 4)
                   + ",200:UP/D:30000,210:LEFT/D:600,220:RIGHT/D:600", 248,
                   "adventure new game: character + car builder, then driving in the Sandy Bay world", True),
+    # (rt10) Save-game adventure scenarios: 1P > ADVENTURE > CONTINUE GAME > YES loads the save fixture LR2_SAVES
+    # (a local-only copy of a player's save that has the other worlds open; see SAVES_DIR) into the Sandy Bay world
+    # (mode 3) at ~25 s. lr2hook's scripted teleports (LR2HOOK_ACTIONS, tools/steer/*_act.txt) then put the car into
+    # a trigger sphere instead of driving there. bossmars / bossarctic: the jump point to Mars / the Arctic, the talk
+    # button (key 3, DIK 0x04), LEFT + ENTER pairs answer YES through Sparky's dialog, the world loads (~80 s), a
+    # second teleport into the foyer's boss gate starts the boss challenge race (mode 4, game kind 6, track 5; the
+    # mech / the berg), the player holds UP. bonus: into the lower Sandy Bay bonus vortex -> the bonus game (mode 6),
+    # LEFT + ENTER through its introduction, then UP. Zero-hook walks checked with screenshots (rt10).
+    "bossmars": ("/windowed", _ADV_CONTINUE + ",34:0x04/D," + _yes_pairs(38, 71, 3) + "," + _yes_pairs(93, 99, 3)
+                 + ",102:UP/D:50000", 170, "adventure save: jump to Mars, the Mars boss challenge race (mech)", True),
+    "bossarctic": ("/windowed", _ADV_CONTINUE + ",34:0x04/D," + _yes_pairs(38, 71, 3) + "," + _yes_pairs(93, 99, 3)
+                   + ",102:UP/D:50000", 170, "adventure save: jump to the Arctic, the Arctic boss challenge race (berg)",
+                   True),
+    "bonus": ("/windowed", _ADV_CONTINUE + "," + _yes_pairs(34, 100, 3) + ",104:UP/D:30000", 150,
+              "adventure save: the Sandy Bay bonus game (through the bonus vortex)", True),
 }
 # (perfA) frame budgets of fixed-step runs (frames at 33333 us = 30 per game second), where the scenario's timeout
 # (wall seconds, tuned for the real clock) would be too short as game time: the race's statediff window must reach
@@ -1419,6 +1505,11 @@ _SCENARIO_ENV = {
     "fullrace": {"LR2HOOK_AUTOSTEER": str(Path(__file__).resolve().parent / "steer" / "sandybay.txt")},
     # (rt9) the adventure world has no race manager: trace the foyer manager's state and its player car
     "adventure": {"LR2_TRACE_EXTRA": str(Path(__file__).resolve().parent / "steer" / "adventure_trace.txt")},
+    # (rt10) save-game adventure scenarios: the save fixture, the scripted teleports, the extra trace fields
+    **{name: {"LR2_SAVES": "continue1",
+              "LR2HOOK_ACTIONS": str(Path(__file__).resolve().parent / "steer" / f"{name}_act.txt"),
+              "LR2_TRACE_EXTRA": str(Path(__file__).resolve().parent / "steer" / "adventure2_trace.txt")}
+       for name in ("bossmars", "bossarctic", "bonus")},
 }
 # Scenarios whose "reached" is checked by a memory probe at the timeout (mode 4 = race; race state 2 / 3 = demo).
 _PROBES = {
@@ -1428,6 +1519,12 @@ _PROBES = {
     "demo": ("0x554450;0x554474>0x58", ["0x554450=4"]),
     "adventure": ("0x554450", ["0x554450=3"]),  # game mode 3: foyer / explore (adventure world)
     "fullrace": ("0x554450;0x554474>0x58", ["0x554450=4", "0x554474>0x58=6"]),  # race over: state 2 racing -> 4 finished -> 6 results
+    # (rt10) racing (mode 4, race state 2) the boss challenge (game kind 6) of world 3 (Mars) / 1 (Arctic)
+    "bossmars": ("0x554450;0x554474>0x58;0x53e3c0>0x8;0x53e3c0>0xc",
+                 ["0x554450=4", "0x554474>0x58=2", "0x53e3c0>0x8=6", "0x53e3c0>0xc=3"]),
+    "bossarctic": ("0x554450;0x554474>0x58;0x53e3c0>0x8;0x53e3c0>0xc",
+                   ["0x554450=4", "0x554474>0x58=2", "0x53e3c0>0x8=6", "0x53e3c0>0xc=1"]),
+    "bonus": ("0x554450;0x53e3c0>0xc", ["0x554450=6", "0x53e3c0>0xc=0"]),  # game mode 6: bonus game, Sandy Bay
 }
 
 
@@ -1522,6 +1619,9 @@ RUNTIME_ROWS = {  # scenario: (order, title, reached when the scenario passes)
     "demo": (9, "Demo races", "attract-mode demo races on Mars and Arctic (AI only, several laps)"),
     "fullrace": (10, "Full race", "the finish of an arcade race (Sandy Bay, player autosteered) and its results"),
     "adventure": (12, "Adventure", "adventure mode's car builder and driving in the Sandy Bay world"),
+    "bossmars": (13, "Mars boss race", "a saved adventure: the jump to Mars and the Mars boss challenge race"),
+    "bossarctic": (14, "Arctic boss race", "a saved adventure: the jump to the Arctic and the Arctic boss challenge race"),
+    "bonus": (15, "Bonus game", "a saved adventure: the Sandy Bay bonus game"),
 }
 
 
