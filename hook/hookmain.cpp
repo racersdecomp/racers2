@@ -600,6 +600,8 @@ bool ScriptedDown(int p_vk, int p_dik, bool* p_first)
 	return false;
 }
 
+extern DWORD g_fixedStep; // the clock section below
+
 SHORT WINAPI TapGetAsyncKeyState(int p_vk)
 {
 	typedef SHORT(WINAPI * tGAKS)(int);
@@ -621,13 +623,12 @@ SHORT WINAPI TapGetAsyncKeyState(int p_vk)
 	bool first = false;
 	if (g_nKeys && ScriptedDown(p_vk, -1, &first))
 		return (SHORT) (0x8000 | (first ? 1 : 0));
-	return g_nKeys ? 0 : real(p_vk); // scripted runs ignore the real keyboard (the user's typing)
+	// scripted runs ignore the real keyboard (the user's typing); so do fixed-step runs without a script (rt8)
+	return (g_nKeys || g_fixedStep) ? 0 : real(p_vk);
 }
 
 typedef HRESULT(STDMETHODCALLTYPE* tGetDeviceState)(void*, DWORD, LPVOID);
 tGetDeviceState g_realGetDeviceState = 0;
-
-extern DWORD g_fixedStep; // the clock section below
 
 extern DWORD g_autoKeys; // rt7 autosteer (below)
 
@@ -639,7 +640,10 @@ HRESULT STDMETHODCALLTYPE TapGetDeviceState(void* p_this, DWORD p_size, LPVOID p
 		s_logged++;
 		Log("KEYS  GetDeviceState(%08x, size %lu) -> %08x", (DWORD) p_this, p_size, hr);
 	}
-	if (!g_nKeys)
+	// (rt8) a fixed-step run WITHOUT a key script (demo) is scripted too: no input at all. It used to get the real
+	// devices: their result depends on window focus (DIERR_INPUTLOST / NOTACQUIRED vs DI_OK) and on the user's
+	// keyboard and mouse, which shifted the demo's race loads by a frame in some runs (statediff / bisect noise).
+	if (!g_nKeys && !g_fixedStep)
 		return hr;
 	BYTE* keys = (BYTE*) p_data;
 	if (p_size != 256) {
@@ -2153,7 +2157,7 @@ void InstallTaps()
 	// GetAsyncKeyState always (without a script it passes the real key through, plus the pending-close ESC)
 	n += PatchIat(game, "user32.dll", "GetAsyncKeyState", (void*) TapGetAsyncKeyState);
 	n += PatchIat(g_base, "user32.dll", "GetAsyncKeyState", (void*) TapGetAsyncKeyState);
-	if (g_nKeys) {
+	if (g_nKeys || g_fixedStep) { // (rt8) fixed step without a key script: no input, not the real devices
 		n += PatchIat(game, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
 		n += PatchIat(g_base, "dinput8.dll", "DirectInput8Create", (void*) TapDirectInput8Create);
 	}

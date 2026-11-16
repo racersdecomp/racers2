@@ -124,9 +124,21 @@ def speed(v, ix, r=0):
     return math.sqrt(sum(x * x for x in a)) * MPH
 
 
+# (rt8) cRandom's COSMETIC generators, never compared: m_float1 (rng1, +0x24) and m_int1 (rng3, +0x3c). Their draw
+# count differs between zero-hook runs of the same build (two families, no code change); the trigger is not pinned
+# down - most likely real-time audio (rt4: "follows sound playback"; e.g. the voice-line pick in cTextBoxManager draws
+# m_int1), which the fixed-step clock does not virtualise. The game
+# itself treats them as cosmetic: cGameManager saves / restores only m_float0 / m_int0 (rng / rng2, +0x40/+0x44, the
+# gameplay generators used by the AI, pickups, corkscrew); m_float1 / m_int1 feed particles, camera shake, minifig
+# idle animations, HUD icons, voice picks. Any gameplay consequence of a cosmetic draw still shows in the compared
+# physics / progress columns. Evidence: sp1's standalone race traces split into two families at frame 964 (rng1 64
+# draws apart) and 1060 (rng3 2 draws apart), every other column identical over the whole 3600-frame window.
+COSMETIC = ("rng1", "rng3")
+
+
 def _ignore(name):
     # pointers differ between runs only by allocation order; the racer pointer and timer are identity, not state
-    return name.endswith((".racer", ".timer"))
+    return name.endswith((".racer", ".timer")) or name in COSMETIC
 
 
 def diff(ref, other, fields, tol=None, align="race"):
