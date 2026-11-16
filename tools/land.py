@@ -225,10 +225,12 @@ FOLD_STATE = {'built_clean': False}
 # A land whose merge changes code that runs in the game (RT_PATHS) runs `rtgate.sh --skip menu,builder,ours`: hook
 # build + ONE fixed-step `statediff race --close` with every hook against the machine-wide cached zero-hook reference
 # (race PASS, clean exit, no divergence earlier than tools/rtgate_baseline.json race_first_frame). It runs IN PARALLEL
-# with the precheck (it only needs the merged sources, which are final after fold_sync). Exit 1 blocks the land;
-# exit 2 (no verdict: harness trouble) is noted but does not. LR2_LAND_RTSMOKE=0 turns it off.
+# with the precheck when the precheck reuses the fold-sync build (the merged sources are final after fold_sync and
+# nothing rewrites them); otherwise after the precheck (its cmp.sh regenerates src/stubs_auto.cpp). Exit 1 blocks the
+# land; exit 2 (no verdict: harness trouble) and a timeout (LR2_LAND_RTSMOKE_TIMEOUT, 600 s; the process tree is ended
+# by PID) are noted but do not. LR2_LAND_RTSMOKE=0 turns it off.
 RT_PATHS = ('src/', 'third_party/', 'hook/', 'tools/hook_gen.py', 'tools/hook_build.sh')
-RT_TIMEOUT = 1200
+RT_TIMEOUT = float(os.environ.get('LR2_LAND_RTSMOKE_TIMEOUT', '600'))
 
 
 def rtsmoke_start(wt, orig):
@@ -255,10 +257,21 @@ def rtsmoke_finish(st):
     try:
         rc = p.wait(timeout=max(1, RT_TIMEOUT - (time.time() - t0)))
     except subprocess.TimeoutExpired:
-        p.kill()            # our own child, by handle; rt.py's launcher cleans its game up itself
-        p.wait()
-        rc = 2
+        # our own child's whole tree, by PID (rtgate -> rt.py -> launcher -> game): it must not outlive the tree reset
+        if os.name == 'nt':
+            subprocess.run(['taskkill', '/T', '/F', '/PID', str(p.pid)], capture_output=True)
+        else:
+            p.kill()
+        try:
+            p.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            pass
+        rc = None
     f.close()
+    if rc is None:
+        with open(log, 'a') as g:
+            g.write('\nrtgate: land timeout after %d s: no verdict\n' % RT_TIMEOUT)
+        rc = 2
     lines = open(log, errors='replace').read().splitlines()
     PH.add('runtime smoke (hooked race, parallel)', time.time() - t0)
     word = {0: 'PASS', 1: 'FAIL'}.get(rc, 'NO-VERDICT')
@@ -401,7 +414,7 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
         fold_files = fold_sync(wt)
         if fold_files:
             print('  icffold: annotation update in %s' % ', '.join(fold_files), flush=True)
-    rts = None if nobuild else rtsmoke_start(wt, orig)
+    rts = None
     rt_note = ''
     delta = ''
     order_note, order_detail, equiv_note = '', [], ''
@@ -409,8 +422,12 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
         # perfB: when the fold-sync build succeeded and icffold changed nothing, build/ already IS this tree: skip the
         # second (no-op) cmp.sh; precheck still runs every check on that build (LR2_LAND_REBUILD=1: old behaviour)
         reuse = FOLD_STATE['built_clean'] and not os.environ.get('LR2_LAND_REBUILD')
+        if reuse:
+            rts = rtsmoke_start(wt, orig)      # perfB2: parallel with a precheck that writes no sources
         with PH('precheck --base (%s, reccmp, checks)' % ('reusing the fold-sync build' if reuse else 'build')):
             out = precheck(wt, '--base', orig, *(['--no-build'] if reuse else []))
+        if not reuse:
+            rts = rtsmoke_start(wt, orig)
         PH.precheck_stages(out)
         after = parse(out)
         for k, (st, det) in after.items():

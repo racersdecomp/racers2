@@ -2409,7 +2409,8 @@ def _tool_sha():
     global _TOOL_SHA  # pylint: disable=global-statement
     if _TOOL_SHA is None:
         import hashlib
-        _TOOL_SHA = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        # line endings normalised: worktrees check this file out CRLF or LF, the cache is shared by all of them
+        _TOOL_SHA = hashlib.sha256(Path(__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     return _TOOL_SHA
 
 
@@ -2419,9 +2420,10 @@ def _lib_sha(model):
     if _LIB_SHA is None:
         import hashlib
         h = hashlib.sha256()
-        for f in ("notes/library_functions.csv", "ghidra_out2/functions.csv"):
+        # decomp.c: the prototypes (of the function and of its callees: float returns, arguments)
+        for f in ("notes/library_functions.csv", "ghidra_out2/functions.csv", "ghidra_out2/decomp.c"):
             try:
-                h.update((Path(model.shared) / f).read_bytes())
+                h.update((Path(model.shared) / f).read_bytes().replace(b"\r\n", b"\n"))
             except OSError:
                 h.update(b"missing")
         _LIB_SHA = h.hexdigest()
@@ -2475,21 +2477,26 @@ def verdict_key(model, oaddr, opts, bss, debug=None):
                 # code is already the original's. An unpaired READ-ONLY constant (pooled float literals) is
                 # identified by its content alone (its address follows the layout); writable data keeps its address.
                 paired = pv not in (v, (v + model.dshift) & 0xFFFFFFFF)
-                size, indexed = 4, False
+                # scalar = a plain [disp32] access (no base, no index): reads exactly `size` bytes at v. Anything else
+                # (an immediate address: a string / table pointer, [reg+disp], [disp+idx*s]) may read beyond: keep the
+                # raw address in the key and hash a wide window behind it.
+                scalar, size = False, 4
                 for o in ri.ops:
                     if o.type == cx.X86_OP_MEM and u32(o.mem.disp) == v:
-                        size, indexed = max(o.size, 1), bool(o.mem.index)
-                n = 64 if indexed else max(size, 4)
-                if not paired and v < img.secs[".data"][0]:
+                        size = max(o.size, 1)
+                        scalar = o.mem.base == 0 and o.mem.index == 0
+                if not paired and scalar and v < img.secs[".data"][0]:
                     code[p:p + 4] = b"\0\0\0\0"
-                    toks.append(("rodata", p, content(v, n), ri.mn))
+                    toks.append(("rodata", p, content(v, size), ri.mn))
+                elif not paired and not scalar:
+                    toks.append(("wide", p, v, content(v, 256)))
                 elif paired:
                     # rewritten to the original's address: the emulator reads the ORIGINAL image there (Run.setup maps
                     # the original's .rdata/.data on our side too), so our bytes at v do not matter. Their content is
                     # often a pointer into our own image (layout-dependent: a needless miss in every land).
                     toks.append(("pdata", p))
                 else:
-                    toks.append(("data", p, content(v, n)))
+                    toks.append(("data", p, content(v, size)))
         if ri.kind in ("call", "jmp", "jcc") and ri.target is not None and not lo <= ri.target < hi \
                 and ri.size >= 5:
             p = a - raddr + ri.size - 4
@@ -2515,7 +2522,7 @@ def verdict_key(model, oaddr, opts, bss, debug=None):
         else:
             toks.append(("xtable", t, content(t, 64)))
     proto = model.protos.get(oaddr)
-    hfile = Path(opts.harness).read_bytes().hex() if opts.harness else ""
+    hfile = Path(opts.harness).read_bytes().replace(b"\r\n", b"\n").hex() if opts.harness else ""
     h = hashlib.sha256()
     parts = (_tool_sha(), json.dumps(sorted((k, repr(v)) for k, v in opts.__dict__.items())), bss, hfile,
              repr(proto and (proto.ret, proto.conv, tuple(proto.params), proto.known)), oaddr, osize, rsize,
@@ -2541,9 +2548,12 @@ def cache_get(model, key):
 
 def cache_put(model, key, res, opts):
     v = res.get("verdict", "")
-    if v in ("SKIPPED", "") or "trace" in res:
+    # DIFFERENT is never cached: its description (which tools/equiv_known.txt matches by prefix) can carry a value
+    # our side read from layout-dependent memory (seen once: same key in two builds, same verdict, other ours-value),
+    # and a land that sees DIFFERENT fails anyway, so a re-test costs nothing on the success path
+    if v in ("SKIPPED", "DIFFERENT", "") or "trace" in res:
         return
-    if res.get("trials", 0) < opts.trials and v != "DIFFERENT":
+    if res.get("trials", 0) < opts.trials:
         return            # cut by the time budget (machine under load): a weaker test, not stored
     d = cache_dir(model) / key[:2]
     try:
@@ -2710,7 +2720,7 @@ def main():
             except Exception:  # pylint: disable=broad-except
                 k = None
             hit = cache_get(model0, k) if k else None
-            if hit and hit.get("address") == f"{ad:#x}":
+            if hit and hit.get("address") == f"{ad:#x}" and hit.get("verdict") not in ("DIFFERENT", "SKIPPED"):
                 hit = dict(hit, cached=True)
                 results.append(hit)
                 print(f"  {hit['address']:>9} {hit['verdict']:<10} (cached {hit.get('cached_at', '')}) "
