@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "memops.h"
+#include "asmmem.h"
 
 // Zero fill with the destination in a block local (the sequence display.cpp uses as well).
 #define ZERO_MEMORY(p_dst, p_size, p_label)                                                       	{                                                                                              		void* zeroDst = (p_dst);                                                                   		__asm mov edx, p_size __asm mov eax, 0 __asm mov ecx, edx __asm mov edi, zeroDst          		__asm shr ecx, 2 __asm jecxz p_label##_bytes __asm rep stosd __asm p_label##_bytes:        		__asm mov ecx, edx __asm and ecx, 3 __asm je p_label##_done __asm rep stosb                		__asm p_label##_done:                                                                      	}
@@ -498,6 +499,12 @@ void cTexture::FUN_004d9610()
 	D3DLOCKED_RECT dstRect;
 	int level;
 	int y;
+	char* cubeDst;
+	char* cubeSrc;
+	int cubeCount;
+	char* texDst;
+	char* texSrc;
+	int texCount;
 	if ((flags & 8) == 8) {
 		IDirect3DCubeTexture8* oldCube = (IDirect3DCubeTexture8*) old;
 		GetDisplay()->FUN_004d9050(this, (flags & 0x10) >> 4);
@@ -532,7 +539,10 @@ void cTexture::FUN_004d9610()
 				if (GetDisplay()->FUN_004aeac0(0, src, &srcRect) == 1) {
 					if (GetDisplay()->FUN_004aeac0(0, dst, &dstRect) == 1) {
 						for (y = (m_height >> level) - 1; y >= 0; y--) {
-							memcpy((char*) dstRect.pBits + dstRect.Pitch * y, (char*) srcRect.pBits + srcRect.Pitch * y, srcRect.Pitch);
+							cubeDst = (char*) dstRect.pBits + dstRect.Pitch * y;
+							cubeSrc = (char*) srcRect.pBits + srcRect.Pitch * y;
+							cubeCount = srcRect.Pitch;
+							COPY_VARS(cubeDst, cubeSrc, cubeCount, cubeCopy);
 						}
 						GetDisplay()->FUN_004aeaf0(dst);
 					}
@@ -556,7 +566,10 @@ void cTexture::FUN_004d9610()
 			if (GetDisplay()->FUN_004aeac0(0, src, &srcRect) == 1) {
 				if (GetDisplay()->FUN_004aeac0(0, dst, &dstRect) == 1) {
 					for (y = (m_height >> level) - 1; y >= 0; y--) {
-						memcpy((char*) dstRect.pBits + dstRect.Pitch * y, (char*) srcRect.pBits + srcRect.Pitch * y, srcRect.Pitch);
+						texDst = (char*) dstRect.pBits + dstRect.Pitch * y;
+						texSrc = (char*) srcRect.pBits + srcRect.Pitch * y;
+						texCount = srcRect.Pitch;
+						COPY_VARS(texDst, texSrc, texCount, texCopy);
 					}
 					GetDisplay()->FUN_004aeaf0(dst);
 				}
