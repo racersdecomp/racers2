@@ -1456,6 +1456,13 @@ static inline void FUN_inline_SetColumn(sMatrix33& p_m, int p_c, float p_x, floa
 	p_m.m_m[2][p_c] = p_z;
 }
 
+// Length from three by-value components (b16 length idiom).
+// match-only: the double parameters keep the last two on the FPU as copies, popped after the root.
+inline float FUN_inline_HudLen3(float p_x, double p_y, double p_z)
+{
+	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
+}
+
 // FUNCTION: LEGORACERS2 0x4310a0
 void cHud::FUN_004310a0(float p_time)
 {
@@ -1670,7 +1677,7 @@ void cHud::FUN_004310a0(float p_time)
 		if (changed) {
 			sVec3 flight = view;
 			flight -= arrowPos;
-			float length = (float) sqrt(flight.FUN_inline_LengthSqXzy());
+			float length = FUN_inline_HudLen3(flight.m_x, flight.m_z, flight.m_y);
 			if (length > 0.001f) {
 				flight.FUN_004a4c80();
 			}

@@ -828,7 +828,7 @@ int sUnk0x5071c0::FUN_005071c0(cUnk0x505300* p_box, sContact* p_out)
 		p_out->m_unk0x0c = m_a->m_unk0x0c;
 		p_out->m_unk0x0c += m_b->m_unk0x0c;
 	}
-	float len = FUN_inline_Len3(p_out->m_unk0x0c.m_x, p_out->m_unk0x0c.m_y, p_out->m_unk0x0c.m_z);
+	float len = (float) sqrt(p_out->m_unk0x0c.FUN_inline_LengthSq());
 	if (len < 1e-4f) {
 		return 0;
 	}
