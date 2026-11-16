@@ -218,9 +218,8 @@ sContact* sHullHits::FUN_0050b910(sHullVertex* p_v)
 	}
 
 	int slot = n;
-	int head = m_unk0x2c0[1];
-	if (head >= 0) {
-		slot = head;
+	if (m_unk0x2c0[1] >= 0) {
+		slot = m_unk0x2c0[1];
 		m_unk0x2c0[1] = (int) m_verts[slot];
 	}
 	m_numB = n + 1;
