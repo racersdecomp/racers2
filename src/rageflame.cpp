@@ -162,78 +162,115 @@ const float g_flameFadeStep = 0.2f;
 #define FLAME_MIN(x, y) ((x) < (y) ? (x) : (y))
 #define FLAME_MAX(x, y) ((x) > (y) ? (x) : (y))
 
+// A colour value of the material description, built as a temporary and copied as one block.
+struct sFlameColour : public sMaterialColourValue {
+	sFlameColour(float p_r, float p_g, float p_b, float p_a)
+	{
+		m_r = p_r;
+		m_g = p_g;
+		m_b = p_b;
+		m_a = p_a;
+	}
+};
+
+// Stores a count or an id into a 16-bit field of a mesh (the value is read as a dword).
+inline void FUN_inline_FlameSetShort(short* p_dst, int p_value)
+{
+	*p_dst = (short) p_value;
+}
+
+// Empties the layer list of a mesh.
+inline void FUN_inline_FlameResetLayers(sModelMeshLayers* p_layers)
+{
+	p_layers->m_mask = 0;
+	p_layers->m_count = 0;
+	p_layers->m_unk0x07 = 1;
+}
+
+// Appends a layer, written field by field into its slot.
+inline void FUN_inline_FlameAddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, int p_a, int p_b)
+{
+	if (p_layers->m_count < 4) {
+		sUnk0x08* layer = &p_layers->m_layers[p_layers->m_count++];
+		layer->m_unk0x00 = p_id;
+		layer->m_unk0x04.m_unk0x00 = (short) p_texture;
+		layer->m_unk0x04.m_unk0x02 = (unsigned char) p_a;
+		layer->m_unk0x04.m_unk0x03 = (unsigned char) p_b;
+		p_layers->m_mask |= 1 << p_id;
+	}
+}
+
+// Sets a flag bit of a mesh.
+// match-only: the original calls the vector constructor iterator for the new mesh's layer array, which
+// needs six more inline call sites after the `new` than plain member stores give (nested inline
+// share, measured with empty inline calls: 5 more = a loop of direct constructor calls, 6 = the
+// iterator). The three count / id stores, the two flag stores and the index pointer go through
+// accessor-style helpers; which accessors the original really had is unknown.
+inline void FUN_inline_FlameSetFlag(sModelMesh* p_mesh, int p_flag)
+{
+	p_mesh->m_flags.m_unk0 |= p_flag;
+}
+
+// The locked index data of an index buffer.
+// match-only: one of the extra inline call sites (see FUN_inline_FlameSetFlag).
+inline short* FUN_inline_FlameIndices(cIndexBufferView* p_ib)
+{
+	return p_ib->m_unk0x10;
+}
+
 // Builds the mesh (15 triangle pairs of index data, 48 vertices), the material and the textures.
 // FUNCTION: LEGORACERS2 0x475ce0
 void cRageFlame::VTable0x00()
 {
+	int i = 0;
 	char name[] = "game data\\common\\textures\\rageflame_01.tga";
 	sMaterialInfo material;
-	float* f = (float*) &material;
-	for (int n = 0; n < 16; n++) {
-		f[n] = 0.0f;
-	}
-
-	material.m_emissive.m_r = 1.0f;
-	material.m_emissive.m_g = 1.0f;
-	material.m_emissive.m_b = 1.0f;
-	material.m_emissive.m_a = 1.0f;
+	material.m_diffuse = sFlameColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_ambient = sFlameColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_specular = sFlameColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_emissive = sFlameColour(1.0f, 1.0f, 1.0f, 1.0f);
 	material.m_power = 0.0f;
 	material.m_unk0x44 = 0.0f;
 	material.m_unk0x48 = 4;
 	m_material = g_renderer->FUN_004c0770(&material, 0);
-	for (int i = 0; i < 8; i++) {
+	for (; i < 8; i++) {
 		name[37] = (char) ('1' + i);
 		m_textures[i] = g_renderer->FUN_004c0b70(name, 0, -1, 1, 1);
 	}
 
-	sModelMesh* mesh = new sModelMesh;
-	m_mesh = mesh;
-	mesh->m_unk0x02 = 0x30;
-	m_mesh->m_unk0x00 = 0x3c;
-	m_mesh->m_unk0x04 = (short) m_material;
-	m_mesh->m_flags.m_unk0 |= 0x20;
-	m_mesh->m_flags.m_unk0 |= 0x40;
-	sModelMeshLayers& layers = m_mesh->m_layers;
-	layers.m_mask = 0;
-	layers.m_count = 0;
-	layers.m_unk0x07 = 1;
-	sUnk0x08 layer;
-	layer.m_unk0x00 = 0;
-	layer.m_unk0x04.m_unk0x00 = (short) m_textures[0];
-	layer.m_unk0x04.m_unk0x02 = 0;
-	layer.m_unk0x04.m_unk0x03 = 3;
-	m_mesh->m_layers.FUN_inline_Add(layer);
+	m_mesh = new sModelMesh;
+	FUN_inline_FlameSetShort(&m_mesh->m_unk0x02, 0x30);
+	FUN_inline_FlameSetShort(&m_mesh->m_unk0x00, 0x3c);
+	FUN_inline_FlameSetShort(&m_mesh->m_unk0x04, m_material);
+	FUN_inline_FlameSetFlag(m_mesh, 0x20);
+	FUN_inline_FlameSetFlag(m_mesh, 0x40);
+	FUN_inline_FlameResetLayers(&m_mesh->m_layers);
+	FUN_inline_FlameAddLayer(&m_mesh->m_layers, 0, m_textures[0], 0, 3);
 
-	cRageRendererView* renderer = (cRageRendererView*) g_unk0x549dfc;
-	m_mesh->m_unk0x0c = (cVertexBufferView*) renderer->VTable0x44(0xd, 0x30, 1, 1);
-	renderer = (cRageRendererView*) g_unk0x549dfc;
-	m_mesh->m_unk0x10 = renderer->VTable0x100(0, 0xb4);
-	cIndexBufferView* indexBuffer = m_mesh->m_unk0x10;
-	if (indexBuffer->VTable0x04(0, 0, 1) == 1) {
-		short v = 0;
-		short* p = indexBuffer->m_unk0x10;
-		for (int n = 15; n != 0; n--) {
-			p[0] = v;
-			p[1] = v + 2;
-			p[2] = v + 5;
-			p[3] = v;
-			p[4] = v + 5;
-			p[5] = v + 3;
-			p[6] = v;
-			p[7] = v + 1;
-			p[8] = v + 4;
-			p[9] = v;
-			p[10] = v + 4;
-			p[11] = v + 3;
-			p += 12;
-			v += 3;
+	m_mesh->m_unk0x0c = (cVertexBufferView*) ((cRageRendererView*) g_unk0x549dfc)->VTable0x44(0xd, 0x30, 1, 1);
+	m_mesh->m_unk0x10 = ((cRageRendererView*) g_unk0x549dfc)->VTable0x100(0, 0xb4);
+	if (m_mesh->m_unk0x10->VTable0x04(0, 0, 1) == 1) {
+		short* index = FUN_inline_FlameIndices(m_mesh->m_unk0x10);
+		for (i = 0; i < 15; i++) {
+			int base = i * 3;
+			*index++ = base;
+			*index++ = base + 2;
+			*index++ = base + 5;
+			*index++ = base;
+			*index++ = base + 5;
+			*index++ = base + 3;
+			*index++ = base;
+			*index++ = base + 1;
+			*index++ = base + 4;
+			*index++ = base;
+			*index++ = base + 4;
+			*index++ = base + 3;
 		}
 
 		m_mesh->m_unk0x10->VTable0x08(1, 1);
 	}
 
-	renderer = (cRageRendererView*) g_unk0x549dfc;
-	renderer->VTable0x48(m_mesh);
+	((cRageRendererView*) g_unk0x549dfc)->VTable0x48(m_mesh);
 	FUN_00476040();
 }
 
