@@ -1510,15 +1510,15 @@ void cHud::FUN_004310a0(float p_time)
 {
 	sMatrix33 camMatrix;
 	sVec3* pos;
+	sVec3 camPos;
 	if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
 		camMatrix = *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetMatrix();
-		pos = FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
+		camPos = *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
 	}
 	else {
 		camMatrix = *FUN_inline_Mobile(m_unk0x6c)->GetMatrix();
-		pos = FUN_inline_Mobile(m_unk0x6c)->GetPos();
+		camPos = *FUN_inline_Mobile(m_unk0x6c)->GetPos();
 	}
-	sVec3 camPos = *pos;
 
 	// What the arrow points at: delta is the vector to it, targetPos / targetMatrix its placement.
 	sVec3 delta;
@@ -1527,9 +1527,11 @@ void cHud::FUN_004310a0(float p_time)
 	float dist;
 	int targetIndex;
 	float threshold;
+	cUnk0x55447c* game; // match-only: the object is loaded before the argument (G5)
 	switch (g_unk0x53e3c0->m_unk0x08) {
 	case 7:
-		if (g_unk0x55447c->FUN_0043abf0(&targetPos)) {
+		game = g_unk0x55447c;
+		if (game->FUN_0043abf0(&targetPos)) {
 			delta = targetPos;
 			delta -= *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
 			dist = (float) sqrt(delta.FUN_00431ef0(delta));
@@ -1566,6 +1568,7 @@ void cHud::FUN_004310a0(float p_time)
 	}
 
 	// Which state the arrow should be in: 2 if it is to hang at the target, 0 if next to the car.
+	sVec3 view;
 	int changed = 0;
 	int wanted;
 	if (g_unk0x554450 == 4 && g_unk0x554474->m_state != 2) {
@@ -1578,25 +1581,26 @@ void cHud::FUN_004310a0(float p_time)
 		wanted = 0;
 	}
 	else {
-		sVec3 forward;
-		forward.FUN_inline_Set(camMatrix.m_m[0][2], camMatrix.m_m[1][2], camMatrix.m_m[2][2]);
+		view.FUN_inline_Set(camMatrix.m_m[0][2], camMatrix.m_m[1][2], camMatrix.m_m[2][2]);
 		float limit;
 		float alignment;
 		if (dist < threshold) {
-			float x = targetMatrix.m_m[0][2];
-			float y = targetMatrix.m_m[1][2];
-			float z = targetMatrix.m_m[2][2];
 			limit = 0.0f;
-			if ((delta.m_z * z + delta.m_y * y) + delta.m_x * x < 0.0f) {
+			// match-only: double locals. The original loads the three values onto the FPU stack once and keeps them
+			// there (fchs in place); float locals are copy-propagated back to the matrix. No stores, same arithmetic.
+			double x = targetMatrix.m_m[0][2];
+			double y = targetMatrix.m_m[1][2];
+			double z = targetMatrix.m_m[2][2];
+			if ((float) ((delta.m_z * z + delta.m_y * y) + delta.m_x * x) < 0.0f) {
 				x = -x;
 				y = -y;
 				z = -z;
 			}
-			alignment = (forward.m_z * z + forward.m_y * y) + forward.m_x * x;
+			alignment = (view.m_z * z + view.m_y * y) + view.m_x * x;
 		}
 		else {
 			limit = 0.65f;
-			alignment = (delta.m_z * forward.m_z + delta.m_y * forward.m_y) + forward.m_x * delta.m_x;
+			alignment = (delta.m_z * view.m_z + delta.m_y * view.m_y) + view.m_x * delta.m_x;
 		}
 		if (alignment < limit) {
 			wanted = 0;
@@ -1629,9 +1633,7 @@ void cHud::FUN_004310a0(float p_time)
 		bobSize = g_unk0x53074c;
 		FUN_inline_ChaseOffset(&arrowPos, g_unk0x53e3c0->m_splitMode);
 		if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
-			arrowPos.m_x = camMatrix.m_m[0][2];
-			arrowPos.m_z = camMatrix.m_m[2][2];
-			arrowPos.m_y = 0.0f;
+			arrowPos.FUN_inline_Set(camMatrix.m_m[0][2], 0.0f, camMatrix.m_m[2][2]);
 			if (g_unk0x53e3c0->m_unk0x00 == 1) {
 				arrowPos.m_x = arrowPos.m_x * 12.0f;
 				arrowPos.m_z = arrowPos.m_z * 12.0f;
@@ -1696,27 +1698,26 @@ void cHud::FUN_004310a0(float p_time)
 	else {
 		bob = 0;
 		sVec3 goal = targetPos;
-		sVec3 destination;
 		if (state == 1) {
 			if (g_unk0x554450 == 4) {
-				destination = g_unk0x56bd18;
+				view = g_unk0x56bd18;
 			}
 			else {
-				destination = g_unk0x56bbc0;
+				view = g_unk0x56bbc0;
 			}
-			destination.FUN_004a4e00(targetMatrix);
-			destination += goal;
+			view.FUN_004a4e00(targetMatrix);
+			view += goal;
 		}
 		else {
-			FUN_inline_ChaseOffset(&destination, g_unk0x53e3c0->m_splitMode);
-			destination.FUN_004a4e00(camMatrix);
-			destination.m_x = destination.m_x + camPos.m_x;
-			destination.m_y = camPos.m_y + destination.m_y;
-			destination.m_z = camPos.m_z + destination.m_z;
+			FUN_inline_ChaseOffset(&view, g_unk0x53e3c0->m_splitMode);
+			view.FUN_004a4e00(camMatrix);
+			view.m_x = view.m_x + camPos.m_x;
+			view.m_y = camPos.m_y + view.m_y;
+			view.m_z = camPos.m_z + view.m_z;
 		}
 		arrowPos = *FUN_inline_Mobile(m_arrow)->GetPos();
 		if (changed) {
-			sVec3 flight = destination;
+			sVec3 flight = view;
 			flight -= arrowPos;
 			float length = (float) sqrt(flight.FUN_inline_LengthSqXzy());
 			if (length > 0.001f) {
