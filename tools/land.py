@@ -34,12 +34,88 @@ import shutil
 import subprocess
 import sys
 import json
+import time
 os.environ.setdefault("LR2_SLOT_CLASS", "verify")   # children (equiv.py) queue for CPU in the land class
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHARED = os.environ.get('LR2_SHARED', ROOT)
 GEN = 'src/stubs_auto.cpp'
 os.environ.setdefault('LR2_CPU_CLASS', 'verify')   # the precheck build of a land is top priority in the CPU budget
+
+
+class Phases:
+    """Phase timing of one land (perfB): `[LAND-TIME] <phase> <s>` lines as they finish, the precheck's own [TIME]
+    stages, and at the end the slot waits of every child (tools/slots.py grant log via LR2_SLOTS_TRACE) plus one
+    machine-readable `LAND-TIMES: {json}` line. Logging only."""
+
+    def __init__(self):
+        self.t0 = time.time()
+        self.rows = []
+        self.trace = None
+
+    def __call__(self, name):
+        return _Phase(self, name)
+
+    def add(self, name, secs):
+        self.rows.append((name, round(secs, 1)))
+        print('[LAND-TIME] %-34s %7.1f s' % (name, secs), flush=True)
+
+    def precheck_stages(self, out):
+        for line in out.splitlines():
+            if line.startswith('[TIME] '):
+                print('[LAND-TIME]   precheck: ' + line[7:].strip(), flush=True)
+                parts = line[7:].rsplit(None, 2)
+                if len(parts) == 3 and parts[2] == 's':
+                    try:
+                        self.rows.append(('precheck: ' + parts[0].strip(), float(parts[1])))
+                    except ValueError:
+                        pass
+
+    def slot_waits(self):
+        """-> list of (kind, pool, cls, cpu, waited, held, cmd) from the trace file"""
+        out = []
+        try:
+            for line in open(self.trace, errors='replace'):
+                c = line.rstrip('\n').split('\t')
+                if len(c) >= 12:
+                    out.append(c)
+        except (OSError, TypeError):
+            pass
+        return out
+
+    def finish(self, result):
+        rows = self.slot_waits()
+        waited = sum(float(c[7] or 0) for c in rows if c[1] == 'G')
+        held = sum(float(c[8] or 0) for c in rows if c[1] == 'R')
+        for c in rows:
+            if c[1] in ('G', 'T') and float(c[7] or 0) >= 1:
+                print('[LAND-TIME]   slot wait %6.1f s  pool %s class %s cpu %s%s  %s' % (
+                    float(c[7]), c[3], c[4], c[6], ' (stall watchdog)' if c[9] == '1' else '', c[11][:60]), flush=True)
+        total = time.time() - self.t0
+        print('[LAND-TIME] %-34s %7.1f s  (slot waits %.1f s, slots held %.1f s)' % ('TOTAL ' + result, total, waited, held), flush=True)
+        print('LAND-TIMES: ' + json.dumps({'result': result, 'total': round(total, 1), 'slot_wait': round(waited, 1),
+                                           'slot_held': round(held, 1), 'phases': self.rows}), flush=True)
+        try:
+            with open(os.path.join(landq_dir(), 'times.tsv'), 'a') as f:
+                f.write('%s\t%s\t%.1f\t%.1f\t%s\n' % (time.strftime('%Y-%m-%dT%H:%M:%S'), result, total, waited,
+                                                       json.dumps(self.rows)))
+        except OSError:
+            pass
+
+
+class _Phase:
+    def __init__(self, ph, name):
+        self.ph, self.name = ph, name
+
+    def __enter__(self):
+        self.t = time.time()
+        return self
+
+    def __exit__(self, *a):
+        self.ph.add(self.name, time.time() - self.t)
+
+
+PH = Phases()
 
 
 def sh(cmd, cwd, check=False):
@@ -128,11 +204,22 @@ def fold_sync(wt):
     if not (os.path.exists(cmp_sh) and os.path.exists(fold)):
         return []
     before = set(git(wt, 'diff', '--name-only').splitlines())
-    p = sh(['bash', '-c', 'source tools/env.sh && tools/cmp.sh >/dev/null 2>&1 && python tools/icffold.py --members --apply'], wt)
+    with PH('fold sync: build (cmp.sh)'):
+        p = sh(['bash', '-c', 'source tools/env.sh && tools/cmp.sh >/dev/null 2>&1'], wt)
+    built = not p.returncode
+    if built:
+        tree_after_build = git(wt, 'diff', 'HEAD', '--', '.', ':!' + GEN)
+        with PH('fold sync: icffold --apply'):
+            p = sh(['bash', '-c', 'source tools/env.sh && python tools/icffold.py --members --apply'], wt)
     if p.returncode:
         print('  icffold: skipped (%s)' % ((p.stdout + p.stderr).strip().splitlines() or ['failed'])[-1][:200])
         return []
+    # perfB: icffold changed nothing -> build/ already holds exactly this tree; precheck can skip its own cmp.sh
+    FOLD_STATE['built_clean'] = built and git(wt, 'diff', 'HEAD', '--', '.', ':!' + GEN) == tree_after_build
     return sorted(set(git(wt, 'diff', '--name-only').splitlines()) - before - {GEN})
+
+
+FOLD_STATE = {'built_clean': False}
 
 
 def record_fixes(wt, orig, head, tag):
@@ -171,6 +258,13 @@ def main():
     if len(args) != 1:
         print(__doc__)
         return 2
+    try:
+        PH.trace = os.path.join(git_dir(wt), 'land_slots.tsv')
+        if os.path.exists(PH.trace):
+            os.remove(PH.trace)
+        os.environ['LR2_SLOTS_TRACE'] = PH.trace
+    except OSError:
+        PH.trace = None
     heal(wt)
     target = git(wt, 'symbolic-ref', '-q', '--short', 'HEAD')
     gate = gating_on()
@@ -195,16 +289,22 @@ def main():
         print('land: %s is already contained in %s (%s)' % (branch, head_name, orig[:7]))
         return 0
     print('land %s into %s @ %s (%s)%s' % (branch, head_name, orig[:7], wt, ' on a detached candidate' if gate else ''), flush=True)
-    before = parse(precheck(wt, '--static'))
+    with PH('static baseline (precheck --static)'):
+        before = parse(precheck(wt, '--static'))
     if not gate:
-        return land_steps(wt, branch, name, nobuild, orig, before, None)
+        rc = land_steps(wt, branch, name, nobuild, orig, before, None)
+        PH.finish({0: 'OK', 1: 'FAILED', 2: 'CONFLICT'}.get(rc, str(rc)))
+        return rc
     with open(os.path.join(git_dir(wt), MARKER), 'w') as f:
         json.dump({'target': target, 'orig': orig, 'branch': name or branch, 'pid': os.getpid()}, f)
     sh(['git', 'checkout', '-q', '--detach'], wt)
+    rc = 'ERROR'
     try:
-        return land_steps(wt, branch, name, nobuild, orig, before, target)
+        rc = land_steps(wt, branch, name, nobuild, orig, before, target)
+        return rc
     finally:
         reattach(wt, target)
+        PH.finish({0: 'OK', 1: 'FAILED', 2: 'CONFLICT'}.get(rc, str(rc)))
 
 
 def detail(**kw):
@@ -213,7 +313,8 @@ def detail(**kw):
 
 def land_steps(wt, branch, name, nobuild, orig, before, target):
     """merge + checks + commit; target = the branch to fast-forward on success (None: merging in place, no gating)"""
-    m = sh(['git', 'merge', '--no-edit', '-m', "Merge branch '%s'" % (name or branch), branch], wt)
+    with PH('merge'):
+        m = sh(['git', 'merge', '--no-edit', '-m', "Merge branch '%s'" % (name or branch), branch], wt)
     if m.returncode:
         files = git(wt, 'diff', '--name-only', '--diff-filter=U').splitlines()
         if files and all(f == GEN for f in files):
@@ -257,7 +358,12 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
     delta = ''
     order_note, order_detail, equiv_note = '', [], ''
     if not nobuild:
-        out = precheck(wt, '--base', orig)
+        # perfB: when the fold-sync build succeeded and icffold changed nothing, build/ already IS this tree: skip the
+        # second (no-op) cmp.sh; precheck still runs every check on that build (LR2_LAND_REBUILD=1: old behaviour)
+        reuse = FOLD_STATE['built_clean'] and not os.environ.get('LR2_LAND_REBUILD')
+        with PH('precheck --base (%s, reccmp, checks)' % ('reusing the fold-sync build' if reuse else 'build')):
+            out = precheck(wt, '--base', orig, *(['--no-build'] if reuse else []))
+        PH.precheck_stages(out)
         after = parse(out)
         for k, (st, det) in after.items():
             if k in ('e', 'f') or st != 'FAIL':
@@ -334,7 +440,8 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
         except OSError:
             pass
     if not nobuild:
-        record_fixes(wt, orig, git(wt, 'rev-parse', 'HEAD'), name or branch)
+        with PH('fixledger'):
+            record_fixes(wt, orig, git(wt, 'rev-parse', 'HEAD'), name or branch)
     extra = '; '.join(x for x in (order_note, equiv_note) if x)
     if order_detail:
         print('ordercheck WARNs (advisory: a load/store crossed a call differently from the original; read the original order):')

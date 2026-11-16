@@ -171,6 +171,10 @@ class Scorer:
             ov = self._overlay
             if ov is not None and addr == ov[0]:
                 return ov[1][:size]
+            if ov is not None and ov[0] < addr < ov[0] + len(ov[1]):   # inside the candidate (jump tables)
+                k = addr - ov[0]
+                got = ov[1][k:k + size]
+                return got + orig_read(addr + len(got), size - len(got)) if len(got) < size else got
             return orig_read(addr, size)
         self.recomp_bin.read = read
 
@@ -188,6 +192,16 @@ class Scorer:
         t = self._targets.get(orig_addr)
         if t is None:
             t = Target(self, orig_addr)
+            if base_obj_path:
+                # ICF-folded addresses carry several symbols: take the one this unit's object defines (perfB: the
+                # shortest name can belong to another unit's identical function and pair the wrong body)
+                objn = os.path.basename(base_obj_path)
+                mine = [c for c in self.addr2sym.get(t.recomp_addr, []) if c[1] == objn]
+                if mine and mine[0] != (t.mangled, t.objname):
+                    if os.path.exists(base_obj_path):
+                        defined = coff.Obj(base_obj_path).by_name
+                        mine = [c for c in mine if c[0] in defined] or mine
+                    t.mangled, t.objname = mine[0]
             if base_obj_path and os.path.exists(base_obj_path):
                 t.learn_sections(coff.Obj(base_obj_path))
             self._targets[orig_addr] = t
@@ -210,12 +224,16 @@ class Scorer:
         if f is None:
             return None
         body, relocs, sec = f
-        # the COMDAT is padded with nops to 16 bytes; the PDB size reccmp uses stops before them
-        n = len(body)
-        while n > 0 and body[n - 1] == 0x90:
-            n -= 1
-        body = body[:n]
-        relocs = [r for r in relocs if r[0] + 4 <= n]
+        name = mangled or tgt.mangled
+        fn_off = obj.fn_offset(name) if not sec.is_comdat else 0
+        # our size = the CodeView proc length (what the PDB, and so reccmp, uses); without debug info: the COMDAT is
+        # padded with nops to 16 bytes and the PDB size stops before them. The bytes after the code (jump tables of a
+        # function in a shared /Ox /Gf .text section) are kept in the overlay but not counted (perfB).
+        n = obj.proc_lengths().get(name) if hasattr(obj, "proc_lengths") else None
+        if not n or n > len(body):
+            n = len(body)
+            while n > 0 and body[n - 1] == 0x90:
+                n -= 1
         out = bytearray(body)
         base = tgt.recomp_addr
         ordinal = {}
@@ -229,8 +247,12 @@ class Scorer:
         for off, typ, sym in relocs:
             if typ not in (coff.REL_DIR32, coff.REL_REL32) or sym is None or off + 4 > len(out):
                 continue
-            if sym.secnum == sec.index:
-                s_addr = base + sym.value
+            if sym.secnum == sec.index and (sec.is_comdat or sym.value == fn_off or sym.name.startswith(".")
+                                            or sym.sclass not in (2, 3)):
+                s_addr = base - fn_off + sym.value   # own code / own jump tables (section-relative)
+            elif sym.secnum == sec.index:   # another function of the same shared .text section: by name
+                a = self.resolve_name(sym.name, tgt.objname)
+                s_addr = a if a is not None else self.fake(("sym", sym.name))
             elif sym.secnum == -1:  # absolute symbol (e.g. __except_list)
                 s_addr = sym.value
             elif sym.secnum > 0 and (sym.name.startswith(".") or sym.sclass != 2) and not obj.sections[sym.secnum].is_comdat:
@@ -265,7 +287,8 @@ class Scorer:
             else:
                 v = s_addr + addend - (base + off + 4)
             struct.pack_into("<I", out, off, v & 0xFFFFFFFF)
-        return bytes(out), unresolved
+        self._extent = bytes(out)
+        return bytes(out[:n]), unresolved
 
     def compare_bytes(self, tgt, code):
         if self.lock is None:
@@ -275,7 +298,9 @@ class Scorer:
 
     def _compare_bytes(self, tgt, code):
         fm = FakeMatch(tgt.match, len(code))
-        self._overlay = (tgt.recomp_addr, code)
+        ext = getattr(self, "_extent", None)
+        self._overlay = (tgt.recomp_addr, ext if ext and ext[:len(code)] == code else code)
+        self._extent = None
         try:
             res = self.fc.compare_function(fm)
         finally:

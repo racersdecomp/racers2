@@ -241,6 +241,8 @@ def main():
         out = '\n'.join(text)
         if crlf:
             out = out.replace('\n', '\r\n')
+        if out.encode('latin-1') == raw:
+            continue   # perfB: nothing to change -> do not touch the file (an mtime bump recompiles every includer and reruns reccmp)
         open(path, 'wb').write(out.encode('latin-1'))
         print('edited', os.path.relpath(path, ROOT), len(ops))
     return 0
