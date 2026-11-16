@@ -62,11 +62,13 @@ void cUnk0x4e7f10::FUN_004e8090()
 	}
 	m_unk0x14 = 0;
 
-	int numBones = m_unk0x00->m_numBones;
 	sSkinBone* bone = m_unk0x00->m_bones;
-	for (int b = 0; b < numBones; b++, bone++) {
-		rots[b].FUN_004a4d30(&bone->m_rot);
-		trans[b] = bone->m_pos;
+	int numBones = m_unk0x00->m_numBones;
+	sMatrix33* rot = rots;
+	sVec3* tr = trans;
+	for (int b = 0; b < numBones; b++, bone++, rot++, tr++) {
+		rot->FUN_004a4d30(&bone->m_rot);
+		*tr = bone->m_pos;
 	}
 
 	sSkinVertex* vertex = (sSkinVertex*) m_blend;
@@ -74,32 +76,28 @@ void cUnk0x4e7f10::FUN_004e8090()
 		sSkinInfluence* inf = &vertex->m_inf[0];
 		sMatrix33& r = rots[inf->m_bone];
 		sVec3& t = trans[inf->m_bone];
-		vertex->m_unk0x2e = 0;
-		float w = (float) inf->m_weight * 0.00390625f;
-		float x = inf->m_y * r.m_m[0][1] + inf->m_z * r.m_m[0][2] + inf->m_x * r.m_m[0][0] + t.m_x;
-		float y = inf->m_x * r.m_m[1][0] + inf->m_y * r.m_m[1][1] + inf->m_z * r.m_m[1][2] + t.m_y;
-		float z = inf->m_x * r.m_m[2][0] + inf->m_y * r.m_m[2][1] + inf->m_z * r.m_m[2][2] + t.m_z;
-		if (vertex->m_count < 2) {
-			vertex->m_out[0] = x;
-			vertex->m_out[1] = y;
-			vertex->m_out[2] = z;
-		}
-		else {
-			vertex->m_out[0] = x * w;
-			vertex->m_out[1] = y * w;
-			vertex->m_out[2] = z * w;
-			sSkinInfluence* prev = inf;
-			for (int k = (unsigned short) vertex->m_count - 1; k != 0; k--) {
-				sSkinInfluence* cur = prev + 1;
-				sMatrix33& cr = rots[prev[1].m_bone];
-				sVec3& ct = trans[prev[1].m_bone];
-				w = (float) prev[1].m_weight * 0.00390625f;
-				vertex->m_out[0] = ((cur->m_x * cr.m_m[0][0] + (cur->m_y * cr.m_m[0][1] + cur->m_z * cr.m_m[0][2])) + ct.m_x) * w + vertex->m_out[0];
-				vertex->m_out[1] = ((cur->m_z * cr.m_m[1][2] + (cur->m_x * cr.m_m[1][0] + cur->m_y * cr.m_m[1][1])) + ct.m_y) * w + vertex->m_out[1];
-				vertex->m_out[2] = ((cur->m_z * cr.m_m[2][2] + (cur->m_x * cr.m_m[2][0] + cur->m_y * cr.m_m[2][1])) + ct.m_z) * w + vertex->m_out[2];
-				prev = cur;
+		sVec3 out;
+		out.m_x = ((r.m_m[0][1] * inf->m_y + r.m_m[0][2] * inf->m_z) + r.m_m[0][0] * inf->m_x) + t.m_x;
+		out.m_y = ((r.m_m[1][0] * inf->m_x + r.m_m[1][1] * inf->m_y) + r.m_m[1][2] * inf->m_z) + t.m_y;
+		out.m_z = ((r.m_m[2][0] * inf->m_x + r.m_m[2][1] * inf->m_y) + r.m_m[2][2] * inf->m_z) + t.m_z;
+		if (vertex->m_count > 1) {
+			float w = (float) inf->m_weight * 0.00390625f;
+			out *= w;
+			for (int k = vertex->m_count - 1; k > 0; k--) {
+				inf++;
+				sMatrix33& cr = rots[inf->m_bone];
+				sVec3& ct = trans[inf->m_bone];
+				sVec3 v;
+				v.m_x = ((cr.m_m[0][1] * inf->m_y + cr.m_m[0][2] * inf->m_z) + cr.m_m[0][0] * inf->m_x) + ct.m_x;
+				v.m_y = ((cr.m_m[1][1] * inf->m_y + cr.m_m[1][0] * inf->m_x) + cr.m_m[1][2] * inf->m_z) + ct.m_y;
+				v.m_z = ((cr.m_m[2][1] * inf->m_y + cr.m_m[2][0] * inf->m_x) + cr.m_m[2][2] * inf->m_z) + ct.m_z;
+				w = (float) inf->m_weight * 0.00390625f;
+				out.m_x = v.m_x * w + out.m_x;
+				out.m_y = v.m_y * w + out.m_y;
+				out.m_z = v.m_z * w + out.m_z;
 			}
 		}
+		*(sVec3*) vertex->m_out = out;
 	}
 }
 
