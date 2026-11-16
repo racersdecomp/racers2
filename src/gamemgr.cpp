@@ -581,7 +581,7 @@ int cGameManager::VTable0x18(float p_time)
 				int visible;
 				if (item) {
 					float top = item->m_desc.m_y;
-					if (item->FUN_004b3ec0() + item->m_desc.m_y > list->m_unk0x2dc && top < list->m_unk0x2e4) {
+					if (item->FUN_004b3ec0() + item->m_desc.m_y > list->m_unk0x2d8.m_y && top < list->m_unk0x2e0.m_y) {
 						visible = 1;
 					}
 					else {
@@ -604,7 +604,7 @@ int cGameManager::VTable0x18(float p_time)
 				bottom = (*last)->FUN_004b3ec0() + (*last)->m_desc.m_y;
 			}
 
-			if (bottom < list->m_unk0x2dc) {
+			if (bottom < list->m_unk0x2d8.m_y) {
 				list->FUN_004086a0();
 			}
 		}
