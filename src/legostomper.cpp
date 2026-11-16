@@ -59,22 +59,22 @@ void cLegoStomperMech::FUN_004a2f10()
 		created = 1;
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
 
-		char buf[0x18];
+		char buf[256];
 		strcpy(buf, m_name.m_name);
 		_strupr(buf);
-		if (strncmp(buf, "BLUE", 4) == 0) {
+		if (buf[0] == 'B' && buf[1] == 'L' && buf[2] == 'U' && buf[3] == 'E') {
 			m_type = 1;
 		}
-		else if (strncmp(buf, "BEAST", 5) == 0) {
-			m_type = 3;
-		}
-		else if (strncmp(buf, "HOPPER", 6) == 0) {
+		else if (buf[0] == 'H' && buf[1] == 'O' && buf[2] == 'P' && buf[3] == 'P' && buf[4] == 'E' && buf[5] == 'R') {
 			m_type = 2;
 		}
-		else if (strncmp(buf, "TREX", 4) == 0) {
+		else if (buf[0] == 'B' && buf[1] == 'E' && buf[2] == 'A' && buf[3] == 'S' && buf[4] == 'T') {
+			m_type = 3;
+		}
+		else if (buf[0] == 'T' && buf[1] == 'R' && buf[2] == 'E' && buf[3] == 'X') {
 			m_type = 4;
 		}
-		else if (strncmp(buf, "STEG", 4) == 0) {
+		else if (buf[0] == 'S' && buf[1] == 'T' && buf[2] == 'E' && buf[3] == 'G') {
 			m_type = 5;
 		}
 		else {
@@ -84,12 +84,12 @@ void cLegoStomperMech::FUN_004a2f10()
 		switch (m_type) {
 		case 1: {
 			m_stepCount = 6;
-			static sStomperSound thud(m_name, sName24("Thud"), sFileName("game data\\sounds\\mars\\bluemech\\foot.vag"));
-			static sStomperSound piston(m_name, sName24("Piston"), sFileName("game data\\sounds\\mars\\bluemech\\pressure.vag"));
-			static sStomperSound swivel(m_name, sName24("Swivel"), sFileName("game data\\sounds\\mars\\bluemech\\turner.vag"));
-			static sStomperSound thud2(m_name, sName24("Thud2"), sFileName("game data\\sounds\\mars\\bluemech\\foot.vag"));
-			static sStomperSound piston2(m_name, sName24("Piston2"), sFileName("game data\\sounds\\mars\\bluemech\\pressure.vag"));
-			static sStomperSound swivel2(m_name, sName24("Swivel2"), sFileName("game data\\sounds\\mars\\bluemech\\turner.vag"));
+			static sStomperSound thud(m_name, "Thud", "game data\\sounds\\mars\\bluemech\\foot.vag");
+			static sStomperSound piston(m_name, "Piston", "game data\\sounds\\mars\\bluemech\\pressure.vag");
+			static sStomperSound swivel(m_name, "Swivel", "game data\\sounds\\mars\\bluemech\\turner.vag");
+			static sStomperSound thud2(m_name, "Thud2", "game data\\sounds\\mars\\bluemech\\foot.vag");
+			static sStomperSound piston2(m_name, "Piston2", "game data\\sounds\\mars\\bluemech\\pressure.vag");
+			static sStomperSound swivel2(m_name, "Swivel2", "game data\\sounds\\mars\\bluemech\\turner.vag");
 			sm->VTable0x34((sSoundDesc*) &thud, this, 0);
 			sm->VTable0x34((sSoundDesc*) &piston, this, 0);
 			sm->VTable0x34((sSoundDesc*) &swivel, this, 0);
@@ -102,32 +102,32 @@ void cLegoStomperMech::FUN_004a2f10()
 			cSoundVoice* v3 = sm->VTable0x44(this, &sName24("Thud2"));
 			cSoundVoice* v4 = sm->VTable0x44(this, &sName24("Piston2"));
 			cSoundVoice* v5 = sm->VTable0x44(this, &sName24("Swivel2"));
-			m_steps[0].m_dust = 8.0f;
-			m_steps[0].m_sound = v0;
 			m_steps[0].m_time = 0.0f;
-			m_steps[1].m_dust = 0.0f;
-			m_steps[1].m_sound = v1;
+			m_steps[0].m_sound = v0;
+			m_steps[0].m_dust = 8.0f;
 			m_steps[1].m_time = 2.0f;
-			m_steps[2].m_dust = 0.0f;
-			m_steps[2].m_sound = v2;
+			m_steps[1].m_sound = v1;
+			m_steps[1].m_dust = 0.0f;
 			m_steps[2].m_time = 5.0f;
-			m_steps[3].m_dust = 8.0f;
-			m_steps[3].m_sound = v3;
+			m_steps[2].m_sound = v2;
+			m_steps[2].m_dust = 0.0f;
 			m_steps[3].m_time = 15.0f;
-			m_steps[4].m_dust = 0.0f;
-			m_steps[4].m_sound = v4;
+			m_steps[3].m_sound = v3;
+			m_steps[3].m_dust = 8.0f;
 			m_steps[4].m_time = 17.0f;
-			m_steps[5].m_dust = 0.0f;
-			m_steps[5].m_sound = v5;
+			m_steps[4].m_sound = v4;
+			m_steps[4].m_dust = 0.0f;
 			m_steps[5].m_time = 20.0f;
+			m_steps[5].m_sound = v5;
+			m_steps[5].m_dust = 0.0f;
 			break;
 		}
 		case 3: {
 			m_stepCount = 4;
-			static sStomperSound lift(m_name, sName24("BLift"), sFileName("game data\\sounds\\mars\\scorleg.vag"));
-			static sStomperSound bthud(m_name, sName24("BThud"), sFileName("game data\\sounds\\mars\\bluemech\\foot.vag"));
-			static sStomperSound lift2(m_name, sName24("BLift2"), sFileName("game data\\sounds\\mars\\scorleg.vag"));
-			static sStomperSound bthud2(m_name, sName24("BThud2"), sFileName("game data\\sounds\\mars\\bluemech\\foot.vag"));
+			static sStomperSound lift(m_name, "BLift", "game data\\sounds\\mars\\scorleg.vag");
+			static sStomperSound bthud(m_name, "BThud", "game data\\sounds\\mars\\bluemech\\foot.vag");
+			static sStomperSound lift2(m_name, "BLift2", "game data\\sounds\\mars\\scorleg.vag");
+			static sStomperSound bthud2(m_name, "BThud2", "game data\\sounds\\mars\\bluemech\\foot.vag");
 			sm->VTable0x34((sSoundDesc*) &lift, this, 0);
 			sm->VTable0x34((sSoundDesc*) &bthud, this, 0);
 			sm->VTable0x34((sSoundDesc*) &lift2, this, 0);
@@ -136,60 +136,60 @@ void cLegoStomperMech::FUN_004a2f10()
 			cSoundVoice* v1 = sm->VTable0x44(this, &sName24("BThud"));
 			cSoundVoice* v2 = sm->VTable0x44(this, &sName24("BLift2"));
 			cSoundVoice* v3 = sm->VTable0x44(this, &sName24("BThud2"));
-			m_steps[0].m_dust = 0.0f;
-			m_steps[0].m_sound = v0;
 			m_steps[0].m_time = 1.0f;
-			m_steps[1].m_dust = 10.0f;
-			m_steps[1].m_sound = v1;
+			m_steps[0].m_sound = v0;
+			m_steps[0].m_dust = 0.0f;
 			m_steps[1].m_time = 40.0f;
-			m_steps[2].m_dust = 0.0f;
-			m_steps[2].m_sound = v2;
+			m_steps[1].m_sound = v1;
+			m_steps[1].m_dust = 10.0f;
 			m_steps[2].m_time = 51.0f;
-			m_steps[3].m_dust = 10.0f;
-			m_steps[3].m_sound = v3;
+			m_steps[2].m_sound = v2;
+			m_steps[2].m_dust = 0.0f;
 			m_steps[3].m_time = 90.0f;
+			m_steps[3].m_sound = v3;
+			m_steps[3].m_dust = 10.0f;
 			break;
 		}
 		case 2: {
 			m_stepCount = 2;
-			static sStomperSound hop(m_name, sName24("FHop"), sFileName("game data\\sounds\\mars\\froghop.vag"));
-			static sStomperSound fthud(m_name, sName24("FThud"), sFileName("game data\\sounds\\mars\\frogfoot.vag"));
+			static sStomperSound hop(m_name, "FHop", "game data\\sounds\\mars\\froghop.vag");
+			static sStomperSound fthud(m_name, "FThud", "game data\\sounds\\mars\\frogfoot.vag");
 			sm->VTable0x34((sSoundDesc*) &hop, this, 0);
 			sm->VTable0x34((sSoundDesc*) &fthud, this, 0);
 			cSoundVoice* v0 = sm->VTable0x44(this, &sName24("FHop"));
 			cSoundVoice* v1 = sm->VTable0x44(this, &sName24("FThud"));
-			m_steps[0].m_dust = 0.0f;
-			m_steps[0].m_sound = v0;
 			m_steps[0].m_time = 16.0f;
-			m_steps[1].m_dust = 4.0f;
-			m_steps[1].m_sound = v1;
+			m_steps[0].m_sound = v0;
+			m_steps[0].m_dust = 0.0f;
 			m_steps[1].m_time = 30.0f;
+			m_steps[1].m_sound = v1;
+			m_steps[1].m_dust = 4.0f;
 			break;
 		}
 		case 4: {
 			m_stepCount = 2;
-			static sStomperSound foot(m_name, sName24("Foot"), sFileName("game data\\sounds\\mars\\bluemech\\foot.vag"));
+			static sStomperSound foot(m_name, "Foot", "game data\\sounds\\mars\\bluemech\\foot.vag");
 			sm->VTable0x34((sSoundDesc*) &foot, this, 0);
 			cSoundVoice* v0 = sm->VTable0x44(this, &sName24("Foot"));
-			m_steps[0].m_dust = 5.0f;
-			m_steps[0].m_sound = v0;
 			m_steps[0].m_time = 3.0f;
-			m_steps[1].m_dust = 5.0f;
-			m_steps[1].m_sound = v0;
+			m_steps[0].m_sound = v0;
+			m_steps[0].m_dust = 5.0f;
 			m_steps[1].m_time = 17.0f;
+			m_steps[1].m_sound = v0;
+			m_steps[1].m_dust = 5.0f;
 			break;
 		}
 		case 5: {
 			m_stepCount = 2;
-			static sStomperSound foot(m_name, sName24("Foot"), sFileName("game data\\sounds\\mars\\bluemech\\foot.vag"));
+			static sStomperSound foot(m_name, "Foot", "game data\\sounds\\mars\\bluemech\\foot.vag");
 			sm->VTable0x34((sSoundDesc*) &foot, this, 0);
 			cSoundVoice* v0 = sm->VTable0x44(this, &sName24("Foot"));
-			m_steps[0].m_dust = 6.0f;
-			m_steps[0].m_sound = v0;
 			m_steps[0].m_time = 0.0f;
-			m_steps[1].m_dust = 6.0f;
-			m_steps[1].m_sound = v0;
+			m_steps[0].m_sound = v0;
+			m_steps[0].m_dust = 6.0f;
 			m_steps[1].m_time = 30.0f;
+			m_steps[1].m_sound = v0;
+			m_steps[1].m_dust = 6.0f;
 			break;
 		}
 		default:
@@ -199,7 +199,7 @@ void cLegoStomperMech::FUN_004a2f10()
 	}
 
 	cSkeleton::FUN_004a2f10();
-	if (created) {
+	if (created == 1) {
 		cUnk0x48* inst = m_unk0x48;
 		cModel* model = inst->m_unk0x08;
 		inst->FUN_004aa260(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
