@@ -1,6 +1,7 @@
 #include "gamemgr.h"
 
 #include "app.h"
+#include "asmmem.h"
 #include "file.h"
 #include "memmanager.h"
 #include "objectfactory.h"
@@ -39,6 +40,7 @@ void cGmWorld::FUN_004a2f10()
 	sObjectDesc* layerDesc = NULL;
 	sGmWorldRecord* layerRecord;
 	int layerDescSize;
+	int recordSize;
 
 	cFile file(m_fileName.m_name, 0, 0);
 	int fileSize = file.FUN_004a22c0();
@@ -85,8 +87,8 @@ void cGmWorld::FUN_004a2f10()
 			continue;
 		}
 
-		int recordSize = descSize + sizeof(sObjectRecordHeader) + sizeof(int);
-		memcpy(out, record, recordSize);
+		recordSize = descSize + sizeof(sObjectRecordHeader) + sizeof(int);
+		COPY_VARS(out, record, recordSize, gmCopy);
 		m_records[m_numRecords] = (sGmWorldRecord*) out;
 
 		if (!strcmp(record->m_desc.m_name.m_name, "ceLayerManager")) {
