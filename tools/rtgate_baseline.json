@@ -1,13 +1,13 @@
 {
  "menu_visual": {
-  "draws": [
-   "uv@65",
-   "uv@66",
-   "uv@67",
-   "uv@68"
-  ],
-  "max_pixels": 79,
+  "draws": [],
+  "max_pixels": 0,
   "pixel_slack": 40
  },
- "updated": "2026-11-15 17:25"
+ "ours_menu_visual": {
+  "draws": [],
+  "max_pixels": 0,
+  "pixel_slack": 40
+ },
+ "updated": "2026-11-15 20:49"
 }
