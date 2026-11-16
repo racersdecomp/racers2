@@ -866,7 +866,7 @@ int cCorkscrew::VTable0x20()
 	smoke.m_z = m_pos.m_z;
 	unsigned int colour = 0x80808080;
 	float extra = jitter + 0.5f;
-	g_unk0x55449c->m_unk0x78->FUN_00470ad0(&smoke, &colour, 0.5f, *(int*) &extra);
+	g_unk0x55449c->m_unk0x78->FUN_00470ad0(&smoke, &colour, 0.5f, extra);
 
 	sVec3 ahead;
 	ahead.m_x = g_unk0x5790d4 * m_unk0xc0.m_x + m_pos.m_x;

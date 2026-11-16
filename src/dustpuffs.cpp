@@ -156,7 +156,7 @@ void cDustPuffs::VTable0x0c(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x470ad0
-void cDustPuffs::FUN_00470ad0(const sVec3* p_pos, const unsigned int* p_color, float p_size, int p_unused)
+void cDustPuffs::FUN_00470ad0(const sVec3* p_pos, const unsigned int* p_color, float p_size, float p_unused)
 {
 	if (FUN_inline_EffectView()->m_unk0x4d0 > 3) {
 		sUnk0x67a318Node* node = FUN_00470c00();
