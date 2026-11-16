@@ -21,6 +21,19 @@
 #pragma comment(lib, "dxguid.lib")
 #pragma comment(lib, "ole32.lib")
 
+// LIBRARY data of dxguid, named so reccmp pairs the original's copies.
+// GLOBAL: LEGORACERS2 0x538338
+// IID_IDirectPlay8Peer
+
+// GLOBAL: LEGORACERS2 0x538348
+// CLSID_DirectPlay8Peer
+
+// GLOBAL: LEGORACERS2 0x538298
+// IID_IDirectPlay8LobbiedApplication
+
+// GLOBAL: LEGORACERS2 0x5382a8
+// CLSID_DirectPlay8LobbiedApplication
+
 // The application GUID passed to DirectPlay (EnumHosts / Host).
 // Hand-written zero fill with the destination in a function-level local named zeroDst (it lives in
 // memory, which also forces an ebp frame); same sequence as FUN_inline_ZeroMemory in rendergroupcache.h.
@@ -666,8 +679,8 @@ int cNetwork::FUN_004b24f0(sNetProviderInfo* p_out, int* p_count)
 	}
 	*p_count = count;
 
-	int i = 0;
 	if (0 < count) {
+		int i = 0;
 		int offset = 0;
 		do {
 			strcpy(p_out->m_name, (char*) m_providers + offset + 0x10);
@@ -706,7 +719,7 @@ int cNetwork::FUN_004b2580(sNetSessionInfo* p_out, int* p_count)
 		} while (i < *p_count);
 	}
 	m_listLock = 0;
-	return m_numSessions <= *p_count;
+	return *p_count >= m_numSessions;
 }
 
 // DirectPlay id of the player with game player id p_id.

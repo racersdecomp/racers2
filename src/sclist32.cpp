@@ -497,26 +497,27 @@ int cXList::Query(sCollisionEntry* p_box, sCollisionShape** p_out, int p_max)
 // FUNCTION: LEGORACERS2 0x508330
 sListNode* cXList::Add(sCollisionEntry* p_entry)
 {
+	sListNode* node;
 	if (!m_head) {
-		return m_head = p_entry->m_nodeX = m_pool->AllocBefore((int) p_entry, m_head);
-	}
+		node = m_head = p_entry->m_nodeX = m_pool->AllocBefore((int) p_entry, m_head);
+	} else {
+		m_head = m_pool->AllocBefore((int) p_entry, m_head);
+		p_entry->m_nodeX = m_head;
 
-	m_head = m_pool->AllocBefore((int) p_entry, m_head);
-	p_entry->m_nodeX = m_head;
+		node = m_head;
+		sListNode* next = node->m_next;
+		if (ENTRY(next)->m_minX <= ENTRY(node)->m_minX) {
+			do {
+				FUN_inline_XorSwap(next->m_data, node->m_data);
+				FUN_inline_XorSwap((int&) ENTRY(next)->m_nodeX, (int&) ENTRY(node)->m_nodeX);
+				if (!next->m_next) {
+					break;
+				}
 
-	sListNode* node = m_head;
-	sListNode* next = node->m_next;
-	if (ENTRY(next)->m_minX <= ENTRY(node)->m_minX) {
-		do {
-			FUN_inline_XorSwap(next->m_data, node->m_data);
-			FUN_inline_XorSwap((int&) ENTRY(next)->m_nodeX, (int&) ENTRY(node)->m_nodeX);
-			if (!next->m_next) {
-				break;
-			}
-
-			node = next;
-			next = next->m_next;
-		} while (ENTRY(node)->m_minX > ENTRY(next)->m_minX);
+				node = next;
+				next = next->m_next;
+			} while (ENTRY(node)->m_minX > ENTRY(next)->m_minX);
+		}
 	}
 
 	return node;
@@ -525,26 +526,27 @@ sListNode* cXList::Add(sCollisionEntry* p_entry)
 // FUNCTION: LEGORACERS2 0x5083e0
 sListNode* cZList::Add(sCollisionEntry* p_entry)
 {
+	sListNode* node;
 	if (!m_head) {
-		return m_head = p_entry->m_nodeZ = m_pool->AllocBefore((int) p_entry, m_head);
-	}
+		node = m_head = p_entry->m_nodeZ = m_pool->AllocBefore((int) p_entry, m_head);
+	} else {
+		m_head = m_pool->AllocBefore((int) p_entry, m_head);
+		p_entry->m_nodeZ = m_head;
 
-	m_head = m_pool->AllocBefore((int) p_entry, m_head);
-	p_entry->m_nodeZ = m_head;
+		node = m_head;
+		sListNode* next = node->m_next;
+		if (ENTRY(next)->m_minZ <= ENTRY(node)->m_minZ) {
+			do {
+				FUN_inline_XorSwap(next->m_data, node->m_data);
+				FUN_inline_XorSwap((int&) ENTRY(next)->m_nodeZ, (int&) ENTRY(node)->m_nodeZ);
+				if (!next->m_next) {
+					break;
+				}
 
-	sListNode* node = m_head;
-	sListNode* next = node->m_next;
-	if (ENTRY(next)->m_minZ <= ENTRY(node)->m_minZ) {
-		do {
-			FUN_inline_XorSwap(next->m_data, node->m_data);
-			FUN_inline_XorSwap((int&) ENTRY(next)->m_nodeZ, (int&) ENTRY(node)->m_nodeZ);
-			if (!next->m_next) {
-				break;
-			}
-
-			node = next;
-			next = next->m_next;
-		} while (ENTRY(node)->m_minZ > ENTRY(next)->m_minZ);
+				node = next;
+				next = next->m_next;
+			} while (ENTRY(node)->m_minZ > ENTRY(next)->m_minZ);
+		}
 	}
 
 	return node;

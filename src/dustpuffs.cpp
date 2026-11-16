@@ -91,13 +91,7 @@ int cDustPuffs::FUN_004708c0(sUnk0x67a318Node* p_node)
 	// GLOBAL: LEGORACERS2 0x571c8c
 	// ?$S5@?4??FUN_004708c0@cDustPuffs@@QAEHPAUsUnk0x67a318Node@@@Z@4EA
 
-	// GLOBAL: LEGORACERS2 0x571c98
-	// ?s_fadeIn@?4??FUN_004708c0@cDustPuffs@@QAEHPAUsUnk0x67a318Node@@@Z@4MA
-
 	static float s_fadeIn = FUN_inline_Recip(5.0f);
-
-	// GLOBAL: LEGORACERS2 0x571c90
-	// ?s_fadeOut@?4??FUN_004708c0@cDustPuffs@@QAEHPAUsUnk0x67a318Node@@@Z@4MA
 
 	static float s_fadeOut = FUN_inline_Recip(10.0f);
 

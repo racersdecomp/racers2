@@ -10,9 +10,17 @@
 #   LR2_AUTOSTUB  0 disables tools/autostub.py. By default, after the first build, autostub
 #              regenerates src/stubs_auto.cpp (in LR2_ONLY mode: <build>/view/src/stubs_auto.cpp,
 #              always part of the subset) with a stub for every unresolved external and relinks.
+#   LR2_ONLY without LR2_BUILD builds in build-only/ (perfB): a subset build in build/ left it with a partial exe,
+#              a view/ project and a subset reccmp.json, unusable for diff.sh / triage / scratch scoring until the
+#              next full cmp.sh. Set LR2_BUILD=build explicitly for the old behaviour.
+#   LR2_RECCMP_ALWAYS=1  always rerun reccmp; by default the summary run is skipped when build/reccmp.json is newer
+#              than the exe, pdb and every source (tools/reccmp_fresh.py: nothing reccmp reads changed since it ran).
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$root/tools/env.sh"
+if [ -n "$LR2_ONLY" ] && [ -z "$LR2_BUILD" ]; then LR2_BUILD=build-only; echo "cmp.sh: LR2_ONLY subset build in build-only/ (build/ stays a full build)"; fi
 bdir="$root/${LR2_BUILD:-build}"
+_t0=$(date +%s); _tl=$_t0; _times=""
+_lap() { local n; n=$(date +%s); _times="$_times $1 $((n - _tl))s"; _tl=$n; }
 mkdir -p "$bdir" && cd "$bdir" || exit 1
 proj="$root"
 srcdir="$root/src"
@@ -43,9 +51,12 @@ if [ "${LR2_AUTOSTUB:-1}" != 0 ] && [ ! -f "$srcdir/stubs_auto.cpp" ]; then
 fi
 # reccmp-user.yml (location of the original exe) is local-only; take it from the main checkout.
 [ -f "$proj/reccmp-user.yml" ] || cp -p "$LR2_SHARED/reccmp-user.yml" "$proj/" || exit 1
+_lap setup
 cmake "$root" -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DDX8SDK_DIR=$(cygpath -m "$LR2_SHARED/tools/dx8sdk")" "-DLR2_ONLY=${LR2_ONLY}" "-DLR2_LINK_BASE=${LR2_LINK_BASE}" "-DLR2_SRC_DIR=$(cygpath -m "$srcdir")" > cmake_configure.log 2>&1 || { cat cmake_configure.log; exit 1; }
 w="$(cygpath -w "$bdir")"
-printf 'project: %s\ntargets:\n  LEGORACERS2:\n    path: %s\LEGORacers2.exe\n    pdb: %s\LEGORacers2.pdb\n' "$(cygpath -w "$proj")" "$w" "$w" > reccmp-build.yml
+printf 'project: %s\ntargets:\n  LEGORACERS2:\n    path: %s\LEGORacers2.exe\n    pdb: %s\LEGORacers2.pdb\n' "$(cygpath -w "$proj")" "$w" "$w" > reccmp-build.yml.new
+# rewrite only on change: its mtime is one of reccmp's inputs (tools/reccmp_fresh.py)
+cmp -s reccmp-build.yml.new reccmp-build.yml 2>/dev/null && rm -f reccmp-build.yml.new || mv -f reccmp-build.yml.new reccmp-build.yml
 # Compile + link run under the machine-wide "build" slot pool (tools/slots.sh): LR2_BUILD_UNITS units
 # in total (default: see notes/tooling.md), this build takes LR2_PJOBS of them and compiles its objects
 # that many at a time (tools/pbuild.py; object code identical to the sequential build). LR2_NOSLOT=1 skips
@@ -58,6 +69,7 @@ mkdir -p "$bdir/tmp"; export TEMP="$(cygpath -w "$bdir/tmp")" TMP="$(cygpath -w 
 rm -f "$bdir/objcache.stat" "$bdir/pbuild.log" "$bdir/pbuild.out"
 left=$(python "$root/tools/pbuild.py" --restore-only -j 8 -l "$bdir/pbuild.log" --stats "$bdir/objcache.stat" 2>>"$bdir/pbuild.log" | sed -n 's/^remaining //p')
 [ -n "$left" ] || left=99
+_lap configure+restore
 [ "${LR2_PREWARM:-}" = 1 ] && { echo "prewarm: $((left)) object(s) not in the cache (compiled by the first tools/cmp.sh)"; exit 0; }
 [ -z "$LR2_PJOBS" ] && [ "$left" -le 2 ] && pj=1   # an incremental rebuild (or one fully served from the cache): a unit is enough
 build_cmd() { mkdir -p "$bdir/tmp"; export TEMP="$(cygpath -w "$bdir/tmp")" TMP="$(cygpath -w "$bdir/tmp")"; python "$root/tools/pbuild.py" -j "$pj" -l "$bdir/pbuild.log" --stats "$bdir/objcache.stat" > "$bdir/pbuild.out" 2>&1; cmake --build . > build.log 2>&1; }
@@ -73,6 +85,7 @@ pdb_hint() {
 }
 export -f build_cmd; export pj bdir root
 if [ -n "$LR2_NOSLOT" ]; then build_cmd; else python "$root/tools/slots.py" run build "$units" --weight "$pj" --cpu "$((pj > 1 ? pj : 2))" --class "${LR2_CPU_CLASS:-build}" -- bash -c build_cmd; fi; rc=$?
+_lap "slot+compile($left)+link"
 [ -s "$bdir/pbuild.out" ] && grep -E "^(objcache:|pbuild:)" "$bdir/pbuild.out"   # cache statistics (or the failed objects)
 if [ "${LR2_AUTOSTUB:-1}" != 0 ]; then
   # Regenerates stubs_auto.cpp when the link needs it (unresolved / duplicate / stale stubs) and
@@ -86,5 +99,10 @@ grep -E "warning" build.log
 if [ "$proj" = "$root" ] && [ -f "$root/third_party/strmbase/library_folds.txt" ]; then
   python "$root/tools/foldsyms.py" --build "$bdir" || echo "foldsyms: some folded library functions left unannotated"
 fi
+_lap autostub+foldsyms
 if [ -n "$1" ]; then reccmp-reccmp --target LEGORACERS2 --verbose "$1" 2>&1 | sed 's/\x1b\[[0-9;]*m//g'
-else reccmp-reccmp --target LEGORACERS2 --json "$bdir/reccmp.json" 2>&1 | sed 's/\x1b\[[0-9;]*m//g'; fi
+elif python "$root/tools/reccmp_fresh.py" "$bdir" "$proj"; then
+  echo "reccmp: $bdir/reccmp.json is up to date (nothing it reads changed since it ran; LR2_RECCMP_ALWAYS=1 reruns it)"
+else touch "$bdir/reccmp.start"; reccmp-reccmp --target LEGORACERS2 --json "$bdir/reccmp.json" 2>&1 | sed 's/\x1b\[[0-9;]*m//g'; fi
+_lap reccmp
+echo "cmp.sh timing:$_times total $(( $(date +%s) - _t0 ))s"

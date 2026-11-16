@@ -842,8 +842,9 @@ void cUnk0x54a330::FUN_004b9030()
 // FUNCTION: LEGORACERS2 0x4b9040
 void cUnk0x54a330::FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec)
 {
+	unsigned int* usec = &m_unk0xb4.m_usec;
+	FUN_004b2960()->VTable0x0c(&m_unk0xb4.m_sec, usec);
 	sControllerTimeVal* t = &m_unk0xb4;
-	FUN_004b2960()->VTable0x0c(&m_unk0xb4.m_sec, &m_unk0xb4.m_usec);
 	t->m_usec -= m_unk0x9c.m_real.m_usec;
 	while (t->m_usec & 0x80000000) {
 		t->m_usec += 1000000;
@@ -852,7 +853,7 @@ void cUnk0x54a330::FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec)
 
 	t->m_sec -= m_unk0x9c.m_real.m_sec;
 	*p_sec = t->m_sec;
-	*p_usec = t->m_usec;
+	*p_usec = *usec;
 }
 
 // FUNCTION: LEGORACERS2 0x4b90b0

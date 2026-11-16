@@ -11,7 +11,6 @@ int cDisplay::FUN_004fb880(sSpriteQuad* p_quad)
 	float width = p_quad->m_x1 - p_quad->m_x0;
 	float height = p_quad->m_y1 - p_quad->m_y0;
 	float invWidth;
-	float invHeight;
 	float t;
 
 	if (p_quad->m_unk0x40 != 0.0f) {
@@ -19,7 +18,9 @@ int cDisplay::FUN_004fb880(sSpriteQuad* p_quad)
 	}
 
 	invWidth = width <= 0.0f ? 0.0f : 1.0f / width;
-	invHeight = height <= 0.0f ? 0.0f : 1.0f / height;
+	// height is reused for its reciprocal: the original keeps both in one slot and that slot, the most
+	// referenced float, takes the dead p_quad parameter slot (notes/vc6_layout.md A).
+	height = height <= 0.0f ? 0.0f : 1.0f / height;
 
 	if (p_quad->m_x0 < p_quad->m_clipX0) {
 		t = (p_quad->m_clipX0 - p_quad->m_x0) * invWidth;
@@ -44,7 +45,7 @@ int cDisplay::FUN_004fb880(sSpriteQuad* p_quad)
 	}
 
 	if (p_quad->m_y0 < p_quad->m_clipY0) {
-		t = (p_quad->m_clipY0 - p_quad->m_y0) * invHeight;
+		t = (p_quad->m_clipY0 - p_quad->m_y0) * height;
 
 		if (t <= 0.0f) {
 			return 0;
@@ -55,7 +56,7 @@ int cDisplay::FUN_004fb880(sSpriteQuad* p_quad)
 	}
 
 	if (p_quad->m_y1 > p_quad->m_clipY1) {
-		t = (p_quad->m_y1 - p_quad->m_clipY1) * invHeight;
+		t = (p_quad->m_y1 - p_quad->m_clipY1) * height;
 
 		if (t <= 0.0f) {
 			return 0;

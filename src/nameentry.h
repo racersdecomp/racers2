@@ -43,8 +43,7 @@ public:
 	int m_row;                     // 0x1dc selected row, 5: the buttons
 	int m_col;                     // 0x1e0 selected column
 	int m_done;                    // 0x1e4 ok was pressed
-	float m_mouseX;                // 0x1e8 last pointer position
-	float m_mouseY;                // 0x1ec
+	sVec2 m_mouse;                 // 0x1e8 last pointer position
 	int m_hoverRow;                // 0x1f0 key under the pointer
 	int m_hoverCol;                // 0x1f4
 	int m_lastKey;                 // 0x1f8 keyboard key held at the last poll
