@@ -169,7 +169,6 @@ void cDisplay::FUN_004d8950(const sTextureSource* p_src, sTextureSource* p_dst)
 // FUNCTION: LEGORACERS2 0x4d8c90
 void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect)
 {
-	__asm { } // match-only
 	// Converts one mip level of a 32-bit (RGBA or BGRA byte order) or 8-bit palettised source
 	// image into the locked surface, in the 16- or 32-bit format described by p_entry.
 	cTextureEntrySub* f = &p_entry->m_sub;
@@ -200,78 +199,265 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 	int n;
 	switch (p_source->m_kind) {
 	case 0:
+		// the pixel loops below are hand-written assembly in the original
 		if (bytes == 2) {
-			do {
-				for (n = width; n != 0; n--) {
-					*(unsigned short*) dst = (unsigned short) ((src[0] >> rShift) << rPos | (src[1] >> gShift) << gPos
-															  | (src[2] >> bShift) << bPos | (src[3] >> aShift) << aPos);
-					src += 4;
-					dst += 2;
-				}
-				dst += skip;
-			} while (--rows);
+			__asm {
+				mov esi, src
+				mov edi, dst
+				mov edx, rows
+			rgba2Row:
+				push edx
+				mov edx, width
+			rgba2Pix:
+				movzx eax, byte ptr [esi]
+				mov ecx, rShift
+				shr eax, cl
+				mov ecx, rPos
+				shl eax, cl
+				movzx ebx, byte ptr [esi + 1]
+				mov ecx, gShift
+				shr ebx, cl
+				mov ecx, gPos
+				shl ebx, cl
+				or eax, ebx
+				movzx ebx, byte ptr [esi + 2]
+				mov ecx, bShift
+				shr ebx, cl
+				mov ecx, bPos
+				shl ebx, cl
+				or eax, ebx
+				movzx ebx, byte ptr [esi + 3]
+				mov ecx, aShift
+				shr ebx, cl
+				mov ecx, aPos
+				shl ebx, cl
+				or eax, ebx
+				add esi, 4
+				mov word ptr [edi], ax
+				add edi, 2
+				dec edx
+				jne rgba2Pix
+				pop edx
+				add edi, skip
+				dec edx
+				jne rgba2Row
+			}
 		}
 		else if (bytes == 4) {
-			do {
-				for (n = width; n != 0; n--) {
-					*(unsigned int*) dst = (src[0] >> rShift) << rPos | (src[1] >> gShift) << gPos | (src[2] >> bShift) << bPos
-										   | (src[3] >> aShift) << aPos;
-					src += 4;
-					dst += 4;
-				}
-				dst += skip;
-			} while (--rows);
+			__asm {
+				mov esi, src
+				mov edi, dst
+				mov edx, rows
+			rgba4Row:
+				push edx
+				mov edx, width
+			rgba4Pix:
+				movzx eax, byte ptr [esi]
+				mov ecx, rShift
+				shr eax, cl
+				mov ecx, rPos
+				shl eax, cl
+				movzx ebx, byte ptr [esi + 1]
+				mov ecx, gShift
+				shr ebx, cl
+				mov ecx, gPos
+				shl ebx, cl
+				or eax, ebx
+				movzx ebx, byte ptr [esi + 2]
+				mov ecx, bShift
+				shr ebx, cl
+				mov ecx, bPos
+				shl ebx, cl
+				or eax, ebx
+				movzx ebx, byte ptr [esi + 3]
+				mov ecx, aShift
+				shr ebx, cl
+				mov ecx, aPos
+				shl ebx, cl
+				or eax, ebx
+				add esi, 4
+				mov [edi], eax
+				add edi, 4
+				dec edx
+				jne rgba4Pix
+				pop edx
+				add edi, skip
+				dec edx
+				jne rgba4Row
+			}
 		}
 		break;
 	case 1:
 		if (bytes == 2) {
-			do {
-				for (n = width; n != 0; n--) {
-					*(unsigned short*) dst = (unsigned short) ((src[2] >> rShift) << rPos | (src[1] >> gShift) << gPos
-															  | (src[0] >> bShift) << bPos | (src[3] >> aShift) << aPos);
-					src += 4;
-					dst += 2;
-				}
-				dst += skip;
-			} while (--rows);
+			__asm {
+				mov esi, src
+				mov edi, dst
+				mov edx, rows
+			bgra2Row:
+				push edx
+				mov edx, width
+			bgra2Pix:
+				movzx eax, byte ptr [esi + 2]
+				mov ecx, rShift
+				shr eax, cl
+				mov ecx, rPos
+				shl eax, cl
+				movzx ebx, byte ptr [esi + 1]
+				mov ecx, gShift
+				shr ebx, cl
+				mov ecx, gPos
+				shl ebx, cl
+				or eax, ebx
+				movzx ebx, byte ptr [esi]
+				mov ecx, bShift
+				shr ebx, cl
+				mov ecx, bPos
+				shl ebx, cl
+				or eax, ebx
+				movzx ebx, byte ptr [esi + 3]
+				mov ecx, aShift
+				shr ebx, cl
+				mov ecx, aPos
+				shl ebx, cl
+				or eax, ebx
+				add esi, 4
+				mov word ptr [edi], ax
+				add edi, 2
+				dec edx
+				jne bgra2Pix
+				pop edx
+				add edi, skip
+				dec edx
+				jne bgra2Row
+			}
 		}
 		else if (bytes == 4) {
-			do {
-				for (n = width; n != 0; n--) {
-					*(unsigned int*) dst = (src[2] >> rShift) << rPos | (src[1] >> gShift) << gPos | (src[0] >> bShift) << bPos
-										   | (src[3] >> aShift) << aPos;
-					src += 4;
-					dst += 4;
-				}
-				dst += skip;
-			} while (--rows);
+			__asm {
+				mov esi, src
+				mov edi, dst
+				mov edx, rows
+			bgra4Row:
+				push edx
+				mov edx, width
+			bgra4Pix:
+				movzx eax, byte ptr [esi + 2]
+				mov ecx, rShift
+				shr eax, cl
+				mov ecx, rPos
+				shl eax, cl
+				movzx ebx, byte ptr [esi + 1]
+				mov ecx, gShift
+				shr ebx, cl
+				mov ecx, gPos
+				shl ebx, cl
+				or eax, ebx
+				movzx ebx, byte ptr [esi]
+				mov ecx, bShift
+				shr ebx, cl
+				mov ecx, bPos
+				shl ebx, cl
+				or eax, ebx
+				movzx ebx, byte ptr [esi + 3]
+				mov ecx, aShift
+				shr ebx, cl
+				mov ecx, aPos
+				shl ebx, cl
+				or eax, ebx
+				add esi, 4
+				mov [edi], eax
+				add edi, 4
+				dec edx
+				jne bgra4Pix
+				pop edx
+				add edi, skip
+				dec edx
+				jne bgra4Row
+			}
 		}
 		break;
 	case 2: {
 		unsigned int palette[256];
 		unsigned char* entry = (unsigned char*) p_source->m_palette;
-		for (n = 0; n < 256; n++) {
-			palette[n] = (entry[0] >> bShift) << bPos | (entry[1] >> gShift) << gPos | (entry[2] >> rShift) << rPos
-						 | (entry[3] >> aShift) << aPos;
-			entry += 4;
+		// original hand-written asm
+		__asm {
+			mov esi, entry
+			lea edi, palette
+			mov edx, 0x100
+		palLoop:
+			movzx ebx, byte ptr [esi]
+			mov ecx, bShift
+			shr ebx, cl
+			mov ecx, bPos
+			shl ebx, cl
+			movzx eax, byte ptr [esi + 1]
+			mov ecx, gShift
+			shr eax, cl
+			mov ecx, gPos
+			shl eax, cl
+			or ebx, eax
+			movzx eax, byte ptr [esi + 2]
+			mov ecx, rShift
+			shr eax, cl
+			mov ecx, rPos
+			shl eax, cl
+			or ebx, eax
+			movzx eax, byte ptr [esi + 3]
+			mov ecx, aShift
+			shr eax, cl
+			mov ecx, aPos
+			shl eax, cl
+			or ebx, eax
+			add esi, 4
+			mov [edi], ebx
+			add edi, 4
+			dec edx
+			jne palLoop
 		}
 		if (bytes == 2) {
-			do {
-				for (n = width; n != 0; n--) {
-					*(unsigned short*) dst = (unsigned short) palette[*src++];
-					dst += 2;
-				}
-				dst += skip;
-			} while (--rows);
+			__asm {
+				lea ebx, palette
+				mov esi, src
+				mov edi, dst
+				mov edx, rows
+			pal2Row:
+				push edx
+				mov edx, width
+			pal2Pix:
+				movzx eax, byte ptr [esi]
+				inc esi
+				mov eax, [ebx + eax*4]
+				mov word ptr [edi], ax
+				add edi, 2
+				dec edx
+				jne pal2Pix
+				pop edx
+				add edi, skip
+				dec edx
+				jne pal2Row
+			}
 		}
 		else if (bytes == 4) {
-			do {
-				for (n = width; n != 0; n--) {
-					*(unsigned int*) dst = palette[*src++];
-					dst += 4;
-				}
-				dst += skip;
-			} while (--rows);
+			__asm {
+				lea ebx, palette
+				mov esi, src
+				mov edi, dst
+				mov edx, rows
+			pal4Row:
+				push edx
+				mov edx, width
+			pal4Pix:
+				movzx eax, byte ptr [esi]
+				inc esi
+				mov eax, [ebx + eax*4]
+				mov [edi], eax
+				add edi, 4
+				dec edx
+				jne pal4Pix
+				pop edx
+				add edi, skip
+				dec edx
+				jne pal4Row
+			}
 		}
 		break;
 	}
@@ -660,37 +846,77 @@ chosen:
 // FUNCTION: LEGORACERS2 0x4d9b70
 void cDisplay::FUN_004d9b70(sTextureSource* p_source)
 {
-	__asm { } // match-only
 	// Expands 16-bit (X1R5G5B5, bit 15 set = transparent) or 24-bit pixels to 32 bits in place,
-	// all mip levels, working backwards from the end of the buffer.
-	int count;
+	// all mip levels, working backwards from the end of the buffer. The two pixel loops are
+	// hand-written assembly in the original.
+	int total;
 	short i;
-	switch (p_source->m_bpp) {
+	int bpp = p_source->m_bpp;
+	switch (bpp) {
 	case 16: {
-		count = 0;
+		total = 0;
 		for (i = 0; i < p_source->m_levels; i++) {
-			count += (p_source->m_height >> i) * (p_source->m_width >> i);
+			int h = p_source->m_height;
+			int w = p_source->m_width;
+			total += (h >> i) * (w >> i);
 		}
+		int count = total;
 		short* src = (short*) p_source->m_data + count - 1;
 		unsigned int* dst = (unsigned int*) p_source->m_data + count - 1;
-		do {
-			unsigned int c = *src--;
-			*dst-- = (c & 0x7c00) << 9 | (c & 0x3e0) << 6 | (c & 0x1f) << 3 | (~c & 0xff000000);
-		} while (--count);
+		// original hand-written asm
+		__asm {
+			mov esi, src
+			mov edi, dst
+		expand16:
+			movsx eax, word ptr [esi]
+			sub esi, 2
+			mov ebx, eax
+			mov edx, eax
+			shl ebx, 9
+			mov ecx, eax
+			shl edx, 6
+			and ebx, 0xf80000
+			shl ecx, 3
+			and edx, 0xf800
+			and ecx, 0xf8
+			or ebx, edx
+			or ebx, ecx
+			mov ecx, eax
+			not ecx
+			and ecx, 0xff000000
+			or ebx, ecx
+			mov [edi], ebx
+			sub edi, 4
+			dec count
+			jne expand16
+			mov ebx, p_source
+		}
 		break;
 	}
 	case 24: {
-		count = 0;
+		total = 0;
 		for (i = 0; i < p_source->m_levels; i++) {
-			count += (p_source->m_width >> i) * (p_source->m_height >> i);
+			int h = p_source->m_height;
+			int w = p_source->m_width;
+			total += (w >> i) * (h >> i);
 		}
+		int count = total;
 		unsigned char* src = (unsigned char*) p_source->m_data + count * 3 - 3;
 		unsigned int* dst = (unsigned int*) p_source->m_data + count - 1;
-		do {
-			unsigned int c = *(unsigned int*) src;
-			src -= 3;
-			*dst-- = c | 0xff000000;
-		} while (--count);
+		// original hand-written asm
+		__asm {
+			mov esi, src
+			mov edi, dst
+			mov edx, count
+		expand24:
+			mov eax, [esi]
+			sub esi, 3
+			or eax, 0xff000000
+			mov [edi], eax
+			sub edi, 4
+			dec edx
+			jne expand24
+		}
 		break;
 	}
 	}

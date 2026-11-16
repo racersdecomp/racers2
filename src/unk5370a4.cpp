@@ -22,7 +22,6 @@ cUnk0x5370a4* FUN_004f5d60()
 // FUNCTION: LEGORACERS2 0x4f5dd0
 int cUnk0x53709c::VTable0x04(cUnk0x4e7f10* p_skin)
 {
-	__asm { } // match-only
 	sMatrix33 rots[64];
 	sVec3 trans[64];
 	float scale = 0.00390625f;
@@ -83,15 +82,28 @@ int cUnk0x53709c::VTable0x04(cUnk0x4e7f10* p_skin)
 			sSkinVertex* vertices = (sSkinVertex*) p_skin->m_blend;
 			char* dst = (char*) buffer->VTable0x54(0);
 			int stride = buffer->VTable0x2c();
-			dst -= stride;
-			do {
-				short n = *index++;
-				dst += stride;
-				count--;
-				((float*) dst)[0] = vertices[n].m_out[0];
-				((float*) dst)[1] = vertices[n].m_out[1];
-				((float*) dst)[2] = vertices[n].m_out[2];
-			} while (count != 0);
+			// copies the skinned position (3 floats at +0x20 of a 0x30-byte vertex) of every index
+			// into the vertex buffer (original hand-written asm)
+			__asm {
+				mov edi, dst
+				mov esi, index
+				mov edx, count
+				sub edi, stride
+			copyPos:
+				movsx eax, word ptr [esi]
+				add esi, 2
+				imul eax, eax, 0x30
+				add edi, stride
+				add eax, vertices
+				mov ecx, [eax + 0x20]
+				dec edx
+				mov [edi], ecx
+				mov ebx, [eax + 0x24]
+				mov ecx, [eax + 0x28]
+				mov [edi + 4], ebx
+				mov [edi + 8], ecx
+				jne copyPos
+			}
 			buffer->VTable0x08(1);
 		}
 		buffer->VTable0x1c(0);

@@ -11,6 +11,12 @@
 // index in the mesh (g_unk0x6ff018 is the mesh's triangle array).
 
 // A float's absolute value by masking the sign bit through an unsigned copy.
+inline float FUN_inline_Abs(float p_value)
+{
+	*(int*) &p_value &= 0x7fffffff;
+	return p_value;
+}
+
 inline float FUN_inline_AbsBits(float p_x)
 {
 	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
@@ -420,6 +426,17 @@ void sHullHits::FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b)
 	}
 }
 
+// Inline twins of the cross product 0x4d5be0 (this = a x b, stored z, x, y) and the dot product 0x431ef0, as
+// the original expands them here (the same pair occlusion.cpp's sOccVec has).
+struct sHullVec : public sVec3 {
+	void FUN_inline_Cross(const sVec3& p_a, const sVec3& p_b)
+	{
+		m_z = p_b.m_y * p_a.m_x - p_a.m_y * p_b.m_x;
+		m_x = p_b.m_z * p_a.m_y - p_b.m_y * p_a.m_z;
+		m_y = p_a.m_z * p_b.m_x - p_b.m_z * p_a.m_x;
+	}
+};
+
 // A ray against the triangle: hits when the ray starts in front of the plane, points into it, the
 // hit is nearer than the t in p_c's depth field and lies inside the three edges. Fills the record p_c.
 // FUNCTION: LEGORACERS2 0x50bfd0
@@ -428,6 +445,8 @@ int sHullTriangle::FUN_0050bfd0(void* p_a, void* p_b, void* p_c)
 	sVec3* origin = (sVec3*) p_a;
 	sVec3* dir = (sVec3*) p_b;
 	sContact* out = (sContact*) p_c;
+	sVec3* n = &m_normal;
+	float denom;
 
 	float dist = m_d - origin->FUN_inline_Dot(m_normal);
 	if (dist <= 0.0000001f) {
@@ -599,271 +618,307 @@ int sSatAxis::FUN_0050d770(const sVec3* p_a, const sVec3* p_b, float p_radius, c
 // FUNCTION: LEGORACERS2 0x50cdb0
 int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 {
-	float* b = (float*) p_box;
+	sVec3* A0 = &p_box->m_axis[0];
+	sVec3* A1 = &p_box->m_axis[1];
+	float d = m_d;
 	float nx = m_normal.m_x;
 	float ny = m_normal.m_y;
 	float nz = m_normal.m_z;
-	float* A0 = b + 3;
-	float* A1 = b + 6;
-	float* A2 = b + 9;
-	float h0 = b[12];
-	float h1 = b[13];
-	float h2 = b[14];
 
 	// rt6: every chain in this function is written with the original's grouping (read from its x87 code)
-	float c1 = FUN_inline_AbsBits(nz * b[8] + (ny * b[7] + nx * A1[0]));
-	float c2 = FUN_inline_AbsBits(nz * b[11] + (ny * b[10] + nx * b[9]));
-	float c0 = FUN_inline_AbsBits(ny * b[4] + (nz * b[5] + nx * A0[0]));
-	p_out[0].m_radius = ((h0 * c0) + (h2 * c2)) + (h1 * c1);
-	float dist = m_d - (nz * b[2] + (nx * b[0] + ny * b[1]));
-	p_out[0].m_min = dist;
-	if (FUN_inline_AbsBits(dist) > p_out[0].m_radius) {
+	float c0 = FUN_inline_AbsBits(ny * A0->m_y + (nz * A0->m_z + nx * A0->m_x));
+	float c1 = FUN_inline_AbsBits(nz * A1->m_z + (ny * A1->m_y + nx * A1->m_x));
+	float c2 = FUN_inline_AbsBits(nz * p_box->m_axis[2].m_z + (ny * p_box->m_axis[2].m_y + nx * p_box->m_axis[2].m_x));
+	p_out->m_radius = ((p_box->m_half.m_x * c0) + (p_box->m_half.m_z * c2)) + (p_box->m_half.m_y * c1);
+	p_out->m_min = d - (nz * p_box->m_centre.m_z + (nx * p_box->m_centre.m_x + ny * p_box->m_centre.m_y));
+	if (FUN_inline_AbsBits(p_out->m_min) > p_out->m_radius) {
 		return 0;
 	}
 
-	p_out[0].m_axis.m_x = nx;
-	p_out[0].m_axis.m_y = ny;
-	p_out[0].m_axis.m_z = nz;
-	p_out[0].m_max = p_out[0].m_min;
+	p_out->m_axis.m_x = nx;
+	p_out->m_axis.m_y = ny;
+	p_out->m_axis.m_z = nz;
+	p_out->m_max = p_out->m_min;
+	p_out++;
 
-	sVec3 base = m_verts[0]->m_unk0x00;
+	float bx = m_verts[0]->m_unk0x00.m_x;
+	float by = m_verts[0]->m_unk0x00.m_y;
+	float bz = m_verts[0]->m_unk0x00.m_z;
 	sVec3* p1 = &m_verts[1]->m_unk0x00;
 	sVec3* p2 = &m_verts[2]->m_unk0x00;
-	sVec3 e01;
-	sVec3 e02;
-	e01.m_x = p1->m_x - base.m_x;
-	e01.m_y = p1->m_y - base.m_y;
-	e01.m_z = p1->m_z - base.m_z;
-	e02.m_x = p2->m_x - base.m_x;
-	e02.m_y = p2->m_y - base.m_y;
-	e02.m_z = p2->m_z - base.m_z;
-	base.m_x -= b[0];
-	base.m_y -= b[1];
-	base.m_z -= b[2];
+	float e01x = p1->m_x - bx;
+	float e01y = p1->m_y - by;
+	float e01z = p1->m_z - bz;
+	float e02x = p2->m_x - bx;
+	float e02y = p2->m_y - by;
+	float e02z = p2->m_z - bz;
+	sVec3 rel;
+	rel.m_x = bx - p_box->m_centre.m_x;
+	rel.m_y = by - p_box->m_centre.m_y;
+	rel.m_z = bz - p_box->m_centre.m_z;
 
-	float e01a0 = e01.m_z * b[5] + (e01.m_x * A0[0] + e01.m_y * b[4]);
-	float e02a0 = ((e02.m_x * A0[0]) + (e02.m_y * b[4])) + (e02.m_z * b[5]);
+	float e01a0 = e01z * A0->m_z + (e01x * A0->m_x + e01y * A0->m_y);
+	float e02a0 = ((e02x * A0->m_x) + (e02y * A0->m_y)) + (e02z * A0->m_z);
 
-	// Axis 1: the box's first axis.
-	p_out[1].m_axis.m_x = A0[0];
-	p_out[1].m_axis.m_y = b[4];
-	p_out[1].m_radius = h0;
-	p_out[1].m_axis.m_z = b[5];
-	float s = ((base.m_z * p_out[1].m_axis.m_z) + (base.m_y * p_out[1].m_axis.m_y)) + (base.m_x * p_out[1].m_axis.m_x);
-	float t1 = e01a0 + s;
-	float t2 = e02a0 + s;
-	float lo;
-	float hi;
-	if (s <= t1) {
-		lo = s;
-	} else {
-		lo = t1;
+	// Axis 1: the box's axis 0.
+	p_out->m_axis = *A0;
+	p_out->m_radius = p_box->m_half.m_x;
+	{
+		float s = ((rel.m_z * p_out->m_axis.m_z) + (rel.m_y * p_out->m_axis.m_y)) + (rel.m_x * p_out->m_axis.m_x);
+		float t1 = e01a0 + s;
+		float t2 = e02a0 + s;
+		float lo;
+		float hi;
+		if (s <= t1) {
+			lo = s;
+		} else {
+			lo = t1;
+		}
+		p_out->m_min = lo;
+		if (t2 < lo) {
+			lo = t2;
+		}
+		p_out->m_min = lo;
+		hi = s;
+		if (s <= t1) {
+			hi = t1;
+		}
+		p_out->m_max = hi;
+		if (hi <= t2) {
+			hi = t2;
+		}
+		p_out->m_max = hi;
 	}
-	p_out[1].m_min = lo;
-	if (t2 < lo) {
-		lo = t2;
-	}
-	p_out[1].m_min = lo;
-	hi = s;
-	if (s <= t1) {
-		hi = t1;
-	}
-	p_out[1].m_max = hi;
-	if (hi <= t2) {
-		hi = t2;
-	}
-	p_out[1].m_max = hi;
-	if (p_out[1].FUN_0050d740()) {
+	if (p_out->FUN_0050d740()) {
 		return 0;
 	}
+	p_out++;
 
-	// Axis 2: the second axis.
-	float e01a1 = ((e01.m_z * b[8]) + (e01.m_y * b[7])) + (e01.m_x * A1[0]);
-	float e02a1 = ((e02.m_z * b[8]) + (e02.m_y * b[7])) + (e02.m_x * A1[0]);
-	p_out[2].m_axis.m_x = A1[0];
-	p_out[2].m_axis.m_y = b[7];
-	p_out[2].m_radius = h1;
-	p_out[2].m_axis.m_z = b[8];
-	s = ((base.m_z * p_out[2].m_axis.m_z) + (base.m_y * p_out[2].m_axis.m_y)) + (base.m_x * p_out[2].m_axis.m_x);
-	t1 = e01a1 + s;
-	t2 = e02a1 + s;
-	if (s <= t1) {
-		lo = s;
-	} else {
-		lo = t1;
+	// Axis 2: the box's axis 1.
+	float e01a1 = ((e01z * A1->m_z) + (e01y * A1->m_y)) + (e01x * A1->m_x);
+	float e02a1 = ((e02z * A1->m_z) + (e02y * A1->m_y)) + (e02x * A1->m_x);
+	p_out->m_axis = *A1;
+	p_out->m_radius = p_box->m_half.m_y;
+	{
+		float s = ((rel.m_z * p_out->m_axis.m_z) + (rel.m_y * p_out->m_axis.m_y)) + (rel.m_x * p_out->m_axis.m_x);
+		float t1 = e01a1 + s;
+		float t2 = e02a1 + s;
+		float lo;
+		float hi;
+		if (s <= t1) {
+			lo = s;
+		} else {
+			lo = t1;
+		}
+		p_out->m_min = lo;
+		if (t2 < lo) {
+			lo = t2;
+		}
+		p_out->m_min = lo;
+		hi = s;
+		if (s <= t1) {
+			hi = t1;
+		}
+		p_out->m_max = hi;
+		if (hi <= t2) {
+			hi = t2;
+		}
+		p_out->m_max = hi;
 	}
-	p_out[2].m_min = lo;
-	if (t2 < lo) {
-		lo = t2;
-	}
-	p_out[2].m_min = lo;
-	hi = s;
-	if (s <= t1) {
-		hi = t1;
-	}
-	p_out[2].m_max = hi;
-	if (hi <= t2) {
-		hi = t2;
-	}
-	p_out[2].m_max = hi;
-	if (p_out[2].FUN_0050d740()) {
+	if (p_out->FUN_0050d740()) {
 		return 0;
 	}
+	p_out++;
 
-	// Axis 3: the third axis.
-	float e01a2 = ((e01.m_y * b[10]) + (e01.m_x * A2[0])) + (e01.m_z * b[11]);
-	float e02a2 = ((e02.m_y * b[10]) + (e02.m_x * A2[0])) + (e02.m_z * b[11]);
-	p_out[3].m_axis.m_x = A2[0];
-	p_out[3].m_axis.m_y = b[10];
-	p_out[3].m_radius = h2;
-	p_out[3].m_axis.m_z = b[11];
-	s = ((base.m_z * p_out[3].m_axis.m_z) + (base.m_y * p_out[3].m_axis.m_y)) + (base.m_x * p_out[3].m_axis.m_x);
-	t1 = e01a2 + s;
-	t2 = e02a2 + s;
-	if (s <= t1) {
-		lo = s;
-	} else {
-		lo = t1;
+	// Axis 3: the box's axis 2.
+	sVec3* A2 = &p_box->m_axis[2];
+	float e01a2 = ((e01y * A2->m_y) + (e01x * A2->m_x)) + (e01z * A2->m_z);
+	float e02a2 = ((e02y * A2->m_y) + (e02x * A2->m_x)) + (e02z * A2->m_z);
+	p_out->m_axis = *A2;
+	p_out->m_radius = p_box->m_half.m_z;
+	{
+		float s = ((rel.m_z * p_out->m_axis.m_z) + (rel.m_y * p_out->m_axis.m_y)) + (rel.m_x * p_out->m_axis.m_x);
+		float t1 = e01a2 + s;
+		float t2 = e02a2 + s;
+		float lo;
+		float hi;
+		if (s <= t1) {
+			lo = s;
+		} else {
+			lo = t1;
+		}
+		p_out->m_min = lo;
+		if (t2 < lo) {
+			lo = t2;
+		}
+		p_out->m_min = lo;
+		hi = s;
+		if (s <= t1) {
+			hi = t1;
+		}
+		p_out->m_max = hi;
+		if (hi <= t2) {
+			hi = t2;
+		}
+		p_out->m_max = hi;
 	}
-	p_out[3].m_min = lo;
-	if (t2 < lo) {
-		lo = t2;
-	}
-	p_out[3].m_min = lo;
-	hi = s;
-	if (s <= t1) {
-		hi = t1;
-	}
-	p_out[3].m_max = hi;
-	if (hi <= t2) {
-		hi = t2;
-	}
-	p_out[3].m_max = hi;
-	if (p_out[3].FUN_0050d740()) {
+	if (p_out->FUN_0050d740()) {
 		return 0;
 	}
+	p_out++;
 
-	// The nine edge axes: the box's axes crossed with the triangle's edges.
-	float a01a1 = FUN_inline_AbsBits(e01a1);
-	float a01a2 = FUN_inline_AbsBits(e01a2);
-	sVec3 e12;
-	e12.m_x = e02.m_x - e01.m_x;
-	e12.m_y = e02.m_y - e01.m_y;
-	e12.m_z = e02.m_z - e01.m_z;
+	// The nine edge axes: the box's axes crossed with the triangle's edges. The edges are used through
+	// copies from here on (the original copies both into new slots before the first cross product).
 
-	sVec3Cross* c4 = (sVec3Cross*) &p_out[4].m_axis;
-	c4->FUN_004d5be0((sVec3*) A0, &e01);
-	p_out[4].m_radius = a01a2 * h1 + a01a1 * h2;
-	s = ((base.m_z * p_out[4].m_axis.m_z) + (base.m_y * p_out[4].m_axis.m_y)) + (base.m_x * p_out[4].m_axis.m_x);
-	float sign = e02.FUN_00431ef0(p_out[4].m_axis);
-	if ((*(unsigned int*) &sign & 0x80000000) == 0) {
-		p_out[4].m_max = sign + s;
-		p_out[4].m_min = s;
-	} else {
-		p_out[4].m_min = sign + s;
-		p_out[4].m_max = s;
+	e01a1 = FUN_inline_Abs(e01a1);
+	e01a2 = FUN_inline_Abs(e01a2);
+	sVec3 f01;
+	sVec3 f02;
+	f01.m_x = e01x;
+	f01.m_y = e01y;
+	f01.m_z = e01z;
+	f02.m_x = e02x;
+	f02.m_y = e02y;
+	f02.m_z = e02z;
+	{
+		float r = (e01a1 * p_box->m_half.m_z) + (e01a2 * p_box->m_half.m_y);
+		((sVec3Cross*) &p_out->m_axis)->FUN_004d5be0(A0, &f01);
+		float s = ((rel.m_z * p_out->m_axis.m_z) + (rel.m_y * p_out->m_axis.m_y)) + (rel.m_x * p_out->m_axis.m_x);
+		p_out->m_radius = r;
+		float sign = f02.FUN_00431ef0(p_out->m_axis);
+		float sum = sign + s;
+		if ((*(unsigned int*) &sign & 0x80000000) == 0) {
+			p_out->m_max = sum;
+			p_out->m_min = s;
+		} else {
+			p_out->m_min = sum;
+			p_out->m_max = s;
+		}
 	}
-	if (p_out[4].FUN_0050d740()) {
+	if (p_out->FUN_0050d740()) {
 		return 0;
 	}
+	p_out++;
 
-	float a02a1 = FUN_inline_AbsBits(e02a1);
-	float a02a2 = FUN_inline_AbsBits(e02a2);
-	sVec3Cross* c5 = (sVec3Cross*) &p_out[5].m_axis;
-	c5->FUN_004d5be0((sVec3*) A0, &e02);
-	p_out[5].m_radius = a02a2 * h1 + a02a1 * h2;
-	s = ((base.m_z * p_out[5].m_axis.m_z) + (base.m_y * p_out[5].m_axis.m_y)) + (base.m_x * p_out[5].m_axis.m_x);
-	sign = e01.FUN_00431ef0(p_out[5].m_axis);
-	if ((*(unsigned int*) &sign & 0x80000000) == 0) {
-		p_out[5].m_max = sign + s;
-		p_out[5].m_min = s;
-	} else {
-		p_out[5].m_min = sign + s;
-		p_out[5].m_max = s;
+	e02a1 = FUN_inline_Abs(e02a1);
+	e02a2 = FUN_inline_Abs(e02a2);
+	{
+		float r = (e02a1 * p_box->m_half.m_z) + (e02a2 * p_box->m_half.m_y);
+		((sVec3Cross*) &p_out->m_axis)->FUN_004d5be0(A0, &f02);
+		float s = ((rel.m_z * p_out->m_axis.m_z) + (rel.m_y * p_out->m_axis.m_y)) + (rel.m_x * p_out->m_axis.m_x);
+		p_out->m_radius = r;
+		float sign = f01.FUN_00431ef0(p_out->m_axis);
+		float sum = sign + s;
+		if ((*(unsigned int*) &sign & 0x80000000) == 0) {
+			p_out->m_max = sum;
+			p_out->m_min = s;
+		} else {
+			p_out->m_min = sum;
+			p_out->m_max = s;
+		}
 	}
-	if (p_out[5].FUN_0050d740()) {
+	if (p_out->FUN_0050d740()) {
 		return 0;
 	}
+	p_out++;
 
-	float e12a2 = FUN_inline_AbsBits(((e12.m_y * b[10]) + (e12.m_x * b[9])) + (e12.m_z * b[11]));
-	float e12a1 = FUN_inline_AbsBits(((e12.m_z * b[8]) + (e12.m_y * b[7])) + (e12.m_x * A1[0]));
-	sVec3Cross* c6 = (sVec3Cross*) &p_out[6].m_axis;
-	c6->FUN_004d5be0((sVec3*) A0, &e12);
-	p_out[6].m_radius = e12a2 * h1 + e12a1 * h2;
-	s = ((base.m_z * p_out[6].m_axis.m_z) + (base.m_y * p_out[6].m_axis.m_y)) + (base.m_x * p_out[6].m_axis.m_x);
-	sign = e01.FUN_00431ef0(p_out[6].m_axis);
-	if ((*(unsigned int*) &sign & 0x80000000) == 0) {
-		p_out[6].m_max = sign + s;
-		p_out[6].m_min = s;
-	} else {
-		p_out[6].m_min = sign + s;
-		p_out[6].m_max = s;
+	sVec3 e12 = f02;
+	e12.m_x = e12.m_x - f01.m_x;
+	e12.m_y = e12.m_y - f01.m_y;
+	e12.m_z = e12.m_z - f01.m_z;
+	float e12a2 = FUN_inline_AbsBits(((e12.m_y * p_box->m_axis[2].m_y) + (e12.m_x * p_box->m_axis[2].m_x)) + (e12.m_z * p_box->m_axis[2].m_z));
+	float e12a1 = FUN_inline_AbsBits(((e12.m_z * A1->m_z) + (e12.m_y * A1->m_y)) + (e12.m_x * A1->m_x));
+	{
+		float r = (e12a1 * p_box->m_half.m_z) + (e12a2 * p_box->m_half.m_y);
+		((sVec3Cross*) &p_out->m_axis)->FUN_004d5be0(A0, &e12);
+		float s = ((rel.m_z * p_out->m_axis.m_z) + (rel.m_y * p_out->m_axis.m_y)) + (rel.m_x * p_out->m_axis.m_x);
+		p_out->m_radius = r;
+		float sign = f01.FUN_00431ef0(p_out->m_axis);
+		float sum = sign + s;
+		if ((*(unsigned int*) &sign & 0x80000000) == 0) {
+			p_out->m_max = sum;
+			p_out->m_min = s;
+		} else {
+			p_out->m_min = sum;
+			p_out->m_max = s;
+		}
 	}
-	if (p_out[6].FUN_0050d740()) {
+	if (p_out->FUN_0050d740()) {
 		return 0;
 	}
+	p_out++;
 
-	float a01a0 = FUN_inline_AbsBits(e01a0);
-	float a02a0 = FUN_inline_AbsBits(e02a0);
-	sVec3Cross* c7 = (sVec3Cross*) &p_out[7].m_axis;
-	c7->FUN_004d5be0((sVec3*) A1, &e01);
-	p_out[7].m_radius = a01a2 * h0 + a01a0 * h2;
-	s = base.FUN_00431ef0(p_out[7].m_axis);
-	sign = e02.FUN_00431ef0(p_out[7].m_axis);
-	if ((*(unsigned int*) &sign & 0x80000000) == 0) {
-		p_out[7].m_max = sign + s;
-		p_out[7].m_min = s;
-	} else {
-		p_out[7].m_min = sign + s;
-		p_out[7].m_max = s;
+	e01a0 = FUN_inline_Abs(e01a0);
+	e02a0 = FUN_inline_Abs(e02a0);
+	{
+		float r = (e01a0 * p_box->m_half.m_z) + (e01a2 * p_box->m_half.m_x);
+		((sVec3Cross*) &p_out->m_axis)->FUN_004d5be0(A1, &f01);
+		p_out->m_radius = r;
+		float s = rel.FUN_00431ef0(p_out->m_axis);
+		float sign = f02.FUN_00431ef0(p_out->m_axis);
+		float sum = sign + s;
+		if ((*(unsigned int*) &sign & 0x80000000) == 0) {
+			p_out->m_max = sum;
+			p_out->m_min = s;
+		} else {
+			p_out->m_min = sum;
+			p_out->m_max = s;
+		}
 	}
-	if (p_out[7].FUN_0050d740()) {
+	if (p_out->FUN_0050d740()) {
 		return 0;
 	}
+	p_out++;
 
-	sVec3Cross* c8 = (sVec3Cross*) &p_out[8].m_axis;
-	c8->FUN_004d5be0((sVec3*) A1, &e02);
-	p_out[8].m_radius = a02a2 * h0 + a02a0 * h2;
-	s = base.FUN_00431ef0(p_out[8].m_axis);
-	sign = e01.FUN_00431ef0(p_out[8].m_axis);
-	if ((*(unsigned int*) &sign & 0x80000000) == 0) {
-		p_out[8].m_max = sign + s;
-		p_out[8].m_min = s;
-	} else {
-		p_out[8].m_min = sign + s;
-		p_out[8].m_max = s;
+	{
+		float r = (e02a0 * p_box->m_half.m_z) + (e02a2 * p_box->m_half.m_x);
+		((sVec3Cross*) &p_out->m_axis)->FUN_004d5be0(A1, &f02);
+		p_out->m_radius = r;
+		float s = rel.FUN_00431ef0(p_out->m_axis);
+		float sign = f01.FUN_00431ef0(p_out->m_axis);
+		float sum = sign + s;
+		if ((*(unsigned int*) &sign & 0x80000000) == 0) {
+			p_out->m_max = sum;
+			p_out->m_min = s;
+		} else {
+			p_out->m_min = sum;
+			p_out->m_max = s;
+		}
 	}
-	if (p_out[8].FUN_0050d740()) {
+	if (p_out->FUN_0050d740()) {
 		return 0;
 	}
+	p_out++;
 
-	float e12a0 = FUN_inline_AbsBits(((e12.m_y * b[4]) + (e12.m_x * A0[0])) + (e12.m_z * b[5]));
-	sVec3Cross* c9 = (sVec3Cross*) &p_out[9].m_axis;
-	c9->FUN_004d5be0((sVec3*) A1, &e12);
-	p_out[9].m_radius = e12a2 * h0 + e12a0 * h2;
-	s = base.FUN_00431ef0(p_out[9].m_axis);
-	sign = e01.FUN_00431ef0(p_out[9].m_axis);
-	if ((*(unsigned int*) &sign & 0x80000000) == 0) {
-		p_out[9].m_max = sign + s;
-		p_out[9].m_min = s;
-	} else {
-		p_out[9].m_min = sign + s;
-		p_out[9].m_max = s;
+	float e12a0 = FUN_inline_AbsBits(((e12.m_y * A0->m_y) + (e12.m_x * A0->m_x)) + (e12.m_z * A0->m_z));
+	{
+		float r = (e12a0 * p_box->m_half.m_z) + (e12a2 * p_box->m_half.m_x);
+		((sVec3Cross*) &p_out->m_axis)->FUN_004d5be0(A1, &e12);
+		p_out->m_radius = r;
+		float s = rel.FUN_00431ef0(p_out->m_axis);
+		float sign = f01.FUN_00431ef0(p_out->m_axis);
+		float sum = sign + s;
+		if ((*(unsigned int*) &sign & 0x80000000) == 0) {
+			p_out->m_max = sum;
+			p_out->m_min = s;
+		} else {
+			p_out->m_min = sum;
+			p_out->m_max = s;
+		}
 	}
-	if (p_out[9].FUN_0050d740()) {
+	if (p_out->FUN_0050d740()) {
 		return 0;
 	}
+	p_out++;
 
-	if (p_out[10].FUN_0050d770((sVec3*) A2, &e01, a01a1 * h0 + a01a0 * h1, &base, &e02)) {
+	if (p_out->FUN_0050d770(A2, &f01, (e01a0 * p_box->m_half.m_y) + (e01a1 * p_box->m_half.m_x), &rel, &f02)) {
 		return 0;
 	}
-	if (p_out[11].FUN_0050d770((sVec3*) A2, &e02, a02a1 * h0 + a02a0 * h1, &base, &e01)) {
+	p_out++;
+	if (p_out->FUN_0050d770(A2, &f02, (e02a0 * p_box->m_half.m_y) + (e02a1 * p_box->m_half.m_x), &rel, &f01)) {
 		return 0;
 	}
-	if (p_out[12].FUN_0050d770((sVec3*) A2, &e12, e12a1 * h0 + e12a0 * h1, &base, &e01)) {
-		return 0;
-	}
-	return 1;
+	return !p_out[1].FUN_0050d770(A2, &e12, (e12a1 * p_box->m_half.m_x) + (e12a0 * p_box->m_half.m_y), &rel, &f01);
 }
 
 // The least penetration axis of the box and the triangle: returns the axis (pointing from the box
