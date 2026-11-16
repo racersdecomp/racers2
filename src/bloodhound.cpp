@@ -745,3 +745,8 @@ int cBloodhound::VTable0x64(int* p_out)
 	*p_out = (int) m_unk0x4cc;
 	return 1;
 }
+
+void cBloodhound::Body0x3c(int p_a, int p_b)
+{
+	((cBloodhoundBody*) FUN_inline_MobileBody())->FUN_00483460((sContact*) p_a, p_b);
+}

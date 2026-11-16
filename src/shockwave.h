@@ -223,6 +223,8 @@ public:
 // VTABLE: LEGORACERS2 0x533ab8 cMobileBody
 class cShockwave : public cWeapon {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cShockwave(sGeneralMobileDesc* p_desc); // 0x489ae0
 
 	void FUN_004a2f10();           // slot 4: 0x489b60

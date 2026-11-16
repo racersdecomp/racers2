@@ -32,6 +32,8 @@ struct sShootingStar {
 // VTABLE: LEGORACERS2 0x533080
 class cShootingStars : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cShootingStars(sObjectDesc* p_desc); // 0x479060
 
 	void FUN_004a2f10();           // 0x479100 init: material, mesh with count * 4 vertices

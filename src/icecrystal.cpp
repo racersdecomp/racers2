@@ -223,6 +223,13 @@ void cIceCrystal::FUN_004a2fe0()
 	g_renderer->FUN_004c0ee0(m_unk0x194, 1);
 }
 
+// Same code as cOilSlick::VTable0x58 (0x488b00), which the original's vtable shares.
+void cIceCrystal::VTable0x58(int p_a)
+{
+	cPickup::VTable0x58(p_a);
+	m_state = 3;
+}
+
 // FUNCTION: LEGORACERS2 0x485fb0
 void cIceCrystal::VTable0x5c()
 {
@@ -568,4 +575,9 @@ int cIceCrystalBody::FUN_00486a20(sIceContact* p_contact)
 	other->VTable0x3c(&g_hitAnIceSpike, FUN_inline_Crystal());
 	FUN_inline_Crystal()->FUN_00486700();
 	return 0;
+}
+
+int cIceCrystal::VTable0x34(sContact* p_contact)
+{
+	return ((cIceCrystalBody*) FUN_inline_MobileBody())->FUN_00486a20((sIceContact*) p_contact);
 }

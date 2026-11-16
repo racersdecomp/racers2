@@ -305,7 +305,7 @@ public:
 	cCameraFactory() : cObjectFactory("cCamera") {}
 
 	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
-	int VTable0x0c(int p_desc, int p_b, int p_c, int p_d);
+	int VTable0x0c(void* p_descV, int* p_bV, int p_c, unsigned int p_dV);
 };
 
 extern cCamera* g_unk0x679ef0;

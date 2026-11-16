@@ -81,6 +81,8 @@ public:
 // SIZE 0xa8
 class cWorldSnow : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cWorldSnow(sObjectDesc* p_desc);
 
 	void FUN_004a2f10();          // slot 4 (0x46e9b0): create the cSnows
