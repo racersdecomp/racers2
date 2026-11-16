@@ -40,8 +40,8 @@ struct sSeaUv {
 // Appends one vertex at the write cursor: position, colour, texture coordinates (struct copies).
 static inline void AddVertex(cSea* p_sea, const sVec3& p_pos, const sSeaUv& p_uv)
 {
-	int* colour = (int*) p_sea->m_unk0x240;
-	const sSeaUv* uv = &p_uv;
+	int* colour = (int*) p_sea->m_unk0x240; // match-only: numbers this+0x240 before this+0x25c (operand-order tie)
+	const sSeaUv* uv = &p_uv;                // match-only: same, for the uv address
 	*(sVec3*) p_sea->m_unk0x25c = p_pos;
 	*(int*) (p_sea->m_unk0x25c + p_sea->m_unk0x250) = *colour;
 	*(sSeaUv*) (p_sea->m_unk0x25c + p_sea->m_unk0x254) = *uv;
