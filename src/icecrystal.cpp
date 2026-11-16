@@ -496,15 +496,14 @@ int cIceCrystal::FUN_00486510()
 	m_unk0x9dc = b;
 	m_unk0x9dc.m_y = m_unk0x9dc.m_y - (g_unk0x53374c + g_unk0x533750);
 	m_unk0x9d8 = 0.0f;
-	cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
-	body->SetPos(&m_unk0x9dc);
+	((cMobileBody*) ((char*) this + 0x58))->SetPos(&m_unk0x9dc);
 
 	static sIceStaticVec s_zero(0.0f, 0.0f, 0.0f);
 	static sIceStaticVec s_up(0.0f, 0.0f, 1.0f);
 
 	sQuat rot;
 	rot.FUN_004a5850(s_up, s_zero, c, 0);
-	body->SetRot(&rot);
+	((cMobileBody*) ((char*) this + 0x58))->SetRot(&rot);
 	return 1;
 }
 

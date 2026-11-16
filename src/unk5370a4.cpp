@@ -25,49 +25,157 @@ int cUnk0x53709c::VTable0x04(cUnk0x4e7f10* p_skin)
 	sMatrix33 rots[64];
 	sVec3 trans[64];
 	float scale = 0.00390625f;
+	float dummy;
 
 	if (p_skin->m_unk0x14 == 0) {
 		return 1;
 	}
+	sMatrix33* rotp = rots;
 	p_skin->m_unk0x14 = 0;
+	sVec3* transp = trans;
 
-	int numBones = p_skin->m_unk0x00->m_numBones;
 	sSkinBone* bone = p_skin->m_unk0x00->m_bones;
-	for (int b = 0; b < numBones; b++, bone++) {
-		rots[b].FUN_004a4d30(&bone->m_rot);
-		trans[b] = bone->m_pos;
+	int numBones = p_skin->m_unk0x00->m_numBones;
+	sMatrix33* rw = rots;
+	sVec3* tw = trans;
+	for (int b = numBones; b > 0; b--, bone++, rw++, tw++) {
+		rw->FUN_004a4d30(&bone->m_rot);
+		*tw = bone->m_pos;
 	}
 
 	sSkinVertex* vertex = ((sSkinVertex*) p_skin->m_blend);
 	for (int i = p_skin->m_unk0x0c; i > 0; i--, vertex++) {
 		sSkinInfluence* inf = &vertex->m_inf[0];
-		sMatrix33& r = rots[inf->m_bone];
-		sVec3& t = trans[inf->m_bone];
-		vertex->m_unk0x2e = 0;
-		float w = (float) inf->m_weight * scale;
-		float x = ((inf->m_x * r.m_m[0][0] + inf->m_y * r.m_m[0][1]) + inf->m_z * r.m_m[0][2]) + t.m_x;
-		float y = ((inf->m_x * r.m_m[1][0] + inf->m_y * r.m_m[1][1]) + inf->m_z * r.m_m[1][2]) + t.m_y;
-		float z = ((inf->m_x * r.m_m[2][0] + inf->m_y * r.m_m[2][1]) + inf->m_z * r.m_m[2][2]) + t.m_z;
-		if (vertex->m_count < 2) {
-			vertex->m_out[0] = x;
-			vertex->m_out[2] = z;
-			vertex->m_out[1] = y;
-		}
-		else {
-			vertex->m_out[0] = x * w;
-			vertex->m_out[1] = y * w;
-			vertex->m_out[2] = z * w;
-			sSkinInfluence* prev = inf;
-			for (int k = (unsigned short) vertex->m_count - 1; k != 0; k--) {
-				sSkinInfluence* cur = prev + 1;
-				sMatrix33& cr = rots[prev[1].m_bone];
-				sVec3& ct = trans[prev[1].m_bone];
-				w = (float) prev[1].m_weight * scale;
-				vertex->m_out[0] = (cur->m_z * cr.m_m[0][2] + cur->m_y * cr.m_m[0][1] + cur->m_x * cr.m_m[0][0] + ct.m_x) * w + vertex->m_out[0];
-				vertex->m_out[2] = (cur->m_z * cr.m_m[2][2] + cur->m_y * cr.m_m[2][1] + cur->m_x * cr.m_m[2][0] + ct.m_z) * w + vertex->m_out[2];
-				vertex->m_out[1] = (cur->m_z * cr.m_m[1][2] + cur->m_y * cr.m_m[1][1] + cur->m_x * cr.m_m[1][0] + ct.m_y) * w + vertex->m_out[1];
-				prev = cur;
-			}
+		sMatrix33* r = &rots[inf->m_bone];
+		sVec3* t = &trans[inf->m_bone];
+		// skins one vertex: position = sum over its influences of (rot * local + trans) * weight / 256;
+		// a single influence is stored unweighted (original hand-written asm)
+		__asm {
+			mov edx, inf
+			mov eax, vertex
+			sub ebx, ebx
+			mov ecx, r
+			fild word ptr [edx + 0xc]
+			mov word ptr [eax + 0x2e], bx
+			fmul scale
+			fld dword ptr [edx]
+			fmul dword ptr [ecx]
+			fld dword ptr [edx]
+			fmul dword ptr [ecx + 0xc]
+			fld dword ptr [edx]
+			fmul dword ptr [ecx + 0x18]
+			fld dword ptr [edx + 4]
+			fmul dword ptr [ecx + 4]
+			fld dword ptr [edx + 4]
+			fmul dword ptr [ecx + 0x10]
+			fld dword ptr [edx + 4]
+			fmul dword ptr [ecx + 0x1c]
+			fxch st(2)
+			faddp st(5), st
+			faddp st(3), st
+			faddp st(1), st
+			fld dword ptr [edx + 8]
+			fmul dword ptr [ecx + 8]
+			fld dword ptr [edx + 8]
+			fmul dword ptr [ecx + 0x14]
+			fld dword ptr [edx + 8]
+			fmul dword ptr [ecx + 0x20]
+			fxch st(2)
+			faddp st(5), st
+			mov ecx, t
+			faddp st(3), st
+			faddp st(1), st
+			fxch st(2)
+			fadd dword ptr [ecx]
+			fxch st(1)
+			fadd dword ptr [ecx + 4]
+			fxch st(2)
+			fadd dword ptr [ecx + 8]
+			fxch st(1)
+			cmp word ptr [eax + 0x2c], 1
+			jg weighted
+			fstp dword ptr [eax + 0x20]
+			fstp dword ptr [eax + 0x28]
+			fstp dword ptr [eax + 0x24]
+			fstp dummy
+			jmp skinned
+		weighted:
+			fmul st, st(3)
+			fxch st(1)
+			fmul st, st(3)
+			fxch st(2)
+			fmul st, st(3)
+			fxch st(1)
+			fstp dword ptr [eax + 0x20]
+			mov bx, word ptr [eax + 0x2c]
+			fstp dword ptr [eax + 0x24]
+			add edx, 0x10
+			fstp dword ptr [eax + 0x28]
+			dec ebx
+			fstp dummy
+		influence:
+			movsx eax, word ptr [edx + 0xe]
+			mov ecx, eax
+			imul eax, eax, 0xc
+			imul ecx, ecx, 0x24
+			add eax, transp
+			fild word ptr [edx + 0xc]
+			add ecx, rotp
+			fmul scale
+			fld dword ptr [edx]
+			fmul dword ptr [ecx]
+			fld dword ptr [edx]
+			fmul dword ptr [ecx + 0xc]
+			fld dword ptr [edx]
+			fmul dword ptr [ecx + 0x18]
+			fld dword ptr [edx + 4]
+			fmul dword ptr [ecx + 4]
+			fld dword ptr [edx + 4]
+			fmul dword ptr [ecx + 0x10]
+			fld dword ptr [edx + 4]
+			fmul dword ptr [ecx + 0x1c]
+			fxch st(2)
+			faddp st(5), st
+			faddp st(3), st
+			faddp st(1), st
+			fld dword ptr [edx + 8]
+			fmul dword ptr [ecx + 8]
+			fld dword ptr [edx + 8]
+			fmul dword ptr [ecx + 0x14]
+			fld dword ptr [edx + 8]
+			fmul dword ptr [ecx + 0x20]
+			fxch st(2)
+			faddp st(5), st
+			faddp st(3), st
+			mov ecx, vertex
+			faddp st(1), st
+			fxch st(2)
+			fadd dword ptr [eax]
+			fxch st(1)
+			fadd dword ptr [eax + 4]
+			fxch st(2)
+			fadd dword ptr [eax + 8]
+			fxch st(1)
+			fmul st, st(3)
+			fxch st(1)
+			fmul st, st(3)
+			fxch st(2)
+			fmul st, st(3)
+			fxch st(1)
+			fadd dword ptr [ecx + 0x20]
+			fxch st(1)
+			fadd dword ptr [ecx + 0x24]
+			fxch st(2)
+			fadd dword ptr [ecx + 0x28]
+			fxch st(1)
+			fstp dword ptr [ecx + 0x20]
+			add edx, 0x10
+			fstp dword ptr [ecx + 0x28]
+			dec ebx
+			fstp dword ptr [ecx + 0x24]
+			fstp dummy
+			jne influence
+		skinned:
 		}
 	}
 
