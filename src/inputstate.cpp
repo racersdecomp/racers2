@@ -11,6 +11,10 @@
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "aisupervisor.h"
 
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x530630
+static const float c_pi = 3.1415927f;
+
 // 0x42af50 (jmp thunk) / 0x42af60: dynamic initialiser of this unit's g_twoPi (0x56b954), from
 // maths.h. Not annotated.
 

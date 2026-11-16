@@ -375,8 +375,8 @@ const float c_volumeAngleEnd = -0.7854f;
 void cMenuVolume::FUN_0041a0c0()
 {
 	sPoint2 pos;
-	pos.m_x = sin((c_volumeAngleEnd - c_volumeAngleStart) * m_value + c_volumeAngleStart) * g_volumeOffsets[1].m_y * 0.75f;
-	pos.m_y = cos((c_volumeAngleEnd - c_volumeAngleStart) * m_value + c_volumeAngleStart) * g_volumeOffsets[1].m_y;
+	pos.m_x = (float) sin((c_volumeAngleEnd - c_volumeAngleStart) * m_value + c_volumeAngleStart) * g_volumeOffsets[1].m_y * 0.75f;
+	pos.m_y = (float) cos((c_volumeAngleEnd - c_volumeAngleStart) * m_value + c_volumeAngleStart) * g_volumeOffsets[1].m_y;
 	pos.m_x += m_x;
 	pos.m_y += m_y;
 	m_sprites[1]->FUN_004b2e40((sVec2*) &pos);

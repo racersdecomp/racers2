@@ -96,7 +96,7 @@ extern float g_unk0x579118;
 cBloodhound::cBloodhound(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = 3;
-	float radian = g_pi * 0.0055555557f;
+	float radian = g_unk0x533554 * 0.0055555557f;
 	double c = cos(radian * 4.0f);
 	g_unk0x5737b8 = (float) c;
 	g_unk0x5737bc = (float) sqrt(1.0f - c * g_unk0x5737b8);
