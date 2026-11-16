@@ -42,6 +42,30 @@ inline float FUN_inline_SnowLength(float p_x, float p_y, float p_z)
 
 
 // 4 copies of one byte (the colour of a flake or a lens sprite).
+// A grey colour word built in place (the original stores the alpha byte first for the flakes' colour and the
+// bytes in order for the lens sprites', and passes / reloads the object itself).
+struct sSnowFlakeColor {
+	sSnowFlakeColor(unsigned char p_v)
+	{
+		m_c[3] = p_v;
+		m_c[0] = p_v;
+		m_c[1] = p_v;
+		m_c[2] = p_v;
+	}
+	unsigned char m_c[4];
+};
+
+struct sSnowLensColor {
+	sSnowLensColor(unsigned char p_v)
+	{
+		m_c[0] = p_v;
+		m_c[1] = p_v;
+		m_c[2] = p_v;
+		m_c[3] = p_v;
+	}
+	unsigned char m_c[4];
+};
+
 inline unsigned int FUN_inline_Grey(unsigned char p_value)
 {
 	unsigned int color;
@@ -253,7 +277,7 @@ int cSnow::VTable0x04()
 		}
 	}
 
-	unsigned int color = FUN_inline_Grey((unsigned char) FUN_inline_FloatToInt(m_intensity * 255.0f));
+	sSnowFlakeColor color((unsigned char) FUN_inline_FloatToInt(m_intensity * 255.0f));
 
 	hi.m_x += 25.0f;
 	hi.m_y += 25.0f;
@@ -280,9 +304,7 @@ int cSnow::VTable0x04()
 	else {
 		m_gustTimer--;
 		if (0 < m_gustTimer) {
-			m_vel.m_x = m_gust.m_x + m_vel.m_x;
-			m_vel.m_y = m_gust.m_y + m_vel.m_y;
-			m_vel.m_z = m_gust.m_z + m_vel.m_z;
+			m_vel += m_gust;
 		}
 	}
 
@@ -314,20 +336,11 @@ int cSnow::VTable0x04()
 
 			// Replace the old wind in the flake's velocity with the new one, then move it.
 			node = *flake;
-			float vx = node->m_unk0x00.m_x;
-			node->m_unk0x00.m_x = vx - oldVel.m_x;
-			float vy = node->m_unk0x00.m_y - oldVel.m_y;
-			node->m_unk0x00.m_y = vy;
-			float vz = node->m_unk0x00.m_z - oldVel.m_z;
-			node->m_unk0x00.m_z = vz;
-			node->m_unk0x00.m_x = (vx - oldVel.m_x) + m_vel.m_x;
-			node->m_unk0x00.m_y = vy + m_vel.m_y;
-			node->m_unk0x00.m_z = vz + m_vel.m_z;
+			node->m_unk0x00 -= oldVel;
+			node->m_unk0x00 += m_vel;
 			node = *flake;
-			node->m_unk0x10.m_x = node->m_unk0x00.m_x + node->m_unk0x10.m_x;
-			node->m_unk0x10.m_y = node->m_unk0x00.m_y + node->m_unk0x10.m_y;
-			node->m_unk0x10.m_z = node->m_unk0x00.m_z + node->m_unk0x10.m_z;
-			(*flake)->m_unk0x1c = color;
+			node->m_unk0x10 += node->m_unk0x00;
+			(*flake)->m_unk0x1c = *(unsigned int*) &color;
 		}
 	}
 
@@ -388,8 +401,7 @@ slots:
 			}
 		}
 
-		unsigned int lensColor = FUN_inline_Grey((unsigned char) s->m_life);
-		s->m_sprite->FUN_004b3040(&lensColor);
+		s->m_sprite->FUN_004b3040((unsigned int*) &sSnowLensColor((unsigned char) s->m_life));
 	}
 
 	return 1;

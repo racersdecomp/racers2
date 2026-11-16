@@ -177,6 +177,14 @@ inline float FUN_inline_WfLenSq(float p_x, float p_y, float p_z)
 	return (p_x * p_x + p_z * p_z) + p_y * p_y;
 }
 
+inline float FUN_inline_WfLenSqZyx(float p_x, float p_y, float p_z)
+{
+	return (p_z * p_z + p_y * p_y) + p_x * p_x;
+}
+
+#define WF_MIN(a, b) ((a) < (b) ? (a) : (b))
+#define WF_MAX(a, b) ((a) > (b) ? (a) : (b))
+
 inline float FUN_inline_WfAbs(float p_x)
 {
 	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
@@ -277,10 +285,8 @@ void cWaterFall::FUN_004ce7a0(int p_unused)
 				bestLength = 2147483648.0f;
 				for (int j = i + 1; j < m_numPoints; j++) {
 					sVec3 prev = m_points[i].m_pos;
-					float dx = prev.m_x - m_points[j].m_pos.m_x;
-					float dy = prev.m_y - m_points[j].m_pos.m_y;
-					float dz = prev.m_z - m_points[j].m_pos.m_z;
-					float d = (dx * dx + dy * dy) + dz * dz;
+					prev -= m_points[j].m_pos;
+					float d = prev.FUN_inline_LengthSqXyz();
 					if (bestLength > d) {
 						bestLength = d;
 						bestIndex = j;
@@ -309,10 +315,8 @@ void cWaterFall::FUN_004ce7a0(int p_unused)
 				point->m_dist = 0.0f;
 				if (0 < i) {
 					sVec3 p = point->m_pos;
-					float dx = p.m_x - point[-1].m_pos.m_x;
-					float dy = p.m_y - point[-1].m_pos.m_y;
-					float dz = p.m_z - point[-1].m_pos.m_z;
-					float len = sqrt((dz * dz + dy * dy) + dx * dx);
+					p -= point[-1].m_pos;
+					float len = sqrt(FUN_inline_WfLenSqZyx(p.m_x, p.m_y, p.m_z));
 					point->m_dist = len;
 					m_length = len + m_length;
 				}
@@ -350,9 +354,8 @@ void cWaterFall::FUN_004ce7a0(int p_unused)
 			vertices->VTable0x08(0);
 		}
 
-		float length = (m_length >= 50.0f || m_length > 10.0f) ? (m_length < 50.0f ? m_length : 50.0f) : 10.0f;
-		float intensity = (m_desc.m_intensity >= 1.0f || m_desc.m_intensity > 0.0f) ?
-			(m_desc.m_intensity < 1.0f ? m_desc.m_intensity : 1.0f) : 0.0f;
+		float length = WF_MAX(WF_MIN(m_length, 50.0f), 10.0f);
+		float intensity = WF_MAX(WF_MIN(m_desc.m_intensity, 1.0f), 0.0f);
 		length = (intensity * length) * 0.02f;
 		float spray = length * 32.0f;
 		m_numSpray = FUN_inline_FloatToInt(spray) & 0xfffffffe;

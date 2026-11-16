@@ -22,6 +22,8 @@ struct sShootingStarsDesc {
 // One star.
 // SIZE 0x20
 struct sShootingStar {
+	sShootingStar() { m_time = -1.0f; }
+
 	sVec3 m_pos;   // 0x00 start of the streak (fixed)
 	float m_speed; // 0x0c
 	sVec3 m_end;   // 0x10 end of the streak, moving
@@ -45,7 +47,7 @@ public:
 	sShootingStarsDesc m_params;   // 0x58
 	sModelMesh* m_mesh;            // 0x94
 	sShootingStar* m_stars;        // 0x98
-	float m_dir[3];                // 0x9c direction the streaks move in
+	sVec3 m_dir;                   // 0x9c direction the streaks move in
 	int m_material;                // 0xa8
 	unsigned int m_color;          // 0xac
 	float m_threshold;             // 0xb0 a spawn needs a random value above this

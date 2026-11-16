@@ -36,20 +36,22 @@ struct sWheelSurface {
 
 // The same record built on the stack, with the colour initialised by its constructor.
 struct sWheelImpulse {
-	sWheelImpulse() : m_unk0x00(1.0f), m_unk0x04(0), m_unk0x08(0), m_colour(0, 0, 0, 0), m_type(0)
+	sWheelImpulse() : m_unk0x00(1.0f), m_unk0x04(0.0f), m_unk0x08(0.0f), m_colour(0, 0, 0, 0), m_type(0)
 	{
 		m_flags.m_bit0 = 0;
 		m_flags.m_bit1 = 1;
+		m_flags.m_rest = 0; // the original clears the other 14 bits too (and ax, 3)
 	}
 
 	float m_unk0x00;
-	int m_unk0x04;
-	int m_unk0x08;
+	float m_unk0x04;
+	float m_unk0x08;
 	sWheelColour m_colour;
 	short m_type;
 	struct {
 		unsigned short m_bit0 : 1;
 		unsigned short m_bit1 : 1;
+		unsigned short m_rest : 14;
 	} m_flags;
 };
 
@@ -101,7 +103,8 @@ public:
 
 	void FUN_0044c750(float p_compression, float p_torque); // rolling / suspension position
 
-	float FUN_inline_Slip() { return m_unk0x260; }
+	// (No accessor for m_unk0x260 here: this header's declaration count is tie-sensitive for mech.cpp 0x446790 and
+	// gameflow.cpp 0x428650, G10; m_rest above took the place of the old FUN_inline_Slip.)
 	sVec3& FUN_inline_Vec0xd4() { return *(sVec3*) ((char*) this + 0xd4); }
 
 	sVec3 m_unk0x294;      // 0x294

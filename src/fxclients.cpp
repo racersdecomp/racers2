@@ -8,6 +8,10 @@
 
 #include <math.h>
 
+// This unit's pi (0x532d3c); the copy maths.h makes is only used by its 2 pi initialiser.
+// GLOBAL: LEGORACERS2 0x532d3c
+const float c_fxPi = 3.1415927f;
+
 // A float rounded with the FPU's current mode (hand-written fistp, which gives the callers an
 // ebp frame).
 inline int FUN_inline_FxFloatToInt(float p_f)
@@ -283,7 +287,7 @@ void cFxBurst::VTable0x0c(int p_a)
 		c[0] = (unsigned char) (c[0] * v >> 8);
 		c[-1] = (unsigned char) (c[-1] * v >> 8);
 		c[2] = (unsigned char) (c[2] * v >> 8);
-		phase = (3.1415927f + g_pi) * 0.0625f + phase;
+		phase = (3.1415927f + c_fxPi) * 0.0625f + phase;
 		c += 4;
 	}
 
@@ -305,18 +309,45 @@ void cFxBurst::VTable0x0c(int p_a)
 	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x124(6);
 }
 
+// The texture block of a pool node built as one temporary: the handle and two corners.
+// SIZE 0x14
+struct sFxNodeTex {
+	sFxNodeTex(int p_tex, const sVec2& p_uv0, const sVec2& p_uv1) : m_tex(p_tex)
+	{
+		m_uv0 = p_uv0;
+		m_uv1 = p_uv1;
+	}
+
+	int m_tex;   // 0x00
+	sVec2 m_uv0; // 0x04
+	sVec2 m_uv1; // 0x0c
+};
+
+inline void FUN_inline_FxAdd(sVec3& p_v, float p_x, float p_y, float p_z)
+{
+	p_v.m_x += p_x;
+	p_v.m_y += p_y;
+	p_v.m_z += p_z;
+}
+
+// A random value in [0, p_scale).
+inline float FUN_inline_FxRand(float p_scale, cRandom* p_rnd)
+{
+	return (p_rnd->m_float1.FUN_inline_Next() - 1.0f) * p_scale;
+}
+
 // FUNCTION: LEGORACERS2 0x4718d0
 void cFxBurst::FUN_004718d0(sVec3* p_pos, float p_a, float p_b, int p_tex, int p_d, int p_e, float p_f)
 {
 	float speed = p_a * 0.2f;
 	p_f = p_f * 0.25f;
 	m_pos = *p_pos;
-	m_color = p_e;
 	m_duration = p_b;
+	m_color = p_e;
 	((unsigned char*) &m_color)[3] = 0xff;
 	*(int*) &m_time = 0;
 	*(int*) &m_phase = 0;
-	m_phaseStep = (g_pi * 4.0f) * g_unk0x5790d0;
+	m_phaseStep = (c_fxPi * 4.0f) * g_unk0x5790d0;
 	int detail = ((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x4d0;
 	if (detail < 8) {
 		p_d = FUN_inline_FxFloatToInt((1.0f - (float) (8 - detail) * 0.09f) * (float) p_d);
@@ -326,49 +357,34 @@ void cFxBurst::FUN_004718d0(sVec3* p_pos, float p_a, float p_b, int p_tex, int p
 		p_d = 1000;
 	}
 
-	int i = 0;
-	sUnk0x67a318Node** np = m_nodes;
-	if (p_d > 0) {
-		do {
-			*np = g_unk0x67a318.FUN_004bd4f0();
-			if (*np == 0) {
-				break;
-			}
+	int i;
+	for (i = 0; i < p_d; i++) {
+		m_nodes[i] = g_unk0x67a318.FUN_004bd4f0();
+		if (m_nodes[i] == 0) {
+			break;
+		}
 
-			cRandom* rnd = FUN_004b99b0();
-			float v0 = FUN_004b99b0()->m_float1.FUN_0043bcb0() * speed;
-			float v1 = FUN_004b99b0()->m_float1.FUN_0043bcb0() * speed;
-			float v2 = rnd->m_float1.FUN_0043bcb0() * speed;
-			sUnk0x67a318Node* node = *np;
-			node->m_unk0x38 = p_f;
-			node->m_unk0x3c = p_f;
-			node->m_unk0x34 = 0.05f;
-			node->m_unk0x10 = *(sVec3*) &m_pos;
-			sVec2 a(0.0f, 1.0f);
-			sVec2 b(1.0f, 0.0f);
-			sFxTex tex;
-			tex.m_tex = p_tex;
-			tex.m_u0 = a.m_x;
-			tex.m_v0 = a.m_y;
-			tex.m_u1 = b.m_x;
-			tex.m_v1 = b.m_y;
-			*(sFxTex*) &(*np)->m_unk0x20 = tex;
-			(*np)->m_unk0x48 = 4;
-			cRandomFloat* rf = &FUN_004b99b0()->m_float1;
-			float t1 = (FUN_inline_FxNextFloat(rf) - 1.0f) * (g_pi + g_pi);
-			rf = &FUN_004b99b0()->m_float1;
-			float t2 = (FUN_inline_FxNextFloat(rf) - 1.0f) * (g_pi + g_pi);
-			float s2 = (float) sin(t2);
-			float x = (float) sin(t1) * s2 * p_a;
-			float y = -((float) cos(t2) * p_a);
-			float z = (float) cos(t1) * s2 * p_a;
-			sUnk0x67a318Node* out = *np;
-			np++;
-			out->m_unk0x00.m_x = v1 + x;
-			out->m_unk0x00.m_y = v0 + y;
-			out->m_unk0x00.m_z = v2 + z;
-			i++;
-		} while (i < p_d);
+		cRandom* rnd = FUN_004b99b0();
+		cRandom* r0 = FUN_004b99b0();
+		float v0 = r0->m_float1.FUN_0043bcb0() * speed;
+		cRandom* r1 = FUN_004b99b0();
+		float v1 = r1->m_float1.FUN_0043bcb0() * speed;
+		sVec3 vel;
+		vel.FUN_inline_Set(v1, v0, rnd->m_float1.FUN_0043bcb0() * speed);
+		m_nodes[i]->FUN_inline_SetSize(p_f, p_f);
+		m_nodes[i]->m_unk0x34 = 0.05f;
+		m_nodes[i]->m_unk0x10 = m_pos;
+		*(sFxNodeTex*) &m_nodes[i]->m_unk0x20 = sFxNodeTex(p_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+		m_nodes[i]->m_unk0x48 = 4;
+		float t1 = FUN_inline_FxRand(c_fxPi + c_fxPi, FUN_004b99b0());
+		float t2 = FUN_inline_FxRand(c_fxPi + c_fxPi, FUN_004b99b0());
+		float s2 = (float) sin(t2);
+		sVec3 dir;
+		dir.m_x = (float) sin(t1) * s2 * p_a;
+		dir.m_y = -((float) cos(t2) * p_a);
+		dir.m_z = (float) cos(t1) * s2 * p_a;
+		dir += vel;
+		m_nodes[i]->m_unk0x00 = dir;
 	}
 
 	m_count = i;
@@ -414,7 +430,7 @@ int cFxTrail::VTable0x04()
 void cFxTrail::VTable0x08()
 {
 	sVec3 points[50];
-	float angleStep = (g_pi + g_pi) * 0.041666668f;
+	float angleStep = (c_fxPi + c_fxPi) * 0.041666668f;
 	float total = m_unk0xa9c + m_unk0xa94;
 	int tex = ((int*) m_unk0xab8)[m_unk0xaac >> 16];
 	float half = m_unk0xa98 * 0.5f;
@@ -785,7 +801,7 @@ void cFxHosted::FUN_004725d0(sVec3* p_pos, cModel* p_model, float p_b, int p_c, 
 		m_unk0x1c4 = (float) (int) g_unk0x579140 * 10.0f;
 	}
 
-	float a = FUN_inline_FxRandScaled(g_pi + g_pi);
+	float a = FUN_inline_FxRandScaled(c_fxPi + c_fxPi);
 	float b = FUN_inline_FxRandScaled(p_e) + 3.1415927f;
 	float r3 = FUN_inline_FxRandScaled(scale);
 	float r4 = FUN_inline_FxRandScaled(scale);

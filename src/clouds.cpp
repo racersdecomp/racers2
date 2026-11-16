@@ -32,11 +32,38 @@ cClouds::~cClouds()
 {
 }
 
+// This unit's pi, in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it.
+// GLOBAL: LEGORACERS2 0x5329a0
+static const float c_pi = 3.1415927f;
+
+// A random value in [p_lo, p_hi). The original calls the generator getter BEFORE it evaluates the
+// bounds at every site of 0x46aab0; one helper signature does not reproduce that at every site
+// (VC6 evaluates the last argument first at statement level and for the last argument of an
+// outer call, the first argument first for the first argument of an outer call), so there are
+// two parameter orders. match-only: the original's single form is unknown.
+inline float FUN_inline_CloudRand(float p_lo, float p_hi, cRandom* p_rnd)
+{
+	return p_rnd->m_float1.FUN_inline_Next01() * (p_hi - p_lo) + p_lo;
+}
+
+// A value in [p_lo, p_hi) as a member of the generator. File-local view of cRandomFloat: a new
+// member declared in random.h flips a file-context tie (G10) in minifig.cpp 0x450e70.
+// match-only: the view type and the casts at its two call sites
+struct sCloudRandomFloat : cRandomFloat {
+	float FUN_inline_Range(float p_lo, float p_hi) { return FUN_inline_Next01() * (p_hi - p_lo) + p_lo; }
+};
+
+// match-only: see FUN_inline_CloudRand
+inline float FUN_inline_CloudRand2(cRandom* p_rnd, float p_lo, float p_hi)
+{
+	return p_rnd->m_float1.FUN_inline_Next01() * (p_hi - p_lo) + p_lo;
+}
+
 // FUNCTION: LEGORACERS2 0x46aab0
 void cClouds::FUN_004a2f10()
 {
 	cRandom* rnd = FUN_004b99b0();
-	float twoPi = g_pi * 2.0f;
+	float twoPi = c_pi * 2.0f;
 	float angle0 = rnd->m_float1.FUN_0043bcb0() * twoPi;
 	float w = m_desc.m_unk0x58;
 	float h = m_desc.m_unk0x5c;
@@ -54,31 +81,38 @@ void cClouds::FUN_004a2f10()
 	m_clouds = new sCloud[m_total];
 	sCloud* cloud = m_clouds;
 	for (int layer = 0; layer < 3; layer++) {
-		float angle = FUN_004b99b0()->m_float1.FUN_0043bcb0() * (g_pi * 0.35f) + angle0;
+		cRandom* layerRnd = FUN_004b99b0();
+		float spread = c_pi * 0.35f;
+		float angle = layerRnd->m_float1.FUN_0043bcb0() * spread + angle0;
+		float sine = (float) sin(angle);
+		float cosine = (float) cos(angle);
 		for (int i = 0; i < m_desc.m_counts[layer]; i++, cloud++) {
-			float dist = ((FUN_004b99b0()->m_float1.FUN_inline_Next01()) * (m_desc.m_unk0x40[layer] * 0.25f) - 0.125f) + m_desc.m_unk0x40[layer];
-			sVec3 vel = FUN_inline_Vec3(dist * (float) sin(angle), 0.0f, dist * (float) cos(angle));
-			cloud->m_halfWidth = FUN_004b99b0()->m_float1.FUN_inline_Next01() * (w - minW) + minW;
-			cloud->m_halfHeight = FUN_004b99b0()->m_float1.FUN_inline_Next01() * (h - minH) + minH;
-			cloud->m_pos = FUN_inline_Vec3(FUN_004b99b0()->m_float1.FUN_inline_Next01() * (m_desc.m_extent - -m_desc.m_extent) + -m_desc.m_extent,
+			float dist = FUN_inline_CloudRand(0.0f, m_desc.m_unk0x40[layer] * 0.25f, FUN_004b99b0()) - 0.125f + m_desc.m_unk0x40[layer];
+			sVec3 vel = FUN_inline_Vec3(dist * sine, 0.0f, dist * cosine);
+			cloud->m_halfWidth = ((sCloudRandomFloat*) &FUN_004b99b0()->m_float1)->FUN_inline_Range(minW, w);
+			cloud->m_halfHeight = ((sCloudRandomFloat*) &FUN_004b99b0()->m_float1)->FUN_inline_Range(minH, h);
+			cloud->m_pos = FUN_inline_Vec3(FUN_inline_CloudRand2(FUN_004b99b0(), -m_desc.m_extent, m_desc.m_extent),
 				m_desc.m_heights[layer],
-				FUN_004b99b0()->m_float1.FUN_inline_Next01() * (m_desc.m_extent - -m_desc.m_extent) + -m_desc.m_extent);
+				FUN_inline_CloudRand(-m_desc.m_extent, m_desc.m_extent, FUN_004b99b0()));
 			cloud->m_vel = vel;
 			cloud->m_alpha = m_desc.m_alphas[layer];
-			cloud->m_mesh.m_flags = (m_desc.m_unk0x170 != 0) * 4 + 2;
-			cloud->m_mesh.m_verts[0].m_color = 0xffffffff;
-			cloud->m_mesh.m_verts[1].m_color = 0xffffffff;
-			cloud->m_mesh.m_verts[2].m_color = 0xffffffff;
-			cloud->m_mesh.m_verts[3].m_color = 0xffffffff;
+			cloud->m_mesh.m_flags = m_desc.m_unk0x170 ? 6 : 2;
+			// The loop pointer the original keeps is &verts[1].m_color: VC6 anchors it at the
+			// second use of a pointer local.
+			sCloudVertex* verts = cloud->m_mesh.m_verts;
+			verts[0].m_color = 0xffffffff;
+			verts[1].m_color = 0xffffffff;
+			verts[2].m_color = 0xffffffff;
+			verts[3].m_color = 0xffffffff;
 			cloud->m_mesh.m_texture = (i & 1) ? m_tex0 : m_tex1;
-			cloud->m_mesh.m_verts[0].m_uv[0].m_x = 0.0f;
-			cloud->m_mesh.m_verts[1].m_uv[0].m_x = 1.0f;
-			cloud->m_mesh.m_verts[2].m_uv[0].m_x = 0.0f;
-			cloud->m_mesh.m_verts[3].m_uv[0].m_x = 1.0f;
-			cloud->m_mesh.m_verts[0].m_uv[0].m_y = 0.0f;
-			cloud->m_mesh.m_verts[1].m_uv[0].m_y = 0.0f;
-			cloud->m_mesh.m_verts[2].m_uv[0].m_y = 1.0f;
-			cloud->m_mesh.m_verts[3].m_uv[0].m_y = 1.0f;
+			verts[0].m_uv[0].m_x = 0.0f;
+			verts[1].m_uv[0].m_x = 1.0f;
+			verts[2].m_uv[0].m_x = 0.0f;
+			verts[3].m_uv[0].m_x = 1.0f;
+			verts[0].m_uv[0].m_y = 0.0f;
+			verts[1].m_uv[0].m_y = 0.0f;
+			verts[2].m_uv[0].m_y = 1.0f;
+			verts[3].m_uv[0].m_y = 1.0f;
 		}
 	}
 }

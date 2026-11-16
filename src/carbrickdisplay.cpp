@@ -76,26 +76,24 @@ void cCarBrickDisplay::FUN_0046a4a0()
 // FUNCTION: LEGORACERS2 0x46a500
 void cCarBrickDisplay::FUN_0046a500(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, int p_d)
 {
-	sVec3 off;
-	sVec3 origin;
-	origin.m_x = p_pos->m_x;
-	origin.m_y = p_pos->m_y;
-	origin.m_z = p_pos->m_z;
-	if (p_d == 0) {
-		sCarBrickEntry* last = &p_data->m_entries[p_data->m_count - 1];
-		sVec3* base = (sVec3*) (m_unk0x04 + last->m_brick * 0x13c + last->m_rot * 0x28 + 0x2a4);
-		sVec3 v = *base;
-		off.m_x = v.m_x + origin.m_x;
-		off.m_y = v.m_y + origin.m_y;
-		off.m_z = v.m_z + origin.m_z;
+	sVec3 off = *p_pos;
+	sVec3 v;
+	if (p_d != 0) {
+		sVec3 c = p_data->m_min;
+		c.m_x += p_data->m_max.m_x;
+		c.m_z += p_data->m_max.m_z;
+		c.m_x *= 0.5f;
+		c.m_z *= 0.5f;
+		off.m_x -= c.m_x;
+		off.m_y -= p_data->m_min.m_y;
+		off.m_z -= c.m_z;
 	}
 	else {
-		sVec3 v = p_data->m_min;
-		float cx = (v.m_x + p_data->m_max.m_x) * 0.5f;
-		float cz = (v.m_z + p_data->m_max.m_z) * 0.5f;
-		off.m_x = origin.m_x - cx;
-		off.m_y = origin.m_y - p_data->m_min.m_y;
-		off.m_z = origin.m_z - cz;
+		sCarBrickEntry* last = &p_data->m_entries[p_data->m_count - 1];
+		sVec3 c = *(sVec3*) (m_unk0x04 + last->m_brick * 0x13c + last->m_rot * 0x28 + 0x2a4);
+		off.m_x = c.m_x + off.m_x;
+		off.m_y = c.m_y + off.m_y;
+		off.m_z = c.m_z + off.m_z;
 	}
 
 	int i;
@@ -104,7 +102,7 @@ void cCarBrickDisplay::FUN_0046a500(sCarBrickData* p_data, sVec3* p_pos, sQuat* 
 	for (i = 0; i < m_count; i++, entry++) {
 		cCarBrick* brick = (cCarBrick*) m_bricks[i];
 		brick->FUN_004037b0(entry->m_brick, entry->m_rot, ((cUniqueBricks*) m_unk0x04)->FUN_00404fd0(entry->m_brick, entry->m_rot));
-		sVec3 v = entry->m_pos;
+		v = entry->m_pos;
 		sMatrix33 m;
 		m.FUN_004a4d30(p_rot);
 		v.FUN_004a4e00(m);
@@ -121,8 +119,8 @@ void cCarBrickDisplay::FUN_0046a500(sCarBrickData* p_data, sVec3* p_pos, sQuat* 
 	if (p_data->m_numA < 3) {
 		chassis = 0;
 	}
-	sCarBuilderEntry* info = &g_unk0x570e08[chassis];
 	cObject** p = m_objs;
+	sCarBuilderEntry* info = &g_unk0x570e08[chassis];
 	for (i = 9; i != 0; i--) {
 		for (int j = 4; j != 0; j--, p++) {
 			FUN_inline_SetFlagNotify(&(*p)->m_flags, 8);
@@ -131,28 +129,28 @@ void cCarBrickDisplay::FUN_0046a500(sCarBrickData* p_data, sVec3* p_pos, sQuat* 
 
 	if (info->m_type <= 8) {
 		sQuat flipped;
-		flipped.FUN_inline_Set(0.0f, 1.0f, 0.0f);
+		v.FUN_inline_Set(0.0f, 1.0f, 0.0f);
+		*(sVec3*) &flipped = v;
 		flipped.m_w = 0.0f;
 		flipped.FUN_004a5500(*p_rot);
 		for (int j = 0; j < 4; j++) {
-			sVec3 v;
 			if (info->m_type >= 2 && info->m_type <= 8) {
 				switch (j) {
 				case 0:
 					v.m_x = info->m_b.m_x + info->m_a.m_x;
 					v.m_z = info->m_b.m_z + info->m_a.m_z;
 					break;
-				case 1:
-					v.m_x = info->m_a.m_x - info->m_b.m_x;
-					v.m_z = info->m_b.m_z + info->m_a.m_z;
-					break;
 				case 2:
 					v.m_x = info->m_b.m_x + info->m_a.m_x;
 					v.m_z = info->m_a.m_z - info->m_b.m_z;
 					break;
-				default:
+				case 3:
 					v.m_x = info->m_a.m_x - info->m_b.m_x;
 					v.m_z = info->m_a.m_z - info->m_b.m_z;
+					break;
+				default:
+					v.m_x = info->m_a.m_x - info->m_b.m_x;
+					v.m_z = info->m_b.m_z + info->m_a.m_z;
 					break;
 				}
 			}

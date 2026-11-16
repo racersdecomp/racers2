@@ -108,20 +108,13 @@ struct sSkidSegment {
 	float m_age;        // 0x4c
 };
 
-// One texture stage of the mesh (constructor 0x43b860 in another unit).
-struct sSkidStage {
-	sSkidStage(); // 0x43b860
-
-	int m_unk0x00;
-	short m_unk0x04;
-	unsigned char m_unk0x06;
-	unsigned char m_unk0x07;
-};
+// One texture stage of the mesh: the model's layer entry (model.h; inline constructor, COMDAT 0x43b860).
+typedef sUnk0x08 sSkidStage;
 
 // Assigning through an int parameter loads the whole dword before the word store.
 inline void FUN_inline_SetStageTex(sSkidStage* p_stage, int p_tex)
 {
-	p_stage->m_unk0x04 = (short) p_tex;
+	p_stage->m_unk0x04.m_unk0x00 = (short) p_tex;
 }
 
 struct sSkidMesh;
@@ -137,10 +130,6 @@ struct sSkidMesh {
 		m_unk0x08 = 0;
 		m_vb = 0;
 		m_unk0x10 = 0;
-		m_flags = 0;
-		m_unk0x18 = 0;
-		m_unk0x1a = 0;
-		m_unk0x1b = 1;
 	}
 	~sSkidMesh(); // 0x4a7cc0
 
@@ -151,11 +140,7 @@ struct sSkidMesh {
 	int m_unk0x08;             // 0x08
 	cSkidVB* m_vb;             // 0x0c
 	void* m_unk0x10;           // 0x10
-	unsigned int m_flags;      // 0x14
-	short m_unk0x18;           // 0x18
-	unsigned char m_unk0x1a;   // 0x1a
-	unsigned char m_unk0x1b;   // 0x1b
-	sSkidStage m_stages[4];    // 0x1c
+	sModelMeshLayers m_layers; // 0x14 the model's layer list (model.h; mask, count and four stages)
 };
 
 // VTABLE: LEGORACERS2 0x533100
