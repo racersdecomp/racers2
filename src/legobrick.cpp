@@ -54,37 +54,74 @@ int g_unk0x56d2e8;
 sBrickRing g_brickRing;
 
 // A function-local static of 0x43eb90 (0x56d148, 0xf8 bytes): the description every brick is built
-// from. The brick reads the manager at +0xf0 and the layout entry at +0xf4. Its (empty) destructor is
-// registered with atexit.
-struct sBrickDesc {
-	sBrickDesc(cUnk0x43eb40* p_owner)
+// from. The original builds it from temporaries like effectspawner.cpp's sBoulderDesc (and car.cpp's
+// wheel description): the model file name, the placement + mass + scale block and the name block are
+// each built on the stack (in that order), copied into one 0xf0-byte sGeneralMobileDesc head, and that
+// is copied into the static; then the manager (+0xf0) and the layout entry (+0xf4) are stored. Its
+// (empty) destructor is registered with atexit.
+struct sBrickVec3C : public sVec3 {
+	sBrickVec3C(float p_x, float p_y, float p_z)
 	{
-		FUN_inline_At<unsigned int>(this, 0) = 0;
-		FUN_inline_At<sName24>(this, 4) = sName24("LegoBrick");
-		FUN_inline_At<sName24>(this, 0x1c) = sName24(g_unk0x553888);
-		float* place = (float*) ((char*) this + 0x34);
-		place[0] = 0.0f;
-		place[1] = 0.0f;
-		place[2] = 0.0f;
-		place[3] = 0.0f;
-		place[4] = 0.0f;
-		place[5] = 0.0f;
-		place[6] = 1.0f;
-		place[7] = 1.5f;
-		place[8] = 0.8f;
-		place[9] = 0.0f;
-		FUN_inline_At<float>(this, 0x5c) = 10.0f;
-		FUN_inline_At<float>(this, 0x60) = 0.1f;
-		FUN_inline_At<float>(this, 0x64) = 0.1f;
-		FUN_inline_At<float>(this, 0x68) = 0.1f;
-		FUN_inline_At<sFileName>(this, 0x6c) = sFileName("game data\\objects\\bricks\\square\\1X1 black.MD2");
-		FUN_inline_At<unsigned int>(this, 0xec) = 0;
-		FUN_inline_At<cUnk0x43eb40*>(this, 0xf0) = p_owner;
-		FUN_inline_At<sBrickEntry*>(this, 0xf4) = 0;
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
 	}
+};
+
+struct sBrickQuatC : public sQuat {
+	sBrickQuatC(const sVec3& p_v, float p_w)
+	{
+		sVec3::operator=(p_v);
+		m_w = p_w;
+	}
+};
+
+struct sBrickPlacementC : public sPlacementDesc {
+	sBrickPlacementC(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+	{
+		m_pos = p_pos;
+		m_rot = p_rot;
+		m_unk0x1c = p_a;
+		m_unk0x20 = p_b;
+		m_unk0x24 = p_c;
+	}
+};
+
+// SIZE 0x38
+struct sBrickDescBody {
+	sBrickDescBody(const sPlacementDesc& p_placement, float p_mass, const sVec3& p_scale)
+	{
+		m_placement = p_placement;
+		m_mass = p_mass;
+		m_scale = p_scale;
+	}
+
+	sPlacementDesc m_placement; // 0x00 (0x34 in the description)
+	float m_mass;               // 0x28 (0x5c)
+	sVec3 m_scale;              // 0x2c (0x60)
+};
+
+// SIZE 0xf0
+struct sBrickDescHead {
+	sBrickDescHead(const sObjectDescHeader& p_head, const sBrickDescBody& p_body, const sFileName& p_model)
+		: m_head(p_head), m_body(p_body), m_model(p_model), m_mobileFlags(0)
+	{
+	}
+
+	sObjectDescHeader m_head;   // 0x00
+	sBrickDescBody m_body;      // 0x34
+	sFileName m_model;          // 0x6c
+	unsigned int m_mobileFlags; // 0xec
+};
+
+// SIZE 0xf8
+struct sBrickDesc {
+	sBrickDesc(const sBrickDescHead& p_head, cUnk0x43eb40* p_owner) : m_head(p_head), m_owner(p_owner), m_entry(0) {}
 	~sBrickDesc() {}
 
-	char m_data[0xf8];
+	sBrickDescHead m_head; // 0x00
+	cUnk0x43eb40* m_owner; // 0xf0
+	sBrickEntry* m_entry;  // 0xf4
 };
 
 // FUNCTION: LEGORACERS2 0x43eab0
@@ -139,31 +176,30 @@ void cUnk0x43eb40::FUN_004a2f10()
 {
 	g_brickRing.FUN_0043eac0();
 
-	static sBrickDesc s_desc(this);
+	static sBrickDesc s_desc(
+		sBrickDescHead(sObjectDescHeader(0, sName24("LegoBrick"), sName24(g_unk0x553888)), sBrickDescBody(sBrickPlacementC(sBrickVec3C(0.0f, 0.0f, 0.0f), sBrickQuatC(sBrickVec3C(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0.0f), 10.0f, sBrickVec3C(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
+		this);
 
 	if ((m_flags & 0x800000) == 0) {
 		m_unk0x60 = 0;
-		cLegoBrick** bricks =
-			(cLegoBrick**) cMemManager::GetInstance()->Alloc(m_unk0x5c->m_count * 4, "array of GM ptrs for carbricks");
+		cMemManager* mm = cMemManager::GetInstance();
+		cLegoBrick** bricks = (cLegoBrick**) mm->Alloc(m_unk0x5c->m_count * 4, "array of GM ptrs for carbricks");
 		m_unk0x64 = bricks;
 		cUniqueBricks* unique = (cUniqueBricks*) g_unk0x554498;
 		int count = m_unk0x5c->m_count;
 		if (count > 0) {
-			int offset = 0;
-			cLegoBrick** slot = bricks;
-			int remaining = count;
-			do {
-				sBrickEntry* entry = (sBrickEntry*) ((char*) m_unk0x5c + offset + 0x24);
+			for (int n = 0; n < count; n++) {
+				sBrickEntry* entry = &m_unk0x5c->m_entries[n];
 				if (entry == &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
 					// the car body: show the shell model on the car and give it a shadow
 					cModel* model = unique->FUN_00404fd0(entry->m_brickId, 0);
 					int category;
 					sFileName* name = unique->FUN_00404830(entry->m_brickId, &category);
 					cUnk0x48* inst = m_unk0x58->m_unk0x48;
+					int length = strlen(name->m_name);
 					const char* shadow = 0;
 					m_unk0x68 = (int) inst->m_unk0x08;
 					inst->m_unk0x08 = model;
-					int length = strlen(name->m_name);
 					int index = length;
 					while (index >= 0 && name->m_name[index] != '\\') {
 						index--;
@@ -218,14 +254,12 @@ void cUnk0x43eb40::FUN_004a2f10()
 				}
 				else {
 					char name[0x80];
-					int number = g_unk0x56d2e8;
-					g_unk0x56d2e8 = number + 1;
-					FUN_inline_At<cUnk0x43eb40*>(&s_desc, 0xf0) = this;
-					FUN_inline_At<sBrickEntry*>(&s_desc, 0xf4) = entry;
-					sprintf(name, "LegoBrick%d", number);
-					strcpy((char*) &s_desc + 4, name);
+					s_desc.m_entry = entry;
+					s_desc.m_owner = this;
+					sprintf(name, "LegoBrick%d", g_unk0x56d2e8++);
+					strcpy(s_desc.m_head.m_head.m_name.m_name, name);
 					cLegoBrick* brick = new cLegoBrick((sGeneralMobileDesc*) &s_desc);
-					*slot = brick;
+					bricks[n] = brick;
 					brick->m_flags |= 0x400000;
 					cModel* model = unique->FUN_00404fd0(entry->m_brickId, 0);
 					brick->m_unk0x48->m_unk0x08 = model;
@@ -235,10 +269,7 @@ void cUnk0x43eb40::FUN_004a2f10()
 					brick->FUN_004405d0(1, m_unk0x58);
 					m_unk0x60++;
 				}
-				offset += 0x14;
-				slot++;
-				remaining--;
-			} while (remaining != 0);
+			}
 		}
 		m_unk0x58->m_unk0x29c = new cCarShellManager;
 		m_unk0x58->m_unk0x29c->FUN_004452f0(m_unk0x58);
@@ -250,15 +281,13 @@ void cUnk0x43eb40::FUN_004a2f10()
 	int count = m_unk0x5c->m_count;
 	if (count > 0) {
 		int offset = 0;
-		for (int i = 0; i < count; i++) {
+		for (int i = 0; i < count; i++, offset += 0x14, brick++) {
 			if ((sBrickEntry*) ((char*) m_unk0x5c + offset + 0x24) != &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
 				cLegoBrick* b = *brick;
 				b->FUN_004a2f10();
 				b->m_unk0x1b0 = 0;
 				FUN_0043f710(i, 0.0f);
 			}
-			offset += 0x14;
-			brick++;
 		}
 	}
 	m_unk0x74 = 0;

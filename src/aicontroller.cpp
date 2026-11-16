@@ -208,11 +208,12 @@ int cAIController::VTable0x18(float p_time)
 	}
 
 	m_tick++;
-	int zero = 0;
 	if (m_tick & 1) {
 		sMatrix33* matrix = m_car->GetMatrix();
 		sVec3 dir;
-		dir.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+		dir.m_x = matrix->FUN_inline_Get(2);
+		dir.m_y = matrix->FUN_inline_Get(5);
+		dir.m_z = matrix->FUN_inline_Get(8);
 		m_vel = m_car->m_unk0xc0;
 		if (m_supervisor->m_count > 0 && m_section != 0) {
 			m_lastSection = m_section;
@@ -276,8 +277,7 @@ int cAIController::VTable0x18(float p_time)
 		break;
 	}
 
-	int state = m_state;
-	if (state != 0 && state != 7 && m_supervisor->m_count > 0 && m_section != 0) {
+	if (m_state != 0 && m_state != 7 && m_supervisor->m_count > 0 && m_section != 0) {
 		if (m_lastSection == m_section && m_lastQuad == m_quad) {
 			m_unk0x2c0 += p_time;
 		}
@@ -285,7 +285,7 @@ int cAIController::VTable0x18(float p_time)
 			m_unk0x2c0 = 0.0f;
 		}
 	}
-	if (state == 0) {
+	if (m_state == 0) {
 		m_unk0x2a8 -= p_time;
 		if (m_unk0x2a8 < 0.0f) {
 			m_state = 1;
@@ -294,8 +294,8 @@ int cAIController::VTable0x18(float p_time)
 	}
 	else if (m_unk0x2c0 > g_unk2p5) {
 		m_input.m_steer = 0x7f;
-		m_input.m_flags &= 0xfe;
-		m_input.m_flags |= 4;
+		m_input.SetBit0(0);
+		m_input.SetBit2(1);
 		VTable0x60();
 		m_unk0x26c = 1;
 		m_unk0x2c0 = 0.0f;
@@ -306,10 +306,10 @@ int cAIController::VTable0x18(float p_time)
 
 	if (m_unk0x2d8 > 0.0f) {
 		m_unk0x2d8 -= p_time;
-		return 1;
 	}
-
-	m_input.m_flags &= 0xf7;
+	else {
+		m_input.SetBit3(0);
+	}
 	return 1;
 }
 
