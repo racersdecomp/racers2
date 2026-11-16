@@ -22,38 +22,6 @@ public:
 	virtual sVec3* VTable0x14() = 0;
 };
 
-// The colours of the 21 flares (static in the init function, with a destructor).
-class cSunFlareColors {
-public:
-	cSunFlareColors()
-	{
-		m_c[0] = 0xffffff80;
-		m_c[1] = 0xffd08040;
-		m_c[2] = 0xffa08040;
-		m_c[3] = 0;
-		m_c[4] = 0xffffffb0;
-		m_c[5] = 0xffc08040;
-		m_c[6] = 0xff808020;
-		m_c[7] = 0xff808020;
-		m_c[8] = 0xffc08040;
-		m_c[9] = 0xffffffb0;
-		m_c[10] = 0;
-		m_c[11] = 0xffa08040;
-		m_c[12] = 0xffd08040;
-		m_c[13] = 0xff808040;
-		m_c[14] = 0;
-		m_c[15] = 0xff808040;
-		m_c[16] = 0xffffffb0;
-		m_c[17] = 0xff808040;
-		m_c[18] = 0xff808020;
-		m_c[19] = 0;
-		m_c[20] = 0xff808040;
-	}
-	~cSunFlareColors() {}
-
-	unsigned int m_c[21];
-};
-
 // Static initialisers: 0x46ebb0 (2 pi, from maths.h), 0x46f6d0 (the factory).
 
 // This unit's pi (0x532b54); the copy maths.h makes is only used by its 2 pi initialiser.
@@ -90,24 +58,19 @@ cSunFlare::cSunFlare(sObjectDesc* p_desc) : cObject(0xd, p_desc, 0)
 void cSunFlare::FUN_004a2f10()
 {
 	sOverlaySpriteDesc desc;
-	cV4Renderer* renderer = (cV4Renderer*) g_unk0x549dfc;
 	int i;
-
-	desc.m_rect[0] = sVec2(0.0f, 0.0f);
-	desc.m_rect[1] = sVec2(0.0f, 0.0f);
-	desc.m_clip[0] = sVec2(0.0f, 0.0f);
-	desc.m_clip[1] = sVec2(1.0f, 1.0f);
-	desc.m_color = 0;
-	desc.m_texture = -1;
-	desc.m_uv[0] = sVec2(0.0f, 0.0f);
-	desc.m_uv[1] = sVec2(1.0f, 1.0f);
-	desc.m_unk0x40 = 0.0f;
-	desc.m_viewport = 0;
-	desc.m_layer = 0;
 
 	cObjectList* list = cObjectList::FUN_004a2dd0();
 
-	static cSunFlareColors colors;
+	static sSunFlareInitColor colors[21] = {
+		sSunFlareInitColor(0xffffff80), sSunFlareInitColor(0xffd08040), sSunFlareInitColor(0xffa08040),
+		sSunFlareInitColor(0, 0, 0, 0), sSunFlareInitColor(0xffffffb0), sSunFlareInitColor(0xffc08040),
+		sSunFlareInitColor(0xff808020), sSunFlareInitColor(0xff808020), sSunFlareInitColor(0xffc08040),
+		sSunFlareInitColor(0xffffffb0), sSunFlareInitColor(0, 0, 0, 0), sSunFlareInitColor(0xffa08040),
+		sSunFlareInitColor(0xffd08040), sSunFlareInitColor(0xff808040), sSunFlareInitColor(0, 0, 0, 0),
+		sSunFlareInitColor(0xff808040), sSunFlareInitColor(0xffffffb0), sSunFlareInitColor(0xff808040),
+		sSunFlareInitColor(0xff808020), sSunFlareInitColor(0, 0, 0, 0), sSunFlareInitColor(0xff808040),
+	};
 
 	cObject::FUN_004a2f10();
 
@@ -117,14 +80,13 @@ void cSunFlare::FUN_004a2f10()
 	m_texture[3] = g_renderer->FUN_004c0b70("game data\\common\\effects\\common\\textures\\flares\\sml_flare3.tga", 0, -1, 1, 1);
 
 	for (i = 0; i < 21; i++) {
-		m_size[i][0] = c_sunFlareSize[i];
-		m_size[i][1] = c_sunFlareSize[i];
-		m_color[i] = colors.m_c[i];
+		*(sVec2*) m_size[i] = sVec2(c_sunFlareSize[i], c_sunFlareSize[i]);
+		m_color[i] = *(unsigned int*) &colors[i];
 
+		desc.m_unk0x40 = 0.0f;
 		desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] = sVec2(0.0f, 0.0f);
-		desc.m_unk0x40 = 0.0f;
-		desc.m_color = 0;
+		desc.m_color = *(unsigned int*) &sSunFlareInitColor(0, 0, 0, 0);
 		desc.m_mode = 1;
 		desc.m_unk0x44 = 4;
 		desc.m_texture = m_texture[c_sunFlareTexture[i]];
@@ -136,9 +98,9 @@ void cSunFlare::FUN_004a2f10()
 
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
 	desc.m_rect[1] = sVec2(1.0f, 1.0f);
+	desc.m_color = *(unsigned int*) &sSunFlareInitColor(0, 0, 0, 0);
 	desc.m_uv[0] = sVec2(0.0f, 0.0f);
 	desc.m_uv[1] = sVec2(1.0f, 1.0f);
-	desc.m_color = 0;
 	desc.m_unk0x40 = 0.0f;
 	desc.m_mode = 0;
 	desc.m_unk0x44 = 2;
