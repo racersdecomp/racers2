@@ -1843,14 +1843,8 @@ void cLegoCar::FUN_00445640(float p_a)
 				float f = (v - 5.0f) * g_unk0x53168c;
 				if (1.0f < f) {
 					f = 1.0f;
-				int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
-				int cmp2_d1 = 1; // match-only
-				int cmp2_d2 = 2; // match-only
 				}
-				cRandomFloat& rnd = FUN_004b99b0()->m_float1;
-				rnd.m_seed = rnd.m_seed * rnd.m_mul + rnd.m_add;
-				unsigned int bits = (rnd.m_mask & rnd.m_seed) | *(unsigned int*) &rnd.m_scale;
-				if (0.5f < *(float*) &bits - 1.0f) {
+				if (0.5f < FUN_004b99b0()->m_float1.FUN_inline_Next01()) {
 					f = f * -1.0f;
 				}
 				FUN_inline_At<cLegoEngineSound*>(params, 0x1f0)->VTable0x34(f);
