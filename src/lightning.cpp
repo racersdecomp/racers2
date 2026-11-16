@@ -83,7 +83,7 @@ void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_
 
 	random = FUN_004b99b0();
 	float r = random->m_float1.FUN_inline_Next() - 1.0f;
-	m_unk0x7c0 = ((r + r + 1.0f) * 3.1415927f) / (float) m_desc->m_numPoints;
+	m_unk0x7c0 = ((r + r + 1.0f) * c_pi) / (float) m_desc->m_numPoints;
 
 	cLightningRenderer* renderer;
 	sModelMesh* mesh = new sModelMesh;

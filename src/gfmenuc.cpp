@@ -350,7 +350,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 
 			float diff = m_target - m_angle;
 			float away = FUN_inline_AbsBits(diff);
-			if (away > 3.1415927f) {
+			if (away > c_pi) {
 				away = (c_pi + c_pi) - away;
 			}
 
@@ -370,7 +370,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 						} while (target < m_angle);
 					}
 					float dir;
-					if (target - m_angle < 3.1415927f) {
+					if (target - m_angle < c_pi) {
 						dir = 1.0f;
 					}
 					else {

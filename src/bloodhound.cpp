@@ -8,10 +8,6 @@
 
 #include <math.h>
 
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x533554
-static const float c_pi = 3.1415927f;
-
 // Unit 0x4815b0 - 0x483540: the bloodhound weapon. The 2 pi initialiser is 0x4815a0/0x4815b0 (maths.h);
 // 0x4815c0/0x4815d0 and 0x4815e0 - 0x481630 are the statics of gamestatics.h (a name and two
 // divisions); every global initialiser below has its own jmp thunk. 0x4820a0 - 0x4820f0 are the
@@ -100,7 +96,7 @@ extern float g_unk0x579118;
 cBloodhound::cBloodhound(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = 3;
-	float radian = c_pi * 0.0055555557f;
+	float radian = g_unk0x533554 * 0.0055555557f;
 	double c = cos(radian * 4.0f);
 	g_unk0x5737b8 = (float) c;
 	g_unk0x5737bc = (float) sqrt(1.0f - c * g_unk0x5737b8);
