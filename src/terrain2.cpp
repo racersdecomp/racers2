@@ -170,7 +170,20 @@ void cTerrain2::FUN_004a2f10()
 		layer.m_unk0x04.m_unk0x03 = 0;
 		m_unk0x4a08->m_layers.FUN_inline_Add(layer);
 
-		if (load == 0) {
+		if (load != 0) {
+			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
+			cUnk0x54* body = cObject::m_unk0x54;
+			m_unk0x4a80 = shell;
+			body->m_unk0x08 = FUN_004b9810((int) shell, body);
+			cObject::FUN_004e6a30();
+
+			sFileName occName;
+			m_dir.FUN_004a2480(&occName, "Occlusion Data");
+			cUnk0x67bafc* occ = new cUnk0x67bafc(occName.m_name, this, 0x20, 0);
+			m_unk0x4a84 = occ;
+			FUN_004cb470();
+		}
+		else {
 			sTgaImage tga;
 			sFileName mapName;
 			m_dir.FUN_004a2480(&mapName, "HeightMap.tga");
@@ -282,18 +295,6 @@ void cTerrain2::FUN_004a2f10()
 			cUnk0x67bafc* occ = new cUnk0x67bafc(occName.m_name, this, 0x20, 0);
 			m_unk0x4a84 = occ;
 			FUN_004cbf30();
-		} else {
-			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
-			cUnk0x54* body = cObject::m_unk0x54;
-			m_unk0x4a80 = shell;
-			body->m_unk0x08 = FUN_004b9810((int) shell, body);
-			cObject::FUN_004e6a30();
-
-			sFileName occName;
-			m_dir.FUN_004a2480(&occName, "Occlusion Data");
-			cUnk0x67bafc* occ = new cUnk0x67bafc(occName.m_name, this, 0x20, 0);
-			m_unk0x4a84 = occ;
-			FUN_004cb470();
 		}
 
 		m_unk0x1b4 = 1.0f / ((float) (m_tileW - 1) * m_scaleX);
@@ -305,7 +306,8 @@ void cTerrain2::FUN_004a2f10()
 
 		sQuat* rot = cObject::m_unk0x54->VTable0x1c();
 		int axisAligned = 0;
-		if (rot->m_w == 1.0f && FUN_inline_Abs(-rot->m_x) <= 0.0001f && FUN_inline_Abs(-rot->m_y) <= 0.0001f && FUN_inline_Abs(-rot->m_z) <= 0.0001f) {
+		float w = rot->m_w;
+		if (w == 1.0f && FUN_inline_Abs(-rot->m_x) <= 0.0001f && FUN_inline_Abs(-rot->m_y) <= 0.0001f && FUN_inline_Abs(-rot->m_z) <= 0.0001f) {
 			axisAligned = 1;
 		}
 

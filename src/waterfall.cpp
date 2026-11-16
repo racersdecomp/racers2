@@ -173,23 +173,37 @@ int cWaterFall::VTable0x18(float p_time)
 // Reads the vertices of the model of the target: the lowest ones form the top edge of the fall,
 // they are sorted into a path (greedy nearest neighbour) and the length, the bounding sphere and
 // the particle counts are derived from it.
+// Squared length of three by-value floats, (x*x + z*z) + y*y.
+inline float FUN_inline_WfLenSq(float p_x, float p_y, float p_z)
+{
+	return (p_x * p_x + p_z * p_z) + p_y * p_y;
+}
+
+inline float FUN_inline_WfAbs(float p_x)
+{
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
+}
+
 // FUNCTION: LEGORACERS2 0x4ce7a0
 void cWaterFall::FUN_004ce7a0(int p_unused)
 {
 	if (m_target) {
-		cUnk0x48* instance = m_target->m_unk0x48;
-		cModel* model = instance->m_unk0x08;
+		cModel* model = m_target->m_unk0x48->m_unk0x08;
 		if (!model) {
 			m_target = 0;
 			return;
 		}
 
+		sVec3 max;
+		sVec3 dir;
+		sVec3 min;
 		int bestIndex = 0;
 		cWaterFallVertices* vertices = (cWaterFallVertices*) model->m_groups->m_meshes->m_unk0x0c;
 		sMatrix33 matrix;
-		matrix.FUN_004a4d30(&instance->m_rot);
+		matrix.FUN_004a4d30(&m_target->m_unk0x48->m_rot);
 		float bestLength = 0.0f;
-		sVec3 offset = instance->m_pos;
+		sVec3 offset = m_target->m_unk0x48->m_pos;
 		int count = vertices->VTable0x30();
 		m_numPoints = 0;
 		m_minY = 2147483648.0f;
@@ -206,49 +220,40 @@ void cWaterFall::FUN_004ce7a0(int p_unused)
 		if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
 			int i;
 			for (i = 0; i < count; i++) {
-				float* v = vertices->VTable0x54(i);
-				if (v[1] < m_minY) {
-					m_minY = v[1];
+				float y = vertices->VTable0x54(i)[1];
+				if (y < m_minY) {
+					m_minY = y;
 				}
 			}
 
 			for (i = 0; i < count; i++) {
 				if (m_numPoints < 0x10) {
 					float* v = vertices->VTable0x54(i);
-					if (FUN_inline_Abs(m_minY - v[1]) < 0.05f) {
+					if (FUN_inline_WfAbs(m_minY - v[1]) < 0.05f) {
 						int j = 0;
 						if (0 < m_numPoints) {
 							for (; j < m_numPoints; j++) {
 								float* w = vertices->VTable0x54(i);
-								if (FUN_inline_Abs(w[0] - m_points[j].m_pos.m_x) <= 0.0001f &&
-									FUN_inline_Abs(w[1] - m_points[j].m_pos.m_y) <= 0.0001f &&
-									FUN_inline_Abs(w[2] - m_points[j].m_pos.m_z) <= 0.0001f) {
+								if (FUN_inline_WfAbs(w[0] - m_points[j].m_pos.m_x) <= 0.0001f &&
+									FUN_inline_WfAbs(w[1] - m_points[j].m_pos.m_y) <= 0.0001f &&
+									FUN_inline_WfAbs(w[2] - m_points[j].m_pos.m_z) <= 0.0001f) {
 									break;
 								}
 							}
 						}
 
 						if (j == m_numPoints) {
-							float* pos = vertices->VTable0x54(i);
-							sWaterFallPoint* point = &m_points[m_numPoints];
-							point->m_pos.m_x = pos[0];
-							point->m_pos.m_y = pos[1];
-							point->m_pos.m_z = pos[2];
-							float* normal = vertices->VTable0x5c(i);
-							sVec3 dir;
-							dir.m_x = normal[0];
-							dir.m_z = normal[2];
+							m_points[m_numPoints].m_pos = *(sVec3*) vertices->VTable0x54(i);
+							dir = *(sVec3*) vertices->VTable0x5c(i);
 							dir.m_y = 0.0f;
-							if (dir.m_z * dir.m_z + dir.m_x * dir.m_x <= 0.01f) {
-								dir.m_x = 0.0f;
-								dir.m_y = 1.0f;
-								dir.m_z = 0.0f;
-							}
-							else {
+							if (dir.m_x * dir.m_x + dir.m_z * dir.m_z > 0.01f) {
 								dir.FUN_004a4c80();
 							}
+							else {
+								dir = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
+							}
 
-							point->m_dir = dir;
+							m_points[m_numPoints].m_dir = dir;
 							m_numPoints++;
 						}
 					}
@@ -257,8 +262,7 @@ void cWaterFall::FUN_004ce7a0(int p_unused)
 
 			// The point farthest from the origin goes first.
 			for (i = 0; i < m_numPoints; i++) {
-				sVec3* p = &m_points[i].m_pos;
-				float d = p->m_y * p->m_y + p->m_z * p->m_z + p->m_x * p->m_x;
+				float d = FUN_inline_WfLenSq(m_points[i].m_pos.m_x, m_points[i].m_pos.m_y, m_points[i].m_pos.m_z);
 				if (bestLength < d) {
 					bestLength = d;
 					bestIndex = i;
@@ -270,34 +274,33 @@ void cWaterFall::FUN_004ce7a0(int p_unused)
 			m_points[bestIndex] = temp;
 
 			// Then every point is followed by the nearest of the remaining ones.
-			for (i = 1; i < m_numPoints - 1; i++) {
+			for (i = 0; i < m_numPoints - 1; i++) {
 				bestIndex = 0;
 				bestLength = 2147483648.0f;
-				for (int j = i; j < m_numPoints; j++) {
-					sVec3* prev = &m_points[i - 1].m_pos;
-					sVec3* cur = &m_points[j].m_pos;
-					float dx = prev->m_x - cur->m_x;
-					float dy = prev->m_y - cur->m_y;
-					float dz = prev->m_z - cur->m_z;
+				for (int j = i + 1; j < m_numPoints; j++) {
+					sVec3 prev = m_points[i].m_pos;
+					float dx = prev.m_x - m_points[j].m_pos.m_x;
+					float dy = prev.m_y - m_points[j].m_pos.m_y;
+					float dz = prev.m_z - m_points[j].m_pos.m_z;
 					float d = (dx * dx + dy * dy) + dz * dz;
-					if (d < bestLength) {
+					if (bestLength > d) {
 						bestLength = d;
 						bestIndex = j;
 					}
 				}
 
-				temp = m_points[i];
-				m_points[i] = m_points[bestIndex];
+				temp = m_points[i + 1];
+				m_points[i + 1] = m_points[bestIndex];
 				m_points[bestIndex] = temp;
 			}
 
 			m_length = 0.0f;
-			float minX = 2147483648.0f;
-			float minY = 2147483648.0f;
-			float minZ = 2147483648.0f;
-			float maxX = -2147483648.0f;
-			float maxY = -2147483648.0f;
-			float maxZ = -2147483648.0f;
+			min.m_x = 2147483648.0f;
+			min.m_y = 2147483648.0f;
+			min.m_z = 2147483648.0f;
+			max.m_x = -2147483648.0f;
+			max.m_y = -2147483648.0f;
+			max.m_z = -2147483648.0f;
 			for (i = 0; i < m_numPoints; i++) {
 				sWaterFallPoint* point = &m_points[i];
 				point->m_pos.FUN_004a4e00(matrix);
@@ -307,78 +310,52 @@ void cWaterFall::FUN_004ce7a0(int p_unused)
 				point->m_pos.m_z = offset.m_z + point->m_pos.m_z;
 				point->m_dist = 0.0f;
 				if (0 < i) {
-					float dx = point->m_pos.m_x - point[-1].m_pos.m_x;
-					float dy = point->m_pos.m_y - point[-1].m_pos.m_y;
-					float dz = point->m_pos.m_z - point[-1].m_pos.m_z;
-					float len = sqrt(dx * dx + dy * dy + dz * dz);
+					sVec3 p = point->m_pos;
+					float dx = p.m_x - point[-1].m_pos.m_x;
+					float dy = p.m_y - point[-1].m_pos.m_y;
+					float dz = p.m_z - point[-1].m_pos.m_z;
+					float len = sqrt((dz * dz + dy * dy) + dx * dx);
 					point->m_dist = len;
 					m_length = len + m_length;
 				}
 
-				if (point->m_pos.m_x < minX) {
-					minX = point->m_pos.m_x;
+				if (min.m_x > point->m_pos.m_x) {
+					min.m_x = point->m_pos.m_x;
 				}
-				if (point->m_pos.m_y < minY) {
-					minY = point->m_pos.m_y;
+				if (min.m_y > point->m_pos.m_y) {
+					min.m_y = point->m_pos.m_y;
 				}
-				if (point->m_pos.m_z < minZ) {
-					minZ = point->m_pos.m_z;
+				if (min.m_z > point->m_pos.m_z) {
+					min.m_z = point->m_pos.m_z;
 				}
-				if (maxX < point->m_pos.m_x) {
-					maxX = point->m_pos.m_x;
+				if (max.m_x < point->m_pos.m_x) {
+					max.m_x = point->m_pos.m_x;
 				}
-				if (maxY < point->m_pos.m_y) {
-					maxY = point->m_pos.m_y;
+				if (max.m_y < point->m_pos.m_y) {
+					max.m_y = point->m_pos.m_y;
 				}
-				if (maxZ < point->m_pos.m_z) {
-					maxZ = point->m_pos.m_z;
+				if (max.m_z < point->m_pos.m_z) {
+					max.m_z = point->m_pos.m_z;
 				}
 			}
 
 			m_length = m_length * 0.999f;
-			maxX = (maxX - minX) * 0.5f;
-			maxY = (maxY - minY) * 0.5f;
-			maxZ = (maxZ - minZ) * 0.5f;
-			float hx = maxX + 2.0f;
-			float hy = maxY + 4.0f;
-			float hz = maxZ + 2.0f;
-			m_centre.m_x = minX;
-			m_centre.m_y = minY;
-			m_centre.m_z = minZ;
-			m_radius = sqrt(hy * hy + (hx * hx + hz * hz));
-			m_centre.m_x = maxX + m_centre.m_x;
-			m_centre.m_y = maxY + m_centre.m_y;
-			m_centre.m_z = maxZ + m_centre.m_z;
+			max -= min;
+			max *= 0.5f;
+			sVec3 ext = max;
+			float hx = ext.m_x + 2.0f;
+			float hy = ext.m_y + 4.0f;
+			ext.m_z += 2.0f;
+			m_centre = min;
+			m_radius = sqrt(hy * hy + (hx * hx + ext.m_z * ext.m_z));
+			m_centre += max;
 			vertices->VTable0x08(0);
 		}
 
-		float length;
-		if (50.0f <= m_length || 10.0f < m_length) {
-			if (50.0f <= m_length) {
-				length = 50.0f;
-			}
-			else {
-				length = m_length;
-			}
-		}
-		else {
-			length = 10.0f;
-		}
-
-		float intensity;
-		if (1.0f <= m_desc.m_intensity || 0.0f < m_desc.m_intensity) {
-			if (1.0f <= m_desc.m_intensity) {
-				intensity = 1.0f;
-			}
-			else {
-				intensity = m_desc.m_intensity;
-			}
-		}
-		else {
-			intensity = 0.0f;
-		}
-
-		length = intensity * length * 0.02f;
+		float length = (m_length >= 50.0f || m_length > 10.0f) ? (m_length < 50.0f ? m_length : 50.0f) : 10.0f;
+		float intensity = (m_desc.m_intensity >= 1.0f || m_desc.m_intensity > 0.0f) ?
+			(m_desc.m_intensity < 1.0f ? m_desc.m_intensity : 1.0f) : 0.0f;
+		length = (intensity * length) * 0.02f;
 		float spray = length * 32.0f;
 		m_numSpray = FUN_inline_FloatToInt(spray) & 0xfffffffe;
 		length = length * 64.0f;
@@ -872,7 +849,8 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	);
 
 	if (m_desc.m_unk0x6c != 0.0f) {
-		if (m_desc.m_rot.m_w == 1.0f && FUN_inline_Abs(-m_desc.m_rot.m_x) <= 0.0001f && FUN_inline_Abs(-m_desc.m_rot.m_y) <= 0.0001f &&
+		float w = m_desc.m_rot.m_w;
+		if (w == 1.0f && FUN_inline_Abs(-m_desc.m_rot.m_x) <= 0.0001f && FUN_inline_Abs(-m_desc.m_rot.m_y) <= 0.0001f &&
 			FUN_inline_Abs(-m_desc.m_rot.m_z) <= 0.0001f) {
 			goto done;
 		}
@@ -951,7 +929,13 @@ void cSteamPoint::FUN_004a2fe0()
 // FUNCTION: LEGORACERS2 0x4d0480
 int cSteamPoint::VTable0x18(float p_time)
 {
-	unsigned int moving = m_desc.m_unk0x6c != 0.0f;
+	unsigned int moving;
+	if (m_desc.m_unk0x6c == 0.0f) {
+		moving = 0;
+	}
+	else {
+		moving = 1;
+	}
 	if (m_attached) {
 		FUN_004d0a00();
 	}
@@ -965,27 +949,19 @@ int cSteamPoint::VTable0x18(float p_time)
 				sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
 				*current = node;
 				if (node) {
-					float x = m_desc.m_pos.m_x;
-					float y = m_desc.m_pos.m_y;
-					float z = m_desc.m_pos.m_z;
-					cRandomFloat* rng = &FUN_004b99b0()->m_float1;
+					sVec3 pos = m_desc.m_pos;
+					cRandom* random = FUN_004b99b0();
 					float twoPi = g_pi + g_pi;
-					float angle = rng->FUN_0043bcb0() * twoPi;
+					float angle = random->m_float1.FUN_0043bcb0() * twoPi;
+					cRandom* random2 = FUN_004b99b0();
 					float radius = m_desc.m_unk0x60;
-					float distance = FUN_004b99b0()->m_float1.FUN_0043bcb0() * radius;
+					float distance = random2->m_float1.FUN_0043bcb0() * radius;
 					node->m_unk0x20 = sUnk0x67a318Tex(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
-					x = sin(angle) * distance + x;
-					z = cos(angle) * distance + z;
-					node->m_unk0x10.m_x = x;
-					node->m_unk0x10.m_y = y;
-					node->m_unk0x10.m_z = z;
+					pos.m_x = sin(angle) * distance + pos.m_x;
+					pos.m_z = cos(angle) * distance + pos.m_z;
+					node->m_unk0x10 = pos;
 					node->m_unk0x00 = m_velocity;
-					sColorBGRA none;
-					none.m_b = 0;
-					none.m_g = 0;
-					none.m_r = 0;
-					none.m_a = 0;
-					node->FUN_0048b0c0(none);
+					node->FUN_0048b0c0(sColorBGRA(0, 0, 0, 0));
 					float rate = (1000.0f / g_unk0x579114) * 0.001f;
 					node->m_unk0x4c = 0;
 					cRandomFloat* rng2 = &FUN_004b99b0()->m_float1;
