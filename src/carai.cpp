@@ -1300,116 +1300,91 @@ void cCarAIObject::FUN_004577b0()
 	if (!FUN_inline_IsCar(m_unk0x58) || m_unk0x1f4 == 0) {
 		return;
 	}
-	int count = m_unk0x1f4;
-	if (1 < count) {
+	if (m_unk0x1f4 > 1) {
 		F(int, 0x308) = 0;
 		int swapped;
 		do {
 			swapped = 0;
-			int i = 0;
-			if (count - 1 < 1) {
-				break;
-			}
-			sCarAINear* entry = &m_unk0x74[1];
-			do {
-				if (entry[-1].m_unk0x04 < entry[0].m_unk0x04) {
+			for (int i = 0; i < m_unk0x1f4 - 1; i++) {
+				if (m_unk0x74[i].m_unk0x04 < m_unk0x74[i + 1].m_unk0x04) {
 					swapped = 1;
-					sCarAINear tmp = entry[0];
-					entry[0] = entry[-1];
-					entry[-1] = tmp;
+					sCarAINear tmp = m_unk0x74[i + 1];
+					m_unk0x74[i + 1] = m_unk0x74[i];
+					m_unk0x74[i] = tmp;
 				}
-				count = m_unk0x1f4;
-				i++;
-				entry++;
-			} while (i < count - 1);
+			}
 		} while (swapped);
 	}
 	cCarAIOther* saved = m_unk0x284;
 	int selected = -1;
-	const int* priority = k_unk0x5320b8;
-	do {
+	for (const int* priority = k_unk0x5320b8; priority < k_unk0x5320b8 + 6; priority++) {
 		int found = 0;
-		int i = 0;
-		if (0 < m_unk0x1f4) {
-			do {
-				sCarAINear* entry = &m_unk0x74[i];
-				cCarAIOther* other = entry->m_unk0x08;
-				m_unk0x284 = other;
-				int type = (char) (other->m_unk0x04->m_flags >> 13);
-				if (type == *priority) {
-					switch (type) {
-					case 4: {
-						cRandom* r = FUN_004b99b0();
-						if (FUN_inline_RandFloat(r) >= m_unk0x250) {
-							break;
-						}
-						if (entry->m_unk0x00 < m_unk0x70 * 0.5f) {
-							found = FUN_00457ab0();
-						}
+		for (int i = 0; i < m_unk0x1f4;) {
+			m_unk0x284 = m_unk0x74[i].m_unk0x08;
+			int type = (char) (m_unk0x284->m_unk0x04->m_flags >> 13);
+			if (type == *priority) {
+				switch (type) {
+				case 4: {
+					cRandom* r = FUN_004b99b0();
+					if (FUN_inline_RandFloat(r) >= m_unk0x250) {
 						break;
 					}
-					case 0:
-						if (entry->m_unk0x00 < m_unk0x70 * 0.5f) {
-							found = FUN_00457ab0();
-						}
-						break;
-					case 2:
-						if (g_unk0x56f7dc < entry->m_unk0x04) {
-							found = FUN_00458340();
-						}
-						break;
-					case 3:
-						if (entry->m_unk0x00 < m_unk0x70 * 0.5f) {
-							found = FUN_00457dd0();
-						}
-						break;
-					case 5:
-						if (entry->m_unk0x00 < m_unk0x70 * 0.5f) {
-							found = FUN_00458160();
-						}
-						break;
-					case 6:
-						if (m_unk0x2c8 == 9 && entry->m_unk0x00 < m_unk0x70 * 0.5f) {
-							FUN_00457ab0();
-						}
-						found = 0;
-						i++;
-						continue;
-					default:
-						found = 0;
-						i++;
-						continue;
+				}
+				case 0:
+					if (m_unk0x70 * 0.5f > m_unk0x74[i].m_unk0x00) {
+						found = FUN_00457ab0();
 					}
+					break;
+				case 3:
+					if (m_unk0x70 * 0.5f > m_unk0x74[i].m_unk0x00) {
+						found = FUN_00457dd0();
+					}
+					break;
+				case 5:
+					if (m_unk0x70 * 0.5f > m_unk0x74[i].m_unk0x00) {
+						found = FUN_00458160();
+					}
+					break;
+				case 2:
+					if (m_unk0x74[i].m_unk0x04 > g_unk0x56f7dc) {
+						found = FUN_00458340();
+					}
+					break;
+				case 6:
+					if (m_unk0x2c8 == 9 && m_unk0x70 * 0.5f > m_unk0x74[i].m_unk0x00) {
+						FUN_00457ab0();
+					}
+					found = 0;
+					break;
+				default:
+					found = 0;
+					break;
 				}
-				if (found == 0) {
-					i++;
-				}
-				else {
-					selected = i;
-					i = m_unk0x1f4;
-				}
-			} while (i < m_unk0x1f4);
-			if (found) {
-				if (m_unk0x284 == saved) {
-					return;
-				}
-				F(int, 0x328) = 0;
-				if (!FUN_inline_IsCar(m_unk0x74[selected].m_unk0x08->m_unk0x04)) {
-					return;
-				}
-				cRandom* r = FUN_004b99b0();
-				if (FUN_inline_RandFloat(r) < m_unk0x250) {
-					F(int, 0x328) = (int) m_unk0x284->m_unk0x04;
-				}
-				return;
+			}
+			if (found != 0) {
+				selected = i;
+				i = m_unk0x1f4;
+			}
+			else {
+				i++;
 			}
 		}
-		priority++;
-		if (priority >= k_unk0x5320b8 + 6) {
-			m_unk0x284 = saved;
+		if (found) {
+			if (m_unk0x284 == saved) {
+				return;
+			}
+			F(int, 0x328) = 0;
+			if (!FUN_inline_IsCar(m_unk0x74[selected].m_unk0x08->m_unk0x04)) {
+				return;
+			}
+			cRandom* r = FUN_004b99b0();
+			if (FUN_inline_RandFloat(r) < m_unk0x250) {
+				F(int, 0x328) = (int) m_unk0x284->m_unk0x04;
+			}
 			return;
 		}
-	} while (1);
+	}
+	m_unk0x284 = saved;
 }
 
 // FUNCTION: LEGORACERS2 0x457ab0
