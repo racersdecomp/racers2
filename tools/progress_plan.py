@@ -10,6 +10,7 @@ Runtime coverage comes from notes/progress/runtime.json (rows appended by hand o
 import csv
 import json
 import os
+import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHARED = os.environ.get('LR2_SHARED', ROOT)
@@ -17,6 +18,18 @@ OUT = os.path.join(SHARED, 'notes', 'progress')
 GAME_END = 0x519E90
 BANDS = [(0.99, 1.0, '99% to under 100%'), (0.95, 0.99, '95-99%'), (0.90, 0.95, '90-95%'), (0.80, 0.90, '80-90%'),
          (0.60, 0.80, '60-80%'), (0.0, 0.60, 'under 60%')]
+
+
+
+def equiv_names(notes):
+    """notes/equiv_full<N>.json names, newest (highest N) first: the scripts use the first that exists"""
+    import glob
+    found = []
+    for p in glob.glob(os.path.join(notes, 'equiv_full*.json')):
+        m = re.match(r'equiv_full(\d+)\.json$', os.path.basename(p))
+        if m:
+            found.append((int(m.group(1)), os.path.basename(p)))
+    return [n for _, n in sorted(found, reverse=True)]
 
 
 def load(name, default=None):
@@ -30,7 +43,7 @@ def main():
     if os.path.exists(lp):
         lib = {int(r['address'], 16) for r in csv.DictReader(open(lp))}
     equiv = {}
-    for name in ('equiv_full3.json', 'equiv_full2.json'):
+    for name in equiv_names(os.path.join(SHARED, 'notes')):
         p = os.path.join(SHARED, 'notes', name)
         if os.path.exists(p):
             for e in json.load(open(p))['results']:
