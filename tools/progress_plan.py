@@ -1,35 +1,27 @@
 #!/usr/bin/env python
 """Dashboard datasets for the plan view: roadmap.json and similarity.json.
 
-Run after progress_data.py and progress_history.py (it reads their output). Counts and plan text only.
+Run after progress_data.py and progress_history.py (it reads their output). Counts, bytes and plan text only. Function set and rules: tools/progress_common.py.
+  Each similarity band row also has bytes / tested_equivalent_bytes; each roadmap row has progress_bytes (null when the
+  phase is not a function share).
   roadmap.json     one row per phase of the plan: status, progress 0-100 (or null) and what the number measures.
   similarity.json  written game functions that are not yet byte-identical, by reccmp similarity band.
 Runtime coverage comes from notes/progress/runtime.json (rows appended by hand or by tools/rt.sh):
   [{"scenario", "reached", "functions_hooked", "functions_hit", "units_hooked", "units_hit", "time"}]
 """
-import csv
 import json
 import os
-import re
+import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHARED = os.environ.get('LR2_SHARED', ROOT)
-OUT = os.path.join(SHARED, 'notes', 'progress')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import progress_common
+
+SHARED = progress_common.SHARED
+OUT = progress_common.OUT
 GAME_END = 0x519E90
 BANDS = [(0.99, 1.0, '99% to under 100%'), (0.95, 0.99, '95-99%'), (0.90, 0.95, '90-95%'), (0.80, 0.90, '80-90%'),
          (0.60, 0.80, '60-80%'), (0.0, 0.60, 'under 60%')]
 
-
-
-def equiv_names(notes):
-    """notes/equiv_full<N>.json names, newest (highest N) first: the scripts use the first that exists"""
-    import glob
-    found = []
-    for p in glob.glob(os.path.join(notes, 'equiv_full*.json')):
-        m = re.match(r'equiv_full(\d+)\.json$', os.path.basename(p))
-        if m:
-            found.append((int(m.group(1)), os.path.basename(p)))
-    return [n for _, n in sorted(found, reverse=True)]
 
 
 def load(name, default=None):
@@ -38,32 +30,31 @@ def load(name, default=None):
 
 
 def main():
-    lib = set()
-    lp = os.path.join(SHARED, 'notes', 'library_functions.csv')
-    if os.path.exists(lp):
-        lib = {int(r['address'], 16) for r in csv.DictReader(open(lp))}
-    equiv = {}
-    for name in equiv_names(os.path.join(SHARED, 'notes')):
-        p = os.path.join(SHARED, 'notes', name)
-        if os.path.exists(p):
-            for e in json.load(open(p))['results']:
-                equiv[int(e['address'], 16)] = str(e.get('verdict', '')).upper()
-            break
-    bands = [{'order': i + 1, 'band': b[2], 'functions': 0, 'tested_equivalent': 0} for i, b in enumerate(BANDS)]
-    for e in json.load(open(os.path.join(SHARED, 'notes', 'reccmp.json')))['data']:
-        a = int(e['address'], 16)
-        m = e.get('matching')
-        if e.get('library') or e.get('stub') or a in lib or a >= GAME_END or e.get('type') != 1 or m is None or m >= 1.0:
+    os.makedirs(OUT, exist_ok=True)
+    fns = progress_common.game_functions()          # the same function set as every other dataset
+    scores = progress_common.current_scores()
+    equiv, _ = progress_common.equiv_verdicts()
+    bands = [{'order': i + 1, 'band': b[2], 'functions': 0, 'tested_equivalent': 0, 'bytes': 0, 'tested_equivalent_bytes': 0}
+             for i, b in enumerate(BANDS)]
+    for a, size in fns.items():
+        m = scores.get(a)
+        if m is None or m >= 1.0:
             continue
         for i, (lo, hi, _) in enumerate(BANDS):
             if lo <= m < hi:
                 bands[i]['functions'] += 1
+                bands[i]['bytes'] += size
                 if equiv.get(a, '').startswith('EQUIV'):
                     bands[i]['tested_equivalent'] += 1
+                    bands[i]['tested_equivalent_bytes'] += size
                 break
     json.dump(bands, open(os.path.join(OUT, 'similarity.json'), 'w'), indent=1)
 
-    ver = {r['order']: r['functions'] for r in load('verification.json', [])}
+    vrows = load('verification.json', [])
+    ver = {r['order']: r['functions'] for r in vrows}
+    verb = {r['order']: r.get('bytes', 0) or 0 for r in vrows}
+    totalb = sum(verb.values()) or 1
+    writtenb = totalb - verb.get(6, 0)
     total = sum(ver.values()) or 1
     exact, eq = ver.get(1, 0), ver.get(2, 0)
     written = total - ver.get(6, 0)
@@ -91,7 +82,9 @@ def main():
         ('Separate modern codebase', 'todo', None,
          'A fork for clean-up or a port, and for changes such as widescreen and network play'),
     ]
-    rows = [{'order': i + 1, 'phase': p, 'status': s, 'progress': g, 'measure': m} for i, (p, s, g, m) in enumerate(phases)]
+    # progress by code size, only for the phases whose progress is a function share (phases 3 and 6)
+    PB = {3: pct(verb.get(1, 0) + verb.get(2, 0), writtenb), 6: pct(verb.get(1, 0), totalb)}
+    rows = [{'order': i + 1, 'phase': p, 'status': s, 'progress': g, 'progress_bytes': PB.get(i + 1), 'measure': m} for i, (p, s, g, m) in enumerate(phases)]
     json.dump(rows, open(os.path.join(OUT, 'roadmap.json'), 'w'), indent=1)
     for r in rows:
         print(r['order'], r['status'], r['progress'], r['phase'])
