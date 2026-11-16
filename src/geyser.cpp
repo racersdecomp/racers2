@@ -179,7 +179,7 @@ int cGeyser::VTable0x04()
 				if (p->m_vel[1] > 0.5f) {
 					if ((FUN_004b99b0()->m_int1.FUN_inline_Next() & 0x7f) > 0x78) {
 						float size = (FUN_004b99b0()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
-						g_unk0x55449c->m_unk0x78->FUN_00470ad0(&p->m_pos, (unsigned int*) &sGeyserColor(0x40, 0x40, 0x40, 0), size + 1.0f, *(int*) &size);
+						g_unk0x55449c->m_unk0x78->FUN_00470ad0(&p->m_pos, (unsigned int*) &sGeyserColor(0x40, 0x40, 0x40, 0), size + 1.0f, size);
 					}
 				}
 
@@ -207,7 +207,7 @@ int cGeyser::VTable0x04()
 
 			if ((i & 0xf) == 0) {
 				float size = (FUN_004b99b0()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
-				g_unk0x55449c->m_unk0x78->FUN_00470ad0(&pos, (unsigned int*) &sGeyserColor(0x40, 0x40, 0x40, 0), size + 2.0f, *(int*) &size);
+				g_unk0x55449c->m_unk0x78->FUN_00470ad0(&pos, (unsigned int*) &sGeyserColor(0x40, 0x40, 0x40, 0), size + 2.0f, size);
 			}
 
 			*(sVec3*) p->m_vel = up;

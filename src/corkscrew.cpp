@@ -151,10 +151,10 @@ void cCorkscrew::FUN_004a2f10()
 	// The drill and the spinner are named after the weapon.
 	strcpy(g_unk0x573eb8.m_parentName.m_name, m_name.m_name);
 	strcpy(g_unk0x573eb8.m_name.m_name, m_name.m_name);
-	strcpy(g_unk0x573eb8.m_name.m_name + strlen(g_unk0x573eb8.m_name.m_name), "Drill");
+	strcat(g_unk0x573eb8.m_name.m_name, "Drill");
 	strcpy(g_unk0x573a80.m_parentName.m_name, g_unk0x573eb8.m_name.m_name);
 	strcpy(g_unk0x573a80.m_name.m_name, g_unk0x573eb8.m_name.m_name);
-	strcpy(g_unk0x573a80.m_name.m_name + strlen(g_unk0x573a80.m_name.m_name), "SPN");
+	strcat(g_unk0x573a80.m_name.m_name, "SPN");
 
 	if (!(m_flags & 0x800000)) {
 		cSoundManagerBase* sound = FUN_004af2f0(1);
@@ -239,34 +239,44 @@ void cCorkscrew::FUN_004a2f10()
 
 	FUN_004b9830((cUnk0x4d7eb0*) cMobileBody::m_unk0x08);
 	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x208->cMobileBody::m_unk0x08);
-	m_flags = (m_flags & 0xffe09fff) | 0x8000;
+	unsigned int& flags = m_flags;
+	flags = (flags & 0xffe09fff) | 0x8000;
 	m_unk0x1f4->FUN_004a2f10();
 	m_unk0x1f8->FUN_004a2f10();
 
-	unsigned int& drillFlags = m_unk0x1f4->m_flags;
-	if ((drillFlags & 8) != 8) {
-		drillFlags |= 8;
+	{
+		unsigned int& flags = m_unk0x1f4->m_flags;
+		if ((flags & 8) != 8) {
+			flags |= 8;
 
-		if (!(drillFlags & 8)) {
-			drillFlags |= 0x2000000;
+			if (!(flags & 8)) {
+				flags |= 0x2000000;
+			}
 		}
 	}
-
-	if ((drillFlags & 4) != 4) {
-		drillFlags |= 4;
+	{
+		unsigned int& flags = m_unk0x1f4->m_flags;
+		if ((flags & 4) != 4) {
+			flags |= 4;
+		}
 	}
-
-	if ((drillFlags & 2) != 2) {
-		drillFlags |= 2;
+	{
+		unsigned int& flags = m_unk0x1f4->m_flags;
+		if ((flags & 2) != 2) {
+			flags |= 2;
+		}
 	}
-
-	unsigned int& sensorFlags = m_unk0x208->m_flags;
-	if ((sensorFlags & 2) != 2) {
-		sensorFlags |= 2;
+	{
+		unsigned int& flags = m_unk0x208->m_flags;
+		if ((flags & 2) != 2) {
+			flags |= 2;
+		}
 	}
-
-	if ((sensorFlags & 4) != 4) {
-		sensorFlags |= 4;
+	{
+		unsigned int& flags = m_unk0x208->m_flags;
+		if ((flags & 4) != 4) {
+			flags |= 4;
+		}
 	}
 
 	sVec3 up;
@@ -866,7 +876,7 @@ int cCorkscrew::VTable0x20()
 	smoke.m_z = m_pos.m_z;
 	unsigned int colour = 0x80808080;
 	float extra = jitter + 0.5f;
-	g_unk0x55449c->m_unk0x78->FUN_00470ad0(&smoke, &colour, 0.5f, *(int*) &extra);
+	g_unk0x55449c->m_unk0x78->FUN_00470ad0(&smoke, &colour, 0.5f, extra);
 
 	sVec3 ahead;
 	ahead.m_x = g_unk0x5790d4 * m_unk0xc0.m_x + m_pos.m_x;

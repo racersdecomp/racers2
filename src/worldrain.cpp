@@ -282,20 +282,18 @@ void cRain::VTable0x00()
 	}
 }
 
+// The camera's body (cMobileBody base at +0x58), without the null test of a base-class conversion.
+inline cMobileBody* FUN_inline_RainBody(cCamera* p_camera)
+{
+	return (cMobileBody*) ((char*) p_camera + 0x58);
+}
+
 // FUNCTION: LEGORACERS2 0x46c360
 int cRain::VTable0x04()
 {
-	int i;
 	int spawn = 0;
-	float hi[3];
-	float lo[3];
-
-	hi[0] = m_pos.m_x;
-	hi[1] = m_pos.m_y;
-	lo[0] = m_pos.m_x;
-	hi[2] = m_pos.m_z;
-	lo[2] = m_pos.m_z;
-	lo[1] = m_pos.m_y;
+	sVec3 hi = m_pos;
+	sVec3 lo = m_pos;
 
 	if (g_unk0x67bafc != 0) {
 		m_outside = ((int*) g_unk0x67bafc)[3] != 1;
@@ -329,33 +327,24 @@ int cRain::VTable0x04()
 		}
 	}
 
-	hi[0] += 10.0f;
-	hi[1] += 10.0f;
-	hi[2] += 10.0f;
-	lo[0] -= 10.0f;
-	lo[1] -= 10.0f;
-	lo[2] -= 10.0f;
+	hi.m_x += 10.0f;
+	hi.m_y += 10.0f;
+	hi.m_z += 10.0f;
+	lo.m_x -= 10.0f;
+	lo.m_y -= 10.0f;
+	lo.m_z -= 10.0f;
 
 	if (m_gustTimer == -300) {
-		float r = FUN_inline_Rand();
-		if (0.995f < r - 1.0f) {
-			float r2 = FUN_inline_Rand();
-			float r3 = FUN_inline_Rand();
-			m_gust.m_x = ((r3 - 1.0f) - 0.5f) * 0.15f;
-			m_gust.m_y = -0.3f;
-			m_gust.m_z = ((r2 - 1.0f) - 0.5f) * 0.15f;
-			m_gust.m_x -= m_vel.m_x;
-			m_gust.m_y -= m_vel.m_y;
-			m_gust.m_z -= m_vel.m_z;
+		if (FUN_inline_Rand() - 1.0f > 0.995f) {
+			m_gust = sVec3C(((FUN_inline_Rand() - 1.0f) - 0.5f) * 0.15f, -0.3f, ((FUN_inline_Rand() - 1.0f) - 0.5f) * 0.15f);
+			m_gust -= m_vel;
 			m_gustTimer = 400;
-			m_gust.m_x *= 0.0025f;
-			m_gust.m_y *= 0.0025f;
-			m_gust.m_z *= 0.0025f;
+			m_gust *= 0.0025f;
 		}
 	}
 	else {
 		m_gustTimer--;
-		if (0 < m_gustTimer) {
+		if (m_gustTimer > 0) {
 			m_vel.m_x = m_vel.m_x + m_gust.m_x;
 			m_vel.m_y = m_gust.m_y + m_vel.m_y;
 			m_vel.m_z = m_gust.m_z + m_vel.m_z;
@@ -363,106 +352,73 @@ int cRain::VTable0x04()
 	}
 
 	// Keep the drops in the box around the camera and move them.
+	int i;
 	sVec3* drop = m_drops;
 	for (i = 0; i < m_numDrops; i++, drop++) {
-		if (drop->m_x <= hi[0]) {
-			if (drop->m_x < lo[0]) {
-				drop->m_x = drop->m_x + 20.0f;
-			}
-		}
-		else {
+		if (drop->m_x > hi.m_x) {
 			drop->m_x = drop->m_x - 20.0f;
 		}
-		if (drop->m_y <= hi[1]) {
-			if (drop->m_y < lo[1]) {
-				drop->m_y = drop->m_y + 20.0f;
-			}
+		else if (drop->m_x < lo.m_x) {
+			drop->m_x = drop->m_x + 20.0f;
 		}
-		else {
+		if (drop->m_y > hi.m_y) {
 			drop->m_y = drop->m_y - 20.0f;
 		}
-		if (drop->m_z <= hi[2]) {
-			if (drop->m_z < lo[2]) {
-				drop->m_z = drop->m_z + 20.0f;
-			}
+		else if (drop->m_y < lo.m_y) {
+			drop->m_y = drop->m_y + 20.0f;
 		}
-		else {
+		if (drop->m_z > hi.m_z) {
 			drop->m_z = drop->m_z - 20.0f;
 		}
+		else if (drop->m_z < lo.m_z) {
+			drop->m_z = drop->m_z + 20.0f;
+		}
 		drop->m_x = drop->m_x + m_vel.m_x;
-		drop->m_y = drop->m_y + m_vel.m_y;
-		drop->m_z = m_vel.m_z + drop->m_z;
+		drop->m_y = m_vel.m_y + drop->m_y;
+		drop->m_z = drop->m_z + m_vel.m_z;
 	}
 
 	if (m_owner != 0) {
-		cMobileBody* body = m_owner;
-		sVec3* camPos = body->GetPos();
-		sVec3 delta;
-		delta.m_x = camPos->m_x - m_prevPos.m_x;
-		delta.m_y = camPos->m_y - m_prevPos.m_y;
-		delta.m_z = camPos->m_z - m_prevPos.m_z;
-
-		cMobileBody* body2 = m_owner;
-		sVec3* camPos2 = body2->GetPos();
-		m_prevPos.m_x = camPos2->m_x;
-		m_prevPos.m_y = camPos2->m_y;
-		m_prevPos.m_z = camPos2->m_z;
+		sVec3 delta = *FUN_inline_RainBody(m_owner)->GetPos();
+		delta -= m_prevPos;
+		m_prevPos = *FUN_inline_RainBody(m_owner)->GetPos();
 		m_speed = (float) sqrt(delta.FUN_00431ef0(delta));
+		sMatrix33 m = *FUN_inline_RainBody(m_owner)->GetMatrix();
 
-		cMobileBody* body3 = m_owner;
-		sMatrix33 m = *body3->GetMatrix();
-
-		if (m_speed <= 0.005f) {
-			if (0.0f <= m.m_m[0][2] * m_vel.m_x + m.m_m[1][2] * m_vel.m_y + m.m_m[2][2] * m_vel.m_z) {
-				goto splashes;
-			}
-			float r = FUN_inline_Rand();
-			if (r - 1.0f <= 0.95f) {
-				goto splashes;
+		if (m_speed > 0.005f) {
+			if ((delta.m_y * m.m_m[1][2] + delta.m_z * m.m_m[2][2]) + delta.m_x * m.m_m[0][2] > 0.0f) {
+				float r = FUN_inline_Rand() - 1.0f;
+				if (r > 1.0f - (m_speed < 1.0f ? m_speed : 1.0f) * 0.5f) {
+					spawn = 1;
+				}
 			}
 		}
-		else {
-			if (delta.m_x * m.m_m[0][2] + delta.m_y * m.m_m[1][2] + delta.m_z * m.m_m[2][2] <= 0.0f) {
-				goto splashes;
-			}
-			float r = FUN_inline_Rand();
-			float s = m_speed;
-			if (1.0f <= m_speed) {
-				s = 1.0f;
-			}
-			if (r - 1.0f <= 1.0f - s * 0.5f) {
-				goto splashes;
-			}
+		else if ((m.m_m[1][2] * m_vel.m_y + m.m_m[2][2] * m_vel.m_z) + m.m_m[0][2] * m_vel.m_x < 0.0f &&
+				 FUN_inline_Rand() - 1.0f > 0.95f) {
+			spawn = 1;
 		}
-		spawn = 1;
 	}
 
-splashes:
 	for (i = 0; i < 32; i++) {
 		sRainSplash* s = &m_splash[i];
 		if (s->m_active == 1) {
-			int age = s->m_age;
-			s->m_age = age + 1;
-			if (0x1d < age) {
-				float v = (FUN_inline_Rand() - 1.0f) * 8.0f;
-				s->m_target = FUN_inline_FloatToInt(v) + 2;
+			if (s->m_age++ >= 30) {
+				s->m_target = FUN_inline_FloatToInt((FUN_inline_Rand() - 1.0f) * 8.0f) + 2;
 				s->m_age = 0;
 			}
 			if (s->m_cur < s->m_target) {
 				s->m_cur++;
 			}
-			else if (s->m_target < s->m_cur) {
+			else if (s->m_cur > s->m_target) {
 				s->m_cur--;
 			}
 
-			float x = s->m_a->m_desc.m_rect[0].m_x;
-			float y = s->m_a->m_desc.m_rect[0].m_y;
-			sVec2 move((x - 0.5f) * (m_speed * 0.012f), (y + 1.0f) * (m_speed * 0.005f) + (float) s->m_cur * 0.000125f);
+			sVec2 pos = s->m_a->m_desc.m_rect[0];
+			sVec2 move((pos.m_x - 0.5f) * (m_speed * 0.012f), (pos.m_y + 1.0f) * (m_speed * 0.005f) + (float) s->m_cur * 0.000125f);
 			s->m_a->FUN_004b2f00(&move);
 			s->m_b->FUN_004b2f00(&move);
 
-			s->m_life--;
-			if (s->m_life < 1) {
+			if (--s->m_life <= 0) {
 				s->m_active = 0;
 			}
 		}
@@ -476,19 +432,17 @@ splashes:
 
 		unsigned int color;
 		unsigned char alpha = (unsigned char) s->m_life;
+		((unsigned char*) &color)[3] = alpha;
 		((unsigned char*) &color)[0] = alpha;
 		((unsigned char*) &color)[1] = alpha;
 		((unsigned char*) &color)[2] = alpha;
-		((unsigned char*) &color)[3] = alpha;
 		s->m_a->FUN_004b3040(&color);
 		s->m_b->FUN_004b3040(&color);
 	}
 
 	// Thunder.
-	m_thunderTimer--;
-	if (m_thunderTimer < -0x78 && m_outside == 1) {
-		float v = (FUN_inline_Rand() - 1.0f) * (float) (int) g_unk0x579140 * 30.0f;
-		m_thunderTimer = FUN_inline_FloatToInt(v);
+	if (--m_thunderTimer < -0x78 && m_outside == 1) {
+		m_thunderTimer = FUN_inline_FloatToInt(((FUN_inline_Rand() - 1.0f) * (float) (int) g_unk0x579140) * 30.0f);
 	}
 
 	if (m_thunderTimer == 0) {
@@ -541,35 +495,61 @@ void cRain::VTable0x08()
 	m_flash->FUN_004b2e20(1);
 }
 
+// The renderer's light selection for a position: a mask and three more words (the constructor
+// marks the mask unset; the original builds it before the draw set-up).
+struct sRainLights {
+	sRainLights() : m_mask(-1), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0) {}
+	int m_mask;
+	int m_unk0x04;
+	int m_unk0x08;
+	int m_unk0x0c;
+};
+
+// RGBA colour of four floats, scaled as a unit (the material colour at +0x30).
+struct sRainColor {
+	sRainColor& operator*=(float p_s)
+	{
+		m_r *= p_s;
+		m_g *= p_s;
+		m_b *= p_s;
+		m_a *= p_s;
+		return *this;
+	}
+	float m_r;
+	float m_g;
+	float m_b;
+	float m_a;
+};
+
+// Moves one coordinate of a corner (an inline call: the two steps of a corner are not merged).
+inline void FUN_inline_RainSub(float& p_v, float p_d)
+{
+	p_v -= p_d;
+}
+
+inline void FUN_inline_RainAdd(float& p_v, float p_d)
+{
+	p_v += p_d;
+}
+
 // FUNCTION: LEGORACERS2 0x46cba0
 void cRain::VTable0x0c(int p_a)
 {
-	int i;
-	cMobileBody* body = m_owner;
-	sMatrix33* matrix = body->GetMatrix();
-	float dir[3];
-	dir[0] = matrix->m_m[0][2];
-	dir[1] = matrix->m_m[1][2];
-	dir[2] = matrix->m_m[2][2];
-	dir[0] = dir[0] * 10.0f;
-	dir[1] = dir[1] * 10.0f;
-	dir[2] = dir[2] * 10.0f;
+	sMatrix33* matrix = FUN_inline_RainBody(m_owner)->GetMatrix();
+	sVec3 dir;
+	dir.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+	dir *= 10.0f;
 
-	cMobileBody* body2 = m_owner;
-	sVec3* camPos = body2->GetPos();
+	sVec3* camPos = FUN_inline_RainBody(m_owner)->GetPos();
 	sVec3 cpos = *camPos;
-	sVec3 ahead;
-	ahead.m_x = camPos->m_x + dir[0];
-	ahead.m_y = camPos->m_y + dir[1];
-	ahead.m_z = camPos->m_z + dir[2];
+	sVec3 side = *camPos;
+	side += dir;
 
-	sVec3 old = m_pos;
-	m_pos = ahead;
-	sVec3 moved;
-	moved.m_x = old.m_x - ahead.m_x;
-	moved.m_y = old.m_y - ahead.m_y;
-	moved.m_z = old.m_z - ahead.m_z;
-	if (5.0f < (float) sqrt(moved.FUN_00431ef0(moved))) {
+	sVec3* pos = &m_pos;
+	sVec3 d = *pos;
+	*pos = side;
+	d -= side;
+	if ((float) sqrt(d.FUN_00431ef0(d)) > 5.0f) {
 		FUN_0046d3c0();
 	}
 
@@ -577,115 +557,97 @@ void cRain::VTable0x0c(int p_a)
 		return;
 	}
 
+	int drawn = 0;
+	sRainLights lights;
 	sUnk0x4c06d0* material = g_renderer->FUN_004c06d0(m_material);
-	float color[4];
-	color[0] = 0.75f;
-	color[1] = 0.75f;
-	color[2] = 1.0f;
-	color[3] = 1.0f;
 
+	sRainColor color;
+	color.m_r = 0.75f;
+	color.m_g = 0.75f;
+	color.m_b = 1.0f;
+	color.m_a = 1.0f;
 	sQuat identity;
-	identity.m_x = 0.0f;
-	identity.m_y = 0.0f;
-	identity.m_z = 0.0f;
+	*(sVec3*) &identity = sVec3C(0.0f, 0.0f, 0.0f);
 	identity.m_w = 1.0f;
-	sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	sVec3 zero;
+	zero.m_x = 0.0f;
+	zero.m_y = 0.0f;
+	zero.m_z = 0.0f;
 	g_renderer->VTable0x2c(&identity, &zero);
 
-	sVec3 origin = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	int lightMask = 0;
-	g_renderer->VTable0x3c(&origin, 0.0f, 0, &lightMask);
+	lights.m_mask = 0;
+	g_renderer->VTable0x3c(&sVec3C(0.0f, 0.0f, 0.0f), 0.0f, 0, &lights.m_mask);
 
 	// Horizontal direction from the point ahead to the camera.
-	sVec3 side;
-	side.m_x = cpos.m_x - m_pos.m_x;
+	side = cpos;
 	side.m_y = 0.0f;
-	side.m_z = cpos.m_z - m_pos.m_z;
-	if (side.m_z * side.m_z + side.m_x * side.m_x == 0.0f) {
-		side.m_x = 1.0f;
-		side.m_y = 0.0f;
-		side.m_z = 1.0f;
+	side.m_x = cpos.m_x - pos->m_x;
+	side.m_z -= pos->m_z;
+	if (side.m_x * side.m_x + side.m_z * side.m_z == 0.0f) {
+		side = sVec3C(1.0f, 0.0f, 1.0f);
 	}
 	if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
-		side.m_x = 0.0f;
-		side.m_y = -1.0f;
-		side.m_z = 0.0f;
+		side = sVec3C(0.0f, -1.0f, 0.0f);
 	}
 	side.FUN_004a4c80();
 
-	float s = m_speed;
-	if (0.5f <= m_speed) {
-		s = 0.5f;
-	}
+	float s = m_speed < 0.5f ? m_speed : 0.5f;
+	d.m_y = 0.0f;
+	side *= s;
+	dir = m_vel;
+	dir *= 1.5f;
+	side += dir;
+	dir = side;
+	dir *= 0.8f;
 
-	float tail[3];
-	float len[3];
-	len[0] = s * side.m_x;
-	len[1] = s * side.m_y;
-	len[2] = s * side.m_z;
-	tail[0] = m_vel.m_x * 1.5f;
-	tail[1] = m_vel.m_y * 1.5f;
-	tail[2] = m_vel.m_z * 1.5f;
-	sVec3 stretch;
-	stretch.m_x = tail[0] + len[0];
-	stretch.m_y = tail[1] + len[1];
-	stretch.m_z = tail[2] + len[2];
-	tail[0] = stretch.m_x * 0.8f;
-	tail[1] = stretch.m_y * 0.8f;
-	tail[2] = stretch.m_z * 0.8f;
-
-	cVertexBuffer* vb = (cVertexBuffer*) m_lines->m_unk0x0c;
-	vb->FUN_004e9d80(1);
-	int drawn = 0;
-	if (vb->FUN_004e9770(0, 0, 1, 1) == 1) {
-		char* out = (char*) vb->VTable0x38(0) + FUN_inline_VertexBufferSlot(vb, 0x3c);
+	cVertexBufferView* vb = (cVertexBufferView*) m_lines->m_unk0x0c;
+	vb->VTable0x1c(1);
+	if (vb->VTable0x04(0, 0, 1, 1) == 1) {
+		char* out = vb->VTable0x38(0) + vb->VTable0x3c();
 		int stride = vb->VTable0x2c();
 		sVec3* drop = m_drops;
-		for (i = 0; i < m_numDrops; i++, drop++) {
-			float dx = drop->m_x - cpos.m_x;
-			float dz = drop->m_z - cpos.m_z;
-			float dy = 0.0f;
-			if (dx * dx + dz * dz + dy * dy >= 2.25f) {
-				sVec3* v0 = (sVec3*) out;
+		for (int i = 0; i < m_numDrops; i++, drop++) {
+			d.m_x = drop->m_x - cpos.m_x;
+			d.m_z = drop->m_z - cpos.m_z;
+			if (d.m_y * d.m_y + (d.m_x * d.m_x + d.m_z * d.m_z) >= 2.25f) {
+				sVec3* v = (sVec3*) out;
 				out += stride;
-				v0->m_x = drop->m_x;
-				v0->m_y = drop->m_y;
-				v0->m_z = drop->m_z;
+				*v = *drop;
 
-				sVec3* v1 = (sVec3*) out;
+				v = (sVec3*) out;
+				v->m_x = side.m_x + drop->m_x;
+				v->m_y = side.m_y + drop->m_y;
+				v->m_z = side.m_z + drop->m_z;
 				out += stride;
-				v1->m_x = stretch.m_x + drop->m_x;
-				v1->m_y = stretch.m_y + drop->m_y;
-				v1->m_z = stretch.m_z + drop->m_z;
 
 				if (m_detail) {
-					float y2 = tail[1] + drop->m_y;
-					float x2 = tail[0] + drop->m_x;
-					float z2 = tail[2] + drop->m_z;
+					sVec3 p;
+					p.m_y = dir.m_y + drop->m_y;
+					float x = dir.m_x + drop->m_x;
+					p.m_x = x;
+					float z = dir.m_z + drop->m_z;
+					p.m_z = z;
+					sVec3 q = p;
 
-					sVec3* v2 = (sVec3*) out;
+					p.m_z = z - 0.015f;
+					v = (sVec3*) out;
 					out += stride;
-					v2->m_x = x2;
-					v2->m_y = y2;
-					v2->m_z = z2 - 0.015f;
+					*v = p;
 
-					sVec3* v3 = (sVec3*) out;
+					q.m_x = x - 0.015f;
+					v = (sVec3*) out;
 					out += stride;
-					v3->m_x = x2 - 0.015f;
-					v3->m_y = y2;
-					v3->m_z = z2;
+					*v = q;
 
-					sVec3* v4 = (sVec3*) out;
+					FUN_inline_RainAdd(p.m_z, 0.03f);
+					v = (sVec3*) out;
 					out += stride;
-					v4->m_x = x2;
-					v4->m_y = y2;
-					v4->m_z = (z2 - 0.015f) + 0.03f;
+					*v = p;
 
-					sVec3* v5 = (sVec3*) out;
+					FUN_inline_RainAdd(q.m_x, 0.03f);
+					v = (sVec3*) out;
 					out += stride;
-					v5->m_x = (x2 - 0.015f) + 0.03f;
-					v5->m_y = y2;
-					v5->m_z = z2;
+					*v = q;
 				}
 				else {
 					out += stride * 4;
@@ -693,26 +655,24 @@ void cRain::VTable0x0c(int p_a)
 				drawn++;
 			}
 		}
-		vb->FUN_004e9810(1);
+		vb->VTable0x08(1);
 	}
-	vb->FUN_004e9d80(0);
+	vb->VTable0x1c(0);
 
 	m_lines->m_unk0x00 = (short) drawn;
 	m_lines->m_unk0x02 = (short) (drawn * 6);
-	if (0 < drawn) {
-		if (m_lineMode != 0) {
+	if (drawn > 0) {
+		if (m_lineMode) {
 			float f = m_intensity;
 			if (m_detail) {
-				f = f * 0.125f;
+				f *= 0.125f;
 			}
 			else {
-				f = f * 0.25f;
+				f *= 0.25f;
 			}
-			float* c = (float*) ((char*) material + 0x30);
-			c[0] = f * color[0];
-			c[1] = color[1] * f;
-			c[2] = color[2] * f;
-			c[3] = color[3] * f;
+			sRainColor c = color;
+			c *= f;
+			*(sRainColor*) ((char*) material + 0x30) = c;
 			g_renderer->VTable0x4c(m_lines);
 		}
 
@@ -720,17 +680,15 @@ void cRain::VTable0x0c(int p_a)
 			m_quads->m_unk0x00 = (short) (drawn * 4);
 			m_quads->m_unk0x02 = (short) (drawn * 6);
 			float f = m_intensity;
-			if (m_lineMode == 0) {
-				f = f * 0.25f;
+			if (m_lineMode) {
+				f *= 0.125f;
 			}
 			else {
-				f = f * 0.125f;
+				f *= 0.25f;
 			}
-			float* c = (float*) ((char*) material + 0x30);
-			c[0] = f * color[0];
-			c[1] = color[1] * f;
-			c[2] = color[2] * f;
-			c[3] = color[3] * f;
+			sRainColor c = color;
+			c *= f;
+			*(sRainColor*) ((char*) material + 0x30) = c;
 			g_renderer->VTable0x4c(m_quads);
 		}
 	}
