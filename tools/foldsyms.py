@@ -80,7 +80,14 @@ def main():
     tmp = a.out + '.tmp'
     with open(tmp, 'w', newline='\r\n') as f:
         f.write('\n'.join(lines))
-    os.replace(tmp, a.out)
+    try:
+        same = open(tmp, 'rb').read() == open(a.out, 'rb').read()
+    except OSError:
+        same = False
+    if same:
+        os.remove(tmp)   # perfB: unchanged -> keep the mtime (it is a reccmp input: tools/reccmp_fresh.py)
+    else:
+        os.replace(tmp, a.out)
     return 1 if missing else 0
 
 

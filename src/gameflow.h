@@ -164,7 +164,7 @@ struct sGfCharacter {
 	int m_model;
 	int m_unk0x08[3];
 };
-extern sGfCharacter g_unk0x543734[0x36];
+extern sGfCharacter g_unk0x543734[0x3e];
 extern int g_unk0x53eed4[8];
 extern int g_unk0x53eef4[8];
 extern int g_unk0x53ee34[5];

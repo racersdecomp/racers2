@@ -160,6 +160,22 @@ def run():
         sys.stdout = old
     check('status: STALL warning for waiters with no holder', 'STALL' in buf.getvalue())
 
+    # perfB (2026-11-16): an older SAME-class waiter whose POOL is full must not block a newer one that fits. The pool
+    # rule already lets a small job pass a big one that does not fit; the cpu same-class rule (older + cpu fits) did not
+    # look at the pool and held the whole class (stalls.log 03:35: build w1 waited 399 s behind build w4, verify w4).
+    reset()
+    os.environ.pop('LR2_SLOTS_STALL_S', None)
+    mk('build', 8, 6, 0, 'build', kind='h', label='H')         # pool build: 6 of 8 units held (e.g. an old-code holder, no cpu)
+    a, ta = mk('build', 8, 4, 4, 'build', label='A')           # older, needs 4 units: cannot run
+    b, tb = mk('build', 8, 1, 2, 'build', label='B')           # newer, needs 1 unit: fits pool and budget
+    check('same class: older waiter stuck on a full pool does not block a newer one that fits', granted(b, tb))
+    check('same class: the stuck older waiter is still not granted', not granted(a, ta))
+    reset()
+    mk('x', 4, 4, 0, 'build', kind='h', label='H')             # pool x full
+    a, ta = mk('x', 4, 2, 2, 'build', label='A')               # older same-class waiter in the full pool
+    b, tb = mk('build', 8, 1, 2, 'build', label='B')           # newer, other pool, fits
+    check('same class across pools: waiter stuck on its full pool does not block another pool', granted(b, tb))
+
     shutil.rmtree(tmp, ignore_errors=True)
     print('slots selftest: %d checks, %d failed' % (n[0], len(fails)))
     return 1 if fails else 0

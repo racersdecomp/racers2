@@ -11,6 +11,11 @@ else
   LR2_SHARED="$_root"
 fi
 export LR2_SHARED
+# tools/pysite/sitecustomize.py hooks reccmp: pairs function-local statics, atexit thunks and init guards
+# (tools/staticpairs.py, rule D8). Always this tree's copy; LR2_NOSTATICPAIRS=1 turns the pairing off.
+_pysite="$(cygpath -w "$_root/tools/pysite")"
+case ";$PYTHONPATH;" in *";$_pysite;"*) ;; *) export PYTHONPATH="$_pysite${PYTHONPATH:+;$PYTHONPATH}";; esac
+unset _pysite
 _wshared="$(cygpath -w "$LR2_SHARED")"
 _vc="${LR2_MSVC:-msvc600-sp5}"
 [ -d "$LR2_SHARED/tools/$_vc" ] || _vc=msvc600

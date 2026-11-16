@@ -59,7 +59,10 @@ float g_unk0x549348 = 0.5f;
 // GLOBAL: LEGORACERS2 0x54934c
 float g_unk0x54934c[] = {
 	30.0f, 25.0f, 20.0f, 15.0f, 13.0f, 11.0f, 9.0f, 7.0f, 5.0f, 4.0f, 3.0f, 2.5f, 2.0f, 1.66f, 1.33f, 1.0f, 0.75f, 0.5f,
-	0.25f, 0.0f, -1.0f
+	0.25f, 0.0f, -1.0f,
+	// 21 more values follow in the original (not read by this code; kept for the layout).
+	1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.4f, 1.6f, 1.6f, 1.8f, 1.8f, 1.8f, 2.0f, 2.0f, 2.0f, 2.0f,
+	0.5f, -1.0f
 };
 
 // A four byte colour whose constructor sets all channels to 255 (three instances, 0x578254,

@@ -145,8 +145,12 @@ int g_unk0x53eed4[8] = { 0, 5, 2, 1, 3, 7, 6, 4 };
 // GLOBAL: LEGORACERS2 0x53eef4
 int g_unk0x53eef4[8] = { 53, 54, 55, 56, 57, 58, 59, 60 };
 
+extern char g_unk0x553888[];
+
+// The original has 61 characters and a closing entry with an empty name (ids 53..60 of g_unk0x53eef4 are the
+// default players' characters; a 54 entry table read past its end for them).
 // GLOBAL: LEGORACERS2 0x543734
-sGfCharacter g_unk0x543734[0x36] = {
+sGfCharacter g_unk0x543734[0x3e] = {
 	{ "sparky", -2, { 487, -1, 2 } },
 	{ "mr cunningham", -2, { 488, 52, 1 } },
 	{ "pippin", -2, { 489, -1, 2 } },
@@ -201,6 +205,14 @@ sGfCharacter g_unk0x543734[0x36] = {
 	{ "scientist", 28, { 509, 98, 3 } },
 	{ "antares", 29, { 510, 95, 2 } },
 	{ "rocket racer", 37, { 511, -1, 4 } },
+	{ "lightor", 42, { 512, 96, 4 } },
+	{ "warrior", 44, { 513, -1, 4 } },
+	{ "halloween", 41, { 514, -1, 4 } },
+	{ "xmas2", 38, { 515, -1, 4 } },
+	{ "beige racer", 39, { 516, -1, 4 } },
+	{ "xmas1", 40, { 517, -1, 4 } },
+	{ "green racer", 43, { -1, -1, 2 } },
+	{ g_unk0x553888, -1, { -1, -1, 2 } },
 };
 
 // GLOBAL: LEGORACERS2 0x53eecc

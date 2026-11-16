@@ -106,7 +106,7 @@ cUnk0x4d7eb0* g_unk0x6ff040;
 
 // autostub: ?g_unk0x6ff400@@3PAGA
 // GLOBAL: LEGORACERS2 0x6ff400
-wchar_t g_unk0x6ff400[0x40];
+wchar_t g_unk0x6ff400[0x80];
 
 // ---- Functions ----
 

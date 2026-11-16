@@ -499,112 +499,120 @@ void cAIQuad::FUN_004a2fe0()
 	cObject::FUN_004a2fe0();
 }
 
+// 10000.0f, the radius of the generated models (also spline.cpp); defined after its users so that
+// it is loaded, not folded, as in the original.
+extern const float g_unk0x535458;
+
+// The layer header reset (mask, count, flag 7), through the layers' address as in the original.
+static inline void FUN_inline_ResetLayers(sModelMeshLayers* p_layers)
+{
+	p_layers->m_mask = 0;
+	p_layers->m_count = 0;
+	p_layers->m_unk0x07 = 1;
+}
+
+// Appends one layer through the out-of-line setter 0x4b5fd0 (the mask bit is the layer id).
+static inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
+{
+	if (p_layers->m_count < 4) {
+		p_layers->m_layers[p_layers->m_count++].FUN_004b5fd0(p_id, p_texture, p_a, p_b);
+		p_layers->m_mask |= 1 << p_id;
+	}
+}
+
+// The engine's inline copy with an unsigned byte count (the count stays in a stack temporary).
+static inline void FUN_inline_CopyBytes(void* p_dst, const void* p_src, unsigned int p_size)
+{
+	__asm {
+		mov edx, p_size
+		mov edi, p_dst
+		mov ecx, edx
+		mov esi, p_src
+		shr ecx, 2
+		jecxz copy_tail
+		rep movsd
+copy_tail:
+		mov ecx, edx
+		and ecx, 3
+		je copy_done
+		rep movsb
+copy_done:
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4b5a60
 void cAIQuad::FUN_004b5a60()
 {
 	sRendererMaterialDesc material;
-	material.m_blend = 0;
 	material.m_diffuse = sColour(255, 255, 255, 255);
 	material.m_ambient = sColour(255, 255, 255, 255);
 	material.m_specular = sColour(255, 255, 255, 255);
 	material.m_emissive = 0.8f;
 	material.m_power = 0.2f;
 	material.m_opacity = 0;
+	material.m_blend = 0;
 	g_aiQuadMaterial = g_renderer->FUN_004be050((sMaterialParams*) &material, 1);
 	g_aiQuadTexture = g_renderer->FUN_004c0b70("Game Data\\Editor Only\\Common\\Textures\\AI.tga", 0, -1, 1, 1);
 
 	m_model->m_magic = 0x314c444d; // "MDL1"
-	m_model->m_numGroups = 1;
-	m_model->m_groups = new sModelGroup[1];
-	m_model->m_groups[0].m_unk0x00 = 1;
+	cModel* model = m_model; // match-only: the original holds the model across the group allocation
+	model->m_numGroups = 1;
+	model->m_groups = new sModelGroup[1];
+	model->m_groups[0].m_unk0x00 = 1;
 	m_model->m_groups[0].m_numMeshes = 1;
 	m_model->m_groups[0].m_meshes = new sModelMesh[1];
-
+	m_model->m_groups[0].m_meshes[0].m_unk0x04 = g_aiQuadMaterial;
+	FUN_inline_ResetLayers(&m_model->m_groups[0].m_meshes[0].m_layers);
+	FUN_inline_AddLayer(&m_model->m_groups[0].m_meshes[0].m_layers, 0, g_aiQuadTexture, 0, 0);
+	m_model->m_groups[0].m_meshes[0].m_unk0x00 = 4;
+	m_model->m_groups[0].m_meshes[0].m_unk0x02 = 4;
 	sModelMesh* mesh = m_model->m_groups[0].m_meshes;
-	mesh->m_unk0x04 = g_aiQuadMaterial;
-	mesh->m_layers.m_mask = 0;
-	mesh->m_layers.m_count = 0;
-	mesh->m_layers.m_unk0x07 = 1;
-
-	sModelMeshLayers* layers = &m_model->m_groups[0].m_meshes[0].m_layers;
-	if (layers->m_count < 4) {
-		layers->m_count++;
-		layers->m_layers[layers->m_count - 1].FUN_004b5fd0(0, g_aiQuadTexture, 0, 0);
-		layers->m_mask |= 1;
-	}
-
-	mesh = m_model->m_groups[0].m_meshes;
-	mesh->m_unk0x00 = 4;
-	mesh->m_unk0x02 = 4;
-	mesh->m_unk0x0c = (cVertexBufferView*) ((cDisplay*) g_unk0x549dfc)->FUN_004e94b0(0xb, mesh->m_unk0x02, 1, 0);
+	mesh->m_unk0x0c = (cVertexBufferView*) ((cDisplay*) g_unk0x549dfc)->FUN_004e94b0(0xb, (unsigned short) mesh->m_unk0x02, 1, 0);
 
 	sVertexSource source;
 	source.FUN_004b5f10(0xb, 4, 1, 4);
-	char* data = (char*) cMemManager::GetInstance()->Alloc(source.m_count * source.m_stride, "cSourceVertexBuffer");
-	source.m_data = data;
+	cMemManager* mm = cMemManager::GetInstance();
+	source.m_data = (char*) mm->Alloc(source.m_count * source.m_stride, "cSourceVertexBuffer");
 	*(unsigned short*) source.m_unk0x1c = 1;
 
 	sVec3 up;
 	up.m_x = 0.0f;
 	up.m_y = 1.0f;
 	up.m_z = 0.0f;
-	float u0 = 0.0f;
-	float v0 = 0.0f;
 
-	sVec3* position;
-	sVec3* normal;
-	float* uv;
+	*(sVec3*) (source.m_data + source.m_positionOffset) = m_corners[0];
+	*(sVec3*) (source.m_data + source.m_normalOffset) = up;
+	*(sVec2*) (source.m_texCoordOffset + source.m_data) = sVec2(0.0f, 0.0f);
 
-	position = (sVec3*) (data + source.m_positionOffset);
-	*position = m_corners[0];
-	normal = (sVec3*) (data + source.m_normalOffset);
-	*normal = up;
-	uv = (float*) (data + source.m_texCoordOffset);
-	uv[0] = u0;
-	uv[1] = v0;
+	*(sVec3*) (source.m_data + source.m_stride + source.m_positionOffset) = m_corners[1];
+	*(sVec3*) (source.m_normalOffset + source.m_data + source.m_stride) = up;
+	*(sVec2*) (source.m_texCoordOffset + source.m_data + source.m_stride) = sVec2(1.0f, 0.0f);
 
-	float u1 = 1.0f;
-	position = (sVec3*) (data + source.m_stride + source.m_positionOffset);
-	*position = m_corners[1];
-	normal = (sVec3*) (data + source.m_normalOffset + source.m_stride);
-	*normal = up;
-	uv = (float*) (data + source.m_texCoordOffset + source.m_stride);
-	uv[0] = u1;
-	uv[1] = v0;
+	*(sVec3*) (source.m_data + source.m_stride * 2 + source.m_positionOffset) = m_corners[2];
+	*(sVec3*) (source.m_normalOffset + source.m_stride * 2 + source.m_data) = up;
+	*(sVec2*) (source.m_texCoordOffset + source.m_stride * 2 + source.m_data) = sVec2(1.0f, 1.0f);
 
-	float v1 = 1.0f;
-	position = (sVec3*) (data + source.m_stride * 2 + source.m_positionOffset);
-	*position = m_corners[2];
-	normal = (sVec3*) (data + source.m_normalOffset + source.m_stride * 2);
-	*normal = up;
-	uv = (float*) (data + source.m_texCoordOffset + source.m_stride * 2);
-	uv[0] = u1;
-	uv[1] = v1;
+	*(sVec3*) (source.m_data + source.m_stride * 3 + source.m_positionOffset) = m_corners[3];
+	*(sVec3*) (source.m_normalOffset + source.m_stride * 3 + source.m_data) = up;
+	*(sVec2*) (source.m_texCoordOffset + source.m_stride * 3 + source.m_data) = sVec2(0.0f, 1.0f);
 
-	position = (sVec3*) (data + source.m_stride * 3 + source.m_positionOffset);
-	*position = m_corners[3];
-	normal = (sVec3*) (data + source.m_normalOffset + source.m_stride * 3);
-	*normal = up;
-	uv = (float*) (data + source.m_texCoordOffset + source.m_stride * 3);
-	uv[0] = u0;
-	uv[1] = v1;
-
-	((cVertexBuffer*) mesh->m_unk0x0c)->FUN_004e9960(&source, 0);
-	m_model->m_radius = 10000.0f;
+	((cVertexBuffer*) m_model->m_groups[0].m_meshes[0].m_unk0x0c)->FUN_004e9960(&source, 0);
+	float radius = g_unk0x535458; // match-only: the original loads the constant as a float (fld/fstp)
+	m_model->m_radius = radius;
 
 	mesh = m_model->m_groups[0].m_meshes;
-	mesh->m_unk0x10 = g_renderer->VTable0x100(0, mesh->m_unk0x00 * 3);
-	if (mesh->m_unk0x10->VTable0x04(0, mesh->m_unk0x00 * 3, 1) == 1) {
+	mesh->m_unk0x10 = g_renderer->VTable0x100(0, (unsigned short) mesh->m_unk0x00 * 3);
+	if (m_model->m_groups[0].m_meshes[0].m_unk0x10->VTable0x04(0, (unsigned short) m_model->m_groups[0].m_meshes[0].m_unk0x00 * 3, 1) == 1) {
 		// Four triangles: both windings of the two triangles of the quad.
 		short indices[12] = {0, 1, 2, 0, 2, 1, 0, 2, 3, 0, 3, 2};
-		cIndexBufferView* ib = mesh->m_unk0x10;
-		FUN_inline_Memcpy(ib->m_unk0x14, indices, 0x18);
+		cIndexBufferView* ib = m_model->m_groups[0].m_meshes[0].m_unk0x10;
+		FUN_inline_CopyBytes(ib->m_unk0x14, indices, 0x18);
 		ib->m_unk0x14 = (short*) ((char*) ib->m_unk0x14 + 0x18);
-		ib->VTable0x08(1, 1);
+		m_model->m_groups[0].m_meshes[0].m_unk0x10->VTable0x08(1, 1);
 	}
 
 	if (*(unsigned short*) source.m_unk0x1c && source.m_data) {
-		cMemManager::GetInstance()->Free(source.m_data);
+		mm = cMemManager::GetInstance(); mm->Free(source.m_data);
 	}
 }
 
@@ -1450,3 +1458,6 @@ int cAIAgent::FUN_004b73d0(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis)
 
 	return 4;
 }
+
+// GLOBAL: LEGORACERS2 0x535458
+const float g_unk0x535458 = 10000.0f;
