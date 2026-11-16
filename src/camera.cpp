@@ -20,6 +20,7 @@ cCameraFactory g_cameraFactory;
 
 // Description of the camera's physical body.
 // GLOBAL: LEGORACERS2 0x679eb8
+// g_unk0x679eb8
 sUnk0x535398Desc g_unk0x679eb8(
 	sPlacementDescC(sVec3C(0.0f, 0.0f, 0.0f), sQuatC(0.0f, 0.0f, 0.0f, 1.0f), 0.5f, 0.5f, 0.0f),
 	1.0f,

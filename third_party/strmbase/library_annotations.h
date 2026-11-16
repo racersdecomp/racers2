@@ -3,37 +3,11 @@
 // baseclasses, see CMakeLists.txt) and is not annotated in place; no SDK source is stored in this repository.
 // This header is never included; reccmp scans it through the source-root entry in reccmp-project.yml.
 // One entry per function: address, then the symbol name. See notes/strmbase_library.md in the local (non-git) notes.
-// Identical bodies are folded by the linker (ICF) and reccmp pairs duplicate demangled names by address order, so
-// the IUnknown methods and adjustor thunks are annotated by their exact mangled SYMBOL. For a folded body this is the
-// one S_PUB32 name the PDB keeps for that address (e.g. CBaseAllocator / CBaseFilter for the CBaseVideoRenderer
-// copies); `cvdump -p` on the PDB lists it.
-
-// LIBRARY: LEGORACERS2 0x4999c0 SYMBOL
-// ?AddRef@CBaseAllocator@@UAGKXZ
-
-// LIBRARY: LEGORACERS2 0x4999d0 SYMBOL
-// ?Release@CBaseAllocator@@UAGKXZ
-
-// LIBRARY: LEGORACERS2 0x49a300 SYMBOL
-// ?Release@CBaseFilter@@W3AGKXZ
-
-// LIBRARY: LEGORACERS2 0x49a310 SYMBOL
-// ?QueryInterface@CBaseVideoRenderer@@WLM@AGJABU_GUID@@PAPAX@Z
-
-// LIBRARY: LEGORACERS2 0x49a320 SYMBOL
-// ?AddRef@CBaseVideoRenderer@@WLM@AGKXZ
-
-// LIBRARY: LEGORACERS2 0x49a330 SYMBOL
-// ?Release@CBaseVideoRenderer@@WLM@AGKXZ
-
-// LIBRARY: LEGORACERS2 0x49a340 SYMBOL
-// ?QueryInterface@CBaseVideoRenderer@@WMA@AGJABU_GUID@@PAPAX@Z
-
-// LIBRARY: LEGORACERS2 0x49a350 SYMBOL
-// ?AddRef@CBaseVideoRenderer@@WMA@AGKXZ
-
-// LIBRARY: LEGORACERS2 0x49a360 SYMBOL
-// ?Release@CBaseVideoRenderer@@WMA@AGKXZ
+// The IUnknown methods (DECLARE_IUNKNOWN) and the adjustor thunks into them are NOT annotated here: their bodies
+// fold (ICF) with identical ones of other classes, so neither a demangled name (reccmp pairs duplicates by address
+// order) nor a fixed mangled SYMBOL (the PDB keeps one public name per folded body, and which one moves with
+// unrelated objects) pairs them reliably. They are listed in library_folds.txt; tools/foldsyms.py (run by
+// tools/cmp.sh) writes their SYMBOL annotations from the current PDB into library_folds_auto.h.
 
 // LIBRARY: LEGORACERS2 0x49b940
 // CBaseRenderer::CBaseRenderer
@@ -212,9 +186,6 @@
 // LIBRARY: LEGORACERS2 0x49d160
 // CBaseVideoRenderer::ResetStreamingTimes
 
-// LIBRARY: LEGORACERS2 0x49d220 SYMBOL
-// ?QueryInterface@CBaseAllocator@@UAGJABU_GUID@@PAPAX@Z
-
 // LIBRARY: LEGORACERS2 0x49d250
 // CBaseVideoRenderer::OnStopStreaming
 
@@ -280,21 +251,6 @@
 
 // LIBRARY: LEGORACERS2 0x49dec0
 // CBaseVideoRenderer::JoinFilterGraph
-
-// LIBRARY: LEGORACERS2 0x49df10 SYMBOL
-// ?QueryInterface@CBaseVideoRenderer@@W3AGJABU_GUID@@PAPAX@Z
-
-// LIBRARY: LEGORACERS2 0x49df20 SYMBOL
-// ?AddRef@CBaseFilter@@W3AGKXZ
-
-// LIBRARY: LEGORACERS2 0x49df30 SYMBOL
-// ?QueryInterface@CBaseInputPin@@WIM@AGJABU_GUID@@PAPAX@Z
-
-// LIBRARY: LEGORACERS2 0x49df40 SYMBOL
-// ?AddRef@CBaseInputPin@@WIM@AGKXZ
-
-// LIBRARY: LEGORACERS2 0x49df50 SYMBOL
-// ?Release@CBaseInputPin@@WIM@AGKXZ
 
 // LIBRARY: LEGORACERS2 0x49df60
 // CreateMemoryAllocator

@@ -14,6 +14,6 @@
   "max_pixels": 0,
   "pixel_slack": 40
  },
- "race_first_frame": 2568,
- "updated": "2026-11-15 22:30 (rt6: race_first_frame)"
+ "race_first_frame": 1000000000,
+ "updated": "2026-11-16 (rt7: statediff race SAME after the 0x456a00 fix; 10**9 = no divergence in the window)"
 }

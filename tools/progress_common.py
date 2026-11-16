@@ -1,0 +1,169 @@
+"""Shared definitions for the dashboard data generators (progress_data/history/plan/treemap).
+
+THE FUNCTION SET ("game functions"): every row of ghidra_out3/functions.csv (ghidra_out2 if out3 is absent; the two
+differ only in import-thunk names) with address in 0x401000 .. 0x519e90 (exclusive), thunk == false, size > 0, and
+no row in notes/library_functions.csv (any match kind). Everything on the dashboard that counts or sizes "game
+functions" uses exactly this set.
+
+THE RULES (per game function; reccmp results come from the `data` list of a reccmp JSON, entries of type 1, after
+tools/reccmp_noise.normalize lifts known false drops):
+  has source   an entry exists with a numeric `matching` and no `stub` flag. Otherwise the function is "nosource".
+  identical    has source and matching == 1.0
+  equivalent   has source, not identical, and the newest notes/equiv_full<N>.json judges it EQUIV*
+  written      has source, neither of the above
+  nosource     scores 0 in the similarity figure.
+
+DEFINITIONS the dashboard page may quote
+  % similar              = 100 * sum(size * score) / sum(size) over all game functions, where score is the reccmp
+                           similarity (0..1) of the function and 0 when it has no source. Size is the function's
+                           size in the ORIGINAL exe. Tested-equivalent functions keep their reccmp score.
+  % identical by bytes   = 100 * bytes of identical functions / bytes of all game functions.
+  % tested equivalent by bytes = 100 * bytes of equivalent functions (identical ones excluded) / bytes of all game functions.
+Scores recorded before commit a1c52b1 (reccmp-project.yml gains tools/orig_sizes.csv) compared over OUR function's
+length, so history rows before it carry similarity_comparable: false.
+
+All inputs are optional-tolerant: a missing file or field is treated as "nothing there".
+"""
+import csv
+import glob
+import json
+import os
+import re
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SHARED = os.environ.get('LR2_SHARED') or ROOT
+OUT = os.environ.get('LR2_PROGRESS_OUT') or os.path.join(SHARED, 'notes', 'progress')
+GAME_START, GAME_END = 0x401000, 0x519E90
+ORIG_SIZES_COMMIT = 'a1c52b1'   # first commit whose reccmp scores cover the full original extent
+
+
+def equiv_names(notes):
+    """notes/equiv_full<N>.json names, newest (highest N) first: the scripts use the first that exists"""
+    found = []
+    for p in glob.glob(os.path.join(notes, 'equiv_full*.json')):
+        m = re.match(r'equiv_full(\d+)\.json$', os.path.basename(p))
+        if m:
+            found.append((int(m.group(1)), os.path.basename(p)))
+    return [n for _, n in sorted(found, reverse=True)]
+
+
+def ghidra_csv():
+    for d in ('ghidra_out3', 'ghidra_out2', 'ghidra_out'):
+        p = os.path.join(SHARED, d, 'functions.csv')
+        if os.path.exists(p):
+            return p
+    raise FileNotFoundError('no ghidra_out*/functions.csv')
+
+
+def all_functions():
+    """every Ghidra function: {addr: (size, is_thunk)}"""
+    out = {}
+    for r in csv.DictReader(open(ghidra_csv())):
+        out[int(r['address'], 16)] = (int(r['size']), r['thunk'] == 'true')
+    return out
+
+
+def library_addrs():
+    p = os.path.join(SHARED, 'notes', 'library_functions.csv')
+    if not os.path.exists(p):
+        return set()
+    return {int(r['address'], 16) for r in csv.DictReader(open(p))}
+
+
+def game_functions():
+    """{addr: size} of the game-function set (see module docstring)"""
+    lib = library_addrs()
+    return {a: s for a, (s, t) in all_functions().items()
+            if GAME_START <= a < GAME_END and not t and s > 0 and a not in lib}
+
+
+def scores_from_entries(data):
+    """reccmp `data` list -> {addr: similarity 0..1} for entries that have source (type 1, numeric matching, no stub)"""
+    try:
+        import reccmp_noise
+        data = reccmp_noise.normalize(data)
+    except Exception:
+        pass
+    out = {}
+    for e in data or []:
+        m = e.get('matching')
+        if e.get('type', 1) != 1 or e.get('stub') or not isinstance(m, (int, float)):
+            continue
+        try:
+            out[int(e['address'], 16)] = float(m)
+        except (KeyError, ValueError, TypeError):
+            continue
+    return out
+
+
+def load_scores(path):
+    try:
+        return scores_from_entries(json.load(open(path)).get('data'))
+    except Exception:
+        return {}
+
+
+def current_scores():
+    return load_scores(os.path.join(SHARED, 'notes', 'reccmp.json'))
+
+
+def equiv_verdicts():
+    """{addr: VERDICT upper-case} from the newest equiv_full<N>.json ({} when none)"""
+    notes = os.path.join(SHARED, 'notes')
+    for name in equiv_names(notes):
+        p = os.path.join(notes, name)
+        if not os.path.exists(p):
+            continue
+        raw = json.load(open(p))
+        rows = raw.get('functions', raw.get('results', raw)) if isinstance(raw, dict) else raw
+        if isinstance(rows, dict):
+            rows = [dict(v, address=k) for k, v in rows.items()]
+        out = {}
+        for r in rows:
+            a = r.get('address', r.get('addr'))
+            a = int(a, 16) if isinstance(a, str) else a
+            if a is not None:
+                out[a] = str(r.get('verdict', r.get('status', ''))).upper()
+        return out, name
+    return {}, None
+
+
+def classify(fns, scores, verdicts):
+    """{addr: 'identical'|'equivalent'|'written'|'nosource'} for every game function"""
+    st = {}
+    for a in fns:
+        if a not in scores:
+            st[a] = 'nosource'
+        elif scores[a] >= 1.0:
+            st[a] = 'identical'
+        elif verdicts.get(a, '').startswith('EQUIV'):
+            st[a] = 'equivalent'
+        else:
+            st[a] = 'written'
+    return st
+
+
+def tally(fns, scores, st=None):
+    """headline numbers for a set of game functions (fns {addr: size}) under scores (and optional status map)"""
+    tot = sum(fns.values()) or 1
+    sim = sum(s * scores.get(a, 0.0) for a, s in fns.items())
+    ident = sum(s for a, s in fns.items() if scores.get(a, 0.0) >= 1.0)
+    out = {'game_bytes': sum(fns.values()), 'identical_bytes': ident,
+           'similarity_pct': round(100.0 * sim / tot, 2), 'identical_bytes_pct': round(100.0 * ident / tot, 2),
+           'identical_functions': sum(1 for a in fns if scores.get(a, 0.0) >= 1.0),
+           'written_functions': sum(1 for a in fns if a in scores),
+           'written_bytes': sum(s for a, s in fns.items() if a in scores)}
+    if st is not None:
+        eq = sum(s for a, s in fns.items() if st[a] == 'equivalent')
+        out['equivalent_bytes'] = eq
+        out['equivalent_functions'] = sum(1 for a in fns if st[a] == 'equivalent')
+        out['equivalent_bytes_pct'] = round(100.0 * eq / tot, 2)
+        # similarity with tested-equivalent functions counted as 1.0
+        out['similarity_with_equivalent_pct'] = round(100.0 * (sim + sum(s * (1 - scores[a]) for a, s in fns.items()
+                                                      if st[a] == 'equivalent')) / tot, 2)
+    return out
+
+
+def pct(a, b, nd=1):
+    return round(100.0 * a / b, nd) if b else None
