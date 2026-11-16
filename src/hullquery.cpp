@@ -113,15 +113,7 @@ void cUnk0x4fa9a0::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 		return;
 	}
 
-	g_unk0x6fe000.m_tail = 0;
-	g_unk0x6fe000.m_head = 0;
-	g_unk0x6fe000.m_unk0x1010 = 0;
-	g_unk0x6fe000.m_next = g_unk0x6fe000.m_ring;
-	g_unk0x6fe000.m_cur = g_unk0x6fe000.m_ring;
-	g_unk0x6fe000.m_ring[0].m_node = 0;
-	g_unk0x6fe000.m_ring[0].m_pos.FUN_inline_Set(m_unk0x18.m_x, m_unk0x18.m_y, m_unk0x18.m_z);
-	g_unk0x6fe000.m_ring[0].m_scale = 1;
-	g_unk0x6fe000.FUN_0050a890();
+	FUN_inline_Reset(&g_unk0x6fe000, m_unk0x18.m_x, m_unk0x18.m_y, m_unk0x18.m_z);
 
 	sNodeEntry* e = g_unk0x6fe000.m_cur;
 	while (g_unk0x6fe000.m_head != g_unk0x6fe000.m_tail) {
