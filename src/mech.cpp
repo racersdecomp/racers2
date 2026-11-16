@@ -101,7 +101,7 @@ void cAIObject0x445ef0::FUN_004a2f10()
 	unsigned int& flags = m_unk0x1f4->m_flags;
 	flags = flags & 0xffe0dfff | 0xc000;
 	FUN_004b9850(m_unk0x1f4->cMobileBody::m_unk0x08);
-	m_unk0x90 = sName24("cMechAIObject");
+	m_unk0x90 = "cMechAIObject";
 	m_unk0x1f8 = m_unk0x1f4->m_unk0x1e4;
 	m_unk0x1f8->m_mode = 1;
 	m_unk0x1fc = m_unk0x1f8->FUN_004c5560("IDLE_LOOP", 1);
@@ -111,8 +111,8 @@ void cAIObject0x445ef0::FUN_004a2f10()
 	m_unk0x1f8->FUN_004c56a0(0, 1.0f, 1.0f, 0);
 	m_unk0x1f8->FUN_004c56a0(1, 1.0f, 0.0f, 0);
 	m_unk0x220 = k_unk0x5316a8;
-	m_unk0x214 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_unk0x224 = 0.0f;
+	m_unk0x214 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_unk0x1f4->FUN_004524c0(this, 1);
 	cAIObject::FUN_004a2f10();
 	if (FUN_0044b060() == 1) {

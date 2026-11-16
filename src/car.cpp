@@ -176,8 +176,8 @@ int cCar::VTable0x18(float p_time)
 	}
 
 	if (m_unk0x1b0 > 0.0f) {
-		float oldAccel = m_unk0x18c;
 		float oldSteer = m_unk0x190;
+		float oldAccel = m_unk0x18c;
 		cMobileBody& body = *(cMobileBody*) ((char*) this + 0x58); // the cMobileBody base, without the null check
 		body.VTable0x4c();
 		if (oldSteer != 0.0f) {
@@ -196,8 +196,8 @@ int cCar::VTable0x18(float p_time)
 	}
 
 	unsigned char buttons = state.m_buttonsLo;
-	float oldSteer = m_unk0x190;
 	float steer = (float) state.m_axis[0] * 0.007874016f;
+	float oldSteer = m_unk0x190;
 	float sum = steer * m_unk0x19c + m_unk0x190;
 	m_unk0x190 = sum;
 	if (steer == 0.0f) {
@@ -218,7 +218,7 @@ int cCar::VTable0x18(float p_time)
 		m_unk0x18c = 0;
 	}
 	else {
-		float accel = (float) ((buttons >> 2) & 1) * 0.1f + (float) (buttons & 1) * -0.1f;
+		float accel = (float) ((buttons >> 2) & 1) * 0.1f + ((float) (buttons & 1) * -0.1f);
 		float sum2 = m_unk0x1a4 * m_unk0x1a0 * accel + m_unk0x18c;
 		m_unk0x18c = sum2;
 		if (accel == 0.0f) {

@@ -356,9 +356,7 @@ int cTBWeapon::VTable0x18(float p_time)
 		}
 	}
 	m_time = p_time + m_time;
-	m_angle.m_x = m_angleSpeed.m_x + m_angle.m_x;
-	m_angle.m_y = m_angleSpeed.m_y + m_angle.m_y;
-	m_angle.m_z = m_angleSpeed.m_z + m_angle.m_z;
+	m_angle += m_angleSpeed;
 
 	switch (m_state) {
 	case 3:
@@ -391,10 +389,10 @@ int cTBWeapon::VTable0x18(float p_time)
 		sVec3 vel;
 		if (m_phase != 1) {
 			// The cMobileBody part at +0x58 (no null check in the original).
-			cTBBody* body = (cTBBody*) ((char*) this + 0x58);
 			cCarAICar* car = (cCarAICar*) ((cAIObject*) m_unk0x190)->m_unk0x1e8;
 			vel = car->m_unk0x118;
 			m_pos = *car->m_body.VTable0x14();
+			cTBBody* body = (cTBBody*) ((char*) this + 0x58);
 			body->SetPos(&m_pos);
 			body->m_unk0xa8 = vel;
 			body->m_unk0xa8 *= body->FUN_inline_Unk0x120();

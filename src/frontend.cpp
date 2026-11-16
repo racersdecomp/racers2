@@ -1683,10 +1683,10 @@ found:
 // FUNCTION: LEGORACERS2 0x423260
 void cFrontEnd::FUN_00423260()
 {
+	*(sVec2*) &m_unk0x1b8 = sVec2(1.0f, 1.0f);
+	*(sVec2*) &m_unk0x1c0 = sVec2(0.0f, 0.0f);
 	sVec2& mn = *(sVec2*) &m_unk0x1b8;
 	sVec2& mx = *(sVec2*) &m_unk0x1c0;
-	mn = sVec2(1.0f, 1.0f);
-	mx = sVec2(0.0f, 0.0f);
 	cOverlayText** text = m_texts;
 	int i;
 	for (i = 8; i != 0; i--, text++) {
@@ -1730,13 +1730,15 @@ void cFrontEnd::FUN_00423260()
 	}
 	switch (m_screen) {
 	case 0x16: {
-		float lo = m_unk0x1b0.m_x - 0.25f;
-		float hi = m_unk0x1b0.m_x + 0.25f;
-		if (lo >= 0.0f) {
-			m_unk0x1b8 = lo;
+		sVec2 lo;
+		sVec2 hi;
+		lo.m_x = m_unk0x1b0.m_x - 0.25f;
+		hi.m_x = m_unk0x1b0.m_x + 0.25f;
+		if (lo.m_x >= 0.0f) {
+			m_unk0x1b8 = lo.m_x;
 		}
-		if (hi >= 0.0f) {
-			m_unk0x1c0 = hi;
+		if (hi.m_x >= 0.0f) {
+			m_unk0x1c0 = hi.m_x;
 		}
 		break;
 	}

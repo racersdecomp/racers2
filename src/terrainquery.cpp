@@ -109,15 +109,13 @@ int cTerrain2::FUN_004c3f40(int p_x, int p_z, float* p_out)
 // FUNCTION: LEGORACERS2 0x4c46e0
 int cTerrain2::FUN_004c46e0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY)
 {
-	sTerrainTile* tile = 0;
-	sTerrainTile* prevTile = 0;
 	sTerrainMip* mip = 0;
-	sTerrainMip* prevMip = 0;
-	sTerrainTile* cur = 0;
-	sTerrainMip* curMip = 0;
+	sTerrainTile* tile;
+	sTerrainTile* prevTile;
+	sTerrainMip* prevMip;
 	int* flag = g_unk0x67a51c;
 	float maxY = -2147483648.0f;
-	int open = 0;
+	int open;
 	sHullVertex* vert;
 	int x;
 	int z;
@@ -127,32 +125,36 @@ int cTerrain2::FUN_004c46e0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1, 
 	float scaleX = m_scaleX;
 	float scaleY = m_scaleY;
 	float scaleZ = m_scaleZ;
+	tile = 0;
+	open = 0;
+	prevTile = 0;
+	prevMip = 0;
 
 	for (x = p_x0; x <= p_x1; x++) {
+		float fx = (float) x;
 		for (z = p_z0; z <= p_z1; z++) {
-			int ok = 0;
-
-			if (cur != 0) {
-				if (x >= cur->m_originX && x < cur->m_originX + m_tileW && z >= cur->m_originY
-					&& z < cur->m_originY + m_tileH) {
-					tile = cur;
-					mip = curMip;
-					ok = 1;
-				} else if (
-					prevTile != 0 && x >= prevTile->m_originX && x < prevTile->m_originX + m_tileW
-					&& z >= prevTile->m_originY && z < prevTile->m_originY + m_tileH) {
-					tile = prevTile;
-					mip = prevMip;
-					prevTile = cur;
-					prevMip = curMip;
-					ok = 1;
-				} else {
-					prevTile = cur;
-					prevMip = curMip;
+			if (tile != 0) {
+				if (x < tile->m_originX || x >= tile->m_originX + m_tileW || z < tile->m_originY
+					|| z >= tile->m_originY + m_tileH) {
+					// original: the second-last tile's z range is tested with the tile WIDTH (m_tileW)
+					if (prevTile != 0 && x >= prevTile->m_originX && x < prevTile->m_originX + m_tileW
+						&& z >= prevTile->m_originY && z < prevTile->m_originY + m_tileW) {
+						sTerrainTile* t = prevTile;
+						prevTile = tile;
+						tile = t;
+						sTerrainMip* m = prevMip;
+						prevMip = mip;
+						mip = m;
+					}
+					else {
+						prevTile = tile;
+						prevMip = mip;
+						tile = 0;
+					}
 				}
 			}
 
-			if (!ok) {
+			if (tile == 0) {
 				tile = FUN_004cb680(x, z);
 				mip = &tile->m_mip[0];
 				mip->FUN_004cb340(&g_unk0x67a68c);
@@ -165,29 +167,28 @@ int cTerrain2::FUN_004c46e0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1, 
 				open++;
 			}
 
-			vert->m_unk0x00.m_x = ((float) x - m_unk0x164) * scaleX;
+			vert->m_unk0x00.m_x = (fx - m_unk0x164) * scaleX;
 			vert->m_unk0x00.m_y = (float) pt->m_height * scaleY;
 			vert->m_unk0x00.m_z = ((float) z - m_unk0x168) * scaleZ;
-			vert->m_unk0x0c.m_x = (float) pt->m_unk0x02 * 0.007874016f;
-			vert->m_unk0x0c.m_y = (float) pt->m_unk0x03 * 0.007874016f;
-			vert->m_unk0x0c.m_z = (float) pt->m_unk0x04 * 0.007874016f;
+			sVec3* normal = &vert->m_unk0x0c;
+			normal->m_x = (float) pt->m_unk0x02 * 0.007874016f;
+			normal->m_y = (float) pt->m_unk0x03 * 0.007874016f;
+			normal->m_z = (float) pt->m_unk0x04 * 0.007874016f;
 
-			if (maxY < vert->m_unk0x00.m_y) {
+			if (vert->m_unk0x00.m_y > maxY) {
 				maxY = vert->m_unk0x00.m_y;
 			}
 
 			vert++;
 			flag++;
-			cur = tile;
-			curMip = mip;
 		}
 	}
 
-	if (maxY < p_minY) {
+	if (p_minY > maxY) {
 		return 0;
 	}
 
-	return open > 2;
+	return open >= 3;
 }
 
 // Builds the two triangles of every cell of the (p_nx x p_nz) patch FUN_004c46e0 left in the

@@ -393,7 +393,8 @@ void cTerrain2::FUN_004a2fe0()
 		g_renderer->FUN_004c1050(m_unk0x4a10);
 		m_meshes[0].m_mesh.m_unk0x10->VTable0x00();
 		m_meshes[0].m_mesh.m_unk0x10 = 0;
-		i = m_unk0x4ae8 - 1;
+		int& cnt = m_unk0x4ae8;
+		i = cnt - 1;
 		if (i >= 0) {
 			int offset = i * 0x20;
 			int count = i + 1;

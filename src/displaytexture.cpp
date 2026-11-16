@@ -1875,6 +1875,26 @@ int cDisplay::VTable0x008(int p_mode)
 	return 1;
 }
 
+// The Direct3D cube face of sky face p_face.
+inline D3DCUBEMAP_FACES FUN_inline_CubeFace(int p_face)
+{
+	switch (p_face) {
+	case 0:
+		return D3DCUBEMAP_FACE_POSITIVE_X;
+	case 1:
+		return D3DCUBEMAP_FACE_NEGATIVE_X;
+	case 2:
+		return D3DCUBEMAP_FACE_POSITIVE_Y;
+	case 3:
+		return D3DCUBEMAP_FACE_NEGATIVE_Y;
+	case 4:
+		return D3DCUBEMAP_FACE_POSITIVE_Z;
+	case 5:
+		return D3DCUBEMAP_FACE_NEGATIVE_Z;
+	}
+	return D3DCUBEMAP_FACE_POSITIVE_X;
+}
+
 // FUNCTION: LEGORACERS2 0x4dbbe0
 void cDisplay::FUN_004dbbe0()
 {
@@ -1905,19 +1925,19 @@ void cDisplay::FUN_004dbbe0()
 			for (int i = 0; i < 2; i++) {
 				texture->FUN_004dbfb0(i);
 			}
-			texture->m_d3dFlags = ((source->m_d3dFlags >> 6) & 0xffff) << 6 | (texture->m_d3dFlags & 0xffc0003f);
+			int format = (source->m_d3dFlags >> 6) & 0xffff;
+			texture->m_d3dFlags = (texture->m_d3dFlags & 0xffc0003f) | (format << 6);
 			FUN_004d9050(texture, 1);
 			if (hadVideo) {
 				FUN_004d9160(texture);
 			}
 		}
 		int start = 0;
-		short width = source->m_width;
-		if (width != texture->m_width) {
-			do {
-				width >>= 1;
-				start++;
-			} while (width != texture->m_width);
+		int width = source->m_width;
+		int target = texture->m_width;
+		while (width != target) {
+			width >>= 1;
+			start++;
 		}
 		IDirect3DSurface8* src;
 		IDirect3DSurface8* dst;
@@ -1931,28 +1951,7 @@ void cDisplay::FUN_004dbbe0()
 				source = &m_textures[m_unk0x4e0[face]];
 				for (level = 0; level < (texture->m_unk0x90 >> 9); level++) {
 					((IDirect3DTexture8*) source->m_d3dTextures[0])->GetSurfaceLevel(start + level, &src);
-					D3DCUBEMAP_FACES d3dFace;
-					switch (face) {
-					case 1:
-						d3dFace = D3DCUBEMAP_FACE_NEGATIVE_X;
-						break;
-					case 2:
-						d3dFace = D3DCUBEMAP_FACE_POSITIVE_Y;
-						break;
-					case 3:
-						d3dFace = D3DCUBEMAP_FACE_NEGATIVE_Y;
-						break;
-					case 4:
-						d3dFace = D3DCUBEMAP_FACE_POSITIVE_Z;
-						break;
-					case 5:
-						d3dFace = D3DCUBEMAP_FACE_NEGATIVE_Z;
-						break;
-					default:
-						d3dFace = D3DCUBEMAP_FACE_POSITIVE_X;
-						break;
-					}
-					((IDirect3DCubeTexture8*) texture->m_d3dTextures[0])->GetCubeMapSurface(d3dFace, level, &dst);
+					((IDirect3DCubeTexture8*) texture->m_d3dTextures[0])->GetCubeMapSurface(FUN_inline_CubeFace(face), level, &dst);
 					FUN_004aeac0(0, src, &srcRect);
 					FUN_004aeac0(0, dst, &dstRect);
 					FUN_004aeb10(&srcDesc, src);

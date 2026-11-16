@@ -438,9 +438,8 @@ void cUnk0x4731f0::FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, f
 // FUNCTION: LEGORACERS2 0x474070
 void cUnk0x4731f0::FUN_00474070(sVec3* p_pos, float p_a, int p_count, cModel* p_model)
 {
-	cModel* model = p_model;
-	if (model == 0) {
-		model = m_unk0xc8;
+	if (p_model == 0) {
+		p_model = m_unk0xc8;
 	}
 
 	if (FUN_004b99b0()->m_unk0x48 != 0) {
@@ -456,11 +455,12 @@ void cUnk0x4731f0::FUN_00474070(sVec3* p_pos, float p_a, int p_count, cModel* p_
 		}
 
 		if (p_count > 0) {
+			sFxPool* pool = &m_unk0x4c;
 			int n = p_count;
 			do {
-				cFxHosted* item = (cFxHosted*) FUN_00473f00(&m_unk0x4c);
+				cFxHosted* item = (cFxHosted*) FUN_00473f00(pool);
 				if (item != 0) {
-					item->FUN_004725d0(p_pos, model, 0.0f, 1, m_unk0xc4, 20.0f, 1.0f);
+					item->FUN_004725d0(p_pos, p_model, 0.0f, 1, m_unk0xc4, 20.0f, 1.0f);
 				}
 				n--;
 			} while (n != 0);
