@@ -296,7 +296,7 @@ void cCorkscrew::FUN_004a2fe0()
 	m_unk0x1f8->FUN_004a2fe0();
 	m_unk0x1f4->FUN_004a2fe0();
 	m_unk0x208->FUN_004a2fe0();
-	cGeneralMobile::FUN_004a2fe0();
+	cWeapon::FUN_004a2fe0();
 	g_renderer->FUN_004c0ee0(m_unk0x218[3], 1);
 	g_renderer->FUN_004c0ee0(m_unk0x218[2], 1);
 	g_renderer->FUN_004c0ee0(m_unk0x218[1], 1);

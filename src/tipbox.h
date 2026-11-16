@@ -22,6 +22,7 @@ public:
 	cGfTipBox(); // 0x417d10
 
 	void FUN_00417d40();                              // reset
+	void FUN_00417e30();                              // jmp thunk to FUN_004181c0
 	void FUN_00417e40(int p_kind, void* p_source);    // show for a source
 	void FUN_00417fd0(int p_main, int p_extra);       // create the sprites
 	void FUN_004181c0();                              // free the sprites

@@ -104,6 +104,12 @@ void cGfTipBox::FUN_00417d40()
 	m_newExtraSize = sVec2(0.0f, 0.0f);
 }
 
+// FUNCTION: LEGORACERS2 0x417e30
+void cGfTipBox::FUN_00417e30()
+{
+	FUN_004181c0();
+}
+
 // FUNCTION: LEGORACERS2 0x417e40
 void cGfTipBox::FUN_00417e40(int p_kind, void* p_source)
 {
@@ -793,7 +799,7 @@ void cGfMenuB::FUN_00419470()
 	cGfTipBox** box = &m_boxes[5];
 	for (int i = 6; i; i--) {
 		if (*box) {
-			(*box)->FUN_004181c0();
+			(*box)->FUN_00417e30();
 			if (*box) {
 				delete *box;
 			}
