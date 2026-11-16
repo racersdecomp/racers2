@@ -407,6 +407,10 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 									SetRenderState((D3DRENDERSTATETYPE) 0x1b, 1);
 
 									for (k = 1; k < layerCount; k++) {
+										// The original computes the nibble shift once per layer (its own slot). Written inline as
+										// `>> (k * 4)` in the loop below, our build hoisted it out of this loop and folded it to the
+										// constant 4 (layer 1's): every later layer used layer 1's shade (fixed, L6d).
+										int shift = k * 4;
 										FUN_inline_BindTexture(this, m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118 + k)]]);
 
 										if (m_unk0xc7ee0->Lock(0, bytes, (BYTE**) &data, 0x800) == 0) {
@@ -418,7 +422,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 												char* end = write + mip->m_height * mip->m_width * 0x24;
 
 												while (write < end) {
-													((sTerrainVertex*) write)->m_diffuse = g_unk0x54b07c[(point->m_nibbles >> (k * 4)) & 0xf];
+													((sTerrainVertex*) write)->m_diffuse = g_unk0x54b07c[(unsigned char) (point->m_nibbles >> shift) & 0xf];
 													write += 0x24;
 													point++;
 												}
@@ -439,6 +443,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 									int bytes2 = vertexCount * 0x1c;
 
 									for (k = 1; k < layerCount; k++) {
+										int shift = k * 4;
 										FUN_inline_BindTexture(this, m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118 + k)]]);
 
 										if (m_unk0xc7ee4->Lock(0, bytes2, (BYTE**) &data, 0x800) == 0) {
@@ -450,7 +455,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 												char* end = write + mip->m_height * mip->m_width * 0x1c;
 
 												while (write < end) {
-													FIELD(char, write, 0x13) = (char) ((point->m_nibbles >> (k * 4)) << 4);
+													FIELD(char, write, 0x13) = (char) ((point->m_nibbles >> shift) << 4);
 													write += 0x1c;
 													point++;
 												}

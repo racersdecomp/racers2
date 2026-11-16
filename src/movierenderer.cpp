@@ -195,7 +195,6 @@ HRESULT cMovieRenderer::SetMediaType(const CMediaType* p_type)
 // FUNCTION: LEGORACERS2 0x499d30
 HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 {
-	__asm { } // match-only
 	IDirect3DTexture8** sysTextures = m_sysTextures;
 
 	if (m_sysTextures[0] != NULL) {
@@ -204,10 +203,11 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 		IDirect3DDevice8* device = g_display.m_device;
 		unsigned char* source;
 		D3DLOCKED_RECT locked;
-		int index = 0;
-		int row = 0;
 
 		p_sample->GetPointer(&source);
+
+		int row = 0;
+		int index = 0;
 
 		if (m_rows > 0) {
 			do {
@@ -220,71 +220,88 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 							return E_FAIL;
 						}
 
-						int tileWidth = m_tileWidth;
-						unsigned char* src = source + (m_width * m_tileHeight * row + tileWidth * col) * bytesPerPixel;
+						unsigned char* src =
+							source + (m_width * m_tileHeight * row + m_tileWidth * col) * m_bytesPerPixel;
 						unsigned char* dst = (unsigned char*) locked.pBits;
-						int textureBpp = info.m_bytes;
 
-						int width = tileWidth;
-						int remainingWidth = m_width - tileWidth * col;
-						if (remainingWidth < tileWidth) {
-							width = remainingWidth;
+						int width = m_width - m_tileWidth * col < m_tileWidth ? m_width - m_tileWidth * col : m_tileWidth;
+
+						int height = m_height - m_tileHeight * row;
+						if (!(height < m_tileHeight)) {
+							height = m_tileHeight;
 						}
 
-						int tileHeight = m_tileHeight;
-						int height = m_height - tileHeight * row;
-						if (!(height < tileHeight)) {
-							height = tileHeight;
-						}
+						int srcPad = m_pitch - m_bytesPerPixel * width;
+						int dstPad = locked.Pitch - info.m_bytes * width;
 
-						int srcPad = m_pitch - bytesPerPixel * width;
-						int dstPad = locked.Pitch - textureBpp * width;
-
-						if (bytesPerPixel >= 3) {
-							if (textureBpp == 4) {
-								unsigned int pixel = 0;
+						// The two pixel loops are hand-written assembly in the original (it saves and
+						// reloads `this` around them and keeps every operand in memory).
+						if (m_bytesPerPixel >= 3) {
+							if (info.m_bytes == 4) {
 								width--;
-								srcPad += bytesPerPixel;
-								dstPad += textureBpp;
+								srcPad += m_bytesPerPixel;
+								dstPad += info.m_bytes;
 
-								do {
-									int count = width;
-									do {
-										pixel = *(unsigned int*) src;
-										src += bytesPerPixel;
-										*(unsigned int*) dst = pixel;
-										dst += 4;
-										count--;
-									} while (count != 0);
-
-									// the last pixel of the row is read as 3 bytes so that nothing
-									// past the end of the sample is touched
-									pixel = (pixel & 0xffffff00) | src[2];
-									pixel = pixel << 16;
-									pixel = (pixel & 0xffff0000) | *(unsigned short*) src;
-									src += srcPad;
-									*(unsigned int*) dst = pixel;
-									dst += dstPad;
-									height--;
-								} while (height != 0);
+								// the last pixel of a row is read as 3 bytes so that nothing past the
+								// end of the sample is touched
+								__asm {
+									mov esi, src
+									mov edi, dst
+									mov ebx, bytesPerPixel
+									mov edx, height
+									mov ecx, width
+								copy32:
+									mov eax, [esi]
+									add esi, ebx
+									mov [edi], eax
+									add edi, 4
+									dec ecx
+									jnz copy32
+									mov al, [esi + 2]
+									mov ecx, width
+									shl eax, 16
+									mov ax, [esi]
+									add esi, srcPad
+									mov [edi], eax
+									add edi, dstPad
+									dec edx
+									jnz copy32
+								}
 							}
-							else if (textureBpp == 2) {
-								do {
-									int count = width;
-									do {
-										unsigned int blue = ((unsigned int) src[0] >> info.m_bBits) << info.m_bShift;
-										unsigned int green = ((unsigned int) src[1] >> info.m_gBits) << info.m_gShift;
-										unsigned int red = ((unsigned int) src[2] >> info.m_rBits) << info.m_rShift;
-										*(unsigned short*) dst = (unsigned short) (blue | green | red);
-										src += bytesPerPixel;
-										dst += 2;
-										count--;
-									} while (count != 0);
-
-									src += srcPad;
-									dst += dstPad;
-									height--;
-								} while (height != 0);
+							else if (info.m_bytes == 2) {
+								__asm {
+									mov esi, src
+									mov edi, dst
+									mov edx, width
+								copy16:
+									movzx ebx, byte ptr [esi]
+									mov cl, info.m_bBits
+									shr ebx, cl
+									mov cl, info.m_bShift
+									movzx eax, byte ptr [esi + 1]
+									shl ebx, cl
+									mov cl, info.m_gBits
+									shr eax, cl
+									mov cl, info.m_gShift
+									shl eax, cl
+									or ebx, eax
+									movzx eax, byte ptr [esi + 2]
+									mov cl, info.m_rBits
+									add esi, bytesPerPixel
+									shr eax, cl
+									mov cl, info.m_rShift
+									shl eax, cl
+									or ebx, eax
+									mov [edi], bx
+									add edi, 2
+									dec edx
+									jnz copy16
+									mov edx, width
+									add esi, srcPad
+									add edi, dstPad
+									dec height
+									jnz copy16
+								}
 							}
 						}
 
@@ -317,8 +334,8 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 				device->SetVertexShader(0x1c4);
 			}
 
-			float scaleX = (float) m_desc.Width / (float) m_width;
-			float scaleY = (float) m_desc.Height / (float) m_height;
+			float scaleX = (float) (int) m_desc.Width / (float) m_width;
+			float scaleY = (float) (int) m_desc.Height / (float) m_height;
 			float top = 0.0f;
 			int tileRow = 0;
 

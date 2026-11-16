@@ -466,8 +466,8 @@ void cSea::FUN_004fed90()
 	if (m_desc.m_terrainName.m_name[0]) {
 		m_unk0x248 = (cTerrain2*) FUN_004a37f0(&m_desc.m_terrainName, 1, 0);
 		if (m_unk0x248) {
-			int tilesY = m_unk0x248->m_tilesY >> 1;
 			int tilesX = m_unk0x248->m_tilesX >> 1;
+			int tilesY = m_unk0x248->m_tilesY >> 1;
 			unsigned int* list =
 				(unsigned int*) cMemManager::GetInstance()->FUN_004a40d0(tilesY * tilesX * 4, "Sea level testing");
 			sTerrainFreed* shell = m_unk0x248->m_unk0x4a84;
