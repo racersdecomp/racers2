@@ -71,6 +71,8 @@ extern sBergBodyDesc g_unk0x56cdb8;
 class cBergBody : public cSkelMobile {
 public:
 	cBergBody(sSkeletonDesc* p_desc);                         // 0x43e0c0
+	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
+	virtual int VTable0x50() { return sizeof(*this); }        // 0x445ee0
 	int VTable0x44(int p_a, int p_b);                         // 0x43e450
 
 	// The footstep sound state overlays cSkelMobile's 0x304 - 0x354.
@@ -101,8 +103,7 @@ public:
 	void* FUN_0043e9b0();
 	void* FUN_0043e9c0();
 	// cAIObject's other slots (not decompiled for this class; empty here).
-	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
-	void VTable0x5c(sVec3* p_pos, int p_flag) {}
+	void VTable0x5c(sVec3* p_pos, int p_flag); // 0x446640 (the original shares cAIObject0x445ef0's function)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x64() {}
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
@@ -113,8 +114,7 @@ public:
 	void VTable0x74(int p_flag) {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x78() {}
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	void VTable0x7c(int p_flag) {}
+	void VTable0x7c(int p_flag) { FUN_0044a550(p_flag); } // 0x446630 (shared with cAIObject0x445ef0)
 	// FUNCTION: LEGORACERS2 0x4aefe0 FOLDED
 	void VTable0x80(int p_a, float p_b, int* p_c) {}
 

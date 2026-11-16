@@ -186,7 +186,7 @@ int cLaser::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x478770
-void cLaser::VTable0x30()
+void cLaser::FUN_004aa790()
 {
 	sLaserBolt* bolt = m_bolts;
 	for (int i = 0; i < m_count; i++, bolt++) {

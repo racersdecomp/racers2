@@ -49,8 +49,11 @@ cObject* cCameraFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4b9ae0
-int cCameraFactory::VTable0x0c(int p_desc, int p_b, int p_c, int p_d)
+int cCameraFactory::VTable0x0c(void* p_descV, int* p_bV, int p_c, unsigned int p_dV)
 {
+	int p_desc = (int) p_descV;
+	int p_b = (int) p_bV;
+	int p_d = (int) p_dV;
 	if (p_c) {
 		return 0;
 	}

@@ -15,6 +15,7 @@ Random generators: the cRandom static at [0x679e94] (seeds at +0x10, +0x24, +0x3
 """
 
 import math
+import os
 import struct
 
 SUP = "0x554474>0x64"  # the checkpoint supervisor
@@ -48,6 +49,14 @@ def race_fields(racers=8):
             else:
                 # rec>OFF = (the record's first dword, the racer pointer) + OFF
                 f.append((f"r{i}.{suf}", rec + chain, n, t))
+    # Extra fields for one investigation (sb2): LR2_TRACE_EXTRA = file of lines "name expr count type"
+    # (type: one letter for all dwords, i or f). "R0" in expr = racer 0's record. Changes the cache key.
+    extra = os.environ.get("LR2_TRACE_EXTRA")
+    if extra:
+        for ln in open(extra):
+            t = ln.split()
+            if len(t) == 4 and not ln.startswith("#"):
+                f.append((t[0], t[1].replace("R0", f"{SUP}>0x140"), int(t[2], 0), t[3]))
     return f
 
 

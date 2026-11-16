@@ -44,7 +44,13 @@ struct sSlizerVertex {
 // VTABLE: LEGORACERS2 0x533ca4 cMobileBody
 class cDiskSensor : public cGeneralMobile {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x20() { return 0; }
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x24() { return 0; }
+	void FUN_004aa790() {}
 	cDiskSensor();
+	virtual int VTable0x34(sContact* p_contact); // cMobileBody slot 0x34: forwarder to cDiskSensorBody::FUN_0048d6c0
 	~cDiskSensor();
 
 	void FUN_004a2f10();
@@ -107,7 +113,11 @@ struct sSlizerTrail {
 // VTABLE: LEGORACERS2 0x533be4 cMobileBody
 class cSlizerDisk : public cWeapon {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cSlizerDisk(sGeneralMobileDesc* p_desc);
+	virtual int VTable0x34(sContact* p_contact); // cMobileBody slot 0x34: forwarder to cSlizerDiskBody::FUN_0048c8f0
+	virtual void Body0x3c(int p_a, int p_b);     // cMobileBody slot 0x3c: forwarder to cSlizerDiskBody::FUN_0048c880
 
 	void FUN_004a2f10();
 	int VTable0x18(float p_time);

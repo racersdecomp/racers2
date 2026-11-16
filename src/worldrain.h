@@ -91,6 +91,8 @@ public:
 // SIZE 0xa4
 class cWorldRain : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cWorldRain(sObjectDesc* p_desc);
 
 	void FUN_004a2f10();             // slot 4 (0x46d5d0): create the cRains

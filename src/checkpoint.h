@@ -15,7 +15,7 @@ class cCheckPointSupervisor;
 
 // sVec3 helper that is not in maths.h (0x43d230, outside this unit).
 struct sVec3Sub : public sVec3 {
-	void FUN_0043d230(const sVec3& p_other); // this -= other
+	sVec3Sub& FUN_0043d230(const sVec3& p_other); // this -= other (reverb.cpp)
 };
 
 // Lap timers (cLapTimer, cLapTimes = "Lap Timer Manager"): laptimes.h.
@@ -102,6 +102,8 @@ public:
 // VTABLE: LEGORACERS2 0x5361d0
 class cCheckPointSupervisor : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cCheckPointSupervisor(sObjectDesc* p_desc);
 	~cCheckPointSupervisor();
 

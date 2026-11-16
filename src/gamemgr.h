@@ -366,6 +366,8 @@ struct sGmWorldRecord {
 // VTABLE: LEGORACERS2 0x534ac8
 class cGmWorld : public cUnk0x534b18 {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cGmWorld(const char* p_name); // 0x49ae10: p_name points to a 0x80-byte file name
 
 	void FUN_004a2f10(); // vtable+0x10, 0x49ae80: load the world file

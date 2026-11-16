@@ -80,9 +80,11 @@ int cLegoCar::VTable0x50()
 // cBergBody::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x440980
-cUnk0x5308d0::~cUnk0x5308d0()
+void cUnk0x5308d0::FUN_00440980()
 {
+	this->cUnk0x5308d0::~cUnk0x5308d0();
 }
+
 
 // The cMobileBody at +0x58 of an object, without the null check of a pointer conversion.
 inline cMobileBody* FUN_inline_BodyOf(cObject* p_object)
@@ -127,9 +129,11 @@ void cLegoCar::FUN_004a2f10()
 		place[7] = 0.5f;
 		place[8] = 0.1f;
 		place[9] = 0.0f;
-		FUN_inline_At<float>(d, 0x5c) = 0.0f;
-		FUN_inline_At<float>(d, 0x60) = 10.0f;
-		FUN_inline_At<float>(d, 0x64) = 0.0f;
+		// mass 10 and a unit vector (0x5c / 0x60, as the brick description of 0x43eb90 has them); the original
+		// builds these through stack temporaries (0x4409a0 +0x10d..+0x114).
+		FUN_inline_At<float>(d, 0x5c) = 10.0f;
+		FUN_inline_At<float>(d, 0x60) = 1.0f;
+		FUN_inline_At<float>(d, 0x64) = 1.0f;
 		FUN_inline_At<float>(d, 0x68) = 1.0f;
 		FUN_inline_At<sFileName>(d, 0x6c) = g_wheelModels[0];
 		FUN_inline_At<unsigned int>(d, 0xec) = 0;
@@ -137,9 +141,9 @@ void cLegoCar::FUN_004a2f10()
 		FUN_inline_At<float>(d, 0xf4) = 0.0f;
 		FUN_inline_At<float>(d, 0xf8) = 0.0f;
 		FUN_inline_At<float>(d, 0xfc) = 0.0f;
-		FUN_inline_At<float>(d, 0x100) = 0.0f;
+		FUN_inline_At<float>(d, 0x100) = 1.0f;
 		FUN_inline_At<float>(d, 0x104) = 0.0f;
-		FUN_inline_At<float>(d, 0x108) = 0.0f;
+		FUN_inline_At<float>(d, 0x108) = 1.0f;
 		FUN_inline_At<float>(d, 0x10c) = 0.0f;
 		FUN_inline_At<float>(d, 0x110) = 0.0f;
 		FUN_inline_At<float>(d, 0x114) = 0.375f;
@@ -1984,4 +1988,24 @@ void cLegoCar::FUN_00445a80(int p_a, cUnk0x48* p_model)
 			}
 		}
 	}
+}
+
+void cLegoCar::VTable0x10(int p_a)
+{
+	((cLegoCarBody*) FUN_inline_MobileBody())->FUN_00445990(p_a);
+}
+
+int cLegoCar::VTable0x34(sContact* p_contact)
+{
+	return ((cLegoCarBody*) FUN_inline_MobileBody())->cLegoCarBody::VTable0x34((int) p_contact);
+}
+
+void cLegoCar::Body0x3c(int p_a, int p_b)
+{
+	((cLegoCarBody*) FUN_inline_MobileBody())->FUN_00444a00((sLegoCarContact*) p_a, (void*) p_b);
+}
+
+void cLegoCar::VTable0x4c()
+{
+	((cLegoCarBody*) FUN_inline_MobileBody())->cLegoCarBody::VTable0x4c();
 }

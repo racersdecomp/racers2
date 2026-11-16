@@ -65,6 +65,8 @@ extern sFeColour g_unk0x561714; // text colour
 // VTABLE: LEGORACERS2 0x530a10
 class cTextBox : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cTextBox(sObjectDesc* p_desc);
 	virtual ~cTextBox();
 	void FUN_004a2f10();           // slot 4: init
