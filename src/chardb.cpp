@@ -15,9 +15,9 @@ void cUnk0x554494::FUN_004a2f10()
 {
 	char path[256];
 	char word[256];
-	int list = 0;
+	int list;
 
-	do {
+	for (list = 0; list < 8; list++) {
 		char* buffer;
 		int size;
 		switch (list) {
@@ -137,7 +137,7 @@ void cUnk0x554494::FUN_004a2f10()
 					char* p = word + len - 6;
 					int found = 0;
 					do {
-						if ('/' < *p && *p < '{') {
+						if (*p >= '0' && *p <= 'z') {
 							p[1] = '\0';
 							found = 1;
 						}
@@ -221,9 +221,7 @@ void cUnk0x554494::FUN_004a2f10()
 		default:
 			m_unk0x458 = count;
 		}
-
-		list++;
-	} while (list <= 7);
+	}
 
 	cObject::FUN_004a2f10();
 }
