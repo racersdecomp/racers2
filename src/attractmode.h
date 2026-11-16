@@ -23,7 +23,7 @@ struct sModeObjectDesc {
 // name and the meaning of the states are guesses from behaviour. It is built by the game-mode
 // setup code (0x40739c) and stored in a global; it has no factory.
 // States: 0 idle off, 1 waiting for the timer, 2 demo running, 3 unused.
-// SIZE 0x68
+// SIZE 0x6c
 // VTABLE: LEGORACERS2 0x52f4c0
 class cAttractMode : public cObject {
 public:
@@ -45,6 +45,7 @@ public:
 	int m_demoIndex;    // 0x5c next entry of the demo table, 0 - 4
 	float m_timer;      // 0x60 seconds left
 	cOverlayText* m_text;   // 0x64
+	int m_unk0x68;          // 0x68 not used by this unit (the original allocates 0x6c bytes: 0x407250)
 };
 
 #endif // ATTRACTMODE_H

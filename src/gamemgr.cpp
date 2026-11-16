@@ -145,13 +145,49 @@ cGameManager::~cGameManager()
 {
 }
 
+// File-local helpers for FUN_004a2f10 (0x407250).
+
+// The shared empty function 0x479030; the original calls it on some freshly built objects.
+inline void FUN_inline_GmEmpty(void* p_this)
+{
+	((cSecondaryFXManager*) p_this)->cSecondaryFXManager::FUN_004aa790();
+}
+
+// A description whose header is copied in from a temporary (the original builds the header at one
+// fixed stack slot and copies it into each of these).
+struct sGmHeadDesc {
+	sGmHeadDesc(const sObjectDescHeader& p_head) : m_head(p_head) {}
+
+	sObjectDescHeader m_head; // 0x00
+};
+
+// The Bodypart Manager's description: the header and the eight part list file names (plain data:
+// the original calls no sFileName constructor for them, it copies eight named file names in).
+struct sGmBodyDesc {
+	sGmBodyDesc(const sObjectDescHeader& p_head, const sFileName& p_0, const sFileName& p_1, const sFileName& p_2,
+		const sFileName& p_3, const sFileName& p_4, const sFileName& p_5, const sFileName& p_6, const sFileName& p_7)
+		: m_head(p_head)
+	{
+		*(sFileName*) m_names[0] = p_0;
+		*(sFileName*) m_names[1] = p_1;
+		*(sFileName*) m_names[2] = p_2;
+		*(sFileName*) m_names[3] = p_3;
+		*(sFileName*) m_names[4] = p_4;
+		*(sFileName*) m_names[5] = p_5;
+		*(sFileName*) m_names[6] = p_6;
+		*(sFileName*) m_names[7] = p_7;
+	}
+
+	sObjectDescHeader m_head;  // 0x00
+	char m_names[8][0x80];     // 0x34
+};
+
 // FUNCTION: LEGORACERS2 0x407250
 void cGameManager::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
-		int busy = FUN_0042af30();
-		m_unk0x64 = (busy == 0);
-		if (busy != 0) {
+		m_unk0x64 = FUN_0042af30() == 0;
+		if (m_unk0x64 == 0) {
 			return;
 		}
 
@@ -171,6 +207,7 @@ void cGameManager::FUN_004a2f10()
 		g_overlayManager.FUN_004b3880((int) m_unk0x74);
 		FUN_0040a3d0();
 		m_unk0xcc = (cGmObj0xcc*) new cFontSet;
+		FUN_inline_GmEmpty(m_unk0xcc);
 
 		sObjectDescHeader pauseDesc(10, sName24("Pause Detector"), sName24(g_unk0x553888));
 		m_unk0x6c = new cGmPauseDetector((sObjectDesc*) &pauseDesc);
@@ -180,24 +217,25 @@ void cGameManager::FUN_004a2f10()
 		m_unk0x70->VTable0x00();
 		FUN_004af2f0(1)->VTable0x54("host0:..\\");
 
-		sFileName files[8];
-		files[0].FUN_004a23e0("game data\\characters\\heads\\heads.txt");
-		files[1].FUN_004a23e0("game data\\characters\\bodies\\torsos.txt");
-		files[2].FUN_004a23e0("game data\\characters\\bodies\\legs.txt");
-		files[3].FUN_004a23e0("game data\\characters\\heads\\faces.txt");
-		files[4].FUN_004a23e0("game data\\Aliens\\alien heads\\heads.txt");
-		files[5].FUN_004a23e0("game data\\Aliens\\alien bodies\\torsos.txt");
-		files[6].FUN_004a23e0("game data\\Ramas\\rama heads\\heads.txt");
-		files[7].FUN_004a23e0("game data\\Ramas\\Rama bodies\\torsos.txt");
-		sObjectDescHeader bodyDesc(2, sName24("Bodypart Manager"), sName24(g_unk0x553888));
-		m_unk0x9c = new cGmObj0x9c(&bodyDesc, files);
+		sFileName heads("game data\\characters\\heads\\heads.txt");
+		sFileName torsos("game data\\characters\\bodies\\torsos.txt");
+		sFileName legs("game data\\characters\\bodies\\legs.txt");
+		sFileName faces("game data\\characters\\heads\\faces.txt");
+		sFileName alienHeads("game data\\Aliens\\alien heads\\heads.txt");
+		sFileName alienTorsos("game data\\Aliens\\alien bodies\\torsos.txt");
+		sFileName ramaHeads("game data\\Ramas\\rama heads\\heads.txt");
+		sFileName ramaTorsos("game data\\Ramas\\Rama bodies\\torsos.txt");
+		sGmBodyDesc bodyDesc(sObjectDescHeader(2, sName24("Bodypart Manager"), sName24(g_unk0x553888)), heads, torsos,
+			legs, faces, alienHeads, alienTorsos, ramaHeads, ramaTorsos);
+		m_unk0x9c = new cGmObj0x9c(&bodyDesc.m_head, (const sFileName*) bodyDesc.m_names);
 		m_unk0x9c->m_flags |= 0x400000;
 		m_unk0x9c->FUN_004a2f10();
 
 		m_unk0x90 = (sUnk0x554488*) new cGmObj0x90;
 		m_unk0x8c = new cSaveGame;
+		FUN_inline_GmEmpty(m_unk0x8c);
 
-		sObjectDescHeader secondaryDesc(2, sName24("Secondary Manager"), sName24(g_unk0x553888));
+		sGmHeadDesc secondaryDesc(sObjectDescHeader(2, sName24("Secondary Manager"), sName24(g_unk0x553888)));
 		m_unk0x78 = new cHudResources((sObjectDesc*) &secondaryDesc);
 		m_unk0x78->m_flags |= 0x400000;
 		m_unk0x78->FUN_004a2f10();
@@ -212,32 +250,32 @@ void cGameManager::FUN_004a2f10()
 		m_unk0xc4->m_flags |= 0x400000;
 		m_unk0xc4->FUN_004a2f10();
 
-		sObjectDescHeader battleDesc(2, sName24("Battle Manager"), sName24(g_unk0x553888));
-		m_unk0x80 = new cBattleManager(&battleDesc);
+		sGmHeadDesc battleDesc(sObjectDescHeader(2, sName24("Battle Manager"), sName24(g_unk0x553888)));
+		m_unk0x80 = new cBattleManager(&battleDesc.m_head);
 		m_unk0x80->m_flags |= 0x400000;
 		m_unk0x80->FUN_004a2f10();
 
-		sObjectDescHeader foyerDesc(2, sName24("Foyer Manager"), sName24(g_unk0x553888));
+		sGmHeadDesc foyerDesc(sObjectDescHeader(2, sName24("Foyer Manager"), sName24(g_unk0x553888)));
 		m_unk0x84 = new cUnk0x55447c((sObjectDesc*) &foyerDesc);
 		m_unk0x84->m_flags |= 0x400000;
 		m_unk0x84->FUN_004a2f10();
 
-		sObjectDescHeader textBoxDesc(2, sName24("Text Box Manager"), sName24(g_unk0x553888));
+		sGmHeadDesc textBoxDesc(sObjectDescHeader(2, sName24("Text Box Manager"), sName24(g_unk0x553888)));
 		m_unk0x94 = new cUnk0x55448c((sObjectDesc*) &textBoxDesc);
 		m_unk0x94->m_flags |= 0x400000;
 		m_unk0x94->FUN_004a2f10();
 
-		sObjectDescHeader npcDesc(2, sName24("NPC Text Manager"), sName24(g_unk0x553888));
+		sGmHeadDesc npcDesc(sObjectDescHeader(2, sName24("NPC Text Manager"), sName24(g_unk0x553888)));
 		m_unk0x98 = new cVoicePlayer((sObjectDesc*) &npcDesc);
 		m_unk0x98->m_flags |= 0x400000;
 		m_unk0x98->FUN_004a2f10();
 
-		sObjectDescHeader fxDesc(2, sName24("SecondaryFX Manager"), sName24(g_unk0x553888));
+		sGmHeadDesc fxDesc(sObjectDescHeader(2, sName24("SecondaryFX Manager"), sName24(g_unk0x553888)));
 		m_unk0xa8 = new cSecondaryFXManager((sObjectDesc*) &fxDesc);
 		m_unk0xa8->m_flags |= 0x400000;
 		m_unk0xa8->FUN_004a2f10();
 
-		sObjectDescHeader menuDesc(10, sName24("Menu Manager"), sName24(g_unk0x553888));
+		sGmHeadDesc menuDesc(sObjectDescHeader(10, sName24("Menu Manager"), sName24(g_unk0x553888)));
 		m_unk0xb0 = new cFrontEnd((sObjectDesc*) &menuDesc);
 		m_unk0xb0->m_flags |= 0x400000;
 		m_unk0xb0->FUN_004a2f10();
@@ -245,7 +283,7 @@ void cGameManager::FUN_004a2f10()
 		m_unk0xb4 = new cGmObj0xb4;
 		m_unk0xb4->VTable0x00();
 
-		sObjectDescHeader networkDesc(2, sName24("Network App Layer"), sName24(g_unk0x553888));
+		sGmHeadDesc networkDesc(sObjectDescHeader(2, sName24("Network App Layer"), sName24(g_unk0x553888)));
 		m_unk0xb8 = (cGmObj0xb8*) new cNetSession((sObjectDesc*) &networkDesc);
 		m_unk0xb8->m_flags |= 0x400000;
 		m_unk0xb8->FUN_004a2f10();
@@ -257,14 +295,15 @@ void cGameManager::FUN_004a2f10()
 		// One record per player, copied out of the game data (0x344 bytes apart from 0x4c).
 		sGmPlayerRec** slot = m_unk0x110;
 		for (int offset = 0; offset < 0x1a20; offset += 0x344) {
-			sObjectDescHeader emptyDesc(2, sName24("EMPTY"), sName24(g_unk0x553888));
-			*slot = new sGmPlayerRec(emptyDesc, (const int*) ((char*) g_unk0x53e3c0 + offset + 0x4c));
+			*slot = new sGmPlayerRec(sObjectDescHeader(2, sName24("EMPTY"), sName24(g_unk0x553888)),
+				(const int*) ((char*) g_unk0x53e3c0 + offset + 0x4c));
 			slot++;
 		}
 
 		m_unk0xd4 = new cUnk0x4338c0;
+		FUN_inline_GmEmpty(m_unk0xd4);
 
-		sObjectDescHeader printerDesc(2, sName24("ScreenPrinter"), sName24(g_unk0x553888));
+		sGmHeadDesc printerDesc(sObjectDescHeader(2, sName24("ScreenPrinter"), sName24(g_unk0x553888)));
 		m_unk0x9bdc = new cScreenPrinter((sObjectDesc*) &printerDesc);
 		m_unk0x9bdc->m_flags |= 0x400000;
 		m_unk0x9bdc->FUN_004a2f10();
