@@ -482,13 +482,11 @@ void cFxTrail::VTable0x08()
 	*(unsigned int*) col1 = m_unk0xabc;
 	*(unsigned int*) col2 = m_unk0xac0;
 	unsigned int v = FUN_inline_FxFloatToInt(fade);
-	if ((v & 0x80000000) == 0) {
-		if (v > 0xff) {
-			v = 0xff;
-		}
-	}
-	else {
+	if ((v & 0x80000000) != 0) {
 		v = 0;
+	}
+	else if (v > 0xff) {
+		v = 0xff;
 	}
 
 	col1[2] = (unsigned char) (col1[2] * v >> 8);
@@ -496,13 +494,11 @@ void cFxTrail::VTable0x08()
 	col1[0] = (unsigned char) (col1[0] * v >> 8);
 	col1[3] = (unsigned char) (col1[3] * v >> 8);
 	v = FUN_inline_FxFloatToInt(fade);
-	if ((v & 0x80000000) == 0) {
-		if (v > 0xff) {
-			v = 0xff;
-		}
-	}
-	else {
+	if ((v & 0x80000000) != 0) {
 		v = 0;
+	}
+	else if (v > 0xff) {
+		v = 0xff;
 	}
 
 	col2[2] = (unsigned char) (col2[2] * v >> 8);
