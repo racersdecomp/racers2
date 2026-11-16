@@ -453,6 +453,32 @@ void cGameManager::FUN_0045ee30(int p_a)
 	}
 }
 
+// PORTAL helpers: a vector built from three floats (copied out of a temporary) and a colour set from
+// a temporary.
+struct sFxVec3C : public sVec3 {
+	sFxVec3C(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
+struct sFxColourC : public sMaterialColourValue {
+	sFxColourC(float p_r, float p_g, float p_b, float p_a)
+	{
+		m_r = p_r;
+		m_g = p_g;
+		m_b = p_b;
+		m_a = p_a;
+	}
+};
+
+inline void FUN_inline_FxSetColour(sMaterialColourValue* p_dst, float p_r, float p_g, float p_b, float p_a)
+{
+	*p_dst = sFxColourC(p_r, p_g, p_b, p_a);
+}
+
 // PORTAL: on use, re-maps the texture coordinates of every mesh that uses a material called
 // "PORTAL" in the instance being drawn (fitted to the mesh's extent, rotated and zoomed over
 // time); mode 1 animates the angles; mode 2 sets the material defaults.
@@ -466,132 +492,112 @@ int FUN_0045ee90(sUnk0x4c06d0* p_material, int p_mode)
 	static sFxVec3Raw s_axis0;
 	static sFxVec3Raw s_axis1;
 
-	if (p_mode != 0) {
-		if (p_mode == 1) {
-			s_angles.m_z = s_angles.m_z + c_unk0x532594;
-			s_matrix0.FUN_004a4f60(s_angles);
-			sVec3 spin;
-			spin.m_z = s_angles.m_z * c_unk0x5325a8;
-			spin.m_x = 0.0f;
-			spin.m_y = 0.0f;
-			s_matrix1.FUN_004a4f60(spin);
-			s_axis0.m_x = s_matrix1.m_m[0][0];
-			s_axis0.m_y = s_matrix1.m_m[1][0];
-			s_axis0.m_z = s_matrix1.m_m[2][0];
-			s_axis1.m_x = s_matrix1.m_m[0][1];
-			s_axis1.m_y = s_matrix1.m_m[1][1];
-			s_axis1.m_z = s_matrix1.m_m[2][1];
-			float twoPi = g_pi + g_pi;
-			g_unk0x570c34 = twoPi / (float) (int) (g_unk0x579140 * 8) + g_unk0x570c34;
-			g_unk0x570c38 = twoPi / (float) (int) (g_unk0x579140 * 10) + g_unk0x570c38;
-			g_unk0x570c3c = twoPi / (float) (int) (g_unk0x579140 * 14) + g_unk0x570c3c;
-			g_unk0x543640 = (((0.5f * (float) sin(g_unk0x570c34 * 0.5f)) + 0.5f) * 0.8f) + 0.1f;
-			g_unk0x570c40 = (0.5f * (float) sin(g_unk0x570c38)) * (1.0f - g_unk0x543640);
-			g_unk0x570c44 = (0.5f * (float) sin(g_unk0x570c3c)) * (1.0f - g_unk0x543640);
-			p_material->m_unk0x44 = (float) sin(g_unk0x570c34) * 0.2f + 0.4f;
-			return 1;
+	if (p_mode == 0) {
+		char name[] = "PORTAL";
+		cUnk0x549dfcView* renderer = g_renderer;
+		cModel* model = renderer->m_unk0x4cc->m_unk0x08;
+		int groups = model->m_numGroups;
+		if (0 < groups) {
+			int offset = 0;
+			do {
+				sModelGroup* g = (sModelGroup*) ((char*) model->m_groups + offset);
+				sModelMesh* mesh = g->m_meshes;
+				int count = g->m_numMeshes;
+				if (0 < count) {
+					do {
+						sUnk0x4c06d0* material = g_renderer->FUN_004c06d0(mesh->m_unk0x04);
+						if (material != 0 && strcmp(&material->m_unk0x4c, name) == 0) {
+							cVertexBufferView* vb = mesh->m_unk0x0c;
+							mesh->m_unk0x06 |= 0x20;
+							if (vb->VTable0x04(0, 0, 0, 0) == 1) {
+								vb->VTable0x4c(0);
+								sVec3 min = sFxVec3C(2147483648.0f, 2147483648.0f, 2147483648.0f);
+								sVec3 max = sFxVec3C(-2147483648.0f, -2147483648.0f, -2147483648.0f);
+								int n = vb->VTable0x30();
+								if (0 < n) {
+									do {
+										sVec3* p = vb->VTable0x58();
+										if (min.m_x > p->m_x) {
+											min.m_x = p->m_x;
+										}
+										if (min.m_y > p->m_y) {
+											min.m_y = p->m_y;
+										}
+										if (min.m_z > p->m_z) {
+											min.m_z = p->m_z;
+										}
+										p = vb->VTable0x58();
+										if (max.m_x < p->m_x) {
+											max.m_x = p->m_x;
+										}
+										if (max.m_y < p->m_y) {
+											max.m_y = p->m_y;
+										}
+										if (max.m_z < p->m_z) {
+											max.m_z = p->m_z;
+										}
+										vb->VTable0x50();
+										n--;
+									} while (n != 0);
+								}
+								max -= min;
+								max.m_x = 1.0f / max.m_x;
+								max.m_y = 1.0f / max.m_y;
+								vb->VTable0x4c(0);
+								n = vb->VTable0x30();
+								if (0 < n) {
+									do {
+										float t[2];
+										t[0] = (((vb->VTable0x58()->m_x - min.m_x) * max.m_x - 0.5f) + g_unk0x570c40) * g_unk0x543640;
+										t[1] = (((vb->VTable0x58()->m_y - min.m_y) * max.m_y - 0.5f) + g_unk0x570c44) * g_unk0x543640;
+										float uv[2];
+										uv[0] = s_axis0.m_x * t[0] + t[1] * s_axis0.m_y + 0.5f;
+										uv[1] = s_axis1.m_x * t[0] + t[1] * s_axis1.m_y + 0.5f;
+										vb->VTable0x90(0, uv);
+										vb->VTable0x50();
+										n--;
+									} while (n != 0);
+								}
+								vb->VTable0x08(1);
+							}
+						}
+						mesh++;
+						count--;
+					} while (count != 0);
+				}
+				offset += sizeof(sModelGroup);
+				groups--;
+			} while (groups != 0);
 		}
-		if (p_mode == 2) {
-			sMaterialColourValue zero;
-			zero.m_r = 0.0f;
-			zero.m_g = 0.0f;
-			zero.m_b = 0.0f;
-			zero.m_a = 0.0f;
-			p_material->m_diffuse = zero;
-			p_material->m_unk0x44 = 0.4f;
-			p_material->m_unk0x48 = 1;
-			p_material->m_ambient = zero;
-			p_material->m_specular = zero;
-			sMaterialColourValue emissive;
-			emissive.m_r = 0.7f;
-			emissive.m_g = 0.7f;
-			emissive.m_b = 0.7f;
-			emissive.m_a = 0.7f;
-			p_material->m_emissive = emissive;
-		}
+		renderer = g_renderer;
+		renderer->VTable0x168(1, &s_matrix0, &s_offset);
+		g_renderer->VTable0x168(9, &s_matrix0, &s_offset);
 		return 1;
 	}
-
-	char name[8] = "PORTAL";
-	cUnk0x549dfcView* renderer = g_renderer;
-	cModel* model = renderer->m_unk0x4cc->m_unk0x08;
-	int groups = model->m_numGroups;
-	if (0 < groups) {
-		int group = 0;
-		do {
-			sModelGroup* g = (sModelGroup*) ((char*) model->m_groups + group * sizeof(sModelGroup));
-			int count = g->m_numMeshes;
-			if (0 < count) {
-				sModelMesh* mesh = g->m_meshes;
-				do {
-					sUnk0x4c06d0* material = g_renderer->FUN_004c06d0(mesh->m_unk0x04);
-					if (material != 0 && strcmp(&material->m_unk0x4c, name) == 0) {
-						cVertexBufferView* vb = mesh->m_unk0x0c;
-						*(unsigned char*) &mesh->m_flags |= 0x20;
-						if (vb->VTable0x04(0, 0, 0, 0) == 1) {
-							vb->VTable0x4c(0);
-							float minx = 2147483648.0f;
-							float miny = 2147483648.0f;
-							float minz = 2147483648.0f;
-							float maxx = -2147483648.0f;
-							float maxy = -2147483648.0f;
-							float maxz = -2147483648.0f;
-							int n = vb->VTable0x30();
-							if (0 < n) {
-								do {
-									sVec3* p = vb->VTable0x58();
-									if (p->m_x < minx) {
-										minx = p->m_x;
-									}
-									if (p->m_y < miny) {
-										miny = p->m_y;
-									}
-									if (p->m_z < minz) {
-										minz = p->m_z;
-									}
-									p = vb->VTable0x58();
-									if (maxx < p->m_x) {
-										maxx = p->m_x;
-									}
-									if (maxy < p->m_y) {
-										maxy = p->m_y;
-									}
-									if (maxz < p->m_z) {
-										maxz = p->m_z;
-									}
-									vb->VTable0x50();
-									n--;
-								} while (n != 0);
-							}
-							float scaleX = 1.0f / (maxx - minx);
-							float scaleY = 1.0f / (maxy - miny);
-							vb->VTable0x4c(0);
-							n = vb->VTable0x30();
-							if (0 < n) {
-								do {
-									float u = (((vb->VTable0x58()->m_x - minx) * scaleX - 0.5f) + g_unk0x570c40) * g_unk0x543640;
-									float w = (((vb->VTable0x58()->m_y - miny) * scaleY - 0.5f) + g_unk0x570c44) * g_unk0x543640;
-									float uv[2];
-									uv[0] = s_axis0.m_x * u + w * s_axis0.m_y + 0.5f;
-									uv[1] = s_axis1.m_x * u + w * s_axis1.m_y + 0.5f;
-									vb->VTable0x90(0, uv);
-									vb->VTable0x50();
-									n--;
-								} while (n != 0);
-							}
-							vb->VTable0x08(1);
-						}
-					}
-					mesh++;
-					count--;
-				} while (count != 0);
-			}
-			group++;
-		} while (group != groups);
+	if (p_mode == 1) {
+		s_angles.m_z += c_unk0x532594;
+		s_matrix0.FUN_004a4f60(s_angles);
+		s_matrix1.FUN_004a4f60(sFxVec3C(0.0f, 0.0f, s_angles.m_z * c_unk0x5325a8));
+		s_axis0.FUN_inline_Set(s_matrix1.m_m[0][0], s_matrix1.m_m[1][0], s_matrix1.m_m[2][0]);
+		s_axis1.FUN_inline_Set(s_matrix1.m_m[0][1], s_matrix1.m_m[1][1], s_matrix1.m_m[2][1]);
+		float twoPi = g_pi + g_pi;
+		g_unk0x570c34 = twoPi / (float) (int) (g_unk0x579140 * 8) + g_unk0x570c34;
+		g_unk0x570c38 = twoPi / (float) (int) (g_unk0x579140 * 10) + g_unk0x570c38;
+		g_unk0x570c3c = twoPi / (float) (int) (g_unk0x579140 * 14) + g_unk0x570c3c;
+		g_unk0x543640 = (((0.5f * (float) sin(g_unk0x570c34 * 0.5f)) + 0.5f) * 0.8f) + 0.1f;
+		g_unk0x570c40 = (0.5f * (float) sin(g_unk0x570c38)) * (1.0f - g_unk0x543640);
+		g_unk0x570c44 = (0.5f * (float) sin(g_unk0x570c3c)) * (1.0f - g_unk0x543640);
+		p_material->m_unk0x44 = (float) sin(g_unk0x570c34) * 0.2f + 0.4f;
+		return 1;
 	}
-	renderer = g_renderer;
-	renderer->VTable0x168(1, &s_matrix0, &s_axis0);
-	g_renderer->VTable0x168(9, &s_matrix0, &s_axis0);
+	if (p_mode == 2) {
+		FUN_inline_FxSetColour(&p_material->m_diffuse, 0.0f, 0.0f, 0.0f, 0.0f);
+		p_material->m_unk0x44 = 0.4f;
+		p_material->m_unk0x48 = 1;
+		FUN_inline_FxSetColour(&p_material->m_ambient, 0.0f, 0.0f, 0.0f, 0.0f);
+		FUN_inline_FxSetColour(&p_material->m_specular, 0.0f, 0.0f, 0.0f, 0.0f);
+		FUN_inline_FxSetColour(&p_material->m_emissive, 0.7f, 0.7f, 0.7f, 0.7f);
+	}
 	return 1;
 }
 
