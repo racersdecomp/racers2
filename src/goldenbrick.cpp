@@ -20,6 +20,9 @@ extern float g_unk0x579114; // frame time step (texture.h)
 // 0x43b450/0x43b460 (the float globals below), 0x43b480/0x43b490 (the factory).
 
 // This unit's own constants (in .rdata at 0x530eb4 - 0x530ed8; they are loaded, not folded).
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x530ea8
+static const float c_pi = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x530eb4
 const float c_unk0x530eb4 = 0.8f;
 // GLOBAL: LEGORACERS2 0x530eb8
@@ -99,49 +102,20 @@ void cGoldenBrick::FUN_004a2f10()
 		if (((cSaveGame*) g_unk0x554484)->FUN_004111b0((cSaveTracked*) this)) {
 			FUN_0043c140(1);
 
-			sVec3 zero;
-			zero.m_x = 0.0f;
-			zero.m_y = 0.0f;
-			zero.m_z = 0.0f;
-			sQuat identity;
-			identity.m_x = 0.0f;
-			identity.m_y = 0.0f;
-			identity.m_z = 0.0f;
-			identity.m_w = 1.0f;
-			m_inst = new cUnk0x48(this, sFileName(g_unk0x553888), zero, identity, 0);
+			m_inst = new cUnk0x48(this, g_unk0x553888, sVec3C(0.0f, 0.0f, 0.0f), sQuatC(0.0f, 0.0f, 0.0f, 1.0f), 0);
 
-			char name[0x30];
-			memcpy(name, "game data\\common\\models\\Pickups\\gbshard_01.MD2", 0x2f);
-
-			int i;
-			cModel** shard = m_shards;
-			for (i = 1; i < 3; i++, shard++) {
-				name[40] = (char) (i / 10) + '0';
-				name[41] = (char) (i % 10) + '0';
-				*shard = cModel::FUN_004a7d40(name, 0, 0, 0);
+			char name[] = "game data\\common\\models\\Pickups\\gbshard_01.MD2";
+			for (int i = 0; i < 2; i++) {
+				name[40] = (char) ((i + 1) / 10) + '0';
+				name[41] = (char) ((i + 1) % 10) + '0';
+				m_shards[i] = cModel::FUN_004a7d40(name, 0, 0, 0);
 			}
 
-			m_rot.m_x = 0.0f;
-			m_rot.m_y = 0.0f;
-			m_rot.m_z = 0.0f;
-			m_rot.m_w = 1.0f;
+			m_rot = sQuatC(0.0f, 0.0f, 0.0f, 1.0f);
 			m_counter = 0;
-
-			sVec3 axis;
-			axis.m_x = 0.0f;
-			axis.m_y = 1.0f;
-			axis.m_z = 0.0f;
-			FUN_0043c1a0(&m_spin, &axis, (g_pi + g_pi) * (1.0f / 6.0f));
-
-			axis.m_x = 0.0f;
-			axis.m_y = -1.0f;
-			axis.m_z = 0.0f;
-			FUN_0043c1a0(&m_step, &axis, (((c_unk0x530ec4 * g_pi) + (c_unk0x530ec4 * g_pi)) * (1.0f / 60.0f)) * g_unk0x5790d0);
-
-			axis.m_x = 1.0f;
-			axis.m_y = 0.0f;
-			axis.m_z = 0.0f;
-			FUN_0043c1a0(&m_tilt, &axis, g_unk0x56cc00);
+			FUN_0043c1a0(&m_spin, &sVec3C(0.0f, 1.0f, 0.0f), (c_pi + c_pi) * (1.0f / 6.0f));
+			FUN_0043c1a0(&m_step, &sVec3C(0.0f, -1.0f, 0.0f), (((c_unk0x530ec4 * c_pi) + (c_unk0x530ec4 * c_pi)) * (1.0f / 60.0f)) * g_unk0x5790d0);
+			FUN_0043c1a0(&m_tilt, &sVec3C(1.0f, 0.0f, 0.0f), g_unk0x56cc00);
 		}
 		else {
 			FUN_00439b50(0);
@@ -151,7 +125,8 @@ void cGoldenBrick::FUN_004a2f10()
 		m_spawnInterval = 20.0f;
 		m_head = 0;
 		m_count = 0x55;
-		m_nodes = (sUnk0x67a318Node**) cMemManager::GetInstance()->Alloc(m_count * 4, "Golden brick dust particles");
+		cMemManager* mm = cMemManager::GetInstance();
+		m_nodes = (sUnk0x67a318Node**) mm->Alloc(m_count * 4, "Golden brick dust particles");
 		int j;
 		for (j = 0; j < m_count; j++) {
 			m_nodes[j] = 0;
@@ -214,8 +189,8 @@ int cGoldenBrick::VTable0x18(float p_time)
 		}
 
 		m_angle = g_unk0x56cbf0 * p_time + m_angle;
-		if (m_angle > g_pi * 2.0f) {
-			m_angle -= g_pi * 2.0f;
+		if (m_angle > c_pi * 2.0f) {
+			m_angle -= c_pi * 2.0f;
 		}
 
 		m_spawnTimer = g_unk0x579114 + m_spawnTimer;
