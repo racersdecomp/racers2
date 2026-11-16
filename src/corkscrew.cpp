@@ -470,6 +470,7 @@ int cCorkscrew::VTable0x18(float p_time)
 {
 	int result = cWeapon::VTable0x18(p_time);
 	cCorkInputDevice* device;
+	sMatrix33 ownerMat;
 
 	m_unk0x190->FUN_0044a4f0(0);
 
@@ -512,7 +513,6 @@ int cCorkscrew::VTable0x18(float p_time)
 		sVec3* pos = &m_pos;
 		*pos = m_unk0x1d0;
 
-		sMatrix33 ownerMat;
 		ownerMat.FUN_004a4d30(m_unk0x190->VTable0x58());
 		pos->FUN_004a4e00(ownerMat);
 
@@ -533,19 +533,17 @@ int cCorkscrew::VTable0x18(float p_time)
 		CS_F32(0x100) = p_time * m_unk0x1c4.m_x + CS_F32(0x100);
 		CS_F32(0x104) = p_time * m_unk0x1c4.m_y + CS_F32(0x104);
 		CS_F32(0x108) = p_time * m_unk0x1c4.m_z + CS_F32(0x108);
-		float k = CS_F32(0x17c);
-		m_unk0xc0.m_x = k * CS_F32(0x100);
-		m_unk0xc0.m_y = k * CS_F32(0x104);
-		m_unk0xc0.m_z = k * CS_F32(0x108);
+		sVec3* vel = &m_unk0xc0;
+		FUN_inline_CorkScale(vel, &CS_V3(0x100), CS_F32(0x17c));
 		m_unk0x1a0 = 3;
-		m_unk0x20c = m_unk0xc0;
+		m_unk0x20c = *vel;
 		m_unk0x1a4 = 0;
 
 		sVec3 probe = m_pos;
-		probe.m_x = p_time * m_unk0xc0.m_x + probe.m_x;
-		probe.m_y = p_time * m_unk0xc0.m_y + probe.m_y;
-		probe.m_z = p_time * m_unk0xc0.m_z + probe.m_z;
-		m_unk0x208->FUN_0048d8d0(&probe, &m_unk0x1ac, &m_unk0xc0);
+		probe.m_x = p_time * vel->m_x + probe.m_x;
+		probe.m_y = p_time * vel->m_y + probe.m_y;
+		probe.m_z = p_time * vel->m_z + probe.m_z;
+		m_unk0x208->FUN_0048d8d0(&probe, &m_unk0x1ac, vel);
 	}
 		// fall through
 	case 3: {
@@ -566,27 +564,19 @@ int cCorkscrew::VTable0x18(float p_time)
 		dir->FUN_004a4e00(mat);
 		dir->FUN_004a4c80();
 
-		float m2 = mat.m_m[0][2];
-		float m5 = mat.m_m[1][2];
-		float m8 = mat.m_m[2][2];
+		sVec3 col;
+		col.m_x = mat.m_m[0][2];
+		col.m_y = mat.m_m[1][2];
+		col.m_z = mat.m_m[2][2];
 		sVec3 side;
-		side.m_x = m8 * dir->m_y - m5 * dir->m_z;
-		side.m_y = m2 * dir->m_z - m8 * dir->m_x;
-		side.m_z = m5 * dir->m_x - m2 * dir->m_y;
+		side.FUN_inline_Cross(*dir, col);
 		side.FUN_004a4c80();
 
-		float cz = side.m_x * dir->m_y - side.m_y * dir->m_x;
-		float cx = side.m_y * dir->m_z - side.m_z * dir->m_y;
-		float cy = side.m_z * dir->m_x - side.m_x * dir->m_z;
-		mat.m_m[0][0] = side.m_x;
-		mat.m_m[1][0] = side.m_y;
-		mat.m_m[2][0] = side.m_z;
-		mat.m_m[0][1] = dir->m_x;
-		mat.m_m[1][1] = dir->m_y;
-		mat.m_m[2][1] = dir->m_z;
-		mat.m_m[0][2] = cx;
-		mat.m_m[1][2] = cy;
-		mat.m_m[2][2] = cz;
+		sVec3 up;
+		up.FUN_inline_Cross(side, *dir);
+		FUN_inline_CorkColumn(mat, 0, side.m_x, side.m_y, side.m_z);
+		FUN_inline_CorkColumn(mat, 1, dir->m_x, dir->m_y, dir->m_z);
+		FUN_inline_CorkColumn(mat, 2, up.m_x, up.m_y, up.m_z);
 
 		sQuat rot;
 		rot.FUN_004a55f0(mat);
@@ -624,11 +614,7 @@ int cCorkscrew::VTable0x18(float p_time)
 			((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->FUN_00473f80(&m_pos, 1.0f);
 
 			if (m_unk0x1a4 && g_unk0x549dfc->m_unk0x4d0 >= 4) {
-				sVec3 spark;
-				spark.m_x = m_pos.m_x;
-				spark.m_y = m_pos.m_y + 1.0f;
-				spark.m_z = m_pos.m_z;
-				((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->FUN_004741d0(&spark, 1.0f, 0x10);
+				((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->FUN_004741d0(&sVec3C(m_pos.m_x, m_pos.m_y + 1.0f, m_pos.m_z), 1.0f, 0x10);
 			}
 
 			m_unk0x5ac[2]->VTable0x34();
