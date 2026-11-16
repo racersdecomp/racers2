@@ -848,6 +848,20 @@ inline sMaterialColour FUN_inline_MaterialColour(unsigned char p_r, unsigned cha
 	return c;
 }
 
+// The layer add of sModelMeshLayers with the layer given field by field (the original stores the fields
+// straight into the slot).
+inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
+{
+	if (p_layers->m_count < 4) {
+		sUnk0x08* layer = &p_layers->m_layers[p_layers->m_count++];
+		layer->m_unk0x00 = p_id;
+		layer->m_unk0x04.m_unk0x00 = p_texture;
+		layer->m_unk0x04.m_unk0x02 = p_a;
+		layer->m_unk0x04.m_unk0x03 = p_b;
+		p_layers->m_mask |= 1 << p_id;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4c9fa0
 void cTerrain2::FUN_004c9fa0(cFile* p_file)
 {
@@ -961,21 +975,16 @@ void cTerrain2::FUN_004c9fa0(cFile* p_file)
 	slot = m_meshes;
 	int n = 0x100;
 	do {
+		slot->m_mesh.m_unk0x02 = (short) vertexCount;
+		slot->m_mesh.m_unk0x00 = (short) quadCount;
+		slot->m_mesh.m_unk0x04 = (short) m_unk0x4a10;
 		sModelMesh* mesh = &slot->m_mesh;
-		mesh->m_unk0x02 = (short) vertexCount;
-		mesh->m_unk0x00 = (short) quadCount;
-		mesh->m_unk0x04 = (short) m_unk0x4a10;
 		mesh->m_unk0x0c = g_renderer->VTable0x44(0xb, (unsigned short) mesh->m_unk0x02, 1, 0);
 		mesh->m_unk0x10 = ib;
 		mesh->m_layers.m_mask = 0;
 		mesh->m_layers.m_count = 0;
 		mesh->m_layers.m_unk0x07 = 1;
-		sUnk0x08 layer;
-		layer.m_unk0x00 = 0;
-		layer.m_unk0x04.m_unk0x00 = (short) m_unk0x4a14;
-		layer.m_unk0x04.m_unk0x02 = 0;
-		layer.m_unk0x04.m_unk0x03 = 0;
-		mesh->m_layers.FUN_inline_Add(layer);
+		FUN_inline_AddLayer(&mesh->m_layers, 0, m_unk0x4a14, 0, 0);
 
 		cVertexBufferView* vb = mesh->m_unk0x0c;
 		vb->VTable0x04(0, 0, 1, 0);
