@@ -449,8 +449,11 @@ void cPickupManager::FUN_004906a0(cObject* p_racer, int p_type)
 void cPickupManager::FUN_004906f0(float* p_out, sPickupRacer* p_racer)
 {
 	int i;
+	// The pointer loop has two value-numbering temps more than `p_out[i]`, which puts `p_out + 12` at
+	// an id that makes c2 load p_out[3] first in the += below (vc6_numbering 10).
+	float* out = p_out;
 	for (i = 0; i < 7; i++) {
-		p_out[i] = 0.0f;
+		*out++ = 0.0f;
 	}
 
 	switch (g_unk0x53e3c0->m_unk0x08) {
@@ -485,9 +488,8 @@ void cPickupManager::FUN_004906f0(float* p_out, sPickupRacer* p_racer)
 		}
 
 		if (p_racer->m_unk0x68 == 2) {
-			float spare = p_out[1];
+			p_out[3] += p_out[1];
 			p_out[1] = 0.0f;
-			p_out[3] += spare;
 		}
 	}
 	}
