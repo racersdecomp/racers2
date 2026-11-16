@@ -123,14 +123,7 @@ void cWaterCourse::FUN_004a2f10()
 	m_texture0 = -1;
 	m_frame = 0;
 
-	sWaterSegment* segments = (sWaterSegment*) operator new(count * 0x3c);
-	if (segments) {
-		for (int i = 0; i < count; i++) {
-			segments[i].FUN_00500d20();
-		}
-	}
-
-	m_segments = segments;
+	m_segments = new sWaterSegment[count];
 	m_material = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c0770((sMaterialInfo*) m_desc.m_colour0, 1);
 	if (m_desc.m_texture0.m_name[0]) {
 		m_texture0 = g_renderer->FUN_004c0b70(m_desc.m_texture0.m_name, 0, -1, 1, 1);
@@ -188,7 +181,7 @@ void cWaterCourse::FUN_004a2f10()
 			p += 3;
 		}
 
-		memcpy(pathIndices->m_unk0x14, temp, size);
+		FUN_inline_Memcpy(pathIndices->m_unk0x14, temp, size);
 		pathIndices->m_unk0x14 = (short*) ((char*) pathIndices->m_unk0x14 + size);
 		cMemManager::GetInstance()->Free(temp);
 		pathIndices->VTable0x08(1, 1);
@@ -295,7 +288,7 @@ void cWaterCourse::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x500d20
-sWaterSegment& sWaterSegment::FUN_00500d20()
+sWaterSegment::sWaterSegment()
 {
 	m_vertices = 0;
 	m_heights = 0;
@@ -304,7 +297,6 @@ sWaterSegment& sWaterSegment::FUN_00500d20()
 	m_offset = 0;
 	m_radius = 0.0f;
 	m_built = 0;
-	return *this;
 }
 
 // FUNCTION: LEGORACERS2 0x500d40

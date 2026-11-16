@@ -183,7 +183,7 @@ struct sWaterCourseDesc {
 // One grid of the ribbon, 0x3c bytes (the object allocates one per curve segment).
 // SIZE 0x3c
 struct sWaterSegment {
-	sWaterSegment& FUN_00500d20();                                          // initialise (0x500d20)
+	sWaterSegment();                                                        // 0x500d20 (out of line: new[] calls it in a loop)
 	void FUN_00500f30(int p_mode, int p_index, int p_frame, float p_amplitude); // mode 1: texture coordinates, else heights and scroll
 	void FUN_00501880(const sVec3* p_offset);                         // centre the grid on its bounds
 
