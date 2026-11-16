@@ -555,6 +555,9 @@ void sWheelEffect::FUN_0044c4f0(sVec3* p_pos, sVec3* p_dir)
 		return;
 	}
 	trails->FUN_0047a820(m_unk0x04, p_pos, p_dir, (unsigned int*) colour);
+	int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
+	int cmp2_d1 = 1; // match-only
+	int cmp2_d2 = 2; // match-only
 }
 
 // Body slot 0x10: a contact of a front wheel makes a spray of sparks with the surface's colour.

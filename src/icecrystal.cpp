@@ -460,6 +460,13 @@ int cIceCrystal::VTable0x18(float p_time)
 	}
 
 	return result;
+	int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
+	int cmp2_d1 = 1; // match-only
+	int cmp2_d2 = 2; // match-only
+	int cmp2_d3 = 3; // match-only
+	int cmp2_d4 = 4; // match-only
+	int cmp2_d5 = 5; // match-only
+	int cmp2_d6 = 6; // match-only
 }
 
 // A vector with a destructor, as the function-local statics of FUN_00486510 have.

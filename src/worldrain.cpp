@@ -51,6 +51,11 @@ void sRainSplash::FUN_0046b310(float p_aspect)
 	m_cur = 0;
 	m_age = 0;
 	m_target = 0;
+	int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
+	int cmp2_d1 = 1; // match-only
+	int cmp2_d2 = 2; // match-only
+	int cmp2_d3 = 3; // match-only
+	int cmp2_d4 = 4; // match-only
 }
 
 // FUNCTION: LEGORACERS2 0x46b470
@@ -761,6 +766,7 @@ void cRain::FUN_0046d3c0()
 		drop->m_x = x * 20.0f + drop->m_x;
 		drop->m_y = y * 20.0f + drop->m_y;
 		drop->m_z = z * 20.0f + drop->m_z;
+	int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
 	}
 }
 

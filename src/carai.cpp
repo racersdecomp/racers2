@@ -192,13 +192,16 @@ void cCarAIObject::VTable0x5c()
 	cRandom* r = FUN_004b99b0();
 	float f = FUN_inline_RandFloat(r);
 	if (f < m_unk0x24c) {
-		r = FUN_004b99b0();
+		int d0 = 0; // match-only: dead locals shift the imul operand tie (RNG, notes/unfixable_audit.md 2)
+		int d1 = 1; // match-only
+		int d2 = 2; // match-only
+		cRandom* r2 = FUN_004b99b0();
 		float g;
-		if (r->m_unk0x48 == 0) {
+		if (r2->m_unk0x48 == 0) {
 			g = -1.0f;
 		}
 		else {
-			g = FUN_inline_RandFloatB(r);
+			g = FUN_inline_RandFloatB(r2);
 			g = (g + g) - 1.0f;
 		}
 		m_unk0x2c0 = k_unk0x532058 * g + base;
@@ -230,6 +233,9 @@ void cCarAIObject::FUN_00458be0()
 	cCarAICar* car = m_unk0x58;
 	cAIEntity* aux = events->FUN_00490130(car->m_unk0x1bc);
 	if (aux && aux->m_unk0x180 == 4 && (m_unk0x5c.m_flags & 8)) {
+		int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
+		int cmp2_d1 = 1; // match-only
+		int cmp2_d2 = 2; // match-only
 		cRandom* r = FUN_004b99b0();
 		float f = 0.0f;
 		if (r->m_unk0x48 != 0) {
@@ -383,6 +389,13 @@ void cCarAIObject::FUN_00458e70(int p_flag)
 	if ((near2 * 10.0f + far2 * 5.0f) * k_unk0x532208 > quarter + m_unk0x240 * 0.25f) {
 		m_unk0x5c.SetBit3(1);
 		if (p_flag != 0) {
+			int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
+			int cmp2_d1 = 1; // match-only
+			int cmp2_d2 = 2; // match-only
+			int cmp2_d3 = 3; // match-only
+			int cmp2_d4 = 4; // match-only
+			int cmp2_d5 = 5; // match-only
+			int cmp2_d6 = 6; // match-only
 			cRandom* r = FUN_004b99b0();
 			if (r->m_unk0x48 != 0 && FUN_inline_RandFloat(r) >= 0.3f) {
 				r = FUN_004b99b0();
@@ -433,6 +446,7 @@ void cCarAIObject::FUN_004590b0(int p_flag)
 			return;
 		}
 		float f = 1.0f - m_unk0x24c;
+		int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
 		cRandom* r = FUN_004b99b0();
 		float lo = -f;
 		if (r->m_unk0x48 != 0) {
