@@ -301,6 +301,9 @@ def verdict(r):
     if r.get("stop") == "STALLED" and r["outcome"] == "ALIVE":  # (perfA) frames stopped advancing: a hang
         r["outcome"] = "STALLED"
         return "fail"
+    if r.get("stop") == "WALL-TIMEOUT" and r["outcome"] == "ALIVE" and not r.get("frames"):  # never presented
+        r["outcome"] = "NO-FRAMES"  # a frame: a hang in start-up (STALLED needs a first frame)
+        return "fail"
     if r.get("stop") == "WALL-TIMEOUT" and r["outcome"] == "ALIVE":  # still running, too slowly: no verdict
         r["outcome"] = "TOO-SLOW"
         return "error"
@@ -354,9 +357,10 @@ def env_key_text():
 REFRESH_REF = os.environ.get("RT_REFRESH_REF") == "1"
 # (perfA) fixed-step runs end at a FRAME COUNT (game time) instead of a wall-clock timeout: timeout s of game time =
 # timeout * 1e6 / step frames. The wall clock is only a safety cap (RT_WALL_FACTOR x + 60 s): a run still presenting
-# frames at the cap is TOO-SLOW (no verdict), one whose frames stop for 90 s is STALLED (a hang: fail).
+# frames at the cap is TOO-SLOW (no verdict), one whose frames stop for 90 s is STALLED (a hang: fail), one that never
+# presented a frame by the cap is NO-FRAMES (fail).
 # RT_WALLCLOCK=1 restores the old behaviour (fixed-step clock, wall-clock timeout).
-WALL_FACTOR = float(os.environ.get("RT_WALL_FACTOR", "4"))
+WALL_FACTOR = float(os.environ.get("RT_WALL_FACTOR", "8"))
 
 
 FRAMES = None  # explicit frame budget (--frames, or the scenario's FIXED_FRAMES); None = timeout s of game time

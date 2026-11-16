@@ -137,11 +137,11 @@ def visual_check(base, key, extra):
 
 def race_check(base, key, extra, ship=False):
     def one():
-        s, out, wall = _json_run(["statediff", "race", "--close", "--frames", str(RACE_FRAMES)] + FIXED + list(extra)
+        s, out, wall = _json_run(["statediff", "race", "--fresh", "--close", "--frames", str(RACE_FRAMES)] + FIXED + list(extra)
                                  + (["--verify-ref"] if ship else []))
         if s is None:
             return None, "statediff wrote no summary: " + out.strip()[-400:], wall, None
-        want = base.get(key)
+        want = base.get(key, NO_DIVERGENCE)  # a missing key must not switch the check off
         why = (f"{s.get('verdict', '?').upper()} {s.get('outcome')}, exit {s.get('exit')}, "
                + ("no divergence" if s.get("first_frame") == NO_DIVERGENCE else
                   f"first divergence frame {s.get('first_frame')} field {s.get('field')}")
@@ -278,6 +278,8 @@ def gate(a):
         # explicit: takes this run's numbers even when they exceed the old baseline (runs must still pass + exit clean)
         for label, (kind, key, ok, data) in results.items():
             if not key or not data:
+                continue
+            if data.get("exit") not in (None, "-", "CLEAN"):
                 continue
             if kind == "visual" and data.get("verdict") == "pass":
                 base[key] = baseline_visual(data)
