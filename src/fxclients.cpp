@@ -297,7 +297,7 @@ void cFxBurst::VTable0x0c(int p_a)
 		c[0] = (unsigned char) (c[0] * v >> 8);
 		c[-1] = (unsigned char) (c[-1] * v >> 8);
 		c[2] = (unsigned char) (c[2] * v >> 8);
-		phase = (3.1415927f + c_fxPi) * 0.0625f + phase;
+		phase = (c_fxPi + c_fxPi) * 0.0625f + phase;
 		c += 4;
 	}
 

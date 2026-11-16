@@ -9,6 +9,10 @@
 
 #include <math.h>
 
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x532ec8
+static const float c_pi = 3.1415927f;
+
 // Compiler-generated: the maths.h 2 pi initialiser (0x4742b0/0x4742c0, g_twoPi at 0x5723d0), the
 // initialiser of the factory below (0x4742d0/0x4742e0) and the atexit destructors of the
 // function-local statics of cFireWork::VTable0x00 (0x474c80 - 0x474d10, empty).
@@ -260,8 +264,8 @@ int cFireWork::VTable0x04()
 
 		if (burst) {
 			unsigned int colour = m_colour;
-			float step2 = (g_pi + g_pi) * 0.0625f;
-			float step1 = g_pi * 0.0625f;
+			float step2 = (c_pi + c_pi) * 0.0625f;
+			float step1 = c_pi * 0.0625f;
 			for (int i = 0; i < 16; i++) {
 				float angle1 = i * step1;
 				float s1 = (float) sin(angle1);

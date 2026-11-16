@@ -10,6 +10,10 @@ extern float g_unk0x5790cc;
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "bergai.h"
+
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x53372c
+static const float c_pi = 3.1415927f;
 inline sVec3* cWeaponOwner::FUN_0043e9b0() { return (sVec3*) ((cBergAIObject*) this)->FUN_0043e9b0(); }
 inline sVec3* cWeaponOwner::FUN_0043e9c0() { return (sVec3*) ((cBergAIObject*) this)->FUN_0043e9c0(); }
 
@@ -161,7 +165,7 @@ void cIceCrystal::FUN_004a2f10()
 			float halfHeight = g_unk0x53374c * 0.5f;
 			g_unk0x5740a0 = 1;
 			float a = 0.0f;
-			float step = (g_pi + g_pi) * 0.0625f;
+			float step = (c_pi + c_pi) * 0.0625f;
 			sIceShardDirs* dirs = g_unk0x5741c0;
 
 			for (int i = 16; i != 0; i--) {
