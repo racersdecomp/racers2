@@ -1655,13 +1655,13 @@ void cCarAIObject::VTable0x60()
 	sVec3 position;
 	sQuat rotation;
 	if (g_unk0x554450 == 4 && F(int, 0x318) == 0) {
-		if (F(int, 0x218) == 0) {
-			position = m_unk0x1fc;
-			rotation = m_unk0x208;
-		}
-		else {
+		if (F(int, 0x218) != 0) {
 			position = F(sVec3, 0x21c);
 			rotation = F(sQuat, 0x228);
+		}
+		else {
+			position = m_unk0x1fc;
+			rotation = m_unk0x208;
 		}
 	}
 	else {
@@ -1701,7 +1701,13 @@ void cCarAIObject::VTable0x60()
 	}
 	cCarAICar* car = m_unk0x58;
 	char* driver;
-	if (FUN_inline_IsCar(car)) {
+	if (!FUN_inline_IsCar(car)) {
+		m_unk0x58->m_body.VTable0x20(&position);
+		m_unk0x58->m_body.VTable0x24(&rotation);
+		m_unk0x58->m_body.VTable0x4c();
+		driver = AT(char*, AT(char*, m_unk0x58, 0x39c), 0x5c);
+	}
+	else {
 		cAIObject* ai = (cAIObject*) car->m_unk0x1bc;
 		driver = (char*) ai;
 		ai->VTable0x5c(&position, 0);
@@ -1710,12 +1716,6 @@ void cCarAIObject::VTable0x60()
 		car->m_body.VTable0x24(&rotation);
 		car->VTable0x54(g_unk0x5790d0 * 4.0f);
 		car->FUN_00444960();
-	}
-	else {
-		car->m_body.VTable0x20(&position);
-		car->m_body.VTable0x24(&rotation);
-		car->m_body.VTable0x4c();
-		driver = AT(char*, AT(char*, m_unk0x58, 0x39c), 0x5c);
 	}
 	if (g_unk0x554450 == 4 && 0 < m_unk0x60->m_unk0x58) {
 		if (m_unk0x68 != 0) {
