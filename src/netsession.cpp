@@ -272,15 +272,12 @@ found:
 
 	if (m_playerGone != 0) {
 		unsigned int latest = 0;
-		volatile unsigned int* seq = &player->m_seqA[63];
-		unsigned int n = 0x40;
+		unsigned int n = 0x3f;
 		do {
-			if ((*seq > latest) && (*seq != 0xffffffff)) {
-				latest = *seq;
+			if (player->m_seqA[n] > latest && player->m_seqA[n] != 0xffffffff) {
+				latest = player->m_seqA[n];
 			}
-			n--;
-			seq--;
-		} while (n > 0);
+		} while (n-- != 0);
 		m_playerGone(player->m_playerId, latest);
 	}
 
