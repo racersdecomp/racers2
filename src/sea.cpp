@@ -68,7 +68,7 @@ void cSea::FUN_004a2f10()
 	m_unk0x24c = 1;
 	m_unk0x1e4[0].m_columns = 3;
 	m_unk0x1e4[0].m_rows = 3;
-	if (g_renderer->m_unk0x4d0 < 3) {
+	if (g_renderer->m_unk0x4d0 <= 2) {
 		m_unk0x1e4[1].m_columns = 3;
 		m_unk0x1e4[1].m_rows = 3;
 		m_unk0x24c = 0;
@@ -98,10 +98,11 @@ void cSea::FUN_004a2f10()
 	m_unk0x1e4[1].m_stepY = 1.0f / (float) rows;
 	FUN_004fed90();
 
-	for (int i = 0; i < 17; i++) {
-		material.m_values[i] = 0;
-	}
-
+	material.m_diffuse = sSeaColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_ambient = sSeaColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_specular = sSeaColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_emissive = sSeaColourValue(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_power = 0;
 	material.m_unk0x48 = 1;
 	cSeaRenderer* renderer;
 	m_unk0x1d8 = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c0770((sMaterialInfo*) &material, 1);
