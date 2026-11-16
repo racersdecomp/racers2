@@ -244,9 +244,10 @@ int cSound3D::SetFrequency(IDirectSoundBuffer* p_buffer, int p_frequency)
 // GLOBAL: LEGORACERS2 0x6e47e8
 static cSoundManager* s_updateManager;
 
+// The 3D voices use a steeper curve than the mono / stereo ones (10, not 4: orig 0x4f02b9 fmul [0x52f3e4]).
 static inline long VolumeToDb(float p_volume)
 {
-	return (long) ((FUN_00503340(p_volume) * 4.0f - 4.0f) * 1000.0f);
+	return (long) ((FUN_00503340(p_volume) * 10.0f - 10.0f) * 1000.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x4efee0
@@ -266,28 +267,16 @@ void cSound3D::Update(cSoundInstance* p_sound)
 	}
 
 	IDirectSound3DBuffer* buf3d = (IDirectSound3DBuffer*) p_sound->m_unk0xc4;
-	cSoundUnk0x34* first;
+	// One pointer for the nearest listener and the manager's first listener (orig: one stack slot,
+	// cleared before the branch).
+	cSoundUnk0x34* listener = 0;
+	sVec3 pos;
 
-	if (!(p_sound->m_flags & 0x80)) {
+	if (p_sound->m_flags & 0x80) {
 		if (!buf3d) {
 			return;
 		}
 
-		first = &s_updateManager->m_unk0x249fc[0];
-		if (first && first->m_unk0x00) {
-			sVec3 pos;
-			FUN_004f11e0(first->m_unk0x24, &pos);
-			buf3d->SetPosition(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
-			FUN_004f1240(first->m_unk0x24, &pos);
-			buf3d->SetVelocity(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
-		}
-	}
-	else {
-		if (!buf3d) {
-			return;
-		}
-
-		sVec3 pos;
 		if (!p_sound->m_unk0x48) {
 			pos = p_sound->m_unk0x10;
 		}
@@ -298,15 +287,13 @@ void cSound3D::Update(cSoundInstance* p_sound)
 			pos = p_sound->m_unk0x10;
 		}
 
-		sSoundListener* listener = 0;
-		s_updateManager->FUN_004b0ed0(&pos, &listener);
+		s_updateManager->FUN_004b0ed0(&pos, (sSoundListener**) &listener);
 
 		if (listener) {
-			sVec3 listenerPos;
-
-			if (!((cSoundUnk0x34*) listener)->m_unk0x08) {
+			if (!listener->m_unk0x08) {
+				sVec3 listenerPos;
 				buf3d->SetPosition(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
-				FUN_004f11e0(listener->m_object, &listenerPos);
+				FUN_004f11e0(listener->m_unk0x24, &listenerPos);
 				pos.m_x = pos.m_x - listenerPos.m_x;
 				pos.m_y = pos.m_y - listenerPos.m_y;
 				pos.m_z = pos.m_z - listenerPos.m_z;
@@ -323,18 +310,23 @@ void cSound3D::Update(cSoundInstance* p_sound)
 			}
 			else {
 				sVec3 mainPos;
+				sVec3 listenerPos;
 				FUN_004f11e0(s_updateManager->m_unk0x249fc[0].m_unk0x24, &mainPos);
-				FUN_004f11e0(listener->m_object, &listenerPos);
-				pos.m_x = mainPos.m_x + (pos.m_x - listenerPos.m_x);
-				pos.m_y = mainPos.m_y + (pos.m_y - listenerPos.m_y);
-				pos.m_z = mainPos.m_z + (pos.m_z - listenerPos.m_z);
+				FUN_004f11e0(listener->m_unk0x24, &listenerPos);
+				pos.m_x = pos.m_x - listenerPos.m_x;
+				pos.m_y = pos.m_y - listenerPos.m_y;
+				pos.m_z = pos.m_z - listenerPos.m_z;
+				pos.m_x = mainPos.m_x + pos.m_x;
+				pos.m_y = mainPos.m_y + pos.m_y;
+				pos.m_z = mainPos.m_z + pos.m_z;
 				buf3d->SetPosition(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
 				pos.m_x = pos.m_x - mainPos.m_x;
 				pos.m_y = pos.m_y - mainPos.m_y;
 				pos.m_z = pos.m_z - mainPos.m_z;
 
+				float dist = pos.FUN_004af2b0();
 				float range = p_sound->m_unk0x8c + p_sound->m_unk0x88;
-				float ratio = (range - pos.FUN_004af2b0()) / range;
+				float ratio = (range - dist) / range;
 				if (ratio > 1.0f) {
 					ratio = 1.0f;
 				}
@@ -350,26 +342,35 @@ void cSound3D::Update(cSoundInstance* p_sound)
 				buf3d->SetVelocity(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
 			}
 			else if (FUN_004f11c0(p_sound->m_owner)) {
-				cObject* source;
 				if (p_sound->m_flags & 0x40) {
-					source = p_sound->m_owner;
+					FUN_004f1240(p_sound->m_owner, &pos);
+					buf3d->SetVelocity(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
 				}
 				else {
-					first = &s_updateManager->m_unk0x249fc[0];
-					if (!first || !first->m_unk0x00) {
-						goto volume;
+					listener = &s_updateManager->m_unk0x249fc[0];
+					if (listener && listener->m_unk0x00) {
+						FUN_004f1240(listener->m_unk0x24, &pos);
+						buf3d->SetVelocity(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
 					}
-
-					source = first->m_unk0x24;
 				}
-
-				FUN_004f1240(source, &pos);
-				buf3d->SetVelocity(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
 			}
 		}
 	}
+	else {
+		if (!buf3d) {
+			return;
+		}
 
-volume:
+		listener = &s_updateManager->m_unk0x249fc[0];
+		if (listener && listener->m_unk0x00) {
+			sVec3 mainPos;
+			FUN_004f11e0(listener->m_unk0x24, &mainPos);
+			buf3d->SetPosition(mainPos.m_x, mainPos.m_y, mainPos.m_z, DS3D_DEFERRED);
+			FUN_004f1240(listener->m_unk0x24, &mainPos);
+			buf3d->SetVelocity(mainPos.m_x, mainPos.m_y, mainPos.m_z, DS3D_DEFERRED);
+		}
+	}
+
 	buffer->SetVolume(VolumeToDb(s_updateManager->m_unk0x28 * p_sound->m_unk0xb4 * p_sound->m_pan));
 }
 

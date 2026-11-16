@@ -69,8 +69,8 @@ void cUnk0x4fa9a0::FUN_00508ec0()
 	m_mesh.FUN_004fb050();
 }
 
-// A flat or solid box from a centre (0x18) and half extents (0x24): its bounds, which axes are long
-// (the ratio of the longest half extent to the axis's is under 6), and its corners.
+// A flat or solid box from a centre (0x18) and half extents (0x24): bounds, long axes (ratio < 6), corners.
+struct sHullVec2 { sHullVec2(float p_x, float p_y) : m_x(p_x), m_y(p_y) {} float m_x, m_y; }; // corner temporary
 // FUNCTION: LEGORACERS2 0x508ee0
 void cUnk0x4fa9a0::FUN_00508ee0()
 {
@@ -83,10 +83,10 @@ void cUnk0x4fa9a0::FUN_00508ee0()
 
 	float largest;
 
-	if (m_unk0x24.m_x <= m_unk0x24.m_y) {
-		largest = m_unk0x24.m_y;
-	} else {
+	if (m_unk0x24.m_x > m_unk0x24.m_y) {
 		largest = m_unk0x24.m_x;
+	} else {
+		largest = m_unk0x24.m_y;
 	}
 
 	if (largest < m_unk0x24.m_z) {
@@ -115,110 +115,60 @@ void cUnk0x4fa9a0::FUN_00508ee0()
 		m_unk0x98++;
 	}
 
-	float hx = m_unk0x24.m_x;
-	float hy = m_unk0x24.m_y;
-	float hz = m_unk0x24.m_z;
+	// Each corner is assigned from a vector temporary (stack stores, then int moves). The half extents
+	// are read through a reference: the original reloads them for every component (no CSE).
+	const sVec3& h = m_unk0x24;
 
 	switch (m_unk0x94_mask) {
+	case 0:
+		return; // orig: case 0 is in the jump table (no `dec eax`)
+	case 6:
+		m_unk0x90 = 4;
+		m_unk0x30[0] = FUN_inline_Vec3(-h.m_x, -h.m_y, 0.0f);
+		m_unk0x30[1] = FUN_inline_Vec3(h.m_x, -h.m_y, 0.0f);
+		m_unk0x30[2] = FUN_inline_Vec3(-h.m_x, h.m_y, 0.0f);
+		m_unk0x30[3] = FUN_inline_Vec3(h.m_x, h.m_y, 0.0f);
+		*(sHullVec2*) m_unk0xb4[0] = sHullVec2(-h.m_x, -h.m_y);
+		*(sHullVec2*) m_unk0xb4[1] = sHullVec2(h.m_x, -h.m_y);
+		*(sHullVec2*) m_unk0xb4[2] = sHullVec2(-h.m_x, h.m_y);
+		*(sHullVec2*) m_unk0xb4[3] = sHullVec2(h.m_x, h.m_y);
+		break;
+	case 5:
+		m_unk0x90 = 4;
+		m_unk0x30[0] = FUN_inline_Vec3(-h.m_x, 0.0f, -h.m_z);
+		m_unk0x30[1] = FUN_inline_Vec3(h.m_x, 0.0f, -h.m_z);
+		m_unk0x30[2] = FUN_inline_Vec3(-h.m_x, 0.0f, h.m_z);
+		m_unk0x30[3] = FUN_inline_Vec3(h.m_x, 0.0f, h.m_z);
+		*(sHullVec2*) m_unk0xb4[0] = sHullVec2(-h.m_x, -h.m_z);
+		*(sHullVec2*) m_unk0xb4[1] = sHullVec2(h.m_x, -h.m_z);
+		*(sHullVec2*) m_unk0xb4[2] = sHullVec2(-h.m_x, h.m_z);
+		*(sHullVec2*) m_unk0xb4[3] = sHullVec2(h.m_x, h.m_z);
+		break;
+	case 3:
+		m_unk0x90 = 4;
+		m_unk0x30[0] = FUN_inline_Vec3(0.0f, -h.m_y, -h.m_z);
+		m_unk0x30[1] = FUN_inline_Vec3(0.0f, h.m_y, -h.m_z);
+		m_unk0x30[2] = FUN_inline_Vec3(0.0f, -h.m_y, h.m_z);
+		m_unk0x30[3] = FUN_inline_Vec3(0.0f, h.m_y, h.m_z);
+		*(sHullVec2*) m_unk0xb4[0] = sHullVec2(-h.m_y, -h.m_z);
+		*(sHullVec2*) m_unk0xb4[1] = sHullVec2(h.m_y, -h.m_z);
+		*(sHullVec2*) m_unk0xb4[2] = sHullVec2(-h.m_y, h.m_z);
+		*(sHullVec2*) m_unk0xb4[3] = sHullVec2(h.m_y, h.m_z);
+		break;
 	case 1:
 	case 2:
 	case 4:
 	case 7:
 		m_unk0x94_mask = 7;
 		m_unk0x90 = 8;
-		m_unk0x30[0].m_x = -hx;
-		m_unk0x30[0].m_y = -hy;
-		m_unk0x30[0].m_z = -hz;
-		m_unk0x30[1].m_x = hx;
-		m_unk0x30[1].m_y = -hy;
-		m_unk0x30[1].m_z = -hz;
-		m_unk0x30[2].m_x = -hx;
-		m_unk0x30[2].m_y = hy;
-		m_unk0x30[2].m_z = -hz;
-		m_unk0x30[3].m_x = hx;
-		m_unk0x30[3].m_y = hy;
-		m_unk0x30[3].m_z = -hz;
-		m_unk0x30[4].m_x = -hx;
-		m_unk0x30[4].m_y = -hy;
-		m_unk0x30[4].m_z = hz;
-		m_unk0x30[5].m_x = hx;
-		m_unk0x30[5].m_y = -hy;
-		m_unk0x30[5].m_z = hz;
-		m_unk0x30[6].m_x = -hx;
-		m_unk0x30[6].m_y = hy;
-		m_unk0x30[6].m_z = hz;
-		m_unk0x30[7].m_x = hx;
-		m_unk0x30[7].m_y = hy;
-		m_unk0x30[7].m_z = hz;
-		break;
-	case 3:
-		m_unk0x90 = 4;
-		m_unk0x30[0].m_x = 0.0f;
-		m_unk0x30[0].m_y = -hy;
-		m_unk0x30[0].m_z = -hz;
-		m_unk0x30[1].m_x = 0.0f;
-		m_unk0x30[1].m_y = hy;
-		m_unk0x30[1].m_z = -hz;
-		m_unk0x30[2].m_x = 0.0f;
-		m_unk0x30[2].m_y = -hy;
-		m_unk0x30[2].m_z = hz;
-		m_unk0x30[3].m_x = 0.0f;
-		m_unk0x30[3].m_y = hy;
-		m_unk0x30[3].m_z = hz;
-		m_unk0xb4[0][0] = -hy;
-		m_unk0xb4[0][1] = -hz;
-		m_unk0xb4[1][0] = hy;
-		m_unk0xb4[1][1] = -hz;
-		m_unk0xb4[2][0] = -hy;
-		m_unk0xb4[2][1] = hz;
-		m_unk0xb4[3][0] = hy;
-		m_unk0xb4[3][1] = hz;
-		break;
-	case 5:
-		m_unk0x90 = 4;
-		m_unk0x30[0].m_x = -hx;
-		m_unk0x30[0].m_y = 0.0f;
-		m_unk0x30[0].m_z = -hz;
-		m_unk0x30[1].m_x = hx;
-		m_unk0x30[1].m_y = 0.0f;
-		m_unk0x30[1].m_z = -hz;
-		m_unk0x30[2].m_x = -hx;
-		m_unk0x30[2].m_y = 0.0f;
-		m_unk0x30[2].m_z = hz;
-		m_unk0x30[3].m_x = hx;
-		m_unk0x30[3].m_y = 0.0f;
-		m_unk0x30[3].m_z = hz;
-		m_unk0xb4[0][0] = -hx;
-		m_unk0xb4[0][1] = -hz;
-		m_unk0xb4[1][0] = hx;
-		m_unk0xb4[1][1] = -hz;
-		m_unk0xb4[2][0] = -hx;
-		m_unk0xb4[2][1] = hz;
-		m_unk0xb4[3][0] = hx;
-		m_unk0xb4[3][1] = hz;
-		break;
-	case 6:
-		m_unk0x90 = 4;
-		m_unk0x30[0].m_x = -hx;
-		m_unk0x30[0].m_y = -hy;
-		m_unk0x30[0].m_z = 0.0f;
-		m_unk0x30[1].m_x = hx;
-		m_unk0x30[1].m_y = -hy;
-		m_unk0x30[1].m_z = 0.0f;
-		m_unk0x30[2].m_x = -hx;
-		m_unk0x30[2].m_y = hy;
-		m_unk0x30[2].m_z = 0.0f;
-		m_unk0x30[3].m_x = hx;
-		m_unk0x30[3].m_y = hy;
-		m_unk0x30[3].m_z = 0.0f;
-		m_unk0xb4[0][0] = -hx;
-		m_unk0xb4[0][1] = -hy;
-		m_unk0xb4[1][0] = hx;
-		m_unk0xb4[1][1] = -hy;
-		m_unk0xb4[2][0] = -hx;
-		m_unk0xb4[2][1] = hy;
-		m_unk0xb4[3][0] = hx;
-		m_unk0xb4[3][1] = hy;
+		m_unk0x30[0] = FUN_inline_Vec3(-h.m_x, -h.m_y, -h.m_z);
+		m_unk0x30[1] = FUN_inline_Vec3(h.m_x, -h.m_y, -h.m_z);
+		m_unk0x30[2] = FUN_inline_Vec3(-h.m_x, h.m_y, -h.m_z);
+		m_unk0x30[3] = FUN_inline_Vec3(h.m_x, h.m_y, -h.m_z);
+		m_unk0x30[4] = FUN_inline_Vec3(-h.m_x, -h.m_y, h.m_z);
+		m_unk0x30[5] = FUN_inline_Vec3(h.m_x, -h.m_y, h.m_z);
+		m_unk0x30[6] = FUN_inline_Vec3(-h.m_x, h.m_y, h.m_z);
+		m_unk0x30[7] = FUN_inline_Vec3(h.m_x, h.m_y, h.m_z);
 		break;
 	}
 }

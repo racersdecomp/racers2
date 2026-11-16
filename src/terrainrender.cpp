@@ -723,15 +723,17 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 	int vertexCount = 0;
 	int halfWidth = p_terrain->m_width >> 1;
 	int halfHeight = p_terrain->m_height >> 1;
-	float minX = 2147483648.0f;
-	float minY = 2147483648.0f;
-	float minZ = 2147483648.0f;
-	float maxX = -2147483648.0f;
-	float maxY = -2147483648.0f;
-	float maxZ = -2147483648.0f;
-	float scaleX = p_terrain->m_scaleX;
-	float scaleY = p_terrain->m_scaleY;
-	float scaleZ = p_terrain->m_scaleZ;
+	sVec3 min;
+	sVec3 max;
+
+	min.m_x = 2147483648.0f;
+	min.m_y = 2147483648.0f;
+	min.m_z = 2147483648.0f;
+	max.m_x = -2147483648.0f;
+	max.m_y = -2147483648.0f;
+	max.m_z = -2147483648.0f;
+
+	sVec3 scale = *(sVec3*) &p_terrain->m_scaleX;
 	cRenderSource* source = p_call->m_source;
 	char* indexObject = (char*) p_call->m_indices;
 	int capacity = source->VTable0x30();
@@ -741,128 +743,119 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 	p_call->m_unk0x02 = 0;
 
 	unsigned short* indices = FIELD(unsigned short*, indexObject, 0x10);
-	char* origin = (char*) p_terrain->FUN_004ca850(0, 0);
-	float invX = 1.0f / (FIELD(float, origin, 0x30) - FIELD(float, origin, 0x10));
-	float invZ = 1.0f / (FIELD(float, origin, 0x58) - FIELD(float, origin, 0x18));
-	float lift;
-	int i;
+	sTerrainTile* origin = p_terrain->FUN_004ca850(0, 0);
+	float invX = 1.0f / (FIELD(float, origin, 0x30) - origin->m_min.m_x);
+	float invZ = 1.0f / (FIELD(float, origin, 0x58) - origin->m_min.m_z);
 
-	if (0 < p_count) {
-		for (i = p_count; i != 0; i--) {
+	if (p_count > 0) {
+		do {
 			sVec3Sub v;
 
-			v.m_x = p_points[0];
-			v.m_y = p_points[1];
-			v.m_z = p_points[2];
+			*(sVec3*) &v = *(const sVec3*) p_points;
 
-			if (FIELD(int, p_terrain, 0x174) == 1) {
+			if (p_terrain->m_rotated == 1) {
 				sVec3* pos = p_terrain->cObject::m_unk0x54->VTable0x14();
 
 				v.m_x = v.m_x - pos->m_x;
 				v.m_y = v.m_y - pos->m_y;
 				v.m_z = v.m_z - pos->m_z;
-				v.FUN_004a4e00(FIELD(sMatrix33, p_terrain, 0x190));
+				v.FUN_004a4e00(p_terrain->m_matrix);
 			}
 
-			v.FUN_0043d230(FIELD(sVec3, p_terrain, 0x178));
+			v.FUN_0043d230(p_terrain->m_origin);
 
-			if (v.m_x < minX) {
-				minX = v.m_x;
+			if (min.m_x > v.m_x) {
+				min.m_x = v.m_x;
 			}
 
-			if (v.m_y < minY) {
-				minY = v.m_y;
+			if (min.m_y > v.m_y) {
+				min.m_y = v.m_y;
 			}
 
-			if (v.m_z < minZ) {
-				minZ = v.m_z;
+			if (min.m_z > v.m_z) {
+				min.m_z = v.m_z;
 			}
 
-			if (maxX < v.m_x) {
-				maxX = v.m_x;
+			if (max.m_x < v.m_x) {
+				max.m_x = v.m_x;
 			}
 
-			if (maxY < v.m_y) {
-				maxY = v.m_y;
+			if (max.m_y < v.m_y) {
+				max.m_y = v.m_y;
 			}
 
-			if (maxZ < v.m_z) {
-				maxZ = v.m_z;
+			if (max.m_z < v.m_z) {
+				max.m_z = v.m_z;
 			}
 
 			p_points += 3;
-		}
+		} while (--p_count);
 	}
 
-	float tileScaleX = FIELD(float, p_terrain, 0x1b4);
-	float tileScaleZ = FIELD(float, p_terrain, 0x1b8);
-	int tilesX = p_terrain->m_tilesX;
-	int tilesY = p_terrain->m_tilesY;
-	bool lowInside = true;
-	int x0 = FUN_inline_FloatToInt(minX * tileScaleX - 0.5f);
-	int z0 = FUN_inline_FloatToInt(minZ * tileScaleZ - 0.5f);
-	int x1 = 0;
+	int lowInside = 1;
+	int x0 = FUN_inline_FloatToInt(min.m_x * p_terrain->m_unk0x1b4 - 0.5f);
+	int z0 = FUN_inline_FloatToInt(min.m_z * p_terrain->m_unk0x1b8 - 0.5f);
 
 	if (x0 < 0) {
 		x0 = 0;
-		lowInside = false;
+		lowInside = 0;
 	}
-	else if (tilesX <= x0) {
-		x0 = tilesX - 1;
-		lowInside = false;
+	else if (x0 >= p_terrain->m_tilesX) {
+		x0 = p_terrain->m_tilesX - 1;
+		lowInside = 0;
 	}
 
 	if (z0 < 0) {
 		z0 = 0;
-		lowInside = false;
+		lowInside = 0;
 	}
-	else if (tilesY <= z0) {
-		z0 = tilesY - 1;
-		lowInside = false;
+	else if (z0 >= p_terrain->m_tilesY) {
+		z0 = p_terrain->m_tilesY - 1;
+		lowInside = 0;
 	}
 
-	bool highInside = true;
-	int ix1 = FUN_inline_FloatToInt(maxX * tileScaleX - 0.5f);
-	float fz1 = maxZ * tileScaleZ - 0.5f;
-	int z1 = FUN_inline_FloatToInt(fz1);
+	int highInside = 1;
+	int x1 = FUN_inline_FloatToInt(max.m_x * p_terrain->m_unk0x1b4 - 0.5f);
+	// The height lift of the centre point: 0.01 once a tile is processed; when none is (all hidden)
+	// the original reads the stack slot it shares with this conversion's argument.
+	float lift = max.m_z * p_terrain->m_unk0x1b8 - 0.5f;
+	int z1 = FUN_inline_FloatToInt(lift);
 
-	// The original keeps the 0.01 height lift in the stack slot of this temporary and only stores
-	// 0.01 there once a tile is processed; when no tile is (all hidden), the centre point is lifted by fz1.
-	lift = fz1;
-
-	if (ix1 < 0) {
-		highInside = false;
+	if (x1 < 0) {
+		x1 = 0;
+		highInside = 0;
 	}
-	else {
-		x1 = ix1;
-
-		if (tilesX <= ix1) {
-			x1 = tilesX - 1;
-			highInside = false;
-		}
+	else if (x1 >= p_terrain->m_tilesX) {
+		x1 = p_terrain->m_tilesX - 1;
+		highInside = 0;
 	}
 
 	if (z1 < 0) {
 		z1 = 0;
-		highInside = false;
+		highInside = 0;
 	}
-	else if (tilesY <= z1) {
-		z1 = tilesY - 1;
-		highInside = false;
+	else if (z1 >= p_terrain->m_tilesY) {
+		z1 = p_terrain->m_tilesY - 1;
+		highInside = 0;
 	}
 
 	if (highInside || lowInside) {
-		float centreX = (maxX + minX) * 0.5f;
-		float centreZ = (minZ + maxZ) * 0.5f;
-		float offsetX = FIELD(float, p_terrain, 0x184);
-		float offsetZ = FIELD(float, p_terrain, 0x18c);
-		unsigned short* out = indices;
-		int tz;
-		int tx;
+		sVec3 centre = min;
 
-		for (tz = z0; tz <= z1; tz++) {
-			for (tx = x0; tx <= x1; tx++) {
-				char* tile = (char*) p_terrain->FUN_004ca850(tx, tz);
+		centre.m_x = max.m_x + centre.m_x;
+		centre.m_z += max.m_z;
+		centre.m_x *= 0.5f;
+		centre.m_z *= 0.5f;
+		min.m_x -= p_terrain->m_offset.m_x;
+		min.m_z -= p_terrain->m_offset.m_z;
+		max.m_x -= p_terrain->m_offset.m_x;
+		max.m_z -= p_terrain->m_offset.m_z;
+
+		unsigned short* out = indices;
+
+		for (int tz = z0; tz <= z1; tz++) {
+			for (int tx = x0; tx <= x1; tx++) {
+				sTerrainTile* tile = p_terrain->FUN_004ca850(tx, tz);
 				int level;
 
 				if (p_mode == 1) {
@@ -871,22 +864,23 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 				else {
 					level = TILE_LOD(tile);
 
-					if (level < 0) {
+					if (level <= -1) {
 						continue;
 					}
 				}
 
-				sTerrainMip* mip = (sTerrainMip*) (tile + level * 0x20 + 0x90);
+				sTerrainMip* mip = &tile->m_mip[level];
 				int lastX = mip->m_width - 1;
 				int lastZ = mip->m_height - 1;
-				int cx0 = FUN_inline_FloatToInt((((minX - offsetX) - FIELD(float, tile, 0x10)) * invX) * (float) lastX - 0.5f);
-				int cz0 = FUN_inline_FloatToInt((((minZ - offsetZ) - FIELD(float, tile, 0x18)) * invZ) * (float) lastZ - 0.5f);
-				int cx1 = FUN_inline_FloatToInt((((maxX - offsetX) - FIELD(float, tile, 0x10)) * invX) * (float) lastX + 0.5f);
-				int cz1 = FUN_inline_FloatToInt((((maxZ - offsetZ) - FIELD(float, tile, 0x18)) * invZ) * (float) lastZ + 0.5f);
-				short originX = FIELD(short, tile, 0xc);
-				short originY = FIELD(short, tile, 0xe);
+				int cx0 = FUN_inline_FloatToInt((((min.m_x - tile->m_min.m_x) * invX) * (float) lastX) - 0.5f);
+				int cz0 = FUN_inline_FloatToInt((((min.m_z - tile->m_min.m_z) * invZ) * (float) lastZ) - 0.5f);
+				int cx1 = FUN_inline_FloatToInt((((max.m_x - tile->m_min.m_x) * invX) * (float) lastX) + 0.5f);
+				int cz1 = FUN_inline_FloatToInt((((max.m_z - tile->m_min.m_z) * invZ) * (float) lastZ) + 0.5f);
 
 				lift = 0.01f;
+
+				float ox = (float) (tile->m_originX - halfWidth);
+				float oy = (float) (tile->m_originY - halfHeight);
 
 				if (cx0 < 0) {
 					cx0 = 0;
@@ -896,11 +890,11 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 					cz0 = 0;
 				}
 
-				if (lastX < cx1) {
+				if (cx1 > lastX) {
 					cx1 = lastX;
 				}
 
-				if (lastZ < cz1) {
+				if (cz1 > lastZ) {
 					cz1 = lastZ;
 				}
 
@@ -909,100 +903,96 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 
 				if (needed <= capacity) {
 					float* vertex = source->VTable0x54(vertexCount);
-					int z;
+					int step = 1 << level;
+					int xFirst = cx0 << level;
+					int xLast = cx1 << level;
 
 					source->VTable0x4c(vertexCount);
 
+					int z;
+
 					for (z = cz0; z <= cz1; z++) {
 						sTerrainPoint* point = mip->m_data + (mip->m_width * z + cx0);
-						int xx = cx0 << (level & 0x1f);
+						float vz = ((float) (z << level) + oy) * scale.m_z;
+						int xx = xFirst;
 
 						do {
-							vertex[1] = (float) (short) point->m_height * scaleY + lift;
-							vertex[0] = ((float) xx + (float) (originX - halfWidth)) * scaleX;
-							vertex[2] = ((float) (int) (z << (level & 0x1f)) + (float) (originY - halfHeight)) * scaleZ;
-							xx += 1 << (level & 0x1f);
+							vertex[1] = (float) (short) point->m_height * scale.m_y + lift;
+							vertex[0] = ((float) xx + ox) * scale.m_x;
+							vertex[2] = vz;
+							xx += step;
 							vertex = (float*) ((char*) vertex + stride);
 							point++;
-						} while (xx <= cx1 << (level & 0x1f));
+						} while (xx <= xLast);
 					}
 
 					z = cz0;
 
-					if ((FIELD(unsigned char, tile, 0x11e) & 0xfe) == 0xe) {
-						for (; z < cz1; z++) {
-							int a = (z - cz0) * (dx + 1) + vertexCount;
-							int b = dx + 1 + a;
-
-							if ((z & 1) == 0) {
-								if (cx0 < cx1) {
-									int n = dx;
-
-									do {
-										*out = (short) a;
-										a++;
-										out[1] = (short) b;
-										out[2] = (short) a;
-										out[3] = (short) b;
-										b++;
-										out[4] = (short) b;
-										out[5] = (short) a;
-										out += 6;
-										n--;
-									} while (n != 0);
-								}
-							}
-							else if (cx0 < cx1) {
-								int n = dx;
-
-								do {
-									*out = (short) a;
-									out[1] = (short) b;
-									b++;
-									out[2] = (short) b;
-									out[3] = (short) a;
-									a++;
-									out[4] = (short) b;
-									out[5] = (short) a;
-									out += 6;
-									n--;
-								} while (n != 0);
-							}
-						}
-					}
-					else {
+					if ((tile->m_flags & 0xfe) != 0xe) {
 						while (z < cz1) {
 							int a = (z - cz0) * (dx + 1) + vertexCount;
 							int b = dx + 1 + a;
 
 							z++;
 
+							sTerrainPoint* next = mip->m_data + (mip->m_width * z + cx0) + 1;
+
 							if (cx0 < cx1) {
-								unsigned char* flags = (unsigned char*) ((char*) mip->m_data + (mip->m_width * z + cx0) * 8 + 0xd);
-								int a1 = a;
+								int a1 = a + 1;
 								int n = dx;
 
 								do {
-									a1++;
-
-									if ((*flags & 0x80) == 0) {
-										short bs;
-
-										*out = (short) a;
-										bs = (short) b;
-										out[1] = bs;
-										out[2] = (short) a1;
-										out[3] = bs;
-										out[4] = bs + 1;
-										out[5] = (short) a1;
-										out += 6;
+									if ((next->m_flags & 0x80) == 0) {
+										*out++ = (unsigned short) a;
+										*out++ = (unsigned short) b;
+										*out++ = (unsigned short) a1;
+										*out++ = (unsigned short) b;
+										*out++ = (unsigned short) (b + 1);
+										*out++ = (unsigned short) a1;
 									}
 
 									a++;
+									a1++;
 									b++;
-									flags += 8;
-									n--;
-								} while (n != 0);
+									next++;
+								} while (--n);
+							}
+						}
+					}
+					else {
+						for (; z < cz1; z++) {
+							int a = (z - cz0) * (dx + 1) + vertexCount;
+							int b = dx + 1 + a;
+
+							if (z & 1) {
+								if (cx0 < cx1) {
+									int n = dx;
+
+									do {
+										*out++ = (unsigned short) a;
+										*out++ = (unsigned short) b;
+										b++;
+										*out++ = (unsigned short) b;
+										*out++ = (unsigned short) a;
+										a++;
+										*out++ = (unsigned short) b;
+										*out++ = (unsigned short) a;
+									} while (--n);
+								}
+							}
+							else if (cx0 < cx1) {
+								int n = dx;
+
+								do {
+									*out++ = (unsigned short) a;
+									a++;
+									*out++ = (unsigned short) b;
+									*out++ = (unsigned short) a;
+									*out++ = (unsigned short) b;
+									b++;
+									*out++ = (unsigned short) b;
+									*out++ = (unsigned short) a;
+								} while (--n);
 							}
 						}
 					}
@@ -1012,33 +1002,33 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 			}
 		}
 
-		p_call->m_unk0x00 = (unsigned short) (((int) ((char*) out - (char*) indices) >> 1) / 3);
+		p_call->m_unk0x00 = (unsigned short) ((out - indices) / 3);
 		p_call->m_unk0x02 = (unsigned short) vertexCount;
 
-		int cx = FUN_inline_FloatToInt(((centreX * tileScaleX) - 0.5f));
-		int cz = FUN_inline_FloatToInt(((centreZ * tileScaleZ) - 0.5f));
+		int cx = FUN_inline_FloatToInt(centre.m_x * p_terrain->m_unk0x1b4 - 0.5f);
+		int cz = FUN_inline_FloatToInt(centre.m_z * p_terrain->m_unk0x1b8 - 0.5f);
 
 		if (cx < 0) {
 			cx = 0;
 		}
-		else if (tilesX <= cx) {
-			cx = tilesX - 1;
+		else if (cx >= p_terrain->m_tilesX) {
+			cx = p_terrain->m_tilesX - 1;
 		}
 
 		if (cz < 0) {
 			cz = 0;
 		}
-		else if (tilesY <= cz) {
-			cz = tilesY - 1;
+		else if (cz >= p_terrain->m_tilesY) {
+			cz = p_terrain->m_tilesY - 1;
 		}
 
-		char* tile = (char*) p_terrain->FUN_004ca850(cx, cz);
-		int lastX = FIELD(short, tile, 0x94) - 1;
-		int lastZ = FIELD(short, tile, 0x96) - 1;
-		int px = FUN_inline_FloatToInt((((centreX - offsetX) - FIELD(float, tile, 0x10)) * invX) * (float) lastX);
-		int pz = FUN_inline_FloatToInt((((centreZ - offsetZ) - FIELD(float, tile, 0x18)) * invZ) * (float) lastZ);
-		short originX = FIELD(short, tile, 0xc);
-		short originY = FIELD(short, tile, 0xe);
+		sTerrainTile* tile = p_terrain->FUN_004ca850(cx, cz);
+		int lastX = tile->m_mip[0].m_width - 1;
+		int lastZ = tile->m_mip[0].m_height - 1;
+		int px = FUN_inline_FloatToInt((((centre.m_x - p_terrain->m_offset.m_x) - tile->m_min.m_x) * invX) * (float) lastX);
+		int pz = FUN_inline_FloatToInt((((centre.m_z - p_terrain->m_offset.m_z) - tile->m_min.m_z) * invZ) * (float) lastZ);
+		float ox = (float) (tile->m_originX - halfWidth);
+		float oy = (float) (tile->m_originY - halfHeight);
 
 		if (px < 0) {
 			px = 0;
@@ -1048,17 +1038,20 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 			pz = 0;
 		}
 
-		if (lastX < px) {
+		if (px > lastX) {
 			px = lastX;
 		}
 
-		if (lastZ < pz) {
+		if (pz > lastZ) {
 			pz = lastZ;
 		}
 
-		p_out[1] = (float) (short) FIELD(sTerrainPoint*, tile, 0x90)[FIELD(short, tile, 0x94) * pz + px].m_height * scaleY + lift;
-		p_out[0] = ((float) px + (float) (originX - halfWidth)) * scaleX;
-		p_out[2] = ((float) pz + (float) (originY - halfHeight)) * scaleZ;
+		sTerrainPoint* point = tile->m_mip[0].m_data + (tile->m_mip[0].m_width * pz + px);
+		float vz = ((float) pz + oy) * scale.m_z;
+
+		p_out[1] = (float) (short) point->m_height * scale.m_y + lift;
+		p_out[0] = ((float) px + ox) * scale.m_x;
+		p_out[2] = vz;
 	}
 }
 
