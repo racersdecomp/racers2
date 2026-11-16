@@ -464,8 +464,8 @@ int cUnk0x54a330::FUN_004b85a0(int p_force)
 	return newFrames;
 }
 
-// Samples p_record's bindings into p_record->m_state (2061 bytes, not decompiled yet). Behaviour from
-// the disassembly: returns 0 if m_unk0x178 is set; otherwise starts from the latest recorded axes
+// Samples p_record's bindings into p_record->m_state (2061 bytes; rewritten from the original's block map, L4b).
+// Returns 0 if m_unk0x178 is set; otherwise starts from the latest recorded axes
 // (FUN_004b7eb0, * 1/127), uses m_unk0x20 * p_frames as the key ramp step and m_unk0x24 * p_frames
 // as the return step, snaps instead of ramping when the record is live (m_unk0x174) or
 // g_unk0x54a330->m_paused is set. For each binding it finds the device (m_unk0x168, else by
@@ -476,23 +476,25 @@ int cUnk0x54a330::FUN_004b85a0(int p_force)
 // m_buttonsLo, 8 - 15 in m_buttonsHi) against a 0.5 threshold. Axes without input return to centre
 // (m_unk0x28 == 1: by the return step, == 2: halved), then are stored as (char) (value * 127).
 // Recording records copy the manager's m_frame into m_lastFrame. Returns 1.
-// Helpers of FUN_004b86f0 (compiler-inlined in the original).
-static inline void FUN_inline_SetButton(cControllerRecord* p_record, int p_index, int p_on)
+// Helpers of FUN_004b86f0 (compiler-inlined in the original). The jump-table cases are in the original's
+// layout order 3, 4, 5, 0, 1, 2, 6, 7; the dec-chain switches are in value order (VC6 lays them out reversed).
+// Button p_index on when p_value >= 0.5 (the original compares a float at every site).
+static inline void FUN_inline_SetButton(cControllerRecord* p_record, int p_index, float p_value)
 {
-	if (p_index < 8) {
-		if (p_on) {
-			p_record->m_state.m_buttonsLo |= (unsigned char) (1 << p_index);
+	if (p_index <= 7) {
+		if (p_value < 0.5f) {
+			p_record->m_state.m_buttonsLo &= ~(unsigned char) (1 << p_index);
 		}
 		else {
-			p_record->m_state.m_buttonsLo &= ~(unsigned char) (1 << p_index);
+			p_record->m_state.m_buttonsLo |= (unsigned char) (1 << p_index);
 		}
 	}
 	else {
-		if (p_on) {
-			p_record->m_state.m_buttonsHi |= (unsigned char) (1 << (p_index - 8));
+		if (p_value < 0.5f) {
+			p_record->m_state.m_buttonsHi &= ~(unsigned char) (1 << (p_index - 8));
 		}
 		else {
-			p_record->m_state.m_buttonsHi &= ~(unsigned char) (1 << (p_index - 8));
+			p_record->m_state.m_buttonsHi |= (unsigned char) (1 << (p_index - 8));
 		}
 	}
 }
@@ -508,33 +510,30 @@ static inline void FUN_inline_SetAxis(cControllerRecord* p_record, int p_index, 
 	p_record->m_state.m_axis[p_index] = (signed char) (int) (p_value * 127.0f);
 }
 
-// Key press on an axis: ramp towards p_limit (snap when p_snap).
-static inline void FUN_inline_KeyDown(float* p_axis, float p_step, int p_snap)
+// Key ramp on an axis towards +1 / -1.
+static inline void FUN_inline_RampUp(float* p_axis, float p_step)
 {
-	if (p_snap) {
-		*p_axis = 1.0f;
+	float v = p_step + *p_axis;
+	if (v >= 1.0f) {
+		v = 1.0f;
 	}
-	else {
-		float v = p_step + *p_axis;
-		if (v >= 1.0f) {
-			v = 1.0f;
-		}
-		*p_axis = v;
-	}
+	*p_axis = v;
 }
 
-static inline void FUN_inline_KeyUp(float* p_axis, float p_step, int p_snap)
+static inline void FUN_inline_RampDown(float* p_axis, float p_step)
 {
-	if (p_snap) {
-		*p_axis = -1.0f;
+	float v = *p_axis - p_step;
+	if (v <= -1.0f) {
+		v = -1.0f;
 	}
-	else {
-		float v = *p_axis - p_step;
-		if (v <= -1.0f) {
-			v = -1.0f;
-		}
-		*p_axis = v;
-	}
+	*p_axis = v;
+}
+
+// Absolute value through the float's bits (the original masks a copy; no fabs).
+static inline float FUN_inline_ControllerAbsBits(float p_x)
+{
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
 }
 
 // FUNCTION: LEGORACERS2 0x4b86f0
@@ -553,10 +552,9 @@ int cUnk0x54a330::FUN_004b86f0(cControllerRecord* p_record, int p_frames)
 	// flags: bit 0 = the axis has a bound input, bit 1 = a key drove it this frame
 	unsigned int flags[2];
 	float value[2];
-	flags[0] = 0;
-	flags[1] = 0;
 	unsigned int i;
 	for (i = 0; i < 2; i++) {
+		flags[i] = 0;
 		value[i] = (float) latest.m_axis[i] * 0.007874016f;
 	}
 
@@ -572,16 +570,17 @@ int cUnk0x54a330::FUN_004b86f0(cControllerRecord* p_record, int p_frames)
 		sControllerBinding* binding = p_record->FUN_004b7e30(n);
 		cControllerInputDevice* device = p_record->m_unk0x168;
 		if (!device) {
-			if (binding->m_deviceType == 1) {
+			switch (binding->m_deviceType) {
+			case 1:
 				device = mgr->m_unk0x5c;
-			}
-			else if (binding->m_deviceType == 2) {
+				break;
+			case 2:
 				device = mgr->m_unk0x60;
-			}
-			else if (binding->m_deviceType == 3) {
+				break;
+			case 3:
 				device = g_unk0x549e80->VTable0x10(binding->m_deviceId, 3);
-			}
-			else {
+				break;
+			default:
 				continue;
 			}
 			if (!device) {
@@ -589,152 +588,199 @@ int cUnk0x54a330::FUN_004b86f0(cControllerRecord* p_record, int p_frames)
 			}
 		}
 
-		int target = binding->m_target;
-		int ti = binding->m_targetIndex;
 		float v;
-
 		switch (binding->m_inputType) {
-		case 0:
-			v = device->VTable0x0c(binding->m_inputIndex);
-			if (target == 0) {
-				flags[ti] |= 1;
-				if (v >= 0.5f) {
-					flags[ti] |= 2;
-					FUN_inline_KeyDown(&value[ti], rampStep, snap);
-				}
-				else if (v <= -0.5f) {
-					flags[ti] |= 2;
-					FUN_inline_KeyUp(&value[ti], rampStep, snap);
-				}
-			}
-			else if (target == 3 || target == 4) {
-				FUN_inline_SetButton(p_record, ti, fabs(v) >= 0.5f);
-			}
-			break;
-		case 1:
-			v = device->VTable0x0c(binding->m_inputIndex);
-			if (target == 0) {
-				flags[ti] |= 1;
-				if (v <= -0.5f) {
-					flags[ti] |= 2;
-					FUN_inline_KeyUp(&value[ti], rampStep, snap);
-				}
-			}
-			else if (target > 2 && target < 5) {
-				if (v <= -0.5f) {
-					FUN_inline_SetButton(p_record, ti, 1);
-				}
-			}
-			break;
-		case 2:
-			v = device->VTable0x0c(binding->m_inputIndex);
-			if (target == 0) {
-				flags[ti] |= 1;
-				if (v >= 0.5f) {
-					flags[ti] |= 2;
-					FUN_inline_KeyDown(&value[ti], rampStep, snap);
-				}
-			}
-			else if (target > 2 && target < 5) {
-				if (v >= 0.5f) {
-					FUN_inline_SetButton(p_record, ti, 1);
-				}
-			}
-			break;
 		case 3:
 			v = device->VTable0x0c(binding->m_inputIndex);
-			if (target == 0) {
-				FUN_inline_SetAxis(p_record, ti, v);
+			if (binding->m_target == 0) {
+				FUN_inline_SetAxis(p_record, binding->m_targetIndex, v);
 			}
-			else if (target > 2 && target < 5) {
-				FUN_inline_SetButton(p_record, ti, !((v * 0.5f + 1.0f) < 0.5f));
+			else if (binding->m_target > 2 && binding->m_target <= 4) {
+				FUN_inline_SetButton(p_record, binding->m_targetIndex, v * 0.5f + 1.0f);
 			}
 			break;
 		case 4:
 			v = device->VTable0x0c(binding->m_inputIndex);
 			if (v < 0.0f) {
-				if (target == 0) {
-					FUN_inline_SetAxis(p_record, ti, v);
+				if (binding->m_target == 0) {
+					FUN_inline_SetAxis(p_record, binding->m_targetIndex, v);
 				}
-				else if (target > 2 && target < 5) {
-					FUN_inline_SetButton(p_record, ti, !((v * -1.0f) < 0.5f));
+				else if (binding->m_target > 2 && binding->m_target <= 4) {
+					FUN_inline_SetButton(p_record, binding->m_targetIndex, v * -1.0f);
 				}
 			}
 			break;
 		case 5:
 			v = device->VTable0x0c(binding->m_inputIndex);
 			if (!(v < 0.0f)) {
-				if (target == 0) {
-					FUN_inline_SetAxis(p_record, ti, v);
+				if (binding->m_target == 0) {
+					FUN_inline_SetAxis(p_record, binding->m_targetIndex, v);
 				}
-				else if (target > 2 && target < 5) {
-					FUN_inline_SetButton(p_record, ti, !(v < 0.5f));
+				else if (binding->m_target > 2 && binding->m_target <= 4) {
+					FUN_inline_SetButton(p_record, binding->m_targetIndex, v);
+				}
+			}
+			break;
+		case 0:
+			v = device->VTable0x0c(binding->m_inputIndex);
+			switch (binding->m_target) {
+			case 0:
+				flags[binding->m_targetIndex] |= 1;
+				if (v >= 0.5f) {
+					flags[binding->m_targetIndex] |= 2;
+					if (snap) {
+						value[binding->m_targetIndex] = 1.0f;
+					}
+					else {
+						FUN_inline_RampUp(&value[binding->m_targetIndex], rampStep);
+					}
+				}
+				else if (v <= -0.5f) {
+					flags[binding->m_targetIndex] |= 2;
+					if (snap) {
+						value[binding->m_targetIndex] = -1.0f;
+					}
+					else {
+						FUN_inline_RampDown(&value[binding->m_targetIndex], rampStep);
+					}
+				}
+				break;
+			case 4:
+				v = FUN_inline_ControllerAbsBits(v);
+				FUN_inline_SetButton(p_record, binding->m_targetIndex, v);
+				break;
+			case 3:
+				v = FUN_inline_ControllerAbsBits(v);
+				FUN_inline_SetButton(p_record, binding->m_targetIndex, v >= 0.5f ? 1.0f : 0.0f);
+				break;
+			}
+			break;
+		case 1:
+			v = device->VTable0x0c(binding->m_inputIndex);
+			if (binding->m_target != 0) {
+				if (binding->m_target > 2 && binding->m_target <= 4) {
+					if (v <= -0.5f) {
+						FUN_inline_SetButton(p_record, binding->m_targetIndex, -v);
+					}
+				}
+			}
+			else {
+				flags[binding->m_targetIndex] |= 1;
+				if (v <= -0.5f) {
+					flags[binding->m_targetIndex] |= 2;
+					if (snap) {
+						value[binding->m_targetIndex] = -1.0f;
+					}
+					else {
+						FUN_inline_RampDown(&value[binding->m_targetIndex], rampStep);
+					}
+				}
+			}
+			break;
+		case 2:
+			v = device->VTable0x0c(binding->m_inputIndex);
+			if (binding->m_target != 0) {
+				if (binding->m_target > 2 && binding->m_target <= 4) {
+					if (v >= 0.5f) {
+						FUN_inline_SetButton(p_record, binding->m_targetIndex, 1.0f);
+					}
+				}
+			}
+			else {
+				flags[binding->m_targetIndex] |= 1;
+				if (v >= 0.5f) {
+					flags[binding->m_targetIndex] |= 2;
+					if (snap) {
+						value[binding->m_targetIndex] = 1.0f;
+					}
+					else {
+						FUN_inline_RampUp(&value[binding->m_targetIndex], rampStep);
+					}
 				}
 			}
 			break;
 		case 6:
 			v = device->VTable0x08(binding->m_inputIndex);
-			if (target == 1) {
-				flags[ti] |= 1;
+			switch (binding->m_target) {
+			case 1:
+				flags[binding->m_targetIndex] |= 1;
 				if (v >= 0.5f) {
-					flags[ti] |= 2;
-					FUN_inline_KeyUp(&value[ti], rampStep, snap);
+					flags[binding->m_targetIndex] |= 2;
+					if (snap) {
+						value[binding->m_targetIndex] = -1.0f;
+					}
+					else {
+						FUN_inline_RampDown(&value[binding->m_targetIndex], rampStep);
+					}
 				}
-			}
-			else if (target == 2) {
-				flags[ti] |= 1;
+				break;
+			case 2:
+				flags[binding->m_targetIndex] |= 1;
 				if (v >= 0.5f) {
-					flags[ti] |= 2;
-					FUN_inline_KeyDown(&value[ti], rampStep, snap);
+					flags[binding->m_targetIndex] |= 2;
+					if (snap) {
+						value[binding->m_targetIndex] = 1.0f;
+					}
+					else {
+						FUN_inline_RampUp(&value[binding->m_targetIndex], rampStep);
+					}
 				}
-			}
-			else if (target == 3 || target == 4) {
-				FUN_inline_SetButton(p_record, ti, !(v < 0.5f));
+				break;
+			case 3:
+			case 4:
+				FUN_inline_SetButton(p_record, binding->m_targetIndex, v);
+				break;
 			}
 			break;
 		case 7:
 			v = device->VTable0x08(binding->m_inputIndex);
-			if (target == 1) {
-				FUN_inline_SetAxis(p_record, ti, v * -1.0f);
-			}
-			else if (target == 2) {
-				FUN_inline_SetAxis(p_record, ti, v);
-			}
-			else if (target == 3 || target == 4) {
-				FUN_inline_SetButton(p_record, ti, !(v < 0.5f));
+			switch (binding->m_target) {
+			case 1:
+				FUN_inline_SetAxis(p_record, binding->m_targetIndex, v * -1.0f);
+				break;
+			case 2:
+				FUN_inline_SetAxis(p_record, binding->m_targetIndex, v);
+				break;
+			case 3:
+			case 4:
+				FUN_inline_SetButton(p_record, binding->m_targetIndex, v);
+				break;
 			}
 			break;
 		}
 	}
 
 	for (i = 0; i < 2; i++) {
-		unsigned int f = flags[i];
-		if (f == 1) {
+		if (flags[i] == 1) {
 			if (snap) {
 				value[i] = 0.0f;
 			}
-			else if (mgr->m_unk0x28 == 1) {
-				if (value[i] < 0.0f) {
-					float v = returnStep + value[i];
-					if (!(v < 0.0f)) {
-						v = 0.0f;
+			else {
+				switch (mgr->m_unk0x28) {
+				case 1:
+					if (value[i] < 0.0f) {
+						float v = returnStep + value[i];
+						if (!(v < 0.0f)) {
+							v = 0.0f;
+						}
+						value[i] = v;
 					}
-					value[i] = v;
-				}
-				else if (value[i] > 0.0f) {
-					float v = value[i] - returnStep;
-					if (v <= 0.0f) {
-						v = 0.0f;
+					else if (value[i] > 0.0f) {
+						float v = value[i] - returnStep;
+						if (v <= 0.0f) {
+							v = 0.0f;
+						}
+						value[i] = v;
 					}
-					value[i] = v;
+					break;
+				case 2:
+					value[i] = value[i] * 0.5f;
+					break;
 				}
-			}
-			else if (mgr->m_unk0x28 == 2) {
-				value[i] = value[i] * 0.5f;
 			}
 		}
 
-		if (f != 0) {
+		if (flags[i] != 0) {
 			FUN_inline_SetAxis(p_record, i, value[i]);
 		}
 	}
