@@ -9,6 +9,8 @@
    (ii)  `rt.sh visual menu --json`     differing pixels per shot <= baseline + slack and the set of differing
                                         draw calls (category@reference draw) a subset of the baseline's
    (iii) `rt.sh scenario race --fresh`  must PASS with a clean exit
+   (iii-b) `rt.sh scenario builder --fresh` (adventure character builder; bld1: crashed unnoticed once) PASS + clean
+         exit, alongside the race (--skip builder)
    (iv)  with --race-div (or baseline race_first_frame set and --race-div): `rt.sh statediff race`, first
          divergence frame (race-aligned) not earlier than the baseline's
    the STANDALONE exe (build/LEGORacers2.exe, our code only, `--exe ours`; sb2), unless --skip ours:
@@ -178,6 +180,7 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
         fm = ex.submit(scenario, "menu") if "menu" not in skip else None
         fr = ex.submit(scenario, "race") if "race" not in skip else None
+        fb = ex.submit(scenario, "builder") if "builder" not in skip else None  # (bld1) ~70 s: runs alongside race
         fd = ex.submit(race_div) if "--race-div" in a else None
         vis = []
         if "visual" not in skip:
@@ -196,7 +199,7 @@ def main():
                 elif not r["ok"]:
                     fails.append(f"scenario {name}: {r['why']}")
 
-        collect((("menu", fm), ("race", fr)))
+        collect((("menu", fm), ("race", fr), ("builder", fb)))
         # Phase 2, the standalone exe, after the hooked runs: run alongside them, the extra launches pushed the
         # real-time hooked race past its probe point (NOT-REACHED under load; measured, sb2).
         fom = ex.submit(scenario, "menu", OURS) if not skip & {"ours", "ours-menu"} else None

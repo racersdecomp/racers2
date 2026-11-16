@@ -72,7 +72,8 @@ def save_ledger(l):
 
 def funcs(path):
     d = json.load(open(path))
-    e = [x for x in d['data'] if x.get('type') == 1 and not x.get('stub') and not x.get('library')]
+    import reccmp_noise
+    e = [x for x in reccmp_noise.normalize(d['data']) if x.get('type') == 1 and not x.get('stub') and not x.get('library')]
     return d, {int(x['address'], 16): (x.get('name'), x.get('matching', 0.0)) for x in e}
 
 
