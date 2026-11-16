@@ -297,7 +297,7 @@ void cFxBurst::VTable0x0c(int p_a)
 		c[0] = (unsigned char) (c[0] * v >> 8);
 		c[-1] = (unsigned char) (c[-1] * v >> 8);
 		c[2] = (unsigned char) (c[2] * v >> 8);
-		phase = (3.1415927f + c_fxPi) * 0.0625f + phase;
+		phase = (c_fxPi + c_fxPi) * 0.0625f + phase;
 		c += 4;
 	}
 
@@ -482,13 +482,11 @@ void cFxTrail::VTable0x08()
 	*(unsigned int*) col1 = m_unk0xabc;
 	*(unsigned int*) col2 = m_unk0xac0;
 	unsigned int v = FUN_inline_FxFloatToInt(fade);
-	if ((v & 0x80000000) == 0) {
-		if (v > 0xff) {
-			v = 0xff;
-		}
-	}
-	else {
+	if ((v & 0x80000000) != 0) {
 		v = 0;
+	}
+	else if (v > 0xff) {
+		v = 0xff;
 	}
 
 	col1[2] = (unsigned char) (col1[2] * v >> 8);
@@ -496,13 +494,11 @@ void cFxTrail::VTable0x08()
 	col1[0] = (unsigned char) (col1[0] * v >> 8);
 	col1[3] = (unsigned char) (col1[3] * v >> 8);
 	v = FUN_inline_FxFloatToInt(fade);
-	if ((v & 0x80000000) == 0) {
-		if (v > 0xff) {
-			v = 0xff;
-		}
-	}
-	else {
+	if ((v & 0x80000000) != 0) {
 		v = 0;
+	}
+	else if (v > 0xff) {
+		v = 0xff;
 	}
 
 	col2[2] = (unsigned char) (col2[2] * v >> 8);
@@ -817,6 +813,13 @@ struct sFxVec : sVec3 {
 	}
 };
 
+// A random offset: x and y drawn by the caller, z drawn last from a generator fetched before both (as the last
+// argument the getter call comes first; the original's order: getter, draw y, draw x, draw z).
+inline sFxVec FUN_inline_FxRandOff(float p_x, float p_y, cRandom* p_rnd, float p_mul, float p_sub)
+{
+	return sFxVec(p_x, p_y, p_rnd->m_float1.FUN_0043bcb0() * p_mul - p_sub);
+}
+
 // FUNCTION: LEGORACERS2 0x4725d0
 void cFxHosted::FUN_004725d0(sVec3* p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e)
 {
@@ -884,16 +887,12 @@ void cFxHosted::FUN_004725d0(sVec3* p_pos, cModel* p_model, float p_b, int p_c, 
 // FUNCTION: LEGORACERS2 0x472900
 sUnk0x67a318Node* cFxHosted::FUN_00472900()
 {
-	int i = 0;
-	sUnk0x67a318Node** slot = m_nodes;
-	do {
-		if (*slot == 0) {
+	int i;
+	for (i = 0; i < 110; i++) {
+		if (m_nodes[i] == 0) {
 			break;
 		}
-
-		i++;
-		slot++;
-	} while (i < 110);
+	}
 
 	if (i == 110) {
 		return 0;
@@ -905,50 +904,28 @@ sUnk0x67a318Node* cFxHosted::FUN_00472900()
 	}
 
 	m_nodes[i] = node;
-	float x;
-	float y;
-	float z;
-	float size;
+	sVec3 off;
 	if (m_unk0x1dc != 0) {
-		cRandom* first = FUN_004b99b0();
-		float r1 = FUN_004b99b0()->m_float1.FUN_0043bcb0() * 0.8f - 0.4f;
-		float r2 = FUN_004b99b0()->m_float1.FUN_0043bcb0() * 0.8f - 0.4f;
-		float r3 = first->m_float1.FUN_0043bcb0() * 0.8f - 0.4f;
-		x = r2;
-		y = r1;
-		z = r3;
-		size = 1.0f;
+		off = FUN_inline_FxRandOff(FUN_004b99b0()->m_float1.FUN_0043bcb0() * 0.8f - 0.4f,
+								   FUN_004b99b0()->m_float1.FUN_0043bcb0() * 0.8f - 0.4f, FUN_004b99b0(), 0.8f, 0.4f);
+		node->m_unk0x38 = 1.0f;
+		node->m_unk0x3c = 1.0f;
 	}
 	else {
-		cRandom* first = FUN_004b99b0();
-		float r1 = FUN_004b99b0()->m_float1.FUN_0043bcb0() * 0.6f - 0.3f;
-		float r2 = FUN_004b99b0()->m_float1.FUN_0043bcb0() * 0.6f - 0.3f;
-		float r3 = first->m_float1.FUN_0043bcb0() * 0.6f - 0.3f;
-		x = r2;
-		y = r1;
-		z = r3;
-		size = 0.25f;
+		off = FUN_inline_FxRandOff(FUN_004b99b0()->m_float1.FUN_0043bcb0() * 0.6f - 0.3f,
+								   FUN_004b99b0()->m_float1.FUN_0043bcb0() * 0.6f - 0.3f, FUN_004b99b0(), 0.6f, 0.3f);
+		node->m_unk0x38 = 0.25f;
+		node->m_unk0x3c = 0.25f;
 	}
 
-	node->m_unk0x38 = size;
-	node->m_unk0x3c = size;
-	sVec3* pos = m_host->FUN_inline_GetPos();
-	x = x + pos->m_x;
-	y = y + pos->m_y;
-	z = z + pos->m_z;
-	sColor clear(0, 0, 0, 0);
-	node->m_unk0x10.m_x = x;
-	node->m_unk0x1c = *(unsigned int*) &clear;
-	node->m_unk0x10.m_y = y;
+	off += *m_host->FUN_inline_GetPos();
+	node->m_unk0x1c = *(unsigned int*) &sColor(0, 0, 0, 0);
+	node->m_unk0x10 = off;
 	node->m_unk0x34 = 0.5f;
 	node->m_unk0x48 = 4;
-	node->m_unk0x10.m_z = z;
 	cRandomFloat* rf = &FUN_004b99b0()->m_float1;
-	float vy = -((FUN_inline_FxNextFloat(rf) - 1.0f) * 0.03f);
-	node->m_unk0x00.m_x = 0.0f;
+	node->m_unk0x00 = sFxVec(0.0f, -((FUN_inline_FxNextFloat(rf) - 1.0f) * 0.03f), 0.0f);
 	node->m_unk0x4c = 0;
-	node->m_unk0x00.m_y = vy;
-	node->m_unk0x00.m_z = 0.0f;
 	rf = &FUN_004b99b0()->m_float1;
 	*(int*) &node->m_unk0x50 = FUN_inline_FxFloatToInt((FUN_inline_FxNextFloat(rf) - 1.0f) * 127.0f + 128.0f);
 	node->m_unk0x54 = 0;

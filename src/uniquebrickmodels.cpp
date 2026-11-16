@@ -44,17 +44,18 @@ void cUniqueBricks::FUN_00404a40(int p_turn)
 	FUN_00404e70(m_unk0xe0.m_name, g_brickMask, -1);
 	FUN_00404e70(m_unk0x160.m_name, g_brickMask, -1);
 
+	int i;
 	if (m_unk0x1ec + m_unk0x1e4 != 0) {
-		for (int j = 0; j < m_unk0x1ec + m_unk0x1e4; j++) {
+		for (i = 0; i < m_unk0x1ec + m_unk0x1e4; i++) {
 			void** list;
 			int index;
-			if (j < m_unk0x1e4) {
+			if (i < m_unk0x1e4) {
 				list = m_unk0x1e0;
-				index = j;
+				index = i;
 			}
 			else {
 				list = m_unk0x1e8;
-				index = j - m_unk0x1e4;
+				index = i - m_unk0x1e4;
 			}
 			int* entry = (int*) list[index];
 			for (int k = 0; k < entry[0]; k++) {
@@ -68,9 +69,8 @@ void cUniqueBricks::FUN_00404a40(int p_turn)
 	int count = m_count;
 	m_unk0x27a0c = count;
 	float step = 0.8f / (float) count;
-	for (int i = 0; i < m_count; i++) {
+	for (i = 0; i < m_count; i++) {
 		sUniqueBrick* brick = &m_bricks[i];
-		sUniqueBrickVariant* variants = FUN_inline_Variants(brick);
 		if (progress) {
 			progress->FUN_00502a10((float) (i + 1) * step * range + m_unk0x279fc);
 			progress->FUN_004339e0(0);
@@ -79,29 +79,29 @@ void cUniqueBricks::FUN_00404a40(int p_turn)
 		if (g_brickMask[i] == 0) {
 			brick->m_unk0x00 = 0;
 			for (int v = 0; v < 4; v++) {
-				variants[v].m_model = 0;
+				FUN_inline_Variants(brick)[v].m_model = 0;
 			}
 			continue;
 		}
 
 		int category;
 		brick->m_unk0x00 = 1;
-		cModel* model = cModel::FUN_004a7d40((const char*) FUN_00404830(i, &category), 1, 0, 1);
-		variants[0].m_model = model;
+		FUN_inline_Variants(brick)[0].m_model = cModel::FUN_004a7d40((const char*) FUN_00404830(i, &category), 1, 0, 1);
 		brick->m_unk0x84 = i;
 		FUN_00405820(brick);
+		cModel* model = FUN_inline_Variants(brick)[0].m_model;
 		for (int v = 1; v < 4; v++) {
 			if (p_turn && (g_brickMask[i] & (1 << v)) && category) {
-				variants[v].m_min = variants[0].m_min;
-				variants[v].m_max = variants[0].m_max;
+				FUN_inline_Variants(brick)[v].m_min = FUN_inline_Variants(brick)[0].m_min;
+				FUN_inline_Variants(brick)[v].m_max = FUN_inline_Variants(brick)[0].m_max;
 				cModel* copy = new cModel;
-				variants[v].m_model = copy;
+				FUN_inline_Variants(brick)[v].m_model = copy;
 				copy->FUN_004a9070(*model);
 				FUN_00404ff0(brick, v);
 				FUN_00405330(brick, v);
 			}
 			else {
-				variants[v].m_model = 0;
+				FUN_inline_Variants(brick)[v].m_model = 0;
 			}
 		}
 		FUN_00405330(brick, 0);

@@ -1094,8 +1094,8 @@ void cTexture::FUN_004da020()
 		return;
 	}
 	if ((m_d3dFlags & 8) == 8) {
-		for (const D3DCUBEMAP_FACES* face = g_unk0x54acdc; face < g_unk0x54acdc + 6; face++) {
-			((IDirect3DCubeTexture8*) m_d3dTextures[0])->AddDirtyRect(*face, NULL);
+		for (int i = 0; i < 6; i++) {
+			((IDirect3DCubeTexture8*) m_d3dTextures[0])->AddDirtyRect(g_unk0x54acdc[i], NULL);
 		}
 	}
 	else {

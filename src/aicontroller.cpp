@@ -18,6 +18,10 @@
 // checkpoint supervisor) and g_unk0x5544a4 (the event sink, a cObject) are cGameManager members.
 #include "gmglobals.h"
 
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x531ecc
+static const float c_pi = 3.1415927f;
+
 // The unit's constants, in the order of the original's data (0x531ecc is the pi of maths.h).
 // GLOBAL: LEGORACERS2 0x531ed0
 const float g_unk2237 = 2.237f;
@@ -592,7 +596,7 @@ int cAIController::FUN_004541f0()
 	perp.m_x = tp.m_z - g_unk0x52f2f0;
 	perp.m_y = 0.0f;
 	perp.FUN_004a4c80();
-	float angle = g_pi * (1.0f / 180.0f);
+	float angle = c_pi * (1.0f / 180.0f);
 	angle = angle * g_unk50;
 	if ((perp.m_z * dir.m_z + perp.m_y * dir.m_y) + perp.m_x * dir.m_x < 0.0f) {
 		angle = -angle;
@@ -680,7 +684,7 @@ int cAIController::FUN_004544a0()
 			perp.m_x = diff.m_z - g_unk0x52f2f0;
 			perp.m_y = 0.0f;
 			perp.FUN_004a4c80();
-			float angle = g_pi * (1.0f / 180.0f);
+			float angle = c_pi * (1.0f / 180.0f);
 			if (perp.m_z * fwd.m_z + perp.m_y * fwd.m_y + perp.m_x * fwd.m_x < 0.0f) {
 				angle = angle * 90.0f;
 			}

@@ -11,6 +11,10 @@
 
 #include <math.h>
 
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x531a24
+static const float c_pi = 3.1415927f;
+
 
 // Unit 0x44b260 - 0x44ca50. Static initialisers in order: 2 pi (0x44b260, maths.h, not annotated),
 // g_unk0x56eca0 (0x44b280), g_unk0x56ec90 (0x44b2a0) and g_unk0x56ec94 (0x44b2d0); the jmp thunks in
@@ -673,16 +677,16 @@ void cLegoWheel::FUN_0044c750(float p_compression, float p_torque)
 	m_unk0x260 = next;
 
 	m_unk0x25c = next * g_unk0x5790d4 + m_unk0x25c;
-	if (m_unk0x25c > g_pi + g_pi) {
-		m_unk0x25c = m_unk0x25c - (g_pi + g_pi);
+	if (m_unk0x25c > c_pi + c_pi) {
+		m_unk0x25c = m_unk0x25c - (c_pi + c_pi);
 	}
 	if (m_unk0x25c < 0.0f) {
-		m_unk0x25c = g_pi + g_pi + m_unk0x25c;
+		m_unk0x25c = c_pi + c_pi + m_unk0x25c;
 	}
 
 	float angle = m_unk0x25c;
 	if (m_unk0x238 & 0x50) {
-		angle = (g_pi + g_pi) - m_unk0x25c;
+		angle = (c_pi + c_pi) - m_unk0x25c;
 	}
 
 	m_unk0x264 = (p_compression - m_unk0x264) * 0.125f + m_unk0x264;

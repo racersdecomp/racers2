@@ -155,14 +155,16 @@ void cUnk0x4d7eb0::FUN_004d8330(cUnk0x505300* p_box)
 	if (!model) {
 		return;
 	}
+	sVec3& bmin = model->m_bounds.m_min; // match-only: reference locals decide the fadd operand order (X16)
 
 	p_box->m_centre = model->m_bounds.m_max;
-	p_box->m_centre += model->m_bounds.m_min;
+	p_box->m_centre += bmin;
 	p_box->m_centre *= 0.5f;
 
-	p_box->m_half = model->m_bounds.m_max;
-	p_box->m_half -= model->m_bounds.m_min;
-	p_box->m_half *= 0.5f;
+	sVec3& half = p_box->m_half; // match-only
+	half = model->m_bounds.m_max;
+	half -= model->m_bounds.m_min;
+	half *= 0.5f;
 
 	sMatrix33* axes = (sMatrix33*) p_box->m_axis;
 	for (unsigned int i = 0; i < 3; i++) {

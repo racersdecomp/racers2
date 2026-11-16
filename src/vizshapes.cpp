@@ -5,6 +5,10 @@
 #include <math.h>
 #include <string.h>
 
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x537508
+static const float c_pi = 3.1415927f;
+
 // The vertex and index tables of the shapes (zeroed data at the addresses below), their sizes and
 // the pointers the visualisation code reads them through (initialised data).
 // GLOBAL: LEGORACERS2 0x6fb5f0
@@ -149,7 +153,7 @@ int FUN_00502000(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 		vertex->m_x = (float) cos(angle);
 		vertex->m_y = g_unk0x52f2f0;
 		vertex->m_z = (float) sin(angle);
-		angle = g_pi * 0.25f + angle;
+		angle = c_pi * 0.25f + angle;
 	} while (*p_vertexCount < 8);
 
 	if (*p_vertexCount + 2 > 10) {
@@ -188,8 +192,8 @@ int FUN_00502180(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 {
 	int ring;
 	int segment;
-	float segmentStep = (3.1415927f + g_pi) * 0.0625f;
-	float ringStep = g_pi * 0.125f;
+	float segmentStep = (c_pi + c_pi) * 0.0625f;
+	float ringStep = c_pi * 0.125f;
 	*p_indexCount = 0;
 	*p_vertexCount = 0;
 	for (ring = 0; ring < 9; ring++) {
@@ -308,7 +312,7 @@ int FUN_00502550(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 		p_vertices[*p_vertexCount + 0x10] = p_vertices[*p_vertexCount];
 		p_vertices[*p_vertexCount + 0x10].m_y = p_vertices[*p_vertexCount + 0x10].m_y + 1.0f;
 		(*p_vertexCount)++;
-		angle = g_pi * 0.125f + angle;
+		angle = c_pi * 0.125f + angle;
 	} while (*p_vertexCount < 0x10);
 
 	*p_vertexCount = last + 0x11;

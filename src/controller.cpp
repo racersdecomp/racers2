@@ -289,7 +289,6 @@ void cUnk0x54a330::FUN_004b8220(void* p_owner, int p_device, const sControllerBi
 // FUNCTION: LEGORACERS2 0x4b8250
 void cUnk0x54a330::FUN_004b8250(void* p_owner, sControllerState* p_state, int p_device, int p_live)
 {
-	// GLOBAL: LEGORACERS2 0x679d34
 	static sControllerState s_none;
 
 	unsigned int frame = m_unk0x18 / m_ticksPerFrame;

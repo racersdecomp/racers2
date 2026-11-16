@@ -8,6 +8,10 @@
 
 #include <math.h>
 
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x5368f0
+static const float c_pi = 3.1415927f;
+
 // Compilation unit 0x4ce3a0 - 0x4d0b40. 0x4ce3a0 (jmp thunk) / 0x4ce3b0: compiler-generated dynamic
 // initialiser of this unit's copy of g_twoPi, from maths.h (0x67b6f4). Not annotated.
 // 0x4cfe00 (jmp thunk) / 0x4cfe10 is the static initialiser of g_waterFallFactory and 0x4d0ae0 /
@@ -572,7 +576,7 @@ void cWaterFall::FUN_004cf2b0()
 				float value = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * 65536.0f;
 				*(int*) &node->m_unk0x4c = FUN_inline_FloatToInt(value);
 				float rate = (1000.0f / g_unk0x579114) * 0.0025f;
-				value = ((((FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * rate) + rate) * 65536.0f) * (256.0f / (g_pi + g_pi));
+				value = ((((FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * rate) + rate) * 65536.0f) * (256.0f / (c_pi + c_pi));
 				*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt(value);
 				float r2 = FUN_004b99b0()->m_float1.FUN_inline_Next();
 				*(float*) &node->m_unk0x54 = (r2 - 1.0f) + (r2 - 1.0f) + 3.5f;
@@ -940,7 +944,7 @@ int cSteamPoint::VTable0x18(float p_time)
 				if (node) {
 					sVec3 pos = m_desc.m_pos;
 					cRandom* random = FUN_004b99b0();
-					float twoPi = g_pi + g_pi;
+					float twoPi = c_pi + c_pi;
 					float angle = random->m_float1.FUN_0043bcb0() * twoPi;
 					cRandom* random2 = FUN_004b99b0();
 					float radius = m_desc.m_unk0x60;
@@ -993,7 +997,7 @@ int cSteamPoint::VTable0x18(float p_time)
 					node->m_unk0x1c = *(unsigned int*) &color;
 					node->m_unk0x38 = size;
 					node->m_unk0x3c = size;
-					int spin = FUN_inline_FloatToInt((m_desc.m_unk0x70 * *(float*) &node->m_unk0x4c) * (256.0f / (g_pi + g_pi)));
+					int spin = FUN_inline_FloatToInt((m_desc.m_unk0x70 * *(float*) &node->m_unk0x4c) * (256.0f / (c_pi + c_pi)));
 					node->m_unk0x40 = spin & 0xff;
 					node->m_unk0x10.m_y = *(float*) &node->m_unk0x54 + node->m_unk0x10.m_y;
 				}

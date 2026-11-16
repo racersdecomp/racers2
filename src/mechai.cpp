@@ -13,6 +13,10 @@
 // thunks are not annotated.
 
 #include "gmglobals.h" // g_unk0x554450 (game mode), g_unk0x554474 (+0x64 the checkpoint supervisor)
+
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x53220c
+static const float c_pi = 3.1415927f;
 extern float g_unk0x5790d4;                // frame time step
 
 // The unit's constants, in the order of the original's data (0x53220c is the pi of maths.h).
@@ -597,7 +601,7 @@ int cMechAIObject::FUN_0045a8c0()
 	perp.m_x = tp.m_z - g_unk0x52f2f0;
 	perp.m_y = 0.0f;
 	perp.FUN_004a4c80();
-	float angle = g_pi * (1.0f / 180.0f);
+	float angle = c_pi * (1.0f / 180.0f);
 	angle = angle * g_unk50;
 	if ((perp.m_z * dir.m_z + perp.m_y * dir.m_y) + perp.m_x * dir.m_x < 0.0f) {
 		angle = -angle;
@@ -685,7 +689,7 @@ int cMechAIObject::FUN_0045ab70()
 			perp.m_x = diff.m_z - g_unk0x52f2f0;
 			perp.m_y = 0.0f;
 			perp.FUN_004a4c80();
-			float angle = g_pi * (1.0f / 180.0f);
+			float angle = c_pi * (1.0f / 180.0f);
 			if (perp.m_z * fwd.m_z + perp.m_y * fwd.m_y + perp.m_x * fwd.m_x < 0.0f) {
 				angle = angle * 90.0f;
 			}
