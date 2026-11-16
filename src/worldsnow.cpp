@@ -22,10 +22,23 @@ inline float FUN_inline_Rand()
 }
 
 // 0x43bcb0 (goldenbrick.cpp): random value in [0, 1) from a cRandomFloat. Called out of line here.
-static float FUN_inline_Rand0()
+inline float FUN_inline_Rand0()
 {
-	return FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f;
+	return FUN_004b99b0()->m_float1.FUN_0043bcb0();
 }
+
+// The camera's body (cMobileBody base at +0x58), without the null test of a base-class conversion.
+inline cMobileBody* FUN_inline_SnowBody(cCamera* p_camera)
+{
+	return (cMobileBody*) ((char*) p_camera + 0x58);
+}
+
+// Length from three components passed by value (the original keeps them on the FPU).
+inline float FUN_inline_SnowLength(float p_x, float p_y, float p_z)
+{
+	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
+}
+
 
 // 4 copies of one byte (the colour of a flake or a lens sprite).
 inline unsigned int FUN_inline_Grey(unsigned char p_value)
@@ -156,19 +169,9 @@ int cSnow::VTable0x04()
 {
 	int i;
 	int spawn = 0;
-	float hi[3];
-	float lo[3];
-	float oldVel[3];
-
-	hi[0] = m_pos.m_x;
-	hi[1] = m_pos.m_y;
-	lo[0] = m_pos.m_x;
-	hi[2] = m_pos.m_z;
-	lo[2] = m_pos.m_z;
-	lo[1] = m_pos.m_y;
-	oldVel[0] = m_vel.m_x;
-	oldVel[1] = m_vel.m_y;
-	oldVel[2] = m_vel.m_z;
+	sVec3 hi = m_pos;
+	sVec3 lo = m_pos;
+	sVec3 oldVel = m_vel;
 
 	if (g_unk0x67bafc != 0) {
 		m_outside = ((int*) g_unk0x67bafc)[3] != 1;
@@ -182,7 +185,7 @@ int cSnow::VTable0x04()
 		}
 		else {
 			m_intensity = g_unk0x579128 * 0.008333334f + m_intensity;
-			if (1.0f < m_intensity) {
+			if (m_intensity > 1.0f) {
 				m_intensity = 1.0f;
 			}
 		}
@@ -200,38 +203,26 @@ int cSnow::VTable0x04()
 
 	unsigned int color = FUN_inline_Grey((unsigned char) FUN_inline_FloatToInt(m_intensity * 255.0f));
 
-	hi[0] += 25.0f;
-	hi[1] += 25.0f;
-	hi[2] += 25.0f;
-	lo[0] -= 25.0f;
-	lo[1] -= 25.0f;
-	lo[2] -= 25.0f;
+	hi.m_x += 25.0f;
+	hi.m_y += 25.0f;
+	hi.m_z += 25.0f;
+	lo.m_x -= 25.0f;
+	lo.m_y -= 25.0f;
+	lo.m_z -= 25.0f;
 
 	if (m_gustTimer == -300) {
-		if (0.995f < FUN_inline_Rand0()) {
-			float gx, gy, gz;
+		if (FUN_inline_Rand0() > 0.995f) {
 			if (m_mode == 1) {
-				FUN_004b99b0();
-				gx = (FUN_inline_Rand0() - 0.5f) * 0.2f;
-				gy = -0.15f;
-				gz = (FUN_inline_Rand0() - 0.5f) * 0.2f;
+				cRandom* r = FUN_004b99b0();
+				m_gust = sVec3C((FUN_inline_Rand0() - 0.5f) * 0.2f, -0.15f, (r->m_float1.FUN_0043bcb0() - 0.5f) * 0.2f);
 			}
 			else {
-				FUN_004b99b0();
-				gx = (FUN_inline_Rand0() - 0.5f) * 0.2f;
-				gy = -0.1f;
-				gz = (FUN_inline_Rand0() - 0.5f) * 0.2f;
+				cRandom* r = FUN_004b99b0();
+				m_gust = sVec3C((FUN_inline_Rand0() - 0.5f) * 0.2f, -0.1f, (r->m_float1.FUN_0043bcb0() - 0.5f) * 0.2f);
 			}
-			m_gust.m_x = gx;
-			m_gust.m_y = gy;
-			m_gust.m_z = gz;
-			m_gust.m_x -= m_vel.m_x;
-			m_gust.m_y -= m_vel.m_y;
-			m_gust.m_z -= m_vel.m_z;
+			m_gust -= m_vel;
 			m_gustTimer = 200;
-			m_gust.m_x *= 0.005f;
-			m_gust.m_y *= 0.005f;
-			m_gust.m_z *= 0.005f;
+			m_gust *= 0.005f;
 		}
 	}
 	else {
@@ -244,46 +235,40 @@ int cSnow::VTable0x04()
 	}
 
 	// Keep the flakes in the box around the camera and move them.
-	if (0.0f < m_intensity) {
+	if (m_intensity > 0.0f) {
 		sUnk0x67a318Node** flake = m_flakes;
 		for (i = 0; i < m_numFlakes; i++, flake++) {
 			sUnk0x67a318Node* node = *flake;
-			if (node->m_unk0x10.m_x <= hi[0]) {
-				if (node->m_unk0x10.m_x < lo[0]) {
-					node->m_unk0x10.m_x = node->m_unk0x10.m_x + 50.0f;
-				}
-			}
-			else {
+			if (node->m_unk0x10.m_x > hi.m_x) {
 				node->m_unk0x10.m_x = node->m_unk0x10.m_x - 50.0f;
 			}
-			node = *flake;
-			if (node->m_unk0x10.m_y <= hi[1]) {
-				if (node->m_unk0x10.m_y < lo[1]) {
-					node->m_unk0x10.m_y = node->m_unk0x10.m_y + 50.0f;
-				}
+			else if (node->m_unk0x10.m_x < lo.m_x) {
+				node->m_unk0x10.m_x = node->m_unk0x10.m_x + 50.0f;
 			}
-			else {
+			node = *flake;
+			if (node->m_unk0x10.m_y > hi.m_y) {
 				node->m_unk0x10.m_y = node->m_unk0x10.m_y - 50.0f;
 			}
-			node = *flake;
-			if (node->m_unk0x10.m_z <= hi[2]) {
-				if (node->m_unk0x10.m_z < lo[2]) {
-					node->m_unk0x10.m_z = node->m_unk0x10.m_z + 50.0f;
-				}
+			else if (node->m_unk0x10.m_y < lo.m_y) {
+				node->m_unk0x10.m_y = node->m_unk0x10.m_y + 50.0f;
 			}
-			else {
+			node = *flake;
+			if (node->m_unk0x10.m_z > hi.m_z) {
 				node->m_unk0x10.m_z = node->m_unk0x10.m_z - 50.0f;
+			}
+			else if (node->m_unk0x10.m_z < lo.m_z) {
+				node->m_unk0x10.m_z = node->m_unk0x10.m_z + 50.0f;
 			}
 
 			// Replace the old wind in the flake's velocity with the new one, then move it.
 			node = *flake;
 			float vx = node->m_unk0x00.m_x;
-			node->m_unk0x00.m_x = vx - oldVel[0];
-			float vy = node->m_unk0x00.m_y - oldVel[1];
+			node->m_unk0x00.m_x = vx - oldVel.m_x;
+			float vy = node->m_unk0x00.m_y - oldVel.m_y;
 			node->m_unk0x00.m_y = vy;
-			float vz = node->m_unk0x00.m_z - oldVel[2];
+			float vz = node->m_unk0x00.m_z - oldVel.m_z;
 			node->m_unk0x00.m_z = vz;
-			node->m_unk0x00.m_x = (vx - oldVel[0]) + m_vel.m_x;
+			node->m_unk0x00.m_x = (vx - oldVel.m_x) + m_vel.m_x;
 			node->m_unk0x00.m_y = vy + m_vel.m_y;
 			node->m_unk0x00.m_z = vz + m_vel.m_z;
 			node = *flake;
@@ -295,45 +280,24 @@ int cSnow::VTable0x04()
 	}
 
 	if (m_owner != 0) {
-		cMobileBody* body = m_owner;
-		sVec3* camPos = body->GetPos();
-		sVec3 delta;
-		delta.m_x = camPos->m_x - m_prevPos.m_x;
-		delta.m_y = camPos->m_y - m_prevPos.m_y;
-		delta.m_z = camPos->m_z - m_prevPos.m_z;
+		sVec3 delta = *FUN_inline_SnowBody(m_owner)->GetPos();
+		delta -= m_prevPos;
+		m_prevPos = *FUN_inline_SnowBody(m_owner)->GetPos();
+		float speed = FUN_inline_SnowLength(delta.m_x, delta.m_y, delta.m_z);
+		sMatrix33 m = *FUN_inline_SnowBody(m_owner)->GetMatrix();
 
-		cMobileBody* body2 = m_owner;
-		sVec3* camPos2 = body2->GetPos();
-		m_prevPos.m_x = camPos2->m_x;
-		m_prevPos.m_y = camPos2->m_y;
-		m_prevPos.m_z = camPos2->m_z;
-		float speed = (float) sqrt(delta.FUN_inline_LengthSqXyz());
-
-		cMobileBody* body3 = m_owner;
-		sMatrix33 m = *body3->GetMatrix();
-
-		if (speed <= 0.005f) {
-			if (0.0f <= (m.m_m[1][2] * m_vel.m_y + m.m_m[2][2] * m_vel.m_z) + m.m_m[0][2] * m_vel.m_x) {
-				goto slots;
-			}
-			if (FUN_inline_Rand() - 1.0f <= 0.95f) {
-				goto slots;
+		if (speed > 0.005f) {
+			if ((delta.m_y * m.m_m[1][2] + delta.m_z * m.m_m[2][2]) + delta.m_x * m.m_m[0][2] > 0.0f) {
+				if (FUN_inline_Rand() - 1.0f > 1.0f - (speed < 1.0f ? speed : 1.0f) * 0.5f) {
+					spawn = 1;
+				}
 			}
 		}
-		else {
-			if (delta.m_x * m.m_m[0][2] + delta.m_y * m.m_m[1][2] + delta.m_z * m.m_m[2][2] <= 0.0f) {
-				goto slots;
-			}
-			float r = FUN_inline_Rand();
-			float s = speed;
-			if (1.0f <= speed) {
-				s = 1.0f;
-			}
-			if (r - 1.0f <= 1.0f - s * 0.5f) {
-				goto slots;
+		else if ((m.m_m[1][2] * m_vel.m_y + m.m_m[2][2] * m_vel.m_z) + m.m_m[0][2] * m_vel.m_x < 0.0f) {
+			if (FUN_inline_Rand() - 1.0f > 0.95f) {
+				spawn = 1;
 			}
 		}
-		spawn = 1;
 	}
 
 slots:
