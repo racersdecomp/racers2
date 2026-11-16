@@ -13,8 +13,7 @@
 // Two vectors (0x18 bytes); arrays of them are built by the vector constructor iterator, the
 // default constructor being the empty out-of-line 0x409190.
 struct sIceVecPair {
-	// FUNCTION: LEGORACERS2 0x409190 FOLDED
-	sIceVecPair() {}
+	sIceVecPair();
 	sVec3 m_unk0x00;
 	sVec3 m_unk0x0c;
 };

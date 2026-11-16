@@ -19,7 +19,9 @@
 #include "corkscrew.h"
 #include "display.h"
 #include "gameflow.h"
+#include "gamenet.h"
 #include "generalmobile.h"
+#include "icecrystal.h"
 #include "inputtail.h"
 #include "joystick.h"
 #include "maths.h"
@@ -280,6 +282,17 @@ sCineSlot::~sCineSlot()
 // autostub: ??0sCorkVertex@@QAE@XZ - not annotated (tools/stub_addresses.txt)
 // The shared empty constructor 0x409190 (folded; not annotated).
 sCorkVertex::sCorkVertex()
+{
+}
+
+// autostub: ??0sIceVecPair@@QAE@XZ
+sIceVecPair::sIceVecPair()
+{
+}
+
+// autostub: ??0sNetRec@@QAE@XZ - not annotated (tools/stub_addresses.txt)
+// 0x409190 (the shared empty constructor) is annotated as sVec2::sVec2.
+sNetRec::sNetRec()
 {
 }
 
