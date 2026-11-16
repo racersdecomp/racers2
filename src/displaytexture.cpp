@@ -180,6 +180,7 @@ void cDisplay::FUN_004d8950(const sTextureSource* p_src, sTextureSource* p_dst)
 // FUNCTION: LEGORACERS2 0x4d8c90
 void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect)
 {
+	__asm { } // match-only
 	// Converts one mip level of a 32-bit (RGBA or BGRA byte order) or 8-bit palettised source
 	// image into the locked surface, in the 16- or 32-bit format described by p_entry.
 	cTextureEntrySub* f = &p_entry->m_sub;
@@ -670,6 +671,7 @@ chosen:
 // FUNCTION: LEGORACERS2 0x4d9b70
 void cDisplay::FUN_004d9b70(sTextureSource* p_source)
 {
+	__asm { } // match-only
 	// Expands 16-bit (X1R5G5B5, bit 15 set = transparent) or 24-bit pixels to 32 bits in place,
 	// all mip levels, working backwards from the end of the buffer.
 	int count;
