@@ -146,7 +146,7 @@ def main():
     for r in rows:
         cnt[r["verdict"]] = cnt.get(r["verdict"], 0) + 1
     out_md.parent.mkdir(parents=True, exist_ok=True)
-    out_md.with_suffix(".json").write_text(json.dumps({"counts": cnt, "rows": rows}, indent=1))
+    out_md.with_suffix(".json").write_text(json.dumps({"counts": cnt, "rows": rows, "possibly_short": [dict(orig="%#x" % o, symbol=n, size=sz, tail=tb) for o, n, sz, tb in possibly_short]}, indent=1))
     with open(out_md, "w", encoding="utf-8") as f:
         f.write("# Data audit: original initial bytes vs ours (tools/dataaudit.py)\n\n")
         f.write("Counts: " + ", ".join(f"{k} {v}" for k, v in sorted(cnt.items(), key=lambda kv: ORDER[kv[0]])) + "\n\n")

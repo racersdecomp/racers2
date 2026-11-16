@@ -29,6 +29,8 @@ Checks (each prints PASS / FAIL / INFO with file:line details; the exit code is 
   spec  when docs/spec/ (or tools/speclint.py) changed since the base or in the working tree: tools/speclint.py
      must pass (no addresses, placeholder identifiers, C/asm code fences, code vocabulary or links out of the
      clean-room specification set; see docs/spec/CONTRIBUTING.md). Runs with the static checks.
+  short  (WARN only, never FAILs) tools/dataaudit.py POSSIBLY-SHORT: tables our build declares shorter than the original's object;
+         waivers in tools/dataaudit_waivers.txt. ~10 s, also in --quick.
   order  (WARN only, never FAILs) tools/ordercheck.py on the functions whose source changed vs the base and are
      below 100%: a memory load/store that crossed a call in a different direction than in the original (automated
      statement moves can raise the score while contradicting the original's order; equiv.py cannot see it).
@@ -773,6 +775,32 @@ def check_order(base_sha, cur_json):
     return nw, [r[0] for r in res]
 
 
+def check_short(bdir):
+    """WARN only: tools/dataaudit.py POSSIBLY-SHORT (our table ends where the original's object does not), minus
+    tools/dataaudit_waivers.txt (original address + reason; the known artefacts). ~10 s; skipped when it takes > 60 s."""
+    import subprocess
+    out = os.path.join(bdir, 'data_audit_precheck.md')
+    try:
+        subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'dataaudit.py'), '--build', bdir, '--out', out],
+                       cwd=ROOT, capture_output=True, timeout=60, check=True)
+    except Exception as ex:
+        report('short', 'INFO', 'dataaudit did not run (%s); POSSIBLY-SHORT check skipped' % str(ex)[:80])
+        return
+    rows = json.load(open(os.path.splitext(out)[0] + '.json')).get('possibly_short', [])
+    waived = set()
+    wp = os.path.join(ROOT, 'tools', 'dataaudit_waivers.txt')
+    if os.path.exists(wp):
+        for l in open(wp, encoding='utf-8', errors='replace'):
+            if l.strip() and not l.startswith('#'):
+                waived.add(l.split()[0].lower())
+    new = [r for r in rows if r['orig'].lower() not in waived]
+    report('short', 'WARN' if new else 'PASS',
+           'tables that may be declared too short (our end is not an object boundary in the original): %d new, %d waived '
+           '(compare the original bytes past our end with the code that indexes it; waive artefacts in tools/dataaudit_waivers.txt)'
+           % (len(new), len(rows) - len(new)),
+           ['%s %s ours %#x bytes, original continues %s' % (r['orig'], r['symbol'], r['size'], r['tail']) for r in new])
+
+
 def load_equiv_known():
 	"""address -> description of the DIFFERENT verdicts that were read and judged ARTEFACT (tools/equiv_known.txt)"""
 	out = {}
@@ -954,6 +982,11 @@ def main():
 					check_order(base_sha, cur_json)
 			except Exception as ex:          # advisory check: never break the gate
 				print('[INFO] order  ordercheck failed: %s' % ex)
+			try:
+				with stage('short-table check'):
+					check_short(bdir)
+			except Exception as ex:          # advisory check: never break the gate
+				print('[INFO] short  check failed: %s' % ex)
 			if args.equiv or not (args.quick or args.no_equiv):
 				with stage('equiv'):
 					check_equiv(base_sha, cur_json, bdir, None if args.equiv else 8)
