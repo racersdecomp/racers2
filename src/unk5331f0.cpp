@@ -56,30 +56,71 @@ void FUN_0047e3b0()
 	}
 }
 
+// Sets the two floats at 0x38 of a pool node through one pointer.
+inline void FUN_inline_FlashNodeSize(sUnk0x67a318Node* p_node, float p_w, float p_h)
+{
+	p_node->m_unk0x38 = p_w;
+	p_node->m_unk0x3c = p_h;
+}
+
+// SIZE 0x10
+struct sFlashClip {
+	sVec2 m_v[2];
+};
+
+// Sprite description as this unit builds it (layout of sOverlaySpriteDesc; the shapes of
+// worldrain.cpp's): the clip rectangle is a struct of its own (vector constructor iterator), the
+// texture handle is built by the out-of-line constructor 0x40b840.
+// SIZE 0x54
+struct sFlashSpriteDesc {
+	sFlashSpriteDesc() : m_color(0xffffffff)
+	{
+		m_unk0x40 = 0.0f;
+		m_unk0x44 = 0;
+		m_mode = 0;
+		m_viewport = 0;
+		m_layer = 0;
+		m_pos = m_size = sVec2(0.0f, 0.0f);
+		m_clip.m_v[0] = sVec2(0.0f, 0.0f);
+		m_clip.m_v[1] = sVec2(1.0f, 1.0f);
+	}
+
+	sVec2 m_pos;            // 0x00
+	sVec2 m_size;           // 0x08
+	sFlashClip m_clip;      // 0x10
+	float m_tileW;          // 0x20
+	float m_tileH;          // 0x24
+	unsigned int m_color;   // 0x28
+	cUnk0x40b840 m_texture; // 0x2c
+	sVec2 m_uv0;            // 0x30
+	sVec2 m_uv1;            // 0x38
+	float m_unk0x40;        // 0x40
+	int m_unk0x44;          // 0x44
+	int m_mode;             // 0x48
+	int m_viewport;         // 0x4c
+	int m_layer;            // 0x50
+};
+
 // FUNCTION: LEGORACERS2 0x47e3e0
 void cUnk0x5331f0::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
-		sSpriteDescG6 desc;
-		sColorBytes color;
-		color.m_r = 0xff;
-		color.m_g = 0xff;
-		color.m_b = 0xff;
-		color.m_a = 0x20;
-		desc.m_color = *(unsigned int*) &color;
-		*(sVec2*) &desc.m_rect[0] = sVec2(0.0f, 0.0f);
-		*(sVec2*) &desc.m_rect[1] = sVec2(1.0f, 0.1f);
-		*(sVec2*) &desc.m_uv[0] = sVec2(0.0f, 1.0f);
-		*(sVec2*) &desc.m_uv[1] = sVec2(1.0f, 0.0f);
-		desc.m_texture.m_unk0x00 = -1;
+		int i;
+		sFlashSpriteDesc desc;
+		desc.m_color = *(unsigned int*) &sColor(0xff, 0xff, 0xff, 0x20);
+		desc.m_mode = 0;
 		desc.m_unk0x44 = 1;
+		desc.m_pos = sVec2(0.0f, 0.0f);
+		desc.m_size = sVec2(1.0f, 0.1f);
+		desc.m_uv0 = sVec2(0.0f, 1.0f);
+		desc.m_uv1 = sVec2(1.0f, 0.0f);
+		desc.m_texture.m_unk0x00 = -1;
 
-		sOverlaySprite** sprite = m_sprites;
-		for (int i = 3; i != 0; i--, sprite++) {
+		for (i = 0; i < 3; i++) {
 			sOverlaySprite* s = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
 			s->FUN_004b2e20(0);
 			s->FUN_004b3070(0);
-			*sprite = s;
+			m_sprites[i] = s;
 		}
 
 		cSoundManagerBase* sound = (cSoundManagerBase*) FUN_004af2f0(1);
@@ -96,8 +137,7 @@ void cUnk0x5331f0::FUN_004a2f10()
 		tex.m_unk0x04[0].m_x = 0.0f;
 		m_node->m_unk0x40 = 0;
 		tex.m_unk0x04[1].m_y = 0.0f;
-		m_node->m_unk0x38 = 1.0f;
-		m_node->m_unk0x3c = 1.0f;
+		FUN_inline_FlashNodeSize(m_node, 1.0f, 1.0f);
 		tex.m_unk0x04[0].m_y = 1.0f;
 		tex.m_unk0x04[1].m_x = 1.0f;
 		m_node->m_unk0x48 = 0;
