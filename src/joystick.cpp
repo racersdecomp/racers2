@@ -412,19 +412,21 @@ cForceEffect::~cForceEffect()
 // FUNCTION: LEGORACERS2 0x4ed520
 void cForceEffect::FUN_004ed520(float p_a, float p_b)
 {
+	__asm { } // match-only: an asm block that emits nothing forces the ebp frame (notes/unfixable_audit.md)
 	LPCDIEFFECT effect = FUN_004ec820(m_unk0x0c, p_a, p_b);
 	g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000140);
-	if (g_unk0x6e4634 == 0) {
-		m_unk0x08 = 1;
+	if (g_unk0x6e4634 != 0) {
+		FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputEffect_SetParameters");
 	}
 	else {
-		FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputEffect_SetParameters");
+		m_unk0x08 = 1;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ed580
 void cForceEffect::FUN_004ed580(float p_a)
 {
+	__asm { } // match-only: an asm block that emits nothing forces the ebp frame (notes/unfixable_audit.md)
 	if (m_effect) {
 		LPCDIEFFECT effect = FUN_004eca50(m_unk0x0c, p_a);
 		g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000100);
@@ -440,6 +442,7 @@ void cForceEffect::FUN_004ed580(float p_a)
 // FUNCTION: LEGORACERS2 0x4ed5e0
 void cForceEffect::FUN_004ed5e0(float p_a)
 {
+	__asm { } // match-only: an asm block that emits nothing forces the ebp frame (notes/unfixable_audit.md)
 	if (m_effect) {
 		LPCDIEFFECT effect = FUN_004ecbe0(m_unk0x0c, p_a);
 		g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000100);
@@ -470,6 +473,7 @@ void cForceEffect::FUN_004ed640(float p_a, float p_b)
 // FUNCTION: LEGORACERS2 0x4ed6a0
 void cForceEffect::FUN_004ed6a0(float p_a, float p_b)
 {
+	__asm { } // match-only: an asm block that emits nothing forces the ebp frame (notes/unfixable_audit.md)
 	if (m_effect) {
 		LPCDIEFFECT effect = FUN_004ed030(m_unk0x0c, p_a, p_b);
 		g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000100);

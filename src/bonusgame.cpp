@@ -343,9 +343,17 @@ int cBonusGame::FUN_004972a0(float p_time)
 	return 0;
 }
 
-inline int FUN_inline_ButtonBits(sControllerState* p_state)
+// Returned by value: the original keeps the (dead) store into the return temporary, a 4-byte slot below
+// `state` (notes/vc6_layout.md A).
+struct sButtonBits {
+	int m_bits;
+};
+
+inline sButtonBits FUN_inline_ButtonBits(sControllerState* p_state)
 {
-	return (p_state->m_buttonsHi << 8) | p_state->m_buttonsLo;
+	sButtonBits b;
+	b.m_bits = (p_state->m_buttonsHi << 8) | p_state->m_buttonsLo;
+	return b;
 }
 
 // FUNCTION: LEGORACERS2 0x497300
@@ -354,7 +362,7 @@ int cBonusGame::FUN_00497300(float p_time)
 	sControllerState state;
 	g_unk0x54a330->FUN_004b8250(m_unk0xe0, &state, 0, 1);
 
-	if (FUN_inline_ButtonBits(&state) == 0) {
+	if (FUN_inline_ButtonBits(&state).m_bits == 0) {
 		if (m_unk0x158 == 0) {
 			m_unk0x158 = 1;
 			return 1;
