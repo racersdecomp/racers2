@@ -636,20 +636,13 @@ void cBloodhound::FUN_00483110(sVec3* p_target, int p_mode)
 {
 	float* matrix = (float*) GetMatrix();
 	sVec3 fwd;
-	fwd.m_x = matrix[2];
-	fwd.m_y = matrix[5];
-	fwd.m_z = matrix[8];
+	fwd.FUN_inline_Set(matrix[2], matrix[5], matrix[8]);
 	m_unk0x4d0 = *p_target;
-	sVec3 d;
-	d.m_x = p_target->m_x;
-	d.m_y = p_target->m_y;
-	d.m_z = p_target->m_z;
+	sVec3 d = *p_target;
 	sVec3* mine = GetPos();
-	d.m_x = d.m_x - mine->m_x;
-	d.m_y = d.m_y - mine->m_y;
-	d.m_z = d.m_z - mine->m_z;
+	d -= *mine;
 	d.FUN_004a4c80();
-	float dot = ((d.m_z * fwd.m_z) + (d.m_y * fwd.m_y)) + (d.m_x * fwd.m_x);
+	float dot = d.FUN_inline_Dot(fwd);
 	float cosLimit;
 	float sinLimit;
 	if (p_mode != 0) {
@@ -660,35 +653,21 @@ void cBloodhound::FUN_00483110(sVec3* p_target, int p_mode)
 		sinLimit = g_unk0x5737bc;
 	}
 	if (dot < cosLimit) {
+		// Turn limit: rotate the heading towards the target by the limit angle only.
 		sVec3 c1;
-		c1.m_z = d.m_y * fwd.m_x - d.m_x * fwd.m_y;
-		c1.m_x = d.m_z * fwd.m_y - d.m_y * fwd.m_z;
-		c1.m_y = fwd.m_z * d.m_x - d.m_z * fwd.m_x;
+		c1.FUN_inline_Cross(fwd, d);
 		c1.FUN_004a4c80();
 		sVec3 c2;
-		c2.m_x = c1.m_y * fwd.m_z - c1.m_z * fwd.m_y;
-		c2.m_y = c1.m_z * fwd.m_x - fwd.m_z * c1.m_x;
-		c2.m_z = c1.m_x * fwd.m_y - c1.m_y * fwd.m_x;
+		c2.FUN_inline_Cross(c1, fwd);
 		c2.FUN_004a4c80();
-		float fy = fwd.m_y * cosLimit;
-		float fz = fwd.m_z * cosLimit;
-		c2.m_y = c2.m_y * sinLimit;
-		c2.m_z = c2.m_z * sinLimit;
-		fwd.m_x = c2.m_x * sinLimit + fwd.m_x * cosLimit;
-		fwd.m_y = fy + c2.m_y;
-		fwd.m_z = fz + c2.m_z;
+		fwd *= cosLimit;
+		c2 *= sinLimit;
+		fwd += c2;
 		d = fwd;
 	}
-	sVec3 up;
-	up.m_x = 0;
-	up.m_y = 1.0f;
-	up.m_z = 0;
-	sVec3 zero;
-	zero.m_x = 0;
-	zero.m_y = 0;
-	zero.m_z = 0;
 	sQuat q;
-	q.FUN_004a5850(d, zero, up, 0);
+	sVec3C up(0.0f, 1.0f, 0.0f);
+	q.FUN_004a5850(d, sVec3C(0.0f, 0.0f, 0.0f), up, 0);
 	SetRot(&q);
 	m_matrix.FUN_004a4d30(&m_rot);
 	float lowLimit = 0.7f;
@@ -697,7 +676,7 @@ void cBloodhound::FUN_00483110(sVec3* p_target, int p_mode)
 		lowLimit = 0.99f;
 		highLimit = 0.99f;
 	}
-	float step = g_unk0x5790d4 * g_unk0x533584;
+	float step = g_unk0x533584 * g_unk0x5790d4;
 	if (dot < lowLimit) {
 		m_unk0x4dc = m_unk0x4dc - (step + step);
 		if (m_unk0x4dc < g_unk0x533580) {
@@ -709,10 +688,8 @@ void cBloodhound::FUN_00483110(sVec3* p_target, int p_mode)
 			m_unk0x4dc = g_unk0x53357c;
 		}
 	}
-	float speed = m_unk0x4dc;
-	m_unk0xc0.m_x = d.m_x * speed;
-	m_unk0xc0.m_y = d.m_y * speed;
-	m_unk0xc0.m_z = d.m_z * speed;
+	d *= m_unk0x4dc;
+	m_unk0xc0 = d;
 }
 
 // FUNCTION: LEGORACERS2 0x483460
