@@ -76,7 +76,9 @@ public:
 	sVec3* FUN_inline_Velocity() { return &m_unk0xc0; }
 };
 
-// The cMobileBody part of an object. Taking a reference keeps the conversion free of a null check.
+// The cMobileBody part of an object. NOTE: the reference conversion still gets a null test at each
+// call site (rule S23); the original has none there, so hud.cpp uses the byte-offset form
+// FUN_inline_Mobile instead. No callers now.
 inline cMobileBody& FUN_inline_Body(cGeneralMobile& p_object)
 {
 	return p_object;
