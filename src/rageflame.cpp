@@ -279,12 +279,14 @@ void cRageFlame::VTable0x0c(int p_a)
 	}
 
 	cRageRendererView* renderer = (cRageRendererView*) g_unk0x549dfc;
-	sVec3 origin;
-	origin.m_x = 0.0f;
-	origin.m_y = 0.0f;
-	origin.m_z = 0.0f;
-	lights.m_mask = 0;
-	renderer->VTable0x3c(&origin, 0, 0, &lights.m_mask);
+	{
+		sVec3 origin;
+		origin.m_x = 0.0f;
+		origin.m_y = 0.0f;
+		origin.m_z = 0.0f;
+		lights.m_mask = 0;
+		renderer->VTable0x3c(&origin, 0, 0, &lights.m_mask);
+	}
 	renderer = (cRageRendererView*) g_unk0x549dfc;
 	renderer->VTable0x34();
 	sRageFlameTrail* trail = m_trails;
