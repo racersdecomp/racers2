@@ -10,6 +10,11 @@
 // 0x4b9a40 / 0x4b9a50: initialiser of g_cameraFactory (compiler-generated).
 // 0x4b9d40 / 0x4b9d50: initialiser of g_unk0x679eb8 (compiler-generated).
 
+// The unit's pi (maths.h g_pi as emitted into this unit's .rdata). match-only: named so reccmp pairs the
+// original's unannotated 0x535fe4 with ours.
+// GLOBAL: LEGORACERS2 0x535fe4
+static const float c_pi = 3.1415927f;
+
 // GLOBAL: LEGORACERS2 0x679e98
 cCameraFactory g_cameraFactory;
 
@@ -229,11 +234,11 @@ void cCamera::FUN_004ba3b0()
 	int width = m_viewport.m_width;
 
 	if (height >= width && m_unk0x318) {
-		m_unk0x1d4 = g_pi * m_fov * (1.0f / 180.0f);
+		m_unk0x1d4 = c_pi * m_fov * (1.0f / 180.0f);
 		m_unk0x1d0 = atan(tan(m_unk0x1d4 * 0.5f) * ((float) width / height)) * 2.0f;
 	}
 	else {
-		m_unk0x1d0 = g_pi * m_fov * (1.0f / 180.0f);
+		m_unk0x1d0 = c_pi * m_fov * (1.0f / 180.0f);
 		m_unk0x1d4 = atan(tan(m_unk0x1d0 * 0.5f) * ((float) height / width)) * 2.0f;
 	}
 
