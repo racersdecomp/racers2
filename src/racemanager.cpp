@@ -701,7 +701,7 @@ void sUnk0x554474::FUN_0040e730(int p_flag)
 	if (list != 0 && list->m_active != 0) {
 		cOverlayText** p = list->m_items;
 		int k;
-		for (k = 0; k < list->m_count; k++, p++) {
+		for (k = 0; k < list->m_count; p++, k++) {
 			(*p)->FUN_004b3920();
 		}
 

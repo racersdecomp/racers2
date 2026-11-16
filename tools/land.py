@@ -286,6 +286,11 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
             m = re.match(r'\[(?:FAIL|PASS)\] equiv\s+equiv on (\d+) changed functions: (.*)', line)
             if m:
                 equiv_note = 'equiv %s: %s' % (m.group(1), m.group(2)[:60])
+        # informational: slight drops of untouched functions after a declaration moved earlier in their unit (tools/tieflip.py)
+        tf = [x.strip() for x in out.splitlines() if x.startswith('       tie-flip candidate')]
+        if tf:
+            print('tie-flip candidates (notes/tieflips.tsv; tools/tieflip.py 0xADDR):')
+            print(chr(10).join('  ' + x for x in tf[:30]))
     else:
         before = {}
     if problems:

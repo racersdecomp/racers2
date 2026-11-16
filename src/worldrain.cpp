@@ -523,7 +523,8 @@ void cRain::VTable0x08()
 			m_splash[i].m_a->FUN_004b2e20(m_splash[i].m_active);
 			m_splash[i].m_b->FUN_004b2e20(m_splash[i].m_active);
 		}
-		FUN_inline_EffectView()->m_unk0x7c->VTable0x00(4, 0, this, 1);
+		cUnk0x549dfcEffectView* view2 = FUN_inline_EffectView();
+		view2->m_unk0x7c->VTable0x00(4, 0, this, 1);
 	}
 
 	int t = m_thunderTimer;

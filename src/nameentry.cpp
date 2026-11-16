@@ -91,17 +91,15 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 	m_wrap = p_wrap;
 
 	sMenuTextDesc desc;
-	desc.m_clip[0].m_x = 0.0f;
-	desc.m_clip[0].m_y = 0.0f;
-	desc.m_clip[1].m_x = 1.0f;
-	desc.m_clip[1].m_y = 1.0f;
-	desc.m_font = m_font;
-	desc.m_color = 0xffffffff;
+	desc.m_clip[0] = sVec2(0.0f, 0.0f);
 	desc.m_flags = 0;
-	desc.m_layer = 9;
-	desc.m_scale = 1.0f;
 	desc.m_speed = 0;
 	desc.m_viewport = 0;
+	desc.m_clip[1] = sVec2(1.0f, 1.0f);
+	desc.m_font = m_font;
+	desc.m_color = 0xffffffff;
+	desc.m_scale = 1.0f;
+	desc.m_layer = 9;
 
 	int i;
 	for (i = 0; i < 8; i++) {
@@ -124,86 +122,80 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 		int row = 0;
 		int acc = 0;
 		int rows = (length + 9) / 10;
-		int perRow = length / rows;
 		m_rows = rows;
+		int perRow = length / rows;
 		int remainder = length - rows * perRow;
 		int odd = perRow & 1;
-		float startX = p_pos->m_x - g_unk0x5619e8.m_x * k_unk0x53041c;
-		float y = k_unk0x5303e0 + p_pos->m_y;
+		sVec2 pos;
+		float startX = p_pos->m_x - k_unk0x53041c * g_unk0x5619e8.m_x;
+		pos.m_y = k_unk0x5303e0 + p_pos->m_y;
 		int skip = (10 - perRow) >> 1;
 		const wchar_t* letter = letters;
 		int index = 0;
 
 		do {
-			float x = startX;
+			pos.m_x = startX;
 			if (odd != 0) {
-				x = g_unk0x5619e8.m_x * 0.5f + startX;
+				pos.m_x = g_unk0x5619e8.m_x * 0.5f + startX;
 			}
 			int count = 0;
 			if (row < m_rows) {
-				acc += remainder;
 				count = perRow;
+				acc += remainder;
 				if (acc >= m_rows) {
 					count = perRow + 1;
 					acc -= m_rows;
-					x = x - g_unk0x5619e8.m_x * 0.5f;
+					pos.m_x = pos.m_x - g_unk0x5619e8.m_x * 0.5f;
 				}
 			}
 			for (int col = 0; col < 10; col++) {
-				if (col < skip || col >= skip + count) {
-					m_grid[row][col] = 0;
-					m_keys[row][col]->FUN_004b3b10(-1, 0, 0);
-				}
-				else {
+				if (col >= skip && col < skip + count) {
 					wchar_t text[2];
 					text[0] = *letter;
 					letter++;
 					m_grid[row][col] = text[0];
 					text[1] = 0;
-					sVec2 at(x, y);
-					m_keys[row][col]->FUN_004b3d40(&at, -1);
+					m_keys[row][col]->FUN_004b3d40(&pos, -1);
 					m_keys[row][col]->FUN_004b3980(text, 1, 0);
 				}
-				x = g_unk0x5619e8.m_x + x;
+				else {
+					m_grid[row][col] = 0;
+					m_keys[row][col]->FUN_004b3b10(-1, 0, 0);
+				}
+				pos.m_x = pos.m_x + g_unk0x5619e8.m_x;
 			}
 			if (row < m_rows - 1) {
-				y = g_unk0x5619e8.m_y + y;
+				pos.m_y = pos.m_y + g_unk0x5619e8.m_y;
 			}
 			index += 10;
 			row++;
 		} while (index < 40);
 
-		y = g_unk0x5619e8.m_y + y;
-		float x = startX;
+		pos.m_y = pos.m_y + g_unk0x5619e8.m_y;
+		pos.m_x = startX;
 		for (int digit = 0; digit < 10; digit++) {
 			m_grid[m_rows][digit] = digit + 0x30;
 			wchar_t text[2];
 			text[0] = m_grid[m_rows][digit];
 			text[1] = 0;
-			sVec2 at(x, y);
-			m_keys[m_rows][digit]->FUN_004b3d40(&at, -1);
+			m_keys[m_rows][digit]->FUN_004b3d40(&pos, -1);
 			m_keys[m_rows][digit]->FUN_004b3980(text, 1, 0);
-			x = g_unk0x5619e8.m_x + x;
+			pos.m_x = pos.m_x + g_unk0x5619e8.m_x;
 		}
 
 		sUnk0x554488* table = g_unk0x554488;
+		sKeySpriteDesc spriteDesc;
+		spriteDesc.m_rect[0] = spriteDesc.m_rect[1] = sVec2(0.0f, 0.0f);
+		spriteDesc.m_clip[0] = sVec2(0.0f, 0.0f);
+		spriteDesc.m_clip[1] = sVec2(1.0f, 1.0f);
+		spriteDesc.m_color = 0xffffffff;
+		spriteDesc.m_texture = 0;
+		spriteDesc.m_unk0x40 = 0;
+		spriteDesc.m_viewport = 0;
+		spriteDesc.m_layer = 0;
+		spriteDesc.m_mode = 1;
+		spriteDesc.m_unk0x44 = 7;
 		for (i = 0; i < 3; i++) {
-			sKeySpriteDesc spriteDesc;
-			spriteDesc.m_rect[0].m_x = 0.0f;
-			spriteDesc.m_rect[0].m_y = 0.0f;
-			spriteDesc.m_rect[1].m_x = 0.0f;
-			spriteDesc.m_rect[1].m_y = 0.0f;
-			spriteDesc.m_clip[0].m_x = 0.0f;
-			spriteDesc.m_clip[0].m_y = 0.0f;
-			spriteDesc.m_clip[1].m_x = 1.0f;
-			spriteDesc.m_clip[1].m_y = 1.0f;
-			spriteDesc.m_color = 0xffffffff;
-			spriteDesc.m_texture = 0;
-			spriteDesc.m_unk0x40 = 0;
-			spriteDesc.m_unk0x44 = 7;
-			spriteDesc.m_mode = 1;
-			spriteDesc.m_viewport = 0;
-			spriteDesc.m_layer = 0;
 			sOverlaySprite* sprite = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &spriteDesc);
 			m_sprites[i] = sprite;
 			*(sSpriteTexEntry*) &sprite->m_desc.m_texture = table->m_entries[0xaf + i];
@@ -214,38 +206,34 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 			}
 		}
 
-		y = k_unk0x5303e4 + y;
-		sVec2 at(p_pos->m_x, y);
-		m_sprites[0]->FUN_004b2e40(&at);
+		pos.m_y = pos.m_y + k_unk0x5303e4;
+		pos.m_x = p_pos->m_x;
+		m_sprites[0]->FUN_004b2e40(&pos);
 		m_sprites[0]->FUN_004b2f30(&g_unk0x5619e0);
-		at.m_x = g_unk0x5619f0 + at.m_x;
-		m_sprites[1]->FUN_004b2e40(&at);
+		pos.m_x = pos.m_x + g_unk0x5619f0;
+		m_sprites[1]->FUN_004b2e40(&pos);
 		m_sprites[1]->FUN_004b2f30(&g_unk0x5619f8);
-		at.m_x = g_unk0x5619f4 + at.m_x;
-		m_sprites[2]->FUN_004b2e40(&at);
+		pos.m_x = pos.m_x + g_unk0x5619f4;
+		m_sprites[2]->FUN_004b2e40(&pos);
 		m_sprites[2]->FUN_004b2f30(&g_unk0x5619f8);
 
 		m_len = 0;
 		wchar_t* dest = m_name;
 		const wchar_t* src = p_name;
-		wchar_t c;
 		do {
-			c = *src;
-			*dest = c;
+			*dest = *src;
 			m_len++;
-			src++;
 			dest++;
-		} while (c != 0);
+		} while (*src++ != 0);
 		m_len--;
 
-		float nameX = p_pos->m_x - k_unk0x5303e8 * 3.5f;
-		float nameY = k_unk0x5303ec + y;
-		float rowX = nameX;
+		float rowX = p_pos->m_x - k_unk0x5303e8 * 3.5f;
+		pos.m_x = rowX;
+		pos.m_y = pos.m_y + k_unk0x5303ec;
 		wchar_t* nameChar = m_name;
-		sVec2 namePos(nameX, nameY);
+		wchar_t text[2];
+		text[1] = 0;
 		for (i = 0; i < 8; i++) {
-			wchar_t text[2];
-			text[1] = 0;
 			if (i < m_len) {
 				text[0] = *nameChar;
 			}
@@ -254,18 +242,18 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 			}
 			m_nameText[i]->FUN_004b3980(text, 1, 0);
 			m_nameText[i]->FUN_004b3e50(k_unk0x5303f0);
-			m_nameText[i]->FUN_004b3d40(&namePos, -1);
-			namePos.m_x = k_unk0x5303e8 + namePos.m_x;
+			m_nameText[i]->FUN_004b3d40(&pos, -1);
+			pos.m_x = pos.m_x + k_unk0x5303e8;
 			nameChar++;
 		}
 
-		namePos.m_y = k_unk0x5303f4 + namePos.m_y;
-		namePos.m_x = rowX;
+		pos.m_y = pos.m_y + k_unk0x5303f4;
+		pos.m_x = rowX;
 		for (i = 0; i < 8; i++) {
 			m_cursorText[i]->FUN_004b3b70("-", 1, 0);
 			m_cursorText[i]->FUN_004b3e50(k_unk0x5303f8);
-			m_cursorText[i]->FUN_004b3d40(&namePos, -1);
-			namePos.m_x = k_unk0x5303e8 + namePos.m_x;
+			m_cursorText[i]->FUN_004b3d40(&pos, -1);
+			pos.m_x = pos.m_x + k_unk0x5303e8;
 		}
 
 		m_row = 5;
