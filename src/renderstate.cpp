@@ -654,6 +654,111 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 		material->m_passes[1].m_unk0x2c = 0;
 		return FUN_004e5f30(material, p_desc, 1);
 	}
+	case 0x200: {
+		static sRenderState s_0067c040[9] = {
+			sRenderState(1, 4, 0),
+			sRenderState(2, 2, 0),
+			sRenderState(3, 0, 0),
+			sRenderState(4, 4, 0),
+			sRenderState(5, 2, 0),
+			sRenderState(6, 0, 0),
+			sRenderState(18, 2, 0),
+			sRenderState(1, 1, 1),
+			sRenderState(4, 1, 1),
+		};
+		static sRenderState s_0067cd00[1] = {
+			sRenderState(24, 0, 0),
+		};
+		material = FUN_004e27c0(p_desc->m_tex.m_mask);
+		material->m_numPasses = 2;
+		FUN_004e5eb0(material, 0, s_0067c040, 9);
+		FUN_004e5eb0(material, 1, s_0067cd00, 1);
+		material->m_passes[0].FUN_004e4ea0(9, 0);
+		material->m_passes[1].m_unk0x2c = 0;
+		if (g_display.VTable0x0e8() == 0) {
+			material->m_passes[0].FUN_004e5e70(&m_nodes[m_numNodes++], 0, 0x18, 2);
+		}
+		else {
+			material->m_passes[0].FUN_004e5e70(&m_nodes[m_numNodes++], 0, 0x18, 3);
+		}
+
+		return FUN_004e5f30(material, p_desc, 1);
+	}
+	case 0x11:
+		if (p_nvidia == 1) {
+			static sRenderState s_0067c120[63] = {
+				sRenderState(1, 4, 0),
+				sRenderState(2, 2, 0),
+				sRenderState(3, 0, 0),
+				sRenderState(4, 4, 0),
+				sRenderState(5, 2, 0),
+				sRenderState(6, 0, 0),
+				sRenderState(18, 2, 0),
+				sRenderState(1, 7, 1),
+				sRenderState(2, 0, 1),
+				sRenderState(3, 0, 1),
+				sRenderState(4, 7, 1),
+				sRenderState(5, 0, 1),
+				sRenderState(6, 0, 1),
+				sRenderState(18, 2, 1),
+				sRenderState(11, 2, 2),
+				sRenderState(1, 4, 2),
+				sRenderState(2, 2, 2),
+				sRenderState(3, 2, 2),
+				sRenderState(4, 4, 2),
+				sRenderState(5, 2, 2),
+				sRenderState(6, 2, 2),
+				sRenderState(18, 2, 2),
+				sRenderState(11, 3, 3),
+				sRenderState(1, 2, 3),
+				sRenderState(2, 0, 3),
+				sRenderState(3, 0, 3),
+				sRenderState(4, 2, 3),
+				sRenderState(5, 0, 3),
+				sRenderState(6, 0, 3),
+				sRenderState(18, 2, 3),
+				sRenderState(11, 4, 4),
+				sRenderState(1, 4, 4),
+				sRenderState(2, 1, 4),
+				sRenderState(3, 0, 4),
+				sRenderState(4, 4, 4),
+				sRenderState(5, 1, 4),
+				sRenderState(6, 0, 4),
+				sRenderState(18, 2, 4),
+				sRenderState(11, 5, 5),
+				sRenderState(1, 7, 5),
+				sRenderState(2, 19, 5),
+				sRenderState(3, 3, 5),
+				sRenderState(4, 7, 5),
+				sRenderState(5, 19, 5),
+				sRenderState(6, 3, 5),
+				sRenderState(18, 2, 5),
+				sRenderState(11, 6, 6),
+				sRenderState(1, 4, 6),
+				sRenderState(2, 3, 6),
+				sRenderState(3, 3, 6),
+				sRenderState(4, 4, 6),
+				sRenderState(5, 3, 6),
+				sRenderState(6, 3, 6),
+				sRenderState(18, 2, 6),
+				sRenderState(11, 7, 7),
+				sRenderState(1, 2, 7),
+				sRenderState(2, 3, 7),
+				sRenderState(3, 3, 7),
+				sRenderState(4, 2, 7),
+				sRenderState(5, 3, 7),
+				sRenderState(6, 3, 7),
+				sRenderState(18, 2, 7),
+				sRenderState(60, -1),
+			};
+			material = FUN_004e27c0(p_desc->m_tex.m_mask);
+			material->m_numPasses = 1;
+			FUN_004e5eb0(material, 0, s_0067c120, 0x3f);
+			material->m_passes[0].FUN_004e4ea0(0, 0);
+			material->m_passes[0].FUN_004e4ea0(4, 1);
+			return 1;
+		}
+		break;
 	case 3:
 		if (p_nvidia == 1) {
 			static sRenderState s_0067c610[64] = {
@@ -735,111 +840,6 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 			return 1;
 		}
 		break;
-	case 0x11:
-		if (p_nvidia == 1) {
-			static sRenderState s_0067c120[63] = {
-				sRenderState(1, 4, 0),
-				sRenderState(2, 2, 0),
-				sRenderState(3, 0, 0),
-				sRenderState(4, 4, 0),
-				sRenderState(5, 2, 0),
-				sRenderState(6, 0, 0),
-				sRenderState(18, 2, 0),
-				sRenderState(1, 7, 1),
-				sRenderState(2, 0, 1),
-				sRenderState(3, 0, 1),
-				sRenderState(4, 7, 1),
-				sRenderState(5, 0, 1),
-				sRenderState(6, 0, 1),
-				sRenderState(18, 2, 1),
-				sRenderState(11, 2, 2),
-				sRenderState(1, 4, 2),
-				sRenderState(2, 2, 2),
-				sRenderState(3, 2, 2),
-				sRenderState(4, 4, 2),
-				sRenderState(5, 2, 2),
-				sRenderState(6, 2, 2),
-				sRenderState(18, 2, 2),
-				sRenderState(11, 3, 3),
-				sRenderState(1, 2, 3),
-				sRenderState(2, 0, 3),
-				sRenderState(3, 0, 3),
-				sRenderState(4, 2, 3),
-				sRenderState(5, 0, 3),
-				sRenderState(6, 0, 3),
-				sRenderState(18, 2, 3),
-				sRenderState(11, 4, 4),
-				sRenderState(1, 4, 4),
-				sRenderState(2, 1, 4),
-				sRenderState(3, 0, 4),
-				sRenderState(4, 4, 4),
-				sRenderState(5, 1, 4),
-				sRenderState(6, 0, 4),
-				sRenderState(18, 2, 4),
-				sRenderState(11, 5, 5),
-				sRenderState(1, 7, 5),
-				sRenderState(2, 19, 5),
-				sRenderState(3, 3, 5),
-				sRenderState(4, 7, 5),
-				sRenderState(5, 19, 5),
-				sRenderState(6, 3, 5),
-				sRenderState(18, 2, 5),
-				sRenderState(11, 6, 6),
-				sRenderState(1, 4, 6),
-				sRenderState(2, 3, 6),
-				sRenderState(3, 3, 6),
-				sRenderState(4, 4, 6),
-				sRenderState(5, 3, 6),
-				sRenderState(6, 3, 6),
-				sRenderState(18, 2, 6),
-				sRenderState(11, 7, 7),
-				sRenderState(1, 2, 7),
-				sRenderState(2, 3, 7),
-				sRenderState(3, 3, 7),
-				sRenderState(4, 2, 7),
-				sRenderState(5, 3, 7),
-				sRenderState(6, 3, 7),
-				sRenderState(18, 2, 7),
-				sRenderState(60, -1),
-			};
-			material = FUN_004e27c0(p_desc->m_tex.m_mask);
-			material->m_numPasses = 1;
-			FUN_004e5eb0(material, 0, s_0067c120, 0x3f);
-			material->m_passes[0].FUN_004e4ea0(0, 0);
-			material->m_passes[0].FUN_004e4ea0(4, 1);
-			return 1;
-		}
-		break;
-	case 0x200: {
-		static sRenderState s_0067c040[9] = {
-			sRenderState(1, 4, 0),
-			sRenderState(2, 2, 0),
-			sRenderState(3, 0, 0),
-			sRenderState(4, 4, 0),
-			sRenderState(5, 2, 0),
-			sRenderState(6, 0, 0),
-			sRenderState(18, 2, 0),
-			sRenderState(1, 1, 1),
-			sRenderState(4, 1, 1),
-		};
-		static sRenderState s_0067cd00[1] = {
-			sRenderState(24, 0, 0),
-		};
-		material = FUN_004e27c0(p_desc->m_tex.m_mask);
-		material->m_numPasses = 2;
-		FUN_004e5eb0(material, 0, s_0067c040, 9);
-		FUN_004e5eb0(material, 1, s_0067cd00, 1);
-		material->m_passes[0].FUN_004e4ea0(9, 0);
-		material->m_passes[1].m_unk0x2c = 0;
-		if (g_display.VTable0x0e8() == 0) {
-			material->m_passes[0].FUN_004e5e70(&m_nodes[m_numNodes++], 0, 0x18, 2);
-		}
-		else {
-			material->m_passes[0].FUN_004e5e70(&m_nodes[m_numNodes++], 0, 0x18, 3);
-		}
-
-		return FUN_004e5f30(material, p_desc, 1);
-	}
 	case 0x201:
 		if (p_nvidia == 1) {
 			static sRenderState s_0067d668[63] = {
