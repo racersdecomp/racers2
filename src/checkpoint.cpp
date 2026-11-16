@@ -239,6 +239,12 @@ void cCheckPointSupervisor::FUN_004bc160()
 	m_reset = 1;
 }
 
+// Laps plus the fraction of the current lap (file-local).
+static inline float FUN_inline_Total(sRacerProgress* p_racer)
+{
+	return (float) p_racer->m_lap + p_racer->m_progress;
+}
+
 // FUNCTION: LEGORACERS2 0x4bc1c0
 int cCheckPointSupervisor::VTable0x18(float p_time)
 {
@@ -257,23 +263,23 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 		int i;
 
 		for (i = 0; i < m_racerCount; i++, racer++) {
-			racer->m_flags = 0;
+			m_racers[i].m_flags = 0;
 
-			if (racer->m_lap > racer->m_laps) {
+			if (m_racers[i].m_lap > m_racers[i].m_laps) {
 				m_finished++;
-				if (racer->m_place >= last) {
-					last = racer->m_place;
+				if (m_racers[i].m_place >= last) {
+					last = m_racers[i].m_place;
 				}
 			}
 			else {
-				int place = racer->m_place;
+				int place = m_racers[i].m_place;
 				if (!place) {
 					place = i + 1;
 				}
 
 				g_unk0x67a048[place - 1] = i;
 
-				int from = racer->m_checkPoint;
+				int from = m_racers[i].m_checkPoint;
 				int* next;
 				int nextCount;
 				if (!from) {
@@ -293,9 +299,9 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 					if (*next) {
 						float dist;
 						if (m_checkPoints[*next - 1]->FUN_004bbb70(racer, p_time, &dist)) {
-							racer->m_checkPoint = *next;
+							m_racers[i].m_checkPoint = *next;
 							crossed = 1;
-							racer->m_flags |= 1;
+							m_racers[i].m_flags |= 1;
 							best = *next;
 							bestDist = 0.0f;
 							break;
@@ -312,15 +318,16 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 					}
 				}
 
-				racer->m_nextCheckPoint = best;
-				racer->m_distance = (float) sqrt(bestDist);
-				(sVec3&) racer->m_direction = m_checkPoints[best - 1]->m_gate.m_centre;
+				m_racers[i].m_nextCheckPoint = best;
+				m_racers[i].m_distance = (float) sqrt(bestDist);
+				sVec3& dir = m_racers[i].m_direction;
+				dir = m_checkPoints[best - 1]->m_gate.m_centre;
 				sVec3* pos = racer->m_racer->GetPos();
-				racer->m_direction.m_x -= pos->m_x;
-				racer->m_direction.m_y -= pos->m_y;
-				racer->m_direction.m_z -= pos->m_z;
-				racer->m_directionValid = 0;
-				racer->m_progress = FUN_004bc7a0(from, best, racer->m_distance, crossed);
+				dir.m_x -= pos->m_x;
+				dir.m_y -= pos->m_y;
+				dir.m_z -= pos->m_z;
+				m_racers[i].m_directionValid = 0;
+				m_racers[i].m_progress = FUN_004bc7a0(from, best, m_racers[i].m_distance, crossed);
 
 				if (crossed && best == m_start) {
 					racer->FUN_004bcba0(m_laps, m_loop);
@@ -335,9 +342,9 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 					break;
 				}
 
-				int a = g_unk0x67a048[i];
 				int b = g_unk0x67a048[i + 1];
-				if ((float) m_racers[a].m_lap + m_racers[a].m_progress < (float) m_racers[b].m_lap + m_racers[b].m_progress) {
+				int a = g_unk0x67a048[i];
+				if (FUN_inline_Total(&m_racers[b]) > FUN_inline_Total(&m_racers[a])) {
 					g_unk0x67a048[i] = b;
 					g_unk0x67a048[i + 1] = a;
 				}
