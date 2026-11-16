@@ -21,6 +21,10 @@ static inline T& TorField(void* p_obj, int p_off)
 	return *(T*) ((char*) p_obj + p_off);
 }
 
+// The unit's pi (maths.h g_pi as emitted into this unit's .rdata). match-only: named so reccmp pairs the
+// original's unannotated 0x533820 with ours (as camera.cpp's c_pi).
+// GLOBAL: LEGORACERS2 0x533820
+static const float c_pi = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x533824
 const float g_unk0x533824 = 2.237f;
 // GLOBAL: LEGORACERS2 0x533828
@@ -538,23 +542,22 @@ void cTornado::FUN_004aa790()
 {
 	if (m_unk0x184 == 5 && m_unk0x188 != 1) {
 		sVec3 pos;
-		if ((m_unk0x4594 & 1) == 0) {
-			pos = *GetPos();
-		}
-		else {
+		if (m_unk0x4594 & 1) {
 			cGeneralMobile* kart = TorField<cGeneralMobile*>(m_unk0x190, 0x1e8);
 			sVec3 base = TorField<sVec3>(kart->m_unk0x48, 0x9c);
-			sVec3 off;
-			off.m_x = 0.0f;
-			off.m_y = 0.0f;
-			off.m_z = -3.0f;
+			pos.m_x = 0.0f;
+			pos.m_y = 0.0f;
+			pos.m_z = -3.0f;
 			sMatrix33 mat;
 			mat.FUN_004a4d30(((cTorKart*) m_unk0x190)->VTable0x58());
-			off.FUN_004a4e00(mat);
-			base.m_x = off.m_x + base.m_x;
-			base.m_y = base.m_y + off.m_y;
-			base.m_z = base.m_z + off.m_z;
+			pos.FUN_004a4e00(mat);
+			base.m_x = pos.m_x + base.m_x;
+			base.m_y = base.m_y + pos.m_y;
+			base.m_z = base.m_z + pos.m_z;
 			pos = base;
+		}
+		else {
+			pos = *GetPos();
 		}
 		static sTorCentres centres;
 		static sTorRings rings;
@@ -593,44 +596,33 @@ void cTornado::FUN_004aa790()
 				float rad = radius * 1.1f + 0.2f;
 				float b1 = m_unk0x1c0[k];
 				float b2 = m_unk0x1bc;
-				float step = g_pi * 0.0055555557f;
+				float step = c_pi * 0.0055555557f;
 				step = step * 15.0f;
 				for (j = 0; j < 7; j++) {
-					sVec3* b = &whisps.m_p[k][j * 2];
-					b[0].m_x = (float) cos(b1) * rad * 1.1f + centres.m_p[k].m_x;
-					b[0].m_y = (float) cos(b2) * rad * 0.1f + centres.m_p[k].m_y;
-					b[0].m_z = (float) sin(b1) * rad * 1.1f + centres.m_p[k].m_z;
-					b[1] = b[0];
-					b[1].m_y = rad * 0.2f + b[1].m_y;
+					whisps.m_p[k][j * 2].m_x = (float) cos(b1) * rad * 1.1f + centres.m_p[k].m_x;
+					whisps.m_p[k][j * 2].m_y = (float) cos(b2) * rad * 0.1f + centres.m_p[k].m_y;
+					whisps.m_p[k][j * 2].m_z = (float) sin(b1) * rad * 1.1f + centres.m_p[k].m_z;
+					whisps.m_p[k][j * 2 + 1] = whisps.m_p[k][j * 2];
+					whisps.m_p[k][j * 2 + 1].m_y = rad * 0.2f + whisps.m_p[k][j * 2 + 1].m_y;
 					b1 = step + b1;
 					b2 = step + b2;
 				}
 			}
 		}
+		// match-only: the vertex positions are copied as sVec3 structs (3-dword block copies).
 		for (k = 0; k < 7; k++) {
+			sTornadoQuad* row = &m_unk0x1dc[k * 16];
 			for (j = 0; j < 16; j++) {
-				sTornadoQuad* q = &m_unk0x1dc[k * 16 + j];
+				sTornadoQuad* q = &row[j];
 				int next = j + 1;
 				if (next >= 16) {
 					next = 0;
 				}
-				q->m_v[0].m_x = rings.m_p[k][j].m_x;
-				q->m_v[0].m_y = rings.m_p[k][j].m_y;
-				q->m_v[0].m_z = rings.m_p[k][j].m_z;
-				q->m_v[2].m_x = rings.m_p[k + 1][j].m_x;
-				q->m_v[2].m_y = rings.m_p[k + 1][j].m_y;
-				q->m_v[2].m_z = rings.m_p[k + 1][j].m_z;
-				q->m_v[1].m_x = rings.m_p[k][next].m_x;
-				q->m_v[1].m_y = rings.m_p[k][next].m_y;
-				q->m_v[1].m_z = rings.m_p[k][next].m_z;
-				q->m_v[3].m_x = rings.m_p[k + 1][next].m_x;
-				q->m_v[3].m_y = rings.m_p[k + 1][next].m_y;
-				q->m_v[3].m_z = rings.m_p[k + 1][next].m_z;
-				unsigned int tex = (m_unk0x1b0 + j) & 0x8000000f;
-				if ((int) tex < 0) {
-					tex = ((tex - 1) | 0xfffffff0) + 1;
-				}
-				q->m_texture = m_unk0x32dc[tex];
+				*(sVec3*) &q->m_v[0] = rings.m_p[k][j];
+				*(sVec3*) &q->m_v[2] = rings.m_p[k + 1][j];
+				*(sVec3*) &q->m_v[1] = rings.m_p[k][next];
+				*(sVec3*) &q->m_v[3] = rings.m_p[k + 1][next];
+				q->m_texture = m_unk0x32dc[(m_unk0x1b0 + j) % 16];
 				FUN_inline_EffectView()->m_unk0x7c->VTable0x00(3, 0, q, 100);
 			}
 		}
@@ -638,18 +630,10 @@ void cTornado::FUN_004aa790()
 			for (j = 0; j < 6; j++) {
 				sTornadoQuad* q = &m_unk0x331c[k * 6 + j];
 				sVec3* b = &whisps.m_p[k][j * 2];
-				q->m_v[0].m_x = b[0].m_x;
-				q->m_v[0].m_y = b[0].m_y;
-				q->m_v[0].m_z = b[0].m_z;
-				q->m_v[1].m_x = b[2].m_x;
-				q->m_v[1].m_y = b[2].m_y;
-				q->m_v[1].m_z = b[2].m_z;
-				q->m_v[2].m_x = b[1].m_x;
-				q->m_v[2].m_y = b[1].m_y;
-				q->m_v[2].m_z = b[1].m_z;
-				q->m_v[3].m_x = b[3].m_x;
-				q->m_v[3].m_y = b[3].m_y;
-				q->m_v[3].m_z = b[3].m_z;
+				*(sVec3*) &q->m_v[0] = b[0];
+				*(sVec3*) &q->m_v[1] = b[2];
+				*(sVec3*) &q->m_v[2] = b[1];
+				*(sVec3*) &q->m_v[3] = b[3];
 				FUN_inline_EffectView()->m_unk0x7c->VTable0x00(3, 0, q, 100);
 			}
 		}
