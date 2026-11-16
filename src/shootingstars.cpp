@@ -233,8 +233,9 @@ int cShootingStars::VTable0x18(float p_time)
 	if (FUN_004b99b0()->m_float1.FUN_inline_Next01() > m_threshold && freeStar) {
 		freeStar->m_time = 0.0f;
 		float base = ((1.0f / (float) (int) g_unk0x579140) * 1536.0f) * 4.0f;
-		float low = base * 0.75f;
-		freeStar->m_speed = (base - low) * FUN_004b99b0()->m_float1.FUN_0043bcb0() + low;
+		// match-only: no named `low`; one local fewer gives the first Next01's inline `this` the original's id
+		// (vc6_numbering 10, X17).
+		freeStar->m_speed = (base - base * 0.75f) * FUN_004b99b0()->m_float1.FUN_0043bcb0() + base * 0.75f;
 		cRandom* rnd = FUN_004b99b0();
 		float twoPi = c_starPi + c_starPi;
 		float angle = rnd->m_float1.FUN_0043bcb0() * twoPi;
@@ -248,13 +249,6 @@ int cShootingStars::VTable0x18(float p_time)
 	m_mesh->m_unk0x02 = (short) vertices;
 	m_mesh->m_unk0x00 = (short) (vertices >> 1);
 	return 0;
-	int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
-	int cmp2_d1 = 1; // match-only
-	int cmp2_d2 = 2; // match-only
-	int cmp2_d3 = 3; // match-only
-	int cmp2_d4 = 4; // match-only
-	int cmp2_d5 = 5; // match-only
-	int cmp2_d6 = 6; // match-only
 }
 
 // FUNCTION: LEGORACERS2 0x4794d0

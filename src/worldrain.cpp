@@ -33,29 +33,20 @@ inline int FUN_inline_VertexBufferSlot(cVertexBuffer* p_buffer, int p_slot)
 void sRainSplash::FUN_0046b310(float p_aspect)
 {
 	float x = (FUN_inline_Rand() - 1.0f) * 0.01f + 0.015f;
-	float r1 = FUN_inline_Rand();
-	float r2 = FUN_inline_Rand();
-
-	sVec2 pos(((r2 - 1.0f) - 0.1f) * 1.2f, ((r1 - 1.0f) - 0.1f) * 1.2f);
+	sVec2 pos(((FUN_inline_Rand() - 1.0f) - 0.1f) * 1.2f, ((FUN_inline_Rand() - 1.0f) - 0.1f) * 1.2f);
 	m_a->FUN_004b2e40(&pos);
 
-	float h = x * p_aspect;
-	sVec2 size(x, h);
+	sVec2 size(x, x * p_aspect);
 	m_a->FUN_004b2f30(&size);
 
 	m_b->FUN_004b2e40(&pos);
-	size = sVec2(x, h);
+	size = sVec2(x, x * p_aspect);
 	m_b->FUN_004b2f30(&size);
 
 	m_life = FUN_inline_FloatToInt(((FUN_inline_Rand() - 1.0f) * 100.0f) + 100.0f);
 	m_cur = 0;
 	m_age = 0;
 	m_target = 0;
-	int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
-	int cmp2_d1 = 1; // match-only
-	int cmp2_d2 = 2; // match-only
-	int cmp2_d3 = 3; // match-only
-	int cmp2_d4 = 4; // match-only
 }
 
 // FUNCTION: LEGORACERS2 0x46b470
