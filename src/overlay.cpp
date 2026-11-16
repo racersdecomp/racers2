@@ -762,14 +762,14 @@ void cOverlayText::FUN_004b3f30(sVec2* p_min, sVec2* p_max)
 struct sTextGlyphQuad {
 	sTextGlyphQuad() : m_color(0xffffffff)
 	{
-		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
-		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
 		m_unk0x40 = 0;
 		m_unk0x44 = 0;
 		m_mode = 0;
 		m_viewport = 0;
 		m_layer = 0;
+		m_rect[0] = m_rect[1] = sVec2(0.0f, 0.0f);
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
 	}
 
 	sVec2 m_rect[2];        // 0x00
@@ -799,8 +799,9 @@ void cOverlayText::VTable0x08(sOverlayRenderState* p_state)
 	float spaceWidth = font->m_unk0x28 * font->m_unk0x14;
 	float digitWidth = (font->m_unk0x2c + font->m_unk0x24) * font->m_unk0x14;
 	int next = -1;
-	float penX = m_desc.m_x;
-	float penY = m_desc.m_y;
+	sVec2 pen;
+	pen.m_x = m_desc.m_x;
+	pen.m_y = m_desc.m_y;
 	const wchar_t* text = m_text;
 	int index = 0;
 	int marker = 0;
@@ -812,7 +813,7 @@ void cOverlayText::VTable0x08(sOverlayRenderState* p_state)
 
 	int scaled = (m_desc.m_flags >> 3) & 1;
 	if (scaled) {
-		scale = scale2 = m_desc.m_scale;
+		scale2 = scale = m_desc.m_scale;
 	}
 
 	if (m_desc.m_viewport != 0) {
@@ -849,27 +850,27 @@ void cOverlayText::VTable0x08(sOverlayRenderState* p_state)
 		wchar_t c = *text;
 		switch (c) {
 		case ' ':
-			penX = penX + spaceWidth;
+			pen.m_x = pen.m_x + spaceWidth;
 			break;
 		case '\r':
-			penX = m_desc.m_x;
+			pen.m_x = m_desc.m_x;
 			break;
 		case '\n':
-			penY = penY + lineHeight;
+			pen.m_y = pen.m_y + lineHeight;
 			break;
 		default: {
 			quad.m_color = color;
-			quad.m_rect[0].m_x = penX;
-			quad.m_rect[0].m_y = penY;
+			quad.m_rect[0] = pen;
 			if (m_desc.m_flags & 0x20) {
-				float wave = (float) sin(m_time * m_desc.m_speed + (float) (index * 4)) * 0.01f;
+				float wave = (float) sin(m_time * m_desc.m_speed + (float) (index << 2)) * 0.01f;
 				if (scaled) {
 					wave = wave * scale;
 				}
-				quad.m_rect[0].m_y = wave + penY;
+				quad.m_rect[0].m_y = wave + pen.m_y;
 			}
 
 			int drawn;
+			int special = 0;
 			if (index == next) {
 				marker++;
 				if (marker < m_numMarkers) {
@@ -880,12 +881,13 @@ void cOverlayText::VTable0x08(sOverlayRenderState* p_state)
 				}
 
 				if (glyphs) {
-					glyphs->FUN_004c4fc0(c - 0xd903, this, (sOverlaySpriteDesc*) &quad, &width);
-					drawn = 1;
+					special = 1;
 				}
-				else {
-					drawn = m_desc.m_font->FUN_004c3db0(c, (sOverlaySpriteDesc*) &quad, &width);
-				}
+			}
+
+			if (special) {
+				glyphs->FUN_004c4fc0(c - 0xd903, this, (sOverlaySpriteDesc*) &quad, &width);
+				drawn = 1;
 			}
 			else {
 				drawn = m_desc.m_font->FUN_004c3db0(c, (sOverlaySpriteDesc*) &quad, &width);
@@ -894,21 +896,20 @@ void cOverlayText::VTable0x08(sOverlayRenderState* p_state)
 			if (drawn == 1) {
 				if (scaled) {
 					width = width * scale2;
-					quad.m_rect[1].m_x = quad.m_rect[0].m_x + (quad.m_rect[1].m_x - quad.m_rect[0].m_x) * scale2;
-					// relative to the quad's top: a special glyph (FUN_004c4fc0) has moved it down to centre itself
-					quad.m_rect[1].m_y = quad.m_rect[1].m_y - quad.m_rect[0].m_y;
-					quad.m_rect[1].m_y = quad.m_rect[1].m_y * scale;
-					quad.m_rect[1].m_y = quad.m_rect[1].m_y + quad.m_rect[0].m_y;
+					quad.m_rect[1] -= quad.m_rect[0];
+					quad.m_rect[1].m_x *= scale2;
+					quad.m_rect[1].m_y *= scale;
+					quad.m_rect[1] += quad.m_rect[0];
 				}
 
 				if ((m_desc.m_flags & 4) && c >= '0' && c <= '9') {
-					penX = penX + digitWidth;
+					pen.m_x = pen.m_x + digitWidth;
 					float shift = (digitWidth - width) * 0.5f;
 					quad.m_rect[0].m_x = quad.m_rect[0].m_x + shift;
 					quad.m_rect[1].m_x = shift + quad.m_rect[1].m_x;
 				}
 				else {
-					penX = width + penX;
+					pen.m_x = width + pen.m_x;
 				}
 
 				if (quad.m_rect[1].m_x >= quad.m_clip[0].m_x && quad.m_rect[1].m_y >= quad.m_clip[0].m_y &&
