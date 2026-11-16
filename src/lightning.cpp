@@ -35,12 +35,36 @@ inline float FUN_inline_BoltLength(float p_x, float p_y, float p_z)
 	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
 }
 
-// The wave's offset of one bolt point: the float argument stays on the FPU stack over the three products.
-inline void FUN_inline_BoltOffset(sVec3& p_out, const sVec3& p_in, float p_base, float p_wave)
+#define BOLT_MAX(a, b) ((a) > (b) ? (a) : (b))
+
+// The same of a vector passed by reference: the original reloads the components through the pointer (the
+// reference is a pointer the optimiser cannot see through, so nothing is forwarded from earlier stores).
+inline float FUN_inline_BoltLengthV(const sVec3& p_v)
 {
-	p_out.m_x = (p_base + p_in.m_x) * p_wave;
-	p_out.m_y = p_in.m_y * p_wave;
-	p_out.m_z = p_in.m_z * p_wave;
+	return FUN_inline_BoltLength(p_v.m_x, p_v.m_y, p_v.m_z);
+}
+
+// One matrix element from a by-value float (the original copies each element through the FPU, in order).
+inline void FUN_inline_BoltSet(float& p_out, float p_v)
+{
+	p_out = p_v;
+}
+
+// A matrix column from a vector passed by reference.
+inline void FUN_inline_BoltColumn(sMatrix33& p_m, int p_col, const sVec3& p_v)
+{
+	FUN_inline_BoltSet(p_m.m_m[0][p_col], p_v.m_x);
+	FUN_inline_BoltSet(p_m.m_m[1][p_col], p_v.m_y);
+	FUN_inline_BoltSet(p_m.m_m[2][p_col], p_v.m_z);
+}
+
+// The wave's offset of one bolt point: (base + in) * wave. The base is a vector (x, 0, 0) whose constant
+// components fold away; the float argument stays on the FPU stack over the three products.
+inline void FUN_inline_BoltOffset(sVec3& p_out, const sVec3& p_in, const sVec3& p_base, float p_wave)
+{
+	p_out.m_x = (p_base.m_x + p_in.m_x) * p_wave;
+	p_out.m_y = (p_base.m_y + p_in.m_y) * p_wave;
+	p_out.m_z = (p_base.m_z + p_in.m_z) * p_wave;
 }
 
 // FUNCTION: LEGORACERS2 0x4fc770
@@ -230,14 +254,9 @@ int cLightningBolt::FUN_004fce60()
 
 	sLightningDesc* desc = m_desc;
 	sVec3 step = desc->m_end;
-	step.m_x -= desc->m_start.m_x;
-	step.m_y -= desc->m_start.m_y;
-	step.m_z -= desc->m_start.m_z;
+	step -= desc->m_start;
 	sVec3 dir = step;
-	float inv = 1.0f / (float) desc->m_numPoints;
-	step.m_x *= inv;
-	step.m_y *= inv;
-	step.m_z *= inv;
+	step *= 1.0f / (float) desc->m_numPoints;
 	dir.FUN_004a4c80();
 
 	desc = m_desc;
@@ -248,9 +267,7 @@ int cLightningBolt::FUN_004fce60()
 	int i = 1;
 	if (1 < m_desc->m_numPoints - 1) {
 		do {
-			pos.m_x = step.m_x + pos.m_x;
-			pos.m_y = step.m_y + pos.m_y;
-			pos.m_z = step.m_z + pos.m_z;
+			pos += step;
 			{
 				cRandom* r = FUN_004b99b0();
 				float w = m_desc->m_unk0x64;
@@ -281,16 +298,19 @@ int cLightningBolt::FUN_004fce60()
 	m_unk0x79c.FUN_inline_Cross(m_unk0x790, dir);
 	m_unk0x79c.FUN_004a4c80();
 
-	m_unk0x7d4.FUN_inline_SetColumn(0, m_unk0x790.m_x, m_unk0x790.m_y, m_unk0x790.m_z);
-	m_unk0x7d4.FUN_inline_SetColumn(1, dir.m_x, dir.m_y, dir.m_z);
-	m_unk0x7d4.FUN_inline_SetColumn(2, m_unk0x79c.m_x, m_unk0x79c.m_y, m_unk0x79c.m_z);
+	FUN_inline_BoltColumn(m_unk0x7d4, 0, m_unk0x790);
+	FUN_inline_BoltColumn(m_unk0x7d4, 1, dir);
+	FUN_inline_BoltColumn(m_unk0x7d4, 2, m_unk0x79c);
 
 	sVec3 offset;
 	int phaseIndex = 0;
 	int n = m_desc->m_numPoints;
 	int phaseStep = 0x800000 / (n - 1);
 	float phase = m_unk0x7b8;
-	float base = m_desc->m_unk0x58;
+	sVec3 base;
+	base.m_x = m_desc->m_unk0x58;
+	base.m_y = 0.0f;
+	base.m_z = 0.0f;
 	i = 0;
 	if (0 < n) {
 		do {
@@ -304,10 +324,8 @@ int cLightningBolt::FUN_004fce60()
 			phase += m_unk0x7c0;
 			FUN_inline_BoltOffset(offset, m_unk0x300[i], base, wave);
 			offset.FUN_004a4e00(m_unk0x7d4);
+			m_unk0x610[i] += offset;
 			i++;
-			m_unk0x610[i - 1].m_x = offset.m_x + m_unk0x610[i - 1].m_x;
-			m_unk0x610[i - 1].m_y = offset.m_y + m_unk0x610[i - 1].m_y;
-			m_unk0x610[i - 1].m_z = offset.m_z + m_unk0x610[i - 1].m_z;
 		} while (i < m_desc->m_numPoints);
 	}
 
@@ -318,15 +336,11 @@ int cLightningBolt::FUN_004fce60()
 	*centre -= desc->m_start;
 	*centre *= 0.5f;
 	desc = m_desc;
-	float radius = desc->m_unk0x64 * 0.5f + desc->m_unk0x5c + desc->m_unk0x58;
-	if (FUN_inline_BoltLength(centre->m_x, centre->m_y, centre->m_z) > radius) {
-		radius = FUN_inline_BoltLength(centre->m_x, centre->m_y, centre->m_z);
-	}
+	// A max macro: the original evaluates the length twice and keeps the other operand in a stack temporary.
+	float radius = BOLT_MAX(FUN_inline_BoltLengthV(m_unk0x7a8), desc->m_unk0x64 * 0.5f + desc->m_unk0x5c + desc->m_unk0x58);
 
 	m_unk0x7b4 = desc->m_unk0x6c + desc->m_unk0x6c + radius;
-	centre->m_x += desc->m_start.m_x;
-	centre->m_y = desc->m_start.m_y + centre->m_y;
-	centre->m_z = desc->m_start.m_z + centre->m_z;
+	*centre += desc->m_start;
 	m_unk0x7c4 = 0;
 	return 1;
 }

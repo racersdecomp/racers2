@@ -1,5 +1,5 @@
 #include "maths.h"
-#include "hullmodel.h"
+#include "hullcells.h"
 #include "collisionbody.h"
 
 // Compilation unit 0x509a70 - 0x50ad00: queries of a hull's cell tree (the packed tree cUnk0x4fa9a0
@@ -16,12 +16,6 @@ inline float FUN_inline_AbsBits(float p_x)
 	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
 	return *(float*) &bits;
 }
-
-// One list node of g_unk0x6fdfd8's pool.
-struct sTriNode {
-	unsigned short m_id;
-	unsigned short m_next;
-};
 
 // The node queues of the one, two and three axis searches.
 // GLOBAL: LEGORACERS2 0x6ff540
@@ -202,239 +196,274 @@ int cUnk0x4fa9a0::FUN_00509d00(float* p_min, float* p_max)
 }
 
 // Sorted insert of p_count ids into the list; ids that are already in it are skipped when the list
-// is a set (m_unk0x14).
+// is a set (m_unk0x14). Written out in the original (not through 0x50a810 / 0x50a710): when a
+// search reaches the end of the list at once, `last` keeps its previous value - at first the
+// value of the dead parameter whose slot it has (HAZARD of the original, kept).
 // FUNCTION: LEGORACERS2 0x50a110
 void sTriCell::FUN_0050a110(unsigned short* p_items, int p_count)
 {
-	int count = p_count;
 	int used = m_unk0x0c;
+	int count = p_count;
 	int last = p_count;
-	sTriNode* pool;
-
 	if (used + count > m_unk0x10) {
 		count = m_unk0x10 - used;
 		if (count <= 0) {
 			return;
 		}
 	}
+
 	if (count == 0) {
 		return;
 	}
 
-	if (m_unk0x0c == 0) {
-		unsigned short oldFirst = m_first;
+	if (used == 0) {
+		unsigned int oldFirst = m_first;
 		m_first = (unsigned short) m_unk0x0c;
+		unsigned short* items = p_items;
 		sTriNode* node = (sTriNode*) m_pool;
 		if (count > 1) {
-			int k = count - 1;
+			count--;
 			do {
 				m_unk0x0c++;
-				node->m_id = *p_items;
-				node->m_next = (unsigned short) m_unk0x0c;
 				node++;
-				p_items++;
-				k--;
-			} while (k != 0);
+				items++;
+				node[-1].m_id = items[-1];
+				node[-1].m_next = (unsigned short) m_unk0x0c;
+				count--;
+			} while (count != 0);
 		}
-		node->m_id = *p_items;
-		node->m_next = oldFirst;
+
+		node->m_id = *items;
+		node->m_next = (unsigned short) oldFirst;
 		m_unk0x0c++;
 		return;
 	}
 
-	if (count > 0) {
-		sTriNode* cur = (sTriNode*) this;
-		int k = count;
-		do {
-			unsigned short item = *p_items;
-			if (m_unk0x0c == 0) {
-				if (m_unk0x10 > 0) {
-					unsigned short oldFirst = m_first;
-					m_first = (unsigned short) m_unk0x0c;
-					((sTriNode*) m_pool)->m_next = oldFirst;
-					((sTriNode*) m_pool)[m_unk0x0c].m_id = item;
-					m_unk0x0c++;
-				}
-			} else {
-				pool = (sTriNode*) m_pool;
-				sTriNode* node = &pool[cur->m_next];
-				if (node != (sTriNode*) m_end) {
-					do {
-						last = node->m_id;
-						if (last >= item) {
-							break;
-						}
-						cur = &pool[cur->m_next];
-						node = &pool[node->m_next];
-					} while (node != (sTriNode*) m_end);
-				}
-				if ((last != item || !m_unk0x14) && m_unk0x0c < m_unk0x10) {
-					unsigned short oldNext = cur->m_next;
-					cur->m_next = (unsigned short) m_unk0x0c;
-					((sTriNode*) m_pool)[m_unk0x0c].m_next = oldNext;
-					((sTriNode*) m_pool)[m_unk0x0c].m_id = item;
-					m_unk0x0c++;
+	unsigned short* items = p_items;
+	sTriNode* cur = (sTriNode*) this;
+	for (int k = count; k > 0; k--) {
+		int item = *items;
+		if (m_unk0x0c == 0) {
+			if (m_unk0x10 <= 0) {
+				goto next;
+			}
+
+			unsigned int oldFirst = m_first;
+			m_first = (unsigned short) m_unk0x0c;
+			((sTriNode*) m_pool)->m_next = (unsigned short) oldFirst;
+		}
+		else {
+			sTriNode* pool = (sTriNode*) m_pool;
+			sTriNode* end = (sTriNode*) m_end;
+			sTriNode* node = &pool[cur->m_next];
+			if (node != end) {
+				while (1) {
+					last = node->m_id;
+					if (last >= item) {
+						break;
+					}
+
+					cur = &pool[cur->m_next];
+					node = &pool[node->m_next];
+					if (node == end) {
+						break;
+					}
 				}
 			}
-			p_items++;
-			k--;
-		} while (k != 0);
+
+			if (last == item && m_unk0x14) {
+				goto next;
+			}
+
+			if (m_unk0x0c >= m_unk0x10) {
+				goto next;
+			}
+
+			unsigned int oldNext = cur->m_next;
+			cur->m_next = (unsigned short) m_unk0x0c;
+			((sTriNode*) m_pool)[m_unk0x0c].m_next = (unsigned short) oldNext;
+		}
+
+		((sTriNode*) m_pool)[m_unk0x0c].m_id = (unsigned short) item;
+		m_unk0x0c++;
+	next:
+		items++;
 	}
 }
 
-
 // As FUN_0050a110, written out again for an array whose first word is the count (p_items points
-// at that word).
+// at that word); `last` starts as the dead p_cell slot there.
 // FUNCTION: LEGORACERS2 0x50a300
 void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell)
 {
-	int count = *p_items;
-	unsigned short* items = p_items + 1;
 	int used = p_cell->m_unk0x0c;
-	unsigned int last = (unsigned int) p_cell;
-	sTriNode* pool;
-
+	int count = *p_items;
+	int last = (int) p_cell;
 	if (used + count > p_cell->m_unk0x10) {
 		count = p_cell->m_unk0x10 - used;
 		if (count <= 0) {
 			return;
 		}
 	}
+
 	if (count == 0) {
 		return;
 	}
 
-	if (p_cell->m_unk0x0c == 0) {
-		unsigned short oldFirst = p_cell->m_first;
+	if (used == 0) {
+		unsigned int oldFirst = p_cell->m_first;
 		p_cell->m_first = (unsigned short) p_cell->m_unk0x0c;
+		unsigned short* items = p_items + 1;
 		sTriNode* node = (sTriNode*) p_cell->m_pool;
 		if (count > 1) {
-			int k = count - 1;
+			count--;
 			do {
 				p_cell->m_unk0x0c++;
-				node->m_id = *items;
-				node->m_next = (unsigned short) p_cell->m_unk0x0c;
 				node++;
 				items++;
-				k--;
-			} while (k != 0);
+				node[-1].m_id = items[-1];
+				node[-1].m_next = (unsigned short) p_cell->m_unk0x0c;
+				count--;
+			} while (count != 0);
 		}
+
 		node->m_id = *items;
-		node->m_next = oldFirst;
+		node->m_next = (unsigned short) oldFirst;
 		p_cell->m_unk0x0c++;
 		return;
 	}
 
-	if (count > 0) {
-		sTriNode* cur = (sTriNode*) p_cell;
-		int k = count;
-		do {
-			unsigned short item = *items;
-			if (p_cell->m_unk0x0c == 0) {
-				if (p_cell->m_unk0x10 > 0) {
-					unsigned short oldFirst = p_cell->m_first;
-					p_cell->m_first = (unsigned short) p_cell->m_unk0x0c;
-					((sTriNode*) p_cell->m_pool)->m_next = oldFirst;
-					((sTriNode*) p_cell->m_pool)[p_cell->m_unk0x0c].m_id = item;
-					p_cell->m_unk0x0c++;
-				}
-			} else {
-				pool = (sTriNode*) p_cell->m_pool;
-				sTriNode* node = &pool[cur->m_next];
-				if (node != (sTriNode*) p_cell->m_end) {
-					do {
-						last = node->m_id;
-						if (last >= item) {
-							break;
-						}
-						cur = &pool[cur->m_next];
-						node = &pool[node->m_next];
-					} while (node != (sTriNode*) p_cell->m_end);
-				}
-				if ((last != item || !p_cell->m_unk0x14) && p_cell->m_unk0x0c < p_cell->m_unk0x10) {
-					unsigned short oldNext = cur->m_next;
-					cur->m_next = (unsigned short) p_cell->m_unk0x0c;
-					((sTriNode*) p_cell->m_pool)[p_cell->m_unk0x0c].m_next = oldNext;
-					((sTriNode*) p_cell->m_pool)[p_cell->m_unk0x0c].m_id = item;
-					p_cell->m_unk0x0c++;
+	unsigned short* items = p_items + 1;
+	sTriNode* cur = (sTriNode*) p_cell;
+	for (int k = count; k > 0; k--) {
+		int item = *items;
+		if (p_cell->m_unk0x0c == 0) {
+			if (p_cell->m_unk0x10 <= 0) {
+				goto next;
+			}
+
+			unsigned int oldFirst = p_cell->m_first;
+			p_cell->m_first = (unsigned short) p_cell->m_unk0x0c;
+			((sTriNode*) p_cell->m_pool)->m_next = (unsigned short) oldFirst;
+		}
+		else {
+			sTriNode* pool = (sTriNode*) p_cell->m_pool;
+			sTriNode* end = (sTriNode*) p_cell->m_end;
+			sTriNode* node = &pool[cur->m_next];
+			if (node != end) {
+				while (1) {
+					last = node->m_id;
+					if (last >= item) {
+						break;
+					}
+
+					cur = &pool[cur->m_next];
+					node = &pool[node->m_next];
+					if (node == end) {
+						break;
+					}
 				}
 			}
-			items++;
-			k--;
-		} while (k != 0);
+
+			if (last == item && p_cell->m_unk0x14) {
+				goto next;
+			}
+
+			if (p_cell->m_unk0x0c >= p_cell->m_unk0x10) {
+				goto next;
+			}
+
+			unsigned int oldNext = cur->m_next;
+			cur->m_next = (unsigned short) p_cell->m_unk0x0c;
+			((sTriNode*) p_cell->m_pool)[p_cell->m_unk0x0c].m_next = (unsigned short) oldNext;
+		}
+
+		((sTriNode*) p_cell->m_pool)[p_cell->m_unk0x0c].m_id = (unsigned short) item;
+		p_cell->m_unk0x0c++;
+	next:
+		items++;
 	}
 }
 
-// Sorted insert of one id, starting from the list node *p_cursor (which is moved along). Returns 1
-// when the id was added.
+// Sorted insert of one id, starting from the cursor (which is moved along). Returns 1 when the id
+// was added.
 // FUNCTION: LEGORACERS2 0x50a710
 int sTriCell::FUN_0050a710(int p_id, unsigned short** p_cursor)
 {
+	sTriCursor* cursor = (sTriCursor*) p_cursor;
 	if (m_unk0x0c == 0) {
 		if (m_unk0x10 <= 0) {
 			return 0;
 		}
-		unsigned short oldFirst = m_first;
+		unsigned int oldFirst = m_first;
 		m_first = (unsigned short) m_unk0x0c;
-		((sTriNode*) m_pool)->m_next = oldFirst;
+		((sTriNode*) m_pool)->m_next = (unsigned short) oldFirst;
 		((sTriNode*) m_pool)[m_unk0x0c].m_id = (unsigned short) p_id;
 		m_unk0x0c++;
 		return 1;
 	}
 
 	sTriNode* pool = (sTriNode*) m_pool;
-	sTriNode* node = &pool[((sTriNode*) *p_cursor)->m_next];
+	sTriNode* node = &pool[cursor->m_node->m_next];
 	int last;
-	if (node == (sTriNode*) m_end) {
-		last = p_id;
-	} else {
-		do {
+	if (node != (sTriNode*) m_end) {
+		while (1) {
 			last = node->m_id;
-			if (p_id <= last) {
+			if (last >= p_id) {
 				break;
 			}
-			*p_cursor = (unsigned short*) &pool[((sTriNode*) *p_cursor)->m_next];
+
+			cursor->m_node = &pool[cursor->m_node->m_next];
 			pool = (sTriNode*) m_pool;
 			node = &pool[node->m_next];
-		} while (node != (sTriNode*) m_end);
+			if (node == (sTriNode*) m_end) {
+				break;
+			}
+		}
+	}
+	else {
+		last = p_id;
 	}
 
 	if (last == p_id && m_unk0x14) {
 		return 0;
 	}
-	if (m_unk0x0c < m_unk0x10) {
-		sTriNode* cur = (sTriNode*) *p_cursor;
-		unsigned short oldNext = cur->m_next;
-		cur->m_next = (unsigned short) m_unk0x0c;
-		((sTriNode*) m_pool)[m_unk0x0c].m_next = oldNext;
-		((sTriNode*) m_pool)[m_unk0x0c].m_id = (unsigned short) p_id;
-		m_unk0x0c++;
-		return 1;
+
+	if (m_unk0x0c >= m_unk0x10) {
+		return 0;
 	}
-	return 0;
+
+	sTriNode* cur = cursor->m_node;
+	unsigned int oldNext = cur->m_next;
+	cur->m_next = (unsigned short) m_unk0x0c;
+	((sTriNode*) m_pool)[m_unk0x0c].m_next = (unsigned short) oldNext;
+	((sTriNode*) m_pool)[m_unk0x0c].m_id = (unsigned short) p_id;
+	m_unk0x0c++;
+	return 1;
 }
 
-// Appends p_count ids to the empty list (the first of them takes over the old head link).
+// Appends p_count ids to the empty list (the last of them takes over the old head link).
 // FUNCTION: LEGORACERS2 0x50a810
 void sTriCell::FUN_0050a810(unsigned short* p_src, int p_count, unsigned short** p_cursor)
 {
-	unsigned short oldNext = ((sTriNode*) *p_cursor)->m_next;
-	((sTriNode*) *p_cursor)->m_next = (unsigned short) m_unk0x0c;
-	*p_cursor = (unsigned short*) &((sTriNode*) m_pool)[m_unk0x0c];
+	sTriCursor* cursor = (sTriCursor*) p_cursor;
+	unsigned int oldNext = cursor->m_node->m_next;
+	cursor->m_node->m_next = (unsigned short) m_unk0x0c;
+	cursor->m_node = &((sTriNode*) m_pool)[m_unk0x0c];
 	unsigned short* src = p_src;
 	if (p_count > 1) {
 		int k = p_count - 1;
 		do {
 			src++;
 			m_unk0x0c++;
-			*(*p_cursor) = src[-1];
-			(*p_cursor)[1] = (unsigned short) m_unk0x0c;
-			*p_cursor += 2;
+			cursor->m_node->m_id = src[-1];
+			cursor->m_node->m_next = (unsigned short) m_unk0x0c;
+			cursor->m_node++;
 			k--;
 		} while (k != 0);
 	}
-	**p_cursor = *src;
-	(*p_cursor)[1] = oldNext;
+	cursor->m_node->m_id = *src;
+	cursor->m_node->m_next = (unsigned short) oldNext;
 	m_unk0x0c++;
 }
 
@@ -445,27 +474,27 @@ void sNodeQueue::FUN_0050a280(float p_a, float p_b, float p_c)
 	m_tail = 0;
 	m_head = 0;
 	m_unk0x1010 = 0;
+	m_next = m_ring;
 	m_cur = m_ring;
-	m_ring[0].m_node = 0;
-	m_ring[0].m_pos[0] = p_a;
-	m_ring[0].m_pos[1] = p_b;
-	m_ring[0].m_pos[2] = p_c;
-	m_ring[0].m_scale = 1;
-	FUN_0050a890();
+	sNodeEntry* e = m_next;
+	e->m_node = 0;
+	e->m_pos.m_x = p_a;
+	e->m_pos.m_y = p_b;
+	e->m_pos.m_z = p_c;
+	e->m_scale = 1;
+	FUN_inline_Advance(this);
 }
 
 // FUNCTION: LEGORACERS2 0x50a2e0
 sNodeEntry* sNodeQueue::FUN_0050a2e0()
 {
-	m_head++;
-	return m_cur = &m_ring[m_head & 0xff];
+	return FUN_inline_Pop(this);
 }
 
 // FUNCTION: LEGORACERS2 0x50a890
-void sNodeQueue::FUN_0050a890()
+sNodeEntry* sNodeQueue::FUN_0050a890()
 {
-	m_tail++;
-	m_next = &m_ring[m_tail & 0xff];
+	return FUN_inline_Advance(this);
 }
 
 // Two long axes: the same walk as FUN_00509d00 with entries that carry two coordinates. p_c1 and
@@ -478,95 +507,65 @@ int cUnk0x4fa9a0::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p
 		return 1;
 	}
 
-	g_unk0x700560.m_tail = 0;
-	g_unk0x700560.m_head = 0;
-	g_unk0x700560.m_unk0x1010 = 0;
-	g_unk0x700560.m_ring[0].m_node = 0;
-	g_unk0x700560.m_ring[0].m_pos[0] = p_c1;
-	g_unk0x700560.m_next = g_unk0x700560.m_ring;
-	g_unk0x700560.m_cur = g_unk0x700560.m_ring;
-	g_unk0x700560.m_ring[0].m_pos[1] = p_c2;
-	g_unk0x700560.m_ring[0].m_pos[2] = 0;
-	g_unk0x700560.m_ring[0].m_scale = 1;
-	g_unk0x700560.FUN_0050a890();
+	FUN_inline_Reset(&g_unk0x700560, p_c1, p_c2, 0.0f);
 
+	sNodeEntry* e = g_unk0x700560.m_cur;
 	while (g_unk0x700560.m_head != g_unk0x700560.m_tail) {
-		sNodeEntry* e = g_unk0x700560.m_cur;
 		unsigned short* tree = m_unk0x00;
 		unsigned int node = e->m_node;
-		unsigned int bits = tree[node];
-
+		unsigned short bits = tree[node];
 		if (bits == 0) {
-			unsigned short* items = &tree[node + 2];
-			int n = tree[node + 1];
-			if (g_unk0x6fdfd8.m_unk0x10 < g_unk0x6fdfd8.m_unk0x0c + n) {
-				n = g_unk0x6fdfd8.m_unk0x10 - g_unk0x6fdfd8.m_unk0x0c;
-				if (n <= 0) {
-					goto next;
-				}
-			}
-			if (n != 0) {
-				if (g_unk0x6fdfd8.m_unk0x0c == 0) {
-					unsigned short* cursor = (unsigned short*) &g_unk0x6fdfd8;
-					g_unk0x6fdfd8.FUN_0050a810(items, n, &cursor);
-				} else {
-					unsigned short* cursor = (unsigned short*) &g_unk0x6fdfd8;
-					if (n > 0) {
-						do {
-							g_unk0x6fdfd8.FUN_0050a710(*items, &cursor);
-							items++;
-							n--;
-						} while (n != 0);
-					}
-				}
-			}
-		} else {
+			FUN_inline_AddLeaf(&tree[node + 1], &g_unk0x6fdfd8);
+		}
+		else {
 			if ((g_unk0x700560.m_tail - g_unk0x700560.m_head) + 8 > 0x100) {
 				return 1;
 			}
 
 			unsigned int mask = 0x1f;
-			if (e->m_pos[0] < p_min1) {
+			if (e->m_pos.m_x < p_min1) {
 				mask = 0x1a;
-			} else if (e->m_pos[0] > p_max1) {
+			}
+			else if (e->m_pos.m_x > p_max1) {
 				mask = 0x15;
 			}
-			if (e->m_pos[1] < p_min2) {
+
+			if (e->m_pos.m_y < p_min2) {
 				mask &= 0x1c;
-			} else if (e->m_pos[1] > p_max2) {
+			}
+			else if (e->m_pos.m_y > p_max2) {
 				mask &= 0x13;
 			}
+
 			unsigned int hit = bits;
 			mask &= hit;
 			if (mask != 0) {
+				int scale = e->m_scale << 1;
 				float* off = m_unk0xb4[0];
-				unsigned short scale = e->m_scale;
+				sNodeEntry* out = g_unk0x700560.m_next;
 				unsigned short* child = &tree[node + 1];
 				int bit = 1;
-				int k = 4;
-				float factor = 1.0f / (float) (scale << 1);
-				sNodeEntry* out = g_unk0x700560.m_next;
-				do {
+				float factor = 1.0f / (float) scale;
+				for (int k = 4; k != 0; k--) {
 					if (hit & bit) {
 						if (mask & bit) {
-							out->m_pos[0] = factor * off[0] + e->m_pos[0];
-							out->m_pos[1] = factor * off[1] + e->m_pos[1];
-							out->m_scale = (unsigned short) (scale << 1);
+							out->m_pos.m_x = factor * off[0] + e->m_pos.m_x;
+							out->m_pos.m_y = factor * off[1] + e->m_pos.m_y;
+							out->m_scale = (unsigned short) scale;
 							out->m_node = *child + e->m_node;
-							g_unk0x700560.FUN_0050a890();
-							out = g_unk0x700560.m_next;
+							out = g_unk0x700560.FUN_0050a890();
 						}
+
 						child++;
 					}
+
 					off += 2;
 					bit <<= 1;
-					k--;
-				} while (k != 0);
+				}
 			}
 		}
-	next:
-		g_unk0x700560.m_head++;
-		g_unk0x700560.m_cur = &g_unk0x700560.m_ring[g_unk0x700560.m_head & 0xff];
+
+		e = FUN_inline_Pop(&g_unk0x700560);
 	}
 
 	return 1;
@@ -582,86 +581,51 @@ int cUnk0x4fa9a0::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p
 		return 1;
 	}
 
-	g_unk0x6ff540.m_ring[0].m_pos[2] = m_unk0x18.m_z;
-	g_unk0x6ff540.m_ring[0].m_pos[1] = m_unk0x18.m_y;
-	g_unk0x6ff540.m_ring[0].m_pos[0] = m_unk0x18.m_x;
-	g_unk0x6ff540.m_tail = 0;
-	g_unk0x6ff540.m_head = 0;
-	g_unk0x6ff540.m_unk0x1010 = 0;
-	g_unk0x6ff540.m_next = g_unk0x6ff540.m_ring;
-	g_unk0x6ff540.m_cur = g_unk0x6ff540.m_ring;
-	g_unk0x6ff540.m_ring[0].m_node = 0;
-	g_unk0x6ff540.m_ring[0].m_scale = 1;
-	g_unk0x6ff540.FUN_0050a890();
+	FUN_inline_Reset(&g_unk0x6ff540, m_unk0x18.m_x, m_unk0x18.m_y, m_unk0x18.m_z);
 
+	sNodeEntry* e8;
+	e8 = g_unk0x6ff540.m_cur;
 	while (g_unk0x6ff540.m_head != g_unk0x6ff540.m_tail) {
-		sNodeEntry* e = g_unk0x6ff540.m_cur;
-		unsigned short* tree = m_unk0x00;
-		unsigned int node = e->m_node;
-
-		if (tree[node] != 0) {
+		if (m_unk0x00[e8->m_node] == 0) {
+			FUN_inline_AddLeaf(&m_unk0x00[e8->m_node + 1], &g_unk0x6fdfd8);
+		}
+		else {
 			if ((g_unk0x6ff540.m_tail - g_unk0x6ff540.m_head) + 8 > 0x100) {
 				return 1;
 			}
 
-			unsigned int mask = FUN_0050ab60(e->m_pos, p_minx, p_maxx, p_miny, p_maxy, p_minz, p_maxz);
-			unsigned int hit = tree[e->m_node];
-			mask &= hit;
-			if (mask != 0) {
-				unsigned short* child = &tree[e->m_node + 1];
-				unsigned short scale = e->m_scale;
+			float* pos = &e8->m_pos.m_x;
+			unsigned int mask = FUN_0050ab60(pos, p_minx, p_maxx, p_miny, p_maxy, p_minz, p_maxz);
+			unsigned int hit = m_unk0x00[e8->m_node];
+			unsigned int both = hit & mask;
+			if (both != 0) {
+				unsigned short* child = &m_unk0x00[e8->m_node + 1];
+				sNodeEntry* out = g_unk0x6ff540.m_next;
+				int scale = e8->m_scale << 1;
 				sVec3* off = m_unk0x30;
 				int bit = 1;
-				int k = 8;
-				float factor = 1.0f / (float) (scale << 1);
-				sNodeEntry* out = g_unk0x6ff540.m_next;
-				do {
+				float factor = 1.0f / (float) scale;
+				for (int k = 8; k != 0; k--) {
 					if (hit & bit) {
-						if (mask & bit) {
-							out->m_pos[0] = factor * off->m_x + e->m_pos[0];
-							out->m_pos[1] = factor * off->m_y + e->m_pos[1];
-							out->m_pos[2] = factor * off->m_z + e->m_pos[2];
-							out->m_scale = (unsigned short) (scale << 1);
-							out->m_node = *child + e->m_node;
-							g_unk0x6ff540.m_tail++;
-							out = &g_unk0x6ff540.m_ring[g_unk0x6ff540.m_tail & 0xff];
-							g_unk0x6ff540.m_next = out;
+						if (both & bit) {
+							out->m_pos.m_x = factor * off->m_x + pos[0];
+							out->m_pos.m_y = factor * off->m_y + pos[1];
+							out->m_pos.m_z = factor * off->m_z + pos[2];
+							out->m_scale = (unsigned short) scale;
+							out->m_node = *child + e8->m_node;
+							out = FUN_inline_Advance(&g_unk0x6ff540);
 						}
+
 						child++;
 					}
+
 					off++;
 					bit <<= 1;
-					k--;
-				} while (k != 0);
-			}
-		} else {
-			unsigned short* items = &tree[node + 2];
-			int n = tree[node + 1];
-			if (g_unk0x6fdfd8.m_unk0x10 < g_unk0x6fdfd8.m_unk0x0c + n) {
-				n = g_unk0x6fdfd8.m_unk0x10 - g_unk0x6fdfd8.m_unk0x0c;
-				if (n <= 0) {
-					goto next;
-				}
-			}
-			if (n != 0) {
-				if (g_unk0x6fdfd8.m_unk0x0c == 0) {
-					unsigned short* cursor = (unsigned short*) &g_unk0x6fdfd8;
-					g_unk0x6fdfd8.FUN_0050a810(items, n, &cursor);
-				} else {
-					unsigned short* cursor = (unsigned short*) &g_unk0x6fdfd8;
-					if (n > 0) {
-						do {
-							g_unk0x6fdfd8.FUN_0050a710(*items, &cursor);
-							items++;
-							n--;
-						} while (n != 0);
-					}
 				}
 			}
 		}
-	next:
-		g_unk0x6ff540.m_head++;
-		g_unk0x6ff540.m_cur = &g_unk0x6ff540.m_ring[g_unk0x6ff540.m_head & 0xff];
+
+		e8 = FUN_inline_Pop(&g_unk0x6ff540);
 	}
 
 	return 1;
@@ -696,9 +660,9 @@ unsigned int cUnk0x4fa9a0::FUN_0050ab60(float* p_pos, float p_x0, float p_x1, fl
 void cUnk0x4fa9a0::FUN_0050abf0(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue)
 {
 	unsigned int mask = 7;
-	if (p_entry->m_pos[0] < p_lo) {
+	if (p_entry->m_pos.m_x < p_lo) {
 		mask = 6;
-	} else if (p_entry->m_pos[0] > p_hi) {
+	} else if (p_entry->m_pos.m_x > p_hi) {
 		mask = 5;
 	}
 
@@ -716,7 +680,7 @@ void cUnk0x4fa9a0::FUN_0050abf0(float p_lo, float p_hi, sNodeEntry* p_entry, sNo
 		do {
 			if (hit & bit) {
 				if (mask & bit) {
-					out->m_pos[0] = factor * off[0] + p_entry->m_pos[0];
+					out->m_pos.m_x = factor * off[0] + p_entry->m_pos.m_x;
 					out->m_scale = (unsigned short) (scale << 1);
 					out->m_node = p_entry->m_node + *child;
 					p_queue->m_tail++;

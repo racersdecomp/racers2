@@ -1,5 +1,6 @@
 #include "shootingstars.h"
 
+#include "camera.h"
 #include "effectsmanager.h"
 #include "memmanager.h"
 #include "profile.h"
@@ -25,17 +26,43 @@ public:
 	int m_unk0x1c; // 0x1c count
 };
 
-// Material description for the renderer (0x58 bytes, mostly zero).
-struct sStarMaterial {
-	sStarMaterial()
+// A colour value of the material description, built as a temporary and copied as one block.
+struct sStarColour : public sMaterialColourValue {
+	sStarColour(float p_r, float p_g, float p_b, float p_a)
 	{
-		for (int i = 0; i < 22; i++) {
-			m_dw[i] = 0;
-		}
+		m_r = p_r;
+		m_g = p_g;
+		m_b = p_b;
+		m_a = p_a;
 	}
-
-	int m_dw[22];
 };
+
+// Stores a mesh count or id (16 bits) from an integer.
+inline void FUN_inline_StarSetShort(short* p_dst, int p_value)
+{
+	*p_dst = (short) p_value;
+}
+
+// Empties the layer list of a mesh.
+inline void FUN_inline_StarResetLayers(sModelMeshLayers* p_layers)
+{
+	p_layers->m_mask = 0;
+	p_layers->m_count = 0;
+	p_layers->m_unk0x07 = 1;
+}
+
+// Appends a layer, written field by field into its slot.
+inline void FUN_inline_StarAddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, int p_a, int p_b)
+{
+	if (p_layers->m_count < 4) {
+		sUnk0x08* layer = &p_layers->m_layers[p_layers->m_count++];
+		layer->m_unk0x00 = p_id;
+		layer->m_unk0x04.m_unk0x00 = (short) p_texture;
+		layer->m_unk0x04.m_unk0x02 = (unsigned char) p_a;
+		layer->m_unk0x04.m_unk0x03 = (unsigned char) p_b;
+		p_layers->m_mask |= 1 << p_id;
+	}
+}
 
 // Static initialisers: 0x479050 (2 pi, from maths.h), 0x479b50 (the factory).
 
@@ -57,81 +84,81 @@ cShootingStars::cShootingStars(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_stars = 0;
 }
 
+// The three helpers below (and the setter calls for the two zero counts) are match-only stand-ins:
+// the original calls the layer-list constructor of the mesh (0x479490) out of line, which under the
+// inliner's nested share needs at least 11 more inline call sites after `new sModelMesh` than plain
+// member statements give (measured: 10 give the vector constructor iterator, 11 the call). Which
+// accessors the original really had is unknown.
+inline void FUN_inline_StarSetFlag(sModelMesh* p_mesh, int p_flag)
+{
+	p_mesh->m_unk0x06 |= p_flag;
+}
+
+inline void FUN_inline_StarPut(short*& p_index, int p_value)
+{
+	*p_index++ = (short) p_value;
+}
+
+inline void FUN_inline_StarAdvance(cIndexBufferView* p_ib, int p_size)
+{
+	p_ib->m_unk0x14 = (short*) ((char*) p_ib->m_unk0x14 + p_size);
+}
+
 // FUNCTION: LEGORACERS2 0x479100
 void cShootingStars::FUN_004a2f10()
 {
+	sMaterialInfo material;
 	int i;
-	int count;
 
 	cObject::FUN_004a2f10();
 
-	count = m_params.m_count;
-	sShootingStar* stars = (sShootingStar*) operator new(count << 5);
-	if (stars) {
-		for (i = 0; i < count; i++) {
-			stars[i].m_time = -1.0f;
-		}
-	}
-	m_stars = stars;
+	m_stars = new sShootingStar[m_params.m_count];
 
-	sStarMaterial material;
-	material.m_dw[18] = 1;
+	material.m_diffuse = sStarColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_ambient = sStarColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_specular = sStarColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_emissive = sStarColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_power = 0.0f;
+	material.m_unk0x48 = 1;
 	m_material = g_renderer->FUN_004c0770(&material, 1);
 
 	m_mesh = new sModelMesh;
-	m_mesh->m_unk0x04 = (short) m_material;
-	m_mesh->m_unk0x00 = 0;
-	m_mesh->m_unk0x02 = 0;
-
-	count = m_params.m_count;
-	m_mesh->m_unk0x0c = (cVertexBufferView*) ((cV4Renderer*) g_unk0x549dfc)->VTable0x44(0xd, count << 2, 1, 1);
-	m_mesh->m_unk0x10 = ((cV4Renderer*) g_unk0x549dfc)->VTable0x100(0, count * 6);
+	FUN_inline_StarSetShort(&m_mesh->m_unk0x04, m_material);
+	int count = m_params.m_count;
+	FUN_inline_StarSetShort(&m_mesh->m_unk0x00, 0);
+	FUN_inline_StarSetShort(&m_mesh->m_unk0x02, 0);
+	int numIndices = count * 6;
+	m_mesh->m_unk0x0c = (cVertexBufferView*) ((cV4Renderer*) g_unk0x549dfc)->VTable0x44(0xd, count * 4, 1, 1);
+	m_mesh->m_unk0x10 = ((cV4Renderer*) g_unk0x549dfc)->VTable0x100(0, numIndices);
 
 	// One layer: id 0, no texture.
-	sModelMeshLayers* layers = &m_mesh->m_layers;
-	layers->m_mask = 0;
-	layers->m_count = 0;
-	layers->m_unk0x07 = 1;
-	if (layers->m_count < 4) {
-		sUnk0x08* layer = &layers->m_layers[layers->m_count];
-		layers->m_count++;
-		layer->m_unk0x00 = 0;
-		layer->m_unk0x04.m_unk0x00 = -1;
-		layer->m_unk0x04.m_unk0x02 = 0;
-		layer->m_unk0x04.m_unk0x03 = 0;
-		layers->m_mask |= 1;
-	}
-	((unsigned char*) &m_mesh->m_unk0x06)[0] |= 0x20;
-	((unsigned char*) &m_mesh->m_unk0x06)[0] |= 0x40;
+	FUN_inline_StarResetLayers(&m_mesh->m_layers);
+	FUN_inline_StarAddLayer(&m_mesh->m_layers, 0, -1, 0, 0);
+	FUN_inline_StarSetFlag(m_mesh, 0x20);
+	FUN_inline_StarSetFlag(m_mesh, 0x40);
 
 	cIndexBufferView* ib = m_mesh->m_unk0x10;
-	if (ib->VTable0x04(0, count * 6, 1) == 1) {
-		unsigned int size = count * 12;
-		cMemManager::GetInstance();
-		short* indices = (short*) cMemManager::GetInstance()->FUN_004a40d0(size, "Temp indices");
-		short base = 0;
+	if (ib->VTable0x04(0, numIndices, 1) == 1) {
+		short* indices = (short*) cMemManager::GetInstance()->FUN_004a40d0(numIndices * 2, "Temp indices");
+		int base = 0;
 		short* p = indices;
 		for (i = 0; i < m_params.m_count; i++) {
-			p[0] = base;
-			p[1] = base + 1;
-			p[2] = base + 2;
-			p[3] = base + 1;
-			p[4] = base + 3;
-			p[5] = base + 2;
+			FUN_inline_StarPut(p, base);
+			FUN_inline_StarPut(p, base + 1);
+			FUN_inline_StarPut(p, base + 2);
+			FUN_inline_StarPut(p, base + 1);
+			FUN_inline_StarPut(p, base + 3);
+			FUN_inline_StarPut(p, base + 2);
 			base += 4;
-			p += 6;
 		}
-		FUN_inline_Memcpy(ib->m_unk0x14, indices, size);
-		ib->m_unk0x14 = (short*) ((char*) ib->m_unk0x14 + size);
+		FUN_inline_Memcpy(ib->m_unk0x14, indices, numIndices * 2);
+		FUN_inline_StarAdvance(ib, numIndices * 2);
 		cMemManager::GetInstance()->Free(indices);
 		ib->VTable0x08(1, 1);
 	}
 
-	sColor color(0, 0xb0, 0xff, 0);
-	m_color = *(unsigned int*) &color;
-	m_dir[0] = 1.0f;
-	m_dir[1] = 0.0f;
-	m_dir[2] = 0.0f;
+	m_color = *(unsigned int*) &sColor(0, 0xb0, 0xff, 0);
+	m_dir = sVec3C(1.0f, 0.0f, 0.0f);
 	m_threshold = 1.0f - m_params.m_rate / ((float) (int) g_unk0x579140 * 0.25f);
 	((cV4Renderer*) g_unk0x549dfc)->VTable0x48(m_mesh);
 }
@@ -158,7 +185,7 @@ int cShootingStars::VTable0x18(float p_time)
 			// match-only: the sign bit of the time tested as an integer (orig `not; test 0x80000000`)
 			if (~*(unsigned int*) &star->m_time & 0x80000000) {
 				star->m_time = g_unk0x579114 + star->m_time;
-				sVec3 dir = *(sVec3*) m_dir;
+				sVec3 dir = m_dir;
 				if (star->m_time < 250.0f) {
 					star->m_end.m_x = dir.m_x * star->m_speed + star->m_end.m_x;
 					star->m_end.m_y = dir.m_y * star->m_speed + star->m_end.m_y;

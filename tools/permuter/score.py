@@ -341,6 +341,9 @@ def diff_text(res, context=2):
     out = []
     for tag, i1, i2, j1, j2 in d.codes:
         if tag == "equal":
+            if os.environ.get("LR2_DIFF_FULL"):  # full listing (both sides) for block maps
+                for i in range(i1, i2):
+                    out.append(" %s %s" % d.orig_inst[i])
             continue
         for i in range(i1, i2):
             out.append("-%s %s" % d.orig_inst[i])

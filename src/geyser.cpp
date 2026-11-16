@@ -43,6 +43,7 @@ cGeyser::cGeyser() : m_maxAge(4.0f)
 void cGeyser::VTable0x00()
 {
 	int tex;
+	sUnk0x67a318Node** part = m_part;
 
 	m_strength = 0.0f;
 	m_ramp = 0.0f;
@@ -64,7 +65,7 @@ void cGeyser::VTable0x00()
 	m_tex[3] = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
 	for (int i = 0; i < 0x80; i++) {
-		m_part[i] = 0;
+		part[i] = 0;
 	}
 	m_state = 0;
 	g_unk0x67a318.FUN_004bd480(this);

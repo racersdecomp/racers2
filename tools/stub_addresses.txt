@@ -122,7 +122,6 @@ g_unk0x554508 - [8]
 CUnknown::NonDelegatingAddRef() 0x4a04d0
 CUnknown::NonDelegatingRelease() 0x4a04f0
 g_unk0x554470 0x554470
-??0sSkidStage@@QAE@XZ 0x43b860 keep  # sSkidStage::sSkidStage: not referenced by our code, but names a call target in the original
 ?FUN_004b0fc0@cSoundUnk0x34@@QAEXXZ 0x4b0fc0 keep  # cSoundUnk0x34::FUN_004b0fc0: not referenced by our code, but names a call target in the original
 ?VTable0x04@cRenderGroupCacheC@@UAEXXZ 0x4bd900 keep  # cRenderGroupCacheC::VTable0x04: not referenced by our code, but names a call target in the original
 ?FUN_004c3db0@sFont@@QAEHHPAUsOverlaySpriteDesc@@PAM@Z 0x4c3db0 keep  # sFont::FUN_004c3db0: not referenced by our code, but names a call target in the original

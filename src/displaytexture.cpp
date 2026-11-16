@@ -85,92 +85,81 @@ int cDisplay::FUN_004d8840()
 	return 1;
 }
 
+// Size and pixels of one mip level of an image (the level is a short, as the original's shifts show).
+inline short FUN_inline_TexWidth(const sTextureSource* p_image, short p_level)
+{
+	return p_image->m_width >> p_level;
+}
+
+inline short FUN_inline_TexHeight(const sTextureSource* p_image, short p_level)
+{
+	return p_image->m_height >> p_level;
+}
+
+inline void* FUN_inline_TexLevel(const sTextureSource* p_image, int p_level)
+{
+	int bytes = p_image->m_bpp >> 3;
+	if (p_image->m_levels > 1) {
+		int offset = 0;
+		for (int i = 0; i < p_level; i++) {
+			offset += FUN_inline_TexWidth(p_image, i) * FUN_inline_TexHeight(p_image, i) * bytes;
+		}
+
+		return (char*) p_image->m_data + offset;
+	}
+
+	return p_image->m_data;
+}
+
 // FUNCTION: LEGORACERS2 0x4d8950
 void cDisplay::FUN_004d8950(const sTextureSource* p_src, sTextureSource* p_dst)
 {
 	// Point-sampled resize of every mip level of p_src into p_dst (8 or 32 bits per pixel).
-	int levels = p_dst->m_levels;
+	int levels;
 	if (p_src->m_levels < p_dst->m_levels) {
 		levels = p_src->m_levels;
 	}
+	else {
+		levels = p_dst->m_levels;
+	}
+
 	int level;
-	int i;
 	if (p_src->m_bpp == 8) {
 		for (level = 0; level < levels; level++) {
-			unsigned char* dst;
-			if (p_dst->m_levels < 2) {
-				dst = (unsigned char*) p_dst->m_data;
-			}
-			else {
-				unsigned int offset = 0;
-				for (i = 0; i < level; i++) {
-					offset += (p_dst->m_width >> i) * (p_dst->m_height >> i) * (p_dst->m_bpp >> 3);
-				}
-				dst = (unsigned char*) p_dst->m_data + offset;
-			}
-			unsigned char* src;
-			if (p_src->m_levels < 2) {
-				src = (unsigned char*) p_src->m_data;
-			}
-			else {
-				int offset = 0;
-				for (i = 0; i < level; i++) {
-					offset += (p_src->m_width >> i) * (p_src->m_height >> i) * (p_src->m_bpp >> 3);
-				}
-				src = (unsigned char*) p_src->m_data + offset;
-			}
-			int srcWidth = p_src->m_width;
-			int dstWidth = p_dst->m_width;
-			int rows = p_dst->m_height >> level;
-			int stepY = ((p_src->m_height >> level) << 16) / rows;
+			unsigned char* dst = (unsigned char*) FUN_inline_TexLevel(p_dst, level);
+			unsigned char* src = (unsigned char*) FUN_inline_TexLevel(p_src, level);
+			int stepX = (FUN_inline_TexWidth(p_src, level) << 16) / FUN_inline_TexWidth(p_dst, level);
+			int rows = FUN_inline_TexHeight(p_dst, level);
+			int stepY = (FUN_inline_TexHeight(p_src, level) << 16) / rows;
 			unsigned int y = 0;
 			for (; rows > 0; rows--) {
-				int rowWidth = p_src->m_width >> level;
+				unsigned char* line = src + FUN_inline_TexWidth(p_src, level) * (y >> 16);
 				unsigned int x = 0;
-				for (int n = p_dst->m_width >> level; n > 0; n--) {
-					*dst++ = src[(x >> 16) + rowWidth * (y >> 16)];
-					x += ((srcWidth >> level) << 16) / (dstWidth >> level);
+				for (int n = FUN_inline_TexWidth(p_dst, level); n > 0; n--) {
+					*dst++ = line[x >> 16];
+					x += stepX;
 				}
+
 				y += stepY;
 			}
 		}
 	}
 	else {
 		for (level = 0; level < levels; level++) {
-			unsigned int* dst;
-			if (p_dst->m_levels < 2) {
-				dst = (unsigned int*) p_dst->m_data;
-			}
-			else {
-				int offset = 0;
-				for (i = 0; i < level; i++) {
-					offset += (p_dst->m_width >> i) * (p_dst->m_height >> i) * (p_dst->m_bpp >> 3);
-				}
-				dst = (unsigned int*) ((char*) p_dst->m_data + offset);
-			}
-			unsigned int* src;
-			if (p_src->m_levels < 2) {
-				src = (unsigned int*) p_src->m_data;
-			}
-			else {
-				int offset = 0;
-				for (i = 0; i < level; i++) {
-					offset += (p_src->m_width >> i) * (p_src->m_height >> i) * (p_src->m_bpp >> 3);
-				}
-				src = (unsigned int*) ((char*) p_src->m_data + offset);
-			}
-			int srcWidth = p_src->m_width;
-			int dstWidth = p_dst->m_width;
-			int rows = p_dst->m_height >> level;
-			int stepY = ((p_src->m_height >> level) << 16) / rows;
+			unsigned int* dst = (unsigned int*) FUN_inline_TexLevel(p_dst, level);
+			unsigned int* src = (unsigned int*) FUN_inline_TexLevel(p_src, level);
+			int stepX = (FUN_inline_TexWidth(p_src, level) << 16) / FUN_inline_TexWidth(p_dst, level);
+			int rows = FUN_inline_TexHeight(p_dst, level);
+			int stepY = (FUN_inline_TexHeight(p_src, level) << 16) / rows;
 			unsigned int y = 0;
 			for (; rows > 0; rows--) {
-				int rowWidth = p_src->m_width >> level;
+				unsigned int* line = src + FUN_inline_TexWidth(p_src, level) * (y >> 16);
 				unsigned int x = 0;
-				for (int n = p_dst->m_width >> level; n > 0; n--) {
-					*dst++ = src[rowWidth * (y >> 16) + (x >> 16)];
-					x += ((srcWidth >> level) << 16) / (dstWidth >> level);
+				for (int n = FUN_inline_TexWidth(p_dst, level); n > 0; n--) {
+					*dst++ = line[x >> 16];
+					x += stepX;
 				}
+
 				y += stepY;
 			}
 		}
@@ -192,18 +181,19 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 	unsigned int bPos = f->m_bShift;
 	unsigned int aPos = f->m_aShift;
 	int bytes = f->m_bytes;
-	int rows = p_source->m_height >> p_level;
-	int width = p_source->m_width >> p_level;
+	unsigned int rows = p_source->m_height >> (short) p_level;
+	unsigned int width = p_source->m_width >> (short) p_level;
+	int pixelBytes = p_source->m_bpp >> 3;
 	unsigned char* src;
-	if (p_source->m_levels < 2) {
-		src = (unsigned char*) p_source->m_data;
-	}
-	else {
+	if (p_source->m_levels > 1) {
 		int offset = 0;
 		for (int i = 0; i < p_level; i++) {
-			offset += (p_source->m_width >> i) * (p_source->m_height >> i) * (p_source->m_bpp >> 3);
+			offset += (p_source->m_width >> (short) i) * (p_source->m_height >> (short) i) * pixelBytes;
 		}
 		src = (unsigned char*) p_source->m_data + offset;
+	}
+	else {
+		src = (unsigned char*) p_source->m_data;
 	}
 	unsigned char* dst = (unsigned char*) p_rect->pBits;
 	int skip = p_rect->Pitch - width * bytes;
@@ -211,7 +201,8 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 	switch (p_source->m_kind) {
 	case 0:
 		// the pixel loops below are hand-written assembly in the original
-		if (bytes == 2) {
+		switch (bytes) {
+		case 2:
 			__asm {
 				mov esi, src
 				mov edi, dst
@@ -253,8 +244,8 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 				dec edx
 				jne rgba2Row
 			}
-		}
-		else if (bytes == 4) {
+			break;
+		case 4:
 			__asm {
 				mov esi, src
 				mov edi, dst
@@ -296,10 +287,12 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 				dec edx
 				jne rgba4Row
 			}
+			break;
 		}
 		break;
 	case 1:
-		if (bytes == 2) {
+		switch (bytes) {
+		case 2:
 			__asm {
 				mov esi, src
 				mov edi, dst
@@ -341,8 +334,8 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 				dec edx
 				jne bgra2Row
 			}
-		}
-		else if (bytes == 4) {
+			break;
+		case 4:
 			__asm {
 				mov esi, src
 				mov edi, dst
@@ -384,6 +377,7 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 				dec edx
 				jne bgra4Row
 			}
+			break;
 		}
 		break;
 	case 2: {
@@ -399,8 +393,8 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 			mov ecx, bShift
 			shr ebx, cl
 			mov ecx, bPos
-			shl ebx, cl
 			movzx eax, byte ptr [esi + 1]
+			shl ebx, cl
 			mov ecx, gShift
 			shr eax, cl
 			mov ecx, gPos
@@ -424,7 +418,8 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 			dec edx
 			jne palLoop
 		}
-		if (bytes == 2) {
+		switch (bytes) {
+		case 2:
 			__asm {
 				lea ebx, palette
 				mov esi, src
@@ -446,8 +441,8 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 				dec edx
 				jne pal2Row
 			}
-		}
-		else if (bytes == 4) {
+			break;
+		case 4:
 			__asm {
 				lea ebx, palette
 				mov esi, src
@@ -469,6 +464,7 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 				dec edx
 				jne pal4Row
 			}
+			break;
 		}
 		break;
 	}
@@ -568,6 +564,18 @@ int cDisplay::FUN_004d9160(cTexture* p_texture)
 	return 1;
 }
 
+// Bytes of all the mip levels together.
+inline int FUN_inline_TexSize(const sTextureSource* p_image)
+{
+	int bytes = p_image->m_bpp >> 3;
+	int size = 0;
+	for (int i = 0; i < p_image->m_levels; i++) {
+		size += FUN_inline_TexHeight(p_image, i) * FUN_inline_TexWidth(p_image, i) * bytes;
+	}
+
+	return size;
+}
+
 // FUNCTION: LEGORACERS2 0x4d92a0
 int cDisplay::FUN_004d92a0(cTexture* p_texture, sTextureSource* p_source, int p_mode)
 {
@@ -575,43 +583,42 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, sTextureSource* p_source, int p_
 	// source mip level has the texture's size, the image is first rescaled into a temporary copy.
 	sTextureSource image = *p_source;
 	int levels = p_source->m_levels;
+	int srcWidth = p_source->m_width;
+	int srcHeight = p_source->m_height;
 	int start = 0;
 	if ((p_texture->m_d3dFlags & 0x20) == 0x20) {
 		start = 1;
 	}
+
 	short width = p_texture->m_width;
-	if (width != p_source->m_width >> start || p_texture->m_height != p_source->m_height >> start) {
+	if (width != srcWidth >> start || p_texture->m_height != srcHeight >> start) {
 		int i;
-		int shift = start;
-		for (i = 0; i < levels; i++, shift++) {
-			if (width == p_source->m_width >> shift && p_texture->m_height == p_source->m_height >> shift) {
+		for (i = 0; i < levels; i++) {
+			if (width == p_source->m_width >> (start + i) && p_texture->m_height == p_source->m_height >> (start + i)) {
 				start += i;
 				break;
 			}
 		}
+
 		if (i == levels) {
-			short w = width << start;
-			short h = p_texture->m_height << start;
-			image.m_width = w;
-			image.m_height = h;
+			image.m_width = width << start;
+			image.m_height = p_texture->m_height << start;
 			int n = 0;
-			for (int s = w < h ? w : h; s > 0; s >>= 1) {
+			for (int s = image.m_width < image.m_height ? image.m_width : image.m_height; s > 0; s >>= 1) {
 				n++;
 			}
+
 			n &= 0xff;
 			if (levels > n) {
 				levels = n;
 			}
+
 			image.m_levels = levels;
-			unsigned int bytes = image.m_bpp >> 3;
-			unsigned int size = 0;
-			for (i = 0; i < (levels & 0xff); i++) {
-				size += (h >> i) * (w >> i) * bytes;
-			}
-			image.m_data = cMemManager::GetInstance()->FUN_004a40d0(size, "Temporary scaled bitmap");
+			image.m_data = cMemManager::GetInstance()->FUN_004a40d0(FUN_inline_TexSize(&image), "Temporary scaled bitmap");
 			FUN_004d8950(p_source, &image);
 		}
 	}
+
 	IDirect3DSurface8* surface;
 	D3DLOCKED_RECT rect;
 	int level;
@@ -632,6 +639,9 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, sTextureSource* p_source, int p_
 			break;
 		case 5:
 			face = D3DCUBEMAP_FACE_NEGATIVE_Z;
+			break;
+		case 0:
+			face = D3DCUBEMAP_FACE_POSITIVE_X;
 			break;
 		default:
 			face = D3DCUBEMAP_FACE_POSITIVE_X;
@@ -656,7 +666,7 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, sTextureSource* p_source, int p_
 			surface->Release();
 		}
 	}
-	if (image.m_data != p_source->m_data) {
+	if (image.m_data != FUN_inline_TexLevel(p_source, 0)) {
 		cMemManager::GetInstance()->Free(image.m_data);
 	}
 	return 1;
@@ -860,20 +870,64 @@ void cDisplay::FUN_004d9b70(sTextureSource* p_source)
 	// Expands 16-bit (X1R5G5B5, bit 15 set = transparent) or 24-bit pixels to 32 bits in place,
 	// all mip levels, working backwards from the end of the buffer. The two pixel loops are
 	// hand-written assembly in the original.
-	int total;
-	short i;
 	int bpp = p_source->m_bpp;
 	switch (bpp) {
-	case 16: {
-		total = 0;
-		for (i = 0; i < p_source->m_levels; i++) {
+	case 24: {
+		int total = 0;
+		int levels = p_source->m_levels;
+		for (int i = 0; i < levels; i++) {
 			int h = p_source->m_height;
 			int w = p_source->m_width;
-			total += (h >> i) * (w >> i);
+			total += (w >> (short) i) * (h >> (short) i);
 		}
-		int count = total;
-		short* src = (short*) p_source->m_data + count - 1;
-		unsigned int* dst = (unsigned int*) p_source->m_data + count - 1;
+		int count;
+		unsigned char* src;
+		unsigned int* dst;
+		// match-only: the original compares the level count with 1 here and does not use the
+		// result; two identical arms reproduce the left-over compare (they are merged)
+		if (p_source->m_levels == 1) {
+			count = total;
+			src = (unsigned char*) p_source->m_data + count * 3 - 3;
+			dst = (unsigned int*) p_source->m_data + count - 1;
+		}
+		else {
+			count = total;
+			src = (unsigned char*) p_source->m_data + count * 3 - 3;
+			dst = (unsigned int*) p_source->m_data + count - 1;
+		}
+		// original hand-written asm
+		__asm {
+			mov esi, src
+			mov edi, dst
+			mov edx, count
+		expand24:
+			mov eax, [esi]
+			sub esi, 3
+			or eax, 0xff000000
+			mov [edi], eax
+			sub edi, 4
+			dec edx
+			jne expand24
+		}
+		break;
+	}
+	case 16: {
+		int count = 0;
+		int levels = p_source->m_levels;
+		for (int i = 0; i < levels; i++) {
+			count += (p_source->m_height >> (short) i) * (p_source->m_width >> (short) i);
+		}
+		short* src;
+		unsigned int* dst;
+		// match-only: identical arms, as in case 24 (here ours does not merge them)
+		if (p_source->m_levels == 1) {
+			src = (short*) p_source->m_data + count - 1;
+			dst = (unsigned int*) p_source->m_data + count - 1;
+		}
+		else {
+			src = (short*) p_source->m_data + count - 1;
+			dst = (unsigned int*) p_source->m_data + count - 1;
+		}
 		// original hand-written asm
 		__asm {
 			mov esi, src
@@ -900,33 +954,6 @@ void cDisplay::FUN_004d9b70(sTextureSource* p_source)
 			sub edi, 4
 			dec count
 			jne expand16
-			mov ebx, p_source
-		}
-		break;
-	}
-	case 24: {
-		total = 0;
-		for (i = 0; i < p_source->m_levels; i++) {
-			int h = p_source->m_height;
-			int w = p_source->m_width;
-			total += (w >> i) * (h >> i);
-		}
-		int count = total;
-		unsigned char* src = (unsigned char*) p_source->m_data + count * 3 - 3;
-		unsigned int* dst = (unsigned int*) p_source->m_data + count - 1;
-		// original hand-written asm
-		__asm {
-			mov esi, src
-			mov edi, dst
-			mov edx, count
-		expand24:
-			mov eax, [esi]
-			sub esi, 3
-			or eax, 0xff000000
-			mov [edi], eax
-			sub edi, 4
-			dec edx
-			jne expand24
 		}
 		break;
 	}
