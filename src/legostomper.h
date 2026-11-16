@@ -11,6 +11,12 @@
 
 // The static sound descriptions in cLegoStomperMech::FUN_004a2f10 are destroyed at exit through an empty
 // destructor (the original registers 14 trivial atexit handlers, 0x493160 - 0x493230).
+// Layout and values = sWeaponSoundDesc (sounddesc.h); only the TYPES of five always-zero fields differ.
+// match-only: m_unk0xec / f0 / f4 / f8 / 114 are declared float here. With all twelve zero fields int (as in
+// sWeaponSoundDesc, which matches elsewhere) the constant 0 takes ebx in this function and the sound manager
+// pointer goes to the stack; the original keeps the pointer in ebx and zeroes through a per-block eax. Seven int
+// zeros per description (m_unk0xd4 + m_unk0xfc[6]) is the most that leaves ebx to the pointer (8 flips it); the
+// float zeros reuse the zero register, so the code is the original's. The true lever is not known.
 struct sStomperSound {
 	sStomperSound(const sName24& p_ownerName, const sName24& p_name, const sFileName& p_file)
 		: m_ownerName(p_ownerName), m_name(p_name), m_file(p_file), m_volume(1.0f), m_pan(1.0f), m_pitch(1.0f),
