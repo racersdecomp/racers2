@@ -104,7 +104,7 @@ class Lock:
             try:
                 os.mkdir(self.p)
                 return self
-            except FileExistsError:
+            except (FileExistsError, PermissionError):   # Windows: mkdir during another process's rmdir -> access denied; retry
                 try:
                     if time.time() - os.path.getmtime(self.p) > LOCK_STALE_S:
                         os.rmdir(self.p)

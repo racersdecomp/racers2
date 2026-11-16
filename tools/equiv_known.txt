@@ -36,7 +36,7 @@
 0x5088f0 write global 0x54c100: not comparable
 0x4e66c0 call #0 0x4a2e20 cObject::cObject ecx: orig 0x67dd40 / ours 0x3f208000(0.6269531)
 0x4e67c0 write global 0x549bb8: not comparable
-0x4f29f0 call #2: orig call 0x504be0 _ogg_sync_pageout / ours call 0x505140 _ogg_stream_packetpeek
+0x4f29f0 return eax: orig 0x3f00b9c0(0.5028343) / ours 0xf59f855a(-4.044335e+32)
 0x4cdff0 write arena 0x3f232018: orig 0x80000006 / ours 0x80000005
 0x4155b0 call #0 0x4b78c0 arg 0: orig 0x3f0ed54c(0.5579422) / ours 0x3f1cc690(0.6124048)
 0x4158b0 write 0x7: orig 0x52fafc / ours 0x8d30b03f(-5.444634e-31)
@@ -137,7 +137,7 @@
 0x437dc0 call #0: orig call 0x401020 `vector constructor iterator' / ours call 0x4b3070
 0x4c00c0 call #1: orig call 0x4a3ed0 cMemManager::GetInstance / ours call 0x4a22c0
 0x419470 call #1: orig call 0x417e30 / ours call 0x4181c0
-0x500580 call #6: orig call 0x401020 `vector constructor iterator' / ours call 0x4a8e70 sModelMesh::sModelMesh
+0x500580 write arena 0x3f3835fb: orig 0x0 / ours 0x3f2f5000(0.6848145)
 0x4cfe60 write arena 0x3f05b10c: orig 0x4 / ours 0x6
 0x4f8050 call #1: orig call* 0xbf101720 [slot 0x14] / ours call* 0xc07cadf3 [slot 0x14]
 0x4f19d0 call #1 0x13c072 [slot 0x52f100] ecx: orig 0x3f0e170c(0.5550392) / ours 0x3f392090(0.7231531)

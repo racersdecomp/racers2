@@ -406,61 +406,50 @@ inline int FUN_inline_VorbisFtoi(double p_f)
 	return i;
 }
 
-// Drains the decoded packets of the stream into p_dest (the loop that 0x4f29f0 has twice).
-// Returns 1 when p_dest is full.
-inline int FUN_inline_DecodePackets(cUnk0x4f2110* p_this, char* p_dest, int p_size, int& p_done)
+// Decodes one packet of the stream into p_dest (0x4f29f0 has this twice, inlined). Returns 1 when
+// p_dest is full: the caller returns at once. p_full stays set for the rest of the call.
+inline int FUN_inline_DecodePacket(cUnk0x4f2110* p_this, char* p_dest, int p_size, int& p_done, bool& p_full)
 {
-	int full = 0;
-	int result;
-	while ((result = ogg_stream_packetout(&p_this->m_stream, &p_this->m_packet)) != 0) {
-		if (result < 0) {
-			continue;
+	if (vorbis_synthesis(&p_this->m_block, &p_this->m_packet) == 0) {
+		vorbis_synthesis_blockin(&p_this->m_dsp, &p_this->m_block);
+	}
+	int samples = vorbis_synthesis_pcmout(&p_this->m_dsp, NULL);
+	if (samples >= p_this->m_unk0x42f4) {
+		samples = p_this->m_unk0x42f4;
+	}
+	if (p_done + samples * p_this->m_info.channels * 2 > p_size) {
+		p_full = true;
+	}
+	float** pcm;
+	while ((samples = vorbis_synthesis_pcmout(&p_this->m_dsp, &pcm)) > 0) {
+		if (p_full) {
+			return 1;
 		}
-		if (vorbis_synthesis(&p_this->m_block, &p_this->m_packet) == 0) {
-			vorbis_synthesis_blockin(&p_this->m_dsp, &p_this->m_block);
-		}
-		int samples = vorbis_synthesis_pcmout(&p_this->m_dsp, NULL);
 		if (samples >= p_this->m_unk0x42f4) {
 			samples = p_this->m_unk0x42f4;
 		}
-		if (p_done + samples * p_this->m_info.channels * 2 > p_size) {
-			full = 1;
-		}
-		float** pcm;
-		samples = vorbis_synthesis_pcmout(&p_this->m_dsp, &pcm);
-		if (samples <= 0) {
-			if (full) {
-				return 1;
-			}
-			continue;
-		}
-		do {
-			if (full) {
-				return 1;
-			}
-			if (samples >= p_this->m_unk0x42f4) {
-				samples = p_this->m_unk0x42f4;
-			}
-			for (int ch = 0; ch < p_this->m_info.channels; ch++) {
-				float* src = pcm[ch];
-				short* out = &p_this->m_pcm[ch];
-				for (int n = samples; n > 0; n--) {
-					int value = FUN_inline_VorbisFtoi(*src * g_unk0x537060);
-					if (value > 0x7fff) {
-						value = 0x7fff;
-					}
-					else if (value < -0x8000) {
-						value = -0x8000;
-					}
-					*out = (short) value;
-					src++;
-					out += p_this->m_info.channels;
+		for (int ch = 0; ch < p_this->m_info.channels; ch++) {
+			float* src = pcm[ch];
+			short* out = &p_this->m_pcm[ch];
+			for (int n = samples; n > 0; n--) {
+				int value = FUN_inline_VorbisFtoi(g_unk0x537060 * *src);
+				if (value > 0x7fff) {
+					value = 0x7fff;
 				}
+				else if (value < -0x8000) {
+					value = -0x8000;
+				}
+				*out = (short) value;
+				src++;
+				out += p_this->m_info.channels;
 			}
-			FUN_00503390(p_dest + p_done, p_this->m_pcm, samples * p_this->m_info.channels * 2);
-			p_done += samples * p_this->m_info.channels * 2;
-			vorbis_synthesis_read(&p_this->m_dsp, samples);
-		} while ((samples = vorbis_synthesis_pcmout(&p_this->m_dsp, &pcm)) > 0);
+		}
+		FUN_00503390(p_dest + p_done, p_this->m_pcm, samples * p_this->m_info.channels * 2);
+		p_done += samples * p_this->m_info.channels * 2;
+		vorbis_synthesis_read(&p_this->m_dsp, samples);
+	}
+	if (p_full) {
+		return 1;
 	}
 	return 0;
 }
@@ -470,18 +459,50 @@ int cUnk0x4f2110::FUN_004f29f0(char* p_dest, int p_size)
 {
 	int eof = 0;
 	int done = 0;
+	bool full = false;
+
 	// Packets left in the stream from the previous call come first.
-	if (ogg_stream_packetpeek(&m_stream, NULL) == 1) {
-		do {
-			if (FUN_inline_DecodePackets(this, p_dest, p_size, done)) {
-				return done;
-			}
-		} while (ogg_stream_packetpeek(&m_stream, NULL) == 1);
+	while (ogg_stream_packetpeek(&m_stream, NULL) == 1) {
+		int result = ogg_stream_packetout(&m_stream, &m_packet);
+		if (result == 0) {
+			break;
+		}
+		if (result < 0) {
+			continue;
+		}
+		if (FUN_inline_DecodePacket(this, p_dest, p_size, done, full)) {
+			return done;
+		}
 	}
 
+	// libvorbis decoder_example: pages until the stream ends.
 	while (!eof) {
-		int result = ogg_sync_pageout(&m_sync, &m_page);
-		if (result == 0) {
+		while (!eof) {
+			int result = ogg_sync_pageout(&m_sync, &m_page);
+			if (result == 0) {
+				break;
+			}
+			if (result > 0) {
+				ogg_stream_pagein(&m_stream, &m_page);
+				while (1) {
+					result = ogg_stream_packetout(&m_stream, &m_packet);
+					if (result == 0) {
+						break;
+					}
+					if (result < 0) {
+						continue;
+					}
+					if (FUN_inline_DecodePacket(this, p_dest, p_size, done, full)) {
+						return done;
+					}
+				}
+				if (ogg_page_eos(&m_page)) {
+					eof = 1;
+				}
+			}
+		}
+
+		if (!eof) {
 			// Need more data: keep one 0x1000-byte read in flight and feed the finished ones.
 			if (FUN_004f2690() <= 0) {
 				FUN_004f25a0(m_file, m_unk0x1c, NULL, 0x1000);
@@ -499,15 +520,6 @@ int cUnk0x4f2110::FUN_004f29f0(char* p_dest, int p_size)
 					FUN_00503390(m_readBuffer, read->m_buffer, read->m_done);
 					ogg_sync_wrote(&m_sync, bytes);
 				}
-			}
-		}
-		else if (result >= 0) {
-			ogg_stream_pagein(&m_stream, &m_page);
-			if (FUN_inline_DecodePackets(this, p_dest, p_size, done)) {
-				return done;
-			}
-			if (ogg_page_eos(&m_page)) {
-				break;
 			}
 		}
 	}

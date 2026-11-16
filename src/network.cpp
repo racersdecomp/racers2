@@ -80,23 +80,16 @@ HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 	}
 
 	switch (p_event->m_type) {
-	case DPN_MSGID_CONNECT_COMPLETE: {
-		DPNMSG_CONNECT_COMPLETE* message = (DPNMSG_CONNECT_COMPLETE*) p_event->m_message;
-		m_connectHandle = 0;
-		m_state = (message->hResultCode != 0) ? 0 : 2;
-		return 0;
-	}
 	case DPN_MSGID_CREATE_PLAYER: {
 		DPNMSG_CREATE_PLAYER* message = (DPNMSG_CREATE_PLAYER*) p_event->m_message;
-		DWORD size = 0;
-		HRESULT result = m_peer->GetPeerInfo(message->dpnidPlayer, NULL, &size, 0);
+		DWORD bytes = 0;
+		HRESULT result = m_peer->GetPeerInfo(message->dpnidPlayer, NULL, &bytes, 0);
 		if (result == 0 || result == DPNERR_BUFFERTOOSMALL) {
-			cMemManager::GetInstance();
-			DPN_PLAYER_INFO* info =
-				(DPN_PLAYER_INFO*) cMemManager::GetInstance()->FUN_004a40d0(size, "DirectPlay peer info");
-			memset(info, 0, size);
+			cMemManager* mm = cMemManager::GetInstance();
+			DPN_PLAYER_INFO* info = (DPN_PLAYER_INFO*) mm->FUN_004a40d0(bytes, "DirectPlay peer info");
+			ZERO_VARS(info, bytes, peerinfo)
 			info->dwSize = sizeof(DPN_PLAYER_INFO);
-			result = m_peer->GetPeerInfo(message->dpnidPlayer, info, &size, 0);
+			result = m_peer->GetPeerInfo(message->dpnidPlayer, info, &bytes, 0);
 			if (result == 0) {
 				sNetPlayer* player = FUN_004b17e0();
 				player->m_dpnid = message->dpnidPlayer;
@@ -106,32 +99,30 @@ HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 				player->m_seqAIndex = 0;
 				player->m_seqBIndex = 0;
 				volatile unsigned int* a = &player->m_seqA[63];
-				int n = 0x40;
+				unsigned int n = 0x40;
 				do {
 					a[0x40] = 0xffffffff;
 					*a = 0xffffffff;
 					n--;
 					a--;
-				} while (n != 0);
+				} while (n > 0);
 				int id = m_nextId;
 				m_nextId = id + 1;
 				player->m_playerId = id;
-				if ((info->dwPlayerFlags & DPNPLAYER_HOST) == 0) {
-					player->m_isHost = 0;
+				if (info->dwPlayerFlags & DPNPLAYER_HOST) {
+					player->m_isHost = 1;
 				}
 				else {
-					player->m_isHost = 1;
+					player->m_isHost = 0;
 				}
 				if ((info->dwPlayerFlags & DPNPLAYER_LOCAL) != 0) {
 					m_localDpnid = message->dpnidPlayer;
-					cMemManager::GetInstance();
 					cMemManager::GetInstance()->Free(info);
 					return 0;
 				}
 				if (FUN_004b26b0() == m_localDpnid) {
 					FUN_004f3620(message->dpnidPlayer, player->m_playerId);
 				}
-				cMemManager::GetInstance();
 				cMemManager::GetInstance()->Free(info);
 				return 0;
 			}
@@ -141,6 +132,16 @@ HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 	case DPN_MSGID_DESTROY_PLAYER:
 		FUN_004b1850(((DPNMSG_DESTROY_PLAYER*) p_event->m_message)->dpnidPlayer);
 		return 0;
+	case DPN_MSGID_HOST_MIGRATE:
+		if (((DPNMSG_HOST_MIGRATE*) p_event->m_message)->dpnidNewHost == m_localDpnid) {
+			FUN_004ab3b0("Asked to become the new host");
+			return 0;
+		}
+		break;
+	case DPN_MSGID_TERMINATE_SESSION:
+		m_state = 0;
+		return 0;
+
 	case DPN_MSGID_INDICATE_CONNECT:
 	case DPN_MSGID_ENUM_HOSTS_QUERY:
 		if (m_gameFlag == 0) {
@@ -154,7 +155,6 @@ HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 		m_listLock = 1;
 
 		sNetSession* slot = 0;
-		bool found = false;
 		int i = 0;
 		if (0 < m_numSessions) {
 			sNetSession* session = m_sessions;
@@ -170,12 +170,11 @@ HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 						slot->m_device->Release();
 						slot->m_device = 0;
 					}
-					found = true;
 					break;
 				}
 			}
 		}
-		if (!found) {
+		if (slot == 0) {
 			slot = FUN_004b1910();
 		}
 
@@ -199,12 +198,18 @@ HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 		m_listLock = 0;
 		return 0;
 	}
-	case DPN_MSGID_HOST_MIGRATE:
-		if (((DPNMSG_HOST_MIGRATE*) p_event->m_message)->dpnidNewHost == m_localDpnid) {
-			FUN_004ab3b0("Asked to become the new host");
-			return 0;
-		}
-		break;
+	case DPN_MSGID_CONNECT_COMPLETE: {
+		DPNMSG_CONNECT_COMPLETE* message = (DPNMSG_CONNECT_COMPLETE*) p_event->m_message;
+		m_connectHandle = 0;
+		m_state = (message->hResultCode != 0) ? 0 : 2;
+		return 0;
+	}
+	case DPN_MSGID_SEND_COMPLETE: {
+		DPNMSG_SEND_COMPLETE* message = (DPNMSG_SEND_COMPLETE*) p_event->m_message;
+		m_sends.FUN_004f3c90((short) (int) message->pvUserContext, message->hResultCode);
+		m_pool.FUN_004f3a90((short) (int) message->pvUserContext, 1);
+		return 0;
+	}
 	case DPN_MSGID_RECEIVE: {
 		char* message = (char*) p_event->m_message;
 		sNetPlayer* player = FUN_004b1810(((DPNMSG_RECEIVE*) message)->dpnidSender);
@@ -219,15 +224,6 @@ HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 		}
 		break;
 	}
-	case DPN_MSGID_SEND_COMPLETE: {
-		DPNMSG_SEND_COMPLETE* message = (DPNMSG_SEND_COMPLETE*) p_event->m_message;
-		m_sends.FUN_004f3c90((short) (int) message->pvUserContext, message->hResultCode);
-		m_pool.FUN_004f3a90((short) (int) message->pvUserContext, 1);
-		return 0;
-	}
-	case DPN_MSGID_TERMINATE_SESSION:
-		m_state = 0;
-		return 0;
 	}
 
 	return 0;

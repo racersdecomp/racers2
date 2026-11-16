@@ -136,6 +136,12 @@ void cShootingStars::FUN_004a2f10()
 	((cV4Renderer*) g_unk0x549dfc)->VTable0x48(m_mesh);
 }
 
+// The drop of the sky dome at a distance (k * d^2).
+static inline float FUN_inline_StarDrop(float p_d)
+{
+	return p_d * p_d * -8.138021e-06f;
+}
+
 // FUNCTION: LEGORACERS2 0x479540
 int cShootingStars::VTable0x18(float p_time)
 {
@@ -149,91 +155,94 @@ int cShootingStars::VTable0x18(float p_time)
 		vb->VTable0x4c(0);
 		sShootingStar* star = m_stars;
 		for (int i = 0; i < m_params.m_count; i++, star++) {
-			if (star->m_time < 0.0f) {
-				freeStar = star;
-			}
-			else {
+			// match-only: the sign bit of the time tested as an integer (orig `not; test 0x80000000`)
+			if (~*(unsigned int*) &star->m_time & 0x80000000) {
 				star->m_time = g_unk0x579114 + star->m_time;
+				sVec3 dir = *(sVec3*) m_dir;
 				if (star->m_time < 250.0f) {
-					star->m_end.m_x = m_dir[0] * star->m_speed + star->m_end.m_x;
-					star->m_end.m_y = m_dir[1] * star->m_speed + star->m_end.m_y;
-					star->m_end.m_z = m_dir[2] * star->m_speed + star->m_end.m_z;
+					star->m_end.m_x = dir.m_x * star->m_speed + star->m_end.m_x;
+					star->m_end.m_y = dir.m_y * star->m_speed + star->m_end.m_y;
+					star->m_end.m_z = dir.m_z * star->m_speed + star->m_end.m_z;
 				}
-				if (star->m_time < 1250.0f) {
-					float fade;
-					if (star->m_time >= 250.0f) {
-						fade = (1250.0f - star->m_time) * 0.0005f;
-					}
-					else {
-						fade = 0.5f;
-					}
-					fade = fade * 255.0f;
-					((unsigned char*) &m_color)[3] = (unsigned char) FUN_inline_FloatToInt(fade);
-
-					sVec3 d;
-					d.m_x = star->m_end.m_x - star->m_pos.m_x;
-					d.m_y = star->m_end.m_y - star->m_pos.m_y;
-					d.m_z = star->m_end.m_z - star->m_pos.m_z;
-					float ax = star->m_pos.m_x * -1.0f;
-					float ay = star->m_pos.m_y * -1.0f;
-					float az = star->m_pos.m_z * -1.0f;
-					sVec3 side;
-					side.m_x = az * d.m_y - ay * d.m_z;
-					side.m_y = ax * d.m_z - az * d.m_x;
-					side.m_z = ay * d.m_x - ax * d.m_y;
-					side.FUN_004a4c80();
-					side.m_x = side.m_x * 5.0f;
-					side.m_y = side.m_y * 5.0f;
-					side.m_z = side.m_z * 5.0f;
-
-					for (int v = 0; v < 4; v++) {
-						// v 0, 1: the head, 2, 3: the end; even: one side, odd: the other.
-						sVec3* from = (v < 2) ? &star->m_pos : &star->m_end;
-						sVec3 p;
-						float x = from->m_x;
-						float z = from->m_z;
-						p.m_x = x;
-						p.m_y = (x * x * -8.138021e-06f + z * z * -8.138021e-06f) + from->m_y;
-						p.m_z = z;
-						if (v & 1) {
-							p.m_x = side.m_x + p.m_x;
-							p.m_y = side.m_y + p.m_y;
-							p.m_z = side.m_z + p.m_z;
-						}
-						else {
-							p.m_x = p.m_x - side.m_x;
-							p.m_y = p.m_y - side.m_y;
-							p.m_z = p.m_z - side.m_z;
-						}
-						vb->VTable0x78(&p);
-						vb->VTable0x88(&m_color);
-						vb->VTable0x90(0, &uv);
-						vb->VTable0x50();
-					}
-					vertices += 4;
-				}
-				else {
+				if (star->m_time >= 1250.0f) {
 					star->m_time = -1.0f;
 				}
+				else {
+					((unsigned char*) &m_color)[3] = (unsigned char) FUN_inline_FloatToInt((star->m_time < 250.0f ? 0.5f : (1250.0f - star->m_time) * 0.0005f) * 255.0f);
+
+					sVec3 out = star->m_pos;
+					out *= -1.0f;
+					sVec3 p = star->m_end;
+					p -= star->m_pos;
+					sVec3 side;
+					side.FUN_inline_Cross(p, out);
+					side.FUN_004a4c80();
+					side *= 5.0f;
+
+					p = star->m_pos;
+					p.m_y = (FUN_inline_StarDrop(p.m_z) + FUN_inline_StarDrop(p.m_x)) + p.m_y;
+					p.m_x = p.m_x - side.m_x;
+					p.m_y = p.m_y - side.m_y;
+					p.m_z = p.m_z - side.m_z;
+					vb->VTable0x78(&p);
+					vb->VTable0x88(&m_color);
+					vb->VTable0x90(0, &uv);
+					vb->VTable0x50();
+
+					p = star->m_pos;
+					p.m_y = (FUN_inline_StarDrop(p.m_z) + FUN_inline_StarDrop(p.m_x)) + p.m_y;
+					p.m_x = side.m_x + p.m_x;
+					p.m_y = side.m_y + p.m_y;
+					p.m_z = side.m_z + p.m_z;
+					vb->VTable0x78(&p);
+					vb->VTable0x88(&m_color);
+					vb->VTable0x90(0, &uv);
+					vb->VTable0x50();
+
+					p = star->m_end;
+					p.m_y = (FUN_inline_StarDrop(p.m_z) + FUN_inline_StarDrop(p.m_x)) + p.m_y;
+					p.m_x = p.m_x - side.m_x;
+					p.m_y = p.m_y - side.m_y;
+					p.m_z = p.m_z - side.m_z;
+					vb->VTable0x78(&p);
+					vb->VTable0x88(&m_color);
+					vb->VTable0x90(0, &uv);
+					vb->VTable0x50();
+
+					p = star->m_end;
+					p.m_y = (FUN_inline_StarDrop(p.m_z) + FUN_inline_StarDrop(p.m_x)) + p.m_y;
+					p.m_x = side.m_x + p.m_x;
+					p.m_y = side.m_y + p.m_y;
+					p.m_z = side.m_z + p.m_z;
+					vb->VTable0x78(&p);
+					vb->VTable0x88(&m_color);
+					vb->VTable0x90(0, &uv);
+					vb->VTable0x50();
+
+					vertices += 4;
+				}
+			}
+			else {
+				freeStar = star;
 			}
 		}
 		vb->VTable0x08(1);
 	}
 	vb->VTable0x1c(0);
 
-	if (m_threshold < FUN_004b99b0()->m_float1.FUN_inline_Next01() && freeStar) {
+	if (FUN_004b99b0()->m_float1.FUN_inline_Next01() > m_threshold && freeStar) {
 		freeStar->m_time = 0.0f;
-		float base = (1.0f / (float) (int) g_unk0x579140) * 1536.0f * 4.0f;
-		float low = base * 0.25f;
+		float base = ((1.0f / (float) (int) g_unk0x579140) * 1536.0f) * 4.0f;
+		float low = base * 0.75f;
 		freeStar->m_speed = (base - low) * FUN_004b99b0()->m_float1.FUN_0043bcb0() + low;
-		float angle = FUN_004b99b0()->m_float1.FUN_0043bcb0() * (c_starPi + c_starPi);
+		cRandom* rnd = FUN_004b99b0();
+		float twoPi = c_starPi + c_starPi;
+		float angle = rnd->m_float1.FUN_0043bcb0() * twoPi;
 		float dist = FUN_004b99b0()->m_float1.FUN_inline_Next01() * 1536.0f + 3072.0f;
 		freeStar->m_pos.m_y = 1536.0f;
 		freeStar->m_pos.m_x = sin(angle) * dist;
 		freeStar->m_pos.m_z = cos(angle) * dist;
-		freeStar->m_end.m_x = freeStar->m_pos.m_x;
-		freeStar->m_end.m_y = freeStar->m_pos.m_y;
-		freeStar->m_end.m_z = freeStar->m_pos.m_z;
+		freeStar->m_end = freeStar->m_pos;
 	}
 
 	m_mesh->m_unk0x02 = (short) vertices;

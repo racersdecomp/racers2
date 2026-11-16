@@ -239,25 +239,32 @@ void cRageFlame::VTable0x00()
 
 // Fills the mesh from the trails: each trail point becomes three vertices (the point and the two
 // sides of the flame) with an alpha that fades with the point's life.
+// The renderer's light selection for a position: a mask and three more words (the constructor
+// marks the mask unset; the original builds it at the top of the function).
+struct sRageLights {
+	sRageLights() : m_mask(-1), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0) {}
+	int m_mask;
+	int m_unk0x04;
+	int m_unk0x08;
+	int m_unk0x0c;
+};
+
 // FUNCTION: LEGORACERS2 0x476220
 void cRageFlame::VTable0x0c(int p_a)
 {
 	cRageVertexBuffer* vb = (cRageVertexBuffer*) m_mesh->m_unk0x0c;
-	sVec3 origin;
-	origin.m_x = 0.0f;
-	origin.m_y = 0.0f;
-	origin.m_z = 0.0f;
-	int zero = 0;
+	sRageLights lights;
 	float uvA[2];
 	float uvB[2];
 	uvA[0] = 0.0f;
 	uvA[1] = 0.0f;
 	uvB[0] = 0.0f;
 	uvB[1] = 0.9f;
+	int i;
 	if (m_unk0x443c == 1) {
 		m_unk0x443c = 0;
 		sRageFlameTrail* trail = m_trails;
-		for (int i = 0; i < m_count; i++, trail++) {
+		for (i = 0; i < m_count; i++, trail++) {
 			if (trail->m_next == 0) {
 				float total = 0.0f;
 				for (sRageFlameTrail* t = trail; t; t = t->m_prev) {
@@ -272,40 +279,45 @@ void cRageFlame::VTable0x0c(int p_a)
 	}
 
 	cRageRendererView* renderer = (cRageRendererView*) g_unk0x549dfc;
-	renderer->VTable0x3c(&origin, 0, 0, &zero);
+	{
+		sVec3 origin;
+		origin.m_x = 0.0f;
+		origin.m_y = 0.0f;
+		origin.m_z = 0.0f;
+		lights.m_mask = 0;
+		renderer->VTable0x3c(&origin, 0, 0, &lights.m_mask);
+	}
 	renderer = (cRageRendererView*) g_unk0x549dfc;
 	renderer->VTable0x34();
 	sRageFlameTrail* trail = m_trails;
-	for (int ti = 0; ti < m_count; ti++, trail++) {
-		short count = trail->m_count;
-		if (count < 2) {
+	for (i = 0; i < m_count; i++, trail++) {
+		if (trail->m_count < 2) {
 			continue;
 		}
 
-		if (vb->VTable0x04(0, count * 3, 1, 1) != 1) {
+		if (vb->VTable0x04(0, trail->m_count * 3, 1, 1) != 1) {
 			continue;
 		}
 
 		float a = trail->m_unk0x20c;
 		float b = trail->m_unk0x210;
 		float u = trail->m_unk0x208;
-		uvA[0] = u;
 		uvB[0] = u;
+		uvA[0] = u;
 		float size = (float) trail->m_unk0x206 * g_flameWidthScale;
 		vb->VTable0x4c(0);
 		sRageFlamePoint* point = trail->m_points;
-		for (int k = count - 1; k >= 0; k--, point++) {
+		for (int k = trail->m_count - 1; k >= 0; k--, point++) {
 			float fade = 1.0f;
 			if (point->m_life < g_unk0x57268c) {
 				fade = (1.0f / g_unk0x57268c) * point->m_life;
 			}
 
-			float r1 = FLAME_MIN(FLAME_MIN(a, b), 1.0f);
+			float alphaF = fade * FLAME_MIN(FLAME_MIN(a, b), 1.0f);
 			float height = FLAME_MIN(FLAME_MIN(a, FLAME_MAX(b, 0.5f)), 1.0f) * size;
-			float alphaF = (fade * r1) * 255.0f;
-			unsigned int alpha = FUN_inline_ClampByte(FUN_inline_FloatToInt(alphaF));
 			sColorBGRA colour;
 			*(unsigned int*) &colour = 0xffffffff;
+			unsigned int alpha = FUN_inline_ClampByte(FUN_inline_FloatToInt(alphaF * 255.0f));
 			colour.FUN_inline_Scale(alpha);
 
 			sVec3 dir = point->m_dir;
@@ -340,8 +352,8 @@ void cRageFlame::VTable0x0c(int p_a)
 		}
 
 		vb->VTable0x08(1);
-		m_mesh->m_unk0x02 = (short) (count * 3);
-		m_mesh->m_unk0x00 = (short) ((count + 0x3fff) << 2);
+		m_mesh->m_unk0x02 = (short) (trail->m_count * 3);
+		m_mesh->m_unk0x00 = (short) ((trail->m_count + 0x3fff) << 2);
 		renderer = (cRageRendererView*) g_unk0x549dfc;
 		renderer->VTable0x4c(m_mesh);
 	}
