@@ -71,62 +71,53 @@ void cLaser::FUN_004a2f10()
 	if (!(m_flags & 0x800000)) {
 		m_bolts = new sLaserBolt[m_count];
 
-		sVec3 delta;
-		delta.m_x = m_end.m_x - m_start.m_x;
-		delta.m_y = m_end.m_y - m_start.m_y;
-		delta.m_z = m_end.m_z - m_start.m_z;
+		sVec3 delta = m_end;
+		delta -= m_start;
 		float step = g_twoPi * m_unk0xbc / m_count;
 
 		sVec3 perp;
 		FUN_00478a70(&perp, &m_dir);
 
+		int i = 0;
 		float angle = 0.0f;
-		for (int i = 0; i < m_count; i++) {
+		float nextAngle;
+		for (; i < m_count; i++, angle = nextAngle) {
 			float f1 = (float) i / (float) m_count;
 			float f2 = (float) (i + 1) / (float) m_count;
 
+			sVec3 centreA = delta;
 			sVec3 offsetA = perp;
-			sVec3 centreA;
-			centreA.m_x = delta.m_x * f1 + m_start.m_x;
-			centreA.m_y = delta.m_y * f1 + m_start.m_y;
-			centreA.m_z = delta.m_z * f1 + m_start.m_z;
+			centreA *= f1;
+			centreA += m_start;
 			FUN_004a5d20(&offsetA, &m_dir, angle, 0);
-			offsetA.m_x = offsetA.m_x * m_unk0xb8;
-			offsetA.m_y = m_unk0xb8 * offsetA.m_y;
-			offsetA.m_z = offsetA.m_z * m_unk0xb8;
-			centreA.m_x = offsetA.m_x + centreA.m_x;
-			centreA.m_y = centreA.m_y + offsetA.m_y;
-			centreA.m_z = centreA.m_z + offsetA.m_z;
+			offsetA *= m_unk0xb8;
+			centreA += offsetA;
 
+			sVec3 centreB = delta;
+			centreB *= f2;
+			centreB += m_start;
 			sVec3 offsetB = perp;
-			sVec3 centreB;
-			centreB.m_x = delta.m_x * f2 + m_start.m_x;
-			centreB.m_y = delta.m_y * f2 + m_start.m_y;
-			centreB.m_z = delta.m_z * f2 + m_start.m_z;
-			float nextAngle = angle + step;
+			nextAngle = angle + step;
 			FUN_004a5d20(&offsetB, &m_dir, nextAngle, 0);
-			offsetB.m_x = offsetB.m_x * m_unk0xb8;
-			offsetB.m_y = offsetB.m_y * m_unk0xb8;
-			offsetB.m_z = offsetB.m_z * m_unk0xb8;
-			centreB.m_x = offsetB.m_x + centreB.m_x;
-			centreB.m_y = centreB.m_y + offsetB.m_y;
-			centreB.m_z = centreB.m_z + offsetB.m_z;
+			offsetB *= m_unk0xb8;
+			centreB += offsetB;
 
 			sLaserRing ringA;
 			sLaserRing ringB;
 			ringA.FUN_004789b0(&centreA, &m_dir, m_unk0xb4);
 			ringB.FUN_004789b0(&centreB, &m_dir, m_unk0xb4);
 			m_bolts[i].FUN_00478890(ringA.m_pts, ringB.m_pts, &m_color);
-			angle = nextAngle;
 		}
 
-		if (m_unk0xac) {
+		if (m_unk0xac == 0) {
+			m_curveObj = FUN_0047ad80(&m_curve);
+		}
+		else {
 			float half = (float) m_count * 0.5f;
 			m_curve.m_offset = half;
 			m_curve.m_amplitude = half;
+			m_curveObj = FUN_0047ad80(&m_curve);
 		}
-
-		m_curveObj = FUN_0047ad80(&m_curve);
 	}
 
 	cObject::FUN_004a2f10();
