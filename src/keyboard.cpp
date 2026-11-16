@@ -2,6 +2,8 @@
 
 #include "maths.h"
 
+#include "asmmem.h"
+
 // GLOBAL: LEGORACERS2 0x6e455c
 HRESULT g_unk0x6e455c;
 
@@ -14,11 +16,12 @@ int cKeyboardDevice::VTable0x00(int p_flag)
 		if (g_unk0x6e455c) {
 			g_unk0x6e455c = m_device->Acquire();
 
-			if (g_unk0x6e455c) {
-				memset(m_keys, 0, sizeof(m_keys));
-			} else {
+			if (!g_unk0x6e455c) {
 				g_unk0x6e455c = m_device->GetDeviceState(sizeof(m_keys), m_keys);
 				return 1;
+			} else {
+				void* zeroDst = m_keys;
+				ZERO_VARS(zeroDst, 0x100, keyZero);
 			}
 		}
 	}

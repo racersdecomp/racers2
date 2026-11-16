@@ -486,7 +486,12 @@ void cScrollingMenu::FUN_00460e20(int p_texture, int p_keep)
 
 		int id = m_current->m_unk0x38;
 
-		m_labels[0]->FUN_004639d0(id != -1 ? id : m_table[0][ROW_UNK6C], 0, 0);
+		if (id != -1) {
+			m_labels[0]->FUN_004639d0(id, 0, 0);
+		}
+		else {
+			m_labels[0]->FUN_004639d0(m_table[0][ROW_UNK6C], 0, 0);
+		}
 		m_flip = 0;
 		m_time = 0;
 		m_speed = 1.0f;
