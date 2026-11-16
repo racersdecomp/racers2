@@ -6,6 +6,7 @@
 #include "gamenet.h"
 #include "model.h"
 #include "mousecursor.h"
+#include "spritedescv.h"
 
 // Compilation unit 0x425820 - 0x426410. It starts with the maths.h 2 pi initialiser
 // (0x425820 / 0x425830). The three dynamic initialisers 0x425850 / 0x425880 / 0x4258b0 set the
@@ -87,9 +88,9 @@ void cMenuUnk530460::FUN_00425900(int p_id, const sVec2* p_pos, int p_state)
 		i--;
 	} while (i);
 
-	sMenuSpriteDesc spriteDesc;
+	sSpriteDescV spriteDesc;
 	spriteDesc.m_mode = 1;
-	m_sprite = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &spriteDesc);
+	m_sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &spriteDesc);
 	m_sprite->FUN_004b2e20(0);
 	m_sprite->FUN_004b3070(8);
 

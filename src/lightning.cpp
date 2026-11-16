@@ -29,6 +29,20 @@ inline float FUN_inline_Random01()
 	return FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f;
 }
 
+// Length of a vector from its components (by value: the original loads z, y, x and squares them on the FPU stack).
+inline float FUN_inline_BoltLength(float p_x, float p_y, float p_z)
+{
+	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
+}
+
+// The wave's offset of one bolt point: the float argument stays on the FPU stack over the three products.
+inline void FUN_inline_BoltOffset(sVec3& p_out, const sVec3& p_in, float p_base, float p_wave)
+{
+	p_out.m_x = (p_base + p_in.m_x) * p_wave;
+	p_out.m_y = p_in.m_y * p_wave;
+	p_out.m_z = p_in.m_z * p_wave;
+}
+
 // FUNCTION: LEGORACERS2 0x4fc770
 void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_texture)
 {
@@ -237,9 +251,21 @@ int cLightningBolt::FUN_004fce60()
 			pos.m_x = step.m_x + pos.m_x;
 			pos.m_y = step.m_y + pos.m_y;
 			pos.m_z = step.m_z + pos.m_z;
-			m_unk0x610[i].m_x = (FUN_inline_Random01() * m_desc->m_unk0x64 + pos.m_x) - half;
-			m_unk0x610[i].m_y = (FUN_inline_Random01() * m_desc->m_unk0x64 + pos.m_y) - half;
-			m_unk0x610[i].m_z = (FUN_inline_Random01() * m_desc->m_unk0x64 + pos.m_z) - half;
+			{
+				cRandom* r = FUN_004b99b0();
+				float w = m_desc->m_unk0x64;
+				m_unk0x610[i].m_x = ((r->m_float1.FUN_inline_Next() - 1.0f) * w + pos.m_x) - half;
+			}
+			{
+				cRandom* r = FUN_004b99b0();
+				float w = m_desc->m_unk0x64;
+				m_unk0x610[i].m_y = ((r->m_float1.FUN_inline_Next() - 1.0f) * w + pos.m_y) - half;
+			}
+			{
+				cRandom* r = FUN_004b99b0();
+				float w = m_desc->m_unk0x64;
+				m_unk0x610[i].m_z = ((r->m_float1.FUN_inline_Next() - 1.0f) * w + pos.m_z) - half;
+			}
 			i++;
 		} while (i < m_desc->m_numPoints - 1);
 	}
@@ -259,6 +285,7 @@ int cLightningBolt::FUN_004fce60()
 	m_unk0x7d4.FUN_inline_SetColumn(1, dir.m_x, dir.m_y, dir.m_z);
 	m_unk0x7d4.FUN_inline_SetColumn(2, m_unk0x79c.m_x, m_unk0x79c.m_y, m_unk0x79c.m_z);
 
+	sVec3 offset;
 	int phaseIndex = 0;
 	int n = m_desc->m_numPoints;
 	int phaseStep = 0x800000 / (n - 1);
@@ -275,10 +302,7 @@ int cLightningBolt::FUN_004fce60()
 			float wave = (float) sin(phase) * g_sineTable[phaseIndex >> 16];
 			phaseIndex += phaseStep;
 			phase += m_unk0x7c0;
-			sVec3 offset;
-			offset.m_x = (base + m_unk0x300[i].m_x) * wave;
-			offset.m_y = m_unk0x300[i].m_y * wave;
-			offset.m_z = m_unk0x300[i].m_z * wave;
+			FUN_inline_BoltOffset(offset, m_unk0x300[i], base, wave);
 			offset.FUN_004a4e00(m_unk0x7d4);
 			i++;
 			m_unk0x610[i - 1].m_x = offset.m_x + m_unk0x610[i - 1].m_x;
@@ -289,23 +313,20 @@ int cLightningBolt::FUN_004fce60()
 
 	desc = m_desc;
 	m_unk0x7b8 = m_unk0x7bc + m_unk0x7b8;
-	m_unk0x7a8 = desc->m_end;
-	m_unk0x7a8.m_x -= desc->m_start.m_x;
-	m_unk0x7a8.m_y -= desc->m_start.m_y;
-	m_unk0x7a8.m_z -= desc->m_start.m_z;
-	m_unk0x7a8.m_x *= 0.5f;
-	m_unk0x7a8.m_y *= 0.5f;
-	m_unk0x7a8.m_z *= 0.5f;
+	sVec3* centre = &m_unk0x7a8;
+	*centre = desc->m_end;
+	*centre -= desc->m_start;
+	*centre *= 0.5f;
+	desc = m_desc;
 	float radius = desc->m_unk0x64 * 0.5f + desc->m_unk0x5c + desc->m_unk0x58;
-	float length = (float) sqrt(m_unk0x7a8.m_z * m_unk0x7a8.m_z + (m_unk0x7a8.m_x * m_unk0x7a8.m_x + m_unk0x7a8.m_y * m_unk0x7a8.m_y));
-	if (length > radius) {
-		radius = length;
+	if (FUN_inline_BoltLength(centre->m_x, centre->m_y, centre->m_z) > radius) {
+		radius = FUN_inline_BoltLength(centre->m_x, centre->m_y, centre->m_z);
 	}
 
 	m_unk0x7b4 = desc->m_unk0x6c + desc->m_unk0x6c + radius;
-	m_unk0x7a8.m_x += desc->m_start.m_x;
-	m_unk0x7a8.m_y = desc->m_start.m_y + m_unk0x7a8.m_y;
-	m_unk0x7a8.m_z = desc->m_start.m_z + m_unk0x7a8.m_z;
+	centre->m_x += desc->m_start.m_x;
+	centre->m_y = desc->m_start.m_y + centre->m_y;
+	centre->m_z = desc->m_start.m_z + centre->m_z;
 	m_unk0x7c4 = 0;
 	return 1;
 }

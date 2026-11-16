@@ -47,101 +47,99 @@ cUnk0x505300::cUnk0x505300()
 // FUNCTION: LEGORACERS2 0x505370
 void cUnk0x505300::FUN_00505370(float* p_dir, float* p_out)
 {
-	float* f = (float*) this;
-	float a = *p_dir * f[3] + (f[5] * p_dir[2] + f[4] * p_dir[1]);
-	float b = *p_dir * f[6] + (f[8] * p_dir[2] + f[7] * p_dir[1]);
-	float c = *p_dir * f[9] + (f[11] * p_dir[2] + f[10] * p_dir[1]);
+	sVec3* dir = (sVec3*) p_dir;
+	float a = dir->m_x * m_axis[0].m_x + (m_axis[0].m_z * dir->m_z + m_axis[0].m_y * dir->m_y);
+	float b = dir->m_x * m_axis[1].m_x + (m_axis[1].m_z * dir->m_z + m_axis[1].m_y * dir->m_y);
+	float c = dir->m_x * m_axis[2].m_x + (m_axis[2].m_z * dir->m_z + m_axis[2].m_y * dir->m_y);
 
 	if (a < -0.05f) {
-		a = f[12];
+		a = m_half.m_x;
 	}
 	else if (a > 0.05f) {
-		a = -f[12];
+		a = -m_half.m_x;
 	}
 	else {
 		a = 0.0f;
 	}
 	if (b < -0.05f) {
-		b = f[13];
+		b = m_half.m_y;
 	}
 	else if (b > 0.05f) {
-		b = -f[13];
+		b = -m_half.m_y;
 	}
 	else {
 		b = 0.0f;
 	}
 	if (c < -0.05f) {
-		c = f[14];
+		c = m_half.m_z;
 	}
 	else if (c > 0.05f) {
-		c = -f[14];
+		c = -m_half.m_z;
 	}
 	else {
 		c = 0.0f;
 	}
 
-	p_out[0] = f[0];
-	p_out[1] = f[1];
-	p_out[2] = f[2];
-	p_out[0] = a * f[3] + p_out[0];
-	p_out[1] = a * f[4] + p_out[1];
-	p_out[2] = a * f[5] + p_out[2];
-	p_out[0] = b * f[6] + p_out[0];
-	p_out[1] = b * f[7] + p_out[1];
-	p_out[2] = b * f[8] + p_out[2];
-	p_out[0] = c * f[9] + p_out[0];
-	p_out[1] = c * f[10] + p_out[1];
-	p_out[2] = c * f[11] + p_out[2];
+	sVec3* out = (sVec3*) p_out;
+	*out = m_centre;
+	out->m_x = a * m_axis[0].m_x + out->m_x;
+	out->m_y = a * m_axis[0].m_y + out->m_y;
+	out->m_z = a * m_axis[0].m_z + out->m_z;
+	out->m_x = b * m_axis[1].m_x + out->m_x;
+	out->m_y = b * m_axis[1].m_y + out->m_y;
+	out->m_z = b * m_axis[1].m_z + out->m_z;
+	out->m_x = c * m_axis[2].m_x + out->m_x;
+	out->m_y = c * m_axis[2].m_y + out->m_y;
+	out->m_z = c * m_axis[2].m_z + out->m_z;
 }
 
 // FUNCTION: LEGORACERS2 0x5054d0
 void cUnk0x505300::FUN_005054d0(float* p_dir, float* p_out)
 {
-	float* f = (float*) this;
-	float a = *p_dir * f[3] + (f[5] * p_dir[2] + f[4] * p_dir[1]);
-	float b = *p_dir * f[6] + (f[8] * p_dir[2] + f[7] * p_dir[1]);
-	float c = *p_dir * f[9] + (f[11] * p_dir[2] + f[10] * p_dir[1]);
+	sVec3* dir = (sVec3*) p_dir;
+	float a = dir->m_x * m_axis[0].m_x + (m_axis[0].m_z * dir->m_z + m_axis[0].m_y * dir->m_y);
+	float b = dir->m_x * m_axis[1].m_x + (m_axis[1].m_z * dir->m_z + m_axis[1].m_y * dir->m_y);
+	float c = dir->m_x * m_axis[2].m_x + (m_axis[2].m_z * dir->m_z + m_axis[2].m_y * dir->m_y);
 
 	if (a < -0.05f) {
-		a = -f[12];
+		a = -m_half.m_x;
 	}
 	else if (a > 0.05f) {
-		a = f[12];
+		a = m_half.m_x;
 	}
 	else {
 		a = 0.0f;
 	}
 	if (b < -0.05f) {
-		b = -f[13];
+		b = -m_half.m_y;
 	}
 	else if (b > 0.05f) {
-		b = f[13];
+		b = m_half.m_y;
 	}
 	else {
 		b = 0.0f;
 	}
 	if (c < -0.05f) {
-		c = -f[14];
+		c = -m_half.m_z;
 	}
 	else if (c > 0.05f) {
-		c = f[14];
+		c = m_half.m_z;
 	}
 	else {
 		c = 0.0f;
 	}
 
-	p_out[0] = f[0];
-	p_out[1] = f[1];
-	p_out[2] = f[2];
-	p_out[0] = a * f[3] + p_out[0];
-	p_out[1] = a * f[4] + p_out[1];
-	p_out[2] = a * f[5] + p_out[2];
-	p_out[0] = b * f[6] + p_out[0];
-	p_out[1] = b * f[7] + p_out[1];
-	p_out[2] = b * f[8] + p_out[2];
-	p_out[0] = c * f[9] + p_out[0];
-	p_out[1] = c * f[10] + p_out[1];
-	p_out[2] = c * f[11] + p_out[2];
+	sVec3* out = (sVec3*) p_out;
+	*out = m_centre;
+	out->m_x = a * m_axis[0].m_x + out->m_x;
+	out->m_y = a * m_axis[0].m_y + out->m_y;
+	out->m_z = a * m_axis[0].m_z + out->m_z;
+	out->m_x = b * m_axis[1].m_x + out->m_x;
+	out->m_y = b * m_axis[1].m_y + out->m_y;
+	out->m_z = b * m_axis[1].m_z + out->m_z;
+	out->m_x = c * m_axis[2].m_x + out->m_x;
+	out->m_y = c * m_axis[2].m_y + out->m_y;
+	out->m_z = c * m_axis[2].m_z + out->m_z;
 }
 
 // The sign bit of a float (the original passes the float through a stack slot).
@@ -474,7 +472,7 @@ int cUnk0x505300::FUN_00506580(cUnk0x505300* p_other, float* p_rel, float* p_axi
 {
 	float axes[45];
 	float depths[15];
-	float scale = 1.0f;
+	float scale;
 	int i;
 	float* d;
 	float* v;
@@ -483,12 +481,14 @@ int cUnk0x505300::FUN_00506580(cUnk0x505300* p_other, float* p_rel, float* p_axi
 		return 0;
 	}
 
+	scale = 1.0f;
 	*p_depth = 1e6f;
-	d = depths;
-	v = axes;
-	for (i = 0; i < 15; i++, v += 3, d++) {
-		float lenSq = ((v[0] * v[0]) + (v[2] * v[2])) + (v[1] * v[1]); // rt6: the original's grouping (race culprit)
-		if (1e-7f <= lenSq) {
+	for (i = 0, d = depths, v = axes; i < 15; i++, v += 3, d++) {
+		float z = v[2];
+		float y = v[1];
+		float x = v[0];
+		float lenSq = ((x * x) + (z * z)) + (y * y); // rt6: the original's grouping (race culprit)
+		if (lenSq >= 1e-7f) {
 			float len = sqrtf(lenSq);
 			*d = *d / len;
 			if (*d < *p_depth) {
@@ -500,18 +500,15 @@ int cUnk0x505300::FUN_00506580(cUnk0x505300* p_other, float* p_rel, float* p_axi
 	}
 	scale = 1.0f / scale;
 	i = *p_index;
-	p_axis[0] = axes[i * 3];
-	p_axis[1] = axes[i * 3 + 1];
-	p_axis[2] = axes[i * 3 + 2];
+	*(sVec3*) p_axis = *(sVec3*) &axes[i * 3];
 	p_axis[0] = scale * p_axis[0];
 	p_axis[1] = scale * p_axis[1];
 	p_axis[2] = scale * p_axis[2];
-	if (((p_axis[2] * p_rel[2]) + (p_axis[1] * p_rel[1])) + (p_axis[0] * p_rel[0]) <= 0.0f) {
-		return 1;
+	if (((p_axis[2] * p_rel[2]) + (p_axis[1] * p_rel[1])) + (p_axis[0] * p_rel[0]) > 0.0f) {
+		p_axis[0] = p_axis[0] * -1.0f;
+		p_axis[1] = p_axis[1] * -1.0f;
+		p_axis[2] = p_axis[2] * -1.0f;
 	}
-	p_axis[0] = p_axis[0] * -1.0f;
-	p_axis[1] = p_axis[1] * -1.0f;
-	p_axis[2] = p_axis[2] * -1.0f;
 	return 1;
 }
 
@@ -519,45 +516,39 @@ int cUnk0x505300::FUN_00506580(cUnk0x505300* p_other, float* p_rel, float* p_axi
 int cUnk0x505300::FUN_005066f0(cUnk0x505300* p_other)
 {
 	float rel[3];
-	float axis[3];
+	sVec3 axis;
 	float depth;
 	int index;
 
-	if (FUN_00506580(p_other, rel, axis, &depth, &index) == 0) {
+	if (FUN_00506580(p_other, rel, (float*) &axis, &depth, &index) == 0) {
 		return 0;
 	}
 
-	float* c = (float*) &g_unk0x679e30->m_contacts[g_unk0x679e30->m_count];
+	sContact* c = &g_unk0x679e30->m_contacts[g_unk0x679e30->m_count];
 	switch (index) {
 	case 0:
 	case 1:
-	case 2:
-		p_other->FUN_005054d0(axis, c);
-		((sContact*) c)->m_unk0x4a &= 0xfffd;
-		c[3] = axis[0];
-		c[4] = axis[1];
-		c[5] = axis[2];
-		c[6] = axis[0];
-		c[7] = axis[1];
-		c[8] = axis[2];
-		c[9] = depth;
-		depth = -depth;
-		c[0] = depth * c[3] + c[0];
-		c[1] = depth * c[4] + c[1];
-		c[2] = depth * c[5] + c[2];
+	case 2: {
+		p_other->FUN_005054d0((float*) &axis, (float*) c);
+		c->m_unk0x4a &= 0xfffd;
+		sVec3* n = &c->m_unk0x0c;
+		*n = axis;
+		c->m_unk0x18 = axis;
+		c->m_unk0x24 = depth;
+		float d = -depth;
+		c->m_unk0x00.m_x = d * n->m_x + c->m_unk0x00.m_x;
+		c->m_unk0x00.m_y = d * n->m_y + c->m_unk0x00.m_y;
+		c->m_unk0x00.m_z = d * n->m_z + c->m_unk0x00.m_z;
 		break;
+	}
 	case 3:
 	case 4:
 	case 5:
-		FUN_00505370(axis, c);
-		((sContact*) c)->m_unk0x4a &= 0xfffd;
-		c[3] = axis[0];
-		c[4] = axis[1];
-		c[5] = axis[2];
-		c[6] = axis[0];
-		c[7] = axis[1];
-		c[8] = axis[2];
-		c[9] = depth;
+		FUN_00505370((float*) &axis, (float*) c);
+		c->m_unk0x4a &= 0xfffd;
+		c->m_unk0x0c = axis;
+		c->m_unk0x18 = axis;
+		c->m_unk0x24 = depth;
 		break;
 	case 6:
 	case 7:
@@ -568,39 +559,34 @@ int cUnk0x505300::FUN_005066f0(cUnk0x505300* p_other)
 	case 12:
 	case 13:
 	case 14: {
-		int ia = (index - 6) / 3;
-		int ib = (index - 6) % 3;
-		float pA[3];
-		float pB[3];
-		float* n = c + 3;
+		int k = index - 6;
+		int ia = k / 3;
+		c->m_unk0x4a &= 0xfffd;
+		sVec3* n = &c->m_unk0x0c;
+		int ib = k - ia * 3;
+		sVec3 pA;
+		sVec3 pB;
 
-		((sContact*) c)->m_unk0x4a &= 0xfffd;
-		n[0] = axis[0];
-		c[4] = axis[1];
-		c[5] = axis[2];
-		c[6] = axis[0];
-		c[7] = axis[1];
-		c[8] = axis[2];
-		c[9] = depth;
-		FUN_00505370(n, pA);
-		p_other->FUN_005054d0(n, pB);
-		float* ea = (float*) p_other + 3 + ia * 3;
-		float cx = ea[1] * n[0] - ea[0] * c[4];
-		float cy = c[4] * ea[2] - ea[1] * c[5];
-		float cz = ea[0] * c[5] - ea[2] * n[0];
-		float* eb = (float*) this + 3 + ib * 3;
-		float denom = cy * eb[0] + (cx * eb[2] + cz * eb[1]);
+		*n = axis;
+		c->m_unk0x18 = axis;
+		c->m_unk0x24 = depth;
+		FUN_00505370((float*) n, (float*) &pA);
+		p_other->FUN_005054d0((float*) n, (float*) &pB);
+		sVec3* ea = &p_other->m_axis[ia];
+		float cx = ea->m_y * n->m_x - ea->m_x * n->m_y;
+		float cy = n->m_y * ea->m_z - ea->m_y * n->m_z;
+		float cz = ea->m_x * n->m_z - ea->m_z * n->m_x;
+		sVec3* eb = &m_axis[ib];
+		float denom = cy * eb->m_x + (cx * eb->m_z + cz * eb->m_y);
 		if (FUN_inline_AbsBits(denom) < 1e-7f) {
 			return 0;
 		}
-		c[0] = pA[0];
-		c[1] = pA[1];
-		c[2] = pA[2];
+		c->m_unk0x00 = pA;
 		// rt6: the original's grouping (z + y) + x on both sides
-		float t = ((((pB[2] * cx) + (pB[1] * cz)) + (pB[0] * cy)) - (((pA[2] * cx) + (pA[1] * cz)) + (pA[0] * cy))) / denom;
-		c[0] = t * eb[0] + c[0];
-		c[1] = t * eb[1] + c[1];
-		c[2] = t * eb[2] + c[2];
+		float t = ((((pB.m_z * cx) + (pB.m_y * cz)) + (pB.m_x * cy)) - (((pA.m_z * cx) + (pA.m_y * cz)) + (pA.m_x * cy))) / denom;
+		c->m_unk0x00.m_x = t * eb->m_x + c->m_unk0x00.m_x;
+		c->m_unk0x00.m_y = t * eb->m_y + c->m_unk0x00.m_y;
+		c->m_unk0x00.m_z = t * eb->m_z + c->m_unk0x00.m_z;
 		if (g_unk0x679e30->m_count < 0xff) {
 			g_unk0x679e30->m_count++;
 		}
@@ -624,80 +610,82 @@ void sUnk0x5069e0Obj::FUN_005069e0(sUnk0x4faea0Arg* p_out)
 	o[3] = sqrtf(f[14] * f[14] + f[13] * f[13] + f[12] * f[12]);
 }
 
+// 0x506a30 / 0x506b90: the extent sums are UNPARENTHESISED on purpose. VC6 regroups them to the original's
+// (a0 + a2) + a1 only in this spelling (member access, no `float* f` view; explicit parentheses put the three
+// Abs expansions in the wrong order). The grouping is behaviour: after ANY change to these two functions or to
+// FUN_inline_AbsBits run tools/fporder.py 0x506a30 0x506b90 (must report 0 only-in-orig / 0 only-in-ours).
 // FUNCTION: LEGORACERS2 0x506a30
-void cUnk0x505300::FUN_00506a30(float* p_out)
+void cUnk0x505300::FUN_00506a30(sVec3* p_out)
 {
-	float* f = (float*) this;
 	sVec3 e;
-	e.m_x = (FUN_inline_AbsBits(f[9]) * f[14] + FUN_inline_AbsBits(f[3]) * f[12]) + FUN_inline_AbsBits(f[6]) * f[13];
-	e.m_y = (FUN_inline_AbsBits(f[10]) * f[14] + FUN_inline_AbsBits(f[4]) * f[12]) + FUN_inline_AbsBits(f[7]) * f[13];
-	e.m_z = (FUN_inline_AbsBits(f[11]) * f[14] + FUN_inline_AbsBits(f[5]) * f[12]) + FUN_inline_AbsBits(f[8]) * f[13];
-	sVec3 r = *(sVec3*) f;
+	e.m_x = FUN_inline_AbsBits(m_axis[0].m_x) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_x) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_x) * m_half.m_z;
+	e.m_y = FUN_inline_AbsBits(m_axis[0].m_y) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_y) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_y) * m_half.m_z;
+	e.m_z = FUN_inline_AbsBits(m_axis[0].m_z) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_z) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_z) * m_half.m_z;
+	sVec3 r = m_centre;
 	r -= e;
-	*(sVec3*) p_out = r;
+	*p_out = r;
 }
 
 // FUNCTION: LEGORACERS2 0x506b90
-void cUnk0x505300::FUN_00506b90(float* p_out)
+void cUnk0x505300::FUN_00506b90(sVec3* p_out)
 {
-	float* f = (float*) this;
 	sVec3 e;
-	e.m_x = (FUN_inline_AbsBits(f[9]) * f[14] + FUN_inline_AbsBits(f[3]) * f[12]) + FUN_inline_AbsBits(f[6]) * f[13];
-	e.m_y = (FUN_inline_AbsBits(f[10]) * f[14] + FUN_inline_AbsBits(f[4]) * f[12]) + FUN_inline_AbsBits(f[7]) * f[13];
-	e.m_z = (FUN_inline_AbsBits(f[11]) * f[14] + FUN_inline_AbsBits(f[5]) * f[12]) + FUN_inline_AbsBits(f[8]) * f[13];
-	sVec3 r = *(sVec3*) f;
+	e.m_x = FUN_inline_AbsBits(m_axis[0].m_x) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_x) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_x) * m_half.m_z;
+	e.m_y = FUN_inline_AbsBits(m_axis[0].m_y) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_y) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_y) * m_half.m_z;
+	e.m_z = FUN_inline_AbsBits(m_axis[0].m_z) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_z) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_z) * m_half.m_z;
+	sVec3 r = m_centre;
 	r += e;
-	*(sVec3*) p_out = r;
+	*p_out = r;
 }
 
 // FUNCTION: LEGORACERS2 0x506cf0
 float cUnk0x505300::FUN_00506cf0(float* p_origin, float* p_dir)
 {
-	float* f = (float*) this;
+	sVec3* origin = (sVec3*) p_origin;
+	sVec3* dir = (sVec3*) p_dir;
+	float* h = &m_half.m_x;
+	sVec3* axis = m_axis;
 	float best = 1e7f;
-	bool found = false;
-	float* h = f + 12;
-	float* ax = f;
+	int found = 0;
 	int i;
 
+	// rt6: every chain is written with the original's grouping
 	for (i = 3; i != 0; i--) {
-		float nx = ax[3];
-		float ny = ax[4];
-		float nz = ax[5];
-		if (0.0f < ny * p_dir[1] + (nx * p_dir[0] + nz * p_dir[2])) {
-			nx = nx * -1.0f;
-			ny = ny * -1.0f;
-			nz = nz * -1.0f;
+		sVec3 n = *axis;
+		if (((n.m_z * dir->m_z) + (n.m_x * dir->m_x)) + (n.m_y * dir->m_y) > 0.0f) {
+			n.m_x = n.m_x * -1.0f;
+			n.m_y = n.m_y * -1.0f;
+			n.m_z = n.m_z * -1.0f;
 		}
-		float dn = ny * p_dir[1] + (nx * p_dir[0] + nz * p_dir[2]);
+		sVec3 rel = *origin;
+		rel.m_x = rel.m_x - m_centre.m_x;
+		rel.m_y = rel.m_y - m_centre.m_y;
+		rel.m_z = rel.m_z - m_centre.m_z;
+		float dn = ((n.m_z * dir->m_z) + (n.m_x * dir->m_x)) + (n.m_y * dir->m_y);
 		if (dn <= -1e-6f) {
-			// rt6: the original's grouping (z + y) + x
-			dn = (-*h - ((((p_origin[2] - f[2]) * nz) + ((p_origin[1] - f[1]) * ny)) + ((p_origin[0] - f[0]) * nx))) / dn;
-			if (dn < best) {
-				found = true;
-				best = dn;
+			float t = (-*h - (((rel.m_z * n.m_z) + (rel.m_y * n.m_y)) + (rel.m_x * n.m_x))) / dn;
+			if (t < best) {
+				best = t;
+				found = 1;
 			}
 		}
 		h++;
-		ax += 3;
+		axis++;
 	}
-	if (found) {
-		if (0.0f <= best) {
-			return best;
-		}
+	if (!found) {
 		return 0.0f;
 	}
-	return 0.0f;
+	if (best < 0.0f) {
+		return 0.0f;
+	}
+	return best;
 }
 
 // FUNCTION: LEGORACERS2 0x506e60
 void cUnk0x505300::FUN_00506e60(int p_a, int p_b, int p_c, int p_d)
 {
-	cUnk0x4d7eb0** list = (cUnk0x4d7eb0**) p_a;
-	int count = p_b;
-	float* pmin = (float*) p_c;
-	float* pmax = (float*) p_d;
-	float* f = (float*) this;
+	sVec3* pmin = (sVec3*) p_c;
+	sVec3* pmax = (sVec3*) p_d;
 	sVec3 lo;
 	sVec3 hi;
 	lo.m_x = 1e6f;
@@ -707,15 +695,17 @@ void cUnk0x505300::FUN_00506e60(int p_a, int p_b, int p_c, int p_d)
 	hi.m_y = -1e6f;
 	hi.m_z = -1e6f;
 
-	if (0 < count) {
+	if (0 < p_b) {
+		cUnk0x4d7eb0** list = (cUnk0x4d7eb0**) p_a;
+		int count = p_b;
 		do {
 			if (*list != 0 && (*list)->m_model != 0) {
 				cUnk0x505300 box;
 				sVec3 bmin;
 				sVec3 bmax;
 				(*list)->FUN_004d8330(&box);
-				box.FUN_00506b90((float*) &bmax);
-				box.FUN_00506a30((float*) &bmin);
+				box.FUN_00506b90(&bmax);
+				box.FUN_00506a30(&bmin);
 				FUN_00507120(&lo, bmin);
 				FUN_00507170(&hi, bmax);
 			}
@@ -726,54 +716,51 @@ void cUnk0x505300::FUN_00506e60(int p_a, int p_b, int p_c, int p_d)
 			goto haveBounds;
 		}
 	}
-	lo.m_x = -0.1f;
-	lo.m_y = -0.1f;
-	lo.m_z = -0.1f;
-	hi.m_x = 0.1f;
-	hi.m_y = 0.1f;
-	hi.m_z = 0.1f;
+	{
+		sVec3 dflt;
+		dflt.FUN_inline_Set(-0.1f, -0.1f, -0.1f);
+		lo = dflt;
+	}
+	{
+		sVec3 dflt;
+		dflt.FUN_inline_Set(0.1f, 0.1f, 0.1f);
+		hi = dflt;
+	}
 haveBounds:
 	if (pmin != 0) {
-		if (lo.m_x < pmin[0]) {
-			lo.m_x = pmin[0];
+		if (lo.m_x < pmin->m_x) {
+			lo.m_x = pmin->m_x;
 		}
-		if (lo.m_y < pmin[1]) {
-			lo.m_y = pmin[1];
+		if (lo.m_y < pmin->m_y) {
+			lo.m_y = pmin->m_y;
 		}
-		if (lo.m_z < pmin[2]) {
-			lo.m_z = pmin[2];
+		if (lo.m_z < pmin->m_z) {
+			lo.m_z = pmin->m_z;
 		}
 	}
 	if (pmax != 0) {
-		if (pmax[0] < hi.m_x) {
-			hi.m_x = pmax[0];
+		// the original compares hi first (fld hi / fcomp max / test 0x41): a NaN keeps hi
+		if (hi.m_x > pmax->m_x) {
+			hi.m_x = pmax->m_x;
 		}
-		if (pmax[1] < hi.m_y) {
-			hi.m_y = pmax[1];
+		if (hi.m_y > pmax->m_y) {
+			hi.m_y = pmax->m_y;
 		}
-		if (pmax[2] < hi.m_z) {
-			hi.m_z = pmax[2];
+		if (hi.m_z > pmax->m_z) {
+			hi.m_z = pmax->m_z;
 		}
 	}
-	f[0] = hi.m_x;
-	f[1] = hi.m_y;
-	f[2] = hi.m_z;
-	float* h = f + 12;
-	float cx = (lo.m_x + f[0]) * 0.5f;
-	*h = hi.m_x;
-	f[13] = hi.m_y;
+	m_centre = hi;
+	m_half = hi;
+	m_centre.m_x = (lo.m_x + m_centre.m_x) * 0.5f;
+	m_centre.m_y = (lo.m_y + m_centre.m_y) * 0.5f;
+	m_centre.m_z = (lo.m_z + m_centre.m_z) * 0.5f;
+	m_half -= lo;
+	m_half *= 0.5f;
+
+	float* f = (float*) this;
 	unsigned int row = 0;
-	f[0] = cx;
-	f[14] = hi.m_z;
 	unsigned int base = 0;
-	f[1] = (lo.m_y + f[1]) * 0.5f;
-	f[2] = (lo.m_z + f[2]) * 0.5f;
-	*h = *h - lo.m_x;
-	f[13] = f[13] - lo.m_y;
-	f[14] = f[14] - lo.m_z;
-	*h = *h * 0.5f;
-	f[13] = f[13] * 0.5f;
-	f[14] = f[14] * 0.5f;
 	do {
 		unsigned int col = 0;
 		do {
@@ -832,24 +819,21 @@ int sUnk0x5071c0::FUN_005071c0(cUnk0x505300* p_box, sContact* p_out)
 		return 0;
 	}
 
-	sVec3* n = &p_out->m_unk0x0c;
-	if (m_d == 0 || m_c == 0) {
-		*n = m_a->m_unk0x0c;
-		*n += m_b->m_unk0x0c;
+	if (m_d != 0 && m_c != 0) {
+		p_out->m_unk0x0c = m_c->m_normal;
+		p_out->m_unk0x0c += m_d->m_normal;
 	}
 	else {
-		*n = m_c->m_normal;
-		n->m_x = m_d->m_normal.m_x + n->m_x;
-		n->m_y = m_d->m_normal.m_y + n->m_y;
-		n->m_z = m_d->m_normal.m_z + n->m_z;
+		p_out->m_unk0x0c = m_a->m_unk0x0c;
+		p_out->m_unk0x0c += m_b->m_unk0x0c;
 	}
-	float len = FUN_inline_Len3(n->m_x, n->m_y, n->m_z);
+	float len = FUN_inline_Len3(p_out->m_unk0x0c.m_x, p_out->m_unk0x0c.m_y, p_out->m_unk0x0c.m_z);
 	if (len < 1e-4f) {
 		return 0;
 	}
-	*n *= 1.0f / len;
-	*n *= -1.0f;
-	p_out->m_unk0x18 = *n;
-	p_out->m_unk0x24 = p_box->FUN_00506cf0((float*) p_out, (float*) n);
+	p_out->m_unk0x0c *= 1.0f / len;
+	p_out->m_unk0x0c *= -1.0f;
+	p_out->m_unk0x18 = p_out->m_unk0x0c;
+	p_out->m_unk0x24 = p_box->FUN_00506cf0((float*) p_out, (float*) &p_out->m_unk0x0c);
 	return 1;
 }

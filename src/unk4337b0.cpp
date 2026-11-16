@@ -1,5 +1,6 @@
 #include "unk4337b0.h"
 #include "pausemode.h"
+#include "spritedescv.h"
 
 // Static initialisers: 0x4337b0/0x4337c0 (2 pi, from maths.h), 0x4337d0/0x4337e0, 0x433800/0x433810,
 // 0x433830/0x433840, 0x433860/0x433870 and 0x433890/0x4338a0 (the layout constants below).
@@ -246,7 +247,7 @@ float cUnk0x679f88::FUN_00434150()
 void cUnk0x4338c0::FUN_00433c50()
 {
 	sUnk0x554488* table = g_unk0x554488;
-	sOverlaySpriteDesc desc;
+	sSpriteDescN desc;
 	sOverlaySprite* sprite;
 	sVec2 pos;
 	int i;
@@ -255,7 +256,7 @@ void cUnk0x4338c0::FUN_00433c50()
 	desc.m_layer = 6;
 	sVec2 half(0.5f, 0.5f);
 	for (i = 0; i < 4; i++) {
-		sprite = g_overlayManager.FUN_004b33b0(&desc);
+		sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 		m_sprites[i] = sprite;
 		*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + i);
 		int row = (i >> 1) & 1;
@@ -269,7 +270,7 @@ void cUnk0x4338c0::FUN_00433c50()
 	// The frame, its fill and its end.
 	desc.m_layer = 7;
 	for (i = 0; i < 3; i++) {
-		sprite = g_overlayManager.FUN_004b33b0(&desc);
+		sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 		m_sprites[4 + i] = sprite;
 		*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 4 + i);
 		pos.m_x = 0.0f;
@@ -280,7 +281,7 @@ void cUnk0x4338c0::FUN_00433c50()
 	}
 
 	desc.m_layer = 8;
-	sprite = g_overlayManager.FUN_004b33b0(&desc);
+	sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 	m_sprites[7] = sprite;
 	*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 7);
 	pos.m_x = (g_unk0x5309bc * 0.5f + g_unk0x56be60.m_x + g_unk0x56be80.m_x) - g_unk0x56be58.m_x * 0.5f;
@@ -292,12 +293,12 @@ void cUnk0x4338c0::FUN_00433c50()
 	// The five bars, each a body and a cap.
 	desc.m_layer = 7;
 	for (i = 0; i < 5; i++) {
-		sprite = g_overlayManager.FUN_004b33b0(&desc);
+		sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 		m_sprites[8 + i * 2] = sprite;
 		*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 8);
 		sprite->FUN_004b2e20(1);
 
-		sprite = g_overlayManager.FUN_004b33b0(&desc);
+		sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 		m_sprites[9 + i * 2] = sprite;
 		*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 9);
 		sprite->FUN_004b2e20(1);
