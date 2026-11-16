@@ -37,6 +37,13 @@ struct sCharPartIndices {
 // Base name of a part file: no directory, no extension (0x44daa0).
 void FUN_0044daa0(char* p_out, const char* p_path);
 
+/// A list file name as the database stores it: plain data, no constructor (the original's inline
+// constructor of the Bodypart Manager, 0x407250, copies the names in without constructing them).
+// SIZE 0x80
+struct sCharDbName {
+	char m_name[0x80];
+};
+
 // Character database. The base is a cObject (0x58 bytes); the vtable starts at 0x52f584 (slot 4 is
 // the loader). The class name is a guess; the layout comes from the loader.
 // The object is constructed in 0x407250 as gamemgr.h cGmObj0x9c (which carries the VTABLE annotation);
@@ -70,7 +77,7 @@ public:
 	void FUN_0044e210();                                   // load the textures of the last nine entries
 	void FUN_0044e290();                                   // release them
 
-	sFileName m_names[8];             // 0x058 list file names, in the order head, torso, legs, face,
+	sCharDbName m_names[8];           // 0x058 list file names, in the order head, torso, legs, face,
 	                                  //       alien head, alien torso, Rama head, Rama torso
 	int m_unk0x458;                   // 0x458 number of human heads
 	sCharModelPart* m_unk0x45c;       // 0x45c

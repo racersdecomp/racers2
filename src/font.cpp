@@ -26,19 +26,7 @@
 // Layout of sTgaImage (image.h). The image the font is loaded into has an out-of-line constructor
 // (0x4c3d70) and the sTgaImage destructor; the surface description passed to the texture upload is
 // the same layout with an inline constructor and no destructor.
-// SIZE 0x14
-struct sFontTga {
-	sFontTga(); // 0x4c3d70
-
-	unsigned char* m_palette; // 0x00
-	unsigned char* m_data;    // 0x04
-	short m_width;            // 0x08
-	short m_height;           // 0x0a
-	unsigned char m_bpp;      // 0x0c
-	unsigned char m_levels;   // 0x0d
-	sTgaImageFlags m_flags;   // 0x0e
-	int m_kind;               // 0x10
-};
+// sFontTga (the image with the out-of-line constructor 0x4c3d70): image.h.
 
 // SIZE 0x14
 struct sFontSurface {
