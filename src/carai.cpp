@@ -1317,12 +1317,12 @@ void cCarAIObject::FUN_004577b0()
 	}
 	cCarAIOther* saved = m_unk0x284;
 	int selected = -1;
-	for (const int* priority = k_unk0x5320b8; priority < k_unk0x5320b8 + 6; priority++) {
+	for (int j = 0; j < 6; j++) {
 		int found = 0;
 		for (int i = 0; i < m_unk0x1f4;) {
 			m_unk0x284 = m_unk0x74[i].m_unk0x08;
 			int type = (char) (m_unk0x284->m_unk0x04->m_flags >> 13);
-			if (type == *priority) {
+			if (type == k_unk0x5320b8[j]) {
 				switch (type) {
 				case 4: {
 					cRandom* r = FUN_004b99b0();
