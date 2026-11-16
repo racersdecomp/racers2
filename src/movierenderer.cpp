@@ -195,6 +195,7 @@ HRESULT cMovieRenderer::SetMediaType(const CMediaType* p_type)
 // FUNCTION: LEGORACERS2 0x499d30
 HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 {
+	__asm { } // match-only
 	IDirect3DTexture8** sysTextures = m_sysTextures;
 
 	if (m_sysTextures[0] != NULL) {

@@ -467,15 +467,19 @@ void cUnk0x554494::FUN_0044e190(int p_group, int p_index, int p_load)
 void cUnk0x554494::FUN_0044e210()
 {
 	int i;
+	int end;
 
 	FUN_0044d970();
-	for (i = m_unk0x460 - 9; i < m_unk0x460; i++) {
+	end = m_unk0x460;
+	for (i = end - 9; i < end; i++) {
 		FUN_0044e060(i, 0, 1);
 	}
-	for (i = m_unk0x468 - 9; i < m_unk0x468; i++) {
+	end = m_unk0x468;
+	for (i = end - 9; i < end; i++) {
 		FUN_0044dfe0(i, 1);
 	}
-	for (i = m_unk0x470 - 9; i < m_unk0x470; i++) {
+	end = m_unk0x470;
+	for (i = end - 9; i < end; i++) {
 		FUN_0044e190(i, 0, 1);
 		FUN_0044e190(i, 1, 1);
 		FUN_0044e190(i, 6, 1);

@@ -679,8 +679,8 @@ int cNetwork::FUN_004b24f0(sNetProviderInfo* p_out, int* p_count)
 	}
 	*p_count = count;
 
-	int i = 0;
 	if (0 < count) {
+		int i = 0;
 		int offset = 0;
 		do {
 			strcpy(p_out->m_name, (char*) m_providers + offset + 0x10);
@@ -719,7 +719,7 @@ int cNetwork::FUN_004b2580(sNetSessionInfo* p_out, int* p_count)
 		} while (i < *p_count);
 	}
 	m_listLock = 0;
-	return m_numSessions <= *p_count;
+	return *p_count >= m_numSessions;
 }
 
 // DirectPlay id of the player with game player id p_id.

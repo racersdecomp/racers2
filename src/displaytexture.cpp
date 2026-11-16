@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "memops.h"
+#include "asmmem.h"
 
 // Zero fill with the destination in a block local (the sequence display.cpp uses as well).
 #define ZERO_MEMORY(p_dst, p_size, p_label)                                                       	{                                                                                              		void* zeroDst = (p_dst);                                                                   		__asm mov edx, p_size __asm mov eax, 0 __asm mov ecx, edx __asm mov edi, zeroDst          		__asm shr ecx, 2 __asm jecxz p_label##_bytes __asm rep stosd __asm p_label##_bytes:        		__asm mov ecx, edx __asm and ecx, 3 __asm je p_label##_done __asm rep stosb                		__asm p_label##_done:                                                                      	}
@@ -179,6 +180,7 @@ void cDisplay::FUN_004d8950(const sTextureSource* p_src, sTextureSource* p_dst)
 // FUNCTION: LEGORACERS2 0x4d8c90
 void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect)
 {
+	__asm { } // match-only
 	// Converts one mip level of a 32-bit (RGBA or BGRA byte order) or 8-bit palettised source
 	// image into the locked surface, in the 16- or 32-bit format described by p_entry.
 	cTextureEntrySub* f = &p_entry->m_sub;
@@ -498,6 +500,12 @@ void cTexture::FUN_004d9610()
 	D3DLOCKED_RECT dstRect;
 	int level;
 	int y;
+	char* cubeDst;
+	char* cubeSrc;
+	int cubeCount;
+	char* texDst;
+	char* texSrc;
+	int texCount;
 	if ((flags & 8) == 8) {
 		IDirect3DCubeTexture8* oldCube = (IDirect3DCubeTexture8*) old;
 		GetDisplay()->FUN_004d9050(this, (flags & 0x10) >> 4);
@@ -532,7 +540,10 @@ void cTexture::FUN_004d9610()
 				if (GetDisplay()->FUN_004aeac0(0, src, &srcRect) == 1) {
 					if (GetDisplay()->FUN_004aeac0(0, dst, &dstRect) == 1) {
 						for (y = (m_height >> level) - 1; y >= 0; y--) {
-							memcpy((char*) dstRect.pBits + dstRect.Pitch * y, (char*) srcRect.pBits + srcRect.Pitch * y, srcRect.Pitch);
+							cubeDst = (char*) dstRect.pBits + dstRect.Pitch * y;
+							cubeSrc = (char*) srcRect.pBits + srcRect.Pitch * y;
+							cubeCount = srcRect.Pitch;
+							COPY_VARS(cubeDst, cubeSrc, cubeCount, cubeCopy);
 						}
 						GetDisplay()->FUN_004aeaf0(dst);
 					}
@@ -556,7 +567,10 @@ void cTexture::FUN_004d9610()
 			if (GetDisplay()->FUN_004aeac0(0, src, &srcRect) == 1) {
 				if (GetDisplay()->FUN_004aeac0(0, dst, &dstRect) == 1) {
 					for (y = (m_height >> level) - 1; y >= 0; y--) {
-						memcpy((char*) dstRect.pBits + dstRect.Pitch * y, (char*) srcRect.pBits + srcRect.Pitch * y, srcRect.Pitch);
+						texDst = (char*) dstRect.pBits + dstRect.Pitch * y;
+						texSrc = (char*) srcRect.pBits + srcRect.Pitch * y;
+						texCount = srcRect.Pitch;
+						COPY_VARS(texDst, texSrc, texCount, texCopy);
 					}
 					GetDisplay()->FUN_004aeaf0(dst);
 				}
@@ -657,6 +671,7 @@ chosen:
 // FUNCTION: LEGORACERS2 0x4d9b70
 void cDisplay::FUN_004d9b70(sTextureSource* p_source)
 {
+	__asm { } // match-only
 	// Expands 16-bit (X1R5G5B5, bit 15 set = transparent) or 24-bit pixels to 32 bits in place,
 	// all mip levels, working backwards from the end of the buffer.
 	int count;
@@ -1690,7 +1705,7 @@ void cDisplay::FUN_004dbbe0()
 					FUN_004aeb10(&srcDesc, src);
 					FUN_004aeb10(&dstDesc, dst);
 					if (srcDesc.Size == dstDesc.Size) {
-						memcpy(dstRect.pBits, srcRect.pBits, srcDesc.Size);
+						COPY_VARS(dstRect.pBits, srcRect.pBits, srcDesc.Size, cubeCopy);
 					}
 					FUN_004aeaf0(dst);
 					FUN_004aeaf0(src);
@@ -1708,7 +1723,7 @@ void cDisplay::FUN_004dbbe0()
 				FUN_004aeb10(&srcDesc, src);
 				FUN_004aeb10(&dstDesc, dst);
 				if (srcDesc.Size == dstDesc.Size) {
-					memcpy(dstRect.pBits, srcRect.pBits, srcDesc.Size);
+					COPY_VARS(dstRect.pBits, srcRect.pBits, srcDesc.Size, texCopy);
 				}
 				FUN_004aeaf0(dst);
 				FUN_004aeaf0(src);

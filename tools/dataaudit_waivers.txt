@@ -1,0 +1,5 @@
+# POSSIBLY-SHORT waivers (tools/dataaudit.py, precheck check "short"): original address, then the reason.
+0x531174 constant pool followed by a vtable (our 0x2c-byte public gap is the pool; not a table)
+0x53a9f4 c_dfDIMouse: dinput library data, same bytes from the import library
+0x53abfc c_dfDIKeyboard: dinput library data, same bytes from the import library
+0x543734 character table: the original has a further 8-byte {empty name, -1} fragment after the 62 entries; nothing indexes it

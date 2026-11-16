@@ -248,6 +248,36 @@ class Scoring:
             return {'ratio': -1.0, 'effective': False, 'result': None, 'error': repr(ex)}
 
 
+def baseline_check(sc, unit, addrs):
+    """Self-check before any score is printed: the build's OWN object of the unit, scored by this scorer, must give
+    the full build's reccmp.json number for every requested function (and the JSON must come from that link).
+    -> list of problems (empty = trustworthy)."""
+    from permuter import coff
+    bad = []
+    if not hasattr(coff.Obj, 'proc_lengths'):
+        return ['tools/permuter next to this fscore.py is older than fscore (no /Ox /Gf support): %s' % coff.__file__]
+    snap = sc.snap
+    try:
+        if os.path.getmtime(os.path.join(snap, 'reccmp.json')) < os.path.getmtime(os.path.join(snap, 'LEGORacers2.exe')) - 1:
+            bad.append('reccmp.json of the build is older than its exe (the summary reccmp of the last cmp.sh did not run)')
+    except OSError:
+        bad.append('the build has no reccmp.json (run tools/cmp.sh)')
+        return bad
+    bo = sc.base_obj(unit)
+    if not os.path.exists(bo):
+        return bad + ['the build has no object for %s (%s)' % (unit, bo)]
+    o = coff.Obj(bo)
+    for ad in addrs:
+        e = sc.build.get(ad)
+        if not e or e.get('matching') is None or not e.get('recomp'):
+            bad.append('0x%x is not compared in the build\'s reccmp.json (stub / not paired)' % ad)
+            continue
+        r = sc.score(ad, unit, bo, o)
+        if r is None or r['ratio'] < 0 or abs(r['ratio'] - e['matching']) > 0.005:
+            bad.append('0x%x: build object scores %s here, the build says %.2f%%' % (ad, pct(r), 100 * e['matching']))
+    return bad
+
+
 def pct(r):
     return 'n/a' if r is None else ('%.2f%%' % (100 * r['ratio']) if r['ratio'] >= 0 else 'ERR')
 
@@ -319,6 +349,14 @@ def run_score(a):
         t_snap - t0, t_wait - t_snap, t_comp - t_wait, tc - t_comp), file=sys.stderr)
     from permuter import coff
     from permuter.score import diff_text
+    bad = baseline_check(sc, unit, addrs)
+    if bad and not a.force:
+        print('fscore: REFUSING to score - the scorer does not reproduce the last full build on the build\'s own object:')
+        for line in bad:
+            print('    ' + line)
+        print('    (stale/partial build dir, a reccmp.json from another link, or an old tools/permuter next to this fscore.py;'
+              ' run tools/cmp.sh in %s, use the fscore.py of an up-to-date integration tree, or --force)' % ROOT)
+        return 3
     base_scores = None
     allf = unit_funcs(base_text)
     for (name, text, _h), (obj, log) in zip(jobs, objs):
@@ -355,8 +393,15 @@ def run_score(a):
                     print('    others changed: ' + ' '.join(ch))
         if name == 'base':
             base_scores = res
+            if not a.src and not a.header:
+                off = ['0x%x' % ad for ad in addrs if res.get(ad) and sc.build.get(ad, {}).get('matching') is not None
+                       and abs(res[ad]['ratio'] - sc.build[ad]['matching']) > 0.005]
+                if off:
+                    print('fscore: WARNING the unchanged source does not reproduce the build for %s: src/ (or a header) '
+                          'changed since the last tools/cmp.sh; deltas are relative to "base", not to the build' % ', '.join(off))
     if not a.keep:
         comp.cleanup()
+    return 0
     print('[fscore] %d compile(s) in %.1f s, scoring %.1f s, total %.1f s' % (len(jobs), tc - t0, time.time() - tc, time.time() - t0),
           file=sys.stderr)
 
@@ -431,6 +476,7 @@ def main():
     ap.add_argument('--build')
     ap.add_argument('--fresh-snapshot', action='store_true')
     ap.add_argument('--keep', action='store_true', help='keep the scratch objects (build-fscore/w<pid>)')
+    ap.add_argument('--force', action='store_true', help='score even when the baseline self-check fails')
     ap.add_argument('--validate', action='store_true')
     ap.add_argument('--sample', type=int, default=30)
     a = ap.parse_args()
@@ -441,7 +487,7 @@ def main():
         a.addr = [x for x in a.addr if re.match(r'^0x[0-9a-fA-F]+$', x)]
     if not a.addr:
         ap.error('give at least one 0xADDR')
-    run_score(a)
+    return run_score(a)
     return 0
 
 

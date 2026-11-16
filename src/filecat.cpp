@@ -19,7 +19,7 @@
 const char* g_compressInfName = "Compress.Inf";
 
 // GLOBAL: LEGORACERS2 0x578908
-char g_unk0x578908[0x80];
+char g_unk0x578908[0x200]; // the original's object runs to its g_twoPi copy at 0x578b08; a path copy target
 
 // GLOBAL: LEGORACERS2 0x578b60
 cFileCat* g_fileCat = 0;
