@@ -159,10 +159,10 @@ struct sLcWheelDesc {
 		m_unk0xf0.m_x = 0.0f;
 		m_unk0xf0.m_y = 0.0f;
 		m_unk0xf0.m_z = 0.0f;
-		m_unk0xfc = p_unk0xfc;
-		m_unk0x108 = p_unk0x108;
 		m_unk0x114 = 0.375f;
 		m_unk0x118 = 50000.0f;
+		m_unk0xfc = p_unk0xfc;
+		m_unk0x108 = p_unk0x108;
 		m_unk0x11c = 7000.0f;
 		m_unk0x120 = 0.3f;
 		m_unk0x124 = 0.75f;
