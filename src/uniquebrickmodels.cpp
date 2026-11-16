@@ -201,125 +201,122 @@ cModel* cUniqueBricks::FUN_00404fd0(int p_brick, int p_rot)
 // FUNCTION: LEGORACERS2 0x404ff0
 void cUniqueBricks::FUN_00404ff0(sUniqueBrick* p_brick, int p_rot)
 {
-	sUniqueBrickVariant* variants = FUN_inline_Variants(p_brick);
-	sUniqueBrickVariant* variant = &variants[p_rot];
-	cModel* model = variant->m_model;
+	cModel* model = FUN_inline_Variants(p_brick)[p_rot].m_model;
 	int meshCount = model->m_groups->m_numMeshes;
+	int i;
 
-	if (meshCount > 0) {
-		int offset = 0;
-		for (int m = meshCount; m != 0; m--, offset += 0x3c) {
-			sModelMesh* mesh = (sModelMesh*) ((char*) model->m_groups->m_meshes + offset);
+	for (i = 0; i < meshCount; i++) {
+		cVertexBufferView* vb = model->m_groups->m_meshes[i].m_unk0x0c;
+		vb->VTable0x04(0, vb->VTable0x30(), 0, 0);
+		vb->VTable0x4c(0);
+		for (int n = vb->VTable0x30(); n > 0; n--) {
+			sVec3* pos = vb->VTable0x58();
+			sVec3* normal = vb->VTable0x60();
+			switch (p_rot) {
+			case 3: {
+				float t = pos->m_z;
+				pos->m_z = pos->m_x;
+				pos->m_x = -t;
+				t = normal->m_z;
+				normal->m_z = normal->m_x;
+				normal->m_x = -t;
+				break;
+			}
+			case 2:
+				pos->m_x = -pos->m_x;
+				pos->m_z = -pos->m_z;
+				normal->m_x = -normal->m_x;
+				normal->m_z = -normal->m_z;
+				break;
+			case 1: {
+				float t = pos->m_z;
+				pos->m_z = -pos->m_x;
+				pos->m_x = t;
+				t = normal->m_z;
+				normal->m_z = -normal->m_x;
+				normal->m_x = t;
+				break;
+			}
+			}
+			vb->VTable0x50();
+		}
+		vb->VTable0x08(1);
+	}
+
+	for (i = 0; i < meshCount; i++) {
+		sModelMesh* mesh = &model->m_groups->m_meshes[i];
+		if (FUN_00405a00(mesh)) {
+			int set = ((unsigned char*) mesh->FUN_inline_FindLayer(0))[6] & 0xf;
 			cVertexBufferView* vb = mesh->m_unk0x0c;
 			vb->VTable0x04(0, vb->VTable0x30(), 0, 0);
 			vb->VTable0x4c(0);
-			int n = vb->VTable0x30();
-			if (n > 0) {
-				do {
-					sVec3* pos = vb->VTable0x58();
-					sVec3* normal = vb->VTable0x60();
-					if (p_rot == 1) {
-						float t = pos->m_z;
-						pos->m_z = -pos->m_x;
-						pos->m_x = t;
-						t = normal->m_z;
-						normal->m_z = -normal->m_x;
-						normal->m_x = t;
-					}
-					else if (p_rot == 2) {
-						pos->m_x = -pos->m_x;
-						pos->m_z = -pos->m_z;
-						normal->m_x = -normal->m_x;
-						normal->m_z = -normal->m_z;
-					}
-					else if (p_rot == 3) {
-						float t = pos->m_x;
-						pos->m_x = -pos->m_z;
-						pos->m_z = t;
-						t = normal->m_x;
-						normal->m_x = -normal->m_z;
-						normal->m_z = t;
-					}
-					vb->VTable0x50();
-					n--;
-				} while (n != 0);
+			for (int n = vb->VTable0x30(); n > 0; n--) {
+				vb->VTable0x58();
+				float* uv = vb->VTable0x70(set);
+				switch (p_rot) {
+				case 3: {
+					float t = uv[1];
+					uv[1] = uv[0];
+					uv[0] = -t;
+					break;
+				}
+				case 2:
+					uv[0] = -uv[0];
+					uv[1] = -uv[1];
+					break;
+				case 1: {
+					float t = uv[1];
+					uv[1] = -uv[0];
+					uv[0] = t;
+					break;
+				}
+				}
+				vb->VTable0x50();
 			}
 			vb->VTable0x08(1);
 		}
-
-		offset = 0;
-		for (int m2 = meshCount; m2 != 0; m2--, offset += 0x3c) {
-			sModelMesh* mesh = (sModelMesh*) ((char*) model->m_groups->m_meshes + offset);
-			if (FUN_00405a00(mesh)) {
-				sUnk0x08* layer = mesh->FUN_inline_FindLayer(0);
-				unsigned char set = ((unsigned char*) layer)[6] & 0xf;
-				cVertexBufferView* vb = mesh->m_unk0x0c;
-				vb->VTable0x04(0, vb->VTable0x30(), 0, 0);
-				vb->VTable0x4c(0);
-				int n = vb->VTable0x30();
-				if (n > 0) {
-					do {
-						vb->VTable0x58();
-						float* uv = vb->VTable0x70(set);
-						if (p_rot == 1) {
-							float t = uv[1];
-							uv[1] = -uv[0];
-							uv[0] = t;
-						}
-						else if (p_rot == 2) {
-							uv[0] = -uv[0];
-							uv[1] = -uv[1];
-						}
-						else if (p_rot == 3) {
-							float t = uv[1];
-							uv[1] = uv[0];
-							uv[0] = -t;
-						}
-						vb->VTable0x50();
-						n--;
-					} while (n != 0);
-				}
-				vb->VTable0x08(1);
-			}
-		}
 	}
 
-	sVec3 min = variants[0].m_min;
-	sVec3 max = variants[0].m_max;
-	if (p_rot == 1) {
+	sVec3 min = FUN_inline_Variants(p_brick)[0].m_min;
+	sVec3 max = FUN_inline_Variants(p_brick)[0].m_max;
+	switch (p_rot) {
+	case 3: {
+		float t = min.m_z;
+		min.m_z = min.m_x;
+		min.m_x = -t;
+		t = max.m_z;
+		max.m_z = max.m_x;
+		max.m_x = -t;
+		break;
+	}
+	case 2:
+		min.m_x = -min.m_x;
+		min.m_z = -min.m_z;
+		max.m_x = -max.m_x;
+		max.m_z = -max.m_z;
+		break;
+	case 1: {
 		float t = min.m_z;
 		min.m_z = -min.m_x;
 		min.m_x = t;
 		t = max.m_z;
 		max.m_z = -max.m_x;
 		max.m_x = t;
+		break;
 	}
-	else if (p_rot == 2) {
-		min.m_x = -min.m_x;
-		min.m_z = -min.m_z;
-		max.m_x = -max.m_x;
-		max.m_z = -max.m_z;
 	}
-	else if (p_rot == 3) {
-		float t = min.m_x;
-		min.m_x = -min.m_z;
-		min.m_z = t;
-		t = max.m_x;
-		max.m_x = -max.m_z;
-		max.m_z = t;
-	}
+	// The original copies the whole upper corner before ordering the two (its y is never read).
+	sVec3 old = max;
 	if (min.m_x > max.m_x) {
-		float t = min.m_x;
-		min.m_x = max.m_x;
-		max.m_x = t;
+		max.m_x = min.m_x;
+		min.m_x = old.m_x;
 	}
 	if (min.m_z > max.m_z) {
-		float t = min.m_z;
-		min.m_z = max.m_z;
-		max.m_z = t;
+		max.m_z = min.m_z;
+		min.m_z = old.m_z;
 	}
-	variant->m_min = min;
-	variant->m_max = max;
+	FUN_inline_Variants(p_brick)[p_rot].m_min = min;
+	FUN_inline_Variants(p_brick)[p_rot].m_max = max;
 }
 
 // Snaps the rotation's box to the grid (m_unk0x58 across, m_unk0x5c high) around the stud / pin

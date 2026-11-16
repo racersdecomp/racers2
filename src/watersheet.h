@@ -80,7 +80,34 @@ public:
 	virtual void VTable0x34(int p_a);             // 0x4f81d0
 
 	void FUN_004f7690();                                                       // stub
-	void FUN_004f7c90(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f);   // one step
+	// One wave step of one cell. Inline: expanded at the first five sites of VTable0x18, called at the rest.
+	// FUNCTION: LEGORACERS2 0x4f7c90
+	void FUN_004f7c90(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
+	{
+		int row = p_b << m_unk0x7c;
+		float t = m_unk0xb8[(p_e << m_unk0x7c) + p_a].m_unk0x00 + m_unk0xb8[(p_f << m_unk0x7c) + p_a].m_unk0x00 +
+				  m_unk0xb8[row + p_c].m_unk0x00 + m_unk0xb8[row + p_d].m_unk0x00;
+		sWaterSheetSample* cell = &m_unk0xb8[row + p_a];
+		t = (t * 0.25f - cell->m_unk0x00) * m_desc.m_unk0x1d0 + cell->m_unk0x04;
+		cell->m_unk0x04 = t;
+		t *= m_desc.m_unk0x170;
+		cell->m_unk0x04 = t;
+		t += cell->m_unk0x00;
+		m_unk0x70 += t;
+	}
+	// The same step for an interior cell, through a pointer (neighbours one row up / down).
+	void FUN_inline_Step(sWaterSheetSample*& p_cell)
+	{
+		float t = p_cell[m_desc.m_unk0x150].m_unk0x00 + p_cell[-m_desc.m_unk0x150].m_unk0x00 + p_cell[-1].m_unk0x00 +
+				  p_cell[1].m_unk0x00;
+		t = (t * 0.25f - p_cell->m_unk0x00) * m_desc.m_unk0x1d0 + p_cell->m_unk0x04;
+		p_cell->m_unk0x04 = t;
+		t *= m_desc.m_unk0x170;
+		p_cell->m_unk0x04 = t;
+		t += p_cell->m_unk0x00;
+		m_unk0x70 += t;
+		p_cell++;
+	}
 	void FUN_004f7d10();                                                       // stub
 	int FUN_004f81b0();
 
