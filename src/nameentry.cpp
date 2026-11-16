@@ -385,9 +385,9 @@ int cNameEntry::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 {
 	*p_out = -1;
 	int row = m_row;
+	int click = 0;
 	int col = m_col;
 	cMouseCursor* cursor = g_unk0x554470->m_cursor;
-	int click = 0;
 	int rightClick = 0;
 	if (cursor != 0 && cursor->m_enabled != 0) {
 		if (cursor->m_pressed & 1) {
@@ -408,8 +408,8 @@ int cNameEntry::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 				col = m_hoverCol;
 				if (row != m_row || col != m_col) {
 					FUN_00424c80(0);
-					m_col = col;
 					m_row = row;
+					m_col = col;
 					FUN_00424c80(1);
 					*p_out = 3;
 				}

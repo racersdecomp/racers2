@@ -1127,6 +1127,15 @@ int cAIObject::VTable0x18(float p_time)
 	return 1;
 }
 
+inline float FUN_inline_AILen3(float p_x, double p_y, double p_z)
+{
+	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
+}
+inline float FUN_inline_AILen3d(double p_x, double p_y, double p_z)
+{
+	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
+}
+
 // FUNCTION: LEGORACERS2 0x449750
 int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, float p_height)
 {
@@ -1198,10 +1207,12 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 			}
 			cMobileBody* body = (cMobileBody*) ((char*) p_camera + 0x58);
 			body->SetPos(&target);
-			AF(sVec3, 0x180) = target;
-			AF(sVec3, 0x180) = *body->GetPos();
-			AF(sVec3, 0x168) = target;
-			AF(sVec3, 0x168) -= position;
+			sVec3* prev = &AF(sVec3, 0x180);
+			*prev = target;
+			*prev = *body->GetPos();
+			sVec3* delta = &AF(sVec3, 0x168);
+			*delta = target;
+			*delta -= position;
 			*p_result = 1;
 			return 1;
 		}
@@ -1256,18 +1267,24 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 	pos.m_x = lift.m_x * 3.0f + pos.m_x;
 	pos.m_y = lift.m_y * 3.0f + pos.m_y;
 	pos.m_z = lift.m_z * 3.0f + pos.m_z;
-	sVec3 current = AF(sVec3, 0x180);
+	sVec3* prev = &AF(sVec3, 0x180);
+	int snap = AF(int, 0xac);
+	sVec3 current = *prev;
 	float raise = (p_distance * p_height) * 0.5f;
 	float back = -p_distance;
 	sVec3 want;
-	want.m_x = (up.m_x * raise + back * forward.m_x) + pos.m_x;
-	want.m_y = (up.m_y * raise + forward.m_y * back) + pos.m_y;
-	want.m_z = (up.m_z * raise + back * forward.m_z) + pos.m_z;
-	if (AF(int, 0xac) != 0) {
+	want.m_x = back * forward.m_x;
+	want.m_y = forward.m_y * back;
+	want.m_z = back * forward.m_z;
+	want.m_x = up.m_x * raise + want.m_x;
+	want.m_y = up.m_y * raise + want.m_y;
+	want.m_z = up.m_z * raise + want.m_z;
+	want += pos;
+	sVec3 offset = want;
+	if (snap != 0) {
 		AF(int, 0xac) = 0;
 	}
 	else {
-		sVec3 offset = want;
 		offset -= current;
 		sVec3* vel = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
 		float along = ((forward.m_z * vel->m_z) + (forward.m_y * vel->m_y)) + (forward.m_x * vel->m_x);
@@ -1283,15 +1300,17 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 		current += offset;
 		offset = current;
 		offset -= pos;
-		float length = (float) sqrt(offset.FUN_inline_LengthSqXyz());
+		float length = FUN_inline_AILen3(offset.m_x, offset.m_y, offset.m_z);
 		if (length > p_distance * 1.5f) {
 			offset *= (p_distance * 1.5f) / length;
 		}
-		want = pos;
-		want += offset;
+		current = pos;
+		current += offset;
+		offset = current;
 	}
+	want = offset;
 	p_camera->FUN_004bb120(&want, &pos, &lift);
-	AF(sVec3, 0x180) = *((cMobileBody*) ((char*) p_camera + 0x58))->GetPos();
+	*prev = *((cMobileBody*) ((char*) p_camera + 0x58))->GetPos();
 	if ((m_unk0xd8 & 0x100) != 0) {
 		// the original overwrites want with the eye and pos with the look-at point, and the final
 		// offset below is taken from the overwritten values
@@ -1305,7 +1324,8 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 	}
 	unsigned int cameraFlags = FUN_inline_AIView()->m_unk0x17c->m_unk0x178;
 	if ((cameraFlags & 0x1000) != 0 && (cameraFlags & 0x400) == 0) {
-		float speed = ((float) sqrt(((cCarAICar*) m_unk0x1e8)->m_unk0x118.FUN_inline_LengthSq()) * 2.2374146f) * 0.0076923077f;
+		sVec3* v = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
+		float speed = (FUN_inline_AILen3d(v->m_x, v->m_y, v->m_z) * 2.2374146f) * 0.0076923077f;
 		if (1.0f < speed) {
 			speed = 1.0f;
 		}
@@ -1316,8 +1336,9 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 	else {
 		p_camera->m_fov = 90.0f;
 	}
-	AF(sVec3, 0x168) = want;
-	AF(sVec3, 0x168) -= pos;
+	sVec3* delta = &AF(sVec3, 0x168);
+	*delta = want;
+	*delta -= pos;
 	*p_result = 1;
 	return 1;
 }
