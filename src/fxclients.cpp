@@ -790,14 +790,17 @@ void cFxHosted::FUN_004725d0(sVec3* p_pos, cModel* p_model, float p_b, int p_c, 
 	float r3 = FUN_inline_FxRandScaled(scale);
 	float r4 = FUN_inline_FxRandScaled(scale);
 	float r5 = FUN_inline_FxRandScaled(scale);
-	float sb = (float) sin(b);
+	// The original keeps sin(b) on the FPU stack (extended precision, never rounded to a float) and
+	// rounds each direction component to a float before adding the random offset (rt9: storing sin(b)
+	// in a float local moved a demo AI racer's collision by 1 ulp at frame 34026).
+	sVec3 dir;
+	dir.m_x = (float) (sin(a) * sin(b)) * p_d;
+	dir.m_y = -(cos(b) * p_d);
+	dir.m_z = (float) (cos(a) * sin(b)) * p_d;
 	cMobileBody* body = m_host;
-	float x = (float) sin(a) * sb * p_d;
-	float y = -((float) cos(b) * p_d);
-	float z = (float) cos(a) * sb * p_d;
-	body->m_unk0xa8.m_x = r5 + x;
-	body->m_unk0xa8.m_y = r4 + y;
-	body->m_unk0xa8.m_z = r3 + z;
+	body->m_unk0xa8.m_x = r5 + dir.m_x;
+	body->m_unk0xa8.m_y = r4 + dir.m_y;
+	body->m_unk0xa8.m_z = r3 + dir.m_z;
 	body->m_unk0xa8 *= body->m_unk0x120;
 	body->FUN_004a64c0();
 	float s6 = FUN_inline_FxRandScaled(10.0f);
