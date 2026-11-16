@@ -90,7 +90,8 @@ void cCinematicCamera::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		if (m_unk0xa0 == 0) {
-			cCinematicManager::FUN_0045ba20()->FUN_0045bb60(this);
+			cCinematicManager* manager = cCinematicManager::FUN_0045ba20();
+			manager->FUN_0045bb60(this);
 		}
 
 		char* space = strrchr(m_name.m_name, ' ');

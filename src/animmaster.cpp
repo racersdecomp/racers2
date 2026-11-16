@@ -107,13 +107,11 @@ void cAnimMaster::FUN_004c53a0()
 	char* name = list + *(int*) (list + 0x1c);
 	int length = strlen(m_owner->m_animFile);
 	int slash = 0;
-	const char* p = m_owner->m_animFile;
 	int i;
 	for (i = 0; i < length; i++) {
-		if (*p == '\\') {
+		if (m_owner->m_animFile[i] == '\\') {
 			slash = i;
 		}
-		p++;
 	}
 
 	slash = slash > 0 ? slash + 1 : 0;

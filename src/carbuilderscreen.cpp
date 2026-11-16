@@ -596,40 +596,33 @@ void cCarBuilderScreen::FUN_00467ff0(int p_a, int p_b, int p_c)
 {
 	int mask = m_unk0x00;
 	int i;
-	int sel;
 	m_unk0x14 = p_c;
 	m_player = p_b;
 	m_state = 0;
+	p_b = mask == -1 ? p_b : 0; // the menu owner: the player, or 0 in the shared set-up (kept in p_b: its slot, F8)
 	m_unk0x0c = p_a;
 	m_unk0x10 = 0;
 	m_selected = -1;
 	m_unk0x18 = 0.0f;
-	if (mask == -1) {
-		sel = p_b;
-	}
-	else {
-		sel = 0;
-	}
 	FUN_00467eb0();
 
-	int numA = m_countA;
-	int numTotal = m_countB + numA;
-	int limit = numA + 8;
+	int limit = m_countA + 8;
+	int numTotal = m_countB + m_countA;
 	i = 0;
 	if (limit > 0) {
 		do {
-			m_menuB.FUN_00461c20(1, i, i < numTotal, sel);
+			m_menuB.FUN_00461c20(1, i, i < numTotal, p_b);
 			i++;
 		} while (i < limit);
 	}
 	i = 1;
 	do {
 		if (i != 2) {
-			m_menuB.FUN_00461be0(i, sel);
+			m_menuB.FUN_00461be0(i, p_b);
 		}
 		i++;
 	} while (i <= 8);
-	m_menuB.FUN_00461be0(0xb, sel);
+	m_menuB.FUN_00461be0(0xb, p_b);
 	m_menuA.FUN_004608a0();
 	m_menuB.FUN_00460e20(m_unk0x279c, 1);
 	m_menuB.FUN_004611c0();
@@ -641,6 +634,7 @@ void cCarBuilderScreen::FUN_00467ff0(int p_a, int p_b, int p_c)
 
 	sScrollTextDesc desc;
 	desc.m_unk0x04 = -1;
+	i = 0;
 	desc.m_clip0 = sMenuPair(0.0f, 0.0f);
 	desc.m_clip1 = sMenuPair(1.0f, 1.0f);
 	desc.m_font = m_font;
@@ -651,7 +645,7 @@ void cCarBuilderScreen::FUN_00467ff0(int p_a, int p_b, int p_c)
 	desc.m_unk0x30 = 0;
 
 	cOverlayText** text = m_texts;
-	for (i = 0; i < 4; i++) {
+	for (; i < 4; i++) {
 		int id = 0x394;
 		if (i > 1) {
 			id = 0x395;
@@ -661,8 +655,7 @@ void cCarBuilderScreen::FUN_00467ff0(int p_a, int p_b, int p_c)
 		int odd = i & 1;
 		(*text)->FUN_004b3e10(odd ? 5 : 6);
 		if (odd) {
-			sColor color(0, 0, 0, 0x80);
-			(*text)->FUN_004b3df0((unsigned int*) &color);
+			(*text)->FUN_004b3df0((unsigned int*) &sColor(0, 0, 0, 0x80));
 		}
 		text++;
 	}
@@ -677,21 +670,12 @@ void cCarBuilderScreen::FUN_00467ff0(int p_a, int p_b, int p_c)
 	if (x < lower) {
 		x = lower;
 	}
-	sMenuPairRaw pos;
-	pos.m_x = x;
-	pos.m_y = g_unk0x532900;
-	m_texts[0]->FUN_004b3d40((const sVec2*) &pos, -1);
-	pos.m_x = g_unk0x532910 + x;
-	pos.m_y = g_unk0x532910 + g_unk0x532900;
-	m_texts[1]->FUN_004b3d40((const sVec2*) &pos, -1);
-	pos.m_x = g_unk0x532908;
-	pos.m_y = g_unk0x532904;
-	m_texts[2]->FUN_004b3d40((const sVec2*) &pos, -1);
-	pos.m_x = g_unk0x532910 + g_unk0x532908;
-	pos.m_y = g_unk0x532904 + g_unk0x532910;
-	m_texts[3]->FUN_004b3d40((const sVec2*) &pos, -1);
+	m_texts[0]->FUN_004b3d40((const sVec2*) &sMenuPair(x, g_unk0x532900), -1);
+	m_texts[1]->FUN_004b3d40((const sVec2*) &sMenuPair(x + g_unk0x532910, g_unk0x532910 + g_unk0x532900), -1);
+	m_texts[2]->FUN_004b3d40((const sVec2*) &sMenuPair(g_unk0x532908, g_unk0x532904), -1);
+	m_texts[3]->FUN_004b3d40((const sVec2*) &sMenuPair(g_unk0x532910 + g_unk0x532908, g_unk0x532904 + g_unk0x532910), -1);
 
-	desc.m_unk0x30 = 0x3f800000;
+	desc.m_unk0x28 = 1.0f;
 	m_texts[4] = g_overlayManager.FUN_004b3470((const sOverlayTextDesc*) &desc, -1);
 	m_texts[4]->FUN_004b3d40((const sVec2*) &g_unk0x5715e0, -1);
 	m_texts[4]->FUN_004b3e10(6);

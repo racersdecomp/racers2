@@ -971,11 +971,24 @@ void cDisplay::VTable0x028(float p_scale, float p_fovX, float p_fovY, float p_ne
 	m_device->SetTransform(D3DTS_PROJECTION, (D3DMATRIX*) projection);
 }
 
-// Length from three by-value floats (the original loads z, y, x onto the FPU and pops the copies
-// after the root).
-inline float FUN_inline_BumpLen3(float p_x, float p_y, float p_z)
+// Length from three by-value components. The original loads z and y onto the FPU as copies, uses
+// x straight from memory and pops the two copies after the root.
+// match-only: the double y / z parameters reproduce those copies (float parameters are forwarded
+// from memory); the original helper's real signature is unknown.
+inline float FUN_inline_BumpLen3(float p_x, double p_y, double p_z)
 {
 	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
+}
+
+// Counts read through 16-bit accessors where the original widens with `and eax, 0xffff` (the
+// direct member reads use the xor form).
+inline unsigned short FUN_inline_BumpVerts(sDrawCall* p_call)
+{
+	return p_call->m_unk0x02;
+}
+inline unsigned short FUN_inline_BumpFaces(sDrawCall* p_call)
+{
+	return p_call->m_unk0x00;
 }
 
 // FUNCTION: LEGORACERS2 0x4de460
@@ -1008,13 +1021,16 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 	if (indices->m_unk0x0c != 0 || p_call->m_unk0x08 != 0) {
 		return;
 	}
-	p_call->m_unk0x08 = (float*) cMemManager::GetInstance()->Alloc(p_call->m_unk0x02 * 0x18, "Bump map vectors");
-	float* faces = (float*) cMemManager::GetInstance()->FUN_004a40d0(p_call->m_unk0x00 * 0x18, "FaceDirections");
+	p_call->m_unk0x08 = (float*) cMemManager::GetInstance()->Alloc(FUN_inline_BumpVerts(p_call) * 0x18, "Bump map vectors");
+	float* faces = (float*) cMemManager::GetInstance()->FUN_004a40d0(FUN_inline_BumpFaces(p_call) * 0x18, "FaceDirections");
 	unsigned short* index = indices->m_unk0x10;
+	sVec3 t;
+	sVec3 b;
 	sVec3* tangent = (sVec3*) faces;
 	sVec3* binormal = (sVec3*) faces + p_call->m_unk0x00;
-	if (source->VTable0x04(0, p_call->m_unk0x02, 0, 0) == 1) {
-		for (unsigned int f = 0; f < p_call->m_unk0x00; f++) {
+	unsigned int n;
+	if (source->VTable0x04(0, FUN_inline_BumpVerts(p_call), 0, 0) == 1) {
+		for (n = 0; n < p_call->m_unk0x00; n++) {
 			float* p0 = source->VTable0x54(*index);
 			float* uv0 = source->VTable0x6c(*index++, 0);
 			float* p1 = source->VTable0x54(*index);
@@ -1031,11 +1047,9 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 			float e2z = p1[2] - p2[2];
 			float du2 = uv1[set * 2] - uv2[set * 2];
 			float dv2 = uv1[set * 2 + 1] - uv2[set * 2 + 1];
-			sVec3 t;
 			t.m_x = dv2 * e1x - e2x * dv1;
 			t.m_y = dv2 * e1y - e2y * dv1;
 			t.m_z = dv2 * e1z - e2z * dv1;
-			sVec3 b;
 			b.m_x = e2x * du1 - du2 * e1x;
 			b.m_y = e2y * du1 - du2 * e1y;
 			b.m_z = e2z * du1 - du2 * e1z;
@@ -1058,28 +1072,28 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 		}
 		p_call->m_source->VTable0x08(0);
 	}
-	sVec3* tangents = (sVec3*) faces;
-	sVec3* binormals = (sVec3*) faces + p_call->m_unk0x00;
+	tangent = (sVec3*) faces;
+	binormal = (sVec3*) faces + p_call->m_unk0x00;
 	sVec3* out = (sVec3*) p_call->m_unk0x08;
-	for (unsigned int v = 0; v < p_call->m_unk0x02; v++) {
-		sVec3 t = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-		sVec3 b = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	for (n = 0; n < p_call->m_unk0x02; n++) {
+		t = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		b = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		unsigned short* faceIndex = indices->m_unk0x10;
-		tangent = tangents;
-		binormal = binormals;
-		for (unsigned int f = p_call->m_unk0x00; f != 0; f--) {
+		sVec3* fb = binormal;
+		sVec3* ft = tangent;
+		for (unsigned int f = p_call->m_unk0x00; f > 0; f--) {
 			for (int corner = 3; corner != 0; corner--) {
-				if (*faceIndex++ == v) {
-					t.m_x += tangent->m_x;
-					t.m_y += tangent->m_y;
-					t.m_z += tangent->m_z;
-					b.m_x += binormal->m_x;
-					b.m_y += binormal->m_y;
-					b.m_z += binormal->m_z;
+				if (*faceIndex++ == n) {
+					t.m_x += ft->m_x;
+					t.m_y += ft->m_y;
+					t.m_z += ft->m_z;
+					b.m_x += fb->m_x;
+					b.m_y += fb->m_y;
+					b.m_z += fb->m_z;
 				}
 			}
-			tangent++;
-			binormal++;
+			ft++;
+			fb++;
 		}
 		float len = FUN_inline_BumpLen3(t.m_x, t.m_y, t.m_z);
 		if (len > 0.0001f) {

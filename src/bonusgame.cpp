@@ -406,10 +406,9 @@ int cBonusGame::VTable0x7c(float p_time)
 	if (m_unk0x78 != 0) {
 		sVec3 target = m_unk0x88;
 		sVec3* pos = m_unk0xe0->VTable0x54();
-		float dx = target.m_x - pos->m_x;
-		float dy = target.m_y - pos->m_y;
-		target.m_z = target.m_z - pos->m_z;
-		if (dx * dx + dy * dy + target.m_z * target.m_z < c_unk0x534568) {
+		target -= *pos;
+		float distSq = target.FUN_inline_LengthSq();
+		if (distSq < c_unk0x534568) {
 			m_unk0x6c = m_unk0x6c - p_time;
 			if (m_unk0x6c < 0.0f) {
 				m_unk0x6c = c_unk0x53456c;
@@ -678,10 +677,8 @@ void cBonusGame::VTable0x80()
 {
 	cBonusConfig* config = (cBonusConfig*) &g_unk0x554480->m_positions;
 	sBonusSpriteStep step;
-	sVec2* p = (sVec2*) config->FUN_0042dd40(0x47);
-	*(sVec2*) step.m_pos = *p;
-	p = (sVec2*) config->FUN_0042dd40(0x48);
-	*(sVec2*) step.m_size = *p;
+	*(sVec2*) step.m_pos = *(sVec2*) config->FUN_0042dd40(0x47);
+	*(sVec2*) step.m_size = *(sVec2*) config->FUN_0042dd40(0x48);
 
 	for (int i = 0; i < 5; i++) {
 		sOverlaySprite* sprite = m_unk0x104[i];

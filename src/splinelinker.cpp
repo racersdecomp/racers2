@@ -1,5 +1,6 @@
 #include "maths.h"
 #include "splinelinker.h"
+#include "vec3init.h"
 
 #define AT(T, p, off) (*(T*) ((char*) (p) + (off)))
 
@@ -115,17 +116,48 @@ int cSplineLinker::VTable0x18(float p_time)
 	return 1;
 }
 
+// A rotation from a vector part and w (inline constructor).
+struct sQuatLinkVW : public sQuat {
+	sQuatLinkVW(const sVec3& p_v, float p_w)
+	{
+		*(sVec3*) this = p_v;
+		m_w = p_w;
+	}
+};
+
+// p_out = p_in * p_s (the scale stays on the FPU stack).
+inline void FUN_inline_LinkScale(sVec3& p_out, const sVec3& p_in, float p_s)
+{
+	p_out.m_x = p_s * p_in.m_x;
+	p_out.m_y = p_s * p_in.m_y;
+	p_out.m_z = p_s * p_in.m_z;
+}
+
+// The velocity that takes the body to p_pos in p_time.
+inline void FUN_inline_LinkAim(cUnk0x54* p_body, sVec3& p_velocity, const sVec3& p_pos, float p_time)
+{
+	sVec3 delta = p_pos;
+	delta -= *p_body->VTable0x14();
+	delta *= 1.0f / p_time;
+	p_velocity = delta;
+}
+
+// Linear momentum from the velocity; the angular momentum is given.
+inline void FUN_inline_LinkMomenta(cGeneralStatic* p_target, const sVec3& p_angular)
+{
+	FUN_inline_LinkScale(AT(sVec3, p_target, 0x10c), AT(sVec3, p_target, 0x118), AT(float, p_target, 0x178));
+	AT(sVec3, p_target, 0x100) = p_angular;
+}
+
 // FUNCTION: LEGORACERS2 0x4d6e60
 void cSplineLinker::FUN_004d6e60(cSplineObject* p_spline, cGeneralStatic* p_target, float p_time)
 {
 	float t = p_time * m_unk0x94 + m_unk0x98;
-	if (t < m_length) {
-		if (t < 0.0f) {
-			t = t + m_length;
-		}
-	}
-	else {
+	if (t >= m_length) {
 		t = t - m_length;
+	}
+	else if (t < 0.0f) {
+		t = t + m_length;
 	}
 
 	sVec3 point;
@@ -133,90 +165,46 @@ void cSplineLinker::FUN_004d6e60(cSplineObject* p_spline, cGeneralStatic* p_targ
 	float fraction = p_spline->FUN_004d1d90(&point, t, &segment);
 	m_unk0x98 = t;
 
-	sQuat rot;
-	rot.m_x = 0.0f;
-	rot.m_y = 0.0f;
-	rot.m_z = 0.0f;
-	rot.m_w = 1.0f;
-
+	sQuatLinkVW rot(sVec3Init(0.0f, 0.0f, 0.0f), 1.0f);
 	if (m_unk0x9c & 4) {
 		sVec3 from;
 		sVec3 to;
 		sVec3 up;
-
-		// The original leaves 'to' unset when bit 3 is set.
-		to.m_x = 0.0f;
-		to.m_y = 0.0f;
-		to.m_z = 0.0f;
-		if (!(m_unk0x9c & 8)) {
-			p_spline->FUN_004d11c0(&from, segment, fraction);
+		if (m_unk0x9c & 8) {
+			// 'to' stays unset on this path, as in the original.
+			p_spline->FUN_004d1d90(&from, t, &segment);
 		}
 		else {
-			p_spline->FUN_004d1d90(&from, t, &segment);
+			p_spline->FUN_004d11c0(&from, segment, fraction);
+			to = sVec3Init(0.0f, 0.0f, 0.0f);
 		}
 
 		p_spline->FUN_004d1390(&up, segment, fraction);
 		if (m_unk0x94 < 0.0f) {
-			up.m_x = up.m_x * -1.0f;
-			up.m_y = up.m_y * -1.0f;
-			up.m_z = up.m_z * -1.0f;
+			up *= -1.0f;
 		}
 
 		rot.FUN_004a5850(from, to, up, 0);
 	}
 
-	sVec3 offset;
-	offset.m_x = m_unk0xa8;
-	offset.m_y = m_unk0xac;
-	offset.m_z = 0.0f;
+	sVec3Init pos(m_unk0xa8, m_unk0xac, 0.0f);
 	sMatrix33 matrix;
 	matrix.FUN_004a4d30(&rot);
-	offset.FUN_004a4e00(matrix);
-
-	sVec3 pos;
-	pos.m_x = point.m_x + offset.m_x;
-	pos.m_y = offset.m_y + point.m_y;
-	pos.m_z = offset.m_z + point.m_z;
+	pos.FUN_004a4e00(matrix);
+	pos += point;
 	if (m_unk0x9c & 0x10) {
-		pos.m_x = pos.m_x + m_unk0xb4.m_x;
-		pos.m_y = pos.m_y + m_unk0xb4.m_y;
-		pos.m_z = pos.m_z + m_unk0xb4.m_z;
+		pos += m_unk0xb4;
 	}
 
-	cUnk0x54* body = p_target;
+	cUnk0x54* body = (cUnk0x54*) ((char*) p_target + 0x58);
 	if (body->VTable0x00(0)) {
-		sVec3 target = pos;
-		sVec3* current = body->VTable0x14();
-		sVec3 delta;
-		delta.m_x = target.m_x - current->m_x;
-		delta.m_y = target.m_y - current->m_y;
-		delta.m_z = target.m_z - current->m_z;
-		float inverse = 1.0f / p_time;
-		AT(float, p_target, 0x118) = inverse * delta.m_x;
-		AT(float, p_target, 0x11c) = delta.m_y * inverse;
-		AT(float, p_target, 0x120) = delta.m_z * inverse;
-		AT(float, p_target, 0x124) = 0.0f;
-		AT(float, p_target, 0x128) = 0.0f;
-		AT(float, p_target, 0x12c) = 0.0f;
-		float mass = AT(float, p_target, 0x178);
-		AT(float, p_target, 0x10c) = mass * AT(float, p_target, 0x118);
-		AT(float, p_target, 0x110) = mass * AT(float, p_target, 0x11c);
-		AT(float, p_target, 0x114) = mass * AT(float, p_target, 0x120);
-		AT(float, p_target, 0x100) = 0.0f;
-		AT(float, p_target, 0x104) = 0.0f;
-		AT(float, p_target, 0x108) = 0.0f;
+		// The body is simulated: give it the velocity that reaches the point in this step.
+		FUN_inline_LinkAim(body, AT(sVec3, p_target, 0x118), pos, p_time);
+		AT(sVec3, p_target, 0x124) = sVec3Init(0.0f, 0.0f, 0.0f);
+		FUN_inline_LinkMomenta(p_target, sVec3Init(0.0f, 0.0f, 0.0f));
 	}
 
-	sVec3 target = pos;
-	sVec3* current = body->VTable0x14();
-	sVec3 delta;
-	delta.m_x = target.m_x - current->m_x;
-	delta.m_y = target.m_y - current->m_y;
-	delta.m_z = target.m_z - current->m_z;
-	float inverse = 1.0f / p_time;
-	AT(float, p_target, 0x118) = inverse * delta.m_x;
-	AT(float, p_target, 0x11c) = delta.m_y * inverse;
-	AT(float, p_target, 0x120) = delta.m_z * inverse;
+	FUN_inline_LinkAim(body, AT(sVec3, p_target, 0x118), pos, p_time);
 
 	body->VTable0x20(&pos);
 	if (m_unk0x9c & 4) {

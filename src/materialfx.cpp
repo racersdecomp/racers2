@@ -14,6 +14,9 @@
 // and 0x45e060 / 0x45e070 initialise g_unk0x5703f0 and g_unk0x5703bc below.
 
 // Constants of this unit (.rdata 0x53257c ...). 0x53257c is the maths.h pi.
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x53257c
+static const float c_pi = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x532580
 const float c_unk0x532580 = 2.237f;
 // GLOBAL: LEGORACERS2 0x532584
@@ -150,11 +153,11 @@ int FUN_0045e090(sUnk0x4c06d0* p_material, int p_mode)
 		return 1;
 	}
 	if (p_mode == 1) {
-		s_angles.m_x = s_angles.m_x + c_unk0x53259c;
+		s_angles.m_x += c_unk0x53259c;
 		s_angles.m_y = s_angles.m_y + 0.0025f;
-		s_angles.m_z = s_angles.m_z + c_unk0x532594;
+		s_angles.m_z += c_unk0x532594;
 		s_matrix.FUN_004a4f60(s_angles);
-		g_unk0x570c18 = (g_pi + g_pi) / (int) (g_unk0x579140 * 8) + g_unk0x570c18;
+		g_unk0x570c18 = (c_pi + c_pi) / (int) (g_unk0x579140 * 8) + g_unk0x570c18;
 		float s = (float) sin(g_unk0x570c18);
 		float dark = s * 0.15f + c_unk0x532590;
 		sMaterialColourValue diffuse;
@@ -195,11 +198,11 @@ int FUN_0045e2d0(sUnk0x4c06d0* p_material, int p_mode)
 		return 1;
 	}
 	if (p_mode == 1) {
-		s_angles.m_x = s_angles.m_x + c_unk0x53259c;
+		s_angles.m_x += c_unk0x53259c;
 		s_angles.m_y = s_angles.m_y + 0.0025f;
-		s_angles.m_z = s_angles.m_z + c_unk0x532594;
+		s_angles.m_z += c_unk0x532594;
 		s_matrix.FUN_004a4f60(s_angles);
-		g_unk0x570c1c = (g_pi + g_pi) / (int) (g_unk0x579140 << 4) + g_unk0x570c1c;
+		g_unk0x570c1c = (c_pi + c_pi) / (int) (g_unk0x579140 << 4) + g_unk0x570c1c;
 		float s = (float) sin(g_unk0x570c1c);
 		float dark = s * 0.15f + c_unk0x532590;
 		sMaterialColourValue diffuse;
@@ -208,7 +211,7 @@ int FUN_0045e2d0(sUnk0x4c06d0* p_material, int p_mode)
 		diffuse.m_b = dark;
 		diffuse.m_a = dark;
 		p_material->m_diffuse = diffuse;
-		float bright = s * 0.3f + 0.7f;
+		float bright = (0.3f * s) + 0.7f;
 		sMaterialColourValue ambient;
 		ambient.m_r = bright;
 		ambient.m_g = bright;
@@ -333,7 +336,7 @@ void cGameManager::FUN_0045e9b0(cUnk0x48* p_model, float p_a)
 // FUNCTION: LEGORACERS2 0x45e9e0
 int FUN_0045e9e0(sUnk0x4c06d0* p_material, int p_mode)
 {
-	static float s_step = (g_pi * 0.5f) / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
+	static float s_step = (c_pi * 0.5f) / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
 	static sFxColour s_colour;
 
 	if (p_mode == 0) {
@@ -349,8 +352,8 @@ int FUN_0045e9e0(sUnk0x4c06d0* p_material, int p_mode)
 	}
 	if (p_mode == 1) {
 		g_unk0x570c28 = g_unk0x570c28 + s_step;
-		if (g_pi + g_pi < g_unk0x570c28) {
-			g_unk0x570c28 = g_unk0x570c28 - (g_pi + g_pi);
+		if (c_pi + c_pi < g_unk0x570c28) {
+			g_unk0x570c28 = g_unk0x570c28 - (c_pi + c_pi);
 			cRandom* rnd = FUN_004b99b0();
 			if (rnd->m_float1.FUN_inline_Next01() <= 0.8f) {
 				rnd = FUN_004b99b0();
@@ -580,7 +583,7 @@ int FUN_0045ee90(sUnk0x4c06d0* p_material, int p_mode)
 		s_matrix1.FUN_004a4f60(sFxVec3C(0.0f, 0.0f, s_angles.m_z * c_unk0x5325a8));
 		s_axis0.FUN_inline_Set(s_matrix1.m_m[0][0], s_matrix1.m_m[1][0], s_matrix1.m_m[2][0]);
 		s_axis1.FUN_inline_Set(s_matrix1.m_m[0][1], s_matrix1.m_m[1][1], s_matrix1.m_m[2][1]);
-		float twoPi = g_pi + g_pi;
+		float twoPi = c_pi + c_pi;
 		g_unk0x570c34 = twoPi / (float) (int) (g_unk0x579140 * 8) + g_unk0x570c34;
 		g_unk0x570c38 = twoPi / (float) (int) (g_unk0x579140 * 10) + g_unk0x570c38;
 		g_unk0x570c3c = twoPi / (float) (int) (g_unk0x579140 * 14) + g_unk0x570c3c;
