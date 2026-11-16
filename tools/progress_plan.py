@@ -68,8 +68,8 @@ def main():
         ('Run our code inside the original game', 'active', pct(best['functions_hit'], best['functions_hooked']) if best else None,
          ('Share of our hooked functions that have actually executed; furthest point so far: %s' % best['reached']) if best
          else 'Our functions swapped into the running game; share that have actually executed'),
-        ('Boot a build made only from our source', 'todo', None,
-         'The rebuilt exe on its own, without the original underneath'),
+        ('Boot a build made only from our source', 'done', 100.0,
+         'The rebuilt exe runs on its own: window, intro, main menu and a scripted arcade race, compared frame by frame with the original'),
         ('Every function byte-identical', 'active', pct(exact, total),
          'Share of all game functions whose compiled bytes equal the original'),
         ('Clarity pass that keeps the match', 'todo', None,
