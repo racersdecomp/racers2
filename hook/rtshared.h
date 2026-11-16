@@ -44,6 +44,12 @@ struct sRtShared {
 	sRtCrash crash[RT_MAX_CRASH];
 	char msg[RT_MAX_MSG][RT_MSG_LEN];
 	sRtHook hooks[RT_MAX_HOOKS];
+	// (perfA) appended: presented frames (Present tap; counted when any Present-driven option is on) and the
+	// frame-count stop of fixed-step runs (LR2HOOK_STOPFRAME): the DLL sets `stopped` at that frame and the
+	// launcher ends the run there as it would at its wall-clock timeout.
+	DWORD frames;
+	DWORD stopFrame;
+	DWORD stopped;
 };
 
 #endif
