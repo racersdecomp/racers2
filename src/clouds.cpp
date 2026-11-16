@@ -46,6 +46,12 @@ inline float FUN_inline_CloudRand(float p_lo, float p_hi, cRandom* p_rnd)
 	return p_rnd->m_float1.FUN_inline_Next01() * (p_hi - p_lo) + p_lo;
 }
 
+// A value in [p_lo, p_hi) as a member of the generator. File-local view of cRandomFloat: a new
+// member declared in random.h flips a file-context tie (G10) in minifig.cpp 0x450e70.
+struct sCloudRandomFloat : cRandomFloat {
+	float FUN_inline_Range(float p_lo, float p_hi) { return FUN_inline_Next01() * (p_hi - p_lo) + p_lo; }
+};
+
 // match-only: see FUN_inline_CloudRand
 inline float FUN_inline_CloudRand2(cRandom* p_rnd, float p_lo, float p_hi)
 {
@@ -82,8 +88,8 @@ void cClouds::FUN_004a2f10()
 		for (int i = 0; i < m_desc.m_counts[layer]; i++, cloud++) {
 			float dist = FUN_inline_CloudRand(0.0f, m_desc.m_unk0x40[layer] * 0.25f, FUN_004b99b0()) - 0.125f + m_desc.m_unk0x40[layer];
 			sVec3 vel = FUN_inline_Vec3(dist * sine, 0.0f, dist * cosine);
-			cloud->m_halfWidth = FUN_004b99b0()->m_float1.FUN_inline_Range(minW, w);
-			cloud->m_halfHeight = FUN_004b99b0()->m_float1.FUN_inline_Range(minH, h);
+			cloud->m_halfWidth = ((sCloudRandomFloat*) &FUN_004b99b0()->m_float1)->FUN_inline_Range(minW, w);
+			cloud->m_halfHeight = ((sCloudRandomFloat*) &FUN_004b99b0()->m_float1)->FUN_inline_Range(minH, h);
 			cloud->m_pos = FUN_inline_Vec3(FUN_inline_CloudRand2(FUN_004b99b0(), -m_desc.m_extent, m_desc.m_extent),
 				m_desc.m_heights[layer],
 				FUN_inline_CloudRand(-m_desc.m_extent, m_desc.m_extent, FUN_004b99b0()));

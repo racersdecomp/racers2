@@ -30,9 +30,6 @@ public:
 		return *(float*) &bits - 1.0f;
 	}
 
-	// A value in [p_lo, p_hi) (clouds.cpp).
-	float FUN_inline_Range(float p_lo, float p_hi) { return FUN_inline_Next01() * (p_hi - p_lo) + p_lo; }
-
 	unsigned int m_mul;  // 0x00
 	unsigned int m_add;  // 0x04
 	float m_scale;       // 0x08 1.0f
