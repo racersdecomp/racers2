@@ -63,92 +63,49 @@ cTBWeapon::~cTBWeapon()
 {
 }
 
-// Temporaries of the set-up (built in place, copied as blocks).
-struct sTBColour : public sMaterialColourValue {
-	sTBColour(float p_r, float p_g, float p_b, float p_a)
-	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
-	}
-};
-
-struct sTBQuat : public sQuat {
-	sTBQuat(const sVec3& p_v, float p_w)
-	{
-		*(sVec3*) this = p_v;
-		m_w = p_w;
-	}
-};
-
-// The layer header reset (mask, count, flag 7), through the layers' address as in the original.
-static inline void FUN_inline_ResetLayers(sModelMeshLayers* p_layers)
-{
-	p_layers->m_mask = 0;
-	p_layers->m_count = 0;
-	p_layers->m_unk0x07 = 1;
-}
-
-// Appends one layer (the fields as arguments; the mask bit is the layer id).
-static inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
-{
-	if (p_layers->m_count < 4) {
-		sUnk0x08& layer = p_layers->m_layers[p_layers->m_count++];
-		layer.m_unk0x00 = p_id;
-		layer.m_unk0x04.m_unk0x00 = (short) p_texture;
-		layer.m_unk0x04.m_unk0x02 = p_a;
-		layer.m_unk0x04.m_unk0x03 = p_b;
-		p_layers->m_mask |= 1 << p_id;
-	}
-}
-
-// The engine's inline copy with an unsigned byte count (the count stays in a stack temporary).
-static inline void FUN_inline_CopyBytes(void* p_dst, const void* p_src, unsigned int p_size)
-{
-	__asm {
-		mov edx, p_size
-		mov edi, p_dst
-		mov ecx, edx
-		mov esi, p_src
-		shr ecx, 2
-		jecxz copy_tail
-		rep movsd
-copy_tail:
-		mov ecx, edx
-		and ecx, 3
-		je copy_done
-		rep movsb
-copy_done:
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x48e570
 void cTBWeapon::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
-		sMaterialInfo material;
 		m_unk0x180 = 6;
 		m_mesh = new sModelMesh;
 
 		m_pos = *GetPos();
-		m_quat = sTBQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f);
-		m_angle = sVec3C(0.0f, 0.0f, 0.0f);
-		m_angleSpeed = sVec3C(0.0f, 0.05f, 0.025f);
+		m_quat.m_x = 0.0f;
+		m_quat.m_y = 0.0f;
+		m_quat.m_z = 0.0f;
+		m_quat.m_w = 1.0f;
+		m_angle.m_x = 0.0f;
+		m_angle.m_y = 0.0f;
+		m_angle.m_z = 0.0f;
+		m_angleSpeed.m_x = 0.0f;
+		m_angleSpeed.m_y = 0.05f;
+		m_angleSpeed.m_z = 0.025f;
 
 		m_tex1 = g_renderer->FUN_004c0b70("game data\\common\\weapons\\common\\textures\\bubble.tga", 0, -1, 1, 1);
 		m_tex2 = g_renderer->FUN_004c0b70("game data\\common\\skybox\\default sky box.tga", 9, m_tex1, 1, 1);
 
+		m_color0[0] = 0.75f;
+		m_color0[1] = 0.75f;
+		m_color0[2] = 0.75f;
+		m_color0[3] = 0.0f;
+		m_color1[0] = 1.0f;
+		m_color1[1] = 1.0f;
+		m_color1[2] = 1.0f;
+		m_color1[3] = 0.0f;
+
 		// The material description: the two colours, flag 2 at 0x48, the rest cleared.
-		*(sMaterialColourValue*) m_color0 = sTBColour(0.75f, 0.75f, 0.75f, 0.0f);
-		*(sMaterialColourValue*) m_color1 = sTBColour(1.0f, 1.0f, 1.0f, 0.0f);
-		material.m_diffuse = *(sMaterialColourValue*) m_color0;
-		material.m_ambient = *(sMaterialColourValue*) m_color1;
-		material.m_specular = sTBColour(0.0f, 0.0f, 0.0f, 0.0f);
-		material.m_emissive = sTBColour(0.0f, 0.0f, 0.0f, 0.0f);
-		material.m_power = 0.0f; // original: the opacity (0x44) is left unset
-		material.m_unk0x48 = 2;
-		m_material = g_renderer->FUN_004c0770(&material, 0);
+		sAIShieldDesc desc;
+		int j;
+		for (j = 0; j < 27; j++) {
+			desc.m_unk[j] = 0;
+		}
+		for (j = 0; j < 4; j++) {
+			((float*) desc.m_unk)[j] = m_color0[j];
+			((float*) desc.m_unk)[4 + j] = m_color1[j];
+		}
+		desc.m_unk[18] = 2;
+		m_material = ((cAIRenderer*) g_unk0x549dfc)->FUN_004c0770(&desc, 0);
 
 		m_mesh->m_unk0x04 = (short) m_material;
 		m_mesh->m_unk0x00 = 0x200;
@@ -156,12 +113,28 @@ void cTBWeapon::FUN_004a2f10()
 		m_mesh->m_unk0x0c = ((cTBRenderer*) g_unk0x549dfc)->VTable0x44(0xb, 0x121, 1, 1);
 		m_mesh->m_unk0x10 = ((cTBRenderer*) g_unk0x549dfc)->VTable0x100(0, 0x600);
 
-		FUN_inline_ResetLayers(&m_mesh->m_layers);
-		FUN_inline_AddLayer(&m_mesh->m_layers, 0, m_tex1, 0, 3);
-		FUN_inline_AddLayer(&m_mesh->m_layers, 9, m_tex2, 1, 0);
-		m_mesh->m_unk0x06 |= 0x20;
+		m_mesh->m_layers.m_mask = 0;
+		m_mesh->m_layers.m_count = 0;
+		m_mesh->m_layers.m_unk0x07 = 1;
+		{
+			sUnk0x08 layer;
+			layer.m_unk0x00 = 0;
+			layer.m_unk0x04.m_unk0x00 = (short) m_tex1;
+			layer.m_unk0x04.m_unk0x02 = 0;
+			layer.m_unk0x04.m_unk0x03 = 3;
+			m_mesh->m_layers.FUN_inline_Add(layer);
+		}
+		{
+			sUnk0x08 layer;
+			layer.m_unk0x00 = 9;
+			layer.m_unk0x04.m_unk0x00 = (short) m_tex2;
+			layer.m_unk0x04.m_unk0x02 = 1;
+			layer.m_unk0x04.m_unk0x03 = 0;
+			m_mesh->m_layers.FUN_inline_Add(layer);
+		}
+		*(unsigned char*) &m_mesh->m_unk0x06 |= 0x20;
 
-		FUN_0048f850(cObject::m_unk0x50, 0);
+		FUN_0048f850(cGeneralMobile::FUN_inline_Unk0x50(), 0);
 
 		cIndexBufferView* ib = m_mesh->m_unk0x10;
 		if (ib->VTable0x04(0, 0x600, 1) == 1) {
@@ -171,17 +144,29 @@ void cTBWeapon::FUN_004a2f10()
 			do {
 				int col = 0;
 				do {
-					idx[n++] = (short) (col + base);
-					idx[n++] = (short) (col + base + 0x12);
-					idx[n++] = (short) (col + base + 1);
-					idx[n++] = (short) (col + base);
-					idx[n++] = (short) (col + base + 0x11);
-					idx[n++] = (short) (col + base + 0x12);
+					short* p = &idx[n];
+					*p = (short) (col + base);
+					n++;
+					p++;
+					*p = (short) (col + base + 0x12);
+					n++;
+					p++;
+					*p = (short) (col + base + 1);
+					n++;
+					p++;
+					*p = (short) (col + base);
+					n++;
+					p++;
+					*p = (short) (col + base + 0x11);
+					n++;
+					p++;
+					*p = (short) (col + base + 0x12);
+					n++;
 					col++;
 				} while (col < 0x10);
 				base += 0x11;
 			} while (base < 0x110);
-			FUN_inline_CopyBytes(ib->m_unk0x14, idx, 0xc00);
+			FUN_inline_Memcpy(ib->m_unk0x14, idx, 0xc00);
 			ib->m_unk0x14 = (short*) ((char*) ib->m_unk0x14 + 0xc00);
 			cMemManager::GetInstance()->Free(idx);
 			ib->VTable0x08(1, 1);
