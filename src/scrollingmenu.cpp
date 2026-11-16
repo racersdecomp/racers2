@@ -1269,214 +1269,178 @@ void cScrollingMenu::FUN_00462680()
 // FUNCTION: LEGORACERS2 0x4626e0
 void cScrollingMenu::FUN_004626e0(int p_row, sMenuItem* p_item, float p_x, float p_y)
 {
-	sMenuItem* item = p_item;
-	sMenuItem* startItem = p_item;
 	float y = c_unk0x5326bc + p_y;
 	float x = p_x + 0.5f;
+	sMenuItem* startItem = p_item;
+	float step = c_unk0x5326a4 + c_unk0x5326b0;
 	float startX = x;
-	float step = c_unk0x5326b0 + c_unk0x5326a4;
 	int dir = m_table[p_row][ROW_DIR];
 	int backward = 0;
 	int done = 0;
-	float size;
-	float limit;
-	float pos[3];
-	float v[3];
-	float s;
-	sQuat quat;
-	sMatrix33 matrix;
-	cObject* obj;
 
 	while (1) {
 		if (x > -0.1f && x < 1.1f) {
-			size = c_unk0x5326a4;
+			float size = c_unk0x5326a4;
 			if (0.5f - c_unk0x5326ac <= x && x <= c_unk0x5326ac + 0.5f) {
-				size = (((c_unk0x5326ac - (float) fabs(x - 0.5f)) * g_unk0x570c7c) * (c_unk0x5326a8 - c_unk0x5326a4)) + c_unk0x5326a4;
+				size = (((c_unk0x5326ac - FUN_inline_Abs(x - 0.5f)) * g_unk0x570c7c) * (c_unk0x5326a8 - c_unk0x5326a4)) + c_unk0x5326a4;
 			}
-			if (item->m_unk0x34 == 0) {
+			if (p_item->m_unk0x34 == 0) {
 				sOverlaySprite* sprite = m_sprites[m_numSprites];
 				sMenuPairRaw spos;
 				spos.m_x = x;
 				m_numSprites++;
 				spos.m_y = y;
 				sprite->FUN_004b2e40((const sVec2*) &spos);
-				sprite->FUN_004b3030(item->m_unk0x28);
+				sprite->FUN_004b3030(p_item->m_unk0x28);
 				sMenuPairRaw ssize;
 				ssize.m_y = c_unk0x5326b8 * size;
 				ssize.m_x = size;
 				sprite->FUN_004b2f30((const sVec2*) &ssize);
 				sprite->FUN_004b2e20(1);
 			}
-			else if (item->m_unk0x34 == 1) {
-				obj = m_objects[m_numObjects];
+			else if (p_item->m_unk0x34 == 1) {
+				cObject* obj = m_objects[m_numObjects];
 				float fx = x - 0.5f;
 				m_numObjects++;
-				((int*) obj->m_unk0x48)[2] = (int) item->m_model;
-				pos[0] = g_unk0x570cc8.m_x;
-				pos[2] = g_unk0x570cc8.m_z - fx * c_unk0x532698;
-				pos[1] = g_unk0x570cc8.m_y - c_unk0x532698 * p_y;
-				v[0] = pos[0];
-				v[2] = pos[2];
-				v[1] = pos[1];
-				cUnk0x54* camBody = (cUnk0x54*) ((char*) m_camera + 0x58);
-				float* cam = (float*) camBody->VTable0x14();
-				v[0] = v[0] - cam[0];
-				v[1] = v[1] - cam[1];
-				v[2] = v[2] - cam[2];
-				s = (1.0f - (size - c_unk0x5326a4) * (1.0f - 1.0f / c_unk0x53269c) * g_unk0x570cc0) * item->m_scale - 1.0f;
-				v[0] = v[0] * s;
-				v[1] = v[1] * s;
-				v[2] = s * v[2];
-				pos[0] = pos[0] + v[0];
-				pos[1] = v[1] + pos[1];
-				pos[2] = v[2] + pos[2];
-				pos[0] = pos[0] + item->m_offset[0];
-				pos[1] = pos[1] + item->m_offset[1];
-				pos[2] = pos[2] + item->m_offset[2];
+				((int*) obj->m_unk0x48)[2] = (int) p_item->m_model;
+				sVec3 pos = g_unk0x570cc8;
+				pos.m_z = g_unk0x570cc8.m_z - fx * c_unk0x532698;
+				pos.m_y -= c_unk0x532698 * p_y;
+				sVec3 v = pos;
+				cCamera* camera = m_camera;
+				v -= *(sVec3*) ((cUnk0x54*) ((char*) camera + 0x58))->VTable0x14();
+				sVec3 w = v;
+				float s = (1.0f - (size - c_unk0x5326a4) * (1.0f - 1.0f / c_unk0x53269c) * g_unk0x570cc0) * p_item->m_scale - 1.0f;
+				w.m_x = w.m_x * s;
+				w.m_y = w.m_y * s;
+				w.m_z = s * w.m_z;
+				pos.m_x = pos.m_x + w.m_x;
+				pos.m_y = w.m_y + pos.m_y;
+				pos.m_z = w.m_z + pos.m_z;
+				pos.m_x = pos.m_x + p_item->m_offset[0];
+				pos.m_y = pos.m_y + p_item->m_offset[1];
+				pos.m_z = pos.m_z + p_item->m_offset[2];
 				cUnk0x54* body = (cUnk0x54*) ((char*) obj + 0x58);
-				body->VTable0x20((const sVec3*) pos);
-				FUN_004637f0((float*) &quat, item->m_unk0x50);
+				body->VTable0x20(&pos);
+				sQuat quat;
+				FUN_004637f0((float*) &quat, p_item->m_unk0x50);
 				body->VTable0x24(&quat);
 				FUN_inline_ShowObject(obj);
 
-				int index = item->m_unk0x48;
+				int index = p_item->m_unk0x48;
 				if (index != -1) {
 					sCarBuilderEntry* entry = &g_unk0x570e08[index];
 					int wheel = g_unk0x554470->m_unk0x6c->FUN_00467ea0(entry->m_type);
 					if (wheel != 0) {
 						sQuat flip;
-						flip.m_x = 0.0f;
-						flip.m_y = 1.0f;
-						flip.m_z = 0.0f;
+						*(sVec3*) &flip = sVec3C(0.0f, 1.0f, 0.0f);
 						flip.m_w = 0.0f;
 						flip.FUN_004a5500(quat);
-						int i = 0;
-						do {
+						for (int i = 0; i < 4; i++) {
 							obj = m_objects[m_numObjects];
 							m_numObjects++;
 							((int*) obj->m_unk0x48)[2] = wheel;
-							float wx;
-							float wz;
-							if (entry->m_type < 2 || entry->m_type > 8) {
-								switch (i) {
-								case 1:
-									wx = entry->m_b.m_x + entry->m_a.m_x;
-									wz = entry->m_b.m_z + entry->m_a.m_z;
-									break;
-								case 2:
-									wx = entry->m_a.m_x - entry->m_b.m_x;
-									wz = entry->m_a.m_z - entry->m_b.m_z;
-									break;
-								case 3:
-									wx = entry->m_b.m_x + entry->m_a.m_x;
-									wz = entry->m_a.m_z - entry->m_b.m_z;
-									break;
-								default:
-									wx = entry->m_a.m_x - entry->m_b.m_x;
-									wz = entry->m_b.m_z + entry->m_a.m_z;
-								}
-							}
-							else {
+							sVec3 wv;
+							if (entry->m_type >= 2 && entry->m_type <= 8) {
 								switch (i) {
 								case 0:
-									wx = entry->m_b.m_x + entry->m_a.m_x;
-									wz = entry->m_b.m_z + entry->m_a.m_z;
+									wv.m_x = entry->m_b.m_x + entry->m_a.m_x;
+									wv.m_z = entry->m_b.m_z + entry->m_a.m_z;
 									break;
 								case 2:
-									wx = entry->m_b.m_x + entry->m_a.m_x;
-									wz = entry->m_a.m_z - entry->m_b.m_z;
+									wv.m_x = entry->m_b.m_x + entry->m_a.m_x;
+									wv.m_z = entry->m_a.m_z - entry->m_b.m_z;
 									break;
 								case 3:
-									wx = entry->m_a.m_x - entry->m_b.m_x;
-									wz = entry->m_a.m_z - entry->m_b.m_z;
+									wv.m_x = entry->m_a.m_x - entry->m_b.m_x;
+									wv.m_z = entry->m_a.m_z - entry->m_b.m_z;
 									break;
 								default:
-									wx = entry->m_a.m_x - entry->m_b.m_x;
-									wz = entry->m_b.m_z + entry->m_a.m_z;
+									wv.m_x = entry->m_a.m_x - entry->m_b.m_x;
+									wv.m_z = entry->m_b.m_z + entry->m_a.m_z;
 								}
 							}
-							sVec3 wv;
-							wv.m_x = wx;
+							else {
+								switch (i) {
+								case 1:
+									wv.m_x = entry->m_b.m_x + entry->m_a.m_x;
+									wv.m_z = entry->m_b.m_z + entry->m_a.m_z;
+									break;
+								case 2:
+									wv.m_x = entry->m_a.m_x - entry->m_b.m_x;
+									wv.m_z = entry->m_a.m_z - entry->m_b.m_z;
+									break;
+								case 3:
+									wv.m_x = entry->m_b.m_x + entry->m_a.m_x;
+									wv.m_z = entry->m_a.m_z - entry->m_b.m_z;
+									break;
+								default:
+									wv.m_x = entry->m_a.m_x - entry->m_b.m_x;
+									wv.m_z = entry->m_b.m_z + entry->m_a.m_z;
+								}
+							}
 							wv.m_y = entry->m_a.m_y;
-							wv.m_z = wz;
+							sMatrix33 matrix;
 							matrix.FUN_004a4d30(&quat);
 							wv.FUN_004a4e00(matrix);
-							wv.m_x = wv.m_x + pos[0];
-							wv.m_y = wv.m_y + pos[1];
-							wv.m_z = wv.m_z + pos[2];
+							wv.m_x = wv.m_x + pos.m_x;
+							wv.m_y = wv.m_y + pos.m_y;
+							wv.m_z = wv.m_z + pos.m_z;
 							cUnk0x54* wbody = (cUnk0x54*) ((char*) obj + 0x58);
 							wbody->VTable0x20(&wv);
-							if ((i & 1) == 0) {
-								wbody->VTable0x24(&flip);
-							}
-							else {
-								wbody->VTable0x24(&quat);
-							}
-							if (entry->m_type > 8) {
-								if (!(obj->m_flags & 8)) {
-									obj->m_flags |= 8;
-								}
-							}
-							else {
+							wbody->VTable0x24((i & 1) ? &quat : &flip);
+							if (entry->m_type <= 8) {
 								FUN_inline_ShowObject(obj);
 							}
-							i++;
-						} while (i < 4);
+							else {
+								FUN_inline_HideObject(obj);
+							}
+						}
 					}
 				}
 			}
-			else if (item->m_unk0x34 == 2) {
+			else if (p_item->m_unk0x34 == 2) {
 				cMenuEffect* effect = m_unk0x1e60[m_numUnk0x1e60];
 				float fx = x - 0.5f;
 				m_numUnk0x1e60++;
-				pos[0] = g_unk0x570cc8.m_x;
-				pos[2] = g_unk0x570cc8.m_z - fx * c_unk0x532698;
-				pos[1] = g_unk0x570cc8.m_y - c_unk0x532698 * p_y;
-				v[0] = pos[0];
-				v[2] = pos[2];
-				v[1] = pos[1];
-				cUnk0x54* camBody = (cUnk0x54*) ((char*) m_camera + 0x58);
-				float* cam = (float*) camBody->VTable0x14();
-				v[0] = v[0] - cam[0];
-				v[1] = v[1] - cam[1];
-				v[2] = v[2] - cam[2];
+				sVec3 pos = g_unk0x570cc8;
+				pos.m_z = g_unk0x570cc8.m_z - fx * c_unk0x532698;
+				pos.m_y -= c_unk0x532698 * p_y;
+				sVec3 v = pos;
+				cCamera* camera = m_camera;
+				v -= *(sVec3*) ((cUnk0x54*) ((char*) camera + 0x58))->VTable0x14();
 				sVec3 center;
-				FUN_00463550((sMenuBox*) item->m_unk0x30, &center);
-				s = ((1.0f - (size - c_unk0x5326a4) * (1.0f - 1.0f / c_unk0x53269c) * g_unk0x570cc0) * 8.0f) * item->m_scale - 1.0f;
-				v[0] = v[0] * s;
-				v[1] = v[1] * s;
-				v[2] = s * v[2];
-				pos[0] = pos[0] + v[0];
-				pos[1] = v[1] + pos[1];
-				pos[2] = v[2] + pos[2];
-				pos[0] = center.m_x + pos[0];
-				pos[1] = center.m_y + pos[1];
-				pos[2] = pos[2] + center.m_z;
-				pos[0] = pos[0] + item->m_offset[0];
-				pos[1] = pos[1] + item->m_offset[1];
-				pos[2] = pos[2] + item->m_offset[2];
-				FUN_004637f0((float*) &quat, item->m_unk0x50);
-				effect->FUN_0046a8e0((sHudModel*) item->m_unk0x30, (sHudVec3*) pos, &quat, 0);
+				FUN_00463550((sMenuBox*) p_item->m_unk0x30, &center);
+				sVec3 w = v;
+				float s = ((1.0f - (size - c_unk0x5326a4) * (1.0f - 1.0f / c_unk0x53269c) * g_unk0x570cc0) * 8.0f) * p_item->m_scale - 1.0f;
+				w.m_x = w.m_x * s;
+				w.m_y = w.m_y * s;
+				w.m_z = s * w.m_z;
+				pos.m_x = pos.m_x + w.m_x;
+				pos.m_y = w.m_y + pos.m_y;
+				pos.m_z = w.m_z + pos.m_z;
+				pos.m_x = center.m_x + pos.m_x;
+				pos.m_y = center.m_y + pos.m_y;
+				pos.m_z = pos.m_z + center.m_z;
+				pos.m_x = pos.m_x + p_item->m_offset[0];
+				pos.m_y = pos.m_y + p_item->m_offset[1];
+				pos.m_z = pos.m_z + p_item->m_offset[2];
+				sQuat quat;
+				FUN_004637f0((float*) &quat, p_item->m_unk0x50);
+				effect->FUN_0046a8e0((sHudModel*) p_item->m_unk0x30, (sHudVec3*) &pos, &quat, 0);
 			}
 
-			if (item->m_values[dir] >= 0) {
+			if (p_item->m_values[dir] >= 0) {
 				if (m_texts[m_numTexts] == 0) {
-					sScrollTextDesc desc;
-					desc.m_unk0x30 = 0;
-					desc.m_clip0 = sMenuPair(0.0f, 0.0f);
-					desc.m_unk0x20 = 0;
-					desc.m_unk0x24 = 3;
-					desc.m_unk0x28 = 1.0f;
-					desc.m_clip1 = sMenuPair(1.0f, 1.0f);
-					desc.m_unk0x04 = -1;
+					sOverlayTextDesc desc;
 					desc.m_font = (sFont*) g_unk0x5544c4->m_font;
-					desc.m_unk0x2c = 0.0f;
-					m_texts[m_numTexts] = g_overlayManager.FUN_004b3470((const sOverlayTextDesc*) &desc, -1);
+					desc.m_layer = 3;
+					m_texts[m_numTexts] = g_overlayManager.FUN_004b3470(&desc, -1);
 				}
 				cOverlayText* text = m_texts[m_numTexts];
 				m_numTexts++;
 				sName24 name;
-				sprintf((char*) &name, "%d", item->m_values[dir]);
+				sprintf((char*) &name, "%d", p_item->m_values[dir]);
 				text->FUN_004b3e50(0.7f);
 				sMenuPairRaw tpos;
 				tpos.m_x = x;
@@ -1485,51 +1449,53 @@ void cScrollingMenu::FUN_004626e0(int p_row, sMenuItem* p_item, float p_x, float
 				text->FUN_004b3b70((const char*) &name, 9, 0);
 			}
 		}
-		limit = 1.1f - step;
+		float limit = 1.1f - step;
 	test:
 		if (x <= limit) {
 			if (backward) {
 				goto back;
 			}
-			if (item != 0) {
+			if (p_item != 0) {
 				goto forward;
 			}
 		}
 		backward = 1;
 		x = startX;
-		item = startItem;
+		p_item = startItem;
 	back:
-		if (item != 0) {
-			if (!backward) {
-				goto forward;
+		if (p_item == 0) {
+			if (backward) {
+				done = 1;
+				goto check;
 			}
-			item = item->m_prev[dir];
+		}
+		else if (backward) {
+			p_item = p_item->m_prev[dir];
 			x = x - step;
 			goto found;
 		}
-		if (backward) {
-			done = 1;
-			goto check;
-		}
 	forward:
-		item = item->m_next[dir];
+		p_item = p_item->m_next[dir];
 		x = step + x;
 	found:
-		if (item != 0) {
+		if (p_item != 0) {
 			unsigned int bit = 1 << dir;
 			while (1) {
-				if (item->m_mask & bit) {
-					goto check;
-				}
-				if (backward == 0) {
-					item = item->m_next[dir];
-				}
-				else {
-					item = item->m_prev[dir];
-				}
-				if (item == 0) {
+				if (p_item->m_mask & bit) {
 					break;
 				}
+				if (backward) {
+					p_item = p_item->m_prev[dir];
+				}
+				else {
+					p_item = p_item->m_next[dir];
+				}
+				if (p_item == 0) {
+					break;
+				}
+			}
+			if (p_item != 0 && (p_item->m_mask & bit)) {
+				goto check;
 			}
 		}
 		goto test;
