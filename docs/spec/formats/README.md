@@ -1,35 +1,36 @@
 # File formats
 
-Specifications of the file formats of LEGO Racers 2 (PC, 2001), derived from the decompiled code
-that reads them. They describe layouts and behaviour only. No game data is reproduced here, and
-none is needed to follow them.
+Layouts and meanings of the files LEGO Racers 2 (PC, 2001) reads and writes. No game data is
+reproduced here, and none is needed to follow the pages. Where a statement was checked against the
+data, the check is described so that it can be repeated on one's own copy.
 
 | page | covers |
 |---|---|
-| [gtc.md](gtc.md) | the data archive: `FileList.Inf`, `Compress.Inf`, `GameData.gtc`, and the LZ compression scheme |
-| [world.md](world.md) | level files (`.WRL`: `RC2W` header, `OBMG` object records, layers) |
-| [textures.md](textures.md) | `.TGA` as the game reads it, `.MIP` (TGA with mip levels and an `AIF1` block), `.BIF` options, `.IFL` animated textures, bitmap fonts |
+| [archive.md](archive.md) | the data archive: `FileList.Inf`, `Compress.Inf`, `GameData.gtc`, and the compression scheme |
+| [world.md](world.md) | level files (`.WRL`): header, object records, layers |
+| [textures.md](textures.md) | `.TGA` as the game uses it, `.MIP`, `.BIF` options, `.IFL` animated textures, bitmap fonts |
 | [models.md](models.md) | `.MD2` models (the engine's own `MDLn` format), `.BSB` skeletons, `.BSA` animations, `.BCD` brick grids |
-| [other.md](other.md) | sounds, music streams, Ogg Vorbis, localised strings, settings and save files, controller recordings, registry values |
+| [audio.md](audio.md) | sound effects, music streams, Ogg Vorbis |
+| [other.md](other.md) | localised strings, the settings file, save games, controller recordings |
+
+Registry values, command-line switches and the full list of files the game touches are in
+[../interfaces.md](../interfaces.md).
 
 ## Conventions
 
-- **Byte order.** All multi-byte values are little-endian unless marked otherwise. AIFF sound data is
-  the one big-endian format.
-- **Offsets and sizes** are hexadecimal.
-- **Unknown fields** are listed as "unknown" with their size. A meaning given in brackets
-  "[inferred: ...]" is a guess from how the code uses the field, not something the code states.
-- **Names.** Field and structure names (`sObjectDesc`, `sName24`, ...) are the decompilation's
-  names. Most are descriptive guesses; see [../README.md](../README.md#naming).
-- **Code addresses** (0x4a2a30 and so on) are the virtual addresses of the reading functions in the
-  original executable (image base 0x400000). Look a function up in the source tree with
-  `grep "0x4a2a30" src/`.
+- **Byte order.** Little-endian unless marked otherwise. AIFF sound data is the one big-endian
+  format.
+- **Offsets and sizes** are hexadecimal and count from the start of the structure being described.
+- **Field names** are descriptive words chosen for this specification.
+- **Class names** such as `cGeneralStatic` are strings found in the game's data files (world
+  records use them as keys). They are observable facts, not names invented by the specification.
+- **Tags.** See [../README.md](../README.md#how-each-statement-is-known). Tables carry a "known"
+  column: O = OBSERVED, D = DERIVED, C = COMMUNITY, U = UNKNOWN.
 
-## How reliable the specifications are
+## How the formats were checked
 
-The archive format is the most solid. Its reader and decompressor are byte-identical with the
-original, and the project's extractor (`tools/gtc.py`) unpacks the whole retail archive with them.
-The world format was checked by a parser against the shipped levels. The texture, model and smaller
-formats are taken from reader functions. Some of those are not yet byte-identical, and the
-differences have been judged harmless to behaviour, but they have not been round-tripped against the
-data with an independent tool.
+On 2026-11-15 a script decoded every file of each type in a retail installation and checked the
+layouts for self-consistency: record counts against file sizes, offsets inside the file, magic
+values, size formulas. Each page gives the results. A layout that passes such a check is tagged
+OBSERVED. The *meaning* of a field is tagged separately, because a consistent layout does not by
+itself show what the game does with a value.

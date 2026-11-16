@@ -1,102 +1,106 @@
 # World files (`.WRL`)
 
-A world file describes every object of a level: terrain pieces, scenery, pickups, cameras, AI track
-data, the layer manager and so on. It is a flat list of records. Each record names a class and
-carries a description blob, and the engine's object factory turns the description into a live
-object. The loader is `cGmWorld` (constructor 0x49ae10, load 0x49ae80). A second, streaming reader
-for the same record format exists in its base class (0x4e63b0).
+A world file describes every object of a level: terrain pieces, scenery, pickups, cameras, AI
+track data, the layer manager and so on. It is a flat list of records. Each record names a class
+and carries a description blob; the game turns each record into a live object of that class (see
+[../behaviour/simulation.md](../behaviour/simulation.md)).
 
-Path: `Game Data\Saved Worlds\<name>.wrl`, built by the game manager (0x408910). The `/levelname`
-command-line switch overrides the name. All values are little-endian.
+Path: `Game Data\Saved Worlds\<name>.wrl`. The `/levelname` switch overrides `<name>`
+([../interfaces.md](../interfaces.md)). [OBSERVED: the retail archive holds five world files at
+this path.] All values are little-endian.
+
+Checked on a retail copy [OBSERVED]: in all five shipped worlds the header is as below, every record
+has the `OBMG` tag, and walking the records by their size field ends exactly at the end of the
+file. The worlds hold about 2,000 to 3,300 records each, of 43 to 49 distinct classes.
 
 ## Header
 
-| offset | size | value | notes |
+| offset | size | value | known |
 |---|---|---|---|
-| 0x00 | 4 | `'RC2W'` (0x57324352) | observed in the shipped files; **not checked** by the loader |
-| 0x04 | 4 | 0x0b | observed; read and ignored [inferred: format version] |
+| 0x00 | 4 | `RC2W` | O. Whether the game checks it: D (it does not; verify: change it and load the level) |
+| 0x04 | 4 | 0x0B in every shipped world | O. Meaning U (perhaps a format version) |
 
-Records start at offset 8 and continue to the end of the file.
+Verify for the DERIVED statements of this page unless noted: change the record in question in a
+world file, run in loose-files mode ([../interfaces.md](../interfaces.md#the-data-source-setting)),
+and compare state or draw-call traces.
+
+Records start at offset 8 and continue to the end of the file. [OBSERVED]
 
 ## Record
 
-| offset | size | type | meaning |
-|---|---|---|---|
-| 0x00 | 4 | char[4] | `'OBMG'` (0x474d424f) in the shipped files; not read by the loader |
-| 0x04 | 0x18 | `sName24` | **class name**: the key used to find the object factory, e.g. `cGeneralStatic` |
-| 0x1C | 4 | int32 | unknown; not read by either loader [inferred: description version] |
-| 0x20 | 4 | int32 | `descSize`: size of the description that follows |
-| 0x24 | `descSize` | bytes | the object description |
+| offset | size | type | meaning | known |
+|---|---|---|---|---|
+| 0x00 | 4 | char[4] | `OBMG` | O; not checked by the game: D |
+| 0x04 | 0x18 | name24 | **class name**, e.g. `cGeneralStatic` | O (layout); its use as the class key: O (the names are those of the objects that appear) |
+| 0x1C | 4 | int32 | unknown | U (perhaps a description version) |
+| 0x20 | 4 | int32 | *descSize*: size of the description that follows | O |
+| 0x24 | *descSize* | bytes | the object description | O |
 
-`sName24` is a 24-byte, NUL-padded character buffer. Names are compared over all 24 bytes, so
-trailing bytes must be zero.
+A **name24** is a 24-byte character buffer, NUL-terminated and zero-padded. The game compares
+names over all 24 bytes, so the bytes after the terminator must be zero. [DERIVED; verify: put a
+non-zero byte after a class name's terminator and see that the record's class is not found.]
 
-## Description head (`sObjectDesc`)
+## Description head
 
-Every description starts with this head. Each class's own fields follow from 0x5C onwards, and their
-layout is defined by that class's factory.
+Every description starts with this head. Each class's own fields follow from 0x5C onwards.
 
-| offset | size | type | meaning |
-|---|---|---|---|
-| 0x00 | 4 | uint32 | flags (below) |
-| 0x04 | 0x18 | `sName24` | object name (instance name) |
-| 0x1C | 0x18 | `sName24` | parent object's name; resolved by name at initialisation |
-| 0x34 | 0x0C | float[3] | position x, y, z |
-| 0x40 | 0x10 | float[4] | rotation quaternion x, y, z, w |
-| 0x50 | 0x0C | float[3] | unknown |
-| 0x5C | - | - | class-specific fields |
+| offset | size | type | meaning | known |
+|---|---|---|---|---|
+| 0x00 | 4 | uint32 | flags (below) | D |
+| 0x04 | 0x18 | name24 | object instance name | O |
+| 0x1C | 0x18 | name24 | parent object's instance name (empty: no parent) | O (layout); meaning D |
+| 0x34 | 0x0C | float[3] | position x, y, z | D; verify by comparing with the object's position in a state trace |
+| 0x40 | 0x10 | float[4] | rotation quaternion x, y, z, w | D; verify as above |
+| 0x50 | 0x0C | float[3] | unknown | U |
+| 0x5C | - | - | class-specific fields | D |
+
+The class-specific layouts (61 classes are used by the shipped worlds) are not yet specified. [UNKNOWN]
 
 ### Flags
 
-| bits | meaning | evidence |
+| bits | meaning | known |
 |---|---|---|
-| 5-12 | layer index (0-255) | `(flags >> 5) & 0xff` in the layer code |
-| layer 0xFF | never created by a layer push (for example the layer manager itself) | code |
-| layer 0xFD | created only by the frame pushed with the "static" argument | code [purpose inferred: ambient/global objects] |
-| 0x0C000000 | detail object: dropped at load when the renderer's detail level is ≤ 1 | code |
-| 0x01000000 | set by the loader on records it drops | code (runtime only) |
-| 0x00800000 | object already initialised | code (runtime only) |
-| bit 0 | forced on by the object constructor | code (runtime only) |
+| 5-12 | layer index 0-255: the record belongs to that layer (see "Layers") | D; verify: the objects that appear when a layer set is active are exactly those whose index is in its mask |
+| layer 0xFF | never created by a layer change (the layer manager itself has it) | D |
+| layer 0xFD | created only with the level's static layer set | D |
+| 0x0C000000 | detail object: not created when the detail setting is 1 or lower (the setting's scale is UNKNOWN) | D; verify: compare draw-call traces at different detail settings |
+| other bits | should be zero in files and ignored when read | D |
 
 ## Loading
 
-1. Read the whole file.
-2. Pass 1 marks records to drop:
-   - every record of class `cAIQuad`, which the loader discards [inferred: superseded AI data];
-   - every detail object when the detail level is low.
-3. Pass 2 copies the kept records back to back into a record buffer of at most 0xC80 records.
-   Objects later keep pointers into this buffer: the description is not copied again.
-4. The record whose **object name** is `ceLayerManager` is created immediately and initialised.
-5. **Layer pushes** (0x49b190) then create, in file order, every record whose layer bit is set in the
-   requested layer mask. A level is assembled from a static layer plus, for example, one track's
-   layers. Up to 10 frames can be pushed; frames are popped newest first.
+The behaviour a reader must reproduce:
 
-**Creation by class name.** The factory list is sorted case-insensitively and searched by binary
-search (0x4bd150). The factory's `create(descSize, desc)` method is then called (0x4bd1b0). An unknown
-class name is fatal ("Unknown object class name '%s'"). A factory may return the value 1 instead of
-an object pointer, meaning "nothing to keep".
-
-The streaming reader (0x4e63b0) reads one record at a time into a static 0x20000-byte buffer, which
-caps a description at 128 KiB in that path.
+1. Records of class `cAIQuad` are discarded and never become objects. [DERIVED; verify: no object
+   of that class appears in a recorded object list.]
+2. Detail objects (flag above) are discarded when the detail setting is low. [DERIVED]
+3. At most 0xC80 (3,200) records are kept per world. [DERIVED: a limit of the original; the
+   shipped worlds stay below it.]
+4. The record whose instance name is `ceLayerManager` is created first. [DERIVED]
+5. A level is then assembled by **layer changes**: each one creates, in file order, every record
+   whose layer index is set in the requested mask. A level is typically a static set plus, for
+   example, one track's sets. Up to 10 layer changes can be stacked; they are undone newest first.
+   [DERIVED; verify: object creation order in a state trace.]
+6. An object's parent is found by instance name when the object is initialised. [DERIVED]
+7. Class names are matched case-insensitively. A class name that the game does not know stops the
+   load with a fatal error message. [DERIVED; verify: edit a class name in a rebuilt archive.]
+8. A description may be at most 0x20000 bytes (128 KiB). [DERIVED: a limit of one of the
+   original's loading paths.]
 
 ## Layers
 
-Layers are not a separate file. They live in the description of the layer manager record
-(`sLayerManagerDesc`):
+Layers are not a separate file. Their masks and names live in the class-specific part of the
+layer manager's description:
 
-| offset in description | size | type | meaning |
-|---|---|---|---|
-| 0x2F8 | 10 × 0x20 | 10 × bitset[256] | layer masks; layer *b* is bit *b* % 32 of dword *b* / 32 |
-| 0x438 | 10 × 0x18 | 10 × `sName24` | the masks' names |
+| offset in the description | size | type | meaning | known |
+|---|---|---|---|---|
+| 0x2F8 | 10 × 0x20 | 10 × bitset[256] | layer masks; layer *b* is bit *b* mod 32 of dword *b* div 32 | D |
+| 0x438 | 10 × 0x18 | 10 × name24 | the masks' names | O: in all five shipped worlds the ten names at this offset are printable text |
 
-A layer set is looked up by exact (case-sensitive) name comparison. An unknown name gives an empty
-mask. In the shipped worlds the names describe game situations, such as a static set, per-track
-sets, and sets for the hub area and the battle mode.
+A layer set is looked up by exact, case-sensitive name. An unknown name gives an empty mask.
+[DERIVED] In the shipped worlds the names describe game situations: a static set, per-track sets,
+sets for the hub area and for the battle mode. [OBSERVED]
 
 ## Open questions
 
-- The record's field at 0x1C and the placement's three unknown floats.
-- Whether anything other than the shipped data guarantees the `RC2W` / `OBMG` tags; no code checks
-  them.
-- The per-class description layouts. They are defined by about 80 factory classes and are documented
-  only in the source headers so far.
+- The record's field at 0x1C and the three unknown floats of the head. [UNKNOWN]
+- The per-class description layouts. [UNKNOWN]
