@@ -227,7 +227,8 @@ int sFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int
 
 	((sTgaImage*) &image)->FUN_004f54a0(p_file, 1);
 
-	float root = (float) sqrt((double) image.m_width * image.m_height);
+	float w = image.m_width;
+	float root = (float) sqrt(w * image.m_height);
 	m_texSize = FUN_inline_FloatToInt(root);
 	int pow2 = FUN_004a5dc0(m_texSize);
 	if (m_texSize < (pow2 >> 3) + (pow2 >> 1)) {
@@ -240,7 +241,8 @@ int sFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int
 	m_texSize = m_texSize < (int) FONT_DISPLAY->GetMaxTextureSize() ? m_texSize : (int) FONT_DISPLAY->GetMaxTextureSize();
 
 	int bytes = (image.m_bpp & 0xff) >> 3;
-	unsigned char* bitmap = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(m_texSize * m_texSize * bytes, "Temp Font Bitmap");
+	cMemManager* mm = cMemManager::GetInstance();
+	unsigned char* bitmap = (unsigned char*) mm->FUN_004a40d0(m_texSize * m_texSize * bytes, "Temp Font Bitmap");
 	FUN_inline_FontMemSet(bitmap, 0, m_texSize * m_texSize * bytes);
 
 	surf.m_palette = image.m_palette;
