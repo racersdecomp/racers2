@@ -767,19 +767,44 @@ char* cGameManager::FUN_00408910(int p_level)
 // cObject vtable, so its FUN_004a2f10 never loaded the list (the standalone race crashed building the
 // car's bricks from it).
 
+// The brick list's description: the header copied in from a temporary, then sUniqueBricksInit as plain
+// data (the original calls no sFileName constructor for the copies; 0x4297d0 builds the same block).
+struct sGmBricksDesc {
+	sGmBricksDesc(const sObjectDescHeader& p_head, const sFileName& p_0, const sFileName& p_1, const sFileName& p_2)
+		: m_head(p_head)
+	{
+		*(sFileName*) m_name0x60 = p_0;
+		*(sFileName*) m_name0xe0 = p_1;
+		*(sFileName*) m_name0x160 = p_2;
+	}
+
+	sObjectDescHeader m_head; // 0x00
+	char m_name0x60[0x80];    // 0x34
+	char m_name0xe0[0x80];    // 0xb4
+	char m_name0x160[0x80];   // 0x134
+	void** m_unk0x1e0;        // 0x1b4
+	int m_unk0x1e4;           // 0x1b8
+	void** m_unk0x1e8;        // 0x1bc
+	int m_unk0x1ec;           // 0x1c0
+	int m_unk0x1f0;           // 0x1c4
+	int m_useCollision;       // 0x1c8
+	float m_unk0x279fc;       // 0x1cc
+	float m_unk0x27a00;       // 0x1d0
+};
+
 // FUNCTION: LEGORACERS2 0x408bf0
 void cGameManager::FUN_00408bf0(float p_a, float p_b)
 {
 	float span = p_b - p_a;
 
-	sObjectDescHeader effectsDesc(2, sName24("Effects Manager"), sName24(g_unk0x553888));
+	sGmHeadDesc effectsDesc(sObjectDescHeader(2, sName24("Effects Manager"), sName24(g_unk0x553888)));
 	m_unk0xa4 = new cEffectsManager((sObjectDesc*) &effectsDesc);
 	m_unk0xa4->m_flags |= 0x400000;
 	m_unk0xa4->FUN_004a2f10();
 	m_unk0xd4->FUN_00502a10(span * 0.1f + p_a);
 	m_unk0xd4->FUN_004339e0(0);
 
-	sObjectDescHeader weaponsDesc(2, sName24("Weapons Manager"), sName24(g_unk0x553888));
+	sGmHeadDesc weaponsDesc(sObjectDescHeader(2, sName24("Weapons Manager"), sName24(g_unk0x553888)));
 	m_unk0xac = new cPickupManager((sObjectDesc*) &weaponsDesc);
 	m_unk0xac->m_flags |= 0x400000;
 	m_unk0xac->FUN_004a2f10();
@@ -787,26 +812,25 @@ void cGameManager::FUN_00408bf0(float p_a, float p_b)
 	m_unk0xd4->FUN_00502a10(second);
 	m_unk0xd4->FUN_004339e0(0);
 
-	// The original stores the address of this array (a stack array there) in the object.
-	static int* s_players[8];
+	// original: the address of this STACK array is stored in the object (m_unk0x1e0); nothing in the
+	// unique-bricks unit reads +0x1e0 back, so the dangling pointer is never used.
+	int* players[8];
 	for (int i = 0; i < 8; i++) {
-		s_players[i] = (int*) ((char*) g_unk0x53e3c0 + 0x6c + i * 0x344);
+		players[i] = (int*) ((char*) g_unk0x53e3c0 + 0x6c + i * 0x344);
 	}
 
 	sObjectDescHeader noNameDesc(2, sName24("NoName"), sName24(g_unk0x553888));
-	sUniqueBricksInit init;
-	init.m_name0x60 = g_uniqueBricksFile;
-	init.m_name0xe0 = sFileName(g_unk0x553888);
-	init.m_name0x160 = sFileName(g_unk0x553888);
-	init.m_unk0x1e0 = (void**) s_players;
-	init.m_unk0x1e4 = g_gmData->m_unk0x18;
-	init.m_unk0x1e8 = 0;
-	init.m_unk0x1ec = 0;
-	init.m_unk0x1f0 = 0;
-	init.m_useCollision = 0;
-	init.m_unk0x279fc = second;
-	init.m_unk0x27a00 = span * 0.7f + p_a;
-	m_unk0xa0 = new cUniqueBricks((sObjectDesc*) &noNameDesc, &init);
+	sGmBricksDesc bricks(noNameDesc, g_uniqueBricksFile,
+		sFileName(g_unk0x553888), sFileName(g_unk0x553888));
+	bricks.m_unk0x1e0 = (void**) players;
+	bricks.m_unk0x1e4 = g_gmData->m_unk0x18;
+	bricks.m_unk0x1e8 = 0;
+	bricks.m_unk0x1ec = 0;
+	bricks.m_unk0x1f0 = 0;
+	bricks.m_useCollision = 0;
+	bricks.m_unk0x279fc = second;
+	bricks.m_unk0x27a00 = span * 0.7f + p_a;
+	m_unk0xa0 = new cUniqueBricks((sObjectDesc*) &bricks, (sUniqueBricksInit*) bricks.m_name0x60);
 	m_unk0xa0->FUN_004a2f10();
 	m_unk0x98->FUN_00460190(g_gmData->m_unk0x0c);
 	m_unk0xd4->FUN_00502a10(span * 0.75f + p_a);
