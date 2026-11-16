@@ -223,7 +223,8 @@ void cAIObject0x445ef0::FUN_00446410()
 // FUNCTION: LEGORACERS2 0x446420
 void cAIObject0x445ef0::FUN_00446420(float p_time)
 {
-	if (*(unsigned int*) FUN_0044a4f0(0) & 0x100) {
+	sAIInput in = *FUN_0044a4f0(0);
+	if (in.m_bit0) {
 		FUN_00446380(7);
 	}
 
