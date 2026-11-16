@@ -16,19 +16,8 @@ inline void cBonusAIObject::VTable0x6c() { ((cCarAIObject*) this)->cCarAIObject:
 inline void cBonusAIObject::VTable0x68() { ((cAIAgent*) this)->cAIAgent::VTable0x68(); }
 inline void cBonusAIObject::FUN_004b6fa0() { ((sAIAgent*) this)->FUN_004b6fa0(); }
 inline int cBonusAIObject::FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c) { return ((sAIAgent*) this)->FUN_004b73d0(p_a, p_b, p_c); }
-inline void cBonusAIPaths::FUN_004b6230(sBonusAITrack** p_track, int* p_index, sVec3* p_pos, sVec3* p_dir, int p_a, int p_b, int p_c)
-{
-	((cAISupervisor*) this)->FUN_004b6230((cAISection**) p_track, p_index, (float*) p_pos, (float*) p_dir, p_a, p_b, p_c);
-}
-inline void cBonusAIPaths::FUN_004b6930(sBonusAITrack** p_track, int* p_index, sVec3* p_pos)
-{
-	((cAISupervisor*) this)->FUN_004b6930((cAISection**) p_track, p_index, (float*) p_pos);
-}
-
-inline void cBonusAIPaths::FUN_004b67f0(sBonusAITrack** p_track, int* p_index, sVec3* p_pos, int p_forward, sVec3* p_out, int p_a6, sVec3 p_dir)
-{
-	((cAISupervisor*) this)->FUN_004b67f0((cAISection**) p_track, p_index, (float*) p_pos, p_forward, (float*) p_out, p_a6, p_dir);
-}
+// m_unk0x60 is the cAISupervisor (aitrack.h): its path calls are made on it directly, as the original's argument
+// order shows (the pushes come before the GetPos call; an inline forwarding wrapper evaluated GetPos first).
 
 // Unit 0x454be0 - 0x455ae0. 0x454be0 / 0x454bf0 are the maths.h initialiser; 0x454c00 .. 0x454c80
 // are the dynamic initialisers of the globals below.
@@ -132,7 +121,8 @@ int cBonusAIObject::VTable0x18(float p_time)
 			dir.m_y = fy;
 			float fz = m->m_m[2][2];
 			dir.m_z = fz;
-			m_unk0x60->FUN_004b6230(&m_unk0x68, &m_unk0x6c, m_unk0x58->m_body.VTable0x14(), &dir, 1, 0, 0);
+			((cAISupervisor*) m_unk0x60)->FUN_004b6230((cAISection**) &m_unk0x68, &m_unk0x6c,
+													   (float*) m_unk0x58->m_body.VTable0x14(), (float*) &dir, 1, 0, 0);
 		}
 		else {
 			sVec3 v = m_unk0x58->m_unk0x118;
@@ -163,7 +153,8 @@ int cBonusAIObject::VTable0x18(float p_time)
 		if (m_unk0x260 == 0) {
 			m_unk0x258 -= p_time;
 			if (m_unk0x258 < 0.0f) {
-				m_unk0x60->FUN_004b6930(&m_unk0x68, &m_unk0x6c, m_unk0x58->m_body.VTable0x14());
+				((cAISupervisor*) m_unk0x60)->FUN_004b6930((cAISection**) &m_unk0x68, &m_unk0x6c,
+														   (float*) m_unk0x58->m_body.VTable0x14());
 				m_unk0x260 = 1;
 			}
 		}
@@ -182,6 +173,27 @@ int cBonusAIObject::VTable0x18(float p_time)
 // target direction), the angle between that and the car's heading (scaled to -1 .. 1 over 90
 // degrees, signed by which side the target is on), corrects it by how far the car is to either side
 // of the current node's line, sets the control bits and writes the steering axis (-127 .. 127).
+// 90.0 from the engine pool (0x531938): read through memory, so (pi * (1/180)) * 90 is not folded to pi / 2.
+extern const float g_unk0x531938;
+
+// Dot and horizontal length as the original evaluates them (z first).
+inline float FUN_inline_BonusDot(const sVec3& p_a, const sVec3& p_b)
+{
+	return p_a.m_z * p_b.m_z + p_a.m_x * p_b.m_x + p_a.m_y * p_b.m_y;
+}
+
+inline float FUN_inline_BonusLenXZ(const sVec3& p_v)
+{
+	return p_v.m_z * p_v.m_z + p_v.m_x * p_v.m_x;
+}
+
+inline void FUN_inline_BonusPerp(sVec3& p_out, sVec3 p_dir, float p_k)
+{
+	p_out.m_y = 0.0f;
+	p_out.m_z = p_k - p_dir.m_x;
+	p_out.m_x = p_dir.m_z - p_k;
+}
+
 // FUNCTION: LEGORACERS2 0x455070
 void cBonusAIObject::FUN_00455070(float p_time)
 {
@@ -191,66 +203,55 @@ void cBonusAIObject::FUN_00455070(float p_time)
 	sVec3 heading;
 	if (m_unk0x260 == 1) {
 		m = m_unk0x58->m_body.VTable0x18();
-		sVec3 fwd;
-		fwd.m_x = m->m_m[0][2];
-		fwd.m_y = m->m_m[1][2];
-		fwd.m_z = m->m_m[2][2];
-		m_unk0x60->FUN_004b67f0(&m_unk0x68, &m_unk0x6c, m_unk0x58->m_body.VTable0x14(), 1, &target, 0, fwd);
+		((cAISupervisor*) m_unk0x60)->FUN_004b67f0((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14(), 1, (float*) &target, 0, FUN_inline_Vec3(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]));
 	}
 	else {
 		target = m_unk0x278;
 	}
 
 	m = m_unk0x58->m_body.VTable0x18();
-	heading.m_x = m->m_m[0][2];
-	heading.m_y = m->m_m[1][2];
-	heading.m_z = m->m_m[2][2];
+	heading.FUN_inline_Set(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]);
 	heading.m_y = 0.0f;
 	target.m_y = 0.0f;
-	if (target.m_z * target.m_z + target.m_x * target.m_x < 0.001f) {
+	if (FUN_inline_BonusLenXZ(target) < 0.001f) {
 		target = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
-	if (heading.m_z * heading.m_z + heading.m_x * heading.m_x < 0.001f) {
+	if (FUN_inline_BonusLenXZ(heading) < 0.001f) {
 		heading = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}
 	heading.FUN_004a4c80();
 	target.FUN_004a4c80();
-	float dot = target.m_z * heading.m_z + target.m_x * heading.m_x + target.m_y * heading.m_y;
-	if (dot > 1.0f) {
-		dot = 1.0f;
+	float steer = FUN_inline_BonusDot(target, heading);
+	if (steer > 1.0f) {
+		steer = 1.0f;
 	}
-	else if (dot < -1.0f) {
-		dot = -1.0f;
+	else if (steer < -1.0f) {
+		steer = -1.0f;
 	}
-	volatile float k90 = 90.0f; // keeps (pi * (1/180)) * 90 unfolded, like the original (folding gives pi * 0.5)
-	float steer = (float) (acos(dot) / ((g_pi * 0.0055555557f) * k90));
+	steer = (float) (acos(steer) / ((g_pi * 0.0055555557f) * g_unk0x531938));
 
 	m = m_unk0x58->m_body.VTable0x18();
-	heading.m_x = m->m_m[0][0];
-	heading.m_y = m->m_m[1][0];
-	heading.m_z = m->m_m[2][0];
+	heading.FUN_inline_Set(m->m_m[0][0], m->m_m[1][0], m->m_m[2][0]);
 	heading.m_y = 0.0f;
-	if (heading.m_z * heading.m_z + heading.m_x * heading.m_x < 0.001f) {
+	if (FUN_inline_BonusLenXZ(heading) < 0.001f) {
 		heading = FUN_inline_Vec3(1.0f, 0.0f, 0.0f);
 	}
 	heading.FUN_004a4c80();
-	if (target.m_z * heading.m_z + target.m_x * heading.m_x + target.m_y * heading.m_y < 0.0f) {
+	if (FUN_inline_BonusDot(target, heading) < 0.0f) {
 		steer = -steer;
 	}
 
 	if (m_unk0x260 == 1) {
-		sVec3 toNode = node->m_pos;
-		toNode -= *m_unk0x58->m_body.VTable0x14();
-		toNode.m_y = 0.0f;
+		heading = node->m_pos;
+		heading -= *m_unk0x58->m_body.VTable0x14();
+		heading.m_y = 0.0f;
 		sVec3 side;
-		side.m_x = node->m_dir.m_z - g_unk0x52f2f0;
-		side.m_y = 0.0f;
-		side.m_z = g_unk0x52f2f0 - node->m_dir.m_x;
+		FUN_inline_BonusPerp(side, node->m_dir, g_unk0x52f2f0);
 		side.FUN_004a4c80();
-		float lateral = side.m_z * toNode.m_z + side.m_x * toNode.m_x + side.m_y * toNode.m_y;
+		float lateral = FUN_inline_BonusDot(side, heading);
 		if (lateral >= 0.0f) {
 			float t = lateral / node->m_unk0x18;
-			steer = steer + (t - k_unk0x531fb8 * t);
+			steer = (t - k_unk0x531fb8 * t) + steer;
 		}
 		else {
 			float t = -lateral / node->m_unk0x1c;
@@ -260,17 +261,16 @@ void cBonusAIObject::FUN_00455070(float p_time)
 		m_unk0x5c.SetBit0(1);
 		m_unk0x5c.SetBit2(0);
 		m_unk0x258 = 0;
-		if (m_unk0x254 < m_unk0x264) {
+		if (m_unk0x264 > m_unk0x254) {
 			m_unk0x5c.SetBit1(1);
 		}
 	}
 
 	if (m_unk0x58->m_unk0x1d8 == 0) {
-		p_time = p_time + m_unk0x268;
-		m_unk0x268 = p_time;
-		if (k_unk0x531fc0 < p_time) {
-			m_unk0x5c.SetBit1(1);
+		m_unk0x268 = p_time + m_unk0x268;
+		if (m_unk0x268 > k_unk0x531fc0) {
 			steer = 0.0f;
+			m_unk0x5c.SetBit1(1);
 		}
 	}
 	else {

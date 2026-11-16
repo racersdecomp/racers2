@@ -36,6 +36,7 @@ const float g_unk0x52f440 = 3.0f;
 const float g_unk0x52f7a4 = -0.25f;
 const float g_unk0x52f89c = 255.0f;
 const float g_unk0x52fb14 = -0.5f;
+extern const float g_unk0x531938 = 90.0f; // bonusai.cpp
 
 // cOverlayText::VTable0x08's pulse (alpha = sin(...) * 95 + 160) reads these through memory (fmul/fadd dword):
 // they are overlay.cpp's own .rdata, right after cOverlayManager's vftable. Defined here (not in overlay.cpp) so

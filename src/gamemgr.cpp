@@ -1050,7 +1050,12 @@ void cGameManager::FUN_004095b0()
 // FUNCTION: LEGORACERS2 0x4095e0
 void cGameManager::FUN_004095e0()
 {
-	m_unk0xdc->FUN_0049b190(sName24(m_unk0x84->m_unk0xe8 ? "Explore" : "Foyer"), 1);
+	if (m_unk0x84->m_unk0xe8) {
+		m_unk0xdc->FUN_0049b190(sName24("Explore"), 1);
+	}
+	else {
+		m_unk0xdc->FUN_0049b190(sName24("Foyer"), 1);
+	}
 	m_unk0xd4->FUN_00502a10(0.25f);
 	m_unk0xd4->FUN_004339e0(0);
 	m_unk0xdc->FUN_0049b340(0.25f, 0.8f);

@@ -97,6 +97,10 @@ class Obj:
         return self.data[sec.ptr:sec.ptr + sec.size]
 
     def function(self, mangled):
+        """-> (bytes, relocs, section) of one function. In a COMDAT section (/O2 = /Gy) that is the whole section.
+        In a shared .text section (the build's /Ox /Gf: no /Gy, perfB) the function runs from its symbol to the next
+        function symbol of the section (its jump tables included); relocation offsets are relative to the function
+        start, and `self.fn_offset(mangled)` gives its offset inside the section (needed for section-relative targets)."""
         s = self.by_name.get(mangled)
         if s is None or s.secnum <= 0:
             return None
@@ -104,10 +108,58 @@ class Obj:
         if not sec.name.startswith(".text"):
             return None
         body = self.section_bytes(sec)
-        if s.value:
-            body = body[s.value:]
-        relocs = [(va - s.value, t, sym) for va, t, sym in sec.relocs if va >= s.value]
+        end = self._fn_end(s, sec)
+        body = body[s.value:end]
+        relocs = [(va - s.value, t, sym) for va, t, sym in sec.relocs if s.value <= va < end]
         return body, relocs, sec
+
+    def _fn_end(self, s, sec):
+        if sec.is_comdat:
+            return sec.size
+        if not hasattr(self, "_starts"):
+            st = {}
+            for x in self.symbols.values():
+                if x.sclass in (2, 3) and x.secnum > 0 and x.name and not x.name.startswith(".") and \
+                        (x.type & 0x20 or not x.name.startswith("$")):
+                    st.setdefault(x.secnum, set()).add(x.value)
+            self._starts = {k: sorted(v) for k, v in st.items()}
+        for v in self._starts.get(sec.index, ()):
+            if v > s.value:
+                return v
+        return sec.size
+
+    def fn_offset(self, mangled):
+        s = self.by_name.get(mangled)
+        return s.value if s is not None else 0
+
+    def proc_lengths(self):
+        """{symbol name: code length} from the CodeView S_LPROC32/S_GPROC32 records of every .debug$S section (the
+        same length the linker writes into the PDB, which is what reccmp uses as our function's size; excludes the
+        jump tables and padding that follow the code). Empty when the object has no CV (/Z7) symbols."""
+        if hasattr(self, "_proclen"):
+            return self._proclen
+        out = {}
+        for sec in self.sections[1:]:
+            if sec.name != ".debug$S" or sec.chars & 0x80:
+                continue
+            b = self.section_bytes(sec)
+            if len(b) < 4 or struct.unpack_from("<I", b, 0)[0] not in (1, 2):
+                continue
+            secrel = {va: sym for va, t, sym in sec.relocs if t == 0x0B}
+            off = 4
+            while off + 4 <= len(b):
+                ln, typ = struct.unpack_from("<HH", b, off)
+                if ln < 2:
+                    break
+                if typ in (0x100a, 0x100b, 0x110e, 0x110f):   # S_L/GPROC32_ST (VC6), S_L/GPROC32
+                    plen_at, off_at = off + 4 + 12, off + 4 + 28
+                    if off_at + 4 <= len(b):
+                        sym = secrel.get(off_at)
+                        if sym is not None and sym.name:
+                            out.setdefault(sym.name, struct.unpack_from("<I", b, plen_at)[0])
+                off += 2 + ln
+        self._proclen = out
+        return out
 
     def text_symbols(self):
         """Names of function symbols defined in .text sections."""

@@ -44,6 +44,16 @@ DENY_EXT = {'exe', 'dll', 'iso', 'mip', 'md2', 'aif', 'aiff', 'bcd', 'gtc', 'mp3
 BIG = 500 * 1024
 
 
+_LAP = [time.time()]
+
+
+def lap(name):
+    """phase timing (perfB): `[SHIP-TIME] <phase> <s>` since the previous lap"""
+    now = time.time()
+    print('  [SHIP-TIME] %-28s %6.1f s' % (name, now - _LAP[0]), flush=True)
+    _LAP[0] = now
+
+
 def run(cmd, cwd=None, check=True, **kw):
     p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, errors='replace', **kw)
     if check and p.returncode:
@@ -175,6 +185,7 @@ def main():
             print(d[1])
             return d[0]
     t0 = time.time()
+    _LAP[0] = t0
     print('ship %s (%s)' % (refs[0], sha[:10]), flush=True)
     if not os.path.isdir(VERIFY):
         git('worktree', 'add', '--detach', VERIFY, sha)
@@ -200,18 +211,26 @@ def main():
             print(''.join(open(os.path.join(VERIFY, 'ship_cmp.txt'), errors='replace').readlines()[-15:]))
             return 1
         print('  build %d s' % (time.time() - t0), flush=True)
+        lap('checkout + clean build')
     cache = os.path.join(NOTES, 'reccmp_cache', sha + '.json')
     os.makedirs(os.path.dirname(cache), exist_ok=True)
     tmp = cache + '.tmp'
     if os.path.exists(tmp):
         os.remove(tmp)
-    run(['reccmp-reccmp', '--target', 'LEGORACERS2', '--json', tmp, '--silent'], cwd=bdir, check=False)
+    tr = time.time()
+    fr = os.path.join(ROOT, 'tools', 'reccmp_fresh.py')
+    if not nobuild and os.path.exists(fr) and run([sys.executable, fr, bdir, VERIFY, '--copy-to', tmp], check=False).returncode == 0:
+        print('  reccmp: reused the JSON of the clean build (tools/reccmp_fresh.py)', flush=True)   # perfB: no 2nd run
+    else:
+        run(['reccmp-reccmp', '--target', 'LEGORACERS2', '--json', tmp, '--silent'], cwd=bdir, check=False)
+        print('  reccmp %d s' % (time.time() - tr), flush=True)
     if not os.path.exists(tmp):
         print('ship FAIL: reccmp produced no JSON')
         return 1
     os.replace(tmp, cache)
     with open(cache, 'rb') as s, open(os.path.join(NOTES, 'reccmp.json'), 'wb') as d:
         d.write(s.read())
+    lap('reccmp')
     doc, cur = funcs(cache)
     implemented = sum(1 for x in doc['data'] if x.get('type') == 1 and not x.get('stub'))
     annotated = doc.get('function_count', 0)
@@ -242,6 +261,7 @@ def main():
     if sc.returncode:
         fails.append('sizecheck: function(s) at 100%% fail the independent full-extent test (tools/sizecheck.py): %s' %
                      '; '.join(l.strip() for l in sc_lines if ' FAIL ' in l or l.strip().startswith('FAIL'))[:600])
+    lap('regression + sizecheck')
     bad = check_tracked(sha)
     if bad:
         fails.append('tracked non-code / oversized files: %s' % ', '.join(bad[:8]))
@@ -253,7 +273,8 @@ def main():
             and os.environ.get('LR2_RTGATE', '1') != '0' and not nobuild:
         tg = time.time()
         with open(os.path.join(VERIFY, 'ship_rtgate.txt'), 'w') as f:
-            r = subprocess.run(['bash', 'tools/rtgate.sh'], cwd=VERIFY, stdout=f, stderr=subprocess.STDOUT,
+            # --ship (perfA): + the real-clock race (the path a player uses) and a fresh check of the cached reference
+            r = subprocess.run(['bash', 'tools/rtgate.sh', '--ship'], cwd=VERIFY, stdout=f, stderr=subprocess.STDOUT,
                                env=dict(os.environ, LR2_SHARED=SHARED, LR2_CPU_CLASS='game'))
         tail = ''.join(open(os.path.join(VERIFY, 'ship_rtgate.txt'), errors='replace').readlines()[-8:])
         print('  rtgate %s in %d s (%s)' % ({0: 'PASS', 1: 'FAIL', 2: 'NO VERDICT'}.get(r.returncode, r.returncode),
@@ -263,6 +284,7 @@ def main():
         elif r.returncode:
             print(tail)
 
+    lap('tracked files + rtgate')
     # dashboard datasets (progress_data writes notes/progress/*.json from notes/reccmp.json)
     run([sys.executable, os.path.join(ROOT, 'tools', 'progress_data.py')], env=env, check=False)
     exact = None
@@ -290,9 +312,12 @@ def main():
             print('    ' + l)
         return 1
     run([sys.executable, os.path.join(ROOT, 'tools', 'progress_history.py')], env=env, check=False)
+    lap('progress data + history')
     if push and not do_push(sha, ledger, entry, env):
         return 1
+    lap('push')
     post_hook(sha, push)
+    lap('post-ship hook')
     print('ship OK %s in %d s%s' % (sha[:7], time.time() - t0, ' (pushed to origin main)' if push else ' (not pushed; use --push)'))
     return 0
 
