@@ -895,9 +895,11 @@ not an `if` chain. [S]
 
 ### 6.10 What the large-function rewrites added (2026-11-16)
 
-A day of structural rewrites of 1-2 KB functions (about forty functions, most raised by 20-60 points),
-the compiler investigations behind them (register allocator, inliner) and the runtime traces
-refined the picture above. Tags as before; addresses are the original's.
+A day of structural rewrites of large functions (a few dozen of 1-2 KB, most raised by tens of
+points but few to byte identity), the compiler investigations behind them (register allocator,
+inliner) and the runtime traces refined the picture above. Tags as before: most of these functions
+are near-matches, so their observations are **[W]** unless a cited function is byte-identical;
+addresses are the original's.
 
 - **More code went through small inline helpers than a decompiler suggests.** The inliner's budget
   arithmetic, read from the compiler and reproduced on it, lets the original's cuts be inverted:
@@ -910,57 +912,61 @@ refined the picture above. Tags as before; addresses are the original's.
   "Set"-style helpers taking floats by value were used throughout, including in engine code, and
   the same helper is inlined early in a long function and called late (render-state setter: 19
   sites expanded, then calls, 0x4adba0; a source-setting helper expanded in one case and called in
-  the next, 0x4e0560). **[S]** for the cut points that now match, **[W]** for the counts.
+  the next, 0x4e0560). **[S]** for 0x4adba0, whose cut now matches exactly; **[W]** for the counts.
 - **One temporary per assignment.** Vector, colour, name and description values are built as
   by-value temporaries at each use, including inside argument lists, and each such temporary has
   its own stack slot; frame sizes of the original are reproduced only with that (0x40bb20, 0x4060b0,
   0x46f130). Description records are built from one header temporary and copied wholesale into
-  their own slot (0x407250, 0x408bf0, 0x409950). **[S]**
+  their own slot (0x407250, 0x408bf0, 0x409950). [W] here; the same habit is [S] in section 6.7.
 - **Scope shapes the frame.** Locals are declared in the block that uses them; inner blocks sit
   below the enclosing scope and sibling blocks overlap, and several originals only reproduce with a
   stretch of code in its own `{ }` or `else` block (0x46f130, 0x4c6fe0, 0x4de990, 0x4525b0).
-  Declaration order inside one scope does not show in the code. **[S]**
+  Declaration order inside one scope does not show in the code. [W]
 - **Shared exits.** Long state functions keep a result variable and leave through one exit; in some
-  the result is reloaded from its stack slot at every exit, which reproduces only when every return
-  jumps to one shared `return result` at the bottom (front-end accept handler 0x420d30, HUD update
-  0x430300). Pairs of calls differing in one argument are written as two calls in an if/else that
-  the compiler tail-merges, not as one call with a conditional argument (0x41b0d0). In at least one
-  AI function a branch jumps into the middle of another branch's tail, which our first
-  transcription got wrong (0x456a00). **[S]**
+  the result is reloaded from its stack slot at every exit (front-end accept handler 0x420d30, HUD
+  update 0x430300). In our reconstruction that reload appears when every return jumps to one shared
+  `return result` at the bottom; what the original wrote is unknown (`goto` is rare in matched code,
+  section 6.1), so this is a reconstruction device, not a claim about their text. [W] Pairs of calls
+  differing in one argument are written as two calls in an if/else that the compiler tail-merges,
+  not as one call with a conditional argument (0x41b0d0). **[S]** In at least one AI function a
+  branch jumps into the middle of another branch's tail, which our first transcription got wrong
+  (0x456a00). **[B]**
 - **Switch layout.** Case bodies were written in an order of their own, not sorted by value, and the
   jump tables follow the written order (0x428650, 0x41d360, 0x4b86f0); labels are written one per
   case even when bodies are equal; the default is often absent, and in one renderer function an
-  unassigned local is read for the missing default (0x4deff0). Two-way choices between constants
-  are switches with an empty case and a default (0x4f54a0). **[S]**
+  unassigned local is read for the missing default (0x4deff0, **[S]**). Two-way choices between
+  constants are switches with an empty case and a default (0x4f54a0). [W] for the rest.
 - **Loops share counters.** One counter is declared at the top and reused by consecutive loops;
   a later loop often continues from where the previous one stopped (0x428650). Loop bounds are
-  members or globals re-read every iteration. **[S]**
+  members or globals re-read every iteration. [W] (0x428650 is at 98%)
 - **Globals and members are never cached.** The rewrites confirmed the earlier statistic directly:
   a 1 KB set-up function reads one global pointer 23 times, and caching it in a local makes the
-  match worse (0x428650, 0x420d30, 0x46f130). **[S]**
+  match worse (0x428650, 0x420d30, 0x46f130). **[B]** for the loads, [W] for the source form.
 - **Assembly copy and fill blocks.** Besides the float-to-int helper, engine functions contain
   hand-written copy and zero-fill blocks (a dword `rep movs`/`rep stos` guarded by `jecxz`,
   followed by the byte remainder), written as small macros used inline; they account for the frame
-  pointer in functions without any float conversion (0x4c9fa0, 0x4da5e0, 0x4f3100, 0x500580). **[S]**
+  pointer in functions without any float conversion (0x4c9fa0, 0x4da5e0, 0x4f3100, 0x500580). **[B]**
+  for the instructions, [W] for the macro form.
 - **Function-local statics** hold constant tables built by small constructors (a 21-entry colour
   table in the sun-flare unit, 0x46ec10, with an empty destructor registered at exit) and scratch
-  quaternions in the minifig code (0x43f9b0). **[S]**/[W]
-- **Per-unit definitions.** A mesh constructor and a small destructor are inline in every unit but
-  one, where they are compiled out of line (0x440980 in the car unit; the mesh constructor in the
-  model unit); the original evidently compiled one definition two ways, by a unit-level setting or
-  by the inliner's budget. [W]
+  quaternions in the minifig code (0x43f9b0). [W]
+- **Per-unit definitions.** A small destructor is inline in every unit except the car unit, where
+  it is compiled out of line (0x440980); a mesh constructor is called out of line from array `new`
+  in three units (model, AI track, spline) and inlined elsewhere. The original evidently compiled
+  one definition two ways, by a unit-level setting or by the inliner's budget. [W]
 - **Floats: grouping was chosen by hand and matters.** About forty physics, wheel, AI and
   collision functions on the race path needed the original's exact grouping of sums (for example
   `(z*z + y*y) + x*x` in one function and `(x*x + z*z) + y*y` in its neighbour); with them in place
   a traced race and the attract-mode demo run identically to the original for their whole length.
   The grouping differs from function to function, so it reflects the authors' writing, not a
-  macro. Window macros `max`/`min` are nested with their arguments re-evaluated (0x46f130). **[S]**
+  macro. Window macros `max`/`min` are nested with their arguments re-evaluated (0x46f130).
+  **[B]** (traced behaviour) / [W] (source form)
 - **Data is bigger than its first use suggests.** Several tables and objects turned out longer than
   the code first seen implied (an AI tuning table of eight rows, a save buffer whose "separate
   globals" are fields, an object four bytes larger than its constructor writes). **[B]**
 - **Leftovers are real.** Dead accumulators, arrays written and never read, a stack array's address
   stored in a long-lived object (0x408bf0), and explicit null tests of an element's address that
-  can never fail (0x4b1150) are all in the shipped code. **[S]**
+  can never fail (0x4b1150, **[S]**) are all in the shipped code. [W] for the others.
 
 ## 7. Class-level idioms
 

@@ -877,22 +877,22 @@ int cHud::VTable0x18(float p_time)
 		if (g_unk0x554450 == 4) {
 			if (race->m_state == 1) {
 				if (race->m_unk0x6c->m_state <= 2) {
-					goto done;
+					goto finish;
 				}
 			}
 			else if (race->m_state != 2) {
-				goto done;
+				goto finish;
 			}
 		}
 		m_unk0x5c = 0;
 		if (race != 0 && race->m_unk0x60 != 0) {
 			m_unk0x58 = 6;
 			FUN_0042f620();
-			goto done;
+			goto finish;
 		}
 		m_unk0x58 = 1;
 		FUN_0042f620();
-		goto done;
+		goto finish;
 	}
 	case 1:
 		m_unk0x5c = p_time + m_unk0x5c;
@@ -921,7 +921,7 @@ int cHud::VTable0x18(float p_time)
 				}
 			}
 		}
-		goto done;
+		goto finish;
 	case 2:
 		m_unk0x5c = p_time + m_unk0x5c;
 		if (m_manager->m_unk0x3d0 == 0 && g_unk0x554450 == 4) {
@@ -994,10 +994,10 @@ int cHud::VTable0x18(float p_time)
 		break;
 	case 6:
 		if (m_manager->m_unk0x3d0 != 0) {
-			goto done;
+			goto finish;
 		}
 		if (m_unk0x68->m_lap <= g_unk0x53e3c0->m_unk0x14) {
-			goto done;
+			goto finish;
 		}
 		FUN_00432d90();
 		m_unk0x58 = 4;
@@ -1040,10 +1040,12 @@ int cHud::VTable0x18(float p_time)
 		}
 		break;
 	default:
-		goto done;
+		goto finish;
 	}
 	result = 1;
-done:
+	// match-only: every exit jumps here so that VC6 reloads `result` from its stack slot at each exit,
+	// as the original does (a direct `return result;` is constant-propagated). Was a volatile device.
+finish:
 	return result;
 }
 
