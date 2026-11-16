@@ -47,101 +47,99 @@ cUnk0x505300::cUnk0x505300()
 // FUNCTION: LEGORACERS2 0x505370
 void cUnk0x505300::FUN_00505370(float* p_dir, float* p_out)
 {
-	float* f = (float*) this;
-	float a = *p_dir * f[3] + (f[5] * p_dir[2] + f[4] * p_dir[1]);
-	float b = *p_dir * f[6] + (f[8] * p_dir[2] + f[7] * p_dir[1]);
-	float c = *p_dir * f[9] + (f[11] * p_dir[2] + f[10] * p_dir[1]);
+	sVec3* dir = (sVec3*) p_dir;
+	float a = dir->m_x * m_axis[0].m_x + (m_axis[0].m_z * dir->m_z + m_axis[0].m_y * dir->m_y);
+	float b = dir->m_x * m_axis[1].m_x + (m_axis[1].m_z * dir->m_z + m_axis[1].m_y * dir->m_y);
+	float c = dir->m_x * m_axis[2].m_x + (m_axis[2].m_z * dir->m_z + m_axis[2].m_y * dir->m_y);
 
 	if (a < -0.05f) {
-		a = f[12];
+		a = m_half.m_x;
 	}
 	else if (a > 0.05f) {
-		a = -f[12];
+		a = -m_half.m_x;
 	}
 	else {
 		a = 0.0f;
 	}
 	if (b < -0.05f) {
-		b = f[13];
+		b = m_half.m_y;
 	}
 	else if (b > 0.05f) {
-		b = -f[13];
+		b = -m_half.m_y;
 	}
 	else {
 		b = 0.0f;
 	}
 	if (c < -0.05f) {
-		c = f[14];
+		c = m_half.m_z;
 	}
 	else if (c > 0.05f) {
-		c = -f[14];
+		c = -m_half.m_z;
 	}
 	else {
 		c = 0.0f;
 	}
 
-	p_out[0] = f[0];
-	p_out[1] = f[1];
-	p_out[2] = f[2];
-	p_out[0] = a * f[3] + p_out[0];
-	p_out[1] = a * f[4] + p_out[1];
-	p_out[2] = a * f[5] + p_out[2];
-	p_out[0] = b * f[6] + p_out[0];
-	p_out[1] = b * f[7] + p_out[1];
-	p_out[2] = b * f[8] + p_out[2];
-	p_out[0] = c * f[9] + p_out[0];
-	p_out[1] = c * f[10] + p_out[1];
-	p_out[2] = c * f[11] + p_out[2];
+	sVec3* out = (sVec3*) p_out;
+	*out = m_centre;
+	out->m_x = a * m_axis[0].m_x + out->m_x;
+	out->m_y = a * m_axis[0].m_y + out->m_y;
+	out->m_z = a * m_axis[0].m_z + out->m_z;
+	out->m_x = b * m_axis[1].m_x + out->m_x;
+	out->m_y = b * m_axis[1].m_y + out->m_y;
+	out->m_z = b * m_axis[1].m_z + out->m_z;
+	out->m_x = c * m_axis[2].m_x + out->m_x;
+	out->m_y = c * m_axis[2].m_y + out->m_y;
+	out->m_z = c * m_axis[2].m_z + out->m_z;
 }
 
 // FUNCTION: LEGORACERS2 0x5054d0
 void cUnk0x505300::FUN_005054d0(float* p_dir, float* p_out)
 {
-	float* f = (float*) this;
-	float a = *p_dir * f[3] + (f[5] * p_dir[2] + f[4] * p_dir[1]);
-	float b = *p_dir * f[6] + (f[8] * p_dir[2] + f[7] * p_dir[1]);
-	float c = *p_dir * f[9] + (f[11] * p_dir[2] + f[10] * p_dir[1]);
+	sVec3* dir = (sVec3*) p_dir;
+	float a = dir->m_x * m_axis[0].m_x + (m_axis[0].m_z * dir->m_z + m_axis[0].m_y * dir->m_y);
+	float b = dir->m_x * m_axis[1].m_x + (m_axis[1].m_z * dir->m_z + m_axis[1].m_y * dir->m_y);
+	float c = dir->m_x * m_axis[2].m_x + (m_axis[2].m_z * dir->m_z + m_axis[2].m_y * dir->m_y);
 
 	if (a < -0.05f) {
-		a = -f[12];
+		a = -m_half.m_x;
 	}
 	else if (a > 0.05f) {
-		a = f[12];
+		a = m_half.m_x;
 	}
 	else {
 		a = 0.0f;
 	}
 	if (b < -0.05f) {
-		b = -f[13];
+		b = -m_half.m_y;
 	}
 	else if (b > 0.05f) {
-		b = f[13];
+		b = m_half.m_y;
 	}
 	else {
 		b = 0.0f;
 	}
 	if (c < -0.05f) {
-		c = -f[14];
+		c = -m_half.m_z;
 	}
 	else if (c > 0.05f) {
-		c = f[14];
+		c = m_half.m_z;
 	}
 	else {
 		c = 0.0f;
 	}
 
-	p_out[0] = f[0];
-	p_out[1] = f[1];
-	p_out[2] = f[2];
-	p_out[0] = a * f[3] + p_out[0];
-	p_out[1] = a * f[4] + p_out[1];
-	p_out[2] = a * f[5] + p_out[2];
-	p_out[0] = b * f[6] + p_out[0];
-	p_out[1] = b * f[7] + p_out[1];
-	p_out[2] = b * f[8] + p_out[2];
-	p_out[0] = c * f[9] + p_out[0];
-	p_out[1] = c * f[10] + p_out[1];
-	p_out[2] = c * f[11] + p_out[2];
+	sVec3* out = (sVec3*) p_out;
+	*out = m_centre;
+	out->m_x = a * m_axis[0].m_x + out->m_x;
+	out->m_y = a * m_axis[0].m_y + out->m_y;
+	out->m_z = a * m_axis[0].m_z + out->m_z;
+	out->m_x = b * m_axis[1].m_x + out->m_x;
+	out->m_y = b * m_axis[1].m_y + out->m_y;
+	out->m_z = b * m_axis[1].m_z + out->m_z;
+	out->m_x = c * m_axis[2].m_x + out->m_x;
+	out->m_y = c * m_axis[2].m_y + out->m_y;
+	out->m_z = c * m_axis[2].m_z + out->m_z;
 }
 
 // The sign bit of a float (the original passes the float through a stack slot).
@@ -612,6 +610,10 @@ void sUnk0x5069e0Obj::FUN_005069e0(sUnk0x4faea0Arg* p_out)
 	o[3] = sqrtf(f[14] * f[14] + f[13] * f[13] + f[12] * f[12]);
 }
 
+// 0x506a30 / 0x506b90: the extent sums are UNPARENTHESISED on purpose. VC6 regroups them to the original's
+// (a0 + a2) + a1 only in this spelling (member access, no `float* f` view; explicit parentheses put the three
+// Abs expansions in the wrong order). The grouping is behaviour: after ANY change to these two functions or to
+// FUN_inline_AbsBits run tools/fporder.py 0x506a30 0x506b90 (must report 0 only-in-orig / 0 only-in-ours).
 // FUNCTION: LEGORACERS2 0x506a30
 void cUnk0x505300::FUN_00506a30(sVec3* p_out)
 {
@@ -817,24 +819,21 @@ int sUnk0x5071c0::FUN_005071c0(cUnk0x505300* p_box, sContact* p_out)
 		return 0;
 	}
 
-	sVec3* n = &p_out->m_unk0x0c;
-	if (m_d == 0 || m_c == 0) {
-		*n = m_a->m_unk0x0c;
-		*n += m_b->m_unk0x0c;
+	if (m_d != 0 && m_c != 0) {
+		p_out->m_unk0x0c = m_c->m_normal;
+		p_out->m_unk0x0c += m_d->m_normal;
 	}
 	else {
-		*n = m_c->m_normal;
-		n->m_x = m_d->m_normal.m_x + n->m_x;
-		n->m_y = m_d->m_normal.m_y + n->m_y;
-		n->m_z = m_d->m_normal.m_z + n->m_z;
+		p_out->m_unk0x0c = m_a->m_unk0x0c;
+		p_out->m_unk0x0c += m_b->m_unk0x0c;
 	}
-	float len = FUN_inline_Len3(n->m_x, n->m_y, n->m_z);
+	float len = FUN_inline_Len3(p_out->m_unk0x0c.m_x, p_out->m_unk0x0c.m_y, p_out->m_unk0x0c.m_z);
 	if (len < 1e-4f) {
 		return 0;
 	}
-	*n *= 1.0f / len;
-	*n *= -1.0f;
-	p_out->m_unk0x18 = *n;
-	p_out->m_unk0x24 = p_box->FUN_00506cf0((float*) p_out, (float*) n);
+	p_out->m_unk0x0c *= 1.0f / len;
+	p_out->m_unk0x0c *= -1.0f;
+	p_out->m_unk0x18 = p_out->m_unk0x0c;
+	p_out->m_unk0x24 = p_box->FUN_00506cf0((float*) p_out, (float*) &p_out->m_unk0x0c);
 	return 1;
 }
