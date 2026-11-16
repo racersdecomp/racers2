@@ -118,17 +118,18 @@ static inline float FUN_inline_RandFloat(cRandom* p_random)
 	return u.m_float - 1.0f;
 }
 
-// Same, with the seed multiplied by the multiplier.
+// Same step without the enable test, through a pointer to the generator (the pointer local is one of the
+// named values that set the RNG imul operand tie, matching_rules X15).
 static inline float FUN_inline_RandFloatB(cRandom* p_random)
 {
-	unsigned int* p = (unsigned int*) p_random;
-	unsigned int seed = p[4] * p[0] + p[1];
-	p[4] = seed;
+	cRandomFloat* f = &p_random->m_float0;
+	unsigned int seed = f->m_mul * f->m_seed + f->m_add;
+	f->m_seed = seed;
 	union {
 		unsigned int m_bits;
 		float m_float;
 	} u;
-	u.m_bits = (p[3] & seed) | p[2];
+	u.m_bits = (f->m_mask & seed) | *(unsigned int*) &f->m_scale;
 	return u.m_float - 1.0f;
 }
 
@@ -192,17 +193,15 @@ void cCarAIObject::VTable0x5c()
 	cRandom* r = FUN_004b99b0();
 	float f = FUN_inline_RandFloat(r);
 	if (f < m_unk0x24c) {
-		int d0 = 0; // match-only: dead locals shift the imul operand tie (RNG, notes/unfixable_audit.md 2)
-		int d1 = 1; // match-only
-		int d2 = 2; // match-only
 		cRandom* r2 = FUN_004b99b0();
 		float g;
 		if (r2->m_unk0x48 == 0) {
 			g = -1.0f;
 		}
 		else {
-			g = FUN_inline_RandFloatB(r2);
-			g = (g + g) - 1.0f;
+			// `* 2.0f` (emitted as fadd st,st) rather than `g + g`: one arithmetic node less, which sets
+			// the RNG imul operand tie (matching_rules X15).
+			g = FUN_inline_RandFloatB(r2) * 2.0f - 1.0f;
 		}
 		m_unk0x2c0 = k_unk0x532058 * g + base;
 		m_unk0x320 = k_unk0x53208c;
@@ -229,18 +228,11 @@ int cCarAIObject::FUN_00458680()
 // FUNCTION: LEGORACERS2 0x458be0
 void cCarAIObject::FUN_00458be0()
 {
-	cAIEvents* events = FUN_inline_AIEvents();
 	cCarAICar* car = m_unk0x58;
-	cAIEntity* aux = events->FUN_00490130(car->m_unk0x1bc);
+	cAIEntity* aux = FUN_inline_AIEvents()->FUN_00490130(car->m_unk0x1bc);
 	if (aux && aux->m_unk0x180 == 4 && (m_unk0x5c.m_flags & 8)) {
-		int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
-		int cmp2_d1 = 1; // match-only
-		int cmp2_d2 = 2; // match-only
-		cRandom* r = FUN_004b99b0();
-		float f = 0.0f;
-		if (r->m_unk0x48 != 0) {
-			f = FUN_inline_RandFloat(r);
-		}
+		// The count of named locals sets the RNG imul operand tie (matching_rules X15).
+		float f = FUN_inline_RandFloat(FUN_004b99b0());
 		if (f < 0.2f) {
 			m_unk0x5c.SetBit3(0);
 		}
