@@ -1056,7 +1056,7 @@ cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, sVec3* p_pos
 	static sLcCarBody s_body(s_placement, 1000.0f, sLcVec3C(0.001f, 0.001f, 0.001f));
 	static sLcCarDesc s_desc(sLcWheelHead(
 		sLcDefaultHeader(), s_body,
-		"game data\objects\bricks\arctic\Chassis\arctic buggy chassis.MD2"
+		"game data\\objects\\bricks\\arctic\\Chassis\\arctic buggy chassis.MD2"
 	));
 	static sLcCarExtra s_extra(2.4f, 2.4f, 0.7f);
 	static sLcCarFullDesc s_full(s_desc, p_params, 0, &s_extra);
