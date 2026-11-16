@@ -821,43 +821,35 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_numParticles = FUN_inline_FloatToInt(m_desc.m_unk0x68 * 16.0f);
 	m_rate = m_desc.m_unk0x64 / ((float) (int) g_unk0x579140 * m_desc.m_unk0x54);
 
-	float a = m_desc.m_unk0x54 * 0.4f;
 	m_unk0x138 = FUN_inline_FloatToInt((m_desc.m_unk0x54 * 0.2f) * 256.0f);
-	float b = (m_desc.m_unk0x54 * 0.4f) * 256.0f;
-	m_unk0x13c = m_unk0x138 + FUN_inline_FloatToInt(a * 256.0f);
-	float c = 1.0f / (m_desc.m_unk0x54 * 0.2f);
-	m_unk0x140 = m_unk0x13c + FUN_inline_FloatToInt(b);
-	float d = m_desc.m_unk0x54 * 0.4f;
-	m_unk0x144 = FUN_inline_FloatToInt(((c * 255.0f) * m_desc.m_unk0x74) * 256.0f);
-	m_unk0x148 = FUN_inline_FloatToInt((((1.0f / d) * 255.0f) * m_desc.m_unk0x74) * 256.0f);
+	m_unk0x13c = m_unk0x138 + FUN_inline_FloatToInt((m_desc.m_unk0x54 * 0.4f) * 256.0f);
+	m_unk0x140 = m_unk0x13c + FUN_inline_FloatToInt((m_desc.m_unk0x54 * 0.4f) * 256.0f);
+	m_unk0x144 = FUN_inline_FloatToInt((((1.0f / (m_desc.m_unk0x54 * 0.2f)) * 255.0f) * m_desc.m_unk0x74) * 256.0f);
+	m_unk0x148 = FUN_inline_FloatToInt((((1.0f / (m_desc.m_unk0x54 * 0.4f)) * 255.0f) * m_desc.m_unk0x74) * 256.0f);
 
 	m_velocity = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_velocity2 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	float half = m_desc.m_unk0x64 * 0.5f;
 	m_centre = m_desc.m_pos;
+	sVec3 edge = m_desc.m_pos;
 	m_centre.m_y = half + m_centre.m_y;
-	float dx = (m_desc.m_unk0x58 * m_rate + ((m_desc.m_pos.m_x + m_desc.m_unk0x60) + m_desc.m_unk0x5c)) * 1.25f - m_centre.m_x;
-	m_radius = sqrt(
-		dx * dx + (m_desc.m_pos.m_y - m_centre.m_y) * (m_desc.m_pos.m_y - m_centre.m_y) +
-		(m_desc.m_pos.m_z - m_centre.m_z) * (m_desc.m_pos.m_z - m_centre.m_z)
-	);
+	edge.m_x = (m_desc.m_unk0x58 * m_rate + ((edge.m_x + m_desc.m_unk0x60) + m_desc.m_unk0x5c)) * 1.25f;
+	edge -= m_centre;
+	m_radius = sqrt((edge.m_y * edge.m_y + edge.m_z * edge.m_z) + edge.m_x * edge.m_x);
 
 	if (m_desc.m_unk0x6c != 0.0f) {
-		float w = m_desc.m_rot.m_w;
-		if (w == 1.0f && FUN_inline_Abs(-m_desc.m_rot.m_x) <= 0.0001f && FUN_inline_Abs(-m_desc.m_rot.m_y) <= 0.0001f &&
-			FUN_inline_Abs(-m_desc.m_rot.m_z) <= 0.0001f) {
+		sQuat* rot = &m_desc.m_rot;
+		float w = rot->m_w;
+		if (w == 1.0f && FUN_inline_WfAbs(-rot->m_x) <= 0.0001f && FUN_inline_WfAbs(-rot->m_y) <= 0.0001f &&
+			FUN_inline_WfAbs(-rot->m_z) <= 0.0001f) {
 			goto done;
 		}
 
 		sMatrix33 matrix;
-		matrix.FUN_004a4d30(&m_desc.m_rot);
-		m_velocity.m_x = matrix.m_m[0][0];
-		m_velocity.m_y = matrix.m_m[1][0];
-		m_velocity.m_z = matrix.m_m[2][0];
-		float speed = m_desc.m_unk0x6c;
-		m_velocity.m_x = speed * m_velocity.m_x;
-		m_velocity.m_y = speed * m_velocity.m_y;
-		m_velocity.m_z = speed * m_velocity.m_z;
+		matrix.FUN_004a4d30(rot);
+		// The emission direction is the rotation's z axis (column 2).
+		m_velocity.FUN_inline_Set(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
+		m_velocity *= m_desc.m_unk0x6c;
 		m_velocity2 = m_velocity;
 	}
 
