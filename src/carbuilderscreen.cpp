@@ -1539,9 +1539,9 @@ void cCarBuilderScreen::FUN_00469920()
 	((cHudScene*) m_unk0x27b8)->m_ambient = *(sHudColour*) &g_unk0x5714b0;
 	((cHudScene*) m_unk0x27b8)->FUN_004bedb0();
 
-	sCbLight* lt = g_unk0x5714e8;
-	void** ptr = &m_ptrs3[0];
-	do {
+	for (int i = 0; i < 3; i++) {
+		void** ptr = &m_ptrs3[i];
+		sCbLight* lt = &g_unk0x5714e8[i];
 		if (((int*) ptr)[3] == -1) {
 			((int*) ptr)[3] = g_unk0x554470->FUN_004292a0((cObject**) ptr);
 			((sVec3*) lt->m_dir)->FUN_004a4c80();
@@ -1553,9 +1553,7 @@ void cCarBuilderScreen::FUN_00469920()
 			light->m_params.FUN_004bed30(1);
 			light->FUN_004bef60();
 		}
-		lt++;
-		ptr++;
-	} while (lt->m_dir < g_unk0x5714e8[3].m_dir);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x469a30
