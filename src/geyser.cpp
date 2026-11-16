@@ -87,15 +87,10 @@ void cGeyser::VTable0x10()
 // FUNCTION: LEGORACERS2 0x477830
 int cGeyser::VTable0x04()
 {
-	bool spawned = false;
+	int spawned = 0;
 	float gust = FUN_004b99b0()->m_float1.FUN_0043bcb0() * 0.3f + 0.7f;
-	unsigned int rnd;
+	int rnd = FUN_004b99b0()->m_int1.FUN_inline_Next() & 0x7f;
 	sVec3 up;
-	int i;
-
-	cRandomInt* ints = &FUN_004b99b0()->m_int1;
-	ints->m_seed = ints->m_mul * ints->m_seed + ints->m_add;
-	rnd = ints->m_seed;
 	up.m_x = 0.0f;
 	up.m_z = 0.0f;
 	up.m_y = m_strength * m_ramp;
@@ -106,7 +101,28 @@ int cGeyser::VTable0x04()
 
 	g_geyserTick++;
 
-	if (m_state == 1) {
+	switch (m_state) {
+	case 3:
+		if (m_ramp > 0.0f) {
+			m_ramp = m_ramp - 0.005f;
+		}
+		else {
+			m_state = 0;
+			m_ramp = 0.0f;
+		}
+		break;
+	case 2:
+		m_timer = m_timer - g_unk0x5790d4;
+		if (rnd > 0x78) {
+			m_ramp = m_ramp > gust ? gust : m_ramp;
+		}
+		if (m_timer <= 0.0f) {
+			m_timer = 30.0f;
+			m_timer2 = 10.0f;
+			m_state = 3;
+			break;
+		}
+	case 1:
 		if (m_ramp < 1.0f) {
 			m_ramp = m_ramp + 0.01f;
 		}
@@ -114,149 +130,60 @@ int cGeyser::VTable0x04()
 			m_state = 2;
 			m_ramp = 1.0f;
 		}
-	}
-	else if (m_state == 2) {
-		m_timer = m_timer - g_unk0x5790d4;
-		if ((rnd & 0x7f) > 0x78) {
-			if (m_ramp <= gust) {
-				gust = m_ramp;
-			}
-			m_ramp = gust;
-		}
-		if (m_timer <= 0.0f) {
-			m_timer = 30.0f;
-			m_timer2 = 10.0f;
-			m_state = 3;
-		}
-		else if (m_ramp < 1.0f) {
-			m_ramp = m_ramp + 0.01f;
-		}
-		else {
-			m_state = 2;
-			m_ramp = 1.0f;
-		}
-	}
-	else if (m_state == 3) {
-		if (m_ramp <= 0.0f) {
-			m_state = 0;
-			m_ramp = 0.0f;
-		}
-		else {
-			m_ramp = m_ramp - 0.005f;
-		}
-	}
-	else {
-		m_timer2 = m_timer2 - g_unk0x5790d4;
+		break;
+	default:
+		m_timer2 -= g_unk0x5790d4;
 		if (m_timer2 <= 0.0f) {
 			m_state = 1;
 		}
+		break;
 	}
 
-	for (i = 0; i < 0x80; i++) {
+	for (int i = 0; i < 0x80; i++) {
 		sGeyserParticle* p = (sGeyserParticle*) m_part[i];
 
-		if (p->m_life <= 0.0f) {
-			if (!spawned && m_state != 0) {
-				sVec3 pos;
-				pos.m_x = m_pos.m_x;
-				pos.m_y = m_pos.m_y - p->m_sideZ;
-				pos.m_z = m_pos.m_z;
-				p->m_pos.m_x = pos.m_x;
-				p->m_pos.m_y = pos.m_y;
-				p->m_pos.m_z = pos.m_z;
-
-				cRandomInt* r = &FUN_004b99b0()->m_int1;
-				r->m_seed = r->m_add + r->m_mul * r->m_seed;
-				p->m_color = (p->m_baseColor & 0xffffff00) | (unsigned char) ((r->m_seed & 0x7f) + 0x80);
-
-				if ((i & 0xf) == 0) {
-					unsigned int color;
-					((unsigned char*) &color)[0] = 0x40;
-					((unsigned char*) &color)[1] = 0x40;
-					((unsigned char*) &color)[2] = 0x40;
-					((unsigned char*) &color)[3] = 0;
-					float size = (FUN_004b99b0()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
-					g_unk0x55449c->m_unk0x78->FUN_00470ad0(&pos, &color, size + 2.0f, *(int*) &size);
-				}
-
-				p->m_vel[0] = up.m_x;
-				p->m_vel[1] = up.m_y;
-				p->m_vel[2] = up.m_z;
-				p->m_tex = m_tex[g_geyserTick & 3];
-				p->m_age = 0.0f;
-				p->m_life = 0.1f;
-				p->m_sideX = FUN_004b99b0()->m_float1.FUN_inline_Next01() * 0.2f - 0.1f;
-				spawned = true;
-				p->m_sideZ = FUN_004b99b0()->m_float1.FUN_inline_Next01() * 0.2f - 0.1f;
-				p->m_ramp = m_ramp;
-			}
-		}
-		else {
+		if (p->m_life > 0.0f) {
 			p->m_age = g_unk0x5790d4 + p->m_age;
-			if (m_maxAge <= p->m_age) {
-				p->m_life = 0.0f;
-			}
-			else {
-				unsigned char* c = (unsigned char*) &p->m_color;
-				if (c[2] != 0) {
-					c[2]--;
+			if (p->m_age < m_maxAge) {
+				sGeyserColor c = *(sGeyserColor*) &p->m_color;
+				if (c.m_r > 0) {
+					c.m_r--;
 				}
-				if (c[1] != 0) {
-					c[1]--;
+				if (c.m_g > 0) {
+					c.m_g--;
 				}
-				if (c[0] != 0) {
-					c[0]--;
+				if (c.m_b > 0) {
+					c.m_b--;
 				}
+				*(sGeyserColor*) &p->m_color = c;
 
 				sVec3 oldPos = p->m_pos;
-				p->m_pos.m_x = p->m_pos.m_x + p->m_vel[0];
-				p->m_pos.m_y = p->m_pos.m_y + p->m_vel[1];
-				p->m_pos.m_z = p->m_pos.m_z + p->m_vel[2];
-
-				sVec3 delta;
-				delta.m_x = p->m_pos.m_x - oldPos.m_x;
-				delta.m_y = p->m_pos.m_y - oldPos.m_y;
-				delta.m_z = p->m_pos.m_z - oldPos.m_z;
+				sVec3& pos = p->m_pos += *(sVec3*) p->m_vel;
+				sVec3 delta = pos;
+				delta -= oldPos;
+				p->m_pos = pos;
 				float lenSq = delta.FUN_00431ef0(delta);
 				p->m_width = (4.0f - p->m_age) * 0.2857143f;
 				p->m_height = (float) sqrt(lenSq) * 3.0f;
 
 				// The wind pushes the velocity.
 				cUnk0x47b230* wind = g_unk0x55449c->m_unk0x5c;
-				sVec3 oldWind;
-				sVec3 newWind;
-				oldWind.m_x = wind->m_oldPos.m_x * 30.0f;
-				oldWind.m_y = wind->m_oldPos.m_y * 30.0f;
-				oldWind.m_z = wind->m_oldPos.m_z * 30.0f;
-				newWind.m_x = wind->m_pos.m_x * 30.0f;
-				newWind.m_y = wind->m_pos.m_y * 30.0f;
-				newWind.m_z = wind->m_pos.m_z * 30.0f;
+				sVec3 oldWind = wind->m_oldPos;
+				oldWind *= 30.0f;
+				sVec3 newWind = wind->m_pos;
+				newWind *= 30.0f;
 				p->m_vel[0] = (p->m_vel[0] - oldWind.m_x) + newWind.m_x;
 				p->m_vel[1] = (p->m_vel[1] - oldWind.m_y) + newWind.m_y;
 				p->m_vel[2] = (p->m_vel[2] - oldWind.m_z) + newWind.m_z;
 
-				if (0.5f < p->m_vel[1]) {
-					cRandomInt* r = &FUN_004b99b0()->m_int1;
-					r->m_seed = r->m_seed * r->m_mul + r->m_add;
-					if ((r->m_seed & 0x7f) > 0x78) {
-						unsigned int color;
-						((unsigned char*) &color)[0] = 0x40;
-						((unsigned char*) &color)[1] = 0x40;
-						((unsigned char*) &color)[2] = 0x40;
-						((unsigned char*) &color)[3] = 0;
+				if (p->m_vel[1] > 0.5f) {
+					if ((FUN_004b99b0()->m_int1.FUN_inline_Next() & 0x7f) > 0x78) {
 						float size = (FUN_004b99b0()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
-						g_unk0x55449c->m_unk0x78->FUN_00470ad0(&p->m_pos, &color, size + 1.0f, *(int*) &size);
+						g_unk0x55449c->m_unk0x78->FUN_00470ad0(&p->m_pos, (unsigned int*) &sGeyserColor(0x40, 0x40, 0x40, 0), size + 1.0f, *(int*) &size);
 					}
 				}
 
-				float limit;
-				if (m_state == 3) {
-					limit = 1.0f;
-				}
-				else {
-					limit = p->m_ramp;
-				}
-				if (p->m_vel[1] < limit * 0.8f) {
+				if (p->m_vel[1] < (m_state != 3 ? p->m_ramp : 1.0f) * 0.8f) {
 					if (p->m_life <= 1.0f) {
 						p->m_life = p->m_life + 0.05f;
 					}
@@ -265,6 +192,32 @@ int cGeyser::VTable0x04()
 				}
 				p->m_vel[1] = p->m_vel[1] - 0.0165f;
 			}
+			else {
+				p->m_life = 0.0f;
+			}
+		}
+		else if (!spawned && m_state != 0) {
+			sVec3 pos = m_pos;
+			pos.m_y = pos.m_y - p->m_sideZ;
+			p->m_pos = pos;
+
+			sGeyserColor c = *(sGeyserColor*) &p->m_baseColor;
+			c.m_b = (FUN_004b99b0()->m_int1.FUN_inline_Next() & 0x7f) + 0x80;
+			*(sGeyserColor*) &p->m_color = c;
+
+			if ((i & 0xf) == 0) {
+				float size = (FUN_004b99b0()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
+				g_unk0x55449c->m_unk0x78->FUN_00470ad0(&pos, (unsigned int*) &sGeyserColor(0x40, 0x40, 0x40, 0), size + 2.0f, *(int*) &size);
+			}
+
+			*(sVec3*) p->m_vel = up;
+			p->m_tex = m_tex[g_geyserTick & 3];
+			p->m_age = 0.0f;
+			p->m_life = 0.1f;
+			p->m_sideX = FUN_004b99b0()->m_float1.FUN_inline_Next01() * 0.2f - 0.1f;
+			p->m_sideZ = FUN_004b99b0()->m_float1.FUN_inline_Next01() * 0.2f - 0.1f;
+			p->m_ramp = m_ramp;
+			spawned = 1;
 		}
 	}
 

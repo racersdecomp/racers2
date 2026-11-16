@@ -20,6 +20,57 @@ struct sUnk0x684Item {
 	float m_unk0x30;     // 0x30
 };
 
+// The car object at cAIObject::m_unk0xa8 as this unit uses it: the object at +0x58 gives the position
+// (virtual 0x14), +0x330 receives the summed push.
+class cUnk0x684PosSource {
+public:
+	virtual void VTable0x00();
+	virtual void VTable0x04();
+	virtual void VTable0x08();
+	virtual void VTable0x0c();
+	virtual void VTable0x10();
+	virtual sVec3* VTable0x14(); // position
+};
+
+struct sUnk0x684Car {
+	char m_unk0x00[0x58];
+	cUnk0x684PosSource m_unk0x58; // 0x58
+	char m_unk0x5c[0x330 - 0x5c];
+	sVec3 m_unk0x330;             // 0x330 push from the entries
+};
+
+// The rumble device at cAIObject::m_unk0x1f0 (the controller device when it has force feedback).
+class cUnk0x684Rumble {
+public:
+	virtual void VTable0x00();
+	virtual void VTable0x04();
+	virtual void VTable0x08();
+	virtual void VTable0x0c();
+	virtual void VTable0x10();
+	virtual void VTable0x14();
+	virtual void VTable0x18();
+	virtual void VTable0x1c();
+	virtual void VTable0x20();
+	virtual void VTable0x24();
+	virtual void VTable0x28();
+	virtual void VTable0x2c();
+	virtual void VTable0x30();
+	virtual void VTable0x34();
+	virtual void VTable0x38();
+	virtual void VTable0x3c();
+	virtual void VTable0x40(float p_a, float p_b, float p_c); // rumble
+};
+
+// The racer objects in sGameState::m_players (cAIObject) as this unit uses them.
+struct sUnk0x684Kart {
+	char m_unk0x00[0x68];
+	int m_unk0x68;                 // 0x68 1: human player
+	char m_unk0x6c[0xa8 - 0x6c];
+	sUnk0x684Car* m_unk0xa8;       // 0xa8
+	char m_unk0xac[0x1f0 - 0xac];
+	cUnk0x684Rumble* m_unk0x1f0;   // 0x1f0
+};
+
 // Unit 0x46fab0 - 0x4700f0: a pool of up to 32 short-lived entries (no vtable). Its init and shut
 // down are the folded empty function 0x479030. The class name is neutral on purpose.
 // SIZE 0x684
