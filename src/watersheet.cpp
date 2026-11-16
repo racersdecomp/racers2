@@ -314,107 +314,86 @@ void cWaterSheet::FUN_004f7c90(int p_a, int p_b, int p_c, int p_d, int p_e, int 
 	m_unk0x70 += t;
 }
 
+// Vertex colour of the sheet as the vertex buffer stores it.
+struct sWaterSheetColour {
+	unsigned char m_b;
+	unsigned char m_g;
+	unsigned char m_r;
+	unsigned char m_a;
+};
+
 // FUNCTION: LEGORACERS2 0x4f7d10
 void cWaterSheet::FUN_004f7d10()
 {
-	int lod = m_unk0xa4;
-	int rowStep = m_desc.m_unk0x150 << lod;
-	int perRow = m_desc.m_unk0x150 >> lod;
+	int step = 1 << m_unk0xa4;
 	float x0 = m_unk0x58 * -0.5f;
-	int step = 1 << lod;
-	int rows = (m_desc.m_unk0x154 - 1) >> lod;
+	int rowStep = m_desc.m_unk0x150 << m_unk0xa4;
+	int perRow = m_desc.m_unk0x150 >> m_unk0xa4;
+	int rows = ((m_desc.m_unk0x154 - 1) >> m_unk0xa4) + 1;
 	float dx = 1.0f / (float) (perRow - 1);
-	float dy = 1.0f / (float) rows;
-	float sizeX = m_unk0x58;
-	float sizeY = m_unk0x5c;
-	float uScale = m_desc.m_unk0x160;
-	float vScale = m_desc.m_unk0x164;
-	if (m_unk0xcc->VTable0x04(0, (rows + 1) * perRow, 1, 0) == 1) {
+	float dy = 1.0f / (float) (rows - 1);
+	float xStep = dx * m_unk0x58;
+	float zStep = dy * m_unk0x5c;
+	float uStep = dx * m_desc.m_unk0x160;
+	float vStep = dy * m_desc.m_unk0x164;
+	if (m_unk0xcc->VTable0x04(0, rows * perRow, 1, 0) == 1) {
 		int stride = m_unk0xcc->VTable0x2c();
-		float* pos = m_unk0xcc->VTable0x54(0);
+		char* vertex = (char*) m_unk0xcc->VTable0x54(0);
 		int normalOff = m_unk0xcc->VTable0x40();
 		int colourOff = m_unk0xcc->VTable0x44();
-		int uvOff = m_unk0xcc->VTable0x48();
-		float r;
-		if (m_desc.m_material.m_ambient.m_r <= 1.0f) {
-			r = m_desc.m_material.m_ambient.m_r;
-		}
-		else {
-			r = 1.0f;
-		}
-
-		float g;
-		if (m_desc.m_material.m_ambient.m_g <= 1.0f) {
-			g = m_desc.m_material.m_ambient.m_g;
-		}
-		else {
-			g = 1.0f;
-		}
-
-		unsigned char g8 = (unsigned char) FUN_inline_FloatToInt(g * 255.0f);
-		unsigned char r8 = (unsigned char) FUN_inline_FloatToInt(r * 255.0f);
-		float b;
-		if (m_desc.m_material.m_ambient.m_b <= 1.0f) {
-			b = m_desc.m_material.m_ambient.m_b;
-		}
-		else {
-			b = 1.0f;
-		}
-
-		unsigned char b8 = (unsigned char) FUN_inline_FloatToInt(b * 255.0f);
-		unsigned int rgb = ((unsigned int) r8 << 16) | ((unsigned int) g8 << 8) | b8;
-		float z = m_unk0x5c * -0.5f;
+		int uvOff = m_unk0xcc->VTable0x48(); int vOff = uvOff + 4;
+		sWaterSheetColour colour;
+		colour.m_r = FUN_inline_FloatToInt(
+			(m_desc.m_material.m_ambient.m_r > 1.0f ? 1.0f : m_desc.m_material.m_ambient.m_r) * 255.0f
+		);
+		colour.m_g = FUN_inline_FloatToInt(
+			(m_desc.m_material.m_ambient.m_g > 1.0f ? 1.0f : m_desc.m_material.m_ambient.m_g) * 255.0f
+		);
+		colour.m_b = FUN_inline_FloatToInt(
+			(m_desc.m_material.m_ambient.m_b > 1.0f ? 1.0f : m_desc.m_material.m_ambient.m_b) * 255.0f
+		);
+		sVec3 pos;
+		sVec3 normal;
+		pos.m_z = m_unk0x5c * -0.5f;
 		float v = 0.0f;
 		int cur = 0;
 		int next = rowStep;
-		int last;
 		do {
-			last = next;
+			pos.m_x = x0;
 			float u = 0.0f;
-			unsigned int* colour = (unsigned int*) ((char*) pos + colourOff);
 			int xi = step;
 			float h = m_unk0xb8[cur].m_unk0x00;
-			float x = x0;
-			while (1) {
-				float h1 = m_unk0xb8[cur + xi].m_unk0x00;
-				float gx = h - h1;
-				float gy = h - m_unk0xb8[next + xi].m_unk0x00;
-				float inv = 1.0f / (float) sqrt(gx * gx + gy * gy + 1.0f);
-				unsigned int alpha = m_unk0x2a8[FUN_inline_FloatToInt(inv * 255.0f)];
-				unsigned int argb = (alpha << 24) | rgb;
-				float uOff = inv * gx * -0.05f;
-				pos[0] = x;
-				pos[1] = h;
-				pos[2] = z;
-				float* normal = (float*) ((char*) pos + normalOff);
-				normal[0] = inv * gx;
-				normal[1] = inv;
-				normal[2] = inv * gy;
-				*colour = argb;
-				float* uv = (float*) ((char*) pos + uvOff);
-				uv[0] = uOff + u;
-				uv[1] = inv * gy * -0.05f + v;
-				x = x + dx * sizeX;
-				pos = (float*) ((char*) pos + stride);
-				colour = (unsigned int*) ((char*) colour + stride);
-				u = u + dx * uScale;
+			do {
+				pos.m_y = h;
+				h = m_unk0xb8[cur + xi].m_unk0x00;
+				float gx = pos.m_y - h;
+				normal.m_z = pos.m_y - m_unk0xb8[next + xi].m_unk0x00;
+				float inv = 1.0f / (float) sqrt(normal.m_z * normal.m_z + gx * gx + 1.0f);
+				normal.m_x = inv * gx;
+				normal.m_y = inv;
+				normal.m_z = inv * normal.m_z;
+				colour.m_a = m_unk0x2a8[FUN_inline_FloatToInt(inv * 255.0f)];
+				*(sVec3*) vertex = pos;
+				*(sVec3*) (vertex + normalOff) = normal;
+				*(sWaterSheetColour*) (vertex + colourOff) = colour;
+				float du = normal.m_x * -0.05f;
+				*(float*) (vertex + uvOff) = du + u;
+				float dv = normal.m_z * -0.05f;
+				*(float*) (vertex + vOff) = dv + v;
+				vertex += stride;
+				pos.m_x += xStep;
+				u += uStep;
 				xi = (xi + step) & m_unk0x78;
-				if (xi == step) {
-					break;
-				}
+			} while (xi != step);
 
-				h = h1;
-			}
-
-			z = z + dy * sizeY;
-			int after = next + rowStep;
+			pos.m_z += zStep;
 			cur = next;
-			v = v + dy * vScale;
-			next = after;
-			if (m_unk0x74 <= after) {
-				next = after - m_unk0x74;
+			next += rowStep;
+			v += vStep;
+			if (next >= m_unk0x74) {
+				next -= m_unk0x74;
 			}
-		} while (last != 0);
+		} while (cur != 0);
 
 		m_unk0xcc->VTable0x08(1);
 	}
