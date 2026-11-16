@@ -1134,14 +1134,13 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 		return 0;
 	}
 	// The car (m_unk0x1e8) is re-read at every use in the original.
+	sVec3 position;
 	if ((FUN_inline_AIView()->m_unk0x17c->m_unk0x178 & 0x400) != 0) {
-		sVec3 position = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
+		position = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
 		int blocked = (int) g_unk0x5544bc->FUN_0043dc40(&position);
-		int cond = (blocked == 0 && (m_unk0xd8 & 4) == 0) ? 1 : 0;
+		int cond = (blocked == 0 && !(bool) (m_unk0xd8 & 4)) ? 1 : 0;
 		if (cond != AF(int, 0x1bc)) {
-			int count = AF(int, 0x1c0) + 1;
-			AF(int, 0x1c0) = count;
-			if (count >= 5) {
+			if (++AF(int, 0x1c0) >= 5) {
 				AF(int, 0x1c0) = 0;
 				AF(int, 0x1bc) = AF(int, 0x1bc) == 0;
 				AF(int, 0xac) = 1;
@@ -1247,8 +1246,8 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 			lift.FUN_004a4c80();
 		}
 	}
-	if (!((float) fabs(lift.m_x - forward.m_x) > 0.0001f) && !((float) fabs(lift.m_y - forward.m_y) > 0.0001f)
-		&& !((float) fabs(lift.m_z - forward.m_z) > 0.0001f)) {
+	if (!(FUN_inline_Abs(lift.m_x - forward.m_x) > 0.0001f) && !(FUN_inline_Abs(lift.m_y - forward.m_y) > 0.0001f)
+		&& !(FUN_inline_Abs(lift.m_z - forward.m_z) > 0.0001f)) {
 		forward = FUN_inline_Vec3(0.0f, 0.0f, -1.0f);
 	}
 	else {
