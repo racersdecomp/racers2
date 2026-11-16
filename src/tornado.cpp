@@ -218,9 +218,10 @@ void cTornado::FUN_004a2f10()
 	whispCol.m_g = 0x70;
 	whispCol.m_r = 0x70;
 	whispCol.m_a = 0xff;
+	sTornadoQuad* row = m_unk0x331c;
 	for (i = 0; i < 7; i++) {
-		for (j = 0; j < 6; j++) {
-			sTornadoQuad* w = &m_unk0x331c[i * 6 + j];
+		sTornadoQuad* w = row;
+		for (j = 0; j < 6; j++, w++) {
 			w->m_texture = m_unk0x457c[j];
 			w->m_v[0].m_u = 0.0f;
 			w->m_v[1].m_u = 1.0f;
@@ -244,6 +245,7 @@ void cTornado::FUN_004a2f10()
 				w->m_v[3].m_col = *(unsigned int*) &clear;
 			}
 		}
+		row += 6;
 	}
 	m_flags = (m_flags & 0xffe09fff) | 0x8000;
 }

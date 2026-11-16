@@ -1009,24 +1009,63 @@ void cFxHost::VTable0x34(int p_a)
 	inst->m_model->FUN_004a7510((cUnk0x48*) inst);
 }
 
+// The texture part of a sprite description (0x2c - 0x40), assigned as one temporary.
+// SIZE 0x14
+struct sFxSpriteTex {
+	sFxSpriteTex(int p_texture, const sVec2& p_uv0, const sVec2& p_uv1) : m_texture(p_texture)
+	{
+		m_uv0 = p_uv0;
+		m_uv1 = p_uv1;
+	}
+
+	int m_texture; // 0x00
+	sVec2 m_uv0;   // 0x04
+	sVec2 m_uv1;   // 0x0c
+};
+
+// Sprite description as this unit builds it (layout of sOverlaySpriteDesc; the same shapes as
+// in worldrain.cpp): the texture handle is built by the out-of-line constructor 0x40b840.
+// SIZE 0x54
+struct sFxSpriteDesc {
+	sFxSpriteDesc() : m_color(0xffffffff)
+	{
+		m_unk0x40 = 0.0f;
+		m_unk0x44 = 0;
+		m_mode = 0;
+		m_viewport = 0;
+		m_layer = 0;
+		m_pos = m_size = sVec2(0.0f, 0.0f);
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
+	}
+
+	sVec2 m_pos;            // 0x00
+	sVec2 m_size;           // 0x08
+	sVec2 m_clip[2];        // 0x10
+	float m_tileW;          // 0x20
+	float m_tileH;          // 0x24
+	unsigned int m_color;   // 0x28
+	cUnk0x40b840 m_texture; // 0x2c
+	sVec2 m_uv0;            // 0x30
+	sVec2 m_uv1;            // 0x38
+	float m_unk0x40;        // 0x40
+	int m_unk0x44;          // 0x44
+	int m_mode;             // 0x48
+	int m_viewport;         // 0x4c
+	int m_layer;            // 0x50
+};
+
 // FUNCTION: LEGORACERS2 0x472e30
 void cFxSprite::VTable0x00()
 {
-	sUnk0x4b33b0Desc desc;
-	sFxTex tex;
-	tex.m_tex = -1;
-	tex.m_u0 = 0.0f;
-	tex.m_v0 = 1.0f;
-	tex.m_u1 = 1.0f;
-	tex.m_v1 = 0.0f;
-	desc.m_unk0x28 = 0xffff8000;
+	sFxSpriteDesc desc;
+	desc.m_color = 0xffff8000;
+	desc.m_mode = 0;
+	desc.m_viewport = 3;
+	*(sFxSpriteTex*) &desc.m_texture = sFxSpriteTex(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	desc.m_pos = sVec2(0.0f, 0.0f);
+	desc.m_size = sVec2(1.0f, 1.0f);
 	desc.m_unk0x44 = 3;
-	desc.m_unk0x4c = 3;
-	*(sFxTex*) &desc.m_unk0x2c = tex;
-	sVec2 lo(0.0f, 0.0f);
-	sVec2 hi(1.0f, 1.0f);
-	desc.m_unk0x00 = lo;
-	desc.m_unk0x08 = hi;
 	m_sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 	m_sprite->FUN_004b2e20(0);
 }
