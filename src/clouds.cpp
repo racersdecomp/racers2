@@ -158,7 +158,7 @@ void cClouds::VTable0x30()
 			float alpha = (1.0f - (1.0f / rangeSq) * distSq) * 350.0f;
 			float height = max(cloud->m_pos.m_y - FUN_inline_CameraPos()->m_y, 0.0f);
 			if (height < 100.0f) {
-				float cap = height * 0.02f * 175.0f;
+				float cap = (height * 0.02f) * 175.0f;
 				if (cap < alpha) {
 					alpha = cap;
 				}

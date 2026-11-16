@@ -2270,7 +2270,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		if (volume != 0) {
 			sFrontEndPoint at;
 			at.m_x = m_unk0x1b0;
-			at.m_y = m_unk0x1b4 + rowGap + 0.06f + g_unk0x56123c;
+			at.m_y = ((m_unk0x1b4 + rowGap) + 0.06f) + g_unk0x56123c;
 			if (p_screen == 0xd) {
 				volume->FUN_00419cb0(0, (sVec2*) &at, g_unk0x53e3bc->m_unk0x9c, 2, 0);
 			} else {
@@ -2835,7 +2835,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		if (ch != 0) {
 			sFrontEndPoint at;
 			at.m_x = m_unk0x1b0;
-			at.m_y = m_unk0x1b4 + rowGap + 0.06f + g_unk0x56123c + 0.04f;
+			at.m_y = (((m_unk0x1b4 + rowGap) + 0.06f) + g_unk0x56123c) + 0.04f;
 			ch->FUN_0041b0d0(0, (const sVec2*) &at, 0, -1, -1, 0x1b, -1, 0.8f, 0, 1);
 			float* r = (float*) &ch->m_boundsMin;
 			tail = (r[3] - r[1]) + 0.08f;
@@ -2851,7 +2851,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		if (volume != 0) {
 			sFrontEndPoint at;
 			at.m_x = m_unk0x1b0;
-			at.m_y = m_unk0x1b4 + rowGap + 0.06f + g_unk0x56123c;
+			at.m_y = ((m_unk0x1b4 + rowGap) + 0.06f) + g_unk0x56123c;
 			volume->FUN_00419cb0(0, (sVec2*) &at, g_unk0x53e3bc->m_musicVolume, 1, 0);
 			float* r = (float*) &volume->m_boundsMin;
 			tail = (r[3] - r[1]) + 0.03f;
@@ -2867,7 +2867,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		if (volume != 0) {
 			sFrontEndPoint at;
 			at.m_x = m_unk0x1b0;
-			at.m_y = m_unk0x1b4 + rowGap + 0.06f + g_unk0x56123c;
+			at.m_y = ((m_unk0x1b4 + rowGap) + 0.06f) + g_unk0x56123c;
 			volume->FUN_00419cb0(0, (sVec2*) &at, g_unk0x53e3bc->m_unk0x9c, 2, 0);
 			float* r = (float*) &volume->m_boundsMin;
 			tail = (r[3] - r[1]) + 0.03f;
@@ -2904,7 +2904,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		if (ch != 0) {
 			sFrontEndPoint at;
 			at.m_x = m_unk0x1b0;
-			at.m_y = m_unk0x1b4 + rowGap + 0.06f + g_unk0x56123c + 0.04f;
+			at.m_y = (((m_unk0x1b4 + rowGap) + 0.06f) + g_unk0x56123c) + 0.04f;
 			int e;
 			int f;
 			if (id == 0x23a) {
@@ -2945,7 +2945,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 			if (page != 0) {
 				sFrontEndPoint at;
 				at.m_x = m_unk0x1b0;
-				at.m_y = rowGap * 3.0f + m_unk0x1b4 + 0.06f + g_unk0x56123c + 0.1f;
+				at.m_y = ((((rowGap * 3.0f) + m_unk0x1b4) + 0.06f) + g_unk0x56123c) + 0.1f;
 				page->FUN_00426460(-1, (sVec2*) &at);
 				page->m_unk0x1c = 1;
 				page->m_unk0x24 = 1;
@@ -2987,7 +2987,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		if (ch != 0) {
 			sFrontEndPoint at;
 			at.m_x = m_unk0x1b0;
-			at.m_y = m_unk0x1b4 + rowGap + 0.06f + g_unk0x56123c + 0.06f;
+			at.m_y = (((m_unk0x1b4 + rowGap) + 0.06f) + g_unk0x56123c) + 0.06f;
 			ch->FUN_0041b0d0(0, (const sVec2*) &at, 0, -1, -1, 0x1b, -1, 0.8f, 0, 1);
 			float* r = (float*) &ch->m_boundsMin;
 			tail = (r[3] - r[1]) + 0.08f;
@@ -3002,7 +3002,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		if (ch != 0) {
 			sFrontEndPoint at;
 			at.m_x = m_unk0x1b0;
-			at.m_y = m_unk0x1b4 + 0.06f + g_unk0x56123c + 0.08f;
+			at.m_y = ((m_unk0x1b4 + 0.06f) + g_unk0x56123c) + 0.08f;
 			ch->FUN_0041b0d0(0, (const sVec2*) &at, 0, -1, -1, -1, -1, 0.8f, 0, 1);
 		}
 		break;
@@ -3022,7 +3022,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		if (ch != 0) {
 			sFrontEndPoint at;
 			at.m_x = m_unk0x1b0;
-			at.m_y = m_unk0x1b4 + 0.06f + g_unk0x56123c + 0.06f;
+			at.m_y = ((m_unk0x1b4 + 0.06f) + g_unk0x56123c) + 0.06f;
 			ch->FUN_0041b0d0(0, (const sVec2*) &at, 0, -1, -1, -1, -1, 0.8f, 0, 1);
 		}
 		break;
