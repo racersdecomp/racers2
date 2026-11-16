@@ -443,7 +443,11 @@ struct sCreditsColor {
 	unsigned char m_a; // 0x03
 };
 
-// The text description as the credits code writes it (layout of sOverlayTextDesc; the position is one vector).
+// The text description as the credits code writes it (layout of sOverlayTextDesc; the position is one
+// vector, which the original assigns from a vector temporary).
+// match-only: the pointer casts at the 159 call statements below. Each cast to the unrelated type adds
+// one unit to the caller's size, which moves the inline budget cut from 42 to the original's 43
+// expanded FUN_0040e360 sites (the remaining 116 are calls). The original's own spelling is unknown.
 // SIZE 0x34
 struct sCreditsTextDesc {
 	sCreditsTextDesc() : m_font(0), m_color(0xffffffff)
