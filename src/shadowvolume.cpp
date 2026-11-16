@@ -53,7 +53,6 @@ inline int FUN_inline_GroupCount(cModel* p_model, int p_type)
 	return group != 0 ? group->m_numMeshes : 0;
 }
 
-// HELPERS-BEGIN b7
 // The absolute value through a copy of the bits (model.h FUN_inline_Abs masks in place).
 inline float FUN_inline_AbsCopy(float p_x)
 {
@@ -68,7 +67,6 @@ inline int FUN_inline_VecNear(const sVec3& p_a, const sVec3& p_b)
 		&& FUN_inline_AbsCopy(p_a.m_z - p_b.m_z) <= 0.0001f;
 }
 
-// HELPERS-END b7
 // Builds the shadow data of the model (the edge list with the face normals) from the triangles of
 // its group 2 (or 1), or only counts a user when the model already has it. p_texture is the
 // shadow texture name (a char*), 0 = the renderer's default shadow texture.
@@ -210,8 +208,8 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 							}
 
 							if (a == 3
-								&& faces[j].m_normal.m_z * faces[i].m_normal.m_z + faces[j].m_normal.m_x * faces[i].m_normal.m_x
-										+ faces[i].m_normal.m_y * faces[j].m_normal.m_y
+								&& faces[i].m_normal.m_x * faces[j].m_normal.m_x + faces[i].m_normal.m_z * faces[j].m_normal.m_z
+										+ faces[j].m_normal.m_y * faces[i].m_normal.m_y
 									> 0.0f) {
 								faces[j].m_flag = 0;
 							}
