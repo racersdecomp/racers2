@@ -127,7 +127,12 @@ struct sMaterialColourValue {
 // 0x4be050 clears.
 // SIZE 0x58
 struct sMaterialInfo {
-	sMaterialInfo() : m_unk0x48(0), m_unk0x54(0), m_unk0x4c(0) {}
+	sMaterialInfo()
+	{
+		m_unk0x48 = 0;
+		m_unk0x54 = 0;
+		m_unk0x4c = 0;
+	}
 
 	void FUN_004c04e0(char* p_name);
 	void FUN_004c11e0(sMaterialParams p_params);
@@ -431,6 +436,7 @@ struct sUnk0x04 {
 // the 4-byte sUnk0x04), so it has a user-defined operator=.
 // SIZE 0x08
 struct sUnk0x08 {
+	// FUNCTION: LEGORACERS2 0x43b860
 	sUnk0x08() : m_unk0x00(-1)
 	{
 		m_unk0x04.m_unk0x00 = -1;

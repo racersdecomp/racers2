@@ -1,5 +1,7 @@
 #include "collisionbody.h"
 
+#include "carbuilderwheel.h"
+
 #include "stubs.h"
 
 // The unit starts with the maths.h initialiser (0x4d7890 thunk, 0x4d78a0).
@@ -181,43 +183,114 @@ void cUnk0x4d7eb0::FUN_004d8330(cUnk0x505300* p_box)
 	p_box->m_axis[2].FUN_004a4e00(m_placement.m_rot);
 }
 
+// match-only: one more inline call site after the bounds update makes the inliner's nested share small enough that
+// the vector operators inside it stay calls, as in the original (rule I2). What the original had there is unknown.
+inline void FUN_inline_Empty()
+{
+}
+
+// Vector with the inline (x, y, z) constructor.
+struct sBodyVec : public sVec3 {
+	sBodyVec(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
+inline int FUN_inline_IsLinked(const cUnk0x4d7eb0* p_body)
+{
+	return p_body->m_unk0x3c.m_index != -1;
+}
+
+inline void FUN_inline_SetFixed(cUnk0x4d7eb0* p_body)
+{
+	p_body->m_unk0x88 |= 0x80000000;
+}
+
+// The model's bounds again (cUnk0x4d7bc0::FUN_inline_UpdateBounds), as the original has them in 0x4d8460: the
+// model pointer is read from the body at each use, the corner vectors are built by calls of 0x404100 and the
+// vector operators after the first are calls.
+inline void FUN_inline_UpdateModelBounds(cUnk0x4d7eb0* p_body)
+{
+	sVec3 tmp1;
+	sVec3 tmp2;
+	const sVec3& max = *p_body->m_model->m_unk0x04.FUN_004f9340(&tmp1);
+	const sVec3& min = *p_body->m_model->m_unk0x04.FUN_004f91f0(&tmp2);
+	sUnk0x1c b;
+	b.m_max = max;
+	b.m_min = min;
+
+	sVec3 centre = b.m_max;
+	centre += b.m_min;
+	centre *= 0.5f;
+
+	sVec3 half = b.m_max;
+	half -= b.m_min;
+	half *= 0.5f;
+
+	float maxSq = -1e6f;
+	sVec3InitCB corners[8] = {
+		sVec3InitCB(-1.0f, -1.0f, -1.0f),
+		sVec3InitCB(1.0f, -1.0f, -1.0f),
+		sVec3InitCB(-1.0f, 1.0f, -1.0f),
+		sVec3InitCB(1.0f, 1.0f, -1.0f),
+		sVec3InitCB(-1.0f, -1.0f, 1.0f),
+		sVec3InitCB(1.0f, -1.0f, 1.0f),
+		sVec3InitCB(-1.0f, 1.0f, 1.0f),
+		sVec3InitCB(1.0f, 1.0f, 1.0f),
+	};
+	for (int i = 0; i < 8; i++) {
+		sVec3 c = centre;
+		c.m_x += half.m_x * corners[i].m_x;
+		c.m_y += half.m_y * corners[i].m_y;
+		c.m_z += half.m_z * corners[i].m_z;
+		float d = c.FUN_00431ef0(c);
+		if (d > maxSq) {
+			maxSq = d;
+		}
+	}
+
+	b.m_radius = sqrt(maxSq);
+	(sUnk0x1c&) p_body->m_model->m_bounds = b;
+}
+
+inline float FUN_inline_MatAt(const sMatrix33& p_m, int p_row, int p_col)
+{
+	return p_m.m_m[p_row][p_col];
+}
+
 // Place the body: the box gets the rotation that takes the x axis to p_axis, the centre p_pos and
 // half extents (p_scale, 0, 0); the model bounds are recomputed and the body re-inserted.
 // FUNCTION: LEGORACERS2 0x4d8460
 void cUnk0x4d7eb0::FUN_004d8460(const sVec3* p_pos, const sVec3* p_axis, float p_scale)
 {
 	cUnk0x505300* box = m_model->m_unk0x04.m_unk0x0c;
-	sVec3 from;
-	from.m_x = 1.0f;
-	from.m_y = 0.0f;
-	from.m_z = 0.0f;
 	sMatrix33 rot;
-	rot.FUN_004a5290(from, *p_axis);
+	rot.FUN_004a5290(sBodyVec(1.0f, 0.0f, 0.0f), *p_axis);
 
-	box->m_axis[0].m_x = rot.m_m[0][0];
-	box->m_axis[0].m_y = rot.m_m[1][0];
-	box->m_axis[0].m_z = rot.m_m[2][0];
-	box->m_axis[1].m_x = rot.m_m[0][1];
-	box->m_axis[1].m_y = rot.m_m[1][1];
-	box->m_axis[1].m_z = rot.m_m[2][1];
-	box->m_axis[2].m_x = rot.m_m[0][2];
-	box->m_axis[2].m_y = rot.m_m[1][2];
-	box->m_axis[2].m_z = rot.m_m[2][2];
+	box->m_axis[0].m_x = FUN_inline_MatAt(rot, 0, 0);
+	box->m_axis[0].m_y = FUN_inline_MatAt(rot, 1, 0);
+	box->m_axis[0].m_z = FUN_inline_MatAt(rot, 2, 0);
+	box->m_axis[1].m_x = FUN_inline_MatAt(rot, 0, 1);
+	box->m_axis[1].m_y = FUN_inline_MatAt(rot, 1, 1);
+	box->m_axis[1].m_z = FUN_inline_MatAt(rot, 2, 1);
+	box->m_axis[2].m_x = FUN_inline_MatAt(rot, 0, 2);
+	box->m_axis[2].m_y = FUN_inline_MatAt(rot, 1, 2);
+	box->m_axis[2].m_z = FUN_inline_MatAt(rot, 2, 2);
 	box->m_centre = *p_pos;
-	from.m_y = 0.0f;
-	from.m_z = 0.0f;
-	box->m_half.m_x = p_scale;
-	from.m_x = p_scale;
-	box->m_half.m_y = from.m_y;
-	box->m_half.m_z = from.m_z;
+	box->m_half = sBodyVec(p_scale, 0.0f, 0.0f);
 
 	FUN_inline_UpdatePriority();
-	m_model->FUN_inline_UpdateBounds();
+	FUN_inline_UpdateModelBounds(this);
+	FUN_inline_Empty(); // match-only
 
-	if (m_unk0x3c.m_index != -1) {
+	if (FUN_inline_IsLinked(this)) {
 		FUN_004d8110();
 		FUN_004d8150();
 	}
 
-	m_unk0x88 |= 0x80000000;
+	FUN_inline_SetFixed(this);
 }
+

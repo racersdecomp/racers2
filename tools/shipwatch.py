@@ -30,6 +30,8 @@ line `AUTORETRY <branch> @ <sha7> (id ..): <reason> [head <sha7>]`. State: notes
 
 Live config (re-read every loop): notes/landq/config.json {"shipwatch": {"every": 3, "minutes": 45, "ship": true,
 "retry": true}} overrides the command line. One instance: notes/landq/shipwatch.lock (heartbeat, stale takeover).
+LAST MILE (off by default): config.json {"lastmile": true} makes the loop start tools/lastmile_auto.sh on each newly
+shipped commit once the queue is idle (see notes/tooling.md "lastmile"). Set false / remove the key to turn it off.
 Test hooks: LR2_LANDQ, LR2_INTEGRATOR, LR2_SHIPWATCH_SHIP_CMD (replaces the ship command; the sha and --push are
 appended), LR2_SHIPWATCH_QUEUE (mergequeue.py to call), LR2_SHIPWATCH_FORCE_SHIP=1 (skip the self-lock check).
 """
@@ -510,6 +512,33 @@ def retry_pass(entries, state, dry=False):
     return done
 
 
+# ------------------------------------------------------------------------------------------- last-mile hook
+
+def lastmile_pass(entries, state, dry=False):
+    """OFF unless notes/landq/config.json has "lastmile": true. After a ship (ships.json ok entry) not yet processed,
+    and only while the queue is idle (no PENDING / RUNNING entry), start tools/lastmile_auto.sh <shipped sha> detached:
+    cmp + `lastmile.py run --band 90` + `apply --commit --submit w/lmauto-<sha7>` in the worktree ../lr2-wt/lmauto."""
+    cfg = load_json(CONFIG, {})
+    if not isinstance(cfg, dict) or not cfg.get('lastmile'):
+        return
+    ok = [s for s in load_json(SHIPS, []) if s.get('ok')]
+    if not ok:
+        return
+    sha = sorted(ok, key=lambda s: s.get('time', ''))[-1]['commit']
+    if sha == state.get('lastmile_sha'):
+        return
+    if any(e.get('status') in ('PENDING', 'RUNNING') for e in entries):
+        return   # not idle: try again next loop
+    full = rev(sha) or sha
+    log('lastmile: starting on shipped %s%s' % (sha, ' (dry)' if dry else ''))
+    state['lastmile_sha'] = sha
+    if dry:
+        return
+    flags = 0x00000008 | 0x00000200 if os.name == 'nt' else 0   # DETACHED_PROCESS | NEW_PROCESS_GROUP
+    subprocess.Popen(['bash', os.path.join(ROOT, 'tools', 'lastmile_auto.sh'), full], stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags, cwd=ROOT)
+
+
 # ------------------------------------------------------------------------------------------------- main
 
 def settings(args):
@@ -551,6 +580,8 @@ def cycle(s, state, last):
         if sha and not s['dry']:
             do_ship(sha, s['push'], state)
             save_json(STATE, state)
+    lastmile_pass(entries, state, s['dry'])
+    save_json(STATE, state)
 
 
 def cmd_run(args):
