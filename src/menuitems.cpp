@@ -450,15 +450,14 @@ void cMenuVolume::VTable0x00()
 sVec2 g_sliderThumbSize(1.0f / 32.0f, 1.0f / 24.0f);
 
 // FUNCTION: LEGORACERS2 0x41a2f0
-cMenuSlider::cMenuSlider() : cMenuItem(-1), m_x(0), m_y(0), m_width(0), m_value(0), m_step(0), m_shown(0), m_dragging(0), m_labels(0)
+cMenuSlider::cMenuSlider() : cMenuItem(-1), m_pos(0.0f, 0.0f), m_width(0), m_value(0), m_step(0), m_shown(0), m_dragging(0), m_labels(0)
 {
-	m_texts[0] = 0;
-	m_texts[1] = 0;
-	m_texts[2] = 0;
-	m_sprites[0] = 0;
-	m_sprites[1] = 0;
-	m_sprites[2] = 0;
-	m_sprites[3] = 0;
+	for (int i = 0; i < 3; i++) {
+		m_texts[i] = 0;
+	}
+	for (int j = 0; j < 4; j++) {
+		m_sprites[j] = 0;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x41a760
@@ -511,9 +510,9 @@ void cMenuSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, floa
 	m_value = p_value;
 	m_width = p_width;
 	m_step = p_step;
-	*(sPoint2*) &m_x = *(const sPoint2*) p_pos;
-	m_x = p_width * 0.5f + m_x;
-	m_y = g_sliderThumbSize.m_y * 0.5f + m_y;
+	*(sPoint2*) &m_pos.m_x = *(const sPoint2*) p_pos;
+	m_pos.m_x = p_width * 0.5f + m_pos.m_x;
+	m_pos.m_y = g_sliderThumbSize.m_y * 0.5f + m_pos.m_y;
 	m_shown = p_value;
 	m_dragging = 0;
 	m_labels = (const char*) p_labels;
@@ -531,8 +530,8 @@ void cMenuSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, floa
 		m_sprites[i]->FUN_004b2e20(1);
 	}
 
-	m_sprites[1]->FUN_004b2e40((sVec2*) &m_x);
-	sVec2 pos = *(sVec2*) &m_x;
+	m_sprites[1]->FUN_004b2e40(&m_pos);
+	sVec2 pos = m_pos;
 	pos.m_x = pos.m_x - (m_width - c_sliderEndWidth) * 0.5f;
 	m_sprites[0]->FUN_004b2e40(&pos);
 	pos.m_x = (m_width - c_sliderEndWidth) + pos.m_x;
@@ -563,7 +562,7 @@ void cMenuSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, floa
 	}
 	m_texts[0]->FUN_004b3b10(p_leftText, 0, 0);
 	m_texts[0]->FUN_004b3e50(c_sliderLabelScale);
-	sVec2 textPos = *(sVec2*) &m_x;
+	sVec2 textPos = m_pos;
 	textPos.m_y += g_sliderThumbSize.m_y * 0.5f + c_sliderLabelOffset;
 	textPos.m_x = textPos.m_x - m_width * 0.5f;
 	m_texts[0]->FUN_004b3d40(&textPos, -1);
@@ -572,7 +571,7 @@ void cMenuSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, floa
 	textPos.m_x = textPos.m_x + m_width;
 	m_texts[1]->FUN_004b3d40(&textPos, -1);
 	FUN_0041ac50();
-	FUN_00419780(&sVec2(*(sVec2*) &m_x), m_width * 0.5f, -1, 1.0f);
+	FUN_00419780(&sVec2(m_pos), m_width * 0.5f, -1, 1.0f);
 	VTable0x00();
 }
 
@@ -580,7 +579,7 @@ void cMenuSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, floa
 void cMenuSlider::FUN_0041a7c0()
 {
 	sPoint2 pos;
-	pos = *(sPoint2*) &m_x;
+	pos = *(sPoint2*) &m_pos.m_x;
 	pos.m_x += (m_shown - 0.5f) * (m_width - g_sliderThumbSize.m_x);
 	m_sprites[3]->FUN_004b2e40((sVec2*) &pos);
 }
@@ -743,7 +742,7 @@ float cMenuSlider::FUN_0041ab60()
 	sPoint2 mouse;
 	g_unk0x554470->m_cursor->FUN_00424130((sVec2*) &mouse);
 	float width = m_width - g_sliderThumbSize.m_x;
-	float left = m_x - 0.5f * width;
+	float left = m_pos.m_x - 0.5f * width;
 	float right = left + width;
 	if (mouse.m_x <= left) {
 		return 0.0f;
@@ -790,7 +789,7 @@ void cMenuSlider::FUN_0041ac50()
 		m_texts[2]->FUN_004b3b70(m_labels + index * 0x18, 1, 0);
 		m_texts[2]->FUN_004b3e50(c_sliderLabelScale);
 		sPoint2 pos;
-		pos = *(sPoint2*) &m_x;
+		pos = *(sPoint2*) &m_pos.m_x;
 		pos.m_y += g_sliderThumbSize.m_y * 0.5f + c_sliderLabelOffset;
 		m_texts[2]->FUN_004b3d40((sVec2*) &pos, -1);
 	}

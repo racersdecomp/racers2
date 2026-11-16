@@ -184,8 +184,7 @@ public:
 	virtual int VTable0x10(int* p_changed, sInputDeviceRecord* p_input); // 0x41a810
 	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);     // 0x41aa50
 
-	float m_x;                    // 0x48
-	float m_y;                    // 0x4c
+	sVec2 m_pos;                  // 0x48
 	float m_width;                // 0x50
 	float m_value;                // 0x54
 	float m_step;                 // 0x58
