@@ -491,6 +491,38 @@ float sWheelEffect::FUN_0044c300(float p_speed)
 }
 
 // The skid mark: appends to the trail with the colour faded by the slip.
+// The colours of the skid-mark effect: the caller's colour is copied into a local (its first and
+// third bytes swapped), and the faded colour is built from four products (alpha stored first).
+struct sWheelFxColourIn {
+	sWheelFxColourIn(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
+	{
+		m_r = p_r;
+		m_g = p_g;
+		m_b = p_b;
+		m_a = p_a;
+	}
+
+	unsigned char m_r; // 0x00
+	unsigned char m_g; // 0x01
+	unsigned char m_b; // 0x02
+	unsigned char m_a; // 0x03
+};
+
+struct sWheelFxColour {
+	sWheelFxColour(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
+	{
+		m_a = p_a;
+		m_g = p_g;
+		m_r = p_r;
+		m_b = p_b;
+	}
+
+	unsigned char m_b; // 0x00
+	unsigned char m_g; // 0x01
+	unsigned char m_r; // 0x02
+	unsigned char m_a; // 0x03
+};
+
 // FUNCTION: LEGORACERS2 0x44c340
 void sWheelEffect::FUN_0044c340(sVec3* p_pos, sVec3* p_dir, unsigned char* p_colour, float p_speed)
 {
@@ -500,6 +532,8 @@ void sWheelEffect::FUN_0044c340(sVec3* p_pos, sVec3* p_dir, unsigned char* p_col
 		return;
 	}
 
+	sVec3 pos = *p_pos;
+	sWheelFxColourIn base(p_colour[2], p_colour[1], p_colour[0], p_colour[3]);
 	float scaled = fade * 255.0f;
 	unsigned int alpha = FUN_inline_FloatToInt(scaled);
 	if (alpha & 0x80000000) {
@@ -509,23 +543,20 @@ void sWheelEffect::FUN_0044c340(sVec3* p_pos, sVec3* p_dir, unsigned char* p_col
 		alpha = 0xff;
 	}
 
-	sVec3 pos;
-	pos.m_x = p_dir->m_x * 0.1f + p_pos->m_x;
-	pos.m_y = p_dir->m_y * 0.1f + p_pos->m_y;
-	pos.m_z = p_dir->m_z * 0.1f + p_pos->m_z;
-	unsigned int colour;
-	unsigned char* cb = (unsigned char*) &colour;
-	cb[0] = (unsigned char) ((p_colour[0] * alpha) >> 8);
-	cb[1] = (unsigned char) ((p_colour[1] * alpha) >> 8);
-	cb[2] = (unsigned char) ((p_colour[2] * alpha) >> 8);
-	cb[3] = (unsigned char) ((p_colour[3] * alpha) >> 8);
+	pos.m_x = p_dir->m_x * 0.1f + pos.m_x;
+	pos.m_y = p_dir->m_y * 0.1f + pos.m_y;
+	pos.m_z = p_dir->m_z * 0.1f + pos.m_z;
 
+	unsigned int a = (base.m_a * alpha) >> 8;
+	unsigned int r = (base.m_r * alpha) >> 8;
+	unsigned int g = (base.m_g * alpha) >> 8;
+	unsigned int b = (base.m_b * alpha) >> 8;
 	cSkidmark* trails = (cSkidmark*) g_unk0x55449c->m_unk0x6c;
 	if (m_unk0x00 == -1) {
-		m_unk0x00 = trails->FUN_0047a780(*(int*) &m_unk0x0c, (int) &pos, (int) p_dir, (int) &colour);
+		m_unk0x00 = trails->FUN_0047a780(*(int*) &m_unk0x0c, (int) &pos, (int) p_dir, (int) &sWheelFxColour(r, g, b, a));
 		return;
 	}
-	trails->FUN_0047a820(m_unk0x00, &pos, p_dir, &colour);
+	trails->FUN_0047a820(m_unk0x00, &pos, p_dir, (unsigned int*) &sWheelFxColour(r, g, b, a));
 }
 
 // FUNCTION: LEGORACERS2 0x44c4b0
