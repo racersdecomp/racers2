@@ -152,9 +152,7 @@ struct sWaterPoint {
 struct sWaterCourseDesc {
 	sWaterCourseDesc(); // 0x500290
 
-	unsigned int m_flags;      // 0x000
-	sName24 m_name;            // 0x004 "NoName"
-	sName24 m_parentName;      // 0x01c
+	sObjectDescHeader m_head;  // 0x000 flags 0, "NoName", no parent
 	sFileName m_texture0;      // 0x034 texture of layer 0 (empty = none)
 	sFileName m_texture1;      // 0x0b4 texture of layer 4 (empty = none)
 	sVec3 m_origin;            // 0x134 position of the course
