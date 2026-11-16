@@ -262,6 +262,7 @@ cUnk0x4f9100::~cUnk0x4f9100()
 // FUNCTION: LEGORACERS2 0x4f96a0
 int cUnk0x4f9100::FUN_004f96a0(cUnk0x4f9100* p_other)
 {
+	__asm { } // match-only
 	int result = 0;
 
 	if (p_other->m_unk0x10) {

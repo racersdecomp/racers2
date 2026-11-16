@@ -504,32 +504,24 @@ void cFireWork::VTable0x08()
 // FUNCTION: LEGORACERS2 0x475900
 void cFireWork::VTable0x0c(int p_a)
 {
-	FUN_inline_EffectView()->VTable0x124(5);
 	sFireWorkNode** slot = m_particles;
-	int i = 0;
-	for (;;) {
+	FUN_inline_EffectView()->VTable0x124(5);
+	int i;
+	for (i = 0; i < 0x100; i++, slot++) {
 		if (*slot && (*slot)->m_state != 0) {
-			break;
-		}
+			sFireWorkNode* first = *slot;
+			FUN_inline_EffectView()->FUN_inline_SetSprite(first->m_tex.m_unk0x00, first->m_unk0x48, first->m_width, first->m_unk0x34);
+			if (i < 0x100) {
+				for (int n = 0x100 - i; n != 0; n--) {
+					sFireWorkNode* node = *slot;
+					if (node && node->m_state != 0) {
+						FUN_inline_EffectView()->VTable0x148((sUnk0x67a318Node*) node);
+					}
 
-		i++;
-		slot++;
-		if (i >= 0x100) {
-			FUN_inline_EffectView()->VTable0x124(6);
-			return;
-		}
-	}
-
-	sFireWorkNode* first = *slot;
-	FUN_inline_EffectView()->FUN_inline_SetSprite(first->m_tex.m_unk0x00, first->m_unk0x48, first->m_width, first->m_unk0x34);
-	if (i < 0x100) {
-		for (int n = 0x100 - i; n != 0; n--) {
-			sFireWorkNode* node = *slot;
-			if (node && node->m_state != 0) {
-				FUN_inline_EffectView()->VTable0x148((sUnk0x67a318Node*) node);
+					slot++;
+				}
 			}
-
-			slot++;
+			break;
 		}
 	}
 

@@ -123,6 +123,7 @@ inline void FUN_inline_ClearBit2(unsigned int* p_flags)
 // FUNCTION: LEGORACERS2 0x495d30
 void cBonusPickup::FUN_004a2f10()
 {
+	sVec3 tmp;
 	if (!(m_flags & 0x800000)) {
 		sFileName name(g_unk0x5544b4->m_unk0xdc);
 		g_unk0x5780e0.m_model = name;
@@ -131,9 +132,9 @@ void cBonusPickup::FUN_004a2f10()
 		m_unk0x184 = child;
 		child->m_flags |= 0x400000;
 
-		sVec3 pos = *GetPos();
-		pos.m_y += 0.5f;
-		SetPos(&pos);
+		tmp = *GetPos();
+		tmp.m_y += 0.5f;
+		SetPos(&tmp);
 	}
 
 	m_unk0x184->FUN_004a2f10();
@@ -144,7 +145,6 @@ void cBonusPickup::FUN_004a2f10()
 	m_unk0x180 = 0;
 	cGeneralMobile::FUN_004a2f10();
 
-	sVec3 tmp;
 	cUnk0x4c4140* bounds = (cUnk0x4c4140*) g_unk0x53e3c0->m_unk0x48;
 	m_unk0x1ac = *bounds->FUN_004c4140(&tmp);
 	m_unk0x1b8 = *bounds->FUN_004c41a0(&tmp);

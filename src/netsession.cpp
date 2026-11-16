@@ -653,18 +653,15 @@ int cNetwork::FUN_004b2470(char* p_names, int* p_count)
 	}
 	*p_count = count;
 
+	int offset = 0;
 	int i = 0;
 	if (0 < count) {
-		int offset = 0;
 		do {
 			strcpy(p_names, (char*) m_devices + offset + 0x10);
 			offset += sizeof(sNetDevice);
-			i++;
-			if (*p_count <= i) {
-				break;
-			}
 			p_names += 0x80;
-		} while (1);
+			i++;
+		} while (i < *p_count);
 	}
 	return *p_count >= m_numDevices;
 }

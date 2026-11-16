@@ -161,6 +161,7 @@ inline void FUN_inline_BindTexture(cDisplay* p_display, int p_index)
 // FUNCTION: LEGORACERS2 0x4ea690
 void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 {
+	__asm { } // match-only
 	sFloat4 saved = *(sFloat4*) m_unk0x24578;
 	unsigned int lightColour[4];
 	float colour[4];

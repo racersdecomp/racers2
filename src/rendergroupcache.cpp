@@ -3,6 +3,7 @@
 #include <math.h>
 
 #include "maths.h"
+#include "asmmem.h"
 #include "memmanager.h"
 #include "model.h"
 #include "modelinstance.h"
@@ -434,6 +435,15 @@ int cUnk0x549dfcView::FUN_004be050(sMaterialParams* p_params, int p_shared)
 // Initialises the renderer's lists: 0x7d materials, 0x340 texture entries, 0x20 animated
 // sequences, the three render group caches (the objects at +4, +0x2c and +0x54) and the list of
 // objects. Returns what the implementation's first virtual returns.
+// Constructor of the texture list entries (inline in the original: new[] with a zeroing loop).
+struct sTextureEntryInit : public sModelTextureEntry {
+	sTextureEntryInit()
+	{
+		m_object = 0;
+		m_refs = 0;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x4be0a0
 int cUnk0x549dfcView::FUN_004be0a0()
 {
@@ -457,16 +467,7 @@ int cUnk0x549dfcView::FUN_004be0a0()
 
 	m_unk0x88 = materials;
 
-	sModelTextureEntry* textures = (sModelTextureEntry*) operator new(0x340 * sizeof(sModelTextureEntry));
-	if (textures != 0) {
-		sModelTextureEntry* texture = textures;
-		for (i = 0x340; i != 0; i--) {
-			texture->m_object = 0;
-			texture->m_refs = 0;
-			texture++;
-		}
-	}
-
+	sModelTextureEntry* textures = new sTextureEntryInit[0x340];
 	m_unk0x8c = textures;
 
 	cTextureSequence* sequences = new cTextureSequence[0x20];
@@ -492,9 +493,8 @@ int cUnk0x549dfcView::FUN_004be0a0()
 	m_unk0x84 = (cUnk0x549dfcSub*) ((char*) this + 0x54);
 	m_unk0xb0 = 0;
 	m_unk0x4dc = 0;
-	for (i = 0; i < 0x100; i++) {
-		m_unk0xb4[i] = 0;
-	}
+	void* zeroDst = m_unk0xb4;
+	ZERO_VARS(zeroDst, 0x400, rgcZero);
 
 	sSimpleList* list = new sSimpleList;
 	m_unk0x4c4 = list;

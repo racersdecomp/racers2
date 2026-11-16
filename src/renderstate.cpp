@@ -63,44 +63,48 @@ void cMaterialList::FUN_004e1960()
 	m_tiers[3].m_priority = 9;
 	m_tiers[0].m_enabled = 1;
 
-	m_slots[0].m_op1 = 4;
-	m_slots[0].m_a = 2;
-	m_slots[0].m_b = 0;
-	m_slots[0].m_op2 = 4;
-	m_slots[0].m_c = 2;
-	m_slots[0].m_d = 0;
-	m_slots[0].m_e = 0;
+	sMaterialSlot* slot0 = &m_slots[0];
+	slot0->m_op1 = 4;
+	slot0->m_a = 2;
+	slot0->m_b = 0;
+	slot0->m_op2 = 4;
+	slot0->m_c = 2;
+	slot0->m_d = 0;
+	slot0->m_e = 0;
 
 	if ((g_display.m_curAdapter->m_caps.DevCaps & 0x4000) == 0) {
-		m_slots[4].m_op2 = 3;
-		m_slots[4].m_op1 = 7;
-		m_slots[4].m_a = 2;
-		m_slots[4].m_b = 1;
-		m_slots[4].m_c = 2;
-		m_slots[4].m_d = 1;
-		m_slots[4].m_e = 0;
+		sMaterialSlot* slot4 = &m_slots[4];
+		slot4->m_op2 = 3;
+		slot4->m_op1 = 7;
+		slot4->m_a = 2;
+		slot4->m_b = 1;
+		slot4->m_c = 2;
+		slot4->m_d = 1;
+		slot4->m_e = 0;
 		if (FUN_004e1dd0(4)) {
 			m_tiers[4].m_enabled = 1;
 		}
 
-		m_slots[8].m_op1 = 10;
-		m_slots[8].m_a = 0x12;
-		m_slots[8].m_b = 0x11;
-		m_slots[8].m_op2 = 3;
-		m_slots[8].m_c = 2;
-		m_slots[8].m_d = 1;
-		m_slots[8].m_e = 0;
+		sMaterialSlot* slot8 = &m_slots[8];
+		slot8->m_op1 = 10;
+		slot8->m_a = 0x12;
+		slot8->m_b = 0x11;
+		slot8->m_op2 = 3;
+		slot8->m_c = 2;
+		slot8->m_d = 1;
+		slot8->m_e = 0;
 		if (FUN_004e1dd0(8)) {
 			m_tiers[8].m_enabled = 1;
 		}
 
-		m_slots[1].m_op1 = 0xb;
-		m_slots[1].m_a = 2;
-		m_slots[1].m_b = 1;
-		m_slots[1].m_op2 = 3;
-		m_slots[1].m_c = 2;
-		m_slots[1].m_d = 1;
-		m_slots[1].m_e = 2;
+		sMaterialSlot* slot1 = &m_slots[1];
+		slot1->m_op1 = 0xb;
+		slot1->m_a = 2;
+		slot1->m_b = 1;
+		slot1->m_op2 = 3;
+		slot1->m_c = 2;
+		slot1->m_d = 1;
+		slot1->m_e = 2;
 		if (!FUN_004e1dd0(1)) {
 			m_slots[1].m_op1 = 7;
 		}
@@ -108,46 +112,50 @@ void cMaterialList::FUN_004e1960()
 			m_tiers[1].m_enabled = 1;
 		}
 
-		m_slots[2].m_op1 = 0x12;
-		m_slots[2].m_a = 2;
-		m_slots[2].m_b = 1;
-		m_slots[2].m_op2 = 3;
-		m_slots[2].m_c = 2;
-		m_slots[2].m_d = 1;
-		m_slots[2].m_e = 0;
+		sMaterialSlot* slot2 = &m_slots[2];
+		slot2->m_op1 = 0x12;
+		slot2->m_a = 2;
+		slot2->m_b = 1;
+		slot2->m_op2 = 3;
+		slot2->m_c = 2;
+		slot2->m_d = 1;
+		slot2->m_e = 0;
 		if (FUN_004e1dd0(2)) {
 			m_tiers[2].m_enabled = 1;
 		}
 
-		m_slots[5].m_op1 = 4;
-		m_slots[5].m_a = 2;
-		m_slots[5].m_b = 1;
-		m_slots[5].m_op2 = 3;
-		m_slots[5].m_c = 2;
-		m_slots[5].m_d = 1;
-		m_slots[5].m_e = 0;
+		sMaterialSlot* slot5 = &m_slots[5];
+		slot5->m_op1 = 4;
+		slot5->m_a = 2;
+		slot5->m_b = 1;
+		slot5->m_op2 = 3;
+		slot5->m_c = 2;
+		slot5->m_d = 1;
+		slot5->m_e = 0;
 		if (FUN_004e1dd0(5)) {
 			m_tiers[5].m_enabled = 1;
 		}
 
-		m_slots[6].m_op1 = 0xd;
-		m_slots[6].m_a = 2;
-		m_slots[6].m_b = 1;
-		m_slots[6].m_op2 = 2;
-		m_slots[6].m_c = 2;
-		m_slots[6].m_d = 1;
-		m_slots[6].m_e = 0;
+		sMaterialSlot* slot6 = &m_slots[6];
+		slot6->m_op1 = 0xd;
+		slot6->m_a = 2;
+		slot6->m_b = 1;
+		slot6->m_op2 = 2;
+		slot6->m_c = 2;
+		slot6->m_d = 1;
+		slot6->m_e = 0;
 		if (FUN_004e1dd0(6)) {
 			m_tiers[6].m_enabled = 1;
 		}
 
-		m_slots[7].m_op1 = 0xe;
-		m_slots[7].m_a = 2;
-		m_slots[7].m_b = 1;
-		m_slots[7].m_op2 = 3;
-		m_slots[7].m_c = 2;
-		m_slots[7].m_d = 1;
-		m_slots[7].m_e = 0;
+		sMaterialSlot* slot7 = &m_slots[7];
+		slot7->m_op1 = 0xe;
+		slot7->m_a = 2;
+		slot7->m_b = 1;
+		slot7->m_op2 = 3;
+		slot7->m_c = 2;
+		slot7->m_d = 1;
+		slot7->m_e = 0;
 		if (FUN_004e1dd0(7)) {
 			m_tiers[7].m_enabled = 1;
 		}
