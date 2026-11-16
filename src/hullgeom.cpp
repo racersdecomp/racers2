@@ -306,28 +306,31 @@ int cUnk0x4f9100::FUN_004f96a0(cUnk0x4f9100* p_other)
 	return result;
 }
 
-// Copies the hit contacts of one list into the contact buffer, marking on which side of the
-// plane of each contact the tested point is (bit 0 of the contact's flags).
+// The side bit of a contact's flags word (bit 0 of m_unk0x4a): the original assigns it as a 1-bit
+// field (xor / and 1 / xor), not with a mask.
+struct sContactSide {
+	unsigned short m_side : 1;
+};
+
+// Copies one hit contact into the contact buffer and marks on which side of the contact's plane the
+// tested point is. The buffer slot is re-indexed after the copy (the original reloads the count).
 static inline void FUN_inline_StoreContact(cContactBuffer* p_buf, const sContact* p_src, const float* p_pos)
 {
+	p_buf->m_contacts[p_buf->m_count] = *p_src;
 	sContact* c = &p_buf->m_contacts[p_buf->m_count];
-	*c = *p_src;
-	float d = c->m_unk0x0c.m_z * p_pos[2] + c->m_unk0x0c.m_y * p_pos[1] + c->m_unk0x0c.m_x * p_pos[0];
-	float own = c->m_unk0x0c.m_z * c->m_unk0x00.m_z + c->m_unk0x0c.m_y * c->m_unk0x00.m_y + c->m_unk0x0c.m_x * c->m_unk0x00.m_x;
-	int flag = own < d;
-	c->m_unk0x4a = (unsigned short) ((c->m_unk0x4a & ~1) | flag);
+	((sContactSide*) &c->m_unk0x4a)->m_side =
+		((c->m_unk0x0c.m_z * p_pos[2] + c->m_unk0x0c.m_y * p_pos[1]) + c->m_unk0x0c.m_x * p_pos[0]) >
+		((c->m_unk0x0c.m_z * c->m_unk0x00.m_z + c->m_unk0x0c.m_y * c->m_unk0x00.m_y) + c->m_unk0x0c.m_x * c->m_unk0x00.m_x);
 }
 
-// The edge list's copy of the above: the original computes the contact's own plane offset through the
-// real sVec3 dot product call there (same value as the inline sum).
-static inline void FUN_inline_StoreContactEdge(cContactBuffer* p_buf, const sContact* p_src, const float* p_pos)
+// The same for the edge contacts, where the original's inline budget has run out and the contact's own
+// plane distance is the out-of-line dot product 0x431ef0 ((x + y) + z).
+static inline void FUN_inline_StoreContactCall(cContactBuffer* p_buf, const sContact* p_src, const float* p_pos)
 {
+	p_buf->m_contacts[p_buf->m_count] = *p_src;
 	sContact* c = &p_buf->m_contacts[p_buf->m_count];
-	*c = *p_src;
-	float d = c->m_unk0x0c.m_z * p_pos[2] + c->m_unk0x0c.m_y * p_pos[1] + c->m_unk0x0c.m_x * p_pos[0];
-	float own = c->m_unk0x00.FUN_00431ef0(c->m_unk0x0c);
-	int flag = own < d;
-	c->m_unk0x4a = (unsigned short) ((c->m_unk0x4a & ~1) | flag);
+	float d = (c->m_unk0x0c.m_z * p_pos[2] + c->m_unk0x0c.m_y * p_pos[1]) + c->m_unk0x0c.m_x * p_pos[0];
+	((sContactSide*) &p_buf->m_contacts[p_buf->m_count].m_unk0x4a)->m_side = d > c->m_unk0x00.FUN_00431ef0(c->m_unk0x0c);
 }
 
 // FUNCTION: LEGORACERS2 0x4f97f0
@@ -372,68 +375,65 @@ int cUnk0x4f9100::FUN_004f97f0(sSphere* p_sphere)
 		else {
 			found = m_unk0x04->FUN_004fae70((float*) p_sphere, (int) &hits);
 		}
-		if (!found) {
-			return result;
-		}
-
-		cContactBuffer* buf = g_unk0x679e30;
-		int* count = &buf->m_count;
-		int total = hits.m_numC + hits.m_numB + hits.m_numA;
-		if (total == 0) {
-			return 1;
-		}
-		int base = *count;
-		if (total + base > 0x100) {
-			return 1;
-		}
-		const float* pos = (const float*) p_sphere;
-
-		if (hits.m_numA > 0) {
-			int added = 0;
-			for (i = 0; i < 0x10; i++) {
-				if ((int) hits.m_tris[i] > 0x10) {
-					FUN_inline_StoreContact(buf, &hits.m_recsA[i], pos);
-					(*count)++;
-					added++;
-				}
-				if (added >= hits.m_numA) {
-					break;
-				}
+		if (found) {
+			cContactBuffer* buf = g_unk0x679e30;
+			int* count = &g_unk0x679e30->m_count;
+			int total = hits.m_numC + hits.m_numB + hits.m_numA;
+			if (total == 0) {
+				return 1;
 			}
-		}
-		if (hits.m_numB > 0) {
-			int added = 0;
-			for (i = 0; i < 0x20; i++) {
-				if ((int) hits.m_verts[i] > 0x20) {
-					FUN_inline_StoreContact(buf, &hits.m_recsB[i], pos);
-					(*count)++;
-					added++;
-				}
-				if (added >= hits.m_numB) {
-					break;
-				}
+			int base = *count;
+			if (total + base > 0x100) {
+				return 1;
 			}
-		}
-		if (hits.m_numC > 0) {
-			int added = 0;
-			for (i = 0; i < 0x20; i++) {
-				if ((int) hits.m_edges[i].m_a > 0x20) {
-					if (hits.m_edges[i].FUN_005071c0(hits.m_box, &hits.m_recsC[i])) {
-						FUN_inline_StoreContactEdge(buf, &hits.m_recsC[i], pos);
-						(*count)++;
+			const float* pos = (const float*) p_sphere;
+
+			int added;
+
+			if (hits.m_numA) {
+				for (i = 0, added = 0; added < hits.m_numA; i++) {
+					if (i >= 0x10) {
+						break;
 					}
-					added++;
-				}
-				if (added >= hits.m_numC) {
-					break;
+					if ((int) hits.m_tris[i] > 0x10) {
+						FUN_inline_StoreContact(buf, &hits.m_recsA[i], pos);
+						(*count)++;
+						added++;
+					}
 				}
 			}
-		}
+			if (hits.m_numB) {
+				for (i = 0, added = 0; added < hits.m_numB; i++) {
+					if (i >= 0x20) {
+						break;
+					}
+					if ((int) hits.m_verts[i] > 0x20) {
+						FUN_inline_StoreContact(buf, &hits.m_recsB[i], pos);
+						(*count)++;
+						added++;
+					}
+				}
+			}
+			if (hits.m_numC) {
+				for (i = 0, added = 0; added < hits.m_numC; i++) {
+					if (i >= 0x20) {
+						break;
+					}
+					if ((int) hits.m_edges[i].m_a > 0x20) {
+						if (hits.m_edges[i].FUN_005071c0(hits.m_box, &hits.m_recsC[i])) {
+							FUN_inline_StoreContactCall(buf, &hits.m_recsC[i], pos);
+							(*count)++;
+						}
+						added++;
+					}
+				}
+			}
 
-		int num = *count - base;
-		FUN_004f9cb0(&buf->m_contacts[base], &num);
-		*count = num + base;
-		return 1;
+			int num = *count - base;
+			FUN_004f9cb0(&buf->m_contacts[base], &num);
+			*count = num + base;
+			return 1;
+		}
 	}
 
 	return result;
@@ -513,68 +513,65 @@ int cUnk0x4f9100::FUN_004f9d50(cUnk0x505300* p_box)
 		else {
 			found = m_unk0x04->FUN_004faea0((sUnk0x5069e0Obj*) p_box, (int) &hits);
 		}
-		if (!found) {
-			return result;
-		}
-
-		cContactBuffer* buf = g_unk0x679e30;
-		int* count = &buf->m_count;
-		int total = hits.m_numC + hits.m_numB + hits.m_numA;
-		if (total == 0) {
-			return 1;
-		}
-		int base = *count;
-		if (total + base > 0x100) {
-			return 1;
-		}
-		const float* pos = (const float*) p_box;
-
-		if (hits.m_numA > 0) {
-			int added = 0;
-			for (i = 0; i < 0x10; i++) {
-				if ((int) hits.m_tris[i] > 0x10) {
-					FUN_inline_StoreContact(buf, &hits.m_recsA[i], pos);
-					(*count)++;
-					added++;
-				}
-				if (added >= hits.m_numA) {
-					break;
-				}
+		if (found) {
+			cContactBuffer* buf = g_unk0x679e30;
+			int* count = &g_unk0x679e30->m_count;
+			int total = hits.m_numC + hits.m_numB + hits.m_numA;
+			if (total == 0) {
+				return 1;
 			}
-		}
-		if (hits.m_numB > 0) {
-			int added = 0;
-			for (i = 0; i < 0x20; i++) {
-				if ((int) hits.m_verts[i] > 0x20) {
-					FUN_inline_StoreContact(buf, &hits.m_recsB[i], pos);
-					(*count)++;
-					added++;
-				}
-				if (added >= hits.m_numB) {
-					break;
-				}
+			int base = *count;
+			if (total + base > 0x100) {
+				return 1;
 			}
-		}
-		if (hits.m_numC > 0) {
-			int added = 0;
-			for (i = 0; i < 0x20; i++) {
-				if ((int) hits.m_edges[i].m_a > 0x20) {
-					if (hits.m_edges[i].FUN_005071c0(hits.m_box, &hits.m_recsC[i])) {
-						FUN_inline_StoreContactEdge(buf, &hits.m_recsC[i], pos);
-						(*count)++;
+			const float* pos = (const float*) p_box;
+
+			int added;
+
+			if (hits.m_numA) {
+				for (i = 0, added = 0; added < hits.m_numA; i++) {
+					if (i >= 0x10) {
+						break;
 					}
-					added++;
-				}
-				if (added >= hits.m_numC) {
-					break;
+					if ((int) hits.m_tris[i] > 0x10) {
+						FUN_inline_StoreContact(buf, &hits.m_recsA[i], pos);
+						(*count)++;
+						added++;
+					}
 				}
 			}
-		}
+			if (hits.m_numB) {
+				for (i = 0, added = 0; added < hits.m_numB; i++) {
+					if (i >= 0x20) {
+						break;
+					}
+					if ((int) hits.m_verts[i] > 0x20) {
+						FUN_inline_StoreContact(buf, &hits.m_recsB[i], pos);
+						(*count)++;
+						added++;
+					}
+				}
+			}
+			if (hits.m_numC) {
+				for (i = 0, added = 0; added < hits.m_numC; i++) {
+					if (i >= 0x20) {
+						break;
+					}
+					if ((int) hits.m_edges[i].m_a > 0x20) {
+						if (hits.m_edges[i].FUN_005071c0(hits.m_box, &hits.m_recsC[i])) {
+							FUN_inline_StoreContactCall(buf, &hits.m_recsC[i], pos);
+							(*count)++;
+						}
+						added++;
+					}
+				}
+			}
 
-		int num = *count - base;
-		FUN_004f9cb0(&buf->m_contacts[base], &num);
-		*count = num + base;
-		return 1;
+			int num = *count - base;
+			FUN_004f9cb0(&buf->m_contacts[base], &num);
+			*count = num + base;
+			return 1;
+		}
 	}
 
 	return result;
