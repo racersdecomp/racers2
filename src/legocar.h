@@ -236,6 +236,11 @@ public:
 	void FUN_00443cd0();  // STUB, 1456 bytes
 	void FUN_00444db0();  // STUB, 943 bytes
 	void FUN_00445640(float p_a); // 0x445640
+	// cMobileBody slots, forwarders to the body view cLegoCarBody (the original points at those functions).
+	virtual void VTable0x10(int p_a);
+	virtual int VTable0x34(sContact* p_contact);
+	virtual void Body0x3c(int p_a, int p_b);
+	virtual void VTable0x4c();
 	void VTable0x54(float p_value);   // 0x4449e0
 	int VTable0x50(); // 0x440950
 

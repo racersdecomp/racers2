@@ -625,7 +625,8 @@ int cUnk0x505300::FUN_005066f0(cUnk0x505300* p_other)
 		c[0] = pA[0];
 		c[1] = pA[1];
 		c[2] = pA[2];
-		float t = ((pB[0] * cy + pB[1] * cz + pB[2] * cx) - (pA[0] * cy + pA[1] * cz + pA[2] * cx)) / denom;
+		// rt6: the original's grouping (z + y) + x on both sides
+		float t = ((((pB[2] * cx) + (pB[1] * cz)) + (pB[0] * cy)) - (((pA[2] * cx) + (pA[1] * cz)) + (pA[0] * cy))) / denom;
 		c[0] = t * eb[0] + c[0];
 		c[1] = t * eb[1] + c[1];
 		c[2] = t * eb[2] + c[2];
@@ -707,7 +708,8 @@ float cUnk0x505300::FUN_00506cf0(float* p_origin, float* p_dir)
 		}
 		float dn = ny * p_dir[1] + (nx * p_dir[0] + nz * p_dir[2]);
 		if (dn <= -1e-6f) {
-			dn = (-*h - ((p_origin[0] - f[0]) * nx + (p_origin[1] - f[1]) * ny + (p_origin[2] - f[2]) * nz)) / dn;
+			// rt6: the original's grouping (z + y) + x
+			dn = (-*h - ((((p_origin[2] - f[2]) * nz) + ((p_origin[1] - f[1]) * ny)) + ((p_origin[0] - f[0]) * nx))) / dn;
 			if (dn < best) {
 				found = true;
 				best = dn;

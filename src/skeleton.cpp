@@ -429,8 +429,11 @@ cObject* cSkeletonFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4c2dc0
-int cSkeletonFactory::VTable0x0c(int p_a, int p_b, int p_c, int p_d)
+int cSkeletonFactory::VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned int p_dV)
 {
+	int p_a = (int) p_aV;
+	int p_b = (int) p_bV;
+	int p_d = (int) p_dV;
 	if (p_c == 0) {
 		if (*(int*) p_b == 0x1f8) {
 			*(int*) p_b = 0x1f0;

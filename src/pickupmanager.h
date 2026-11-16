@@ -134,7 +134,7 @@ public:
 	int VTable0x14() { return 1; }
 	int VTable0x18(float p_time);
 	void FUN_004a2fe0();
-	void VTable0x3c(int p_name, int p_data); // event handler
+	void VTable0x3c(const sName24* p_name, void* p_data); // event handler
 	virtual int VTable0x50(); // 0x48fe60
 
 	void FUN_004900a0(int p_a);

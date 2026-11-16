@@ -10,6 +10,8 @@
 // VTABLE: LEGORACERS2 0x536dd8
 class cSkyBox : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cSkyBox(sObjectDesc* p_desc);
 	virtual ~cSkyBox();
 	void FUN_004a2f10();

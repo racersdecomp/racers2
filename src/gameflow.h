@@ -620,6 +620,8 @@ inline unsigned int FUN_inline_NextRandom()
 // VTABLE: LEGORACERS2 0x5304e0
 class cGameFlow : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cGameFlow(sObjectDesc* p_desc);
 	int FUN_00427e90();
 	int FUN_00427ea0();

@@ -88,6 +88,8 @@ public:
 // VTABLE: LEGORACERS2 0x5368fc
 class cWaterFall : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cWaterFall(sObjectDesc* p_desc);
 
 	void FUN_004a2f10();           // slot 4 (0x4ce500): create the textures, find the model, build the path
@@ -158,6 +160,8 @@ struct sSteamPointDesc {
 // VTABLE: LEGORACERS2 0x53696c
 class cSteamPoint : public cObject {
 public:
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x14() { return 0; }
 	cSteamPoint(sObjectDesc* p_desc);
 
 	void FUN_004a2f10();           // slot 4 (0x4d02e0)

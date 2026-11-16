@@ -74,11 +74,33 @@ struct sTgaImage {
 	{
 		int size = 0;
 		for (int i = 0; i < m_unk0x0d; i++) {
-			size += (m_width >> i) * (m_height >> i) * p_bytes;
+			size += (m_width >> (short) i) * (m_height >> (short) i) * p_bytes;
 		}
 		return size;
 	}
-	int FUN_inline_DataSize() { return FUN_inline_DataSize(m_unk0x0c >> 3); }
+	int FUN_inline_DataSize()
+	{
+		int levels = m_unk0x0d;
+		int bytes = m_unk0x0c >> 3;
+		int size = 0;
+		for (int i = 0; i < levels; i++) {
+			size += (m_width >> (short) i) * (m_height >> (short) i) * bytes;
+		}
+		return size;
+	}
+
+	// Pixels of mip level p_level.
+	unsigned char* FUN_inline_Level(int p_level)
+	{
+		if (m_unk0x0d == 1) {
+			return m_data;
+		}
+		int offset = 0;
+		for (int i = 0; i < p_level; i++) {
+			offset += (m_width >> (short) i) * (m_height >> (short) i) * (m_unk0x0c >> 3);
+		}
+		return m_data + offset;
+	}
 
 	unsigned char* m_palette; // 0x00 256 RGBA entries
 	unsigned char* m_data;    // 0x04
