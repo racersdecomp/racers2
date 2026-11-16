@@ -27,6 +27,96 @@ def _log(msg):
         sys.stderr.write('staticpairs: %s\n' % msg)
 
 
+def _sanity(db, pairs, width, EntityType, ImageId):
+    """Drop 'static' pairs whose implied object extents are inconsistent (they inflate scores and, through
+    tools/hook_gen.py, redirect runtime references into the wrong original object: the s_576e84 pair that
+    crashed the hooked race). A pair is dropped when
+      I  its orig (or our) address lies strictly inside another named entity;
+      O  its extent (widest access seen) overlaps the next pair's start on either side (extent overlap);
+      R  the pairs' order disagrees between the two images within 0x40 bytes (orig a<b but ours b<a).
+    Guards and thunks (PDB-named evidence) are never dropped. Returns the kept pairs; prints a report."""
+    statics = [(o, r) for o, r, k in pairs if k == 'static']
+    why = defaultdict(list)
+    swaps = []
+
+    def ext(img, a):
+        return width[img].get(a, 1)
+
+    def inside(img, a):
+        e = db.get(img, a, exact=False)
+        if e is None:
+            return None
+        base = e.addr(img)
+        sz = e.any_size(img)
+        if sz and base < a < base + sz:
+            return e.best_name() if hasattr(e, 'best_name') else str(e.name)
+        return None
+
+    for o, r in statics:
+        e = inside(ImageId.ORIG, o)
+        if e is not None:
+            why[(o, r)].append('I orig inside %s' % e)
+        e = inside(ImageId.RECOMP, r)
+        if e is not None:
+            why[(o, r)].append('I ours inside %s' % e)
+    for img, idx in ((ImageId.ORIG, 0), (ImageId.RECOMP, 1)):
+        srt = sorted(statics, key=lambda p: p[idx])
+        for a, b in zip(srt, srt[1:]):
+            if b[idx] < a[idx] + ext(img, a[idx]):
+                m = 'O %s %x+%d overlaps %x' % ('orig' if idx == 0 else 'ours', a[idx], ext(img, a[idx]), b[idx])
+                why[a].append(m)
+                why[b].append(m)
+    # R: within a cluster of pairs (orig neighbours < 0x40 apart) the order by orig address must be the order
+    # by our address. Keep the longest consistent chain (longest increasing subsequence of our addresses) and
+    # drop the pairs outside it that are inverted against a kept pair less than 0x40 away in both images.
+    srt = sorted(statics)
+    clusters, cur = [], []
+    for p_ in srt:
+        if cur and p_[0] - cur[-1][0] >= 0x40:
+            clusters.append(cur)
+            cur = []
+        cur.append(p_)
+    clusters.append(cur)
+    for cl in clusters:
+        n = len(cl)
+        if n < 2:
+            continue
+        best, prev = [1] * n, [-1] * n
+        for i in range(n):
+            for j in range(i):
+                if cl[j][1] < cl[i][1] and best[j] + 1 > best[i]:
+                    best[i], prev[i] = best[j] + 1, j
+        i = max(range(n), key=lambda k: best[k])
+        keep = set()
+        while i >= 0:
+            keep.add(i)
+            i = prev[i]
+        for i in range(n):
+            if i in keep:
+                continue
+            inv = [j for j in keep if (cl[j][0] < cl[i][0]) != (cl[j][1] < cl[i][1]) and abs(cl[j][1] - cl[i][1]) < 0x40]
+            if len(inv) >= 2:   # a lone swapped pair is ambiguous (which of the two is wrong?): kept
+                why[cl[i]].append('R order inverted against %d consistent pairs (e.g. %x<->%x)' % (
+                    len(inv), cl[inv[0]][0], cl[inv[0]][1]))
+            elif inv:
+                swaps.append(cl[i])
+    bad = set(why)
+    lines = ['%x <-> %x: %s' % (o, r, '; '.join(sorted(set(w)))) for (o, r), w in sorted(why.items())]
+    msg = 'staticpairs sanity: %d of %d static pairs dropped as inconsistent' % (len(bad), len(statics))
+    msg += ' (%d lone swapped pairs kept)' % len(swaps)
+    sys.stderr.write(msg + '\n')
+    for ln in lines[:10]:
+        sys.stderr.write('  ' + ln + '\n')
+    if len(lines) > 10:
+        sys.stderr.write('  ... %d more: full list in staticpairs_dropped.txt (next to reccmp.json)\n' % (len(lines) - 10))
+    try:
+        with open('staticpairs_dropped.txt', 'w') as f:
+            f.write(msg + '\n' + '\n'.join(lines) + '\n')
+    except OSError:
+        pass
+    return [p for p in pairs if (p[0], p[1]) not in bad]
+
+
 def run(cmp):
     """cmp: a finished reccmp.compare.core.Compare. Adds entities and matches to cmp._db."""
     from capstone import Cs, CS_ARCH_X86, CS_MODE_32
@@ -45,6 +135,7 @@ def run(cmp):
         return code, data
 
     rng = {ImageId.ORIG: ranges(orig_bin), ImageId.RECOMP: ranges(recomp_bin)}
+    width = {ImageId.ORIG: {}, ImageId.RECOMP: {}}  # address -> widest memory access seen at exactly that address
 
     def in_ranges(img, kind, v):
         return any(v in r for r in rng[img][kind])
@@ -66,6 +157,8 @@ def run(cmp):
                     if op.mem.base == 0 and v >= 0x400000 and (in_ranges(img, 1, v) or in_ranges(img, 0, v)):
                         key.append(('m', op.mem.index, op.mem.scale, op.size))
                         addrs.append(v)
+                        if op.mem.index == 0:  # an indexed access says nothing about the element width
+                            width[img][v] = max(width[img].get(v, 1), op.size)
                     else:
                         key.append(('M', op.mem.base, op.mem.index, op.mem.scale, op.mem.disp if v < 0x400000 else 0, op.size))
                 elif op.type == X86_OP_IMM:
@@ -178,6 +271,8 @@ def run(cmp):
             drop += 1
             continue
         pairs.append((o, r, kind))
+
+    pairs = _sanity(db, pairs, width, EntityType, ImageId)
 
     stats = defaultdict(int)
     with db.batch() as batch:
