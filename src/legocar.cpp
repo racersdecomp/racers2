@@ -950,8 +950,9 @@ int cLegoCar::VTable0x20()
 	unsigned int& flags = m_unk0x1ac;
 	float v = m_unk0x18c;
 	flags &= ~8;
-	if (v == 0.0f && (m_unk0x1b4 & 0xf0) == 0xf0 && ((sVec3*) ((char*) this + 0x118))->FUN_inline_LengthSq() < 0.15f) {
-		*(sVec3*) ((char*) this + 0x118) = FUN_inline_Vec3(0, 0, 0);
+	sVec3* vel = (sVec3*) ((char*) this + 0x118);
+	if (v == 0.0f && (m_unk0x1b4 & 0xf0) == 0xf0 && vel->FUN_inline_LengthSq() < 0.15f) {
+		*vel = FUN_inline_Vec3(0, 0, 0);
 		*(sVec3*) ((char*) this + 0x100) = FUN_inline_Vec3(0, 0, 0);
 		*(sVec3*) ((char*) this + 0x154) = FUN_inline_Vec3(0, 0, 0);
 		*(sVec3*) ((char*) this + 0x160) = FUN_inline_Vec3(0, 0, 0);
