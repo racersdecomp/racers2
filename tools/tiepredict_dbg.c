@@ -1,0 +1,125 @@
+/* Used by tools/tiepredict.py (copy of cmp4's scratch p/dbg.c). Env DBG_OUT=<file>: log to that file.
+   Minimal 32-bit breakpoint logger (build with VC6 cl: cl -nologo dbg.c).
+   usage: dbg.exe <bpfile> <cmdline...>
+   bpfile lines: <hexaddr> [maxhits] [dump spec ...]
+     dump spec: REG+OFF:N  -> print N dwords at (reg + off), e.g. ecx+0:16, esp+4:4, [esp+4]+0:16 (one deref)
+   Breakpoints are armed when a DLL loads (addresses are absolute VAs) and on start.
+   Output: one line per hit: "BP addr hit# eax=.. ebx=.. ... | dumps" */
+#include <windows.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAXBP 4096
+#define MAXD 12
+typedef struct { char reg[4]; int deref; int doff; int doff2; int off; int n; } DUMP;
+typedef struct { DWORD addr; BYTE orig; int armed; int hits; int maxhits; int nd; DUMP d[MAXD]; int sslot; char sreg[4]; int shit; } BP;
+static DWORD slots[10];
+static BP bps[MAXBP];
+static int nbp;
+static HANDLE hp;
+typedef HANDLE (WINAPI *OT)(DWORD, BOOL, DWORD);
+static OT pOpenThread;
+
+static DWORD regval(CONTEXT* c, const char* r) {
+    if (!strcmp(r, "eax")) return c->Eax; if (!strcmp(r, "ebx")) return c->Ebx;
+    if (!strcmp(r, "ecx")) return c->Ecx; if (!strcmp(r, "edx")) return c->Edx;
+    if (!strcmp(r, "esi")) return c->Esi; if (!strcmp(r, "edi")) return c->Edi;
+    if (!strcmp(r, "ebp")) return c->Ebp; if (!strcmp(r, "esp")) return c->Esp;
+    if (r[0] == 's' && r[1] >= '0' && r[1] <= '9') return slots[r[1] - '0'];
+    return 0;
+}
+
+static void arm(BP* b) {
+    BYTE cc = 0xcc; DWORD n;
+    if (b->armed) return;
+    if (!ReadProcessMemory(hp, (void*) b->addr, &b->orig, 1, &n)) return;
+    if (WriteProcessMemory(hp, (void*) b->addr, &cc, 1, &n)) { b->armed = 1; FlushInstructionCache(hp, (void*) b->addr, 1); }
+}
+
+static void parsedump(DUMP* d, char* s) {
+    /* [reg+doff]+off:n  or reg+off:n */
+    memset(d, 0, sizeof *d);
+    if (s[0] == '[' && s[1] == '[') { d->deref = 2; s += 2; strncpy(d->reg, s, 3); s += 3; d->doff = (int) strtol(s, &s, 0); if (*s == ']') s++; d->doff2 = (int) strtol(s, &s, 0); if (*s == ']') s++; }
+    else if (*s == '[') { d->deref = 1; s++; strncpy(d->reg, s, 3); s += 3; d->doff = (int) strtol(s, &s, 0); if (*s == ']') s++; }
+    else { strncpy(d->reg, s, 3); s += 3; }
+    d->off = (int) strtol(s, &s, 0);
+    if (*s == ':') d->n = atoi(s + 1); else d->n = 4;
+    if (d->n > 64) d->n = 64;
+}
+
+int main(int argc, char** argv) {
+    FILE* f; char line[512], cmd[4096]; STARTUPINFOA si; PROCESS_INFORMATION pi; DEBUG_EVENT ev;
+    int i, stepping = -1; HANDLE ht = 0; DWORD tid0 = 0;
+    if (argc < 3) return 1;
+    if (getenv("DBG_OUT")) freopen(getenv("DBG_OUT"), "w", stdout);   /* keep the log apart from the child's output */
+    pOpenThread = (OT) GetProcAddress(GetModuleHandleA("kernel32.dll"), "OpenThread");
+    f = fopen(argv[1], "r");
+    while (f && fgets(line, sizeof line, f) && nbp < MAXBP) {
+        char* t = strtok(line, " \t\r\n"); BP* b;
+        if (!t || *t == '#') continue;
+        b = &bps[nbp++]; memset(b, 0, sizeof *b);
+        b->addr = strtoul(t, 0, 16); b->maxhits = 1000000;
+        while ((t = strtok(0, " \t\r\n")) != 0) {
+            if (t[0] == 's' && t[2] == '=') { b->sslot = t[1] - '0' + 1; strncpy(b->sreg, t + 3, 3); b->shit = strchr(t, '@') ? atoi(strchr(t, '@') + 1) : 0; }
+            else if (strchr(t, ':') || strchr(t, '[')) { if (b->nd < MAXD) parsedump(&b->d[b->nd++], t); }
+            else b->maxhits = atoi(t);
+        }
+    }
+    if (f) fclose(f);
+    cmd[0] = 0;
+    for (i = 2; i < argc; i++) { if (i > 2) strcat(cmd, " "); strcat(cmd, "\""); strcat(cmd, argv[i]); strcat(cmd, "\""); }
+    memset(&si, 0, sizeof si); si.cb = sizeof si;
+    if (!CreateProcessA(0, cmd, 0, 0, FALSE, DEBUG_ONLY_THIS_PROCESS, 0, 0, &si, &pi)) { printf("create fail %lu\n", GetLastError()); return 2; }
+    hp = pi.hProcess;
+    for (;;) {
+        DWORD cont = DBG_CONTINUE;
+        if (!WaitForDebugEvent(&ev, 120000)) { printf("timeout\n"); TerminateProcess(hp, 9); return 3; }
+        if (ev.dwDebugEventCode == EXIT_PROCESS_DEBUG_EVENT) { printf("EXIT %lu\n", ev.u.ExitProcess.dwExitCode); break; }
+        if (ev.dwDebugEventCode == LOAD_DLL_DEBUG_EVENT || ev.dwDebugEventCode == CREATE_PROCESS_DEBUG_EVENT) {
+            for (i = 0; i < nbp; i++) arm(&bps[i]);
+            if (ev.dwDebugEventCode == LOAD_DLL_DEBUG_EVENT && ev.u.LoadDll.hFile) CloseHandle(ev.u.LoadDll.hFile);
+            if (ev.dwDebugEventCode == CREATE_PROCESS_DEBUG_EVENT && ev.u.CreateProcessInfo.hFile) CloseHandle(ev.u.CreateProcessInfo.hFile);
+        }
+        if (ev.dwDebugEventCode == EXCEPTION_DEBUG_EVENT) {
+            EXCEPTION_RECORD* er = &ev.u.Exception.ExceptionRecord;
+            HANDLE th = pOpenThread(THREAD_ALL_ACCESS, FALSE, ev.dwThreadId);
+            CONTEXT c; c.ContextFlags = CONTEXT_FULL;
+            GetThreadContext(th, &c);
+            if (er->ExceptionCode == EXCEPTION_BREAKPOINT) {
+                DWORD a = (DWORD) er->ExceptionAddress; int hit = -1;
+                for (i = 0; i < nbp; i++) if (bps[i].armed && bps[i].addr == a) hit = i;
+                if (hit >= 0) {
+                    BP* b = &bps[hit]; DWORD n; int k, j;
+                    b->hits++;
+                    if (b->sslot && (!b->shit || b->shit == b->hits)) slots[b->sslot - 1] = regval(&c, b->sreg);
+                    printf("BP %08lx %d eax=%lx ebx=%lx ecx=%lx edx=%lx esi=%lx edi=%lx ebp=%lx esp=%lx", a, b->hits,
+                           c.Eax, c.Ebx, c.Ecx, c.Edx, c.Esi, c.Edi, c.Ebp, c.Esp);
+                    for (k = 0; k < b->nd; k++) {
+                        DUMP* d = &b->d[k]; DWORD base = regval(&c, d->reg), buf[64];
+                        if (d->deref) { DWORD p = 0; ReadProcessMemory(hp, (void*) (base + d->doff), &p, 4, &n); base = p; }
+                        if (d->deref == 2) { DWORD p = 0; ReadProcessMemory(hp, (void*) (base + d->doff2), &p, 4, &n); base = p; }
+                        memset(buf, 0, sizeof buf);
+                        ReadProcessMemory(hp, (void*) (base + d->off), buf, d->n * 4, &n);
+                        printf(" |%s%s%x@%lx:", d->deref ? "*" : "", d->reg, d->off, base + d->off);
+                        for (j = 0; j < d->n; j++) printf(" %lx", buf[j]);
+                    }
+                    printf("\n");
+                    WriteProcessMemory(hp, (void*) a, &b->orig, 1, &n); FlushInstructionCache(hp, (void*) a, 1);
+                    b->armed = 0;
+                    c.Eip = a;
+                    if (b->hits < b->maxhits) { c.EFlags |= 0x100; stepping = hit; }
+                    SetThreadContext(th, &c);
+                }
+            } else if (er->ExceptionCode == EXCEPTION_SINGLE_STEP && stepping >= 0) {
+                arm(&bps[stepping]); stepping = -1;
+            } else if (ev.u.Exception.dwFirstChance) {
+                cont = DBG_EXCEPTION_NOT_HANDLED;
+            }
+            CloseHandle(th);
+        }
+        ContinueDebugEvent(ev.dwProcessId, ev.dwThreadId, cont);
+    }
+    fflush(stdout);
+    return 0;
+}
