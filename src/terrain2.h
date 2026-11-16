@@ -94,7 +94,13 @@ struct sTerrainTile {
 	char m_unk0x110[8];
 	signed char m_layers[4]; // 0x118 texture layer ids, -1 ends the list
 	char m_unk0x11c[2];
-	unsigned char m_flags;      // 0x11e bit 0: same layers as the previous tile in the order
+	union {
+		unsigned char m_flags; // 0x11e
+		struct {
+			signed char m_same : 1;  // bit 0: same layers as the previous tile in the order
+			signed char m_level : 7; // bits 1-7
+		};
+	};
 	unsigned char m_layerCount; // 0x11f
 };
 

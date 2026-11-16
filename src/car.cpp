@@ -7,11 +7,71 @@
 #include "app.h"
 #include "maths.h"
 #include "soundmanager.h"
+#include "camera.h"
+#include "objectlist.h"
 
 // Static initialisers: 0x4c77b0/0x4c77c0 (2 pi, from maths.h); 0x4c77d0/0x4c77e0 build the factory.
 
 // GLOBAL: LEGORACERS2 0x67b648
 cCarFactory g_carFactory = cCarFactory("cCar");
+
+// Placement block of a mobile object description (description + 0x34): the placement, a float
+// and the scale, 0x38 bytes.
+struct sCarWheelPlacement {
+	sCarWheelPlacement(const sPlacementDesc& p_placement, float p_unk0x28, const sVec3& p_scale)
+		: m_placement(p_placement), m_unk0x28(p_unk0x28), m_scale(p_scale)
+	{
+	}
+
+	sPlacementDesc m_placement; // 0x00
+	float m_unk0x28;            // 0x28
+	sVec3 m_scale;              // 0x2c
+};
+
+// Flags of a mobile object description (description + 0xec).
+struct sCarWheelFlags {
+	sCarWheelFlags()
+	{
+		m_bit0 = 0;
+		m_bit1 = 0;
+		m_rest = 0;
+	}
+
+	unsigned int m_bit0 : 1;
+	unsigned int m_bit1 : 1;
+	unsigned int m_rest : 30;
+};
+
+// The cGeneralMobile part of the wheel description, built in a temporary, 0xf0 bytes.
+struct sCarWheelBase {
+	sCarWheelBase(const sObjectDescHeader& p_head, const sCarWheelPlacement& p_placement, sFileName p_model)
+		: m_head(p_head), m_placement(p_placement), m_model(p_model)
+	{
+	}
+
+	sObjectDescHeader m_head;       // 0x00
+	sCarWheelPlacement m_placement; // 0x34
+	sFileName m_model;              // 0x6c
+	sCarWheelFlags m_flags;         // 0xec
+};
+
+// The description a cWheel is built from (see sWheelParams), 0x134 bytes.
+struct sCarWheelDesc {
+	sCarWheelDesc(const sCarWheelBase& p_base) : m_base(p_base) {}
+
+	sCarWheelBase m_base;    // 0x00
+	sVec3 m_unk0xf0;         // 0xf0
+	sVec3 m_unk0xfc;         // 0xfc
+	sVec3 m_unk0x108;        // 0x108
+	float m_unk0x114;        // 0x114
+	float m_unk0x118;        // 0x118
+	float m_unk0x11c;        // 0x11c
+	float m_unk0x120;        // 0x120
+	float m_unk0x124;        // 0x124
+	float m_unk0x128;        // 0x128
+	float m_unk0x12c;        // 0x12c
+	unsigned int m_unk0x130; // 0x130
+};
 
 // FUNCTION: LEGORACERS2 0x4c7800
 cObject* cCarFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
@@ -23,75 +83,47 @@ cObject* cCarFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 		return car;
 	}
 
-	// Wheel offsets in the car's frame, then the description of each wheel object.
-	static const float k_offsets[4][3] = {
-		{0.7f, -0.28f, 1.07f}, {-0.7f, -0.28f, 1.07f}, {0.7f, -0.28f, -1.07f}, {-0.7f, -0.28f, -1.07f}};
-	const float* offset = &k_offsets[0][0];
-	unsigned int i = 0;
-	do {
-		// head (flags, names), placement block (14 floats at 0x34), model name, flags
-		float place[14];
-		place[0] = offset[0];
-		place[1] = offset[1];
-		place[2] = offset[2];
-		place[3] = 0.0f;
-		place[4] = 0.0f;
-		place[5] = 0.0f;
-		place[6] = 1.0f;
-		place[7] = 0.5f;
-		place[8] = 0.5f;
-		place[9] = 0.0f;
-		place[10] = 20.0f;
-		place[11] = 1.0f;
-		place[12] = 1.0f;
-		place[13] = 1.0f;
+	// Wheel offsets in the car's frame.
+	sVec3 offsets[4] = {{0.7f, -0.28f, 1.07f}, {-0.7f, -0.28f, 1.07f}, {0.7f, -0.28f, -1.07f}, {-0.7f, -0.28f, -1.07f}};
+	for (unsigned int i = 0; i < 4; i++) {
+		sCarWheelPlacement place(
+			sPlacementDescC(sVec3C(2.0f, 1.5f, 11.0f), sQuatC(0.0f, 0.0f, 0.0f, 1.0f), 0.5f, 0.5f, 0.0f), 20.0f,
+			sVec3C(1.0f, 1.0f, 1.0f)
+		);
+		place.m_placement.m_pos = offsets[i];
 		sMatrix33 rot;
 		rot.FUN_004a4d30((sQuat*) &((char*) desc)[0x40]);
-		((sVec3*) place)->FUN_004a4e00(rot);
-		place[0] += *(float*) ((char*) desc + 0x34);
-		place[1] += *(float*) ((char*) desc + 0x38);
-		place[2] += *(float*) ((char*) desc + 0x3c);
+		place.m_placement.m_pos.FUN_004a4e00(rot);
+		place.m_placement.m_pos.m_x += *(float*) ((char*) desc + 0x34);
+		place.m_placement.m_pos.m_y += *(float*) ((char*) desc + 0x38);
+		place.m_placement.m_pos.m_z += *(float*) ((char*) desc + 0x3c);
 
-		char d[0x134];
-		*(unsigned int*) d = 0;
-		*(sName24*) (d + 4) = sName24("NoName");
-		*(sName24*) (d + 0x1c) = sName24(g_unk0x553888);
-		for (int k = 0; k < 14; k++) {
-			((float*) (d + 0x34))[k] = place[k];
-		}
-		*(sFileName*) (d + 0x6c) = sFileName("Game Data\\Objects\\Cars\\Rob's Mini\\Mini Wheel.md2");
-		*(unsigned int*) (d + 0xec) = 0;
-		float* params = (float*) (d + 0xf0);
+		sFileName model("Game Data\\Objects\\Cars\\Rob's Mini\\Mini Wheel.md2");
+		sCarWheelDesc d(sCarWheelBase(sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)), place, model));
+		d.m_unk0x114 = 0.375f;
+		d.m_unk0x118 = 50000.0f;
+		d.m_unk0x11c = 7000.0f;
+		d.m_unk0x120 = 0.3f;
+		d.m_unk0x124 = 0.75f;
+		d.m_unk0x128 = 2.5f;
+		d.m_unk0x12c = 0.02f;
+		d.m_unk0x130 = 1;
+		d.m_unk0xfc = sVec3C(0.0f, 1.0f, 0.0f);
+		d.m_unk0x108 = sVec3C(1.0f, 0.0f, 0.0f);
 		if (i < 2) {
-			params[0] = 1.0f;
-			params[1] = 0.0f;
-			params[2] = 0.0f;
+			d.m_unk0xf0.m_x = 1.0f;
+			d.m_unk0xf0.m_y = 0.0f;
+			d.m_unk0xf0.m_z = 0.0f;
 		}
 		else {
-			params[0] = 0.0f;
-			params[1] = 1.0f;
-			params[2] = 4.0f;
+			d.m_unk0xf0.m_x = 0.0f;
+			d.m_unk0xf0.m_y = 1.0f;
+			d.m_unk0xf0.m_z = 4.0f;
 		}
-		params[3] = 0.0f;
-		params[4] = 1.0f;
-		params[5] = 0.0f;
-		params[6] = 1.0f;
-		params[7] = 0.0f;
-		params[8] = 0.0f;
-		params[9] = 0.375f;
-		params[10] = 50000.0f;
-		params[11] = 7000.0f;
-		params[12] = 0.3f;
-		params[13] = 0.75f;
-		params[14] = 2.5f;
-		params[15] = 0.02f;
-		*(int*) (d + 0x130) = 1;
 
-		cWheel* wheel = new cWheel((sWheelDesc*) d);
+		cWheel* wheel = new cWheel((sWheelDesc*) &d);
 		wheel->FUN_004a3040(car, 0);
-		i++;
-		offset += 3;
-	} while (i < 4);
+	}
 	return car;
 }
 
