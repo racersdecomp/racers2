@@ -12,6 +12,7 @@
 #include "model.h"
 #include "modelinstance.h"
 #include "occlusion.h"
+#include "asmmem.h"
 
 // Static initialisers of this unit: 0x4d0b40/0x4d0b50 (2 pi, from maths.h), 0x4d0b60/0x4d0b70 (the factory),
 // 0x4d0bd0/0x4d0be0 (g_splineBasis), 0x4d0c00/0x4d0c10 (g_splineIdentity), 0x4d0c60/0x4d0c70 (the
@@ -1081,7 +1082,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	}
 
 	mesh = &p_model->m_groups->m_meshes[0];
-	mesh->m_unk0x0c = (cVertexBufferView*) ((cSplineRenderer*) g_unk0x549dfc)->S44(0xb, mesh->m_unk0x02, 1, 1);
+	mesh->m_unk0x0c = (cVertexBufferView*) ((cSplineRenderer*) g_unk0x549dfc)->S44(0xb, (unsigned short) mesh->m_unk0x02, 1, 1);
 	int cursor = 0;
 	if (m_closed == 0) {
 		FUN_004d1f70(&cursor);
@@ -1105,30 +1106,27 @@ void cSpline::FUN_004d2670(cModel* p_model)
 			total--;
 		}
 
-		unsigned int k = 0;
+		unsigned short k = 0;
 		short idx[12];
-		if (total > 0) {
-			short b = 6;
-			do {
-				idx[0] = b - 4;
-				idx[1] = b + 2;
-				idx[2] = b;
-				idx[3] = b;
-				idx[4] = b + 2;
-				idx[5] = b + 6;
-				idx[6] = b - 3;
-				idx[7] = b + 1;
-				idx[8] = b + 3;
-				idx[9] = b + 3;
-				idx[10] = b + 1;
-				idx[11] = b + 7;
-				cIndexBufferView* target = p_model->m_groups->m_meshes[0].m_unk0x10;
-				short* destination = target->m_unk0x14;
-				FUN_inline_Memcpy(destination, idx, 0x18);
-				target->m_unk0x14 = (short*) ((char*) target->m_unk0x14 + 0x18);
-				k++;
-				b += 8;
-			} while ((int) (k & 0xffff) < total);
+		short* source = idx;
+		int bytes = sizeof(idx);
+		for (k = 0; k < total; k++) {
+			idx[0] = k * 8 + 2;
+			idx[1] = k * 8 + 8;
+			idx[2] = k * 8 + 6;
+			idx[3] = k * 8 + 6;
+			idx[4] = k * 8 + 8;
+			idx[5] = k * 8 + 12;
+			idx[6] = k * 8 + 3;
+			idx[7] = k * 8 + 7;
+			idx[8] = k * 8 + 9;
+			idx[9] = k * 8 + 9;
+			idx[10] = k * 8 + 7;
+			idx[11] = k * 8 + 13;
+			cIndexBufferView* target = p_model->m_groups->m_meshes[0].m_unk0x10;
+			short* destination = target->m_unk0x14;
+			COPY_VARS(destination, source, bytes, splQuad);
+			target->m_unk0x14 = (short*) ((char*) target->m_unk0x14 + 0x18);
 		}
 
 		if (m_closed != 0) {
@@ -1147,8 +1145,10 @@ void cSpline::FUN_004d2670(cModel* p_model)
 			idx[11] = 5;
 			cIndexBufferView* target = p_model->m_groups->m_meshes[0].m_unk0x10;
 			short* destination = target->m_unk0x14;
-			FUN_inline_Memcpy(destination, idx, 0x18);
-			target->m_unk0x14 = (short*) ((char*) target->m_unk0x14 + 0x18);
+			short* source = idx;
+			int bytes = sizeof(idx);
+			COPY_VARS(destination, source, bytes, splClose);
+			target->m_unk0x14 = (short*) ((char*) target->m_unk0x14 + bytes);
 		}
 
 		p_model->m_groups->m_meshes[0].m_unk0x10->VTable0x08(1, 1);
