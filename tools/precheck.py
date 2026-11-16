@@ -49,6 +49,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lr2ann   # noqa: E402
+import reccmp_noise   # noqa: E402  known false drops (immediate equal to one of our function addresses)
 
 ROOT = os.getcwd()
 SHARED = os.environ.get('LR2_SHARED', ROOT)
@@ -599,7 +600,7 @@ def save_head_cache(cur_json):
 
 def load_funcs(path):
 	out = {}
-	for e in json.load(open(path))['data']:
+	for e in reccmp_noise.normalize(json.load(open(path))['data']):
 		if e.get('type') == 1 and not e.get('stub') and not e.get('library'):
 			out[int(e['address'], 16)] = (e.get('name'), e.get('matching', 0.0))
 	return out

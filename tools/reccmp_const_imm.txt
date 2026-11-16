@@ -1,0 +1,3 @@
+# Functions that reccmp scores < 100% only because an immediate equals the address of one of our functions.
+# `0xFUNC  0xIMMEDIATE  reason`. See tools/reccmp_noise.py and notes/tooling.md.
+0x49d3e0  0x4c4b40  CBaseVideoRenderer::OnDirectRender: the constant 5,000,000 (0x4c4b40) is read as a reference when one of our functions lands at 0x4c4b40
