@@ -1255,13 +1255,12 @@ void cCarAIObject::FUN_00457430()
 	if (0 < m_unk0x60->m_unk0x58 && m_unk0x68 != 0) {
 		sCarAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];
 		float* n = (float*) node;
-		sVec3* target = &m_unk0x278;
-		*target = node->m_pos;
-		*target -= *m_unk0x58->m_body.VTable0x14();
-		if (target->FUN_inline_LengthSqXyz() < 0.001f) {
-			*target = sVec3C(0.0f, 0.0f, 1.0f);
+		m_unk0x278 = node->m_pos;
+		m_unk0x278 -= *m_unk0x58->m_body.VTable0x14();
+		if (m_unk0x278.FUN_inline_LengthSqXyz() < 0.001f) {
+			m_unk0x278 = sVec3C(0.0f, 0.0f, 1.0f);
 		}
-		float dist = target->FUN_004a4c80();
+		float dist = m_unk0x278.FUN_004a4c80();
 		float smaller = n[7] > n[6] ? n[6] : n[7];
 		if (dist < smaller) {
 			F(int, 0x2c8) = 1;
@@ -1276,8 +1275,8 @@ void cCarAIObject::FUN_00457430()
 										FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]));
 				float rest = 1.0f - t;
 				out *= rest;
-				*target *= t;
-				*target += out;
+				m_unk0x278 *= t;
+				m_unk0x278 += out;
 			}
 		}
 	}
