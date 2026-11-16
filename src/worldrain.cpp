@@ -757,7 +757,8 @@ void cRain::FUN_0046d3c0()
 
 	sVec3* drop = m_drops;
 	for (i = 0; i < m_numDrops; i++, drop++) {
-		float z = (FUN_inline_Rand() - 1.0f) - 0.5f;
+		float rz = FUN_inline_Rand() - 1.0f;
+		float z = rz - 0.5f;
 		float y = (FUN_inline_Rand() - 1.0f) - 0.5f;
 		float x = (FUN_inline_Rand() - 1.0f) - 0.5f;
 		drop->m_x = m_pos.m_x;
@@ -766,7 +767,6 @@ void cRain::FUN_0046d3c0()
 		drop->m_x = x * 20.0f + drop->m_x;
 		drop->m_y = y * 20.0f + drop->m_y;
 		drop->m_z = z * 20.0f + drop->m_z;
-	int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
 	}
 }
 
