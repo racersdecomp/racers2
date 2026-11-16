@@ -202,8 +202,8 @@ inline void FUN_inline_FlameAddLayer(sModelMeshLayers* p_layers, int p_id, int p
 
 // Sets a flag bit of a mesh.
 // match-only: the original calls the vector constructor iterator for the new mesh's layer array, which
-// needs six more inline call sites after the `new` than plain member stores give (nested inline
-// share, measured with empty inline calls: 5 more = a loop of direct constructor calls, 6 = the
+// needs five more inline call sites after the `new` than plain member stores give (nested inline
+// share, measured: 4 more helper sites = a loop of direct constructor calls, 5 = the
 // iterator). The three count / id stores, the two flag stores and the index pointer go through
 // accessor-style helpers; which accessors the original really had is unknown.
 inline void FUN_inline_FlameSetFlag(sModelMesh* p_mesh, int p_flag)
