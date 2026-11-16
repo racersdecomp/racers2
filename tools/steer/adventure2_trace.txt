@@ -1,0 +1,13 @@
+# rt10: extra state-trace fields for the save-game adventure scenarios (bossmars, bossarctic, bonus); LR2_TRACE_EXTRA
+# format: name expr count type. Adds to the race fields (mode, race state, 8 race records).
+# Foyer manager (0x55447c): state; game state (0x53e3c0): +0x8 game kind, +0xc world, +0x10 track.
+fstate 0x55447c>0x58 2 i
+gkind 0x53e3c0>0x8 3 i
+# Player 0's object (game state +0x28, the AI object of the foyer / race / bonus game); its +0x1f8 is the car:
+# rotation +0x68, position +0x78, velocity +0x118, angular velocity +0x124.
+p.rot 0x53e3c0>0x28>0x1f8>0x68 4 f
+p.pos 0x53e3c0>0x28>0x1f8>0x78 3 f
+p.vel 0x53e3c0>0x28>0x1f8>0x118 3 f
+p.angvel 0x53e3c0>0x28>0x1f8>0x124 3 f
+# The Game Manager's bonus game (+0xbc, cBonusGame): its state words.
+bonus 0x5544b4>0x58 16 i
