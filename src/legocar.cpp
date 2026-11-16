@@ -974,13 +974,13 @@ int cLegoCar::VTable0x20()
 // match-only: the original's types are unknown; derived types with empty destructors give the registrations.
 // SIZE 0x28
 struct sLcCarPlacement : public sPlacementDesc {
-	sLcCarPlacement(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+	sLcCarPlacement(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, int p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
 		m_unk0x1c = p_a;
 		m_unk0x20 = p_b;
-		m_unk0x24 = p_c;
+		*(int*) &m_unk0x24 = p_c;
 	}
 	~sLcCarPlacement() {}
 };
@@ -992,6 +992,11 @@ struct sLcCarBody : public sLcWheelBody {
 	{
 	}
 	~sLcCarBody() {}
+};
+
+// The default header of a description: no flags, "NoName", the default parent name.
+struct sLcDefaultHeader : public sObjectDescHeader {
+	sLcDefaultHeader() : sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)) {}
 };
 
 // SIZE 0x104
@@ -1046,10 +1051,10 @@ struct sLcCarFullDesc {
 // FUNCTION: LEGORACERS2 0x443360
 cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, sVec3* p_pos)
 {
-	static sLcCarPlacement s_placement(*p_pos, sLcQuatC(sLcVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0.0f);
+	static sLcCarPlacement s_placement(*p_pos, sLcQuatC(sLcVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
 	static sLcCarBody s_body(s_placement, 1000.0f, sLcVec3C(0.001f, 0.001f, 0.001f));
 	static sLcCarDesc s_desc(sLcWheelHead(
-		sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)), s_body,
+		sLcDefaultHeader(), s_body,
 		"game data\objects\bricks\arctic\Chassis\arctic buggy chassis.MD2"
 	));
 	static sLcCarExtra s_extra(2.4f, 2.4f, 0.7f);
