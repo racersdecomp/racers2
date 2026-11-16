@@ -107,16 +107,16 @@ void cTornado::FUN_004a2f10()
 	int i;
 	if (!(m_flags & 0x800000)) {
 		char funnel[] = "game data\\common\\effects\\common\\textures\\tornado\\test01.tga";
-		for (i = 1; i <= 16; i++) {
-			funnel[53] = (char) (i / 10) + '0';
-			funnel[54] = (char) (i % 10) + '0';
-			m_unk0x32dc[i - 1] = g_renderer->FUN_004c0b70(funnel, 0, -1, 1, 1);
+		for (i = 0; i < 16; i++) {
+			funnel[53] = (char) ((i + 1) / 10) + '0';
+			funnel[54] = (char) ((i + 1) % 10) + '0';
+			m_unk0x32dc[i] = g_renderer->FUN_004c0b70(funnel, 0, -1, 1, 1);
 		}
 		char whisp[] = "game data\\common\\effects\\common\\textures\\tornado\\whisp01.tga";
-		for (i = 1; i <= 6; i++) {
-			whisp[54] = (char) (i / 10) + '0';
-			whisp[55] = (char) (i % 10) + '0';
-			m_unk0x457c[i - 1] = g_renderer->FUN_004c0b70(whisp, 0, -1, 1, 1);
+		for (i = 0; i < 6; i++) {
+			whisp[54] = (char) ((i + 1) / 10) + '0';
+			whisp[55] = (char) ((i + 1) % 10) + '0';
+			m_unk0x457c[i] = g_renderer->FUN_004c0b70(whisp, 0, -1, 1, 1);
 		}
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
 		static sName24 growName("Grow");
@@ -159,6 +159,9 @@ void cTornado::FUN_004a2f10()
 	cWeapon::FUN_004a2f10();
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
+		if (!(m_flags & 8)) {
+			m_flags |= 0x2000000;
+		}
 	}
 	if ((m_flags & 4) != 4) {
 		m_flags |= 4;
@@ -166,62 +169,79 @@ void cTornado::FUN_004a2f10()
 	if ((m_flags & 2) != 2) {
 		m_flags |= 2;
 	}
-	int j;
+	// 4-byte colours built byte by byte (orig: byte stores into the local, read back as one dword).
+	struct sTorColor {
+		unsigned char m_b;
+		unsigned char m_g;
+		unsigned char m_r;
+		unsigned char m_a;
+	};
+	sTorColor funnelCol;
+	funnelCol.m_b = 0x30;
+	funnelCol.m_g = 0x90;
+	funnelCol.m_r = 0xff;
+	funnelCol.m_a = 0xff;
 	unsigned char zero = (unsigned char) FUN_inline_FloatToInt(0.0f);
-	unsigned char zeroBytes[4];
-	zeroBytes[3] = zero;
-	zeroBytes[0] = zero;
-	zeroBytes[1] = zero;
-	zeroBytes[2] = zero;
-	unsigned int clear = *(unsigned int*) zeroBytes;
+	sTorColor clear;
+	clear.m_a = zero;
+	clear.m_b = zero;
+	clear.m_g = zero;
+	clear.m_r = zero;
+	int j;
+	sTornadoQuad* q = m_unk0x1dc;
 	for (i = 0; i < 7; i++) {
 		for (j = 0; j < 16; j++) {
-			sTornadoQuad* q = &m_unk0x1dc[i * 16 + j];
 			q->m_texture = m_unk0x32dc[0];
 			q->m_v[0].m_u = 0.0f;
-			q->m_v[0].m_v = 0.0f;
 			q->m_v[1].m_u = 1.0f;
-			q->m_v[1].m_v = 0.0f;
 			q->m_v[2].m_u = 0.0f;
-			q->m_v[2].m_v = 1.0f;
 			q->m_v[3].m_u = 1.0f;
+			q->m_v[0].m_v = 0.0f;
+			q->m_v[1].m_v = 0.0f;
+			q->m_v[2].m_v = 1.0f;
 			q->m_v[3].m_v = 1.0f;
 			q->m_unk0x04 = 2;
-			q->m_v[0].m_col = 0xffff9030;
-			q->m_v[1].m_col = 0xffff9030;
-			q->m_v[2].m_col = 0xffff9030;
-			q->m_v[3].m_col = 0xffff9030;
+			q->m_v[0].m_col = *(unsigned int*) &funnelCol;
+			q->m_v[1].m_col = *(unsigned int*) &funnelCol;
+			q->m_v[2].m_col = *(unsigned int*) &funnelCol;
+			q->m_v[3].m_col = *(unsigned int*) &funnelCol;
+			q++;
 		}
 	}
 	for (i = 0; i < 16; i++) {
-		sTornadoQuad* q = &m_unk0x1dc[96 + i];
-		q->m_v[2].m_col = clear;
-		q->m_v[3].m_col = clear;
+		sTornadoQuad* last = &m_unk0x1dc[96 + i];
+		last->m_v[2].m_col = *(unsigned int*) &clear;
+		last->m_v[3].m_col = *(unsigned int*) &clear;
 	}
+	sTorColor whispCol;
+	whispCol.m_b = 0xff;
+	whispCol.m_g = 0x70;
+	whispCol.m_r = 0x70;
+	whispCol.m_a = 0xff;
 	for (i = 0; i < 7; i++) {
 		for (j = 0; j < 6; j++) {
-			sTornadoQuad* q = &m_unk0x331c[i * 6 + j];
-			q->m_texture = m_unk0x457c[j];
-			q->m_v[0].m_u = 0.0f;
-			q->m_v[0].m_v = 0.0f;
-			q->m_v[1].m_u = 1.0f;
-			q->m_v[1].m_v = 0.0f;
-			q->m_v[2].m_u = 0.0f;
-			q->m_v[2].m_v = 1.0f;
-			q->m_v[3].m_u = 1.0f;
-			q->m_v[3].m_v = 1.0f;
-			q->m_unk0x04 = 2;
-			q->m_v[0].m_col = 0xff7070ff;
-			q->m_v[1].m_col = 0xff7070ff;
-			q->m_v[2].m_col = 0xff7070ff;
-			q->m_v[3].m_col = 0xff7070ff;
+			sTornadoQuad* w = &m_unk0x331c[i * 6 + j];
+			w->m_texture = m_unk0x457c[j];
+			w->m_v[0].m_u = 0.0f;
+			w->m_v[1].m_u = 1.0f;
+			w->m_v[2].m_u = 0.0f;
+			w->m_v[3].m_u = 1.0f;
+			w->m_v[0].m_v = 0.0f;
+			w->m_v[1].m_v = 0.0f;
+			w->m_v[2].m_v = 1.0f;
+			w->m_v[3].m_v = 1.0f;
+			w->m_unk0x04 = 2;
+			w->m_v[0].m_col = *(unsigned int*) &whispCol;
+			w->m_v[1].m_col = *(unsigned int*) &whispCol;
+			w->m_v[2].m_col = *(unsigned int*) &whispCol;
+			w->m_v[3].m_col = *(unsigned int*) &whispCol;
 			if (j == 0) {
-				q->m_v[0].m_col = clear;
-				q->m_v[2].m_col = clear;
+				w->m_v[0].m_col = *(unsigned int*) &clear;
+				w->m_v[2].m_col = *(unsigned int*) &clear;
 			}
 			else if (j == 5) {
-				q->m_v[1].m_col = clear;
-				q->m_v[3].m_col = clear;
+				w->m_v[1].m_col = *(unsigned int*) &clear;
+				w->m_v[3].m_col = *(unsigned int*) &clear;
 			}
 		}
 	}

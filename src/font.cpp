@@ -102,6 +102,35 @@ int FUN_004c3460(int p_bpp, unsigned char* p_data, int p_rowStep, int p_rows, in
 	return -1;
 }
 
+// match-only: the font unit fills its bitmap with an int-valued copy of memops.h MemSet (the constant
+// fill value is folded into the asm: `mov ecx, 0`).
+inline void FUN_inline_FontMemSet(void* p_dst, int p_val, int p_size)
+{
+	__asm {
+		mov edx, p_size
+		mov ecx, p_val
+		and ecx, 0xff
+		mov eax, ecx
+		shl ecx, 8
+		or eax, ecx
+		shl ecx, 8
+		or eax, ecx
+		shl ecx, 8
+		or eax, ecx
+		mov ecx, edx
+		mov edi, p_dst
+		shr ecx, 2
+		jecxz fill_tail
+		rep stosd
+fill_tail:
+		mov ecx, edx
+		and ecx, 3
+		je fill_done
+		rep stosb
+fill_done:
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4c3540
 int sFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode)
 {
@@ -152,8 +181,8 @@ int sFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int
 		int length = strlen(p_charset);
 		unsigned char index = 0;
 		for (i = 0; i < length; i++) {
+			charmap[(unsigned char) p_charset[i]] = index;
 			char c = p_charset[i];
-			charmap[(unsigned char) c] = index;
 			if (p_caseMode == 1) {
 				int delta;
 				if (c >= 'a' && c <= 'z') {
@@ -209,17 +238,11 @@ int sFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int
 		m_texSize = pow2;
 	}
 
-	int size = m_texSize;
-	if (size < (int) FONT_DISPLAY->GetMaxTextureSize()) {
-	}
-	else {
-		size = (int) FONT_DISPLAY->GetMaxTextureSize();
-	}
-	m_texSize = size;
+	m_texSize = m_texSize < (int) FONT_DISPLAY->GetMaxTextureSize() ? m_texSize : (int) FONT_DISPLAY->GetMaxTextureSize();
 
 	int bytes = (image.m_bpp & 0xff) >> 3;
 	unsigned char* bitmap = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(m_texSize * m_texSize * bytes, "Temp Font Bitmap");
-	MemSet(bitmap, 0, m_texSize * m_texSize * bytes);
+	FUN_inline_FontMemSet(bitmap, 0, m_texSize * m_texSize * bytes);
 
 	surf.m_palette = image.m_palette;
 	surf.m_kind = image.m_kind;
@@ -265,7 +288,7 @@ int sFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int
 				return 0;
 			}
 			FONT_DISPLAY->GetTexture(tex)->FUN_004da540((int) &surf); // slot 0x24: upload the pixels
-			MemSet(bitmap, 0, m_texSize * m_texSize * bytes);
+			FUN_inline_FontMemSet(bitmap, 0, m_texSize * m_texSize * bytes);
 			tex = g_renderer->FUN_004c0b70(g_unk0x553888, 0, 0, 0, 1);
 			cursorY = 0;
 			cursorX = 0;
@@ -273,8 +296,9 @@ int sFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int
 			m_numIds++;
 		}
 
-		int rows = cellH - 2;
-		if (rows > 0) {
+		int h2 = cellH - 2;
+		if (h2 > 0) {
+			int rows = h2;
 			int row = lastRow;
 			int dstRow = cursorY + 1;
 			int copyBytes = (cellW - 2) * bytes;
@@ -292,7 +316,7 @@ int sFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int
 		glyph->m_u = (float) (cursorX + 1);
 		glyph->m_v = (float) (cursorY + 1);
 		glyph->m_w = (float) (glyphW + 1);
-		glyph->m_h = (float) (cellH - 2);
+		glyph->m_h = (float) h2;
 		cursorX += cellW;
 		numGlyphs++;
 		col += step;
