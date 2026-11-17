@@ -344,10 +344,8 @@ void cRageFlame::VTable0x0c(int p_a)
 		vb->VTable0x4c(0);
 		sRageFlamePoint* point = trail->m_points;
 		for (int k = trail->m_count - 1; k >= 0; k--) {
-			float fade = 1.0f;
-			if (point->m_life < g_unk0x57268c) {
-				fade = (1.0f / g_unk0x57268c) * point->m_life;
-			}
+			// Both arms start with 1.0f: the original loads it once before the branch.
+			float fade = (point->m_life < g_unk0x57268c) ? (1.0f / g_unk0x57268c) * point->m_life : 1.0f;
 
 			float alphaF = fade * FLAME_MIN(FLAME_MIN(a, b), 1.0f);
 			float height = FLAME_MIN(FLAME_MIN(a, FLAME_MAX(b, 0.5f)), 1.0f) * size;

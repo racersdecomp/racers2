@@ -1346,12 +1346,10 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 // FUNCTION: LEGORACERS2 0x44a920
 void cAIObject::FUN_0044a920()
 {
-	static sName24 s_checkpoint("RacerSoundCheckPoint");
-	static sName24 s_finalLap("RacerSoundFinalLap");
-	static sName24 s_win("RacerSoundWin");
-	static sName24 s_lose("RacerSoundLose");
-	static sName24 s_goldenBrick("RacerSoundGoldenBrick");
-	static sName24 s_carBonus("RacerSoundCarBonus");
+	static sName24 s_names[6] = {
+		sName24("RacerSoundCheckPoint"), sName24("RacerSoundFinalLap"),    sName24("RacerSoundWin"),
+		sName24("RacerSoundLose"),       sName24("RacerSoundGoldenBrick"), sName24("RacerSoundCarBonus"),
+	};
 	static const char* const s_files[6] = {
 		"Game Data\\sounds\\common\\Checkpt.vag",
 		"Game Data\\sounds\\fanfare\\ff_flap.vag",
@@ -1360,14 +1358,16 @@ void cAIObject::FUN_0044a920()
 		"Game Data\\sounds\\fanfare\\ff_gold.vag",
 		"Game Data\\sounds\\fanfare\\ff_carbo.vag",
 	};
-	sName24* names[6] = {&s_checkpoint, &s_finalLap, &s_win, &s_lose, &s_goldenBrick, &s_carBonus};
 	cSoundManager* sound = FUN_004af2f0(1);
-	int i = 0;
-	do {
-		if (AF(int, 0x6c) == 1 && (i != 4 || FUN_inline_AIGame()->m_unk0x04 != 0)) {
-			sSoundDesc desc(m_name, *names[i], sFileName(s_files[i]));
+	for (int i = 0; i < 6; i++) {
+		if (AF(int, 0x6c) != 1 || (i == 4 && FUN_inline_AIGame()->m_unk0x04 == 0)) {
+			m_unk0x1d0[i] = 0;
+		}
+		else {
+			sFileName file(s_files[i]);
+			sSoundDesc desc(m_name, s_names[i], file);
 			sound->VTable0x34(&desc, this, 0);
-			cSoundVoice* voice = sound->VTable0x44(this, names[i]);
+			cSoundVoice* voice = sound->VTable0x44(this, &s_names[i]);
 			m_unk0x1d0[i] = voice;
 			float volume = 0.75f;
 			if (i != 0) {
@@ -1377,11 +1377,7 @@ void cAIObject::FUN_0044a920()
 			m_unk0x1d0[i]->VTable0x18(volume, volume);
 			m_unk0x1d0[i]->VTable0x08(0x100);
 		}
-		else {
-			m_unk0x1d0[i] = 0;
-		}
-		i++;
-	} while (i < 6);
+	}
 }
 
 // A colour value of the shield material, built as a temporary and copied as one block.

@@ -768,35 +768,8 @@ void cGameFlow::FUN_00427eb0(int p_a, float p_time)
 // FUNCTION: LEGORACERS2 0x428270
 void cGameFlow::FUN_00428270(float p_time)
 {
-	if (m_unk0x5c == 1) {
-		int message;
-		if (m_unk0x58 == 3) {
-			m_unk0x238 = FUN_00429400();
-			m_unk0x5c = 10;
-			message = 0x116 - (m_unk0x238 != 0);
-		}
-		else {
-			FUN_00428540();
-			sFileName path;
-			GfSave()->FUN_0040a7d0(path.m_name, 0);
-			strcat(path.m_name, "\\");
-			strcat(path.m_name, g_unk0x53eecc);
-			CreateDirectoryA(path.m_name, 0);
-			strcat(path.m_name, "\\");
-			strcat(path.m_name, g_unk0x53eed0);
-			cFile file(path.m_name, 1, 0);
-			m_unk0x238 = file.Write(&g_unk0x561b60, 0x9df0);
-			file.FUN_004a22b0();
-			cGfAppView* app = (cGfAppView*) FUN_0049a760();
-			cGfAppView* app2 = (cGfAppView*) FUN_0049a760();
-			app2->VTable0x84(app->VTable0x80(1));
-			m_unk0x5c = 10;
-			message = 0x119 - (m_unk0x238 != 0);
-		}
-
-		m_unk0x8c->FUN_00423a30(message, (sVec2*) &g_unkHalves, 0.8f);
-	}
-	else if (m_unk0x5c == 10) {
+	switch (m_unk0x5c) {
+	case 10: {
 		for (int i = 0; i < 3; i++) {
 			cOverlayText* text = (cOverlayText*) m_unk0x258[i];
 			if (text) {
@@ -817,11 +790,11 @@ void cGameFlow::FUN_00428270(float p_time)
 			if (m_unk0x23c != 0 || m_unk0x78->FUN_0042b2c0()) {
 				if (m_unk0x238 != 0) {
 					if (m_unk0x58 == 3) {
-						if (((sGfRace*) g_unk0x53e3c0)->m_unk0x04 == 0) {
-							FUN_00429580();
+						if (((sGfRace*) g_unk0x53e3c0)->m_unk0x04 != 0) {
+							g_unk0x554484->FUN_00411690();
 						}
 						else {
-							g_unk0x554484->FUN_00411690();
+							FUN_00429580();
 						}
 					}
 					else {
@@ -835,6 +808,37 @@ void cGameFlow::FUN_00428270(float p_time)
 				m_unk0x58 = 2;
 			}
 		}
+		break;
+	}
+	case 1: {
+		int message;
+		if (m_unk0x58 == 3) {
+			m_unk0x238 = FUN_00429400();
+			m_unk0x5c = 10;
+			message = m_unk0x238 ? 0x115 : 0x116;
+		}
+		else {
+			FUN_00428540();
+			sFileName path;
+			GfSave()->FUN_0040a7d0(path.m_name, 0);
+			strcat(path.m_name, "\\");
+			strcat(path.m_name, g_unk0x53eecc);
+			CreateDirectoryA(path.m_name, 0);
+			strcat(path.m_name, "\\");
+			strcat(path.m_name, g_unk0x53eed0);
+			cFile file(path.m_name, 1, 0);
+			m_unk0x238 = file.Write(&g_unk0x561b60, 0x9df0);
+			file.FUN_004a22b0();
+			cGfAppView* app = (cGfAppView*) FUN_0049a760();
+			cGfAppView* app2 = (cGfAppView*) FUN_0049a760();
+			app2->VTable0x84(app->VTable0x80(1));
+			m_unk0x5c = 10;
+			message = m_unk0x238 ? 0x118 : 0x119;
+		}
+
+		m_unk0x8c->FUN_00423a30(message, (sVec2*) &g_unkHalves, 0.8f);
+		break;
+	}
 	}
 
 	m_unk0x84->FUN_00419520(p_time);
@@ -1178,10 +1182,6 @@ int cGameFlow::FUN_00428e40(int* p_colors, int* p_models)
 		if (GfPlayer(i)->m_type == 2) {
 			int index;
 			switch (race->m_unk0x0c) {
-			case 1:
-			case 3:
-				index = g_unk0x53eed4[i];
-				break;
 			case 2:
 				if (race->m_unk0x08 != 6 || race->m_unk0x10 != 5) {
 					index = g_unk0x53eed4[i];
@@ -1203,20 +1203,26 @@ int cGameFlow::FUN_00428e40(int* p_colors, int* p_models)
 					index = g_unk0x53eed4[i];
 				}
 				else {
-					int track = race->m_unk0x10;
-					if (track == 2) {
-						index = 9;
-					}
-					else if (track == 3) {
-						index = 10;
-					}
-					else if (track == 4) {
-						index = 0xb;
-					}
-					else {
+					switch (race->m_unk0x10) {
+					default:
 						index = 8;
+						break;
+					case 4:
+						index = 0xb;
+						break;
+					case 3:
+						index = 10;
+						break;
+					case 2:
+						index = 9;
+						break;
 					}
 				}
+				break;
+			case 1:
+			case 3:
+				index = g_unk0x53eed4[i];
+				break;
 			}
 
 			characters->FUN_0044df70(g_unk0x543734[index].m_name, p_colors + i * 4);
@@ -2209,38 +2215,32 @@ int cGameFlow::FUN_0042ac90(int p_a)
 			sOverlayTextDesc desc;
 			desc.m_font = g_unk0x5544c4->m_font;
 			desc.m_layer = 0xf;
-			cOverlayText* text = g_overlayManager.FUN_004b3470(&desc, -1);
-			m_unk0x4c4[0] = (int) text;
-			text = g_overlayManager.FUN_004b3470(&desc, -1);
-			m_unk0x4c4[1] = (int) text;
+			m_unk0x4c4[0] = (int) g_overlayManager.FUN_004b3470(&desc, -1);
+			m_unk0x4c4[1] = (int) g_overlayManager.FUN_004b3470(&desc, -1);
 
-			cOverlayText* a = (cOverlayText*) m_unk0x4c4[0];
 			float scale = 0.5f;
-			a->FUN_004b3e50(0.5f);
-			a->FUN_004b3b10(0x39f, 9, 0);
-			float width = ((cOverlayText*) m_unk0x4c4[0])->m_width;
-			if (0.8f < width) {
-				scale = (0.8f / width) * 0.5f;
+			((cOverlayText*) m_unk0x4c4[0])->FUN_004b3e50(scale);
+			((cOverlayText*) m_unk0x4c4[0])->FUN_004b3b10(0x39f, 9, 0);
+			float width0 = ((cOverlayText*) m_unk0x4c4[0])->m_width;
+			if (width0 > 0.8f) {
+				scale = (0.8f / width0) * 0.5f;
 			}
 
-			a->FUN_004b3e50(scale);
-			sVec2 pos(0.5f, 0.45f);
-			a->FUN_004b3d40(&pos, -1);
-			a->FUN_004b3b10(0x39f, 9, 0);
+			((cOverlayText*) m_unk0x4c4[0])->FUN_004b3e50(scale);
+			((cOverlayText*) m_unk0x4c4[0])->FUN_004b3d40(&sVec2(0.5f, 0.45f), -1);
+			((cOverlayText*) m_unk0x4c4[0])->FUN_004b3b10(0x39f, 9, 0);
 
-			cOverlayText* b = (cOverlayText*) m_unk0x4c4[1];
 			scale = 0.5f;
-			b->FUN_004b3e50(0.5f);
-			b->FUN_004b3b10(0x2b, 9, 0);
-			width = ((cOverlayText*) m_unk0x4c4[1])->m_width;
-			if (0.8f < width) {
-				scale = (0.8f / width) * 0.5f;
+			((cOverlayText*) m_unk0x4c4[1])->FUN_004b3e50(scale);
+			((cOverlayText*) m_unk0x4c4[1])->FUN_004b3b10(0x2b, 9, 0);
+			float width1 = ((cOverlayText*) m_unk0x4c4[1])->m_width;
+			if (width1 > 0.8f) {
+				scale = (0.8f / width1) * 0.5f;
 			}
 
-			b->FUN_004b3e50(scale);
-			pos = sVec2(0.5f, 0.52f);
-			b->FUN_004b3d40(&pos, -1);
-			b->FUN_004b3b10(0x2b, 9, 0);
+			((cOverlayText*) m_unk0x4c4[1])->FUN_004b3e50(scale);
+			((cOverlayText*) m_unk0x4c4[1])->FUN_004b3d40(&sVec2(0.5f, 0.52f), -1);
+			((cOverlayText*) m_unk0x4c4[1])->FUN_004b3b10(0x2b, 9, 0);
 		}
 
 		m_unk0x4c0 = 1;
