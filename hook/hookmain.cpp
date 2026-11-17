@@ -2426,16 +2426,45 @@ __int64 __fastcall FakeTscRead(char*)
 	return FakeTsc();
 }
 
+// All three cTimer entry points read RDTSC (0f 31) within their first 0x14 bytes. A wrong address would get a jmp
+// written into the middle of other code: tm1 (2026-11-17) traced a standalone crash "in cTimer::VTable0x00" to
+// lr2tap.syms 0x10 below the real functions (the pop's jmp landed inside the push). Refuse such an address.
+bool LooksLikeTscRead(DWORD p_at)
+{
+	const BYTE* p = (const BYTE*) p_at;
+	if (IsBadReadPtr(p, 0x15))
+		return false;
+	for (int b = 0; b < 0x14; b++)
+		if (p[b] == 0x0f && p[b + 1] == 0x31)
+			return true;
+	return false;
+}
+
+bool WriteTscJmp(DWORD p_from, DWORD p_to)
+{
+	if (!LooksLikeTscRead(p_from)) {
+		Log("CLOCK WARNING no rdtsc at %08x: stale symbols? not patched (that read stays real)", p_from);
+		return false;
+	}
+	return WriteJmp(p_from, p_to);
+}
+
 void InstallFakeTsc()
 {
 	if (!g_fixedStep)
 		return;
 	DWORD to[3] = {(DWORD) FakeTscPush, (DWORD) FakeTscPop, (DWORD) FakeTscRead};
 	int n = 0;
+	for (int c = 0; c < 3; c++) // all or nothing: a real push with a fake pop would mix two clocks
+		if (!LooksLikeTscRead(c_fixedAt[c]) || (g_tscOurs[c] && !LooksLikeTscRead(g_tscOurs[c]))) {
+			Log("CLOCK WARNING entry %d (%08x / %08x) has no rdtsc: stale symbols? fixed-step clock NOT installed", c,
+				c_fixedAt[c], g_tscOurs[c]);
+			return;
+		}
 	for (int i = 0; i < 3; i++) {
-		n += WriteJmp(c_fixedAt[i], to[i]);
+		n += WriteTscJmp(c_fixedAt[i], to[i]);
 		if (g_tscOurs[i])
-			n += WriteJmp(g_tscOurs[i], to[i]);
+			n += WriteTscJmp(g_tscOurs[i], to[i]);
 	}
 	Log("CLOCK cTimer RDTSC reads replaced by the fixed-step clock (%d entry points)", n);
 }
