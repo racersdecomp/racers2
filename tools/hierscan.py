@@ -99,6 +99,13 @@ def scan_function(md, data, addr, size, vtables, base=None):
 				else:
 					members.append((i, root, k))
 			continue
+		if mn.startswith('rep') and ('movs' in mn or 'stos' in mn):
+			if 'edi' in regs:
+				root, off = regs['edi']
+				members.append((i, root, off))
+			regs.pop('edi', None)
+			regs.pop('esi', None)
+			continue
 		if mn in ('mov', 'movzx', 'movsx', 'lea', 'add', 'sub', 'xor', 'or', 'and', 'pop', 'inc', 'dec',
 				  'neg', 'sbb', 'adc', 'shl', 'shr', 'sar', 'imul') and ops and ops[0].type == x86.X86_OP_REG:
 			d = ins.reg_name(ops[0].reg)
@@ -171,12 +178,31 @@ def features(insns, st, adj, mem, vtables):
 		out[('adj', at[0] if at else evs[0][1], k - rootoff)] = None
 	for rid, evs in byroot.items():
 		i, k, v = evs[-1]
-		if k != 0 or len(evs) != 1:
+		if len(evs) != 1:
 			continue
-		before = [j for j, rr, kk in mem if rr.id == rid and j < i and kk != 0]
+		before = [j for j, rr, kk in mem if rr.id == rid and j < i and kk != k]
 		later = [j for j, rr, kk in mem if rr.id == rid and j > i]
 		if len(before) >= 2 and not later:
 			out[('last', v)] = len(before)
+	# secondary vptrs: the most derived vtable at each offset of one object, relative to the lowest offset
+	for rid, evs in byroot.items():
+		peroff = collections.OrderedDict()
+		for i, k, v in evs:
+			peroff.setdefault(k, []).append(v)
+		if len(peroff) < 2:
+			continue
+		final = {}
+		for k, lst in peroff.items():
+			cand = list(dict.fromkeys(lst))
+			bases = set()
+			for x, y in zip(cand, cand[1:]):
+				bases.add(which_base(x, y, vtables, x)[0])
+			rest = [x for x in cand if x not in bases]
+			final[k] = rest[-1] if rest else cand[-1]
+		k0 = min(final)
+		for k, v in final.items():
+			if k != k0:
+				out[('at', final[k0], k - k0, v)] = None
 	return out
 
 
@@ -468,20 +494,53 @@ def main():
 				subs = sorted(set('%s %s' % (kk, cc) for o, cc, kk, p in fl if o == n and kk != 'self'))
 				add(key, 'ADJUST', addr, '%s: this ? this + %#x : 0 = a BASE at +%#x; header there: %s; %s' % (
 					c, n, n, ', '.join(subs) or 'nothing', code), [c], same or ok)
+			elif key[0] == 'at':
+				p0, rel, v = key[1], key[2], key[3]
+				cp, cv = cls(p0), cls(v)
+				if cp is None or cv is None:
+					add(('unmodelled-at', p0, rel, v), 'UNMODELLED', addr, 'vtable %#x (%s) at +%#x of vtable %#x (%s); %s'
+						% (v, cv or 'not paired', rel, p0, cp or 'not paired', code), [cp, cv], same)
+					continue
+				fl = types.flatten(cp)
+				ok = any(o == rel and cc == cv for o, cc, kk, pp in fl) or (ours[v][0] == cp and ours[v][1] is not None)
+				subs = sorted(set('%s %s' % (kk, cc) for o, cc, kk, pp in fl if o == rel and kk != 'self'))
+				add(key, 'SECONDARY', addr, '%s: vtable of %s stored at +%#x; header there: %s; %s' % (
+					cp, cv, rel, ', '.join(subs) or 'nothing', code), [cp, cv], same or ok)
 			elif key[0] == 'last':
 				v = key[1]
 				c = cls(v)
 				if c is None:
+					add(('unmodelled-last', v), 'UNMODELLED', addr, 'vtable %#x (not paired): vptr stored after %d member '
+						'stores (data in non-virtual bases); %s' % (v, info, code), [], same)
 					continue
 				bs = types.bases(c)
 				nonpoly = [x for x, o in bs if types.byname.get(x) is not None and not types.has_vfptr(types.byname[x])]
 				add(key, 'VPTR-LAST', addr, '%s: vptr stored after %d member stores = data in non-virtual bases; '
 					'header: bases %s; %s' % (c, info, bs or 'none', code), [c], same or (of is None and bool(nonpoly)))
 
+	lib = set()
+	lp = os.path.join(SHARED, 'notes', 'library_functions.csv')
+	if os.path.exists(lp):
+		for row in csv.DictReader(open(lp)):
+			lib.add(int(row['address'], 16))
+
+	def is_lib(f):
+		if any(x in lib for x in f['fns']):
+			return True
+		for k in f['key'][1:]:
+			if isinstance(k, int) and k in vtables and k > 0x500000:
+				sl = [x for x in vtables[k] if x != PURECALL]
+				if sl and sum(1 for x in sl if x in lib) * 2 >= len(sl):
+					return True
+		return False
+
 	rows = []
 	for key, f in findings.items():
+		f['key'] = key
 		if f['agree']:
 			continue
+		if is_lib(f):
+			f['kind'] = 'LIB ' + f['kind']
 		ev = sum(unmatched(x) for x in f['fns'])
 		clsfns = set()
 		for c in f['classes']:

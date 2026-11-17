@@ -145,13 +145,8 @@ public:
 // SIZE 0xa4
 class cGmObj0xb4 {
 public:
-	cGmObj0xb4()
-	{
-		m_unk0x54 = 0;
-		m_unk0x98 = 0;
-		m_unk0x9c = 0;
-		m_unk0xa0 = 0;
-	}
+	// Init list: the original stores the four fields BEFORE the vptr (hierscan VPTR-LAST).
+	cGmObj0xb4() : m_unk0x54(0), m_unk0x98(0), m_unk0x9c(0), m_unk0xa0(0) {}
 
 	// The real class is specialglyphs.h cUnk0x679b74 (its m_unk0x00 is this vtable pointer).
 	virtual void VTable0x00() { ((cUnk0x679b74*) this)->FUN_004334c0(); } // 0x4334c0 init
