@@ -140,11 +140,9 @@ struct sSlWheelDesc {
 void cCarBuilder::FUN_004a2f10()
 {
 	m_uniqueBricks = *(cUniqueBricks**) ((char*) FUN_inline_Unk554470() + 0x74);
-	sFileName* list = &g_brickFiles.m_sandy;
-	for (int i = 0; list < (sFileName*) &g_specialBrickFiles; i++, list++) {
+	for (int i = 0; i < 5; i++) {
 		if (m_worlds & (1 << i)) {
-			sFileName extra(g_unk0x553888);
-			m_uniqueBricks->FUN_00404f90(i, &g_uniqueBricksGeneric, list, &extra);
+			m_uniqueBricks->FUN_00404f90(i, &g_uniqueBricksGeneric, &(&g_brickFiles.m_sandy)[i], &sFileName(g_unk0x553888));
 		}
 	}
 
