@@ -366,7 +366,8 @@ int cSnow::VTable0x04()
 
 		if (speed > 0.005f) {
 			if ((delta.m_y * m.m_m[1][2] + delta.m_z * m.m_m[2][2]) + delta.m_x * m.m_m[0][2] > 0.0f) {
-				if (FUN_inline_Rand() - 1.0f > 1.0f - (speed < 1.0f ? speed : 1.0f) * 0.5f) {
+				float r = FUN_inline_Rand() - 1.0f;
+				if (r > 1.0f - (speed < 1.0f ? speed : 1.0f) * 0.5f) {
 					spawn = 1;
 				}
 			}
@@ -392,7 +393,7 @@ slots:
 			if (s->m_cur < s->m_target) {
 				s->m_cur++;
 			}
-			else if (s->m_target < s->m_cur) {
+			else if (s->m_cur > s->m_target) {
 				s->m_cur--;
 			}
 
@@ -402,7 +403,7 @@ slots:
 									 (0.00390625f * (float) s->m_cur) * s->m_spin + FUN_inline_GetSpriteSpin(s->m_sprite));
 
 			s->m_life--;
-			if (s->m_life < 1) {
+			if (s->m_life <= 0) {
 				s->m_active = 0;
 			}
 		}
