@@ -31,6 +31,14 @@ inline float* FUN_inline_SineTable()
 	return g_sineTable;
 }
 
+static inline void FUN_inline_SetColor(sColorBGRA* p_color, const unsigned char* p_rgba)
+{
+	p_color->m_r = p_rgba[0];
+	p_color->m_g = p_rgba[1];
+	p_color->m_b = p_rgba[2];
+	p_color->m_a = p_rgba[3];
+}
+
 // FUNCTION: LEGORACERS2 0x4ce3c0
 cWaterFall::cWaterFall(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 {
@@ -39,10 +47,7 @@ cWaterFall::cWaterFall(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_target2 = 0;
 	m_scrollU = 0.0f;
 	m_scrollV = 0.0f;
-	m_color.m_r = m_desc.m_color[0];
-	m_color.m_g = m_desc.m_color[1];
-	m_color.m_b = m_desc.m_color[2];
-	m_color.m_a = m_desc.m_color[3];
+	FUN_inline_SetColor(&m_color, m_desc.m_color);
 	m_centre = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_radius = 0.0f;
 	m_numSplash = 0;
@@ -785,10 +790,7 @@ cObject* cWaterFallFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 {
 	m_desc = *(sSteamPointDesc*) p_desc;
-	m_color.m_r = m_desc.m_color[0];
-	m_color.m_g = m_desc.m_color[1];
-	m_color.m_b = m_desc.m_color[2];
-	m_color.m_a = m_desc.m_color[3];
+	FUN_inline_SetColor(&m_color, m_desc.m_color);
 	m_color.m_a = 0xff;
 
 	float scaled = m_desc.m_unk0x74 * 255.0f;

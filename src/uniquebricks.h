@@ -77,15 +77,15 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	// The inline constructor (w/g38, at 0x42a11d): every brick is default-constructed (its name and
-	// its four 0x28-byte records, the vector constructor iterator over 0x200 bricks).
+	// its four 0x28-byte records, the vector constructor iterator over 0x200 bricks). Everything is in the
+	// init list: the original stores m_unk0x279fc / m_unk0x27a00 after the bricks and BEFORE the vptr (hierscan).
 	cUniqueBricks(sObjectDesc* p_desc, const sUniqueBricksInit* p_init)
 		: cObject(9, p_desc, 0), m_unk0x58(0.4f), m_unk0x5c(0.16f), m_fileName(p_init->m_name0x60),
 		  m_unk0xe0(p_init->m_name0xe0), m_unk0x160(p_init->m_name0x160), m_unk0x1e0(p_init->m_unk0x1e0),
 		  m_unk0x1e4(p_init->m_unk0x1e4), m_unk0x1e8(p_init->m_unk0x1e8), m_unk0x1ec(p_init->m_unk0x1ec),
-		  m_unk0x1f0(p_init->m_unk0x1f0), m_useCollision(p_init->m_useCollision)
+		  m_unk0x1f0(p_init->m_unk0x1f0), m_useCollision(p_init->m_useCollision),
+		  m_unk0x279fc(p_init->m_unk0x279fc), m_unk0x27a00(p_init->m_unk0x27a00)
 	{
-		m_unk0x279fc = p_init->m_unk0x279fc;
-		m_unk0x27a00 = p_init->m_unk0x27a00;
 	}
 
 	void FUN_004a2f10();                  // 0x404300: load the list
