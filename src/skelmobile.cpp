@@ -136,18 +136,20 @@ int cSkelMobile::VTable0x50()
 // FUNCTION: LEGORACERS2 0x4524c0
 void cSkelMobile::FUN_004524c0(cAIObject* p_owner, int p_a)
 {
+	// Statement order measured (b138): the int zero store first gives the original's zero register,
+	// and 0x2d0 is a copy of 0x2c4 (the original builds four temporaries for five vectors).
+	m_unk0x2a8 = 0;
 	m_unk0x2ac = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
 	m_unk0x2c4 = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
-	m_unk0x2a8 = 0;
 	m_unk0x2f8 = 0;
 	m_unk0x2f0 = 0.0f;
 	m_unk0x2b8 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_unk0x2fc = 0;
 	m_unk0x2f4 = 1.0f;
-	m_unk0x2d0 = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
-	m_unk0x2ec = p_a;
+	m_unk0x2d0 = m_unk0x2c4;
 	m_unk0x2a4 = p_owner;
+	m_unk0x2ec = p_a;
 	m_unk0x2dc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_unk0x2fc = 0;
 }
 
 // Per-frame update. Rotates the owner's requested movement (at 0x1f8) into the body's frame, turns it

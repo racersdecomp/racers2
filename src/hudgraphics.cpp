@@ -33,14 +33,6 @@ const float g_unk0x540108 = 0.5f;
 // GLOBAL: LEGORACERS2 0x5309e8
 const float g_unk0x5309e8 = 0.25f;
 
-// The object behind the pointer at 0x554494, seen only through two fields (a position origin).
-struct sHudPosOrigin {
-	char m_unk0x00[0x458];
-	int m_x; // 0x458
-	char m_unk0x45c[0x470 - 0x45c];
-	int m_y; // 0x470
-};
-
 // Texture coordinates of sprite p_idx. Written through the array and an index (inlined with a constant index), all
 // sprite stores share one alias class, so the scheduler keeps them in source order and lets the pushes of the next
 // load interleave as in the original (rule Q10; 0x437430 90.6 -> 100). File-local: a header member would move G10 ties.
@@ -656,19 +648,23 @@ void cGmObj0x90::FUN_00435870(int p_mask)
 // FUNCTION: LEGORACERS2 0x435970
 void cGmObj0x90::FUN_00435970(char* p_out, int p_idx)
 {
-	sprintf(p_out, "Game Data\\HUD\\Text box faces\\Player faces %d.tga", ((p_idx - 100) / 4) + 1);
+	// match-only: the named local is one front-end symbol, which moves 0x4360d0's G10 file-context tie
+	// (notes/vc6_g10.md) from class c 91.07 to class d 95.97; same code here.
+	int face = ((p_idx - 100) / 4) + 1;
+	sprintf(p_out, "Game Data\\HUD\\Text box faces\\Player faces %d.tga", face);
 }
 
-// Which player face (entry 100 + n) goes with a position, from its offset to the origin object.
+// Which player face (entry 100 + n) goes with a position, from its offset to two fields of the character
+// database (g_unk0x554494, chardb.h; the real class, not a local placeholder).
 // FUNCTION: LEGORACERS2 0x4359a0
 int cGmObj0x90::FUN_004359a0(int* p_pos)
 {
 	int table[8];
 	table[0] = 7;
-	sHudPosOrigin* origin = (sHudPosOrigin*) g_unk0x554494;
-	int x = (p_pos[0] - origin->m_x) + 8;
+	cUnk0x554494* db = g_unk0x554494;
+	int x = (p_pos[0] - db->m_unk0x458) + 8;
 	table[1] = 6;
-	int y = (p_pos[1] - origin->m_y) + 8;
+	int y = (p_pos[1] - db->m_unk0x470) + 8;
 	table[2] = 4;
 	table[3] = 3;
 	table[4] = 2;

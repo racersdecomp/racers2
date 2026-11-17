@@ -197,117 +197,105 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 
 		p_sample->GetPointer(&source);
 
-		int row = 0;
 		int index = 0;
 
-		if (m_rows > 0) {
-			do {
-				int col = 0;
-
-				if (m_cols > 0) {
-					IDirect3DTexture8** texture = &m_sysTextures[index];
-					do {
-						if ((*texture)->LockRect(0, &locked, NULL, 0) != 0) {
-							return E_FAIL;
-						}
-
-						unsigned char* src =
-							source + (m_width * m_tileHeight * row + m_tileWidth * col) * m_bytesPerPixel;
-						unsigned char* dst = (unsigned char*) locked.pBits;
-
-						int width = m_width - m_tileWidth * col < m_tileWidth ? m_width - m_tileWidth * col : m_tileWidth;
-
-						int height = m_height - m_tileHeight * row;
-						if (!(height < m_tileHeight)) {
-							height = m_tileHeight;
-						}
-
-						int srcPad = m_pitch - m_bytesPerPixel * width;
-						int dstPad = locked.Pitch - info.m_bytes * width;
-
-						// The two pixel loops are hand-written assembly in the original (it saves and
-						// reloads `this` around them and keeps every operand in memory).
-						if (m_bytesPerPixel >= 3) {
-							if (info.m_bytes == 4) {
-								width--;
-								srcPad += m_bytesPerPixel;
-								dstPad += info.m_bytes;
-
-								// the last pixel of a row is read as 3 bytes so that nothing past the
-								// end of the sample is touched
-								__asm {
-									mov esi, src
-									mov edi, dst
-									mov ebx, bytesPerPixel
-									mov edx, height
-									mov ecx, width
-								copy32:
-									mov eax, [esi]
-									add esi, ebx
-									mov [edi], eax
-									add edi, 4
-									dec ecx
-									jnz copy32
-									mov al, [esi + 2]
-									mov ecx, width
-									shl eax, 16
-									mov ax, [esi]
-									add esi, srcPad
-									mov [edi], eax
-									add edi, dstPad
-									dec edx
-									jnz copy32
-								}
-							}
-							else if (info.m_bytes == 2) {
-								__asm {
-									mov esi, src
-									mov edi, dst
-									mov edx, width
-								copy16:
-									movzx ebx, byte ptr [esi]
-									mov cl, info.m_bBits
-									shr ebx, cl
-									mov cl, info.m_bShift
-									movzx eax, byte ptr [esi + 1]
-									shl ebx, cl
-									mov cl, info.m_gBits
-									shr eax, cl
-									mov cl, info.m_gShift
-									shl eax, cl
-									or ebx, eax
-									movzx eax, byte ptr [esi + 2]
-									mov cl, info.m_rBits
-									add esi, bytesPerPixel
-									shr eax, cl
-									mov cl, info.m_rShift
-									shl eax, cl
-									or ebx, eax
-									mov [edi], bx
-									add edi, 2
-									dec edx
-									jnz copy16
-									mov edx, width
-									add esi, srcPad
-									add edi, dstPad
-									dec height
-									jnz copy16
-								}
-							}
-						}
-
-						if ((*texture)->UnlockRect(0) != 0) {
-							return E_FAIL;
-						}
-
-						col++;
-						index++;
-						texture++;
-					} while (col < m_cols);
+		for (int row = 0; row < m_rows; row++) {
+			for (int col = 0; col < m_cols; col++) {
+				if (m_sysTextures[index]->LockRect(0, &locked, NULL, 0) != 0) {
+					return E_FAIL;
 				}
 
-				row++;
-			} while (row < m_rows);
+				unsigned char* src =
+					source + (m_width * m_tileHeight * row + m_tileWidth * col) * m_bytesPerPixel;
+				unsigned char* dst = (unsigned char*) locked.pBits;
+
+				int width = m_width - m_tileWidth * col < m_tileWidth ? m_width - m_tileWidth * col : m_tileWidth;
+
+				int height = m_height - m_tileHeight * row;
+				if (!(height < m_tileHeight)) {
+					height = m_tileHeight;
+				}
+
+				int srcPad = m_pitch - m_bytesPerPixel * width;
+				int dstPad = locked.Pitch - info.m_bytes * width;
+
+				// The two pixel loops are hand-written assembly in the original (it saves and
+				// reloads `this` around them and keeps every operand in memory).
+				if (m_bytesPerPixel >= 3) {
+					if (info.m_bytes == 4) {
+						width--;
+						srcPad += m_bytesPerPixel;
+						dstPad += info.m_bytes;
+
+						// the last pixel of a row is read as 3 bytes so that nothing past the
+						// end of the sample is touched
+						__asm {
+							mov esi, src
+							mov edi, dst
+							mov ebx, bytesPerPixel
+							mov edx, height
+							mov ecx, width
+						copy32:
+							mov eax, [esi]
+							add esi, ebx
+							mov [edi], eax
+							add edi, 4
+							dec ecx
+							jnz copy32
+							mov al, [esi + 2]
+							mov ecx, width
+							shl eax, 16
+							mov ax, [esi]
+							add esi, srcPad
+							mov [edi], eax
+							add edi, dstPad
+							dec edx
+							jnz copy32
+						}
+					}
+					else if (info.m_bytes == 2) {
+						__asm {
+							mov esi, src
+							mov edi, dst
+							mov edx, width
+						copy16:
+							movzx ebx, byte ptr [esi]
+							mov cl, info.m_bBits
+							shr ebx, cl
+							mov cl, info.m_bShift
+							movzx eax, byte ptr [esi + 1]
+							shl ebx, cl
+							mov cl, info.m_gBits
+							shr eax, cl
+							mov cl, info.m_gShift
+							shl eax, cl
+							or ebx, eax
+							movzx eax, byte ptr [esi + 2]
+							mov cl, info.m_rBits
+							add esi, bytesPerPixel
+							shr eax, cl
+							mov cl, info.m_rShift
+							shl eax, cl
+							or ebx, eax
+							mov [edi], bx
+							add edi, 2
+							dec edx
+							jnz copy16
+							mov edx, width
+							add esi, srcPad
+							add edi, dstPad
+							dec height
+							jnz copy16
+						}
+					}
+				}
+
+				if (m_sysTextures[index]->UnlockRect(0) != 0) {
+					return E_FAIL;
+				}
+
+				index++;
+			}
 		}
 
 		if (device->BeginScene() == 0) {
@@ -328,73 +316,62 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 			float scaleX = (float) (int) m_desc.Width / (float) m_width;
 			float scaleY = (float) (int) m_desc.Height / (float) m_height;
 			float top = 0.0f;
-			int tileRow = 0;
 
-			if (m_rows > 0) {
-				do {
-					int tileHeight = m_tileHeight;
-					int bottomRow = m_rows - tileRow - 1;
-					int remainingHeight = m_height - bottomRow * tileHeight;
-					float left = 0.0f;
-					float vFraction;
+			for (int tileRow = 0; tileRow < m_rows; tileRow++) {
+				int tileHeight = m_tileHeight;
+				int bottomRow = m_rows - tileRow - 1;
+				int remainingHeight = m_height - bottomRow * tileHeight;
+				float left = 0.0f;
+				float vFraction;
 
-					if (remainingHeight < tileHeight) {
-						vFraction = (float) remainingHeight / (float) tileHeight;
+				if (remainingHeight < tileHeight) {
+					vFraction = (float) remainingHeight / (float) tileHeight;
+				}
+				else {
+					vFraction = 1.0f;
+				}
+
+				float quadHeight = (float) tileHeight * vFraction * scaleY;
+				float bottom = quadHeight + top;
+
+				for (int tileCol = 0; tileCol < m_cols; tileCol++) {
+					int tileWidth = m_tileWidth;
+					int remainingWidth = m_width - tileWidth * tileCol;
+					float uFraction;
+
+					if (remainingWidth < tileWidth) {
+						uFraction = (float) remainingWidth / (float) tileWidth;
 					}
 					else {
-						vFraction = 1.0f;
+						uFraction = 1.0f;
 					}
 
-					float quadHeight = (float) tileHeight * vFraction * scaleY;
-					int tileCol = 0;
+					float right = (float) tileWidth * uFraction * scaleX + left;
 
-					if (m_cols > 0) {
-						float bottom = quadHeight + top;
-						IDirect3DTexture8** texture = &m_textures[bottomRow * m_cols];
+					m_vertices[2].m_x = left;
+					m_vertices[0].m_x = left;
+					m_vertices[1].m_y = top;
+					m_vertices[3].m_y = bottom;
+					m_vertices[0].m_y = top;
+					m_vertices[2].m_y = bottom;
+					m_vertices[0].m_tu = 0.0f;
+					m_vertices[2].m_tu = 0.0f;
+					m_vertices[2].m_tv = 0.0f;
+					m_vertices[3].m_x = right;
+					m_vertices[1].m_x = right;
+					m_vertices[3].m_tv = 0.0f;
+					m_vertices[0].m_tv = vFraction;
+					m_vertices[1].m_tv = vFraction;
+					m_vertices[3].m_tu = uFraction;
+					m_vertices[1].m_tu = uFraction;
 
-						do {
-							int tileWidth = m_tileWidth;
-							int remainingWidth = m_width - tileWidth * tileCol;
-							float uFraction;
+					device->SetTexture(0, m_textures[bottomRow * m_cols + tileCol]);
+					device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, m_vertices, sizeof(sMovieVertex));
 
-							if (remainingWidth < tileWidth) {
-								uFraction = (float) remainingWidth / (float) tileWidth;
-							}
-							else {
-								uFraction = 1.0f;
-							}
+					left = right;
+				}
 
-							float right = (float) tileWidth * uFraction * scaleX + left;
-
-							m_vertices[2].m_x = left;
-							m_vertices[0].m_x = left;
-							m_vertices[1].m_y = top;
-							m_vertices[3].m_y = bottom;
-							m_vertices[0].m_y = top;
-							m_vertices[2].m_y = bottom;
-							m_vertices[0].m_tu = 0.0f;
-							m_vertices[2].m_tu = 0.0f;
-							m_vertices[2].m_tv = 0.0f;
-							m_vertices[3].m_x = right;
-							m_vertices[1].m_x = right;
-							m_vertices[3].m_tv = 0.0f;
-							m_vertices[0].m_tv = vFraction;
-							m_vertices[1].m_tv = vFraction;
-							m_vertices[3].m_tu = uFraction;
-							m_vertices[1].m_tu = uFraction;
-
-							device->SetTexture(0, *texture);
-							device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, m_vertices, sizeof(sMovieVertex));
-
-							left = right;
-							tileCol++;
-							texture++;
-						} while (tileCol < m_cols);
-					}
-
-					top = quadHeight + top;
-					tileRow++;
-				} while (tileRow < m_rows);
+				top = quadHeight + top;
 			}
 
 			device->SetTexture(0, NULL);
