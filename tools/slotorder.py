@@ -1,0 +1,727 @@
+#!/usr/bin/env python
+"""slotorder.py - MEASURE and PREDICT VC6 c2's stack-slot assignment for one function (worker cmp10, 2026-11-17).
+
+usage:
+  python tools/slotorder.py src/unit.cpp --fn 0xADDR|SUBSTR [--refs] [--interf] [--orig]
+                            [--add NAME[@first|@last|@N][=K] ...] [--drop NAME[@first|@last|@N][=K] ...]
+                            [--variant SPEC.py NAME]
+  python tools/slotorder.py src/unit.cpp --all            # one line per function: does the model reproduce the frame?
+  python tools/slotorder.py --selftest [real]
+
+Compiles the unit with the build's real cl.exe and flags under the tiepredict breakpoint logger (no source change, no
+patched compiler) and reads c2's frame allocator FUN_10733bf8 (notes/vc6_layout.md A, notes/vc6_register_allocation.md
+"cmp10 additions"; rules F17-F21):
+  1. FUN_10733e75 walks the blocks in order, per instruction the USE operands then the DEF operands, and counts one
+     reference per operand that names a stack object (kind 3 temporary, 4 local, 5 parameter): list L sorted by size
+     ASCENDING, then reference count DESCENDING; a new object goes to the END of its size class, an object moves forward
+     only past same-size entries with a strictly smaller count.
+  2. FUN_1074b617 packs L in order into groups: a parameter slot first (object <= the slot, no interference; all undone
+     when the locals total >= 0x70), else the NEWEST local group backwards (object <= 2 x group, no interference), else a
+     new group. A group's count is the SUM of its members' counts.
+  3. locals total > 0x80 (128): the local groups are re-sorted (FUN_10761bf0, quicksort, unstable) by DENSITY
+     = count x 1000 / size, descending: small hot groups go to the bottom of the frame whatever their size.
+  4. offsets: FPO frame: groups from the last to the first, allocated downward -> group 0 at [esp+0]. ebp frame (inline
+     asm, alloca ...): group 0 first = at the top ([ebp-n]).
+The tool prints the measured inputs (L with sizes / counts / names, interference), replays 1-4 in Python and checks the
+result against the offsets the compiler chose (`model == compiler`). --add / --drop then replay the model with one
+reference more / less on an object (position in the reference walk: first, last or after the N-th reference of the
+function; default last) to find the count change that gives the original's order; interference is kept as measured.
+--orig prints the original function's stack slots (entry-relative, with reference counts from the final code) next to
+ours for mapping.  --variant applies fscore/tryv-style replacements first (as regprio.py).
+Limits: 128 stack objects per function for the interference dump (more: sharing predictions are flagged), the what-if
+keeps the measured interference and does not see new temporaries, and --orig counts FINAL code references (tail
+duplication / cross-jumping change them; calibrate on ours, which prints both counts).
+"""
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import tiepredict as tp      # noqa: E402
+
+B_3BF8 = 0x10733bf8      # packing allocator entry: ecx = function record (+0x34 flags)
+B_EA65 = 0x1075ea65      # simple allocator (no /O2 packing): every temporary gets its own slot in first-def order
+B_REF = 0x1073c7e4       # one counted reference: ecx = stack object record
+B_L = 0x10733fe4         # FUN_10733fbe loop: esi = object record, edi = its index in L
+B_INT = 0x10733ccb       # after FUN_1074b107: interference sets DAT_1079f204[i]
+B_PACK = 0x1074b617      # ecx = function record, edx = 1 for an FPO frame (0 = ebp frame)
+B_PSHARE = 0x1074b7da    # object ebp joins parameter group esi / 0x14
+B_JOIN = 0x1074bb50      # object edi joins local group esi / 0x14
+B_NEW = 0x1074bc25       # object edi opens group eax / 5
+B_UNDO = 0x1074b874      # locals >= 0x70 and something shared a parameter slot: all groups dropped, repacked
+B_SORT = 0x1074b8fb      # locals > 0x80: FUN_10761bf0(ecx = first local group, edx = last)
+B_SORTED = 0x1074b900
+B_OFF_FPO = 0x1074baac   # eax = offset of group ebx / 0x14
+B_OFF_EBP = 0x1074b934
+NSYM = 128
+NCHUNK = 4
+NGRP = 96
+
+
+def s32(x):
+    return x - (1 << 32) if x & 0x80000000 else x
+
+
+def bp_text():
+    tab = ' '.join('[abs+0x1079f228]+%d:60' % (k * 240) for k in range(NGRP * 5 // 60))
+    it = ['abs+0x1079f20c:1']
+    for i in range(NSYM):
+        for c in range(NCHUNK):
+            it.append('[' * (3 + c) + 'abs+0x1079f204]+%d]+0]' % (4 * i) + '+4]' * c + '+0:3')
+    return ('%x [ecx+0x18]+0:24\n' % tp.FN_START +
+            '%x ecx+0x34:1\n' % B_3BF8 +
+            '%x ecx+0x34:1\n' % B_EA65 +
+            '%x ecx+0:1\n' % B_REF +
+            '%x esi+0:21 [esi+0]+0:8 [[esi+0]+0x18]+0:8\n' % B_L +
+            '%x %s\n' % (B_INT, ' '.join(it)) +
+            '%x ecx+0x34:1 abs+0x107ac108:1 abs+0x1079f230:1 abs+0x107ac0f4:1\n' % B_PACK +
+            '%x esp+0:1\n' % B_PSHARE + '%x esp+0:1\n' % B_JOIN + '%x esp+0:1\n' % B_NEW + '%x esp+0:1\n' % B_UNDO +
+            '%x %s\n' % (B_SORT, tab) + '%x %s\n' % (B_SORTED, tab) +
+            '%x esp+0:1\n' % B_OFF_FPO + '%x esp+0:1\n' % B_OFF_EBP)
+
+
+def compile_unit(unit, variant=None):
+    import regprio
+    unit = os.path.abspath(unit)
+    dbg = tp.build_dbg()
+    base = os.path.join(tp.ROOT, 'build', 'slotorder')
+    os.makedirs(base, exist_ok=True)
+    tmp = tempfile.mkdtemp(prefix='so-', dir=base)
+    src = regprio.variant_source(unit, variant[0], variant[1]) if variant else unit
+    bp = os.path.join(tmp, 'bp.txt')
+    open(bp, 'w').write(bp_text())
+    log = os.path.join(tmp, 'log.txt')
+    env = dict(os.environ)
+    env['DBG_OUT'] = log
+    vc = os.path.join(tp.SHARED, 'tools', 'msvc600-sp5', 'VC98')
+    env['INCLUDE'] = os.path.join(vc, 'Include')
+    env['PATH'] = tp.BIN + os.pathsep + env.get('PATH', '')
+    cmd = [dbg, bp, os.path.join(tp.BIN, 'cl.exe'), '/nologo', '/c'] + tp.flags() + \
+        ['/Fo' + os.path.join(tmp, 'u.obj'), '/FAs', '/Fa' + os.path.join(tmp, 'u.asm'), src]
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=tmp, timeout=900)
+    finally:
+        if src != unit and os.path.exists(src):
+            os.remove(src)
+    if not os.path.exists(log) or not os.path.exists(os.path.join(tmp, 'u.obj')):
+        sys.exit('compile failed under the logger: %s %s' % (r.stdout[-2000:], r.stderr[-2000:]))
+    return tmp
+
+
+def new_fn(name):
+    return dict(name=name, path=None, flags=0, refs=[], L=[], interf={}, nsym=0, ev=[], off=[], fpo=1, cur0=0,
+                bias=0, align=4, sort=None, sorted=None, undo=False)
+
+
+def parse(tmp, filt=None):
+    """-> list of per-function dicts (only functions that reached a frame allocator)."""
+    fns = []
+    cur = None
+    for line in open(os.path.join(tmp, 'log.txt'), encoding='latin-1'):
+        parts = line.rstrip('\n').split(' |')
+        head = parts[0].split()
+        if len(head) < 2 or head[0] != 'BP':
+            continue
+        addr = int(head[1], 16)
+        ds = [tp.words(p.partition(':')[2]) for p in parts[1:]]
+        if addr == tp.FN_START:
+            cur = new_fn(tp.dstr(ds[0]) if ds else '?')
+            fns.append(cur)
+            continue
+        if cur is None:
+            continue
+        regs = dict((k, int(v, 16)) for k, v in (x.split('=') for x in head[3:] if '=' in x))
+        if addr == B_3BF8:
+            cur['path'] = 'pack'
+            cur['flags'] = ds[0][0] if ds and ds[0] else 0
+        elif addr == B_EA65:
+            cur['path'] = 'simple'
+            cur['flags'] = ds[0][0] if ds and ds[0] else 0
+        elif addr == B_REF:
+            cur['refs'].append(regs['ecx'])
+        elif addr == B_L and len(ds) >= 3 and len(ds[0]) >= 21:
+            rec, fe, nm = ds[0], ds[1], ds[2]
+            kind = rec[1] & 0xff
+            name = tp.dstr(nm) if rec[0] else ''
+            if not name or not all(32 < ord(c) < 127 for c in name):
+                name = ''
+            if kind == 3 or not name:
+                name = ('t#%x' if kind == 3 else 'k%d#%%x' % kind) % rec[7]
+            cur['L'].append(dict(rec=regs['esi'], idx=regs['edi'], kind=kind, size=s32(rec[8]), refs=s32(rec[13]),
+                                 all=bool((rec[1] >> 16) & 4), name=name, fesize=fe[4] if len(fe) > 4 else 0,
+                                 feoff=s32(fe[3]) if len(fe) > 3 else 0))
+        elif addr == B_INT and ds and ds[0]:
+            cur['nsym'] = n = ds[0][0]
+            for i in range(min(n, NSYM)):
+                st = set()
+                for c in range(NCHUNK):
+                    w = ds[1 + i * NCHUNK + c] if 1 + i * NCHUNK + c < len(ds) else []
+                    if len(w) >= 3 and w[0] % 32 == 0 and w[0] < 4096:
+                        st.update(w[0] + b for b in range(32) if w[2] >> b & 1)
+                cur['interf'][i] = st
+        elif addr == B_PACK and len(ds) >= 4:
+            cur['fpo'] = regs['edx']
+            cur['flags'] = ds[0][0]
+            cur['cur0'] = s32(ds[1][0])
+            cur['bias'] = s32(ds[2][0])
+            cur['align'] = ds[3][0] or 4
+        elif addr == B_PSHARE:
+            cur['ev'].append(('pshare', regs['esi'] // 0x14, regs['ebp']))
+        elif addr == B_JOIN:
+            cur['ev'].append(('join', regs['esi'] // 0x14, regs['edi']))
+        elif addr == B_NEW:
+            cur['ev'].append(('new', regs['eax'] // 5, regs['edi']))
+        elif addr == B_UNDO:
+            cur['undo'] = True
+            cur['ev'].append(('undo', 0, 0))
+        elif addr in (B_SORT, B_SORTED):
+            tab = [w for d in ds for w in d]
+            cur['sort' if addr == B_SORT else 'sorted'] = (regs['ecx'], regs['edx'], tab)
+        elif addr == B_OFF_FPO:
+            cur['off'].append((regs['ebx'] // 0x14, s32(regs['eax'])))
+        elif addr == B_OFF_EBP:
+            cur['off'].append((regs['ebx'] // 0x14, s32(regs['eax'])))
+    out = [f for f in fns if f['path']]
+    if filt:
+        name, cls = filt
+        out = [f for f in out if name in f['name'] and (not cls or cls in f['name'])]
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# the model: literal ports of FUN_1073c7e4 (list), FUN_1074b617 / FUN_1074bae6 (packing), FUN_10761bf0 (density sort),
+# FUN_10703f31 / FUN_10703f7b (offsets)
+def build_list(refseq, size_of):
+    """refseq: object keys in reference-walk order -> L order [(key, count)] (FUN_1073c7e4)."""
+    L = []          # [key, size, count]
+    for k in refseq:
+        sz = size_of[k]
+        pos = next((i for i, e in enumerate(L) if e[0] == k), None)
+        if pos is None:
+            i = 0
+            while i < len(L) and L[i][1] <= sz:
+                i += 1
+            L.insert(i, [k, sz, 1])
+            continue
+        e = L.pop(pos)
+        e[2] += 1
+        i = pos
+        while i > 0 and L[i - 1][1] == sz and L[i - 1][2] < e[2]:
+            i -= 1
+        L.insert(i, e)
+    return [(e[0], e[2]) for e in L]
+
+
+def alignfn(x, size, al):
+    if size == 2:
+        if al > 1:
+            return (x + 1) & ~1
+    elif size == 1:
+        return x
+    return (x - 1 + al) & ~(al - 1)
+
+
+def model(objs, interf, fpo=1, flags=0, cur0=0, bias=0, al=4, complete=True):
+    """objs: L order list of dict(idx, kind, size, refs, all, fesize, feoff). interf: idx -> set(idx).
+    -> dict(groups=[dict(members, size, refs, off, param)], off={idx: offset}, total, sorted, undo, frame)."""
+    n = len(objs)
+    interf = dict((i, set(s)) for i, s in interf.items())
+    for o in objs:
+        interf.setdefault(o['idx'], set())
+        if o['all']:
+            interf[o['idx']] = set(range(n))
+    groups = []
+    for o in objs:
+        if o['kind'] == 5:
+            groups.append(dict(members=[o['idx']], interf=set(interf[o['idx']]), size=(o['fesize'] + 3) & ~3, refs=0,
+                               off=o['feoff'], param=True))
+    nparam = len(groups)
+    nshare = 0 if flags & 0x600040 else nparam
+    state = dict(total=0, nparam=nparam)
+
+    def clash(g, i):
+        return i in g['interf'] or bool(set(g['members']) & interf[i])
+
+    def bae6(o):
+        i = o['idx']
+        for gi in range(len(groups) - 1, state['nparam'] - 1, -1):
+            g = groups[gi]
+            if o['size'] <= g['size'] * 2 and not clash(g, i):
+                g['members'].append(i)
+                g['interf'] |= interf[i]
+                g['refs'] += o['refs']
+                if g['size'] < o['size']:
+                    state['total'] += o['size'] - g['size']
+                    g['size'] = o['size']
+                return
+        groups.append(dict(members=[i], interf=set(interf[i]), size=o['size'], refs=o['refs'], off=None, param=False))
+        state['total'] += o['size']
+
+    shared = 0
+    for o in objs:
+        if o['kind'] == 5:
+            continue
+        for gi in range(nshare):
+            g = groups[gi]
+            if o['size'] <= g['size'] and not clash(g, o['idx']):
+                g['members'].append(o['idx'])
+                g['interf'] |= interf[o['idx']]
+                shared += 1
+                break
+        else:
+            bae6(o)
+    undo = False
+    if fpo and shared > 0 and state['total'] >= 0x70:
+        undo = True
+        del groups[:]
+        state['total'] = 0
+        state['nparam'] = nparam = 0
+        for o in objs:
+            if o['kind'] != 5:
+                bae6(o)
+    did_sort = False
+    if state['total'] > 0x80:
+        did_sort = True
+        quicksort(groups, nparam, len(groups) - 1)
+    off = {}
+    size_of = dict((o['idx'], o['size']) for o in objs)
+    cur = cur0
+    order = range(len(groups) - 1, -1, -1) if fpo else range(len(groups))
+    for gi in order:
+        g = groups[gi]
+        if gi < nparam:
+            go = g['off']
+        else:
+            cur -= g['size']
+            cur = -alignfn(-cur, g['size'], al)
+            go = cur + (0 if fpo else bias)
+            g['off'] = go
+        for i in g['members']:
+            if g['param'] and i == g['members'][0]:
+                continue
+            off[i] = go if fpo else -alignfn(-((g['size'] - size_of[i]) + go), size_of[i], al)
+    return dict(groups=groups, off=off, total=state['total'], sorted=did_sort, undo=undo, frame=(-cur + 3) & ~3,
+                nparam=nparam)
+
+
+def density(g):
+    return (g['refs'] * 1000) // g['size'] if g['size'] else 0
+
+
+def quicksort(g, lo, hi):
+    """FUN_10761bf0: pivot = middle element swapped to the front; descending density; unstable."""
+    while lo < hi:
+        m = (lo + hi) // 2
+        g[lo], g[m] = g[m], g[lo]
+        last = lo
+        for i in range(lo + 1, hi + 1):
+            if density(g[lo]) < density(g[i]):
+                last += 1
+                g[last], g[i] = g[i], g[last]
+        g[lo], g[last] = g[last], g[lo]
+        quicksort(g, lo, last - 1)
+        lo = last + 1
+
+
+def measured(f):
+    """Replay the logged packing events -> (groups {gi: [idx]}, off {idx: offset}) as the compiler did it."""
+    groups = {}
+    nparam = 0
+    for o in f['L']:
+        if o['kind'] == 5:
+            groups[nparam] = [o['idx']]
+            nparam += 1
+    for kind, g, i in f['ev']:
+        if kind == 'undo':
+            groups = {}
+            nparam = 0
+        elif kind == 'new':
+            groups[g] = [i]
+        else:
+            groups.setdefault(g, []).append(i)
+    return groups, nparam
+
+
+def check(f):
+    """-> (ok, text, m): compare the model with what the compiler logged."""
+    objs = f['L']
+    bykey = dict((o['rec'], o) for o in objs)
+    probs = []
+    # 1. the list order from the reference walk
+    seq = [r for r in f['refs'] if r in bykey]
+    L2 = build_list(seq, dict((o['rec'], o['size']) for o in objs))
+    if [k for k, c in L2] != [o['rec'] for o in objs] or [c for k, c in L2] != [o['refs'] for o in objs]:
+        probs.append('list order / counts differ from the replayed reference walk')
+    complete = f['nsym'] <= NSYM
+    m = model(objs, f['interf'], f['fpo'], f['flags'], f['cur0'], f['bias'], f['align'])
+    mg, nparam = measured(f)
+    # 2. group membership before the sort (compare as sets of member sets)
+    want = sorted(sorted(v) for g, v in mg.items() if g >= nparam or len(v) > 1)
+    got = sorted(sorted(g['members']) for gi, g in enumerate(m['groups']) if not g['param'] or len(g['members']) > 1)
+    if want != got:
+        probs.append('group membership differs' + ('' if complete else ' (more than %d objects: interference '
+                                                   'dump incomplete)' % NSYM))
+    if bool(f['sort']) != m['sorted'] or f['undo'] != m['undo']:
+        probs.append('sort / undo decision differs (compiler sort=%s undo=%s)' % (bool(f['sort']), f['undo']))
+    # 3. offsets: the logged (group index after sort, offset) pairs against the model's groups
+    for gi, off in f['off']:
+        if gi >= len(m['groups']) or m['groups'][gi]['off'] != off + (0 if f['fpo'] else f['bias']):
+            probs.append('offset of group %d: compiler %d, model %s' % (
+                gi, off, m['groups'][gi]['off'] if gi < len(m['groups']) else 'none'))
+            break
+    return (not probs, '; '.join(probs), m)
+
+
+def name_of(f):
+    return dict((o['idx'], o) for o in f['L'])
+
+
+def frame_text(f, m, mark=None):
+    by = name_of(f)
+    rows = []
+    for gi, g in enumerate(m['groups']):
+        if g['param'] and len(g['members']) == 1:
+            continue
+        mem = ', '.join('%s(%d refs, %d B)' % (by[i]['name'], by[i]['refs'], by[i]['size']) for i in g['members'])
+        rows.append((g['off'], '  %s%+5d  size %3d  refs %3d  density %5s  %s' % (
+            'param ' if g['param'] else ('ebp' if not f['fpo'] else 'top') + '   ', g['off'], g['size'], g['refs'],
+            '-' if g['param'] else density(g), mem)))
+    rows.sort(key=lambda r: r[0])
+    return '\n'.join(r[1] for r in rows)
+
+
+def report(f, a):
+    ok, why, m = check(f)
+    print('# %s' % f['name'])
+    if f['path'] == 'simple':
+        print('#   SIMPLE allocator (FUN_1075ea65: function flag 0x1000 / no /Og): every temporary gets its own slot in '
+              'first-definition order, locals keep the front end\'s offsets; no packing, no sorting')
+        return ok
+    print('#   %s frame, %d stack objects, locals total %d (0x%x) -> %s%s; frame %d (0x%x)' % (
+        'FPO (esp)' if f['fpo'] else 'ebp', len(f['L']), m['total'], m['total'],
+        'DENSITY-SORTED (total > 0x80)' if m['sorted'] else 'list order (total <= 0x80)',
+        ', parameter sharing undone (total >= 0x70)' if m['undo'] else '', m['frame'], m['frame']))
+    print('#   model == compiler: %s' % ('YES' if ok else 'NO - ' + why))
+    print('#   slots, lowest address first (offsets relative to the top of the locals; params = their own offset):')
+    print(frame_text(f, m))
+    if a.refs:
+        by = dict((o['rec'], o) for o in f['L'])
+        seq = [by[r]['name'] for r in f['refs'] if r in by]
+        print('#   reference walk (%d): %s' % (len(seq), ' '.join('%d:%s' % (i, n) for i, n in enumerate(seq))))
+    if a.interf:
+        by = name_of(f)
+        for o in f['L']:
+            print('#   %-14s interferes with: %s' % (o['name'], ' '.join(
+                by[i]['name'] for i in sorted(f['interf'].get(o['idx'], ())) if i in by and i != o['idx'])))
+    if a.add or a.drop:
+        whatif(f, a, m)
+    return ok
+
+
+def whatif(f, a, m0):
+    by = dict((o['rec'], o) for o in f['L'])
+    seq = [r for r in f['refs'] if r in by]
+    names = {}
+    for o in f['L']:
+        names.setdefault(o['name'], o['rec'])
+    for spec, sign in [(s, 1) for s in a.add] + [(s, -1) for s in a.drop]:
+        mm = re.match(r'^(.*?)(?:@(first|last|\d+))?(?:=(\d+))?$', spec)
+        nm, pos, k = mm.group(1), mm.group(2) or 'last', int(mm.group(3) or 1)
+        if nm not in names:
+            sys.exit('no stack object named %r (have: %s)' % (nm, ' '.join(sorted(names))))
+        rec = names[nm]
+        for _ in range(k):
+            if sign > 0:
+                at = 0 if pos == 'first' else len(seq) if pos == 'last' else int(pos) + 1
+                seq.insert(at, rec)
+            else:
+                idxs = [i for i, r in enumerate(seq) if r == rec]
+                if not idxs:
+                    break
+                del seq[idxs[0] if pos == 'first' else idxs[-1] if pos == 'last' else min(
+                    idxs, key=lambda i: abs(i - int(pos)))]
+    L2 = build_list(seq, dict((o['rec'], o['size']) for o in f['L']))
+    objs = []
+    for k, c in L2:
+        o = dict(by[k])
+        o['refs'] = c
+        objs.append(o)
+    m = model(objs, f['interf'], f['fpo'], f['flags'], f['cur0'], f['bias'], f['align'])
+    f2 = dict(f)
+    f2['L'] = objs
+    print('#   WHAT-IF %s%s: locals total %d, %s; frame 0x%x (interference as measured)' % (
+        ' '.join('+' + s for s in a.add), ' '.join(' -' + s for s in a.drop), m['total'],
+        'density-sorted' if m['sorted'] else 'list order', m['frame']))
+    print(frame_text(f2, m))
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# the original's slots from its final code (and ours from the listing-independent exe), entry-relative
+def orig_slots(addr, exe=None):
+    import capstone
+    import pefile
+    exe = exe or os.path.join(tp.SHARED, 'iso', 'install', 'LEGO Racers 2.exe')
+    pe = pefile.PE(exe, fast_load=True)
+    data = open(exe, 'rb').read()
+    off = pe.get_offset_from_rva(addr - pe.OPTIONAL_HEADER.ImageBase)
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    from capstone import x86 as X
+    ins = list(md.disasm(data[off:off + 0x4000], addr))
+    # function extent: up to the first ret / jmp not followed by a known jump target
+    targets = set()
+    end = len(ins)
+    for i, x in enumerate(ins):
+        if x.mnemonic.startswith('j') and x.operands and x.operands[0].type == X.X86_OP_IMM:
+            targets.add(x.operands[0].imm)
+        if x.mnemonic in ('ret', 'jmp') and i + 1 < len(ins):
+            nxt = ins[i + 1].address
+            if not any(t >= nxt for t in targets):
+                end = i + 1
+                break
+    ins = ins[:end]
+    depth_at = {}
+    slots = {}
+    ebp_frame = len(ins) > 1 and ins[0].mnemonic == 'push' and ins[0].op_str == 'ebp' and ins[1].op_str == 'ebp, esp'
+    depth = 0
+    dead = False
+    for x in ins:
+        if x.address in depth_at:
+            depth = depth_at[x.address]
+            dead = False
+        elif dead:
+            pass
+        for op in x.operands:
+            if op.type == X.X86_OP_MEM and op.mem.index == 0:
+                base = x.reg_name(op.mem.base) if op.mem.base else ''
+                if base == 'esp' and not ebp_frame:
+                    e = op.mem.disp - depth
+                elif base == 'ebp' and ebp_frame:
+                    e = op.mem.disp - 4
+                else:
+                    continue
+                s = slots.setdefault(e, [0, 0])
+                s[0] += 1
+                s[1] = max(s[1], op.size if x.mnemonic != 'lea' else 0)
+        mn = x.mnemonic
+        if mn == 'push':
+            depth += 4
+        elif mn == 'pop':
+            depth -= 4
+        elif mn in ('sub', 'add') and x.op_str.startswith('esp,') and x.operands[1].type == X.X86_OP_IMM:
+            depth += x.operands[1].imm if mn == 'sub' else -x.operands[1].imm
+        elif mn == 'call':
+            pass
+        elif mn == 'ret' and len(x.operands) == 0:
+            pass
+        if mn.startswith('j') and x.operands and x.operands[0].type == X.X86_OP_IMM:
+            depth_at.setdefault(x.operands[0].imm, depth)
+        if mn in ('ret', 'jmp'):
+            dead = True
+    return slots, ebp_frame
+
+
+def print_orig(addr):
+    slots, ebpf = orig_slots(addr)
+    loc = sorted((e, v) for e, v in slots.items() if e < 0)
+    if not loc:
+        print('#   original 0x%x: no local slots found' % addr)
+        return
+    low = loc[0][0]
+    print('#   ORIGINAL 0x%x (%s frame; final-code operand counts; offset = from the lowest local; callee stdcall '
+          'argument pops are not tracked, so slots after such calls can be shifted):' % (addr, 'ebp' if ebpf else 'FPO'))
+    for i, (e, (n, sz)) in enumerate(loc):
+        gap = (loc[i + 1][0] if i + 1 < len(loc) else 0) - e
+        print('  orig %+5d (lowest%+4d)  refs %3d  access %d B  next slot %+d' % (e, e - low, n, sz, gap))
+    for e, (n, sz) in sorted((e, v) for e, v in slots.items() if e >= 4):
+        print('  orig param %+4d  refs %3d' % (e, n))
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+SELFTEST_SRC = r'''
+extern void U(void*);
+extern void U2(void*, void*);
+extern int G(int);
+struct V3 { float x, y, z; };
+struct M9 { float m[9]; };
+struct B40 { char b[40]; };
+struct B100 { char b[100]; };
+// count order: j (3 refs) below k (2 refs)
+void t_count() { int k, j; U(&k); U(&j); U(&j); G(k); G(j); G(j); }
+// size order below 0x80: int below V3 below M9 whatever the counts
+void t_size() { M9 m; V3 v; int i; U(&m); U(&m); U(&m); U(&m); U(&v); U(&v); U(&i); G(i); }
+// above 0x80: density order: the hot V3 (many refs / 12) goes below the cold int
+void t_dens() { B100 big; B40 mid; V3 v; int i; U(&big); U(&mid); U(&v); U(&v); U(&v); U(&v); U(&v); U(&v); U(&v);
+                U(&v); U(&i); U2(&big, &mid); }
+// same objects, total <= 0x80 (no B100): size order again
+void t_nodens() { B40 mid; V3 v; int i; U(&mid); U(&v); U(&v); U(&v); U(&v); U(&v); U(&v); U(&v); U(&v); U(&i);
+                  U2(&mid, &mid); }
+// a local in a dead parameter's slot; with a big frame the sharing is undone
+int t_param(int a) { int r = G(a); { int k; U(&k); r += k; } return r; }
+int t_param_big(int a) { B100 big; B40 mid; int r = G(a); { int k; U(&k); r += k; } U2(&big, &mid); return r; }
+// sibling scopes share one group (<= 2 x)
+void t_share(int c) { if (c) { V3 a; U(&a); U(&a); } else { V3 b; U(&b); } { int q; U(&q); } }
+// ebp frame (inline asm): group 0 at the top
+void t_ebp() { int k, j; V3 v; U(&k); U(&j); U(&j); U(&j); U(&j); U(&v); __asm { mov eax, 0 } G(k); }
+// byte objects are not aligned
+void t_bytes() { char a, b; int i; U(&a); U(&b); U(&b); U(&i); G(a + b + i); }
+'''
+SELFTEST_FNS = ['t_count', 't_size', 't_dens', 't_nodens', 't_param', 't_param_big', 't_share', 't_ebp', 't_bytes']
+SELFTEST_REAL = ['src/waterfall.cpp', 'src/hud.cpp', 'src/carai.cpp', 'src/checkpoint.cpp', 'src/legocar.cpp']
+
+
+def off_of(f, m, name):
+    for o in f['L']:
+        if o['name'] in (name, '_' + name):
+            return m['off'].get(o['idx'])
+    return None
+
+
+def listing_offsets(asm, fn):
+    body = re.search(r'^(\S*%s\S*)\s+PROC.*?^\1\s+ENDP' % re.escape(fn), asm, re.S | re.M)
+    if not body:
+        return {}
+    head = asm[:body.start()].rsplit('_TEXT\tSEGMENT', 1)[-1]
+    return dict((m.group(1), int(m.group(2))) for m in re.finditer(r'^_(\w+)\$ = (-?\d+)', head, re.M))
+
+
+def selftest(real):
+    base = os.path.join(tp.ROOT, 'build', 'slotorder')
+    os.makedirs(base, exist_ok=True)
+    src = os.path.join(base, 'selftest_%d.cpp' % os.getpid())
+    open(src, 'w').write(SELFTEST_SRC)
+    bad = 0
+    try:
+        tmp = compile_unit(src)
+        fns = dict((f['name'], f) for f in parse(tmp))
+        asm = open(os.path.join(tmp, 'u.asm'), encoding='latin-1').read()
+        shutil.rmtree(tmp, ignore_errors=True)
+    finally:
+        os.remove(src)
+    res = {}
+    for fn in SELFTEST_FNS:
+        f = next((v for k, v in fns.items() if '?%s@@' % fn in k), None)
+        if not f:
+            print('  %-12s NOT FOUND' % fn)
+            bad += 1
+            continue
+        ok, why, m = check(f)
+        res[fn] = (f, m)
+        # the model's offsets against the LISTING's (independent of the logged offsets)
+        lo = listing_offsets(asm, '?%s@@' % fn)
+        top = -m['frame'] if f['fpo'] else 0
+        miss = []
+        for o in f['L']:
+            nm = o['name'][1:] if o['name'].startswith('_') else o['name']
+            if o['kind'] == 4 and nm in lo and o['idx'] in m['off']:
+                miss.append((nm, lo[nm], m['off'][o['idx']]))
+        # listing offsets are relative to the frame top (FPO: esp at entry); the model's are too
+        lok = all(w == g for n, w, g in miss)
+        print('  %-12s model == compiler: %-3s listing offsets: %s  %s' % (
+            fn, 'YES' if ok else 'NO', 'ok' if lok else 'DIFFER ' + str(miss), why))
+        bad += (not ok) + (not lok)
+
+    def below(fn, a, b):
+        f, m = res[fn]
+        x, y = off_of(f, m, a), off_of(f, m, b)
+        return x is not None and y is not None and x < y
+    exp = [('t_count', 'j', 'k', True, 'more references = lower'),
+           ('t_size', 'i', 'v', True, 'smaller = lower (total <= 0x80)'),
+           ('t_size', 'v', 'm', True, 'smaller = lower (total <= 0x80)'),
+           ('t_nodens', 'i', 'v', True, 'total <= 0x80: the cold int stays below the hot V3'),
+           ('t_dens', 'v', 'i', True, 'total > 0x80: the hot V3 goes BELOW the cold int (density sort)'),
+           ('t_ebp', 'k', 'j', True, 'ebp frame: the order is reversed (j, more refs, at the top)')]
+    for fn, a, b, want, what in exp:
+        if fn not in res:
+            continue
+        got = below(fn, a, b)
+        print('  expect %-10s %s below %s: %s  (%s)' % (fn, a, b, 'ok' if got == want else 'MISS', what))
+        bad += got != want
+    for fn, want in (('t_dens', True), ('t_nodens', False), ('t_param_big', True)):
+        if fn in res and res[fn][1]['sorted'] != want:
+            print('  expect %s sorted=%s: MISS' % (fn, want))
+            bad += 1
+    if 't_param' in res and 't_param_big' in res:
+        a = any(g['param'] and len(g['members']) > 1 for g in res['t_param'][1]['groups'])
+        b = res['t_param_big'][1]['undo']
+        print('  expect t_param: local in the parameter slot: %s; t_param_big: sharing undone: %s' % (
+            'ok' if a else 'MISS', 'ok' if b else 'MISS'))
+        bad += (not a) + (not b)
+    if real:
+        tot = okn = 0
+        for unit in SELFTEST_REAL:
+            path = os.path.join(tp.ROOT, unit)
+            if not os.path.exists(path):
+                continue
+            tmp = compile_unit(path)
+            fl = parse(tmp)
+            shutil.rmtree(tmp, ignore_errors=True)
+            n = k = 0
+            for f in fl:
+                if f['path'] != 'pack' or not any(o['kind'] != 5 for o in f['L']):
+                    continue
+                ok, why, m = check(f)
+                n += 1
+                k += ok
+                if not ok:
+                    print('    %s: %s' % (f['name'][:60], why))
+            print('  %-22s model == compiler on %d/%d functions with stack objects' % (unit, k, n))
+            tot += n
+            okn += k
+        print('real units: %d/%d' % (okn, tot))
+        bad += tot - okn
+    print('SELFTEST ' + ('PASS' if not bad else 'FAIL'))
+    return 1 if bad else 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('unit', nargs='?')
+    ap.add_argument('--fn')
+    ap.add_argument('--all', action='store_true')
+    ap.add_argument('--refs', action='store_true', help='print the reference walk (positions for --add NAME@N)')
+    ap.add_argument('--interf', action='store_true', help='print each object\'s interference set')
+    ap.add_argument('--orig', action='store_true', help='print the original function\'s slots (needs --fn 0xADDR)')
+    ap.add_argument('--add', action='append', default=[])
+    ap.add_argument('--drop', action='append', default=[])
+    ap.add_argument('--variant', nargs=2, metavar=('SPEC', 'NAME'))
+    ap.add_argument('--selftest', nargs='?', const='probes', choices=['probes', 'real'])
+    a = ap.parse_args()
+    if a.selftest:
+        sys.exit(selftest(a.selftest == 'real'))
+    if not a.unit or not (a.fn or a.all):
+        ap.error('unit and --fn (or --all) are required')
+    tmp = compile_unit(a.unit, a.variant)
+    filt = tp.fn_filter(os.path.abspath(a.unit), a.fn) if a.fn else None
+    fns = parse(tmp, filt)
+    if os.environ.get('SLOTORDER_KEEP'):
+        print('# kept ' + tmp)
+    else:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if a.all:
+        n = k = 0
+        for f in fns:
+            if f['path'] != 'pack' or not any(o['kind'] != 5 for o in f['L']):
+                continue
+            ok, why, m = check(f)
+            n += 1
+            k += ok
+            print('%-3s %-70s objs %3d total %4d %s%s %s' % ('ok' if ok else 'NO', f['name'][:70], len(f['L']), m['total'],
+                                                           'SORT ' if m['sorted'] else '', 'UNDO' if m['undo'] else '', why))
+        print('# model == compiler: %d/%d functions with stack objects' % (k, n))
+        return
+    if not fns:
+        sys.exit('function not found in the log (no stack objects, or the name filter did not match)')
+    for f in fns:
+        report(f, a)
+    if a.orig and a.fn and a.fn.startswith('0x'):
+        print_orig(int(a.fn, 16))
+
+
+if __name__ == '__main__':
+    main()
