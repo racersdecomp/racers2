@@ -19,8 +19,8 @@ import progress_common
 SHARED = progress_common.SHARED
 OUT = progress_common.OUT
 GAME_END = 0x519E90
-BANDS = [(0.99, 1.0, '99% to under 100%'), (0.95, 0.99, '95-99%'), (0.90, 0.95, '90-95%'), (0.80, 0.90, '80-90%'),
-         (0.60, 0.80, '60-80%'), (0.0, 0.60, 'under 60%')]
+BANDS = [(0.99, 1.0, '99% to under 100%'), (0.95, 0.99, '95% to under 99%'), (0.90, 0.95, '90% to under 95%'), (0.80, 0.90, '80% to under 90%'),
+         (0.60, 0.80, '60% to under 80%'), (0.0, 0.60, 'under 60%')]
 
 
 
