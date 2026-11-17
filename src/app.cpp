@@ -243,14 +243,37 @@ void cLR2App::SetDisplayMode(const sDisplayMode* p_mode, int p_save)
 	}
 }
 
+// The record that is written to LR2.cfg (a function-local static in the original).
+struct sAppSettingsRecord {
+	sAppSettingsRecord()
+	{
+		m_mode.m_width = 640;
+		m_mode.m_height = 480;
+		m_mode.m_bpp = 32;
+	}
+	~sAppSettingsRecord() {}
+
+	int m_magic;
+	sDisplayMode m_mode;
+};
+
+// A display mode built in one expression (the original assigns a temporary: the constants pass through
+// registers and the temporary's own stores are forwarded away).
+struct sModeInit : sDisplayMode {
+	sModeInit(int p_width, int p_height, int p_bpp)
+	{
+		m_width = p_width;
+		m_height = p_height;
+		m_bpp = p_bpp;
+	}
+};
+
 // Loads the display mode from <user directory>\<g_unk0x549788>\LR2.cfg: a 16-byte record (magic,
 // width, height, bits per pixel). Defaults to 640x480x16 when the file is missing or invalid.
 // FUNCTION: LEGORACERS2 0x49b5d0
 void cLR2App::VTable0x00()
 {
-	m_mode.m_width = 640;
-	m_mode.m_height = 480;
-	m_mode.m_bpp = 16;
+	m_mode = sModeInit(640, 480, 16);
 
 	cFileCat::FUN_004a2500()->FUN_004a2d80(1, 1);
 
@@ -266,37 +289,18 @@ void cLR2App::VTable0x00()
 
 		int size = file.FUN_004a22c0();
 		if (size == 0x10) {
-			int record[4];
-			record[1] = 640;
-			record[2] = 480;
-			record[3] = 32;
-			file.FUN_004a2290(record, size, 1);
+			sAppSettingsRecord record;
+			file.FUN_004a2290(&record, size, 1);
 			file.FUN_004a22b0();
 
-			if (record[0] == 0xc0f1c0f1) {
-				m_mode.m_width = record[1];
-				m_mode.m_height = record[2];
-				m_mode.m_bpp = record[3];
+			if (record.m_magic == 0xc0f1c0f1) {
+				m_mode = record.m_mode;
 			}
 		}
 	}
 
 	cFileCat::FUN_004a2500()->FUN_004a2d80(1, 0);
 }
-
-// The record that is written to LR2.cfg (a function-local static in the original).
-struct sAppSettingsRecord {
-	sAppSettingsRecord()
-	{
-		m_mode.m_width = 640;
-		m_mode.m_height = 480;
-		m_mode.m_bpp = 32;
-	}
-	~sAppSettingsRecord() {}
-
-	int m_magic;
-	sDisplayMode m_mode;
-};
 
 // Saves the display mode to LR2.cfg (creating the directory first).
 // FUNCTION: LEGORACERS2 0x49b780
