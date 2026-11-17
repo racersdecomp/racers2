@@ -480,17 +480,23 @@ int sUnk0x4faef0Owner::FUN_004c4200(const sVec3* p_pos, sVec3* p_a, sVec3* p_b)
 	sVec3 n;
 	n.FUN_inline_Cross(a, b);
 
-	if (FUN_inline_TerrainAbs(n.m_y) < 0.00001f) {
+	double ny = n.m_y;
+	if (FUN_inline_TerrainAbs((float) ny) < 0.00001f) {
 		return 0;
 	}
 
 	*p_a = pos;
+	// match-only: the original adds a zero it stored as a dword ONCE (`mov [esp+0x1c],0`) and loads
+	// for both x and z (`fld [esp+0x1c]; fadd [edi]`); every natural 0.0f form is folded away
+	// (L4 ~30 forms, b116 6 more). Natural form not found (UNVERIFIED).
+	float zero;
+	*(int*) &zero = 0;
 	*p_a += sVec3C(
-		0.0f,
+		zero,
 		((n.m_y * verts[0].m_y + n.m_z * verts[0].m_z) + n.m_x * verts[0].m_x
 		 - ((pos.m_y * n.m_y + n.m_z * pos.m_z) + n.m_x * pos.m_x))
-			/ n.m_y,
-		0.0f
+			/ (float) ny,
+		zero
 	);
 	n.FUN_004a4c80();
 	*p_b = n;
