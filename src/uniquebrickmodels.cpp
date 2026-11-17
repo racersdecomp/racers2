@@ -20,6 +20,16 @@
 // GLOBAL: LEGORACERS2 0x553a50
 unsigned int g_brickMask[0x200];
 
+// A vector built in place (0x405cf0 zeroes its output through a temporary and copies it).
+struct sSeatVec3 : public sVec3 {
+	sSeatVec3(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
 // The variant records of a brick.
 static inline sUniqueBrickVariant* FUN_inline_Variants(sUniqueBrick* p_brick)
 {
@@ -624,46 +634,37 @@ int cUniqueBricks::FUN_00405ab0(sModelMesh* p_mesh, float* p_out)
 // FUNCTION: LEGORACERS2 0x405cf0
 int cUniqueBricks::FUN_00405cf0(int p_brick, int p_rot, sVec3* p_out, int p_flag)
 {
-	p_out->m_x = 0.0f;
-	p_out->m_y = 0.0f;
-	p_out->m_z = 0.0f;
-	float highest;
+	*p_out = sSeatVec3(0.0f, 0.0f, 0.0f);
 	sUniqueBrick* brick = &m_bricks[p_brick];
 	if (brick->m_category != 0) {
 		return 0;
 	}
 
 	int found = 0;
-	sUniqueBrickVariant* variant = &FUN_inline_Variants(brick)[p_rot];
-	cModel* model = variant->m_model;
+	cModel* model = FUN_inline_Variants(brick)[p_rot].m_model;
 	int meshCount = model->m_groups->m_numMeshes;
-	int offset = 0;
-	for (int m = 0; m < meshCount; m++, offset += 0x3c) {
-		sModelMesh* mesh = (sModelMesh*) ((char*) model->m_groups->m_meshes + offset);
+	for (int m = 0; m < meshCount; m++) {
+		sModelMesh* mesh = &model->m_groups->m_meshes[m];
 		int n = FUN_00405ed0(mesh);
 		if (n) {
 			cVertexBufferView* vb = mesh->m_unk0x0c;
 			found = 1;
-			highest = -3.4028235e+38f;
+			float highest = -3.4028235e+38f;
 			vb->VTable0x04(0, n, 0, 0);
 			vb->VTable0x4c(0);
-			int left = n;
-			if (left > 0) {
-				do {
-					sVec3* p = vb->VTable0x58();
-					p_out->m_x = p_out->m_x + p->m_x;
-					p_out->m_y = p_out->m_y + p->m_y;
-					p_out->m_z = p->m_z + p_out->m_z;
-					if (highest < p->m_y) {
-						highest = p->m_y;
-					}
-					vb->VTable0x50();
-					left--;
-				} while (left != 0);
+			for (int i = 0; i < n; i++) {
+				sVec3* p = vb->VTable0x58();
+				p_out->m_x = p_out->m_x + p->m_x;
+				p_out->m_y = p_out->m_y + p->m_y;
+				p_out->m_z = p->m_z + p_out->m_z;
+				if (p->m_y > highest) {
+					highest = p->m_y;
+				}
+				vb->VTable0x50();
 			}
 			vb->VTable0x08(0);
-			p_out->m_y = highest;
 			float inverse = 1.0f / (float) n;
+			p_out->m_y = highest;
 			p_out->m_x = inverse * p_out->m_x;
 			p_out->m_z = inverse * p_out->m_z;
 			break;
@@ -671,12 +672,10 @@ int cUniqueBricks::FUN_00405cf0(int p_brick, int p_rot, sVec3* p_out, int p_flag
 	}
 
 	if (p_flag && found) {
-		sVec3* offsetVec = &variant->m_offset;
-		float y = offsetVec->m_y;
-		float z = offsetVec->m_z;
-		p_out->m_x = offsetVec->m_x + p_out->m_x;
-		p_out->m_y = y + p_out->m_y;
-		p_out->m_z = z + p_out->m_z;
+		sVec3 offset = FUN_inline_Variants(&m_bricks[p_brick])[p_rot].m_offset;
+		p_out->m_x = offset.m_x + p_out->m_x;
+		p_out->m_y = offset.m_y + p_out->m_y;
+		p_out->m_z = offset.m_z + p_out->m_z;
 	}
 	return found;
 }
