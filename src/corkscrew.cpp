@@ -680,21 +680,15 @@ void cCorkscrew::FUN_00485160(sVec3* p_pos, int p_flag)
 	cCorkTrailView* trails = (cCorkTrailView*) g_unk0x55449c->m_unk0x70;
 
 	if (m_unk0x204 == -1) {
-		m_unk0x204 = trails->FUN_0047a780(1.5f, &pos, &m_unk0x1dc, (unsigned int*) &sCorkColourT(0x10, 0x10, 0x10, 0x20));
+		// match-only: life 1.5f passed as its bits (0x3fc00000) straight to the int-typed callee; the wrapper's
+		// `*(int*) &p_life` went through the p_flag slot (orig `push 0x3fc00000`)
+		m_unk0x204 = trails->FUN_inline_Real()->FUN_0047a780(0x3fc00000, (int) &pos, (int) &m_unk0x1dc, (int) &sCorkColourT(0x10, 0x10, 0x10, 0x20));
 		m_unk0x5ac[3]->VTable0x34();
 		return;
 	}
 
-	unsigned int* colour;
-	if (!p_flag) {
-		sCorkColourT grey(0x80, 0x80, 0x80, 0xff);
-		colour = (unsigned int*) &grey;
-	} else {
-		sCorkColourT dark(0x10, 0x10, 0x10, 0x20);
-		colour = (unsigned int*) &dark;
-	}
-
-	trails->FUN_0047a820(m_unk0x204, &pos, &m_unk0x1dc, colour);
+	// one ternary of two colour temporaries: orig dark in the dead p_pos slot, grey in the p_flag slot (F8)
+	trails->FUN_0047a820(m_unk0x204, &pos, &m_unk0x1dc, p_flag ? (unsigned int*) &sCorkColourT(0x10, 0x10, 0x10, 0x20) : (unsigned int*) &sCorkColourT(0x80, 0x80, 0x80, 0xff));
 	m_unk0x5ac[3]->VTable0x34();
 }
 

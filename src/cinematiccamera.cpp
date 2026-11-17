@@ -200,23 +200,32 @@ cCinematicTarget::cCinematicTarget(sObjectDesc* p_desc)
 
 extern char g_unk0x553888[]; // empty name
 
+struct sCinNullVec3 : public sVec3 {
+	sCinNullVec3(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
 // The null camera's description: name "NoName", parent "", identity placement, m_unk0x1c = 1 (an
 // int, read back as such by cCinematicCamera). Raw name arrays, so nothing is default-constructed:
-// the original fills the frame directly (two sName24 temporaries copied in).
+// the original fills the frame directly (two sName24 temporaries copied in). One expression: the two
+// name temporaries are arguments (both slots live at once, parent built first); the rotation's
+// vector part goes through its own zero temporary (b49 a); the frame object is 0x54 bytes.
 struct sCinematicNullDesc {
-	sCinematicNullDesc()
+	sCinematicNullDesc(const sName24& p_name, const sName24& p_parent)
 	{
 		m_flags = 0;
-		*(sName24*) m_name = sName24("NoName");
-		*(sName24*) m_parentName = sName24(g_unk0x553888);
-		m_placement.m_rot.m_x = 0;
-		m_placement.m_rot.m_y = 0;
-		m_placement.m_pos.m_x = 0;
-		m_placement.m_pos.m_y = 0;
-		m_placement.m_pos.m_z = 0;
-		m_placement.m_rot.m_z = 0;
-		m_placement.m_rot.m_w = 1.0f;
-		*(int*) &m_placement.m_unk0x1c = 1;
+		*(sName24*) m_name = p_name;
+		*(sName24*) m_parentName = p_parent;
+		m_pos.m_x = 0;
+		m_pos.m_y = 0;
+		m_pos.m_z = 0;
+		*(sVec3*) &m_rot = sCinNullVec3(0.0f, 0.0f, 0.0f);
+		m_rot.m_w = 1.0f;
+		m_unk0x50 = 1;
 	}
 
 	sObjectDesc* Get() { return (sObjectDesc*) this; }
@@ -224,13 +233,14 @@ struct sCinematicNullDesc {
 	unsigned int m_flags;       // 0x00
 	char m_name[0x18];          // 0x04
 	char m_parentName[0x18];    // 0x1c
-	sPlacementDesc m_placement; // 0x34
-	char m_unk0x5c[4];          // 0x5c
+	sVec3 m_pos;                // 0x34
+	sQuat m_rot;                // 0x40
+	int m_unk0x50;              // 0x50
 };
 
 // FUNCTION: LEGORACERS2 0x45b780
 cCinematicNullCamera::cCinematicNullCamera()
-	: cCinematicCamera(sCinematicNullDesc().Get())
+	: cCinematicCamera(sCinematicNullDesc(sName24("NoName"), sName24(g_unk0x553888)).Get())
 {
 }
 
