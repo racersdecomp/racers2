@@ -1081,13 +1081,11 @@ int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
 			cr.m_z = axis.m_x * A[1] - axis.m_y * A[0];
 			cr.m_x = axis.m_y * A[2] - axis.m_z * A[1];
 			cr.m_y = axis.m_z * A[0] - axis.m_x * A[2];
-			float cornerDot = corner.m_z * cr.m_z + corner.m_y * cr.m_y + corner.m_x * cr.m_x;
-			sVec3 e = va->m_unk0x00;
-			sVec3 d;
-			d.m_x = e.m_x - vb->m_unk0x00.m_x;
-			d.m_y = e.m_y - vb->m_unk0x00.m_y;
-			d.m_z = e.m_z - vb->m_unk0x00.m_z;
-			float denom = d.m_z * cr.m_z + d.m_y * cr.m_y + d.m_x * cr.m_x;
+			// The sums keep the x, y, z order: written z, y, x (+2.9 match) the race diverged by one ulp at frame 1404
+			// (rtgate / bisect on 0x50c410, notes/workers/b104.md session 2).
+			float cornerDot = corner.m_x * cr.m_x + corner.m_y * cr.m_y + corner.m_z * cr.m_z;
+			float denom = (va->m_unk0x00.m_x - vb->m_unk0x00.m_x) * cr.m_x + (va->m_unk0x00.m_y - vb->m_unk0x00.m_y) * cr.m_y +
+						  (va->m_unk0x00.m_z - vb->m_unk0x00.m_z) * cr.m_z;
 			if (FUN_inline_AbsRef(denom) < 0.0000001f) {
 				hits->FUN_0050bc30(rec - hits->m_recsC);
 				return 0;
