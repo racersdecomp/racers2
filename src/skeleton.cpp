@@ -260,37 +260,39 @@ void cSkeleton::FUN_004c24b0(const sVec3* p_vec)
 // FUNCTION: LEGORACERS2 0x4c24e0
 int cSkeleton::VTable0x20()
 {
-	if (m_unk0x18c & 0x400) {
-		if (!(m_unk0x18c & 0x10000)) {
-			m_unk0x18c |= 0x10000;
-			sVec3* p = cObject::m_unk0x54->VTable0x14();
-			m_unk0x298 = *p;
-			m_unk0x294 = 0;
+	cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
+	if (!(m_unk0x18c & 0x400)) {
+		if (m_unk0x18c & 0x40000) {
+			m_unk0x18c &= ~0x40000;
+			body->m_unk0xfc = FUN_inline_Vec3(0, 0, 0);
 		}
 
-		sVec3 pos = *((cMobileBody*) this)->GetPos();
-		sVec3 vel = m_unk0x1f8;
-		sMatrix33 matrix;
-		matrix.FUN_004a4d30(((cMobileBody*) this)->GetRot());
-		vel.FUN_004a4e00(matrix);
-		pos.m_x += vel.m_x * g_unk0x5790d4;
-		pos.m_y += vel.m_y * g_unk0x5790d4;
-		pos.m_z += vel.m_z * g_unk0x5790d4;
-		cObject::m_unk0x54->VTable0x20(&pos);
-		return 1;
+		if (m_unk0x18c & 0x20000) {
+			sVec3 sum = body->m_unk0xfc;
+			sum += m_unk0x288;
+			body->m_unk0xfc = sum;
+			m_unk0x18c &= ~0x20000;
+		}
+
+		return body->FUN_004a67b0();
 	}
 
-	if (m_unk0x18c & 0x40000) {
-		m_unk0x18c &= ~0x40000;
-		((cMobileBody*) this)->m_unk0xfc = FUN_inline_Vec3(0, 0, 0);
+	if (!(m_unk0x18c & 0x10000)) {
+		m_unk0x18c |= 0x10000;
+		sVec3* p = cObject::m_unk0x54->VTable0x14();
+		m_unk0x298 = *p;
+		m_unk0x294 = 0;
 	}
 
-	if (m_unk0x18c & 0x20000) {
-		((cMobileBody*) this)->m_unk0xfc += m_unk0x288;
-		m_unk0x18c &= ~0x20000;
-	}
-
-	return ((cMobileBody*) this)->FUN_004a67b0();
+	sVec3 pos = *body->GetPos();
+	sVec3 vel = m_unk0x1f8;
+	sMatrix33 matrix;
+	matrix.FUN_004a4d30(body->GetRot());
+	vel.FUN_004a4e00(matrix);
+	vel *= g_unk0x5790d4;
+	pos += vel;
+	cObject::m_unk0x54->VTable0x20(&pos);
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4c26e0
