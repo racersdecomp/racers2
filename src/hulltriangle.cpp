@@ -651,11 +651,11 @@ struct sHullSatAxis : public sSatAxis {
 	{
 		float sum = p_sign + p_s;
 		if ((*(unsigned int*) &p_sign) & 0x80000000) {
-			m_min = sum;
 			m_max = p_s;
+			m_min = sum;
 		} else {
-			m_max = sum;
 			m_min = p_s;
+			m_max = sum;
 		}
 	}
 	// axes 1-3: one of the box's axes; p_d1 / p_d2 are the projections of the triangle's edges
