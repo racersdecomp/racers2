@@ -310,10 +310,11 @@ int sUnk0x554474::VTable0x18(float p_time)
 			float bottom = list->m_unk0x2d4 + 1.0f;
 			list->m_active = 1;
 			float dy = bottom - list->m_items[0]->m_desc.m_y;
-			for (i = 0; i < list->m_count; i++) {
+			cOverlayText** item = list->m_items;
+			for (i = 0; i < list->m_count; item++, i++) {
 				sVec2 delta(0.0f, dy);
-				list->m_items[i]->FUN_004b3dc0(&delta);
-				list->m_items[i]->FUN_004b3950(0);
+				(*item)->FUN_004b3dc0(&delta);
+				(*item)->FUN_004b3950(0);
 			}
 		}
 
