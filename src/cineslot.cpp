@@ -522,9 +522,21 @@ void sCineSlot::FUN_0045d480(float p_dt)
 // Absolute value by clearing the sign bit.
 inline float FUN_inline_CineAbs(float p_x)
 {
-	unsigned int bits = *reinterpret_cast<unsigned int*>(&p_x) & 0x7fffffff;
-	*reinterpret_cast<unsigned int*>(&p_x) = bits;
-	return p_x;
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
+}
+
+// Nonzero when the offset is not (near) zero.
+static inline int FUN_inline_CineMoving(const sVec3& p_v)
+{
+	if (FUN_inline_CineAbs(-p_v.m_x) <= 0.0001f) {
+		if (FUN_inline_CineAbs(-p_v.m_y) <= 0.0001f) {
+			if (FUN_inline_CineAbs(-p_v.m_z) <= 0.0001f) {
+				return 0;
+			}
+		}
+	}
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x45d5c0
@@ -533,15 +545,7 @@ void sCineSlot::FUN_0045d5c0()
 	if (m_entry.m_unk0x34 != 0) {
 		m_unk0xa0 = *m_entry.m_unk0x34->VTable0x14();
 		m_unk0xb8 = m_entry.m_unk0x38;
-		if (FUN_inline_CineAbs(-m_entry.m_unk0x3c.m_x) <= 0.0001f) {
-			if (FUN_inline_CineAbs(-m_entry.m_unk0x3c.m_y) <= 0.0001f) {
-				if (FUN_inline_CineAbs(-m_entry.m_unk0x3c.m_z) <= 0.0001f) {
-					m_unk0xbc = 0;
-					return;
-				}
-			}
-		}
-		m_unk0xbc = 1;
+		m_unk0xbc = FUN_inline_CineMoving(m_entry.m_unk0x3c);
 	}
 }
 

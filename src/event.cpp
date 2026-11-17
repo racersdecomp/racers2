@@ -132,23 +132,44 @@ void cEvent0x53336c::VTable0x04()
 	}
 }
 
+// One-expression placement description (b45 / b49 a): the rotation's vector part is a zero vector
+// temporary copied in by struct copy (orig: three zero stores into a frame temporary never read back).
+struct sEvVec3 : public sVec3 {
+	sEvVec3(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
+struct sEvQuatV : public sQuat {
+	sEvQuatV(const sVec3& p_v, float p_w)
+	{
+		*(sVec3*) this = p_v;
+		m_w = p_w;
+	}
+};
+
+struct sEvDesc : public sPlacementDesc {
+	sEvDesc(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+	{
+		m_pos = p_pos;
+		m_rot = p_rot;
+		m_unk0x1c = p_a;
+		m_unk0x20 = p_b;
+		m_unk0x24 = p_c;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x4806f0
 cUnk0x54* cEvent0x53336c::FUN_004806f0(cObject* p_object)
 {
-	if (p_object == 0) {
-		return 0;
+	if (p_object != 0) {
+		sEvDesc desc(((cEventObject*) p_object)->m_pos, sEvQuatV(sEvVec3(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f);
+		return new cUnk0x54(p_object, &desc);
 	}
-
-	sPlacementDesc desc;
-	desc.m_pos = ((cEventObject*) p_object)->m_pos;
-	desc.m_rot.m_x = 0;
-	desc.m_rot.m_y = 0;
-	desc.m_rot.m_z = 0;
-	desc.m_rot.m_w = 1.0f;
-	desc.m_unk0x1c = 0;
-	desc.m_unk0x20 = 0;
-	desc.m_unk0x24 = 0;
-	return new cUnk0x54(p_object, &desc);
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4807d0

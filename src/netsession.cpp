@@ -281,11 +281,8 @@ found:
 		m_playerGone(player->m_playerId, latest);
 	}
 
-	if (i < m_numPlayers - 1) {
-		do {
-			i++;
-			m_players[i - 1] = m_players[i];
-		} while (i < m_numPlayers - 1);
+	for (int j = i; j < m_numPlayers - 1; j++) {
+		m_players[j] = m_players[j + 1];
 	}
 	m_numPlayers--;
 }
@@ -306,33 +303,21 @@ sNetSession* cNetwork::FUN_004b1910()
 // FUNCTION: LEGORACERS2 0x4b1960
 void cNetwork::FUN_004b1960(sNetSession* p_session)
 {
-	int i = 0;
-
-	if (0 < m_numSessions) {
-		sNetSession* session = m_sessions;
-		for (; i < m_numSessions; i++, session++) {
-			if (session == p_session) {
-				goto found;
+	for (int i = 0; i < m_numSessions; i++) {
+		if (&m_sessions[i] == p_session) {
+			if (m_sessions[i].m_host != 0) {
+				m_sessions[i].m_host->Release();
 			}
+			if (m_sessions[i].m_device != 0) {
+				m_sessions[i].m_device->Release();
+			}
+			for (int j = i; j < m_numSessions - 1; j++) {
+				m_sessions[j] = m_sessions[j + 1];
+			}
+			m_numSessions--;
+			return;
 		}
 	}
-	return;
-
-found:
-	if (m_sessions[i].m_host != 0) {
-		m_sessions[i].m_host->Release();
-	}
-	if (m_sessions[i].m_device != 0) {
-		m_sessions[i].m_device->Release();
-	}
-
-	if (i < m_numSessions - 1) {
-		do {
-			i++;
-			m_sessions[i - 1] = m_sessions[i];
-		} while (i < m_numSessions - 1);
-	}
-	m_numSessions--;
 }
 
 // Enumerates the DirectPlay service providers into m_providers and attaches the address
