@@ -1556,25 +1556,25 @@ void cDisplay::VTable0x01c(sColour4 p_colour)
 	}
 
 	float r = (float) p_colour.m_r * s_oneOver255;
+	float g = (float) p_colour.m_g * s_oneOver255;
+	float b = (float) p_colour.m_b * s_oneOver255;
+	material->Specular.a = 1.0f;
 	material->Diffuse.a = 1.0f;
 	material->Ambient.a = 1.0f;
-	material->Diffuse.r = r;
-	material->Ambient.r = r;
-	material->Specular.r = r;
-	material->Emissive.a = 1.0f;
-	material->Specular.a = 1.0f;
 	material->Emissive.r = 1.0f;
 	material->Emissive.g = 1.0f;
 	material->Emissive.b = 1.0f;
+	material->Emissive.a = 1.0f;
 	material->Power = 5.0f;
-	float g = (float) p_colour.m_g * s_oneOver255;
+	material->Specular.r = r;
+	material->Diffuse.r = r;
+	material->Ambient.r = r;
+	material->Specular.g = g;
 	material->Diffuse.g = g;
 	material->Ambient.g = g;
-	material->Specular.g = g;
-	float b = (float) p_colour.m_b * s_oneOver255;
+	material->Specular.b = b;
 	material->Diffuse.b = b;
 	material->Ambient.b = b;
-	material->Specular.b = b;
 }
 
 // Fills the channel description of a texture format: the shifts and widths of the red, green, blue
