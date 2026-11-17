@@ -25,8 +25,8 @@ static inline void SetPoint(sPoint2* p_p, sVec2 p_v)
 
 static inline float AbsF(float p_x)
 {
-	*(unsigned int*) &p_x &= 0x7fffffff;
-	return p_x;
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
 }
 
 // FUNCTION: LEGORACERS2 0x4196f0
@@ -1091,7 +1091,7 @@ int cMenuChoice2::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 		}
 		sPoint2 mouse;
 		cursor->FUN_00424130((sVec2*) &mouse);
-		if (0.0001f < AbsF(m_mouse.m_x - mouse.m_x) || 0.0001f < AbsF(m_mouse.m_y - mouse.m_y)) {
+		if (AbsF(m_mouse.m_x - mouse.m_x) > 0.0001f || AbsF(m_mouse.m_y - mouse.m_y) > 0.0001f) {
 			if (*hover != -1) {
 				m_selected = *hover;
 			}
@@ -1108,13 +1108,14 @@ int cMenuChoice2::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 	}
 	if (m_selected != old) {
 		int index = m_selected ? 0 : 2;
+		unsigned int color;
 		if (!(~g_unk0x5544a8->m_unk0x218 & 1)) {
-			*(unsigned int*) &p_input = *(unsigned int*) &g_unk0x561714;
+			color = *(unsigned int*) &g_unk0x561714;
 		}
 		else {
-			*(unsigned int*) &p_input = *(unsigned int*) &g_unk0x561238;
+			color = *(unsigned int*) &g_unk0x561238;
 		}
-		m_texts[index]->FUN_004b3df0((unsigned int*) &p_input);
+		m_texts[index]->FUN_004b3df0(&color);
 		old = -1;
 		cOverlayText** other = &m_texts[2 - index];
 		(*other)->FUN_004b3df0((unsigned int*) &old);
