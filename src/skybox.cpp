@@ -83,13 +83,8 @@ void cSkyBox::FUN_004a2f10()
 		buffer->VTable0x08(0);
 	}
 
-	float largest = x;
-	if (largest <= y) {
-		largest = y;
-	}
-	if (largest <= z) {
-		largest = z;
-	}
+	// A max macro: the inner max is evaluated again when it wins.
+	float largest = ((x > y) ? x : y) > z ? ((x > y) ? x : y) : z;
 	float scale = 3932.16f / largest;
 
 	for (int m = 0; m < numMeshes; m++) {
@@ -118,14 +113,15 @@ void cSkyBox::FUN_004a2f10()
 				int face;
 				for (face = 0; face < 6; face++) {
 					if (strcmp(name + len - 7, g_unk0x54afdc[face]) == 0) {
+						char path[0x80];
+						strcpy(path, name);
+						strcpy(path + len - 7, ".TGA");
+						m_unk0x58 = g_renderer->FUN_004c0b70(path, 0, -1, 1, 1);
 						break;
 					}
 				}
+
 				if (face < 6) {
-					char path[0x80];
-					FUN_inline_Memcpy(path, name, len + 1);
-					strcpy(path + len - 7, ".TGA");
-					m_unk0x58 = g_renderer->FUN_004c0b70(path, 0, -1, 1, 1);
 					break;
 				}
 			}
