@@ -548,12 +548,8 @@ struct sModelMesh {
 	void FUN_inline_SetNumVertices(int p_count) { m_unk0x02 = (short) p_count; }
 	void FUN_inline_SetMaterial(int p_material) { m_unk0x04 = (short) p_material; }
 	int FUN_inline_GetMaterial() { return m_unk0x04; }
-	// match-only: the next three getters are not used by any unit yet. Their declarations hold the header's symbol
-	// count where 0x446790, 0x49ae80 and 0x450e70 keep their exact register ties (G10; notes/workers/b44.md). Do
-	// not remove or add declarations here without the full regression compare.
-	int FUN_inline_GetNumPrims() { return m_unk0x00; }
-	int FUN_inline_GetNumVertices() { return m_unk0x02; }
-	sModelMeshLayers* FUN_inline_GetLayers() { return &m_layers; }
+	int FUN_inline_GetNumPrims() { return m_unk0x00; }                     // aitrack.cpp, spline.cpp
+	sModelMeshLayers* FUN_inline_GetLayers() { return &m_layers; }         // pickupmanager.cpp
 	void FUN_inline_SetFlag(int p_flag) { m_unk0x06 |= p_flag; }
 
 	short m_unk0x00;               // 0x00

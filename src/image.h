@@ -12,7 +12,6 @@ struct sTgaImageFlags {
 	unsigned short m_bit9 : 1;
 	unsigned short m_bit10 : 1;
 	unsigned short m_bit11 : 1;
-	unsigned short m_bit12 : 1; // match-only: keeps the declaration count (file-context tie of 0x450e70, rule G10)
 };
 
 // TGA file header.

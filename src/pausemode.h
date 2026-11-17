@@ -53,18 +53,6 @@ public:
 class cPauseListener {
 public:
 	cPauseListener() : m_unk0x04(0) {} // inline in cPauseScreen's constructor (0x407250)
-	// match-only: unused accessors that keep the file-wide symbol counter (G10) of every unit (this header is in stubs.h)
-	// where it was before the constructor existed (fscore pad scan 0-9: 6, 7, 9 keep 0x446790 mech.cpp at 100; 9 also
-	// keeps 0x434ed0 at 97.08).
-	int FUN_inline_Pad0() { return m_unk0x04; }
-	int FUN_inline_Pad1() { return m_unk0x04; }
-	int FUN_inline_Pad2() { return m_unk0x04; }
-	int FUN_inline_Pad3() { return m_unk0x04; }
-	int FUN_inline_Pad4() { return m_unk0x04; }
-	int FUN_inline_Pad5() { return m_unk0x04; }
-	int FUN_inline_Pad6() { return m_unk0x04; }
-	int FUN_inline_Pad7() { return m_unk0x04; }
-	int FUN_inline_Pad8() { return m_unk0x04; }
 
 	virtual void VTable0x00() = 0;
 	virtual void VTable0x04() = 0;

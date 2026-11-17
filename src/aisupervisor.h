@@ -187,11 +187,6 @@ public:
 	sQuat m_unk0x46520;               // 0x46520
 	int m_unk0x46530;                 // 0x46530
 	int m_unk0x46534;                 // 0x46534
-
-	// match-only (G10): unused accessors; the header's declaration count keeps an exact allocator tie in
-	// minifig.cpp 0x450e70 at 100% after the constructor declaration change (notes/match_only_inventory.md).
-	int FUN_inline_GetState() { return m_unk0x00; }
-	unsigned int FUN_inline_GetFrame() { return m_unk0x08; }
 };
 
 struct sAIVoiceRecord;
