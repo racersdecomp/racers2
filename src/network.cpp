@@ -929,12 +929,9 @@ void cNetwork::FUN_004f4190(cControllerRecord* p_record, sControllerState* p_sta
 			}
 		} while (c-- != 0);
 
-		int i = 0;
-		if (0 < m_numPlayers) {
-		int offset = 0;
-		do {
-			if (((sNetPlayer*) ((char*) m_players + offset))->m_isHost == 0) {
-				sNetPlayer* player = (sNetPlayer*) ((char*) m_players + offset);
+		for (int i = 0; i < m_numPlayers; i++) {
+			if (m_players[i].m_isHost == 0) {
+				sNetPlayer* player = &m_players[i];
 				unsigned int sent = 0;
 				c = 0x3f;
 				do {
@@ -957,17 +954,13 @@ void cNetwork::FUN_004f4190(cControllerRecord* p_record, sControllerState* p_sta
 				}
 				while (sent < got) {
 					sent++;
-					sNetPlayer* other = (sNetPlayer*) ((char*) m_players + offset);
 					packet.m_frame = sent;
-					packet.m_playerId = other->m_playerId;
-					cControllerRecord* record = other->m_record;
+					packet.m_playerId = m_players[i].m_playerId;
+					cControllerRecord* record = m_players[i].m_record;
 					*(sControllerState*) &packet.m_state = *record->FUN_004b7e40(sent);
 					FUN_004f3670(&packet, 0x10, 0x4a, 0, &handle);
 				}
 			}
-			i++;
-			offset += 0x250;
-		} while (i < m_numPlayers);
 		}
 	}
 }
