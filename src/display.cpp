@@ -626,12 +626,11 @@ int cDisplay::Init()
 	int i;
 	int n;
 	MEMORYSTATUS status;
-	sDisplayMode* appMode;
 
-	appMode = FUN_0049a760()->GetDisplayMode();
-	width = appMode->m_width;
-	height = appMode->m_height;
-	bpp = appMode->m_bpp;
+	sDisplayMode mode = *FUN_0049a760()->GetDisplayMode();
+	width = mode.m_width;
+	height = mode.m_height;
+	bpp = mode.m_bpp;
 	hz = 0x3c;
 	m_adapter = -1;
 	ZERO_MEMORY(&status, 0x20, zeroStatus);
