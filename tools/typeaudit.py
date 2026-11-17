@@ -1273,6 +1273,7 @@ class Context:
         self._flat = {}
         self._ptr = {}
         self._leaf = {}
+        self._homog = {}
         self.ctor_addrs = {a for a, n in self.name.items() if self._is_ctor_name(n)}
 
     @staticmethod
@@ -1324,6 +1325,14 @@ class Context:
             t = self.tidx(cls)
             self._flat[cls] = self.types.flatten(t) if t is not None else []
         return self._flat[cls]
+
+    def homog(self, cls):
+        """a struct of >= 2 scalars of one type (vectors, quaternions, colours, matrices): walkable as an array"""
+        if cls not in self._homog:
+            t = self.tidx(cls)
+            lv = prim_leaves(self.types, t) if t is not None else []
+            self._homog[cls] = len(lv) >= 2 and len({(c, s) for _, c, s, _ in lv}) == 1
+        return self._homog[cls]
 
     def leaf(self, cls, off):
         k = (cls, off)
@@ -1583,6 +1592,8 @@ def judge(ctx, events, links, sizes):
                 arrs_e = lfe.get('arrays') or ()
                 if any(a_[1] and (K == a_[1] or K % a_[1] == 0) for a_ in arrs_e):
                     continue
+                if ctx.homog(lfe.get('decl')) and K == lfe.get('size'):
+                    continue  # (&v.m_x)[i] over a vector / colour / matrix
                 n_root = ctx.csize(e[1])
                 if n_root and (K == n_root or K % n_root == 0):
                     continue  # the root object is itself an array element
@@ -1632,21 +1643,28 @@ def judge(ctx, events, links, sizes):
             continue
         if ld.get('size') != 4 or ls.get('size') != 4 or ld.get('inleaf', 0) or ls.get('inleaf', 0):
             continue
+        if ctx.homog(kd[1]) or ctx.homog(ks[1]):
+            continue  # vectors / quaternions: their stack temporaries share frame slots with everything
         a_, b_ = fi(ld.get('cat')), fi(ls.get('cat'))
         if a_ and b_ and a_ != b_:
             tc[kd].append((fn, dst[0], dst[1], 'copy', 4, ia, (ks, b_), ld))
             tc[ks].append((fn, src[0], src[1], 'copy', 4, ia, (kd, a_), ls))
+    npart = {k: len({e[6][0] for e in es}) for k, es in tc.items()}
     for k, es in tc.items():
         lf = es[0][7]
         mine = fi(lf.get('cat'))
         if direct.get(k) == mine:
             continue  # this side's own accesses agree with our type: the partner is the suspect
+        # a field in conflict with many different partners (sVec3 on shared stack slots) is attribution noise
+        es = [e for e in es if npart.get(e[6][0], 0) <= 3]
+        if not es or npart[k] > 3:
+            continue
         partners = sorted({'%s+%#x %s%s' % (e[6][0][1], e[6][0][2], e[6][1],
                                              ' (its own uses: %s)' % direct[e[6][0]] if direct.get(e[6][0]) else '')
                            for e in es})
         mk('TYPE-COPY', k, lf, '%s (%d)' % (lf.get('tname'), lf.get('size') or 0), 'dword copies x%d' % len(es), es,
            'copied to/from ' + '; '.join(partners[:3]), 'TYPE-COPY', tier_ovr='OURS',
-           touch={e[0] for e in byk.get(k, ())} | {e[0] for x in es for e in byk.get(x[6][0], ())})
+           touch={e[0] for e in byk.get(k, ())})
     # ARRAY-RUN: >= 4 consecutive dwords stored with the same non-zero constant close together (an unrolled
     # constant loop) over fields we hold as separate scalars
     runs = collections.defaultdict(list)
@@ -1678,7 +1696,8 @@ def judge(ctx, events, links, sizes):
             for e in evs:
                 beyond[k[1]].append(e)
     for cls, evs in beyond.items():
-        typed = [e for e in evs if e[3] not in ('lea', 'emb', 'stride')]
+        lim_ = max(16 * ctx.csize(cls), 0x1000)
+        typed = [e for e in evs if e[3] not in ('lea', 'emb', 'stride', 'ustride') and e[2] < lim_]
         if not typed:
             continue
         mx = max(e[2] for e in typed)
