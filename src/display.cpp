@@ -83,9 +83,10 @@ void cDisplay::FUN_004ab470()
 {
 	int i;
 
-	for (i = 4999; i >= 0; i--) {
-		sD3DIndexBuffer* indexBuffer = &g_display.m_indexBuffers[i];
-
+	sD3DIndexBuffer* indexBuffer = &g_display.m_indexBuffers[5000];
+	i = 5000;
+	do {
+		indexBuffer--;
 		if (indexBuffer->m_alloc) {
 			indexBuffer->m_alloc->FUN_004ea3e0();
 			indexBuffer->m_alloc = 0;
@@ -96,20 +97,27 @@ void cDisplay::FUN_004ab470()
 			cMemManager::GetInstance()->Free(indexBuffer->m_data);
 			indexBuffer->m_data = 0;
 		}
-	}
+	} while (--i);
 
-	for (i = 0x7f; i >= 0; i--) {
-		g_display.m_vertexBuffers[i].FUN_004ea2f0();
-	}
+	// The array destructor loops: a pointer walking down from the end and a separate counter.
+	sD3DVertexBuffer* entry = &g_display.m_vertexBuffers[0x80];
+	i = 0x80;
+	do {
+		entry--;
+		entry->FUN_004ea2f0();
+	} while (--i);
 
-	for (i = 4999; i >= 0; i--) {
-		cVertexBuffer* vertexBuffer = &g_display.m_vertexBufferObjects[i];
-
+	cVertexBuffer* vertexBuffer = &g_display.m_vertexBufferObjects[5000];
+	i = 5000;
+	do {
+		vertexBuffer--;
 		vertexBuffer->cVertexBuffer::FUN_004e9540();
-		if (vertexBuffer->m_unk0x24 && vertexBuffer->m_data) {
-			cMemManager::GetInstance()->Free(vertexBuffer->m_data);
+		sVertexBufferData* data = vertexBuffer; // the base's destructor (this ? this + 8 : 0)
+		if (data->m_owned && data->m_data) {
+			cMemManager* manager = cMemManager::GetInstance();
+			manager->Free(data->m_data);
 		}
-	}
+	} while (--i);
 
 	// 0x479030: the destructor of m_unk0x245e8 does nothing
 }
@@ -133,13 +141,13 @@ IDirect3DVertexBuffer8* cVertexBuffer::VTable0x24()
 // FUNCTION: LEGORACERS2 0x4ab5a0
 int cVertexBuffer::VTable0x28()
 {
-	return m_unk0x20;
+	return m_format;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab5b0
 int cVertexBuffer::VTable0x30()
 {
-	return m_unk0x22;
+	return m_numVertices;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab5c0
@@ -157,19 +165,19 @@ void* cVertexBuffer::VTable0x38(int p_index)
 // FUNCTION: LEGORACERS2 0x4ab5e0
 int cVertexBuffer::VTable0x3c()
 {
-	return m_unk0x08;
+	return m_positionOffset;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab5f0
 int cVertexBuffer::VTable0x40()
 {
-	return m_unk0x0c;
+	return m_normalOffset;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab600
 int cVertexBuffer::VTable0x48()
 {
-	return m_unk0x14;
+	return m_texCoordOffset;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab610
@@ -187,56 +195,56 @@ void cVertexBuffer::VTable0x50()
 // FUNCTION: LEGORACERS2 0x4ab640
 void* cVertexBuffer::VTable0x58()
 {
-	return m_cursor + m_unk0x08;
+	return m_cursor + m_positionOffset;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab650
 void* cVertexBuffer::VTable0x54(int p_index)
 {
-	return m_data + m_stride * p_index + m_unk0x08;
+	return m_data + m_stride * p_index + m_positionOffset;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab670
 void* cVertexBuffer::VTable0x60()
 {
-	return m_cursor + m_unk0x0c;
+	return m_cursor + m_normalOffset;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab680
 void* cVertexBuffer::VTable0x5c(int p_index)
 {
-	return m_data + m_stride * p_index + m_unk0x0c;
+	return m_data + m_stride * p_index + m_normalOffset;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab6a0
 void* cVertexBuffer::VTable0x68()
 {
-	return m_cursor + m_unk0x10;
+	return m_cursor + m_diffuseOffset;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab6b0
 void* cVertexBuffer::VTable0x64(int p_index)
 {
-	return m_data + m_stride * p_index + m_unk0x10;
+	return m_data + m_stride * p_index + m_diffuseOffset;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab6d0
 void* cVertexBuffer::VTable0x70(int p_set)
 {
-	return (m_cursor + m_unk0x14) + p_set * 8;
+	return (m_cursor + m_texCoordOffset) + p_set * 8;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab6f0
 void* cVertexBuffer::VTable0x6c(int p_index, int p_set)
 {
-	return ((m_data + m_stride * p_index) + m_unk0x14) + p_set * 8;
+	return ((m_data + m_stride * p_index) + m_texCoordOffset) + p_set * 8;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab710
 void cVertexBuffer::VTable0x78(const void* p_src)
 {
 	const int* src = (const int*) p_src;
-	int* dst = (int*) (m_cursor + m_unk0x08);
+	int* dst = (int*) (m_cursor + m_positionOffset);
 	dst[0] = src[0];
 	dst[1] = src[1];
 	dst[2] = src[2];
@@ -246,7 +254,7 @@ void cVertexBuffer::VTable0x78(const void* p_src)
 void cVertexBuffer::VTable0x74(int p_index, const void* p_src)
 {
 	const int* src = (const int*) p_src;
-	int* dst = (int*) (m_data + m_stride * p_index + m_unk0x08);
+	int* dst = (int*) (m_data + m_stride * p_index + m_positionOffset);
 	dst[0] = src[0];
 	dst[1] = src[1];
 	dst[2] = src[2];
@@ -256,7 +264,7 @@ void cVertexBuffer::VTable0x74(int p_index, const void* p_src)
 void cVertexBuffer::VTable0x80(const void* p_src)
 {
 	const int* src = (const int*) p_src;
-	int* dst = (int*) (m_cursor + m_unk0x0c);
+	int* dst = (int*) (m_cursor + m_normalOffset);
 	dst[0] = src[0];
 	dst[1] = src[1];
 	dst[2] = src[2];
@@ -266,7 +274,7 @@ void cVertexBuffer::VTable0x80(const void* p_src)
 void cVertexBuffer::VTable0x7c(int p_index, const void* p_src)
 {
 	const int* src = (const int*) p_src;
-	int* dst = (int*) (m_data + m_stride * p_index + m_unk0x0c);
+	int* dst = (int*) (m_data + m_stride * p_index + m_normalOffset);
 	dst[0] = src[0];
 	dst[1] = src[1];
 	dst[2] = src[2];
@@ -276,21 +284,21 @@ void cVertexBuffer::VTable0x7c(int p_index, const void* p_src)
 void cVertexBuffer::VTable0x88(const void* p_src)
 {
 	const int* src = (const int*) p_src;
-	*(int*) (m_cursor + m_unk0x10) = *src;
+	*(int*) (m_cursor + m_diffuseOffset) = *src;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab7d0
 void cVertexBuffer::VTable0x84(int p_index, const void* p_src)
 {
 	const int* src = (const int*) p_src;
-	*(int*) (m_data + m_stride * p_index + m_unk0x10) = *src;
+	*(int*) (m_data + m_stride * p_index + m_diffuseOffset) = *src;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab7f0
 void cVertexBuffer::VTable0x90(int p_set, const void* p_src)
 {
 	const int* src = (const int*) p_src;
-	int* dst = (int*) (m_cursor + m_unk0x14);
+	int* dst = (int*) (m_cursor + m_texCoordOffset);
 	dst[p_set * 2] = src[0];
 	dst[p_set * 2 + 1] = src[1];
 }
@@ -299,7 +307,7 @@ void cVertexBuffer::VTable0x90(int p_set, const void* p_src)
 void cVertexBuffer::VTable0x8c(int p_index, int p_set, const void* p_src)
 {
 	const int* src = (const int*) p_src;
-	int* dst = (int*) (m_data + m_stride * p_index + m_unk0x14);
+	int* dst = (int*) (m_data + m_stride * p_index + m_texCoordOffset);
 	dst[p_set * 2] = src[0];
 	dst[p_set * 2 + 1] = src[1];
 }
@@ -424,18 +432,9 @@ int cDisplayBase::VTable0x0ac(int, int, int)
 // FUNCTION: LEGORACERS2 0x4abde0
 cVertexBuffer::cVertexBuffer()
 {
-	m_unk0x24 = 0;
-	m_unk0x22 = 0;
-	m_texCount = 1;
-	m_unk0x20 = 0xb;
-	m_unk0x08 = 0;
-	m_unk0x0c = 0xc;
-	m_unk0x14 = 0x18;
-	m_stride = 0x20;
-	m_data = 0;
 	m_entry = 0;
-	m_flagsRaw &= 0xffffffcc;
 	m_unk0x3c = 0;
+	m_flagsRaw &= 0xffffffcc;
 }
 
 // FUNCTION: LEGORACERS2 0x4abe30
