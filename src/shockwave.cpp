@@ -374,7 +374,7 @@ void cShockRing::VTable0x00()
 
 	m_count = 0;
 	m_material = g_renderer->FUN_004c0770(&mat, 0);
-	m_tex = g_renderer->FUN_004c0b70("Game Data\Common\Effects\Common\Textures\shockwave\shock0001.tga", 0, -1, 1, 1);
+	m_tex = g_renderer->FUN_004c0b70("Game Data\\Common\\Effects\\Common\\Textures\\shockwave\\shock0001.tga", 0, -1, 1, 1);
 	m_mesh = new sModelMesh();
 	FUN_inline_ShockSetShort(&m_mesh->m_unk0x02, 99);
 	FUN_inline_ShockSetShort(&m_mesh->m_unk0x00, 0x80);
