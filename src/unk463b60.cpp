@@ -148,6 +148,21 @@ extern const float c_unk0x5326b8; // 0x5326b8 (4 / 3), defined in scrollingmenu.
 extern const float c_unk0x5326c0; // 0x5326c0 (0.3), defined in scrollingmenu.cpp
 extern const float c_unk0x5326c4; // 0x5326c4 (0.4), defined in scrollingmenu.cpp
 
+static inline sOverlaySprite* CbCreateSprite(sOverlaySpriteDesc* p_desc)
+{
+	return g_overlayManager.FUN_004b33b0(p_desc);
+}
+
+static inline sOverlaySprite* CbSprite(sOverlaySprite* p_sprite)
+{
+	return p_sprite;
+}
+
+static inline cUnk0x549dfcB* CbTextures()
+{
+	return (cUnk0x549dfcB*) g_unk0x549dfc;
+}
+
 // Sets the screen up: the sprite list, the scrolling menu, five texts, two sprites for the side bars and
 // the red peg texture.
 // FUNCTION: LEGORACERS2 0x463f40
@@ -164,29 +179,27 @@ void cCharBuilder::FUN_00463f40(int p_font)
 	m_unk0x2774->FUN_004b3e10(6);
 	m_unk0x2778 = g_overlayManager.FUN_004b3470(&textDesc, -1);
 	m_unk0x2778->FUN_004b3e10(5);
-	sColor shadow(0, 0, 0, 0x80);
-	m_unk0x2778->FUN_004b3df0((unsigned int*) &shadow);
+	m_unk0x2778->FUN_004b3df0((unsigned int*) &sColor(0, 0, 0, 0x80));
 	m_unk0x277c = g_overlayManager.FUN_004b3470(&textDesc, -1);
 	m_unk0x277c->FUN_004b3e10(6);
 	m_unk0x2780 = g_overlayManager.FUN_004b3470(&textDesc, -1);
 	m_unk0x2780->FUN_004b3e10(5);
-	sColor shadow2(0, 0, 0, 0x80);
-	m_unk0x2780->FUN_004b3df0((unsigned int*) &shadow2);
+	m_unk0x2780->FUN_004b3df0((unsigned int*) &sColor(0, 0, 0, 0x80));
 	textDesc.m_scale = 0.6857143f;
 	m_unk0x2784 = g_overlayManager.FUN_004b3470(&textDesc, -1);
-	sVec2 pos(0.225f, 0.9f);
-	m_unk0x2784->FUN_004b3d40(&pos, -1);
+	m_unk0x2784->FUN_004b3d40(&sVec2(0.225f, 0.9f), -1);
 	m_unk0x2784->FUN_004b3e10(6);
 	m_unk0x2784->FUN_004b3e50(0.6857143f);
 	sOverlaySpriteDesc spriteDesc;
-	spriteDesc.m_rect[1].m_x = 0.25f;
-	spriteDesc.m_rect[1].m_y = c_unk0x5326b8 * 0.25f;
+	*(sColor*) &spriteDesc.m_color = sColor(0xff, 0xff, 0xff, 0xff);
+	spriteDesc.m_rect[0] = sVec2(0.0f, 0.0f);
+	spriteDesc.m_rect[1] = sVec2(0.25f, c_unk0x5326b8 * 0.25f);
 	spriteDesc.m_texture = -1;
 	m_unk0x275c = g_overlayManager.FUN_004b33b0(&spriteDesc);
 	m_unk0x2760 = g_overlayManager.FUN_004b33b0(&spriteDesc);
 	m_unk0x275c->FUN_004b3070(6);
 	m_unk0x2760->FUN_004b3070(6);
-	m_unk0x276c = ((cUnk0x549dfcB*) g_unk0x549dfc)->FUN_004c0b70("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0, -1, 1, 1);
+	m_unk0x276c = CbTextures()->FUN_004c0b70("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0, -1, 1, 1);
 	FUN_00464700();
 }
 

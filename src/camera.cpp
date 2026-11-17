@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x535fe4
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "camera.h"
 
 #include "display.h"
@@ -10,10 +15,6 @@
 // 0x4b9a40 / 0x4b9a50: initialiser of g_cameraFactory (compiler-generated).
 // 0x4b9d40 / 0x4b9d50: initialiser of g_unk0x679eb8 (compiler-generated).
 
-// The unit's pi (maths.h g_pi as emitted into this unit's .rdata). match-only: named so reccmp pairs the
-// original's unannotated 0x535fe4 with ours.
-// GLOBAL: LEGORACERS2 0x535fe4
-static const float c_pi = 3.1415927f;
 
 // GLOBAL: LEGORACERS2 0x679e98
 cCameraFactory g_cameraFactory;

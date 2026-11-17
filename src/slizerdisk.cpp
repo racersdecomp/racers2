@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x533ba0
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "slizerdisk.h"
 
 #include "engineconsts.h"
@@ -5,9 +10,6 @@
 
 #include <math.h>
 
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x533ba0
-static const float c_pi = 3.1415927f;
 
 // Unit 0x48b490 - 0x48da50: the slizer disk weapon and its sensor. The 2 pi initialiser is
 // 0x48b490/0x48b4a0; every global initialiser below has its own jmp thunk (0x48b4b0, 0x48b4d0,
@@ -699,17 +701,23 @@ void cSlizerDisk::FUN_0048ca50(float p_time)
 	}
 }
 
+// The weapon sound descriptions are built from (name, file, owner): the original constructs the owner name first,
+// then the file, then the name (right-to-left argument order), and copies them in member order.
+struct sSlizerSoundDesc : public sWeaponSoundDesc {
+	sSlizerSoundDesc(const sName24& p_name, const sFileName& p_file, const sName24& p_owner) : sWeaponSoundDesc(p_owner, p_name, p_file) {}
+};
+
 // GLOBAL: LEGORACERS2 0x576228
-sWeaponSoundDesc g_unk0x576228 = sWeaponSoundDesc("noname", "SL_FLY", "game data\\sounds\\weapons\\loops\\slfly.vag");
+sSlizerSoundDesc g_unk0x576228 = sSlizerSoundDesc(sName24("SL_FLY"), sFileName("game data\\sounds\\weapons\\loops\\slfly.vag"), sName24("noname"));
 
 // GLOBAL: LEGORACERS2 0x576370
-sWeaponSoundDesc g_unk0x576370 = sWeaponSoundDesc("noname", "SL_BOUNCE", "game data\\sounds\\weapons\\slbounce.vag");
+sSlizerSoundDesc g_unk0x576370 = sSlizerSoundDesc(sName24("SL_BOUNCE"), sFileName("game data\\sounds\\weapons\\slbounce.vag"), sName24("noname"));
 
 // GLOBAL: LEGORACERS2 0x5760f8
-sWeaponSoundDesc g_unk0x5760f8 = sWeaponSoundDesc("noname", "SL_FIRE", "game data\\sounds\\weapons\\slfire.vag");
+sSlizerSoundDesc g_unk0x5760f8 = sSlizerSoundDesc(sName24("SL_FIRE"), sFileName("game data\\sounds\\weapons\\slfire.vag"), sName24("noname"));
 
 // GLOBAL: LEGORACERS2 0x576580
-sWeaponSoundDesc g_unk0x576580 = sWeaponSoundDesc("noname", "SL_EXPLODE", "game data\\sounds\\weapons\\slhit.vag");
+sSlizerSoundDesc g_unk0x576580 = sSlizerSoundDesc(sName24("SL_EXPLODE"), sFileName("game data\\sounds\\weapons\\slhit.vag"), sName24("noname"));
 
 // FUNCTION: LEGORACERS2 0x48d310
 void cSlizerDisk::FUN_0048d310()

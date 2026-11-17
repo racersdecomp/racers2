@@ -23,15 +23,6 @@ inline void sActorEntry::FUN_0047c270()
 // Unit 0x47cc30 - 0x47e130. Static initialisers: 0x47cc30/0x47cc40 (2 pi, from maths.h),
 // 0x47cc50/0x47cc60 (g_noName), 0x47cc70/0x47cc80, 0x47cca0/0x47ccb0.
 
-// GLOBAL: LEGORACERS2 0x572ba0
-sName24 g_unk0x572ba0 = sName24("noname");
-
-// GLOBAL: LEGORACERS2 0x5485e8
-float g_unk0x5485e8 = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x572b90
-float g_unk0x572b90 = 1.0f / g_unk0x5485e8;
-
 // GLOBAL: LEGORACERS2 0x5331e0
 const float g_unk0x5331e0 = 0.25f;
 

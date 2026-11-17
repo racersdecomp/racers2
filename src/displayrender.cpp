@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x536ba8
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "app.h"
 #include "display.h"
 #include "maths.h"
@@ -12,9 +17,6 @@
 #include <string.h>
 #include <windows.h>
 
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x536ba8
-static const float c_pi = 3.1415927f;
 
 // Rounds with the FPU's current rounding mode (hand-written fistp, which is why the callers have
 // an ebp frame).
@@ -1597,6 +1599,12 @@ void cDisplay::FUN_004df760()
 
 // Float compared through its bit pattern (valid for non-negative values), as the original does.
 #define FLOAT_BITS(p_f) (*(int*) &(p_f))
+// The same through a by-value copy: the original stores each edge sum twice (the edge and a shared
+// temporary that is compared), i.e. an inline function's parameter.
+static inline int FloatBits(float p_f)
+{
+	return *(int*) &p_f;
+}
 
 // Projects a sprite (camera-facing quad) with the world * view * projection matrix
 // (m_matrices[7]) and appends it to the sprite vertex batch; rotation by a 256-step sine table
@@ -1687,19 +1695,19 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 		halfH = f * halfH;
 	}
 	float right = halfW + x;
-	if (FLOAT_BITS(right) <= FLOAT_BITS(m_unk0x78c[0])) {
+	if (FloatBits(right) <= FLOAT_BITS(m_unk0x78c[0])) {
 		return;
 	}
 	float bottom = halfH + y;
-	if (FLOAT_BITS(bottom) <= FLOAT_BITS(m_unk0x78c[1])) {
+	if (FloatBits(bottom) <= FLOAT_BITS(m_unk0x78c[1])) {
 		return;
 	}
 	float left = x - halfW;
-	if (FLOAT_BITS(left) >= FLOAT_BITS(m_unk0x78c[2])) {
+	if (FloatBits(left) >= FLOAT_BITS(m_unk0x78c[2])) {
 		return;
 	}
 	float top = y - halfH;
-	if (FLOAT_BITS(top) >= FLOAT_BITS(m_unk0x78c[3])) {
+	if (FloatBits(top) >= FLOAT_BITS(m_unk0x78c[3])) {
 		return;
 	}
 	sBatchVertex* v = (sBatchVertex*) FUN_004df720();

@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x536804
+static const float g_wheelPi = 3.1415927f;
+#define LR2_UNIT_PI g_wheelPi
+
 #include "wheel.h"
 
 #include "maths.h"
@@ -8,8 +13,6 @@
 // annotated); 0x4cd720 (jmp thunk) / 0x4cd730 construct g_wheelFactory. 0x4cd780 / 0x4cd790 are
 // the cMobileBody-slot thunks (sub ecx, 0x58; jmp) of VTable0x20 / VTable0x24.
 
-// GLOBAL: LEGORACERS2 0x536804
-const float g_wheelPi = 3.1415927f;
 
 // GLOBAL: LEGORACERS2 0x5368b8
 const float g_wheelMaxForce = 20000.0f;

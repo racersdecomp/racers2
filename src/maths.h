@@ -6,7 +6,12 @@
 // Every unit that includes this header gets its own copy of these: the pi constant is emitted in
 // each unit's .rdata (0x535360 here, 0x535370 in the unit at 0x4a5e60) and the 2 pi value has a
 // dynamic initialiser in each unit (0x4a4c70 here, 0x4a5e70 in the next unit).
+#ifdef LR2_UNIT_PI
+// The including unit defined its own, named pi before this header (match-only naming, rule D3): one copy.
+#define g_pi LR2_UNIT_PI
+#else
 const float g_pi = 3.1415927f;
+#endif
 const float g_twoPi = g_pi * 2.0f;
 
 struct sMatrix33;

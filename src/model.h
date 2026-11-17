@@ -474,6 +474,8 @@ struct sUnk0x08 {
 // The layer part of a mesh (0x14 - 0x3c of sModelMesh). The name is a guess.
 // SIZE 0x28
 struct sModelMeshLayers {
+	// An inline constructor; 0x479490 is its out-of-line copy (called where the nested inline share runs out).
+	// FUNCTION: LEGORACERS2 0x479490
 	sModelMeshLayers() : m_mask(0), m_count(0), m_unk0x06(0), m_unk0x07(1) {}
 
 	void FUN_inline_Add(const sUnk0x08& p_layer)

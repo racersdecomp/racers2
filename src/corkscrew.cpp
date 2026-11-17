@@ -134,7 +134,7 @@ int cCorkscrew::VTable0x50()
 // FUNCTION: LEGORACERS2 0x483ad0
 float cCorkscrew::VTable0x54()
 {
-	return g_unk0x533660 + g_unk0x53365c;
+	return g_unk0x53365c + g_unk0x533660;
 }
 
 // SYNTHETIC: LEGORACERS2 0x483ae0

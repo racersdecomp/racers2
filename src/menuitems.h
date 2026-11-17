@@ -249,7 +249,7 @@ public:
 class cMenuNumber : public cMenuItem {
 public:
 	cMenuNumber() : cMenuItem(-1), m_text(0) {} // inline in the front-end (0x41c890)
-	int FUN_0041b840();                                  // format m_value into m_digits
+	void FUN_0041b840();                                  // format m_value into m_digits
 	void FUN_0041b8a0(int p_id, const sVec2* p_pos, int p_value, int p_min, int p_max, int p_wrap);
 
 	virtual void VTable0x00();                                   // 0x41bae0

@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x533074
+static const float c_starPi = 3.1415927f;
+#define LR2_UNIT_PI c_starPi
+
 #include "shootingstars.h"
 
 #include "camera.h"
@@ -66,9 +71,6 @@ inline void FUN_inline_StarAddLayer(sModelMeshLayers* p_layers, int p_id, int p_
 
 // Static initialisers: 0x479050 (2 pi, from maths.h), 0x479b50 (the factory).
 
-// This unit's pi (0x533074); the copy maths.h makes is only used by its 2 pi initialiser.
-// GLOBAL: LEGORACERS2 0x533074
-const float c_starPi = 3.1415927f;
 
 // GLOBAL: LEGORACERS2 0x572710
 cShootingStarsFactory g_shootingStarsFactory = cShootingStarsFactory("cShootingStars");

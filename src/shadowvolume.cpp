@@ -485,11 +485,13 @@ void cModel::FUN_004c6c90()
 				m_shadow->m_unk0x30 &= ~bit;
 				if (m_shadow->m_unk0x30 == 0) {
 					if (m_shadow->m_unk0x00 != 0) {
-						cMemManager::GetInstance()->Free(m_shadow->m_unk0x00);
+						cMemManager* mm = cMemManager::GetInstance();
+						mm->Free(m_shadow->m_unk0x00);
 					}
 
 					if (m_shadow->m_unk0x04 != 0) {
-						cMemManager::GetInstance()->Free(m_shadow->m_unk0x04);
+						cMemManager* mm = cMemManager::GetInstance();
+						mm->Free(m_shadow->m_unk0x04);
 					}
 				}
 			}

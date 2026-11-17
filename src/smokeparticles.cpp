@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x532c4c
+static const float c_smokePi = 3.1415927f;
+#define LR2_UNIT_PI c_smokePi
+
 #include "smokeparticles.h"
 
 #include "boulderspitter.h"
@@ -7,9 +12,6 @@
 
 // Static initialisers: 0x4700f0/0x470100 (2 pi, from maths.h).
 
-// This unit's pi (0x532c4c); the copy maths.h makes is only used by its 2 pi initialiser.
-// GLOBAL: LEGORACERS2 0x532c4c
-const float c_smokePi = 3.1415927f;
 
 // State of a particle, overlaying sUnk0x67a318Node::m_unk0x4c.
 struct sSmokeNodeState {
