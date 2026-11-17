@@ -124,7 +124,6 @@ CUnknown::NonDelegatingRelease() 0x4a04f0
 g_unk0x554470 0x554470
 ?FUN_004b0fc0@cSoundUnk0x34@@QAEXXZ 0x4b0fc0 keep  # cSoundUnk0x34::FUN_004b0fc0: not referenced by our code, but names a call target in the original
 ?VTable0x04@cRenderGroupCacheC@@UAEXXZ 0x4bd900 keep  # cRenderGroupCacheC::VTable0x04: not referenced by our code, but names a call target in the original
-?FUN_004c3db0@sFont@@QAEHHPAUsOverlaySpriteDesc@@PAM@Z 0x4c3db0 keep  # sFont::FUN_004c3db0: not referenced by our code, but names a call target in the original
 cBonusAIObject::VTable0x54() -  # 0x41c3f0 is cFrontEnd::VTable0x50 (frontend.cpp; this slot points at the same folded body): unannotated.
 cGfMenuB::FUN_004194c0(int) 0x4194c0  # Callees of the front-end unit (w/g36, frontend.cpp) that are not decompiled yet.
 cGfMenuC::cGfMenuC() 0x4122d0

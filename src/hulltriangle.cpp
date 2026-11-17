@@ -229,47 +229,59 @@ sContact* sHullHits::FUN_0050b910(sHullVertex* p_v)
 
 // The sphere is in front of the triangle's face: adds the face feature (and drops the corner and
 // edge features of its corners, which it covers). p_dist is the sphere's distance from the plane.
+// The first feature triangle facing (almost) the same way as p_tri.
+inline int FUN_inline_FindFacing(sHullHits* p_h, sHullTriangle* p_tri)
+{
+	sHullTriangle** t = p_h->m_tris;
+	int n = p_h->m_numA;
+	for (; n > 0; n--, t++) {
+		if ((*t)->m_normal.FUN_00431ef0(p_tri->m_normal) > 0.99f) {
+			return p_h->m_numA - n;
+		}
+	}
+	return -1;
+}
+
+// Takes a triangle slot (from the free list first) for p_tri.
+inline sContact* FUN_inline_AddTri(sHullHits* p_h, sHullTriangle* p_tri)
+{
+	int slot = p_h->m_numA;
+	if (p_h->m_unk0x2c0[2] >= 0) {
+		slot = p_h->m_unk0x2c0[2];
+		p_h->m_unk0x2c0[2] = (int) p_h->m_tris[slot];
+	}
+	p_h->m_numA++;
+	p_h->m_tris[slot] = p_tri;
+	return &p_h->m_recsA[slot];
+}
+
 // FUNCTION: LEGORACERS2 0x50ba00
 int FUN_0050ba00(sHullTriangle* p_tri, sVec3* p_normal, float p_radius, float* p_centre, float p_dist, sHullHits* p_hits)
 {
 	float depth = p_radius - p_dist;
+	sContact* rec;
+	int k;
 	if (p_hits->m_numA >= 0x10) {
-		return 0;
+		goto fail;
 	}
 
-	int k;
 	for (k = 0; k < 3; k++) {
-		sHullVertex* v = p_tri->m_verts[k];
-		int slot = p_hits->FUN_0050bc00(v);
+		int slot = p_hits->FUN_0050bc00(p_tri->m_verts[k]);
 		if (slot >= 0) {
-			p_hits->m_verts[slot] = (sHullVertex*) p_hits->m_unk0x2c0[1];
-			p_hits->m_unk0x2c0[1] = slot;
-			p_hits->m_numB--;
+			FUN_inline_FreeVert(p_hits, slot);
 		}
-		int edge = p_hits->FUN_0050bbd0(v);
+		int edge = p_hits->FUN_0050bbd0(p_tri->m_verts[k]);
 		if (edge >= 0) {
 			p_hits->FUN_0050bc30(edge);
 		}
 	}
 
-	int n = p_hits->m_numA;
-	for (k = 0; k < n; k++) {
-		if (p_hits->m_tris[k]->m_normal.FUN_00431ef0(p_tri->m_normal) > 0.99f) {
-			return 0;
-		}
+	if (FUN_inline_FindFacing(p_hits, p_tri) >= 0) {
+		goto fail;
 	}
-
-	int slot = p_hits->m_numA;
-	int head = p_hits->m_unk0x2c0[2];
-	int idx = slot;
-	if (head >= 0) {
-		idx = head;
-		p_hits->m_unk0x2c0[2] = (int) p_hits->m_tris[idx];
-	}
-	p_hits->m_numA = slot + 1;
-	p_hits->m_tris[idx] = p_tri;
-	sContact* rec = &p_hits->m_recsA[idx];
+	rec = FUN_inline_AddTri(p_hits, p_tri);
 	if (rec == 0) {
+	fail:
 		return 0;
 	}
 

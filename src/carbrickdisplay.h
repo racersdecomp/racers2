@@ -47,7 +47,7 @@ public:
 	char* m_unk0x04;    // 0x04 the unique-brick table (brick * 0x13c + rot * 0x28 + 0x2a4 is a position)
 	int m_count;        // 0x08
 	sCarBrickData* m_unk0x0c; // 0x0c
-	cObject* m_objs[36]; // 0x10
+	cObject* m_objs[9][4]; // 0x10 the pegs, four per wheel model
 };
 
 #endif // CARBRICKDISPLAY_H

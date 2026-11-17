@@ -4,6 +4,7 @@
 // The factory objects are built by compiler-generated static initialisers at 0x4ff9a0
 // ("cDirectionalLight"), 0x4ffad0, 0x4ffbf0, 0x4ffdc0, 0x500130 (each preceded by a jmp thunk).
 
+// VTABLE: LEGORACERS2 0x537334
 class cDirectionalLightFactory : public cObjectFactory {
 public:
 	cDirectionalLightFactory() : cObjectFactory("cDirectionalLight") {}
@@ -33,6 +34,7 @@ int cDirectionalLightFactory::VTable0x0c(void* p_buffer, int* p_size, int p_c, u
 	return 0;
 }
 
+// VTABLE: LEGORACERS2 0x537344
 class cPointLightFactory : public cObjectFactory {
 public:
 	cPointLightFactory() : cObjectFactory("cPointLight") {}
@@ -50,6 +52,7 @@ cObject* cPointLightFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 	return new cPointLight(p_desc);
 }
 
+// VTABLE: LEGORACERS2 0x537354
 class cSpotLightFactory : public cObjectFactory {
 public:
 	cSpotLightFactory() : cObjectFactory("cSpotLight") {}
@@ -73,6 +76,7 @@ void cSpotLight::SetDirection(const sVec3* p_direction)
 	m_direction = *p_direction;
 }
 
+// VTABLE: LEGORACERS2 0x5373b8
 class cModelAndSpotLightFactory : public cObjectFactory {
 public:
 	cModelAndSpotLightFactory() : cObjectFactory("cModelAndSpotLight") {}
@@ -125,6 +129,7 @@ void cModelAndSpotLight::FUN_004a2fe0()
 // SYNTHETIC: LEGORACERS2 0x5000e0
 // cModelAndSpotLight::`scalar deleting destructor'
 
+// VTABLE: LEGORACERS2 0x53741c
 class cAmbientLightFactory : public cObjectFactory {
 public:
 	cAmbientLightFactory() : cObjectFactory("cAmbientLight") {}
@@ -157,3 +162,6 @@ int cAmbientLightFactory::VTable0x0c(void* p_buffer, int* p_size, int p_c, unsig
 
 	return 0;
 }
+
+// SYNTHETIC: LEGORACERS2 0x42a330
+// cPointLight::`scalar deleting destructor'
