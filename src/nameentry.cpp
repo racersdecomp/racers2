@@ -110,7 +110,8 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 	}
 
 	wchar_t* letters;
-	if (g_unk0x679b70->FUN_004b78c0(0xb5, &letters) != 0) {
+	cLocalisation* loc = g_unk0x679b70;
+	if (loc->FUN_004b78c0(0xb5, &letters) != 0) {
 		const wchar_t* end = letters;
 		while (*end != 0) {
 			end++;
@@ -122,7 +123,6 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 		m_rows = rows;
 		int perRow = length / rows;
 		int remainder = length - rows * perRow;
-		int odd = perRow & 1;
 		float startX = p_pos->m_x - k_unk0x53041c * g_unk0x5619e8.m_x;
 		pos.m_y = k_unk0x5303e0 + p_pos->m_y;
 		int skip = (10 - perRow) >> 1;
@@ -131,7 +131,7 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 
 		for (index = 0; index < 40; index += 10) {
 			pos.m_x = startX;
-			if (odd != 0) {
+			if (perRow & 1) {
 				pos.m_x = g_unk0x5619e8.m_x * 0.5f + startX;
 			}
 			int count = 0;
