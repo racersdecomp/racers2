@@ -120,11 +120,9 @@ struct sMbVec3 : public sVec3 {
 	}
 };
 struct sMbQuat : public sQuat {
-	sMbQuat(float p_x, float p_y, float p_z, float p_w)
+	sMbQuat(const sVec3& p_v, float p_w)
 	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
+		*(sVec3*) this = p_v;
 		m_w = p_w;
 	}
 };
@@ -143,7 +141,7 @@ void cMobileBody::FUN_004a61d0(cObject* p_owner)
 	FUN_004a6480();
 	FUN_004a64c0();
 	m_unk0x7c = sMbVec3(0.0f, 0.0f, 0.0f);
-	m_unk0x88 = sMbQuat(0.0f, 0.0f, 0.0f, 1.0f);
+	m_unk0x88 = sMbQuat(sMbVec3(0.0f, 0.0f, 0.0f), 1.0f);
 	m_unk0x9c = g_unk0x549bb0;
 	m_unk0x98 = g_unk0x549bb0;
 	m_unk0xa4 = 0;
