@@ -28,6 +28,15 @@ struct sVec3Cross : public sVec3 {
 	sVec3Cross* FUN_004d5be0(const sVec3* p_a, const sVec3* p_b);
 };
 
+// match-only: the original CALLS the vector `*=` 0x43d1d0 at the last two scalings (I10 / I4 device: a body
+// defined under inline_depth(0) is itself inlined but its own call sites stay calls).
+#pragma inline_depth(0)
+inline void FUN_inline_ScaleCalled(sVec3& p_v, float p_s)
+{
+	p_v *= p_s;
+}
+#pragma inline_depth()
+
 // Marks the record as a feature of the triangle (the shape of all the places that do it).
 inline void FUN_inline_SetTriangle(sContact* p_rec, sHullTriangle* p_tri)
 {
@@ -55,11 +64,11 @@ int sHullTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 	float cross;
 
 	while (1) {
-		sHullVertex* vi = m_verts[i];
+		edge = m_verts[i]->m_unk0x00;
 		sHullVertex* vp = m_verts[prev];
-		edge.m_x = vi->m_unk0x00.m_x - vp->m_unk0x00.m_x;
-		edge.m_y = vi->m_unk0x00.m_y - vp->m_unk0x00.m_y;
-		edge.m_z = vi->m_unk0x00.m_z - vp->m_unk0x00.m_z;
+		edge.m_x -= vp->m_unk0x00.m_x;
+		edge.m_y -= vp->m_unk0x00.m_y;
+		edge.m_z -= vp->m_unk0x00.m_z;
 		cross = (edge.m_y * m_normal.m_z - edge.m_z * m_normal.m_y) * rel.m_x +
 				((edge.m_z * m_normal.m_x - edge.m_x * m_normal.m_z) * rel.m_y +
 				 (edge.m_x * m_normal.m_y - edge.m_y * m_normal.m_x) * rel.m_z);
@@ -78,7 +87,7 @@ int sHullTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 
 	float lenSq = edge.m_z * edge.m_z + edge.m_y * edge.m_y + edge.m_x * edge.m_x;
 	float inv = 1.0f / lenSq;
-	if (rem < inv * cross * cross) {
+	if (inv * cross * cross > rem) {
 		return 0;
 	}
 
@@ -106,42 +115,41 @@ int sHullTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 		rec->m_unk0x00 = vertex->m_unk0x00;
 	} else {
 		float proj = dot * dot * inv;
-		if (proj <= lenSq) {
+		if (proj > lenSq) {
+			rel.m_x -= edge.m_x;
+			rel.m_y -= edge.m_y;
+			rel.m_z -= edge.m_z;
+			float r2 = rel.FUN_00431ef0(rel);
+			if (r2 > ((sSphere*) p_sphere)->m_radiusSq) {
+				return 0;
+			}
+			float len = sqrtf(r2);
+			vertex = m_verts[i];
+			if (len < 0.0001f) {
+				return 0;
+			}
+			FUN_inline_ScaleCalled(rel, -1.0f / len);
+			rec = hits->FUN_0050b910(vertex);
+			if (rec == 0) {
+				return 0;
+			}
+			rec->m_unk0x00 = vertex->m_unk0x00;
+		} else {
 			float r2 = rel.FUN_00431ef0(rel);
 			if (r2 - proj > ((sSphere*) p_sphere)->m_radiusSq) {
 				return 0;
 			}
 			float t = dot * inv;
-			sVec3 part;
-			part.m_x = edge.m_x * t;
-			part.m_y = edge.m_y * t;
-			part.m_z = edge.m_z * t;
-			return FUN_0050bc70(this, p_sphere, m_verts[prev], m_verts[i], (float*) &part, m_verts[prev], t, hits);
+			edge.m_x = edge.m_x * t;
+			edge.m_y = edge.m_y * t;
+			edge.m_z = edge.m_z * t;
+			return FUN_0050bc70(this, p_sphere, m_verts[prev], m_verts[i], (float*) &edge, m_verts[prev], t, hits);
 		}
-
-		rel.m_x -= edge.m_x;
-		rel.m_y -= edge.m_y;
-		rel.m_z -= edge.m_z;
-		float r2 = rel.FUN_00431ef0(rel);
-		if (r2 > ((sSphere*) p_sphere)->m_radiusSq) {
-			return 0;
-		}
-		float len = sqrtf(r2);
-		vertex = m_verts[i];
-		if (len < 0.0001f) {
-			return 0;
-		}
-		rel *= -1.0f / len;
-		rec = hits->FUN_0050b910(vertex);
-		if (rec == 0) {
-			return 0;
-		}
-		rec->m_unk0x00 = vertex->m_unk0x00;
 	}
 
 	FUN_inline_SetTriangle(rec, this);
 	rec->m_unk0x0c = vertex->m_unk0x0c;
-	rec->m_unk0x0c *= -1.0f;
+	FUN_inline_ScaleCalled(rec->m_unk0x0c, -1.0f);
 	rec->m_unk0x18 = rec->m_unk0x0c;
 	rec->m_unk0x24 = ((sSphere*) p_sphere)->FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x18);
 	return 1;
