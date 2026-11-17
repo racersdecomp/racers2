@@ -257,9 +257,9 @@ int cGoldenBrick::VTable0x18(float p_time)
 				offset.m_y = offset.m_y + pos->m_y;
 				offset.m_z = offset.m_z + pos->m_z;
 
-				node->m_unk0x10 = offset;
 				node->m_unk0x38 = 0.25f;
 				node->m_unk0x3c = 0.25f;
+				node->m_unk0x10 = offset;
 				node->m_unk0x34 = 0.5f;
 				node->m_unk0x0c = 0xffffff00;
 				node->m_unk0x48 = 4;
