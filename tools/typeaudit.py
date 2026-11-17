@@ -1697,6 +1697,13 @@ def judge(ctx, events, links, sizes):
         mk('ARRAY-RUN', k, lf, '%s (%d) x%d separate' % (lf.get('tname'), lf.get('size') or 0, es[0][6][0]),
            'run of %d stores of %#x' % es[0][6], es, 'unrolled constant loop over consecutive scalars? (weak)', 'ARRAY-RUN')
     # BEYOND our size: per class
+    derived = set()
+    for nm, t in ctx.types.byname.items():
+        for kind, ft, off, _ in ctx.types.fields(t):
+            if kind == 'base':
+                bn = ctx.types.cname(ft)
+                if bn:
+                    derived.add(bn)
     beyond = collections.defaultdict(list)
     for k, evs in byk.items():
         if k[0] == 'BEYOND':
@@ -1711,15 +1718,9 @@ def judge(ctx, events, links, sizes):
         n = ctx.csize(cls)
         mk('BEYOND', ('S', cls, n), None, 'sizeof %#x' % n, 'access up to +%#x' % mx, typed,
            'accessed past our end (max offset %#x + %d): class too small, or a derived-class method declared '
-           'on it' % (mx, max(e[4] for e in typed if e[7].get('doff', e[2]) == mx) or 0), 'BEYOND')
+           'on it' % (mx, max(e[4] for e in typed if e[7].get('doff', e[2]) == mx) or 0),
+           'BEYOND-BASE' if (cls in derived or cls == 'sObjectDesc') else 'BEYOND')
     # explicit size evidence
-    derived = set()
-    for nm, t in ctx.types.byname.items():
-        for kind, ft, off, _ in ctx.types.fields(t):
-            if kind == 'base':
-                bn = ctx.types.cname(ft)
-                if bn:
-                    derived.add(bn)
     bysz = collections.defaultdict(list)
     for (fn, cls, n, how, ia) in sizes:
         bysz[cls].append((fn, cls, n, how, 4, ia, None, None))
@@ -1874,7 +1875,7 @@ def fmt_kinds(evs):
     return ' '.join('%s:%d' % kv for kv in c.most_common(6))
 
 
-SECTS = ['SIZE', 'ODR', 'BEYOND', 'FLOAT-INT', 'TYPE-COPY', 'DUP', 'WIDTH', 'SIGN', 'ARRAY', 'ARRAY-RUN', 'EMBED', 'MIXED', 'WIDTH-WEAK',
+SECTS = ['SIZE', 'ODR', 'BEYOND', 'FLOAT-INT', 'TYPE-COPY', 'DUP', 'WIDTH', 'SIGN', 'ARRAY', 'ARRAY-RUN', 'EMBED', 'MIXED', 'BEYOND-BASE', 'WIDTH-WEAK',
          'UNDECLARED']
 
 
@@ -1898,7 +1899,9 @@ def write_report(ctx, finds, path, meta):
          'loaded and dereferenced, iidx used as an index, sx/zx movsx/movzx, st/ld plain mov, stride walk), tier '
          '(CONFIRMED = an evidence instruction is orig-only in reccmp\'s diff; MATCHED = our code already does the '
          'same there; UNPAIRED = only undecompiled functions), impact = functions below 100% (or unpaired) behind '
-         'the verdict; then those functions with scores and example instruction addresses.', '']
+         'the verdict (functions with SUPPORTING evidence, not every function touching the field); then those functions '
+         'with scores and example instruction addresses. BEYOND-BASE = past-the-end accesses on a class something '
+         'derives from (or sObjectDesc): usually a downcast, not a header error.', '']
     L.append('Counts: ' + ', '.join('%s %d' % (s, sum(1 for f in finds if f['sect'] == s)) for s in SECTS))
     L.append('')
     def table(fs, lim):
@@ -1917,9 +1920,9 @@ def write_report(ctx, finds, path, meta):
         L.append('')
 
     main = [f for f in finds if f['tier'] != 'MATCHED']
-    top = sorted([f for f in main if f['sect'] not in ('UNDECLARED', 'WIDTH-WEAK', 'MIXED', 'EMBED')],
+    top = sorted([f for f in main if f['sect'] not in ('UNDECLARED', 'WIDTH-WEAK', 'MIXED', 'EMBED', 'BEYOND-BASE')],
                  key=lambda f: (-len(f['impact']), SECTS.index(f['sect']), -f['n']))
-    L.append('## Top 25 by impact (all sections except UNDECLARED / WIDTH-WEAK / MIXED / EMBED; MATCHED excluded)')
+    L.append('## Top 25 by impact (all sections except UNDECLARED / WIDTH-WEAK / MIXED / EMBED / BEYOND-BASE; MATCHED excluded)')
     L.append('')
     table(top, 25)
     for s in SECTS:
@@ -1949,7 +1952,8 @@ KNOWN = [
     ('sIconDesc +0x34 int (real float)', lambda f: f['cls'] == 'sIconDesc' and f['off'] == 0x34 and f['sect'] in ('FLOAT-INT', 'TYPE-COPY')),
     ('sSpriteDescN +0x40 int (real float)', lambda f: f['off'] == 0x40 and 'sSpriteDescN' in (f['cls'] + f['ours']) and f['sect'] in ('FLOAT-INT', 'TYPE-COPY', 'DUP')),
     ('cGameManager +0x80d0 five ints (real int[5])', lambda f: f['cls'] == 'cGameManager' and 0x80d0 <= f['off'] <= 0x80e0 and f['sect'] in ('ARRAY', 'ARRAY-RUN')),
-    ('sSkidColor byte order (ctor store order only)', lambda f: f['cls'] == 'sSkidColor'),
+    # sSkidColor: the fix was a ctor store ORDER; a WIDTH-WEAK row on it persists after the fix, so it is not a hit
+    ('sSkidColor byte order (ctor store order only)', lambda f: False),
     ('effectspawner path buffer (stack local char[0x100])', lambda f: False),
     ('terrainrender wireframe colour dword (local)', lambda f: False),
 ]
