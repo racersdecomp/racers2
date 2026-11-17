@@ -1,11 +1,12 @@
 #include "pausemode.h"
+extern char g_unk0x553888[];
 
 // Static initialisers: 0x4bb640/0x4bb650 (2 pi, from maths.h); 0x4bb660 constructs
 // g_unk0x679f88 (0x4bb670) and registers its destructor (0x4bb6d0 / 0x4bb6e0, which only calls
 // cObject::~cObject).
 
 // GLOBAL: LEGORACERS2 0x679f88
-cUnk0x679f88 g_unk0x679f88 = cUnk0x679f88(sObjectDescHeader(10, sName24("Global Pause Mode"), sName24("")));
+cUnk0x679f88 g_unk0x679f88 = cUnk0x679f88(sObjectDescHeader(10, sName24("Global Pause Mode"), sName24(g_unk0x553888)));
 
 // FUNCTION: LEGORACERS2 0x4bb6f0
 cUnk0x679f88::cUnk0x679f88(const sObjectDescHeader& p_desc)

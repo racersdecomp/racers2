@@ -84,7 +84,8 @@ void cSpinner::FUN_004a2f10()
 				sVec3* pos = body->VTable0x14();
 				m_basePos = *pos;
 				sVec3 p = *pos;
-				FUN_inline_AddScaled(p, FUN_inline_Desc()->m_direction, m_offset);
+				sVec3& dir = FUN_inline_Desc()->m_direction;
+				FUN_inline_AddScaled(p, dir, m_offset);
 				body->VTable0x20(&p);
 			}
 		}
