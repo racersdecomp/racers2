@@ -544,6 +544,7 @@ void sCineSlot::FUN_0045d5c0()
 	}
 }
 
+// out = fwd * z + up * y + side * x, accumulated in that order (the original's x87 grouping).
 static inline void FUN_inline_CineBasis(sVec3& p_out, const sVec3& p_side, const sVec3& p_up, const sVec3& p_fwd, float p_x, float p_y, float p_z)
 {
 	p_out.m_x = p_z * p_fwd.m_x;
@@ -586,7 +587,6 @@ void sCineSlot::FUN_0045d690(sVec3* p_out, float p_dt)
 		t.m_z = m_unk0xc0.m_z * v->m_z;
 		t.m_x = m_unk0xc0.m_x * side.m_x + t.m_x;
 		t.m_z = m_unk0xc0.m_x * side.m_z + t.m_z;
-
 	}
 	else {
 		sVec3C side(m->m_m[0][0], m->m_m[1][0], m->m_m[2][0]);
