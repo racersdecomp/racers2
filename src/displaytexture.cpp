@@ -1235,9 +1235,9 @@ search:
 		for (b = bits; b <= 0x20 && bestAlpha == 0; b += 8) {
 			for (i = 0; i < m_numEntries; i++) {
 				cTextureEntrySub* f = &m_entries[i].m_sub;
-				unsigned int a = f->m_aMask >> f->m_aShift;
-				if (a > 0 && a > bestAlpha && f->m_bpp <= b && a <= f->m_gMask >> f->m_gShift) {
-					bestAlpha = a;
+				if ((f->m_aMask >> f->m_aShift) > 0 && (f->m_aMask >> f->m_aShift) > bestAlpha && f->m_bpp <= b
+					&& (f->m_aMask >> f->m_aShift) <= f->m_gMask >> f->m_gShift) {
+					bestAlpha = f->m_aMask >> f->m_aShift;
 					index = i;
 				}
 			}

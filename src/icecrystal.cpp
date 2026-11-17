@@ -382,9 +382,7 @@ int cIceCrystal::VTable0x18(float p_time)
 			for (int i = 16; i != 0; i--) {
 				sIceVertex* v = shard->FUN_inline_Vertices();
 				*vel = shard->m_unk0x70;
-				vel->m_x = p_time * vel->m_x;
-				vel->m_y = p_time * vel->m_y;
-				vel->m_z = p_time * vel->m_z;
+				*vel *= p_time;
 
 				float cosA = shard->m_unk0x80;
 				float sinA = shard->m_unk0x7c;
@@ -392,24 +390,16 @@ int cIceCrystal::VTable0x18(float p_time)
 
 				for (int j = 0; j < 3; j++) {
 					sVec3 d = v[j].m_pos;
-					d.m_x = d.m_x - shard->m_unk0x58.m_x;
-					d.m_y = d.m_y - shard->m_unk0x58.m_y;
-					d.m_z = d.m_z - shard->m_unk0x58.m_z;
+					d -= shard->m_unk0x58;
 					float y = d.m_y;
 					d.m_y = y * cosA - d.m_z * sinA;
 					d.m_z = d.m_z * cosA + y * sinA;
-					d.m_x = d.m_x + pivot.m_x;
-					d.m_y = pivot.m_y + d.m_y;
-					d.m_z = pivot.m_z + d.m_z;
-					d.m_x = d.m_x + vel->m_x;
-					d.m_y = d.m_y + vel->m_y;
-					d.m_z = d.m_z + vel->m_z;
+					d += pivot;
+					d += *vel;
 					v[j].m_pos = d;
 				}
 
-				shard->m_unk0x58.m_x = vel->m_x + shard->m_unk0x58.m_x;
-				shard->m_unk0x58.m_y = vel->m_y + shard->m_unk0x58.m_y;
-				shard->m_unk0x58.m_z = vel->m_z + shard->m_unk0x58.m_z;
+				shard->m_unk0x58 += *vel;
 				shard->m_unk0x70.m_y = g_unk0x5790cc * p_time + shard->m_unk0x70.m_y;
 				v[0].m_color = m_unk0x9f4;
 				v[1].m_color = m_unk0x9f4;

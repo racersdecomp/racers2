@@ -53,21 +53,19 @@ char* g_unk0x54afdc[6] = {"_RT.TGA", "_LF.TGA", "_DN.TGA", "_UP.TGA", "_BK.TGA",
 // FUNCTION: LEGORACERS2 0x4e8fc0
 void cSkyBox::FUN_004a2f10()
 {
+	float x = 0;
+	float y = 0;
+	float z = 0;
 	m_unk0x48->FUN_004a9880();
 	cObject::FUN_004a2f10();
 
 	cModel* model = m_unk0x48->m_unk0x08;
-	float x = 0;
-	float y = 0;
-	float z = 0;
-
 	sModelGroup* group = model->FUN_inline_FindGroup(1);
 	sModelMesh* meshes = group ? group->m_meshes : 0;
-	int numMeshes;
-	group = model->FUN_inline_FindGroup(1);
-	numMeshes = group ? group->m_numMeshes : 0;
-
 	cVertexBufferView* buffer = meshes->m_unk0x0c;
+	group = model->FUN_inline_FindGroup(1);
+	int numMeshes = group ? group->m_numMeshes : 0;
+
 	if (buffer->VTable0x04(0, 0, 0, 0) == 1) {
 		buffer->VTable0x4c(0);
 		for (int i = 0; i < buffer->VTable0x30(); i++) {
