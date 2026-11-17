@@ -402,36 +402,28 @@ void cRageFlame::FUN_004766c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int
 	int i = 0;
 	m_unk0x443c = 1;
 	sRageFlameTrail* trail = m_trails;
-	sRageFlameTrail* prev = 0;
-	if (0 < m_count) {
-		do {
-			if (trail->m_state == 1 && trail->m_id == (int) p_owner) {
-				short count = trail->m_count;
-				sVec3 delta = *p_pos;
-				delta.m_x -= trail->m_points[count - 1].m_pos.m_x;
-				delta.m_y -= trail->m_points[count - 1].m_pos.m_y;
-				delta.m_z -= trail->m_points[count - 1].m_pos.m_z;
-				if ((delta.m_x * delta.m_x + delta.m_y * delta.m_y + delta.m_z * delta.m_z) <= g_flameMergeDistSq) {
-					if (count != 0x10) {
-						FUN_00476a90(p_pos, p_dir, p_flag, trail);
-						return;
-					}
-
-					trail->m_state = 2;
-					prev = trail;
-					break;
-				}
-
+	for (; i < m_count; i++, trail++) {
+		if (trail->m_state == 1 && trail->m_id == (int) p_owner) {
+			sVec3 delta = *p_pos;
+			short count = trail->m_count;
+			delta -= trail->m_points[count - 1].m_pos;
+			if (delta.FUN_inline_LengthSqZyx() > g_flameMergeDistSq) {
 				trail->m_state = 2;
 				break;
 			}
 
-			i++;
-			trail++;
-		} while (i < m_count);
+			if (count == 0x10) {
+				trail->m_state = 2;
+				FUN_004767c0(p_pos, p_dir, p_owner, p_flag, trail);
+				return;
+			}
+
+			FUN_00476a90(p_pos, p_dir, p_flag, trail);
+			return;
+		}
 	}
 
-	FUN_004767c0(p_pos, p_dir, p_owner, p_flag, prev);
+	FUN_004767c0(p_pos, p_dir, p_owner, p_flag, 0);
 }
 
 // Halves a value in place (by reference: the original reloads the member it has just stored).
@@ -452,6 +444,20 @@ inline float FUN_inline_FlameLen(const sVec3& p_v)
 {
 	float r = FUN_inline_FlameLen3(p_v.m_x, p_v.m_z, p_v.m_y);
 	return r;
+}
+
+// Length with all three components as FPU copies.
+// match-only: see FUN_inline_FlameLen3 (X18).
+inline float FUN_inline_FlameLen3b(double p_x, double p_y, double p_z)
+{
+	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
+}
+
+// A float's absolute value through an unsigned copy of its bits.
+inline float FUN_inline_AbsBits(float p_x)
+{
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
 }
 
 // Starts a new trail, continuing prev if there is one.
@@ -585,48 +591,58 @@ void cRageFlame::FUN_00476a90(sVec3* p_pos, sVec3* p_dir, int p_flag, sRageFlame
 
 // Sets the sideways vector of a trail's last point: the direction from the previous point turned
 // a quarter turn in the ground plane and scaled by its own length times 0.4.
+// match-only: a cross product storing y, z, x with only x held in a local (the order of the stores in
+// 0x476dd0; carai.cpp has the same helper for 0x458340). With the constant up axis as second operand the
+// products fold away, but the original still stores the unused y of the first operand: the sign that
+// it read whole vectors here.
+static inline void FUN_inline_FlameCross(sVec3& p_t, const sVec3& p_a, const sVec3& p_b)
+{
+	float x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
+	p_t.m_y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
+	p_t.m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
+	p_t.m_x = x;
+}
 // FUNCTION: LEGORACERS2 0x476dd0
 void cRageFlame::FUN_00476dd0(sVec3* p_dir, sRageFlameTrail* p_trail)
 {
 	sRageFlamePoint* point = &p_trail->m_points[p_trail->m_count - 1];
-	sVec3 delta;
-	delta.m_x = point->m_pos.m_x - point[-1].m_pos.m_x;
-	delta.m_y = point->m_pos.m_y - point[-1].m_pos.m_y;
-	delta.m_z = point->m_pos.m_z - point[-1].m_pos.m_z;
+	sVec3 delta = point->m_pos;
+	delta -= point[-1].m_pos;
 	if (point->m_dist > 0.01f) {
 		float inv = 1.0f / point->m_dist;
-		delta.m_x = delta.m_x * inv;
-		delta.m_y = delta.m_y * inv;
-		delta.m_z = delta.m_z * inv;
+		delta *= inv;
+		sVec3* dir = &point->m_dir;
+		FUN_inline_FlameCross(*dir, delta, sVec3C(0.0f, 1.0f, 0.0f));
 		point->m_dir.m_y = 0.0f;
-		point->m_dir.m_z = delta.m_x - g_unk0x52f2f0;
-		point->m_dir.m_x = g_unk0x52f2f0 - delta.m_z;
-		point->m_dir.m_y = 0.0f;
-		float scale = (float) sqrt(point->m_dir.m_z * point->m_dir.m_z + point->m_dir.m_y * point->m_dir.m_y + point->m_dir.m_x * point->m_dir.m_x) * g_flameSideScale;
-		point->m_dir.m_x = scale * point->m_dir.m_x;
-		point->m_dir.m_y = scale * point->m_dir.m_y;
-		point->m_dir.m_z = scale * point->m_dir.m_z;
+		*dir *= FUN_inline_FlameLen3b(dir->m_x, dir->m_y, dir->m_z) * g_flameSideScale;
 		if (p_trail->m_count == 2) {
-			point[-1].m_dir = point->m_dir;
+			point[-1].m_dir = *dir;
 		}
 	}
 	else {
-		point->m_dir.m_x = 0.0f;
-		point->m_dir.m_y = 0.0f;
-		point->m_dir.m_z = 0.0f;
+		delta.m_x = 0.0f;
+		delta.m_y = 0.0f;
+		delta.m_z = 0.0f;
+		point->m_dir = delta;
 	}
 }
 
+// A vector's length squared; the original evaluates y * y first, then z * z, then x * x.
+inline float FUN_inline_FlameLenSq(const sVec3& p_v)
+{
+	return (p_v.m_z * p_v.m_z + p_v.m_y * p_v.m_y) + p_v.m_x * p_v.m_x;
+}
+
+// Whether a direction is steep: its normalised vertical part (the dot product with the up axis) is
+// above 0.75. The original keeps all three scaled components stored, as a dot product reads them.
 // FUNCTION: LEGORACERS2 0x476d40
 int cRageFlame::FUN_00476d40(sVec3 p_dir)
 {
-	float lenSq = p_dir.m_x * p_dir.m_x + (p_dir.m_z * p_dir.m_z + p_dir.m_y * p_dir.m_y);
+	float lenSq = FUN_inline_FlameLenSq(p_dir);
 	if (lenSq > 0.0001f) {
 		float inv = 1.0f / (float) sqrt(lenSq);
-		p_dir.m_x *= inv;
-		p_dir.m_y *= inv;
-		p_dir.m_z *= inv;
-		if (FUN_inline_Abs(p_dir.m_y) > 0.75f) {
+		p_dir *= inv;
+		if (FUN_inline_AbsBits(p_dir.FUN_inline_Dot(sVec3C(0.0f, 1.0f, 0.0f))) > 0.75f) {
 			return 1;
 		}
 	}
