@@ -539,16 +539,12 @@ void cSplineBasis::FUN_004d1610()
 // FUNCTION: LEGORACERS2 0x4d17d0
 void cSplineBasis::FUN_004d17d0()
 {
-	float* row = &m_m[1];
-	int i = 4;
-	do {
-		row[15] = 0.0f;
-		row[16] = row[0];
-		row[17] = row[1] + row[1];
-		row[18] = row[2] * 3.0f;
-		row += 4;
-		i--;
-	} while (i != 0);
+	for (int i = 0; i < 16; i += 4) {
+		m_d[i] = 0.0f;
+		m_d[i + 1] = m_m[i + 1];
+		m_d[i + 2] = m_m[i + 2] + m_m[i + 2];
+		m_d[i + 3] = m_m[i + 3] * 3.0f;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4d1800

@@ -2012,27 +2012,18 @@ void cTerrain2::FUN_004f6df0()
 	if (FUN_0049a760()->VTable0x14() != 0) {
 		int size = m_width * m_height * 2;
 		m_unk0x4a8c = cMemManager::GetInstance()->Alloc(size, "Pre Offset Terrain Height Data");
-		int x = 0;
-		if (m_width > 0) {
-			do {
-				int y = 0;
-				if (m_height > 0) {
-					do {
-						int index = m_width * y + x;
-						int value = (int) m_points[index].m_height - (int) (short) m_unk0x4a88[index];
-						if (value < 0) {
-							value = 0;
-						}
-						else if (value > 0xffff) {
-							value = 0xffff;
-						}
-						y++;
-						((short*) m_unk0x4a8c)[index] = (short) value;
-					} while (y < m_height);
+		for (int x = 0; x < m_width; x++) {
+			for (int y = 0; y < m_height; y++) {
+				int index = m_width * y + x;
+				int value = (int) m_points[index].m_height - (int) (short) m_unk0x4a88[index];
+				if (value < 0) {
+					value = 0;
 				}
-
-				x++;
-			} while (x < m_width);
+				else if (value > 0xffff) {
+					value = 0xffff;
+				}
+				((short*) m_unk0x4a8c)[m_width * y + x] = (short) value;
+			}
 		}
 	}
 }

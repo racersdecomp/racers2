@@ -2103,8 +2103,8 @@ void cLegoCar::FUN_00445640(float p_a)
 // Impact record handed to the other body's slot 3 (0x0c); 0x14 bytes.
 struct sLegoCarImpact {
 	float m_unk0x00;
-	int m_unk0x04;
-	int m_unk0x08;
+	float m_unk0x04;
+	float m_unk0x08;
 	unsigned char m_colour[4]; // 0x0c
 	short m_amount;            // 0x10
 	struct {
@@ -2123,7 +2123,7 @@ void cLegoCarBody::FUN_00445990(int p_a)
 		other = contact->m_a;
 	}
 	float* c = (float*) contact;
-	float impact = -(c[3] * c[12] + c[4] * c[13] + c[5] * c[14]);
+	float impact = -contact->m_unk0x30.FUN_inline_Dot(contact->m_normal);
 	*(float*) ((char*) this + 0x270) = impact + *(float*) ((char*) this + 0x270);
 	if (other->VTable0x00(0) != 0) {
 		float otherMass = *(float*) ((char*) other + 0x120);
@@ -2133,16 +2133,19 @@ void cLegoCarBody::FUN_00445990(int p_a)
 	*(float*) ((char*) this + 0x26c) = impact + *(float*) ((char*) this + 0x26c);
 	sLegoCarImpact rec;
 	rec.m_unk0x00 = 1.0f;
-	rec.m_unk0x04 = 0;
-	rec.m_unk0x08 = 0;
+	rec.m_unk0x04 = 0.0f;
+	rec.m_unk0x08 = 0.0f;
 	rec.m_colour[0] = 0;
 	rec.m_colour[1] = 0;
 	rec.m_colour[2] = 0;
 	rec.m_colour[3] = 0;
 	rec.m_amount = 0;
-	rec.m_flags.m_bit0 = 0;
-	rec.m_flags.m_bit1 = 1;
-	rec.m_flags.m_unk2 = 0;
+	// match-only: through a pointer the three flag updates stay a load / and / or / and / store chain on the
+	// (uninitialised) word, as in the original (b76, minifig.cpp 0x451640).
+	sLegoCarImpact* p = &rec;
+	p->m_flags.m_bit0 = 0;
+	p->m_flags.m_bit1 = 1;
+	p->m_flags.m_unk2 = 0;
 	((cMobileBodySurfaceView*) other)->VTable0x0c((int) &rec, (int) ((char*) this + 0x20), 0x3f800000);
 	if (rec.m_amount > 0) {
 		*(int*) ((char*) this + 0x274) = rec.m_amount;
