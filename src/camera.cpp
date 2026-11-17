@@ -20,11 +20,6 @@ static const float c_pi = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x679e98
 cCameraFactory g_cameraFactory;
 
-// Description of the camera's physical body.
-// GLOBAL: LEGORACERS2 0x679eb8
-sMobilePlaceInit g_unk0x679eb8 = sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f),
-	sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f));
-
 // The camera last made current by FUN_004ba280.
 // GLOBAL: LEGORACERS2 0x679ef0
 cCamera* g_unk0x679ef0 = 0;
@@ -91,6 +86,11 @@ int cCameraFactory::VTable0x0c(void* p_descV, int* p_bV, int p_c, unsigned int p
 
 	return strcmp(name->m_name, "Camera 4") == 0;
 }
+
+// Description of the camera's physical body.
+// GLOBAL: LEGORACERS2 0x679eb8
+sMobilePlaceInit g_unk0x679eb8 = sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f),
+	sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f));
 
 // FUNCTION: LEGORACERS2 0x4b9e40
 cCamera::cCamera(sCameraDesc* p_desc)

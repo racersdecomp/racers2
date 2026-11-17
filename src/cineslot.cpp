@@ -58,16 +58,6 @@ sCineEntry g_unk0x56fa28;
 // GLOBAL: LEGORACERS2 0x56fa88
 cCinematicCamera* g_unk0x56fa88 = (cCinematicCamera*) g_unk0x5435c4;
 
-// Eight points on a ring (x, y, z), built by the initialisers 0x45c710 / 0x45c820.
-// GLOBAL: LEGORACERS2 0x56f9c0
-sDescVec3 g_unk0x56f9c0[8] = { sDescVec3(0.0f, 2.0f, 8.0f), sDescVec3(8.0f, 2.0f, 8.0f), sDescVec3(8.0f, 2.0f, 0.0f),
-	sDescVec3(8.0f, 2.0f, -8.0f), sDescVec3(0.0f, 2.0f, -8.0f), sDescVec3(-8.0f, 2.0f, -8.0f),
-	sDescVec3(-8.0f, 2.0f, 0.0f), sDescVec3(-8.0f, 2.0f, 8.0f) };
-// GLOBAL: LEGORACERS2 0x56fab8
-sDescVec3 g_unk0x56fab8[8] = { sDescVec3(0.0f, 1.7f, 5.0f), sDescVec3(-8.0f, 1.7f, 5.0f), sDescVec3(5.0f, 1.7f, 0.0f),
-	sDescVec3(-8.0f, 1.7f, -5.0f), sDescVec3(0.0f, 1.7f, -5.0f), sDescVec3(8.0f, 1.7f, -5.0f),
-	sDescVec3(-5.0f, 1.7f, 0.0f), sDescVec3(8.0f, 1.7f, 5.0f) };
-
 // FUNCTION: LEGORACERS2 0x45c660
 sCineEntry::sCineEntry()
 {
@@ -119,6 +109,16 @@ const tCineUpdate g_cineUpdateTable[10] = { &sCineSlot::FUN_0045d270, &sCineSlot
 const tCineFov g_cineFovTable[9] = { &sCineSlot::FUN_0045cbe0, &sCineSlot::FUN_0045cbf0, &sCineSlot::FUN_0045cc00,
 	&sCineSlot::FUN_0045cc50, &sCineSlot::FUN_0045cca0, &sCineSlot::FUN_0045cd10, &sCineSlot::FUN_0045cdb0,
 	&sCineSlot::FUN_0045cd60, &sCineSlot::FUN_0045cd90 };
+
+// Eight points on a ring (x, y, z), built by the initialisers 0x45c710 / 0x45c820.
+// GLOBAL: LEGORACERS2 0x56f9c0
+sDescVec3 g_unk0x56f9c0[8] = { sDescVec3(0.0f, 2.0f, 8.0f), sDescVec3(8.0f, 2.0f, 8.0f), sDescVec3(8.0f, 2.0f, 0.0f),
+	sDescVec3(8.0f, 2.0f, -8.0f), sDescVec3(0.0f, 2.0f, -8.0f), sDescVec3(-8.0f, 2.0f, -8.0f),
+	sDescVec3(-8.0f, 2.0f, 0.0f), sDescVec3(-8.0f, 2.0f, 8.0f) };
+// GLOBAL: LEGORACERS2 0x56fab8
+sDescVec3 g_unk0x56fab8[8] = { sDescVec3(0.0f, 1.7f, 5.0f), sDescVec3(-8.0f, 1.7f, 5.0f), sDescVec3(5.0f, 1.7f, 0.0f),
+	sDescVec3(-8.0f, 1.7f, -5.0f), sDescVec3(0.0f, 1.7f, -5.0f), sDescVec3(8.0f, 1.7f, -5.0f),
+	sDescVec3(-5.0f, 1.7f, 0.0f), sDescVec3(8.0f, 1.7f, 5.0f) };
 
 // FUNCTION: LEGORACERS2 0x45c920
 void sCineSlot::FUN_0045c920()

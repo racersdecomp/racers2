@@ -184,6 +184,30 @@ public:
 		}
 		m_paused = 0;
 		m_unk0x68 = 0;
+		m_pauseTime.m_real.m_sec = 0;
+		m_pauseTime.m_real.m_usec = 0;
+		m_pauseTime.m_game.m_sec = 0;
+		m_pauseTime.m_game.m_usec = 0;
+		m_pauseTime.m_ticks = 0;
+		m_pauseTime.m_gameTicks = 0;
+		m_pausedTime.m_sec = 0;
+		m_pausedTime.m_usec = 0;
+		m_unk0x8c = 0;
+		m_unk0x90 = 0;
+		m_pausedTicks = 0;
+		m_unk0x98 = 0;
+		m_unk0x9c.m_real.m_sec = 0;
+		m_unk0x9c.m_real.m_usec = 0;
+		m_unk0x9c.m_game.m_sec = 0;
+		m_unk0x9c.m_game.m_usec = 0;
+		m_unk0x9c.m_ticks = 0;
+		m_unk0x9c.m_gameTicks = 0;
+		m_unk0xb4.m_sec = 0;
+		m_unk0xb4.m_usec = 0;
+		m_unk0xbc = 0;
+		m_unk0xc0 = 0;
+		m_unk0xc4 = 0;
+		m_unk0xc8 = 0;
 	}
 	int FUN_004b9280(); // (w/g36 frontend.cpp)
 	virtual int VTable0x00();              // 0x4b9500 start
