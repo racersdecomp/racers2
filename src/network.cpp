@@ -318,11 +318,10 @@ int cNetwork::FUN_004f3670(void* p_data, int p_size, unsigned char p_flags, int 
 	DPN_BUFFER_DESC desc;
 	desc.dwBufferSize = *(DWORD*) packet;
 	desc.pBufferData = (BYTE*) packet;
-	*p_out = *(unsigned short*) (packet + 6);
+	unsigned int id = *(unsigned short*) (packet + 6);
+	*p_out = id;
 
-	HRESULT result = m_peer->SendTo(
-		dpnid, &desc, 1, m_timeout, (void*) *(unsigned short*) (packet + 6), handle, sendFlags
-	);
+	HRESULT result = m_peer->SendTo(dpnid, &desc, 1, m_timeout, (void*) id, handle, sendFlags);
 	if (result != 0 && result != 0x15800e) {
 		return 3;
 	}

@@ -748,24 +748,20 @@ cTextureObject* cDisplay::VTable0x118(char* p_name, int p_load)
 {
 	int i;
 	for (i = 0; i < 4; i++) {
-		char* slot = (char*) m_unk0xc7a30 + i * 0x124;
-		if ((*(unsigned char*) (slot + 6) & 1) != 0) {
-			if (strcmp(p_name, slot + 8) == 0) {
-				return (cTextureObject*) slot;
-			}
+		if ((m_unk0xc7a30[i].m_flags & 1) != 0 && strcmp(p_name, m_unk0xc7a30[i].m_name) == 0) {
+			return &m_unk0xc7a30[i];
 		}
 	}
 
 	for (i = 0; i < 4; i++) {
-		char* slot = (char*) m_unk0xc7a30 + i * 0x124;
-		if ((*(unsigned char*) (slot + 6) & 1) == 0) {
-			*(unsigned char*) (slot + 6) |= 3;
-			cTextureSequence* sequence = (cTextureSequence*) slot;
+		if ((m_unk0xc7a30[i].m_flags & 1) == 0) {
+			cTextureSequence* sequence = (cTextureSequence*) &m_unk0xc7a30[i];
+			sequence->m_flags |= 3;
 			sequence->FUN_004c0070(p_name);
 			if (p_load != 0) {
 				sequence->VTable0x04();
 			}
-			return (cTextureObject*) slot;
+			return sequence;
 		}
 	}
 

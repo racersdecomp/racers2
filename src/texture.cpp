@@ -665,11 +665,10 @@ void cUnk0x549dfcView::FUN_004c0ee0(int p_id, int p_flag)
 		int i;
 		if ((object->m_flags & 1) != 0) {
 			if (object->VTable0x10() != 0) {
-				int count = m_unk0x9c;
-				for (i = 0; i < count; i++) {
+				for (i = 0; i < m_unk0x9c; i++) {
 					if (m_unk0x98[i] == entry) {
-						m_unk0x9c = --count;
-						m_unk0x98[i] = m_unk0x98[count];
+						m_unk0x9c--;
+						m_unk0x98[i] = m_unk0x98[m_unk0x9c];
 						break;
 					}
 				}
@@ -682,9 +681,9 @@ void cUnk0x549dfcView::FUN_004c0ee0(int p_id, int p_flag)
 					}
 				}
 			}
-			unsigned int hash = (object->m_unk0x06 >> 6) & 0xff;
-			if (m_unk0xb4[hash] == object) {
-				m_unk0xb4[hash] = 0;
+			cTextureObject** slot = &m_unk0xb4[(object->m_unk0x06 >> 6) & 0xff];
+			if (*slot == object) {
+				*slot = 0;
 			}
 			object->VTable0x0c();
 			entry = FUN_004c0ae0(p_id, p_flag);
@@ -713,11 +712,10 @@ void cUnk0x549dfcView::FUN_004c1050(int p_id)
 		sUnk0x4c06d0* material = &m_unk0x88[p_id];
 		if (material->m_unk0x58 != 0 && --material->m_unk0x5a == 0) {
 			if (material->m_unk0x4c != 0) {
-				int count = m_unk0xa4;
-				for (int i = 0; i < count; i++) {
+				for (int i = 0; i < m_unk0xa4; i++) {
 					if (m_unk0xa0[i] == material) {
-						m_unk0xa4 = --count;
-						m_unk0xa0[i] = m_unk0xa0[count];
+						m_unk0xa4--;
+						m_unk0xa0[i] = m_unk0xa0[m_unk0xa4];
 						break;
 					}
 				}
