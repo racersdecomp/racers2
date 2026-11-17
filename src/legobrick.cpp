@@ -577,6 +577,23 @@ struct sBrickRotations2 {
 	sQuat m_q[4];
 };
 
+// Float sine / cosine (X19: the original multiplies the fresh fsin / fcos results in place).
+static inline float BrickSin(float p_x)
+{
+	return (float) sin(p_x);
+}
+
+static inline float BrickCos(float p_x)
+{
+	return (float) cos(p_x);
+}
+
+// A float of the car parameters read by value (fld / fstp copies in 0x43f9b0).
+static inline float BrickFloatAt(void* p_base, int p_offset)
+{
+	return *(float*) ((char*) p_base + p_offset);
+}
+
 // FUNCTION: LEGORACERS2 0x43f9b0
 int cLegoBrick::VTable0x18(float p_time)
 {
@@ -586,7 +603,7 @@ int cLegoBrick::VTable0x18(float p_time)
 		m_unk0x1b4 = p_time + m_unk0x1b4;
 		int fading = (state >> 4) & 1;
 		if (m_unk0x1b4 < g_unk0x531458) {
-			if (fading == 0) {
+			if (!fading) {
 				goto check;
 			}
 			m_unk0x1b4 = g_unk0x531458;
@@ -603,7 +620,7 @@ int cLegoBrick::VTable0x18(float p_time)
 	check:
 		state = m_unk0x1b0;
 		int done = (state >> 3) & 1;
-		if (m_unk0x1b4 < g_unk0x53145c && done == 0) {
+		if (m_unk0x1b4 < g_unk0x53145c && !done) {
 			return 1;
 		}
 		m_unk0x1b0 = (state & 0xffffffef) | 8;
@@ -641,14 +658,15 @@ int cLegoBrick::VTable0x18(float p_time)
 		params = m_unk0x18c->m_unk0x58->m_unk0x1bc;
 		if (m_unk0x1b0 & 1) {
 			if (params != 0) {
-				m_unk0x180 = FUN_inline_At<float>(params, 0x70);
+				m_unk0x180 = BrickFloatAt(params, 0x70);
 				if (params->FUN_0044b060() == 1) {
-					m_unk0x48->m_unk0xa8 = FUN_inline_At<short>(params, 0x1cc);
-					m_unk0x48->FUN_0043ff70();
+					cUnk0x48* model = m_unk0x48;
+					model->m_unk0xa8 = *(short*) ((char*) params + 0x1cc);
+					model->FUN_0043ff70();
 					m_unk0x48->FUN_004aa2a0((const sUnk0x08*) ((char*) params + 0x1c4));
 					m_unk0x48->m_flags |= 0x20;
-					if (FUN_inline_At<float>(params, 0x1ac) > 0.0f) {
-						g_unk0x5543f8.FUN_0045e9b0(m_unk0x48, FUN_inline_At<float>(params, 0x1b0));
+					if (*(float*) ((char*) params + 0x1ac) > 0.0f) {
+						g_unk0x5543f8.FUN_0045e9b0(m_unk0x48, BrickFloatAt(params, 0x1b0));
 					}
 				}
 			}
@@ -666,8 +684,8 @@ int cLegoBrick::VTable0x18(float p_time)
 			*(int*) &m_unk0x48->m_unk0xac = -1;
 		}
 		if (params != 0) {
-			int follow = FUN_inline_At<int>(params, 0x80);
-			cCamera* camera = FUN_inline_At<cCamera*>(params, 0x84);
+			int follow = *(int*) ((char*) params + 0x80);
+			cCamera* camera = *(cCamera**) ((char*) params + 0x84);
 			if (follow != 0) {
 				m_unk0x184 = 1;
 			}
@@ -681,14 +699,15 @@ int cLegoBrick::VTable0x18(float p_time)
 		sMatrix33 matrix;
 		matrix.FUN_004a4d30(&rot);
 		pos.FUN_004a4e00(matrix);
-		pos += base;
+		pos.m_x = base.m_x + pos.m_x;
+		pos.m_y = base.m_y + pos.m_y;
+		pos.m_z = base.m_z + pos.m_z;
 		if (m_unk0x190->m_rot != 0) {
 			rot.FUN_004a5500(s_rotations.m_q[m_unk0x190->m_rot]);
 		}
-		cMobileBody* self = (cMobileBody*) ((char*) this + 0x58);
 		if (m_unk0x1b0 & 1) {
-			self->SetPos(&pos);
-			self->SetRot(&rot);
+			((cMobileBody*) ((char*) this + 0x58))->SetPos(&pos);
+			((cMobileBody*) ((char*) this + 0x58))->SetRot(&rot);
 			return 1;
 		}
 
@@ -697,21 +716,19 @@ int cLegoBrick::VTable0x18(float p_time)
 		sVec3 offset;
 		offset.m_y = t * 1.5f;
 		float angle = (c_pi * g_unk0x530c58) * (t * g_unk0x531564);
-		offset.m_x = (g_unk0x531560 * cos(angle)) * t;
-		offset.m_z = (g_unk0x531560 * sin(angle)) * t;
+		offset.m_x = BrickCos(angle) * g_unk0x531560 * t;
+		offset.m_z = BrickSin(angle) * g_unk0x531560 * t;
 		float half = angle * t * 0.5f;
 		sQuat spin;
-		spin.m_x = 0.0f;
-		spin.m_y = sin(half);
-		spin.m_z = 0.0f;
-		spin.m_w = cos(half);
-		pos.m_x = pos.m_x + offset.m_x;
-		pos.m_y = pos.m_y + offset.m_y;
-		pos.m_z = pos.m_z + offset.m_z;
+		*(sVec3*) &spin = sVec3C(0.0f, BrickSin(half), 0.0f);
+		spin.m_w = BrickCos(half);
+		pos.m_x = offset.m_x + pos.m_x;
+		pos.m_y = offset.m_y + pos.m_y;
+		pos.m_z = offset.m_z + pos.m_z;
 		spin.FUN_004a5500(rot);
 		rot = spin;
-		self->SetPos(&pos);
-		self->SetRot(&rot);
+		((cMobileBody*) ((char*) this + 0x58))->SetPos(&pos);
+		((cMobileBody*) ((char*) this + 0x58))->SetRot(&rot);
 		g_unk0x55449c->m_unk0x60->FUN_0047ac40(&pos);
 		return 1;
 	}
