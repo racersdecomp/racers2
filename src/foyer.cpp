@@ -407,9 +407,10 @@ int cUnk0x55447c::VTable0x18(float p_time)
 			return 1;
 		}
 
-		g_unk0x554458 = g_unk0x53e3c0->m_unk0x0c;
+		int next = g_unk0x53e3c0->m_unk0x0c;
 		g_unk0x554450 = 2;
 		g_unk0x554454 = 0;
+		g_unk0x554458 = next;
 	}
 
 	return 1;

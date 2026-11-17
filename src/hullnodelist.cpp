@@ -44,27 +44,33 @@ int cUnk0x4fa5e0::FUN_004fa670(int p_dst, int* p_size, int p_arg)
 {
 	int dst = p_dst;
 
-	if (m_unk0x10) {
-		int count = m_unk0x08 * 0x30;
-		COPY_ASM(dst, m_unk0x00, count, copy0);
-		dst += count;
-		*p_size += count;
+	if (!m_unk0x10) {
+		return dst;
+	}
 
-		count = m_unk0x08 * 4;
-		COPY_ASM(dst, m_unk0x04, count, copy1);
-		dst += count;
-		*p_size += count;
+	int count;
+	const void* src;
+	count = m_unk0x08 * 0x30;
+	src = m_unk0x00;
+	COPY_VARS(dst, src, count, copy0);
+	dst += count;
+	*p_size += count;
 
-		count = m_unk0x10 * 4;
-		COPY_ASM(dst, m_unk0x0c, count, copy2);
-		dst += count;
-		*p_size += count;
+	count = m_unk0x08 * 4;
+	src = m_unk0x04;
+	COPY_VARS(dst, src, count, copy1);
+	dst += count;
+	*p_size += count;
 
-		for (int i = 0; i < m_unk0x10; i++) {
-			int nodeSize;
-			dst = m_unk0x0c[i]->FUN_004fab00(dst, &nodeSize, p_arg);
-			*p_size += nodeSize;
-		}
+	count = m_unk0x10 * 4;
+	src = m_unk0x0c;
+	COPY_VARS(dst, src, count, copy2);
+	dst += count;
+	*p_size += count;
+
+	for (int i = 0; i < m_unk0x10; i++) {
+		dst = m_unk0x0c[i]->FUN_004fab00(dst, &count, p_arg);
+		*p_size += count;
 	}
 
 	return dst;

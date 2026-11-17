@@ -868,17 +868,12 @@ void cGfMenuB::FUN_00419520(float p_time)
 				cMenuItem* it = *item;
 				if (it && it->m_active && it->m_unk0x1c) {
 					count++;
-					(*box)->FUN_00417e40(1, it);
-					box++;
+					(*box++)->FUN_00417e40(1, it);
 				}
 				item++;
 			}
-			if (count < 6) {
-				cGfTipBox** rest = &m_boxes[count];
-				for (int n = 6 - count; n; n--) {
-					(*rest)->FUN_00418260();
-					rest++;
-				}
+			for (; count <= 5; count++) {
+				m_boxes[count]->FUN_00418260();
 			}
 		}
 		if (menu->m_target != m_lastState) {
@@ -890,25 +885,27 @@ void cGfMenuB::FUN_00419520(float p_time)
 			}
 		}
 		int kind = m_boxes[2]->m_kind;
-		if (menu->m_unk0x208 == 0) {
-			if (kind != -1) {
-				m_boxes[2]->FUN_00418260();
+		if (menu->m_unk0x208 != 0) {
+			if (kind == -1) {
+				m_boxes[2]->FUN_00417e40(2, (void*) menu->m_unk0x20c);
 			}
 		}
-		else if (kind == -1) {
-			m_boxes[2]->FUN_00417e40(2, (void*) menu->m_unk0x20c);
+		else if (kind != -1) {
+			m_boxes[2]->FUN_00418260();
 		}
 		cTextPair* pair = g_unk0x554470->m_unk0x8c;
 		cGfTipBox* box1 = m_boxes[1];
 		kind = box1->m_kind;
-		if (pair->m_texts[0] == 0) {
+		if (pair->m_texts[0] != 0) {
+			if (kind == -1) {
+				box1->FUN_00417e40(3, pair);
+			}
+		}
+		else {
 			int phase = box1->m_phase;
 			if (kind != -1 && phase != 1 && phase != 2) {
 				box1->FUN_00418230();
 			}
-		}
-		else if (kind == -1) {
-			box1->FUN_00417e40(3, pair);
 		}
 		cGfTipBox** box = m_boxes;
 		for (int n = 6; n; n--) {

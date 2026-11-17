@@ -371,36 +371,33 @@ static inline char FUN_inline_ToUpper(char p_c)
 	return p_c;
 }
 
+static inline int FUN_inline_NameEq(const char* p_a, const char* p_b)
+{
+	for (int j = 0; j < 0x80; j++) {
+		if (FUN_inline_ToUpper(p_a[j]) != FUN_inline_ToUpper(p_b[j])) {
+			return 0;
+		}
+		if (p_a[j] == 0) {
+			break;
+		}
+	}
+	return 1;
+}
+
 // FUNCTION: LEGORACERS2 0x47f820
 cCutscene* FUN_0047f820(const char* p_name)
 {
-	const char* name = p_name;
-	if (*name == '\0') {
+	if (*p_name == '\0') {
 		return 0;
 	}
 
-	for (p_name = (const char*) 0; (int) p_name < g_unk0x572f80; p_name++) {
-		int i = (int) p_name;
-		const char* b = g_unk0x572e1c[i]->m_name.m_name;
-		int j = 0;
-		while (1) {
-			char a = name[j];
-			char cb = *b;
-			if (FUN_inline_ToUpper(a) != FUN_inline_ToUpper(cb)) {
-				break;
-			}
-			if (a == 0) {
-				return g_unk0x572e1c[i];
-			}
-			j++;
-			b++;
-			if (j >= 0x80) {
-				break;
-			}
+	for (int i = 0; i < g_unk0x572f80; i++) {
+		if (FUN_inline_NameEq(p_name, g_unk0x572e1c[i]->m_name.m_name)) {
+			return g_unk0x572e1c[i];
 		}
 	}
 
-	cCutscene* scene = new cCutscene((sFileName*) name);
+	cCutscene* scene = new cCutscene((sFileName*) p_name);
 	scene->m_flags |= 0x400000;
 	scene->FUN_004a2f10();
 	if ((scene->m_flags & 4) != 4) {
@@ -417,23 +414,8 @@ void FUN_0047f910(const char* p_name)
 {
 	if (*p_name != '\0') {
 		cCutscene* scene = g_unk0x572e1c[g_unk0x572f80 - 1];
-		int j = 0;
-		while (1) {
-			char a = p_name[j];
-			char b = scene->m_name.m_name[j];
-			if (FUN_inline_ToUpper(a) != FUN_inline_ToUpper(b)) {
-				if (cMemManager::GetInstance()->m_unk0x0c == 0) {
-					return;
-				}
-				break;
-			}
-			if (a == 0) {
-				break;
-			}
-			j++;
-			if (j >= 0x80) {
-				break;
-			}
+		if (!FUN_inline_NameEq(p_name, scene->m_name.m_name) && cMemManager::GetInstance()->m_unk0x0c == 0) {
+			return;
 		}
 
 		scene->FUN_004a2fe0();

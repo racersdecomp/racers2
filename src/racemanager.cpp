@@ -149,7 +149,8 @@ int sUnk0x554474::VTable0x18(float p_time)
 
 	switch (m_state) {
 	case 0: {
-		g_unk0x5544a0->m_unk0x58->FUN_00478dd0(2, g_k0x52f73c);
+		float fade = g_k0x52f73c;
+		g_unk0x5544a0->m_unk0x58->FUN_00478dd0(2, fade);
 		sGameState* gs = g_unk0x53e3c0;
 		int kind = gs->m_unk0x08;
 		m_unk0x64->m_laps = gs->m_unk0x14;
@@ -168,12 +169,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 		int v = m_unk0x60;
 		FUN_inline_GetFrameTimer()->FUN_004a3810(v);
 		g_unk0x5543f8.FUN_004086e0();
-		if (m_unk0x60 == 0 && g_unk0x53e3c0->m_unk0x08 != 8) {
-			FUN_0040eb00(0);
-		}
-		else {
-			FUN_0040eb00(1);
-		}
+		FUN_0040eb00(m_unk0x60 != 0 || g_unk0x53e3c0->m_unk0x08 == 8);
 
 		if (g_unk0x53e3c0->m_unk0x00 == 2) {
 			g_unk0x549fbc->VTable0x84(1);
@@ -192,8 +188,9 @@ int sUnk0x554474::VTable0x18(float p_time)
 
 		FUN_004af2f0(1)->VTable0x2c(0);
 		g_unk0x5543f8.FUN_0040a290(1, (g_unk0x53e3c0->m_unk0x10 != 5 ? -2 : 0) + 3);
-		m_unk0x6c->m_state = 0;
-		m_unk0x6c->m_time = 0;
+		cStartLightsManager* lights = m_unk0x6c;
+		lights->m_state = 0;
+		lights->m_time = 0;
 		m_state = 1;
 		m_time = 0;
 		m_unk0x64->FUN_004bc700();
@@ -209,8 +206,8 @@ int sUnk0x554474::VTable0x18(float p_time)
 
 			m_unk0x64->FUN_004bc700();
 			m_unk0x64->FUN_004bc760();
-			m_time = 0;
 			m_state = (g_unk0x53e3c0->m_unk0x08 == 8) + 2;
+			m_time = 0;
 			g_unk0x5543f8.FUN_0040a290(1, (g_unk0x53e3c0->m_unk0x10 != 5 ? -2 : 0) + 4);
 			return 1;
 		}
@@ -220,7 +217,8 @@ int sUnk0x554474::VTable0x18(float p_time)
 		sGameState* gs = g_unk0x53e3c0;
 		if (gs->m_unk0x08 == 5 && (FUN_inline_RaceState(0)->m_flags & 4) != 0) {
 			float time = FUN_inline_RaceState(0)->m_unk0x40->m_unk0x6c;
-			sTableEntry* entry = g_unk0x53e3bc->FUN_inline_Records()->FUN_0040afc0(gs->m_unk0x0c, gs->m_unk0x10);
+			sGameSettings* st = g_unk0x53e3bc;
+			sTableEntry* entry = st->FUN_inline_Records()->FUN_0040afc0(gs->m_unk0x0c, gs->m_unk0x10);
 			float best = ((float*) entry)[5];
 			if (best < 0.0f || time < best) {
 				sTableEntry copy;
@@ -255,19 +253,17 @@ int sUnk0x554474::VTable0x18(float p_time)
 			}
 		}
 
-		if (g_unk0x53e3c0->m_numPlayers > 0) {
-			if (count != 0) {
-				if (m_unk0x60 == 0) {
-					return 1;
-				}
+		if (count != 0) {
+			if (m_unk0x60 == 0) {
+				return 1;
+			}
 
-				if (g_unk0x554470->FUN_00429060(0xffffffff) == 0) {
-					return 1;
-				}
+			if (g_unk0x554470->FUN_00429060(0xffffffff) == 0) {
+				return 1;
+			}
 
-				if (g_unk0x5543f8.m_unk0xd8 != 0 && g_unk0x5543f8.m_unk0xd8->m_active != 0) {
-					return 1;
-				}
+			if (g_unk0x5543f8.m_unk0xd8 != 0 && g_unk0x5543f8.m_unk0xd8->m_active != 0) {
+				return 1;
 			}
 		}
 
@@ -293,7 +289,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 			m_unk0x70 = (sUnk0x554474Sub0x70*) g_unk0x554470->FUN_0042a7e0();
 		}
 
-		if (g_unk0x53e3c0->m_unk0x00 == 2 && g_unk0x53e3c0->m_numPlayers > 0) {
+		if (g_unk0x53e3c0->m_unk0x00 == 2) {
 			for (i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
 				FUN_inline_Racer(i)->FUN_00449640(2);
 				if (FUN_inline_Session()->m_mode == 1) {
@@ -333,7 +329,8 @@ int sUnk0x554474::VTable0x18(float p_time)
 		if (done != 0 || over != 0) {
 			m_time = 0;
 			m_state = 9;
-			g_unk0x5544a0->m_unk0x58->FUN_00478dd0(3, g_k0x52f738);
+			float fade = g_k0x52f738;
+			g_unk0x5544a0->m_unk0x58->FUN_00478dd0(3, fade);
 			g_unk0x5544c0->FUN_00406d60();
 			return 1;
 		}
@@ -397,8 +394,9 @@ int sUnk0x554474::VTable0x18(float p_time)
 		if (m_unk0x74->FUN_004801c0() == 0) {
 			g_unk0x554480->FUN_00433090();
 			for (i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
-				FUN_inline_Racer(i)->FUN_004496a0(1);
-				FUN_inline_Racer(i)->FUN_0044a550(1);
+				cAIObject* racer = FUN_inline_Racer(i);
+				racer->FUN_004496a0(1);
+				racer->FUN_0044a550(1);
 			}
 
 			if (g_unk0x554484->FUN_004117a0() != 0) {

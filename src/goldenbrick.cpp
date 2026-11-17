@@ -344,8 +344,8 @@ void cGoldenBrick::VTable0x34(int p_a)
 			int age = (*p)->m_unk0x4c;
 			if (age > 0) {
 				sColorBGRA color = *(sColorBGRA*) &(*p)->m_unk0x0c;
-				float* table = FUN_inline_SineTable();
-				unsigned int alpha = FUN_inline_ClampByte(FUN_inline_FloatToInt(table[(age >> 16) & 0xff] * 255.0f));
+				int index = (age >> 16) & 0xff;
+				unsigned int alpha = FUN_inline_ClampByte(FUN_inline_FloatToInt(FUN_inline_SineTable()[index] * 255.0f));
 				color.FUN_inline_Scale(alpha);
 				(*p)->m_unk0x1c = *(unsigned int*) &color;
 				FUN_inline_EffectView()->VTable0x148(*p);

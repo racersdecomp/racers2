@@ -475,6 +475,7 @@ void cNetwork::FUN_004b1f80()
 int cNetwork::FUN_004b1fa0(int p_provider, int p_count, char** p_values)
 {
 	char text[0x104];
+	int value;
 
 	if (p_provider >= m_numProviders) {
 		return 0;
@@ -498,27 +499,27 @@ int cNetwork::FUN_004b1fa0(int p_provider, int p_count, char** p_values)
 		return 0;
 	}
 
-	int i = 0;
-	if (0 < provider->m_numParams) {
-		sNetAddrParam* param = provider->m_params;
-		int offset = 0;
-		do {
-			switch (*(int*) ((char*) provider->m_params + offset + 0x200)) {
-			case 1:
-				strcpy(text, *p_values);
-				break;
-			case 2:
-				atoi(*p_values);
-				break;
-			case 3:
-				if (atoi(*p_values) >= m_numDevices) {
-					return 0;
-				}
+	int i;
+	for (i = 0; i < provider->m_numParams; i++) {
+		switch (provider->m_params[i].m_type) {
+		case 1:
+			strcpy(text, p_values[i]);
+			break;
+		case 2:
+			atol(p_values[i]);
+			break;
+		case 3:
+			if (atol(p_values[i]) >= m_numDevices) {
+				return 0;
 			}
-			i++;
-			offset += sizeof(sNetAddrParam);
-			p_values++;
-		} while (i < provider->m_numParams);
+			break;
+		case 4:
+		case 5:
+			// match-only: the original's jump table has entries for 4 and 5 that reach the loop
+			// end; their bodies left no code (a dead store reproduces that, an empty case is dropped).
+			value = 0;
+			break;
+		}
 	}
 	return 1;
 }

@@ -29,6 +29,12 @@ struct sBhStaticVec {
 	float m_z;
 };
 
+// A packed colour given by one constant.
+struct sBhStaticColour {
+	sBhStaticColour(unsigned int p_c) : m_c(p_c) {}
+	unsigned int m_c;
+};
+
 // GLOBAL: LEGORACERS2 0x533554
 const float g_unk0x533554 = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x533564
@@ -72,8 +78,9 @@ float g_unk0x573790 = g_unk0x53356c - 1.0f;
 // GLOBAL: LEGORACERS2 0x5736f8
 sBhStaticVec g_unk0x5736f8(0.0f, 0.3f, -2.2f);
 
+// The exhaust's colour: a constructed object (the initialiser at 0x481740 stores it).
 // GLOBAL: LEGORACERS2 0x5737b4
-unsigned int g_unk0x5737b4 = 0xfff88328;
+sBhStaticColour g_unk0x5737b4 = sBhStaticColour(0xfff88328);
 
 // Description of the weapon object ("Weapon slizer": the name was copied from the slizer disk's).
 // GLOBAL: LEGORACERS2 0x573580
@@ -232,9 +239,20 @@ void cBloodhound::VTable0x58(int p_a)
 	m_unk0x1e8 = -1;
 }
 
+static inline float FUN_inline_BhLen3(float p_x, double p_y, double p_z)
+{
+	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
+}
+
+static inline float FUN_inline_BhLen(const sVec3& p_v)
+{
+	return FUN_inline_BhLen3(p_v.m_x, p_v.m_y, p_v.m_z);
+}
+
 // FUNCTION: LEGORACERS2 0x4821d0
 void cBloodhound::VTable0x5c()
 {
+	((cGameManager*) this)->FUN_00479030(); // the shared empty function (D4)
 	m_unk0x184 = 4;
 	if ((m_flags & 8) != 0) {
 		m_flags &= ~8;
@@ -252,21 +270,20 @@ void cBloodhound::VTable0x5c()
 	m_unk0x1f4 = 0;
 	cGeneralMobile* kart = BhField<cGeneralMobile*>(m_unk0x190, 0x1e8);
 	m_unk0xc0 = kart->m_unk0xc0;
-	float* matrix = (float*) kart->GetMatrix();
-	m_unk0x1dc.m_x = matrix[1];
-	m_unk0x1dc.m_y = matrix[4];
-	m_unk0x1dc.m_z = matrix[7];
-	m_unk0x4dc = (float) sqrt(m_unk0xc0.m_z * m_unk0xc0.m_z + m_unk0xc0.m_y * m_unk0xc0.m_y + m_unk0xc0.m_x * m_unk0xc0.m_x);
+	sMatrix33* matrix = kart->GetMatrix();
+	m_unk0x1dc.m_x = matrix->FUN_inline_Get(1);
+	m_unk0x1dc.m_y = matrix->FUN_inline_Get(4);
+	m_unk0x1dc.m_z = matrix->FUN_inline_Get(7);
+	float speed = FUN_inline_BhLen(m_unk0xc0);
+	m_unk0x4dc = speed;
 	SetRot(kart->GetRot());
 	m_matrix.FUN_004a4d30(&m_rot);
 	SetPos(((cWeaponOwner*) m_unk0x190)->VTable0x54());
 	{
-		sFlareDesc flare;
-		flare.m_pos.m_x = g_unk0x5736f8.m_x;
-		flare.m_pos.m_y = g_unk0x5736f8.m_y;
-		flare.m_pos.m_z = g_unk0x5736f8.m_z;
-		flare.m_attach = this;
 		cUnk0x477170* list = g_unk0x55449c->m_unk0x84;
+		sFlareDesc flare;
+		flare.m_attach = this;
+		flare.m_pos = *(sVec3*) &g_unk0x5736f8;
 		int handle = list->FUN_00477170(&flare);
 		m_unk0x1e8 = handle;
 		if (handle != -1) {
@@ -490,7 +507,7 @@ void cBloodhound::FUN_004aa790()
 		float scaled = m_unk0x1f0 * 255.0f;
 		sQuat rot = placement->m_rot;
 		unsigned char cb[4];
-		*(unsigned int*) cb = g_unk0x5737b4;
+		*(unsigned int*) cb = g_unk0x5737b4.m_c;
 		unsigned int alpha = FUN_inline_FloatToInt(scaled);
 		if (alpha & 0x80000000) {
 			alpha = 0;
