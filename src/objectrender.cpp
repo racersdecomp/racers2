@@ -218,15 +218,17 @@ static inline void FUN_inline_FlushCache(int p_index)
 	}
 }
 
-// match-only: the bar edges are written through one-float temporaries (orig: temp slot + dword copy).
-struct sBarEdge {
-	sBarEdge(float p_x) : m_x(p_x) {}
+// Sets the same sampler mode on texture stages 2, 1 and 0.
+static inline void FUN_inline_SetSamplers(int p_mode, int p_value)
+{
+	RENDER_DISPLAY->VTable0x094(2, p_mode, p_value);
+	RENDER_DISPLAY->VTable0x094(1, p_mode, p_value);
+	RENDER_DISPLAY->VTable0x094(0, p_mode, p_value);
+}
 
-	float m_x;
-};
-
-// Debug display of the application (cApp::VTable0x34): a strip of 32 bars (VTable0x094 selects the
-// sampler states per bar) and a ring of colour bars over the view.
+// Debug display of the application (cApp::VTable0x34): a column of 32 bars down the left edge
+// (VTable0x094 selects the sampler states per bar) and a ring of colour bars over the view.
+// REAL BUG fixed (b131): the bars' y extents go to m_rect[0].m_y / m_rect[1].m_y (we wrote the clip x).
 static inline void FUN_DrawDebugBars()
 {
 	int i;
@@ -235,33 +237,24 @@ static inline void FUN_DrawDebugBars()
 	sModelMeshLayers state;
 	sSpriteTexEntry texture;
 
+	state.FUN_inline_Reset(1);
+	state.FUN_inline_AddLayer(0, -1, 0, 0);
 	texture.m_texture = -1;
 	texture.m_uv[0] = sVec2(0.0f, 0.0f);
 	texture.m_uv[1] = sVec2(1.0f, 1.0f);
-	state.m_count = 1;
-	state.m_mask = 1;
-	state.m_layers[0].m_unk0x00 = 0;
-	state.m_layers[0].m_unk0x04.m_unk0x00 = -1;
-	state.m_layers[0].m_unk0x04.m_unk0x02 = 0;
-	state.m_layers[0].m_unk0x04.m_unk0x03 = 0;
 	*(sSpriteTexEntry*) &quad.m_texture = texture;
+	quad.m_unk0x44 = 0;
 	quad.m_color = 0xffffffff;
 
 	RENDER_DISPLAY->VTable0x098(0);
 	for (i = 0; i < 32; i++) {
-		*(sBarEdge*) &quad.m_rect[0].m_x = sBarEdge(0.0f);
-		*(sBarEdge*) &quad.m_rect[1].m_x = sBarEdge(0.02349624f);
-		*(sBarEdge*) &quad.m_clip[0].m_x = sBarEdge((float) i * 0.03125f);
-		*(sBarEdge*) &quad.m_clip[1].m_x = sBarEdge((float) (i + 1) * 0.03125f);
-		RENDER_DISPLAY->VTable0x094(2, 2, i);
-		RENDER_DISPLAY->VTable0x094(1, 2, i);
-		RENDER_DISPLAY->VTable0x094(0, 2, i);
+		quad.m_rect[0] = sVec2(0.0f, (float) i * 0.03125f);
+		quad.m_rect[1] = sVec2(0.02349624f, (float) (i + 1) * 0.03125f);
+		FUN_inline_SetSamplers(2, i);
 		RENDER_DISPLAY->VTable0x0f4(&quad, (sTexSet*) &state);
 	}
 
-	RENDER_DISPLAY->VTable0x094(2, 0, i);
-	RENDER_DISPLAY->VTable0x094(1, 0, i);
-	RENDER_DISPLAY->VTable0x094(0, 0, i);
+	FUN_inline_SetSamplers(0, i);
 
 	quad.m_rect[0] = sVec2(0.0f, 0.0f);
 	quad.m_rect[1] = sVec2(1.0f, 1.0f);
