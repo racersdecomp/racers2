@@ -187,6 +187,15 @@ void cFxBurst::VTable0x14()
 	m_count = 0;
 }
 
+struct sFxVec : sVec3 {
+	sFxVec(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x4714d0
 int cFxBurst::VTable0x04()
 {
@@ -203,21 +212,10 @@ int cFxBurst::VTable0x04()
 	}
 
 	sUnk0x67a318Node** p = m_nodes;
-	for (int i = 0; i < m_count; i++) {
-		sUnk0x67a318Node* node = *p++;
-		float x = node->m_unk0x10.m_x;
-		node->m_unk0x10.m_x = x + node->m_unk0x00.m_x;
-		node->m_unk0x10.m_y = node->m_unk0x00.m_y + node->m_unk0x10.m_y;
-		node->m_unk0x10.m_z = node->m_unk0x00.m_z + node->m_unk0x10.m_z;
-		node = p[-1];
-		node->m_unk0x00.m_x = node->m_unk0x00.m_x * 0.99f;
-		node->m_unk0x00.m_y = node->m_unk0x00.m_y * 0.99f;
-		node->m_unk0x00.m_z = node->m_unk0x00.m_z * 0.99f;
-		node = p[-1];
-		float y = node->m_unk0x00.m_y - 0.0005f;
-		*(volatile int*) &node->m_unk0x00.m_x = *(volatile int*) &node->m_unk0x00.m_x;
-		*(volatile int*) &node->m_unk0x00.m_z = *(volatile int*) &node->m_unk0x00.m_z;
-		node->m_unk0x00.m_y = y;
+	for (int i = 0; i < m_count; i++, p++) {
+		(*p)->m_unk0x10 += (*p)->m_unk0x00;
+		(*p)->m_unk0x00 *= 0.99f;
+		(*p)->m_unk0x00 -= sFxVec(0.0f, 0.0005f, 0.0f);
 	}
 
 	m_phase = m_phaseStep + m_phase;
@@ -435,15 +433,6 @@ int cFxTrail::VTable0x04()
 
 	return 1;
 }
-
-struct sFxVec : sVec3 {
-	sFxVec(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
 
 // The ring centre: the 12 bytes after the 24 quads (0xa88), written by 0x471f40.
 #define FX_TRAIL_POS (*(sVec3*) ((char*) this + 0xa88))
@@ -663,7 +652,7 @@ int cFxHosted::VTable0x04()
 	}
 
 	float fadeStart = m_unk0x1c4 - 60.0f;
-	if (fadeStart < age) {
+	if (age > fadeStart) {
 		*(float*) &m_host->m_unk0x184 = (age - fadeStart) * 0.016666668f;
 	}
 

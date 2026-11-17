@@ -48,7 +48,6 @@ float g_unk0x572a40 = 1.0f / g_unk0x5331a4;
 // FUNCTION: LEGORACERS2 0x47b590
 cUnk0x572748* cUnk0x572748::FUN_0047b590()
 {
-	// GLOBAL: LEGORACERS2 0x572748
 	static cUnk0x572748 s_instance;
 	return &s_instance;
 }

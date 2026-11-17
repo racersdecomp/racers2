@@ -105,9 +105,7 @@ void cWeaponPickup::FUN_004a2f10()
 		m_child = new cGeneralMobile(8, (sGeneralMobileDesc*) &g_unk0x575920);
 		m_child->m_flags |= 0x400000;
 		cSoundManager* sound = FUN_004af2f0(1);
-		// GLOBAL: LEGORACERS2 0x575a18
 		static sName24 s_name = sName24("Rev");
-		// GLOBAL: LEGORACERS2 0x575a30
 		static sFileName s_file = sFileName("Game Data\\sounds\\common\\weppick.vag");
 		sSoundDesc desc(m_name, s_name, s_file);
 		sound->VTable0x34(&desc, this, zero);

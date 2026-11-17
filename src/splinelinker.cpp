@@ -96,8 +96,9 @@ void cSplineLinker::FUN_004a2f10()
 			sVec3 pos = m_target->m_desc->m_placement.m_pos;
 			sVec3 out;
 			spline->FUN_004d0f60(&out, 0, 0);
-			pos -= out;
-			m_unk0xb4 = pos;
+			sVec3 d = pos;
+			d -= out;
+			m_unk0xb4 = d;
 			return;
 		}
 

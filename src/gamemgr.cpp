@@ -752,10 +752,10 @@ char* cGameManager::FUN_00408910(int p_level)
 		}
 	}
 
-	// GLOBAL: LEGORACERS2 0x55e108
+	// static local at 0x55e108 (not a reccmp GLOBAL: D8)
 	// ?$S34@?8??FUN_00408910@cGameManager@@QAEPADH@Z@4EA
 
-	// GLOBAL: LEGORACERS2 0x55e060
+	// static local at 0x55e060 (not a reccmp GLOBAL: D8)
 	// ?s_path@?8??FUN_00408910@cGameManager@@QAEPADH@Z@4UsFileName@@A
 	static sFileName s_path;
 	sprintf(s_path.m_name, "Game Data\\Saved Worlds\\%s.wrl", name);

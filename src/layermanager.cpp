@@ -37,7 +37,6 @@ void cUnk0x534b18::FUN_004a2f10()
 	while (file.FUN_004a2290(&header, 0x20, 0)) {
 		file.FUN_004a2290(&size, 4, 1);
 
-		// GLOBAL: LEGORACERS2 0x67dd10
 		static sObjectDesc* s_buffer = (sObjectDesc*) cMemManager::GetInstance()->Alloc(
 			0x20000,
 			"Load Temp Buffer this memory can be reclaimed with double ended memory system"

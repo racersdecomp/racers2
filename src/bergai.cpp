@@ -255,7 +255,7 @@ void cBergAIObject::FUN_0043e770()
 	voice->m_unk0x00 = 1;
 	cSoundManager* sound = FUN_004af2f0(1);
 	sName24* owner = &m_body->m_name;
-	// GLOBAL: LEGORACERS2 0x56cfd8
+	// static local at 0x56cfd8 (not a reccmp GLOBAL: D8)
 	static sSoundDesc s_desc(*owner, "Thud", "game data\\sounds\\footstep\\grass07.vag");
 	sound->VTable0x34(&s_desc, m_body, 0);
 	voice->m_voice = sound->VTable0x44(m_body, &sName24("Thud"));
