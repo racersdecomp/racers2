@@ -335,25 +335,25 @@ void cDisplay::VTable0x0c8(int p_mode)
 		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
 		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
 		break;
-	case 2:
-		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ONE);
-		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCCOLOR);
-		break;
 	case 3:
 		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
 		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_ONE);
 		break;
+	case 2:
+		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ONE);
+		goto dest; // match-only: the original has ONE inline copy of the INVSRCCOLOR store for cases 2 and 6 (11 inline sites, no budget cut)
 	case 4:
 		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ONE);
 		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_ONE);
 		break;
+	case 6:
+		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ZERO);
+	dest:
+		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCCOLOR);
+		break;
 	case 5:
 		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ZERO);
 		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
-		break;
-	case 6:
-		SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ZERO);
-		SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCCOLOR);
 		break;
 	}
 	SetRenderState(D3DRS_ALPHABLENDENABLE, 1);
