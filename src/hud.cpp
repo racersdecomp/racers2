@@ -1179,10 +1179,10 @@ void cHud::FUN_004307a0()
 	sHudRacer* finisher;
 	unsigned short* name;
 	for (int i = 0; i < count; i++) {
-		cHudCar** car = ((cHudCar**) g_unk0x53e3c0->m_players);
-		for (int n = 0; n < count; n++, car++) {
-			cHudCar* c = *car;
-			sHudRacer* racer = table->FUN_inline_Find((cGeneralMobile*) c->m_unk0x1e8);
+		for (int n = 0; n < count; n++) {
+			cHudCar* c = ((cHudCar**) g_unk0x53e3c0->m_players)[n];
+			cGeneralMobile* mob = (cGeneralMobile*) c->m_unk0x1e8;
+			sHudRacer* racer = table->FUN_inline_Find(mob);
 			if (racer->m_place == i + 1) {
 				finisher = racer;
 				name = g_unk0x5544b0->FUN_inline_GetPlayerName(g_unk0x5544b0->FUN_inline_FindPlayer(c->m_unk0x5c));

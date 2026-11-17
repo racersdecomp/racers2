@@ -223,7 +223,8 @@ int cUnk0x55447c::VTable0x18(float p_time)
 		g_unk0x554480->FUN_00433050((cHudCar*) m_unk0x64);
 		FUN_0043ac30(1);
 		m_unk0x150 = 0;
-		int scene = g_unk0x554484->FUN_00411a30(g_unk0x53e3c0->m_unk0x0c);
+		cSaveGame* save = g_unk0x554484;
+		int scene = save->FUN_00411a30(g_unk0x53e3c0->m_unk0x0c);
 		m_unk0x154 = scene;
 		if (scene != -1) {
 			if (scene == 0xc) {
@@ -367,27 +368,31 @@ int cUnk0x55447c::VTable0x18(float p_time)
 			return 1;
 		}
 		break;
-	case 4:
+	case 4: {
 		FUN_0043aa60();
 		g_unk0x53e3c0->m_unk0x08 = 6;
 		FUN_inline_Unk554470()->FUN_00428650();
-		g_unk0x554458 = g_unk0x53e3c0->m_unk0x0c;
+		int next = g_unk0x53e3c0->m_unk0x0c;
 		g_unk0x554450 = 2;
 		g_unk0x554454 = 0;
+		g_unk0x554458 = next;
 		return 1;
+	}
 	case 5:
 		FUN_0043aa60();
 		g_unk0x554484->FUN_00411db0(m_unk0xe0);
 		m_unk0xe0 = -1;
 		return 1;
-	case 6:
+	case 6: {
 		FUN_0043aa60();
 		g_unk0x53e3c0->m_unk0x08 = 4;
 		FUN_inline_Unk554470()->FUN_00428650();
-		g_unk0x554458 = g_unk0x53e3c0->m_unk0x0c;
+		int next = g_unk0x53e3c0->m_unk0x0c;
 		g_unk0x554450 = 2;
 		g_unk0x554454 = 0;
+		g_unk0x554458 = next;
 		return 1;
+	}
 	case 7: {
 		unsigned int buttons = FUN_inline_Unk554470()->m_unk0x78->FUN_0042b330() & 0x202;
 		m_unk0x158 = m_unk0x158 - p_time;
@@ -395,7 +400,6 @@ int cUnk0x55447c::VTable0x18(float p_time)
 			g_unk0x554490->FUN_00460070();
 			FUN_0043aba0(0);
 			m_state = 1;
-			return 1;
 		}
 		break;
 	}

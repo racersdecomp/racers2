@@ -700,8 +700,8 @@ void cUnk0x67bafc::FUN_004d3f00(sVec3* p_pos)
 {
 	float px = m_invSizeX * p_pos->m_x;
 	float pz = m_invSizeZ * p_pos->m_z;
-	g_unk0x67b854 = this;
 	g_unk0x67b858 = m_terrain;
+	g_unk0x67b854 = this;
 	m_visibleCount = 0;
 	sOcclusionGrid* entry = m_invisible;
 	for (int i = 0; i < m_invisibleCount; i++, entry++) {
@@ -713,8 +713,10 @@ void cUnk0x67bafc::FUN_004d3f00(sVec3* p_pos)
 			g_unk0x67b85c = FUN_004d3e10(gx, gy);
 			for (int corner = 0; corner < 4; corner++) {
 				g_unk0x67ba70 = -2.1474836e+09f;
-				FUN_004f88f0(px, pz, (float) ((corner & 1) + gx) - px, (float) ((corner >> 1 & 1) + gy) - pz, m_width,
-					m_height, FUN_004d3e60);
+				sVec2 d;
+				d.m_x = (float) ((corner & 1) + gx) - px;
+				d.m_y = (float) ((corner >> 1 & 1) + gy) - pz;
+				FUN_004f88f0(px, pz, d.m_x, d.m_y, m_width, m_height, FUN_004d3e60);
 				if (g_unk0x67ba70 > top) {
 					break;
 				}
@@ -889,6 +891,13 @@ int cUnk0x67bafc::FUN_004d4520(float* p_box)
 
 // Sets up the camera frustum in terrain space and classifies the boxes of the top level (and
 // below, where they straddle a plane).
+// Sets a frustum's plane count and the end of its used normals.
+inline void FUN_inline_SetFrustumCount(sOcclusionFrustum* p_frustum, int p_count)
+{
+	p_frustum->m_count = p_count;
+	p_frustum->m_normalsEnd = &p_frustum->m_normals[p_count];
+}
+
 // FUNCTION: LEGORACERS2 0x4d46a0
 int cUnk0x67bafc::FUN_004d46a0(cCamera* p_camera)
 {
@@ -896,7 +905,7 @@ int cUnk0x67bafc::FUN_004d46a0(cCamera* p_camera)
 	int below = level - 1;
 	int width = m_width >> level;
 	int height = m_height >> level;
-	sOcclusionCell* cell = (sOcclusionCell*) ((char*) m_grid[level] + ((0 << (m_log2Width - level)) * 0x20));
+	sOcclusionCell* cell = FUN_inline_Cell(level, 0, 0);
 	sVec3 pos = p_camera->m_pos;
 	sMatrix33 camera;
 	camera.FUN_004a4d30(&p_camera->m_rot);
@@ -906,8 +915,7 @@ int cUnk0x67bafc::FUN_004d46a0(cCamera* p_camera)
 	product.FUN_004a4ea0(camera, m_matrix);
 
 	sOcclusionFrustum* dst = &m_frustum;
-	dst->m_count = 5;
-	dst->m_normalsEnd = &dst->m_normals[5];
+	FUN_inline_SetFrustumCount(&m_frustum, 5);
 	sOcclusionFrustum* src = (sOcclusionFrustum*) &p_camera->m_unk0x1d8[0];
 	for (int i = 0; i < dst->m_count; i++) {
 		sVec3 normal = src->m_normals[i];
@@ -1406,73 +1414,29 @@ int cUnk0x67bafc::FUN_004d5c30(int p_x, int p_y, float* p_out)
 // FUNCTION: LEGORACERS2 0x4d5cd0
 void sOcclusionCell::FUN_004d5cd0(float* p_out)
 {
-	float minX = m_centre.m_x - m_half.m_x;
-	float minY = m_centre.m_y - m_half.m_y;
-	float minZ = m_centre.m_z - m_half.m_z;
-	float maxX = m_half.m_x + m_centre.m_x;
-	float maxY = m_centre.m_y + m_half.m_y;
-	float maxZ = m_centre.m_z + m_half.m_z;
-	p_out[6] = minX;
-	p_out[7] = minY;
-	p_out[8] = minZ;
-	p_out[0x12] = minX;
-	p_out[0xf] = maxX;
-	p_out[0xc] = minX;
-	p_out[0x10] = maxY;
-	p_out[0] = minX;
-	p_out[0x11] = maxZ;
-	p_out[0x15] = maxX;
-	p_out[9] = maxX;
-	p_out[3] = maxX;
-	p_out[0x13] = maxY;
-	p_out[0x16] = maxY;
-	p_out[0xd] = maxY;
-	p_out[10] = minY;
-	p_out[4] = minY;
-	p_out[1] = minY;
-	p_out[0x14] = minZ;
-	p_out[0x17] = minZ;
-	p_out[0xb] = minZ;
-	p_out[0xe] = maxZ;
-	p_out[5] = maxZ;
-	p_out[2] = maxZ;
+	sVec3 lo = FUN_inline_Vec3(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
+	sVec3 hi = FUN_inline_Vec3(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);
+	((sVec3*) p_out)[2] = lo;
+	((sVec3*) p_out)[5] = hi;
+	p_out[0] = p_out[12] = p_out[18] = lo.m_x;
+	p_out[3] = p_out[9] = p_out[21] = hi.m_x;
+	p_out[13] = p_out[19] = p_out[22] = hi.m_y;
+	p_out[1] = p_out[4] = p_out[10] = lo.m_y;
+	p_out[11] = p_out[20] = p_out[23] = lo.m_z;
+	p_out[2] = p_out[5] = p_out[14] = hi.m_z;
 }
 
 // FUNCTION: LEGORACERS2 0x4d5da0
 void sOcclusionCell::FUN_004d5da0(float* p_out, float p_extraHeight)
 {
-	float minX = m_centre.m_x - m_half.m_x;
-	float minY = m_centre.m_y - m_half.m_y;
-	float minZ = m_centre.m_z - m_half.m_z;
-	float maxX = m_half.m_x + m_centre.m_x;
-	float centreY = m_centre.m_y;
-	float halfY = m_half.m_y;
-	float maxZ = m_centre.m_z + m_half.m_z;
-	p_out[0x15] = maxX;
-	p_out[9] = maxX;
-	p_out[0xf] = maxX;
-	p_out[3] = maxX;
-	p_out[0x12] = minX;
-	p_out[10] = minY;
-	p_out[0xc] = minX;
-	p_out[6] = minX;
-	p_out[0] = minX;
-	p_extraHeight = centreY + halfY + p_extraHeight;
-	p_out[4] = minY;
-	p_out[7] = minY;
-	p_out[1] = minY;
-	p_out[0x17] = minZ;
-	p_out[0x16] = p_extraHeight;
-	p_out[0x13] = p_extraHeight;
-	p_out[0x10] = p_extraHeight;
-	p_out[0xd] = p_extraHeight;
-	p_out[0xb] = minZ;
-	p_out[0x14] = minZ;
-	p_out[8] = minZ;
-	p_out[0x11] = maxZ;
-	p_out[0xe] = maxZ;
-	p_out[5] = maxZ;
-	p_out[2] = maxZ;
+	sVec3 lo = FUN_inline_Vec3(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
+	sVec3 hi = FUN_inline_Vec3(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);
+	p_out[0] = p_out[6] = p_out[12] = p_out[18] = lo.m_x;
+	p_out[3] = p_out[9] = p_out[15] = p_out[21] = hi.m_x;
+	p_out[1] = p_out[4] = p_out[7] = p_out[10] = lo.m_y;
+	p_out[13] = p_out[16] = p_out[19] = p_out[22] = hi.m_y + p_extraHeight;
+	p_out[8] = p_out[11] = p_out[20] = p_out[23] = lo.m_z;
+	p_out[2] = p_out[5] = p_out[14] = p_out[17] = hi.m_z;
 }
 
 // Saves the map: version 3, the size, the visibility data and the boxes of every level.

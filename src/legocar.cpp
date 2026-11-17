@@ -1647,6 +1647,13 @@ void cLegoCar::VTable0x54(float p_value)
 // GLOBAL: LEGORACERS2 0x5315a0
 const float g_unk0x5315a0 = 20.0f;
 
+// The same length idiom summing y and z first (0x444a00).
+// match-only: the double parameters reproduce the FPU copies; the real signature is unknown.
+inline float FUN_inline_CarLen3Yzx(float p_x, double p_y, double p_z)
+{
+	return (float) sqrt((p_y * p_y + p_z * p_z) + p_x * p_x);
+}
+
 // FUNCTION: LEGORACERS2 0x444a00
 void cLegoCarBody::FUN_00444a00(sLegoCarContact* p_contact, void* p_impact)
 {
@@ -1686,7 +1693,7 @@ void cLegoCarBody::FUN_00444a00(sLegoCarContact* p_contact, void* p_impact)
 	if ((g_unk0x554450 == 6 || speed >= g_unk0x5315a0) && g_unk0x554450 != 3 && FUN_inline_At<float>(this, 0x1d4) == 0.0f) {
 		sVec3 normal = p_contact->m_normal;
 		sVec3 vel = FUN_inline_At<sVec3>(this, 0xc0);
-		float len = (float) sqrt(vel.FUN_inline_LengthSq());
+		float len = FUN_inline_CarLen3Yzx(vel.m_x, vel.m_y, vel.m_z);
 		if (len >= 0.001f) {
 			normal.FUN_004a4c80();
 			float inv = 1.0f / len;
