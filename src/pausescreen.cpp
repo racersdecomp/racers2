@@ -160,7 +160,7 @@ struct sPauseSpriteDesc {
 	float m_v0;            // 0x34
 	float m_u1;            // 0x38
 	float m_v1;            // 0x3c
-	int m_unk0x40;         // 0x40
+	float m_unk0x40;       // 0x40 rotation (sOverlaySpriteDesc)
 	int m_unk0x44;         // 0x44
 	int m_mode;            // 0x48
 	int m_viewport;        // 0x4c

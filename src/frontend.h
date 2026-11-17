@@ -83,7 +83,7 @@ struct sFrontEndSpriteDesc {
 	unsigned int m_color;     // 0x28
 	cUnk0x40b840 m_texture;   // 0x2c
 	sFrontEndPoint m_uv[2];   // 0x30
-	int m_unk0x40;            // 0x40
+	float m_unk0x40;          // 0x40 rotation (sOverlaySpriteDesc)
 	int m_unk0x44;            // 0x44
 	int m_mode;               // 0x48
 	int m_viewport;           // 0x4c

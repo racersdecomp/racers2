@@ -41,7 +41,7 @@ struct sFadeSpriteDesc {
 	unsigned int m_color;  // 0x28
 	int m_texture;         // 0x2c
 	sFadeUv m_uv[1];        // 0x30
-	int m_unk0x40;         // 0x40
+	float m_unk0x40;       // 0x40 rotation (sOverlaySpriteDesc)
 	int m_unk0x44;         // 0x44
 	int m_unk0x48;         // 0x48
 	int m_unk0x4c;         // 0x4c
