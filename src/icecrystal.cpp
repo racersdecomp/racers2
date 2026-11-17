@@ -147,12 +147,9 @@ void cIceCrystal::FUN_004a2f10()
 		for (int i = 16; i != 0; i--) {
 			sIceVertex* v = shard->FUN_inline_Vertices();
 			shard->m_unk0x00.m_unk0x04 = 2;
-			v[0].m_u = 0.0f;
-			v[1].m_u = 1.0f;
-			v[1].m_v = 1.0f;
-			v[2].m_u = 1.0f;
-			v[2].m_v = 0.0f;
-			v[0].m_v = 1.0f;
+			*(sVec2*) &v[0].m_u = sVec2(0.0f, 1.0f);
+			*(sVec2*) &v[1].m_u = sVec2(1.0f, 1.0f);
+			*(sVec2*) &v[2].m_u = sVec2(1.0f, 0.0f);
 			v[0].m_color = color;
 			v[1].m_color = color;
 			v[2].m_color = color;
@@ -169,21 +166,13 @@ void cIceCrystal::FUN_004a2f10()
 			sIceShardDirs* dirs = g_unk0x5741c0;
 
 			for (int i = 16; i != 0; i--) {
-				dirs->m_v[0].m_x = 0.0f;
-				dirs->m_v[0].m_y = height;
-				dirs->m_v[0].m_z = 0.0f;
-				dirs->m_v[1].m_x = (float) cos(a) * g_unk0x533760;
-				dirs->m_v[1].m_y = 0.0f;
+				dirs->m_v[0] = sVec3C(0.0f, height, 0.0f);
+				dirs->m_v[1] = sVec3C((float) cos(a) * g_unk0x533760, 0.0f, (float) sin(a) * g_unk0x533760);
 				float b = a + step;
-				dirs->m_v[1].m_z = (float) sin(a) * g_unk0x533760;
-				dirs->m_v[2].m_x = (float) cos(b) * g_unk0x533760;
-				dirs->m_v[2].m_y = 0.0f;
-				dirs->m_v[2].m_z = (float) sin(b) * g_unk0x533760;
+				dirs->m_v[2] = sVec3C((float) cos(b) * g_unk0x533760, 0.0f, (float) sin(b) * g_unk0x533760);
 				float c = step * 0.5f + a;
-				dirs->m_v[3].m_x = (float) cos(c) * (g_unk0x533760 * 0.5f);
-				dirs->m_v[3].m_y = halfHeight;
+				dirs->m_v[3] = sVec3C((float) cos(c) * (g_unk0x533760 * 0.5f), halfHeight, (float) sin(c) * (g_unk0x533760 * 0.5f));
 				a = b;
-				dirs->m_v[3].m_z = (float) sin(c) * (g_unk0x533760 * 0.5f);
 				dirs++;
 			}
 		}
