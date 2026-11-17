@@ -277,7 +277,8 @@ int FUN_0045e520(sUnk0x4c06d0* p_material, int p_mode)
 		s_matrix.FUN_004a4f60(s_angles);
 		g_unk0x570c24 = g_unk0x570c24 + s_hueStep;
 		int scratch;
-		unsigned char* colour = g_renderer->FUN_004be460(&scratch, (int) (g_unk0x570c24 >> 16) % 360, 0x3ff, 0x3ff);
+		int hue = (int) (g_unk0x570c24 >> 16) % 360;
+		unsigned char* colour = g_renderer->FUN_004be460(&scratch, hue, 0x3ff, 0x3ff);
 		sFxRgba c;
 		c.m_r = colour[2];
 		c.m_g = colour[1];
