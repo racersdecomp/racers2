@@ -208,8 +208,8 @@ void cGmWorld::FUN_0049b2e0(const sName24& p_name)
 void cGmWorld::FUN_0049b340(float p_from, float p_to)
 {
 	int i;
-	cObject** src = m_objects;
 	cObject** dst = m_sortedObjects;
+	cObject** src = m_objects;
 
 	for (i = m_numObjects; i > 0; i--) {
 		*dst++ = *src++;

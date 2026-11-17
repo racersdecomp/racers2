@@ -1533,6 +1533,24 @@ void cGmObj0x90::FUN_00437400()
 	}
 }
 
+// Texture coordinates of one sprite, set through one pointer: the stores are then independent of each other for the
+// scheduler, as in the original (rule Q10). File-local so that no header changes (G10 ties in other units).
+inline void FUN_inline_SpriteUv(sHudSprite* p_sprite, float p_u0, float p_v0, float p_u1, float p_v1)
+{
+	p_sprite->m_uv[0].m_x = p_u0;
+	p_sprite->m_uv[0].m_y = p_v0;
+	p_sprite->m_uv[1].m_x = p_u1;
+	p_sprite->m_uv[1].m_y = p_v1;
+}
+
+inline void FUN_inline_SpriteFull(sHudSprite* p_sprite)
+{
+	p_sprite->m_uv[0].m_x = 0.0f;
+	p_sprite->m_uv[0].m_y = 1.0f;
+	p_sprite->m_uv[1].m_x = 1.0f;
+	p_sprite->m_uv[1].m_y = 0.0f;
+}
+
 // FUNCTION: LEGORACERS2 0x437430
 void cGmObj0x90::FUN_00437430(int p_world)
 {
@@ -1566,28 +1584,16 @@ void cGmObj0x90::FUN_00437430(int p_world)
 		for (int i = 0; i < 4; i++) {
 			name.m_name[len - 5] = (char) i + '1';
 			m_s[270 + i].m_tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
-			m_s[270 + i].m_uv[0].m_y = 1.0f;
-			m_s[270 + i].m_uv[0].m_x = 0.0f;
-			m_s[270 + i].m_uv[1].m_x = 1.0f;
-			m_s[270 + i].m_uv[1].m_y = 0.0f;
+			FUN_inline_SpriteFull(&m_s[270 + i]);
 		}
 
 		sprintf(name.m_name, "Game Data\\Frontend\\Frontend bits\\Loading Screens\\Loading bar %s.tga", world);
 		m_s[274].m_tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
-		m_s[274].m_uv[0].m_x = 0.00765625f;
-		m_s[274].m_uv[0].m_y = 0.9923437f;
-		m_s[274].m_uv[1].m_x = 0.46109375f;
-		m_s[274].m_uv[1].m_y = 0.02328125f;
+		FUN_inline_SpriteUv(&m_s[274], 0.00765625f, 0.9923437f, 0.46109375f, 0.02328125f);
 		m_s[275].m_tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
-		m_s[275].m_uv[0].m_x = 0.49203125f;
-		m_s[275].m_uv[0].m_y = 0.9923437f;
-		m_s[275].m_uv[1].m_x = 0.49234375f;
-		m_s[275].m_uv[1].m_y = 0.02328125f;
+		FUN_inline_SpriteUv(&m_s[275], 0.49203125f, 0.9923437f, 0.49234375f, 0.02328125f);
 		m_s[276].m_tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
-		m_s[276].m_uv[0].m_x = 0.5232813f;
-		m_s[276].m_uv[0].m_y = 0.9923437f;
-		m_s[276].m_uv[1].m_x = 0.9767187f;
-		m_s[276].m_uv[1].m_y = 0.02328125f;
+		FUN_inline_SpriteUv(&m_s[276], 0.5232813f, 0.9923437f, 0.9767187f, 0.02328125f);
 
 		const char* lang;
 		switch (g_unk0x53e3bc->m_language) {
@@ -1617,22 +1623,13 @@ void cGmObj0x90::FUN_00437430(int p_world)
 		}
 		sprintf(name.m_name, "Game Data\\Frontend\\Frontend bits\\Loading Screens\\Loading languages\\Loading word %s.tga", lang);
 		m_s[277].m_tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
-		m_s[277].m_uv[0].m_x = 0.0f;
-		m_s[277].m_uv[0].m_y = 1.0f;
-		m_s[277].m_uv[1].m_x = 1.0f;
-		m_s[277].m_uv[1].m_y = 0.0f;
+		FUN_inline_SpriteUv(&m_s[277], 0.0f, 1.0f, 1.0f, 0.0f);
 
 		sprintf(name.m_name, "Game Data\\Frontend\\Frontend bits\\Loading Screens\\equaliser %s.tga", world);
 		m_s[278].m_tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
-		m_s[278].m_uv[0].m_x = 0.00765625f;
-		m_s[278].m_uv[0].m_y = 0.8985937f;
-		m_s[278].m_uv[1].m_x = 0.9767187f;
-		m_s[278].m_uv[1].m_y = 0.7264063f;
+		FUN_inline_SpriteUv(&m_s[278], 0.00765625f, 0.8985937f, 0.9767187f, 0.7264063f);
 		m_s[279].m_tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
-		m_s[279].m_uv[0].m_x = 0.00765625f;
-		m_s[279].m_uv[0].m_y = 0.7110937f;
-		m_s[279].m_uv[1].m_x = 0.9767187f;
-		m_s[279].m_uv[1].m_y = 0.6951563f;
+		FUN_inline_SpriteUv(&m_s[279], 0.00765625f, 0.7110937f, 0.9767187f, 0.6951563f);
 	}
 }
 
