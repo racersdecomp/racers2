@@ -8,6 +8,8 @@
 
 // A block of memory that D3D buffer data is carved out of, 0x14 bytes.
 struct sD3DAlloc {
+	sD3DAlloc() : m_base(0) {}
+
 	int FUN_004ea360(int p_size);
 	void FUN_004ea3b0(int p_size, void** p_out);
 	void FUN_004ea3e0();
@@ -28,6 +30,8 @@ struct sD3DVertexBufferFlags {
 
 // One Direct3D vertex buffer together with the local copy kept in system memory, 0x24 bytes.
 struct sD3DVertexBuffer {
+	sD3DVertexBuffer() : m_buffer(0), m_local(0) { m_flagsRaw &= 0xfffffff2; }
+
 	int FUN_004ea080(int p_flags, int p_count, int p_texCount, int p_dynamic);
 	int FUN_004ea130();
 	void FUN_004ea180();
