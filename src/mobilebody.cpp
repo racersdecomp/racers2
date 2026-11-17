@@ -418,7 +418,7 @@ void cUnk0x54::FUN_004a6c30(int p_flag)
 		sVec3 velocity;
 		self->FUN_004a6f00(&self->m_unk0x7c, &velocity);
 		float scale = self->m_unk0x120;
-		sVec3* a8 = &self->m_unk0xa8;
+		sVec3* a8 = &self->m_unk0xa8; // match-only: store scheduling of the scaled velocity
 		a8->m_x = velocity.m_x * scale;
 		a8->m_y = velocity.m_y * scale;
 		a8->m_z = velocity.m_z * scale;
