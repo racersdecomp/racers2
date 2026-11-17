@@ -203,6 +203,7 @@ void cWaterCourse::FUN_004a2f10()
 	cObject::FUN_004a2f10();
 
 	int count = m_desc.m_numPoints;
+	int i;
 	m_texture1 = -1;
 	m_texture0 = -1;
 	m_frame = 0;
@@ -231,7 +232,7 @@ void cWaterCourse::FUN_004a2f10()
 	FUN_inline_AddLayer(&m_pathMesh->m_layers, 0, m_texture0, 0, 3);
 
 	if (pathVertices->VTable0x04(0, 0, 1, 0) == 1) {
-		for (int i = 0; i < m_desc.m_numPoints; i++) {
+		for (i = 0; i < m_desc.m_numPoints; i++) {
 			pathVertices->VTable0x74(i, (const sVec3*) &m_desc.m_points[i]);
 			sVec3 normal;
 			normal.FUN_inline_Set(0.0f, 0.0f, -1.0f);
@@ -246,8 +247,7 @@ void cWaterCourse::FUN_004a2f10()
 	}
 
 	if (pathIndices->VTable0x04(0, 0, 1) == 1) {
-		int size = segCount * 6;
-		short* temp = (short*) cMemManager::GetInstance()->FUN_004a40d0(size, "Temp indices");
+		short* temp = (short*) cMemManager::GetInstance()->FUN_004a40d0(segCount * 6, "Temp indices");
 		short* p = temp;
 		for (int i = 0; i < segCount; i++) {
 			*p++ = (short) i;
@@ -255,8 +255,8 @@ void cWaterCourse::FUN_004a2f10()
 			*p++ = (short) (i + 1);
 		}
 
-		FUN_inline_Memcpy(pathIndices->m_unk0x14, temp, size);
-		pathIndices->m_unk0x14 = (short*) ((char*) pathIndices->m_unk0x14 + size);
+		FUN_inline_Memcpy(pathIndices->m_unk0x14, temp, segCount * 6);
+		pathIndices->m_unk0x14 = (short*) ((char*) pathIndices->m_unk0x14 + segCount * 6);
 		cMemManager::GetInstance()->Free(temp);
 		pathIndices->VTable0x08(1, 1);
 	}
@@ -292,9 +292,10 @@ void cWaterCourse::FUN_004a2f10()
 	// One grid per curve segment.
 	sVec2 uv(0.0f, 0.0f);
 	float prevT = 0.0f;
-	for (int i = 0; i < m_desc.m_numPoints; i++) {
+	for (i = 0; i < m_desc.m_numPoints; i++) {
 		sWaterSegment* seg = &m_segments[i];
-		FUN_inline_SetHeights(seg, (float*) cMemManager::GetInstance()->Alloc(m_grid * 4, "Water course grid heights"));
+		cMemManager* mm = cMemManager::GetInstance();
+		FUN_inline_SetHeights(seg, (float*) mm->Alloc(m_grid * 4, "Water course grid heights"));
 		cWaterVertexBuffer* vb = g_waterRenderer->VTable0x44(0xb, vertexCount, 2, 1);
 		FUN_inline_SetVertices(seg, vb);
 		FUN_inline_SetOrigin(seg, uv);
