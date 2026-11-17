@@ -1209,21 +1209,17 @@ int cHud::FUN_004309c0()
 		digits[0] = 0;
 		digits[1] = 0;
 		digits[2] = 0;
-		int n = 0;
-		int* d = digits;
-		do {
-			*d = value % 10;
+		for (int n = 0; n < 3; n++) {
+			digits[n] = value % 10;
 			value /= 10;
 			if (value == 0) {
 				break;
 			}
-			n++;
-			d++;
-		} while (n < 3);
-		bool started = false;
+		}
+		int started = 0;
 		for (int j = 2; j >= 0; j--) {
-			if (digits[j] != 0 || started || j == 0) {
-				started = true;
+			if (digits[j] != 0 || started != 0 || j == 0) {
+				started = 1;
 				*out++ = (char) digits[j] + '0';
 			}
 		}

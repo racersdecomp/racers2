@@ -921,25 +921,22 @@ void cFxHosted::FUN_00472b70(sUnk0x67a318Node* p_node)
 {
 	sFxTex tex;
 	if (m_unk0x1dc != 0) {
-		int packed = *(int*) ((char*) &p_node->m_unk0x4c + 8);
 		tex.m_tex = m_unk0x1e4;
+		int packed = *(int*) ((char*) &p_node->m_unk0x4c + 8);
 		tex.m_u0 = (float) ((packed >> 16) & 3) * 0.25f;
 		tex.m_v0 = 1.0f - (float) (packed >> 18) * 0.5f;
 		tex.m_u1 = tex.m_u0 + 0.25f;
 		tex.m_v1 = tex.m_v0 - 0.5f;
-		int age = *(int*) &p_node->m_unk0x4c;
 		*(sFxTex*) &p_node->m_unk0x20 = tex;
-		float size = 1.5f - (float) age * c_fxSixtieth;
+		float size = 1.5f - (float) *(int*) &p_node->m_unk0x4c * c_fxSixtieth;
 		p_node->m_unk0x38 = size;
 		p_node->m_unk0x3c = size;
 	} else {
-		sVec2 a(0.0f, 1.0f);
-		sVec2 b(1.0f, 0.0f);
+		sVec2 a = sVec2(0.0f, 1.0f);
+		sVec2 b = sVec2(1.0f, 0.0f);
 		tex.m_tex = m_unk0x1e4;
-		tex.m_u0 = a.m_x;
-		tex.m_v0 = a.m_y;
-		tex.m_u1 = b.m_x;
-		tex.m_v1 = b.m_y;
+		*(sVec2*) &tex.m_u0 = a;
+		*(sVec2*) &tex.m_u1 = b;
 		*(sFxTex*) &p_node->m_unk0x20 = tex;
 	}
 }

@@ -1506,17 +1506,24 @@ void cCarBuilderScreen::FUN_004698e0()
 	}
 }
 
+struct sCbSliderRect {
+	int m_v0;
+	int m_v1;
+	int m_v2;
+	int m_v3;
+};
+
 // FUNCTION: LEGORACERS2 0x4697a0
 void cCarBuilderScreen::FUN_004697a0()
 {
 	if (m_unk0x27dc == -1) {
 		m_unk0x27dc = g_unk0x554470->FUN_00429180((cObject**) &m_unk0x27d8);
 	}
-	int* rec = (int*) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x370);
-	int v0 = rec[0];
-	int v1 = rec[1];
-	int v2 = rec[2];
-	int v3 = rec[3];
+	sCbSliderRect r = *(sCbSliderRect*) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x370);
+	int v0 = r.m_v0;
+	int v1 = r.m_v1;
+	int v2 = r.m_v2;
+	int v3 = r.m_v3;
 	char* limits = (char*) g_unk0x554494;
 	int lim0 = *(int*) (limits + 0x458);
 	int lim1 = *(int*) (limits + 0x470);
@@ -1534,13 +1541,12 @@ void cCarBuilderScreen::FUN_004697a0()
 	if (v3 < lim3 - 8 || v3 >= lim3) {
 		v3 = lim3 - 8;
 	}
-	cHudSprite* sprite = (cHudSprite*) m_unk0x27d8;
-	sprite->FUN_0044f570(v0);
-	sprite->FUN_0044f690(v1);
-	sprite->FUN_0044f650(0);
-	sprite->FUN_0044f5d0(v2, 0);
-	sprite->FUN_0044f610(v3);
-	sprite->FUN_0044f6e0(4);
+	((cHudSprite*) m_unk0x27d8)->FUN_0044f570(v0);
+	((cHudSprite*) m_unk0x27d8)->FUN_0044f690(v1);
+	((cHudSprite*) m_unk0x27d8)->FUN_0044f650(0);
+	((cHudSprite*) m_unk0x27d8)->FUN_0044f5d0(v2, 0);
+	((cHudSprite*) m_unk0x27d8)->FUN_0044f610(v3);
+	((cHudSprite*) m_unk0x27d8)->FUN_0044f6e0(4);
 }
 
 // FUNCTION: LEGORACERS2 0x469920

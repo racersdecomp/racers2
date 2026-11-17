@@ -332,10 +332,10 @@ void cUnk0x43eb40::FUN_004a2fe0()
 {
 	int count = m_unk0x5c->m_count;
 	int last = count - 1;
+	cLegoBrick** slot = &m_unk0x64[last];
 	if (last >= 0) {
 		int offset = last * 0x14;
-		cLegoBrick** slot = &m_unk0x64[last];
-		int remaining = count;
+		int remaining = last + 1;
 		do {
 			if ((sBrickEntry*) ((char*) m_unk0x5c + offset + 0x24) != &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
 				cLegoBrick* brick = *slot;
@@ -373,7 +373,7 @@ void cUnk0x43eb40::FUN_004a2fe0()
 			int remaining = last + 1;
 			do {
 				sBrickEntry* entry = (sBrickEntry*) ((char*) m_unk0x5c + offset + 0x24);
-				if (entry == &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
+				if (&m_unk0x5c->m_entries[m_unk0x5c->m_count - 1] == entry) {
 					unique->FUN_00404fd0(entry->m_brickId, 0)->FUN_004a9630(0, 0, 1);
 					m_unk0x58->m_unk0x48->m_unk0x08 = (cModel*) m_unk0x68;
 				}
