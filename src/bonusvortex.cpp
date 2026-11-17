@@ -118,6 +118,11 @@ int cBonusVortex::VTable0x50()
 	return sizeof(*this);
 }
 
+static inline float VortexRand(cRandom* p_rnd, float p_max)
+{
+	return (p_rnd->m_float1.FUN_inline_Next() - 1.0f) * p_max;
+}
+
 // FUNCTION: LEGORACERS2 0x439680
 void cBonusVortex::FUN_004a2f10()
 {
@@ -235,8 +240,8 @@ void cBonusVortex::FUN_004a2f10()
 	m_angleC = 0.0f;
 
 	for (i = 4; i >= 0; i--) {
-		cRandomFloat* rnd = &FUN_004b99b0()->m_float1;
-		m_whisp[i] = (rnd->FUN_inline_Next() - 1.0f) * (c_pi + c_pi);
+		cRandom* rnd = FUN_004b99b0();
+		m_whisp[i] = VortexRand(rnd, c_pi + c_pi);
 	}
 
 	FUN_00439b50(active);
