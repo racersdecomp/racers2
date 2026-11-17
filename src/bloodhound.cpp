@@ -29,6 +29,12 @@ struct sBhStaticVec {
 	float m_z;
 };
 
+// A packed colour given by one constant.
+struct sBhStaticColour {
+	sBhStaticColour(unsigned int p_c) : m_c(p_c) {}
+	unsigned int m_c;
+};
+
 // GLOBAL: LEGORACERS2 0x533554
 const float g_unk0x533554 = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x533564
@@ -72,8 +78,9 @@ float g_unk0x573790 = g_unk0x53356c - 1.0f;
 // GLOBAL: LEGORACERS2 0x5736f8
 sBhStaticVec g_unk0x5736f8(0.0f, 0.3f, -2.2f);
 
+// The exhaust's colour: a constructed object (the initialiser at 0x481740 stores it).
 // GLOBAL: LEGORACERS2 0x5737b4
-unsigned int g_unk0x5737b4 = 0xfff88328;
+sBhStaticColour g_unk0x5737b4 = sBhStaticColour(0xfff88328);
 
 // Description of the weapon object ("Weapon slizer": the name was copied from the slizer disk's).
 // GLOBAL: LEGORACERS2 0x573580
@@ -500,7 +507,7 @@ void cBloodhound::FUN_004aa790()
 		float scaled = m_unk0x1f0 * 255.0f;
 		sQuat rot = placement->m_rot;
 		unsigned char cb[4];
-		*(unsigned int*) cb = g_unk0x5737b4;
+		*(unsigned int*) cb = g_unk0x5737b4.m_c;
 		unsigned int alpha = FUN_inline_FloatToInt(scaled);
 		if (alpha & 0x80000000) {
 			alpha = 0;

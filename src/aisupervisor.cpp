@@ -679,7 +679,7 @@ struct sAIPlayerSetup {
 	char m_unk0x18[0x20 - 0x18];
 	int m_unk0x20; // 0x20 settings row
 	char m_unk0x24[0x30 - 0x24];
-	struct {
+	struct sRow {
 		char m_unk0x00[0x0c];
 		int m_unk0x0c; // 0x0c
 		int m_unk0x10; // 0x10
@@ -801,7 +801,7 @@ void cAIObject::FUN_004a2f10()
 	AF(int, 0xcc) = 0;
 	AF(int, 0xc8) = 0;
 	AF(sVec3, 0x130) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	FUN_inline_SetQuat(&AF(sQuat, 0x13c), FUN_inline_Vec3(0.0f, 0.0f, 0.0f), 1.0f);
+	(sQuat&) m_unk0x13c = sAIQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f);
 	int mode = g_unk0x554450;
 	if (mode == 4) {
 		FUN_004496a0(1);
@@ -823,8 +823,7 @@ void cAIObject::FUN_004a2f10()
 		if (FUN_004b4a60("/startpos") != 0) {
 			FUN_004b4a80("/startpos", name, 0x17);
 		}
-		sName24 key(name);
-		cObject* start = FUN_004a37f0(&key, 1, 0);
+		cObject* start = FUN_004a37f0(&sName24(name), 1, 0);
 		sVec3 position = *(sVec3*) ((char*) start + 0x58);
 		if (AF(int, 0x64) == 2) {
 			position.m_y = position.m_y + 10.0f;
@@ -842,9 +841,8 @@ void cAIObject::FUN_004a2f10()
 		}
 		FUN_004496a0(0);
 	}
-	int row = setup->m_unk0x20;
-	g_unk0x554498->FUN_00405cf0(setup->m_rows[row].m_unk0x0c, setup->m_rows[row].m_unk0x10,
-								setup->m_unk0x314, 0);
+	sAIPlayerSetup::sRow* row = &setup->m_rows[setup->m_unk0x20];
+	g_unk0x554498->FUN_00405cf0(row->m_unk0x0c, row->m_unk0x10, setup->m_unk0x314, 0);
 	AF(sVec3, 0x180) = FUN_inline_Vec3(0.0f, 200.0f, 0.0f);
 	AF(int, 0x1c0) = 0;
 	AF(int, 0x1bc) = 1;

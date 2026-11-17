@@ -447,15 +447,14 @@ unsigned int cFrontEnd::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord*
 		g_unk0x554470->m_unk0x8c->FUN_00423a00();
 		return 0;
 	}
-	int ok = active;
 	if (m_unk0x1e4 != 0) {
 		if (rect.m_pressed != 0) {
-			ok = 0;
+			active = 0;
 		} else {
 			m_unk0x1e4 = 0;
 		}
 	}
-	if (m_unk0x208 != 0 && ok != 0) {
+	if (m_unk0x208 != 0 && active != 0) {
 		// A pop-up choice page is open: it takes the input.
 		int choice = -1;
 		result = 0;
@@ -512,7 +511,8 @@ unsigned int cFrontEnd::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord*
 	}
 	int clickLeft;
 	int clickRight;
-	if (ok != 0) {
+	if (active != 0) {
+		int step = 0;
 		int sel;
 		if (m_depth == 0) {
 			sel = -1;
@@ -520,7 +520,6 @@ unsigned int cFrontEnd::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord*
 			sel = Selected(m_depth);
 		}
 		int cur = sel;
-		int step = 0;
 		if ((rect.m_stickPressed & 8) != 0) {
 			step = 1;
 		} else if ((rect.m_stickPressed & 4) != 0) {
@@ -583,8 +582,8 @@ unsigned int cFrontEnd::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord*
 			}
 		}
 		if (!moved) {
-			int hit = 0;
-			int item = -1;
+			int hit; // both written by FUN_00422b30 first (the original has no initialisers)
+			int item;
 			int result = FUN_00422b30(&rect, &hit, &item);
 			if (hit != 0 && item != -1) {
 				FUN_00423000(item);
@@ -606,16 +605,14 @@ unsigned int cFrontEnd::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord*
 				goto finish;
 			}
 		}
-		switch (m_screen) {
-		case 0x23:
-		case 0x24:
+		if (m_screen == 0x23 || m_screen == 0x24) {
 			if ((rect.m_pressed & 0x42) != 0) {
 				FUN_0041dcc0(0, 1);
 				FUN_00423000(1);
 				m_unk0x1d8 = 7;
 			}
-			break;
-		case 1:
+		}
+		else if (m_screen == 1) {
 			if ((rect.m_pressed & 0x42) != 0) {
 				int old;
 				if (m_depth == 0) {
@@ -630,7 +627,6 @@ unsigned int cFrontEnd::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord*
 					FUN_00423000(0);
 				}
 			}
-			break;
 		}
 	}
 finish:
