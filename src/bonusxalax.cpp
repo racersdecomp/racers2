@@ -12,6 +12,9 @@ cBonusXalax::cBonusXalax()
 }
 
 // The deleting destructor 0x4982e0 is compiler-generated.
+// SYNTHETIC: LEGORACERS2 0x4982e0
+// cBonusXalax::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x498300
 cBonusXalax::~cBonusXalax()
 {

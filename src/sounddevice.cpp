@@ -204,3 +204,6 @@ int cSoundDevice::Rewind(IDirectSoundBuffer* p_buf)
 
 	return p_buf->SetCurrentPosition(0) == 0;
 }
+
+// SYNTHETIC: LEGORACERS2 0x4ef9b0
+// cSoundDevice::`scalar deleting destructor'

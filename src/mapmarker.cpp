@@ -209,7 +209,7 @@ void cHud::FUN_0042d6e0()
 					sVec3 pos = *racer->m_racer->GetPos();
 					sVec2 screen;
 					m_manager->FUN_0042d5f0(&pos, (float*) &screen);
-					cHudManager* mgr = m_manager;
+					cHudManager* mgr = m_manager; // match-only: G9 (an inline accessor in the original?)
 					screen += *mgr->m_positions.FUN_0042dd40(0xe);
 					dot->FUN_004b2e40(&screen);
 					if (racer == m_unk0x68) {
@@ -227,7 +227,7 @@ void cHud::FUN_0042d6e0()
 			sVec3 pos = *((cAIObject*) g_unk0x53e3c0->m_players[i])->VTable0x54();
 			sVec2 screen;
 			m_manager->FUN_0042d5f0(&pos, (float*) &screen);
-			cHudManager* mgr = m_manager;
+			cHudManager* mgr = m_manager; // match-only: G9
 			screen += *mgr->m_positions.FUN_0042dd40(0x3a);
 			m_sprites[0x12 + i]->FUN_004b2e40(&screen);
 			if (m_unk0x64 == (cHudCar*) g_unk0x53e3c0->m_players[i]) {

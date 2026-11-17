@@ -31,6 +31,9 @@ int cThePits::VTable0x50()
 	return sizeof(cThePits);
 }
 
+// SYNTHETIC: LEGORACERS2 0x451b70
+// cThePits::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x451b90
 cThePits::~cThePits()
 {
@@ -67,6 +70,7 @@ int cThePits::VTable0x34(sContact* p_contact)
 	return 1;
 }
 
+// VTABLE: LEGORACERS2 0x531d44
 class cThePitsFactory : public cObjectFactory {
 public:
 	cThePitsFactory() : cObjectFactory("cThePits") {}

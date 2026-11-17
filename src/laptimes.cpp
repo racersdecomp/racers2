@@ -101,6 +101,9 @@ void cLapTimer::FUN_004a2f10()
 	m_maxLaps = ((sLapTimerDesc*) m_desc)->m_maxLaps;
 }
 
+// SYNTHETIC: LEGORACERS2 0x4c18c0
+// cLapTimer::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x4c1920
 cLapTimer::~cLapTimer()
 {

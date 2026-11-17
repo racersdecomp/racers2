@@ -169,6 +169,17 @@ static inline float FUN_inline_StarDrop(float p_d)
 	return p_d * p_d * -8.138021e-06f;
 }
 
+// Float sine / cosine: the original multiplies the fresh fsin / fcos result in place (matching_rules X19).
+static inline float TrigSin(float p_x)
+{
+	return (float) sin(p_x);
+}
+
+static inline float TrigCos(float p_x)
+{
+	return (float) cos(p_x);
+}
+
 // FUNCTION: LEGORACERS2 0x479540
 int cShootingStars::VTable0x18(float p_time)
 {
@@ -268,8 +279,8 @@ int cShootingStars::VTable0x18(float p_time)
 		float angle = rnd->m_float1.FUN_0043bcb0() * twoPi;
 		float dist = FUN_004b99b0()->m_float1.FUN_inline_Next01() * 1536.0f + 3072.0f;
 		freeStar->m_pos.m_y = 1536.0f;
-		freeStar->m_pos.m_x = sin(angle) * dist;
-		freeStar->m_pos.m_z = cos(angle) * dist;
+		freeStar->m_pos.m_x = TrigSin(angle) * dist;
+		freeStar->m_pos.m_z = TrigCos(angle) * dist;
 		freeStar->m_end = freeStar->m_pos;
 	}
 

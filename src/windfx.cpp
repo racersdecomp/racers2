@@ -32,12 +32,18 @@ void cUnk0x47b230::FUN_0047b260()
 	if (m_timer <= 0.0f) {
 		float range = (0.01f * m_strength) * g_unk0x5790d0;
 		float wide = range + range;
-		float x = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * wide;
-		float y = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * range;
-		float z = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * wide;
-		m_gust.m_x = (x + x) - wide;
-		m_gust.m_y = (y + y) - range;
-		m_gust.m_z = (z + z) - wide;
+		sVec3 r;
+		r.m_x = FUN_004b99b0()->m_float1.FUN_inline_Next();
+		r.m_y = FUN_004b99b0()->m_float1.FUN_inline_Next();
+		r.m_z = FUN_004b99b0()->m_float1.FUN_inline_Next();
+		float x = (r.m_x - 1.0f) * wide;
+		float y = (r.m_y - 1.0f) * range;
+		float z = (r.m_z - 1.0f) * wide;
+		sVec3 g;
+		g.m_x = (x + x) - wide;
+		g.m_y = (y + y) - range;
+		g.m_z = (z + z) - wide;
+		m_gust = g;
 		m_timer = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * m_interval + 0.3f;
 	}
 	else {
