@@ -887,11 +887,8 @@ void cMiniFig::FUN_00450500()
 	sMatrix33 matrix;
 	matrix.FUN_004a4d30(&rot);
 	sVec3 dir;
-	float x = matrix.m_m[0][2];
-	dir.m_x = x;
-	dir.m_z = matrix.m_m[2][2];
-	dir.m_y = 0.0f;
-	if (x == 0.0f && dir.m_z == 0.0f) {
+	dir.FUN_inline_Set(matrix.m_m[0][2], 0.0f, matrix.m_m[2][2]);
+	if (dir.m_x == 0.0f && dir.m_z == 0.0f) {
 		dir.m_z = 1.0f;
 	}
 
@@ -903,9 +900,8 @@ void cMiniFig::FUN_00450500()
 	up.m_y = 20000.0f;
 	up.m_z = 0.0f;
 	m_unk0x64->FUN_004c24b0(&up);
-	sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_unk0x64->m_unk0xc0 = zero;
-	m_unk0x64->m_unk0xa8 = zero;
+	m_unk0x64->m_unk0xc0 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_unk0x64->m_unk0xa8 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	FUN_004b9850((int) m_unk0x64->m_unk0x08);
 }
 
