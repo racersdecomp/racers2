@@ -108,7 +108,7 @@ void cGoldenBrick::FUN_004a2f10()
 		if (((cSaveGame*) g_unk0x554484)->FUN_004111b0((cSaveTracked*) this)) {
 			FUN_0043c140(1);
 
-			m_inst = new cUnk0x48(this, g_unk0x553888, sVec3C(0.0f, 0.0f, 0.0f), sQuatC(0.0f, 0.0f, 0.0f, 1.0f), 0);
+			m_inst = new cUnk0x48(this, g_unk0x553888);
 
 			char name[] = "game data\\common\\models\\Pickups\\gbshard_01.MD2";
 			for (int i = 0; i < 2; i++) {
@@ -117,11 +117,27 @@ void cGoldenBrick::FUN_004a2f10()
 				m_shards[i] = cModel::FUN_004a7d40(name, 0, 0, 0);
 			}
 
-			m_rot = sQuatC(0.0f, 0.0f, 0.0f, 1.0f);
+			{
+				sQuat rot;
+				rot.m_x = 0.0f;
+				rot.m_y = 0.0f;
+				rot.m_z = 0.0f;
+				rot.m_w = 1.0f;
+				m_rot = rot;
+			}
 			m_counter = 0;
-			FUN_0043c1a0(&m_spin, &sVec3C(0.0f, 1.0f, 0.0f), (c_pi + c_pi) * (1.0f / 6.0f));
-			FUN_0043c1a0(&m_step, &sVec3C(0.0f, -1.0f, 0.0f), (((c_unk0x530ec4 * c_pi) + (c_unk0x530ec4 * c_pi)) * (1.0f / 60.0f)) * g_unk0x5790d0);
-			FUN_0043c1a0(&m_tilt, &sVec3C(1.0f, 0.0f, 0.0f), g_unk0x56cc00);
+			{
+				sVec3 axis = {0.0f, 1.0f, 0.0f};
+				FUN_0043c1a0(&m_spin, &axis, (c_pi + c_pi) * (1.0f / 6.0f));
+			}
+			{
+				sVec3 axis = {0.0f, -1.0f, 0.0f};
+				FUN_0043c1a0(&m_step, &axis, (((c_unk0x530ec4 * c_pi) + (c_unk0x530ec4 * c_pi)) * (1.0f / 60.0f)) * g_unk0x5790d0);
+			}
+			{
+				sVec3 axis = {1.0f, 0.0f, 0.0f};
+				FUN_0043c1a0(&m_tilt, &axis, g_unk0x56cc00);
+			}
 		}
 		else {
 			FUN_00439b50(0);

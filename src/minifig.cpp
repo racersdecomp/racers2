@@ -1311,16 +1311,19 @@ void cMiniFigPart::VTable0x10(int p_contact_arg)
 	if (g_unk0x572f94 == 0) {
 		sMiniFigImpulse params;
 		params.m_unk0x00 = 1.0f;
-		params.m_unk0x04 = 0;
-		params.m_unk0x08 = 0;
+		params.m_unk0x04 = 0.0f;
+		params.m_unk0x08 = 0.0f;
 		params.m_colour[0] = 0;
 		params.m_colour[1] = 0;
 		params.m_colour[2] = 0;
 		params.m_colour[3] = 0;
 		params.m_unk0x10 = 0;
-		params.m_flags.m_bit0 = 0;
-		params.m_flags.m_bit1 = 1;
-		params.m_flags.m_unk2 = 0;
+		// match-only: through a pointer the three flag updates stay a load / and / or / and / store chain on the
+		// (uninitialised) word, as in the original; direct bitfield stores fold to one constant store.
+		sMiniFigImpulse* p = &params;
+		p->m_flags.m_bit0 = 0;
+		p->m_flags.m_bit1 = 1;
+		p->m_flags.m_unk2 = 0;
 		cMobileBody* mine = contact->m_unk0x28;
 		cMobileBody* other = contact->m_unk0x2c;
 		if (other == (cMobileBody*) cObject::m_unk0x54) {
@@ -1334,11 +1337,11 @@ void cMiniFigPart::VTable0x10(int p_contact_arg)
 		point.m_y = point.m_y + pos->m_y;
 		point.m_z = point.m_z + pos->m_z;
 		((cMobileBodySurfaceView*) other)->VTable0x0c((int) &params, (int) &point, 0x3f800000);
-		g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0(), sMiniFigColour(params.m_colour), *(float*) &params.m_unk0x08);
+		sVec3* normal = &contact->m_unk0x30;
+		g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) normal)->FUN_004403a0(), sMiniFigColour(params.m_colour), params.m_unk0x08);
 		if (m_unk0x39c) {
 			if (other->VTable0x00(0)
-				&& contact->m_unk0x30.m_z * contact->m_unk0x0c.m_z + contact->m_unk0x30.m_y * contact->m_unk0x0c.m_y
-						+ contact->m_unk0x0c.m_x * contact->m_unk0x30.m_x
+				&& normal->m_z * contact->m_unk0x0c.m_z + normal->m_y * contact->m_unk0x0c.m_y + contact->m_unk0x0c.m_x * normal->m_x
 					< -10.0f) {
 				m_unk0x39c->FUN_00451540(5.0f);
 			}
