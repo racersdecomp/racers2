@@ -149,12 +149,9 @@ int FUN_00502000(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 	*p_indexCount = 0;
 	*p_vertexCount = 0;
 	do {
-		sVizVertex* vertex = &p_vertices[*p_vertexCount];
-		(*p_vertexCount)++;
-		vertex->m_x = (float) cos(angle);
-		vertex->m_y = g_unk0x52f2f0;
-		vertex->m_z = (float) sin(angle);
+		p_vertices[*p_vertexCount] = sVizVertex((float) cos(angle), 0.0f, (float) sin(angle));
 		angle = c_pi * 0.25f + angle;
+		(*p_vertexCount)++;
 	} while (*p_vertexCount < 8);
 
 	if (*p_vertexCount + 2 > 10) {
@@ -197,16 +194,13 @@ int FUN_00502180(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 	float ringStep = c_pi * 0.125f;
 	*p_indexCount = 0;
 	*p_vertexCount = 0;
-	for (ring = 0; ring < 9; ring++) {
+	for (ring = 0; ring <= 8; ring++) {
 		float ringAngle = (float) ring * ringStep;
 		float ringSin = (float) sin(ringAngle);
 		float ringCos = (float) cos(ringAngle);
 		for (segment = 0; segment < 16; segment++) {
 			float angle = (float) segment * segmentStep;
-			sVizVertex* vertex = &p_vertices[*p_vertexCount];
-			vertex->m_x = (float) sin(angle) * ringSin;
-			vertex->m_y = -ringCos;
-			vertex->m_z = -(float) cos(angle) * ringSin;
+			p_vertices[*p_vertexCount] = sVizVertex((float) sin(angle) * ringSin, -ringCos, -(float) cos(angle) * ringSin);
 			(*p_vertexCount)++;
 			if (*p_vertexCount > 0x90) {
 				FUN_004ab2a0("Wrong Number Of Vertices.");
@@ -300,26 +294,29 @@ int FUN_00502340(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 
 // A cylinder: two rings of 16 vertices (the top one 1 above the bottom) and the two centres, the
 // side as 16 quads and the two ends as 16 triangles each.
+// v += o (inline; the original's x / z self-copies of the cylinder's top ring come from it, L3m)
+static inline void FUN_inline_VizAdd2(sVizVertex& p_v, const sVizVertex& p_o)
+{
+	p_v.m_x = p_v.m_x + p_o.m_x;
+	p_v.m_y = p_v.m_y + p_o.m_y;
+	p_v.m_z = p_v.m_z + p_o.m_z;
+}
+
 // FUNCTION: LEGORACERS2 0x502550
 int FUN_00502550(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_indices, int* p_indexCount)
 {
-	float angle = g_unk0x52f2f0;
+	float angle = 0.0f;
 	*p_indexCount = 0;
 	*p_vertexCount = 0;
-	int last;
 	do {
-		sVizVertex* vertex = &p_vertices[*p_vertexCount];
-		vertex->m_x = (float) cos(angle);
-		vertex->m_y = g_unk0x52f2f0;
-		last = *p_vertexCount;
-		vertex->m_z = (float) sin(angle);
+		p_vertices[*p_vertexCount] = sVizVertex((float) cos(angle), 0.0f, (float) sin(angle));
 		p_vertices[*p_vertexCount + 0x10] = p_vertices[*p_vertexCount];
-		p_vertices[*p_vertexCount + 0x10].m_y = p_vertices[*p_vertexCount + 0x10].m_y + 1.0f;
-		(*p_vertexCount)++;
+		FUN_inline_VizAdd2(p_vertices[*p_vertexCount + 0x10], sVizVertex(0.0f, 1.0f, 0.0f));
 		angle = c_pi * 0.125f + angle;
+		(*p_vertexCount)++;
 	} while (*p_vertexCount < 0x10);
 
-	*p_vertexCount = last + 0x11;
+	*p_vertexCount += 0x10;
 	sVizVertex bottom(0.0f, 0.0f, 0.0f);
 	p_vertices[*p_vertexCount] = bottom;
 	(*p_vertexCount)++;
