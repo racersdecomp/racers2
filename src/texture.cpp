@@ -97,7 +97,7 @@ cTextureObject* cUnk0x549dfcView::FUN_004bfb50(char* p_name, int p_type, int p_i
 	for (i = 0; i < 800; i++) {
 		if ((VTable0x114(i)->m_flags & 1) == 0) {
 			item = (cTextureItem*) VTable0x114(i);
-			item->m_flags |= 3;
+			item->m_unk0x06 |= 3;
 			item->FUN_004bfce0(p_name, p_type, p_mode);
 			item->m_id = i;
 			if (p_load == 0 || item->VTable0x04() != 0) {

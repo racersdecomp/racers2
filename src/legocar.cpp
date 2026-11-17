@@ -21,6 +21,8 @@ inline void sLegoCarParams::FUN_00447c60(float p_time) { ((cUnk0x53180c*) this)-
 // 0x440680, 0x4406b0, 0x4406e0 (float constants), 0x440710 (wheel model names), 0x440800 (factory).
 
 const float g_unk0x53157c = 0.25f;
+// GLOBAL: LEGORACERS2 0x531580
+const float g_unk0x531580 = 0.1f;
 const float g_unk0x531588 = 0.8f;
 const float g_unk0x53158c = 0.25f;
 
@@ -659,10 +661,23 @@ void cLegoCar::FUN_004a2fe0()
 // GLOBAL: LEGORACERS2 0x53159c
 const float g_unk0x53159c = 0.7f;
 
+// A float field read by value (the original copies these through the FPU: an inline getter).
+static inline float FUN_inline_CarFloat(void* p_base, int p_offset)
+{
+	return *(float*) ((char*) p_base + p_offset);
+}
+
+// The control word of a car as the update reads it.
+struct sLegoCarInput {
+	unsigned char m_unk0x00; // 0x00
+	unsigned char m_bits;    // 0x01
+	signed char m_steer;     // 0x02
+	unsigned char m_unk0x03; // 0x03
+};
+
 // FUNCTION: LEGORACERS2 0x442730
 int cLegoCar::VTable0x18(float p_time)
 {
-	int changed = 1;
 	if (m_unk0x214 & 1) {
 		m_unk0x214 |= 8;
 	}
@@ -670,6 +685,7 @@ int cLegoCar::VTable0x18(float p_time)
 		m_unk0x214 &= ~8;
 	}
 	m_unk0x214 &= 0xfffffffc;
+	int changed = 0;
 	float& timer = FUN_inline_At<float>(this, 0x224);
 	if (timer >= 4.0f || FUN_inline_At<int>(m_unk0x1bc, 0x68) != 2 || g_unk0x554474 == 0) {
 		timer = 5.0f;
@@ -679,7 +695,7 @@ int cLegoCar::VTable0x18(float p_time)
 	}
 	sLegoCarParams* params = m_unk0x1bc;
 	if (params) {
-		m_unk0x180 = FUN_inline_At<float>(params, 0x70);
+		m_unk0x180 = FUN_inline_CarFloat(params, 0x70);
 		int follow = FUN_inline_At<int>(params, 0x80);
 		int camera = FUN_inline_At<int>(params, 0x84);
 		if (follow != 0) {
@@ -696,14 +712,14 @@ int cLegoCar::VTable0x18(float p_time)
 			FUN_inline_At<unsigned int>(m_unk0x48, 0xb4) |= 0x20;
 			params = m_unk0x1bc;
 			if (FUN_inline_At<float>(params, 0x1ac) > 0.0f) {
-				g_unk0x5543f8.FUN_0045e9b0(m_unk0x48, FUN_inline_At<float>(params, 0x1b0));
+				g_unk0x5543f8.FUN_0045e9b0(m_unk0x48, FUN_inline_CarFloat(params, 0x1b0));
 			}
 		}
 		cLegoWheel** wheel = m_wheels;
 		int n = 4;
 		do {
 			cLegoWheel* w = *wheel;
-			w->m_unk0x180 = FUN_inline_At<float>(m_unk0x1bc, 0x70);
+			w->m_unk0x180 = FUN_inline_CarFloat(m_unk0x1bc, 0x70);
 			sLegoCarParams* p = m_unk0x1bc;
 			int wfollow = FUN_inline_At<int>(p, 0x80);
 			int wcamera = FUN_inline_At<int>(p, 0x84);
@@ -728,7 +744,7 @@ int cLegoCar::VTable0x18(float p_time)
 				FUN_inline_At<unsigned int>(w->m_unk0x48, 0xb4) |= 0x20;
 				params = m_unk0x1bc;
 				if (FUN_inline_At<float>(params, 0x1ac) > 0.0f) {
-					g_unk0x5543f8.FUN_0045e9b0(w->m_unk0x48, FUN_inline_At<float>(params, 0x1b0));
+					g_unk0x5543f8.FUN_0045e9b0(w->m_unk0x48, FUN_inline_CarFloat(params, 0x1b0));
 				}
 			}
 			wheel++;
@@ -746,29 +762,26 @@ int cLegoCar::VTable0x18(float p_time)
 		m_unk0x1b0 = 0.0f;
 	}
 	if (m_unk0x1b0 > 0.0f) {
-		int r = 1;
-		if (m_unk0x190 == 0.0f) {
-			r = 0;
+		if (m_unk0x190 != 0.0f) {
+			changed = 1;
 		}
 		if (m_unk0x18c != 0.0f) {
-			r = 1;
+			changed = 1;
 		}
 		if (FUN_inline_At<float>(this, 0x1f4) != 0.0f) {
-			r = 1;
+			changed = 1;
 		}
 		FUN_inline_BodyOf(this)->VTable0x4c();
-		return r;
+		return changed;
 	}
-	unsigned int input = *m_unk0x1bc->FUN_0044a4f0(0);
+	sLegoCarInput input = *(sLegoCarInput*) m_unk0x1bc->FUN_0044a4f0(0);
 	float speed = (float) sqrt(((sVec3*) ((char*) this + 0x118))->FUN_inline_LengthSq());
 	float s = 0.0f;
 	if (speed < 28.0f) {
 		s = (28.0f - speed) * 0.035714287f;
 	}
-	signed char steer = (signed char) (input >> 16);
-	unsigned char bits = (unsigned char) (input >> 8);
 	float oldSteer = m_unk0x190;
-	m_unk0x190 = (((s * 0.3f + 0.5f) * m_unk0x198) * (float) (int) steer) * 0.007874016f;
+	m_unk0x190 = (((s * 0.3f + 0.5f) * m_unk0x198) * (float) (int) input.m_steer) * 0.007874016f;
 	if ((FUN_inline_At<int>(m_unk0x1bc, 0xd8) & 1) == 1) {
 		m_unk0x190 = 0.0f;
 	}
@@ -781,8 +794,12 @@ int cLegoCar::VTable0x18(float p_time)
 		m_unk0x1a0 = limit;
 		// The original rounds (forward + 1) * limit to a float local before the product with f12.
 		float t = (FUN_inline_At<float>(this, 0x1f4) + 1.0f) * limit;
+		// match-only: the two products as their own locals keep the -0.1 constant (one expression is folded to a subtraction).
+		float fwd = (float) ((input.m_bits >> 2) & 1) * 0.1f;
+		float back = (float) (input.m_bits & 1) * -0.1f;
+		float f3 = fwd + back;
 		float f1 = FUN_inline_At<float>(m_unk0x1bc, 0x194);
-		float f3 = (float) ((bits >> 2) & 1) * 0.1f + (float) (bits & 1) * -0.1f;
+		float grip = m_unk0x1a4; // match-only: the original loads it before f12
 		float f12 = FUN_inline_At<float>(this, 0x218) + 1.0f;
 		if (f1 != 0.0f) {
 			m_unk0x214 |= 4;
@@ -792,7 +809,7 @@ int cLegoCar::VTable0x18(float p_time)
 			m_unk0x214 &= 0xfffffffb;
 		}
 		float f13 = f12 * t;
-		float w = ((f12 * m_unk0x1a4) * f3) * f13;
+		float w = ((grip * f12) * f3) * f13;
 		if ((m_unk0x18c > 0.0f && w < 0.0f) || (m_unk0x18c < 0.0f && w > 0.0f)) {
 			m_unk0x18c = 0.0f;
 		}
@@ -812,7 +829,7 @@ int cLegoCar::VTable0x18(float p_time)
 		}
 	}
 	float oldForward = FUN_inline_At<float>(this, 0x1f4);
-	FUN_inline_At<float>(this, 0x1f4) = FUN_inline_At<float>(this, 0x1f4) - 0.1f * p_time;
+	FUN_inline_At<float>(this, 0x1f4) = FUN_inline_At<float>(this, 0x1f4) - g_unk0x531580 * p_time;
 	if (FUN_inline_At<float>(this, 0x1f4) < 0.0f) {
 		FUN_inline_At<float>(this, 0x1f4) = 0.0f;
 	}
@@ -825,7 +842,7 @@ int cLegoCar::VTable0x18(float p_time)
 		m_unk0x194 = m_unk0x1a8;
 	}
 	else {
-		m_unk0x194 = (float) ((bits >> 1) & 1) * m_unk0x1a8;
+		m_unk0x194 = (float) ((input.m_bits >> 1) & 1) * m_unk0x1a8;
 	}
 	if (m_unk0x194 != 0.0f) {
 		m_unk0x18c = 0.0f;
@@ -834,9 +851,8 @@ int cLegoCar::VTable0x18(float p_time)
 	float newSpeed = scale * m_unk0x18c;
 	m_unk0x18c = newSpeed;
 	m_unk0x194 = scale * m_unk0x194;
-	changed = 1;
-	if (newSpeed == oldSpeed) {
-		changed = 0;
+	if (newSpeed != oldSpeed) {
+		changed = 1;
 	}
 	if (m_unk0x190 != oldSteer) {
 		changed = 1;
