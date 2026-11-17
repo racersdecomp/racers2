@@ -79,6 +79,7 @@ screenprinter.cpp
 voiceplayer.cpp
 scrollingmenu.cpp
 unk463b60.cpp
+unk4654c0.cpp
 unk4658d0.cpp
 carbuilderscreen.cpp
 carbrickdisplay.cpp
