@@ -1142,45 +1142,40 @@ finish:
 	return result;
 }
 
+// Seconds on a lap clock (the fraction added to the whole seconds).
+inline float FUN_inline_ClockSeconds(const sLapClock* p_clock)
+{
+	return p_clock->m_frac + p_clock->m_sec;
+}
+
 // FUNCTION: LEGORACERS2 0x4307a0
 void cHud::FUN_004307a0()
 {
 	int count = g_unk0x53e3c0->m_numPlayers;
-	sVec2 namePos = *m_manager->m_positions.FUN_0042dd40(0x35);
-	sVec2 timePos = *m_manager->m_positions.FUN_0042dd40(0x37);
+	sVec2 namePos = *FUN_inline_HudPos(m_manager, 0x35);
+	sVec2 timePos = *FUN_inline_HudPos(m_manager, 0x37);
 	cCheckPointSupervisor* table = g_unk0x554474->m_unk0x64;
 	sFont* font = g_unk0x5544c4->m_unk0x0c;
 	// The matching racer and player persist across places (the original leaves them stale when nobody
-	// finished in a given place).
-	sHudRacer* finisher = 0;
-	sPlayerSlot* player = 0;
+	// finished in a given place, and never initialises them - as here).
+	sHudRacer* finisher;
+	unsigned short* name;
 	for (int i = 0; i < count; i++) {
 		cHudCar** car = ((cHudCar**) g_unk0x53e3c0->m_players);
 		for (int n = 0; n < count; n++, car++) {
-			sHudRacer* racer = 0;
-			for (int k = 0; k < table->m_racerCount; k++) {
-				if (table->m_racers[k].m_racer == (*car)->m_unk0x1e8) {
-					racer = &table->m_racers[k];
-					break;
-				}
-			}
+			cHudCar* c = *car;
+			sHudRacer* racer = table->FUN_inline_Find((cGeneralMobile*) c->m_unk0x1e8);
 			if (racer->m_place == i + 1) {
 				finisher = racer;
-				player = 0;
-				for (int k = 0; k < 8; k++) {
-					if (g_unk0x5544b0->m_players[k].m_id == (*car)->m_unk0x5c) {
-						player = &g_unk0x5544b0->m_players[k];
-						break;
-					}
-				}
+				name = g_unk0x5544b0->FUN_inline_GetPlayerName(g_unk0x5544b0->FUN_inline_FindPlayer(c->m_unk0x5c));
 			}
 		}
 		m_texts[3 + i]->FUN_004b3e40(font);
-		m_texts[3 + i]->FUN_004b3980((const wchar_t*) player->m_name, 1, 0);
+		m_texts[3 + i]->FUN_004b3980((const wchar_t*) name, 1, 0);
 		m_texts[3 + i]->FUN_004b3d40(&namePos, -1);
 		m_texts[3 + i]->FUN_004b3e10(4);
 		namePos.m_y += 0.05f;
-		sLapTimeString time(FUN_inline_Stats(finisher)->m_unk0x60 + FUN_inline_Stats(finisher)->m_unk0x5c, 0x3a);
+		sLapTimeString time(FUN_inline_ClockSeconds(&finisher->m_timer->m_total), 0x3a);
 		m_texts[11 + i]->FUN_004b3e40(font);
 		m_texts[11 + i]->FUN_004b3b70(time.m_text, 5, 0);
 		m_texts[11 + i]->FUN_004b3d40(&timePos, -1);

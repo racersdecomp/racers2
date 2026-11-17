@@ -382,17 +382,27 @@ int cSkidmark::FUN_0047a9b0()
 	return m_segs != 0;
 }
 
+// A texture coordinate pair built in place (the original builds each one in a stack temporary).
+struct sSkidUVC : public sSkidUV {
+	sSkidUVC(float p_u, float p_v)
+	{
+		m_u = p_u;
+		m_v = p_v;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x47a000
 int sSkidSegment::FUN_0047a000(sSkidQuad* p_quad, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color, cSkidmark* p_skid)
 {
-	sVec3 side;
 	sVec3 delta;
+	sVec3 side;
 	p_quad->m_id = m_index;
 	if (!FUN_00479ca0(p_pos, p_dir, &side, &delta)) {
 		return 0;
 	}
+	float len = delta.FUN_inline_LengthSqZyx();
 	float scale = p_skid->FUN_0047a990();
-	float len = (float) sqrt(delta.FUN_inline_LengthSq());
+	len = (float) sqrt(len);
 	float t = len / m_width * scale + m_age;
 	p_quad->m_pos[0] = m_a;
 	p_quad->m_pos[1] = m_b;
@@ -404,14 +414,10 @@ int sSkidSegment::FUN_0047a000(sSkidQuad* p_quad, const sVec3* p_pos, const sVec
 	p_quad->m_color[1] = *(unsigned int*) &m_color;
 	p_quad->m_color[2] = *p_color;
 	p_quad->m_color[3] = *p_color;
-	p_quad->m_uv[0].m_u = 0.0f;
-	p_quad->m_uv[0].m_v = m_age;
-	p_quad->m_uv[1].m_u = 1.0f;
-	p_quad->m_uv[1].m_v = m_age;
-	p_quad->m_uv[2].m_u = 0.0f;
-	p_quad->m_uv[2].m_v = t;
-	p_quad->m_uv[3].m_u = 1.0f;
-	p_quad->m_uv[3].m_v = t;
+	p_quad->m_uv[0] = sSkidUVC(0.0f, m_age);
+	p_quad->m_uv[1] = sSkidUVC(1.0f, m_age);
+	p_quad->m_uv[2] = sSkidUVC(0.0f, t);
+	p_quad->m_uv[3] = sSkidUVC(1.0f, t);
 	if ((p_skid->m_flags & 3) == 0) {
 		m_b = p_quad->m_pos[3];
 		m_a = p_quad->m_pos[2];

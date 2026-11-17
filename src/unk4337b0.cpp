@@ -273,9 +273,7 @@ void cUnk0x4338c0::FUN_00433c50()
 		sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 		m_sprites[4 + i] = sprite;
 		*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 4 + i);
-		pos.m_x = 0.0f;
-		pos.m_y = 0.0f;
-		sprite->FUN_004b2e40(&pos);
+		sprite->FUN_004b2e40(&sVec2(0.0f, 0.0f));
 		sprite->FUN_004b2f30(&g_unk0x56be60);
 		sprite->FUN_004b2e20(1);
 	}
@@ -284,22 +282,26 @@ void cUnk0x4338c0::FUN_00433c50()
 	sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 	m_sprites[7] = sprite;
 	*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 7);
-	pos.m_x = (g_unk0x5309bc * 0.5f + g_unk0x56be60.m_x + g_unk0x56be80.m_x) - g_unk0x56be58.m_x * 0.5f;
-	pos.m_y = (g_unk0x56be60.m_y * 0.5f + g_unk0x56be80.m_y) - g_unk0x56be58.m_y * 0.5f;
+	pos = g_unk0x56be80;
+	pos.m_x += g_unk0x5309bc * 0.5f + g_unk0x56be60.m_x;
+	pos.m_y += g_unk0x56be60.m_y * 0.5f;
+	pos.m_x -= g_unk0x56be58.m_x * 0.5f;
+	pos.m_y -= g_unk0x56be58.m_y * 0.5f;
 	sprite->FUN_004b2e40(&pos);
 	sprite->FUN_004b2f30(&g_unk0x56be58);
 	sprite->FUN_004b2e20(1);
 
 	// The five bars, each a body and a cap.
 	desc.m_layer = 7;
+	int j = 8;
 	for (i = 0; i < 5; i++) {
 		sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-		m_sprites[8 + i * 2] = sprite;
+		m_sprites[j++] = sprite;
 		*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 8);
 		sprite->FUN_004b2e20(1);
 
 		sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-		m_sprites[9 + i * 2] = sprite;
+		m_sprites[j++] = sprite;
 		*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 9);
 		sprite->FUN_004b2e20(1);
 

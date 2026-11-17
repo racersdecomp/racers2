@@ -255,21 +255,28 @@ void cMobileBody::FUN_004a64c0()
 	}
 }
 
+// The `return 0` function the original calls when the body is disabled: 0x473140, one body shared
+// (folded by the original's linker) with the joystick unit's effect lookup, declared here as that
+// function so that both callers pair with the same original address.
+struct DIEFFECT;
+const DIEFFECT* FUN_00473140(int p_type, float p_a, float p_b, float p_c);
+
+// d = v * s (file-local inline; the scale stays on the FPU stack).
+static inline void FUN_inline_MbScaled(sVec3& p_d, const sVec3& p_v, float p_s)
+{
+	p_d.m_x = p_s * p_v.m_x;
+	p_d.m_y = p_s * p_v.m_y;
+	p_d.m_z = p_s * p_v.m_z;
+}
+
 // FUNCTION: LEGORACERS2 0x4a6620
 int cMobileBody::FUN_004a6620()
 {
 	if (m_unk0xa4) {
-		// the original calls 0x473140 (xor eax, eax; ret) here
-		return 0;
+		return ((int (*)()) FUN_00473140)(); // match-only: the cast pairs the call with the folded body
 	}
-	float k = g_unk0x579118;
-	m_unk0x108.m_x = k * m_unk0xb4.m_x;
-	m_unk0x108.m_y = k * m_unk0xb4.m_y;
-	m_unk0x108.m_z = k * m_unk0xb4.m_z;
-	k = g_unk0x579118;
-	m_unk0xfc.m_x = k * m_unk0xa8.m_x;
-	m_unk0xfc.m_y = k * m_unk0xa8.m_y;
-	m_unk0xfc.m_z = k * m_unk0xa8.m_z;
+	FUN_inline_MbScaled(m_unk0x108, m_unk0xb4, g_unk0x579118);
+	FUN_inline_MbScaled(m_unk0xfc, m_unk0xa8, g_unk0x579118);
 	m_unk0xfc.m_y = g_unk0x5790cc * m_unk0x120 + m_unk0xfc.m_y;
 	if (m_unk0x0c & 1) {
 		m_unk0x108 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
@@ -290,15 +297,39 @@ void cMobileBody::FUN_004a6710()
 	m_unk0x0c &= ~2;
 }
 
+// d += v * s (file-local inline; the scale stays on the FPU stack).
+static inline void FUN_inline_MbAddScaled(sVec3& p_d, const sVec3& p_v, float p_s)
+{
+	p_d.m_x = p_s * p_v.m_x + p_d.m_x;
+	p_d.m_y = p_s * p_v.m_y + p_d.m_y;
+	p_d.m_z = p_s * p_v.m_z + p_d.m_z;
+}
+
+// A quaternion from its vector part and w, and its scaling (file-local inlines of 0x4a67b0).
+struct sMbStepQuat : public sQuat {
+	sMbStepQuat(const sVec3& p_v, float p_w)
+	{
+		*(sVec3*) this = p_v;
+		m_w = p_w;
+	}
+	sMbStepQuat& operator*=(float p_s)
+	{
+		m_x *= p_s;
+		m_y *= p_s;
+		m_z *= p_s;
+		m_w *= p_s;
+		return *this;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x4a67b0
 int cMobileBody::FUN_004a67b0()
 {
 	if (m_unk0xa4) {
-		// the original calls 0x473140 (xor eax, eax; ret) here
-		return 0;
+		return ((int (*)()) FUN_00473140)(); // match-only: the cast pairs the call with the folded body
 	}
 	FUN_004a6710();
-	unsigned int ownerFlags = m_owner->m_flags;
+	unsigned int& ownerFlags = m_owner->m_flags;
 	if (((ownerFlags >> 3) & 2) | (ownerFlags & 2)) {
 		return 0;
 	}
@@ -307,46 +338,24 @@ int cMobileBody::FUN_004a67b0()
 	}
 
 	// Semi-implicit Euler step: position, momenta, then the rotation quaternion.
-	m_pos.m_x = g_unk0x5790d4 * m_unk0xc0.m_x + m_pos.m_x;
-	m_pos.m_y = g_unk0x5790d4 * m_unk0xc0.m_y + m_pos.m_y;
-	m_pos.m_z = g_unk0x5790d4 * m_unk0xc0.m_z + m_pos.m_z;
-	m_unk0xa8.m_x = g_unk0x5790d4 * m_unk0xfc.m_x + m_unk0xa8.m_x;
-	m_unk0xa8.m_y = g_unk0x5790d4 * m_unk0xfc.m_y + m_unk0xa8.m_y;
-	m_unk0xa8.m_z = g_unk0x5790d4 * m_unk0xfc.m_z + m_unk0xa8.m_z;
-	m_unk0xb4.m_x = g_unk0x5790d4 * m_unk0x108.m_x + m_unk0xb4.m_x;
-	m_unk0xb4.m_y = g_unk0x5790d4 * m_unk0x108.m_y + m_unk0xb4.m_y;
-	m_unk0xb4.m_z = g_unk0x5790d4 * m_unk0x108.m_z + m_unk0xb4.m_z;
+	FUN_inline_MbAddScaled(m_pos, m_unk0xc0, g_unk0x5790d4);
+	FUN_inline_MbAddScaled(m_unk0xa8, m_unk0xfc, g_unk0x5790d4);
+	FUN_inline_MbAddScaled(m_unk0xb4, m_unk0x108, g_unk0x5790d4);
 
-	sQuat spinQuat;
-	spinQuat.m_x = m_unk0xcc.m_x;
-	spinQuat.m_y = m_unk0xcc.m_y;
-	spinQuat.m_z = m_unk0xcc.m_z;
-	spinQuat.m_w = 0.0f;
+	sMbStepQuat spinQuat(m_unk0xcc, 0.0f);
 	spinQuat.FUN_004a5500(m_rot);
 	float half = g_unk0x5790d4 * 0.5f;
-	spinQuat.m_x = spinQuat.m_x * half;
-	spinQuat.m_y = spinQuat.m_y * half;
-	spinQuat.m_z = spinQuat.m_z * half;
-	spinQuat.m_w = spinQuat.m_w * half;
+	spinQuat *= half;
 
 	float halfSq = g_unk0x5790d4 * g_unk0x5790d4 * 0.5f;
-	float posScale = halfSq * m_unk0x124;
-	m_pos.m_x = posScale * m_unk0xfc.m_x + m_pos.m_x;
-	m_pos.m_y = posScale * m_unk0xfc.m_y + m_pos.m_y;
-	m_pos.m_z = posScale * m_unk0xfc.m_z + m_pos.m_z;
+	FUN_inline_MbAddScaled(m_pos, m_unk0xfc, halfSq * m_unk0x124);
 
-	sQuat torqueQuat;
-	torqueQuat.m_x = m_unk0x108.m_x;
-	torqueQuat.m_y = m_unk0x108.m_y;
-	torqueQuat.m_z = m_unk0x108.m_z;
-	torqueQuat.FUN_004a4e00(m_unk0xd8);
-	torqueQuat.m_w = 0.0f;
+	sVec3 torque = m_unk0x108;
+	torque.FUN_004a4e00(m_unk0xd8);
+	sMbStepQuat torqueQuat(torque, 0.0f);
 	torqueQuat.FUN_004a5500(m_rot);
 	halfSq = halfSq * 0.5f;
-	torqueQuat.m_x = torqueQuat.m_x * halfSq;
-	torqueQuat.m_y = torqueQuat.m_y * halfSq;
-	torqueQuat.m_z = torqueQuat.m_z * halfSq;
-	torqueQuat.m_w = torqueQuat.m_w * halfSq;
+	torqueQuat *= halfSq;
 
 	m_rot.FUN_inline_Add(torqueQuat);
 	m_rot.FUN_inline_Add(spinQuat);
@@ -406,38 +415,39 @@ void cUnk0x54::FUN_004a6bb0(cUnk0x54* p_other, int p_flag)
 void cUnk0x54::FUN_004a6c30(int p_flag)
 {
 	cMobileBody* self = (cMobileBody*) this;
-	if (p_flag != 0) {
-		self->m_unk0xa4 = 0;
-		return;
-	}
-	self->m_pos = *self->GetPos();
-	self->m_rot = *self->GetRot();
-	self->m_matrix.FUN_004a4d30(&self->m_rot);
-	sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	self->m_unk0x108 = zero;
-	self->m_unk0xfc = zero;
-	self->m_unk0x9c = self->m_unk0x98;
+	if (p_flag == 0) {
+		self->m_pos = *self->GetPos();
+		self->m_rot = *self->GetRot();
+		self->m_matrix.FUN_004a4d30(&self->m_rot);
+		sMbVec3 zero(0.0f, 0.0f, 0.0f);
+		self->m_unk0x108 = zero;
+		self->m_unk0xfc = zero;
+		self->m_unk0x9c = self->m_unk0x98;
 
-	sVec3 velocity;
-	self->FUN_004a6f00(&self->m_unk0x7c, &velocity);
-	self->m_unk0xa8.m_x = velocity.m_x * self->m_unk0x120;
-	self->m_unk0xa8.m_y = velocity.m_y * self->m_unk0x120;
-	self->m_unk0xa8.m_z = velocity.m_z * self->m_unk0x120;
-	self->m_unk0xb4 = zero;
-	self->FUN_004a6480();
+		sVec3 velocity;
+		self->FUN_004a6f00(&self->m_unk0x7c, &velocity);
+		float scale = self->m_unk0x120;
+		sVec3* a8 = &self->m_unk0xa8; // match-only: store scheduling of the scaled velocity
+		a8->m_x = velocity.m_x * scale;
+		a8->m_y = velocity.m_y * scale;
+		a8->m_z = velocity.m_z * scale;
+		self->m_unk0xb4 = sMbVec3(0.0f, 0.0f, 0.0f);
+		self->FUN_004a6480();
 
-	cMobileBody* source = (cMobileBody*) self->VTable0x28();
-	if (!source->VTable0x00(0)) {
-		self->m_unk0xcc = zero;
+		cMobileBody* source = (cMobileBody*) self->VTable0x28();
+		if (!source->VTable0x00(0)) {
+			self->m_unk0xcc = sMbVec3(0.0f, 0.0f, 0.0f);
+		}
+		else {
+			self->m_unk0xcc = source->m_unk0xcc;
+		}
+		sMatrix33 inverse;
+		inverse.FUN_004a5150(self->m_unk0xd8);
+		self->m_unk0xb4 = self->m_unk0xcc;
+		self->m_unk0xb4.FUN_004a4e00(inverse);
+		self->FUN_004a64c0();
 	}
-	else {
-		self->m_unk0xcc = source->m_unk0xcc;
-	}
-	sMatrix33 inverse;
-	inverse.FUN_004a5150(self->m_unk0xd8);
-	self->m_unk0xb4 = self->m_unk0xcc;
-	self->m_unk0xb4.FUN_004a4e00(inverse);
-	self->FUN_004a64c0();
+
 	self->m_unk0xa4 = 0;
 }
 
