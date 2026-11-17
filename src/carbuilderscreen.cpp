@@ -135,21 +135,6 @@ const float g_unk0x53292c = 5.0f;
 // 0x532984 (6.0) is shared with other units: used as a literal.
 // 0x532988 (1 / 2.2) and 0x53298c (2.2) are literals in FUN_00469c50.
 
-// GLOBAL: LEGORACERS2 0x546b90
-float g_unk0x546b90 = 0.5f;
-
-// 0x4663f0
-// GLOBAL: LEGORACERS2 0x5715a0
-sName24 g_unk0x5715a0 = sName24("noname");
-
-// 0x466410
-// GLOBAL: LEGORACERS2 0x57147c
-float g_unk0x57147c = 1.0f / g_unk0x546b90;
-
-// 0x466440
-// GLOBAL: LEGORACERS2 0x5714a4
-float g_unk0x5714a4 = 1.0f / g_unk0x5327ac;
-
 // The table's constructors are inline in this unit (ns3): the original's initialiser 0x466470 inlines the
 // first entries and calls the out-of-line copies (0x404100, 0x467380) once the inline budget runs out.
 // match-only: the pointer locals below generate no code; they make the inline body big enough that the cut
@@ -573,31 +558,20 @@ void cCarBuilderScreen::FUN_00467eb0()
 	int last = g_unk0x53ee34[m_player] - 1 + first;
 	int n = 0;
 	if (first <= last) {
-		cHudResources* mgr = g_unk0x554470;
-		n = last - first + 1;
-		int* src = (int*) &mgr->m_unk0x180[first];
-		void** dst = &m_list[0];
-		int count = n;
-		do {
-			*dst = (void*) *src;
-			src++;
-			dst++;
-			count--;
+		int* src = (int*) g_unk0x554470->m_unk0x180;
+		for (int i = first; i <= last; i++) {
+			m_list[n++] = (void*) src[i];
 			m_countA++;
-		} while (count);
+		}
 	}
 	int* entry = (int*) (m_player * 0x17a0 + (int) g_unk0x53e3bc + 0x94c);
-	void** dst = &m_list[n];
-	int i = 8;
-	do {
+	for (int j = 0; j < 8; j++) {
 		if (*entry) {
-			*dst = entry;
-			dst++;
+			m_list[n++] = entry;
 			m_countB++;
 		}
 		entry += 0xbd;
-		i--;
-	} while (i);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x467f50

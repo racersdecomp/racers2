@@ -191,9 +191,9 @@ sSurface* cUnk0x54::FUN_004a6440()
 }
 
 // FUNCTION: LEGORACERS2 0x4a6460
-sSurface cUnk0x54::VTable0x0c(int p_a, int p_b)
+void cUnk0x54::VTable0x0c(sSurface* p_out, int p_a, int p_b)
 {
-	return *FUN_004a6440();
+	*p_out = *FUN_004a6440();
 }
 
 // FUNCTION: LEGORACERS2 0x4a6480
@@ -516,19 +516,20 @@ void cMobileBody::FUN_004a70c0(const sVec3* p_pos)
 	m_unk0x7c.FUN_004a4e50(parentMatrix);
 }
 
+// Conjugate in place, returning the quaternion (0x4a7130 calls the multiply on the result).
+static inline sQuat& FUN_inline_Conjugate(sQuat& p_q)
+{
+	p_q.m_x = -p_q.m_x;
+	p_q.m_y = -p_q.m_y;
+	p_q.m_z = -p_q.m_z;
+	p_q.m_w = p_q.m_w;
+	return p_q;
+}
+
 // FUNCTION: LEGORACERS2 0x4a7130
 void cMobileBody::FUN_004a7130(const sQuat* p_rot)
 {
-	sQuat* q = &m_unk0x88;
-	sQuat* parentRot = m_unk0xa4->GetRot();
-	q->m_x = parentRot->m_x;
-	q->m_y = parentRot->m_y;
-	q->m_z = parentRot->m_z;
-	q->m_w = parentRot->m_w;
-	q->m_x = -q->m_x;
-	q->m_y = -q->m_y;
-	q->m_z = -q->m_z;
-	q->m_w = q->m_w;
-	q->FUN_004a5500(*p_rot);
+	m_unk0x88 = *m_unk0xa4->GetRot();
+	FUN_inline_Conjugate(m_unk0x88).FUN_004a5500(*p_rot);
 }
 

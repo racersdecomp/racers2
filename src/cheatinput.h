@@ -31,6 +31,7 @@ struct sComboPattern {
 // SIZE 0x17c
 class cCheatInput {
 public:
+	cCheatInput() { FUN_00417630(); }
 	// the current time: 0x434150, declared on cUnk0x679f88 (pausemode.h) - the same code
 	float FUN_00434150() { return ((cUnk0x679f88*) this)->FUN_00434150(); }
 	void FUN_004175d0();                    // set up the patterns

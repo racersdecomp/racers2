@@ -1840,16 +1840,13 @@ void cScrollingMenu::FUN_004637a0()
 // FUNCTION: LEGORACERS2 0x4637f0
 void cScrollingMenu::FUN_004637f0(float* p_out, int p_degrees)
 {
-	float zero = 0.0f;
 	float turns = (float) (p_degrees % 360);
 	turns = turns * c_unk0x5326f4;
 	float angle = turns * (c_pi + c_pi) * 0.5f;
-	float s = (float) sin(angle);
-	p_out[0] = zero;
-	float c = (float) cos(angle);
-	p_out[1] = s;
-	p_out[2] = zero;
-	p_out[3] = c;
+	sQuat q;
+	(sVec3&) q = sMenuDVec3(0.0f, (float) sin(angle), 0.0f);
+	q.m_w = (float) cos(angle);
+	*(sQuat*) p_out = q;
 }
 
 // FUNCTION: LEGORACERS2 0x463870

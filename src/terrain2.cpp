@@ -1,3 +1,5 @@
+// Out-of-line cUnk0x48 constructor in this unit only (0x4c8e90; modelinstance.h).
+#define LR2_UNK0X48_CTOR_OUTOFLINE
 #include "terrain2.h"
 #include "vec3init.h"
 
@@ -337,6 +339,13 @@ void cTerrain2::FUN_004a2f10()
 			}
 		}
 	}
+}
+
+// The out-of-line copy of cUnk0x48's constructor (expanded in every other unit; modelinstance.h).
+// FUNCTION: LEGORACERS2 0x4c8e90
+cUnk0x48::cUnk0x48(cObject* p_owner, const sFileName& p_name, const sVec3& p_pos, const sQuat& p_rot, int p_flag)
+	: cUnk0x48Place(p_owner, p_name, p_pos, p_rot), cUnk0x48Draw(p_flag)
+{
 }
 
 // FUNCTION: LEGORACERS2 0x4c8f90
@@ -1207,7 +1216,7 @@ void FUN_004cace0(sTerrainPoint* p_out, sTerrainPoint** p_points, int* p_weights
 }
 
 // FUNCTION: LEGORACERS2 0x4cae70
-void FUN_004cae70(unsigned short* p_out, const unsigned short* p_in, const int* p_weights, int p_count)
+void FUN_004cae70(unsigned short* p_out, const unsigned short* p_in, const int* p_weights, int p_count, int p_centre)
 {
 	int sum = 0;
 	int total = 0;
@@ -1304,70 +1313,44 @@ void sTerrainMip::FUN_004cb100(sTerrainMip* p_next)
 	}
 
 	unsigned short* edge = m_edges + m_unk0x18;
-	i = 0;
-	if (m_height > 0) {
-		unsigned short* cursor = edge;
-		do {
-			short value = p_next->m_data[(i / 2 + 1) * p_next->m_width - 1].m_height;
-			*cursor = value;
-			if (i != 0 && i + 2 < m_height) {
-				*cursor = value + 1;
-			}
-
-			i += 2;
-			cursor += 2;
-		} while (i < m_height);
+	for (i = 0; i < m_height; i += 2) {
+		short value = p_next->m_data[(i / 2 + 1) * p_next->m_width - 1].m_height;
+		edge[i] = value;
+		if (i != 0 && i + 2 < m_height) {
+			edge[i] = value + 1;
+		}
 	}
 
-	i = 1;
-	if (1 < m_height) {
-		edge++;
-		do {
-			int weights[2];
-			unsigned short pair[2];
-			weights[0] = 1;
-			weights[1] = 1;
-			pair[0] = p_next->m_data[(i / 2 + 1) * p_next->m_width - 1].m_height;
-			pair[1] = p_next->m_data[((i + 1) / 2 + 1) * p_next->m_width - 1].m_height;
-			FUN_004cae70(edge, pair, weights, 2);
-			*edge = *edge + 1;
-			i += 2;
-			edge += 2;
-		} while (i < m_height);
+	for (i = 1; i < m_height; i += 2) {
+		int weights[2];
+		unsigned short pair[2];
+		weights[0] = 1;
+		weights[1] = 1;
+		pair[0] = p_next->m_data[(i / 2 + 1) * p_next->m_width - 1].m_height;
+		pair[1] = p_next->m_data[((i + 1) / 2 + 1) * p_next->m_width - 1].m_height;
+		FUN_004cae70(&edge[i], pair, weights, 2, 1);
+		edge[i] = edge[i] + 1;
 	}
 
-	i = 0;
-	edge = m_edges + m_unk0x1a;
-	unsigned short* cursor = edge;
-	if (m_width > 0) {
-		do {
-			short value = p_next->m_data[(p_next->m_height - 1) * p_next->m_width + i / 2].m_height;
-			*cursor = value;
-			if (i != 0 && i + 2 < m_width) {
-				*cursor = value + 1;
-			}
-
-			i += 2;
-			cursor += 2;
-		} while (i < m_width);
+	unsigned short* edge2 = m_edges + m_unk0x1a;
+	for (i = 0; i < m_width; i += 2) {
+		short value = p_next->m_data[(p_next->m_height - 1) * p_next->m_width + i / 2].m_height;
+		edge2[i] = value;
+		if (i != 0 && i + 2 < m_width) {
+			edge2[i] = value + 1;
+		}
 	}
 
-	i = 1;
-	if (1 < m_width) {
-		edge++;
-		do {
-			int weights[2];
-			unsigned short pair[2];
-			int row = (p_next->m_height - 1) * p_next->m_width;
-			weights[0] = 1;
-			weights[1] = 1;
-			pair[0] = p_next->m_data[i / 2 + row].m_height;
-			pair[1] = p_next->m_data[(i + 1) / 2 + row].m_height;
-			FUN_004cae70(edge, pair, weights, 2);
-			*edge = *edge + 1;
-			i += 2;
-			edge += 2;
-		} while (i < m_width);
+	for (i = 1; i < m_width; i += 2) {
+		int weights[2];
+		unsigned short pair[2];
+		int row = (p_next->m_height - 1) * p_next->m_width;
+		weights[0] = 1;
+		weights[1] = 1;
+		pair[0] = p_next->m_data[i / 2 + row].m_height;
+		pair[1] = p_next->m_data[(i + 1) / 2 + row].m_height;
+		FUN_004cae70(&edge2[i], pair, weights, 2, 1);
+		edge2[i] = edge2[i] + 1;
 	}
 }
 
@@ -1531,9 +1514,8 @@ sTerrainTile* cTerrain2::FUN_004cb680(int p_x, int p_y)
 // A cUnk0x54 virtual (slot 3 of vtable 0x536744): the surface under a sphere, built from the texture
 // layers of the cells it covers.
 // FUNCTION: LEGORACERS2 0x4cb6d0
-sSurface cTerrain2::VTable0x0c(int p_pos, int p_radius)
+void cTerrain2::VTable0x0c(sSurface* p_out, int p_pos, int p_radius)
 {
-	sSurface result;
 	sVec3 local = *(sVec3*) p_pos;
 	sVec3* origin = cObject::m_unk0x54->GetPos();
 	local.m_x = local.m_x - origin->m_x;
@@ -1542,10 +1524,8 @@ sSurface cTerrain2::VTable0x0c(int p_pos, int p_radius)
 	local.FUN_004a4e50(*cObject::m_unk0x54->GetMatrix());
 	int xMin, zMin, xMax, zMax;
 	if (FUN_004c4d30(&local, *(float*) &p_radius, &xMin, &zMin, &xMax, &zMax) != 0) {
-		FUN_004cb780(xMin, zMin, xMax, zMax, &result);
+		FUN_004cb780(xMin, zMin, xMax, zMax, p_out);
 	}
-
-	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x4cb780
