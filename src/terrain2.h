@@ -130,19 +130,13 @@ public:
 	cObject* m_unk0xe4; // 0xe4
 };
 
-// The terrain's description (an sObjectDesc followed by the terrain's own fields, 0x164 bytes
-// at least). Read through a cast of the sObjectDesc.
-struct sTerrainDesc {
-	char m_head[0x5c];            // 0x00 sObjectDesc head
-	sFileName m_dir;              // 0x5c
-	char m_unk0xdc[4];            // 0xdc
-	float m_scale[3];             // 0xe0
-	int m_tilesX;                 // 0xec
-	int m_tilesY;                 // 0xf0
-	int m_unk0xf4[4];             // 0xf4
-	sMaterialParams m_material;   // 0x104
-	unsigned int m_flags;         // 0x120
-	int m_unk0x124[16];           // 0x124
+// The terrain's description (sTerrainDesc) is declared in terrain2.cpp, its only user (moving it there also keeps
+// the header's symbol count, G10, after sTerrainMaterial was added).
+
+// The terrain's material: its constructor clears the blend flag (the original stores it among the member
+// initialisers of cTerrain2's constructor, between 0x4a58 and 0x4a80, before the vtable pointers).
+struct sTerrainMaterial : public sMaterialParams {
+	sTerrainMaterial() { m_blend = 0; }
 };
 
 // Engine terrain object: a cObject part and a cUnk0x54 part at +0x58, 0x4af0 bytes. Only what the
@@ -240,7 +234,7 @@ public:
 	int m_unk0x4a14;                  // 0x4a14
 	int m_layerIds[16];               // 0x4a18 renderer handles, one per texture layer
 	int m_unk0x4a58;                  // 0x4a58 renderer handle
-	sMaterialParams m_material;       // 0x4a5c
+	sTerrainMaterial m_material;      // 0x4a5c
 	sTerrainPoint* m_points;          // 0x4a78
 	void* m_unk0x4a7c;                // 0x4a7c texture ordering (one tile pointer per tile)
 	cUnk0x4fa8f0* m_unk0x4a80;        // 0x4a80 collision shell

@@ -126,6 +126,19 @@ cHud::~cHud()
 const char* g_unk0x53fc4c = "Game Data\\HUD\\Bonus Games\\map.tga";
 
 // The description of the HUD's 3D arrow, built from temporaries like legobrick.cpp's sBrickDescHead.
+// The placement temporary: its last field is stored as an integer zero in the original (the cached zero
+// register, not an immediate), as in car.cpp's sCarPlacementDesc. match-only (notes/match_only_inventory.md)
+struct sHudPlacementC : public sPlacementDesc {
+	sHudPlacementC(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, int p_c)
+	{
+		m_pos = p_pos;
+		m_rot = p_rot;
+		m_unk0x1c = p_a;
+		m_unk0x20 = p_b;
+		*(int*) &m_unk0x24 = p_c;
+	}
+};
+
 struct sHudQuatC : public sQuat {
 	sHudQuatC(const sVec3& p_v, float p_w)
 	{
@@ -278,12 +291,12 @@ void cHud::FUN_004a2f10()
 	cObject::FUN_004a2f10();
 	int owner = (int) m_manager->m_unk0x3d0;
 	if (owner == 0 || owner == 2) {
-		char name[0x38];
+		char name[0x20]; // orig: the sName24 temporary sits 0x20 above this buffer
 		sprintf(name, "%s CPArrow", m_name.m_name);
 		sFileName model("game data\\HUD\\3D arrow\\3d arrow.md2");
 		sHudArrowDesc desc(
 			sObjectDescHeader(0xe, sName24(name), sName24(g_unk0x553888)),
-			sHudArrowBody(sPlacementDescC(sVec3C(0.0f, 0.0f, 0.0f), sHudQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f), 1.0f, sVec3C(1.0f, 1.0f, 1.0f)),
+			sHudArrowBody(sHudPlacementC(sVec3C(0.0f, 0.0f, 0.0f), sHudQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, sVec3C(1.0f, 1.0f, 1.0f)),
 			model);
 		desc.m_head.m_flags = 0x200e;
 		m_arrow = new cHudArrow(9, (sGeneralMobileDesc*) &desc);
@@ -356,17 +369,19 @@ void cHud::FUN_004a2f10()
 	m_unk0x1f8 = 1.0f;
 
 	// Three digits (m_sprites[10 - 12]).
-	size = *FUN_inline_HudPos(m_manager, 0x13);
-	size.m_x *= (1.0f / 3.0f);
+	// A second size variable (not `size` reused): its later symbol id gives the original's operand order in the
+	// x sums below (orig loads size.x first here, rect.x first in the six-digit loop; X16).
+	sVec2 size3 = *FUN_inline_HudPos(m_manager, 0x13);
+	size3.m_x *= (1.0f / 3.0f);
 	desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, 0x12);
-	desc.m_rect[1] += size;
+	desc.m_rect[1] += size3;
 	*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(30);
 	for (i = 0; i < 3; i++) {
 		m_sprites[10 + i] = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
 		m_sprites[10 + i]->FUN_004b2e20(0);
 		m_sprites[10 + i]->FUN_004b3070(1);
-		desc.m_rect[0].m_x += size.m_x;
-		desc.m_rect[1].m_x += size.m_x;
+		desc.m_rect[0].m_x += size3.m_x;
+		desc.m_rect[1].m_x += size3.m_x;
 	}
 
 	if (g_unk0x53e3c0->m_unk0x04) {

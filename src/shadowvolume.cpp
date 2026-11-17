@@ -206,11 +206,12 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 								}
 							}
 
-							if (a == 3
-								&& faces[i].m_normal.m_x * faces[j].m_normal.m_x + faces[i].m_normal.m_z * faces[j].m_normal.m_z
-										+ faces[j].m_normal.m_y * faces[i].m_normal.m_y
-									> 0.0f) {
-								faces[j].m_flag = 0;
+							if (a == 3) {
+								const sVec3& ni = faces[i].m_normal;
+								const sVec3& nj = faces[j].m_normal;
+								if (ni.m_x * nj.m_x + ni.m_z * nj.m_z + nj.m_y * ni.m_y > 0.0f) {
+									faces[j].m_flag = 0;
+								}
 							}
 						}
 					}
