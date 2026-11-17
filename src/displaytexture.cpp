@@ -493,29 +493,29 @@ int cDisplay::FUN_004d9050(cTexture* p_texture, int p_flag)
 	}
 	if ((flags & 4) == 4) {
 		p_texture->m_d3dFlags = flags & 0xffffffef;
-		return 1;
-	}
-	sTextureEntry* entry = m_unk0x824[(flags >> 6) & 0xffff];
-	sTextureEntry* other;
-	if (p_flag == 1) {
-		other = m_unk0x824[8 + ((p_texture->m_d3dFlags >> 6) & 0xffff)];
 	}
 	else {
-		other = entry;
-	}
-	flags = ((other != entry) << 4) | (p_texture->m_d3dFlags & 0xffffffef);
-	p_texture->m_d3dFlags = flags;
-	IDirect3DDevice8* device = m_device;
-	if ((flags & 8) == 8) {
-		g_unk0x67bb6c = device->CreateCubeTexture(p_texture->m_width, p_texture->m_unk0x90 >> 9, 0, (D3DFORMAT) entry->m_unk0x00, D3DPOOL_SYSTEMMEM,
-												  (IDirect3DCubeTexture8**) &p_texture->m_d3dTextures[0]);
-	}
-	else {
-		g_unk0x67bb6c = device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_unk0x90 >> 9, 0, (D3DFORMAT) entry->m_unk0x00,
-											  D3DPOOL_SYSTEMMEM, (IDirect3DTexture8**) &p_texture->m_d3dTextures[0]);
-	}
-	if (g_unk0x67bb6c != 0) {
-		return 0;
+		sTextureEntry* entry = m_unk0x824[(flags >> 6) & 0xffff];
+		sTextureEntry* other;
+		if (p_flag == 1) {
+			other = m_unk0x824[8 + ((p_texture->m_d3dFlags >> 6) & 0xffff)];
+		}
+		else {
+			other = entry;
+		}
+		p_texture->m_d3dFlags = ((other != entry) << 4) | (p_texture->m_d3dFlags & 0xffffffef);
+		IDirect3DDevice8* device = m_device;
+		if ((p_texture->m_d3dFlags & 8) == 8) {
+			g_unk0x67bb6c = device->CreateCubeTexture(p_texture->m_width, p_texture->m_unk0x90 >> 9, 0, (D3DFORMAT) entry->m_unk0x00, D3DPOOL_SYSTEMMEM,
+													  (IDirect3DCubeTexture8**) &p_texture->m_d3dTextures[0]);
+		}
+		else {
+			g_unk0x67bb6c = device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_unk0x90 >> 9, 0, (D3DFORMAT) entry->m_unk0x00,
+												  D3DPOOL_SYSTEMMEM, (IDirect3DTexture8**) &p_texture->m_d3dTextures[0]);
+		}
+		if (g_unk0x67bb6c != 0) {
+			return 0;
+		}
 	}
 	return 1;
 }
