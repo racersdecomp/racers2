@@ -1914,7 +1914,8 @@ def main():
     if getattr(a, "keys", None):
         os.environ["LR2HOOK_KEYS"] = a.keys  # read by lr2hook.dll; part of the result-cache key
     set_clock(getattr(a, "speed", None), getattr(a, "fixed_step", None), getattr(a, "fast", None))
-    set_headless(getattr(a, "headless", None))
+    if a.cmd not in ("d3dcapture", "build", "status", "addr", "show"):  # (nd1) these launch nothing
+        set_headless(getattr(a, "headless", None))
     global PROBE, EXPECT
     if getattr(a, "keyclock", None):
         os.environ["LR2HOOK_KEYCLOCK"] = a.keyclock

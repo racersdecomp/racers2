@@ -131,6 +131,10 @@ def judge_visual(s, base, key):
     for v in s["draws"].values():
         draws |= set(v)
     new = sorted(draws - set(b.get("draws", [])))
+    if px is None and (not s["draws"] or (s.get("differs") and not draws)):
+        # (nd1) headless has only the trace: no trace compared (or a time point without a test trace, which rtvisual
+        # flags as different without listing a draw) is no verdict, never a pass
+        return None, "headless: no draw-call trace compared (or a test trace missing)"
     if px is None:  # (nd1) headless: draw-call trace only
         why = f"headless (pixels not checked), {len(draws)} differing draws" + (f", NEW: {' '.join(new[:12])}" if new else "")
         return not new, why
