@@ -178,9 +178,16 @@ struct sOcclusionCorners {
 	sVec3 m_corner[8];
 };
 
-// Cross product helper (0x4d5be0, a plain function in this unit).
+// Cross product helper (0x4d5be0, inline, defined after FUN_004d5720). Its out-of-line copy (called by
+// contactresponse.cpp and hulltriangle.cpp) exists only because FUN_004d5720's fourth test is budget-cut into a call.
 struct sVec3Cross : public sVec3 {
-	sVec3Cross* FUN_004d5be0(const sVec3* p_a, const sVec3* p_b);
+	inline sVec3Cross* FUN_004d5be0(const sVec3* p_a, const sVec3* p_b);
+	// match-only: inline twin of the dot 0x431ef0 (out of line in hud.cpp; the original's header had it inline,
+	// which cannot be reproduced without changing its other callers - an inline redefinition here is LNK2005).
+	float FUN_inline_Dot(const sVec3& p_other) const
+	{
+		return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
+	}
 };
 
 // Triangle test in another unit (0x4f8470, stubs_u2.cpp).
@@ -1284,19 +1291,13 @@ void cUnk0x67bafc::FUN_004d54f0(cTerrain2* p_terrain, int p_x, int p_y, int* p_c
 	}
 }
 
-// Tests p_point against the four edges of a quad of m_vbB and the quad's plane (inside = 1).
-// The edge tests use maths.h's operator-= (0x43d230) and inline twins of the cross 0x4d5be0 and the dot 0x431ef0:
-// the original's inline budget runs out in the third and fourth test.
 
-// match-only: the original's budget cut leaves the 4th test's three subtractions as calls of 0x43d230; ours
-// inlines them (caller ~100 IL units bigger, L5e). A body defined under inline_depth(0) is itself inlined but
-// its own call sites are not (I4), which reproduces the calls.
-#pragma inline_depth(0)
-inline void FUN_inline_SubCalled(sVec3& p_v, const sVec3& p_o)
-{
-	p_v -= p_o;
-}
-#pragma inline_depth()
+// Tests p_point against the four edges of a quad of m_vbB and the quad's plane (inside = 1).
+// Four written-out edge tests with the inline operator-= (0x43d230), cross (0x4d5be0) and dot (0x431ef0). The
+// original's inline budget (caller at the 1000 floor, charged sequentially) runs out at the third test: there it
+// calls the dot, and in the fourth test every -=, the cross and the dot. Ours inlines the third dot (with the
+// third dot called by hand plus the fourth -= through an inline_depth(0) helper the call pattern is exact, but
+// it scores 56.8 against 65.1: register residue, notes/workers/b121.md).
 
 // Position of vertex p_index of a source vertex buffer.
 inline sOccVec* FUN_inline_VertexPos(cSourceVertexBuffer* p_vb, int p_index)
@@ -1307,17 +1308,21 @@ inline sOccVec* FUN_inline_VertexPos(cSourceVertexBuffer* p_vb, int p_index)
 // FUNCTION: LEGORACERS2 0x4d5720
 int cUnk0x67bafc::FUN_004d5720(int p_quad, float* p_point)
 {
-	int base = p_quad * 4;
-	sOccVec* v0 = FUN_inline_VertexPos(m_vbB, base);
-	sOccVec* v1 = FUN_inline_VertexPos(m_vbB, base + 1);
-	sOccVec* v2 = FUN_inline_VertexPos(m_vbB, base + 2);
-	sOccVec* v3 = FUN_inline_VertexPos(m_vbB, base + 3);
-	sOccVec* point = (sOccVec*) p_point;
-	sOccVec origin;
-	sOccVec a;
-	sOccVec b;
-	sOccVec d;
-	sOccVec n;
+	int index = p_quad * 4;
+	sOccVec* v0 = FUN_inline_VertexPos(m_vbB, index);
+	index++;
+	sOccVec* v1 = FUN_inline_VertexPos(m_vbB, index);
+	index++;
+	sOccVec* v2 = FUN_inline_VertexPos(m_vbB, index);
+	index++;
+	sOccVec* v3 = FUN_inline_VertexPos(m_vbB, index);
+	sVec3* point = (sVec3*) p_point;
+
+	sVec3 origin;
+	sVec3 a;
+	sVec3 b;
+	sVec3 d;
+	sVec3Cross n;
 
 	origin = *v0;
 	a = *v1;
@@ -1326,7 +1331,7 @@ int cUnk0x67bafc::FUN_004d5720(int p_quad, float* p_point)
 	b -= origin;
 	d = *point;
 	d -= origin;
-	n.FUN_inline_Cross(b, a);
+	n.FUN_004d5be0(&b, &a);
 	if (n.FUN_inline_Dot(d) >= 0.0f) {
 		return 0;
 	}
@@ -1337,7 +1342,7 @@ int cUnk0x67bafc::FUN_004d5720(int p_quad, float* p_point)
 	b -= origin;
 	d = *point;
 	d -= origin;
-	n.FUN_inline_Cross(b, a);
+	n.FUN_004d5be0(&b, &a);
 	if (n.FUN_inline_Dot(d) >= 0.0f) {
 		return 0;
 	}
@@ -1348,20 +1353,19 @@ int cUnk0x67bafc::FUN_004d5720(int p_quad, float* p_point)
 	b -= origin;
 	d = *point;
 	d -= origin;
-	n.FUN_inline_Cross(b, a);
-	// match-only: the original's inline budget runs out here (its caller is ~100 IL units smaller than ours,
-	// measured with tools/inlprobe.py); the rest goes through the out-of-line helpers by hand.
-	if (n.FUN_00431ef0(d) >= 0.0f) {
+	n.FUN_004d5be0(&b, &a);
+	if (n.FUN_inline_Dot(d) >= 0.0f) {
 		return 0;
 	}
 	origin = *v2;
 	a = *v0;
 	b = *v3;
-	FUN_inline_SubCalled(a, origin);
-	FUN_inline_SubCalled(b, origin);
+	a -= origin;
+	b -= origin;
 	d = *point;
-	FUN_inline_SubCalled(d, origin);
-	((sVec3Cross*) &n)->FUN_004d5be0(&b, &a);
+	d -= origin;
+	n.FUN_004d5be0(&b, &a);
+	// match-only: the budget-cut call of the dot, written by hand (the inline twin cannot be cut into it)
 	if (n.FUN_00431ef0(d) >= 0.0f) {
 		return 0;
 	}
@@ -1369,14 +1373,13 @@ int cUnk0x67bafc::FUN_004d5720(int p_quad, float* p_point)
 }
 
 // FUNCTION: LEGORACERS2 0x4d5be0
-sVec3Cross* sVec3Cross::FUN_004d5be0(const sVec3* p_a, const sVec3* p_b)
+inline sVec3Cross* sVec3Cross::FUN_004d5be0(const sVec3* p_a, const sVec3* p_b)
 {
 	float x = p_b->m_z * p_a->m_y - p_b->m_y * p_a->m_z;
-	float bx = p_b->m_x;
-	float y = bx * p_a->m_z - p_a->m_x * p_b->m_z;
+	float y = p_b->m_x * p_a->m_z - p_a->m_x * p_b->m_z;
 	m_z = p_a->m_x * p_b->m_y - p_b->m_x * p_a->m_y;
-	m_y = y;
 	m_x = x;
+	m_y = y;
 	return this;
 }
 
