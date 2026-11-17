@@ -746,16 +746,16 @@ void __stdcall FUN_004be8d0(sModelMesh** p_out, short p_material, short p_textur
 
 				*p = p[-1];
 				p++;
-				b--;
-				a = segments + 1 + b;
+				unsigned short d = b - 1;
+				unsigned short c = segments + 1 + d;
 				for (i = rowVertices; i > 0; i--) {
-					*p++ = b--;
-					*p++ = a--;
+					*p++ = d--;
+					*p++ = c--;
 				}
 
 				*p = p[-1];
 				p++;
-				a++;
+				a = c + 1;
 				b = segments + 1 + a;
 			}
 
