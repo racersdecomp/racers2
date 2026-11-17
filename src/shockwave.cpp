@@ -631,60 +631,51 @@ void sUnk0x67a318Node::FUN_0048b0c0(sColorBGRA p_color)
 // FUNCTION: LEGORACERS2 0x48b0d0
 int cShockSparks::FUN_0048b0d0(float p_t, float p_total)
 {
-	if (m_count < 1) {
-		return 1;
+	if (m_count > 0) {
+		unsigned int colors[4];
+		colors[0] = 0xffff3000;
+		colors[1] = 0xffff4000;
+		colors[2] = 0xffff5000;
+		colors[3] = 0xffff6000;
+
+		float rise = p_total * g_unk0x52f49c;
+		float fall = p_total * 0.9f;
+		float f;
+		if (p_t < rise) {
+			f = p_t / rise;
+		} else if (p_t < fall) {
+			f = 1.0f;
+		} else {
+			f = (p_total - p_t) / (p_total - fall);
+		}
+
+		f = f * 255.0f;
+		for (int c = 0; c < 4; c++) {
+			((sColorBGRA*) &colors[c])->FUN_inline_Scale(FUN_inline_ClampByte(FUN_inline_FloatToInt(f)));
+		}
+
+		m_unk0x3f4.m_y = m_unk0x3f4.m_y + m_unk0x418;
+		m_unk0x418 = m_unk0x418 + 0.0025f;
+		sMatrix33 m;
+		m.FUN_004a4f60(m_unk0x3f4);
+		sVec3 a;
+		a.FUN_inline_Set(m.m_m[0][0], m.m_m[1][0], m.m_m[2][0]);
+		sVec3 b;
+		b.FUN_inline_Set(m.m_m[0][2], m.m_m[1][2], m.m_m[2][2]);
+
+		for (int i = 0; i < m_count; i++) {
+			sShockNode* node = m_nodes[i];
+			sVec3* v = (sVec3*) &node->m_unk0x4c;
+			*v -= node->m_unk0x00;
+			node->m_unk0x10.m_x = a.m_y * v->m_y + (a.m_x * v->m_x + v->m_z * a.m_z);
+			node->m_unk0x10.m_y = v->m_y;
+			float t = b.m_z * v->m_z; // match-only: own statement = the y store before this product
+			node->m_unk0x10.m_z = b.m_y * v->m_y + (b.m_x * v->m_x + t);
+			m_nodes[i]->m_unk0x1c = colors[i & 3];
+		}
+
+		m_unk0x40c = sVec3C(0.0f, 0.0f, 0.0f);
 	}
-
-	unsigned int colors[4];
-	colors[0] = 0xffff3000;
-	colors[1] = 0xffff4000;
-	colors[2] = 0xffff5000;
-	colors[3] = 0xffff6000;
-
-	float rise = p_total * g_unk0x52f49c;
-	float fall = p_total * 0.9f;
-	float f;
-	if (p_t < rise) {
-		f = p_t / rise;
-	} else if (p_t < fall) {
-		f = 1.0f;
-	} else {
-		f = (p_total - p_t) / (p_total - fall);
-	}
-
-	f = f * 255.0f;
-	unsigned int scale = FUN_inline_ClampByte(FUN_inline_FloatToInt(f));
-	for (int c = 0; c < 4; c++) {
-		((sColorBGRA*) &colors[c])->FUN_inline_Scale(scale);
-	}
-
-	m_unk0x3f4.m_y = m_unk0x3f4.m_y + m_unk0x418;
-	m_unk0x418 = m_unk0x418 + 0.0025f;
-	sMatrix33 m;
-	m.FUN_004a4f60(m_unk0x3f4);
-	float a0 = m.m_m[0][0];
-	float a1 = m.m_m[1][0];
-	float a2 = m.m_m[2][0];
-	float c0 = m.m_m[0][2];
-	float c1 = m.m_m[1][2];
-	float c2 = m.m_m[2][2];
-
-	for (int i = 0; i < m_count; i++) {
-		sShockNode* node = m_nodes[i];
-		float* n = (float*) node;
-		n[0x13] = n[0x13] - n[0];
-		n[0x14] = n[0x14] - n[1];
-		n[0x15] = n[0x15] - n[2];
-		float z = n[0x15];
-		n[4] = a1 * n[0x14] + (a0 * n[0x13] + z * a2);
-		n[5] = n[0x14];
-		n[6] = c1 * n[0x14] + (c0 * n[0x13] + c2 * z);
-		node->m_unk0x1c = colors[i & 3];
-	}
-
-	m_unk0x40c.m_x = 0.0f;
-	m_unk0x40c.m_y = 0.0f;
-	m_unk0x40c.m_z = 0.0f;
 	return 1;
 }
 

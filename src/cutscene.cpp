@@ -78,8 +78,7 @@ struct sCutsceneOverlayDesc {
 
 	sObjectDescHeader m_head; // 0x00
 	sName24 m_unk0x34;        // 0x34
-	sName24 m_unk0x4c;        // 0x4c
-	int m_unk0x60;            // 0x60 (not set)
+	sName24 m_unk0x4c;        // 0x4c (covers sSplineLinkerDesc's 0x5c and 0x60)
 	float m_unk0x64;          // 0x64
 	int m_unk0x68;            // 0x68
 	float m_unk0x6c;          // 0x6c
@@ -130,7 +129,7 @@ void cCutscene::FUN_004a2f10()
 			}
 		}
 
-		cUnk0x47c060* rigs = m_unk0x6c;
+		cUnk0x47c060* rigs = m_unk0x6c; // match-only: the original loads the array pointer once before the loop
 		for (i = 0; i < 12; i++) {
 			rigs[i].FUN_0047c090();
 		}
