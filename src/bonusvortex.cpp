@@ -378,15 +378,16 @@ void cBonusVortex::FUN_004aa790()
 		// Around each point a ring of 16 points; around the first five also a cone.
 		float scale = m_scale;
 		for (i = 0; i < 6; i++) {
+			sVec3* c = &g_unk0x56cb28[i];
 			float radius = scale * 1.5f;
 			scale = scale * 1.2f;
 			float aB = m_angleB;
 			float aC = m_angleC;
 			int n;
 			for (n = 0; n < 16; n++) {
-				g_unk0x56c350[i][n].m_x = VortexCos(aB) * radius + g_unk0x56cb28[i].m_x;
-				g_unk0x56c350[i][n].m_y = VortexCos(aC) * radius * 0.1f + g_unk0x56cb28[i].m_y;
-				g_unk0x56c350[i][n].m_z = VortexSin(aB) * radius + g_unk0x56cb28[i].m_z;
+				g_unk0x56c350[i][n].m_x = VortexCos(aB) * radius + c->m_x;
+				g_unk0x56c350[i][n].m_y = VortexCos(aC) * radius * 0.1f + c->m_y;
+				g_unk0x56c350[i][n].m_z = VortexSin(aB) * radius + c->m_z;
 				aB = g_unk0x56c340 + aB;
 				aC = aC + g_unk0x56c340;
 			}
@@ -395,13 +396,14 @@ void cBonusVortex::FUN_004aa790()
 				float r2 = radius * 1.1f + 0.2f;
 				float aW = m_whisp[i];
 				float aY = m_angleC;
+				float lift = r2 * 0.2f;
 				float step = (c_pi * (1.0f / 180.0f)) * 15.0f;
 				for (n = 0; n < 7; n++) {
-					g_unk0x56c7d8[i][n].m_a.m_x = VortexCos(aW) * r2 * 1.1f + g_unk0x56cb28[i].m_x;
-					g_unk0x56c7d8[i][n].m_a.m_y = VortexCos(aY) * r2 * 0.1f + g_unk0x56cb28[i].m_y;
-					g_unk0x56c7d8[i][n].m_a.m_z = VortexSin(aW) * r2 * 1.1f + g_unk0x56cb28[i].m_z;
+					g_unk0x56c7d8[i][n].m_a.m_x = VortexCos(aW) * r2 * 1.1f + c->m_x;
+					g_unk0x56c7d8[i][n].m_a.m_y = VortexCos(aY) * r2 * 0.1f + c->m_y;
+					g_unk0x56c7d8[i][n].m_a.m_z = VortexSin(aW) * r2 * 1.1f + c->m_z;
 					g_unk0x56c7d8[i][n].m_b = g_unk0x56c7d8[i][n].m_a;
-					g_unk0x56c7d8[i][n].m_b.m_y = r2 * 0.2f + g_unk0x56c7d8[i][n].m_b.m_y;
+					g_unk0x56c7d8[i][n].m_b.m_y = lift + g_unk0x56c7d8[i][n].m_b.m_y;
 					aW = step + aW;
 					aY = step + aY;
 				}
