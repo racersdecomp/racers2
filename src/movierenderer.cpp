@@ -453,27 +453,19 @@ void cMovieRenderer::FUN_0049a210()
 	if (m_sysTextures[0] != 0) {
 		index = 0;
 		rowBytes = m_formatInfo.m_bytes * m_tileWidth;
-		if (m_numTextures > 0) {
-			do {
-				if ((*tex)->LockRect(0, &locked, 0, 0) != 0) {
-					return;
-				}
-				row = 0;
-				dst = (char*) locked.pBits;
-				if (m_tileHeight > 0) {
-					do {
-						ZERO_MEMORY(dst, rowBytes, row_clear);
-						dst += locked.Pitch;
-						row++;
-					} while (row < m_tileHeight);
-				}
-				if ((*tex)->UnlockRect(0) != 0) {
-					return;
-				}
-				g_display.m_device->UpdateTexture(*tex, tex[8]);
-				index++;
-				tex++;
-			} while (index < m_numTextures);
+		for (; index < m_numTextures; index++, tex++) {
+			if ((*tex)->LockRect(0, &locked, 0, 0) != 0) {
+				return;
+			}
+			dst = (char*) locked.pBits;
+			for (row = 0; row < m_tileHeight; row++) {
+				ZERO_MEMORY(dst, rowBytes, row_clear);
+				dst += locked.Pitch;
+			}
+			if ((*tex)->UnlockRect(0) != 0) {
+				return;
+			}
+			g_display.m_device->UpdateTexture(*tex, tex[8]);
 		}
 	}
 }

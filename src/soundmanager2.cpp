@@ -235,19 +235,23 @@ void cSoundManager::VTable0x80(cObject* p_object, float p_a, float p_b)
 	cSoundUnk0x34* listener = FUN_004b0dc0(p_object);
 	if (listener != 0) {
 		float a = p_a;
-		if (a < 0.0f) {
-			a = 0.0f;
+		if (!(a < 0.0f)) {
+			if (a > 1.0f) {
+				a = 1.0f;
+			}
 		}
-		else if (a > 1.0f) {
-			a = 1.0f;
+		else {
+			a = 0.0f;
 		}
 		listener->m_unk0x28 = a;
 		float b = p_b;
-		if (b < 0.0f) {
-			b = 0.0f;
+		if (!(b < 0.0f)) {
+			if (b > 1.0f) {
+				b = 1.0f;
+			}
 		}
-		else if (b > 1.0f) {
-			b = 1.0f;
+		else {
+			b = 0.0f;
 		}
 		listener->m_unk0x2c = b;
 	}
@@ -292,13 +296,13 @@ cSoundUnk0x34* cSoundManager::FUN_004b0dc0(cObject* p_object)
 	return 0;
 }
 
-// The position of the listener nearest to a position. The original leaves the result unset when
-// there is no listener; here it is the given position.
+// The position of the listener nearest to a position. As in the original, the result is an
+// uninitialised vector when there is no listener (same frame, so the same stack contents).
 // FUNCTION: LEGORACERS2 0x4b0df0
 void cSoundManager::FUN_004b0df0(const sVec3* p_pos, sVec3* p_out)
 {
 	float nearest = 900001000.0f;
-	sVec3 best = *p_pos;
+	sVec3 best;
 	for (int i = 0; i < 8; i++) {
 		sVec3 pos = *p_pos;
 		if (m_unk0x249fc[i].m_unk0x00 != 0 && m_unk0x249fc[i].m_unk0x04 == 0 && m_unk0x249fc[i].m_unk0x24 != 0) {
