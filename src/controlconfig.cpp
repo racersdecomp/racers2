@@ -878,10 +878,8 @@ void cControlConfig::FUN_00416210()
 	number[0] = m_index + 0x31;
 	number[1] = 0;
 	cOverlayText* title = m_texts[0];
-	float top = m_posY;
-	sHudVec2 pos;
-	pos.m_x = left;
-	pos.m_y = (g_unk0x52fa84 + top) + g_unk0x55e898;
+	sHudVec2 pos(left, m_posY);
+	pos.m_y = (g_unk0x52fa84 + pos.m_y) + g_unk0x55e898;
 	title->FUN_004b3b10(0xa9, 0xd, 0);
 	title->FUN_004b3bb0(number, 1);
 	title->FUN_004b3d40((sVec2*) &pos, -1);
@@ -949,18 +947,30 @@ void cControlConfig::FUN_00416210()
 		ids2[1] = 0xe7;
 		pos.m_x = right;
 		m_list2->FUN_0041bc20(-1, (sVec2*) &pos, ids2, 2, m_config.m_unk0x08 == 0, 0, 1, g_unk0x52fa80, m_unk0x184, 1);
-		pairs = m_config.m_pairs2;
 	}
 	else if (type == 1) {
 		for (row = 0; row < 2; row++) {
-			int label = row == 0 ? 0xe8 : 0xe9;
-			cOverlayText* text = m_texts[row + 2];
+			int textIndex;
+			int bindIndex;
+			int label;
+			if (row == 0) {
+				textIndex = 2;
+				bindIndex = 0;
+				label = 0xe8;
+			}
+			else {
+				textIndex = 3;
+				bindIndex = 1;
+				label = 0xe9;
+			}
+
+			cOverlayText* text = m_texts[textIndex];
 			text->FUN_004b3b10(label, 9, 0);
 			pos.m_y = g_unk0x55e898 + pos.m_y;
 			pos.m_x = left;
 			text->FUN_004b3d40((sVec2*) &pos, -1);
 			const wchar_t* name = FUN_004155b0(1, &m_config.m_pairs0[row]);
-			cOverlayText* bind = m_binds[row];
+			cOverlayText* bind = m_binds[bindIndex];
 			if (name != 0) {
 				bind->FUN_004b3980(name, 9, 0);
 			}
@@ -970,11 +980,11 @@ void cControlConfig::FUN_00416210()
 		}
 
 		pairs = m_config.m_pairs1;
-	}
-	else {
-		pairs = m_config.m_pairs2;
+		goto rows; // match-only: type 3 and the default share ONE pairs2 store in the original
 	}
 
+	pairs = m_config.m_pairs2;
+rows:
 	for (row = 0; row < 9; row++) {
 		sCtlPair* pair = &pairs[row];
 		int label;
