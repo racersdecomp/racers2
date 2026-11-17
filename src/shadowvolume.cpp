@@ -593,12 +593,11 @@ void cUnk0x549dfcView::FUN_004c6fe0(cUnk0x48* p_inst)
 		sMatrix33 objectMatrix;
 		matrix.FUN_004a4d30(&p_inst->m_rot);
 		sVec3 up;
-		up.m_x = matrix.FUN_inline_Get(1);
-		float upY = matrix.FUN_inline_Get(4);
-		up.m_z = matrix.FUN_inline_Get(7);
+		up.FUN_inline_Set(matrix.FUN_inline_Get(1), matrix.FUN_inline_Get(4), matrix.FUN_inline_Get(7));
 		sVec3 pos = p_inst->m_pos;
+		float upY = up.FUN_inline_Dot(sVec3C(0.0f, 1.0f, 0.0f));
 		if (upY >= 0.5f) {
-			float strength = ((upY - 0.5f) + (upY - 0.5f)) * (1.0f - p_inst->m_fade);
+			float strength = (1.0f - p_inst->m_fade) * ((upY - 0.5f) * 2.0f);
 			unsigned int alpha = FUN_inline_FloatToInt(strength * 255.0f);
 			if (alpha & 0x80000000) {
 				alpha = 0;
@@ -619,12 +618,13 @@ void cUnk0x549dfcView::FUN_004c6fe0(cUnk0x48* p_inst)
 			up.m_x = 1.0f / (shadow->m_unk0x14 + shadow->m_unk0x14); // match-only: the orig reuses up's slots
 			up.m_z = 1.0f / (shadow->m_unk0x18 + shadow->m_unk0x18);
 			for (int c = 0; c < 4; c++) {
-				ox.m_x = (side.m_x * corners[c].m_x + side.m_y * corners[c].m_y) + side.m_z * corners[c].m_z;
-				ox.m_z = (fwd.m_x * corners[c].m_x + fwd.m_z * corners[c].m_z) + fwd.m_y * corners[c].m_y;
-				corners[c] = ox;
-				corners[c].m_x = pos.m_x + corners[c].m_x;
-				corners[c].m_y = pos.m_y + corners[c].m_y;
-				corners[c].m_z = pos.m_z + corners[c].m_z;
+				sVec3* corner = &corners[c];
+				ox.m_x = (side.m_x * corner->m_x + side.m_y * corner->m_y) + side.m_z * corner->m_z;
+				ox.m_z = (fwd.m_x * corner->m_x + fwd.m_z * corner->m_z) + fwd.m_y * corner->m_y;
+				*corner = ox;
+				corner->m_x = pos.m_x + corner->m_x;
+				corner->m_y = pos.m_y + corner->m_y;
+				corner->m_z = pos.m_z + corner->m_z;
 			}
 
 			cModel* model = p_inst->m_unk0x08;

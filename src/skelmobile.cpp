@@ -281,7 +281,7 @@ int cSkelMobile::VTable0x34(sContact* p_contact)
 	m_unk0x2a8 |= 1;
 	m_unk0x2ac = sSkelVec3(0.0f, 1.0f, 0.0f);
 	if (m_unk0x2a4) {
-		int* record = m_unk0x2a4->m_unk0xe4;
+		int* record = (int*) &m_unk0x2a4->m_unk0xe4;
 		g_unk0x55dfd4->FUN_0045f950(0, g_unk0x553888);
 		if (other == g_unk0x53e3c0->m_unk0x48) {
 			sVec3 pos = *GetPos();
@@ -348,7 +348,7 @@ int cSkelMobile::VTable0x24()
 		return 0;
 	}
 	m_unk0xfc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	float mass = owner->m_unk0xfc;
+	float mass = owner->m_unk0xf8.m_unk0x04;
 	Scale(&m_unk0x108, g_unk0x579118, m_unk0xb4);
 	Scale(&m_unk0xfc, g_unk0x579118, m_unk0xa8);
 	float s = g_unk0x5790cc * m_unk0x120;

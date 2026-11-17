@@ -354,7 +354,7 @@ void cAIObject::FUN_0044ab90()
 void cAIObject::FUN_0044ace0(sAIVoiceRecord* p_record)
 {
 	m_unk0x1c4 = p_record->m_unk0x00;
-	m_unk0x1c8 = *(int*) &p_record->m_unk0x04;
+	*(int*) &m_unk0x1c8 = *(int*) &p_record->m_unk0x04;
 }
 
 // FUNCTION: LEGORACERS2 0x44ad00
@@ -589,90 +589,21 @@ void cAIReplay::FUN_0044a780(int p_save)
 }
 
 // FUNCTION: LEGORACERS2 0x4484b0
-cAIObject::cAIObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cAIObject::cAIObject(sObjectDesc* p_desc)
+	: cObject(9, p_desc, 0), m_unk0x58(((sAIObjectDesc*) p_desc)->m_unk0x34), m_unk0x5c(((sAIObjectDesc*) p_desc)->m_unk0x38),
+	  m_unk0x64(((sAIObjectDesc*) p_desc)->m_unk0x3c), m_unk0x68(((sAIObjectDesc*) p_desc)->m_unk0x40),
+	  m_unk0x6c(((sAIObjectDesc*) p_desc)->m_unk0x40), m_unk0x70(0), m_unk0x74(((sAIObjectDesc*) p_desc)->m_unk0x50),
+	  m_unk0x78(((sAIObjectDesc*) p_desc)->m_unk0x54), m_unk0x7c(((sAIObjectDesc*) p_desc)->m_unk0x58), m_unk0x80(1),
+	  m_unk0x84(0), m_unk0x88(0), m_unk0x8c(0), m_unk0xa8((cObject*) ((sAIObjectDesc*) p_desc)->m_unk0x48), m_unk0xac(0),
+	  m_unk0xd8(0), m_unk0xf4(0), m_unk0xf6(2), m_unk0x110(0), m_unk0x120(0), m_unk0x124(0), m_unk0x128(1.0f), m_unk0x130(0.0f, 0.0f, 0.0f),
+	  m_unk0x13c(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), m_unk0x14c(0.0f, 0.0f, 0.0f), m_unk0x158(sVec3C(0.0f, 0.0f, 0.0f), 1.0f),
+	  m_unk0x190(0.0f), m_unk0x194(0.0f), m_unk0x198(0.0f), m_unk0x1b4(-1), m_unk0x1bc(1), m_unk0x1c0(0), m_unk0x1c4(-1),
+	  m_unk0x1ec(0), m_unk0x1f0(0)
 {
-	sAIObjectDesc* desc = (sAIObjectDesc*) p_desc;
-	AF(int, 0x58) = desc->m_unk0x34;
-	AF(int, 0x5c) = desc->m_unk0x38;
-	m_unk0x64 = desc->m_unk0x3c;
-	m_unk0x68 = desc->m_unk0x40;
-	AF(int, 0x6c) = desc->m_unk0x40;
-	AF(int, 0x70) = 0;
-	AF(float, 0x74) = desc->m_unk0x50;
-	AF(float, 0x78) = desc->m_unk0x54;
-	AF(float, 0x7c) = desc->m_unk0x58;
-	AF(int, 0x80) = 1;
-	AF(int, 0x84) = 0;
-	m_unk0x88 = 0;
-	m_unk0x8c = 0;
-	m_unk0xa8 = (cObject*) desc->m_unk0x48;
-	m_unk0xac = 0;
-	int i;
-	for (i = 0; i < 2; i++) {
-		((sUnk0x448750*) &m_unk0xb0)->FUN_00448750(i, 0);
-	}
-	AF(unsigned char, 0xb0) = 0;
-	AF(unsigned char, 0xb1) = 0;
-	AF(int, 0xc0) = 0;
-	AF(int, 0xbc) = 0;
-	AF(int, 0xb8) = 0;
-	AF(int, 0xb4) = 0;
-	for (i = 0; i < 2; i++) {
-		((sUnk0x448750*) &m_unk0xc4)->FUN_00448750(i, 0);
-	}
-	AF(unsigned char, 0xc4) = 0;
-	AF(unsigned char, 0xc5) = 0;
-	AF(int, 0xd4) = 0;
-	AF(int, 0xd0) = 0;
-	AF(int, 0xcc) = 0;
-	AF(int, 0xc8) = 0;
-	AF(int, 0xd8) = 0;
-	AF(float, 0xe4) = 1.0f;
-	AF(int, 0xe8) = 0;
-	AF(int, 0xec) = 0;
-	AF(unsigned char, 0xf0) = 0;
-	AF(unsigned char, 0xf1) = 0;
-	AF(unsigned char, 0xf2) = 0;
-	AF(unsigned char, 0xf3) = 0;
-	AF(short, 0xf4) = 0;
-	AF(short, 0xf6) = 2;
-	AF(cAITilt, 0xf8).FUN_0044cb80();
-	AF(int, 0x110) = 0;
-	AF(int, 0x120) = 0;
-	AF(int, 0x124) = 0;
-	AF(float, 0x128) = 1.0f;
-	AF(int, 0x130) = 0;
-	AF(int, 0x134) = 0;
-	AF(int, 0x138) = 0;
-	sQuat* first = &AF(sQuat, 0x13c);
-	first->m_x = 0.0f;
-	first->m_y = 0.0f;
-	first->m_z = 0.0f;
-	first->m_w = 1.0f;
-	AF(int, 0x14c) = 0;
-	AF(int, 0x150) = 0;
-	AF(int, 0x154) = 0;
-	sQuat* second = &AF(sQuat, 0x158);
-	second->m_x = 0.0f;
-	second->m_y = 0.0f;
-	second->m_z = 0.0f;
-	second->m_w = 1.0f;
-	AF(int, 0x190) = 0;
-	AF(int, 0x194) = 0;
-	AF(int, 0x198) = 0;
-	AF(int, 0x1b4) = -1;
-	AF(int, 0x1bc) = 1;
-	AF(int, 0x1c0) = 0;
-	AF(int, 0x1c4) = -1;
-	AF(short, 0x1c8) = -1;
-	AF(unsigned char, 0x1ca) = 0xf;
-	AF(unsigned char, 0x1cb) = 3;
-	AF(int, 0x1ec) = 0;
-	AF(int, 0x1f0) = 0;
-	first->FUN_004a5310();
-	AF(int, 0x60) = (AF(int, 0x58) + 8) * 0x80;
-	m_unk0x90 = sName24("cINVALIDAIObject");
-	for (i = 0; i < 6; i++) {
+	m_unk0x13c.FUN_004a5310();
+	m_unk0x60 = (m_unk0x58 + 8) * 0x80;
+	m_unk0x90 = "cINVALIDAIObject";
+	for (int i = 0; i < 6; i++) {
 		m_unk0x1d0[i] = 0;
 	}
 }
@@ -949,14 +880,9 @@ inline float FUN_inline_AIDot3(float p_x, float p_y, float p_z, const sVec3& p_v
 int cAIObject::VTable0x18(float p_time)
 {
 	int i;
-	sUnk0x448750 state;
 	if (m_unk0x68 != 1 && m_unk0x68 != 3) {
 		if (AF(int, 0x6c) == 1) {
-			for (i = 0; i < 2; i++) {
-				state.FUN_00448750(i, 0);
-			}
-			state.m_unk0x00 = 0;
-			state.m_buttons = 0;
+			sAIInputRec state;
 			g_unk0x54a330->FUN_004b8250(this, (sControllerState*) &state, 0, 1);
 			AF(sAIAnalog, 0xb4).FUN_004b92b0((sAIInput*) &state);
 			AF(int, 0xb0) = *(int*) &state;
@@ -966,31 +892,19 @@ int cAIObject::VTable0x18(float p_time)
 			AF(int, 0xbc) = 0;
 			AF(int, 0xb8) = 0;
 			AF(int, 0xb4) = 0;
-			for (i = 0; i < 2; i++) {
-				state.FUN_00448750(i, 0);
-			}
-			state.m_unk0x00 = 0;
-			state.m_buttons = 0;
+			sAIInputRec state;
 			AF(int, 0xb0) = *(int*) &state;
 		}
 	}
 	else {
-		for (i = 0; i < 2; i++) {
-			state.FUN_00448750(i, 0);
-		}
-		state.m_unk0x00 = 0;
-		state.m_buttons = 0;
+		sAIInputRec state;
 		g_unk0x54a330->FUN_004b8250(this, (sControllerState*) &state, 0, 0);
 		AF(sAIAnalog, 0xb4).FUN_004b92b0((sAIInput*) &state);
 		AF(int, 0xb0) = *(int*) &state;
 	}
 	int mode = m_unk0x68;
 	if (mode != 1 && mode != 3 && mode != 4) {
-		for (i = 0; i < 2; i++) {
-			state.FUN_00448750(i, 0);
-		}
-		state.m_unk0x00 = 0;
-		state.m_buttons = 0;
+		sAIInputRec state;
 		cAIEntity* entity = m_unk0x88->FUN_004b61f0(m_unk0x1e8);
 		*(int*) &state = AT(int, entity, 0x5c);
 		AF(sAIAnalog, 0xc8).FUN_004b92b0((sAIInput*) &state);
@@ -1001,11 +915,7 @@ int cAIObject::VTable0x18(float p_time)
 		AF(int, 0xd0) = 0;
 		AF(int, 0xcc) = 0;
 		AF(int, 0xc8) = 0;
-		for (i = 0; i < 2; i++) {
-			state.FUN_00448750(i, 0);
-		}
-		state.m_unk0x00 = 0;
-		state.m_buttons = 0;
+		sAIInputRec state;
 		AF(int, 0xc4) = *(int*) &state;
 		cAIReplay* replay = m_unk0x11c;
 		if (replay != 0) {
@@ -1137,6 +1047,11 @@ play:
 	return 1;
 }
 
+static inline float FUN_inline_AIAbsBits(float p_x)
+{
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
+}
 inline float FUN_inline_AILen3(float p_x, double p_y, double p_z)
 {
 	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
@@ -1149,13 +1064,12 @@ inline float FUN_inline_AILen3d(double p_x, double p_y, double p_z)
 // FUNCTION: LEGORACERS2 0x449750
 int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, float p_height)
 {
-	if (((cAIPlayerStates*) cCinematicManager::FUN_0045ba20())->FUN_0045c210(AF(int, 0x58)) == 1) {
+	if (cCinematicManager::FUN_0045ba20()->FUN_0045c210(AF(int, 0x58)) == 1) {
 		return 0;
 	}
 	// The car (m_unk0x1e8) is re-read at every use in the original.
-	sVec3 position;
 	if ((FUN_inline_AIView()->m_unk0x17c->m_unk0x178 & 0x400) != 0) {
-		position = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
+		sVec3 position = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
 		int blocked = (int) g_unk0x5544bc->FUN_0043dc40(&position);
 		int cond = (blocked == 0 && !(bool) (m_unk0xd8 & 4)) ? 1 : 0;
 		if (cond != AF(int, 0x1bc)) {
@@ -1192,20 +1106,21 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 			target.m_y = target.m_y + p_distance;
 			p_camera->FUN_004bb120(&target, &position, &dir);
 			sMatrix33* matrix = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x18();
-			float forward = matrix->m_m[0][0];
-			float sideways = (matrix->m_m[2][0] * p_distance) * 0.5f;
-			forward = (forward * p_distance) * 0.66666f;
+			sVec3 right;
+			right.FUN_inline_Set(matrix->m_m[0][0], matrix->m_m[1][0], matrix->m_m[2][0]);
+			float sideways = (right.m_z * p_distance) * 0.5f;
+			right.m_x = (right.m_x * p_distance) * 0.66666f;
 			if (FUN_inline_AIGame()->m_unk0x00 == 1) {
 				sideways = sideways * 0.5f;
-				forward = forward * 0.5f;
+				right.m_x = right.m_x * 0.5f;
 			}
 			if ((m_unk0xd8 & 0x100) == 0) {
 				target.m_x = target.m_x - sideways;
-				target.m_z = target.m_z + forward;
+				target.m_z = target.m_z + right.m_x;
 			}
 			else {
 				target.m_x = target.m_x + sideways;
-				target.m_z = target.m_z - forward;
+				target.m_z = target.m_z - right.m_x;
 			}
 			if (AF(int, 0xac) != 0) {
 				AF(int, 0xac) = 0;
@@ -1260,15 +1175,15 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 			lift = up;
 		}
 		else {
-			lift.FUN_inline_Set(0.0f, 1.0f - s, 0.0f);
+			lift *= 1.0f - s;
 			lift.m_x = up.m_x * s + lift.m_x;
 			lift.m_y = up.m_y * s + lift.m_y;
 			lift.m_z = up.m_z * s + lift.m_z;
 			lift.FUN_004a4c80();
 		}
 	}
-	if (!(FUN_inline_Abs(lift.m_x - forward.m_x) > 0.0001f) && !(FUN_inline_Abs(lift.m_y - forward.m_y) > 0.0001f)
-		&& !(FUN_inline_Abs(lift.m_z - forward.m_z) > 0.0001f)) {
+	if (!(FUN_inline_AIAbsBits(lift.m_x - forward.m_x) > 0.0001f) && !(FUN_inline_AIAbsBits(lift.m_y - forward.m_y) > 0.0001f)
+		&& !(FUN_inline_AIAbsBits(lift.m_z - forward.m_z) > 0.0001f)) {
 		forward = FUN_inline_Vec3(0.0f, 0.0f, -1.0f);
 	}
 	else {
@@ -1297,8 +1212,8 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 	else {
 		offset -= current;
 		sVec3* vel = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
-		float along = ((forward.m_z * vel->m_z) + (forward.m_y * vel->m_y)) + (forward.m_x * vel->m_x);
 		float blend = 0.04f;
+		float along = ((forward.m_z * vel->m_z) + (forward.m_y * vel->m_y)) + (forward.m_x * vel->m_x);
 		if (along < 0.0f) {
 			blend = along * -0.01f;
 			if (blend > 0.4f) {
@@ -1324,9 +1239,11 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 	if ((m_unk0xd8 & 0x100) != 0) {
 		// the original overwrites want with the eye and pos with the look-at point, and the final
 		// offset below is taken from the overwritten values
-		want.m_x = lift.m_x * 3.0f + pos.m_x;
-		want.m_y = lift.m_y * 3.0f + pos.m_y;
-		want.m_z = lift.m_z * 3.0f + pos.m_z;
+		want = pos;
+		pos = want;
+		want.m_x = lift.m_x * 3.0f + want.m_x;
+		want.m_y = lift.m_y * 3.0f + want.m_y;
+		want.m_z = lift.m_z * 3.0f + want.m_z;
 		pos.m_x = pos.m_x - forward.m_x * 10.0f;
 		pos.m_y = pos.m_y - forward.m_y * 10.0f;
 		pos.m_z = pos.m_z - forward.m_z * 10.0f;

@@ -2096,6 +2096,16 @@ int cDisplay::FUN_004dc210(D3DFORMAT p_format)
 	return m_d3d->CheckDeviceFormat(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, m_mode.Format, 0, D3DRTYPE_TEXTURE, p_format) == 0;
 }
 
+// Stores a display mode into the options (aspect = height / width); also in display.cpp.
+static inline void FUN_inline_SetOptionsMode(sDisplayOptions* p_options, int p_width, int p_height, int p_bpp, int p_fullscreen)
+{
+	p_options->m_width = p_width;
+	p_options->m_height = p_height;
+	p_options->m_bpp = p_bpp;
+	p_options->m_fullscreen = p_fullscreen;
+	p_options->m_aspect = (float) p_height / p_options->m_width;
+}
+
 // FUNCTION: LEGORACERS2 0x4dc250
 int cDisplay::VTable0x18c()
 {
@@ -2124,8 +2134,9 @@ int cDisplay::VTable0x18c()
 		m_unk0x7ec = 5;
 		for (int i = 0; i < 8; i++) {
 			int index = FUN_004da240(i, 1, 0);
-			m_unk0x824[i + 8] = &m_entries[index];
-			index = FUN_004da240(i, 0, m_entries[index].m_unk0x04);
+			sTextureEntry* entry = &m_entries[index];
+			m_unk0x824[i + 8] = entry;
+			index = FUN_004da240(i, 0, entry->m_unk0x04);
 			m_unk0x824[i] = &m_entries[index];
 		}
 		return 0;
@@ -2146,15 +2157,7 @@ int cDisplay::VTable0x18c()
 							m_presentParams.BackBufferHeight = m_mode.Height;
 							m_presentParams.BackBufferFormat = m_mode.Format;
 							FUN_004aebb0();
-							sDisplayOptions* options = g_unk0x65307c;
-							int h = m_mode.Height;
-							int b = m_bpp;
-							int fullscreen = options->m_fullscreen;
-							options->m_width = m_mode.Width;
-							options->m_height = h;
-							options->m_bpp = b;
-							options->m_fullscreen = fullscreen;
-							options->m_aspect = (float) h / (float) options->m_width;
+							FUN_inline_SetOptionsMode(g_unk0x65307c, m_mode.Width, m_mode.Height, m_bpp, g_unk0x65307c->m_fullscreen);
 							sRect rect;
 							rect.m_left = 0;
 							rect.m_top = 0;
@@ -2166,7 +2169,7 @@ int cDisplay::VTable0x18c()
 						if (refresh == 0) {
 							goto halve;
 						}
-						if (refresh < 1) {
+						if (refresh <= 0) {
 							break;
 						}
 						refresh = 0;
