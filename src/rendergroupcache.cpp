@@ -677,6 +677,13 @@ void cUnk0x549dfcView::FUN_004be860()
 	}
 }
 
+// Appends p_size bytes to a locked index buffer.
+static inline void FUN_inline_WriteIndices(cIndexBufferView* p_ib, const void* p_src, int p_size)
+{
+	FUN_inline_Memcpy(p_ib->m_unk0x14, p_src, p_size);
+	p_ib->m_unk0x14 = (short*) ((char*) p_ib->m_unk0x14 + p_size);
+}
+
 // Builds a sphere of p_radius with p_count * 2 segments around and p_count & ~1 rings, as one
 // indexed triangle strip: positions, normals and texture coordinates (v scaled by p_vscale).
 // FUNCTION: LEGORACERS2 0x4be8d0
@@ -727,37 +734,32 @@ void __stdcall FUN_004be8d0(sModelMesh** p_out, short p_material, short p_textur
 
 		cIndexBufferView* indices = (*p_out)->FUN_inline_GetIndices();
 		if (indices->VTable0x04(0, indexCount, 1) == 1) {
-			int bytes = indexCount * 2;
-			short* temp = (short*) cMemManager::GetInstance()->FUN_004a40d0(bytes, "Temp indices");
+			short* temp = (short*) cMemManager::GetInstance()->FUN_004a40d0(indexCount * 2, "Temp indices");
 			short* p = temp;
-			int a = 0;
-			int b = segments + 1;
-			for (int pass = rings >> 1; pass > 0; pass--) {
+			unsigned short a = 0;
+			unsigned short b = segments + 1;
+			for (int pass = 0; pass < rings >> 1; pass++) {
 				for (i = rowVertices; i > 0; i--) {
-					*p++ = (short) a++;
-					*p++ = (short) b++;
+					*p++ = a++;
+					*p++ = b++;
 				}
 
 				*p = p[-1];
 				p++;
-				b--;
-				a = segments + 1 + b;
-				// The way back counts down by adding 0xffff (only the low words are stored).
+				unsigned short d = b - 1;
+				unsigned short c = segments + 1 + d;
 				for (i = rowVertices; i > 0; i--) {
-					*p++ = (short) b;
-					b += 0xffff;
-					*p++ = (short) a;
-					a += 0xffff;
+					*p++ = d--;
+					*p++ = c--;
 				}
 
 				*p = p[-1];
 				p++;
-				a++;
+				a = c + 1;
 				b = segments + 1 + a;
 			}
 
-			FUN_inline_Memcpy(indices->m_unk0x14, temp, bytes);
-			indices->m_unk0x14 = (short*) ((char*) indices->m_unk0x14 + bytes);
+			FUN_inline_WriteIndices(indices, temp, indexCount * 2);
 			cMemManager::GetInstance()->Free(temp);
 			vertices->VTable0x08(1);
 			indices->VTable0x08(1, 1);
