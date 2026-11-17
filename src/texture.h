@@ -41,7 +41,7 @@ class cTextureSequence : public cTextureObject {
 public:
 	// The constructor is inlined where the renderer creates its 0x20 sequences (0x4be0a0): the base
 	// constructor (0x4be2f0), then this class's vtable, then the fields.
-	cTextureSequence() : cTextureObject(1), m_frameCount(0), m_pos(0), m_length(0) {}
+	cTextureSequence(); // inline, below
 
 	// Slots 4 and 6 return 1 and 0 (shared stubs 0x403920 / 0x403910 in the original).
 	virtual int VTable0x00(char* p_name) { return FUN_004c0070(p_name); }
@@ -66,5 +66,14 @@ public:
 	unsigned int m_pos;      // 0x18c
 	unsigned int m_length;   // 0x190
 };
+
+// match-only: defined under inline_depth(0) (I4) so its base constructor call stays a call (0x4be2f0) while this
+// body is expanded in 0x4be0a0; the base constructor is inline because the display constructor expands it (no
+// natural nested-share cut found).
+#pragma inline_depth(0)
+inline cTextureSequence::cTextureSequence() : cTextureObject(1), m_frameCount(0), m_pos(0), m_length(0)
+{
+}
+#pragma inline_depth()
 
 #endif
