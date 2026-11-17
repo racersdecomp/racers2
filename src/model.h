@@ -595,7 +595,7 @@ class cUnk0x38 {
 public:
 	cUnk0x38()
 		: m_unk0x00(0), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x10(1), m_unk0x14(1.0f), m_unk0x18(1.0f),
-		  m_unk0x1c(0), m_unk0x20(0), m_unk0x24(0), m_unk0x28(-1), m_unk0x2c(0), m_unk0x30(0), m_unk0x34(0)
+		  m_unk0x1c(0.0f), m_unk0x20(0.0f), m_unk0x24(0.0f), m_unk0x28(-1), m_unk0x2c(0), m_unk0x30(0), m_unk0x34(0)
 	{
 	}
 
@@ -611,9 +611,9 @@ public:
 	int m_unk0x10;   // 0x10 shadow enabled
 	float m_unk0x14; // 0x14 half width of the projected shadow
 	float m_unk0x18; // 0x18 half depth of the projected shadow
-	int m_unk0x1c;   // 0x1c centre x
-	int m_unk0x20;   // 0x20 centre y
-	int m_unk0x24;   // 0x24 centre z
+	float m_unk0x1c; // 0x1c centre x (float: x87 uses in 0x4c7740 / 0x4c75d0, typeaudit ta2)
+	float m_unk0x20; // 0x20 centre y
+	float m_unk0x24; // 0x24 centre z
 	int m_unk0x28;   // 0x28 texture id, -1 = the renderer's default
 	unsigned int m_unk0x2c; // 0x2c bit per user: the texture was loaded for that user
 	unsigned int m_unk0x30; // 0x30 bit per user: that user owns the edge / face data
