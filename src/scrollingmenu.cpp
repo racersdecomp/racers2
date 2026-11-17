@@ -340,16 +340,10 @@ void cScrollingMenu::FUN_00460a60()
 		text->FUN_00463880();
 	}
 
-	int* count = &m_table[0][ROW_COUNT];
-
-	for (int j = 0x40; j != 0; j--) {
-		int* c = count;
-		count += 0x1d;
-		c[0] = -1;
-		c[1] = -1;
-		c[2] = -1;
-		c[3] = -1;
-		c[4] = -1;
+	for (int j = 0; j < 0x40; j++) {
+		for (int k = 0; k < 5; k++) {
+			m_table[j][ROW_COUNT + k] = -1;
+		}
 	}
 }
 

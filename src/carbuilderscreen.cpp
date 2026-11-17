@@ -501,7 +501,7 @@ void cCarBuilderScreen::FUN_00467ba0(sFont* p_font, int p_a)
 }
 
 // 0x467db0 is the scalar deleting destructor (the body is inlined into it, so it cannot be annotated).
-cCarBuilder::~cCarBuilder()
+inline cCarBuilder::~cCarBuilder()
 {
 }
 
@@ -1336,12 +1336,12 @@ void cCarBuilderScreen::FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemD
 	if (p_b > 0x25) {
 		p_b = 0x25;
 	}
-	p_desc->m_id = p_a;
-	p_desc->m_unk0x0c = 0;
-	p_desc->m_unk0x10 = 0;
 	p_desc->m_type = 1;
 	p_desc->m_unk0x04 = 9;
+	p_desc->m_id = p_a;
 	p_desc->m_unk0x1c = -1;
+	p_desc->m_unk0x0c = 0;
+	p_desc->m_unk0x10 = 0;
 	p_desc->m_unk0x14 = p_c;
 	p_desc->m_unk0x18 = 2;
 	p_desc->m_unk0x24 = g_unk0x5327d0[p_b * 2];
@@ -1354,12 +1354,12 @@ void cCarBuilderScreen::FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemD
 // FUNCTION: LEGORACERS2 0x469530
 void cCarBuilderScreen::FUN_00469530(int p_a, int p_b, sCarBuilderItemDesc* p_desc)
 {
-	p_desc->m_id = p_a;
-	p_desc->m_unk0x0c = 0;
-	p_desc->m_unk0x10 = 0;
 	p_desc->m_type = 0xb;
 	p_desc->m_unk0x04 = -1;
+	p_desc->m_id = p_a;
 	p_desc->m_unk0x1c = -1;
+	p_desc->m_unk0x0c = 0;
+	p_desc->m_unk0x10 = 0;
 	p_desc->m_unk0x14 = p_b;
 	p_desc->m_unk0x18 = 2;
 	p_desc->m_unk0x24 = g_unk0x5327d0[74];
