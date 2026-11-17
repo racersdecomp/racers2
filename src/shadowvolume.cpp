@@ -106,8 +106,7 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 			type = 1;
 		}
 
-		numFaces = 0;
-		for (i = 0; i < FUN_inline_GroupCount(this, type); i++) {
+		for (i = 0, numFaces = 0; i < FUN_inline_GroupCount(this, type); i++) {
 			numFaces += (unsigned short) FUN_inline_GroupMeshes(this, type)[i].m_unk0x00;
 		}
 

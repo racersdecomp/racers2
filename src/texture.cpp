@@ -224,6 +224,7 @@ int cTextureSequence::FUN_004c00c0()
 	cMemManager* memory = cMemManager::GetInstance();
 	buf = (char*) memory->FUN_004a40d0(file.FUN_004a22c0(), "Temporary IFL file");
 	end = buf + file.FUN_004a22c0();
+	p = buf;
 	m_unk0x06 &= 0xfffd;
 	name = path;
 	m_pos = 0;
@@ -238,8 +239,7 @@ int cTextureSequence::FUN_004c00c0()
 		}
 	}
 
-	p = buf;
-	if (p < end) {
+	if (buf < end) {
 		do {
 			line = p;
 			while (*p >= ' ' && p < end) {
@@ -264,7 +264,7 @@ int cTextureSequence::FUN_004c00c0()
 						}
 					}
 					*d = 0;
-					m_times[m_frameCount] = strlen(digits) == 0 ? 1 : atoi(digits);
+					m_times[m_frameCount] = strlen(digits) != 0 ? atoi(digits) : 1;
 					m_frameCount++;
 				}
 			}
@@ -278,21 +278,21 @@ int cTextureSequence::FUN_004c00c0()
 	}
 done:
 	cMemManager::GetInstance()->Free(buf);
-	if (m_frameCount <= 0) {
-		return 0;
+	if (m_frameCount > 0) {
+		scale = (float) (int) g_unk0x579140 * (1.0f / 30.0f);
+		scale *= g_unk0x579114;
+		g_renderer->VTable0x11c(m_id, m_frames[0]);
+		for (i = 1; i < m_frameCount; i++) {
+			m_times[i] += m_times[i - 1];
+		}
+		for (i = 0; i < m_frameCount; i++) {
+			m_times[i] = FUN_inline_Round((float) m_times[i] * scale);
+		}
+		m_length = m_times[m_frameCount - 1];
+		return 1;
 	}
 
-	scale = (float) (int) g_unk0x579140 * (1.0f / 30.0f);
-	scale *= g_unk0x579114;
-	g_renderer->VTable0x11c(m_id, m_frames[0]);
-	for (i = 1; i < m_frameCount; i++) {
-		m_times[i] += m_times[i - 1];
-	}
-	for (i = 0; i < m_frameCount; i++) {
-		m_times[i] = FUN_inline_Round((float) m_times[i] * scale);
-	}
-	m_length = m_times[m_frameCount - 1];
-	return 1;
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4c03c0
@@ -872,8 +872,9 @@ void cUnk0x549dfcView::FUN_004c1540(sModelResources* p_resources, int p_value)
 		for (i = 0; i < p_resources->m_count0; i++) {
 			cTextureObject* texture = VTable0x114(p_resources->FUN_004a97e0(i));
 			if (texture != 0) {
-				int len = strlen(texture->m_name);
-				char* end = texture->m_name + len;
+				char* end = texture->m_name;
+				int len = strlen(end);
+				end += len;
 				if (len > 7) {
 					int j;
 					for (j = 0; j < 4; j++) {

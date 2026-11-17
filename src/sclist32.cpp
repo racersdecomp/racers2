@@ -156,12 +156,15 @@ void scList32::FUN_00507a80(scList32* p_other)
 		return;
 	}
 
+	// match-only: the first entry is computed twice (one value for the empty test, kept in a register across
+	// the pair constructors, and the loop cursor in its own stack slot); one variable gets the register.
+	sScEntry* first = &m_entries[m_head.m_next];
 	sScEntry* entry = &m_entries[m_head.m_next];
 	sScEntry* other = &p_other->m_entries[p_other->m_head.m_next];
 	sIdPair pair;
 	sIdPair otherPair(other->m_value);
 
-	if (entry == m_end) {
+	if (first == m_end) {
 		return;
 	}
 
