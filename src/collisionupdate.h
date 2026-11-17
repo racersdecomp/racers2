@@ -30,6 +30,5 @@ public:
 	sUnk0x54Flags m_unk0x0c;    // 0x0c
 };
 
-void FUN_004e6aa0(); // update the collision bodies of the collidable objects
 
 #endif // COLLISIONUPDATE_H

@@ -13,6 +13,8 @@ static const float c_pi = 3.1415927f;
 
 #include <math.h>
 
+extern const float g_fwGravity; // firework.cpp (0x532efc)
+
 
 // Compilation unit 0x4ce3a0 - 0x4d0b40. 0x4ce3a0 (jmp thunk) / 0x4ce3b0: compiler-generated dynamic
 // initialiser of this unit's copy of g_twoPi, from maths.h (0x67b6f4). Not annotated.
@@ -660,11 +662,11 @@ void cWaterFall::FUN_004cf900()
 					pos += m_points[segment].m_pos;
 					sVec3 vel;
 					r = FUN_004b99b0()->m_float1.FUN_0043bcb0();
-					vel.m_x = (r * 0.05f - 0.025f) + m_points[segment].m_dir.m_x * 0.15f;
+					vel.m_x = (r * 0.05f - g_fwGravity) + m_points[segment].m_dir.m_x * 0.15f;
 					r = FUN_004b99b0()->m_float1.FUN_0043bcb0();
 					vel.m_y = r * 0.25f + 0.2f;
 					r = FUN_004b99b0()->m_float1.FUN_inline_Next();
-					vel.m_z = ((r - 1.0f) * 0.05f - 0.025f) + m_points[segment].m_dir.m_z * 0.15f;
+					vel.m_z = ((r - 1.0f) * 0.05f - g_fwGravity) + m_points[segment].m_dir.m_z * 0.15f;
 					node->m_unk0x20 = sUnk0x67a318Tex(m_texDrop, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 					vel *= scale;
 					node->m_unk0x10 = pos;

@@ -116,6 +116,7 @@ public:
 	// The body itself. Called on an object that derives from cMobileBody, it adjusts `this` without the null
 	// check a pointer conversion gets.
 	cMobileBody* FUN_inline_MobileBody() { return this; }
+	sVec3& FUN_inline_GetVel() { return m_unk0xfc; } // cMobilePhysics::GetVel (PS2 inline)
 	sVec3* FUN_inline_GetPos() { return !m_unk0xa4 ? &m_pos : FUN_004a6e00(); }
 	sQuat* FUN_inline_GetRot() { return !m_unk0xa4 ? &m_rot : FUN_004a7040(); }
 
