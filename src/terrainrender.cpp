@@ -192,14 +192,11 @@ inline void cDisplay::FUN_inline_SetSource(int p_buffer, int p_stride, int p_sha
 // FUNCTION: LEGORACERS2 0x4ea690
 void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 {
-	__asm { } // match-only
 	sFloat4 saved = *(sFloat4*) m_unk0x24578;
 	unsigned int lightColour[4];
 	float colour[4];
 	int layerIds[16];
 	char* batch[32];
-	float distance[3];
-	sFloat4 material;
 	int i;
 
 	lightColour[0] = -1;
@@ -236,6 +233,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 	if (IsHardwareTnL() == 0) {
 		float intensity = FUN_004bf860();
+		sFloat4 material;
 
 		material.m_v[0] = 1.0f;
 		material.m_v[1] = 1.0f;
@@ -268,6 +266,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 	int visible = 0;
 	int lodBias = 0;
+	// One pointer walks the tile's centre for the depth test and then the level-of-detail thresholds.
 	char* tile = (char*) p_terrain->m_tiles;
 	int indexLimit = m_unk0xc7ee8->m_count;
 	sTerrainVisibility* grid = (sTerrainVisibility*) p_terrain->m_unk0x4a84;
@@ -275,7 +274,6 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	float depthBias = m_matrices[5].m_m[14] - p_terrain->m_unk0x1ec;
 	float* thresholds = (float*) ((char*) p_terrain + 0x1d8 + maxLod * 4);
 	char* cursor = tile;
-	int tileIndex;
 
 	p_terrain->FUN_004cb530();
 
@@ -286,23 +284,24 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 		lodBias = 1;
 	}
 
-	tileIndex = 0;
+	i = 0;
 	if (0 < p_terrain->m_tileCount) {
 		do {
-			float depth = ((((float*) cursor)[1] * g_display.m_matrices[5].m_m[6] + ((float*) cursor)[0] * g_display.m_matrices[5].m_m[2]) +
-						   ((float*) cursor)[2] * g_display.m_matrices[5].m_m[10]) + depthBias;
+			float depth = ((((float*) cursor)[1] * g_display.m_matrices[5].m_m[6] + ((float*) cursor)[0] * g_display.m_matrices[5].m_m[2]) + ((float*) cursor)[2] * g_display.m_matrices[5].m_m[10]) +
+						  depthBias;
 
 			if (((*(unsigned int*) &depth & 0x80000000) == 0) &&
-				(grid->FUN_004d42e0(tileIndex >> grid->m_log2Height, grid->m_unk0xec & tileIndex) & 7) == 0) {
+				(grid->FUN_004d42e0(i >> grid->m_log2Height, grid->m_unk0xec & i) & 7) == 0) {
+				float distance[3];
 				int lod = maxLod;
-				float* threshold = thresholds;
+				float* f = thresholds;
 
 				VTable0x05c((float*) cursor, distance);
 				float distSq = (distance[1] * distance[1] + distance[2] * distance[2]) + distance[0] * distance[0];
 
-				while (distSq < *threshold) {
+				while (distSq < *f) {
 					lod--;
-					threshold--;
+					f--;
 
 					if (lod <= 0) {
 						break;
@@ -323,9 +322,9 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 				TILE_LOD(cursor) = -1;
 			}
 
-			tileIndex++;
+			i++;
 			cursor += 0x120;
-		} while (tileIndex < p_terrain->m_tileCount);
+		} while (i < p_terrain->m_tileCount);
 
 		if (0 < visible) {
 			FUN_004ea550(p_terrain);
@@ -333,14 +332,15 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 			int tileCount = p_terrain->m_tileCount;
 			int halfWidth = p_terrain->m_width >> 1;
 			int maxVertices = m_numVertices - 0x121;
-			char** order = (char**) p_terrain->m_unk0x4a7c;
+			char** list = (char**) p_terrain->m_unk0x4a7c;
 			int halfHeight = p_terrain->m_height >> 1;
 			int count = 0;
 			int vertexBase = 0;
 			int indexPos = 0;
 			int vertexCount = 0;
 			int mode = -1;
-			char* current = 0;
+			char* current;
+			char** order;
 			int n;
 
 			if (0 < p_terrain->m_unk0x134) {
@@ -349,6 +349,8 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 			i = 0;
 			if (tileCount >= 0) {
+				order = list;
+
 				do {
 					if (i < tileCount) {
 						current = *order;
@@ -379,9 +381,10 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 							FUN_inline_BindTexture(this, m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118)]]);
 							int bytes = vertexCount * 0x24;
 							char* data;
+							char* write;
 
 							if (m_unk0xc7ee0->Lock(0, bytes, (BYTE**) &data, 0x2800) == 0) {
-								char* write = data;
+								write = data;
 
 								for (it = batch; it < batchEnd; it++) {
 									char* t = *it;
@@ -400,6 +403,10 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 							if (0 < primitives) {
 								int k;
+								// Named by the two hand-written shade loops below (kept in memory by the original).
+								char* vertex;
+								sTerrainPoint* point;
+								int shift;
 
 								if (IsHardwareTnL() == 1) {
 									SetRenderState((D3DRENDERSTATETYPE) 0x1b, 0);
@@ -407,22 +414,31 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 									SetRenderState((D3DRENDERSTATETYPE) 0x1b, 1);
 
 									for (k = 1; k < layerCount; k++) {
-										// The original computes the nibble shift once per layer (its own slot). Written inline as
-										// `>> (k * 4)` in the loop below, our build hoisted it out of this loop and folded it to the
-										// constant 4 (layer 1's): every later layer used layer 1's shade (fixed, L6d).
-										int shift = k * 4;
+										// The nibble shift of this layer, read by the asm shade loop.
+										shift = k * 4;
 										FUN_inline_BindTexture(this, m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118 + k)]]);
 
 										if (m_unk0xc7ee0->Lock(0, bytes, (BYTE**) &data, 0x800) == 0) {
-											char* write = data;
+											write = data;
 
 											for (it = batch; it < batchEnd; it++) {
 												sTerrainMip* mip = (sTerrainMip*) (*it + TILE_LOD(*it) * 0x20 + 0x90);
-												sTerrainPoint* point = mip->m_data;
+												point = mip->m_data;
 												char* end = write + mip->m_height * mip->m_width * 0x24;
 
 												while (write < end) {
-													((sTerrainVertex*) write)->m_diffuse = g_unk0x54b07c[(unsigned char) (point->m_nibbles >> shift) & 0xf];
+													vertex = write;
+													// original hand-written asm: diffuse = shade table[(nibbles >> shift) & 0xf]
+													__asm {
+														mov edx, point
+														mov ecx, shift
+														mov ax, word ptr [edx + 6]
+														mov edx, vertex
+														shr eax, cl
+														and eax, 0xf
+														mov eax, dword ptr g_unk0x54b07c[eax * 4]
+														mov dword ptr [edx + 0x18], eax
+													}
 													write += 0x24;
 													point++;
 												}
@@ -443,20 +459,29 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 									int bytes2 = vertexCount * 0x1c;
 
 									for (k = 1; k < layerCount; k++) {
-										int shift = k * 4;
+										shift = k * 4;
 										FUN_inline_BindTexture(this, m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118 + k)]]);
 
 										if (m_unk0xc7ee4->Lock(0, bytes2, (BYTE**) &data, 0x800) == 0) {
-											char* write = data;
+											vertex = data;
 
 											for (it = batch; it < batchEnd; it++) {
 												sTerrainMip* mip = (sTerrainMip*) (*it + TILE_LOD(*it) * 0x20 + 0x90);
-												sTerrainPoint* point = mip->m_data;
-												char* end = write + mip->m_height * mip->m_width * 0x1c;
+												point = mip->m_data;
+												char* end = vertex + mip->m_height * mip->m_width * 0x1c;
 
-												while (write < end) {
-													FIELD(char, write, 0x13) = (char) ((point->m_nibbles >> shift) << 4);
-													write += 0x1c;
+												while (vertex < end) {
+													// original hand-written asm: specular alpha byte = (nibbles >> shift) << 4
+													__asm {
+														mov edx, point
+														mov ecx, shift
+														mov ax, word ptr [edx + 6]
+														mov edx, vertex
+														shr eax, cl
+														shl eax, 4
+														mov byte ptr [edx + 0x13], al
+													}
+													vertex += 0x1c;
 													point++;
 												}
 											}
