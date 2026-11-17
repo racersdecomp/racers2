@@ -1367,11 +1367,6 @@ HRESULT STDMETHODCALLTYPE TapPresent8(IDirect3DDevice8* p_this, CONST RECT* p_sr
 				Log("STOP  frame %lu reached (LR2HOOK_STOPFRAME): the launcher ends the run here", g_rt->frames);
 			g_rt->stopped = 1;
 		}
-		// (nd1) past the stop frame the launcher closes the game on its own schedule; without a pause a fast frame
-		// loop (headless: ~2 ms a frame) ran 400+ frames further into the menus before the close (wall-time
-		// dependent end state). SleepEx: Sleep itself is tapped by the fixed-step clock.
-		if (g_rt->stopped)
-			SleepEx(30, FALSE);
 	}
 	StateTraceFrame(); // rt4 state trace: before the clock moves, the state the game just presented
 	AutosteerFrame();  // rt7: keys for the next frame from the same state
@@ -1382,6 +1377,12 @@ HRESULT STDMETHODCALLTYPE TapPresent8(IDirect3DDevice8* p_this, CONST RECT* p_sr
 	if (g_nShots)
 		MaybeShoot(p_this);
 	TraceFrameBoundary();
+	// (nd1) past the stop frame the launcher closes the game on its own schedule; without a pause a fast frame loop
+	// (headless: ~2 ms a frame) ran 400+ frames further into the menus before the close (wall-time dependent end
+	// state). After this frame's samples are written (a pause before them lost the stop frame's state sample when the
+	// launcher ended the run meanwhile). SleepEx: Sleep itself is tapped by the fixed-step clock.
+	if (g_rt && g_rt->stopped)
+		SleepEx(30, FALSE);
 	return g_realPresent8(p_this, p_src, p_dst, p_wnd, p_dirty);
 }
 
