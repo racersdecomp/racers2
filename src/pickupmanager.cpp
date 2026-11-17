@@ -294,9 +294,9 @@ void cPickupManager::FUN_00490250(cPickupItem* p_item, cObject* p_racer)
 // The descriptions the pickups are created from (their definitions are in the weapons' units).
 // All have the layout of sGeneralMobileDesc up to 0xf0 (descinit.h).
 extern sWeaponDescInit g_unk0x572fc0;
-extern sWeaponDescInit g_unk0x573fb0;
+extern sMobileDescInit g_unk0x573fb0;
 extern sWeaponDescInit g_unk0x573580;
-extern sWeaponDescInit g_unk0x576490;
+extern sMobileDescInit g_unk0x576490;
 extern sWeaponDescInit g_unk0x5740a8;
 
 // FUNCTION: LEGORACERS2 0x490290
