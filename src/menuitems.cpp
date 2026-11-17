@@ -1341,50 +1341,49 @@ void cMenuChoice::FUN_0041bc20(int p_id, const sVec2* p_pos, int* p_labels, int 
 {
 	FUN_00419740();
 	m_id = p_id;
-	m_selected = p_selected;
 	m_wrap = p_wrap;
+	m_selected = p_selected;
 	m_count = p_count;
 	for (int i = 0; i < m_count; i++) {
 		m_labels[i] = p_labels[i];
-		if (p_numbers == 0) {
-			m_numbers[i] = -1;
-		}
-		else {
+		if (p_numbers) {
 			m_numbers[i] = p_numbers[i];
 		}
+		else {
+			m_numbers[i] = -1;
+		}
 	}
-	m_width = p_width;
 	m_scale = p_scale;
+	m_width = p_width;
 
 	sMenuTextDesc desc;
-	desc.m_font = m_font;
 	desc.m_color = 0xffffffff;
-	desc.m_clip[0] = sVec2(0.0f, 0.0f);
-	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_flags = 0;
-	desc.m_layer = 9;
 	desc.m_scale = 1.0f;
 	desc.m_speed = 0;
 	desc.m_viewport = 0;
+	desc.m_clip[0] = sVec2(0.0f, 0.0f);
+	desc.m_clip[1] = sVec2(1.0f, 1.0f);
+	desc.m_font = m_font;
+	desc.m_layer = 9;
 	m_text = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
 	m_text->FUN_004b3e50(m_scale);
 	FUN_0041bbc0(m_selected);
 	m_text->FUN_004b3d40(p_pos, -1);
 	VTable0x00();
 
-	float right = m_boundsMax.m_x;
-	float left = m_boundsMin.m_x;
+	float width = m_boundsMax.m_x - m_boundsMin.m_x;
 	sPoint2 pos;
 	pos = *(sPoint2*) p_pos;
 	if (!p_noCentre) {
-		pos.m_x = (right - left) * 0.5f + pos.m_x;
+		pos.m_x = width * 0.5f + pos.m_x;
 		m_text->FUN_004b3d40((sVec2*) &pos, -1);
 	}
 	if (m_count > 1) {
 		sPoint2 bracketPos;
 		bracketPos = pos;
 		bracketPos.m_y = m_text->FUN_004b3ec0() * 0.5f + bracketPos.m_y;
-		FUN_00419780((sVec2*) &bracketPos, (right - left) * 0.5f, -1, m_scale);
+		FUN_00419780((sVec2*) &bracketPos, width * 0.5f, -1, m_scale);
 	}
 	VTable0x00();
 }

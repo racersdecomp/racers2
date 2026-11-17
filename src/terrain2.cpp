@@ -1764,9 +1764,9 @@ void cTerrain2::FUN_004cbd10()
 				int y = 0;
 				if (m_height > 0) {
 					do {
-						unsigned char* flags = &m_points[m_width * y + x].m_flags;
+						sTerrainPoint* point = &m_points[m_width * y + x];
+						point->m_flags &= 0x7e;
 						y++;
-						*flags = *flags & 0x7e;
 					} while (y < m_height);
 				}
 
@@ -1796,23 +1796,20 @@ void cTerrain2::FUN_004cbd10()
 				if (h > 0) {
 					do {
 						sTerrainPoint* point = &m_points[m_width * y + x];
-						unsigned char flags;
 						if (x == 0 || y == 0) {
-							flags = point->m_flags & 0x7e;
+							point->m_flags &= 0x7e;
 						}
 						else {
 							unsigned char pixel[4];
 							unsigned char* rgba = image.FUN_004f5cc0(pixel, (x - 1) / xScale, (y - 1) / yScale);
-							flags = point->m_flags;
 							if (((float) (rgba[2] + rgba[1] + rgba[0]) * g_terrain2Inv765) * ((float) rgba[3] * (1.0f / 255.0f)) < 0.5f) {
-								flags = flags & 0x7e;
+								point->m_flags &= 0x7e;
 							}
 							else {
-								flags = flags | 0x81;
+								point->m_flags |= 0x81;
 							}
 						}
 
-						point->m_flags = flags;
 						h = m_height;
 						y++;
 					} while (y < h);
