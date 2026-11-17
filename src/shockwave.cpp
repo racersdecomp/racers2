@@ -41,10 +41,10 @@ const float g_unk0x533b98 = 1.01f;
 const float g_unk0x533b9c = 0.06666667f;
 
 // GLOBAL: LEGORACERS2 0x575ce8
-float g_unk0x575ce8 = g_unk0x52f2d0 / g_unk0x548b98;
+float g_unk0x575ce8 = 1.0f / g_unk0x548b98;
 
 // GLOBAL: LEGORACERS2 0x575d0c
-float g_unk0x575d0c = g_unk0x52f2d0 / g_unk0x533aa8;
+float g_unk0x575d0c = 1.0f / g_unk0x533aa8;
 
 // GLOBAL: LEGORACERS2 0x575cec
 float g_unk0x575cec = g_unk0x533ab0 * 0.0625f;

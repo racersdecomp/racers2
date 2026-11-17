@@ -17,6 +17,7 @@ static const float g_unkEight = 0.8f;
 static float g_unkBlend = g_unkEight * 3.0f - g_unkEight;
 // GLOBAL: LEGORACERS2 0x5306b0
 static const float g_unkQuarter2 = 0.25f;
+// GLOBAL: LEGORACERS2 0x56bb00
 static float g_unkInvQuarter2 = 1.0f / g_unkQuarter2;
 
 // GLOBAL: LEGORACERS2 0x56bb08

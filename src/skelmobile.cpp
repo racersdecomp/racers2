@@ -79,7 +79,7 @@ float g_unk0x56f704 = 1.0f / k_unk0x543558;
 float g_unk0x56f70c = 1.0f / k_unk0x531e1c;
 
 // GLOBAL: LEGORACERS2 0x56f708
-float g_unk0x56f708 = k_unk0x531e20 * k_unk0x52f440 - k_unk0x531e20;
+float g_unk0x56f708 = k_unk0x531e20 * 3.0f - k_unk0x531e20;
 
 // GLOBAL: LEGORACERS2 0x56f700
 float g_unk0x56f700 = 1.0f / k_unk0x531e24;

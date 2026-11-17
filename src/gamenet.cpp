@@ -25,6 +25,8 @@ inline void cNetRacer::FUN_00449640(int p_a) { ((cAIObject*) this)->FUN_00449640
 // further dynamic initialisers are 0x493480 (g_unk0x578048), 0x4934b0 (g_unk0x578040), 0x4934e0
 // (g_unk0x578058, a name), 0x493500 (g_unk0x578044) and 0x493530 (g_unk0x57804c).
 
+// GLOBAL: LEGORACERS2 0x5491a8
+static const float k_unk0x5491a8 = 0.5f;
 // GLOBAL: LEGORACERS2 0x5342a4
 static const float k_unk0x5342a4 = 2.2374146f;
 
@@ -53,7 +55,7 @@ static float g_unk0x578040 = 1.0f / k_unk0x5342b0;
 static sName24 g_unk0x578058 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x578044
-static float g_unk0x578044 = 1.0f / 0.5f;
+static float g_unk0x578044 = 1.0f / k_unk0x5491a8;
 
 // GLOBAL: LEGORACERS2 0x57804c
 static float g_unk0x57804c = 1.0f / k_unk0x5342b4;

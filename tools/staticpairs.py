@@ -36,6 +36,7 @@ def _sanity(db, pairs, width, EntityType, ImageId):
       R  the pairs' order disagrees between the two images within 0x40 bytes (orig a<b but ours b<a).
     Guards and thunks (PDB-named evidence) are never dropped. Returns the kept pairs; prints a report."""
     statics = [(o, r) for o, r, k in pairs if k in ('static', 'hdr')]
+    hdrkind = {(o, r) for o, r, k in pairs if k == 'hdr'}  # byte-equal header statics: order evidence (R) does not apply
     why = defaultdict(list)
     swaps = []
 
@@ -98,6 +99,8 @@ def _sanity(db, pairs, width, EntityType, ImageId):
             # ctor storing its last field in another order: one field of a run of fields). Two or more pairs
             # out of the chain are a block of statics our link order put elsewhere (kept), and a lone swapped
             # pair is ambiguous (which of the two is wrong?): kept, counted.
+            if cl[i] in hdrkind:
+                continue
             if len(out) == 1 and len(inv) >= 2:
                 why[cl[i]].append('R order inverted against %d consistent pairs (e.g. %x<->%x)' % (
                     len(inv), cl[inv[0]][0], cl[inv[0]][1]))

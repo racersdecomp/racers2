@@ -28,11 +28,11 @@ sName24 g_unk0x553870 = sName24("noname");
 
 // 0x401070 / 0x401080
 // GLOBAL: LEGORACERS2 0x553138
-float g_unk0x553138 = g_unk0x52f2d0 / g_unk0x53df20;
+float g_unk0x553138 = 1.0f / g_unk0x53df20;
 
 // 0x4010a0 / 0x4010b0
 // GLOBAL: LEGORACERS2 0x553868
-float g_unk0x553868 = g_unk0x52f2d0 / g_unk0x52f2cc;
+float g_unk0x553868 = 1.0f / g_unk0x52f2cc;
 
 // 0x4010d0 / 0x4010e0
 // GLOBAL: LEGORACERS2 0x5537e8

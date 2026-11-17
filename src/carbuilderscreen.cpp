@@ -223,7 +223,7 @@ float g_unk0x571480 = g_unk0x532908 - 0.05f;
 
 // 0x467450
 // GLOBAL: LEGORACERS2 0x5715e0
-sCbVec2Init g_unk0x5715e0(g_unk0x5327c8 + g_unk0x5327c0, g_unk0x5327c4 - 0.08f);
+sCbVec2Init g_unk0x5715e0(g_unk0x5327c0 + g_unk0x5327c8, g_unk0x5327c4 - 0.08f);
 
 // 0x467490
 // GLOBAL: LEGORACERS2 0x571608

@@ -22,13 +22,13 @@ const float g_unk0x5309cc = 0.6770833f;
 const float g_unk0x5309d8 = 0.15f;
 
 // GLOBAL: LEGORACERS2 0x56be80
-sVec2 g_unk0x56be80(0.029296875f, g_unk0x5309b8 + g_unk0x5309c8);
+sVec2 g_unk0x56be80(0.029296875f, g_unk0x5309c8 + g_unk0x5309b8);
 
 // GLOBAL: LEGORACERS2 0x56be60
 sVec2 g_unk0x56be60(0.044921875f, 0.125f);
 
 // GLOBAL: LEGORACERS2 0x56be78
-sVec2 g_unk0x56be78(0.60546875f, g_unk0x5309b8 + g_unk0x5309cc);
+sVec2 g_unk0x56be78(0.60546875f, g_unk0x5309cc + g_unk0x5309b8);
 
 // GLOBAL: LEGORACERS2 0x56be68
 sVec2 g_unk0x56be68(0.0625f, 0.0651041716f);

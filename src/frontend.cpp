@@ -108,7 +108,7 @@ const float g_unk0x5302a4 = 0.7f;
 const float g_unk0x5302a8 = 0.7f;
 
 // GLOBAL: LEGORACERS2 0x56123c
-float g_unk0x56123c = -(g_unk0x530294 * 2.5f + g_unk0x530298 * 0.5f);
+float g_unk0x56123c = -(g_unk0x530298 * 0.5f + g_unk0x530294 * 2.5f);
 
 // GLOBAL: LEGORACERS2 0x561728
 sFeCtorPoint g_unk0x561728(0.5f, 0.95f);

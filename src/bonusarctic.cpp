@@ -1,3 +1,5 @@
+// The unit has its own gamestatics copies below (orig names, own layout): keep the header's out.
+#define GAMESTATICS_H
 #include "bonusarctic.h"
 
 #include "bonuspickup.h"
@@ -13,6 +15,7 @@
 static sName24 g_noName = sName24("noname");
 
 static const float k_unk0x549278 = 0.5f;
+// GLOBAL: LEGORACERS2 0x5343d0
 static const float k_unk0x5343d0 = 0.25f;
 // GLOBAL: LEGORACERS2 0x5343d4
 static const float k_unk0x5343d4 = 500.0f;
