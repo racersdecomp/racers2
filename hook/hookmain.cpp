@@ -30,6 +30,8 @@
 #include "rtshared.h"
 
 #include <d3d8.h>
+#include "nulld3d8.h"
+#include "nulld3d8.cpp" // (nd1) one object with the harness: hook_gen / sb.py treat hookmain.obj as harness code
 
 extern "C" BOOL WINAPI _DllMainCRTStartup(HANDLE p_inst, DWORD p_reason, LPVOID p_reserved);
 typedef void(__cdecl* PVFV)(void);
@@ -763,6 +765,12 @@ typedef HRESULT(STDMETHODCALLTYPE* tPresent8)(IDirect3DDevice8*, CONST RECT*, CO
 tCreateDevice8 g_realCreateDevice8 = 0;
 tReset8 g_realReset8 = 0;
 tPresent8 g_realPresent8 = 0;
+
+// (nd1) LR2HOOK_HEADLESS=1: Direct3DCreate8 returns hook/nulld3d8.cpp's null Direct3D (answers replayed from the
+// capture file LR2HOOK_D3DDATA; no display needed). LR2HOOK_D3DCAPTURE=<file>: write that capture from the real one.
+// g_d3dTaps: the CreateDevice / Present taps are wanted (shots, traces, fixed-step / active clocks, headless, capture).
+bool g_headless = false, g_d3dTaps = false;
+char g_d3dData[MAX_PATH] = "", g_d3dCapture[MAX_PATH] = "";
 
 void AddShot(DWORD p_ms)
 {
@@ -1937,6 +1945,8 @@ HRESULT STDMETHODCALLTYPE TapCreateDevice8(IDirect3D8* p_this, UINT p_adapter, D
 	if (p_pp && p_pp->MultiSampleType == D3DMULTISAMPLE_NONE)
 		p_pp->Flags |= D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
 	HRESULT hr = g_realCreateDevice8(p_this, p_adapter, p_type, p_wnd, p_flags, p_pp, p_dev);
+	if (SUCCEEDED(hr) && p_dev && *p_dev && g_d3dCapture[0] && !g_headless)
+		NdCaptureDevice(*p_dev);
 	if (SUCCEEDED(hr) && p_dev && *p_dev) { // IDirect3DDevice8 slot 14 = Reset, 15 = Present
 		PatchVtableSlot(*p_dev, 14, (void*) TapReset8, (void**) &g_realReset8);
 		PatchVtableSlot(*p_dev, 15, (void*) TapPresent8, (void**) &g_realPresent8);
@@ -1951,11 +1961,50 @@ HRESULT STDMETHODCALLTYPE TapCreateDevice8(IDirect3D8* p_this, UINT p_adapter, D
 	return hr;
 }
 
+// (nd1) What the real runtime reports, logged on every launch: with the display asleep cDisplay::Init finds no
+// usable adapter (EnumAdapters keeps none) and the game quits with exit 0 after ~1.5 s; this line says which query
+// failed (adapter count 0, or GetDeviceCaps / GetAdapterIdentifier failing).
+void LogAdapters(IDirect3D8* p_d3d)
+{
+	if (!p_d3d) {
+		Log("D3D8  Direct3DCreate8 returned 0");
+		return;
+	}
+	UINT n = p_d3d->GetAdapterCount();
+	Log("D3D8  real runtime: %u adapters", n);
+	for (UINT a = 0; a < n && a < 4; a++) {
+		D3DCAPS8 caps;
+		D3DADAPTER_IDENTIFIER8 id;
+		ZeroMemory(&caps, sizeof(caps));
+		ZeroMemory(&id, sizeof(id));
+		HRESULT hc = p_d3d->GetDeviceCaps(a, D3DDEVTYPE_HAL, &caps);
+		HRESULT hi = p_d3d->GetAdapterIdentifier(a, D3DENUM_NO_WHQL_LEVEL, &id);
+		D3DDISPLAYMODE m;
+		ZeroMemory(&m, sizeof(m));
+		HRESULT hm = p_d3d->GetAdapterDisplayMode(a, &m);
+		id.Description[63] = 0;
+		Log("D3D8  adapter %u: GetDeviceCaps(HAL) %08lx DevCaps %08lx, GetAdapterIdentifier %08lx \"%s\", display mode "
+			"%08lx %ux%u fmt %d, %u modes", a, hc, caps.DevCaps, hi, id.Description, hm, m.Width, m.Height, m.Format,
+			p_d3d->GetAdapterModeCount(a));
+	}
+}
+
 IDirect3D8* WINAPI TapDirect3DCreate8(UINT p_version)
 {
-	tDirect3DCreate8 real = (tDirect3DCreate8) GetProcAddress(LoadLibraryA("d3d8.dll"), "Direct3DCreate8");
-	IDirect3D8* d3d = real(p_version);
-	if (d3d) // IDirect3D8 slot 15 = CreateDevice
+	IDirect3D8* d3d;
+	if (g_headless) {
+		d3d = NdCreate(g_d3dData, Log);
+		if (!d3d)
+			Log("ND    headless mode without a capture: Direct3DCreate8 returns 0 (the game quits)");
+	}
+	else {
+		tDirect3DCreate8 real = (tDirect3DCreate8) GetProcAddress(LoadLibraryA("d3d8.dll"), "Direct3DCreate8");
+		d3d = real(p_version);
+		LogAdapters(d3d);
+		if (d3d && g_d3dCapture[0])
+			NdCaptureD3D(d3d, g_d3dCapture, Log);
+	}
+	if (d3d && g_d3dTaps) // IDirect3D8 slot 15 = CreateDevice
 		PatchVtableSlot(d3d, 15, (void*) TapCreateDevice8, (void**) &g_realCreateDevice8);
 	return d3d;
 }
@@ -2038,13 +2087,24 @@ int InstallShotTaps()
 	}
 	bool shots = ParseShots();
 	bool trace = ParseTrace();
-	if (!shots && !trace)
-		return 0;
-	char buf[16];
-	if (GetEnvironmentVariableA("LR2HOOK_SCENE_DRAWS", buf, sizeof(buf))) {
-		g_sceneDraws = ParseMs(buf) / 1000;
-		Log("SCENE capture times count from the first frame with >= %lu draw calls", g_sceneDraws);
+	if (shots || trace) {
+		g_d3dTaps = true;
+		char buf[16];
+		if (GetEnvironmentVariableA("LR2HOOK_SCENE_DRAWS", buf, sizeof(buf))) {
+			g_sceneDraws = ParseMs(buf) / 1000;
+			Log("SCENE capture times count from the first frame with >= %lu draw calls", g_sceneDraws);
+		}
 	}
+	// (nd1) headless / capture; the Direct3DCreate8 import is tapped on every launch (LogAdapters), its CreateDevice
+	// only when g_d3dTaps
+	char hl[8];
+	g_headless = GetEnvironmentVariableA("LR2HOOK_HEADLESS", hl, sizeof(hl)) && hl[0] == '1';
+	GetEnvironmentVariableA("LR2HOOK_D3DDATA", g_d3dData, sizeof(g_d3dData));
+	GetEnvironmentVariableA("LR2HOOK_D3DCAPTURE", g_d3dCapture, sizeof(g_d3dCapture));
+	if (g_headless || g_d3dCapture[0])
+		g_d3dTaps = true;
+	if (g_headless)
+		Log("ND    headless: null Direct3D 8 from %s", g_d3dData);
 	return PatchIat((char*) 0x400000, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8)
 		+ PatchIat(g_base, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8);
 }
@@ -2352,10 +2412,9 @@ void InstallTaps()
 	if (g_activeClock)
 		Log("KEYS  key times are active time (frames, at most 50 ms each)");
 	// the Present tap also drives the fixed-step and the active key clocks
-	if (g_fixedStep || g_activeClock || g_traceOut != INVALID_HANDLE_VALUE) { // (screenshots / draw trace: InstallShotTaps)
-		n += PatchIat(game, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8);
-		n += PatchIat(g_base, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8);
-	}
+	// (screenshots / draw trace / headless: InstallShotTaps, which also patches the Direct3DCreate8 import)
+	if (g_fixedStep || g_activeClock || g_traceOut != INVALID_HANDLE_VALUE)
+		g_d3dTaps = true;
 	n += PatchIat(g_base, "user32.dll", "MessageBoxA", (void*) TapMessageBoxA);
 	n += InstallShotTaps();
 	// AddVectoredExceptionHandler is XP+ and not in the VC6 headers.
@@ -2702,6 +2761,8 @@ extern "C" BOOL WINAPI HookEntry(HINSTANCE p_inst, DWORD p_reason, LPVOID p_rese
 		if (g_rt)
 			g_rt->stage = 9;
 		Log("lr2tap: process detach");
+		if (g_headless)
+			Log("ND    %d queries were not in the capture", NdUnseen());
 	}
 	return _DllMainCRTStartup(p_inst, p_reason, p_reserved);
 #endif
@@ -2760,7 +2821,10 @@ extern "C" BOOL WINAPI HookEntry(HINSTANCE p_inst, DWORD p_reason, LPVOID p_rese
 	if (p_reason == DLL_PROCESS_DETACH) {
 		if (g_rt)
 			g_rt->stage = 9;
-		Log("lr2hook: process detach");
+		// (nd1) the game's last Direct3D HRESULT (cDisplay g_unk0x653078): says which query ended a failed start-up
+		Log("lr2hook: process detach; last D3D result %08lx", *(DWORD*) 0x653078);
+		if (g_headless)
+			Log("ND    %d queries were not in the capture", NdUnseen());
 		if (g_log != INVALID_HANDLE_VALUE)
 			CloseHandle(g_log);
 		return TRUE;
