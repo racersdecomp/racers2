@@ -1185,13 +1185,11 @@ void cMenuChoice2::VTable0x00()
 	do {
 		cOverlayText* t = *text;
 		if (t->m_text[0] != 0) {
-			sPoint2 min;
-			sPoint2 max;
+			sPoint2 min = *(sPoint2*) &t->m_desc.m_x;
+			sPoint2 max = min;
 			float width = t->m_width;
-			max.m_x = min.m_x = t->m_desc.m_x;
-			max.m_y = min.m_y = t->m_desc.m_y;
-			max.m_x = max.m_x + width;
-			max.m_y = max.m_y + t->FUN_004b3ec0();
+			max.m_x += width;
+			max.m_y += t->FUN_004b3ec0();
 			if (min.m_x < m_boundsMin.m_x) {
 				m_boundsMin.m_x = min.m_x;
 			}
@@ -1211,19 +1209,18 @@ void cMenuChoice2::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x41b840
-int cMenuNumber::FUN_0041b840()
+void cMenuNumber::FUN_0041b840()
 {
 	int value = m_value;
-	char digit = (char) (value % 10);
+	int digit = value % 10;
 	if (value < 10) {
 		m_digits[0] = digit + '0';
 		m_digits[1] = 0;
-		return value / 10;
+		return;
 	}
 	m_digits[1] = digit + '0';
 	m_digits[2] = 0;
-	m_digits[0] = (char) ((value / 10) % 10) + '0';
-	return (value / 10) / 10;
+	m_digits[0] = (value / 10) % 10 + '0';
 }
 
 // FUNCTION: LEGORACERS2 0x41b8a0
@@ -1323,22 +1320,23 @@ void cMenuNumber::VTable0x00()
 	m_value = m_max;
 	FUN_0041b840();
 	m_text->FUN_004b3b70(m_digits, 1, 0);
-	cOverlayText* text = m_text;
-	float x = text->m_desc.m_x;
-	float y = text->m_desc.m_y;
-	float right = x + text->m_width;
-	float height = text->FUN_004b3ec0();
-	if (x < m_boundsMin.m_x) {
-		m_boundsMin.m_x = x;
+	cOverlayText* t = m_text;
+	sPoint2 min = *(sPoint2*) &t->m_desc.m_x;
+	sPoint2 max = min;
+	float width = t->m_width;
+	max.m_x += width;
+	max.m_y += t->FUN_004b3ec0();
+	if (min.m_x < m_boundsMin.m_x) {
+		m_boundsMin.m_x = min.m_x;
 	}
-	if (y < m_boundsMin.m_y) {
-		m_boundsMin.m_y = y;
+	if (min.m_y < m_boundsMin.m_y) {
+		m_boundsMin.m_y = min.m_y;
 	}
-	if (m_boundsMax.m_x < right) {
-		m_boundsMax.m_x = right;
+	if (max.m_x > m_boundsMax.m_x) {
+		m_boundsMax.m_x = max.m_x;
 	}
-	if (m_boundsMax.m_y < height + y) {
-		m_boundsMax.m_y = height + y;
+	if (max.m_y > m_boundsMax.m_y) {
+		m_boundsMax.m_y = max.m_y;
 	}
 	m_value = saved;
 	FUN_0041b840();

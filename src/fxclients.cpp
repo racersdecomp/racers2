@@ -7,6 +7,7 @@
 #include "random.h"
 
 #include <math.h>
+#include "objflags.h"
 
 // This unit's pi (0x532d3c); the copy maths.h makes is only used by its 2 pi initialiser.
 // GLOBAL: LEGORACERS2 0x532d3c
@@ -225,21 +226,28 @@ int cFxBurst::VTable0x04()
 	return 1;
 }
 
+// Length of (x, a, b): the second and third components are double parameters (they stay on the FPU stack).
+static inline float FUN_inline_FxLen3(float p_x, double p_a, double p_b)
+{
+	return (float) sqrt(p_x * p_x + (p_a * p_a + p_b * p_b));
+}
+
 // FUNCTION: LEGORACERS2 0x4715d0
 void cFxBurst::VTable0x08()
 {
 	if (m_count > 0) {
-		sVec3 delta = m_pos;
+		const sVec3& pos = m_pos;
+		sVec3 delta = pos;
 		sUnk0x67a318Node* node = m_nodes[0];
 		delta -= node->m_unk0x10;
-		float size = node->m_unk0x3c < node->m_unk0x38 ? node->m_unk0x38 : node->m_unk0x3c;
-		float radius = -(sqrt((delta.m_x * delta.m_x) + ((delta.m_y * delta.m_y) + (delta.m_z * delta.m_z))) + size);
+		float size = __max(node->m_unk0x38, node->m_unk0x3c);
+		float radius = -(FUN_inline_FxLen3(delta.m_x, delta.m_z, delta.m_y) + size);
 		sCameraFrustum* frustum = &g_unk0x679ef0->m_unk0x270[0]; // world space
 		for (sVec3* normal = frustum->m_normals; normal < frustum->m_normalsEnd; normal++) {
 			sVec3* point = normal + 6;
-			float dist = (m_pos.m_x - point->m_x) * normal->m_x;
-			dist += (m_pos.m_y - point->m_y) * normal->m_y;
-			dist += (m_pos.m_z - point->m_z) * normal->m_z;
+			float dist = (pos.m_x - point->m_x) * normal->m_x;
+			dist += (pos.m_y - point->m_y) * normal->m_y;
+			dist += (pos.m_z - point->m_z) * normal->m_z;
 			if (dist <= radius) {
 				return;
 			}
@@ -968,10 +976,7 @@ void cFxHosted::FUN_00472c80(int p_a)
 	int id = host->m_unk0x08;
 	unsigned int flags = host->m_flags;
 	if (p_a == 1) {
-		if ((flags & 8) != 0) {
-			host->m_flags = flags & 0xfffffff7;
-			host->m_flags = (flags & 0xfffffff7) | 0x2000000;
-		}
+		FUN_inline_ClearFlagNotify(&host->m_flags, 8);
 
 		unsigned int* ptr = &m_host->m_flags;
 		flags = *ptr;
@@ -992,9 +997,7 @@ void cFxHosted::FUN_00472c80(int p_a)
 		return;
 	}
 
-	if ((flags & 8) != 8) {
-		host->m_flags = flags | 8;
-	}
+	FUN_inline_SetFlagNotify(&host->m_flags, 8);
 
 	unsigned int* ptr = &m_host->m_flags;
 	flags = *ptr;

@@ -2387,14 +2387,10 @@ void cHudArrow::FUN_004aa790()
 				sVec3 saved = *centre;
 				sMatrix33 matrix;
 				matrix.FUN_004a4d30(&g_unk0x679ef0->m_rot);
-				float dx = matrix.m_m[0][2];
-				float dy = matrix.m_m[1][2];
-				float dz = matrix.m_m[2][2];
+				sVec3 dir = sVec3C(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
 				sVec3 pos = g_unk0x679ef0->m_pos;
-				centre = &m_unk0x48->m_bounds->m_centre;
-				centre->m_x = pos.m_x + dx;
-				centre->m_y = pos.m_y + dy;
-				centre->m_z = pos.m_z + dz;
+				pos += dir;
+				m_unk0x48->m_bounds->m_centre = pos;
 				m_unk0x48->FUN_004a9bd0();
 				centre = &m_unk0x48->m_bounds->m_centre;
 				*centre = saved;
@@ -2411,23 +2407,14 @@ void cHudArrow::FUN_00433400(int p_a)
 {
 	cModel* model = m_unk0x48->m_unk0x08;
 	int groups = model->m_numGroups;
-	if (groups > 0) {
-		int offset = 0;
-		do {
-			sModelGroup* group = (sModelGroup*) ((char*) model->m_groups + offset);
-			int n = group->m_numMeshes;
-			unsigned short* p = (unsigned short*) ((char*) group->m_meshes + 6);
-			if (n > 0) {
-				do {
-					n--;
-					*p = (*p & 0xfff7) | ((unsigned short) (p_a == 0) * 8);
-					p[-1] = (unsigned short) m_unk0x18c;
-					p += 0x1e;
-				} while (n != 0);
-			}
-			offset += 0x14;
-			groups--;
-		} while (groups != 0);
+	for (int i = 0; i < groups; i++) {
+		sModelGroup* group = &model->m_groups[i];
+		sModelMesh* meshes = group->m_meshes;
+		int n = group->m_numMeshes;
+		for (int j = 0; j < n; j++) {
+			((sHudMeshFlags*) &meshes[j].m_unk0x06)->m_unk3 = (p_a == 0);
+			meshes[j].FUN_inline_SetMaterial(m_unk0x18c);
+		}
 	}
 }
 

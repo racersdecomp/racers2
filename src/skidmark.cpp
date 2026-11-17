@@ -322,18 +322,16 @@ int cSkidmark::FUN_0047a780(int p_a, int p_b, int p_c, int p_d)
 	int i;
 	for (i = 0; i < used; i++) {
 		if (m_segs[i].m_active == 0) {
-			goto found;
+			m_segs[i].FUN_00479f30(*(float*) &p_a, (const sVec3*) p_b, p_c, (const sSkidColor*) p_d, this);
+			return i;
 		}
 	}
-	if (used < m_capacity) {
-		m_segs[used].FUN_00479f30(*(float*) &p_a, (const sVec3*) p_b, p_c, (const sSkidColor*) p_d, this);
-		m_used++;
-		return used;
+	if (used >= m_capacity) {
+		return -1;
 	}
-	return -1;
-found:
-	m_segs[i].FUN_00479f30(*(float*) &p_a, (const sVec3*) p_b, p_c, (const sSkidColor*) p_d, this);
-	return i;
+	m_segs[used].FUN_00479f30(*(float*) &p_a, (const sVec3*) p_b, p_c, (const sSkidColor*) p_d, this);
+	m_used++;
+	return used;
 }
 
 // FUNCTION: LEGORACERS2 0x47a810
@@ -436,15 +434,20 @@ void cSkidmark::VTable0x10()
 	if (!FUN_0047a9b0()) {
 		FUN_004ab2a0("Skidmark Effect already shut down.");
 	}
-	sSkidMesh* mesh = m_mesh;
+	sModelMesh* mesh = (sModelMesh*) m_mesh; // the skid mesh is a model mesh (0x4a7cc0 destructor)
 	delete mesh;
 	m_mesh = 0;
 	switch (m_type) {
+	case 0:
+		((cRendererView*) g_unk0x549dfc)->FUN_004c0ee0(m_tex1, 1);
+		break;
 	case 1:
 		((cRendererView*) g_unk0x549dfc)->FUN_004c0ee0(m_tex2, 1);
-	case 0:
+		((cRendererView*) g_unk0x549dfc)->FUN_004c0ee0(m_tex1, 1);
+		break;
 	case 2:
 		((cRendererView*) g_unk0x549dfc)->FUN_004c0ee0(m_tex1, 1);
+		break;
 	}
 	((cRendererView*) g_unk0x549dfc)->FUN_004c1050(m_tex);
 	delete m_segs;
