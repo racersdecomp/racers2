@@ -25,8 +25,10 @@ void cScreenFade::FUN_00478bf0()
 		desc.m_rect0 = *(sFadePair*) &sVec2(0.0f, 0.0f);
 		desc.m_rect1 = *(sFadePair*) &sVec2(1.0f, 1.0f);
 		desc.m_texture = -1;
-		desc.m_uv[0].m_v[0] = sVec2(0.0f, 1.0f);
-		desc.m_uv[0].m_v[1] = sVec2(1.0f, 0.0f);
+		desc.m_uv[0].m_v[0].m_x = 0.0f;
+		desc.m_uv[0].m_v[0].m_y = 1.0f;
+		desc.m_uv[0].m_v[1].m_x = 1.0f;
+		desc.m_uv[0].m_v[1].m_y = 0.0f;
 		desc.m_unk0x44 = 7;
 		desc.m_unk0x50 = 10;
 		m_sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);

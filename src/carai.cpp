@@ -470,11 +470,10 @@ void cCarAIObject::FUN_004590b0(int p_flag)
 			return;
 		}
 		float f = 1.0f - m_unk0x24c;
-		int cmp2_d0 = 0; // match-only: dead locals shift the RNG imul operand tie (unfixable_audit 2)
 		cRandom* r = FUN_004b99b0();
 		float lo = -f;
 		if (r->m_unk0x48 != 0) {
-			lo = (f - lo) * FUN_inline_RandFloat(r) + lo;
+			lo = (f - lo) * r->m_float0.FUN_inline_Next01() + lo;
 		}
 		m_unk0x2e4 = lo * 4.0f + (g_unk0x533838 - 1.0f);
 	}
@@ -632,11 +631,9 @@ void cCarAIObject::VTable0x64(sVec3* p_a, sVec3* p_b)
 	m_unk0x294.m_y = 0.0f;
 	m_unk0x288.m_y = 0.0f;
 	d.FUN_004a4c80();
-	float x = d.m_x * 15.0f;
-	float z = d.m_z * 15.0f;
-	m_unk0x294.m_x -= x;
-	m_unk0x294.m_y -= d.m_y;
-	m_unk0x294.m_z -= z;
+	d.m_x *= 15.0f;
+	d.m_z *= 15.0f;
+	m_unk0x294 -= d;
 	m_unk0x2a0 = 1;
 	m_unk0x26c = 1;
 	m_unk0x2c8 = 9;

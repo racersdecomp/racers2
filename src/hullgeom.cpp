@@ -451,6 +451,11 @@ done:
 
 // Removes the contacts that start on the "in front" side (bit 0 set) and have another contact
 // behind them whose normal opposes theirs.
+static inline float FUN_inline_NormalDot(const sVec3& p_a, const sVec3& p_b)
+{
+	return (p_a.m_z * p_b.m_z + p_b.m_x * p_a.m_x) + p_a.m_y * p_b.m_y;
+}
+
 // FUNCTION: LEGORACERS2 0x4f9cb0
 void __stdcall FUN_004f9cb0(sContact* p_contacts, int* p_count)
 {
@@ -458,26 +463,21 @@ void __stdcall FUN_004f9cb0(sContact* p_contacts, int* p_count)
 	while (i < *p_count) {
 		if (p_contacts[i].m_unk0x4a & 1) {
 			int n = *p_count;
-			int j;
-			for (j = 0; j < n; j++) {
+			for (int j = 0; j < n; j++) {
 				if (!(p_contacts[j].m_unk0x4a & 1)) {
-					float dot = (p_contacts[i].m_unk0x0c.m_z * p_contacts[j].m_unk0x0c.m_z +
-								 p_contacts[j].m_unk0x0c.m_x * p_contacts[i].m_unk0x0c.m_x) +
-								p_contacts[i].m_unk0x0c.m_y * p_contacts[j].m_unk0x0c.m_y;
+					float dot = FUN_inline_NormalDot(p_contacts[i].m_unk0x0c, p_contacts[j].m_unk0x0c);
 					if (dot < 0.0f) {
-						break;
+						for (int k = i; k < *p_count - 1; k++) {
+							p_contacts[k] = p_contacts[k + 1];
+						}
+						(*p_count)--;
+						goto next;
 					}
 				}
 			}
-			if (j < n) {
-				for (int k = i; k < *p_count - 1; k++) {
-					p_contacts[k] = p_contacts[k + 1];
-				}
-				(*p_count)--;
-				continue;
-			}
 		}
 		i++;
+	next:;
 	}
 }
 
@@ -604,20 +604,19 @@ int cUnk0x4f9100::FUN_004fa210(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out
 		} while (i < m_unk0x10);
 	}
 
-	int r;
-	if (m_unk0x00 == 0) {
-		if (m_unk0x04 == 0) {
-			return hit;
+	if (m_unk0x00 || m_unk0x04) {
+		int r;
+		if (m_unk0x00) {
+			r = m_unk0x00->FUN_0050ad20(p_start, p_dir, (sUnk0x50b380*) p_out);
 		}
-		r = m_unk0x04->FUN_004faf60((float*) p_start, (float*) p_dir, (sRayHit*) p_out);
+		else {
+			r = m_unk0x04->FUN_004faf60((float*) p_start, (float*) p_dir, (sRayHit*) p_out);
+		}
+		if (r) {
+			return 1;
+		}
 	}
-	else {
-		r = m_unk0x00->FUN_0050ad20(p_start, p_dir, (sUnk0x50b380*) p_out);
-	}
-	if (r == 0) {
-		return hit;
-	}
-	return 1;
+	return hit;
 }
 
 // Absolute value through a copy of the bits.

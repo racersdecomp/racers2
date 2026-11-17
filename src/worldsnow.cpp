@@ -126,20 +126,16 @@ void sSnowSlot::FUN_0046d880(float p_aspect)
 	float size = (FUN_inline_Rand() - 1.0f) * 0.03f + 0.05f;
 	float y = FUN_0046d7f0();
 	float x = FUN_0046d7f0();
-	sVec2 pos(x, y);
-	m_sprite->FUN_004b2e40(&pos);
+	m_sprite->FUN_004b2e40(&sVec2(x, y));
+	m_sprite->FUN_004b2f30(&sVec2(size, size * p_aspect));
 
-	sVec2 extent(size, size * p_aspect);
-	m_sprite->FUN_004b2f30(&extent);
-
-	float twoPi = c_snowPi + c_snowPi;
-	FUN_inline_SetSpriteSpin(m_sprite, (FUN_inline_Rand() - 1.0f) * twoPi);
+	FUN_inline_SetSpriteSpin(m_sprite, (FUN_inline_Rand() - 1.0f) * (c_snowPi + c_snowPi));
 
 	m_life = FUN_inline_FloatToInt((FUN_inline_Rand() - 1.0f) * 100.0f + 150.0f);
+	float r = FUN_inline_Rand() - 1.0f;
 	m_cur = 0;
 	m_age = 0;
 	m_target = 0;
-	float r = FUN_inline_Rand() - 1.0f;
 	m_spin = (r + r) - 1.0f;
 }
 
