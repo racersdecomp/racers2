@@ -1846,8 +1846,6 @@ const float g_unk0x530770 = 0.7f;
 // GLOBAL: LEGORACERS2 0x530774
 const float g_unk0x530774 = 1.1f;
 
-// GLOBAL: LEGORACERS2 0x530934
-const float g_unk0x530934 = 5.0f;
 
 // FUNCTION: LEGORACERS2 0x432310
 void cHud::FUN_00432310(float p_time)
@@ -1855,9 +1853,10 @@ void cHud::FUN_00432310(float p_time)
 	if (g_unk0x53e3c0->m_unk0x08 == 5) {
 		return;
 	}
-	sHudPlayer* player = (sHudPlayer*) g_unk0x5544a4->FUN_00490130(m_unk0x64);
-	int flag = 0;
+	cPickupManager* table = g_unk0x5544a4;
+	sHudPlayer* player = (sHudPlayer*) table->FUN_00490130(m_unk0x64);
 	int icon = 0;
+	int flag;
 	int kind = -1;
 	if (player) {
 		icon = player->m_unk0x180;
@@ -1883,6 +1882,7 @@ void cHud::FUN_00432310(float p_time)
 	float alphaB = 0.0f;
 	float scaleA = 1.0f;
 	float scaleB = 1.0f;
+	int matched;
 	switch (m_unk0x1d0) {
 	case 0:
 		if (m_unk0x1d8 > 10) {
@@ -1891,53 +1891,58 @@ void cHud::FUN_00432310(float p_time)
 				m_unk0x1dc = g_unk0x530764;
 			}
 		}
+		flag = 0;
+		matched = 0;
 		if (kind != 0 && m_unk0x1c8 > m_unk0x1dc) {
 			if (m_unk0x1d4 == icon) {
-				alphaA = 1.0f;
-				rectA = icon + 7;
-				m_unk0x1d0 = 1;
-				m_unk0x1c8 = 0.0f;
-				goto apply;
-			}
-			flag = 1;
-		}
-		if (m_unk0x1c8 <= m_unk0x1dc) {
-			alphaA = g_unk0x530768 / m_unk0x1dc * m_unk0x1c8;
-			alphaB = g_unk0x530768 - alphaA;
-			m_unk0x1c8 = p_time + m_unk0x1c8;
-			goto alpha;
-		}
-		else {
-			int old = m_unk0x1d4;
-			m_unk0x1c8 = 0.0f;
-			m_unk0x1d8 = m_unk0x1d8 + 1;
-			rectB = old + 7;
-			alphaB = g_unk0x530768;
-			if (flag) {
-				m_unk0x1d4 = icon;
+				matched = 1;
 			}
 			else {
-				int limit = 7;
-				if (old != 0) {
-					limit = 6;
+				flag = 1;
+			}
+		}
+		if (!matched) {
+			if (m_unk0x1c8 > m_unk0x1dc) {
+				m_unk0x1c8 = 0.0f;
+				m_unk0x1d8 = m_unk0x1d8 + 1;
+				rectB = m_unk0x1d4 + 7;
+				alphaB = g_unk0x530768;
+				if (flag) {
+					m_unk0x1d4 = icon;
 				}
-				cRandom* random = FUN_004b99b0();
-				unsigned int next = random->m_int1.m_add + random->m_int1.m_seed * random->m_int1.m_mul;
-				random->m_int1.m_seed = next;
-				int value = (int) ((next >> 8) * limit) >> 0x18;
-				value = value + 1;
-				if (!(value < old) && old != 0) {
+				else {
+					int limit = 7;
+					if (m_unk0x1d4 != 0) {
+						limit = 6;
+					}
+					unsigned int next = FUN_004b99b0()->m_int1.FUN_inline_Next();
+					int value = (int) ((next >> 8) * limit) >> 0x18;
 					value = value + 1;
+					if (!(value < m_unk0x1d4) && m_unk0x1d4 != 0) {
+						value = value + 1;
+					}
+					m_unk0x1d4 = value;
 				}
-				m_unk0x1d4 = value;
+				rectA = m_unk0x1d4 + 7;
+				alphaA = 0.0f;
+				p_time = 0.0f;
+				if (m_unk0x1fc) {
+					m_unk0x1fc->VTable0x38();
+					m_unk0x1fc->VTable0x34();
+				}
 			}
-			rectA = m_unk0x1d4 + 7;
-			alphaA = 0.0f;
-			p_time = 0.0f;
-			if (m_unk0x1fc) {
-				m_unk0x1fc->VTable0x38();
-				m_unk0x1fc->VTable0x34();
+			else {
+				float a = g_unk0x530768 / m_unk0x1dc * m_unk0x1c8;
+				alphaA = a;
+				alphaB = g_unk0x530768 - a;
+				m_unk0x1c8 = p_time + m_unk0x1c8;
 			}
+		}
+		else {
+			alphaA = 1.0f;
+			rectA = icon + 7;
+			m_unk0x1d0 = 1;
+			m_unk0x1c8 = 0.0f;
 		}
 		break;
 	case 1:
@@ -1954,12 +1959,12 @@ void cHud::FUN_00432310(float p_time)
 			}
 		}
 		alphaA = 1.0f;
-		goto alpha;
+		break;
 	case 2: {
-		flag = 0;
+		int wrapped = 0;
 		if (m_unk0x1e8 + m_unk0x1e8 < m_unk0x1c8) {
 			m_unk0x1c8 = 0.0f;
-			flag = 1;
+			wrapped = 1;
 			m_unk0x1f0 = m_unk0x1f0 + 1;
 			if (kind != 2) {
 				m_unk0x1cc = 0.0f;
@@ -2002,7 +2007,7 @@ void cHud::FUN_00432310(float p_time)
 		}
 		m_unk0x1cc = m_unk0x1cc - p_time;
 		m_unk0x1c8 = p_time + m_unk0x1c8;
-		if (m_unk0x1e4 > 6 && flag) {
+		if (m_unk0x1e4 > 6 && wrapped) {
 			m_unk0x1d0 = 3;
 			m_unk0x1c8 = 0.0f;
 			m_unk0x1cc = 0.0f;
@@ -2011,15 +2016,16 @@ void cHud::FUN_00432310(float p_time)
 	}
 	case 3:
 		if (m_unk0x1c8 > 0.2f) {
-			alphaA = 1.0f;
 			m_unk0x1d0 = -1;
 			m_unk0x1c8 = 0.0f;
+			alphaA = 1.0f;
 		}
 		else {
-			alphaA = m_unk0x1c8 * g_unk0x530934 * (1.0f - g_unk0x530770) + g_unk0x530770;
+			float t = m_unk0x1c8 * 5.0f;
+			alphaA = t * (1.0f - g_unk0x530770) + g_unk0x530770;
 			m_unk0x1c8 = p_time + m_unk0x1c8;
 		}
-		goto alpha;
+		break;
 	default:
 		alphaA = 1.0f;
 		rectA = 7;
@@ -2030,22 +2036,20 @@ void cHud::FUN_00432310(float p_time)
 			m_unk0x1d8 = 0;
 			m_unk0x1dc = g_unk0x530760;
 		}
-		goto apply;
+		break;
 	}
-apply:
+
 	if (rectA != -1) {
 		*(sHudTexRect*) &m_sprites[14]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(rectA);
 	}
 	if (rectB != -1) {
 		*(sHudTexRect*) &m_sprites[15]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(rectB);
 	}
-alpha:
 	m_sprites[14]->FUN_004b3050((int) (alphaA * 255.0f));
 	m_sprites[15]->FUN_004b3050((int) (alphaB * 255.0f));
 	cHudManager* mgr = m_manager;
-	sVec2* base = mgr->m_positions.FUN_0042dd40(0xd);
-	sVec2 sizeA = *base;
-	sVec2 sizeB = *base;
+	sVec2 sizeA = *mgr->m_positions.FUN_0042dd40(0xd);
+	sVec2 sizeB = sizeA;
 	sizeA *= scaleA;
 	sizeB *= scaleB;
 	m_sprites[14]->FUN_004b2f30(&sizeA);
