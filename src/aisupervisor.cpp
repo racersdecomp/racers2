@@ -354,7 +354,7 @@ void cAIObject::FUN_0044ab90()
 void cAIObject::FUN_0044ace0(sAIVoiceRecord* p_record)
 {
 	m_unk0x1c4 = p_record->m_unk0x00;
-	m_unk0x1c8 = *(int*) &p_record->m_unk0x04;
+	*(int*) &m_unk0x1c8 = *(int*) &p_record->m_unk0x04;
 }
 
 // FUNCTION: LEGORACERS2 0x44ad00
@@ -589,90 +589,21 @@ void cAIReplay::FUN_0044a780(int p_save)
 }
 
 // FUNCTION: LEGORACERS2 0x4484b0
-cAIObject::cAIObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cAIObject::cAIObject(sObjectDesc* p_desc)
+	: cObject(9, p_desc, 0), m_unk0x58(((sAIObjectDesc*) p_desc)->m_unk0x34), m_unk0x5c(((sAIObjectDesc*) p_desc)->m_unk0x38),
+	  m_unk0x64(((sAIObjectDesc*) p_desc)->m_unk0x3c), m_unk0x68(((sAIObjectDesc*) p_desc)->m_unk0x40),
+	  m_unk0x6c(((sAIObjectDesc*) p_desc)->m_unk0x40), m_unk0x70(0), m_unk0x74(((sAIObjectDesc*) p_desc)->m_unk0x50),
+	  m_unk0x78(((sAIObjectDesc*) p_desc)->m_unk0x54), m_unk0x7c(((sAIObjectDesc*) p_desc)->m_unk0x58), m_unk0x80(1),
+	  m_unk0x84(0), m_unk0x88(0), m_unk0x8c(0), m_unk0xa8((cObject*) ((sAIObjectDesc*) p_desc)->m_unk0x48), m_unk0xac(0),
+	  m_unk0xd8(0), m_unk0xf4(0), m_unk0xf6(2), m_unk0x110(0), m_unk0x120(0), m_unk0x124(0), m_unk0x128(1.0f), m_unk0x130(0.0f, 0.0f, 0.0f),
+	  m_unk0x13c(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), m_unk0x14c(0.0f, 0.0f, 0.0f), m_unk0x158(sVec3C(0.0f, 0.0f, 0.0f), 1.0f),
+	  m_unk0x190(0.0f), m_unk0x194(0.0f), m_unk0x198(0.0f), m_unk0x1b4(-1), m_unk0x1bc(1), m_unk0x1c0(0), m_unk0x1c4(-1),
+	  m_unk0x1ec(0), m_unk0x1f0(0)
 {
-	sAIObjectDesc* desc = (sAIObjectDesc*) p_desc;
-	AF(int, 0x58) = desc->m_unk0x34;
-	AF(int, 0x5c) = desc->m_unk0x38;
-	m_unk0x64 = desc->m_unk0x3c;
-	m_unk0x68 = desc->m_unk0x40;
-	AF(int, 0x6c) = desc->m_unk0x40;
-	AF(int, 0x70) = 0;
-	AF(float, 0x74) = desc->m_unk0x50;
-	AF(float, 0x78) = desc->m_unk0x54;
-	AF(float, 0x7c) = desc->m_unk0x58;
-	AF(int, 0x80) = 1;
-	AF(int, 0x84) = 0;
-	m_unk0x88 = 0;
-	m_unk0x8c = 0;
-	m_unk0xa8 = (cObject*) desc->m_unk0x48;
-	m_unk0xac = 0;
-	int i;
-	for (i = 0; i < 2; i++) {
-		((sUnk0x448750*) &m_unk0xb0)->FUN_00448750(i, 0);
-	}
-	AF(unsigned char, 0xb0) = 0;
-	AF(unsigned char, 0xb1) = 0;
-	AF(int, 0xc0) = 0;
-	AF(int, 0xbc) = 0;
-	AF(int, 0xb8) = 0;
-	AF(int, 0xb4) = 0;
-	for (i = 0; i < 2; i++) {
-		((sUnk0x448750*) &m_unk0xc4)->FUN_00448750(i, 0);
-	}
-	AF(unsigned char, 0xc4) = 0;
-	AF(unsigned char, 0xc5) = 0;
-	AF(int, 0xd4) = 0;
-	AF(int, 0xd0) = 0;
-	AF(int, 0xcc) = 0;
-	AF(int, 0xc8) = 0;
-	AF(int, 0xd8) = 0;
-	AF(float, 0xe4) = 1.0f;
-	AF(int, 0xe8) = 0;
-	AF(int, 0xec) = 0;
-	AF(unsigned char, 0xf0) = 0;
-	AF(unsigned char, 0xf1) = 0;
-	AF(unsigned char, 0xf2) = 0;
-	AF(unsigned char, 0xf3) = 0;
-	AF(short, 0xf4) = 0;
-	AF(short, 0xf6) = 2;
-	AF(cAITilt, 0xf8).FUN_0044cb80();
-	AF(int, 0x110) = 0;
-	AF(int, 0x120) = 0;
-	AF(int, 0x124) = 0;
-	AF(float, 0x128) = 1.0f;
-	AF(int, 0x130) = 0;
-	AF(int, 0x134) = 0;
-	AF(int, 0x138) = 0;
-	sQuat* first = &AF(sQuat, 0x13c);
-	first->m_x = 0.0f;
-	first->m_y = 0.0f;
-	first->m_z = 0.0f;
-	first->m_w = 1.0f;
-	AF(int, 0x14c) = 0;
-	AF(int, 0x150) = 0;
-	AF(int, 0x154) = 0;
-	sQuat* second = &AF(sQuat, 0x158);
-	second->m_x = 0.0f;
-	second->m_y = 0.0f;
-	second->m_z = 0.0f;
-	second->m_w = 1.0f;
-	AF(int, 0x190) = 0;
-	AF(int, 0x194) = 0;
-	AF(int, 0x198) = 0;
-	AF(int, 0x1b4) = -1;
-	AF(int, 0x1bc) = 1;
-	AF(int, 0x1c0) = 0;
-	AF(int, 0x1c4) = -1;
-	AF(short, 0x1c8) = -1;
-	AF(unsigned char, 0x1ca) = 0xf;
-	AF(unsigned char, 0x1cb) = 3;
-	AF(int, 0x1ec) = 0;
-	AF(int, 0x1f0) = 0;
-	first->FUN_004a5310();
-	AF(int, 0x60) = (AF(int, 0x58) + 8) * 0x80;
-	m_unk0x90 = sName24("cINVALIDAIObject");
-	for (i = 0; i < 6; i++) {
+	m_unk0x13c.FUN_004a5310();
+	m_unk0x60 = (m_unk0x58 + 8) * 0x80;
+	m_unk0x90 = "cINVALIDAIObject";
+	for (int i = 0; i < 6; i++) {
 		m_unk0x1d0[i] = 0;
 	}
 }
