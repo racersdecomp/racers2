@@ -242,7 +242,7 @@ void cBergAIObject::VTable0x60(sQuat* p_rot, int p_update)
 {
 	((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x24(p_rot);
 	if (p_update) {
-		m_unk0x158 = *((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x1c();
+		(sQuat&) m_unk0x158 = *((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x1c();
 		m_unk0x158.FUN_004a5500(m_unk0x13c);
 	}
 }

@@ -379,7 +379,7 @@ void cUnk0x53180c::FUN_00447c80(float p_a)
 	cUnk0x1f8Obj* car = m_unk0x1f8;
 	sVec3 v = car->m_unk0x208;
 	v.FUN_004a4e00(*car->FUN_inline_Body()->VTable0x18());
-	m_unk0x130 = v;
+	(sVec3&) m_unk0x130 = v;
 	if (m_unk0x200 != 0.0f || m_unk0x1fc != 0.0f) {
 		float f = g_unk0x56eb50 * p_a;
 		if (m_unk0x1fc > 0.0f) {
@@ -397,7 +397,7 @@ void cUnk0x53180c::FUN_00447c80(float p_a)
 			f = m_unk0x200 - f;
 			m_unk0x200 = f;
 			if (f < 0.0f) {
-				m_unk0x13c = FUN_inline_Quat(0.0f, 0.0f, 0.0f, 1.0f);
+				(sQuat&) m_unk0x13c = FUN_inline_Quat(0.0f, 0.0f, 0.0f, 1.0f);
 				m_unk0x200 = 0.0f;
 			}
 		}
