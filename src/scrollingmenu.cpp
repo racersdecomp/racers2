@@ -885,8 +885,8 @@ void cScrollingMenu::FUN_00461740()
 		m_labels[m_flip]->m_text->FUN_004b3950(1);
 		m_state = 3;
 		m_time = c_unk0x5326c4;
-		m_speed = 1.0f;
 		m_invTime = 1.0f / c_unk0x5326c4;
+		m_speed = 1.0f;
 	}
 }
 

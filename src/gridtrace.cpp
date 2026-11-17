@@ -180,11 +180,11 @@ int FUN_004f8c40(float p_pos, float p_dir, float p_size, float* p_min, float* p_
 	if (p_dir > 0.001f) {
 		if (p_pos <= p_size) {
 			float t;
-			if (p_pos < 0.5f) {
-				t = (0.5f - p_pos) / p_dir;
+			if (!(p_pos < 0.5f)) {
+				t = 0.0f;
 			}
 			else {
-				t = 0.0f;
+				t = (0.5f - p_pos) / p_dir;
 			}
 
 			*p_min = t;
@@ -192,13 +192,17 @@ int FUN_004f8c40(float p_pos, float p_dir, float p_size, float* p_min, float* p_
 			*p_max = t;
 			if (t > 1.0f) {
 				*p_max = 1.0f;
+				return 1;
 			}
 
 			return 1;
 		}
 	}
-	else if (0.0f <= p_pos) {
-		if (p_dir < -0.001f) {
+	else {
+		if (-0.001f > p_dir) {
+			if (p_pos < 0.0f) {
+				return 0;
+			}
 			float t = (0.5f - p_pos) / p_dir;
 			*p_max = t;
 			if (t > 1.0f) {
@@ -214,6 +218,9 @@ int FUN_004f8c40(float p_pos, float p_dir, float p_size, float* p_min, float* p_
 
 			*p_min = t;
 			return 1;
+		}
+		if (p_pos < 0.0f) {
+			return 0;
 		}
 
 		if (p_pos <= p_size) {

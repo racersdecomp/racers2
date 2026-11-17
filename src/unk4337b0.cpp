@@ -173,8 +173,8 @@ have_sign:
 			p[0] = step + p[0];
 			if (p[0] > 1.0f) {
 				float over = 1.0f - p[0];
-				p[0] = 1.0f;
 				step = over + step;
+				p[0] = 1.0f;
 			}
 			else if (p[0] < 0.0f) {
 				step = step - p[0];
