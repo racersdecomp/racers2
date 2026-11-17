@@ -286,7 +286,7 @@ void cAIObject::FUN_0044a550(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x44a590
-cAIReplay* cAIReplay::FUN_0044a590(unsigned int p_flags)
+cAIReplay::cAIReplay(unsigned int p_flags)
 {
 	m_unk0x00 = 0;
 	m_unk0x46530 = (p_flags >> 3) & 3;
@@ -294,7 +294,6 @@ cAIReplay* cAIReplay::FUN_0044a590(unsigned int p_flags)
 	m_unk0x08 = 0;
 	m_unk0x0c = 0;
 	m_unk0x04 = 0;
-	return this;
 }
 
 // FUNCTION: LEGORACERS2 0x44a5c0
@@ -688,7 +687,8 @@ cAIObject* FUN_004487b0(int p_player)
 		player = FUN_inline_AIPlayers()[AT(int, slot, 0x10)];
 	}
 	sAIObjectDesc* desc = (sAIObjectDesc*) g_unk0x554508[AT(int, slot, 0)];
-	((sObjectDesc*) desc)->m_name = sName24(name);
+	sName24 objName(name);
+	((sObjectDesc*) desc)->m_name = objName;
 	desc->m_unk0x48 = player;
 	desc->m_unk0x40 = AT(int, slot, 0xc);
 	desc->m_unk0x3c = AT(int, slot, 8);
@@ -719,10 +719,7 @@ cAIObject* FUN_004487b0(int p_player)
 	}
 	object->m_unk0x11c = 0;
 	if (desc->m_unk0x44 != 0) {
-		cAIReplay* replay = (cAIReplay*) operator new(sizeof(cAIReplay));
-		if (replay != 0) {
-			replay = replay->FUN_0044a590(desc->m_unk0x44);
-		}
+		cAIReplay* replay = new cAIReplay(desc->m_unk0x44);
 		object->m_unk0x11c = replay;
 		if (replay != 0) {
 			AT(int, object, 0x114) = replay->m_unk0x46534;
