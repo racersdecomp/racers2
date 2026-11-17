@@ -283,7 +283,7 @@ void cUnk0x4338c0::FUN_00433c50()
 	m_sprites[7] = sprite;
 	*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 7);
 	pos = g_unk0x56be80;
-	pos.m_x += g_unk0x5309bc * 0.5f + g_unk0x56be60.m_x;
+	pos.m_x = g_unk0x56be80.m_x + (g_unk0x5309bc * 0.5f + g_unk0x56be60.m_x);
 	pos.m_y += g_unk0x56be60.m_y * 0.5f;
 	pos.m_x -= g_unk0x56be58.m_x * 0.5f;
 	pos.m_y -= g_unk0x56be58.m_y * 0.5f;
