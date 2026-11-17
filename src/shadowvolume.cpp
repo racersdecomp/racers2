@@ -44,7 +44,10 @@ struct sShadowOutEdge {
 inline sModelMesh* FUN_inline_GroupMeshes(cModel* p_model, int p_type)
 {
 	sModelGroup* group = p_model->FUN_inline_FindGroup(p_type);
-	return group != 0 ? group->m_meshes : 0;
+	if (group != 0) {
+		return group->m_meshes;
+	}
+	return 0;
 }
 
 inline int FUN_inline_GroupCount(cModel* p_model, int p_type)
