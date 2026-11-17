@@ -17,6 +17,7 @@ public:
 };
 
 extern sObjectDescHeader g_unk0x67a418;
-extern sPlacementDesc g_unk0x67a450;
+struct sDescPlacement; // descinit.h (an sPlacementDesc)
+extern sDescPlacement g_unk0x67a450;
 
 #endif // PATCH_H

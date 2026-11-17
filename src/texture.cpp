@@ -365,13 +365,30 @@ void sUnk0x4c06d0::FUN_004c0510(sMaterialInfo* p_desc, unsigned char p_shared)
 	m_unk0x59 = p_shared;
 }
 
+// Address of the first dword of the D3DMATERIAL8 part that differs from p_desc, or 0 (file-local:
+// model.h's member copy has a different shape and changing it flips G10 ties in other units).
+static inline int* FUN_inline_MaterialDifference(sUnk0x4c06d0* p_material, sMaterialInfo* p_desc)
+{
+	int* a = (int*) p_material;
+	int* b = (int*) p_desc;
+	int* end = (int*) &p_material->m_unk0x4c;
+	while (a != end) {
+		if (*a != *b) {
+			return a;
+		}
+		a++;
+		b++;
+	}
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4c05e0
 int sUnk0x4c06d0::FUN_004c05e0(sMaterialInfo* p_desc)
 {
 	if (m_unk0x58 == 0 || m_unk0x59 == 0) {
 		return 0;
 	}
-	if (FUN_inline_FindDifference(p_desc) != 0) {
+	if (FUN_inline_MaterialDifference(this, p_desc) != 0) {
 		return 0;
 	}
 	return strcmp(&m_unk0x4c, &p_desc->m_unk0x4c) == 0;
@@ -741,30 +758,17 @@ void cUnk0x549dfcView::FUN_004c10d0(char* p_name, tMaterialCallback p_callback)
 // FUNCTION: LEGORACERS2 0x4c1150
 void cUnk0x549dfcView::FUN_004c1150(tMaterialCallback p_callback)
 {
-	int i = 0;
-	int count;
-	sUnk0x4c06d0* material;
-	sMaterialHook* last;
-	sMaterialHook* hook;
-	if (0 < m_unk0xac) {
-		sMaterialHook* entry = m_unk0xa8;
-		while (entry->m_callback != p_callback) {
-			i++;
-			entry++;
-			if (m_unk0xac <= i) {
-				return;
+	for (int i = 0; i < m_unk0xac; i++) {
+		if (m_unk0xa8[i].m_callback == p_callback) {
+			sUnk0x4c06d0* material = FUN_004c06f0(m_unk0xa8[i].m_name);
+			if (material != 0) {
+				material->FUN_004c06a0(p_callback);
 			}
-		}
-		material = FUN_004c06f0(m_unk0xa8[i].m_name);
-		if (material != 0) {
-			material->FUN_004c06a0(p_callback);
-		}
-		count = m_unk0xac - 1;
-		m_unk0xac = count;
-		if (i < count) {
-			last = &m_unk0xa8[count];
-			hook = &m_unk0xa8[i];
-			*hook = *last;
+			m_unk0xac--;
+			if (i < m_unk0xac) {
+				m_unk0xa8[i] = m_unk0xa8[m_unk0xac];
+			}
+			return;
 		}
 	}
 }
