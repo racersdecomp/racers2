@@ -267,6 +267,16 @@ void cSkelMobile::FUN_00452a80(float p_time)
 	m_unk0x2b8.FUN_004a4e00(m);
 }
 
+// A constant vector temporary with an inline constructor (file-local).
+struct sSkelVec3 : public sVec3 {
+	sSkelVec3(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x452b30
 int cSkelMobile::VTable0x34(sContact* p_contact)
 {
@@ -279,7 +289,7 @@ int cSkelMobile::VTable0x34(sContact* p_contact)
 	cObject* other = side->m_owner;
 	m_unk0x300 = (int) other;
 	m_unk0x2a8 |= 1;
-	m_unk0x2ac = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
+	m_unk0x2ac = sSkelVec3(0.0f, 1.0f, 0.0f);
 	if (m_unk0x2a4) {
 		int* record = m_unk0x2a4->m_unk0xe4;
 		g_unk0x55dfd4->FUN_0045f950(0, g_unk0x553888);
@@ -294,7 +304,7 @@ int cSkelMobile::VTable0x34(sContact* p_contact)
 				m_unk0x2c4 = m_unk0x2ac;
 			}
 			else {
-				m_unk0x2c4 = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
+				m_unk0x2c4 = sSkelVec3(0.0f, 1.0f, 0.0f);
 			}
 			// rt8: the original passes the body position (lea edx, [ebx+0x20]), not +0x2dc (set only further down)
 			((cSkelPlayer*) g_unk0x53e3c0->m_unk0x48)->m_body.VTable0x0c(record, &m_pos, 2.0f);
@@ -306,25 +316,26 @@ int cSkelMobile::VTable0x34(sContact* p_contact)
 				m_unk0x2ac = p_contact->m_unk0x0c;
 				m_unk0x2a8 |= 2;
 				if (m_unk0x2a4) {
-					for (int i = 0; i < 5; i++) {
-						record[i] = ((int*) rec)[i];
-					}
+					*(sSkelRecord*) record = *rec;
 				}
 			}
 		}
 	}
-	sVec3 up = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
 	m_unk0x2dc = *GetPos();
+	sVec3 up;
+	up.m_x = 0.0f;
+	up.m_y = 1.0f;
+	up.m_z = 0.0f;
 	if (m_unk0x2a4 && (m_unk0x2a4->m_unk0xd8 & 4)) {
 		up = m_unk0x2ac;
 	}
-	float d = up.m_x * m_unk0x2ac.m_x + up.m_y * m_unk0x2ac.m_y + up.m_z * m_unk0x2ac.m_z;
+	float d = up.FUN_inline_Dot(m_unk0x2ac);
 	if (d < 0.2f) {
 		// rt8: the original starts the 0.5 s no-drive timer here (mov [ebx+0x2a0], 0x3f000000); 0 let a
 		// minifig that lands on a steep contact keep driving (demo divergence at frame 30038)
 		m_unk0x2f8 = 0.5f;
-		if (d < k_unk0x52f2f0) {
-			d = k_unk0x52f2f0;
+		if (d < 0.0f) {
+			d = 0.0f;
 		}
 	}
 	m_unk0x2f4 = d;

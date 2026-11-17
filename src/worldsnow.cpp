@@ -388,7 +388,7 @@ slots:
 		if (s->m_active == 1) {
 			int age = s->m_age;
 			s->m_age = age + 1;
-			if (0x1d < age) {
+			if (age >= 0x1e) {
 				float v = (FUN_inline_Rand() - 1.0f) * 0.8f;
 				s->m_target = FUN_inline_FloatToInt(v) + 2;
 				s->m_age = 0;

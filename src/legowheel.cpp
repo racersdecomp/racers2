@@ -608,10 +608,12 @@ void sWheelEffect::FUN_0044c4f0(sVec3* p_pos, sVec3* p_dir)
 // FUNCTION: LEGORACERS2 0x44c630
 void cLegoWheel::VTable0x10(int p_contact_arg)
 {
+	sVec3 vel;
 	if (m_unk0x238 == 0x40 || m_unk0x238 == 0x80) {
 		sWheelContact* contact = (sWheelContact*) p_contact_arg;
+		cMobileBody* a = contact->m_a;
 		sVec3 p = contact->m_pos;
-		sVec3* pos = contact->m_a->GetPos();
+		sVec3* pos = a->GetPos();
 		p.m_x = p.m_x + pos->m_x;
 		p.m_y = p.m_y + pos->m_y;
 		p.m_z = p.m_z + pos->m_z;
@@ -625,7 +627,6 @@ void cLegoWheel::VTable0x10(int p_contact_arg)
 		cLegoCar* car = (cLegoCar*) m_parent;
 		sWheelSurface* surface = (sWheelSurface*) ((char*) car->m_unk0x1bc + 0xe4);
 		if (surface->m_unk0x08 >= 0.1f) {
-			sVec3 vel;
 			if (car) {
 				vel = ((cMobileBody*) car)->m_unk0xc0;
 			}
@@ -637,42 +638,56 @@ void cLegoWheel::VTable0x10(int p_contact_arg)
 	}
 }
 
+// |f| through the float's bits (file-local inline; 0x44c750).
+static inline float FUN_inline_WheelAbs(float p_f)
+{
+	*(unsigned int*) &p_f &= 0x7fffffff;
+	return p_f;
+}
+
+// A vector built from three floats (file-local inline constructor; 0x44c750's spin axis).
+struct sWheelVec3 : public sVec3 {
+	sWheelVec3(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
 // The same as cWheel::FUN_004cd3e0 (rolling angle, suspension offset and the rotation of the wheel).
 // FUNCTION: LEGORACERS2 0x44c750
 void cLegoWheel::FUN_0044c750(float p_compression, float p_torque)
 {
+	float drive = 0.0f;
+	float base = 0.0f;
 	cCar* car = FUN_004cca50();
-	float base;
 	if (car) {
 		base = car->FUN_004c8020(m_unk0x1fc);
 	}
-	else {
-		base = 0.0f;
-	}
 
-	unsigned int absBits = *(unsigned int*) &m_unk0x260 & 0x7fffffff;
-	float target = base + *(float*) &absBits + 100.0f;
-	if (m_unk0x260 < 0.0f) {
+	float target = base + FUN_inline_WheelAbs(m_unk0x260) + 100.0f;
+	float speed = m_unk0x260;
+	if (speed < 0.0f) {
 		target = -target;
 	}
-	float error = p_torque - target;
+	p_torque -= target;
 
-	float drive = 0.0f;
 	if (car) {
-		drive = -car->FUN_004c7fd0(m_unk0x200, m_unk0x260);
+		drive = -car->FUN_004c7fd0(m_unk0x200, speed);
 	}
 
 	if (m_unk0x274 == 1) {
 		m_unk0x260 = g_unk0x5790d4 * m_unk0x230 * drive + m_unk0x260;
 	}
-	float next = g_unk0x5790d4 * m_unk0x230 * error + m_unk0x260;
-	if (m_unk0x260 < 0.001f) {
-		if (m_unk0x260 <= g_unk0x531ae8 && next > g_unk0x531ae8) {
-			next = 0.001f;
+	float next = g_unk0x5790d4 * m_unk0x230 * p_torque + m_unk0x260;
+	if (m_unk0x260 >= 0.001f) {
+		if (next < 0.001f) {
+			next = g_unk0x531ae8;
 		}
 	}
-	else if (next < 0.001f) {
-		next = g_unk0x531ae8;
+	else if (m_unk0x260 <= g_unk0x531ae8 && next > g_unk0x531ae8) {
+		next = 0.001f;
 	}
 	m_unk0x260 = next;
 
@@ -691,9 +706,10 @@ void cLegoWheel::FUN_0044c750(float p_compression, float p_torque)
 
 	m_unk0x264 = (p_compression - m_unk0x264) * 0.125f + m_unk0x264;
 	float offset = -(m_unk0x264 - m_unk0x21c);
-	m_unk0x7c.m_x = m_unk0x204.m_x * offset + m_unk0x268.m_x;
-	m_unk0x7c.m_y = m_unk0x204.m_y * offset + m_unk0x268.m_y;
-	m_unk0x7c.m_z = offset * m_unk0x204.m_z + m_unk0x268.m_z;
+	sVec3 v = m_unk0x204;
+	v *= offset;
+	v += m_unk0x268;
+	m_unk0x7c = v;
 
 	sQuat spinQuat;
 	spinQuat.m_x = (float) sin(angle * 0.5f);

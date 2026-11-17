@@ -405,28 +405,26 @@ void cModel::FUN_004c6980(cUnk0x48* p_inst)
 		transposed.FUN_004a5040(matrix);
 		light.FUN_004a4e00(transposed);
 		sVec3 ext = light;
-		ext.m_x = light.m_x * 50.0f;
-		ext.m_y = light.m_y * 50.0f;
-		ext.m_z = light.m_z * 50.0f;
+		ext *= 50.0f;
 
 		float* dots = g_unk0x67a698;
+		int n = m_shadow->m_unk0x0c;
 		sVec3* face = (sVec3*) m_shadow->m_unk0x04;
-		for (int n = m_shadow->m_unk0x0c; n > 0; n--) {
+		for (; n > 0; n--) {
 			*dots = light.m_z * face->m_z + light.m_y * face->m_y + light.m_x * face->m_x;
 			face++;
 			dots++;
 		}
 
-		sShadowOutEdge* edge = (sShadowOutEdge*) m_shadow->m_unk0x00;
-		sShadowOutEdge* end = edge + m_shadow->m_unk0x08;
+		sShadowOutEdge* end = (sShadowOutEdge*) m_shadow->m_unk0x00 + m_shadow->m_unk0x08;
 		cVertexBufferView* vb = g_renderer->VTable0x158();
 		int count = 0;
 		if (vb != 0 && vb->VTable0x04(0, 0, 1, 1) == 1) {
 			char* dst = vb->VTable0x38(0) + vb->VTable0x3c();
 			int stride = vb->VTable0x2c();
 			vb->VTable0x4c(0);
-			int selected = 0;
-			for (; edge < end; edge++) {
+			int selected;
+			for (sShadowOutEdge* edge = (sShadowOutEdge*) m_shadow->m_unk0x00; edge < end; edge++) {
 				int front = 0;
 				if ((((unsigned char*) &g_unk0x67a698[edge->m_face[0]])[3] & 0x80) == 0) {
 					selected = edge->m_flip[0];
