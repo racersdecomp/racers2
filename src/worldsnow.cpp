@@ -86,10 +86,10 @@ struct sSnowLensColor {
 inline unsigned int FUN_inline_Grey(unsigned char p_value)
 {
 	unsigned int color;
+	((unsigned char*) &color)[3] = p_value;
 	((unsigned char*) &color)[0] = p_value;
 	((unsigned char*) &color)[1] = p_value;
 	((unsigned char*) &color)[2] = p_value;
-	((unsigned char*) &color)[3] = p_value;
 	return color;
 }
 
@@ -126,20 +126,16 @@ void sSnowSlot::FUN_0046d880(float p_aspect)
 	float size = (FUN_inline_Rand() - 1.0f) * 0.03f + 0.05f;
 	float y = FUN_0046d7f0();
 	float x = FUN_0046d7f0();
-	sVec2 pos(x, y);
-	m_sprite->FUN_004b2e40(&pos);
+	m_sprite->FUN_004b2e40(&sVec2(x, y));
+	m_sprite->FUN_004b2f30(&sVec2(size, size * p_aspect));
 
-	sVec2 extent(size, size * p_aspect);
-	m_sprite->FUN_004b2f30(&extent);
-
-	float twoPi = c_snowPi + c_snowPi;
-	FUN_inline_SetSpriteSpin(m_sprite, (FUN_inline_Rand() - 1.0f) * twoPi);
+	FUN_inline_SetSpriteSpin(m_sprite, (FUN_inline_Rand() - 1.0f) * (c_snowPi + c_snowPi));
 
 	m_life = FUN_inline_FloatToInt((FUN_inline_Rand() - 1.0f) * 100.0f + 150.0f);
+	float r = FUN_inline_Rand() - 1.0f;
 	m_cur = 0;
 	m_age = 0;
 	m_target = 0;
-	float r = FUN_inline_Rand() - 1.0f;
 	m_spin = (r + r) - 1.0f;
 }
 
@@ -535,12 +531,7 @@ void cSnow::FUN_0046e770()
 	if (m_outside == 1) {
 		m_outside = g_unk0x5544bc->FUN_0043d830(m_owner);
 	}
-	if (m_outside == 0) {
-		m_intensity = 0.0f;
-	}
-	else {
-		m_intensity = 1.0f;
-	}
+	m_intensity = m_outside == 0 ? 0.0f : 1.0f;
 
 	sUnk0x67a318Node** flake = m_flakes;
 	for (pass = 0; pass < 2; pass++) {
@@ -568,11 +559,8 @@ void cSnow::FUN_0046e770()
 				node->m_unk0x38 = 0.5f;
 				node->m_unk0x3c = 0.5f;
 				flake[-1]->m_unk0x34 = 0.04f;
-				node = flake[-1];
-				node->m_unk0x20 = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-				node->m_unk0x10.m_x = x + node->m_unk0x10.m_x;
-				node->m_unk0x10.m_y = y + node->m_unk0x10.m_y;
-				node->m_unk0x10.m_z = z + node->m_unk0x10.m_z;
+				flake[-1]->m_unk0x10 += sVec3C(x, y, z);
+				flake[-1]->m_unk0x20 = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 				i++;
 			} while (i < (m_numFlakes >> 1));
 		}

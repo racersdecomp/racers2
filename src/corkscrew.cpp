@@ -4,6 +4,7 @@
 #include "random.h"
 #include "stubs.h"
 #include "unk679e34.h"
+#include "weapondesc.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -54,9 +55,6 @@ float g_unk0x53365c = 4.5f;
 // GLOBAL: LEGORACERS2 0x533660
 float g_unk0x533660 = 0.0f;
 
-// GLOBAL: LEGORACERS2 0x53371c
-const float g_unk0x53371c = 1500.0f;
-
 // GLOBAL: LEGORACERS2 0x533728
 const float g_unk0x533728 = -2.0f;
 
@@ -68,58 +66,22 @@ float g_unk0x573d90 = 1.0f / g_unk0x533658;
 
 // Static description of the spinner that rides along (0x573a80).
 // GLOBAL: LEGORACERS2 0x573a80
-sCorkSpinnerDesc g_unk0x573a80;
+sSpinnerDescInit g_unk0x573a80 = sSpinnerDescInit(sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)),
+	sDescVec3(0.0f, 0.0f, 1.0f), 600.0f, sDescVec3(0.0f, 0.0f, 0.0f), 0.0f, 0.0f, 0.0f);
 
 // Static description of the drill model (0x573eb8).
 // GLOBAL: LEGORACERS2 0x573eb8
-sCorkMobileDesc g_unk0x573eb8 = sCorkMobileDesc(2.67f, 0.5f, "game data\\common\\weapons\\corkscrew\\models\\corkscrew_drill.md2", "NoName");
+sMobileDescBitsInit g_unk0x573eb8 = sMobileDescBitsInit(sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)),
+	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 2.67f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+		0.0f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sDescFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_drill.md2"), 0);
 
 // The description the weapon pool creates the corkscrews from (0x573fb0).
 // GLOBAL: LEGORACERS2 0x573fb0
-sCorkMobileDesc g_unk0x573fb0 = sCorkMobileDesc(0.0f, 1.0f, "game data\\common\\weapons\\corkscrew\\models\\corkscrew_rocket.md2", "Weapon slizer");
-
-sCorkSpinnerDesc::sCorkSpinnerDesc()
-{
-	m_flags = 0;
-	m_name = sName24("NoName");
-	m_parentName = sName24("");
-	m_axis.m_x = 0.0f;
-	m_axis.m_y = 0.0f;
-	m_axis.m_z = 1.0f;
-	m_speed = 600.0f;
-	m_direction.m_x = 0.0f;
-	m_direction.m_y = 0.0f;
-	m_direction.m_z = 0.0f;
-	m_range = 0.0f;
-	m_moveSpeed = 0.0f;
-	m_start = 0.0f;
-	m_unk0x5c = 0;
-}
-
-sCorkMobileDesc::sCorkMobileDesc(float p_a, float p_b, const char* p_model, const char* p_name)
-{
-	float* head = (float*) m_unk0x5c;
-
-	m_flags = 0;
-	m_name = sName24(p_name);
-	m_parentName = sName24("");
-	m_placement.m_pos.m_x = 0.0f;
-	m_placement.m_pos.m_y = 0.0f;
-	m_placement.m_pos.m_z = p_a;
-	m_placement.m_rot.m_x = 0.0f;
-	m_placement.m_rot.m_y = 0.0f;
-	m_placement.m_rot.m_z = 0.0f;
-	m_placement.m_rot.m_w = 1.0f;
-	m_placement.m_unk0x1c = 0.0f;
-	m_placement.m_unk0x20 = p_b;
-	m_placement.m_unk0x24 = 0.0f;
-	head[0] = 1.0f;
-	((float*) m_unk0x60)[0] = 1.0f;
-	((float*) m_unk0x60)[1] = 1.0f;
-	((float*) m_unk0x60)[2] = 1.0f;
-	m_model = sFileName(p_model);
-	m_mobileFlags = 0;
-}
+sMobileDescInit g_unk0x573fb0 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)),
+	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+		0.0f, 1.0f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_rocket.md2"), 0), "Weapon slizer");
 
 // FUNCTION: LEGORACERS2 0x483a50
 cCorkscrew::cCorkscrew(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
@@ -152,12 +114,12 @@ cCorkscrew::~cCorkscrew()
 void cCorkscrew::FUN_004a2f10()
 {
 	// The drill and the spinner are named after the weapon.
-	strcpy(g_unk0x573eb8.m_parentName.m_name, m_name.m_name);
-	strcpy(g_unk0x573eb8.m_name.m_name, m_name.m_name);
-	strcat(g_unk0x573eb8.m_name.m_name, "Drill");
-	strcpy(g_unk0x573a80.m_parentName.m_name, g_unk0x573eb8.m_name.m_name);
-	strcpy(g_unk0x573a80.m_name.m_name, g_unk0x573eb8.m_name.m_name);
-	strcat(g_unk0x573a80.m_name.m_name, "SPN");
+	strcpy(g_unk0x573eb8.m_head.m_parentName.m_name, m_name.m_name);
+	strcpy(g_unk0x573eb8.m_head.m_name.m_name, m_name.m_name);
+	strcat(g_unk0x573eb8.m_head.m_name.m_name, "Drill");
+	strcpy(g_unk0x573a80.m_head.m_parentName.m_name, g_unk0x573eb8.m_head.m_name.m_name);
+	strcpy(g_unk0x573a80.m_head.m_name.m_name, g_unk0x573eb8.m_head.m_name.m_name);
+	strcat(g_unk0x573a80.m_head.m_name.m_name, "SPN");
 
 	if (!(m_flags & 0x800000)) {
 		cSoundManagerBase* sound = FUN_004af2f0(1);
@@ -204,7 +166,7 @@ void cCorkscrew::FUN_004a2f10()
 		m_unk0x5ac[3]->VTable0x08(0x5c0);
 		m_unk0x5ac[3]->VTable0x38();
 
-		m_unk0x1f4 = new cGeneralMobile(12, &g_unk0x573eb8);
+		m_unk0x1f4 = new cGeneralMobile(12, (sGeneralMobileDesc*) &g_unk0x573eb8);
 		m_unk0x1f4->m_flags |= 0x400000;
 
 		m_unk0x1f8 = new cSpinner((sObjectDesc*) &g_unk0x573a80);
@@ -399,15 +361,9 @@ void cCorkscrew::VTable0x5c()
 	mat.FUN_004a4d30(m_unk0x190->VTable0x58());
 	// rt7, REAL BUG: the original reads columns 1 and 2 (mat + 4 / + 0x10 / + 0x1c and + 8 / + 0x14 / + 0x20);
 	// we read columns 0 and 1 (the demo's first divergence on Mars, frame 6544)
-	m_unk0x1ac.m_x = mat.m_m[0][1];
-	m_unk0x1ac.m_y = mat.m_m[1][1];
-	m_unk0x1ac.m_z = mat.m_m[2][1];
-	m_unk0x1c4.m_x = mat.m_m[0][2];
-	m_unk0x1c4.m_y = mat.m_m[1][2];
-	m_unk0x1c4.m_z = mat.m_m[2][2];
-	m_unk0x1c4.m_x = m_unk0x1c4.m_x * g_unk0x53371c;
-	m_unk0x1c4.m_y = m_unk0x1c4.m_y * g_unk0x53371c;
-	m_unk0x1c4.m_z = m_unk0x1c4.m_z * g_unk0x53371c;
+	m_unk0x1ac.FUN_inline_Set(mat.m_m[0][1], mat.m_m[1][1], mat.m_m[2][1]);
+	m_unk0x1c4.FUN_inline_Set(mat.m_m[0][2], mat.m_m[1][2], mat.m_m[2][2]);
+	m_unk0x1c4 *= 1500.0f;
 
 	// The kart's velocity, scaled, becomes ours.
 	float scale = CS_F32(0x178);

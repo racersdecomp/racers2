@@ -333,72 +333,16 @@ sCbLight g_unk0x5714e8[3] = {
 		sVec3Init(-1.0f, -1.0f, 0.0f))
 };
 
-// The rows and items of the menu (0x545b70: 12 rows, 0x545c50: 13 items of which the first five are
-// set), with their counts.
-// GLOBAL: LEGORACERS2 0x545b70
-sRowDesc g_unk0x545b70[12] = {
-	{ 0, -1, 3, 0 },
-	{ 1, 0, 89, 1 },
-	{ 9, 0, 89, 0 },
-	{ 2, 0, 90, 0 },
-	{ 3, 2, 91, 1 },
-	{ 4, 2, 92, 1 },
-	{ 5, 2, 92, 1 },
-	{ 6, 2, 92, 1 },
-	{ 7, 2, 93, 1 },
-	{ 8, 2, 94, 1 },
-	{ 10, -1, 3, 0 },
-	{ 11, 10, 534, 1 }
-};
+// The rows and items of the menu and their counts (unk4654c0.cpp).
+extern sRowDesc g_unk0x545b70[12];
+extern int g_unk0x545c30;
+extern sItemDesc g_unk0x545c50[13];
+extern int g_unk0x545fc4;
 
-// GLOBAL: LEGORACERS2 0x545c30
-int g_unk0x545c30 = 12;
-
-// GLOBAL: LEGORACERS2 0x545c50
-sItemDesc g_unk0x545c50[13] = {
-	{ 0, 2, 1, "Game Data\\Frontend\\Car Builder Bits\\Chassis logo.tga", 0, 0, 0, 95, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 0, 1, 0, 0, "Game Data\\Frontend\\Car Builder Bits\\Meshes for headers\\garage.MD2", 0, 1, 96, -1, 1.4f, 225, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 9, -1, 0, "Game Data\\Frontend\\Ch Builder Bits\\tick.tga", 0, 0, 0, 87, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 9, -1, 1, "Game Data\\Frontend\\Ch Builder Bits\\cross2.tga", 0, 0, 0, 88, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 2, 3, 0, 0, "Game Data\\Frontend\\Car Builder Bits\\Meshes for headers\\car icon.MD2", 0, 1, -1, -1, 1.5f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 2, 4, 1, "Game Data\\Frontend\\Car Builder Bits\\square brick logo PC.tga", 0, 0, 0, -1, -1, 1.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 2, 5, 2, "Game Data\\Frontend\\Car Builder Bits\\sloped brick logo PC.tga", 0, 0, 0, -1, -1, 2.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 2, 6, 3, "Game Data\\Frontend\\Car Builder Bits\\weird brick logo PC.tga", 0, 0, 0, -1, -1, 2.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 2, 7, 4, "Game Data\\Frontend\\Car Builder Bits\\windows logo PC.tga", 0, 0, 0, -1, -1, 1.5f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 2, 8, 5, "Game Data\\Frontend\\Car Builder Bits\\trim logo PC.tga", 0, 0, 0, -1, -1, 2.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 2, 9, 999, "Game Data\\Frontend\\Ch Builder Bits\\tick.tga", 0, 0, 0, 87, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 10, -1, 0, "Game Data\\Frontend\\Ch Builder Bits\\tick.tga", 0, 0, 0, 535, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
-	{ 10, -1, 1, "Game Data\\Frontend\\Ch Builder Bits\\cross2.tga", 0, 0, 0, 536, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } }
-};
-
-// GLOBAL: LEGORACERS2 0x545fc4
-int g_unk0x545fc4 = 13;
-
-// The icons of the car builder screen (0x5461b8): 26 entries of which the first eight are set and
-// the ninth only has a name; the count is at 0x5468a0.
-// GLOBAL: LEGORACERS2 0x5461b8
-sIconDesc g_unk0x5461b8[26] = {
-	{ "BackBottom", 0.0f, 0.25f, 1.0f, 1.0f, 0.1f, 0.125f, 0xff, 0xff, 0xff, 0xff,
-	  "Game Data\\Frontend\\Ch Builder Bits\\blue_peg_tile.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 2, 4 },
-	{ "BackTop", 0.0f, 0.0f, 1.0f, 0.13f, 0.1f, 0.13f, 0xff, 0xff, 0xff, 0xff,
-	  "Game Data\\Frontend\\Ch Builder Bits\\blue_peg_tile.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 2, 4 },
-	{ "RacersLogo1", 0.0f, 0.0f, 0.1f, 0.13f, 0.0f, 0.0f, 0xff, 0xff, 0xff, 0xff,
-	  "Game Data\\Frontend\\Car Builder Bits\\LR2 Logo\\Car Builder logo 01.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 0, 6 },
-	{ "RacersLogo2", 0.1f, 0.0f, 0.2f, 0.13f, 0.0f, 0.0f, 0xff, 0xff, 0xff, 0xff,
-	  "Game Data\\Frontend\\Car Builder Bits\\LR2 Logo\\Car Builder logo 02.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 0, 6 },
-	{ "RacersLogo3", 0.2f, 0.0f, 0.3f, 0.13f, 0.0f, 0.0f, 0xff, 0xff, 0xff, 0xff,
-	  "Game Data\\Frontend\\Car Builder Bits\\LR2 Logo\\Car Builder logo 03.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 0, 6 },
-	{ "RacersLogo4", 0.3f, 0.0f, 0.4f, 0.13f, 0.0f, 0.0f, 0xff, 0xff, 0xff, 0xff,
-	  "Game Data\\Frontend\\Car Builder Bits\\LR2 Logo\\Car Builder logo 04.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 0, 6 },
-	{ "RacersLogo5", 0.4f, 0.0f, 0.5f, 0.13f, 0.0f, 0.0f, 0xff, 0xff, 0xff, 0xff,
-	  "Game Data\\Frontend\\Car Builder Bits\\LR2 Logo\\Car builder logo 05.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 0, 6 },
-	{ "BricksLeft", 0.03f, 0.82f, 0.08f, 0.887f, 0.0f, 0.0f, 0xff, 0xff, 0xff, 0xff,
-	  "Game Data\\Frontend\\Car Builder Bits\\square brick logo.tga", 0.0f, 1.0f, 1.0f, 0.0f, 0, 0, 0, 6 },
-	{ "TopDown0" },
-};
-
-// GLOBAL: LEGORACERS2 0x5468a0
-int g_unk0x5468a0 = 26;
+// The icons of the car builder screen and their count (unk4658d0.cpp: the table is filled by that unit's
+// dynamic initialiser).
+extern sIconDesc g_unk0x5461b8[26];
+extern int g_unk0x5468a0;
 
 // FUNCTION: LEGORACERS2 0x467af0
 cCarBuilderScreen::cCarBuilderScreen() : m_unk0x00(0), m_player(-1), m_state(-1), m_unk0x14(0), m_menuB(800)

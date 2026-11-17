@@ -663,16 +663,14 @@ const float g_unk0x53159c = 0.7f;
 int cLegoCar::VTable0x18(float p_time)
 {
 	int changed = 1;
-	unsigned int fl = m_unk0x214;
-	if (fl & 1) {
-		fl |= 8;
+	if (m_unk0x214 & 1) {
+		m_unk0x214 |= 8;
 	}
 	else {
-		fl &= ~8;
+		m_unk0x214 &= ~8;
 	}
+	m_unk0x214 &= 0xfffffffc;
 	float& timer = FUN_inline_At<float>(this, 0x224);
-	m_unk0x214 = fl;
-	m_unk0x214 = fl & 0xfffffffc;
 	if (timer >= 4.0f || FUN_inline_At<int>(m_unk0x1bc, 0x68) != 2 || g_unk0x554474 == 0) {
 		timer = 5.0f;
 	}
@@ -741,11 +739,11 @@ int cLegoCar::VTable0x18(float p_time)
 	if (sub == 0 || FUN_inline_At<int>(sub, 0x46530) == 1) {
 		FUN_00444db0();
 	}
-	if (m_unk0x1b0 <= 0.0f) {
-		m_unk0x1b0 = 0.0f;
+	if (m_unk0x1b0 > 0.0f) {
+		m_unk0x1b0 = m_unk0x1b0 - p_time;
 	}
 	else {
-		m_unk0x1b0 = m_unk0x1b0 - p_time;
+		m_unk0x1b0 = 0.0f;
 	}
 	if (m_unk0x1b0 > 0.0f) {
 		int r = 1;
@@ -786,12 +784,12 @@ int cLegoCar::VTable0x18(float p_time)
 		float f1 = FUN_inline_At<float>(m_unk0x1bc, 0x194);
 		float f3 = (float) ((bits >> 2) & 1) * 0.1f + (float) (bits & 1) * -0.1f;
 		float f12 = FUN_inline_At<float>(this, 0x218) + 1.0f;
-		if (f1 == 0.0f) {
-			m_unk0x214 &= 0xfffffffb;
-		}
-		else {
+		if (f1 != 0.0f) {
 			m_unk0x214 |= 4;
 			f12 = (f1 + f1) + f12;
+		}
+		else {
+			m_unk0x214 &= 0xfffffffb;
 		}
 		float f13 = f12 * t;
 		float w = ((f12 * m_unk0x1a4) * f3) * f13;
@@ -803,10 +801,10 @@ int cLegoCar::VTable0x18(float p_time)
 		if (f3 == 0.0f) {
 			m_unk0x18c = w * 0.75f;
 		}
-		if (f13 < m_unk0x18c) {
+		if (m_unk0x18c > f13) {
 			m_unk0x18c = f13;
 		}
-		if (m_unk0x18c < -f13) {
+		if (-f13 > m_unk0x18c) {
 			m_unk0x18c = -f13;
 		}
 		if (f1 > 0.0f && m_unk0x18c != 0.0f) {

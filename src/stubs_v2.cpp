@@ -47,17 +47,15 @@ unsigned char* cUnk0x549dfcView::FUN_004be460(void* p_out, int p_hue, int p_satu
 		g = p;
 		b = q;
 		break;
-	default:
-		r = p_saturation;
-		g = p_saturation;
-		b = p_saturation;
-		break;
 	}
 
-	unsigned char color[4];
-	color[0] = (unsigned char) (b >> 2);
+	// No default: for a hue of 360 or more the original reads r, g and b from their (never written) home slot,
+	// which is the saturation argument's - the value this function had there before.
+	// match-only: the colour bytes are built in the saturation argument's slot.
+	unsigned char* color = (unsigned char*) &p_saturation;
 	color[2] = (unsigned char) (r >> 2);
 	color[1] = (unsigned char) (g >> 2);
+	color[0] = (unsigned char) (b >> 2);
 	color[3] = 0xff;
 	*(unsigned int*) p_out = *(unsigned int*) color;
 	return (unsigned char*) p_out;

@@ -39,6 +39,22 @@ inline sVec3 FUN_inline_Add(const sVec3* p_a, const sVec3* p_b)
 	return result;
 }
 
+static inline sUnk0x08* FUN_inline_FindLayer0(sModelMeshLayers* p_layers, int p_id)
+{
+	for (short i = 0; i < p_layers->m_count; i++) {
+		if (p_layers->m_layers[i].m_unk0x00 == p_id) {
+			return &p_layers->m_layers[i];
+		}
+	}
+
+	return 0;
+}
+
+static inline sUnk0x08* FUN_inline_FindLayerM(sModelMesh* p_mesh, int p_id)
+{
+	return FUN_inline_FindLayer0(&p_mesh->m_layers, p_id);
+}
+
 // FUNCTION: LEGORACERS2 0x4a7250
 void cModel::FUN_004a7250(cUnk0x48* p_inst)
 {
@@ -97,7 +113,7 @@ void cModel::FUN_004a7250(cUnk0x48* p_inst)
 				((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(0, p_inst, mesh, unk);
 			}
 			else {
-				sUnk0x08* layer = mesh->FUN_inline_FindLayer(0);
+				sUnk0x08* layer = FUN_inline_FindLayerM(mesh, 0);
 				int texture;
 				if (!layer || (texture = layer->m_unk0x04.m_unk0x00) == -1) {
 					texture = 0;

@@ -79,6 +79,7 @@ screenprinter.cpp
 voiceplayer.cpp
 scrollingmenu.cpp
 unk463b60.cpp
+unk4654c0.cpp
 unk4658d0.cpp
 carbuilderscreen.cpp
 carbrickdisplay.cpp
@@ -245,10 +246,10 @@ unk5370a4.cpp
 skelbone.cpp
 unk4f6300.cpp
 anmcache.cpp
-physglobals.cpp
 animtrack.cpp
 watersheet.cpp
 gridtrace.cpp
+physglobals.cpp
 hullgeom.cpp
 hullnodelist.cpp
 hullnode.cpp
