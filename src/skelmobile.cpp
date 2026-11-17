@@ -198,16 +198,12 @@ void cSkelMobile::FUN_004525b0(float p_time, int p_a)
 	sVec3 a = m_unk0x2b8;
 	sVec3 b = m_unk0x2c4;
 	sVec3 c;
-	c.m_z = b.m_x * a.m_y - a.m_x * b.m_y;
-	c.m_x = a.m_z * b.m_y - a.m_y * b.m_z;
-	c.m_y = b.m_z * a.m_x - a.m_z * b.m_x;
+	c.FUN_inline_Cross(b, a);
 	float len = (float) sqrt(c.FUN_00431ef0(c));
 	if (len != 0.0f) {
 		c *= -1.0f / len;
 		sVec3 n;
-		n.m_z = c.m_y * b.m_x - b.m_y * c.m_x;
-		n.m_x = c.m_z * b.m_y - c.m_y * b.m_z;
-		n.m_y = b.m_z * c.m_x - c.m_z * b.m_x;
+		n.FUN_inline_Cross(b, c);
 		float nlen = (float) sqrt((n.m_y * n.m_y + n.m_z * n.m_z) + n.m_x * n.m_x);
 		if (nlen != 0.0f) {
 			n *= 1.0f / nlen;

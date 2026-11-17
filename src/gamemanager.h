@@ -397,11 +397,8 @@ public:
 	int m_unk0x80bc[2];                     // 0x80bc
 	int m_unk0x80c4[2];                     // 0x80c4
 	int m_unk0x80cc;                        // 0x80cc
-	int m_unk0x80d0;                        // 0x80d0
-	int m_unk0x80d4;                        // 0x80d4
-	int m_unk0x80d8;                        // 0x80d8
-	int m_unk0x80dc;                        // 0x80dc
-	int m_unk0x80e0;                        // 0x80e0
+	enum { c_flagCount0x80d0 = 5 };
+	int m_unk0x80d0[c_flagCount0x80d0];     // 0x80d0 flags, all set to 1 by FUN_0040a970 (one loop)
 	unsigned int m_unk0x80e4;               // 0x80e4
 	char m_unk0x80e8[0x4];
 	int m_unk0x80ec;                        // 0x80ec

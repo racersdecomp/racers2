@@ -248,10 +248,10 @@ static inline sPrimVertex& PrimVertex(sPrimitive& p_prim, int p_index)
 // FUNCTION: LEGORACERS2 0x4dc9b0
 int cDisplay::VTable0x020(int p_flags)
 {
+	IDirect3DSurface8* target;
 	if (p_flags & 8) {
 		// Clear by drawing a black screen-space quad over the whole render target.
 		sPrimitive prim;
-		IDirect3DSurface8* target;
 		D3DSURFACE_DESC desc;
 		m_device->GetRenderTarget(&target);
 		target->GetDesc(&desc);

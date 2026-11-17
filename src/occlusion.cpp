@@ -230,6 +230,14 @@ inline float FUN_inline_OccAbs(float p_x)
 	return *(float*) &bits;
 }
 
+// Bytes of 2-bit values for one level of the tree (the log2 of the level's width is computed and not used).
+inline int FUN_inline_LevelBytes(int p_width, int p_height, char p_level)
+{
+	int width = p_width >> p_level;
+	FUN_004a5df0(width);
+	return (((p_height >> p_level) * width) + 3) >> 2;
+}
+
 // FUNCTION: LEGORACERS2 0x4d2cb0
 cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSize, int p_generate)
 {
@@ -286,8 +294,7 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 		for (y = 0; y < TERRAIN_INT(p_terrain, 0x1c0); y++) {
 			int x;
 			for (x = 0; x < TERRAIN_INT(p_terrain, 0x1bc); x++) {
-				sTerrainTile* tile = p_terrain->FUN_004ca850(x, y);
-				if ((TILE_TYPE(tile) & 0xfe) != 0xe) {
+				if ((TILE_TYPE(p_terrain->FUN_004ca850(x, y)) & 0xfe) != 0xe) {
 					m_invisible[count].m_x = x >> m_unk0xf4;
 					m_invisible[count].m_y = y >> m_unk0xf4;
 					count++;
@@ -319,13 +326,11 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 
 		for (i = 0; i < m_invisibleCount; i++) {
 			sOcclusionGrid* grids = m_invisible;
-			int next = grids[i].m_group;
 			int j = i;
-			if (next != i) {
-				do {
-					j = next;
-					next = grids[j].m_group;
-				} while (next != j);
+			int next = grids[i].m_group;
+			while (next != j) {
+				j = next;
+				next = grids[j].m_group;
 			}
 			grids[i].m_id = grids[j].m_id;
 		}
@@ -371,10 +376,7 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 		m_numRows = m_height * m_width + 1;
 		m_visSize = 0;
 		for (i = 0; i < m_numLevels; i++) {
-			char level = (char) i;
-			int width = m_width >> level;
-			FUN_004a5df0(width);
-			int bytes = (((m_height >> level) * width) + 3) >> 2;
+			int bytes = FUN_inline_LevelBytes(m_width, m_height, (char) i);
 			m_levelBytes[i] = bytes;
 			m_visSize += bytes;
 		}
@@ -698,8 +700,8 @@ void cUnk0x67bafc::FUN_004d3f00(sVec3* p_pos)
 {
 	float px = m_invSizeX * p_pos->m_x;
 	float pz = m_invSizeZ * p_pos->m_z;
-	g_unk0x67b854 = this;
 	g_unk0x67b858 = m_terrain;
+	g_unk0x67b854 = this;
 	m_visibleCount = 0;
 	sOcclusionGrid* entry = m_invisible;
 	for (int i = 0; i < m_invisibleCount; i++, entry++) {
@@ -711,8 +713,10 @@ void cUnk0x67bafc::FUN_004d3f00(sVec3* p_pos)
 			g_unk0x67b85c = FUN_004d3e10(gx, gy);
 			for (int corner = 0; corner < 4; corner++) {
 				g_unk0x67ba70 = -2.1474836e+09f;
-				FUN_004f88f0(px, pz, (float) ((corner & 1) + gx) - px, (float) ((corner >> 1 & 1) + gy) - pz, m_width,
-					m_height, FUN_004d3e60);
+				sVec2 d;
+				d.m_x = (float) ((corner & 1) + gx) - px;
+				d.m_y = (float) ((corner >> 1 & 1) + gy) - pz;
+				FUN_004f88f0(px, pz, d.m_x, d.m_y, m_width, m_height, FUN_004d3e60);
 				if (g_unk0x67ba70 > top) {
 					break;
 				}
@@ -1404,73 +1408,29 @@ int cUnk0x67bafc::FUN_004d5c30(int p_x, int p_y, float* p_out)
 // FUNCTION: LEGORACERS2 0x4d5cd0
 void sOcclusionCell::FUN_004d5cd0(float* p_out)
 {
-	float minX = m_centre.m_x - m_half.m_x;
-	float minY = m_centre.m_y - m_half.m_y;
-	float minZ = m_centre.m_z - m_half.m_z;
-	float maxX = m_half.m_x + m_centre.m_x;
-	float maxY = m_centre.m_y + m_half.m_y;
-	float maxZ = m_centre.m_z + m_half.m_z;
-	p_out[6] = minX;
-	p_out[7] = minY;
-	p_out[8] = minZ;
-	p_out[0x12] = minX;
-	p_out[0xf] = maxX;
-	p_out[0xc] = minX;
-	p_out[0x10] = maxY;
-	p_out[0] = minX;
-	p_out[0x11] = maxZ;
-	p_out[0x15] = maxX;
-	p_out[9] = maxX;
-	p_out[3] = maxX;
-	p_out[0x13] = maxY;
-	p_out[0x16] = maxY;
-	p_out[0xd] = maxY;
-	p_out[10] = minY;
-	p_out[4] = minY;
-	p_out[1] = minY;
-	p_out[0x14] = minZ;
-	p_out[0x17] = minZ;
-	p_out[0xb] = minZ;
-	p_out[0xe] = maxZ;
-	p_out[5] = maxZ;
-	p_out[2] = maxZ;
+	sVec3 lo = FUN_inline_Vec3(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
+	sVec3 hi = FUN_inline_Vec3(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);
+	((sVec3*) p_out)[2] = lo;
+	((sVec3*) p_out)[5] = hi;
+	p_out[0] = p_out[12] = p_out[18] = lo.m_x;
+	p_out[3] = p_out[9] = p_out[21] = hi.m_x;
+	p_out[13] = p_out[19] = p_out[22] = hi.m_y;
+	p_out[1] = p_out[4] = p_out[10] = lo.m_y;
+	p_out[11] = p_out[20] = p_out[23] = lo.m_z;
+	p_out[2] = p_out[5] = p_out[14] = hi.m_z;
 }
 
 // FUNCTION: LEGORACERS2 0x4d5da0
 void sOcclusionCell::FUN_004d5da0(float* p_out, float p_extraHeight)
 {
-	float minX = m_centre.m_x - m_half.m_x;
-	float minY = m_centre.m_y - m_half.m_y;
-	float minZ = m_centre.m_z - m_half.m_z;
-	float maxX = m_half.m_x + m_centre.m_x;
-	float centreY = m_centre.m_y;
-	float halfY = m_half.m_y;
-	float maxZ = m_centre.m_z + m_half.m_z;
-	p_out[0x15] = maxX;
-	p_out[9] = maxX;
-	p_out[0xf] = maxX;
-	p_out[3] = maxX;
-	p_out[0x12] = minX;
-	p_out[10] = minY;
-	p_out[0xc] = minX;
-	p_out[6] = minX;
-	p_out[0] = minX;
-	p_extraHeight = centreY + halfY + p_extraHeight;
-	p_out[4] = minY;
-	p_out[7] = minY;
-	p_out[1] = minY;
-	p_out[0x17] = minZ;
-	p_out[0x16] = p_extraHeight;
-	p_out[0x13] = p_extraHeight;
-	p_out[0x10] = p_extraHeight;
-	p_out[0xd] = p_extraHeight;
-	p_out[0xb] = minZ;
-	p_out[0x14] = minZ;
-	p_out[8] = minZ;
-	p_out[0x11] = maxZ;
-	p_out[0xe] = maxZ;
-	p_out[5] = maxZ;
-	p_out[2] = maxZ;
+	sVec3 lo = FUN_inline_Vec3(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
+	sVec3 hi = FUN_inline_Vec3(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);
+	p_out[0] = p_out[6] = p_out[12] = p_out[18] = lo.m_x;
+	p_out[3] = p_out[9] = p_out[15] = p_out[21] = hi.m_x;
+	p_out[1] = p_out[4] = p_out[7] = p_out[10] = lo.m_y;
+	p_out[13] = p_out[16] = p_out[19] = p_out[22] = hi.m_y + p_extraHeight;
+	p_out[8] = p_out[11] = p_out[20] = p_out[23] = lo.m_z;
+	p_out[2] = p_out[5] = p_out[14] = p_out[17] = hi.m_z;
 }
 
 // Saves the map: version 3, the size, the visibility data and the boxes of every level.
