@@ -1227,6 +1227,7 @@ class Context:
                 self.vtnames[int(e['address'], 16)] = e.get('name', '')
         secs = our_sections(build)
         self.secs = secs
+        self.orig_stack = {}
         self.types = Types(dump(build, 't'))
         procs = load_procs(dump(build, 's'), secs)
         self.ours_proc = {}
@@ -1396,6 +1397,7 @@ def gather(ctx, funcs, progress=False):
     for i, a in enumerate(funcs):
         fs = FnScan(ctx, a, ctx.sizes.get(a, 0), ctx.ours_proc.get(a))
         fs.analyse()
+        ctx.orig_stack[a] = set(getattr(fs, 'allstack', {}).values())
         for ev in fs.ev:
             events.append((a,) + ev)
         for l in fs.links:
@@ -1725,12 +1727,12 @@ def prim_leaves(T, t, base=0, path='', depth=0, out=None):
     return out
 
 
-def class_users(ctx, path):
-    """our class name -> {orig function} whose locals / parameters are that class or a pointer to it"""
+def fn_local_classes(ctx, path):
+    """orig function -> {our class names of its locals (objects or pointers) in OUR PDB}"""
     T = ctx.types
     r2o = {v: k for k, v in ctx.recomp.items()}
     secs = ctx.secs
-    users = collections.defaultdict(set)
+    out = collections.defaultdict(set)
     cur = None
     for ln in open(path, encoding='utf-8', errors='replace'):
         m = re.search(r'S_[GL]PROC32: \[([0-9A-F]{4}):([0-9A-F]{8})\]', ln)
@@ -1742,56 +1744,47 @@ def class_users(ctx, path):
         m = re.search(r'S_(?:BP|REG)REL32: .*Type:\s+(\S+), ', ln)
         if m:
             t = tok(m.group(1))
-            nm = T.cname(t) or T.pointee_class(t)
+            nm = T.cname(t)
             if nm:
-                users[nm].add(cur)
-    for a, info in ctx.ours_proc.items():
-        if info:
-            for at in info[3]:
-                nm = T.pointee_class(at)
-                if nm:
-                    users[nm].add(a)
-            if info[1]:
-                users[info[1]].add(a)
-    return users
+                out[cur].add(nm)
+    return out
 
 
 def dup_check(ctx, finds_out):
-    """our structs of one size whose scalar leaves sit at mostly the same offsets but disagree float vs int at one
-    of them (placeholder copies of one original struct, e.g. a description declared twice)"""
+    """SUBSTITUTE: the original passes a stack object to a callee as class A (our callee's parameter type) while
+    OUR version of that function declares the object as a different class B of the same size: B is a duplicate /
+    placeholder of A. Every scalar leaf where A and B disagree (float vs int / pointer, or width) is listed."""
     T = ctx.types
-    bysize = collections.defaultdict(list)
-    for name, t in T.byname.items():
-        n = T.size(t)
-        if n >= 12 and '<' not in name and not name.startswith('_') and not name.startswith('tag'):
-            bysize[n].append(name)
-    users = class_users(ctx, dump(ctx.build, 's'))
-    leaves = {}
-    for n, names in bysize.items():
-        if len(names) < 2 or len(names) > 60:
-            continue
-        for nm in names:
-            leaves[nm] = {o: (c, s, pth) for o, c, s, pth in prim_leaves(T, T.byname[nm])}
-        for i, a in enumerate(names):
-            for b in names[i + 1:]:
-                la, lb = leaves[a], leaves[b]
-                common = set(la) & set(lb)
-                if len(common) < 3 or len(common) < 0.75 * max(len(la), len(lb)):
-                    continue
-                same = sum(1 for o in common if la[o][:2] == lb[o][:2])
-                for o in sorted(common):
-                    ca, cb = la[o], lb[o]
-                    if ca[1] == cb[1] == 4 and {ca[0], cb[0]} in ({'float', 'int'}, {'float', 'ptr'}):
-                        ua = sorted(users.get(a, ()))
-                        ub = sorted(users.get(b, ()))
-                        fns = sorted(set(ua) | set(ub))
-                        impact = [f for f in fns if ctx.score.get(f, 0) < 1.0]
-                        finds_out.append({
-                            'sect': 'DUP', 'kind': 'DUP', 'cls': a, 'off': o, 'member': ca[2],
-                            'ours': '%s %s vs %s %s%s' % (ca[0], a, cb[0], b, cb[2]),
-                            'evid': '%d/%d common leaves agree' % (same, len(common)), 'n': len(fns), 'fns': fns,
-                            'impact': impact, 'tier': 'OURS', 'ex': [], 'all100': not impact and bool(fns),
-                            'detail': 'same size %#x; users %s: %d, %s: %d' % (n, a, len(ua), b, len(ub))})
+    ours = fn_local_classes(ctx, dump(ctx.build, 's'))
+    pairs = collections.defaultdict(set)
+    for fn, aset in ctx.orig_stack.items():
+        bset = ours.get(fn, ())
+        for A in aset:
+            if A in bset or A not in T.byname:
+                continue
+            na = T.size(T.byname[A])
+            for B in bset:
+                if B != A and B in T.byname and T.size(T.byname[B]) == na:
+                    pairs[(A, B)].add(fn)
+    for (A, B), fns in pairs.items():
+        la = {o: (c, s_, pth) for o, c, s_, pth in prim_leaves(T, T.byname[A])}
+        lb = {o: (c, s_, pth) for o, c, s_, pth in prim_leaves(T, T.byname[B])}
+        fns = sorted(fns)
+        impact = [f for f in fns if ctx.score.get(f, 0) < 1.0]
+        for o in sorted(set(la) & set(lb)):
+            ca, cb = la[o], lb[o]
+            if ca[:2] == cb[:2]:
+                continue
+            fa = 'float' if ca[0] == 'float' else 'int'
+            fb = 'float' if cb[0] == 'float' else 'int'
+            if fa == fb and ca[1] == cb[1]:
+                continue  # int vs pointer: not a code difference
+            finds_out.append({
+                'sect': 'DUP', 'kind': 'DUP', 'cls': B, 'off': o, 'member': cb[2],
+                'ours': '%s (%d)' % (cb[0], cb[1]), 'evid': '%s%s is %s (%d)' % (A, ca[2], ca[0], ca[1]),
+                'n': len(fns), 'fns': fns, 'impact': impact, 'tier': 'OURS', 'ex': [],
+                'all100': not impact, 'detail': 'our %s stands in for %s (the original passes it as %s in %d '
+                                                'function(s)); same size %#x' % (B, A, A, len(fns), T.size(T.byname[A]))})
 
 
 def fmt_kinds(evs):
