@@ -643,25 +643,45 @@ void cRenderSource::FUN_004dd8d0(sSurfaceInfo* p_out)
 	p_out->m_unk0x0c = m_unk0x30[2];
 }
 
+static inline unsigned short FUN_inline_PrimCount(const sDrawCall* p_call)
+{
+	return p_call->m_unk0x00;
+}
+
+static inline unsigned short FUN_inline_VertCount(const sDrawCall* p_call)
+{
+	return p_call->m_unk0x02;
+}
+
 // FUNCTION: LEGORACERS2 0x4dd900
 void cDisplay::FUN_004dd900(sDrawCall* p_call)
 {
 	cRenderSource* source = p_call->m_source;
 	cRenderIndices* indices = p_call->m_indices;
-	int buffer = source->m_unk0x30[0];
-	int base = source->m_unk0x48;
-	int stride = source->VTable0x2c();
-	int shader = source->m_unk0x30[2];
-	if (m_unk0xc761c != buffer) {
-		m_unk0xc761c = buffer;
-		m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) buffer, stride);
-		if (m_unk0xc7620 != shader) {
-			m_unk0xc7620 = shader;
-			m_device->SetVertexShader(shader);
+	// One 16-byte stream record (the original's frame has four slots for it; separate locals
+	// share the dead p_call slot instead, F8).
+	struct {
+		int buffer;
+		int base;
+		int stride;
+		int shader;
+	} s;
+	s.buffer = source->m_unk0x30[0];
+	s.base = source->m_unk0x48;
+	s.stride = source->VTable0x2c();
+	s.shader = source->m_unk0x30[2];
+	if (m_unk0xc761c != s.buffer) {
+		m_unk0xc761c = s.buffer;
+		m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) s.buffer, s.stride);
+		if (m_unk0xc7620 != s.shader) {
+			m_unk0xc7620 = s.shader;
+			m_device->SetVertexShader(s.shader);
 		}
 	}
-	m_device->SetIndices((IDirect3DIndexBuffer8*) indices->VTable0x18(), base);
-	g_unk0x67bd58 = m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_unk0x0c], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
+	IDirect3DDevice8* device = m_device;
+	device->SetIndices((IDirect3DIndexBuffer8*) indices->VTable0x18(), s.base);
+	D3DPRIMITIVETYPE type = (D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_unk0x0c];
+	g_unk0x67bd58 = m_device->DrawIndexedPrimitive(type, 0, FUN_inline_VertCount(p_call), 0, FUN_inline_PrimCount(p_call));
 }
 
 // FUNCTION: LEGORACERS2 0x4dd9f0
