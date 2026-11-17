@@ -544,55 +544,58 @@ void sCineSlot::FUN_0045d5c0()
 	}
 }
 
+static inline void FUN_inline_CineBasis(sVec3& p_out, const sVec3& p_side, const sVec3& p_up, const sVec3& p_fwd, float p_x, float p_y, float p_z)
+{
+	p_out.m_x = p_z * p_fwd.m_x;
+	p_out.m_y = p_z * p_fwd.m_y;
+	p_out.m_z = p_z * p_fwd.m_z;
+	p_out.m_x = p_y * p_up.m_x + p_out.m_x;
+	p_out.m_y = p_y * p_up.m_y + p_out.m_y;
+	p_out.m_z = p_y * p_up.m_z + p_out.m_z;
+	p_out.m_x = p_x * p_side.m_x + p_out.m_x;
+	p_out.m_y = p_x * p_side.m_y + p_out.m_y;
+	p_out.m_z = p_x * p_side.m_z + p_out.m_z;
+}
+
 // FUNCTION: LEGORACERS2 0x45d690
 void sCineSlot::FUN_0045d690(sVec3* p_out, float p_dt)
 {
-	sVec3* p = m_entry.m_unk0x14->VTable0x14();
-	p_out->m_x = p->m_x;
-	p_out->m_y = p->m_y;
-	p_out->m_z = p->m_z;
+	*p_out = *m_entry.m_unk0x14->VTable0x14();
 	sMatrix33* m = m_entry.m_unk0x14->VTable0x18();
-	float mx = m->m_m[0][2];
-	float my = m->m_m[1][2];
-	float mz = m->m_m[2][2];
-	if (my < 0.8f) {
-		m_unk0xe8.m_x = mx;
-		m_unk0xe8.m_y = my;
-		m_unk0xe8.m_z = mz;
+	sVec3C fwd(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]);
+	if (fwd.m_y < 0.8f) {
+		m_unk0xe8 = fwd;
 	}
 	if (m_unk0x90 != 0) {
-		m_unk0xdc.m_x = mx;
-		m_unk0xdc.m_y = my;
-		m_unk0xdc.m_z = mz;
-		m_unk0xe8.m_x = mx;
-		m_unk0xe8.m_y = my;
-		m_unk0xe8.m_z = mz;
+		m_unk0xdc = fwd;
+		m_unk0xe8 = fwd;
 	}
 	sVec3* v = &m_unk0xdc;
 	v->m_x = (m_unk0xe8.m_x - m_unk0xdc.m_x) * c_cineTwo * p_dt + v->m_x;
 	m_unk0xdc.m_y = (m_unk0xe8.m_y - m_unk0xdc.m_y) * c_cineTwo * p_dt + m_unk0xdc.m_y;
 	m_unk0xdc.m_z = (m_unk0xe8.m_z - m_unk0xdc.m_z) * c_cineTwo * p_dt + m_unk0xdc.m_z;
 	v->FUN_004a4c80();
-	float cx = (m_unk0xcc.m_x - m_unk0xc0.m_x) * m_unk0xd8 * p_dt + m_unk0xc0.m_x;
-	m_unk0xc0.m_x = cx;
-	float cy = (m_unk0xcc.m_y - m_unk0xc0.m_y) * m_unk0xd8 * p_dt + m_unk0xc0.m_y;
-	m_unk0xc0.m_y = cy;
-	float cz = (m_unk0xcc.m_z - m_unk0xc0.m_z) * m_unk0xd8 * p_dt + m_unk0xc0.m_z;
-	m_unk0xc0.m_z = cz;
-	float ox, oy, oz;
-	if (g_unk0x554450 == 6) {
-		ox = cx * m->m_m[0][0] + cy * m->m_m[0][1] + cz * v->m_x;
-		oy = m->m_m[1][0] * cx + m->m_m[1][1] * cy + cz * m_unk0xdc.m_y;
-		oz = cx * m->m_m[2][0] + m->m_m[2][1] * cy + cz * m_unk0xdc.m_z;
+	m_unk0xc0.m_x = (m_unk0xcc.m_x - m_unk0xc0.m_x) * m_unk0xd8 * p_dt + m_unk0xc0.m_x;
+	m_unk0xc0.m_y = (m_unk0xcc.m_y - m_unk0xc0.m_y) * m_unk0xd8 * p_dt + m_unk0xc0.m_y;
+	m_unk0xc0.m_z = (m_unk0xcc.m_z - m_unk0xc0.m_z) * m_unk0xd8 * p_dt + m_unk0xc0.m_z;
+	sVec3 t;
+	if (g_unk0x554450 != 6) {
+		sVec3C side(m_unk0xdc.m_z, 0.0f, -v->m_x);
+		t.m_y = m_unk0xc0.m_y;
+		t.m_x = m_unk0xc0.m_z * v->m_x;
+		t.m_z = m_unk0xc0.m_z * v->m_z;
+		t.m_x = m_unk0xc0.m_x * side.m_x + t.m_x;
+		t.m_z = m_unk0xc0.m_x * side.m_z + t.m_z;
+
 	}
 	else {
-		ox = cx * m_unk0xdc.m_z + cz * v->m_x;
-		oy = cy;
-		oz = cx * -v->m_x + cz * m_unk0xdc.m_z;
+		sVec3C side(m->m_m[0][0], m->m_m[1][0], m->m_m[2][0]);
+		sVec3C up(m->m_m[0][1], m->m_m[1][1], m->m_m[2][1]);
+		FUN_inline_CineBasis(t, side, up, *v, m_unk0xc0.m_x, m_unk0xc0.m_y, m_unk0xc0.m_z);
 	}
-	p_out->m_x = ox + p_out->m_x;
-	p_out->m_y = oy + p_out->m_y;
-	p_out->m_z = oz + p_out->m_z;
+	p_out->m_x = t.m_x + p_out->m_x;
+	p_out->m_y = t.m_y + p_out->m_y;
+	p_out->m_z = t.m_z + p_out->m_z;
 }
 
 // FUNCTION: LEGORACERS2 0x45d920
