@@ -135,9 +135,6 @@ public:
 	float m_unk0x54;                    // 0x54
 	float m_unk0x58;                    // 0x58 surface index (read as an int)
 
-	// match-only (G10): unused accessor; the header's declaration count keeps an exact scheduling tie in
-	// mech.cpp 0x446790 at 100% (notes/match_only_inventory.md).
-	cObject* FUN_inline_GetOwner() { return m_owner; }
 
 	sSurface* FUN_004a6440();                      // mobilebody.cpp: g_surfaceManager->GetSurface(m_unk0x58)
 	void FUN_004a6bb0(cUnk0x54* p_other, int p_flag);

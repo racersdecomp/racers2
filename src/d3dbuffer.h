@@ -87,13 +87,6 @@ public:
 	void* m_unk0x0c;  // 0x0c
 	void* m_data;     // 0x10
 	void* m_unk0x14;  // 0x14 end of the data written so far
-
-	// match-only: unused accessors that keep the file-wide symbol counter (G10) of the units including this header
-	// where it was before the base existed (fscore pad scan 0-9: only 1-3 keep 0x446790 mech.cpp at 100 and only 3-9
-	// keep 0x450e70 minifig.cpp at 100).
-	int FUN_inline_GetCount() { return m_count; }
-	int FUN_inline_GetType() { return m_type; }
-	void* FUN_inline_GetData() { return m_data; }
 };
 
 // One Direct3D index buffer, 0x30 bytes. Only some members are known.
@@ -175,11 +168,6 @@ struct sVertexBufferData : public sVertexSource {
 		m_stride = 0x20;
 		m_data = 0;
 	}
-
-	// match-only: unused accessors that keep the file-wide symbol counter (G10) of every unit including this
-	// header where it was before the base existed (0x450e70 minifig.cpp and 0x446790 mech.cpp stay at 100: measured 0-4 accessors, only 2 keeps both).
-	int FUN_inline_GetStride() { return m_stride; }
-	int FUN_inline_GetTexCount() { return m_texCount; }
 };
 
 // The dword at +0x04 of a vertex buffer object (never set by the constructor). In the original this is

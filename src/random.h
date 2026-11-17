@@ -61,6 +61,10 @@ public:
 	cRandom() {}
 	~cRandom() {}
 
+	// A value in [0, p_max) from the second float generator (shockwave.cpp 0x47f560: the generator pointer is
+	// evaluated first, then the argument, then the out-of-line 0x43bcb0).
+	float FUN_inline_Scaled(float p_max) { return m_float1.FUN_0043bcb0() * p_max; }
+
 	cRandomFloat m_float0; // 0x00
 	cRandomFloat m_float1; // 0x14
 	cRandomInt m_int0;     // 0x28
