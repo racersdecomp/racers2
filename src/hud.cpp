@@ -1489,7 +1489,7 @@ void cHud::FUN_004310a0(float p_time)
 			delta -= *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
 			dist = (float) sqrt(delta.FUN_00431ef0(delta));
 			targetIndex = 1;
-			targetMatrix = *m_unk0x64->m_unk0x1e8->cObject::m_unk0x54->VTable0x18();
+			targetMatrix = *m_unk0x64->m_unk0x1e8->cObject::m_unk0x54->GetMatrix();
 			threshold = 0.0f;
 			FUN_inline_SetHidden(m_arrow, 1);
 			break;
@@ -1504,7 +1504,7 @@ void cHud::FUN_004310a0(float p_time)
 		dist = direction.FUN_004a4c80();
 		targetIndex = 1;
 		targetPos = *FUN_inline_Mobile(target->m_unk0x1e8)->GetPos();
-		targetMatrix = *target->m_unk0x1e8->cObject::m_unk0x54->VTable0x18();
+		targetMatrix = *target->m_unk0x1e8->cObject::m_unk0x54->GetMatrix();
 		threshold = target->m_unk0x1e8->m_unk0x48->m_unk0x08->m_radius;
 		break;
 	}

@@ -560,7 +560,7 @@ void cBonusPeople::VTable0x6c()
 void cBonusPeople::FUN_004aa790()
 {
 	if (m_unk0x204 != -1) {
-		sVec3 v = *m_people[m_unk0x204]->cObject::m_unk0x54->VTable0x14();
+		sVec3 v = *m_people[m_unk0x204]->cObject::m_unk0x54->GetPos();
 
 		v.m_y = k_unk0x53477c + v.m_y;
 

@@ -126,8 +126,8 @@ void cCarBrickDisplay::FUN_0046a500(sCarBrickData* p_data, sVec3* p_pos, sQuat* 
 		v.m_y += off.m_y;
 		v.m_z += off.m_z;
 		cUnk0x54* base = (cUnk0x54*) ((char*) brick + 0x58);
-		base->VTable0x20(&v);
-		base->VTable0x24(p_rot);
+		base->SetPos(&v);
+		base->SetRot(p_rot);
 		brick->FUN_00403d10();
 	}
 
@@ -200,8 +200,8 @@ void cCarBrickDisplay::FUN_0046a500(sCarBrickData* p_data, sVec3* p_pos, sQuat* 
 			v.m_z += off.m_z;
 			cObject* peg = m_objs[info->m_type][j];
 			cUnk0x54* pegBase = (cUnk0x54*) ((char*) peg + 0x58);
-			pegBase->VTable0x20(&v);
-			pegBase->VTable0x24((j & 1) ? p_rot : &flipped);
+			pegBase->SetPos(&v);
+			pegBase->SetRot((j & 1) ? p_rot : &flipped);
 			FUN_inline_ClearFlagNotify(&peg->m_flags, 8);
 		}
 	}

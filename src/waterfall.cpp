@@ -1045,12 +1045,12 @@ void cSteamPoint::FUN_004d09d0(cUnk0x54* p_object, const sVec3* p_offset)
 void cSteamPoint::FUN_004d0a00()
 {
 	sVec3* pos = &m_desc.m_pos;
-	sQuat* rot = m_attached->VTable0x1c();
+	sQuat* rot = m_attached->GetRot();
 	*pos = m_desc.m_offset;
 	sMatrix33 matrix;
 	matrix.FUN_004a4d30(rot);
 	pos->FUN_004a4e00(matrix);
-	sVec3* attachedPos = m_attached->VTable0x14();
+	sVec3* attachedPos = m_attached->GetPos();
 	pos->m_x = attachedPos->m_x + pos->m_x;
 	pos->m_y = attachedPos->m_y + pos->m_y;
 	pos->m_z = attachedPos->m_z + pos->m_z;
