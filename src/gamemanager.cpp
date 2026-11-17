@@ -135,10 +135,10 @@ void cGameManager::FUN_0040a970()
 	}
 
 	for (int n = 0; n < 2; n++) {
-		m_unk0x809c.m_v[n][3] = -1;
-		m_unk0x809c.m_v[n][2] = -1;
-		m_unk0x809c.m_v[n][1] = -1;
-		m_unk0x809c.m_v[n][0] = -1;
+		m_unk0x809c[n].m_unk0x0c = -1;
+		m_unk0x809c[n].m_unk0x08 = -1;
+		m_unk0x809c[n].m_unk0x04 = -1;
+		m_unk0x809c[n].m_unk0x00 = -1;
 	}
 
 	FUN_0040a290(0, -1);
