@@ -147,6 +147,17 @@ struct sSplineColour {
 extern sVec3Init g_unk0x6e4e20;
 extern sVec3Init g_unk0x6e4e58;
 
+// The spline points as the constructor allocates them: new[] of an inline default constructor (the orig's
+// null test + `xor eax, eax` arm and the `i <= count - 1` loop are the vector-new expansion).
+struct sSplinePointNew : public sSplinePoint {
+	sSplinePointNew()
+	{
+		m_pos = g_unk0x6e4e20;
+		m_up = g_unk0x6e4e58;
+		m_flags = 0;
+	}
+};
+
 // GLOBAL: LEGORACERS2 0x67b7a8
 cSplineFactory g_splineFactory = cSplineFactory("cSpline");
 
@@ -193,28 +204,16 @@ cObject* cSplineFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4d0c80
-cSpline::cSpline(sObjectDesc* p_desc) : cObject(7, p_desc, 0)
+cSpline::cSpline(sObjectDesc* p_desc)
+	: cObject(7, p_desc, 0), m_points(0), m_closed(((sSplineDescView*) p_desc)->m_closed),
+	  m_count(((sSplineDescView*) p_desc)->m_count), m_tension(((sSplineDescView*) p_desc)->m_tension),
+	  m_unk0x6c(m_unk0x70 = -1), m_model(0) // match-only: chained -1 gives the orig's 0x70-then-0x6c store order
 {
+	// members in the init list: the orig stores the vptr after them
 	sSplineDescView* desc = (sSplineDescView*) p_desc;
-	m_points = 0;
-	m_closed = desc->m_closed;
-	int count = desc->m_count;
-	m_count = count;
-	m_unk0x70 = -1;
-	m_unk0x6c = -1;
-	m_tension = desc->m_tension;
-	m_model = 0;
+	int count = m_count;
 
-	sSplinePoint* points = (sSplinePoint*) operator new(count << 5);
-	if (points) {
-		for (int i = 0; i <= count - 1; i++) {
-			points[i].m_pos = g_unk0x6e4e20;
-			points[i].m_up = g_unk0x6e4e58;
-			points[i].m_flags = 0;
-		}
-	}
-
-	m_points = points;
+	m_points = new sSplinePointNew[count];
 	m_basis = new cSplineBasis(3, m_tension);
 	for (int i = 0; i < m_count; i++) {
 		m_points[i] = desc->m_points[i];

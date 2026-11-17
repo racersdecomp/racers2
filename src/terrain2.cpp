@@ -1704,9 +1704,10 @@ void cTerrain2::FUN_004cbb80()
 				int y = 0;
 				if (m_height > 0) {
 					do {
-						int index = m_width * y + x;
-						unsigned short* point = &m_points[index].m_height;
-						*point = (unsigned short) FUN_004cbb50(point, m_unk0x4a88[index]);
+						unsigned short* point;
+						point = &m_points[m_width * y + x].m_height;
+						unsigned short value = m_unk0x4a88[m_width * y + x];
+						*point = (unsigned short) FUN_004cbb50(point, value);
 						y++;
 					} while (y < m_height);
 				}
