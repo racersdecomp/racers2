@@ -465,14 +465,19 @@ void cUnk0x43eb40::FUN_0043f560(int p_index, float p_unused)
 	m_unk0x58->FUN_004447e0();
 	cLegoBrick* brick = m_unk0x64[p_index];
 	brick->m_unk0x1b4 = 0.0f;
-	brick->m_unk0x1b0 = (brick->m_unk0x1b0 & ~1) | 4;
+	unsigned int& f1b0 = brick->m_unk0x1b0;
+	f1b0 = (f1b0 & ~1) | 4;
 	FUN_004b9850(brick->m_unk0x08);
 	brick->m_unk0x9c = *(int*) ((char*) m_unk0x58->m_unk0x1bc + 0x60) + 2;
-	float x = FUN_inline_BrickRandom() - 0.5f;
+	sVec3 v;
+	v.m_x = FUN_inline_BrickRandom() - 0.5f;
 	float y = FUN_inline_BrickRandom();
 	float z = FUN_inline_BrickRandom() - 0.5f;
+	v.m_x = v.m_x * g_unk0x5314b8;
+	v.m_y = y * g_unk0x5314b8;
+	v.m_z = z * g_unk0x5314b8;
 	brick->m_unk0x1a0 = FUN_inline_At<sVec3>(m_unk0x58, 0x118);
-	brick->m_unk0x194 = FUN_inline_Vec3(x * g_unk0x5314b8, y * g_unk0x5314b8, z * g_unk0x5314b8);
+	brick->m_unk0x194 = v;
 	brick->m_unk0x1ac |= 3;
 	m_unk0x58->m_unk0x29c->FUN_00445450(p_index);
 	g_brickRing.FUN_0043eae0(brick);
@@ -823,18 +828,18 @@ void cLegoBrick::VTable0x10(int p_contact)
 	}
 	sMiniFigImpulse params;
 	params.m_unk0x00 = 1.0f;
-	params.m_unk0x04 = 0;
-	params.m_unk0x08 = 0;
+	params.m_unk0x04 = 0.0f;
+	params.m_unk0x08 = 0.0f;
 	params.m_colour[0] = 0;
 	params.m_colour[1] = 0;
 	params.m_colour[2] = 0;
 	params.m_colour[3] = 0;
 	params.m_unk0x10 = 0;
-	params.m_flags.m_bit0 = 0;
-	params.m_flags.m_bit1 = 1;
-	params.m_flags.m_unk2 = 0;
+	params.SetBit0(0);
+	params.SetBit1(1);
+	params.SetRest(0);
 	((cMobileBodySurfaceView*) other)->VTable0x0c((int) &params, (int) &point, 0x3f800000);
-	g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0(), sMiniFigColour(params.m_colour), *(float*) &params.m_unk0x08);
+	g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0(), sMiniFigColour(params.m_colour), params.m_unk0x08);
 }
 
 // FUNCTION: LEGORACERS2 0x4403a0

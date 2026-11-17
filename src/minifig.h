@@ -136,9 +136,15 @@ struct sMiniFigContact {
 
 // What the body's slot 3 (0x0c) takes as its first argument.
 struct sMiniFigImpulse {
+	// One inline setter per flag field: the original keeps the three updates of the (uninitialised)
+	// word as a load / and / or / and / store chain; direct bitfield stores fold to one constant.
+	void SetBit0(int p_v) { m_flags.m_bit0 = p_v; }
+	void SetBit1(int p_v) { m_flags.m_bit1 = p_v; }
+	void SetRest(int p_v) { m_flags.m_unk2 = p_v; }
+
 	float m_unk0x00;               // 0x00
-	int m_unk0x04;                 // 0x04
-	int m_unk0x08;                 // 0x08
+	float m_unk0x04;               // 0x04 (float: the zero is stored as an immediate)
+	float m_unk0x08;               // 0x08 amount, passed on as a float
 	unsigned char m_colour[4];     // 0x0c
 	short m_unk0x10;               // 0x10
 	struct {
