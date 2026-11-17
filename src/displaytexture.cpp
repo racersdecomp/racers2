@@ -1506,6 +1506,21 @@ int FUN_004dabe0(const char* p_haystack, const char* p_needle, int* p_out)
 	return 0;
 }
 
+// Pixels of mip level p_level (0x4dac90's eight level lookups: each expansion has its own `offset`,
+// which is what gives the original's slot order; written out by hand they were one 4 x 8-reference group).
+static inline unsigned char* FUN_inline_TgaLevel(const sTgaImage* p_image, int p_level)
+{
+	int bytes = p_image->m_unk0x0c >> 3;
+	if (p_image->m_unk0x0d > 1) {
+		int offset = 0;
+		for (int i = 0; i < p_level; i++) {
+			offset += (p_image->m_height >> i) * (p_image->m_width >> i) * bytes;
+		}
+		return p_image->m_data + offset;
+	}
+	return p_image->m_data;
+}
+
 // FUNCTION: LEGORACERS2 0x4dac90
 int cDisplay::FUN_004dac90(int p_level, sTgaImage* p_image)
 {
@@ -1514,39 +1529,15 @@ int cDisplay::FUN_004dac90(int p_level, sTgaImage* p_image)
 	int width = p_image->m_width >> p_level;
 	int height = p_image->m_height >> p_level;
 	int srcWidth = p_image->m_width >> (p_level - 1);
-	int i;
 	int y;
 	int x;
-	int bytes;
+	int bytes; // match-only: dead (the level helper computes its own); without the per-row assignments 95.09 vs 96.47
 	switch (p_image->m_unk0x0c) {
 	case 8:
 		for (y = 0; y < height; y++) {
 			bytes = p_image->m_unk0x0c >> 3;
-			int offset;
-			unsigned char* srcLevel;
-			if (p_image->m_unk0x0d > 1) {
-				offset = 0;
-				for (i = 0; i < p_level - 1; i++) {
-					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * bytes;
-				}
-				srcLevel = p_image->m_data + offset;
-			}
-			else {
-				srcLevel = p_image->m_data;
-			}
-			unsigned char* src = srcLevel + (y << 1) * srcWidth;
-			unsigned char* dstLevel;
-			if (p_image->m_unk0x0d > 1) {
-				offset = 0;
-				for (i = 0; i < p_level; i++) {
-					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * bytes;
-				}
-				dstLevel = p_image->m_data + offset;
-			}
-			else {
-				dstLevel = p_image->m_data;
-			}
-			unsigned char* dst = dstLevel + y * width;
+			unsigned char* src = FUN_inline_TgaLevel(p_image, p_level - 1) + (y << 1) * srcWidth;
+			unsigned char* dst = FUN_inline_TgaLevel(p_image, p_level) + y * width;
 			const sMipColour* palette = (const sMipColour*) p_image->m_palette;
 			for (x = width; x > 0; x--) {
 				sMipColour c0 = palette[src[0]];
@@ -1566,31 +1557,8 @@ int cDisplay::FUN_004dac90(int p_level, sTgaImage* p_image)
 	case 16:
 		for (y = 0; y < height; y++) {
 			bytes = p_image->m_unk0x0c >> 3;
-			int offset;
-			unsigned char* srcLevel;
-			if (p_image->m_unk0x0d > 1) {
-				offset = 0;
-				for (i = 0; i < p_level - 1; i++) {
-					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * bytes;
-				}
-				srcLevel = p_image->m_data + offset;
-			}
-			else {
-				srcLevel = p_image->m_data;
-			}
-			unsigned short* src = (unsigned short*) (srcLevel + y * srcWidth * 4);
-			unsigned char* dstLevel;
-			if (p_image->m_unk0x0d > 1) {
-				offset = 0;
-				for (i = 0; i < p_level; i++) {
-					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * bytes;
-				}
-				dstLevel = p_image->m_data + offset;
-			}
-			else {
-				dstLevel = p_image->m_data;
-			}
-			unsigned short* dst = (unsigned short*) (dstLevel + y * width * 2);
+			unsigned short* src = (unsigned short*) (FUN_inline_TgaLevel(p_image, p_level - 1) + y * srcWidth * 4);
+			unsigned short* dst = (unsigned short*) (FUN_inline_TgaLevel(p_image, p_level) + y * width * 2);
 			for (x = width; x > 0; x--) {
 				unsigned short c0 = src[0];
 				unsigned short c1 = src[1];
@@ -1608,31 +1576,8 @@ int cDisplay::FUN_004dac90(int p_level, sTgaImage* p_image)
 	case 24:
 		for (y = 0; y < height; y++) {
 			bytes = p_image->m_unk0x0c >> 3;
-			int offset;
-			unsigned char* srcLevel;
-			if (p_image->m_unk0x0d > 1) {
-				offset = 0;
-				for (i = 0; i < p_level - 1; i++) {
-					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * bytes;
-				}
-				srcLevel = p_image->m_data + offset;
-			}
-			else {
-				srcLevel = p_image->m_data;
-			}
-			unsigned char* src = srcLevel + y * srcWidth * 6;
-			unsigned char* dstLevel;
-			if (p_image->m_unk0x0d > 1) {
-				offset = 0;
-				for (i = 0; i < p_level; i++) {
-					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * bytes;
-				}
-				dstLevel = p_image->m_data + offset;
-			}
-			else {
-				dstLevel = p_image->m_data;
-			}
-			unsigned char* dst = dstLevel + y * width * 3;
+			unsigned char* src = FUN_inline_TgaLevel(p_image, p_level - 1) + y * srcWidth * 6;
+			unsigned char* dst = FUN_inline_TgaLevel(p_image, p_level) + y * width * 3;
 			for (x = width; x > 0; x--) {
 				unsigned int c0 = *(unsigned int*) src;
 				unsigned int c1 = *(unsigned int*) (src + 3);
@@ -1648,31 +1593,8 @@ int cDisplay::FUN_004dac90(int p_level, sTgaImage* p_image)
 	case 32:
 		for (y = 0; y < height; y++) {
 			bytes = p_image->m_unk0x0c >> 3;
-			int offset;
-			unsigned char* srcLevel;
-			if (p_image->m_unk0x0d > 1) {
-				offset = 0;
-				for (i = 0; i < p_level - 1; i++) {
-					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * bytes;
-				}
-				srcLevel = p_image->m_data + offset;
-			}
-			else {
-				srcLevel = p_image->m_data;
-			}
-			unsigned int* src = (unsigned int*) (srcLevel + y * srcWidth * 8);
-			unsigned char* dstLevel;
-			if (p_image->m_unk0x0d > 1) {
-				offset = 0;
-				for (i = 0; i < p_level; i++) {
-					offset += (p_image->m_height >> i) * (p_image->m_width >> i) * bytes;
-				}
-				dstLevel = p_image->m_data + offset;
-			}
-			else {
-				dstLevel = p_image->m_data;
-			}
-			unsigned int* dst = (unsigned int*) (dstLevel + y * width * 4);
+			unsigned int* src = (unsigned int*) (FUN_inline_TgaLevel(p_image, p_level - 1) + y * srcWidth * 8);
+			unsigned int* dst = (unsigned int*) (FUN_inline_TgaLevel(p_image, p_level) + y * width * 4);
 			for (x = width; x > 0; x--) {
 				unsigned int c0 = src[0];
 				unsigned int c1 = src[1];
