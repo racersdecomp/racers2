@@ -688,21 +688,32 @@ void cShockSparks::FUN_0048b2e0(const sVec3* p_pos)
 	r->m_drawer->VTable0x00(4, 0, this, z);
 }
 
+// Pass-through of a float argument (the original loads it through the FPU) and the node offset
+// update of 0x48b330.
+static inline float FUN_inline_SparkArg(float p_value)
+{
+	return p_value;
+}
+
+static inline void FUN_inline_SparkMove(sVec3* p_v, const sVec3& p_d)
+{
+	p_v->m_x = p_d.m_x + p_v->m_x;
+	p_v->m_y = p_d.m_y + p_v->m_y;
+	p_v->m_z = p_d.m_z + p_v->m_z;
+}
+
 // FUNCTION: LEGORACERS2 0x48b330
 void cShockSparks::VTable0x0c(int p_a)
 {
 	sVec3 d = m_unk0x400;
+	sShockNode** node = m_nodes;
 	d -= m_unk0x40c;
 	if (m_count > 0) {
 		g_renderer->VTable0x124(5);
-		sShockNode* first = m_nodes[0];
-		g_renderer->VTable0x144(m_tex, first->m_unk0x48, first->m_unk0x38, first->m_unk0x34);
-		for (int i = 0; i < m_count; i++) {
-			sShockNode* node = m_nodes[i];
-			node->m_unk0x10.m_x = d.m_x + node->m_unk0x10.m_x;
-			node->m_unk0x10.m_y = d.m_y + node->m_unk0x10.m_y;
-			node->m_unk0x10.m_z = d.m_z + node->m_unk0x10.m_z;
-			g_renderer->VTable0x148(node);
+		g_renderer->VTable0x144(m_tex, (*node)->m_unk0x48, FUN_inline_SparkArg((*node)->m_unk0x38), FUN_inline_SparkArg((*node)->m_unk0x34));
+		for (int i = 0; i < m_count; i++, node++) {
+			FUN_inline_SparkMove(&(*node)->m_unk0x10, d);
+			g_renderer->VTable0x148(*node);
 		}
 
 		g_renderer->VTable0x124(6);

@@ -1032,17 +1032,15 @@ void cTerrain2::FUN_004ca630(int p_x, int p_y, unsigned short p_h, sVec3* p_out)
 // FUNCTION: LEGORACERS2 0x4ca6a0
 void cTerrain2::FUN_004ca6a0()
 {
-	int level = 1;
-	int offset = 0x20;
-
-	do {
+	int level;
+	for (level = 1; level < 4; level++) {
 		sTerrainMip* prev = &m_tiles[0].m_mip[level - 1];
-		if ((prev->m_width - 1) * (prev->m_height - 1) < 5) {
+		if ((prev->m_width - 1) * (prev->m_height - 1) <= 4) {
 			m_unk0x4aec = level;
 			return;
 		}
 
-		if (m_unk0x1d4 <= level) {
+		if (level >= m_unk0x1d4) {
 			m_unk0x1d4 = level + 1;
 		}
 
@@ -1050,46 +1048,25 @@ void cTerrain2::FUN_004ca6a0()
 		int h = (prev->m_height - 1) / 2 + 1;
 		cMemManager* mm = cMemManager::GetInstance();
 		sTerrainPoint* data = (sTerrainPoint*) mm->Alloc(h * w * m_tileCount * 8, "MipX sHMapPoint Data");
-		int t = 0;
-		if (m_tileCount > 0) {
-			sTerrainTile* tile = m_tiles;
-			do {
-				sTerrainMip* mip = &tile->m_mip[level];
-				mip->m_width = (short) w;
-				mip->m_height = (short) h;
-				mip->m_data = data;
-				mip->m_edges = 0;
-				short* p = &mip->m_unk0x0c;
-				int k = 4;
-				do {
-					p[4] = 0;
-					*p = 0;
-					p++;
-					k--;
-				} while (k != 0);
-				int x = 0;
-				if (w > 0) {
-					do {
-						int y = 0;
-						if (h > 0) {
-							do {
-								FUN_004cab90(mip, mip - 1, x, y);
-								y++;
-							} while (y < h);
-						}
-						x++;
-					} while (x < w);
+		sTerrainTile* tiles = m_tiles;
+		for (int t = 0; t < m_tileCount; t++) {
+			sTerrainMip* mip = &tiles[t].m_mip[level];
+			sTerrainMip* src = &tiles[t].m_mip[level - 1];
+			mip->m_width = (short) w;
+			mip->m_height = (short) h;
+			mip->m_data = &data[t * h * w];
+			mip->m_edges = 0;
+			for (int k = 0; k < 4; k++) {
+				(&mip->m_unk0x14)[k] = 0;
+				(&mip->m_unk0x0c)[k] = 0;
+			}
+			for (int x = 0; x < w; x++) {
+				for (int y = 0; y < h; y++) {
+					FUN_004cab90(mip, src, x, y);
 				}
-
-				data += h * w;
-				t++;
-				tile++;
-			} while (t < m_tileCount);
+			}
 		}
-
-		offset += 0x20;
-		level++;
-	} while (offset < 0x80);
+	}
 
 	m_unk0x4aec = level;
 }
