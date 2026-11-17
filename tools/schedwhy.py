@@ -7,8 +7,10 @@ priorities) and tools/schedsim.py replays it (exact on our builds: see --selftes
 original's order is turned into a target order of our nodes and explained by the first hypothesis that the replay
 confirms:
 
-  CROSS-BARRIER   a call / jump / label lies inside the moved range, or the instructions sit in different scheduler
-                  windows. The list scheduler never moves anything across those (barrier edges), so this is NOT the
+  CROSS-BARRIER   confirmed on the scheduler nodes: an instruction is on the other side of a barrier node (call, jump,
+                  block end) than in the original, or the moved instructions sit in different scheduler windows
+                  (`CROSS-BARRIER?` = only the listing shows a call / jump between them; the nodes could not be mapped).
+                  The list scheduler never moves anything across those (barrier edges), so this is NOT the
                   scheduler: the IL order differs. Lever: statement order, a named local assigned in its own statement
                   before the call / branch, or the expression written at the use (rules S1-S4, C1, Q7).
   REGISTER        the moved instructions use other registers than the original's. The scheduler works on physical
@@ -664,12 +666,12 @@ def analyse(addr, verbose=False, quiet=False):
     for c in sch:
         O, R = c['O'], c['R']
         num = c['n'] + 1
-        if any(p[0] == 'call' or p[0].startswith('j') or p[0].startswith('ret') for _, p in O + R):
-            res.append((num, 'CROSS-BARRIER', 'a call / jump lies inside the moved instructions (the scheduler never crosses it)'))
-            continue
+        hint = any(p[0] == 'call' or p[0].startswith('j') or p[0].startswith('ret') for _, p in O + R)
         mo, regdiff = regdiffs[c['n']]
         if mo is None:
-            res.append((num, 'UNMAPPED', 'orig / ours instructions do not pair one to one'))
+            res.append((num, 'CROSS-BARRIER?' if hint else 'UNMAPPED',
+                        'orig / ours instructions do not pair one to one' +
+                        (' (a call / jump is among the moved instructions: text heuristic only)' if hint else '')))
             continue
         # a barrier between the original's positions of the moved instructions?
         ks = sorted(o_pos[va] for va, _ in O if va in o_pos)
@@ -677,13 +679,14 @@ def analyse(addr, verbose=False, quiet=False):
             span = fo.ins[ks[0]:ks[-1] + 1]
             if any(i.mn == 'call' or i.mn.startswith('j') or i.mn.startswith('ret') for i in span[:-1]) or \
                     any(i.va in o_leaders for i in span[1:]):
-                res.append((num, 'CROSS-BARRIER', 'in the original a call / jump / label lies between the moved instructions '
-                                                  '(the scheduler never crosses it)'))
-                continue
+                hint = True
         refs = [vmap.get(va) for va, _ in R]
         if any(r is None for r in refs):
-            res.append((num, 'UNMAPPED', '%d of %d instruction(s) not found among the scheduler nodes' % (
-                sum(1 for r in refs if r is None), len(refs))))
+            res.append((num, 'CROSS-BARRIER?' if hint else 'UNMAPPED',
+                        '%d of %d instruction(s) not found among the scheduler nodes' % (
+                            sum(1 for r in refs if r is None), len(refs)) +
+                        (' (a call / jump / label lies between the moved instructions in the listing: text heuristic only)'
+                         if hint else '')))
             continue
         if len(set(r[0] for r in refs)) > 1:
             res.append((num, 'CROSS-BARRIER', 'the moved instructions sit in different scheduler windows of ours (label / jump between)'))
@@ -718,7 +721,28 @@ def analyse(addr, verbose=False, quiet=False):
             order_o.append(p)
             order_o += anchored.get(p, [])
         target = anchored.get(None, []) + order_o
+        # position check: does any instruction change side of a barrier node (call, jump, block end)?
+        def sides(seq):
+            out, nb = {}, 0
+            for p in seq:
+                if w['nodes'][p]['f3a'] & 8:
+                    nb += 1
+                else:
+                    out[p] = nb
+            return out
+        sf, st = sides(final), sides(target)
+        crossed = [p for p in final if p in sf and sf[p] != st.get(p)]
+        if crossed:
+            n0 = w['nodes'][crossed[0]]
+            res.append((num, 'CROSS-BARRIER', 'window %d: %d instruction(s) are on the other side of a call / jump than in the '
+                                              'original, first `%s` (source line %d): IL order, the scheduler never crosses it' % (
+                                                  wi, len(crossed), ntext(n0), n0['line'])))
+            continue
         if target == final:
+            if hint:
+                res.append((num, 'CROSS-BARRIER?', 'window %d: our order inside the window equals the original\'s; a call / jump / '
+                                                   'label lies between the moved instructions in the listing (text heuristic only)' % wi))
+                continue
             res.append((num, 'ARTEFACT', 'window %d: the original has our order inside the scheduler window (the moved '
                                          'instructions only moved relative to another window, or an aligner artefact)' % wi))
             continue
@@ -827,6 +851,7 @@ def selftest():
 
 LEVER = {
     'CROSS-BARRIER': 'not the scheduler: IL order. Statement order / named local before the call or branch (S1-S4, C1, Q7)',
+    'CROSS-BARRIER?': 'probably IL order across a call / branch (Q7), not confirmed on the scheduler nodes',
     'REGISTER': 'allocation knock-on (Q5, Q8): tools/regprio.py first',
     'REGISTER+PRE-ORDER': 'statement order (S1, S2, Q9) AND the allocation',
     'PRE-ORDER': 'statement / expression order (S1, S2, Q9)',
