@@ -437,8 +437,6 @@ char* cNetPacketPool::FUN_004f3980(const void* p_data, unsigned int p_size)
 		}
 		*(unsigned short*) (buffer + 4) = sum;
 
-		m_lock = 0;
-		return buffer;
 	}
 
 	m_lock = 0;
