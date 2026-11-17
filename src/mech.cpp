@@ -71,6 +71,18 @@ cAIObject0x445ef0::cAIObject0x445ef0(sObjectDesc* p_desc) : cAIObject(p_desc)
 {
 }
 
+// FUNCTION: LEGORACERS2 0x445f10
+sVec3* cAIObject::VTable0x54()
+{
+	return &m_unk0x14c;
+}
+
+// FUNCTION: LEGORACERS2 0x445f20
+sQuat* cAIObject::VTable0x58()
+{
+	return &m_unk0x158;
+}
+
 // FUNCTION: LEGORACERS2 0x445f30
 int cAIObject0x445ef0::VTable0x50()
 {

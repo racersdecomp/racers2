@@ -67,6 +67,12 @@ struct sFxCamera {
 
 // Compiler-generated: the maths.h 2 pi initialiser pair (0x471160 thunk, 0x471170).
 
+// FUNCTION: LEGORACERS2 0x471180
+void cFxFlipbook::VTable0x00()
+{
+	m_node = 0;
+}
+
 // FUNCTION: LEGORACERS2 0x471190
 void cFxFlipbook::VTable0x14()
 {
@@ -342,6 +348,12 @@ inline void FUN_inline_FxAdd(sVec3& p_v, float p_x, float p_y, float p_z)
 inline float FUN_inline_FxRand(float p_scale, cRandom* p_rnd)
 {
 	return (p_rnd->m_float1.FUN_inline_Next() - 1.0f) * p_scale;
+}
+
+// FUNCTION: LEGORACERS2 0x4718c0
+void cFxClient::VTable0x10()
+{
+	VTable0x14();
 }
 
 // FUNCTION: LEGORACERS2 0x4718d0
