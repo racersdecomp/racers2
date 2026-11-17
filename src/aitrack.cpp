@@ -556,13 +556,13 @@ static inline void FUN_inline_InitSource(sVertexSource& p_vb, unsigned int p_fla
 {
 	p_vb.FUN_004b5f10(p_flags, p_count, p_texCount, p_align);
 	cMemManager* mm = cMemManager::GetInstance();
-	p_vb.m_data = (char*) mm->Alloc(p_vb.m_count * p_vb.m_stride, "cSourceVertexBuffer");
-	*(unsigned short*) p_vb.m_unk0x1c = 1;
+	p_vb.m_data = (char*) mm->Alloc(p_vb.m_numVertices * p_vb.m_stride, "cSourceVertexBuffer");
+	p_vb.m_owned = 1;
 }
 
 static inline void FUN_inline_FreeSource(sVertexSource& p_vb)
 {
-	if (*(unsigned short*) p_vb.m_unk0x1c && p_vb.m_data) {
+	if (p_vb.m_owned && p_vb.m_data) {
 		cMemManager* mm = cMemManager::GetInstance();
 		mm->Free(p_vb.m_data);
 	}
@@ -656,9 +656,9 @@ void cAIQuad::FUN_004b5a60()
 void sVertexSource::FUN_004b5f10(unsigned int p_flags, short p_count, int p_texCount, int p_align)
 {
 	m_stride = 0;
-	m_count = p_count;
+	m_numVertices = p_count;
 	m_texCount = p_texCount;
-	m_flags = p_flags;
+	m_format = p_flags;
 	if (p_flags & 1) {
 		m_positionOffset = 0;
 		m_stride = 12;

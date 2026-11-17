@@ -66,26 +66,26 @@ void cVertexBuffer::FUN_004e9540()
 int cVertexBuffer::FUN_004e9560(int p_flags, int p_count, int p_texCount, int p_dynamic)
 {
 	m_stride = 0;
-	m_unk0x22 = p_count;
+	m_numVertices = p_count;
 	m_texCount = p_texCount;
-	m_unk0x20 = p_flags;
+	m_format = p_flags;
 
 	if (p_flags & 1) {
-		m_unk0x08 = 0;
+		m_positionOffset = 0;
 		m_stride = 0xc;
 	}
 
 	m_stride = (m_stride + 3) & ~3;
 
 	if (p_flags & 2) {
-		m_unk0x0c = m_stride;
+		m_normalOffset = m_stride;
 		m_stride += 0xc;
 	}
 
 	m_stride = (m_stride + 3) & ~3;
 
 	if (p_flags & 0x14) {
-		m_unk0x10 = m_stride;
+		m_diffuseOffset = m_stride;
 		m_stride += 4;
 	}
 
@@ -93,7 +93,7 @@ int cVertexBuffer::FUN_004e9560(int p_flags, int p_count, int p_texCount, int p_
 
 	if (p_flags & 8) {
 		if (p_texCount > 0) {
-			m_unk0x14 = m_stride;
+			m_texCoordOffset = m_stride;
 			m_stride += p_texCount * 8;
 		}
 	}
@@ -131,26 +131,26 @@ sD3DVertexBuffer* cDisplay::FUN_004e9640(int p_flags, int p_count, int p_texCoun
 int cVertexBuffer::FUN_004e96a0(sD3DVertexBuffer* p_entry, int p_flags, int p_count, int p_texCount, int p_dynamic)
 {
 	m_stride = 0;
-	m_unk0x22 = p_count;
+	m_numVertices = p_count;
 	m_texCount = p_texCount;
-	m_unk0x20 = p_flags;
+	m_format = p_flags;
 
 	if (p_flags & 1) {
-		m_unk0x08 = 0;
+		m_positionOffset = 0;
 		m_stride = 0xc;
 	}
 
 	m_stride = (m_stride + 3) & ~3;
 
 	if (p_flags & 2) {
-		m_unk0x0c = m_stride;
+		m_normalOffset = m_stride;
 		m_stride += 0xc;
 	}
 
 	m_stride = (m_stride + 3) & ~3;
 
 	if (p_flags & 0x14) {
-		m_unk0x10 = m_stride;
+		m_diffuseOffset = m_stride;
 		m_stride += 4;
 	}
 
@@ -158,7 +158,7 @@ int cVertexBuffer::FUN_004e96a0(sD3DVertexBuffer* p_entry, int p_flags, int p_co
 
 	if (p_flags & 8) {
 		if (p_texCount > 0) {
-			m_unk0x14 = m_stride;
+			m_texCoordOffset = m_stride;
 			m_stride += p_texCount * 8;
 		}
 	}
@@ -253,9 +253,9 @@ inline int FUN_inline_TexCount(sVertexSource* p_source)
 // FUNCTION: LEGORACERS2 0x4e9960
 void cVertexBuffer::FUN_004e9960(sVertexSource* p_source, int p_first)
 {
-	if (FUN_004e9770(p_first, p_source->m_count, 1, 0) == 1) {
-		if (p_source->m_flags == VTable0x28() && FUN_inline_TexCount(p_source) == VTable0x34()) {
-			int size = p_source->m_stride * p_source->m_count;
+	if (FUN_004e9770(p_first, p_source->m_numVertices, 1, 0) == 1) {
+		if (p_source->m_format == VTable0x28() && FUN_inline_TexCount(p_source) == VTable0x34()) {
+			int size = p_source->m_stride * p_source->m_numVertices;
 			char* source = p_source->m_data;
 			void* destination = VTable0x38(p_first);
 			MemCopy(destination, source, size);
@@ -264,7 +264,7 @@ void cVertexBuffer::FUN_004e9960(sVertexSource* p_source, int p_first)
 		}
 
 		int texCount = p_source->m_texCount;
-		int flags = VTable0x28() & p_source->m_flags;
+		int flags = VTable0x28() & p_source->m_format;
 
 		if (texCount > VTable0x34()) {
 			texCount = VTable0x34();
@@ -273,7 +273,7 @@ void cVertexBuffer::FUN_004e9960(sVertexSource* p_source, int p_first)
 		VTable0x4c(p_first);
 		p_source->m_cursor = p_source->m_data;
 
-		for (int n = p_source->m_count; n > 0; n--) {
+		for (int n = p_source->m_numVertices; n > 0; n--) {
 			if (flags & 1) {
 				VTable0x78(p_source->m_positionOffset + p_source->m_cursor);
 			}

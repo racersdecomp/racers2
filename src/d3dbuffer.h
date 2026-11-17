@@ -142,17 +142,44 @@ struct sVertexSource {
 	int m_texCoordOffset;       // 0x0c
 	int m_stride;               // 0x10
 	int m_texCount;             // 0x14
-	unsigned short m_flags;     // 0x18
-	unsigned short m_count;     // 0x1a
-	char m_unk0x1c[4];
+	unsigned short m_format;    // 0x18 flags passed to the layout
+	unsigned short m_numVertices; // 0x1a
+	unsigned short m_owned;     // 0x1c m_data was allocated by the buffer
+	unsigned short m_unk0x1e;   // 0x1e
 	char* m_data;               // 0x20
 	char* m_cursor;             // 0x24
 };
 
+// The vertex data of a vertex buffer object: sVertexSource as cVertexBuffer's base at +0x08. Evidence:
+// the inlined cVertexBuffer destructor in 0x4ab470 converts `this ? this + 8 : 0` and then frees m_data
+// when owned (this base's destructor, written there by hand: see display.cpp); the constructor 0x4abde0
+// stores the layout of format 0xb (position, normal, one texture set, stride 0x20) before the vtable.
+struct sVertexBufferData : public sVertexSource {
+	sVertexBufferData()
+	{
+		m_owned = 0;
+		m_numVertices = 0;
+		m_texCount = 1;
+		m_format = 0xb;
+		m_positionOffset = 0;
+		m_normalOffset = 0xc;
+		m_texCoordOffset = 0x18;
+		m_stride = 0x20;
+		m_data = 0;
+	}
+};
+
+// The dword at +0x04 of a vertex buffer object (never set by the constructor). In the original this is
+// probably the data of an abstract interface base (model.h cVertexBufferView: vtable + this dword) whose
+// vtable store the compiler dropped (UNVERIFIED); a plain base gives the same layout.
+struct sVertexBufferHead {
+	int m_unk0x04; // 0x04
+};
+
 // Vertex buffer object, 0x50 bytes. The class has 37 virtual functions; slots 8 and up belong to
-// a base class that is not decompiled (0x4ab5xx).
+// a base class that is not decompiled (0x4ab5xx). The vertex data 0x08-0x2f is the base sVertexBufferData.
 // VTABLE: LEGORACERS2 0x535488
-class cVertexBuffer {
+class cVertexBuffer : public sVertexBufferHead, public sVertexBufferData {
 public:
 	cVertexBuffer(); // 0x4abde0
 
@@ -174,7 +201,7 @@ public:
 	virtual int VTable0x3c();                               // 0x4ab5e0: offset of the position
 	virtual int VTable0x40();                               // 0x4ab5f0: offset of the normal
 	// FUNCTION: LEGORACERS2 0x49a6a0 FOLDED
-	virtual int VTable0x44() { return m_unk0x10; }          // 0x49a6a0 (the same body as cLR2App::VTable0x34)
+	virtual int VTable0x44() { return m_diffuseOffset; }    // 0x49a6a0 (the same body as cLR2App::VTable0x34)
 	virtual int VTable0x48();                               // 0x4ab600: offset of the texture coordinates
 	virtual void VTable0x4c(int p_index);                   // 0x4ab610: select the current vertex
 	virtual void VTable0x50();                              // 0x4ab630: advance the current vertex
@@ -198,19 +225,7 @@ public:
 	int FUN_004e9560(int p_flags, int p_count, int p_texCount, int p_dynamic);
 	int FUN_004e96a0(sD3DVertexBuffer* p_entry, int p_flags, int p_count, int p_texCount, int p_dynamic);
 
-	int m_unk0x04;                      // 0x04
-	int m_unk0x08;                      // 0x08
-	int m_unk0x0c;                      // 0x0c
-	int m_unk0x10;                      // 0x10
-	int m_unk0x14;                      // 0x14
-	int m_stride;                       // 0x18
-	int m_texCount;                     // 0x1c
-	unsigned short m_unk0x20;           // 0x20
-	unsigned short m_unk0x22;           // 0x22
-	unsigned short m_unk0x24;           // 0x24
-	short m_pad0x26;                    // 0x26
-	char* m_data;                       // 0x28
-	char* m_cursor;                     // 0x2c current vertex
+	// 0x04: sVertexBufferHead; 0x08-0x2f: sVertexBufferData (m_cursor = current vertex)
 	sD3DVertexBuffer* m_entry;          // 0x30
 	char* m_savedData;                  // 0x34
 	int m_savedStride;                  // 0x38
