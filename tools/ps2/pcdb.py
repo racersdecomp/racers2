@@ -115,6 +115,9 @@ def main():
         f.update(callees=[], strings=[], consts=[], vtables=[], data=[], name=names.get(ad, f["gname"]),
                  unit=units.get(ad), library=ad in lib)
         for ins in md.disasm(code, ad):
+            if ins.id == x86.X86_INS_RET:
+                f["retn"] = ins.operands[0].imm if ins.operands else 0
+                continue
             if ins.id == x86.X86_INS_CALL and ins.operands and ins.operands[0].type == x86.X86_OP_IMM:
                 f["callees"].append(resolve(ins.operands[0].imm))
                 continue
