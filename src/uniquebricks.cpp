@@ -217,8 +217,8 @@ int cUniqueBricks::FUN_00404450(char** p_cursor, char* p_end, sBrickInfo* p_out,
 		}
 
 		p_out->m_scale = scale;
-		p_out->m_ori = ori;
 		p_out->m_offset = (sign * offset) * sign;
+		p_out->m_ori = ori;
 		*p_cursor += 2;
 	}
 	else {

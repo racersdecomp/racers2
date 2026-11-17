@@ -625,8 +625,8 @@ void cWaterFall::FUN_004cf740()
 // FUNCTION: LEGORACERS2 0x4cf900
 void cWaterFall::FUN_004cf900()
 {
-	int i = 0;
 	sUnk0x67a318Node** slot = m_splash;
+	int i = 0;
 	float segments = (float) (m_numPoints - 2);
 	float scale = (m_desc.m_scale * 0.5f) + 0.5f;
 	if (0 < m_numSplash) {
