@@ -4,6 +4,7 @@
 #include "factoryrefs.h"
 #include "maths.h"
 #include "profile.h"
+#include "vec3init.h"
 
 // Unit 0x463b60 - 0x4654b0. 0x463b60 / 0x463b70 are the maths.h initialiser; the following
 // 5-byte-thunk + initialiser pairs (0x463b80 ... 0x463ca0) are dynamic initialisers of the globals
@@ -35,6 +36,38 @@ static sUnk0x44e420Desc g_unk0x570d00(0, 5, 0, 0, 0, g_unk0x570d68);
 
 // GLOBAL: LEGORACERS2 0x570cf8
 static sColor g_unk0x570cf8(0x96, 0x96, 0x96, 0xff);
+
+// The two lights of the builder scene. The original builds each colour and the direction as a by-value
+// temporary (stack stores, then copies) and hands them to an inline constructor, so the table gets the
+// dynamic initialiser 0x463ca0 (compiler-generated, paired by tools/initpairs.py; same shape as the car
+// builder's lights 0x4677c0 in carbuilderscreen.cpp).
+struct sCharLightVec4 : public sVec4 {
+	sCharLightVec4(float p_x, float p_y, float p_z, float p_w)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+		m_w = p_w;
+	}
+};
+
+struct sCharLight : public sUnk0x570d88 {
+	sCharLight(const sVec4& p_a, const sVec4& p_b, const sVec4& p_c, const sVec3& p_dir)
+	{
+		*(sVec4*) &m_diffuse = p_a;
+		*(sVec4*) &m_specular = p_b;
+		*(sVec4*) &m_ambient = p_c;
+		*(sVec3*) &m_direction = p_dir;
+	}
+};
+
+// GLOBAL: LEGORACERS2 0x570d88
+static sCharLight g_unk0x570d88[2] = {
+	sCharLight(sCharLightVec4(0.5f, 0.5f, 0.5f, 1.0f), sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f),
+		sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec3Init(1.0f, -1.0f, 0.0f)),
+	sCharLight(sCharLightVec4(0.7f, 0.7f, 0.7f, 1.0f), sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f),
+		sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec3Init(-1.0f, 1.0f, -1.0f))
+};
 
 // The rows and items of the character builder menu (cCharBuilder::FUN_00464840).
 // GLOBAL: LEGORACERS2 0x544b98
@@ -646,44 +679,6 @@ void cCharBuilder::FUN_00464a60()
 	}
 }
 
-// The two lights of the builder scene. The dynamic initialiser at 0x463ca0 (537 bytes, no FUNCTION
-// annotation) fills the table: light 0 diffuse (.5,.5,.5,1), specular and ambient (1,1,1,1), direction
-// (1,-1,0); light 1 diffuse (.7,.7,.7,1), same specular/ambient, direction (-1,1,-1).
-struct sUnk0x570d88Table {
-	sUnk0x570d88Table();
-	sUnk0x570d88 m_light[2];
-};
-
-sUnk0x570d88Table::sUnk0x570d88Table()
-{
-	for (int i = 0; i < 2; i++) {
-		m_light[i].m_diffuse.m_w = 1.0f;
-		m_light[i].m_specular.m_x = 1.0f;
-		m_light[i].m_specular.m_y = 1.0f;
-		m_light[i].m_specular.m_z = 1.0f;
-		m_light[i].m_specular.m_w = 1.0f;
-		m_light[i].m_ambient.m_x = 1.0f;
-		m_light[i].m_ambient.m_y = 1.0f;
-		m_light[i].m_ambient.m_z = 1.0f;
-		m_light[i].m_ambient.m_w = 1.0f;
-	}
-	m_light[0].m_diffuse.m_x = 0.5f;
-	m_light[0].m_diffuse.m_y = 0.5f;
-	m_light[0].m_diffuse.m_z = 0.5f;
-	m_light[0].m_direction.m_x = 1.0f;
-	m_light[0].m_direction.m_y = -1.0f;
-	m_light[0].m_direction.m_z = 0.0f;
-	m_light[1].m_diffuse.m_x = 0.7f;
-	m_light[1].m_diffuse.m_y = 0.7f;
-	m_light[1].m_diffuse.m_z = 0.7f;
-	m_light[1].m_direction.m_x = -1.0f;
-	m_light[1].m_direction.m_y = 1.0f;
-	m_light[1].m_direction.m_z = -1.0f;
-}
-
-// GLOBAL: LEGORACERS2 0x570d88
-static sUnk0x570d88Table g_unk0x570d88Table;
-
 // FUNCTION: LEGORACERS2 0x464aa0
 void cCharBuilder::FUN_00464aa0()
 {
@@ -692,7 +687,7 @@ void cCharBuilder::FUN_00464aa0()
 	}
 	((cUnk0x429220*) m_unk0x272c)->m_ambient = g_unk0x570cf8;
 	((cUnk0x429220*) m_unk0x272c)->FUN_004bedb0();
-	sUnk0x570d88* l = g_unk0x570d88Table.m_light;
+	sUnk0x570d88* l = g_unk0x570d88;
 	int i = 0;
 	for (; (int) &l->m_direction < (int) g_unk0x570e08; l++, i++) {
 		if (m_unk0x273c[i] == -1) {

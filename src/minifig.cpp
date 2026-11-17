@@ -1,4 +1,5 @@
 #include "minifig.h"
+#include "descinit.h"
 #include "camerarig.h"
 
 
@@ -67,73 +68,40 @@ sMiniFigDesc::sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const sN
 	m_unk0x4c = FUN_inline_NameData(p_name);
 }
 
-sMiniFigBodyDesc::sMiniFigBodyDesc(const char* p_skn, const char* p_bsb, const char* p_md2)
-	: m_skn(p_skn)
-{
-	FUN_inline_Bsb() = sFileName(p_bsb);
-	m_flags = 0;
-	m_name = sName24("NoName");
-	m_parentName = sName24(g_unk0x553888);
-	m_placement.m_pos.m_x = 0.0f;
-	m_placement.m_pos.m_y = 0.0f;
-	m_placement.m_pos.m_z = 0.0f;
-	m_placement.m_rot.m_x = 0.0f;
-	m_placement.m_rot.m_y = 0.0f;
-	m_placement.m_rot.m_z = 0.0f;
-	m_placement.m_rot.m_w = 1.0f;
-	m_placement.m_unk0x1c = 0.5f;
-	m_placement.m_unk0x20 = 0.2f;
-	m_placement.m_unk0x24 = 0.0f;
-	((float*) m_unk0x5c)[0] = 100.0f;
-	((float*) m_unk0x60)[0] = 0.01f;
-	((float*) m_unk0x60)[1] = 0.01f;
-	((float*) m_unk0x60)[2] = 0.01f;
-	m_model = sFileName(p_md2);
-	m_mobileFlags = 1;
-}
-
-sMiniFigHeadDesc::sMiniFigHeadDesc(const char* p_md2)
-{
-	m_flags = 2;
-	m_name = sName24("MiniFigHead");
-	m_parentName = sName24(g_unk0x553888);
-	m_placement.m_pos.m_x = 0.0f;
-	m_placement.m_pos.m_y = 0.0f;
-	m_placement.m_pos.m_z = 0.0f;
-	m_placement.m_rot.m_x = 0.0f;
-	m_placement.m_rot.m_y = 0.0f;
-	m_placement.m_rot.m_z = 0.0f;
-	m_placement.m_rot.m_w = 1.0f;
-	m_placement.m_unk0x1c = 0.5f;
-	m_placement.m_unk0x20 = 0.5f;
-	m_placement.m_unk0x24 = 0.0f;
-	((float*) m_unk0x5c)[0] = 1.0f;
-	((float*) m_unk0x60)[0] = 1.0f;
-	((float*) m_unk0x60)[1] = 1.0f;
-	((float*) m_unk0x60)[2] = 1.0f;
-	m_model = sFileName(p_md2);
-	m_mobileFlags = 1;
-}
-
-// Initialisers 0x44e4c0 (body), 0x44e6b0 (head), 0x44e850 (alien body) and 0x44ea40 (rama body). The
-// original builds these through stack temporaries; the values are the same.
+// Initialisers 0x44e4c0 (body), 0x44e6b0 (head), 0x44e850 (alien body) and 0x44ea40 (rama body). Built
+// from by-value temporaries as the original does (descinit.h).
 // GLOBAL: LEGORACERS2 0x56f020
-sMiniFigBodyDesc g_unk0x56f020 = sMiniFigBodyDesc("game data\\characters\\bodies\\models\\minifig body.skn",
-	"game data\\characters\\bodies\\models\\minifig body.bsb",
-	"game data\\characters\\bodies\\models\\minifig body.md2");
+sBodyDescInit g_unk0x56f020 = sBodyDescInit(
+	sMobileDescInit(sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)),
+		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+			0.5f, 0.2f, 0.0f), 100.0f, sDescVec3(0.01f, 0.01f, 0.01f)),
+		sDescFileName("game data\\characters\\bodies\\models\\minifig body.md2"), 1),
+	sDescFileName("game data\\characters\\bodies\\models\\minifig body.bsb"),
+	sDescFileName("game data\\characters\\bodies\\models\\minifig body.skn"));
 
 // GLOBAL: LEGORACERS2 0x56f530
-sMiniFigHeadDesc g_unk0x56f530 = sMiniFigHeadDesc("game data\\characters\\heads\\models\\alexis.md2");
+sMobileDescBitsInit g_unk0x56f530 = sMobileDescBitsInit(sObjectDescHeader(2, sName24("MiniFigHead"), sName24(g_unk0x553888)),
+	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sDescFileName("game data\\characters\\heads\\models\\alexis.md2"), 1);
 
 // GLOBAL: LEGORACERS2 0x56ed10
-sMiniFigBodyDesc g_unk0x56ed10 = sMiniFigBodyDesc("game data\\aliens\\alien bodies\\models\\alien body.skn",
-	"game data\\aliens\\alien bodies\\models\\alien body.bsb",
-	"game data\\aliens\\alien bodies\\models\\alien body.md2");
+sBodyDescInit g_unk0x56ed10 = sBodyDescInit(
+	sMobileDescInit(sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)),
+		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+			0.5f, 0.2f, 0.0f), 100.0f, sDescVec3(0.01f, 0.01f, 0.01f)),
+		sDescFileName("game data\\aliens\\alien bodies\\models\\alien body.md2"), 1),
+	sDescFileName("game data\\aliens\\alien bodies\\models\\alien body.bsb"),
+	sDescFileName("game data\\aliens\\alien bodies\\models\\alien body.skn"));
 
 // GLOBAL: LEGORACERS2 0x56f218
-sMiniFigBodyDesc g_unk0x56f218 = sMiniFigBodyDesc("game data\\ramas\\rama bodies\\models\\rama body.skn",
-	"game data\\ramas\\rama bodies\\models\\rama body.bsb",
-	"game data\\ramas\\rama bodies\\models\\rama body.md2");
+sBodyDescInit g_unk0x56f218 = sBodyDescInit(
+	sMobileDescInit(sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)),
+		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+			0.5f, 0.2f, 0.0f), 100.0f, sDescVec3(0.01f, 0.01f, 0.01f)),
+		sDescFileName("game data\\ramas\\rama bodies\\models\\rama body.md2"), 1),
+	sDescFileName("game data\\ramas\\rama bodies\\models\\rama body.bsb"),
+	sDescFileName("game data\\ramas\\rama bodies\\models\\rama body.skn"));
 
 // FUNCTION: LEGORACERS2 0x44ec20
 cMiniFigPart::cMiniFigPart(sSkeletonDesc* p_desc) : cSkelMobile(p_desc), m_unk0x39c(0)
@@ -163,17 +131,17 @@ void cMiniFig::FUN_004a2f10()
 
 		sMiniFigBodyDesc* desc;
 		if (m_unk0x90 == -1) {
-			desc = &g_unk0x56ed10;
+			desc = (sMiniFigBodyDesc*) &g_unk0x56ed10;
 			m_unk0x80 = 1;
 			m_unk0x90 = 0;
 		}
 		else if (m_unk0x90 == -2) {
-			desc = &g_unk0x56f218;
+			desc = (sMiniFigBodyDesc*) &g_unk0x56f218;
 			m_unk0x80 = 2;
 			m_unk0x90 = 0;
 		}
 		else {
-			desc = &g_unk0x56f020;
+			desc = (sMiniFigBodyDesc*) &g_unk0x56f020;
 			m_unk0x80 = 0;
 		}
 
@@ -182,7 +150,7 @@ void cMiniFig::FUN_004a2f10()
 		m_unk0x64->m_flags |= 0x400000;
 		sFileName model = *db->FUN_0044d870(m_unk0x84, m_unk0x80);
 		g_unk0x56f530.m_model = model;
-		m_unk0x68 = (cMiniFigPart*) new cUnk0x5308d0(8, &g_unk0x56f530);
+		m_unk0x68 = (cMiniFigPart*) new cUnk0x5308d0(8, (sGeneralMobileDesc*) &g_unk0x56f530);
 		m_unk0x68->m_flags |= 0x400000;
 		m_unk0x64->FUN_004c2770(70.0f);
 		m_unk0xd8 = -1;

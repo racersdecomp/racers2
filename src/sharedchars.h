@@ -34,8 +34,8 @@ struct sUnk0x56e2a0 {
 	char m_unk0x00[0xf0];
 };
 
-struct sMechBodyDesc;
-extern sMechBodyDesc g_unk0x56e2a0; // the blue mech body description (mech.cpp, 0x56e2a0)
+struct sBodyDescInit;
+extern sBodyDescInit g_unk0x56e2a0; // the blue mech body description (mech.cpp, 0x56e2a0)
 
 // Second object kind, 0x2a4 bytes (constructor 0x4c1ee0): cSkeleton (skeleton.h).
 typedef cSkeleton cStaticChar;
