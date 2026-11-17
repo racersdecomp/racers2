@@ -1077,9 +1077,10 @@ void sUnk0x554474::FUN_0040e8e0(int p_a)
 			return;
 		}
 		g_unk0x53e3c0->m_unk0x08 = 7;
+		int v = g_unk0x53e3c0->m_unk0x0c;
 		g_unk0x554450 = 2;
 		g_unk0x554454 = 0;
-		g_unk0x554458 = g_unk0x53e3c0->m_unk0x0c;
+		g_unk0x554458 = v;
 		return;
 	}
 	g_unk0x554450 = 2;

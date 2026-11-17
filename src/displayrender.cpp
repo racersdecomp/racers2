@@ -238,6 +238,13 @@ int cDisplay::VTable0x0a8()
 	return m_unk0xc6268 > 0;
 }
 
+// Vertex of a primitive (the original reaches the vertices through an inline accessor: these sites exhaust the
+// nested inline share of sPrimitive's constructor, so its vertex array is built by the vector constructor iterator).
+static inline sPrimVertex& PrimVertex(sPrimitive& p_prim, int p_index)
+{
+	return p_prim.m_vertices[p_index];
+}
+
 // FUNCTION: LEGORACERS2 0x4dc9b0
 int cDisplay::VTable0x020(int p_flags)
 {
@@ -260,35 +267,35 @@ int cDisplay::VTable0x020(int p_flags)
 			SetRenderState(D3DRS_STENCILENABLE, 0);
 		}
 		float z = m_unk0x780;
-		prim.m_vertices[0].m_z = z;
-		prim.m_vertices[1].m_z = z;
-		prim.m_vertices[2].m_z = z;
-		prim.m_vertices[3].m_z = z;
+		PrimVertex(prim, 0).m_z = z;
+		PrimVertex(prim, 1).m_z = z;
+		PrimVertex(prim, 2).m_z = z;
+		PrimVertex(prim, 3).m_z = z;
 		float width = (float) (int) desc.Width;
 		float height = (float) (int) desc.Height;
-		prim.m_vertices[0].m_colour = 0xff000000;
-		prim.m_vertices[1].m_colour = 0xff000000;
-		prim.m_vertices[2].m_colour = 0xff000000;
-		prim.m_vertices[3].m_colour = 0xff000000;
+		PrimVertex(prim, 0).m_colour = 0xff000000;
+		PrimVertex(prim, 1).m_colour = 0xff000000;
+		PrimVertex(prim, 2).m_colour = 0xff000000;
+		PrimVertex(prim, 3).m_colour = 0xff000000;
 		prim.m_type = 6;
-		prim.m_vertices[1].m_x = width;
-		prim.m_vertices[3].m_x = width;
-		prim.m_vertices[2].m_y = height;
-		prim.m_vertices[3].m_y = height;
+		PrimVertex(prim, 1).m_x = width;
+		PrimVertex(prim, 3).m_x = width;
+		PrimVertex(prim, 2).m_y = height;
+		PrimVertex(prim, 3).m_y = height;
 		prim.m_blend = 0;
-		prim.m_vertices[0].m_x = 0.0f;
-		prim.m_vertices[2].m_x = 0.0f;
-		prim.m_vertices[0].m_y = 0.0f;
-		prim.m_vertices[1].m_y = 0.0f;
+		PrimVertex(prim, 0).m_x = 0.0f;
+		PrimVertex(prim, 2).m_x = 0.0f;
+		PrimVertex(prim, 0).m_y = 0.0f;
+		PrimVertex(prim, 1).m_y = 0.0f;
 		prim.m_texture = -1;
-		prim.m_vertices[0].m_u = 0.0f;
-		prim.m_vertices[1].m_u = 0.0f;
-		prim.m_vertices[2].m_u = 0.0f;
-		prim.m_vertices[3].m_u = 0.0f;
-		prim.m_vertices[0].m_v = 0.0f;
-		prim.m_vertices[1].m_v = 0.0f;
-		prim.m_vertices[2].m_v = 0.0f;
-		prim.m_vertices[3].m_v = 0.0f;
+		PrimVertex(prim, 0).m_u = 0.0f;
+		PrimVertex(prim, 1).m_u = 0.0f;
+		PrimVertex(prim, 2).m_u = 0.0f;
+		PrimVertex(prim, 3).m_u = 0.0f;
+		PrimVertex(prim, 0).m_v = 0.0f;
+		PrimVertex(prim, 1).m_v = 0.0f;
+		PrimVertex(prim, 2).m_v = 0.0f;
+		PrimVertex(prim, 3).m_v = 0.0f;
 		VTable0x140(&prim);
 		VTable0x098(1);
 		VTable0x124(8);

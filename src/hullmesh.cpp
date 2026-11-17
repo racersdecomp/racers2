@@ -74,11 +74,12 @@ int cUnk0x4fb040::FUN_004fb240(void* p_a, sTriCell* p_cell, int p_arg)
 	int hit = 0;
 	unsigned short* node = (unsigned short*) (p_cell->m_pool + p_cell->m_first);
 	while (node != p_cell->m_end) {
-		if (m_tris[node[0]].FUN_0050c410(p_a, p_arg)) {
+		int i = node[0];
+		if (m_tris[i].FUN_0050c410(p_a, p_arg)) {
 			hit = 1;
 		}
 
-		node = (unsigned short*) (p_cell->m_pool + node[1]);
+		node = (unsigned short*) (node[1] + p_cell->m_pool);
 	}
 
 	return hit;
