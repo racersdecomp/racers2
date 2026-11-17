@@ -988,10 +988,12 @@ def main():
 			base_ref = args.base or git('merge-base', 'HEAD', 'integration')
 			base_sha = git('rev-parse', base_ref + '^{commit}')
 			scope = None
+			data_scope = None
 			hdr_full = False
 			bdir = os.path.join(ROOT, 'build')
 			if args.quick:
 				scope, cpp, hdr = quick_scope(base_sha)
+				data_scope = set(scope or ())
 				if hdr:
 					# a header edit can flip file-context ties (G10) in units nobody touched: compare EVERYTHING
 					hdr_full = True
@@ -1029,6 +1031,11 @@ def main():
 			with stage('sizecheck s (full original extent)'):
 				check_s(bdir, cur_json, scope)
 			check_f(base_sha, cur_json, args.notes, args.all_low)
+			with stage('data check'):
+				# 2026-11-16: check_data was defined (dv1) but never called; b56 found the gap
+				# only functions at 100%: below that, misaligned instructions pair unrelated operands (noise)
+				cur100 = {a for a, v in load_funcs(cur_json).items() if v[1] >= 1.0}
+				check_data(bdir, (data_scope if data_scope is not None else branch_functions(base_sha)) & cur100)
 			try:
 				with stage('order check'):
 					check_order(base_sha, cur_json)
