@@ -23,6 +23,7 @@ import struct
 import sys
 
 GAME_END = 0x519E90
+FUZZY_MIN = 0.5     # shape similarity floor of the near-miss pass (LR2_INITPAIRS_EXACT=1: exact shapes only)
 DELETING = re.compile(rb'\xf6\x44\x24\x08\x01\x74.\x56\xe8....\x83\xc4\x04', re.S)
 ADJUSTOR = re.compile(rb'^(\x83[\xe9\xc1].|\x81[\xe9\xc1]....|\x8b\x4c\x24\x04(\x83[\xe9\xc1].|\x81[\xe9\xc1]....)\x89\x4c\x24\x04)\xe9....$',
                       re.S)
@@ -147,7 +148,7 @@ def run(cmp, decode):
             continue
         a = e.recomp_addr
         sz = e.any_size(ImageId.RECOMP)
-        if a is None or not sz or sz > 4096:
+        if a is None or not sz or sz > 16384:
             continue
         nm = e.get('symbol') or e.name or ''
         recomp.append((a, sz, nm))
@@ -172,7 +173,43 @@ def run(cmp, decode):
     rmeta = [m for m in rmeta if m[3] != (('jmp', 'T'),)]       # incremental-link thunks: not functions of ours
     rl = [m[0] for m in rmeta]
     pairs = []
+    fuzzy = []
     used_o, used_r = set(), set()
+    # adjustor thunks first, by TARGET (ns3): `sub ecx, N ; jmp F` pairs with ours of the same prefix jumping to our
+    # partner of F. Shape order alone pairs the wrong one when a gap holds two thunks of one adjustment (0x486a80).
+    def adj_parts(binf, a, n):
+        try:
+            b = binf.read(a, n)
+        except Exception:
+            return None
+        for k in range(min(n, 14), 4, -1):
+            if ADJUSTOR.match(b[:k]):
+                return b[:k - 5], (a + k + struct.unpack('<i', b[k - 4:k])[0]) & 0xffffffff
+        return None
+    rby = {}
+    for a, sz, nm, key in rmeta:
+        if len(key) <= 4 and sz <= 16:
+            p = adj_parts(cmp.recomp_bin, a, sz)
+            if p:
+                rby.setdefault((p[0], p[1]), []).append((a, sz, nm))
+    nadj = 0
+    for o in sorted(groups.get('adjustor', ())):
+        if o not in ometa:
+            continue
+        p = adj_parts(cmp.orig_bin, o, sizes[o])
+        if not p:
+            continue
+        t = db.get(ImageId.ORIG, p[1], exact=True)
+        if t is None or not t.matched or not t.recomp_addr:
+            continue
+        for r, rsz, nm in rby.get((p[0], t.recomp_addr), ()):
+            if r not in used_r:
+                used_o.add(o)
+                used_r.add(r)
+                pairs.append((o, r, rsz, nm))
+                nadj += 1
+                break
+    _log('adjustors paired by target: %d' % nadj)
     skipped = 0
     # per gap between two consecutive matched functions: align that gap's candidates only (a unit of ours that the
     # original lacks, or the reverse, can then not shift the pairing of another unit)
@@ -192,7 +229,34 @@ def run(cmp, decode):
         ok = [ometa[a] for a in ol[i1:i2]]
         rk = [rmeta[j][3] for j in range(j1, j2)]
         sm = difflib.SequenceMatcher(None, ok, rk, autojunk=False)
+        if os.environ.get('LR2_INITPAIRS_GAPS'):
+            _log('gap orig %x..%x [%s] ours %x..%x [%s] ops %s' % (
+                olo, ohi, ' '.join('%x:%d' % (a, len(ometa[a])) for a in ol[i1:i2]), rlo, rhi,
+                ' '.join('%x:%d' % (rmeta[j][0], len(rmeta[j][3])) for j in range(j1, j2)),
+                [(t, x1, x2, y1, y2) for t, x1, x2, y1, y2 in sm.get_opcodes() if t != 'equal']))
         for tag, a1, a2, b1, b2 in sm.get_opcodes():
+            if tag == 'replace' and not os.environ.get('LR2_INITPAIRS_EXACT'):
+                # near-miss fallback (ns3): an initialiser whose code differs a little (register choice, inline cut)
+                # has no equal shape; pair it in order, 1:1, with the first remaining candidate of this replaced run
+                # whose shape is similar enough. reccmp then scores it like any function (below 100% when it differs).
+                nxt = b1
+                for a in range(a1, a2):
+                    o = ol[i1 + a]
+                    if o in used_o or len(ok[a]) < 8:
+                        continue
+                    for b in range(nxt, b2):
+                        r, rsz, nm, rkey = rmeta[j1 + b]
+                        if r in used_r or not (0.5 <= len(rkey) / float(len(ok[a])) <= 2.0):
+                            continue
+                        if difflib.SequenceMatcher(None, ok[a], rkey, autojunk=False).ratio() < FUZZY_MIN:
+                            continue
+                        used_o.add(o)
+                        used_r.add(r)
+                        pairs.append((o, r, rsz, nm))
+                        fuzzy.append((o, r))
+                        nxt = b + 1
+                        break
+                continue
             if tag != 'equal':
                 continue
             for d in range(a2 - a1):
@@ -203,6 +267,7 @@ def run(cmp, decode):
                 used_o.add(o)
                 used_r.add(r)
                 pairs.append((o, r, rsz, nm))
+    _log('near-miss pairs (shape ratio >= %.2f): %d' % (FUZZY_MIN, len(fuzzy)))
     off = skipped
 
     _log('aligned %d, gaps skipped (anchor inversion) %d' % (len(pairs), off))

@@ -46,3 +46,6 @@ cUnk0x5364c0* FUN_004c1d30()
 }
 
 // 0x4c1d70: atexit destructor of g_unk0x67a3e0 (compiler-generated).
+
+// SYNTHETIC: LEGORACERS2 0x4c1ce0
+// cUnk0x5364c0::`scalar deleting destructor'

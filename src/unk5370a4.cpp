@@ -218,3 +218,4 @@ int cUnk0x53709c::VTable0x04(cUnk0x4e7f10* p_skin)
 	}
 	return 1;
 }
+
