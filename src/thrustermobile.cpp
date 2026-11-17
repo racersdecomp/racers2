@@ -29,9 +29,9 @@ cThrusterMobile::~cThrusterMobile()
 static inline sQuat FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
 {
 	sQuat q;
+	q.m_z = p_z; // z first, like the cross product (the original stores and copies z before x, y)
 	q.m_x = p_x;
 	q.m_y = p_y;
-	q.m_z = p_z;
 	q.m_w = p_w;
 	return q;
 }

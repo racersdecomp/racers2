@@ -514,7 +514,7 @@ void cLightning::FUN_004a2f10()
 	delta.m_z -= m_desc.m_start.m_z;
 	if (delta.m_x * delta.m_x + (delta.m_y * delta.m_y + delta.m_z * delta.m_z) < 0.001f) {
 		m_desc.m_end = m_desc.m_start;
-		m_desc.m_end.m_x += 1.0f;
+		m_desc.m_end += FUN_inline_Vec3(1.0f, 0.0f, 0.0f); // y / z self-copies in the original (L3m)
 	}
 
 	for (; i < 2; i++) {

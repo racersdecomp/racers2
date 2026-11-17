@@ -135,4 +135,3 @@ g_unk0x56b950 0x56b950
 g_unk0x56cdb8 0x56cdb8  # w/g12: the Berg's body description (filled by the static initialiser 0x43dee0, not written yet).
 g_unk0x570c54 0x570c54
 sCineSlot::FUN_00479030() -  # Shared bare ret at 0x479030 (annotated elsewhere).
-sUniqueBrickUnk0x28::sUniqueBrickUnk0x28() -  # The four 0x28-byte records of a brick: the shared empty constructor 0x409190 (annotated as sVec2::sVec2 in stubs.cpp).
