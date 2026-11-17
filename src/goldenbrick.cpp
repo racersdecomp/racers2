@@ -275,21 +275,15 @@ void cGoldenBrick::FUN_004aa790()
 	if (m_state && m_unk0x48) {
 		if (FUN_004aa540()) {
 			if (m_fade > 0.0f) {
-				m_unk0x48->m_fade = m_fade;
+				FUN_inline_SetFade(m_unk0x48, m_fade);
 			}
 
 			m_unk0x48->FUN_004a9bd0();
 
-			cUnk0x54& body = *this;
-			sVec3* pos = body.VTable0x14();
-			sVec3 base;
-			base.m_x = pos->m_x;
-			base.m_y = c_unk0x530ecc + pos->m_y;
-			base.m_z = pos->m_z;
-			sVec3 offset;
-			offset.m_x = 0.0f;
-			offset.m_y = 0.0f;
-			offset.m_z = c_unk0x530ec8;
+			cUnk0x54* body = (cUnk0x54*) ((char*) this + 0x58);
+			sVec3 base = *body->VTable0x14();
+			base.m_y = c_unk0x530ecc + base.m_y;
+			sVec3C offset(0.0f, 0.0f, c_unk0x530ec8);
 
 			sMatrix33 matrix;
 			matrix.FUN_004a4d30(&m_rot);
@@ -300,10 +294,9 @@ void cGoldenBrick::FUN_004aa790()
 
 			int i = 0;
 			do {
-				sVec3 shardPos;
-				shardPos.m_x = base.m_x + offset.m_x;
-				shardPos.m_z = base.m_z + offset.m_z;
-				shardPos.m_y = (float) sin(angle) * c_unk0x530ed0 + (offset.m_y + base.m_y);
+				sVec3 shardPos = base;
+				shardPos += offset;
+				shardPos.m_y = (float) sin(angle) * c_unk0x530ed0 + shardPos.m_y;
 
 				sQuat shardRot = q;
 				shardRot.FUN_004a5500(m_tilt);
@@ -313,15 +306,15 @@ void cGoldenBrick::FUN_004aa790()
 					break;
 				}
 
-				sMatrix33 spin;
-				spin.FUN_004a4d30(&m_spin);
-				offset.FUN_004a4e00(spin);
+				matrix.FUN_004a4d30(&m_spin);
+				offset.FUN_004a4e00(matrix);
 				q.FUN_004a5500(m_spin);
 				angle = c_unk0x530ed4 + angle;
 				i++;
 			} while (i < 6);
 
-			FUN_inline_EffectView()->m_unk0x7c->VTable0x00(5, 0, this, g_renderer->FUN_004bdf00(body.VTable0x14()));
+			int group = g_renderer->FUN_004bdf00(body->VTable0x14());
+			FUN_inline_EffectView()->m_unk0x7c->VTable0x00(5, 0, this, group);
 		}
 	}
 }

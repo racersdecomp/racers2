@@ -553,6 +553,12 @@ void cAIController::FUN_00454070()
 	}
 }
 
+// An element of a rotation matrix, returned as a float (the original copies the columns through the FPU).
+static inline float FUN_inline_AIMGet(sMatrix33* p_m, int p_r, int p_c)
+{
+	return p_m->m_m[p_r][p_c];
+}
+
 // Start an avoidance manoeuvre around the car m_target (class 0). Returns 1 if one was started.
 // FUNCTION: LEGORACERS2 0x4541f0
 int cAIController::FUN_004541f0()
@@ -576,9 +582,7 @@ int cAIController::FUN_004541f0()
 	tp.m_z = tp.m_z - carPos->m_z;
 	sMatrix33* matrix = m_car->GetMatrix();
 	sVec3 fwd;
-	fwd.m_x = matrix->m_m[0][2];
-	fwd.m_y = matrix->m_m[1][2];
-	fwd.m_z = matrix->m_m[2][2];
+	fwd.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	sVec3 dir;
 	if (m_state == 1 && m_supervisor->m_count > 0 && m_section != 0) {
 		m_supervisor->FUN_004b67f0(&m_section, &m_quad, (float*) m_car->GetPos(), m_forward, (float*) &dir, 0, fwd);
@@ -589,18 +593,12 @@ int cAIController::FUN_004541f0()
 
 	sVec3 perp;
 	sVec3 up;
-	perp.m_z = g_unk0x52f2f0 - tp.m_x;
 	up.m_x = 0.0f;
 	up.m_y = 1.0f;
 	up.m_z = 0.0f;
-	perp.m_x = tp.m_z - g_unk0x52f2f0;
-	perp.m_y = 0.0f;
+	perp.FUN_inline_Cross(up, tp);
 	perp.FUN_004a4c80();
-	float angle = c_pi * (1.0f / 180.0f);
-	angle = angle * g_unk50;
-	if ((perp.m_z * dir.m_z + perp.m_y * dir.m_y) + perp.m_x * dir.m_x < 0.0f) {
-		angle = -angle;
-	}
+	float angle = (perp.FUN_inline_Dot(dir) < 0.0f) ? -((c_pi * (1.0f / 180.0f)) * g_unk50) : (c_pi * (1.0f / 180.0f)) * g_unk50;
 
 	float scale = gap * 0.5f;
 	scale = scale + 0.5f;
@@ -608,9 +606,9 @@ int cAIController::FUN_004541f0()
 	m_dir = dir;
 	m_state = 2;
 	m_unk0x2a8 = g_unk0x0210;
-	m_input.m_flags |= 1;
-	m_input.m_flags &= 0xfd;
-	m_input.m_flags &= 0xfb;
+	m_input.SetBit0(1);
+	m_input.SetBit1(0);
+	m_input.SetBit2(0);
 	if (m_speed > g_unk30) {
 		if (gap > 0.5f) {
 			m_input.m_flags &= 0xfe;
@@ -631,24 +629,17 @@ int cAIController::FUN_004544a0()
 	int result = 0;
 	sMatrix33* matrix = m_car->GetMatrix();
 	sVec3 fwd;
-	fwd.m_x = matrix->m_m[0][2];
-	fwd.m_y = matrix->m_m[1][2];
-	fwd.m_z = matrix->m_m[2][2];
+	fwd.m_x = FUN_inline_AIMGet(matrix, 0, 2);
+	fwd.m_y = FUN_inline_AIMGet(matrix, 1, 2);
+	fwd.m_z = FUN_inline_AIMGet(matrix, 2, 2);
 	sVec3 diff = *m_target->VTable0x14();
-	sVec3* carPos = m_car->GetPos();
-	diff.m_x = diff.m_x - carPos->m_x;
-	diff.m_y = diff.m_y - carPos->m_y;
-	diff.m_z = diff.m_z - carPos->m_z;
-	sVec3 up;
-	up.m_x = 0.0f;
-	up.m_y = 1.0f;
-	up.m_z = 0.0f;
-	if (FUN_004b73d0(&fwd, &diff, &up) == 0) {
+	diff -= *m_car->GetPos();
+	if (FUN_004b73d0(&fwd, &diff, &sVec3C(0.0f, 1.0f, 0.0f)) == 0) {
 		sMatrix33* targetMatrix = m_target->VTable0x18();
 		sVec3 tf;
-		tf.m_x = targetMatrix->m_m[0][2];
-		tf.m_y = targetMatrix->m_m[1][2];
-		tf.m_z = targetMatrix->m_m[2][2];
+		tf.m_x = FUN_inline_AIMGet(targetMatrix, 0, 2);
+		tf.m_y = FUN_inline_AIMGet(targetMatrix, 1, 2);
+		tf.m_z = FUN_inline_AIMGet(targetMatrix, 2, 2);
 		if (m_forward != 0) {
 			tf.m_x = -tf.m_x;
 			tf.m_y = -tf.m_y;
@@ -659,46 +650,33 @@ int cAIController::FUN_004544a0()
 		negDiff.m_x = -diff.m_x;
 		negDiff.m_y = -diff.m_y;
 		negDiff.m_z = -diff.m_z;
-		up.m_x = 0.0f;
-		up.m_y = 1.0f;
-		up.m_z = 0.0f;
-		if (FUN_004b73d0(&tf, &negDiff, &up) == 0) {
+		if (FUN_004b73d0(&tf, &negDiff, &sVec3C(0.0f, 1.0f, 0.0f)) == 0) {
 			sVec3 tp = *m_target->VTable0x14();
 			float radius = m_target->m_owner->m_unk0x50;
 			float d = FUN_004b7250(&tp, radius);
-			if (d <= 1.0f) {
-				if (d < 0.8f) {
-					return 0;
-				}
-			}
-			else {
+			if (d > 1.0f) {
 				d = 1.0f;
 			}
+			else if (d < 0.8f) {
+				return 0;
+			}
 
-			sVec3 perp;
 			sVec3 axis;
-			perp.m_z = g_unk0x52f2f0 - diff.m_x;
 			axis.m_x = 0.0f;
 			axis.m_y = 1.0f;
 			axis.m_z = 0.0f;
-			perp.m_x = diff.m_z - g_unk0x52f2f0;
-			perp.m_y = 0.0f;
+			sVec3 perp;
+			perp.FUN_inline_Cross(axis, diff);
 			perp.FUN_004a4c80();
-			float angle = c_pi * (1.0f / 180.0f);
-			if (perp.m_z * fwd.m_z + perp.m_y * fwd.m_y + perp.m_x * fwd.m_x < 0.0f) {
-				angle = angle * 90.0f;
-			}
-			else {
-				angle = angle * -90.0f;
-			}
+			float angle = (perp.FUN_inline_Dot(fwd) >= 0.0f) ? (c_pi * (1.0f / 180.0f)) * -90.0f : (c_pi * (1.0f / 180.0f)) * 90.0f;
 
-			FUN_004a5d20(&fwd, &axis, d * 0.5f * angle, 0);
+			FUN_004a5d20(&fwd, &axis, (d * 0.5f) * angle, 0);
 			m_state = 2;
 			m_dir = fwd;
 			m_unk0x2a8 = g_unk0x0210;
-			m_input.m_flags |= 1;
-			m_input.m_flags &= 0xfd;
-			m_input.m_flags &= 0xfb;
+			m_input.SetBit0(1);
+			m_input.SetBit1(0);
+			m_input.SetBit2(0);
 			if (d > 0.9f && m_speed > g_unk20) {
 				m_input.m_flags &= 0xfe;
 			}

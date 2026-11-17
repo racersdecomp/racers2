@@ -182,6 +182,12 @@ struct sSunFlareHit : public sUnk0x4f53e0 {
 	char m_unk0x28[0x4c - 0x28];
 };
 
+inline void FUN_inline_SunFlareMul(sVec3& p_a, const sVec3& p_b)
+{
+	p_a.m_x *= p_b.m_x;
+	p_a.m_y *= p_b.m_y;
+	p_a.m_z *= p_b.m_z;
+}
 // FUNCTION: LEGORACERS2 0x46f130
 void cSunFlare::FUN_004aa790()
 {
@@ -233,8 +239,7 @@ void cSunFlare::FUN_004aa790()
 					scale = sSunFlareColor((unsigned char) FUN_inline_FloatToInt(edge * 255.0f));
 					sSunFlareColor scale2((unsigned char) FUN_inline_FloatToInt(v * 255.0f));
 
-					screen[0] = screen[0] * 0.5f;
-					screen[1] = screen[1] * -0.5f;
+					FUN_inline_SunFlareMul(*(sVec3*) screen, sVec3C(0.5f, -0.5f, 1.0f));
 					sVec2 d((screen[0] * 0.0625f) + (screen[0] * 0.0625f), (screen[1] * 0.0625f) + (screen[1] * 0.0625f));
 					screen[0] = screen[0] + 0.5f;
 					screen[1] = screen[1] + 0.5f;
