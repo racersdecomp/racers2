@@ -72,22 +72,46 @@ cCameraRig::cCameraRig() : m_owner(0), m_mode(0), m_nameA(), m_unk0x24(0), m_nam
 {
 }
 
+// The description the rig builds for its camera object: the header and the two names of a
+// cSplineSkeleton description, then three zeroed fields and a fourth one (0x70) that the
+// constructor reads and the original leaves unset (0x74 bytes).
+struct sRigCameraHead {
+	sRigCameraHead(const sObjectFlags& p_flags, const sName24& p_name, const sName24& p_parentName)
+		: m_flags(p_flags.FUN_inline_Bits()), m_name(p_name), m_parentName(p_parentName)
+	{
+	}
+
+	unsigned int m_flags; // 0x00
+	sName24 m_name;       // 0x04
+	sName24 m_parentName; // 0x1c
+};
+
+struct sRigCameraDesc : public sRigCameraHead {
+	sRigCameraDesc()
+		: sRigCameraHead(sObjectFlags(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24(g_unk0x553888)),
+		  m_splineName(g_unk0x553888), m_targetName(g_unk0x553888)
+	{
+	}
+
+	sName24 m_splineName; // 0x34
+	sName24 m_targetName; // 0x4c
+	int m_unk0x64;        // 0x64
+	int m_unk0x68;        // 0x68
+	int m_unk0x6c;        // 0x6c
+	int m_unk0x70;        // 0x70 read by the constructor, not initialised in the original
+};
+
 // Create the camera object (a cSplineSkeleton with an empty description), mark it, get the shared
 // character for the rig's mode and load the face textures of the character's group.
 // FUNCTION: LEGORACERS2 0x47c090
 void cCameraRig::FUN_0047c090()
 {
-	sSplineSkeletonDesc desc;
-	desc.m_flags = sObjectFlags(1, 1, 0, 0, 0, 0, 0, 0, 0, 0).FUN_inline_Bits();
-	desc.m_name = sName24("NoName");
-	desc.m_parentName = sName24(g_unk0x553888);
-	*(sName24*) &desc.m_placement = sName24(g_unk0x553888);
-	*(sName24*) ((char*) &desc + 0x4c) = sName24(g_unk0x553888);
+	sRigCameraDesc desc;
+	desc.m_unk0x64 = 0;
 	desc.m_unk0x68 = 0;
 	desc.m_unk0x6c = 0;
-	desc.m_unk0x70 = 0;
 
-	cSplineSkeleton* camera = new cSplineSkeleton(&desc);
+	cSplineSkeleton* camera = new cSplineSkeleton((sSplineSkeletonDesc*) &desc);
 	m_camera = (cUnk0x4d62b0*) camera;
 	camera->FUN_004a2f10();
 	camera->m_flags |= 0x400000;
@@ -102,8 +126,8 @@ void cCameraRig::FUN_0047c090()
 
 	if (m_unk0x24) {
 		m_unk0x08 = m_owner->m_unk0x39c;
-		cUnk0x554494* db = g_unk0x554494;
 		int group = m_unk0x08->m_unk0x84;
+		cUnk0x554494* db = g_unk0x554494;
 		for (int i = 0; i < 8; i++) {
 			db->FUN_0044e190(group, i, 1);
 		}

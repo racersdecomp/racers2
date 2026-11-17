@@ -660,9 +660,10 @@ unsigned int cUnk0x4fa9a0::FUN_0050ab60(float* p_pos, float p_x0, float p_x1, fl
 void cUnk0x4fa9a0::FUN_0050abf0(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue)
 {
 	unsigned int mask = 7;
-	if (p_entry->m_pos.m_x < p_lo) {
+	float x = p_entry->m_pos.m_x;
+	if (x < p_lo) {
 		mask = 6;
-	} else if (p_entry->m_pos.m_x > p_hi) {
+	} else if (x > p_hi) {
 		mask = 5;
 	}
 
@@ -670,22 +671,22 @@ void cUnk0x4fa9a0::FUN_0050abf0(float p_lo, float p_hi, sNodeEntry* p_entry, sNo
 	unsigned int hit = tree[p_entry->m_node];
 	mask &= hit;
 	if (mask != 0) {
-		unsigned short scale = p_entry->m_scale;
+		int scale = p_entry->m_scale << 1;
 		unsigned short* child = &tree[p_entry->m_node + 1];
 		float* off = m_unk0xd4;
 		int bit = 1;
 		int k = 2;
-		float factor = 1.0f / (float) (scale << 1);
+		float factor = 1.0f / (float) scale;
 		sNodeEntry* out = p_queue->m_next;
 		do {
 			if (hit & bit) {
 				if (mask & bit) {
 					out->m_pos.m_x = factor * off[0] + p_entry->m_pos.m_x;
-					out->m_scale = (unsigned short) (scale << 1);
+					out->m_scale = (unsigned short) scale;
 					out->m_node = p_entry->m_node + *child;
 					p_queue->m_tail++;
-					out = &p_queue->m_ring[p_queue->m_tail & 0xff];
-					p_queue->m_next = out;
+					p_queue->m_next = &p_queue->m_ring[p_queue->m_tail & 0xff];
+					out = p_queue->m_next;
 				}
 				child++;
 			}

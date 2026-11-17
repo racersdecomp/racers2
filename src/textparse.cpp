@@ -82,6 +82,13 @@ int FUN_0045de00(char p_c)
 	return 0;
 }
 
+// The trim loop's blank test goes through an inline wrapper: the original copies the character into
+// the wrapper's parameter slot and pushes that dword.
+static inline int FUN_inline_IsBlank(char p_c)
+{
+	return FUN_0045de00(p_c);
+}
+
 // Reads a word (blanks allowed inside when p_keepBlanks) from the text at *p_pos into p_out; a line
 // end after the word stops it. With p_comments == 1 lines starting with '#' are skipped.
 // FUNCTION: LEGORACERS2 0x45de20
@@ -99,10 +106,12 @@ void FUN_0045de20(char** p_pos, char* p_end, char* p_out, int p_keepBlanks, int 
 			char* pos = *p_pos;
 			if (pos[1] == '\n') {
 				*p_pos = pos + 2;
+				if (n != 0) {
+					break;
+				}
+				continue;
 			}
-			else {
-				*p_pos = pos + 1;
-			}
+			*p_pos = pos + 1;
 			if (n != 0) {
 				break;
 			}
@@ -127,9 +136,8 @@ void FUN_0045de20(char** p_pos, char* p_end, char* p_out, int p_keepBlanks, int 
 				if (p_keepBlanks == 0) {
 					break;
 				}
-				p_out[n] = c;
+				p_out[n++] = c;
 				*p_pos = *p_pos + 1;
-				n++;
 				continue;
 			}
 		}
@@ -143,7 +151,7 @@ void FUN_0045de20(char** p_pos, char* p_end, char* p_out, int p_keepBlanks, int 
 
 	p_out[n] = 0;
 	if (p_trim) {
-		while (n > 0 && FUN_0045de00(p_out[n - 1])) {
+		while (n > 0 && FUN_inline_IsBlank(p_out[n - 1])) {
 			n--;
 			p_out[n] = 0;
 		}

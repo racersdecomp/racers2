@@ -89,43 +89,34 @@ void cFontSet::FUN_0042ce80()
 	} while (i != 0);
 }
 
+static inline void FUN_inline_SetSize(cUnk0x4c3540* p_font, float p_x, float p_y)
+{
+	p_font->m_unk0x14 = p_x;
+	p_font->m_unk0x18 = p_y;
+}
+
 // FUNCTION: LEGORACERS2 0x42cef0
 void cFontSet::FUN_0042cef0(unsigned int p_mode)
 {
 	int first;
-	cUnk0x4c3540* font;
-	int* slot;
-	int* e;
-	float scale;
-	float unk;
-
-	FUN_inline_Range(p_mode, &first, (int*) &p_mode);
-	if (first <= p_mode) {
-		slot = (int*) &m_fonts.m_p[first];
-		e = &g_unk0x53fa20[first].m_kind;
-		do {
-			if (*slot == 0) {
-				if (e[-1] == -1) {
-					font = new cUnk0x4c3540(first, (const char*) e[-2], g_unk0x53fa18[*e], e[1], e[2]);
-					*slot = (int) font;
-					slot[4] = *e;
-				}
-				else {
-					font = new cUnk0x4c3540(2, m_fonts.m_p[e[-1]]);
-					*slot = (int) font;
-					slot[4] = (&g_unk0x53fa20[0].m_kind)[e[-1] * 7];
-				}
-				scale = ((float*) e)[4];
-				font = (cUnk0x4c3540*) *slot;
-				font->m_unk0x14 = scale * 0.0015625f;
-				font->m_unk0x18 = scale * 0.0020833334f;
-				unk = ((float*) e)[3];
-				((cUnk0x4c3540*) *slot)->m_unk0x2c = unk;
+	int last;
+	FUN_inline_Range(p_mode, &first, &last);
+	for (int i = first; i <= last; i++) {
+		if (m_fonts.m_p[i] == 0) {
+			const sFontDef* def = &g_unk0x53fa20[i];
+			if (def->m_parent == -1) {
+				m_fonts.m_p[i] = new cUnk0x4c3540(i, def->m_file, g_unk0x53fa18[def->m_kind], def->m_a, def->m_b);
+				m_kinds[i] = def->m_kind;
 			}
-			first++;
-			e += 7;
-			slot++;
-		} while ((int) first <= (int) p_mode);
+			else {
+				m_fonts.m_p[i] = new cUnk0x4c3540(2, m_fonts.m_p[def->m_parent]);
+				m_kinds[i] = g_unk0x53fa20[def->m_parent].m_kind;
+			}
+			cUnk0x4c3540* font = m_fonts.m_p[i];
+			FUN_inline_SetSize(font, def->m_scale * 0.0015625f, def->m_scale * 0.0020833334f);
+			float unk = def->m_unk0x14;
+			m_fonts.m_p[i]->m_unk0x2c = unk;
+		}
 	}
 }
 
