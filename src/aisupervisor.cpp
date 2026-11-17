@@ -995,8 +995,9 @@ int cAIObject::VTable0x18(float p_time)
 			ai->m_unk0x274 = ai->m_unk0x6c;
 			((cAISupervisor*) ai->m_unk0x60)->FUN_004b6930((cAISection**) track, &ai->m_unk0x6c, (float*) ai->m_unk0x58->m_body.VTable0x14());
 			sMatrix33* matrix = ai->m_unk0x58->m_body.VTable0x18();
-			sCarAINode* node = &(*track)->m_nodes[ai->m_unk0x6c];
-			if (FUN_inline_AIDot3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2], node->m_dir) < 0.9f) {
+			int index = ai->m_unk0x6c;
+			sCarAITrack* t = *track;
+			if (FUN_inline_AIDot3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2], t->m_nodes[index].m_dir) < 0.9f) {
 				sVec3 none;
 				sVec3 up;
 				up.m_x = 0.0f;
@@ -1005,9 +1006,9 @@ int cAIObject::VTable0x18(float p_time)
 				none.m_x = 0.0f;
 				none.m_y = 0.0f;
 				none.m_z = 0.0f;
-				AT(sVec3, ai, 0x21c) = node->m_pos;
+				AT(sVec3, ai, 0x21c) = t->m_nodes[index].m_pos;
 				AT(float, ai, 0x220) = AT(float, ai, 0x220) + 0.5f;
-				AT(sQuat, ai, 0x228).FUN_004a5850(node->m_dir, none, up, 0);
+				AT(sQuat, ai, 0x228).FUN_004a5850(t->m_nodes[index].m_dir, none, up, 0);
 			}
 		}
 		AT(int, ai, 0x238) = 0;

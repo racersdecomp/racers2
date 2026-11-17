@@ -97,7 +97,7 @@ cTextureObject* cUnk0x549dfcView::FUN_004bfb50(char* p_name, int p_type, int p_i
 	for (i = 0; i < 800; i++) {
 		if ((VTable0x114(i)->m_flags & 1) == 0) {
 			item = (cTextureItem*) VTable0x114(i);
-			item->m_flags |= 3;
+			item->m_unk0x06 |= 3;
 			item->FUN_004bfce0(p_name, p_type, p_mode);
 			item->m_id = i;
 			if (p_load == 0 || item->VTable0x04() != 0) {
@@ -621,44 +621,43 @@ int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c
 	if (ext < name) {
 		ext = name;
 	}
-	if (*ext != 0 && strcmp(ext, ".TGA") != 0) {
-		if (strcmp(ext, ".IFL") == 0) {
-			return FUN_004c0a60(FUN_004c09a0(name, load), p_d);
-		}
-		if (strcmp(ext, ".AVI") == 0) {
-			return FUN_004c0a60(VTable0x118(name, load), p_d);
-		}
-		return -1;
-	}
-
-	if (VTable0x6c(p_a) == 1) {
-		if (p_b == -1) {
+	if (*ext == 0 || strcmp(ext, ".TGA") == 0) {
+		if (VTable0x6c(p_a) == 1) {
+			if (p_b != -1) {
+				cTextureItem* item = (cTextureItem*) VTable0x114(p_b);
+				item->m_unk0x8e = p_a;
+				return FUN_004c0a60(item, p_d);
+			}
 			return -1;
 		}
-		cTextureItem* item = (cTextureItem*) VTable0x114(p_b);
-		item->m_unk0x8e = p_a;
-		return FUN_004c0a60(item, p_d);
-	}
 
-	if (VTable0x178() == 1) {
-		int i = strlen(name);
-		while (i >= 0 && name[i] != '\\') {
-			i--;
+		if (VTable0x178() == 1) {
+			int i = strlen(name);
+			while (i >= 0 && name[i] != '\\') {
+				i--;
+			}
+			i++;
+			strcpy(name + i, "HighRes\\");
+			strcpy(name + i + 8, p_name + i);
+			i = strlen(name);
+			strcpy(name + i - 4, ".MIP");
+			if (cFile::FUN_004a2300(name) == 0) {
+				FUN_inline_Memcpy(name, p_name, len + 1);
+			}
+			else {
+				strcpy(name + i - 4, ".tga");
+			}
+			_strupr(name);
 		}
-		i++;
-		strcpy(name + i, "HighRes\\");
-		strcpy(name + i + 8, p_name + i);
-		char* mip = name + strlen(name) - 4;
-		strcpy(mip, ".MIP");
-		if (cFile::FUN_004a2300(name) == 0) {
-			FUN_inline_Memcpy(name, p_name, len + 1);
-		}
-		else {
-			strcpy(mip, ".tga");
-		}
-		_strupr(name);
+		return FUN_004c0a60(FUN_004bfb50(name, p_a, p_b, p_c, p_d, load), p_d);
 	}
-	return FUN_004c0a60(FUN_004bfb50(name, p_a, p_b, p_c, p_d, load), p_d);
+	if (strcmp(ext, ".IFL") == 0) {
+		return FUN_004c0a60(FUN_004c09a0(name, load), p_d);
+	}
+	if (strcmp(ext, ".AVI") == 0) {
+		return FUN_004c0a60(VTable0x118(name, load), p_d);
+	}
+	return -1;
 }
 
 // FUNCTION: LEGORACERS2 0x4c0ec0
