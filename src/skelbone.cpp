@@ -25,6 +25,17 @@ void sSkelBone::FUN_004f60f0(const short* p_entry, cSkeleton* p_owner)
 	m_worldRot = identity;
 }
 
+// A quaternion built from its four components (the identity temporary of FUN_004f61a0).
+struct sSkelQuat : public sQuat {
+	sSkelQuat(float p_x, float p_y, float p_z, float p_w)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+		m_w = p_w;
+	}
+};
+
 // World rotation = parent's world rotation * local rotation; world position = the local offset
 // rotated by the parent (or, for the root, offset by the owner's position and rotated by its
 // body rotation) plus the parent's position.
@@ -35,35 +46,21 @@ void sSkelBone::FUN_004f61a0()
 		m_worldRot = m_parent->m_worldRot;
 	}
 	else {
-		sQuat identity;
-		identity.m_x = 0;
-		identity.m_y = 0;
-		identity.m_z = 0;
-		identity.m_w = 1.0f;
-		m_worldRot = identity;
+		m_worldRot = sSkelQuat(0.0f, 0.0f, 0.0f, 1.0f);
 	}
 	m_worldRot.FUN_004a5500(m_rot);
 
-	sVec3 pos;
-	pos.m_x = m_offset.m_x;
-	pos.m_y = m_offset.m_y;
-	pos.m_z = m_offset.m_z;
+	sVec3 pos = m_offset;
 	sMatrix33 matrix;
-	if (m_parentIndex < 0) {
-		pos.m_x = pos.m_x + m_owner->m_unk0x1ec.m_x;
-		pos.m_y = pos.m_y + m_owner->m_unk0x1ec.m_y;
-		pos.m_z = pos.m_z + m_owner->m_unk0x1ec.m_z;
-		matrix.FUN_004a4d30(((cMobileBody*) m_owner)->GetRot());
-		pos.FUN_004a4e00(matrix);
-	}
-	else {
+	if (m_parentIndex >= 0) {
 		matrix.FUN_004a4d30(&m_parent->m_worldRot);
 		pos.FUN_004a4e00(matrix);
-		pos.m_x = pos.m_x + m_parent->m_worldPos.m_x;
-		pos.m_y = pos.m_y + m_parent->m_worldPos.m_y;
-		pos.m_z = pos.m_z + m_parent->m_worldPos.m_z;
+		pos += m_parent->m_worldPos;
 	}
-	m_worldPos.m_x = pos.m_x;
-	m_worldPos.m_y = pos.m_y;
-	m_worldPos.m_z = pos.m_z;
+	else {
+		pos += m_owner->m_unk0x1ec;
+		matrix.FUN_004a4d30(((cMobileBody*) ((char*) m_owner + 0x58))->GetRot());
+		pos.FUN_004a4e00(matrix);
+	}
+	m_worldPos = pos;
 }
