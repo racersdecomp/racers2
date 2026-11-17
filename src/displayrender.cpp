@@ -535,6 +535,7 @@ inline void cDisplay::FUN_inline_SetDrawFlags(unsigned short flags)
 // inlined all of them; the original's caller must have been smaller (its budget at the 0x8d restore is ~250 IL
 // lower) and its charged inlines bigger. Moving the stream cache, the draw call and the emissive colour into
 // charged inline helpers reproduces both cuts exactly (rule I11, notes/vc6_inlining.md "0x4dd460").
+// match-only
 inline void FUN_inline_SetStream(cDisplay* d, sSurfaceInfo& info)
 {
 	if (d->m_unk0xc761c != info.m_unk0x00) {
@@ -547,11 +548,13 @@ inline void FUN_inline_SetStream(cDisplay* d, sSurfaceInfo& info)
 	}
 }
 
+// match-only
 inline void FUN_inline_DrawCall(cDisplay* d, sDrawCall* p_call, cRenderIndices* indices)
 {
 	d->m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_unk0x0c], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
 }
 
+// match-only
 inline void FUN_inline_SetEmissive(cDisplay* d, sUnk0x4c06d0* material)
 {
 	sMaterialColourValue emissive = material->m_emissive;

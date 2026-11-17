@@ -63,6 +63,7 @@ public:
 	cReverbArea(sObjectDesc* p_desc);
 	~cReverbArea();
 
+	// match-only (cmp8: the site that halves FUN_inline_InitQuad's share)
 	void FUN_inline_AddGateway(cReverbGateway* p_gateway)
 	{
 		m_gateways[m_numGateways] = p_gateway;
@@ -147,10 +148,10 @@ inline cReverbGateway::~cReverbGateway()
 }
 
 // The body is split into two inline members (match-only shapes, cmp8): the original calls the sVec3 operators
-// from the normal's `*=` on, a nested-share cut (I2) - the quad set-up gets half of the ctor's budget because one
-// more candidate site (the area's AddGateway) follows it. c1 written field by field is a budget device: with both
-// columns through sVec3C the Set of the normal is called too (83.5%), with both by fields `*=` is inlined (75.4%);
-// the original's columns are symmetric, so ~45 IL of share is still unexplained (notes/vc6_inlining.md "0x43cf40").
+// from the normal's `*=` on - a nested-share cut (I2): the quad set-up gets half of the ctor's budget because one
+// more candidate site (the area's AddGateway) follows it. Ours still calls the normal's Set as well: its share
+// is ~40-45 IL short there (inlprobe: < 48 before the Set; the original inlines Set and calls `*=`). Writing c1
+// field by field closes the cut but changes c1's code (85.1 vs 83.5), so it is not used. notes/vc6_inlining.md.
 inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_pos(p_desc->m_placement.m_pos),
 	  m_unk0xa0(*(int*) &p_desc->m_placement.m_unk0x24),
@@ -165,6 +166,7 @@ inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	}
 }
 
+// match-only
 inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
 {
 	sMatrix33 m;
@@ -172,10 +174,7 @@ inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
 
 	sVec3C c0(m.m_m[0][0], m.m_m[1][0], m.m_m[2][0]);
 	c0 *= p_desc->m_placement.m_unk0x1c * 0.5f;
-	sVec3 c1;
-	c1.m_x = m.m_m[0][1];
-	c1.m_y = m.m_m[1][1];
-	c1.m_z = m.m_m[2][1];
+	sVec3C c1(m.m_m[0][1], m.m_m[1][1], m.m_m[2][1]);
 	c1 *= p_desc->m_placement.m_unk0x20 * 0.5f;
 
 	m_normal.FUN_inline_Set(m.m_m[0][2], m.m_m[1][2], m.m_m[2][2]);
