@@ -124,6 +124,12 @@ int sCameraFrustum::FUN_004a74b0(const sVec3* p_pos, float p_radius)
 	return 0;
 }
 
+// The radius goes through a by-value float parameter (X6): the original copies it through a stack slot.
+inline void FUN_inline_Bounds(cUnk0x48* p_inst, float p_radius, int p_unk, int* p_result)
+{
+	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x3c(p_inst->FUN_004a9d20(), p_radius, p_unk, p_result);
+}
+
 // FUNCTION: LEGORACERS2 0x4a7510
 void cModel::FUN_004a7510(cUnk0x48* p_inst)
 {
@@ -146,7 +152,7 @@ void cModel::FUN_004a7510(cUnk0x48* p_inst)
 	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x2c(&inst->m_rot, &inst->m_pos);
 
 	if (inst->m_unk0xd0) {
-		((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x3c(p_inst->FUN_004a9d20(), m_bounds->m_radius, m_unk0x04, &inst->m_unk0xd4);
+		FUN_inline_Bounds(p_inst, m_bounds->m_radius, m_unk0x04, &inst->m_unk0xd4);
 	}
 	else {
 		((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x3c(&inst->m_pos, inst->m_model->m_radius, m_unk0x04, &inst->m_unk0xd4);
