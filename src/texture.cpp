@@ -461,6 +461,12 @@ found:
 
 // Returns the id of the new (or, with p_shared == 1, an identical shared) material; 0 when all
 // 0x7d slots are in use.
+static inline sUnk0x4c06d0* FUN_inline_MatAddRef(sUnk0x4c06d0* p_material)
+{
+	p_material->m_unk0x5a++;
+	return p_material;
+}
+
 // FUNCTION: LEGORACERS2 0x4c0770
 int cUnk0x549dfcView::FUN_004c0770(sMaterialInfo* p_desc, int p_shared)
 {
@@ -469,35 +475,33 @@ int cUnk0x549dfcView::FUN_004c0770(sMaterialInfo* p_desc, int p_shared)
 	if (p_shared == 1) {
 		for (i = 0; i < 0x7d; i++) {
 			if (m_unk0x88[i].FUN_004c05e0(p_desc) != 0) {
-				m_unk0x88[i].m_unk0x5a++;
+				FUN_inline_MatAddRef(&m_unk0x88[i]);
 				return i;
 			}
 		}
 	}
-	i = 0;
-	while (m_unk0x88[i].m_unk0x58 != 0) {
-		i++;
-		if (i >= 0x7d) {
-			return 0;
-		}
-	}
-	m_unk0x88[i].FUN_004c0510(p_desc, p_shared);
-	m_unk0x88[i].m_unk0x5a++;
-	if (p_desc->m_unk0x4c != 0) {
-		m_unk0xa0[m_unk0xa4] = &m_unk0x88[i];
-		m_unk0xa4++;
-		for (j = 0; j < m_unk0xac; j++) {
-			if (strcmp(m_unk0xa8[j].m_name, &m_unk0x88[i].m_unk0x4c) == 0) {
-				m_unk0x88[i].FUN_004c0670(m_unk0xa8[j].m_callback);
-				sUnk0x4c06d0* material = &m_unk0x88[i];
-				if (material->m_unk0x54 != 0) {
-					material->m_unk0x54(material, 2);
+	for (i = 0; i < 0x7d; i++) {
+		if (m_unk0x88[i].m_unk0x58 == 0) {
+			m_unk0x88[i].FUN_004c0510(p_desc, p_shared);
+			FUN_inline_MatAddRef(&m_unk0x88[i]);
+			if (p_desc->m_unk0x4c != 0) {
+				m_unk0xa0[m_unk0xa4] = &m_unk0x88[i];
+				m_unk0xa4++;
+				for (j = 0; j < m_unk0xac; j++) {
+					if (strcmp(m_unk0xa8[j].m_name, &m_unk0x88[i].m_unk0x4c) == 0) {
+						m_unk0x88[i].FUN_004c0670(m_unk0xa8[j].m_callback);
+						sUnk0x4c06d0* material = &m_unk0x88[i];
+						if (material->m_unk0x54 != 0) {
+							material->m_unk0x54(material, 2);
+						}
+						break;
+					}
 				}
-				return i;
 			}
+			return i;
 		}
 	}
-	return i;
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4c09a0
