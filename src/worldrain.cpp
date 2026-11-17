@@ -398,6 +398,7 @@ inline cMobileBody* FUN_inline_RainBody(cCamera* p_camera)
 int cRain::VTable0x04()
 {
 	int spawn = 0;
+	sVec3 delta;
 	sVec3 hi = m_pos;
 	sVec3 lo = m_pos;
 
@@ -405,26 +406,18 @@ int cRain::VTable0x04()
 		m_outside = ((int*) g_unk0x67bafc)[3] != 1;
 	}
 
-	int fade = 0;
 	if (m_outside == 1) {
 		m_outside = g_unk0x5544bc->FUN_0043d830(m_owner);
-		if (m_outside != 1) {
-			fade = 1;
+	}
+	if (m_outside == 1) {
+		if (m_intensity < 1.0f) {
+			m_intensity = g_unk0x579128 * 0.008333334f + m_intensity;
 		}
-		else {
-			if (m_intensity < 1.0f) {
-				m_intensity = g_unk0x579128 * 0.008333334f + m_intensity;
-			}
-			if (m_intensity > 1.0f) {
-				m_intensity = 1.0f;
-			}
+		if (m_intensity > 1.0f) {
+			m_intensity = 1.0f;
 		}
 	}
 	else {
-		fade = 1;
-	}
-
-	if (fade) {
 		if (m_intensity > 0.0f) {
 			m_intensity = m_intensity - g_unk0x579128 * 0.06666667f;
 		}
@@ -485,21 +478,24 @@ int cRain::VTable0x04()
 	}
 
 	if (m_owner != 0) {
-		sVec3 delta = *FUN_inline_RainBody(m_owner)->GetPos();
+		delta = *FUN_inline_RainBody(m_owner)->GetPos();
 		delta -= m_prevPos;
 		m_prevPos = *FUN_inline_RainBody(m_owner)->GetPos();
 		m_speed = (float) sqrt(delta.FUN_00431ef0(delta));
 		sMatrix33 m = *FUN_inline_RainBody(m_owner)->GetMatrix();
+		float cx = m.m_m[0][2];
+		float cy = m.m_m[1][2];
+		float cz = m.m_m[2][2];
 
 		if (m_speed > 0.005f) {
-			if ((delta.m_y * m.m_m[1][2] + delta.m_z * m.m_m[2][2]) + delta.m_x * m.m_m[0][2] > 0.0f) {
+			if ((delta.m_y * cy + delta.m_z * cz) + delta.m_x * cx > 0.0f) {
 				float r = FUN_inline_Rand() - 1.0f;
 				if (r > 1.0f - (m_speed < 1.0f ? m_speed : 1.0f) * 0.5f) {
 					spawn = 1;
 				}
 			}
 		}
-		else if ((m.m_m[1][2] * m_vel.m_y + m.m_m[2][2] * m_vel.m_z) + m.m_m[0][2] * m_vel.m_x < 0.0f &&
+		else if ((cy * m_vel.m_y + cz * m_vel.m_z) + cx * m_vel.m_x < 0.0f &&
 				 FUN_inline_Rand() - 1.0f > 0.95f) {
 			spawn = 1;
 		}

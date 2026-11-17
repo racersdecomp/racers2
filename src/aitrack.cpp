@@ -617,7 +617,7 @@ void cAIQuad::FUN_004b5a60()
 }
 
 // FUNCTION: LEGORACERS2 0x4b5f10
-void sVertexSource::FUN_004b5f10(unsigned short p_flags, short p_count, int p_texCount, int p_align)
+void sVertexSource::FUN_004b5f10(unsigned int p_flags, short p_count, int p_texCount, int p_align)
 {
 	m_stride = 0;
 	m_count = p_count;
@@ -954,68 +954,52 @@ int cAISupervisor::FUN_004b66f0(cAISection* p_from, cAISection* p_to, int p_dist
 
 	int scores[8];
 	cAISection* section = p_from;
-	do {
-		int n = 0;
-		int* p = section->m_next;
-		do {
-			if (*p == 0) {
+	int dist = p_dist;
+	while (1) {
+		int n;
+		for (n = 0; n < 8; n++) {
+			if (section->m_next[n] == 0) {
 				break;
 			}
+		}
 
-			n++;
-			p++;
-		} while (n < 8);
+		if (n < 2) {
+			dist++;
+			if (section == p_to) {
+				return dist;
+			}
 
-		if (n > 1) {
-			if (p_dist > 10) {
+			section = m_sections[section->m_next[0] - 1];
+			if (section == p_from) {
+				return 10000;
+			}
+		}
+		else {
+			if (dist > 10 || p_depth > 2) {
 				return 10000;
 			}
 
-			if (p_depth > 2) {
-				return 10000;
-			}
-
-			int* out = scores;
-			p = section->m_next;
-			int i = 8;
-			do {
-				if (*p - 1 < 0) {
-					*out = 10000;
+			int i;
+			for (i = 0; i < 8; i++) {
+				int index = section->m_next[i] - 1;
+				if (index >= 0) {
+					scores[i] = FUN_004b66f0(m_sections[index], p_to, dist, p_depth + 1);
 				}
 				else {
-					*out = FUN_004b66f0(m_sections[*p - 1], p_to, p_dist, p_depth + 1);
+					scores[i] = 10000;
 				}
-
-				p++;
-				out++;
-				i--;
-			} while (i != 0);
+			}
 
 			int best = 10000;
-			out = scores;
-			i = 8;
-			do {
-				if (*out < best) {
-					best = *out;
+			for (i = 0; i < 8; i++) {
+				if (scores[i] < best) {
+					best = scores[i];
 				}
-
-				out++;
-				i--;
-			} while (i != 0);
+			}
 
 			return best;
 		}
-
-		p_dist++;
-		if (section == p_to) {
-			return p_dist;
-		}
-
-		section = m_sections[section->m_next[0] - 1];
-		if (section == p_from) {
-			return 10000;
-		}
-	} while (true);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b67f0
@@ -1023,44 +1007,50 @@ void cAISupervisor::FUN_004b67f0(cAISection** p_section, int* p_quad, float* p_p
 {
 	cAISection* section = *p_section;
 	int quad = *p_quad;
-	int i = 4;
 	sVec3 sum = section->m_quads[quad].m_dir;
-	do {
-		if (p_forward == 0) {
+	for (int i = 4; i != 0; i--) {
+		if (p_forward != 0) {
+			if (quad == 7) {
+				FUN_004b6450(&section, p_pos, (float*) &p_dir, 1, p_a6, 0);
+				quad = 0;
+			}
+			else {
+				quad++;
+			}
+		}
+		else {
 			if (quad == 0) {
 				FUN_004b6450(&section, p_pos, (float*) &p_dir, 0, p_a6, 0);
 				quad = 7;
 			}
 			else {
-				quad = quad - 1;
+				quad--;
 			}
 		}
-		else if (quad == 7) {
-			FUN_004b6450(&section, p_pos, (float*) &p_dir, 1, p_a6, 0);
-			quad = 0;
-		}
-		else {
-			quad = quad + 1;
-		}
 
-		i--;
-		sAIQuadRec* rec = &section->m_quads[quad];
-		sum.m_x = rec->m_dir.m_x + sum.m_x;
-		sum.m_y = sum.m_y + rec->m_dir.m_y;
-		sum.m_z = rec->m_dir.m_z + sum.m_z;
-	} while (i != 0);
+		sVec3 dir = section->m_quads[quad].m_dir;
+		sum += dir;
+	}
 
-	sum.m_x = sum.m_x * 0.2f;
-	sum.m_y = sum.m_y * 0.2f;
-	sum.m_z = sum.m_z * 0.2f;
+	sum *= 0.2f;
 	if (p_forward == 0) {
 		sum.m_x = -sum.m_x;
 		sum.m_z = -sum.m_z;
 	}
 
-	p_out[0] = sum.m_x;
-	p_out[1] = sum.m_y;
-	p_out[2] = sum.m_z;
+	*(sVec3*) p_out = sum;
+}
+
+// Squared length with the three components kept on the FPU stack (double parameters).
+inline float FUN_inline_AITrackLenSq(double p_z, double p_y, double p_x)
+{
+	return (p_z * p_z + p_y * p_y) + p_x * p_x;
+}
+
+inline float FUN_inline_AITrackDistSq(sVec3 p_a, const sVec3& p_b)
+{
+	p_a -= p_b;
+	return FUN_inline_AITrackLenSq(p_a.m_z, p_a.m_y, p_a.m_x);
 }
 
 // FUNCTION: LEGORACERS2 0x4b6930
@@ -1068,40 +1058,17 @@ void cAISupervisor::FUN_004b6930(cAISection** p_section, int* p_quad, float* p_p
 {
 	cAISection* section = *p_section;
 	int quad = *p_quad;
-	sAIQuadRec* rec = &section->m_quads[quad];
-	int count = m_count;
-	float bx = p_pos[0] - rec->m_pos.m_x;
-	float by = p_pos[1] - rec->m_pos.m_y;
-	float bz = p_pos[2] - rec->m_pos.m_z;
-	float bestDistSq = bx * bx + (by * by + bz * bz);
-	if (count < 1) {
-		*p_section = section;
-		*p_quad = quad;
-		return;
-	}
-
-	cAISection** list = m_sections;
-	do {
-		int j = 0;
-		sAIQuadRec* r = &(*list)->m_quads[0];
-		do {
-			float dx = p_pos[0] - r->m_pos.m_x;
-			float dy = p_pos[1] - r->m_pos.m_y;
-			float dz = p_pos[2] - r->m_pos.m_z;
-			float distSq = dx * dx + (dy * dy + dz * dz);
+	float bestDistSq = FUN_inline_AITrackDistSq(*(sVec3*) p_pos, section->m_quads[quad].m_pos);
+	for (int i = 0; i < m_count; i++) {
+		for (int j = 0; j < 8; j++) {
+			float distSq = FUN_inline_AITrackDistSq(*(sVec3*) p_pos, m_sections[i]->m_quads[j].m_pos);
 			if (distSq < bestDistSq) {
-				section = *list;
-				quad = j;
 				bestDistSq = distSq;
+				quad = j;
+				section = m_sections[i];
 			}
-
-			j++;
-			r++;
-		} while (j < 8);
-
-		list++;
-		count--;
-	} while (count != 0);
+		}
+	}
 
 	*p_section = section;
 	*p_quad = quad;

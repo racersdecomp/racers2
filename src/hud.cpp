@@ -792,9 +792,10 @@ void cHud::FUN_0042f620()
 				FUN_00430d20();
 				float placeScale = FUN_inline_HudPos(m_manager, 0x20)->m_x;
 				cOverlayText* last = m_texts[6];
-				float gap = font->m_unk0x28 * font->m_unk0x14 * placeScale;
+				float gap = placeScale * (font->m_unk0x28 * font->m_unk0x14);
 				sVec2 pos = *(sVec2*) &last->m_desc.m_x;
-				pos.m_x = (gap + gap) + (last->m_width + pos.m_x);
+				float w = last->m_width;
+				pos.m_x = (gap + gap) + (w + pos.m_x);
 				m_texts[10]->FUN_004b3e40(font);
 				m_texts[10]->FUN_004b3e10(4);
 				m_texts[10]->FUN_004b3d40(&pos, -1);
