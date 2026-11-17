@@ -375,31 +375,31 @@ int sCineSlot::FUN_0045cf70(float p_dt)
 {
 	if (m_entry.m_unk0x18 == 8) {
 		FUN_0045d920();
-		return FUN_0045cad0(p_dt);
 	}
-	FUN_0045d480(p_dt);
-	sVec3 pos;
-	FUN_0045d690(&pos, p_dt);
-	if (cCinematicManager::FUN_0045ba20()->FUN_0045c210(0) == 1) {
-		if (FUN_0045da90(&pos)) {
+	else {
+		FUN_0045d480(p_dt);
+		sVec3 pos;
+		FUN_0045d690(&pos, p_dt);
+		if (cCinematicManager::FUN_0045ba20()->FUN_0045c210(0) == 1 && FUN_0045da90(&pos)) {
 			m_entry.m_unk0x58 = m_entry.m_unk0x58 + 2.0f;
 			m_entry.m_unk0x18 = 8;
 			m_unk0x90 = 1;
 			FUN_0045d920();
-			return FUN_0045cad0(p_dt);
+		}
+		else {
+			sVec3 v;
+			v.m_x = 0;
+			v.m_y = 1.0f;
+			v.m_z = 0;
+			m_unk0x04->FUN_004bb120(&pos, &m_unk0xac, &v);
+			v = m_unk0xac;
+			float dx = v.m_x - pos.m_x;
+			float dy = v.m_y - pos.m_y;
+			float dz = v.m_z - pos.m_z;
+			v.m_z = dz;
+			FUN_0045cb70(sqrt(dx * dx + dy * dy + dz * dz));
 		}
 	}
-	sVec3 v;
-	v.m_x = 0;
-	v.m_y = 1.0f;
-	v.m_z = 0;
-	m_unk0x04->FUN_004bb120(&pos, &m_unk0xac, &v);
-	v = m_unk0xac;
-	float dx = v.m_x - pos.m_x;
-	float dy = v.m_y - pos.m_y;
-	float dz = v.m_z - pos.m_z;
-	v.m_z = dz;
-	FUN_0045cb70(sqrt(dx * dx + dy * dy + dz * dz));
 	return FUN_0045cad0(p_dt);
 }
 

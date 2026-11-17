@@ -273,10 +273,10 @@ void cSea::FUN_004fe600()
 	if (m_unk0x21c > 0) {
 		m_unk0x1c4->VTable0x08(1, 0);
 		m_unk0x1c0->VTable0x08(1);
-		m_unk0x1bc->m_unk0x02 = m_unk0x214;
-		m_unk0x1bc->m_unk0x00 = m_unk0x21c - 3;
+		m_unk0x1bc->FUN_inline_SetNumVertices(m_unk0x214);
+		m_unk0x1bc->FUN_inline_SetNumPrims(m_unk0x21c - 3);
 		sMatrix33* matrix = m_unk0x248->cObject::m_unk0x54->GetMatrix();
-		((cSeaRenderer*) g_unk0x549dfc)->VTable0x30(matrix, ((cUnk0x54&) *m_unk0x248).GetPos());
+		((cSeaRenderer*) g_unk0x549dfc)->VTable0x30(matrix, m_unk0x248->GetPos());
 		((cSeaRenderer*) g_unk0x549dfc)->VTable0x4c(m_unk0x1bc);
 		m_unk0x1c0->VTable0x04(0, 0, 1, 0);
 		m_unk0x1c4->VTable0x04(0, 0, 1);
@@ -285,9 +285,7 @@ void cSea::FUN_004fe600()
 	cSeaVertexBuffer* vb = m_unk0x1c0;
 	m_unk0x214 = 0;
 	m_unk0x21c = 0;
-	char* data = vb->VTable0x38(0);
-	int start = vb->VTable0x3c();
-	m_unk0x25c = data + start;
+	m_unk0x25c = vb->VTable0x38(0) + vb->VTable0x3c();
 	m_unk0x244 = m_unk0x1c4->m_unk0x10;
 }
 
