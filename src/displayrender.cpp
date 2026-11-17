@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x536ba8
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "app.h"
 #include "display.h"
 #include "maths.h"
@@ -12,9 +17,6 @@
 #include <string.h>
 #include <windows.h>
 
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x536ba8
-static const float c_pi = 3.1415927f;
 
 // Rounds with the FPU's current rounding mode (hand-written fistp, which is why the callers have
 // an ebp frame).

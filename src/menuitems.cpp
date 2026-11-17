@@ -67,6 +67,38 @@ void cMenuItem::VTable0x0c()
 	m_unk0x24 = 0;
 }
 
+// Sprite description as 0x419780 builds it: the layout of sMenuSpriteDesc, with the scalar fields
+// cleared before the rectangles (the original caches the zero from the first integer store on) and a
+// float at 0x40 (stored as an immediate). File-local: 0x41a340 builds its description another way.
+// SIZE 0x54
+struct sMenuBracketDesc {
+	sMenuBracketDesc() : m_color(0xffffffff)
+	{
+		m_unk0x40 = 0.0f;
+		m_unk0x44 = 0;
+		m_mode = 0;
+		m_viewport = 0;
+		m_layer = 0;
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
+		m_rect[0] = sVec2(0.0f, 0.0f);
+		m_rect[1] = sVec2(0.0f, 0.0f);
+	}
+
+	sPoint2 m_rect[2];       // 0x00
+	sPoint2 m_clip[2];       // 0x10
+	float m_tileW;           // 0x20
+	float m_tileH;           // 0x24
+	unsigned int m_color;    // 0x28
+	cUnk0x40b840 m_texture;  // 0x2c
+	sPoint2 m_uv[2];         // 0x30
+	float m_unk0x40;         // 0x40
+	int m_unk0x44;           // 0x44
+	int m_mode;              // 0x48
+	int m_viewport;          // 0x4c
+	int m_layer;             // 0x50
+};
+
 // GLOBAL: LEGORACERS2 0x530218
 extern const float c_bracketScaleY = 19.0f / 384.0f;
 
@@ -79,11 +111,10 @@ void cMenuItem::FUN_00419780(const sVec2* p_pos, float p_width, int p_layer, flo
 	if (p_layer == -1) {
 		p_layer = 9;
 	}
-	float width = p_width;
-	p_width = width + 0.03f;
+	p_width = p_width + 0.03f;
 	sUnk0x554488* table = g_unk0x554488;
 
-	sMenuSpriteDesc desc;
+	sMenuBracketDesc desc;
 	float scaleX = p_scale;
 	float scaleY = p_scale;
 	sVec2 size(scaleX * c_bracketScaleX, scaleY * c_bracketScaleY);
@@ -520,6 +551,19 @@ const float c_sliderLabelOffset = 0.0f;
 // GLOBAL: LEGORACERS2 0x5301fc
 const float c_sliderSpeedDiv = 2.0f;
 
+// Inline accessors for 0x41a340 (as VolSprite for 0x419cb0): the original had these inline call
+// sites after the sprite description, leaving its inlined constructor too little nested budget for
+// the m_uv array (one vector constructor iterator call, rules I2 / I7).
+static inline sOverlaySprite*& SliderSpriteRef(sOverlaySprite** p_sprites, int p_index)
+{
+	return p_sprites[p_index];
+}
+
+static inline sOverlaySprite* SliderSprite(sOverlaySprite** p_sprites, int p_index)
+{
+	return p_sprites[p_index];
+}
+
 /// Creates the slider: the track in three pieces and the thumb (four sprites), the two end texts and
 // the label text.
 // FUNCTION: LEGORACERS2 0x41a340
@@ -529,43 +573,41 @@ void cMenuSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, floa
 	FUN_00419740();
 	m_id = p_id;
 	m_value = p_value;
-	m_width = p_width;
 	m_step = p_step;
+	m_width = p_width;
 	*(sPoint2*) &m_pos.m_x = *(const sPoint2*) p_pos;
 	m_pos.m_x = p_width * 0.5f + m_pos.m_x;
 	m_pos.m_y = g_sliderThumbSize.m_y * 0.5f + m_pos.m_y;
 	m_shown = p_value;
+	m_speed = (1.0f / c_sliderSpeedDiv) * p_step;
 	m_dragging = 0;
 	m_labels = (const char*) p_labels;
-	m_speed = (1.0f / c_sliderSpeedDiv) * p_step;
 
 	sUnk0x554488* table = g_unk0x554488;
-	sMenuSpriteDesc desc;
+	sOverlaySpriteDesc desc;
 	desc.m_mode = 1;
 	int i;
 	for (i = 0; i < 4; i++) {
-		m_sprites[i] = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+		SliderSpriteRef(m_sprites, i) = g_overlayManager.FUN_004b33b0(&desc);
 		// REAL BUG fixed (L1b): the index was 0xac; the original copies from table + 0xd60 = entry 0xab.
-		*(sSpriteTexEntry*) &m_sprites[i]->m_desc.m_texture = table->m_entries[0xab + i];
-		m_sprites[i]->FUN_004b3070((i == 3) + 9);
-		m_sprites[i]->FUN_004b2e20(1);
+		*(sSpriteTexEntry*) &SliderSprite(m_sprites, i)->m_desc.m_texture = table->m_entries[0xab + i];
+		SliderSprite(m_sprites, i)->FUN_004b3070((i == 3) + 9);
+		SliderSprite(m_sprites, i)->FUN_004b2e20(1);
 	}
 
-	m_sprites[1]->FUN_004b2e40(&m_pos);
+	SliderSprite(m_sprites, 1)->FUN_004b2e40(&m_pos);
 	sVec2 pos = m_pos;
 	pos.m_x = pos.m_x - (m_width - c_sliderEndWidth) * 0.5f;
-	m_sprites[0]->FUN_004b2e40(&pos);
+	SliderSprite(m_sprites, 0)->FUN_004b2e40(&pos);
 	pos.m_x = (m_width - c_sliderEndWidth) + pos.m_x;
-	m_sprites[2]->FUN_004b2e40(&pos);
-	m_sprites[3]->FUN_004b2e40(&pos);
-	sVec2 size;
-	size.m_x = m_width - (c_sliderEndWidth + c_sliderEndWidth);
-	size.m_y = g_sliderThumbSize.m_y;
-	m_sprites[1]->FUN_004b2f30(&size);
+	SliderSprite(m_sprites, 2)->FUN_004b2e40(&pos);
+	SliderSprite(m_sprites, 3)->FUN_004b2e40(&pos);
+	sVec2 size(m_width - (c_sliderEndWidth + c_sliderEndWidth), g_sliderThumbSize.m_y);
+	SliderSprite(m_sprites, 1)->FUN_004b2f30(&size);
 	size.m_x = c_sliderEndWidth;
-	m_sprites[0]->FUN_004b2f30(&size);
-	m_sprites[2]->FUN_004b2f30(&size);
-	m_sprites[3]->FUN_004b2f30(&g_sliderThumbSize);
+	SliderSprite(m_sprites, 0)->FUN_004b2f30(&size);
+	SliderSprite(m_sprites, 2)->FUN_004b2f30(&size);
+	SliderSprite(m_sprites, 3)->FUN_004b2f30(&g_sliderThumbSize);
 	FUN_0041a7c0();
 
 	sMenuTextDesc textDesc;
@@ -584,7 +626,7 @@ void cMenuSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, floa
 	m_texts[0]->FUN_004b3b10(p_leftText, 0, 0);
 	m_texts[0]->FUN_004b3e50(c_sliderLabelScale);
 	sVec2 textPos = m_pos;
-	textPos.m_y += g_sliderThumbSize.m_y * 0.5f + c_sliderLabelOffset;
+	textPos.m_y = textPos.m_y + (g_sliderThumbSize.m_y * 0.5f + c_sliderLabelOffset);
 	textPos.m_x = textPos.m_x - m_width * 0.5f;
 	m_texts[0]->FUN_004b3d40(&textPos, -1);
 	m_texts[1]->FUN_004b3b10(p_rightText, 2, 0);
@@ -592,7 +634,9 @@ void cMenuSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, floa
 	textPos.m_x = textPos.m_x + m_width;
 	m_texts[1]->FUN_004b3d40(&textPos, -1);
 	FUN_0041ac50();
-	FUN_00419780(&sVec2(m_pos), m_width * 0.5f, -1, 1.0f);
+	sVec2 center = m_pos;
+	float half = m_width * 0.5f; // match-only (plausible): the original stores the copy before the half-width push
+	FUN_00419780(&center, half, -1, 1.0f);
 	VTable0x00();
 }
 
@@ -614,21 +658,15 @@ int cMenuSlider::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 	if (cursor && cursor->m_enabled) {
 		int any = 0;
 		int hits[4];
-		sOverlaySprite** sprite = m_sprites;
-		int* hit = hits;
-		int i = 4;
-		do {
-			if (cursor->FUN_00424220(*sprite)) {
-				*hit = 1;
+		for (int i = 0; i < 4; i++) {
+			if (cursor->FUN_00424220(m_sprites[i])) {
+				hits[i] = 1;
 				any = 1;
 			}
 			else {
-				*hit = 0;
+				hits[i] = 0;
 			}
-			sprite++;
-			hit++;
-			i--;
-		} while (i);
+		}
 		if (any) {
 			cursor->FUN_00424160(1);
 		}

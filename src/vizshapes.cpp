@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x537508
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "vizshapes.h"
 #include "engineconsts.h"
 #include "maths.h"
@@ -5,9 +10,6 @@
 #include <math.h>
 #include <string.h>
 
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x537508
-static const float c_pi = 3.1415927f;
 
 // The vertex and index tables of the shapes (zeroed data at the addresses below), their sizes and
 // the pointers the visualisation code reads them through (initialised data).

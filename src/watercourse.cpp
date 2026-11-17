@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x53742c
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "maths.h"
 #include "watercourse.h"
 
@@ -9,9 +14,6 @@
 #include <math.h>
 #include <string.h>
 
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x53742c
-static const float c_pi = 3.1415927f;
 
 // VC6 leaks the variable of a for loop into the enclosing scope; give it standard scoping.
 #define for if (0) {} else for

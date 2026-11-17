@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x533ba0
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "slizerdisk.h"
 
 #include "engineconsts.h"
@@ -5,9 +10,6 @@
 
 #include <math.h>
 
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x533ba0
-static const float c_pi = 3.1415927f;
 
 // Unit 0x48b490 - 0x48da50: the slizer disk weapon and its sensor. The 2 pi initialiser is
 // 0x48b490/0x48b4a0; every global initialiser below has its own jmp thunk (0x48b4b0, 0x48b4d0,

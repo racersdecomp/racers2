@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x532044
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "carai.h"
 
 #include "aisupervisor.h"
@@ -10,9 +15,6 @@
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "inputstate.h"
 
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x532044
-static const float c_pi = 3.1415927f;
 
 inline void cCarAICar::FUN_00444960() { ((cLegoCar*) this)->FUN_00444960(); }
 

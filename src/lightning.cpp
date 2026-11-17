@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x537238
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "maths.h"
 #include "lightning.h"
 
@@ -6,9 +11,6 @@
 #include "random.h"
 #include <math.h>
 
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x537238
-static const float c_pi = 3.1415927f;
 
 // One compilation unit (0x4fc750 - 0x4fdd10): cLightning. It opens with the maths.h initialiser
 // (0x4fc750 jmp -> 0x4fc760, copy of g_twoPi at 0x6f9a50), not annotated. 0x4fce50 is the

@@ -4,6 +4,7 @@
 #include "factoryrefs.h"
 #include "maths.h"
 #include "profile.h"
+#include "vec3init.h"
 
 // Unit 0x463b60 - 0x4654b0. 0x463b60 / 0x463b70 are the maths.h initialiser; the following
 // 5-byte-thunk + initialiser pairs (0x463b80 ... 0x463ca0) are dynamic initialisers of the globals
@@ -35,6 +36,38 @@ static sUnk0x44e420Desc g_unk0x570d00(0, 5, 0, 0, 0, g_unk0x570d68);
 
 // GLOBAL: LEGORACERS2 0x570cf8
 static sColor g_unk0x570cf8(0x96, 0x96, 0x96, 0xff);
+
+// The two lights of the builder scene. The original builds each colour and the direction as a by-value
+// temporary (stack stores, then copies) and hands them to an inline constructor, so the table gets the
+// dynamic initialiser 0x463ca0 (compiler-generated, paired by tools/initpairs.py; same shape as the car
+// builder's lights 0x4677c0 in carbuilderscreen.cpp).
+struct sCharLightVec4 : public sVec4 {
+	sCharLightVec4(float p_x, float p_y, float p_z, float p_w)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+		m_w = p_w;
+	}
+};
+
+struct sCharLight : public sUnk0x570d88 {
+	sCharLight(const sVec4& p_a, const sVec4& p_b, const sVec4& p_c, const sVec3& p_dir)
+	{
+		*(sVec4*) &m_diffuse = p_a;
+		*(sVec4*) &m_specular = p_b;
+		*(sVec4*) &m_ambient = p_c;
+		*(sVec3*) &m_direction = p_dir;
+	}
+};
+
+// GLOBAL: LEGORACERS2 0x570d88
+static sCharLight g_unk0x570d88[2] = {
+	sCharLight(sCharLightVec4(0.5f, 0.5f, 0.5f, 1.0f), sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f),
+		sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec3Init(1.0f, -1.0f, 0.0f)),
+	sCharLight(sCharLightVec4(0.7f, 0.7f, 0.7f, 1.0f), sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f),
+		sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec3Init(-1.0f, 1.0f, -1.0f))
+};
 
 // The rows and items of the character builder menu (cCharBuilder::FUN_00464840).
 // GLOBAL: LEGORACERS2 0x544b98
@@ -148,6 +181,21 @@ extern const float c_unk0x5326b8; // 0x5326b8 (4 / 3), defined in scrollingmenu.
 extern const float c_unk0x5326c0; // 0x5326c0 (0.3), defined in scrollingmenu.cpp
 extern const float c_unk0x5326c4; // 0x5326c4 (0.4), defined in scrollingmenu.cpp
 
+static inline sOverlaySprite* CbCreateSprite(sOverlaySpriteDesc* p_desc)
+{
+	return g_overlayManager.FUN_004b33b0(p_desc);
+}
+
+static inline sOverlaySprite* CbSprite(sOverlaySprite* p_sprite)
+{
+	return p_sprite;
+}
+
+static inline cUnk0x549dfcB* CbTextures()
+{
+	return (cUnk0x549dfcB*) g_unk0x549dfc;
+}
+
 // Sets the screen up: the sprite list, the scrolling menu, five texts, two sprites for the side bars and
 // the red peg texture.
 // FUNCTION: LEGORACERS2 0x463f40
@@ -164,29 +212,27 @@ void cCharBuilder::FUN_00463f40(int p_font)
 	m_unk0x2774->FUN_004b3e10(6);
 	m_unk0x2778 = g_overlayManager.FUN_004b3470(&textDesc, -1);
 	m_unk0x2778->FUN_004b3e10(5);
-	sColor shadow(0, 0, 0, 0x80);
-	m_unk0x2778->FUN_004b3df0((unsigned int*) &shadow);
+	m_unk0x2778->FUN_004b3df0((unsigned int*) &sColor(0, 0, 0, 0x80));
 	m_unk0x277c = g_overlayManager.FUN_004b3470(&textDesc, -1);
 	m_unk0x277c->FUN_004b3e10(6);
 	m_unk0x2780 = g_overlayManager.FUN_004b3470(&textDesc, -1);
 	m_unk0x2780->FUN_004b3e10(5);
-	sColor shadow2(0, 0, 0, 0x80);
-	m_unk0x2780->FUN_004b3df0((unsigned int*) &shadow2);
+	m_unk0x2780->FUN_004b3df0((unsigned int*) &sColor(0, 0, 0, 0x80));
 	textDesc.m_scale = 0.6857143f;
 	m_unk0x2784 = g_overlayManager.FUN_004b3470(&textDesc, -1);
-	sVec2 pos(0.225f, 0.9f);
-	m_unk0x2784->FUN_004b3d40(&pos, -1);
+	m_unk0x2784->FUN_004b3d40(&sVec2(0.225f, 0.9f), -1);
 	m_unk0x2784->FUN_004b3e10(6);
 	m_unk0x2784->FUN_004b3e50(0.6857143f);
 	sOverlaySpriteDesc spriteDesc;
-	spriteDesc.m_rect[1].m_x = 0.25f;
-	spriteDesc.m_rect[1].m_y = c_unk0x5326b8 * 0.25f;
+	*(sColor*) &spriteDesc.m_color = sColor(0xff, 0xff, 0xff, 0xff);
+	spriteDesc.m_rect[0] = sVec2(0.0f, 0.0f);
+	spriteDesc.m_rect[1] = sVec2(0.25f, c_unk0x5326b8 * 0.25f);
 	spriteDesc.m_texture = -1;
 	m_unk0x275c = g_overlayManager.FUN_004b33b0(&spriteDesc);
 	m_unk0x2760 = g_overlayManager.FUN_004b33b0(&spriteDesc);
 	m_unk0x275c->FUN_004b3070(6);
 	m_unk0x2760->FUN_004b3070(6);
-	m_unk0x276c = ((cUnk0x549dfcB*) g_unk0x549dfc)->FUN_004c0b70("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0, -1, 1, 1);
+	m_unk0x276c = CbTextures()->FUN_004c0b70("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0, -1, 1, 1);
 	FUN_00464700();
 }
 
@@ -340,24 +386,28 @@ void cCharBuilder::FUN_004644d0(int p_player)
 	m_unk0x2778->FUN_004b3b10(0x396, 10, 0);
 	m_unk0x277c->FUN_004b3b10(0x397, 10, 0);
 	m_unk0x2780->FUN_004b3b10(0x397, 10, 0);
-	float w = m_unk0x277c->m_width;
-	float x = m_unk0x2774->m_width * 0.5f + (k_unk0x532730 - w);
+	float w = m_unk0x2774->m_width;
+	float w2 = m_unk0x277c->m_width;
+	float x = w * 0.5f + (k_unk0x532730 - w2);
 	if (x > g_unk0x570d80) {
 		x = g_unk0x570d80;
 	}
-	float minX = m_unk0x2774->m_width + k_unk0x532734;
+	float minX = w + k_unk0x532734;
 	if (x < minX) {
 		x = minX;
 	}
 	sVec2 pos;
 	pos.m_x = x;
-	pos.m_y = k_unk0x532728;
+	float y = k_unk0x532728;
+	pos.m_y = y;
 	m_unk0x2774->FUN_004b3d40(&pos, -1);
 	pos.m_x = k_unk0x532738 + x;
 	pos.m_y = k_unk0x532738 + k_unk0x532728;
 	m_unk0x2778->FUN_004b3d40(&pos, -1);
-	pos.m_x = k_unk0x532730;
-	pos.m_y = k_unk0x53272c;
+	float x2 = k_unk0x532730;
+	pos.m_x = x2;
+	float y2 = k_unk0x53272c;
+	pos.m_y = y2;
 	m_unk0x277c->FUN_004b3d40(&pos, -1);
 	pos.m_x = k_unk0x532738 + k_unk0x532730;
 	pos.m_y = k_unk0x53272c + k_unk0x532738;
@@ -629,44 +679,6 @@ void cCharBuilder::FUN_00464a60()
 	}
 }
 
-// The two lights of the builder scene. The dynamic initialiser at 0x463ca0 (537 bytes, no FUNCTION
-// annotation) fills the table: light 0 diffuse (.5,.5,.5,1), specular and ambient (1,1,1,1), direction
-// (1,-1,0); light 1 diffuse (.7,.7,.7,1), same specular/ambient, direction (-1,1,-1).
-struct sUnk0x570d88Table {
-	sUnk0x570d88Table();
-	sUnk0x570d88 m_light[2];
-};
-
-sUnk0x570d88Table::sUnk0x570d88Table()
-{
-	for (int i = 0; i < 2; i++) {
-		m_light[i].m_diffuse.m_w = 1.0f;
-		m_light[i].m_specular.m_x = 1.0f;
-		m_light[i].m_specular.m_y = 1.0f;
-		m_light[i].m_specular.m_z = 1.0f;
-		m_light[i].m_specular.m_w = 1.0f;
-		m_light[i].m_ambient.m_x = 1.0f;
-		m_light[i].m_ambient.m_y = 1.0f;
-		m_light[i].m_ambient.m_z = 1.0f;
-		m_light[i].m_ambient.m_w = 1.0f;
-	}
-	m_light[0].m_diffuse.m_x = 0.5f;
-	m_light[0].m_diffuse.m_y = 0.5f;
-	m_light[0].m_diffuse.m_z = 0.5f;
-	m_light[0].m_direction.m_x = 1.0f;
-	m_light[0].m_direction.m_y = -1.0f;
-	m_light[0].m_direction.m_z = 0.0f;
-	m_light[1].m_diffuse.m_x = 0.7f;
-	m_light[1].m_diffuse.m_y = 0.7f;
-	m_light[1].m_diffuse.m_z = 0.7f;
-	m_light[1].m_direction.m_x = -1.0f;
-	m_light[1].m_direction.m_y = 1.0f;
-	m_light[1].m_direction.m_z = -1.0f;
-}
-
-// GLOBAL: LEGORACERS2 0x570d88
-static sUnk0x570d88Table g_unk0x570d88Table;
-
 // FUNCTION: LEGORACERS2 0x464aa0
 void cCharBuilder::FUN_00464aa0()
 {
@@ -675,7 +687,7 @@ void cCharBuilder::FUN_00464aa0()
 	}
 	((cUnk0x429220*) m_unk0x272c)->m_ambient = g_unk0x570cf8;
 	((cUnk0x429220*) m_unk0x272c)->FUN_004bedb0();
-	sUnk0x570d88* l = g_unk0x570d88Table.m_light;
+	sUnk0x570d88* l = g_unk0x570d88;
 	int i = 0;
 	for (; (int) &l->m_direction < (int) g_unk0x570e08; l++, i++) {
 		if (m_unk0x273c[i] == -1) {
