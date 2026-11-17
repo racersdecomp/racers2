@@ -692,43 +692,32 @@ int __cdecl FUN_004d3e60(int p_x, int p_y)
 // FUNCTION: LEGORACERS2 0x4d3f00
 void cUnk0x67bafc::FUN_004d3f00(sVec3* p_pos)
 {
-	float invX = m_invSizeX;
-	float x = p_pos->m_x;
-	int i = 0;
-	float invZ = m_invSizeZ;
-	float z = p_pos->m_z;
-	g_unk0x67b858 = m_terrain;
+	float px = m_invSizeX * p_pos->m_x;
+	float pz = m_invSizeZ * p_pos->m_z;
 	g_unk0x67b854 = this;
+	g_unk0x67b858 = m_terrain;
 	m_visibleCount = 0;
 	sOcclusionGrid* entry = m_invisible;
-	if (0 < m_invisibleCount) {
-		do {
-			int gy = entry->m_y;
-			int gx = entry->m_x;
-			sOcclusionCell* cell = &m_grid[0][(gy << m_log2Width) + gx];
-			float top = cell->m_half.m_y + cell->m_centre.m_y;
-			unsigned int state = FUN_004d42e0(gx, gy);
-			if ((state & 4) == 0) {
-				g_unk0x67b85c = FUN_004d3e10(gx, gy);
-				unsigned int corner = 0;
-				do {
-					g_unk0x67ba70 = -2.1474836e+09f;
-					FUN_004f88f0(invX * x, invZ * z, (float) (int) ((corner & 1) + gx) - invX * x,
-						(float) (int) (((int) corner >> 1 & 1U) + gy) - invZ * z, m_width, m_height, FUN_004d3e60);
-					if (top < g_unk0x67ba70) {
-						goto add;
-					}
-					corner++;
-				} while ((int) corner < 4);
-				if (top < g_unk0x67ba70) {
-				add:
-					m_visibleList[m_visibleCount] = (int*) ((char*) m_rowsBase + (entry->m_y * m_width + entry->m_x) * m_numLevels * 8);
-					m_visibleCount++;
+	for (int i = 0; i < m_invisibleCount; i++, entry++) {
+		int gx = entry->m_x;
+		int gy = entry->m_y;
+		sOcclusionCell* cell = FUN_inline_Cell(0, gx, gy);
+		float top = cell->m_half.m_y + cell->m_centre.m_y;
+		if ((FUN_004d42e0(gx, gy) & 4) == 0) {
+			g_unk0x67b85c = FUN_004d3e10(gx, gy);
+			for (int corner = 0; corner < 4; corner++) {
+				g_unk0x67ba70 = -2.1474836e+09f;
+				FUN_004f88f0(px, pz, (float) ((corner & 1) + gx) - px, (float) ((corner >> 1 & 1) + gy) - pz, m_width,
+					m_height, FUN_004d3e60);
+				if (g_unk0x67ba70 > top) {
+					break;
 				}
 			}
-			i++;
-			entry++;
-		} while (i < m_invisibleCount);
+			if (g_unk0x67ba70 > top) {
+				m_visibleList[m_visibleCount] = (int*) ((char*) m_rowsBase + (entry->m_y * m_width + entry->m_x) * m_numLevels * 8);
+				m_visibleCount++;
+			}
+		}
 	}
 }
 
@@ -863,7 +852,7 @@ int cUnk0x67bafc::FUN_004d4520(float* p_box)
 	sVec3* n;
 	for (n = f->m_normals; n < f->m_normalsEnd; n++) {
 		sVec3* pt = n + 6;
-		if (DIST(*n, *pt, p_box) <= r) {
+		if ((p_box[2] - pt->m_z) * n->m_z + ((p_box[0] - pt->m_x) * n->m_x + (p_box[1] - pt->m_y) * n->m_y) <= r) {
 			return 4;
 		}
 	}
