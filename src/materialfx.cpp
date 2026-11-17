@@ -468,8 +468,8 @@ void cGameManager::FUN_0045ee30(int p_a)
 	int i;
 	for (i = 0; i < g_unk0x570c2c; i++) {
 		if (g_unk0x570b18[i].m_key == (cUnk0x48*) p_a) {
-			g_unk0x570b18[i] = g_unk0x570b18[g_unk0x570c2c - 1];
 			g_unk0x570c2c--;
+			g_unk0x570b18[i] = g_unk0x570b18[g_unk0x570c2c];
 			i--;
 		}
 	}
