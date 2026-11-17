@@ -44,6 +44,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x49a640 FOLDED
 	int VTable0x18(float) { return 1; }
 
+	void FUN_inline_InitQuad(sObjectDesc* p_desc);
 	int FUN_0043d2d0(const sVec3* p_start, const sVec3* p_dir, const sVec3* p_end, float* p_t);
 	int FUN_0043d5d0(const sVec3* p_pos);
 
@@ -62,6 +63,12 @@ public:
 	cReverbArea(sObjectDesc* p_desc);
 	~cReverbArea();
 
+	// match-only (cmp8: the site that halves FUN_inline_InitQuad's share)
+	void FUN_inline_AddGateway(cReverbGateway* p_gateway)
+	{
+		m_gateways[m_numGateways] = p_gateway;
+		m_numGateways++;
+	}
 	int FUN_0043d660(const sVec3* p_pos, int p_flag);
 	int FUN_0043d6c0(const sVec3* p_start, const sVec3* p_dir, const sVec3* p_end, float* p_t);
 
@@ -140,10 +147,27 @@ inline cReverbGateway::~cReverbGateway()
 	g_unk0x5544bc->FUN_0043d750();
 }
 
+// The body is split into two inline members (match-only shapes, cmp8): the original calls the sVec3 operators
+// from the normal's `*=` on - a nested-share cut (I2): the quad set-up gets half of the ctor's budget because one
+// more candidate site (the area's AddGateway) follows it. Ours still calls the normal's Set as well: its share
+// is ~40-45 IL short there (inlprobe: < 48 before the Set; the original inlines Set and calls `*=`). Writing c1
+// field by field closes the cut but changes c1's code (85.1 vs 83.5), so it is not used. notes/vc6_inlining.md.
 inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_pos(p_desc->m_placement.m_pos),
 	  m_unk0xa0(*(int*) &p_desc->m_placement.m_unk0x24),
 	  m_radiusSq(-1.0f)
+{
+	FUN_inline_InitQuad(p_desc);
+
+	if (p_desc->m_parentName.m_name[0]) {
+		unsigned char group = p_desc->m_flags >> 5;
+		cReverbArea* area = (cReverbArea*) FUN_004a37f0(&p_desc->m_parentName, 1, &sBitSetInit(group));
+		area->FUN_inline_AddGateway(this);
+	}
+}
+
+// match-only
+inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
 {
 	sMatrix33 m;
 	m.FUN_004a4d30(&p_desc->m_placement.m_rot);
@@ -171,13 +195,6 @@ inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	t -= m_pos;
 	t *= 1.5f;
 	m_radiusSq = t.FUN_00431ef0(t) + 5.0f;
-
-	if (p_desc->m_parentName.m_name[0]) {
-		unsigned char group = p_desc->m_flags >> 5;
-		cReverbArea* area = (cReverbArea*) FUN_004a37f0(&p_desc->m_parentName, 1, &sBitSetInit(group));
-		area->m_gateways[area->m_numGateways] = this;
-		area->m_numGateways++;
-	}
 }
 
 // VTABLE: LEGORACERS2 0x5311d8

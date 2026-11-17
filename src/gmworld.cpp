@@ -22,6 +22,10 @@ cGmWorld::cGmWorld(const char* p_name)
 {
 }
 
+// Memory tag of the world file buffers ("Loading world <file>").
+// GLOBAL: LEGORACERS2 0x57865c
+static char s_tag[MAX_PATH];
+
 // Loads the world file: reads it whole into a temporary block, drops the records the game does
 // not want (every cAIQuad, and the detail objects when the detail level is low), copies the
 // others into one buffer, then creates and initialises the layer manager. The other objects are
@@ -40,64 +44,68 @@ void cGmWorld::FUN_004a2f10()
 	sObjectDesc* layerDesc = NULL;
 	sGmWorldRecord* layerRecord;
 	int layerDescSize;
-	int recordSize;
 
 	cFile file(m_fileName.m_name, 0, 0);
 	int fileSize = file.FUN_004a22c0();
 
-	// GLOBAL: LEGORACERS2 0x57865c
-	static char s_tag[MAX_PATH];
 	sprintf(s_tag, "Loading world %s", m_fileName.m_name);
 
 	char* data = (char*) cMemManager::GetInstance()->FUN_004a40d0(fileSize, s_tag);
 	file.FUN_004a2290(data, fileSize, 1);
 
+	char* first = data + 8; // after the file header ('RC2W', version)
 	int keptSize = 0;
 	int skippedSize = 0;
 	char* end = data + fileSize;
-	char* first = data + 8; // after the file header ('RC2W', version)
+	char* dst;
 	char* next;
-	sGmWorldRecord* record;
 
 	for (next = first; next < end;) {
-		record = (sGmWorldRecord*) next;
-		int descSize = record->m_descSize;
-		next = (char*) &record->m_desc + descSize;
+		sObjectRecordHeader* header = (sObjectRecordHeader*) next;
+		next += sizeof(sObjectRecordHeader);
+		int descSize = *(int*) next;
+		next += sizeof(int);
+		dst = next;
+		next += descSize;
 
-		if (!strcmp(record->m_header.m_name.m_name, "cAIQuad") ||
-			((record->m_desc.m_flags & 0xc000000) && g_unk0x549dfc->m_unk0x4d0 <= 1)) {
-			record->m_desc.m_flags |= 0x1000000;
+		int drop = !strcmp(header->m_name.m_name, "cAIQuad") ||
+			((((sObjectDesc*) dst)->m_flags & 0xc000000) && g_unk0x549dfc->m_unk0x4d0 <= 1);
+		if (drop) {
+			((sObjectDesc*) dst)->m_flags |= 0x1000000;
 		}
 		else {
-			record->m_desc.m_flags &= ~0x1000000;
+			((sObjectDesc*) dst)->m_flags &= ~0x1000000;
 			keptSize += descSize + sizeof(sObjectRecordHeader) + sizeof(int);
 		}
 	}
 
-	char* out = (char*) cMemManager::GetInstance()->Alloc(fileSize, s_tag);
-	m_recordBuffer = (sGmWorldRecord*) out;
+	m_recordBuffer = (sGmWorldRecord*) cMemManager::GetInstance()->Alloc(fileSize, s_tag);
+	dst = (char*) m_recordBuffer;
 
 	for (next = first; next < end;) {
-		record = (sGmWorldRecord*) next;
-		int descSize = record->m_descSize;
-		next = (char*) &record->m_desc + descSize;
+		char* record = next;
+		next += sizeof(sObjectRecordHeader);
+		int descSize = *(int*) next;
+		next += sizeof(int);
+		sObjectDesc* desc = (sObjectDesc*) next;
+		next += descSize;
 
-		if (record->m_desc.m_flags & 0x1000000) {
+		if (desc->m_flags & 0x1000000) {
 			skippedSize += descSize + sizeof(sObjectRecordHeader) + sizeof(int);
 			continue;
 		}
 
-		recordSize = descSize + sizeof(sObjectRecordHeader) + sizeof(int);
-		COPY_VARS(out, record, recordSize, gmCopy);
-		m_records[m_numRecords] = (sGmWorldRecord*) out;
+		int recordSize = descSize + sizeof(sObjectRecordHeader) + sizeof(int);
+		COPY_VARS(dst, record, recordSize, gmCopy);
+		m_records[m_numRecords] = (sGmWorldRecord*) dst;
 
-		if (!strcmp(record->m_desc.m_name.m_name, "ceLayerManager")) {
-			layerDesc = &((sGmWorldRecord*) out)->m_desc;
-			layerRecord = (sGmWorldRecord*) out;
+		if (!strcmp(desc->m_name.m_name, "ceLayerManager")) {
+			layerDesc = &((sGmWorldRecord*) dst)->m_desc;
+			layerRecord = (sGmWorldRecord*) dst;
 			layerDescSize = descSize;
 		}
 
-		out += recordSize;
+		dst += recordSize;
 		m_numRecords++;
 	}
 
