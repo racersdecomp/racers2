@@ -430,8 +430,8 @@ void cModel::FUN_004c6980(cUnk0x48* p_inst)
 			for (sShadowOutEdge* edge = (sShadowOutEdge*) m_shadow->m_unk0x00; edge < end; edge++) {
 				int front = 0;
 				if ((((unsigned char*) &g_unk0x67a698[edge->m_face[0]])[3] & 0x80) == 0) {
-					selected = edge->m_flip[0];
 					front = 1;
+					selected = edge->m_flip[0];
 				}
 
 				if (edge->m_count == 2 && (((unsigned char*) &g_unk0x67a698[edge->m_face[1]])[3] & 0x80) == 0) {
