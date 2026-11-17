@@ -891,6 +891,13 @@ int cUnk0x67bafc::FUN_004d4520(float* p_box)
 
 // Sets up the camera frustum in terrain space and classifies the boxes of the top level (and
 // below, where they straddle a plane).
+// Sets a frustum's plane count and the end of its used normals.
+inline void FUN_inline_SetFrustumCount(sOcclusionFrustum* p_frustum, int p_count)
+{
+	p_frustum->m_count = p_count;
+	p_frustum->m_normalsEnd = &p_frustum->m_normals[p_count];
+}
+
 // FUNCTION: LEGORACERS2 0x4d46a0
 int cUnk0x67bafc::FUN_004d46a0(cCamera* p_camera)
 {
@@ -898,7 +905,7 @@ int cUnk0x67bafc::FUN_004d46a0(cCamera* p_camera)
 	int below = level - 1;
 	int width = m_width >> level;
 	int height = m_height >> level;
-	sOcclusionCell* cell = (sOcclusionCell*) ((char*) m_grid[level] + ((0 << (m_log2Width - level)) * 0x20));
+	sOcclusionCell* cell = FUN_inline_Cell(level, 0, 0);
 	sVec3 pos = p_camera->m_pos;
 	sMatrix33 camera;
 	camera.FUN_004a4d30(&p_camera->m_rot);
@@ -908,8 +915,7 @@ int cUnk0x67bafc::FUN_004d46a0(cCamera* p_camera)
 	product.FUN_004a4ea0(camera, m_matrix);
 
 	sOcclusionFrustum* dst = &m_frustum;
-	dst->m_count = 5;
-	dst->m_normalsEnd = &dst->m_normals[5];
+	FUN_inline_SetFrustumCount(&m_frustum, 5);
 	sOcclusionFrustum* src = (sOcclusionFrustum*) &p_camera->m_unk0x1d8[0];
 	for (int i = 0; i < dst->m_count; i++) {
 		sVec3 normal = src->m_normals[i];
