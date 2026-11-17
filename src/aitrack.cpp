@@ -752,65 +752,65 @@ sAIAgent* cAISupervisor::FUN_004b61f0(int p_car)
 	return r;
 }
 
+// Squared length with the original's grouping (z*z + y*y) + x*x.
+inline float FUN_inline_AILenSq(const sVec3& p_v)
+{
+	return (p_v.m_z * p_v.m_z + p_v.m_y * p_v.m_y) + p_v.m_x * p_v.m_x;
+}
+
 // FUNCTION: LEGORACERS2 0x4b6230
 void cAISupervisor::FUN_004b6230(cAISection** p_section, int* p_quad, float* p_pos, float* p_dir, int p_forward, int p_a6, int p_a7)
 {
+	int quad = *p_quad;
 	cAISection* section = *p_section;
 	int steps = 0;
-	int quad = *p_quad;
 	cAISection* lastSection;
 	int lastQuad;
 
 	do {
-		lastQuad = quad;
 		lastSection = section;
-		if (!p_forward) {
-			if (quad == 0) {
-				FUN_004b6450(&section, p_pos, p_dir, 0, p_a6, p_a7);
-				quad = 7;
+		lastQuad = quad;
+		if (p_forward) {
+			if (quad == 7) {
+				FUN_004b6450(&section, p_pos, p_dir, 1, p_a6, p_a7);
+				quad = 0;
 			}
 			else {
-				quad = quad - 1;
+				quad++;
 			}
 		}
-		else if (quad == 7) {
-			FUN_004b6450(&section, p_pos, p_dir, 1, p_a6, p_a7);
-			quad = 0;
+		else if (quad == 0) {
+			FUN_004b6450(&section, p_pos, p_dir, 0, p_a6, p_a7);
+			quad = 7;
 		}
 		else {
-			quad = quad + 1;
+			quad--;
 		}
 
 		sAIQuadRec* rec = &lastSection->m_quads[lastQuad];
 		float width = rec->m_width0;
-		if (rec->m_width1 < width) {
+		if (width > rec->m_width1) {
 			width = rec->m_width1;
 		}
 
-		float dx = p_pos[0] - rec->m_pos.m_x;
-		float dy = p_pos[1] - rec->m_pos.m_y;
-		float dz = p_pos[2] - rec->m_pos.m_z;
-		float distSq = dx * dx + dy * dy + dz * dz;
-		if (!(distSq <= width * width + 40.0f)) {
-			sAIQuadRec* next = &section->m_quads[quad];
-			float cx = p_pos[0];
-			float cy = p_pos[1];
-			float cz = p_pos[2] - next->m_pos.m_z;
-			if (!(distSq <= (cx - next->m_pos.m_x) * (cx - next->m_pos.m_x) + ((cy - next->m_pos.m_y) * (cy - next->m_pos.m_y) + cz * cz))) {
+		sVec3 d = *(sVec3*) p_pos;
+		d -= rec->m_pos;
+		float distSq = FUN_inline_AILenSq(d);
+		if (distSq > width * width + 40.0f) {
+			// past the quad's reach: stop stepping once the next quad is no nearer
+			sVec3 e = *(sVec3*) p_pos;
+			e -= section->m_quads[quad].m_pos;
+			if (FUN_inline_AILenSq(e) < distSq) {
 				continue;
 			}
 		}
 
-		float tx = rec->m_dir.m_x;
-		float ty = rec->m_dir.m_y;
-		float tz = rec->m_dir.m_z;
-		if (p_forward == 0) {
-			tx = tx * -1.0f;
-			ty = ty * -1.0f;
-			tz = tz * -1.0f;
+		sVec3 t = rec->m_dir;
+		if (!p_forward) {
+			t *= -1.0f;
 		}
 
-		if (tx * dx + dy * ty + dz * tz < 0.0f) {
+		if ((d.m_z * t.m_z + d.m_y * t.m_y) + t.m_x * d.m_x < 0.0f) {
 			break;
 		}
 
@@ -1297,12 +1297,8 @@ cObject* cKillSphereSupervisorFactory::FUN_004a3e60(int p_unused, sObjectDesc* p
 // FUNCTION: LEGORACERS2 0x4b6fa0
 void cAIAgent::FUN_004b6fa0()
 {
-	cGeneralMobile& car = *m_car;
-	sVec3* carPos = car.GetPos();
-	float px = carPos->m_x;
-	float py = carPos->m_y;
-	cUnk0x54* carBody = car.cObject::m_unk0x54;
-	float pz = carPos->m_z;
+	sVec3 carPos = *m_car->GetPos();
+	cUnk0x54* carBody = m_car->cObject::m_unk0x54;
 
 	sAINear* entry = m_near;
 	for (; entry != &m_near[32]; entry++) {
@@ -1315,42 +1311,32 @@ void cAIAgent::FUN_004b6fa0()
 	cObjectList::FUN_004a2dd0();
 	entry = m_near;
 	cObject** list = g_collidableList;
-	for (int n = g_collidableCount; n > 0; n--) {
+	for (int n = g_collidableCount; n > 0; n--, list++) {
 		cObject* object = *list;
 		cUnk0x54* body = object->m_unk0x54;
-		sAINear* next = entry;
 		if (body && (unsigned char) (object->m_flags >> 13) != 1 && object->m_unk0x48 && body != carBody &&
 			(cUnk0x54*) body->VTable0x28() != carBody) {
-			sVec3* pos = body->VTable0x14();
-			float dx = pos->m_x - px;
-			float dy = pos->m_y - py;
-			float dz = pos->m_z - pz;
-			float distSq = dx * dx + dy * dy + dz * dz;
+			sVec3 d = *body->VTable0x14();
+			d -= carPos;
+			float distSq = d.FUN_inline_LengthSqZyx();
 			if (distSq <= m_radiusSq) {
 				entry->m_body = body;
-				next = entry + 1;
 				entry->m_dist = (float) sqrt(distSq);
-				int count = m_nearCount;
-				m_nearCount = count + 1;
-				if (count + 1 > 0x1f) {
+				entry++;
+				if (++m_nearCount >= 0x20) {
 					break;
 				}
 			}
 		}
-
-		list++;
-		entry = next;
 	}
 
-	sMatrix33* matrix = car.GetMatrix();
+	sMatrix33* matrix = m_car->GetMatrix();
 	sVec3 forward;
-	forward.m_x = matrix->m_m[0][2];
-	forward.m_y = matrix->m_m[1][2];
-	forward.m_z = matrix->m_m[2][2];
+	forward.m_x = matrix->FUN_inline_Get(2);
+	forward.m_y = matrix->FUN_inline_Get(5);
+	forward.m_z = matrix->FUN_inline_Get(8);
 	if (forward.m_x == 0.0f && forward.m_z == 0.0f) {
-		forward.m_x = 0.0f;
-		forward.m_y = 0.0f;
-		forward.m_z = 1.0f;
+		forward = sVec3C(0.0f, 0.0f, 1.0f);
 	}
 	else {
 		forward.FUN_004a4c80();
@@ -1360,22 +1346,20 @@ void cAIAgent::FUN_004b6fa0()
 	if (count > 0) {
 		sAINear* e = m_near;
 		do {
-			sVec3* pos = e->m_body->VTable0x14();
-			float dx = pos->m_x - px;
-			float dy = pos->m_y - py;
-			float dz = pos->m_z - pz;
-			if (dx == 0.0f && dz == 0.0f) {
+			sVec3 d = *e->m_body->VTable0x14();
+			d -= carPos;
+			if (d.m_x == 0.0f && d.m_z == 0.0f) {
 				e->m_dot = 0.0f;
 			}
 			else {
-				float dot = (dx * forward.m_x + dz * forward.m_z + dy * forward.m_y) / (float) sqrt(dx * dx + dy * dy + dz * dz);
-				if (dot <= 1.0f) {
-					if (dot < -1.0f) {
-						dot = -1.0f;
-					}
-				}
-				else {
+				float dot = (d.m_y * forward.m_y + d.m_z * forward.m_z) + d.m_x * forward.m_x;
+				float length = (float) sqrt(d.FUN_inline_LengthSqZyx());
+				dot = dot / length;
+				if (dot > 1.0f) {
 					dot = 1.0f;
+				}
+				else if (dot < -1.0f) {
+					dot = -1.0f;
 				}
 
 				e->m_dot = dot;
