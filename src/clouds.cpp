@@ -167,6 +167,17 @@ int cClouds::VTable0x18(float p_time)
 	return 0;
 }
 
+// A rotation built in place from a vector part and w (file-local: the original stores straight into the object).
+struct sCloudQuat : public sQuat {
+	sCloudQuat(const sVec3& p_v, float p_w)
+	{
+		m_z = p_v.m_z;
+		m_y = p_v.m_y;
+		m_x = p_v.m_x;
+		m_w = p_w;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x46afd0
 void cClouds::FUN_004aa790()
 {
@@ -177,7 +188,7 @@ void cClouds::FUN_004aa790()
 	pos.m_z = 0.0f;
 	pos.m_y = 0.0f;
 	pos.m_x = 0.0f;
-	sQuat rot = FUN_inline_Quat(pos, 1.0f);
+	sCloudQuat rot(pos, 1.0f);
 	pos.m_x = 0.0f;
 	pos.m_y = 0.0f;
 	pos.m_z = 0.0f;
@@ -193,7 +204,7 @@ void cClouds::FUN_004aa790()
 			float height = max(cloud->m_pos.m_y - FUN_inline_CameraPos()->m_y, 0.0f);
 			if (height < 100.0f) {
 				float cap = (height * 0.02f) * 175.0f;
-				if (cap < alpha) {
+				if (alpha > cap) {
 					alpha = cap;
 				}
 			}
@@ -219,10 +230,9 @@ void cClouds::FUN_004aa790()
 				cloud->m_mesh.m_verts[2].m_pos.m_z = cloud->m_pos.m_z + cloud->m_halfHeight;
 				cloud->m_mesh.m_verts[3].m_pos.m_z = cloud->m_pos.m_z + cloud->m_halfHeight;
 				for (int v = 0; v < 4; v++) {
-					sCloudVertex* vert = &cloud->m_mesh.m_verts[v];
-					float vx = vert->m_pos.m_x - FUN_inline_CameraPos()->m_x;
-					float vz = vert->m_pos.m_z - FUN_inline_CameraPos()->m_z;
-					vert->m_pos.m_y = vz * vz * k + vx * vx * k + cloud->m_pos.m_y;
+					float vx = cloud->m_mesh.m_verts[v].m_pos.m_x - FUN_inline_CameraPos()->m_x;
+					float vz = cloud->m_mesh.m_verts[v].m_pos.m_z - FUN_inline_CameraPos()->m_z;
+					cloud->m_mesh.m_verts[v].m_pos.m_y = vz * vz * k + vx * vx * k + cloud->m_pos.m_y;
 				}
 
 				int light = g_renderer->FUN_004bdf00(&cloud->m_pos);

@@ -1,5 +1,6 @@
 #include "maths.h"
 #include "sea.h"
+#include "overlay.h" // sVec2
 
 #include "memmanager.h"
 #include <math.h>
@@ -64,6 +65,75 @@ cSea::cSea(sObjectDesc* p_desc)
 	m_unk0x248 = 0;
 }
 
+// Mesh set-up accessors (as in watercourse.cpp: the original reloads the mesh pointer for every field, narrows int
+// arguments at the store and adds layers through a pointer to the layer block).
+static inline void FUN_inline_SetVertices(sModelMesh* p_mesh, cVertexBufferView* p_vertices)
+{
+	p_mesh->m_unk0x0c = p_vertices;
+}
+
+static inline void FUN_inline_SetIndices(sModelMesh* p_mesh, cIndexBufferView* p_indices)
+{
+	p_mesh->m_unk0x10 = p_indices;
+}
+
+static inline cVertexBufferView* FUN_inline_GetVertices(sModelMesh* p_mesh)
+{
+	return p_mesh->m_unk0x0c;
+}
+
+static inline cIndexBufferView* FUN_inline_GetIndices(sModelMesh* p_mesh)
+{
+	return p_mesh->m_unk0x10;
+}
+
+static inline void FUN_inline_SetNumPrims(sModelMesh* p_mesh, int p_count)
+{
+	p_mesh->m_unk0x00 = (short) p_count;
+}
+
+static inline void FUN_inline_SetNumVertices(sModelMesh* p_mesh, int p_count)
+{
+	p_mesh->m_unk0x02 = (short) p_count;
+}
+
+static inline void FUN_inline_SetMaterial(sModelMesh* p_mesh, int p_material)
+{
+	p_mesh->m_unk0x04 = (short) p_material;
+}
+
+static inline void FUN_inline_SetFlag(sModelMesh* p_mesh, int p_flag)
+{
+	p_mesh->m_unk0x06 |= p_flag;
+}
+
+static inline void FUN_inline_ResetLayers(sModelMeshLayers* p_layers, unsigned char p_unk)
+{
+	p_layers->m_mask = 0;
+	p_layers->m_count = 0;
+	p_layers->m_unk0x07 = p_unk;
+}
+
+static inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
+{
+	if (p_layers->m_count < 4) {
+		sUnk0x08* layer = &p_layers->m_layers[p_layers->m_count++];
+		layer->m_unk0x00 = p_id;
+		layer->m_unk0x04.m_unk0x00 = p_texture;
+		layer->m_unk0x04.m_unk0x02 = p_a;
+		layer->m_unk0x04.m_unk0x03 = p_b;
+		p_layers->m_mask |= 1 << p_id;
+	}
+}
+
+static inline void FUN_inline_SwapRedBlue(unsigned char* p_dst, const unsigned char* p_src)
+{
+	p_dst[2] = p_src[0];
+	p_dst[1] = p_src[1];
+	p_dst[0] = p_src[2];
+	p_dst[3] = p_src[3];
+}
+
 // FUNCTION: LEGORACERS2 0x4fde10
 void cSea::FUN_004a2f10()
 {
@@ -72,10 +142,7 @@ void cSea::FUN_004a2f10()
 	cObject::FUN_004a2f10();
 	m_unk0x22c = 0.0f;
 	m_unk0x234 = 2.0f;
-	m_unk0x240[2] = m_desc.m_colour[0];
-	m_unk0x240[1] = m_desc.m_colour[1];
-	m_unk0x240[0] = m_desc.m_colour[2];
-	m_unk0x240[3] = m_desc.m_colour[3];
+	FUN_inline_SwapRedBlue(m_unk0x240, m_desc.m_colour);
 	m_unk0x240[3] = 0xff;
 	m_unk0x24c = 1;
 	m_unk0x1e4[0].m_columns = 3;
@@ -96,12 +163,11 @@ void cSea::FUN_004a2f10()
 	int rows = m_unk0x1e4[1].m_rows - 1;
 	int indices = (columns * 2 + 1) * rows;
 	m_unk0x1e4[1].m_indices = indices;
-	m_unk0x1e4[0].m_stepX = 0.5f;
+	*(sVec2*) &m_unk0x1e4[0].m_stepX = sVec2(0.5f, 0.5f);
 	m_unk0x1e4[1].m_vertices = vertices;
 	float step = 1.0f / (float) (columns - 1);
 	m_unk0x220 = indices * 16;
 	m_unk0x1e4[0].m_indices = 14;
-	m_unk0x1e4[0].m_stepY = 0.5f;
 	m_unk0x214 = 0;
 	m_unk0x218 = vertices * 16;
 	m_unk0x21c = 0;
@@ -114,7 +180,7 @@ void cSea::FUN_004a2f10()
 	material.m_ambient = sSeaColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_specular = sSeaColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_emissive = sSeaColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_power = 0;
+	material.m_power = 0.0f;
 	material.m_unk0x48 = 1;
 	cSeaRenderer* renderer;
 	m_unk0x1d8 = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c0770((sMaterialInfo*) &material, 1);
@@ -125,40 +191,26 @@ void cSea::FUN_004a2f10()
 		m_unk0x1e0 = g_renderer->FUN_004c0b70((const char*) &m_desc.m_texture2, 4, m_unk0x1dc, 1, 1);
 	}
 
-	sModelMesh* mesh = new sModelMesh;
-	m_unk0x1bc = mesh;
-	mesh->m_unk0x04 = (short) m_unk0x1d8;
-	m_unk0x1bc->m_unk0x00 = 0;
-	m_unk0x1bc->m_unk0x02 = 0;
+	m_unk0x1bc = new sModelMesh;
+	FUN_inline_SetMaterial(m_unk0x1bc, m_unk0x1d8);
+	FUN_inline_SetNumPrims(m_unk0x1bc, 0);
+	FUN_inline_SetNumVertices(m_unk0x1bc, 0);
 	renderer = (cSeaRenderer*) g_unk0x549dfc;
-	m_unk0x1bc->m_unk0x0c = (cVertexBufferView*) renderer->VTable0x44(0xd, m_unk0x218, 1, 1);
+	FUN_inline_SetVertices(m_unk0x1bc, (cVertexBufferView*) renderer->VTable0x44(0xd, m_unk0x218, 1, 1));
 	renderer = (cSeaRenderer*) g_unk0x549dfc;
-	m_unk0x1bc->m_unk0x10 = (cIndexBufferView*) renderer->VTable0x100(1, m_unk0x220);
-	sModelMeshLayers* layers = &m_unk0x1bc->m_layers;
-	layers->m_mask = 0;
-	layers->m_count = 0;
-	layers->m_unk0x07 = 1;
-
-	sUnk0x08 layer;
-	layer.m_unk0x00 = 0;
-	layer.m_unk0x04.m_unk0x00 = (short) m_unk0x1dc;
-	layer.m_unk0x04.m_unk0x02 = 0;
-	layer.m_unk0x04.m_unk0x03 = 3;
-	m_unk0x1bc->m_layers.FUN_inline_Add(layer);
+	FUN_inline_SetIndices(m_unk0x1bc, (cIndexBufferView*) renderer->VTable0x100(1, m_unk0x220));
+	FUN_inline_ResetLayers(&m_unk0x1bc->m_layers, 1);
+	FUN_inline_AddLayer(&m_unk0x1bc->m_layers, 0, m_unk0x1dc, 0, 3);
 	if (m_unk0x1e0 != -1) {
-		layer.m_unk0x00 = 4;
-		layer.m_unk0x04.m_unk0x00 = (short) m_unk0x1e0;
-		layer.m_unk0x04.m_unk0x02 = 0;
-		layer.m_unk0x04.m_unk0x03 = 3;
-		m_unk0x1bc->m_layers.FUN_inline_Add(layer);
+		FUN_inline_AddLayer(&m_unk0x1bc->m_layers, 4, m_unk0x1e0, 0, 3);
 	}
 
-	m_unk0x1bc->m_flags.m_unk0 |= 0x40;
+	FUN_inline_SetFlag(m_unk0x1bc, 0x40);
 	renderer = (cSeaRenderer*) g_unk0x549dfc;
 	renderer->VTable0x48(m_unk0x1bc);
-	cSeaVertexBuffer* vb = (cSeaVertexBuffer*) m_unk0x1bc->m_unk0x0c;
-	m_unk0x1c0 = vb;
-	m_unk0x1c4 = (cSeaIndexBuffer*) m_unk0x1bc->m_unk0x10;
+	m_unk0x1c0 = (cSeaVertexBuffer*) FUN_inline_GetVertices(m_unk0x1bc);
+	m_unk0x1c4 = (cSeaIndexBuffer*) FUN_inline_GetIndices(m_unk0x1bc);
+	cSeaVertexBuffer* vb = m_unk0x1c0;
 	int colourEnd = vb->VTable0x44();
 	int start = vb->VTable0x3c();
 	vb = m_unk0x1c0;

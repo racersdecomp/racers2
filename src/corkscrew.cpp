@@ -739,7 +739,7 @@ void cCorkscrew::FUN_00485270()
 void cCorkscrew::FUN_004852e0()
 {
 	sMatrix33 mat = *CS_BODY.GetMatrix();
-	unsigned int r = rand();
+	int r = rand();
 	float half = 0.75f;
 	float depth = g_unk0x533728;
 	float step = (float) ((r & 0x1f) + 0x10) * 0.00390625f;
@@ -754,33 +754,37 @@ void cCorkscrew::FUN_004852e0()
 		v.m_y = half;
 		v.m_z = depth;
 		v.FUN_004a4e00(mat);
-		quad->m_verts[0].m_unk0x00.m_x = v.m_x + m_pos.m_x;
-		quad->m_verts[0].m_unk0x00.m_y = v.m_y + m_pos.m_y;
-		quad->m_verts[0].m_unk0x00.m_z = v.m_z + m_pos.m_z;
+		v.m_x = v.m_x + m_pos.m_x;
+		v.m_y = v.m_y + m_pos.m_y;
+		v.m_z = v.m_z + m_pos.m_z;
+		quad->m_verts[0].m_unk0x00 = v;
 
 		v.m_x = half;
 		v.m_y = half;
 		v.m_z = depth;
 		v.FUN_004a4e00(mat);
-		quad->m_verts[1].m_unk0x00.m_x = v.m_x + m_pos.m_x;
-		quad->m_verts[1].m_unk0x00.m_y = v.m_y + m_pos.m_y;
-		quad->m_verts[1].m_unk0x00.m_z = v.m_z + m_pos.m_z;
+		v.m_x = v.m_x + m_pos.m_x;
+		v.m_y = v.m_y + m_pos.m_y;
+		v.m_z = v.m_z + m_pos.m_z;
+		quad->m_verts[1].m_unk0x00 = v;
 
 		v.m_x = -half;
 		v.m_y = -half;
 		v.m_z = depth;
 		v.FUN_004a4e00(mat);
-		quad->m_verts[2].m_unk0x00.m_x = v.m_x + m_pos.m_x;
-		quad->m_verts[2].m_unk0x00.m_y = v.m_y + m_pos.m_y;
-		quad->m_verts[2].m_unk0x00.m_z = v.m_z + m_pos.m_z;
+		v.m_x = v.m_x + m_pos.m_x;
+		v.m_y = v.m_y + m_pos.m_y;
+		v.m_z = v.m_z + m_pos.m_z;
+		quad->m_verts[2].m_unk0x00 = v;
 
 		v.m_x = half;
 		v.m_y = -half;
 		v.m_z = depth;
 		v.FUN_004a4e00(mat);
-		quad->m_verts[3].m_unk0x00.m_x = v.m_x + m_pos.m_x;
-		quad->m_verts[3].m_unk0x00.m_y = v.m_y + m_pos.m_y;
-		quad->m_verts[3].m_unk0x00.m_z = v.m_z + m_pos.m_z;
+		v.m_x = v.m_x + m_pos.m_x;
+		v.m_y = v.m_y + m_pos.m_y;
+		v.m_z = v.m_z + m_pos.m_z;
+		quad->m_verts[3].m_unk0x00 = v;
 
 		depth = depth - step;
 		half = half - 0.09f;
@@ -847,48 +851,34 @@ int cCorkscrew::VTable0x24()
 // FUNCTION: LEGORACERS2 0x4857b0
 int cCorkscrew::VTable0x20()
 {
-	if (m_unk0x1a0 != 3) {
-		return 0;
+	if (m_unk0x1a0 == 3) {
+		float jitter;
+		cRandom* random = FUN_004b99b0();
+		if (random->m_unk0x48 == 0) {
+			jitter = 0.0f;
+		} else {
+			jitter = (random->m_float0.FUN_inline_Next() - 1.0f) * 0.5f;
+		}
+
+		sVec3 diff = m_unk0x20c;
+		diff -= m_unk0xc0;
+		float blend = g_unk0x5790d4 * 10.0f;
+		FUN_inline_CorkAddScaled(m_unk0xc0, diff, blend);
+		FUN_inline_CorkAddScaled(m_pos, m_unk0xc0, g_unk0x5790d4);
+		CS_V3(0x100) = m_unk0xc0;
+
+		sVec3 smoke = m_pos;
+		smoke.m_y = smoke.m_y - 0.5f;
+		sCorkColourT colour(0x80, 0x80, 0x80, 0x80);
+		g_unk0x55449c->m_unk0x78->FUN_00470ad0(&smoke, (unsigned int*) &colour, 0.5f, jitter + 0.5f);
+
+		sVec3 ahead = m_pos;
+		FUN_inline_CorkAddScaled(ahead, m_unk0xc0, g_unk0x5790d4);
+		m_unk0x208->FUN_0048d8d0(&ahead, &m_unk0x1ac, &m_unk0xc0);
+		return 1;
 	}
 
-	float jitter;
-	cRandom* random = FUN_004b99b0();
-	if (random->m_unk0x48 == 0) {
-		jitter = 0.0f;
-	} else {
-		jitter = (random->m_float0.FUN_inline_Next() - 1.0f) * 0.5f;
-	}
-
-	sVec3 diff;
-	diff.m_x = m_unk0x20c.m_x - m_unk0xc0.m_x;
-	diff.m_y = m_unk0x20c.m_y - m_unk0xc0.m_y;
-	diff.m_z = m_unk0x20c.m_z - m_unk0xc0.m_z;
-
-	float blend = g_unk0x5790d4 * 10.0f;
-	m_unk0xc0.m_x = blend * diff.m_x + m_unk0xc0.m_x;
-	m_unk0xc0.m_y = diff.m_y * blend + m_unk0xc0.m_y;
-	m_unk0xc0.m_z = diff.m_z * blend + m_unk0xc0.m_z;
-
-	float step = g_unk0x5790d4;
-	m_pos.m_x = step * m_unk0xc0.m_x + m_pos.m_x;
-	m_pos.m_y = step * m_unk0xc0.m_y + m_pos.m_y;
-	m_pos.m_z = step * m_unk0xc0.m_z + m_pos.m_z;
-	CS_V3(0x100) = m_unk0xc0;
-
-	sVec3 smoke;
-	smoke.m_x = m_pos.m_x;
-	smoke.m_y = m_pos.m_y - 0.5f;
-	smoke.m_z = m_pos.m_z;
-	unsigned int colour = 0x80808080;
-	float extra = jitter + 0.5f;
-	g_unk0x55449c->m_unk0x78->FUN_00470ad0(&smoke, &colour, 0.5f, extra);
-
-	sVec3 ahead;
-	ahead.m_x = g_unk0x5790d4 * m_unk0xc0.m_x + m_pos.m_x;
-	ahead.m_y = g_unk0x5790d4 * m_unk0xc0.m_y + m_pos.m_y;
-	ahead.m_z = g_unk0x5790d4 * m_unk0xc0.m_z + m_pos.m_z;
-	m_unk0x208->FUN_0048d8d0(&ahead, &m_unk0x1ac, &m_unk0xc0);
-	return 1;
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x485980
