@@ -26,7 +26,7 @@ struct sLaserQuadDefaults {
 };
 
 // GLOBAL: LEGORACERS2 0x5726e8
-sLaserQuadDefaults g_laserQuadDefaults(sLaserUVRect(0.0f, 1.0f, 1.0f, 0.0f));
+sLaserQuadDefaults g_laserQuadDefaults = sLaserQuadDefaults(sLaserUVRect(0.0f, 1.0f, 1.0f, 0.0f));
 
 // GLOBAL: LEGORACERS2 0x5726c8
 cLaserFactory g_laserFactory = cLaserFactory("cLaser");

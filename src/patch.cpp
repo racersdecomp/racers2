@@ -31,7 +31,7 @@ sPlacementDesc g_unk0x67a450 = FUN_inline_DefaultPlacement();
 
 // Initialised by 0x4c2ee0 / 0x4c2ef0 (compiler-generated).
 // GLOBAL: LEGORACERS2 0x67a418
-sObjectDescHeader g_unk0x67a418(2, sName24("NoName"), sName24(g_unk0x553888));
+sObjectDescHeader g_unk0x67a418 = sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888));
 
 // Initialised by 0x4c2f50 / 0x4c2f60 (compiler-generated).
 // GLOBAL: LEGORACERS2 0x67a480
