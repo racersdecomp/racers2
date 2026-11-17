@@ -3,12 +3,20 @@
 
 #include "generalmobile.h"
 
+// Description of a cThrusterMobile: sGeneralMobileDesc plus four dwords.
+struct sThrusterMobileDesc : public sGeneralMobileDesc {
+	unsigned int m_unk0xf0; // 0xf0
+	unsigned int m_unk0xf4; // 0xf4
+	unsigned int m_unk0xf8; // 0xf8
+	unsigned int m_unk0xfc; // 0xfc
+};
+
 // Mobile object with two thruster flares ("cThrusterMobile"), 0x19c bytes.
 // VTABLE: LEGORACERS2 0x531db0 cObject
 // VTABLE: LEGORACERS2 0x531d60 cMobileBody
 class cThrusterMobile : public cGeneralMobile {
 public:
-	cThrusterMobile(sGeneralMobileDesc* p_desc);
+	cThrusterMobile(sThrusterMobileDesc* p_desc);
 	~cThrusterMobile();
 	virtual void FUN_004a2f10();
 	virtual void FUN_004a2fe0();

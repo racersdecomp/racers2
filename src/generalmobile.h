@@ -34,15 +34,14 @@ inline void FUN_inline_SetFade(cUnk0x48* p_model, float p_fade)
 	p_model->m_fade = p_fade;
 }
 
-// Description of a cGeneralMobile.
+// Description of a cGeneralMobile (PS2: sInitGeneralMobile). It ends at 0xf0 (stack-built copies,
+// descinit.h); every subclass adds its own fields from 0xf0 (sCarDesc, sWheelDesc, sSkeletonDesc,
+// sThrusterMobileDesc, legobrick.cpp's sBrickDesc). Typeaudit SIZE row, ta2.
+// SIZE 0xf0
 struct sGeneralMobileDesc : public sObjectDesc {
 	char m_unk0x60[0x6c - 0x60]; // 0x60
 	sFileName m_model;           // 0x6c
 	unsigned int m_mobileFlags;  // 0xec
-	unsigned int m_unk0xf0;      // 0xf0 (cThrusterMobile)
-	unsigned int m_unk0xf4;      // 0xf4
-	unsigned int m_unk0xf8;      // 0xf8
-	unsigned int m_unk0xfc;      // 0xfc
 };
 
 // The object FUN_004bcf30 calls is the occlusion map (occlusion.h).
