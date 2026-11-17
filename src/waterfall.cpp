@@ -525,12 +525,14 @@ void cWaterFall::FUN_004cf2b0()
 				node->FUN_0048b0c0(sColorBGRA(0, 0, 0, 0));
 				node->m_unk0x4c = 0;
 				float rate = (1000.0f / g_unk0x579114) * 0.001f;
-				float random = FUN_004b99b0()->m_float1.FUN_0043bcb0();
+				cRandom* rnd = FUN_004b99b0();
+				float random = rnd->m_float1.FUN_0043bcb0();
 				rate = (((random * rate) * 0.5f) + rate) * 65536.0f;
 				*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt(rate);
 				float rise;
 				if (i & 1) {
-					random = FUN_004b99b0()->m_float1.FUN_0043bcb0();
+					rnd = FUN_004b99b0();
+					random = rnd->m_float1.FUN_0043bcb0();
 					rise = (random + random + 1.0f) * 0.04f;
 				}
 				else {
@@ -562,12 +564,15 @@ void cWaterFall::FUN_004cf2b0()
 				node->m_unk0x20 = sUnk0x67a318Tex(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 				node->m_unk0x10 = pos;
 				node->m_unk0x1c = *(unsigned int*) &m_color;
-				float value = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * 65536.0f;
+				cRandom* rnd = FUN_004b99b0();
+				float value = (rnd->m_float1.FUN_inline_Next() - 1.0f) * 65536.0f;
 				*(int*) &node->m_unk0x4c = FUN_inline_FloatToInt(value);
 				float rate = (1000.0f / g_unk0x579114) * 0.0025f;
-				float spin = ((((FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * rate) + rate) * 65536.0f) * (256.0f / (c_pi + c_pi));
+				rnd = FUN_004b99b0();
+				float spin = ((((rnd->m_float1.FUN_inline_Next() - 1.0f) * rate) + rate) * 65536.0f) * (256.0f / (c_pi + c_pi));
 				*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt(spin);
-				float r2 = FUN_004b99b0()->m_float1.FUN_inline_Next();
+				rnd = FUN_004b99b0();
+				float r2 = rnd->m_float1.FUN_inline_Next();
 				*(float*) &node->m_unk0x54 = (r2 - 1.0f) + (r2 - 1.0f) + 3.5f;
 			}
 		}
