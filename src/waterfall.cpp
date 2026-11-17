@@ -639,6 +639,7 @@ void cWaterFall::FUN_004cf740()
 }
 
 
+// match-only: duplicates cRandomFloat::FUN_inline_Next only to get the original's seed * mul operand order at this site.
 // The next random value in [1, 2) of the shared generator (seed times multiplier, as camerarig.cpp's
 // FUN_inline_RandomA).
 static inline float FUN_inline_DropRand(cRandom* p_rnd)
