@@ -1093,7 +1093,7 @@ int cScrollingMenu::FUN_00461de0(float p_dt)
 	m_numObjects = 0;
 	m_numUnk0x1e60 = 0;
 	m_numTexts = 0;
-	if (p_dt < m_time) {
+	if (m_time > p_dt) {
 		m_time = m_time - p_dt;
 		switch (m_state) {
 		case 1:

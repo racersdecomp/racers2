@@ -434,6 +434,26 @@ void cRageFlame::FUN_004766c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int
 	FUN_004767c0(p_pos, p_dir, p_owner, p_flag, prev);
 }
 
+// Halves a value in place (by reference: the original reloads the member it has just stored).
+inline void FUN_inline_FlameHalve(float& p_f)
+{
+	p_f = p_f * 0.5f;
+}
+
+// Length from three by-value components.
+// match-only: the double parameters keep y and z on the FPU as copies, popped after the root (X18).
+inline float FUN_inline_FlameLen3(float p_x, double p_y, double p_z)
+{
+	return (float) sqrt((p_y * p_y + p_z * p_z) + p_x * p_x);
+}
+
+// A vector's length; the named result is where the original stores it after dropping the copies.
+inline float FUN_inline_FlameLen(const sVec3& p_v)
+{
+	float r = FUN_inline_FlameLen3(p_v.m_x, p_v.m_z, p_v.m_y);
+	return r;
+}
+
 // Starts a new trail, continuing prev if there is one.
 // FUNCTION: LEGORACERS2 0x4767c0
 void cRageFlame::FUN_004767c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag, sRageFlameTrail* p_prev)
@@ -444,6 +464,7 @@ void cRageFlame::FUN_004767c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int
 
 	sRageFlameTrail* trail = &m_trails[m_count];
 	m_count++;
+	sRageFlamePoint* point = trail->m_points;
 	trail->m_state = 1;
 	trail->m_unk0x206 = (p_flag != 1) + 1;
 	trail->m_id = (int) p_owner;
@@ -452,21 +473,14 @@ void cRageFlame::FUN_004767c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int
 	trail->m_unk0x210 = 0.0f;
 	trail->m_prev = p_prev;
 	trail->m_next = 0;
-	sRageFlamePoint* point = trail->m_points;
 	if (p_prev) {
 		point = &trail->m_points[1];
 		trail->m_unk0x208 = p_prev->m_unk0x208;
 		trail->m_unk0x20c = p_prev->m_unk0x20c;
 		p_prev->m_next = trail;
-		int k = 1;
-		if (1 < p_prev->m_count) {
-			float* dist = &p_prev->m_points[1].m_dist;
-			do {
-				k++;
-				dist += 8;
-				trail->m_unk0x208 = g_flameUScale * dist[-8] + trail->m_unk0x208;
-				trail->m_unk0x20c = g_flameWidthGrow * dist[-8] + trail->m_unk0x20c;
-			} while (k < p_prev->m_count);
+		for (int k = 1; k < p_prev->m_count; k++) {
+			trail->m_unk0x208 = g_flameUScale * p_prev->m_points[k].m_dist + trail->m_unk0x208;
+			trail->m_unk0x20c = g_flameWidthGrow * p_prev->m_points[k].m_dist + trail->m_unk0x20c;
 		}
 
 		trail->m_unk0x208 = (float) fmod(trail->m_unk0x208, 1.0);
@@ -475,31 +489,25 @@ void cRageFlame::FUN_004767c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int
 	point->m_pos = *p_pos;
 	point->m_life = g_unk0x532f14;
 	if (p_flag != 0) {
-		point->m_life = point->m_life * 0.5f;
+		FUN_inline_FlameHalve(point->m_life);
 	}
 
 	if (p_prev) {
 		trail->m_count = 2;
 		sRageFlamePoint* last = &p_prev->m_points[p_prev->m_count - 1];
 		trail->m_points[0] = *last;
-		sVec3 delta;
-		delta.m_x = p_pos->m_x - last->m_pos.m_x;
-		delta.m_y = p_pos->m_y - last->m_pos.m_y;
-		delta.m_z = p_pos->m_z - last->m_pos.m_z;
+		sVec3 delta = *p_pos;
+		delta -= last->m_pos;
 		if (FUN_00476d40(delta) == 1) {
 			m_count--;
 			return;
 		}
 
-		float len = (float) sqrt(delta.m_y * delta.m_y + delta.m_z * delta.m_z + delta.m_x * delta.m_x);
-		if (g_unk0x532f18 < len) {
-			float s = g_unk0x532f18 / len;
-			delta.m_x = delta.m_x * s;
-			delta.m_y = delta.m_y * s;
-			delta.m_z = s * delta.m_z;
-			point->m_pos.m_x = delta.m_x + last->m_pos.m_x;
-			point->m_pos.m_y = delta.m_y + last->m_pos.m_y;
-			point->m_pos.m_z = delta.m_z + last->m_pos.m_z;
+		float len = FUN_inline_FlameLen(delta);
+		if (len > g_unk0x532f18) {
+			delta *= g_unk0x532f18 / len;
+			delta += last->m_pos;
+			point->m_pos = delta;
 			point->m_dist = g_unk0x532f18;
 			FUN_00476dd0(p_dir, trail);
 			FUN_004766c0(p_pos, p_dir, p_owner, p_flag);
@@ -521,23 +529,22 @@ void cRageFlame::FUN_00476a90(sVec3* p_pos, sVec3* p_dir, int p_flag, sRageFlame
 {
 	short count = p_trail->m_count;
 	sRageFlamePoint* second = &p_trail->m_points[count - 2];
+	sVec3 delta;
 	if (count > 1) {
-		sVec3 delta;
-		delta.m_x = p_pos->m_x - second->m_pos.m_x;
-		delta.m_y = p_pos->m_y - second->m_pos.m_y;
-		delta.m_z = p_pos->m_z - second->m_pos.m_z;
-		float len = (float) sqrt(delta.m_y * delta.m_y + delta.m_z * delta.m_z + delta.m_x * delta.m_x);
-		if (0.01f < len && len < g_unk0x532f18) {
-			sRageFlamePoint* last = second + 1;
+		delta = *p_pos;
+		delta -= second->m_pos;
+		float len = FUN_inline_FlameLen(delta);
+		if (len > 0.01f && len < g_unk0x532f18) {
+			second++;
 			if (FUN_00476d40(delta) != 0) {
 				return;
 			}
 
-			last->m_pos = *p_pos;
-			last->m_dist = len;
-			last->m_life = g_unk0x532f14;
+			second->m_pos = *p_pos;
+			second->m_dist = len;
+			second->m_life = g_unk0x532f14;
 			if (p_flag != 0) {
-				last->m_life = last->m_life * 0.5f;
+				FUN_inline_FlameHalve(second->m_life);
 			}
 
 			FUN_00476dd0(p_dir, p_trail);
@@ -546,10 +553,8 @@ void cRageFlame::FUN_00476a90(sVec3* p_pos, sVec3* p_dir, int p_flag, sRageFlame
 	}
 
 	sRageFlamePoint* next = &p_trail->m_points[count];
-	sVec3 delta;
-	delta.m_x = p_pos->m_x - next[-1].m_pos.m_x;
-	delta.m_y = p_pos->m_y - next[-1].m_pos.m_y;
-	delta.m_z = p_pos->m_z - next[-1].m_pos.m_z;
+	delta = *p_pos;
+	delta -= next[-1].m_pos;
 	if (FUN_00476d40(delta) == 1) {
 		return;
 	}
@@ -557,20 +562,16 @@ void cRageFlame::FUN_00476a90(sVec3* p_pos, sVec3* p_dir, int p_flag, sRageFlame
 	next->m_pos = *p_pos;
 	next->m_life = g_unk0x532f14;
 	if (p_flag != 0) {
-		next->m_life = next->m_life * 0.5f;
+		FUN_inline_FlameHalve(next->m_life);
 	}
 
-	float len = (float) sqrt(delta.m_y * delta.m_y + delta.m_z * delta.m_z + delta.m_x * delta.m_x);
+	float len = FUN_inline_FlameLen(delta);
 	if (len >= 0.01f) {
 		p_trail->m_count++;
-		if (g_unk0x532f18 < len) {
-			float s = g_unk0x532f18 / len;
-			delta.m_x = delta.m_x * s;
-			delta.m_y = delta.m_y * s;
-			delta.m_z = s * delta.m_z;
-			next->m_pos.m_x = delta.m_x + next[-1].m_pos.m_x;
-			next->m_pos.m_y = delta.m_y + next[-1].m_pos.m_y;
-			next->m_pos.m_z = delta.m_z + next[-1].m_pos.m_z;
+		if (len > g_unk0x532f18) {
+			delta *= g_unk0x532f18 / len;
+			delta += next[-1].m_pos;
+			next->m_pos = delta;
 			next->m_dist = g_unk0x532f18;
 			FUN_00476dd0(p_dir, p_trail);
 			FUN_004766c0(p_pos, p_dir, (cUnk0x54*) p_trail->m_id, p_flag);

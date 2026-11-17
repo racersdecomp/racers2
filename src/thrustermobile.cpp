@@ -42,15 +42,15 @@ void cThrusterMobile::FUN_004a2f10()
 	if (!(m_flags & 0x800000)) {
 		sSteamPointDesc desc;
 		*(unsigned int*) desc.m_color = m_unk0x190;
-		desc.m_unk0x54 = 0.5f;
-		desc.m_unk0x58 = -0.45f;
-		desc.m_unk0x5c = 0.75f;
-		desc.m_unk0x60 = 0.5f;
-		desc.m_unk0x64 = 0.25f;
 		desc.m_unk0x68 = 1.0f;
+		desc.m_unk0x58 = -0.45f;
+		desc.m_unk0x54 = 0.5f;
 		desc.m_unk0x6c = 0.15f;
-		desc.m_unk0x70 = 0.5f;
+		desc.m_unk0x64 = 0.25f;
+		desc.m_unk0x60 = 0.5f;
+		desc.m_unk0x5c = 0.75f;
 		desc.m_unk0x74 = 1.0f;
+		desc.m_unk0x70 = 0.5f;
 		desc.m_rot = FUN_inline_Quat(0.0f, 0.0f, 0.0f, 1.0f);
 		m_unk0x184 = new cSteamPoint((sObjectDesc*) &desc);
 		m_unk0x184->FUN_004a2f10();

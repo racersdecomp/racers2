@@ -800,28 +800,33 @@ void cPickupFxB::VTable0x00()
 	VTable0x04();
 }
 
+// A material colour with the scaling operator the fade code uses.
+struct sPickupFxColour : public sMaterialColourValue {
+	sPickupFxColour& operator*=(float p_s)
+	{
+		m_r *= p_s;
+		m_g *= p_s;
+		m_b *= p_s;
+		m_a *= p_s;
+		return *this;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x491650
 void cPickupFxB::VTable0x0c(cObject* p_object)
 {
-	cMobileBody& body = *(cGeneralMobile*) p_object;
-	float f = 1.0f - ((cGeneralMobile*) p_object)->m_unk0x48->m_fade;
-	sMaterialColourValue colour = *(sMaterialColourValue*) m_colourA;
-	sMaterialColourValue* emissive = &m_unk0x78->m_emissive;
-	emissive->m_r = colour.m_r * f;
-	emissive->m_g = colour.m_g * f;
-	emissive->m_b = colour.m_b * f;
-	emissive->m_a = colour.m_a * f;
-	cUnk0x549dfcView* renderer = g_renderer;
-	renderer->VTable0x30(&m_matrixA, body.GetPos());
+	float fade = ((cGeneralMobile*) p_object)->m_unk0x48->m_fade;
+	float f = 1.0f - fade;
+	sPickupFxColour colour = *(sPickupFxColour*) m_colourA;
+	cMobileBody& body = *(cMobileBody*) ((char*) p_object + 0x58);
+	colour *= f;
+	*(sPickupFxColour*) &m_unk0x78->m_emissive = colour;
+	g_renderer->VTable0x30(&m_matrixA, body.GetPos());
 	g_renderer->VTable0x4c(m_unk0x74);
-	colour = *(sMaterialColourValue*) m_colourB;
-	emissive = &m_unk0x78->m_emissive;
-	emissive->m_r = colour.m_r * f;
-	emissive->m_g = colour.m_g * f;
-	emissive->m_b = colour.m_b * f;
-	emissive->m_a = colour.m_a * f;
-	renderer = g_renderer;
-	renderer->VTable0x30(&m_matrixB, body.GetPos());
+	colour = *(sPickupFxColour*) m_colourB;
+	colour *= f;
+	*(sPickupFxColour*) &m_unk0x78->m_emissive = colour;
+	g_renderer->VTable0x30(&m_matrixB, body.GetPos());
 	g_renderer->VTable0x4c(m_unk0x74);
 }
 

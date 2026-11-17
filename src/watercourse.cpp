@@ -23,9 +23,6 @@ static const float c_pi = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x54ba4c
 static int g_waterOctaves[4] = {65536, 32768, 16384, 50000};
 
-// GLOBAL: LEGORACERS2 0x537488
-const float g_unk0x537488 = 0.99f;
-
 // Shared sine table (256 entries over a full turn), filled on first use.
 static inline float FUN_inline_SinTable(int p_index)
 {
@@ -547,82 +544,60 @@ void cWaterCourse::FUN_00501460(sWaterCourseDesc* p_desc, sVec3* p_pos, float* p
 	}
 }
 
+// Difference of two points, returned by value (the original builds it in a temporary and copies it).
+inline sVec3C FUN_inline_WaterSub(const sVec3& p_a, const sVec3& p_b)
+{
+	return sVec3C(p_a.m_x - p_b.m_x, p_a.m_y - p_b.m_y, p_a.m_z - p_b.m_z);
+}
+
 // Left and right edge of the ribbon at p_t: p_edges[0] and p_edges[1].
 // FUNCTION: LEGORACERS2 0x501580
 void cWaterCourse::FUN_00501580(float p_t, sVec3* p_edges)
 {
-	sVec3 p0;
-	sVec3 p1;
-	sVec3 p2;
+	sVec3 pts[3]; // the curve at p_t, one step back / forward (one 36-byte object at the top of the frame)
 	sVec3 dir;
 	float width;
 	float unused;
-	int mode;
 
+	// The clamped values jump straight to the forward / backward code (VC6 threads the constant compares;
+	// 0.99 is a literal: the threading needs its value).
 	if (p_t < 0.0f) {
 		p_t = 0.0f;
-		mode = 0;
 	}
-	else if (!(p_t <= 1.0f)) {
+	else if (p_t > 1.0f) {
 		p_t = 1.0f;
-		mode = 2;
-	}
-	else if (p_t < 0.01f) {
-		mode = 0;
-	}
-	else if (p_t <= g_unk0x537488) {
-		mode = 1;
-	}
-	else {
-		mode = 2;
 	}
 
-	if (mode == 0) {
+	if (p_t < 0.01f) {
 		// start of the curve: forward difference
-		FUN_00501460(&m_desc, &p0, &width, p_t);
-		FUN_00501460(&m_desc, &p1, &unused, p_t + 0.01f);
-		dir.m_x = p1.m_x - p0.m_x;
-		dir.m_y = p1.m_y - p0.m_y;
-		dir.m_z = p1.m_z - p0.m_z;
+		FUN_00501460(&m_desc, &pts[0], &width, p_t);
+		FUN_00501460(&m_desc, &pts[1], &unused, p_t + 0.01f);
+		dir = FUN_inline_WaterSub(pts[1], pts[0]);
 	}
-	else if (mode == 2) {
+	else if (p_t > 0.99f) {
 		// end of the curve: backward difference
-		FUN_00501460(&m_desc, &p0, &width, p_t);
-		FUN_00501460(&m_desc, &p1, &unused, p_t - 0.01f);
-		dir.m_x = p0.m_x - p1.m_x;
-		dir.m_y = p0.m_y - p1.m_y;
-		dir.m_z = p0.m_z - p1.m_z;
+		FUN_00501460(&m_desc, &pts[0], &width, p_t);
+		FUN_00501460(&m_desc, &pts[1], &unused, p_t - 0.01f);
+		dir = FUN_inline_WaterSub(pts[0], pts[1]);
 	}
 	else {
 		// middle: central difference
-		FUN_00501460(&m_desc, &p0, &width, p_t);
-		FUN_00501460(&m_desc, &p1, &unused, p_t - 0.01f);
-		FUN_00501460(&m_desc, &p2, &unused, p_t + 0.01f);
-		sVec3 back;
-		back.m_x = p0.m_x - p1.m_x;
-		back.m_y = p0.m_y - p1.m_y;
-		back.m_z = p0.m_z - p1.m_z;
-		dir.m_x = (p2.m_x - p0.m_x) + back.m_x;
-		dir.m_y = (p2.m_y - p0.m_y) + back.m_y;
-		dir.m_z = (p2.m_z - p0.m_z) + back.m_z;
+		FUN_00501460(&m_desc, &pts[0], &width, p_t);
+		FUN_00501460(&m_desc, &pts[1], &unused, p_t - 0.01f);
+		FUN_00501460(&m_desc, &pts[2], &unused, p_t + 0.01f);
+		dir = FUN_inline_WaterSub(pts[0], pts[1]);
+		dir += FUN_inline_WaterSub(pts[2], pts[0]);
 	}
 
 	dir.FUN_004a4c80();
-	float half = width * 0.5f;
-	sVec3 side;
-	side.m_x = dir.m_z * half;
-	side.m_y = 0.0f * half;
-	side.m_z = -dir.m_x * half;
-	p_edges[1] = p0;
-	p_edges[0] = p0;
-	p_edges[0].m_x = p_edges[0].m_x - side.m_x;
-	p_edges[0].m_y = p_edges[0].m_y - side.m_y;
-	p_edges[0].m_z = p_edges[0].m_z - side.m_z;
-	p_edges[1].m_x = side.m_x + p_edges[1].m_x;
-	p_edges[1].m_y = side.m_y + p_edges[1].m_y;
-	p_edges[1].m_z = side.m_z + p_edges[1].m_z;
-	p_edges[1].m_y = p0.m_y;
-	p_edges[0].m_y = p0.m_y;
+	dir = sVec3C(dir.m_z, 0.0f, -dir.m_x);
+	dir *= width * 0.5f;
+	p_edges[1] = pts[0];
+	p_edges[0] = pts[0];
+	p_edges[0] -= dir;
+	p_edges[1] += dir;
+	p_edges[1].m_y = pts[0].m_y;
+	p_edges[0].m_y = pts[0].m_y;
 }
 
 // Length through double copies of y and z (the original keeps both on the x87 stack: fld st(0); fmul st(1)).

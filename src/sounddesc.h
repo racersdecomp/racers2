@@ -55,7 +55,7 @@ struct sWeaponSoundDesc {
 	int m_unk0xf0;           // 0xf0
 	int m_unk0xf4;           // 0xf4
 	int m_unk0xf8;           // 0xf8
-	int m_unk0xfc[6];        // 0xfc
+	float m_unk0xfc[6];      // 0xfc (float as in sSoundDesc: float zeros are their own constant, 0x48dbf0)
 	int m_unk0x114;          // 0x114
 };
 

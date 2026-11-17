@@ -396,7 +396,7 @@ def chunk(old, new):
 
 
 def run_function(ses, addr):
-    from permuter import source as S, passes as P, coff, guide as G
+    from permuter import source as S, passes as P, coff, guide as G, valuecheck as VC
     from permuter.search import norm_hash
     from permuter.score import diff_text
     a = ses.args
@@ -516,7 +516,7 @@ def run_function(ses, addr):
     best = base
     pool, expanded = [], {sig0}
     parents = [base]
-    nvar = ncomp = nfail = 0
+    nvar = ncomp = nfail = nreject = 0
     stats = {}
     stale = 0
     win = None
@@ -543,6 +543,9 @@ def run_function(ses, addr):
                 vs = enumerate_pass(p.fn, lambda rng, tk=par['toks']: mkctx(tk, rng), per_pass)
                 k = 0
                 for v in vs:
+                    if not VC.guard(n, par['toks'], v):          # lm3: value-changing variants are never emitted
+                        nreject += 1
+                        continue
                     h = norm_hash(v)
                     if h in seen:
                         continue
@@ -632,7 +635,7 @@ def run_function(ses, addr):
         pool = [c for c in pool if c['sig'] not in expanded]
         if not parents:
             break
-    st.update(variants=nvar, compiled=ncomp, compile_failed=nfail, best=round(100 * best['ratio'], 2), lineage=best['lineage'],
+    st.update(variants=nvar, compiled=ncomp, compile_failed=nfail, value_rejected=nreject, best=round(100 * best['ratio'], 2), lineage=best['lineage'],
               pass_stats={n: v for n, v in stats.items() if v[0]}, pch=bool(cl.pch))
     if best is not base:
         new_text = sh.text_of(best['toks'])
@@ -960,6 +963,60 @@ def cmd_apply(a):
 
 
 # ---------------------------------------------------------------------------------------------- selftest
+def _numeval(expr, seed):
+    """numeric value of a pure arithmetic C expression (None when not translatable); calls are opaque functions"""
+    e = re.sub(r'\((float|int|double)\)', '', expr).replace('->', '__').replace('.', '__')
+    rnd = random.Random(seed)
+    env = {}
+    for nm in sorted(set(re.findall(r'[A-Za-z_]\w*', e))):
+        env[nm] = rnd.randint(2, 97)
+    for nm in re.findall(r'([A-Za-z_]\w*)\s*\(', e):
+        env[nm] = (lambda k: (lambda *a: (sum((i + 3) * v * v for i, v in enumerate(a)) * 7 + k) % 100003))(len(nm))
+    if re.search(r'\[|\]|\+\+|--', e):
+        return None
+    try:
+        return eval(e, {'__builtins__': {}}, env)
+    except Exception:                      # pylint: disable=broad-except
+        return None
+
+
+def selftest_values(mk, passes_lm, S, P):
+    """every preserving pass over passes_lm.VAL_CASES: no variant may change the value; the guard must also reject
+    known wrong rewrites. Returns the number of violations."""
+    from permuter import valuecheck as VC
+    bad = 0
+    wrong = [("(z*z + y*y) + x*x", "(y + z*z*y) + x*x"), ("a*b + c*d", "(a*b + c)*d"), ("a - b", "b - a"),
+             ("a*(b + c)", "a*b + c"), ("-a*b", "a*b"), ("f(a, b)", "f(b, a)")]
+    for o, n in wrong:
+        ok, why = VC.value_ok(S.tokenize('{ x = %s; }' % o)[0], S.tokenize('{ x = %s; }' % n)[0])
+        if ok:
+            bad += 1
+            print('GUARD ACCEPTED A WRONG REWRITE: %s -> %s' % (o, n))
+    nv = 0
+    for src in passes_lm.VAL_CASES:
+        toks, _ = S.tokenize(src)
+        m0 = re.match(r'^\{ x = (.*); \}$', src)
+        for p in list(P.PASSES) + list(passes_lm.LM_PASSES):
+            if not p.preserving and p.name not in CHECKED:
+                continue
+            for v in enumerate_pass(p.fn, lambda rng: mk(toks, rng, {}, 'int', {}), 40):
+                nv += 1
+                text = S.render(v)
+                ok, why = VC.value_ok(toks, v)
+                if not ok and p.name not in VC.EXEMPT:
+                    bad += 1
+                    print('VALUE CHANGED by %s: %s' % (p.name, why))
+                m1 = re.match(r'^\{ x = (.*); \}$', text.strip())
+                if m0 and m1:
+                    a0 = [_numeval(m0.group(1), s) for s in range(4)]
+                    a1 = [_numeval(m1.group(1), s) for s in range(4)]
+                    if None not in a0 and a0 != a1:
+                        bad += 1
+                        print('NUMERIC MISMATCH by %s: %s -> %s' % (p.name, m0.group(1), m1.group(1)))
+    print('value cases: %d inputs, %d variants checked, violations %d' % (len(passes_lm.VAL_CASES), nv, bad))
+    return bad
+
+
 def cmd_selftest(a):
     from permuter import source as S, passes as P, passes_lm, typeinfo as TI
     ti = TI.TypeInfo([os.path.join(ROOT, 'src')])
@@ -981,6 +1038,7 @@ def cmd_selftest(a):
             bad += 1
             print('NEGATIVE CASE VIOLATED %s (%s): %s' % (name, why, S.render(vs[0])))
     print('negative cases: %d, violations %d' % (len(passes_lm.NEG), bad))
+    bad += selftest_values(mk, passes_lm, S, P)
     ann = S.annotation_index(os.path.join(ROOT, 'src'))
     addrs = sorted(a_ for a_, (p, k) in ann.items() if k == 'FUNCTION')
     random.Random(5).shuffle(addrs)

@@ -783,59 +783,28 @@ int cCarBuilder::FUN_00402470(int p_brickA, int p_rotA, sBrickCell* p_cellA, int
 	size->m_y = (char) box[4] - (char) box[1] + 1;
 	size->m_z = (char) box[5] - (char) box[2] + 1;
 	sBrickCell cell;
-	if (size->m_y > 0) {
-		do {
-			cell.m_z = 0;
-			if (size->m_z > 0) {
-				do {
-					cell.m_x = 0;
-					if (size->m_x > 0) {
-						do {
-							if (collision->FUN_00403770(p_brickA, p_rotA, &cell) != 0) {
-								g_unk0x553640[(cell.m_z + box[2]) * 14 + box[0] + cell.m_x] = 1;
-							}
-
-							cell.m_x++;
-						} while (cell.m_x < size->m_x);
-					}
-
-					cell.m_z++;
-				} while (cell.m_z < size->m_z);
+	for (cell.m_y = 0; cell.m_y < size->m_y; cell.m_y++) {
+		for (cell.m_z = 0; cell.m_z < size->m_z; cell.m_z++) {
+			for (cell.m_x = 0; cell.m_x < size->m_x; cell.m_x++) {
+				if (collision->FUN_00403770(p_brickA, p_rotA, &cell) != 0) {
+					g_unk0x553640[(cell.m_z + box[2]) * 14 + box[0] + cell.m_x] = 1;
+				}
 			}
-
-			cell.m_y++;
-		} while (cell.m_y < size->m_y);
+		}
 	}
 
 	FUN_00402680(p_brickB, p_rotB, p_cellB, box);
 	size->m_x = (char) box[3] - (char) box[0] + 1;
 	size->m_y = (char) box[4] - (char) box[1] + 1;
 	size->m_z = (char) box[5] - (char) box[2] + 1;
-	cell.m_y = 0;
-	if (size->m_y > 0) {
-		do {
-			cell.m_z = 0;
-			if (size->m_z > 0) {
-				do {
-					cell.m_x = 0;
-					if (size->m_x > 0) {
-						do {
-							if (collision->FUN_00403770(p_brickB, p_rotB, &cell) == 0) {
-							} else if (g_unk0x553640[(cell.m_z + box[2]) * 14 + box[0] + cell.m_x] == 0) {
-							} else {
-								return 1;
-							}
-
-							cell.m_x++;
-						} while (cell.m_x < size->m_x);
-					}
-
-					cell.m_z++;
-				} while (cell.m_z < size->m_z);
+	for (cell.m_y = 0; cell.m_y < size->m_y; cell.m_y++) {
+		for (cell.m_z = 0; cell.m_z < size->m_z; cell.m_z++) {
+			for (cell.m_x = 0; cell.m_x < size->m_x; cell.m_x++) {
+				if (collision->FUN_00403770(p_brickB, p_rotB, &cell) != 0 && g_unk0x553640[(cell.m_z + box[2]) * 14 + box[0] + cell.m_x] != 0) {
+					return 1;
+				}
 			}
-
-			cell.m_y++;
-		} while (cell.m_y < size->m_y);
+		}
 	}
 
 	return 0;

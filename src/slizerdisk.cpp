@@ -397,12 +397,13 @@ int cSlizerDisk::VTable0x24()
 		if (m_unk0x1dc->FUN_0048d880(&contact)) {
 			m_unk0x1cc = contact.m_unk0x0c;
 			float d = contact.m_unk0x24 - g_unk0x533bcc;
-			sVec3* sensorPos = ((cMobileBody*) m_unk0x1dc)->GetPos();
+			sVec3* sensorPos = ((cMobileBody*) ((char*) m_unk0x1dc + 0x58))->GetPos();
 			sVec3 t = *sensorPos;
 			float k = -d;
-			t.m_x = k * m_unk0x1dc->m_unk0x194.m_x + t.m_x;
-			t.m_y = k * m_unk0x1dc->m_unk0x194.m_y + t.m_y;
-			t.m_z = k * m_unk0x1dc->m_unk0x194.m_z + t.m_z;
+			sVec3* axis = &m_unk0x1dc->m_unk0x194;
+			t.m_x = k * axis->m_x + t.m_x;
+			t.m_y = k * axis->m_y + t.m_y;
+			t.m_z = k * axis->m_z + t.m_z;
 			t.m_x = t.m_x - m_pos.m_x;
 			t.m_y = t.m_y - m_pos.m_y;
 			t.m_z = t.m_z - m_pos.m_z;

@@ -1225,20 +1225,30 @@ struct sShMat {
 	void FUN_004c04e0(const char* p_name) { ((sAIShieldName*) this)->FUN_004c04e0(p_name); }
 };
 
+// A colour value of the shield material, built as a temporary and copied as one block.
+struct sShColour : public sMaterialColourValue {
+	sShColour(float p_r, float p_g, float p_b, float p_a)
+	{
+		m_r = p_r;
+		m_g = p_g;
+		m_b = p_b;
+		m_a = p_a;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x4512a0
 void cMiniFig::FUN_004512a0()
 {
-	sShMat desc;
-	sShCol c;
-	c.m_r = 1.0f;
-	c.m_g = 1.0f;
-	c.m_b = 1.0f;
-	c.m_a = 1.0f;
-	desc.m_emissive = c;
+	sMaterialInfo desc;
+	desc.m_diffuse = sShColour(0.0f, 0.0f, 0.0f, 0.0f);
+	desc.m_emissive = sShColour(1.0f, 1.0f, 1.0f, 1.0f);
+	desc.m_ambient = sShColour(0.0f, 0.0f, 0.0f, 0.0f);
+	desc.m_specular = sShColour(0.0f, 0.0f, 0.0f, 0.0f);
+	desc.m_power = 0.0f;
 	desc.m_unk0x44 = 0.5f;
 	desc.m_unk0x48 = 1;
 	desc.FUN_004c04e0("SHIELD");
-	m_unk0x17c = g_renderer->FUN_004c0770((sMiniFigShieldDesc*) &desc, 1);
+	m_unk0x17c = g_renderer->FUN_004c0770(&desc, 1);
 	m_unk0x178 = g_renderer->FUN_004c0b70("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
 	m_unk0x170 = 0.0f;
 	m_unk0x174 = 0.0f;

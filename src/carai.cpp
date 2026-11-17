@@ -585,8 +585,8 @@ void cCarAIObject::FUN_004595c0(float p_time)
 		*target = m_unk0x288;
 	}
 	sVec3 position = *m_unk0x58->m_body.VTable0x14();
-	target->m_x = target->m_x - position.m_x;
-	target->m_z = target->m_z - position.m_z;
+	position.m_y = 0.0f;
+	*target -= position;
 	if (m_unk0x278.FUN_inline_LengthSq() < 0.001f) {
 		*target = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	}

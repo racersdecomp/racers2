@@ -125,11 +125,14 @@ int cTerrain2::FUN_004c46e0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1, 
 	float scaleX = m_scaleX;
 	float scaleY = m_scaleY;
 	float scaleZ = m_scaleZ;
-	tile = 0;
 	open = 0;
 	prevTile = 0;
 	prevMip = 0;
+	tile = 0;
 
+	// original: the range is tested on the parameters before x exists (p_x0 and x are separate values
+	// in the entry block: `mov ecx,eax; cmp eax,edx; mov [x],ecx`); loop body left unindented
+	if (p_x0 <= p_x1) {
 	for (x = p_x0; x <= p_x1; x++) {
 		float fx = (float) x;
 		for (z = p_z0; z <= p_z1; z++) {
@@ -183,6 +186,7 @@ int cTerrain2::FUN_004c46e0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1, 
 			flag++;
 		}
 	}
+	}
 
 	if (p_minY > maxY) {
 		return 0;
@@ -196,12 +200,13 @@ int cTerrain2::FUN_004c46e0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1, 
 // FUNCTION: LEGORACERS2 0x4c4970
 void cTerrain2::FUN_004c4970(cUnk0x4faef0* p_hull, int p_nx, int p_nz, float p_unused)
 {
-	int* flag = &g_unk0x67a51c[p_nz + 2];
+	int stride = p_nz + 2;
+	int* flag = &g_unk0x67a51c[stride];
 	sHullTriangle* tri = p_hull->m_mesh.m_tris;
 	sHullVertex* v00 = p_hull->m_mesh.m_verts;
 	p_hull->m_mesh.m_numTris = p_nx * p_nz * 2;
 	sHullVertex* v01 = v00 + 1;
-	sHullVertex* v11 = v01 + (p_nz + 2) - 1;
+	sHullVertex* v11 = v01 + stride - 1;
 	sHullVertex* v10 = v11 - 1;
 	int i;
 	int j;
@@ -235,9 +240,11 @@ void cTerrain2::FUN_004c4970(cUnk0x4faef0* p_hull, int p_nx, int p_nz, float p_u
 				ny = cx * bz - cz * bx;
 				nz = cy * bx - cx * by;
 				inv = 1.0f / (float) sqrt((nz * nz + ny * ny) + nx * nx);
-				tri->m_normal.m_y = inv * ny;
-				tri->m_normal.m_z = inv * nz;
-				tri->m_d = ((inv * nz) * z0 + (inv * ny) * y0) + (inv * nx) * x0;
+				ny = inv * ny;
+				nz = inv * nz;
+				tri->m_normal.m_y = ny;
+				tri->m_normal.m_z = nz;
+				tri->m_d = (nz * z0 + ny * y0) + (inv * nx) * x0;
 				tri->m_normal.m_x = inv * nx;
 				tri++;
 
@@ -248,9 +255,11 @@ void cTerrain2::FUN_004c4970(cUnk0x4faef0* p_hull, int p_nx, int p_nz, float p_u
 				ny = cz * ax - cx * az;
 				nz = cx * ay - cy * ax;
 				inv = 1.0f / (float) sqrt((nz * nz + ny * ny) + nx * nx);
-				tri->m_normal.m_y = inv * ny;
-				tri->m_normal.m_z = inv * nz;
-				tri->m_d = ((inv * nz) * z0 + (inv * ny) * y0) + (inv * nx) * x0;
+				ny = inv * ny;
+				nz = inv * nz;
+				tri->m_normal.m_y = ny;
+				tri->m_normal.m_z = nz;
+				tri->m_d = (nz * z0 + ny * y0) + (inv * nx) * x0;
 				tri->m_normal.m_x = inv * nx;
 				tri++;
 			}

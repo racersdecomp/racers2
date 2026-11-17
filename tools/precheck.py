@@ -626,24 +626,29 @@ def vtable_highwater():
 	"""{vtable address: (commit, name)} for every vtable that was at 100% in the cached reccmp JSON of ANY ancestor of HEAD.
 	The base commit alone is not enough: a branch that merged a state with a vtable at 100% and then lost it before it
 	was landed (chk1: cMovieRenderer 0x534814/0x534828 after the cLegoCar destructor change) is compared against an
-	integration head that never had it. Incremental: <shared>/notes/reccmp_cache/vtable_highwater.json remembers the
+	integration head that never had it. Incremental: <shared>/notes/reccmp_cache/vtable_highwater2.json remembers the
 	scanned commits. Waive a vtable that legitimately stopped being 100% by listing its address in
 	<shared>/notes/reccmp_cache/vtable_waivers.txt (one per line, # comments)."""
 	cdir = os.path.join(SHARED, 'notes', 'reccmp_cache')
-	idx_path = os.path.join(cdir, 'vtable_highwater.json')
+	# v2 (ih1, 2026-11-16): the index records the 100% vtables PER COMMIT and filters by ancestry of HEAD at query time.
+	# v1 (vtable_highwater.json) kept one global map: once any precheck scanned a commit, its vtables counted for every
+	# later HEAD even when that commit was not an ancestor (w/b29's unlanded 535a74ce8e failed b28/b30 and integration).
+	idx_path = os.path.join(cdir, 'vtable_highwater2.json')
 	try:
 		idx = json.load(open(idx_path))
-	except (OSError, ValueError):
-		idx = {'scanned': [], 'vt': {}}
-	scanned = set(idx['scanned'])
+		idx['hits'], idx['names']
+	except (OSError, ValueError, KeyError, TypeError):
+		idx = {'hits': {}, 'names': {}}
 	anc = set(git('rev-list', 'HEAD', check=False).split())
-	todo = [f for f in os.listdir(cdir) if f.endswith('.json') and f[:-5] in anc and f[:-5] not in scanned and len(f) == 45]
-	for f in sorted(todo, key=lambda f: os.path.getmtime(os.path.join(cdir, f))):
+	todo = [f for f in os.listdir(cdir) if f.endswith('.json') and f[:-5] in anc and f[:-5] not in idx['hits'] and len(f) == 45]
+	for f in todo:
 		try:
+			hit = []
 			for a, (nm, m) in load_vtables(os.path.join(cdir, f)).items():
 				if m >= 1.0:
-					idx['vt'].setdefault(str(a), [f[:10], nm])
-			idx['scanned'].append(f[:-5])
+					hit.append(a)
+					idx['names'].setdefault(str(a), nm)
+			idx['hits'][f[:-5]] = hit
 		except (OSError, ValueError):
 			continue
 	if todo:
@@ -661,7 +666,14 @@ def vtable_highwater():
 				waived.add(int(t[0], 16))
 	except OSError:
 		pass
-	return {int(a): tuple(v) for a, v in idx['vt'].items() if int(a) not in waived}
+	out = {}
+	for sha, hit in idx['hits'].items():
+		if sha not in anc:
+			continue
+		for a in hit:
+			if a not in waived and a not in out:
+				out[a] = (sha[:10], idx['names'].get(str(a)))
+	return out
 
 
 FOLD_HINT = 'fold group survivor changed: run tools/icffold.py --members --apply (then rebuild, tools/cmp.sh)'
