@@ -430,12 +430,8 @@ int cRain::VTable0x04()
 		}
 	}
 
-	hi.m_x += 10.0f;
-	hi.m_y += 10.0f;
-	hi.m_z += 10.0f;
-	lo.m_x -= 10.0f;
-	lo.m_y -= 10.0f;
-	lo.m_z -= 10.0f;
+	hi += sVec3C(10.0f, 10.0f, 10.0f);
+	lo -= sVec3C(10.0f, 10.0f, 10.0f);
 
 	if (m_gustTimer == -300) {
 		if (FUN_inline_Rand() - 1.0f > 0.995f) {
@@ -448,9 +444,7 @@ int cRain::VTable0x04()
 	else {
 		m_gustTimer--;
 		if (m_gustTimer > 0) {
-			m_vel.m_x = m_vel.m_x + m_gust.m_x;
-			m_vel.m_y = m_gust.m_y + m_vel.m_y;
-			m_vel.m_z = m_gust.m_z + m_vel.m_z;
+			m_vel += m_gust;
 		}
 	}
 

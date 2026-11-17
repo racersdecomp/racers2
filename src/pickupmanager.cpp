@@ -764,9 +764,7 @@ void cPickupFxB::VTable0x00()
 	v.m_z = 3.1415927f;
 	m_rotSpeed = v;
 	float k = 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
-	m_rotSpeed.m_x = k * m_rotSpeed.m_x;
-	m_rotSpeed.m_y = k * m_rotSpeed.m_y;
-	m_rotSpeed.m_z = k * m_rotSpeed.m_z;
+	m_rotSpeed *= k;
 	material.m_diffuse.m_r = 0.0f;
 	material.m_diffuse.m_g = 0.0f;
 	material.m_diffuse.m_b = 0.0f;
