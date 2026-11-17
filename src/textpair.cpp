@@ -87,48 +87,32 @@ void cTextPair::FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth)
 	g_unk0x55446c->FUN_004b78c0(p_id, &str);
 	if (str) {
 		pos = *p_pos;
-		float& scale = *(float*) &p_id;
-		scale = k_unk0x5303b8;
+		float scale = k_unk0x5303b8;
 		m_texts[0]->FUN_004b3e50(scale);
 		m_texts[0]->FUN_004b3d40((sVec2*) &pos, -1);
 		m_texts[0]->FUN_004b3980(str, 9, 0);
 		if (m_texts[0]->m_width > p_maxWidth) {
+			wchar_t* src = str;
 			int len = 0;
 			wchar_t* p = str;
-			if (*p != 0) {
-				do {
-					p++;
-					len++;
-				} while (*p != 0);
+			while (*p++ != 0) {
+				len++;
 			}
-			int& split = *(int*) &p_pos;
-			split = len >> 1;
-			int j = 0;
-			wchar_t* fwd = str + split;
-			if (split >= 0) {
-				wchar_t* back = fwd;
-				do {
-					if (*fwd == 0x20) {
-						split += j;
-						break;
-					}
-					if (*back == 0x20) {
-						split -= j;
-						break;
-					}
-					j++;
-					fwd++;
-					back--;
-				} while (j <= split);
+			int split = len >> 1;
+			for (int j = 0; j <= split; j++) {
+				if (str[split + j] == 0x20) {
+					split += j;
+					break;
+				}
+				if (str[split - j] == 0x20) {
+					split -= j;
+					break;
+				}
 			}
 			wchar_t* dst = g_unk0x561760;
-			wchar_t* src = str;
-			if (split >= 0) {
-				int n = split + 1;
-				do {
-					*dst++ = *src++;
-					n--;
-				} while (n);
+			int i;
+			for (i = 0; i <= split; i++) {
+				*dst++ = *src++;
 			}
 			*dst = 0;
 			dst++;
@@ -139,12 +123,8 @@ void cTextPair::FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth)
 				scale = (p_maxWidth / w0) * scale;
 			}
 			wchar_t* second = dst;
-			if (split + 1 < len) {
-				int n = len - (split + 1);
-				do {
-					*dst++ = *src++;
-					n--;
-				} while (n);
+			for (i = split + 1; i < len; i++) {
+				*dst++ = *src++;
 			}
 			*dst = 0;
 			m_texts[1]->FUN_004b3e50(scale);

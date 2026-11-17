@@ -71,6 +71,66 @@ inline void FUN_inline_BoltOffset(sVec3& p_out, const sVec3& p_in, const sVec3& 
 	p_out.m_z = (p_base.m_z + p_in.m_z) * p_wave;
 }
 
+// Mesh set-up accessors (as in watercourse.cpp / sea.cpp: inline members of the mesh in the original).
+static inline void FUN_inline_SetVertices(sModelMesh* p_mesh, cVertexBufferView* p_vertices)
+{
+	p_mesh->m_unk0x0c = p_vertices;
+}
+
+static inline void FUN_inline_SetIndices(sModelMesh* p_mesh, cIndexBufferView* p_indices)
+{
+	p_mesh->m_unk0x10 = p_indices;
+}
+
+static inline cVertexBufferView* FUN_inline_GetVertices(sModelMesh* p_mesh)
+{
+	return p_mesh->m_unk0x0c;
+}
+
+static inline cIndexBufferView* FUN_inline_GetIndices(sModelMesh* p_mesh)
+{
+	return p_mesh->m_unk0x10;
+}
+
+static inline void FUN_inline_SetNumPrims(sModelMesh* p_mesh, int p_count)
+{
+	p_mesh->m_unk0x00 = (short) p_count;
+}
+
+static inline void FUN_inline_SetNumVertices(sModelMesh* p_mesh, int p_count)
+{
+	p_mesh->m_unk0x02 = (short) p_count;
+}
+
+static inline void FUN_inline_SetMaterial(sModelMesh* p_mesh, int p_material)
+{
+	p_mesh->m_unk0x04 = (short) p_material;
+}
+
+static inline void FUN_inline_SetFlag(sModelMesh* p_mesh, int p_flag)
+{
+	p_mesh->m_unk0x06 |= p_flag;
+}
+
+static inline void FUN_inline_ResetLayers(sModelMeshLayers* p_layers, unsigned char p_unk)
+{
+	p_layers->m_mask = 0;
+	p_layers->m_count = 0;
+	p_layers->m_unk0x07 = p_unk;
+}
+
+static inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
+{
+	if (p_layers->m_count < 4) {
+		sUnk0x08* layer = &p_layers->m_layers[p_layers->m_count++];
+		layer->m_unk0x00 = p_id;
+		layer->m_unk0x04.m_unk0x00 = p_texture;
+		layer->m_unk0x04.m_unk0x02 = p_a;
+		layer->m_unk0x04.m_unk0x03 = p_b;
+		p_layers->m_mask |= 1 << p_id;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4fc770
 void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_texture)
 {
@@ -86,34 +146,26 @@ void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_
 	m_unk0x7c0 = ((r + r + 1.0f) * c_pi) / (float) m_desc->m_numPoints;
 
 	cLightningRenderer* renderer;
+	int i;
 	sModelMesh* mesh = new sModelMesh;
 	m_unk0x7c8 = mesh;
 	m_unk0x7d0 = m_desc->m_numPoints << 2;
 	m_unk0x7cc = m_desc->m_numPoints * 4 - 4;
 	int indexCount = m_unk0x7cc * 3;
-	mesh->m_unk0x04 = (short) p_material;
-	m_unk0x7c8->m_unk0x00 = (short) m_unk0x7cc;
-	m_unk0x7c8->m_unk0x02 = (short) m_unk0x7d0;
+	FUN_inline_SetMaterial(mesh, p_material);
+	FUN_inline_SetNumPrims(m_unk0x7c8, m_unk0x7cc);
+	FUN_inline_SetNumVertices(m_unk0x7c8, m_unk0x7d0);
 
 	renderer = (cLightningRenderer*) g_unk0x549dfc;
-	m_unk0x7c8->m_unk0x0c = (cVertexBufferView*) renderer->VTable0x44(9, m_unk0x7d0, 1, 1);
-	int i = 0;
+	FUN_inline_SetVertices(m_unk0x7c8, (cVertexBufferView*) renderer->VTable0x44(9, m_unk0x7d0, 1, 1));
 	renderer = (cLightningRenderer*) g_unk0x549dfc;
-	m_unk0x7c8->m_unk0x10 = renderer->VTable0x100(0, indexCount);
-	m_unk0x7c8->m_flags.m_unk0 |= 0x20;
+	FUN_inline_SetIndices(m_unk0x7c8, renderer->VTable0x100(0, indexCount));
+	FUN_inline_SetFlag(m_unk0x7c8, 0x20);
+	FUN_inline_ResetLayers(&m_unk0x7c8->m_layers, 1);
+	FUN_inline_AddLayer(&m_unk0x7c8->m_layers, 0, p_texture, 0, 3);
 
-	sModelMeshLayers& layers = m_unk0x7c8->m_layers;
-	layers.m_mask = 0;
-	layers.m_count = 0;
-	layers.m_unk0x07 = 1;
-	sUnk0x08 layer;
-	layer.m_unk0x00 = 0;
-	layer.m_unk0x04.m_unk0x00 = (short) p_texture;
-	layer.m_unk0x04.m_unk0x02 = 0;
-	layer.m_unk0x04.m_unk0x03 = 3;
-	m_unk0x7c8->m_layers.FUN_inline_Add(layer);
-
-	cIndexBufferView* indexBuffer = m_unk0x7c8->m_unk0x10;
+	i = 0;
+	cIndexBufferView* indexBuffer = FUN_inline_GetIndices(m_unk0x7c8);
 	if (indexBuffer->VTable0x04(0, 0, 1) == 1) {
 		int bytes = indexCount * 2;
 		short* indices = (short*) cMemManager::GetInstance()->FUN_004a40d0(bytes, "Temp indices");
@@ -144,7 +196,7 @@ void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_
 	}
 
 	i = 0;
-	cLightningVertexBuffer* vertices = (cLightningVertexBuffer*) m_unk0x7c8->m_unk0x0c;
+	cLightningVertexBuffer* vertices = (cLightningVertexBuffer*) FUN_inline_GetVertices(m_unk0x7c8);
 	if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
 		vertices->VTable0x4c(0);
 		if (0 < (m_unk0x7d0 & ~3)) {
