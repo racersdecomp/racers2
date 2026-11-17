@@ -140,11 +140,9 @@ struct sSlWheelDesc {
 void cCarBuilder::FUN_004a2f10()
 {
 	m_uniqueBricks = *(cUniqueBricks**) ((char*) FUN_inline_Unk554470() + 0x74);
-	sFileName* list = &g_brickFiles.m_sandy;
-	for (int i = 0; list < (sFileName*) &g_specialBrickFiles; i++, list++) {
+	for (int i = 0; i < 5; i++) {
 		if (m_worlds & (1 << i)) {
-			sFileName extra(g_unk0x553888);
-			m_uniqueBricks->FUN_00404f90(i, &g_uniqueBricksGeneric, list, &extra);
+			m_uniqueBricks->FUN_00404f90(i, &g_uniqueBricksGeneric, &(&g_brickFiles.m_sandy)[i], &sFileName(g_unk0x553888));
 		}
 	}
 
@@ -331,13 +329,12 @@ int cCarBuilder::FUN_00401830(int p_brick, int p_rot)
 	cCarBuilderBrick** bricks = m_bricks;
 	for (; i < m_numBricks; i++, bricks++) {
 		if (!((*bricks)->m_state & 0x10)) {
-			break;
+			goto found;
 		}
 	}
-	if (i >= m_numBricks) {
-		return 0;
-	}
+	return 0;
 
+found:
 	if (m_current > -1) {
 		m_currentBrick->FUN_00403db0();
 	}
@@ -368,66 +365,69 @@ int cCarBuilder::FUN_00401830(int p_brick, int p_rot)
 			*(sVec3*) &identity = sVec3C(0.0f, 0.0f, 0.0f);
 			identity.m_w = 1.0f;
 			for (int j = 0; j < 4; j++) {
-				float x;
-				float z;
+				sVec3 pos;
 				if (info->m_row >= 2 && info->m_row <= 8) {
 					switch (j) {
 					case 0:
-						x = info->m_unk0x10 + info->m_unk0x04;
-						z = info->m_unk0x18 + info->m_unk0x0c;
-						break;
-					case 1:
-						x = info->m_unk0x04 - info->m_unk0x10;
-						z = info->m_unk0x18 + info->m_unk0x0c;
+						pos.m_x = info->m_unk0x10 + info->m_unk0x04;
+						pos.m_z = info->m_unk0x18 + info->m_unk0x0c;
 						break;
 					case 2:
-						x = info->m_unk0x10 + info->m_unk0x04;
-						z = info->m_unk0x0c - info->m_unk0x18;
+						pos.m_x = info->m_unk0x10 + info->m_unk0x04;
+						pos.m_z = info->m_unk0x0c - info->m_unk0x18;
+						break;
+					case 3:
+						pos.m_x = info->m_unk0x04 - info->m_unk0x10;
+						pos.m_z = info->m_unk0x0c - info->m_unk0x18;
 						break;
 					default:
-						x = info->m_unk0x04 - info->m_unk0x10;
-						z = info->m_unk0x0c - info->m_unk0x18;
+						pos.m_x = info->m_unk0x04 - info->m_unk0x10;
+						pos.m_z = info->m_unk0x18 + info->m_unk0x0c;
 						break;
 					}
 				}
 				else {
 					switch (j) {
 					case 1:
-						x = info->m_unk0x10 + info->m_unk0x04;
-						z = info->m_unk0x18 + info->m_unk0x0c;
+						pos.m_x = info->m_unk0x10 + info->m_unk0x04;
+						pos.m_z = info->m_unk0x18 + info->m_unk0x0c;
 						break;
 					case 2:
-						x = info->m_unk0x04 - info->m_unk0x10;
-						z = info->m_unk0x0c - info->m_unk0x18;
+						pos.m_x = info->m_unk0x04 - info->m_unk0x10;
+						pos.m_z = info->m_unk0x0c - info->m_unk0x18;
 						break;
 					case 3:
-						x = info->m_unk0x10 + info->m_unk0x04;
-						z = info->m_unk0x0c - info->m_unk0x18;
+						pos.m_x = info->m_unk0x10 + info->m_unk0x04;
+						pos.m_z = info->m_unk0x0c - info->m_unk0x18;
 						break;
 					default:
-						x = info->m_unk0x04 - info->m_unk0x10;
-						z = info->m_unk0x18 + info->m_unk0x0c;
+						pos.m_x = info->m_unk0x04 - info->m_unk0x10;
+						pos.m_z = info->m_unk0x18 + info->m_unk0x0c;
 						break;
 					}
 				}
 
-				sVec3 pos;
-				pos.m_y = info->m_unk0x08 + m_origin.m_y;
-				pos.m_z = z + m_origin.m_z;
-				pos.m_x = base.m_x + (x + m_origin.m_x);
+				pos.m_y = info->m_unk0x08;
+				pos += m_origin;
+				pos.m_x = base.m_x + pos.m_x;
 				pos.m_y = base.m_y + pos.m_y;
 				pos.m_z = base.m_z + pos.m_z;
 				cCarBuilderBrick* peg = m_pegs[info->m_row][j];
 				cUnk0x54* pegBase = (cUnk0x54*) ((char*) peg + 0x58);
 				pegBase->VTable0x20(&pos);
-				pegBase->VTable0x24((j & 1) ? &identity : &flipped);
+				if (j & 1) {
+					pegBase->VTable0x24(&identity);
+				}
+				else {
+					pegBase->VTable0x24(&flipped);
+				}
 				FUN_inline_ClearFlagNotify(&peg->m_flags, 8);
 			}
 		}
 	}
 
 	int tries = 0;
-	do {
+	while (1) {
 		if (FUN_004016c0(p_brick, p_rot) != 0) {
 			break;
 		}
@@ -436,7 +436,10 @@ int cCarBuilder::FUN_00401830(int p_brick, int p_rot)
 		if (p_brick >= m_uniqueBricks->m_unk0x27a0c) {
 			p_brick = 0;
 		}
-	} while (tries <= 0x64);
+		if (tries > 0x64) {
+			break;
+		}
+	}
 
 	m_numActive++;
 	return 1;
@@ -942,62 +945,49 @@ int cCarBuilder::FUN_00402b70(int p_brick, int p_rot, sBrickCell* p_cell)
 	int result = 4;
 	int box[6];
 	FUN_00402680(p_brick, p_rot, p_cell, box);
-	if (box[0] > -1 && box[1] > -1 && box[2] > -1) {
-		if (box[3] < m_dims.m_x && box[5] < m_dims.m_z) {
-			if (m_dims.m_y <= box[4]) {
-				box[4] = m_dims.m_y - 1;
-				result = 2;
-			}
+	if (box[0] < 0 || box[1] < 0 || box[2] < 0 || box[3] >= m_dims.m_x || box[5] >= m_dims.m_z) {
+		return 0;
+	}
 
-			sBrickCell size;
-			size.m_x = (char) box[3] - (char) box[0] + 1;
-			size.m_y = (char) box[4] - (char) box[1] + 1;
-			unsigned char* p = m_voxels + ((m_dims.m_z * box[1] + box[2]) * m_dims.m_x) + box[0];
-			unsigned char sz = (char) box[5] - (char) box[2] + 1;
-			sBrickCell cell;
-			size.m_z = sz;
-			if (size.m_y != 0) {
-				do {
-					cell.m_z = 0;
-					if (sz != 0) {
-						do {
-							unsigned char sx = size.m_x;
-							cell.m_x = 0;
-							if (size.m_x != 0) {
-								do {
-									if (*p != 0) {
-										if (m_uniqueBricks->m_collision->FUN_00403770(p_brick, p_rot, &cell) != 0) {
-											return 1;
-										}
-									}
+	if (box[4] >= m_dims.m_y) {
+		result = 2;
+		box[4] = m_dims.m_y - 1;
+	}
 
-									p++;
-									cell.m_x++;
-								} while (cell.m_x < sx);
-								sz = size.m_z;
-							}
-
-							p += m_dims.m_x - size.m_x;
-							cell.m_z++;
-						} while (cell.m_z < sz);
+	sBrickCell size;
+	size.m_x = (char) box[3] - (char) box[0] + 1;
+	size.m_y = (char) box[4] - (char) box[1] + 1;
+	size.m_z = (char) box[5] - (char) box[2] + 1;
+	cCarBuilderCollision* collision = m_uniqueBricks->m_collision;
+	unsigned char* p = m_voxels + ((m_dims.m_z * box[1] + box[2]) * m_dims.m_x) + box[0];
+	sBrickCell cell;
+	cell.m_x = 0;
+	cell.m_z = 0;
+	for (cell.m_y = 0; cell.m_y < size.m_y; cell.m_y++) {
+		for (cell.m_z = 0; cell.m_z < size.m_z; cell.m_z++) {
+			for (cell.m_x = 0; cell.m_x < size.m_x; cell.m_x++) {
+				if (*p != 0) {
+					if (collision->FUN_00403770(p_brick, p_rot, &cell) != 0) {
+						return 1;
 					}
-
-					p += (m_dims.m_z - size.m_z) * m_dims.m_x;
-					cell.m_y++;
-				} while (cell.m_y < size.m_y);
-			}
-
-			if (result == 4) {
-				if (FUN_00402eb0(p_brick, p_rot, p_cell) == 0) {
-					result = 3;
 				}
+
+				p++;
 			}
 
-			return result;
+			p += m_dims.m_x - size.m_x;
+		}
+
+		p += (m_dims.m_z - size.m_z) * m_dims.m_x;
+	}
+
+	if (result == 4) {
+		if (FUN_00402eb0(p_brick, p_rot, p_cell) == 0) {
+			result = 3;
 		}
 	}
 
-	return 0;
+	return result;
 }
 
 // Lowers the brick from the top of the voxel grid until it hits something; returns 0 (nothing
