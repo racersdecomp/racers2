@@ -1699,16 +1699,18 @@ int cDisplay::VTable0x0dc(const char* p_name, sTgaImage* p_image)
 {
 	// Saves a 32-bit normal map (_NM) computed from the image's heights: the brightness of an
 	// 8-bit image, or the alpha channel of a 32-bit one.
-	sTgaImage image;
+	sFontTga image;
 	if (p_image->m_unk0x0c != 8 && p_image->m_unk0x0c != 32) {
+		((sTgaImage*) &image)->~sTgaImage();
 		return 0;
 	}
+
 	int height = p_image->m_height;
 	int width = p_image->m_width;
 	int size = height * width * 4;
-	image = *p_image;
+	*(sTgaImage*) &image = *p_image;
 	*(unsigned short*) &image.m_flags &= 0xfe00;
-	image.m_unk0x0c = 32;
+	image.m_bpp = 32;
 	image.m_palette = 0;
 	image.m_data = (unsigned char*) cMemManager::GetInstance()->Alloc(size, "Temporary normal map");
 	const unsigned char* palette = p_image->m_palette;
@@ -1719,33 +1721,37 @@ int cDisplay::VTable0x0dc(const char* p_name, sTgaImage* p_image)
 			float right;
 			float down;
 			if (p_image->m_unk0x0c == 8) {
-				const unsigned char* p = p_image->m_data + y * width + x;
+				const unsigned char* p = p_image->FUN_inline_Level(0) + y * width + x;
 				unsigned int c = p[0];
-				unsigned int r = p[1];
-				h = (float) (palette[c * 4 + 2] + palette[c * 4 + 1] + palette[c * 4]) * 0.0013071897f;
-				right = (float) (palette[r * 4 + 2] + palette[r * 4 + 1] + palette[r * 4]) * 0.0013071897f;
-				unsigned int d = p_image->m_data[((y + 1) % height) * width + x];
-				down = (float) (palette[d * 4 + 2] + palette[d * 4 + 1] + palette[d * 4]) * 0.0013071897f;
+				int sum = palette[c * 4 + 2] + palette[c * 4 + 1] + palette[c * 4];
+				c = p[1];
+				int sumRight = palette[c * 4 + 2] + palette[c * 4 + 1] + palette[c * 4];
+				h = (float) sum * 0.0013071897f;
+				right = (float) sumRight * 0.0013071897f;
+				c = (p_image->m_data + ((y + 1) % height) * width)[x];
+				down = (float) (palette[c * 4 + 2] + palette[c * 4 + 1] + palette[c * 4]) * 0.0013071897f;
 			}
 			else if (p_image->m_unk0x0c == 32) {
-				h = (float) p_image->m_data[(y * width + x) * 4 + 3] * 0.003921569f;
+				h = (float) p_image->FUN_inline_Level(0)[(y * width + x) * 4 + 3] * 0.003921569f;
 				right = (float) p_image->m_data[((x + 1) % width + y * width) * 4 + 3] * 0.003921569f;
 				down = (float) p_image->m_data[(((y + 1) % height) * width + x) * 4 + 3] * 0.003921569f;
 			}
+
 			float dx = (h - right) * 10.0f;
 			float dy = (h - down) * 10.0f;
-			float n = 1.0f / (float) sqrt(dx * dx + dy * dy + 1.0f);
+			float n = 1.0f / (float) sqrt((dy * dy + dx * dx) + 1.0f);
+			float nx = -(n * dx);
 			float ny = n * dy;
-			out[2] = FUN_inline_FloatToInt(-(n * dx) * 127.0f + 128.0f);
+			out[2] = FUN_inline_FloatToInt(nx * 127.0f + 128.0f);
 			out[1] = FUN_inline_FloatToInt(ny * 127.0f + 128.0f);
-			n = n * 127.0f;
-			n = n + 128.0f;
+			out[0] = FUN_inline_FloatToInt(n * 127.0f + 128.0f);
 			out[3] = 0xff;
-			out[0] = FUN_inline_FloatToInt(n);
 			out += 4;
 		}
 	}
-	image.FUN_004f5a10(p_name);
+
+	((sTgaImage*) &image)->FUN_004f5a10(p_name);
+	((sTgaImage*) &image)->~sTgaImage();
 	return 1;
 }
 
