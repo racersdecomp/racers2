@@ -361,6 +361,42 @@ const wchar_t* __stdcall FUN_00415570(sCtlConfig* p_config, int p_index)
 	return FUN_004155b0(p_config->m_mode, pairs + p_index);
 }
 
+// The text of entry p_index of a key-name table: the entry's own text, or its localised string;
+// pad buttons of the pad type (3) get their number appended (in the shared buffer g_unk0x6ff400).
+static inline wchar_t* FUN_inline_KeyName(sMenuString* p_entry, int p_index, int p_type)
+{
+	wchar_t* text = 0;
+	if (p_entry->m_id == -1) {
+		text = p_entry->m_text;
+	}
+	else {
+		g_unk0x679b70->FUN_004b78c0(p_entry->m_id, &text);
+		if ((p_entry->m_id == 0x23c || p_entry->m_id == 0x390) && p_type == 3 && p_index != -1) {
+			int number = p_index + 1;
+			wchar_t* dest = g_unk0x6ff400;
+			wchar_t c;
+			const wchar_t* src = text;
+			do {
+				*dest = *src;
+				c = *src;
+				dest++;
+				src++;
+			} while (c != 0);
+			dest--;
+			*dest = 0x20;
+			dest++;
+			if (number > 9) {
+				*dest = (wchar_t) ((number / 10) % 10) + 0x30;
+				dest++;
+			}
+			text = g_unk0x6ff400;
+			*dest = (wchar_t) (number % 10) + 0x30;
+			dest[1] = 0;
+		}
+	}
+	return text;
+}
+
 // FUNCTION: LEGORACERS2 0x4155b0
 const wchar_t* FUN_004155b0(int p_type, sCtlPair* p_binding)
 {
@@ -373,48 +409,10 @@ const wchar_t* FUN_004155b0(int p_type, sCtlPair* p_binding)
 	int kind = p_binding->m_kind;
 	const wchar_t* result = 0;
 	if (kind != 0) {
-		wchar_t* text = 0;
-		sMenuString* entry = &g_unk0x55e8a0[kind - 1];
-		if (entry->m_id == -1) {
-			text = entry->m_text;
-		}
-		else {
-			g_unk0x679b70->FUN_004b78c0(entry->m_id, &text);
-		}
-		result = text;
+		result = FUN_inline_KeyName(&g_unk0x55e8a0[kind - 1], kind - 1, 0);
 	}
 	else if (table != 0) {
-		wchar_t* text = 0;
-		if (table[index].m_id == -1) {
-			text = table[index].m_text;
-		}
-		else {
-			g_unk0x679b70->FUN_004b78c0(table[index].m_id, &text);
-			int id = table[index].m_id;
-			if ((id == 0x23c || id == 0x390) && p_type == 3 && index != -1) {
-				int number = index + 1;
-				wchar_t* dest = g_unk0x6ff400;
-				wchar_t c;
-				const wchar_t* src = text;
-				do {
-					*dest = *src;
-					c = *src;
-					dest++;
-					src++;
-				} while (c != 0);
-				dest--;
-				*dest = 0x20;
-				dest++;
-				if (number > 9) {
-					*dest = (wchar_t) ((number / 10) % 10) + 0x30;
-					dest++;
-				}
-				text = g_unk0x6ff400;
-				*dest = (wchar_t) (number % 10) + 0x30;
-				dest[1] = 0;
-			}
-		}
-		result = text;
+		result = FUN_inline_KeyName(&table[index], index, p_type);
 	}
 
 	if (result != 0 && *result != 0) {
@@ -1107,38 +1105,7 @@ float cControlConfig::FUN_004167e0()
 	float widest = 0.0f;
 	int i;
 	for (i = 0; i < 16; i++) {
-		int type = m_config.m_mode;
-		wchar_t* text = 0;
-		sMenuString* entry = &g_unk0x55e658[i];
-		if (entry->m_id == -1) {
-			text = entry->m_text;
-		}
-		else {
-			g_unk0x679b70->FUN_004b78c0(entry->m_id, &text);
-			if ((entry->m_id == 0x23c || entry->m_id == 0x390) && type == 3 && i != -1) {
-				int number = i + 1;
-				wchar_t* dest = g_unk0x6ff400;
-				wchar_t* src = text;
-				wchar_t c;
-				do {
-					*dest = *src;
-					c = *src;
-					dest++;
-					src++;
-				} while (c != 0);
-				dest--;
-				*dest = 0x20;
-				dest++;
-				if (number > 9) {
-					*dest = (wchar_t) ((number / 10) % 10) + 0x30;
-					dest++;
-				}
-				text = g_unk0x6ff400;
-				*dest = (wchar_t) (number % 10) + 0x30;
-				dest[1] = 0;
-			}
-		}
-
+		wchar_t* text = FUN_inline_KeyName(&g_unk0x55e658[i], i, m_config.m_mode);
 		if (*text != 0) {
 			measure->FUN_004b3980(text, 0xc, 0);
 			float w = measure->m_width;
@@ -1151,15 +1118,7 @@ float cControlConfig::FUN_004167e0()
 	sMenuString* keys = g_unk0x55ed50;
 	if (keys != 0) {
 		for (i = 0; i < 256; i++) {
-			wchar_t* text = 0;
-			sMenuString* entry = &keys[i];
-			if (entry->m_id == -1) {
-				text = entry->m_text;
-			}
-			else {
-				g_unk0x679b70->FUN_004b78c0(entry->m_id, &text);
-			}
-
+			wchar_t* text = FUN_inline_KeyName(&keys[i], i, 0);
 			if (*text != 0) {
 				measure->FUN_004b3980(text, 8, 0);
 				float w = measure->m_width;
@@ -1171,15 +1130,7 @@ float cControlConfig::FUN_004167e0()
 	}
 
 	for (i = 0; i < 2; i++) {
-		wchar_t* text = 0;
-		sMenuString* entry = &g_unk0x55e8a0[i];
-		if (entry->m_id == -1) {
-			text = entry->m_text;
-		}
-		else {
-			g_unk0x679b70->FUN_004b78c0(entry->m_id, &text);
-		}
-
+		wchar_t* text = FUN_inline_KeyName(&g_unk0x55e8a0[i], i, 0);
 		if (*text != 0) {
 			measure->FUN_004b3980(text, 0xc, 0);
 			float w = measure->m_width;
