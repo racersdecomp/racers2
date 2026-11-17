@@ -615,7 +615,7 @@ void sUnk0x5069e0Obj::FUN_005069e0(sUnk0x4faea0Arg* p_out)
 // Abs expansions in the wrong order). The grouping is behaviour: after ANY change to these two functions or to
 // FUN_inline_AbsBits run tools/fporder.py 0x506a30 0x506b90 (must report 0 only-in-orig / 0 only-in-ours).
 // FUNCTION: LEGORACERS2 0x506a30
-void cUnk0x505300::FUN_00506a30(sVec3* p_out)
+sVec3* cUnk0x505300::FUN_00506a30(sVec3* p_out)
 {
 	sVec3 e;
 	e.m_x = FUN_inline_AbsBits(m_axis[0].m_x) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_x) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_x) * m_half.m_z;
@@ -624,10 +624,11 @@ void cUnk0x505300::FUN_00506a30(sVec3* p_out)
 	sVec3 r = m_centre;
 	r -= e;
 	*p_out = r;
+	return p_out;
 }
 
 // FUNCTION: LEGORACERS2 0x506b90
-void cUnk0x505300::FUN_00506b90(sVec3* p_out)
+sVec3* cUnk0x505300::FUN_00506b90(sVec3* p_out)
 {
 	sVec3 e;
 	e.m_x = FUN_inline_AbsBits(m_axis[0].m_x) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_x) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_x) * m_half.m_z;
@@ -636,6 +637,7 @@ void cUnk0x505300::FUN_00506b90(sVec3* p_out)
 	sVec3 r = m_centre;
 	r += e;
 	*p_out = r;
+	return p_out;
 }
 
 // FUNCTION: LEGORACERS2 0x506cf0

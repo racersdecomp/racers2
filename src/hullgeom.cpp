@@ -113,8 +113,7 @@ sVec3* cUnk0x4f9100::FUN_004f91f0(sVec3* p_out)
 		FUN_004f9170((float*) &min, (float*) &v);
 	}
 	for (i = 0; i < m_unk0x14; i++) {
-		m_unk0x0c[i].FUN_00506a30(&corner);
-		FUN_004f9170((float*) &min, (float*) &corner);
+		FUN_004f9170((float*) &min, (float*) m_unk0x0c[i].FUN_00506a30(&corner));
 	}
 	cUnk0x4fa9a0* hull = m_unk0x00;
 	if (hull) {
@@ -147,8 +146,7 @@ sVec3* cUnk0x4f9100::FUN_004f9340(sVec3* p_out)
 		FUN_004f91b0((float*) &max, (float*) &v);
 	}
 	for (i = 0; i < m_unk0x14; i++) {
-		m_unk0x0c[i].FUN_00506b90(&corner);
-		FUN_004f91b0((float*) &max, (float*) &corner);
+		FUN_004f91b0((float*) &max, (float*) m_unk0x0c[i].FUN_00506b90(&corner));
 	}
 	cUnk0x4fa9a0* hull = m_unk0x00;
 	if (hull) {
