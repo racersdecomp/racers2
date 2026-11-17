@@ -1,3 +1,12 @@
+// The unit's own copies of the gamestatics.h statics below carry the original's names (and so its layout order):
+// keep the header's copies out so they are not emitted twice.
+#define GAMESTATICS_H
+
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x534540
+static const float c_unk0x534540 = 3.1415927f;
+#define LR2_UNIT_PI c_unk0x534540
+
 #include "bonusgame.h"
 
 #include "bonusarctic.h"
@@ -23,10 +32,6 @@ inline int* cBonusConfig::FUN_0042dd40(int p_id)
 
 // 0x4964d0 / 0x4964e0: the maths.h 2 pi initialiser of this unit (g_twoPi copy at 0x5784b0).
 
-// Constants of this unit (.rdata 0x534540 ...). 0x534540 is the maths.h pi.
-// A second copy of pi: the one at 0x534540 is also maths.h's g_pi, which cannot carry an annotation.
-// GLOBAL: LEGORACERS2 0x534540
-const float c_unk0x534540 = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x534544
 const float c_unk0x534544 = 2.237f;
 // GLOBAL: LEGORACERS2 0x534548

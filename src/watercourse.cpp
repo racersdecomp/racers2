@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x53742c
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "maths.h"
 #include "watercourse.h"
 
@@ -9,9 +14,6 @@
 #include <math.h>
 #include <string.h>
 
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x53742c
-static const float c_pi = 3.1415927f;
 
 // VC6 leaks the variable of a for loop into the enclosing scope; give it standard scoping.
 #define for if (0) {} else for
@@ -302,13 +304,13 @@ void cWaterCourse::FUN_004a2fe0()
 {
 	if (m_segments) {
 		for (int i = m_desc.m_numPoints - 1; i >= 0; i--) {
-			sWaterSegment* seg = &m_segments[i];
-			if (seg->m_vertices) {
-				seg->m_vertices->VTable0x00();
+			if (m_segments[i].m_vertices) {
+				m_segments[i].m_vertices->VTable0x00();
 			}
 
 			if (m_segments[i].m_heights) {
-				cMemManager::GetInstance()->Free(m_segments[i].m_heights);
+				cMemManager* mm = cMemManager::GetInstance();
+				mm->Free(m_segments[i].m_heights);
 				m_segments[i].m_heights = 0;
 			}
 		}
@@ -519,13 +521,13 @@ void cWaterCourse::VTable0x34(int p_unused)
 // FUNCTION: LEGORACERS2 0x501460
 void cWaterCourse::FUN_00501460(sWaterCourseDesc* p_desc, sVec3* p_pos, float* p_width, float p_t)
 {
+	int n = p_desc->m_numPoints - 1;
 	sVec3 zero;
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
 	zero.m_z = 0.0f;
 	*p_pos = zero;
 	*p_width = 0.0f;
-	int n = p_desc->m_numPoints - 1;
 	int i = 0;
 	if (0 < n + 1) {
 		float omt = 1.0f - p_t;

@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x5368f0
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "maths.h"
 #include "waterfall.h"
 
@@ -8,9 +13,6 @@
 
 #include <math.h>
 
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x5368f0
-static const float c_pi = 3.1415927f;
 
 // Compilation unit 0x4ce3a0 - 0x4d0b40. 0x4ce3a0 (jmp thunk) / 0x4ce3b0: compiler-generated dynamic
 // initialiser of this unit's copy of g_twoPi, from maths.h (0x67b6f4). Not annotated.
@@ -833,6 +835,16 @@ done:
 	m_attached = 0;
 }
 
+// Bit fields of cObject::m_flags (0x4d02e0).
+struct sSteamPointFlags {
+	unsigned int m_bit0 : 1;
+	unsigned int m_bit1 : 1;
+	unsigned int m_bit2 : 1;
+	unsigned int m_bit3 : 1;
+	unsigned int m_unk4 : 21;
+	unsigned int m_changed : 1; // 0x2000000
+};
+
 // FUNCTION: LEGORACERS2 0x4d02e0
 void cSteamPoint::FUN_004a2f10()
 {
@@ -853,16 +865,17 @@ void cSteamPoint::FUN_004a2f10()
 	}
 
 	unsigned int visible = m_desc.m_unk0x9c != 0;
-	if (((m_flags >> 3) & 1) != visible) {
-		m_flags = (visible << 3) | (m_flags & 0xfffffff7);
-		if (visible == 0) {
-			m_flags |= 0x2000000;
+	sSteamPointFlags& flags = (sSteamPointFlags&) m_flags;
+	if (flags.m_bit3 != visible) {
+		flags.m_bit3 = visible;
+		if (flags.m_bit3 == 0) {
+			flags.m_changed = 1;
 		}
 	}
 
 	visible = m_desc.m_unk0x9c != 0;
-	if (((m_flags >> 2) & 1) != visible) {
-		m_flags = (visible << 2) | (m_flags & 0xfffffffb);
+	if (flags.m_bit2 != visible) {
+		flags.m_bit2 = visible;
 	}
 }
 
@@ -1053,13 +1066,11 @@ void cSteamPoint::FUN_004d0a00()
 	pos->m_y = attachedPos->m_y + pos->m_y;
 	pos->m_z = attachedPos->m_z + pos->m_z;
 	m_centre = *pos;
-	m_velocity = m_velocity2;
+	sVec3* velocity = &m_velocity;
+	*velocity = m_velocity2;
 	matrix.FUN_004a4d30(rot);
-	m_velocity.FUN_004a4e00(matrix);
-	float speed = m_desc.m_unk0x6c;
-	m_velocity.m_x = speed * m_velocity.m_x;
-	m_velocity.m_y = speed * m_velocity.m_y;
-	m_velocity.m_z = speed * m_velocity.m_z;
+	velocity->FUN_004a4e00(matrix);
+	*velocity *= m_desc.m_unk0x6c;
 }
 
 // VTABLE: LEGORACERS2 0x5369bc

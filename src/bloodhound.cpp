@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x533554
+static const float g_unk0x533554 = 3.1415927f;
+#define LR2_UNIT_PI g_unk0x533554
+
 #include "bloodhound.h"
 
 #include "collisiongrid.h"
@@ -35,8 +40,6 @@ struct sBhStaticColour {
 	unsigned int m_c;
 };
 
-// GLOBAL: LEGORACERS2 0x533554
-const float g_unk0x533554 = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x533564
 const float g_unk0x533564 = 0.8f;
 // GLOBAL: LEGORACERS2 0x533568
