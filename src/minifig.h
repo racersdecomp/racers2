@@ -30,7 +30,8 @@ inline const sNameData& FUN_inline_NameData(const sName24& p_name)
 }
 
 // Description of a cMiniFig (constructor 0x44f450); laid out like sObjectDesc up to 0x34.
-// SIZE 0x68
+// SIZE 0x64 (0x4297d0 frame: the description ends where the next stack object starts; the .bss copies are
+// 8-byte aligned, 0x68 apart; an original variable sits at 0x56cc94 = g_unk0x56cc30 + 0x64)
 struct sMiniFigDesc {
 	sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const sName24& p_name);
 
@@ -51,7 +52,6 @@ struct sMiniFigDesc {
 	int m_unk0x44;              // 0x44
 	int m_unk0x48;              // 0x48
 	sNameData m_unk0x4c;        // 0x4c
-	int m_unk0x64;              // 0x64 (globals of this type are 0x68 apart, sharedchars.cpp)
 };
 
 

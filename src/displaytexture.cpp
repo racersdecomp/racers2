@@ -1680,14 +1680,19 @@ int cDisplay::VTable0x0dc(const char* p_name, sTgaImage* p_image)
 				down = (float) p_image->m_data[(((y + 1) % height) * width + x) * 4 + 3] * 0.003921569f;
 			}
 
-			float dx = (h - right) * 10.0f;
-			float dy = (h - down) * 10.0f;
-			float n = 1.0f / (float) sqrt((dy * dy + dx * dx) + 1.0f);
-			float nx = -(n * dx);
-			float ny = n * dy;
-			out[2] = FUN_inline_FloatToInt(nx * 127.0f + 128.0f);
-			out[1] = FUN_inline_FloatToInt(ny * 127.0f + 128.0f);
-			out[0] = FUN_inline_FloatToInt(n * 127.0f + 128.0f);
+			// The height gradient and the normal are small aggregates in the original: their frame
+			// slots exist (0x50 frame) though only the gradient's y and the normal's y reach memory.
+			float d[2];
+			d[0] = (h - right) * 10.0f;
+			d[1] = (h - down) * 10.0f;
+			float n = 1.0f / (float) sqrt((d[1] * d[1] + d[0] * d[0]) + 1.0f);
+			sVec3 normal;
+			normal.m_x = -(n * d[0]);
+			normal.m_y = n * d[1];
+			normal.m_z = n;
+			out[2] = FUN_inline_FloatToInt(normal.m_x * 127.0f + 128.0f);
+			out[1] = FUN_inline_FloatToInt(normal.m_y * 127.0f + 128.0f);
+			out[0] = FUN_inline_FloatToInt(normal.m_z * 127.0f + 128.0f);
 			out[3] = 0xff;
 			out += 4;
 		}

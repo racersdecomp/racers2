@@ -101,8 +101,11 @@ def compile_unit(unit, variant=None):
     env = dict(os.environ)
     env['DBG_OUT'] = log
     vc = os.path.join(tp.SHARED, 'tools', 'msvc600-sp5', 'VC98')
+    # Set up the toolchain like tools/env.sh and fscore.cl_env(), so env.sh need not be sourced.
     env['INCLUDE'] = os.path.join(vc, 'Include')
-    env['PATH'] = tp.BIN + os.pathsep + env.get('PATH', '')
+    env['LIB'] = os.path.join(vc, 'Lib')
+    env['PATH'] = os.pathsep.join([tp.BIN, os.path.join(os.path.dirname(vc), 'VC', 'Common', 'MSDev98', 'Bin'),
+                                   env.get('PATH', '')])
     cmd = [dbg, bp, os.path.join(tp.BIN, 'cl.exe'), '/nologo', '/c'] + tp.flags() + \
         ['/Fo' + os.path.join(tmp, 'u.obj'), '/FAs', '/Fa' + os.path.join(tmp, 'u.asm'), src]
     try:

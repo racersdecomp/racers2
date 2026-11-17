@@ -33,6 +33,7 @@
 #include "minifig.h"
 #include "objflags.h"
 #include "profile.h"
+#include "descinit.h"
 inline void cGfScreen70::FUN_00463f20() { ((cCharBuilder*) this)->~cCharBuilder(); }
 inline void cGfScreen70::FUN_00464700() { ((cCharBuilder*) this)->FUN_00464700(); }
 inline void cGfScreen70::FUN_004647c0() { ((cCharBuilder*) this)->FUN_004647c0(); }
@@ -177,7 +178,7 @@ void cGameFlow::FUN_004a2f10()
 
 	sObjectDescHeader camHead(0, sName24("NoName"), sName24(g_unk0x553888));
 	sGfCameraDesc desc(camHead, sViewport(0, 0, 0, 0),
-		sQuatC(0.0f, 0.0f, 0.0f, 1.0f), sVec3C(0.0f, 0.0f, 0.0f));
+		sDescQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), sVec3C(0.0f, 0.0f, 0.0f));
 	desc.SetCamera(0);
 	desc.SetB3(0);
 	desc.SetB4(0);
@@ -1667,8 +1668,9 @@ void cGameFlow::FUN_004297d0(int p_a)
 	progress->FUN_004339e0(0);
 
 	// The three cameras.
-	sGfCameraDesc desc(sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)), sViewport(0, 0, 0, 0),
-		sQuatC(0.0f, 0.0f, 0.0f, 1.0f), sVec3C(0.0f, 0.0f, 0.0f));
+	sObjectDescHeader camHead(0, sName24("NoName"), sName24(g_unk0x553888));
+	sGfCameraDesc desc(camHead, sViewport(0, 0, 0, 0),
+		sDescQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), sVec3C(0.0f, 0.0f, 0.0f));
 	desc.SetCamera(0);
 	desc.SetB3(0);
 	desc.SetB4(0);
@@ -1678,7 +1680,8 @@ void cGameFlow::FUN_004297d0(int p_a)
 	for (i = 0; i < 3; i++) {
 		m_unk0x114[i] = new cCamera((sCameraDesc*) &desc);
 		m_unk0x114[i]->FUN_004a2f10();
-		m_unk0x114[i]->m_flags |= 0x400000;
+		unsigned int& flags = m_unk0x114[i]->m_flags;
+		flags |= 0x400000;
 		m_unk0x114[i]->m_unk0x1c8 = -1;
 		m_unk0x114[i]->m_unk0x1c0 = 0;
 		m_unk0x114[i]->m_unk0x318 = 0;
