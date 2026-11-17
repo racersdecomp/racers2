@@ -1075,13 +1075,16 @@ int cCarBuilder::FUN_00402d70(int p_brick, int p_rot, sBrickCell* p_cell, int p_
 // FUNCTION: LEGORACERS2 0x402eb0
 int cCarBuilder::FUN_00402eb0(int p_brick, int p_rot, sBrickCell* p_cell)
 {
-	cCarBuilderCollision* collision = m_uniqueBricks->m_collision;
-	sBrickCollisionHeader* header = collision->m_headers[p_brick];
+	sBrickCollisionHeader* header = m_uniqueBricks->m_collision->m_headers[p_brick];
 	int box[6];
 	FUN_00402680(p_brick, p_rot, p_cell, box);
 	if (box[1] >= 0) {
-		unsigned char first = (box[1] == 0);
+		unsigned char first = 0;
+		if (box[1] == 0) {
+			first = 1;
+		}
 		unsigned char* voxels = m_voxels;
+		cCarBuilderCollision* collision = m_uniqueBricks->m_collision;
 		sBrickCell size;
 		unsigned char limit;
 		if (p_rot & 1) {
@@ -1099,36 +1102,25 @@ int cCarBuilder::FUN_00402eb0(int p_brick, int p_rot, sBrickCell* p_cell)
 		int layer = m_dims.m_z * m_dims.m_x;
 		sBrickCell cell;
 		unsigned char* p = voxels + box[0] + (first + box[1] - 1) * layer + m_dims.m_x * box[2];
-		if (size.m_z != 0) {
-			do {
-				cell.m_x = 0;
-				if (size.m_x != 0) {
-					do {
-						unsigned char* q = p;
-						cell.m_y = first;
-						if (first < limit) {
-							do {
-								unsigned char hit = collision->FUN_00403770(p_brick, p_rot, &cell);
-								if (hit & 1) {
-									if ((hit & 4) && (*q & 2)) {
-										count++;
-									}
-									break;
-								}
-								q += layer;
-								cell.m_y++;
-							} while (cell.m_y < limit);
+		for (; cell.m_z < size.m_z; cell.m_z++) {
+			for (cell.m_x = 0; cell.m_x < size.m_x; cell.m_x++) {
+				unsigned char* q = p;
+				for (cell.m_y = first; cell.m_y < limit; cell.m_y++) {
+					unsigned char hit = collision->FUN_00403770(p_brick, p_rot, &cell);
+					if (hit & 1) {
+						if ((hit & 4) && (*q & 2)) {
+							count++;
 						}
-						p++;
-						cell.m_x++;
-					} while (cell.m_x < size.m_x);
+						break;
+					}
+					q += layer;
 				}
-				p += m_dims.m_x - size.m_x;
-				cell.m_z++;
-			} while (cell.m_z < size.m_z);
-			if (count > 0) {
-				return 1;
+				p++;
 			}
+			p += m_dims.m_x - size.m_x;
+		}
+		if (count > 0) {
+			return 1;
 		}
 	}
 
