@@ -218,9 +218,9 @@ int cGoldenBrick::VTable0x18(float p_time)
 
 		m_spawnTimer = g_unk0x579114 + m_spawnTimer;
 		while (m_spawnInterval < m_spawnTimer) {
+			m_spawnTimer -= m_spawnInterval;
 			sUnk0x67a318Node** slot = &m_nodes[m_head];
 			m_head++;
-			m_spawnTimer -= m_spawnInterval;
 			if (m_head == m_count) {
 				m_head = 0;
 			}
