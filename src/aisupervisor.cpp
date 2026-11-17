@@ -828,7 +828,8 @@ void cAIObject::FUN_004a2f10()
 		VTable0x5c(&position, 1);
 		VTable0x60((sQuat*) ((char*) start + 100), 1);
 		if (mode == 4) {
-			m_unk0x120 = (sAIState*) FUN_inline_AIMode()->m_unk0x64->FUN_004bc5a0((cGeneralMobile*) m_unk0x1e8, 1);
+			cGeneralMobile* driver = (cGeneralMobile*) m_unk0x1e8;
+			m_unk0x120 = (sAIState*) FUN_inline_AIMode()->m_unk0x64->FUN_004bc5a0(driver, 1);
 		}
 	}
 	else {
