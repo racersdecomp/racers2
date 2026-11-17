@@ -694,7 +694,8 @@ void cTexture::FUN_004d9610()
 	m_height >>= 1;
 	IDirect3DBaseTexture8* old = m_d3dTextures[0];
 	m_unk0x90 = (levels - 0x200) | (m_unk0x90 & 0x1ff);
-	m_d3dFlags = flags | 0x20;
+	flags |= 0x20;
+	m_d3dFlags = flags;
 	int y;
 	if ((flags & 8) == 8) {
 		IDirect3DCubeTexture8* oldCube = (IDirect3DCubeTexture8*) old;
@@ -1868,7 +1869,7 @@ void cDisplay::FUN_004dbbe0()
 			for (int i = 0; i < 2; i++) {
 				texture->FUN_004dbfb0(i);
 			}
-			int format = (source->m_d3dFlags >> 6) & 0xffff;
+			unsigned short format = (unsigned short) (source->m_d3dFlags >> 6);
 			texture->m_d3dFlags = (texture->m_d3dFlags & 0xffc0003f) | (format << 6);
 			FUN_004d9050(texture, 1);
 			if (hadVideo) {
@@ -1886,8 +1887,8 @@ void cDisplay::FUN_004dbbe0()
 		IDirect3DSurface8* dst;
 		D3DLOCKED_RECT srcRect;
 		D3DLOCKED_RECT dstRect;
-		D3DSURFACE_DESC srcDesc;
 		D3DSURFACE_DESC dstDesc;
+		D3DSURFACE_DESC srcDesc;
 		int level;
 		if ((texture->m_d3dFlags & 8) == 8) {
 			for (int face = 0; face < 6; face++) {
