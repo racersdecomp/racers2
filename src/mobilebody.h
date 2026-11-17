@@ -34,6 +34,7 @@ struct sUnk0x535398Desc {
 // then it has no motion of its own, its position / rotation are relative to the parent and
 // GetPos / GetMatrix / GetRot compute the world values into function statics.
 // SIZE 0x128
+// VTABLE: LEGORACERS2 0x535398
 class cMobileBody : public cUnk0x54 {
 public:
 	cMobileBody(cObject* p_owner, sUnk0x535398Desc* p_desc); // 0x4a6070

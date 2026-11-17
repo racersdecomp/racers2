@@ -586,6 +586,15 @@ static inline void FUN_inline_SetOptionsMode(sDisplayOptions* p_options, int p_w
 	p_options->m_aspect = (float) p_height / p_options->m_width;
 }
 
+// match-only: the bits of sTextureSource::m_unk0x0e as cDisplay::Init sets them (one update per field through a
+// pointer; the original keeps the and / or chain on the uninitialised word, direct stores fold to one constant).
+struct sTextureSourceFlags {
+	unsigned short m_unk0 : 8;
+	unsigned short m_unk8 : 1;
+	unsigned short m_unk9 : 1;
+	unsigned short m_unk10 : 1;
+};
+
 // The layer header reset (mask, count, flag 7) of a mesh's layers.
 static inline void FUN_inline_ResetLayers(sModelMeshLayers* p_layers, unsigned char p_flag)
 {
@@ -684,258 +693,262 @@ int cDisplay::Init()
 	FUN_004e7b10();
 
 	m_d3d = Direct3DCreate8(D3D_SDK_VERSION);
-	if (!m_d3d) {
-		return 0;
-	}
-	if (!EnumAdapters()) {
-		return 0;
-	}
-
-	n = m_numAdapters;
-	if (n < 1) {
-		return 0;
-	}
-
-	// The first adapter with hardware transform and lighting, unless "/device" names one.
-	for (i = 0; i < n; i++) {
-		if (m_adapters[i].m_caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) {
-			break;
+	if (m_d3d) {
+		if (!EnumAdapters()) {
+			return 0;
 		}
-	}
-	if (i == n) {
-		i = 0;
-	}
-	if (m_adapter != -1 && m_adapter < n) {
-		i = m_adapter;
-	}
-	m_adapter = i;
-	m_curAdapter = &m_adapters[i];
 
-	if (windowed == 1) {
-		D3DDISPLAYMODE displayMode;
-		RECT clientRect;
-
-		m_d3d->GetAdapterDisplayMode(0, &displayMode);
-		width = displayMode.Width;
-		height = displayMode.Height;
-		bpp = FormatToBpp(displayMode.Format);
-		hz = displayMode.RefreshRate;
-		FindMode(&width, &height, &bpp, &hz);
-
-		GetClientRect(g_unk0x67a4a0.m_view, &clientRect);
-		m_mode.Width = clientRect.right;
-		m_mode.Height = clientRect.bottom;
-		if (!FUN_0049a760()->VTable0x14()) {
-			FUN_inline_SetOptionsMode(g_unk0x65307c, clientRect.right, clientRect.bottom, bpp, 0);
+		n = m_numAdapters;
+		if (n < 1) {
+			return 0;
 		}
-		m_curAdapter->m_adapter = 0;
-	}
-	else {
-		if (FindMode(&width, &height, &bpp, &hz) != 1) {
-			hz = 0;
+
+		// The first adapter with hardware transform and lighting, unless "/device" names one.
+		for (i = 0; i < n; i++) {
+			if (m_adapters[i].m_caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) {
+				break;
+			}
+		}
+		if (i == n) {
+			i = 0;
+		}
+		if (m_adapter != -1 && m_adapter < n) {
+			i = m_adapter;
+		}
+		m_adapter = i;
+		m_curAdapter = &m_adapters[i];
+
+		if (windowed == 1) {
+			D3DDISPLAYMODE displayMode;
+			RECT clientRect;
+
+			m_d3d->GetAdapterDisplayMode(0, &displayMode);
+			width = displayMode.Width;
+			height = displayMode.Height;
+			bpp = FormatToBpp(displayMode.Format);
+			hz = displayMode.RefreshRate;
+			FindMode(&width, &height, &bpp, &hz);
+
+			GetClientRect(g_unk0x67a4a0.m_view, &clientRect);
+			m_mode.Width = clientRect.right;
+			m_mode.Height = clientRect.bottom;
+			if (!FUN_0049a760()->VTable0x14()) {
+				FUN_inline_SetOptionsMode(g_unk0x65307c, clientRect.right, clientRect.bottom, bpp, 0);
+			}
+			m_curAdapter->m_adapter = 0;
+		}
+		else {
 			if (FindMode(&width, &height, &bpp, &hz) != 1) {
-				bpp = 0x10;
+				hz = 0;
 				if (FindMode(&width, &height, &bpp, &hz) != 1) {
-					return 0;
+					bpp = 0x10;
+					if (FindMode(&width, &height, &bpp, &hz) != 1) {
+						return 0;
+					}
 				}
 			}
 		}
-	}
 
-	if ((m_curAdapter->m_caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) && g_unk0x65307c->m_hardwareTnL == 1) {
-		m_behaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING;
-		if (m_curAdapter->m_caps.DevCaps & D3DDEVCAPS_PUREDEVICE) {
-			m_behaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_PUREDEVICE;
-		}
-	}
-	else {
-		m_behaviorFlags = D3DCREATE_SOFTWARE_VERTEXPROCESSING;
-	}
-	if (FUN_0049a760()->VTable0x14()) {
-		m_behaviorFlags |= D3DCREATE_MULTITHREADED;
-	}
-
-	ZERO_MEMORY(&m_presentParams, 0x34, zeroPresent);
-	m_presentParams.Windowed = windowed;
-	m_presentParams.EnableAutoDepthStencil = TRUE;
-	m_presentParams.hDeviceWindow = g_unk0x67a4a0.m_view;
-	m_presentParams.BackBufferFormat = m_mode.Format;
-	m_presentParams.SwapEffect = D3DSWAPEFFECT_DISCARD;
-	m_presentParams.MultiSampleType = D3DMULTISAMPLE_NONE;
-	m_presentParams.BackBufferWidth = m_mode.Width;
-	m_presentParams.BackBufferHeight = m_mode.Height;
-	FUN_004aebb0();
-
-	if (windowed == 1) {
-		m_fullscreen = 0;
-		m_presentParams.BackBufferCount = 1;
-		g_unk0x653078 = m_d3d->CreateDevice(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, g_unk0x67a4a0.m_view, m_behaviorFlags,
-											&m_presentParams, &m_device);
-		if (g_unk0x653078 != 0) {
-			return 0;
-		}
-	}
-	else {
-		m_fullscreen = 1;
-
-		// Multisampling: the first of 2, 3 and 4 samples the adapter supports.
-		if (g_unk0x65307c->m_antiAliasing == 1) {
-			if (m_d3d->CheckDeviceMultiSampleType(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, m_mode.Format, windowed,
-												  D3DMULTISAMPLE_2_SAMPLES) == 0) {
-				m_presentParams.MultiSampleType = D3DMULTISAMPLE_2_SAMPLES;
+		if ((m_curAdapter->m_caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) && g_unk0x65307c->m_hardwareTnL == 1) {
+			m_behaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING;
+			if (m_curAdapter->m_caps.DevCaps & D3DDEVCAPS_PUREDEVICE) {
+				m_behaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_PUREDEVICE;
 			}
-			else if (m_d3d->CheckDeviceMultiSampleType(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, m_mode.Format, windowed,
-													   D3DMULTISAMPLE_3_SAMPLES) == 0) {
-				m_presentParams.MultiSampleType = D3DMULTISAMPLE_3_SAMPLES;
-			}
-			else if (m_d3d->CheckDeviceMultiSampleType(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, m_mode.Format, windowed,
-													   D3DMULTISAMPLE_4_SAMPLES) == 0) {
-				m_presentParams.MultiSampleType = D3DMULTISAMPLE_4_SAMPLES;
-			}
-		}
-
-		m_presentParams.FullScreen_RefreshRateInHz = m_mode.RefreshRate;
-		m_presentParams.FullScreen_PresentationInterval = g_unk0x65307c->m_vsync != 0 ? 1 : D3DPRESENT_INTERVAL_IMMEDIATE;
-		if (g_unk0x65307c->m_tripleBuffer == 1 && g_unk0x65307c->m_vsync == 1) {
-			m_presentParams.BackBufferCount = 2;
 		}
 		else {
-			m_presentParams.BackBufferCount = 1;
+			m_behaviorFlags = D3DCREATE_SOFTWARE_VERTEXPROCESSING;
+		}
+		if (FUN_0049a760()->VTable0x14()) {
+			m_behaviorFlags |= D3DCREATE_MULTITHREADED;
 		}
 
-		g_unk0x653078 = m_d3d->CreateDevice(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, g_unk0x67a4a0.m_view, m_behaviorFlags,
-											&m_presentParams, &m_device);
-		if (g_unk0x653078 != 0) {
-			// Fall back to 640x480x16.
-			width = 0x280;
-			height = 0x1e0;
-			bpp = 0x10;
-			hz = 0;
-			if (FindMode(&width, &height, &bpp, &hz) != 1) {
-				return 0;
-			}
-			m_presentParams.BackBufferHeight = m_mode.Height;
-			m_presentParams.BackBufferWidth = m_mode.Width;
-			m_presentParams.BackBufferFormat = m_mode.Format;
-			g_unk0x653078 = m_d3d->CreateDevice(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, g_unk0x67a4a0.m_view,
-												m_behaviorFlags, &m_presentParams, &m_device);
+		ZERO_MEMORY(&m_presentParams, 0x34, zeroPresent);
+		m_presentParams.Windowed = windowed;
+		m_presentParams.EnableAutoDepthStencil = TRUE;
+		m_presentParams.hDeviceWindow = g_unk0x67a4a0.m_view;
+		m_presentParams.SwapEffect = D3DSWAPEFFECT_DISCARD;
+		m_presentParams.MultiSampleType = D3DMULTISAMPLE_NONE;
+		m_presentParams.BackBufferWidth = m_mode.Width;
+		m_presentParams.BackBufferHeight = m_mode.Height;
+		m_presentParams.BackBufferFormat = m_mode.Format;
+		FUN_004aebb0();
+
+		if (windowed == 1) {
+			m_fullscreen = 0;
+			m_presentParams.BackBufferCount = 1;
+			g_unk0x653078 = m_d3d->CreateDevice(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, g_unk0x67a4a0.m_view, m_behaviorFlags,
+												&m_presentParams, &m_device);
 			if (g_unk0x653078 != 0) {
 				return 0;
 			}
 		}
+		else {
+			m_fullscreen = 1;
 
-		FUN_inline_SetOptionsMode(g_unk0x65307c, m_mode.Width, m_mode.Height, bpp, fullscreen);
-	}
+			// Multisampling: the first of 2, 3 and 4 samples the adapter supports.
+			if (g_unk0x65307c->m_antiAliasing == 1) {
+				if (m_d3d->CheckDeviceMultiSampleType(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, m_mode.Format, windowed,
+													  D3DMULTISAMPLE_2_SAMPLES) == 0) {
+					m_presentParams.MultiSampleType = D3DMULTISAMPLE_2_SAMPLES;
+				}
+				else if (m_d3d->CheckDeviceMultiSampleType(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, m_mode.Format, windowed,
+														   D3DMULTISAMPLE_3_SAMPLES) == 0) {
+					m_presentParams.MultiSampleType = D3DMULTISAMPLE_3_SAMPLES;
+				}
+				else if (m_d3d->CheckDeviceMultiSampleType(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, m_mode.Format, windowed,
+														   D3DMULTISAMPLE_4_SAMPLES) == 0) {
+					m_presentParams.MultiSampleType = D3DMULTISAMPLE_4_SAMPLES;
+				}
+			}
 
-	m_textureMem = m_device->GetAvailableTextureMem();
+			m_presentParams.FullScreen_RefreshRateInHz = m_mode.RefreshRate;
+			m_presentParams.FullScreen_PresentationInterval = g_unk0x65307c->m_vsync != 0 ? 1 : D3DPRESENT_INTERVAL_IMMEDIATE;
+			if (g_unk0x65307c->m_tripleBuffer == 1 && g_unk0x65307c->m_vsync == 1) {
+				m_presentParams.BackBufferCount = 2;
+			}
+			else {
+				m_presentParams.BackBufferCount = 1;
+			}
 
-	ZERO_MEMORY(m_unk0x73c, 0x40, zeroMatrix);
-	m_unk0x73c[0] = 1.0f;
-	m_unk0x73c[5] = 1.0f;
-	m_unk0x73c[10] = 1.0f;
-	m_unk0x73c[15] = 1.0f;
+			g_unk0x653078 = m_d3d->CreateDevice(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, g_unk0x67a4a0.m_view, m_behaviorFlags,
+												&m_presentParams, &m_device);
+			if (g_unk0x653078 != 0) {
+				// Fall back to 640x480x16.
+				width = 0x280;
+				height = 0x1e0;
+				bpp = 0x10;
+				hz = 0;
+				if (FindMode(&width, &height, &bpp, &hz) != 1) {
+					return 0;
+				}
+				m_presentParams.BackBufferWidth = m_mode.Width;
+				m_presentParams.BackBufferHeight = m_mode.Height;
+				m_presentParams.BackBufferFormat = m_mode.Format;
+				g_unk0x653078 = m_d3d->CreateDevice(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, g_unk0x67a4a0.m_view,
+													m_behaviorFlags, &m_presentParams, &m_device);
+				if (g_unk0x653078 != 0) {
+					return 0;
+				}
+			}
 
-	CheckNVidia();
-
-	if (!FUN_004d8840()) {
-		return 0;
-	}
-
-	{
-		sRect rect = { 0, 0, (int) m_mode.Width, (int) m_mode.Height };
-		m_unk0x24520 = VTable0x0b0(rect);
-	}
-	if (m_unk0x24520 == -1) {
-		return 0;
-	}
-	VTable0x0b8(m_unk0x24520);
-	ResetStates();
-
-	sColour4 black;
-	black.m_a = black.m_b = black.m_g = black.m_r = (unsigned char) FUN_inline_FloatToInt(0.0f);
-	VTable0x01c(black);
-	m_materialList.FUN_004e1960();
-	ResetStates();
-
-	m_device->LightEnable(0x1f, TRUE);
-	m_device->LightEnable(0x1f, FALSE);
-
-	for (i = 4; i != 0; i--) {
-		VTable0x020(7);
-		VTable0x024();
-	}
-
-	// A 4x4 white texture (the texture of the empty name).
-	int pixels[16];
-	int created;
-	sTextureSource source;
-
-	source.m_palette = 0;
-	source.m_data = 0;
-	source.m_width = 0;
-	source.m_height = 0;
-	source.m_bpp = 0;
-	source.m_levels = 1;
-	// original: the high byte of the flags word is read from uninitialised stack (kept)
-	source.m_unk0x0e = (((source.m_unk0x0e & 0xff00) | 0x100) & 0xfdff) | 0x400;
-	source.m_kind = -1;
-	m_unk0x22cd8 = ((cUnk0x549dfcView*) this)->FUN_004c0b70(g_unk0x553888, 0, -1, 0, 1);
-	VTable0x0d4(1, m_unk0x22cd8, 4, 4, 1, &created, 0);
-	source.m_unk0x0e &= 0xfe00;
-	source.m_kind = 1;
-	source.m_width = 4;
-	source.m_height = 4;
-	source.m_bpp = 0x20;
-	source.m_data = pixels;
-	FILL_MEMORY(pixels, -1, 0x40, fillPixels);
-	GetTexture(m_unk0x22cd8)->FUN_004da540((int) &source);
-
-	m_unk0xc7eec = (int) FUN_004e94b0(1, 12000, 0, 1);
-	((cVertexBuffer*) m_unk0xc7eec)->FUN_004e9d80(1);
-
-	m_unk0xc7ef0 = FUN_004e9e10(0, 18000);
-	if (m_unk0xc7ef0->VTable0x04(0, 18000, 1) == 1) {
-		short* index = (short*) m_unk0xc7ef0->m_data;
-		for (i = 0; i < 3000; i++) {
-			*index++ = (short) ((i << 2) + 0);
-			*index++ = (short) ((i << 2) + 1);
-			*index++ = (short) ((i << 2) + 2);
-			*index++ = (short) ((i << 2) + 1);
-			*index++ = (short) ((i << 2) + 3);
-			*index++ = (short) ((i << 2) + 2);
+			FUN_inline_SetOptionsMode(g_unk0x65307c, m_mode.Width, m_mode.Height, bpp, fullscreen);
 		}
-		m_unk0xc7ef0->VTable0x08(1, 1);
-	}
 
-	m_unk0xc7efc = FUN_004e9e10(0, 0xc00);
-	if (m_unk0xc7efc->VTable0x04(0, 0xc00, 1) == 1) {
-		short* index = (short*) m_unk0xc7efc->m_data;
-		for (i = 0; i < 0x200; i++) {
-			*index++ = (short) ((i << 2) + 0);
-			*index++ = (short) ((i << 2) + 1);
-			*index++ = (short) ((i << 2) + 2);
-			*index++ = (short) ((i << 2) + 1);
-			*index++ = (short) ((i << 2) + 3);
-			*index++ = (short) ((i << 2) + 2);
+		m_textureMem = m_device->GetAvailableTextureMem();
+
+		ZERO_MEMORY(m_unk0x73c, 0x40, zeroMatrix);
+		m_unk0x73c[0] = 1.0f;
+		m_unk0x73c[5] = 1.0f;
+		m_unk0x73c[10] = 1.0f;
+		m_unk0x73c[15] = 1.0f;
+
+		CheckNVidia();
+
+		if (!FUN_004d8840()) {
+			return 0;
 		}
-		m_unk0xc7efc->VTable0x08(1, 1);
+
+		{
+			sRect rect = { 0, 0, (int) m_mode.Width, (int) m_mode.Height };
+			m_unk0x24520 = VTable0x0b0(rect);
+		}
+		if (m_unk0x24520 == -1) {
+			return 0;
+		}
+		VTable0x0b8(m_unk0x24520);
+		ResetStates();
+
+		sColour4 black;
+		black.m_r = black.m_g = black.m_b = black.m_a = (unsigned char) FUN_inline_FloatToInt(0.0f);
+		VTable0x01c(black);
+		m_materialList.FUN_004e1960();
+		ResetStates();
+
+		m_device->LightEnable(0x1f, TRUE);
+		m_device->LightEnable(0x1f, FALSE);
+
+		for (i = 4; i != 0; i--) {
+			VTable0x020(7);
+			VTable0x024();
+		}
+
+		// A 4x4 white texture (the texture of the empty name).
+		int pixels[16];
+		int created;
+		sTextureSource source;
+
+		source.m_palette = 0;
+		source.m_data = 0;
+		source.m_width = 0;
+		source.m_height = 0;
+		source.m_bpp = 0;
+		source.m_levels = 1;
+		// original: the high byte of the flags word is read from uninitialised stack (kept)
+		sTextureSourceFlags* flags = (sTextureSourceFlags*) &source.m_unk0x0e; // match-only
+		flags->m_unk0 = 0;
+		flags->m_unk8 = 1;
+		flags->m_unk9 = 0;
+		flags->m_unk10 = 1;
+		source.m_kind = -1;
+		m_unk0x22cd8 = ((cUnk0x549dfcView*) this)->FUN_004c0b70(g_unk0x553888, 0, -1, 0, 1);
+		VTable0x0d4(1, m_unk0x22cd8, 4, 4, 1, &created, 0);
+		source.m_unk0x0e &= 0xfe00;
+		source.m_kind = 1;
+		source.m_width = 4;
+		source.m_height = 4;
+		source.m_bpp = 0x20;
+		source.m_data = pixels;
+		FILL_MEMORY(pixels, -1, 0x40, fillPixels);
+		GetTexture(m_unk0x22cd8)->FUN_004da540((int) &source);
+
+		m_unk0xc7eec = (int) FUN_004e94b0(1, 12000, 0, 1);
+		((cVertexBuffer*) m_unk0xc7eec)->FUN_004e9d80(1);
+
+		m_unk0xc7ef0 = FUN_004e9e10(0, 18000);
+		if (m_unk0xc7ef0->VTable0x04(0, 18000, 1) == 1) {
+			short* index = (short*) m_unk0xc7ef0->m_data;
+			for (i = 0; i < 3000; i++) {
+				*index++ = (short) ((i << 2) + 0);
+				*index++ = (short) ((i << 2) + 1);
+				*index++ = (short) ((i << 2) + 2);
+				*index++ = (short) ((i << 2) + 1);
+				*index++ = (short) ((i << 2) + 3);
+				*index++ = (short) ((i << 2) + 2);
+			}
+			m_unk0xc7ef0->VTable0x08(1, 1);
+		}
+
+		m_unk0xc7efc = FUN_004e9e10(0, 0xc00);
+		if (m_unk0xc7efc->VTable0x04(0, 0xc00, 1) == 1) {
+			short* index = (short*) m_unk0xc7efc->m_data;
+			for (i = 0; i < 0x200; i++) {
+				*index++ = (short) ((i << 2) + 0);
+				*index++ = (short) ((i << 2) + 1);
+				*index++ = (short) ((i << 2) + 2);
+				*index++ = (short) ((i << 2) + 1);
+				*index++ = (short) ((i << 2) + 3);
+				*index++ = (short) ((i << 2) + 2);
+			}
+			m_unk0xc7efc->VTable0x08(1, 1);
+		}
+
+		FUN_004ec2c0(1);
+
+		sModelMeshLayers* layers = (sModelMeshLayers*) &m_unk0xc7f04;
+		FUN_inline_ResetLayers(layers, 2);
+		FUN_inline_AddLayer(layers, 0, -1, 0, 0);
+		FUN_inline_AddLayer(layers, 4, -1, 1, 0);
+
+		sModelMesh mesh;
+		FUN_inline_AddLayer(&mesh.m_layers, 0, 0, 0, 0);
+		FUN_004e24f0((sMaterialDesc*) &mesh);
+
+		if (m_unk0xc7ed4 == 1) {
+			CreateVertexBuffers();
+		}
+		return 1;
 	}
-
-	FUN_004ec2c0(1);
-
-	sModelMeshLayers* layers = (sModelMeshLayers*) &m_unk0xc7f04;
-	FUN_inline_ResetLayers(layers, 2);
-	FUN_inline_AddLayer(layers, 0, -1, 0, 0);
-	FUN_inline_AddLayer(layers, 4, -1, 1, 0);
-
-	sModelMesh mesh;
-	FUN_inline_AddLayer(&mesh.m_layers, 0, 0, 0, 0);
-	FUN_004e24f0((sMaterialDesc*) &mesh);
-
-	if (m_unk0xc7ed4 == 1) {
-		CreateVertexBuffers();
-	}
-	return 1;
+	return 0;
 }
 
 // Flags NVIDIA chips up to the GeForce3 by PCI device id; write-only vertex buffers are then
