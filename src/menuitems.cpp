@@ -1445,33 +1445,33 @@ void cMenuChoice::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 void cMenuChoice::VTable0x00()
 {
 	cMenuItem::VTable0x00();
-	int i = 0;
-	if (m_count > 0) {
-		do {
-			FUN_0041bbc0(i);
-			float x = m_text->m_desc.m_x;
-			float y = m_text->m_desc.m_y;
-			float height = m_text->FUN_004b3ec0();
-			float width = m_text->m_width;
-			if (width < m_width) {
-				float extra = m_width - width;
-				x = x - extra * 0.5f;
-				width = extra + width;
-			}
-			if (x < m_boundsMin.m_x) {
-				m_boundsMin.m_x = x;
-			}
-			if (y < m_boundsMin.m_y) {
-				m_boundsMin.m_y = y;
-			}
-			if (m_boundsMax.m_x < width + x) {
-				m_boundsMax.m_x = width + x;
-			}
-			if (m_boundsMax.m_y < y + height) {
-				m_boundsMax.m_y = y + height;
-			}
-			i++;
-		} while (i < m_count);
+	for (int i = 0; i < m_count; i++) {
+		FUN_0041bbc0(i);
+		sPoint2 pos;
+		pos = *(sPoint2*) &m_text->m_desc.m_x;
+		float height = m_text->FUN_004b3ec0();
+		float width = m_text->m_width;
+		if (width < m_width) {
+			float extra = m_width - width;
+			pos.m_x = pos.m_x - extra * 0.5f;
+			width = extra + width;
+		}
+		sPoint2 max;
+		max = pos;
+		max.m_x += width;
+		max.m_y += height;
+		if (pos.m_x < m_boundsMin.m_x) {
+			m_boundsMin.m_x = pos.m_x;
+		}
+		if (pos.m_y < m_boundsMin.m_y) {
+			m_boundsMin.m_y = pos.m_y;
+		}
+		if (max.m_x > m_boundsMax.m_x) {
+			m_boundsMax.m_x = max.m_x;
+		}
+		if (max.m_y > m_boundsMax.m_y) {
+			m_boundsMax.m_y = max.m_y;
+		}
 	}
 	FUN_0041bbc0(m_selected);
 }

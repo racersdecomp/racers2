@@ -179,6 +179,15 @@ int cBattleManager::VTable0x18(float p_dt)
 		}
 
 		break;
+	case 5:
+		if (FUN_inline_Session()->FUN_00494d80() != 0) {
+			m_time = 0.0f;
+			m_state = 4;
+			g_unk0x549e80->VTable0x00(0);
+			return 1;
+		}
+
+		break;
 	case 4:
 		if (p_dt >= 5.0f) {
 			if (g_unk0x53e3c0->m_unk0x00 == 2 && FUN_inline_Session()->m_mode == 2) {
@@ -189,15 +198,6 @@ int cBattleManager::VTable0x18(float p_dt)
 
 			m_state = 6;
 			m_time = 0.0f;
-			return 1;
-		}
-
-		break;
-	case 5:
-		if (FUN_inline_Session()->FUN_00494d80() != 0) {
-			m_time = 0.0f;
-			m_state = 4;
-			g_unk0x549e80->VTable0x00(0);
 			return 1;
 		}
 

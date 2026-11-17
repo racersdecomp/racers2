@@ -136,8 +136,10 @@ void cRenderGroupCacheB::VTable0x04()
 // Whether the instance's model has shadow data with a shadow mesh (cModel::m_shadow, m_unk0x04).
 inline int FUN_inline_HasShadow(cModel* p_model)
 {
-	cUnk0x38* shadow = p_model->m_shadow;
-	return shadow != 0 && shadow->m_unk0x04 != 0;
+	if (p_model->m_shadow == 0) {
+		return 0;
+	}
+	return p_model->m_shadow->m_unk0x04 != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4bd900
