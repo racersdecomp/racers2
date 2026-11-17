@@ -135,6 +135,24 @@ cGameFlow::~cGameFlow()
 {
 }
 
+// The cameras' description built in one expression (the original keeps the header, rotation and
+// position temporaries alive together: separate slots).
+struct sGfCameraDesc : public sGmCameraDesc {
+	sGfCameraDesc(const sObjectDescHeader& p_head, const sViewport& p_view, const sQuat& p_rot, const sVec3& p_pos)
+	{
+		*(sObjectDescHeader*) m_head = p_head;
+		*(sViewport*) m_viewport = p_view;
+		m_rot = p_rot;
+		m_pos = p_pos;
+	}
+
+	void SetCamera(int p_v) { m_bits.m_camera = p_v; }
+	void SetB3(int p_v) { m_bits.m_b3 = p_v; }
+	void SetB4(int p_v) { m_bits.m_b4 = p_v; }
+	void SetB56(int p_v) { m_bits.m_b56 = p_v; }
+	void SetB7(int p_v) { m_bits.m_b7 = p_v; }
+};
+
 // FUNCTION: LEGORACERS2 0x4270a0
 void cGameFlow::FUN_004a2f10()
 {
@@ -158,35 +176,24 @@ void cGameFlow::FUN_004a2f10()
 	FUN_inline_Empty(m_unk0x7c);
 
 	sObjectDescHeader camHead(0, sName24("NoName"), sName24(g_unk0x553888));
-	sGmCameraDesc desc;
-	*(sObjectDescHeader*) desc.m_head = camHead;
-	desc.m_rot = sQuatC(0.0f, 0.0f, 0.0f, 1.0f);
-	desc.m_viewport[0] = 0;
-	desc.m_viewport[1] = 0;
-	desc.m_viewport[2] = 0;
-	desc.m_viewport[3] = 0;
-	desc.m_pos = sVec3C(0.0f, 0.0f, 0.0f);
-	desc.m_bits.m_camera = 0;
-	desc.m_bits.m_b3 = 0;
-	desc.m_bits.m_b4 = 0;
-	desc.m_bits.m_b56 = 0;
-	desc.m_bits.m_b7 = 1;
+	sGfCameraDesc desc(camHead, sViewport(0, 0, 0, 0),
+		sQuatC(0.0f, 0.0f, 0.0f, 1.0f), sVec3C(0.0f, 0.0f, 0.0f));
+	desc.SetCamera(0);
+	desc.SetB3(0);
+	desc.SetB4(0);
+	desc.SetB56(0);
+	desc.SetB7(1);
 	desc.m_unk0x64 = 0.01f;
 	m_unk0x110 = new cCamera((sCameraDesc*) &desc);
 	m_unk0x110->FUN_004a2f10();
-	m_unk0x110->m_flags |= 0x400000;
+	unsigned int* flags = &m_unk0x110->m_flags;
+	*flags |= 0x400000;
 	m_unk0x110->m_unk0x1cc = 0;
 
-	const char** name = &g_unk0x53ed54[10];
-	void** slot = m_unk0x180;
-	do {
-		void* buffer = cMemManager::GetInstance()->Alloc(0x2f4, "Secondaries CCD Store");
-		*slot = buffer;
-		sFileName file(*name);
-		FUN_00403380(*(const sFileName*) file.m_name, (sFileName*) buffer);
-		name++;
-		slot++;
-	} while (name < &g_unk0x53ed54[0x38]);
+	for (int i = 0; i < 0x2e; i++) {
+		m_unk0x180[i] = cMemManager::GetInstance()->Alloc(0x2f4, "Secondaries CCD Store");
+		FUN_00403380(sFileName(g_unk0x53ed54[i + 10]).m_name, m_unk0x180[i]);
+	}
 
 	m_unk0x70 = (cGfScreen70*) new cCharBuilder;
 	m_unk0x6c = new cGfScreen6c;
@@ -208,13 +215,8 @@ void cGameFlow::FUN_004a2f10()
 	m_unk0x8c = new cGfMenuD;
 	FUN_inline_Empty(m_unk0x8c);
 
-	cGfMenuE* menuE = (cGfMenuE*) operator new(0x17c);
-	if (menuE) {
-		menuE->FUN_00417630();
-	}
-
-	m_unk0x17c = menuE;
-	menuE->FUN_004175d0();
+	m_unk0x17c = new cGfMenuE;
+	m_unk0x17c->FUN_004175d0();
 	FUN_00429400();
 }
 
@@ -1623,24 +1625,6 @@ struct sGfBricksDesc {
 	int m_useCollision;       // 0x1c8
 	float m_unk0x279fc;       // 0x1cc
 	float m_unk0x27a00;       // 0x1d0
-};
-
-// The cameras' description built in one expression (the original keeps the header, rotation and
-// position temporaries alive together: separate slots).
-struct sGfCameraDesc : public sGmCameraDesc {
-	sGfCameraDesc(const sObjectDescHeader& p_head, const sViewport& p_view, const sQuat& p_rot, const sVec3& p_pos)
-	{
-		*(sObjectDescHeader*) m_head = p_head;
-		*(sViewport*) m_viewport = p_view;
-		m_rot = p_rot;
-		m_pos = p_pos;
-	}
-
-	void SetCamera(int p_v) { m_bits.m_camera = p_v; }
-	void SetB3(int p_v) { m_bits.m_b3 = p_v; }
-	void SetB4(int p_v) { m_bits.m_b4 = p_v; }
-	void SetB56(int p_v) { m_bits.m_b56 = p_v; }
-	void SetB7(int p_v) { m_bits.m_b7 = p_v; }
 };
 
 // FUNCTION: LEGORACERS2 0x4297d0

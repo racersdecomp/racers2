@@ -35,7 +35,7 @@ def _sanity(db, pairs, width, EntityType, ImageId):
       O  its extent (widest access seen) overlaps the next pair's start on either side (extent overlap);
       R  the pairs' order disagrees between the two images within 0x40 bytes (orig a<b but ours b<a).
     Guards and thunks (PDB-named evidence) are never dropped. Returns the kept pairs; prints a report."""
-    statics = [(o, r) for o, r, k in pairs if k == 'static']
+    statics = [(o, r) for o, r, k in pairs if k in ('static', 'hdr')]
     why = defaultdict(list)
     swaps = []
 
@@ -191,6 +191,35 @@ def run(cmp):
             return e.entity_type not in (EntityType.FLOAT, EntityType.STRING, EntityType.WIDECHAR) or e.matched
         return False
 
+    # Header statics (b79): a namespace-scope object with internal linkage defined in a header (maths.h g_pi,
+    # gamestatics.h g_noname / g_unkHalf ...) has one copy per including unit in both images. Ours are named by
+    # the PDB (one name at many addresses), the original's are anonymous, so reccmp never pairs them and every
+    # initialiser / user scores as a naming difference. Kind 'hdr': our operand is an unmatched data entity whose
+    # name occurs at >= 2 of our addresses; the bytes must be equal (b50: alignment does not verify values).
+    namecount = defaultdict(int)
+    for e in db.unmatched(ImageId.RECOMP):
+        a = e.recomp_addr
+        if a is not None and e.name and in_ranges(ImageId.RECOMP, 1, a) \
+                and e.entity_type not in (EntityType.FUNCTION, EntityType.STRING, EntityType.WIDECHAR, EntityType.VTABLE):
+            namecount[e.name] += 1
+    hdr_names = {n for n, c in namecount.items() if c >= 2}
+
+    def is_hdr(er):
+        return (er is not None and not er.matched and er.name in hdr_names
+                and er.entity_type not in (EntityType.FUNCTION, EntityType.STRING, EntityType.WIDECHAR, EntityType.VTABLE))
+
+    def same_bytes(o, r, n):
+        def rd(binf, a):
+            try:
+                b = binf.read(a, n)
+            except Exception:
+                return None
+            return bytes(b) if b is not None and len(b) == n else None
+        bo, br = rd(orig_bin, o), rd(recomp_bin, r)
+        if bo is None or br is None:   # .bss (no file bytes) on either side: both start as zero
+            return (bo is None or not any(bo)) and (br is None or not any(br))
+        return bo == br
+
     def is_interesting(r):
         er = db.get(ImageId.RECOMP, r, exact=True)
         if er is not None and er.matched:
@@ -198,6 +227,8 @@ def run(cmp):
         if er is not None:
             nm = er.get('symbol') or er.name or ''
             if nm.startswith('?$S') or (er.entity_type == EntityType.FUNCTION and nm.startswith('$E')):
+                return True
+            if is_hdr(er):
                 return True
         return in_ranges(ImageId.RECOMP, 1, r) and not covered(ImageId.RECOMP, r)
 
@@ -251,6 +282,10 @@ def run(cmp):
                     elif (er is not None and er.entity_type == EntityType.FUNCTION and (er.name or '').startswith('$E')
                           and in_ranges(ImageId.ORIG, 0, o)):
                         kind = 'thunk'
+                    elif (is_hdr(er) and in_ranges(ImageId.ORIG, 1, o) and not in_ranges(ImageId.ORIG, 0, o)
+                          and (eo is None or eo.entity_type == EntityType.FLOAT or not eo.name)
+                          and same_bytes(o, r, max(1, min(er.any_size(ImageId.RECOMP) or 4, 0x40)))):
+                        kind = 'hdr'
                     elif (er is None or not covered(ImageId.RECOMP, r)) and not covered(ImageId.ORIG, o) \
                             and in_ranges(ImageId.RECOMP, 1, r) and in_ranges(ImageId.ORIG, 1, o) \
                             and not in_ranges(ImageId.ORIG, 0, o):
@@ -264,7 +299,7 @@ def run(cmp):
 
     # Evidence rank: a name from the PDB (guard, thunk) beats "uncovered address" (static): a near-miss
     # function that aligns wrongly can only produce static-kind noise.
-    prio = {'guard': 2, 'thunk': 2, 'static': 1}
+    prio = {'guard': 2, 'thunk': 2, 'static': 1, 'hdr': 1}
     pairs = []
     drop = 0
     best_o = {}
@@ -303,6 +338,10 @@ def run(cmp):
                 name = 's_%x' % o
                 batch.set(ImageId.ORIG, o, name=name, type=EntityType.DATA, size=4)
                 batch.set(ImageId.RECOMP, r, name=name, type=EntityType.DATA, size=4)
+            elif kind == 'hdr':  # our PDB name on both sides
+                nm = er.name
+                batch.set(ImageId.ORIG, o, name=nm, type=EntityType.DATA, size=er.any_size(ImageId.RECOMP) or 4)
+                batch.set(ImageId.RECOMP, r, type=EntityType.DATA)
             elif kind == 'guard':
                 nm = er.name or er.get('symbol')
                 batch.set(ImageId.ORIG, o, name=nm, type=EntityType.DATA, size=1)

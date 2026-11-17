@@ -369,6 +369,24 @@ void cUnk0x4731f0::FUN_00473c80()
 	m_unk0xcc = 0;
 }
 
+// Take the first free item of a pool and mark it used, or 0.
+static inline cFxClient* TakeFree(sFxPool* p_pool)
+{
+	int count = p_pool->m_count;
+	cFxClient* item = (cFxClient*) p_pool->m_data;
+	if (p_pool->m_used == count) {
+		return 0;
+	}
+	for (int i = 0; i < count; i++) {
+		if (item->m_unk0x04 == 0) {
+			item->m_unk0x04 = 1;
+			return item;
+		}
+		item = (cFxClient*) ((char*) item + p_pool->m_stride);
+	}
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x473f00
 cFxClient* cUnk0x4731f0::FUN_00473f00(sFxPool* p_pool)
 {
@@ -376,25 +394,13 @@ cFxClient* cUnk0x4731f0::FUN_00473f00(sFxPool* p_pool)
 		return 0;
 	}
 
-	int count = p_pool->m_count;
-	cFxClient* item = (cFxClient*) p_pool->m_data;
-	if (p_pool->m_used == count) {
-		return 0;
+	cFxClient* item = TakeFree(p_pool);
+	if (item != 0) {
+		m_unk0x00[m_unk0x08].m_pool = p_pool;
+		m_unk0x00[m_unk0x08].m_item = item;
+		m_unk0x08++;
 	}
-
-	for (int i = 0; i < count; i++) {
-		if (item->m_unk0x04 == 0) {
-			item->m_unk0x04 = 1;
-			if (item != 0) {
-				m_unk0x00[m_unk0x08].m_pool = p_pool;
-				m_unk0x00[m_unk0x08].m_item = item;
-				m_unk0x08++;
-			}
-			return item;
-		}
-		item = (cFxClient*) ((char*) item + p_pool->m_stride);
-	}
-	return 0;
+	return item;
 }
 
 // FUNCTION: LEGORACERS2 0x473f80
