@@ -167,6 +167,11 @@ struct sVertexBufferData : public sVertexSource {
 		m_stride = 0x20;
 		m_data = 0;
 	}
+
+	// match-only: unused accessors that keep the file-wide symbol counter (G10) of every unit including this
+	// header where it was before the base existed (0x450e70 minifig.cpp and 0x446790 mech.cpp stay at 100: measured 0-4 accessors, only 2 keeps both).
+	int FUN_inline_GetStride() { return m_stride; }
+	int FUN_inline_GetTexCount() { return m_texCount; }
 };
 
 // The dword at +0x04 of a vertex buffer object (never set by the constructor). In the original this is
