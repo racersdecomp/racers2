@@ -887,6 +887,7 @@ class Ours:
             if h['size'] >= 8 or h['scannable']:  # 'ret' / 'return 0' bodies are folded across everything
                 self.canon_map.setdefault(canon(h['toks']), a)
         self._cmemo = {}
+        self.bodymapped = set()  # original helpers some call of ours was mapped to by body identity only
 
     def extent(self, ra):
         k = bisect.bisect_right(self.addrs, ra)
@@ -930,6 +931,8 @@ class Ours:
                 toks, _ = make_pattern(decode(self.img, t, sz))
                 if toks:
                     r = self.canon_map.get(canon(toks))
+                    if r is not None:
+                        self.bodymapped.add(r)
         self._cmemo[t] = r
         return r
 
@@ -980,9 +983,19 @@ def compare(cat, funcs, ours, oa, tol, cache=None):
         a, b = so.get(c, ''), sr.get(c, '')
         if a == b:
             continue
-        rows.append(dict(cls=c, orig=a, ours=b,
+        body = any(h in ours.bodymapped for x0, c2, k, x1, h in ev_r if c2 == c and k == 'C')
+        rows.append(dict(cls=c, orig=a, ours=b, body=body,
                          e_o=a.count('E'), c_o=a.count('C'), e_r=b.count('E'), c_r=b.count('C')))
-    return dict(addr=oa, ours=ra, ev_o=ev_o, ev_r=ev_r, so=so, sr=sr, rows=rows)
+    # our direct calls to SMALL functions that could not be mapped to an original address: a call-count row of
+    # this function may be an artefact of that (suspect)
+    unm = []
+    if ra:
+        for x, sz, m, ops in ours.decode(ra):
+            if m == 'call' and ops and ops[0][0] == 't' and isinstance(ops[0][1], tuple):
+                t = ops[0][1][1]
+                if ours.extent(t) <= MAX_CALLEE:
+                    unm.append(ours.symname.get(t, '0x%x' % t))
+    return dict(addr=oa, ours=ra, ev_o=ev_o, ev_r=ev_r, so=so, sr=sr, rows=rows, unmapped=unm)
 
 
 def classify(r, tr=None):
@@ -1234,7 +1247,10 @@ def report(cat, funcs, ours, tol, path, min_bytes, jobs):
     out.append('"exact" = contiguous pattern match, "tol" = tolerant match (gaps, constants folded / held in registers,')
     out.append('swapped x87 operands).')
     out.append('')
-    out.append('Kinds (from the CALL counts, which are exact facts of both binaries):')
+    out.append('Kinds (from the CALL counts: exact on the original side; on our side they depend on mapping our call targets')
+    out.append('back to original addresses - "trust" flags rows where some small call of ours stayed unmapped or a helper')
+    out.append('was identified by body only, and functions below 50% where a call difference more likely means unfinished')
+    out.append('code than an inline decision):')
     out.append('- CUT-EARLIER: same number of sites, the original CALLS at sites ours expands -> its inline budget ran out')
     out.append('  sooner: ours has more budget (caller smaller / fewer charged sites) or fewer candidate sites before the cut')
     out.append('  (rules I1, I2, I6, I7, I11). The first C in the original string is the cut.')
@@ -1256,8 +1272,8 @@ def report(cat, funcs, ours, tol, path, min_bytes, jobs):
     out.append('## Call-count differences (strong), ranked by unmatched bytes')
     out.append('')
     out.append('| # | function | unit | name | score | unmatched B | helper | orig exact | ours exact | orig tol | ours tol '
-               '| kind | src |')
-    out.append('|---|---|---|---|---|---|---|---|---|---|---|---|---|')
+               '| kind | src | trust |')
+    out.append('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
     k = 0
     for unb, r, e in rows:
         k += 1
@@ -1277,12 +1293,21 @@ def report(cat, funcs, ours, tol, path, min_bytes, jobs):
                 n_same = min(row['c_o'], row['c_r'])
                 pick = evo[-(row['c_o'] - n_same)] if row['c_o'] > n_same else evo[0]
                 src = src_at(pts, pick[0]) or ''
-            out.append('| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |' % (
+            trust = []
+            if r.get('unmapped'):
+                trust.append('SUSPECT: %d unmapped small call(s) in ours (%s)' % (
+                    len(r['unmapped']), ', '.join(sorted(set(r['unmapped']))[:2])))
+            if row.get('body'):
+                trust.append('ours mapped by body only')
+            if (e.get('matching') or 0) < 0.5:
+                trust.append('low score: unfinished code?')
+            out.append('| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |' % (
                 k if first else '', '0x%x' % r['addr'] if first else '',
                 units.get(r['ours'], '') if first else '', (e.get('name') or '')[:40] if first else '',
                 '%.1f' % (100 * (e.get('matching') or 0)) if first else '', unb if first else '',
                 helper_label(cat, ours, c)[:60], rle(row['orig']), rle(row['ours']),
-                rle(tso.get(c, '')), rle(tsr.get(c, '')), classify(row, trows.get(c)), src))
+                rle(tso.get(c, '')), rle(tsr.get(c, '')), classify(row, trows.get(c)), src,
+                '; '.join(trust) or 'ok'))
             first = False
     out.append('')
     out.append('## Expansion-only differences (weak), ranked by unmatched bytes (top 60)')
