@@ -449,11 +449,9 @@ struct sUnk0x08 {
 	}
 
 	// Sets all four fields. An inline member in the original: called where the nested inline share runs out
-	// (0x4b5fd0 is its out-of-line copy, in the cAITrack unit), expanded elsewhere.
-#ifdef LR2_LAYER_SET_OUTOFLINE
-	// match-only: cAITrack::FUN_004b5a60 calls it (the inline sites that cut its share there are not known)
-	void FUN_004b5fd0(int p_id, short p_texture, unsigned char p_a, unsigned char p_b); // aitrack.cpp
-#else
+	// (0x4b5fd0 is its out-of-line copy, emitted in the cAITrack unit: cAIQuad::FUN_004b5a60 calls it), expanded
+	// elsewhere.
+	// FUNCTION: LEGORACERS2 0x4b5fd0
 	void FUN_004b5fd0(int p_id, short p_texture, unsigned char p_a, unsigned char p_b)
 	{
 		m_unk0x00 = p_id;
@@ -461,7 +459,6 @@ struct sUnk0x08 {
 		m_unk0x04.m_unk0x02 = p_a;
 		m_unk0x04.m_unk0x03 = p_b;
 	}
-#endif
 
 	sUnk0x08& operator=(const sUnk0x08& p_other)
 	{

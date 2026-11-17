@@ -1,5 +1,4 @@
 #define LR2_MODEL_UNIT // match-only: the original calls the sModelMesh constructor out of line from array new (see model.cpp)
-#define LR2_LAYER_SET_OUTOFLINE // match-only: FUN_004b5a60 calls the layer setter (see model.h sUnk0x08::FUN_004b5fd0)
 #include "aicontroller.h"
 #include "aitrack.h"
 #include "camera.h"
@@ -691,15 +690,6 @@ void sVertexSource::FUN_004b5f10(unsigned int p_flags, short p_count, int p_texC
 	}
 
 	m_stride = (p_align - 1 + m_stride) & mask;
-}
-
-// FUNCTION: LEGORACERS2 0x4b5fd0
-void sUnk0x08::FUN_004b5fd0(int p_id, short p_texture, unsigned char p_a, unsigned char p_b)
-{
-	m_unk0x00 = p_id;
-	m_unk0x04.m_unk0x00 = p_texture;
-	m_unk0x04.m_unk0x02 = p_a;
-	m_unk0x04.m_unk0x03 = p_b;
 }
 
 // ---------------------------------------------------------------------------
