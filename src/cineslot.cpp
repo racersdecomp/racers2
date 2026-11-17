@@ -579,23 +579,27 @@ void sCineSlot::FUN_0045d690(sVec3* p_out, float p_dt)
 	m_unk0xc0.m_x = (m_unk0xcc.m_x - m_unk0xc0.m_x) * m_unk0xd8 * p_dt + m_unk0xc0.m_x;
 	m_unk0xc0.m_y = (m_unk0xcc.m_y - m_unk0xc0.m_y) * m_unk0xd8 * p_dt + m_unk0xc0.m_y;
 	m_unk0xc0.m_z = (m_unk0xcc.m_z - m_unk0xc0.m_z) * m_unk0xd8 * p_dt + m_unk0xc0.m_z;
-	sVec3 t;
 	if (g_unk0x554450 != 6) {
+		sVec3 t;
 		sVec3C side(m_unk0xdc.m_z, 0.0f, -v->m_x);
 		t.m_y = m_unk0xc0.m_y;
 		t.m_x = m_unk0xc0.m_z * v->m_x;
 		t.m_z = m_unk0xc0.m_z * v->m_z;
 		t.m_x = m_unk0xc0.m_x * side.m_x + t.m_x;
 		t.m_z = m_unk0xc0.m_x * side.m_z + t.m_z;
+		p_out->m_x = t.m_x + p_out->m_x;
+		p_out->m_y = t.m_y + p_out->m_y;
+		p_out->m_z = t.m_z + p_out->m_z;
 	}
 	else {
+		sVec3 t;
 		sVec3C side(m->m_m[0][0], m->m_m[1][0], m->m_m[2][0]);
 		sVec3C up(m->m_m[0][1], m->m_m[1][1], m->m_m[2][1]);
 		FUN_inline_CineBasis(t, side, up, *v, m_unk0xc0.m_x, m_unk0xc0.m_y, m_unk0xc0.m_z);
+		p_out->m_x = t.m_x + p_out->m_x;
+		p_out->m_y = t.m_y + p_out->m_y;
+		p_out->m_z = t.m_z + p_out->m_z;
 	}
-	p_out->m_x = t.m_x + p_out->m_x;
-	p_out->m_y = t.m_y + p_out->m_y;
-	p_out->m_z = t.m_z + p_out->m_z;
 }
 
 // FUNCTION: LEGORACERS2 0x45d920
