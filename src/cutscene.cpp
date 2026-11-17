@@ -95,10 +95,10 @@ void cCutscene::FUN_004a2f10()
 		m_unk0x6c = new cUnk0x47c060[12];
 
 		// The guard of s_desc.
-		// GLOBAL: LEGORACERS2 0x572ddc
+		// static local at 0x572ddc (not a reccmp GLOBAL: D8)
 		// ?$S23@?4??FUN_004a2f10@cCutscene@@UAEXXZ@4EA
 
-		// GLOBAL: LEGORACERS2 0x572d58
+		// static local at 0x572d58 (not a reccmp GLOBAL: D8)
 		// ?s_desc@?4??FUN_004a2f10@cCutscene@@UAEXXZ@4UsCutsceneOverlayDesc@@A
 		static sCutsceneOverlayDesc s_desc;
 

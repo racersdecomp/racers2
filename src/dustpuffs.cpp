@@ -88,7 +88,7 @@ int cDustPuffs::FUN_004708c0(sUnk0x67a318Node* p_node)
 		return 0;
 	}
 
-	// GLOBAL: LEGORACERS2 0x571c8c
+	// static local at 0x571c8c (not a reccmp GLOBAL: D8)
 	// ?$S5@?4??FUN_004708c0@cDustPuffs@@QAEHPAUsUnk0x67a318Node@@@Z@4EA
 
 	static float s_fadeIn = FUN_inline_Recip(5.0f);

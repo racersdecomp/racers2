@@ -163,10 +163,10 @@ public:
 inline cFrameTimer* FUN_inline_GetFrameTimer()
 {
 	// The guard of s_frameTimer.
-	// GLOBAL: LEGORACERS2 0x6ff500
+	// static local at 0x6ff500 (not a reccmp GLOBAL: D8)
 	// ??_B?1??FUN_inline_GetFrameTimer@@YAPAVcFrameTimer@@XZ@51
 
-	// GLOBAL: LEGORACERS2 0x6ff520
+	// static local at 0x6ff520 (not a reccmp GLOBAL: D8)
 	// ?s_frameTimer@?1??FUN_inline_GetFrameTimer@@YAPAVcFrameTimer@@XZ@4V2@A
 	static cFrameTimer s_frameTimer;
 	return &s_frameTimer;
