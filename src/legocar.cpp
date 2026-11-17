@@ -1633,14 +1633,13 @@ void cLegoCarBody::FUN_00444a00(sLegoCarContact* p_contact, void* p_impact)
 	if (other == *(cMobileBody**) ((char*) this - 4)) {
 		other = p_contact->m_b;
 	}
-	float scale = 1.0f / car->m_unk0x29c->m_unk0x30;
-	if (scale <= 1.0f) {
-		if (scale < 0.2f) {
-			scale = 0.2f;
-		}
-	}
-	else {
+	float scale = car->m_unk0x29c->m_unk0x30;
+	scale = 1.0f / scale;
+	if (scale > 1.0f) {
 		scale = 1.0f;
+	}
+	else if (scale < 0.2f) {
+		scale = 0.2f;
 	}
 	float ratio = 1.0f;
 	FUN_inline_At<float>(p_impact, 0x14) = scale * FUN_inline_At<float>(p_impact, 0x14);
