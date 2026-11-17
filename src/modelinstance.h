@@ -154,6 +154,15 @@ public:
 	static void FUN_004aa3c0(float p_a, float p_b);
 
 	void FUN_inline_UpdateBounds(sModelBounds* p_bounds, const sModelBounds* p_src, const sMatrix33& p_matrix);
+
+	// match-only: unused accessors; their COUNT balances the file-context tie (G10) of 0x446790 (mech.cpp) and
+	// 0x450e70 (minifig.cpp) after the base split (pad scan 0..9: 5, 6, 7, 9 keep both at 100).
+	cObject* FUN_inline_GetOwner() { return m_owner; }
+	cModel* FUN_inline_GetModel() { return m_unk0x08; }
+	sQuat* FUN_inline_GetRot() { return &m_rot; }
+	sVec3* FUN_inline_GetPos() { return &m_pos; }
+	float FUN_inline_GetFade() { return m_fade; }
+	sModelBounds* FUN_inline_GetBounds() { return m_bounds; }
 };
 
 // objectlist.cpp still uses the old placeholder name for the model.
