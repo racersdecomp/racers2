@@ -700,8 +700,8 @@ void cUnk0x67bafc::FUN_004d3f00(sVec3* p_pos)
 {
 	float px = m_invSizeX * p_pos->m_x;
 	float pz = m_invSizeZ * p_pos->m_z;
-	g_unk0x67b854 = this;
 	g_unk0x67b858 = m_terrain;
+	g_unk0x67b854 = this;
 	m_visibleCount = 0;
 	sOcclusionGrid* entry = m_invisible;
 	for (int i = 0; i < m_invisibleCount; i++, entry++) {
@@ -713,8 +713,10 @@ void cUnk0x67bafc::FUN_004d3f00(sVec3* p_pos)
 			g_unk0x67b85c = FUN_004d3e10(gx, gy);
 			for (int corner = 0; corner < 4; corner++) {
 				g_unk0x67ba70 = -2.1474836e+09f;
-				FUN_004f88f0(px, pz, (float) ((corner & 1) + gx) - px, (float) ((corner >> 1 & 1) + gy) - pz, m_width,
-					m_height, FUN_004d3e60);
+				sVec2 d;
+				d.m_x = (float) ((corner & 1) + gx) - px;
+				d.m_y = (float) ((corner >> 1 & 1) + gy) - pz;
+				FUN_004f88f0(px, pz, d.m_x, d.m_y, m_width, m_height, FUN_004d3e60);
 				if (g_unk0x67ba70 > top) {
 					break;
 				}
