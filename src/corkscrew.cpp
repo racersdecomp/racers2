@@ -822,8 +822,7 @@ int cCorkscrew::VTable0x20()
 
 		sVec3 smoke = m_pos;
 		smoke.m_y = smoke.m_y - 0.5f;
-		sCorkColourT colour(0x80, 0x80, 0x80, 0x80);
-		g_unk0x55449c->m_unk0x78->FUN_00470ad0(&smoke, (unsigned int*) &colour, 0.5f, jitter + 0.5f);
+		g_unk0x55449c->m_unk0x78->FUN_00470ad0(&smoke, (unsigned int*) &sCorkColourT(0x80, 0x80, 0x80, 0x80), 0.5f, jitter + 0.5f);
 
 		sVec3 ahead = m_pos;
 		FUN_inline_CorkAddScaled(ahead, m_unk0xc0, g_unk0x5790d4);
