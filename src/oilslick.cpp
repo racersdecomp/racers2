@@ -9,7 +9,9 @@
 // GLOBAL: LEGORACERS2 0x5758e8
 static sName24 g_noName = sName24("noname");
 
+// GLOBAL: LEGORACERS2 0x548ae4
 static const float k_unk0x548ae4 = 0.5f;
+// GLOBAL: LEGORACERS2 0x53390c
 static const float k_unk0x53390c = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x5758dc

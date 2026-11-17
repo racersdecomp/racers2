@@ -8,16 +8,19 @@
 // the factory (0x451c30/0x451c40). 0x451ca0 is the compiler's this-adjusting thunk for the
 // destructor in the cUnk0x54 vtable.
 
-const float g_unk0x0250 = 0.25f;
+// GLOBAL: LEGORACERS2 0x543504
+const float g_unk0x543504 = 0.5f;
+// GLOBAL: LEGORACERS2 0x531c9c
+const float g_unk0x531c9c = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x56f6c0
 sName24 g_unk0x56f6c0 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x56f6b4
-float g_unk0x56f6b4 = 1.0f / 0.5f;
+float g_unk0x56f6b4 = 1.0f / g_unk0x543504;
 
 // GLOBAL: LEGORACERS2 0x56f6b8
-float g_unk0x56f6b8 = 1.0f / g_unk0x0250;
+float g_unk0x56f6b8 = 1.0f / g_unk0x531c9c;
 
 // FUNCTION: LEGORACERS2 0x451b30
 cThePits::cThePits(sObjectDesc* p_desc)
