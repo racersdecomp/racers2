@@ -692,43 +692,32 @@ int __cdecl FUN_004d3e60(int p_x, int p_y)
 // FUNCTION: LEGORACERS2 0x4d3f00
 void cUnk0x67bafc::FUN_004d3f00(sVec3* p_pos)
 {
-	float invX = m_invSizeX;
-	float x = p_pos->m_x;
-	int i = 0;
-	float invZ = m_invSizeZ;
-	float z = p_pos->m_z;
-	g_unk0x67b858 = m_terrain;
+	float px = m_invSizeX * p_pos->m_x;
+	float pz = m_invSizeZ * p_pos->m_z;
 	g_unk0x67b854 = this;
+	g_unk0x67b858 = m_terrain;
 	m_visibleCount = 0;
 	sOcclusionGrid* entry = m_invisible;
-	if (0 < m_invisibleCount) {
-		do {
-			int gy = entry->m_y;
-			int gx = entry->m_x;
-			sOcclusionCell* cell = &m_grid[0][(gy << m_log2Width) + gx];
-			float top = cell->m_half.m_y + cell->m_centre.m_y;
-			unsigned int state = FUN_004d42e0(gx, gy);
-			if ((state & 4) == 0) {
-				g_unk0x67b85c = FUN_004d3e10(gx, gy);
-				unsigned int corner = 0;
-				do {
-					g_unk0x67ba70 = -2.1474836e+09f;
-					FUN_004f88f0(invX * x, invZ * z, (float) (int) ((corner & 1) + gx) - invX * x,
-						(float) (int) (((int) corner >> 1 & 1U) + gy) - invZ * z, m_width, m_height, FUN_004d3e60);
-					if (top < g_unk0x67ba70) {
-						goto add;
-					}
-					corner++;
-				} while ((int) corner < 4);
-				if (top < g_unk0x67ba70) {
-				add:
-					m_visibleList[m_visibleCount] = (int*) ((char*) m_rowsBase + (entry->m_y * m_width + entry->m_x) * m_numLevels * 8);
-					m_visibleCount++;
+	for (int i = 0; i < m_invisibleCount; i++, entry++) {
+		int gx = entry->m_x;
+		int gy = entry->m_y;
+		sOcclusionCell* cell = FUN_inline_Cell(0, gx, gy);
+		float top = cell->m_half.m_y + cell->m_centre.m_y;
+		if ((FUN_004d42e0(gx, gy) & 4) == 0) {
+			g_unk0x67b85c = FUN_004d3e10(gx, gy);
+			for (int corner = 0; corner < 4; corner++) {
+				g_unk0x67ba70 = -2.1474836e+09f;
+				FUN_004f88f0(px, pz, (float) ((corner & 1) + gx) - px, (float) ((corner >> 1 & 1) + gy) - pz, m_width,
+					m_height, FUN_004d3e60);
+				if (g_unk0x67ba70 > top) {
+					break;
 				}
 			}
-			i++;
-			entry++;
-		} while (i < m_invisibleCount);
+			if (g_unk0x67ba70 > top) {
+				m_visibleList[m_visibleCount] = (int*) ((char*) m_rowsBase + (entry->m_y * m_width + entry->m_x) * m_numLevels * 8);
+				m_visibleCount++;
+			}
+		}
 	}
 }
 
@@ -856,11 +845,14 @@ unsigned int cUnk0x67bafc::FUN_004d42e0(int p_x, int p_y)
 // FUNCTION: LEGORACERS2 0x4d4520
 int cUnk0x67bafc::FUN_004d4520(float* p_box)
 {
-	sVec3* normal;
-	for (normal = m_frustum.m_normals; normal < m_frustum.m_normalsEnd; normal++) {
-		sVec3* point = normal + 6;
-		if (((p_box[0] - point->m_x) * normal->m_x + (p_box[1] - point->m_y) * normal->m_y) +
-				(p_box[2] - point->m_z) * normal->m_z <= -p_box[3]) {
+#define DIST(n, pt, p) (((p)[0] - (pt).m_x) * (n).m_x + ((p)[1] - (pt).m_y) * (n).m_y + ((p)[2] - (pt).m_z) * (n).m_z)
+	sOcclusionFrustum* f = &m_frustum;
+	float r = -p_box[3];
+	int i;
+	sVec3* n;
+	for (n = f->m_normals; n < f->m_normalsEnd; n++) {
+		sVec3* pt = n + 6;
+		if ((p_box[2] - pt->m_z) * n->m_z + ((p_box[0] - pt->m_x) * n->m_x + (p_box[1] - pt->m_y) * n->m_y) <= r) {
 			return 4;
 		}
 	}
@@ -868,39 +860,27 @@ int cUnk0x67bafc::FUN_004d4520(float* p_box)
 	static sOcclusionCorners s_corners;
 	static float* s_cursor;
 	static int s_mask;
+	static float* s_end = &s_corners.m_corner[7].m_x;
 	g_unk0x67bae8 = 0;
 	g_unk0x67b850 = -1;
 	((sOcclusionCell*) p_box)->FUN_004d5cd0((float*) s_corners.m_corner);
-	s_cursor = (float*) s_corners.m_corner;
-	float* corner = (float*) s_corners.m_corner;
-	while (corner <= (float*) &s_corners.m_corner[7]) {
-		int i = 0;
-		if (0 < m_frustum.m_count) {
-			sVec3* n = m_frustum.m_normals;
-			sVec3* point = m_frustum.m_points;
-			do {
-				float dot = ((corner[0] - point->m_x) * n->m_x + (corner[1] - point->m_y) * n->m_y) +
-							(corner[2] - point->m_z) * n->m_z;
-				if ((*(unsigned int*) &dot & 0x80000000) != 0) {
-					s_mask = 1 << i;
-					goto next;
-				}
-				i++;
-				n++;
-				point++;
-			} while (i < m_frustum.m_count);
+	for (s_cursor = (float*) s_corners.m_corner; s_cursor <= s_end; s_cursor += 3) {
+		for (i = 0; i < f->m_count; i++) {
+			float d = DIST(f->m_normals[i], f->m_points[i], s_cursor);
+			if ((*(unsigned int*) &d & 0x80000000) != 0) {
+				s_mask = 1 << i;
+				goto next;
+			}
 		}
 		s_mask = 0;
 	next:
-		corner += 3;
 		g_unk0x67bae8 = g_unk0x67bae8 | s_mask;
 		g_unk0x67b850 = g_unk0x67b850 & s_mask;
-		s_cursor = corner;
 	}
 	if (g_unk0x67bae8 == 0) {
 		return 0;
 	}
-	return (-(g_unk0x67b850 != 0) & 0xfffffffc) + 8;
+	return g_unk0x67b850 != 0 ? 4 : 8;
 }
 
 // Sets up the camera frustum in terrain space and classifies the boxes of the top level (and
@@ -967,40 +947,41 @@ int cUnk0x67bafc::FUN_004d46a0(cCamera* p_camera)
 // FUNCTION: LEGORACERS2 0x4d48e0
 void cUnk0x67bafc::FUN_004d48e0(int p_level, int p_x, int p_y)
 {
-	p_x = p_x * 2;
+	int x = p_x * 2;
 	int y = p_y * 2;
-	sOcclusionCell* cell = (sOcclusionCell*) ((char*) m_grid[p_level] + (((y << (m_log2Width - p_level)) + p_x) * 0x20));
 	int next = p_level - 1;
-	if (next < 0) {
-		cell[0].m_state = FUN_004d4520((float*) &cell[0]);
-		cell[1].m_state = FUN_004d4520((float*) &cell[1]);
-		cell += m_width >> p_level;
-		cell[0].m_state = FUN_004d4520((float*) &cell[0]);
-		cell[1].m_state = FUN_004d4520((float*) &cell[1]);
-		return;
-	}
+	int x1 = x + 1;
 	int y1 = y + 1;
-	int x1 = p_x + 1;
-	int state = FUN_004d4520((float*) &cell[0]);
-	cell[0].m_state = state;
-	if (state == 8) {
-		FUN_004d48e0(next, p_x, y);
+	sOcclusionCell* cell = FUN_inline_Cell(p_level, x, y);
+	if (next >= 0) {
+		cell->m_state = FUN_004d4520((float*) cell);
+		if (cell->m_state == 8) {
+			FUN_004d48e0(next, x, y);
+		}
+		cell++;
+		cell->m_state = FUN_004d4520((float*) cell);
+		if (cell->m_state == 8) {
+			FUN_004d48e0(next, x1, y);
+		}
+		cell += (m_width >> p_level) - 1;
+		cell->m_state = FUN_004d4520((float*) cell);
+		if (cell->m_state == 8) {
+			FUN_004d48e0(next, x, y1);
+		}
+		cell++;
+		cell->m_state = FUN_004d4520((float*) cell);
+		if (cell->m_state == 8) {
+			FUN_004d48e0(next, x1, y1);
+		}
 	}
-	state = FUN_004d4520((float*) &cell[1]);
-	cell[1].m_state = state;
-	if (state == 8) {
-		FUN_004d48e0(next, x1, y);
-	}
-	cell += m_width >> p_level;
-	state = FUN_004d4520((float*) &cell[0]);
-	cell[0].m_state = state;
-	if (state == 8) {
-		FUN_004d48e0(next, p_x, y1);
-	}
-	state = FUN_004d4520((float*) &cell[1]);
-	cell[1].m_state = state;
-	if (state == 8) {
-		FUN_004d48e0(next, x1, y1);
+	else {
+		cell->m_state = FUN_004d4520((float*) cell);
+		cell++;
+		cell->m_state = FUN_004d4520((float*) cell);
+		cell += (m_width >> p_level) - 1;
+		cell->m_state = FUN_004d4520((float*) cell);
+		cell++;
+		cell->m_state = FUN_004d4520((float*) cell);
 	}
 }
 

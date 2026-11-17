@@ -1452,24 +1452,20 @@ void sTerrainMip::FUN_004cb100(sTerrainMip* p_next)
 void sTerrainMip::FUN_004cb340(const sTerrainEdgeFlags* p_flags)
 {
 	if (*(const int*) p_flags != *(const int*) &m_flags) {
-		char c = p_flags->m_unk0x00;
+		int i;
+		unsigned short* src;
+		char c;
+
+		c = p_flags->m_unk0x00;
 		if (c != m_flags.m_unk0x00) {
 			int offset = m_unk0x0c;
 			if (c != 0) {
 				offset = m_unk0x14;
 			}
-
-			int i = 0;
-			unsigned short* src = m_edges + offset;
+			src = m_edges + offset;
 			m_flags.m_unk0x00 = c;
-			if (m_height > 0) {
-				do {
-					int index = m_width * i;
-					unsigned short v = *src;
-					i++;
-					src++;
-					m_data[index].m_height = v;
-				} while (i < m_height);
+			for (i = 0; i < m_height; i++) {
+				m_data[m_width * i].m_height = *src++;
 			}
 		}
 
@@ -1479,17 +1475,10 @@ void sTerrainMip::FUN_004cb340(const sTerrainEdgeFlags* p_flags)
 			if (c != 0) {
 				offset = m_unk0x18;
 			}
-
-			int i = 0;
-			unsigned short* src = m_edges + offset;
+			src = m_edges + offset;
 			m_flags.m_unk0x02 = c;
-			if (m_height > 0) {
-				do {
-					i++;
-					unsigned short v = *src;
-					src++;
-					m_data[m_width * i - 1].m_height = v;
-				} while (i < m_height);
+			for (i = 0; i < m_height; i++) {
+				m_data[m_width * (i + 1) - 1].m_height = *src++;
 			}
 		}
 
@@ -1499,17 +1488,10 @@ void sTerrainMip::FUN_004cb340(const sTerrainEdgeFlags* p_flags)
 			if (c != 0) {
 				offset = m_unk0x16;
 			}
-
-			int i = 0;
-			unsigned short* src = m_edges + offset;
+			src = m_edges + offset;
 			m_flags.m_unk0x01 = c;
-			if (m_width > 0) {
-				do {
-					unsigned short v = *src;
-					src++;
-					m_data[i].m_height = v;
-					i++;
-				} while (i < m_width);
+			for (i = 0; i < m_width; i++) {
+				m_data[i].m_height = *src++;
 			}
 		}
 
@@ -1519,20 +1501,10 @@ void sTerrainMip::FUN_004cb340(const sTerrainEdgeFlags* p_flags)
 			if (c != 0) {
 				offset = m_unk0x1a;
 			}
-
+			src = m_edges + offset;
 			m_flags.m_unk0x03 = c;
-			int w = m_width;
-			unsigned short* src = m_edges + offset;
-			int i = 0;
-			if (w > 0) {
-				do {
-					unsigned short v = *src;
-					w = (m_height - 1) * w + i;
-					i++;
-					src++;
-					m_data[w].m_height = v;
-					w = m_width;
-				} while (i < w);
+			for (i = 0; i < m_width; i++) {
+				m_data[(m_height - 1) * m_width + i].m_height = *src++;
 			}
 		}
 	}

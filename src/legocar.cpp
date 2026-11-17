@@ -609,10 +609,9 @@ void cLegoCar::FUN_004a2f10()
 void cLegoCar::FUN_004a2fe0()
 {
 	FUN_00445a80(0, m_unk0x48);
-	cLegoWheel** wheel = &m_wheels[3];
-	int n = 4;
-	do {
-		cLegoWheel* w = *wheel;
+	int i;
+	for (i = 3; i >= 0; i--) {
+		cLegoWheel* w = m_wheels[i];
 		if (m_unk0x1bc->FUN_0044b060() == 1) {
 			g_unk0x5543f8.FUN_0045e960(w->m_unk0x48);
 		}
@@ -622,9 +621,7 @@ void cLegoCar::FUN_004a2fe0()
 			}
 		}
 		w->FUN_004a2fe0();
-		wheel--;
-		n--;
-	} while (n != 0);
+	}
 	m_unk0x298->FUN_004a2fe0();
 	if (m_unk0x1bc->FUN_0044b060() == 1) {
 		g_unk0x5543f8.FUN_0045e960(m_unk0x48);
@@ -643,21 +640,17 @@ void cLegoCar::FUN_004a2fe0()
 	if (m_unk0x298) {
 		delete m_unk0x298;
 	}
-	cLegoWheel** wheel2 = &m_wheels[3];
-	int n2 = 4;
-	do {
+	for (i = 3; i >= 0; i--) {
 		if (m_unk0x248) {
-			delete m_unk0x24c[wheel2 - m_wheels];
-			int* body = **(int***) ((char*) *wheel2 + 0x60);
+			delete m_unk0x24c[i];
+			int* body = **(int***) ((char*) m_wheels[i] + 0x60);
 			body[3] = 0;
 			body[5] = 0;
 		}
-		if (*wheel2) {
-			delete *wheel2;
+		if (m_wheels[i]) {
+			delete m_wheels[i];
 		}
-		wheel2--;
-		n2--;
-	} while (n2 != 0);
+	}
 }
 
 // GLOBAL: LEGORACERS2 0x53159c
