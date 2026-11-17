@@ -2079,9 +2079,9 @@ const float g_unk0x530784 = 0.1f;
 // FUNCTION: LEGORACERS2 0x4328d0
 void cHud::FUN_004328d0()
 {
+	int hide = 0;
 	cPickupManager* table = g_unk0x5544a4;
 	sHudPlayer* me = (sHudPlayer*) table->FUN_00490130(m_unk0x64);
-	int hide = 0;
 	if (me == 0) {
 		hide = 1;
 	}
