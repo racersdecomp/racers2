@@ -132,7 +132,6 @@ class cCutscene;
 cCutscene* FUN_0047f990(const char* p_name); // (cutscene.h)
 // The global at 0x554484 is the saved game cSaveGame (gameprogress.h; awarddisplay.cpp reads its
 // unlock sets at +0x1df4 / +0x1dfc).
-void FUN_004107c0();
 
 // Runs the countdown of the race start ("Start Lights Manager"); owns the cStartLights.
 // SIZE 0x68
@@ -150,6 +149,7 @@ public:
 	virtual int VTable0x50() { return sizeof(*this); }
 
 	void FUN_004107b0();
+	void FUN_004107c0();           // shows the race timer (ignores this)
 
 	int m_state;           // 0x58
 	float m_time;          // 0x5c

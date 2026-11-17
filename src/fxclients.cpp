@@ -124,9 +124,8 @@ void cFxFlipbook::VTable0x08()
 void cFxFlipbook::FUN_004712c0(sVec3* p_pos, float p_speed, int p_frames, int p_tex)
 {
 	m_age = 0;
-	float time = (p_speed * (float) p_frames) * c_fxTimeScale;
 	m_pos = *p_pos;
-	int life = FUN_inline_FxFloatToInt(time * (int) g_unk0x579140);
+	int life = FUN_inline_FxFloatToInt(((p_speed * (float) p_frames) * c_fxTimeScale) * (int) g_unk0x579140);
 	m_phase = 0;
 	m_life = life;
 	int step;
@@ -153,14 +152,12 @@ void cFxFlipbook::FUN_004712c0(sVec3* p_pos, float p_speed, int p_frames, int p_
 		col[2] = (unsigned char) c;
 		m_node->m_unk0x1c = *(int*) col;
 		m_node->m_unk0x10 = *(sVec3*) &m_pos;
-		sVec2 a(0.0f, 1.0f);
 		sVec2 b(1.0f, 0.0f);
+		sVec2 a(0.0f, 1.0f);
 		sFxTex tex;
 		tex.m_tex = -1;
-		tex.m_u0 = a.m_x;
-		tex.m_v0 = a.m_y;
-		tex.m_u1 = b.m_x;
-		tex.m_v1 = b.m_y;
+		*(sVec2*) &tex.m_u0 = a;
+		*(sVec2*) &tex.m_u1 = b;
 		*(sFxTex*) &m_node->m_unk0x20 = tex;
 		m_node->m_unk0x48 = 4;
 		sFxVec3 zero(0.0f, 0.0f, 0.0f);
