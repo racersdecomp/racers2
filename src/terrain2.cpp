@@ -148,7 +148,9 @@ void cTerrain2::FUN_004a2f10()
 			load = 0;
 		}
 
-		if (load == 0) {
+		if (load != 0) {
+			FUN_004cc300();
+		} else {
 			int found = 1;
 			m_unk0x134 = 0;
 			while (1) {
@@ -174,8 +176,6 @@ void cTerrain2::FUN_004a2f10()
 			if (m_unk0x134 < 1) {
 				FUN_004ab2a0("NumTexLayers < 1");
 			}
-		} else {
-			FUN_004cc300();
 		}
 
 		m_dir.FUN_004a2480(&path, "DRILLER_ROCK.TGA");
@@ -211,7 +211,8 @@ void cTerrain2::FUN_004a2f10()
 			m_height = tga.m_height;
 			m_unk0x164 = (float) (m_width >> 1);
 			m_unk0x168 = (float) (m_height >> 1);
-			m_points = (sTerrainPoint*) FUN_inline_AllocTagged(m_height * m_width * 8, "Terrain Height Data");
+			cMemManager* mm = cMemManager::GetInstance();
+			m_points = (sTerrainPoint*) mm->FUN_004a40d0(m_height * m_width * 8, "Terrain Height Data");
 
 			unsigned char* pixels = tga.m_data;
 			int x;
@@ -323,7 +324,8 @@ void cTerrain2::FUN_004a2f10()
 		m_offset.m_z = (float) (m_tileH - 1) * m_tilesY * m_scaleZ * 0.5f;
 
 		sQuat* rot = cObject::m_unk0x54->VTable0x1c();
-		int axisAligned = (rot->m_w == 1.0f && FUN_inline_Abs(-rot->m_x) <= 0.0001f && FUN_inline_Abs(-rot->m_y) <= 0.0001f && FUN_inline_Abs(-rot->m_z) <= 0.0001f) ? 1 : 0;
+		float w = rot->m_w;
+		int axisAligned = (w == 1.0f && FUN_inline_Abs(-rot->m_x) <= 0.0001f && FUN_inline_Abs(-rot->m_y) <= 0.0001f && FUN_inline_Abs(-rot->m_z) <= 0.0001f) ? 1 : 0;
 
 		m_rotated = (axisAligned == 0);
 		if (m_rotated == 1) {
