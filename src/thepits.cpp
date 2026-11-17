@@ -31,6 +31,9 @@ int cThePits::VTable0x50()
 	return sizeof(cThePits);
 }
 
+// SYNTHETIC: LEGORACERS2 0x451b70
+// cThePits::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x451b90
 cThePits::~cThePits()
 {

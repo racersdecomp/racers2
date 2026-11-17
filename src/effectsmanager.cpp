@@ -13,6 +13,9 @@ cEffectsManager::cEffectsManager(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 {
 }
 
+// SYNTHETIC: LEGORACERS2 0x470cb0
+// cEffectsManager::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x470cd0
 cEffectsManager::~cEffectsManager()
 {

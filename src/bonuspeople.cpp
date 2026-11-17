@@ -59,6 +59,9 @@ cBonusPeople::cBonusPeople()
 }
 
 // The deleting destructor 0x498610 is compiler-generated.
+// SYNTHETIC: LEGORACERS2 0x498610
+// cBonusPeople::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x498630
 cBonusPeople::~cBonusPeople()
 {

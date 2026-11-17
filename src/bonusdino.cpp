@@ -25,6 +25,9 @@ cBonusDino::cBonusDino()
 }
 
 // The deleting destructor 0x4954c0 is compiler-generated.
+// SYNTHETIC: LEGORACERS2 0x4954c0
+// cBonusDino::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x4954e0
 cBonusDino::~cBonusDino()
 {

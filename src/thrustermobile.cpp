@@ -18,6 +18,9 @@ cThrusterMobile::cThrusterMobile(sGeneralMobileDesc* p_desc)
 {
 }
 
+// SYNTHETIC: LEGORACERS2 0x451d40
+// cThrusterMobile::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x451d60
 cThrusterMobile::~cThrusterMobile()
 {

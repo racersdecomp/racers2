@@ -117,6 +117,9 @@ cBonusGame::cBonusGame()
 {
 }
 
+// SYNTHETIC: LEGORACERS2 0x496730
+// cBonusGame::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x496750
 cBonusGame::~cBonusGame()
 {

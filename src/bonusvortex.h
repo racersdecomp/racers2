@@ -27,7 +27,7 @@ public:
 	int VTable0x18(float p_time);   // slot 6: 0x439a20 animate
 	void FUN_004a2fe0();            // slot 7: 0x4399d0 release the textures
 	void FUN_004aa790();            // slot 12: 0x439bd0 compute the geometry and draw it
-	virtual int VTable0x50() { return sizeof(*this); } // slot 20: 0x439670
+	virtual int VTable0x50(); // slot 20: 0x439670
 
 	// cUnk0x54 slot 13 (0x439b10): collision response. While active it notifies the other body.
 	int VTable0x34(sContact* p_contact);

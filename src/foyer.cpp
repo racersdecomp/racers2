@@ -150,6 +150,9 @@ cUnk0x55447c::cUnk0x55447c(sObjectDesc* p_desc)
 	}
 }
 
+// SYNTHETIC: LEGORACERS2 0x43a390
+// cUnk0x55447c::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x43a3b0
 cUnk0x55447c::~cUnk0x55447c()
 {

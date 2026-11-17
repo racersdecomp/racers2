@@ -37,6 +37,9 @@ float cUnk0x48::g_unk0x549c74 = 150.0f;
 float cUnk0x48::g_unk0x549c78 = 200.0f;
 float cUnk0x48::g_unk0x549c7c = 1.0f;
 
+// SYNTHETIC: LEGORACERS2 0x43b8a0
+// cUnk0x48::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x4a9870
 cUnk0x48::~cUnk0x48()
 {

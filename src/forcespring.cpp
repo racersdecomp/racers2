@@ -195,3 +195,6 @@ int cForceList::VTable0x20()
 
 	return 0;
 }
+
+// SYNTHETIC: LEGORACERS2 0x4e6740
+// cForceList::`scalar deleting destructor'

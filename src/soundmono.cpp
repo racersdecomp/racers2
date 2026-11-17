@@ -27,8 +27,8 @@ cSoundMono::cSoundMono(HWND p_hwnd)
 	Init(p_hwnd);
 }
 
-// FUNCTION: LEGORACERS2 0x4f0ad0
-// scalar deleting destructor
+// SYNTHETIC: LEGORACERS2 0x4f0ad0
+// cSoundMono::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x4f0af0
 cSoundMono::~cSoundMono()
