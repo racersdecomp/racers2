@@ -168,6 +168,7 @@ static inline void FUN_inline_InitPool(sFxPool* p_pool, void* p_data, int p_stri
 void cUnk0x4731f0::FUN_00473250()
 {
 	int i;
+	char path[0x80];
 
 	m_unk0xcc = 0;
 	if (m_unk0x00 == 0) {
@@ -202,7 +203,6 @@ void cUnk0x4731f0::FUN_00473250()
 		m_unk0xc4 = renderer->FUN_004c0b70("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 
 		for (i = 0; i < 0x10;) {
-			char path[0x100];
 			i++;
 			sprintf(path, "game data\\common\\effects\\explosions\\textures\\ring%02d.tga", i);
 			m_unk0x7c[i - 1] = FUN_inline_EffectView()->FUN_004c0b70(path, 0, -1, 1, 1);
