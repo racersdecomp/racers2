@@ -40,7 +40,7 @@ const float g_unk0x531ae0 = 25000.0f;
 const float g_unk0x531ae4 = -0.0001f;
 
 // GLOBAL: LEGORACERS2 0x531ae8
-const float g_unk0x531ae8 = -0.001f;
+extern const float g_unk0x531ae8 = -0.001f;
 
 // 0.5 in .data (not const: the initialiser 0x44b2a0 divides by it in memory). Its owning unit is unknown;
 // defined here so the autostub does not make it 0.
@@ -643,8 +643,8 @@ void cLegoWheel::VTable0x10(int p_contact_arg)
 // |f| through the float's bits (file-local inline; 0x44c750).
 static inline float FUN_inline_WheelAbs(float p_f)
 {
-	*(unsigned int*) &p_f &= 0x7fffffff;
-	return p_f;
+	unsigned int bits = *(unsigned int*) &p_f & 0x7fffffff;
+	return *(float*) &bits;
 }
 
 // A vector built from three floats (file-local inline constructor; 0x44c750's spin axis).
