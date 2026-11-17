@@ -280,19 +280,27 @@ public:
 	virtual void VTable0x24(const void* p_rot);
 };
 
+struct sPickupVec3 : public sVec3 {
+	sPickupVec3(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x4898a0
 void cWeaponPickup::FUN_004898a0(float p_dt)
 {
-	sVec3* p = ((cUnk0x54*) ((char*) this + 0x58))->GetPos();
-	sVec3 pos;
-	pos.m_x = p->m_x;
-	m_unk0xc8 = p_dt + m_unk0xc8;
-	pos.m_y = p->m_y;
-	pos.m_z = p->m_z;
+	sVec3 pos = *((cUnk0x54*) ((char*) this + 0x58))->GetPos();
+	float t = p_dt + m_unk0xc8;
+	m_unk0xc8 = t;
 	p_dt = p_dt + m_unk0xc4;
 	m_unk0xc4 = p_dt;
-	pos.m_y = (float) sin(m_unk0xc8 * 3.0f) * 0.2f + pos.m_y;
-	sQuat rot = FUN_inline_Quat(0.0f, (float) cos(p_dt), 0.0f, (float) sin(p_dt));
+	pos.m_y = (float) sin(t * 3.0f) * 0.2f + pos.m_y;
+	sQuat rot;
+	(sVec3&) rot = sPickupVec3(0.0f, (float) cos(p_dt), 0.0f);
+	rot.m_w = (float) sin(p_dt);
 	((cUnk0x54*) ((char*) m_child + 0x58))->SetPos(&pos);
 	((cPickupBodyView*) ((char*) m_child + 0x58))->VTable0x24(&rot);
 }

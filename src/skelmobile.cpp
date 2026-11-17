@@ -112,9 +112,6 @@ static inline void Scale(sVec3* p_dest, float p_s, const sVec3& p_v)
 	p_dest->m_z = p_s * p_v.m_z;
 }
 
-// Shared pool constant (1 / 180); deliberately not annotated, other units use the same address.
-static const float k_unk0x530c58 = 1.0f / 180.0f;
-
 // FUNCTION: LEGORACERS2 0x452460
 cSkelMobile::cSkelMobile(sSkeletonDesc* p_desc)
 	: cSkeleton(p_desc), m_unk0x2e8(1), m_unk0x2a4(0)
@@ -244,14 +241,14 @@ void cSkelMobile::FUN_00452a40(const sQuat* p_rot)
 // FUNCTION: LEGORACERS2 0x452a80
 void cSkelMobile::FUN_00452a80(float p_time)
 {
-	p_time = (((3.1415927f * k_unk0x530c58) * p_time) * g_unk0x5790d4) * 0.5f;
+	// the unit's own pi (maths.h) times the pooled 1 / 180 literal: orig fld [pi]; fmul [1/180]
+	p_time = (((g_pi * 0.0055555557f) * p_time) * g_unk0x5790d4) * 0.5f;
+	float c = (float) cos(p_time);
 	sVec3 v = m_unk0x2c4;
+	v *= (float) sin(p_time);
 	sQuat q;
-	q.m_w = cos(p_time);
-	v *= sin(p_time);
-	q.m_x = v.m_x;
-	q.m_y = v.m_y;
-	q.m_z = v.m_z;
+	(sVec3&) q = v;
+	q.m_w = c;
 	sMatrix33 m;
 	m.FUN_004a4d30(&q);
 	m_unk0x2b8.FUN_004a4e00(m);
