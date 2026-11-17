@@ -80,21 +80,27 @@ cTerrain2::cTerrain2(sObjectDesc* p_desc)
 	}
 }
 
+// The layer add of sModelMeshLayers with the layer given field by field (the original stores the fields
+// straight into the slot).
+inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
+{
+	if (p_layers->m_count < 4) {
+		sUnk0x08* layer = &p_layers->m_layers[p_layers->m_count++];
+		layer->m_unk0x00 = p_id;
+		layer->m_unk0x04.m_unk0x00 = p_texture;
+		layer->m_unk0x04.m_unk0x02 = p_a;
+		layer->m_unk0x04.m_unk0x03 = p_b;
+		p_layers->m_mask |= 1 << p_id;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::FUN_004a2f10()
 {
 	if ((m_flags & 0x800000) == 0) {
 		sFileName path;
-		sVec3 zero;
-		sQuat identity;
-		zero.m_x = 0.0f;
-		zero.m_y = 0.0f;
-		zero.m_z = 0.0f;
-		identity.m_x = 0.0f;
-		identity.m_y = 0.0f;
-		identity.m_z = 0.0f;
-		identity.m_w = 1.0f;
-		m_unk0x48 = new cTerrain2Unk0x5367f0(this, sFileName(g_unk0x553888), zero, identity, 0);
+		char name[0x80];
+		m_unk0x48 = new cTerrain2Unk0x5367f0(this, sFileName(g_unk0x553888), sVec3C(0.0f, 0.0f, 0.0f), sQuatC(0.0f, 0.0f, 0.0f, 1.0f), 0);
 
 		m_unk0x4a0c = g_renderer->FUN_004be050(&m_material, 1);
 		m_unk0x4a08 = new sModelMesh;
@@ -105,26 +111,17 @@ void cTerrain2::FUN_004a2f10()
 			load = 0;
 		}
 
-		int scan = 1;
-		if (FUN_004cc7b0() != 0) {
-			if (load != 0) {
-				FUN_004cc300();
-				scan = 0;
-			}
-		} else {
+		if (FUN_004cc7b0() == 0) {
 			load = 0;
 		}
 
-		if (scan != 0) {
-			char name[0x80];
+		if (load == 0) {
 			int found = 1;
 			m_unk0x134 = 0;
 			while (1) {
 				sprintf(name, "Texture%i.tga", m_unk0x134 + 1);
 				m_dir.FUN_004a2480(&path, name);
-				{
-					cFile file(path.m_name, 0, &found);
-				}
+				cFile(path.m_name, 0, &found);
 
 				if (found == 0) {
 					break;
@@ -132,9 +129,7 @@ void cTerrain2::FUN_004a2f10()
 
 				sprintf(name, "Alpha%i.tga", m_unk0x134 + 1);
 				m_dir.FUN_004a2480(&path, name);
-				{
-					cFile file(path.m_name, 0, &found);
-				}
+				cFile(path.m_name, 0, &found);
 
 				if (found == 0) {
 					break;
@@ -146,30 +141,20 @@ void cTerrain2::FUN_004a2f10()
 			if (m_unk0x134 < 1) {
 				FUN_004ab2a0("NumTexLayers < 1");
 			}
+		} else {
+			FUN_004cc300();
 		}
 
 		m_dir.FUN_004a2480(&path, "DRILLER_ROCK.TGA");
 		m_unk0x4a58 = g_renderer->FUN_004c0b70(path.m_name, 0, -1, 1, 1);
 
-		int i = 0;
-		if (m_unk0x134 > 0) {
-			int* id = m_layerIds;
-			do {
-				char name[0x80];
-				i++;
-				sprintf(name, "Texture%i.tga", i);
-				m_dir.FUN_004a2480(&path, name);
-				*id = g_renderer->FUN_004c0b70(path.m_name, 0, -1, 1, 1);
-				id++;
-			} while (i < m_unk0x134);
+		for (int i = 0; i < m_unk0x134; i++) {
+			sprintf(name, "Texture%i.tga", i + 1);
+			m_dir.FUN_004a2480(&path, name);
+			m_layerIds[i] = g_renderer->FUN_004c0b70(path.m_name, 0, -1, 1, 1);
 		}
 
-		sUnk0x08 layer;
-		layer.m_unk0x00 = 0;
-		layer.m_unk0x04.m_unk0x00 = (short) m_layerIds[0];
-		layer.m_unk0x04.m_unk0x02 = 0;
-		layer.m_unk0x04.m_unk0x03 = 0;
-		m_unk0x4a08->m_layers.FUN_inline_Add(layer);
+		FUN_inline_AddLayer(&m_unk0x4a08->m_layers, 0, m_layerIds[0], 0, 0);
 
 		if (load != 0) {
 			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
@@ -244,9 +229,7 @@ void cTerrain2::FUN_004a2f10()
 				for (y = 0; y < m_height; y++) {
 					sVec3 normal;
 					FUN_004c9260(&normal, x, y);
-					normal.m_x = normal.m_x * 127.0f;
-					normal.m_y = normal.m_y * 127.0f;
-					normal.m_z = normal.m_z * 127.0f;
+					normal *= 127.0f;
 					sTerrainPoint* point = &m_points[y * m_width + x];
 					point->m_unk0x02 = (char) (int) normal.m_x;
 					point->m_unk0x03 = (char) (int) normal.m_y;
@@ -319,9 +302,7 @@ void cTerrain2::FUN_004a2f10()
 		} else {
 			sVec3* pos = cObject::m_unk0x54->VTable0x14();
 			m_origin = *pos;
-			m_origin.m_x = m_origin.m_x - m_offset.m_x;
-			m_origin.m_y = m_origin.m_y - m_offset.m_y;
-			m_origin.m_z = m_origin.m_z - m_offset.m_z;
+			m_origin -= m_offset;
 			g_renderer->FUN_004be5b0(this);
 		}
 	}
@@ -846,20 +827,6 @@ inline sMaterialColour FUN_inline_MaterialColour(unsigned char p_r, unsigned cha
 	c.m_b = p_b;
 	c.m_a = p_a;
 	return c;
-}
-
-// The layer add of sModelMeshLayers with the layer given field by field (the original stores the fields
-// straight into the slot).
-inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
-{
-	if (p_layers->m_count < 4) {
-		sUnk0x08* layer = &p_layers->m_layers[p_layers->m_count++];
-		layer->m_unk0x00 = p_id;
-		layer->m_unk0x04.m_unk0x00 = p_texture;
-		layer->m_unk0x04.m_unk0x02 = p_a;
-		layer->m_unk0x04.m_unk0x03 = p_b;
-		p_layers->m_mask |= 1 << p_id;
-	}
 }
 
 // FUNCTION: LEGORACERS2 0x4c9fa0
