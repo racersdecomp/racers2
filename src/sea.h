@@ -102,13 +102,18 @@ struct sSeaColourValue {
 };
 
 struct sSeaMaterial {
-	sSeaMaterial() : m_unk0x48(0), m_unk0x54(0), m_unk0x4c(0) {}
+	sSeaMaterial()
+	{
+		m_unk0x48 = 0;
+		m_unk0x54 = 0;
+		m_unk0x4c = 0;
+	}
 
 	sSeaColourValue m_diffuse;  // 0x00
 	sSeaColourValue m_ambient;  // 0x10
 	sSeaColourValue m_specular; // 0x20
 	sSeaColourValue m_emissive; // 0x30
-	int m_power;                // 0x40
+	float m_power;              // 0x40
 	int m_unk0x44;      // 0x44
 	int m_unk0x48;      // 0x48 set to 1
 	char m_unk0x4c;     // 0x4c

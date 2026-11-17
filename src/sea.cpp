@@ -1,5 +1,6 @@
 #include "maths.h"
 #include "sea.h"
+#include "overlay.h" // sVec2
 
 #include "memmanager.h"
 #include <math.h>
@@ -125,6 +126,14 @@ static inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int
 	}
 }
 
+static inline void FUN_inline_SwapRedBlue(unsigned char* p_dst, const unsigned char* p_src)
+{
+	p_dst[2] = p_src[0];
+	p_dst[1] = p_src[1];
+	p_dst[0] = p_src[2];
+	p_dst[3] = p_src[3];
+}
+
 // FUNCTION: LEGORACERS2 0x4fde10
 void cSea::FUN_004a2f10()
 {
@@ -133,10 +142,7 @@ void cSea::FUN_004a2f10()
 	cObject::FUN_004a2f10();
 	m_unk0x22c = 0.0f;
 	m_unk0x234 = 2.0f;
-	m_unk0x240[2] = m_desc.m_colour[0];
-	m_unk0x240[1] = m_desc.m_colour[1];
-	m_unk0x240[0] = m_desc.m_colour[2];
-	m_unk0x240[3] = m_desc.m_colour[3];
+	FUN_inline_SwapRedBlue(m_unk0x240, m_desc.m_colour);
 	m_unk0x240[3] = 0xff;
 	m_unk0x24c = 1;
 	m_unk0x1e4[0].m_columns = 3;
@@ -157,12 +163,11 @@ void cSea::FUN_004a2f10()
 	int rows = m_unk0x1e4[1].m_rows - 1;
 	int indices = (columns * 2 + 1) * rows;
 	m_unk0x1e4[1].m_indices = indices;
-	m_unk0x1e4[0].m_stepX = 0.5f;
+	*(sVec2*) &m_unk0x1e4[0].m_stepX = sVec2(0.5f, 0.5f);
 	m_unk0x1e4[1].m_vertices = vertices;
 	float step = 1.0f / (float) (columns - 1);
 	m_unk0x220 = indices * 16;
 	m_unk0x1e4[0].m_indices = 14;
-	m_unk0x1e4[0].m_stepY = 0.5f;
 	m_unk0x214 = 0;
 	m_unk0x218 = vertices * 16;
 	m_unk0x21c = 0;
@@ -175,7 +180,7 @@ void cSea::FUN_004a2f10()
 	material.m_ambient = sSeaColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_specular = sSeaColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_emissive = sSeaColourValue(0.0f, 0.0f, 0.0f, 0.0f);
-	material.m_power = 0;
+	material.m_power = 0.0f;
 	material.m_unk0x48 = 1;
 	cSeaRenderer* renderer;
 	m_unk0x1d8 = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c0770((sMaterialInfo*) &material, 1);
@@ -203,9 +208,9 @@ void cSea::FUN_004a2f10()
 	FUN_inline_SetFlag(m_unk0x1bc, 0x40);
 	renderer = (cSeaRenderer*) g_unk0x549dfc;
 	renderer->VTable0x48(m_unk0x1bc);
-	cSeaVertexBuffer* vb = (cSeaVertexBuffer*) FUN_inline_GetVertices(m_unk0x1bc);
-	m_unk0x1c0 = vb;
+	m_unk0x1c0 = (cSeaVertexBuffer*) FUN_inline_GetVertices(m_unk0x1bc);
 	m_unk0x1c4 = (cSeaIndexBuffer*) FUN_inline_GetIndices(m_unk0x1bc);
+	cSeaVertexBuffer* vb = m_unk0x1c0;
 	int colourEnd = vb->VTable0x44();
 	int start = vb->VTable0x3c();
 	vb = m_unk0x1c0;
