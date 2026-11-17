@@ -1137,6 +1137,11 @@ play:
 	return 1;
 }
 
+static inline float FUN_inline_AIAbsBits(float p_x)
+{
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
+}
 inline float FUN_inline_AILen3(float p_x, double p_y, double p_z)
 {
 	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
@@ -1149,13 +1154,12 @@ inline float FUN_inline_AILen3d(double p_x, double p_y, double p_z)
 // FUNCTION: LEGORACERS2 0x449750
 int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, float p_height)
 {
-	if (((cAIPlayerStates*) cCinematicManager::FUN_0045ba20())->FUN_0045c210(AF(int, 0x58)) == 1) {
+	if (cCinematicManager::FUN_0045ba20()->FUN_0045c210(AF(int, 0x58)) == 1) {
 		return 0;
 	}
 	// The car (m_unk0x1e8) is re-read at every use in the original.
-	sVec3 position;
 	if ((FUN_inline_AIView()->m_unk0x17c->m_unk0x178 & 0x400) != 0) {
-		position = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
+		sVec3 position = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
 		int blocked = (int) g_unk0x5544bc->FUN_0043dc40(&position);
 		int cond = (blocked == 0 && !(bool) (m_unk0xd8 & 4)) ? 1 : 0;
 		if (cond != AF(int, 0x1bc)) {
@@ -1192,20 +1196,21 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 			target.m_y = target.m_y + p_distance;
 			p_camera->FUN_004bb120(&target, &position, &dir);
 			sMatrix33* matrix = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x18();
-			float forward = matrix->m_m[0][0];
-			float sideways = (matrix->m_m[2][0] * p_distance) * 0.5f;
-			forward = (forward * p_distance) * 0.66666f;
+			sVec3 right;
+			right.FUN_inline_Set(matrix->m_m[0][0], matrix->m_m[1][0], matrix->m_m[2][0]);
+			float sideways = (right.m_z * p_distance) * 0.5f;
+			right.m_x = (right.m_x * p_distance) * 0.66666f;
 			if (FUN_inline_AIGame()->m_unk0x00 == 1) {
 				sideways = sideways * 0.5f;
-				forward = forward * 0.5f;
+				right.m_x = right.m_x * 0.5f;
 			}
 			if ((m_unk0xd8 & 0x100) == 0) {
 				target.m_x = target.m_x - sideways;
-				target.m_z = target.m_z + forward;
+				target.m_z = target.m_z + right.m_x;
 			}
 			else {
 				target.m_x = target.m_x + sideways;
-				target.m_z = target.m_z - forward;
+				target.m_z = target.m_z - right.m_x;
 			}
 			if (AF(int, 0xac) != 0) {
 				AF(int, 0xac) = 0;
@@ -1260,15 +1265,15 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 			lift = up;
 		}
 		else {
-			lift.FUN_inline_Set(0.0f, 1.0f - s, 0.0f);
+			lift *= 1.0f - s;
 			lift.m_x = up.m_x * s + lift.m_x;
 			lift.m_y = up.m_y * s + lift.m_y;
 			lift.m_z = up.m_z * s + lift.m_z;
 			lift.FUN_004a4c80();
 		}
 	}
-	if (!(FUN_inline_Abs(lift.m_x - forward.m_x) > 0.0001f) && !(FUN_inline_Abs(lift.m_y - forward.m_y) > 0.0001f)
-		&& !(FUN_inline_Abs(lift.m_z - forward.m_z) > 0.0001f)) {
+	if (!(FUN_inline_AIAbsBits(lift.m_x - forward.m_x) > 0.0001f) && !(FUN_inline_AIAbsBits(lift.m_y - forward.m_y) > 0.0001f)
+		&& !(FUN_inline_AIAbsBits(lift.m_z - forward.m_z) > 0.0001f)) {
 		forward = FUN_inline_Vec3(0.0f, 0.0f, -1.0f);
 	}
 	else {
@@ -1297,8 +1302,8 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 	else {
 		offset -= current;
 		sVec3* vel = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
-		float along = ((forward.m_z * vel->m_z) + (forward.m_y * vel->m_y)) + (forward.m_x * vel->m_x);
 		float blend = 0.04f;
+		float along = ((forward.m_z * vel->m_z) + (forward.m_y * vel->m_y)) + (forward.m_x * vel->m_x);
 		if (along < 0.0f) {
 			blend = along * -0.01f;
 			if (blend > 0.4f) {
@@ -1324,9 +1329,11 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 	if ((m_unk0xd8 & 0x100) != 0) {
 		// the original overwrites want with the eye and pos with the look-at point, and the final
 		// offset below is taken from the overwritten values
-		want.m_x = lift.m_x * 3.0f + pos.m_x;
-		want.m_y = lift.m_y * 3.0f + pos.m_y;
-		want.m_z = lift.m_z * 3.0f + pos.m_z;
+		want = pos;
+		pos = want;
+		want.m_x = lift.m_x * 3.0f + want.m_x;
+		want.m_y = lift.m_y * 3.0f + want.m_y;
+		want.m_z = lift.m_z * 3.0f + want.m_z;
 		pos.m_x = pos.m_x - forward.m_x * 10.0f;
 		pos.m_y = pos.m_y - forward.m_y * 10.0f;
 		pos.m_z = pos.m_z - forward.m_z * 10.0f;

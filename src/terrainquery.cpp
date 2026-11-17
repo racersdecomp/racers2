@@ -92,15 +92,18 @@ int cTerrain2::FUN_004c3f40(int p_x, int p_z, float* p_out)
 	p_out[0] = x0;
 	p_out[2] = z0;
 	p_out[1] = (float) p00->m_height * m_scaleY;
-	p_out[3] = x0;
-	p_out[5] = z1;
-	p_out[4] = (float) p01->m_height * m_scaleY;
-	p_out[6] = x1;
-	p_out[8] = z0;
-	p_out[7] = (float) p10->m_height * m_scaleY;
-	p_out[9] = x1;
-	p_out[11] = z1;
-	p_out[10] = (float) p11->m_height * m_scaleY;
+	p_out += 3;
+	p_out[0] = x0;
+	p_out[2] = z1;
+	p_out[1] = (float) p01->m_height * m_scaleY;
+	p_out += 3;
+	p_out[0] = x1;
+	p_out[2] = z0;
+	p_out[1] = (float) p10->m_height * m_scaleY;
+	p_out += 3;
+	p_out[0] = x1;
+	p_out[2] = z1;
+	p_out[1] = (float) p11->m_height * m_scaleY;
 	return ~p11->m_flags & 1;
 }
 
