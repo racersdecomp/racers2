@@ -112,23 +112,19 @@ void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_
 		int bytes = indexCount * 2;
 		short* indices = (short*) cMemManager::GetInstance()->FUN_004a40d0(bytes, "Temp indices");
 		short* p = indices;
-		if (0 < (m_unk0x7cc & ~3)) {
-			do {
-				int base = i * 4;
-				*p++ = (short) base;
-				*p++ = (short) (base + 1);
-				*p++ = (short) (base + 5);
-				*p++ = (short) base;
-				*p++ = (short) (base + 5);
-				*p++ = (short) (base + 4);
-				*p++ = (short) (base + 3);
-				*p++ = (short) (base + 2);
-				*p++ = (short) (base + 6);
-				*p++ = (short) (base + 3);
-				*p++ = (short) (base + 6);
-				*p++ = (short) (base + 7);
-				i++;
-			} while (i < (m_unk0x7cc >> 2));
+		for (i = 0; i < (m_unk0x7cc >> 2); i++) {
+			*p++ = (short) (i * 4);
+			*p++ = (short) (i * 4 + 1);
+			*p++ = (short) (i * 4 + 5);
+			*p++ = (short) (i * 4);
+			*p++ = (short) (i * 4 + 5);
+			*p++ = (short) (i * 4 + 4);
+			*p++ = (short) (i * 4 + 3);
+			*p++ = (short) (i * 4 + 2);
+			*p++ = (short) (i * 4 + 6);
+			*p++ = (short) (i * 4 + 3);
+			*p++ = (short) (i * 4 + 6);
+			*p++ = (short) (i * 4 + 7);
 		}
 
 		FUN_inline_Memcpy(indexBuffer->m_unk0x14, indices, bytes);
@@ -141,19 +137,16 @@ void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_
 	cLightningVertexBuffer* vertices = (cLightningVertexBuffer*) m_unk0x7c8->FUN_inline_GetVertices();
 	if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
 		vertices->VTable0x4c(0);
-		if (0 < (m_unk0x7d0 & ~3)) {
-			do {
-				// match-only: each uv is its own temporary built in the argument list (orig: four slots)
-				vertices->VTable0x90(0, &sVec2(0.0f, 0.0f));
-				vertices->VTable0x50();
-				vertices->VTable0x90(0, &sVec2(1.0f, 0.0f));
-				vertices->VTable0x50();
-				vertices->VTable0x90(0, &sVec2(0.0f, 1.0f));
-				vertices->VTable0x50();
-				vertices->VTable0x90(0, &sVec2(1.0f, 1.0f));
-				vertices->VTable0x50();
-				i++;
-			} while (i < (m_unk0x7d0 >> 2));
+		for (i = 0; i < (m_unk0x7d0 >> 2); i++) {
+			// match-only: each uv is its own temporary built in the argument list (orig: four slots)
+			vertices->VTable0x90(0, &sVec2(0.0f, 0.0f));
+			vertices->VTable0x50();
+			vertices->VTable0x90(0, &sVec2(1.0f, 0.0f));
+			vertices->VTable0x50();
+			vertices->VTable0x90(0, &sVec2(0.0f, 1.0f));
+			vertices->VTable0x50();
+			vertices->VTable0x90(0, &sVec2(1.0f, 1.0f));
+			vertices->VTable0x50();
 		}
 
 		vertices->VTable0x08(1);
