@@ -134,7 +134,7 @@ struct sD3DSource {
 
 // Description of vertex data in memory, read by FUN_004e9960.
 struct sVertexSource {
-	void FUN_004b5f10(unsigned short p_flags, short p_count, int p_texCount, int p_align); // lay out the vertex (aitrack.cpp)
+	void FUN_004b5f10(unsigned int p_flags, short p_count, int p_texCount, int p_align); // lay out the vertex (aitrack.cpp)
 
 	int m_positionOffset;       // 0x00
 	int m_normalOffset;         // 0x04

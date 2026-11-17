@@ -12,6 +12,10 @@
 inline void cBonusAIObject::FUN_004a2f10() { ((cCarAIObject*) this)->cCarAIObject::FUN_004a2f10(); }
 inline void cBonusAIObject::VTable0x6c() { ((cCarAIObject*) this)->cCarAIObject::VTable0x6c(); }
 #include "aicontroller.h"
+
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x531fa8
+static const float c_pi = 3.1415927f;
 // 0x4534b0 is cAIAgent::VTable0x68 (the vtable at 0x531fd4 shares it).
 inline void cBonusAIObject::VTable0x68() { ((cAIAgent*) this)->cAIAgent::VTable0x68(); }
 inline void cBonusAIObject::FUN_004b6fa0() { ((sAIAgent*) this)->FUN_004b6fa0(); }
@@ -228,7 +232,7 @@ void cBonusAIObject::FUN_00455070(float p_time)
 	else if (steer < -1.0f) {
 		steer = -1.0f;
 	}
-	steer = (float) (acos(steer) / ((g_pi * 0.0055555557f) * g_unk0x531938));
+	steer = (float) (acos(steer) / ((c_pi * 0.0055555557f) * g_unk0x531938));
 
 	m = m_unk0x58->m_body.VTable0x18();
 	heading.FUN_inline_Set(m->m_m[0][0], m->m_m[1][0], m->m_m[2][0]);

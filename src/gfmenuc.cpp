@@ -9,6 +9,10 @@
 
 #include <math.h>
 
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x52fa20
+static const float c_pi = 3.1415927f;
+
 // Compilation unit 0x4120c0 - 0x4131b0. 0x4120c0 / 0x4120d0 is the maths.h initialiser of this
 // unit's g_twoPi (0x55e638); the other dynamic initialisers below each build one of the layout
 // constants of the ring (a pair of floats as an sVec2, or one float).
@@ -85,11 +89,11 @@ sVec2 g_unk0x55e640(c_unk0x52fa30 * c_unk0x52fa64, c_unk0x52fa30 * c_unk0x52fa6c
 
 // 0x412240 / 0x412250: angle of the first icon.
 // GLOBAL: LEGORACERS2 0x55e63c
-float g_unk0x55e63c = g_pi * g_unk0x52f408;
+float g_unk0x55e63c = c_pi * g_unk0x52f408;
 
 // 0x412270 / 0x412280: how fast the ring turns.
 // GLOBAL: LEGORACERS2 0x55e650
-float g_unk0x55e650 = g_pi * 1.5f;
+float g_unk0x55e650 = c_pi * 1.5f;
 
 // 0x4122a0 / 0x4122b0: offset of the shadows.
 // GLOBAL: LEGORACERS2 0x55e620
@@ -105,6 +109,22 @@ inline sSpriteTexEntry* FUN_inline_Template(int p_index)
 {
 	return g_unk0x554488->FUN_inline_Entry(p_index);
 }
+
+// A sprite colour built byte by byte (r, g, b, a in memory order).
+struct sGfColour {
+	sGfColour(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
+	{
+		m_r = p_r;
+		m_g = p_g;
+		m_b = p_b;
+		m_a = p_a;
+	}
+
+	unsigned char m_r;
+	unsigned char m_g;
+	unsigned char m_b;
+	unsigned char m_a;
+};
 
 // FUNCTION: LEGORACERS2 0x4122d0
 cGfMenuC::cGfMenuC()
@@ -167,11 +187,12 @@ void cGfMenuC::FUN_004123b0()
 	}
 }
 
-// Creates the sprites of the icons that have an angle. p_fade 0: the main set (and the centre icon
+/// Creates the sprites of the icons that have an angle. p_fade 0: the main set (and the centre icon
 // and its shadow); 1: the fading copy.
 // FUNCTION: LEGORACERS2 0x4123e0
 void cGfMenuC::FUN_004123e0(int p_fade)
 {
+	sUnk0x554488* entries = g_unk0x554488;
 	sSpriteDescV desc;
 	desc.m_unk0x44 = 7;
 	desc.m_mode = 1;
@@ -179,25 +200,25 @@ void cGfMenuC::FUN_004123e0(int p_fade)
 	int created = 0;
 	for (int i = 0; i < 6; i++) {
 		if (m_angles[i] >= 0.0f) {
-			if (p_fade == 0) {
-				m_icons[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-				m_icons[i]->FUN_004b3070(4);
-				m_icons[i]->FUN_004b2f30(&g_unk0x55e648);
-				m_shadows[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-				m_shadows[i]->FUN_004b3070(3);
-				m_shadows[i]->FUN_004b2f30(&g_unk0x55e648);
-				unsigned int shadow = 0x80000000;
-				m_shadows[i]->FUN_004b3040(&shadow);
-			}
-			else {
+			if (p_fade) {
 				m_fadeIcons[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 				m_fadeIcons[i]->FUN_004b3070(4);
 				m_fadeIcons[i]->FUN_004b2f30(&g_unk0x55e648);
 				m_fadeShadows[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 				m_fadeShadows[i]->FUN_004b3070(3);
 				m_fadeShadows[i]->FUN_004b2f30(&g_unk0x55e648);
-				unsigned int shadow = 0x80000000;
-				m_fadeShadows[i]->FUN_004b3040(&shadow);
+				sGfColour shadow(0, 0, 0, 0x80);
+				m_fadeShadows[i]->FUN_004b3040((unsigned int*) &shadow);
+			}
+			else {
+				m_icons[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
+				m_icons[i]->FUN_004b3070(4);
+				m_icons[i]->FUN_004b2f30(&g_unk0x55e648);
+				m_shadows[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
+				m_shadows[i]->FUN_004b3070(3);
+				m_shadows[i]->FUN_004b2f30(&g_unk0x55e648);
+				sGfColour shadow(0, 0, 0, 0x80);
+				m_shadows[i]->FUN_004b3040((unsigned int*) &shadow);
 			}
 			created++;
 		}
@@ -210,20 +231,21 @@ void cGfMenuC::FUN_004123e0(int p_fade)
 			m_icons[6]->FUN_004b3070(2);
 			m_icons[6]->FUN_004b2e40(&g_unk0x55e610);
 			m_icons[6]->FUN_004b2f30(&g_unk0x55e618);
-			FUN_inline_SetTemplate(m_icons[6], FUN_inline_Template(249));
+			FUN_inline_SetTemplate(m_icons[6], entries->FUN_inline_Entry(249));
 		}
 		if (m_shadows[6] == 0) {
 			m_shadows[6] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 			m_shadows[6]->FUN_004b3070(1);
-			sVec2 size = g_unk0x55e618;
-			sVec2 pos;
-			pos.m_x = g_unk0x55e610.m_x + g_unk0x55e618.m_x * g_unk0x55e620.m_x;
-			pos.m_y = g_unk0x55e610.m_y + g_unk0x55e620.m_y * g_unk0x55e618.m_y;
+			sVec2 pos = g_unk0x55e610;
+			sVec2 offset = g_unk0x55e618;
+			offset.m_x *= g_unk0x55e620.m_x;
+			offset.m_y *= g_unk0x55e620.m_y;
+			pos += offset;
 			m_shadows[6]->FUN_004b2e40(&pos);
-			m_shadows[6]->FUN_004b2f30(&size);
-			unsigned int shadow = 0x80000000;
-			m_shadows[6]->FUN_004b3040(&shadow);
-			FUN_inline_SetTemplate(m_shadows[6], FUN_inline_Template(249));
+			m_shadows[6]->FUN_004b2f30(&g_unk0x55e618);
+			sGfColour shadow(0, 0, 0, 0x80);
+			m_shadows[6]->FUN_004b3040((unsigned int*) &shadow);
+			FUN_inline_SetTemplate(m_shadows[6], entries->FUN_inline_Entry(249));
 		}
 	}
 }
@@ -346,8 +368,8 @@ void cGfMenuC::FUN_00412770(float p_time)
 
 			float diff = m_target - m_angle;
 			float away = FUN_inline_AbsBits(diff);
-			if (away > 3.1415927f) {
-				away = (g_pi + g_pi) - away;
+			if (away > c_pi) {
+				away = (c_pi + c_pi) - away;
 			}
 
 			int moving;
@@ -362,11 +384,11 @@ void cGfMenuC::FUN_00412770(float p_time)
 					float target = m_target;
 					if (target < m_angle) {
 						do {
-							target = (g_pi + g_pi) + target;
+							target = (c_pi + c_pi) + target;
 						} while (target < m_angle);
 					}
 					float dir;
-					if (target - m_angle < 3.1415927f) {
+					if (target - m_angle < c_pi) {
 						dir = 1.0f;
 					}
 					else {
@@ -375,10 +397,10 @@ void cGfMenuC::FUN_00412770(float p_time)
 					float angle = dir * step + m_angle;
 					m_angle = angle;
 					if (angle < 0.0f) {
-						m_angle = (g_pi + g_pi) + angle;
+						m_angle = (c_pi + c_pi) + angle;
 					}
-					if ((g_pi + g_pi) < m_angle) {
-						m_angle = m_angle - (g_pi + g_pi);
+					if ((c_pi + c_pi) < m_angle) {
+						m_angle = m_angle - (c_pi + c_pi);
 					}
 				}
 			}
@@ -451,7 +473,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 // FUNCTION: LEGORACERS2 0x412ca0
 void cGfMenuC::FUN_00412ca0(float p_angle, sVec2* p_pos, float* p_scale)
 {
-	float twoPi = g_pi + g_pi;
+	float twoPi = c_pi + c_pi;
 	if (p_angle < 0.0f) {
 		do {
 			p_angle = p_angle + twoPi;
@@ -462,7 +484,7 @@ void cGfMenuC::FUN_00412ca0(float p_angle, sVec2* p_pos, float* p_scale)
 			p_angle = p_angle - twoPi;
 		} while (p_angle > twoPi);
 	}
-	float s1 = (float) sin((p_angle + g_unk0x55e63c) - g_pi * 0.5f);
+	float s1 = (float) sin((p_angle + g_unk0x55e63c) - c_pi * 0.5f);
 	float ns = -((float) sin(p_angle + g_unk0x55e63c) * c_unk0x52fa3c);
 	p_pos->m_x = (g_unk0x55e628.m_x * s1 + g_unk0x55e640.m_x * ns) * c_unk0x52fa38;
 	p_pos->m_y = (g_unk0x55e628.m_y * s1 + g_unk0x55e640.m_y * ns) * c_unk0x52fa38;
@@ -470,7 +492,7 @@ void cGfMenuC::FUN_00412ca0(float p_angle, sVec2* p_pos, float* p_scale)
 	p_pos->m_y = g_unk0x55e610.m_y + p_pos->m_y;
 	p_pos->m_x = g_unk0x55e630.m_x + p_pos->m_x;
 	p_pos->m_y = g_unk0x55e630.m_y + p_pos->m_y;
-	float s3 = (float) sin(g_pi * 0.5f + p_angle);
+	float s3 = (float) sin(c_pi * 0.5f + p_angle);
 	if (s3 > 0.0f) {
 		*p_scale = c_unk0x52fa40 * s3 + 1.0f;
 	}
@@ -580,7 +602,7 @@ int cGfMenuC::FUN_00412f70(int p_mode)
 			m_angles[i] = -1.0f;
 		}
 		else {
-			m_angles[i] = ((g_pi + g_pi) / (float) count) * (float) (i - gaps);
+			m_angles[i] = ((c_pi + c_pi) / (float) count) * (float) (i - gaps);
 		}
 	}
 

@@ -943,19 +943,17 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 		}
 	}
 measure:
-	if (count > 9) {
-		cOverlayText** text = &m_texts[9];
-		for (int n = count - 9; n != 0; n--, text++) {
-			if ((*text)->m_text[0] != 0) {
-				sFrontEndPoint hi;
-				(*text)->FUN_004b3f30((sVec2*) &at, (sVec2*) &hi);
-				float width = hi.m_x - at.m_x;
-				if (width > p_size[0]) {
-					p_size[0] = width;
-				}
-				if (hi.m_y > top) {
-					top = hi.m_y;
-				}
+	for (int i = 9; i < count; i++) {
+		cOverlayText* text = m_texts[i];
+		if (text->m_text[0] != 0) {
+			sFrontEndPoint hi;
+			text->FUN_004b3f30((sVec2*) &at, (sVec2*) &hi);
+			float width = hi.m_x - at.m_x;
+			if (width > p_size[0]) {
+				p_size[0] = width;
+			}
+			if (hi.m_y > top) {
+				top = hi.m_y;
 			}
 		}
 	}

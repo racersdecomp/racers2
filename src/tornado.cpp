@@ -51,7 +51,7 @@ extern float g_unk0x5790cc;
 float g_unk0x5753f8 = 1.0f / g_unk0x533830;
 
 // GLOBAL: LEGORACERS2 0x575260
-float g_unk0x575260 = (g_pi + g_pi) * 0.0625f;
+float g_unk0x575260 = (c_pi + c_pi) * 0.0625f;
 
 // The collision query's result buffer: the first entry is the capacity, the results replace it.
 // GLOBAL: LEGORACERS2 0x575698
@@ -295,7 +295,7 @@ void cTornado::VTable0x5c()
 	int n = 7;
 	do {
 		cRandom* rnd = FUN_004b99b0();
-		float scale = g_pi + g_pi;
+		float scale = c_pi + c_pi;
 		if (rnd->m_unk0x48 == 0) {
 			scale = 0.0f;
 		}

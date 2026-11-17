@@ -9,6 +9,10 @@
 
 #include <math.h>
 
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x533a9c
+static const float c_pi = 3.1415927f;
+
 // Unit 0x489a10 - 0x48b490: the shockwave weapon. The 2 pi initialiser is 0x489a10/0x489a20; every
 // global initialiser below has its own jmp thunk (0x489a30, 0x489a50, ...). 0x48a150 - 0x48a1d0 are
 // the atexit destructors of the statics in FUN_00489b60. 0x4038d0 / 0x403920 (the empty slots of
@@ -534,8 +538,8 @@ void cShockSparks::FUN_0048ae20(float p_a, float p_b)
 			return;
 		}
 
-		float a = FUN_004b99b0()->m_float1.FUN_0043bcb0() * (g_pi + g_pi);
-		float b = FUN_004b99b0()->m_float1.FUN_0043bcb0() * (g_pi + g_pi);
+		float a = FUN_004b99b0()->m_float1.FUN_0043bcb0() * (c_pi + c_pi);
+		float b = FUN_004b99b0()->m_float1.FUN_0043bcb0() * (c_pi + c_pi);
 		float speed = FUN_004b99b0()->m_float1.FUN_0043bcb0() * 5.0f + 1e+01f;
 		float* f = (float*) node;
 		sVec3 v;
