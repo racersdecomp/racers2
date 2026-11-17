@@ -9,24 +9,6 @@
 // The thunks at 0x4e83b0, 0x4e83d0, 0x4e8490, ... and the global initialisers behind them are
 // compiler-generated.
 
-// GLOBAL: LEGORACERS2 0x6843e8
-int g_unk0x6843e8 = FUN_0049a760()->VTable0x5c();
-
-// GLOBAL: LEGORACERS2 0x6844a8
-int g_unk0x6844a8 = FUN_0049a760()->VTable0x60();
-
-// GLOBAL: LEGORACERS2 0x684490
-cVizVertexBatch g_unk0x684490;
-
-// GLOBAL: LEGORACERS2 0x6844b0
-cVizIndexBatch g_unk0x6844b0;
-
-// GLOBAL: LEGORACERS2 0x6844a4
-sColour g_unk0x6844a4(0x80, 0x80, 0x80, 0xff);
-
-// GLOBAL: LEGORACERS2 0x6844c4
-sColour g_unk0x6844c4(0x80, 0x80, 0x80, 0xff);
-
 // The original builds these two (0x4e83e0 and 0x4e85a0) with an identity transform: a zero
 // position, the identity rotation (zero-filled, then the diagonal) and a unit scale, all
 // temporaries of the initialiser.
@@ -56,8 +38,26 @@ struct sIdentityTransform : public cVizTransform {
 // GLOBAL: LEGORACERS2 0x684400
 sIdentityTransform g_unk0x684400;
 
+// GLOBAL: LEGORACERS2 0x6843e8
+int g_unk0x6843e8 = FUN_0049a760()->VTable0x5c();
+
+// GLOBAL: LEGORACERS2 0x6844a8
+int g_unk0x6844a8 = FUN_0049a760()->VTable0x60();
+
+// GLOBAL: LEGORACERS2 0x684490
+cVizVertexBatch g_unk0x684490;
+
+// GLOBAL: LEGORACERS2 0x6844b0
+cVizIndexBatch g_unk0x6844b0;
+
 // GLOBAL: LEGORACERS2 0x684440
 sIdentityTransform g_unk0x684440;
+
+// GLOBAL: LEGORACERS2 0x6844a4
+sColour g_unk0x6844a4(0x80, 0x80, 0x80, 0xff);
+
+// GLOBAL: LEGORACERS2 0x6844c4
+sColour g_unk0x6844c4(0x80, 0x80, 0x80, 0xff);
 
 // GLOBAL: LEGORACERS2 0x684480
 sVec3 g_unk0x684480;

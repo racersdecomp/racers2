@@ -1,5 +1,6 @@
 #include "maths.h"
 
+// link order: unit starts at 0x4f8e00
 // Compilation unit 0x4f8e00 - 0x4f90c0. It holds no functions, only compiler-generated dynamic
 // initialisers (not annotated; each is a 5-byte jmp thunk followed by the body):
 //   0x4f8e00 / 0x4f8e10  this unit's copy of g_twoPi (0x6f0940), from maths.h
