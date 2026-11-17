@@ -225,34 +225,34 @@ void cPtrList::Resort(sListNode* p_node)
 		return;
 	}
 
-	sListNode* other = p_node->m_next;
-	if (other && m_compare(other->m_data, p_node->m_data)) {
+	sListNode* next = p_node->m_next;
+	if (next && m_compare(next->m_data, p_node->m_data)) {
 		do {
-			p_node->FUN_inline_SwapWithNext(other);
+			p_node->FUN_inline_SwapWithNext(next);
 
-			other = p_node->m_next;
-			if (!other) {
+			sListNode* after = p_node->m_next;
+			if (!after) {
 				return;
 			}
 
-			other->m_prev = p_node;
-		} while (m_compare(other->m_data, p_node->m_data));
+			after->m_prev = p_node;
+			next = after;
+		} while (m_compare(next->m_data, p_node->m_data));
 	}
 	else {
-		other = p_node->m_prev;
-		if (!other) {
-			return;
-		}
+		sListNode* prev = p_node->m_prev;
+		if (prev && m_compare(p_node->m_data, prev->m_data)) {
+			do {
+				p_node->FUN_inline_SwapWithPrev(prev);
 
-		while (m_compare(p_node->m_data, other->m_data)) {
-			p_node->FUN_inline_SwapWithPrev(other);
+				sListNode* before = p_node->m_prev;
+				if (!before) {
+					return;
+				}
 
-			other = p_node->m_prev;
-			if (!other) {
-				return;
-			}
-
-			other->m_next = p_node;
+				before->m_next = p_node;
+				prev = before;
+			} while (m_compare(p_node->m_data, prev->m_data));
 		}
 	}
 }

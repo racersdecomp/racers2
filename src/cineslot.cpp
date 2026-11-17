@@ -475,11 +475,7 @@ int sCineSlot::FUN_0045d3b0(float p_dt)
 	sVec3 from = *p;
 	p = m_entry.m_unk0x4c->FUN_0045db10(m_unk0x78 * m_unk0x80);
 	sVec3 to = *p;
-	sVec3 up;
-	up.m_x = 0;
-	up.m_y = 1.0f;
-	up.m_z = 0;
-	m_unk0x04->FUN_004bb120(&from, &to, &up);
+	m_unk0x04->FUN_004bb120(&from, &to, &sVec3C(0.0f, 1.0f, 0.0f));
 	FUN_inline_SetFov(m_unk0x04, m_unk0x0c);
 	return FUN_0045cad0(p_dt);
 }
