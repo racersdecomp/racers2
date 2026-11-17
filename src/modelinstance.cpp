@@ -182,7 +182,8 @@ void cUnk0x48::FUN_004a9bd0()
 void cUnk0x48::FUN_004a9cb0()
 {
 	if (m_unk0x08) {
-		m_unk0xbc = g_renderer->FUN_inline_Size(m_dist, m_unk0x08->m_radius);
+		float dist = m_dist;
+		m_unk0xbc = g_renderer->FUN_inline_Size(dist, m_unk0x08->m_radius);
 		if (m_bits.m_bit1 == 1 && m_unk0xbc > 0.026666667f) {
 			m_unk0x08->FUN_004a9680(this);
 		}
