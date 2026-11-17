@@ -308,7 +308,7 @@ void cTerrain2::FUN_004c4bf0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1,
 int cTerrain2::FUN_004c4d30(const sVec3* p_pos, float p_radius, int* p_xMin, int* p_zMin, int* p_xMax, int* p_zMax)
 {
 	sVec3 pos = *p_pos;
-	float cx = pos.m_x * m_unk0x144 + m_unk0x164;
+	float cx = (pos.m_x * m_unk0x144) + m_unk0x164;
 	float cz = pos.m_z * m_unk0x14c + m_unk0x168;
 	float rx = p_radius * m_unk0x144;
 	float rz = p_radius * m_unk0x14c;

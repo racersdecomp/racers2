@@ -28,37 +28,65 @@ cForceEffect::cForceEffect()
 	m_device = NULL;
 }
 
+// LIBRARY data of dxguid, named so reccmp pairs the original's copies.
+// GLOBAL: LEGORACERS2 0x5383b8
+// GUID_ConstantForce
+
+// GLOBAL: LEGORACERS2 0x538378
+// GUID_Friction
+
+// GLOBAL: LEGORACERS2 0x538388
+// GUID_Spring
+
+// GLOBAL: LEGORACERS2 0x538398
+// GUID_Sine
+
+// GLOBAL: LEGORACERS2 0x5383a8
+// GUID_Square
+
 // FUNCTION: LEGORACERS2 0x4ec680
 cForceEffect::cForceEffect(LPDIRECTINPUTDEVICE8 p_device, unsigned int p_type, unsigned int p_count)
 {
-	m_unk0x0c = p_count > 2 ? 2 : p_count;
+	if (p_count > 2) {
+		p_count = 2;
+	}
+
+	m_unk0x0c = p_count;
 	m_unk0xe0 = 0;
 	m_effect = NULL;
 	m_unk0x08 = 0;
 	m_device = p_device;
 
-	if (p_device && p_type <= 6) {
+	if (p_device) {
+		LPCDIEFFECT effect;
 		switch (p_type) {
 		case 0:
-			g_unk0x6e4634 = p_device->CreateEffect(GUID_ConstantForce, FUN_004ec820(m_unk0x0c, 0, 0), &m_effect, NULL);
+			effect = FUN_004ec820(p_count, 0, 0);
+			g_unk0x6e4634 = p_device->CreateEffect(GUID_ConstantForce, effect, &m_effect, NULL);
 			break;
 		case 1:
-			g_unk0x6e4634 = p_device->CreateEffect(GUID_Friction, FUN_004ecbe0(m_unk0x0c, 0), &m_effect, NULL);
+			effect = FUN_004ecbe0(p_count, 0);
+			g_unk0x6e4634 = p_device->CreateEffect(GUID_Friction, effect, &m_effect, NULL);
 			break;
 		case 2:
-			g_unk0x6e4634 = p_device->CreateEffect(GUID_Spring, FUN_004eca50(m_unk0x0c, 0), &m_effect, NULL);
+			effect = FUN_004eca50(p_count, 0);
+			g_unk0x6e4634 = p_device->CreateEffect(GUID_Spring, effect, &m_effect, NULL);
 			break;
 		case 3:
-			g_unk0x6e4634 = p_device->CreateEffect(GUID_Sine, FUN_004ed030(m_unk0x0c, 1.0f, 0), &m_effect, NULL);
+			effect = FUN_004ed030(p_count, 1.0f, 0);
+			g_unk0x6e4634 = p_device->CreateEffect(GUID_Sine, effect, &m_effect, NULL);
 			break;
 		case 4:
-			g_unk0x6e4634 = p_device->CreateEffect(GUID_Square, FUN_00473140(m_unk0x0c, 1.0f, 0, 0.5f), &m_effect, NULL);
+			effect = FUN_00473140(p_count, 1.0f, 0, 0.5f);
+			g_unk0x6e4634 = p_device->CreateEffect(GUID_Square, effect, &m_effect, NULL);
 			break;
 		case 5:
-			g_unk0x6e4634 = p_device->CreateEffect(GUID_ConstantForce, FUN_004ecd70(m_unk0x0c, 0, 0), &m_effect, NULL);
+			effect = FUN_004ecd70(p_count, 0, 0);
+			g_unk0x6e4634 = p_device->CreateEffect(GUID_ConstantForce, effect, &m_effect, NULL);
 			break;
 		case 6:
-			g_unk0x6e4634 = p_device->CreateEffect(GUID_Sine, FUN_004ed250(m_unk0x0c, 0, 0, 0), &m_effect, NULL);
+			effect = FUN_004ed250(p_count, 0, 0, 0);
+			g_unk0x6e4634 = p_device->CreateEffect(GUID_Sine, effect, &m_effect, NULL);
 			break;
 		}
 	}

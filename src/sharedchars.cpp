@@ -2,6 +2,29 @@
 #include "sharedchars.h"
 #include "minifig.h"
 
+struct sVec3SC : public sVec3 {
+	sVec3SC(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
+struct sQuatSC : public sQuat {
+	sQuatSC(const sVec3& p_v, float p_w)
+	{
+		*(sVec3*) this = p_v;
+		m_w = p_w;
+	}
+};
+
+inline void FUN_inline_Place(cCharacter* p_c, const sVec3& p_pos, const sQuat& p_rot)
+{
+	*(sVec3*) &p_c->m_unk0xbc = p_pos;
+	*(sQuat*) &p_c->m_unk0xc8 = p_rot;
+}
+
 // Static initialisers: 0x47b4f0/0x47b500 (2 pi, from maths.h), 0x47b510/0x47b520 (g_noName),
 // 0x47b530/0x47b540, 0x47b560/0x47b570, 0x47b7a0/0x47b7b0, 0x47b960/0x47b970, 0x47bab0/0x47bac0,
 // 0x47bc00/0x47bc10, 0x47be40/0x47be50 (the descriptions). The static destructor stub 0x47b5d0
@@ -132,8 +155,7 @@ int cUnk0x572748::FUN_0047b7d0()
 		g_unk0x572780.m_unk0x48 = table->FUN_0044dec0("sparky");
 		m_obj1 = new cCharacter(&g_unk0x572780);
 		m_obj1->m_flags |= 0x400000;
-		m_obj1->m_unk0xbc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-		m_obj1->m_unk0xc8 = FUN_inline_Quat(0.0f, 0.0f, 0.0f, 1.0f);
+		FUN_inline_Place(m_obj1, sVec3SC(0.0f, 0.0f, 0.0f), sQuatSC(sVec3SC(0.0f, 0.0f, 0.0f), 1.0f));
 		m_obj1->FUN_004a2f10();
 	}
 
@@ -172,8 +194,7 @@ int cUnk0x572748::FUN_0047b990()
 		g_unk0x572ac8.m_unk0x40 = -1;
 		m_obj3 = new cCharacter(&g_unk0x572ac8);
 		m_obj3->m_flags |= 0x400000;
-		m_obj3->m_unk0xc8 = FUN_inline_Quat(0.0f, 0.0f, 0.0f, 1.0f);
-		m_obj3->m_unk0xbc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		FUN_inline_Place(m_obj3, sVec3SC(0.0f, 0.0f, 0.0f), sQuatSC(sVec3SC(0.0f, 0.0f, 0.0f), 1.0f));
 		m_obj3->FUN_004a2f10();
 	}
 
@@ -196,8 +217,7 @@ int cUnk0x572748::FUN_0047bae0()
 		g_unk0x572a60.m_unk0x48 = table->FUN_0044dec0("rocket racer");
 		m_obj4 = new cCharacter(&g_unk0x572a60);
 		m_obj4->m_flags |= 0x400000;
-		m_obj4->m_unk0xc8 = FUN_inline_Quat(0.0f, 0.0f, 0.0f, 1.0f);
-		m_obj4->m_unk0xbc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		FUN_inline_Place(m_obj4, sVec3SC(0.0f, 0.0f, 0.0f), sQuatSC(sVec3SC(0.0f, 0.0f, 0.0f), 1.0f));
 		m_obj4->FUN_004a2f10();
 	}
 
@@ -248,8 +268,7 @@ int cUnk0x572748::FUN_0047be70()
 		g_unk0x5727e8.m_unk0x48 = table->FUN_0044dec0("sam sanister");
 		m_obj6 = new cCharacter(&g_unk0x5727e8);
 		m_obj6->m_flags |= 0x400000;
-		m_obj6->m_unk0xc8 = FUN_inline_Quat(0.0f, 0.0f, 0.0f, 1.0f);
-		m_obj6->m_unk0xbc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		FUN_inline_Place(m_obj6, sVec3SC(0.0f, 0.0f, 0.0f), sQuatSC(sVec3SC(0.0f, 0.0f, 0.0f), 1.0f));
 		m_obj6->FUN_004a2f10();
 	}
 

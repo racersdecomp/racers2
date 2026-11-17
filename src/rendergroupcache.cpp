@@ -511,12 +511,7 @@ int cUnk0x549dfcView::FUN_004be0a0()
 	return VTable0x00();
 }
 
-// Base constructor of the texture objects.
-// FUNCTION: LEGORACERS2 0x4be2f0
-cTextureObject::cTextureObject(unsigned char p_flags)
-{
-	m_unk0x06 = (p_flags & 0xf) << 2 | (m_unk0x06 & 0xc000);
-}
+// 0x4be2f0: cTextureObject's inline base constructor (model.h), emitted after its first user above.
 
 // FUNCTION: LEGORACERS2 0x4be320
 sMaterialInfo* sMaterialInfo::FUN_004be320()

@@ -504,63 +504,55 @@ void cMechAIObject::FUN_0045a740()
 			int swapped;
 			do {
 				swapped = 0;
-				if (m_nearCount - 1 <= 0) {
-					break;
-				}
-
-				sAINear* e = &m_near[0];
-				for (int i = 0; i < m_nearCount - 1; i++, e++) {
-					if (e[0].m_dot < e[1].m_dot) {
+				for (int i = 0; i < m_nearCount - 1; i++) {
+					if (m_near[i].m_dot < m_near[i + 1].m_dot) {
 						swapped = 1;
-						sAINear tmp = e[1];
-						e[1] = e[0];
-						e[0] = tmp;
+						sAINear tmp = m_near[i + 1];
+						m_near[i + 1] = m_near[i];
+						m_near[i] = tmp;
 					}
 				}
 			} while (swapped);
 		}
 
 		cUnk0x54* oldTarget = m_target;
-		const int* wanted = g_unk0x532254;
-		do {
+		for (int k = 0; k < 2; k++) {
 			int found = 0;
 			int i = 0;
-			if (m_nearCount > 0) {
-				do {
-					cUnk0x54* body = m_near[i].m_body;
-					m_target = body;
-					char cls = (char) (body->m_owner->m_flags >> 13);
-					if (cls == *wanted) {
-						if (cls == 0) {
-							if (m_near[i].m_dist < m_radiusSq * 0.5f) {
-								found = FUN_0045a8c0();
-							}
+			while (i < m_nearCount) {
+				cUnk0x54* body = m_near[i].m_body;
+				m_target = body;
+				char cls = (char) (body->m_owner->m_flags >> 13);
+				if (cls == g_unk0x532254[k]) {
+					switch (cls) {
+					case 5:
+						if (m_near[i].m_dist < m_radiusSq * 0.5f) {
+							found = FUN_0045ab70();
 						}
-						else if (cls == 5) {
-							if (m_near[i].m_dist < m_radiusSq * 0.5f) {
-								found = FUN_0045ab70();
-							}
+						break;
+					case 0:
+						if (m_near[i].m_dist < m_radiusSq * 0.5f) {
+							found = FUN_0045a8c0();
 						}
-						else {
-							found = 0;
-						}
+						break;
+					default:
+						found = 0;
+						break;
 					}
-
-					if (found != 0) {
-						i = m_nearCount;
-					}
-					else {
-						i++;
-					}
-				} while (i < m_nearCount);
+				}
 
 				if (found != 0) {
-					return;
+					i = m_nearCount;
+				}
+				else {
+					i++;
 				}
 			}
 
-			wanted++;
-		} while (wanted < &g_unk0x532254[2]);
+			if (found != 0) {
+				return;
+			}
+		}
 
 		m_target = oldTarget;
 	}

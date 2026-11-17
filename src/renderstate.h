@@ -52,7 +52,9 @@ struct sRenderState {
 
 // SIZE 0x14
 struct sRenderStateNode {
-	sRenderStateNode(); // 0x4abea0: default state, constructed by the material list
+	// Inline; the out-of-line copy is the element constructor of the material list's node array (iterator).
+	// FUNCTION: LEGORACERS2 0x4abea0
+	sRenderStateNode() {}
 
 	sRenderState m_state;     // 0x00
 	sRenderStateNode* m_next; // 0x10
