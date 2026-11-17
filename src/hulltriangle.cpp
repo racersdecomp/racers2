@@ -809,11 +809,18 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 	return !p_out[1].FUN_0050d770(A2, &e12, (e12a1 * p_box->m_half.m_x) + (e12a0 * p_box->m_half.m_y), &rel, &f01);
 }
 
+// The dot product in x, z, y order (file-local inline; 0x50cba0's face test).
+static inline float FUN_inline_DotXZY(const sVec3& p_a, const sVec3& p_b)
+{
+	return (p_a.m_x * p_b.m_x + p_a.m_z * p_b.m_z) + p_a.m_y * p_b.m_y;
+}
+
 // The least penetration axis of the box and the triangle: returns the axis (pointing from the box
 // into the triangle), its depth and which of the 13 candidates it is (0 face, 1-3 box axes, 4-12 edges).
 // FUNCTION: LEGORACERS2 0x50cba0
 int sHullTriangle::FUN_0050cba0(cUnk0x505300* p_box, float* p_axis, float* p_depth, int* p_index)
 {
+	float x;
 	sSatAxis axes[13];
 	if (!FUN_0050cdb0(p_box, axes)) {
 		return 0;
@@ -825,8 +832,9 @@ int sHullTriangle::FUN_0050cba0(cUnk0x505300* p_box, float* p_axis, float* p_dep
 	*p_depth = 10000000.0f;
 	for (i = 0; i < 4; i++, a++) {
 		float sum = a->m_max + a->m_radius;
+		x = a->m_radius; // match-only: dead store; one `x` shared with loop 2 (lastmile merge_locals, 98.8 -> 100)
 		float diff = a->m_radius - a->m_min;
-		if ((a->m_axis.m_x * m_normal.m_x + a->m_axis.m_z * m_normal.m_z) + a->m_axis.m_y * m_normal.m_y > 0.0f) {
+		if (FUN_inline_DotXZY(a->m_axis, m_normal) > 0.0f) {
 			if (sum < *p_depth - 0.01f) {
 				*p_index = i;
 				*p_depth = sum;
@@ -844,7 +852,7 @@ int sHullTriangle::FUN_0050cba0(cUnk0x505300* p_box, float* p_axis, float* p_dep
 		float diff = a->m_radius - a->m_min;
 		float z = a->m_axis.m_z;
 		float y = a->m_axis.m_y;
-		float x = a->m_axis.m_x;
+		x = a->m_axis.m_x;
 		float lenSq = (z * z + x * x) + y * y;
 		if (lenSq >= 0.0000001f) {
 			float inv = 1.0f / sqrtf(lenSq);
