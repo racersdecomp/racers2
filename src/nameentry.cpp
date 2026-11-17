@@ -91,14 +91,14 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 	m_wrap = p_wrap;
 
 	sMenuTextDesc desc;
+	desc.m_color = 0xffffffff;
 	desc.m_flags = 0;
+	desc.m_scale = 1.0f;
 	desc.m_speed = 0;
 	desc.m_viewport = 0;
 	desc.m_clip[0] = sVec2(0.0f, 0.0f);
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_font = m_font;
-	desc.m_color = 0xffffffff;
-	desc.m_scale = 1.0f;
 	desc.m_layer = 9;
 
 	int i;
