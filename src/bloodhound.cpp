@@ -311,12 +311,10 @@ int cBloodhound::VTable0x18(float p_time)
 		}
 		return 1;
 	}
-	cGeneralMobile* kart;
 	switch (m_unk0x188) {
 	case 1: {
-		kart = BhField<cGeneralMobile*>(m_unk0x190, 0x1e8);
-		sVec3 pos = *kart->GetPos();
-		sQuat rot = *kart->GetRot();
+		sVec3 pos = *BhField<cGeneralMobile*>(m_unk0x190, 0x1e8)->GetPos();
+		sQuat rot = *BhField<cGeneralMobile*>(m_unk0x190, 0x1e8)->GetRot();
 		pos.m_x = pos.m_x + m_unk0x1dc.m_x;
 		pos.m_y = pos.m_y + m_unk0x1dc.m_y;
 		pos.m_z = pos.m_z + m_unk0x1dc.m_z;
@@ -324,8 +322,7 @@ int cBloodhound::VTable0x18(float p_time)
 		SetRot(&rot);
 		m_matrix.FUN_004a4d30(&m_rot);
 		m_unk0x1d8 = g_unk0x533570;
-		cBhAIManager* ai = BhField<cBhAIManager*>(g_unk0x554474, 0x68);
-		sBhAIEntity* entity = ai->FUN_004b61f0(BhField<cObject*>(m_unk0x190, 0x1e8));
+		sBhAIEntity* entity = BhField<cBhAIManager*>(g_unk0x554474, 0x68)->FUN_004b61f0(BhField<cObject*>(m_unk0x190, 0x1e8));
 		m_unk0x4c4 = entity->m_unk0x68;
 		m_unk0x4c8 = entity->m_unk0x6c;
 		m_unk0x188 = 2;
@@ -341,13 +338,12 @@ int cBloodhound::VTable0x18(float p_time)
 			float level = m_unk0x1ec;
 			m_unk0x4e8->VTable0x18(level, level);
 		}
-		if (m_unk0x1d8 > 0.0f) {
-			m_unk0x1d8 = g_unk0x573228 * p_time + m_unk0x1d8;
-		} else {
+		if (!(m_unk0x1d8 > 0.0f)) {
 			m_unk0x1d8 = 0;
+		} else {
+			m_unk0x1d8 = g_unk0x573228 * p_time + m_unk0x1d8;
 		}
-		kart = BhField<cGeneralMobile*>(m_unk0x190, 0x1e8);
-		SetRot(kart->GetRot());
+		SetRot(BhField<cGeneralMobile*>(m_unk0x190, 0x1e8)->GetRot());
 		m_matrix.FUN_004a4d30(&m_rot);
 		m_unk0x1d4 = p_time + m_unk0x1d4;
 		if (m_unk0x1d4 > g_unk0x53356c) {
@@ -518,19 +514,24 @@ void cBloodhound::FUN_004aa790()
 			float* table = &m_unk0x194[2];
 			for (i = 0; i < 8; i++, table++, quad++) {
 				sVec3 a;
+				a.m_y = table[0];
 				a.m_x = table[-2];
-				a.m_y = g_unk0x5736f8.m_y + table[0];
+				a.m_y = g_unk0x5736f8.m_y + a.m_y;
 				a.m_z = g_unk0x5736f8.m_z;
 				sVec3 b = a;
 				b.m_x = 0.0f;
 				b.m_y = g_unk0x5736f8.m_y;
 				b.m_z -= m_unk0x1f0 * 3.0f;
-				sMatrix33 m1;
-				m1.FUN_004a4d30(&rot);
-				a.FUN_004a4e00(m1);
-				sMatrix33 m2;
-				m2.FUN_004a4d30(&rot);
-				b.FUN_004a4e00(m2);
+				{
+					sMatrix33 m1;
+					m1.FUN_004a4d30(&rot);
+					a.FUN_004a4e00(m1);
+				}
+				{
+					sMatrix33 m2;
+					m2.FUN_004a4d30(&rot);
+					b.FUN_004a4e00(m2);
+				}
 				a += pos;
 				quad->m_v[0].m_col = *(unsigned int*) cb;
 				quad->m_v[1].m_col = *(unsigned int*) cb;
@@ -555,7 +556,8 @@ void cBloodhound::FUN_004aa790()
 			}
 
 			for (i = 0; i < 8; i++) {
-				FUN_inline_EffectView()->m_unk0x7c->VTable0x00(3, 0, &m_unk0x1f8[i], 100);
+				cUnk0x549dfcEffectView* view = FUN_inline_EffectView();
+				view->m_unk0x7c->VTable0x00(3, 0, &m_unk0x1f8[i], 100);
 			}
 		}
 

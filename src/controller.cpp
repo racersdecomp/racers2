@@ -247,7 +247,8 @@ void cUnk0x54a330::FUN_004b8040(void* p_owner, int p_device, int p_record, int p
 			}
 		}
 		else {
-			unsigned char keys[14] = {0x2c, 0x2d, 0x27, 0x28, 0x34, 2, 3, 4};
+			unsigned char axisKeys[2] = {0x2c, 0x2d};
+			unsigned char buttonKeys[12] = {0x27, 0x28, 0x34, 2, 3, 4};
 
 			for (i = 0; i < 2; i++) {
 				axes[i].m_target = (i & 1) ? 2 : 1;
@@ -255,7 +256,7 @@ void cUnk0x54a330::FUN_004b8040(void* p_owner, int p_device, int p_record, int p
 				axes[i].m_deviceType = 1;
 				axes[i].m_deviceId = 0;
 				axes[i].m_inputType = 6;
-				axes[i].m_inputIndex = keys[i];
+				axes[i].m_inputIndex = axisKeys[i];
 			}
 
 			for (i = 0; i < 12; i++) {
@@ -264,7 +265,7 @@ void cUnk0x54a330::FUN_004b8040(void* p_owner, int p_device, int p_record, int p
 				buttons[i].m_deviceType = 1;
 				buttons[i].m_deviceId = 0;
 				buttons[i].m_inputType = 6;
-				buttons[i].m_inputIndex = keys[i + 2];
+				buttons[i].m_inputIndex = buttonKeys[i];
 			}
 		}
 

@@ -233,7 +233,7 @@ int cShockwave::VTable0x18(float p_time)
 				((cUnk0x4731f0*) g_unk0x55449c->m_unk0x64)->FUN_00474120(0xffffff00, (sVec3*) &pos, 2.0f, 500.0f);
 				m_sparks.VTable0x10();
 				m_unk0x6b4->VTable0x34();
-				return 1;
+				break;
 			}
 
 			break;
@@ -261,7 +261,7 @@ int cShockwave::VTable0x18(float p_time)
 			m_unk0x6a4 = p_time + m_unk0x6a4;
 			if (m_unk0x6a4 >= g_unk0x533ab0) {
 				VTable0x60();
-				return 1;
+				break;
 			}
 
 			break;
