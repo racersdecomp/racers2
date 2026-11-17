@@ -397,36 +397,34 @@ void cBonusAIObject::FUN_004557a0()
 // FUNCTION: LEGORACERS2 0x455900
 void cBonusAIObject::VTable0x60()
 {
-	sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	sVec3 pos;
+	pos.m_x = 0.0f;
+	pos.m_y = 0.0f;
+	pos.m_z = 0.0f;
 	sQuat rot;
-	rot.m_x = 0.0f;
-	rot.m_y = 0.0f;
-	rot.m_z = 0.0f;
+	*(sVec3*) &rot = pos;
 	rot.m_w = 1.0f;
-	sVec3 up;
-	up.m_x = 0.0f;
-	up.m_y = 1.0f;
-	up.m_z = 0.0f;
-	sVec3 none = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	sBonusAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];
 	m_unk0x1fc = node->m_pos;
 	m_unk0x1fc.m_y += 2.0f;
-	m_unk0x208.FUN_004a5850(node->m_dir, none, up, 0);
-	zero = m_unk0x1fc;
+	sVec3 dir = node->m_dir;
+	m_unk0x208.FUN_004a5850(dir, sVec3C(0.0f, 0.0f, 0.0f), sVec3C(0.0f, 1.0f, 0.0f), 0);
+	pos = m_unk0x1fc;
 	rot = m_unk0x208;
 	cBonusAICar* car = m_unk0x58;
 	if ((char) (car->m_flags >> 13) != 3) {
-		m_unk0x58->m_body.VTable0x20(&zero);
+		m_unk0x58->m_body.VTable0x20(&pos);
 		m_unk0x58->m_body.VTable0x24(&rot);
 		m_unk0x58->m_body.VTable0x4c();
 	}
 	else {
-		car->m_unk0x1bc->VTable0x5c(&zero, 0);
+		car->m_unk0x1bc->VTable0x5c(&pos, 0);
 		car->m_unk0x1bc->VTable0x60((sVec3*) &rot, 0);
-		car->m_body.VTable0x20(&zero);
+		car->m_body.VTable0x20(&pos);
 		car->m_body.VTable0x24(&rot);
 		car->VTable0x54(g_unk0x5790d0 * 4.0f);
 	}
+
 	m_unk0x260 = 1;
 	m_unk0x26c = 0;
 	m_unk0x5c.SetBit0(0);
