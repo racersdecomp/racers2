@@ -595,8 +595,7 @@ int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c
 	char name[0x8c];
 	int len = strlen(p_name);
 	int load = m_unk0xb0 != 1;
-	int size = len + 1;
-	FUN_inline_Memcpy(name, p_name, size);
+	FUN_inline_Memcpy(name, p_name, len + 1);
 	_strupr(name);
 	char* ext = name + len - 4;
 	if (ext < name) {
@@ -622,7 +621,7 @@ int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c
 	}
 
 	if (VTable0x178() == 1) {
-		int i = strlen(name) - 1;
+		int i = strlen(name);
 		while (i >= 0 && name[i] != '\\') {
 			i--;
 		}
@@ -632,7 +631,7 @@ int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c
 		char* mip = name + strlen(name) - 4;
 		strcpy(mip, ".MIP");
 		if (cFile::FUN_004a2300(name) == 0) {
-			FUN_inline_Memcpy(name, p_name, size);
+			FUN_inline_Memcpy(name, p_name, len + 1);
 		}
 		else {
 			strcpy(mip, ".tga");
@@ -864,9 +863,7 @@ void cUnk0x549dfcView::FUN_004c14f0(int p_flag)
 // FUNCTION: LEGORACERS2 0x4c1540
 void cUnk0x549dfcView::FUN_004c1540(sModelResources* p_resources, int p_value)
 {
-	char** suffix = g_unk0x54a524;
-	int* out = m_unk0x4e0;
-	do {
+	for (int k = 0; k < 6; k++) {
 		int i;
 		for (i = 0; i < p_resources->m_count0; i++) {
 			cTextureObject* texture = VTable0x114(p_resources->FUN_004a97e0(i));
@@ -874,15 +871,14 @@ void cUnk0x549dfcView::FUN_004c1540(sModelResources* p_resources, int p_value)
 				int len = strlen(texture->m_name);
 				char* end = texture->m_name + len;
 				if (len > 7) {
-					int j = 0;
-					do {
-						if (end[j - 7] != (*suffix)[j]) {
+					int j;
+					for (j = 0; j < 4; j++) {
+						if (end[j - 7] != g_unk0x54a524[k][j]) {
 							break;
 						}
-						j++;
-					} while (j < 4);
+					}
 					if (j == 4) {
-						*out = p_resources->FUN_004a97e0(i);
+						m_unk0x4e0[k] = p_resources->FUN_004a97e0(i);
 						break;
 					}
 				}
@@ -892,9 +888,7 @@ void cUnk0x549dfcView::FUN_004c1540(sModelResources* p_resources, int p_value)
 			m_unk0x4dc = 0;
 			return;
 		}
-		suffix++;
-		out++;
-	} while (suffix < g_unk0x54a524 + 6);
+	}
 	m_unk0x4dc = 1;
 	m_unk0x4f8 = p_value;
 }

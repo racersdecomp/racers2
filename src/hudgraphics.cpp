@@ -796,14 +796,14 @@ void cGmObj0x90::FUN_00435a30(unsigned int p_idx)
 {
 	sFileName name;
 	FUN_00435970(name.m_name, p_idx);
-	unsigned char x = (p_idx & 1) << 7;
-	unsigned char y = (((int) (p_idx & 3) >> 1) & 1) << 7;
-	sHudSprite* sprite = &m_s[p_idx];
-	sprite->m_tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
-	sprite->m_uv[0].m_x = ((float) x + 0.49f) * (1.0f / 256.0f);
-	sprite->m_uv[0].m_y = 1.0f - ((float) y + 0.49f) * (1.0f / 256.0f);
-	sprite->m_uv[1].m_x = ((float) (unsigned char) (x + 0x7f) - 0.49f) * (1.0f / 256.0f);
-	sprite->m_uv[1].m_y = 1.0f - ((float) (unsigned char) (y + 0x7f) - 0.49f) * (1.0f / 256.0f);
+	int t = p_idx & 3;
+	unsigned char x = (t & 1) * 0x80;
+	unsigned char y = ((t >> 1) & 1) * 0x80;
+	m_s[p_idx].m_tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
+	m_s[p_idx].m_uv[0].m_x = ((float) x + 0.49f) * (1.0f / 256.0f);
+	m_s[p_idx].m_uv[0].m_y = 1.0f - ((float) y + 0.49f) * (1.0f / 256.0f);
+	m_s[p_idx].m_uv[1].m_x = ((float) (unsigned char) (x + 0x7f) - 0.49f) * (1.0f / 256.0f);
+	m_s[p_idx].m_uv[1].m_y = 1.0f - ((float) (unsigned char) (y + 0x7f) - 0.49f) * (1.0f / 256.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x435b40

@@ -834,6 +834,16 @@ void cRain::VTable0x10()
 	}
 }
 
+// A vector built in place (sVec3 is an aggregate).
+struct sRainVec3C : public sVec3 {
+	sRainVec3C(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x46d3c0
 void cRain::FUN_0046d3c0()
 {
@@ -845,25 +855,13 @@ void cRain::FUN_0046d3c0()
 		m_outside = g_unk0x5544bc->FUN_0043d830(m_owner);
 	}
 
-	if (m_outside == 0) {
-		m_intensity = 0.0f;
-	}
-	else {
-		m_intensity = 1.0f;
-	}
+	m_intensity = (m_outside == 0) ? 0.0f : 1.0f;
 
 	sVec3* drop = m_drops;
 	for (i = 0; i < m_numDrops; i++, drop++) {
-		float rz = FUN_inline_Rand() - 1.0f;
-		float z = rz - 0.5f;
-		float y = (FUN_inline_Rand() - 1.0f) - 0.5f;
-		float x = (FUN_inline_Rand() - 1.0f) - 0.5f;
-		drop->m_x = m_pos.m_x;
-		drop->m_y = m_pos.m_y;
-		drop->m_z = m_pos.m_z;
-		drop->m_x = x * 20.0f + drop->m_x;
-		drop->m_y = y * 20.0f + drop->m_y;
-		drop->m_z = z * 20.0f + drop->m_z;
+		sRainVec3C r(FUN_inline_Rand(), FUN_inline_Rand(), FUN_inline_Rand());
+		*drop = m_pos;
+		*drop += sRainVec3C((r.m_x - 1.0f - 0.5f) * 20.0f, (r.m_y - 1.0f - 0.5f) * 20.0f, (r.m_z - 1.0f - 0.5f) * 20.0f);
 	}
 }
 

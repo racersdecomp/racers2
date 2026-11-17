@@ -147,6 +147,17 @@ struct sSplineColour {
 extern sVec3Init g_unk0x6e4e20;
 extern sVec3Init g_unk0x6e4e58;
 
+// The spline points as the constructor allocates them: new[] of an inline default constructor (the orig's
+// null test + `xor eax, eax` arm and the `i <= count - 1` loop are the vector-new expansion).
+struct sSplinePointNew : public sSplinePoint {
+	sSplinePointNew()
+	{
+		m_pos = g_unk0x6e4e20;
+		m_up = g_unk0x6e4e58;
+		m_flags = 0;
+	}
+};
+
 // GLOBAL: LEGORACERS2 0x67b7a8
 cSplineFactory g_splineFactory = cSplineFactory("cSpline");
 
@@ -193,28 +204,16 @@ cObject* cSplineFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4d0c80
-cSpline::cSpline(sObjectDesc* p_desc) : cObject(7, p_desc, 0)
+cSpline::cSpline(sObjectDesc* p_desc)
+	: cObject(7, p_desc, 0), m_points(0), m_closed(((sSplineDescView*) p_desc)->m_closed),
+	  m_count(((sSplineDescView*) p_desc)->m_count), m_tension(((sSplineDescView*) p_desc)->m_tension),
+	  m_unk0x6c(m_unk0x70 = -1), m_model(0) // match-only: chained -1 gives the orig's 0x70-then-0x6c store order
 {
+	// members in the init list: the orig stores the vptr after them
 	sSplineDescView* desc = (sSplineDescView*) p_desc;
-	m_points = 0;
-	m_closed = desc->m_closed;
-	int count = desc->m_count;
-	m_count = count;
-	m_unk0x70 = -1;
-	m_unk0x6c = -1;
-	m_tension = desc->m_tension;
-	m_model = 0;
+	int count = m_count;
 
-	sSplinePoint* points = (sSplinePoint*) operator new(count << 5);
-	if (points) {
-		for (int i = 0; i <= count - 1; i++) {
-			points[i].m_pos = g_unk0x6e4e20;
-			points[i].m_up = g_unk0x6e4e58;
-			points[i].m_flags = 0;
-		}
-	}
-
-	m_points = points;
+	m_points = new sSplinePointNew[count];
 	m_basis = new cSplineBasis(3, m_tension);
 	for (int i = 0; i < m_count; i++) {
 		m_points[i] = desc->m_points[i];
@@ -748,90 +747,82 @@ float cSpline::FUN_004d1aa0(int p_index, float p_t, float p_t0, int p_store)
 float cSpline::FUN_004d1d90(sVec3* p_out, float p_distance, int* p_index)
 {
 	float dist = p_distance;
-	if (p_distance <= m_length) {
-		if (p_distance < 0.0f) {
-			if (m_closed == 0) {
-				dist = 0.0f;
-			}
-			else {
-				dist = p_distance + m_length;
-			}
+	if (dist > m_length) {
+		if (m_closed) {
+			dist -= m_length;
+		}
+		else {
+			dist = m_length;
 		}
 	}
-	else if (m_closed == 0) {
-		dist = m_length;
-	}
-	else {
-		dist = p_distance - m_length;
+	else if (dist < 0.0f) {
+		if (m_closed) {
+			dist += m_length;
+		}
+		else {
+			dist = 0.0f;
+		}
 	}
 
 	int count = m_count;
+	float acc = 0.0f;
 	int index = 0;
 	if (m_closed == 0) {
 		count--;
 	}
 
-	float start = p_distance;
-	if (0.0f <= dist) {
-		float* length = &m_points[0].m_length;
-		float acc = 0.0f;
-		float segment;
-		do {
-			start = acc;
-			segment = *length;
-			index++;
-			length += 8;
-			if (index == count) {
-				break;
-			}
-
-			acc = start + segment;
-		} while (start + segment <= dist);
+	// The start of the found segment lives in p_distance: when the search is skipped the original
+	// subtracts the parameter itself.
+	while (acc <= dist) {
+		p_distance = acc;
+		acc += m_points[index].m_length;
+		index++;
+		if (index == count) {
+			break;
+		}
 	}
 
-	dist = dist - start;
+	dist = dist - p_distance;
 	index--;
 	float invLength = 1.0f / m_points[index].m_length;
 	float t = invLength * dist;
 	float got = dist;
+	float error = 0.0f;
 	float high = dist + 0.01f;
-	float previous = 0.0f;
-	float older = 0.0f;
-	int iteration = 0;
-	while (1) {
-		float error = (float) (dist - got);
+	float previous;
+	float older;
+	for (int iteration = 0; iteration < 6; iteration++) {
+		previous = error;
+		error = dist - got;
 		float next;
 		if (iteration < 2) {
 			next = error * invLength + t;
-		}
-		else if (error == previous) {
-			next = (older + t) * 0.5f;
+			older = t;
 		}
 		else {
-			float ratio = error / previous;
-			next = (t - ratio * older) / (1.0f - ratio);
+			if (error == previous) {
+				next = (older + t) * 0.5f;
+			}
+			else {
+				float ratio = error / previous;
+				next = (t - ratio * older) / (1.0f - ratio);
+			}
+
+			older = t;
 		}
 
-		older = t;
 		t = next;
 		if (t < 0.0f) {
 			t = 0.0f;
 		}
-		else if (1.0f < t) {
+		else if (t > 1.0f) {
 			t = 1.0f;
 		}
 
 		got = FUN_004d1aa0(index, t, 0.0f, 0);
-		if (got <= high && dist - 0.01f <= got) {
+		if (got <= high && got >= dist - 0.01f) {
 			break;
 		}
-
-		iteration++;
-		if (iteration > 5) {
-			break;
-		}
-
-		previous = error;
 	}
 
 	FUN_004d0f60(p_out, index, t);

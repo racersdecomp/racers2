@@ -251,16 +251,16 @@ cModel* cCarBuilderBrick::FUN_004037e0()
 void cCarBuilderBrick::FUN_004037f0(const sVec3* p_delta)
 {
 	cUnk0x54* base = (cUnk0x54*) ((char*) this + 0x58);
-	sVec3 target = *base->VTable0x14();
+	sVec3 target = *base->GetPos();
 	target += *p_delta;
-	base->VTable0x20(&target);
+	base->SetPos(&target);
 }
 
 // FUNCTION: LEGORACERS2 0x403850
 void cCarBuilderBrick::FUN_00403850(const sVec3* p_pos)
 {
 	cUnk0x54* base = (cUnk0x54*) ((char*) this + 0x58);
-	base->VTable0x20((sVec3*) p_pos);
+	base->SetPos((sVec3*) p_pos);
 }
 
 // FUNCTION: LEGORACERS2 0x403f90

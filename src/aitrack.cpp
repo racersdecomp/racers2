@@ -1254,7 +1254,7 @@ void cAIAgent::FUN_004b6fa0()
 		cUnk0x54* body = object->m_unk0x54;
 		if (body && (unsigned char) (object->m_flags >> 13) != 1 && object->m_unk0x48 && body != carBody &&
 			(cUnk0x54*) body->VTable0x28() != carBody) {
-			sVec3 d = *body->VTable0x14();
+			sVec3 d = *body->GetPos();
 			d -= carPos;
 			float distSq = d.FUN_inline_LengthSqZyx();
 			if (distSq <= m_radiusSq) {
@@ -1284,7 +1284,7 @@ void cAIAgent::FUN_004b6fa0()
 	if (count > 0) {
 		sAINear* e = m_near;
 		do {
-			sVec3 d = *e->m_body->VTable0x14();
+			sVec3 d = *e->m_body->GetPos();
 			d -= carPos;
 			if (d.m_x == 0.0f && d.m_z == 0.0f) {
 				e->m_dot = 0.0f;

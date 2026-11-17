@@ -26,28 +26,20 @@ struct sUnk0x535398Desc {
 	sVec3 m_unk0x2c;            // 0x2c
 };
 
-// Physical body derived from cUnk0x54 (constructor 0x4a6070, vtable 0x535398, 0x128 bytes).
-// Declared independently of cUnk0x54 because the stubs.h declaration of cUnk0x54 does not have the
-// right signatures (slots 5 - 9 return / take pointers, slot 18 is the virtual destructor). The
-// inline functions are the copies at 0x42f190 - 0x42f350, which the camera constructor inlines.
-// cObject::m_unk0x54 of other objects points at bodies like this one. A body can be attached to
-// a parent body (m_unk0xa4, set by cUnk0x54::FUN_004a6bb0): then it has no motion of its own, its
-// position / rotation are relative to the parent and GetPos / GetMatrix / GetRot compute the
-// world values into function statics.
+// Physical body derived from cUnk0x54 (constructor 0x4a6070, vtable 0x535398, 0x128 bytes): the
+// constructor inlines cUnk0x54's (stores 0x531c3c, then 0x535398), and the derived vtables keep
+// cUnk0x54's slot 0x0c (0x4a6460). The inline functions are the copies at 0x42f190 - 0x42f350,
+// which the camera constructor inlines. cObject::m_unk0x54 of other objects points at bodies like
+// this one. A body can be attached to a parent body (m_unk0xa4, set by cUnk0x54::FUN_004a6bb0):
+// then it has no motion of its own, its position / rotation are relative to the parent and
+// GetPos / GetMatrix / GetRot compute the world values into function statics.
 // SIZE 0x128
-class cMobileBody {
+class cMobileBody : public cUnk0x54 {
 public:
 	cMobileBody(cObject* p_owner, sUnk0x535398Desc* p_desc); // 0x4a6070
 
 	virtual int VTable0x00(int p_a);                 // 0x00: 0x42f210
 	virtual int VTable0x04();                        // 0x04: 0x42f230
-	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	virtual int Body0x08() { return 1; }             // 0x08: 0x403920 (named apart from cObject::VTable0x08 so a subclass can override only one)
-	// Callers (0x4402b0, 0x445990, 0x44b3d0, 0x451640) pass (out buffer, const sVec3* point, 1.0f);
-	// the base version ignores both arguments. Hidden out pointer first, ret 0xc, eax not used.
-	virtual sSurface VTable0x0c(int p_a, int p_b);   // 0x0c: 0x4a6460, returns a copy of the surface m_unk0x58
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void VTable0x10(int p_a) {}             // 0x10: 0x403930
 	// FUNCTION: LEGORACERS2 0x42f2b0
 	virtual sVec3* GetPos()                          // 0x14: 0x42f2b0
 	{
@@ -93,17 +85,10 @@ public:
 			FUN_004a7130(p_rot);
 		}
 	}
-	virtual int VTable0x28();                        // 0x28: 0x496120, returns the body to take the angular velocity from (this)
-	// Same name as cObject's slot 8 so that one override (cCamera::VTable0x20) covers both.
-	virtual int VTable0x20();                        // 0x2c: 0x403910
-	// Same name as cObject's slot 9 (cGeneralMobile overrides both with one function).
-	virtual int VTable0x24();                        // 0x30: 0x403910
-	// FUNCTION: LEGORACERS2 0x403900 FOLDED
-	virtual int VTable0x34(struct sContact* p_contact) { return 0; } // 0x34: 0x403900, collision response (collisiongrid.h)
-	// FUNCTION: LEGORACERS2 0x403930 FOLDED
-	virtual void VTable0x38(int p_a) {}             // 0x38: 0x403930
-	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
-	virtual void Body0x3c(int p_a, int p_b) {}       // 0x3c: 0x4038e0 (named apart from cObject::VTable0x3c so a subclass can override only one)
+	// Inline: the original's slot is 0x496120, the folded copy of `return m_unk0xa4` shared with
+	// cGameManager::FUN_00496120 (bonuspickup.cpp).
+	// FUNCTION: LEGORACERS2 0x496120 FOLDED
+	virtual int VTable0x28() { return (int) m_unk0xa4; } // 0x28: 0x496120, the parent body
 	// FUNCTION: LEGORACERS2 0x42f190
 	virtual void FUN_0042f190()                      // 0x40: 0x42f190, store the current state
 	{
@@ -133,18 +118,6 @@ public:
 	sVec3* FUN_inline_GetPos() { return !m_unk0xa4 ? &m_pos : FUN_004a6e00(); }
 	sQuat* FUN_inline_GetRot() { return !m_unk0xa4 ? &m_rot : FUN_004a7040(); }
 
-	cObject* m_owner;                   // 0x04
-	int m_unk0x08;                      // 0x08
-	union {
-		unsigned int m_unk0x0c;         // 0x0c bit 0: fixed (infinite mass), bit 1: may fall asleep
-		sUnk0x54Flags m_unk0x0cBits;    // 0x0c the same bits as bit fields
-	};
-	sQuat m_rot;                        // 0x10
-	sVec3 m_pos;                        // 0x20
-	sMatrix33 m_matrix;                 // 0x2c
-	float m_unk0x50;                    // 0x50
-	float m_unk0x54;                    // 0x54
-	float m_unk0x58;                    // 0x58 surface index (read as an int)
 	sVec3 m_unk0x5c;                    // 0x5c position stored by VTable0x40
 	sQuat m_unk0x68;                    // 0x68 rotation stored by VTable0x40
 	sUnk0x535398Desc* m_unk0x78;        // 0x78 the description

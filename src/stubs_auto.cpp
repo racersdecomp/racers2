@@ -23,7 +23,6 @@
 #include "inputtail.h"
 #include "joystick.h"
 #include "maths.h"
-#include "mobilebody.h"
 #include "pickup.h"
 #include "skeleton.h"
 #include "slizerdisk.h"
@@ -220,18 +219,6 @@ void cLR2App::VTable0x44()
 // autostub: ?VTable0x48@cLR2App@@UAEXXZ
 void cLR2App::VTable0x48()
 {
-}
-
-// autostub: ?VTable0x20@cMobileBody@@UAEHXZ
-int cMobileBody::VTable0x20()
-{
-	return 0;
-}
-
-// autostub: ?VTable0x24@cMobileBody@@UAEHXZ
-int cMobileBody::VTable0x24()
-{
-	return 0;
 }
 
 // autostub: ?VTable0x54@cPickup@@UAEMXZ - not annotated (tools/stub_addresses.txt)
