@@ -64,28 +64,41 @@ struct sD3DIndexBufferFlags {
 	unsigned int m_bit4 : 1;
 };
 
-// The data half of an index buffer: the part that vtable 0x53551c (a base class whose other six slots
-// are pure virtual) knows about. 0x4ab560 is its destructor body, which sD3DIndexBuffer's
-// destructor (inlined in cDisplay::FUN_004ab470) also contains.
+// The data half of an index buffer, 0x18 bytes: the base class of sD3DIndexBuffer, vtable 0x53551c
+// (slot 0 frees owned data, the other six slots are pure virtual). Evidence: sD3DIndexBuffer's inlined
+// destructor in cDisplay::FUN_004ab470 stores 0x535538, runs its own release, then stores 0x53551c and
+// runs this class's release (0x4ab560's body); the constructor 0x4abe30 clears m_type (+0x08) first.
+// The slots carry sD3DIndexBuffer's names and signatures so that its functions override them.
+// VTABLE: LEGORACERS2 0x53551c
 class cIndexBufferBase {
 public:
-	virtual void FUN_004ab560();
-	virtual void VTable0x04() = 0;
-	virtual void VTable0x08() = 0;
-	virtual void VTable0x0c() = 0;
-	virtual void VTable0x10() = 0;
+	cIndexBufferBase() : m_type(0) {}
+
+	virtual void VTable0x00();                                          // 0x4ab560: free owned data
+	virtual int VTable0x04(int p_start, int p_count, int p_unused) = 0; // lock
+	virtual void VTable0x08(int p_mode, int p_unused) = 0;              // unlock
+	virtual void VTable0x0c(unsigned int p_flag) = 0;
+	virtual void FUN_004e9fa0(int p_a) = 0;
 	virtual void VTable0x14() = 0;
-	virtual void VTable0x18() = 0;
+	virtual void* VTable0x18() = 0;
 
 	int m_count;      // 0x04
 	int m_type;       // 0x08 1: m_data is heap memory owned by the object
 	void* m_unk0x0c;  // 0x0c
 	void* m_data;     // 0x10
+	void* m_unk0x14;  // 0x14 end of the data written so far
+
+	// match-only: unused accessors that keep the file-wide symbol counter (G10) of the units including this header
+	// where it was before the base existed (fscore pad scan 0-9: only 1-3 keep 0x446790 mech.cpp at 100 and only 3-9
+	// keep 0x450e70 minifig.cpp at 100).
+	int FUN_inline_GetCount() { return m_count; }
+	int FUN_inline_GetType() { return m_type; }
+	void* FUN_inline_GetData() { return m_data; }
 };
 
 // One Direct3D index buffer, 0x30 bytes. Only some members are known.
 // VTABLE: LEGORACERS2 0x535538
-class sD3DIndexBuffer {
+class sD3DIndexBuffer : public cIndexBufferBase {
 public:
 	sD3DIndexBuffer(); // 0x4abe30, called from the display's constructor
 
@@ -101,11 +114,6 @@ public:
 	void FUN_004e9f20();
 	void FUN_004e9f40();
 
-	int m_count;                       // 0x04
-	int m_type;                        // 0x08
-	void* m_unk0x0c;                   // 0x0c
-	void* m_data;                      // 0x10
-	void* m_unk0x14;                   // 0x14 end of the data written so far
 	IDirect3DIndexBuffer8* m_buffer;   // 0x18
 	void* m_saved;                     // 0x1c m_data while the buffer is locked
 	sD3DAlloc* m_alloc;                // 0x20

@@ -123,7 +123,7 @@ void cDisplay::FUN_004ab470()
 }
 
 // FUNCTION: LEGORACERS2 0x4ab560
-void cIndexBufferBase::FUN_004ab560()
+void cIndexBufferBase::VTable0x00()
 {
 	if (m_type == 1 && m_data) {
 		cMemManager* manager = cMemManager::GetInstance();
@@ -440,7 +440,6 @@ cVertexBuffer::cVertexBuffer()
 // FUNCTION: LEGORACERS2 0x4abe30
 sD3DIndexBuffer::sD3DIndexBuffer()
 {
-	m_type = 0;
 	m_buffer = 0;
 	m_alloc = 0;
 	m_flagsRaw &= 0xffffff98;
