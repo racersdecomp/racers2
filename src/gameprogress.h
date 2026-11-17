@@ -10,9 +10,6 @@
 // per-player records, the unlock bit sets and the career state, with a backup copy of the whole
 // 0x1e34 byte block that is restored by FUN_00411690. All names here are guesses from behaviour.
 
-// match-only (G10): symbol-count padding, keeps 0x428650 on its best code class.
-enum { G10_PAD_GP0, G10_PAD_GP1, G10_PAD_GP2, G10_PAD_GP3, G10_PAD_GP4, G10_PAD_GP5, G10_PAD_GP6, G10_PAD_GP7, G10_PAD_GP8, G10_PAD_GP9, G10_PAD_GP10, G10_PAD_GP11, G10_PAD_GP12, G10_PAD_GP13, G10_PAD_GP14, G10_PAD_GP15, G10_PAD_GP16, G10_PAD_GP17, G10_PAD_GP18, G10_PAD_GP19, G10_PAD_GP20, G10_PAD_GP21, G10_PAD_GP22, G10_PAD_GP23, G10_PAD_GP24, G10_PAD_GP25, G10_PAD_GP26, G10_PAD_GP27, G10_PAD_GP28, G10_PAD_GP29, G10_PAD_GP30, G10_PAD_GP31, G10_PAD_GP32, G10_PAD_GP33, G10_PAD_GP34, G10_PAD_GP35, G10_PAD_GP36, G10_PAD_GP37, G10_PAD_GP38, G10_PAD_GP39, G10_PAD_GP40 };
-
 // Bit sets of the career (0x1df4). SIZE 0x08
 struct sUnlocks {
 	sUnlocks() { FUN_00410c30(); }
