@@ -572,15 +572,16 @@ void cTornado::FUN_004aa790()
 		if (m_unk0x4594 & 1) {
 			cGeneralMobile* kart = TorField<cGeneralMobile*>(m_unk0x190, 0x1e8);
 			sVec3 base = TorField<sVec3>(kart->m_unk0x48, 0x9c);
-			pos.m_x = 0.0f;
-			pos.m_y = 0.0f;
-			pos.m_z = -3.0f;
+			sVec3 off;
+			off.m_x = 0.0f;
+			off.m_y = 0.0f;
+			off.m_z = -3.0f;
 			sMatrix33 mat;
 			mat.FUN_004a4d30(((cTorKart*) m_unk0x190)->VTable0x58());
-			pos.FUN_004a4e00(mat);
-			base.m_x = pos.m_x + base.m_x;
-			base.m_y = base.m_y + pos.m_y;
-			base.m_z = base.m_z + pos.m_z;
+			off.FUN_004a4e00(mat);
+			base.m_x = off.m_x + base.m_x;
+			base.m_y = base.m_y + off.m_y;
+			base.m_z = base.m_z + off.m_z;
 			pos = base;
 		}
 		else {
@@ -601,21 +602,20 @@ void cTornado::FUN_004aa790()
 			centres.m_p[k].m_x = (float) cos(ang) * scale;
 			centres.m_p[k].m_z = (float) sin(ang) * scale;
 			centres.m_p[k].m_y = kf * m_unk0x1a4 * 0.8f;
-			centres.m_p[k].m_x = pos.m_x + centres.m_p[k].m_x;
-			centres.m_p[k].m_y = pos.m_y + centres.m_p[k].m_y;
-			centres.m_p[k].m_z = pos.m_z + centres.m_p[k].m_z;
+			centres.m_p[k] += pos;
 		}
 		float size = m_unk0x1a4;
 		int j;
 		for (k = 0; k < 8; k++) {
+			sVec3* c = &centres.m_p[k];
 			float radius = size * 0.3f;
 			size = size * 1.5f;
 			float a1 = m_unk0x1b8;
 			float a2 = m_unk0x1bc;
 			for (j = 0; j < 16; j++) {
-				rings.m_p[k][j].m_x = (float) cos(a1) * radius + centres.m_p[k].m_x;
-				rings.m_p[k][j].m_y = (float) cos(a2) * radius * 0.1f + centres.m_p[k].m_y;
-				rings.m_p[k][j].m_z = (float) sin(a1) * radius + centres.m_p[k].m_z;
+				rings.m_p[k][j].m_x = (float) cos(a1) * radius + c->m_x;
+				rings.m_p[k][j].m_y = (float) cos(a2) * radius * 0.1f + c->m_y;
+				rings.m_p[k][j].m_z = (float) sin(a1) * radius + c->m_z;
 				a1 = g_unk0x575260 + a1;
 				a2 = a2 + g_unk0x575260;
 			}
@@ -626,12 +626,17 @@ void cTornado::FUN_004aa790()
 				float lift = rad * 0.2f;
 				float step = c_pi * 0.0055555557f;
 				step = step * 15.0f;
+				int n = 0;
 				for (j = 0; j < 7; j++) {
-					whisps.m_p[k][j * 2].m_x = (float) cos(b1) * rad * 1.1f + centres.m_p[k].m_x;
-					whisps.m_p[k][j * 2].m_y = (float) cos(b2) * rad * 0.1f + centres.m_p[k].m_y;
-					whisps.m_p[k][j * 2].m_z = (float) sin(b1) * rad * 1.1f + centres.m_p[k].m_z;
-					whisps.m_p[k][j * 2 + 1] = whisps.m_p[k][j * 2];
-					whisps.m_p[k][j * 2 + 1].m_y = lift + whisps.m_p[k][j * 2 + 1].m_y;
+					sVec3& v = whisps.m_p[k][n];
+					v.m_x = (float) cos(b1) * rad * 1.1f + c->m_x;
+					v.m_y = (float) cos(b2) * rad * 0.1f + c->m_y;
+					v.m_z = (float) sin(b1) * rad * 1.1f + c->m_z;
+					n++;
+					sVec3& u = whisps.m_p[k][n];
+					u = whisps.m_p[k][n - 1];
+					u.m_y = lift + u.m_y;
+					n++;
 					b1 = step + b1;
 					b2 = step + b2;
 				}
