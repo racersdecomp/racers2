@@ -7,6 +7,7 @@ static const float c_pi = 3.1415927f;
 
 #include "engineconsts.h"
 #include "maths.h"
+#include "weapondesc.h"
 
 #include <math.h>
 
@@ -72,35 +73,12 @@ float g_unk0x5760f0 = g_unk0x52f2d0 / g_unk0x548c74;
 float g_unk0x576214 = g_unk0x52f2d0 / g_unk0x533bac;
 
 // Description of the disk object ("Weapon slizer", model "slizer disk.md2"), 0xf0 bytes; built by
-// 0x48b540. The same shape as sPickupDesc except for the two placement floats.
-struct sSlizerDiskDesc : public sGeneralMobileDesc {
-	sSlizerDiskDesc(const char* p_model)
-	{
-		m_flags = 2;
-		m_name = sName24("NoName");
-		m_parentName = sName24(g_unk0x553888);
-		m_placement.m_pos.m_x = 0.0f;
-		m_placement.m_pos.m_y = 0.0f;
-		m_placement.m_pos.m_z = 0.0f;
-		m_placement.m_rot.m_x = 0.0f;
-		m_placement.m_rot.m_y = 0.0f;
-		m_placement.m_rot.m_z = 0.0f;
-		m_placement.m_rot.m_w = 1.0f;
-		m_placement.m_unk0x1c = 0.0f;
-		m_placement.m_unk0x20 = 1.0f;
-		m_placement.m_unk0x24 = 0.0f;
-		*(float*) &m_unk0x5c[0] = 1.0f;
-		*(float*) &m_unk0x60[0] = 1.0f;
-		*(float*) &m_unk0x60[4] = 1.0f;
-		*(float*) &m_unk0x60[8] = 1.0f;
-		m_model = sFileName(p_model);
-		m_mobileFlags = 0;
-		m_name = sName24("Weapon slizer");
-	}
-};
-
+// 0x48b540 (descinit.h). The same shape as sPickupDesc except for the two placement floats.
 // GLOBAL: LEGORACERS2 0x576490
-sSlizerDiskDesc g_unk0x576490 = sSlizerDiskDesc("game data\\common\\weapons\\slizer disk\\slizer disk.md2");
+sMobileDescInit g_unk0x576490 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)),
+	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+		0.0f, 1.0f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sFileName("game data\\common\\weapons\\slizer disk\\slizer disk.md2"), 0), "Weapon slizer");
 
 // GLOBAL: LEGORACERS2 0x576218
 float g_unk0x576218 = g_unk0x52f2d0 / g_unk0x533bb0;
@@ -223,6 +201,127 @@ void cSlizerDisk::VTable0x58(int p_a)
 	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x1dc->m_unk0x08);
 	FUN_0048c910();
 	FUN_0048c9f0();
+}
+
+// p_v += p_d * p_s (file-local inline; 0x48c740, 0x48bb00's first trail point).
+inline void FUN_inline_SdAddScaled(sVec3& p_v, const sVec3& p_d, float p_s)
+{
+	p_v.m_x = p_s * p_d.m_x + p_v.m_x;
+	p_v.m_y = p_s * p_d.m_y + p_v.m_y;
+	p_v.m_z = p_s * p_d.m_z + p_v.m_z;
+}
+
+// Column p_c of a matrix (file-local inline; 0x48bb00).
+inline void FUN_inline_SdColumn(sVec3& p_out, const sMatrix33* p_m, int p_c)
+{
+	p_out.m_x = p_m->FUN_inline_Get(p_c);
+	p_out.m_y = p_m->FUN_inline_Get(p_c + 3);
+	p_out.m_z = p_m->FUN_inline_Get(p_c + 6);
+}
+
+// p_v = p_d + p_v (file-local inline; 0x48bb00).
+inline void FUN_inline_SdAdd(sVec3& p_v, const sVec3& p_d)
+{
+	p_v.m_x = p_d.m_x + p_v.m_x;
+	p_v.m_y = p_d.m_y + p_v.m_y;
+	p_v.m_z = p_d.m_z + p_v.m_z;
+}
+
+// The kart as 0x48bb00 sees it: its body part at 0x58 (file-local view).
+struct sSlizerKart {
+	char m_unk0x00[0x58];
+	cMobileBody m_body; // 0x58
+};
+
+// FUNCTION: LEGORACERS2 0x48bb00
+void cSlizerDisk::FUN_0048bb00()
+{
+	sMatrix33* kartMat = ((sSlizerKart*) m_unk0x190->m_unk0x1e8)->m_body.GetMatrix();
+	FUN_inline_SdColumn(m_unk0x1a4, kartMat, 2);
+	FUN_inline_SdColumn(m_unk0x1b0, kartMat, 1);
+	m_unk0xc0 = m_unk0x1a4;
+	float angle = FUN_0048bee0();
+	if (angle != 0.0f) {
+		FUN_004a5d20(&m_unk0x1a4, &m_unk0x1b0, angle, 0);
+	}
+	m_unk0x1a4 *= g_unk0x576210 * g_unk0x5790d4;
+	sVec3* kartVel = &m_unk0x190->m_unk0x1e8->m_unk0x118;
+	*kartVel *= m_unk0x120;
+	m_unk0xa8 = *kartVel;
+	FUN_inline_SdAdd(m_unk0xa8, m_unk0x1a4);
+	m_unk0xc0 = m_unk0xa8;
+	m_unk0x1c0 = m_unk0xa8;
+	m_pos = *m_unk0x190->VTable0x54();
+	sVec3 offset = g_unk0x576360;
+	sMatrix33 ownerMat;
+	ownerMat.FUN_004a4d30(m_unk0x190->VTable0x58());
+	offset.FUN_004a4e00(ownerMat);
+	m_pos += offset;
+	cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
+	body->SetRot(m_unk0x190->VTable0x58());
+	m_unk0x1cc = m_unk0x1b0;
+	if (m_flags & 8) {
+		m_flags &= ~8;
+		if (!(m_flags & 8)) {
+			m_flags |= 0x2000000;
+		}
+	}
+	if (m_flags & 2) {
+		m_flags &= ~2;
+	}
+	unsigned int& sensorFlags = m_unk0x1dc->m_flags;
+	if (sensorFlags & 2) {
+		sensorFlags &= ~2;
+	}
+	m_unk0x1a0 = 1;
+	m_unk0x184 = 4;
+	FUN_004b9850(cMobileBody::m_unk0x08);
+	FUN_004b9850(m_unk0x1dc->cMobileBody::m_unk0x08);
+	m_unk0x9c = m_unk0x190->m_unk0x60;
+	m_unk0x1dc->m_unk0x9c = m_unk0x190->m_unk0x60;
+	sVec3 next = m_pos;
+	FUN_inline_SdAddScaled(next, m_unk0xc0, g_unk0x5790d4);
+	m_unk0x1dc->FUN_0048d8d0(&next, &m_unk0x1b0, &m_unk0xc0);
+	m_unk0x1d8 = 0;
+	m_unk0x194 = 0;
+	m_unk0x1bc = g_unk0x533bd4;
+	m_unk0x2ca8->VTable0x34();
+	m_unk0x2cac->VTable0x34();
+}
+
+// Fifteen angle constants built by 0x48be10; nothing reads them.
+struct sSlizerAngles {
+	sSlizerAngles()
+	{
+		m_f[2] = 0.0f;
+		m_f[3] = 0.0f;
+		m_f[6] = 0.0f;
+		m_f[10] = 0.0f;
+		m_f[11] = 0.0f;
+		m_f[12] = 0.0f;
+		m_f[0] = g_unk0x52fb14 * c_pi;
+		m_f[13] = 0.0f;
+		m_f[14] = 0.0f;
+		m_f[1] = g_unk0x52f408 * c_pi;
+		m_f[4] = g_unk0x52f7a4 * c_pi;
+		m_f[5] = g_unk0x52f49c * c_pi;
+		m_f[7] = -c_pi;
+		m_f[8] = (g_unk0x52f440 * c_pi) * g_unk0x52f7a4;
+		m_f[9] = m_f[8];
+	}
+	float m_f[15];
+};
+
+// GLOBAL: LEGORACERS2 0x57669c
+sSlizerAngles g_unk0x57669c;
+
+// FUNCTION: LEGORACERS2 0x48bee0
+float cSlizerDisk::FUN_0048bee0()
+{
+	if (m_unk0x190->FUN_0044a4f0(1)->m_unk0x01 & 0x40) {
+		return -c_pi;
+	}
+	return 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x48bf10
@@ -420,14 +519,6 @@ int cSlizerDisk::VTable0x24()
 	return 1;
 }
 
-// p_v += p_d * p_s (file-local inline; 0x48c740, 0x48bb00's first trail point).
-inline void FUN_inline_SdAddScaled(sVec3& p_v, const sVec3& p_d, float p_s)
-{
-	p_v.m_x = p_s * p_d.m_x + p_v.m_x;
-	p_v.m_y = p_s * p_d.m_y + p_v.m_y;
-	p_v.m_z = p_s * p_d.m_z + p_v.m_z;
-}
-
 // FUNCTION: LEGORACERS2 0x48c740
 int cSlizerDisk::VTable0x20()
 {
@@ -444,119 +535,6 @@ int cSlizerDisk::VTable0x20()
 		return 1;
 	}
 	return 0;
-}
-
-// Column p_c of a matrix (file-local inline; 0x48bb00).
-inline void FUN_inline_SdColumn(sVec3& p_out, const sMatrix33* p_m, int p_c)
-{
-	p_out.m_x = p_m->FUN_inline_Get(p_c);
-	p_out.m_y = p_m->FUN_inline_Get(p_c + 3);
-	p_out.m_z = p_m->FUN_inline_Get(p_c + 6);
-}
-
-// p_v = p_d + p_v (file-local inline; 0x48bb00).
-inline void FUN_inline_SdAdd(sVec3& p_v, const sVec3& p_d)
-{
-	p_v.m_x = p_d.m_x + p_v.m_x;
-	p_v.m_y = p_d.m_y + p_v.m_y;
-	p_v.m_z = p_d.m_z + p_v.m_z;
-}
-
-// The kart as 0x48bb00 sees it: its body part at 0x58 (file-local view).
-struct sSlizerKart {
-	char m_unk0x00[0x58];
-	cMobileBody m_body; // 0x58
-};
-
-// FUNCTION: LEGORACERS2 0x48bb00
-void cSlizerDisk::FUN_0048bb00()
-{
-	sMatrix33* kartMat = ((sSlizerKart*) m_unk0x190->m_unk0x1e8)->m_body.GetMatrix();
-	FUN_inline_SdColumn(m_unk0x1a4, kartMat, 2);
-	FUN_inline_SdColumn(m_unk0x1b0, kartMat, 1);
-	m_unk0xc0 = m_unk0x1a4;
-	float angle = FUN_0048bee0();
-	if (angle != 0.0f) {
-		FUN_004a5d20(&m_unk0x1a4, &m_unk0x1b0, angle, 0);
-	}
-	m_unk0x1a4 *= g_unk0x576210 * g_unk0x5790d4;
-	sVec3* kartVel = &m_unk0x190->m_unk0x1e8->m_unk0x118;
-	*kartVel *= m_unk0x120;
-	m_unk0xa8 = *kartVel;
-	FUN_inline_SdAdd(m_unk0xa8, m_unk0x1a4);
-	m_unk0xc0 = m_unk0xa8;
-	m_unk0x1c0 = m_unk0xa8;
-	m_pos = *m_unk0x190->VTable0x54();
-	sVec3 offset = g_unk0x576360;
-	sMatrix33 ownerMat;
-	ownerMat.FUN_004a4d30(m_unk0x190->VTable0x58());
-	offset.FUN_004a4e00(ownerMat);
-	m_pos += offset;
-	cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
-	body->SetRot(m_unk0x190->VTable0x58());
-	m_unk0x1cc = m_unk0x1b0;
-	if (m_flags & 8) {
-		m_flags &= ~8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-	if (m_flags & 2) {
-		m_flags &= ~2;
-	}
-	unsigned int& sensorFlags = m_unk0x1dc->m_flags;
-	if (sensorFlags & 2) {
-		sensorFlags &= ~2;
-	}
-	m_unk0x1a0 = 1;
-	m_unk0x184 = 4;
-	FUN_004b9850(cMobileBody::m_unk0x08);
-	FUN_004b9850(m_unk0x1dc->cMobileBody::m_unk0x08);
-	m_unk0x9c = m_unk0x190->m_unk0x60;
-	m_unk0x1dc->m_unk0x9c = m_unk0x190->m_unk0x60;
-	sVec3 next = m_pos;
-	FUN_inline_SdAddScaled(next, m_unk0xc0, g_unk0x5790d4);
-	m_unk0x1dc->FUN_0048d8d0(&next, &m_unk0x1b0, &m_unk0xc0);
-	m_unk0x1d8 = 0;
-	m_unk0x194 = 0;
-	m_unk0x1bc = g_unk0x533bd4;
-	m_unk0x2ca8->VTable0x34();
-	m_unk0x2cac->VTable0x34();
-}
-
-// Fifteen angle constants built by 0x48be10; nothing reads them.
-struct sSlizerAngles {
-	sSlizerAngles()
-	{
-		m_f[2] = 0.0f;
-		m_f[3] = 0.0f;
-		m_f[6] = 0.0f;
-		m_f[10] = 0.0f;
-		m_f[11] = 0.0f;
-		m_f[12] = 0.0f;
-		m_f[0] = c_pi * g_unk0x52fb14;
-		m_f[13] = 0.0f;
-		m_f[14] = 0.0f;
-		m_f[1] = c_pi * g_unk0x52f408;
-		m_f[4] = c_pi * g_unk0x52f7a4;
-		m_f[5] = c_pi * g_unk0x52f49c;
-		m_f[7] = -c_pi;
-		m_f[8] = c_pi * g_unk0x52f440 * g_unk0x52f7a4;
-		m_f[9] = m_f[8];
-	}
-	float m_f[15];
-};
-
-// GLOBAL: LEGORACERS2 0x57669c
-sSlizerAngles g_unk0x57669c;
-
-// FUNCTION: LEGORACERS2 0x48bee0
-float cSlizerDisk::FUN_0048bee0()
-{
-	if (m_unk0x190->FUN_0044a4f0(1)->m_unk0x01 & 0x40) {
-		return -c_pi;
-	}
-	return 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x48c880
@@ -791,38 +769,16 @@ int cDiskSensor::FUN_0048d880(sContact* p_out)
 	return 0;
 }
 
-// Description of the sensor object ("disk sensor.md2"), built by 0x48d410: the same shape as
-// sPickupDesc without the name override.
-struct sDiskSensorDesc : public sGeneralMobileDesc {
-	sDiskSensorDesc(const char* p_model)
-	{
-		m_flags = 2;
-		m_name = sName24("NoName");
-		m_parentName = sName24(g_unk0x553888);
-		m_placement.m_pos.m_x = 0.0f;
-		m_placement.m_pos.m_y = 0.0f;
-		m_placement.m_pos.m_z = 0.0f;
-		m_placement.m_rot.m_x = 0.0f;
-		m_placement.m_rot.m_y = 0.0f;
-		m_placement.m_rot.m_z = 0.0f;
-		m_placement.m_rot.m_w = 1.0f;
-		m_placement.m_unk0x1c = 0.5f;
-		m_placement.m_unk0x20 = 0.5f;
-		m_placement.m_unk0x24 = 0.0f;
-		*(float*) &m_unk0x5c[0] = 1.0f;
-		*(float*) &m_unk0x60[0] = 1.0f;
-		*(float*) &m_unk0x60[4] = 1.0f;
-		*(float*) &m_unk0x60[8] = 1.0f;
-		m_model = sFileName(p_model);
-		m_mobileFlags = 0;
-	}
-};
-
+// Description of the sensor object ("disk sensor.md2"), built by 0x48d410: a mobile description stored
+// straight into the global (descinit.h), plain sFileName model (built after the names), no name override.
 // GLOBAL: LEGORACERS2 0x576000
-sDiskSensorDesc g_unk0x576000 = sDiskSensorDesc("game data\\common\\weapons\\slizer disk\\disk sensor.md2");
+sMobileDescBitsInit g_unk0x576000 = sMobileDescBitsInit(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)),
+	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sFileName("game data\\common\\weapons\\slizer disk\\disk sensor.md2"), 0);
 
 // FUNCTION: LEGORACERS2 0x48d590
-cDiskSensor::cDiskSensor() : cGeneralMobile(11, &g_unk0x576000)
+cDiskSensor::cDiskSensor() : cGeneralMobile(11, (sGeneralMobileDesc*) &g_unk0x576000)
 {
 }
 

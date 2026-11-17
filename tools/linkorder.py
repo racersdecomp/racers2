@@ -22,13 +22,18 @@ SRC = ROOT / "src"
 OUT = ROOT / "tools" / "link_order.txt"
 ANN = re.compile(r"//\s*(FUNCTION|STUB|TEMPLATE|SYNTHETIC|LIBRARY|GLOBAL|VTABLE|STRING):\s*LEGORACERS2\s+(0x[0-9a-fA-F]+)")
 TEXT_END = 0x52f000  # original .text is 0x401000-0x52ea08
+# A unit with no annotated code (only compiler-generated initialisers) can state where its code starts:
+# `// link order: unit starts at 0x4f8e00` (physglobals.cpp); used as its code key.
+HINT = re.compile(r"//\s*link order: unit starts at (0x[0-9a-fA-F]+)")
 
 
 def scan():
     code, data = {}, {}
     for f in sorted(list(SRC.glob("*.cpp")) + list(SRC.glob("*.c"))):
         c, d = [], []
-        for kind, a in ANN.findall(f.read_text(errors="replace")):
+        text = f.read_text(errors="replace")
+        c += [int(a, 16) for a in HINT.findall(text)]
+        for kind, a in ANN.findall(text):
             a = int(a, 16)
             if kind in ("GLOBAL",):
                 d.append(a)
