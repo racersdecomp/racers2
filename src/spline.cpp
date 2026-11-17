@@ -772,9 +772,10 @@ float cSpline::FUN_004d1d90(sVec3* p_out, float p_distance, int* p_index)
 		count--;
 	}
 
-	float start;
+	// The start of the found segment lives in p_distance: when the search is skipped the original
+	// subtracts the parameter itself.
 	while (acc <= dist) {
-		start = acc;
+		p_distance = acc;
 		acc += m_points[index].m_length;
 		index++;
 		if (index == count) {
@@ -782,7 +783,7 @@ float cSpline::FUN_004d1d90(sVec3* p_out, float p_distance, int* p_index)
 		}
 	}
 
-	dist = dist - start;
+	dist = dist - p_distance;
 	index--;
 	float invLength = 1.0f / m_points[index].m_length;
 	float t = invLength * dist;

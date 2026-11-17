@@ -177,6 +177,8 @@ void cLightningBolt::FUN_004fcba0(int p_init)
 {
 	if (m_unk0x600 == 0) {
 		float t = 0.0f;
+		// Named intermediates (last, span, period): same code, they set the RNG imul operand tie of the
+		// second Random01 below (matching_rules X15).
 		int last = m_desc->m_numPoints - 1;
 		float span = (float) last;
 		float step = 1.0f / span;
