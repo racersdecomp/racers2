@@ -511,28 +511,19 @@ int cStartLights::VTable0x18(float p_time)
 	if (p_time <= 0.0f) {
 		m_unk0x98 = state + 1;
 		m_unk0x9c = g_k0x52f7c0;
-		cStartLightsVoice* voice;
+		cStartLightsVoice* voice = 0;
 		switch (m_unk0x98) {
 		case 1:
 			voice = m_unk0xa0;
 			FUN_00410090(0, 1);
-			if (voice) {
-				voice->VTable0x34();
-			}
 			break;
 		case 2:
 			voice = m_unk0xa0;
 			FUN_00410090(1, 1);
-			if (voice) {
-				voice->VTable0x34();
-			}
 			break;
 		case 3:
 			voice = m_unk0xa0;
 			FUN_00410090(2, 1);
-			if (voice) {
-				voice->VTable0x34();
-			}
 			break;
 		case 4:
 			voice = m_unk0xa4;
@@ -540,9 +531,6 @@ int cStartLights::VTable0x18(float p_time)
 			FUN_00410090(1, 2);
 			FUN_00410090(2, 2);
 			m_unk0x9c = g_k0x52f7c4;
-			if (voice) {
-				voice->VTable0x34();
-			}
 			break;
 		case 5:
 			m_unk0x9c = g_k0x52f7c8;
@@ -551,6 +539,9 @@ int cStartLights::VTable0x18(float p_time)
 			m_unk0xb4 = 0.0f;
 			m_unk0xac->FUN_004bed30(0);
 			break;
+		}
+		if (voice) {
+			voice->VTable0x34();
 		}
 	}
 	else if (state == 5) {
