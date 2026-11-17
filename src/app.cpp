@@ -49,7 +49,6 @@ int cApp::VTable0x74()
 // FUNCTION: LEGORACERS2 0x49a760
 cApp* FUN_0049a760()
 {
-	// GLOBAL: LEGORACERS2 0x578648
 	static cLR2App s_app;
 	return &s_app;
 }
