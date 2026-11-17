@@ -430,6 +430,49 @@ extern sFileName g_wheelModels[14]; // 0x56d998 (legocar.cpp)
 #define g_unk0x56d998 ((char (*)[0x80]) g_wheelModels)
 extern int g_unk0x5327d0[]; // pairs of floats (copied as raw dwords)
 
+// match-only (I10): inline twins of the description constructors of carbuilderwheel.h / carbuilder.h. The original
+// expands them here (the flag word folded to 2 = sObjectFlags(1, 0, ...), the names copied from the constructors'
+// returned `this`), while the out-of-line copies are called elsewhere.
+struct sCBScreenDHead {
+	sCBScreenDHead(unsigned int p_flags, const sName24& p_parentName, const sName24& p_name)
+		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
+	{
+	}
+
+	unsigned int m_flags; // 0x00
+	sName24 m_name;       // 0x04
+	sName24 m_parentName; // 0x1c
+};
+
+struct sCBScreenDDesc {
+	sCBScreenDDesc(const sCBScreenDHead& p_head, unsigned int p_worlds, const sVec3& p_origin, const sBrickCell& p_dims, const sBrickCell& p_cell)
+		: m_head(p_head), m_worlds(p_worlds), m_origin(p_origin), m_dims(p_dims), m_cell(p_cell)
+	{
+	}
+
+	sCBScreenDHead m_head; // 0x00
+	unsigned int m_worlds; // 0x34
+	sVec3 m_origin;        // 0x38
+	sBrickCell m_dims;     // 0x44
+	sBrickCell m_cell;     // 0x48
+};
+
+// match-only: the brick display view (cCarBuilderSub24, 0xa0 bytes) as its inline constructor builds it here.
+struct sCBScreenView {
+	sCBScreenView(cCarBuilderPart* p_bricks)
+	{
+		m_unk0x08 = 0;
+		m_bricks = p_bricks;
+		m_unk0x0c = 0;
+	}
+
+	int m_unk0x00;              // 0x00
+	cCarBuilderPart* m_bricks;  // 0x04
+	int m_unk0x08;              // 0x08
+	int m_unk0x0c;              // 0x0c
+	char m_unk0x10[0x90];
+};
+
 // FUNCTION: LEGORACERS2 0x467ba0
 void cCarBuilderScreen::FUN_00467ba0(sFont* p_font, int p_a)
 {
@@ -442,21 +485,15 @@ void cCarBuilderScreen::FUN_00467ba0(sFont* p_font, int p_a)
 	m_font = p_font;
 	FUN_00467de0();
 
-	sCarBuilderDesc desc(
-		sObjectDescHeadCB(sObjectFlags(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24(g_unk0x553888)),
+	sCBScreenDDesc desc(
+		sCBScreenDHead(2, sName24(g_unk0x553888), sName24("NoName")),
 		m_unk0x00, *(sVec3*) &g_unk0x571498, *(sBrickCell*) &g_unk0x5714a8, *(sBrickCell*) &g_unk0x571610
 	);
 
 	m_object = (cCarBuilderObject*) new cCarBuilder((sObjectDesc*) &desc);
 	m_object->FUN_004a2f10();
 
-	void* view = operator new(0xa0);
-	if (view) {
-		((int*) view)[2] = 0;
-		((int*) view)[1] = (int) m_object->m_unk0x1a0;
-		((int*) view)[3] = 0;
-	}
-	m_unk0x24 = (cCarBuilderSub24*) view;
+	m_unk0x24 = (cCarBuilderSub24*) new sCBScreenView(m_object->m_unk0x1a0);
 	m_unk0x24->FUN_0046a2e0();
 	m_menuA.FUN_00460690(g_unk0x5461b8, g_unk0x5468a0);
 	FUN_00468f40();
