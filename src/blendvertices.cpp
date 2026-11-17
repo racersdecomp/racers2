@@ -88,9 +88,9 @@ void cUnk0x4e7f10::FUN_004e8090()
 				sMatrix33& cr = rots[inf->m_bone];
 				sVec3& ct = trans[inf->m_bone];
 				sVec3 v;
-				v.m_x = ((cr.m_m[0][1] * inf->m_y + cr.m_m[0][2] * inf->m_z) + cr.m_m[0][0] * inf->m_x) + ct.m_x;
-				v.m_y = ((cr.m_m[1][1] * inf->m_y + cr.m_m[1][0] * inf->m_x) + cr.m_m[1][2] * inf->m_z) + ct.m_y;
-				v.m_z = ((cr.m_m[2][1] * inf->m_y + cr.m_m[2][0] * inf->m_x) + cr.m_m[2][2] * inf->m_z) + ct.m_z;
+				v.m_x = cr.m_m[0][0] * inf->m_x + cr.m_m[0][1] * inf->m_y + cr.m_m[0][2] * inf->m_z + ct.m_x;
+				v.m_y = cr.m_m[1][0] * inf->m_x + cr.m_m[1][1] * inf->m_y + cr.m_m[1][2] * inf->m_z + ct.m_y;
+				v.m_z = cr.m_m[2][0] * inf->m_x + cr.m_m[2][1] * inf->m_y + cr.m_m[2][2] * inf->m_z + ct.m_z;
 				w = (float) inf->m_weight * 0.00390625f;
 				out.m_x = v.m_x * w + out.m_x;
 				out.m_y = v.m_y * w + out.m_y;
