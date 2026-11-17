@@ -127,9 +127,9 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 		pos.m_y = k_unk0x5303e0 + p_pos->m_y;
 		int skip = (10 - perRow) >> 1;
 		const wchar_t* letter = letters;
-		int index = 0;
+		int index;
 
-		do {
+		for (index = 0; index < 40; index += 10) {
 			pos.m_x = startX;
 			if (odd != 0) {
 				pos.m_x = g_unk0x5619e8.m_x * 0.5f + startX;
@@ -163,9 +163,8 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 			if (row < m_rows - 1) {
 				pos.m_y = pos.m_y + g_unk0x5619e8.m_y;
 			}
-			index += 10;
 			row++;
-		} while (index < 40);
+		}
 
 		pos.m_y = pos.m_y + g_unk0x5619e8.m_y;
 		pos.m_x = startX;

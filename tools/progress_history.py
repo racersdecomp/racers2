@@ -113,7 +113,7 @@ def main():
         when = git('show', '-s', '--format=%cI', commit).strip()
         if not when:
             continue
-        done = annotated(commit) & set(fns)
+        done = annotated(commit, ('FUNCTION', 'SYNTHETIC')) & set(fns)
         written_bytes = sum(fns[a] for a in done)
         hist.append({
             'time': when, 'commit': commit, 'exact_matches': exact,
@@ -138,16 +138,24 @@ def main():
             hist[-1].update({k: t[k] for k in ('similarity_pct', 'identical_bytes_pct', 'identical_bytes', 'identical_functions')})
             hist[-1]['exact_matches_ledger'] = exact
             hist[-1]['exact_matches'] = t['identical_functions']
-    # Burndown towards the real goal: hand-written functions (the latest written count) not yet byte-identical.
-    target = hist[-1]['functions_written'] if hist else 0
-    for r in hist:
-        r['functions_to_match'] = max(0, target - r['exact_matches'])
-    json.dump(hist, open(os.path.join(OUT, 'history.json'), 'w'), indent=1)
-
-    # verification split, today
+    # Today's sets. 'Written' = has a FUNCTION/SYNTHETIC annotation OR byte-matches today (a folded twin or split piece
+    # that matches is covered by source without an annotation of its own). The rest needs no source of its own.
+    # The six verification groups below partition the game-function set: they sum to `total`.
     scores = progress_common.current_scores()
     exact_now = {a for a in fns if scores.get(a, 0.0) >= 1.0}
     exact = len(exact_now)                      # same rule and set as summary.json and treemap.json
+    scored = {a for a in fns if scores.get(a) is not None}   # reccmp scored it = some source claims it
+    written_set = exact_now | scored    # same rule as summary.json's functions_written_with_source (tally)
+    nosource = set(fns) - written_set
+    # Burndown towards the real goal: functions in today's written set not yet byte-identical at each push.
+    # A push's written count is at least its byte-identical count (matching pieces count as written).
+    target = len(written_set)
+    for r in hist:
+        r['functions_to_match'] = max(0, target - r['exact_matches'])
+        r['functions_written'] = min(target, max(r['functions_written'], r['exact_matches']))
+        r['functions_to_write'] = total - r['functions_written']
+    json.dump(hist, open(os.path.join(OUT, 'history.json'), 'w'), indent=1)
+
     eq = {}
     verdicts, _ = progress_common.equiv_verdicts()
     for a, v in verdicts.items():
@@ -158,21 +166,24 @@ def main():
     rd_l = sel(lambda v: v.startswith('ROUND') or v.startswith('NAN'))
     df_l = sel(lambda v: v.startswith('DIFF'))
     sk_l = sel(lambda v: v.startswith('SKIP'))
+    # a verdict only counts for a written function (one on a no-source piece is ignored)
+    eq_l, rd_l, df_l, sk_l = ([a for a in l if a in written_set] for l in (eq_l, rd_l, df_l, sk_l))
     equivalent, rounding, different, skipped = len(eq_l), len(rd_l), len(df_l), len(sk_l)
-    written_now = hist[-1]['functions_written'] if hist else 0
-    other_written = max(0, written_now - exact - equivalent - rounding - different - skipped)
+    judged = set(eq_l) | set(rd_l) | set(df_l) | set(sk_l)
+    other_l = [a for a in written_set if a not in exact_now and a not in judged]
+    other_written = len(other_l)
     by_ = lambda l: sum(fns[a] for a in l)
     exact_b = by_(exact_now)
-    written_b = hist[-1]['bytes_written'] if hist else 0
-    other_b = max(0, written_b - exact_b - by_(eq_l) - by_(rd_l) - by_(df_l) - by_(sk_l))
+    other_b = by_(other_l)
     ver = [
         {'order': 1, 'status': 'Byte-identical', 'functions': exact, 'bytes': exact_b},
         {'order': 2, 'status': 'Tested equivalent', 'functions': equivalent, 'bytes': by_(eq_l)},
         {'order': 3, 'status': 'Rounding or NaN only', 'functions': rounding, 'bytes': by_(rd_l)},
         {'order': 4, 'status': 'Flagged different, under triage', 'functions': different, 'bytes': by_(df_l)},
         {'order': 5, 'status': 'Written, not yet judged', 'functions': skipped + other_written, 'bytes': by_(sk_l) + other_b},
-        {'order': 6, 'status': 'Compiler-generated, folded or split', 'functions': total - written_now, 'bytes': total_bytes - written_b},
+        {'order': 6, 'status': 'Compiler-generated, folded or split', 'functions': len(nosource), 'bytes': by_(nosource)},
     ]
+    assert sum(r['functions'] for r in ver) == total, [r['functions'] for r in ver]
     for r in ver:
         r['share_pct'] = round(100.0 * r['functions'] / total, 1)
         r['bytes_pct'] = round(100.0 * r['bytes'] / total_bytes, 1)
