@@ -540,8 +540,15 @@ def explain(w, target, cl_nodes, t, verbose=False):
     # statement order, so the same two instructions the other way round is ordinary source order, not an alias question
     r = statement_moves(w, target, cl_nodes, t)
     if r:
+        also = ''
+        if mem and not true_dep:
+            w2 = reprio(w, drop=[(e[0], e[1]) for e in viol])
+            if ss.replay(w2, t) == target:
+                also = (' ALSO ALIAS-OURS: without that memory dependence the replay gives the same order - if these are '
+                        'member stores through one element expression, an inline setter is the other candidate (Q10); '
+                        'the statement move can shift an induction anchor')
         return 'PRE-ORDER', ('move ' + r + ': replay then gives the original\'s order (the dependence %s follows the '
-                             'statement order)' % '; '.join(names[:1]))
+                             'statement order).' % '; '.join(names[:1]) + also)
     for order in (None, {p: k for k, p in enumerate(target)}):
         w2 = reprio(w, drop=[(e[0], e[1]) for e in viol])
         if ss.replay(w2, t, order=order) == target:
