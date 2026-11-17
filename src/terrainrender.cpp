@@ -305,7 +305,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 				float* f = thresholds;
 
 				VTable0x05c((float*) cursor, distance);
-				float distSq = (distance[1] * distance[1] + distance[2] * distance[2]) + distance[0] * distance[0];
+				float distSq = (distance[2] * distance[2] + distance[1] * distance[1]) + distance[0] * distance[0]; // X1: orig squares [1] first
 
 				while (distSq < *f) {
 					lod--;
