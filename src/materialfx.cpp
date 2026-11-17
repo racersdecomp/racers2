@@ -63,9 +63,9 @@ struct sFxVec3Raw : public sVec3 {
 	~sFxVec3Raw() {}
 };
 
-struct sFxColour : public sMaterialColourValue {
-	~sFxColour() {}
-	sFxColour& operator=(const sMaterialColourValue& p_value)
+struct sMatFxColour : public sMaterialColourValue {
+	~sMatFxColour() {}
+	sMatFxColour& operator=(const sMaterialColourValue& p_value)
 	{
 		*(sMaterialColourValue*) this = p_value;
 		return *this;
@@ -365,7 +365,7 @@ void cGameManager::FUN_0045e9b0(cUnk0x48* p_model, float p_a)
 int FUN_0045e9e0(sUnk0x4c06d0* p_material, int p_mode)
 {
 	static float s_step = (c_pi * 0.5f) / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
-	static sFxColour s_colour;
+	static sMatFxColour s_colour;
 
 	if (p_mode == 0) {
 		p_material->m_diffuse = sFxColourC(0.0f, 0.0f, 0.0f, 0.0f);

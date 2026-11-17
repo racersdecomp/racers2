@@ -139,8 +139,11 @@ struct sNetInputPacket {
 	unsigned int m_frame;
 };
 
+// A DirectPlay session member (cNetwork). Renamed from sNetPlayer: that name is the 0x334-byte game slot
+// of gamenet.h (two definitions of one name, typeaudit ODR row; ta2). The typedef keeps the unit sources
+// compiling until the rename pass updates them.
 // SIZE 0x250
-struct sNetPlayer {
+struct sDpnPlayer {
 	int m_dpnid;                     // 0x00 DirectPlay player id (DPNID)
 	int m_playerId;                  // 0x04 game-level player id
 	char m_name[0x20];               // 0x08
@@ -152,6 +155,7 @@ struct sNetPlayer {
 	volatile int m_seqBIndex;        // 0x248
 	volatile int m_seqAIndex;        // 0x24c
 };
+typedef sDpnPlayer sNetPlayer; // old name, used by network.cpp / netsession.cpp
 
 // Address component parameter of a service provider (the compound address keys the provider needs).
 // SIZE 0x204
@@ -315,22 +319,22 @@ public:
 	int FUN_004f47c0(int p_unused);
 
 	// 0x4b1xxx - 0x4b2xxx
-	sNetPlayer* FUN_004b17e0();
-	sNetPlayer* FUN_004b1810(int p_dpnid);
+	sDpnPlayer* FUN_004b17e0();
+	sDpnPlayer* FUN_004b1810(int p_dpnid);
 	void FUN_004b1850(int p_dpnid);
 	sNetSession* FUN_004b1910();
 	void FUN_004b1960(sNetSession* p_session);
 	int FUN_004b19f0();
 	int FUN_004b2670(int p_id);
 	int FUN_004b26b0();
-	sNetPlayer* FUN_004b26f0();
+	sDpnPlayer* FUN_004b26f0();
 	void FUN_004b2790(int p_dpnid, int p_id);
 	int FUN_004b27e0();
 
 	// The vtable pointer is at 0x00 (the object is at 0x654768).
 	IDirectPlay8Peer* m_peer;             // 0x04
 	IDirectPlay8LobbiedApplication* m_lobby; // 0x08
-	sNetPlayer* m_players;                // 0x0c "Network players", 0x250 each
+	sDpnPlayer* m_players;                // 0x0c "Network players", 0x250 each
 	int m_maxPlayers;                     // 0x10
 	int m_numPlayers;                     // 0x14
 	int m_nextId;                         // 0x18 (zeroed by the constructor, otherwise unused here)
@@ -363,7 +367,7 @@ public:
 	int m_enabled;                        // 0xdc networked game active
 	unsigned int m_waitFrame;             // 0xe0
 	cControllerRecord* m_waitRecord;      // 0xe4
-	sNetPlayer* m_waitPlayer;             // 0xe8
+	sDpnPlayer* m_waitPlayer;             // 0xe8
 	int m_unk0xec;                        // 0xec
 	cNetHandleTable m_handles;            // 0xf0
 };

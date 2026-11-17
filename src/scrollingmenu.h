@@ -45,7 +45,7 @@ struct sScrollSpriteDesc {
 	unsigned int m_unk0x28;  // 0x28 colour
 	cUnk0x40b840 m_unk0x2c;  // 0x2c
 	sMenuPairRaw m_unk0x30[2];  // 0x30
-	int m_unk0x40;           // 0x40
+	float m_unk0x40;         // 0x40 rotation (sOverlaySpriteDesc)
 	int m_unk0x44;           // 0x44
 	int m_unk0x48;           // 0x48
 	int m_unk0x4c;           // 0x4c
