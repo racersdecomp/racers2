@@ -12,7 +12,7 @@
 // cMobileBody vtable.
 
 // FUNCTION: LEGORACERS2 0x451cd0
-cThrusterMobile::cThrusterMobile(sGeneralMobileDesc* p_desc)
+cThrusterMobile::cThrusterMobile(sThrusterMobileDesc* p_desc)
 	: cGeneralMobile(9, p_desc), m_unk0x180(0), m_unk0x18c(p_desc->m_unk0xf0), m_unk0x190(p_desc->m_unk0xf4),
 	  m_unk0x194(p_desc->m_unk0xf8), m_unk0x198(p_desc->m_unk0xfc)
 {
@@ -188,5 +188,5 @@ cObjectFactory* g_unk0x543518 = &g_thrusterMobileFactory;
 // FUNCTION: LEGORACERS2 0x4522f0
 cObject* cThrusterMobileFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
-	return new cThrusterMobile((sGeneralMobileDesc*) p_desc);
+	return new cThrusterMobile((sThrusterMobileDesc*) p_desc);
 }

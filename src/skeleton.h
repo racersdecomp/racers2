@@ -68,7 +68,8 @@ struct sSkeletonParams {
 
 // Description of a cSkeleton: sGeneralMobileDesc plus 0x80 bytes at 0xf0.
 struct sSkeletonDesc : public sGeneralMobileDesc {
-	sSkeletonParams* FUN_inline_Params() { return (sSkeletonParams*) &m_unk0xf0; } // 0xf0
+	sSkeletonParams m_unk0xf0; // 0xf0
+	sSkeletonParams* FUN_inline_Params() { return &m_unk0xf0; }
 };
 
 // Engine constant 0x530c58 (1 / 180), defined in another unit.

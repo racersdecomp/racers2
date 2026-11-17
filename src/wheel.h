@@ -48,7 +48,8 @@ struct sWheelParams {
 };
 
 struct sWheelDesc : public sGeneralMobileDesc {
-	sWheelParams* FUN_inline_Params() { return (sWheelParams*) &m_unk0xf0; }
+	sWheelParams m_unk0xf0; // 0xf0 (PS2 sInitWheel)
+	sWheelParams* FUN_inline_Params() { return &m_unk0xf0; }
 };
 
 // SIZE 0x294

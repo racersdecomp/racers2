@@ -20,8 +20,9 @@ struct sCarDescFloats {
 };
 
 struct sCarDesc : public sGeneralMobileDesc {
+	sCarDescFloats m_unk0xf0; // 0xf0
 	float m_unk0x100; // 0x100
-	sCarDescFloats* FUN_inline_Floats() { return (sCarDescFloats*) &m_unk0xf0; }
+	sCarDescFloats* FUN_inline_Floats() { return &m_unk0xf0; }
 };
 
 // Engine constant 0x530928 (12.0f), defined in another unit.

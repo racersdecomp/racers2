@@ -526,7 +526,7 @@ void cUnk0x43eb40::FUN_0043f710(int p_index, float p_time)
 
 // FUNCTION: LEGORACERS2 0x43f870
 cLegoBrick::cLegoBrick(sGeneralMobileDesc* p_desc)
-	: cUnk0x5308d0(11, p_desc), m_unk0x18c((cUnk0x43eb40*) p_desc->m_unk0xf0), m_unk0x190((sBrickEntry*) p_desc->m_unk0xf4)
+	: cUnk0x5308d0(11, p_desc), m_unk0x18c(((sBrickDesc*) p_desc)->m_owner), m_unk0x190(((sBrickDesc*) p_desc)->m_entry)
 {
 	m_unk0x1ac = 0;
 	m_unk0x1bc = 0;
