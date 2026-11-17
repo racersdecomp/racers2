@@ -66,7 +66,8 @@ public:
 	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
 };
 
-static cSpotLightLinkerFactory g_spotLightLinkerFactory; // 0x6f9bc8
+// GLOBAL: LEGORACERS2 0x6f9bc8
+static cSpotLightLinkerFactory g_spotLightLinkerFactory;
 
 // GLOBAL: LEGORACERS2 0x54ba8c
 cObjectFactory* g_unk0x54ba8c = &g_spotLightLinkerFactory;
