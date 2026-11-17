@@ -70,11 +70,11 @@ void cUniqueBricks::FUN_00404a40(int p_turn)
 	m_unk0x27a0c = count;
 	float step = 0.8f / (float) count;
 	for (i = 0; i < m_count; i++) {
-		sUniqueBrick* brick = &m_bricks[i];
 		if (progress) {
 			progress->FUN_00502a10((float) (i + 1) * step * range + m_unk0x279fc);
 			progress->FUN_004339e0(0);
 		}
+		sUniqueBrick* brick = &m_bricks[i];
 
 		if (g_brickMask[i] == 0) {
 			brick->m_unk0x00 = 0;
