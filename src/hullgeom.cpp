@@ -584,6 +584,7 @@ int cUnk0x4f9100::FUN_004f9d50(cUnk0x505300* p_box)
 		}
 	}
 
+// match-only: as in FUN_004f97f0 (S14).
 done:
 	return result;
 }
