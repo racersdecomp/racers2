@@ -1149,10 +1149,11 @@ void cGameFlow::FUN_00428c50()
 	int models[8];
 	int i;
 	for (i = 0; i < 8; i++) {
-		colors[i].m_c[0] = 0;
-		colors[i].m_c[1] = 0;
-		colors[i].m_c[2] = 0;
-		colors[i].m_c[3] = 0;
+		int* c = colors[i].m_c;
+		c[0] = 0;
+		c[1] = 0;
+		c[2] = 0;
+		c[3] = 0;
 	}
 
 	int forced = FUN_00428e40(colors[0].m_c, models);
