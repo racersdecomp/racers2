@@ -1444,39 +1444,46 @@ int cMaterialList::FUN_004e5f30(sMaterial* p_material, sMaterialDesc* p_desc, in
 // FUNCTION: LEGORACERS2 0x4e5f90
 int cDisplay::FUN_004e5f90(sMaterial* p_material, sMaterialDesc* p_desc, int p_flag)
 {
-	int result = 1;
-	if (p_flag != 1) {
-		cRenderSource* source = p_desc->m_source;
+	int result;
+	if (p_flag == 1) {
+		return 1;
+	}
+	{
 		sTexSet* tex = &p_desc->m_tex;
+		cRenderSource* source = p_desc->m_source;
+		result = 1;
 		IDirect3DVertexBuffer8* vertexBuffer;
 		IDirect3DIndexBuffer8* indexBuffer;
-		IDirect3DBaseTexture8* saved[8];
+		IDirect3DBaseTexture8* saved[4]; // 4 in the original (frame 0x64); more entries would overrun it
 		DWORD validatePasses;
 		D3DMATERIAL8 d3dMaterial;
 		int i;
 
 		ResetStates();
 
-		d3dMaterial.Diffuse.r = 1.0f;
-		d3dMaterial.Diffuse.g = 1.0f;
-		d3dMaterial.Diffuse.b = 1.0f;
-		d3dMaterial.Diffuse.a = 0.5f;
-		d3dMaterial.Ambient.r = 0.5f;
-		d3dMaterial.Ambient.g = 0.5f;
+		// the original's store order: per colour b, g, r, a
 		d3dMaterial.Ambient.b = 0.5f;
+		d3dMaterial.Ambient.g = 0.5f;
+		d3dMaterial.Ambient.r = 0.5f;
 		d3dMaterial.Ambient.a = 0.5f;
-		d3dMaterial.Specular.r = 0.2f;
-		d3dMaterial.Specular.g = 0.2f;
-		d3dMaterial.Specular.b = 0.2f;
-		d3dMaterial.Specular.a = 0.5f;
-		d3dMaterial.Emissive.r = 0.1f;
-		d3dMaterial.Emissive.g = 0.1f;
+		d3dMaterial.Diffuse.b = 1.0f;
+		d3dMaterial.Diffuse.g = 1.0f;
+		d3dMaterial.Diffuse.r = 1.0f;
+		d3dMaterial.Diffuse.a = 0.5f;
 		d3dMaterial.Emissive.b = 0.1f;
+		d3dMaterial.Emissive.g = 0.1f;
+		d3dMaterial.Emissive.r = 0.1f;
 		d3dMaterial.Emissive.a = 0.5f;
+		d3dMaterial.Specular.b = 0.2f;
+		d3dMaterial.Specular.g = 0.2f;
+		d3dMaterial.Specular.r = 0.2f;
+		d3dMaterial.Specular.a = 0.5f;
 		d3dMaterial.Power = 0.3f;
 		m_device->SetMaterial(&d3dMaterial);
 
-		m_device->CreateVertexBuffer(source->VTable0x2c() * 3, 8, source->m_unk0x30[2], D3DPOOL_DEFAULT, &vertexBuffer);
+		IDirect3DDevice8* device = m_device; // C1: the original loads the device before the arguments
+		int fvf = source->m_unk0x30[2];
+		device->CreateVertexBuffer(source->VTable0x2c() * 3, 8, fvf, D3DPOOL_DEFAULT, &vertexBuffer);
 		m_device->CreateIndexBuffer(6, 8, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &indexBuffer);
 
 		int shader = source->m_unk0x30[2];
