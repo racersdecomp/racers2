@@ -54,40 +54,6 @@ class cUnk0x48;
 
 struct sSurface; // surfacemanager.h
 
-// Data part of cUnk0x54. Its constructor copies the placement before cUnk0x54's vtable pointer
-// is stored, as the original does (cGeneralStatic's constructor, 0x4a3cd0).
-struct sUnk0x54Data {
-	sUnk0x54Data() : m_owner(0), m_unk0x08(0)
-	{
-		m_unk0x0cBits.m_bit0 = 0;
-		m_unk0x0cBits.m_bit1 = 0;
-	}
-	sUnk0x54Data(cObject* p_owner, sPlacementDesc* p_desc)
-		: m_owner(p_owner), m_unk0x08(0)
-	{
-		m_unk0x0cBits.m_bit0 = 0;
-		m_rot = p_desc->m_rot;
-		m_pos = p_desc->m_pos;
-		m_unk0x50 = p_desc->m_unk0x1c;
-		m_unk0x54 = p_desc->m_unk0x20;
-		m_unk0x58 = p_desc->m_unk0x24;
-		m_unk0x0cBits.m_bit1 = 0;
-	}
-
-	cObject* m_owner;                   // 0x04
-	int m_unk0x08;                      // 0x08
-	union {
-		unsigned int m_unk0x0c;         // 0x0c bit 0: fixed (infinite mass), bit 1: may fall asleep
-		sUnk0x54Flags m_unk0x0cBits;    // 0x0c the same bits as bit fields
-	};
-	sQuat m_rot;                        // 0x10
-	sVec3 m_pos;                        // 0x20
-	sMatrix33 m_matrix;                 // 0x2c
-	float m_unk0x50;                    // 0x50
-	float m_unk0x54;                    // 0x54
-	float m_unk0x58;                    // 0x58 surface index (read as an int)
-};
-
 // Physical part of an object; cObject::m_unk0x54 points at one. Base class of cMobileBody
 // (mobilebody.h): cMobileBody's constructor 0x4a6070 inlines this constructor (vtable 0x531c3c,
 // then 0x535398). The slot names are cMobileBody's: GetPos .. SetRot for 0x14 - 0x24, and the
@@ -95,11 +61,23 @@ struct sUnk0x54Data {
 // overrides cObject's slot 8 / 9 together with body slot 0x2c / 0x30 (cGeneralMobile), but
 // cObject's slot 2 / 15 apart from body slot 0x08 / 0x3c.
 // VTABLE: LEGORACERS2 0x531c3c
-class cUnk0x54 : public sUnk0x54Data {
+class cUnk0x54 {
 public:
-	cUnk0x54() {}
-	cUnk0x54(cObject* p_owner, sPlacementDesc* p_desc) : sUnk0x54Data(p_owner, p_desc)
+	cUnk0x54() : m_owner(0), m_unk0x08(0)
 	{
+		m_unk0x0cBits.m_bit0 = 0;
+		m_unk0x0cBits.m_bit1 = 0;
+	}
+	// The placement is copied in the init list (before the vtable pointer store, which the
+	// original makes after these members: 0x4a3cd0, 0x4a6070); members of one class so that
+	// &m_rot is one value for the copy and both calls.
+	cUnk0x54(cObject* p_owner, sPlacementDesc* p_desc)
+		: m_owner(p_owner), m_unk0x08(0),
+		  m_unk0x0c(m_unk0x0c & ~1), // match-only: bit 0 cleared before the vtable pointer store, bit 1 after
+		  m_rot(p_desc->m_rot), m_pos(p_desc->m_pos), m_unk0x50(p_desc->m_unk0x1c),
+		  m_unk0x54(p_desc->m_unk0x20), m_unk0x58(p_desc->m_unk0x24)
+	{
+		m_unk0x0c &= ~2;
 		m_rot.FUN_004a5310();
 		m_matrix.FUN_004a4d30(&m_rot);
 	}
@@ -144,7 +122,24 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x4c() {}                     // 0x4c: 0x4038d0
 
-	sSurface* FUN_004a6440();                        // mobilebody.cpp: g_surfaceManager->GetSurface(m_unk0x58)
+	cObject* m_owner;                   // 0x04
+	int m_unk0x08;                      // 0x08
+	union {
+		unsigned int m_unk0x0c;         // 0x0c bit 0: fixed (infinite mass), bit 1: may fall asleep
+		sUnk0x54Flags m_unk0x0cBits;    // 0x0c the same bits as bit fields
+	};
+	sQuat m_rot;                        // 0x10
+	sVec3 m_pos;                        // 0x20
+	sMatrix33 m_matrix;                 // 0x2c
+	float m_unk0x50;                    // 0x50
+	float m_unk0x54;                    // 0x54
+	float m_unk0x58;                    // 0x58 surface index (read as an int)
+
+	// match-only (G10): unused accessor; the header's declaration count keeps an exact scheduling tie in
+	// mech.cpp 0x446790 at 100% (notes/match_only_inventory.md).
+	cObject* FUN_inline_GetOwner() { return m_owner; }
+
+	sSurface* FUN_004a6440();                      // mobilebody.cpp: g_surfaceManager->GetSurface(m_unk0x58)
 	void FUN_004a6bb0(cUnk0x54* p_other, int p_flag);
 	void FUN_004a6a60();
 	void FUN_004a6ec0(sVec3* p_out);
