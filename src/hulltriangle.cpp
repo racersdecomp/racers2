@@ -516,8 +516,9 @@ int sHullTriangle::FUN_0050bfd0(void* p_a, void* p_b, void* p_c)
 // FUNCTION: LEGORACERS2 0x50c390
 sHullVertex* sHullTriangle::FUN_0050c390(float* p_dir)
 {
-	sHullVertex* best = m_verts[0];
-	float d0 = best->m_unk0x00.m_x * p_dir[0] + best->m_unk0x00.m_y * p_dir[1] + best->m_unk0x00.m_z * p_dir[2];
+	sHullVertex* v0 = m_verts[0];
+	float d0 = v0->m_unk0x00.m_x * p_dir[0] + v0->m_unk0x00.m_y * p_dir[1] + v0->m_unk0x00.m_z * p_dir[2];
+	sHullVertex* best = v0;
 	sHullVertex* v1 = m_verts[1];
 	float d1 = v1->m_unk0x00.m_x * p_dir[0] + v1->m_unk0x00.m_y * p_dir[1] + v1->m_unk0x00.m_z * p_dir[2];
 	if (d1 < d0) {
@@ -525,10 +526,10 @@ sHullVertex* sHullTriangle::FUN_0050c390(float* p_dir)
 		d0 = d1;
 	}
 	sHullVertex* v2 = m_verts[2];
-	if (d0 <= v2->m_unk0x00.m_x * p_dir[0] + v2->m_unk0x00.m_y * p_dir[1] + v2->m_unk0x00.m_z * p_dir[2]) {
-		return best;
+	if (v2->m_unk0x00.m_x * p_dir[0] + v2->m_unk0x00.m_y * p_dir[1] + v2->m_unk0x00.m_z * p_dir[2] < d0) {
+		return v2;
 	}
-	return v2;
+	return best;
 }
 
 // this = a * (1 - t) + b * t

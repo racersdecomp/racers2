@@ -106,7 +106,11 @@ void cStarFx::FUN_0047ac40(const sVec3* p_pos)
 			n->m_unk0x3c = 0.2f;
 			sUnk0x67a318Pair a = FUN_inline_Pair(0.0f, 1.0f);
 			sUnk0x67a318Pair b = FUN_inline_Pair(1.0f, 0.0f);
-			*(sStarTex*) &n->m_unk0x20 = FUN_inline_MakeTex(m_tex, a, b);
+			sStarTex t;
+			t.m_unk0x00 = m_tex;
+			t.m_unk0x04[0] = a;
+			t.m_unk0x04[1] = b;
+			*(sStarTex*) &n->m_unk0x20 = t;
 			n->m_unk0x4c = 0;
 		}
 	}
