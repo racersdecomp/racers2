@@ -62,22 +62,20 @@ void cBackdrop::FUN_00426820(float p_dt)
 				m_fading = 0;
 			}
 			if (m_previous != -1) {
-				if (g_backdropFadeTime >= m_timer) {
-					p_dt = (1.0f / g_backdropFadeTime) * m_timer;
+				if (!(g_backdropFadeTime >= m_timer)) {
+					p_dt = 1.0f;
 				}
 				else {
-					p_dt = 1.0f;
+					float fade = g_backdropFadeTime;
+					p_dt = (1.0f / fade) * m_timer;
 				}
 				p_dt = p_dt * 255.0f;
 				int alpha = FUN_inline_FloatToInt(p_dt);
-				int* entry = &table->m_unk0x00 + 1 + (m_previous * 4 + 0xe9) * 5;
-				sOverlaySprite** sprite = &m_sprites[4];
-				for (int i = 4; i != 0; i--) {
-					*(sSpriteTexEntry*) &(*sprite)->m_desc.m_texture = *(sSpriteTexEntry*) entry;
-					(*sprite)->FUN_004b3050(alpha);
-					(*sprite)->FUN_004b2e20(1);
-					entry += 5;
-					sprite++;
+				int base = m_previous * 4 + 0xe9;
+				for (int i = 0; i < 4; i++) {
+					*(sSpriteTexEntry*) &m_sprites[i + 4]->m_desc.m_texture = table->m_entries[base + i];
+					m_sprites[i + 4]->FUN_004b3050(alpha);
+					m_sprites[i + 4]->FUN_004b2e20(1);
 				}
 			}
 			else {
@@ -94,14 +92,11 @@ void cBackdrop::FUN_00426820(float p_dt)
 				}
 				p_dt = p_dt * 255.0f;
 				int alpha = FUN_inline_FloatToInt(p_dt);
-				int* entry = &table->m_unk0x00 + 1 + (m_current * 4 + 0xe9) * 5;
-				sOverlaySprite** sprite = &m_sprites[0];
-				for (int i = 4; i != 0; i--) {
-					*(sSpriteTexEntry*) &(*sprite)->m_desc.m_texture = *(sSpriteTexEntry*) entry;
-					(*sprite)->FUN_004b3050(alpha);
-					(*sprite)->FUN_004b2e20(1);
-					entry += 5;
-					sprite++;
+				int base = m_current * 4 + 0xe9;
+				for (int i = 0; i < 4; i++) {
+					*(sSpriteTexEntry*) &m_sprites[i + 0]->m_desc.m_texture = table->m_entries[base + i];
+					m_sprites[i + 0]->FUN_004b3050(alpha);
+					m_sprites[i + 0]->FUN_004b2e20(1);
 				}
 			}
 			else {
