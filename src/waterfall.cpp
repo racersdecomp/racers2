@@ -639,33 +639,49 @@ void cWaterFall::FUN_004cf740()
 }
 
 
+// match-only: duplicates cRandomFloat::FUN_inline_Next only to get the original's seed * mul operand order at this site.
+// The next random value in [1, 2) of the shared generator (seed times multiplier, as camerarig.cpp's
+// FUN_inline_RandomA).
+static inline float FUN_inline_DropRand(cRandom* p_rnd)
+{
+	cRandomFloat* r = &p_rnd->m_float1;
+	r->m_seed = r->m_seed * r->m_mul + r->m_add;
+	unsigned int bits = (r->m_seed & r->m_mask) | *(unsigned int*) &r->m_scale;
+	return *(float*) &bits;
+}
+
 // Creates the splash particles that are missing.
 // FUNCTION: LEGORACERS2 0x4cf900
 void cWaterFall::FUN_004cf900()
 {
-	sUnk0x67a318Node** slot = m_splash;
 	int i = 0;
 	float segments = (float) (m_numPoints - 2);
 	float scale = (m_desc.m_scale * 0.5f) + 0.5f;
+	sUnk0x67a318Node** slot = m_splash;
 	if (0 < m_numSplash) {
 		do {
 			if (*slot == 0) {
 				sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
 				*slot = node;
 				if (node) {
-					float f = FUN_004b99b0()->m_float1.FUN_0043bcb0() * segments;
+					cRandom* rnd = FUN_004b99b0();
+					float f = rnd->m_float1.FUN_0043bcb0() * segments;
 					int segment = FUN_inline_FloatToInt(f);
-					float r = FUN_004b99b0()->m_float1.FUN_0043bcb0();
+					rnd = FUN_004b99b0();
+					float r = rnd->m_float1.FUN_0043bcb0();
 					sVec3 pos = m_points[segment + 1].m_pos;
 					pos -= m_points[segment].m_pos;
 					pos *= r;
 					pos += m_points[segment].m_pos;
 					sVec3 vel;
-					r = FUN_004b99b0()->m_float1.FUN_0043bcb0();
+					rnd = FUN_004b99b0();
+					r = rnd->m_float1.FUN_0043bcb0();
 					vel.m_x = (r * 0.05f - g_fwGravity) + m_points[segment].m_dir.m_x * 0.15f;
-					r = FUN_004b99b0()->m_float1.FUN_0043bcb0();
+					rnd = FUN_004b99b0();
+					r = rnd->m_float1.FUN_0043bcb0();
 					vel.m_y = r * 0.25f + 0.2f;
-					r = FUN_004b99b0()->m_float1.FUN_inline_Next();
+					rnd = FUN_004b99b0();
+					r = FUN_inline_DropRand(rnd);
 					vel.m_z = ((r - 1.0f) * 0.05f - g_fwGravity) + m_points[segment].m_dir.m_z * 0.15f;
 					node->m_unk0x20 = sUnk0x67a318Tex(m_texDrop, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 					vel *= scale;
