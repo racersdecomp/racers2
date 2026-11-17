@@ -49,6 +49,8 @@ NO_DIVERGENCE = 10 ** 9
 # diverged at frames 2565 (0x456a00 brake bit) and ~1202-1248 (standalone AI tuning table); `statediff race` alone
 # compares to frame 6000.
 RACE_FRAMES = 3600
+# (nd1) "1": the gate runs headless unless --real-display / RT_HEADLESS=0 (see notes/workers/nd1.md for the validation)
+DEFAULT_HEADLESS = "0"
 
 
 def sh(args, timeout=1800):
@@ -115,14 +117,21 @@ def judge_visual(s, base, key):
     b = base.get(key, {})
     lim = b.get("max_pixels", 0) + b.get("pixel_slack", 40)
     px = max(s["pixels"].values()) if s["pixels"] else None
-    if px is None:
+    if px is None and not headless():
         return None, "no screenshots compared"
     draws = set()
     for v in s["draws"].values():
         draws |= set(v)
     new = sorted(draws - set(b.get("draws", [])))
+    if px is None:  # (nd1) headless: draw-call trace only
+        why = f"headless (pixels not checked), {len(draws)} differing draws" + (f", NEW: {' '.join(new[:12])}" if new else "")
+        return not new, why
     why = f"max {px} px differ (limit {lim}), {len(draws)} differing draws" + (f", NEW: {' '.join(new[:12])}" if new else "")
     return (px <= lim and not new), why
+
+
+def headless():
+    return os.environ.get("RT_HEADLESS", "0") == "1"
 
 
 def visual_check(base, key, extra):
@@ -218,6 +227,16 @@ def main():
         os.environ["LR2_RT_PERFLOG"] = plog
     if "--refresh-ref" in a:
         os.environ["RT_REFRESH_REF"] = "1"
+    # (nd1) display mode for every launch of the gate (rt.py reads RT_HEADLESS): --headless = null Direct3D 8 (no display
+    # needed; draw traces + state traces, no pixels), --real-display = the real device (pixels checked too)
+    if "--headless" in a:
+        os.environ["RT_HEADLESS"] = "1"
+    elif "--real-display" in a:
+        os.environ["RT_HEADLESS"] = "0"
+    else:
+        os.environ.setdefault("RT_HEADLESS", DEFAULT_HEADLESS)
+    print(f"rtgate: display mode {'headless (null Direct3D 8; pixels not checked)' if headless() else 'real display'}",
+          flush=True)
     try:
         return gate(a)
     except BaseException:
@@ -280,6 +299,9 @@ def gate(a):
             if not key or not data:
                 continue
             if data.get("exit") not in (None, "-", "CLEAN"):
+                continue
+            if kind == "visual" and headless():  # (nd1) no pixel numbers headless: keep the real-display baseline
+                print(f"rtgate: {label}: baseline kept (headless run has no pixel numbers; update with --real-display)")
                 continue
             if kind == "visual" and data.get("verdict") == "pass":
                 base[key] = baseline_visual(data)

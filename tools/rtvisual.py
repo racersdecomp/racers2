@@ -467,6 +467,12 @@ def scenario_conf(a):
     else:
         times = [t for t in VISUAL_SHOTS.get(a.scenario, [timeout - 10, timeout - 5, timeout - 2]) if t < timeout]
     oracle = getattr(a, "oracle", None) or "both"
+    if os.environ.get("LR2HOOK_HEADLESS") == "1" and oracle != "trace":
+        # (nd1) the null device renders nothing: screenshots would be black on both sides and compare equal
+        if oracle == "pixels":
+            rt.die("--oracle pixels needs the real display: add --real-display (or RT_HEADLESS=0)")
+        print("rt: headless: pixel oracle skipped (black screenshots); draw-call trace only", flush=True)
+        oracle = "trace"
     spec = {"times": times if oracle != "trace" else [], "burst": getattr(a, "burst", None) or DEFAULT_BURST,
             "trace_at": times if oracle != "pixels" else [], "trace_n": TRACE_N}
     if opts.get("nomovies"):
@@ -840,6 +846,9 @@ def add_args(sub):
                    "ends at a frame count, the reference is cached machine-wide (perfA)")
     p.add_argument("--frames", type=int, default=None, help="with --fixed-step: frame budget (default timeout s)")
     p.add_argument("--close", action="store_true", help="the test run ends with a normal close; not CLEAN = different")
+    p.add_argument("--headless", dest="headless", action="store_true", default=None,
+                   help="(nd1) null Direct3D 8: draw-call trace only (pixels need --real-display); default env RT_HEADLESS")
+    p.add_argument("--real-display", dest="headless", action="store_false")
     p.add_argument("--oracle", default="both", choices=["trace", "pixels", "both"])
     p.add_argument("--trace", dest="oracle", action="store_const", const="trace", help="= --oracle trace")
     p.add_argument("--ignore-states", action="store_true", help="trace: render/texture-stage state differences "
