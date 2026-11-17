@@ -485,17 +485,22 @@ int cBloodhound::VTable0x24()
 // FUNCTION: LEGORACERS2 0x4829a0
 int cBloodhound::VTable0x20()
 {
-	if (m_unk0x184 >= 4 && m_unk0x188 == 2) {
-		float t = m_unk0x1d8;
-		cGeneralMobile* kart = BhField<cGeneralMobile*>(m_unk0x190, 0x1e8);
-		m_unk0xc0 = kart->m_unk0xc0;
-		m_unk0xc0.m_x = t * m_unk0x1dc.m_x + m_unk0xc0.m_x;
-		m_unk0xc0.m_y = t * m_unk0x1dc.m_y + m_unk0xc0.m_y;
-		m_unk0xc0.m_z = t * m_unk0x1dc.m_z + m_unk0xc0.m_z;
-		BhField<sVec3>(this, 0x154) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-		BhField<sVec3>(this, 0x160) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-		BhField<sVec3>(this, 0x10c) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-		BhField<sVec3>(this, 0x124) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	if (m_unk0x184 >= 4) {
+		switch (m_unk0x188) {
+		case 2:
+			float t = m_unk0x1d8;
+			cGeneralMobile* kart = BhField<cGeneralMobile*>(m_unk0x190, 0x1e8);
+			sVec3* pos = &m_unk0xc0;
+			*pos = kart->m_unk0xc0;
+			pos->m_x += t * m_unk0x1dc.m_x;
+			pos->m_y += t * m_unk0x1dc.m_y;
+			pos->m_z += t * m_unk0x1dc.m_z;
+			BhField<sVec3>(this, 0x154) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+			BhField<sVec3>(this, 0x160) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+			BhField<sVec3>(this, 0x10c) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+			BhField<sVec3>(this, 0x124) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+			break;
+		}
 	}
 	return cGeneralMobile::VTable0x20();
 }
