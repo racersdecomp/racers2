@@ -156,17 +156,8 @@ struct sWaterCourseDesc {
 	sFileName m_texture0;      // 0x034 texture of layer 0 (empty = none)
 	sFileName m_texture1;      // 0x0b4 texture of layer 4 (empty = none)
 	sVec3 m_origin;            // 0x134 position of the course
-	float m_colour0[4];        // 0x140 passed to the renderer to make the material
-	float m_unk0x150[4];       // 0x150
-	float m_unk0x160[4];       // 0x160
-	float m_unk0x170[4];       // 0x170
-	float m_unk0x180;          // 0x180 10.0
-	int m_unk0x184;            // 0x184
-	int m_unk0x188;            // 0x188 nonzero = draw through the renderer's queue
-	char m_unk0x18c;           // 0x18c
-	char m_unk0x18d[3];        // 0x18d
-	int m_unk0x190;            // 0x190
-	int m_unk0x194;            // 0x194
+	sMaterialInfo m_material;  // 0x140 handed to the renderer to make the material; its blend
+	                           //       flag (0x188) nonzero = draw through the renderer's queue
 	float m_scrollSpeed0;      // 0x198 texture scroll speed, layer 0 (x 0.001 per frame)
 	float m_scrollSpeed1;      // 0x19c texture scroll speed, layer 1
 	float m_rippleScale;       // 0x1a0 ripple amplitude of the drawn grid (x 0.1)
