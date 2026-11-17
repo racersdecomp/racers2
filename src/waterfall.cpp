@@ -525,12 +525,14 @@ void cWaterFall::FUN_004cf2b0()
 				node->FUN_0048b0c0(sColorBGRA(0, 0, 0, 0));
 				node->m_unk0x4c = 0;
 				float rate = (1000.0f / g_unk0x579114) * 0.001f;
-				float random = FUN_004b99b0()->m_float1.FUN_0043bcb0();
+				cRandom* rnd = FUN_004b99b0();
+				float random = rnd->m_float1.FUN_0043bcb0();
 				rate = (((random * rate) * 0.5f) + rate) * 65536.0f;
 				*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt(rate);
 				float rise;
 				if (i & 1) {
-					random = FUN_004b99b0()->m_float1.FUN_0043bcb0();
+					rnd = FUN_004b99b0();
+					random = rnd->m_float1.FUN_0043bcb0();
 					rise = (random + random + 1.0f) * 0.04f;
 				}
 				else {
