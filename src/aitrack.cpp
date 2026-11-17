@@ -795,8 +795,8 @@ void cAISupervisor::FUN_004b6230(cAISection** p_section, int* p_quad, float* p_p
 	int lastQuad;
 
 	do {
-		lastSection = section;
 		lastQuad = quad;
+		lastSection = section;
 		if (p_forward) {
 			if (quad == 7) {
 				FUN_004b6450(&section, p_pos, p_dir, 1, p_a6, p_a7);
