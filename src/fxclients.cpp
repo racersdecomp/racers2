@@ -260,10 +260,18 @@ void cFxBurst::VTable0x08()
 	}
 }
 
+// A D3DCOLOR seen as its bytes (blue first in memory).
+struct sFxColour {
+	unsigned char m_b; // 0x00
+	unsigned char m_g; // 0x01
+	unsigned char m_r; // 0x02
+	unsigned char m_a; // 0x03
+};
+
 // FUNCTION: LEGORACERS2 0x4716e0
 void cFxBurst::VTable0x0c(int p_a)
 {
-	unsigned char colours[0x40];
+	sFxColour colours[16];
 	float half = m_duration * 0.25f;
 	float phase = m_phase;
 	float a;
@@ -289,27 +297,23 @@ void cFxBurst::VTable0x0c(int p_a)
 	}
 
 	b = f * scale;
-	unsigned char* c = colours + 1;
-	for (int i = 16; i != 0; i--) {
+	for (int i = 0; i < 16; i++) {
 		float s = (float) sin(phase);
-		*(int*) (c - 1) = m_color;
+		*(int*) &colours[i] = m_color;
 		float level = ((((0.5f * s) + 0.5f) * a) + b) * 255.0f;
 		unsigned int v = FUN_inline_FxFloatToInt(level);
-		if ((v & 0x80000000) == 0) {
-			if (v > 0xff) {
-				v = 0xff;
-			}
-		}
-		else {
+		if (v & 0x80000000) {
 			v = 0;
 		}
+		else if (v > 0xff) {
+			v = 0xff;
+		}
 
-		c[1] = (unsigned char) (c[1] * v >> 8);
-		c[0] = (unsigned char) (c[0] * v >> 8);
-		c[-1] = (unsigned char) (c[-1] * v >> 8);
-		c[2] = (unsigned char) (c[2] * v >> 8);
+		colours[i].m_r = (unsigned char) (colours[i].m_r * v >> 8);
+		colours[i].m_g = (unsigned char) (colours[i].m_g * v >> 8);
+		colours[i].m_b = (unsigned char) (colours[i].m_b * v >> 8);
+		colours[i].m_a = (unsigned char) (colours[i].m_a * v >> 8);
 		phase = (c_fxPi + c_fxPi) * 0.0625f + phase;
-		c += 4;
 	}
 
 	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x124(5);
@@ -317,14 +321,9 @@ void cFxBurst::VTable0x0c(int p_a)
 	float sb = (*node)->m_unk0x38;
 	float sc = (*node)->m_unk0x34;
 	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x144(*(int*) &(*node)->m_unk0x20, (*node)->m_unk0x48, sb, sc);
-	unsigned int idx = 0;
-	if (m_count > 0) {
-		do {
-			(*node)->m_unk0x1c = *(unsigned int*) (colours + (idx & 0xf) * 4);
-			((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x148(*node);
-			idx++;
-			node++;
-		} while ((int) idx < m_count);
+	for (int idx = 0; idx < m_count; idx++) {
+		m_nodes[idx]->m_unk0x1c = *(unsigned int*) &colours[idx & 0xf];
+		((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x148(m_nodes[idx]);
 	}
 
 	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x124(6);
