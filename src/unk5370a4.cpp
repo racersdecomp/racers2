@@ -10,10 +10,10 @@
 cUnk0x5370a4* FUN_004f5d60()
 {
 	// The guard of s_unk.
-	// GLOBAL: LEGORACERS2 0x6e4e80
+	// static local at 0x6e4e80 (not a reccmp GLOBAL: D8)
 	// ?$S4@?1??FUN_004f5d60@@YAPAVcUnk0x5370a4@@XZ@4EA
 
-	// GLOBAL: LEGORACERS2 0x6e4e88
+	// static local at 0x6e4e88 (not a reccmp GLOBAL: D8)
 	// ?s_unk@?1??FUN_004f5d60@@YAPAVcUnk0x5370a4@@XZ@4VcUnk0x53709c@@A
 	static cUnk0x53709c s_unk;
 	return &s_unk;

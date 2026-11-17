@@ -588,57 +588,49 @@ done:
 // FUNCTION: LEGORACERS2 0x438940
 void cTextBox::FUN_00438940(const wchar_t* p_text, wchar_t* p_out, int p_max, int* p_consumed, int* p_copied)
 {
+	const wchar_t* src = p_text;
+	wchar_t* out = p_out;
 	int limit = p_max - (p_max >> 2);
 	int hardLimit = limit + 0x10;
 	if (!(hardLimit < p_max)) {
 		hardLimit = p_max - 1;
 	}
 
-	const wchar_t* src = p_text;
-	wchar_t* out = p_out;
-	const wchar_t* saved = 0;
+	const wchar_t* saved;
 	wchar_t* expanded;
 	int remaining = 0;
-	int inside = 0;
-	int full = 0;
 	int length;
 	*p_consumed = 0;
 	*p_copied = 0;
+	int inside = 0;
 	cUnk0x679b74* glyphs = g_unk0x679b74;
+	int full = 0;
 
 	for (;;) {
 		if (inside) {
-			goto inside;
+			if (remaining > 0) {
+				remaining--;
+				if (remaining == 0) {
+					inside = 0;
+				}
+			}
+			else if (*src == 0) {
+				src = saved;
+				inside = 0;
+			}
 		}
-		if (*src == 0) {
+		else if (*src == 0) {
 			break;
 		}
-		goto check;
-
-	inside:
-		if (remaining > 0) {
-			remaining--;
-			if (remaining != 0) {
-				goto copy;
-			}
-			inside = 0;
-			goto check;
-		}
-		if (*src != 0) {
-			goto copy;
-		}
-		src = saved;
-		inside = 0;
-
-	check:
-		if (glyphs != 0) {
+		if (!inside && glyphs != 0) {
 			if (glyphs->FUN_004c4f70(src, &length)) {
 				remaining = length;
 				inside = 1;
 				if (!full) {
 					*p_consumed += length;
 				}
-			} else {
+			}
+			else {
 				expanded = g_unk0x56c234;
 				if (glyphs->FUN_004c5110(src, &length, &expanded)) {
 					*expanded = 0;
@@ -651,27 +643,20 @@ void cTextBox::FUN_00438940(const wchar_t* p_text, wchar_t* p_out, int p_max, in
 				}
 			}
 		}
-
-	copy:
 		*out++ = *src++;
 		if (full) {
-			if (inside) {
-				goto inside;
-			}
-			if (out - p_out > hardLimit) {
+			if (!inside && out - p_out > hardLimit) {
 				break;
 			}
-			continue;
 		}
-		if (!inside) {
-			(*p_consumed)++;
-		}
-		(*p_copied)++;
-		if (inside) {
-			goto inside;
-		}
-		if (*p_copied > limit) {
-			full = 1;
+		else {
+			if (!inside) {
+				(*p_consumed)++;
+			}
+			(*p_copied)++;
+			if (!inside && *p_copied > limit) {
+				full = 1;
+			}
 		}
 	}
 

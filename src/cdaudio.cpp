@@ -398,6 +398,8 @@ int cSoundManager::FUN_004ef630(HRESULT p_result)
 	case 0x88781162:
 		break;
 	case 0x88781180:
+		FUN_004ab2a0("A required object is not initialized or failed to initialize");
+		return 1;
 	case 0x88781183:
 		FUN_004ab2a0("A required object is not initialized or failed to initialize");
 		return 1;
