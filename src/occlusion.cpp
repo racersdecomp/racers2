@@ -230,6 +230,14 @@ inline float FUN_inline_OccAbs(float p_x)
 	return *(float*) &bits;
 }
 
+// Bytes of 2-bit values for one level of the tree (the log2 of the level's width is computed and not used).
+inline int FUN_inline_LevelBytes(int p_width, int p_height, char p_level)
+{
+	int width = p_width >> p_level;
+	FUN_004a5df0(width);
+	return (((p_height >> p_level) * width) + 3) >> 2;
+}
+
 // FUNCTION: LEGORACERS2 0x4d2cb0
 cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSize, int p_generate)
 {
@@ -286,8 +294,7 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 		for (y = 0; y < TERRAIN_INT(p_terrain, 0x1c0); y++) {
 			int x;
 			for (x = 0; x < TERRAIN_INT(p_terrain, 0x1bc); x++) {
-				sTerrainTile* tile = p_terrain->FUN_004ca850(x, y);
-				if ((TILE_TYPE(tile) & 0xfe) != 0xe) {
+				if ((TILE_TYPE(p_terrain->FUN_004ca850(x, y)) & 0xfe) != 0xe) {
 					m_invisible[count].m_x = x >> m_unk0xf4;
 					m_invisible[count].m_y = y >> m_unk0xf4;
 					count++;
@@ -319,13 +326,11 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 
 		for (i = 0; i < m_invisibleCount; i++) {
 			sOcclusionGrid* grids = m_invisible;
-			int next = grids[i].m_group;
 			int j = i;
-			if (next != i) {
-				do {
-					j = next;
-					next = grids[j].m_group;
-				} while (next != j);
+			int next = grids[i].m_group;
+			while (next != j) {
+				j = next;
+				next = grids[j].m_group;
 			}
 			grids[i].m_id = grids[j].m_id;
 		}
@@ -371,10 +376,7 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 		m_numRows = m_height * m_width + 1;
 		m_visSize = 0;
 		for (i = 0; i < m_numLevels; i++) {
-			char level = (char) i;
-			int width = m_width >> level;
-			FUN_004a5df0(width);
-			int bytes = (((m_height >> level) * width) + 3) >> 2;
+			int bytes = FUN_inline_LevelBytes(m_width, m_height, (char) i);
 			m_levelBytes[i] = bytes;
 			m_visSize += bytes;
 		}
