@@ -250,24 +250,29 @@ void cSkeleton::FUN_004c24b0(const sVec3* p_vec)
 	m_unk0x18c |= 0x20000;
 }
 
+// The sum of two vectors as a new vector (Vector operator+).
+static inline sVec3 FUN_inline_Sum(const sVec3& p_a, const sVec3& p_b)
+{
+	sVec3 sum = p_a;
+	sum += p_b;
+	return sum;
+}
+
 // FUNCTION: LEGORACERS2 0x4c24e0
 int cSkeleton::VTable0x20()
 {
-	cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
 	if (!(m_unk0x18c & 0x400)) {
 		if (m_unk0x18c & 0x40000) {
 			m_unk0x18c &= ~0x40000;
-			body->m_unk0xfc = FUN_inline_Vec3(0, 0, 0);
+			FUN_inline_GetVel() = FUN_inline_Vec3(0, 0, 0);
 		}
 
 		if (m_unk0x18c & 0x20000) {
-			sVec3 sum = body->m_unk0xfc;
-			sum += m_unk0x288;
-			body->m_unk0xfc = sum;
+			FUN_inline_GetVel() = FUN_inline_Sum(FUN_inline_GetVel(), m_unk0x288);
 			m_unk0x18c &= ~0x20000;
 		}
 
-		return body->FUN_004a67b0();
+		return cMobileBody::FUN_004a67b0();
 	}
 
 	if (!(m_unk0x18c & 0x10000)) {
@@ -277,6 +282,7 @@ int cSkeleton::VTable0x20()
 		m_unk0x294 = 0;
 	}
 
+	cMobileBody* body = FUN_inline_MobileBody();
 	sVec3 pos = *body->GetPos();
 	sVec3 vel = m_unk0x1f8;
 	sMatrix33 matrix;
