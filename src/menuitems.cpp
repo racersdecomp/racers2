@@ -520,6 +520,19 @@ const float c_sliderLabelOffset = 0.0f;
 // GLOBAL: LEGORACERS2 0x5301fc
 const float c_sliderSpeedDiv = 2.0f;
 
+// Inline accessors for 0x41a340 (as VolSprite for 0x419cb0): the original had these inline call
+// sites after the sprite description, leaving its inlined constructor too little nested budget for
+// the m_uv array (one vector constructor iterator call, rules I2 / I7).
+static inline sOverlaySprite*& SliderSpriteRef(sOverlaySprite** p_sprites, int p_index)
+{
+	return p_sprites[p_index];
+}
+
+static inline sOverlaySprite* SliderSprite(sOverlaySprite** p_sprites, int p_index)
+{
+	return p_sprites[p_index];
+}
+
 /// Creates the slider: the track in three pieces and the thumb (four sprites), the two end texts and
 // the label text.
 // FUNCTION: LEGORACERS2 0x41a340
@@ -540,32 +553,32 @@ void cMenuSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, floa
 	m_speed = (1.0f / c_sliderSpeedDiv) * p_step;
 
 	sUnk0x554488* table = g_unk0x554488;
-	sMenuSpriteDesc desc;
+	sOverlaySpriteDesc desc;
 	desc.m_mode = 1;
 	int i;
 	for (i = 0; i < 4; i++) {
-		m_sprites[i] = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+		SliderSpriteRef(m_sprites, i) = g_overlayManager.FUN_004b33b0(&desc);
 		// REAL BUG fixed (L1b): the index was 0xac; the original copies from table + 0xd60 = entry 0xab.
-		*(sSpriteTexEntry*) &m_sprites[i]->m_desc.m_texture = table->m_entries[0xab + i];
-		m_sprites[i]->FUN_004b3070((i == 3) + 9);
-		m_sprites[i]->FUN_004b2e20(1);
+		*(sSpriteTexEntry*) &SliderSprite(m_sprites, i)->m_desc.m_texture = table->m_entries[0xab + i];
+		SliderSprite(m_sprites, i)->FUN_004b3070((i == 3) + 9);
+		SliderSprite(m_sprites, i)->FUN_004b2e20(1);
 	}
 
-	m_sprites[1]->FUN_004b2e40(&m_pos);
+	SliderSprite(m_sprites, 1)->FUN_004b2e40(&m_pos);
 	sVec2 pos = m_pos;
 	pos.m_x = pos.m_x - (m_width - c_sliderEndWidth) * 0.5f;
-	m_sprites[0]->FUN_004b2e40(&pos);
+	SliderSprite(m_sprites, 0)->FUN_004b2e40(&pos);
 	pos.m_x = (m_width - c_sliderEndWidth) + pos.m_x;
-	m_sprites[2]->FUN_004b2e40(&pos);
-	m_sprites[3]->FUN_004b2e40(&pos);
+	SliderSprite(m_sprites, 2)->FUN_004b2e40(&pos);
+	SliderSprite(m_sprites, 3)->FUN_004b2e40(&pos);
 	sVec2 size;
 	size.m_x = m_width - (c_sliderEndWidth + c_sliderEndWidth);
 	size.m_y = g_sliderThumbSize.m_y;
-	m_sprites[1]->FUN_004b2f30(&size);
+	SliderSprite(m_sprites, 1)->FUN_004b2f30(&size);
 	size.m_x = c_sliderEndWidth;
-	m_sprites[0]->FUN_004b2f30(&size);
-	m_sprites[2]->FUN_004b2f30(&size);
-	m_sprites[3]->FUN_004b2f30(&g_sliderThumbSize);
+	SliderSprite(m_sprites, 0)->FUN_004b2f30(&size);
+	SliderSprite(m_sprites, 2)->FUN_004b2f30(&size);
+	SliderSprite(m_sprites, 3)->FUN_004b2f30(&g_sliderThumbSize);
 	FUN_0041a7c0();
 
 	sMenuTextDesc textDesc;
