@@ -52,13 +52,21 @@ void cAnimTrack::FUN_004f68c0(sAnmEntry* p_anim, float p_speed, float p_weight)
 // new frame: the position, the root motion velocity (when the animation stores velocities rather
 // than positions) and, when p_flag is set, the bone rotations, blended between the two frames
 // around the current time.
+static inline void FUN_inline_AnimAccum(sVec3& p_io, const float* p_v, float p_s)
+{
+	p_io.m_x = p_s * p_v[0] + p_io.m_x;
+	p_io.m_y = p_s * p_v[1] + p_io.m_y;
+	p_io.m_z = p_s * p_v[2] + p_io.m_z;
+}
+
 // FUNCTION: LEGORACERS2 0x4f68f0
 void cAnimTrack::FUN_004f68f0(float p_dt, int p_flag)
 {
 	float frames = m_entry->m_unk0x130;
 	float step = m_entry->m_unk0x138 * m_speed * p_dt;
 	if (step != 0.0f) {
-		float pos = step + m_pose.m_frame;
+		float pos = m_pose.m_frame;
+		pos += step;
 		if (pos < 0.0f) {
 			do {
 				pos += frames;
@@ -88,19 +96,21 @@ void cAnimTrack::FUN_004f68f0(float p_dt, int p_flag)
 			char* base = (char*) entry->m_data;
 			int stride = entry->m_unk0x134;
 			if (next == frame) {
-				float* a = (float*) (base + stride * frame);
+				sVec3* a = (sVec3*) (base + stride * frame);
 				if (entry->m_unk0x124 & 1) {
 					m_pose.m_pos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-					m_pose.m_unk0x10 = *(sVec3*) (a + 3);
+					a++;
+					m_pose.m_unk0x10 = *a;
 					m_pose.m_unk0x10 *= m_speed;
 				}
 				else {
-					m_pose.m_pos = *(sVec3*) a;
+					m_pose.m_pos = *a;
+					a++;
 					m_pose.m_unk0x10 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 				}
 
 				if (p_flag) {
-					sQuat* src = (sQuat*) (a + 6);
+					sQuat* src = (sQuat*) (a + 1);
 					sQuat* dst = m_pose.m_rots;
 					for (int n = m_numBones; n > 0; n--) {
 						*dst = *src;
@@ -110,11 +120,13 @@ void cAnimTrack::FUN_004f68f0(float p_dt, int p_flag)
 				}
 			}
 			else {
-				float* a = (float*) (base + stride * frame);
-				float* b = (float*) (base + stride * next);
+				sVec3* a = (sVec3*) (base + stride * frame);
+				sVec3* b = (sVec3*) (base + stride * next);
 				if (entry->m_unk0x124 & 1) {
 					float end = pos + step;
 					m_pose.m_pos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+					a++;
+					b++;
 					sAnimVec3 sum(0.0f, 0.0f, 0.0f);
 					float t = pos;
 					if (pos < end) {
@@ -137,9 +149,7 @@ void cAnimTrack::FUN_004f68f0(float p_dt, int p_flag)
 							}
 
 							float* v = (float*) (base + index * stride + 0xc);
-							sum.m_x = span * v[0] + sum.m_x;
-							sum.m_y = span * v[1] + sum.m_y;
-							sum.m_z = span * v[2] + sum.m_z;
+							FUN_inline_AnimAccum(sum, v, span);
 							t = span + t;
 							if (t >= frames) {
 								t -= frames;
@@ -153,20 +163,22 @@ void cAnimTrack::FUN_004f68f0(float p_dt, int p_flag)
 				}
 				else {
 					sVec3 p;
-					p.m_x = w * a[0];
-					p.m_y = w * a[1];
-					p.m_z = w * a[2];
+					p.m_x = w * a->m_x;
+					p.m_y = w * a->m_y;
+					p.m_z = w * a->m_z;
 					float w2 = 1.0f - w;
-					p.m_x = w2 * b[0] + p.m_x;
-					p.m_y = w2 * b[1] + p.m_y;
-					p.m_z = w2 * b[2] + p.m_z;
+					p.m_x = w2 * b->m_x + p.m_x;
+					p.m_y = w2 * b->m_y + p.m_y;
+					p.m_z = w2 * b->m_z + p.m_z;
+					a++;
+					b++;
 					m_pose.m_pos = p;
 					m_pose.m_unk0x10 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 				}
 
 				if (p_flag) {
-					sQuat* qa = (sQuat*) (a + 6);
-					sQuat* qb = (sQuat*) (b + 6);
+					sQuat* qa = (sQuat*) (a + 1);
+					sQuat* qb = (sQuat*) (b + 1);
 					sQuat* dst = m_pose.m_rots;
 					if (w == 1.0f) {
 						for (int n = m_numBones; n > 0; n--) {

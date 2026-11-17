@@ -171,9 +171,16 @@ void cFireWork::FUN_00474db0(sVec3 p_pos)
 }
 
 // Length from three components passed by value (the original keeps them on the FPU).
-inline float FUN_inline_FireWorkLength(float p_x, float p_y, float p_z)
+inline float FUN_inline_FireWorkLength(float p_x, double p_y, double p_z)
 {
-	return (float) sqrt(p_x * p_x + p_y * p_y + p_z * p_z);
+	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
+}
+
+// Sprite size of a particle (the original reloads the source float for each store: fld / fstp twice).
+static inline void FUN_inline_FwSize(sFireWorkNode* p_node, float p_w, float p_h)
+{
+	p_node->m_width = p_w;
+	p_node->m_height = p_h;
 }
 
 // FUNCTION: LEGORACERS2 0x474e70
@@ -184,16 +191,16 @@ int cFireWork::VTable0x04()
 		return 0;
 	}
 
-	// One vector for the launch velocity, the spark direction, the trail position and the particle
-	// position (the original's slot at esp+0x38), one for the old rocket position / the particle
-	// velocity (esp+0x2c).
-	sVec3 v;
+	// One vector for the old rocket position / the particle velocity (the original's slot at esp+0x2c);
+	// the launch velocity, the spark direction and the two positions are separate locals that share the
+	// slot at esp+0x38 (c2 packs them into one group; as one variable it took the lower slot).
 	sVec3 w;
+	sVec3 vel;
 	float r1 = FUN_004b99b0()->m_float1.FUN_inline_Next();
 	float r2 = FUN_004b99b0()->m_float1.FUN_inline_Next();
-	v.m_x = (r1 - 1.0f) * 0.3f - 0.15f;
-	v.m_y = 0.0f;
-	v.m_z = (r2 - 1.0f) * 0.3f - 0.15f;
+	vel.m_x = (r1 - 1.0f) * 0.3f - 0.15f;
+	vel.m_y = 0.0f;
+	vel.m_z = (r2 - 1.0f) * 0.3f - 0.15f;
 
 	switch (m_state) {
 	case 1:
@@ -202,25 +209,32 @@ int cFireWork::VTable0x04()
 			return 0;
 		}
 
+		{
+		sColour c; // the colour of this rocket, copied out per case (88.5 vs 86.3 with argument temporaries)
 		switch (FUN_004b99b0()->m_int1.FUN_inline_Next() & 3) {
 		case 0:
-			m_colour = *(unsigned int*) &sColour(0xc0, 0xc0, 0xc0, 0xff);
+			c = sColour(0xc0, 0xc0, 0xc0, 0xff);
+			m_colour = *(unsigned int*) &c;
 			break;
 		case 1:
-			m_colour = *(unsigned int*) &sColour(0x40, 0xc0, 0xc0, 0xff);
+			c = sColour(0x40, 0xc0, 0xc0, 0xff);
+			m_colour = *(unsigned int*) &c;
 			break;
 		case 2:
-			m_colour = *(unsigned int*) &sColour(0x40, 0xc0, 0x40, 0xff);
+			c = sColour(0x40, 0xc0, 0x40, 0xff);
+			m_colour = *(unsigned int*) &c;
 			break;
 		case 3:
-			m_colour = *(unsigned int*) &sColour(0x40, 0x40, 0xc0, 0xff);
+			c = sColour(0x40, 0x40, 0xc0, 0xff);
+			m_colour = *(unsigned int*) &c;
 			break;
+		}
 		}
 
 		m_voices[0]->VTable0x34();
 		m_voices[1]->VTable0x34();
 		m_rocketPos = m_pos;
-		m_rocketVel = v;
+		m_rocketVel = vel;
 		m_state++;
 		// fall through
 	case 2:
@@ -276,14 +290,15 @@ int cFireWork::VTable0x04()
 					if (((j ^ i) & 1) == 0) {
 						float r = FUN_004b99b0()->m_float1.FUN_inline_Next();
 						float angle2 = j * step2;
-						v.m_x = (float) sin(angle2) * s1;
-						v.m_y = -(float) cos(angle1);
-						v.m_z = -((float) cos(angle2) * s1);
-						v.FUN_004a4c80();
+						sVec3 dir;
+						dir.m_x = (float) sin(angle2) * s1;
+						dir.m_y = -(float) cos(angle1);
+						dir.m_z = -((float) cos(angle2) * s1);
+						dir.FUN_004a4c80();
 						*(unsigned int*) &(*slot)->m_blue = colour;
 						(*slot)->m_pos = m_rocketPos;
 						slot++;
-						slot[-1]->m_vel = v;
+						slot[-1]->m_vel = dir;
 						slot[-1]->m_delay = (r - 1.0f) * 2.0f;
 						slot[-1]->m_state = 1;
 						slot[-1]->m_size = 0.5f;
@@ -314,10 +329,8 @@ int cFireWork::VTable0x04()
 		m_rocketVel.m_y -= g_fwGravity;
 		sVec3* rp = &m_rocketPos;
 		w = *rp;
-		rp->m_x += m_rocketVel.m_x;
-		rp->m_y += m_rocketVel.m_y;
-		rp->m_z += m_rocketVel.m_z;
-		v = *rp;
+		*rp += m_rocketVel;
+		sVec3 v = *rp;
 		float r = FUN_004b99b0()->m_float1.FUN_inline_Next();
 		float size = (r - 1.0f) * 0.3f + 0.2f;
 		g_unk0x55449c->m_unk0x78->FUN_00470ad0(&v, (unsigned int*) &sColour(0x80, 0x80, 0x80, 0x80), 0.1f, size);
@@ -361,7 +374,7 @@ int cFireWork::VTable0x04()
 		int red = p->m_red;
 		int green = p->m_green;
 		int blue = p->m_blue;
-		v = p->m_pos;
+		sVec3 v = p->m_pos;
 		w = p->m_vel;
 		v += w;
 		int count;
@@ -487,8 +500,7 @@ int cFireWork::VTable0x04()
 		}
 
 		p->m_pos = v;
-		p->m_width = p->m_size;
-		p->m_height = p->m_size;
+		FUN_inline_FwSize(p, p->m_size, p->m_size);
 		p->m_vel = w;
 		p->m_red = (unsigned char) red;
 		p->m_green = (unsigned char) green;
