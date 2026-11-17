@@ -153,6 +153,15 @@ inline void FUN_inline_GmEmpty(void* p_this)
 	((cSecondaryFXManager*) p_this)->cSecondaryFXManager::FUN_004aa790();
 }
 
+// `delete` of an object whose (out-of-line, empty) destructor is the shared function 0x479030.
+inline void FUN_inline_GmDelete(void* p_this)
+{
+	if (p_this) {
+		FUN_inline_GmEmpty(p_this);
+		operator delete(p_this);
+	}
+}
+
 // A description whose header is copied in from a temporary (the original builds the header at one
 // fixed stack slot and copies it into each of these).
 struct sGmHeadDesc {
@@ -349,7 +358,8 @@ void cGameManager::FUN_004a2fe0()
 	}
 
 	if (m_unk0xd4) {
-		delete m_unk0xd4;
+		FUN_inline_GmEmpty(m_unk0xd4);
+		FUN_inline_GmDelete(m_unk0xd4);
 		m_unk0xd4 = 0;
 	}
 
@@ -436,12 +446,13 @@ void cGameManager::FUN_004a2fe0()
 	}
 
 	if (m_unk0x8c) {
-		delete m_unk0x8c;
+		FUN_inline_GmEmpty(m_unk0x8c);
+		FUN_inline_GmDelete(m_unk0x8c);
 		m_unk0x8c = 0;
 	}
 
 	if (m_unk0x90) {
-		delete m_unk0x90;
+		FUN_inline_GmDelete(m_unk0x90);
 		m_unk0x90 = 0;
 	}
 
@@ -464,13 +475,13 @@ void cGameManager::FUN_004a2fe0()
 
 	if (m_unk0xcc) {
 		m_unk0xcc->FUN_0042ce80();
-		delete m_unk0xcc;
+		FUN_inline_GmDelete(m_unk0xcc);
 	}
 
 	if (m_unk0x74) {
 		g_overlayManager.FUN_004b3890((int) m_unk0x74);
 		m_unk0x74->FUN_004b7740();
-		delete m_unk0x74;
+		FUN_inline_GmDelete(m_unk0x74);
 		m_unk0x74 = 0;
 	}
 
