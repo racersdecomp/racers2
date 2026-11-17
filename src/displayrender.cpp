@@ -797,15 +797,26 @@ float cDisplay::VTable0x064(const float* p_in, float* p_out)
 	return w;
 }
 
+// Float sine / cosine: the original multiplies the fresh fsin / fcos result in place (matching_rules X19).
+static inline float TrigSin(float p_x)
+{
+	return (float) sin(p_x);
+}
+
+static inline float TrigCos(float p_x)
+{
+	return (float) cos(p_x);
+}
+
 // FUNCTION: LEGORACERS2 0x4dddc0
 void FUN_004dddc0(const sVec3* p_angles, float* p_out)
 {
-	float sx = sin(p_angles->m_x);
-	float cx = cos(p_angles->m_x);
-	float sy = sin(p_angles->m_y);
-	float cy = cos(p_angles->m_y);
-	float sz = sin(p_angles->m_z);
-	float cz = cos(p_angles->m_z);
+	float sx = TrigSin(p_angles->m_x);
+	float cx = TrigCos(p_angles->m_x);
+	float sy = TrigSin(p_angles->m_y);
+	float cy = TrigCos(p_angles->m_y);
+	float sz = TrigSin(p_angles->m_z);
+	float cz = TrigCos(p_angles->m_z);
 	float sysx = sy * sx;
 	float sycx = sy * cx;
 
