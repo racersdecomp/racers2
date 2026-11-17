@@ -1999,27 +1999,14 @@ void cDisplay::VTable0x13c(const void* p_vertices, int p_count)
 	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, p_count / 3, p_vertices, 0x18);
 }
 
-// MITIGATION, not the original's source: the original expands 0x4e0d40 in VTable0x124's case 3 and
-// calls it in case 5, where its inline budget runs out (every SetRenderState after case 5 is a call
-// too). The original most likely had FUN_004e0d40 itself inline, but our VTable0x124 has more budget
-// (~3 SetRenderState more) and would expand both, leaving no out-of-line copy for terrainrender.cpp.
-// This twin gives the case-3 / case-5 shape until the caller's size is fixed (notes/vc6_inlining.md).
-inline void cDisplay::FUN_inline_SetSource(int p_buffer, int p_stride, int p_shader)
+static inline void FUN_inline_UpdateProducts(cDisplay* p_display)
 {
-	if (p_buffer == 0) {
-		m_unk0xc761c = 0;
-		if (m_unk0xc7620 != p_shader) {
-			m_unk0xc7620 = p_shader;
-			m_device->SetVertexShader(p_shader);
-		}
-	}
-	else if (m_unk0xc761c != p_buffer) {
-		m_unk0xc761c = p_buffer;
-		m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) p_buffer, p_stride);
-		if (m_unk0xc7620 != p_shader) {
-			m_unk0xc7620 = p_shader;
-			m_device->SetVertexShader(p_shader);
-		}
+	sMatrix44* m = p_display->m_matrices;
+	if (p_display->m_unk0x788 == 0) {
+		m->FUN_004ddad0(m[5].m_m, m[1].m_m, m[2].m_m);
+		m->FUN_004ddad0(m[6].m_m, m[5].m_m, m[3].m_m);
+		m->FUN_004ddad0(m[7].m_m, m[6].m_m, m[4].m_m);
+		p_display->m_unk0x788 = 1;
 	}
 }
 
@@ -2070,7 +2057,7 @@ void cDisplay::VTable0x124(int p_mode)
 		int fvf = source->m_unk0x30[2];
 		int stride = source->VTable0x2c();
 		int buffer = source->VTable0x24();
-		FUN_inline_SetSource(buffer, stride, fvf);
+		FUN_004e0d40(buffer, stride, fvf);
 		m_device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ef0->VTable0x18(), 0);
 		FUN_004e1e60(-1);
 		SetRenderState(D3DRS_SPECULARENABLE, 0);
@@ -2105,12 +2092,7 @@ void cDisplay::VTable0x124(int p_mode)
 		SetRenderState(D3DRS_SPECULARENABLE, 0);
 		SetRenderState(D3DRS_LIGHTING, 0);
 		FUN_004e0d40((int) m_unk0xc7ef8, 0x20, 0x1c4);
-		if (m_unk0x788 == 0) {
-			m_matrices->FUN_004ddad0(m_matrices[5].m_m, m_matrices[1].m_m, m_matrices[2].m_m);
-			m_matrices->FUN_004ddad0(m_matrices[6].m_m, m_matrices[5].m_m, m_matrices[3].m_m);
-			m_matrices->FUN_004ddad0(m_matrices[7].m_m, m_matrices[6].m_m, m_matrices[4].m_m);
-			m_unk0x788 = 1;
-		}
+		FUN_inline_UpdateProducts(this);
 		m_device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7efc->VTable0x18(), 0);
 		m_unk0xc7ef8->Lock(0, 0x10000, &m_unk0xc7f00, D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
 		break;
@@ -2163,7 +2145,7 @@ void cDisplay::VTable0x124(int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x4e0d40
-void cDisplay::FUN_004e0d40(int p_buffer, int p_stride, int p_shader)
+inline void cDisplay::FUN_004e0d40(int p_buffer, int p_stride, int p_shader)
 {
 	if (p_buffer == 0) {
 		m_unk0xc761c = 0;
