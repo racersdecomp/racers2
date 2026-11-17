@@ -638,13 +638,13 @@ void cCharBuilder::FUN_004648c0()
 	m_unk0x2788 = db->m_unk0x460 - 8;
 	m_unk0x278c = db->m_unk0x468 - 8;
 	m_unk0x2790 = db->m_unk0x458 - 8;
-	int b = db->m_unk0x470 - 8;
-	m_unk0x2794 = b;
+	m_unk0x2794 = db->m_unk0x470 - 8;
 	sUnk0x53e3bcEntry* sel = (sUnk0x53e3bcEntry*) ((char*) g_unk0x53e3bc + 0x7f6c) + m_unk0x04;
-	int a = sel->m_unk0x00 - m_unk0x2790;
-	b = sel->m_unk0x04 - b;
-	int c = sel->m_unk0x08 - m_unk0x2788;
-	int d = sel->m_unk0x0c - m_unk0x278c;
+	sUnk0x53e3bcEntry e = *sel;
+	int a = e.m_unk0x00 - m_unk0x2790;
+	int b = e.m_unk0x04 - m_unk0x2794;
+	int c = e.m_unk0x08 - m_unk0x2788;
+	int d = e.m_unk0x0c - m_unk0x278c;
 	if (a < 0 || a >= 8) {
 		a = 0;
 	}

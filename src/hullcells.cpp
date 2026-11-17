@@ -291,13 +291,15 @@ void sTriCell::FUN_0050a110(unsigned short* p_items, int p_count)
 	}
 }
 
-// As FUN_0050a110, written out again for an array whose first word is the count (p_items points
-// at that word); `last` starts as the dead p_cell slot there.
-// FUNCTION: LEGORACERS2 0x50a300
-void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell)
+// The body of sTriCell::FUN_0050a110 as 0x50a300 expands it (0x50a300 is a wrapper: the list's first word is the
+// count). The ids go through p_items in the fast path and a second cursor in the search loop. `last` is
+// uninitialised in the original and lands in the wrapper's dead p_cell slot, so it starts as that pointer value;
+// written as an initialiser here (same value; HAZARD of the original, kept).
+// match-only: an inline twin; the annotated out-of-line 0x50a110 stays (I8).
+static inline void FUN_inline_InsertMany(sTriCell* p_cell, unsigned short* p_items, int p_count)
 {
+	int count = p_count;
 	int used = p_cell->m_unk0x0c;
-	int count = *p_items;
 	int last = (int) p_cell;
 	if (used + count > p_cell->m_unk0x10) {
 		count = p_cell->m_unk0x10 - used;
@@ -311,32 +313,31 @@ void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell)
 	}
 
 	if (used == 0) {
-		unsigned int oldFirst = p_cell->m_first;
+		unsigned short oldFirst = p_cell->m_first;
 		p_cell->m_first = (unsigned short) p_cell->m_unk0x0c;
-		unsigned short* items = p_items + 1;
 		sTriNode* node = (sTriNode*) p_cell->m_pool;
 		if (count > 1) {
 			count--;
 			do {
-				p_cell->m_unk0x0c++;
+				p_items++;
 				node++;
-				items++;
-				node[-1].m_id = items[-1];
+				p_cell->m_unk0x0c++;
+				node[-1].m_id = p_items[-1];
 				node[-1].m_next = (unsigned short) p_cell->m_unk0x0c;
 				count--;
 			} while (count != 0);
 		}
 
-		node->m_id = *items;
+		node->m_id = *p_items;
 		node->m_next = (unsigned short) oldFirst;
 		p_cell->m_unk0x0c++;
 		return;
 	}
 
-	unsigned short* items = p_items + 1;
 	sTriNode* cur = (sTriNode*) p_cell;
+	unsigned short* list = p_items;
 	for (int k = count; k > 0; k--) {
-		int item = *items;
+		int item = *list;
 		if (p_cell->m_unk0x0c == 0) {
 			if (p_cell->m_unk0x10 <= 0) {
 				goto next;
@@ -381,8 +382,14 @@ void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell)
 		((sTriNode*) p_cell->m_pool)[p_cell->m_unk0x0c].m_id = (unsigned short) item;
 		p_cell->m_unk0x0c++;
 	next:
-		items++;
+		list++;
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x50a300
+void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell)
+{
+	FUN_inline_InsertMany(p_cell, p_items + 1, *p_items);
 }
 
 // Sorted insert of one id, starting from the cursor (which is moved along). Returns 1 when the id

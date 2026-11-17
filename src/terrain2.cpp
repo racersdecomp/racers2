@@ -512,9 +512,6 @@ void cTerrain2::FUN_004c9260(sVec3* p_out, unsigned int p_x, int p_y)
 	}
 }
 
-// GLOBAL: LEGORACERS2 0x5367f8
-const float g_terrain2Levels = 15.5f;
-
 // FUNCTION: LEGORACERS2 0x4c9370
 void cTerrain2::FUN_004c9370(unsigned char** p_out)
 {
@@ -538,9 +535,10 @@ void cTerrain2::FUN_004c9370(unsigned char** p_out)
 
 			int count = m_unk0x134;
 			for (int k = 0; k < count; k++) {
-				unsigned int index = layers[k].m_data[m_width * y + x];
-				unsigned char* colour = layers[k].m_palette + index * 4;
-				float value = ((float) (colour[2] + colour[1] + colour[0]) * (1.0f / 3.0f)) * (1.0f / 255.0f);
+				// Level 0 through the mip-level inline: its single-level test survives as a dead compare in the original.
+				unsigned int index = layers[k].FUN_inline_Level(0)[m_width * y + x];
+				unsigned char* palette = layers[k].m_palette;
+				float value = ((float) (palette[index * 4 + 2] + palette[index * 4 + 1] + palette[index * 4]) * (1.0f / 3.0f)) * (1.0f / 255.0f);
 				weights[k] = value;
 				float inv = 1.0f - value;
 				for (int n = 0; n < k; n++) {
@@ -549,7 +547,7 @@ void cTerrain2::FUN_004c9370(unsigned char** p_out)
 			}
 
 			for (j = 0; j < 16; j++) {
-				p_out[j][m_width * y + x] = (unsigned char) (g_terrain2Levels * weights[j]);
+				p_out[j][m_width * y + x] = (unsigned char) (weights[j] * 15.5f);
 			}
 		}
 	}
