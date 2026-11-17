@@ -2135,8 +2135,8 @@ void cHud::FUN_00432ae0()
 		if (player->VTable0x64(&car)) {
 			sHudScreenPos pos;
 			float distance;
-			shown = FUN_00432c30(car->m_unk0x1e8, (sVec2*) &pos, &distance) != 0;
-			if (shown) {
+			cObject* target = car->m_unk0x1e8;
+			if (FUN_00432c30(target, (sVec2*) &pos, &distance)) {
 				sprite->FUN_004b2e40((sVec2*) &pos);
 				shown = 1;
 			}
@@ -2145,13 +2145,16 @@ void cHud::FUN_00432ae0()
 				char buffer[8];
 				sprintf(buffer, ": %d", place);
 				int id = FUN_00432e00(place);
-				m_texts[15]->FUN_004b3e40(g_unk0x5544c4->m_unk0x0c);
-				m_texts[15]->FUN_004b3e10(4);
-				m_texts[15]->FUN_004b3e50(m_manager->m_positions.FUN_0042dd40(0x30)->m_x);
-				m_texts[15]->FUN_004b3b10(0x347, 8, 0);
-				m_texts[15]->FUN_004b3d00(buffer, 0);
-				m_texts[15]->FUN_004b3cc0(id, 0);
-				m_texts[15]->FUN_004b3d40(m_manager->m_positions.FUN_0042dd40(0x2f), -1);
+				cOverlayText* text = m_texts[15];
+				text->FUN_004b3e40(g_unk0x5544c4->m_unk0x0c);
+				text->FUN_004b3e10(4);
+				cHudManager* mgr = m_manager;
+				text->FUN_004b3e50(mgr->m_positions.FUN_0042dd40(0x30)->m_x);
+				text->FUN_004b3b10(0x347, 8, 0);
+				text->FUN_004b3d00(buffer, 0);
+				text->FUN_004b3cc0(id, 0);
+				mgr = m_manager;
+				text->FUN_004b3d40(mgr->m_positions.FUN_0042dd40(0x2f), -1);
 			}
 		}
 	}
