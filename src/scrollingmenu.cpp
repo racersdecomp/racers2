@@ -1483,7 +1483,8 @@ void cScrollingMenu::FUN_004626e0(int p_row, sMenuItem* p_item, float p_x, float
 							wv.m_z = wv.m_z + pos.m_z;
 							cUnk0x54* wbody = (cUnk0x54*) ((char*) obj + 0x58);
 							wbody->SetPos(&wv);
-							wbody->SetRot((i & 1) ? &quat : &flip);
+							if (i & 1) wbody->SetRot(&quat);
+							else wbody->SetRot(&flip);
 							if (entry->m_type <= 8) {
 								FUN_inline_ShowObject(obj);
 							}

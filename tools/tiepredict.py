@@ -41,8 +41,15 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
-SHARED = os.environ.get('LR2_SHARED', ROOT)
-BIN = os.path.join(SHARED, 'tools', 'msvc600-sp5', 'VC98', 'Bin')
+SHARED = os.environ.get('LR2_SHARED') or ROOT
+if not os.path.isdir(os.path.join(SHARED, 'tools', 'msvc600-sp5')):
+    # No env.sh sourced and this is a worktree: the toolchain lives in the main checkout (same as fscore.shared()).
+    _main = os.path.join(os.path.dirname(os.path.dirname(ROOT)), 'lr2')
+    if os.path.isdir(os.path.join(_main, 'tools', 'msvc600-sp5')):
+        SHARED = _main
+    else:
+        sys.exit('toolchain not found under %s: source tools/env.sh (or set LR2_SHARED) first' % SHARED)
+BIN =os.path.join(SHARED, 'tools', 'msvc600-sp5', 'VC98', 'Bin')
 CMP_FN = 0x1070f6ae      # operand rank comparator (ecx, edx = operand nodes)
 FN_START = 0x1071b95b    # per-function compile start, before any operand sort (ecx = function symbol; [ecx+0x18] = name)
 VN_INSERT = 0x10707e22   # value-numbering table insert on a miss (edx = op, key operands in the list at 0x10799620)

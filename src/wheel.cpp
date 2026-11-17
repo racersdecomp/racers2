@@ -348,11 +348,13 @@ void cWheel::FUN_004cd2d0(sQuat* p_out, int p_relative)
 	*p_out = q;
 }
 
+extern const float g_unk0x531ae8;
+
 // |f| through the float's bits (file-local inline; the cousin of legowheel.cpp's).
 static inline float FUN_inline_WheelAbs2(float p_f)
 {
-	*(unsigned int*) &p_f &= 0x7fffffff;
-	return p_f;
+	unsigned int bits = *(unsigned int*) &p_f & 0x7fffffff;
+	return *(float*) &bits;
 }
 
 // FUNCTION: LEGORACERS2 0x4cd3e0
@@ -380,9 +382,9 @@ void cWheel::FUN_004cd3e0(float p_compression, float p_torque)
 	m_unk0x260 = slip;
 	float next = g_unk0x5790d4 * m_unk0x230 * error + slip;
 	if (slip >= 0.001f && next < 0.001f) {
-		next = -0.001f;
+		next = g_unk0x531ae8;
 	}
-	if (slip <= -0.001f && next > -0.001f) {
+	if (slip <= g_unk0x531ae8 && next > g_unk0x531ae8) {
 		next = 0.001f;
 	}
 	m_unk0x260 = next;

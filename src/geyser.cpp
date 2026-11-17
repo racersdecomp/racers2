@@ -90,15 +90,16 @@ void cGeyser::VTable0x10()
 // FUNCTION: LEGORACERS2 0x477830
 int cGeyser::VTable0x04()
 {
-	int spawned = 0;
-	float gust = FUN_004b99b0()->m_float1.FUN_0043bcb0() * 0.3f + 0.7f;
+	sUnk0x67a318Node** part = m_part;
+	float gust = FUN_004b99b0()->FUN_inline_Scaled(0.3f) + 0.7f;
 	int rnd = FUN_004b99b0()->m_int1.FUN_inline_Next() & 0x7f;
 	sVec3 up;
 	up.m_x = 0.0f;
 	up.m_z = 0.0f;
 	up.m_y = m_strength * m_ramp;
+	int spawned = 0;
 
-	if (m_part[0] == 0) {
+	if (*part == 0) {
 		return 0;
 	}
 
@@ -142,8 +143,8 @@ int cGeyser::VTable0x04()
 		break;
 	}
 
-	for (int i = 0; i < 0x80; i++) {
-		sGeyserParticle* p = (sGeyserParticle*) m_part[i];
+	for (int i = 0; i < 0x80; i++, part++) {
+		sGeyserParticle* p = (sGeyserParticle*) *part;
 
 		if (p->m_life > 0.0f) {
 			p->m_age = g_unk0x5790d4 + p->m_age;

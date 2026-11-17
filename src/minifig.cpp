@@ -279,12 +279,20 @@ void cMiniFig::FUN_004a2fe0()
 	}
 }
 
+// Hands a part over to a camera (0x44f250 does it for both parts; as a helper the stores of 0
+// share the compare's zero register and the parts are not loaded ahead of the branch, b138).
+static inline void FUN_inline_SetCamera(cMiniFigPart* p_part, cCamera* p_camera)
+{
+	p_part->m_unk0x188 = p_camera;
+	p_part->m_unk0x184 = 0;
+}
+
 // FUNCTION: LEGORACERS2 0x44f250
 int cMiniFig::VTable0x18(float p_time)
 {
 	float speed = 0.0f;
-	int a = 0;
 	int c = 1;
+	int a = 0;
 	int b = c;
 	if (m_unk0x5c) {
 		if (g_unk0x572f94 == 0) {
@@ -302,8 +310,9 @@ int cMiniFig::VTable0x18(float p_time)
 	m_unk0x64->m_unk0x48->m_unk0x08->m_shadow->m_unk0x10 = c;
 	m_unk0x68->m_unk0x180 = speed;
 	m_unk0x64->m_unk0x180 = speed;
-	m_unk0x68->m_unk0x48->m_unk0xa8 = (short) m_unk0x188;
-	m_unk0x68->m_unk0x48->FUN_0043ff70();
+	cUnk0x48* model = m_unk0x68->m_unk0x48;
+	model->m_unk0xa8 = (short) m_unk0x188;
+	model->FUN_0043ff70();
 	m_unk0x68->m_unk0x48->FUN_004aa2a0(&m_unk0x180);
 	m_unk0x68->m_unk0x48->m_flags |= 0x20;
 	cUnk0x48* instance = m_unk0x64->m_unk0x48;
@@ -324,10 +333,8 @@ int cMiniFig::VTable0x18(float p_time)
 		m_unk0x64->m_unk0x184 = 1;
 	}
 	else {
-		m_unk0x68->m_unk0x188 = (cCamera*) a;
-		m_unk0x68->m_unk0x184 = 0;
-		m_unk0x64->m_unk0x188 = (cCamera*) a;
-		m_unk0x64->m_unk0x184 = 0;
+		FUN_inline_SetCamera(m_unk0x68, (cCamera*) a);
+		FUN_inline_SetCamera(m_unk0x64, (cCamera*) a);
 	}
 
 	switch (m_state) {
