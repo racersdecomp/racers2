@@ -232,9 +232,20 @@ void cBloodhound::VTable0x58(int p_a)
 	m_unk0x1e8 = -1;
 }
 
+static inline float FUN_inline_BhLen3(float p_x, double p_y, double p_z)
+{
+	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
+}
+
+static inline float FUN_inline_BhLen(const sVec3& p_v)
+{
+	return FUN_inline_BhLen3(p_v.m_x, p_v.m_y, p_v.m_z);
+}
+
 // FUNCTION: LEGORACERS2 0x4821d0
 void cBloodhound::VTable0x5c()
 {
+	((cGameManager*) this)->FUN_00479030(); // the shared empty function (D4)
 	m_unk0x184 = 4;
 	if ((m_flags & 8) != 0) {
 		m_flags &= ~8;
@@ -252,21 +263,20 @@ void cBloodhound::VTable0x5c()
 	m_unk0x1f4 = 0;
 	cGeneralMobile* kart = BhField<cGeneralMobile*>(m_unk0x190, 0x1e8);
 	m_unk0xc0 = kart->m_unk0xc0;
-	float* matrix = (float*) kart->GetMatrix();
-	m_unk0x1dc.m_x = matrix[1];
-	m_unk0x1dc.m_y = matrix[4];
-	m_unk0x1dc.m_z = matrix[7];
-	m_unk0x4dc = (float) sqrt(m_unk0xc0.m_z * m_unk0xc0.m_z + m_unk0xc0.m_y * m_unk0xc0.m_y + m_unk0xc0.m_x * m_unk0xc0.m_x);
+	sMatrix33* matrix = kart->GetMatrix();
+	m_unk0x1dc.m_x = matrix->FUN_inline_Get(1);
+	m_unk0x1dc.m_y = matrix->FUN_inline_Get(4);
+	m_unk0x1dc.m_z = matrix->FUN_inline_Get(7);
+	float speed = FUN_inline_BhLen(m_unk0xc0);
+	m_unk0x4dc = speed;
 	SetRot(kart->GetRot());
 	m_matrix.FUN_004a4d30(&m_rot);
 	SetPos(((cWeaponOwner*) m_unk0x190)->VTable0x54());
 	{
-		sFlareDesc flare;
-		flare.m_pos.m_x = g_unk0x5736f8.m_x;
-		flare.m_pos.m_y = g_unk0x5736f8.m_y;
-		flare.m_pos.m_z = g_unk0x5736f8.m_z;
-		flare.m_attach = this;
 		cUnk0x477170* list = g_unk0x55449c->m_unk0x84;
+		sFlareDesc flare;
+		flare.m_attach = this;
+		flare.m_pos = *(sVec3*) &g_unk0x5736f8;
 		int handle = list->FUN_00477170(&flare);
 		m_unk0x1e8 = handle;
 		if (handle != -1) {
