@@ -798,15 +798,16 @@ int cLegoBrick::VTable0x20()
 	}
 	if (m_unk0x1ac != 0) {
 		if (m_unk0x1ac & 1) {
-			m_unk0xfc = m_unk0x194;
+			sVec3& dst = m_unk0xfc;
+			sVec3& src = m_unk0x194;
+			dst = src;
 		}
 		if (m_unk0x1ac & 2) {
-			m_unk0xc0 = m_unk0x1a0;
-			float mass = m_unk0x120;
-			sVec3 v = m_unk0x1a0;
-			v.m_x = v.m_x * mass;
-			v.m_y = v.m_y * mass;
-			v.m_z = v.m_z * mass;
+			sVec3& src = m_unk0x1a0;
+			sVec3& dst = m_unk0xc0;
+			sVec3 v = src;
+			dst = v;
+			v *= m_unk0x120;
 			m_unk0xa8 = v;
 		}
 		m_unk0x1ac = 0;
