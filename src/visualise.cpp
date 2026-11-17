@@ -25,9 +25,9 @@ struct sVizIdentity : public sMatrix33 {
 	sVizIdentity()
 	{
 		MemSet(this, 0, sizeof(sMatrix33));
-		m_m[0][0] = 1.0f;
-		m_m[1][1] = 1.0f;
 		m_m[2][2] = 1.0f;
+		m_m[1][1] = 1.0f;
+		m_m[0][0] = 1.0f;
 	}
 };
 
