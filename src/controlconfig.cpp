@@ -980,7 +980,7 @@ void cControlConfig::FUN_00416210()
 		}
 
 		pairs = m_config.m_pairs1;
-		goto rows;
+		goto rows; // match-only: type 3 and the default share ONE pairs2 store in the original
 	}
 
 	pairs = m_config.m_pairs2;
