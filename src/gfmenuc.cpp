@@ -510,22 +510,22 @@ void cGfMenuC::FUN_00412dd0(int p_old)
 		FUN_004123e0(1);
 		for (int i = 0; i < 6; i++) {
 			if (m_angles[i] >= 0.0f) {
-				sOverlaySprite* icon = m_icons[i];
 				sVec2 size;
-				icon->FUN_004b2fb0(&size);
+				m_icons[i]->FUN_004b2fb0(&size);
 				m_fadeIcons[i]->FUN_004b2f30(&size);
-				sVec2 half(size.m_x * 0.5f, size.m_y * 0.5f);
-				sVec2 pos(icon->m_desc.m_rect[0].m_x, icon->m_desc.m_rect[0].m_y);
-				pos.m_y = pos.m_y + half.m_y;
-				pos.m_x = pos.m_x + half.m_x;
+				sVec2 pos = m_icons[i]->m_desc.m_rect[0];
+				sVec2 half = size;
+				half *= 0.5f;
+				pos += half;
 				m_fadeIcons[i]->FUN_004b2e40(&pos);
-				FUN_inline_SetTemplate(m_fadeIcons[i], (sSpriteTexEntry*) &icon->m_desc.m_texture);
+				FUN_inline_SetTemplate(m_fadeIcons[i], (sSpriteTexEntry*) &m_icons[i]->m_desc.m_texture);
 				m_fadeShadows[i]->FUN_004b2f30(&size);
-				sVec2 offset(g_unk0x55e620.m_x * size.m_x, g_unk0x55e620.m_y * size.m_y);
-				pos.m_y = pos.m_y + offset.m_y;
-				pos.m_x = pos.m_x + offset.m_x;
+				sVec2 offset = size;
+				offset.m_x *= g_unk0x55e620.m_x;
+				offset.m_y *= g_unk0x55e620.m_y;
+				pos += offset;
 				m_fadeShadows[i]->FUN_004b2e40(&pos);
-				FUN_inline_SetTemplate(m_fadeShadows[i], (sSpriteTexEntry*) &icon->m_desc.m_texture);
+				FUN_inline_SetTemplate(m_fadeShadows[i], (sSpriteTexEntry*) &m_icons[i]->m_desc.m_texture);
 			}
 		}
 	}

@@ -29,6 +29,7 @@ int cSurfaceManager::GetSize()
 	return 0xb58;
 }
 
+// VTABLE: LEGORACERS2 0x536cf8
 class cSurfaceManagerFactory : public cObjectFactory {
 public:
 	cSurfaceManagerFactory() : cObjectFactory("cSurfaceManager") {}
