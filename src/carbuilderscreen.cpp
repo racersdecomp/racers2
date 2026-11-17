@@ -135,21 +135,6 @@ const float g_unk0x53292c = 5.0f;
 // 0x532984 (6.0) is shared with other units: used as a literal.
 // 0x532988 (1 / 2.2) and 0x53298c (2.2) are literals in FUN_00469c50.
 
-// GLOBAL: LEGORACERS2 0x546b90
-float g_unk0x546b90 = 0.5f;
-
-// 0x4663f0
-// GLOBAL: LEGORACERS2 0x5715a0
-sName24 g_unk0x5715a0 = sName24("noname");
-
-// 0x466410
-// GLOBAL: LEGORACERS2 0x57147c
-float g_unk0x57147c = 1.0f / g_unk0x546b90;
-
-// 0x466440
-// GLOBAL: LEGORACERS2 0x5714a4
-float g_unk0x5714a4 = 1.0f / g_unk0x5327ac;
-
 // The table's constructors are inline in this unit (ns3): the original's initialiser 0x466470 inlines the
 // first entries and calls the out-of-line copies (0x404100, 0x467380) once the inline budget runs out.
 // match-only: the pointer locals below generate no code; they make the inline body big enough that the cut
