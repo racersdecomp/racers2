@@ -698,15 +698,12 @@ int cMechAIObject::FUN_0045ab70()
 // FUNCTION: LEGORACERS2 0x45ae60
 void cMechAIObject::VTable0x60()
 {
-	sVec3 pos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	sVec3 pos;
 	sQuat rot;
-	rot.m_x = 0.0f;
-	rot.m_y = 0.0f;
-	rot.m_z = 0.0f;
+	(sVec3&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	rot.m_w = 1.0f;
-	sVec3 dir = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	sVec3 up = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
-	sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	sVec3 dir;
+	sVec3C up(0.0f, 1.0f, 0.0f);
 
 	if (m_hasSaved2 != 0) {
 		pos = m_savedPos2;
@@ -724,7 +721,7 @@ void cMechAIObject::VTable0x60()
 				dir.m_z = -dir.m_z;
 			}
 
-			rot.FUN_004a5850(dir, zero, up, 0);
+			rot.FUN_004a5850(dir, sVec3C(0.0f, 0.0f, 0.0f), up, 0);
 		}
 		else {
 			pos = m_savedPos;
@@ -738,9 +735,9 @@ void cMechAIObject::VTable0x60()
 	((cMobileBody*) m_car)->VTable0x4c();
 	m_state = 1;
 	m_unk0x26c = 0;
-	m_input.m_flags &= 0xfe;
-	m_input.m_flags &= 0xfd;
-	m_input.m_flags &= 0xfb;
+	m_input.SetBit0(0);
+	m_input.SetBit1(0);
+	m_input.SetBit2(0);
 }
 
 // Choose the direction of travel (m_forward) in a race, see cAIController::FUN_00454990.
