@@ -117,11 +117,9 @@ void cGameManager::FUN_0040a970()
 	}
 
 	m_unk0x80cc = 0;
-	m_unk0x80d0 = 1;
-	m_unk0x80d4 = 1;
-	m_unk0x80d8 = 1;
-	m_unk0x80dc = 1;
-	m_unk0x80e0 = 1;
+	for (int f = 0; f < c_flagCount0x80d0; f++) {
+		m_unk0x80d0[f] = 1;
+	}
 
 	for (int k = 0; k < 2; k++) {
 		FUN_0040a000(&m_unk0x1e4[k], 1, k);
