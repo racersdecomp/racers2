@@ -632,6 +632,16 @@ float cSpline::FUN_004d1a70()
 	return m_length = total;
 }
 
+// match-only: a member-wise copy through references; `other` then has several uses and is computed in the
+// flag-test block before `test [point+0x1c],1` as in the original (a plain `pos = other->m_pos` forwards it into
+// the arm). The original also copies pos through the stack before the first fld; this form still does not.
+inline void FUN_inline_CopyVec3(sVec3& p_dst, const sVec3& p_src)
+{
+	p_dst.m_x = p_src.m_x;
+	p_dst.m_y = p_src.m_y;
+	p_dst.m_z = p_src.m_z;
+}
+
 // FUNCTION: LEGORACERS2 0x4d1aa0
 float cSpline::FUN_004d1aa0(int p_index, float p_t, float p_t0, int p_store)
 {
@@ -672,7 +682,7 @@ float cSpline::FUN_004d1aa0(int p_index, float p_t, float p_t0, int p_store)
 	sVec3 pos;
 	if (point->m_flags & 1) {
 		// A straight segment.
-		pos = other->m_pos;
+		FUN_inline_CopyVec3(pos, other->m_pos);
 		pos -= delta;
 		pos *= p_t;
 		float length = (float) sqrt(pos.m_y * pos.m_y + (pos.m_z * pos.m_z + pos.m_x * pos.m_x));
