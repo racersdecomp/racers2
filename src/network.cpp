@@ -1079,30 +1079,21 @@ void cNetwork::FUN_004f4600(int* p_packet, int p_sender)
 // FUNCTION: LEGORACERS2 0x4f46a0
 int cNetwork::FUN_004f46a0(cControllerRecord* p_record, unsigned int p_frame)
 {
-	int i = 0;
 	int result = 1;
-
-	if (0 < m_numPlayers) {
-		sNetPlayer* players = m_players;
-		for (; i < m_numPlayers; i++) {
-			if (players[i].m_record == p_record) {
-				goto found;
-			}
+	for (int i = 0; i < m_numPlayers; i++) {
+		if (m_players[i].m_record == p_record) {
+			volatile unsigned int* seq = &m_players[i].m_seqA[63];
+			int n = 0x3f;
+			do {
+				if (*seq == p_frame) {
+					return 1;
+				}
+				seq--;
+			} while (n-- != 0);
+			result = 0;
+			break;
 		}
-		return result;
-
-	found:
-		volatile unsigned int* seq = &players[i].m_seqA[63];
-		int n = 0x3f;
-		do {
-			if (*seq == p_frame) {
-				return 1;
-			}
-			seq--;
-		} while (n-- != 0);
-		result = 0;
 	}
-
 	return result;
 }
 

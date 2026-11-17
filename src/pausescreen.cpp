@@ -35,32 +35,28 @@ int cPauseDetector::VTable0x18(float p_dt)
 	int pause = 0;
 	int result = 0;
 	switch (g_unk0x554450) {
-	case 3:
-		if (g_unk0x55447c->m_state != 1 || g_unk0x554470->m_state == 2) {
-			goto done;
-		}
-		break;
 	case 4:
-		if (g_unk0x554474->m_unk0x60 != 0 || g_unk0x554474->m_state < 1 || g_unk0x554474->m_state > 2 ||
-			g_unk0x53e3c0->m_unk0x08 == 8) {
-			goto done;
+		if (g_unk0x554474->m_unk0x60 == 0 && g_unk0x554474->m_state >= 1 && g_unk0x554474->m_state <= 2 &&
+			g_unk0x53e3c0->m_unk0x08 != 8) {
+			pause = 1;
 		}
 		break;
 	case 5:
-		if (g_unk0x554478->m_state != 3) {
-			goto done;
+		if (g_unk0x554478->m_state == 3) {
+			pause = 1;
 		}
 		break;
 	case 6:
-		if (g_unk0x5544b4->m_unk0xf8 != 2) {
-			goto done;
+		if (g_unk0x5544b4->m_unk0xf8 == 2) {
+			pause = 1;
 		}
 		break;
-	default:
-		goto done;
+	case 3:
+		if (g_unk0x55447c->m_state == 1 && g_unk0x554470->m_state != 2) {
+			pause = 1;
+		}
+		break;
 	}
-	pause = 1;
-done:
 	if (g_unk0x572f94 != 0) {
 		pause = 0;
 	}
