@@ -28,9 +28,29 @@ static inline long VolumeToDb(float p_volume)
 	return (long) ((FUN_00503340(p_volume) * 4.0f - 4.0f) * 1000.0f);
 }
 
+// original hand-written asm: the dot product with the sum started from s_unk0x6e47f8 (0x4f0730's three dots;
+// the pointer parameters and the result live in the caller's frame, which is why 0x4f0730 has an ebp frame).
 static inline float Dot(const sVec3* p_a, const sVec3* p_b)
 {
-	return ((s_unk0x6e47f8 + (p_a->m_x * p_b->m_x)) + (p_a->m_y * p_b->m_y)) + (p_a->m_z * p_b->m_z);
+	float r;
+	__asm {
+		mov ecx, p_a
+		mov edx, p_b
+		fld s_unk0x6e47f8
+		fld dword ptr [ecx]
+		fmul dword ptr [edx]
+		fld dword ptr [ecx + 4]
+		fmul dword ptr [edx + 4]
+		fxch st(1)
+		faddp st(2), st
+		fld dword ptr [ecx + 8]
+		fmul dword ptr [edx + 8]
+		fxch st(1)
+		faddp st(2), st
+		faddp st(1), st
+		fstp r
+	}
+	return r;
 }
 
 // FUNCTION: LEGORACERS2 0x4f04e0
@@ -133,7 +153,6 @@ int cSoundStereo::StopBuffer(IDirectSoundBuffer* p_buf)
 // FUNCTION: LEGORACERS2 0x4f0730
 void cSoundStereo::Update(cSoundInstance* p_sound)
 {
-	__asm { } // match-only
 	IDirectSoundBuffer* buffer = p_sound->m_buffer;
 
 	if (buffer) {
@@ -167,9 +186,7 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 				FUN_004f11e0(listener->m_object, &listenerPos);
 
 				sVec3 delta = pos;
-				delta.m_x = pos.m_x - listenerPos.m_x;
-				delta.m_y = pos.m_y - listenerPos.m_y;
-				delta.m_z = pos.m_z - listenerPos.m_z;
+				delta -= listenerPos;
 
 				sVec3 axisX;
 				sVec3 axisY;
@@ -199,8 +216,9 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 				pos.m_y = pos.m_y - listenerPos.m_y;
 				pos.m_z = pos.m_z - listenerPos.m_z;
 
+				float dist = pos.FUN_004af2b0();
 				float range = p_sound->m_unk0x8c + p_sound->m_unk0x88;
-				float ratio = (range - pos.FUN_004af2b0()) / range;
+				float ratio = (range - dist) / range;
 
 				if (ratio > 1.0f) {
 					ratio = 1.0f;
