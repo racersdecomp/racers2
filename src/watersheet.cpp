@@ -87,6 +87,34 @@ cWaterSheet::~cWaterSheet()
 {
 }
 
+// memops.h's MemSet with an int value: a constant value is then written into the fill code itself (0x4f71f0).
+static inline void FUN_inline_WsMemSet(void* p_dst, int p_val, int p_size)
+{
+	__asm {
+		mov edx, p_size
+		mov ecx, p_val
+		and ecx, 0xff
+		mov eax, ecx
+		shl ecx, 8
+		or eax, ecx
+		shl ecx, 8
+		or eax, ecx
+		shl ecx, 8
+		or eax, ecx
+		mov ecx, edx
+		mov edi, p_dst
+		shr ecx, 2
+		jecxz fill_tail
+		rep stosd
+fill_tail:
+		mov ecx, edx
+		and ecx, 3
+		je fill_done
+		rep stosb
+fill_done:
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4f71f0
 void cWaterSheet::FUN_004a2f10()
 {
@@ -95,42 +123,30 @@ void cWaterSheet::FUN_004a2f10()
 	for (i = 0; i < 4; i++) {
 		m_unk0x84[i] = (((m_desc.m_unk0x150 >> i) * 2 + 1) * ((m_desc.m_unk0x154 - 1) >> i));
 		m_unk0x94[i] = ((((m_desc.m_unk0x154 - 1) >> i) + 1) * (m_desc.m_unk0x150 >> i));
-		cWaterIndexBuffer* indices = (cWaterIndexBuffer*) g_renderer->VTable0x100(1, m_unk0x84[i]);
-		m_unk0xbc[i] = indices;
-		if (indices && indices->VTable0x04(0, 0, 1) == 1) {
-			indices->FUN_004bdf80(m_desc.m_unk0x150 >> i, ((m_desc.m_unk0x154 - 1) >> i) + 1);
+		m_unk0xbc[i] = (cWaterIndexBuffer*) g_renderer->VTable0x100(1, m_unk0x84[i]);
+		if (m_unk0xbc[i] && m_unk0xbc[i]->VTable0x04(0, 0, 1) == 1) {
+			((cWaterIndexBuffer*) m_unk0xbc[i])->FUN_004bdf80(m_desc.m_unk0x150 >> i, ((m_desc.m_unk0x154 - 1) >> i) + 1);
 			m_unk0xbc[i]->VTable0x08(1, 1);
 		}
 	}
 
 	m_unk0xb8 = (sWaterSheetSample*) operator new(m_unk0x74 << 3);
-	MemSet(m_unk0xb8, 0, m_unk0x74 << 3);
-	m_desc.m_material.m_unk0x48 = 0.01f <= m_desc.m_material.m_unk0x44;
+	FUN_inline_WsMemSet(m_unk0xb8, 0, m_unk0x74 << 3);
+	m_desc.m_material.m_unk0x48 = m_desc.m_material.m_unk0x44 < 0.01f ? 0 : 1;
 	m_unk0xa8 = g_renderer->FUN_004c0770(&m_desc.m_material, 1);
-	sModelMesh* mesh = new sModelMesh;
-	m_unk0xd0 = mesh;
+	m_unk0xd0 = new sModelMesh;
 	m_unk0xb0 = -1;
 	m_unk0xac = -1;
 	m_unk0xcc = g_renderer->VTable0x44(0xf, m_unk0x94[0], 1, 1);
 	m_unk0xcc->VTable0x1c(1);
-	m_unk0xd0->m_unk0x0c = m_unk0xcc;
-	m_unk0xd0->m_unk0x10 = m_unk0xbc[0];
-	m_unk0xd0->m_unk0x00 = m_unk0x84[0] - 2;
-	m_unk0xd0->m_unk0x02 = m_unk0x94[0];
+	m_unk0xd0->FUN_inline_SetVertices(m_unk0xcc);
+	m_unk0xd0->FUN_inline_SetIndices(m_unk0xbc[0]);
+	m_unk0xd0->FUN_inline_SetNumPrims(m_unk0x84[0] - 2);
+	m_unk0xd0->FUN_inline_SetNumVertices(m_unk0x94[0]);
 	m_unk0xac = g_renderer->FUN_004c0b70(m_desc.m_unk0x34.m_name, 0, -1, 1, 1);
-	m_unk0xd0->m_unk0x04 = m_unk0xa8;
-	sModelMeshLayers& layers = m_unk0xd0->m_layers;
-	layers.m_mask = 0;
-	layers.m_count = 0;
-	layers.m_unk0x07 = 1;
-	{
-		sUnk0x08 layer;
-		layer.m_unk0x00 = 0;
-		layer.m_unk0x04.m_unk0x00 = m_unk0xac;
-		layer.m_unk0x04.m_unk0x02 = 0;
-		layer.m_unk0x04.m_unk0x03 = 3;
-		m_unk0xd0->m_layers.FUN_inline_Add(layer);
-	}
+	m_unk0xd0->FUN_inline_SetMaterial(m_unk0xa8);
+	m_unk0xd0->m_layers.FUN_inline_Reset(1);
+	m_unk0xd0->m_layers.FUN_inline_AddLayer(0, m_unk0xac, 0, 3);
 
 	if (m_desc.m_unk0x1cc < 0.05f) {
 		m_desc.m_unk0xb4.m_name[0] = 0;
@@ -138,18 +154,8 @@ void cWaterSheet::FUN_004a2f10()
 
 	if (m_desc.m_unk0xb4.m_name[0] != 0) {
 		m_unk0xb0 = g_renderer->FUN_004c0b70(m_desc.m_unk0xb4.m_name, 9, m_unk0xac, 1, 1);
-		sUnk0x08 layer;
-		layer.m_unk0x00 = 9;
-		layer.m_unk0x04.m_unk0x00 = (short) m_unk0xb0;
-		layer.m_unk0x04.m_unk0x02 = 1;
-		layer.m_unk0x04.m_unk0x03 = 0;
-		m_unk0xd0->m_layers.FUN_inline_Add(layer);
-		sUnk0x08 layer2;
-		layer2.m_unk0x00 = 6;
-		layer2.m_unk0x04.m_unk0x00 = -1;
-		layer2.m_unk0x04.m_unk0x02 = 0;
-		layer2.m_unk0x04.m_unk0x03 = 0;
-		m_unk0xd0->m_layers.FUN_inline_Add(layer2);
+		m_unk0xd0->m_layers.FUN_inline_AddLayer(9, m_unk0xb0, 1, 0);
+		m_unk0xd0->m_layers.FUN_inline_AddLayer(6, -1, 0, 0);
 	}
 	else {
 		m_desc.m_unk0x1cc = 1.0f;
