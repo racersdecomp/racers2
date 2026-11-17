@@ -80,3 +80,6 @@ int cCineController::VTable0x14(int p_slot, int p_count, void* p_entries)
 
 	return g_unk0x53e3c0->m_count;
 }
+
+// SYNTHETIC: LEGORACERS2 0x45c340
+// cCineController::`scalar deleting destructor'

@@ -39,41 +39,45 @@ int FUN_00502d10(int* p_header, WAVEFORMATEX** p_format, void** p_data, int* p_l
 		*p_bits = 0;
 	}
 
-	if (p_header[0] == *(const int*) "FORM" && p_header[2] == *(const int*) "AIFF") {
+	int* chunk = p_header + 3;
+	if (memcmp(&p_header[0], "FORM", 4) == 0 && memcmp(&p_header[2], "AIFF", 4) == 0) {
 		int left = FUN_00502f00(p_header[1]) - 4;
-		int* chunk = p_header + 3;
 		if (left >= 0) {
-			while ((left -= 8) >= 0) {
+			while (1) {
+				left -= 8;
+				if (left < 0) {
+					break;
+				}
+				int* head = chunk;
 				int size = FUN_00502f00(chunk[1]);
-				int* body = chunk + 2;
+				chunk += 2;
+				int* body = chunk;
 				if (size < 0 || size > left) {
 					break;
 				}
 				left -= size;
-				int* next = (int*) ((char*) body + size);
-				if (chunk[0] == *(const int*) "COMM" && (unsigned int) size > 0x11 && !comm) {
+				chunk = (int*) ((char*) chunk + size);
+				if (memcmp(head, "COMM", 4) == 0 && (unsigned int) size >= 0x12 && !comm) {
 					comm = body;
 				}
-				int id = chunk[0];
-				chunk = next;
-				if (id == *(const int*) "SSND" && !ssnd) {
-					length = size - 8;
+				if (memcmp(head, "SSND", 4) == 0 && !ssnd) {
 					ssnd = body;
+					length = size - 8;
 				}
 			}
 
 			if (comm && ssnd && length > 0) {
-				unsigned int rate = (FUN_00502f20(*(unsigned short*) ((char*) comm + 10)) << (*((unsigned char*) comm + 9) & 0x1f)) >> 0xe;
+				unsigned int rate = (FUN_00502f20(*(unsigned short*) ((char*) comm + 10)) << *((unsigned char*) comm + 9)) >> 0xe;
 				int bits = FUN_00502f20(*(unsigned short*) ((char*) comm + 6));
 				int channels = FUN_00502f20(*(unsigned short*) comm);
 				if (channels == 1 && (bits == 8 || bits == 16)) {
 					g_aiffFormat.wFormatTag = WAVE_FORMAT_PCM;
 					g_aiffFormat.nChannels = 1;
+					g_aiffFormat.nSamplesPerSec = rate;
 					g_aiffFormat.nAvgBytesPerSec = (int) (bits * rate) / 8;
 					g_aiffFormat.wBitsPerSample = (WORD) bits;
 					g_aiffFormat.cbSize = 0;
 					g_aiffFormat.nBlockAlign = (WORD) (bits / 8);
-					g_aiffFormat.nSamplesPerSec = rate;
 					if (p_format) {
 						*p_format = &g_aiffFormat;
 					}
@@ -164,12 +168,10 @@ int FUN_00502fc0(void* p_wav, WAVEFORMATEX** p_a, void** p_b, int* p_c, int* p_d
 	if (p_d) {
 		*p_d = 0;
 	}
-	const char* riff = "RIFF";
-	const char* form = "FORM";
-	if (*p_header == *(const int*) riff) {
+	if (memcmp(p_header, "RIFF", 4) == 0) {
 		return FUN_00503050(p_header, p_a, p_b, p_c, p_d);
 	}
-	if (*p_header == *(const int*) form) {
+	if (memcmp(p_header, "FORM", 4) == 0) {
 		return FUN_00502d10(p_header, p_a, p_b, p_c, p_d);
 	}
 	return 0;

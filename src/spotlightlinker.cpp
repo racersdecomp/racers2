@@ -59,6 +59,7 @@ void cSpotLightLinker::FUN_00501c70(cUnk0x4d1d90* p_curve, cSpotLight* p_light, 
 	}
 }
 
+// VTABLE: LEGORACERS2 0x5374f8
 class cSpotLightLinkerFactory : public cObjectFactory {
 public:
 	cSpotLightLinkerFactory() : cObjectFactory("cSpotLightLinker") {}

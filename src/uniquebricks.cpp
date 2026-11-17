@@ -324,3 +324,6 @@ int cUniqueBricks::FUN_004049e0(int p_id)
 
 	return m_bricks[p_id].m_unk0x138;
 }
+
+// SYNTHETIC: LEGORACERS2 0x4534e0
+// cUniqueBricks::`scalar deleting destructor'
