@@ -447,10 +447,10 @@ unsigned int cFrontEnd::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord*
 		return 0;
 	}
 	if (m_unk0x1e4 != 0) {
-		if (rect.m_pressed != 0) {
-			active = 0;
-		} else {
+		if (rect.m_pressed == 0) {
 			m_unk0x1e4 = 0;
+		} else {
+			active = 0;
 		}
 	}
 	if (m_unk0x208 != 0 && active != 0) {
