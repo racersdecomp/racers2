@@ -794,11 +794,12 @@ int cLegoCar::VTable0x18(float p_time)
 		m_unk0x1a0 = limit;
 		// The original rounds (forward + 1) * limit to a float local before the product with f12.
 		float t = (FUN_inline_At<float>(this, 0x1f4) + 1.0f) * limit;
+		// match-only: the two products as their own locals keep the -0.1 constant (one expression is folded to a subtraction).
 		float fwd = (float) ((input.m_bits >> 2) & 1) * 0.1f;
 		float back = (float) (input.m_bits & 1) * -0.1f;
 		float f3 = fwd + back;
 		float f1 = FUN_inline_At<float>(m_unk0x1bc, 0x194);
-		float grip = m_unk0x1a4;
+		float grip = m_unk0x1a4; // match-only: the original loads it before f12
 		float f12 = FUN_inline_At<float>(this, 0x218) + 1.0f;
 		if (f1 != 0.0f) {
 			m_unk0x214 |= 4;
