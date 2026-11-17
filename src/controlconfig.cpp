@@ -656,20 +656,18 @@ int cControlConfig::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 		for (; row < 0xb; row++) {
 			if (row != m_editing) {
 				sCtlPair* other;
-				int other_slot;
-				if (type == 1) {
-					if (row < 2) {
-						other = m_config.m_pairs0;
-						other_slot = row;
-					}
-					else {
-						other = m_config.m_pairs1;
-						other_slot = row - 2;
-					}
+				int other_slot = row;
+				if (type == 1 && row < 2) {
+					other = m_config.m_pairs0;
 				}
 				else {
-					other = m_config.m_pairs2;
 					other_slot = row - 2;
+					if (type == 1) {
+						other = m_config.m_pairs1;
+					}
+					else {
+						other = m_config.m_pairs2;
+					}
 				}
 
 				if (other[other_slot].m_value == replacement.m_value && other[other_slot].m_kind == replacement.m_kind) {
