@@ -255,17 +255,11 @@ void cMobileBody::FUN_004a64c0()
 	}
 }
 
-// The body-less `return 0` member the original calls when the body is disabled (0x473140: the
-// linker folded it with an identical function of another unit; called with this in ecx).
-struct sMbDisabled {
-	int FUN_00473140();
-};
-
-// FUNCTION: LEGORACERS2 0x473140 FOLDED
-int sMbDisabled::FUN_00473140()
-{
-	return 0;
-}
+// The `return 0` function the original calls when the body is disabled: 0x473140, one body shared
+// (folded by the original's linker) with the joystick unit's effect lookup, declared here as that
+// function so that both callers pair with the same original address.
+struct DIEFFECT;
+const DIEFFECT* FUN_00473140(int p_type, float p_a, float p_b, float p_c);
 
 // d = v * s (file-local inline; the scale stays on the FPU stack).
 static inline void FUN_inline_MbScaled(sVec3& p_d, const sVec3& p_v, float p_s)
@@ -279,7 +273,7 @@ static inline void FUN_inline_MbScaled(sVec3& p_d, const sVec3& p_v, float p_s)
 int cMobileBody::FUN_004a6620()
 {
 	if (m_unk0xa4) {
-		return ((sMbDisabled*) this)->FUN_00473140();
+		return ((int (*)()) FUN_00473140)();
 	}
 	FUN_inline_MbScaled(m_unk0x108, m_unk0xb4, g_unk0x579118);
 	FUN_inline_MbScaled(m_unk0xfc, m_unk0xa8, g_unk0x579118);
@@ -332,7 +326,7 @@ struct sMbStepQuat : public sQuat {
 int cMobileBody::FUN_004a67b0()
 {
 	if (m_unk0xa4) {
-		return ((sMbDisabled*) this)->FUN_00473140();
+		return ((int (*)()) FUN_00473140)();
 	}
 	FUN_004a6710();
 	unsigned int& ownerFlags = m_owner->m_flags;
