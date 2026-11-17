@@ -58,8 +58,10 @@ static __forceinline void MultiplyMatrices(float* p_dst, const float* p_a, const
 {
 	for (int r = 0; r < 4; r++) {
 		for (int c = 0; c < 4; c++) {
-			p_dst[r * 4 + c] = (p_b[c + 12] * p_a[r * 4 + 3]) +
-							   ((p_a[r * 4 + 2] * p_b[c + 8]) + ((p_b[c + 4] * p_a[r * 4 + 1]) + (p_b[c] * p_a[r * 4])));
+			p_dst[r * 4 + c] = p_b[c] * p_a[r * 4];
+			p_dst[r * 4 + c] += p_b[c + 4] * p_a[r * 4 + 1];
+			p_dst[r * 4 + c] += p_a[r * 4 + 2] * p_b[c + 8];
+			p_dst[r * 4 + c] += p_b[c + 12] * p_a[r * 4 + 3];
 		}
 	}
 }
