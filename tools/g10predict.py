@@ -684,12 +684,16 @@ def cmd_try(spec, units):
 PROBE_TAIL = '''
 int g_sink;
 void Use(int*);
+void Name(const char*, int);
 int Probe(int a)
 {
 	static int s_probe;
 	Use(&s_probe);
 	Use(&s_probe);
 	g_sink = a;
+	Use(&g_sink);
+	Name("probe", 70);
+	Name("second", 135);
 	return a + 772;
 }
 '''
