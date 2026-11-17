@@ -563,15 +563,9 @@ float __stdcall FUN_0048ada0(float p_a)
 	return 1.0f - (20.0f - p_a) * g_unk0x533b9c;
 }
 
-// File-local view of cRandom (G10): a random value in [0, p_max). As a member, the generator pointer is
-// evaluated first, then the argument (spilled over the call), then the out-of-line 0x43bcb0.
-struct cShockRandom : public cRandom {
-	float FUN_inline_Scaled(float p_max) { return m_float1.FUN_0043bcb0() * p_max; }
-};
-
-static inline cShockRandom* ShockRandom()
+static inline cRandom* ShockRandom()
 {
-	return (cShockRandom*) FUN_004b99b0();
+	return FUN_004b99b0();
 }
 
 // Float sine / cosine (the original's products are float products of these, and each call is an inline site).

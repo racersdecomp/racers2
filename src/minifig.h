@@ -146,6 +146,15 @@ struct sMiniFigImpulse {
 		unsigned short m_bit1 : 1;
 		unsigned short m_unk2 : 14; // cleared too (and ax, 3)
 	} m_flags;                     // 0x12
+
+	// The contact handlers (0x451640, 0x4402b0) update the flag word field by field (load / and / or / and / store
+	// on the uninitialised word): a member setter keeps that chain, direct stores on the local fold to one constant.
+	void FUN_inline_SetFlags(int p_bit0, int p_bit1, int p_rest)
+	{
+		m_flags.m_bit0 = p_bit0;
+		m_flags.m_bit1 = p_bit1;
+		m_flags.m_unk2 = p_rest;
+	}
 };
 
 // 4-byte by-value argument of 0x4403f0: the colour bytes (built by 0x4403d0, the first three bytes
