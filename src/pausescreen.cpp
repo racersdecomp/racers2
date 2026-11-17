@@ -133,6 +133,39 @@ void cPauseScreen::VTable0x10(float p_dt)
 	}
 }
 
+// The sprite description as 0x40b6f0 builds it (layout of sOverlaySpriteDesc / sHudSpriteDesc): the
+// constructor sets only the clip rectangle and the trailing ints; the texture coordinates are plain floats.
+// SIZE 0x54
+struct sPauseSpriteDesc {
+	sPauseSpriteDesc() : m_color(0xffffffff)
+	{
+		m_clip0 = sHudVec2(0.0f, 0.0f);
+		m_clip1 = sHudVec2(1.0f, 1.0f);
+		m_unk0x40 = 0;
+		m_unk0x44 = 0;
+		m_mode = 0;
+		m_viewport = 0;
+		m_layer = 0;
+	}
+
+	sHudVec2 m_pos;        // 0x00
+	sHudVec2 m_size;       // 0x08
+	sHudVec2 m_clip0;      // 0x10
+	sHudVec2 m_clip1;      // 0x18
+	float m_tile[2];       // 0x20
+	unsigned int m_color;  // 0x28
+	cHudTexture m_texture; // 0x2c
+	float m_u0;            // 0x30
+	float m_v0;            // 0x34
+	float m_u1;            // 0x38
+	float m_v1;            // 0x3c
+	int m_unk0x40;         // 0x40
+	int m_unk0x44;         // 0x44
+	int m_mode;            // 0x48
+	int m_viewport;        // 0x4c
+	int m_layer;           // 0x50
+};
+
 // FUNCTION: LEGORACERS2 0x40b6f0
 void cPauseScreen::VTable0x08(int p_a)
 {
@@ -143,15 +176,15 @@ void cPauseScreen::VTable0x08(int p_a)
 	m_unk0x08 = 0;
 	g_unk0x554470->FUN_00427d90((g_unk0x554450 == 3) + 0x23);
 	if (m_sprite == 0) {
-		sHudSpriteDesc desc;
+		sPauseSpriteDesc desc;
 		desc.m_pos = sHudVec2(0.0f, 0.0f);
 		desc.m_size = sHudVec2(1.0f, 1.0f);
 		desc.m_texture.m_unk0x00 = -1;
-		desc.m_uv0 = sHudVec2(0.0f, 1.0f);
-		desc.m_uv1 = sHudVec2(1.0f, 0.0f);
+		desc.m_u0 = 0.0f;
+		desc.m_v0 = 1.0f;
+		desc.m_u1 = 1.0f;
+		desc.m_v1 = 0.0f;
 		desc.m_color = *(unsigned int*) &sHudColor(0xff, 0xff, 0xff, 0x80);
-		desc.m_mode = 0;
-		desc.m_viewport = 0;
 		desc.m_unk0x44 = 5;
 		m_sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 		m_sprite->FUN_004b3070(0);

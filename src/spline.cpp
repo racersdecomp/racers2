@@ -962,6 +962,52 @@ void cSpline::FUN_004d1fc0(int* p_cursor, sVec3* p_pos, sVec3* p_tangent, sVec3*
 	}
 }
 
+// 10000.0f, the radius of the generated models (defined in aitrack.cpp); loaded, not folded, in the original.
+extern const float g_unk0x535458;
+
+static inline void FUN_inline_SetNumGroups(cModel* p_model, int p_count)
+{
+	p_model->m_numGroups = p_count;
+	p_model->m_groups = new sModelGroup[p_count];
+	p_model->m_groups[0].m_unk0x00 = 1;
+}
+
+static inline short FUN_inline_GetNumVertices(sModelMesh* p_mesh)
+{
+	return p_mesh->m_unk0x02;
+}
+
+static inline int FUN_inline_LockIndices(sModelMesh* p_mesh, int p_count, int p_flag)
+{
+	return p_mesh->FUN_inline_GetIndices()->VTable0x04(0, p_count, p_flag);
+}
+
+// The engine's inline copy with an unsigned byte count (the count stays in a stack temporary).
+static inline void FUN_inline_CopyBytes(void* p_dst, const void* p_src, unsigned int p_size)
+{
+	__asm {
+		mov edx, p_size
+		mov edi, p_dst
+		mov ecx, edx
+		mov esi, p_src
+		shr ecx, 2
+		jecxz copy_tail
+		rep movsd
+copy_tail:
+		mov ecx, edx
+		and ecx, 3
+		je copy_done
+		rep movsb
+copy_done:
+	}
+}
+
+static inline void FUN_inline_WriteIndices(cIndexBufferView* p_ib, const void* p_src, unsigned int p_size)
+{
+	FUN_inline_CopyBytes(p_ib->m_unk0x14, p_src, p_size);
+	p_ib->m_unk0x14 = (short*) ((char*) p_ib->m_unk0x14 + p_size);
+}
+
 // FUNCTION: LEGORACERS2 0x4d2670
 void cSpline::FUN_004d2670(cModel* p_model)
 {
@@ -971,9 +1017,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 
 	FUN_004d18c0(&g_unk0x67b798, &g_unk0x67b7c4);
 	p_model->m_magic = 0x314c444d;
-	p_model->m_numGroups = 1;
-	p_model->m_groups = new sModelGroup[1];
-	p_model->m_groups->m_unk0x00 = 1;
+	FUN_inline_SetNumGroups(p_model, 1);
 	p_model->m_groups->m_numMeshes = 2;
 	p_model->m_groups->m_meshes = new sModelMesh[2];
 
@@ -981,22 +1025,17 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	p_model->m_groups->m_meshes[0].m_layers.FUN_inline_Reset(1);
 	p_model->m_groups->m_meshes[0].m_layers.FUN_inline_AddLayer(0, g_unk0x67b7c4, 0, 3);
 
-	int segments;
-	if (m_closed == 0) {
-		segments = m_count - 1;
-	}
-	else {
-		segments = m_count;
-	}
+	int segments = m_closed != 0 ? m_count : m_count - 1;
 
-	p_model->m_groups->m_meshes[0].FUN_inline_SetNumPrims(segments << 5);
-	p_model->m_groups->m_meshes[0].FUN_inline_SetNumVertices(segments << 6);
+	int quads = segments * 8;
+	p_model->m_groups->m_meshes[0].FUN_inline_SetNumPrims(quads * 4);
+	p_model->m_groups->m_meshes[0].FUN_inline_SetNumVertices(quads * 8);
 	if (m_closed == 0) {
 		p_model->m_groups->m_meshes[0].m_unk0x02 += 8;
 	}
 
-	p_model->m_groups->m_meshes[0].FUN_inline_SetVertices((cVertexBufferView*) ((cSplineRenderer*) g_unk0x549dfc)->S44(0xb, (unsigned short) p_model->m_groups->m_meshes[0].m_unk0x02, 1, 1));
-	sModelMesh* mesh;
+	sModelMesh* mesh = p_model->m_groups->m_meshes;
+	mesh->FUN_inline_SetVertices((cVertexBufferView*) ((cSplineRenderer*) g_unk0x549dfc)->S44(0xb, (unsigned short) FUN_inline_GetNumVertices(mesh), 1, 1));
 	int cursor = 0;
 	if (m_closed == 0) {
 		FUN_004d1f70(&cursor);
@@ -1011,8 +1050,9 @@ void cSpline::FUN_004d2670(cModel* p_model)
 		FUN_004d1980(&cursor, m_count - 1);
 	}
 
-	p_model->m_groups->m_meshes[0].FUN_inline_SetIndices(((cSplineRenderer*) g_unk0x549dfc)->S100(0, (unsigned short) p_model->m_groups->m_meshes[0].m_unk0x00 * 3));
-	if (p_model->m_groups->m_meshes[0].FUN_inline_GetIndices()->VTable0x04(0, (unsigned short) p_model->m_groups->m_meshes[0].m_unk0x00 * 3, 1) == 1) {
+	mesh = p_model->m_groups->m_meshes;
+	mesh->FUN_inline_SetIndices(((cSplineRenderer*) g_unk0x549dfc)->S100(0, (unsigned short) mesh->FUN_inline_GetNumPrims() * 3));
+	if (FUN_inline_LockIndices(&p_model->m_groups->m_meshes[0], (unsigned short) p_model->m_groups->m_meshes[0].FUN_inline_GetNumPrims() * 3, 1) == 1) {
 		int total = segments * 8;
 		if (m_closed != 0) {
 			total--;
@@ -1020,8 +1060,6 @@ void cSpline::FUN_004d2670(cModel* p_model)
 
 		unsigned short k = 0;
 		short idx[12];
-		short* source = idx;
-		int bytes = sizeof(idx);
 		for (k = 0; k < total; k++) {
 			idx[0] = k * 8 + 2;
 			idx[1] = k * 8 + 8;
@@ -1035,10 +1073,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 			idx[9] = k * 8 + 9;
 			idx[10] = k * 8 + 7;
 			idx[11] = k * 8 + 13;
-			cIndexBufferView* target = p_model->m_groups->m_meshes[0].m_unk0x10;
-			short* destination = target->m_unk0x14;
-			COPY_VARS(destination, source, bytes, splQuad);
-			target->m_unk0x14 = (short*) ((char*) target->m_unk0x14 + 0x18);
+			FUN_inline_WriteIndices(p_model->m_groups->m_meshes[0].FUN_inline_GetIndices(), idx, sizeof(idx));
 		}
 
 		if (m_closed != 0) {
@@ -1055,12 +1090,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 			idx[8] = 1;
 			idx[9] = 1;
 			idx[11] = 5;
-			cIndexBufferView* target = p_model->m_groups->m_meshes[0].m_unk0x10;
-			short* destination = target->m_unk0x14;
-			short* source = idx;
-			int bytes = sizeof(idx);
-			COPY_VARS(destination, source, bytes, splClose);
-			target->m_unk0x14 = (short*) ((char*) target->m_unk0x14 + bytes);
+			FUN_inline_WriteIndices(p_model->m_groups->m_meshes[0].FUN_inline_GetIndices(), idx, sizeof(idx));
 		}
 
 		p_model->m_groups->m_meshes[0].m_unk0x10->VTable0x08(1, 1);
@@ -1073,53 +1103,42 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	mesh->m_layers.FUN_inline_AddLayer(0, -1, 0, 3);
 	mesh->FUN_inline_SetNumPrims(m_count);
 	mesh->FUN_inline_SetNumVertices(m_count << 1);
-	cSplineVertexView* vertices = ((cSplineRenderer*) g_unk0x549dfc)->S44(0xb, (unsigned short) mesh->m_unk0x02, 1, 0);
+	cSplineVertexView* vertices = ((cSplineRenderer*) g_unk0x549dfc)->S44(0xb, (unsigned short) FUN_inline_GetNumVertices(mesh), 1, 0);
 	mesh->m_unk0x0c = (cVertexBufferView*) vertices;
 	if (vertices->V04(0, 0, 1, 0) == 1) {
-		vertices = (cSplineVertexView*) mesh->m_unk0x0c;
-		vertices->V4c(0);
+				((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V4c(0);
 		int n = 0;
 		if (m_count > 0) {
 			unsigned int j = 0;
 			do {
-				vertices = (cSplineVertexView*) mesh->m_unk0x0c;
-				sSplinePoint* point = &m_points[j];
-				vertices->V78(&point->m_pos);
-				sVec3 normal;
-				normal.m_x = 0.0f;
-				normal.m_y = 0.0f;
-				normal.m_z = 1.0f;
-				vertices->V80(&normal);
+								sSplinePoint* point = &m_points[j];
+				((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V78(&point->m_pos);
+				sVec3C normal(0.0f, 0.0f, 1.0f);
+				((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V80(&normal);
 				float uv[2];
 				uv[0] = 0.0f;
 				uv[1] = 0.0f;
-				vertices->V90(0, uv);
-				vertices->V50();
+				((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V90(0, uv);
+				((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V50();
 				point = &m_points[j];
-				sVec3 end;
-				end.m_z = point->m_up.m_z + point->m_pos.m_z;
-				end.m_y = point->m_up.m_y + point->m_pos.m_y;
-				end.m_x = point->m_up.m_x + point->m_pos.m_x;
-				vertices->V78(&end);
-				sVec3 normal2;
-				normal2.m_x = 0.0f;
-				normal2.m_y = 0.0f;
-				normal2.m_z = 1.0f;
-				vertices->V80(&normal2);
+				sVec3C end(point->m_up.m_x + point->m_pos.m_x, point->m_up.m_y + point->m_pos.m_y, point->m_up.m_z + point->m_pos.m_z);
+				((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V78(&end);
+				sVec3C normal2(0.0f, 0.0f, 1.0f);
+				((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V80(&normal2);
 				float uv2[2];
 				uv2[0] = 0.0f;
 				uv2[1] = 0.0f;
-				vertices->V90(0, uv2);
-				vertices->V50();
+				((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V90(0, uv2);
+				((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V50();
 				n++;
 				j = n & 0xffff;
 			} while ((int) j < m_count);
 		}
 
-		((cSplineVertexView*) mesh->m_unk0x0c)->V08(1);
+		((cSplineVertexView*) mesh->FUN_inline_GetVertices())->V08(1);
 	}
 
-	cIndexBufferView* lines = ((cSplineRenderer*) g_unk0x549dfc)->S100(3, (unsigned short) mesh->m_unk0x00 << 1);
+	cIndexBufferView* lines = ((cSplineRenderer*) g_unk0x549dfc)->S100(3, (unsigned short) mesh->FUN_inline_GetNumPrims() << 1);
 	mesh->m_unk0x10 = lines;
 	if (lines->VTable0x04(0, 0, 1) == 1) {
 		int n = 0;
@@ -1129,10 +1148,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 				short pair[2];
 				pair[0] = (short) pairIndex;
 				pair[1] = (short) pairIndex + 1;
-				cIndexBufferView* target = mesh->m_unk0x10;
-				short* destination = target->m_unk0x14;
-				FUN_inline_Memcpy(destination, pair, 4);
-				target->m_unk0x14 = (short*) ((char*) target->m_unk0x14 + 4);
+				FUN_inline_WriteIndices(mesh->FUN_inline_GetIndices(), pair, sizeof(pair));
 				n++;
 				pairIndex += 2;
 			} while ((int) (n & 0xffff) < m_count);
@@ -1141,5 +1157,6 @@ void cSpline::FUN_004d2670(cModel* p_model)
 		mesh->m_unk0x10->VTable0x08(1, 1);
 	}
 
-	p_model->m_radius = 10000.0f;
+	float radius = g_unk0x535458;
+	p_model->m_radius = radius;
 }
