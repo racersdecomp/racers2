@@ -231,9 +231,7 @@ void cSea::VTable0x34(int p_a)
 	m_unk0x1c0->VTable0x04(0, 0, 1, 0);
 	m_unk0x1c4->VTable0x04(0, 0, 1);
 	cSeaVertexBuffer* vb = m_unk0x1c0;
-	char* data = vb->VTable0x38(0);
-	int start = vb->VTable0x3c();
-	m_unk0x25c = data + start;
+	m_unk0x25c = vb->VTable0x38(0) + vb->VTable0x3c();
 	m_unk0x244 = m_unk0x1c4->m_unk0x10;
 	if (shell) {
 		sSeaCell* cell = m_unk0x1b4;

@@ -475,13 +475,13 @@ float cTextBox::FUN_004385c0(const wchar_t* p_text, float* p_width)
 	int newLine = 0;
 	int finished = 0;
 
-	for (;;) {
+	while (!finished) {
 		if (src[0] == 'X' && src[1] == 'X' && src[2] == 'X' && !inMacro) {
 			// "XXX": the player's name.
 			saved = src + 3;
 			inMacro = 1;
 			src = g_unk0x53e3bc->m_controls.m_names[m_player].m_chars;
-			goto check;
+			continue;
 		}
 
 		if (src[0] == '~' && !inMacro) {
@@ -491,7 +491,7 @@ float cTextBox::FUN_004385c0(const wchar_t* p_text, float* p_width)
 				inMacro = 1;
 				saved = src + length;
 				src = (wchar_t*) text;
-				goto check;
+				continue;
 			}
 		}
 
@@ -499,7 +499,7 @@ float cTextBox::FUN_004385c0(const wchar_t* p_text, float* p_width)
 			if (inMacro == 1) {
 				inMacro = 0;
 				src = saved;
-				goto check;
+				continue;
 			}
 			finished = 1;
 			newLine = 1;
@@ -516,8 +516,13 @@ float cTextBox::FUN_004385c0(const wchar_t* p_text, float* p_width)
 				*line++ = ' ';
 			}
 			*word = 0;
-			for (wchar_t* w = g_unk0x56bfd8; *w != 0; w++) {
+			wchar_t* w = g_unk0x56bfd8;
+			while (1) {
+				if (*w == 0) {
+					break;
+				}
 				*line++ = *w;
+				w++;
 			}
 			lineWidth = lineWidth + spaceWidth;
 			word = g_unk0x56bfd8;
@@ -560,25 +565,18 @@ float cTextBox::FUN_004385c0(const wchar_t* p_text, float* p_width)
 
 		src++;
 		if (src - g_unk0x56c030 < copied) {
-			goto check;
+			continue;
 		}
 		if (finished) {
-			goto done;
+			break;
 		}
 		if (!inMacro) {
 			FUN_00438940(next, g_unk0x56c030, 0x100, &consumed, &copied);
 			src = g_unk0x56c030;
 			next = next + consumed;
 		}
-		continue;
-
-	check:
-		if (finished) {
-			goto done;
-		}
 	}
 
-done:
 	int count = m_numLines;
 	if (count > m_maxLines) {
 		count = m_maxLines;

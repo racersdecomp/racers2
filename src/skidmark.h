@@ -14,9 +14,9 @@ struct sSkidColor {
 	sSkidColor() {}
 	sSkidColor(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
 	{
-		m_r = p_r;
-		m_g = p_g;
 		m_b = p_b;
+		m_g = p_g;
+		m_r = p_r;
 		m_a = p_a;
 	}
 
