@@ -20,6 +20,21 @@
 // Unit 0x4c8160 - 0x4cc800: the static initialisers are the 2 pi pair (0x4c8160 / 0x4c8170) and the
 // factory (0x4c8180 / 0x4c8190). The shared trivial virtuals are folded in the original.
 
+// The terrain's description (an sObjectDesc followed by the terrain's own fields, 0x164 bytes
+// at least). Read through a cast of the sObjectDesc.
+struct sTerrainDesc {
+	char m_head[0x5c];            // 0x00 sObjectDesc head
+	sFileName m_dir;              // 0x5c
+	char m_unk0xdc[4];            // 0xdc
+	float m_scale[3];             // 0xe0
+	int m_tilesX;                 // 0xec
+	int m_tilesY;                 // 0xf0
+	int m_unk0xf4[4];             // 0xf4
+	sMaterialParams m_material;   // 0x104
+	unsigned int m_flags;         // 0x120
+	int m_unk0x124[16];           // 0x124
+};
+
 // GLOBAL: LEGORACERS2 0x67b670
 cTerrain2Factory g_terrain2Factory = cTerrain2Factory("cTerrain2");
 
@@ -35,45 +50,31 @@ cObject* cTerrain2Factory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 	return new cTerrain2(p_desc);
 }
 
+// 16 bytes copied as one block (cTerrain2::m_unk0x49f8 from the description).
+struct sTerrainInt4 {
+	int m_v[4];
+};
+
 // FUNCTION: LEGORACERS2 0x4c81e0
 cTerrain2::cTerrain2(sObjectDesc* p_desc)
-	: cObject(9, p_desc, this), cUnk0x54(this, &p_desc->m_placement)
+	: cObject(9, p_desc, this), cUnk0x54(this, &p_desc->m_placement), m_unk0x16c(-1), m_unk0x170(-1), m_unk0x1d8(-1),
+	  m_unk0x4a08(0), m_unk0x4a0c(-1), m_unk0x4a10(-1), m_unk0x4a14(-1), m_unk0x4a58(-1), m_unk0x4a80(0), m_unk0x4a84(0),
+	  m_unk0x4a88(0), m_unk0x4a8c(0), m_unk0x4ad0(0), m_unk0x4ad4(0), m_unk0x4ad8(0)
 {
 	sTerrainDesc* desc = (sTerrainDesc*) p_desc;
-
-	m_unk0x16c = -1;
-	m_unk0x170 = -1;
-	m_unk0x1d8 = -1;
-	m_unk0x4a0c = -1;
-	m_unk0x4a10 = -1;
-	m_unk0x4a14 = -1;
-	m_unk0x4a58 = -1;
-	m_unk0x4a08 = 0;
-	m_material.m_blend = 0;
-	m_unk0x4a80 = 0;
-	m_unk0x4a84 = 0;
-	m_unk0x4a88 = 0;
-	m_unk0x4a8c = 0;
-	m_unk0x4ad0 = 0;
-	m_unk0x4ad4 = 0;
-	m_unk0x4ad8 = 0;
 
 	cUnk0x54::SetPos(&p_desc->m_placement.m_pos);
 	cUnk0x54::SetRot(&p_desc->m_placement.m_rot);
 
-	m_scaleX = desc->m_scale[0];
-	m_scaleY = desc->m_scale[1];
-	m_scaleZ = desc->m_scale[2];
-	m_unk0x144 = 1.0f / m_scaleX;
-	m_unk0x148 = 1.0f / m_scaleY;
-	m_unk0x14c = 1.0f / m_scaleZ;
+	// scale and its reciprocal are vectors in the original (a struct copy, then a vector temporary)
+	*(sVec3*) &m_scaleX = *(sVec3*) desc->m_scale;
+	*(sVec3*) &m_unk0x144 = sVec3C(1.0f / m_scaleX, 1.0f / m_scaleY, 1.0f / m_scaleZ);
 	m_tilesX = desc->m_tilesX;
 	m_tilesY = desc->m_tilesY;
 	m_tileCount = m_tilesY * m_tilesX;
-	*(sVec3*) &m_unk0x49f8[0] = *(sVec3*) &desc->m_unk0xf4[0];
-	m_unk0x49f8[3] = desc->m_unk0xf4[3];
+	*(sTerrainInt4*) m_unk0x49f8 = *(sTerrainInt4*) desc->m_unk0xf4;
 	m_dir = desc->m_dir;
-	m_material = desc->m_material;
+	(sMaterialParams&) m_material = desc->m_material;
 	m_material.m_blend = (m_material.m_opacity != 0.0f);
 	m_unk0x4adc = desc->m_flags & 1;
 	m_unk0x4ae0 = (desc->m_flags >> 2) & 1;
