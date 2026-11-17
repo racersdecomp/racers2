@@ -228,6 +228,19 @@ void cFrontEnd::FUN_004a2fe0()
 	cObject::FUN_004a2fe0();
 }
 
+// The texture handle and its rectangle as 0x41c500 builds them (one constructor from two vector temporaries).
+struct sFrontEndTexInit {
+	sFrontEndTexInit(int p_texture, const sVec2& p_uv0, const sVec2& p_uv1) : m_texture(p_texture)
+	{
+		m_uv0 = p_uv0;
+		m_uv1 = p_uv1;
+	}
+
+	int m_texture; // 0x00
+	sVec2 m_uv0;   // 0x04
+	sVec2 m_uv1;   // 0x0c
+};
+
 // FUNCTION: LEGORACERS2 0x41c500
 void cFrontEnd::FUN_0041c500(int p_flag)
 {
@@ -236,12 +249,7 @@ void cFrontEnd::FUN_0041c500(int p_flag)
 	g_unk0x554470->m_unk0x84->FUN_004194c0((p_flag != 0) + 1);
 
 	sFrontEndSpriteDesc desc;
-	sFrontEndTexEntry tex;
-	tex.m_uv[0].m_y = 1.0f;
-	tex.m_uv[1].m_y = 0.0f;
-	*(sFrontEndTexEntry*) &desc.m_texture = tex;
-	desc.m_unk0x40 = 0;
-	desc.m_unk0x44 = 0;
+	*(sFrontEndTexInit*) &desc.m_texture = sFrontEndTexInit(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	desc.m_mode = 1;
 	desc.m_layer = 8;
 	m_sprite = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
@@ -668,41 +676,38 @@ int cFrontEnd::FUN_0041d100(float p_dt)
 void cFrontEnd::FUN_0041d1e0(int p_flag)
 {
 	if (m_unk0x1dc != 0) {
-		float pos[2];
-		float widest;
-		float tallest;
-		float size[2];
-		pos[0] = m_unk0x1c0;
-		pos[1] = m_unk0x1bc;
-		pos[0] = g_unk0x561758.m_x + pos[0];
-		pos[1] = g_unk0x561758.m_y + pos[1];
+		sVec2 size;
+		sVec2 max;
+		sVec2 pos;
+		pos.m_x = m_unk0x1c0;
+		pos.m_y = m_unk0x1bc;
+		pos.m_x = g_unk0x561758.m_x + pos.m_x;
+		pos.m_y = g_unk0x561758.m_y + pos.m_y;
 		if (p_flag != 0) {
-			widest = 0.0f;
-			tallest = 0.0f;
+			max.m_x = 0.0f;
+			max.m_y = 0.0f;
 			for (int i = 0; i <= 5; i++) {
 				if (m_texts[i]->m_text[0] != 0) {
-					FUN_0041d360(0, m_screen, i, pos, size);
-					if (size[0] > widest) {
-						widest = size[0];
+					FUN_0041d360(0, m_screen, i, (float*) &pos, (float*) &size);
+					if (size.m_x > max.m_x) {
+						max.m_x = size.m_x;
 					}
-					if (size[1] > tallest) {
-						tallest = size[1];
+					if (size.m_y > max.m_y) {
+						max.m_y = size.m_y;
 					}
 				}
 			}
-			size[0] = widest;
-			m_unk0x1c8 = pos[0];
-			m_unk0x1d0 = pos[0];
-			m_unk0x1cc = pos[1];
-			m_unk0x1d4 = pos[1];
-			size[1] = tallest;
-			m_unk0x1d0 = widest + m_unk0x1d0;
-			m_unk0x1d4 = tallest + m_unk0x1d4;
+			size = max;
+			*(sVec2*) &m_unk0x1c8 = pos;
+			*(sVec2*) &m_unk0x1d0 = pos;
+			m_unk0x1d0 = max.m_x + m_unk0x1d0;
+			m_unk0x1d4 = max.m_y + m_unk0x1d4;
 		} else {
-			size[0] = m_unk0x1d0 - m_unk0x1c8;
-			size[1] = m_unk0x1d4 - m_unk0x1cc;
+			size = *(sVec2*) &m_unk0x1d0;
+			size.m_x = size.m_x - m_unk0x1c8;
+			size.m_y = size.m_y - m_unk0x1cc;
 		}
-		FUN_0041d360(1, m_screen, Selected(m_depth), pos, size);
+		FUN_0041d360(1, m_screen, Selected(m_depth), (float*) &pos, (float*) &size);
 	}
 }
 

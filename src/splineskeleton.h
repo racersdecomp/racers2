@@ -16,7 +16,7 @@ inline void FUN_inline_SyncBody(cUnk0x54* p_body)
 		on = 0;
 	}
 
-	p_body->m_unk0x0c.m_bit0 = on;
+	p_body->m_unk0x0cBits.m_bit0 = on;
 }
 
 // The moved object: a game object with an animation state at 0x1e4. Provisional.

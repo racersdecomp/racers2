@@ -157,7 +157,8 @@ int cAIObject0x445ef0::VTable0x18(float p_time)
 		m_unk0x1f4->m_unk0x48->FUN_004aa2a0((const sUnk0x08*) &m_unk0x1c4);
 		m_unk0x1f4->m_unk0x48->m_flags |= 0x20;
 		if (m_unk0x1ac > 0.0f) {
-			g_unk0x5543f8.FUN_0045e9b0(m_unk0x1f4->m_unk0x48, m_unk0x1b0);
+			float fade = m_unk0x1b0; // float local: the orig passes it with fld / fstp [esp] (X6)
+			g_unk0x5543f8.FUN_0045e9b0(m_unk0x1f4->m_unk0x48, fade);
 		}
 	}
 

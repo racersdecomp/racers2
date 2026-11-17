@@ -56,8 +56,8 @@ cTerrain2::cTerrain2(sObjectDesc* p_desc)
 	m_unk0x4ad4 = 0;
 	m_unk0x4ad8 = 0;
 
-	cUnk0x54::VTable0x20(&p_desc->m_placement.m_pos);
-	cUnk0x54::VTable0x24(&p_desc->m_placement.m_rot);
+	cUnk0x54::SetPos(&p_desc->m_placement.m_pos);
+	cUnk0x54::SetRot(&p_desc->m_placement.m_rot);
 
 	m_scaleX = desc->m_scale[0];
 	m_scaleY = desc->m_scale[1];
@@ -298,12 +298,12 @@ void cTerrain2::FUN_004a2f10()
 
 		m_unk0x1b4 = 1.0f / ((float) (m_tileW - 1) * m_scaleX);
 		m_unk0x1b8 = 1.0f / ((float) (m_tileH - 1) * m_scaleZ);
-		m_matrix.FUN_004a5040(*cObject::m_unk0x54->VTable0x18());
+		m_matrix.FUN_004a5040(*cObject::m_unk0x54->GetMatrix());
 		m_offset.m_y = 0.0f;
 		m_offset.m_x = (float) (m_tileW - 1) * m_tilesX * m_scaleX * 0.5f;
 		m_offset.m_z = (float) (m_tileH - 1) * m_tilesY * m_scaleZ * 0.5f;
 
-		sQuat* rot = cObject::m_unk0x54->VTable0x1c();
+		sQuat* rot = cObject::m_unk0x54->GetRot();
 		float w = rot->m_w;
 		int axisAligned = (w == 1.0f && FUN_inline_Abs(-rot->m_x) <= 0.0001f && FUN_inline_Abs(-rot->m_y) <= 0.0001f && FUN_inline_Abs(-rot->m_z) <= 0.0001f) ? 1 : 0;
 
@@ -312,7 +312,7 @@ void cTerrain2::FUN_004a2f10()
 			m_origin = m_offset;
 			g_renderer->FUN_004be5b0(this);
 		} else {
-			sVec3* pos = cObject::m_unk0x54->VTable0x14();
+			sVec3* pos = cObject::m_unk0x54->GetPos();
 			m_origin = *pos;
 			m_origin -= m_offset;
 			g_renderer->FUN_004be5b0(this);
@@ -1032,17 +1032,15 @@ void cTerrain2::FUN_004ca630(int p_x, int p_y, unsigned short p_h, sVec3* p_out)
 // FUNCTION: LEGORACERS2 0x4ca6a0
 void cTerrain2::FUN_004ca6a0()
 {
-	int level = 1;
-	int offset = 0x20;
-
-	do {
+	int level;
+	for (level = 1; level < 4; level++) {
 		sTerrainMip* prev = &m_tiles[0].m_mip[level - 1];
-		if ((prev->m_width - 1) * (prev->m_height - 1) < 5) {
+		if ((prev->m_width - 1) * (prev->m_height - 1) <= 4) {
 			m_unk0x4aec = level;
 			return;
 		}
 
-		if (m_unk0x1d4 <= level) {
+		if (level >= m_unk0x1d4) {
 			m_unk0x1d4 = level + 1;
 		}
 
@@ -1050,46 +1048,25 @@ void cTerrain2::FUN_004ca6a0()
 		int h = (prev->m_height - 1) / 2 + 1;
 		cMemManager* mm = cMemManager::GetInstance();
 		sTerrainPoint* data = (sTerrainPoint*) mm->Alloc(h * w * m_tileCount * 8, "MipX sHMapPoint Data");
-		int t = 0;
-		if (m_tileCount > 0) {
-			sTerrainTile* tile = m_tiles;
-			do {
-				sTerrainMip* mip = &tile->m_mip[level];
-				mip->m_width = (short) w;
-				mip->m_height = (short) h;
-				mip->m_data = data;
-				mip->m_edges = 0;
-				short* p = &mip->m_unk0x0c;
-				int k = 4;
-				do {
-					p[4] = 0;
-					*p = 0;
-					p++;
-					k--;
-				} while (k != 0);
-				int x = 0;
-				if (w > 0) {
-					do {
-						int y = 0;
-						if (h > 0) {
-							do {
-								FUN_004cab90(mip, mip - 1, x, y);
-								y++;
-							} while (y < h);
-						}
-						x++;
-					} while (x < w);
+		sTerrainTile* tiles = m_tiles;
+		for (int t = 0; t < m_tileCount; t++) {
+			sTerrainMip* mip = &tiles[t].m_mip[level];
+			sTerrainMip* src = &tiles[t].m_mip[level - 1];
+			mip->m_width = (short) w;
+			mip->m_height = (short) h;
+			mip->m_data = &data[t * h * w];
+			mip->m_edges = 0;
+			for (int k = 0; k < 4; k++) {
+				(&mip->m_unk0x14)[k] = 0;
+				(&mip->m_unk0x0c)[k] = 0;
+			}
+			for (int x = 0; x < w; x++) {
+				for (int y = 0; y < h; y++) {
+					FUN_004cab90(mip, src, x, y);
 				}
-
-				data += h * w;
-				t++;
-				tile++;
-			} while (t < m_tileCount);
+			}
 		}
-
-		offset += 0x20;
-		level++;
-	} while (offset < 0x80);
+	}
 
 	m_unk0x4aec = level;
 }
@@ -1558,11 +1535,11 @@ sSurface cTerrain2::VTable0x0c(int p_pos, int p_radius)
 {
 	sSurface result;
 	sVec3 local = *(sVec3*) p_pos;
-	sVec3* origin = cObject::m_unk0x54->VTable0x14();
+	sVec3* origin = cObject::m_unk0x54->GetPos();
 	local.m_x = local.m_x - origin->m_x;
 	local.m_y = local.m_y - origin->m_y;
 	local.m_z = local.m_z - origin->m_z;
-	local.FUN_004a4e50(*cObject::m_unk0x54->VTable0x18());
+	local.FUN_004a4e50(*cObject::m_unk0x54->GetMatrix());
 	int xMin, zMin, xMax, zMax;
 	if (FUN_004c4d30(&local, *(float*) &p_radius, &xMin, &zMin, &xMax, &zMax) != 0) {
 		FUN_004cb780(xMin, zMin, xMax, zMax, &result);
@@ -1727,9 +1704,10 @@ void cTerrain2::FUN_004cbb80()
 				int y = 0;
 				if (m_height > 0) {
 					do {
-						int index = m_width * y + x;
-						unsigned short* point = &m_points[index].m_height;
-						*point = (unsigned short) FUN_004cbb50(point, m_unk0x4a88[index]);
+						unsigned short* point;
+						point = &m_points[m_width * y + x].m_height;
+						unsigned short value = m_unk0x4a88[m_width * y + x];
+						*point = (unsigned short) FUN_004cbb50(point, value);
 						y++;
 					} while (y < m_height);
 				}
@@ -1786,9 +1764,9 @@ void cTerrain2::FUN_004cbd10()
 				int y = 0;
 				if (m_height > 0) {
 					do {
-						unsigned char* flags = &m_points[m_width * y + x].m_flags;
+						sTerrainPoint* point = &m_points[m_width * y + x];
+						point->m_flags &= 0x7e;
 						y++;
-						*flags = *flags & 0x7e;
 					} while (y < m_height);
 				}
 
@@ -1818,23 +1796,20 @@ void cTerrain2::FUN_004cbd10()
 				if (h > 0) {
 					do {
 						sTerrainPoint* point = &m_points[m_width * y + x];
-						unsigned char flags;
 						if (x == 0 || y == 0) {
-							flags = point->m_flags & 0x7e;
+							point->m_flags &= 0x7e;
 						}
 						else {
 							unsigned char pixel[4];
 							unsigned char* rgba = image.FUN_004f5cc0(pixel, (x - 1) / xScale, (y - 1) / yScale);
-							flags = point->m_flags;
 							if (((float) (rgba[2] + rgba[1] + rgba[0]) * g_terrain2Inv765) * ((float) rgba[3] * (1.0f / 255.0f)) < 0.5f) {
-								flags = flags & 0x7e;
+								point->m_flags &= 0x7e;
 							}
 							else {
-								flags = flags | 0x81;
+								point->m_flags |= 0x81;
 							}
 						}
 
-						point->m_flags = flags;
 						h = m_height;
 						y++;
 					} while (y < h);

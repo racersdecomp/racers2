@@ -226,7 +226,7 @@ int cGoldenBrick::VTable0x18(float p_time)
 				offset.m_y = (float) cos(theta) * -1.5f;
 				offset.m_z = (float) cos(phi) * sinTheta * 1.5f;
 
-				sVec3* pos = ((cUnk0x54*) ((char*) this + 0x58))->VTable0x14(); // no null test (S23)
+				sVec3* pos = ((cUnk0x54*) ((char*) this + 0x58))->GetPos(); // no null test (S23)
 				offset.m_x = offset.m_x + pos->m_x;
 				offset.m_y = offset.m_y + pos->m_y;
 				offset.m_z = offset.m_z + pos->m_z;
@@ -287,7 +287,7 @@ void cGoldenBrick::FUN_004aa790()
 			m_unk0x48->FUN_004a9bd0();
 
 			cUnk0x54* body = (cUnk0x54*) ((char*) this + 0x58);
-			sVec3 base = *body->VTable0x14();
+			sVec3 base = *body->GetPos();
 			base.m_y = c_unk0x530ecc + base.m_y;
 			sVec3C offset(0.0f, 0.0f, c_unk0x530ec8);
 
@@ -319,7 +319,7 @@ void cGoldenBrick::FUN_004aa790()
 				i++;
 			} while (i < 6);
 
-			int group = g_renderer->FUN_004bdf00(body->VTable0x14());
+			int group = g_renderer->FUN_004bdf00(body->GetPos());
 			FUN_inline_EffectView()->m_unk0x7c->VTable0x00(5, 0, this, group);
 		}
 	}

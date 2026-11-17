@@ -125,15 +125,30 @@ public:
 };
 
 struct sSlWheelDesc {
-	sSlWheelDesc(const sObjectDescHeader& p_head, const sPlacementDesc& p_placement, sFileName p_model)
-		: m_head(p_head), m_placement(p_placement), m_model(p_model)
+	sSlWheelDesc(const sObjectDescHeader& p_head, const sPlacementDesc& p_placement)
+		: m_head(p_head), m_placement(p_placement)
 	{
 	}
 
 	sObjectDescHeader m_head;
 	sPlacementDesc m_placement;
-	sFileName m_model;
+	char m_model[0x80]; // the model file name (an sFileName), set per wheel model
 };
+
+// A rotation from a vector part and w.
+struct sSlQuat : public sQuat {
+	sSlQuat(const sVec3& p_v, float p_w)
+	{
+		*(sVec3*) this = p_v;
+		m_w = p_w;
+	}
+};
+
+// Sets bits in a flags word through its address.
+inline void FUN_inline_SlOrFlags(unsigned int* p_flags, unsigned int p_bits)
+{
+	*p_flags |= p_bits;
+}
 
 // Creates the bricks and pegs of the builder.
 // FUNCTION: LEGORACERS2 0x4011b0
@@ -161,15 +176,15 @@ void cCarBuilder::FUN_004a2f10()
 		m_numBricks++;
 	} while (n != 0);
 
-	cCarBuilderBrick** peg = &m_pegs[0][0];
+	sSlWheelDesc desc(sObjectDescHeader(0xe, sName24("NoName"), sName24(g_unk0x553888)),
+		sPlacementDescC(sVec3C(0.0f, 0.0f, 0.0f), sSlQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f));
 	for (int w = 0; w < 9; w++) {
-		sSlWheelDesc desc(sObjectDescHeader(0xe, sName24("NoName"), sName24(g_unk0x553888)),
-			sPlacementDescC(sVec3C(0.0f, 0.0f, 0.0f), sQuatC(0.0f, 0.0f, 0.0f, 1.0f), 0.0f, 0.0f, 0.0f), g_wheelModels[w]);
-		for (int k = 0; k < 4; k++, peg++) {
+		*(sFileName*) desc.m_model = g_wheelModels[w];
+		for (int k = 0; k < 4; k++) {
 			cGeneralStatic* object = new cGeneralStatic(9, (sObjectDesc*) &desc);
-			*peg = (cCarBuilderBrick*) object;
+			m_pegs[w][k] = (cCarBuilderBrick*) object;
 			object->FUN_004a2f10();
-			(*peg)->m_flags |= 0x400000;
+			FUN_inline_SlOrFlags(&m_pegs[w][k]->m_flags, 0x400000);
 		}
 	}
 
@@ -273,7 +288,7 @@ void cCarBuilder::FUN_00401490(int p_unused, sBrickInput* p_input)
 			int placedFit = FUN_00402d70(m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &placed, 1);
 			sVec3 pos;
 			FUN_00402820(&pos, &placed);
-			m_currentBrick->FUN_00403ea0(((cUnk0x54*) ((char*) m_currentBrick + 0x58))->VTable0x14(), &pos, placedFit == 4);
+			m_currentBrick->FUN_00403ea0(((cUnk0x54*) ((char*) m_currentBrick + 0x58))->GetPos(), &pos, placedFit == 4);
 		}
 
 		if (result == -1) {
@@ -414,12 +429,12 @@ found:
 				pos.m_z = base.m_z + pos.m_z;
 				cCarBuilderBrick* peg = m_pegs[info->m_row][j];
 				cUnk0x54* pegBase = (cUnk0x54*) ((char*) peg + 0x58);
-				pegBase->VTable0x20(&pos);
+				pegBase->SetPos(&pos);
 				if (j & 1) {
-					pegBase->VTable0x24(&identity);
+					pegBase->SetRot(&identity);
 				}
 				else {
-					pegBase->VTable0x24(&flipped);
+					pegBase->SetRot(&flipped);
 				}
 				FUN_inline_ClearFlagNotify(&peg->m_flags, 8);
 			}
@@ -732,7 +747,7 @@ void cCarBuilder::FUN_00402220(const sVec3* p_pos, int p_flag)
 			int result = FUN_00402d70(m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &cell, 1);
 			sVec3 target;
 			FUN_00402820(&target, &cell);
-			m_currentBrick->FUN_00403e00(((cUnk0x54*) ((char*) m_currentBrick + 0x58))->VTable0x14(), &target, result == 4);
+			m_currentBrick->FUN_00403e00(((cUnk0x54*) ((char*) m_currentBrick + 0x58))->GetPos(), &target, result == 4);
 		}
 	}
 }

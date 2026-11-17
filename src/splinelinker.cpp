@@ -138,7 +138,7 @@ inline void FUN_inline_LinkScale(sVec3& p_out, const sVec3& p_in, float p_s)
 inline void FUN_inline_LinkAim(cUnk0x54* p_body, sVec3& p_velocity, const sVec3& p_pos, float p_time)
 {
 	sVec3 delta = p_pos;
-	delta -= *p_body->VTable0x14();
+	delta -= *p_body->GetPos();
 	delta *= 1.0f / p_time;
 	p_velocity = delta;
 }
@@ -207,9 +207,9 @@ void cSplineLinker::FUN_004d6e60(cSplineObject* p_spline, cGeneralStatic* p_targ
 
 	FUN_inline_LinkAim(body, AT(sVec3, p_target, 0x118), pos, p_time);
 
-	body->VTable0x20(&pos);
+	body->SetPos(&pos);
 	if (m_unk0x9c & 4) {
-		body->VTable0x24(&rot);
+		body->SetRot(&rot);
 	}
 }
 
@@ -243,7 +243,7 @@ void cSplineLinker::FUN_004d7300()
 	cGeneralStatic* target = m_target;
 	if (target) {
 		cUnk0x54* body = (cUnk0x54*) ((char*) target + 0x58);
-		body->m_unk0x0c.m_bit0 = 0;
+		body->m_unk0x0cBits.m_bit0 = 0;
 	}
 
 	m_unk0x9c |= 0x80;

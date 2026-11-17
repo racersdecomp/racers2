@@ -450,20 +450,14 @@ int cTBWeapon::VTable0x18(float p_time)
 int cTBWeapon::FUN_0048f710(int p_state, int p_value)
 {
 	int result = 0;
-	int n = g_unk0x53e3c0->m_count;
-	if (n < 1) {
-		return 0;
-	}
-	int i = 0;
-	do {
+	int count = g_unk0x53e3c0->m_count;
+	for (int i = 0; i < count; i++) {
 		cAIObject* other = (cAIObject*) g_unk0x53e3c0->m_players[i];
 		if (other && other != (cAIObject*) m_unk0x190) {
-			sVec3 mine = m_pos;
-			sVec3* theirs = ((cCarAICar*) other->m_unk0x1e8)->m_body.VTable0x14();
-			float dx = mine.m_x - theirs->m_x;
-			float dy = mine.m_y - theirs->m_y;
-			float dz = mine.m_z - theirs->m_z;
-			if (sqrt(dx * dx + dy * dy + dz * dz) <= m_radius && m_hit[i] == 0) {
+			sVec3 d = m_pos;
+			d -= *((cCarAICar*) other->m_unk0x1e8)->m_body.VTable0x14();
+			float len = (float) sqrt(d.FUN_inline_LengthSqZyx());
+			if (!(len > m_radius) && m_hit[i] == 0) {
 				float amount = (float) p_value;
 				m_hit[i] = 1;
 				if (p_state < 3) {
@@ -474,9 +468,7 @@ int cTBWeapon::FUN_0048f710(int p_state, int p_value)
 				result = 1;
 			}
 		}
-		i++;
-		n--;
-	} while (n != 0);
+	}
 	return result;
 }
 

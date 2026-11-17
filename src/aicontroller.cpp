@@ -146,12 +146,12 @@ void cAIController::VTable0x50()
 	}
 
 	float f = g_unk42 * 0.5f;
+	float scaled = f * *(float*) &g_unk0x53e3c0->m_unk0x20; // read before the stores (orig loads 0x53e3c0 first)
 	m_unk0x2a8 = 10000.0f;
 	m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	m_forward = 1;
 	m_unk0x26c = 1;
 	m_unk0x2a4 = 1;
-	float scaled = f * *(float*) &g_unk0x53e3c0->m_unk0x20;
 	m_unk0x254 = scaled + f;
 	m_unk0x2e4 = 10000.0f;
 	m_tick = 1;
@@ -174,9 +174,9 @@ void cAIController::VTable0x50()
 	}
 
 	m_nearCount = 0;
-	*(volatile unsigned char*) &m_input.m_flags &= 0xfe;
-	*(volatile unsigned char*) &m_input.m_flags &= 0xfd;
-	*(volatile unsigned char*) &m_input.m_flags &= 0xfb;
+	m_input.SetBit0(0); // the orig keeps the byte in al across the three clears (no volatile reloads)
+	m_input.SetBit1(0);
+	m_input.SetBit2(0);
 	m_input.m_steer = 0;
 	m_input.m_unk0x03 = 0;
 }
@@ -567,7 +567,7 @@ int cAIController::FUN_004541f0()
 		return 0;
 	}
 
-	sVec3 tp = *m_target->VTable0x14();
+	sVec3 tp = *m_target->GetPos();
 	float radius = m_target->m_owner->m_unk0x50;
 	float d = FUN_004b7250(&tp, radius);
 	if (d > 1.0f) {
@@ -575,7 +575,7 @@ int cAIController::FUN_004541f0()
 	}
 
 	float gap = 1.0f - d;
-	tp = *m_target->VTable0x14();
+	tp = *m_target->GetPos();
 	sVec3* carPos = m_car->GetPos();
 	tp.m_x = tp.m_x - carPos->m_x;
 	tp.m_y = tp.m_y - carPos->m_y;
@@ -632,10 +632,10 @@ int cAIController::FUN_004544a0()
 	fwd.m_x = FUN_inline_AIMGet(matrix, 0, 2);
 	fwd.m_y = FUN_inline_AIMGet(matrix, 1, 2);
 	fwd.m_z = FUN_inline_AIMGet(matrix, 2, 2);
-	sVec3 diff = *m_target->VTable0x14();
+	sVec3 diff = *m_target->GetPos();
 	diff -= *m_car->GetPos();
 	if (FUN_004b73d0(&fwd, &diff, &sVec3C(0.0f, 1.0f, 0.0f)) == 0) {
-		sMatrix33* targetMatrix = m_target->VTable0x18();
+		sMatrix33* targetMatrix = m_target->GetMatrix();
 		sVec3 tf;
 		tf.m_x = FUN_inline_AIMGet(targetMatrix, 0, 2);
 		tf.m_y = FUN_inline_AIMGet(targetMatrix, 1, 2);
@@ -651,7 +651,7 @@ int cAIController::FUN_004544a0()
 		negDiff.m_y = -diff.m_y;
 		negDiff.m_z = -diff.m_z;
 		if (FUN_004b73d0(&tf, &negDiff, &sVec3C(0.0f, 1.0f, 0.0f)) == 0) {
-			sVec3 tp = *m_target->VTable0x14();
+			sVec3 tp = *m_target->GetPos();
 			float radius = m_target->m_owner->m_unk0x50;
 			float d = FUN_004b7250(&tp, radius);
 			if (d > 1.0f) {
@@ -773,7 +773,7 @@ void cAIController::FUN_00454990(float p_time)
 	int quad = m_quad;
 	cAISection* sec = section;
 	cCheckPoint* cp = race->m_checkPoints[next - 1];
-	sVec3 pos = *((cUnk0x54*) ((char*) cp + 0x58))->VTable0x14();
+	sVec3 pos = *((cUnk0x54*) ((char*) cp + 0x58))->GetPos();
 	m_supervisor->FUN_004b6930(&sec, &quad, (float*) &pos);
 	int r = m_supervisor->FUN_004b6a60(m_section, m_quad, sec, quad, m_forward, 0);
 	int forward = m_forward;

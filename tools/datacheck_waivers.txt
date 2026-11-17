@@ -1,0 +1,8 @@
+# tools/datacheck.py waivers: `0xORIG_DATA_ADDR reason` (any function) or `0xFUNC:0xORIG_DATA_ADDR reason`.
+# Only runtime-only differences (the initial image differs but the value at run time is the same) belong here.
+0x53473c k_pi is `static const float k_pi = g_pi` here (set by the unit's CRT initialiser); the original reads the pi constant in .rdata directly
+0x576220 g_unk0x576220 colour: the original sets it at run time (initial bytes zero), ours has the final value as initialiser
+# LAYOUT between two SEPARATE .bss objects (not fields of one struct): VC6 places a unit's statics by its own symbol order
+# (ours puts even the unit's file-scope globals in another order); no runtime effect. b56, after fixing the real store-order hit.
+0x489b60:0x575e48 cShockwave: sFileName static after the global sName24 0x575e30 (orig) vs after the second sound descriptor (ours)
+0x48dbf0:0x576888 cStealth: loopFile static 8 bytes after loopDesc (orig) vs after the guard byte and two globals (ours)

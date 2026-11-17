@@ -764,6 +764,21 @@ def branch_functions(base_sha):
 	return {int(m, 16) for m in re.findall(r'^\+\s*// FUNCTION: LEGORACERS2 (0x[0-9a-fA-F]+)', diff, re.M)}
 
 
+def check_data(bdir, addrs):
+	"""data: tools/datacheck.py on the functions of the changed units - the data (statics, pooled constants, description
+	structs) that original and ours reference through ALIGNED instructions must hold the same initial bytes at the same
+	offsets; reccmp pairs it by alignment and scores a function 100% regardless (b50: 0x47f0b0, 0x405ab0).
+	Waive runtime-only differences in tools/datacheck_waivers.txt."""
+	import datacheck
+	addrs = sorted(addrs)
+	if not addrs:
+		report('data', 'PASS', 'datacheck: no function in scope')
+		return
+	res, n = datacheck.run(bdir, addrs)
+	report('data', 'FAIL' if res else 'PASS', 'datacheck on %d function(s): %d referenced-data mismatch(es) between original and ours '
+	       '(tools/datacheck.py; waive in tools/datacheck_waivers.txt)' % (n, len(res)), [datacheck.describe(f) for f in res])
+
+
 def check_f(base_sha, cur_json, notes, all_low):
 	cur = load_funcs(cur_json)
 	scope = set(cur) if all_low else branch_functions(base_sha)
@@ -973,10 +988,12 @@ def main():
 			base_ref = args.base or git('merge-base', 'HEAD', 'integration')
 			base_sha = git('rev-parse', base_ref + '^{commit}')
 			scope = None
+			data_scope = None
 			hdr_full = False
 			bdir = os.path.join(ROOT, 'build')
 			if args.quick:
 				scope, cpp, hdr = quick_scope(base_sha)
+				data_scope = set(scope or ())
 				if hdr:
 					# a header edit can flip file-context ties (G10) in units nobody touched: compare EVERYTHING
 					hdr_full = True
@@ -1014,6 +1031,11 @@ def main():
 			with stage('sizecheck s (full original extent)'):
 				check_s(bdir, cur_json, scope)
 			check_f(base_sha, cur_json, args.notes, args.all_low)
+			with stage('data check'):
+				# 2026-11-16: check_data was defined (dv1) but never called; b56 found the gap
+				# only functions at 100%: below that, misaligned instructions pair unrelated operands (noise)
+				cur100 = {a for a, v in load_funcs(cur_json).items() if v[1] >= 1.0}
+				check_data(bdir, (data_scope if data_scope is not None else branch_functions(base_sha)) & cur100)
 			try:
 				with stage('order check'):
 					check_order(base_sha, cur_json)

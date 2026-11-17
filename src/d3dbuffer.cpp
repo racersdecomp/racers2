@@ -224,13 +224,14 @@ void cVertexBuffer::FUN_004e9810(int p_flag)
 				}
 				else {
 					char* source = (char*) VTable0x38(m_first);
+					char* destination = data; // own variable: the orig keeps it in its own slot (F2)
 					int row = VTable0x2c();
 					int destinationStride = m_entry->m_stride;
 
 					for (int i = 0; i < m_count; i++) {
-						MemCopy(data, source, row);
-						data += destinationStride;
+						MemCopy(destination, source, row);
 						source += row;
+						destination += destinationStride;
 					}
 				}
 

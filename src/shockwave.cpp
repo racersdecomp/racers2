@@ -416,31 +416,41 @@ int cShockRing::VTable0x04()
 	return 1;
 }
 
+// Rotation from a vector part and w (0x48aa10 copies the vector temporary as a whole).
+struct sShockQuat : sQuat {
+	sShockQuat(const sVec3& p_v, float p_w)
+	{
+		*(sVec3*) this = p_v;
+		m_w = p_w;
+	}
+};
+
+// Material colour (four floats at material + 0x30).
+struct sShockColor {
+	float m_r;
+	float m_g;
+	float m_b;
+	float m_a;
+};
+
 // FUNCTION: LEGORACERS2 0x48aa10
 void cShockRing::VTable0x0c(int p_a)
 {
 	sShockRingEntry* entry = (sShockRingEntry*) p_a;
+	int lights[4] = {0}; // the light selection words the renderer fills (cf. worldrain sRainLights)
 	m_count = 0;
 	FUN_0048ab80((cShockVB*) m_mesh->m_unk0x0c, entry->m_unk0x14, entry->m_unk0x18, 1, entry->m_unk0x0c);
+	sShockColor color;
 	float s = entry->m_unk0x10;
-	float* mat = (float*) ((char*) g_renderer->FUN_004c06d0(m_material) + 0x30);
-	mat[0] = s;
-	mat[1] = s;
-	mat[2] = 0.0f;
-	mat[3] = s;
+	color.m_r = s;
+	color.m_g = s;
+	color.m_b = 0.0f;
+	color.m_a = s;
+	*(sShockColor*) ((char*) g_renderer->FUN_004c06d0(m_material) + 0x30) = color;
 
-	sQuat rot;
-	rot.m_x = 0.0f;
-	rot.m_y = 0.0f;
-	rot.m_z = 0.0f;
-	rot.m_w = 1.0f;
+	sShockQuat rot(sVec3C(0.0f, 0.0f, 0.0f), 1.0f);
 	g_renderer->VTable0x2c(&rot, &entry->m_unk0x00);
-	sVec3 zero;
-	zero.m_x = 0.0f;
-	zero.m_y = 0.0f;
-	zero.m_z = 0.0f;
-	int result;
-	g_renderer->VTable0x3c(&zero, 0.0f, 0, &result);
+	g_renderer->VTable0x3c(&sVec3C(0.0f, 0.0f, 0.0f), 0.0f, 0, lights);
 	g_renderer->VTable0x4c(m_mesh);
 }
 
@@ -688,21 +698,32 @@ void cShockSparks::FUN_0048b2e0(const sVec3* p_pos)
 	r->m_drawer->VTable0x00(4, 0, this, z);
 }
 
+// Pass-through of a float argument (the original loads it through the FPU) and the node offset
+// update of 0x48b330.
+static inline float FUN_inline_SparkArg(float p_value)
+{
+	return p_value;
+}
+
+static inline void FUN_inline_SparkMove(sVec3* p_v, const sVec3& p_d)
+{
+	p_v->m_x = p_d.m_x + p_v->m_x;
+	p_v->m_y = p_d.m_y + p_v->m_y;
+	p_v->m_z = p_d.m_z + p_v->m_z;
+}
+
 // FUNCTION: LEGORACERS2 0x48b330
 void cShockSparks::VTable0x0c(int p_a)
 {
 	sVec3 d = m_unk0x400;
+	sShockNode** node = m_nodes;
 	d -= m_unk0x40c;
 	if (m_count > 0) {
 		g_renderer->VTable0x124(5);
-		sShockNode* first = m_nodes[0];
-		g_renderer->VTable0x144(m_tex, first->m_unk0x48, first->m_unk0x38, first->m_unk0x34);
-		for (int i = 0; i < m_count; i++) {
-			sShockNode* node = m_nodes[i];
-			node->m_unk0x10.m_x = d.m_x + node->m_unk0x10.m_x;
-			node->m_unk0x10.m_y = d.m_y + node->m_unk0x10.m_y;
-			node->m_unk0x10.m_z = d.m_z + node->m_unk0x10.m_z;
-			g_renderer->VTable0x148(node);
+		g_renderer->VTable0x144(m_tex, (*node)->m_unk0x48, FUN_inline_SparkArg((*node)->m_unk0x38), FUN_inline_SparkArg((*node)->m_unk0x34));
+		for (int i = 0; i < m_count; i++, node++) {
+			FUN_inline_SparkMove(&(*node)->m_unk0x10, d);
+			g_renderer->VTable0x148(*node);
 		}
 
 		g_renderer->VTable0x124(6);

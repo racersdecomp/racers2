@@ -654,8 +654,8 @@ void cUnk0x549dfcView::FUN_004c6fe0(cUnk0x48* p_inst)
 			if (list->m_count > 0) {
 				do {
 					cObject* object = *(cObject**) (list->m_elemSize * index + list->m_data);
-					ox = *object->m_unk0x54->VTable0x14();
-					objectMatrix = *object->m_unk0x54->VTable0x18();
+					ox = *object->m_unk0x54->GetPos();
+					objectMatrix = *object->m_unk0x54->GetMatrix();
 					m_unk0x4b4->m_unk0x00 = 0;
 					if (vb->VTable0x04(0, 0, 0, 0) == 1) {
 						if (ib->VTable0x04(0, 0, 1) == 1) {
@@ -713,8 +713,8 @@ void cUnk0x549dfcView::FUN_004c6fe0(cUnk0x48* p_inst)
 					}
 
 					if ((unsigned short) m_unk0x4b4->m_unk0x00 > 0) {
-						sVec3* objectPos = object->m_unk0x54->VTable0x14();
-						sMatrix33* objectMat = object->m_unk0x54->VTable0x18();
+						sVec3* objectPos = object->m_unk0x54->GetPos();
+						sMatrix33* objectMat = object->m_unk0x54->GetMatrix();
 						VTable0x30(objectMat, objectPos);
 						VTable0x4c(m_unk0x4b4);
 					}

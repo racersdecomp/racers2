@@ -222,7 +222,7 @@ void cScriptTrigger::FUN_004aa790()
 		sFlagBits* flags = (sFlagBits*) &marker->m_flags;
 		if ((flags->m_bit3 | flags->m_bit4) == 0) {
 			cObject* object = (cObject*) m_cutscene1->FUN_004801e0();
-			sVec3 pos = *object->m_unk0x54->VTable0x14();
+			sVec3 pos = *object->m_unk0x54->GetPos();
 			pos.m_y = g_unk0x53325c + pos.m_y;
 			sUnk0x67a318Node* node = FUN_0047e360()->m_node;
 			node->m_unk0x10 = pos;

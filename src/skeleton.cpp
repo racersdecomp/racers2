@@ -279,7 +279,7 @@ int cSkeleton::VTable0x20()
 
 	if (!(m_unk0x18c & 0x10000)) {
 		m_unk0x18c |= 0x10000;
-		sVec3* p = cObject::m_unk0x54->VTable0x14();
+		sVec3* p = cObject::m_unk0x54->GetPos();
 		m_unk0x298 = *p;
 		m_unk0x294 = 0;
 	}
@@ -291,7 +291,7 @@ int cSkeleton::VTable0x20()
 	vel.FUN_004a4e00(matrix);
 	vel *= g_unk0x5790d4;
 	pos += vel;
-	cObject::m_unk0x54->VTable0x20(&pos);
+	cObject::m_unk0x54->SetPos(&pos);
 	return 1;
 }
 
