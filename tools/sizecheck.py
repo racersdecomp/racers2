@@ -42,7 +42,7 @@ BRANCH_GRPS = None
 
 # Ghidra splits one original function into two entries; the second piece has 0 callers and our function covers both.
 # The size given to reccmp must be the merged extent (== our code size, verified by the full-extent test).
-SPLIT_SIZES = {0x404e70: 278, 0x419680: 67, 0x42c810: 105, 0x475af0: 43}
+SPLIT_SIZES = {0x404e70: 278, 0x419680: 67, 0x42c810: 105, 0x475af0: 43, 0x473f00: 114}
 
 
 def trim_cc(b):

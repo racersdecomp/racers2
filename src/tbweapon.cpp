@@ -56,7 +56,7 @@ int cTBWeapon::VTable0x50()
 // FUNCTION: LEGORACERS2 0x48e520
 float cTBWeapon::VTable0x54()
 {
-	return g_unk0x533e68 + g_unk0x533e64;
+	return g_unk0x533e64 + g_unk0x533e68;
 }
 
 // SYNTHETIC: LEGORACERS2 0x48e530
