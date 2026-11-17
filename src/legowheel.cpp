@@ -643,8 +643,8 @@ void cLegoWheel::VTable0x10(int p_contact_arg)
 // |f| through the float's bits (file-local inline; 0x44c750).
 static inline float FUN_inline_WheelAbs(float p_f)
 {
-	*(unsigned int*) &p_f &= 0x7fffffff;
-	return p_f;
+	unsigned int bits = *(unsigned int*) &p_f & 0x7fffffff;
+	return *(float*) &bits;
 }
 
 // A vector built from three floats (file-local inline constructor; 0x44c750's spin axis).
