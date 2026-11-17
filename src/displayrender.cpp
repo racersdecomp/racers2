@@ -575,14 +575,21 @@ inline void FUN_inline_SetEmissive(cDisplay* d, sUnk0x4c06d0* material)
 	d->VTable0x0c0(colour);
 }
 
+// match-only: the original copies the draw call's flag word into a memory-homed local (word store into the
+// dead p_call slot, dword reload); a plain unsigned short local is enregistered. Probably sDrawCall::m_flags is
+// itself a small struct / bitfield type in the original (b122).
+struct sDrawFlags16 {
+	unsigned short m_v;
+};
+
 // FUNCTION: LEGORACERS2 0x4dd460
 void cDisplay::VTable0x04c(sDrawCall* p_call)
 {
 	cRenderSource* source = p_call->m_source;
 	cRenderIndices* indices = p_call->m_indices;
-	unsigned short flags = p_call->m_flags;
-	m_unk0xc7a28 = flags;
-	FUN_inline_SetDrawFlags(flags);
+	sDrawFlags16 flags = *(sDrawFlags16*) &p_call->m_flags;
+	m_unk0xc7a28 = flags.m_v;
+	FUN_inline_SetDrawFlags(flags.m_v);
 	FUN_004dcf30((sTextureRef*) p_call);
 	{
 		sSurfaceInfo info;
@@ -621,7 +628,7 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 	}
 	if (m_unk0xc7a28 != 0) {
 		if (m_unk0xc7a28 & 0x20) {
-			SetRenderState(D3DRS_CULLMODE, 3 - (m_unk0x80c != 0));
+			SetRenderState(D3DRS_CULLMODE, m_unk0x80c != 0 ? D3DCULL_CW : D3DCULL_CCW);
 		}
 		if (m_unk0xc7a28 & 0x40) {
 			SetRenderState(D3DRS_LIGHTING, 1);
@@ -1287,7 +1294,7 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 		dir.FUN_004a4c80();
 		g_unk0x67bd64 += 0.002f;
 		dir.FUN_004a4e00(world);
-		if (source->VTable0x04(0, p_call->m_unk0x02, 0, 0) == 1) {
+		if (source->VTable0x04(0, FUN_inline_BumpVerts(p_call), 0, 0) == 1) {
 			source->VTable0x4c(0);
 			for (unsigned int v = 0; v < p_call->m_unk0x02; v++) {
 				float* a = vectors;
@@ -1691,12 +1698,15 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 	y = y * rw;
 	z = rw * z;
 	float scale = rw * m_unk0x784;
-	float halfW = p_item->m_unk0x38 * scale;
-	float halfH = p_item->m_unk0x3c * scale;
+	float sw = p_item->m_unk0x38;
+	float halfW = sw * scale;
+	float sh = p_item->m_unk0x3c;
+	float halfH = sh * scale;
 	if (FLOAT_BITS(halfW) < FLOAT_BITS(minSize)) {
 		return;
 	}
-	float maxW = p_item->m_unk0x34 * m_unk0x78c[6];
+	float size = p_item->m_unk0x34;
+	float maxW = size * m_unk0x78c[6];
 	if (FLOAT_BITS(halfW) > FLOAT_BITS(maxW)) {
 		float f = maxW / halfW;
 		halfW = f * halfW;
@@ -2105,6 +2115,8 @@ void cDisplay::VTable0x124(int p_mode)
 		FUN_004df760();
 		m_unk0xc7ef8->Unlock();
 		SetRenderState(D3DRS_LIGHTING, 1);
+		// match-only: the original spells this as the ternary too (neg/sbb), but the ternary is smaller and frees
+		// enough inline budget that this case's SetRenderState(LIGHTING) above gets inlined (b122: 85.76 vs 73.93).
 		SetRenderState(D3DRS_CULLMODE, 3 - (m_unk0x80c != 0));
 		break;
 	case 7:
@@ -2115,7 +2127,7 @@ void cDisplay::VTable0x124(int p_mode)
 		FUN_004e1e60(-1);
 		break;
 	case 8:
-		SetRenderState(D3DRS_CULLMODE, 3 - (m_unk0x80c != 0));
+		SetRenderState(D3DRS_CULLMODE, m_unk0x80c != 0 ? D3DCULL_CW : D3DCULL_CCW);
 		SetRenderState(D3DRS_LIGHTING, 1);
 		m_unk0xc7a24 = -1;
 		break;
@@ -2124,7 +2136,7 @@ void cDisplay::VTable0x124(int p_mode)
 		SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
 		break;
 	case 10:
-		SetRenderState(D3DRS_CULLMODE, 3 - (m_unk0x80c != 0));
+		SetRenderState(D3DRS_CULLMODE, m_unk0x80c != 0 ? D3DCULL_CW : D3DCULL_CCW);
 		VTable0x098(1);
 		break;
 	case 11:
@@ -2142,7 +2154,7 @@ void cDisplay::VTable0x124(int p_mode)
 		SetRenderState(D3DRS_STENCILREF, ++g_unk0x67bd74);
 		break;
 	case 13:
-		SetRenderState(D3DRS_CULLMODE, 3 - (m_unk0x80c != 0));
+		SetRenderState(D3DRS_CULLMODE, m_unk0x80c != 0 ? D3DCULL_CW : D3DCULL_CCW);
 		SetRenderState(D3DRS_STENCILFUNC, D3DCMP_ALWAYS);
 		break;
 	}
