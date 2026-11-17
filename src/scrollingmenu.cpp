@@ -1291,7 +1291,9 @@ struct sMenuDPlacement : public sPlacementDesc {
 };
 
 struct sMenuDHead {
-	sMenuDHead(unsigned int p_flags, const sName24& p_name, const sName24& p_parentName)
+	// The parent name comes before the name: the arguments are evaluated right to left, and the original
+	// constructs the "NoName" temporary first.
+	sMenuDHead(unsigned int p_flags, const sName24& p_parentName, const sName24& p_name)
 		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
 	{
 	}
@@ -1318,8 +1320,7 @@ void cScrollingMenu::FUN_004624c0()
 {
 	if (m_hasObjects) {
 		sMenuDPlacement placement(sMenuDVec3(0.0f, 0.0f, 0.0f), sMenuDQuat(sMenuDVec3(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f);
-		sName24 noName("NoName");
-		sMenuDHead head(0xe, noName, sName24(g_unk0x553888));
+		sMenuDHead head(0xe, sName24(g_unk0x553888), sName24("NoName"));
 		sMenuDDesc desc(head, placement, sFileName("Game Data\\Objects\\bricks\\square\\1X1 red.MD2"));
 
 		cObject** object = m_objects;

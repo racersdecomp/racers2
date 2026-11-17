@@ -356,11 +356,14 @@ void cBonusAIObject::FUN_00455610(float p_time)
 	}
 }
 
-static inline float FUN_inline_DistSq(sVec3 p_a, sVec3* p_b)
+// The first point is copied into a local inside the helper (the original loads its three words before
+// storing them; a by-value parameter interleaves the loads and stores).
+static inline float FUN_inline_DistSq(const sVec3* p_a, sVec3* p_b)
 {
-	float dx = p_a.m_x - p_b->m_x;
-	float dy = p_a.m_y - p_b->m_y;
-	float dz = p_a.m_z - p_b->m_z;
+	sVec3 a = *p_a;
+	float dx = a.m_x - p_b->m_x;
+	float dy = a.m_y - p_b->m_y;
+	float dz = a.m_z - p_b->m_z;
 	return dx * dx + dy * dy + dz * dz;
 }
 
@@ -371,7 +374,7 @@ void cBonusAIObject::FUN_004557a0()
 		m_unk0x284 = (cBonusAIBody*) ((sBonusAIPlayer*) g_unk0x53e3c0->m_players[0])->m_unk0x1e8->m_unk0x54;
 		sVec3* target = m_unk0x284->VTable0x14();
 		sVec3 d;
-		if (FUN_inline_DistSq(*m_unk0x58->m_body.VTable0x14(), target) <= m_unk0x70) {
+		if (FUN_inline_DistSq(m_unk0x58->m_body.VTable0x14(), target) <= m_unk0x70) {
 			sMatrix33* m = m_unk0x58->m_body.VTable0x18();
 			sVec3 fwd;
 			float fx = m->m_m[0][2];

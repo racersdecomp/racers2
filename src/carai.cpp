@@ -1516,24 +1516,25 @@ int cCarAIObject::FUN_00457dd0()
 			else if (relative > 0.0f && relative < k_unk0x5320a8 && dist < k_unk0x5320ac) {
 				if (F(float, 0x314) > 0.05f) {
 					*(int*) &F(float, 0x314) = *(int*) &k_unk0x532070;
-					return result;
 				}
-				if (F(float, 0x314) < -0.05f) {
+				else if (F(float, 0x314) < -0.05f) {
 					F(float, 0x314) = -k_unk0x532070;
-					return result;
 				}
-				cRandom* r2 = FUN_004b99b0();
-				if (r2->m_unk0x48 != 0 && FUN_inline_RandFloat(r2) > 0.5f) {
-					*(int*) &F(float, 0x314) = *(int*) &k_unk0x532070;
-					return result;
+				else {
+					cRandom* r2 = FUN_004b99b0();
+					if (r2->m_unk0x48 != 0 && FUN_inline_RandFloat(r2) > 0.5f) {
+						*(int*) &F(float, 0x314) = *(int*) &k_unk0x532070;
+					}
+					else {
+						F(float, 0x314) = -k_unk0x532070;
+					}
 				}
-				F(float, 0x314) = -k_unk0x532070;
-				return result;
 			}
 		}
-		return result;
 	}
-	F(float, 0x314) = 0.0f;
+	else {
+		F(float, 0x314) = 0.0f;
+	}
 	return result;
 }
 

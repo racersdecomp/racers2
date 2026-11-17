@@ -120,12 +120,32 @@ void FUN_004a61b0()
 	}
 }
 
+// Constant temporaries with inline constructors (the original stores them to the stack and
+// copies them; file-local).
+struct sMbVec3 : public sVec3 {
+	sMbVec3(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+struct sMbQuat : public sQuat {
+	sMbQuat(float p_x, float p_y, float p_z, float p_w)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+		m_w = p_w;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x4a61d0
 void cMobileBody::FUN_004a61d0(cObject* p_owner)
 {
-	sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_unk0xa8 = zero;
+	sMbVec3 zero(0.0f, 0.0f, 0.0f);
 	m_unk0x0c &= ~2;
+	m_unk0xa8 = zero;
 	m_unk0xb4 = zero;
 	m_unk0xc0 = zero;
 	m_unk0xcc = zero;
@@ -133,19 +153,19 @@ void cMobileBody::FUN_004a61d0(cObject* p_owner)
 	m_unk0x108 = zero;
 	FUN_004a6480();
 	FUN_004a64c0();
-	m_unk0x7c = zero;
-	m_unk0x88.m_x = 0.0f;
-	m_unk0x88.m_y = 0.0f;
-	m_unk0x88.m_z = 0.0f;
-	m_unk0x88.m_w = 1.0f;
+	m_unk0x7c = sMbVec3(0.0f, 0.0f, 0.0f);
+	m_unk0x88 = sMbQuat(0.0f, 0.0f, 0.0f, 1.0f);
 	m_unk0x9c = g_unk0x549bb0;
 	m_unk0x98 = g_unk0x549bb0;
 	m_unk0xa4 = 0;
 	FUN_004a61b0();
 	if (m_unk0x78) {
 		if (m_unk0x78->m_unk0x28 > g_unk0x5353e8) {
-			int fixed = VTable0x00(0) != 0;
-			m_unk0x0c ^= (m_unk0x0c ^ fixed) & 1;
+			int fixed = 1;
+			if (!VTable0x00(0)) {
+				fixed = 0;
+			}
+			m_unk0x0cBits.m_bit0 = fixed;
 		}
 		m_pos = m_unk0x78->m_placement.m_pos;
 		m_rot = m_unk0x78->m_placement.m_rot;

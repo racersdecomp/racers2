@@ -514,73 +514,39 @@ const float g_terrain2Levels = 15.5f;
 void cTerrain2::FUN_004c9370(unsigned char** p_out)
 {
 	sTgaImage layers[16];
-	int i = 0;
-	if (m_unk0x134 > 0) {
-		sTgaImage* image = layers;
-		do {
-			char name[0x80];
-			i++;
-			sprintf(name, "Alpha%i.tga", i);
-			sFileName path;
-			m_dir.FUN_004a2480(&path, name);
-			image->FUN_004f54a0(path.m_name, 1);
-			image++;
-		} while (i < m_unk0x134);
+	int i;
+	for (i = 0; i < m_unk0x134; i++) {
+		char name[0x80];
+		sprintf(name, "Alpha%i.tga", i + 1);
+		sFileName path;
+		m_dir.FUN_004a2480(&path, name);
+		layers[i].FUN_004f54a0(path.m_name, 1);
 	}
 
-	int x = 0;
-	if (m_width > 0) {
-		do {
-			int y = 0;
-			if (m_height > 0) {
-				do {
-					float weights[16];
-					int k = 0;
-					int j;
-					for (j = 0; j < 16; j++) {
-						weights[j] = 0.0f;
-					}
-
-					int count = m_unk0x134;
-					if (count > 0) {
-						sTgaImage* image = layers;
-						float* w = weights;
-						do {
-							unsigned int index = image->m_data[m_width * y + x];
-							unsigned char* colour = image->m_palette + index * 4;
-							float value = ((float) (colour[2] + colour[1] + colour[0]) * (1.0f / 3.0f)) * (1.0f / 255.0f);
-							*w = value;
-							if (k > 0) {
-								float* earlier = weights;
-								int n = k;
-								do {
-									n--;
-									*earlier = (1.0f - value) * *earlier;
-									earlier++;
-								} while (n != 0);
-							}
-
-							k++;
-							image++;
-							w++;
-						} while (k < count);
-					}
-
-					j = 16;
-					unsigned char** out = p_out;
-					do {
-						unsigned char* plane = *out;
-						out++;
-						plane[m_width * y + x] = (unsigned char) (weights[16 - j] * g_terrain2Levels);
-						j--;
-					} while (j != 0);
-
-					y++;
-				} while (y < m_height);
+	for (int x = 0; x < m_width; x++) {
+		for (int y = 0; y < m_height; y++) {
+			float weights[16];
+			int j;
+			for (j = 0; j < 16; j++) {
+				weights[j] = 0.0f;
 			}
 
-			x++;
-		} while (x < m_width);
+			int count = m_unk0x134;
+			for (int k = 0; k < count; k++) {
+				unsigned int index = layers[k].m_data[m_width * y + x];
+				unsigned char* colour = layers[k].m_palette + index * 4;
+				float value = ((float) (colour[2] + colour[1] + colour[0]) * (1.0f / 3.0f)) * (1.0f / 255.0f);
+				weights[k] = value;
+				float inv = 1.0f - value;
+				for (int n = 0; n < k; n++) {
+					weights[n] = inv * weights[n];
+				}
+			}
+
+			for (j = 0; j < 16; j++) {
+				p_out[j][m_width * y + x] = (unsigned char) (g_terrain2Levels * weights[j]);
+			}
+		}
 	}
 }
 
