@@ -31,6 +31,9 @@ cSkyBox::cSkyBox(sObjectDesc* p_desc) : cObject(2, p_desc, 0), m_unk0x58(-1)
 	FUN_004aa410((char*) &p_desc->m_placement, &pos.m_x, &rot.m_x, 1);
 }
 
+// SYNTHETIC: LEGORACERS2 0x4e8f60
+// cSkyBox::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x4e8f80
 cSkyBox::~cSkyBox()
 {

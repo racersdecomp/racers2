@@ -24,6 +24,9 @@ int cAnimMaster::VTable0x50()
 
 // 0x4c5200: scalar deleting destructor (compiler-generated).
 
+// SYNTHETIC: LEGORACERS2 0x4c5200
+// cAnimMaster::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x4c5220
 cAnimMaster::~cAnimMaster()
 {

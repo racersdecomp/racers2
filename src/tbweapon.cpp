@@ -59,6 +59,9 @@ float cTBWeapon::VTable0x54()
 	return g_unk0x533e68 + g_unk0x533e64;
 }
 
+// SYNTHETIC: LEGORACERS2 0x48e530
+// cTBWeapon::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x48e550 (the scalar deleting destructor 0x48e530 is generated)
 cTBWeapon::~cTBWeapon()
 {

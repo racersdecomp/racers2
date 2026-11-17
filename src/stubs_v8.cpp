@@ -23,13 +23,13 @@ public:
 	virtual void VTable0x34() = 0;
 };
 
-// STUB: LEGORACERS2 0x4447d0
+// FUNCTION: LEGORACERS2 0x4447d0
 void cLegoCar::FUN_004447d0()
 {
 	((sV8Slot34*) *(void**) ((char*) this + 0x284))->VTable0x34();
 }
 
-// STUB: LEGORACERS2 0x4447e0
+// FUNCTION: LEGORACERS2 0x4447e0
 void cLegoCar::FUN_004447e0()
 {
 	((sV8Slot34*) *(void**) ((char*) this + 0x288))->VTable0x34();

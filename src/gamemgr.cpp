@@ -140,6 +140,9 @@ sControllerConfig::sControllerConfig()
 	}
 }
 
+// SYNTHETIC: LEGORACERS2 0x4071d0
+// cGameManager::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x407240
 cGameManager::~cGameManager()
 {

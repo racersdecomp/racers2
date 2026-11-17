@@ -113,6 +113,9 @@ cHud::cHud(sObjectDesc* p_desc)
 	}
 }
 
+// SYNTHETIC: LEGORACERS2 0x42e040
+// cHud::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x42e060
 cHud::~cHud()
 {
@@ -2243,6 +2246,9 @@ cHudManager::cHudManager(sObjectDesc* p_desc)
 		m_huds[i] = 0;
 	}
 }
+
+// SYNTHETIC: LEGORACERS2 0x432e90
+// cHudManager::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x432eb0
 cHudManager::~cHudManager()

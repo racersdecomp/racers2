@@ -36,6 +36,9 @@ cCinematicManager::cCinematicManager()
 	m_unk0x58->m_cameraCount = 0;
 }
 
+// SYNTHETIC: LEGORACERS2 0x45b9b0
+// cCinematicManager::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x45b9d0
 cCinematicManager::~cCinematicManager()
 {

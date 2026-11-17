@@ -105,6 +105,9 @@ int cPickupManager::VTable0x50()
 	return sizeof(*this);
 }
 
+// SYNTHETIC: LEGORACERS2 0x48fe70
+// cPickupManager::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x48fe90
 cPickupManager::~cPickupManager()
 {

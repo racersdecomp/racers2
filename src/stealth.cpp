@@ -74,6 +74,9 @@ float cStealth::VTable0x54()
 	return r;
 }
 
+// SYNTHETIC: LEGORACERS2 0x48dbb0
+// cStealth::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x48dbd0 (the scalar deleting destructor 0x48dbb0 is generated)
 cStealth::~cStealth()
 {

@@ -452,6 +452,9 @@ cAIQuad::cAIQuad(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_model(0)
 {
 }
 
+// SYNTHETIC: LEGORACERS2 0x4b5860
+// cAIQuad::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x4b5a50
 cAIQuad::~cAIQuad()
 {

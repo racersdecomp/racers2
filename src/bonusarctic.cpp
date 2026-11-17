@@ -40,6 +40,9 @@ cBonusArctic::cBonusArctic()
 }
 
 // The deleting destructor 0x4956a0 is compiler-generated.
+// SYNTHETIC: LEGORACERS2 0x4956a0
+// cBonusArctic::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x4956c0
 cBonusArctic::~cBonusArctic()
 {

@@ -73,7 +73,7 @@ class cCheckPoint : public cGeneralStatic {
 public:
 	cCheckPoint(sCheckPointDesc* p_desc);
 
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int VTable0x50();
 
 	void FUN_004a2f10();
 	void FUN_004a2fe0();
@@ -102,7 +102,7 @@ public:
 	cCheckPointSupervisor(sObjectDesc* p_desc);
 	~cCheckPointSupervisor();
 
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int VTable0x50();
 
 	void FUN_004a2f10();
 	void FUN_004a2fe0();

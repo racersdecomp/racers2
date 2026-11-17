@@ -27,6 +27,9 @@ cClouds::cClouds(sObjectDesc* p_desc)
 	}
 }
 
+// SYNTHETIC: LEGORACERS2 0x46aa80
+// cClouds::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x46aaa0
 cClouds::~cClouds()
 {

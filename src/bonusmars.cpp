@@ -22,6 +22,9 @@ cBonusMars::cBonusMars()
 }
 
 // The deleting destructor 0x498440 is compiler-generated.
+// SYNTHETIC: LEGORACERS2 0x498440
+// cBonusMars::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x498460
 cBonusMars::~cBonusMars()
 {

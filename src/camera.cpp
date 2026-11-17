@@ -142,6 +142,9 @@ float cCamera::VTable0x58()
 
 // 0x4ba140: scalar deleting destructor (compiler-generated).
 
+// SYNTHETIC: LEGORACERS2 0x4ba140
+// cCamera::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x4ba160
 cCamera::~cCamera()
 {

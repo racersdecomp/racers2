@@ -20,14 +20,6 @@ cCarBuilderBrick* FUN_00403fd0()
 	return wheel;
 }
 
-// FUNCTION: LEGORACERS2 0x404100
-sVec3InitCB::sVec3InitCB(float p_x, float p_y, float p_z)
-{
-	m_x = p_x;
-	m_y = p_y;
-	m_z = p_z;
-}
-
 // FUNCTION: LEGORACERS2 0x404120
 sQuatInit::sQuatInit(const sVec3& p_v, float p_w)
 {

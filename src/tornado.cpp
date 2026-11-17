@@ -639,6 +639,7 @@ void cTornado::FUN_004aa790()
 		// match-only: the vertex positions are copied as sVec3 structs (3-dword block copies).
 		for (k = 0; k < 7; k++) {
 			sTornadoQuad* row = &m_unk0x1dc[k * 16];
+			sTornadoQuad* quad = row;
 			for (j = 0; j < 16; j++) {
 				sTornadoQuad* q = &row[j];
 				int next = j + 1;
@@ -650,18 +651,22 @@ void cTornado::FUN_004aa790()
 				*(sVec3*) &q->m_v[1] = rings.m_p[k][next];
 				*(sVec3*) &q->m_v[3] = rings.m_p[k + 1][next];
 				q->m_texture = m_unk0x32dc[(m_unk0x1b0 + j) % 16];
-				FUN_inline_EffectView()->m_unk0x7c->VTable0x00(3, 0, q, 100);
+				FUN_inline_EffectView()->m_unk0x7c->VTable0x00(3, 0, quad, 100);
+				quad++;
 			}
 		}
 		for (k = 0; k < 7; k++) {
+			sTornadoQuad* quad = &m_unk0x331c[k * 6];
 			for (j = 0; j < 6; j++) {
 				sTornadoQuad* q = &m_unk0x331c[k * 6 + j];
 				sVec3* b = &whisps.m_p[k][j * 2];
+				sVec3* c = &whisps.m_p[k][j * 2 + 1];
 				*(sVec3*) &q->m_v[0] = b[0];
-				*(sVec3*) &q->m_v[1] = b[2];
-				*(sVec3*) &q->m_v[2] = b[1];
-				*(sVec3*) &q->m_v[3] = b[3];
-				FUN_inline_EffectView()->m_unk0x7c->VTable0x00(3, 0, q, 100);
+				*(sVec3*) &q->m_v[1] = c[1];
+				*(sVec3*) &q->m_v[2] = c[0];
+				*(sVec3*) &q->m_v[3] = c[2];
+				FUN_inline_EffectView()->m_unk0x7c->VTable0x00(3, 0, quad, 100);
+				quad++;
 			}
 		}
 	}

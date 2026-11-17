@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "light.h"
+#include "vec3init.h"
 #include "inputstate.h"
 #include "mousecursor.h"
 #include "display.h"
@@ -149,6 +150,26 @@ float g_unk0x57147c = 1.0f / g_unk0x546b90;
 // GLOBAL: LEGORACERS2 0x5714a4
 float g_unk0x5714a4 = 1.0f / g_unk0x5327ac;
 
+// The table's constructors are inline in this unit (ns3): the original's initialiser 0x466470 inlines the
+// first entries and calls the out-of-line copies (0x404100, 0x467380) once the inline budget runs out.
+// match-only: the pointer locals below generate no code; they make the inline body big enough that the cut
+// falls where the original's does (entry 20: vectors inlined, this constructor called; I1/I5).
+// FUNCTION: LEGORACERS2 0x467380
+inline sCarBuilderEntry::sCarBuilderEntry(int p_type, const sVec3& p_a, const sVec3& p_b, const sVec3& p_c)
+{
+	const sVec3* a = &p_a;
+	const sVec3* b = &p_b;
+	const sVec3* c = &p_c;
+	int type = p_type;
+	sCarBuilderEntry* self = this;
+	self->m_type = type;
+	sVec3* da = &self->m_a;
+	*da = *a;
+	sVec3* db = &self->m_b;
+	*db = *b;
+	self->m_c = *c;
+}
+
 // 0x466470: the dynamic initialiser of the wheel placement table, one entry per chassis of
 // g_unk0x546b94 (41): the wheel model index (g_wheelModels), the wheel offset (m_a: x, y, z) and the
 // half extents of the wheel box (m_b.x, m_b.z). The last entry keeps the default constructor.
@@ -195,15 +216,6 @@ sCarBuilderEntry g_unk0x570e08[41] = {
 	sCarBuilderEntry(5, sVec3InitCB(0.0f, -0.1f, 0.0f), sVec3InitCB(0.7f, 0.0f, 0.8f), sVec3InitCB(0.0f, 0.1f, 0.0f)),
 	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.0f, -0.825f), sVec3InitCB(1.1f, 0.0f, 1.275f), sVec3InitCB(0.0f, 0.0f, 0.0f))
 };
-
-// FUNCTION: LEGORACERS2 0x467380
-sCarBuilderEntry::sCarBuilderEntry(int p_type, const sVec3& p_a, const sVec3& p_b, const sVec3& p_c)
-{
-	m_type = p_type;
-	m_a = p_a;
-	m_b = p_b;
-	m_c = p_c;
-}
 
 // FUNCTION: LEGORACERS2 0x4673e0
 sCarBuilderEntry::sCarBuilderEntry()
@@ -298,25 +310,25 @@ sCbRgbaInit g_unk0x5714b0(100, 100, 100, 255);
 
 // A directional light (three colours and a direction), the layout of sLightInit (light.h).
 // SIZE 0x3c
-struct sCbLight {
-	sCbLight(float p_a0, float p_a1, float p_a2, float p_a3, float p_b0, float p_b1, float p_b2, float p_b3,
-		float p_c0, float p_c1, float p_c2, float p_c3, float p_d0, float p_d1, float p_d2)
+// The original builds each colour and the direction as a by-value temporary (stack stores, then
+// copies: 0x4677c0), so the constructor takes them by reference (V1/V2).
+struct sCbVec4C : public sVec4 {
+	sCbVec4C(float p_x, float p_y, float p_z, float p_w)
 	{
-		m_a[0] = p_a0;
-		m_a[1] = p_a1;
-		m_a[2] = p_a2;
-		m_a[3] = p_a3;
-		m_b[0] = p_b0;
-		m_b[1] = p_b1;
-		m_b[2] = p_b2;
-		m_b[3] = p_b3;
-		m_c[0] = p_c0;
-		m_c[1] = p_c1;
-		m_c[2] = p_c2;
-		m_c[3] = p_c3;
-		m_dir[0] = p_d0;
-		m_dir[1] = p_d1;
-		m_dir[2] = p_d2;
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+		m_w = p_w;
+	}
+};
+
+struct sCbLight {
+	sCbLight(const sVec4& p_a, const sVec4& p_b, const sVec4& p_c, const sVec3& p_dir)
+	{
+		*(sVec4*) m_a = p_a;
+		*(sVec4*) m_b = p_b;
+		*(sVec4*) m_c = p_c;
+		*(sVec3*) m_dir = p_dir;
 	}
 
 	float m_a[4];   // 0x00
@@ -328,9 +340,12 @@ struct sCbLight {
 // 0x4677c0: the dynamic initialiser of the three lights of the car builder scene.
 // GLOBAL: LEGORACERS2 0x5714e8
 sCbLight g_unk0x5714e8[3] = {
-	sCbLight(0.5f, 0.5f, 0.5f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.5f, 0.5f, 0.5f, 1.0f, 0.0f, -1.0f, 0.0f),
-	sCbLight(0.7f, 0.7f, 0.7f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 3.0f, -1.0f, 1.0f),
-	sCbLight(0.5f, 0.5f, 0.5f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.2f, 0.2f, 0.3f, 1.0f, -1.0f, -1.0f, 0.0f)
+	sCbLight(sCbVec4C(0.5f, 0.5f, 0.5f, 1.0f), sCbVec4C(1.0f, 1.0f, 1.0f, 1.0f), sCbVec4C(0.5f, 0.5f, 0.5f, 1.0f),
+		sVec3Init(0.0f, -1.0f, 0.0f)),
+	sCbLight(sCbVec4C(0.7f, 0.7f, 0.7f, 1.0f), sCbVec4C(1.0f, 1.0f, 1.0f, 1.0f), sCbVec4C(1.0f, 1.0f, 1.0f, 1.0f),
+		sVec3Init(3.0f, -1.0f, 1.0f)),
+	sCbLight(sCbVec4C(0.5f, 0.5f, 0.5f, 1.0f), sCbVec4C(1.0f, 1.0f, 1.0f, 1.0f), sCbVec4C(0.2f, 0.2f, 0.3f, 1.0f),
+		sVec3Init(-1.0f, -1.0f, 0.0f))
 };
 
 // The rows and items of the menu (0x545b70: 12 rows, 0x545c50: 13 items of which the first five are

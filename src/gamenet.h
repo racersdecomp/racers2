@@ -193,7 +193,7 @@ public:
 	~cNetSession() { ((cGameManager*) &m_chat.m_keys)->FUN_00479030(); }
 
 	int VTable0x18(float p_time);                  // 0x493a40
-	int VTable0x50() { return sizeof(*this); }     // 0x493680
+	int VTable0x50();     // 0x493680
 
 	void FUN_004936d0();
 	void FUN_00493760(int p_id, int p_frames);

@@ -823,6 +823,9 @@ cDiskSensor::cDiskSensor() : cGeneralMobile(11, &g_unk0x576000)
 {
 }
 
+// SYNTHETIC: LEGORACERS2 0x48d5c0
+// cDiskSensor::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x48d5e0 (the scalar deleting destructor 0x48d5c0 is generated)
 cDiskSensor::~cDiskSensor()
 {

@@ -53,7 +53,7 @@ public:
 // VTABLE: LEGORACERS2 0x532de0
 class cFxFlipbook : public cFxClient {
 public:
-	void VTable0x00() { m_node = 0; }     // 0x471180
+	void VTable0x00();                    // 0x471180
 	int VTable0x04();                     // 0x4711b0
 	void VTable0x08();                    // 0x471280
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED

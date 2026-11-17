@@ -22,6 +22,9 @@ cAttractMode::cAttractMode()
 	m_demoIndex = (int) FUN_004b2960()->VTable0x08() % 5;
 }
 
+// SYNTHETIC: LEGORACERS2 0x406b00
+// cAttractMode::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x406b20
 cAttractMode::~cAttractMode()
 {

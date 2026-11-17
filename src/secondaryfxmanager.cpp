@@ -17,6 +17,9 @@ cSecondaryFXManager::cSecondaryFXManager(sObjectDesc* p_desc) : cObject(9, p_des
 {
 }
 
+// SYNTHETIC: LEGORACERS2 0x478f60
+// cSecondaryFXManager::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x478f80
 cSecondaryFXManager::~cSecondaryFXManager()
 {

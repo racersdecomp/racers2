@@ -67,6 +67,12 @@ struct sFxCamera {
 
 // Compiler-generated: the maths.h 2 pi initialiser pair (0x471160 thunk, 0x471170).
 
+// FUNCTION: LEGORACERS2 0x471180
+void cFxFlipbook::VTable0x00()
+{
+	m_node = 0;
+}
+
 // FUNCTION: LEGORACERS2 0x471190
 void cFxFlipbook::VTable0x14()
 {
@@ -802,6 +808,17 @@ inline sFxVec FUN_inline_FxRandOff(float p_x, float p_y, cRandom* p_rnd, float p
 	return sFxVec(p_x, p_y, p_rnd->m_float1.FUN_0043bcb0() * p_mul - p_sub);
 }
 
+// Float sine / cosine: the original multiplies the fresh fsin / fcos result in place (matching_rules X19).
+static inline float TrigSin(float p_x)
+{
+	return (float) sin(p_x);
+}
+
+static inline float TrigCos(float p_x)
+{
+	return (float) cos(p_x);
+}
+
 // FUNCTION: LEGORACERS2 0x4725d0
 void cFxHosted::FUN_004725d0(sVec3* p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e)
 {
@@ -837,13 +854,13 @@ void cFxHosted::FUN_004725d0(sVec3* p_pos, cModel* p_model, float p_b, int p_c, 
 	float a = FUN_inline_FxRandScaled2(c_fxPi + c_fxPi, FUN_004b99b0());
 	float b = FUN_inline_FxRandScaled(p_e) + c_fxPi;
 	sFxVec rnd(FUN_inline_FxRandScaled(scale), FUN_inline_FxRandScaled(scale), FUN_inline_FxRandScaled(scale));
-	// The original keeps sin(b) on the FPU stack (extended precision, never rounded to a float) and
-	// rounds each direction component to a float before adding the random offset (rt9: storing sin(b)
+	// The original keeps TrigSin(b) on the FPU stack (extended precision, never rounded to a float) and
+	// rounds each direction component to a float before adding the random offset (rt9: storing TrigSin(b)
 	// in a float local moved a demo AI racer's collision by 1 ulp at frame 34026).
 	sVec3 dir;
-	dir.m_x = (float) (sin(a) * sin(b)) * p_d;
-	dir.m_y = -(cos(b) * p_d);
-	dir.m_z = (float) (cos(a) * sin(b)) * p_d;
+	dir.m_x = (float) (TrigSin(a) * TrigSin(b)) * p_d;
+	dir.m_y = -(TrigCos(b) * p_d);
+	dir.m_z = (float) (TrigCos(a) * TrigSin(b)) * p_d;
 	dir.m_x = rnd.m_x + dir.m_x;
 	dir.m_y = rnd.m_y + dir.m_y;
 	dir.m_z = rnd.m_z + dir.m_z;
