@@ -160,10 +160,33 @@ class DataMap:
         return ";".join(out)
 
 
+def _map_addr(syms, name):
+    """Linker address of a reccmp name ("cTimer::VTable0x00" -> map symbol "?VTable0x00@cTimer@@..."), else None."""
+    prefix = "?" + "@".join(reversed(name.split("::"))) + "@@"
+    hits = {a for n, a in syms.by_name.items() if n.startswith(prefix)}
+    return hits.pop() if len(hits) == 1 else None
+
+
 def tap_syms(syms):
+    # The taps WRITE a jmp at these addresses, so a wrong one corrupts our code: tm1 (2026-11-17) traced b150's
+    # "standalone exe crashes in cTimer::VTable0x00 at frame 4" to lr2tap.syms 0x10 below the exe's real cTimer
+    # functions (reccmp.json from another build than the exe). The pop jmp then landed inside the push and turned
+    # its last store into a write through ebp*8. Take the address from the .map (written by the same link as the
+    # exe); a reccmp.json address that disagrees is reported and not used.
     lines = []
+    stale = BUILD / "reccmp.json"
+    if stale.exists() and EXE.exists() and stale.stat().st_mtime < EXE.stat().st_mtime:
+        print("sb: WARNING build/reccmp.json is older than build/LEGORacers2.exe (tap addresses come from the .map)")
     for o, k in TAP_ORIG.items():
         u = syms.ours_of.get(o)
+        name = syms.orig_of.get(u, (None, None))[1] if u else None
+        m = _map_addr(syms, name) if name else None
+        if u and m and m != u:
+            print(f"sb: WARNING {k}: reccmp.json says {u:#x}, the .map says {m:#x} for {name}; using the .map")
+            u = m
+        elif u and name and m is None and not any(a == u for a, _, _ in syms.map):
+            print(f"sb: WARNING {k}: {u:#x} ({name}) is not a function start in the .map; tap left off")
+            u = None
         if u:
             lines.append(f"{k} {u:08x}")
     a = syms.by_name.get("__amsg_exit")
