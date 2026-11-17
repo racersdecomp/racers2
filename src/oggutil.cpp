@@ -98,8 +98,8 @@ int FUN_00502d10(int* p_header, WAVEFORMATEX** p_format, void** p_data, int* p_l
 	return 0;
 }
 
-// Byte swaps (frameless in the original, ah/al stored straight to a stack union). Not matched:
-// plain C produces a zero-extending shape; inline asm forces an ebp frame.
+// Byte swaps (frameless, ah/al stored straight to a stack union): the high bytes are read through
+// byte / short views of the parameter (shifts give a zero-extending shape).
 // FUNCTION: LEGORACERS2 0x502f00
 unsigned int FUN_00502f00(unsigned int p_value)
 {
@@ -107,12 +107,10 @@ unsigned int FUN_00502f00(unsigned int p_value)
 		unsigned int m_dword;
 		char m_bytes[4];
 	} u;
-	unsigned short hi = (unsigned short) (p_value >> 16);
-	unsigned short lo = (unsigned short) p_value;
-	u.m_bytes[0] = (char) (hi >> 8);
-	u.m_bytes[1] = (char) hi;
-	u.m_bytes[2] = (char) (lo >> 8);
-	u.m_bytes[3] = (char) lo;
+	u.m_bytes[0] = ((char*) &p_value)[3];
+	u.m_bytes[1] = (char) ((unsigned short*) &p_value)[1];
+	u.m_bytes[2] = ((char*) &p_value)[1];
+	u.m_bytes[3] = (char) p_value;
 	return u.m_dword;
 }
 
@@ -124,7 +122,7 @@ unsigned int FUN_00502f20(unsigned short p_value)
 		char m_bytes[4];
 	} u;
 	u.m_dword = 0;
-	u.m_bytes[0] = (char) ((p_value >> 8) & 0xff);
+	u.m_bytes[0] = ((char*) &p_value)[1];
 	u.m_bytes[1] = (char) p_value;
 	return u.m_dword;
 }

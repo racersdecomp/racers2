@@ -404,7 +404,7 @@ inline int FUN_inline_VorbisFtoi(double p_f)
 
 // Decodes one packet of the stream into p_dest (0x4f29f0 has this twice, inlined). Returns 1 when
 // p_dest is full: the caller returns at once. p_full stays set for the rest of the call.
-inline int FUN_inline_DecodePacket(cUnk0x4f2110* p_this, char* p_dest, int p_size, int& p_done, bool& p_full)
+inline int FUN_inline_DecodePacket(cUnk0x4f2110* p_this, char* p_dest, int p_size, int& p_done, bool& p_full, float**& pcm)
 {
 	if (vorbis_synthesis(&p_this->m_block, &p_this->m_packet) == 0) {
 		vorbis_synthesis_blockin(&p_this->m_dsp, &p_this->m_block);
@@ -416,18 +416,18 @@ inline int FUN_inline_DecodePacket(cUnk0x4f2110* p_this, char* p_dest, int p_siz
 	if (p_done + samples * p_this->m_info.channels * 2 > p_size) {
 		p_full = true;
 	}
-	float** pcm;
 	while ((samples = vorbis_synthesis_pcmout(&p_this->m_dsp, &pcm)) > 0) {
 		if (p_full) {
 			return 1;
 		}
-		if (samples >= p_this->m_unk0x42f4) {
-			samples = p_this->m_unk0x42f4;
+		int bout = samples;
+		if (bout >= p_this->m_unk0x42f4) {
+			bout = p_this->m_unk0x42f4;
 		}
 		for (int ch = 0; ch < p_this->m_info.channels; ch++) {
 			float* src = pcm[ch];
 			short* out = &p_this->m_pcm[ch];
-			for (int n = samples; n > 0; n--) {
+			for (int n = bout; n > 0; n--) {
 				int value = FUN_inline_VorbisFtoi(g_unk0x537060 * *src);
 				if (value > 0x7fff) {
 					value = 0x7fff;
@@ -440,9 +440,9 @@ inline int FUN_inline_DecodePacket(cUnk0x4f2110* p_this, char* p_dest, int p_siz
 				out += p_this->m_info.channels;
 			}
 		}
-		FUN_00503390(p_dest + p_done, p_this->m_pcm, samples * p_this->m_info.channels * 2);
-		p_done += samples * p_this->m_info.channels * 2;
-		vorbis_synthesis_read(&p_this->m_dsp, samples);
+		FUN_00503390(p_dest + p_done, p_this->m_pcm, bout * p_this->m_info.channels * 2);
+		p_done += bout * p_this->m_info.channels * 2;
+		vorbis_synthesis_read(&p_this->m_dsp, bout);
 	}
 	if (p_full) {
 		return 1;
@@ -456,6 +456,8 @@ int cUnk0x4f2110::FUN_004f29f0(char* p_dest, int p_size)
 	int eof = 0;
 	int done = 0;
 	bool full = false;
+	float** pcmA;
+	float** pcmB;
 
 	// Packets left in the stream from the previous call come first.
 	while (ogg_stream_packetpeek(&m_stream, NULL) == 1) {
@@ -466,7 +468,7 @@ int cUnk0x4f2110::FUN_004f29f0(char* p_dest, int p_size)
 		if (result < 0) {
 			continue;
 		}
-		if (FUN_inline_DecodePacket(this, p_dest, p_size, done, full)) {
+		if (FUN_inline_DecodePacket(this, p_dest, p_size, done, full, pcmA)) {
 			return done;
 		}
 	}
@@ -488,7 +490,7 @@ int cUnk0x4f2110::FUN_004f29f0(char* p_dest, int p_size)
 					if (result < 0) {
 						continue;
 					}
-					if (FUN_inline_DecodePacket(this, p_dest, p_size, done, full)) {
+					if (FUN_inline_DecodePacket(this, p_dest, p_size, done, full, pcmB)) {
 						return done;
 					}
 				}
@@ -500,7 +502,7 @@ int cUnk0x4f2110::FUN_004f29f0(char* p_dest, int p_size)
 
 		if (!eof) {
 			// Need more data: keep one 0x1000-byte read in flight and feed the finished ones.
-			if (FUN_004f2690() <= 0) {
+			if (FUN_004f2690() < 1) {
 				FUN_004f25a0(m_file, m_unk0x1c, NULL, 0x1000);
 			}
 			m_unk0x1c += 0x1000;
