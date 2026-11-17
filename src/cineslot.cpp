@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x5324b8
+static const float c_cinePi = 3.1415927f;
+#define LR2_UNIT_PI c_cinePi
+
 #include "cineslot.h"
 
 #include "maths.h"
@@ -26,8 +31,6 @@ const float c_cineE = 20.0f;
 const float c_cineF = 14.0f;
 // GLOBAL: LEGORACERS2 0x5324dc
 const float c_cineG = 0.5f;
-// GLOBAL: LEGORACERS2 0x5324b8
-const float c_cinePi = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x532554
 const float c_cineTwo = 2.0f;
 // GLOBAL: LEGORACERS2 0x532558

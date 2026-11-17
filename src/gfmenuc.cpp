@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x52fa20
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "maths.h"
 #include "gfmenuc.h"
 
@@ -9,9 +14,6 @@
 
 #include <math.h>
 
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x52fa20
-static const float c_pi = 3.1415927f;
 
 // Compilation unit 0x4120c0 - 0x4131b0. 0x4120c0 / 0x4120d0 is the maths.h initialiser of this
 // unit's g_twoPi (0x55e638); the other dynamic initialisers below each build one of the layout

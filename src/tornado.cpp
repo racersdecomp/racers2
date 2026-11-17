@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x533820
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "tornado.h"
 
 #include "flare.h"
@@ -21,10 +26,6 @@ static inline T& TorField(void* p_obj, int p_off)
 	return *(T*) ((char*) p_obj + p_off);
 }
 
-// The unit's pi (maths.h g_pi as emitted into this unit's .rdata). match-only: named so reccmp pairs the
-// original's unannotated 0x533820 with ours (as camera.cpp's c_pi).
-// GLOBAL: LEGORACERS2 0x533820
-static const float c_pi = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x533824
 const float g_unk0x533824 = 2.237f;
 // GLOBAL: LEGORACERS2 0x533828

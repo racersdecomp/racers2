@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x53257c
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "materialfx.h"
 
 #include "factoryrefs.h"
@@ -13,10 +18,6 @@
 // Unit 0x45e010 - 0x45f750. 0x45e010 / 0x45e020 are the maths.h 2 pi initialiser; 0x45e030 / 0x45e040
 // and 0x45e060 / 0x45e070 initialise g_unk0x5703f0 and g_unk0x5703bc below.
 
-// Constants of this unit (.rdata 0x53257c ...). 0x53257c is the maths.h pi.
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x53257c
-static const float c_pi = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x532580
 const float c_unk0x532580 = 2.237f;
 // GLOBAL: LEGORACERS2 0x532584

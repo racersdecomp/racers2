@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x530ea8
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "maths.h"
 #include "generalmobile.h"
 
@@ -19,10 +24,6 @@ extern float g_unk0x579114; // frame time step (texture.h)
 // maths.h), 0x43b390/0x43b3a0, 0x43b3c0/0x43b3d0, 0x43b3f0/0x43b400, 0x43b420/0x43b430 and
 // 0x43b450/0x43b460 (the float globals below), 0x43b480/0x43b490 (the factory).
 
-// This unit's own constants (in .rdata at 0x530eb4 - 0x530ed8; they are loaded, not folded).
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x530ea8
-static const float c_pi = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x530eb4
 const float c_unk0x530eb4 = 0.8f;
 // GLOBAL: LEGORACERS2 0x530eb8

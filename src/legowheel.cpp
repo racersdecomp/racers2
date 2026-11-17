@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x531a24
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "legowheel.h"
 
 #include "legocar.h"
@@ -11,9 +16,6 @@
 
 #include <math.h>
 
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x531a24
-static const float c_pi = 3.1415927f;
 
 
 // Unit 0x44b260 - 0x44ca50. Static initialisers in order: 2 pi (0x44b260, maths.h, not annotated),

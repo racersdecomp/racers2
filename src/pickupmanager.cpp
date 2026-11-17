@@ -1,3 +1,12 @@
+// The unit's own copies of the gamestatics.h statics below carry the original's names (and so its layout order):
+// keep the header's copies out so they are not emitted twice.
+#define GAMESTATICS_H
+
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x533f48
+static const float c_pickupPi = 3.1415927f;
+#define LR2_UNIT_PI c_pickupPi
+
 #include "pickupmanager.h"
 
 #include "checkpoint.h"
@@ -56,9 +65,6 @@ const float g_unk0x5340e0[4][7] = {{0.0f, 0.0f, 20.0f, 7.0f, 45.0f, 5.0f, 23.0f}
 								   {10.0f, 15.0f, 15.0f, 15.0f, 20.0f, 15.0f, 10.0f},
 								   {4.0f, 20.0f, 25.0f, 20.0f, 13.0f, 5.0f, 13.0f}};
 
-// The unit's pi (maths.h g_pi as emitted into this unit's .rdata; match-only name).
-// GLOBAL: LEGORACERS2 0x533f48
-static const float c_pickupPi = 3.1415927f;
 
 // Temporaries of the band set-up (built in place, copied as blocks).
 struct sPickupColour : public sMaterialColourValue {

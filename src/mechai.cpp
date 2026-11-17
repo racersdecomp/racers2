@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x53220c
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "mechai.h"
 #include "engineconsts.h"
 #include <new.h>
@@ -14,9 +19,6 @@
 
 #include "gmglobals.h" // g_unk0x554450 (game mode), g_unk0x554474 (+0x64 the checkpoint supervisor)
 
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x53220c
-static const float c_pi = 3.1415927f;
 extern float g_unk0x5790d4;                // frame time step
 
 // The unit's constants, in the order of the original's data (0x53220c is the pi of maths.h).
