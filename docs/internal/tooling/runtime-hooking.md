@@ -132,6 +132,27 @@ Window capture of the Direct3D 8 window gives black frames. The DLL therefore ho
 - **Visual bisection** finds the function that makes the picture differ. It needs repeats, because
   start-up timing is not fully deterministic.
 
+### Headless mode (null Direct3D 8)
+
+With the display asleep the real runtime offers the game no usable adapter: `cDisplay::Init` keeps no
+adapter after `EnumAdapters` and the game quits cleanly after about 1.5 s with no frame. Headless mode
+(`--headless` on any `tools/rt.sh` launching command, env `RT_HEADLESS=1`; the default of
+`tools/rtgate.sh`, so of land and ship) makes the `Direct3DCreate8` tap return a null implementation
+(`hook/nulld3d8.cpp`, compiled into lr2hook and lr2tap):
+
+- Every adapter answer (count, identifier, caps, modes, display mode, the CheckDevice* grids,
+  available texture memory, `ValidateDevice`) is replayed from
+  `$LR2_SHARED/build-hook/d3d8_capture.txt`, recorded once on the real device with
+  `tools/rt.sh d3dcapture` (display awake; machine-specific, not committed). A query that is not in
+  the capture is logged as `ND    UNSEEN` and fails.
+- Resources live in system memory, so uploads, `Lock`, `UpdateTexture` and the trace's content hashes
+  work. The lockability of DEFAULT-pool resources follows probes recorded on the real runtime. Draws
+  and `Present` do nothing, and `CreateDevice` sets the FPU control word as the real runtime does.
+- State traces and draw-call traces are identical to the real device's: every gate check was
+  compared directly, and the known-bad changes fail identically. Screenshots are black, so the pixel
+  oracle needs `--real-display`; headless visual checks use the trace only. The gate runs about 3 to
+  4 times faster. Details: notes/workers/nd1.md.
+
 What it found on the main menu:
 
 - The pulsing selected item was invisible. A harness bug redirected a `double` constant onto two

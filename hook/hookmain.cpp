@@ -30,6 +30,8 @@
 #include "rtshared.h"
 
 #include <d3d8.h>
+#include "nulld3d8.h"
+#include "nulld3d8.cpp" // (nd1) one object with the harness: hook_gen / sb.py treat hookmain.obj as harness code
 
 extern "C" BOOL WINAPI _DllMainCRTStartup(HANDLE p_inst, DWORD p_reason, LPVOID p_reserved);
 typedef void(__cdecl* PVFV)(void);
@@ -764,6 +766,12 @@ tCreateDevice8 g_realCreateDevice8 = 0;
 tReset8 g_realReset8 = 0;
 tPresent8 g_realPresent8 = 0;
 
+// (nd1) LR2HOOK_HEADLESS=1: Direct3DCreate8 returns hook/nulld3d8.cpp's null Direct3D (answers replayed from the
+// capture file LR2HOOK_D3DDATA; no display needed). LR2HOOK_D3DCAPTURE=<file>: write that capture from the real one.
+// g_d3dTaps: the CreateDevice / Present taps are wanted (shots, traces, fixed-step / active clocks, headless, capture).
+bool g_headless = false, g_d3dTaps = false;
+char g_d3dData[MAX_PATH] = "", g_d3dCapture[MAX_PATH] = "";
+
 void AddShot(DWORD p_ms)
 {
 	for (int i = 0; i < g_nShots; i++)
@@ -1369,6 +1377,12 @@ HRESULT STDMETHODCALLTYPE TapPresent8(IDirect3DDevice8* p_this, CONST RECT* p_sr
 	if (g_nShots)
 		MaybeShoot(p_this);
 	TraceFrameBoundary();
+	// (nd1) past the stop frame the launcher closes the game on its own schedule; without a pause a fast frame loop
+	// (headless: ~2 ms a frame) ran 400+ frames further into the menus before the close (wall-time dependent end
+	// state). After this frame's samples are written (a pause before them lost the stop frame's state sample when the
+	// launcher ended the run meanwhile). SleepEx: Sleep itself is tapped by the fixed-step clock.
+	if (g_rt && g_rt->stopped)
+		SleepEx(30, FALSE);
 	return g_realPresent8(p_this, p_src, p_dst, p_wnd, p_dirty);
 }
 
@@ -1937,6 +1951,8 @@ HRESULT STDMETHODCALLTYPE TapCreateDevice8(IDirect3D8* p_this, UINT p_adapter, D
 	if (p_pp && p_pp->MultiSampleType == D3DMULTISAMPLE_NONE)
 		p_pp->Flags |= D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
 	HRESULT hr = g_realCreateDevice8(p_this, p_adapter, p_type, p_wnd, p_flags, p_pp, p_dev);
+	if (SUCCEEDED(hr) && p_dev && *p_dev && g_d3dCapture[0] && !g_headless)
+		NdCaptureDevice(*p_dev);
 	if (SUCCEEDED(hr) && p_dev && *p_dev) { // IDirect3DDevice8 slot 14 = Reset, 15 = Present
 		PatchVtableSlot(*p_dev, 14, (void*) TapReset8, (void**) &g_realReset8);
 		PatchVtableSlot(*p_dev, 15, (void*) TapPresent8, (void**) &g_realPresent8);
@@ -1951,11 +1967,50 @@ HRESULT STDMETHODCALLTYPE TapCreateDevice8(IDirect3D8* p_this, UINT p_adapter, D
 	return hr;
 }
 
+// (nd1) What the real runtime reports, logged on every launch: with the display asleep cDisplay::Init finds no
+// usable adapter (EnumAdapters keeps none) and the game quits with exit 0 after ~1.5 s; this line says which query
+// failed (adapter count 0, or GetDeviceCaps / GetAdapterIdentifier failing).
+void LogAdapters(IDirect3D8* p_d3d)
+{
+	if (!p_d3d) {
+		Log("D3D8  Direct3DCreate8 returned 0");
+		return;
+	}
+	UINT n = p_d3d->GetAdapterCount();
+	Log("D3D8  real runtime: %u adapters", n);
+	for (UINT a = 0; a < n && a < 4; a++) {
+		D3DCAPS8 caps;
+		D3DADAPTER_IDENTIFIER8 id;
+		ZeroMemory(&caps, sizeof(caps));
+		ZeroMemory(&id, sizeof(id));
+		HRESULT hc = p_d3d->GetDeviceCaps(a, D3DDEVTYPE_HAL, &caps);
+		HRESULT hi = p_d3d->GetAdapterIdentifier(a, D3DENUM_NO_WHQL_LEVEL, &id);
+		D3DDISPLAYMODE m;
+		ZeroMemory(&m, sizeof(m));
+		HRESULT hm = p_d3d->GetAdapterDisplayMode(a, &m);
+		id.Description[63] = 0;
+		Log("D3D8  adapter %u: GetDeviceCaps(HAL) %08lx DevCaps %08lx, GetAdapterIdentifier %08lx \"%s\", display mode "
+			"%08lx %ux%u fmt %d, %u modes", a, hc, caps.DevCaps, hi, id.Description, hm, m.Width, m.Height, m.Format,
+			p_d3d->GetAdapterModeCount(a));
+	}
+}
+
 IDirect3D8* WINAPI TapDirect3DCreate8(UINT p_version)
 {
-	tDirect3DCreate8 real = (tDirect3DCreate8) GetProcAddress(LoadLibraryA("d3d8.dll"), "Direct3DCreate8");
-	IDirect3D8* d3d = real(p_version);
-	if (d3d) // IDirect3D8 slot 15 = CreateDevice
+	IDirect3D8* d3d;
+	if (g_headless) {
+		d3d = NdCreate(g_d3dData, Log);
+		if (!d3d)
+			Log("ND    headless mode without a capture: Direct3DCreate8 returns 0 (the game quits)");
+	}
+	else {
+		tDirect3DCreate8 real = (tDirect3DCreate8) GetProcAddress(LoadLibraryA("d3d8.dll"), "Direct3DCreate8");
+		d3d = real(p_version);
+		LogAdapters(d3d);
+		if (d3d && g_d3dCapture[0])
+			NdCaptureD3D(d3d, g_d3dCapture, Log);
+	}
+	if (d3d && g_d3dTaps) // IDirect3D8 slot 15 = CreateDevice
 		PatchVtableSlot(d3d, 15, (void*) TapCreateDevice8, (void**) &g_realCreateDevice8);
 	return d3d;
 }
@@ -2038,13 +2093,24 @@ int InstallShotTaps()
 	}
 	bool shots = ParseShots();
 	bool trace = ParseTrace();
-	if (!shots && !trace)
-		return 0;
-	char buf[16];
-	if (GetEnvironmentVariableA("LR2HOOK_SCENE_DRAWS", buf, sizeof(buf))) {
-		g_sceneDraws = ParseMs(buf) / 1000;
-		Log("SCENE capture times count from the first frame with >= %lu draw calls", g_sceneDraws);
+	if (shots || trace) {
+		g_d3dTaps = true;
+		char buf[16];
+		if (GetEnvironmentVariableA("LR2HOOK_SCENE_DRAWS", buf, sizeof(buf))) {
+			g_sceneDraws = ParseMs(buf) / 1000;
+			Log("SCENE capture times count from the first frame with >= %lu draw calls", g_sceneDraws);
+		}
 	}
+	// (nd1) headless / capture; the Direct3DCreate8 import is tapped on every launch (LogAdapters), its CreateDevice
+	// only when g_d3dTaps
+	char hl[8];
+	g_headless = GetEnvironmentVariableA("LR2HOOK_HEADLESS", hl, sizeof(hl)) && hl[0] == '1';
+	GetEnvironmentVariableA("LR2HOOK_D3DDATA", g_d3dData, sizeof(g_d3dData));
+	GetEnvironmentVariableA("LR2HOOK_D3DCAPTURE", g_d3dCapture, sizeof(g_d3dCapture));
+	if (g_headless || g_d3dCapture[0])
+		g_d3dTaps = true;
+	if (g_headless)
+		Log("ND    headless: null Direct3D 8 from %s", g_d3dData);
 	return PatchIat((char*) 0x400000, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8)
 		+ PatchIat(g_base, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8);
 }
@@ -2352,10 +2418,9 @@ void InstallTaps()
 	if (g_activeClock)
 		Log("KEYS  key times are active time (frames, at most 50 ms each)");
 	// the Present tap also drives the fixed-step and the active key clocks
-	if (g_fixedStep || g_activeClock || g_traceOut != INVALID_HANDLE_VALUE) { // (screenshots / draw trace: InstallShotTaps)
-		n += PatchIat(game, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8);
-		n += PatchIat(g_base, "d3d8.dll", "Direct3DCreate8", (void*) TapDirect3DCreate8);
-	}
+	// (screenshots / draw trace / headless: InstallShotTaps, which also patches the Direct3DCreate8 import)
+	if (g_fixedStep || g_activeClock || g_traceOut != INVALID_HANDLE_VALUE)
+		g_d3dTaps = true;
 	n += PatchIat(g_base, "user32.dll", "MessageBoxA", (void*) TapMessageBoxA);
 	n += InstallShotTaps();
 	// AddVectoredExceptionHandler is XP+ and not in the VC6 headers.
@@ -2364,6 +2429,50 @@ void InstallTaps()
 		add(1, Veh);
 	SetUnhandledExceptionFilter(TopFilter);
 	Log("lr2hook: taps: %d import slots patched, vectored handler %s", n, add ? "installed" : "MISSING");
+}
+
+// Signature guard for the code-writing taps (hg1, after tm1's cTimer finding): a tap writes a 5-byte jmp, so a wrong
+// address (symbols from another link than the exe) corrupts code. Before patching, the target must start with the
+// bytes of the function it should be (the original and our matching build agree on them; 0x100 in a mask byte
+// position = any byte). On mismatch nothing is patched and one clear line is logged. In the hooked game
+// (not LR2_TAPONLY) the hook table may already have put a jmp (E9) at the entry: that is accepted.
+bool SigAt(DWORD p_at, const short* p_sig, int p_n, const char* p_what)
+{
+	const BYTE* p = (const BYTE*) p_at;
+	bool ok = p_at && !IsBadReadPtr(p, p_n);
+	for (int i = 0; ok && i < p_n; i++)
+		if (p_sig[i] < 0x100 && p[i] != (BYTE) p_sig[i])
+			ok = false;
+#ifndef LR2_TAPONLY
+	if (!ok && p_at && !IsBadReadPtr(p, 1) && p[0] == 0xe9)
+		ok = true;
+#endif
+	if (!ok)
+		Log("TAP WARNING %s at %08x does not look like the expected function (bytes %02x %02x %02x %02x): stale symbols? "
+			"tap NOT installed", p_what, p_at, p_at && !IsBadReadPtr(p, 4) ? p[0] : 0, p_at && !IsBadReadPtr(p, 4) ? p[1] : 0,
+			p_at && !IsBadReadPtr(p, 4) ? p[2] : 0, p_at && !IsBadReadPtr(p, 4) ? p[3] : 0);
+	return ok;
+}
+
+// sub esp,0x18; call ...   (debug-file writer, orig 0x4ab310)
+bool LooksLikeDebugWrite(DWORD p_at)
+{
+	static const short sig[] = {0x83, 0xec, 0x18, 0xe8};
+	return SigAt(p_at, sig, 4, "debug writer");
+}
+
+// sub esp,0x34c; mov ecx,[esp+0x350]   (movie player, orig 0x499500)
+bool LooksLikeMoviePlay(DWORD p_at)
+{
+	static const short sig[] = {0x81, 0xec, 0x4c, 0x03, 0x00, 0x00, 0x8b, 0x8c, 0x24};
+	return SigAt(p_at, sig, 9, "movie player");
+}
+
+// cmp dword [mem],1 ; jne +5   (_amsg_exit body, orig 0x51a443)
+bool LooksLikeAmsgExit(DWORD p_at)
+{
+	static const short sig[] = {0x83, 0x3d, 0x100, 0x100, 0x100, 0x100, 0x01, 0x75};
+	return SigAt(p_at, sig, 8, "_amsg_exit");
 }
 
 DWORD DEBUG_WRITE = 0x4ab310; // standalone tap mode (LR2_TAPONLY): our exe's address, from LR2TAP_SYMS
@@ -2387,8 +2496,8 @@ void InstallFastStart()
 	char buf[8];
 	if (!GetEnvironmentVariableA("LR2HOOK_FASTSTART", buf, sizeof(buf)) || buf[0] == '0')
 		return;
-	bool a = WriteJmp(MOVIE_PLAY, (DWORD) TapMovieSkip);
-	bool b = g_moviePlayOurs && WriteJmp(g_moviePlayOurs, (DWORD) TapMovieSkip);
+	bool a = LooksLikeMoviePlay(MOVIE_PLAY) && WriteJmp(MOVIE_PLAY, (DWORD) TapMovieSkip);
+	bool b = g_moviePlayOurs && LooksLikeMoviePlay(g_moviePlayOurs) && WriteJmp(g_moviePlayOurs, (DWORD) TapMovieSkip);
 	Log("lr2hook: fast start: movie player skipped (original %s, ours %s)", a ? "ok" : "FAILED", b ? "ok" : "-");
 }
 
@@ -2426,16 +2535,45 @@ __int64 __fastcall FakeTscRead(char*)
 	return FakeTsc();
 }
 
+// All three cTimer entry points read RDTSC (0f 31) within their first 0x14 bytes. A wrong address would get a jmp
+// written into the middle of other code: tm1 (2026-11-17) traced a standalone crash "in cTimer::VTable0x00" to
+// lr2tap.syms 0x10 below the real functions (the pop's jmp landed inside the push). Refuse such an address.
+bool LooksLikeTscRead(DWORD p_at)
+{
+	const BYTE* p = (const BYTE*) p_at;
+	if (IsBadReadPtr(p, 0x15))
+		return false;
+	for (int b = 0; b < 0x14; b++)
+		if (p[b] == 0x0f && p[b + 1] == 0x31)
+			return true;
+	return false;
+}
+
+bool WriteTscJmp(DWORD p_from, DWORD p_to)
+{
+	if (!LooksLikeTscRead(p_from)) {
+		Log("CLOCK WARNING no rdtsc at %08x: stale symbols? not patched (that read stays real)", p_from);
+		return false;
+	}
+	return WriteJmp(p_from, p_to);
+}
+
 void InstallFakeTsc()
 {
 	if (!g_fixedStep)
 		return;
 	DWORD to[3] = {(DWORD) FakeTscPush, (DWORD) FakeTscPop, (DWORD) FakeTscRead};
 	int n = 0;
+	for (int c = 0; c < 3; c++) // all or nothing: a real push with a fake pop would mix two clocks
+		if (!LooksLikeTscRead(c_fixedAt[c]) || (g_tscOurs[c] && !LooksLikeTscRead(g_tscOurs[c]))) {
+			Log("CLOCK WARNING entry %d (%08x / %08x) has no rdtsc: stale symbols? fixed-step clock NOT installed", c,
+				c_fixedAt[c], g_tscOurs[c]);
+			return;
+		}
 	for (int i = 0; i < 3; i++) {
-		n += WriteJmp(c_fixedAt[i], to[i]);
+		n += WriteTscJmp(c_fixedAt[i], to[i]);
 		if (g_tscOurs[i])
-			n += WriteJmp(g_tscOurs[i], to[i]);
+			n += WriteTscJmp(g_tscOurs[i], to[i]);
 	}
 	Log("CLOCK cTimer RDTSC reads replaced by the fixed-step clock (%d entry points)", n);
 }
@@ -2618,9 +2756,9 @@ void Apply()
 		}
 	}
 	// The debug-file writer is replaced by the tap (after the table, so it wins over a hook).
-	if (WriteJmp(DEBUG_WRITE, (DWORD) TapDebugWrite))
+	if (LooksLikeDebugWrite(DEBUG_WRITE) && WriteJmp(DEBUG_WRITE, (DWORD) TapDebugWrite))
 		Log("lr2hook: debug tap at %08x", DEBUG_WRITE);
-	if (*(BYTE*) 0x51a443 == 0x83 && WriteJmp(0x51a443, (DWORD) TapAmsgExit)) // `cmp dword [..], 1`
+	if (LooksLikeAmsgExit(0x51a443) && WriteJmp(0x51a443, (DWORD) TapAmsgExit)) // `cmp dword [..], 1`
 		Log("lr2hook: _amsg_exit tap at 0051a443");
 	InstallFastStart();
 	InstallFakeTsc();
@@ -2670,9 +2808,9 @@ void ApplyTap()
 	Log("lr2tap: syms %s%s: debugwrite %08x amsgexit %08x movieplay %08x tsc %08x %08x %08x", path,
 		syms ? "" : " (missing)", DEBUG_WRITE, amsg, MOVIE_PLAY, c_fixedAt[0], c_fixedAt[1], c_fixedAt[2]);
 	InstallTaps();
-	if (DEBUG_WRITE && WriteJmp(DEBUG_WRITE, (DWORD) TapDebugWrite))
+	if (DEBUG_WRITE && LooksLikeDebugWrite(DEBUG_WRITE) && WriteJmp(DEBUG_WRITE, (DWORD) TapDebugWrite))
 		Log("lr2tap: debug tap at %08x", DEBUG_WRITE);
-	if (amsg && *(BYTE*) amsg == 0x83 && WriteJmp(amsg, (DWORD) TapAmsgExit))
+	if (amsg && LooksLikeAmsgExit(amsg) && WriteJmp(amsg, (DWORD) TapAmsgExit))
 		Log("lr2tap: _amsg_exit tap at %08x", amsg);
 	if (MOVIE_PLAY)
 		InstallFastStart();
@@ -2702,6 +2840,8 @@ extern "C" BOOL WINAPI HookEntry(HINSTANCE p_inst, DWORD p_reason, LPVOID p_rese
 		if (g_rt)
 			g_rt->stage = 9;
 		Log("lr2tap: process detach");
+		if (g_headless)
+			Log("ND    %d queries were not in the capture", NdUnseen());
 	}
 	return _DllMainCRTStartup(p_inst, p_reason, p_reserved);
 #endif
@@ -2760,7 +2900,10 @@ extern "C" BOOL WINAPI HookEntry(HINSTANCE p_inst, DWORD p_reason, LPVOID p_rese
 	if (p_reason == DLL_PROCESS_DETACH) {
 		if (g_rt)
 			g_rt->stage = 9;
-		Log("lr2hook: process detach");
+		// (nd1) the game's last Direct3D HRESULT (cDisplay g_unk0x653078): says which query ended a failed start-up
+		Log("lr2hook: process detach; last D3D result %08lx", *(DWORD*) 0x653078);
+		if (g_headless)
+			Log("ND    %d queries were not in the capture", NdUnseen());
 		if (g_log != INVALID_HANDLE_VALUE)
 			CloseHandle(g_log);
 		return TRUE;

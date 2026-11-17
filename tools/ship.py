@@ -228,6 +228,15 @@ def main():
         print('ship FAIL: reccmp produced no JSON')
         return 1
     os.replace(tmp, cache)
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    import stalecheck
+    stale = stalecheck.check(bdir, rj=cache)
+    if stale:   # the verdict below would describe another link than the exe it is attributed to
+        print('ship FAIL: stale reccmp.json: rerun tools/cmp.sh')
+        for why in stale:
+            print('  - ' + why)
+        os.remove(cache)
+        return 1
     with open(cache, 'rb') as s, open(os.path.join(NOTES, 'reccmp.json'), 'wb') as d:
         d.write(s.read())
     lap('reccmp')
