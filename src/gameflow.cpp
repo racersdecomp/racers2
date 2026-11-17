@@ -656,19 +656,17 @@ void cGameFlow::FUN_00427eb0(int p_a, float p_time)
 			g_unk0x679f88.FUN_004bb780(0);
 		}
 
-		if (((cGfG5544b0*) g_unk0x5544b0)->m_unk0x5c == 3) {
-			if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 3) {
-				g_unk0x554478->FUN_00406930();
-			}
-			else if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 4) {
-				((cGfG5544b4*) g_unk0x5544b4)->VTable0x58();
-			}
-			else {
-				((cGfG554474*) g_unk0x554474)->FUN_0040e830(0);
-			}
+		if (((cGfG5544b0*) g_unk0x5544b0)->m_unk0x5c != 3) {
+			FUN_00494e60();
+		}
+		else if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 3) {
+			g_unk0x554478->FUN_00406930();
+		}
+		else if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 4) {
+			((cGfG5544b4*) g_unk0x5544b4)->VTable0x58();
 		}
 		else {
-			FUN_00494e60();
+			((cGfG554474*) g_unk0x554474)->FUN_0040e830(0);
 		}
 
 		idle = 1;
@@ -678,24 +676,24 @@ void cGameFlow::FUN_00427eb0(int p_a, float p_time)
 			g_unk0x679f88.FUN_004bb780(0);
 		}
 
-		if (((sGfRace*) g_unk0x53e3c0)->m_unk0x04 == 0) {
-			if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 2) {
-				if (((cGfG5544b0*) g_unk0x5544b0)->m_unk0x5c == 3) {
-					sGfRace* race = ((sGfRace*) g_unk0x53e3c0);
-					int index = race->m_unk0x1a70;
-					((cGfG554474*) g_unk0x554474)->FUN_0040e870(race->m_unk0x1a78[index], race->m_unk0x1aa0[index],
-												race->m_unk0x1ac8[index]);
-				}
-				else {
-					FUN_00494e20();
-				}
+		if (((sGfRace*) g_unk0x53e3c0)->m_unk0x04 != 0) {
+			if (g_unk0x554450 == 4) {
+				((cGfG554474*) g_unk0x554474)->FUN_0040e8e0(0);
+			}
+			else if (g_unk0x554450 == 6) {
+				((cGfG5544b4*) g_unk0x5544b4)->VTable0x5c(0);
 			}
 		}
-		else if (g_unk0x554450 == 4) {
-			((cGfG554474*) g_unk0x554474)->FUN_0040e8e0(0);
-		}
-		else if (g_unk0x554450 == 6) {
-			((cGfG5544b4*) g_unk0x5544b4)->VTable0x5c(0);
+		else if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 2) {
+			if (((cGfG5544b0*) g_unk0x5544b0)->m_unk0x5c != 3) {
+				FUN_00494e20();
+			}
+			else {
+				sGfRace* race = ((sGfRace*) g_unk0x53e3c0);
+				int index = race->m_unk0x1a70;
+				((cGfG554474*) g_unk0x554474)->FUN_0040e870(race->m_unk0x1a78[index], race->m_unk0x1aa0[index],
+									race->m_unk0x1ac8[index]);
+			}
 		}
 
 		idle = 1;
@@ -731,22 +729,20 @@ void cGameFlow::FUN_00427eb0(int p_a, float p_time)
 			g_unk0x679f88.FUN_004bb780(0);
 		}
 
-		if (((cGfG5544b0*) g_unk0x5544b0)->m_unk0x5c == 3) {
-			if (g_unk0x554450 == 5) {
-				g_unk0x554478->FUN_00406960();
-			}
-			else if (g_unk0x554450 == 4) {
-				((cGfG554474*) g_unk0x554474)->FUN_0040e8e0(1);
-			}
-			else if (g_unk0x554450 == 3) {
-				GfFoyer()->FUN_0043aab0();
-			}
-			else if (g_unk0x554450 == 6) {
-				((cGfG5544b4*) g_unk0x5544b4)->VTable0x5c(1);
-			}
-		}
-		else {
+		if (((cGfG5544b0*) g_unk0x5544b0)->m_unk0x5c != 3) {
 			FUN_00494de0();
+		}
+		else if (g_unk0x554450 == 5) {
+			g_unk0x554478->FUN_00406960();
+		}
+		else if (g_unk0x554450 == 4) {
+			((cGfG554474*) g_unk0x554474)->FUN_0040e8e0(1);
+		}
+		else if (g_unk0x554450 == 3) {
+			GfFoyer()->FUN_0043aab0();
+		}
+		else if (g_unk0x554450 == 6) {
+			((cGfG5544b4*) g_unk0x5544b4)->VTable0x5c(1);
 		}
 
 		idle = 1;
