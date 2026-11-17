@@ -7,21 +7,25 @@
 // 0x4f6820 (jmp thunk) / 0x4f6830: dynamic initialiser of this unit's copy of g_twoPi (0x6e4ea0),
 // from maths.h. Not annotated.
 
+// A vector built by an inline constructor (the original keeps the temporary's stores).
+struct sAnimVec3 : public sVec3 {
+	sAnimVec3(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x4f6840
 cAnimTrack::cAnimTrack(int p_numBones)
 {
-	m_numBones = p_numBones;
 	m_anim = 0;
-	m_pose.m_unk0x10.m_x = 0.0f;
+	m_numBones = p_numBones;
 	m_entry = 0;
 	m_speed = 0.0f;
 	m_pose.m_frame = 0.0f;
-	m_pose.m_unk0x10.m_y = 0.0f;
-	m_pose.m_unk0x10.m_z = 0.0f;
-	sVec3 zero;
-	zero.m_x = 0.0f;
-	zero.m_y = 0.0f;
-	zero.m_z = 0.0f;
+	m_pose.m_unk0x10 = sAnimVec3(0.0f, 0.0f, 0.0f);
 	cMemManager* mm = cMemManager::GetInstance();
 	m_pose.m_rots = (sQuat*) mm->Alloc(m_numBones << 4, "Frame Quat space for animplayer");
 }

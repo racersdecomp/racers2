@@ -485,17 +485,13 @@ void cControlConfig::FUN_00415930(int p_id, sHudVec2* p_pos, int p_index, sCtlCo
 	m_editing = -1;
 	m_index = p_index;
 	m_other = p_other;
+	m_waiting = 0;
+	m_selected = 0;
 
 	sOverlayTextDesc desc;
 	desc.m_font = m_font;
-	desc.m_color = 0xffffffff;
-	desc.m_flags = 0;
 	desc.m_layer = 9;
 	desc.m_scale = g_unk0x52fa80;
-	desc.m_speed = 0;
-	desc.m_viewport = 0;
-	m_waiting = 0;
-	m_selected = 0;
 
 	for (int i = 0; i < 15; i++) {
 		if (m_texts[i] == 0) {

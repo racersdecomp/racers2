@@ -417,37 +417,35 @@ int cBloodhound::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x4827c0
 void cBloodhound::FUN_004827c0(int p_direction)
 {
-	cBhRacer* owner = (cBhRacer*) m_unk0x190;
 	if (m_unk0x4cc == 0) {
 		p_direction = 1;
-	} else if (p_direction == 0 && g_unk0x53e3c0->m_count < 3) {
+	} else if (p_direction == 0 && g_unk0x53e3c0->m_count <= 2) {
 		return;
 	}
-	sBhPlayerInfo* info = owner->FUN_0044a520(0);
-	if (p_direction == 0 && (info->m_flags & 0x80) == 0) {
-		if ((info->m_flags & 0x100) == 0) {
+	unsigned int flags = ((cBhRacer*) m_unk0x190)->FUN_0044a520(0)->m_flags;
+	if (p_direction == 0 && (flags & 0x80) == 0) {
+		if ((flags & 0x100) == 0) {
 			return;
 		}
 		p_direction = 1;
 	} else {
 		p_direction = -1;
 	}
-	cObject* current;
-	if (m_unk0x4cc == 0) {
-		current = owner;
+	int index;
+	if (m_unk0x4cc != 0) {
+		index = BhField<int>(BhField<void*>(m_unk0x4cc, 0x120), 0x3c);
 	} else {
-		current = m_unk0x4cc;
+		index = BhField<int>(BhField<void*>(m_unk0x190, 0x120), 0x3c);
 	}
-	int index = BhField<int>(BhField<void*>(current, 0x120), 0x3c);
 	sGameState* state = g_unk0x53e3c0;
 	int remaining = state->m_count;
-	int steps = remaining - 1;
+	int steps = remaining;
 	do {
 		int count = state->m_count;
 		index += p_direction;
 		if (index < 1) {
 			index = count;
-		} else if (count < index) {
+		} else if (index > count) {
 			index = 1;
 		}
 		steps--;

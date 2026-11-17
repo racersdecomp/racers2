@@ -1089,8 +1089,8 @@ int __cdecl FUN_004d4ec0(int p_x, int p_y)
 inline void FUN_inline_SetVisibility(sOcclusionRow* p_row, int p_x, int p_y, int p_value)
 {
 	unsigned int index = (p_y << p_row->m_log2Width) + p_x;
-	int shift = (index & 3) << 1;
 	unsigned char* cell = p_row->m_cells + (index >> 2);
+	int shift = (index & 3) << 1;
 	unsigned char keep = ~(3 << shift) & *cell;
 	*cell = keep | ((p_value & 3) << shift);
 }
@@ -1118,11 +1118,11 @@ void cUnk0x67bafc::FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1, int p_
 				for (int b = 0; b < 4; b++) {
 					sVec3 start;
 					start.m_x = (float) ((p_x2 + (a & 1)) << m_unk0xf4);
+					start.m_y = 0.0f;
 					start.m_z = (float) ((p_y2 + (b & 1)) << m_unk0xf4);
 					dir.m_x = (float) ((p_x1 + (a >> 1)) << m_unk0xf4);
 					dir.m_z = (float) ((p_y1 + (b >> 1)) << m_unk0xf4);
-					dir.m_x -= start.m_x;
-					dir.m_z -= start.m_z;
+					dir -= start;
 					FUN_004f88f0(start.m_x, start.m_z, dir.m_x, dir.m_z, TERRAIN_INT(p_terrain, 0x1bc),
 						TERRAIN_INT(p_terrain, 0x1c0), FUN_004d4ec0);
 				}

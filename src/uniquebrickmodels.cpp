@@ -353,9 +353,9 @@ void cUniqueBricks::FUN_00405330(sUniqueBrick* p_brick, int p_rot)
 
 	int found = 0;
 	sVec3 base;
-	sVec3 pos;
 	for (int m = 0; m < meshCount; m++) {
 		sModelMesh* mesh = &model->m_groups->m_meshes[m];
+		sVec3 pos;
 		if (FUN_00405a00(mesh) && FUN_00405ab0(mesh, &pos.m_x)) {
 			pos.m_x = pos.m_x - centre.m_x;
 			pos.m_y = pos.m_y - min.m_y;
@@ -405,23 +405,23 @@ void cUniqueBricks::FUN_00405330(sUniqueBrick* p_brick, int p_rot)
 		shift.m_y = -((rounded - t) * m_unk0x5c);
 	}
 
-	// The snapped box: `size` now holds the new minimum corner, `pos` the new maximum corner.
+	// The snapped box: `lo` is the new minimum corner, `pos` (a new variable, F3) the new maximum corner.
 	float minX;
-	size = centre;
-	size.m_x = minX = size.m_x + shift.m_x;
-	size.m_z += shift.m_z;
+	sVec3 lo = centre;
+	lo.m_x = minX = lo.m_x + shift.m_x;
+	lo.m_z += shift.m_z;
 	float limit = FUN_inline_Variants(p_brick)[p_rot].m_min.m_x + 0.01f;
-	if (limit < size.m_x) {
+	if (limit < lo.m_x) {
 		do {
-			size.m_x -= m_unk0x58;
-		} while (size.m_x > limit);
+			lo.m_x -= m_unk0x58;
+		} while (lo.m_x > limit);
 	}
 	float limitZ = FUN_inline_Variants(p_brick)[p_rot].m_min.m_z + 0.01f;
-	while (size.m_z > limitZ) {
-		size.m_z -= m_unk0x58;
+	while (lo.m_z > limitZ) {
+		lo.m_z -= m_unk0x58;
 	}
-	FUN_inline_Variants(p_brick)[p_rot].m_min = size;
-	pos = centre;
+	FUN_inline_Variants(p_brick)[p_rot].m_min = lo;
+	sVec3 pos = centre;
 	pos.m_x = minX;
 	pos.m_z += shift.m_z;
 	float limitMaxX = FUN_inline_Variants(p_brick)[p_rot].m_max.m_x - 0.01f;
@@ -439,9 +439,9 @@ void cUniqueBricks::FUN_00405330(sUniqueBrick* p_brick, int p_rot)
 	}
 	FUN_inline_Variants(p_brick)[p_rot].m_max = pos;
 
-	int cellsX = FUN_inline_FloatToInt((pos.m_x - size.m_x) * invGrid);
-	int cellsZ = FUN_inline_FloatToInt((pos.m_z - size.m_z) * invGrid);
-	FUN_inline_Variants(p_brick)[p_rot].m_offset = size;
+	int cellsX = FUN_inline_FloatToInt((pos.m_x - lo.m_x) * invGrid);
+	int cellsZ = FUN_inline_FloatToInt((pos.m_z - lo.m_z) * invGrid);
+	FUN_inline_Variants(p_brick)[p_rot].m_offset = lo;
 	FUN_inline_Variants(p_brick)[p_rot].m_offset.m_x =
 		(float) (cellsX >> 1) * m_unk0x58 + FUN_inline_Variants(p_brick)[p_rot].m_offset.m_x;
 	FUN_inline_Variants(p_brick)[p_rot].m_offset.m_y = shift.m_y + FUN_inline_Variants(p_brick)[p_rot].m_offset.m_y;

@@ -2161,6 +2161,13 @@ void cHud::FUN_00432ae0()
 // GLOBAL: LEGORACERS2 0x530938
 const double g_unk0x530938 = 0.001f; // the original widens the float constant
 
+// The distance as the original sums it: (z*z + y*y) + x*x, z and y as FPU copies (b16 length idiom).
+// match-only: the parameter types reproduce the copies.
+inline float FUN_inline_HudLen3Zyx(double p_z, double p_y, float p_x)
+{
+	return (float) sqrt((p_z * p_z + p_y * p_y) + p_x * p_x);
+}
+
 // FUNCTION: LEGORACERS2 0x432c30
 int cHud::FUN_00432c30(cObject* p_object, sVec2* p_screen, float* p_distance)
 {
@@ -2181,13 +2188,11 @@ int cHud::FUN_00432c30(cObject* p_object, sVec2* p_screen, float* p_distance)
 		local.FUN_004a4e00(transposed);
 		if (fabs(local.m_z) >= g_unk0x530938) {
 			float inverse = 1.0f / local.m_z;
-			float x = local.m_x;
-			if (g_unk0x554470->m_unk0x17c->m_active & 0x800) {
-				x = x * -1.0f;
-			}
+			float x = (g_unk0x554470->m_unk0x17c->m_active & 0x800) ? local.m_x * -1.0f : local.m_x;
 			p_screen->m_x = x * m_unk0x200 * inverse + 0.5f;
 			p_screen->m_y = 0.5f - local.m_y * m_unk0x204 * inverse;
-			*p_distance = (float) sqrt(delta.m_x * delta.m_x + delta.m_y * delta.m_y + delta.m_z * delta.m_z);
+			float dist = FUN_inline_HudLen3Zyx(delta.m_z, delta.m_y, delta.m_x);
+			*p_distance = dist;
 			return 1;
 		}
 	}

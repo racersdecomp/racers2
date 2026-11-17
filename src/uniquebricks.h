@@ -16,10 +16,11 @@ struct sBrickInfo {
 	float m_offset;   // 0x8c OFFSET=
 };
 
-// 0x28-byte record, four per brick; built by the constructor at 0x409190 (not in this unit).
+// 0x28-byte record, four per brick; its empty constructor is the shared folded 0x409190 (D1).
 // SIZE 0x28
 struct sUniqueBrickUnk0x28 {
-	sUniqueBrickUnk0x28();
+	// FUNCTION: LEGORACERS2 0x409190 FOLDED
+	sUniqueBrickUnk0x28() {}
 
 	char m_unk0x00[0x28]; // 0x00
 };
@@ -79,14 +80,10 @@ public:
 	// its four 0x28-byte records, the vector constructor iterator over 0x200 bricks).
 	cUniqueBricks(sObjectDesc* p_desc, const sUniqueBricksInit* p_init)
 		: cObject(9, p_desc, 0), m_unk0x58(0.4f), m_unk0x5c(0.16f), m_fileName(p_init->m_name0x60),
-		  m_unk0xe0(p_init->m_name0xe0), m_unk0x160(p_init->m_name0x160)
+		  m_unk0xe0(p_init->m_name0xe0), m_unk0x160(p_init->m_name0x160), m_unk0x1e0(p_init->m_unk0x1e0),
+		  m_unk0x1e4(p_init->m_unk0x1e4), m_unk0x1e8(p_init->m_unk0x1e8), m_unk0x1ec(p_init->m_unk0x1ec),
+		  m_unk0x1f0(p_init->m_unk0x1f0), m_useCollision(p_init->m_useCollision)
 	{
-		m_unk0x1e0 = p_init->m_unk0x1e0;
-		m_unk0x1e4 = p_init->m_unk0x1e4;
-		m_unk0x1e8 = p_init->m_unk0x1e8;
-		m_unk0x1ec = p_init->m_unk0x1ec;
-		m_unk0x1f0 = p_init->m_unk0x1f0;
-		m_useCollision = p_init->m_useCollision;
 		m_unk0x279fc = p_init->m_unk0x279fc;
 		m_unk0x27a00 = p_init->m_unk0x27a00;
 	}
