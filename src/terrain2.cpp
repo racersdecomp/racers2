@@ -1,3 +1,5 @@
+// Out-of-line cUnk0x48 constructor in this unit only (0x4c8e90; modelinstance.h).
+#define LR2_UNK0X48_CTOR_OUTOFLINE
 #include "terrain2.h"
 #include "vec3init.h"
 
@@ -337,6 +339,13 @@ void cTerrain2::FUN_004a2f10()
 			}
 		}
 	}
+}
+
+// The out-of-line copy of cUnk0x48's constructor (expanded in every other unit; modelinstance.h).
+// FUNCTION: LEGORACERS2 0x4c8e90
+cUnk0x48::cUnk0x48(cObject* p_owner, const sFileName& p_name, const sVec3& p_pos, const sQuat& p_rot, int p_flag)
+	: cUnk0x48Place(p_owner, p_name, p_pos, p_rot), cUnk0x48Draw(p_flag)
+{
 }
 
 // FUNCTION: LEGORACERS2 0x4c8f90

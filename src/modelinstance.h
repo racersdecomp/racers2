@@ -15,14 +15,17 @@ struct sVec3Ext : public sVec3 {
 
 // The original's constructor of a placed model (0x4aa410 expanded, 0x4c8e90 out of line) stores the vtable
 // pointer AFTER every member is set, so all its data lives in non-virtual base classes, constructed in
-// declaration order: the placement (0x04 - 0xab), the draw state (0xac - 0xd3) and the 16-byte tail
+// declaration order: the placement (0x04 - 0xa7), the draw state (0xa8 - 0xd3) and the 16-byte tail
 // (0xd4, out-of-line copy 0x43b880, called where the nested inline share runs out: 0x43b550).
+// 0x43b550's cut (sUnk0x08 and tail ctors called, placement and draw state expanded) is exactly what this
+// split gives with ~2 inline sites after the new (notes/workers/mi1.md); the a8 / sUnk0x08 boundary is
+// fixed by 0x4aa410's store order.
 
-// SIZE 0xa8 (0x04 - 0xab in cUnk0x48)
+// SIZE 0xa4 (0x04 - 0xa7 in cUnk0x48)
 class cUnk0x48Place {
 public:
 	cUnk0x48Place(cObject* p_owner, const sFileName& p_name, const sVec3& p_pos, const sQuat& p_rot)
-		: m_owner(p_owner), m_unk0x08(0), m_name(p_name), m_rot(p_rot), m_pos(p_pos), m_unk0xa8(-1)
+		: m_owner(p_owner), m_unk0x08(0), m_name(p_name), m_rot(p_rot), m_pos(p_pos)
 	{
 	}
 	// At the origin with no rotation, the model file name given as a string (cGoldenBrick, 0x43b550).
@@ -34,11 +37,12 @@ public:
 		axis.m_y = 0.0f;
 		axis.m_z = 0.0f;
 		m_rot.m_w = 1.0f;
-		*(sVec3*) &m_rot = axis;
+		m_rot.m_x = axis.m_x;
+		m_rot.m_y = axis.m_y;
+		m_rot.m_z = axis.m_z;
 		m_pos.m_x = 0.0f;
 		m_pos.m_y = 0.0f;
 		m_pos.m_z = 0.0f;
-		m_unk0xa8 = -1;
 	}
 
 	cObject* m_owner;  // 0x04
@@ -46,13 +50,12 @@ public:
 	sFileName m_name;  // 0x0c
 	sQuat m_rot;       // 0x8c
 	sVec3 m_pos;       // 0x9c
-	int m_unk0xa8;     // 0xa8
 };
 
-// SIZE 0x28 (0xac - 0xd3 in cUnk0x48)
+// SIZE 0x2c (0xa8 - 0xd3 in cUnk0x48)
 class cUnk0x48Draw {
 public:
-	cUnk0x48Draw(int p_flag)
+	cUnk0x48Draw(int p_flag) : m_unk0xa8(-1)
 	{
 		m_bits.m_bit0 = p_flag;
 		m_bits.m_bit1 = 0;
@@ -76,6 +79,7 @@ public:
 	// GLOBAL: LEGORACERS2 0x549c7c
 	static float g_unk0x549c7c; // distance scale
 
+	int m_unk0xa8;      // 0xa8
 	sUnk0x08 m_unk0xac; // 0xac
 	union {
 		unsigned int m_flags; // 0xb4
@@ -114,10 +118,18 @@ struct sUnk0x48Tail {
 // VTABLE: LEGORACERS2 0x530f98
 class cUnk0x48 : public cUnk0x48Place, public cUnk0x48Draw, public sUnk0x48Tail {
 public:
+	// Expanded at 0x4aa410; in the cTerrain2 unit the original CALLS an out-of-line copy (0x4c8e90) from the
+	// expanded cTerrain2Unk0x5367f0 constructor. terrain2.cpp reproduces that by defining
+	// LR2_UNK0X48_CTOR_OUTOFLINE before its includes. match-only: one definition seen two ways (I9, as
+	// LR2_DTOR_5308D0_OUTOFLINE); the original's own reason (a charged > 40 IL constructor) is not known.
+#ifdef LR2_UNK0X48_CTOR_OUTOFLINE
+	cUnk0x48(cObject* p_owner, const sFileName& p_name, const sVec3& p_pos, const sQuat& p_rot, int p_flag);
+#else
 	cUnk0x48(cObject* p_owner, const sFileName& p_name, const sVec3& p_pos, const sQuat& p_rot, int p_flag)
 		: cUnk0x48Place(p_owner, p_name, p_pos, p_rot), cUnk0x48Draw(p_flag)
 	{
 	}
+#endif
 	// At the origin with no rotation, the model file name given as a string (cGoldenBrick, 0x43b550).
 	cUnk0x48(cObject* p_owner, const char* p_name)
 		: cUnk0x48Place(p_owner, p_name), cUnk0x48Draw(0)
