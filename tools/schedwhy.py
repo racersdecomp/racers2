@@ -265,8 +265,14 @@ def reprio(w, drop=(), add=()):
     return w2
 
 
+RW = {}          # what-if: node ptr -> (registers read, registers written) with the ORIGINAL's registers
+
+
 def reg_rw(n):
     """(registers read, registers written) of a node; sub-registers count as their parent, flags / x87 by number."""
+    if n['ptr'] in RW:
+        return RW[n['ptr']]
+
     def nm(r):
         return node_reg(r) or ('r%d' % r)
     rd, wr = set(), set()
@@ -277,6 +283,34 @@ def reg_rw(n):
             wr.update(nm(r) for r in o['regs'])
         else:
             rd.update(nm(r) for r in o['regs'])
+    return rd, wr
+
+
+WRITE_ONLY = ('mov', 'lea', 'movzx', 'movsx', 'pop', 'fnstsw', 'fstsw')
+READ_ONLY = ('push', 'cmp', 'test')
+
+
+def text_rw(n, mn, ops):
+    """the node's register sets with its general registers replaced by those of an x86 text (the original's)."""
+    rd0, wr0 = reg_rw(n)
+    keep = lambda x: x == 'esp' or x.startswith('r')      # noqa: E731  implicit / flags / x87 stay
+    rd = set(x for x in rd0 if keep(x))
+    wr = set(x for x in wr0 if keep(x))
+    for inner in re.findall(r'\[([^\]]*)\]', ops):
+        rd.update(PARENT.get(r, r) for r in RX.findall(inner))
+    outer = re.sub(r'\[[^\]]*\]', 'M', ops).split(',')
+    for k, part in enumerate(outer):
+        for r in RX.findall(part):
+            r = PARENT.get(r, r)
+            if r == 'esp':
+                continue
+            if k == 0 and mn in WRITE_ONLY or mn.startswith('set'):
+                wr.add(r)
+            elif k == 0 and mn not in READ_ONLY and not mn.startswith('f'):
+                rd.add(r)
+                wr.add(r)
+            else:
+                rd.add(r)
     return rd, wr
 
 
@@ -298,7 +332,20 @@ def reorder(w, seq):
     (memory / barrier edges kept), or None when `seq` changes a value flow or breaks a memory / barrier edge."""
     nodes = w['nodes']
     pre = sorted(w['picks'], key=lambda p: nodes[p]['order'])
-    if reaching(pre, nodes) != reaching(seq, nodes):
+    saved = dict(RW)
+    RW.clear()
+    before = reaching(pre, nodes)
+    RW.update(saved)
+    after = reaching(seq, nodes)
+    if saved:           # compare the defining NODE of every read, register names aside
+        def strip(d, ren):
+            out = {}
+            for (p_, r), v in d.items():
+                out.setdefault(p_, []).append(v)
+            return {k: sorted(v, key=lambda x: (x is None, x or 0)) for k, v in out.items()}
+        if strip(before, None) != strip(after, None):
+            return None
+    elif before != after:
         return None
     pos = {p: k for k, p in enumerate(seq)}
     old = {}
@@ -309,10 +356,15 @@ def reorder(w, seq):
             keep.append(e)
             continue
         old[(f, to)] = e
-        if fl & ~7:                      # memory or barrier part: must still point forwards
+        if fl & ~7:                      # barrier part: must still point forwards; a memory (may-alias) part
+            m = fl & ~7                  # follows the new order (store-load 0x20 <-> load-store 0x40)
             if pos[to] < pos[f]:
-                return None
-            keep.append((f, to, fl & ~7, lat if not (fl & 1) else 0, 0))
+                if m & 0x80000:
+                    return None
+                m = (m & ~0x60) | (0x40 if m & 0x20 else 0) | (0x20 if m & 0x40 else 0)
+                keep.append((to, f, m, lat if not (fl & 1) else 0, 0))
+            else:
+                keep.append((f, to, m, lat if not (fl & 1) else 0, 0))
     new = {}
 
     def add(f, to, bit, lat):
@@ -337,8 +389,20 @@ def reorder(w, seq):
                 add(lastdef[r], p, 4, 0)
             lastdef[r] = p
             uses[r] = []
+    edges = keep + [(f, to, fl, lat, f16) for (f, to), (fl, lat, f16) in new.items()]
+    # barrier edges as FUN_1073a59a makes them: from every node without another successor to the next barrier
+    end = next((e[1] for e in w['edges'] if e[1] not in nodes), 0)
+    has_succ = set(e[0] for e in edges if e[2] != 0x80000 and e[1] in nodes)
+    edges = [e for e in edges if not (e[2] == 0x80000 and e[0] in has_succ and e[1] in nodes and
+                                      not (nodes[e[0]]['f3a'] & 8))]
+    srcs = set(e[0] for e in edges)
+    for k, p_ in enumerate(seq):
+        if p_ in srcs:
+            continue
+        nxt = next((q for q in seq[k + 1:] if nodes[q]['f3a'] & 8), end)
+        edges.append((p_, nxt, 0x80000, 0, 0))
     w2 = dict(w)
-    w2['edges'] = keep + [(f, to, fl, lat, f16) for (f, to), (fl, lat, f16) in new.items()]
+    w2['edges'] = edges
     return w2
 
 
@@ -494,6 +558,17 @@ def explain(w, target, cl_nodes, t, verbose=False):
         len(viol), kind, '; '.join(names[:3]))
 
 
+def brace_line(path, addr):
+    """1-based line of the opening brace of the function annotated `// FUNCTION: LEGORACERS2 0xADDR` (0 if not found)."""
+    src = open(path, encoding='latin-1').read().split('\n')
+    for i, l in enumerate(src):
+        if re.search(r'//\s*FUNCTION:\s*LEGORACERS2\s+0x%x\b' % addr, l, re.I):
+            for k in range(i + 1, min(i + 12, len(src))):
+                if '{' in src[k]:
+                    return k + 1
+    return 0
+
+
 def pair_streams(ent, fo, fr):
     """orig va -> ours va for every instruction reccmp aligned (its `both` lines + the unchanged runs between hunks)."""
     o_ins = [i.va for i in fo.ins]
@@ -551,6 +626,12 @@ def analyse(addr, verbose=False, quiet=False):
     upath = os.path.join(fd.ROOT, 'src', unit) if not os.path.isabs(unit) else unit
     m = sl.measure(upath, '0x%x' % addr)
     wins = m['wins']
+    base = brace_line(upath, addr)       # c2's line numbers count from the function's opening brace (= 1)
+    if base:
+        for w in wins:
+            for n in w['nodes'].values():
+                if n['line']:
+                    n['line'] += base - 1
     vmap, na, nb = map_nodes(wins, fr)
     t = ss.tables(tp.BIN)
     o2r = pair_streams(ent, fo, fr)
@@ -629,8 +710,40 @@ def analyse(addr, verbose=False, quiet=False):
                                          'instructions only moved relative to another window, or an aligner artefact)' % wi))
             continue
         if regdiff:
-            res.append((num, 'REGISTER', 'window %d: the moved instructions use other registers than the original\'s (the scheduler '
-                                         'sees physical registers: settle the allocation first, tools/regprio.py)' % wi))
+            # what-if: the ORIGINAL's registers on our nodes (every paired instruction of this window whose text differs)
+            RW.clear()
+            tmp = {}
+            for c2 in clusters:
+                prs = []
+                if c2['cls'] == 'SCHEDULING':
+                    mo2, _ = regdiffs.get(c2['n'], (None, False))
+                    if mo2 is not None:
+                        prs = [(c2['O'][k], c2['R'][j]) for k, j in enumerate(mo2)]
+                elif c2['cls'] == 'REGISTER' and len(c2['O']) == len(c2['R']):
+                    prs = [(o, r) for o, r in zip(c2['O'], c2['R']) if o[1][0] == r[1][0]]
+                for (ova, (omn, oops)), (rva, (rmn, rops)) in prs:
+                    ref = vmap.get(rva)
+                    if ref and ref[0] == wi and oops != rops:
+                        tmp[ref[1]] = text_rw(w['nodes'][ref[1]], omn, oops)
+            RW.update(tmp)
+            pre = sorted(final, key=lambda p: w['nodes'][p]['order'])
+            moved = [p for p in final if p in cl_nodes]
+            if try_order(w, pre, t) == target:
+                verdict, text = 'REGISTER', ('with the original\'s registers on our instructions the replay gives the original\'s '
+                                             'order: a pure allocation knock-on (settle the registers, tools/regprio.py)')
+            else:
+                r = statement_moves(w, target, moved, t)
+                if r:
+                    verdict, text = 'REGISTER+PRE-ORDER', ('with the original\'s registers AND ' + r +
+                                                           ' the replay gives the original\'s order')
+                elif try_order(w, target, t) == target:
+                    verdict, text = 'REGISTER+PRE-ORDER', ('with the original\'s registers the original\'s order is a stable '
+                                                           'statement order (several statements differ)')
+                else:
+                    verdict, text = 'REGISTER', ('the moved instructions use other registers than the original\'s; replay with '
+                                                 'the original\'s registers does not settle it (allocation first)')
+            RW.clear()
+            res.append((num, verdict, 'window %d: ' % wi + text))
             continue
         moved = [p for p in final if p in cl_nodes]
         verdict, text = explain(w, target, moved, t, verbose)
@@ -649,9 +762,60 @@ def analyse(addr, verbose=False, quiet=False):
     return res
 
 
+def selftest():
+    """1. the replay is exact on whole units (schedlog.selftest). 2. PREDICTION: for every probe pair in
+    tools/schedprobe.cpp the what-if `statements in the order of _b` applied to the log of _a must give _b's real
+    issue order (pairs whose two builds use other registers are reported as not comparable)."""
+    rc = sl.selftest()
+    t = ss.tables(tp.BIN)
+    wins = sl.measure(os.path.join(HERE, 'schedprobe.cpp'), None)['wins']
+    byfn = {}
+    for w in wins:
+        m = re.search(r'\?(x\d+_[ab])@', w['fn'])
+        if m:
+            byfn.setdefault(m.group(1), []).append(w)
+    ok = n = skipped = 0
+    for name in sorted(byfn):
+        if not name.endswith('_a') or name[:-1] + 'b' not in byfn:
+            continue
+        wa, wb = byfn[name][0], byfn[name[:-1] + 'b'][0]
+
+        def texts(w):
+            return {p: re.sub(r'\b(eax|ecx|edx|ebx|esi|edi|ebp)\b', 'R', sl.node_text(w['nodes'][p])) for p in w['picks']}
+        ta, tb = texts(wa), texts(wb)
+        if sorted(ta.values()) != sorted(tb.values()):
+            skipped += 1
+            print('selftest %s: not comparable (the two builds differ in instructions)' % name[:-2])
+            continue
+        pool = {}
+        for p in sorted(wa['picks'], key=lambda q: wa['nodes'][q]['order']):
+            pool.setdefault(ta[p], []).append(p)
+        b2a = {}
+        for p in sorted(wb['picks'], key=lambda q: wb['nodes'][q]['order']):
+            b2a[p] = pool[tb[p]].pop(0)
+        RW.clear()
+        tmp = {pa: reg_rw(wb['nodes'][pb]) for pb, pa in b2a.items()}       # _b's registers on _a's nodes
+        RW.update(tmp)
+        seq = [b2a[p] for p in sorted(wb['picks'], key=lambda q: wb['nodes'][q]['order'])]
+        real = [b2a[p] for p in wb['picks']]
+        pred = try_order(wa, seq, t)
+        RW.clear()
+        n += 1
+        good = pred == real
+        ok += good
+        same = real == wa['picks']
+        print('selftest %s: %s%s' % (name[:-2], 'predicted' if good else 'MISSED',
+                                     ' (order unchanged by the move)' if same else ''))
+    print('selftest: what-if statement order predicted the other build in %d/%d probe pairs (%d not comparable)' % (ok, n, skipped))
+    good = rc == 0 and n > 0 and ok == n
+    print('schedwhy selftest: %s' % ('PASS' if good else 'FAIL'))
+    return 0 if good else 1
+
+
 LEVER = {
     'CROSS-BARRIER': 'not the scheduler: IL order. Statement order / named local before the call or branch (S1-S4, C1, Q7)',
     'REGISTER': 'allocation knock-on (Q5, Q8): tools/regprio.py first',
+    'REGISTER+PRE-ORDER': 'statement order (S1, S2, Q9) AND the allocation',
     'PRE-ORDER': 'statement / expression order (S1, S2, Q9)',
     'ALIAS-OURS': 'we have a may-alias the original lacks: one base pointer, no reference / helper pointer (Q6, Q10)',
     'FALSE-DEP-OURS': 'register reuse in ours (Q5)',
@@ -671,7 +835,7 @@ def main():
     ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args()
     if a.selftest:
-        return sl.selftest()
+        return selftest()
     if a.list:
         import collections
         tally = collections.Counter()
