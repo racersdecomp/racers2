@@ -549,19 +549,47 @@ float __stdcall FUN_0048ada0(float p_a)
 	return 1.0f - (20.0f - p_a) * g_unk0x533b9c;
 }
 
+// File-local view of cRandom (G10): a random value in [0, p_max). As a member, the generator pointer is
+// evaluated first, then the argument (spilled over the call), then the out-of-line 0x43bcb0.
+struct cShockRandom : public cRandom {
+	float FUN_inline_Scaled(float p_max) { return m_float1.FUN_0043bcb0() * p_max; }
+};
+
+static inline cShockRandom* ShockRandom()
+{
+	return (cShockRandom*) FUN_004b99b0();
+}
+
+// Float sine / cosine (the original's products are float products of these, and each call is an inline site).
+static inline float ShockSin(float p_x)
+{
+	return (float) sin(p_x);
+}
+
+static inline float ShockCos(float p_x)
+{
+	return (float) cos(p_x);
+}
+
+// p_v *= p_s with the scale read through a reference (reloaded after every store).
+static inline void ShockScale(sVec3& p_v, const float& p_s)
+{
+	p_v.m_x *= p_s;
+	p_v.m_y *= p_s;
+	p_v.m_z *= p_s;
+}
+
 // FUNCTION: LEGORACERS2 0x48ae20
 void cShockSparks::FUN_0048ae20(float p_a, float p_b)
 {
 	sUnk0x67a318Tex tex(m_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	VTable0x10();
-	m_unk0x400.m_x = 0.0f;
-	m_unk0x400.m_y = 0.0f;
-	m_unk0x400.m_z = 0.0f;
+	sVec3C v(0.0f, 0.0f, 0.0f);
+	m_unk0x400 = v;
 	m_count = 0;
+	v.FUN_inline_Set(0.0f, 0.01f, 0.0f);
+	m_unk0x3f4 = v;
 	m_unk0x418 = 0.005f;
-	m_unk0x3f4.m_x = 0.0f;
-	m_unk0x3f4.m_y = 0.01f;
-	m_unk0x3f4.m_z = 0.0f;
 
 	for (int i = 0; i < 0xfa; i++) {
 		sShockNode* node = (sShockNode*) g_unk0x67a318.FUN_004bd4f0();
@@ -569,34 +597,26 @@ void cShockSparks::FUN_0048ae20(float p_a, float p_b)
 			return;
 		}
 
-		float a = FUN_004b99b0()->m_float1.FUN_0043bcb0() * (c_pi + c_pi);
-		float b = FUN_004b99b0()->m_float1.FUN_0043bcb0() * (c_pi + c_pi);
-		float speed = FUN_004b99b0()->m_float1.FUN_0043bcb0() * 5.0f + 1e+01f;
-		float* f = (float*) node;
-		sVec3 v;
-		v.m_x = (float) (sin(a) * sin(b) * speed);
-		f[0x13] = v.m_x;
-		v.m_y = (float) -(cos(b) * speed);
-		f[0x14] = v.m_y;
-		v.m_z = (float) (cos(a) * sin(b) * speed);
-		f[0x15] = v.m_z;
+		float a = ShockRandom()->FUN_inline_Scaled(c_pi + c_pi);
+		float b = ShockRandom()->FUN_inline_Scaled(c_pi + c_pi);
+		float speed = ShockRandom()->FUN_inline_Scaled(5.0f) + 1e+01f;
+		v.m_x = ShockSin(a) * ShockSin(b) * speed;
+		v.m_y = -(ShockCos(b) * speed);
+		v.m_z = ShockCos(a) * ShockSin(b) * speed;
+		*(sVec3*) &node->m_unk0x4c = v;
 		node->FUN_0048b0c0(0xffff8000);
 		node->FUN_inline_SetSize(0.25f, 0.25f);
 		node->m_unk0x48 = 4;
 		node->m_unk0x20 = tex;
 
-		sVec3 unit = v;
+		sVec3C unit;
+		unit = v;
 		unit.FUN_004a4c80();
-		unit.m_x = unit.m_x * g_unk0x52f440;
-		unit.m_y = unit.m_y * g_unk0x52f440;
-		unit.m_z = unit.m_z * g_unk0x52f440;
-		v.m_x = v.m_x - unit.m_x;
-		v.m_y = v.m_y - unit.m_y;
-		v.m_z = v.m_z - unit.m_z;
+		unit *= 3.0f;
+		v -= unit;
 		float k = 1.0f / (p_b / p_a);
-		f[0] = k * v.m_x;
-		f[1] = k * v.m_y;
-		f[2] = k * v.m_z;
+		ShockScale(v, k);
+		node->m_unk0x00 = v;
 		m_nodes[m_count] = node;
 		m_count++;
 	}

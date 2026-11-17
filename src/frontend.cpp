@@ -1999,6 +1999,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 	float hintScale = g_unk0x5302a4;
 	float helpScale = g_unk0x5302a8;
 	sVec2 helpPos = *(sVec2*) &g_unk0x561728;
+	int rec[4];
 	m_unk0x228 = -1;
 	m_unk0x1dc = 0;
 	m_unk0x1e8 = 1;
@@ -2617,7 +2618,6 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 			choice->FUN_0042c510(0, (sHudVec2*) &sVec2(0.5f, 0.3f), 1.0f, 0, 1, 1);
 			choice->m_unk0x1c = 1;
 			int* db = (int*) g_unk0x554494;
-			int rec[4];
 			int a = db[0x458 / 4] - 8;
 			int b = db[0x470 / 4] - 8;
 			int c = db[0x460 / 4] - 8;
