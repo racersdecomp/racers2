@@ -567,16 +567,14 @@ void cUnk0x55447c::FUN_0043ad60(int p_a)
 void cUnk0x55447c::FUN_0043ae20(int p_a)
 {
 	sFileName name;
-	int i = p_a ? 0 : 4;
-	cCutscene** row = &m_jumps[i][4];
-	for (; i >= 0; i--, row -= 5) {
+	int n = p_a ? 1 : 5;
+	for (int i = n - 1; i >= 0; i--) {
 		if (i != p_a) {
-			cCutscene** entry = row;
-			for (int j = 4; j >= 0; j--, entry--) {
-				if (*entry) {
+			for (int j = 4; j >= 0; j--) {
+				if (m_jumps[i][j]) {
 					FUN_0043aec0(&name, p_a, i, j);
 					FUN_0047f910(name.m_name);
-					*entry = 0;
+					m_jumps[i][j] = 0;
 				}
 			}
 		}

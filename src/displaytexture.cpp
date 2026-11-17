@@ -1677,26 +1677,25 @@ int cDisplay::FUN_004dac90(int p_level, sTgaImage* p_image)
 
 // Nearest palette entry (squared RGB distance) among those with the same alpha bit; the palette
 // has 256 four-byte entries. The alpha byte of the colour and the best index are kept in the
-// parameter slots.
+// parameter slots (best lands in the dead p_palette home slot).
 // FUNCTION: LEGORACERS2 0x4db5c0
 unsigned char cDisplay::FUN_004db5c0(const unsigned char* p_palette, sMipColour p_colour)
 {
 	unsigned int bestDistance = 0xffffffff;
-	p_colour.m_a = -((p_colour.m_a & 0x80) != 0);
-	const unsigned char* entry = p_palette;
-	for (unsigned int i = 0; i < 0x100; i++, entry += 4) {
-		if (p_colour.m_a == entry[3]) {
-			int dg = p_colour.m_g - entry[1];
-			int db = p_colour.m_r - entry[2];
-			int dr = p_colour.m_b - entry[0];
-			unsigned int distance = (db * db) + (dg * dg) + (dr * dr);
+	int best;
+	p_colour.m_a = (p_colour.m_a & 0x80) ? 0xff : 0;
+	for (unsigned int i = 0; i < 0x100; i++, p_palette += 4) {
+		if (p_colour.m_a == p_palette[3]) {
+			unsigned int distance = (p_colour.m_r - p_palette[2]) * (p_colour.m_r - p_palette[2]) +
+									(p_colour.m_g - p_palette[1]) * (p_colour.m_g - p_palette[1]) +
+									(p_colour.m_b - p_palette[0]) * (p_colour.m_b - p_palette[0]);
 			if (bestDistance > distance) {
 				bestDistance = distance;
-				p_palette = (const unsigned char*) i;
+				best = i;
 			}
 		}
 	}
-	return (unsigned char) p_palette;
+	return (unsigned char) best;
 }
 
 // FUNCTION: LEGORACERS2 0x4db650

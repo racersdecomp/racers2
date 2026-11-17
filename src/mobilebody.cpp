@@ -191,9 +191,9 @@ sSurface* cUnk0x54::FUN_004a6440()
 }
 
 // FUNCTION: LEGORACERS2 0x4a6460
-sSurface cUnk0x54::VTable0x0c(int p_a, int p_b)
+void cUnk0x54::VTable0x0c(sSurface* p_out, int p_a, int p_b)
 {
-	return *FUN_004a6440();
+	*p_out = *FUN_004a6440();
 }
 
 // FUNCTION: LEGORACERS2 0x4a6480
