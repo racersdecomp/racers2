@@ -52,6 +52,16 @@ inline void FUN_inline_SpriteUv(sHudSprite* p_s, int p_idx, float p_u0, float p_
 	p_s[p_idx].m_uv[1].m_y = p_v1;
 }
 
+// Whole texture of one sprite through an element pointer: these stores are independent of each other (not in the
+// alias class above), so the next call's pushes go first - 0x437430's loop and 0x4342a0's weapon icons.
+inline void FUN_inline_SpriteFull(sHudSprite* p_sprite)
+{
+	p_sprite->m_uv[0].m_x = 0.0f;
+	p_sprite->m_uv[0].m_y = 1.0f;
+	p_sprite->m_uv[1].m_x = 1.0f;
+	p_sprite->m_uv[1].m_y = 0.0f;
+}
+
 // FUNCTION: LEGORACERS2 0x434240
 cGmObj0x90::cGmObj0x90() : m_flags(0)
 {
@@ -132,37 +142,37 @@ void cGmObj0x90::FUN_004342a0(void* p_owner)
 		FUN_inline_SpriteUv(m_s, 30, 0.5194531f, 0.8985937f, 0.9492969f, 0.13265625f);
 		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Pause menu system\\pa gold brick icon.tga", 0, -1, 1, 1);
 		m_s[6].m_tex = tex;
-		FUN_inline_SpriteUv(m_s, 6, 0.0f, 1.0f, 1.0f, 0.0f);
+		FUN_inline_SpriteFull(&m_s[6]);
 		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\no weapon.tga", 0, -1, 1, 1);
 		m_s[7].m_tex = tex;
-		FUN_inline_SpriteUv(m_s, 7, 0.0f, 1.0f, 1.0f, 0.0f);
+		FUN_inline_SpriteFull(&m_s[7]);
 		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\nemesis.tga", 0, -1, 1, 1);
 		m_s[8].m_tex = tex;
-		FUN_inline_SpriteUv(m_s, 8, 0.0f, 1.0f, 1.0f, 0.0f);
+		FUN_inline_SpriteFull(&m_s[8]);
 		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\shockwave.tga", 0, -1, 1, 1);
 		m_s[9].m_tex = tex;
-		FUN_inline_SpriteUv(m_s, 9, 0.0f, 1.0f, 1.0f, 0.0f);
+		FUN_inline_SpriteFull(&m_s[9]);
 		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\bloodhound.tga", 0, -1, 1, 1);
 		m_s[10].m_tex = tex;
-		FUN_inline_SpriteUv(m_s, 10, 0.0f, 1.0f, 1.0f, 0.0f);
+		FUN_inline_SpriteFull(&m_s[10]);
 		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\corkscrew.tga", 0, -1, 1, 1);
 		m_s[11].m_tex = tex;
-		FUN_inline_SpriteUv(m_s, 11, 0.0f, 1.0f, 1.0f, 0.0f);
+		FUN_inline_SpriteFull(&m_s[11]);
 		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\slizer disc.tga", 0, -1, 1, 1);
 		m_s[12].m_tex = tex;
-		FUN_inline_SpriteUv(m_s, 12, 0.0f, 1.0f, 1.0f, 0.0f);
+		FUN_inline_SpriteFull(&m_s[12]);
 		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\thunderball.tga", 0, -1, 1, 1);
 		m_s[13].m_tex = tex;
-		FUN_inline_SpriteUv(m_s, 13, 0.0f, 1.0f, 1.0f, 0.0f);
+		FUN_inline_SpriteFull(&m_s[13]);
 		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\stealth.tga", 0, -1, 1, 1);
 		m_s[14].m_tex = tex;
-		FUN_inline_SpriteUv(m_s, 14, 0.0f, 1.0f, 1.0f, 0.0f);
+		FUN_inline_SpriteFull(&m_s[14]);
 		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\timer 01.tga", 0, -1, 1, 1);
 		m_s[15].m_tex = tex;
-		FUN_inline_SpriteUv(m_s, 15, 0.0f, 1.0f, 1.0f, 0.0f);
+		FUN_inline_SpriteFull(&m_s[15]);
 		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\timer 02.tga", 0, -1, 1, 1);
 		m_s[16].m_tex = tex;
-		FUN_inline_SpriteUv(m_s, 16, 0.0f, 1.0f, 1.0f, 0.0f);
+		FUN_inline_SpriteFull(&m_s[16]);
 		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\timer 03.tga", 0, -1, 1, 1);
 		m_s[17].m_tex = tex;
 		m_s[17].FUN_00434b00();
@@ -176,10 +186,7 @@ void cGmObj0x90::FUN_004342a0(void* p_owner)
 		m_s[20].m_tex = tex;
 		m_s[20].FUN_00434b00();
 
-		if (g_unk0x53e3c0->m_unk0x08 == 3) {
-			sprintf(g_unk0x56be90, "Game Data\\HUD\\Bonus Games\\Map.tga");
-		}
-		else {
+		if (g_unk0x53e3c0->m_unk0x08 != 3) {
 			const char* name;
 			switch (g_unk0x53e3c0->m_unk0x0c) {
 			case 1:
@@ -200,6 +207,9 @@ void cGmObj0x90::FUN_004342a0(void* p_owner)
 
 			strcpy(g_unk0x56bfb0, name);
 			sprintf(g_unk0x56be90, "Game Data\\HUD\\Maps\\%s%d.tga", g_unk0x56bfb0, g_unk0x53e3c0->m_unk0x10);
+		}
+		else {
+			sprintf(g_unk0x56be90, "Game Data\\HUD\\Bonus Games\\Map.tga");
 		}
 
 		tex = g_renderer->FUN_004c0b70(g_unk0x56be90, 0, -1, 1, 1);
@@ -1203,16 +1213,6 @@ void cGmObj0x90::FUN_00437400()
 		m_flags &= 0xfffffeff;
 		g_renderer->FUN_004c0ee0(m_s[269].m_tex, 1);
 	}
-}
-
-// Whole texture of one sprite through an element pointer (0x437430's loop: these stores are independent of each
-// other, unlike the index form above, and the loop needs that order).
-inline void FUN_inline_SpriteFull(sHudSprite* p_sprite)
-{
-	p_sprite->m_uv[0].m_x = 0.0f;
-	p_sprite->m_uv[0].m_y = 1.0f;
-	p_sprite->m_uv[1].m_x = 1.0f;
-	p_sprite->m_uv[1].m_y = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x437430
