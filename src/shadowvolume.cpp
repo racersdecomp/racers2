@@ -740,47 +740,49 @@ void cUnk0x549dfcView::FUN_004c6fe0(cUnk0x48* p_inst)
 // FUNCTION: LEGORACERS2 0x4c75d0
 void cUnk0x38::FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b)
 {
-	float minX = 2147483648.0f;
-	float minY = 2147483648.0f;
-	float minZ = 2147483648.0f;
-	float maxX = -2147483648.0f;
-	float maxY = -2147483648.0f;
-	float maxZ = -2147483648.0f;
+	sVec3 min;
+	min.m_x = 2147483648.0f;
+	min.m_y = 2147483648.0f;
+	min.m_z = 2147483648.0f;
+	sVec3 max;
+	max.m_x = -2147483648.0f;
+	max.m_y = -2147483648.0f;
+	max.m_z = -2147483648.0f;
 	sVec3* corner = p_bounds->m_corners;
 	for (int i = 8; i != 0; i--) {
-		if (minX > corner->m_x) {
-			minX = corner->m_x;
+		if (min.m_x > corner->m_x) {
+			min.m_x = corner->m_x;
 		}
 
-		if (minY > corner->m_y) {
-			minY = corner->m_y;
+		if (min.m_y > corner->m_y) {
+			min.m_y = corner->m_y;
 		}
 
-		if (minZ > corner->m_z) {
-			minZ = corner->m_z;
+		if (min.m_z > corner->m_z) {
+			min.m_z = corner->m_z;
 		}
 
-		if (maxX < corner->m_x) {
-			maxX = corner->m_x;
+		if (max.m_x < corner->m_x) {
+			max.m_x = corner->m_x;
 		}
 
-		if (maxY < corner->m_y) {
-			maxY = corner->m_y;
+		if (max.m_y < corner->m_y) {
+			max.m_y = corner->m_y;
 		}
 
-		if (maxZ < corner->m_z) {
-			maxZ = corner->m_z;
+		if (max.m_z < corner->m_z) {
+			max.m_z = corner->m_z;
 		}
 
 		corner++;
 	}
 
-	float halfX = (maxX - minX) * 0.5f;
-	float halfZ = (maxZ - minZ) * 0.5f;
+	float halfX = (max.m_x - min.m_x) * 0.5f;
+	float halfZ = (max.m_z - min.m_z) * 0.5f;
 	sVec3 centre;
-	centre.m_x = halfX + minX;
+	centre.m_x = halfX + min.m_x;
 	centre.m_y = 0;
-	centre.m_z = halfZ + minZ;
+	centre.m_z = halfZ + min.m_z;
 	*(sVec3*) &m_unk0x1c = centre;
 	m_unk0x14 = halfX * p_a;
 	m_unk0x18 = halfZ * p_b;

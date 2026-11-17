@@ -200,6 +200,15 @@ float cRandomFloat::FUN_0043bcb0()
 	return FUN_inline_Next() - 1.0f;
 }
 
+// The [1, 2) step of the generator's second float stream, written on the generator itself: the original
+// addresses the stream's fields from the generator pointer (no stream pointer is formed, unlike 0x45c380).
+static inline float FUN_inline_RandNext1(cRandom* p_rnd)
+{
+	p_rnd->m_float1.m_seed = p_rnd->m_float1.m_seed * p_rnd->m_float1.m_mul + p_rnd->m_float1.m_add;
+	unsigned int bits = (p_rnd->m_float1.m_seed & p_rnd->m_float1.m_mask) | *(unsigned int*) &p_rnd->m_float1.m_scale;
+	return *(float*) &bits;
+}
+
 // FUNCTION: LEGORACERS2 0x43b980
 int cGoldenBrick::VTable0x18(float p_time)
 {
@@ -217,7 +226,7 @@ int cGoldenBrick::VTable0x18(float p_time)
 		}
 
 		m_spawnTimer = g_unk0x579114 + m_spawnTimer;
-		while (m_spawnInterval < m_spawnTimer) {
+		while (m_spawnTimer > m_spawnInterval) {
 			m_spawnTimer -= m_spawnInterval;
 			sUnk0x67a318Node** slot = &m_nodes[m_head];
 			m_head++;
@@ -235,7 +244,7 @@ int cGoldenBrick::VTable0x18(float p_time)
 				cRandom* random = FUN_004b99b0();
 				float twoPi = c_pi * 2.0f;
 				float phi = random->m_float1.FUN_0043bcb0() * twoPi;
-				float theta = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * (c_pi * 2.0f);
+				float theta = (FUN_inline_RandNext1(FUN_004b99b0()) - 1.0f) * (c_pi * 2.0f);
 				float sinTheta = (float) sin(theta);
 
 				sVec3 offset;
@@ -248,16 +257,16 @@ int cGoldenBrick::VTable0x18(float p_time)
 				offset.m_y = offset.m_y + pos->m_y;
 				offset.m_z = offset.m_z + pos->m_z;
 
-				node->m_unk0x10 = offset;
 				node->m_unk0x38 = 0.25f;
 				node->m_unk0x3c = 0.25f;
+				node->m_unk0x10 = offset;
 				node->m_unk0x34 = 0.5f;
 				node->m_unk0x0c = 0xffffff00;
 				node->m_unk0x48 = 4;
 				node->m_unk0x20 = sUnk0x67a318Tex(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 				node->m_unk0x4c = 0x800000;
 				int life = FUN_inline_FloatToInt(g_unk0x579128 * 50.0f);
-				*(int*) &node->m_unk0x50 = 0x800000 / life;
+				*(int*) &node->m_unk0x50 = node->m_unk0x4c / life;
 			}
 		}
 
