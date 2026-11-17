@@ -5,8 +5,6 @@
 // 0x45daf0 (jmp thunk) / 0x45db00: dynamic initialiser of this unit's copy of g_twoPi, from
 // maths.h. Not annotated.
 
-// GLOBAL: LEGORACERS2 0x532568
-const float c_cineSplineA = 7.0f;
 
 // FUNCTION: LEGORACERS2 0x45db10
 sVec3* cUnk0x45dc40::FUN_0045db10(float p_t)
@@ -26,17 +24,18 @@ void cUnk0x45dc40::FUN_0045db50()
 {
 	int n = m_unk0x00->m_count;
 	sMatrix33 m = *m_unk0x20->VTable0x18();
-	sVec3* p = m_unk0x20->VTable0x14();
-	float y = p->m_y + 2.0f;
-	float z = p->m_z;
-	float f = 2.0f - m.m_m[1][2] * c_cineSplineA;
-	sVec3* point = reinterpret_cast<sVec3*>(reinterpret_cast<char*>(m_unk0x00->m_points) + (n - 1) * 0x20);
-	m.m_m[2][2] = m.m_m[2][2] * -7.0f;
-	point->m_x = m.m_m[0][2] * -7.0f + p->m_x;
-	point->m_y = f + y;
-	point->m_z = z + m.m_m[2][2];
-	m_unk0x00->FUN_004d1aa0(n - 2, 1.0f, 0, 1);
-	m_unk0x00->FUN_004d1a70();
+	sVec3 pos = *m_unk0x20->VTable0x14();
+	sCineSpline* spline = m_unk0x00;
+	pos.m_y += 2.0f;
+	sVec3 dir;
+	dir.FUN_inline_Set(m.FUN_inline_Get(2), m.FUN_inline_Get(5), m.FUN_inline_Get(8));
+	sVec3 off;
+	off.FUN_inline_Set(dir.m_x * -7.0f, 2.0f - dir.m_y * 7.0f, dir.m_z * -7.0f);
+	pos += off;
+	int last = n - 1;
+	*reinterpret_cast<sVec3*>(reinterpret_cast<char*>(spline->m_points) + last * 0x20) = pos;
+	spline->FUN_004d1aa0(last - 1, 1.0f, 0, 1);
+	spline->FUN_004d1a70();
 }
 
 // FUNCTION: LEGORACERS2 0x45dc40

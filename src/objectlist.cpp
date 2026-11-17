@@ -104,7 +104,7 @@ void cObject::FUN_004a2f10()
 	}
 
 	if (m_unk0x54) {
-		m_unk0x54->VTable0x40();
+		m_unk0x54->FUN_0042f190();
 	}
 
 	cModel* inner;

@@ -416,31 +416,41 @@ int cShockRing::VTable0x04()
 	return 1;
 }
 
+// Rotation from a vector part and w (0x48aa10 copies the vector temporary as a whole).
+struct sShockQuat : sQuat {
+	sShockQuat(const sVec3& p_v, float p_w)
+	{
+		*(sVec3*) this = p_v;
+		m_w = p_w;
+	}
+};
+
+// Material colour (four floats at material + 0x30).
+struct sShockColor {
+	float m_r;
+	float m_g;
+	float m_b;
+	float m_a;
+};
+
 // FUNCTION: LEGORACERS2 0x48aa10
 void cShockRing::VTable0x0c(int p_a)
 {
 	sShockRingEntry* entry = (sShockRingEntry*) p_a;
+	int lights[4] = {0}; // the light selection words the renderer fills (cf. worldrain sRainLights)
 	m_count = 0;
 	FUN_0048ab80((cShockVB*) m_mesh->m_unk0x0c, entry->m_unk0x14, entry->m_unk0x18, 1, entry->m_unk0x0c);
+	sShockColor color;
 	float s = entry->m_unk0x10;
-	float* mat = (float*) ((char*) g_renderer->FUN_004c06d0(m_material) + 0x30);
-	mat[0] = s;
-	mat[1] = s;
-	mat[2] = 0.0f;
-	mat[3] = s;
+	color.m_r = s;
+	color.m_g = s;
+	color.m_b = 0.0f;
+	color.m_a = s;
+	*(sShockColor*) ((char*) g_renderer->FUN_004c06d0(m_material) + 0x30) = color;
 
-	sQuat rot;
-	rot.m_x = 0.0f;
-	rot.m_y = 0.0f;
-	rot.m_z = 0.0f;
-	rot.m_w = 1.0f;
+	sShockQuat rot(sVec3C(0.0f, 0.0f, 0.0f), 1.0f);
 	g_renderer->VTable0x2c(&rot, &entry->m_unk0x00);
-	sVec3 zero;
-	zero.m_x = 0.0f;
-	zero.m_y = 0.0f;
-	zero.m_z = 0.0f;
-	int result;
-	g_renderer->VTable0x3c(&zero, 0.0f, 0, &result);
+	g_renderer->VTable0x3c(&sVec3C(0.0f, 0.0f, 0.0f), 0.0f, 0, lights);
 	g_renderer->VTable0x4c(m_mesh);
 }
 

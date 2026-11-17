@@ -369,31 +369,37 @@ void cWaterFall::FUN_004ce7a0(int p_unused)
 	}
 }
 
+// Absolute value through an unsigned copy of the bits (the shape this unit's scroll wrap has;
+// model.h's FUN_inline_Abs masks in place).
+static inline float FUN_inline_WfAbsBits(float p_x)
+{
+	unsigned int bits = *(unsigned int*) &p_x;
+	bits &= 0x7fffffff;
+	return *(float*) &bits;
+}
+
+// Adds a scroll step to an accumulated offset and keeps the offset within +-8.
+static inline void FUN_inline_WfWrap(float& p_total, float& p_step)
+{
+	float limit = 8.0f;
+	float sum = p_step + p_total;
+	p_total = sum;
+	if (FUN_inline_WfAbsBits(sum) > 8.0f) {
+		if (sum < 0.0f) {
+			limit = -8.0f;
+		}
+
+		p_total = sum - limit;
+		p_step = p_step - limit;
+	}
+}
+
 // Scrolls the texture coordinates of the model of the target.
 // FUNCTION: LEGORACERS2 0x4cef80
 void cWaterFall::FUN_004cef80()
 {
-	int i = 0;
-	sModelGroup* group = m_target->m_unk0x48->m_unk0x08->m_groups;
-	int numGroups = m_target->m_unk0x48->m_unk0x08->m_numGroups;
-	sModelMesh* meshes;
-	if (0 < numGroups) {
-		sModelGroup* g = group;
-		for (; i < numGroups; i++, g++) {
-			if (g->m_unk0x00 == 1) {
-				group = &group[i];
-				if (group) {
-					meshes = group->m_meshes;
-					goto found;
-				}
-
-				break;
-			}
-		}
-	}
-
-	meshes = 0;
-found:
+	sModelGroup* group = m_target->m_unk0x48->m_unk0x08->FUN_inline_FindGroup(1);
+	sModelMesh* meshes = group ? group->m_meshes : 0;
 	cWaterFallVertices* vertices = (cWaterFallVertices*) meshes->m_unk0x0c;
 	float u;
 	float v;
@@ -421,55 +427,26 @@ found:
 		break;
 	}
 
-	float limit = 8.0f;
-	float sum = u + m_scrollU;
-	m_scrollU = sum;
-	if (limit < FUN_inline_Abs(sum)) {
-		if (sum < 0.0f) {
-			limit = -8.0f;
-		}
-
-		m_scrollU = sum - limit;
-		u = u - limit;
-	}
-
-	limit = 8.0f;
-	sum = v + m_scrollV;
-	m_scrollV = sum;
-	if (limit < FUN_inline_Abs(sum)) {
-		if (sum < 0.0f) {
-			limit = -8.0f;
-		}
-
-		m_scrollV = sum - limit;
-		v = v - limit;
-	}
+	FUN_inline_WfWrap(m_scrollU, u);
+	FUN_inline_WfWrap(m_scrollV, v);
 
 	if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
 		float* data = (float*) (vertices->VTable0x38(0) + offset);
 		int stride = vertices->VTable0x2c();
 		if (vertices->VTable0x34() > 1) {
 			int n = vertices->VTable0x30();
-			if (0 < n) {
-				do {
-					data[0] = data[0] + u;
-					data[2] = data[2] + v;
-					data = (float*) ((char*) data + stride);
-					n--;
-				} while (n != 0);
+			for (int i = 0; i < n; i++) {
+				data[0] = data[0] + u;
+				data[2] = data[2] + v;
+				data = (float*) ((char*) data + stride);
 			}
-
-			vertices->VTable0x08(1);
-			return;
 		}
-
-		int n = vertices->VTable0x30();
-		if (0 < n) {
-			do {
+		else {
+			int n = vertices->VTable0x30();
+			for (int i = 0; i < n; i++) {
 				data[0] = data[0] + u;
 				data = (float*) ((char*) data + stride);
-				n--;
-			} while (n != 0);
+			}
 		}
 
 		vertices->VTable0x08(1);
@@ -1068,12 +1045,12 @@ void cSteamPoint::FUN_004d09d0(cUnk0x54* p_object, const sVec3* p_offset)
 void cSteamPoint::FUN_004d0a00()
 {
 	sVec3* pos = &m_desc.m_pos;
-	sQuat* rot = m_attached->VTable0x1c();
+	sQuat* rot = m_attached->GetRot();
 	*pos = m_desc.m_offset;
 	sMatrix33 matrix;
 	matrix.FUN_004a4d30(rot);
 	pos->FUN_004a4e00(matrix);
-	sVec3* attachedPos = m_attached->VTable0x14();
+	sVec3* attachedPos = m_attached->GetPos();
 	pos->m_x = attachedPos->m_x + pos->m_x;
 	pos->m_y = attachedPos->m_y + pos->m_y;
 	pos->m_z = attachedPos->m_z + pos->m_z;

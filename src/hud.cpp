@@ -1212,21 +1212,17 @@ int cHud::FUN_004309c0()
 		digits[0] = 0;
 		digits[1] = 0;
 		digits[2] = 0;
-		int n = 0;
-		int* d = digits;
-		do {
-			*d = value % 10;
+		for (int n = 0; n < 3; n++) {
+			digits[n] = value % 10;
 			value /= 10;
 			if (value == 0) {
 				break;
 			}
-			n++;
-			d++;
-		} while (n < 3);
-		bool started = false;
+		}
+		int started = 0;
 		for (int j = 2; j >= 0; j--) {
-			if (digits[j] != 0 || started || j == 0) {
-				started = true;
+			if (digits[j] != 0 || started != 0 || j == 0) {
+				started = 1;
 				*out++ = (char) digits[j] + '0';
 			}
 		}
@@ -1493,7 +1489,7 @@ void cHud::FUN_004310a0(float p_time)
 			delta -= *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
 			dist = (float) sqrt(delta.FUN_00431ef0(delta));
 			targetIndex = 1;
-			targetMatrix = *m_unk0x64->m_unk0x1e8->cObject::m_unk0x54->VTable0x18();
+			targetMatrix = *m_unk0x64->m_unk0x1e8->cObject::m_unk0x54->GetMatrix();
 			threshold = 0.0f;
 			FUN_inline_SetHidden(m_arrow, 1);
 			break;
@@ -1508,7 +1504,7 @@ void cHud::FUN_004310a0(float p_time)
 		dist = direction.FUN_004a4c80();
 		targetIndex = 1;
 		targetPos = *FUN_inline_Mobile(target->m_unk0x1e8)->GetPos();
-		targetMatrix = *target->m_unk0x1e8->cObject::m_unk0x54->VTable0x18();
+		targetMatrix = *target->m_unk0x1e8->cObject::m_unk0x54->GetMatrix();
 		threshold = target->m_unk0x1e8->m_unk0x48->m_unk0x08->m_radius;
 		break;
 	}

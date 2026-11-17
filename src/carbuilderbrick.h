@@ -40,7 +40,7 @@ public:
 	sVec3* FUN_inline_Pos()
 	{
 		cUnk0x54* base = (cUnk0x54*) ((char*) this + 0x58);
-		return base->VTable0x14();
+		return base->GetPos();
 	}
 
 	// cObject::m_flags bit 3 (0x08) is "visible"; 0x2000000 is set whenever it is cleared.

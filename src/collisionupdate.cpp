@@ -40,7 +40,7 @@ void cObjectList::FUN_004e6a00()
 
 	for (unsigned int i = 0; i < count; i++, list++) {
 		if ((*list)->m_unk0x54) {
-			(*list)->m_unk0x54->VTable0x40();
+			(*list)->m_unk0x54->FUN_0042f190();
 		}
 	}
 }

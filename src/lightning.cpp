@@ -175,71 +175,60 @@ void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_
 // FUNCTION: LEGORACERS2 0x4fcba0
 void cLightningBolt::FUN_004fcba0(int p_init)
 {
-	if (m_unk0x600 != 0) {
-		int i = 0;
-		if (0 < m_desc->m_numPoints) {
-			do {
-				m_unk0x300[i].m_x += m_unk0x480[i].m_x;
-				m_unk0x300[i].m_y += m_unk0x480[i].m_y;
-				m_unk0x300[i].m_z += m_unk0x480[i].m_z;
-				i++;
-			} while (i < m_desc->m_numPoints);
+	if (m_unk0x600 == 0) {
+		float t = 0.0f;
+		// Named intermediates (last, span, period): same code, they set the RNG imul operand tie of the
+		// second Random01 below (matching_rules X15).
+		int last = m_desc->m_numPoints - 1;
+		float span = (float) last;
+		float step = 1.0f / span;
+		float period = (float) m_unk0x604;
+		float invPeriod = 1.0f / period;
+		static sLightningControlPoints s_points;
+		float extent = m_desc->m_unk0x5c;
+		float half = extent * 0.5f;
+		for (int k = 0; k < 8; k++) {
+			s_points.m_points[k].m_x = FUN_inline_Random01() * extent - half;
+			s_points.m_points[k].m_y = 0.0f;
+			s_points.m_points[k].m_z = FUN_inline_Random01() * extent - half;
+		}
+
+		m_unk0x608 ^= 1;
+		sVec3* newer = (sVec3*) ((char*) this + m_unk0x608 * 0x180);
+		sVec3* older = (sVec3*) ((char*) this + (m_unk0x608 ^ 1) * 0x180);
+		if (p_init == 1) {
+			int i = 0;
+			if (0 < m_desc->m_numPoints) {
+				do {
+					FUN_0050d890(s_points.m_points, 8, t, older);
+					t += step;
+					i++;
+					older++;
+				} while (i < m_desc->m_numPoints);
+			}
+
+			older = (sVec3*) ((char*) this + (m_unk0x608 ^ 1) * 0x180);
+			t = 0.0f;
+		}
+
+		for (int i = 0; i < m_desc->m_numPoints; i++, newer++, older++) {
+			FUN_0050d890(s_points.m_points, 8, t, newer);
+			*(sVec3*) &m_unk0x300[i] = *older;
+			m_unk0x480[i].m_x = (newer->m_x - older->m_x) * invPeriod;
+			m_unk0x480[i].m_y = 0.0f;
+			m_unk0x480[i].m_z = (newer->m_z - older->m_z) * invPeriod;
+			t += step;
+		}
+
+		m_unk0x600 = m_unk0x604;
+	}
+	else {
+		for (int i = 0; i < m_desc->m_numPoints; i++) {
+			m_unk0x300[i] += m_unk0x480[i];
 		}
 
 		m_unk0x600--;
-		return;
 	}
-
-	float t = 0.0f;
-	float step = 1.0f / (float) (m_desc->m_numPoints - 1);
-	float invPeriod = 1.0f / (float) m_unk0x604;
-	static sLightningControlPoints s_points;
-	float extent = m_desc->m_unk0x5c;
-	float half = extent * 0.5f;
-	for (int k = 0; k < 8; k++) {
-		s_points.m_points[k].m_x = FUN_inline_Random01() * extent - half;
-		s_points.m_points[k].m_y = 0.0f;
-		s_points.m_points[k].m_z = FUN_inline_Random01() * extent - half;
-	}
-
-	m_unk0x608 ^= 1;
-	sVec3* newer = (sVec3*) ((char*) this + m_unk0x608 * 0x180);
-	sVec3* older = (sVec3*) ((char*) this + (m_unk0x608 ^ 1) * 0x180);
-	if (p_init == 1) {
-		int i = 0;
-		if (0 < m_desc->m_numPoints) {
-			do {
-				FUN_0050d890(s_points.m_points, 8, t, older);
-				t += step;
-				i++;
-				older++;
-			} while (i < m_desc->m_numPoints);
-		}
-
-		older = (sVec3*) ((char*) this + (m_unk0x608 ^ 1) * 0x180);
-		t = 0.0f;
-	}
-
-	int i = 0;
-	if (0 < m_desc->m_numPoints) {
-		sVec3* vel = &m_unk0x480[0];
-		do {
-			FUN_0050d890(s_points.m_points, 8, t, newer);
-			m_unk0x300[i].m_x = older->m_x;
-			m_unk0x300[i].m_y = older->m_y;
-			m_unk0x300[i].m_z = older->m_z;
-			i++;
-			vel->m_x = (newer->m_x - older->m_x) * invPeriod;
-			vel->m_y = 0.0f;
-			vel->m_z = (newer->m_z - older->m_z) * invPeriod;
-			t += step;
-			vel++;
-			newer++;
-			older++;
-		} while (i < m_desc->m_numPoints);
-	}
-
-	m_unk0x600 = m_unk0x604;
 }
 
 // FUNCTION: LEGORACERS2 0x4fce60

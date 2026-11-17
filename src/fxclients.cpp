@@ -527,6 +527,13 @@ void cFxTrail::VTable0x08()
 	}
 }
 
+// The zero colour as a packed value: one by-value temporary per use (the orig builds it twice, in p_a's slot).
+static inline unsigned int FUN_inline_FxZeroColor()
+{
+	sColor c(0, 0, 0, 0);
+	return *(unsigned int*) &c;
+}
+
 // FUNCTION: LEGORACERS2 0x471f40
 void cFxTrail::FUN_00471f40(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
 							unsigned int p_col1, unsigned int p_col2, sVec3* p_follow)
@@ -554,8 +561,7 @@ void cFxTrail::FUN_00471f40(sVec3* p_pos, float p_a, float p_b, float p_c, float
 	m_unk0xab0 = step;
 	m_unk0xab4 = p_f << 16;
 	m_unk0xab8 = p_g;
-	sColor zero(0, 0, 0, 0);
-	if (p_col1 == *(unsigned int*) &zero && p_col2 == *(unsigned int*) &zero) {
+	if (p_col1 == FUN_inline_FxZeroColor() && p_col2 == FUN_inline_FxZeroColor()) {
 		cRandomFloat* rf = &FUN_004b99b0()->m_float1;
 		int n = FUN_inline_FxFloatToInt((FUN_inline_FxNextFloat(rf) - 1.0f) * 4.0f);
 		switch (n) {
@@ -938,25 +944,22 @@ void cFxHosted::FUN_00472b70(sUnk0x67a318Node* p_node)
 {
 	sFxTex tex;
 	if (m_unk0x1dc != 0) {
-		int packed = *(int*) ((char*) &p_node->m_unk0x4c + 8);
 		tex.m_tex = m_unk0x1e4;
+		int packed = *(int*) ((char*) &p_node->m_unk0x4c + 8);
 		tex.m_u0 = (float) ((packed >> 16) & 3) * 0.25f;
 		tex.m_v0 = 1.0f - (float) (packed >> 18) * 0.5f;
 		tex.m_u1 = tex.m_u0 + 0.25f;
 		tex.m_v1 = tex.m_v0 - 0.5f;
-		int age = *(int*) &p_node->m_unk0x4c;
 		*(sFxTex*) &p_node->m_unk0x20 = tex;
-		float size = 1.5f - (float) age * c_fxSixtieth;
+		float size = 1.5f - (float) *(int*) &p_node->m_unk0x4c * c_fxSixtieth;
 		p_node->m_unk0x38 = size;
 		p_node->m_unk0x3c = size;
 	} else {
-		sVec2 a(0.0f, 1.0f);
-		sVec2 b(1.0f, 0.0f);
+		sVec2 a = sVec2(0.0f, 1.0f);
+		sVec2 b = sVec2(1.0f, 0.0f);
 		tex.m_tex = m_unk0x1e4;
-		tex.m_u0 = a.m_x;
-		tex.m_v0 = a.m_y;
-		tex.m_u1 = b.m_x;
-		tex.m_v1 = b.m_y;
+		*(sVec2*) &tex.m_u0 = a;
+		*(sVec2*) &tex.m_u1 = b;
 		*(sFxTex*) &p_node->m_unk0x20 = tex;
 	}
 }

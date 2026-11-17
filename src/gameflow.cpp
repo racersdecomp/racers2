@@ -364,9 +364,15 @@ int cGameFlow::VTable0x18(float p_time)
 
 	switch (m_unk0x58) {
 	case 0:
-		if (m_unk0x90.m_name[0] == 0) {
+		if (m_unk0x90.m_name[0] != 0) {
+			m_unk0x58 = 8;
+		}
+		else {
 			FUN_004297d0(-1);
-			if (((cGfG5544b0*) g_unk0x5544b0)->m_unk0x5c == 3) {
+			if (((cGfG5544b0*) g_unk0x5544b0)->m_unk0x5c != 3) {
+				FUN_00427df0();
+			}
+			else {
 				int message = 1;
 				if (m_unk0x60 == 0) {
 					int unused;
@@ -382,12 +388,6 @@ int cGameFlow::VTable0x18(float p_time)
 					FUN_004293d0();
 				}
 			}
-			else {
-				FUN_00427df0();
-			}
-		}
-		else {
-			m_unk0x58 = 8;
 		}
 		break;
 	case 1:
@@ -478,6 +478,9 @@ int cGameFlow::VTable0x18(float p_time)
 		}
 		break;
 	}
+	case 9:
+		result = 0;
+		break;
 	default:
 		result = 0;
 	}

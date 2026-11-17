@@ -117,13 +117,13 @@ void cWeaponPickup::FUN_004a2f10()
 		m_sound->VTable0x1c(1.0f);
 		m_sound->VTable0x08(0x80);
 		m_sound->VTable0x38();
-		sVec3* p = ((cUnk0x54*) ((char*) this + 0x58))->VTable0x14();
+		sVec3* p = ((cUnk0x54*) ((char*) this + 0x58))->GetPos();
 		sVec3 pos;
 		pos.m_x = p->m_x;
 		pos.m_y = p->m_y;
 		pos.m_z = p->m_z;
 		pos.m_y = pos.m_y + 0.5f;
-		((cUnk0x54*) ((char*) this + 0x58))->VTable0x20(&pos);
+		((cUnk0x54*) ((char*) this + 0x58))->SetPos(&pos);
 	}
 
 	cGeneralStatic::FUN_004a2f10();
@@ -283,7 +283,7 @@ public:
 // FUNCTION: LEGORACERS2 0x4898a0
 void cWeaponPickup::FUN_004898a0(float p_dt)
 {
-	sVec3* p = ((cUnk0x54*) ((char*) this + 0x58))->VTable0x14();
+	sVec3* p = ((cUnk0x54*) ((char*) this + 0x58))->GetPos();
 	sVec3 pos;
 	pos.m_x = p->m_x;
 	m_unk0xc8 = p_dt + m_unk0xc8;
@@ -293,7 +293,7 @@ void cWeaponPickup::FUN_004898a0(float p_dt)
 	m_unk0xc4 = p_dt;
 	pos.m_y = (float) sin(m_unk0xc8 * 3.0f) * 0.2f + pos.m_y;
 	sQuat rot = FUN_inline_Quat(0.0f, (float) cos(p_dt), 0.0f, (float) sin(p_dt));
-	((cUnk0x54*) ((char*) m_child + 0x58))->VTable0x20(&pos);
+	((cUnk0x54*) ((char*) m_child + 0x58))->SetPos(&pos);
 	((cPickupBodyView*) ((char*) m_child + 0x58))->VTable0x24(&rot);
 }
 

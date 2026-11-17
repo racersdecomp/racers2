@@ -225,6 +225,19 @@ int FUN_0045e2d0(sUnk0x4c06d0* p_material, int p_mode)
 // 0x45e4f0 / 0x45e500 and 0x45ec10 / 0x45ec20 are the constructors of the two tables above.
 
 // SHIELD: rotating texture, emissive colour cycling through the hues, opacity from the fade table.
+// A colour as four bytes (red, green, blue, alpha).
+struct sFxRgba {
+	unsigned char m_r;
+	unsigned char m_g;
+	unsigned char m_b;
+	unsigned char m_a;
+};
+
+static inline float FxFadeValue(const sFxFade* p_e)
+{
+	return p_e->m_value;
+}
+
 // FUNCTION: LEGORACERS2 0x45e520
 int FUN_0045e520(sUnk0x4c06d0* p_material, int p_mode)
 {
@@ -238,9 +251,10 @@ int FUN_0045e520(sUnk0x4c06d0* p_material, int p_mode)
 		cUnk0x48* instance = renderer->m_unk0x4cc;
 		renderer->VTable0x168(1, &s_matrix, &s_offset);
 		int i;
-		for (i = 0; i < g_unk0x570c20; i++) {
-			if (g_unk0x570490[i].m_key == instance) {
-				p_material->m_unk0x44 = g_unk0x570490[i].m_value;
+		sFxFade* e = g_unk0x570490;
+		for (i = 0; i < g_unk0x570c20; i++, e++) {
+			if (e->m_key == instance) {
+				p_material->m_unk0x44 = FxFadeValue(e);
 				return 1;
 			}
 		}
@@ -253,13 +267,15 @@ int FUN_0045e520(sUnk0x4c06d0* p_material, int p_mode)
 		g_unk0x570c24 = g_unk0x570c24 + s_hueStep;
 		int scratch;
 		unsigned char* colour = g_renderer->FUN_004be460(&scratch, (int) (g_unk0x570c24 >> 16) % 360, 0x3ff, 0x3ff);
-		unsigned char b = colour[1];
-		unsigned char a = colour[0];
-		unsigned char alpha = colour[3];
-		p_material->m_emissive.m_r = (float) colour[2] * 0.003921569f;
-		p_material->m_emissive.m_g = (float) b * 0.003921569f;
-		p_material->m_emissive.m_b = (float) a * 0.003921569f;
-		p_material->m_emissive.m_a = (float) alpha * 0.003921569f;
+		sFxRgba c;
+		c.m_r = colour[2];
+		c.m_g = colour[1];
+		c.m_b = colour[0];
+		c.m_a = colour[3];
+		p_material->m_emissive.m_r = (float) c.m_r * 0.003921569f;
+		p_material->m_emissive.m_g = (float) c.m_g * 0.003921569f;
+		p_material->m_emissive.m_b = (float) c.m_b * 0.003921569f;
+		p_material->m_emissive.m_a = (float) c.m_a * 0.003921569f;
 	}
 	return 1;
 }
