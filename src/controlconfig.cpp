@@ -878,10 +878,8 @@ void cControlConfig::FUN_00416210()
 	number[0] = m_index + 0x31;
 	number[1] = 0;
 	cOverlayText* title = m_texts[0];
-	float top = m_posY;
-	sHudVec2 pos;
-	pos.m_x = left;
-	pos.m_y = (g_unk0x52fa84 + top) + g_unk0x55e898;
+	sHudVec2 pos(left, m_posY);
+	pos.m_y = (g_unk0x52fa84 + pos.m_y) + g_unk0x55e898;
 	title->FUN_004b3b10(0xa9, 0xd, 0);
 	title->FUN_004b3bb0(number, 1);
 	title->FUN_004b3d40((sVec2*) &pos, -1);
