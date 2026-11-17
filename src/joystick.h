@@ -29,7 +29,7 @@ int FUN_004aed00(LPDIRECTINPUTDEVICE8 p_device, HRESULT p_result, const char* p_
 class cForceEffect {
 public:
 	cForceEffect();
-	~cForceEffect();
+	inline ~cForceEffect(); // the shared empty function 0x479030 (defined in joystick.cpp)
 	cForceEffect(LPDIRECTINPUTDEVICE8 p_device, unsigned int p_type, unsigned int p_count);
 	void FUN_004ed520(float p_a, float p_b);
 	void FUN_004ed580(float p_a);
