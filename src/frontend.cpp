@@ -161,8 +161,7 @@ float g_unk0x5302ac = 0.5f;
 
 // 0x530380 (1 / 6) is a shared __real constant (hud.cpp uses it too): not annotated, a literal below.
 
-// 0x530384 (0.18666667) is a literal in 0x41d360 (memory operand of fadd); declared, not annotated (G10).
-const float g_unk0x530384 = 0.18666667f;
+// 0x530384 (0.18666667) is a literal in 0x41d360 (memory operand of fadd).
 
 // FUNCTION: LEGORACERS2 0x41c310
 cFrontEnd::cFrontEnd(sObjectDesc* p_desc)
