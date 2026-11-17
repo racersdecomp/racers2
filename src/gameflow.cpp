@@ -127,6 +127,9 @@ int cGameFlow::VTable0x50()
 	return sizeof(*this);
 }
 
+// SYNTHETIC: LEGORACERS2 0x427070
+// cGameFlow::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x427090
 cGameFlow::~cGameFlow()
 {

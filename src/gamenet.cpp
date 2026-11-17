@@ -836,3 +836,6 @@ void cNetSession::FUN_00494670(float p_time)
 		}
 	}
 }
+
+// SYNTHETIC: LEGORACERS2 0x493690
+// cNetSession::`scalar deleting destructor'

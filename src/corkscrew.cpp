@@ -140,6 +140,9 @@ float cCorkscrew::VTable0x54()
 	return g_unk0x533660 + g_unk0x53365c;
 }
 
+// SYNTHETIC: LEGORACERS2 0x483ae0
+// cCorkscrew::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x483b00
 cCorkscrew::~cCorkscrew()
 {

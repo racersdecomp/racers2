@@ -87,6 +87,9 @@ int cLegoCar::VTable0x50()
 // cLegoCar::`scalar deleting destructor'
 
 // The out-of-line copy of cUnk0x5308d0's destructor (inline in every other unit; generalmobile.h).
+// SYNTHETIC: LEGORACERS2 0x42f3a0
+// cUnk0x5308d0::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x440980
 cUnk0x5308d0::~cUnk0x5308d0()
 {

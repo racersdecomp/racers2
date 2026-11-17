@@ -394,6 +394,9 @@ cMiniFig::cMiniFig(sMiniFigDesc* p_desc)
 {
 }
 
+// SYNTHETIC: LEGORACERS2 0x44f540
+// cMiniFig::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x44f560
 cMiniFig::~cMiniFig()
 {

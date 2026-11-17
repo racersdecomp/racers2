@@ -27,6 +27,9 @@ cUnk0x5331f0::cUnk0x5331f0() : cObject(9, (sObjectDesc*) &g_unk0x572bb8, 0), m_a
 {
 }
 
+// SYNTHETIC: LEGORACERS2 0x47e330
+// cUnk0x5331f0::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x47e350
 cUnk0x5331f0::~cUnk0x5331f0()
 {
