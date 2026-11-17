@@ -1259,22 +1259,76 @@ void cScrollingMenu::FUN_00462350()
 	}
 }
 
+// match-only (I10): inline twins of the description constructors of carbuilderwheel.h (0x404100 - 0x404260).
+// The original expands them inline in 0x4624c0 (vector temporaries stored and reloaded, the flag word folded
+// to 0xe) and calls the out-of-line copies elsewhere; the shared declarations are not inline in our tree.
+struct sMenuDVec3 : public sVec3 {
+	sMenuDVec3(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
+struct sMenuDQuat : public sQuat {
+	sMenuDQuat(const sVec3& p_v, float p_w)
+	{
+		*(sVec3*) this = p_v;
+		m_w = p_w;
+	}
+};
+
+struct sMenuDPlacement : public sPlacementDesc {
+	sMenuDPlacement(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+	{
+		m_pos = p_pos;
+		m_rot = p_rot;
+		m_unk0x1c = p_a;
+		m_unk0x20 = p_b;
+		m_unk0x24 = p_c;
+	}
+};
+
+struct sMenuDHead {
+	sMenuDHead(unsigned int p_flags, const sName24& p_name, const sName24& p_parentName)
+		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
+	{
+	}
+
+	unsigned int m_flags;  // 0x00
+	sName24 m_name;        // 0x04
+	sName24 m_parentName;  // 0x1c
+};
+
+// SIZE 0xdc
+struct sMenuDDesc {
+	sMenuDDesc(const sMenuDHead& p_head, const sPlacementDesc& p_placement, sFileName p_model)
+		: m_head(p_head), m_placement(p_placement), m_model(p_model)
+	{
+	}
+
+	sMenuDHead m_head;       // 0x00
+	sPlacementDesc m_placement; // 0x34
+	sFileName m_model;          // 0x5c
+};
+
 // FUNCTION: LEGORACERS2 0x4624c0
 void cScrollingMenu::FUN_004624c0()
 {
 	if (m_hasObjects) {
-		sObjectDescModel desc = (sObjectDescModel&) sObjectDescInit(
-			sObjectDescHeadCB(sObjectFlags(1, 1, 1, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24(g_unk0x553888)),
-			sPlacementDescInit(sVec3InitCB(0.0f, 0.0f, 0.0f), sQuatInit(sVec3InitCB(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f),
-			"Game Data\\Objects\\bricks\\square\\1X1 red.MD2"
-		);
+		sMenuDPlacement placement(sMenuDVec3(0.0f, 0.0f, 0.0f), sMenuDQuat(sMenuDVec3(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f);
+		sName24 noName("NoName");
+		sMenuDHead head(0xe, noName, sName24(g_unk0x553888));
+		sMenuDDesc desc(head, placement, sFileName("Game Data\\Objects\\bricks\\square\\1X1 red.MD2"));
 
 		cObject** object = m_objects;
 		int i;
 		for (i = 0x32; i != 0; i--) {
-			*object = new cGeneralStatic(9, &desc);
+			*object = new cGeneralStatic(9, (sObjectDesc*) &desc);
 			(*object)->FUN_004a2f10();
-			(*object)->m_flags |= 0x400000;
+			unsigned int& flags = (*object)->m_flags;
+			flags |= 0x400000;
 			object++;
 		}
 		m_unk0x1ebc = ((int*) m_objects[0]->m_unk0x48)[2];

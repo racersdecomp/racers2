@@ -1503,9 +1503,7 @@ int cCarAIObject::FUN_00457dd0()
 	}
 	if (r < 1.0) {
 		sVec3 position = *m_unk0x58->m_body.VTable0x14();
-		other.m_x = other.m_x - position.m_x;
-		other.m_y = other.m_y - position.m_y;
-		other.m_z = other.m_z - position.m_z;
+		other -= position;
 		float dist = other.FUN_004a4c80();
 		cRandom* rnd = FUN_004b99b0();
 		if (FUN_inline_RandFloat(rnd) >= m_unk0x240) {
@@ -1579,7 +1577,8 @@ int cCarAIObject::FUN_00458160()
 		back.m_z = -d.m_z;
 		if (FUN_004b73d0(&right2, &back, &up) == 0) {
 			sVec3 other = *m_unk0x284->VTable0x14();
-			float r = FUN_004b7250(&other, AT(float, AT(void*, m_unk0x284->m_unk0x04->m_unk0x48, 8), 8));
+			float r = ((sCarAIShapeRadius*) AT(void*, m_unk0x284->m_unk0x04->m_unk0x48, 8))->m_radius;
+			r = FUN_004b7250(&other, r);
 			if (r <= 1.0f && r < 0.8f) {
 				return 0;
 			}

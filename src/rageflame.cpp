@@ -343,7 +343,7 @@ void cRageFlame::VTable0x0c(int p_a)
 		float size = (float) trail->m_unk0x206 * g_flameWidthScale;
 		vb->VTable0x4c(0);
 		sRageFlamePoint* point = trail->m_points;
-		for (int k = trail->m_count - 1; k >= 0; k--, point++) {
+		for (int k = trail->m_count - 1; k >= 0; k--) {
 			float fade = 1.0f;
 			if (point->m_life < g_unk0x57268c) {
 				fade = (1.0f / g_unk0x57268c) * point->m_life;
@@ -378,12 +378,12 @@ void cRageFlame::VTable0x0c(int p_a)
 			vb->VTable0x90(0, uvB);
 			vb->VTable0x50();
 
-			float nextDist = *(float*) ((char*) point + 0x2c);
-			uvA[0] = g_flameUScale * nextDist + uvA[0];
+			uvA[0] = g_flameUScale * point[1].m_dist + uvA[0];
 			uvB[0] = uvA[0];
+			point++;
 			if (k > 0) {
-				a = g_flameWidthGrow * point[1].m_dist + a;
-				b = b - g_flameFadeStep * point[1].m_dist;
+				a = g_flameWidthGrow * point->m_dist + a;
+				b = b - g_flameFadeStep * point->m_dist;
 			}
 		}
 
