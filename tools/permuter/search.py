@@ -15,6 +15,7 @@ from . import helpers as H
 from . import guide as G
 from . import passes as P
 from . import source as S
+from . import valuecheck as VC
 
 
 def lin_names(lineage):
@@ -391,6 +392,9 @@ class Search:
             try:
                 ctx = P.Ctx(cur, self.ti, self.rng, self.params, self.args.fp, self.args.unsafe)
                 out = p.fn(ctx)
+                if out is not None and not VC.guard(p.name, cur, out):     # lm3: never emit a value-changing variant
+                    st["error"] += 1
+                    out = None
             except (S.ParseError, IndexError, KeyError, ValueError, RecursionError, AttributeError, TypeError):
                 st["error"] += 1
                 out = None

@@ -125,11 +125,14 @@ int cTerrain2::FUN_004c46e0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1, 
 	float scaleX = m_scaleX;
 	float scaleY = m_scaleY;
 	float scaleZ = m_scaleZ;
-	tile = 0;
 	open = 0;
 	prevTile = 0;
 	prevMip = 0;
+	tile = 0;
 
+	// original: the range is tested on the parameters before x exists (p_x0 and x are separate values
+	// in the entry block: `mov ecx,eax; cmp eax,edx; mov [x],ecx`); loop body left unindented
+	if (p_x0 <= p_x1) {
 	for (x = p_x0; x <= p_x1; x++) {
 		float fx = (float) x;
 		for (z = p_z0; z <= p_z1; z++) {
@@ -182,6 +185,7 @@ int cTerrain2::FUN_004c46e0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1, 
 			vert++;
 			flag++;
 		}
+	}
 	}
 
 	if (p_minY > maxY) {
