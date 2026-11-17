@@ -92,20 +92,6 @@ struct sTerrainQuatC : public sQuat {
 	}
 };
 
-// The layer add of sModelMeshLayers with the layer given field by field (the original stores the fields
-// straight into the slot).
-inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
-{
-	if (p_layers->m_count < 4) {
-		sUnk0x08* layer = &p_layers->m_layers[p_layers->m_count++];
-		layer->m_unk0x00 = p_id;
-		layer->m_unk0x04.m_unk0x00 = p_texture;
-		layer->m_unk0x04.m_unk0x02 = p_a;
-		layer->m_unk0x04.m_unk0x03 = p_b;
-		p_layers->m_mask |= 1 << p_id;
-	}
-}
-
 inline sTerrainPoint* FUN_inline_Point(cTerrain2* p_t, int p_x, int p_y)
 {
 	return &p_t->m_points[p_y * p_t->m_width + p_x];
@@ -121,12 +107,6 @@ inline void FUN_inline_Probe(const char* p_name, int* p_found)
 	cFile(p_name, 0, p_found);
 }
 
-// match-only: the helper boundary is a reconstruction (one more inline call site for the budget cut, I11).
-inline void* FUN_inline_AllocTagged(int p_size, const char* p_tag)
-{
-	return cMemManager::GetInstance()->FUN_004a40d0(p_size, p_tag);
-}
-
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::FUN_004a2f10()
 {
@@ -137,7 +117,7 @@ void cTerrain2::FUN_004a2f10()
 
 		m_unk0x4a0c = g_renderer->FUN_004be050(&m_material, 1);
 		m_unk0x4a08 = new sModelMesh;
-		m_unk0x4a08->m_unk0x04 = (short) m_unk0x4a0c;
+		m_unk0x4a08->FUN_inline_SetMaterial(m_unk0x4a0c);
 
 		int load = 1;
 		if (FUN_0049a760()->VTable0x14() != 0) {
@@ -187,7 +167,7 @@ void cTerrain2::FUN_004a2f10()
 			m_layerIds[i] = FUN_inline_LoadTexture(path.m_name);
 		}
 
-		FUN_inline_AddLayer(&m_unk0x4a08->m_layers, 0, m_layerIds[0], 0, 0);
+		m_unk0x4a08->m_layers.FUN_inline_AddLayer(0, m_layerIds[0], 0, 0);
 
 		if (load != 0) {
 			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
@@ -261,7 +241,7 @@ void cTerrain2::FUN_004a2f10()
 			for (x = 0; x < m_width; x++) {
 				int y;
 				for (y = 0; y < m_height; y++) {
-					sVec3C normal;
+					sVec3 normal;
 					FUN_004c9260(&normal, x, y);
 					normal *= 127.0f;
 					sTerrainPoint* point = FUN_inline_Point(this, x, y);
@@ -278,7 +258,7 @@ void cTerrain2::FUN_004a2f10()
 			int k = 16;
 			unsigned char** level = levels;
 			do {
-				*level = (unsigned char*) FUN_inline_AllocTagged(size, "Temp Alpha Levels");
+				*level = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(size, "Temp Alpha Levels");
 				level++;
 				k--;
 			} while (k != 0);
@@ -949,7 +929,7 @@ void cTerrain2::FUN_004c9fa0(cFile* p_file)
 		mesh->m_layers.m_mask = 0;
 		mesh->m_layers.m_count = 0;
 		mesh->m_layers.m_unk0x07 = 1;
-		FUN_inline_AddLayer(&mesh->m_layers, 0, m_unk0x4a14, 0, 0);
+		mesh->m_layers.FUN_inline_AddLayer(0, m_unk0x4a14, 0, 0);
 
 		cVertexBufferView* vb = mesh->m_unk0x0c;
 		vb->VTable0x04(0, 0, 1, 0);

@@ -456,7 +456,6 @@ void cCharBuilder::FUN_00464d70(float p_time)
 // FUNCTION: LEGORACERS2 0x464ff0
 void cCharBuilder::FUN_00464ff0(sOverlaySprite* p_sprite)
 {
-	float height = c_unk0x5326b8 * 0.25f;
 	float uv0[2];
 	float uv1[2];
 	float size[2];
@@ -465,6 +464,7 @@ void cCharBuilder::FUN_00464ff0(sOverlaySprite* p_sprite)
 	uv0[1] = 1.0f;
 	pos[0] = p_sprite->m_desc.m_rect[0].m_x;
 	pos[1] = p_sprite->m_desc.m_rect[0].m_y;
+	float height = c_unk0x5326b8 * 0.25f;
 	uv1[0] = 1.0f;
 	uv1[1] = 0.0f;
 	size[0] = 0.25f;
@@ -494,8 +494,13 @@ void cCharBuilder::FUN_00464ff0(sOverlaySprite* p_sprite)
 			return;
 		}
 		uv0[1] = 1.0f - (1.0f / height) * d;
-		size[1] = height * uv0[1];
+		size[1] = size[1] * uv0[1];
 		pos[1] = pos[1] + d;
+		p_sprite->FUN_004b2e40((sVec2*) pos);
+		p_sprite->FUN_004b2f30((sVec2*) size);
+		p_sprite->FUN_004b3000((sVec2*) uv0, (sVec2*) uv1, -1);
+		p_sprite->FUN_004b2e20(1);
+		return;
 	} else {
 		float limit = k_unk0x53274c - height;
 		if (pos[1] > limit) {
@@ -505,7 +510,7 @@ void cCharBuilder::FUN_00464ff0(sOverlaySprite* p_sprite)
 				return;
 			}
 			uv1[1] = (1.0f / height) * d;
-			size[1] = (1.0f - uv1[1]) * height;
+			size[1] = (1.0f - uv1[1]) * size[1];
 		}
 	}
 	p_sprite->FUN_004b2e40((sVec2*) pos);

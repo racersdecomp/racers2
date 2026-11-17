@@ -1,4 +1,5 @@
 #include "tbweapon.h"
+#include "objflags.h"
 
 #include "engineconsts.h"
 #include "maths.h"
@@ -82,27 +83,6 @@ struct sTBQuat : public sQuat {
 	}
 };
 
-// The layer header reset (mask, count, flag 7), through the layers' address as in the original.
-static inline void FUN_inline_ResetLayers(sModelMeshLayers* p_layers)
-{
-	p_layers->m_mask = 0;
-	p_layers->m_count = 0;
-	p_layers->m_unk0x07 = 1;
-}
-
-// Appends one layer (the fields as arguments; the mask bit is the layer id).
-static inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
-{
-	if (p_layers->m_count < 4) {
-		sUnk0x08& layer = p_layers->m_layers[p_layers->m_count++];
-		layer.m_unk0x00 = p_id;
-		layer.m_unk0x04.m_unk0x00 = (short) p_texture;
-		layer.m_unk0x04.m_unk0x02 = p_a;
-		layer.m_unk0x04.m_unk0x03 = p_b;
-		p_layers->m_mask |= 1 << p_id;
-	}
-}
-
 // The engine's inline copy with an unsigned byte count (the count stays in a stack temporary).
 static inline void FUN_inline_CopyBytes(void* p_dst, const void* p_src, unsigned int p_size)
 {
@@ -121,6 +101,21 @@ copy_tail:
 		rep movsb
 copy_done:
 	}
+}
+
+// The plain flag helpers (as cutscene.h FUN_inline_SetFlag / FUN_inline_ClearFlag; inline in the original).
+static inline void FUN_inline_TbSetFlag(unsigned int* p_flags, unsigned int p_flag)
+{
+	if ((*p_flags & p_flag) != p_flag) {
+		*p_flags |= p_flag;
+	}
+}
+
+// match-only: the helper boundary is a reconstruction (the original clears the 8-bit field at bit 13; one more
+// inline site is needed for the mesh constructor's layer array to go to the vector constructor iterator, I2).
+static inline void FUN_inline_TbClearBits(unsigned int* p_flags, unsigned int p_mask)
+{
+	*p_flags &= ~p_mask;
 }
 
 // FUNCTION: LEGORACERS2 0x48e570
@@ -150,20 +145,20 @@ void cTBWeapon::FUN_004a2f10()
 		material.m_unk0x48 = 2;
 		m_material = g_renderer->FUN_004c0770(&material, 0);
 
-		m_mesh->m_unk0x04 = (short) m_material;
-		m_mesh->m_unk0x00 = 0x200;
-		m_mesh->m_unk0x02 = 0x121;
-		m_mesh->m_unk0x0c = ((cTBRenderer*) g_unk0x549dfc)->VTable0x44(0xb, 0x121, 1, 1);
-		m_mesh->m_unk0x10 = ((cTBRenderer*) g_unk0x549dfc)->VTable0x100(0, 0x600);
+		m_mesh->FUN_inline_SetMaterial(m_material);
+		m_mesh->FUN_inline_SetNumPrims(0x200);
+		m_mesh->FUN_inline_SetNumVertices(0x121);
+		m_mesh->FUN_inline_SetVertices(((cTBRenderer*) g_unk0x549dfc)->VTable0x44(0xb, 0x121, 1, 1));
+		m_mesh->FUN_inline_SetIndices(((cTBRenderer*) g_unk0x549dfc)->VTable0x100(0, 0x600));
 
-		FUN_inline_ResetLayers(&m_mesh->m_layers);
-		FUN_inline_AddLayer(&m_mesh->m_layers, 0, m_tex1, 0, 3);
-		FUN_inline_AddLayer(&m_mesh->m_layers, 9, m_tex2, 1, 0);
-		m_mesh->m_unk0x06 |= 0x20;
+		m_mesh->m_layers.FUN_inline_Reset(1);
+		m_mesh->m_layers.FUN_inline_AddLayer(0, m_tex1, 0, 3);
+		m_mesh->m_layers.FUN_inline_AddLayer(9, m_tex2, 1, 0);
+		m_mesh->FUN_inline_SetFlag(0x20);
 
 		FUN_0048f850(cObject::m_unk0x50, 0);
 
-		cIndexBufferView* ib = m_mesh->m_unk0x10;
+		cIndexBufferView* ib = m_mesh->FUN_inline_GetIndices();
 		if (ib->VTable0x04(0, 0x600, 1) == 1) {
 			short* idx = (short*) cMemManager::GetInstance()->FUN_004a40d0(0xc00, "Temp indices");
 			int n = 0;
@@ -217,17 +212,10 @@ void cTBWeapon::FUN_004a2f10()
 		m_charge->VTable0x08(0x5c0);
 		m_charge->VTable0x38();
 	}
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
+	FUN_inline_SetFlagNotify((unsigned int*) &m_flags, 8);
+	FUN_inline_TbSetFlag((unsigned int*) &m_flags, 4);
 	cWeapon::FUN_004a2f10();
-	m_flags &= 0xffe01fff;
+	FUN_inline_TbClearBits((unsigned int*) &m_flags, 0x1fe000);
 }
 
 // FUNCTION: LEGORACERS2 0x48efc0

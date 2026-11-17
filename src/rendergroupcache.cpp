@@ -222,9 +222,9 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 				return;
 			}
 
-			material = FUN_004c06d0(mesh->m_unk0x04);
-			oldBlend = material->m_unk0x48;
-			oldOpacity = material->m_unk0x44;
+			sUnk0x4c06d0* material = FUN_004c06d0(mesh->FUN_inline_GetMaterial());
+			int oldBlend = material->m_unk0x48;
+			float oldOpacity = material->m_unk0x44;
 			material->m_unk0x48 = 1;
 			float opacity = inst->m_fade;
 			if (oldBlend == 1) {
@@ -240,7 +240,7 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 
 		sModelMeshLayers savedLayers;
 		if (*(int*) &inst->m_fade != 0) {
-			material = FUN_004c06d0(mesh->m_unk0x04);
+			material = FUN_004c06d0(mesh->FUN_inline_GetMaterial());
 			oldBlend = material->m_unk0x48;
 			oldOpacity = material->m_unk0x44;
 			material->m_unk0x48 = 1;
@@ -258,8 +258,8 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 
 		int newMaterial = inst->m_unk0xa8;
 		if (newMaterial != -1) {
-			savedMaterial = mesh->m_unk0x04;
-			mesh->m_unk0x04 = (short) newMaterial;
+			savedMaterial = mesh->FUN_inline_GetMaterial();
+			mesh->FUN_inline_SetMaterial(newMaterial);
 		}
 
 		if (inst->m_unk0xac.m_unk0x00 != -1) {
@@ -277,7 +277,7 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 		}
 
 		if (newMaterial != -1) {
-			mesh->m_unk0x04 = (short) savedMaterial;
+			mesh->FUN_inline_SetMaterial(savedMaterial);
 		}
 
 		if (*(int*) &inst->m_fade != 0) {
@@ -616,27 +616,6 @@ void cUnk0x549dfcView::FUN_004be5e0(cObject* p_object)
 	}
 }
 
-// The layer header reset (mask, count, flag 7), through the layers' address as in the original.
-static inline void FUN_inline_ResetLayers(sModelMeshLayers* p_layers)
-{
-	p_layers->m_mask = 0;
-	p_layers->m_count = 0;
-	p_layers->m_unk0x07 = 1;
-}
-
-// Appends one layer (the fields as arguments; the mask bit is the layer id).
-static inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
-{
-	if (p_layers->m_count < 4) {
-		sUnk0x08& layer = p_layers->m_layers[p_layers->m_count++];
-		layer.m_unk0x00 = p_id;
-		layer.m_unk0x04.m_unk0x00 = (short) p_texture;
-		layer.m_unk0x04.m_unk0x02 = p_a;
-		layer.m_unk0x04.m_unk0x03 = p_b;
-		p_layers->m_mask |= 1 << p_id;
-	}
-}
-
 // A colour value of the material description, built as a temporary and copied as one block.
 struct sShadowColour : public sMaterialColourValue {
 	sShadowColour(float p_r, float p_g, float p_b, float p_a)
@@ -647,14 +626,6 @@ struct sShadowColour : public sMaterialColourValue {
 		m_a = p_a;
 	}
 };
-
-// The shadow quad mesh, read again through an inline accessor. match-only: the three accessor calls are
-// the inline sites that leave the mesh constructor's layer array to the vector constructor iterator, as in
-// the original (I11; same device as FUN_004be8d0's sSphereMeshRef).
-static inline sModelMesh* FUN_inline_ShadowMesh(cUnk0x549dfcView* p_view)
-{
-	return p_view->m_unk0x4b4;
-}
 
 // Makes the shadow quad on first use (a reference count): a translucent material, the shadow
 // texture and a one-quad mesh.
@@ -674,18 +645,14 @@ void cUnk0x549dfcView::FUN_004be650()
 		m_unk0x4bc = FUN_004c0b70("game data\\common\\effects\\shadow\\shadow.tga", 0, -1, 1, 1);
 
 		m_unk0x4b4 = new sModelMesh;
-		m_unk0x4b4->m_unk0x0c = VTable0x44(0xd, 0x400, 1, 1);
-		m_unk0x4b4->m_unk0x10 = VTable0x100(0, 0x1686);
-		m_unk0x4b4->m_unk0x06 |= 0x40; // mesh flag 0x40 (not the hidden bit)
-		{
-			// the material id read as an int and truncated by the store (orig: dword load, word store)
-			int material = m_unk0x4b8;
-			m_unk0x4b4->m_unk0x04 = material;
-		}
-		FUN_inline_ResetLayers(&FUN_inline_ShadowMesh(this)->m_layers);
-		FUN_inline_AddLayer(&FUN_inline_ShadowMesh(this)->m_layers, 0, m_unk0x4bc, 0, 0);
+		m_unk0x4b4->FUN_inline_SetVertices(VTable0x44(0xd, 0x400, 1, 1));
+		m_unk0x4b4->FUN_inline_SetIndices(VTable0x100(0, 0x1686));
+		m_unk0x4b4->FUN_inline_SetFlag(0x40); // mesh flag 0x40 (not the hidden bit)
+		m_unk0x4b4->FUN_inline_SetMaterial(m_unk0x4b8);
+		m_unk0x4b4->m_layers.FUN_inline_Reset(1);
+		m_unk0x4b4->m_layers.FUN_inline_AddLayer(0, m_unk0x4bc, 0, 0);
 
-		VTable0x48(FUN_inline_ShadowMesh(this));
+		VTable0x48(m_unk0x4b4);
 	}
 	m_unk0x4c0++;
 }
@@ -706,15 +673,6 @@ void cUnk0x549dfcView::FUN_004be860()
 	}
 }
 
-// The caller's mesh pointer, read again through an inline accessor at every use. match-only: the accessor
-// calls (with sinf / cosf and the vector's constructor) are the inline sites that leave the mesh
-// constructor's layer array to the vector constructor iterator, as in the original.
-struct sSphereMeshRef {
-	sModelMesh* operator->() const { return m_mesh; }
-
-	sModelMesh* m_mesh;
-};
-
 // Builds a sphere of p_radius with p_count * 2 segments around and p_count & ~1 rings, as one
 // indexed triangle strip: positions, normals and texture coordinates (v scaled by p_vscale).
 // FUNCTION: LEGORACERS2 0x4be8d0
@@ -726,20 +684,17 @@ void __stdcall FUN_004be8d0(sModelMesh** p_out, short p_material, short p_textur
 	int rowVertices = segments + 1;
 	int vertexCount = (rings + 1) * rowVertices;
 
-	sSphereMeshRef& out = *(sSphereMeshRef*) p_out;
-	sModelMesh* mesh = new sModelMesh;
-	out.m_mesh = mesh;
-	mesh->m_unk0x04 = p_material;
-	out->m_unk0x00 = (short) indexCount - 3;
-	out->m_unk0x02 = (short) vertexCount;
-	(*p_out)->m_unk0x0c = g_renderer->VTable0x44(0xb, vertexCount, 1, 0);
-	(*p_out)->m_unk0x10 = g_renderer->VTable0x100(1, indexCount);
-
-	FUN_inline_ResetLayers(&out->m_layers);
-	FUN_inline_AddLayer(&out->m_layers, 0, p_texture, 0, 3);
+	*p_out = new sModelMesh;
+	(*p_out)->FUN_inline_SetMaterial(p_material);
+	(*p_out)->FUN_inline_SetNumPrims(indexCount - 3);
+	(*p_out)->FUN_inline_SetNumVertices(vertexCount);
+	(*p_out)->FUN_inline_SetVertices(g_renderer->VTable0x44(0xb, vertexCount, 1, 0));
+	(*p_out)->FUN_inline_SetIndices(g_renderer->VTable0x100(1, indexCount));
+	(*p_out)->m_layers.FUN_inline_Reset(1);
+	(*p_out)->m_layers.FUN_inline_AddLayer(0, p_texture, 0, 3);
 
 	int i;
-	cVertexBufferView* vertices = out->m_unk0x0c;
+	cVertexBufferView* vertices = (*p_out)->FUN_inline_GetVertices();
 	if (vertices->VTable0x04(0, vertexCount, 1, 0) == 1) {
 		float fsegments = (float) segments;
 		float azimuthStep = (c_pi + c_pi) / fsegments;
@@ -766,7 +721,7 @@ void __stdcall FUN_004be8d0(sModelMesh** p_out, short p_material, short p_textur
 			}
 		}
 
-		cIndexBufferView* indices = out->m_unk0x10;
+		cIndexBufferView* indices = (*p_out)->FUN_inline_GetIndices();
 		if (indices->VTable0x04(0, indexCount, 1) == 1) {
 			int bytes = indexCount * 2;
 			short* temp = (short*) cMemManager::GetInstance()->FUN_004a40d0(bytes, "Temp indices");

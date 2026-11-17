@@ -111,57 +111,6 @@ cWaterCourse::cWaterCourse(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_grid = (1 << (m_desc.m_detail + 2)) + 1;
 }
 
-// Mesh set-up accessors. The original reloads the mesh pointer for every field, narrows int arguments at the
-// store and adds layers through a pointer to the layer block: inline members of the mesh, used by value here.
-static inline void FUN_inline_SetVertices(sModelMesh* p_mesh, cVertexBufferView* p_vertices)
-{
-	p_mesh->m_unk0x0c = p_vertices;
-}
-
-static inline void FUN_inline_SetIndices(sModelMesh* p_mesh, cIndexBufferView* p_indices)
-{
-	p_mesh->m_unk0x10 = p_indices;
-}
-
-static inline void FUN_inline_SetNumPrims(sModelMesh* p_mesh, int p_count)
-{
-	p_mesh->m_unk0x00 = (short) p_count;
-}
-
-static inline void FUN_inline_SetNumVertices(sModelMesh* p_mesh, int p_count)
-{
-	p_mesh->m_unk0x02 = (short) p_count;
-}
-
-static inline void FUN_inline_SetMaterial(sModelMesh* p_mesh, int p_material)
-{
-	p_mesh->m_unk0x04 = (short) p_material;
-}
-
-static inline void FUN_inline_SetFlag(sModelMesh* p_mesh, int p_flag)
-{
-	p_mesh->m_unk0x06 |= p_flag;
-}
-
-static inline void FUN_inline_ResetLayers(sModelMeshLayers* p_layers, unsigned char p_unk)
-{
-	p_layers->m_mask = 0;
-	p_layers->m_count = 0;
-	p_layers->m_unk0x07 = p_unk;
-}
-
-static inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
-{
-	if (p_layers->m_count < 4) {
-		sUnk0x08* layer = &p_layers->m_layers[p_layers->m_count++];
-		layer->m_unk0x00 = p_id;
-		layer->m_unk0x04.m_unk0x00 = p_texture;
-		layer->m_unk0x04.m_unk0x02 = p_a;
-		layer->m_unk0x04.m_unk0x03 = p_b;
-		p_layers->m_mask |= 1 << p_id;
-	}
-}
-
 // Segment set-up accessors (inline members of the segment in the original, by the float argument temporaries).
 static inline void FUN_inline_SetHeights(sWaterSegment* p_seg, float* p_heights)
 {
@@ -222,13 +171,13 @@ void cWaterCourse::FUN_004a2f10()
 	int numIndices = segCount * 3;
 	cWaterVertexBuffer* pathVertices = g_waterRenderer->VTable0x44(0xb, m_desc.m_numPoints, 1, 1);
 	cWaterIndexBuffer* pathIndices = g_waterRenderer->VTable0x100(0, numIndices);
-	FUN_inline_SetVertices(m_pathMesh, (cVertexBufferView*) pathVertices);
-	FUN_inline_SetIndices(m_pathMesh, pathIndices);
-	FUN_inline_SetNumPrims(m_pathMesh, segCount);
-	FUN_inline_SetNumVertices(m_pathMesh, m_desc.m_numPoints);
-	FUN_inline_SetMaterial(m_pathMesh, m_material);
-	FUN_inline_ResetLayers(&m_pathMesh->m_layers, 1);
-	FUN_inline_AddLayer(&m_pathMesh->m_layers, 0, m_texture0, 0, 3);
+	m_pathMesh->FUN_inline_SetVertices((cVertexBufferView*) pathVertices);
+	m_pathMesh->FUN_inline_SetIndices(pathIndices);
+	m_pathMesh->FUN_inline_SetNumPrims(segCount);
+	m_pathMesh->FUN_inline_SetNumVertices(m_desc.m_numPoints);
+	m_pathMesh->FUN_inline_SetMaterial(m_material);
+	m_pathMesh->m_layers.FUN_inline_Reset(1);
+	m_pathMesh->m_layers.FUN_inline_AddLayer(0, m_texture0, 0, 3);
 
 	if (pathVertices->VTable0x04(0, 0, 1, 0) == 1) {
 		for (i = 0; i < m_desc.m_numPoints; i++) {
@@ -260,9 +209,9 @@ void cWaterCourse::FUN_004a2f10()
 		pathIndices->VTable0x08(1, 1);
 	}
 
-	FUN_inline_SetFlag(m_pathMesh, 4);
-	FUN_inline_SetFlag(m_pathMesh, 2);
-	FUN_inline_SetFlag(m_pathMesh, 0x20);
+	m_pathMesh->FUN_inline_SetFlag(4);
+	m_pathMesh->FUN_inline_SetFlag(2);
+	m_pathMesh->FUN_inline_SetFlag(0x20);
 	g_waterRenderer->VTable0x48(m_pathMesh);
 
 	// The mesh every segment is drawn through: it shares one index buffer for the grid, the
@@ -278,14 +227,14 @@ void cWaterCourse::FUN_004a2f10()
 		gridIndices->VTable0x08(1, 1);
 	}
 
-	FUN_inline_SetIndices(m_gridMesh, gridIndices);
-	FUN_inline_SetNumPrims(m_gridMesh, primCount);
-	FUN_inline_SetNumVertices(m_gridMesh, vertexCount);
-	FUN_inline_SetMaterial(m_gridMesh, m_material);
-	FUN_inline_ResetLayers(&m_gridMesh->m_layers, 2);
-	FUN_inline_AddLayer(&m_gridMesh->m_layers, 0, m_texture0, 0, 3);
+	m_gridMesh->FUN_inline_SetIndices(gridIndices);
+	m_gridMesh->FUN_inline_SetNumPrims(primCount);
+	m_gridMesh->FUN_inline_SetNumVertices(vertexCount);
+	m_gridMesh->FUN_inline_SetMaterial(m_material);
+	m_gridMesh->m_layers.FUN_inline_Reset(2);
+	m_gridMesh->m_layers.FUN_inline_AddLayer(0, m_texture0, 0, 3);
 	if (m_texture1 != -1) {
-		FUN_inline_AddLayer(&m_gridMesh->m_layers, 4, m_texture1, 1, 3);
+		m_gridMesh->m_layers.FUN_inline_AddLayer(4, m_texture1, 1, 3);
 	}
 
 	// One grid per curve segment.
@@ -332,7 +281,7 @@ void cWaterCourse::FUN_004a2f10()
 		seg->FUN_00500f30(1, i, 0, m_desc.m_rippleBuild * 0.05f);
 	}
 
-	FUN_inline_SetVertices(m_gridMesh, (cVertexBufferView*) m_segments[0].m_vertices);
+	m_gridMesh->FUN_inline_SetVertices((cVertexBufferView*) m_segments[0].m_vertices);
 	g_waterRenderer->VTable0x48(m_gridMesh);
 }
 
