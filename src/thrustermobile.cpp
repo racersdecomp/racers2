@@ -29,15 +29,21 @@ cThrusterMobile::~cThrusterMobile()
 // Creates the two thruster steam points (first time only), puts the object into the "always
 // update" state, and on the first call adds the thruster flares at THRUSTERPOS01/02 and the
 // engine flare at FLAREPOS01 (positions come from the model's meshes of those names).
-static inline sQuat FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
-{
-	sQuat q;
-	q.m_z = p_z; // z first, like the cross product (the original stores and copies z before x, y)
-	q.m_x = p_x;
-	q.m_y = p_y;
-	q.m_w = p_w;
-	return q;
-}
+struct sThrVec3 : public sVec3 {
+	sThrVec3(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+struct sThrQuat : public sQuat {
+	sThrQuat(const sVec3& p_v, float p_w)
+	{
+		*(sVec3*) this = p_v;
+		m_w = p_w;
+	}
+};
 
 // FUNCTION: LEGORACERS2 0x451d80
 void cThrusterMobile::FUN_004a2f10()
@@ -54,7 +60,7 @@ void cThrusterMobile::FUN_004a2f10()
 		desc.m_unk0x5c = 0.75f;
 		desc.m_unk0x74 = 1.0f;
 		desc.m_unk0x70 = 0.5f;
-		desc.m_rot = FUN_inline_Quat(0.0f, 0.0f, 0.0f, 1.0f);
+		desc.m_rot = sThrQuat(sThrVec3(0.0f, 0.0f, 0.0f), 1.0f);
 		m_unk0x184 = new cSteamPoint((sObjectDesc*) &desc);
 		m_unk0x184->FUN_004a2f10();
 		m_unk0x188 = new cSteamPoint((sObjectDesc*) &desc);

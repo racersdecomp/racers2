@@ -373,6 +373,24 @@ void cUnk0x53180c::FUN_00447c60(float p_a)
 	m_unk0x1fc = p_a + m_unk0x1fc;
 }
 
+// Constant temporaries (file-local): an identity rotation is a vector temporary copied into the
+// quaternion, then w (see skelbone.cpp).
+struct sBotVec3 : public sVec3 {
+	sBotVec3(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+struct sBotQuat : public sQuat {
+	sBotQuat(const sVec3& p_v, float p_w)
+	{
+		*(sVec3*) this = p_v;
+		m_w = p_w;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x447c80
 void cUnk0x53180c::FUN_00447c80(float p_a)
 {
@@ -397,7 +415,7 @@ void cUnk0x53180c::FUN_00447c80(float p_a)
 			f = m_unk0x200 - f;
 			m_unk0x200 = f;
 			if (f < 0.0f) {
-				(sQuat&) m_unk0x13c = FUN_inline_Quat(0.0f, 0.0f, 0.0f, 1.0f);
+				(sQuat&) m_unk0x13c = sBotQuat(sBotVec3(0.0f, 0.0f, 0.0f), 1.0f);
 				m_unk0x200 = 0.0f;
 			}
 		}
