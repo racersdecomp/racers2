@@ -74,17 +74,6 @@ struct sMobileDescInit {
 	unsigned int m_mobileFlags; // 0xec
 };
 
-// A weapon / pickup description (0x481050, 0x481210, 0x481760, 0x485ae0): the mobile description is built
-// as a temporary (plain sFileName model: built after the names), copied into the global, then the name is
-// replaced ("Weapon slizer"). Users cast the address to sGeneralMobileDesc*.
-// SIZE 0xf0
-struct sWeaponDescInit : public sMobileDescInit {
-	sWeaponDescInit(const sMobileDescInit& p_desc, const char* p_name) : sMobileDescInit(p_desc)
-	{
-		m_head.m_name = sName24(p_name);
-	}
-};
-
 // The mobile flags word (description + 0xec) as bit fields: bit 0 from the caller, the rest cleared. A global
 // built directly from sMobileDescBitsInit gets the read-modify-write sequence of the original (0x44e6b0:
 // `and al,0xfe; xor eax,1; and al,0xfd; and eax,3`; 0x489090 the same without the xor).
@@ -114,27 +103,6 @@ struct sMobileDescBitsInit {
 	sMobilePlaceInit m_place;       // 0x34
 	sFileName m_model;              // 0x6c
 	sDescMobileFlags m_mobileFlags; // 0xec
-};
-
-// A cSpinner description (spinner.h sSpinnerDesc layout) stored straight into a global (0x4835e0): the head is
-// copied from a temporary, the two vectors from inline-built temporaries, the floats as immediates.
-// SIZE 0x60
-struct sSpinnerDescInit {
-	sSpinnerDescInit(const sObjectDescHeader& p_head, const sVec3& p_axis, float p_speed, const sVec3& p_direction,
-		float p_range, float p_moveSpeed, float p_start)
-		: m_head(p_head), m_axis(p_axis), m_speed(p_speed), m_direction(p_direction), m_range(p_range),
-		  m_moveSpeed(p_moveSpeed), m_start(p_start)
-	{
-	}
-
-	sObjectDescHeader m_head; // 0x00
-	sVec3 m_axis;             // 0x34
-	float m_speed;            // 0x40
-	sVec3 m_direction;        // 0x44
-	float m_range;            // 0x50
-	float m_moveSpeed;        // 0x54
-	float m_start;            // 0x58
-	int m_unk0x5c;            // 0x5c (not set by the initialiser)
 };
 
 // SIZE 0x1f0 (the layout of sMiniFigBodyDesc: the mobile description, the "bsb" and the "skn" names)

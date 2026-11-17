@@ -4,6 +4,7 @@
 #include "random.h"
 #include "stubs.h"
 #include "unk679e34.h"
+#include "weapondesc.h"
 
 #include <stdlib.h>
 #include <string.h>

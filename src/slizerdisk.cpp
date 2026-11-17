@@ -7,6 +7,7 @@ static const float c_pi = 3.1415927f;
 
 #include "engineconsts.h"
 #include "maths.h"
+#include "weapondesc.h"
 
 #include <math.h>
 

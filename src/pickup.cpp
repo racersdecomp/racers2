@@ -3,6 +3,7 @@
 #include "pickup.h"
 
 #include "gamestatics.h"
+#include "weapondesc.h"
 
 // Static initialisers: 0x481030 (2 pi, maths.h), 0x481050 and 0x481210 (the descriptions below).
 
@@ -11,13 +12,13 @@ const float g_unk0x533498 = 5.0f;
 
 
 // GLOBAL: LEGORACERS2 0x572fc0
-sPickupDesc g_unk0x572fc0 = sPickupDesc(sMobileDescInit(sObjectDescHeader(10, sName24("NoName"), sName24(g_unk0x553888)),
+sWeaponDescInit g_unk0x572fc0 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(10, sName24("NoName"), sName24(g_unk0x553888)),
 	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\models\\pickups\\pickup.md2"), 0), "Weapon slizer");
 
 // GLOBAL: LEGORACERS2 0x5730b0
-sPickupDesc g_unk0x5730b0 = sPickupDesc(sMobileDescInit(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)),
+sWeaponDescInit g_unk0x5730b0 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)),
 	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\pickups\\pickup.md2"), 1), "Weapon slizer");

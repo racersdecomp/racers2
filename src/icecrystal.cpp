@@ -15,6 +15,7 @@ extern float g_unk0x5790cc;
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "bergai.h"
+#include "weapondesc.h"
 
 inline sVec3* cWeaponOwner::FUN_0043e9b0() { return (sVec3*) ((cBergAIObject*) this)->FUN_0043e9b0(); }
 inline sVec3* cWeaponOwner::FUN_0043e9c0() { return (sVec3*) ((cBergAIObject*) this)->FUN_0043e9c0(); }

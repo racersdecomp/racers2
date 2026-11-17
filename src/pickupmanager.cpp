@@ -25,6 +25,7 @@ static const float c_pickupPi = 3.1415927f;
 #include "rendergroupcache.h"
 #include "maths.h"
 #include "camera.h"
+#include "weapondesc.h"
 #include <math.h>
 #include <string.h>
 inline void cPickupItem::FUN_004814f0() { ((cPickup*) this)->FUN_004814f0(); }

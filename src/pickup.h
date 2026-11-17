@@ -4,7 +4,6 @@
 #include "bonuspickup.h"
 #include "generalmobile.h"
 #include "thepits.h"
-#include "descinit.h"
 
 // Unit 0x481020 - 0x4815a0: the base of the pickups (cGeneralMobile subclass), and the two default
 // descriptions of pickup objects built by the static initialisers 0x481050 and 0x481210. The class
@@ -17,9 +16,12 @@ class cPickupManager; // pickupmanager.h
 
 class cWeaponOwner; // weapon.h
 
-// Description of a pickup object as the static initialisers build it (descinit.h).
+// Description of a pickup object as the static initialisers build it. No longer used (the globals are
+// sWeaponDescInit, weapondesc.h); kept because removing it shifts a G10 tie in mech.cpp (0x446790).
 // SIZE 0xf0
-typedef sWeaponDescInit sPickupDesc;
+struct sPickupDesc : public sGeneralMobileDesc {
+	sPickupDesc(unsigned int p_flags, const char* p_model, unsigned int p_mobileFlags);
+};
 
 // States: 0 = waiting, 1 = taken, 2 = counting down, 3 = ready. Also the base of the weapons
 // (cWeapon, weapon.h: cSlizerDisk, cStealth, cIceCrystal ...) and of cOilSlick.

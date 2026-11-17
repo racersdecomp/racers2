@@ -89,7 +89,7 @@ public:
 };
 
 // Static descriptions (constructed at start-up by 0x4835e0, 0x4836e0 and 0x483880; descinit.h types):
-// the spinner (0x573a80, sSpinnerDescInit), the drill (0x573eb8) and the weapon itself (0x573fb0).
+// the spinner (0x573a80, sSpinnerDescInit, weapondesc.h), the drill (0x573eb8) and the weapon itself (0x573fb0).
 
 // Helpers of the update (0x484a60): velocity = momentum * scale (the scale stays on the FPU stack), and
 // a matrix column from three by-value floats (the original copies the columns through the FPU).
