@@ -88,12 +88,13 @@ int cPauseDetector::VTable0x18(float p_dt)
 			player = local;
 		}
 		else if (!found) {
-			return 0;
+			goto done;
 		}
 
 		g_unk0x679f88.FUN_004bb760((int) player);
 		result = 1;
 	}
+done:
 	return result;
 }
 

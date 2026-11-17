@@ -229,7 +229,8 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	}
 
 	cUnk0x54* camera = (cUnk0x54*) ((char*) g_unk0x679ef0 + 0x58);
-	VTable0x03c(camera->GetPos(), 1000.0f, 0, lightColour);
+	sVec3* eye = camera->GetPos();
+	VTable0x03c(eye, 1000.0f, 0, lightColour);
 
 	if (IsHardwareTnL() == 0) {
 		float intensity = FUN_004bf860();
