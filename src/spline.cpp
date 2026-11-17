@@ -672,7 +672,10 @@ float cSpline::FUN_004d1aa0(int p_index, float p_t, float p_t0, int p_store)
 	sVec3 pos;
 	if (point->m_flags & 1) {
 		// A straight segment.
-		pos = other->m_pos;
+		// Copied per component: `other` is then not forwarded into this arm (the original computes it before the flag test).
+		pos.m_x = other->m_pos.m_x;
+		pos.m_y = other->m_pos.m_y;
+		pos.m_z = other->m_pos.m_z;
 		pos -= delta;
 		pos *= p_t;
 		float length = (float) sqrt(pos.m_y * pos.m_y + (pos.m_z * pos.m_z + pos.m_x * pos.m_x));
