@@ -893,6 +893,112 @@ int sHullTriangle::FUN_0050cba0(cUnk0x505300* p_box, float* p_axis, float* p_dep
 	return 1;
 }
 
+inline sContact* FUN_inline_AddVert(sHullHits* p_h, sHullVertex* p_v)
+{
+	if (p_h->FUN_0050bc00(p_v) >= 0) {
+		return 0;
+	}
+	if (p_h->FUN_0050bbd0(p_v) >= 0) {
+		return 0;
+	}
+	if (p_h->FUN_0050ca30(p_v) >= 0) {
+		return 0;
+	}
+	int n = p_h->m_numB;
+	if (n >= 0x20) {
+		return 0;
+	}
+	int slot = n;
+	if (p_h->m_unk0x2c0[1] >= 0) {
+		slot = p_h->m_unk0x2c0[1];
+		p_h->m_unk0x2c0[1] = (int) p_h->m_verts[slot];
+	}
+	p_h->m_numB = n + 1;
+	p_h->m_verts[slot] = p_v;
+	return &p_h->m_recsB[slot];
+}
+
+inline sContact* FUN_inline_AddEdgeOf(sHullHits* p_h, sHullVertex* p_a, sHullVertex* p_b, sHullTriangle* p_tri)
+{
+	int known = p_h->FUN_0050bef0(p_a, p_b);
+	if (p_tri == 0) {
+		if (known >= 0) {
+			return 0;
+		}
+		if (p_h->FUN_0050bea0(p_a, p_b) >= 0) {
+			return 0;
+		}
+		int n = p_h->m_numC;
+		if (n >= 0x20) {
+			return 0;
+		}
+		int idx = n;
+		if (p_h->m_unk0x2c0[0] >= 0) {
+			idx = p_h->m_unk0x2c0[0];
+			p_h->m_unk0x2c0[0] = (int) p_h->m_edges[idx].m_a;
+		}
+		p_h->m_numC = n + 1;
+		p_h->m_edges[idx].m_a = p_a;
+		p_h->m_edges[idx].m_b = p_b;
+		p_h->FUN_0050bf30(p_a, p_b);
+		return &p_h->m_recsC[idx];
+	}
+	if (p_h->FUN_0050bea0(p_a, p_b) >= 0) {
+		return 0;
+	}
+	if (known >= 0) {
+		p_h->m_edges[known].m_d = p_tri;
+		return 0;
+	}
+	int n = p_h->m_numC;
+	if (n >= 0x20) {
+		return 0;
+	}
+	int idx = n;
+	if (p_h->m_unk0x2c0[0] >= 0) {
+		idx = p_h->m_unk0x2c0[0];
+		p_h->m_unk0x2c0[0] = (int) p_h->m_edges[idx].m_a;
+	}
+	p_h->m_numC = n + 1;
+	p_h->m_edges[idx].m_a = p_a;
+	p_h->m_edges[idx].m_b = p_b;
+	p_h->m_edges[idx].m_c = p_tri;
+	p_h->m_edges[idx].m_d = 0;
+	p_h->FUN_0050bf30(p_a, p_b);
+	return &p_h->m_recsC[idx];
+}
+
+inline float FUN_inline_AbsRef(const float& p_x)
+{
+	int bits = *(int*) &p_x;
+	bits &= 0x7fffffff;
+	return *(float*) &bits;
+}
+
+inline float FUN_inline_AbsVal(float p_x)
+{
+	int bits = *(int*) &p_x;
+	bits &= 0x7fffffff;
+	return *(float*) &bits;
+}
+
+inline float FUN_inline_SubDot(sVec3 p_a, const sVec3& p_b, const sVec3& p_n)
+{
+	return (p_a.m_x - p_b.m_x) * p_n.m_x + (p_a.m_y - p_b.m_y) * p_n.m_y + (p_a.m_z - p_b.m_z) * p_n.m_z;
+}
+
+inline void FUN_inline_AddScaled(sVec3& p_d, const sVec3& p_v, float p_s)
+{
+	p_d.m_x = p_v.m_x * p_s + p_d.m_x;
+	p_d.m_y = p_v.m_y * p_s + p_d.m_y;
+	p_d.m_z = p_v.m_z * p_s + p_d.m_z;
+}
+
+inline void FUN_inline_Between(sHullVertex* p_out, sHullVertex* p_a, sHullVertex* p_b, float p_t)
+{
+	p_out->FUN_0050c9b0(p_a, p_b, p_t);
+}
+
 // A box against one triangle: adds the feature the box rests on (the face, a corner or an edge).
 // FUNCTION: LEGORACERS2 0x50c410
 int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
@@ -912,16 +1018,7 @@ int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
 		if (hits->m_numA < 0x10) {
 			hits->FUN_0050cad0(this);
 			if (hits->FUN_0050ca70(&m_normal) < 0) {
-				int slot = hits->m_numA;
-				int head = hits->m_unk0x2c0[2];
-				int idx = slot;
-				if (head >= 0) {
-					idx = head;
-					hits->m_unk0x2c0[2] = (int) hits->m_tris[idx];
-				}
-				hits->m_numA = slot + 1;
-				hits->m_tris[idx] = this;
-				sContact* rec = &hits->m_recsA[idx];
+				sContact* rec = FUN_inline_AddTri(hits, this);
 				if (rec != 0) {
 					box->FUN_005054d0((float*) &axis, (float*) rec);
 					rec->m_unk0x24 = depth;
@@ -942,25 +1039,14 @@ int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
 	case 2:
 	case 3: {
 		sHullVertex* v = FUN_0050c390((float*) &axis);
-		if (hits->FUN_0050bc00(v) < 0 && hits->FUN_0050bbd0(v) < 0 && hits->FUN_0050ca30(v) < 0 && hits->m_numB < 0x20) {
-			int slot = hits->m_numB;
-			int head = hits->m_unk0x2c0[1];
-			int idx = slot;
-			if (head >= 0) {
-				idx = head;
-				hits->m_unk0x2c0[1] = (int) hits->m_verts[idx];
-			}
-			hits->m_numB = slot + 1;
-			hits->m_verts[idx] = v;
-			sContact* rec = &hits->m_recsB[idx];
-			if (rec != 0) {
-				rec->m_unk0x00 = v->m_unk0x00;
-				rec->m_unk0x0c = axis;
-				FUN_inline_SetTriangle(rec, this);
-				rec->m_unk0x18 = rec->m_unk0x0c;
-				rec->m_unk0x24 = box->FUN_00506cf0((float*) rec, (float*) &rec->m_unk0x0c);
-				return 1;
-			}
+		sContact* rec = FUN_inline_AddVert(hits, v);
+		if (rec != 0) {
+			rec->m_unk0x00 = v->m_unk0x00;
+			rec->m_unk0x0c = axis;
+			FUN_inline_SetTriangle(rec, this);
+			rec->m_unk0x18 = rec->m_unk0x0c;
+			rec->m_unk0x24 = box->FUN_00506cf0((float*) rec, (float*) &rec->m_unk0x0c);
+			return 1;
 		}
 		break;
 	}
@@ -984,63 +1070,9 @@ int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
 		kind -= 4;
 		int axisIdx = kind / 3;
 		int k = kind - axisIdx * 3;
-		sHullVertex* va = m_verts[first[k]];
 		sHullVertex* vb = m_verts[second[k]];
-		int known = hits->FUN_0050bef0(vb, va);
-		sContact* rec;
-		sUnk0x5071c0* edge;
-		int idx;
-		if (this == 0) {
-			if (known >= 0) {
-				return 0;
-			}
-			if (hits->FUN_0050bea0(vb, va) >= 0) {
-				return 0;
-			}
-			int n = hits->m_numC;
-			if (n >= 0x20) {
-				return 0;
-			}
-			int head = hits->m_unk0x2c0[0];
-			idx = n;
-			if (head >= 0) {
-				idx = head;
-				hits->m_unk0x2c0[0] = (int) hits->m_edges[idx].m_a;
-			}
-			hits->m_numC = n + 1;
-			edge = &hits->m_edges[idx];
-			edge->m_a = vb;
-			edge->m_b = va;
-			hits->FUN_0050bf30(vb, va);
-			rec = &hits->m_recsC[idx];
-		} else {
-			if (hits->FUN_0050bea0(vb, va) >= 0) {
-				return 0;
-			}
-			if (known >= 0) {
-				hits->m_edges[known].m_d = this;
-				return 0;
-			}
-			int n = hits->m_numC;
-			if (n >= 0x20) {
-				return 0;
-			}
-			int head = hits->m_unk0x2c0[0];
-			idx = n;
-			if (head >= 0) {
-				idx = head;
-				hits->m_unk0x2c0[0] = (int) hits->m_edges[idx].m_a;
-			}
-			hits->m_numC = n + 1;
-			edge = &hits->m_edges[idx];
-			edge->m_a = vb;
-			edge->m_b = va;
-			edge->m_c = this;
-			edge->m_d = 0;
-			hits->FUN_0050bf30(vb, va);
-			rec = &hits->m_recsC[idx];
-		}
-
+		sHullVertex* va = m_verts[first[k]];
+		sContact* rec = FUN_inline_AddEdgeOf(hits, vb, va, this);
 		if (rec != 0) {
 			sVec3 corner;
 			box->FUN_005054d0((float*) &axis, (float*) &corner);
@@ -1049,10 +1081,12 @@ int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
 			cr.m_z = axis.m_x * A[1] - axis.m_y * A[0];
 			cr.m_x = axis.m_y * A[2] - axis.m_z * A[1];
 			cr.m_y = axis.m_z * A[0] - axis.m_x * A[2];
+			// The sums keep the x, y, z order: written z, y, x (+2.9 match) the race diverged by one ulp at frame 1404
+			// (rtgate / bisect on 0x50c410, notes/workers/b104.md session 2).
 			float cornerDot = corner.m_x * cr.m_x + corner.m_y * cr.m_y + corner.m_z * cr.m_z;
 			float denom = (va->m_unk0x00.m_x - vb->m_unk0x00.m_x) * cr.m_x + (va->m_unk0x00.m_y - vb->m_unk0x00.m_y) * cr.m_y +
 						  (va->m_unk0x00.m_z - vb->m_unk0x00.m_z) * cr.m_z;
-			if (FUN_inline_AbsBits(denom) < 0.0000001f) {
+			if (FUN_inline_AbsRef(denom) < 0.0000001f) {
 				hits->FUN_0050bc30(rec - hits->m_recsC);
 				return 0;
 			}
