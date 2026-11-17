@@ -82,7 +82,7 @@ def main():
     uv = collections.defaultdict(collections.Counter)
     for r in pairs:
         u = X[r["pc"]].get("unit")
-        if u and P[r["ps2"]].get("bind") != "multidef":
+        if u and not u.startswith("stubs") and P[r["ps2"]].get("bind") != "multidef":
             uv[u][P[r["ps2"]]["file"]] += 1
     nfunc = collections.Counter(f.get("unit") for f in X.values() if f.get("unit"))
     units = []

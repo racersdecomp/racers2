@@ -143,16 +143,41 @@ class M:
             for u, v in c.items():
                 if u is not None:
                     allv[u][f] += v
+        share = collections.defaultdict(list)
         for f, c in self.unit_votes.items():
             c = {u: v for u, v in c.items() if u is not None}
             if not c:
                 continue
             u, v = max(c.items(), key=lambda t: t[1])
             tot = sum(c.values())
-            fu = allv[u]
-            if v >= 0.7 * tot and max(fu.items(), key=lambda t: t[1])[0] == f:
-                self.file_unit[f] = u
-                self.unit_file[u] = f
+            if v >= 0.7 * tot and v >= 1:
+                share[u].append(f)
+        # a units.txt range can hold several original files (units without the maths header are not split
+        # there): order the files by their matched PC addresses and split the range between them
+        self.file_rng = {}
+        for u, fs in share.items():
+            s0, e0 = self.units[u]
+            if len(fs) == 1:
+                self.file_unit[fs[0]] = u
+                self.file_rng[fs[0]] = (s0, e0)
+                continue
+            spans = []
+            for f in fs:
+                xs = sorted(x for p, (x, st, ev) in self.mp.items() if self.P[p]["file"] == f and s0 <= x < e0
+                            and self.P[p].get("bind") != "multidef")
+                if xs:
+                    spans.append((xs[len(xs) // 2], xs[0], xs[-1], f))
+            spans.sort()
+            for k, (med, lo, hi, f) in enumerate(spans):
+                a = s0 if k == 0 else spans[k - 1][2] + 1
+                b = e0 if k == len(spans) - 1 else spans[k + 1][1]
+                if a < b:
+                    self.file_unit[f] = u
+                    self.file_rng[f] = (a, b)
+
+    def in_file(self, f, x):
+        r = self.file_rng.get(f)
+        return r is None or r[0] <= x < r[1]
 
     def refresh_units(self):
         self.unit_votes = collections.defaultdict(collections.Counter, self.unit_votes)
@@ -366,8 +391,7 @@ class M:
     def unit_ok(self, p, x):
         if self.P[p].get("bind") == "multidef":
             return True
-        u = self.file_unit.get(self.P[p]["file"])
-        return u is None or self.unit_of(x) == u
+        return self.in_file(self.P[p]["file"], x)
 
     # ---------------- O: order alignment
     def stage_order(self, thr=1.0):
@@ -375,7 +399,7 @@ class M:
         for f, u in self.file_unit.items():
             ps = sorted(a2 for a2 in self.pgame if self.P[a2]["file"] == f and self.P[a2].get("bind") != "multidef"
                         and not self.P[a2]["name"].startswith("__sinit_"))
-            s0, e0 = self.units[u]
+            s0, e0 = self.file_rng[f]
             xs = sorted(a2 for a2 in self.xok if s0 <= a2 < e0)
             # anchors: matched pairs inside this file/unit, monotone subsequence
             anc = [(i, xs.index(self.mp[p][0])) for i, p in enumerate(ps)
@@ -411,7 +435,7 @@ def finalize(m):
     # order consistency per file/unit
     inorder = set()
     for f, u in m.file_unit.items():
-        s0, e0 = m.units[u]
+        s0, e0 = m.file_rng[f]
         l = sorted((p, x) for p, (x, st, ev) in m.mp.items()
                    if m.P[p]["file"] == f and s0 <= x < e0 and m.P[p].get("bind") != "multidef"
                    and not m.P[p]["name"].startswith("__sinit_"))
@@ -548,7 +572,7 @@ def main():
         return
     out = dict(pairs=[dict(ps2=p, pc=x, stage=st, ev=ev, band=b, sim=s)
                       for p, (x, st, ev, b, s) in sorted(fin.items())],
-               file_unit={f: "%x-%x" % m.units[u] for f, u in m.file_unit.items()},
+               file_unit={f: "%x-%x" % m.file_rng[f] for f in m.file_unit},
                vtpair={c: "%x" % x for c, x in m.vtpair.items()},
                vtinfo={c: list(t) for c, t in m.vtinfo.items()},
                log=log, mu=m.mu, sigma=m.sigma)
