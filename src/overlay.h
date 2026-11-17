@@ -70,8 +70,14 @@ struct sOverlayRenderState {
 
 // Description of a sprite; also the quad passed to the renderer.
 // SIZE 0x54
+struct sOverlaySpriteMat {
+	sOverlaySpriteMat() : m_color(0xffffffff), m_texture(0) {}
+	unsigned int m_color;
+	int m_texture;
+};
+
 struct sOverlaySpriteDesc {
-	sOverlaySpriteDesc() : m_color(0xffffffff), m_texture(0)
+	sOverlaySpriteDesc()
 	{
 		m_unk0x40 = 0;
 		m_unk0x44 = 0;
@@ -87,8 +93,7 @@ struct sOverlaySpriteDesc {
 	sVec2 m_clip[2];        // 0x10 drawn only when m_rect overlaps this
 	float m_tileW;          // 0x20 tile size for m_mode 2
 	float m_tileH;          // 0x24
-	unsigned int m_color;   // 0x28 ARGB, alpha at 0x2b
-	int m_texture;          // 0x2c the low 16 bits go to the render state
+	sOverlaySpriteMat m_mat; // 0x28
 	sVec2 m_uv[2];          // 0x30
 	float m_unk0x40;        // 0x40: rotation angle
 	int m_unk0x44;          // 0x44

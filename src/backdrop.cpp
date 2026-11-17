@@ -73,7 +73,7 @@ void cBackdrop::FUN_00426820(float p_dt)
 				int alpha = FUN_inline_FloatToInt(p_dt);
 				int base = m_previous * 4 + 0xe9;
 				for (int i = 0; i < 4; i++) {
-					*(sSpriteTexEntry*) &m_sprites[i + 4]->m_desc.m_texture = table->m_entries[base + i];
+					*(sSpriteTexEntry*) &m_sprites[i + 4]->m_desc.m_mat.m_texture = table->m_entries[base + i];
 					m_sprites[i + 4]->FUN_004b3050(alpha);
 					m_sprites[i + 4]->FUN_004b2e20(1);
 				}
@@ -94,7 +94,7 @@ void cBackdrop::FUN_00426820(float p_dt)
 				int alpha = FUN_inline_FloatToInt(p_dt);
 				int base = m_current * 4 + 0xe9;
 				for (int i = 0; i < 4; i++) {
-					*(sSpriteTexEntry*) &m_sprites[i + 0]->m_desc.m_texture = table->m_entries[base + i];
+					*(sSpriteTexEntry*) &m_sprites[i + 0]->m_desc.m_mat.m_texture = table->m_entries[base + i];
 					m_sprites[i + 0]->FUN_004b3050(alpha);
 					m_sprites[i + 0]->FUN_004b2e20(1);
 				}

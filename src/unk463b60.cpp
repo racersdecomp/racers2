@@ -224,10 +224,10 @@ void cCharBuilder::FUN_00463f40(int p_font)
 	m_unk0x2784->FUN_004b3e10(6);
 	m_unk0x2784->FUN_004b3e50(0.6857143f);
 	sOverlaySpriteDesc spriteDesc;
-	*(sColor*) &spriteDesc.m_color = sColor(0xff, 0xff, 0xff, 0xff);
+	*(sColor*) &spriteDesc.m_mat.m_color = sColor(0xff, 0xff, 0xff, 0xff);
 	spriteDesc.m_rect[0] = sVec2(0.0f, 0.0f);
 	spriteDesc.m_rect[1] = sVec2(0.25f, c_unk0x5326b8 * 0.25f);
-	spriteDesc.m_texture = -1;
+	spriteDesc.m_mat.m_texture = -1;
 	m_unk0x275c = g_overlayManager.FUN_004b33b0(&spriteDesc);
 	m_unk0x2760 = g_overlayManager.FUN_004b33b0(&spriteDesc);
 	m_unk0x275c->FUN_004b3070(6);
