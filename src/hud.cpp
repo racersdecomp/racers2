@@ -2402,12 +2402,6 @@ void cHudArrow::FUN_004aa790()
 	}
 }
 
-// Bit 3 of a mesh's flag word (0x433400).
-struct sHudMeshBits {
-	unsigned short m_lo : 3;
-	unsigned short m_bit3 : 1;
-};
-
 // FUNCTION: LEGORACERS2 0x433400
 void cHudArrow::FUN_00433400(int p_a)
 {
@@ -2418,7 +2412,7 @@ void cHudArrow::FUN_00433400(int p_a)
 		sModelMesh* meshes = group->m_meshes;
 		int n = group->m_numMeshes;
 		for (int j = 0; j < n; j++) {
-			((sHudMeshBits*) &meshes[j].m_unk0x06)->m_bit3 = (p_a == 0);
+			((sHudMeshFlags*) &meshes[j].m_unk0x06)->m_unk3 = (p_a == 0);
 			meshes[j].FUN_inline_SetMaterial(m_unk0x18c);
 		}
 	}

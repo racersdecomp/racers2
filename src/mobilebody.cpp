@@ -506,14 +506,12 @@ sQuat* cMobileBody::FUN_004a7040()
 // FUNCTION: LEGORACERS2 0x4a70c0
 void cMobileBody::FUN_004a70c0(const sVec3* p_pos)
 {
-	m_unk0x7c = *p_pos;
-	sVec3* parentPos = m_unk0xa4->GetPos();
-	m_unk0x7c.m_x = m_unk0x7c.m_x - parentPos->m_x;
-	m_unk0x7c.m_y = m_unk0x7c.m_y - parentPos->m_y;
-	m_unk0x7c.m_z = m_unk0x7c.m_z - parentPos->m_z;
+	sVec3* pos = &m_unk0x7c;
+	*pos = *p_pos;
+	*pos -= *m_unk0xa4->GetPos();
 	sMatrix33 parentMatrix;
 	parentMatrix.FUN_004a4d30(m_unk0xa4->GetRot());
-	m_unk0x7c.FUN_004a4e50(parentMatrix);
+	pos->FUN_004a4e50(parentMatrix);
 }
 
 // FUNCTION: LEGORACERS2 0x4a7130
