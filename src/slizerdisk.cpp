@@ -854,11 +854,22 @@ void cDiskSensor::FUN_004a2f10()
 	m_flags = (m_flags & 0xffe03fff) | 0x2000;
 }
 
-inline void FUN_inline_Perp(sVec3* p_out, const sVec3* p_v, float p_zero)
+// v * s by value (orig 0x48d8d0: x and y to stack temporaries, z kept on the FPU for the -=).
+static inline sVec3 FUN_inline_DiskScaled(const sVec3& p_v, float p_s)
 {
-	p_out->m_z = p_v->m_x - p_zero;
-	p_out->m_x = p_zero - p_v->m_z;
-	p_out->m_y = 0.0f;
+	sVec3 r;
+	r.m_x = p_v.m_x * p_s;
+	r.m_y = p_v.m_y * p_s;
+	r.m_z = p_v.m_z * p_s;
+	return r;
+}
+
+// d += v * s (b49 b; s = 2 gives `fld; fadd st,st; fadd [d]`).
+static inline void FUN_inline_DiskAddScaled(sVec3& p_d, const sVec3& p_v, float p_s)
+{
+	p_d.m_x += p_v.m_x * p_s;
+	p_d.m_y += p_v.m_y * p_s;
+	p_d.m_z += p_v.m_z * p_s;
 }
 
 // FUNCTION: LEGORACERS2 0x48d8d0
@@ -866,18 +877,14 @@ void cDiskSensor::FUN_0048d8d0(const sVec3* p_pos, const sVec3* p_dir, const sVe
 {
 	sVec3C up(0.0f, 1.0f, 0.0f);
 	sVec3 w;
-	FUN_inline_Perp(&w, p_vel, g_unk0x52f2f0);
+	w.FUN_inline_Cross(*p_vel, up); // vel x up: the pooled 0.0 the original subtracts (X14 / L3n)
 	w.FUN_004a4c80();
-	m_unk0x194 = *p_dir;
 	float d = (w.m_z * p_dir->m_z) + (w.m_y * p_dir->m_y) + (w.m_x * p_dir->m_x);
-	sVec3 s = w;
-	s *= d;
-	m_unk0x194 -= s;
+	m_unk0x194 = *p_dir;
+	m_unk0x194 -= FUN_inline_DiskScaled(w, d);
 	m_unk0x194.FUN_004a4c80();
 	m_pos = *p_pos;
-	sVec3 t = m_unk0x194;
-	t *= 2.0f;
-	m_pos += t;
+	FUN_inline_DiskAddScaled(m_pos, m_unk0x194, 2.0f);
 	m_rot.FUN_004a5b90(up, m_unk0x194);
 	FUN_0048d830();
 }

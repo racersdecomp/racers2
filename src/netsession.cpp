@@ -281,11 +281,8 @@ found:
 		m_playerGone(player->m_playerId, latest);
 	}
 
-	if (i < m_numPlayers - 1) {
-		do {
-			i++;
-			m_players[i - 1] = m_players[i];
-		} while (i < m_numPlayers - 1);
+	for (int j = i; j < m_numPlayers - 1; j++) {
+		m_players[j] = m_players[j + 1];
 	}
 	m_numPlayers--;
 }
