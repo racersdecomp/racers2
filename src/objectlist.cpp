@@ -52,7 +52,6 @@ int g_unk0x578c10 = 0;
 // FUNCTION: LEGORACERS2 0x4a2dd0
 cObjectList* cObjectList::FUN_004a2dd0()
 {
-	// GLOBAL: LEGORACERS2 0x578be8
 	static cObjectList g_objectListInstance;
 	return &g_objectListInstance;
 }

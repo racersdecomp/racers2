@@ -595,7 +595,7 @@ class ExprParser:
             if self.t[k].kind != "p" or x not in BINARY_PREC:
                 break
             p = BINARY_PREC[x]
-            if p < minp or (p == minp and x not in RIGHT_ASSOC):
+            if p < minp:
                 break
             if p == 1 and minp > 0:
                 break

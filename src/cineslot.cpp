@@ -424,21 +424,16 @@ int sCineSlot::FUN_0045d0a0(float p_dt)
 int sCineSlot::FUN_0045d160(float p_dt)
 {
 	sVec3 a = *m_entry.m_unk0x14->VTable0x14();
-	sVec3* p = m_entry.m_unk0x4c->FUN_0045db10(m_unk0x80 * m_unk0x78);
-	sVec3 b = *p;
+	sVec3 b = *m_entry.m_unk0x4c->FUN_0045db10(m_unk0x80 * m_unk0x78);
 	sVec3 d = b;
 	d -= a;
 	d.FUN_004a4c80();
-	float f = m_unk0x18;
-	sVec3 from;
-	from.m_x = f * d.m_x + a.m_x;
-	from.m_y = d.m_y * f + a.m_y;
-	from.m_z = d.m_z * f + a.m_z;
-	sVec3 up;
-	up.m_x = 0;
-	up.m_y = 1.0f;
-	up.m_z = 0;
-	m_unk0x04->FUN_004bb120(&from, &b, &up);
+	// match-only: f is first referenced after d.m_x, so the x product loads f first and y / z load d first (X16).
+	float f;
+	a.m_x = d.m_x * (f = m_unk0x18) + a.m_x;
+	a.m_y = d.m_y * f + a.m_y;
+	a.m_z = d.m_z * f + a.m_z;
+	m_unk0x04->FUN_004bb120(&a, &b, &sVec3C(0.0f, 1.0f, 0.0f));
 	FUN_inline_SetFov(m_unk0x04, m_unk0x0c);
 	return FUN_0045cad0(p_dt);
 }
@@ -454,28 +449,23 @@ int sCineSlot::FUN_0045d280(float p_dt)
 {
 	FUN_0045d480(p_dt);
 	sVec3 pos;
-	if (m_entry.m_unk0x50->VTable0x54() == 0) {
+	if (m_entry.m_unk0x50->VTable0x54() != 0) {
+		m_unk0xf4 = m_entry.m_unk0x50->FUN_0045b660(&m_unk0x94) * m_unk0xfc;
+		float t = (m_unk0xf4 - m_unk0xf8) * p_dt;
+		t = t + t + m_unk0xf8;
+		m_unk0xf8 = t;
+		int unused;
+		m_entry.m_unk0x48->FUN_0045dc70(&pos, t, &unused);
+	}
+	else {
 		sVec3* p = m_entry.m_unk0x48->FUN_0045db10(m_unk0x80 * m_unk0x78);
 		pos = *p;
 	}
-	else {
-		m_unk0xf4 = m_entry.m_unk0x50->FUN_0045b660(&m_unk0x94) * m_unk0xfc;
-		float t = (m_unk0xf4 - m_unk0xf8) * p_dt;
-		m_unk0xf8 = t + t + m_unk0xf8;
-		sVec3 unused;
-		m_entry.m_unk0x48->FUN_0045dc70(&pos, m_unk0xf8, &unused);
-	}
-	sVec3 v;
-	v.m_x = 0;
-	v.m_y = 1.0f;
-	v.m_z = 0;
-	m_unk0x04->FUN_004bb120(&pos, &m_unk0xac, &v);
-	v = m_unk0xac;
-	float dx = v.m_x - pos.m_x;
-	float dy = v.m_y - pos.m_y;
-	float dz = v.m_z - pos.m_z;
-	v.m_z = dz;
-	FUN_0045cb70(sqrt(dx * dx + dy * dy + dz * dz));
+	m_unk0x04->FUN_004bb120(&pos, &m_unk0xac, &sVec3C(0.0f, 1.0f, 0.0f));
+	sVec3 v = m_unk0xac;
+	v -= pos;
+	float distSq = v.FUN_inline_LengthSqZyx();
+	FUN_0045cb70(sqrt(distSq));
 	return FUN_0045cad0(p_dt);
 }
 
@@ -612,32 +602,30 @@ void sCineSlot::FUN_0045d920()
 	cCineTarget* target = m_entry.m_unk0x34;
 	sCineTargetQ* q = &(*target->m_unk0x08)->m_unk0x04;
 	float len;
-	if (q->m_unk0x14 == 0) {
-		len = 2.0f;
-	}
-	else {
+	if (q->m_unk0x14 != 0) {
 		len = q->m_unk0x0c->m_unk0x38;
 	}
-	sVec3* p = target->VTable0x14();
-	sVec3 a;
-	a.m_x = p->m_x;
-	a.m_y = p->m_y;
-	a.m_z = p->m_z;
+	else {
+		len = 2.0f;
+	}
+	sVec3 a = *target->VTable0x14();
 	sMatrix33* m = m_entry.m_unk0x14->VTable0x18();
-	float fy = m->m_m[1][2];
-	float fz = m->m_m[2][2];
-	sVec3 up;
+	sVec3C fwd(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]);
+	sVec3C up(m->m_m[0][1], m->m_m[1][1], m->m_m[2][1]);
+	a.m_x = up.m_x * 3.0f + a.m_x;
+	a.m_y = up.m_y * 3.0f + a.m_y;
+	a.m_z = up.m_z * 3.0f + a.m_z;
 	up.m_x = 0;
 	up.m_y = 1.0f;
 	up.m_z = 0;
 	len = len * 1.25f;
-	a.m_x = m->m_m[0][2] * len + (m->m_m[0][1] * 3.0f + a.m_x);
-	a.m_y = fy * len + (m->m_m[1][1] * 3.0f + a.m_y);
-	a.m_z = fz * len + (m->m_m[2][1] * 3.0f + a.m_z);
-	sVec3 b;
-	b.m_x = m->m_m[0][2] * 10.0f + a.m_x;
-	b.m_y = fy * 10.0f + a.m_y;
-	b.m_z = fz * 10.0f + a.m_z;
+	a.m_x = fwd.m_x * len + a.m_x;
+	a.m_y = fwd.m_y * len + a.m_y;
+	a.m_z = fwd.m_z * len + a.m_z;
+	sVec3 b = a;
+	b.m_x = fwd.m_x * 10.0f + b.m_x;
+	b.m_y = fwd.m_y * 10.0f + b.m_y;
+	b.m_z = fwd.m_z * 10.0f + b.m_z;
 	m_unk0x04->FUN_004bb120(&a, &b, &up);
 	FUN_inline_SetFov(m_unk0x04, m_unk0x0c);
 }

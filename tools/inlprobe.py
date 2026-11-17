@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""tools/inlprobe.py unit.cpp [--mode budget|share] [--src DIR]
+"""tools/inlprobe.py unit.cpp [--mode budget|share] [--src DIR] [--header x.h ...] [--calls SYM [--mark SUB]]
 
 Measure the MSVC6 inliner's state at one point of a real function (black box, unmodified compiler).
 Put the marker `INLPROBE;` on its own statement inside the function in the unit (a scratch copy via
@@ -12,6 +12,15 @@ remaining / share = number of inlinable call sites from the marker to the end of
 (the marker's own site included). Model and evidence: notes/vc6_inlining.md.
 Prints the IL range (ballast sizes are calibrated to +-5 nodes) and a verdict for a callee of size S
 if --callee S is given. Each compile is ~1-3 s; ~12 compiles per run. Uses the shared CPU budget.
+--header x.h (repeatable): paste x.h (from --src DIR if it has one, else src/) in place of its #include line, so
+                the marker can sit inside an inline function or constructor defined in that header.
+--calls SYM:    no probe: compile once and print the calls made by the function whose decorated name contains SYM,
+                in order; with --mark SUB also one summary line: C = call of SUB, i = indirect call through the
+                slot given by --inl-slot (default `+200]`, the device's SetRenderState = an inlined SetRenderState),
+                . = anything else. Compare with the original's call list to see where an inline cut falls (cmp8).
+Exact nested budget: the share mode measures remaining / n with a FREE wrapper; the budget a CHARGED helper of size
+H really gets is (remaining - H) / n. To read it directly put the marker as the helper's first statement (budget
+mode) - b24's 0x4dd460 numbers (101..112 at the site, 92..103 inside, H ~222, n = 16) are exactly this (cmp8).
 """
 import argparse
 import os
@@ -61,8 +70,42 @@ def main():
     ap.add_argument("--mode", choices=("budget", "share"), default="budget")
     ap.add_argument("--src", default=os.path.join(ROOT, "src"))
     ap.add_argument("--callee", type=int, default=0)
+    ap.add_argument("--header", action="append", default=[])
+    ap.add_argument("--calls")
+    ap.add_argument("--mark")
+    ap.add_argument("--inl-slot", default="+200]")
     a = ap.parse_args()
     text = open(os.path.join(a.src, a.unit)).read()
+    for h in a.header:
+        hp = os.path.join(a.src, h)
+        if not os.path.exists(hp):
+            hp = os.path.join(ROOT, "src", h)
+        inc = '#include "%s"' % h
+        if inc not in text:
+            sys.exit("no %s in the unit" % inc)
+        text = text.replace(inc, open(hp).read(), 1)
+    if a.calls:
+        work = tempfile.mkdtemp(prefix="inlprobe_")
+        try:
+            asm = compile_asm(text, a.unit, work)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+        body, on = [], False
+        for line in asm.splitlines():
+            if not on and re.match(r"^\S+\s+PROC NEAR", line) and a.calls in line:
+                on = True
+            elif on and re.match(r"^\S+\s+ENDP", line):
+                break
+            elif on:
+                body.append(line)
+        if not on:
+            sys.exit("function %s not found in the listing" % a.calls)
+        calls = [c.split(";")[0].strip() for c in re.findall(r"\bcall\s+(.*)", "\n".join(body))]
+        for c in calls:
+            print("  " + c[:100])
+        if a.mark:
+            print("".join("C" if a.mark in c else ("i" if a.inl_slot in c else ".") for c in calls))
+        return
     if text.count("INLPROBE;") != 1:
         sys.exit("put exactly one `INLPROBE;` statement in the function")
     call = "InlProbeB(0);" if a.mode == "budget" else "InlProbeW(0);"

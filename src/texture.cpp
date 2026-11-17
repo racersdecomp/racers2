@@ -209,7 +209,7 @@ int cTextureSequence::FUN_004c0070(char* p_name)
 // FUNCTION: LEGORACERS2 0x4c00c0
 int cTextureSequence::FUN_004c00c0()
 {
-	char path[0x98];
+	char path[0x80];
 	char digits[0xc];
 	char* lineEnd;
 	char* end;
@@ -222,7 +222,8 @@ int cTextureSequence::FUN_004c00c0()
 	int i;
 
 	cFile file(m_name, 0, 0);
-	buf = (char*) cMemManager::GetInstance()->FUN_004a40d0(file.FUN_004a22c0(), "Temporary IFL file");
+	cMemManager* memory = cMemManager::GetInstance();
+	buf = (char*) memory->FUN_004a40d0(file.FUN_004a22c0(), "Temporary IFL file");
 	end = buf + file.FUN_004a22c0();
 	m_unk0x06 &= 0xfffd;
 	name = path;

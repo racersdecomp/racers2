@@ -652,7 +652,7 @@ int cFxHosted::VTable0x04()
 	}
 
 	float fadeStart = m_unk0x1c4 - 60.0f;
-	if (fadeStart < age) {
+	if (age > fadeStart) {
 		*(float*) &m_host->m_unk0x184 = (age - fadeStart) * 0.016666668f;
 	}
 

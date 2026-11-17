@@ -529,6 +529,43 @@ inline void cDisplay::FUN_inline_SetDrawFlags(unsigned short flags)
 	}
 }
 
+// Three more inline helpers of VTable0x04c (match-only shapes, cmp8; evidence = the original's inline budget):
+// the original CALLS SetRenderState for all eight overrides above AND for the last two restores (0x8d, CLIPPING)
+// while inlining the eight in between. With the code written in place our caller was ~850 IL (budget ~1700) and
+// inlined all of them; the original's caller must have been smaller (its budget at the 0x8d restore is ~250 IL
+// lower) and its charged inlines bigger. Moving the stream cache, the draw call and the emissive colour into
+// charged inline helpers reproduces both cuts exactly (rule I11, notes/vc6_inlining.md "0x4dd460").
+// match-only
+inline void FUN_inline_SetStream(cDisplay* d, sSurfaceInfo& info)
+{
+	if (d->m_unk0xc761c != info.m_unk0x00) {
+		d->m_unk0xc761c = info.m_unk0x00;
+		d->m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) info.m_unk0x00, info.m_unk0x08);
+		if (d->m_unk0xc7620 != info.m_unk0x0c) {
+			d->m_unk0xc7620 = info.m_unk0x0c;
+			d->m_device->SetVertexShader(info.m_unk0x0c);
+		}
+	}
+}
+
+// match-only
+inline void FUN_inline_DrawCall(cDisplay* d, sDrawCall* p_call, cRenderIndices* indices)
+{
+	d->m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_unk0x0c], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
+}
+
+// match-only
+inline void FUN_inline_SetEmissive(cDisplay* d, sUnk0x4c06d0* material)
+{
+	sMaterialColourValue emissive = material->m_emissive;
+	sColour4 colour;
+	colour.m_r = FUN_inline_DisplayFloatToInt(emissive.m_r * 255.0f);
+	colour.m_g = FUN_inline_DisplayFloatToInt(emissive.m_g * 255.0f);
+	colour.m_b = FUN_inline_DisplayFloatToInt(emissive.m_b * 255.0f);
+	float alpha = material->m_unk0x44; colour.m_a = FUN_inline_DisplayFloatToInt((1.0f - alpha) * 255.0f);
+	d->VTable0x0c0(colour);
+}
+
 // FUNCTION: LEGORACERS2 0x4dd460
 void cDisplay::VTable0x04c(sDrawCall* p_call)
 {
@@ -541,14 +578,7 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 	{
 		sSurfaceInfo info;
 		source->FUN_004dd8d0(&info);
-		if (m_unk0xc761c != info.m_unk0x00) {
-			m_unk0xc761c = info.m_unk0x00;
-			m_device->SetStreamSource(0, (IDirect3DVertexBuffer8*) info.m_unk0x00, info.m_unk0x08);
-			if (m_unk0xc7620 != info.m_unk0x0c) {
-				m_unk0xc7620 = info.m_unk0x0c;
-				m_device->SetVertexShader(info.m_unk0x0c);
-			}
-		}
+		FUN_inline_SetStream(this, info);
 		IDirect3DDevice8* device = m_device;
 		device->SetIndices((IDirect3DIndexBuffer8*) indices->VTable0x18(), info.m_unk0x04);
 	}
@@ -562,7 +592,7 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 			sRenderPass* pass = material->m_passes;
 			do {
 				if (pass->FUN_004e2160(&p_call->m_tex) == 1) {
-					m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_unk0x0c], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
+					FUN_inline_DrawCall(this, p_call, indices);
 				}
 				pass++;
 			} while (--count);
@@ -571,17 +601,11 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 	if (p_call->m_flags & 2) {
 		// Wireframe overlay in the material's emissive colour.
 		sUnk0x4c06d0* material = ((cUnk0x549dfcView*) this)->FUN_004c06d0(p_call->m_material);
-		sMaterialColourValue emissive = material->m_emissive;
-		sColour4 colour;
-		colour.m_r = FUN_inline_DisplayFloatToInt(emissive.m_r * 255.0f);
-		colour.m_g = FUN_inline_DisplayFloatToInt(emissive.m_g * 255.0f);
-		colour.m_b = FUN_inline_DisplayFloatToInt(emissive.m_b * 255.0f);
-		float alpha = material->m_unk0x44; colour.m_a = FUN_inline_DisplayFloatToInt((1.0f - alpha) * 255.0f);
-		VTable0x0c0(colour);
+		FUN_inline_SetEmissive(this, material);
 		SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
 		FUN_004dcf30((sTextureRef*) p_call);
 		FUN_004e1e60(-1);
-		m_device->DrawIndexedPrimitive((D3DPRIMITIVETYPE) g_unk0x536bac[indices->m_unk0x0c], 0, p_call->m_unk0x02, 0, p_call->m_unk0x00);
+		FUN_inline_DrawCall(this, p_call, indices);
 		VTable0x0c4();
 		VTable0x0d0();
 		SetRenderState(D3DRS_FILLMODE, m_fillMode);

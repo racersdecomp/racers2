@@ -131,11 +131,11 @@ void cUnk0x53180c::FUN_004a2fe0()
 int cUnk0x53180c::VTable0x18(float p_time)
 {
 	int lit = 0;
-	sVec3 dir;
 	cAIObject::VTable0x18(p_time);
 	FUN_00447c80(p_time);
 	cUnk0x1f8Obj* mover;
-	if (m_unk0xdc == 2) {
+	switch (m_unk0xdc) { // `sub eax,2; je`: a switch (LS9); the default body is laid out first
+	case 2: {
 		mover = (cUnk0x1f8Obj*) m_unk0x1f4->m_unk0x64;
 		sVec3* dst = &m_unk0x14c;
 		sVec3* pos = mover->FUN_inline_Body()->VTable0x14();
@@ -144,7 +144,9 @@ int cUnk0x53180c::VTable0x18(float p_time)
 		dst->m_y = m_unk0x130.m_y + dst->m_y;
 		dst->m_z = m_unk0x130.m_z + dst->m_z;
 		mover = (cUnk0x1f8Obj*) m_unk0x1f4->m_unk0x64;
-	} else {
+		break;
+	}
+	default: {
 		sVec3* dst = &m_unk0x14c;
 		sVec3* pos = m_unk0x1f8->FUN_inline_Body()->VTable0x14();
 		*dst = *pos;
@@ -152,6 +154,8 @@ int cUnk0x53180c::VTable0x18(float p_time)
 		dst->m_y = m_unk0x130.m_y + dst->m_y;
 		dst->m_z = m_unk0x130.m_z + dst->m_z;
 		mover = m_unk0x1f8;
+		break;
+	}
 	}
 	sQuat* dstRot = &m_unk0x158;
 	sQuat* rot = mover->FUN_inline_Body()->VTable0x1c();
@@ -179,7 +183,30 @@ int cUnk0x53180c::VTable0x18(float p_time)
 			}
 		}
 		int state = m_unk0xdc;
-		if (state == 2) {
+		if (state != 2) {
+			if (state <= 3 || state > 5) {
+				p_time = FUN_inline_At<float>(m_unk0x1f8, 0x230);
+				if (p_time != 0.0f) {
+					sVec3 dir;
+					m_unk0x1f4->FUN_inline_Fig()->FUN_0044fe60(&dir);
+					FUN_inline_At<float>(m_unk0x1f8, 0x230) = 0.0f;
+					m_unk0x1f8->FUN_inline_Car()->FUN_004447f0(p_time);
+					m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->FUN_0044afb0(0.0f);
+					FUN_0044a160(0.2f);
+				}
+				if (FUN_0044a520(0)->m_unk0x04 & 8) {
+					FUN_inline_AIEvents()->VTable0x3c(&g_playerFiresWeapon, this);
+					FUN_00448330();
+				}
+				if (FUN_0044a4f0(0)->m_flags & 0x10) {
+					m_unk0x198 = 1.0f;
+				}
+				if (FUN_inline_At<float>(m_unk0x1f8, 0x2bc) / FUN_inline_At<float>(m_unk0x1f8, 0x2b0) == 0.0f) {
+					FUN_00447930();
+				}
+				lit = 1;
+			}
+		} else {
 			// back into the car once it is repaired (ratio non-zero; rt8: was == 0, so an ejected driver got
 			// straight back in on the next frame)
 			if (FUN_inline_At<float>(m_unk0x1f8, 0x2bc) / FUN_inline_At<float>(m_unk0x1f8, 0x2b0) != 0.0f) {
@@ -188,29 +215,8 @@ int cUnk0x53180c::VTable0x18(float p_time)
 			if (FUN_0044a4f0(0)->m_flags & 0x10) {
 				m_unk0x198 = 1.0f;
 			}
-		} else if (state < 4 || state > 5) {
-			p_time = FUN_inline_At<float>(m_unk0x1f8, 0x230);
-			if (p_time != 0.0f) {
-				m_unk0x1f4->FUN_inline_Fig()->FUN_0044fe60(&dir);
-				FUN_inline_At<float>(m_unk0x1f8, 0x230) = 0.0f;
-				m_unk0x1f8->FUN_inline_Car()->FUN_004447f0(p_time);
-				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->FUN_0044afb0(0.0f);
-				FUN_0044a160(0.2f);
-			}
-			if (FUN_0044a520(0)->m_unk0x04 & 8) {
-				FUN_inline_AIEvents()->VTable0x3c(&g_playerFiresWeapon, this);
-				FUN_00448330();
-			}
-			if (FUN_0044a4f0(0)->m_flags & 0x10) {
-				m_unk0x198 = 1.0f;
-			}
-			if (FUN_inline_At<float>(m_unk0x1f8, 0x2bc) / FUN_inline_At<float>(m_unk0x1f8, 0x2b0) == 0.0f) {
-				FUN_00447930();
-			}
-			lit = 1;
 		}
 		if (m_unk0x204) {
-			cSpotLight* light = (cSpotLight*) m_unk0x204;
 			sMatrix33 m;
 			m.FUN_004a4d30(VTable0x58());
 			sVec3 aim;
@@ -222,15 +228,15 @@ int cUnk0x53180c::VTable0x18(float p_time)
 			pos.m_y = 0.0f;
 			pos.m_z = 3.0f;
 			aim.FUN_004a4e00(m);
-			light->SetDirection(&aim);
+			((cSpotLight*) m_unk0x204)->SetDirection(&aim);
 			pos.FUN_004a4e00(m);
 			sVec3* base = VTable0x54();
 			pos.m_x = pos.m_x + base->m_x;
 			pos.m_y = pos.m_y + base->m_y;
 			pos.m_z = pos.m_z + base->m_z;
-			light->m_position = pos;
-			light->FUN_004befe0();
-			light->FUN_004bed30(lit);
+			((cSpotLight*) m_unk0x204)->m_position = pos;
+			((cSpotLight*) m_unk0x204)->FUN_004befe0();
+			((cSpotLight*) m_unk0x204)->FUN_004bed30(lit);
 		}
 	}
 	return 1;

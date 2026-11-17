@@ -150,7 +150,6 @@ sControllerBinding* cControllerRecord::FUN_004b7e30(int p_index)
 sControllerState* cControllerRecord::FUN_004b7e40(unsigned int p_frame)
 {
 	if (p_frame > m_lastFrame) {
-		// GLOBAL: LEGORACERS2 0x679d2c
 		static sControllerState s_none;
 		return &s_none;
 	}
@@ -167,7 +166,6 @@ sControllerState* cControllerRecord::FUN_004b7eb0()
 		return &m_state;
 	}
 
-	// GLOBAL: LEGORACERS2 0x679d40
 	static sControllerState s_none;
 	if (m_lastFrame == -1) {
 		return &s_none;

@@ -656,45 +656,38 @@ void cWaterFall::FUN_004cf900()
 	float scale = (m_desc.m_scale * 0.5f) + 0.5f;
 	if (0 < m_numSplash) {
 		do {
-			sUnk0x67a318Node** current = slot;
 			if (*slot == 0) {
 				sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
-				*current = node;
+				*slot = node;
 				if (node) {
+					float f = FUN_004b99b0()->m_float1.FUN_0043bcb0() * segments;
+					int segment = FUN_inline_FloatToInt(f);
 					float r = FUN_004b99b0()->m_float1.FUN_0043bcb0();
-					int segment = FUN_inline_FloatToInt(r * segments);
+					sVec3 pos = m_points[segment + 1].m_pos;
+					pos -= m_points[segment].m_pos;
+					pos *= r;
+					pos += m_points[segment].m_pos;
+					sVec3 vel;
 					r = FUN_004b99b0()->m_float1.FUN_0043bcb0();
-					sWaterFallPoint* a = &m_points[segment];
-					sWaterFallPoint* b = a + 1;
-					float px = (b->m_pos.m_x - a->m_pos.m_x) * r + a->m_pos.m_x;
-					float py = (b->m_pos.m_y - a->m_pos.m_y) * r + a->m_pos.m_y;
-					float pz = r * (b->m_pos.m_z - a->m_pos.m_z) + a->m_pos.m_z;
+					vel.m_x = (r * 0.05f - 0.025f) + m_points[segment].m_dir.m_x * 0.15f;
 					r = FUN_004b99b0()->m_float1.FUN_0043bcb0();
-					float vx = r * 0.05f - 0.025f + a->m_dir.m_x * 0.15f;
-					r = FUN_004b99b0()->m_float1.FUN_0043bcb0();
-					float vy = r * 0.25f + 0.2f;
-					float random = FUN_004b99b0()->m_float1.FUN_inline_Next();
-					vx = vx * scale;
-					vy = vy * scale;
-					float vz = (a->m_dir.m_z * 0.15f + ((random - 1.0f) * 0.05f - 0.025f)) * scale;
+					vel.m_y = r * 0.25f + 0.2f;
+					r = FUN_004b99b0()->m_float1.FUN_inline_Next();
+					vel.m_z = ((r - 1.0f) * 0.05f - 0.025f) + m_points[segment].m_dir.m_z * 0.15f;
 					node->m_unk0x20 = sUnk0x67a318Tex(m_texDrop, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-					node->m_unk0x10.m_x = px;
-					node->m_unk0x10.m_y = py;
-					node->m_unk0x10.m_z = pz;
-					node->m_unk0x00.m_x = vx;
-					node->m_unk0x00.m_y = vy;
-					node->m_unk0x00.m_z = vz;
+					vel *= scale;
+					node->m_unk0x10 = pos;
+					node->m_unk0x00 = vel;
 					node->m_unk0x1c = *(unsigned int*) &m_color;
 					node->m_unk0x34 = 0.005f;
 					node->m_unk0x38 = 0.1f;
 					node->m_unk0x3c = 0.1f;
-					*(float*) &node->m_unk0x58[0] = py;
-					current = slot;
+					*(float*) &node->m_unk0x58[0] = pos.m_y;
 				}
 			}
 
 			i++;
-			slot = current + 1;
+			slot++;
 		} while (i < m_numSplash);
 	}
 }

@@ -43,11 +43,7 @@ static inline float FUN_inline_RandomA()
 // Sets the fade level: p_value counts up for slot 1 and down for the other slot.
 static inline void FUN_inline_SetFade(cUnk0x4c55f0* p_display, float p_value, int p_slot)
 {
-	if (p_slot == 1) {
-		p_display->FUN_004c5720(p_value);
-	} else {
-		p_display->FUN_004c5720(1.0f - p_value);
-	}
+	p_display->FUN_004c5720(p_slot == 1 ? p_value : 1.0f - p_value);
 }
 
 // GLOBAL: LEGORACERS2 0x572b40

@@ -941,3 +941,27 @@ NEG = [
     ("lm_dup_expr", "{ int old = m_sel; g(old); }", "next statement has a call"),
     ("lm_param_reuse", "{ switch (c) { case 1: p_x = 3; h(p_x); break; case 2: h(p_x); } return p_x; }", "case arm without return"),
 ]
+
+
+# lm3: value-equivalence regression inputs. Every variant of every preserving pass over these bodies must be
+# value-equal (numeric evaluation in lastmile selftest + permuter.valuecheck). The first two are the b30 inputs
+# (0x457ab0 carai, 0x4310a0 hud) for which the old ExprParser mis-read `a*b + c*d` as `(a*b + c)*d`.
+VAL_CASES = [
+    "{ x = (z*z + y*y) + x*x; }",
+    "{ x = (side.m_y*side.m_y + side.m_z*side.m_z) + side.m_x*side.m_x; }",
+    "{ x = (forward.m_x*forward.m_x + forward.m_z*forward.m_z) + forward.m_y*forward.m_y; }",
+    "{ x = a*b + c*d - e*f; }",
+    "{ x = -a*b + c; }",
+    "{ x = -(a + b)*c - -d*e; }",
+    "{ x = a - b*c - d; }",
+    "{ x = a * (b + c) * d + e; }",
+    "{ x = (float)a*b + c*d; }",
+    "{ x = p->m_a*q.m_b + f(a, b)*c; }",
+    "{ x = g(a*b + c) * d + h(e); }",
+    "{ x = m_pos.m_x * m_k0 + m_k1; }",
+    "{ x = a*b*c + d*e*f + g*h; }",
+    "{ x = (a + b) * (c + d) + e*f; }",
+    "{ x = a[i]*b[j] + c[k]; }",
+    "{ x = p->m_v[n][1] * q + r; }",
+    "{ y = m_boxes[0]->F() + a*b + c*d; }",
+]
