@@ -40,6 +40,12 @@ static const float k_unk0x532054 = 0.8f;
 // GLOBAL: LEGORACERS2 0x532058
 static const float k_unk0x532058 = 0.25f;
 
+// GLOBAL: LEGORACERS2 0x53205c
+static const float k_unk0x53205c = 0.05f;
+
+// GLOBAL: LEGORACERS2 0x532068
+static const float k_unk0x532068 = 0.9f;
+
 // GLOBAL: LEGORACERS2 0x532070
 static const float k_unk0x532070 = 0.3f;
 
@@ -1118,7 +1124,7 @@ void cCarAIObject::FUN_00456a00(float p_time)
 		if (lat < 0.0f) {
 			lat = -lat;
 		}
-		if (absLat < 10.0f && lat > 0.9f && m_unk0x2cc > k_unk0x532090) {
+		if (absLat < 10.0f && lat > k_unk0x532068 && m_unk0x2cc > k_unk0x532090) {
 			m_unk0x5c.m_flags = m_unk0x5c.m_flags | 2;
 			steer = (m_unk0x244 + 1.0f) * steer;
 			m_unk0x2c0 += p_time;
@@ -1206,59 +1212,61 @@ void cCarAIObject::FUN_00457260()
 {
 	int i = 0;
 	int found = 0;
-	if (F(float, 0x314) <= 0.9f) {
-		if (F(float, 0x314) < -0.9f) {
-			F(float, 0x314) = -0.9f;
-		}
+	if (F(float, 0x314) > k_unk0x532068) {
+		F(float, 0x314) = k_unk0x532068;
 	}
-	else {
-		F(float, 0x314) = 0.9f;
+	else if (-k_unk0x532068 > F(float, 0x314)) {
+		F(float, 0x314) = -k_unk0x532068;
 	}
+
 	float diff = F(float, 0x314) - F(float, 0x310);
-	if (0.05f < diff || diff < -0.05f) {
-		float target = F(float, 0x314);
-		float current = F(float, 0x310);
+	if (diff > 0.05f || diff < -0.05f) {
+		int left;
+		if (F(float, 0x310) > F(float, 0x314)) {
+			left = 1;
+		}
+		else {
+			left = 0;
+		}
+
 		sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
 		sVec3 right;
-		right.m_x = matrix->m_m[0][2];
-		right.m_y = matrix->m_m[1][2];
-		right.m_z = matrix->m_m[2][2];
+		float rightx = matrix->m_m[0][2];
+		right.m_x = rightx;
+		float righty = matrix->m_m[1][2];
+		right.m_y = righty;
+		float rightz = matrix->m_m[2][2];
+		right.m_z = rightz;
 		matrix = m_unk0x58->m_body.VTable0x18();
 		sVec3 up;
-		up.m_x = matrix->m_m[0][1];
-		up.m_y = matrix->m_m[1][1];
-		up.m_z = matrix->m_m[2][1];
-		if (0 < m_unk0x1f4) {
-			sCarAINear* entry = m_unk0x74;
-			do {
-				if (found) {
-					return;
-				}
-				if (FUN_inline_IsCar(entry->m_unk0x08->m_unk0x04) && entry->m_unk0x00 < g_unk0x56f7c8) {
-					sVec3 d = *entry->m_unk0x08->VTable0x14();
-					sVec3* position = m_unk0x58->m_body.VTable0x14();
-					d.m_x = d.m_x - position->m_x;
-					d.m_y = d.m_y - position->m_y;
-					d.m_z = d.m_z - position->m_z;
-					int r = FUN_004b73d0(&right, &d, &up);
-					if (current <= target) {
-						if (r == 1) {
-							found = 1;
-						}
-					}
-					else if (r == 3) {
+		float upx = matrix->m_m[0][1];
+		up.m_x = upx;
+		float upy = matrix->m_m[1][1];
+		up.m_y = upy;
+		float upz = matrix->m_m[2][1];
+		up.m_z = upz;
+		for (; i < m_unk0x1f4 && !found; i++) {
+			if (FUN_inline_IsCar(m_unk0x74[i].m_unk0x08->m_unk0x04) && m_unk0x74[i].m_unk0x00 < g_unk0x56f7c8) {
+				sVec3 d = *m_unk0x74[i].m_unk0x08->VTable0x14();
+				d -= *m_unk0x58->m_body.VTable0x14();
+				int r = FUN_004b73d0(&right, &d, &up);
+				if (left) {
+					if (r == 3) {
 						found = 1;
 					}
 				}
-				i++;
-				entry++;
-			} while (i < m_unk0x1f4);
-			if (found) {
-				return;
+				else if (r == 1) {
+					found = 1;
+				}
 			}
 		}
+
+		if (found) {
+			return;
+		}
 	}
-	F(float, 0x310) = F(float, 0x310) - (F(float, 0x310) - F(float, 0x314)) * 0.05f;
+
+	F(float, 0x310) -= (F(float, 0x310) - F(float, 0x314)) * k_unk0x53205c;
 }
 
 // FUNCTION: LEGORACERS2 0x457430

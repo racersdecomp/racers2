@@ -739,36 +739,33 @@ void cMiniFig::FUN_0044fec0()
 // FUNCTION: LEGORACERS2 0x450070
 void cMiniFig::FUN_00450070(float p_time)
 {
+	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
 	m_unk0x138 = p_time + m_unk0x138;
-	if (m_unk0x138 > 0.25f) {
-		const char* name;
-		int flag;
-		if (m_unk0x13c <= m_unk0x138) {
-			flag = 1;
-			name = "IDLE_LOOP";
+	if (m_unk0x138 <= 0.25f) {
+		float blend = m_unk0x138 * g_unkInvQuarter;
+		float weight;
+		if (m_unk0x144 == 1) {
+			weight = blend;
+			anim->FUN_004c5720(weight);
 		}
 		else {
-			name = m_unk0x140;
-			if (!name) {
-				goto blink;
-			}
-
-			flag = 0;
-			m_unk0x140 = 0;
+			weight = 1.0f - blend;
+			anim->FUN_004c5720(weight);
 		}
-
-		FUN_00450300(name, 1.0f, flag);
 	}
-	else if (m_unk0x144 == 1) {
-		m_unk0x64->m_unk0x1e4->FUN_004c5720(m_unk0x138 * g_unkInvQuarter);
+	else if (m_unk0x138 < m_unk0x13c) {
+		const char* name = m_unk0x140;
+		if (name) {
+			m_unk0x140 = 0;
+			FUN_00450300(name, 1.0f, 0);
+		}
 	}
 	else {
-		m_unk0x64->m_unk0x1e4->FUN_004c5720(1.0f - m_unk0x138 * g_unkInvQuarter);
+		FUN_00450300("IDLE_LOOP", 1.0f, 1);
 	}
 
-blink:
 	m_unk0x150 = p_time + m_unk0x150;
-	if (m_unk0x154 < m_unk0x150) {
+	if (m_unk0x150 > m_unk0x154) {
 		int next = m_unk0x14c == 0;
 		m_unk0x150 = 0;
 		m_unk0x14c = next;
@@ -786,15 +783,16 @@ blink:
 	}
 
 	m_unk0x164 = p_time + m_unk0x164;
-	if (m_unk0x168 < m_unk0x164) {
+	if (m_unk0x164 > m_unk0x168) {
 		m_unk0x164 = 0;
 		float a = FUN_inline_RandomFloat(&FUN_004b99b0()->m_float1);
 		float b = FUN_inline_RandomFloat(&FUN_004b99b0()->m_float1);
-		cMiniFigPart* part = m_unk0x64;
-		part->m_unk0x1cc = 1.0f;
-		part->m_unk0x19c.m_x = (b - 1.0f) * 0.5f - 0.25f;
-		part->m_unk0x19c.m_y = (a - 1.0f) * 0.3f - 0.25f;
-		part->m_unk0x19c.m_z = 1.0f;
+		sVec3 v;
+		v.m_x = (b - 1.0f) * 0.5f - 0.25f;
+		m_unk0x64->m_unk0x1cc = 1.0f;
+		v.m_y = (a - 1.0f) * 0.3f - 0.25f;
+		v.m_z = 1.0f;
+		m_unk0x64->m_unk0x19c = v;
 		m_unk0x168 = (FUN_inline_RandomFloat(&FUN_004b99b0()->m_float1) - 1.0f) * 1.5f + 0.5f;
 	}
 
