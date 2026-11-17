@@ -67,6 +67,12 @@ struct sFxCamera {
 
 // Compiler-generated: the maths.h 2 pi initialiser pair (0x471160 thunk, 0x471170).
 
+// FUNCTION: LEGORACERS2 0x471180
+void cFxFlipbook::VTable0x00()
+{
+	m_node = 0;
+}
+
 // FUNCTION: LEGORACERS2 0x471190
 void cFxFlipbook::VTable0x14()
 {

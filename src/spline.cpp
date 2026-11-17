@@ -238,6 +238,9 @@ cSpline::cSpline(sObjectDesc* p_desc) : cObject(7, p_desc, 0)
 	}
 }
 
+// SYNTHETIC: LEGORACERS2 0x4d0e70
+// cSpline::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x4d0ee0
 cSpline::~cSpline()
 {

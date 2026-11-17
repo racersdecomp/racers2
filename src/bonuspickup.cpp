@@ -81,6 +81,9 @@ cBonusPickup::cBonusPickup(sObjectDesc* p_desc)
 }
 
 // The deleting destructor 0x495b50 is compiler-generated.
+// SYNTHETIC: LEGORACERS2 0x495b50
+// cBonusPickup::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x495b70
 cBonusPickup::~cBonusPickup()
 {

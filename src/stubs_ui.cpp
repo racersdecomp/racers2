@@ -221,7 +221,7 @@ const char* g_unk0x53eecc = "Saved Games";
 // GLOBAL: LEGORACERS2 0x53eed0
 const char* g_unk0x53eed0 = "GameSave";
 
-// STUB: LEGORACERS2 0x409180
+// FUNCTION: LEGORACERS2 0x409180
 int cUniqueBricks::VTable0x50()
 {
 	return sizeof(*this);

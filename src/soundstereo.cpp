@@ -62,8 +62,8 @@ cSoundStereo::cSoundStereo(HWND p_hwnd)
 	Init(p_hwnd);
 }
 
-// FUNCTION: LEGORACERS2 0x4f0510
-// scalar deleting destructor
+// SYNTHETIC: LEGORACERS2 0x4f0510
+// cSoundStereo::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x4f0530
 cSoundStereo::~cSoundStereo()

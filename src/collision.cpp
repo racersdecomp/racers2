@@ -191,3 +191,6 @@ void cUnk0x535fa0::FUN_004f4ff0(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_
 		(*p_shell)->FUN_004d7910(&box);
 	}
 }
+
+// SYNTHETIC: LEGORACERS2 0x4b96d0
+// cUnk0x535fc0::`scalar deleting destructor'

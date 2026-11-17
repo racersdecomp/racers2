@@ -38,8 +38,8 @@ cSound3D::cSound3D(HWND p_hwnd)
 	cSound3D::Init(p_hwnd);
 }
 
-// FUNCTION: LEGORACERS2 0x4ef970
-// scalar deleting destructor
+// SYNTHETIC: LEGORACERS2 0x4ef970
+// cSound3D::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x4ef990
 cSound3D::~cSound3D()

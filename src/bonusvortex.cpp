@@ -110,6 +110,12 @@ cBonusVortex::cBonusVortex(sObjectDesc* p_desc)
 {
 }
 
+// FUNCTION: LEGORACERS2 0x439670
+int cBonusVortex::VTable0x50()
+{
+	return sizeof(*this);
+}
+
 // FUNCTION: LEGORACERS2 0x439680
 void cBonusVortex::FUN_004a2f10()
 {
