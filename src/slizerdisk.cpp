@@ -67,10 +67,10 @@ extern char g_unk0x553888[]; // 0x80 bytes, empty name
 sName24 g_unk0x576340 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x5760f0
-float g_unk0x5760f0 = g_unk0x52f2d0 / g_unk0x548c74;
+float g_unk0x5760f0 = 1.0f / g_unk0x548c74;
 
 // GLOBAL: LEGORACERS2 0x576214
-float g_unk0x576214 = g_unk0x52f2d0 / g_unk0x533bac;
+float g_unk0x576214 = 1.0f / g_unk0x533bac;
 
 // Description of the disk object ("Weapon slizer", model "slizer disk.md2"), 0xf0 bytes; built by
 // 0x48b540 (descinit.h). The same shape as sPickupDesc except for the two placement floats.
@@ -81,7 +81,7 @@ sMobileDescInit g_unk0x576490 = sWeaponDescInit(sMobileDescInit(sObjectDescHeade
 	sFileName("game data\\common\\weapons\\slizer disk\\slizer disk.md2"), 0), "Weapon slizer");
 
 // GLOBAL: LEGORACERS2 0x576218
-float g_unk0x576218 = g_unk0x52f2d0 / g_unk0x533bb0;
+float g_unk0x576218 = 1.0f / g_unk0x533bb0;
 
 // GLOBAL: LEGORACERS2 0x576360
 sVec3C g_unk0x576360(0.0f, 1.5f, 0.0f);
@@ -93,10 +93,10 @@ unsigned int g_unk0x576220 = 0xfff0e020;
 float g_unk0x576358 = g_unk0x533bd4 - g_unk0x533bd8;
 
 // GLOBAL: LEGORACERS2 0x57621c
-float g_unk0x57621c = g_unk0x533bdc * g_unk0x52f3f8;
+float g_unk0x57621c = g_unk0x52f3f8 * g_unk0x533bdc;
 
 // GLOBAL: LEGORACERS2 0x576488
-float g_unk0x576488 = g_unk0x52f2d0 / g_unk0x57621c;
+float g_unk0x576488 = 1.0f / g_unk0x57621c;
 
 // GLOBAL: LEGORACERS2 0x576210
 float g_unk0x576210 = g_unk0x533bd4 * 30.0f;

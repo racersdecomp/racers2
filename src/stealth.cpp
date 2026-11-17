@@ -42,16 +42,16 @@ float g_unk0x548dfc = 0.5f;
 sName24 g_unk0x576908 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x5766dc
-float g_unk0x5766dc = g_unk0x52f2d0 / g_unk0x548dfc;
+float g_unk0x5766dc = 1.0f / g_unk0x548dfc;
 
 // GLOBAL: LEGORACERS2 0x576760
-float g_unk0x576760 = g_unk0x52f2d0 / g_unk0x533d54;
+float g_unk0x576760 = 1.0f / g_unk0x533d54;
 
 // GLOBAL: LEGORACERS2 0x576920
-float g_unk0x576920 = g_unk0x52f2d0 / g_unk0x533d58;
+float g_unk0x576920 = 1.0f / g_unk0x533d58;
 
 // GLOBAL: LEGORACERS2 0x5766d8
-float g_unk0x5766d8 = g_unk0x52f2d0 / g_unk0x533d60[0].m_value;
+float g_unk0x5766d8 = 1.0f / g_unk0x533d60[0].m_value;
 
 // FUNCTION: LEGORACERS2 0x48db50
 cStealth::cStealth(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)

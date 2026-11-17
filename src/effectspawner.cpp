@@ -131,10 +131,10 @@ const float c_unk0x547488 = 0.5f;
 sName24 g_unk0x571e48 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x571ca8
-float g_unk0x571ca8 = g_unk0x52f2d0 / c_unk0x547488;
+float g_unk0x571ca8 = 1.0f / c_unk0x547488;
 
 // GLOBAL: LEGORACERS2 0x571cb0
-float g_unk0x571cb0 = g_unk0x52f2d0 / c_unk0x532d64;
+float g_unk0x571cb0 = 1.0f / c_unk0x532d64;
 
 // FUNCTION: LEGORACERS2 0x4731f0
 cUnk0x4731f0::cUnk0x4731f0()

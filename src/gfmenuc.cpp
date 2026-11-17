@@ -71,7 +71,7 @@ sVec2 g_unk0x55e610(0.425f, c_unk0x52fa50 + c_unk0x52fa34);
 
 // 0x412110 / 0x412120: size of the centre icon.
 // GLOBAL: LEGORACERS2 0x55e618
-sVec2 g_unk0x55e618(c_unk0x52fa58 * c_unk0x52fa30, c_unk0x52fa54 * c_unk0x52fa30);
+sVec2 g_unk0x55e618(c_unk0x52fa30 * c_unk0x52fa58, c_unk0x52fa54 * c_unk0x52fa30);
 
 // 0x412150 / 0x412160: size of an icon.
 // GLOBAL: LEGORACERS2 0x55e648
@@ -83,15 +83,15 @@ sVec2 g_unk0x55e630(0.0205f, -0.0169f);
 
 // 0x4121c0 / 0x4121d0: x axis of the ring.
 // GLOBAL: LEGORACERS2 0x55e628
-sVec2 g_unk0x55e628(c_unk0x52fa68 * c_unk0x52fa30, c_unk0x52fa64 * c_unk0x52fa30);
+sVec2 g_unk0x55e628(c_unk0x52fa30 * c_unk0x52fa68, c_unk0x52fa64 * c_unk0x52fa30);
 
 // 0x4121c0 / 0x412210: y axis of the ring.
 // GLOBAL: LEGORACERS2 0x55e640
-sVec2 g_unk0x55e640(c_unk0x52fa64 * c_unk0x52fa30, c_unk0x52fa6c * c_unk0x52fa30);
+sVec2 g_unk0x55e640(c_unk0x52fa30 * c_unk0x52fa64, c_unk0x52fa6c * c_unk0x52fa30);
 
 // 0x412240 / 0x412250: angle of the first icon.
 // GLOBAL: LEGORACERS2 0x55e63c
-float g_unk0x55e63c = c_pi * g_unk0x52f408;
+float g_unk0x55e63c = c_pi * 0.5f;
 
 // 0x412270 / 0x412280: how fast the ring turns.
 // GLOBAL: LEGORACERS2 0x55e650

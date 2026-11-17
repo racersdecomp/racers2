@@ -10,6 +10,7 @@
 
 // GLOBAL: LEGORACERS2 0x530728
 static const float g_unkMargin = 0.925f;
+// GLOBAL: LEGORACERS2 0x56bb50
 static float g_unkHalfMargin = (1.0f - g_unkMargin) * 0.5f;
 
 struct sHudMargin {

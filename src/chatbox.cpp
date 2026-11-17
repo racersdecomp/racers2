@@ -6,7 +6,9 @@
 // 0x494ec0/0x494ed0 and 0x494ef0/0x494f00 are two further dynamic initialisers of float
 // globals (not annotated).
 
+// GLOBAL: LEGORACERS2 0x53431c
 static const float k_unk0x53431c = 0.8f;
+// GLOBAL: LEGORACERS2 0x534320
 static const float k_unk0x534320 = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x578078
