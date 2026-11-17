@@ -73,6 +73,9 @@
 // LIBRARY: LEGORACERS2 0x51a226
 // _atoi
 
+// LIBRARY: LEGORACERS2 0x51a29a
+// __CIfmod
+
 // LIBRARY: LEGORACERS2 0x51a319
 // _rand
 

@@ -1733,21 +1733,8 @@ float cLegoCar::FUN_00444d70()
 	return v;
 }
 
-// GLOBAL: LEGORACERS2 0x531668
-const float g_unk0x531668 = 0.0009765625f;
-// GLOBAL: LEGORACERS2 0x53166c
-const float g_unk0x53166c = 0.0078125f;
-// 0x531670 (not annotated: other units use the same pooled constant as a literal)
-const float g_unk0x531670 = 0.005f;
-// GLOBAL: LEGORACERS2 0x531674
-const float g_unk0x531674 = 0.011764706f;
-// 0x531678 (not annotated: a second 0.2f of this unit; the sound mixes multiply by it after a pooled 0.2f / 0.1f)
-const float g_unk0x531678 = 0.2f;
-// GLOBAL: LEGORACERS2 0x53167c
-const float g_unk0x53167c = 0.011111111f;
-// 0x531680 (not annotated: other units use the same pooled constant as a literal)
-const float g_unk0x531680 = 0.0125f;
-
+// The sound factors are literals: the original pools them for this unit at 0x531668 - 0x531680 in
+// descending order of first use, and multiplies the local first (a const float global loads first).
 // FUNCTION: LEGORACERS2 0x444db0
 void cLegoCar::FUN_00444db0()
 {
@@ -1756,28 +1743,31 @@ void cLegoCar::FUN_00444db0()
 	float c = m_unk0x260;
 	float b = FUN_inline_At<float>(this, 0x264);
 	int mode = m_unk0x228;
-	float t = a * g_unk0x531680;
+	float t = a * 0.0125f;
 	float local10 = 0.8f - t;
 	if (mode == 1 || mode == 2) {
-		m_voices[0]->VTable0x1c(a * g_unk0x531674 + 0.75f);
+		m_voices[0]->VTable0x1c(a * 0.011764706f + 0.75f);
 		m_voices[1]->VTable0x1c(t + 0.6f);
 	}
 	else if (mode == 0) {
-		m_voices[0]->VTable0x1c(a * g_unk0x53167c + 0.7f);
+		// REAL BUG fixed (L3o): the original stores this product into t, so voice 1 gets t + 0.3f of the new t.
+		t = a * 0.011111111f;
+		m_voices[0]->VTable0x1c(t + 0.7f);
 		m_voices[1]->VTable0x1c(t + 0.3f);
 	}
 	else if (mode == 6) {
-		c = (FUN_inline_At<float>(this, 0x224) * 0.1f) * g_unk0x531678 + a * 0.016666668f;
+		// REAL BUG fixed (L3o): the original stores this into local14 (voice 1's volume), not into c.
+		local14 = (FUN_inline_At<float>(this, 0x224) * 0.1f) * 0.2f + a * 0.016666668f;
 		local10 = 0.0f;
-		m_voices[0]->VTable0x1c(a * g_unk0x531674 + 0.8f);
-		m_voices[1]->VTable0x1c(a * g_unk0x53167c + 0.5f);
+		m_voices[0]->VTable0x1c(a * 0.011764706f + 0.8f);
+		m_voices[1]->VTable0x1c(a * 0.011111111f + 0.5f);
 	}
 	else {
 		if (mode == 5) {
-			local10 = (FUN_inline_At<float>(this, 0x224) * 0.2f) * g_unk0x531678 + a * g_unk0x531670;
-			local14 = (FUN_inline_At<float>(this, 0x224) * 0.1f) * g_unk0x531678 + a * g_unk0x53166c;
+			local10 = (FUN_inline_At<float>(this, 0x224) * 0.2f) * 0.2f + a * 0.005f;
+			local14 = (FUN_inline_At<float>(this, 0x224) * 0.1f) * 0.2f + a * 0.0078125f;
 		}
-		m_voices[0]->VTable0x1c(a * g_unk0x531674 + 0.8f);
+		m_voices[0]->VTable0x1c(a * 0.011764706f + 0.8f);
 		m_voices[1]->VTable0x1c(t + 0.5f);
 	}
 	m_voices[0]->VTable0x18(local10, local10);
@@ -1785,7 +1775,19 @@ void cLegoCar::FUN_00444db0()
 	m_voices[0]->VTable0x34();
 	m_voices[1]->VTable0x34();
 	if (*m_unk0x1d0 != 0xd) {
-		if (c < 3.0f) {
+		if (c >= 3.0f) {
+			if (b < 0.6f) {
+				b = b + 0.1f;
+			}
+			else {
+				b = 0.6f;
+			}
+			m_voices[2]->VTable0x1c((c - 3.0f) * 0.0009765625f + 0.8f);
+			c = b + 0.4f;
+			m_voices[2]->VTable0x18(c, c);
+			m_voices[2]->VTable0x34();
+		}
+		else {
 			if (b <= 0.0f) {
 				m_voices[2]->VTable0x38();
 			}
@@ -1793,34 +1795,22 @@ void cLegoCar::FUN_00444db0()
 				b = b - 0.2f;
 			}
 		}
-		else {
-			if (b < 0.6f) {
-				b = b + 0.1f;
-			}
-			else {
-				b = 0.6f;
-			}
-			m_voices[2]->VTable0x1c((c - 3.0f) * g_unk0x531668 + 0.8f);
-			float v = b + 0.4f;
-			m_voices[2]->VTable0x18(v, v);
-			m_voices[2]->VTable0x34();
-		}
 	}
 	FUN_inline_At<float>(this, 0x264) = b;
 	float f = FUN_inline_At<float>(m_unk0x1bc, 0x194);
-	if (f <= 0.0f) {
-		FUN_inline_At<float>(this, 0x268) = FUN_inline_At<float>(this, 0x268) - 0.1f;
-		if (FUN_inline_At<float>(this, 0x268) < 0.0f) {
-			FUN_inline_At<float>(this, 0x268) = 0.0f;
-		}
-	}
-	else {
+	if (f > 0.0f) {
 		if (FUN_inline_At<float>(this, 0x268) == 0.0f && f > 0.25f) {
 			m_voices[4]->VTable0x34();
 		}
 		FUN_inline_At<float>(this, 0x268) = FUN_inline_At<float>(this, 0x268) + 0.1f;
 		if (FUN_inline_At<float>(this, 0x268) > 1.0f) {
 			FUN_inline_At<float>(this, 0x268) = 1.0f;
+		}
+	}
+	else {
+		FUN_inline_At<float>(this, 0x268) = FUN_inline_At<float>(this, 0x268) - 0.1f;
+		if (FUN_inline_At<float>(this, 0x268) < 0.0f) {
+			FUN_inline_At<float>(this, 0x268) = 0.0f;
 		}
 	}
 	if (FUN_inline_At<float>(this, 0x268) > 0.0f) {

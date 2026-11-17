@@ -889,43 +889,30 @@ int cUnk0x67bafc::FUN_004d4520(float* p_box)
 int cUnk0x67bafc::FUN_004d46a0(cCamera* p_camera)
 {
 	int level = m_numLevels - 1;
-	int below = m_numLevels - 2;
+	int below = level - 1;
 	int width = m_width >> level;
 	int height = m_height >> level;
-	float px = p_camera->m_pos.m_x;
-	float py = p_camera->m_pos.m_y;
-	float pz = p_camera->m_pos.m_z;
 	sOcclusionCell* cell = (sOcclusionCell*) ((char*) m_grid[level] + ((0 << (m_log2Width - level)) * 0x20));
+	sVec3 pos = p_camera->m_pos;
 	sMatrix33 camera;
 	camera.FUN_004a4d30(&p_camera->m_rot);
-	sVec3 pos;
-	pos.m_x = px - m_origin.m_x;
-	pos.m_y = py - m_origin.m_y;
-	pos.m_z = pz - m_origin.m_z;
+	pos -= m_origin;
 	pos.FUN_004a4e00(m_matrix);
 	sMatrix33 product;
 	product.FUN_004a4ea0(camera, m_matrix);
 
-	int i = 0;
-	m_frustum.m_count = 5;
-	m_frustum.m_normalsEnd = &m_frustum.m_normals[5];
-	sVec3* normals = (sVec3*) &p_camera->m_unk0x1d8[0];
-	if (0 < m_frustum.m_count) {
-		while (1) {
-			sVec3 normal = normals[i];
-			sVec3 point = normals[i + 6];
-			normal.FUN_004a4e00(product);
-			point.FUN_004a4e00(product);
-			point.m_x = point.m_x + pos.m_x;
-			point.m_y = point.m_y + pos.m_y;
-			point.m_z = point.m_z + pos.m_z;
-			m_frustum.m_normals[i] = normal;
-			m_frustum.m_points[i] = point;
-			i++;
-			if (m_frustum.m_count <= i) {
-				break;
-			}
-		}
+	sOcclusionFrustum* dst = &m_frustum;
+	dst->m_count = 5;
+	dst->m_normalsEnd = &dst->m_normals[5];
+	sOcclusionFrustum* src = (sOcclusionFrustum*) &p_camera->m_unk0x1d8[0];
+	for (int i = 0; i < dst->m_count; i++) {
+		sVec3 normal = src->m_normals[i];
+		sVec3 point = src->m_points[i];
+		normal.FUN_004a4e00(product);
+		point.FUN_004a4e00(product);
+		point += pos;
+		dst->m_normals[i] = normal;
+		dst->m_points[i] = point;
 	}
 
 	int y;
