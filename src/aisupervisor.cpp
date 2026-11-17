@@ -1220,14 +1220,14 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 		}
 		offset *= blend;
 		current += offset;
-		offset = current;
-		offset -= pos;
-		float length = FUN_inline_AILen3(offset.m_x, offset.m_y, offset.m_z);
+		sVec3 rel = current;
+		rel -= pos;
+		float length = FUN_inline_AILen3(rel.m_x, rel.m_y, rel.m_z);
 		if (length > p_distance * 1.5f) {
-			offset *= (p_distance * 1.5f) / length;
+			rel *= (p_distance * 1.5f) / length;
 		}
 		current = pos;
-		current += offset;
+		current += rel;
 		offset = current;
 	}
 	want = offset;
