@@ -66,7 +66,7 @@ struct sTerrainMip {
 
 void FUN_004cab90(sTerrainMip* p_dst, sTerrainMip* p_src, int p_x, int p_y);
 void FUN_004cace0(sTerrainPoint* p_out, sTerrainPoint** p_points, int* p_weights, int p_count, int p_centre);
-void FUN_004cae70(unsigned short* p_out, const unsigned short* p_in, const int* p_weights, int p_count);
+void FUN_004cae70(unsigned short* p_out, const unsigned short* p_in, const int* p_weights, int p_count, int p_centre); // p_centre: pushed by both callers (1), never read
 
 // A tile of the terrain, 0x120 bytes. Only the parts the functions here use are named.
 struct sTerrainCorner {

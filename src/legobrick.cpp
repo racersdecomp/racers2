@@ -835,9 +835,12 @@ void cLegoBrick::VTable0x10(int p_contact)
 	params.m_colour[2] = 0;
 	params.m_colour[3] = 0;
 	params.m_unk0x10 = 0;
-	params.SetBit0(0);
-	params.SetBit1(1);
-	params.SetRest(0);
+	// match-only: through a pointer the three flag updates stay a load / and / or / and / store chain on the
+	// (uninitialised) word, as in the original; direct bitfield stores fold to one constant store.
+	sMiniFigImpulse* p = &params;
+	p->m_flags.m_bit0 = 0;
+	p->m_flags.m_bit1 = 1;
+	p->m_flags.m_unk2 = 0;
 	((cMobileBodySurfaceView*) other)->VTable0x0c((int) &params, (int) &point, 0x3f800000);
 	g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0(), sMiniFigColour(params.m_colour), params.m_unk0x08);
 }

@@ -1348,9 +1348,12 @@ void cMiniFigPart::VTable0x10(int p_contact_arg)
 		params.m_colour[2] = 0;
 		params.m_colour[3] = 0;
 		params.m_unk0x10 = 0;
-		params.SetBit0(0);
-		params.SetBit1(1);
-		params.SetRest(0);
+		// match-only: through a pointer the three flag updates stay a load / and / or / and / store chain on the
+		// (uninitialised) word, as in the original; direct bitfield stores fold to one constant store.
+		sMiniFigImpulse* p = &params;
+		p->m_flags.m_bit0 = 0;
+		p->m_flags.m_bit1 = 1;
+		p->m_flags.m_unk2 = 0;
 		cMobileBody* mine = contact->m_unk0x28;
 		cMobileBody* other = contact->m_unk0x2c;
 		if (other == (cMobileBody*) cObject::m_unk0x54) {
