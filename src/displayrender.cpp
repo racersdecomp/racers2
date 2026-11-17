@@ -1544,7 +1544,18 @@ void cDisplay::VTable0x0f4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex)
 		v[3].m_y = (d + cc) + centre.m_y;
 	}
 	else {
-		v[0].m_x = sprite->m_rect[0].m_x * m_unk0x78c[4] + m_unk0x78c[0]; v[0].m_y = sprite->m_rect[0].m_y * m_unk0x78c[5] + m_unk0x78c[1]; v[3].m_x = v[1].m_x = sprite->m_rect[1].m_x * m_unk0x78c[4] + m_unk0x78c[0]; v[1].m_y = v[0].m_y; v[2].m_x = v[0].m_x; v[2].m_y = sprite->m_rect[1].m_y * m_unk0x78c[5] + m_unk0x78c[1]; v[3].m_y = v[2].m_y;
+		float left = sprite->m_rect[0].m_x * m_unk0x78c[4] + m_unk0x78c[0];
+		v[0].m_x = left;
+		float top = sprite->m_rect[0].m_y * m_unk0x78c[5] + m_unk0x78c[1];
+		v[0].m_y = top;
+		float right = sprite->m_rect[1].m_x * m_unk0x78c[4] + m_unk0x78c[0];
+		v[1].m_x = right;
+		v[1].m_y = top;
+		v[3].m_x = right;
+		v[2].m_x = left;
+		float bottom = sprite->m_rect[1].m_y * m_unk0x78c[5] + m_unk0x78c[1];
+		v[2].m_y = bottom;
+		v[3].m_y = bottom;
 	}
 	v[0].m_u = sprite->m_uv[0].m_x;
 	v[0].m_v = sprite->m_uv[0].m_y;
