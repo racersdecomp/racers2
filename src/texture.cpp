@@ -595,8 +595,7 @@ int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c
 	char name[0x8c];
 	int len = strlen(p_name);
 	int load = m_unk0xb0 != 1;
-	int size = len + 1;
-	FUN_inline_Memcpy(name, p_name, size);
+	FUN_inline_Memcpy(name, p_name, len + 1);
 	_strupr(name);
 	char* ext = name + len - 4;
 	if (ext < name) {
@@ -622,7 +621,7 @@ int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c
 	}
 
 	if (VTable0x178() == 1) {
-		int i = strlen(name) - 1;
+		int i = strlen(name);
 		while (i >= 0 && name[i] != '\\') {
 			i--;
 		}
@@ -632,7 +631,7 @@ int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c
 		char* mip = name + strlen(name) - 4;
 		strcpy(mip, ".MIP");
 		if (cFile::FUN_004a2300(name) == 0) {
-			FUN_inline_Memcpy(name, p_name, size);
+			FUN_inline_Memcpy(name, p_name, len + 1);
 		}
 		else {
 			strcpy(mip, ".tga");
