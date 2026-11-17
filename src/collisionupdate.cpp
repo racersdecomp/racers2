@@ -65,7 +65,7 @@ void cObject::FUN_004e6a30()
 }
 
 // FUNCTION: LEGORACERS2 0x4e6aa0
-void FUN_004e6aa0()
+void cObjectList::FUN_004e6aa0()
 {
 	cObject** end = g_collidableList + g_collidableCount;
 
@@ -83,15 +83,15 @@ void cObjectList::FUN_004e67c0(float p_time)
 
 	((cAIManager*) &g_unk0x67a090)->FUN_00489970((void*) FUN_inline_GetFrameTimer()->m_ticks, 10);
 	g_unk0x549bb8++;
-	g_unk0x5790d4 = p_time;
+	float t = p_time; // match-only: the original copies the time step through the FPU (fld / fstp)
+	g_unk0x5790d4 = t;
 	FUN_004e6aa0();
 	int count = FUN_004e6ad0((cContactBuffer**) &p_time);
 	g_forceList.FUN_004fbe50();
 	g_forceList.FUN_004fbe60((sContact*) *(int*) &p_time, count);
 
 	int i;
-	int n = g_physicalCount;
-	for (i = 0; i < n; i++) {
+	for (i = 0; i < g_physicalCount; i++) {
 		cObject* object = g_physicalList[i];
 		if (!FUN_inline_ObjectFrozen(&object->m_flags)) {
 			cMobileBody* body = (cMobileBody*) object->m_unk0x54;
@@ -104,7 +104,6 @@ void cObjectList::FUN_004e67c0(float p_time)
 					body->m_unk0xa1 = 0;
 				}
 				if (FUN_inline_ObjectFrozen(&object->m_flags)) {
-					n = g_physicalCount;
 					continue;
 				}
 				if (body->m_unk0xa0) {
@@ -117,10 +116,9 @@ void cObjectList::FUN_004e67c0(float p_time)
 			}
 			object->VTable0x24();
 		}
-		n = g_physicalCount;
 	}
 
-	for (i = n - 1; i >= 0; i--) {
+	for (i = g_physicalCount - 1; i >= 0; i--) {
 		cObject* object = g_physicalList[i];
 		if (object->VTable0x38() == 1) {
 			break;
