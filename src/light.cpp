@@ -12,7 +12,8 @@ public:
 	virtual int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize);
 };
 
-static cDirectionalLightFactory g_directionalLightFactory; // 0x6f9b60
+// GLOBAL: LEGORACERS2 0x6f9b60
+static cDirectionalLightFactory g_directionalLightFactory;
 
 // GLOBAL: LEGORACERS2 0x54b9d8
 cObjectFactory* g_unk0x54b9d8 = &g_directionalLightFactory;
@@ -41,7 +42,8 @@ public:
 	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
 };
 
-static cPointLightFactory g_pointLightFactory; // 0x6f9b00
+// GLOBAL: LEGORACERS2 0x6f9b00
+static cPointLightFactory g_pointLightFactory;
 
 // GLOBAL: LEGORACERS2 0x54b9dc
 cObjectFactory* g_unk0x54b9dc = &g_pointLightFactory;
@@ -59,7 +61,8 @@ public:
 	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
 };
 
-static cSpotLightFactory g_spotLightFactory; // 0x6f9b80
+// GLOBAL: LEGORACERS2 0x6f9b80
+static cSpotLightFactory g_spotLightFactory;
 
 // GLOBAL: LEGORACERS2 0x54b9e0
 cObjectFactory* g_unk0x54b9e0 = &g_spotLightFactory;
@@ -83,7 +86,8 @@ public:
 	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
 };
 
-static cModelAndSpotLightFactory g_modelAndSpotLightFactory; // 0x6f9b40
+// GLOBAL: LEGORACERS2 0x6f9b40
+static cModelAndSpotLightFactory g_modelAndSpotLightFactory;
 
 // GLOBAL: LEGORACERS2 0x54b9e4
 cObjectFactory* g_unk0x54b9e4 = &g_modelAndSpotLightFactory;
@@ -137,7 +141,8 @@ public:
 	virtual int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize);
 };
 
-static cAmbientLightFactory g_ambientLightFactory; // 0x6f9b20
+// GLOBAL: LEGORACERS2 0x6f9b20
+static cAmbientLightFactory g_ambientLightFactory;
 
 // FUNCTION: LEGORACERS2 0x500150
 cObject* cAmbientLightFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
