@@ -16,6 +16,20 @@ struct sHudSprite {
 	void FUN_00434b00(); // full texture: (0, 1) - (1, 0)
 
 	sHudSprite() : m_tex(0) {}
+	void FUN_inline_SetUv(float p_u0, float p_v0, float p_u1, float p_v1)
+	{
+		m_uv[0].m_x = p_u0;
+		m_uv[0].m_y = p_v0;
+		m_uv[1].m_x = p_u1;
+		m_uv[1].m_y = p_v1;
+	}
+	void FUN_inline_Full()
+	{
+		m_uv[0].m_x = 0.0f;
+		m_uv[0].m_y = 1.0f;
+		m_uv[1].m_x = 1.0f;
+		m_uv[1].m_y = 0.0f;
+	}
 
 	int m_tex;      // 0x00
 	sVec2 m_uv[2];  // 0x04 (u0, v0), (u1, v1)

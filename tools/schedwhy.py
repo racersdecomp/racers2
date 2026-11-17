@@ -536,6 +536,12 @@ def explain(w, target, cl_nodes, t, verbose=False):
     for (f, to, fl, lat, f16) in viol:
         names.append('`%s` (line %d) -> `%s` (line %d) [%s]' % (ntext(nodes[f]), nodes[f]['line'], ntext(nodes[to]),
                                                               nodes[to]['line'], sl.edge_kind(fl)))
+    # a statement in another place first: may-alias (memory) and register anti / output dependences follow the
+    # statement order, so the same two instructions the other way round is ordinary source order, not an alias question
+    r = statement_moves(w, target, cl_nodes, t)
+    if r:
+        return 'PRE-ORDER', ('move ' + r + ': replay then gives the original\'s order (the dependence %s follows the '
+                             'statement order)' % '; '.join(names[:1]))
     for order in (None, {p: k for k, p in enumerate(target)}):
         w2 = reprio(w, drop=[(e[0], e[1]) for e in viol])
         if ss.replay(w2, t, order=order) == target:

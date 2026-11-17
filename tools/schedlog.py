@@ -77,7 +77,7 @@ def decode_operands(ds):
             o['mem'] = ('ind', b, i, disp)
             o['alias'] = w[7]
             t = '+'.join(regname(r) for r in (b, i) if r)
-            o['text'] = '[%s%s]' % (t, ('%+d' % disp) if disp else '')
+            o['text'] = '[%s%s]' % (t, ('%+d' % disp) if disp else '') + (('#%x' % w[7]) if os.environ.get('SCHEDLOG_ALIAS') and kind == 6 else '')
         elif kind == 2:
             o['sym'] = _one(d[4])
             o['mem'] = ('sym', o['sym'], w[6] & 0xffff)
