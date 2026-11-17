@@ -7,9 +7,6 @@
 
 extern float g_unk0x5790d0; // frame time
 
-// GLOBAL: LEGORACERS2 0x533194
-const float g_unk0x533194 = 0.003f;
-
 // FUNCTION: LEGORACERS2 0x47b230
 cUnk0x47b230::cUnk0x47b230()
 {
@@ -56,12 +53,14 @@ void cUnk0x47b230::FUN_0047b260()
 // FUNCTION: LEGORACERS2 0x47b400
 sVec3* cUnk0x47b230::FUN_0047b400(float p_scale)
 {
-	float scale = p_scale * g_unk0x533194;
-	float x = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * scale;
-	float y = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * scale;
-	float z = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * scale;
-	m_offset.m_x = (x + x) - scale;
-	m_offset.m_y = (y + y) - scale;
-	m_offset.m_z = (z + z) - scale;
+	float scale = p_scale * 0.003f;
+	sVec3 v;
+	v.m_x = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * scale;
+	v.m_x = (v.m_x + v.m_x) - scale;
+	v.m_y = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * scale;
+	v.m_y = (v.m_y + v.m_y) - scale;
+	v.m_z = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * scale;
+	v.m_z = (v.m_z + v.m_z) - scale;
+	m_offset = v;
 	return &m_offset;
 }
