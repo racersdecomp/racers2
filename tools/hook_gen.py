@@ -420,6 +420,12 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
             report.append(f"  skipped reccmp pairing {orig:#x} -> harness code (entry point / hookmain.cpp)")
             continue
         m = ms[0]
+        oe_ = db.get(ImageId.ORIG, orig, exact=True)
+        if oe_ is not None and (oe_.name or "").startswith("ip_"):
+            # paired by tools/initpairs.py (CRT initialisers, deleting destructors, adjustor thunks): reccmp scores
+            # them, but they are never patched - a `jmp orig` at our initialiser would run the game's static
+            # initialisation when the DLL loads
+            continue
         rva = m.recomp_addr - base
         size = m.get("recomp_size") or 0
         code = [a for a in annots.get(orig, []) if a[0] in CODE_KINDS]

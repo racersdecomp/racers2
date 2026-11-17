@@ -1,4 +1,5 @@
 #define LR2_MODEL_UNIT // match-only: the original calls the sModelMesh constructor out of line from array new (see model.cpp)
+#define LR2_LAYER_SET_OUTOFLINE // match-only: FUN_004b5a60 calls the layer setter (see model.h sUnk0x08::FUN_004b5fd0)
 #include "aicontroller.h"
 #include "aitrack.h"
 #include "camera.h"
@@ -503,23 +504,6 @@ void cAIQuad::FUN_004a2fe0()
 // it is loaded, not folded, as in the original.
 extern const float g_unk0x535458;
 
-// The layer header reset (mask, count, flag 7), through the layers' address as in the original.
-static inline void FUN_inline_ResetLayers(sModelMeshLayers* p_layers)
-{
-	p_layers->m_mask = 0;
-	p_layers->m_count = 0;
-	p_layers->m_unk0x07 = 1;
-}
-
-// Appends one layer through the out-of-line setter 0x4b5fd0 (the mask bit is the layer id).
-static inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
-{
-	if (p_layers->m_count < 4) {
-		p_layers->m_layers[p_layers->m_count++].FUN_004b5fd0(p_id, p_texture, p_a, p_b);
-		p_layers->m_mask |= 1 << p_id;
-	}
-}
-
 // The engine's inline copy with an unsigned byte count (the count stays in a stack temporary).
 static inline void FUN_inline_CopyBytes(void* p_dst, const void* p_src, unsigned int p_size)
 {
@@ -562,8 +546,8 @@ void cAIQuad::FUN_004b5a60()
 	m_model->m_groups[0].m_numMeshes = 1;
 	m_model->m_groups[0].m_meshes = new sModelMesh[1];
 	m_model->m_groups[0].m_meshes[0].m_unk0x04 = g_aiQuadMaterial;
-	FUN_inline_ResetLayers(&m_model->m_groups[0].m_meshes[0].m_layers);
-	FUN_inline_AddLayer(&m_model->m_groups[0].m_meshes[0].m_layers, 0, g_aiQuadTexture, 0, 0);
+	m_model->m_groups[0].m_meshes[0].m_layers.FUN_inline_Reset(1);
+	m_model->m_groups[0].m_meshes[0].m_layers.FUN_inline_AddLayer(0, g_aiQuadTexture, 0, 0);
 	m_model->m_groups[0].m_meshes[0].m_unk0x00 = 4;
 	m_model->m_groups[0].m_meshes[0].m_unk0x02 = 4;
 	sModelMesh* mesh = m_model->m_groups[0].m_meshes;

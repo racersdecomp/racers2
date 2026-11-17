@@ -408,42 +408,33 @@ int cReverbManager::VTable0x18(float p_time)
 	}
 
 	int count = cObjectList::FUN_004a2dd0()->FUN_004ab1c0();
-	cReverbArea** current = m_current;
-	sVec3* last = m_lastPos;
-	for (int i = 0; i < count; i++, current++, last++) {
+	for (int i = 0; i < count; i++) {
 		cObject* listener = cObjectList::FUN_004a2dd0()->FUN_004ab220(i);
 		const sVec3* src = ((sPosSource*) ((char*) listener + 0x58))->VTable0x14();
 		sVec3 pos = *src;
 		if (m_unk0xb4 == 0 && FUN_0043d870(i, *src) == 0) {
 			sVec3 d = pos;
-			d -= *last;
+			d -= m_lastPos[i];
 			int index = -1;
 			float t = 0.0f;
-			if (*current != 0) {
-				if (!(*current)->FUN_0043d6c0(last, &d, &pos, &t)) {
-					goto next;
-				}
-
-			found:
-				if (t <= 0.0f) {
-					FUN_0043db30(i, 0);
-				}
-				else if (index >= 0) {
-					FUN_0043dad0(i, m_areas[index]);
+			if (m_current[i] != 0) {
+				if (m_current[i]->FUN_0043d6c0(&m_lastPos[i], &d, &pos, &t)) {
+				found:
+					if (t > 0.0f) {
+						if (index >= 0) {
+							FUN_0043dad0(i, m_areas[index]);
+						}
+					}
+					else {
+						FUN_0043db30(i, 0);
+					}
 				}
 			}
 			else {
-				index = 0;
-				if (index < m_numAreas) {
-					cReverbArea** area = m_areas;
-					do {
-						if (area[0]->FUN_0043d6c0(last, &d, &pos, &t)) {
-							goto found;
-						}
-
-						index++;
-						area++;
-					} while (index < m_numAreas);
+				for (index = 0; index < m_numAreas; index++) {
+					if (m_areas[index]->FUN_0043d6c0(&m_lastPos[i], &d, &pos, &t)) {
+						goto found;
+					}
 				}
 			}
 		}
@@ -451,8 +442,7 @@ int cReverbManager::VTable0x18(float p_time)
 			FUN_0043dbf0(i, &pos);
 		}
 
-	next:
-		*last = pos;
+		m_lastPos[i] = pos;
 	}
 
 	m_unk0xb4 = 0;

@@ -989,19 +989,9 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	p_model->m_groups->m_numMeshes = 2;
 	p_model->m_groups->m_meshes = new sModelMesh[2];
 
-	sModelMesh* mesh = &p_model->m_groups->m_meshes[0];
-	mesh->m_unk0x04 = g_unk0x67b798;
-	mesh->m_layers.m_mask = 0;
-	mesh->m_layers.m_count = 0;
-	mesh->m_layers.m_unk0x07 = 1;
-	short texture = g_unk0x67b7c4;
-	sModelMeshLayers* layers = &mesh->m_layers;
-	short layerCount = layers->m_count;
-	if (layerCount < 4) {
-		layers->m_count = layerCount + 1;
-		layers->m_layers[layerCount].FUN_004b5fd0(0, texture, 0, 3);
-		layers->m_mask = layers->m_mask | 1;
-	}
+	p_model->m_groups->m_meshes[0].FUN_inline_SetMaterial(g_unk0x67b798);
+	p_model->m_groups->m_meshes[0].m_layers.FUN_inline_Reset(1);
+	p_model->m_groups->m_meshes[0].m_layers.FUN_inline_AddLayer(0, g_unk0x67b7c4, 0, 3);
 
 	int segments;
 	if (m_closed == 0) {
@@ -1011,14 +1001,14 @@ void cSpline::FUN_004d2670(cModel* p_model)
 		segments = m_count;
 	}
 
-	p_model->m_groups->m_meshes[0].m_unk0x00 = (short) (segments << 5);
-	p_model->m_groups->m_meshes[0].m_unk0x02 = (short) (segments << 6);
+	p_model->m_groups->m_meshes[0].FUN_inline_SetNumPrims(segments << 5);
+	p_model->m_groups->m_meshes[0].FUN_inline_SetNumVertices(segments << 6);
 	if (m_closed == 0) {
 		p_model->m_groups->m_meshes[0].m_unk0x02 += 8;
 	}
 
-	mesh = &p_model->m_groups->m_meshes[0];
-	mesh->m_unk0x0c = (cVertexBufferView*) ((cSplineRenderer*) g_unk0x549dfc)->S44(0xb, (unsigned short) mesh->m_unk0x02, 1, 1);
+	p_model->m_groups->m_meshes[0].FUN_inline_SetVertices((cVertexBufferView*) ((cSplineRenderer*) g_unk0x549dfc)->S44(0xb, (unsigned short) p_model->m_groups->m_meshes[0].m_unk0x02, 1, 1));
+	sModelMesh* mesh;
 	int cursor = 0;
 	if (m_closed == 0) {
 		FUN_004d1f70(&cursor);
@@ -1033,10 +1023,8 @@ void cSpline::FUN_004d2670(cModel* p_model)
 		FUN_004d1980(&cursor, m_count - 1);
 	}
 
-	mesh = &p_model->m_groups->m_meshes[0];
-	mesh->m_unk0x10 = ((cSplineRenderer*) g_unk0x549dfc)->S100(0, (unsigned short) mesh->m_unk0x00 * 3);
-	cIndexBufferView* indices = mesh->m_unk0x10;
-	if (indices->VTable0x04(0, (unsigned short) p_model->m_groups->m_meshes[0].m_unk0x00 * 3, 1) == 1) {
+	p_model->m_groups->m_meshes[0].FUN_inline_SetIndices(((cSplineRenderer*) g_unk0x549dfc)->S100(0, (unsigned short) p_model->m_groups->m_meshes[0].m_unk0x00 * 3));
+	if (p_model->m_groups->m_meshes[0].FUN_inline_GetIndices()->VTable0x04(0, (unsigned short) p_model->m_groups->m_meshes[0].m_unk0x00 * 3, 1) == 1) {
 		int total = segments * 8;
 		if (m_closed != 0) {
 			total--;
@@ -1092,24 +1080,11 @@ void cSpline::FUN_004d2670(cModel* p_model)
 
 	// Mesh 1: a line from every control point to the point plus its up vector.
 	mesh = &p_model->m_groups->m_meshes[1];
-	mesh->m_unk0x04 = g_unk0x67b798;
-	sModelMeshLayers* layers1 = &mesh->m_layers;
-	layers1->m_mask = 0;
-	layers1->m_count = 0;
-	layers1->m_unk0x07 = 1;
-	short count1 = layers1->m_count;
-	if (count1 < 4) {
-		layers1->m_count = count1 + 1;
-		sUnk0x08* layer = &layers1->m_layers[count1];
-		layer->m_unk0x00 = 0;
-		layer->m_unk0x04.m_unk0x00 = -1;
-		layer->m_unk0x04.m_unk0x02 = 0;
-		layer->m_unk0x04.m_unk0x03 = 3;
-		layers1->m_mask = layers1->m_mask | 1;
-	}
-
-	mesh->m_unk0x00 = (short) m_count;
-	mesh->m_unk0x02 = (short) (m_count << 1);
+	mesh->FUN_inline_SetMaterial(g_unk0x67b798);
+	mesh->m_layers.FUN_inline_Reset(1);
+	mesh->m_layers.FUN_inline_AddLayer(0, -1, 0, 3);
+	mesh->FUN_inline_SetNumPrims(m_count);
+	mesh->FUN_inline_SetNumVertices(m_count << 1);
 	cSplineVertexView* vertices = ((cSplineRenderer*) g_unk0x549dfc)->S44(0xb, (unsigned short) mesh->m_unk0x02, 1, 0);
 	mesh->m_unk0x0c = (cVertexBufferView*) vertices;
 	if (vertices->V04(0, 0, 1, 0) == 1) {
