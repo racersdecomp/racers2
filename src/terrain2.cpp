@@ -1234,12 +1234,13 @@ void cTerrain2::FUN_004caeb0()
 {
 	int i;
 	for (i = 0; i < 4; i++) {
+		sTerrainTile* tiles = m_tiles;
 		if (i + 1 >= m_unk0x1d4) {
 			break;
 		}
 
-		int width = m_tiles->m_mip[i].m_width;
-		int height = m_tiles->m_mip[i].m_height;
+		int width = tiles->m_mip[i].m_width;
+		int height = tiles->m_mip[i].m_height;
 		int level = width + height;
 		int perTile = level * 2;
 		unsigned short* edges =
