@@ -1,0 +1,4 @@
+# tools/datacheck.py waivers: `0xORIG_DATA_ADDR reason` (any function) or `0xFUNC:0xORIG_DATA_ADDR reason`.
+# Only runtime-only differences (the initial image differs but the value at run time is the same) belong here.
+0x53473c k_pi is `static const float k_pi = g_pi` here (set by the unit's CRT initialiser); the original reads the pi constant in .rdata directly
+0x576220 g_unk0x576220 colour: the original sets it at run time (initial bytes zero), ours has the final value as initialiser

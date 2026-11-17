@@ -764,6 +764,21 @@ def branch_functions(base_sha):
 	return {int(m, 16) for m in re.findall(r'^\+\s*// FUNCTION: LEGORACERS2 (0x[0-9a-fA-F]+)', diff, re.M)}
 
 
+def check_data(bdir, addrs):
+	"""data: tools/datacheck.py on the functions of the changed units - the data (statics, pooled constants, description
+	structs) that original and ours reference through ALIGNED instructions must hold the same initial bytes at the same
+	offsets; reccmp pairs it by alignment and scores a function 100% regardless (b50: 0x47f0b0, 0x405ab0).
+	Waive runtime-only differences in tools/datacheck_waivers.txt."""
+	import datacheck
+	addrs = sorted(addrs)
+	if not addrs:
+		report('data', 'PASS', 'datacheck: no function in scope')
+		return
+	res, n = datacheck.run(bdir, addrs)
+	report('data', 'FAIL' if res else 'PASS', 'datacheck on %d function(s): %d referenced-data mismatch(es) between original and ours '
+	       '(tools/datacheck.py; waive in tools/datacheck_waivers.txt)' % (n, len(res)), [datacheck.describe(f) for f in res])
+
+
 def check_f(base_sha, cur_json, notes, all_low):
 	cur = load_funcs(cur_json)
 	scope = set(cur) if all_low else branch_functions(base_sha)
