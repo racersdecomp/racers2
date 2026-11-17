@@ -1489,7 +1489,7 @@ int cCarAIObject::FUN_00457dd0()
 	sVec3* velocity = &m_unk0x58->m_unk0x118;
 	F(sVec3, 0x2ec) = *velocity;
 	sVec3 own = *velocity;
-	if ((own.m_y * own.m_y + own.m_z * own.m_z) + own.m_x * own.m_x > 0.001f) {
+	if ((own.m_z * own.m_z + own.m_y * own.m_y) + own.m_x * own.m_x > 0.001f) {
 		own.FUN_004a4c80();
 	}
 	sVec3 theirs = ((cCarAICar*) m_unk0x284->m_unk0x04)->m_unk0x118;

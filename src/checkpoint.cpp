@@ -343,8 +343,9 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 				dir.m_x -= pos->m_x;
 				dir.m_y -= pos->m_y;
 				dir.m_z -= pos->m_z;
-				m_racers[i].m_directionValid = 0;
-				m_racers[i].m_progress = FUN_004bc7a0(from, best, m_racers[i].m_distance, crossed);
+				sRacerProgress* state = &m_racers[i];
+				state->m_directionValid = 0;
+				state->m_progress = FUN_004bc7a0(from, best, state->m_distance, crossed);
 
 				if (crossed && best == m_start) {
 					racer->FUN_004bcba0(m_laps, m_loop);
