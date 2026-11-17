@@ -583,6 +583,7 @@ int cGfMenuC::FUN_00412f70(int p_mode)
 		ids[0] = 0x100;
 		ids[1] = 0x105;
 		ids[2] = 0x104;
+		ids[5] = 0x10b;
 		break;
 	case 0x1b:
 		count = 6;
@@ -608,13 +609,14 @@ int cGfMenuC::FUN_00412f70(int p_mode)
 
 	FUN_004126e0(0, 1, 0);
 	FUN_004123e0(0);
+	sUnk0x554488* entries = g_unk0x554488;
 	for (i = 0; i < 6; i++) {
 		if (m_angles[i] != -1.0f) {
 			if (m_icons[i]) {
-				FUN_inline_SetTemplate(m_icons[i], FUN_inline_Template(ids[i]));
+				FUN_inline_SetTemplate(m_icons[i], entries->FUN_inline_Entry(ids[i]));
 			}
 			if (m_shadows[i]) {
-				FUN_inline_SetTemplate(m_shadows[i], FUN_inline_Template(ids[i]));
+				FUN_inline_SetTemplate(m_shadows[i], entries->FUN_inline_Entry(ids[i]));
 			}
 			if (m_icons[i]) {
 				sVec2 centre(0.5f, 0.5f);

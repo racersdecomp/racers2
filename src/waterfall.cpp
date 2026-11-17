@@ -568,61 +568,58 @@ void cWaterFall::FUN_004cf2b0()
 // FUNCTION: LEGORACERS2 0x4cf740
 void cWaterFall::FUN_004cf740()
 {
-	int j;
-	int i = 0;
-	sUnk0x67a318Node** slot = m_spray;
-	if (0 < m_numSpray) {
-		do {
-			sUnk0x67a318Node* node = *slot;
-			if (node) {
-				node->m_unk0x4c += *(int*) &node->m_unk0x50;
-				int age = node->m_unk0x4c;
-				sColorBGRA color = m_color;
-				if (age < 0x8000) {
-					color.FUN_inline_Scale((age * 0x1fe) >> 16);
+	sColorBGRA color;
+	int i;
+	sUnk0x67a318Node** slot;
+	for (i = 0, slot = m_spray; i < m_numSpray; i++, slot++) {
+		sUnk0x67a318Node* node = *slot;
+		if (node) {
+			node->m_unk0x4c += *(int*) &node->m_unk0x50;
+			int age = node->m_unk0x4c;
+			color = m_color;
+			// flag form: the original jumps from the age test straight to the removal after the
+			// update block (VC6 threads the constant flag away, LS13)
+			int alive = 1;
+			if (age < 0x8000) {
+				color.FUN_inline_Scale((age * 0x1fe) >> 16);
+			}
+			else if (age >= 0x18000) {
+				if (age >= 0x28000) {
+					alive = 0;
 				}
-				else if (age >= 0x18000) {
-					if (age >= 0x28000) {
-						g_unk0x67a318.FUN_004bd590(node);
-						*slot = 0;
-						goto next;
-					}
-
+				else {
 					color.FUN_inline_Scale(((0x28000 - age) * 0xff) >> 16);
 				}
+			}
 
+			if (alive) {
 				node->m_unk0x1c = *(unsigned int*) &color;
 				float size = ((float) (((age >> 1) + 0x10000) * 3) * 1.52587890625e-05f) * m_desc.m_scale;
 				node->m_unk0x38 = size;
 				node->m_unk0x3c = size;
 				node->m_unk0x10.m_y = *(float*) &node->m_unk0x54 + node->m_unk0x10.m_y;
 			}
-
-		next:
-			i++;
-			slot++;
-		} while (i < m_numSpray);
+			else {
+				g_unk0x67a318.FUN_004bd590(node);
+				*slot = 0;
+			}
+		}
 	}
 
-	j = 0;
-	slot = m_drops;
-	if (0 < m_numDrops) {
-		do {
-			sUnk0x67a318Node* node = *slot;
-			if (node) {
-				unsigned int age = node->m_unk0x4c + *(int*) &node->m_unk0x50;
-				node->m_unk0x4c = age;
-				unsigned char index = ((unsigned char*) &age)[2];
-				float size = (FUN_inline_SineTable()[index] + *(float*) &node->m_unk0x54) * m_desc.m_scale;
-				node->m_unk0x38 = size;
-				node->m_unk0x3c = size;
-			}
-
-			j++;
-			slot++;
-		} while (j < m_numDrops);
+	for (i = 0, slot = m_drops; i < m_numDrops; i++, slot++) {
+		sUnk0x67a318Node* node = *slot;
+		if (node) {
+			node->m_unk0x4c += *(int*) &node->m_unk0x50;
+			// the phase shares the colour's slot in the original (one function-scope variable)
+			*(int*) &color = node->m_unk0x4c;
+			int index = (*(int*) &color >> 16) & 0xff;
+			float size = (FUN_inline_SineTable()[index] + *(float*) &node->m_unk0x54) * m_desc.m_scale;
+			node->m_unk0x38 = size;
+			node->m_unk0x3c = size;
+		}
 	}
 }
+
 
 // Creates the splash particles that are missing.
 // FUNCTION: LEGORACERS2 0x4cf900

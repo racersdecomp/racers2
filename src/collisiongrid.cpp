@@ -291,7 +291,6 @@ int cContactBuffer::FUN_00508a10(cUnk0x4d7eb0* p_a, cUnk0x4d7eb0* p_b)
 		sContact* contact = &m_contacts[m_count];
 		sVec3 v;
 
-		contact->m_unk0x24 = 0.0f;
 		v.m_x = 0.0f;
 		v.m_y = 1.0f;
 		v.m_z = 0.0f;
@@ -304,6 +303,7 @@ int cContactBuffer::FUN_00508a10(cUnk0x4d7eb0* p_a, cUnk0x4d7eb0* p_b)
 		v.m_y = 0.0f;
 		v.m_z = 0.0f;
 		contact->m_unk0x00 = v;
+		contact->m_unk0x24 = 0.0f;
 		contact->m_shapeA = p_a->FUN_inline_GetShape();
 		contact->m_shapeB = p_b->FUN_inline_GetShape();
 
