@@ -1879,6 +1879,7 @@ void cTerrain2::FUN_004cbd10()
 // FUNCTION: LEGORACERS2 0x4cbf30
 void cTerrain2::FUN_004cbf30()
 {
+	int levelData[4];
 	sFileName path;
 	m_dir.FUN_004a2480(&path, "TerrData.tdf");
 	cFile file(path.m_name, 1, 0);
@@ -1894,80 +1895,66 @@ void cTerrain2::FUN_004cbf30()
 	file.Write(&m_unk0x1d4, 4);
 	file.Write(&m_unk0x4ae8, 4);
 
-	int levelData[4] = {(int) m_unk0x4ae4, 0, 0, 0};
+	memset(levelData, 0, sizeof(levelData));
+	levelData[0] = (int) m_unk0x4ae4;
 	file.Write(m_unk0x4ae4, ((m_height / m_tilesY) + 1) * ((m_width / m_tilesX) + 1) * m_tileCount * 8);
 
-	int i = 1;
-	if (i < m_unk0x4aec) {
-		int* slot = &levelData[1];
-		do {
-			sTerrainMip* mip = &m_tiles->m_mip[i];
-			sTerrainMip* prev = &m_tiles->m_mip[i - 1];
-			*slot = (int) mip->m_data;
-			file.Write(mip->m_data, (((prev->m_height - 1) / 2 + 1) * ((prev->m_width - 1) / 2 + 1)) * m_tileCount * 8);
-			i++;
-			slot++;
-		} while (i < m_unk0x4aec);
+	int i;
+	for (i = 1; i < m_unk0x4aec; i++) {
+		levelData[i] = (int) m_tiles->m_mip[i].m_data;
+		file.Write(
+			m_tiles->m_mip[i].m_data,
+			(((m_tiles->m_mip[i - 1].m_height - 1) / 2 + 1) * ((m_tiles->m_mip[i - 1].m_width - 1) / 2 + 1)) * m_tileCount * 8
+		);
 	}
 
-	int edgeData[4] = {0, 0, 0, 0};
-	int offset = 0;
-	int k = 0;
-	int* edgeSlot = edgeData;
-	do {
-		k++;
-		if (m_unk0x1d4 <= k) {
+	int edgeData[4];
+	memset(edgeData, 0, sizeof(edgeData));
+	for (i = 0; i < 4; i++) {
+		if (i + 1 >= m_unk0x1d4) {
 			break;
 		}
 
-		sTerrainTile* tile = m_tiles;
-		sTerrainMip* mip = (sTerrainMip*) ((char*) tile + offset + 0x90);
-		int edges = (int) mip->m_edges;
-		*edgeSlot = edges;
-		file.Write(mip->m_edges, (mip->m_height + mip->m_width) * m_tileCount * 4);
-		offset += 0x20;
-		edgeSlot++;
-	} while (offset < 0x80);
+		edgeData[i] = (int) m_tiles->m_mip[i].m_edges;
+		file.Write(m_tiles->m_mip[i].m_edges, (m_tiles->m_mip[i].m_height + m_tiles->m_mip[i].m_width) * m_tileCount * 4);
+	}
 
 	int j;
+	int t;
 	for (j = 0; j < m_unk0x1d4; j++) {
-		int data = levelData[j];
 		int edges = edgeData[j];
-		sTerrainMip* mip = &m_tiles->m_mip[j];
-		int t;
+		int data = levelData[j];
+		sTerrainTile* tiles = m_tiles;
 		for (t = 0; t < m_tileCount; t++) {
-			*(int*) &mip->m_data -= data;
-			*(int*) &mip->m_edges -= edges;
-			mip = (sTerrainMip*) ((char*) mip + 0x120);
+			sTerrainMip& mip = tiles[t].m_mip[j];
+			*(int*) &mip.m_data -= data;
+			*(int*) &mip.m_edges -= edges;
 		}
 	}
 
 	file.Write(m_tiles, m_tileCount * 0x120);
 
 	for (j = 0; j < m_unk0x1d4; j++) {
-		int data = levelData[j];
 		int edges = edgeData[j];
-		sTerrainMip* mip = &m_tiles->m_mip[j];
-		int t;
+		int data = levelData[j];
+		sTerrainTile* tiles = m_tiles;
 		for (t = 0; t < m_tileCount; t++) {
-			*(int*) &mip->m_data += data;
-			*(int*) &mip->m_edges += edges;
-			mip = (sTerrainMip*) ((char*) mip + 0x120);
+			sTerrainMip& mip = tiles[t].m_mip[j];
+			*(int*) &mip.m_data += data;
+			*(int*) &mip.m_edges += edges;
 		}
 	}
 
 	int base = (int) m_tiles;
-	int* table = (int*) m_unk0x4a7c;
 	for (j = 0; j < m_tileCount; j++) {
-		table[j] = table[j] - base;
+		((int*) m_unk0x4a7c)[j] -= base;
 	}
 
 	file.Write(m_unk0x4a7c, m_tileCount << 2);
 
 	base = (int) m_tiles;
-	table = (int*) m_unk0x4a7c;
 	for (j = 0; j < m_tileCount; j++) {
-		table[j] = table[j] + base;
+		((int*) m_unk0x4a7c)[j] += base;
 	}
 
 	sTerrainMeshSlot* slot = m_meshes;
