@@ -73,8 +73,8 @@ cCameraRig::cCameraRig() : m_owner(0), m_mode(0), m_nameA(), m_unk0x24(0), m_nam
 }
 
 // The description the rig builds for its camera object: the header and the two names of a
-// cSplineSkeleton description, then three zeroed fields (0x70 bytes; the constructor's fourth
-// field at 0x70 is not part of it).
+// cSplineSkeleton description, then three zeroed fields and a fourth one (0x70) that the
+// constructor reads and the original leaves unset (0x74 bytes).
 struct sRigCameraHead {
 	sRigCameraHead(const sObjectFlags& p_flags, const sName24& p_name, const sName24& p_parentName)
 		: m_flags(p_flags.FUN_inline_Bits()), m_name(p_name), m_parentName(p_parentName)
@@ -98,6 +98,7 @@ struct sRigCameraDesc : public sRigCameraHead {
 	int m_unk0x64;        // 0x64
 	int m_unk0x68;        // 0x68
 	int m_unk0x6c;        // 0x6c
+	int m_unk0x70;        // 0x70 read by the constructor, not initialised in the original
 };
 
 // Create the camera object (a cSplineSkeleton with an empty description), mark it, get the shared

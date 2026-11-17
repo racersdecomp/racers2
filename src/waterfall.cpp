@@ -577,7 +577,7 @@ void cWaterFall::FUN_004cf740()
 			node->m_unk0x4c += *(int*) &node->m_unk0x50;
 			int age = node->m_unk0x4c;
 			color = m_color;
-			// flag form: the original jumps from the age test straight to the removal after the
+			// match-only (reconstruction): flag form: the original jumps from the age test straight to the removal after the
 			// update block (VC6 threads the constant flag away, LS13)
 			int alive = 1;
 			if (age < 0x8000) {
