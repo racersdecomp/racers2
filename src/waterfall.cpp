@@ -223,7 +223,8 @@ void cWaterFall::FUN_004ce7a0(int p_unused)
 		for (g = 0; g < model->m_numGroups; g++) {
 			sModelGroup* group = &model->m_groups[g];
 			for (m = 0; m < group->m_numMeshes; m++) {
-				*(unsigned char*) &group->m_meshes[m].m_unk0x06 |= 0x20;
+				sModelMesh* mesh = &group->m_meshes[m];
+				*(unsigned char*) &mesh->m_unk0x06 |= 0x20;
 			}
 		}
 
