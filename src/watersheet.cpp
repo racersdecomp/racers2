@@ -197,29 +197,29 @@ void cWaterSheet::FUN_004a2fe0()
 void cWaterSheet::FUN_004f7690()
 {
 	unsigned int bits;
-	if (m_unk0x6c <= 2.0f) {
-		if (m_unk0x6c < 0.5f) {
-			bits = 0;
-		}
-		else {
-			bits = FUN_004b99b0()->m_int1.FUN_inline_Next();
-		}
+	if (m_unk0x6c > 2.0f) {
+		bits = 1;
+	}
+	else if (m_unk0x6c < 0.5f) {
+		bits = 0;
 	}
 	else {
-		bits = 1;
+		bits = FUN_004b99b0()->m_int1.FUN_inline_Next();
 	}
 
 	int x;
 	int y;
-	if ((bits & 1) == 0) {
-		x = 2;
-		float range = (float) m_desc.m_unk0x154 - 3.1f;
-		y = FUN_inline_FloatToInt((FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
+	if ((bits & 1) != 0) {
+		cRandom* rnd = FUN_004b99b0();
+		float range = (float) m_desc.m_unk0x150 - 3.1f;
+		x = FUN_inline_FloatToInt((rnd->m_float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
+		y = 2;
 	}
 	else {
-		float range = (float) m_desc.m_unk0x150 - 3.1f;
-		x = FUN_inline_FloatToInt((FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
-		y = 2;
+		x = 2;
+		cRandom* rnd = FUN_004b99b0();
+		float range = (float) m_desc.m_unk0x154 - 3.1f;
+		y = FUN_inline_FloatToInt((rnd->m_float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
 	}
 
 	int row = y - 1;
