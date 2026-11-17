@@ -552,62 +552,72 @@ int cUniqueBricks::FUN_00405ab0(sModelMesh* p_mesh, float* p_out)
 	cVertexBufferView* vb = p_mesh->m_unk0x0c;
 	int n = vb->VTable0x30();
 	if (n != 0) {
-		float minX = 3.4028235e+38f;
-		float minY = 3.4028235e+38f;
-		float minZ = 3.4028235e+38f;
-		float maxX = -3.4028235e+38f;
-		float maxY = -3.4028235e+38f;
-		float maxZ = -3.4028235e+38f;
+		sVec3 min;
+		min.m_x = 3.4028235e+38f;
+		min.m_y = 3.4028235e+38f;
+		min.m_z = 3.4028235e+38f;
+		sVec3 max;
+		max.m_x = -3.4028235e+38f;
+		max.m_y = -3.4028235e+38f;
+		max.m_z = -3.4028235e+38f;
 		vb->VTable0x04(0, n, 0, 0);
 		for (int i = 0; i < n; i++) {
 			vb->VTable0x4c(i);
 			sVec3* p = vb->VTable0x58();
-			if (p->m_x < minX) {
-				minX = p->m_x;
+			if (p->m_x < min.m_x) {
+				min.m_x = p->m_x;
 			}
-			if (p->m_y < minY) {
-				minY = p->m_y;
+			if (p->m_y < min.m_y) {
+				min.m_y = p->m_y;
 			}
-			if (p->m_z < minZ) {
-				minZ = p->m_z;
+			if (p->m_z < min.m_z) {
+				min.m_z = p->m_z;
 			}
-			if (p->m_x > maxX) {
-				maxX = p->m_x;
+			if (p->m_x > max.m_x) {
+				max.m_x = p->m_x;
 			}
-			if (p->m_y > maxY) {
-				maxY = p->m_y;
+			if (p->m_y > max.m_y) {
+				max.m_y = p->m_y;
 			}
-			if (p->m_z > maxZ) {
-				maxZ = p->m_z;
+			if (p->m_z > max.m_z) {
+				max.m_z = p->m_z;
 			}
 		}
 		vb->VTable0x08(0);
 
-		float centreZ = (minZ + maxZ) * 0.5f;
-		float cellsX = (1.0f / m_unk0x58) * (maxX - minX);
-		if (cellsX >= 0.02f) {
-			if (cellsX >= 0.9f) {
-				if (0.05f <= fabs(cellsX - (float) FUN_inline_FloatToInt(cellsX))) {
-					return 0;
-				}
-			}
-			else {
-				minX = m_unk0x58 * 0.5f + (maxX + minX) * 0.5f;
-			}
-			p_out[0] = minX;
-			p_out[1] = maxY;
-			float cellsZ = (1.0f / m_unk0x58) * (maxZ - minZ);
-			if (cellsZ >= 0.02f) {
-				if (cellsZ < 0.9f) {
-					p_out[2] = m_unk0x58 * 0.5f + centreZ;
-					return 1;
-				}
-				if (fabs(cellsZ - (float) FUN_inline_FloatToInt(cellsZ)) < 0.05f) {
-					p_out[2] = minZ;
-					return 1;
-				}
-			}
+		sVec3 centre = min;
+		centre += max;
+		centre *= 0.5f;
+		sVec3 size = max;
+		size -= min;
+
+		float cellsX = (1.0f / m_unk0x58) * size.m_x;
+		if (cellsX < 0.02f) {
+			return 0;
 		}
+		if (cellsX < 0.9f) {
+			p_out[0] = m_unk0x58 * 0.5f + centre.m_x;
+		}
+		else {
+			if (fabs(cellsX - (float) FUN_inline_FloatToInt(cellsX)) >= 0.05f) {
+				return 0;
+			}
+			p_out[0] = min.m_x;
+		}
+		p_out[1] = max.m_y;
+		float cellsZ = (1.0f / m_unk0x58) * size.m_z;
+		if (cellsZ < 0.02f) {
+			return 0;
+		}
+		if (cellsZ < 0.9f) {
+			p_out[2] = m_unk0x58 * 0.5f + centre.m_z;
+			return 1;
+		}
+		if (fabs(cellsZ - (float) FUN_inline_FloatToInt(cellsZ)) >= 0.05f) {
+			return 0;
+		}
+		p_out[2] = min.m_z;
+		return 1;
 	}
 	return 0;
 }

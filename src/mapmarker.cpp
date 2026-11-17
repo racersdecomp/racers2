@@ -176,100 +176,66 @@ void cHudManager::FUN_0042d5f0(const sVec3* p_pos, float* p_out)
 	p_out[1] = p_out[1] - m_height * 0.5f;
 }
 
+// Four colour bytes built in the argument list of the sprite colour call.
+struct sDotColour {
+	sDotColour(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
+		: m_r(p_r), m_g(p_g), m_b(p_b), m_a(p_a)
+	{
+	}
+
+	unsigned char m_r;
+	unsigned char m_g;
+	unsigned char m_b;
+	unsigned char m_a;
+};
+
 // The map dots of the players: one overlay sprite per player (m_sprites[18 + i]), placed at the
 // player's map position and coloured by whether it is this HUD's player.
 // FUNCTION: LEGORACERS2 0x42d6e0
 void cHud::FUN_0042d6e0()
 {
 	if (g_unk0x554450 != 5) {
-		int i = 0;
 		cCheckPointSupervisor* supervisor = g_unk0x554474->m_unk0x64;
-		if (g_unk0x53e3c0->m_numPlayers > 0) {
-			sOverlaySprite** sprite = &m_sprites[0x12];
-			sRacerProgress* racer = supervisor->m_racers;
-			int offset = 0x28;
-			do {
-				cAIObject* player = (cAIObject*) g_unk0x53e3c0->m_players[i];
-				cAIReplay* replay = player->m_unk0x11c;
-				sOverlaySprite* dot = *sprite;
-				if (replay && replay->m_unk0x46530 == 2 && replay->m_unk0x00 == 0) {
-					dot->FUN_004b2e20(0);
-				}
-				else {
-					dot->FUN_004b2e20(1);
-					if (offset >= 0x28 && i < supervisor->m_racerCount && racer) {
-						sVec3 pos = *racer->m_racer->GetPos();
-						float screen[2];
-						m_manager->FUN_0042d5f0(&pos, screen);
-						float* spot = (float*) m_manager->m_positions.FUN_0042dd40(0xe);
-						screen[0] = screen[0] + spot[0];
-						screen[1] = screen[1] + spot[1];
-						dot->FUN_004b2e40((sVec2*) screen);
-						unsigned char* color;
-						unsigned char red[4];
-						unsigned char white[4];
-						if (racer == m_unk0x68) {
-							red[0] = 0xff;
-							red[1] = 0;
-							red[2] = 0;
-							red[3] = 0xff;
-							color = red;
-						}
-						else {
-							white[0] = 0xff;
-							white[1] = 0xff;
-							white[2] = 0xff;
-							white[3] = 0xff;
-							color = white;
-						}
-
-						dot->FUN_004b3040((unsigned int*) color);
+		for (int i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
+			sOverlaySprite* dot = m_sprites[0x12 + i];
+			cAIReplay* replay = ((cAIObject*) g_unk0x53e3c0->m_players[i])->m_unk0x11c;
+			if (replay && replay->m_unk0x46530 == 2 && replay->m_unk0x00 == 0) {
+				dot->FUN_004b2e20(0);
+			}
+			else {
+				dot->FUN_004b2e20(1);
+				if (i >= 0 && i < supervisor->m_racerCount && &supervisor->m_racers[i] != 0) {
+					sRacerProgress* racer = &supervisor->m_racers[i];
+					sVec3 pos = *racer->m_racer->GetPos();
+					sVec2 screen;
+					m_manager->FUN_0042d5f0(&pos, (float*) &screen);
+					cHudManager* mgr = m_manager; // match-only: G9 (an inline accessor in the original?)
+					screen += *mgr->m_positions.FUN_0042dd40(0xe);
+					dot->FUN_004b2e40(&screen);
+					if (racer == m_unk0x68) {
+						dot->FUN_004b3040((unsigned int*) &sDotColour(0xff, 0, 0, 0xff));
+					}
+					else {
+						dot->FUN_004b3040((unsigned int*) &sDotColour(0xff, 0xff, 0xff, 0xff));
 					}
 				}
-
-				sprite++;
-				i++;
-				offset += 4;
-				racer++;
-			} while (i < g_unk0x53e3c0->m_numPlayers);
+			}
 		}
 	}
 	else {
-		int i = 0;
-		if (g_unk0x53e3c0->m_numPlayers > 0) {
-			int offset = 0x28;
-			sOverlaySprite** sprite = &m_sprites[0x12];
-			do {
-				sVec3 pos = *((cAIObject*) g_unk0x53e3c0->m_players[i])->VTable0x54();
-				float screen[2];
-				m_manager->FUN_0042d5f0(&pos, screen);
-				float* spot = (float*) m_manager->m_positions.FUN_0042dd40(0x3a);
-				screen[0] = screen[0] + spot[0];
-				screen[1] = screen[1] + spot[1];
-				(*sprite)->FUN_004b2e40((sVec2*) screen);
-				unsigned char* color;
-				unsigned char blue[4];
-				unsigned char white[4];
-				if (m_unk0x64 == (cHudCar*) g_unk0x53e3c0->m_players[i]) {
-					blue[0] = 0;
-					blue[1] = 0;
-					blue[2] = 0xff;
-					blue[3] = 0xff;
-					color = blue;
-				}
-				else {
-					white[0] = 0xff;
-					white[1] = 0xff;
-					white[2] = 0xff;
-					white[3] = 0xff;
-					color = white;
-				}
-
-				(*sprite)->FUN_004b3040((unsigned int*) color);
-				i++;
-				offset += 4;
-				sprite++;
-			} while (i < g_unk0x53e3c0->m_numPlayers);
+		for (int i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
+			sVec3 pos = *((cAIObject*) g_unk0x53e3c0->m_players[i])->VTable0x54();
+			sVec2 screen;
+			m_manager->FUN_0042d5f0(&pos, (float*) &screen);
+			cHudManager* mgr = m_manager; // match-only: G9
+			screen += *mgr->m_positions.FUN_0042dd40(0x3a);
+			m_sprites[0x12 + i]->FUN_004b2e40(&screen);
+			if (m_unk0x64 == (cHudCar*) g_unk0x53e3c0->m_players[i]) {
+				m_sprites[0x12 + i]->FUN_004b3040((unsigned int*) &sDotColour(0, 0, 0xff, 0xff));
+			}
+			else {
+				m_sprites[0x12 + i]->FUN_004b3040((unsigned int*) &sDotColour(0xff, 0xff, 0xff, 0xff));
+			}
 		}
 	}
 }

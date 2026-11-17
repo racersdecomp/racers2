@@ -334,6 +334,17 @@ void cObject::FUN_00439b50(int p_param)
 	}
 }
 
+// Float sine / cosine (inline sites; their products are float products: see shockwave.cpp 0x48ae20).
+static inline float VortexSin(float p_x)
+{
+	return (float) sin(p_x);
+}
+
+static inline float VortexCos(float p_x)
+{
+	return (float) cos(p_x);
+}
+
 // FUNCTION: LEGORACERS2 0x439bd0
 void cBonusVortex::FUN_004aa790()
 {
@@ -347,14 +358,13 @@ void cBonusVortex::FUN_004aa790()
 		// The centre line: a spiral of six points rising with the scale.
 		int i;
 		for (i = 0; i < 6; i++) {
-			float r = (i + 1) * 0.2f;
-			float a = i * 0.6f + m_angleA;
-			g_unk0x56cb28[i].m_x = (float) cos(a) * r;
-			g_unk0x56cb28[i].m_z = (float) sin(a) * r;
-			g_unk0x56cb28[i].m_y = i * m_scale * 0.8f;
-			g_unk0x56cb28[i].m_x = centre.m_x + g_unk0x56cb28[i].m_x;
-			g_unk0x56cb28[i].m_y = centre.m_y + g_unk0x56cb28[i].m_y;
-			g_unk0x56cb28[i].m_z = centre.m_z + g_unk0x56cb28[i].m_z;
+			float fi = (float) i;
+			float r = (float) (i + 1) * 0.2f;
+			float a = fi * 0.6f + m_angleA;
+			g_unk0x56cb28[i].m_x = VortexCos(a) * r;
+			g_unk0x56cb28[i].m_z = VortexSin(a) * r;
+			g_unk0x56cb28[i].m_y = fi * m_scale * 0.8f;
+			g_unk0x56cb28[i] += centre;
 		}
 
 		// Around each point a ring of 16 points; around the first five also a cone.
@@ -366,9 +376,9 @@ void cBonusVortex::FUN_004aa790()
 			float aC = m_angleC;
 			int n;
 			for (n = 0; n < 16; n++) {
-				g_unk0x56c350[i][n].m_x = (float) cos(aB) * radius + g_unk0x56cb28[i].m_x;
-				g_unk0x56c350[i][n].m_y = (float) cos(aC) * radius * 0.1f + g_unk0x56cb28[i].m_y;
-				g_unk0x56c350[i][n].m_z = (float) sin(aB) * radius + g_unk0x56cb28[i].m_z;
+				g_unk0x56c350[i][n].m_x = VortexCos(aB) * radius + g_unk0x56cb28[i].m_x;
+				g_unk0x56c350[i][n].m_y = VortexCos(aC) * radius * 0.1f + g_unk0x56cb28[i].m_y;
+				g_unk0x56c350[i][n].m_z = VortexSin(aB) * radius + g_unk0x56cb28[i].m_z;
 				aB = g_unk0x56c340 + aB;
 				aC = aC + g_unk0x56c340;
 			}
@@ -379,9 +389,9 @@ void cBonusVortex::FUN_004aa790()
 				float aY = m_angleC;
 				float step = (c_pi * (1.0f / 180.0f)) * 15.0f;
 				for (n = 0; n < 7; n++) {
-					g_unk0x56c7d8[i][n].m_a.m_x = (float) cos(aW) * r2 * 1.1f + g_unk0x56cb28[i].m_x;
-					g_unk0x56c7d8[i][n].m_a.m_y = (float) cos(aY) * r2 * 0.1f + g_unk0x56cb28[i].m_y;
-					g_unk0x56c7d8[i][n].m_a.m_z = (float) sin(aW) * r2 * 1.1f + g_unk0x56cb28[i].m_z;
+					g_unk0x56c7d8[i][n].m_a.m_x = VortexCos(aW) * r2 * 1.1f + g_unk0x56cb28[i].m_x;
+					g_unk0x56c7d8[i][n].m_a.m_y = VortexCos(aY) * r2 * 0.1f + g_unk0x56cb28[i].m_y;
+					g_unk0x56c7d8[i][n].m_a.m_z = VortexSin(aW) * r2 * 1.1f + g_unk0x56cb28[i].m_z;
 					g_unk0x56c7d8[i][n].m_b = g_unk0x56c7d8[i][n].m_a;
 					g_unk0x56c7d8[i][n].m_b.m_y = r2 * 0.2f + g_unk0x56c7d8[i][n].m_b.m_y;
 					aW = step + aW;
