@@ -171,7 +171,7 @@ struct sAIReplayEntry {
 // SIZE 0x46538
 class cAIReplay {
 public:
-	cAIReplay* FUN_0044a590(unsigned int p_flags); // constructor
+	cAIReplay(unsigned int p_flags);              // 0x44a590
 	void FUN_0044a5c0(sAIReplayTarget* p_object);  // restart
 	void FUN_0044a5f0(sAIReplayTarget* p_object);          // play back one frame
 	void FUN_0044a710();                           // record one frame
