@@ -2578,9 +2578,9 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 				m_unk0x1f0[i] = 1;
 			}
 		}
-		int chosen = g_unk0x53e3bc->m_unk0x7fa0[car];
-		if (m_unk0x1f0[chosen - 1] == 0) {
-			p_selected = chosen - 1;
+		int chosen = g_unk0x53e3bc->m_unk0x7fa0[car] - 1;
+		if (m_unk0x1f0[chosen] == 0) {
+			p_selected = chosen;
 		}
 		break;
 	}
@@ -2716,8 +2716,8 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 					blob->FUN_0042b900((sHudModel*) rec);
 					rec += 0x2f4;
 				}
-				int* table = (int*) ((char*) g_unk0x554470 + 0x180);
 				sTrackFlags* unlock = &g_unk0x53e3bc->m_trackFlags;
+				int* table = (int*) ((char*) g_unk0x554470 + 0x180);
 				for (i = 0; i < g_unk0x53ee64[0]; i++) {
 					int id = g_unk0x53ee5c[i];
 					if (unlock->FUN_0040b390(id) != 0) {
