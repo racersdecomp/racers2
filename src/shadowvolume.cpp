@@ -414,7 +414,7 @@ void cModel::FUN_004c6980(cUnk0x48* p_inst)
 		int n = m_shadow->m_unk0x0c;
 		sVec3* face = (sVec3*) m_shadow->m_unk0x04;
 		for (; n > 0; n--) {
-			*dots = light.m_z * face->m_z + light.m_y * face->m_y + light.m_x * face->m_x;
+			*dots = light.m_y * face->m_y + light.m_z * face->m_z + light.m_x * face->m_x;
 			face++;
 			dots++;
 		}
