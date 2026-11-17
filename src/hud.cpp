@@ -486,11 +486,11 @@ void cHud::FUN_004a2f10()
 	cSoundManager* sound = FUN_004af2f0(1);
 	sName24 sample("Power spin");
 
-	// GLOBAL: LEGORACERS2 0x56bc98
+	// static local at 0x56bc98 (not a reccmp GLOBAL: D8)
 	// ?s_file@?1??FUN_004a2f10@cHud@@QAEXXZ@4VsFileName@@A
 	static sFileName s_file("Game Data\\sounds\\front end\\Powrspin.vag");
 
-	// GLOBAL: LEGORACERS2 0x56bd38
+	// static local at 0x56bd38 (not a reccmp GLOBAL: D8)
 	// ?s_desc@?1??FUN_004a2f10@cHud@@QAEXXZ@4VsSoundDesc@@A
 	static sHudSoundDesc s_desc(m_name, sample, s_file);
 

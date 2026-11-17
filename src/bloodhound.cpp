@@ -489,21 +489,24 @@ void cBloodhound::FUN_004aa790()
 		sVec3 pos = placement->m_pos;
 		float scaled = m_unk0x1f0 * 255.0f;
 		sQuat rot = placement->m_rot;
-		unsigned int colour = g_unk0x5737b4;
+		unsigned char cb[4];
+		*(unsigned int*) cb = g_unk0x5737b4;
 		unsigned int alpha = FUN_inline_FloatToInt(scaled);
 		if (alpha & 0x80000000) {
 			alpha = 0;
-		} else if (alpha > 0xff) {
+		}
+		else if (alpha > 0xff) {
 			alpha = 0xff;
 		}
-		unsigned char* cb = (unsigned char*) &colour;
-		cb[1] = (unsigned char) ((cb[1] * alpha) >> 8);
-		cb[2] = (unsigned char) ((cb[2] * alpha) >> 8);
-		cb[0] = (unsigned char) ((cb[0] * alpha) >> 8);
-		cb[3] = (unsigned char) ((cb[3] * alpha) >> 8);
+
+		cb[2] = (unsigned char) (cb[2] * alpha >> 8);
+		cb[1] = (unsigned char) (cb[1] * alpha >> 8);
+		cb[0] = (unsigned char) (cb[0] * alpha >> 8);
+		cb[3] = (unsigned char) (cb[3] * alpha >> 8);
 		if (m_unk0x1e8 != -1) {
 			g_unk0x55449c->m_unk0x84->FUN_004773a0(m_unk0x1e8, m_unk0x1f0);
 		}
+
 		if (m_unk0x1ec > 0.0f) {
 			int i;
 			sBhQuad* prev = &m_unk0x1f8[7];
@@ -511,37 +514,27 @@ void cBloodhound::FUN_004aa790()
 			float* table = &m_unk0x194[2];
 			for (i = 0; i < 8; i++, table++, quad++) {
 				sVec3 a;
-				sVec3 b;
 				a.m_x = table[-2];
 				a.m_y = g_unk0x5736f8.m_y + table[0];
 				a.m_z = g_unk0x5736f8.m_z;
+				sVec3 b = a;
 				b.m_x = 0.0f;
 				b.m_y = g_unk0x5736f8.m_y;
-				b.m_z = g_unk0x5736f8.m_z - m_unk0x1f0 * 3.0f;
+				b.m_z -= m_unk0x1f0 * 3.0f;
 				sMatrix33 m1;
 				m1.FUN_004a4d30(&rot);
 				a.FUN_004a4e00(m1);
 				sMatrix33 m2;
 				m2.FUN_004a4d30(&rot);
 				b.FUN_004a4e00(m2);
-				a.m_x = pos.m_x + a.m_x;
-				quad->m_v[0].m_col = colour;
-				quad->m_v[1].m_col = colour;
-				quad->m_v[2].m_col = colour;
-				quad->m_v[0].m_x = a.m_x;
-				a.m_y = pos.m_y + a.m_y;
-				quad->m_v[0].m_y = a.m_y;
-				a.m_z = pos.m_z + a.m_z;
-				quad->m_v[0].m_z = a.m_z;
-				b.m_x = pos.m_x + b.m_x;
-				b.m_y = pos.m_y + b.m_y;
-				quad->m_v[2].m_x = b.m_x;
-				quad->m_v[2].m_y = b.m_y;
-				b.m_z = pos.m_z + b.m_z;
-				quad->m_v[2].m_z = b.m_z;
-				prev->m_v[1].m_x = a.m_x;
-				prev->m_v[1].m_y = a.m_y;
-				prev->m_v[1].m_z = a.m_z;
+				a += pos;
+				quad->m_v[0].m_col = *(unsigned int*) cb;
+				quad->m_v[1].m_col = *(unsigned int*) cb;
+				quad->m_v[2].m_col = *(unsigned int*) cb;
+				*(sVec3*) &quad->m_v[0].m_x = a;
+				b += pos;
+				*(sVec3*) &quad->m_v[2].m_x = b;
+				*(sVec3*) &prev->m_v[1].m_x = a;
 				if (m_unk0x1f4 != 0) {
 					cRandom* rnd = FUN_004b99b0();
 					float r = rnd->m_float1.FUN_inline_Next();
@@ -550,14 +543,18 @@ void cBloodhound::FUN_004aa790()
 					if (pick > 2) {
 						pick = 0;
 					}
+
 					quad->m_texture = m_unk0x4b8[pick];
 				}
+
 				prev = quad;
 			}
+
 			for (i = 0; i < 8; i++) {
 				FUN_inline_EffectView()->m_unk0x7c->VTable0x00(3, 0, &m_unk0x1f8[i], 100);
 			}
 		}
+
 		m_unk0x1f4 = 0;
 	}
 }

@@ -208,8 +208,11 @@ int cGoldenBrick::VTable0x18(float p_time)
 
 			sUnk0x67a318Node* node = *slot;
 			if (node) {
-				float phi = FUN_004b99b0()->m_float1.FUN_0043bcb0() * (3.1415927f * 2.0f);
-				float theta = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * (3.1415927f * 2.0f);
+				// the original computes 2 pi before the Rand call and keeps it in a stack float (X6)
+				cRandom* random = FUN_004b99b0();
+				float twoPi = c_pi * 2.0f;
+				float phi = random->m_float1.FUN_0043bcb0() * twoPi;
+				float theta = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * (c_pi * 2.0f);
 				float sinTheta = (float) sin(theta);
 
 				sVec3 offset;
@@ -217,8 +220,7 @@ int cGoldenBrick::VTable0x18(float p_time)
 				offset.m_y = (float) cos(theta) * -1.5f;
 				offset.m_z = (float) cos(phi) * sinTheta * 1.5f;
 
-				cUnk0x54& body = *this;
-				sVec3* pos = body.VTable0x14();
+				sVec3* pos = ((cUnk0x54*) ((char*) this + 0x58))->VTable0x14(); // no null test (S23)
 				offset.m_x = offset.m_x + pos->m_x;
 				offset.m_y = offset.m_y + pos->m_y;
 				offset.m_z = offset.m_z + pos->m_z;
@@ -244,14 +246,8 @@ int cGoldenBrick::VTable0x18(float p_time)
 			}
 		}
 
-		if (m_state == 2) {
-			m_fade -= g_unk0x56cbf8 * p_time;
-			if (m_fade < 0.0f) {
-				m_state = 1;
-				m_fade = 0.0f;
-			}
-		}
-		else if (m_state == 3) {
+		switch (m_state) { // LS9: sub/dec chain, case 3 body laid out first
+		case 3:
 			m_fade = g_unk0x56cbf8 * p_time + m_fade;
 			if (m_fade > 1.0f) {
 				m_state = 0;
@@ -259,6 +255,14 @@ int cGoldenBrick::VTable0x18(float p_time)
 				FUN_00439b50(0);
 				return 0;
 			}
+			break;
+		case 2:
+			m_fade -= g_unk0x56cbf8 * p_time;
+			if (m_fade < 0.0f) {
+				m_state = 1;
+				m_fade = 0.0f;
+			}
+			break;
 		}
 	}
 

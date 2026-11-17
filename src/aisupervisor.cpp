@@ -1384,23 +1384,31 @@ void cAIObject::FUN_0044a920()
 	} while (i < 6);
 }
 
+// A colour value of the shield material, built as a temporary and copied as one block.
+struct sAIShieldColour : public sMaterialColourValue {
+	sAIShieldColour(float p_r, float p_g, float p_b, float p_a)
+	{
+		m_r = p_r;
+		m_g = p_g;
+		m_b = p_b;
+		m_a = p_a;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x44ad40
 void cAIObject::FUN_0044ad40()
 {
 	if (FUN_0044b060() == 1) {
-		sAIShieldDesc desc;
-		int j;
-		for (j = 0; j < 27; j++) {
-			desc.m_unk[j] = 0;
-		}
-		desc.m_unk[12] = 0x40000000;
-		desc.m_unk[13] = 0x40000000;
-		desc.m_unk[15] = 0x3f800000;
-		desc.m_unk[17] = 0x3f000000;
-		desc.m_unk[18] = 1;
-		((sAIShieldName*) &desc)->FUN_004c04e0("MSHIELD");
-		cAIRenderer* renderer = (cAIRenderer*) g_unk0x549dfc;
-		m_unk0x1b8 = renderer->FUN_004c0770(&desc, 1);
+		sMaterialInfo desc;
+		desc.m_diffuse = sAIShieldColour(0.0f, 0.0f, 0.0f, 0.0f);
+		desc.m_ambient = sAIShieldColour(0.0f, 0.0f, 0.0f, 0.0f);
+		desc.m_specular = sAIShieldColour(0.0f, 0.0f, 0.0f, 0.0f);
+		desc.m_emissive = sAIShieldColour(2.0f, 2.0f, 0.0f, 1.0f);
+		desc.m_power = 0.0f;
+		desc.m_unk0x44 = 0.5f;
+		desc.m_unk0x48 = 1;
+		desc.FUN_004c04e0("MSHIELD");
+		m_unk0x1b8 = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c0770(&desc, 1);
 		int texture = ((cAIRenderer*) g_unk0x549dfc)->FUN_004c0b70("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
 		m_unk0x1a8 = 0.0f;
 		m_unk0x1ac = 0.0f;

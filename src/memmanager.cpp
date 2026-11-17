@@ -31,7 +31,6 @@ cMemManager* g_memManager;
 cMemManager* cMemManager::GetInstance()
 {
 	if (!g_memManager) {
-		// GLOBAL: LEGORACERS2 0x578c70
 		static cMemManager s_memManager;
 		g_memManager = &s_memManager;
 	}

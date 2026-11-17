@@ -168,6 +168,7 @@ struct sFxPool {
 	sFxPool() : m_data(0) {}
 
 	// item p_index, or 0 (0x473b30 where the compiler does not inline it)
+	// FUNCTION: LEGORACERS2 0x473b30
 	cFxClient* FUN_00473b30(int p_index)
 	{
 		if (p_index >= m_count) {

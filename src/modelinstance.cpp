@@ -198,7 +198,6 @@ struct sZeroVec3 {
 // FUNCTION: LEGORACERS2 0x4a9d20
 sVec3* cUnk0x48::FUN_004a9d20()
 {
-	// GLOBAL: LEGORACERS2 0x58a180
 	static sZeroVec3 g_zero;
 
 	if (m_bounds) {

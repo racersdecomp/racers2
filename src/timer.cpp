@@ -12,7 +12,6 @@
 // FUNCTION: LEGORACERS2 0x4b2960
 cTimer* FUN_004b2960()
 {
-	// GLOBAL: LEGORACERS2 0x654ba0
 	static cTimer s_timer;
 	return &s_timer;
 }

@@ -381,14 +381,10 @@ void cStartLights::FUN_0040f7e0()
 		cSoundManager* sound = FUN_004af2f0(1);
 		sName24 name321("321");
 		sName24 nameGo("Go");
-		// GLOBAL: LEGORACERS2 0x55e268
 		static sFileName s_file321 = sFileName("Game Data\\sounds\\common\\321.vag");
-		// GLOBAL: LEGORACERS2 0x55e1c0
 		static sFileName s_fileGo = sFileName("Game Data\\sounds\\common\\Go.vag");
-		// GLOBAL: LEGORACERS2 0x55e2e8
-		static sSoundDesc s_desc321(m_name, name321, s_file321);
-		// GLOBAL: LEGORACERS2 0x55e420
-		static sSoundDesc s_descGo(m_name, nameGo, s_fileGo);
+		static sSoundDesc s_desc321(m_name, name321, s_file321, 0);
+		static sSoundDesc s_descGo(m_name, nameGo, s_fileGo, 0);
 		sound->VTable0x34(&s_desc321, this, 0);
 		sound->VTable0x34(&s_descGo, this, 0);
 		m_unk0xa0 = sound->VTable0x44(this, &name321);

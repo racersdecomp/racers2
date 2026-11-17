@@ -372,9 +372,9 @@ const wchar_t* FUN_004155b0(int p_type, sCtlPair* p_binding)
 
 	int index = p_binding->m_value;
 	int kind = p_binding->m_kind;
-	wchar_t* text = 0;
+	const wchar_t* result = 0;
 	if (kind != 0) {
-		text = 0;
+		wchar_t* text = 0;
 		sMenuString* entry = &g_unk0x55e8a0[kind - 1];
 		if (entry->m_id == -1) {
 			text = entry->m_text;
@@ -382,43 +382,44 @@ const wchar_t* FUN_004155b0(int p_type, sCtlPair* p_binding)
 		else {
 			g_unk0x679b70->FUN_004b78c0(entry->m_id, &text);
 		}
+		result = text;
 	}
-	else {
-		if (table != 0) {
-			text = 0;
-			if (table[index].m_id == -1) {
-				text = table[index].m_text;
-			}
-			else {
-				g_unk0x679b70->FUN_004b78c0(table[index].m_id, &text);
-				int id = table[index].m_id;
-				if ((id == 0x23c || id == 0x390) && p_type == 3 && index != -1) {
-					int number = index + 1;
-					wchar_t* dest = g_unk0x6ff400;
-					wchar_t c;
-					do {
-						*dest = *text;
-						c = *text;
-						dest++;
-						text++;
-					} while (c != 0);
-					dest--;
-					*dest = 0x20;
+	else if (table != 0) {
+		wchar_t* text = 0;
+		if (table[index].m_id == -1) {
+			text = table[index].m_text;
+		}
+		else {
+			g_unk0x679b70->FUN_004b78c0(table[index].m_id, &text);
+			int id = table[index].m_id;
+			if ((id == 0x23c || id == 0x390) && p_type == 3 && index != -1) {
+				int number = index + 1;
+				wchar_t* dest = g_unk0x6ff400;
+				wchar_t c;
+				const wchar_t* src = text;
+				do {
+					*dest = *src;
+					c = *src;
 					dest++;
-					if (number > 9) {
-						*dest = (wchar_t) ((number / 10) % 10) + 0x30;
-						dest++;
-					}
-					text = g_unk0x6ff400;
-					*dest = (wchar_t) (number % 10) + 0x30;
-					dest[1] = 0;
+					src++;
+				} while (c != 0);
+				dest--;
+				*dest = 0x20;
+				dest++;
+				if (number > 9) {
+					*dest = (wchar_t) ((number / 10) % 10) + 0x30;
+					dest++;
 				}
+				text = g_unk0x6ff400;
+				*dest = (wchar_t) (number % 10) + 0x30;
+				dest[1] = 0;
 			}
 		}
+		result = text;
 	}
 
-	if (text != 0 && *text != 0) {
-		return text;
+	if (result != 0 && *result != 0) {
+		return result;
 	}
 
 	int language = ((sCtlResources*) g_unk0x554470)->m_language;
@@ -429,7 +430,7 @@ const wchar_t* FUN_004155b0(int p_type, sCtlPair* p_binding)
 		}
 	}
 
-	return text;
+	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x415760
