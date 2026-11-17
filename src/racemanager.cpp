@@ -892,80 +892,66 @@ inline void sGmTextSlot::FUN_0040e450()
 // FUNCTION: LEGORACERS2 0x40e490
 void sUnk0x554474::FUN_0040e490()
 {
-	int i = 0;
+	float lowSum = 0.0f;
+	float highSum = 0.0f;
 	float best = 1e+11f;
 	int sets = 0;
 	int bestPlayer = -1;
-	sGameState* gs = g_unk0x53e3c0;
-	if (0 < gs->m_numPlayers) {
-		float lowSum = 0.0f;
-		float highSum = 0.0f;
-		do {
-			sRaceLapRecord* record = FUN_inline_RaceState(i)->m_unk0x40;
-			if (gs->m_slots[i].m_unk0x0c == 1) {
-				if (record->m_unk0x60 + record->m_unk0x5c < best) {
-					best = record->m_unk0x60 + record->m_unk0x5c;
-					bestPlayer = i;
-				}
+	int count = g_unk0x53e3c0->m_numPlayers;
+	int i;
+	for (i = 0; i < count; i++) {
+		sRaceLapRecord* record = FUN_inline_RaceState(i)->m_unk0x40;
+		if (g_unk0x53e3c0->m_slots[i].m_unk0x0c == 1) {
+			if (record->m_unk0x60 + record->m_unk0x5c < best) {
+				best = record->m_unk0x60 + record->m_unk0x5c;
+				bestPlayer = i;
 			}
-			else {
-				int laps = record->m_unk0x78;
-				float high = 0.0f;
-				if (0 < laps) {
-					sets++;
-					float low = g_k0x52f79c;
-					if (0 < laps) {
-						float* time = record->m_unk0x7c;
-						do {
-							if (high < *time) {
-								high = *time;
-							}
-
-							if (*time < low) {
-								low = *time;
-							}
-
-							time++;
-							laps--;
-						} while (laps != 0);
-					}
-
-					lowSum = low + lowSum;
-					highSum = highSum + high;
-				}
-			}
-
-			i++;
-		} while (i < g_unk0x53e3c0->m_numPlayers);
-
-		if (sets != 0) {
-			sRaceLapRecord* record = FUN_inline_RaceState(bestPlayer)->m_unk0x40;
+		}
+		else {
 			int laps = record->m_unk0x78;
-			if (laps != 0) {
-				float sum = 0.0f;
-				if (0 < laps) {
-					float* time = record->m_unk0x7c;
-					int n = laps;
-					do {
-						sum = sum + *time;
-						time++;
-						n--;
-					} while (n != 0);
-				}
+			float high = 0.0f;
+			float low = g_k0x52f79c;
+			if (laps > 0) {
+				sets++;
+				for (int k = 0; k < laps; k++) {
+					if (record->m_unk0x7c[k] > high) {
+						high = record->m_unk0x7c[k];
+					}
 
-				float change;
-				if (lowSum / (float) sets <= sum / (float) laps) {
-					change = 0.0f;
-					if (highSum / (float) sets < sum / (float) laps) {
-						change = -g_k0x52f734;
+					if (record->m_unk0x7c[k] < low) {
+						low = record->m_unk0x7c[k];
 					}
 				}
-				else {
-					change = g_k0x52f734;
-				}
 
-				g_unk0x554484->m_unk0x1e28 = change + g_unk0x554484->m_unk0x1e28;
+				lowSum = low + lowSum;
+				highSum = highSum + high;
 			}
+		}
+	}
+
+	if (sets != 0) {
+		sRaceLapRecord* record = FUN_inline_RaceState(bestPlayer)->m_unk0x40;
+		int laps = record->m_unk0x78;
+		if (laps != 0) {
+			float n = (float) sets;
+			lowSum = lowSum / n;
+			highSum = highSum / n;
+			float sum = 0.0f;
+			float* times = record->m_unk0x7c;
+			for (i = 0; i < laps; i++) {
+				sum = sum + times[i];
+			}
+
+			float average = sum / (float) laps;
+			float change = 0.0f;
+			if (average < lowSum) {
+				change = g_k0x52f734;
+			}
+			else if (average > highSum) {
+				change = -g_k0x52f734;
+			}
+
+			g_unk0x554484->m_unk0x1e28 = change + g_unk0x554484->m_unk0x1e28;
 		}
 	}
 }
