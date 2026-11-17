@@ -21,6 +21,16 @@
 #include "secondaryfxmanager.h"
 
 // Rounds with the FPU's current rounding mode (hand-written fistp in the original).
+static inline float FUN_inline_Alpha(cDisplay* p_display)
+{
+	return p_display->m_unk0x24538[3];
+}
+
+static inline float FUN_inline_Fade(cDisplay* p_display)
+{
+	return p_display->m_unk0xc7a2c;
+}
+
 static inline int RoundToInt(float p_f)
 {
 	int i;
@@ -375,8 +385,9 @@ int sRenderPass::FUN_004e2160(sTexSet* p_tex)
 {
 	for (sRenderStateNode* node = m_head; node != 0; node = node->m_next) {
 		if (node->m_state.m_type == 1) {
+			int st = node->m_state.m_stage; // match-only: scratch order of the inlined state test (G4)
 			g_display.SetTextureStageState(
-				node->m_state.m_stage,
+				st,
 				(D3DTEXTURESTAGESTATETYPE) node->m_state.m_state,
 				node->m_state.m_value
 			);
@@ -403,33 +414,39 @@ int sRenderPass::FUN_004e2160(sTexSet* p_tex)
 				}
 				break;
 			case 4:
-				g_display.SetRenderState(
-					(D3DRENDERSTATETYPE) node->m_state.m_state,
-					RoundToInt(g_display.m_unk0x24538[3] * 255.0f) << 24 | 0xffffff
-				);
+				{
+				int alpha = RoundToInt(g_display.m_unk0x24538[3] * 255.0f);
+				int state = node->m_state.m_state;
+				g_display.SetRenderState((D3DRENDERSTATETYPE) state, alpha << 24 | 0xffffff);
+				}
 				break;
 			case 5:
-				g_display.SetRenderState(
-					(D3DRENDERSTATETYPE) node->m_state.m_state,
-					RoundToInt(g_display.m_unk0x24538[3] * g_display.m_unk0xc7a2c * 255.0f) << 24 | 0xffffff
-				);
+				{
+				int alpha = RoundToInt(FUN_inline_Alpha(&g_display) * g_display.m_unk0xc7a2c * 255.0f);
+				int state = node->m_state.m_state;
+				g_display.SetRenderState((D3DRENDERSTATETYPE) state, alpha << 24 | 0xffffff);
+				}
 				break;
 			case 6:
 				g_display.SetRenderState(
 					(D3DRENDERSTATETYPE) node->m_state.m_state,
-					RoundToInt((1.0f - g_display.m_unk0xc7a2c) * g_display.m_unk0x24538[3] * 255.0f) << 24 | 0xffffff
+					RoundToInt((1.0f - FUN_inline_Fade(&g_display)) * g_display.m_unk0x24538[3] * 255.0f) << 24 | 0xffffff
 				);
 				break;
 			}
 		}
 	}
 
-	for (int stage = m_maxIndex; stage >= 0; stage--) {
-		if (m_unk0x00[stage] != -1) {
-			sTexEntry* entry = FUN_inline_FindEntry(p_tex, m_unk0x00[stage]);
+	// Two explicit walking pointers beside the counter, as the original has them (an indexed loop makes VC6 keep
+	// one walker plus `this - cache`, which moved `this`, the stage and the entry to other registers).
+	int stage = m_maxIndex;
+	int* slot =&m_unk0x00[stage];
+	int* cache = (int*) &g_display.m_stageTextures[stage];
+	for (; stage >= 0; stage--, slot--, cache--) {
+		if (*slot != -1) {
+			sTexEntry* entry = FUN_inline_FindEntry(p_tex, *slot);
 			unsigned int texcoord = (((int) entry->m_flags6 & 0xfffffff0U) << 12) | ((int) entry->m_flags6 & 0xf);
 			int texture = g_display.m_unk0x22cdc[entry->m_index];
-			int* cache = (int*) &g_display.m_stageTextures[stage];
 			if (*cache != texture) {
 				*cache = texture;
 				g_display.m_device->SetTexture(stage, g_display.m_textures[texture].m_d3dTextures[1]);

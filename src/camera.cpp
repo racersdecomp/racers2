@@ -435,7 +435,13 @@ int cCamera::FUN_004bac80(cMobileBody* p_target)
 	VTable0x64(&back, &height);
 
 	sVec3C pos = FUN_inline_Mul(dir, back);
-	FUN_inline_AddXYZ(pos, 0.0f, height, 0.0f);
+	// match-only: the original stores the 0 as an integer into a stack float and adds it to x and z unfolded
+	// (a zero-filled value of unknown type); memset keeps it in memory.
+	float zero;
+	memset(&zero, 0, sizeof(zero));
+	pos.m_x = zero + pos.m_x;
+	pos.m_y += height;
+	pos.m_z = zero + pos.m_z;
 	FUN_inline_AddTo(pos, *p_target->GetPos());
 	SetPos(&pos);
 
