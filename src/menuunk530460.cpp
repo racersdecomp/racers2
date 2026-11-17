@@ -203,33 +203,35 @@ void cMenuUnk530460::VTable0x0c()
 int cMenuUnk530460::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 {
 	int i;
+	int k;
 	int n;
-	unsigned int canAdd;
 	*p_changed = -1;
 	cNetSession* session = FUN_inline_Session();
 	i = 0;
+	k = 0;
 	switch (m_state) {
 	case 2:
-		for (n = 0; n < 10; n++) {
-			m_texts[n]->FUN_004b3980((const wchar_t*) session->m_chat.FUN_00495100(n), 8, 0);
+		for (; k < 10; k++) {
+			m_texts[k]->FUN_004b3980((const wchar_t*) session->m_chat.FUN_00495100(k), 8, 0);
 		}
 
 		return 0;
 	case 1:
-		m_texts[0]->FUN_004b3980((const wchar_t*) session->m_chat.FUN_00495130(&canAdd), 8, 0);
-		if (canAdd != 0 && (FUN_inline_Session()->m_serverState == 2 || FUN_inline_Session()->m_clientState == 4) &&
+		m_texts[0]->FUN_004b3980((const wchar_t*) session->m_chat.FUN_00495130((unsigned int*) &n), 8, 0);
+		if (n != 0 && (FUN_inline_Session()->m_serverState == 2 || FUN_inline_Session()->m_clientState == 4) &&
 			FUN_inline_Session()->m_unk0x2a84 != 0) {
-			canAdd = 1;
+			n = 1;
 		}
 		else {
-			canAdd = 0;
+			n = 0;
 		}
 
-		if (canAdd) {
+		if (n) {
 			cOverlayText* line = m_texts[1];
 			sVec2 cur = *(sVec2*) &line->m_desc.m_x;
 			sVec2 pos = *(sVec2*) &m_texts[0]->m_desc.m_x;
-			pos.m_x = m_texts[0]->m_width + pos.m_x;
+			float width = m_texts[0]->m_width;
+			pos.m_x = width + pos.m_x;
 			if (line->m_text[0] == (wchar_t) (unsigned char) "-"[0] && FUN_inline_AbsBits(cur.m_x - pos.m_x) <= 0.0001f &&
 				FUN_inline_AbsBits(cur.m_y - pos.m_y) <= 0.0001f) {
 				return 0;
@@ -246,22 +248,20 @@ int cMenuUnk530460::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 		for (n = 0; n < 8; n++) {
 			sNetName* name = session->FUN_00494cd0(n);
 			if (name) {
-				m_texts[i]->FUN_004b3980((const wchar_t*) name, 1, 0);
+				m_texts[i++]->FUN_004b3980((const wchar_t*) name, 1, 0);
 			}
 			else {
-				m_texts[i]->FUN_004b3b70("---", 1, 0);
+				m_texts[i++]->FUN_004b3b70("---", 1, 0);
 			}
-
-			i++;
 		}
 
-		int team = session->m_unk0x27f4;
+		n = session->m_unk0x27f4;
 		int rank = session->m_unk0x27f8;
-		if (team >= 0 && team < 5 && rank >= 1 && rank <= 5) {
-			*(sSpriteTexEntry*) &m_sprite->m_desc.m_texture = g_unk0x554488->m_entries[262 + team];
+		if (n >= 0 && n < 5 && rank >= 1 && rank <= 5) {
+			*(sSpriteTexEntry*) &m_sprite->m_desc.m_texture = g_unk0x554488->m_entries[262 + n];
 			m_sprite->FUN_004b2e20(1);
 			int base;
-			switch (team) {
+			switch (n) {
 			case 1:
 				base = 0x8d;
 				break;

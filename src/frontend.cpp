@@ -1425,6 +1425,42 @@ void cFrontEnd::FUN_00422c60(void* p_input)
 	}
 }
 
+// A name of up to 23 wide characters, as 0x422d60 uses it (the same inline members as gamemanager.h sWideName: the
+// stores go through `this`, so the byte source is read again after each store).
+struct sFeWideName {
+	void FUN_inline_Clear() { m_chars[0] = 0; }
+	void FUN_inline_Set(const wchar_t* p_text)
+	{
+		int i = 0;
+		wchar_t ch;
+		do {
+			ch = p_text[i];
+			m_chars[i] = ch;
+			i++;
+		} while (ch != 0);
+	}
+	void FUN_inline_Set(const char* p_text)
+	{
+		wchar_t* dst = m_chars;
+		do {
+			*dst++ = (unsigned char) *p_text;
+		} while (*p_text++ != 0);
+	}
+	int FUN_inline_Equal(const sFeWideName& p_other) const
+	{
+		const wchar_t* a = p_other.m_chars;
+		const wchar_t* b = m_chars;
+		while (*b++ == *a) {
+			if (*a++ == 0) {
+				return 1;
+			}
+		}
+		return 0;
+	}
+
+	wchar_t m_chars[24]; // 0x00
+};
+
 // FUNCTION: LEGORACERS2 0x422d60
 void cFrontEnd::FUN_00422d60()
 {
@@ -1435,18 +1471,13 @@ void cFrontEnd::FUN_00422d60()
 		sel = Selected(m_depth);
 	}
 	int found = -1;
-	wchar_t current[24];
+	sFeWideName current;
+	sFeWideName wide;
 	if (sel < 0 || sel > 4) {
-		current[0] = 0;
+		current.FUN_inline_Clear();
 		found = sel;
 	} else {
-		const wchar_t* src = m_texts[sel]->m_text;
-		wchar_t* dst = current;
-		wchar_t ch;
-		do {
-			ch = *src++;
-			*dst++ = ch;
-		} while (ch != 0);
+		current.FUN_inline_Set(m_texts[sel]->m_text);
 	}
 	int matched = 0;
 	sFeNetState* state = FE_NET;
@@ -1456,40 +1487,26 @@ void cFrontEnd::FUN_00422d60()
 		if (i >= state->m_numNames || record == 0) {
 			name = "----------";
 		}
-		wchar_t wide[24];
-		const char* from = name;
-		wchar_t* to = wide;
-		do {
-			*to++ = (unsigned char) *from;
-		} while (*from++ != 0);
+		wide.FUN_inline_Set(name);
 		int keep = 1;
 		if (!matched && name != "----------") {
-			const wchar_t* a = current;
-			const wchar_t* b = wide;
-			int same = 0;
-			while (*b++ == *a) {
-				if (*a++ == 0) {
-					same = 1;
-					break;
-				}
-			}
-			if (same) {
+			if (!wide.FUN_inline_Equal(current)) {
+				keep = 0;
+			} else {
 				found = i;
 				matched = 1;
-			} else {
-				keep = 0;
 			}
 		}
 		unsigned int color;
-		if (name == "----------") {
-			m_unk0x1f0[i] = 1;
-			color = g_unk0x561700.m_value;
-		} else {
+		if (name != "----------") {
 			m_unk0x1f0[i] = 0;
 			color = sFeColour(0xff, 0xff, 0xff, 0xff).m_value;
+		} else {
+			m_unk0x1f0[i] = 1;
+			color = g_unk0x561700.m_value;
 		}
 		if (!keep || sel != i) {
-			m_texts[i]->FUN_004b3980(wide, 1, 0);
+			m_texts[i]->FUN_004b3980(wide.m_chars, 1, 0);
 			m_texts[i]->FUN_004b3df0(&color);
 		}
 	}
