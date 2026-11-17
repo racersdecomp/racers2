@@ -590,7 +590,8 @@ int FUN_0045ee90(sUnk0x4c06d0* p_material, int p_mode)
 	if (p_mode == 1) {
 		s_angles.m_z += c_unk0x532594;
 		s_matrix0.FUN_004a4f60(s_angles);
-		s_matrix1.FUN_004a4f60(sFxVec3C(0.0f, 0.0f, s_angles.m_z * c_unk0x5325a8));
+		float spin = s_angles.m_z;
+		s_matrix1.FUN_004a4f60(sFxVec3C(0.0f, 0.0f, spin * c_unk0x5325a8));
 		s_axis0.FUN_inline_Set(s_matrix1.m_m[0][0], s_matrix1.m_m[1][0], s_matrix1.m_m[2][0]);
 		s_axis1.FUN_inline_Set(s_matrix1.m_m[0][1], s_matrix1.m_m[1][1], s_matrix1.m_m[2][1]);
 		float twoPi = c_pi + c_pi;

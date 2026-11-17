@@ -416,6 +416,14 @@ void sUnk0x4faef0Owner::FUN_004c4cb0(cUnk0x4faef0* p_hull, void* p_a, int p_b)
 // The terrain surface under a point: p_a gets the point moved onto the surface, p_b the surface
 // normal (both in world space); returns 1, or 0 (p_a the point itself, p_b up) off the terrain or
 // over a hole.
+// Back from the terrain's local frame: rotate the point and the normal, move the point.
+static inline void FUN_inline_ToWorld(cTerrain2* terrain, sVec3* p_a, sVec3* p_b)
+{
+	p_a->FUN_004a4e00(*terrain->cObject::m_unk0x54->GetMatrix());
+	*p_a += *terrain->cObject::m_unk0x54->GetPos();
+	p_b->FUN_004a4e00(*terrain->cObject::m_unk0x54->GetMatrix());
+}
+
 // FUNCTION: LEGORACERS2 0x4c4200
 int sUnk0x4faef0Owner::FUN_004c4200(const sVec3* p_pos, sVec3* p_a, sVec3* p_b)
 {
@@ -432,9 +440,7 @@ int sUnk0x4faef0Owner::FUN_004c4200(const sVec3* p_pos, sVec3* p_a, sVec3* p_b)
 	if (!terrain->FUN_004c4d30(&pos, 0.0f, &xMin, &zMin, &xMax, &zMax)) {
 		*p_a = pos;
 		*p_b = sVec3C(0.0f, 1.0f, 0.0f);
-		p_a->FUN_004a4e00(*terrain->cObject::m_unk0x54->GetMatrix());
-		*p_a += *terrain->cObject::m_unk0x54->GetPos();
-		p_b->FUN_004a4e00(*terrain->cObject::m_unk0x54->GetMatrix());
+		FUN_inline_ToWorld(terrain, p_a, p_b);
 		return 0;
 	}
 
@@ -458,9 +464,7 @@ int sUnk0x4faef0Owner::FUN_004c4200(const sVec3* p_pos, sVec3* p_a, sVec3* p_b)
 	if (points[3]->m_flags & 1) {
 		*p_a = pos;
 		*p_b = sVec3C(0.0f, 1.0f, 0.0f);
-		p_a->FUN_004a4e00(*terrain->cObject::m_unk0x54->GetMatrix());
-		*p_a += *terrain->cObject::m_unk0x54->GetPos();
-		p_b->FUN_004a4e00(*terrain->cObject::m_unk0x54->GetMatrix());
+		FUN_inline_ToWorld(terrain, p_a, p_b);
 		return 0;
 	}
 
@@ -500,8 +504,6 @@ int sUnk0x4faef0Owner::FUN_004c4200(const sVec3* p_pos, sVec3* p_a, sVec3* p_b)
 	);
 	n.FUN_004a4c80();
 	*p_b = n;
-	p_a->FUN_004a4e00(*terrain->cObject::m_unk0x54->GetMatrix());
-	*p_a += *terrain->cObject::m_unk0x54->GetPos();
-	p_b->FUN_004a4e00(*terrain->cObject::m_unk0x54->GetMatrix());
+	FUN_inline_ToWorld(terrain, p_a, p_b);
 	return 1;
 }
