@@ -292,13 +292,12 @@ void cPickupManager::FUN_00490250(cPickupItem* p_item, cObject* p_racer)
 }
 
 // The descriptions the pickups are created from (their definitions are in the weapons' units).
-extern sPickupDesc g_unk0x572fc0;
-extern sCorkMobileDesc g_unk0x573fb0;
-extern sPickupDesc g_unk0x573580;
-struct sSlizerDiskDesc;
-extern sSlizerDiskDesc g_unk0x576490;
-struct sIceCrystalDesc; // derives from sGeneralMobileDesc at offset 0 (icecrystal.cpp)
-extern sIceCrystalDesc g_unk0x5740a8;
+// All have the layout of sGeneralMobileDesc up to 0xf0 (descinit.h).
+extern sWeaponDescInit g_unk0x572fc0;
+extern sWeaponDescInit g_unk0x573fb0;
+extern sWeaponDescInit g_unk0x573580;
+extern sWeaponDescInit g_unk0x576490;
+extern sWeaponDescInit g_unk0x5740a8;
 
 // FUNCTION: LEGORACERS2 0x490290
 void cPickupManager::FUN_00490290()
@@ -306,21 +305,21 @@ void cPickupManager::FUN_00490290()
 	int i;
 	cObject* object;
 	for (i = 2; i != 0; i--) {
-		object = new cTornado(&g_unk0x572fc0);
+		object = new cTornado((sGeneralMobileDesc*) &g_unk0x572fc0);
 		object->m_flags |= 0x400000;
 		m_items[m_count] = (cPickupItem*) object;
 		m_count++;
 	}
 
 	for (i = 2; i != 0; i--) {
-		object = new cShockwave(&g_unk0x572fc0);
+		object = new cShockwave((sGeneralMobileDesc*) &g_unk0x572fc0);
 		object->m_flags |= 0x400000;
 		m_items[m_count] = (cPickupItem*) object;
 		m_count++;
 	}
 
 	for (i = 4; i != 0; i--) {
-		object = new cTBWeapon(&g_unk0x572fc0);
+		object = new cTBWeapon((sGeneralMobileDesc*) &g_unk0x572fc0);
 		object->m_flags |= 0x400000;
 		m_items[m_count] = (cPickupItem*) object;
 		m_count++;
@@ -330,9 +329,9 @@ void cPickupManager::FUN_00490290()
 	const char** suffix = suffixes;
 	int n = 2;
 	do {
-		strcpy((char*) &g_unk0x573fb0.m_name, "CorkScrew");
-		strcat((char*) &g_unk0x573fb0.m_name, *suffix);
-		object = new cCorkscrew(&g_unk0x573fb0);
+		strcpy((char*) &g_unk0x573fb0.m_head.m_name, "CorkScrew");
+		strcat((char*) &g_unk0x573fb0.m_head.m_name, *suffix);
+		object = new cCorkscrew((sGeneralMobileDesc*) &g_unk0x573fb0);
 		object->m_flags |= 0x400000;
 		m_items[m_count] = (cPickupItem*) object;
 		n--;
@@ -348,21 +347,21 @@ void cPickupManager::FUN_00490290()
 	}
 
 	for (i = 4; i != 0; i--) {
-		object = new cBloodhound(&g_unk0x573580);
+		object = new cBloodhound((sGeneralMobileDesc*) &g_unk0x573580);
 		object->m_flags |= 0x400000;
 		m_items[m_count] = (cPickupItem*) object;
 		m_count++;
 	}
 
 	for (i = 4; i != 0; i--) {
-		object = new cStealth(&g_unk0x572fc0);
+		object = new cStealth((sGeneralMobileDesc*) &g_unk0x572fc0);
 		object->m_flags |= 0x400000;
 		m_items[m_count] = (cPickupItem*) object;
 		m_count++;
 	}
 
 	for (i = 8; i != 0; i--) {
-		object = new cOilSlick(&g_unk0x572fc0);
+		object = new cOilSlick((sGeneralMobileDesc*) &g_unk0x572fc0);
 		object->m_flags |= 0x400000;
 		m_items[m_count] = (cPickupItem*) object;
 		m_count++;

@@ -74,6 +74,17 @@ struct sMobileDescInit {
 	unsigned int m_mobileFlags; // 0xec
 };
 
+// A weapon / pickup description (0x481050, 0x481210, 0x481760, 0x485ae0): the mobile description is built
+// as a temporary (plain sFileName model: built after the names), copied into the global, then the name is
+// replaced ("Weapon slizer"). Users cast the address to sGeneralMobileDesc*.
+// SIZE 0xf0
+struct sWeaponDescInit : public sMobileDescInit {
+	sWeaponDescInit(const sMobileDescInit& p_desc, const char* p_name) : sMobileDescInit(p_desc)
+	{
+		m_head.m_name = sName24(p_name);
+	}
+};
+
 // The mobile flags word (description + 0xec) as bit fields: bit 0 from the caller, the rest cleared. A global
 // built directly from sMobileDescBitsInit gets the read-modify-write sequence of the original (0x44e6b0:
 // `and al,0xfe; xor eax,1; and al,0xfd; and eax,3`; 0x489090 the same without the xor).

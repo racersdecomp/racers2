@@ -96,10 +96,7 @@ struct sCorkSpinnerDesc : public sSpinnerDesc {
 	int m_unk0x5c; // 0x5c
 };
 
-// Description of the drill (0x573eb8) and of the weapon itself (0x573fb0).
-struct sCorkMobileDesc : public sGeneralMobileDesc {
-	sCorkMobileDesc(float p_a, float p_b, const char* p_model, const char* p_name);
-};
+// Descriptions of the drill (0x573eb8) and of the weapon itself (0x573fb0): descinit.h types.
 
 // Helpers of the update (0x484a60): velocity = momentum * scale (the scale stays on the FPU stack), and
 // a matrix column from three by-value floats (the original copies the columns through the FPU).

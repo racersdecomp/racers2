@@ -72,11 +72,17 @@ sCorkSpinnerDesc g_unk0x573a80;
 
 // Static description of the drill model (0x573eb8).
 // GLOBAL: LEGORACERS2 0x573eb8
-sCorkMobileDesc g_unk0x573eb8 = sCorkMobileDesc(2.67f, 0.5f, "game data\\common\\weapons\\corkscrew\\models\\corkscrew_drill.md2", "NoName");
+sMobileDescBitsInit g_unk0x573eb8 = sMobileDescBitsInit(sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)),
+	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 2.67f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+		0.0f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sDescFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_drill.md2"), 0);
 
 // The description the weapon pool creates the corkscrews from (0x573fb0).
 // GLOBAL: LEGORACERS2 0x573fb0
-sCorkMobileDesc g_unk0x573fb0 = sCorkMobileDesc(0.0f, 1.0f, "game data\\common\\weapons\\corkscrew\\models\\corkscrew_rocket.md2", "Weapon slizer");
+sWeaponDescInit g_unk0x573fb0 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)),
+	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+		0.0f, 1.0f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_rocket.md2"), 0), "Weapon slizer");
 
 sCorkSpinnerDesc::sCorkSpinnerDesc()
 {
@@ -94,31 +100,6 @@ sCorkSpinnerDesc::sCorkSpinnerDesc()
 	m_moveSpeed = 0.0f;
 	m_start = 0.0f;
 	m_unk0x5c = 0;
-}
-
-sCorkMobileDesc::sCorkMobileDesc(float p_a, float p_b, const char* p_model, const char* p_name)
-{
-	float* head = (float*) m_unk0x5c;
-
-	m_flags = 0;
-	m_name = sName24(p_name);
-	m_parentName = sName24("");
-	m_placement.m_pos.m_x = 0.0f;
-	m_placement.m_pos.m_y = 0.0f;
-	m_placement.m_pos.m_z = p_a;
-	m_placement.m_rot.m_x = 0.0f;
-	m_placement.m_rot.m_y = 0.0f;
-	m_placement.m_rot.m_z = 0.0f;
-	m_placement.m_rot.m_w = 1.0f;
-	m_placement.m_unk0x1c = 0.0f;
-	m_placement.m_unk0x20 = p_b;
-	m_placement.m_unk0x24 = 0.0f;
-	head[0] = 1.0f;
-	((float*) m_unk0x60)[0] = 1.0f;
-	((float*) m_unk0x60)[1] = 1.0f;
-	((float*) m_unk0x60)[2] = 1.0f;
-	m_model = sFileName(p_model);
-	m_mobileFlags = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x483a50
@@ -152,11 +133,11 @@ cCorkscrew::~cCorkscrew()
 void cCorkscrew::FUN_004a2f10()
 {
 	// The drill and the spinner are named after the weapon.
-	strcpy(g_unk0x573eb8.m_parentName.m_name, m_name.m_name);
-	strcpy(g_unk0x573eb8.m_name.m_name, m_name.m_name);
-	strcat(g_unk0x573eb8.m_name.m_name, "Drill");
-	strcpy(g_unk0x573a80.m_parentName.m_name, g_unk0x573eb8.m_name.m_name);
-	strcpy(g_unk0x573a80.m_name.m_name, g_unk0x573eb8.m_name.m_name);
+	strcpy(g_unk0x573eb8.m_head.m_parentName.m_name, m_name.m_name);
+	strcpy(g_unk0x573eb8.m_head.m_name.m_name, m_name.m_name);
+	strcat(g_unk0x573eb8.m_head.m_name.m_name, "Drill");
+	strcpy(g_unk0x573a80.m_parentName.m_name, g_unk0x573eb8.m_head.m_name.m_name);
+	strcpy(g_unk0x573a80.m_name.m_name, g_unk0x573eb8.m_head.m_name.m_name);
 	strcat(g_unk0x573a80.m_name.m_name, "SPN");
 
 	if (!(m_flags & 0x800000)) {
@@ -204,7 +185,7 @@ void cCorkscrew::FUN_004a2f10()
 		m_unk0x5ac[3]->VTable0x08(0x5c0);
 		m_unk0x5ac[3]->VTable0x38();
 
-		m_unk0x1f4 = new cGeneralMobile(12, &g_unk0x573eb8);
+		m_unk0x1f4 = new cGeneralMobile(12, (sGeneralMobileDesc*) &g_unk0x573eb8);
 		m_unk0x1f4->m_flags |= 0x400000;
 
 		m_unk0x1f8 = new cSpinner((sObjectDesc*) &g_unk0x573a80);

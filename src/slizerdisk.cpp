@@ -72,35 +72,12 @@ float g_unk0x5760f0 = g_unk0x52f2d0 / g_unk0x548c74;
 float g_unk0x576214 = g_unk0x52f2d0 / g_unk0x533bac;
 
 // Description of the disk object ("Weapon slizer", model "slizer disk.md2"), 0xf0 bytes; built by
-// 0x48b540. The same shape as sPickupDesc except for the two placement floats.
-struct sSlizerDiskDesc : public sGeneralMobileDesc {
-	sSlizerDiskDesc(const char* p_model)
-	{
-		m_flags = 2;
-		m_name = sName24("NoName");
-		m_parentName = sName24(g_unk0x553888);
-		m_placement.m_pos.m_x = 0.0f;
-		m_placement.m_pos.m_y = 0.0f;
-		m_placement.m_pos.m_z = 0.0f;
-		m_placement.m_rot.m_x = 0.0f;
-		m_placement.m_rot.m_y = 0.0f;
-		m_placement.m_rot.m_z = 0.0f;
-		m_placement.m_rot.m_w = 1.0f;
-		m_placement.m_unk0x1c = 0.0f;
-		m_placement.m_unk0x20 = 1.0f;
-		m_placement.m_unk0x24 = 0.0f;
-		*(float*) &m_unk0x5c[0] = 1.0f;
-		*(float*) &m_unk0x60[0] = 1.0f;
-		*(float*) &m_unk0x60[4] = 1.0f;
-		*(float*) &m_unk0x60[8] = 1.0f;
-		m_model = sFileName(p_model);
-		m_mobileFlags = 0;
-		m_name = sName24("Weapon slizer");
-	}
-};
-
+// 0x48b540 (descinit.h). The same shape as sPickupDesc except for the two placement floats.
 // GLOBAL: LEGORACERS2 0x576490
-sSlizerDiskDesc g_unk0x576490 = sSlizerDiskDesc("game data\\common\\weapons\\slizer disk\\slizer disk.md2");
+sWeaponDescInit g_unk0x576490 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)),
+	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+		0.0f, 1.0f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sFileName("game data\\common\\weapons\\slizer disk\\slizer disk.md2"), 0), "Weapon slizer");
 
 // GLOBAL: LEGORACERS2 0x576218
 float g_unk0x576218 = g_unk0x52f2d0 / g_unk0x533bb0;
@@ -791,38 +768,16 @@ int cDiskSensor::FUN_0048d880(sContact* p_out)
 	return 0;
 }
 
-// Description of the sensor object ("disk sensor.md2"), built by 0x48d410: the same shape as
-// sPickupDesc without the name override.
-struct sDiskSensorDesc : public sGeneralMobileDesc {
-	sDiskSensorDesc(const char* p_model)
-	{
-		m_flags = 2;
-		m_name = sName24("NoName");
-		m_parentName = sName24(g_unk0x553888);
-		m_placement.m_pos.m_x = 0.0f;
-		m_placement.m_pos.m_y = 0.0f;
-		m_placement.m_pos.m_z = 0.0f;
-		m_placement.m_rot.m_x = 0.0f;
-		m_placement.m_rot.m_y = 0.0f;
-		m_placement.m_rot.m_z = 0.0f;
-		m_placement.m_rot.m_w = 1.0f;
-		m_placement.m_unk0x1c = 0.5f;
-		m_placement.m_unk0x20 = 0.5f;
-		m_placement.m_unk0x24 = 0.0f;
-		*(float*) &m_unk0x5c[0] = 1.0f;
-		*(float*) &m_unk0x60[0] = 1.0f;
-		*(float*) &m_unk0x60[4] = 1.0f;
-		*(float*) &m_unk0x60[8] = 1.0f;
-		m_model = sFileName(p_model);
-		m_mobileFlags = 0;
-	}
-};
-
+// Description of the sensor object ("disk sensor.md2"), built by 0x48d410: a mobile description stored
+// straight into the global (descinit.h), plain sFileName model (built after the names), no name override.
 // GLOBAL: LEGORACERS2 0x576000
-sDiskSensorDesc g_unk0x576000 = sDiskSensorDesc("game data\\common\\weapons\\slizer disk\\disk sensor.md2");
+sMobileDescBitsInit g_unk0x576000 = sMobileDescBitsInit(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)),
+	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sFileName("game data\\common\\weapons\\slizer disk\\disk sensor.md2"), 0);
 
 // FUNCTION: LEGORACERS2 0x48d590
-cDiskSensor::cDiskSensor() : cGeneralMobile(11, &g_unk0x576000)
+cDiskSensor::cDiskSensor() : cGeneralMobile(11, (sGeneralMobileDesc*) &g_unk0x576000)
 {
 }
 

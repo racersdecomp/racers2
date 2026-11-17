@@ -87,7 +87,10 @@ sBhStaticColour g_unk0x5737b4 = sBhStaticColour(0xfff88328);
 
 // Description of the weapon object ("Weapon slizer": the name was copied from the slizer disk's).
 // GLOBAL: LEGORACERS2 0x573580
-sPickupDesc g_unk0x573580 = sPickupDesc(10, "game data\\common\\weapons\\bloodhound\\models\\bloodhound_weapon.md2", 0);
+sPickupDesc g_unk0x573580 = sPickupDesc(sMobileDescInit(sObjectDescHeader(10, sName24("NoName"), sName24(g_unk0x553888)),
+	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sFileName("game data\\common\\weapons\\bloodhound\\models\\bloodhound_weapon.md2"), 0), "Weapon slizer");
 
 // Cosine and sine of the two turn limits (4 and 8 degrees), set by the constructor.
 // GLOBAL: LEGORACERS2 0x5737b8

@@ -10,35 +10,17 @@
 const float g_unk0x533498 = 5.0f;
 
 
-sPickupDesc::sPickupDesc(unsigned int p_flags, const char* p_model, unsigned int p_mobileFlags)
-{
-	m_flags = p_flags;
-	m_name = sName24("NoName");
-	m_parentName = sName24(g_unk0x553888);
-	m_placement.m_pos.m_x = 0;
-	m_placement.m_pos.m_y = 0;
-	m_placement.m_pos.m_z = 0;
-	m_placement.m_rot.m_x = 0;
-	m_placement.m_rot.m_y = 0;
-	m_placement.m_rot.m_z = 0;
-	m_placement.m_rot.m_w = 1.0f;
-	m_placement.m_unk0x1c = 0.5f;
-	m_placement.m_unk0x20 = 0.5f;
-	m_placement.m_unk0x24 = 0;
-	*(float*) &m_unk0x5c[0] = 1.0f;
-	*(float*) &m_unk0x60[0] = 1.0f;
-	*(float*) &m_unk0x60[4] = 1.0f;
-	*(float*) &m_unk0x60[8] = 1.0f;
-	m_model = sFileName(p_model);
-	m_mobileFlags = p_mobileFlags;
-	m_name = sName24("Weapon slizer");
-}
-
 // GLOBAL: LEGORACERS2 0x572fc0
-sPickupDesc g_unk0x572fc0 = sPickupDesc(10, "game data\\common\\models\\pickups\\pickup.md2", 0);
+sPickupDesc g_unk0x572fc0 = sPickupDesc(sMobileDescInit(sObjectDescHeader(10, sName24("NoName"), sName24(g_unk0x553888)),
+	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sFileName("game data\\common\\models\\pickups\\pickup.md2"), 0), "Weapon slizer");
 
 // GLOBAL: LEGORACERS2 0x5730b0
-sPickupDesc g_unk0x5730b0 = sPickupDesc(2, "game data\\common\\pickups\\pickup.md2", 1);
+sPickupDesc g_unk0x5730b0 = sPickupDesc(sMobileDescInit(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)),
+	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sFileName("game data\\common\\pickups\\pickup.md2"), 1), "Weapon slizer");
 
 // FUNCTION: LEGORACERS2 0x4813c0
 cPickup::cPickup(sGeneralMobileDesc* p_desc) : cGeneralMobile(11, p_desc), m_state(0)
