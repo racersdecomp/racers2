@@ -166,6 +166,7 @@ int cThrusterMobile::FUN_00452110(sVec3* p_out, const char* p_name)
 	return 0;
 }
 
+// VTABLE: LEGORACERS2 0x531e00
 class cThrusterMobileFactory : public cObjectFactory {
 public:
 	cThrusterMobileFactory() : cObjectFactory("cThrusterMobile") {}

@@ -95,11 +95,7 @@ const float c_unk0x5326d8 = 1.5384616f;
 // GLOBAL: LEGORACERS2 0x5326dc
 const float c_unk0x5326dc = 2.8571427f;
 
-// GLOBAL: LEGORACERS2 0x5326e0
-const float c_unk0x5326e0 = 4.166667f;
-
-// GLOBAL: LEGORACERS2 0x5326e4
-const float c_unk0x5326e4 = 0.24f;
+// 0x5326e0 (4.166667) and 0x5326e4 (0.24) are literals in 0x463390 (a const global loads first in the X16 compare).
 
 // GLOBAL: LEGORACERS2 0x5326f0
 const float c_unk0x5326f0 = 69.0f;
@@ -1692,56 +1688,47 @@ void cScrollingMenu::FUN_00463390(cModel* p_model, sMenuItem* p_item)
 	max[2] = -3.4028235e+38f;
 
 	int meshes = p_model->m_groups->m_numMeshes;
-	if (meshes > 0) {
-		int i = 0;
-		do {
-			cVertexBufferView* vb = p_model->m_groups->m_meshes[i].m_unk0x0c;
-			int count = vb->VTable0x30();
-			vb->VTable0x04(0, count, 0, 0);
-			int v;
-			for (v = 0; v < count; v++) {
-				vb->VTable0x4c(v);
-				float* pos = (float*) vb->VTable0x58();
-				if (pos[0] > max[0]) {
-					max[0] = pos[0];
-				}
-				if (pos[0] < min[0]) {
-					min[0] = pos[0];
-				}
-				if (pos[1] > max[1]) {
-					max[1] = pos[1];
-				}
-				if (pos[1] < min[1]) {
-					min[1] = pos[1];
-				}
-				if (pos[2] > max[2]) {
-					max[2] = pos[2];
-				}
-				if (pos[2] < min[2]) {
-					min[2] = pos[2];
-				}
+	for (int i = 0; i < meshes; i++) {
+		cVertexBufferView* vb = p_model->m_groups->m_meshes[i].m_unk0x0c;
+		int count = vb->VTable0x30();
+		vb->VTable0x04(0, count, 0, 0);
+		int v;
+		for (v = 0; v < count; v++) {
+			vb->VTable0x4c(v);
+			float* pos = (float*) vb->VTable0x58();
+			if (pos[0] > max[0]) {
+				max[0] = pos[0];
 			}
-			vb->VTable0x08(0);
-			i++;
-		} while (i < meshes);
+			if (pos[0] < min[0]) {
+				min[0] = pos[0];
+			}
+			if (pos[1] > max[1]) {
+				max[1] = pos[1];
+			}
+			if (pos[1] < min[1]) {
+				min[1] = pos[1];
+			}
+			if (pos[2] > max[2]) {
+				max[2] = pos[2];
+			}
+			if (pos[2] < min[2]) {
+				min[2] = pos[2];
+			}
+		}
+		vb->VTable0x08(0);
 	}
 
 	float height = max[1] - min[1];
-	if (height <= c_unk0x5326e4) {
-		p_item->m_scale = 1.0f;
+	if (height > 0.24f) {
+		p_item->m_scale = height * 4.166667f;
 	}
 	else {
-		p_item->m_scale = height * c_unk0x5326e0;
+		p_item->m_scale = 1.0f;
 	}
-	p_item->m_offset[0] = min[0];
-	p_item->m_offset[1] = min[1];
-	p_item->m_offset[2] = min[2];
-	p_item->m_offset[0] = max[0] + p_item->m_offset[0];
-	p_item->m_offset[1] = max[1] + p_item->m_offset[1];
-	p_item->m_offset[2] = max[2] + p_item->m_offset[2];
-	p_item->m_offset[0] = p_item->m_offset[0] * -0.5f;
-	p_item->m_offset[1] = p_item->m_offset[1] * -0.5f;
-	p_item->m_offset[2] = p_item->m_offset[2] * -0.5f;
+	sVec3& offset = *(sVec3*) p_item->m_offset;
+	offset = *(sVec3*) min;
+	offset += *(sVec3*) max;
+	offset *= -0.5f;
 }
 
 // FUNCTION: LEGORACERS2 0x463550
