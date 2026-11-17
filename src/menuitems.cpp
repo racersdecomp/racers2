@@ -836,34 +836,35 @@ void cMenuToggle::FUN_0041acd0(int p_id, const sVec2* p_pos, int p_state, int p_
 	m_id = p_id;
 	m_wrap = p_wrap;
 
-	sMenuTextDesc desc;
-	desc.m_clip[0] = sVec2(0.0f, 0.0f);
-	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	m_state = p_state;
-	desc.m_font = m_font;
+	int label = p_state == 0;
+
+	sMenuTextDesc desc;
 	desc.m_color = 0xffffffff;
 	desc.m_flags = 0;
-	desc.m_layer = 9;
 	desc.m_scale = 1.0f;
 	desc.m_speed = 0;
 	desc.m_viewport = 0;
+	desc.m_clip[0] = sVec2(0.0f, 0.0f);
+	desc.m_clip[1] = sVec2(1.0f, 1.0f);
+	desc.m_font = m_font;
+	desc.m_layer = 9;
 	m_text = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
 	m_text->FUN_004b3d40(p_pos, -1);
-	m_text->FUN_004b3b10(p_state == 0, 1, 0);
+	m_text->FUN_004b3b10(label, 1, 0);
 	VTable0x00();
 
-	float right = m_boundsMax.m_x;
-	float left = m_boundsMin.m_x;
+	float width = m_boundsMax.m_x - m_boundsMin.m_x;
 	sPoint2 pos;
 	pos = *(sPoint2*) p_pos;
 	if (!p_noCentre) {
-		pos.m_x = (right - left) * 0.5f + pos.m_x;
+		pos.m_x = width * 0.5f + pos.m_x;
 		m_text->FUN_004b3d40((sVec2*) &pos, -1);
 	}
 	sPoint2 bracketPos;
 	bracketPos = pos;
 	bracketPos.m_y = m_text->FUN_004b3ec0() * 0.5f + bracketPos.m_y;
-	FUN_00419780((sVec2*) &bracketPos, (right - left) * 0.5f, -1, 1.0f);
+	FUN_00419780((sVec2*) &bracketPos, width * 0.5f, -1, 1.0f);
 	VTable0x00();
 }
 
@@ -1242,22 +1243,22 @@ int cMenuNumber::FUN_0041b840()
 void cMenuNumber::FUN_0041b8a0(int p_id, const sVec2* p_pos, int p_value, int p_min, int p_max, int p_wrap)
 {
 	FUN_00419740();
+	m_id = p_id;
 	m_wrap = p_wrap;
 	m_value = p_value;
-	m_id = p_id;
-	m_max = p_max;
 	m_min = p_min;
+	m_max = p_max;
 
 	sMenuTextDesc desc;
-	desc.m_font = m_font;
 	desc.m_color = 0xffffffff;
-	desc.m_clip[0] = sVec2(0.0f, 0.0f);
-	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_flags = 0;
-	desc.m_layer = 9;
 	desc.m_scale = 1.0f;
 	desc.m_speed = 0;
 	desc.m_viewport = 0;
+	desc.m_clip[0] = sVec2(0.0f, 0.0f);
+	desc.m_clip[1] = sVec2(1.0f, 1.0f);
+	desc.m_font = m_font;
+	desc.m_layer = 9;
 	m_text = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
 	FUN_0041b840();
 	m_text->FUN_004b3d40(p_pos, -1);

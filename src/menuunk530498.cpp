@@ -42,22 +42,29 @@ void cMenuPair::FUN_00426460(int p_id, sVec2* p_pos)
 	FUN_00419740();
 	int i = 0;
 	m_id = p_id;
-	sVec2 pos(1.0f, 1.0f);
 	sMenuTextDesc desc;
-	desc.m_font = m_font;
 	desc.m_color = 0xffffffff;
-	desc.m_clip[0] = sVec2(0.0f, 0.0f);
-	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_flags = 0;
-	desc.m_layer = 9;
 	desc.m_scale = 1.0f;
 	desc.m_speed = 0;
 	desc.m_viewport = 0;
-	if (g_unk0x53e3c0->m_unk0x08 == 2) {
-		pos = *p_pos;
+	desc.m_clip[0] = sVec2(0.0f, 0.0f);
+	desc.m_clip[1] = sVec2(1.0f, 1.0f);
+	desc.m_font = m_font;
+	desc.m_layer = 9;
+	switch (g_unk0x53e3c0->m_unk0x08) {
+	case 2: {
+		sVec2 pos = *p_pos;
 		m_texts[0] = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
 		m_texts[0]->FUN_004b3e50(k_unk0x530494);
-		m_texts[0]->FUN_004b3b10((g_unk0x53e3c0->m_unk0x1a70[0] < g_unk0x53e3c0->m_unk0x1a6c) + 0x142, 1, 0);
+		int id;
+		if (g_unk0x53e3c0->m_unk0x1a70[0] < g_unk0x53e3c0->m_unk0x1a6c) {
+			id = 0x143;
+		}
+		else {
+			id = 0x142;
+		}
+		m_texts[0]->FUN_004b3b10(id, 1, 0);
 		m_texts[0]->FUN_004b3d40(&pos, -1);
 		cOverlayText** text = &m_texts[1];
 		do {
@@ -84,6 +91,8 @@ void cMenuPair::FUN_00426460(int p_id, sVec2* p_pos)
 			text++;
 			i++;
 		} while (i < 2);
+		break;
+	}
 	}
 	VTable0x00();
 }
