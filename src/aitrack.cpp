@@ -1136,17 +1136,13 @@ int cAISupervisor::FUN_004b6a60(cAISection* p_a, int p_quadA, cAISection* p_b, i
 int cAISupervisor::FUN_004b6b30(cAISection* p_from, cAISection* p_to, int p_depth)
 {
 	int result = -1;
-	int i = 8;
 	int* list = p_from->m_next;
-	int* p = list;
-	do {
-		if (*p == p_to->m_index) {
+	int i;
+	for (i = 0; i < 8; i++) {
+		if (list[i] == p_to->m_index) {
 			result = 0;
 		}
-
-		p++;
-		i--;
-	} while (i != 0);
+	}
 
 	if (result == 0) {
 		return p_depth;
@@ -1156,12 +1152,13 @@ int cAISupervisor::FUN_004b6b30(cAISection* p_from, cAISection* p_to, int p_dept
 		return 9;
 	}
 
-	i = 0;
-	while (*list == 0 || (result = FUN_004b6b30(m_sections[*list - 1], p_to, p_depth + 1), result == 9)) {
-		i++;
-		list++;
-		if (i > 7) {
-			return result;
+	for (i = 0; i < 8; i++) {
+		if (list[i] != 0) {
+			cAISection* section = m_sections[list[i] - 1];
+			result = FUN_004b6b30(section, p_to, p_depth + 1);
+			if (result != 9) {
+				break;
+			}
 		}
 	}
 
@@ -1172,17 +1169,13 @@ int cAISupervisor::FUN_004b6b30(cAISection* p_from, cAISection* p_to, int p_dept
 int cAISupervisor::FUN_004b6bc0(cAISection* p_from, cAISection* p_to, int p_depth)
 {
 	int result = -1;
-	int i = 8;
 	int* list = p_from->m_prev;
-	int* p = list;
-	do {
-		if (*p == p_to->m_index) {
+	int i;
+	for (i = 0; i < 8; i++) {
+		if (list[i] == p_to->m_index) {
 			result = 1;
 		}
-
-		p++;
-		i--;
-	} while (i != 0);
+	}
 
 	if (result == 1) {
 		return p_depth;
@@ -1192,12 +1185,13 @@ int cAISupervisor::FUN_004b6bc0(cAISection* p_from, cAISection* p_to, int p_dept
 		return 9;
 	}
 
-	i = 0;
-	while (*list == 0 || (result = FUN_004b6bc0(m_sections[*list - 1], p_to, p_depth + 1), result == 9)) {
-		i++;
-		list++;
-		if (i > 7) {
-			return result;
+	for (i = 0; i < 8; i++) {
+		if (list[i] != 0) {
+			cAISection* section = m_sections[list[i] - 1];
+			result = FUN_004b6bc0(section, p_to, p_depth + 1);
+			if (result != 9) {
+				break;
+			}
 		}
 	}
 
