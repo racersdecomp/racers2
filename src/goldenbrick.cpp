@@ -108,7 +108,7 @@ void cGoldenBrick::FUN_004a2f10()
 		if (((cSaveGame*) g_unk0x554484)->FUN_004111b0((cSaveTracked*) this)) {
 			FUN_0043c140(1);
 
-			m_inst = new cUnk0x48(this, g_unk0x553888, sVec3C(0.0f, 0.0f, 0.0f), sQuatC(0.0f, 0.0f, 0.0f, 1.0f), 0);
+			m_inst = new cUnk0x48(this, g_unk0x553888);
 
 			char name[] = "game data\\common\\models\\Pickups\\gbshard_01.MD2";
 			for (int i = 0; i < 2; i++) {
