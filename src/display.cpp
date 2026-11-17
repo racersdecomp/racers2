@@ -83,9 +83,10 @@ void cDisplay::FUN_004ab470()
 {
 	int i;
 
-	for (i = 4999; i >= 0; i--) {
-		sD3DIndexBuffer* indexBuffer = &g_display.m_indexBuffers[i];
-
+	sD3DIndexBuffer* indexBuffer = &g_display.m_indexBuffers[5000];
+	i = 5000;
+	do {
+		indexBuffer--;
 		if (indexBuffer->m_alloc) {
 			indexBuffer->m_alloc->FUN_004ea3e0();
 			indexBuffer->m_alloc = 0;
@@ -96,20 +97,27 @@ void cDisplay::FUN_004ab470()
 			cMemManager::GetInstance()->Free(indexBuffer->m_data);
 			indexBuffer->m_data = 0;
 		}
-	}
+	} while (--i);
 
-	for (i = 0x7f; i >= 0; i--) {
-		g_display.m_vertexBuffers[i].FUN_004ea2f0();
-	}
+	// The array destructor loops: a pointer walking down from the end and a separate counter.
+	sD3DVertexBuffer* entry = &g_display.m_vertexBuffers[0x80];
+	i = 0x80;
+	do {
+		entry--;
+		entry->FUN_004ea2f0();
+	} while (--i);
 
-	for (i = 4999; i >= 0; i--) {
-		cVertexBuffer* vertexBuffer = &g_display.m_vertexBufferObjects[i];
-
+	cVertexBuffer* vertexBuffer = &g_display.m_vertexBufferObjects[5000];
+	i = 5000;
+	do {
+		vertexBuffer--;
 		vertexBuffer->cVertexBuffer::FUN_004e9540();
-		if (vertexBuffer->m_owned && vertexBuffer->m_data) {
-			cMemManager::GetInstance()->Free(vertexBuffer->m_data);
+		sVertexBufferData* data = vertexBuffer; // the base's destructor (this ? this + 8 : 0)
+		if (data->m_owned && data->m_data) {
+			cMemManager* manager = cMemManager::GetInstance();
+			manager->Free(data->m_data);
 		}
-	}
+	} while (--i);
 
 	// 0x479030: the destructor of m_unk0x245e8 does nothing
 }
