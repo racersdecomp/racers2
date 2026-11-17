@@ -261,10 +261,8 @@ struct sOverlayTextNode {
 // SIZE 0x34
 struct sObjectDescHead {
 	sObjectDescHead(unsigned int p_flags, const sName24& p_name, const sName24& p_parentName)
+		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
 	{
-		m_flags = p_flags;
-		m_name = p_name;
-		m_parentName = p_parentName;
 	}
 
 	unsigned int m_flags;   // 0x00
