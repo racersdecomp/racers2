@@ -295,7 +295,7 @@ int FUN_00502340(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 // A cylinder: two rings of 16 vertices (the top one 1 above the bottom) and the two centres, the
 // side as 16 quads and the two ends as 16 triangles each.
 // v += o (inline; the original's x / z self-copies of the cylinder's top ring come from it, L3m)
-static inline void FUN_inline_VizAdd(sVizVertex& p_v, const sVizVertex& p_o)
+static inline void FUN_inline_VizAdd2(sVizVertex& p_v, const sVizVertex& p_o)
 {
 	p_v.m_x = p_v.m_x + p_o.m_x;
 	p_v.m_y = p_v.m_y + p_o.m_y;
@@ -311,7 +311,7 @@ int FUN_00502550(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 	do {
 		p_vertices[*p_vertexCount] = sVizVertex((float) cos(angle), 0.0f, (float) sin(angle));
 		p_vertices[*p_vertexCount + 0x10] = p_vertices[*p_vertexCount];
-		FUN_inline_VizAdd(p_vertices[*p_vertexCount + 0x10], sVizVertex(0.0f, 1.0f, 0.0f));
+		FUN_inline_VizAdd2(p_vertices[*p_vertexCount + 0x10], sVizVertex(0.0f, 1.0f, 0.0f));
 		angle = c_pi * 0.125f + angle;
 		(*p_vertexCount)++;
 	} while (*p_vertexCount < 0x10);
