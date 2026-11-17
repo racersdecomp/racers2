@@ -201,6 +201,14 @@ def run(cmp):
                 return True
         return in_ranges(ImageId.RECOMP, 1, r) and not covered(ImageId.RECOMP, r)
 
+    if not os.environ.get('LR2_NOINITPAIRS'):
+        # compiler-generated functions first, so that the operands of the pairs get named below like any other
+        try:
+            import initpairs
+            initpairs.run(cmp, decode)
+        except Exception as ex:  # never break the comparison
+            sys.stderr.write('initpairs: skipped (%s: %s)\n' % (type(ex).__name__, ex))
+
     cand = defaultdict(set)   # orig addr -> {(recomp addr, kind)}
     rcand = defaultdict(set)  # recomp addr -> {orig addr}
     nfunc = 0

@@ -375,32 +375,29 @@ void sWaterSegment::FUN_00500f30(int p_mode, int p_index, int p_frame, float p_a
 	if (p_mode == 1) {
 		// Texture coordinates of both layers, with a ripple in u.
 		if (m_vertices->VTable0x04(0, 0, 0, 0) == 1) {
-			float v0 = m_v0;
-			float v1 = m_v1;
-			float du = 1.0f / (float) (m_grid - 1);
-			float dv = m_extentV / (float) (m_grid - 1);
+			sVec2 uv0 = *(sVec2*) &m_u0;
+			sVec2 uv1 = *(sVec2*) &m_u1;
+			sVec2 step(1.0f / (float) (m_grid - 1), m_extentV / (float) (m_grid - 1));
 			m_vertices->VTable0x4c(0);
 			for (int row = 0; row < m_grid; row++) {
-				float u0 = m_u0;
-				float u1 = m_u1;
-				for (int col = 0; col < m_grid;) {
-					float uv[2];
-					uv[1] = v0;
-					uv[0] = (float) sin((float) g_waterOctaves[col & 3] * 1.52587890625e-05f *
-										(float) ((m_grid - 1) * p_index + row)) * p_amplitude + u0;
-					m_vertices->VTable0x90(0, uv);
-					col++;
-					uv[1] = v1;
-					uv[0] = (float) sin((float) g_waterOctaves[col & 3] * 1.52587890625e-05f *
-										(float) ((m_grid - 1) * p_index + row)) * p_amplitude + u1;
-					m_vertices->VTable0x90(1, uv);
+				uv0.m_x = m_u0;
+				uv1.m_x = m_u1;
+				for (int col = 0; col < m_grid; col++) {
+					sVec2 uv = uv0;
+					uv.m_x = (float) sin(((float) g_waterOctaves[col & 3] * 1.52587890625e-05f) *
+										(float) ((m_grid - 1) * p_index + row)) * p_amplitude + uv0.m_x;
+					m_vertices->VTable0x90(0, (float*) &uv);
+					uv = uv1;
+					uv.m_x = (float) sin(((float) g_waterOctaves[(col + 1) & 3] * 1.52587890625e-05f) *
+										(float) ((m_grid - 1) * p_index + row)) * p_amplitude + uv1.m_x;
+					m_vertices->VTable0x90(1, (float*) &uv);
 					m_vertices->VTable0x50();
-					u0 = du + u0;
-					u1 = du + u1;
+					uv0.m_x = step.m_x + uv0.m_x;
+					uv1.m_x = step.m_x + uv1.m_x;
 				}
 
-				v0 = dv + v0;
-				v1 = dv + v1;
+				uv0.m_y = step.m_y + uv0.m_y;
+				uv1.m_y = step.m_y + uv1.m_y;
 			}
 
 			m_vertices->VTable0x08(1);
@@ -425,8 +422,8 @@ void sWaterSegment::FUN_00500f30(int p_mode, int p_index, int p_frame, float p_a
 					*(float*) (a + 4) = FUN_inline_SinTable(index) * p_amplitude + height;
 					*(float*) b = x;
 					*(float*) (b + 8) = z;
-					b += stride;
 					a += stride;
+					b += stride;
 				}
 
 				x = dv + x;

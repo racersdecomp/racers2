@@ -165,72 +165,70 @@ sVec3* cUnk0x4f9100::FUN_004f9340(sVec3* p_out)
 }
 
 // Allocates the parts: p_a spheres, p_b boxes, p_c a hull, p_d an owner instance.
+// File-local views for the `new` expressions of FUN_004f9490: the original's element and object
+// constructors are inline (the sphere array keeps the dead count of its emptied constructor loop).
+struct sHullSphereNew : public sUnk0x14 {
+	sHullSphereNew() {}
+};
+
+struct sHullCellsNew : public cUnk0x4fa9a0 {
+	sHullCellsNew()
+	{
+		m_mesh.FUN_004fb040();
+		sVec3Zero zero;
+		m_unk0x24 = zero;
+		m_unk0x18 = zero;
+		for (int i = 0; i < 4; i++) {
+			int* p = (int*) m_unk0xb4[i];
+			p[0] = 0;
+			p[1] = 0;
+		}
+		m_unk0x00 = 0;
+		m_unk0x04 = 0;
+		m_mesh.FUN_004fb040();
+		for (int j = 0; j < 8; j++) {
+			m_unk0x94[j] = 0;
+		}
+	}
+};
+
+struct sHullOwnerNew : public cUnk0x4faef0 {
+	sHullOwnerNew()
+	{
+		m_mesh.FUN_004fb040();
+		m_mesh.FUN_004fb040();
+		m_unk0x00 = 0;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x4f9490
 void cUnk0x4f9100::FUN_004f9490(int p_a, int p_b, int p_c, int p_d)
 {
 	this->~cUnk0x4f9100();
 
 	if (p_a > 0) {
-		void* mem = operator new(p_a * 0x14);
-		if (mem) {
-			m_unk0x08 = (sUnk0x14*) mem;
-		}
-		else {
-			m_unk0x08 = 0;
-		}
+		m_unk0x08 = new sHullSphereNew[p_a];
 	}
 	else {
 		m_unk0x08 = 0;
 	}
 
 	if (p_b > 0) {
-		cUnk0x505300* boxes = (cUnk0x505300*) operator new(p_b * 0x3c);
-		if (boxes) {
-			cUnk0x505300* box = boxes;
-			for (int n = p_b; n != 0; n--) {
-				new (box) cUnk0x505300();
-				box++;
-			}
-		}
-		m_unk0x0c = boxes;
+		m_unk0x0c = new cUnk0x505300[p_b];
 	}
 	else {
 		m_unk0x0c = 0;
 	}
 
 	if (p_c) {
-		cUnk0x4fa9a0* hull = (cUnk0x4fa9a0*) operator new(0x100);
-		if (hull) {
-			hull->m_mesh.FUN_004fb040();
-			sVec3Zero boxMax;
-			sVec3Zero boxMin;
-			hull->m_unk0x24 = boxMax;
-			hull->m_unk0x18 = boxMin;
-			for (int i = 0; i < 4; i++) {
-				hull->m_unk0xb4[i][0] = 0;
-				hull->m_unk0xb4[i][1] = 0;
-			}
-			hull->m_unk0x00 = 0;
-			hull->m_unk0x04 = 0;
-			hull->m_mesh.FUN_004fb040();
-			for (int j = 0; j < 8; j++) {
-				hull->m_unk0x94[j] = 0;
-			}
-		}
-		m_unk0x00 = hull;
+		m_unk0x00 = new sHullCellsNew;
 	}
 	else {
 		m_unk0x00 = 0;
 	}
 
 	if (p_d) {
-		cUnk0x4faef0* owner = (cUnk0x4faef0*) operator new(0x14);
-		if (owner) {
-			owner->m_mesh.FUN_004fb040();
-			owner->m_mesh.FUN_004fb040();
-			owner->m_unk0x00 = 0;
-		}
-		m_unk0x04 = owner;
+		m_unk0x04 = new sHullOwnerNew;
 	}
 	else {
 		m_unk0x04 = 0;

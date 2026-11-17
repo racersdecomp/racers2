@@ -34,6 +34,23 @@ inline cMobileBody* FUN_inline_SnowBody(cCamera* p_camera)
 	return (cMobileBody*) ((char*) p_camera + 0x58);
 }
 
+// Vector sum with the first operand copied by value (the original copies it into a temporary first).
+inline sVec3 FUN_inline_SnowAdd(sVec3 p_a, const sVec3& p_b)
+{
+	p_a += p_b;
+	return p_a;
+}
+
+// A vector built in place (argument temporary).
+struct sSnowVec3C : public sVec3 {
+	sSnowVec3C(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
 // Length from three components passed by value (the original keeps them on the FPU).
 inline float FUN_inline_SnowLength(float p_x, float p_y, float p_z)
 {
@@ -430,40 +447,22 @@ void cSnow::VTable0x0c(int p_a)
 {
 	if (0 < m_numFlakes) {
 		int i;
-		cMobileBody* body = m_owner;
-		sMatrix33* matrix = body->GetMatrix();
-		float ahead[3];
-		ahead[0] = matrix->m_m[0][2] * 25.0f;
-		ahead[1] = matrix->m_m[1][2] * 25.0f;
-		ahead[2] = matrix->m_m[2][2] * 25.0f;
-
-		cMobileBody* body2 = m_owner;
-		sVec3* camPos = body2->GetPos();
-		sVec3 center;
-		center.m_x = camPos->m_x + ahead[0];
-		center.m_y = camPos->m_y + ahead[1];
-		center.m_z = camPos->m_z + ahead[2];
-
-		sVec3 moved;
-		moved.m_x = m_pos.m_x - center.m_x;
-		float oldZ = m_pos.m_z;
-		m_pos.m_x = center.m_x;
-		moved.m_y = m_pos.m_y - center.m_y;
-		m_pos.m_y = center.m_y;
-		m_pos.m_z = center.m_z;
-		moved.m_z = oldZ - center.m_z;
-		if (12.5f < (float) sqrt(moved.FUN_00431ef0(moved))) {
+		sMatrix33* matrix = FUN_inline_SnowBody(m_owner)->GetMatrix();
+		sSnowVec3C ahead(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+		ahead *= 25.0f;
+		sVec3 center = FUN_inline_SnowAdd(*FUN_inline_SnowBody(m_owner)->GetPos(), ahead);
+		sVec3 moved = m_pos;
+		m_pos = center;
+		moved -= center;
+		if ((float) sqrt(moved.FUN_00431ef0(moved)) > 12.5f) {
 			FUN_0046e770();
 		}
 
-		if (0.0f < m_intensity) {
+		if (m_intensity > 0.0f) {
 			sQuat identity;
-			identity.m_x = 0.0f;
-			identity.m_y = 0.0f;
-			identity.m_z = 0.0f;
+			(sVec3&) identity = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 			identity.m_w = 1.0f;
-			sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-			g_renderer->VTable0x2c(&identity, &zero);
+			g_renderer->VTable0x2c(&identity, &sSnowVec3C(0.0f, 0.0f, 0.0f));
 
 			sUnk0x67a318Node** flake = m_flakes;
 			FUN_inline_EffectView()->VTable0x124(5);
