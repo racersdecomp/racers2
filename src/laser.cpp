@@ -266,34 +266,42 @@ void sLaserRing::FUN_004789b0(const sVec3* p_centre, const sVec3* p_axis, float 
 	}
 }
 
+static inline float LaserLenSq(float p_x, float p_y, float p_z)
+{
+	float r = p_z * p_z;
+	r += p_y * p_y;
+	r += p_x * p_x;
+	return r;
+}
+
 // FUNCTION: LEGORACERS2 0x478a70
 void FUN_00478a70(sVec3* p_out, const sVec3* p_axis)
 {
-	float v[4];
-	float py;
-	float* pick = v;
-	v[0] = 0.0f;
-	v[1] = 0.0f;
-	v[2] = 0.0f;
+	float e[3];
+	e[0] = 0.0f;
+	e[1] = 0.0f;
+	e[2] = 0.0f;
+	float* pick = e;
 	float m = p_axis->m_x;
 	if (p_axis->m_y < m) {
 		m = p_axis->m_y;
-		pick = v + 1;
+		pick = e + 1;
 	}
 	if (p_axis->m_z < m) {
-		pick = v + 2;
+		pick = e + 2;
 	}
 	*pick = 1.0f;
-	float s = 1.0f / (p_axis->m_x * p_axis->m_x + p_axis->m_y * p_axis->m_y + p_axis->m_z * p_axis->m_z);
-	s = (v[0] * p_axis->m_x + v[2] * p_axis->m_z + v[1] * p_axis->m_y) * s * s;
-	v[3] = s * p_axis->m_x;
-	py = s * p_axis->m_y;
-	p_out->m_x = v[0];
-	p_out->m_y = v[1];
-	p_out->m_z = v[2];
-	p_out->m_x = p_out->m_x - v[3];
-	p_out->m_y = p_out->m_y - py;
-	p_out->m_z = p_out->m_z - s * p_axis->m_z;
+	float inv = 1.0f / LaserLenSq(p_axis->m_x, p_axis->m_y, p_axis->m_z);
+	float d = e[1] * p_axis->m_y;
+	d += e[2] * p_axis->m_z;
+	d += e[0] * p_axis->m_x;
+	float s = d * inv * inv;
+	sVec3 t;
+	t.m_x = s * p_axis->m_x;
+	t.m_y = s * p_axis->m_y;
+	t.m_z = s * p_axis->m_z;
+	*p_out = *(sVec3*) e;
+	*p_out -= t;
 	p_out->FUN_004a4c80();
 }
 
