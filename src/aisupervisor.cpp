@@ -880,14 +880,9 @@ inline float FUN_inline_AIDot3(float p_x, float p_y, float p_z, const sVec3& p_v
 int cAIObject::VTable0x18(float p_time)
 {
 	int i;
-	sUnk0x448750 state;
 	if (m_unk0x68 != 1 && m_unk0x68 != 3) {
 		if (AF(int, 0x6c) == 1) {
-			for (i = 0; i < 2; i++) {
-				state.FUN_00448750(i, 0);
-			}
-			state.m_unk0x00 = 0;
-			state.m_buttons = 0;
+			sAIInputRec state;
 			g_unk0x54a330->FUN_004b8250(this, (sControllerState*) &state, 0, 1);
 			AF(sAIAnalog, 0xb4).FUN_004b92b0((sAIInput*) &state);
 			AF(int, 0xb0) = *(int*) &state;
@@ -897,31 +892,19 @@ int cAIObject::VTable0x18(float p_time)
 			AF(int, 0xbc) = 0;
 			AF(int, 0xb8) = 0;
 			AF(int, 0xb4) = 0;
-			for (i = 0; i < 2; i++) {
-				state.FUN_00448750(i, 0);
-			}
-			state.m_unk0x00 = 0;
-			state.m_buttons = 0;
+			sAIInputRec state;
 			AF(int, 0xb0) = *(int*) &state;
 		}
 	}
 	else {
-		for (i = 0; i < 2; i++) {
-			state.FUN_00448750(i, 0);
-		}
-		state.m_unk0x00 = 0;
-		state.m_buttons = 0;
+		sAIInputRec state;
 		g_unk0x54a330->FUN_004b8250(this, (sControllerState*) &state, 0, 0);
 		AF(sAIAnalog, 0xb4).FUN_004b92b0((sAIInput*) &state);
 		AF(int, 0xb0) = *(int*) &state;
 	}
 	int mode = m_unk0x68;
 	if (mode != 1 && mode != 3 && mode != 4) {
-		for (i = 0; i < 2; i++) {
-			state.FUN_00448750(i, 0);
-		}
-		state.m_unk0x00 = 0;
-		state.m_buttons = 0;
+		sAIInputRec state;
 		cAIEntity* entity = m_unk0x88->FUN_004b61f0(m_unk0x1e8);
 		*(int*) &state = AT(int, entity, 0x5c);
 		AF(sAIAnalog, 0xc8).FUN_004b92b0((sAIInput*) &state);
@@ -932,11 +915,7 @@ int cAIObject::VTable0x18(float p_time)
 		AF(int, 0xd0) = 0;
 		AF(int, 0xcc) = 0;
 		AF(int, 0xc8) = 0;
-		for (i = 0; i < 2; i++) {
-			state.FUN_00448750(i, 0);
-		}
-		state.m_unk0x00 = 0;
-		state.m_buttons = 0;
+		sAIInputRec state;
 		AF(int, 0xc4) = *(int*) &state;
 		cAIReplay* replay = m_unk0x11c;
 		if (replay != 0) {
