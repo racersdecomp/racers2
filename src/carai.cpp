@@ -1430,15 +1430,18 @@ int cCarAIObject::FUN_00457ab0()
 	axis.m_y = 1.0f;
 	axis.m_z = 0.0f;
 	side.FUN_inline_Cross(axis, position);
-	if ((side.m_z * side.m_z + side.m_y * side.m_y) + side.m_x * side.m_x < 0.001f) {
+	if ((side.m_y * side.m_y + side.m_z * side.m_z) + side.m_x * side.m_x < 0.001f) {
 		side = sVec3C(0.0f, 1.0f, 0.0f);
 	}
 	else {
 		side.FUN_004a4c80();
 	}
-	float angle = (c_pi * 0.0055555557f) * 50.0f;
-	if ((side.m_z * aim.m_z + side.m_y * aim.m_y) + aim.m_x * side.m_x < 0.0f) {
-		angle = -angle;
+	float angle;
+	if ((aim.m_y * side.m_y + aim.m_z * side.m_z) + aim.m_x * side.m_x < 0.0f) {
+		angle = -((c_pi * 0.0055555557f) * 50.0f);
+	}
+	else {
+		angle = (c_pi * 0.0055555557f) * 50.0f;
 	}
 	FUN_004a5d20(&aim, &axis, ((closeness * 0.5f) + 0.5f) * angle, 0);
 	m_unk0x278 = aim;

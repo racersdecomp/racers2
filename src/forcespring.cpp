@@ -51,6 +51,7 @@ inline float FUN_inline_FsLengthSq(float p_x, float p_y, float p_z)
 // FUNCTION: LEGORACERS2 0x4fbab0
 int cForceConstraint::FUN_004fbab0()
 {
+	float scale;
 	if (FUN_004cd820()) {
 		return 0;
 	}
@@ -62,16 +63,15 @@ int cForceConstraint::FUN_004fbab0()
 	m_unk0xbc = 0;
 
 	sVec3* dir;
-	float dist;
 	{
 		// own scope: the original reuses this vector's stack slot for `normal` below
 		sVec3 sep;
 		FUN_004cd870(&sep);
 		dir = &m_unk0xc0;
 		// rt6: the chains below are written with the original's grouping (race culprit)
-		dist = ((sep.m_y * dir->m_y) + (sep.m_z * dir->m_z)) + (sep.m_x * dir->m_x);
+		scale = ((sep.m_y * dir->m_y) + (sep.m_z * dir->m_z)) + (sep.m_x * dir->m_x);
 	}
-	if (dist < 0.0f) {
+	if (scale < 0.0f) {
 		return 0;
 	}
 
@@ -96,7 +96,7 @@ int cForceConstraint::FUN_004fbab0()
 	}
 
 	float limit = g_unk0x5368dc;
-	float k = (g_unk0x5368d8 * 0.5f - dist) * -16.0f;
+	float k = (g_unk0x5368d8 * 0.5f - scale) * -16.0f;
 	sVec3 spring;
 	spring = *dir;
 	spring *= k;
@@ -123,7 +123,7 @@ int cForceConstraint::FUN_004fbab0()
 
 	float lengthSq = (rel.m_z * rel.m_z + rel.m_y * rel.m_y) + rel.m_x * rel.m_x;
 	if (lengthSq >= 0.001f) {
-		float scale = (float) sqrt(FUN_inline_FsLengthSq(impulse->m_x, impulse->m_y, impulse->m_z) / lengthSq) * mass0;
+		scale = (float) sqrt(FUN_inline_FsLengthSq(impulse->m_x, impulse->m_y, impulse->m_z) / lengthSq) * mass0;
 		rel *= scale;
 		*impulse -= rel;
 	}
