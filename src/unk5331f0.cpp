@@ -233,6 +233,3 @@ void cUnk0x5331f0::FUN_0047e7c0(float p_pitch)
 {
 	m_voice->VTable0x1c(p_pitch);
 }
-
-// SYNTHETIC: LEGORACERS2 0x47e330
-// cUnk0x5331f0::`scalar deleting destructor'

@@ -184,6 +184,3 @@ cObject* cThrusterMobileFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
 	return new cThrusterMobile((sGeneralMobileDesc*) p_desc);
 }
-
-// SYNTHETIC: LEGORACERS2 0x451d40
-// cThrusterMobile::`scalar deleting destructor'

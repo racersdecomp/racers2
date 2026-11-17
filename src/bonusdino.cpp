@@ -79,6 +79,3 @@ void cBonusDino::VTable0x60()
 	m_unk0x84 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\PC\\barrel.tga", 0, -1, 1, 1);
 	m_unk0x80 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\PC\\barrel0.tga", 0, -1, 1, 1);
 }
-
-// SYNTHETIC: LEGORACERS2 0x4954c0
-// cBonusDino::`scalar deleting destructor'

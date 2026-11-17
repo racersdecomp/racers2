@@ -128,6 +128,3 @@ void cEffectsManager::FUN_004aa790()
 	m_unk0x80->FUN_00475b20();
 	m_unk0x88->VTable0x08();
 }
-
-// SYNTHETIC: LEGORACERS2 0x470cb0
-// cEffectsManager::`scalar deleting destructor'

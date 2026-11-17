@@ -315,6 +315,3 @@ int cWeaponPickup::VTable0x34(sContact* p_contact)
 {
 	return ((sWeaponPickupHook*) ((char*) this + 0x58))->FUN_00489860((sHitInfo*) p_contact);
 }
-
-// SYNTHETIC: LEGORACERS2 0x489260
-// cWeaponPickup::`scalar deleting destructor'

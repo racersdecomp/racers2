@@ -358,6 +358,3 @@ int cCinematicManager::FUN_0045c210(int p_slot)
 {
 	return m_unk0x58->m_slots[p_slot].m_unk0x00;
 }
-
-// SYNTHETIC: LEGORACERS2 0x45b9b0
-// cCinematicManager::`scalar deleting destructor'

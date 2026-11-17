@@ -174,6 +174,3 @@ int cBonusArctic::VTable0x7c(float p_time)
 
 	return 1;
 }
-
-// SYNTHETIC: LEGORACERS2 0x4956a0
-// cBonusArctic::`scalar deleting destructor'

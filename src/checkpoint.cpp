@@ -697,6 +697,3 @@ int cCheckPointFactory::VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigne
 	*p_size = 0xfc;
 	return 1;
 }
-
-// SYNTHETIC: LEGORACERS2 0x4bc000
-// cCheckPointSupervisor::`scalar deleting destructor'

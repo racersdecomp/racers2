@@ -2272,6 +2272,3 @@ int FUN_0042af30()
 
 	return 0;
 }
-
-// SYNTHETIC: LEGORACERS2 0x427070
-// cGameFlow::`scalar deleting destructor'

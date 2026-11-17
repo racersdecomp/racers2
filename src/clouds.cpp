@@ -256,6 +256,3 @@ cObject* cCloudsFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
 	return new cClouds(p_desc);
 }
-
-// SYNTHETIC: LEGORACERS2 0x46aa80
-// cClouds::`scalar deleting destructor'

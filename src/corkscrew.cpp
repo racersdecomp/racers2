@@ -906,6 +906,3 @@ int cCorkscrew::VTable0x34(sContact* p_contact)
 
 	return 0;
 }
-
-// SYNTHETIC: LEGORACERS2 0x483ae0
-// cCorkscrew::`scalar deleting destructor'

@@ -733,6 +733,3 @@ void cUnk0x55447c::FUN_0043b1f0(int p_a)
 		}
 	}
 }
-
-// SYNTHETIC: LEGORACERS2 0x43a390
-// cUnk0x55447c::`scalar deleting destructor'

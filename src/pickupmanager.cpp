@@ -872,6 +872,3 @@ int cPickupFxB::VTable0x04()
 	m_colourB[3] = c[3] * (1.0f / 255.0f);
 	return 1;
 }
-
-// SYNTHETIC: LEGORACERS2 0x48fe70
-// cPickupManager::`scalar deleting destructor'

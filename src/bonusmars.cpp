@@ -76,6 +76,3 @@ void cBonusCollectGame::VTable0x68(cBonusPickup* p_pickup)
 		}
 	}
 }
-
-// SYNTHETIC: LEGORACERS2 0x498440
-// cBonusMars::`scalar deleting destructor'

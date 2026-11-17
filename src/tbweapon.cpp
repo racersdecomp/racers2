@@ -620,6 +620,3 @@ void cTBWeapon::VTable0x34(int p_a)
 	((cTBRenderer*) g_unk0x549dfc)->VTable0x30(&rot, &pos);
 	((cTBRenderer*) g_unk0x549dfc)->VTable0x4c(m_mesh);
 }
-
-// SYNTHETIC: LEGORACERS2 0x48e530
-// cTBWeapon::`scalar deleting destructor'

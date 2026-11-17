@@ -248,6 +248,3 @@ void cLapTimes::FUN_004c1c50(cLapTimer* p_timer, int p_maxLaps, int p_maxBest)
 	p_timer->m_maxLaps = p_maxLaps;
 	p_timer->m_maxBest = p_maxBest;
 }
-
-// SYNTHETIC: LEGORACERS2 0x4c18c0
-// cLapTimer::`scalar deleting destructor'

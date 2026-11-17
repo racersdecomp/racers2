@@ -301,6 +301,3 @@ cObject* cLaserFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
 	return new cLaser((sLaserDesc*) p_desc);
 }
-
-// SYNTHETIC: LEGORACERS2 0x478270
-// cLaser::`scalar deleting destructor'

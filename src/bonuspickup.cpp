@@ -357,6 +357,3 @@ static cBonusPickupFactory g_bonusPickupFactory;
 
 // GLOBAL: LEGORACERS2 0x549334
 cObjectFactory* g_unk0x549334 = &g_bonusPickupFactory;
-
-// SYNTHETIC: LEGORACERS2 0x495b50
-// cBonusPickup::`scalar deleting destructor'

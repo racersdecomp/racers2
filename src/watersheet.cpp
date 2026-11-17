@@ -503,6 +503,3 @@ int cWaterSheetFactory::VTable0x0c(void* p_descV, int* p_size, int p_mode, unsig
 	p_desc->m_unk0x15c = rec.m_unk0x190;
 	return 1;
 }
-
-// SYNTHETIC: LEGORACERS2 0x4f71c0
-// cWaterSheet::`scalar deleting destructor'

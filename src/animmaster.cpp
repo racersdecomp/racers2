@@ -384,6 +384,3 @@ void cAnimMaster::FUN_004c5b50(float p_dt)
 		m_runState = 1;
 	}
 }
-
-// SYNTHETIC: LEGORACERS2 0x4c5200
-// cAnimMaster::`scalar deleting destructor'

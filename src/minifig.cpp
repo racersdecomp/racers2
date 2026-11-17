@@ -1465,6 +1465,3 @@ void cMiniFigPart::VTable0x3c(const sName24* p_name, void* p_value_arg)
 		m_unk0x39c->m_unk0x5c->VTable0x3c(&g_hitABonusVortex, p_value);
 	}
 }
-
-// SYNTHETIC: LEGORACERS2 0x44f540
-// cMiniFig::`scalar deleting destructor'

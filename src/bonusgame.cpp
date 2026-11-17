@@ -854,6 +854,3 @@ int FUN_00498270(int p_index)
 	int table[5] = { 8, 8, 8, 8, 8 };
 	return table[p_index];
 }
-
-// SYNTHETIC: LEGORACERS2 0x496730
-// cBonusGame::`scalar deleting destructor'
