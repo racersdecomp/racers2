@@ -219,8 +219,9 @@ void cWaterCourse::FUN_004a2f10()
 	// The curve itself: one vertex per control point, drawn in the development build.
 	m_pathMesh = new sModelMesh;
 	int segCount = m_desc.m_numPoints - 1;
+	int numIndices = segCount * 3;
 	cWaterVertexBuffer* pathVertices = g_waterRenderer->VTable0x44(0xb, m_desc.m_numPoints, 1, 1);
-	cWaterIndexBuffer* pathIndices = g_waterRenderer->VTable0x100(0, segCount * 3);
+	cWaterIndexBuffer* pathIndices = g_waterRenderer->VTable0x100(0, numIndices);
 	FUN_inline_SetVertices(m_pathMesh, (cVertexBufferView*) pathVertices);
 	FUN_inline_SetIndices(m_pathMesh, pathIndices);
 	FUN_inline_SetNumPrims(m_pathMesh, segCount);
@@ -245,7 +246,7 @@ void cWaterCourse::FUN_004a2f10()
 	}
 
 	if (pathIndices->VTable0x04(0, 0, 1) == 1) {
-		short* temp = (short*) cMemManager::GetInstance()->FUN_004a40d0(segCount * 6, "Temp indices");
+		short* temp = (short*) cMemManager::GetInstance()->FUN_004a40d0(numIndices * 2, "Temp indices");
 		short* p = temp;
 		for (int i = 0; i < segCount; i++) {
 			*p++ = (short) i;
@@ -253,8 +254,8 @@ void cWaterCourse::FUN_004a2f10()
 			*p++ = (short) (i + 1);
 		}
 
-		FUN_inline_Memcpy(pathIndices->m_unk0x14, temp, segCount * 6);
-		pathIndices->m_unk0x14 = (short*) ((char*) pathIndices->m_unk0x14 + segCount * 6);
+		FUN_inline_Memcpy(pathIndices->m_unk0x14, temp, numIndices * 2);
+		pathIndices->m_unk0x14 = (short*) ((char*) pathIndices->m_unk0x14 + numIndices * 2);
 		cMemManager::GetInstance()->Free(temp);
 		pathIndices->VTable0x08(1, 1);
 	}
@@ -299,8 +300,8 @@ void cWaterCourse::FUN_004a2f10()
 		FUN_inline_SetOrigin(seg, uv);
 		FUN_inline_SetExtent(seg, sVec2(0.0f, m_desc.m_points[i].m_length));
 
-		float step = ((1.0f / (float) m_desc.m_numPoints) * (float) (i + 1) - prevT) / (float) (m_grid - 1);
 		float t = prevT;
+		float step = ((1.0f / (float) m_desc.m_numPoints) * (float) (i + 1) - prevT) / (float) (m_grid - 1);
 		if (vb->VTable0x04(0, 0, 1, 0) == 1) {
 			vb->VTable0x4c(0);
 			for (int row = 0; row < m_grid; row++) {
