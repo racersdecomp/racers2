@@ -319,13 +319,16 @@ struct sContactSide {
 
 // Copies one hit contact into the contact buffer and marks on which side of the contact's plane the
 // tested point is. The buffer slot is re-indexed after the copy (the original reloads the count).
+static inline float FUN_inline_ContactDot(const sVec3& p_a, const sVec3& p_b)
+{
+	return (p_a.m_z * p_b.m_z + p_a.m_y * p_b.m_y) + p_a.m_x * p_b.m_x;
+}
 static inline void FUN_inline_StoreContact(cContactBuffer* p_buf, const sContact* p_src, const float* p_pos)
 {
 	p_buf->m_contacts[p_buf->m_count] = *p_src;
 	sContact* c = &p_buf->m_contacts[p_buf->m_count];
 	((sContactSide*) &c->m_unk0x4a)->m_side =
-		((c->m_unk0x0c.m_z * p_pos[2] + c->m_unk0x0c.m_y * p_pos[1]) + c->m_unk0x0c.m_x * p_pos[0]) >
-		((c->m_unk0x0c.m_z * c->m_unk0x00.m_z + c->m_unk0x0c.m_y * c->m_unk0x00.m_y) + c->m_unk0x0c.m_x * c->m_unk0x00.m_x);
+		FUN_inline_ContactDot(*(const sVec3*) p_pos, c->m_unk0x0c) > FUN_inline_ContactDot(c->m_unk0x00, c->m_unk0x0c);
 }
 
 // The same for the edge contacts, where the original's inline budget has run out and the contact's own
@@ -334,7 +337,7 @@ static inline void FUN_inline_StoreContactCall(cContactBuffer* p_buf, const sCon
 {
 	p_buf->m_contacts[p_buf->m_count] = *p_src;
 	sContact* c = &p_buf->m_contacts[p_buf->m_count];
-	float d = (c->m_unk0x0c.m_z * p_pos[2] + c->m_unk0x0c.m_y * p_pos[1]) + c->m_unk0x0c.m_x * p_pos[0];
+	float d = FUN_inline_ContactDot(*(const sVec3*) p_pos, c->m_unk0x0c);
 	((sContactSide*) &p_buf->m_contacts[p_buf->m_count].m_unk0x4a)->m_side = d > c->m_unk0x00.FUN_00431ef0(c->m_unk0x0c);
 }
 
@@ -381,15 +384,16 @@ int cUnk0x4f9100::FUN_004f97f0(sSphere* p_sphere)
 			found = m_unk0x04->FUN_004fae70((float*) p_sphere, (int) &hits);
 		}
 		if (found) {
+			result = 1;
 			cContactBuffer* buf = g_unk0x679e30;
 			int* count = &g_unk0x679e30->m_count;
 			int total = hits.m_numC + hits.m_numB + hits.m_numA;
 			if (total == 0) {
-				return 1;
+				goto done;
 			}
 			int base = *count;
 			if (total + base > 0x100) {
-				return 1;
+				goto done;
 			}
 			const float* pos = (const float*) p_sphere;
 
@@ -437,10 +441,11 @@ int cUnk0x4f9100::FUN_004f97f0(sSphere* p_sphere)
 			int num = *count - base;
 			FUN_004f9cb0(&buf->m_contacts[base], &num);
 			*count = num + base;
-			return 1;
 		}
 	}
 
+// match-only: the early exits jump into the tail of this return with eax = 1 already set (S14).
+done:
 	return result;
 }
 
@@ -519,15 +524,16 @@ int cUnk0x4f9100::FUN_004f9d50(cUnk0x505300* p_box)
 			found = m_unk0x04->FUN_004faea0((sUnk0x5069e0Obj*) p_box, (int) &hits);
 		}
 		if (found) {
+			result = 1;
 			cContactBuffer* buf = g_unk0x679e30;
 			int* count = &g_unk0x679e30->m_count;
 			int total = hits.m_numC + hits.m_numB + hits.m_numA;
 			if (total == 0) {
-				return 1;
+				goto done;
 			}
 			int base = *count;
 			if (total + base > 0x100) {
-				return 1;
+				goto done;
 			}
 			const float* pos = (const float*) p_box;
 
@@ -575,10 +581,10 @@ int cUnk0x4f9100::FUN_004f9d50(cUnk0x505300* p_box)
 			int num = *count - base;
 			FUN_004f9cb0(&buf->m_contacts[base], &num);
 			*count = num + base;
-			return 1;
 		}
 	}
 
+done:
 	return result;
 }
 
