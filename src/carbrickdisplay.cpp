@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x532990
+static const float c_carBrickPi = 3.1415927f;
+#define LR2_UNIT_PI c_carBrickPi
+
 #include "carbrickdisplay.h"
 #include "maths.h"
 #include "carbuilderentry.h"
@@ -12,9 +17,6 @@
 
 extern sFileName g_wheelModels[]; // legocar.cpp
 
-// This unit's pi (0x532990); the copy maths.h makes is only used by its 2 pi initialiser.
-// GLOBAL: LEGORACERS2 0x532990
-const float c_carBrickPi = 3.1415927f;
 
 // The description of a wheel peg, built in one expression (the same shape as cCarBuilder's, carbuilder.cpp).
 struct sCbdQuat : public sQuat {

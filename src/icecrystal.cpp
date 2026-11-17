@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x53372c
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "icecrystal.h"
 
 #include "maths.h"
@@ -11,9 +16,6 @@ extern float g_unk0x5790cc;
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "bergai.h"
 
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x53372c
-static const float c_pi = 3.1415927f;
 inline sVec3* cWeaponOwner::FUN_0043e9b0() { return (sVec3*) ((cBergAIObject*) this)->FUN_0043e9b0(); }
 inline sVec3* cWeaponOwner::FUN_0043e9c0() { return (sVec3*) ((cBergAIObject*) this)->FUN_0043e9c0(); }
 

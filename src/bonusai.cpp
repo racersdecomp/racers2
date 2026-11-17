@@ -1,3 +1,12 @@
+// The unit's own copies of the gamestatics.h statics below carry the original's names (and so its layout order):
+// keep the header's copies out so they are not emitted twice.
+#define GAMESTATICS_H
+
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x531fa8
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "bonusai.h"
 #include "engineconsts.h"
 
@@ -13,9 +22,6 @@ inline void cBonusAIObject::FUN_004a2f10() { ((cCarAIObject*) this)->cCarAIObjec
 inline void cBonusAIObject::VTable0x6c() { ((cCarAIObject*) this)->cCarAIObject::VTable0x6c(); }
 #include "aicontroller.h"
 
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x531fa8
-static const float c_pi = 3.1415927f;
 // 0x4534b0 is cAIAgent::VTable0x68 (the vtable at 0x531fd4 shares it).
 inline void cBonusAIObject::VTable0x68() { ((cAIAgent*) this)->cAIAgent::VTable0x68(); }
 inline void cBonusAIObject::FUN_004b6fa0() { ((sAIAgent*) this)->FUN_004b6fa0(); }

@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x536380
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "rendergroupcache.h"
 
 #include <math.h>
@@ -362,10 +367,6 @@ int cUnk0x549dfcView::FUN_004bdf00(sVec3* p_pos)
 	return FUN_004bdf30(g_unk0x679ef0->FUN_004ba370(p_pos));
 }
 
-// The unit's pi (maths.h g_pi as emitted into this unit's .rdata). match-only: named so reccmp pairs the
-// original's unannotated 0x536380 with ours.
-// GLOBAL: LEGORACERS2 0x536380
-static const float c_pi = 3.1415927f;
 
 // GLOBAL: LEGORACERS2 0x53638c
 const float g_unk0x53638c = 1.8189894e-12f;

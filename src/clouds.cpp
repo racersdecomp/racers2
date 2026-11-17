@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x5329a0
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "clouds.h"
 
 #include "maths.h"
@@ -35,9 +40,6 @@ cClouds::~cClouds()
 {
 }
 
-// This unit's pi, in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it.
-// GLOBAL: LEGORACERS2 0x5329a0
-static const float c_pi = 3.1415927f;
 
 // A random value in [p_lo, p_hi). The original calls the generator getter BEFORE it evaluates the
 // bounds at every site of 0x46aab0; one helper signature does not reproduce that at every site

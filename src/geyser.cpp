@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x532f64
+static const float c_geyserPi = 3.1415927f;
+#define LR2_UNIT_PI c_geyserPi
+
 #include "geyser.h"
 
 #include "flare.h" // g_unk0x55449c
@@ -12,9 +17,6 @@ extern float g_unk0x5790d4; // frame time
 
 // Static initialisers: 0x4774e0 (2 pi, from maths.h), 0x477500 (the factory).
 
-// This unit's pi (0x532f64); the copy maths.h makes is only used by its 2 pi initialiser.
-// GLOBAL: LEGORACERS2 0x532f64
-const float c_geyserPi = 3.1415927f;
 
 // GLOBAL: LEGORACERS2 0x5726a8
 cGeyserFactory g_geyserFactory = cGeyserFactory("cGeyser");

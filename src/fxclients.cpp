@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x532d3c
+static const float c_fxPi = 3.1415927f;
+#define LR2_UNIT_PI c_fxPi
+
 #include "fxclients.h"
 
 #include "engineconsts.h"
@@ -9,9 +14,6 @@
 #include <math.h>
 #include "objflags.h"
 
-// This unit's pi (0x532d3c); the copy maths.h makes is only used by its 2 pi initialiser.
-// GLOBAL: LEGORACERS2 0x532d3c
-const float c_fxPi = 3.1415927f;
 
 // A float rounded with the FPU's current mode (hand-written fistp, which gives the callers an
 // ebp frame).

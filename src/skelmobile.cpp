@@ -1,3 +1,7 @@
+// The unit's own copies of the gamestatics.h statics below carry the original's names (and so its layout order):
+// keep the header's copies out so they are not emitted twice.
+#define GAMESTATICS_H
+
 #include "skelmobile.h"
 
 #include "maths.h"
@@ -52,6 +56,7 @@ extern char g_unk0x553888[];
 // GLOBAL: LEGORACERS2 0x56f718
 sName24 g_unk0x56f718 = sName24("noname");
 
+// GLOBAL: LEGORACERS2 0x543558
 static const float k_unk0x543558 = 0.5f;
 
 static const float k_unk0x52f2d0 = 1.0f;
@@ -68,16 +73,16 @@ static const float k_unk0x531e24 = 0.25f;
 static const float k_unk0x52f440 = 3.0f;
 
 // GLOBAL: LEGORACERS2 0x56f704
-float g_unk0x56f704 = k_unk0x52f2d0 / k_unk0x543558;
+float g_unk0x56f704 = 1.0f / k_unk0x543558;
 
 // GLOBAL: LEGORACERS2 0x56f70c
-float g_unk0x56f70c = k_unk0x52f2d0 / k_unk0x531e1c;
+float g_unk0x56f70c = 1.0f / k_unk0x531e1c;
 
 // GLOBAL: LEGORACERS2 0x56f708
 float g_unk0x56f708 = k_unk0x531e20 * k_unk0x52f440 - k_unk0x531e20;
 
 // GLOBAL: LEGORACERS2 0x56f700
-float g_unk0x56f700 = k_unk0x52f2d0 / k_unk0x531e24;
+float g_unk0x56f700 = 1.0f / k_unk0x531e24;
 
 static const float k_unk0x52f2f0 = 0.0f;
 

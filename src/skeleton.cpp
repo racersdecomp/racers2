@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x5364f4
+static const float g_skeletonPi = 3.1415927f;
+#define LR2_UNIT_PI g_skeletonPi
+
 #include "skeleton.h"
 #include "unk5370a4.h"
 #include "animmaster.h"
@@ -44,8 +49,6 @@ struct sVec3F : public sVec3 {
 // Static initialisers: 0x4c1d80/0x4c1d90 (2 pi, from maths.h); 0x4c2d60/0x4c2d70 build the factory.
 // 0x4c1ee0 is the constructor, called (not inlined) from the factory's create function 0x4c2d90.
 
-// GLOBAL: LEGORACERS2 0x5364f4
-const float g_skeletonPi = 3.1415927f;
 
 // GLOBAL: LEGORACERS2 0x67a3f8
 cSkeletonFactory g_skeletonFactory = cSkeletonFactory("cSkeleton");
