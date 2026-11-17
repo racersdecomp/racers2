@@ -1771,7 +1771,11 @@ def dup_check(ctx, finds_out):
         lb = {o: (c, s_, pth) for o, c, s_, pth in prim_leaves(T, T.byname[B])}
         fns = sorted(fns)
         impact = [f for f in fns if ctx.score.get(f, 0) < 1.0]
-        for o in sorted(set(la) & set(lb)):
+        common = set(la) & set(lb)
+        agree = sum(1 for o in common if la[o][:2] == lb[o][:2])
+        if len(la) > 1 and agree < 0.75 * max(len(la), len(lb)):
+            continue  # not one struct declared twice (two objects sharing a frame slot, or unrelated)
+        for o in sorted(common):
             ca, cb = la[o], lb[o]
             if ca[:2] == cb[:2]:
                 continue
