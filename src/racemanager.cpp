@@ -152,9 +152,10 @@ int sUnk0x554474::VTable0x18(float p_time)
 		float fade = g_k0x52f73c;
 		g_unk0x5544a0->m_unk0x58->FUN_00478dd0(2, fade);
 		sGameState* gs = g_unk0x53e3c0;
+		cCheckPointSupervisor* cps = m_unk0x64;
 		int kind = gs->m_unk0x08;
-		m_unk0x64->m_laps = gs->m_unk0x14;
-		m_unk0x64->m_loop = kind == 5;
+		cps->m_laps = gs->m_unk0x14;
+		cps->m_loop = kind == 5;
 		m_unk0x70 = 0;
 		((cSoundManager*) &g_unk0x67a090)->FUN_004ef550((m_unk0x60 != 0) + 1);
 		if (FUN_004b4a60("/loadcontroldata")) {
@@ -309,10 +310,11 @@ int sUnk0x554474::VTable0x18(float p_time)
 			float bottom = list->m_unk0x2d4 + 1.0f;
 			list->m_active = 1;
 			float dy = bottom - list->m_items[0]->m_desc.m_y;
-			for (i = 0; i < list->m_count; i++) {
+			cOverlayText** item = list->m_items;
+			for (i = 0; i < list->m_count; item++, i++) {
 				sVec2 delta(0.0f, dy);
-				list->m_items[i]->FUN_004b3dc0(&delta);
-				list->m_items[i]->FUN_004b3950(0);
+				(*item)->FUN_004b3dc0(&delta);
+				(*item)->FUN_004b3950(0);
 			}
 		}
 

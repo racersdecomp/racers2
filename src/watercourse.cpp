@@ -47,7 +47,7 @@ struct sWaterCourseRenderSub {
 };
 
 // Four floats built as one temporary and copied (the description's colours).
-struct sWaterColour {
+struct sWaterColour : public sMaterialColourValue {
 	sWaterColour(float p_r, float p_g, float p_b, float p_a)
 	{
 		m_r = p_r;
@@ -55,20 +55,12 @@ struct sWaterColour {
 		m_b = p_b;
 		m_a = p_a;
 	}
-
-	float m_r; // 0x00
-	float m_g; // 0x04
-	float m_b; // 0x08
-	float m_a; // 0x0c
 };
 
 // FUNCTION: LEGORACERS2 0x500290
-sWaterCourseDesc::sWaterCourseDesc() : m_head(0, sName24("NoName"), sName24(g_unk0x553888))
+sWaterCourseDesc::sWaterCourseDesc()
+	: m_head(0, sName24("NoName"), sName24(g_unk0x553888)), m_origin(0.0f, 0.0f, 0.0f)
 {
-	m_origin.FUN_inline_Set(0.0f, 0.0f, 0.0f);
-	m_unk0x188 = 0;
-	m_unk0x194 = 0;
-	m_unk0x18c = 0;
 	m_numPoints = 8;
 
 	sVec3C p(-15.0f, 0.0f, 0.0f);
@@ -79,13 +71,13 @@ sWaterCourseDesc::sWaterCourseDesc() : m_head(0, sName24("NoName"), sName24(g_un
 		p += sVec3C(10.0f, 0.0f, 0.0f);
 	}
 
-	*(sWaterColour*) m_colour0 = sWaterColour(0.5f, 0.5f, 0.5f, 0.0f);
-	*(sWaterColour*) m_unk0x150 = sWaterColour(1.0f, 1.0f, 1.0f, 0.0f);
-	*(sWaterColour*) m_unk0x160 = sWaterColour(0.2f, 0.2f, 0.2f, 0.0f);
-	*(sWaterColour*) m_unk0x170 = sWaterColour(0.0f, 0.0f, 0.0f, 0.0f);
-	m_unk0x180 = 10.0f;
-	m_unk0x184 = 0;
-	m_unk0x188 = 0;
+	m_material.m_diffuse = sWaterColour(0.5f, 0.5f, 0.5f, 0.0f);
+	m_material.m_ambient = sWaterColour(1.0f, 1.0f, 1.0f, 0.0f);
+	m_material.m_specular = sWaterColour(0.2f, 0.2f, 0.2f, 0.0f);
+	m_material.m_emissive = sWaterColour(0.0f, 0.0f, 0.0f, 0.0f);
+	m_material.m_power = 10.0f;
+	m_material.m_unk0x44 = 0.0f;
+	m_material.m_unk0x48 = 0;
 	m_texture0.m_name[0] = 0;
 	m_scrollSpeed0 = 1.0f;
 	m_scrollSpeed1 = 1.0f;
@@ -158,7 +150,7 @@ void cWaterCourse::FUN_004a2f10()
 	m_frame = 0;
 
 	m_segments = new sWaterSegment[count];
-	m_material = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c0770((sMaterialInfo*) m_desc.m_colour0, 1);
+	m_material = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c0770(&m_desc.m_material, 1);
 	if (m_desc.m_texture0.m_name[0]) {
 		m_texture0 = g_renderer->FUN_004c0b70(m_desc.m_texture0.m_name, 0, -1, 1, 1);
 	}
@@ -442,7 +434,7 @@ void sWaterSegment::FUN_00500f30(int p_mode, int p_index, int p_frame, float p_a
 // FUNCTION: LEGORACERS2 0x501230
 void cWaterCourse::FUN_004aa790()
 {
-	if (m_desc.m_unk0x188 == 0) {
+	if (m_desc.m_material.m_unk0x48 == 0) {
 		VTable0x34(0);
 		return;
 	}

@@ -403,7 +403,7 @@ void cModel::FUN_004c6980(cUnk0x48* p_inst)
 	sQuat* rot = &p_inst->m_rot;
 	matrix.FUN_004a4d30(rot);
 	sVec3 light = *(sVec3*) &p_inst->m_unk0xd8;
-	if (g_renderer->VTable0x190() != 0 && m_shadow != 0 && m_shadow->m_unk0x04 != 0 && m_shadow->m_unk0x10 != 0) {
+	if (g_renderer->VTable0x190() != 0 && (m_shadow != 0 ? m_shadow->m_unk0x04 != 0 : 0) && m_shadow->m_unk0x10 != 0) {
 		sMatrix33 transposed;
 		transposed.FUN_004a5040(matrix);
 		light.FUN_004a4e00(transposed);
@@ -414,7 +414,7 @@ void cModel::FUN_004c6980(cUnk0x48* p_inst)
 		int n = m_shadow->m_unk0x0c;
 		sVec3* face = (sVec3*) m_shadow->m_unk0x04;
 		for (; n > 0; n--) {
-			*dots = light.m_z * face->m_z + light.m_y * face->m_y + light.m_x * face->m_x;
+			*dots = light.m_y * face->m_y + light.m_z * face->m_z + light.m_x * face->m_x;
 			face++;
 			dots++;
 		}
@@ -430,8 +430,8 @@ void cModel::FUN_004c6980(cUnk0x48* p_inst)
 			for (sShadowOutEdge* edge = (sShadowOutEdge*) m_shadow->m_unk0x00; edge < end; edge++) {
 				int front = 0;
 				if ((((unsigned char*) &g_unk0x67a698[edge->m_face[0]])[3] & 0x80) == 0) {
-					selected = edge->m_flip[0];
 					front = 1;
+					selected = edge->m_flip[0];
 				}
 
 				if (edge->m_count == 2 && (((unsigned char*) &g_unk0x67a698[edge->m_face[1]])[3] & 0x80) == 0) {

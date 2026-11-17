@@ -3,6 +3,12 @@
 must still behave as the original does.
 
   tools/rtgate.sh [--no-build] [--update] [--ship] [--refresh-ref] [--skip menu,race,builder,ours,ours-menu,ours-race]
+                  [--headless (default) | --real-display]
+
+(nd1) Display: by default every launch runs HEADLESS (null Direct3D 8, hook/nulld3d8.cpp; env RT_HEADLESS): no display
+needed; the menu checks then judge the draw-call trace only. --real-display (or RT_HEADLESS=0) uses the real device and
+also compares screenshot pixels - that needs the display awake. Without $LR2_SHARED/build-hook/d3d8_capture.txt
+(`tools/rt.sh d3dcapture`, display awake) the gate falls back to the real display.
 
 1. tools/rt.sh build (hook DLL for this tree; skip: --no-build)
 2. in parallel, every launch on the deterministic fixed-step clock (`--fixed-step 33333`: 30 game frames per second,
@@ -49,6 +55,10 @@ NO_DIVERGENCE = 10 ** 9
 # diverged at frames 2565 (0x456a00 brake bit) and ~1202-1248 (standalone AI tuning table); `statediff race` alone
 # compares to frame 6000.
 RACE_FRAMES = 3600
+# (nd1) the gate runs headless (null Direct3D 8: no display needed, ~3-4x less wall) unless --real-display /
+# RT_HEADLESS=0. Validated 2026-11-17 (notes/workers/nd1.md): every check's state and draw traces byte/field-identical
+# to the real device, known-bad brake bit and overlay colour still FAIL identically. Pixels need --real-display.
+DEFAULT_HEADLESS = "1"
 
 
 def sh(args, timeout=1800):
@@ -115,14 +125,25 @@ def judge_visual(s, base, key):
     b = base.get(key, {})
     lim = b.get("max_pixels", 0) + b.get("pixel_slack", 40)
     px = max(s["pixels"].values()) if s["pixels"] else None
-    if px is None:
+    if px is None and not headless():
         return None, "no screenshots compared"
     draws = set()
     for v in s["draws"].values():
         draws |= set(v)
     new = sorted(draws - set(b.get("draws", [])))
+    if px is None and (not s["draws"] or (s.get("differs") and not draws)):
+        # (nd1) headless has only the trace: no trace compared (or a time point without a test trace, which rtvisual
+        # flags as different without listing a draw) is no verdict, never a pass
+        return None, "headless: no draw-call trace compared (or a test trace missing)"
+    if px is None:  # (nd1) headless: draw-call trace only
+        why = f"headless (pixels not checked), {len(draws)} differing draws" + (f", NEW: {' '.join(new[:12])}" if new else "")
+        return not new, why
     why = f"max {px} px differ (limit {lim}), {len(draws)} differing draws" + (f", NEW: {' '.join(new[:12])}" if new else "")
     return (px <= lim and not new), why
+
+
+def headless():
+    return os.environ.get("RT_HEADLESS", "0") == "1"
 
 
 def visual_check(base, key, extra):
@@ -218,6 +239,21 @@ def main():
         os.environ["LR2_RT_PERFLOG"] = plog
     if "--refresh-ref" in a:
         os.environ["RT_REFRESH_REF"] = "1"
+    # (nd1) display mode for every launch of the gate (rt.py reads RT_HEADLESS): --headless = null Direct3D 8 (no display
+    # needed; draw traces + state traces, no pixels), --real-display = the real device (pixels checked too)
+    if "--headless" in a:
+        os.environ["RT_HEADLESS"] = "1"
+    elif "--real-display" in a:
+        os.environ["RT_HEADLESS"] = "0"
+    else:
+        os.environ.setdefault("RT_HEADLESS", DEFAULT_HEADLESS)
+        cap = os.path.join(os.environ.get("LR2_SHARED") or ROOT, "build-hook", "d3d8_capture.txt")
+        if headless() and not os.path.exists(cap):
+            print(f"rtgate: no {cap} (tools/rt.sh d3dcapture, display awake): falling back to the real display",
+                  flush=True)
+            os.environ["RT_HEADLESS"] = "0"
+    print(f"rtgate: display mode {'headless (null Direct3D 8; pixels not checked)' if headless() else 'real display'}",
+          flush=True)
     try:
         return gate(a)
     except BaseException:
@@ -226,6 +262,9 @@ def main():
 
 
 def gate(a):
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import stalecheck
+    stalecheck.require("rtgate")  # exit 2 (no verdict): reccmp.json from another link than the exe
     skip = set()
     for i, x in enumerate(a):
         if x == "--skip" and i + 1 < len(a):
@@ -280,6 +319,9 @@ def gate(a):
             if not key or not data:
                 continue
             if data.get("exit") not in (None, "-", "CLEAN"):
+                continue
+            if kind == "visual" and headless():  # (nd1) no pixel numbers headless: keep the real-display baseline
+                print(f"rtgate: {label}: baseline kept (headless run has no pixel numbers; update with --real-display)")
                 continue
             if kind == "visual" and data.get("verdict") == "pass":
                 base[key] = baseline_visual(data)

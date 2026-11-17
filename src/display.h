@@ -939,8 +939,6 @@ public:
 	int m_unk0x245e4;                             // 0x245e4
 	cUnk0x245e8 m_unk0x245e8;                     // 0x245e8
 	cMaterialList m_materialList;                 // 0x25148
-	char m_unk0x28724[0x28740 - 0x28724];         // 0x28724
-	sModelMeshLayers m_unk0x28740;                // 0x28740 (its constructor 0x479490 is called)
 	cVertexBuffer m_vertexBufferObjects[5000];    // 0x28768
 	sD3DVertexBuffer m_vertexBuffers[0x80];       // 0x8a1e8
 	sD3DIndexBuffer m_indexBuffers[5000];         // 0x8b3e8

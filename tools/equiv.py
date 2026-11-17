@@ -2685,6 +2685,9 @@ def main():
     sim = {}
     if a.all_below is not None or a.sample_100:
         data = reccmp_json(bdir)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import stalecheck
+        stalecheck.warn("equiv", str(bdir))
         annotated = set()
         src = Path(bdir).parent / "src"
         for f in list(src.rglob("*.cpp")) + list(src.rglob("*.h")):
