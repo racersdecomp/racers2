@@ -403,7 +403,7 @@ void cModel::FUN_004c6980(cUnk0x48* p_inst)
 	sQuat* rot = &p_inst->m_rot;
 	matrix.FUN_004a4d30(rot);
 	sVec3 light = *(sVec3*) &p_inst->m_unk0xd8;
-	if (g_renderer->VTable0x190() != 0 && m_shadow != 0 && m_shadow->m_unk0x04 != 0 && m_shadow->m_unk0x10 != 0) {
+	if (g_renderer->VTable0x190() != 0 && (m_shadow != 0 ? m_shadow->m_unk0x04 != 0 : 0) && m_shadow->m_unk0x10 != 0) {
 		sMatrix33 transposed;
 		transposed.FUN_004a5040(matrix);
 		light.FUN_004a4e00(transposed);
