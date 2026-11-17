@@ -175,10 +175,8 @@ static inline void FUN_inline_SetVertices(sWaterSegment* p_seg, cWaterVertexBuff
 
 static inline void FUN_inline_SetOrigin(sWaterSegment* p_seg, const sVec2& p_uv)
 {
-	p_seg->m_u1 = p_uv.m_x;
-	p_seg->m_u0 = p_uv.m_x;
-	p_seg->m_v1 = p_uv.m_y;
-	p_seg->m_v0 = p_uv.m_y;
+	*(sVec2*) &p_seg->m_u1 = p_uv;
+	*(sVec2*) &p_seg->m_u0 = p_uv;
 }
 
 static inline void FUN_inline_SetExtent(sWaterSegment* p_seg, const sVec2& p_extent)
