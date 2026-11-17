@@ -526,6 +526,65 @@ copy_done:
 	}
 }
 
+// Allocates the groups of a model.
+static inline void FUN_inline_SetNumGroups(cModel* p_model, int p_count)
+{
+	p_model->m_numGroups = p_count;
+	p_model->m_groups = new sModelGroup[p_count];
+	p_model->m_groups[0].m_unk0x00 = 1;
+}
+
+// Vertex writers of the source buffer.
+static inline void FUN_inline_SetPos(sVertexSource& p_vb, int p_i, const sVec3& p_v)
+{
+	*(sVec3*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_positionOffset) = p_v;
+}
+
+static inline void FUN_inline_SetNormal(sVertexSource& p_vb, int p_i, const sVec3& p_v)
+{
+	*(sVec3*) (p_vb.m_normalOffset + p_vb.m_stride * p_i + p_vb.m_data) = p_v;
+}
+
+static inline void FUN_inline_SetUV(sVertexSource& p_vb, int p_i, const sVec2& p_uv)
+{
+	*(sVec2*) (p_vb.m_texCoordOffset + p_vb.m_stride * p_i + p_vb.m_data) = p_uv;
+}
+
+// Lays out and allocates a source buffer / frees it.
+static inline void FUN_inline_InitSource(sVertexSource& p_vb, unsigned int p_flags, short p_count, int p_texCount, int p_align)
+{
+	p_vb.FUN_004b5f10(p_flags, p_count, p_texCount, p_align);
+	cMemManager* mm = cMemManager::GetInstance();
+	p_vb.m_data = (char*) mm->Alloc(p_vb.m_count * p_vb.m_stride, "cSourceVertexBuffer");
+	*(unsigned short*) p_vb.m_unk0x1c = 1;
+}
+
+static inline void FUN_inline_FreeSource(sVertexSource& p_vb)
+{
+	if (*(unsigned short*) p_vb.m_unk0x1c && p_vb.m_data) {
+		cMemManager* mm = cMemManager::GetInstance();
+		mm->Free(p_vb.m_data);
+	}
+}
+
+static inline void FUN_inline_WriteIndices(cIndexBufferView* p_ib, const void* p_src, unsigned int p_size)
+{
+	FUN_inline_CopyBytes(p_ib->m_unk0x14, p_src, p_size);
+	p_ib->m_unk0x14 = (short*) ((char*) p_ib->m_unk0x14 + p_size);
+}
+
+// Vertex count of a mesh as stored (the original widens it with a mask at the call).
+static inline short FUN_inline_GetNumVertices(sModelMesh* p_mesh)
+{
+	return p_mesh->m_unk0x02;
+}
+
+// Locks the index buffer of a mesh (the flag is a parameter: the original keeps the 1 in a register across the call).
+static inline int FUN_inline_LockIndices(sModelMesh* p_mesh, int p_count, int p_flag)
+{
+	return p_mesh->FUN_inline_GetIndices()->VTable0x04(0, p_count, p_flag);
+}
+
 // FUNCTION: LEGORACERS2 0x4b5a60
 void cAIQuad::FUN_004b5a60()
 {
@@ -535,71 +594,61 @@ void cAIQuad::FUN_004b5a60()
 	material.m_specular = sColour(255, 255, 255, 255);
 	material.m_emissive = 0.8f;
 	material.m_power = 0.2f;
-	material.m_opacity = 0;
+	material.m_opacity = 0.0f;
 	material.m_blend = 0;
 	g_aiQuadMaterial = g_renderer->FUN_004be050((sMaterialParams*) &material, 1);
 	g_aiQuadTexture = g_renderer->FUN_004c0b70("Game Data\\Editor Only\\Common\\Textures\\AI.tga", 0, -1, 1, 1);
 
 	m_model->m_magic = 0x314c444d; // "MDL1"
-	cModel* model = m_model; // match-only: the original holds the model across the group allocation
-	model->m_numGroups = 1;
-	model->m_groups = new sModelGroup[1];
-	model->m_groups[0].m_unk0x00 = 1;
+	FUN_inline_SetNumGroups(m_model, 1);
 	m_model->m_groups[0].m_numMeshes = 1;
 	m_model->m_groups[0].m_meshes = new sModelMesh[1];
-	m_model->m_groups[0].m_meshes[0].m_unk0x04 = g_aiQuadMaterial;
+	m_model->m_groups[0].m_meshes[0].FUN_inline_SetMaterial(g_aiQuadMaterial);
 	m_model->m_groups[0].m_meshes[0].m_layers.FUN_inline_Reset(1);
 	m_model->m_groups[0].m_meshes[0].m_layers.FUN_inline_AddLayer(0, g_aiQuadTexture, 0, 0);
-	m_model->m_groups[0].m_meshes[0].m_unk0x00 = 4;
-	m_model->m_groups[0].m_meshes[0].m_unk0x02 = 4;
+	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumPrims(4);
+	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumVertices(4);
 	sModelMesh* mesh = m_model->m_groups[0].m_meshes;
-	mesh->m_unk0x0c = (cVertexBufferView*) ((cDisplay*) g_unk0x549dfc)->FUN_004e94b0(0xb, (unsigned short) mesh->m_unk0x02, 1, 0);
+	mesh->FUN_inline_SetVertices((cVertexBufferView*) ((cDisplay*) g_unk0x549dfc)->FUN_004e94b0(0xb, (unsigned short) FUN_inline_GetNumVertices(mesh), 1, 0));
 
 	sVertexSource source;
-	source.FUN_004b5f10(0xb, 4, 1, 4);
-	cMemManager* mm = cMemManager::GetInstance();
-	source.m_data = (char*) mm->Alloc(source.m_count * source.m_stride, "cSourceVertexBuffer");
-	*(unsigned short*) source.m_unk0x1c = 1;
+	FUN_inline_InitSource(source, 0xb, 4, 1, 4);
 
 	sVec3 up;
 	up.m_x = 0.0f;
 	up.m_y = 1.0f;
 	up.m_z = 0.0f;
 
-	*(sVec3*) (source.m_data + source.m_positionOffset) = m_corners[0];
-	*(sVec3*) (source.m_data + source.m_normalOffset) = up;
-	*(sVec2*) (source.m_texCoordOffset + source.m_data) = sVec2(0.0f, 0.0f);
+	FUN_inline_SetPos(source, 0, m_corners[0]);
+	FUN_inline_SetNormal(source, 0, up);
+	FUN_inline_SetUV(source, 0, sVec2(0.0f, 0.0f));
 
-	*(sVec3*) (source.m_data + source.m_stride + source.m_positionOffset) = m_corners[1];
-	*(sVec3*) (source.m_normalOffset + source.m_data + source.m_stride) = up;
-	*(sVec2*) (source.m_texCoordOffset + source.m_data + source.m_stride) = sVec2(1.0f, 0.0f);
+	FUN_inline_SetPos(source, 1, m_corners[1]);
+	FUN_inline_SetNormal(source, 1, up);
+	FUN_inline_SetUV(source, 1, sVec2(1.0f, 0.0f));
 
-	*(sVec3*) (source.m_data + source.m_stride * 2 + source.m_positionOffset) = m_corners[2];
-	*(sVec3*) (source.m_normalOffset + source.m_stride * 2 + source.m_data) = up;
-	*(sVec2*) (source.m_texCoordOffset + source.m_stride * 2 + source.m_data) = sVec2(1.0f, 1.0f);
+	FUN_inline_SetPos(source, 2, m_corners[2]);
+	FUN_inline_SetNormal(source, 2, up);
+	FUN_inline_SetUV(source, 2, sVec2(1.0f, 1.0f));
 
-	*(sVec3*) (source.m_data + source.m_stride * 3 + source.m_positionOffset) = m_corners[3];
-	*(sVec3*) (source.m_normalOffset + source.m_stride * 3 + source.m_data) = up;
-	*(sVec2*) (source.m_texCoordOffset + source.m_stride * 3 + source.m_data) = sVec2(0.0f, 1.0f);
+	FUN_inline_SetPos(source, 3, m_corners[3]);
+	FUN_inline_SetNormal(source, 3, up);
+	FUN_inline_SetUV(source, 3, sVec2(0.0f, 1.0f));
 
-	((cVertexBuffer*) m_model->m_groups[0].m_meshes[0].m_unk0x0c)->FUN_004e9960(&source, 0);
+	((cVertexBuffer*) m_model->m_groups[0].m_meshes[0].FUN_inline_GetVertices())->FUN_004e9960(&source, 0);
 	float radius = g_unk0x535458; // match-only: the original loads the constant as a float (fld/fstp)
 	m_model->m_radius = radius;
 
-	mesh = m_model->m_groups[0].m_meshes;
-	mesh->m_unk0x10 = g_renderer->VTable0x100(0, (unsigned short) mesh->m_unk0x00 * 3);
-	if (m_model->m_groups[0].m_meshes[0].m_unk0x10->VTable0x04(0, (unsigned short) m_model->m_groups[0].m_meshes[0].m_unk0x00 * 3, 1) == 1) {
+	sModelMesh* mesh2 = m_model->m_groups[0].m_meshes;
+	mesh2->FUN_inline_SetIndices(g_renderer->VTable0x100(0, (unsigned short) mesh2->FUN_inline_GetNumPrims() * 3));
+	if (FUN_inline_LockIndices(&m_model->m_groups[0].m_meshes[0], (unsigned short) m_model->m_groups[0].m_meshes[0].FUN_inline_GetNumPrims() * 3, 1) == 1) {
 		// Four triangles: both windings of the two triangles of the quad.
 		short indices[12] = {0, 1, 2, 0, 2, 1, 0, 2, 3, 0, 3, 2};
-		cIndexBufferView* ib = m_model->m_groups[0].m_meshes[0].m_unk0x10;
-		FUN_inline_CopyBytes(ib->m_unk0x14, indices, 0x18);
-		ib->m_unk0x14 = (short*) ((char*) ib->m_unk0x14 + 0x18);
-		m_model->m_groups[0].m_meshes[0].m_unk0x10->VTable0x08(1, 1);
+		FUN_inline_WriteIndices(m_model->m_groups[0].m_meshes[0].FUN_inline_GetIndices(), indices, 0x18);
+		m_model->m_groups[0].m_meshes[0].FUN_inline_GetIndices()->VTable0x08(1, 1);
 	}
 
-	if (*(unsigned short*) source.m_unk0x1c && source.m_data) {
-		mm = cMemManager::GetInstance(); mm->Free(source.m_data);
-	}
+	FUN_inline_FreeSource(source);
 }
 
 // FUNCTION: LEGORACERS2 0x4b5f10
