@@ -362,3 +362,6 @@ void cUnk0x48::FUN_004aa3c0(float p_a, float p_b)
 		g_unk0x549c7c = 1.0f;
 	}
 }
+
+// SYNTHETIC: LEGORACERS2 0x43b8a0
+// cUnk0x48::`scalar deleting destructor'

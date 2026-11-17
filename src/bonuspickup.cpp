@@ -336,6 +336,7 @@ int cBonusPickup::FUN_00496430()
 
 // Object factory registered under the class name; the compiler-generated dynamic initialiser
 // (0x496480 thunk, 0x496490) constructs it.
+// VTABLE: LEGORACERS2 0x534530
 class cBonusPickupFactory : public cObjectFactory {
 public:
 	cBonusPickupFactory() : cObjectFactory("cBonusPickup") {}
@@ -353,3 +354,6 @@ static cBonusPickupFactory g_bonusPickupFactory;
 
 // GLOBAL: LEGORACERS2 0x549334
 cObjectFactory* g_unk0x549334 = &g_bonusPickupFactory;
+
+// SYNTHETIC: LEGORACERS2 0x495b50
+// cBonusPickup::`scalar deleting destructor'

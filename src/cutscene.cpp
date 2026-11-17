@@ -816,3 +816,6 @@ void FUN_00480340(cCutsceneTarget* p_target)
 {
 	p_target->m_unk0x1f4->m_unk0x64->m_unk0x1e4->FUN_004c55f0("RUN_LOOP", 1);
 }
+
+// SYNTHETIC: LEGORACERS2 0x47f080
+// cCutscene::`scalar deleting destructor'

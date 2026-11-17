@@ -278,3 +278,6 @@ void cStealth::VTable0x3c(const sName24* p_event, void* p_data)
 		}
 	}
 }
+
+// SYNTHETIC: LEGORACERS2 0x48dbb0
+// cStealth::`scalar deleting destructor'

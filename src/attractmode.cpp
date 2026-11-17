@@ -128,3 +128,6 @@ void cAttractMode::FUN_00406dc0()
 {
 	m_timer = g_attractDelay;
 }
+
+// SYNTHETIC: LEGORACERS2 0x406b00
+// cAttractMode::`scalar deleting destructor'

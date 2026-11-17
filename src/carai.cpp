@@ -1863,3 +1863,6 @@ void cCarAIObject::FUN_00459180()
 		}
 	}
 }
+
+// SYNTHETIC: LEGORACERS2 0x455d20
+// cCarAIObject::`scalar deleting destructor'

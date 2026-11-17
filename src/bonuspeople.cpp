@@ -569,3 +569,6 @@ void cBonusPeople::FUN_004aa790()
 		g_renderer->m_unk0x80->VTable0x00(2, 0, (sModelMesh*) listener, h);
 	}
 }
+
+// SYNTHETIC: LEGORACERS2 0x498610
+// cBonusPeople::`scalar deleting destructor'

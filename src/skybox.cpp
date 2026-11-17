@@ -150,3 +150,6 @@ cObject* cSkyBoxFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSkyBox(p_desc);
 }
+
+// SYNTHETIC: LEGORACERS2 0x4e8f60
+// cSkyBox::`scalar deleting destructor'

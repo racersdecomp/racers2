@@ -51,3 +51,6 @@ int cSecondaryFXManager::VTable0x18(float p_time)
 void cSecondaryFXManager::FUN_004aa790()
 {
 }
+
+// SYNTHETIC: LEGORACERS2 0x478f60
+// cSecondaryFXManager::`scalar deleting destructor'

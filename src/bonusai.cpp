@@ -431,3 +431,6 @@ void cBonusAIObject::VTable0x60()
 	m_unk0x5c.SetBit1(0);
 	m_unk0x5c.SetBit2(0);
 }
+
+// SYNTHETIC: LEGORACERS2 0x454d40
+// cBonusAIObject::`scalar deleting destructor'

@@ -1155,3 +1155,6 @@ void cSpline::FUN_004d2670(cModel* p_model)
 
 	p_model->m_radius = 10000.0f;
 }
+
+// SYNTHETIC: LEGORACERS2 0x4d0e70
+// cSpline::`scalar deleting destructor'

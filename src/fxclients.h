@@ -34,6 +34,7 @@ struct sFxVec3 {
 };
 
 // Common base of the clients in this unit. 0x4718c0 is slot 4 of every vtable here.
+// VTABLE: LEGORACERS2 0x532db0
 class cFxClient {
 public:
 	cFxClient() : m_unk0x04(0) {} // 0x473aa0 where it is not inlined
@@ -49,6 +50,7 @@ public:
 
 // One animated quad (vtable 0x532de0): steps through the 4 x 4 frames of its texture.
 // SIZE 0x30
+// VTABLE: LEGORACERS2 0x532de0
 class cFxFlipbook : public cFxClient {
 public:
 	void VTable0x00() { m_node = 0; }     // 0x471180
@@ -75,6 +77,7 @@ public:
 // A burst of up to 1000 particles from the pool (vtable 0x532dc8), all pulled down and slowed
 // each update, drawn with a brightness that fades in, holds and fades out.
 // SIZE 0xfcc
+// VTABLE: LEGORACERS2 0x532dc8
 class cFxBurst : public cFxClient {
 public:
 	void VTable0x00();                    // 0x471450
@@ -138,6 +141,7 @@ struct sFxTrailQuad {
 
 // A ribbon of 24 entries (vtable 0x532e98); slots 4 and 5 are the empty 0x4038d0 and 0x479030.
 // SIZE 0xac8 (the entries end at 0xa8c but 0x471f40 writes a position at 0xa88)
+// VTABLE: LEGORACERS2 0x532e98
 class cFxTrail : public cFxClient {
 public:
 	cFxTrail() // 0x473b80 where it is not inlined
@@ -211,6 +215,7 @@ public:
 };
 
 // An effect attached to a game object (vtable 0x532eb0): 110 pool nodes.
+// VTABLE: LEGORACERS2 0x532eb0
 class cFxHosted : public cFxClient {
 public:
 	void VTable0x00();                    // 0x472110
@@ -246,6 +251,7 @@ public:
 
 // A screen sprite (class 0x532d80, size 0x28) whose opacity falls off with the distance to the
 // camera. Slot 3 is the shared empty 0x403930; slot 4 frees the sprite (not the shared 0x4718c0).
+// VTABLE: LEGORACERS2 0x532d80
 class cFxSprite : public cFxClient {
 public:
 	void VTable0x00();                    // 0x472e30

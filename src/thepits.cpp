@@ -89,3 +89,6 @@ cObject* cThePitsFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 
 	return new cThePits(p_desc);
 }
+
+// SYNTHETIC: LEGORACERS2 0x451b70
+// cThePits::`scalar deleting destructor'

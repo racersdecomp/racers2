@@ -1380,3 +1380,6 @@ int cAIAgent::FUN_004b73d0(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis)
 
 // GLOBAL: LEGORACERS2 0x535458
 const float g_unk0x535458 = 10000.0f;
+
+// SYNTHETIC: LEGORACERS2 0x4b5860
+// cAIQuad::`scalar deleting destructor'

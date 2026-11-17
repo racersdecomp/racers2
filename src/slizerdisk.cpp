@@ -936,3 +936,6 @@ void cSlizerDisk::Body0x3c(int p_a, int p_b)
 {
 	((cSlizerDiskBody*) FUN_inline_MobileBody())->FUN_0048c880((sContact*) p_a, p_b);
 }
+
+// SYNTHETIC: LEGORACERS2 0x48d5c0
+// cDiskSensor::`scalar deleting destructor'

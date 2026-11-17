@@ -1687,3 +1687,6 @@ void cGameManager::FUN_0040a7d0(char* p_path, int p_create)
 		CreateDirectoryA(p_path, 0);
 	}
 }
+
+// SYNTHETIC: LEGORACERS2 0x4071d0
+// cGameManager::`scalar deleting destructor'

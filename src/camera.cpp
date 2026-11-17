@@ -542,3 +542,6 @@ int cCamera::FUN_004bb120(const sVec3* p_a, const sVec3* p_b, const sVec3* p_c)
 
 // 0x4bb190, 0x4bb1a0: this-adjustor thunks (body slot 0x2c -> VTable0x20, slot 0x48 -> deleting
 // destructor), compiler-generated.
+
+// SYNTHETIC: LEGORACERS2 0x4ba140
+// cCamera::`scalar deleting destructor'

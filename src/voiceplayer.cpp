@@ -392,3 +392,6 @@ void cVoicePlayer::FUN_004603e0(int p_speaker)
 	}
 	g_unk0x554488->FUN_00435870(p_speaker);
 }
+
+// SYNTHETIC: LEGORACERS2 0x45fa30
+// cVoicePlayer::`scalar deleting destructor'

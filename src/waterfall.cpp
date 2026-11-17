@@ -785,6 +785,7 @@ void cWaterFall::VTable0x34(int p_a)
 	g_renderer->VTable0x124(6);
 }
 
+// VTABLE: LEGORACERS2 0x536958
 class cWaterFallFactory : public cObjectFactory {
 public:
 	cWaterFallFactory(const char* p_name) : cObjectFactory(p_name) {}
@@ -1075,6 +1076,7 @@ void cSteamPoint::FUN_004d0a00()
 	m_velocity.m_z = speed * m_velocity.m_z;
 }
 
+// VTABLE: LEGORACERS2 0x5369bc
 class cSteamPointFactory : public cObjectFactory {
 public:
 	cSteamPointFactory(const char* p_name) : cObjectFactory(p_name) {}
