@@ -731,11 +731,11 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 	int count = 9;
 	sFeTex5 tex;
 	float yoff;
-	sFrontEndPoint at;
 	sFeRecord24 name;
 	int id;
 	switch (m_screen) {
 	case 0x1c: {
+		sFrontEndPoint at;
 		at = *(sVec2*) p_pos;
 		at.m_x = p_size[0] * 0.5f + at.m_x;
 		count = 10;
@@ -804,10 +804,11 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 		ext = sVec2(0.125f, 0.16666667f);
 		yoff = 0.0f;
 		if (p_c >= 0 && p_c <= 4) {
+			sFrontEndPoint at;
 			at = *(sVec2*) p_pos;
 			at.m_x = p_size[0] * 0.5f + at.m_x;
 			at.m_y = at.m_y + 0.16666667f;
-			name = *(sFeRecord24*) g_unk0x53e3bc->FUN_inline_Records()->FUN_0040afe0(state->m_unk0x0c, p_c);
+			name = *(sFeRecord24*) g_unk0x53e3bc->FUN_inline_Records()->FUN_0040afe0(g_unk0x53e3c0->m_unk0x0c, p_c);
 			sLapTimeString timeText(*(float*) &name.m_v[5], ':');
 			count = 10;
 			cOverlayText* text = m_texts[9];
@@ -827,12 +828,14 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 		p_size[0] = p_size[0] - min.m_x;
 		p_size[1] = p_size[1] - min.m_y;
 		top = p_size[1] + p_pos[1];
+		sFrontEndPoint at;
 		at = *(sVec2*) p_pos;
 		at.m_x = p_size[0] * 0.5f + at.m_x;
 		page->FUN_00417450((sVec2*) &at);
 		goto measure;
 	}
 	case 0x22: {
+		sFrontEndPoint at;
 		at = *(sVec2*) p_pos;
 		at.m_x = p_size[0] * 0.5f + at.m_x;
 		count = 10;
@@ -924,6 +927,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 		return;
 	}
 	if (tex.m_v[0] != -1) {
+		sFrontEndPoint at;
 		at = *(sVec2*) p_pos;
 		float y = at.m_y + yoff;
 		if (p_a != 0) {
@@ -947,9 +951,10 @@ measure:
 	for (int i = 9; i < count; i++) {
 		cOverlayText* text = m_texts[i];
 		if (text->m_text[0] != 0) {
+			sFrontEndPoint lo;
 			sFrontEndPoint hi;
-			text->FUN_004b3f30((sVec2*) &at, (sVec2*) &hi);
-			float width = hi.m_x - at.m_x;
+			text->FUN_004b3f30((sVec2*) &lo, (sVec2*) &hi);
+			float width = hi.m_x - lo.m_x;
 			if (width > p_size[0]) {
 				p_size[0] = width;
 			}
