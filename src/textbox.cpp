@@ -143,8 +143,8 @@ int cTextBox::VTable0x18(float p_dt)
 
 	m_timer = p_dt * m_speed + m_timer;
 	if (m_timer >= g_unk0x530a08 && FUN_00438be0() != 0) {
-		m_timer = 0;
-		m_wait = 0;
+		m_timer = 0.0f;
+		m_wait = 0.0f;
 	}
 
 	if (m_curLine >= m_numLines && !(m_timer < m_wait)) {
@@ -160,29 +160,24 @@ int cTextBox::VTable0x18(float p_dt)
 		float lineHeight = font->m_unk0x20 * font->m_unk0x18 + g_unk0x530a00;
 
 		// Scroll the lines that are already shown.
-		if (m_maxLines > 1) {
-			int i = 1;
-			int slot = next - 1;
-			do {
-				int line = m_curLine - i;
-				if (line < 0) {
-					break;
-				}
-				int index = slot;
-				if (slot < 0) {
-					index = slot + m_maxLines;
-				}
-				m_lineTexts[index]->FUN_004b3980(m_lines[line], 0, 0);
-				i++;
-				slot--;
-			} while (i < m_maxLines);
+		for (int i = 1; i < m_maxLines; i++) {
+			int line = m_curLine - i;
+			if (line < 0) {
+				break;
+			}
+			int index = next - i;
+			if (index < 0) {
+				index += m_maxLines;
+			}
+			m_lineTexts[index]->FUN_004b3980(m_lines[line], 0, 0);
 		}
 
+		sVec2 pos;
 		if (m_curLine >= m_maxLines) {
 			for (int i = 0; i < m_maxLines; i++) {
 				if (i != next) {
-					sHudVec2 delta(0.0f, -lineHeight);
-					m_lineTexts[i]->FUN_004b3dc0((const sVec2*) &delta);
+					pos = sVec2(0.0f, -lineHeight);
+					m_lineTexts[i]->FUN_004b3dc0(&pos);
 				}
 			}
 		}
@@ -191,9 +186,11 @@ int cTextBox::VTable0x18(float p_dt)
 		if (shown > m_maxLines - 1) {
 			shown = m_maxLines - 1;
 		}
-		sHudVec2 pos((g_unk0x56c020.m_x + g_unk0x56c2d8.m_x) + m_x + g_unk0x56c2d0.m_x,
-					 (g_unk0x56c2d0.m_y + m_y) + (float) (shown + 1) * lineHeight);
-		m_lineTexts[next]->FUN_004b3d40((const sVec2*) &pos, -1);
+		pos = *(const sVec2*) &m_x;
+		pos.m_x += g_unk0x56c2d8.m_x + g_unk0x56c020.m_x;
+		pos += *(const sVec2*) &g_unk0x56c2d0;
+		pos.m_y += (float) (shown + 1) * lineHeight;
+		m_lineTexts[next]->FUN_004b3d40(&pos, -1);
 		m_lineTexts[next]->FUN_004b3980(m_lines[m_curLine], 0, 0);
 		int length = m_lineTexts[next]->FUN_004b3f10();
 		m_wait = (float) length * m_baseSpeed;
@@ -206,8 +203,12 @@ int cTextBox::VTable0x18(float p_dt)
 	}
 
 	if (m_curLine < m_numLines) {
-		int blink = (int) (m_timer * 100.0f);
-		m_sprites[10]->FUN_004b2e20((blink & 0x7f) < 0x40);
+		if (((int) (m_timer * 100.0f) & 0x7f) < 0x40) {
+			m_sprites[10]->FUN_004b2e20(1);
+		}
+		else {
+			m_sprites[10]->FUN_004b2e20(0);
+		}
 	}
 	return 1;
 }
