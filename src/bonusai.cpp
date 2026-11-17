@@ -382,11 +382,7 @@ void cBonusAIObject::FUN_004557a0()
 			fwd.m_z = fz;
 			d = *m_unk0x284->VTable0x14();
 			d -= *m_unk0x58->m_body.VTable0x14();
-			sVec3 up;
-			up.m_x = 0.0f;
-			up.m_y = 1.0f;
-			up.m_z = 0.0f;
-			if (FUN_004b73d0(&fwd, &d, &up) == 0) {
+			if (FUN_004b73d0(&fwd, &d, &sVec3C(0.0f, 1.0f, 0.0f)) == 0) {
 				m_unk0x258 = 20.0f;
 				m_unk0x260 = 3;
 			}
