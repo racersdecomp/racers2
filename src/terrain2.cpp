@@ -505,11 +505,7 @@ void cTerrain2::FUN_004c9260(sVec3* p_out, unsigned int p_x, int p_y)
 
 	int dz = centre - up;
 	int dx = right - p_x;
-	float sx = m_scaleX + m_scaleX;
-	float sz = m_scaleZ + m_scaleZ;
-	p_out->m_x = -((float) dx * m_scaleY * sz);
-	p_out->m_z = -((float) dz * m_scaleY * sx);
-	p_out->m_y = sz * sx;
+	p_out->FUN_inline_Cross(sVec3C(0.0f, (float) dz * m_scaleY, m_scaleZ + m_scaleZ), sVec3C(m_scaleX + m_scaleX, (float) dx * m_scaleY, 0.0f));
 	p_out->FUN_004a4c80();
 	if (p_out->m_y < 0.0f) {
 		FUN_004ab2a0("Negative y?");
@@ -1166,7 +1162,7 @@ void FUN_004cab90(sTerrainMip* p_dst, sTerrainMip* p_src, int p_x, int p_y)
 					centre = count;
 				}
 
-				points[count] = &p_src->m_data[p_src->m_width * py + dx + -1 + p_x * 2];
+				points[count] = &p_src->m_data[p_src->m_width * py + px];
 				weights[count] = kernel[dy + dx * 3];
 				count++;
 			}

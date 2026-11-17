@@ -1132,25 +1132,30 @@ int cCarBuilder::FUN_00402eb0(int p_brick, int p_rot, sBrickCell* p_cell)
 	return 0;
 }
 
+static inline sSavedCarBrick* FUN_inline_LastBrick(sSavedCar* p_car)
+{
+	return &p_car->m_bricks[p_car->m_count - 1];
+}
+
 // FUNCTION: LEGORACERS2 0x403060
 void cCarBuilder::FUN_00403060(int p_save)
 {
 	cCarBuilderBrick* last = m_car[m_carCount - 1];
-	sVec3 first = *last->FUN_inline_Pos();
+	sVec3 first = *last->GetPos();
 	m_saved.m_version = 0x13;
 	m_saved.m_count = m_carCount;
-	cCarBuilderBrick** car = m_car;
 	sSavedCarBrick* saved = m_saved.m_bricks;
-	for (int i = 0; i < m_carCount; i++, car++, saved++) {
-		cCarBuilderBrick* brick = *car;
-		saved->m_pos = *brick->FUN_inline_Pos();
+	for (int i = 0; i < m_carCount; i++, saved++) {
+		cCarBuilderBrick* brick = m_car[i];
+		saved->m_pos = *brick->GetPos();
 		saved->m_pos -= first;
 		saved->m_brick = brick->m_unk0xcc;
 		saved->m_rot = brick->m_unk0xd0;
 	}
 
 	int category;
-	sFileName name = *m_uniqueBricks->FUN_00404830(*(int*) ((char*) &m_saved + m_saved.m_count * 0x14 + 0x1c), &category);
+	sSavedCarBrick* lastBrick = FUN_inline_LastBrick(&m_saved);
+	sFileName name = *m_uniqueBricks->FUN_00404830(lastBrick->m_brick, &category);
 	m_saved.m_chassis = FUN_inline_Unk554470()->m_unk0x6c->FUN_0046a200(&name);
 	FUN_004031e0(&m_saved);
 	if (p_save != 0) {

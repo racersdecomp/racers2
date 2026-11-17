@@ -761,7 +761,7 @@ void cTextBox::FUN_00438c90()
 // FUNCTION: LEGORACERS2 0x438cb0
 void cTextBox::FUN_00438cb0(float p_dt)
 {
-	if (m_mode == 1 || m_speaker < 0 || g_textBoxSpeakers[m_speaker].m_voiceSet == -1) {
+	if (m_mode == 1 || m_speaker <= -1 || g_textBoxSpeakers[m_speaker].m_voiceSet == -1) {
 		FUN_00438c90();
 		return;
 	}
@@ -772,7 +772,8 @@ void cTextBox::FUN_00438cb0(float p_dt)
 			return;
 		}
 		cSoundManager* sound = FUN_004af2f0(1);
-		if (sound->VTable0x48(m_voice->VTable0x30()) != 0) {
+		int id = m_voice->VTable0x30();
+		if (sound->VTable0x48(id) != 0) {
 			return;
 		}
 		FUN_00438c90();
@@ -834,9 +835,10 @@ cTextBoxManager::~cTextBoxManager()
 void cTextBoxManager::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
-		sObjectDescHeader desc(2, sName24("NoName"), sName24(g_unk0x553888));
+		sObjectDescHeader tmp(2, sName24("NoName"), sName24(g_unk0x553888));
+		sObjectDescHeader desc = tmp;
 		{
-			char buffer[0x30];
+			char buffer[0x18];
 			sprintf(buffer, "Text Box %d", 0);
 			desc.m_name = sName24(buffer);
 		}

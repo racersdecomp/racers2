@@ -336,15 +336,9 @@ int cLightningBolt::FUN_004fce60()
 void cLightningBolt::FUN_004fd400()
 {
 	if (m_unk0x7c4 == 0) {
-		float width = m_desc->m_unk0x54;
 		cLightningVertexBuffer* vertices = (cLightningVertexBuffer*) m_unk0x7c8->m_unk0x0c;
-		m_unk0x790.m_x = width * m_unk0x790.m_x;
-		m_unk0x790.m_y = width * m_unk0x790.m_y;
-		m_unk0x790.m_z = width * m_unk0x790.m_z;
-		width = m_desc->m_unk0x54;
-		m_unk0x79c.m_x = width * m_unk0x79c.m_x;
-		m_unk0x79c.m_y = width * m_unk0x79c.m_y;
-		m_unk0x79c.m_z = width * m_unk0x79c.m_z;
+		m_unk0x790 *= m_desc->m_unk0x54;
+		m_unk0x79c *= m_desc->m_unk0x54;
 		if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
 			char* out = (char*) vertices->VTable0x38(0) + vertices->VTable0x3c();
 			int stride = vertices->VTable0x2c();

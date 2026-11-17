@@ -456,11 +456,13 @@ int cObjectList::FUN_004ab1c0()
 	for (unsigned int i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];
 
-		if ((int) (object->m_type.m_id & 0xffffff00) < 0x300) {
+		// match-only: volatile keeps the original's second read of the type id (VC6 otherwise CSEs it);
+		// helper / signedness / copy forms all CSE (workers/b83.md)
+		if ((int) (*(volatile unsigned int*) &object->m_type.m_id & 0xffffff00) < 0x300) {
 			continue;
 		}
 
-		if ((int) (object->m_type.m_id & 0xffffff00) != 0x300) {
+		if ((int) (*(volatile unsigned int*) &object->m_type.m_id & 0xffffff00) != 0x300) {
 			break;
 		}
 

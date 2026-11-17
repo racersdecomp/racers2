@@ -200,9 +200,10 @@ cCinematicCamera* sCineState::FUN_0045bdd0(sCineEntry* p_entry)
 	cCinematicCamera* best = 0;
 	cCineTarget* target = p_entry->m_unk0x34;
 
-	for (int i = 0; i < m_cameraCount; i++) {
-		cCinematicCamera* camera = m_cameras[i];
+	cCinematicCamera** cam = m_cameras;
+	for (int i = 0; i < m_cameraCount; i++, cam++) {
 		sVec3* targetPos = target->VTable0x14();
+		cCinematicCamera* camera = *cam;
 		sVec3 pos;
 		pos.m_x = targetPos->m_x;
 		pos.m_y = targetPos->m_y;
@@ -227,13 +228,13 @@ cCinematicCamera* sCineState::FUN_0045bdd0(sCineEntry* p_entry)
 			float dz = c.m_z - pos.m_z;
 			float dist = dx * dx + dy * dy + dz * dz;
 			if (dist < bestDist) {
+				bestDist = dist;
 				c = camera->m_unk0x58;
 				dx = c.m_x - ahead.m_x;
 				dy = c.m_y - ahead.m_y;
 				dz = c.m_z - ahead.m_z;
-				bestAhead = dx * dx + dy * dy + dz * dz;
-				bestDist = dist;
 				best = camera;
+				bestAhead = dx * dx + dy * dy + dz * dz;
 			}
 		}
 	}

@@ -15,6 +15,7 @@ extern float g_unk0x5790cc;
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "bergai.h"
+#include "weapondesc.h"
 
 inline sVec3* cWeaponOwner::FUN_0043e9b0() { return (sVec3*) ((cBergAIObject*) this)->FUN_0043e9b0(); }
 inline sVec3* cWeaponOwner::FUN_0043e9c0() { return (sVec3*) ((cBergAIObject*) this)->FUN_0043e9c0(); }
@@ -84,34 +85,11 @@ sIceShardDirs g_unk0x5741c0[16];
 
 // Description of the crystal ("Weapon slizer" is the name copied from the slizer disk), 0xf0 bytes,
 // filled by the compiler's initialiser 0x485ae0.
-struct sIceCrystalDesc : public sGeneralMobileDesc {
-	sIceCrystalDesc(const char* p_model)
-	{
-		m_flags = 10;
-		m_name = sName24("NoName");
-		m_parentName = sName24(g_unk0x553888);
-		m_placement.m_pos.m_x = 0.0f;
-		m_placement.m_pos.m_y = 0.0f;
-		m_placement.m_pos.m_z = 0.0f;
-		m_placement.m_rot.m_x = 0.0f;
-		m_placement.m_rot.m_y = 0.0f;
-		m_placement.m_rot.m_z = 0.0f;
-		m_placement.m_rot.m_w = 1.0f;
-		m_placement.m_unk0x1c = 0.5f;
-		m_placement.m_unk0x20 = 0.5f;
-		m_placement.m_unk0x24 = 0.0f;
-		*(float*) &m_unk0x5c[0] = 10.0f;
-		*(float*) &m_unk0x60[0] = 0.1f;
-		*(float*) &m_unk0x60[4] = 0.1f;
-		*(float*) &m_unk0x60[8] = 0.1f;
-		m_model = sFileName(p_model);
-		m_mobileFlags = 0;
-		m_name = sName24("Weapon slizer");
-	}
-};
-
 // GLOBAL: LEGORACERS2 0x5740a8
-sIceCrystalDesc g_unk0x5740a8 = sIceCrystalDesc("game data\\arctic\\objects\\models\\bergs_icicle.md2");
+sWeaponDescInit g_unk0x5740a8 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(10, sName24("NoName"), sName24(g_unk0x553888)),
+	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+		0.5f, 0.5f, 0.0f), 10.0f, sDescVec3(0.1f, 0.1f, 0.1f)),
+	sFileName("game data\\arctic\\objects\\models\\bergs_icicle.md2"), 0), "Weapon slizer");
 
 // FUNCTION: LEGORACERS2 0x485c90
 cIceCrystal::cIceCrystal(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)

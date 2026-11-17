@@ -16,7 +16,8 @@ class cPickupManager; // pickupmanager.h
 
 class cWeaponOwner; // weapon.h
 
-// Description of a pickup object as the static initialisers build it.
+// Description of a pickup object as the static initialisers build it. No longer used (the globals are
+// sWeaponDescInit, weapondesc.h); kept because removing it shifts a G10 tie in mech.cpp (0x446790).
 // SIZE 0xf0
 struct sPickupDesc : public sGeneralMobileDesc {
 	sPickupDesc(unsigned int p_flags, const char* p_model, unsigned int p_mobileFlags);

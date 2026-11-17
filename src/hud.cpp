@@ -1378,11 +1378,11 @@ void cHud::FUN_00430f60()
 		m_unk0x1f8 = g_unk0x5790d4 + m_unk0x1f8;
 	}
 	else {
-		m_unk0x1f8 = 0;
+		m_unk0x1f8 = 0.0f;
 	}
 	if (m_unk0x1f8 > 0.15f) {
 		m_unk0x1f4 = speed;
-		m_unk0x1f8 = 0;
+		m_unk0x1f8 = 0.0f;
 	}
 	int value;
 	if (m_unk0x64->m_unk0xdc < 4) {
@@ -1392,20 +1392,14 @@ void cHud::FUN_00430f60()
 		value = 0;
 	}
 	sUnk0x554488* table = g_unk0x554488;
-	int digit = 2;
-	sOverlaySprite** sprite = &m_sprites[12];
-	while (1) {
+	for (int digit = 2; digit >= 0; digit--) {
+		sOverlaySprite** sprite = &m_sprites[10 + digit];
 		*(sHudTexRect*) &(*sprite)->m_desc.m_texture = *table->FUN_inline_Entry(30 + value % 10);
 		(*sprite)->FUN_004b2e20(1);
-		if (digit < 1) {
+		if (digit <= 0) {
 			break;
 		}
-		sprite--;
 		value /= 10;
-		digit--;
-		if (digit < 0) {
-			break;
-		}
 	}
 }
 

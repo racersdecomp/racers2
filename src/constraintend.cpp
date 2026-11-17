@@ -87,7 +87,8 @@ void sUnk0x4cdd70::FUN_004cdff0()
 	sVec3 r = m_unk0x1c;
 	sVec3 t;
 	t.FUN_inline_Cross(body->m_unk0xcc, r);
-	m_unk0x10 = FUN_inline_CrossV(body->m_unk0xcc, t);
+	t.FUN_inline_Cross(body->m_unk0xcc, t);
+	m_unk0x10 = t;
 
 	sVec3 q;
 	q.FUN_inline_Cross(body->m_unk0xb4, body->m_unk0xcc);
