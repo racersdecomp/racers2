@@ -423,23 +423,19 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 			}
 		}
 
-		if (first < g_objectCount) {
-			do {
-				cObject* object = g_objectList[first];
-				if ((object->m_type.m_id & 0xffffff00) != 0x300) {
-					break;
-				}
+		for (idx = first; idx < g_objectCount; idx++) {
+			cObject* object = g_objectList[idx];
+			if ((object->m_type.m_id & 0xffffff00) != 0x300) {
+				break;
+			}
 
-				cCamera* camera = (cCamera*) object;
-				if (camera->m_unk0x1c0 != 0 && !(camera->m_flags & 1)) {
-					camera->FUN_004ba280();
-					if (camera->m_unk0x1c8 != -1) {
-						g_overlayManager.FUN_004b3540(1);
-					}
+			cCamera* camera = (cCamera*) object;
+			if (camera->m_unk0x1c0 != 0 && !(camera->m_flags & 1)) {
+				camera->FUN_004ba280();
+				if (camera->m_unk0x1c8 != -1) {
+					g_overlayManager.FUN_004b3540(1);
 				}
-
-				first++;
-			} while (first < g_objectCount);
+			}
 		}
 	}
 
