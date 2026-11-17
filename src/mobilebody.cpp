@@ -406,38 +406,39 @@ void cUnk0x54::FUN_004a6bb0(cUnk0x54* p_other, int p_flag)
 void cUnk0x54::FUN_004a6c30(int p_flag)
 {
 	cMobileBody* self = (cMobileBody*) this;
-	if (p_flag != 0) {
-		self->m_unk0xa4 = 0;
-		return;
-	}
-	self->m_pos = *self->GetPos();
-	self->m_rot = *self->GetRot();
-	self->m_matrix.FUN_004a4d30(&self->m_rot);
-	sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	self->m_unk0x108 = zero;
-	self->m_unk0xfc = zero;
-	self->m_unk0x9c = self->m_unk0x98;
+	if (p_flag == 0) {
+		self->m_pos = *self->GetPos();
+		self->m_rot = *self->GetRot();
+		self->m_matrix.FUN_004a4d30(&self->m_rot);
+		sMbVec3 zero(0.0f, 0.0f, 0.0f);
+		self->m_unk0x108 = zero;
+		self->m_unk0xfc = zero;
+		self->m_unk0x9c = self->m_unk0x98;
 
-	sVec3 velocity;
-	self->FUN_004a6f00(&self->m_unk0x7c, &velocity);
-	self->m_unk0xa8.m_x = velocity.m_x * self->m_unk0x120;
-	self->m_unk0xa8.m_y = velocity.m_y * self->m_unk0x120;
-	self->m_unk0xa8.m_z = velocity.m_z * self->m_unk0x120;
-	self->m_unk0xb4 = zero;
-	self->FUN_004a6480();
+		sVec3 velocity;
+		self->FUN_004a6f00(&self->m_unk0x7c, &velocity);
+		float scale = self->m_unk0x120;
+		sVec3* a8 = &self->m_unk0xa8;
+		a8->m_x = velocity.m_x * scale;
+		a8->m_y = velocity.m_y * scale;
+		a8->m_z = velocity.m_z * scale;
+		self->m_unk0xb4 = sMbVec3(0.0f, 0.0f, 0.0f);
+		self->FUN_004a6480();
 
-	cMobileBody* source = (cMobileBody*) self->VTable0x28();
-	if (!source->VTable0x00(0)) {
-		self->m_unk0xcc = zero;
+		cMobileBody* source = (cMobileBody*) self->VTable0x28();
+		if (!source->VTable0x00(0)) {
+			self->m_unk0xcc = sMbVec3(0.0f, 0.0f, 0.0f);
+		}
+		else {
+			self->m_unk0xcc = source->m_unk0xcc;
+		}
+		sMatrix33 inverse;
+		inverse.FUN_004a5150(self->m_unk0xd8);
+		self->m_unk0xb4 = self->m_unk0xcc;
+		self->m_unk0xb4.FUN_004a4e00(inverse);
+		self->FUN_004a64c0();
 	}
-	else {
-		self->m_unk0xcc = source->m_unk0xcc;
-	}
-	sMatrix33 inverse;
-	inverse.FUN_004a5150(self->m_unk0xd8);
-	self->m_unk0xb4 = self->m_unk0xcc;
-	self->m_unk0xb4.FUN_004a4e00(inverse);
-	self->FUN_004a64c0();
+
 	self->m_unk0xa4 = 0;
 }
 
