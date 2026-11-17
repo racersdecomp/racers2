@@ -89,6 +89,7 @@ public:
 // the screen).
 class cMouseCursor {
 public:
+	cMouseCursor() : m_enabled(0), m_sprite(0), m_buttons(0), m_pressed(0) {}
 	void FUN_00423ec0();                       // create the sprite
 	void FUN_00423fd0();                       // free it
 	void FUN_00423ff0(const sRawInput* p_input);

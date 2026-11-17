@@ -1531,9 +1531,8 @@ sTerrainTile* cTerrain2::FUN_004cb680(int p_x, int p_y)
 // A cUnk0x54 virtual (slot 3 of vtable 0x536744): the surface under a sphere, built from the texture
 // layers of the cells it covers.
 // FUNCTION: LEGORACERS2 0x4cb6d0
-sSurface cTerrain2::VTable0x0c(int p_pos, int p_radius)
+void cTerrain2::VTable0x0c(sSurface* p_out, int p_pos, int p_radius)
 {
-	sSurface result;
 	sVec3 local = *(sVec3*) p_pos;
 	sVec3* origin = cObject::m_unk0x54->GetPos();
 	local.m_x = local.m_x - origin->m_x;
@@ -1542,10 +1541,8 @@ sSurface cTerrain2::VTable0x0c(int p_pos, int p_radius)
 	local.FUN_004a4e50(*cObject::m_unk0x54->GetMatrix());
 	int xMin, zMin, xMax, zMax;
 	if (FUN_004c4d30(&local, *(float*) &p_radius, &xMin, &zMin, &xMax, &zMax) != 0) {
-		FUN_004cb780(xMin, zMin, xMax, zMax, &result);
+		FUN_004cb780(xMin, zMin, xMax, zMax, p_out);
 	}
-
-	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x4cb780

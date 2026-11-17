@@ -44,7 +44,7 @@ public:
 	virtual int VTable0x04(int p_a, int p_count, int p_c);
 	virtual void VTable0x08(int p_a, int p_b);
 
-	void FUN_00502a90(short* p_indices, int p_count, short p_base, int p_stride, int p_flip); // 0x502a90
+	void FUN_00502a90(short* p_indices, int p_count, int p_base, int p_stride, int p_flip); // 0x502a90
 
 	int m_unk0x04;       // 0x04
 	char m_unk0x08[0x0c]; // 0x08
