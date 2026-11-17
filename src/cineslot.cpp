@@ -576,14 +576,14 @@ void sCineSlot::FUN_0045d690(sVec3* p_out, float p_dt)
 	m_unk0xdc.m_y = (m_unk0xe8.m_y - m_unk0xdc.m_y) * c_cineTwo * p_dt + m_unk0xdc.m_y;
 	m_unk0xdc.m_z = (m_unk0xe8.m_z - m_unk0xdc.m_z) * c_cineTwo * p_dt + m_unk0xdc.m_z;
 	v->FUN_004a4c80();
-	m_unk0xc0.m_x = (m_unk0xcc.m_x - m_unk0xc0.m_x) * m_unk0xd8 * p_dt + m_unk0xc0.m_x;
-	m_unk0xc0.m_y = (m_unk0xcc.m_y - m_unk0xc0.m_y) * m_unk0xd8 * p_dt + m_unk0xc0.m_y;
-	m_unk0xc0.m_z = (m_unk0xcc.m_z - m_unk0xc0.m_z) * m_unk0xd8 * p_dt + m_unk0xc0.m_z;
+	m_unk0xc0.m_x = p_dt * ((m_unk0xcc.m_x - m_unk0xc0.m_x) * m_unk0xd8) + m_unk0xc0.m_x;
+	m_unk0xc0.m_y = p_dt * ((m_unk0xcc.m_y - m_unk0xc0.m_y) * m_unk0xd8) + m_unk0xc0.m_y;
+	m_unk0xc0.m_z = p_dt * ((m_unk0xcc.m_z - m_unk0xc0.m_z) * m_unk0xd8) + m_unk0xc0.m_z;
 	if (g_unk0x554450 != 6) {
 		sVec3 t;
 		sVec3C side(m_unk0xdc.m_z, 0.0f, -v->m_x);
-		t.m_y = m_unk0xc0.m_y;
 		t.m_x = m_unk0xc0.m_z * v->m_x;
+		t.m_y = m_unk0xc0.m_y;
 		t.m_z = m_unk0xc0.m_z * v->m_z;
 		t.m_x = m_unk0xc0.m_x * side.m_x + t.m_x;
 		t.m_z = m_unk0xc0.m_x * side.m_z + t.m_z;
