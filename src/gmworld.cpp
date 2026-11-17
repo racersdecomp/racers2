@@ -211,8 +211,8 @@ void cGmWorld::FUN_0049b2e0(const sName24& p_name)
 void cGmWorld::FUN_0049b340(float p_from, float p_to)
 {
 	int i;
-	cObject** dst = m_sortedObjects;
 	cObject** src = m_objects;
+	cObject** dst = m_sortedObjects;
 
 	for (i = m_numObjects; i > 0; i--) {
 		*dst++ = *src++;
@@ -231,12 +231,12 @@ void cGmWorld::FUN_0049b340(float p_from, float p_to)
 		*p = object;
 	}
 
-	p_to = p_to - p_from;
-	cUnk0x4338c0* progress = g_unk0x5544cc;
-
+	float step = p_to - p_from;
 	if (m_numObjects != 0) {
-		p_to = p_to / m_numObjects;
+		step = step / m_numObjects;
 	}
+
+	cUnk0x4338c0* progress = g_unk0x5544cc;
 	sFrame* frame = m_frames;
 
 	for (int f = m_numFrames; f > 0; f--, frame++) {
@@ -257,7 +257,7 @@ void cGmWorld::FUN_0049b340(float p_from, float p_to)
 
 			if (mask.FUN_004a3a20(object->m_flags >> 5)) {
 				object->FUN_004a2f10();
-				p_from += p_to;
+				p_from += step;
 				progress->FUN_00502a10(p_from);
 				progress->FUN_004339e0(0);
 			}
