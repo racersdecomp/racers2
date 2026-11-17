@@ -895,11 +895,11 @@ int cLegoCar::VTable0x24()
 	if (FUN_inline_At<unsigned char>(params, 0xd8) & 4) {
 		float k = FUN_inline_At<float>(params, 0xfc);
 		sVec3 sum;
+		cLegoWheel** wheel = m_wheels;
 		sum.m_x = 0.0f;
 		sum.m_y = 1.0f;
 		sum.m_z = 0.0f;
 		int touching = 0;
-		cLegoWheel** wheel = m_wheels;
 		int n = 4;
 		do {
 			cLegoWheel* w = *wheel;

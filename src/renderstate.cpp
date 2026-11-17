@@ -467,6 +467,7 @@ sMaterial* cMaterialList::FUN_004e24c0(int p_id)
 
 // The body of sTexSet::FUN_004e2750 as 0x4e24f0 has it: expanded at its third site (the first two are
 // calls), with the entry copy 0x4e2730 called (the nested inline share ran out there).
+// match-only: an inline twin; the annotated out-of-line function stays (I8, I10).
 static inline void FUN_inline_TexRemove(sTexSet* p_tex, int p_id)
 {
 	short count = p_tex->m_count;

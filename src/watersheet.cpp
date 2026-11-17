@@ -88,6 +88,7 @@ cWaterSheet::~cWaterSheet()
 }
 
 // memops.h's MemSet with an int value: a constant value is then written into the fill code itself (0x4f71f0).
+// match-only: a per-unit twin of the shared helper (its value parameter is unsigned for the other users).
 static inline void FUN_inline_WsMemSet(void* p_dst, int p_val, int p_size)
 {
 	__asm {
