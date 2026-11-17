@@ -616,81 +616,6 @@ void cUnk0x549dfcView::FUN_004be5e0(cObject* p_object)
 	}
 }
 
-// Makes the shadow quad on first use (a reference count): a translucent material, the shadow
-// texture and a one-quad mesh.
-// FUNCTION: LEGORACERS2 0x4be650
-void cUnk0x549dfcView::FUN_004be650()
-{
-	sMaterialInfo desc;
-	if (m_unk0x4c0 != 0) {
-		m_unk0x4c0++;
-		return;
-	}
-
-	desc.m_diffuse.m_g = 0;
-	desc.m_ambient.m_r = 0;
-	desc.m_specular.m_b = 0;
-	desc.m_emissive.m_a = 0;
-	desc.m_emissive.m_r = 0;
-	desc.m_diffuse.m_r = 0;
-	desc.m_diffuse.m_b = 0;
-	desc.m_diffuse.m_a = 0;
-	desc.m_ambient.m_g = 0;
-	desc.m_ambient.m_b = 0;
-	desc.m_ambient.m_a = 0;
-	desc.m_specular.m_r = 0;
-	desc.m_specular.m_g = 0;
-	desc.m_specular.m_a = 0;
-	desc.m_emissive.m_g = 0;
-	desc.m_emissive.m_b = 0;
-	desc.m_power = 0;
-	desc.m_unk0x44 = 0.5f;
-	desc.m_unk0x48 = 6;
-	m_unk0x4b8 = FUN_004c0770(&desc, 0);
-	m_unk0x4bc = FUN_004c0b70("game data\\common\\effects\\shadow\\shadow.tga", 0, -1, 1, 1);
-
-	sModelMesh* mesh = new sModelMesh;
-	m_unk0x4b4 = mesh;
-	mesh->m_unk0x0c = VTable0x44(0xd, 0x400, 1, 1);
-	m_unk0x4b4->m_unk0x10 = VTable0x100(0, 0x1686);
-	*(unsigned char*) &m_unk0x4b4->m_unk0x06 |= 0x40; // mesh flag 0x40 (not the hidden bit)
-	m_unk0x4b4->m_unk0x04 = (short) m_unk0x4b8;
-
-	sModelMesh* quad = m_unk0x4b4;
-	int texture = m_unk0x4bc;
-	quad->m_layers.m_mask = 0;
-	quad->m_layers.m_count = 0;
-	quad->m_layers.m_unk0x07 = 1;
-	if (quad->m_layers.m_count < 4) {
-		sUnk0x08* layer = &quad->m_layers.m_layers[quad->m_layers.m_count];
-		quad->m_layers.m_count++;
-		layer->m_unk0x00 = 0;
-		layer->m_unk0x04.m_unk0x00 = (short) texture;
-		layer->m_unk0x04.m_unk0x02 = 0;
-		layer->m_unk0x04.m_unk0x03 = 0;
-		quad->m_layers.m_mask |= 1;
-	}
-
-	VTable0x48(m_unk0x4b4);
-	m_unk0x4c0++;
-}
-
-// Drops a reference to the shadow quad; the last one frees it.
-// FUNCTION: LEGORACERS2 0x4be860
-void cUnk0x549dfcView::FUN_004be860()
-{
-	if (m_unk0x4c0 != 0 && --m_unk0x4c0 == 0) {
-		sModelMesh* mesh = m_unk0x4b4;
-		if (mesh != 0) {
-			delete mesh;
-			m_unk0x4b4 = 0;
-		}
-
-		g_renderer->FUN_004c0ee0(m_unk0x4bc, 1);
-		g_renderer->FUN_004c1050(m_unk0x4b8);
-	}
-}
-
 // The layer header reset (mask, count, flag 7), through the layers' address as in the original.
 static inline void FUN_inline_ResetLayers(sModelMeshLayers* p_layers)
 {
@@ -709,6 +634,75 @@ static inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int
 		layer.m_unk0x04.m_unk0x02 = p_a;
 		layer.m_unk0x04.m_unk0x03 = p_b;
 		p_layers->m_mask |= 1 << p_id;
+	}
+}
+
+// A colour value of the material description, built as a temporary and copied as one block.
+struct sShadowColour : public sMaterialColourValue {
+	sShadowColour(float p_r, float p_g, float p_b, float p_a)
+	{
+		m_r = p_r;
+		m_g = p_g;
+		m_b = p_b;
+		m_a = p_a;
+	}
+};
+
+// The shadow quad mesh, read again through an inline accessor. match-only: the three accessor calls are
+// the inline sites that leave the mesh constructor's layer array to the vector constructor iterator, as in
+// the original (I11; same device as FUN_004be8d0's sSphereMeshRef).
+static inline sModelMesh* FUN_inline_ShadowMesh(cUnk0x549dfcView* p_view)
+{
+	return p_view->m_unk0x4b4;
+}
+
+// Makes the shadow quad on first use (a reference count): a translucent material, the shadow
+// texture and a one-quad mesh.
+// FUNCTION: LEGORACERS2 0x4be650
+void cUnk0x549dfcView::FUN_004be650()
+{
+	sMaterialInfo desc;
+	if (m_unk0x4c0 == 0) {
+		desc.m_diffuse = sShadowColour(0.0f, 0.0f, 0.0f, 0.0f);
+		desc.m_ambient = sShadowColour(0.0f, 0.0f, 0.0f, 0.0f);
+		desc.m_specular = sShadowColour(0.0f, 0.0f, 0.0f, 0.0f);
+		desc.m_emissive = sShadowColour(0.0f, 0.0f, 0.0f, 0.0f);
+		desc.m_power = 0.0f;
+		desc.m_unk0x44 = 0.5f;
+		desc.m_unk0x48 = 6;
+		m_unk0x4b8 = FUN_004c0770(&desc, 0);
+		m_unk0x4bc = FUN_004c0b70("game data\\common\\effects\\shadow\\shadow.tga", 0, -1, 1, 1);
+
+		m_unk0x4b4 = new sModelMesh;
+		m_unk0x4b4->m_unk0x0c = VTable0x44(0xd, 0x400, 1, 1);
+		m_unk0x4b4->m_unk0x10 = VTable0x100(0, 0x1686);
+		m_unk0x4b4->m_unk0x06 |= 0x40; // mesh flag 0x40 (not the hidden bit)
+		{
+			// the material id read as an int and truncated by the store (orig: dword load, word store)
+			int material = m_unk0x4b8;
+			m_unk0x4b4->m_unk0x04 = material;
+		}
+		FUN_inline_ResetLayers(&FUN_inline_ShadowMesh(this)->m_layers);
+		FUN_inline_AddLayer(&FUN_inline_ShadowMesh(this)->m_layers, 0, m_unk0x4bc, 0, 0);
+
+		VTable0x48(FUN_inline_ShadowMesh(this));
+	}
+	m_unk0x4c0++;
+}
+
+// Drops a reference to the shadow quad; the last one frees it.
+// FUNCTION: LEGORACERS2 0x4be860
+void cUnk0x549dfcView::FUN_004be860()
+{
+	if (m_unk0x4c0 != 0 && --m_unk0x4c0 == 0) {
+		sModelMesh* mesh = m_unk0x4b4;
+		if (mesh != 0) {
+			delete mesh;
+			m_unk0x4b4 = 0;
+		}
+
+		g_renderer->FUN_004c0ee0(m_unk0x4bc, 1);
+		g_renderer->FUN_004c1050(m_unk0x4b8);
 	}
 }
 

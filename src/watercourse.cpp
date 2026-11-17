@@ -503,42 +503,67 @@ void cWaterCourse::FUN_004aa790()
 	g_renderer->m_unk0x7c->VTable0x00(5, 0, (sModelMesh*) this, (sub->m_unk0x1c - 2) << sub->m_unk0x14);
 }
 
+// Quaternion from a vector part and w (the original builds the identity rotation from a zero vector).
+struct sQuatV : public sQuat {
+	sQuatV(const sVec3& p_v, float p_w)
+	{
+		*(sVec3*) this = p_v;
+		m_w = p_w;
+	}
+};
+
+inline int FUN_inline_SphereVisible(const sVec3* p_centre, float p_radius)
+{
+	return g_unk0x679ef0->m_unk0x270[0].FUN_004aa730(p_centre, p_radius);
+}
+
 // FUNCTION: LEGORACERS2 0x501270
 void cWaterCourse::VTable0x34(int p_unused)
 {
 	cUnk0x67bafc* map = g_unk0x67bafc;
 	float amplitude = m_desc.m_rippleScale * 0.1f;
+	int i;
+	sWaterSegment* seg;
 	if (map && m_segments[0].m_cell == -1) {
-		for (int i = 0; i < m_desc.m_numPoints; i++) {
-			sWaterSegment* seg = &m_segments[i];
+		for (i = 0, seg = m_segments; i < m_desc.m_numPoints; i++, seg++) {
 			((cUnk0x4d40a0*) map)->FUN_004d40a0(&seg->m_centre, seg->m_radius, (unsigned char*) &seg->m_cell);
 		}
 	}
 
-	sWaterSegment* seg = m_segments;
-	for (int i = 0; i < m_desc.m_numPoints; i++, seg++) {
-		if (g_unk0x679ef0->m_unk0x270[0].FUN_004aa730(&seg->m_centre, seg->m_radius) &&
-			(!map || seg->m_cell < 0 ||
-			 ((map->m_unk0xb0[seg->m_cell].m_cells[seg->m_offset] >> seg->m_shift) & 3) != 2)) {
+	seg = m_segments;
+	sWaterSegment* base = seg; // match-only: second induction pointer for the fields
+	for (i = 0; i < m_desc.m_numPoints; i++, seg++) {
+		if (!FUN_inline_SphereVisible(&base[i].m_centre, base[i].m_radius)) {
+			continue;
+		}
+
+		if (map) {
+			int cell = base[i].m_cell;
+			if (cell >= 0 && ((map->m_unk0xb0[cell].m_cells[base[i].m_offset] >> base[i].m_shift) & 3) == 2) {
+				continue;
+			}
+		}
+
+		{
 			seg->FUN_00500f30(0, i, m_frame, amplitude);
 			m_gridMesh->m_unk0x0c = (cVertexBufferView*) seg->m_vertices;
-			sQuat rot;
-			rot.m_x = 0.0f;
-			rot.m_y = 0.0f;
-			rot.m_z = 0.0f;
-			rot.m_w = 1.0f;
-			g_waterRenderer->VTable0x2c(&rot, &seg->m_centre);
+			sVec3 zero;
+			zero.m_z = 0.0f;
+			zero.m_y = 0.0f;
+			zero.m_x = 0.0f;
+			sQuatV rot(zero, 1.0f);
+			g_waterRenderer->VTable0x2c(&rot, &base[i].m_centre);
 			g_waterRenderer->VTable0x4c(m_gridMesh);
 		}
 	}
 
 	m_gridMesh->m_unk0x0c = 0;
 	if (FUN_0049a760()->VTable0x14()) {
-		sQuat rot;
-		rot.m_x = 0.0f;
-		rot.m_y = 0.0f;
-		rot.m_z = 0.0f;
-		rot.m_w = 1.0f;
+		sVec3 zero;
+		zero.m_z = 0.0f;
+		zero.m_y = 0.0f;
+		zero.m_x = 0.0f;
+		sQuatV rot(zero, 1.0f);
 		g_waterRenderer->VTable0x2c(&rot, &m_desc.m_origin);
 		g_waterRenderer->VTable0x4c(m_pathMesh);
 	}
