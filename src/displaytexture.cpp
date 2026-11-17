@@ -825,42 +825,43 @@ int cDisplay::FUN_004d9970(cTexture* p_texture, unsigned int p_width, unsigned i
 	if (p_width < 4 || p_height < 4) {
 		return 0;
 	}
-	unsigned int caps = m_curAdapter->m_caps.TextureCaps;
-	unsigned int levels;
+	unsigned int levels = m_curAdapter->m_caps.TextureCaps;
 	if (p_flag2 == 0) {
-		if (!(caps & D3DPTEXTURECAPS_MIPMAP)) {
+		if (!(levels & D3DPTEXTURECAPS_MIPMAP)) {
 			levels = 1;
 			goto chosen;
 		}
 	}
 	else {
-		levels = 1;
-		if (!(caps & D3DPTEXTURECAPS_MIPCUBEMAP)) {
+		if (!(levels & D3DPTEXTURECAPS_MIPCUBEMAP)) {
+			levels = 1;
 			goto chosen;
 		}
 	}
 	levels = p_levels;
 chosen:
-	FUN_004d9ae0((int*) &p_width, (int*) &p_height, p_flag2);
+	int width = p_width;
+	int height = p_height;
+	FUN_004d9ae0(&width, &height, p_flag2);
 	if (levels == 0) {
 		levels = 100;
 	}
-	if (levels >= (unsigned int) FUN_004d9030(p_width, p_height)) {
-		levels = FUN_004d9030(p_width, p_height);
+	if (levels >= (unsigned int) FUN_004d9030(width, height)) {
+		levels = FUN_004d9030(width, height);
 	}
 	if ((GetUnk0x7ec() >= 7 || m_unk0x4d8 >= 8) && levels > 4) {
-		p_width = (int) p_width >> 1;
-		p_height = (int) p_height >> 1;
+		width >>= 1;
+		height >>= 1;
 		levels--;
 		halved = 1;
 	}
 	p_texture->m_d3dTextures[1] = 0;
 	p_texture->m_d3dTextures[0] = 0;
 	p_texture->m_unk0x8e = 0;
-	p_texture->m_width = (short) p_width;
-	p_texture->m_height = (short) p_height;
+	p_texture->m_width = (short) width;
+	p_texture->m_height = (short) height;
 	p_texture->m_unk0x90 = (((p_byte & 0x7f) | (levels << 7)) << 2) | (p_texture->m_unk0x90 & 3);
-	p_texture->m_d3dFlags = ((((halved << 2) | (p_flag2 & 1)) << 1 | (p_flag1 & 1)) << 2) | (p_texture->m_d3dFlags & 0xffffffd3);
+	p_texture->m_d3dFlags = (((((halved & 1) << 2) | (p_flag2 & 1)) << 1 | (p_flag1 & 1)) << 2) | (p_texture->m_d3dFlags & 0xffffffd3);
 	return 1;
 }
 
