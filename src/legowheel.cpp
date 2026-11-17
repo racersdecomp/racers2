@@ -661,8 +661,8 @@ struct sWheelVec3 : public sVec3 {
 // FUNCTION: LEGORACERS2 0x44c750
 void cLegoWheel::FUN_0044c750(float p_compression, float p_torque)
 {
-	float drive = 0.0f;
 	float base = 0.0f;
+	float drive = 0.0f;
 	cCar* car = FUN_004cca50();
 	if (car) {
 		base = car->FUN_004c8020(m_unk0x1fc);
@@ -713,10 +713,10 @@ void cLegoWheel::FUN_0044c750(float p_compression, float p_torque)
 	v += m_unk0x268;
 	m_unk0x7c = v;
 
+	// Rolling rotation about the wheel's local x axis (the axle): (sin, 0, 0, cos).
+	v.FUN_inline_Set((float) sin(angle * 0.5f), 0.0f, 0.0f);
 	sQuat spinQuat;
-	spinQuat.m_x = (float) sin(angle * 0.5f);
-	spinQuat.m_y = 0.0f;
-	spinQuat.m_z = 0.0f;
+	*(sVec3*) &spinQuat = v;
 	spinQuat.m_w = (float) cos(angle * 0.5f);
 
 	sQuat q;
