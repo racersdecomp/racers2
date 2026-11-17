@@ -1142,10 +1142,11 @@ void cGameFlow::FUN_00428c50()
 	int models[8];
 	int i;
 	for (i = 0; i < 8; i++) {
-		colors[i].m_c[0] = 0;
-		colors[i].m_c[1] = 0;
-		colors[i].m_c[2] = 0;
-		colors[i].m_c[3] = 0;
+		int* c = colors[i].m_c;
+		c[0] = 0;
+		c[1] = 0;
+		c[2] = 0;
+		c[3] = 0;
 	}
 
 	int forced = FUN_00428e40(colors[0].m_c, models);
@@ -1159,7 +1160,8 @@ void cGameFlow::FUN_00428c50()
 			}
 			else {
 				if (((sGfRace*) g_unk0x53e3c0)->m_unk0x04) {
-					player->m_color = *(sGfColor*) g_unk0x554484->FUN_00410c10(i != 0, (int*) player->m_unk0x334);
+					cSaveGame* save = g_unk0x554484;
+					player->m_color = *(sGfColor*) save->FUN_00410c10(i != 0, (int*) player->m_unk0x334);
 					if (((sGfRace*) g_unk0x53e3c0)->m_unk0x08 == 4 && ((sGfRace*) g_unk0x53e3c0)->m_unk0x0c == 0) {
 						player->m_car = *(sGfCarData*) m_unk0x180[0x2d];
 					}
