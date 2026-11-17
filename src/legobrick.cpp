@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x531448
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "legobrick.h"
 
 #include <math.h>
@@ -17,9 +22,6 @@
 
 #include "dustpuffs.h"
 
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x531448
-static const float c_pi = 3.1415927f;
 
 // Unit 0x43e9f0 - 0x440610: the bricks that fly off a damaged car. Static initialisers: 2 pi
 // (0x43e9f0/0x43ea00, maths.h), the statics of gamestatics.h (0x43ea10 - 0x43ea70) and the ring

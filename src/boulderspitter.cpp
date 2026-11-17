@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x532bc0
+static const float c_boulderPi = 3.1415927f;
+#define LR2_UNIT_PI c_boulderPi
+
 #include "boulderspitter.h"
 #include "flare.h" // g_unk0x55449c
 
@@ -18,9 +23,6 @@ struct sBoulderSpitterParams {
 // Out-of-unit callees.
 // 0x4b99b0 returns the random generator singleton (random.h).
 
-// This unit's pi (0x532bc0); the copy maths.h makes is only used by its 2 pi initialiser.
-// GLOBAL: LEGORACERS2 0x532bc0
-const float c_boulderPi = 3.1415927f;
 
 // GLOBAL: LEGORACERS2 0x571c40
 cBoulderSpitterFactory g_boulderSpitterFactory = cBoulderSpitterFactory("cBoulderSpitter");

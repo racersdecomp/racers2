@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x533a9c
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "shockwave.h"
 
 #include "engineconsts.h"
@@ -9,9 +14,6 @@
 
 #include <math.h>
 
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x533a9c
-static const float c_pi = 3.1415927f;
 
 // Unit 0x489a10 - 0x48b490: the shockwave weapon. The 2 pi initialiser is 0x489a10/0x489a20; every
 // global initialiser below has its own jmp thunk (0x489a30, 0x489a50, ...). 0x48a150 - 0x48a1d0 are

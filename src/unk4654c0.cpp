@@ -1,0 +1,58 @@
+#include "maths.h"
+#include "scrollingmenu.h"
+
+// Unit 0x4654b0 - 0x4658c0: the row and item tables of the car builder screen's scrolling menu (used by
+// carbuilderscreen.cpp). Data only; the code is the maths.h pi initialiser pair and the dynamic initialiser
+// 0x4654e0 of the item table (see g_unk0x545c34).
+
+// GLOBAL: LEGORACERS2 0x545b70
+sRowDesc g_unk0x545b70[12] = {
+	{ 0, -1, 3, 0 },
+	{ 1, 0, 89, 1 },
+	{ 9, 0, 89, 0 },
+	{ 2, 0, 90, 0 },
+	{ 3, 2, 91, 1 },
+	{ 4, 2, 92, 1 },
+	{ 5, 2, 92, 1 },
+	{ 6, 2, 92, 1 },
+	{ 7, 2, 93, 1 },
+	{ 8, 2, 94, 1 },
+	{ 10, -1, 3, 0 },
+	{ 11, 10, 534, 1 }
+};
+
+// GLOBAL: LEGORACERS2 0x545c30
+int g_unk0x545c30 = 12;
+
+// The file names of the header model and the five brick-type logos. Plain (non-const) pointers: the item
+// table reads them, so everything from the first of them on is stored by the dynamic initialiser 0x4654e0
+// (compiler-generated, paired by tools/initpairs.py). The seventh slot is null in the image.
+// GLOBAL: LEGORACERS2 0x545c34
+const char* g_unk0x545c34[7] = {
+	"Game Data\\Frontend\\Car Builder Bits\\Meshes for headers\\car icon.MD2",
+	"Game Data\\Frontend\\Car Builder Bits\\square brick logo PC.tga",
+	"Game Data\\Frontend\\Car Builder Bits\\sloped brick logo PC.tga",
+	"Game Data\\Frontend\\Car Builder Bits\\weird brick logo PC.tga",
+	"Game Data\\Frontend\\Car Builder Bits\\windows logo PC.tga",
+	"Game Data\\Frontend\\Car Builder Bits\\trim logo PC.tga",
+	0
+};
+// GLOBAL: LEGORACERS2 0x545c50
+sItemDesc g_unk0x545c50[13] = {
+	{ 0, 2, 1, "Game Data\\Frontend\\Car Builder Bits\\Chassis logo.tga", 0, 0, 0, 95, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 0, 1, 0, 0, "Game Data\\Frontend\\Car Builder Bits\\Meshes for headers\\garage.MD2", 0, 1, 96, -1, 1.4f, 225, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 9, -1, 0, "Game Data\\Frontend\\Ch Builder Bits\\tick.tga", 0, 0, 0, 87, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 9, -1, 1, "Game Data\\Frontend\\Ch Builder Bits\\cross2.tga", 0, 0, 0, 88, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 2, 3, 0, 0, g_unk0x545c34[0], 0, 1, -1, -1, 1.5f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 2, 4, 1, g_unk0x545c34[1], 0, 0, 0, -1, -1, 1.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 2, 5, 2, g_unk0x545c34[2], 0, 0, 0, -1, -1, 2.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 2, 6, 3, g_unk0x545c34[3], 0, 0, 0, -1, -1, 2.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 2, 7, 4, g_unk0x545c34[4], 0, 0, 0, -1, -1, 1.5f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 2, 8, 5, g_unk0x545c34[5], 0, 0, 0, -1, -1, 2.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 2, 9, 999, "Game Data\\Frontend\\Ch Builder Bits\\tick.tga", 0, 0, 0, 87, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 10, -1, 0, "Game Data\\Frontend\\Ch Builder Bits\\tick.tga", 0, 0, 0, 535, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } },
+	{ 10, -1, 1, "Game Data\\Frontend\\Ch Builder Bits\\cross2.tga", 0, 0, 0, 536, -1, 0.0f, 0, 0.0f, { -1, -1, -1, -1, -1 } }
+};
+
+// GLOBAL: LEGORACERS2 0x545fc4
+int g_unk0x545fc4 = 13;

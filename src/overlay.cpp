@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x535c94
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "overlay.h"
 
 #include "localisation.h"
@@ -17,9 +22,6 @@ extern const float g_unk0x535d04;
 // calls 0x4b2d40, which builds the description and calls the constructor, and 0x4b2da0, which
 // registers the destructor thunk 0x4b2db0 with atexit). Not annotated.
 
-// This unit's pi, in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it.
-// GLOBAL: LEGORACERS2 0x535c94
-static const float c_pi = 3.1415927f;
 
 // (A macro only so that reccmp's GLOBAL parser sees the variable name last on the line.)
 #define OVERLAY_MANAGER_DESC (sObjectDesc*) &sObjectDescHead(0xb, sName24("Global Overlay Manager"), sName24(""))

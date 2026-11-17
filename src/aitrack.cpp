@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x535d0c
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #define LR2_MODEL_UNIT // match-only: the original calls the sModelMesh constructor out of line from array new (see model.cpp)
 #include "aicontroller.h"
 #include "aitrack.h"
@@ -67,9 +72,6 @@ sKillBoxCorners g_killBoxCorners;
 const unsigned short g_killBoxIndices[36] = {0, 1, 2, 2, 3, 0, 6, 5, 4, 7, 6, 4, 2, 6, 7, 2, 7, 3,
 											 4, 5, 1, 0, 4, 1, 5, 6, 2, 5, 2, 1, 4, 3, 7, 0, 3, 4};
 
-// This unit's pi, in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it.
-// GLOBAL: LEGORACERS2 0x535d0c
-static const float c_pi = 3.1415927f;
 
 // Turn angle of FUN_004b73d0, in degrees.
 // GLOBAL: LEGORACERS2 0x535f70

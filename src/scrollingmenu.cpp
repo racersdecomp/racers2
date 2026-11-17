@@ -877,12 +877,17 @@ void cScrollingMenu::FUN_00461740()
 		FUN_00461aa0();
 		m_flip = (m_flip == 0);
 
-		m_labels[m_flip]->FUN_004639d0(m_current->m_unk0x38 == -1 ? m_table[m_row][ROW_UNK6C] : m_current->m_unk0x38, 0, 0);
+		if (m_current->m_unk0x38 != -1) {
+			m_labels[m_flip]->FUN_004639d0(m_current->m_unk0x38, 0, 0);
+		}
+		else {
+			m_labels[m_flip]->FUN_004639d0(m_table[m_row][ROW_UNK6C], 0, 0);
+		}
 		m_labels[m_flip]->m_text->FUN_004b3950(1);
 		m_state = 3;
 		m_time = c_unk0x5326c4;
-		m_speed = 1.0f;
 		m_invTime = 1.0f / c_unk0x5326c4;
+		m_speed = 1.0f;
 	}
 }
 
@@ -923,16 +928,21 @@ void cScrollingMenu::FUN_004618d0(int p_row)
 
 			m_row = target;
 			m_current = (sMenuItem*) ((int*) this)[ROW_CUR + m_table[target][ROW_DIR] + target * 0x1d];
-		} while (((int*) this)[ROW_ACTIVE + m_table[target][ROW_DIR] + target * 0x1d] < 2);
+		} while (((int*) this)[ROW_ACTIVE + m_table[target][ROW_DIR] + target * 0x1d] <= 1);
 
 		FUN_00461aa0();
 		m_flip = (m_flip == 0);
-		m_labels[m_flip]->FUN_004639d0(m_current->m_unk0x38 == -1 ? m_table[m_row][ROW_UNK6C] : m_current->m_unk0x38, 0, 0);
+		if (m_current->m_unk0x38 != -1) {
+			m_labels[m_flip]->FUN_004639d0(m_current->m_unk0x38, 0, 0);
+		}
+		else {
+			m_labels[m_flip]->FUN_004639d0(m_table[m_row][ROW_UNK6C], 0, 0);
+		}
 		m_labels[m_flip]->m_text->FUN_004b3950(1);
 		m_state = 4;
 		m_time = c_unk0x5326c4;
-		m_speed = 1.0f;
 		m_invTime = 1.0f / c_unk0x5326c4;
+		m_speed = 1.0f;
 	}
 }
 

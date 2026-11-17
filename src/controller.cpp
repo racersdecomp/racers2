@@ -527,6 +527,12 @@ static inline void FUN_inline_RampDown(float* p_axis, float p_step)
 	*p_axis = v;
 }
 
+// The manager's last sampled frame (the original loads it through the return register).
+static inline unsigned int FUN_inline_GetFrame(cUnk0x54a330* p_mgr)
+{
+	return p_mgr->m_frame;
+}
+
 // Absolute value through the float's bits (the original masks a copy; no fabs).
 static inline float FUN_inline_ControllerAbsBits(float p_x)
 {
@@ -586,41 +592,49 @@ int cUnk0x54a330::FUN_004b86f0(cControllerRecord* p_record, int p_frames)
 			}
 		}
 
-		float v;
 		switch (binding->m_inputType) {
-		case 3:
-			v = device->VTable0x0c(binding->m_inputIndex);
-			if (binding->m_target == 0) {
+		case 3: {
+			float v = device->VTable0x0c(binding->m_inputIndex);
+			if (binding->m_target != 0) {
+				if (binding->m_target > 2 && binding->m_target <= 4) {
+					FUN_inline_SetButton(p_record, binding->m_targetIndex, v * 0.5f + 1.0f);
+				}
+			}
+			else {
 				FUN_inline_SetAxis(p_record, binding->m_targetIndex, v);
 			}
-			else if (binding->m_target > 2 && binding->m_target <= 4) {
-				FUN_inline_SetButton(p_record, binding->m_targetIndex, v * 0.5f + 1.0f);
-			}
 			break;
-		case 4:
-			v = device->VTable0x0c(binding->m_inputIndex);
+		}
+		case 4: {
+			float v = device->VTable0x0c(binding->m_inputIndex);
 			if (v < 0.0f) {
-				if (binding->m_target == 0) {
-					FUN_inline_SetAxis(p_record, binding->m_targetIndex, v);
+				if (binding->m_target != 0) {
+					if (binding->m_target > 2 && binding->m_target <= 4) {
+						FUN_inline_SetButton(p_record, binding->m_targetIndex, v * -1.0f);
+					}
 				}
-				else if (binding->m_target > 2 && binding->m_target <= 4) {
-					FUN_inline_SetButton(p_record, binding->m_targetIndex, v * -1.0f);
+				else {
+					FUN_inline_SetAxis(p_record, binding->m_targetIndex, v);
 				}
 			}
 			break;
-		case 5:
-			v = device->VTable0x0c(binding->m_inputIndex);
+		}
+		case 5: {
+			float v = device->VTable0x0c(binding->m_inputIndex);
 			if (!(v < 0.0f)) {
-				if (binding->m_target == 0) {
-					FUN_inline_SetAxis(p_record, binding->m_targetIndex, v);
+				if (binding->m_target != 0) {
+					if (binding->m_target > 2 && binding->m_target <= 4) {
+						FUN_inline_SetButton(p_record, binding->m_targetIndex, v);
+					}
 				}
-				else if (binding->m_target > 2 && binding->m_target <= 4) {
-					FUN_inline_SetButton(p_record, binding->m_targetIndex, v);
+				else {
+					FUN_inline_SetAxis(p_record, binding->m_targetIndex, v);
 				}
 			}
 			break;
-		case 0:
-			v = device->VTable0x0c(binding->m_inputIndex);
+		}
+		case 0: {
+			float v = device->VTable0x0c(binding->m_inputIndex);
 			switch (binding->m_target) {
 			case 0:
 				flags[binding->m_targetIndex] |= 1;
@@ -653,8 +667,9 @@ int cUnk0x54a330::FUN_004b86f0(cControllerRecord* p_record, int p_frames)
 				break;
 			}
 			break;
-		case 1:
-			v = device->VTable0x0c(binding->m_inputIndex);
+		}
+		case 1: {
+			float v = device->VTable0x0c(binding->m_inputIndex);
 			if (binding->m_target != 0) {
 				if (binding->m_target > 2 && binding->m_target <= 4) {
 					if (v <= -0.5f) {
@@ -675,8 +690,9 @@ int cUnk0x54a330::FUN_004b86f0(cControllerRecord* p_record, int p_frames)
 				}
 			}
 			break;
-		case 2:
-			v = device->VTable0x0c(binding->m_inputIndex);
+		}
+		case 2: {
+			float v = device->VTable0x0c(binding->m_inputIndex);
 			if (binding->m_target != 0) {
 				if (binding->m_target > 2 && binding->m_target <= 4) {
 					if (v >= 0.5f) {
@@ -697,8 +713,9 @@ int cUnk0x54a330::FUN_004b86f0(cControllerRecord* p_record, int p_frames)
 				}
 			}
 			break;
-		case 6:
-			v = device->VTable0x08(binding->m_inputIndex);
+		}
+		case 6: {
+			float v = device->VTable0x08(binding->m_inputIndex);
 			switch (binding->m_target) {
 			case 1:
 				flags[binding->m_targetIndex] |= 1;
@@ -730,8 +747,9 @@ int cUnk0x54a330::FUN_004b86f0(cControllerRecord* p_record, int p_frames)
 				break;
 			}
 			break;
-		case 7:
-			v = device->VTable0x08(binding->m_inputIndex);
+		}
+		case 7: {
+			float v = device->VTable0x08(binding->m_inputIndex);
 			switch (binding->m_target) {
 			case 1:
 				FUN_inline_SetAxis(p_record, binding->m_targetIndex, v * -1.0f);
@@ -745,6 +763,7 @@ int cUnk0x54a330::FUN_004b86f0(cControllerRecord* p_record, int p_frames)
 				break;
 			}
 			break;
+		}
 		}
 	}
 
@@ -784,7 +803,7 @@ int cUnk0x54a330::FUN_004b86f0(cControllerRecord* p_record, int p_frames)
 	}
 
 	if (p_record->m_record != 0) {
-		p_record->m_lastFrame = mgr->m_frame;
+		p_record->m_lastFrame = FUN_inline_GetFrame(mgr);
 	}
 
 	return 1;

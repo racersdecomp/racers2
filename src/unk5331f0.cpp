@@ -1,11 +1,14 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x5331e4
+static const float g_unk0x5331e4 = 3.1415927f;
+#define LR2_UNIT_PI g_unk0x5331e4
+
 #include "unk5331f0.h"
 
 #include <math.h>
 
 // Static initialisers: 0x47e140 (2 pi, maths.h), 0x47e160 (g_unk0x572bf0), 0x47e290 (g_unk0x572bb8).
 
-// GLOBAL: LEGORACERS2 0x5331e4
-const float g_unk0x5331e4 = 3.1415927f;
 
 // GLOBAL: LEGORACERS2 0x548620
 const char* g_unk0x548620 = "game data\\sounds\\common\\looped\\fastfwrd.vag";
