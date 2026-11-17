@@ -26,7 +26,7 @@ struct sLaserQuadDefaults {
 };
 
 // GLOBAL: LEGORACERS2 0x5726e8
-sLaserQuadDefaults g_laserQuadDefaults(sLaserUVRect(0.0f, 1.0f, 1.0f, 0.0f));
+sLaserQuadDefaults g_laserQuadDefaults = sLaserQuadDefaults(sLaserUVRect(0.0f, 1.0f, 1.0f, 0.0f));
 
 // GLOBAL: LEGORACERS2 0x5726c8
 cLaserFactory g_laserFactory = cLaserFactory("cLaser");
@@ -220,10 +220,11 @@ void sLaserBolt::FUN_00478890(const sVec3* p_ringA, const sVec3* p_ringB, const 
 		q->m_verts[1].m_pos = p_ringB[i];
 		q->m_verts[2].m_pos = p_ringA[j];
 		q->m_verts[3].m_pos = p_ringB[j];
-		q->m_verts[0].m_color = *p_color;
-		q->m_verts[1].m_color = *p_color;
-		q->m_verts[2].m_color = *p_color;
-		q->m_verts[3].m_color = *p_color;
+		sLaserColor color = *p_color;
+		q->m_verts[0].m_color = color;
+		q->m_verts[1].m_color = color;
+		q->m_verts[2].m_color = color;
+		q->m_verts[3].m_color = color;
 		q->m_verts[0].m_color.m_a = 0xff;
 		q->m_verts[1].m_color.m_a = 0xff;
 		q->m_verts[2].m_color.m_a = 0xff;
