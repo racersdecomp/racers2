@@ -399,10 +399,25 @@ void cSkeleton::FUN_004c2790(float p_time)
 	m_unk0x1d4 = result;
 }
 
+// A matrix column as a vector, and back (file-local: the original copies the columns through vector temporaries).
+static inline sVec3 FUN_inline_SkelColumn(const sMatrix33& p_m, int p_c)
+{
+	sVec3 v;
+	v.m_x = p_m.m_m[0][p_c];
+	v.m_y = p_m.m_m[1][p_c];
+	v.m_z = p_m.m_m[2][p_c];
+	return v;
+}
+
+static inline void FUN_inline_SkelSetColumn(sMatrix33& p_m, int p_c, const sVec3& p_v)
+{
+	p_m.FUN_inline_SetColumn(p_c, p_v.m_x, p_v.m_y, p_v.m_z);
+}
+
 // FUNCTION: LEGORACERS2 0x4c2b60
 void cSkeleton::FUN_004c2b60(sVec3* p_pos, sQuat* p_rot)
 {
-	cMobileBody* body = (cMobileBody*) this;
+	cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
 
 	sQuat bodyRot = *body->GetRot();
 	sSkelBone* root = &m_unk0x194[m_unk0x198];
@@ -421,19 +436,18 @@ void cSkeleton::FUN_004c2b60(sVec3* p_pos, sQuat* p_rot)
 
 	sMatrix33 m;
 	m.FUN_004a4d30(&combined);
-	sMatrix33 n;
-	n.m_m[0][0] = m.m_m[0][1];
-	n.m_m[1][0] = m.m_m[1][1];
-	n.m_m[2][0] = m.m_m[2][1];
-	n.m_m[0][1] = m.m_m[0][0];
-	n.m_m[1][1] = m.m_m[1][0];
-	n.m_m[2][1] = m.m_m[2][0];
-	n.m_m[0][2] = m.m_m[0][2] * -1.0f;
-	n.m_m[1][2] = m.m_m[1][2] * -1.0f;
-	n.m_m[2][2] = m.m_m[2][2] * -1.0f;
+	sVec3 c0 = FUN_inline_SkelColumn(m, 0);
+	sVec3 c1 = FUN_inline_SkelColumn(m, 1);
+	sVec3 c2 = FUN_inline_SkelColumn(m, 2);
+	c2 *= -1.0f;
+	FUN_inline_SkelSetColumn(m, 0, c1);
+	FUN_inline_SkelSetColumn(m, 1, c0);
+	FUN_inline_SkelSetColumn(m, 2, c2);
+	sQuat q;
+	q.FUN_004a55f0(m);
 
 	*p_pos = offset;
-	p_rot->FUN_004a55f0(n);
+	p_rot->FUN_004a55f0(m);
 }
 
 // FUNCTION: LEGORACERS2 0x4c2d90
