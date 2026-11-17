@@ -200,6 +200,15 @@ float cRandomFloat::FUN_0043bcb0()
 	return FUN_inline_Next() - 1.0f;
 }
 
+// The [1, 2) step of the generator's second float stream, written on the generator itself: the original
+// addresses the stream's fields from the generator pointer (no stream pointer is formed, unlike 0x45c380).
+static inline float FUN_inline_RandNext1(cRandom* p_rnd)
+{
+	p_rnd->m_float1.m_seed = p_rnd->m_float1.m_seed * p_rnd->m_float1.m_mul + p_rnd->m_float1.m_add;
+	unsigned int bits = (p_rnd->m_float1.m_seed & p_rnd->m_float1.m_mask) | *(unsigned int*) &p_rnd->m_float1.m_scale;
+	return *(float*) &bits;
+}
+
 // FUNCTION: LEGORACERS2 0x43b980
 int cGoldenBrick::VTable0x18(float p_time)
 {
@@ -235,7 +244,7 @@ int cGoldenBrick::VTable0x18(float p_time)
 				cRandom* random = FUN_004b99b0();
 				float twoPi = c_pi * 2.0f;
 				float phi = random->m_float1.FUN_0043bcb0() * twoPi;
-				float theta = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * (c_pi * 2.0f);
+				float theta = (FUN_inline_RandNext1(FUN_004b99b0()) - 1.0f) * (c_pi * 2.0f);
 				float sinTheta = (float) sin(theta);
 
 				sVec3 offset;
