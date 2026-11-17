@@ -508,13 +508,31 @@ void cPickupManager::FUN_004907f0()
 	}
 }
 
-// The layer reset of 0x490830 (orig: add eax,0x14 then three stores); file-local so that model.h
-// stays unchanged (a model.h inline flipped a register tie in 0x4a7d40).
-static inline void FUN_inline_PickupResetLayers(sModelMeshLayers* p_layers)
+// Appends p_size bytes of indices at the index buffer's write cursor (same helper shape as aitrack / spline).
+static inline void FUN_inline_PickupWriteIndices(cIndexBufferView* p_ib, const void* p_src, unsigned int p_size)
 {
-	p_layers->m_mask = 0;
-	p_layers->m_count = 0;
-	p_layers->m_unk0x07 = 1;
+	FUN_inline_Memcpy(p_ib->m_unk0x14, p_src, p_size);
+	p_ib->m_unk0x14 = (short*) ((char*) p_ib->m_unk0x14 + p_size);
+}
+
+// match-only: the three helpers below are stand-ins. The original calls the mesh's layer-list constructor
+// (0x479490) out of line, which under the inliner's nested share needs 12 more inline call sites after
+// `new sModelMesh` than plain statements give (measured: 11 give the vector constructor iterator). Seven are the
+// renderer accessor; which other accessors the original really had is unknown (same device as shootingstars.cpp
+// and shockwave.cpp, I11).
+static inline void FUN_inline_PickupBegin(cVertexBufferView* p_vb)
+{
+	p_vb->VTable0x4c(0);
+}
+
+static inline void FUN_inline_PickupNormal(cVertexBufferView* p_vb, sVec3* p_normal)
+{
+	p_vb->VTable0x80(p_normal);
+}
+
+static inline void FUN_inline_PickupNext(cVertexBufferView* p_vb)
+{
+	p_vb->VTable0x50();
 }
 
 // FUNCTION: LEGORACERS2 0x490830
@@ -545,45 +563,38 @@ void cPickupFxA::VTable0x00()
 	m_unk0x0c = g_renderer->FUN_004c0b70("game data\\common\\textures\\pickup band.tga", 0, -1, 1, 1);
 	m_unk0x54 = new sModelMesh;
 	int n = m_unk0x04;
-	m_unk0x54->m_unk0x04 = m_unk0x08;
-	n *= 2;
-	m_unk0x54->m_unk0x00 = n - 2;
-	m_unk0x54->m_unk0x02 = n;
-	m_unk0x54->m_unk0x0c = g_renderer->VTable0x44(0xb, n, 1, 0);
-	m_unk0x54->m_unk0x10 = g_renderer->VTable0x100(1, n);
-	FUN_inline_PickupResetLayers(&m_unk0x54->m_layers);
-	{
-		sUnk0x08 layer;
-		layer.m_unk0x00 = 0;
-		layer.m_unk0x04.m_unk0x00 = m_unk0x0c;
-		layer.m_unk0x04.m_unk0x02 = 0;
-		layer.m_unk0x04.m_unk0x03 = 3;
-		m_unk0x54->m_layers.FUN_inline_Add(layer);
-	}
+	m_unk0x54->FUN_inline_SetMaterial(m_unk0x08);
+	n <<= 1;
+	m_unk0x54->FUN_inline_SetNumPrims(n - 2);
+	m_unk0x54->FUN_inline_SetNumVertices(n);
+	m_unk0x54->FUN_inline_SetVertices(FUN_inline_Renderer()->VTable0x44(0xb, n, 1, 0));
+	m_unk0x54->FUN_inline_SetIndices(FUN_inline_Renderer()->VTable0x100(1, n));
+	m_unk0x54->FUN_inline_GetLayers()->FUN_inline_Reset(1);
+	m_unk0x54->FUN_inline_GetLayers()->FUN_inline_AddLayer(0, m_unk0x0c, 0, 3);
 
-	cVertexBufferView* vertices = m_unk0x54->m_unk0x0c;
+	cVertexBufferView* vertices = m_unk0x54->FUN_inline_GetVertices();
 	if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
 		float angle = 0.0f;
 		float v = 1.0f;
 		float angleStep = (c_pickupPi + c_pickupPi) / (float) m_unk0x04;
 		float vStep = -2.0f / (float) m_unk0x04;
-		vertices->VTable0x4c(0);
+		FUN_inline_PickupBegin(vertices);
 		int i = 0;
 		if (m_unk0x04 > 0) {
 			do {
 				float c = (float) cos(angle);
-				sVec3 normal = sVec3C(-c, 0.0f, (float) sin(angle));
-				float s = normal.m_z;
+				float s = (float) sin(angle);
+				sVec3 normal = sVec3C(-c, 0.0f, s);
 				float x = c * -0.95f;
-				float z = s * 0.95f;
-				vertices->VTable0x78(&sVec3C(x, 0.15f, z));
-				vertices->VTable0x80(&normal);
+				s *= 0.95f;
+				vertices->VTable0x78(&sVec3C(x, 0.15f, s));
+				FUN_inline_PickupNormal(vertices, &normal);
 				vertices->VTable0x90(0, (float*) &sPickupUv(0.0f, v));
-				vertices->VTable0x50();
-				vertices->VTable0x78(&sVec3C(x, -0.15f, z));
-				vertices->VTable0x80(&normal);
+				FUN_inline_PickupNext(vertices);
+				vertices->VTable0x78(&sVec3C(x, -0.15f, s));
+				FUN_inline_PickupNormal(vertices, &normal);
 				vertices->VTable0x90(0, (float*) &sPickupUv(1.0f, v));
-				vertices->VTable0x50();
+				FUN_inline_PickupNext(vertices);
 				v = vStep + v;
 				i++;
 				angle = angleStep + angle;
@@ -593,8 +604,9 @@ void cPickupFxA::VTable0x00()
 		vertices->VTable0x08(1);
 	}
 
-	cIndexBufferView* indices = m_unk0x54->m_unk0x10;
+	cIndexBufferView* indices = m_unk0x54->FUN_inline_GetIndices();
 	if (indices->VTable0x04(0, 0, 1) == 1) {
+		
 		int bytes = n * 2;
 		short* temp = (short*) cMemManager::GetInstance()->FUN_004a40d0(bytes, "Temp indices");
 		short* p = temp;
@@ -603,18 +615,17 @@ void cPickupFxA::VTable0x00()
 			p++;
 		}
 
-		FUN_inline_Memcpy(indices->m_unk0x14, temp, bytes);
-		indices->m_unk0x14 = (short*) ((char*) indices->m_unk0x14 + bytes);
+		FUN_inline_PickupWriteIndices(indices, temp, n * 2);
 		cMemManager::GetInstance()->Free(temp);
 		indices->VTable0x08(1, 1);
 	}
 
-	g_renderer->VTable0x48(m_unk0x54);
+	FUN_inline_Renderer()->VTable0x48(m_unk0x54);
 	material.m_unk0x48 = 2;
-	m_unk0x70 = g_renderer->FUN_004c0770(&material, 0);
-	m_unk0xc0 = g_renderer->FUN_004c06d0(m_unk0x70);
-	m_unk0x74 = g_renderer->FUN_004c0b70("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
-	FUN_004be8d0(&m_unk0xbc, (short) m_unk0x70, (short) m_unk0x74, (((g_renderer->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
+	m_unk0x70 = FUN_inline_Renderer()->FUN_004c0770(&material, 0);
+	m_unk0xc0 = FUN_inline_Renderer()->FUN_004c06d0(m_unk0x70);
+	m_unk0x74 = FUN_inline_Renderer()->FUN_004c0b70("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
+	FUN_004be8d0(&m_unk0xbc, (short) m_unk0x70, (short) m_unk0x74, (((FUN_inline_Renderer()->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
 	VTable0x04();
 }
 
