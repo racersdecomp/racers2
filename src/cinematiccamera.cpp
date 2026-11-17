@@ -17,6 +17,7 @@ extern const float g_unk0x5322e8 = 12000.0f;
 // GLOBAL: LEGORACERS2 0x5322ec
 const float g_unk0x5322ec = 40.0f;
 
+// VTABLE: LEGORACERS2 0x5322f0
 class cCinematicCameraFactory : public cObjectFactory {
 public:
 	cCinematicCameraFactory() : cObjectFactory("cCinematicCamera") {}
@@ -35,6 +36,7 @@ cObject* cCinematicCameraFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc
 	return new cCinematicCamera(p_desc);
 }
 
+// VTABLE: LEGORACERS2 0x532300
 class cCinematicTargetFactory : public cObjectFactory {
 public:
 	cCinematicTargetFactory() : cObjectFactory("cCinematicTarget") {}

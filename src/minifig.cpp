@@ -366,14 +366,14 @@ int cMiniFig::VTable0x18(float p_time)
 	case 1:
 		FUN_0044fac0(p_time);
 		return 1;
-	case 2:
-		FUN_00450720(p_time);
-		return 1;
 	case 3:
 		FUN_00450070(p_time);
 		return 1;
 	case 4:
 		FUN_004504a0(p_time);
+		return 1;
+	case 2:
+		FUN_00450720(p_time);
 		return 1;
 	case 6:
 		FUN_00450d10(p_time);

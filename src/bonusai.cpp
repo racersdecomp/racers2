@@ -50,6 +50,7 @@ static float g_unk0x56f780 = 1.0f / k_unk0x543574;
 // GLOBAL: LEGORACERS2 0x56f784
 static float g_unk0x56f784 = 1.0f / k_unk0x531fb4;
 
+// VTABLE: LEGORACERS2 0x531fc4
 class cBonusAIObjectFactory : public cObjectFactory {
 public:
 	cBonusAIObjectFactory(const char* p_name) : cObjectFactory(p_name) {}
