@@ -1678,12 +1678,10 @@ void cScrollingMenu::FUN_004632f0()
 // FUNCTION: LEGORACERS2 0x463310
 void cScrollingMenu::FUN_00463310(float p_alpha)
 {
-	cMenuText* label = m_labels[m_flip == 0];
-
-	if (label->m_text->m_flags & 2) {
+	if (m_labels[m_flip == 0]->m_text->m_flags & 2) {
 		sColor color(0xff, 0xff, 0xff, 0);
 		color.m_a = (unsigned char) (int) (p_alpha * 255.0f);
-		label->m_text->FUN_004b3df0((unsigned int*) &color);
+		m_labels[m_flip == 0]->m_text->FUN_004b3df0((unsigned int*) &color);
 		color.m_a = 0xff - color.m_a;
 		m_labels[m_flip]->m_text->FUN_004b3df0((unsigned int*) &color);
 	}

@@ -12,14 +12,20 @@
 extern char g_unk0x553888[]; // 0x80 bytes, empty name
 
 // A copy of the object description held by the object. Plain data apart from the constructor:
-// the names are copied from temporaries (the arguments are evaluated right to left).
+// the constructor takes plain strings and passes sName24 temporaries (evaluated right to left) to
+// an inline Set - its `this` is computed before the temporaries and held across their constructors
+// (0x46f740: `lea ebp,[ebx+0x58]` before the first sName24 call; b103).
 // SIZE 0x60
 struct sObjectDescMember {
-	sObjectDescMember(unsigned int p_flags, const sName24& p_name, const sName24& p_parentName)
+	void Set(unsigned int p_flags, const sName24& p_name, const sName24& p_parentName)
 	{
 		m_flags = p_flags;
 		*(sName24*) m_name = p_name;
 		*(sName24*) m_parentName = p_parentName;
+	}
+	sObjectDescMember(unsigned int p_flags, const char* p_name, const char* p_parentName)
+	{
+		Set(p_flags, sName24(p_name), sName24(p_parentName));
 	}
 
 	unsigned int m_flags;       // 0x00
