@@ -2101,25 +2101,27 @@ void cHud::FUN_004328d0()
 			sHudPlayer* player;
 			sHudScreenPos pos;
 			float distance;
-			if (!hide && (player = (sHudPlayer*) table->FUN_00490130(car)) != 0 && player->m_unk0x184 == 3
-				&& FUN_00432c30(car->m_unk0x1e8, (sVec2*) &pos, &distance) != 0) {
-				float clamped = distance;
-				if (distance < g_unk0x530778) {
-					clamped = g_unk0x530778;
+			if (!hide && (player = (sHudPlayer*) table->FUN_00490130(car)) != 0 && player->m_unk0x184 == 3) {
+				cObject* body = car->m_unk0x1e8;
+				if (FUN_00432c30(body, (sVec2*) &pos, &distance) != 0) {
+					float clamped = distance;
+					if (distance < g_unk0x530778) {
+						clamped = g_unk0x530778;
+					}
+					else if (distance > g_unk0x53077c) {
+						clamped = g_unk0x53077c;
+					}
+					float scale = (g_unk0x530780 * g_unk0x530778) / clamped;
+					pos.m_y = pos.m_y - g_unk0x530784 * scale;
+					sprite->FUN_004b2e40((sVec2*) &pos);
+					cHudManager* mgr = m_manager;
+					sVec2 size = *mgr->m_positions.FUN_0042dd40(0xd);
+					size *= scale;
+					sprite->FUN_004b2f30(&size);
+					*(sHudTexRect*) &sprite->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(7 + player->m_unk0x180);
+					sprite->FUN_004b3050(0x7f);
+					show = 1;
 				}
-				else if (distance > g_unk0x53077c) {
-					clamped = g_unk0x53077c;
-				}
-				float scale = (g_unk0x530780 * g_unk0x530778) / clamped;
-				pos.m_y = pos.m_y - g_unk0x530784 * scale;
-				sprite->FUN_004b2e40((sVec2*) &pos);
-				cHudManager* mgr = m_manager;
-				sVec2 size = *mgr->m_positions.FUN_0042dd40(0xd);
-				size *= scale;
-				sprite->FUN_004b2f30(&size);
-				*(sHudTexRect*) &sprite->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(7 + player->m_unk0x180);
-				sprite->FUN_004b3050(0x7f);
-				show = 1;
 			}
 			sprite->FUN_004b2e20(show);
 		}
