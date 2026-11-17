@@ -559,51 +559,53 @@ void cBloodhound::FUN_004aa790()
 	}
 }
 
+// p_v += p_d + p_d, with the original's grouping ((d + d) + v).
+static inline void BhAddTwice(sVec3& p_v, const sVec3& p_d)
+{
+	p_v.m_x = (p_d.m_x + p_d.m_x) + p_v.m_x;
+	p_v.m_y = (p_d.m_y + p_d.m_y) + p_v.m_y;
+	p_v.m_z = (p_d.m_z + p_d.m_z) + p_v.m_z;
+}
+
 // FUNCTION: LEGORACERS2 0x482de0
 int cBloodhound::FUN_00482de0()
 {
 	cBhAIManager* ai = BhField<cBhAIManager*>(g_unk0x554474, 0x68);
 	cObject* target = 0;
 	if (m_unk0x4cc != 0) {
-		if ((BhField<unsigned char>(m_unk0x4cc, 0xd8) & 0x80) == 0) {
-			target = BhField<cObject*>(m_unk0x4cc, 0x1e8);
-		} else {
+		if (BhField<unsigned char>(m_unk0x4cc, 0xd8) & 0x80) {
 			m_unk0x4cc = 0;
 		}
+		else {
+			target = BhField<cObject*>(m_unk0x4cc, 0x1e8);
+		}
 	}
+
 	sVec3 pos = *GetPos();
 	sVec3 dir;
-	dir.m_x = BhField<float>(this, 0x8c);
-	dir.m_y = BhField<float>(this, 0x98);
-	dir.m_z = BhField<float>(this, 0xa4);
+	dir.FUN_inline_Set(BhField<float>(this, 0x8c), BhField<float>(this, 0x98), BhField<float>(this, 0xa4));
 	ai->FUN_004b6230(&m_unk0x4c4, &m_unk0x4c8, &pos, &dir, 1, 0, target);
 	sBhTrackNode* node = &m_unk0x4c4->m_nodes[m_unk0x4c8];
-	sVec3 np = node->m_pos;
-	sVec3 a = node->m_dir;
+	sVec3 aim = node->m_pos;
+	dir = node->m_dir;
 	sVec3 cross;
-	cross.m_x = (a.m_z * m_unk0x1dc.m_y) - (a.m_y * m_unk0x1dc.m_z);
-	cross.m_y = (a.m_x * m_unk0x1dc.m_z) - (a.m_z * m_unk0x1dc.m_x);
-	cross.m_z = (a.m_y * m_unk0x1dc.m_x) - (a.m_x * m_unk0x1dc.m_y);
+	cross.FUN_inline_Cross(m_unk0x1dc, dir);
 	cross.FUN_004a4c80();
-	m_unk0x1dc.m_z = (cross.m_y * a.m_x) - (a.m_y * cross.m_x);
-	m_unk0x1dc.m_x = (cross.m_z * a.m_y) - (cross.m_y * a.m_z);
-	m_unk0x1dc.m_y = (a.m_z * cross.m_x) - (cross.m_z * a.m_x);
+	m_unk0x1dc.FUN_inline_Cross(dir, cross);
 	m_unk0x1dc.FUN_004a4c80();
-	sVec3 aim; // rt6: the original's grouping (race culprit)
-	aim.m_x = (a.m_x + a.m_x) + ((m_unk0x1dc.m_x + m_unk0x1dc.m_x) + np.m_x);
-	aim.m_y = (a.m_y + a.m_y) + ((m_unk0x1dc.m_y + m_unk0x1dc.m_y) + np.m_y);
-	aim.m_z = (a.m_z + a.m_z) + ((m_unk0x1dc.m_z + m_unk0x1dc.m_z) + np.m_z);
+	// rt6: the original's grouping (race culprit)
+	BhAddTwice(aim, m_unk0x1dc);
+	BhAddTwice(aim, dir);
 	FUN_00483110(&aim, 0);
 	if (target != 0) {
-		sVec3 tp = *((cGeneralMobile*) target)->GetPos();
-		sVec3* mine = GetPos();
-		float dx = tp.m_x - mine->m_x;
-		float dy = tp.m_y - mine->m_y;
-		float dz = tp.m_z - mine->m_z;
-		if (((dz * dz) + (dy * dy)) + (dx * dx) < g_unk0x533588) {
+		sVec3 d = *((cGeneralMobile*) target)->GetPos();
+		d -= *GetPos();
+		float distSq = d.FUN_inline_LengthSqZyx();
+		if (distSq < g_unk0x533588) {
 			return 1;
 		}
 	}
+
 	return 0;
 }
 
@@ -618,10 +620,9 @@ int cBloodhound::FUN_00483030()
 	aim.m_y = aim.m_y + 1.5f;
 	FUN_00483110(&aim, 1);
 	sVec3 d = aim;
-	d.m_x = d.m_x - m_pos.m_x;
-	d.m_y = d.m_y - m_pos.m_y;
-	d.m_z = d.m_z - m_pos.m_z;
-	if (d.FUN_inline_LengthSqZyx() < 3.0f) {
+	d -= m_pos;
+	float distSq = d.FUN_inline_LengthSqZyx();
+	if (distSq < 3.0f) {
 		m_unk0x188 = 5;
 		m_unk0x4cc->VTable0x3c(&g_hitByBloodhound, this);
 	}

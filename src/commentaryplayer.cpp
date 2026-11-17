@@ -305,63 +305,57 @@ sAsyncRead* FUN_004f2730(int p_index)
 void cUnk0x4f2110::FUN_004f2740()
 {
 	int bytes;
-	int i;
-	int result;
-	char* buffer;
-	{
-		ogg_sync_state* sync = &m_sync;
-		ogg_page* page = &m_page;
-		ogg_sync_init(sync);
-		buffer = ogg_sync_buffer(sync, 0x1000);
-		m_readBuffer = buffer;
-		if (!FUN_004f2610(FUN_004f25a0(m_file, m_unk0x1c, buffer, 0x1000), (DWORD*) &bytes)) {
+	ogg_sync_state* sync = &m_sync;
+	ogg_sync_init(sync);
+	char* buffer = ogg_sync_buffer(sync, 0x1000);
+	m_readBuffer = buffer;
+	if (!FUN_004f2610(FUN_004f25a0(m_file, m_unk0x1c, buffer, 0x1000), (DWORD*) &bytes)) {
+		return;
+	}
+	m_unk0x1c += bytes;
+	ogg_sync_wrote(sync, bytes);
+	ogg_page* page = &m_page;
+	if (ogg_sync_pageout(sync, page) != 1) {
+		if ((unsigned int) bytes < 0x1000) {
 			return;
 		}
-		m_unk0x1c += bytes;
-		ogg_sync_wrote(sync, bytes);
-		if (ogg_sync_pageout(sync, page) != 1) {
-			if ((unsigned int) bytes < 0x1000) {
-				return;
-			}
-			exit(1);
-		}
-		ogg_stream_state* stream = &m_stream;
-		ogg_stream_init(stream, ogg_page_serialno(page));
-		vorbis_info_init(&m_info);
-		vorbis_comment_init(&m_comment);
-		if (ogg_stream_pagein(stream, page) < 0) {
-			exit(1);
-		}
-		ogg_packet* packet = &m_packet;
-		if (ogg_stream_packetout(stream, packet) != 1) {
-			exit(1);
-		}
-		if (vorbis_synthesis_headerin(&m_info, &m_comment, packet) < 0) {
-			exit(1);
-		}
+		exit(1);
 	}
-	i = 0;
-	do {
+	ogg_stream_state* stream = &m_stream;
+	ogg_stream_init(stream, ogg_page_serialno(page));
+	vorbis_info_init(&m_info);
+	vorbis_comment_init(&m_comment);
+	if (ogg_stream_pagein(stream, page) < 0) {
+		exit(1);
+	}
+	ogg_packet* packet = &m_packet;
+	if (ogg_stream_packetout(stream, packet) != 1) {
+		exit(1);
+	}
+	if (vorbis_synthesis_headerin(&m_info, &m_comment, packet) < 0) {
+		exit(1);
+	}
+
+	int i = 0;
+	while (i < 2) {
 		while (i < 2) {
-			result = ogg_sync_pageout(&m_sync, &m_page);
+			int result = ogg_sync_pageout(&m_sync, &m_page);
 			if (result == 0) {
 				break;
 			}
 			if (result == 1) {
 				ogg_stream_pagein(&m_stream, &m_page);
-				do {
-					result = ogg_stream_packetout(&m_stream, &m_packet);
+				while (i < 2) {
+					result = ogg_stream_packetout(&m_stream, packet);
 					if (result == 0) {
 						break;
 					}
 					if (result < 0) {
 						exit(1);
-						__asm int 3
-						return;
 					}
-					vorbis_synthesis_headerin(&m_info, &m_comment, &m_packet);
+					vorbis_synthesis_headerin(&m_info, &m_comment, packet);
 					i++;
-				} while (i < 2);
+				}
 			}
 		}
 		buffer = ogg_sync_buffer(&m_sync, 0x1000);
@@ -375,10 +369,12 @@ void cUnk0x4f2110::FUN_004f2740()
 			exit(1);
 		}
 		ogg_sync_wrote(&m_sync, bytes);
-	} while (i < 2);
+	}
+
 	m_unk0x42f4 = 0x1000 / m_info.channels;
-	vorbis_synthesis_init(&m_dsp, &m_info);
-	vorbis_block_init(&m_dsp, &m_block);
+	vorbis_dsp_state* dsp = &m_dsp;
+	vorbis_synthesis_init(dsp, &m_info);
+	vorbis_block_init(dsp, &m_block);
 	m_unk0x00 = 1;
 }
 
