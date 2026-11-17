@@ -1062,7 +1062,10 @@ inline unsigned short FUN_inline_BumpFaces(sDrawCall* p_call)
 // FUNCTION: LEGORACERS2 0x4de460
 void cDisplay::VTable0x084(sDrawCall* p_call)
 {
-	__asm { } // match-only: ebp frame, no visible asm in the original (F12)
+	// match-only (F12): the original has an ebp frame but no asm instruction; every x87 sequence is compiled
+	// (the same length idiom is in the esp-framed 0x449750; 0.0001 / 1.0 are pooled literals). An empty asm
+	// block, `#pragma optimize("y", off)` and `_alloca(0)` give identical bytes, so the cause is unknown.
+	__asm { }
 	// Builds the per-vertex bump map tangent / binormal pairs (p_call->m_unk0x08) of a triangle
 	// list once: per face from the positions and the coordinates of the base texture stage, then
 	// summed per vertex and normalised.
@@ -1121,15 +1124,14 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 			b.m_x = e2x * du1 - du2 * e1x;
 			b.m_y = e2y * du1 - du2 * e1y;
 			b.m_z = e2z * du1 - du2 * e1z;
-			float len = FUN_inline_BumpLen3(t.m_x, t.m_y, t.m_z);
-			if (len > 0.0001f) {
+			float len;
+			if ((len = FUN_inline_BumpLen3(t.m_x, t.m_y, t.m_z)) > 0.0001f) {
 				len = 1.0f / len;
 				t.m_x = len * t.m_x;
 				t.m_y = len * t.m_y;
 				t.m_z = len * t.m_z;
 			}
-			len = FUN_inline_BumpLen3(b.m_x, b.m_y, b.m_z);
-			if (len > 0.0001f) {
+			if ((len = FUN_inline_BumpLen3(b.m_x, b.m_y, b.m_z)) > 0.0001f) {
 				len = 1.0f / len;
 				b.m_x = len * b.m_x;
 				b.m_y = len * b.m_y;
@@ -1163,15 +1165,14 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 			ft++;
 			fb++;
 		}
-		float len = FUN_inline_BumpLen3(t.m_x, t.m_y, t.m_z);
-		if (len > 0.0001f) {
+		float len;
+		if ((len = FUN_inline_BumpLen3(t.m_x, t.m_y, t.m_z)) > 0.0001f) {
 			len = 1.0f / len;
 			t.m_x = len * t.m_x;
 			t.m_y = len * t.m_y;
 			t.m_z = len * t.m_z;
 		}
-		len = FUN_inline_BumpLen3(b.m_x, b.m_y, b.m_z);
-		if (len > 0.0001f) {
+		if ((len = FUN_inline_BumpLen3(b.m_x, b.m_y, b.m_z)) > 0.0001f) {
 			len = 1.0f / len;
 			b.m_x = len * b.m_x;
 			b.m_y = len * b.m_y;
