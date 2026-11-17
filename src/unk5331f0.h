@@ -38,10 +38,10 @@ struct sObjectDescHeadG6 {
 // name, sample name and file name and sets the defaults.
 // SIZE 0x118
 struct sSoundDescInline {
-	sSoundDescInline(const char* p_ownerName, const char* p_name, const char* p_file)
+	sSoundDescInline(const sName24& p_name, const sFileName& p_file, const sName24& p_ownerName)
 		: m_ownerName(p_ownerName), m_name(p_name), m_file(p_file), m_volume(1.0f), m_pan(1.0f), m_pitch(1.0f),
 		  m_unk0xd4(0), m_unk0xd8(1), m_unk0xdc(1), m_priority(5), m_unk0xe4(30.0f), m_unk0xe8(150.0f), m_unk0xec(0),
-		  m_unk0xf0(0), m_unk0xf4(0), m_unk0xf8(0), m_unk0x114(0)
+		  m_unk0xf0(0), m_unk0xf4(0), m_unk0xf8(0)
 	{
 		m_unk0xfc[0] = 0;
 		m_unk0xfc[1] = 0;
@@ -49,6 +49,7 @@ struct sSoundDescInline {
 		m_unk0xfc[3] = 0;
 		m_unk0xfc[4] = 0;
 		m_unk0xfc[5] = 0;
+		m_unk0x114 = 0;
 		m_unk0xb0 = sName24("Empty");
 	}
 

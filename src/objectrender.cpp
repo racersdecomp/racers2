@@ -68,22 +68,32 @@ void cObject::FUN_004aa530()
 	}
 }
 
+static inline float FUN_inline_Radius(const cObject* p_object)
+{
+	return p_object->m_unk0x50;
+}
+
+static inline int FUN_inline_InFrustum(cCamera* p_camera, const sVec3* p_pos, float p_radius)
+{
+	return p_camera->m_unk0x270[0].FUN_004aa730(p_pos, p_radius);
+}
+
 // FUNCTION: LEGORACERS2 0x4aa540
 int cObject::FUN_004aa540()
 {
 	float dist = g_unk0x679ef0->FUN_004ba370(&m_unk0x48->m_pos);
 	m_unk0x48->m_dist = dist;
 
-	if (m_unk0x50 + dist <= 0.1f) {
+	if (FUN_inline_Radius(this) + dist <= 0.1f) {
 		return 0;
 	}
 
-	float d = dist - m_unk0x50;
+	float d = dist - FUN_inline_Radius(this);
 	if (!(d < cUnk0x48::g_unk0x549c7c * m_unk0x48->m_far)) {
 		return 0;
 	}
 
-	if (!g_unk0x679ef0->m_unk0x270[0].FUN_004aa730(&m_unk0x48->m_pos, m_unk0x50)) {
+	if (!FUN_inline_InFrustum(g_unk0x679ef0, &m_unk0x48->m_pos, FUN_inline_Radius(this))) {
 		return 0;
 	}
 
@@ -98,8 +108,7 @@ int cObject::FUN_004aa540()
 
 	sModelBounds* bounds = m_unk0x48->m_bounds;
 	if (bounds) {
-		float radius = bounds->m_radius;
-		if (!g_unk0x679ef0->m_unk0x270[0].FUN_004aa730(&bounds->m_centre, radius)) {
+		if (!FUN_inline_InFrustum(g_unk0x679ef0, &bounds->m_centre, bounds->m_radius)) {
 			return 0;
 		}
 
