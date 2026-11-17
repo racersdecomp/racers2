@@ -2356,35 +2356,30 @@ void cHudManager::FUN_00433130()
 	}
 }
 
-// A four-float temporary: each constructor argument passes through its own stack slot.
-struct sHudVec4T {
-	float m_v[4];
-	sHudVec4T() {}
-	sHudVec4T(float p_a, float p_b, float p_c, float p_d)
+// A material colour built from four floats (the arrow's material description).
+struct sHudMatColour : public sMaterialColourValue {
+	sHudMatColour(float p_r, float p_g, float p_b, float p_a)
 	{
-		m_v[3] = p_d;
-		m_v[2] = p_c;
-		m_v[1] = p_b;
-		m_v[0] = p_a;
+		m_r = p_r;
+		m_g = p_g;
+		m_b = p_b;
+		m_a = p_a;
 	}
 };
 
 // FUNCTION: LEGORACERS2 0x433160
 void cHudArrow::FUN_004a2f10()
 {
-	sHudArrowEffect effect;
-	effect.m_unk0x48 = 0;
-	effect.m_unk0x54 = 0;
-	effect.m_unk0x4c = 0;
+	sMaterialInfo material;
 	cGeneralMobile::FUN_004a2f10();
-	*(sHudVec4T*) effect.m_vec[0] = sHudVec4T(0.0f, 0.0f, 0.0f, 0.0f);
-	*(sHudVec4T*) effect.m_vec[1] = sHudVec4T(2.0f, 2.0f, 2.0f, 2.0f);
-	*(sHudVec4T*) effect.m_vec[2] = sHudVec4T(0.5f, 0.5f, 0.5f, 0.5f);
-	*(sHudVec4T*) effect.m_vec[3] = sHudVec4T(0.75f, 0.75f, 0.75f, 0.75f);
-	effect.m_unk0x40 = 10.0f;
-	*(float*) &effect.m_unk0x44 = 0.0f;
-	effect.m_unk0x48 = 7;
-	m_unk0x18c = g_renderer->FUN_004c0770(&effect, 1);
+	material.m_diffuse = sHudMatColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_ambient = sHudMatColour(2.0f, 2.0f, 2.0f, 2.0f);
+	material.m_specular = sHudMatColour(0.5f, 0.5f, 0.5f, 0.5f);
+	material.m_emissive = sHudMatColour(0.75f, 0.75f, 0.75f, 0.75f);
+	material.m_power = 10.0f;
+	material.m_unk0x44 = 0.0f;
+	material.m_unk0x48 = 7;
+	m_unk0x18c = g_renderer->FUN_004c0770(&material, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4332b0
