@@ -161,7 +161,7 @@ float g_unk0x5302ac = 0.5f;
 
 // 0x530380 (1 / 6) is a shared __real constant (hud.cpp uses it too): not annotated, a literal below.
 
-// GLOBAL: LEGORACERS2 0x530384
+// 0x530384 (0.18666667) is a literal in 0x41d360 (memory operand of fadd); declared, not annotated (G10).
 const float g_unk0x530384 = 0.18666667f;
 
 // FUNCTION: LEGORACERS2 0x41c310
@@ -771,7 +771,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 		if ((state->m_unk0x08 == 5 || state->m_unk0x08 == -1) && p_c >= 0 && p_c <= 4) {
 			at = *(sVec2*) p_pos;
 			at.m_x = p_size[0] * 0.5f + at.m_x;
-			at.m_y += g_unk0x530384;
+			at.m_y += 0.18666667f;
 			cOverlayText* label = m_texts[10];
 			label->FUN_004b3b10(0xa6, 5, 0);
 			label->FUN_004b3e50(g_unk0x5302ac);
@@ -869,7 +869,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 		yoff = 0.02f;
 		at = *(sVec2*) p_pos;
 		at.m_x = p_size[0] * 0.5f + at.m_x;
-		at.m_y += g_unk0x530384;
+		at.m_y += 0.18666667f;
 		int type = state->m_unk0x08;
 		if (type != 3) {
 			char digits[4];
