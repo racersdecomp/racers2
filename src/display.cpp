@@ -1669,6 +1669,12 @@ void cTextureEntrySub::FUN_004ae660(int p_format)
 	// Formats without channel masks: palettised, depth, bump-map and FOURCC formats.
 	case 0:
 	case 0x28:
+		m_aMask = 0;
+		m_bMask = 0;
+		m_gMask = 0;
+		m_rMask = 0;
+		m_bpp = 0;
+		break;
 	case 0x29:
 	case 0x32:
 	case 0x33:
@@ -1707,13 +1713,13 @@ void cTextureEntrySub::FUN_004ae660(int p_format)
 	rMask = m_rMask;
 	gMask = m_gMask;
 	bMask = m_bMask;
+	mask = m_rMask;
 	m_aShift = 0;
 	m_bShift = 0;
 	m_gShift = 0;
 	m_rShift = 0;
 
-	if (rMask != 0 && gMask != 0 && bMask != 0) {
-		mask = rMask;
+	if (mask != 0 && gMask != 0 && bMask != 0) {
 		for (; (mask & 1) == 0; mask = (int) mask >> 1) {
 			m_rShift++;
 		}
@@ -1732,10 +1738,10 @@ void cTextureEntrySub::FUN_004ae660(int p_format)
 		}
 	}
 
-	m_rBits = FUN_004ae9d0(rMask >> (m_rShift & 0x1f));
-	m_gBits = FUN_004ae9d0(m_gMask >> (m_gShift & 0x1f));
-	m_bBits = FUN_004ae9d0(m_bMask >> (m_bShift & 0x1f));
-	m_aBits = FUN_004ae9d0(m_aMask >> (m_aShift & 0x1f));
+	m_rBits = FUN_004ae9d0(rMask >> m_rShift);
+	m_gBits = FUN_004ae9d0(m_gMask >> m_gShift);
+	m_bBits = FUN_004ae9d0(m_bMask >> m_bShift);
+	m_aBits = FUN_004ae9d0(m_aMask >> m_aShift);
 	m_bytes = m_bpp >> 3;
 }
 

@@ -581,12 +581,11 @@ void sHullHits::FUN_0050cad0(sHullTriangle* p_tri)
 {
 	int k;
 	for (k = 0; k < 3; k++) {
-		sHullVertex* v = p_tri->m_verts[k];
-		int i = FUN_inline_FindVert(this, v);
+		int i = FUN_inline_FindVert(this, p_tri->m_verts[k]);
 		if (i >= 0) {
 			FUN_inline_FreeVert(this, i);
 		}
-		i = FUN_inline_FindEdge(this, v);
+		i = FUN_inline_FindEdge(this, p_tri->m_verts[k]);
 		if (i >= 0) {
 			FUN_inline_FreeEdge(this, i);
 		}

@@ -998,8 +998,9 @@ void cUnk0x67bafc::FUN_004d4a50(cTerrain2* p_terrain)
 				}
 			}
 
+			cTimer* timer = FUN_004b2960();
 			float progress = (float) done / total;
-			float minutes = ((float) (int) FUN_004b2960()->VTable0x08() - start) * 1.6666667e-05f;
+			float minutes = ((float) (int) timer->VTable0x08() - start) * 1.6666667e-05f;
 			if (minutes > 5.0f && progress > 0.0f) {
 				minutes = (1.0f / progress) * minutes;
 				cApp* printer = FUN_0049a760();

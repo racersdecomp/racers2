@@ -68,34 +68,37 @@ int FUN_004c3460(int p_bpp, unsigned char* p_data, int p_rowStep, int p_rows, in
 {
 	int line = 0;
 
-	if (p_bpp == 8) {
-		while (p_rows-- > 0) {
-			unsigned char* p = p_data;
-			int n = p_cols;
-			while (n-- > 0) {
-				if (*p != 0xff) {
-					return line;
+	switch (p_bpp) {
+	case 8:
+			while (p_rows-- > 0) {
+				unsigned char* p = p_data;
+				int n = p_cols;
+				while (n-- > 0) {
+					if (*p != 0xff) {
+						return line;
+					}
+					p += p_colStep;
 				}
-				p += p_colStep;
+				p_data += p_rowStep;
+				line++;
 			}
-			p_data += p_rowStep;
-			line++;
-		}
+		break;
+	case 32: {
+			int rowStep = p_rowStep * 4;
+			while (p_rows-- > 0) {
+				unsigned char* p = p_data;
+				int n = p_cols;
+				while (n-- > 0) {
+					if (p[3] != 0) {
+						return line;
+					}
+					p += p_colStep * 4;
+				}
+				p_data += rowStep;
+				line++;
+			}
+		break;
 	}
-	else if (p_bpp == 32) {
-		int rowStep = p_rowStep * 4;
-		while (p_rows-- > 0) {
-			unsigned char* p = p_data;
-			int n = p_cols;
-			while (n-- > 0) {
-				if (p[3] != 0) {
-					return line;
-				}
-				p += p_colStep * 4;
-			}
-			p_data += rowStep;
-			line++;
-		}
 	}
 
 	return -1;

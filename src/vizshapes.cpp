@@ -448,23 +448,23 @@ void cVizIndexBatch::FUN_00502a20(int p_a, int p_count, int p_flip)
 }
 
 // FUNCTION: LEGORACERS2 0x502a90
-void cVizIndexBuffer::FUN_00502a90(short* p_indices, int p_count, short p_base, int p_stride, int p_flip)
+void cVizIndexBuffer::FUN_00502a90(short* p_indices, int p_count, int p_base, int p_stride, int p_flip)
 {
-	short* indices = p_indices + 1;
-	for (int i = p_count; i > 0; i--) {
-		if (p_flip == 0) {
-			*m_cursor++ = indices[-1] + p_base;
-			*m_cursor++ = indices[0] + p_base;
-			*m_cursor = indices[1] + p_base;
+	if (p_count > 0) {
+		short* indices = p_indices + 1;
+		for (int i = p_count; i > 0; i--) {
+			if (p_flip == 0) {
+				*m_cursor++ = indices[-1] + p_base;
+				*m_cursor++ = indices[0] + p_base;
+				*m_cursor++ = indices[1] + p_base;
+			}
+			else {
+				*m_cursor++ = indices[-1] + p_base;
+				*m_cursor++ = indices[1] + p_base;
+				*m_cursor++ = indices[0] + p_base;
+			}
+			indices = (short*) ((char*) indices + p_stride);
 		}
-		else {
-			*m_cursor++ = indices[-1] + p_base;
-			*m_cursor++ = indices[1] + p_base;
-			*m_cursor = indices[0] + p_base;
-		}
-
-		indices = (short*) ((char*) indices + p_stride);
-		m_cursor++;
 	}
 }
 

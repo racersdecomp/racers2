@@ -245,11 +245,16 @@ void cVertexBuffer::FUN_004e9810(int p_flag)
 	}
 }
 
+inline int FUN_inline_TexCount(sVertexSource* p_source)
+{
+	return p_source->m_texCount;
+}
+
 // FUNCTION: LEGORACERS2 0x4e9960
 void cVertexBuffer::FUN_004e9960(sVertexSource* p_source, int p_first)
 {
 	if (FUN_004e9770(p_first, p_source->m_count, 1, 0) == 1) {
-		if (p_source->m_flags == VTable0x28() && p_source->m_texCount == VTable0x34()) {
+		if (p_source->m_flags == VTable0x28() && FUN_inline_TexCount(p_source) == VTable0x34()) {
 			int size = p_source->m_stride * p_source->m_count;
 			char* source = p_source->m_data;
 			void* destination = VTable0x38(p_first);
@@ -268,25 +273,20 @@ void cVertexBuffer::FUN_004e9960(sVertexSource* p_source, int p_first)
 		VTable0x4c(p_first);
 		p_source->m_cursor = p_source->m_data;
 
-		int hasNormal = flags & 2;
-		int hasPosition = flags & 1;
-		int hasDiffuse = flags & 0x14;
-		int hasTexCoords = flags & 8;
-
 		for (int n = p_source->m_count; n > 0; n--) {
-			if (hasPosition) {
+			if (flags & 1) {
 				VTable0x78(p_source->m_positionOffset + p_source->m_cursor);
 			}
 
-			if (hasNormal) {
+			if (flags & 2) {
 				VTable0x80(p_source->m_normalOffset + p_source->m_cursor);
 			}
 
-			if (hasDiffuse) {
+			if (flags & 0x14) {
 				VTable0x88(p_source->m_diffuseOffset + p_source->m_cursor);
 			}
 
-			if (hasTexCoords) {
+			if (flags & 8) {
 				for (int i = 0; i < texCount; i++) {
 					VTable0x90(i, p_source->m_cursor + i * 8 + p_source->m_texCoordOffset);
 				}
