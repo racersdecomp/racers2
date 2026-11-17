@@ -540,7 +540,7 @@ void cWaterFall::FUN_004cf2b0()
 	step = m_length / (float) m_numDrops;
 	for (; i < m_numDrops; i++, slot++) {
 		if (*slot == 0) {
-			node = g_unk0x67a318.FUN_004bd4f0();
+			sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
 			*slot = node;
 			if (node) {
 				FUN_004cf1f0(position, &segment, &fraction);
@@ -554,8 +554,8 @@ void cWaterFall::FUN_004cf2b0()
 				float value = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * 65536.0f;
 				*(int*) &node->m_unk0x4c = FUN_inline_FloatToInt(value);
 				float rate = (1000.0f / g_unk0x579114) * 0.0025f;
-				value = ((((FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * rate) + rate) * 65536.0f) * (256.0f / (c_pi + c_pi));
-				*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt(value);
+				float spin = ((((FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * rate) + rate) * 65536.0f) * (256.0f / (c_pi + c_pi));
+				*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt(spin);
 				float r2 = FUN_004b99b0()->m_float1.FUN_inline_Next();
 				*(float*) &node->m_unk0x54 = (r2 - 1.0f) + (r2 - 1.0f) + 3.5f;
 			}

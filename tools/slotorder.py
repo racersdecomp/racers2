@@ -4,6 +4,7 @@
 usage:
   python tools/slotorder.py src/unit.cpp --fn 0xADDR|SUBSTR [--refs] [--interf] [--orig]
                             [--add NAME[@first|@last|@N][=K] ...] [--drop NAME[@first|@last|@N][=K] ...]
+                            [--scan NAME,NAME,...]
                             [--variant SPEC.py NAME]
   python tools/slotorder.py src/unit.cpp --all            # one line per function: does the model reproduce the frame?
   python tools/slotorder.py --selftest [real]
@@ -26,8 +27,9 @@ The tool prints the measured inputs (L with sizes / counts / names, interference
 result against the offsets the compiler chose (`model == compiler`). --add / --drop then replay the model with one
 reference more / less on an object (position in the reference walk: first, last or after the N-th reference of the
 function; default last) to find the count change that gives the original's order; interference is kept as measured.
---orig prints the original function's stack slots (entry-relative, with reference counts from the final code) next to
-ours for mapping.  --variant applies fscore/tryv-style replacements first (as regprio.py).
+--scan lists every single +1 / -1 reference change (on any object) that reorders the named objects, with the order
+it gives. --orig prints the original function's stack slots (offsets from the top of the locals, reference counts
+from its final code, and our own final-code counts `fin` from build/LEGORacers2.exe) next to our groups for mapping.  --variant applies fscore/tryv-style replacements first (as regprio.py).
 Limits: 128 stack objects per function for the interference dump (more: sharing predictions are flagged), the what-if
 keeps the measured interference and does not see new temporaries, and --orig counts FINAL code references (tail
 duplication / cross-jumping change them; calibrate on ours, which prints both counts).
@@ -420,6 +422,8 @@ def report(f, a):
                 by[i]['name'] for i in sorted(f['interf'].get(o['idx'], ())) if i in by and i != o['idx'])))
     if a.add or a.drop:
         whatif(f, a, m)
+    if a.scan:
+        scan(f, a.scan.split(','))
     return ok
 
 
@@ -460,86 +464,192 @@ def whatif(f, a, m0):
     print(frame_text(f2, m))
 
 
+def scan(f, names):
+    """Single-reference changes (+1 / -1 at the end of the walk, on every object) that change the bottom-up order of
+    the named objects; prints the order each gives."""
+    by = dict((o['rec'], o) for o in f['L'])
+    seq0 = [r for r in f['refs'] if r in by]
+    sizes = dict((o['rec'], o['size']) for o in f['L'])
+    want = [n if n.startswith('_') or n.startswith('t#') else '_' + n for n in names]
+
+    def order(seq):
+        objs = []
+        for k, c in build_list(seq, sizes):
+            o = dict(by[k])
+            o['refs'] = c
+            objs.append(o)
+        m = model(objs, f['interf'], f['fpo'], f['flags'], f['cur0'], f['bias'], f['align'])
+        offs = dict((by2['name'], m['off'].get(by2['idx'])) for by2 in objs)
+        return ' < '.join('%s@%s' % (n, offs.get(n)) for n in sorted(want, key=lambda n: (offs.get(n) is None, offs.get(n)))), m
+    base, m0 = order(seq0)
+    print('#   SCAN (one reference more / less at the end of the walk; interference as measured). now: %s' % base)
+    seen = {}
+    for o in f['L']:
+        for d in (1, -1):
+            seq = list(seq0)
+            if d > 0:
+                seq.append(o['rec'])
+            else:
+                idx = [i for i, r in enumerate(seq) if r == o['rec']]
+                if len(idx) < 2:
+                    continue
+                del seq[idx[-1]]
+            txt, m = order(seq)
+            if txt != base:
+                seen.setdefault(txt + ('' if m['frame'] == m0['frame'] else '  (frame 0x%x)' % m['frame']), []).append(
+                    '%s%+d' % (o['name'], d))
+    for txt, who in seen.items():
+        print('  %s   <- %s' % (txt, ' | '.join(who)))
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # the original's slots from its final code (and ours from the listing-independent exe), entry-relative
 def orig_slots(addr, exe=None):
+    """-> (slots {entry-relative offset: [refs, widest access]}, ebp_frame, frame size). FPO depth tracking: pushes of
+    callee-saved registers that are popped again are saves; a direct call pops what its callee's `ret N` says, an
+    indirect call (vtable, import) all pending argument pushes unless `add esp, N` follows."""
     import capstone
     import pefile
+    from capstone import x86 as X
     exe = exe or os.path.join(tp.SHARED, 'iso', 'install', 'LEGO Racers 2.exe')
     pe = pefile.PE(exe, fast_load=True)
     data = open(exe, 'rb').read()
-    off = pe.get_offset_from_rva(addr - pe.OPTIONAL_HEADER.ImageBase)
+    base = pe.OPTIONAL_HEADER.ImageBase
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     md.detail = True
-    from capstone import x86 as X
-    ins = list(md.disasm(data[off:off + 0x4000], addr))
-    # function extent: up to the first ret / jmp not followed by a known jump target
+
+    def code(va, n):
+        try:
+            off = pe.get_offset_from_rva(va - base)
+        except Exception:
+            return b''
+        return data[off:off + n]
+
+    def callee_pop(va, hops=0):
+        for x in md.disasm(code(va, 0x1000), va):
+            if x.mnemonic == 'jmp' and x.address == va and x.operands[0].type == X.X86_OP_IMM and hops < 3:
+                return callee_pop(x.operands[0].imm, hops + 1)
+            if x.mnemonic == 'ret':
+                return x.operands[0].imm if x.operands else 0
+        return None
+
+    ins = list(md.disasm(code(addr, 0x4000), addr))
     targets = set()
     end = len(ins)
     for i, x in enumerate(ins):
         if x.mnemonic.startswith('j') and x.operands and x.operands[0].type == X.X86_OP_IMM:
             targets.add(x.operands[0].imm)
         if x.mnemonic in ('ret', 'jmp') and i + 1 < len(ins):
-            nxt = ins[i + 1].address
-            if not any(t >= nxt for t in targets):
+            if not any(t >= ins[i + 1].address for t in targets):
                 end = i + 1
                 break
     ins = ins[:end]
-    depth_at = {}
-    slots = {}
     ebp_frame = len(ins) > 1 and ins[0].mnemonic == 'push' and ins[0].op_str == 'ebp' and ins[1].op_str == 'ebp, esp'
-    depth = 0
-    dead = False
-    for x in ins:
-        if x.address in depth_at:
-            depth = depth_at[x.address]
-            dead = False
-        elif dead:
-            pass
+    popped = set(x.op_str for x in ins if x.mnemonic == 'pop')
+    saved = set()
+    frame = 0
+    slots = {}
+    at = {}
+    depth = pend = 0
+    for k, x in enumerate(ins):
+        if x.address in at:
+            depth, pend = at[x.address]
         for op in x.operands:
-            if op.type == X.X86_OP_MEM and op.mem.index == 0:
-                base = x.reg_name(op.mem.base) if op.mem.base else ''
-                if base == 'esp' and not ebp_frame:
+            if op.type == X.X86_OP_MEM and op.mem.index == 0 and op.mem.base:
+                b = x.reg_name(op.mem.base)
+                if b == 'esp' and not ebp_frame:
                     e = op.mem.disp - depth
-                elif base == 'ebp' and ebp_frame:
+                elif b == 'ebp' and ebp_frame:
                     e = op.mem.disp - 4
                 else:
                     continue
-                s = slots.setdefault(e, [0, 0])
-                s[0] += 1
-                s[1] = max(s[1], op.size if x.mnemonic != 'lea' else 0)
+                sl = slots.setdefault(e, [0, 0])
+                sl[0] += 1
+                sl[1] = max(sl[1], 0 if x.mnemonic == 'lea' else op.size)
         mn = x.mnemonic
         if mn == 'push':
             depth += 4
+            if x.op_str in ('ebx', 'esi', 'edi', 'ebp') and x.op_str in popped and x.op_str not in saved:
+                saved.add(x.op_str)
+            else:
+                pend += 1
         elif mn == 'pop':
             depth -= 4
         elif mn in ('sub', 'add') and x.op_str.startswith('esp,') and x.operands[1].type == X.X86_OP_IMM:
-            depth += x.operands[1].imm if mn == 'sub' else -x.operands[1].imm
+            v = x.operands[1].imm
+            if mn == 'sub':
+                depth += v
+                frame = frame or v
+            else:
+                depth -= v
+                pend = max(0, pend - v // 4)
         elif mn == 'call':
-            pass
-        elif mn == 'ret' and len(x.operands) == 0:
-            pass
+            n = None
+            if x.operands[0].type == X.X86_OP_IMM:
+                n = callee_pop(x.operands[0].imm)
+            nxt = ins[k + 1] if k + 1 < len(ins) else None
+            if n is None:
+                cdecl = nxt is not None and nxt.mnemonic == 'add' and nxt.op_str.startswith('esp,')
+                n = 0 if cdecl else pend * 4
+            n = min(n, pend * 4)
+            depth -= n
+            pend -= n // 4
         if mn.startswith('j') and x.operands and x.operands[0].type == X.X86_OP_IMM:
-            depth_at.setdefault(x.operands[0].imm, depth)
-        if mn in ('ret', 'jmp'):
-            dead = True
-    return slots, ebp_frame
+            at.setdefault(x.operands[0].imm, (depth, pend))
+    return slots, ebp_frame, frame
 
 
-def print_orig(addr):
-    slots, ebpf = orig_slots(addr)
-    loc = sorted((e, v) for e, v in slots.items() if e < 0)
-    if not loc:
-        print('#   original 0x%x: no local slots found' % addr)
-        return
-    low = loc[0][0]
-    print('#   ORIGINAL 0x%x (%s frame; final-code operand counts; offset = from the lowest local; callee stdcall '
-          'argument pops are not tracked, so slots after such calls can be shifted):' % (addr, 'ebp' if ebpf else 'FPO'))
-    for i, (e, (n, sz)) in enumerate(loc):
-        gap = (loc[i + 1][0] if i + 1 < len(loc) else 0) - e
-        print('  orig %+5d (lowest%+4d)  refs %3d  access %d B  next slot %+d' % (e, e - low, n, sz, gap))
-    for e, (n, sz) in sorted((e, v) for e, v in slots.items() if e >= 4):
-        print('  orig param %+4d  refs %3d' % (e, n))
+def print_orig(addr, f=None, m=None):
+    slots, ebpf, frame = orig_slots(addr)
+    if ebpf:
+        frame = -min([e for e in slots if e < -4] or [0]) - 4
+    conv = (lambda e: e + 4) if ebpf else (lambda e: e)
+    loc = sorted((conv(e), v) for e, v in slots.items() if -frame <= conv(e) < 0)
+    ours = {}
+    if f and m:
+        by = name_of(f)
+        for g in m['groups']:
+            if not g['param'] or len(g['members']) > 1:
+                ours[g['off']] = (g, ', '.join('%s(%d)' % (by[i]['name'], by[i]['refs']) for i in g['members']
+                                               if not (g['param'] and i == g['members'][0])))
+    print('#   ORIGINAL 0x%x: %s frame 0x%x (ours 0x%x). Offsets from the top of the locals (%s). orig refs = FINAL-code '
+          'operands of that dword; ours = the group at that offset with frame-time counts. `in` = inside the object above.'
+          % (addr, 'ebp' if ebpf else 'FPO', frame, m['frame'] if m else 0, '[ebp-n]' if ebpf else 'entry esp'))
+    ofin = {}
+    try:                                   # our own FINAL-code counts (calibration: frame-time vs final counts)
+        import json
+        rj = json.load(open(os.path.join(tp.ROOT, 'build', 'reccmp.json')))['data']
+        e = [x for x in rj if int(x['address'], 16) == addr and x.get('recomp')]
+        if e:
+            s2, ebpf2, fr2 = orig_slots(int(e[0]['recomp'], 16), os.path.join(tp.ROOT, 'build', 'LEGORacers2.exe'))
+            ofin = dict(((k + 4) if ebpf2 else k, v[0]) for k, v in s2.items())
+    except Exception as ex:
+        print('#   (no final-code counts for ours: %s)' % ex)
+    if ofin:
+        print('#   third column `fin` = OUR final-code count at that offset in build/LEGORacers2.exe (the last cmp.sh '
+              'build, not this compile): compare orig with fin, not with the frame-time refs.')
+    offs = sorted(set(o for o, v in loc) | set(o for o in ours if o < 0))
+    cur_end = None
+    for o in offs:
+        orig = dict(loc).get(o)
+        g = ours.get(o)
+        ot = 'refs %3d (%d B)' % (orig[0], orig[1]) if orig else '   -        '
+        if ofin:
+            ot += ' fin %3s%s' % (ofin.get(o, '-'), ' ' if not orig or ofin.get(o) == orig[0] else '*')
+        if g:
+            ut = 'size %3d refs %3d  %s' % (g[0]['size'], g[0]['refs'], g[1])
+            cur_end = o + g[0]['size']
+        else:
+            ut = '   in' if cur_end is not None and o < cur_end else '   -  (no object of ours starts here)'
+        print('  %+5d  orig %s | ours %s' % (o, ot, ut))
+    pr = sorted((e, v) for e, v in slots.items() if e >= 4)
+    if pr:
+        print('  orig parameter slots: ' + ', '.join('%+d: %d refs' % (e + (4 if ebpf else 0), v[0]) for e, v in pr))
+    if m:
+        pg = [(g['off'], g) for g in m['groups'] if g['param']]
+        by = name_of(f)
+        print('  ours parameter slots: ' + ', '.join('%+d: %s' % (o, '+'.join('%s(%d)' % (by[i]['name'], by[i]['refs'])
+                                                                             for i in g['members'])) for o, g in sorted(pg)))
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -689,6 +799,7 @@ def main():
     ap.add_argument('--orig', action='store_true', help='print the original function\'s slots (needs --fn 0xADDR)')
     ap.add_argument('--add', action='append', default=[])
     ap.add_argument('--drop', action='append', default=[])
+    ap.add_argument('--scan', metavar='NAME,NAME,..', help='which single +1 / -1 reference changes reorder these objects')
     ap.add_argument('--variant', nargs=2, metavar=('SPEC', 'NAME'))
     ap.add_argument('--selftest', nargs='?', const='probes', choices=['probes', 'real'])
     a = ap.parse_args()
@@ -719,8 +830,8 @@ def main():
         sys.exit('function not found in the log (no stack objects, or the name filter did not match)')
     for f in fns:
         report(f, a)
-    if a.orig and a.fn and a.fn.startswith('0x'):
-        print_orig(int(a.fn, 16))
+        if a.orig and a.fn and a.fn.startswith('0x') and f['path'] == 'pack':
+            print_orig(int(a.fn, 16), f, check(f)[2])
 
 
 if __name__ == '__main__':
