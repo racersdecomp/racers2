@@ -317,8 +317,10 @@ void cUnk0x4731f0::FUN_00473c60()
 	}
 }
 
+// Inline: the spawner's shut-down 0x473c80 expands it for six pools and calls this out-of-line copy for the
+// seventh (inline budget, rules I1/I2).
 // FUNCTION: LEGORACERS2 0x473ec0
-void sFxPool::FUN_00473ec0()
+inline void sFxPool::FUN_00473ec0()
 {
 	if (m_data != 0) {
 		for (int i = m_count - 1; i >= 0; i--) {
@@ -326,19 +328,6 @@ void sFxPool::FUN_00473ec0()
 		}
 		operator delete(m_data);
 		m_data = 0;
-	}
-}
-
-// The pool shut-down as the spawner's destructor expands it (the original inlined it there; the
-// out-of-line copy 0x473ec0 has no caller).
-inline void FUN_inline_PoolShutdown(sFxPool* p_pool)
-{
-	if (p_pool->m_data != 0) {
-		for (int i = p_pool->m_count - 1; i >= 0; i--) {
-			p_pool->FUN_00473b30(i)->VTable0x10();
-		}
-		operator delete(p_pool->m_data);
-		p_pool->m_data = 0;
 	}
 }
 
@@ -365,13 +354,13 @@ void cUnk0x4731f0::FUN_00473c80()
 	FUN_inline_EffectView()->FUN_004c0ee0(m_unk0xc0, 1);
 	FUN_inline_EffectView()->FUN_004c0ee0(m_unk0xbc, 1);
 
-	FUN_inline_PoolShutdown(&m_unk0x6c);
-	FUN_inline_PoolShutdown(&m_unk0x5c);
-	FUN_inline_PoolShutdown(&m_unk0x4c);
-	FUN_inline_PoolShutdown(&m_unk0x3c);
-	FUN_inline_PoolShutdown(&m_unk0x2c);
-	FUN_inline_PoolShutdown(&m_unk0x1c);
-	FUN_inline_PoolShutdown(&m_unk0x0c);
+	m_unk0x6c.FUN_00473ec0();
+	m_unk0x5c.FUN_00473ec0();
+	m_unk0x4c.FUN_00473ec0();
+	m_unk0x3c.FUN_00473ec0();
+	m_unk0x2c.FUN_00473ec0();
+	m_unk0x1c.FUN_00473ec0();
+	m_unk0x0c.FUN_00473ec0();
 
 	if (m_unk0x00 != 0) {
 		operator delete(m_unk0x00);
