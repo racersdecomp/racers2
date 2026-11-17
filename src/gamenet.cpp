@@ -251,7 +251,8 @@ int cNetSession::VTable0x18(float p_time)
 
 	if ((m_serverState >= 7 && m_serverState < 10) || (m_clientState >= 9 && m_clientState < 12)) {
 		for (int i = 0; i < FUN_inline_NetSettings()->m_numRacers; i++) {
-			int index = FUN_inline_FindPlayer(FUN_inline_NetSettings()->m_racers[i]->m_playerId);
+			int id = FUN_inline_NetSettings()->m_racers[i]->m_playerId;
+			int index = FUN_inline_FindPlayer(id);
 			if (m_players[index].m_unk0x2c != -1) {
 				unsigned int offset = g_unk0x54a330->m_frameOffset;
 				if (m_players[index].m_unk0x2c <= g_unk0x54a330->FUN_004b8570() - offset) {
