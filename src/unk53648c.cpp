@@ -41,7 +41,6 @@ void cUnk0x53648c::VTable0x24(int, int, int)
 // FUNCTION: LEGORACERS2 0x4c1d30
 cUnk0x5364c0* FUN_004c1d30()
 {
-	// GLOBAL: LEGORACERS2 0x67a3e0
 	static cUnk0x53648c g_unk0x67a3e0;
 	return &g_unk0x67a3e0;
 }

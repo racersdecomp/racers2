@@ -48,13 +48,13 @@ cWaterSheet::cWaterSheet(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_unk0x7c = 0;
 	int h = 1 << (m_desc.m_unk0x154 + 3);
 	m_desc.m_unk0x150 = w;
-	h++;
-	m_unk0x74 = h * w;
-	m_desc.m_unk0x154 = h;
+	m_desc.m_unk0x154 = h + 1;
 	m_unk0x80 = m_desc.m_unk0x16c;
+	m_unk0x74 = m_desc.m_unk0x154 * w;
 	m_unk0x78 = w - 1;
-	m_unk0x6c = (float) w / (float) h;
-	for (; (w & 1) == 0; w >>= 1) {
+	m_unk0x6c = (float) w / (float) m_desc.m_unk0x154;
+	while (!(w & 1)) {
+		w >>= 1;
 		m_unk0x7c++;
 	}
 
@@ -63,14 +63,7 @@ cWaterSheet::cWaterSheet(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_unk0x60 = desc->m_unk0x160 / desc->m_unk0x158;
 	m_unk0x5c = desc->m_unk0x15c;
 	m_unk0x64 = desc->m_unk0x164 / desc->m_unk0x15c;
-	float big;
-	if (m_unk0x5c < m_unk0x58) {
-		big = m_unk0x58;
-	}
-	else {
-		big = m_unk0x5c;
-	}
-
+	float big = __max(m_unk0x58, m_unk0x5c);
 	float half = big * 0.5f;
 	float sq = half * half;
 	m_unk0x68 = sqrt(sq + sq);
