@@ -178,48 +178,60 @@ void cBackdrop::FUN_00426bd0()
 // FUNCTION: LEGORACERS2 0x426c00
 int cBackdrop::FUN_00426c00()
 {
-	sGameState* settings = g_unk0x53e3c0;
 	int state = g_unk0x5544a8->m_target;
-	if (settings->m_unk0x00 == 1 && state != 1) {
+	if (g_unk0x53e3c0->m_unk0x00 == 1 && state != 1) {
 		return 1;
 	}
-	if (settings->m_unk0x04 != 0) {
+	if (g_unk0x53e3c0->m_unk0x04 != 0) {
 		return 1;
 	}
 	switch (state) {
-	case 1:
-	case 2:
-		return 0;
 	case 3:
 		return 1;
-	case 4:
-		return 2;
-	case 5:
-	case 6:
-	case 7:
-	case 8:
-	case 9:
-	case 10:
-	case 11:
-	case 12:
-	case 13:
-	case 14:
-	case 15:
-	case 16:
-	case 17:
-	case 18:
-		return 3;
 	case 19:
+		return 1;
 	case 20:
+		return 1;
 	case 21:
+		return 1;
 	case 22:
+		return 1;
 	case 23:
 		return 1;
-	case 24:
-		return 2;
-	case 25:
-	case 26:
-		return 0;
+	case 5:
+		return 3;
+	case 6:
+		return 3;
+	case 7:
+		return 3;
+	case 8:
+		return 3;
+	case 9:
+		return 3;
+	case 10:
+		return 3;
+	case 11:
+		return 3;
+	case 12:
+		return 3;
+	case 13:
+		return 3;
+	case 14:
+		return 3;
+	case 15:
+		return 3;
+	case 16:
+		return 3;
+	case 17:
+		return 3;
+	case 18:
+		return 3;
+	case 42:
+		return 3;
+	case 43:
+		return 3;
+	case 44:
+		return 3;
 	case 27:
 	case 28:
 	case 29:
@@ -228,25 +240,33 @@ int cBackdrop::FUN_00426c00()
 	case 32:
 	case 33:
 	case 34:
-		switch (settings->m_unk0x08) {
-		case -1:
-			return 2;
-		case 0:
-			return 0;
-		case 2:
-			return 0;
+		switch (g_unk0x53e3c0->m_unk0x08) {
 		case 3:
 			return 3;
 		case 4:
 			return 3;
+		case 0:
+			return 0;
+		case 2:
+			return 0;
+		case -1:
+			return 2;
 		case 5:
 			return 2;
 		}
 		return -1;
-	case 42:
-	case 43:
-	case 44:
-		return 3;
+	case 1:
+		return 0;
+	case 2:
+		return 0;
+	case 25:
+		return 0;
+	case 26:
+		return 0;
+	case 4:
+		return 2;
+	case 24:
+		return 2;
 	}
 	return -1;
 }
