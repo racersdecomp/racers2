@@ -106,9 +106,9 @@ cGameManager::cGameManager(sObjectDescHeader* p_desc)
 	  m_unk0xac(0), m_unk0xb0(0), m_unk0xb4(0), m_unk0xb8(0), m_unk0xbc(0), m_unk0xc0(0), m_unk0xc4(0),
 	  m_unk0xd0(0), m_unk0xd4(0), m_unk0xd8(0), m_unk0xdc(0), m_unk0xe0(-1)
 {
-	m_unk0xe4[0] = 0;
-	m_unk0xe4[1] = 0;
-	m_unk0xe4[2] = 0;
+	for (int i = 0; i < 3; i++) {
+		m_unk0xe4[i] = 0;
+	}
 }
 
 // 0x4071a0 is sWideSlot::sWideSlot (inline, gamemgr.h).
