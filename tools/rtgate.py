@@ -3,6 +3,12 @@
 must still behave as the original does.
 
   tools/rtgate.sh [--no-build] [--update] [--ship] [--refresh-ref] [--skip menu,race,builder,ours,ours-menu,ours-race]
+                  [--headless (default) | --real-display]
+
+(nd1) Display: by default every launch runs HEADLESS (null Direct3D 8, hook/nulld3d8.cpp; env RT_HEADLESS): no display
+needed; the menu checks then judge the draw-call trace only. --real-display (or RT_HEADLESS=0) uses the real device and
+also compares screenshot pixels - that needs the display awake. Without $LR2_SHARED/build-hook/d3d8_capture.txt
+(`tools/rt.sh d3dcapture`, display awake) the gate falls back to the real display.
 
 1. tools/rt.sh build (hook DLL for this tree; skip: --no-build)
 2. in parallel, every launch on the deterministic fixed-step clock (`--fixed-step 33333`: 30 game frames per second,
@@ -49,8 +55,10 @@ NO_DIVERGENCE = 10 ** 9
 # diverged at frames 2565 (0x456a00 brake bit) and ~1202-1248 (standalone AI tuning table); `statediff race` alone
 # compares to frame 6000.
 RACE_FRAMES = 3600
-# (nd1) "1": the gate runs headless unless --real-display / RT_HEADLESS=0 (see notes/workers/nd1.md for the validation)
-DEFAULT_HEADLESS = "0"
+# (nd1) the gate runs headless (null Direct3D 8: no display needed, ~3-4x less wall) unless --real-display /
+# RT_HEADLESS=0. Validated 2026-11-17 (notes/workers/nd1.md): every check's state and draw traces byte/field-identical
+# to the real device, known-bad brake bit and overlay colour still FAIL identically. Pixels need --real-display.
+DEFAULT_HEADLESS = "1"
 
 
 def sh(args, timeout=1800):
@@ -235,6 +243,11 @@ def main():
         os.environ["RT_HEADLESS"] = "0"
     else:
         os.environ.setdefault("RT_HEADLESS", DEFAULT_HEADLESS)
+        cap = os.path.join(os.environ.get("LR2_SHARED") or ROOT, "build-hook", "d3d8_capture.txt")
+        if headless() and not os.path.exists(cap):
+            print(f"rtgate: no {cap} (tools/rt.sh d3dcapture, display awake): falling back to the real display",
+                  flush=True)
+            os.environ["RT_HEADLESS"] = "0"
     print(f"rtgate: display mode {'headless (null Direct3D 8; pixels not checked)' if headless() else 'real display'}",
           flush=True)
     try:
