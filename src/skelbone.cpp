@@ -25,13 +25,20 @@ void sSkelBone::FUN_004f60f0(const short* p_entry, cSkeleton* p_owner)
 	m_worldRot = identity;
 }
 
-// A quaternion built from its four components (the identity temporary of FUN_004f61a0).
-struct sSkelQuat : public sQuat {
-	sSkelQuat(float p_x, float p_y, float p_z, float p_w)
+// Constant temporaries: a vector, and a quaternion from a vector part and w (file-local; the
+// original builds the identity as a vector temporary copied into the quaternion).
+struct sSkelVec3 : public sVec3 {
+	sSkelVec3(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
 		m_y = p_y;
 		m_z = p_z;
+	}
+};
+struct sSkelQuat : public sQuat {
+	sSkelQuat(const sVec3& p_v, float p_w)
+	{
+		*(sVec3*) this = p_v;
 		m_w = p_w;
 	}
 };
@@ -46,7 +53,7 @@ void sSkelBone::FUN_004f61a0()
 		m_worldRot = m_parent->m_worldRot;
 	}
 	else {
-		m_worldRot = sSkelQuat(0.0f, 0.0f, 0.0f, 1.0f);
+		m_worldRot = sSkelQuat(sSkelVec3(0.0f, 0.0f, 0.0f), 1.0f);
 	}
 	m_worldRot.FUN_004a5500(m_rot);
 

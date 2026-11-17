@@ -91,7 +91,7 @@ int cBattleManager::VTable0x18(float p_dt)
 		g_unk0x554470->m_unk0x8c->FUN_00423a30(0x153, &sVec2(0.5f, 0.5f), 0.8f);
 		g_unk0x5543f8.FUN_0040a290(1, 1);
 		FUN_inline_GetFrameTimer()->FUN_004a3810(0);
-		return 1;
+		break;
 	case 1:
 		FUN_00406710();
 		if (m_time >= 5.0f) {
@@ -104,7 +104,6 @@ int cBattleManager::VTable0x18(float p_dt)
 
 			g_unk0x5543f8.FUN_0040a290(1, 2);
 			g_unk0x549e80->VTable0x00(1);
-			return 1;
 		}
 
 		break;
@@ -157,15 +156,14 @@ int cBattleManager::VTable0x18(float p_dt)
 				return 1;
 			}
 
-			int winner = count;
 			for (i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
 				if (FUN_inline_PlayerKind(FUN_inline_Player(i)) == 1) {
-					winner = i;
+					count = i;
 				}
 			}
 
-			FUN_inline_Session()->FUN_00494d10(FUN_inline_PlayerId(FUN_inline_Player(winner)));
-			if (m_slots[winner].m_out != 0) {
+			FUN_inline_Session()->FUN_00494d10(FUN_inline_PlayerId(FUN_inline_Player(count)));
+			if (m_slots[count].m_out != 0) {
 				g_unk0x554470->m_unk0x8c->FUN_00423a30(0x211, &sVec2(0.5f, 0.5f), 0.8f);
 			}
 			else {
@@ -174,7 +172,6 @@ int cBattleManager::VTable0x18(float p_dt)
 
 			if (FUN_inline_Session()->m_mode == 1) {
 				m_state = 5;
-				return 1;
 			}
 		}
 
@@ -184,21 +181,25 @@ int cBattleManager::VTable0x18(float p_dt)
 			m_time = 0.0f;
 			m_state = 4;
 			g_unk0x549e80->VTable0x00(0);
-			return 1;
 		}
 
 		break;
 	case 4:
 		if (p_dt >= 5.0f) {
-			if (g_unk0x53e3c0->m_unk0x00 == 2 && FUN_inline_Session()->m_mode == 2) {
-				m_state = 7;
+			if (g_unk0x53e3c0->m_unk0x00 == 2) {
+				if (FUN_inline_Session()->m_mode == 2) {
+					m_state = 7;
+					m_time = 0.0f;
+					break;
+				}
+
+				m_state = 6;
 				m_time = 0.0f;
-				return 1;
+				break;
 			}
 
 			m_state = 6;
 			m_time = 0.0f;
-			return 1;
 		}
 
 		break;
