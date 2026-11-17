@@ -44,6 +44,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x49a640 FOLDED
 	int VTable0x18(float) { return 1; }
 
+	void FUN_inline_InitQuad(sObjectDesc* p_desc);
 	int FUN_0043d2d0(const sVec3* p_start, const sVec3* p_dir, const sVec3* p_end, float* p_t);
 	int FUN_0043d5d0(const sVec3* p_pos);
 
@@ -62,6 +63,11 @@ public:
 	cReverbArea(sObjectDesc* p_desc);
 	~cReverbArea();
 
+	void FUN_inline_AddGateway(cReverbGateway* p_gateway)
+	{
+		m_gateways[m_numGateways] = p_gateway;
+		m_numGateways++;
+	}
 	int FUN_0043d660(const sVec3* p_pos, int p_flag);
 	int FUN_0043d6c0(const sVec3* p_start, const sVec3* p_dir, const sVec3* p_end, float* p_t);
 
@@ -145,12 +151,26 @@ inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	  m_unk0xa0(*(int*) &p_desc->m_placement.m_unk0x24),
 	  m_radiusSq(-1.0f)
 {
+	FUN_inline_InitQuad(p_desc);
+
+	if (p_desc->m_parentName.m_name[0]) {
+		unsigned char group = p_desc->m_flags >> 5;
+		cReverbArea* area = (cReverbArea*) FUN_004a37f0(&p_desc->m_parentName, 1, &sBitSetInit(group));
+		area->FUN_inline_AddGateway(this);
+	}
+}
+
+inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
+{
 	sMatrix33 m;
 	m.FUN_004a4d30(&p_desc->m_placement.m_rot);
 
 	sVec3C c0(m.m_m[0][0], m.m_m[1][0], m.m_m[2][0]);
 	c0 *= p_desc->m_placement.m_unk0x1c * 0.5f;
-	sVec3C c1(m.m_m[0][1], m.m_m[1][1], m.m_m[2][1]);
+	sVec3 c1;
+	c1.m_x = m.m_m[0][1];
+	c1.m_y = m.m_m[1][1];
+	c1.m_z = m.m_m[2][1];
 	c1 *= p_desc->m_placement.m_unk0x20 * 0.5f;
 
 	m_normal.FUN_inline_Set(m.m_m[0][2], m.m_m[1][2], m.m_m[2][2]);
@@ -171,13 +191,6 @@ inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	t -= m_pos;
 	t *= 1.5f;
 	m_radiusSq = t.FUN_00431ef0(t) + 5.0f;
-
-	if (p_desc->m_parentName.m_name[0]) {
-		unsigned char group = p_desc->m_flags >> 5;
-		cReverbArea* area = (cReverbArea*) FUN_004a37f0(&p_desc->m_parentName, 1, &sBitSetInit(group));
-		area->m_gateways[area->m_numGateways] = this;
-		area->m_numGateways++;
-	}
 }
 
 // VTABLE: LEGORACERS2 0x5311d8
