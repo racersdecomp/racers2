@@ -232,10 +232,10 @@ void cUnk0x43eb40::FUN_004a2f10()
 					lo.m_x = 2147483648.0f;
 					lo.m_y = 2147483648.0f;
 					lo.m_z = 2147483648.0f;
+					sVec3* corner = model->m_bounds->m_corners;
 					hi.m_x = -2147483648.0f;
 					hi.m_y = -2147483648.0f;
 					hi.m_z = -2147483648.0f;
-					sVec3* corner = model->m_bounds->m_corners;
 					for (int c = 8; c != 0; c--) {
 						lo.FUN_0043f1c0(*corner);
 						hi.FUN_0043f200(*corner);

@@ -223,8 +223,8 @@ int sFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int
 
 	m_numIds = 0;
 	int tex = g_renderer->FUN_004c0b70(g_unk0x553888, 0, 0, 0, 1);
-	cursorX = 0;
 	cursorY = 0;
+	cursorX = 0;
 	m_ids[m_numIds] = tex;
 	m_numIds++;
 
