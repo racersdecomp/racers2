@@ -97,7 +97,7 @@ void cSplineSkeleton::FUN_004d65a0()
 {
 	if (m_target && m_spline) {
 		cUnk0x54* body = m_target->m_unk0x54;
-		body->m_unk0x0c.m_bit0 = 0;
+		body->m_unk0x0cBits.m_bit0 = 0;
 		m_unk0x9c |= 0x20;
 	}
 }
@@ -184,7 +184,7 @@ int cSplineSkeleton::VTable0x18(float p_time)
 	if (SKEL_BODY(m_target)->VTable0x00(0)) {
 		// The body is simulated: give it the velocity that reaches the point in this step.
 		sVec3 delta = point;
-		delta -= *SKEL_BODY(m_target)->VTable0x14();
+		delta -= *SKEL_BODY(m_target)->GetPos();
 		sVec3& velocity = AT(sVec3, m_target, 0x118);
 		delta *= 1.0f / p_time;
 		velocity = delta;
@@ -193,8 +193,8 @@ int cSplineSkeleton::VTable0x18(float p_time)
 		AT(sVec3, m_target, 0x100) = sVec3Init(0.0f, 0.0f, 0.0f);
 	}
 
-	SKEL_BODY(m_target)->VTable0x20(&point);
-	SKEL_BODY(m_target)->VTable0x24(&rot);
+	SKEL_BODY(m_target)->SetPos(&point);
+	SKEL_BODY(m_target)->SetRot(&rot);
 	return 1;
 }
 

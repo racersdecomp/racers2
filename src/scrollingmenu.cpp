@@ -1389,7 +1389,7 @@ void cScrollingMenu::FUN_004626e0(int p_row, sMenuItem* p_item, float p_x, float
 				pos.m_y -= c_unk0x532698 * p_y;
 				sVec3 v = pos;
 				cCamera* camera = m_camera;
-				v -= *(sVec3*) ((cUnk0x54*) ((char*) camera + 0x58))->VTable0x14();
+				v -= *(sVec3*) ((cUnk0x54*) ((char*) camera + 0x58))->GetPos();
 				sVec3 w = v;
 				float s = (1.0f - (size - c_unk0x5326a4) * (1.0f - 1.0f / c_unk0x53269c) * g_unk0x570cc0) * p_item->m_scale - 1.0f;
 				w.m_x = w.m_x * s;
@@ -1402,10 +1402,10 @@ void cScrollingMenu::FUN_004626e0(int p_row, sMenuItem* p_item, float p_x, float
 				pos.m_y = pos.m_y + p_item->m_offset[1];
 				pos.m_z = pos.m_z + p_item->m_offset[2];
 				cUnk0x54* body = (cUnk0x54*) ((char*) obj + 0x58);
-				body->VTable0x20(&pos);
+				body->SetPos(&pos);
 				sQuat quat;
 				FUN_004637f0((float*) &quat, p_item->m_unk0x50);
-				body->VTable0x24(&quat);
+				body->SetRot(&quat);
 				FUN_inline_ShowObject(obj);
 
 				int index = p_item->m_unk0x48;
@@ -1468,8 +1468,8 @@ void cScrollingMenu::FUN_004626e0(int p_row, sMenuItem* p_item, float p_x, float
 							wv.m_y = wv.m_y + pos.m_y;
 							wv.m_z = wv.m_z + pos.m_z;
 							cUnk0x54* wbody = (cUnk0x54*) ((char*) obj + 0x58);
-							wbody->VTable0x20(&wv);
-							wbody->VTable0x24((i & 1) ? &quat : &flip);
+							wbody->SetPos(&wv);
+							wbody->SetRot((i & 1) ? &quat : &flip);
 							if (entry->m_type <= 8) {
 								FUN_inline_ShowObject(obj);
 							}
@@ -1489,7 +1489,7 @@ void cScrollingMenu::FUN_004626e0(int p_row, sMenuItem* p_item, float p_x, float
 				pos.m_y -= c_unk0x532698 * p_y;
 				sVec3 v = pos;
 				cCamera* camera = m_camera;
-				v -= *(sVec3*) ((cUnk0x54*) ((char*) camera + 0x58))->VTable0x14();
+				v -= *(sVec3*) ((cUnk0x54*) ((char*) camera + 0x58))->GetPos();
 				sVec3 center;
 				FUN_00463550((sMenuBox*) p_item->m_unk0x30, &center);
 				sVec3 w = v;

@@ -59,10 +59,12 @@ void cSaveGame::FUN_00410a30()
 		FUN_00410b60(&g_unk0x53e3bc->m_controls.m_names[i], i);
 	}
 	for (i = 0; i < m_numPlayers; i++) {
-		m_colours[i].m_y = 0;
-		m_colours[i].m_x = 0;
-		m_colours[i].m_z = 0;
-		m_colours[i].m_w = 0;
+		sSaveVec4 c; // by-value temporary per iteration: gives the original's three zero registers (V1)
+		c.m_x = 0;
+		c.m_y = 0;
+		c.m_z = 0;
+		c.m_w = 0;
+		m_colours[i] = c;
 	}
 	for (i = 0; i < m_numPlayers; i++) {
 		m_values[i] = 1;
