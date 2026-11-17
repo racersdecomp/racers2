@@ -470,7 +470,8 @@ int sD3DIndexBuffer::FUN_004e9ef0()
 		return 1;
 	}
 
-	g_display.m_device->CreateIndexBuffer(m_count * 2, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &m_buffer);
+	IDirect3DDevice8* device = g_display.m_device;
+	device->CreateIndexBuffer(m_count * 2, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &m_buffer);
 	return 1;
 }
 

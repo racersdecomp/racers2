@@ -1479,9 +1479,9 @@ int FUN_004dabe0(const char* p_haystack, const char* p_needle, int* p_out)
 {
 	char buffer[260] = "";
 	char* out = buffer;
-	char* found = strstr(p_haystack, p_needle);
-	if (found) {
-		char* p = strlen(p_needle) + found;
+	char* p = strstr(p_haystack, p_needle);
+	if (p) {
+		p += strlen(p_needle);
 		char c = *p;
 		while (c != 0) {
 			while (c >= '0' && c <= '9') {
@@ -1868,13 +1868,7 @@ int cDisplay::VTable0x008(int p_mode)
 			}
 			FUN_004dbbe0();
 			CreateVertexBuffers();
-			int ok = FUN_004dc000();
-			while (1) {
-				if (ok) {
-					m_unk0xc7ed0 = 1;
-					m_unk0xc7ecc = 0;
-					return 1;
-				}
+			while (!FUN_004dc000()) {
 				FUN_004db9c0();
 				if (VTable0x18c() == 1) {
 					if (m_device->TestCooperativeLevel() == D3DERR_DEVICELOST) {
@@ -1886,12 +1880,13 @@ int cDisplay::VTable0x008(int p_mode)
 					ResetStates();
 				}
 				if (GetUnk0x7ec() == 8) {
-					break;
+					return 0;
 				}
 				CreateVertexBuffers();
-				ok = FUN_004dc000();
 			}
-			return 0;
+			m_unk0xc7ed0 = 1;
+			m_unk0xc7ecc = 0;
+			return 1;
 		}
 	}
 	return 1;
