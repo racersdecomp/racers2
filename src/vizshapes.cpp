@@ -235,6 +235,13 @@ int FUN_00502180(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 	return 1;
 }
 
+static inline void FUN_inline_VizAdd(sVizVertex& p_v, const sVizVertex& p_o)
+{
+	p_v.m_x += p_o.m_x;
+	p_v.m_y += p_o.m_y;
+	p_v.m_z += p_o.m_z;
+}
+
 // A cone on top of a box (the arrow shape): the cone scaled and moved up, the box scaled.
 // FUNCTION: LEGORACERS2 0x502340
 int FUN_00502340(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_indices, int* p_indexCount)
@@ -256,10 +263,8 @@ int FUN_00502340(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 		coneVertices[i].m_x = coneVertices[i].m_x * 0.05f;
 		coneVertices[i].m_y = coneVertices[i].m_y * 0.2f;
 		coneVertices[i].m_z = coneVertices[i].m_z * 0.05f;
-		coneVertices[i].m_y = coneVertices[i].m_y + 0.8f;
-		p_vertices[*p_vertexCount].m_x = coneVertices[i].m_x;
-		p_vertices[*p_vertexCount].m_z = coneVertices[i].m_z;
-		p_vertices[*p_vertexCount].m_y = coneVertices[i].m_y;
+		FUN_inline_VizAdd(coneVertices[i], sVizVertex(0.0f, 0.8f, 0.0f));
+		p_vertices[*p_vertexCount] = coneVertices[i];
 		(*p_vertexCount)++;
 	}
 
@@ -268,10 +273,8 @@ int FUN_00502340(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 		boxVertices[i].m_x = boxVertices[i].m_x * 0.01f;
 		boxVertices[i].m_y = boxVertices[i].m_y * 0.4f;
 		boxVertices[i].m_z = boxVertices[i].m_z * 0.01f;
-		boxVertices[i].m_y = boxVertices[i].m_y + 0.4f;
-		p_vertices[*p_vertexCount].m_x = boxVertices[i].m_x;
-		p_vertices[*p_vertexCount].m_z = boxVertices[i].m_z;
-		p_vertices[*p_vertexCount].m_y = boxVertices[i].m_y;
+		FUN_inline_VizAdd(boxVertices[i], sVizVertex(0.0f, 0.4f, 0.0f));
+		p_vertices[*p_vertexCount] = boxVertices[i];
 		(*p_vertexCount)++;
 	}
 
@@ -283,7 +286,7 @@ int FUN_00502340(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 
 	for (i = 0; i < boxIndexCount; i++) {
 		p_indices[*p_indexCount] = boxIndices[i] + (unsigned short) boxBase;
-		if (*p_vertexCount < (int) (unsigned int) p_indices[i]) {
+		if ((int) (unsigned int) p_indices[i] > *p_vertexCount) {
 			FUN_004ab2a0("Wrong Index.");
 		}
 

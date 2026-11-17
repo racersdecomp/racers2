@@ -22,11 +22,11 @@ struct sSpriteDescPod {
 		*(sVec2*) &m_clip[0] = sVec2(0.0f, 0.0f);
 		*(sVec2*) &m_clip[1] = sVec2(1.0f, 1.0f);
 		*(sVec2*) &m_rect[0] = *(sVec2*) &m_rect[1] = sVec2(0.0f, 0.0f);
-		m_unk0x40 = 0;
+		m_unk0x40 = 0.0f;
 		m_unk0x44 = 0;
 		m_mode = 0;
-		m_layer = 0;
 		m_viewport = 0;
+		m_layer = 0;
 	}
 
 	sPoint2 m_rect[2]; // 0x00
@@ -36,7 +36,7 @@ struct sSpriteDescPod {
 	unsigned int m_color; // 0x28
 	int m_texture;     // 0x2c
 	sPodUv m_uv[1];    // 0x30 (an array of a struct holding the pair gives the vector constructor iterator call)
-	int m_unk0x40;     // 0x40
+	float m_unk0x40;   // 0x40: rotation angle (float: sOverlaySpriteDesc; the original stores an immediate 0 here in 0x417fd0)
 	int m_unk0x44;     // 0x44
 	int m_mode;        // 0x48
 	int m_viewport;    // 0x4c

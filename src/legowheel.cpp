@@ -347,11 +347,11 @@ void cLegoWheel::FUN_004a3010(int p_pos, int p_rot)
 	sQuat rot = *(sQuat*) p_rot;
 	cUnk0x48* model = m_parent->m_unk0x48;
 	cLegoCar* car = (cLegoCar*) FUN_004cca50();
-	sQuat carRot = FUN_inline_At<sQuat>(car->m_unk0x1bc, 0x13c);
+	sQuat carRot = FUN_inline_At<sQuat>(((cLegoCar*) FUN_004cca50())->m_unk0x1bc, 0x13c);
 	rot.FUN_004a5500(carRot);
-	pos.m_x = (FUN_inline_Vec0xd4().m_x + m_unk0x294.m_x) - m_unk0x2a0.m_x;
-	pos.m_y = (FUN_inline_Vec0xd4().m_y + m_unk0x294.m_y) - m_unk0x2a0.m_y;
-	pos.m_z = (FUN_inline_Vec0xd4().m_z + m_unk0x294.m_z) - m_unk0x2a0.m_z;
+	pos = FUN_inline_Vec0xd4();
+	pos += m_unk0x294;
+	pos -= m_unk0x2a0;
 	sMatrix33 m;
 	m.FUN_004a4d30(&model->m_rot);
 	pos.FUN_004a4e00(m);

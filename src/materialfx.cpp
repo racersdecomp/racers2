@@ -71,6 +71,16 @@ struct sFxColour : public sMaterialColourValue {
 	}
 };
 
+struct sFxColourC : public sMaterialColourValue {
+	sFxColourC(float p_r, float p_g, float p_b, float p_a)
+	{
+		m_r = p_r;
+		m_g = p_g;
+		m_b = p_b;
+		m_a = p_a;
+	}
+};
+
 // A fade table entry: the model instance and the opacity SHIELD / MSHIELD give its material.
 // SIZE 0x08
 struct sFxFade {
@@ -356,36 +366,26 @@ int FUN_0045e9e0(sUnk0x4c06d0* p_material, int p_mode)
 	static sFxColour s_colour;
 
 	if (p_mode == 0) {
-		sMaterialColourValue zero;
-		zero.m_r = 0.0f;
-		zero.m_g = 0.0f;
-		zero.m_b = 0.0f;
-		zero.m_a = 0.0f;
-		p_material->m_diffuse = zero;
-		p_material->m_ambient = zero;
+		p_material->m_diffuse = sFxColourC(0.0f, 0.0f, 0.0f, 0.0f);
+		p_material->m_ambient = sFxColourC(0.0f, 0.0f, 0.0f, 0.0f);
 		p_material->m_emissive = s_colour;
 		return 1;
 	}
 	if (p_mode == 1) {
 		g_unk0x570c28 = g_unk0x570c28 + s_step;
-		if (c_pi + c_pi < g_unk0x570c28) {
+		if (g_unk0x570c28 > c_pi + c_pi) {
 			g_unk0x570c28 = g_unk0x570c28 - (c_pi + c_pi);
 			cRandom* rnd = FUN_004b99b0();
-			if (rnd->m_float1.FUN_inline_Next01() <= 0.8f) {
+			if (rnd->m_float1.FUN_inline_Next01() > 0.8f) {
+				g_unk0x54363c = 0.4f;
+			}
+			else {
 				rnd = FUN_004b99b0();
 				g_unk0x54363c = rnd->m_float1.FUN_inline_Next01() * 0.25f;
 			}
-			else {
-				g_unk0x54363c = 0.4f;
-			}
 		}
 		float v = (float) sin(g_unk0x570c28) * g_unk0x54363c + 0.5f;
-		sMaterialColourValue colour;
-		colour.m_r = v;
-		colour.m_g = v;
-		colour.m_b = 0.0f;
-		colour.m_a = 0.0f;
-		s_colour = colour;
+		s_colour = sFxColourC(v, v, 0.0f, 0.0f);
 	}
 	return 1;
 }
@@ -403,17 +403,16 @@ int FUN_0045ec40(sUnk0x4c06d0* p_material, int p_mode)
 				sVec3 v = body->m_unk0xc0;
 				float len2 = (v.m_x * v.m_x) + ((v.m_y * v.m_y) + (v.m_z * v.m_z));
 				float speed;
-				if (len2 <= 0.001f) {
-					speed = 0.0f;
-				}
-				else {
+				if (len2 > 0.001f) {
 					sMatrix33* matrix = body->GetMatrix();
+					sVec3 axis;
+					axis.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 					float len = (float) sqrt(len2);
 					float inv = 1.0f / len;
 					v.m_x = v.m_x * inv;
 					v.m_y = v.m_y * inv;
 					v.m_z = v.m_z * inv;
-					speed = (matrix->m_m[0][2] * v.m_x + v.m_y * matrix->m_m[1][2] + v.m_z * matrix->m_m[2][2]) * len * 0.02f;
+					speed = (axis.m_x * v.m_x + (v.m_y * axis.m_y + v.m_z * axis.m_z)) * len * 0.02f;
 					if (speed > 0.6f) {
 						speed = 0.6f;
 					}
@@ -421,16 +420,20 @@ int FUN_0045ec40(sUnk0x4c06d0* p_material, int p_mode)
 						speed = -0.6f;
 					}
 				}
+				else {
+					speed = 0.0f;
+				}
 				g_unk0x570b18[i].m_acc += FUN_inline_FloatToInt(speed * 65536.0f);
 			}
 			g_unk0x570c30 = 0;
 		}
 		int i;
 		for (i = 0; i < g_unk0x570c2c; i++) {
-			if (g_unk0x570b18[i].m_key == instance) {
-				sModelTextureEntry* entry = g_renderer->FUN_004c0ae0(g_unk0x570b18[i].m_param, 1);
+			sFxTrack* track = &g_unk0x570b18[i];
+			if (track->m_key == instance) {
+				sModelTextureEntry* entry = g_renderer->FUN_004c0ae0(track->m_param, 1);
 				if (entry != 0) {
-					entry->m_object->VTable0x14(g_unk0x570b18[i].m_acc);
+					entry->m_object->VTable0x14(track->m_acc);
 					return 1;
 				}
 				return 1;
@@ -480,16 +483,6 @@ struct sFxVec3C : public sVec3 {
 		m_x = p_x;
 		m_y = p_y;
 		m_z = p_z;
-	}
-};
-
-struct sFxColourC : public sMaterialColourValue {
-	sFxColourC(float p_r, float p_g, float p_b, float p_a)
-	{
-		m_r = p_r;
-		m_g = p_g;
-		m_b = p_b;
-		m_a = p_a;
 	}
 };
 

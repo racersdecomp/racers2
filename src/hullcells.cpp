@@ -28,9 +28,9 @@ sNodeQueue g_unk0x701580;
 // FUNCTION: LEGORACERS2 0x509a90
 int cUnk0x4fa9a0::FUN_00509a90(cUnk0x505300* p_box, void* p_out)
 {
-	float ex = FUN_inline_AbsBits(p_box->m_axis[1].m_x) * p_box->m_half.m_y + (FUN_inline_AbsBits(p_box->m_axis[0].m_x) * p_box->m_half.m_x + FUN_inline_AbsBits(p_box->m_axis[2].m_x) * p_box->m_half.m_z);
-	float ey = FUN_inline_AbsBits(p_box->m_axis[1].m_y) * p_box->m_half.m_y + (FUN_inline_AbsBits(p_box->m_axis[0].m_y) * p_box->m_half.m_x + FUN_inline_AbsBits(p_box->m_axis[2].m_y) * p_box->m_half.m_z);
-	float ez = FUN_inline_AbsBits(p_box->m_axis[1].m_z) * p_box->m_half.m_y + (FUN_inline_AbsBits(p_box->m_axis[0].m_z) * p_box->m_half.m_x + FUN_inline_AbsBits(p_box->m_axis[2].m_z) * p_box->m_half.m_z);
+	float ex = FUN_inline_AbsBits(p_box->m_axis[0].m_x) * p_box->m_half.m_x + FUN_inline_AbsBits(p_box->m_axis[1].m_x) * p_box->m_half.m_y + FUN_inline_AbsBits(p_box->m_axis[2].m_x) * p_box->m_half.m_z;
+	float ey = FUN_inline_AbsBits(p_box->m_axis[0].m_y) * p_box->m_half.m_x + FUN_inline_AbsBits(p_box->m_axis[1].m_y) * p_box->m_half.m_y + FUN_inline_AbsBits(p_box->m_axis[2].m_y) * p_box->m_half.m_z;
+	float ez = FUN_inline_AbsBits(p_box->m_axis[0].m_z) * p_box->m_half.m_x + FUN_inline_AbsBits(p_box->m_axis[1].m_z) * p_box->m_half.m_y + FUN_inline_AbsBits(p_box->m_axis[2].m_z) * p_box->m_half.m_z;
 
 	sVec3 hi = p_box->m_centre;
 	sVec3 lo = p_box->m_centre;
