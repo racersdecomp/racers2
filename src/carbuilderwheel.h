@@ -14,7 +14,13 @@ class cCarBuilderBrick;
 
 // (named sVec3InitCB: vec3init.h has the inline sVec3Init)
 struct sVec3InitCB : public sVec3 {
-	sVec3InitCB(float p_x, float p_y, float p_z);
+	// FUNCTION: LEGORACERS2 0x404100
+	sVec3InitCB(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
 };
 
 struct sQuatInit : public sQuat {
