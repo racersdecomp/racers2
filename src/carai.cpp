@@ -402,9 +402,9 @@ void cCarAIObject::FUN_00458e70(int p_flag)
 {
 	float near2 = 0.0f;
 	float far2 = 0.0f;
-	int n = m_unk0x1f4;
-	if (n > 0) {
+	if (m_unk0x1f4 > 0) {
 		sCarAINear* entry = m_unk0x74;
+		int n = m_unk0x1f4;
 		do {
 			if ((char) (entry->m_unk0x08->m_unk0x04->m_flags >> 13) == 3) {
 				if (entry->m_unk0x00 < k_unk0x5320b0) {
@@ -425,13 +425,8 @@ void cCarAIObject::FUN_00458e70(int p_flag)
 		if (p_flag != 0) {
 			cRandom* r = FUN_004b99b0();
 			if (r->m_unk0x48 != 0 && FUN_inline_RandFloat(r) >= 0.3f) {
-				r = FUN_004b99b0();
-				if (r->m_unk0x48 == 0) {
-					m_unk0x2e4 = 0.0f + 1.0f;
-				}
-				else {
-					m_unk0x2e4 = FUN_inline_RandFloat(r) + 1.0f;
-				}
+				// the inline's 0.0f return is not folded: orig `fld 0.0; fadd 1.0` on that path
+				m_unk0x2e4 = FUN_inline_RandFloat(FUN_004b99b0()) + 1.0f;
 				return;
 			}
 		}

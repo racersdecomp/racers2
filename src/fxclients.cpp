@@ -527,6 +527,13 @@ void cFxTrail::VTable0x08()
 	}
 }
 
+// The zero colour as a packed value: one by-value temporary per use (the orig builds it twice, in p_a's slot).
+static inline unsigned int FUN_inline_FxZeroColor()
+{
+	sColor c(0, 0, 0, 0);
+	return *(unsigned int*) &c;
+}
+
 // FUNCTION: LEGORACERS2 0x471f40
 void cFxTrail::FUN_00471f40(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
 							unsigned int p_col1, unsigned int p_col2, sVec3* p_follow)
@@ -554,8 +561,7 @@ void cFxTrail::FUN_00471f40(sVec3* p_pos, float p_a, float p_b, float p_c, float
 	m_unk0xab0 = step;
 	m_unk0xab4 = p_f << 16;
 	m_unk0xab8 = p_g;
-	sColor zero(0, 0, 0, 0);
-	if (p_col1 == *(unsigned int*) &zero && p_col2 == *(unsigned int*) &zero) {
+	if (p_col1 == FUN_inline_FxZeroColor() && p_col2 == FUN_inline_FxZeroColor()) {
 		cRandomFloat* rf = &FUN_004b99b0()->m_float1;
 		int n = FUN_inline_FxFloatToInt((FUN_inline_FxNextFloat(rf) - 1.0f) * 4.0f);
 		switch (n) {
