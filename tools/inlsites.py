@@ -3,32 +3,42 @@
 
     python tools/inlsites.py 0xADDR [0xADDR ...] [--tolerant] [-v]   # one function: orig vs ours, per helper
     python tools/inlsites.py --validate [--tolerant]                 # known cases (b111 b112 b121 b126 b133)
-    python tools/inlsites.py --report FILE [--tolerant] [--min-bytes N]   # ranked report over all functions < 100%
-    python tools/inlsites.py --helper 0xADDR                         # where one helper is expanded / called (orig)
-    options: --build DIR (default <worktree>/build), --rebuild (ignore caches), --jobs N
+    python tools/inlsites.py --fp [-v] [--tolerant]                  # noise check: 100% functions + fnindex classes
+    python tools/inlsites.py --report FILE [--min-bytes N]           # ranked report over all functions < 100%
+    python tools/inlsites.py --helper 0xADDR [--tolerant]            # where one helper is expanded / called (orig)
+    options: --build DIR (default <worktree>/build: needs LEGORacers2.exe/.map + reccmp.json from tools/cmp.sh),
+             --rebuild (ignore the catalogue cache), --jobs N (default 6 processes), --stats
 
 VC6 inlines only inline-marked / class-body functions; each caller has an inline budget consumed in source order,
 so (a) a helper that was ever refused has an OUT-OF-LINE copy in the exe, and (b) inside one caller it can be
 expanded at early sites and called at later ones (rules I1, I2, I6, I10 in notes/matching_rules.md).
 
-1. Catalogue: original functions of 6..96 bytes (tools/orig_sizes.csv, else ghidra_out2/functions.csv) below
-   GAME_END that are the target of at least one direct call. Library rows are KEPT (the D3DX vector operators).
-2. Pattern per helper body: prologue / epilogue / ret / fxch removed; argument-slot operands become wildcards; a
-   register loaded from an argument slot becomes a variable; memory operands bind their base to a target
-   (base, delta) so field offsets are matched relatively; general registers are renamed (bijection); x87 st(i)
-   indices are kept in exact mode, masked in tolerant mode; a trailing `mov eax,reg` (return this) is dropped.
-   Patterns below a specificity floor (too few / too generic instructions) are CALL-EVIDENCE ONLY.
-   Helpers with identical patterns form one class (named after its lowest address).
-3. Scan every function: CALL events (direct call to a catalogue helper, jmp thunks followed) and EXPANDED events
-   (pattern found; exact = contiguous after fxch removal; --tolerant = in order with gaps, weak tokens optional).
-   An expansion fully inside a longer expansion of another class is dropped (reported through the outer one).
-4. Ours: the same scan over build/LEGORacers2.exe (bounds from the .map), call targets mapped back to original
-   addresses through build/reccmp.json pairing, else by identical normalised body.
+1. Catalogue: original functions of 6..400 bytes that are the target of a direct call (call evidence); bodies
+   <= 128 bytes below GAME_END that pass a specificity floor are also searched for expansions. Library rows are
+   kept (the D3DX vector operators are inline header code); library callees are left out of the comparison.
+2. Pattern per helper body: prologue / epilogue / ret / callee-saved push+pop / fxch removed; argument-slot
+   operands become wildcards; a register loaded from an argument slot is a variable (Ak); register copies are
+   propagated; every pure register write starts a new variable; memory operands bind their base to a target
+   (base, delta) so field offsets match relatively, except through a pointer LOADED inside the helper (absolute);
+   an index register holding an argument may fold into the displacement (constant argument at the site);
+   general registers are renamed (bijection); absolute addresses are compared the same way on both sides:
+   read-only data by VALUE (float constants, strings), functions / vtables by original address, other data as
+   'UNK'. A trailing `mov eax,reg` (return this) is dropped. Pure data movement without >= 2 distinctive
+   literals is CALL-EVIDENCE ONLY (vector set / copy is written raw everywhere). Helpers with identical patterns
+   form one class (named after its lowest address; "(+N same-body)").
+3. Scan: CALL events (direct call to a catalogue helper) and EXPANDED events. exact = contiguous after fxch
+   removal, `fld A; fadd/fmul B` may come swapped (X16 tie). --tolerant = in order with up to 3 foreign
+   instructions between tokens, up to half the weak tokens skipped, a memory source may be a register / constant
+   at the site, a constant may be held in a register. An expansion inside a longer one of another class is dropped.
+4. Ours: the same scan over build/LEGORacers2.exe (bounds from the .map); call targets mapped back to original
+   addresses through build/reccmp.json, else FUN_<addr> in our symbol name, else an identical normalised body.
 Output per helper: a site string in address order, E = expanded, C = called, e.g. orig `EECC` vs ours `EEEC`.
+Call counts are exact facts of both binaries (strong); expansion counts are pattern matches (weak).
 
 Blind spots (by construction, see notes/workers/inl1.md): code written RAW that compiles to the same bytes as a
-helper expansion counts as an expansion; helpers that emit no code (empty ctors, I2 "empty sites") are invisible;
-one-load accessors are below the floor (call evidence only); heavy rescheduling can hide expansions in exact mode.
+helper expansion counts as an expansion; helpers that emit no code (empty ctors, I2 "empty sites") and helpers
+that were never refused anywhere (no out-of-line copy) are invisible; one-load accessors are below the floor
+(call evidence only); expansions with heavy constant folding / loop hoisting need --tolerant.
 The catalogue and caches are normalised ORIGINAL code: they stay under build/inlsites/, never commit them.
 """
 import argparse
@@ -45,7 +55,7 @@ from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-VERSION = 14
+VERSION = 17
 
 
 def _shared():
@@ -81,11 +91,49 @@ class Image:
         osz = struct.unpack_from('<H', self.d, pe + 20)[0]
         self.base = struct.unpack_from('<I', self.d, pe + 24 + 28)[0]
         self.secs = []
+        self.kinds = []
         o = pe + 24 + osz
         for _ in range(nsec):
             vs, va, rs, rp = struct.unpack_from('<IIII', self.d, o + 8)
+            ch = struct.unpack_from('<I', self.d, o + 36)[0]
             self.secs.append((va + self.base, max(vs, rs), rp))
+            self.kinds.append((va + self.base, va + self.base + max(vs, rs),
+                               'code' if ch & 0x20 else ('rw' if ch & 0x80000000 else 'ro')))
             o += 40
+
+    def kind(self, addr):
+        for lo, hi, k in self.kinds:
+            if lo <= addr < hi:
+                return k
+        return None
+
+    def norm_abs(self, m, op, lit):
+        """absolute addresses, the same way on both sides: read-only data -> its VALUE (float constants, strings),
+        lit(addr) -> a paired address (function, vtable) or None, anything else in the image -> 'UNK'"""
+        k = op[0]
+        if k == 'i':
+            v = op[1]
+            kd = self.kind(v) if v >= 0x400000 else None
+            if kd is None:
+                return op
+            o = lit(v)
+            if o is not None:
+                return ('i', o)
+            if kd == 'ro':
+                return ('i', ('v', self.read(v, 16)))
+            return ('i', 'UNK')
+        if k == 'm' and op[2] is None and op[3] is None:
+            v = op[5]
+            kd = self.kind(v)
+            if kd is None:
+                return op
+            o = lit(v)
+            if o is not None:
+                return op[:5] + (o,)
+            if kd == 'ro':
+                return op[:5] + (('v', self.read(v, max(op[1], 1))),)
+            return op[:5] + ('UNK',)
+        return op
 
     def read(self, addr, n):
         for va, sz, rp in self.secs:
@@ -382,12 +430,13 @@ def specificity(toks):
         for op in ops:
             if op[0] == 'm':
                 if op[2] is None:
-                    lits.add(('m', op[5]))
+                    if op[5] != 'UNK':
+                        lits.add(('m', op[5]))
                 else:
                     deltas.add((op[2], op[5]))
             elif op[0] == 't':
                 lits.add(op)
-            elif op[0] == 'i' and m != 'push' and op[1] not in TRIVIAL_IMM:
+            elif op[0] == 'i' and m != 'push' and op[1] not in TRIVIAL_IMM and op[1] != 'UNK':
                 lits.add(op)
     nonmove = sum(1 for t in strong if t[0] not in MOVES)
     return len(strong), len(deltas), len(lits), nonmove
@@ -525,7 +574,7 @@ def _match_ops(pm, pops, tops, bd, tol, clear):
             if v is None:
                 if t[2] is not None or t[3] is not None:
                     return False
-                if t[5] != 'UNK' and (t[5] & 0xffffffff) != (d & 0xffffffff):
+                if t[5] != d:
                     return False
                 continue
             if x == 'ARG':
@@ -545,7 +594,7 @@ def _match_ops(pm, pops, tops, bd, tol, clear):
                     return False
             tb = t[2]
             if tb is None and t[3] is None:
-                key = (None, (t[5] - d) & 0xffffffff) if t[5] != 'UNK' else ('UNK',)
+                key = (None, (t[5] - d) & 0xffffffff) if isinstance(t[5], int) and isinstance(d, int)                     else ('UNK',)
             else:
                 key = (tb, t[5] - d)
             cur = bd.base.get(v)
@@ -567,60 +616,93 @@ def _match_ops(pm, pops, tops, bd, tol, clear):
                 return False
         else:
             if t != p:
-                if k == 'i' and t == ('i', 'UNK') and p[1] > 0x10000:
-                    continue
                 if tol and k == 'i' and j > 0 and t[0] == 'r':
                     continue  # constant held in a register at the inlined site (hoisted out of a loop)
                 return False
     return True
 
 
-def match_exact(P, T, i):
-    bd = Bind()
+def _tok_ok(tok, t, bd, tol):
+    pm, pops, kind = tok
+    a, tm, tops = t
+    if pm != tm and not (kind == 'jcc' and is_jump(tm) and tm != 'jmp'):
+        return False
+    return match_ops(pm, pops, tops, bd, tol)
+
+
+def match_exact(P, T, i, alt=None):
+    """contiguous match (after fxch removal); a commutative x87 pair may come swapped"""
     n = len(P)
     if i + n > len(T):
         return None
-    for j in range(n):
-        pm, pops, _ = P[j]
-        a, tm, tops = T[i + j]
-        if pm != tm:
-            if not (P[j][2] == 'jcc' and is_jump(tm) and tm != 'jmp'):
+    if alt is None:
+        alt = commute_alts(P)
+    bd = Bind()
+    j = 0
+    while j < n:
+        if j in alt:
+            for pair in ((P[j], P[j + 1]), alt[j]):
+                b2 = bd.copy()
+                if _tok_ok(pair[0], T[i + j], b2, False) and _tok_ok(pair[1], T[i + j + 1], b2, False):
+                    bd = b2
+                    break
+            else:
                 return None
-        if not match_ops(pm, pops, tops, bd, False):
+            j += 2
+            continue
+        if not _tok_ok(P[j], T[i + j], bd, False):
             return None
+        j += 1
     return i + n
 
 
-def match_tol(P, T, i, maxgap=3, budget=400):
+def commute_alts(P):
+    """x87 `fld A; fadd/fmul B` == `fld B; fadd/fmul A` (operand order is a tie, rule X16): pj -> swapped pair"""
+    alt = {}
+    for j in range(len(P) - 1):
+        a, b = P[j], P[j + 1]
+        if a[0] == 'fld' and b[0] in ('fadd', 'fmul') and len(a[1]) == 1 and len(b[1]) == 1                 and a[1][0][0] in ('m', 'a') and b[1][0][0] in ('m', 'a'):
+            alt[j] = (('fld', b[1], a[2]), (b[0], a[1], b[2]))
+    return alt
+
+
+def match_tol(P, T, i, maxgap=3, budget=400, alt=None):
     """pattern tokens in order starting at T[i], each within maxgap extra target instructions; weak pattern
-    tokens may be skipped (at most a third of them overall). Returns end index or None."""
+    tokens may be skipped (at most half of them); commutative x87 pairs may come swapped. Returns end or None."""
     n = len(P)
     maxskip = max(1, sum(1 for t in P if t[2] in WEAK) // 2)
     cnt = [0]
+    if alt is None:
+        alt = commute_alts(P)
 
-    def rec(pj, ti, bd, skips):
+    def rec(pj, ti, bd, skips, ov):
         cnt[0] += 1
         if cnt[0] > budget:
             return None
         if pj == n:
             return ti
-        pm, pops, kind = P[pj]
+        variants = [(ov or P[pj], None)]
+        if ov is None and pj in alt:
+            variants.append(alt[pj])
         lim = min(len(T), ti + (1 if pj == 0 else maxgap + 1))
-        for t in range(ti, lim):
-            a, tm, tops = T[t]
-            ok = pm == tm or (kind == 'jcc' and is_jump(tm) and tm != 'jmp')
-            if not ok:
-                continue
-            b2 = bd.copy()
-            if match_ops(pm, pops, tops, b2, True):
-                r = rec(pj + 1, t + 1, b2, skips)
-                if r is not None:
-                    return r
-        if kind in WEAK and skips < maxskip and pj > 0:
-            return rec(pj + 1, ti, bd, skips + 1)
+        for tok, nxt in variants:
+            pm, pops, kind = tok
+            for t in range(ti, lim):
+                a, tm, tops = T[t]
+                ok = pm == tm or (kind == 'jcc' and is_jump(tm) and tm != 'jmp')
+                if not ok:
+                    continue
+                b2 = bd.copy()
+                if match_ops(pm, pops, tops, b2, True):
+                    r = rec(pj + 1, t + 1, b2, skips, nxt)
+                    if r is not None:
+                        return r
+        kind = P[pj][2]
+        if ov is None and kind in WEAK and skips < maxskip and pj > 0:
+            return rec(pj + 1, ti, bd, skips + 1, None)
         return None
 
-    return rec(0, i, Bind(), 0)
+    return rec(0, i, Bind(), 0, None)
 
 
 # --------------------------------------------------------------------------------------------------- the scan
@@ -636,7 +718,7 @@ class Catalogue:
 
 def orig_functions():
     sizes, names, thunks = load_orig_funcs()
-    fl = sorted(a for a in sizes if a < GAME_END)
+    fl = sorted(sizes)  # library code past GAME_END too: calls into it are call evidence
     return fl, sizes, names, thunks
 
 
@@ -657,8 +739,20 @@ def build_orig(rebuild=False):
     fl, sizes, names, thunks = orig_functions()
     funcs = {}
     cat = Catalogue()
+    vt = set()
+    try:
+        for r in csv.DictReader(open(os.path.join(SHARED, 'ghidra_out2', 'vtables.csv'))):
+            vt.add(int(r['address'], 16))
+    except OSError:
+        pass
+    fset = set(fl)
+
+    def olit(v):
+        return v if (v in vt or v in fset) else None
+
     for a in fl:
         ins = decode(img, a, sizes[a])
+        ins = [(x, sz, m, tuple(img.norm_abs(m, op, olit) for op in ops)) for x, sz, m, ops in ins]
         funcs[a] = ins
         if a in thunks and a < 0x402000 and len(ins) == 1 and ins[0][2] == 'jmp' and ins[0][3] and ins[0][3][0][0] == 't':
             cat.thunk[a] = ins[0][3][0][1]
@@ -678,7 +772,7 @@ def build_orig(rebuild=False):
         if toks is None or not toks:
             toks = [('ret', (), 'weak')]
         cat.helpers[a] = dict(size=sizes[a], name=names.get(a, ''), toks=toks,
-                              scannable=sizes[a] <= MAX_HELPER and scannable(toks))
+                              scannable=a < GAME_END and sizes[a] <= MAX_HELPER and scannable(toks))
     byc = defaultdict(list)
     for a, h in cat.helpers.items():
         byc[canon(h['toks'])].append(a)
@@ -688,13 +782,13 @@ def build_orig(rebuild=False):
         h = cat.helpers[c]
         for a in mem:
             cat.helpers[a]['cls'] = c
-        cat.classes[c] = dict(members=mem, toks=h['toks'], scannable=h['scannable'],
+        cat.classes[c] = dict(members=mem, toks=h['toks'], scannable=h['scannable'], alt=commute_alts(h['toks']),
                               mset=Counter(t[0] for t in h['toks'] if t[2] not in WEAK))
     pickle.dump(dict(key=key, cat=cat, funcs=funcs, names=names), open(cp, 'wb'), protocol=4)
     return cat, funcs, names
 
 
-def scan_function(cat, ins, call_map, tol, self_cls=None):
+def scan_function(cat, ins, call_map, tol, self_cls=None, only=None):
     """events of one function: [(addr, cls, 'E'|'C', end_addr)] in address order.
     call_map(target) -> original helper address or None."""
     T = target_tokens(ins)
@@ -710,16 +804,20 @@ def scan_function(cat, ins, call_map, tol, self_cls=None):
         pos[m].append(i)
     hits = []
     for c, k in cat.classes.items():
-        if not k['scannable'] or c == self_cls:
+        if not k['scannable'] or c == self_cls or (only is not None and c != only):
             continue
         ms = k['mset']
         if any(have[m] < n for m, n in ms.items()):
             continue
         P = k['toks']
         # anchor: first token (tolerant: first strong token, preceding weak ones are optional there)
+        alt = k['alt']
         if tol:
-            j0 = next(j for j, t in enumerate(P) if t[2] not in WEAK)
-            P = P[j0:]
+            if 'tolP' not in k:
+                j0 = next(j for j, t in enumerate(P) if t[2] not in WEAK)
+                k['tolP'] = P[j0:]
+                k['tolalt'] = commute_alts(k['tolP'])
+            P, alt = k['tolP'], k['tolalt']
         if P[0][2] == 'jcc':
             continue
         i = 0
@@ -728,7 +826,7 @@ def scan_function(cat, ins, call_map, tol, self_cls=None):
         for i in cands:
             if i < last_end:
                 continue
-            e = match_tol(P, T, i) if tol else match_exact(P, T, i)
+            e = match_tol(P, T, i, alt=alt) if tol else match_exact(P, T, i, alt=alt)
             if e is not None:
                 hits.append((i, e, c, len(k['toks'])))
                 last_end = e
@@ -786,7 +884,8 @@ class Ours:
         self.cat = cat
         self.canon_map = {}
         for a, h in cat.helpers.items():
-            self.canon_map.setdefault(canon(h['toks']), a)
+            if h['size'] >= 8 or h['scannable']:  # 'ret' / 'return 0' bodies are folded across everything
+                self.canon_map.setdefault(canon(h['toks']), a)
         self._cmemo = {}
 
     def extent(self, ra):
@@ -804,13 +903,10 @@ class Ours:
         if k == 't' and m == 'call':
             h = self.call_map(op[1])
             return ('t', h) if h is not None else ('t', ('ours', op[1]))
-        if k == 'i' and self.lo <= op[1] < self.hi:
-            o = self.d2o.get(op[1]) or self.r2o.get(op[1])
-            return ('i', o) if o else ('i', 'UNK')
-        if k == 'm' and op[2] is None and op[3] is None and self.lo <= op[5] < self.hi:
-            o = self.d2o.get(op[5])
-            return ('m', op[1], None, None, 1, o if o else 'UNK')
-        return op
+        return self.img.norm_abs(m, op, self.lit)
+
+    def lit(self, v):
+        return self.d2o.get(v) or self.r2o.get(v)
 
     def call_map(self, t):
         if t in self._cmemo:
@@ -823,6 +919,11 @@ class Ours:
                 r = self.r2o.get(t2)
                 if r is None:
                     t = t2
+        if r is None:
+            # an unannotated copy named after the original (view-class / file-local twin): FUN_<addr> in the name
+            m = re.search(r'FUN_00([0-9a-f]{6})', self.symname.get(t, ''))
+            if m and int(m.group(1), 16) in self.cat.helpers:
+                r = int(m.group(1), 16)
         if r is None:
             sz = self.extent(t)
             if sz <= MAX_HELPER + 32:
@@ -875,7 +976,7 @@ def compare(cat, funcs, ours, oa, tol, cache=None):
     ev_r = scan_function(cat, ours.decode(ra), orig_call_map(cat), tol, self_cls) if ra else []
     so, sr = site_strings(ev_o), site_strings(ev_r)
     rows = []
-    for c in sorted(set(so) | set(sr)):
+    for c in sorted(c for c in set(so) | set(sr) if c < GAME_END):  # library callees: CRT pairing is incomplete
         a, b = so.get(c, ''), sr.get(c, '')
         if a == b:
             continue
@@ -884,18 +985,35 @@ def compare(cat, funcs, ours, oa, tol, cache=None):
     return dict(addr=oa, ours=ra, ev_o=ev_o, ev_r=ev_r, so=so, sr=sr, rows=rows)
 
 
-def classify(r):
-    """one-word reading of a differing helper row"""
+def classify(r, tr=None):
+    """reading of a differing helper row. r: exact-mode row; tr: the same helper's tolerant-mode row or None"""
     eo, co, er, cr = r['e_o'], r['c_o'], r['e_r'], r['c_r']
-    if eo + co == er + cr:
-        if co > cr:
-            return 'CUT-EARLIER'   # original calls at sites ours expands (orig budget ran out sooner)
-        if co < cr:
-            return 'CUT-LATER'
-        return 'ORDER'
-    if eo + co > er + cr:
-        return 'MISSING'  # more sites in the original
-    return 'EXTRA'
+    if tr is not None:
+        eo, er = max(eo, tr['e_o']), max(er, tr['e_r'])
+    if co == cr:
+        return 'EXPANDED-ONLY (weak)'
+    if co > cr:
+        return 'CUT-EARLIER' if er - eo >= co - cr else 'ORIG-CALLS-MORE'
+    return 'CUT-LATER' if eo - er >= cr - co else 'OURS-CALLS-MORE'
+
+
+def rle(st):
+    """long site strings as runs: EEEEECC -> E5 C2"""
+    if not st:
+        return '-'
+    if len(st) <= 16:
+        return st
+    out = []
+    for ch in st:
+        if out and out[-1][0] == ch:
+            out[-1][1] += 1
+        else:
+            out.append([ch, 1])
+    return ' '.join('%s%d' % (c, n) for c, n in out)
+
+
+def strong(r):
+    return r['c_o'] != r['c_r']
 
 
 def score(r):
@@ -962,15 +1080,42 @@ def validate(cat, funcs, ours, tol):
     return hits, miss
 
 
-def fp_check(cat, funcs, ours, tol, n=40, verbose=False):
+def compare_many(cat, funcs, ours, addrs, tol, jobs):
+    """{addr: compare() result without event lists}, in parallel"""
+    G.update(cat=cat, funcs=funcs, ours=ours)
+    out = {}
+    if jobs > 1 and len(addrs) > 20:
+        import multiprocessing as mp
+        with mp.Pool(jobs, initializer=_init_worker, initargs=(ours.bdir, tol)) as pool:
+            for r in pool.imap_unordered(_work, [(a, tol) for a in addrs], chunksize=4):
+                if r:
+                    out[r['addr']] = r
+    else:
+        for a in addrs:
+            r = _work((a, tol))
+            if r:
+                out[a] = r
+    return out
+
+
+def fp_check(cat, funcs, ours, tol, n=40, verbose=False, jobs=6):
     """100%% functions (scanner-degenerate: tests mapping + bounds) and register/slot-only residue functions"""
     exact = [a for a, e in ours.rec.items() if e.get('matching') == 1.0 and e.get('type', 1) == 1 and a in funcs
              and len(funcs[a]) > 60]
     exact.sort(key=lambda a: -len(funcs[a]))
     bad = 0
     tot = 0
+    fj = os.path.join(SHARED, 'notes', 'progress', 'fnindex.json')
+    try:
+        rows = json.load(open(fj))['functions']
+    except Exception as ex:
+        print('  fnindex.json not read: %s' % ex)
+        rows = []
+    allc = set(exact[:n]) | {int(r['addr'], 16) for r in rows}
+    allc = [a for a in allc if a in funcs and a in ours.o2r]
+    R = compare_many(cat, funcs, ours, allc, tol, jobs)
     for a in exact[:n]:
-        res = compare(cat, funcs, ours, a, tol)
+        res = R[a]
         tot += 1
         if res['rows']:
             bad += 1
@@ -978,29 +1123,29 @@ def fp_check(cat, funcs, ours, tol, n=40, verbose=False):
     print('  100%% functions (biggest %d): %d with any site difference' % (tot, bad))
     # functions by fnindex verdict class: register/slot/scheduling/tie residue should show ~no site difference,
     # 'inline' verdicts should show more
-    fj = os.path.join(SHARED, 'notes', 'progress', 'fnindex.json')
-    try:
-        rows = json.load(open(fj))['functions']
-    except Exception as ex:
-        print('  fnindex.json not read: %s' % ex)
-        return
     by = defaultdict(list)
     for r in rows:
         by[r.get('class') or 'unknown'].append(int(r['addr'], 16))
     for cl in ('register', 'slot', 'scheduling', 'tie', 'inline', 'structure', 'data', 'unknown'):
         bad = tot = 0
+        badc = 0
         ex = []
         for a in by.get(cl, []):
             if a not in funcs or a not in ours.o2r:
                 continue
-            res = compare(cat, funcs, ours, a, tol)
+            res = R.get(a)
+            if res is None:
+                continue
             tot += 1
+            if any(r['c_o'] != r['c_r'] for r in res['rows']):
+                badc += 1
             if res['rows']:
                 bad += 1
                 if len(ex) < 6:
                     ex.append('0x%x %s' % (a, ' '.join('%x:%s/%s' % (r['cls'], r['orig'] or '-', r['ours'] or '-')
                                                         for r in res['rows'][:2])))
-        print('  fnindex class %-10s: %3d of %3d functions show a site difference' % (cl, bad, tot))
+        print('  fnindex class %-10s: %3d of %3d functions show a site difference, %3d a CALL-count difference'
+              % (cl, bad, tot, badc))
         for e in ex[:6 if verbose else 0]:
             print('      ' + e)
 
@@ -1013,77 +1158,145 @@ def _work(args):
     res = compare(G['cat'], G['funcs'], G['ours'], oa, tol)
     if res is None:
         return None
-    res.pop('ev_o')
-    res.pop('ev_r')
+    if not res['rows']:
+        res.pop('ev_o')
+        res.pop('ev_r')
     return res
 
 
 G = {}
 
 
+def srcmap(e):
+    """orig address -> nearest preceding '(file:line)' in reccmp's diff of the function (our source line)"""
+    pts = []
+    cur = None
+    for blk in e.get('diff') or []:
+        for sl in blk[1] if len(blk) > 1 else []:
+            if not isinstance(sl, dict):
+                continue
+            for kind in ('both', 'orig', 'recomp'):
+                for ln in sl.get(kind, []):
+                    m = re.search(r'\(([\w.]+:\d+)\)\s*$', ln[1])
+                    if m:
+                        cur = m.group(1)
+                    if kind != 'recomp' and cur and ln[0]:
+                        pts.append((int(ln[0], 16), cur))
+    pts.sort()
+    return pts
+
+
+def src_at(pts, a):
+    k = bisect.bisect_right([p[0] for p in pts], a) - 1
+    return pts[k][1] if k >= 0 else None
+
+
 def report(cat, funcs, ours, tol, path, min_bytes, jobs):
-    todo = []
-    for oa, e in ours.rec.items():
-        if e.get('type', 1) != 1 or not e.get('recomp') or oa not in funcs:
-            continue
-        m = e.get('matching') or 0
-        if m >= 1.0:
-            continue
-        unb = int(round(len(b''.join(b'') for _ in []) or 0))
-        todo.append(oa)
-    G.update(cat=cat, funcs=funcs, ours=ours)
-    results = []
-    if jobs > 1:
-        import multiprocessing as mp
-        with mp.Pool(jobs, initializer=_init_worker, initargs=(ours.bdir, tol)) as pool:
-            for r in pool.imap_unordered(_work, [(a, tol) for a in todo], chunksize=8):
-                if r:
-                    results.append(r)
-    else:
-        for a in todo:
-            r = _work((a, tol))
-            if r:
-                results.append(r)
+    todo = [oa for oa, e in ours.rec.items() if e.get('type', 1) == 1 and e.get('recomp') and oa in funcs
+            and oa < GAME_END and (e.get('matching') or 0) < 1.0]
+    R = compare_many(cat, funcs, ours, todo, False, jobs)
+    flagged = [a for a, r in R.items() if any(strong(x) for x in r['rows'])]
+    RT = compare_many(cat, funcs, ours, flagged, True, jobs)
     sizes, _, _ = load_orig_funcs()
     rows = []
-    for r in results:
+    weak = []
+    units = {}
+    for ad, nm, obj, isf in ours.syms:
+        units[ad] = obj.replace('.cpp.obj', '.cpp').replace('.c.obj', '.c').replace('.obj', '')
+    nstub = 0
+    nflip = 0
+    for a, r in R.items():
         if not r['rows']:
             continue
-        e = ours.rec[r['addr']]
-        sz = sizes.get(r['addr'], 0)
-        unb = int(round(sz * (1 - (e.get('matching') or 0))))
+        if units.get(r['ours'], '').startswith('stubs'):
+            nstub += 1  # a dummy stub body, not a reconstruction
+            continue
+        e = ours.rec[a]
+        unb = int(round(sizes.get(a, 0) * (1 - (e.get('matching') or 0))))
         if unb < min_bytes:
             continue
-        rows.append((unb, r, e, sz))
+        if any(strong(x) for x in r['rows']):
+            rows.append((unb, r, e))
+        elif sum(x['e_o'] for x in r['rows']) == sum(x['e_r'] for x in r['rows']):
+            nflip += 1  # same number of expansions, attributed to look-alike helpers (2- vs 3-component ops)
+        else:
+            weak.append((unb, r, e))
     rows.sort(key=lambda x: (-x[0], x[1]['addr']))
-    n_any = len(rows)
+    weak.sort(key=lambda x: (-x[0], x[1]['addr']))
     out = []
-    out.append('# Inline helper sites: original vs ours (tools/inlsites.py%s)' % (' --tolerant' if tol else ''))
+    out.append('# Inline helper sites: original vs ours (tools/inlsites.py, worker inl1)')
     out.append('')
-    out.append('Generated by tools/inlsites.py (worker inl1). Per function below 100%%: the helpers whose site string differs.')
-    out.append('Site string = the helper\'s sites in address order, E = expanded inline, C = called out of line.')
-    out.append('Kinds: CUT-EARLIER = the original calls at sites ours expands (its budget ran out sooner: ours has more')
-    out.append('budget or fewer candidate sites before, rules I1/I2/I6); CUT-LATER = the reverse; MISSING = the original has')
-    out.append('more sites of this helper (code written through it that ours writes differently, or an extra call); EXTRA')
-    out.append('= ours has more. Helpers that emit no code (empty ctors) are invisible. "rough" = guide, not proof.')
-    out.append('Scanned %d functions below 100%% with an pairing; %d show a difference; listed if unmatched bytes >= %d.'
-               % (len(results), n_any, min_bytes))
+    out.append('Generated %s from build %s. Per function below 100%%: the small helpers (body <= %d bytes scanned for'
+               % (__import__('time').strftime('%Y-%m-%d %H:%M'), ours.bdir, MAX_HELPER))
+    out.append('expansions, <= %d bytes calls recorded) whose sites differ between the original and our build. Site string'
+               % MAX_CALLEE)
+    out.append("= the helper's sites in address order: E = expanded inline (pattern found), C = called out of line.")
+    out.append('"exact" = contiguous pattern match, "tol" = tolerant match (gaps, constants folded / held in registers,')
+    out.append('swapped x87 operands).')
     out.append('')
-    out.append('| # | function | name | score | unmatched B | helper | orig | ours | kind |')
-    out.append('|---|---|---|---|---|---|---|---|---|')
+    out.append('Kinds (from the CALL counts, which are exact facts of both binaries):')
+    out.append('- CUT-EARLIER: same number of sites, the original CALLS at sites ours expands -> its inline budget ran out')
+    out.append('  sooner: ours has more budget (caller smaller / fewer charged sites) or fewer candidate sites before the cut')
+    out.append('  (rules I1, I2, I6, I7, I11). The first C in the original string is the cut.')
+    out.append('- CUT-LATER: the reverse (ours calls where the original expands).')
+    out.append('- ORIG-CALLS-MORE / OURS-CALLS-MORE: call counts differ and the recognised expansions do not account for it')
+    out.append('  (expansion not recognised, or the code really differs: a helper ours does not use, a ctor ours inlines that')
+    out.append('  the original calls from an array loop, ...).')
+    out.append('- EXPANDED-ONLY (weak, second table): only the number of recognised expansions differs. Often scheduling or')
+    out.append('  register differences that break the pattern in one build; measured noise: see notes/workers/inl1.md.')
+    out.append('Helpers that emit no code (empty ctors: the I2/I7 "empty sites") are invisible to this tool.')
+    out.append("\"src\" = our source line nearest to the original's first unmirrored call site (from reccmp's diff; blank")
+    out.append('when the diff has no line there).')
+    out.append('')
+    out.append('Scanned %d functions below 100%%; %d with a call-count difference, %d with expansion-only differences '
+               '(listed if unmatched bytes >= %d; %d stub bodies skipped; %d functions whose only difference is which'
+               % (len(R), len(rows), len(weak), min_bytes, nstub, nflip))
+    out.append('look-alike helper claims the same number of expansions are not listed).')
+    out.append('')
+    out.append('## Call-count differences (strong), ranked by unmatched bytes')
+    out.append('')
+    out.append('| # | function | unit | name | score | unmatched B | helper | orig exact | ours exact | orig tol | ours tol '
+               '| kind | src |')
+    out.append('|---|---|---|---|---|---|---|---|---|---|---|---|---|')
     k = 0
-    for unb, r, e, sz in rows:
+    for unb, r, e in rows:
         k += 1
         first = True
+        rt = RT.get(r['addr'])
+        trows = {x['cls']: x for x in (rt['rows'] if rt else [])}
+        tso = rt['so'] if rt else {}
+        tsr = rt['sr'] if rt else {}
+        pts = srcmap(e)
         for row in sorted(r['rows'], key=lambda x: -score(x)):
-            lab = helper_label(cat, ours, row['cls'])
-            out.append('| %s | %s | %s | %s | %s | %s | %s | %s | %s |' % (
-                k if first else '', '0x%x' % r['addr'] if first else '', (e.get('name') or '')[:40] if first else '',
+            if not strong(row):
+                continue
+            c = row['cls']
+            src = ''
+            evo = [x for x in r.get('ev_o', []) if x[1] == c and x[2] == 'C']
+            if evo:
+                n_same = min(row['c_o'], row['c_r'])
+                pick = evo[-(row['c_o'] - n_same)] if row['c_o'] > n_same else evo[0]
+                src = src_at(pts, pick[0]) or ''
+            out.append('| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |' % (
+                k if first else '', '0x%x' % r['addr'] if first else '',
+                units.get(r['ours'], '') if first else '', (e.get('name') or '')[:40] if first else '',
                 '%.1f' % (100 * (e.get('matching') or 0)) if first else '', unb if first else '',
-                lab[:60], row['orig'] or '-', row['ours'] or '-', classify(row)))
+                helper_label(cat, ours, c)[:60], rle(row['orig']), rle(row['ours']),
+                rle(tso.get(c, '')), rle(tsr.get(c, '')), classify(row, trows.get(c)), src))
             first = False
+    out.append('')
+    out.append('## Expansion-only differences (weak), ranked by unmatched bytes (top 60)')
+    out.append('')
+    out.append('| function | unit | score | unmatched B | helper | orig exact | ours exact |')
+    out.append('|---|---|---|---|---|---|---|')
+    for unb, r, e in weak[:60]:
+        for row in r['rows'][:3]:
+            out.append('| 0x%x | %s | %.1f | %d | %s | %s | %s |' % (
+                r['addr'], units.get(r['ours'], ''), 100 * (e.get('matching') or 0), unb,
+                helper_label(cat, ours, row['cls'])[:60], rle(row['orig']), rle(row['ours'])))
     open(path, 'w', encoding='utf-8').write('\n'.join(out) + '\n')
-    print('wrote %s: %d functions with a difference (of %d scanned)' % (path, n_any, len(results)))
+    print('wrote %s: %d functions with a call-count difference, %d expansion-only (of %d scanned)'
+          % (path, len(rows), len(weak), len(R)))
     return rows
 
 
@@ -1126,7 +1339,7 @@ def main():
         tot = Counter()
         for fa in sorted(funcs):
             ev = [x for x in scan_function(cat, funcs[fa], orig_call_map(cat), a.tolerant,
-                                           cat.helpers[fa]['cls'] if fa in cat.helpers else None) if x[1] == c]
+                                           cat.helpers[fa]['cls'] if fa in cat.helpers else None, only=c) if x[1] == c]
             if ev:
                 s = ''.join(x[2] for x in ev)
                 tot.update(s)
@@ -1137,7 +1350,7 @@ def main():
     if a.validate:
         validate(cat, funcs, ours, a.tolerant)
     if a.fp:
-        fp_check(cat, funcs, ours, a.tolerant, verbose=a.v)
+        fp_check(cat, funcs, ours, a.tolerant, verbose=a.v, jobs=a.jobs)
     if a.report:
         report(cat, funcs, ours, a.tolerant, a.report, a.min_bytes, a.jobs)
     for s in a.addrs:
