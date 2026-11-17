@@ -185,10 +185,10 @@ void cUnk0x679b74::FUN_00433700()
 void cUnk0x679b74::FUN_00433750(const wchar_t* p_text, int p_index)
 {
 	sSpecialString* str = m_stringStore + p_index;
-	int delta = (int) str + 0x20 - (int) p_text;
-
+	wchar_t* dst = str->m_text;
+	const wchar_t* src = p_text;
 	do {
-		*(wchar_t*) ((char*) p_text + delta) = *p_text;
-	} while (*p_text++ != 0);
+		*dst++ = *src;
+	} while (*src++ != 0);
 	FUN_004c4f20(p_index, str);
 }

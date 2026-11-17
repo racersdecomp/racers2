@@ -415,34 +415,22 @@ sLightSlot* cDisplay::FUN_004bf840(int p_id)
 // FUNCTION: LEGORACERS2 0x4bf860
 float cDisplay::FUN_004bf860()
 {
-	float g = 0.0f;
-	float b = 0.0f;
-	float local_c = 0.0f;
-	float r = 0.0f;
-	float local_10 = 0.0f;
+	D3DCOLORVALUE c;
+	c.b = 0.0f;
+	c.g = 0.0f;
+	c.r = 0.0f;
 	sLightSlot* slot = m_lights;
 	int n = m_numLights;
 	if (n > 0) {
 		do {
 			if ((slot->m_flags & 4) == 4 && slot->m_light.Type == D3DLIGHT_DIRECTIONAL) {
-				r += slot->m_light.Diffuse.r;
-				g += slot->m_light.Diffuse.g;
-				b += slot->m_light.Diffuse.b;
+				c.r += slot->m_light.Diffuse.r;
+				c.g += slot->m_light.Diffuse.g;
+				c.b += slot->m_light.Diffuse.b;
 			}
 			slot++;
 			n--;
 		} while (n != 0);
-		local_c = g;
-		local_10 = r;
-		if (r > g) {
-			g = local_10;
-		}
 	}
-	if (g > b) {
-		if (local_10 > local_c) {
-			return local_10;
-		}
-		b = local_c;
-	}
-	return b;
+	return ((c.r > c.g) ? c.r : c.g) > c.b ? ((c.r > c.g) ? c.r : c.g) : c.b;
 }

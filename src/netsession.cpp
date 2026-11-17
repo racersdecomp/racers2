@@ -636,15 +636,8 @@ int cNetwork::FUN_004b2470(char* p_names, int* p_count)
 	}
 	*p_count = count;
 
-	int offset = 0;
-	int i = 0;
-	if (0 < count) {
-		do {
-			strcpy(p_names, (char*) m_devices + offset + 0x10);
-			offset += sizeof(sNetDevice);
-			p_names += 0x80;
-			i++;
-		} while (i < *p_count);
+	for (int i = 0; i < *p_count; i++) {
+		strcpy(p_names + i * 0x80, m_devices[i].m_name);
 	}
 	return *p_count >= m_numDevices;
 }
@@ -659,16 +652,9 @@ int cNetwork::FUN_004b24f0(sNetProviderInfo* p_out, int* p_count)
 	}
 	*p_count = count;
 
-	if (0 < count) {
-		int i = 0;
-		int offset = 0;
-		do {
-			strcpy(p_out->m_name, (char*) m_providers + offset + 0x10);
-			p_out->m_type = *(int*) ((char*) m_providers + offset + 0x90);
-			i++;
-			offset += sizeof(sNetProvider);
-			p_out++;
-		} while (i < *p_count);
+	for (int i = 0; i < *p_count; i++) {
+		strcpy(p_out[i].m_name, m_providers[i].m_name);
+		p_out[i].m_type = m_providers[i].m_type;
 	}
 	return *p_count >= m_numProviders;
 }
@@ -828,23 +814,15 @@ void cNetwork::FUN_004b2830(int* p_ids, int* p_count)
 // FUNCTION: LEGORACERS2 0x4b2870
 void cNetwork::FUN_004b2870(int p_id, cControllerRecord* p_record)
 {
-	int i = 0;
-
-	if (0 < m_numPlayers) {
-		int offset = 0;
-		do {
-			sNetPlayer* player = (sNetPlayer*) (offset + (char*) m_players);
-			if (player->m_playerId == p_id) {
-				player->m_record = p_record;
+	for (int i = 0; i < m_numPlayers; i++) {
+			if (m_players[i].m_playerId == p_id) {
+				m_players[i].m_record = p_record;
 				if (p_id != FUN_004b27d0()) {
 					p_record->m_unk0x178 = 1;
 				} else {
 					p_record->m_unk0x178 = 0;
 				}
 			}
-			i++;
-			offset += sizeof(sNetPlayer);
-		} while (i < m_numPlayers);
 	}
 }
 
