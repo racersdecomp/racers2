@@ -250,7 +250,7 @@ struct sRendererMaterialDesc {
 	sColour m_specular; // 0x0c
 	float m_emissive;   // 0x10
 	float m_power;      // 0x14
-	int m_opacity;      // 0x18 (float in sMaterialParams; 0 here)
+	float m_opacity;    // 0x18
 };
 
 // The AI driver objects (cAIAgent, aicontroller.h, and its subclasses) are what the supervisor calls agents.
