@@ -1148,9 +1148,8 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 		return 0;
 	}
 	// The car (m_unk0x1e8) is re-read at every use in the original.
-	sVec3 position;
 	if ((FUN_inline_AIView()->m_unk0x17c->m_unk0x178 & 0x400) != 0) {
-		position = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
+		sVec3 position = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
 		int blocked = (int) g_unk0x5544bc->FUN_0043dc40(&position);
 		int cond = (blocked == 0 && !(bool) (m_unk0xd8 & 4)) ? 1 : 0;
 		if (cond != AF(int, 0x1bc)) {
