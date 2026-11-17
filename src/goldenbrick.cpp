@@ -217,7 +217,7 @@ int cGoldenBrick::VTable0x18(float p_time)
 		}
 
 		m_spawnTimer = g_unk0x579114 + m_spawnTimer;
-		while (m_spawnInterval < m_spawnTimer) {
+		while (m_spawnTimer > m_spawnInterval) {
 			m_spawnTimer -= m_spawnInterval;
 			sUnk0x67a318Node** slot = &m_nodes[m_head];
 			m_head++;
@@ -257,7 +257,7 @@ int cGoldenBrick::VTable0x18(float p_time)
 				node->m_unk0x20 = sUnk0x67a318Tex(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 				node->m_unk0x4c = 0x800000;
 				int life = FUN_inline_FloatToInt(g_unk0x579128 * 50.0f);
-				*(int*) &node->m_unk0x50 = 0x800000 / life;
+				*(int*) &node->m_unk0x50 = node->m_unk0x4c / life;
 			}
 		}
 
