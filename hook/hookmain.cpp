@@ -2431,6 +2431,50 @@ void InstallTaps()
 	Log("lr2hook: taps: %d import slots patched, vectored handler %s", n, add ? "installed" : "MISSING");
 }
 
+// Signature guard for the code-writing taps (hg1, after tm1's cTimer finding): a tap writes a 5-byte jmp, so a wrong
+// address (symbols from another link than the exe) corrupts code. Before patching, the target must start with the
+// bytes of the function it should be (the original and our matching build agree on them; 0x100 in a mask byte
+// position = any byte). On mismatch nothing is patched and one clear line is logged. In the hooked game
+// (not LR2_TAPONLY) the hook table may already have put a jmp (E9) at the entry: that is accepted.
+bool SigAt(DWORD p_at, const short* p_sig, int p_n, const char* p_what)
+{
+	const BYTE* p = (const BYTE*) p_at;
+	bool ok = p_at && !IsBadReadPtr(p, p_n);
+	for (int i = 0; ok && i < p_n; i++)
+		if (p_sig[i] < 0x100 && p[i] != (BYTE) p_sig[i])
+			ok = false;
+#ifndef LR2_TAPONLY
+	if (!ok && p_at && !IsBadReadPtr(p, 1) && p[0] == 0xe9)
+		ok = true;
+#endif
+	if (!ok)
+		Log("TAP WARNING %s at %08x does not look like the expected function (bytes %02x %02x %02x %02x): stale symbols? "
+			"tap NOT installed", p_what, p_at, p_at && !IsBadReadPtr(p, 4) ? p[0] : 0, p_at && !IsBadReadPtr(p, 4) ? p[1] : 0,
+			p_at && !IsBadReadPtr(p, 4) ? p[2] : 0, p_at && !IsBadReadPtr(p, 4) ? p[3] : 0);
+	return ok;
+}
+
+// sub esp,0x18; call ...   (debug-file writer, orig 0x4ab310)
+bool LooksLikeDebugWrite(DWORD p_at)
+{
+	static const short sig[] = {0x83, 0xec, 0x18, 0xe8};
+	return SigAt(p_at, sig, 4, "debug writer");
+}
+
+// sub esp,0x34c; mov ecx,[esp+0x350]   (movie player, orig 0x499500)
+bool LooksLikeMoviePlay(DWORD p_at)
+{
+	static const short sig[] = {0x81, 0xec, 0x4c, 0x03, 0x00, 0x00, 0x8b, 0x8c, 0x24};
+	return SigAt(p_at, sig, 9, "movie player");
+}
+
+// cmp dword [mem],1 ; jne +5   (_amsg_exit body, orig 0x51a443)
+bool LooksLikeAmsgExit(DWORD p_at)
+{
+	static const short sig[] = {0x83, 0x3d, 0x100, 0x100, 0x100, 0x100, 0x01, 0x75};
+	return SigAt(p_at, sig, 8, "_amsg_exit");
+}
+
 DWORD DEBUG_WRITE = 0x4ab310; // standalone tap mode (LR2_TAPONLY): our exe's address, from LR2TAP_SYMS
 
 // --- fast start: LR2HOOK_FASTSTART=1 makes the movie player 0x499500 (FUN_00499500(file, skippable), plays a
@@ -2452,8 +2496,8 @@ void InstallFastStart()
 	char buf[8];
 	if (!GetEnvironmentVariableA("LR2HOOK_FASTSTART", buf, sizeof(buf)) || buf[0] == '0')
 		return;
-	bool a = WriteJmp(MOVIE_PLAY, (DWORD) TapMovieSkip);
-	bool b = g_moviePlayOurs && WriteJmp(g_moviePlayOurs, (DWORD) TapMovieSkip);
+	bool a = LooksLikeMoviePlay(MOVIE_PLAY) && WriteJmp(MOVIE_PLAY, (DWORD) TapMovieSkip);
+	bool b = g_moviePlayOurs && LooksLikeMoviePlay(g_moviePlayOurs) && WriteJmp(g_moviePlayOurs, (DWORD) TapMovieSkip);
 	Log("lr2hook: fast start: movie player skipped (original %s, ours %s)", a ? "ok" : "FAILED", b ? "ok" : "-");
 }
 
@@ -2712,9 +2756,9 @@ void Apply()
 		}
 	}
 	// The debug-file writer is replaced by the tap (after the table, so it wins over a hook).
-	if (WriteJmp(DEBUG_WRITE, (DWORD) TapDebugWrite))
+	if (LooksLikeDebugWrite(DEBUG_WRITE) && WriteJmp(DEBUG_WRITE, (DWORD) TapDebugWrite))
 		Log("lr2hook: debug tap at %08x", DEBUG_WRITE);
-	if (*(BYTE*) 0x51a443 == 0x83 && WriteJmp(0x51a443, (DWORD) TapAmsgExit)) // `cmp dword [..], 1`
+	if (LooksLikeAmsgExit(0x51a443) && WriteJmp(0x51a443, (DWORD) TapAmsgExit)) // `cmp dword [..], 1`
 		Log("lr2hook: _amsg_exit tap at 0051a443");
 	InstallFastStart();
 	InstallFakeTsc();
@@ -2764,9 +2808,9 @@ void ApplyTap()
 	Log("lr2tap: syms %s%s: debugwrite %08x amsgexit %08x movieplay %08x tsc %08x %08x %08x", path,
 		syms ? "" : " (missing)", DEBUG_WRITE, amsg, MOVIE_PLAY, c_fixedAt[0], c_fixedAt[1], c_fixedAt[2]);
 	InstallTaps();
-	if (DEBUG_WRITE && WriteJmp(DEBUG_WRITE, (DWORD) TapDebugWrite))
+	if (DEBUG_WRITE && LooksLikeDebugWrite(DEBUG_WRITE) && WriteJmp(DEBUG_WRITE, (DWORD) TapDebugWrite))
 		Log("lr2tap: debug tap at %08x", DEBUG_WRITE);
-	if (amsg && *(BYTE*) amsg == 0x83 && WriteJmp(amsg, (DWORD) TapAmsgExit))
+	if (amsg && LooksLikeAmsgExit(amsg) && WriteJmp(amsg, (DWORD) TapAmsgExit))
 		Log("lr2tap: _amsg_exit tap at %08x", amsg);
 	if (MOVIE_PLAY)
 		InstallFastStart();

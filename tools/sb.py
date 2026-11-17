@@ -174,9 +174,9 @@ def tap_syms(syms):
     # its last store into a write through ebp*8. Take the address from the .map (written by the same link as the
     # exe); a reccmp.json address that disagrees is reported and not used.
     lines = []
-    stale = BUILD / "reccmp.json"
-    if stale.exists() and EXE.exists() and stale.stat().st_mtime < EXE.stat().st_mtime:
-        print("sb: WARNING build/reccmp.json is older than build/LEGORacers2.exe (tap addresses come from the .map)")
+    sys.path.insert(0, str(ROOT / "tools"))
+    import stalecheck
+    stalecheck.warn("sb", str(BUILD))  # tap addresses come from the .map either way; the rest of reccmp.json is suspect
     for o, k in TAP_ORIG.items():
         u = syms.ours_of.get(o)
         name = syms.orig_of.get(u, (None, None))[1] if u else None

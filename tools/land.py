@@ -434,6 +434,10 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
         if not reuse:
             rts = rtsmoke_start(wt, orig)
         PH.precheck_stages(out)
+        sys.path.insert(0, os.path.join(ROOT, 'tools'))
+        import stalecheck
+        for why in stalecheck.check(os.path.join(wt, 'build')):
+            problems.append('stale reccmp.json: rerun tools/cmp.sh (%s)' % why)
         after = parse(out)
         for k, (st, det) in after.items():
             if k in ('e', 'f') or st != 'FAIL':
