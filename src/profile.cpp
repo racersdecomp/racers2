@@ -157,10 +157,10 @@ inline cProfiler* FUN_inline_GetProfiler()
 	}
 
 	// The guard of s_profiler.
-	// static local at 0x702594 (not a reccmp GLOBAL: D8)
+	// GLOBAL: LEGORACERS2 0x702594
 	// ??_B?4??FUN_inline_GetProfiler@@YAPAVcProfiler@@XZ@54
 
-	// static local at 0x7025a0 (not a reccmp GLOBAL: D8)
+	// GLOBAL: LEGORACERS2 0x7025a0
 	// ?s_profiler@?4??FUN_inline_GetProfiler@@YAPAVcProfiler@@XZ@4V2@A
 	static cProfiler s_profiler;
 
