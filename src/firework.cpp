@@ -24,7 +24,7 @@ static const float c_pi = 3.1415927f;
 const float g_fwDrag = 0.975f;
 
 // GLOBAL: LEGORACERS2 0x532efc
-const float g_fwGravity = 0.025f;
+extern const float g_fwGravity = 0.025f;
 
 // GLOBAL: LEGORACERS2 0x532f00
 const float g_fwRise = 0.045f;
