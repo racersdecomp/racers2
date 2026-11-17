@@ -815,7 +815,7 @@ unsigned int cUnk0x67bafc::FUN_004d42e0(int p_x, int p_y)
 		else {
 			int count = m_visibleCount;
 			if (count <= 0) {
-				return state;
+				goto done; // match-only: the original's empty-list exit shares the final return block
 			}
 			value = 0;
 			for (int i = 0; i < count; i++) {
@@ -831,6 +831,7 @@ unsigned int cUnk0x67bafc::FUN_004d42e0(int p_x, int p_y)
 		}
 		return value | state;
 	}
+done:
 	return state;
 }
 
@@ -1306,12 +1307,11 @@ inline sOccVec* FUN_inline_VertexPos(cSourceVertexBuffer* p_vb, int p_index)
 // FUNCTION: LEGORACERS2 0x4d5720
 int cUnk0x67bafc::FUN_004d5720(int p_quad, float* p_point)
 {
-	cSourceVertexBuffer* vb = m_vbB;
 	int base = p_quad * 4;
-	sOccVec* v0 = FUN_inline_VertexPos(vb, base);
-	sOccVec* v1 = FUN_inline_VertexPos(vb, base + 1);
-	sOccVec* v2 = FUN_inline_VertexPos(vb, base + 2);
-	sOccVec* v3 = FUN_inline_VertexPos(vb, base + 3);
+	sOccVec* v0 = FUN_inline_VertexPos(m_vbB, base);
+	sOccVec* v1 = FUN_inline_VertexPos(m_vbB, base + 1);
+	sOccVec* v2 = FUN_inline_VertexPos(m_vbB, base + 2);
+	sOccVec* v3 = FUN_inline_VertexPos(m_vbB, base + 3);
 	sOccVec* point = (sOccVec*) p_point;
 	sOccVec origin;
 	sOccVec a;

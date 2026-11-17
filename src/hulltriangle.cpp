@@ -651,11 +651,11 @@ struct sHullSatAxis : public sSatAxis {
 	{
 		float sum = p_sign + p_s;
 		if ((*(unsigned int*) &p_sign) & 0x80000000) {
-			m_min = sum;
 			m_max = p_s;
+			m_min = sum;
 		} else {
-			m_max = sum;
 			m_min = p_s;
+			m_max = sum;
 		}
 	}
 	// axes 1-3: one of the box's axes; p_d1 / p_d2 are the projections of the triangle's edges
@@ -992,7 +992,11 @@ inline float FUN_inline_AbsVal(float p_x)
 
 inline float FUN_inline_SubDot(sVec3 p_a, const sVec3& p_b, const sVec3& p_n)
 {
-	return (p_a.m_x - p_b.m_x) * p_n.m_x + (p_a.m_y - p_b.m_y) * p_n.m_y + (p_a.m_z - p_b.m_z) * p_n.m_z;
+	sVec3 d;
+	d.m_x = p_a.m_x - p_b.m_x;
+	d.m_y = p_a.m_y - p_b.m_y;
+	d.m_z = p_a.m_z - p_b.m_z;
+	return d.FUN_inline_Dot(p_n);
 }
 
 inline void FUN_inline_AddScaled(sVec3& p_d, const sVec3& p_v, float p_s)
@@ -1089,12 +1093,11 @@ int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
 			cr.m_z = axis.m_x * A[1] - axis.m_y * A[0];
 			cr.m_x = axis.m_y * A[2] - axis.m_z * A[1];
 			cr.m_y = axis.m_z * A[0] - axis.m_x * A[2];
-			// The sums keep the x, y, z order: written z, y, x (+2.9 match) the race diverged by one ulp at frame 1404
-			// (rtgate / bisect on 0x50c410, notes/workers/b104.md session 2).
-			float cornerDot = corner.m_x * cr.m_x + corner.m_y * cr.m_y + corner.m_z * cr.m_z;
-			float denom = (va->m_unk0x00.m_x - vb->m_unk0x00.m_x) * cr.m_x + (va->m_unk0x00.m_y - vb->m_unk0x00.m_y) * cr.m_y +
-						  (va->m_unk0x00.m_z - vb->m_unk0x00.m_z) * cr.m_z;
-			if (FUN_inline_AbsRef(denom) < 0.0000001f) {
+			// The sums keep the (x + y) + z association (FUN_inline_Dot); reassociated as z, y, x the race diverged by
+			// one ulp at frame 1404 (rtgate / bisect on 0x50c410, notes/workers/b104.md session 2).
+			float cornerDot = corner.FUN_inline_Dot(cr);
+			float denom = FUN_inline_SubDot(va->m_unk0x00, vb->m_unk0x00, cr);
+			if (FUN_inline_AbsVal(denom) < 0.0000001f) {
 				hits->FUN_0050bc30(rec - hits->m_recsC);
 				return 0;
 			}

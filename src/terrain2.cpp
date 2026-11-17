@@ -115,7 +115,7 @@ void cTerrain2::FUN_004a2f10()
 	if ((m_flags & 0x800000) == 0) {
 		sFileName path;
 		char name[0x80];
-		m_unk0x48 = new cTerrain2Unk0x5367f0(this, sFileName(g_unk0x553888), sVec3C(0.0f, 0.0f, 0.0f), sTerrainQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0);
+		m_unk0x48 = new cTerrain2Unk0x5367f0(this, g_unk0x553888, sVec3C(0.0f, 0.0f, 0.0f), sTerrainQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0);
 
 		m_unk0x4a0c = g_renderer->FUN_004be050(&m_material, 1);
 		m_unk0x4a08 = new sModelMesh;
@@ -663,26 +663,24 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 
 		*(int*) tile->m_layers = -1;
 		int count = 0;
-		if (m_unk0x134 > 0) {
+		for (l = 0; l < m_unk0x134; l++) {
+			if (used[l] != 0) {
+				if (count >= 4) {
+					overflow++;
+				}
+				else {
+					tile->m_layers[count] = (signed char) l;
+				}
+
+				count++;
+			}
+		}
+
+		if (count > 4) {
+			FUN_004ab3b0("Too many layers in grid box %d:", t);
 			for (l = 0; l < m_unk0x134; l++) {
 				if (used[l] != 0) {
-					if (count >= 4) {
-						overflow++;
-					}
-					else {
-						tile->m_layers[count] = (signed char) l;
-					}
-
-					count++;
-				}
-			}
-
-			if (count > 4) {
-				FUN_004ab3b0("Too many layers in grid box %d:", t);
-				for (l = 0; l < m_unk0x134; l++) {
-					if (used[l] != 0) {
-						FUN_004ab3b0("\tlayer %d", l);
-					}
+					FUN_004ab3b0("\tlayer %d", l);
 				}
 			}
 		}
