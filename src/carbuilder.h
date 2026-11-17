@@ -55,6 +55,11 @@ struct sSpecialBrickFileList {
 // working copy kept in cCarBuilder::m_saved. The name is a guess.
 // SIZE 0x2f4
 struct sSavedCarBrick {
+	// The shared empty constructor (inline; the original's cCarBuilder constructor, expanded in
+	// cCarBuilderScreen::FUN_00467ba0, builds m_saved.m_bricks with the vector constructor iterator and it).
+	// FUNCTION: LEGORACERS2 0x409190 FOLDED
+	sSavedCarBrick() {}
+
 	sVec3 m_pos;    // 0x00 position relative to the first brick
 	int m_brick;    // 0x0c brick id
 	int m_rot;      // 0x10 rotation, 0-3
@@ -97,12 +102,6 @@ public:
 // Hot state of the game that the builder reads (the object at 0x554470): cUnk0x554470 (unk554470.h).
 typedef cUnk0x554470 sCarBuilderGame;
 
-// The car builder: a cObject that lets the player pick up, move, rotate and drop bricks on a grid
-// of "voxels" (a byte per cell, "Voxel array for brick builder collision"), holds up to 0x24
-// bricks ("lego brick array in brickmanager") and saves the result. The name is a guess;
-// the constructor (0x467cc9) and destructor (0x467db0) are in the unit at 0x467xxx.
-// SIZE 0x550
-// VTABLE: LEGORACERS2 0x532930
 // The description of a car builder (built by cCarBuilderScreen::FUN_00467ba0): the common head,
 // then the world mask, the origin and two cell sizes.
 // SIZE 0x4c
@@ -119,6 +118,19 @@ struct sCarBuilderDesc {
 	sBrickCell m_cell;        // 0x48 size of the origin cell
 };
 
+// match-only (I2): a grid cell copied with an inline copy constructor (the original's cCarBuilder constructor counts these two copies as
+// inline call sites: with them the brick records of m_saved are built through the vector constructor iterator).
+// SIZE 0x03
+struct sCarBuilderCell : public sBrickCell {
+	sCarBuilderCell(const sBrickCell& p_cell) : sBrickCell(p_cell) {}
+};
+
+// The car builder: a cObject that lets the player pick up, move, rotate and drop bricks on a grid
+// of "voxels" (a byte per cell, "Voxel array for brick builder collision"), holds up to 0x24
+// bricks ("lego brick array in brickmanager") and saves the result. The name is a guess;
+// the constructor (0x467cc9) and destructor (0x467db0) are in the unit at 0x467xxx.
+// SIZE 0x550
+// VTABLE: LEGORACERS2 0x532930
 class cCarBuilder : public cObject {
 public:
 	// INLINE (the only construction is in cCarBuilderScreen::FUN_00467ba0)
@@ -187,8 +199,8 @@ public:
 	int m_carCount;                            // 0x4a0
 	cCarBuilderBrick* m_car[0x24];             // 0x4a4
 	sVec3 m_origin;                            // 0x534
-	sBrickCell m_originCell;                   // 0x540
-	sBrickCell m_dims;                         // 0x544 size of the voxel grid
+	sCarBuilderCell m_originCell;              // 0x540
+	sCarBuilderCell m_dims;                    // 0x544 size of the voxel grid
 	int m_voxelCount;                          // 0x548
 	unsigned char* m_voxels;                   // 0x54c
 };

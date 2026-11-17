@@ -99,6 +99,22 @@ static inline sVec3 Add(sVec3 p_a, const sVec3& p_b)
 	return p_a;
 }
 
+// Adds through the vector's address (the store through the pointer makes the caller reload its members).
+static inline void AddTo(sVec3* p_v, const sVec3& p_o)
+{
+	*p_v = Add(*p_v, p_o);
+}
+
+// A vector built in place (argument temporaries).
+struct sSkelVec3C : public sVec3 {
+	sSkelVec3C(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
 static inline void Scale(sVec3* p_dest, float p_s, const sVec3& p_v)
 {
 	p_dest->m_x = p_s * p_v.m_x;
@@ -347,26 +363,24 @@ int cSkelMobile::VTable0x20()
 {
 	if (m_unk0x18c & 0x40000) {
 		m_unk0x18c &= ~0x40000;
-		m_unk0xfc.m_x = 0.0f;
-		m_unk0xfc.m_y = 0.0f;
-		m_unk0xfc.m_z = 0.0f;
+		m_unk0xfc.FUN_inline_Set(0.0f, 0.0f, 0.0f);
 	}
 	if (m_unk0x18c & 0x20000) {
-		m_unk0xfc = Add(m_unk0xfc, m_unk0x288);
+		AddTo(&m_unk0xfc, m_unk0x288);
 		m_unk0x18c &= ~0x20000;
 	}
 	if ((m_unk0x2a8 & 8) && m_unk0xc0.FUN_inline_LengthSq() < 0.1f) {
 		m_unk0xc0 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-		m_unk0xa8 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		sVec3& momentum = m_unk0xa8;
+		momentum = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	}
-	unsigned int flags = m_unk0x2a8 & ~4;
-	m_unk0x2a8 = flags;
+	m_unk0x2a8 &= ~4;
 	if (m_unk0x2fc != 0) {
 		m_unk0x2fc--;
 	}
-	if (flags & 3) {
+	if (m_unk0x2a8 & 3) {
 		m_unk0x2fc = 5;
-		m_unk0x2a8 = flags | 4;
+		m_unk0x2a8 |= 4;
 	}
 	m_unk0x2a8 &= ~3;
 	if (m_unk0x300 != 0) {
@@ -377,11 +391,10 @@ int cSkelMobile::VTable0x20()
 	}
 	m_unk0x2f0 = g_unk0x5790d4 + m_unk0x2f0;
 	float t = m_unk0x2f0;
-	if (1.0f < t) {
+	if (t > 1.0f) {
 		t = 1.0f;
 	}
-	sVec3 up = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
-	m_unk0x2c4.FUN_004a4ce0(up, m_unk0x2d0, t);
+	m_unk0x2c4.FUN_004a4ce0(sSkelVec3C(0.0f, 1.0f, 0.0f), m_unk0x2d0, t);
 	m_unk0x300 = 0;
 	return FUN_004a67b0();
 }
