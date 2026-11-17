@@ -35,6 +35,13 @@ cUnk0x4d7bc0::cUnk0x4d7bc0(int p_source)
 	FUN_inline_UpdateBounds();
 }
 
+// m_unk0x88 seen as the two bitfields the original writes separately in the constructor (the cleared
+// `fixed` bit is still tested in the inlined priority update). Lead: make the member itself this pair.
+struct sBodyBits {
+	unsigned int m_index : 31;
+	unsigned int m_fixed : 1;
+};
+
 // FUNCTION: LEGORACERS2 0x4d7eb0
 cUnk0x4d7eb0::cUnk0x4d7eb0(cUnk0x4d7bc0* p_model, cUnk0x54* p_owner)
 	: m_model(p_model), m_unk0x38(0), m_unk0x3c(this)
@@ -43,7 +50,8 @@ cUnk0x4d7eb0::cUnk0x4d7eb0(cUnk0x4d7bc0* p_model, cUnk0x54* p_owner)
 	if (m_model) {
 		m_children = m_model->m_unk0x38.FUN_004fa7f0(this, &m_numChildren);
 		m_parent = 0;
-		m_unk0x88 = 0;
+		((sBodyBits*) &m_unk0x88)->m_index = 0;
+		((sBodyBits*) &m_unk0x88)->m_fixed = 0;
 		FUN_inline_UpdatePriority();
 	}
 }
