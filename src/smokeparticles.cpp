@@ -191,7 +191,7 @@ int cSmokeParticles::FUN_00470430(sVec3* p_pos, float p_life, unsigned int p_col
 	sVec3* offset = g_unk0x55449c->m_unk0x5c->FUN_0047b400(3.0f);
 	sVec3 v = *offset;
 	v.m_y = v.m_y + 0.01f;
-	sVec3* dst = &node->m_unk0x00;
+	sVec3* dst = &node->m_unk0x00; // match-only
 	*dst = v;
 
 	sSmokeNodeState* state = (sSmokeNodeState*) &node->m_unk0x4c;

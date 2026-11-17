@@ -479,7 +479,7 @@ void cWaterCourse::VTable0x34(int p_unused)
 	}
 
 	seg = m_segments;
-	sWaterSegment* base = seg;
+	sWaterSegment* base = seg; // match-only: second induction pointer for the fields
 	for (i = 0; i < m_desc.m_numPoints; i++, seg++) {
 		if (!FUN_inline_SphereVisible(&base[i].m_centre, base[i].m_radius)) {
 			continue;

@@ -743,7 +743,7 @@ void cMiniFig::FUN_00450070(float p_time)
 	m_unk0x138 = p_time + m_unk0x138;
 	if (m_unk0x138 <= 0.25f) {
 		float blend = m_unk0x138 * g_unkInvQuarter;
-		float weight;
+		float weight; // match-only: the weight passes through a stack slot
 		if (m_unk0x144 == 1) {
 			weight = blend;
 			anim->FUN_004c5720(weight);

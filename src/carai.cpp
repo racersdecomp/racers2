@@ -1231,6 +1231,7 @@ void cCarAIObject::FUN_00457260()
 
 		sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
 		sVec3 right;
+		// match-only: float locals give the fld / fstp column copy (S28)
 		float rightx = matrix->m_m[0][2];
 		right.m_x = rightx;
 		float righty = matrix->m_m[1][2];
