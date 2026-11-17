@@ -88,8 +88,14 @@ def main():
             names[ad] = e["name"]
             if e.get("library"):
                 lib.add(ad)
+    for fn in ("library_functions.csv", "library_functions_strmbase.csv", "library_functions_xiph.csv"):
+        p = os.path.join(SHARED, "notes", fn)
+        if os.path.exists(p):
+            with open(p) as f:
+                for r in csv.DictReader(f):
+                    lib.add(int(r["address"], 16))
     units = {}
-    ann = re.compile(r"^//\s*(FUNCTION|STUB|SYNTHETIC|LIBRARY|VTABLE): LEGORACERS2 (0x[0-9a-fA-F]+)")
+    ann =re.compile(r"^//\s*(FUNCTION|STUB|SYNTHETIC|LIBRARY|VTABLE): LEGORACERS2 (0x[0-9a-fA-F]+)")
     vt_units = {}
     for fn in os.listdir(a.src):
         if not fn.endswith((".cpp", ".h")):

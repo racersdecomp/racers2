@@ -251,6 +251,16 @@ class M:
         for a2, f in self.X.items():
             for v in f["vtables"]:
                 xref[v].add(a2)
+        # factory registrations: a PC static initialiser that references the class-name string and the
+        # factory's vtable  <->  PS2 cRegister<Name>
+        nref = collections.Counter(v for a2, f in self.X.items() if f["name"].startswith("$") for v in set(f["vtables"]))
+        factory_x = collections.defaultdict(set)
+        for a2, f in self.X.items():
+            if f["name"].startswith("$") and f["strings"]:
+                for s in f["strings"]:
+                    for v in f["vtables"]:
+                        if nref[v] <= 2:
+                            factory_x[s.lower()].add(v)
         cand = []
         for cls, v in self.pvt.items():
             slots = v["slots"][2:]
@@ -271,7 +281,12 @@ class M:
                 ux = {self.unit_of(a2) for a2 in xref.get(xa, ())}
                 fu = self.file_unit.get(v["file"])
                 uni = 1 if fu is not None and fu in ux else 0
-                score = agree + 3 * rf + 2 * uni - 2 * dis
+                fac = 0
+                if cls.startswith("cRegister"):
+                    k = cls[len("cRegister"):].lower()
+                    if xa in factory_x.get(k, ()) or xa in factory_x.get("c" + k, ()):
+                        fac = 1
+                score = agree + 3 * rf + 2 * uni - 2 * dis + 6 * fac
                 if score > 0:
                     cand.append((score, cls, xa, agree, rf, uni, dis))
         cand.sort(reverse=True)
@@ -511,6 +526,7 @@ def main():
     ap.add_argument("--out", default="build/ps1/matches.json")
     ap.add_argument("--holdout", type=float, default=0.0)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args()
     m, log = run(a)
     for l in log:
@@ -525,6 +541,9 @@ def main():
                 res["unrecovered"] += 1
             else:
                 res[(fin[p][3], fin[p][0] == x)] += 1
+                if fin[p][0] != x and a.verbose:
+                    print("  WRONG %x %s -> %x %s (true %x %s) %s" % (p, m.P[p]["name"][:50], fin[p][0],
+                          m.X[fin[p][0]]["name"][:40], x, m.X[x]["name"][:40], fin[p][1:]))
         print("holdout:", sorted(res.items(), key=str))
         return
     out = dict(pairs=[dict(ps2=p, pc=x, stage=st, ev=ev, band=b, sim=s)
