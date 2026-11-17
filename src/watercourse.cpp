@@ -5,6 +5,7 @@
 #include "camera.h"
 #include "generalmobile.h"
 #include "memmanager.h"
+#include "overlay.h" // sVec2
 #include <math.h>
 #include <string.h>
 
@@ -110,12 +111,97 @@ cWaterCourse::cWaterCourse(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_grid = (1 << (m_desc.m_detail + 2)) + 1;
 }
 
+// Mesh set-up accessors. The original reloads the mesh pointer for every field, narrows int arguments at the
+// store and adds layers through a pointer to the layer block: inline members of the mesh, used by value here.
+static inline void FUN_inline_SetVertices(sModelMesh* p_mesh, cVertexBufferView* p_vertices)
+{
+	p_mesh->m_unk0x0c = p_vertices;
+}
+
+static inline void FUN_inline_SetIndices(sModelMesh* p_mesh, cIndexBufferView* p_indices)
+{
+	p_mesh->m_unk0x10 = p_indices;
+}
+
+static inline void FUN_inline_SetNumPrims(sModelMesh* p_mesh, int p_count)
+{
+	p_mesh->m_unk0x00 = (short) p_count;
+}
+
+static inline void FUN_inline_SetNumVertices(sModelMesh* p_mesh, int p_count)
+{
+	p_mesh->m_unk0x02 = (short) p_count;
+}
+
+static inline void FUN_inline_SetMaterial(sModelMesh* p_mesh, int p_material)
+{
+	p_mesh->m_unk0x04 = (short) p_material;
+}
+
+static inline void FUN_inline_SetFlag(sModelMesh* p_mesh, int p_flag)
+{
+	p_mesh->m_unk0x06 |= p_flag;
+}
+
+static inline void FUN_inline_ResetLayers(sModelMeshLayers* p_layers, unsigned char p_unk)
+{
+	p_layers->m_mask = 0;
+	p_layers->m_count = 0;
+	p_layers->m_unk0x07 = p_unk;
+}
+
+static inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
+{
+	if (p_layers->m_count < 4) {
+		sUnk0x08* layer = &p_layers->m_layers[p_layers->m_count++];
+		layer->m_unk0x00 = p_id;
+		layer->m_unk0x04.m_unk0x00 = p_texture;
+		layer->m_unk0x04.m_unk0x02 = p_a;
+		layer->m_unk0x04.m_unk0x03 = p_b;
+		p_layers->m_mask |= 1 << p_id;
+	}
+}
+
+// Segment set-up accessors (inline members of the segment in the original, by the float argument temporaries).
+static inline void FUN_inline_SetHeights(sWaterSegment* p_seg, float* p_heights)
+{
+	p_seg->m_heights = p_heights;
+}
+
+static inline void FUN_inline_SetVertices(sWaterSegment* p_seg, cWaterVertexBuffer* p_vertices)
+{
+	p_seg->m_vertices = p_vertices;
+}
+
+static inline void FUN_inline_SetOrigin(sWaterSegment* p_seg, const sVec2& p_uv)
+{
+	*(sVec2*) &p_seg->m_u1 = p_uv;
+	*(sVec2*) &p_seg->m_u0 = p_uv;
+}
+
+static inline void FUN_inline_SetExtent(sWaterSegment* p_seg, const sVec2& p_extent)
+{
+	*(sVec2*) &p_seg->m_extentU = p_extent;
+}
+
+static inline const sVec2& FUN_inline_GetExtent(const sWaterSegment* p_seg)
+{
+	return *(const sVec2*) &p_seg->m_extentU;
+}
+
+static inline void FUN_inline_SetGrid(sWaterSegment* p_seg, int p_grid)
+{
+	p_seg->m_grid = p_grid;
+	p_seg->m_built = 0;
+}
+
 // FUNCTION: LEGORACERS2 0x500580
 void cWaterCourse::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
 
 	int count = m_desc.m_numPoints;
+	int i;
 	m_texture1 = -1;
 	m_texture0 = -1;
 	m_frame = 0;
@@ -133,27 +219,19 @@ void cWaterCourse::FUN_004a2f10()
 	// The curve itself: one vertex per control point, drawn in the development build.
 	m_pathMesh = new sModelMesh;
 	int segCount = m_desc.m_numPoints - 1;
+	int numIndices = segCount * 3;
 	cWaterVertexBuffer* pathVertices = g_waterRenderer->VTable0x44(0xb, m_desc.m_numPoints, 1, 1);
-	cWaterIndexBuffer* pathIndices = g_waterRenderer->VTable0x100(0, segCount * 3);
-	m_pathMesh->m_unk0x0c = (cVertexBufferView*) pathVertices;
-	m_pathMesh->m_unk0x10 = pathIndices;
-	m_pathMesh->m_unk0x00 = (short) segCount;
-	m_pathMesh->m_unk0x02 = (short) m_desc.m_numPoints;
-	m_pathMesh->m_unk0x04 = (short) m_material;
-	m_pathMesh->m_layers.m_mask = 0;
-	m_pathMesh->m_layers.m_count = 0;
-	m_pathMesh->m_layers.m_unk0x07 = 1;
-	{
-		sUnk0x08 layer;
-		layer.m_unk0x00 = 0;
-		layer.m_unk0x04.m_unk0x00 = (short) m_texture0;
-		layer.m_unk0x04.m_unk0x02 = 0;
-		layer.m_unk0x04.m_unk0x03 = 3;
-		m_pathMesh->m_layers.FUN_inline_Add(layer);
-	}
+	cWaterIndexBuffer* pathIndices = g_waterRenderer->VTable0x100(0, numIndices);
+	FUN_inline_SetVertices(m_pathMesh, (cVertexBufferView*) pathVertices);
+	FUN_inline_SetIndices(m_pathMesh, pathIndices);
+	FUN_inline_SetNumPrims(m_pathMesh, segCount);
+	FUN_inline_SetNumVertices(m_pathMesh, m_desc.m_numPoints);
+	FUN_inline_SetMaterial(m_pathMesh, m_material);
+	FUN_inline_ResetLayers(&m_pathMesh->m_layers, 1);
+	FUN_inline_AddLayer(&m_pathMesh->m_layers, 0, m_texture0, 0, 3);
 
 	if (pathVertices->VTable0x04(0, 0, 1, 0) == 1) {
-		for (int i = 0; i < m_desc.m_numPoints; i++) {
+		for (i = 0; i < m_desc.m_numPoints; i++) {
 			pathVertices->VTable0x74(i, (const sVec3*) &m_desc.m_points[i]);
 			sVec3 normal;
 			normal.FUN_inline_Set(0.0f, 0.0f, -1.0f);
@@ -168,25 +246,23 @@ void cWaterCourse::FUN_004a2f10()
 	}
 
 	if (pathIndices->VTable0x04(0, 0, 1) == 1) {
-		int size = segCount * 6;
-		short* temp = (short*) cMemManager::GetInstance()->FUN_004a40d0(size, "Temp indices");
+		short* temp = (short*) cMemManager::GetInstance()->FUN_004a40d0(numIndices * 2, "Temp indices");
 		short* p = temp;
 		for (int i = 0; i < segCount; i++) {
-			p[0] = (short) i;
-			p[1] = (short) (i + 1);
-			p[2] = (short) (i + 1);
-			p += 3;
+			*p++ = (short) i;
+			*p++ = (short) (i + 1);
+			*p++ = (short) (i + 1);
 		}
 
-		FUN_inline_Memcpy(pathIndices->m_unk0x14, temp, size);
-		pathIndices->m_unk0x14 = (short*) ((char*) pathIndices->m_unk0x14 + size);
+		FUN_inline_Memcpy(pathIndices->m_unk0x14, temp, numIndices * 2);
+		pathIndices->m_unk0x14 = (short*) ((char*) pathIndices->m_unk0x14 + numIndices * 2);
 		cMemManager::GetInstance()->Free(temp);
 		pathIndices->VTable0x08(1, 1);
 	}
 
-	((unsigned char*) &m_pathMesh->m_unk0x06)[0] |= 4;
-	((unsigned char*) &m_pathMesh->m_unk0x06)[0] |= 2;
-	((unsigned char*) &m_pathMesh->m_unk0x06)[0] |= 0x20;
+	FUN_inline_SetFlag(m_pathMesh, 4);
+	FUN_inline_SetFlag(m_pathMesh, 2);
+	FUN_inline_SetFlag(m_pathMesh, 0x20);
 	g_waterRenderer->VTable0x48(m_pathMesh);
 
 	// The mesh every segment is drawn through: it shares one index buffer for the grid, the
@@ -195,74 +271,52 @@ void cWaterCourse::FUN_004a2f10()
 	int grid = m_grid;
 	int indexCount = (grid * 2 + 1) * (grid - 1);
 	int vertexCount = grid * grid;
+	int primCount = indexCount - 2;
 	cWaterIndexBuffer* gridIndices = g_waterRenderer->VTable0x100(1, indexCount);
 	if (gridIndices->VTable0x04(0, 0, 1) == 1) {
 		gridIndices->FUN_004bdf80(m_grid, m_grid);
 		gridIndices->VTable0x08(1, 1);
 	}
 
-	m_gridMesh->m_unk0x10 = gridIndices;
-	m_gridMesh->m_unk0x00 = (short) (indexCount - 2);
-	m_gridMesh->m_unk0x02 = (short) vertexCount;
-	m_gridMesh->m_unk0x04 = (short) m_material;
-	m_gridMesh->m_layers.m_mask = 0;
-	m_gridMesh->m_layers.m_count = 0;
-	m_gridMesh->m_layers.m_unk0x07 = 2;
-	{
-		sUnk0x08 layer;
-		layer.m_unk0x00 = 0;
-		layer.m_unk0x04.m_unk0x00 = (short) m_texture0;
-		layer.m_unk0x04.m_unk0x02 = 0;
-		layer.m_unk0x04.m_unk0x03 = 3;
-		m_gridMesh->m_layers.FUN_inline_Add(layer);
-	}
-
+	FUN_inline_SetIndices(m_gridMesh, gridIndices);
+	FUN_inline_SetNumPrims(m_gridMesh, primCount);
+	FUN_inline_SetNumVertices(m_gridMesh, vertexCount);
+	FUN_inline_SetMaterial(m_gridMesh, m_material);
+	FUN_inline_ResetLayers(&m_gridMesh->m_layers, 2);
+	FUN_inline_AddLayer(&m_gridMesh->m_layers, 0, m_texture0, 0, 3);
 	if (m_texture1 != -1) {
-		sUnk0x08 layer;
-		layer.m_unk0x00 = 4;
-		layer.m_unk0x04.m_unk0x00 = (short) m_texture1;
-		layer.m_unk0x04.m_unk0x02 = 1;
-		layer.m_unk0x04.m_unk0x03 = 3;
-		m_gridMesh->m_layers.FUN_inline_Add(layer);
+		FUN_inline_AddLayer(&m_gridMesh->m_layers, 4, m_texture1, 1, 3);
 	}
 
 	// One grid per curve segment.
-	float u = 0.0f;
-	float v = 0.0f;
+	sVec2 uv(0.0f, 0.0f);
 	float prevT = 0.0f;
-	for (int i = 0; i < m_desc.m_numPoints; i++) {
+	for (i = 0; i < m_desc.m_numPoints; i++) {
 		sWaterSegment* seg = &m_segments[i];
-		seg->m_heights = (float*) cMemManager::GetInstance()->Alloc(m_grid * 4, "Water course grid heights");
+		cMemManager* mm = cMemManager::GetInstance();
+		FUN_inline_SetHeights(seg, (float*) mm->Alloc(m_grid * 4, "Water course grid heights"));
 		cWaterVertexBuffer* vb = g_waterRenderer->VTable0x44(0xb, vertexCount, 2, 1);
-		seg->m_vertices = vb;
-		seg->m_u1 = u;
-		seg->m_u0 = u;
-		seg->m_v1 = v;
-		seg->m_v0 = v;
-		seg->m_extentU = 0.0f;
-		seg->m_extentV = m_desc.m_points[i].m_length;
+		FUN_inline_SetVertices(seg, vb);
+		FUN_inline_SetOrigin(seg, uv);
+		FUN_inline_SetExtent(seg, sVec2(0.0f, m_desc.m_points[i].m_length));
 
-		float step = ((1.0f / (float) m_desc.m_numPoints) * (float) (i + 1) - prevT) / (float) (m_grid - 1);
 		float t = prevT;
+		float step = ((1.0f / (float) m_desc.m_numPoints) * (float) (i + 1) - prevT) / (float) (m_grid - 1);
 		if (vb->VTable0x04(0, 0, 1, 0) == 1) {
 			vb->VTable0x4c(0);
 			for (int row = 0; row < m_grid; row++) {
 				sVec3 edges[2];
 				FUN_00501580(t, edges);
-				float k = 1.0f / (float) (m_grid - 1);
-				sVec3 delta;
-				delta.m_x = (edges[1].m_x - edges[0].m_x) * k;
-				delta.m_y = (edges[1].m_y - edges[0].m_y) * k;
-				delta.m_z = (edges[1].m_z - edges[0].m_z) * k;
+				sVec3 delta = edges[1];
+				delta -= edges[0];
+				delta *= 1.0f / (float) (m_grid - 1);
 				for (int col = 0; col < m_grid; col++) {
 					vb->VTable0x78(&edges[0]);
 					sVec3 normal;
 					normal.FUN_inline_Set(0.0f, 1.0f, 0.0f);
 					vb->VTable0x80(&normal);
 					vb->VTable0x50();
-					edges[0].m_x = delta.m_x + edges[0].m_x;
-					edges[0].m_y = delta.m_y + edges[0].m_y;
-					edges[0].m_z = delta.m_z + edges[0].m_z;
+					edges[0] += delta;
 				}
 
 				prevT = t;
@@ -272,15 +326,13 @@ void cWaterCourse::FUN_004a2f10()
 			vb->VTable0x08(1);
 		}
 
-		u = u + seg->m_extentU;
-		v = v + seg->m_extentV;
-		seg->m_grid = m_grid;
-		seg->m_built = 0;
+		uv += FUN_inline_GetExtent(seg);
+		FUN_inline_SetGrid(seg, m_grid);
 		seg->FUN_00501880(&m_desc.m_origin);
 		seg->FUN_00500f30(1, i, 0, m_desc.m_rippleBuild * 0.05f);
 	}
 
-	m_gridMesh->m_unk0x0c = (cVertexBufferView*) m_segments[0].m_vertices;
+	FUN_inline_SetVertices(m_gridMesh, (cVertexBufferView*) m_segments[0].m_vertices);
 	g_waterRenderer->VTable0x48(m_gridMesh);
 }
 
@@ -451,42 +503,67 @@ void cWaterCourse::FUN_004aa790()
 	g_renderer->m_unk0x7c->VTable0x00(5, 0, (sModelMesh*) this, (sub->m_unk0x1c - 2) << sub->m_unk0x14);
 }
 
+// Quaternion from a vector part and w (the original builds the identity rotation from a zero vector).
+struct sQuatV : public sQuat {
+	sQuatV(const sVec3& p_v, float p_w)
+	{
+		*(sVec3*) this = p_v;
+		m_w = p_w;
+	}
+};
+
+inline int FUN_inline_SphereVisible(const sVec3* p_centre, float p_radius)
+{
+	return g_unk0x679ef0->m_unk0x270[0].FUN_004aa730(p_centre, p_radius);
+}
+
 // FUNCTION: LEGORACERS2 0x501270
 void cWaterCourse::VTable0x34(int p_unused)
 {
 	cUnk0x67bafc* map = g_unk0x67bafc;
 	float amplitude = m_desc.m_rippleScale * 0.1f;
+	int i;
+	sWaterSegment* seg;
 	if (map && m_segments[0].m_cell == -1) {
-		for (int i = 0; i < m_desc.m_numPoints; i++) {
-			sWaterSegment* seg = &m_segments[i];
+		for (i = 0, seg = m_segments; i < m_desc.m_numPoints; i++, seg++) {
 			((cUnk0x4d40a0*) map)->FUN_004d40a0(&seg->m_centre, seg->m_radius, (unsigned char*) &seg->m_cell);
 		}
 	}
 
-	sWaterSegment* seg = m_segments;
-	for (int i = 0; i < m_desc.m_numPoints; i++, seg++) {
-		if (g_unk0x679ef0->m_unk0x270[0].FUN_004aa730(&seg->m_centre, seg->m_radius) &&
-			(!map || seg->m_cell < 0 ||
-			 ((map->m_unk0xb0[seg->m_cell].m_cells[seg->m_offset] >> seg->m_shift) & 3) != 2)) {
+	seg = m_segments;
+	sWaterSegment* base = seg; // match-only: second induction pointer for the fields
+	for (i = 0; i < m_desc.m_numPoints; i++, seg++) {
+		if (!FUN_inline_SphereVisible(&base[i].m_centre, base[i].m_radius)) {
+			continue;
+		}
+
+		if (map) {
+			int cell = base[i].m_cell;
+			if (cell >= 0 && ((map->m_unk0xb0[cell].m_cells[base[i].m_offset] >> base[i].m_shift) & 3) == 2) {
+				continue;
+			}
+		}
+
+		{
 			seg->FUN_00500f30(0, i, m_frame, amplitude);
 			m_gridMesh->m_unk0x0c = (cVertexBufferView*) seg->m_vertices;
-			sQuat rot;
-			rot.m_x = 0.0f;
-			rot.m_y = 0.0f;
-			rot.m_z = 0.0f;
-			rot.m_w = 1.0f;
-			g_waterRenderer->VTable0x2c(&rot, &seg->m_centre);
+			sVec3 zero;
+			zero.m_z = 0.0f;
+			zero.m_y = 0.0f;
+			zero.m_x = 0.0f;
+			sQuatV rot(zero, 1.0f);
+			g_waterRenderer->VTable0x2c(&rot, &base[i].m_centre);
 			g_waterRenderer->VTable0x4c(m_gridMesh);
 		}
 	}
 
 	m_gridMesh->m_unk0x0c = 0;
 	if (FUN_0049a760()->VTable0x14()) {
-		sQuat rot;
-		rot.m_x = 0.0f;
-		rot.m_y = 0.0f;
-		rot.m_z = 0.0f;
-		rot.m_w = 1.0f;
+		sVec3 zero;
+		zero.m_z = 0.0f;
+		zero.m_y = 0.0f;
+		zero.m_x = 0.0f;
+		sQuatV rot(zero, 1.0f);
 		g_waterRenderer->VTable0x2c(&rot, &m_desc.m_origin);
 		g_waterRenderer->VTable0x4c(m_pathMesh);
 	}

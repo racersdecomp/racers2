@@ -769,6 +769,12 @@ void cUnk0x549dfcView::FUN_004c1150(tMaterialCallback p_callback)
 	}
 }
 
+// Whether all four components of a material colour are zero.
+static inline int IsBlack(const sMaterialColourValue& p_c)
+{
+	return p_c.m_r == 0.0f && p_c.m_g == 0.0f && p_c.m_b == 0.0f && p_c.m_a == 0.0f;
+}
+
 // Fill the description from compact parameters: colour bytes (top four bits used), diffuse * 3,
 // specular * 0.75, emissive = ambient * scale (or the scale itself without an ambient colour),
 // power * 192.
@@ -800,17 +806,19 @@ void sMaterialInfo::FUN_004c11e0(sMaterialParams p_params)
 	m_power = p_params.m_power;
 	m_unk0x44 = p_params.m_opacity;
 	m_unk0x48 = p_params.m_blend;
-	m_specular.m_a = 0.0f;
-	m_ambient.m_a = 0.0f;
-	m_diffuse.m_a = 0.0f;
-	if (m_ambient.m_r == 0.0f && m_ambient.m_g == 0.0f && m_ambient.m_b == 0.0f && m_ambient.m_a == 0.0f) {
+	// match-only: integer stores keep the earlier (dead) float stores of these fields (inventory row)
+	*(int*) &m_specular.m_a = 0;
+	*(int*) &m_ambient.m_a = 0;
+	*(int*) &m_diffuse.m_a = 0;
+	if (IsBlack(m_ambient)) {
 		m_emissive.m_r = p_params.m_emissive;
 		m_emissive.m_g = p_params.m_emissive;
 		m_emissive.m_b = p_params.m_emissive;
 		m_emissive.m_a = p_params.m_emissive;
 	}
 	else {
-		m_emissive = m_ambient;
+		sMaterialColourValue* e = &m_emissive;
+		*e = m_ambient;
 		m_emissive.m_r = p_params.m_emissive * m_emissive.m_r;
 		m_emissive.m_g = p_params.m_emissive * m_emissive.m_g;
 		m_emissive.m_b = p_params.m_emissive * m_emissive.m_b;
@@ -825,7 +833,7 @@ void sMaterialInfo::FUN_004c11e0(sMaterialParams p_params)
 	m_specular.m_g *= 0.75f;
 	m_specular.m_b *= 0.75f;
 	m_power = p_params.m_power * 192.0f;
-	if (m_specular.m_r == 0.0f && m_specular.m_g == 0.0f && m_specular.m_b == 0.0f && m_specular.m_a == 0.0f) {
+	if (IsBlack(m_specular)) {
 		m_power = 0.0f;
 	}
 	if (p_params.m_opacity == 0.0f && p_params.m_blend == 1) {
