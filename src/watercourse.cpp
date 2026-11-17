@@ -58,9 +58,9 @@ struct sWaterColour : public sMaterialColourValue {
 };
 
 // FUNCTION: LEGORACERS2 0x500290
-sWaterCourseDesc::sWaterCourseDesc() : m_head(0, sName24("NoName"), sName24(g_unk0x553888))
+sWaterCourseDesc::sWaterCourseDesc()
+	: m_head(0, sName24("NoName"), sName24(g_unk0x553888)), m_origin(0.0f, 0.0f, 0.0f)
 {
-	m_origin.FUN_inline_Set(0.0f, 0.0f, 0.0f);
 	m_numPoints = 8;
 
 	sVec3C p(-15.0f, 0.0f, 0.0f);

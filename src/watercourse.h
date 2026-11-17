@@ -3,6 +3,7 @@
 
 #include "model.h"
 #include "objectlist.h"
+#include "camera.h" // sVec3C
 
 // Unit 0x500280 - 0x501b20: cWaterCourse, a ribbon of water that follows a Bezier curve. The
 // curve's control points are in the description; the ribbon is built as one grid per curve
@@ -155,7 +156,7 @@ struct sWaterCourseDesc {
 	sObjectDescHeader m_head;  // 0x000 flags 0, "NoName", no parent
 	sFileName m_texture0;      // 0x034 texture of layer 0 (empty = none)
 	sFileName m_texture1;      // 0x0b4 texture of layer 4 (empty = none)
-	sVec3 m_origin;            // 0x134 position of the course
+	sVec3C m_origin;           // 0x134 position of the course
 	sMaterialInfo m_material;  // 0x140 handed to the renderer to make the material; its blend
 	                           //       flag (0x188) nonzero = draw through the renderer's queue
 	float m_scrollSpeed0;      // 0x198 texture scroll speed, layer 0 (x 0.001 per frame)
