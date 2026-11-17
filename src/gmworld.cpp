@@ -220,9 +220,8 @@ void cGmWorld::FUN_0049b340(float p_from, float p_to)
 		cObject* object = *p;
 		int category = (int) object->m_type.m_id >> 8;
 
-		for (int j = i; j > 0 && category < ((int) p[-1]->m_type.m_id >> 8); j--) {
+		for (int j = i; j > 0 && category < ((int) p[-1]->m_type.m_id >> 8); j--, p--) {
 			*p = p[-1];
-			p--;
 		}
 
 		*p = object;

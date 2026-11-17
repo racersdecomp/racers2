@@ -482,7 +482,7 @@ void cUnk0x67bafc::FUN_004d3590(cTerrain2* p_terrain)
 	int ty;
 	int tx;
 	for (y = 0; y < m_height; y++) {
-		for (x = 0; x < m_width; x++) {
+		for (x = 0; x < m_width; x++, cell++) {
 			cell->m_centre.m_x = 2.1474836e+09f;
 			cell->m_centre.m_y = 2.1474836e+09f;
 			cell->m_centre.m_z = 2.1474836e+09f;
@@ -515,7 +515,6 @@ void cUnk0x67bafc::FUN_004d3590(cTerrain2* p_terrain)
 					}
 				}
 			}
-			cell++;
 		}
 	}
 
@@ -523,7 +522,7 @@ void cUnk0x67bafc::FUN_004d3590(cTerrain2* p_terrain)
 	for (level = 1; level < m_numLevels; level++) {
 		sOcclusionCell* dst = m_grid[level];
 		for (y = 0; y < (m_height >> level); y++) {
-			for (x = 0; x < (m_width >> level); x++) {
+			for (x = 0; x < (m_width >> level); x++, dst++) {
 				dst->m_centre.m_x = 2.1474836e+09f;
 				dst->m_centre.m_y = 2.1474836e+09f;
 				dst->m_centre.m_z = 2.1474836e+09f;
@@ -538,7 +537,6 @@ void cUnk0x67bafc::FUN_004d3590(cTerrain2* p_terrain)
 						FUN_inline_Max3(dst->m_half, src->m_half);
 					}
 				}
-				dst++;
 			}
 		}
 	}
@@ -750,7 +748,7 @@ int cUnk0x67bafc::FUN_004d40a0(sVec3* p_pos, float p_radius, unsigned char* p_ou
 			float minZ = pos.m_z - p_radius;
 			float maxZ = pos.m_z + p_radius;
 			float top = pos.m_y + p_radius;
-			for (level = 0; level < m_numLevels; level++) {
+			for (level = 0; level < m_numLevels; level++, cellX = cellX >> 1, cellZ = cellZ >> 1) {
 				sOcclusionCell* cell = (sOcclusionCell*) ((char*) m_grid[level] + ((cellZ << (m_log2Width - level)) + cellX) * 0x20);
 				sVec3 min;
 				min.m_x = cell->m_centre.m_x - cell->m_half.m_x;
@@ -769,9 +767,6 @@ int cUnk0x67bafc::FUN_004d40a0(sVec3* p_pos, float p_radius, unsigned char* p_ou
 					*(short*) (p_out + 2) = (short) (index >> 2);
 					return 1;
 				}
-
-				cellX = cellX >> 1;
-				cellZ = cellZ >> 1;
 			}
 		}
 	}
