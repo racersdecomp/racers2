@@ -602,18 +602,12 @@ int cMechAIObject::FUN_0045a8c0()
 
 	sVec3 perp;
 	sVec3 up;
-	perp.m_z = g_unk0x52f2f0 - tp.m_x;
 	up.m_x = 0.0f;
 	up.m_y = 1.0f;
 	up.m_z = 0.0f;
-	perp.m_x = tp.m_z - g_unk0x52f2f0;
-	perp.m_y = 0.0f;
+	perp.FUN_inline_Cross(up, tp);
 	perp.FUN_004a4c80();
-	float angle = c_pi * (1.0f / 180.0f);
-	angle = angle * g_unk50;
-	if ((perp.m_z * dir.m_z + perp.m_y * dir.m_y) + perp.m_x * dir.m_x < 0.0f) {
-		angle = -angle;
-	}
+	float angle = (perp.FUN_inline_Dot(dir) < 0.0f) ? -((c_pi * (1.0f / 180.0f)) * g_unk50) : (c_pi * (1.0f / 180.0f)) * g_unk50;
 
 	float scale = gap * 0.5f;
 	scale = scale + 0.5f;
@@ -621,9 +615,9 @@ int cMechAIObject::FUN_0045a8c0()
 	m_dir = dir;
 	m_state = 2;
 	m_unk0x2a8 = g_unk0x0210;
-	m_input.m_flags |= 1;
-	m_input.m_flags &= 0xfd;
-	m_input.m_flags &= 0xfb;
+	m_input.SetBit0(1);
+	m_input.SetBit1(0);
+	m_input.SetBit2(0);
 	if (m_speed > g_unk30) {
 		if (gap > 0.5f) {
 			m_input.m_flags &= 0xfe;
