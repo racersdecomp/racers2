@@ -1270,11 +1270,11 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 		}
 		stage = p_call->m_tex.FUN_004dede0(3);
 		int index;
-		if (stage == 0) {
-			index = -1;
+		if (stage != 0) {
+			index = stage->m_index;
 		}
 		else {
-			index = stage->m_index;
+			index = -1;
 		}
 		cTexture* texture = &m_textures[m_unk0x22cdc[index]];
 		float scaleU = 1.0f / (float) texture->m_width;

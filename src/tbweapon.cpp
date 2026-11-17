@@ -24,8 +24,7 @@ const float g_unk0x533e80 = 0.058823529f;
 const float g_unk0x533e84 = 0.058823529f;
 // GLOBAL: LEGORACERS2 0x533f40
 const float g_unk0x533f40 = 0.98f;
-// GLOBAL: LEGORACERS2 0x533f44
-const float g_unk0x533f44 = 0.03125f;
+// 0x533f44 (0.03125f) is a pooled literal shared with objectrender.cpp (0x4aa8e0): written as a literal (D2)
 
 // Angle steps of the sphere's grid (a sixteenth of a turn / half turn).
 // GLOBAL: LEGORACERS2 0x576f20
@@ -528,7 +527,7 @@ void cTBWeapon::FUN_0048f850(float p_radius, int p_mode)
 		// Wobble: every vertex is moved along its normal by an amount from a table of 8 steps
 		// rotated by the wave phase.
 		float shrink;
-		float step = (shrink = p_radius * 0.0625f) * g_unk0x533f44; // match-only: the assignment inside keeps the value on the FPU
+		float step = (shrink = p_radius * 0.0625f) * 0.03125f; // match-only: the assignment inside keeps the value on the FPU
 		int phase = m_wavePhase;
 		i = 0;
 		do {

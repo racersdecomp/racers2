@@ -144,7 +144,7 @@ int sFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int
 	int ok;
 	int i;
 	int n;
-	unsigned char charmap[0x100];
+	unsigned char charmap[0x101]; // one entry past the 256 codes: the original frame is 0x180 (b95)
 	sFontSurface surf;
 	sFontTga image;
 
@@ -300,19 +300,10 @@ int sFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int
 		}
 
 		int h2 = cellH - 2;
-		if (h2 > 0) {
-			int rows = h2;
-			int row = lastRow;
-			int dstRow = cursorY + 1;
-			int copyBytes = (cellW - 2) * bytes;
-			do {
-				unsigned char* from = src + (image.m_width * row + first) * bytes;
-				unsigned char* to = bitmap + ((dstRow * m_texSize + cursorX + 1) * bytes);
-				MemCopy(to, from, copyBytes);
-				dstRow++;
-				row--;
-				rows--;
-			} while (rows != 0);
+		for (int k = 0; k < h2; k++) {
+			unsigned char* from = src + (image.m_width * (lastRow - k) + first) * bytes;
+			unsigned char* to = bitmap + (((cursorY + 1 + k) * m_texSize + cursorX + 1) * bytes);
+			MemCopy(to, from, (cellW - 2) * bytes);
 		}
 
 		glyph->m_texture = tex;
@@ -373,13 +364,15 @@ int sFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int
 	m_unk0x24 = 0.0f;
 	m_unk0x28 = (float) (maxCell - 2) * 0.25f;
 
-	for (i = 0; i < 10; i++) {
-		unsigned char c = charmap[0x30 + i];
-		if (c != 0xff) {
-			if (m_unk0x24 < m_glyphs[c].m_w) {
-				m_unk0x24 = m_glyphs[c].m_w;
+	unsigned char* digit = &charmap[0x30];
+	for (i = 10; i != 0; i--) {
+		if (*digit != 0xff) {
+			float w = m_glyphs[*digit].m_w;
+			if (w > m_unk0x24) {
+				m_unk0x24 = w;
 			}
 		}
+		digit++;
 	}
 
 	MemCopy(m_charmap, charmap, 0x100);

@@ -482,18 +482,21 @@ cObject* cObjectList::FUN_004ab220(int p_index)
 	for (unsigned int i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];
 
-		if ((int) (object->m_type.m_id & 0xffffff00) >= 0x300) {
-			if ((object->m_type.m_id & 0xffffff00) != 0x300) {
-				break;
+		// match-only: volatile keeps the original's second read of the type id (as 0x4ab1c0)
+		if ((int) (*(volatile unsigned int*) &object->m_type.m_id & 0xffffff00) < 0x300) {
+			continue;
+		}
+
+		if ((int) (*(volatile unsigned int*) &object->m_type.m_id & 0xffffff00) != 0x300) {
+			break;
+		}
+
+		if (!(object->m_flags & 1) && ((sUnk0x1cc*) object)->m_unk0x1cc) {
+			if (n == p_index) {
+				return object;
 			}
 
-			if (!(object->m_flags & 1) && ((sUnk0x1cc*) object)->m_unk0x1cc) {
-				if (n == p_index) {
-					return object;
-				}
-
-				n++;
-			}
+			n++;
 		}
 	}
 

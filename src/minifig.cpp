@@ -821,7 +821,7 @@ void cMiniFig::FUN_004503e0()
 // GLOBAL: LEGORACERS2 0x531c8c
 const float g_unk0x531c8c = -0.4f;
 
-// GLOBAL: LEGORACERS2 0x531c38
+// match-only: unused since 0x4504a0 takes the literal; kept for the unit's symbol count (G10 tie in 0x450e70)
 const float g_unk0x531c38 = 0.16f;
 
 // FUNCTION: LEGORACERS2 0x4504a0
@@ -829,8 +829,7 @@ void cMiniFig::FUN_004504a0(float p_time)
 {
 	sVec3 v;
 	FUN_inline_MiniFigWorld()->m_unk0x6c->FUN_0046a100(&v);
-	float y = v.m_y;
-	v.m_y = y + g_unk0x531c38;
+	v += sVec3C(0.0f, 0.16f, 0.0f);
 	v.m_z -= 0.1f;
 	m_unk0x64->FUN_inline_Body()->SetPos(&v);
 	FUN_0044f920();

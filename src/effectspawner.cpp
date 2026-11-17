@@ -272,9 +272,11 @@ void cFxHost::Body0x3c(int p_a, int p_b)
 {
 	sContact* contact = (sContact*) p_a;
 	void* self = (void*) cObject::m_unk0x54;
-	void* other = contact->m_shapeA;
-	if (other == self) {
+	void* other;
+	if (contact->m_shapeA == self) {
 		other = contact->m_shapeB;
+	} else {
+		other = contact->m_shapeA;
 	}
 
 	if (((cFxShapeView*) other)->VTable0x00(0) == 0) {

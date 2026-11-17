@@ -164,9 +164,9 @@ void cFireWork::FUN_00474db0(sVec3 p_pos)
 		node->m_delay = g_unk0x5790d4;
 		node->m_flag = 0;
 		node->m_pos = p_pos;
-		node->m_vel = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		node->m_state = 1;
 		node->m_size = 0.15f;
+		node->m_vel = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	}
 }
 
@@ -637,8 +637,9 @@ void cUnk0x475a50::FUN_00475b40(sVec3* p_pos, float p_delay)
 // FUNCTION: LEGORACERS2 0x475b80
 void cUnk0x475a50::FUN_00475b80(int p_enable)
 {
+	cFireWork** p = m_fireworks;
 	m_enabled = p_enable;
-	for (int i = 0; i < 4; i++) {
-		m_fireworks[i]->m_state = p_enable != 0;
+	for (int i = 0; i < 4; i++, p++) {
+		(*p)->m_state = p_enable != 0;
 	}
 }
