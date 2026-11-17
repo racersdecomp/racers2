@@ -912,24 +912,37 @@ void cGameManager::FUN_004091e0()
 	}
 }
 
+// The camera description built in one expression: the rotation and position temporaries are alive
+// together (separate slots in the original) and the bits go through setters (separate and / or).
+struct sGmCameraDescC : public sGmCameraDesc {
+	sGmCameraDescC(const sObjectDescHeader& p_head, const sViewport& p_view, const sQuat& p_rot, const sVec3& p_pos)
+	{
+		*(sObjectDescHeader*) m_head = p_head;
+		m_rot = p_rot;
+		m_viewport[0] = p_view.m_x;
+		m_viewport[1] = p_view.m_y;
+		m_viewport[2] = p_view.m_width;
+		m_viewport[3] = p_view.m_height;
+		m_pos = p_pos;
+	}
+
+	void SetCamera(int p_v) { m_bits.m_camera = p_v; }
+	void SetB3(int p_v) { m_bits.m_b3 = p_v; }
+	void SetB4(int p_v) { m_bits.m_b4 = p_v; }
+	void SetB56(int p_v) { m_bits.m_b56 = p_v; }
+	void SetB7(int p_v) { m_bits.m_b7 = p_v; }
+};
+
 // FUNCTION: LEGORACERS2 0x408a10
 void cGameManager::FUN_00408a10(int p_index, const sViewport& p_viewport, int p_a, int p_flag)
 {
 	sObjectDescHeader head(0, sName24("NoName"), sName24(g_unk0x553888));
-	sGmCameraDesc desc;
-
-	*(sObjectDescHeader*) desc.m_head = head;
-	desc.m_rot = sQuatC(0.0f, 0.0f, 0.0f, 1.0f);
-	desc.m_viewport[0] = p_viewport.m_x;
-	desc.m_bits.m_camera = p_index;
-	desc.m_viewport[1] = p_viewport.m_y;
-	desc.m_bits.m_b3 = 0;
-	desc.m_viewport[2] = p_viewport.m_width;
-	desc.m_bits.m_b4 = 0;
-	desc.m_viewport[3] = p_viewport.m_height;
-	desc.m_bits.m_b56 = 0;
-	desc.m_pos = sVec3C(0.0f, 0.0f, 0.0f);
-	desc.m_bits.m_b7 = 1;
+	sGmCameraDescC desc(head, p_viewport, sQuatC(0.0f, 0.0f, 0.0f, 1.0f), sVec3C(0.0f, 0.0f, 0.0f));
+	desc.SetCamera(p_index);
+	desc.SetB3(0);
+	desc.SetB4(0);
+	desc.SetB56(0);
+	desc.SetB7(1);
 	desc.m_unk0x64 = 0.01f;
 
 	cCamera* camera = new cCamera((sCameraDesc*) &desc);

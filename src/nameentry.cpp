@@ -571,12 +571,11 @@ void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 		return;
 	}
 
-	int key = 0;
-	while (!pad->VTable0x04(key)) {
-		key++;
-		if (key >= 0x100) {
-			m_lastKey = -1;
-			return;
+	int key = -1;
+	for (int i = 0; i < 0x100; i++) {
+		if (pad->VTable0x04(i)) {
+			key = i;
+			break;
 		}
 	}
 
@@ -644,8 +643,8 @@ void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 		break;
 	}
 
-	int row;
-	int col;
+	int row = -1;
+	int col = -1;
 	if (digit == -1) {
 		sCtlPair pair;
 		pair.m_kind = 0;
@@ -670,24 +669,16 @@ void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 			}
 		}
 
-		if (m_rows < 0) {
-			return;
-		}
-		row = 0;
-		for (;;) {
-			col = 0;
-			for (;;) {
-				if (m_grid[row][col] == (wchar_t) (ch + shift)) {
-					goto found;
-				}
-				col++;
-				if (col >= 10) {
+		wchar_t c = ch + shift;
+		for (int r = 0; r <= m_rows; r++) {
+			for (col = 0; col < 10; col++) {
+				if (m_grid[r][col] == c) {
 					break;
 				}
 			}
-			row++;
-			if (row > m_rows) {
-				return;
+			if (col < 10) {
+				row = r;
+				break;
 			}
 		}
 	}
