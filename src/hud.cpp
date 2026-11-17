@@ -1452,12 +1452,15 @@ static inline cMobileBody* FUN_inline_Mobile(void* p_object)
 	return (cMobileBody*) ((char*) p_object + 0x58);
 }
 
-// Sets column p_c of a matrix (by-value floats: the copies go through the FPU).
-static inline void FUN_inline_SetColumn(sMatrix33& p_m, int p_c, float p_x, float p_y, float p_z)
+// Sets column p_c of a matrix from a vector (the copies go through float locals, i.e. the FPU).
+static inline void FUN_inline_SetColumn(sMatrix33& p_m, int p_c, const sVec3& p_v)
 {
-	p_m.m_m[0][p_c] = p_x;
-	p_m.m_m[1][p_c] = p_y;
-	p_m.m_m[2][p_c] = p_z;
+	float x = p_v.m_x;
+	float y = p_v.m_y;
+	float z = p_v.m_z;
+	p_m.m_m[0][p_c] = x;
+	p_m.m_m[1][p_c] = y;
+	p_m.m_m[2][p_c] = z;
 }
 
 // Length from three by-value components (b16 length idiom).
@@ -1714,9 +1717,9 @@ void cHud::FUN_004310a0(float p_time)
 	}
 
 	sMatrix33 orientation;
-	FUN_inline_SetColumn(orientation, 0, right.m_x, right.m_y, right.m_z);
-	FUN_inline_SetColumn(orientation, 1, up.m_x, up.m_y, up.m_z);
-	FUN_inline_SetColumn(orientation, 2, forward.m_x, forward.m_y, forward.m_z);
+	FUN_inline_SetColumn(orientation, 0, right);
+	FUN_inline_SetColumn(orientation, 1, up);
+	FUN_inline_SetColumn(orientation, 2, forward);
 	sQuat rotation;
 	rotation.FUN_004a55f0(orientation);
 	sQuat current = *FUN_inline_Mobile(m_arrow)->GetRot();
