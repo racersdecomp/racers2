@@ -278,8 +278,8 @@ public:
 	virtual void FUN_004a2fe0();                   // 0x448f40
 	virtual void VTable0x3c(const sName24* p_name, void* p_data); // 0x44a280 (cObject slot 15): handle a message
 	virtual int VTable0x50();                      // 0x4487a0: size
-	virtual sVec3* VTable0x54();                   // 0x445f10: position
-	virtual sQuat* VTable0x58();                   // 0x445f20: rotation
+	virtual sVec3* VTable0x54() { return &m_unk0x14c; } // 0x445f10: position
+	virtual sQuat* VTable0x58() { return &m_unk0x158; } // 0x445f20: rotation
 	virtual void VTable0x5c(sVec3* p_pos, int p_flag) = 0;
 	virtual void VTable0x60(sQuat* p_rot, int p_flag) = 0;
 	virtual void VTable0x64() = 0;
