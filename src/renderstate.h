@@ -144,7 +144,7 @@ struct sMaterialSlot {
 
 // Owner of the material builders: the object returned by 0x4e27c0 is one of m_materials.
 // Lives at offset 0x25148 of cDisplay.
-// SIZE 0x35dc
+// SIZE 0x3620
 class cMaterialList {
 public:
 	// The material and node constructors run first (0x4abeb0, 0x4abea0), then this body.
@@ -176,6 +176,8 @@ public:
 	int m_savedNumNodes;             // 0x348c
 	sMaterialTier m_tiers[10];       // 0x3490
 	sMaterialSlot m_slots[9];        // 0x34e0
+	char m_unk0x35dc[0x35f8 - 0x35dc]; // 0x35dc
+	sModelMeshLayers m_unk0x35f8;    // 0x35f8 (its constructor 0x479490 is called from cDisplay's)
 };
 
 #endif // RENDERSTATE_H
