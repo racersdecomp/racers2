@@ -535,8 +535,8 @@ def remove_lines(text, lines):
 def cmd_solve(top, verify=True):
     tb = load_tables()
     pads = load_pads()
-    if not tb or not pads:
-        sys.exit('need tools/g10_tables.tsv (--scan) and tools/g10_pads.tsv')
+    if not tb:
+        sys.exit('need tools/g10_tables.tsv (--scan)')
     units = sorted(set(u for u, _ in tb))
     groups = sorted(pads)
     base = {}
