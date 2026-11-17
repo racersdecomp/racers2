@@ -76,9 +76,6 @@ void cHudPositions::FUN_0042da00(sFileName* p_name)
 // FUNCTION: LEGORACERS2 0x42db40
 void cHudPositions::FUN_0042db40(sFileName* p_name)
 {
-	int index = 0;
-	sHudPos* pos = m_pos;
-	int* flag = m_flag;
 	cFile file(p_name->m_name, 0, 0);
 	int size = file.FUN_004a22c0();
 	char* buf = (char*) cMemManager::GetInstance()->Alloc(size, "HUD positions read-in");
@@ -86,6 +83,7 @@ void cHudPositions::FUN_0042db40(sFileName* p_name)
 
 	char* end = buf + size - 1;
 	char* cursor = buf;
+	int index = 0;
 
 	while (cursor < end) {
 		char* lineStart = cursor;
@@ -103,37 +101,30 @@ void cHudPositions::FUN_0042db40(sFileName* p_name)
 				}
 
 				if (token[0] == '/') {
-					if (token[1] != '/') {
-						*flag = strncmp(token, "POS", 3) == 0;
+					if (token[1] == '/') {
+						break;
+					}
+				}
+				else if (token[0] >= '0' && token[0] <= '9') {
+					float value = FUN_0042dcb0(token);
+
+					if (count == 0) {
+						m_pos[index].m_x = value;
+					}
+					else if (count == 1) {
+						m_pos[index].m_y = value;
 					}
 
-					break;
-				}
-
-				if (token[0] < '0' || token[0] > '9') {
-					*flag = strncmp(token, "POS", 3) == 0;
-					break;
-				}
-
-				float value = FUN_0042dcb0(token);
-
-				if (count == 0) {
-					count = 1;
-					pos->m_x = value;
-				}
-				else if (count == 1) {
-					count = 2;
-					pos->m_y = value;
-				}
-				else {
 					count++;
+					continue;
 				}
+
+				m_flag[index] = strncmp(token, "POS", 3) == 0;
+				break;
 			}
 
 			if (count > 0) {
 				index++;
-				flag++;
-				pos++;
 
 				if (index >= 0x49) {
 					break;
