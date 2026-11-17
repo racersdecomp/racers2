@@ -110,3 +110,5 @@ float cWaveNoisySine::VTable0x08(float p_offset)
 	return (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * value;
 }
 
+// SYNTHETIC: LEGORACERS2 0x47aed0
+// cWaveNoisySine::`scalar deleting destructor'
