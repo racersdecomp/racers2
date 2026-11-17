@@ -1364,7 +1364,8 @@ void cAIObject::FUN_0044a920()
 			m_unk0x1d0[i] = 0;
 		}
 		else {
-			sSoundDesc desc(m_name, s_names[i], sFileName(s_files[i]));
+			sFileName file(s_files[i]);
+			sSoundDesc desc(m_name, s_names[i], file);
 			sound->VTable0x34(&desc, this, 0);
 			cSoundVoice* voice = sound->VTable0x44(this, &s_names[i]);
 			m_unk0x1d0[i] = voice;

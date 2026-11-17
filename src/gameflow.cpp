@@ -2215,38 +2215,32 @@ int cGameFlow::FUN_0042ac90(int p_a)
 			sOverlayTextDesc desc;
 			desc.m_font = g_unk0x5544c4->m_font;
 			desc.m_layer = 0xf;
-			cOverlayText* text = g_overlayManager.FUN_004b3470(&desc, -1);
-			m_unk0x4c4[0] = (int) text;
-			text = g_overlayManager.FUN_004b3470(&desc, -1);
-			m_unk0x4c4[1] = (int) text;
+			m_unk0x4c4[0] = (int) g_overlayManager.FUN_004b3470(&desc, -1);
+			m_unk0x4c4[1] = (int) g_overlayManager.FUN_004b3470(&desc, -1);
 
-			cOverlayText* a = (cOverlayText*) m_unk0x4c4[0];
 			float scale = 0.5f;
-			a->FUN_004b3e50(0.5f);
-			a->FUN_004b3b10(0x39f, 9, 0);
-			float width = ((cOverlayText*) m_unk0x4c4[0])->m_width;
-			if (0.8f < width) {
-				scale = (0.8f / width) * 0.5f;
+			((cOverlayText*) m_unk0x4c4[0])->FUN_004b3e50(scale);
+			((cOverlayText*) m_unk0x4c4[0])->FUN_004b3b10(0x39f, 9, 0);
+			float width0 = ((cOverlayText*) m_unk0x4c4[0])->m_width;
+			if (width0 > 0.8f) {
+				scale = (0.8f / width0) * 0.5f;
 			}
 
-			a->FUN_004b3e50(scale);
-			sVec2 pos(0.5f, 0.45f);
-			a->FUN_004b3d40(&pos, -1);
-			a->FUN_004b3b10(0x39f, 9, 0);
+			((cOverlayText*) m_unk0x4c4[0])->FUN_004b3e50(scale);
+			((cOverlayText*) m_unk0x4c4[0])->FUN_004b3d40(&sVec2(0.5f, 0.45f), -1);
+			((cOverlayText*) m_unk0x4c4[0])->FUN_004b3b10(0x39f, 9, 0);
 
-			cOverlayText* b = (cOverlayText*) m_unk0x4c4[1];
 			scale = 0.5f;
-			b->FUN_004b3e50(0.5f);
-			b->FUN_004b3b10(0x2b, 9, 0);
-			width = ((cOverlayText*) m_unk0x4c4[1])->m_width;
-			if (0.8f < width) {
-				scale = (0.8f / width) * 0.5f;
+			((cOverlayText*) m_unk0x4c4[1])->FUN_004b3e50(scale);
+			((cOverlayText*) m_unk0x4c4[1])->FUN_004b3b10(0x2b, 9, 0);
+			float width1 = ((cOverlayText*) m_unk0x4c4[1])->m_width;
+			if (width1 > 0.8f) {
+				scale = (0.8f / width1) * 0.5f;
 			}
 
-			b->FUN_004b3e50(scale);
-			pos = sVec2(0.5f, 0.52f);
-			b->FUN_004b3d40(&pos, -1);
-			b->FUN_004b3b10(0x2b, 9, 0);
+			((cOverlayText*) m_unk0x4c4[1])->FUN_004b3e50(scale);
+			((cOverlayText*) m_unk0x4c4[1])->FUN_004b3d40(&sVec2(0.5f, 0.52f), -1);
+			((cOverlayText*) m_unk0x4c4[1])->FUN_004b3b10(0x2b, 9, 0);
 		}
 
 		m_unk0x4c0 = 1;
