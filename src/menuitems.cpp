@@ -405,45 +405,47 @@ void cMenuVolume::VTable0x00()
 {
 	cMenuItem::VTable0x00();
 	cOverlayText* text = m_text;
-	float x = text->m_desc.m_x;
-	float y = text->m_desc.m_y;
-	float right = x + text->m_width;
-	float height = text->FUN_004b3ec0();
-	if (x < m_boundsMin.m_x) {
-		m_boundsMin.m_x = x;
+	sPoint2 pos;
+	pos = *(sPoint2*) &text->m_desc.m_x;
+	sPoint2 max;
+	max = pos;
+	max.m_x += text->m_width;
+	max.m_y += text->FUN_004b3ec0();
+	if (pos.m_x < m_boundsMin.m_x) {
+		m_boundsMin.m_x = pos.m_x;
 	}
-	if (y < m_boundsMin.m_y) {
-		m_boundsMin.m_y = y;
+	if (pos.m_y < m_boundsMin.m_y) {
+		m_boundsMin.m_y = pos.m_y;
 	}
-	if (m_boundsMax.m_x < right) {
-		m_boundsMax.m_x = right;
+	if (max.m_x > m_boundsMax.m_x) {
+		m_boundsMax.m_x = max.m_x;
 	}
-	if (m_boundsMax.m_y < height + y) {
-		m_boundsMax.m_y = height + y;
+	if (max.m_y > m_boundsMax.m_y) {
+		m_boundsMax.m_y = max.m_y;
 	}
 
 	sOverlaySprite** sprite = m_sprites;
-	int i = 4;
-	do {
-		float px = (*sprite)->m_desc.m_rect[0].m_x;
-		float py = (*sprite)->m_desc.m_rect[0].m_y;
+	for (int i = 4; i != 0; i--, sprite++) {
+		sPoint2 pos;
+		pos = (*sprite)->m_desc.m_rect[0];
 		sPoint2 size;
 		(*sprite)->FUN_004b2fb0((sVec2*) &size);
-		if (px < m_boundsMin.m_x) {
-			m_boundsMin.m_x = px;
+		sPoint2 max;
+		max = pos;
+		max += size;
+		if (pos.m_x < m_boundsMin.m_x) {
+			m_boundsMin.m_x = pos.m_x;
 		}
-		if (py < m_boundsMin.m_y) {
-			m_boundsMin.m_y = py;
+		if (pos.m_y < m_boundsMin.m_y) {
+			m_boundsMin.m_y = pos.m_y;
 		}
-		if (m_boundsMax.m_x < size.m_x + px) {
-			m_boundsMax.m_x = size.m_x + px;
+		if (max.m_x > m_boundsMax.m_x) {
+			m_boundsMax.m_x = max.m_x;
 		}
-		if (m_boundsMax.m_y < size.m_y + py) {
-			m_boundsMax.m_y = size.m_y + py;
+		if (max.m_y > m_boundsMax.m_y) {
+			m_boundsMax.m_y = max.m_y;
 		}
-		sprite++;
-		i--;
-	} while (i);
+	}
 }
 
 // GLOBAL: LEGORACERS2 0x561208

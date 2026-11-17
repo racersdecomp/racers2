@@ -206,23 +206,23 @@ void cBonusPickup::FUN_00495ef0(float p_time)
 // FUNCTION: LEGORACERS2 0x495ff0
 void cBonusPickup::FUN_00495ff0(float p_time)
 {
-	m_unk0x188 += p_time;
+	m_unk0x188 = p_time + m_unk0x188;
 
 	if (m_unk0x188 > k_unk0x534488) {
 		FUN_00496250(0, 0, 0);
-
-		cMobileBody& body = *m_unk0x184;
-		g_unk0x5543f8.FUN_00496120()->FUN_00496130()->FUN_00473fb0(body.GetPos(), 0.75f, 3.0f, 0x50, 0xffff00, 1.0f);
+		g_unk0x5543f8.FUN_00496120()->FUN_00496130()->FUN_00473fb0(m_unk0x184->GetPos(), 0.75f, 3.0f, 0x50, 0xffff00, 1.0f);
 		return;
 	}
 
 	float t = m_unk0x188 * g_unk0x5780d0;
-	sVec3 pos;
-	pos.m_x = m_unk0x194.m_x + m_unk0x1a0.m_x * t;
-	pos.m_y = m_unk0x194.m_y + (float) sin(t * 3.1415927f) * k_unk0x53448c + m_unk0x1a0.m_y * t;
-	pos.m_z = m_unk0x194.m_z + m_unk0x1a0.m_z * t;
-	cMobileBody& body = *m_unk0x184;
-	body.SetPos(&pos);
+	sVec3 pos = m_unk0x194;
+	sVec3 vel = m_unk0x1a0;
+	vel.m_x = vel.m_x * t;
+	vel.m_y = vel.m_y * t;
+	vel.m_z = vel.m_z * t;
+	vel.m_y = (float) sin(t * 3.1415927f) * k_unk0x53448c + vel.m_y;
+	pos += vel;
+	m_unk0x184->SetPos(&pos);
 }
 
 // Inline, defined after its one caller (0x495ff0), so that caller keeps the call and the body is a
