@@ -310,62 +310,93 @@ void cShockwave::FUN_0048a730()
 	m_unk0x6ac++;
 }
 
+// A colour value of the material description, built as a temporary and copied as one block.
+struct sShockColour : public sMaterialColourValue {
+	sShockColour(float p_r, float p_g, float p_b, float p_a)
+	{
+		m_r = p_r;
+		m_g = p_g;
+		m_b = p_b;
+		m_a = p_a;
+	}
+};
+
+// The layer header reset (mask, count, flag 7), through the layers' address as in the original.
+static inline void FUN_inline_ShockResetLayers(sModelMeshLayers* p_layers)
+{
+	p_layers->m_mask = 0;
+	p_layers->m_count = 0;
+	p_layers->m_unk0x07 = 1;
+}
+
+// Appends one layer (the fields as arguments; the mask bit is the layer id).
+static inline void FUN_inline_ShockAddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
+{
+	if (p_layers->m_count < 4) {
+		sUnk0x08& layer = p_layers->m_layers[p_layers->m_count++];
+		layer.m_unk0x00 = p_id;
+		layer.m_unk0x04.m_unk0x00 = (short) p_texture;
+		layer.m_unk0x04.m_unk0x02 = p_a;
+		layer.m_unk0x04.m_unk0x03 = p_b;
+		p_layers->m_mask |= 1 << p_id;
+	}
+}
+
+// match-only: the three helpers below are inline call sites after `new sModelMesh` that cut the inliner's nested
+// share so the mesh constructor calls the layer-list constructor (0x479490) out of line, as in the original
+// (I11; same device as shootingstars.cpp). Which accessors the original really had is unknown.
+inline void FUN_inline_ShockSetShort(short* p_field, int p_value)
+{
+	*p_field = (short) p_value;
+}
+
+inline void FUN_inline_ShockPut(short*& p_index, int p_value)
+{
+	*p_index++ = (short) p_value;
+}
+
+inline void FUN_inline_ShockSetFlag(sModelMesh* p_mesh, int p_flag)
+{
+	p_mesh->m_unk0x06 |= p_flag;
+}
+
 // FUNCTION: LEGORACERS2 0x48a7a0
 void cShockRing::VTable0x00()
 {
-	sShockMaterial mat;
-	int k;
-	for (k = 0; k < 12; k++) {
-		mat.m_unk0x00[k] = 0.0f;
-	}
-
-	mat.m_unk0x30 = 1.0f;
-	mat.m_unk0x34 = 1.0f;
-	mat.m_unk0x38 = 0.0f;
-	mat.m_unk0x3c = 0.0f;
-	mat.m_unk0x40 = 1.0f;
-	mat.m_unk0x44 = 1.0f;
-	mat.m_unk0x48 = 0;
-	mat.m_unk0x4c = 0;
-	mat.m_unk0x50 = 4;
-	mat.m_unk0x54 = 0;
-	mat.m_unk0x5c = 0;
+	sMaterialInfo mat;
+	mat.m_diffuse = sShockColour(0.0f, 0.0f, 0.0f, 0.0f);
+	mat.m_ambient = sShockColour(0.0f, 0.0f, 0.0f, 0.0f);
+	mat.m_specular = sShockColour(0.0f, 0.0f, 0.0f, 0.0f);
+	mat.m_emissive = sShockColour(1.0f, 1.0f, 1.0f, 1.0f);
+	mat.m_power = 0.0f;
+	mat.m_unk0x44 = 0.0f;
+	mat.m_unk0x48 = 4;
 
 	m_count = 0;
 	m_material = g_renderer->FUN_004c0770(&mat, 0);
 	m_tex = g_renderer->FUN_004c0b70("Game Data\\Common\\Effects\\Common\\Textures\\shockwave\\shock0001.tga", 0, -1, 1, 1);
 	m_mesh = new sModelMesh();
-	m_mesh->m_unk0x02 = 99;
-	m_mesh->m_unk0x00 = 0x80;
-	m_mesh->m_unk0x04 = (short) m_material;
-	m_mesh->m_unk0x06 |= 0x20;
-	m_mesh->m_layers.m_mask = 0;
-	m_mesh->m_layers.m_count = 0;
-	m_mesh->m_layers.m_unk0x07 = 1;
+	FUN_inline_ShockSetShort(&m_mesh->m_unk0x02, 99);
+	FUN_inline_ShockSetShort(&m_mesh->m_unk0x00, 0x80);
+	FUN_inline_ShockSetShort(&m_mesh->m_unk0x04, m_material);
+	FUN_inline_ShockSetFlag(m_mesh, 0x20);
+	FUN_inline_ShockResetLayers(&m_mesh->m_layers);
+	FUN_inline_ShockAddLayer(&m_mesh->m_layers, 0, m_tex, 0, 3);
 
-	sUnk0x08 layer;
-	layer.m_unk0x00 = 0;
-	layer.m_unk0x04.m_unk0x00 = (short) m_tex;
-	layer.m_unk0x04.m_unk0x02 = 0;
-	layer.m_unk0x04.m_unk0x03 = 3;
-	m_mesh->m_layers.FUN_inline_Add(layer);
-
-	cShockRenderer* r = (cShockRenderer*) g_unk0x549dfc;
-	m_mesh->m_unk0x0c = (cVertexBufferView*) r->VTable0x44(9, 0x63, 1, 1);
+	m_mesh->m_unk0x0c = (cVertexBufferView*) ((cShockRenderer*) g_unk0x549dfc)->VTable0x44(9, 0x63, 1, 1);
 	m_mesh->m_unk0x10 = ((cShockRenderer*) g_unk0x549dfc)->VTable0x100(0, 0x180);
 	FUN_0048ab80((cShockVB*) m_mesh->m_unk0x0c, 1.0f, 1.0f, 0, 0);
 	if (m_mesh->m_unk0x10->VTable0x04(0, 0, 1) == 1) {
+		int base = 0;
 		short* p = m_mesh->m_unk0x10->m_unk0x10;
-		short base = 0;
 		for (int o = 0x20; o != 0; o--) {
 			for (int n = 2; n != 0; n--) {
-				p[0] = base;
-				p[1] = base + 1;
-				p[2] = base + 3;
-				p[3] = base + 1;
-				p[4] = base + 4;
-				p[5] = base + 3;
-				p += 6;
+				FUN_inline_ShockPut(p, base);
+				FUN_inline_ShockPut(p, base + 1);
+				FUN_inline_ShockPut(p, base + 3);
+				FUN_inline_ShockPut(p, base + 1);
+				FUN_inline_ShockPut(p, base + 4);
+				FUN_inline_ShockPut(p, base + 3);
 				base++;
 			}
 

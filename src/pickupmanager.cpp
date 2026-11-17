@@ -677,31 +677,27 @@ int cPickupFxA::VTable0x04()
 	return 1;
 }
 
+// Colour times a scalar: the copy is scaled in place and copied out (the original's by-value colour product).
+inline sMaterialColourValue FUN_inline_ScaleColour(sMaterialColourValue p_colour, float p_scale)
+{
+	p_colour.m_r *= p_scale;
+	p_colour.m_g *= p_scale;
+	p_colour.m_b *= p_scale;
+	p_colour.m_a *= p_scale;
+	return p_colour;
+}
+
 // FUNCTION: LEGORACERS2 0x491040
 void cPickupFxA::VTable0x0c(cObject* p_object)
 {
-	float fade = ((cGeneralMobile*) p_object)->m_unk0x48->m_fade;
+	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
+	float fade = mobile.m_unk0x48->m_fade;
 	float f = 1.0f - fade;
-	float shell = f * m_unk0xd4;
-	sMaterialColourValue colour = m_unk0xc4;
-	sMaterialColourValue* emissive = &m_unk0xc0->m_emissive;
-	emissive->m_r = colour.m_r * shell;
-	emissive->m_g = colour.m_g * shell;
-	emissive->m_b = colour.m_b * shell;
-	emissive->m_a = colour.m_a * shell;
-	cMobileBody& body = *(cGeneralMobile*) p_object;
-	cUnk0x549dfcView* renderer = g_renderer;
-	renderer->VTable0x30(&m_unk0x98, body.GetPos());
+	m_unk0xc0->m_emissive = FUN_inline_ScaleColour(m_unk0xc4, f * m_unk0xd4);
+	g_renderer->VTable0x30(&m_unk0x98, mobile.GetPos());
 	g_renderer->VTable0x4c(m_unk0xbc);
-	float band = f * m_unk0x6c;
-	colour = m_unk0x5c;
-	emissive = &m_unk0xc0->m_emissive;
-	emissive->m_r = colour.m_r * band;
-	emissive->m_g = colour.m_g * band;
-	emissive->m_b = colour.m_b * band;
-	emissive->m_a = colour.m_a * band;
-	renderer = g_renderer;
-	renderer->VTable0x30(&m_unk0x30, body.GetPos());
+	m_unk0xc0->m_emissive = FUN_inline_ScaleColour(m_unk0x5c, f * m_unk0x6c);
+	g_renderer->VTable0x30(&m_unk0x30, mobile.GetPos());
 	g_renderer->VTable0x4c(m_unk0xbc);
 	m_unk0x58->m_unk0x44 = fade;
 	g_renderer->VTable0x4c(m_unk0x54);

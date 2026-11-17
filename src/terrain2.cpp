@@ -80,21 +80,60 @@ cTerrain2::cTerrain2(sObjectDesc* p_desc)
 	}
 }
 
+// A rotation from its vector part and w (the original builds the identity from a zero vector temporary,
+// as legobrick.cpp, hud.cpp and legocar.cpp do).
+struct sTerrainQuatC : public sQuat {
+	sTerrainQuatC(const sVec3& p_v, float p_w)
+	{
+		m_x = p_v.m_x;
+		m_y = p_v.m_y;
+		m_z = p_v.m_z;
+		m_w = p_w;
+	}
+};
+
+// The layer add of sModelMeshLayers with the layer given field by field (the original stores the fields
+// straight into the slot).
+inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
+{
+	if (p_layers->m_count < 4) {
+		sUnk0x08* layer = &p_layers->m_layers[p_layers->m_count++];
+		layer->m_unk0x00 = p_id;
+		layer->m_unk0x04.m_unk0x00 = p_texture;
+		layer->m_unk0x04.m_unk0x02 = p_a;
+		layer->m_unk0x04.m_unk0x03 = p_b;
+		p_layers->m_mask |= 1 << p_id;
+	}
+}
+
+inline sTerrainPoint* FUN_inline_Point(cTerrain2* p_t, int p_x, int p_y)
+{
+	return &p_t->m_points[p_y * p_t->m_width + p_x];
+}
+
+inline int FUN_inline_LoadTexture(const char* p_name)
+{
+	return g_renderer->FUN_004c0b70(p_name, 0, -1, 1, 1);
+}
+
+inline void FUN_inline_Probe(const char* p_name, int* p_found)
+{
+	cFile(p_name, 0, p_found);
+}
+
+// match-only: the helper boundary is a reconstruction (one more inline call site for the budget cut, I11).
+inline void* FUN_inline_AllocTagged(int p_size, const char* p_tag)
+{
+	return cMemManager::GetInstance()->FUN_004a40d0(p_size, p_tag);
+}
+
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::FUN_004a2f10()
 {
 	if ((m_flags & 0x800000) == 0) {
 		sFileName path;
-		sVec3 zero;
-		sQuat identity;
-		zero.m_x = 0.0f;
-		zero.m_y = 0.0f;
-		zero.m_z = 0.0f;
-		identity.m_x = 0.0f;
-		identity.m_y = 0.0f;
-		identity.m_z = 0.0f;
-		identity.m_w = 1.0f;
-		m_unk0x48 = new cTerrain2Unk0x5367f0(this, sFileName(g_unk0x553888), zero, identity, 0);
+		char name[0x80];
+		m_unk0x48 = new cTerrain2Unk0x5367f0(this, sFileName(g_unk0x553888), sVec3C(0.0f, 0.0f, 0.0f), sTerrainQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0);
 
 		m_unk0x4a0c = g_renderer->FUN_004be050(&m_material, 1);
 		m_unk0x4a08 = new sModelMesh;
@@ -105,26 +144,19 @@ void cTerrain2::FUN_004a2f10()
 			load = 0;
 		}
 
-		int scan = 1;
-		if (FUN_004cc7b0() != 0) {
-			if (load != 0) {
-				FUN_004cc300();
-				scan = 0;
-			}
-		} else {
+		if (FUN_004cc7b0() == 0) {
 			load = 0;
 		}
 
-		if (scan != 0) {
-			char name[0x80];
+		if (load != 0) {
+			FUN_004cc300();
+		} else {
 			int found = 1;
 			m_unk0x134 = 0;
 			while (1) {
 				sprintf(name, "Texture%i.tga", m_unk0x134 + 1);
 				m_dir.FUN_004a2480(&path, name);
-				{
-					cFile file(path.m_name, 0, &found);
-				}
+				FUN_inline_Probe(path.m_name, &found);
 
 				if (found == 0) {
 					break;
@@ -132,9 +164,7 @@ void cTerrain2::FUN_004a2f10()
 
 				sprintf(name, "Alpha%i.tga", m_unk0x134 + 1);
 				m_dir.FUN_004a2480(&path, name);
-				{
-					cFile file(path.m_name, 0, &found);
-				}
+				FUN_inline_Probe(path.m_name, &found);
 
 				if (found == 0) {
 					break;
@@ -149,27 +179,15 @@ void cTerrain2::FUN_004a2f10()
 		}
 
 		m_dir.FUN_004a2480(&path, "DRILLER_ROCK.TGA");
-		m_unk0x4a58 = g_renderer->FUN_004c0b70(path.m_name, 0, -1, 1, 1);
+		m_unk0x4a58 = FUN_inline_LoadTexture(path.m_name);
 
-		int i = 0;
-		if (m_unk0x134 > 0) {
-			int* id = m_layerIds;
-			do {
-				char name[0x80];
-				i++;
-				sprintf(name, "Texture%i.tga", i);
-				m_dir.FUN_004a2480(&path, name);
-				*id = g_renderer->FUN_004c0b70(path.m_name, 0, -1, 1, 1);
-				id++;
-			} while (i < m_unk0x134);
+		for (int i = 0; i < m_unk0x134; i++) {
+			sprintf(name, "Texture%i.tga", i + 1);
+			m_dir.FUN_004a2480(&path, name);
+			m_layerIds[i] = FUN_inline_LoadTexture(path.m_name);
 		}
 
-		sUnk0x08 layer;
-		layer.m_unk0x00 = 0;
-		layer.m_unk0x04.m_unk0x00 = (short) m_layerIds[0];
-		layer.m_unk0x04.m_unk0x02 = 0;
-		layer.m_unk0x04.m_unk0x03 = 0;
-		m_unk0x4a08->m_layers.FUN_inline_Add(layer);
+		FUN_inline_AddLayer(&m_unk0x4a08->m_layers, 0, m_layerIds[0], 0, 0);
 
 		if (load != 0) {
 			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
@@ -193,7 +211,8 @@ void cTerrain2::FUN_004a2f10()
 			m_height = tga.m_height;
 			m_unk0x164 = (float) (m_width >> 1);
 			m_unk0x168 = (float) (m_height >> 1);
-			m_points = (sTerrainPoint*) cMemManager::GetInstance()->FUN_004a40d0(m_height * m_width * 8, "Terrain Height Data");
+			cMemManager* mm = cMemManager::GetInstance();
+			m_points = (sTerrainPoint*) mm->FUN_004a40d0(m_height * m_width * 8, "Terrain Height Data");
 
 			unsigned char* pixels = tga.m_data;
 			int x;
@@ -229,7 +248,7 @@ void cTerrain2::FUN_004a2f10()
 
 					float average = (float) sum * g_terrain2HeightSum;
 					int h = FUN_inline_FloatToInt(average);
-					m_points[y * m_width + x].m_height = (unsigned short) (h + 0x1fff);
+					FUN_inline_Point(this, x, y)->m_height = (unsigned short) (h + 0x1fff);
 				}
 			}
 
@@ -242,12 +261,10 @@ void cTerrain2::FUN_004a2f10()
 			for (x = 0; x < m_width; x++) {
 				int y;
 				for (y = 0; y < m_height; y++) {
-					sVec3 normal;
+					sVec3C normal;
 					FUN_004c9260(&normal, x, y);
-					normal.m_x = normal.m_x * 127.0f;
-					normal.m_y = normal.m_y * 127.0f;
-					normal.m_z = normal.m_z * 127.0f;
-					sTerrainPoint* point = &m_points[y * m_width + x];
+					normal *= 127.0f;
+					sTerrainPoint* point = FUN_inline_Point(this, x, y);
 					point->m_unk0x02 = (char) (int) normal.m_x;
 					point->m_unk0x03 = (char) (int) normal.m_y;
 					point->m_unk0x04 = (char) (int) normal.m_z;
@@ -257,10 +274,11 @@ void cTerrain2::FUN_004a2f10()
 			FUN_004cbd10();
 
 			unsigned char* levels[16];
+			int size = m_height * m_width;
 			int k = 16;
 			unsigned char** level = levels;
 			do {
-				*level = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(m_height * m_width, "Temp Alpha Levels");
+				*level = (unsigned char*) FUN_inline_AllocTagged(size, "Temp Alpha Levels");
 				level++;
 				k--;
 			} while (k != 0);
@@ -306,11 +324,8 @@ void cTerrain2::FUN_004a2f10()
 		m_offset.m_z = (float) (m_tileH - 1) * m_tilesY * m_scaleZ * 0.5f;
 
 		sQuat* rot = cObject::m_unk0x54->VTable0x1c();
-		int axisAligned = 0;
 		float w = rot->m_w;
-		if (w == 1.0f && FUN_inline_Abs(-rot->m_x) <= 0.0001f && FUN_inline_Abs(-rot->m_y) <= 0.0001f && FUN_inline_Abs(-rot->m_z) <= 0.0001f) {
-			axisAligned = 1;
-		}
+		int axisAligned = (w == 1.0f && FUN_inline_Abs(-rot->m_x) <= 0.0001f && FUN_inline_Abs(-rot->m_y) <= 0.0001f && FUN_inline_Abs(-rot->m_z) <= 0.0001f) ? 1 : 0;
 
 		m_rotated = (axisAligned == 0);
 		if (m_rotated == 1) {
@@ -319,9 +334,7 @@ void cTerrain2::FUN_004a2f10()
 		} else {
 			sVec3* pos = cObject::m_unk0x54->VTable0x14();
 			m_origin = *pos;
-			m_origin.m_x = m_origin.m_x - m_offset.m_x;
-			m_origin.m_y = m_origin.m_y - m_offset.m_y;
-			m_origin.m_z = m_origin.m_z - m_offset.m_z;
+			m_origin -= m_offset;
 			g_renderer->FUN_004be5b0(this);
 		}
 	}
@@ -846,20 +859,6 @@ inline sMaterialColour FUN_inline_MaterialColour(unsigned char p_r, unsigned cha
 	c.m_b = p_b;
 	c.m_a = p_a;
 	return c;
-}
-
-// The layer add of sModelMeshLayers with the layer given field by field (the original stores the fields
-// straight into the slot).
-inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
-{
-	if (p_layers->m_count < 4) {
-		sUnk0x08* layer = &p_layers->m_layers[p_layers->m_count++];
-		layer->m_unk0x00 = p_id;
-		layer->m_unk0x04.m_unk0x00 = p_texture;
-		layer->m_unk0x04.m_unk0x02 = p_a;
-		layer->m_unk0x04.m_unk0x03 = p_b;
-		p_layers->m_mask |= 1 << p_id;
-	}
 }
 
 // FUNCTION: LEGORACERS2 0x4c9fa0

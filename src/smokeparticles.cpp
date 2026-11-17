@@ -169,7 +169,8 @@ int cSmokeParticles::FUN_00470430(sVec3* p_pos, float p_life, unsigned int p_col
 	m_particles[m_count] = node;
 	m_count++;
 
-	float size = FUN_004b99b0()->m_float1.FUN_0043bcb0() * 0.5f;
+	cRandom* random = FUN_004b99b0();
+	float size = random->m_float1.FUN_0043bcb0() * 0.5f;
 	node->m_unk0x1c = p_color;
 	node->m_unk0x0c = p_color;
 	node->m_unk0x48 = 2;
@@ -181,27 +182,32 @@ int cSmokeParticles::FUN_00470430(sVec3* p_pos, float p_life, unsigned int p_col
 
 	sSmokeTex tex;
 	tex.m_texture = m_texture;
-	tex.m_uv[0] = FUN_inline_Uv(0.0f, 1.0f);
-	tex.m_uv[1] = FUN_inline_Uv(1.0f, 0.0f);
+	sSmokeUv uv0 = FUN_inline_Uv(0.0f, 1.0f);
+	sSmokeUv uv1 = FUN_inline_Uv(1.0f, 0.0f);
+	tex.m_uv[0] = uv0;
+	tex.m_uv[1] = uv1;
 	*(sSmokeTex*) &node->m_unk0x20 = tex;
 
 	sVec3* offset = g_unk0x55449c->m_unk0x5c->FUN_0047b400(3.0f);
-	node->m_unk0x00.m_x = offset->m_x;
-	node->m_unk0x00.m_y = offset->m_y + 0.01f;
-	node->m_unk0x00.m_z = offset->m_z;
+	sVec3 v = *offset;
+	v.m_y = v.m_y + 0.01f;
+	sVec3* dst = &node->m_unk0x00; // match-only
+	*dst = v;
 
 	sSmokeNodeState* state = (sSmokeNodeState*) &node->m_unk0x4c;
 	if (p_life == 0.0f) {
+		float r = FUN_inline_RandomFloat(&FUN_004b99b0()->m_float1);
 		state->m_duration = 3.0f;
 		state->m_phase = 2;
-		state->m_time = FUN_inline_RandomFloat(&FUN_004b99b0()->m_float1) * 4.0f + 2.0f;
+		state->m_time = r * 4.0f + 2.0f;
 		return 1;
 	}
 
 	state->m_duration = p_life;
 	float half = p_life * 0.5f;
+	float r = FUN_inline_RandomFloat(&FUN_004b99b0()->m_float1);
 	state->m_phase = 2;
-	state->m_time = (FUN_inline_RandomFloat(&FUN_004b99b0()->m_float1) * half) + half;
+	state->m_time = (r * half) + half;
 	return 1;
 }
 

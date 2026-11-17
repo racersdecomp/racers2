@@ -205,35 +205,34 @@ void cCarBuilder::FUN_004a2fe0()
 // FUNCTION: LEGORACERS2 0x401490
 void cCarBuilder::FUN_00401490(int p_unused, sBrickInput* p_input)
 {
-	int dz = 0;
-	int dx = 0;
-	int rot = 0;
 	if (m_current < 0 || m_current == m_held) {
 		return;
 	}
 
+	int dx = 0;
+	int dz = 0;
+	int rot = 0;
 	unsigned int dpad = p_input->m_dpad;
-	if (dpad == 0) {
-		if (p_input->m_buttons & 0x120) {
-			rot = 1;
-		}
-		else if (p_input->m_buttons & 0x90) {
-			rot = 3;
-		}
-	}
-	else {
+	if (dpad != 0) {
 		if (dpad & 1) {
 			dz = -1;
 		}
 		else if (dpad & 2) {
 			dz = 1;
 		}
+
 		if (dpad & 4) {
 			dx = -1;
 		}
 		else if (dpad & 8) {
 			dx = 1;
 		}
+	}
+	else if (p_input->m_buttons & 0x120) {
+		rot = 1;
+	}
+	else if (p_input->m_buttons & 0x90) {
+		rot = 3;
 	}
 
 	if ((rot | dz | dx) == 0) {
@@ -242,7 +241,7 @@ void cCarBuilder::FUN_00401490(int p_unused, sBrickInput* p_input)
 
 	sBrickCell cur = m_cells[m_current];
 	sBrickCell cand = cur;
-	if ((dx | dz) != 0) {
+	if ((dz | dx) != 0) {
 		int x = cur.m_x + dx;
 		int z = cur.m_z + dz;
 		if (x >= 0 && z >= 0 && x < m_dims.m_x && z < m_dims.m_z) {
@@ -255,29 +254,30 @@ void cCarBuilder::FUN_00401490(int p_unused, sBrickInput* p_input)
 	if (turned >= 4) {
 		turned -= 4;
 	}
+
 	int result = 2;
-	int fit = FUN_00402d70(m_currentBrick->m_unk0xcc, turned, &cand, 0);
-	if (fit >= 2) {
-		int ddz = cand.m_z - cur.m_z;
-		int ddy = cand.m_y - cur.m_y;
+	if (FUN_00402d70(m_currentBrick->m_unk0xcc, turned, &cand, 0) >= 2) {
 		int ddx = cand.m_x - cur.m_x;
+		int ddy = cand.m_y - cur.m_y;
+		int ddz = cand.m_z - cur.m_z;
 		FUN_00401e00(ddx, ddy, ddz);
 		if (rot != 0) {
 			result = 1;
 			FUN_00401e90(rot);
 		}
+
 		if ((ddz | ddx) != 0) {
 			result = 3;
 		}
-		if ((rot | ddz | ddx) != 0) {
+
+		if (rot != 0 || ddz != 0 || ddx != 0) {
 			sBrickCell placed = cand;
 			int placedFit = FUN_00402d70(m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &placed, 1);
 			sVec3 pos;
 			FUN_00402820(&pos, &placed);
-			cCarBuilderBrick* brick = m_currentBrick;
-			cUnk0x54* base = (cUnk0x54*) ((char*) brick + 0x58);
-			brick->FUN_00403ea0(base->VTable0x14(), &pos, placedFit == 4);
+			m_currentBrick->FUN_00403ea0(((cUnk0x54*) ((char*) m_currentBrick + 0x58))->VTable0x14(), &pos, placedFit == 4);
 		}
+
 		if (result == -1) {
 			return;
 		}
