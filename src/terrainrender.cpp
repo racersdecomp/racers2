@@ -266,7 +266,6 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 	int visible = 0;
 	int lodBias = 0;
-	// One pointer walks the tile's centre for the depth test and then the level-of-detail thresholds.
 	char* tile = (char*) p_terrain->m_tiles;
 	int indexLimit = m_unk0xc7ee8->m_count;
 	sTerrainVisibility* grid = (sTerrainVisibility*) p_terrain->m_unk0x4a84;
