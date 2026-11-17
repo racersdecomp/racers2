@@ -1626,7 +1626,9 @@ void cTerrain2::FUN_004cbaa0(sTgaImage* p_image, int p_index, unsigned char p_va
 	int width = p_image->m_width;
 	unsigned int w = (width - 1) / tilesX;
 	int h = (p_image->m_height - 1) / m_tilesY;
-	unsigned char* p = (unsigned char*) ((p_index / tilesX) * w + (int) p_image->m_data + width * (p_index % tilesX) * h);
+	int col = p_index % tilesX;
+	// Level(0): its `m_unk0x0d == 1` test is the original's dead `cmp cl,1` (b103).
+	unsigned char* p = (p_index / tilesX) * w + (p_image->FUN_inline_Level(0) + width * col * h);
 	if (h > 0) {
 		p_index = h;
 		do {
