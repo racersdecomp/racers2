@@ -430,14 +430,14 @@ void cGoldenBrick::FUN_0043c190()
 // FUNCTION: LEGORACERS2 0x43c1a0
 void cGoldenBrick::FUN_0043c1a0(sQuat* p_out, const sVec3* p_axis, float p_angle)
 {
-	sVec3 axis = *p_axis;
+	sQuat q;
+	*(sVec3*) &q = *p_axis;
 	p_angle = p_angle * 0.5f;
-	axis.FUN_004a4c80();
+	q.FUN_004a4c80();
 	float s = (float) sin(p_angle);
-	axis.m_x = axis.m_x * s;
-	axis.m_y = axis.m_y * s;
-	axis.m_z = axis.m_z * s;
-	*(sVec3*) p_out = axis;
-	float w = (float) cos(p_angle);
-	p_out->m_w = w;
+	q.m_x = q.m_x * s;
+	q.m_y = q.m_y * s;
+	q.m_z = q.m_z * s;
+	q.m_w = (float) cos(p_angle);
+	*p_out = q;
 }

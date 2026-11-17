@@ -465,27 +465,51 @@ sMaterial* cMaterialList::FUN_004e24c0(int p_id)
 	return 0;
 }
 
+// The body of sTexSet::FUN_004e2750 as 0x4e24f0 has it: expanded at its third site (the first two are
+// calls), with the entry copy 0x4e2730 called (the nested inline share ran out there).
+// match-only: an inline twin; the annotated out-of-line function stays (I8, I10).
+static inline void FUN_inline_TexRemove(sTexSet* p_tex, int p_id)
+{
+	short count = p_tex->m_count;
+	short i;
+	for (i = 0; i < count; i++) {
+		if (p_tex->m_entries[i].m_id == p_id) {
+			int n = i;
+			if (n < count - 1) {
+				do {
+					p_tex->m_entries[n].FUN_004e2730(p_tex->m_entries[n + 1]);
+					i++;
+					n = i;
+				} while (n < p_tex->m_count - 1);
+			}
+			p_tex->m_count--;
+			break;
+		}
+	}
+	p_tex->m_mask = p_tex->m_mask & ~(1 << p_id);
+}
+
 // Finds a material for the description; when the hardware cannot do it, textures are dropped from
 // the description (lowest tier first) and the builders are tried again.
 // FUNCTION: LEGORACERS2 0x4e24f0
 void cDisplay::FUN_004e24f0(sMaterialDesc* p_desc)
 {
-	unsigned int* pMask = &p_desc->m_tex.m_mask;
-	unsigned int origMask = *pMask;
-	cMaterialList* list = &m_materialList;
 	sTexSet* tex = &p_desc->m_tex;
+	unsigned int origMask = p_desc->m_tex.m_mask;
 	int i;
 
-	for (i = 0; i < tex->m_count; i++) {
-		VTable0x120((sTextureRef*) &tex->m_entries[i], 0);
+	for (i = 0; i < p_desc->m_tex.m_count; i++) {
+		VTable0x120((sTextureRef*) &p_desc->m_tex.m_entries[i], 0);
 	}
 
-	if (list->FUN_004e24c0(*pMask) != 0) {
+	unsigned int id0 = tex->m_mask;
+	cMaterialList* list = &m_materialList;
+	if (list->FUN_004e24c0(id0) != 0) {
 		return;
 	}
 
 	if (m_unk0x4d0 < 2) {
-		unsigned int mask = *pMask & 0xfffffdff;
+		unsigned int mask = tex->m_mask & 0xfffffdff;
 		short j;
 		for (j = 0; j < tex->m_count; j++) {
 			int id = tex->m_entries[j].m_id;
@@ -493,8 +517,8 @@ void cDisplay::FUN_004e24f0(sMaterialDesc* p_desc)
 				tex->FUN_004e2750(id);
 			}
 		}
-		mask = *pMask & mask;
-		*pMask = mask;
+		mask = tex->m_mask & mask;
+		tex->m_mask = mask;
 		mask = mask & 0xfffffffd;
 		for (j = 0; j < tex->m_count; j++) {
 			int id = tex->m_entries[j].m_id;
@@ -502,63 +526,41 @@ void cDisplay::FUN_004e24f0(sMaterialDesc* p_desc)
 				tex->FUN_004e2750(id);
 			}
 		}
-		*pMask = *pMask & mask;
+		tex->m_mask = tex->m_mask & mask;
 	}
 
 	int result = list->FUN_004e2850(p_desc, m_nvidia);
 	while (1) {
 		if (result == 1) {
-			list->FUN_004e6360(origMask, *pMask);
+			list->FUN_004e6360(origMask, tex->m_mask);
 			return;
 		}
-		result = list->FUN_004e4fd0(p_desc, m_nvidia);
-		if (result == 1) {
-			list->FUN_004e6360(origMask, *pMask);
+		if (list->FUN_004e4fd0(p_desc, m_nvidia) == 1) {
+			list->FUN_004e6360(origMask, tex->m_mask);
 			return;
 		}
 
-		unsigned int before = *pMask;
+		unsigned int before = tex->m_mask;
 		unsigned int kept = list->FUN_004e1c30(before);
-		short count = tex->m_count;
 		short k;
-		for (k = 0; k < count; k++) {
-			int id = tex->m_entries[k].m_id;
-			if ((kept & (1 << id)) == 0) {
-				short m = 0;
-				if (count > 0) {
-					do {
-						if (tex->m_entries[m].m_id == id) {
-							int n = m;
-							if (n < count - 1) {
-								do {
-									tex->m_entries[n].FUN_004e2730(tex->m_entries[n + 1]);
-									m++;
-									n = m;
-								} while (n < tex->m_count - 1);
-							}
-							tex->m_count--;
-							break;
-						}
-						m++;
-					} while (m < count);
-				}
-				*pMask = *pMask & ~(1 << id);
+		for (k = 0; k < tex->m_count; k++) {
+			if ((kept & (1 << tex->m_entries[k].m_id)) == 0) {
+				FUN_inline_TexRemove(tex, tex->m_entries[k].m_id);
 			}
-			count = tex->m_count;
 		}
 
-		unsigned int mask = *pMask;
-		*pMask = mask & kept;
-		if (list->FUN_004e24c0(mask & kept) != 0) {
-			list->FUN_004e6360(origMask, *pMask);
-			return;
+		tex->m_mask = tex->m_mask & kept;
+		if (list->FUN_004e24c0(tex->m_mask) != 0) {
+			break;
 		}
-		if (*pMask == before) {
+		if (tex->m_mask == before) {
 			return;
 		}
 		result = list->FUN_004e2850(p_desc, m_nvidia);
 	}
+	list->FUN_004e6360(origMask, tex->m_mask);
 }
+
 
 // FUNCTION: LEGORACERS2 0x4e2730
 sTexEntry& sTexEntry::FUN_004e2730(const sTexEntry& p_other)
