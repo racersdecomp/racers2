@@ -1173,10 +1173,12 @@ int cDisplay::FUN_004da240(int p_flags, int p_compressed, int p_exact)
 {
 	// Chooses the texture format (index into m_entries). p_flags bits 0-1: wanted depth (16, 16,
 	// 24, 32), bit 2: needs alpha. p_compressed 1: prefer a DXTn format the device offers.
+	int f = 0;
 	int best = 0;
 	int index = 0;
 	unsigned int bestAlpha = 0;
 	int i;
+	int b;
 	int bits = 0x20;
 	switch (p_flags & 3) {
 	case 0:
@@ -1213,7 +1215,7 @@ int cDisplay::FUN_004da240(int p_flags, int p_compressed, int p_exact)
 		if ((p_flags & 4) == 0) {
 			formats = opaque;
 		}
-		for (int f = 0; f < 5; f++, formats++) {
+		for (; f < 5; f++, formats++) {
 			sTextureEntry* entry = m_entries;
 			for (i = 0; i < m_numEntries; i++, entry++) {
 				if (entry->m_unk0x00 == *formats) {
@@ -1227,16 +1229,13 @@ int cDisplay::FUN_004da240(int p_flags, int p_compressed, int p_exact)
 		bits = 0x10;
 	}
 search:
-	if ((p_flags & 4) && bits <= 0x20) {
+	if (p_flags & 4) {
 		// With alpha: the most alpha bits that do not exceed the green bits.
-		for (int b = bits; b <= 0x20; b += 8) {
-			if (bestAlpha != 0) {
-				return index;
-			}
+		for (b = bits; b <= 0x20 && bestAlpha == 0; b += 8) {
 			for (i = 0; i < m_numEntries; i++) {
 				cTextureEntrySub* f = &m_entries[i].m_sub;
 				unsigned int a = f->m_aMask >> f->m_aShift;
-				if (a != 0 && a > bestAlpha && f->m_bpp <= b && a <= f->m_gMask >> f->m_gShift) {
+				if (a > 0 && a > bestAlpha && f->m_bpp <= b && a <= f->m_gMask >> f->m_gShift) {
 					bestAlpha = a;
 					index = i;
 				}
@@ -1246,10 +1245,10 @@ search:
 			return index;
 		}
 	}
-	for (; bits <= 0x20 && best == 0; bits += 8) {
+	for (b = bits; b <= 0x20 && best == 0; b += 8) {
 		for (i = 0; i < m_numEntries; i++) {
 			cTextureEntrySub* f = &m_entries[i].m_sub;
-			if (f->m_bpp <= bits && (f->m_gMask >> f->m_gShift) > (unsigned int) best && f->m_aMask != 0
+			if (f->m_bpp <= b && (f->m_gMask >> f->m_gShift) > (unsigned int) best && f->m_aMask != 0
 				&& ((unsigned int) MaskToBits(f->m_gMask >> f->m_gShift) >= 8 || (f->m_aMask >> f->m_aShift) < 0x20)) {
 				index = i;
 				best = f->m_gMask >> f->m_gShift;
