@@ -273,7 +273,7 @@ static inline void FUN_inline_MbScaled(sVec3& p_d, const sVec3& p_v, float p_s)
 int cMobileBody::FUN_004a6620()
 {
 	if (m_unk0xa4) {
-		return ((int (*)()) FUN_00473140)();
+		return ((int (*)()) FUN_00473140)(); // match-only: the cast pairs the call with the folded body
 	}
 	FUN_inline_MbScaled(m_unk0x108, m_unk0xb4, g_unk0x579118);
 	FUN_inline_MbScaled(m_unk0xfc, m_unk0xa8, g_unk0x579118);
@@ -326,7 +326,7 @@ struct sMbStepQuat : public sQuat {
 int cMobileBody::FUN_004a67b0()
 {
 	if (m_unk0xa4) {
-		return ((int (*)()) FUN_00473140)();
+		return ((int (*)()) FUN_00473140)(); // match-only: the cast pairs the call with the folded body
 	}
 	FUN_004a6710();
 	unsigned int& ownerFlags = m_owner->m_flags;
