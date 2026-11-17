@@ -93,15 +93,15 @@ HRESULT cMovieRenderer::SetMediaType(const CMediaType* p_type)
 
 	m_ready = 0;
 
-	if (info->bmiHeader.biBitCount == 0x18) {
+	switch (info->bmiHeader.biBitCount) {
+	case 0x18:
 		m_bytesPerPixel = 3;
-	}
-	else {
-		if (info->bmiHeader.biBitCount != 0x20) {
-			return 0;
-		}
-
+		break;
+	case 0x20:
 		m_bytesPerPixel = 4;
+		break;
+	default:
+		return 0;
 	}
 
 	int formats[7];
@@ -114,15 +114,12 @@ HRESULT cMovieRenderer::SetMediaType(const CMediaType* p_type)
 	formats[6] = D3DFMT_X4R4G4B4;
 
 	int* candidate = formats;
-	do {
+	for (; i < 7; i++, candidate++) {
 		if (g_display.FUN_004dc210((D3DFORMAT) *candidate) == 1) {
 			m_format = (D3DFORMAT) formats[i];
 			break;
 		}
-
-		i++;
-		candidate++;
-	} while (i < 7);
+	}
 
 	if (i == 7) {
 		return 0;
@@ -156,15 +153,9 @@ HRESULT cMovieRenderer::SetMediaType(const CMediaType* p_type)
 
 	m_numTextures = m_rows * m_cols;
 
-	int n = 0;
-	if (m_numTextures > 0) {
-		IDirect3DTexture8** texture = m_textures;
-		do {
-			device->CreateTexture(m_tileWidth, m_tileHeight, 1, 0, m_format, D3DPOOL_SYSTEMMEM, texture - 8);
-			device->CreateTexture(m_tileWidth, m_tileHeight, 1, 0, m_format, D3DPOOL_DEFAULT, texture);
-			n++;
-			texture++;
-		} while (n < m_numTextures);
+	for (int n = 0; n < m_numTextures; n++) {
+		device->CreateTexture(m_tileWidth, m_tileHeight, 1, 0, m_format, D3DPOOL_SYSTEMMEM, &m_sysTextures[n]);
+		device->CreateTexture(m_tileWidth, m_tileHeight, 1, 0, m_format, D3DPOOL_DEFAULT, &m_textures[n]);
 	}
 
 	IDirect3DSurface8* surface = NULL;

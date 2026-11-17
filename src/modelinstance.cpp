@@ -45,6 +45,7 @@ cUnk0x48::~cUnk0x48()
 // FUNCTION: LEGORACERS2 0x4a9880
 void cUnk0x48::FUN_004a9880()
 {
+	float dx;
 	sMatrix33 matrix;
 
 	if (m_unk0x08 == 0 && m_name.m_name[0]) {
@@ -78,7 +79,7 @@ void cUnk0x48::FUN_004a9880()
 			FUN_inline_Sub(&bounds->m_centre, &bounds->m_corners[1]);
 			FUN_inline_Scale(&bounds->m_centre, 0.5f);
 			FUN_inline_Add(&bounds->m_centre, &bounds->m_corners[1], &bounds->m_centre);
-			bounds->m_radius = src->m_radius;
+			dx = src->m_radius; bounds->m_radius = dx;
 			bounds->m_unk0x60 = 1;
 
 			sVec3 min;
@@ -103,7 +104,7 @@ void cUnk0x48::FUN_004a9880()
 				((sVec3Ext*) &max)->FUN_0043f200(bounds->m_corners[j]);
 			}
 
-			float dx = max.m_x - min.m_x;
+			dx = max.m_x - min.m_x;
 			float dz = max.m_z - min.m_z;
 
 			if (dx < dz) {

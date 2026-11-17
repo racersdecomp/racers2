@@ -1452,59 +1452,48 @@ void cFrontEnd::FUN_00422d60()
 	const char* record = state->m_names[0];
 	for (int i = 0; i < 5; i++, record += 0x8c) {
 		const char* name = record;
-		if (state->m_numNames <= i || record == 0) {
+		if (i >= state->m_numNames || record == 0) {
 			name = "----------";
 		}
 		wchar_t wide[24];
 		const char* from = name;
 		wchar_t* to = wide;
-		char ch;
 		do {
 			*to++ = (unsigned char) *from;
-			ch = *from++;
-		} while (ch != 0);
-		int different = 0;
-		int empty = 0;
-		unsigned int color;
-		if (matched) {
-			empty = name == "----------";
-		} else if (name == "----------") {
-			empty = 1;
-		} else {
-			const wchar_t* a = wide;
-			const wchar_t* b = current;
+		} while (*from++ != 0);
+		int keep = 1;
+		if (!matched && name != "----------") {
+			const wchar_t* a = current;
+			const wchar_t* b = wide;
 			int same = 0;
-			if (*a == *b) {
-				do {
-					a++;
-					wchar_t c = *b++;
-					if (c == 0) {
-						same = 1;
-						break;
-					}
-				} while (*a == *b);
+			while (*b++ == *a) {
+				if (*a++ == 0) {
+					same = 1;
+					break;
+				}
 			}
 			if (same) {
-				matched = 1;
 				found = i;
+				matched = 1;
 			} else {
-				different = 1;
+				keep = 0;
 			}
 		}
-		if (empty) {
+		unsigned int color;
+		if (name == "----------") {
 			m_unk0x1f0[i] = 1;
 			color = g_unk0x561700.m_value;
 		} else {
 			m_unk0x1f0[i] = 0;
-			color = 0xffffffff;
+			color = sFeColour(0xff, 0xff, 0xff, 0xff).m_value;
 		}
-		if (different || sel != i) {
+		if (!keep || sel != i) {
 			m_texts[i]->FUN_004b3980(wide, 1, 0);
 			m_texts[i]->FUN_004b3df0(&color);
 		}
 	}
 	if (found == -1) {
-		for (int k = 0; k < 6; k++) {
+		for (int k = 0; k <= 5; k++) {
 			if (FUN_00423020(k) != 0) {
 				found = k;
 				break;
@@ -2010,6 +1999,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 	float hintScale = g_unk0x5302a4;
 	float helpScale = g_unk0x5302a8;
 	sVec2 helpPos = *(sVec2*) &g_unk0x561728;
+	int rec[4];
 	m_unk0x228 = -1;
 	m_unk0x1dc = 0;
 	m_unk0x1e8 = 1;
@@ -2628,7 +2618,6 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 			choice->FUN_0042c510(0, (sHudVec2*) &sVec2(0.5f, 0.3f), 1.0f, 0, 1, 1);
 			choice->m_unk0x1c = 1;
 			int* db = (int*) g_unk0x554494;
-			int rec[4];
 			int a = db[0x458 / 4] - 8;
 			int b = db[0x470 / 4] - 8;
 			int c = db[0x460 / 4] - 8;
