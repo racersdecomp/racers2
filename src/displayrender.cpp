@@ -1999,7 +1999,12 @@ void cDisplay::VTable0x13c(const void* p_vertices, int p_count)
 	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, p_count / 3, p_vertices, 0x18);
 }
 
-static inline void FUN_inline_UpdateProducts(cDisplay* p_display)
+// Matrix products [5] = [1]*[2], [6] = [5]*[3], [7] = [6]*[4] when stale (same block as 0x4dd9f0). The original
+// routed this through an inline helper (flag stored through the matrix block's base, +0x24c): that cut the
+// caller's size so 0x4e0d40 and every SetRenderState after case 5 are calls, as in the original.
+// match-only: __forceinline - natural `inline` forms (helper with or without the flag test, member of an overlay
+// of the block at 0x53c) all come out 10-30 IL over the remaining budget and are called (notes/workers/b112.md).
+static __forceinline void FUN_inline_UpdateProducts(cDisplay* p_display)
 {
 	sMatrix44* m = p_display->m_matrices;
 	if (p_display->m_unk0x788 == 0) {
