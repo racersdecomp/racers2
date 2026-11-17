@@ -92,17 +92,21 @@ float g_unk0x5737c4;
 // The frame time scale (engine global).
 extern float g_unk0x579118;
 
+// Float cosine: the original multiplies the fresh fcos result in place (matching_rules X19).
+static inline float TrigCos(float p_x)
+{
+	return (float) cos(p_x);
+}
+
 // FUNCTION: LEGORACERS2 0x481910
 cBloodhound::cBloodhound(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = 3;
 	float radian = g_unk0x533554 * 0.0055555557f;
-	double c = cos(radian * 4.0f);
-	g_unk0x5737b8 = (float) c;
-	g_unk0x5737bc = (float) sqrt(1.0f - c * g_unk0x5737b8);
-	c = cos(radian * 8.0f);
-	g_unk0x5737c0 = (float) c;
-	g_unk0x5737c4 = (float) sqrt(1.0f - c * g_unk0x5737c0);
+	g_unk0x5737b8 = TrigCos(radian * 4.0f);
+	g_unk0x5737bc = (float) sqrt(1.0f - g_unk0x5737b8 * g_unk0x5737b8);
+	g_unk0x5737c0 = TrigCos(radian * 8.0f);
+	g_unk0x5737c4 = (float) sqrt(1.0f - g_unk0x5737c0 * g_unk0x5737c0);
 }
 
 // FUNCTION: LEGORACERS2 0x4819d0
