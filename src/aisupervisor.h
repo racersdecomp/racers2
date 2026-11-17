@@ -322,8 +322,9 @@ struct sAIVoiceTail {
 	unsigned char m_unk0x02; // 0x02
 	unsigned char m_unk0x03; // 0x03
 };
-// A vector cleared component-wise in an init list (assign through an sVec3& / sQuat& cast: a user
+// The vectors at +0x130 / +0x14c and the quaternions: assign them through an sVec3& / sQuat& cast (a user
 // operator= changes the copy, 0x43e710).
+// A vector cleared component-wise in an init list.
 struct sAIVec3 : public sVec3 {
 	sAIVec3(float p_x, float p_y, float p_z)
 	{
@@ -420,7 +421,8 @@ public:
 	short m_unk0xf6;                   // 0xf6
 	sAITiltRec m_unk0xf8;              // 0xf8 (its +4 is read by cSkelMobile 0x452dd0)
 	int m_unk0x110;                    // 0x110
-	char m_unk0x114[0x11c - 0x114];    // 0x114
+	int m_unk0x114;                    // 0x114
+	int m_unk0x118;                    // 0x118
 	cAIReplay* m_unk0x11c;             // 0x11c
 	struct sAIState* m_unk0x120;       // 0x120
 	int m_unk0x124;                    // 0x124
