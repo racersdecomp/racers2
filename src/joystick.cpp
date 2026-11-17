@@ -739,19 +739,25 @@ int cJoystickAxis::FUN_004edc50(float p_min, float p_max)
 	range.lMax = tmp;
 
 	g_unk0x6e4634 = m_device->SetProperty(DIPROP_RANGE, &range.diph);
+	// match-only: the original re-reads m_min / m_max / m_unk0x08 after storing them, so the range on the
+	// failure path is the difference of the FLOAT-ROUNDED limits (a forwarded 80-bit difference of the
+	// integer limits differs above 2^24). The volatile view reproduces the re-reads.
 	if (g_unk0x6e4634 != 0) {
-		m_max = p_max;
-		m_min = p_min;
-		m_unk0x08 = 0;
-		UpdateRange();
-		return m_unk0x08;
+		volatile cJoystickAxis* self = this;
+		self->m_max = p_max;
+		self->m_min = p_min;
+		float r = self->m_max - self->m_min;
+		self->m_unk0x08 = 0;
+		self->m_range = r;
+		return self->m_unk0x08;
 	}
 
-	m_min = (float) range.lMin;
-	m_unk0x08 = 1;
-	m_max = (float) range.lMax;
-	UpdateRange();
-	return m_unk0x08;
+	volatile cJoystickAxis* self = this;
+	self->m_min = (float) range.lMin;
+	self->m_unk0x08 = 1;
+	self->m_max = (float) range.lMax;
+	self->m_range = self->m_max - self->m_min;
+	return self->m_unk0x08;
 }
 
 // FUNCTION: LEGORACERS2 0x4edcf0
