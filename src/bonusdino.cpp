@@ -1,3 +1,5 @@
+// The unit has its own gamestatics copies below (orig names, own layout): keep the header's out.
+#define GAMESTATICS_H
 #include "bonusdino.h"
 
 #include "maths.h"

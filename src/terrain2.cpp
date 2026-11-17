@@ -612,7 +612,7 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 
 	sTerrainTile* tile = m_tiles;
 	unsigned int t;
-	for (t = 0; t < (unsigned int) m_tileCount; t++) {
+	for (t = 0; t < (unsigned int) m_tileCount; t++, tile++) {
 		unsigned short maxH = 0;
 		unsigned short minH = 0xffff;
 		for (x = tile->m_originX; x < tile->m_originX + m_tileW; x++) {
@@ -642,7 +642,6 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 		FUN_004ca630(tile->m_originX + cellsX, tile->m_originY + cellsZ, minH, &tile->m_corner[6].m_pos);
 		FUN_004ca630(tile->m_originX + cellsX, tile->m_originY + cellsZ, maxH, &tile->m_corner[7].m_pos);
 		FUN_004ca630(m_tileW / 2 + tile->m_originX, m_tileH / 2 + tile->m_originY, (minH + maxH) / 2, &tile->m_centre);
-		tile++;
 	}
 
 	int cells = tileH * tileW;
@@ -1250,7 +1249,7 @@ void cTerrain2::FUN_004caeb0()
 			(unsigned short*) cMemManager::GetInstance()->Alloc(m_tileCount * perTile * 2, "Terrain Edge Mip Data");
 		int tileIndex = 0;
 		for (int x = 0; x < m_tilesX; x++) {
-			for (int y = 0; y < m_tilesY; y++) {
+			for (int y = 0; y < m_tilesY; y++, tileIndex++) {
 				sTerrainTile* tile = &m_tiles[tileIndex];
 				FUN_004ca850(x, y);
 				sTerrainMip* left = 0;
@@ -1284,7 +1283,6 @@ void cTerrain2::FUN_004caeb0()
 				}
 
 				mip->FUN_004cb100(&tile->m_mip[i + 1]);
-				tileIndex++;
 			}
 		}
 	}

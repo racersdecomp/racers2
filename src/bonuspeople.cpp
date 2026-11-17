@@ -1,3 +1,5 @@
+// The unit has its own gamestatics copies below (orig names, own layout): keep the header's out.
+#define GAMESTATICS_H
 #include "bonuspeople.h"
 #include "scripttrigger.h"
 
@@ -19,7 +21,9 @@ static sName24 g_noName = sName24("noname");
 // GLOBAL: LEGORACERS2 0x53473c
 static const float k_pi = g_pi;
 
+// GLOBAL: LEGORACERS2 0x549618
 static const float k_unk0x549618 = 0.5f;
+// GLOBAL: LEGORACERS2 0x534748
 static const float k_unk0x534748 = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x5785f0

@@ -28,11 +28,11 @@ sName24 g_unk0x553870 = sName24("noname");
 
 // 0x401070 / 0x401080
 // GLOBAL: LEGORACERS2 0x553138
-float g_unk0x553138 = g_unk0x52f2d0 / g_unk0x53df20;
+float g_unk0x553138 = 1.0f / g_unk0x53df20;
 
 // 0x4010a0 / 0x4010b0
 // GLOBAL: LEGORACERS2 0x553868
-float g_unk0x553868 = g_unk0x52f2d0 / g_unk0x52f2cc;
+float g_unk0x553868 = 1.0f / g_unk0x52f2cc;
 
 // 0x4010d0 / 0x4010e0
 // GLOBAL: LEGORACERS2 0x5537e8
@@ -744,7 +744,9 @@ void cCarBuilder::FUN_00402220(const sVec3* p_pos, int p_flag)
 		if (m_currentBrick != m_heldBrick) {
 			sBrickCell cell;
 			FUN_00402770(p_pos, &cell);
-			int result = FUN_00402d70(m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &cell, 1);
+			int rot = m_currentBrick->m_unk0xd0;
+			int brick = m_currentBrick->m_unk0xcc;
+			int result = FUN_00402d70(brick, rot, &cell, 1);
 			sVec3 target;
 			FUN_00402820(&target, &cell);
 			m_currentBrick->FUN_00403e00(((cUnk0x54*) ((char*) m_currentBrick + 0x58))->GetPos(), &target, result == 4);

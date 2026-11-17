@@ -9,16 +9,20 @@
 // g_noname: gamestatics.h.
 
 // Per-unit constants (loaded from this unit's .rdata, not folded).
+// GLOBAL: LEGORACERS2 0x542294
 static const float g_half = 0.5f;
+// GLOBAL: LEGORACERS2 0x56cfac
 static float g_invHalf = 1.0f / g_half; // 0x56cfac
 // GLOBAL: LEGORACERS2 0x531304
 const float g_unk0x531304 = 0.25f;
+// GLOBAL: LEGORACERS2 0x56cfb4
 static float g_invQuarter = 1.0f / g_unk0x531304; // 0x56cfb4
 // GLOBAL: LEGORACERS2 0x531308
 const float g_unk0x531308 = 0.8f;
 static float g_unkBlend = g_unk0x531308 * 3.0f - g_unk0x531308; // 0x56cfb0
 // GLOBAL: LEGORACERS2 0x53130c
 const float g_unk0x53130c = 0.25f;
+// GLOBAL: LEGORACERS2 0x56cfa8
 static float g_invQuarter2 = 1.0f / g_unk0x53130c; // 0x56cfa8
 
 // GLOBAL: LEGORACERS2 0x56cdb8

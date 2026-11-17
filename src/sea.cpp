@@ -335,7 +335,7 @@ void cSea::FUN_004fe700(sSeaCell* p_cell)
 				for (int row = 0; row < halfRows; row++) {
 					pos.m_x = p_cell->m_pos.m_x;
 					uv.m_u = cellUv.m_u;
-					for (int half = 0; half < 2; half++) {
+					for (int half = 0; half < 2; half++, halfColumns++) {
 						sSeaHeight* height = &heights[half][row * stride];
 						for (int column = 0; column < halfColumns; column++) {
 							float depth = pos.m_y - (float) height[column].m_height * m_unk0x228;
@@ -355,8 +355,6 @@ void cSea::FUN_004fe700(sSeaCell* p_cell)
 							pos.m_x += step.m_x;
 							uv.m_u += duv.m_u;
 						}
-
-						halfColumns++;
 					}
 
 					halfColumns -= 2;

@@ -12,24 +12,29 @@
 // (stores the abstract base's vtable 0x5324a0, deletes if bit 0 is set) is shared by both classes'
 // vtables; the base class has pure virtuals in slots 1 to 5.
 
-const float g_unk0x0800 = 0.8f;
-const float g_unk0x0250 = 0.25f;
-const float g_unk0x0251 = 0.25f;
+// GLOBAL: LEGORACERS2 0x543634
+const float g_unk0x543634 = 0.5f;
+// GLOBAL: LEGORACERS2 0x53247c
+const float g_unk0x53247c = 0.8f;
+// GLOBAL: LEGORACERS2 0x532480
+const float g_unk0x532480 = 0.25f;
+// GLOBAL: LEGORACERS2 0x532484
+const float g_unk0x532484 = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x56f998
-float g_unk0x56f998 = g_unk0x0800 * 3.0f - g_unk0x0800;
+float g_unk0x56f998 = g_unk0x53247c * 3.0f - g_unk0x53247c;
 
 // GLOBAL: LEGORACERS2 0x56f990
-float g_unk0x56f990 = 1.0f / g_unk0x0250;
+float g_unk0x56f990 = 1.0f / g_unk0x532480;
 
 // GLOBAL: LEGORACERS2 0x56f9a8
 sName24 g_unk0x56f9a8 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x56f994
-float g_unk0x56f994 = 1.0f / 0.5f;
+float g_unk0x56f994 = 1.0f / g_unk0x543634;
 
 // GLOBAL: LEGORACERS2 0x56f99c
-float g_unk0x56f99c = 1.0f / g_unk0x0251;
+float g_unk0x56f99c = 1.0f / g_unk0x532484;
 
 // FUNCTION: LEGORACERS2 0x45c330
 cCineController::cCineController()

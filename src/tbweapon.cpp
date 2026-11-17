@@ -28,9 +28,9 @@ const float g_unk0x533f40 = 0.98f;
 
 // Angle steps of the sphere's grid (a sixteenth of a turn / half turn).
 // GLOBAL: LEGORACERS2 0x576f20
-float g_unk0x576f20 = (g_pi * 2.0f) * g_u23_0x530b9c;
+float g_unk0x576f20 = (g_pi * 2.0f) * 0.0625f;
 // GLOBAL: LEGORACERS2 0x576a48
-float g_unk0x576a48 = g_pi * g_u23_0x530b9c;
+float g_unk0x576a48 = g_pi * 0.0625f;
 
 // Rounds with the FPU's rounding mode (hand-written fistp in the original).
 static inline int FUN_inline_Round(float p_f)
