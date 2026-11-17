@@ -322,10 +322,12 @@ void cWheel::FUN_004cd2d0(sQuat* p_out, int p_relative)
 			angle = angle + g_wheelPi;
 		}
 		angle = angle * 0.5f;
+		sVec3 axis;
+		axis.m_x = 0.0f;
+		axis.m_y = (float) sin(angle);
+		axis.m_z = 0.0f;
 		sQuat q;
-		q.m_x = 0.0f;
-		q.m_y = (float) sin(angle);
-		q.m_z = 0.0f;
+		*(sVec3*) &q = axis;
 		q.m_w = (float) cos(angle);
 		*p_out = q;
 		return;
@@ -334,10 +336,11 @@ void cWheel::FUN_004cd2d0(sQuat* p_out, int p_relative)
 	angle = angle * 0.5f;
 	float s = (float) sin(angle);
 	sMatrix33* m = car->GetMatrix();
+	sVec3 axis;
+	axis.FUN_inline_Set(m->m_m[0][1], m->m_m[1][1], m->m_m[2][1]);
+	axis *= s;
 	sQuat q;
-	q.m_x = m->m_m[0][1] * s;
-	q.m_y = m->m_m[1][1] * s;
-	q.m_z = m->m_m[2][1] * s;
+	*(sVec3*) &q = axis;
 	q.m_w = (float) cos(angle);
 	*p_out = q;
 }
