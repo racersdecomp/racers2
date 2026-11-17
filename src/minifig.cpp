@@ -604,7 +604,9 @@ void cMiniFig::FUN_0044fac0(float p_time)
 
 		m_unk0xe4 = p_time + m_unk0xe4;
 		if (m_unk0xe4 > 0.0f) {
-			goto resetLeft;
+			m_unk0xe4 = 0.0f;
+			anim->FUN_004c5680(1);
+			m_unk0xf4 = -1;
 		}
 	}
 	else if (m_unk0xe4 > 0.0f) {
@@ -615,7 +617,6 @@ void cMiniFig::FUN_0044fac0(float p_time)
 
 		m_unk0xe4 = m_unk0xe4 - p_time;
 		if (m_unk0xe4 < 0.0f) {
-		resetLeft:
 			m_unk0xe4 = 0.0f;
 			anim->FUN_004c5680(1);
 			m_unk0xf4 = -1;
@@ -645,7 +646,9 @@ void cMiniFig::FUN_0044fac0(float p_time)
 
 		m_unk0xe8 = p_time * 4.0f + m_unk0xe8;
 		if (m_unk0xe8 > 0.0f) {
-			goto resetRight;
+			m_unk0xe8 = 0.0f;
+			anim->FUN_004c5680(2);
+			m_unk0xf0 = -1;
 		}
 	}
 	else if (m_unk0xe8 > 0.0f) {
@@ -656,7 +659,6 @@ void cMiniFig::FUN_0044fac0(float p_time)
 
 		m_unk0xe8 = m_unk0xe8 - p_time * 4.0f;
 		if (m_unk0xe8 < 0.0f) {
-		resetRight:
 			m_unk0xe8 = 0.0f;
 			anim->FUN_004c5680(2);
 			m_unk0xf0 = -1;
@@ -678,9 +680,9 @@ void cMiniFig::FUN_0044fac0(float p_time)
 	if (t > 0.0f) {
 		float a = anim->FUN_004c5700(0);
 		float f = 1.0f - t;
-		float b = anim->FUN_004c5700(1);
+		float b = anim->FUN_004c5700(1) * f;
 		anim->FUN_004c56e0(f * a, 0);
-		anim->FUN_004c56e0(b * f, 1);
+		anim->FUN_004c56e0(b, 1);
 	}
 
 	anim->FUN_004c56e0(t, 2);
