@@ -105,16 +105,6 @@ static inline void AddTo(sVec3* p_v, const sVec3& p_o)
 	*p_v = Add(*p_v, p_o);
 }
 
-// A vector built in place (argument temporaries).
-struct sSkelVec3C : public sVec3 {
-	sSkelVec3C(float p_x, float p_y, float p_z)
-	{
-		m_x = p_x;
-		m_y = p_y;
-		m_z = p_z;
-	}
-};
-
 static inline void Scale(sVec3* p_dest, float p_s, const sVec3& p_v)
 {
 	p_dest->m_x = p_s * p_v.m_x;
@@ -405,7 +395,7 @@ int cSkelMobile::VTable0x20()
 	if (t > 1.0f) {
 		t = 1.0f;
 	}
-	m_unk0x2c4.FUN_004a4ce0(sSkelVec3C(0.0f, 1.0f, 0.0f), m_unk0x2d0, t);
+	m_unk0x2c4.FUN_004a4ce0(sSkelVec3(0.0f, 1.0f, 0.0f), m_unk0x2d0, t);
 	m_unk0x300 = 0;
 	return FUN_004a67b0();
 }
