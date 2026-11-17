@@ -95,6 +95,12 @@ cGoldenBrick::cGoldenBrick(sObjectDesc* p_desc)
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x43b540
+int cGoldenBrick::VTable0x50()
+{
+	return sizeof(*this);
+}
+
 // FUNCTION: LEGORACERS2 0x43b550
 void cGoldenBrick::FUN_004a2f10()
 {
