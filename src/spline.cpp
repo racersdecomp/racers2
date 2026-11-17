@@ -555,21 +555,15 @@ void cSplineBasis::FUN_004d17d0()
 void FUN_004d1800(sVec3* p_tangent, sVec3* p_up)
 {
 	sVec3 saved = *p_up;
-	float c1 = p_up->m_y * p_tangent->m_x - p_tangent->m_y * p_up->m_x;
-	float c2 = p_up->m_z * p_tangent->m_y - p_up->m_y * p_tangent->m_z;
-	float c3 = p_up->m_x * p_tangent->m_z - p_up->m_z * p_tangent->m_x;
-	float nx = c3 * p_tangent->m_z - c1 * p_tangent->m_y;
-	float ny = c1 * p_tangent->m_x - c2 * p_tangent->m_z;
-	float nz = c2 * p_tangent->m_y - c3 * p_tangent->m_x;
-	p_up->m_x = nx;
-	p_up->m_z = nz;
-	p_up->m_y = ny;
-	if (nx * nx + ny * ny + p_up->m_z * p_up->m_z == 0.0f) {
-		*p_up = saved;
-		return;
+	sVec3 c;
+	c.FUN_inline_Cross(*p_tangent, *p_up);
+	p_up->FUN_inline_Cross(c, *p_tangent);
+	if (p_up->FUN_inline_LengthSqZyx() != 0.0f) {
+		p_up->FUN_004a4c80();
 	}
-
-	p_up->FUN_004a4c80();
+	else {
+		*p_up = saved;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4d18c0
