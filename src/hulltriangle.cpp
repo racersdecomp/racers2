@@ -1093,8 +1093,8 @@ int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
 			cr.m_z = axis.m_x * A[1] - axis.m_y * A[0];
 			cr.m_x = axis.m_y * A[2] - axis.m_z * A[1];
 			cr.m_y = axis.m_z * A[0] - axis.m_x * A[2];
-			// The sums keep the x, y, z order: written z, y, x (+2.9 match) the race diverged by one ulp at frame 1404
-			// (rtgate / bisect on 0x50c410, notes/workers/b104.md session 2).
+			// The sums keep the (x + y) + z association (FUN_inline_Dot); reassociated as z, y, x the race diverged by
+			// one ulp at frame 1404 (rtgate / bisect on 0x50c410, notes/workers/b104.md session 2).
 			float cornerDot = corner.FUN_inline_Dot(cr);
 			float denom = FUN_inline_SubDot(va->m_unk0x00, vb->m_unk0x00, cr);
 			if (FUN_inline_AbsVal(denom) < 0.0000001f) {
