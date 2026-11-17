@@ -785,6 +785,13 @@ inline float FUN_inline_AILenSq(const sVec3& p_v)
 	return (p_v.m_z * p_v.m_z + p_v.m_y * p_v.m_y) + p_v.m_x * p_v.m_x;
 }
 
+static inline sVec3 FUN_inline_AIDiff(const sVec3& p_a, const sVec3& p_b)
+{
+	sVec3 r = p_a;
+	r -= p_b;
+	return r;
+}
+
 // FUNCTION: LEGORACERS2 0x4b6230
 void cAISupervisor::FUN_004b6230(cAISection** p_section, int* p_quad, float* p_pos, float* p_dir, int p_forward, int p_a6, int p_a7)
 {
@@ -820,13 +827,11 @@ void cAISupervisor::FUN_004b6230(cAISection** p_section, int* p_quad, float* p_p
 			width = rec->m_width1;
 		}
 
-		sVec3 d = *(sVec3*) p_pos;
-		d -= rec->m_pos;
+		sVec3 d = FUN_inline_AIDiff(*(sVec3*) p_pos, rec->m_pos);
 		float distSq = FUN_inline_AILenSq(d);
 		if (distSq > width * width + 40.0f) {
 			// past the quad's reach: stop stepping once the next quad is no nearer
-			sVec3 e = *(sVec3*) p_pos;
-			e -= section->m_quads[quad].m_pos;
+			sVec3 e = FUN_inline_AIDiff(*(sVec3*) p_pos, section->m_quads[quad].m_pos);
 			if (FUN_inline_AILenSq(e) < distSq) {
 				continue;
 			}
