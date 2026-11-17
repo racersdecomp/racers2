@@ -250,13 +250,6 @@ void cSkeleton::FUN_004c24b0(const sVec3* p_vec)
 	m_unk0x18c |= 0x20000;
 }
 
-// The body's +0xfc vector through an accessor (the PS2 build lists an inline cMobilePhysics::GetVel; that it is
-// this member is UNVERIFIED). File-local: a cMobileBody member moved ties in hudgraphics 0x4360d0 (G10).
-static inline sVec3& FUN_inline_GetVel(cMobileBody* p_body)
-{
-	return p_body->m_unk0xfc;
-}
-
 // The sum of two vectors as a new vector (Vector operator+).
 static inline sVec3 FUN_inline_Sum(const sVec3& p_a, const sVec3& p_b)
 {
@@ -271,11 +264,11 @@ int cSkeleton::VTable0x20()
 	if (!(m_unk0x18c & 0x400)) {
 		if (m_unk0x18c & 0x40000) {
 			m_unk0x18c &= ~0x40000;
-			FUN_inline_GetVel(FUN_inline_MobileBody()) = FUN_inline_Vec3(0, 0, 0);
+			FUN_inline_GetVel() = FUN_inline_Vec3(0, 0, 0);
 		}
 
 		if (m_unk0x18c & 0x20000) {
-			FUN_inline_GetVel(FUN_inline_MobileBody()) = FUN_inline_Sum(FUN_inline_GetVel(FUN_inline_MobileBody()), m_unk0x288);
+			FUN_inline_GetVel() = FUN_inline_Sum(FUN_inline_GetVel(), m_unk0x288);
 			m_unk0x18c &= ~0x20000;
 		}
 
