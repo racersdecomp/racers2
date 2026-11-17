@@ -340,24 +340,28 @@ void cCharBuilder::FUN_004644d0(int p_player)
 	m_unk0x2778->FUN_004b3b10(0x396, 10, 0);
 	m_unk0x277c->FUN_004b3b10(0x397, 10, 0);
 	m_unk0x2780->FUN_004b3b10(0x397, 10, 0);
-	float w = m_unk0x277c->m_width;
-	float x = m_unk0x2774->m_width * 0.5f + (k_unk0x532730 - w);
+	float w = m_unk0x2774->m_width;
+	float w2 = m_unk0x277c->m_width;
+	float x = w * 0.5f + (k_unk0x532730 - w2);
 	if (x > g_unk0x570d80) {
 		x = g_unk0x570d80;
 	}
-	float minX = m_unk0x2774->m_width + k_unk0x532734;
+	float minX = w + k_unk0x532734;
 	if (x < minX) {
 		x = minX;
 	}
 	sVec2 pos;
 	pos.m_x = x;
-	pos.m_y = k_unk0x532728;
+	float y = k_unk0x532728;
+	pos.m_y = y;
 	m_unk0x2774->FUN_004b3d40(&pos, -1);
 	pos.m_x = k_unk0x532738 + x;
 	pos.m_y = k_unk0x532738 + k_unk0x532728;
 	m_unk0x2778->FUN_004b3d40(&pos, -1);
-	pos.m_x = k_unk0x532730;
-	pos.m_y = k_unk0x53272c;
+	float x2 = k_unk0x532730;
+	pos.m_x = x2;
+	float y2 = k_unk0x53272c;
+	pos.m_y = y2;
 	m_unk0x277c->FUN_004b3d40(&pos, -1);
 	pos.m_x = k_unk0x532738 + k_unk0x532730;
 	pos.m_y = k_unk0x53272c + k_unk0x532738;

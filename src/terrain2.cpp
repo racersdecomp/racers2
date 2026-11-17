@@ -1157,7 +1157,7 @@ void FUN_004cab90(sTerrainMip* p_dst, sTerrainMip* p_src, int p_x, int p_y)
 					centre = count;
 				}
 
-				points[count] = &p_src->m_data[p_src->m_width * py + dx + -1 + p_x * 2];
+				points[count] = &p_src->m_data[p_src->m_width * py + px];
 				weights[count] = kernel[dy + dx * 3];
 				count++;
 			}

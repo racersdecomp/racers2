@@ -67,6 +67,38 @@ void cMenuItem::VTable0x0c()
 	m_unk0x24 = 0;
 }
 
+// Sprite description as 0x419780 builds it: the layout of sMenuSpriteDesc, with the scalar fields
+// cleared before the rectangles (the original caches the zero from the first integer store on) and a
+// float at 0x40 (stored as an immediate). File-local: 0x41a340 builds its description another way.
+// SIZE 0x54
+struct sMenuBracketDesc {
+	sMenuBracketDesc() : m_color(0xffffffff)
+	{
+		m_unk0x40 = 0.0f;
+		m_unk0x44 = 0;
+		m_mode = 0;
+		m_viewport = 0;
+		m_layer = 0;
+		m_clip[0] = sVec2(0.0f, 0.0f);
+		m_clip[1] = sVec2(1.0f, 1.0f);
+		m_rect[0] = sVec2(0.0f, 0.0f);
+		m_rect[1] = sVec2(0.0f, 0.0f);
+	}
+
+	sPoint2 m_rect[2];       // 0x00
+	sPoint2 m_clip[2];       // 0x10
+	float m_tileW;           // 0x20
+	float m_tileH;           // 0x24
+	unsigned int m_color;    // 0x28
+	cUnk0x40b840 m_texture;  // 0x2c
+	sPoint2 m_uv[2];         // 0x30
+	float m_unk0x40;         // 0x40
+	int m_unk0x44;           // 0x44
+	int m_mode;              // 0x48
+	int m_viewport;          // 0x4c
+	int m_layer;             // 0x50
+};
+
 // GLOBAL: LEGORACERS2 0x530218
 extern const float c_bracketScaleY = 19.0f / 384.0f;
 
@@ -79,11 +111,10 @@ void cMenuItem::FUN_00419780(const sVec2* p_pos, float p_width, int p_layer, flo
 	if (p_layer == -1) {
 		p_layer = 9;
 	}
-	float width = p_width;
-	p_width = width + 0.03f;
+	p_width = p_width + 0.03f;
 	sUnk0x554488* table = g_unk0x554488;
 
-	sMenuSpriteDesc desc;
+	sMenuBracketDesc desc;
 	float scaleX = p_scale;
 	float scaleY = p_scale;
 	sVec2 size(scaleX * c_bracketScaleX, scaleY * c_bracketScaleY);
@@ -595,21 +626,15 @@ int cMenuSlider::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 	if (cursor && cursor->m_enabled) {
 		int any = 0;
 		int hits[4];
-		sOverlaySprite** sprite = m_sprites;
-		int* hit = hits;
-		int i = 4;
-		do {
-			if (cursor->FUN_00424220(*sprite)) {
-				*hit = 1;
+		for (int i = 0; i < 4; i++) {
+			if (cursor->FUN_00424220(m_sprites[i])) {
+				hits[i] = 1;
 				any = 1;
 			}
 			else {
-				*hit = 0;
+				hits[i] = 0;
 			}
-			sprite++;
-			hit++;
-			i--;
-		} while (i);
+		}
 		if (any) {
 			cursor->FUN_00424160(1);
 		}
