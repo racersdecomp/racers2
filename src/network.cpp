@@ -871,14 +871,16 @@ void cNetwork::FUN_004f4190(cControllerRecord* p_record, sControllerState* p_sta
 
 	int host = FUN_004b27f0();
 	if (FUN_004b27d0() != host) {
-		volatile unsigned int* seq = &FUN_004b26f0()->m_seqB[63];
+		sNetPlayer* self = FUN_004b26f0();
 		int n = 0x3f;
-		do {
-			if (*seq == p_frame) {
+		while (1) {
+			if (self->m_seqB[n] == p_frame) {
 				return;
 			}
-			seq--;
-		} while (n-- != 0);
+			if (n-- == 0) {
+				break;
+			}
+		}
 
 		packet.m_frame = p_frame;
 		*(sControllerState*) &packet.m_state = *p_state;
@@ -894,14 +896,16 @@ void cNetwork::FUN_004f4190(cControllerRecord* p_record, sControllerState* p_sta
 		}
 	}
 	else {
-		volatile unsigned int* seq = &FUN_004b26f0()->m_seqB[63];
+		sNetPlayer* self = FUN_004b26f0();
 		int n = 0x3f;
-		do {
-			if (*seq == p_frame) {
+		while (1) {
+			if (self->m_seqB[n] == p_frame) {
 				goto forward;
 			}
-			seq--;
-		} while (n-- != 0);
+			if (n-- == 0) {
+				break;
+			}
+		}
 
 		packet.m_frame = p_frame;
 		*(sControllerState*) &packet.m_state = *p_state;
@@ -919,64 +923,58 @@ void cNetwork::FUN_004f4190(cControllerRecord* p_record, sControllerState* p_sta
 		}
 
 	forward:
-		seq = &FUN_004b26f0()->m_seqB[63];
+		self = FUN_004b26f0();
 		unsigned int latest = 0;
-		int count = 0x40;
+		unsigned int c = 0x3f;
 		do {
-			if (latest < *seq && *seq != 0xffffffff) {
-				latest = *seq;
+			if (self->m_seqB[c] > latest && self->m_seqB[c] != 0xffffffff) {
+				latest = self->m_seqB[c];
 			}
-			count--;
-			seq--;
-		} while (count != 0);
+		} while (c-- != 0);
 
 		int i = 0;
 		if (0 < m_numPlayers) {
-			int offset = 0;
-			do {
+		int offset = 0;
+		do {
+			if (((sNetPlayer*) ((char*) m_players + offset))->m_isHost == 0) {
 				sNetPlayer* player = (sNetPlayer*) ((char*) m_players + offset);
-				if (player->m_isHost == 0) {
-					unsigned int sent = 0;
-					volatile unsigned int* a = &player->m_seqB[63];
-					int c = 0x40;
-					do {
-						if (sent < *a && *a != 0xffffffff) {
-							sent = *a;
-						}
-						c--;
-						a--;
-					} while (c != 0);
-
-					unsigned int got = 0;
-					a = &player->m_seqA[63];
-					c = 0x40;
-					do {
-						if (got < *a && *a != 0xffffffff) {
-							got = *a;
-						}
-						c--;
-						a--;
-					} while (c != 0);
-
-					unsigned int frameOffset = g_unk0x54a330->m_frameOffset;
-					if (frameOffset < latest && got < latest - frameOffset) {
-						FUN_004f4710(player->m_record, got + 1);
+				unsigned int sent = 0;
+				c = 0x3f;
+				do {
+					if (player->m_seqB[c] > sent && player->m_seqB[c] != 0xffffffff) {
+						sent = player->m_seqB[c];
 					}
-					while (sent < got) {
-						sent++;
-						player = (sNetPlayer*) ((char*) m_players + offset);
-						packet.m_playerId = player->m_playerId;
-						packet.m_frame = sent;
-						*(sControllerState*) &packet.m_state = *player->m_record->FUN_004b7e40(sent);
-						FUN_004f3670(&packet, 0x10, 0x4a, 0, &handle);
+				} while (c-- != 0);
+
+				unsigned int got = 0;
+				c = 0x3f;
+				do {
+					if (player->m_seqA[c] > got && player->m_seqA[c] != 0xffffffff) {
+						got = player->m_seqA[c];
 					}
+				} while (c-- != 0);
+
+				unsigned int frameOffset = g_unk0x54a330->m_frameOffset;
+				if (latest > frameOffset && got < latest - frameOffset) {
+					FUN_004f4710(player->m_record, got + 1);
 				}
-				i++;
-				offset += 0x250;
-			} while (i < m_numPlayers);
+				while (sent < got) {
+					sent++;
+					sNetPlayer* other = (sNetPlayer*) ((char*) m_players + offset);
+					packet.m_frame = sent;
+					packet.m_playerId = other->m_playerId;
+					cControllerRecord* record = other->m_record;
+					*(sControllerState*) &packet.m_state = *record->FUN_004b7e40(sent);
+					FUN_004f3670(&packet, 0x10, 0x4a, 0, &handle);
+				}
+			}
+			i++;
+			offset += 0x250;
+		} while (i < m_numPlayers);
 		}
 	}
 }
+
 
 // FUNCTION: LEGORACERS2 0x4f4450
 void cNetwork::FUN_004f4450(cControllerRecord* p_record, int p_value)
@@ -1063,20 +1061,19 @@ void cNetwork::FUN_004f4600(int* p_packet, int p_sender)
 	sNetInputPacket packet;
 	DPNHANDLE handle;
 
-	volatile unsigned int* seq = &FUN_004b26f0()->m_seqB[63];
-	unsigned int n = 0x40;
+	sNetPlayer* self = FUN_004b26f0();
 	unsigned int latest = 0;
+	unsigned int n = 0x3f;
 	do {
-		if (*seq > latest && *seq != 0xffffffff) {
-			latest = *seq;
+		if (self->m_seqB[n] > latest && self->m_seqB[n] != 0xffffffff) {
+			latest = self->m_seqB[n];
 		}
-		n--;
-		seq--;
-	} while (n > 0);
+	} while (n-- != 0);
 
-	packet.m_frame = p_packet[1];
-	if (packet.m_frame <= latest) {
-		packet.m_state = *FUN_004b26f0()->m_record->FUN_004b7e40(p_packet[1]);
+	if (latest >= (unsigned int) p_packet[1]) {
+		packet.m_frame = p_packet[1];
+		cControllerRecord* record = FUN_004b26f0()->m_record;
+		packet.m_state = *record->FUN_004b7e40(p_packet[1]);
 		packet.m_playerId = FUN_004b27d0();
 		FUN_004f3670(&packet, 0x10, 2, p_sender, &handle);
 	}
