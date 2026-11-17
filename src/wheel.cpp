@@ -342,31 +342,32 @@ void cWheel::FUN_004cd2d0(sQuat* p_out, int p_relative)
 	*p_out = q;
 }
 
+// |f| through the float's bits (file-local inline; the cousin of legowheel.cpp's).
+static inline float FUN_inline_WheelAbs2(float p_f)
+{
+	*(unsigned int*) &p_f &= 0x7fffffff;
+	return p_f;
+}
+
 // FUNCTION: LEGORACERS2 0x4cd3e0
 void cWheel::FUN_004cd3e0(float p_compression, float p_torque)
 {
+	float base = 0.0f;
+	float drive = 0.0f;
 	cCar* car = FUN_004cca50();
-	float base;
 	if (car) {
 		base = car->FUN_004c8020(m_unk0x1fc);
 	}
-	else {
-		base = 0.0f;
-	}
 
-	unsigned int absBits = *(unsigned int*) &m_unk0x260 & 0x7fffffff;
-	float target = base + *(float*) &absBits + 100.0f;
-	if (m_unk0x260 < 0.0f) {
+	float target = base + FUN_inline_WheelAbs2(m_unk0x260) + 100.0f;
+	float speed = m_unk0x260;
+	if (speed < 0.0f) {
 		target = -target;
 	}
 	float error = p_torque - target;
 
-	float drive;
 	if (car) {
-		drive = -car->FUN_004c7fd0(m_unk0x200, m_unk0x260);
-	}
-	else {
-		drive = 0.0f;
+		drive = -car->FUN_004c7fd0(m_unk0x200, speed);
 	}
 
 	float slip = g_unk0x5790d4 * m_unk0x230 * drive + m_unk0x260;
@@ -395,15 +396,15 @@ void cWheel::FUN_004cd3e0(float p_compression, float p_torque)
 
 	m_unk0x264 = (p_compression - m_unk0x264) * 0.125f + m_unk0x264;
 	float offset = -(m_unk0x264 - m_unk0x21c);
-	m_unk0x7c.m_x = m_unk0x204.m_x * offset + m_unk0x268.m_x;
-	m_unk0x7c.m_y = m_unk0x204.m_y * offset + m_unk0x268.m_y;
-	m_unk0x7c.m_z = offset * m_unk0x204.m_z + m_unk0x268.m_z;
+	sVec3 v = m_unk0x204;
+	v *= offset;
+	v += m_unk0x268;
+	m_unk0x7c = v;
 
 	// Rolling rotation about the wheel's local x axis (the axle): (sin, 0, 0, cos).
+	v.FUN_inline_Set((float) sin(angle * 0.5f), 0.0f, 0.0f);
 	sQuat spinQuat;
-	spinQuat.m_x = (float) sin(angle * 0.5f);
-	spinQuat.m_y = 0.0f;
-	spinQuat.m_z = 0.0f;
+	*(sVec3*) &spinQuat = v;
 	spinQuat.m_w = (float) cos(angle * 0.5f);
 
 	sQuat q;
