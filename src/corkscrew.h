@@ -37,7 +37,7 @@ struct sCorkVertex {
 // One of the eight trail quads (0x70 bytes); the renderer takes the whole record (queue type 3).
 // SIZE 0x70
 struct sCorkQuad {
-	sCorkQuad() : m_unk0x00(2) { m_unk0x08 = 0; }
+	sCorkQuad() : m_unk0x00(2), m_unk0x08(0) {}
 
 	int m_unk0x00;             // 0x00
 	int m_unk0x04;             // 0x04

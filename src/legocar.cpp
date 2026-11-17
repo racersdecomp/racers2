@@ -1868,9 +1868,9 @@ void cCarShellManager::FUN_00445240(cLegoShellBrick** p_bricks, int p_count)
 	m_items = (int*) operator new(m_count * 4);
 	m_items[p_count] = m_unk0x10;
 	for (int i = 0; i < p_count; i++) {
-		cLegoShellBrick* brick = p_bricks[i];
 		sMatrix33 m;
-		m.FUN_004a4d30(brick->FUN_00440070());
+		m.FUN_004a4d30(p_bricks[i]->FUN_00440070());
+		cLegoShellBrick* brick = p_bricks[i];
 		g_unk0x679e34->VTable0x10((cUnk0x4d7eb0*) *(int*) ((char*) brick + 0x60), brick->FUN_00440060(), (int) &m, 1);
 		m_items[i] = *(int*) ((char*) p_bricks[i] + 0x60);
 	}

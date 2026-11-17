@@ -573,31 +573,20 @@ void cCarBuilderScreen::FUN_00467eb0()
 	int last = g_unk0x53ee34[m_player] - 1 + first;
 	int n = 0;
 	if (first <= last) {
-		cHudResources* mgr = g_unk0x554470;
-		n = last - first + 1;
-		int* src = (int*) &mgr->m_unk0x180[first];
-		void** dst = &m_list[0];
-		int count = n;
-		do {
-			*dst = (void*) *src;
-			src++;
-			dst++;
-			count--;
+		int* src = (int*) g_unk0x554470->m_unk0x180;
+		for (int i = first; i <= last; i++) {
+			m_list[n++] = (void*) src[i];
 			m_countA++;
-		} while (count);
+		}
 	}
 	int* entry = (int*) (m_player * 0x17a0 + (int) g_unk0x53e3bc + 0x94c);
-	void** dst = &m_list[n];
-	int i = 8;
-	do {
+	for (int j = 0; j < 8; j++) {
 		if (*entry) {
-			*dst = entry;
-			dst++;
+			m_list[n++] = entry;
 			m_countB++;
 		}
 		entry += 0xbd;
-		i--;
-	} while (i);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x467f50

@@ -29,6 +29,21 @@ struct sInputDeviceRecord {
 
 class cInputState {
 public:
+	// Inline in the original (expanded in cGameFlow::FUN_004a2f10 0x4270a0): clears the mask and the four records,
+	// then the raw mouse input. The records are cleared here in a pointer loop and not through a record constructor:
+	// one more declaration in this header flips a symbol tie in 0x446790 (G10; same code in 0x4270a0).
+	cInputState() : m_enabled(0)
+	{
+		sInputDeviceRecord* r = m_devices;
+		for (int i = 4; i != 0; i--, r++) {
+			r->m_stickPressed = 0;
+			r->m_stick = 0;
+			r->m_pressed = 0;
+			r->m_buttons = 0;
+		}
+
+		m_raw3.FUN_00427470();
+	}
 	void FUN_0042af70();                        // 0x42af70 (608 bytes): sets up the devices; not decompiled
 	cInputState& FUN_0042b1e0(int p_device);    // enable a device
 	int FUN_0042b200(int p_device);             // is a device enabled

@@ -28,7 +28,7 @@ struct sSlizerVecPair {
 
 // One of the 0x40 vertex records of the disk's trail ribbon (0x70 bytes).
 struct sSlizerVertex {
-	sSlizerVertex() : m_unk0x00(2) { m_unk0x08 = 0; }
+	sSlizerVertex() : m_unk0x00(2), m_unk0x08(0) {} // orig stores +0x08 before the array ctor call
 	int m_unk0x00;                // 0x00 2
 	int m_unk0x04;                // 0x04 2
 	short m_unk0x08;              // 0x08

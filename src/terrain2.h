@@ -66,7 +66,7 @@ struct sTerrainMip {
 
 void FUN_004cab90(sTerrainMip* p_dst, sTerrainMip* p_src, int p_x, int p_y);
 void FUN_004cace0(sTerrainPoint* p_out, sTerrainPoint** p_points, int* p_weights, int p_count, int p_centre);
-void FUN_004cae70(unsigned short* p_out, const unsigned short* p_in, const int* p_weights, int p_count);
+void FUN_004cae70(unsigned short* p_out, const unsigned short* p_in, const int* p_weights, int p_count, int p_centre); // p_centre: pushed by both callers (1), never read
 
 // A tile of the terrain, 0x120 bytes. Only the parts the functions here use are named.
 struct sTerrainCorner {
@@ -190,7 +190,7 @@ public:
 	void FUN_004c95b0(unsigned char** p_levels);
 	void FUN_004c9fa0(class cFile* p_file);
 	void FUN_004ca880(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int* p_width, int* p_height); // grid vertices of a tile
-	virtual sSurface VTable0x0c(int p_pos, int p_radius);                       // 0x4cb6d0: the surface under a sphere (cUnk0x54 slot 3)
+	virtual void VTable0x0c(sSurface* p_out, int p_pos, int p_radius);         // 0x4cb6d0: the surface under a sphere (cUnk0x54 slot 3)
 	void FUN_004cbf30();
 	void FUN_004f6eb0(int p_a);
 	void FUN_004f6df0();
