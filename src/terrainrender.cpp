@@ -193,16 +193,21 @@ inline void cDisplay::FUN_inline_SetSource(int p_buffer, int p_stride, int p_sha
 void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 {
 	sFloat4 saved = *(sFloat4*) m_unk0x24578;
-	unsigned int lightColour[4];
+	// The light state passed to VTable0x03c: a mask, then a direction (floats: the original stores 0.0f
+	// immediates, not the cached integer zero).
+	struct {
+		unsigned int m_mask;
+		float m_dir[3];
+	} light;
 	float colour[4];
 	int layerIds[16];
 	char* batch[32];
 	int i;
 
-	lightColour[0] = -1;
-	lightColour[1] = 0;
-	lightColour[2] = 0;
-	lightColour[3] = 0;
+	light.m_mask = -1;
+	light.m_dir[0] = 0.0f;
+	light.m_dir[1] = 0.0f;
+	light.m_dir[2] = 0.0f;
 	colour[3] = 1.0f;
 	colour[0] = (float) FIELD(unsigned char, p_terrain, 0x4a60) * 0.003921569f;
 	colour[1] = (float) FIELD(unsigned char, p_terrain, 0x4a61) * 0.003921569f;
@@ -220,7 +225,9 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	SetRenderState((D3DRENDERSTATETYPE) 0x8d, 1);
 	FUN_inline_SetSource((int) m_unk0xc7ee0, 0x24, 0x152);
 
-	m_device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ee8->VTable0x18(), 0);
+	// The device is read before the index buffer call (the original keeps it in the parameter slot across it).
+	IDirect3DDevice8* device = m_device;
+	device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ee8->VTable0x18(), 0);
 	FUN_004e1e60(-1);
 
 	for (i = 0; i < 8; i++) {
@@ -230,7 +237,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 	cUnk0x54* camera = (cUnk0x54*) ((char*) g_unk0x679ef0 + 0x58);
 	sVec3* eye = camera->GetPos();
-	VTable0x03c(eye, 1000.0f, 0, lightColour);
+	VTable0x03c(eye, 1000.0f, 0, &light.m_mask);
 
 	if (IsHardwareTnL() == 0) {
 		float intensity = FUN_004bf860();
@@ -271,7 +278,8 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	int indexLimit = m_unk0xc7ee8->m_count;
 	sTerrainVisibility* grid = (sTerrainVisibility*) p_terrain->m_unk0x4a84;
 	int maxLod = p_terrain->m_unk0x1d4 - 1;
-	float depthBias = m_matrices[5].m_m[14] - p_terrain->m_unk0x1ec;
+	float bias = p_terrain->m_unk0x1ec; // X3: the original loads the terrain bias first
+	float depthBias = m_matrices[5].m_m[14] - bias;
 	float* thresholds = (float*) ((char*) p_terrain + 0x1d8 + maxLod * 4);
 	char* cursor = tile;
 
@@ -496,8 +504,10 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 								if (FUN_0049a760()->VTable0x30() != 0) {
 									SetRenderState((D3DRENDERSTATETYPE) 8, 2);
-									sColour4 wire = {0xff, 0xff, 0x00, 0xff};
-									VTable0x0c0(wire);
+									// Yellow as one dword (the original pushes it from a register; a byte-wise
+									// sColour4 local costs a frame slot it does not have).
+									unsigned int wire = 0xff00ffff;
+									VTable0x0c0(*(sColour4*) &wire);
 									FUN_004dd0b0(m_unk0xc7ed8);
 									SetRenderState((D3DRENDERSTATETYPE) 0x1b, 0);
 									FUN_inline_BindTexture(this, m_unk0x22cd8);
