@@ -70,6 +70,7 @@ int cThePits::VTable0x34(sContact* p_contact)
 	return 1;
 }
 
+// VTABLE: LEGORACERS2 0x531d44
 class cThePitsFactory : public cObjectFactory {
 public:
 	cThePitsFactory() : cObjectFactory("cThePits") {}

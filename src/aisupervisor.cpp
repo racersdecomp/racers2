@@ -940,6 +940,11 @@ void cAIObject::FUN_004a2f10()
 	AF(cAIDevice*, 0x1f0) = device->VTable0x24() ? device : 0;
 }
 
+// Dot of a matrix column with a vector (file-local inline of 0x448fc0).
+inline float FUN_inline_AIDot3(float p_x, float p_y, float p_z, const sVec3& p_v)
+{
+	return (p_z * p_v.m_z + p_y * p_v.m_y) + p_x * p_v.m_x;
+}
 // FUNCTION: LEGORACERS2 0x448fc0
 int cAIObject::VTable0x18(float p_time)
 {
@@ -1086,8 +1091,7 @@ int cAIObject::VTable0x18(float p_time)
 			((cAISupervisor*) ai->m_unk0x60)->FUN_004b6930((cAISection**) track, &ai->m_unk0x6c, (float*) ai->m_unk0x58->m_body.VTable0x14());
 			sMatrix33* matrix = ai->m_unk0x58->m_body.VTable0x18();
 			sCarAINode* node = &(*track)->m_nodes[ai->m_unk0x6c];
-			if ((matrix->m_m[2][2] * node->m_dir.m_z + matrix->m_m[1][2] * node->m_dir.m_y)
-					+ matrix->m_m[0][2] * node->m_dir.m_x < 0.9f) {
+			if (FUN_inline_AIDot3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2], node->m_dir) < 0.9f) {
 				sVec3 none;
 				sVec3 up;
 				up.m_x = 0.0f;
@@ -1103,25 +1107,31 @@ int cAIObject::VTable0x18(float p_time)
 		}
 		AT(int, ai, 0x238) = 0;
 		AT(int, ai, 0x218) = 1;
-		if (m_unk0x68 == 1) {
+		// match-only: one shared play call reached by gotos (the original copies `push kind; call` into each arm, S14).
+		int kind;
+		if (m_unk0x68 != 1) {
+			if (AF(int, 0x6c) == 1 && m_unk0x120->m_unk0x2c > m_unk0x120->m_unk0x30 && bit2 != 0) {
+				kind = (m_unk0x120->m_unk0x3c != 1) + 2;
+				goto play;
+			}
+		}
+		else {
 			if (bit2 != 0) {
 				sAIState* progress = m_unk0x120;
 				if (progress->m_unk0x2c == progress->m_unk0x30) {
-					FUN_0044abd0(1);
-					return 1;
+					kind = 1;
+					goto play;
 				}
-				if (progress->m_unk0x30 < progress->m_unk0x2c) {
-					FUN_0044abd0((progress->m_unk0x3c != 1) + 2);
-					return 1;
+				if (m_unk0x120->m_unk0x2c > m_unk0x120->m_unk0x30) {
+					kind = (m_unk0x120->m_unk0x3c != 1) + 2;
+					goto play;
 				}
 			}
 			if ((m_unk0x120->m_unk0x38 & 2) == 0) {
-				FUN_0044abd0(0);
+				kind = 0;
+play:
+				FUN_0044abd0(kind);
 			}
-		}
-		else if (AF(int, 0x6c) == 1 && m_unk0x120->m_unk0x30 < m_unk0x120->m_unk0x2c && bit2 != 0) {
-			FUN_0044abd0((m_unk0x120->m_unk0x3c != 1) + 2);
-			return 1;
 		}
 	}
 	return 1;
