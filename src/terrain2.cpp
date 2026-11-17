@@ -56,8 +56,8 @@ cTerrain2::cTerrain2(sObjectDesc* p_desc)
 	m_unk0x4ad4 = 0;
 	m_unk0x4ad8 = 0;
 
-	cUnk0x54::VTable0x20(&p_desc->m_placement.m_pos);
-	cUnk0x54::VTable0x24(&p_desc->m_placement.m_rot);
+	cUnk0x54::SetPos(&p_desc->m_placement.m_pos);
+	cUnk0x54::SetRot(&p_desc->m_placement.m_rot);
 
 	m_scaleX = desc->m_scale[0];
 	m_scaleY = desc->m_scale[1];
@@ -298,12 +298,12 @@ void cTerrain2::FUN_004a2f10()
 
 		m_unk0x1b4 = 1.0f / ((float) (m_tileW - 1) * m_scaleX);
 		m_unk0x1b8 = 1.0f / ((float) (m_tileH - 1) * m_scaleZ);
-		m_matrix.FUN_004a5040(*cObject::m_unk0x54->VTable0x18());
+		m_matrix.FUN_004a5040(*cObject::m_unk0x54->GetMatrix());
 		m_offset.m_y = 0.0f;
 		m_offset.m_x = (float) (m_tileW - 1) * m_tilesX * m_scaleX * 0.5f;
 		m_offset.m_z = (float) (m_tileH - 1) * m_tilesY * m_scaleZ * 0.5f;
 
-		sQuat* rot = cObject::m_unk0x54->VTable0x1c();
+		sQuat* rot = cObject::m_unk0x54->GetRot();
 		float w = rot->m_w;
 		int axisAligned = (w == 1.0f && FUN_inline_Abs(-rot->m_x) <= 0.0001f && FUN_inline_Abs(-rot->m_y) <= 0.0001f && FUN_inline_Abs(-rot->m_z) <= 0.0001f) ? 1 : 0;
 
@@ -312,7 +312,7 @@ void cTerrain2::FUN_004a2f10()
 			m_origin = m_offset;
 			g_renderer->FUN_004be5b0(this);
 		} else {
-			sVec3* pos = cObject::m_unk0x54->VTable0x14();
+			sVec3* pos = cObject::m_unk0x54->GetPos();
 			m_origin = *pos;
 			m_origin -= m_offset;
 			g_renderer->FUN_004be5b0(this);
@@ -1558,11 +1558,11 @@ sSurface cTerrain2::VTable0x0c(int p_pos, int p_radius)
 {
 	sSurface result;
 	sVec3 local = *(sVec3*) p_pos;
-	sVec3* origin = cObject::m_unk0x54->VTable0x14();
+	sVec3* origin = cObject::m_unk0x54->GetPos();
 	local.m_x = local.m_x - origin->m_x;
 	local.m_y = local.m_y - origin->m_y;
 	local.m_z = local.m_z - origin->m_z;
-	local.FUN_004a4e50(*cObject::m_unk0x54->VTable0x18());
+	local.FUN_004a4e50(*cObject::m_unk0x54->GetMatrix());
 	int xMin, zMin, xMax, zMax;
 	if (FUN_004c4d30(&local, *(float*) &p_radius, &xMin, &zMin, &xMax, &zMax) != 0) {
 		FUN_004cb780(xMin, zMin, xMax, zMax, &result);

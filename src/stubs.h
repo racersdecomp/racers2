@@ -59,33 +59,41 @@ struct sSurface; // surfacemanager.h
 struct sUnk0x54Data {
 	sUnk0x54Data() : m_owner(0), m_unk0x08(0)
 	{
-		m_unk0x0c.m_bit0 = 0;
-		m_unk0x0c.m_bit1 = 0;
+		m_unk0x0cBits.m_bit0 = 0;
+		m_unk0x0cBits.m_bit1 = 0;
 	}
 	sUnk0x54Data(cObject* p_owner, sPlacementDesc* p_desc)
 		: m_owner(p_owner), m_unk0x08(0)
 	{
-		m_unk0x0c.m_bit0 = 0;
+		m_unk0x0cBits.m_bit0 = 0;
 		m_rot = p_desc->m_rot;
 		m_pos = p_desc->m_pos;
 		m_unk0x50 = p_desc->m_unk0x1c;
 		m_unk0x54 = p_desc->m_unk0x20;
 		m_unk0x58 = p_desc->m_unk0x24;
-		m_unk0x0c.m_bit1 = 0;
+		m_unk0x0cBits.m_bit1 = 0;
 	}
 
-	cObject* m_owner;        // 0x04
-	int m_unk0x08;           // 0x08
-	sUnk0x54Flags m_unk0x0c; // 0x0c
-	sQuat m_rot;             // 0x10
-	sVec3 m_pos;             // 0x20
-	sMatrix33 m_matrix;      // 0x2c
-	float m_unk0x50;         // 0x50
-	float m_unk0x54;         // 0x54
-	float m_unk0x58;         // 0x58
+	cObject* m_owner;                   // 0x04
+	int m_unk0x08;                      // 0x08
+	union {
+		unsigned int m_unk0x0c;         // 0x0c bit 0: fixed (infinite mass), bit 1: may fall asleep
+		sUnk0x54Flags m_unk0x0cBits;    // 0x0c the same bits as bit fields
+	};
+	sQuat m_rot;                        // 0x10
+	sVec3 m_pos;                        // 0x20
+	sMatrix33 m_matrix;                 // 0x2c
+	float m_unk0x50;                    // 0x50
+	float m_unk0x54;                    // 0x54
+	float m_unk0x58;                    // 0x58 surface index (read as an int)
 };
 
-// Physical part of an object; cObject::m_unk0x54 points at one.
+// Physical part of an object; cObject::m_unk0x54 points at one. Base class of cMobileBody
+// (mobilebody.h): cMobileBody's constructor 0x4a6070 inlines this constructor (vtable 0x531c3c,
+// then 0x535398). The slot names are cMobileBody's: GetPos .. SetRot for 0x14 - 0x24, and the
+// slots 0x08 / 0x2c / 0x30 / 0x3c are named so that a class deriving from cObject and a body
+// overrides cObject's slot 8 / 9 together with body slot 0x2c / 0x30 (cGeneralMobile), but
+// cObject's slot 2 / 15 apart from body slot 0x08 / 0x3c.
 // VTABLE: LEGORACERS2 0x531c3c
 class cUnk0x54 : public sUnk0x54Data {
 public:
@@ -102,34 +110,36 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x04() { return 0; }           // 0x04: 0x403910
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
-	virtual int VTable0x08() { return 1; }           // 0x08: 0x403920
+	virtual int Body0x08() { return 1; }             // 0x08: 0x403920
+	// Callers (0x4402b0, 0x445990, 0x44b3d0, 0x451640) pass (out buffer, const sVec3* point, 1.0f);
+	// the base version ignores both arguments. Hidden out pointer first, ret 0xc, eax not used.
 	virtual sSurface VTable0x0c(int, int);           // 0x0c: 0x4a6460 (mobilebody.cpp), copy of the surface m_unk0x58
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x10(int) {}                  // 0x10: 0x403930
 	// FUNCTION: LEGORACERS2 0x403940
-	virtual sVec3* VTable0x14() { return &m_pos; }   // 0x14: 0x403940
+	virtual sVec3* GetPos() { return &m_pos; }       // 0x14: 0x403940
 	// FUNCTION: LEGORACERS2 0x403950
-	virtual sMatrix33* VTable0x18() { return &m_matrix; } // 0x18: 0x403950
+	virtual sMatrix33* GetMatrix() { return &m_matrix; } // 0x18: 0x403950
 	// FUNCTION: LEGORACERS2 0x403960
-	virtual sQuat* VTable0x1c() { return &m_rot; }   // 0x1c: 0x403960
-	virtual void VTable0x20(const sVec3* p_pos);     // 0x20: 0x4a63b0
-	virtual void VTable0x24(const sQuat* p_rot);       // 0x24: 0x4a63f0
+	virtual sQuat* GetRot() { return &m_rot; }       // 0x1c: 0x403960
+	virtual void SetPos(const sVec3* p_pos);         // 0x20: 0x4a63b0
+	virtual void SetRot(const sQuat* p_rot);         // 0x24: 0x4a63f0
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x28() { return 0; }           // 0x28: 0x403910
+	virtual int VTable0x28() { return 0; }           // 0x28: 0x403910 (cMobileBody: the parent body)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x2c() { return 0; }           // 0x2c: 0x403910
+	virtual int VTable0x20() { return 0; }           // 0x2c: 0x403910 (same name as cObject's slot 8)
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x30() { return 0; }           // 0x30: 0x403910
+	virtual int VTable0x24() { return 0; }           // 0x30: 0x403910 (same name as cObject's slot 9)
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
 	virtual int VTable0x34(struct sContact* p_contact) { return 0; } // 0x34: 0x403900, collision response (collisiongrid.h)
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x38(int) {}                  // 0x38: 0x403930
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
-	virtual void VTable0x3c(int, int) {}             // 0x3c: 0x4038e0
+	virtual void Body0x3c(int, int) {}               // 0x3c: 0x4038e0
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x40() {}                     // 0x40: 0x4038d0
+	virtual void FUN_0042f190() {}                   // 0x40: 0x4038d0 (cMobileBody: store the current state)
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
-	virtual int VTable0x44(int, int) { return 0; }   // 0x44: 0x4038f0
+	virtual int VTable0x44(sVec3*, sQuat*) { return 0; } // 0x44: 0x4038f0
 	virtual ~cUnk0x54() {}                           // 0x48: 0x451600 (scalar deleting)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x4c() {}                     // 0x4c: 0x4038d0

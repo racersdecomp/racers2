@@ -225,8 +225,10 @@ void cBonusPickup::FUN_00495ff0(float p_time)
 	body.SetPos(&pos);
 }
 
-// FUNCTION: LEGORACERS2 0x496120
-cUnk0x496120* cGameManager::FUN_00496120()
+// Inline, defined after its one caller (0x495ff0), so that caller keeps the call and the body is a
+// COMDAT the link folds with cMobileBody::VTable0x28 (the original's cMobileBody slot 0x28 is 0x496120).
+// FUNCTION: LEGORACERS2 0x496120 FOLDED
+inline cUnk0x496120* cGameManager::FUN_00496120()
 {
 	return (cUnk0x496120*) m_unk0xa4; // the "Effects Manager"
 }

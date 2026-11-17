@@ -211,8 +211,8 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	colour[1] = (float) FIELD(unsigned char, p_terrain, 0x4a61) * 0.003921569f;
 	colour[2] = (float) FIELD(unsigned char, p_terrain, 0x4a62) * 0.003921569f;
 
-	sVec3* pos = p_terrain->cObject::m_unk0x54->VTable0x14();
-	sMatrix33* rot = p_terrain->cObject::m_unk0x54->VTable0x18();
+	sVec3* pos = p_terrain->cObject::m_unk0x54->GetPos();
+	sMatrix33* rot = p_terrain->cObject::m_unk0x54->GetMatrix();
 	VTable0x030(rot, pos);
 	VTable0x068();
 	FUN_004dd0b0(m_unk0xc7ed8);
@@ -232,7 +232,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	}
 
 	cUnk0x54* camera = (cUnk0x54*) ((char*) g_unk0x679ef0 + 0x58);
-	VTable0x03c(camera->VTable0x14(), 1000.0f, 0, lightColour);
+	VTable0x03c(camera->GetPos(), 1000.0f, 0, lightColour);
 
 	if (IsHardwareTnL() == 0) {
 		float intensity = FUN_004bf860();
@@ -838,7 +838,7 @@ void cDisplay::FUN_004eb530(char** p_cursor, sTerrainMip* p_mip, int p_level, in
 inline void FUN_inline_TerrainLocal(cTerrain2* p_terrain, sVec3& p_v)
 {
 	if (p_terrain->m_rotated == 1) {
-		sVec3* pos = p_terrain->cObject::m_unk0x54->VTable0x14();
+		sVec3* pos = p_terrain->cObject::m_unk0x54->GetPos();
 
 		p_v.m_x = p_v.m_x - pos->m_x;
 		p_v.m_y = p_v.m_y - pos->m_y;

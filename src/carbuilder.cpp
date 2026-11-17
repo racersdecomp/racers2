@@ -288,7 +288,7 @@ void cCarBuilder::FUN_00401490(int p_unused, sBrickInput* p_input)
 			int placedFit = FUN_00402d70(m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &placed, 1);
 			sVec3 pos;
 			FUN_00402820(&pos, &placed);
-			m_currentBrick->FUN_00403ea0(((cUnk0x54*) ((char*) m_currentBrick + 0x58))->VTable0x14(), &pos, placedFit == 4);
+			m_currentBrick->FUN_00403ea0(((cUnk0x54*) ((char*) m_currentBrick + 0x58))->GetPos(), &pos, placedFit == 4);
 		}
 
 		if (result == -1) {
@@ -429,12 +429,12 @@ found:
 				pos.m_z = base.m_z + pos.m_z;
 				cCarBuilderBrick* peg = m_pegs[info->m_row][j];
 				cUnk0x54* pegBase = (cUnk0x54*) ((char*) peg + 0x58);
-				pegBase->VTable0x20(&pos);
+				pegBase->SetPos(&pos);
 				if (j & 1) {
-					pegBase->VTable0x24(&identity);
+					pegBase->SetRot(&identity);
 				}
 				else {
-					pegBase->VTable0x24(&flipped);
+					pegBase->SetRot(&flipped);
 				}
 				FUN_inline_ClearFlagNotify(&peg->m_flags, 8);
 			}
@@ -747,7 +747,7 @@ void cCarBuilder::FUN_00402220(const sVec3* p_pos, int p_flag)
 			int result = FUN_00402d70(m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &cell, 1);
 			sVec3 target;
 			FUN_00402820(&target, &cell);
-			m_currentBrick->FUN_00403e00(((cUnk0x54*) ((char*) m_currentBrick + 0x58))->VTable0x14(), &target, result == 4);
+			m_currentBrick->FUN_00403e00(((cUnk0x54*) ((char*) m_currentBrick + 0x58))->GetPos(), &target, result == 4);
 		}
 	}
 }

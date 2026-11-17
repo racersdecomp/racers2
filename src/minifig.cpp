@@ -228,8 +228,8 @@ void cMiniFig::FUN_004a2f10()
 	FUN_00451290();
 	m_unk0x64->FUN_inline_Flags()->FUN_inline_SetBody();
 	m_unk0x64->m_unk0x39c = this;
-	m_unk0x64->FUN_inline_Body()->VTable0x20(&m_unk0xbc);
-	m_unk0x64->FUN_inline_Body()->VTable0x24(&m_unk0xc8);
+	m_unk0x64->FUN_inline_Body()->SetPos(&m_unk0xbc);
+	m_unk0x64->FUN_inline_Body()->SetRot(&m_unk0xc8);
 	m_unk0x64->FUN_004524c0((cAIObject*) m_unk0x5c, 0); // (cMiniFigCar is a view of the AI object)
 	m_unk0x68->FUN_004a2f10();
 	m_unk0x68->FUN_inline_Flags()->FUN_inline_SetHead();
@@ -465,7 +465,7 @@ void cMiniFig::FUN_0044f6e0(int p_state)
 	}
 
 	cUnk0x54* body = m_unk0x64->FUN_inline_Body();
-	body->m_unk0x0c.m_bit0 = 0;
+	body->m_unk0x0cBits.m_bit0 = 0;
 
 	switch (p_state) {
 	case 1:
@@ -499,7 +499,7 @@ void cMiniFig::FUN_0044f7c0(const sVec3* p_pos)
 		FUN_0044f920();
 	}
 	else {
-		m_unk0x64->FUN_inline_Body()->VTable0x20(p_pos);
+		m_unk0x64->FUN_inline_Body()->SetPos(p_pos);
 		FUN_0044f920();
 	}
 }
@@ -522,8 +522,8 @@ void cMiniFig::FUN_0044f820(const sVec3* p_pos)
 	pos.m_x += p_pos->m_x;
 	pos.m_y += p_pos->m_y;
 	pos.m_z += p_pos->m_z;
-	m_unk0x64->FUN_inline_Body()->VTable0x20(&pos);
-	m_unk0x64->FUN_inline_Body()->VTable0x24(&rot);
+	m_unk0x64->FUN_inline_Body()->SetPos(&pos);
+	m_unk0x64->FUN_inline_Body()->SetRot(&rot);
 }
 
 // FUNCTION: LEGORACERS2 0x44f920
@@ -532,8 +532,8 @@ void cMiniFig::FUN_0044f920()
 	sVec3 pos;
 	sQuat rot;
 	m_unk0x64->FUN_004c2b60(&pos, &rot);
-	m_unk0x68->FUN_inline_Body()->VTable0x20(&pos);
-	m_unk0x68->FUN_inline_Body()->VTable0x24(&rot);
+	m_unk0x68->FUN_inline_Body()->SetPos(&pos);
+	m_unk0x68->FUN_inline_Body()->SetRot(&rot);
 }
 
 inline float FUN_inline_RandomFloat(cRandomFloat* p_random)
@@ -714,7 +714,7 @@ void cMiniFig::FUN_0044fec0()
 	v.m_x = 0.0f;
 	v.m_y = 0.0f;
 	v.m_z = 0.0f;
-	m_unk0x64->FUN_inline_Body()->VTable0x20(&v);
+	m_unk0x64->FUN_inline_Body()->SetPos(&v);
 	FUN_0044f920();
 	m_unk0x148 = 0;
 	m_unk0x140 = 0;
@@ -843,7 +843,7 @@ void cMiniFig::FUN_004503e0()
 	pos.m_x = 0.0f;
 	pos.m_y = 0.0f;
 	pos.m_z = 0.0f;
-	m_unk0x64->FUN_inline_Body()->VTable0x20(&pos);
+	m_unk0x64->FUN_inline_Body()->SetPos(&pos);
 	FUN_0044f920();
 	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x64->m_unk0x08);
 }
@@ -862,7 +862,7 @@ void cMiniFig::FUN_004504a0(float p_time)
 	float y = v.m_y;
 	v.m_y = y + g_unk0x531c38;
 	v.m_z -= 0.1f;
-	m_unk0x64->FUN_inline_Body()->VTable0x20(&v);
+	m_unk0x64->FUN_inline_Body()->SetPos(&v);
 	FUN_0044f920();
 }
 
@@ -882,7 +882,7 @@ void cMiniFig::FUN_00450500()
 	m_unk0x128 = 0;
 	sVec3 pos = *m_unk0x5c->VTable0x54();
 	pos.m_y += 1.0f;
-	m_unk0x64->FUN_inline_Body()->VTable0x20(&pos);
+	m_unk0x64->FUN_inline_Body()->SetPos(&pos);
 	sQuat rot = *m_unk0x5c->VTable0x58();
 	sMatrix33 matrix;
 	matrix.FUN_004a4d30(&rot);
@@ -1070,7 +1070,7 @@ void cMiniFig::FUN_00450c30()
 		ok = 0;
 	}
 
-	body->m_unk0x0c.m_bit0 = ok;
+	body->m_unk0x0cBits.m_bit0 = ok;
 	m_unk0x64->FUN_inline_Flags()->FUN_inline_SetBit2();
 	m_unk0x64->FUN_00452a40(&m_unk0xc8);
 }
