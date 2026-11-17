@@ -86,15 +86,14 @@ int cRageFlame::VTable0x04()
 		do {
 			unsigned int alive = 0;
 			int n = 0;
-			float* life = &trail->m_points[0].m_life;
 			for (; n < trail->m_count; n++) {
+				float* life = &trail->m_points[n].m_life;
 				*life = *life - dt;
 				if (*(unsigned int*) life & 0x80000000) {
 					*(unsigned int*) life = 0;
 				}
 
 				alive |= *(unsigned int*) life;
-				life += 8;
 			}
 
 			if (alive == 0) {
@@ -223,8 +222,8 @@ inline short* FUN_inline_FlameIndices(cIndexBufferView* p_ib)
 void cRageFlame::VTable0x00()
 {
 	int i = 0;
-	char name[] = "game data\\common\\textures\\rageflame_01.tga";
 	sMaterialInfo material;
+	char name[] = "game data\\common\\textures\\rageflame_01.tga";
 	material.m_diffuse = sFlameColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_ambient = sFlameColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_specular = sFlameColour(0.0f, 0.0f, 0.0f, 0.0f);

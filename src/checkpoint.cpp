@@ -24,9 +24,11 @@ cObjectFactory* g_unk0x54a3e0 = &g_checkPointFactory;
 // GLOBAL: LEGORACERS2 0x67a048
 int g_unk0x67a048[8];
 
-// Nonzero: draw the links between checkpoints (FUN_004bc860).
+// Nonzero: draw the links between checkpoints (FUN_004bc860). The name puts it after g_unk0x67a048 in .bss as in
+// the original (D10 hash bucket 0x3b4 > 0x38b; the address-style name sorted it before the array, so the array's
+// `[place * 4 - 4]` displacement was the flag's own address and the equivalence tester paired it with the flag).
 // GLOBAL: LEGORACERS2 0x67a068
-int g_unk0x67a068;
+int g_drawGateLinks;
 
 // FUNCTION: LEGORACERS2 0x4bb9f0
 cCheckPoint::cCheckPoint(sCheckPointDesc* p_desc)
@@ -252,7 +254,7 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 		return 0;
 	}
 
-	if (g_unk0x67a068) {
+	if (g_drawGateLinks) {
 		FUN_004bc860();
 	}
 

@@ -1622,7 +1622,7 @@ void cHud::FUN_004310a0(float p_time)
 		forward = delta;
 		offset *= along;
 		forward -= offset;
-		if ((forward.m_z * forward.m_z + forward.m_x * forward.m_x) + forward.m_y * forward.m_y > 0.001f) {
+		if ((forward.m_x * forward.m_x + forward.m_z * forward.m_z) + forward.m_y * forward.m_y > 0.001f) {
 			forward.FUN_004a4c80();
 		}
 		else {

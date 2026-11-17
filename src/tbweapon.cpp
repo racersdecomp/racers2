@@ -277,7 +277,8 @@ void cTBWeapon::VTable0x58(int p_a)
 // FUNCTION: LEGORACERS2 0x48f0d0
 void cTBWeapon::VTable0x5c()
 {
-	m_unk0x184 = 5;
+	int& state = m_unk0x184; // match-only (Q6)
+	state = 5;
 	if (m_flags & 8) {
 		m_flags &= ~8;
 		if (!(m_flags & 8)) {

@@ -189,11 +189,15 @@ struct sMaterialHook {
 
 // Texture object listed by the renderer: the base of the renderer's 800 texture slots (cTexture in
 // display.h, cTextureItem in texture.h, vtable 0x5358e4) and of the 0x20 animated sequences
-// (cTextureSequence, vtable 0x536394).
+// (cTextureSequence, vtable 0x536394). Its own vtable (stored by 0x4be2f0) has defaults in slots 5 and 6
+// (0x403930 `ret 4`, 0x403910 `return 0`); here they are still pure.
+// VTABLE: LEGORACERS2 0x53570c
 class cTextureObject {
 public:
 	cTextureObject() {}
-	cTextureObject(unsigned char p_flags); // 0x4be2f0
+	// Inline: expanded in the display's constructor, called where the renderer creates its sequences.
+	// FUNCTION: LEGORACERS2 0x4be2f0
+	cTextureObject(unsigned char p_flags) { m_unk0x06 = (p_flags & 0xf) << 2 | (m_unk0x06 & 0xc000); }
 
 	virtual int VTable0x00(char* p_name) = 0;        // init (0x49a640 / 0x4c0070)
 	virtual int VTable0x04() = 0;                    // load (0x4bfd70 / 0x4c00c0)
