@@ -19,6 +19,7 @@
 #include "corkscrew.h"
 #include "display.h"
 #include "gameflow.h"
+#include "gameprogress.h"
 #include "generalmobile.h"
 #include "inputtail.h"
 #include "joystick.h"
@@ -254,6 +255,12 @@ sCorkVertex::sCorkVertex()
 // autostub: ??1sRacerProgress@@QAE@XZ - not annotated (tools/stub_addresses.txt)
 // 0x479030 again (shared bare ret).
 sRacerProgress::~sRacerProgress()
+{
+}
+
+// autostub: ??0sSaveCell@@QAE@XZ - not annotated (tools/stub_addresses.txt)
+// The shared empty constructor 0x409190 (folded; not annotated).
+sSaveCell::sSaveCell()
 {
 }
 
