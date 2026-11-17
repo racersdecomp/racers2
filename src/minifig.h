@@ -188,8 +188,6 @@ struct sUnk0x55449cView {
 // plus the "skn" name at 0x170; the model is the "md2" in sGeneralMobileDesc.
 // SIZE 0x1f0
 struct sMiniFigBodyDesc : public sSkeletonDesc {
-	sMiniFigBodyDesc(const char* p_skn, const char* p_bsb, const char* p_md2);
-
 	// The "bsb" name starts at 0xf0, inside sGeneralMobileDesc's m_unk0xf0 - m_unk0xfc (the original's
 	// description of a general mobile is 0xf0 bytes long).
 	sFileName& FUN_inline_Bsb() { return *(sFileName*) &m_unk0xf0; } // 0xf0
@@ -199,7 +197,6 @@ struct sMiniFigBodyDesc : public sSkeletonDesc {
 
 // Description of the head of a character (SIZE 0xf0).
 struct sMiniFigHeadDesc : public sGeneralMobileDesc {
-	sMiniFigHeadDesc(const char* p_md2);
 };
 
 // One model of a character (body, with an animated skeleton): a cSkelMobile (skelmobile.h) plus

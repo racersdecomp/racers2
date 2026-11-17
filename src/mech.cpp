@@ -1,4 +1,5 @@
 #include "mech.h"
+#include "descinit.h"
 
 #include "eventnames.h"
 #include "gamestatics.h"
@@ -47,19 +48,14 @@ static float g_unk0x56e490 = k_unk0x5316a0 * 3.0f - k_unk0x5316a0;
 static float g_unk0x56e298 = 1.0f / k_unk0x5316a4;
 
 // The description of the body: sMiniFigBodyDesc (skn, bsb, md2) with the object's name.
-struct sMechBodyDesc : public sMiniFigBodyDesc {
-	sMechBodyDesc(const char* p_skn, const char* p_bsb, const char* p_md2) : sMiniFigBodyDesc(p_skn, p_bsb, p_md2)
-	{
-		m_name = sName24("BIG STOMPY MECH RACER");
-		((float*) m_unk0x5c)[0] = 2000.0f;
-		((float*) m_unk0x60)[0] = 0.005f;
-		((float*) m_unk0x60)[1] = 0.005f;
-		((float*) m_unk0x60)[2] = 0.005f;
-	}
-};
-
 // GLOBAL: LEGORACERS2 0x56e2a0
-sMechBodyDesc g_unk0x56e2a0 = sMechBodyDesc("game data\\animation\\bluemech\\bluemech.skn", "game data\\animation\\bluemech\\bluemech.bsb", "game data\\animation\\bluemech\\bluemech.md2");
+sBodyDescInit g_unk0x56e2a0 = sBodyDescInit(
+	sMobileDescInit(sObjectDescHeader(0, sName24("BIG STOMPY MECH RACER"), sName24(g_unk0x553888)),
+		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+			0.5f, 0.2f, 0.0f), 2000.0f, sDescVec3(0.005f, 0.005f, 0.005f)),
+		sFileName("game data\\animation\\bluemech\\bluemech.md2"), 1),
+	sFileName("game data\\animation\\bluemech\\bluemech.bsb"),
+	sFileName("game data\\animation\\bluemech\\bluemech.skn"));
 
 // FUNCTION: LEGORACERS2 0x445ec0
 cMechBody::cMechBody(sSkeletonDesc* p_desc) : cSkelMobile(p_desc)
@@ -83,7 +79,7 @@ void cAIObject0x445ef0::FUN_004a2f10()
 	int created = 0;
 	if (!(m_flags & 0x800000)) {
 		created = 1;
-		m_unk0x1f4 = new cMechBody(&g_unk0x56e2a0);
+		m_unk0x1f4 = new cMechBody((sSkeletonDesc*) &g_unk0x56e2a0);
 		m_unk0x1f4->m_flags |= 0x400000;
 		m_unk0x1f4->m_unk0x39c = this;
 		FUN_00446790();

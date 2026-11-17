@@ -1,4 +1,5 @@
 #include "bergai.h"
+#include "descinit.h"
 #include "maths.h"
 
 // Static initialisers of this unit: 0x43ddd0/0x43dde0 (2 pi, from maths.h), 0x43ddf0/0x43de00
@@ -7,20 +8,14 @@
 
 // g_noname: gamestatics.h.
 
-sBergBodyDesc::sBergBodyDesc(const char* p_skn, const char* p_bsb, const char* p_md2)
-	: sMiniFigBodyDesc(p_skn, p_bsb, p_md2)
-{
-	m_name = sName24("BIG BERG RACER");
-	m_placement.m_unk0x1c = 0.8f;
-	m_placement.m_unk0x20 = 0.1f;
-	((float*) m_unk0x5c)[0] = 1000.0f;
-	((float*) m_unk0x60)[0] = 0.005f;
-	((float*) m_unk0x60)[1] = 0.005f;
-	((float*) m_unk0x60)[2] = 0.005f;
-}
-
 // GLOBAL: LEGORACERS2 0x56cdb8
-sBergBodyDesc g_unk0x56cdb8 = sBergBodyDesc("game data\\animation\\theberg\\theberg.skn", "game data\\animation\\theberg\\theberg.bsb", "game data\\animation\\theberg\\theberg.md2");
+sBodyDescInit g_unk0x56cdb8 = sBodyDescInit(
+	sMobileDescInit(sObjectDescHeader(0, sName24("BIG BERG RACER"), sName24(g_unk0x553888)),
+		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+			0.8f, 0.1f, 0.0f), 1000.0f, sDescVec3(0.005f, 0.005f, 0.005f)),
+		sFileName("game data\\animation\\theberg\\theberg.md2"), 1),
+	sFileName("game data\\animation\\theberg\\theberg.bsb"),
+	sFileName("game data\\animation\\theberg\\theberg.skn"));
 
 // Per-unit constants (loaded from this unit's .rdata, not folded).
 static const float g_half = 0.5f;
@@ -59,7 +54,7 @@ void cBergAIObject::FUN_004a2f10()
 	int created = 0;
 	if (!(m_flags & 0x800000)) {
 		created = 1;
-		m_body = new cBergBody(&g_unk0x56cdb8);
+		m_body = new cBergBody((sSkeletonDesc*) &g_unk0x56cdb8);
 		m_body->m_flags |= 0x400000;
 		m_body->m_ai = this;
 		FUN_0043e770();

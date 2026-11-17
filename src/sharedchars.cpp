@@ -1,5 +1,6 @@
 #include "maths.h"
 #include "sharedchars.h"
+#include "descinit.h"
 #include "minifig.h"
 
 struct sVec3SC : public sVec3 {
@@ -226,17 +227,14 @@ int cUnk0x572748::FUN_0047bae0()
 
 // The description of the static character in slot 5 (filled by the static initialiser 0x47bc10): a
 // character body description with the martian skeleton and the Berg's animation files.
-struct sMartianBodyDesc : public sMiniFigBodyDesc {
-	sMartianBodyDesc(const char* p_skn, const char* p_bsb, const char* p_md2) : sMiniFigBodyDesc(p_skn, p_bsb, p_md2)
-	{
-		m_flags = 2;
-		m_placement.m_unk0x1c = 5.0f;
-		m_placement.m_unk0x20 = 0.3f;
-	}
-};
-
 // GLOBAL: LEGORACERS2 0x572850
-sMartianBodyDesc g_unk0x572850 = sMartianBodyDesc("game data\\animation\\martian\\martian.skn", "game data\\animation\\theberg\\theberg.bsb", "game data\\animation\\theberg\\theberg.md2");
+sBodyDescInit g_unk0x572850 = sBodyDescInit(
+	sMobileDescInit(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)),
+		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+			5.0f, 0.3f, 0.0f), 100.0f, sDescVec3(0.01f, 0.01f, 0.01f)),
+		sFileName("game data\\animation\\theberg\\theberg.md2"), 1),
+	sFileName("game data\\animation\\theberg\\theberg.bsb"),
+	sFileName("game data\\animation\\martian\\martian.skn"));
 
 // FUNCTION: LEGORACERS2 0x47bdf0
 cStaticChar* cUnk0x572748::FUN_0047bdf0()
