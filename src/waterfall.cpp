@@ -188,6 +188,11 @@ inline float FUN_inline_WfLenSq(float p_x, float p_y, float p_z)
 	return (p_x * p_x + p_z * p_z) + p_y * p_y;
 }
 
+inline float FUN_inline_WfLenSqXyz(float p_x, float p_y, float p_z)
+{
+	return (p_x * p_x + p_y * p_y) + p_z * p_z;
+}
+
 inline float FUN_inline_WfLenSqZyx(float p_x, float p_y, float p_z)
 {
 	return (p_z * p_z + p_y * p_y) + p_x * p_x;
@@ -236,6 +241,7 @@ void cWaterFall::FUN_004ce7a0(int p_unused)
 		}
 
 		if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
+			sWaterFallPoint* points = m_points;
 			int i;
 			for (i = 0; i < count; i++) {
 				float y = vertices->VTable0x54(i)[1];
@@ -252,26 +258,26 @@ void cWaterFall::FUN_004ce7a0(int p_unused)
 						if (0 < m_numPoints) {
 							for (; j < m_numPoints; j++) {
 								float* w = vertices->VTable0x54(i);
-								if (FUN_inline_WfAbs(w[0] - m_points[j].m_pos.m_x) <= 0.0001f &&
-									FUN_inline_WfAbs(w[1] - m_points[j].m_pos.m_y) <= 0.0001f &&
-									FUN_inline_WfAbs(w[2] - m_points[j].m_pos.m_z) <= 0.0001f) {
+								if (FUN_inline_WfAbs(w[0] - points[j].m_pos.m_x) <= 0.0001f &&
+									FUN_inline_WfAbs(w[1] - points[j].m_pos.m_y) <= 0.0001f &&
+									FUN_inline_WfAbs(w[2] - points[j].m_pos.m_z) <= 0.0001f) {
 									break;
 								}
 							}
 						}
 
 						if (j == m_numPoints) {
-							m_points[m_numPoints].m_pos = *(sVec3*) vertices->VTable0x54(i);
+							points[m_numPoints].m_pos = *(sVec3*) vertices->VTable0x54(i);
 							dir = *(sVec3*) vertices->VTable0x5c(i);
 							dir.m_y = 0.0f;
-							if (dir.m_x * dir.m_x + dir.m_z * dir.m_z > 0.01f) {
+							if (dir.m_z * dir.m_z + dir.m_x * dir.m_x > 0.01f) {
 								dir.FUN_004a4c80();
 							}
 							else {
 								dir = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
 							}
 
-							m_points[m_numPoints].m_dir = dir;
+							points[m_numPoints].m_dir = dir;
 							m_numPoints++;
 						}
 					}
@@ -280,34 +286,34 @@ void cWaterFall::FUN_004ce7a0(int p_unused)
 
 			// The point farthest from the origin goes first.
 			for (i = 0; i < m_numPoints; i++) {
-				float d = FUN_inline_WfLenSq(m_points[i].m_pos.m_x, m_points[i].m_pos.m_y, m_points[i].m_pos.m_z);
+				float d = FUN_inline_WfLenSq(points[i].m_pos.m_x, points[i].m_pos.m_y, points[i].m_pos.m_z);
 				if (bestLength < d) {
 					bestLength = d;
 					bestIndex = i;
 				}
 			}
 
-			sWaterFallPoint temp = m_points[0];
-			m_points[0] = m_points[bestIndex];
-			m_points[bestIndex] = temp;
+			sWaterFallPoint temp = points[0];
+			points[0] = points[bestIndex];
+			points[bestIndex] = temp;
 
 			// Then every point is followed by the nearest of the remaining ones.
 			for (i = 0; i < m_numPoints - 1; i++) {
 				bestIndex = 0;
 				bestLength = 2147483648.0f;
 				for (int j = i + 1; j < m_numPoints; j++) {
-					sVec3 prev = m_points[i].m_pos;
-					prev -= m_points[j].m_pos;
-					float d = prev.FUN_inline_LengthSqXyz();
+					sVec3 prev = points[i].m_pos;
+					prev -= points[j].m_pos;
+					float d = FUN_inline_WfLenSqXyz(prev.m_x, prev.m_y, prev.m_z);
 					if (bestLength > d) {
 						bestLength = d;
 						bestIndex = j;
 					}
 				}
 
-				temp = m_points[i + 1];
-				m_points[i + 1] = m_points[bestIndex];
-				m_points[bestIndex] = temp;
+				temp = points[i + 1];
+				points[i + 1] = points[bestIndex];
+				points[bestIndex] = temp;
 			}
 
 			m_length = 0.0f;
@@ -318,7 +324,7 @@ void cWaterFall::FUN_004ce7a0(int p_unused)
 			max.m_y = -2147483648.0f;
 			max.m_z = -2147483648.0f;
 			for (i = 0; i < m_numPoints; i++) {
-				sWaterFallPoint* point = &m_points[i];
+				sWaterFallPoint* point = &points[i];
 				point->m_pos.FUN_004a4e00(matrix);
 				point->m_dir.FUN_004a4e00(matrix);
 				point->m_pos.m_x = offset.m_x + point->m_pos.m_x;
@@ -369,11 +375,9 @@ void cWaterFall::FUN_004ce7a0(int p_unused)
 		float length = WF_MAX(WF_MIN(m_length, 50.0f), 10.0f);
 		float intensity = WF_MAX(WF_MIN(m_desc.m_intensity, 1.0f), 0.0f);
 		length = (intensity * length) * 0.02f;
-		float spray = length * 32.0f;
-		m_numSpray = FUN_inline_FloatToInt(spray) & 0xfffffffe;
-		length = length * 64.0f;
-		m_numDrops = FUN_inline_FloatToInt(spray);
-		m_numSplash = FUN_inline_FloatToInt(length);
+		m_numSpray = FUN_inline_FloatToInt(length * 32.0f) & 0xfffffffe;
+		m_numDrops = FUN_inline_FloatToInt(length * 32.0f);
+		m_numSplash = FUN_inline_FloatToInt(length * 64.0f);
 	}
 }
 
