@@ -536,8 +536,7 @@ int cFrameTimer::FUN_004a3840(float* p_dt)
 	if (m_sec < sec) {
 		behind = 1;
 	}
-
-	if (m_sec == sec && m_usec < usec) {
+	else if (m_sec == sec && m_usec < usec) {
 		behind = 1;
 	}
 
