@@ -172,38 +172,45 @@ struct sTrackFlags {
 
 // A slot of the Game Manager's table at 0xa7c (stride 0x2f4).
 // SIZE 0x2f4
-// 0x24 byte element of the slot tables; its empty constructor is the shared 0x409190.
-// SIZE 0x24
+// 0x14 byte element of the slot tables (36 per table: the vector constructor iterator is called
+// with size 0x14, count 0x24); its empty constructor is the shared 0x409190.
+// SIZE 0x14
 struct sGmUnk0x24 {
 	sGmUnk0x24();
 
-	char m_unk0x00[0x24];
+	char m_unk0x00[0x14];
 };
 
 struct sGmSlot {
 	int m_unk0x00;              // 0x00
 	char m_unk0x04[0x20];
-	sGmUnk0x24 m_unk0x24[20];   // 0x24 (the constructor is the vector constructor iterator)
+	sGmUnk0x24 m_unk0x24[0x24]; // 0x24 (the constructor is the vector constructor iterator)
+};
+
+// Four ints cleared by an inline constructor (one in each sGmView at 0x324, two at 0x809c).
+// SIZE 0x10
+struct sGmInt4 {
+	sGmInt4()
+	{
+		m_unk0x00 = 0;
+		m_unk0x04 = 0;
+		m_unk0x08 = 0;
+		m_unk0x0c = 0;
+	}
+
+	int m_unk0x00; // 0x00
+	int m_unk0x04; // 0x04
+	int m_unk0x08; // 0x08
+	int m_unk0x0c; // 0x0c
 };
 
 // Eight records of 0x344 bytes at 0x8138 (the player slots of sGameState, terrain.h).
 // SIZE 0x344
 struct sGmView {
-	sGmView()
-	{
-		m_unk0x324 = 0;
-		m_unk0x328 = 0;
-		m_unk0x32c = 0;
-		m_unk0x330 = 0;
-	}
-
 	char m_unk0x00[0x44];
-	sGmUnk0x24 m_unk0x44[20]; // 0x44
+	sGmUnk0x24 m_unk0x44[0x24]; // 0x44
 	char m_unk0x314[0x10];
-	int m_unk0x324;           // 0x324
-	int m_unk0x328;           // 0x328
-	int m_unk0x32c;           // 0x32c
-	int m_unk0x330;           // 0x330
+	sGmInt4 m_unk0x324;       // 0x324
 	char m_unk0x334[0x10];
 };
 
@@ -245,27 +252,19 @@ class cUnk0x496120;
 class cGmPlayerObj;
 struct sViewport;
 
-// Two groups of four ints (g46's sGmInt4x2; its constructor clears them).
-struct sGmInt4x2 {
-	sGmInt4x2()
-	{
-		int* p = &m_v[0][0];
-		for (int i = 0; i < 2; i++) {
-			p[0] = 0;
-			p[1] = 0;
-			p[2] = 0;
-			p[3] = 0;
-			p += 4;
-		}
-	}
-
-	int m_v[2][4];
-};
-
 // A table of 25 wide slots (g46: built with the vector constructor iterator).
 // SIZE 0x258
 struct sWideSlotTable {
 	sWideSlot m_slots[25];
+};
+
+// The three 25-slot tables at 0x374: one sub-object (0x406fa0 keeps its address as the base of all
+// three; the first is built by an inline loop, the others by the vector constructor iterator).
+// SIZE 0x708
+struct sWideSlots {
+	sWideSlot m_unk0x000[25]; // 0x000
+	sWideSlotTable m_unk0x258[1]; // 0x258
+	sWideSlotTable m_unk0x4b0[1]; // 0x4b0
 };
 
 // The Game Manager object (0x5543f8, gmglobals.h): a cObject (name "Game Manager", built from its
@@ -392,11 +391,9 @@ public:
 	int m_unk0x34c;                         // 0x34c
 	sUnlockSet m_unk0x350;                  // 0x350
 	sTrackFlags m_unk0x370;                 // 0x370
-	sWideSlot m_unk0x374[25];               // 0x374
-	sWideSlotTable m_unk0x5cc[1];           // 0x5cc
-	sWideSlotTable m_unk0x824[1];           // 0x824
+	sWideSlots m_unk0x374;                  // 0x374
 	sGmSlot m_unk0xa7c[0x28];               // 0xa7c
-	sGmInt4x2 m_unk0x809c;                  // 0x809c
+	sGmInt4 m_unk0x809c[2];                 // 0x809c
 	int m_unk0x80bc[2];                     // 0x80bc
 	int m_unk0x80c4[2];                     // 0x80c4
 	int m_unk0x80cc;                        // 0x80cc

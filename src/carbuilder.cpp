@@ -744,7 +744,9 @@ void cCarBuilder::FUN_00402220(const sVec3* p_pos, int p_flag)
 		if (m_currentBrick != m_heldBrick) {
 			sBrickCell cell;
 			FUN_00402770(p_pos, &cell);
-			int result = FUN_00402d70(m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &cell, 1);
+			int rot = m_currentBrick->m_unk0xd0;
+			int brick = m_currentBrick->m_unk0xcc;
+			int result = FUN_00402d70(brick, rot, &cell, 1);
 			sVec3 target;
 			FUN_00402820(&target, &cell);
 			m_currentBrick->FUN_00403e00(((cUnk0x54*) ((char*) m_currentBrick + 0x58))->GetPos(), &target, result == 4);
