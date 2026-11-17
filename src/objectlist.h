@@ -130,6 +130,7 @@ public:
 	void FUN_004e67c0(float p_time);
 	int FUN_004e6ad0(class cContactBuffer** p_out); // collect the contacts and resolve them; returns their number
 	void FUN_004e6a00();
+	void FUN_004e6aa0(); // update the collision bodies of the collidable objects
 	void FUN_004e7ae0(int* p_frame);
 	void FUN_004aa7b0(float p_dt); // objectrender.cpp
 	void FUN_004aa8e0(float p_dt);
