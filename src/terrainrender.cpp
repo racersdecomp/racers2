@@ -333,11 +333,11 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 			int maxVertices = m_numVertices - 0x121;
 			char** list = (char**) p_terrain->m_unk0x4a7c;
 			int halfHeight = p_terrain->m_height >> 1;
-			int count = 0;
-			int vertexBase = 0;
-			int indexPos = 0;
-			int vertexCount = 0;
 			int mode = -1;
+			int count = 0;
+			int indexPos = 0;
+			int vertexBase = 0;
+			int vertexCount = 0;
 			char* current;
 			char** order;
 			int n;
