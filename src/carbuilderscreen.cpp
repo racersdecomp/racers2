@@ -1111,18 +1111,21 @@ void cCarBuilderScreen::FUN_00468f40()
 	for (world = 0; world < 5; world++) {
 		if ((1 << world) & m_unk0x00) {
 			unsigned int mask;
+			if (m_unk0x00 != -1) {
+				sel = world;
+			}
 			if (m_unk0x00 == -1) {
 				mask = 1 << world;
 			}
 			else {
-				sel = world;
 				mask = 1;
 			}
 
 			int first = g_unk0x53ee48[world];
 			int last = g_unk0x53ee34[world] - 1 + first;
+			int* ids = (int*) g_unk0x554470->m_unk0x180;
 			for (i = first; i <= last; i++) {
-				FUN_004694b0(i - first, i, *(int*) &g_unk0x554470->m_unk0x180[i], &desc);
+				FUN_004694b0(i - first, i, ids[i], &desc);
 				m_menuB.FUN_00460b60((sItemDesc*) &desc, mask);
 			}
 

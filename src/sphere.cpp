@@ -11,14 +11,22 @@ void sSphere::FUN_00509a40(const cUnk0x4f50e0* p_placement)
 	p_placement->FUN_inline_Transform(m_centre);
 }
 
+// p_out += p_v * p_s (the original reads p_v through a pointer register)
+static inline void FUN_inline_SphereAddScaled(sVec3& p_out, const sVec3& p_v, float p_s)
+{
+	p_out.m_x += p_s * p_v.m_x;
+	p_out.m_y += p_s * p_v.m_y;
+	p_out.m_z += p_s * p_v.m_z;
+}
+
 // FUNCTION: LEGORACERS2 0x509600
 int sSphere::FUN_00509600(const sSphere* p_other)
 {
-	float dx = m_centre.m_x - p_other->m_centre.m_x;
+	float d = m_centre.m_x - p_other->m_centre.m_x;
 	float dy = m_centre.m_y - p_other->m_centre.m_y;
-	float distSq = dx * dx + dy * dy;
-	float dz = m_centre.m_z - p_other->m_centre.m_z;
-	distSq = dz * dz + distSq;
+	float distSq = d * d + dy * dy;
+	d = m_centre.m_z - p_other->m_centre.m_z;
+	distSq = d * d + distSq;
 	float sum = p_other->m_radius + m_radius;
 
 	if (sum * sum < distSq) {
@@ -40,13 +48,11 @@ int sSphere::FUN_00509600(const sSphere* p_other)
 	contact->m_unk0x18 = contact->m_unk0x0c;
 	contact->m_unk0x24 = sum - (float)sqrt(distSq);
 	contact->m_unk0x00 = m_centre;
-	float r = -m_radius;
-	contact->m_unk0x00.m_x = (r * contact->m_unk0x18.m_x) + contact->m_unk0x00.m_x;
-	contact->m_unk0x00.m_y = (r * contact->m_unk0x18.m_y) + contact->m_unk0x00.m_y;
-	contact->m_unk0x00.m_z = (r * contact->m_unk0x18.m_z) + contact->m_unk0x00.m_z;
+	FUN_inline_SphereAddScaled(contact->m_unk0x00, contact->m_unk0x18, -m_radius);
 
-	if (g_unk0x679e30->m_count < 0xff) {
-		g_unk0x679e30->m_count++;
+	cContactBuffer* b = g_unk0x679e30;
+	if (b->m_count < 0xff) {
+		b->m_count++;
 	}
 
 	return 1;

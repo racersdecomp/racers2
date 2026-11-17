@@ -674,7 +674,9 @@ inline cStartLights* FUN_inline_NewStartLights(sObjectDescHeader p_desc)
 void cStartLightsManager::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
-		m_lights = FUN_inline_NewStartLights(sObjectDescHeader(2, sName24("Start Lights Manager"), sName24(g_unk0x553888)));
+		sObjectDescHeader head(2, sName24("Start Lights Manager"), sName24(g_unk0x553888));
+		sObjectDescHeader desc = head;
+		m_lights = new cStartLights((sObjectDesc*) &desc);
 	}
 
 	cObject::FUN_004a2f10();

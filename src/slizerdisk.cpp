@@ -848,12 +848,13 @@ void cDiskSensor::FUN_0048d8d0(const sVec3* p_pos, const sVec3* p_dir, const sVe
 	FUN_0048d830();
 }
 
-inline void FUN_inline_Conjugate(sQuat* p_out, const sQuat* p_in, float p_x, float p_y, float p_z)
+inline void FUN_inline_Conjugate(sQuat* p_out, const sQuat& p_in)
 {
-	*p_out = *p_in;
-	p_out->m_x = p_x;
-	p_out->m_y = p_y;
-	p_out->m_z = p_z;
+	*p_out = p_in;
+	p_out->m_x = -p_in.m_x;
+	p_out->m_y = -p_in.m_y;
+	p_out->m_z = -p_in.m_z;
+	p_out->m_w = p_in.m_w;
 }
 
 inline float FUN_inline_Fabs(float p_x)
@@ -870,9 +871,9 @@ int cDiskSensorBody::FUN_0048d6c0(sContact* p_contact)
 		if (!other->m_unk0x54->VTable0x00(0)) {
 			if (((cMobileBody*) ((char*) other + 0x58))->VTable0x34(p_contact) != 1) {
 				m_unk0x128++;
-				sQuat q;
-				FUN_inline_Conjugate(&q, &m_rot, -m_rot.m_x, -m_rot.m_y, -m_rot.m_z);
 				sVec3 v = *(sVec3*) p_contact;
+				sQuat q;
+				FUN_inline_Conjugate(&q, m_rot);
 				sMatrix33 m;
 				m.FUN_004a4d30(&q);
 				v.FUN_004a4e00(m);

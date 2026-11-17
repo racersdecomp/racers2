@@ -27,7 +27,6 @@
 #include "skeleton.h"
 #include "slizerdisk.h"
 #include "stubs.h"
-#include "uniquebricks.h"
 #include "voiceplayer.h"
 #include <streams.h>
 
@@ -265,11 +264,5 @@ sSkelBone::sSkelBone()
 
 // autostub: ??0sSlizerVecPair@@QAE@XZ
 sSlizerVecPair::sSlizerVecPair()
-{
-}
-
-// autostub: ??0sUniqueBrickUnk0x28@@QAE@XZ - not annotated (tools/stub_addresses.txt)
-// The four 0x28-byte records of a brick: the shared empty constructor 0x409190 (annotated as sVec2::sVec2 in stubs.cpp).
-sUniqueBrickUnk0x28::sUniqueBrickUnk0x28()
 {
 }

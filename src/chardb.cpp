@@ -437,17 +437,15 @@ void cUnk0x554494::FUN_0044e060(int p_index, int p_kind, int p_load)
 		m_unk0x464[p_index].m_texture = g_renderer->FUN_004c0b70(m_unk0x464[p_index].m_name.m_name, 0, -1, 1, 1);
 		return;
 	}
-	int tex;
 	if (p_kind == 1) {
-		tex = m_unk0x488[p_index].m_texture;
+		g_renderer->FUN_004c0ee0(m_unk0x488[p_index].m_texture, 1);
 	}
 	else if (p_kind == 2) {
-		tex = m_unk0x498[p_index].m_texture;
+		g_renderer->FUN_004c0ee0(m_unk0x498[p_index].m_texture, 1);
 	}
 	else {
-		tex = m_unk0x464[p_index].m_texture;
+		g_renderer->FUN_004c0ee0(m_unk0x464[p_index].m_texture, 1);
 	}
-	g_renderer->FUN_004c0ee0(tex, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x44e190
