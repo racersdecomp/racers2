@@ -61,80 +61,50 @@ int g_unk0x53fed8 = 10;
 // FUNCTION: LEGORACERS2 0x4334c0
 void cUnk0x679b74::FUN_004334c0()
 {
-	cMemManager* mm;
-	int i;
-	sSpecialGlyph* glyph;
-	sSpecialString* str;
-	const sGlyphDef* gdef;
-	const sStringDef* sdef;
-	const unsigned char* src;
-	wchar_t* dst;
-	wchar_t* t;
-	wchar_t* text;
-	unsigned char b;
-	wchar_t c;
-
-	mm = cMemManager::GetInstance();
+	cMemManager* mm = cMemManager::GetInstance();
 	m_glyphStore = (sSpecialGlyph*) mm->Alloc(g_unk0x53fe08 * sizeof(sSpecialGlyph), "Special Char Icons");
 	mm = cMemManager::GetInstance();
 	m_stringStore = (sSpecialString*) mm->Alloc(g_unk0x53fed8 * sizeof(sSpecialString), "Special Char Strings");
-	glyph = m_glyphStore;
-	i = 0;
-	if (0 < g_unk0x53fe08) {
-		gdef = g_unk0x53fcf0;
+
+	int i;
+	const unsigned char* src;
+	wchar_t* dst;
+	sSpecialGlyph* glyph = m_glyphStore;
+	const sGlyphDef* gdef = g_unk0x53fcf0;
+	for (i = 0; i < g_unk0x53fe08; i++, gdef++, glyph++) {
+		src = (const unsigned char*) gdef->m_name;
+		dst = glyph->m_name;
 		do {
-			src = (const unsigned char*) gdef->m_name;
-			dst = glyph->m_name;
-			do {
-				*dst = *src;
-				b = *src;
-				dst++;
-				src++;
-			} while (b != 0);
-			glyph->m_texture.m_texture = -1;
-			glyph->m_aspect = gdef->m_aspect * 0.75f;
-			glyph->m_size = gdef->m_size;
-			FUN_004c4eb0(glyph);
-			i++;
-			gdef++;
-			glyph++;
-		} while (i < g_unk0x53fe08);
+			*dst++ = *src;
+		} while (*src++ != 0);
+		glyph->m_texture.m_texture = -1;
+		glyph->m_aspect = gdef->m_aspect * 0.75f;
+		glyph->m_size = gdef->m_size;
+		FUN_004c4eb0(glyph);
 	}
-	str = m_stringStore;
-	sdef = g_unk0x53fe10;
-	i = 0;
-	if (0 < g_unk0x53fed8) {
+
+	sSpecialString* str = m_stringStore;
+	const sStringDef* sdef = g_unk0x53fe10;
+	for (i = 0; i < g_unk0x53fed8; i++, sdef++, str++) {
+		src = (const unsigned char*) sdef->m_name;
+		dst = str->m_name;
 		do {
-			src = (const unsigned char*) sdef->m_name;
-			dst = str->m_name;
+			*dst++ = *src;
+		} while (*src++ != 0);
+		wchar_t* text;
+		dst = str->m_text;
+		cLocalisation* loc = g_unk0x55446c;
+		if (loc->FUN_004b78c0(sdef->m_string, &text)) {
 			do {
-				*dst = *src;
-				b = *src;
-				dst++;
-				src++;
-			} while (b != 0);
-			dst = str->m_text;
-			if (g_unk0x55446c->FUN_004b78c0(sdef->m_string, &text)) {
-				t = text;
-				do {
-					text = t + 1;
-					*dst = *t;
-					c = *t;
-					dst++;
-					t = text;
-				} while (c != 0);
-				FUN_004c4f00(str);
-			}
-			i++;
-			sdef++;
-			str++;
-		} while (i < g_unk0x53fed8);
+				*dst++ = *text;
+			} while (*text++ != 0);
+			FUN_004c4f00(str);
+		}
 	}
-	i = 0;
-	do {
+
+	for (i = 0; i < 2; i++) {
 		FUN_00433750(g_unk0x53e3bc->m_controls.m_names[i].m_chars, i);
-		i++;
-	} while (i < 2);
+	}
 	g_overlayManager.FUN_004b38b0((int) this);
 }
 

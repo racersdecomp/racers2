@@ -46,7 +46,7 @@ struct sSpriteClipPair {
 struct sSpriteDescN {
 	sSpriteDescN() : m_color(0xffffffff)
 	{
-		m_unk0x40 = 0;
+		m_unk0x40 = 0.0f;
 		m_unk0x44 = 0;
 		m_mode = 0;
 		m_viewport = 0;
@@ -64,7 +64,7 @@ struct sSpriteDescN {
 	cUnk0x40b840 m_texture; // 0x2c
 	sVec2 m_uv0;            // 0x30
 	sVec2 m_uv1;            // 0x38
-	int m_unk0x40;          // 0x40
+	float m_unk0x40;        // 0x40: rotation (float: the original zeroes it with an immediate store)
 	int m_unk0x44;          // 0x44
 	int m_mode;             // 0x48
 	int m_viewport;         // 0x4c

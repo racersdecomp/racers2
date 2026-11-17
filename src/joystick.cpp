@@ -16,6 +16,20 @@
 // GLOBAL: LEGORACERS2 0x6e4634
 HRESULT g_unk0x6e4634;
 
+// The (empty) destructor of cForceEffect is the shared empty function 0x479030 in the original (D4).
+// match-only: our linker does not fold it, so the destructor calls the annotated copy of that function
+// (cSecondaryFXManager::FUN_004aa790, secondaryfxmanager.cpp) directly; declared here without the
+// rest of the class.
+class cSecondaryFXManager {
+public:
+	virtual void FUN_004aa790();
+};
+
+inline cForceEffect::~cForceEffect()
+{
+	((cSecondaryFXManager*) this)->cSecondaryFXManager::FUN_004aa790();
+}
+
 // GLOBAL: LEGORACERS2 0x6e47d0
 cJoystick* g_unk0x6e47d0;
 
@@ -421,10 +435,6 @@ LPCDIEFFECT FUN_004ed250(int p_type, float p_a, float p_b, float p_c)
 	s_env[2] = FUN_inline_FloatToInt(duration * 0.2f);
 	s_env[4] = FUN_inline_FloatToInt(duration * 0.33333334f);
 	return (LPCDIEFFECT) s_eff;
-}
-
-cForceEffect::~cForceEffect()
-{
 }
 
 // FUNCTION: LEGORACERS2 0x4ed520

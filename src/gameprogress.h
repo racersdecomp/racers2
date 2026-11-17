@@ -12,6 +12,7 @@
 
 // Bit sets of the career (0x1df4). SIZE 0x08
 struct sUnlocks {
+	sUnlocks() { FUN_00410c30(); }
 	void FUN_00410c30();               // clear
 	void FUN_00410c40();               // set every bit of set A
 	void FUN_00410c80();               // set every bit of set B
@@ -28,6 +29,7 @@ struct sUnlocks {
 
 // Three 5-bit fields (a count 0-10 in the low four bits, a flag in bit 4) at 0x1dfc. SIZE 0x04
 struct sMedals {
+	sMedals() { FUN_0040b340(); }
 	// 0x40b340: the folded clear of sTrackFlags (gamemanager.cpp).
 	void FUN_0040b340() { ((sTrackFlags*) this)->FUN_0040b340(); }
 	int FUN_00410de0(int p_id);   // maps 1, 2, 3 to field 0, 2, 1; anything else gives -1
@@ -54,27 +56,54 @@ typedef sWideName sSaveName;
 
 // Colour or position of a player, four dwords. SIZE 0x10
 struct sSaveVec4 {
+	sSaveVec4() : m_x(0), m_y(0), m_z(0), m_w(0) {}
 	int m_x; // 0x00
 	int m_y; // 0x04
 	int m_z; // 0x08
 	int m_w; // 0x0c
 };
 
-// One race record. SIZE 0x2f4
-struct sSaveRecord {
-	// The empty constructor is the shared 0x409190 (see sVec2 in overlay.h).
+// The shared empty constructor 0x409190 (a generated stub, folded). SIZE 0x14
+struct sSaveCell {
+	sSaveCell();
 	int m_unk0x00;     // 0x00
-	char m_rest[0x2f0]; // 0x04
+	int m_unk0x04;     // 0x04
+	char m_pad[0x0c];
+};
+
+// One race record. SIZE 0x2f4. The first block's records start with a cell.
+struct sSaveRecord : sSaveCell {
+	char m_rest[0x2e0]; // 0x14
+};
+
+// The backup block's records: a 0x24 byte head and 0x24 cells (built by the vector constructor iterator). SIZE 0x2f4
+struct sSaveBackupRecord {
+	int m_unk0x00;
+	int m_unk0x04;
+	int m_unk0x08;
+	int m_unk0x0c;
+	int m_unk0x10;
+	int m_unk0x14;
+	int m_unk0x18;
+	int m_unk0x1c;
+	int m_unk0x20;
+	sSaveCell m_cells[0x24];
+};
+
+// Player name that fills itself with '-' on construction.
+struct sSaveNameInit : sSaveName {
+	sSaveNameInit() { FUN_0040aef0(); }
 };
 
 // The block copied to and from the backup. SIZE 0x1e34
-struct sSaveData {
+template <class R>
+struct sSaveDataT {
 	int m_valid;              // 0x0000
 	int m_numPlayers;         // 0x0004
-	sSaveName m_names[2];     // 0x0008
+	sSaveNameInit m_names[2]; // 0x0008
 	sSaveVec4 m_colours[2];   // 0x0030
 	int m_values[2];          // 0x0050
-	sSaveRecord m_records[10]; // 0x0058
+	R m_records[10];          // 0x0058
 	int m_unk0x1de0;          // 0x1de0
 	int m_unk0x1de4;          // 0x1de4
 	int m_unk0x1de8;          // 0x1de8 state of FUN_004117f0
@@ -89,6 +118,7 @@ struct sSaveData {
 	int m_magic;              // 0x1e2c 0xb00bface
 	int m_unk0x1e30;          // 0x1e30
 };
+typedef sSaveDataT<sSaveRecord> sSaveData;
 
 // Objects (foyer hot spots) tracked in the three slots at 0x3c68 of the save game; their class is
 // not decompiled.
@@ -151,7 +181,7 @@ public:
 	void FUN_00411e90(int p_i);
 	int FUN_00411eb0(int p_i);
 
-	sSaveData m_backup;               // 0x1e34
+	sSaveDataT<sSaveBackupRecord> m_backup; // 0x1e34
 	cSaveTracked* m_tracked[3];       // 0x3c68
 };
 

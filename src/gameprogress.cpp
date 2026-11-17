@@ -88,7 +88,7 @@ void cSaveGame::FUN_00410a30()
 // FUNCTION: LEGORACERS2 0x410b60
 void cSaveGame::FUN_00410b60(const sSaveName* p_name, int p_i)
 {
-	m_names[p_i] = *p_name;
+	*(sSaveName*) &m_names[p_i] = *p_name;
 }
 
 // FUNCTION: LEGORACERS2 0x410b80
@@ -326,29 +326,6 @@ float sMedals::FUN_00410f70(int p_i)
 // FUNCTION: LEGORACERS2 0x410fc0
 cSaveGame::cSaveGame()
 {
-	int i;
-	for (i = 0; i < 2; i++) {
-		m_names[i].FUN_0040aef0();
-	}
-	for (i = 0; i < 2; i++) {
-		m_colours[i].m_x = 0;
-		m_colours[i].m_y = 0;
-		m_colours[i].m_z = 0;
-		m_colours[i].m_w = 0;
-	}
-	m_unlocks.FUN_00410c30();
-	m_medals.FUN_0040b340();
-	for (i = 0; i < 2; i++) {
-		m_backup.m_names[i].FUN_0040aef0();
-	}
-	for (i = 0; i < 2; i++) {
-		m_backup.m_colours[i].m_x = 0;
-		m_backup.m_colours[i].m_y = 0;
-		m_backup.m_colours[i].m_z = 0;
-		m_backup.m_colours[i].m_w = 0;
-	}
-	m_backup.m_unlocks.FUN_00410c30();
-	m_backup.m_medals.FUN_0040b340();
 	m_tracked[0] = 0;
 	m_tracked[1] = 0;
 	m_tracked[2] = 0;
@@ -589,7 +566,7 @@ void cSaveGame::FUN_00411670()
 // FUNCTION: LEGORACERS2 0x411690
 void cSaveGame::FUN_00411690()
 {
-	*(sSaveData*) this = m_backup;
+	*(sSaveData*) this = (sSaveData&) m_backup;
 	for (int i = 0; i < m_numPlayers; i++) {
 		g_unk0x53e3bc->m_controls.FUN_0040ad30(&m_names[i], i);
 	}
@@ -607,14 +584,14 @@ int cSaveGame::FUN_00411700(const sSaveData* p_data)
 	if (p_data->m_magic != 0xb00bface) {
 		return 0;
 	}
-	m_backup = *p_data;
+	(sSaveData&) m_backup = *p_data;
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x411740
 void cSaveGame::FUN_00411740()
 {
-	m_backup = *(sSaveData*) this;
+	(sSaveData&) m_backup = *(sSaveData*) this;
 }
 
 // FUNCTION: LEGORACERS2 0x411760

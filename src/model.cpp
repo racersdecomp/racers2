@@ -657,6 +657,30 @@ inline void sModelBoundsLoad::FUN_inline_Set(const sVec3& p_first, const sModelB
 }
 #pragma inline_depth()
 
+// The lowest channel (0..3) no layer uses; raises the channel count to cover it.
+static inline int FUN_inline_FreeChannel(sModelMeshLayers* p_layers)
+{
+	int n = p_layers->m_count;
+	int value = 0;
+	do {
+		int k;
+		for (k = 0; k < n; k++) {
+			if ((p_layers->m_layers[k].m_unk0x04.m_unk0x02 & 0xf) == value) {
+				break;
+			}
+		}
+		if (k == n) {
+			break;
+		}
+		value++;
+	} while (value < 4);
+
+	if (value >= (signed char) p_layers->m_unk0x07) {
+		p_layers->m_unk0x07 = (unsigned char) (value + 1);
+	}
+	return value;
+}
+
 // Reads the model (MDL0 / MDL1 / MDL2) from the file: header, bounds, the bitmap and material
 // tables, then the geometry groups with their meshes (vertex and index buffers).
 // FUNCTION: LEGORACERS2 0x4a8140
@@ -847,24 +871,7 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 					if (g_renderer->VTable0x70(layer->m_unk0x00) == 1) {
 						value = layer->m_unk0x04.m_unk0x02 & 0xf;
 						if (value == 0xf) {
-							int n = mesh->m_layers.m_count;
-							value = 0;
-							do {
-								int k;
-								for (k = 0; k < n; k++) {
-									if ((mesh->m_layers.m_layers[k].m_unk0x04.m_unk0x02 & 0xf) == value) {
-										break;
-									}
-								}
-								if (k == n) {
-									break;
-								}
-								value++;
-							} while (value < 4);
-
-							if (value >= (signed char) mesh->m_layers.m_unk0x07) {
-								mesh->m_layers.m_unk0x07 = (unsigned char) (value + 1);
-							}
+							value = FUN_inline_FreeChannel(&mesh->m_layers);
 						}
 					}
 					layer->m_unk0x04.m_unk0x02 = (unsigned char) value;
@@ -1098,21 +1105,40 @@ cModel& cModel::FUN_004a9070(const cModel& p_other)
 	return *this;
 }
 
+// The sign bit masked through an unsigned copy (stored, masked in a register, reloaded).
+static inline float FUN_inline_AbsCopy(float p_x)
+{
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
+}
+
+// A new vertex buffer with the format and size of p_vb.
+static inline cVertexBufferView* FUN_inline_NewVertexBufferLike(cVertexBufferView* p_vb, int p_unique)
+{
+	return g_renderer->VTable0x44(p_vb->VTable0x28(), p_vb->VTable0x30(), p_vb->VTable0x34(), p_unique);
+}
+
+// Appends p_count indices to an index buffer (the copying sibling of cIndexBufferView::FUN_004be020).
+static inline void FUN_inline_AppendIndices(cIndexBufferView* p_ib, short* p_src, int p_count)
+{
+	FUN_inline_Memcpy(p_ib->m_unk0x14, p_src, p_count * 2);
+	p_ib->m_unk0x14 += p_count;
+}
+
 // FUNCTION: LEGORACERS2 0x4a9300
 sModelMesh& sModelMesh::FUN_004a9300(const sModelMesh& p_other, const sVec3& p_offset)
 {
 	FUN_inline_Memcpy(this, &p_other, 0x3c);
 
 	if (m_unk0x0c) {
-		if (FUN_inline_Abs(-p_offset.m_x) <= 0.0001f && FUN_inline_Abs(-p_offset.m_y) <= 0.0001f &&
-			FUN_inline_Abs(-p_offset.m_z) <= 0.0001f) {
-			cVertexBufferView* vb = m_unk0x0c;
-			m_unk0x0c = g_renderer->VTable0x44(vb->VTable0x28(), vb->VTable0x30(), vb->VTable0x34(), vb->m_unk0x04);
+		cVertexBufferView* vb = m_unk0x0c;
+		if (FUN_inline_AbsCopy(-p_offset.m_x) <= 0.0001f && FUN_inline_AbsCopy(-p_offset.m_y) <= 0.0001f &&
+			FUN_inline_AbsCopy(-p_offset.m_z) <= 0.0001f) {
+			m_unk0x0c = FUN_inline_NewVertexBufferLike(vb, vb->m_unk0x04);
 			m_unk0x0c->VTable0x0c(p_other.m_unk0x0c, 0);
 		}
 		else {
-			cVertexBufferView* vb = m_unk0x0c;
-			m_unk0x0c = g_renderer->VTable0x44(vb->VTable0x28(), vb->VTable0x30(), vb->VTable0x34(), 1);
+			m_unk0x0c = FUN_inline_NewVertexBufferLike(vb, 1);
 			m_unk0x0c->VTable0x0c(p_other.m_unk0x0c, 0);
 
 			if (m_unk0x0c->VTable0x04(0, m_unk0x0c->VTable0x30(), 0, 0) == 1) {
@@ -1134,9 +1160,7 @@ sModelMesh& sModelMesh::FUN_004a9300(const sModelMesh& p_other, const sVec3& p_o
 	if (m_unk0x10) {
 		m_unk0x10 = g_renderer->VTable0x100(p_other.m_unk0x10->m_unk0x0c, p_other.m_unk0x10->m_unk0x04);
 		if (m_unk0x10->VTable0x04(0, p_other.m_unk0x10->m_unk0x14 - p_other.m_unk0x10->m_unk0x10, 1) == 1) {
-			int size = (p_other.m_unk0x10->m_unk0x14 - p_other.m_unk0x10->m_unk0x10) * sizeof(short);
-			FUN_inline_Memcpy(m_unk0x10->m_unk0x14, p_other.m_unk0x10->m_unk0x10, size);
-			m_unk0x10->m_unk0x14 = (short*) ((char*) m_unk0x10->m_unk0x14 + size);
+			FUN_inline_AppendIndices(m_unk0x10, p_other.m_unk0x10->m_unk0x10, p_other.m_unk0x10->m_unk0x14 - p_other.m_unk0x10->m_unk0x10);
 			m_unk0x10->VTable0x08(1, 1);
 		}
 	}
