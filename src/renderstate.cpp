@@ -1041,12 +1041,17 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 		material->m_passes[0].FUN_004e4ea0(0, 0);
 		material->m_passes[1].FUN_004e4ea0(9, 0);
 		material->m_passes[2].m_unk0x2c = 0;
+		// Join form (b129): one call after the if/else. VC6 makes the choice branchless here (the original keeps a
+		// branch with both node leas before it), but `this` gets ebp for the whole function as in the original
+		// (88.2 -> 95.7). The original's exact form at this site is still unknown.
+		int mode;
 		if (g_display.VTable0x0e8() == 0) {
-			material->m_passes[1].FUN_004e5e70(&m_nodes[m_numNodes++], 0, 0x18, 2);
+			mode = 2;
 		}
 		else {
-			material->m_passes[1].FUN_004e5e70(&m_nodes[m_numNodes++], 0, 0x18, 3);
+			mode = 3;
 		}
+		material->m_passes[1].FUN_004e5e70(&m_nodes[m_numNodes++], 0, 0x18, mode);
 
 		return FUN_004e5f30(material, p_desc, 1);
 	}
@@ -1329,12 +1334,16 @@ int cMaterialList::FUN_004e4fd0(sMaterialDesc* p_desc, int p_nvidia)
 		material->m_passes[0].FUN_004e4ea0(0, 0);
 		material->m_passes[1].FUN_004e4ea0(9, 0);
 		material->m_passes[2].m_unk0x2c = 0;
+		int mode;
 		if (g_display.VTable0x0e8() == 0) {
-			material->m_passes[1].FUN_004e5e70(&m_nodes[m_numNodes++], 0, 0x18, 2);
+			node = &m_nodes[m_numNodes++];
+			mode = 2;
 		}
 		else {
-			material->m_passes[1].FUN_004e5e70(&m_nodes[m_numNodes++], 0, 0x18, 3);
+			node = &m_nodes[m_numNodes++];
+			mode = 3;
 		}
+		material->m_passes[1].FUN_004e5e70(node, 0, 0x18, mode);
 
 		return FUN_004e5f30(material, p_desc, 1);
 	}
@@ -1367,12 +1376,16 @@ int cMaterialList::FUN_004e4fd0(sMaterialDesc* p_desc, int p_nvidia)
 			material->m_passes[0].FUN_004e4ea0(0, 0);
 			material->m_passes[0].FUN_004e4ea0(9, 1);
 			material->m_passes[1].m_unk0x2c = 0;
+			int mode;
 			if (g_display.VTable0x0e8() == 0) {
-				material->m_passes[0].FUN_004e5e70(&m_nodes[m_numNodes++], 1, 0x18, 2);
+				node = &m_nodes[m_numNodes++];
+				mode = 2;
 			}
 			else {
-				material->m_passes[0].FUN_004e5e70(&m_nodes[m_numNodes++], 1, 0x18, 3);
+				node = &m_nodes[m_numNodes++];
+				mode = 3;
 			}
+			material->m_passes[0].FUN_004e5e70(node, 1, 0x18, mode);
 
 			return FUN_004e5f30(material, p_desc, 0);
 		}
