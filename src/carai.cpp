@@ -1675,13 +1675,14 @@ void cCarAIObject::VTable0x60()
 		rotation = m_unk0x208;
 	}
 	float radius = m_unk0x58->m_unk0x50;
-	sVec3 d = position;
 	sVec3* own = m_unk0x58->m_body.VTable0x14();
-	d.m_x = d.m_x - own->m_x;
+	float dx = position.m_x - own->m_x;
+	sVec3 d = position;
+	d.m_x = dx;
 	d.m_y = d.m_y - own->m_y;
 	d.m_z = d.m_z - own->m_z;
 	double lenSq = d.FUN_00431ef0(d);
-	if (radius < 100.0f && lenSq < (double) radius * (double) radius) {
+	if (radius < 100.0f && lenSq < radius * radius) {
 		d = position;
 		own = m_unk0x58->m_body.VTable0x14();
 		d.m_x = d.m_x - own->m_x;
