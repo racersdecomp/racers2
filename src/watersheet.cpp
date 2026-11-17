@@ -295,10 +295,9 @@ int cWaterSheet::VTable0x18(float p_time)
 			sWaterSheetSample* sample = m_unk0xb8;
 			if (count > 0) {
 				do {
-					count--;
 					sample->m_unk0x00 = (sample->m_unk0x04 - m_unk0x70) + sample->m_unk0x00;
 					sample++;
-				} while (count != 0);
+				} while (--count != 0);
 			}
 
 			m_unk0xa4 = -1;
