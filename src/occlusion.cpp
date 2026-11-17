@@ -178,18 +178,10 @@ struct sOcclusionCorners {
 	sVec3 m_corner[8];
 };
 
-// Cross product helper (0x4d5be0, inline; its out-of-line copy lands after FUN_004d5720).
+// Cross product helper (0x4d5be0, inline, defined after FUN_004d5720). Its out-of-line copy (called by
+// contactresponse.cpp and hulltriangle.cpp) exists only because FUN_004d5720's fourth test is budget-cut into a call.
 struct sVec3Cross : public sVec3 {
-	// FUNCTION: LEGORACERS2 0x4d5be0
-	sVec3Cross* FUN_004d5be0(const sVec3* p_a, const sVec3* p_b)
-	{
-		float x = p_b->m_z * p_a->m_y - p_b->m_y * p_a->m_z;
-		float y = p_b->m_x * p_a->m_z - p_a->m_x * p_b->m_z;
-		m_z = p_a->m_x * p_b->m_y - p_b->m_x * p_a->m_y;
-		m_x = x;
-		m_y = y;
-		return this;
-	}
+	inline sVec3Cross* FUN_004d5be0(const sVec3* p_a, const sVec3* p_b);
 	// match-only: inline twin of the dot 0x431ef0 (out of line in hud.cpp; the original's header had it inline,
 	// which cannot be reproduced without changing its other callers - an inline redefinition here is LNK2005).
 	float FUN_inline_Dot(const sVec3& p_other) const
@@ -1378,6 +1370,17 @@ int cUnk0x67bafc::FUN_004d5720(int p_quad, float* p_point)
 		return 0;
 	}
 	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4d5be0
+inline sVec3Cross* sVec3Cross::FUN_004d5be0(const sVec3* p_a, const sVec3* p_b)
+{
+	float x = p_b->m_z * p_a->m_y - p_b->m_y * p_a->m_z;
+	float y = p_b->m_x * p_a->m_z - p_a->m_x * p_b->m_z;
+	m_z = p_a->m_x * p_b->m_y - p_b->m_x * p_a->m_y;
+	m_x = x;
+	m_y = y;
+	return this;
 }
 
 // The 8 corners of the cell (p_x, p_y)'s box, rotated into the world.
