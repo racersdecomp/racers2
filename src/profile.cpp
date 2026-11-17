@@ -30,6 +30,26 @@ const float c_profile120Hz = 1000.0f / 120.0f;
 // GLOBAL: LEGORACERS2 0x536ce4
 const float c_profile60Hz = 1000.0f / 60.0f;
 
+static inline sProfileTimer& ProfTimer(sProfileTimer* p_timers, int p_index)
+{
+	return p_timers[p_index];
+}
+
+static inline cOverlayText* ProfCreateText(sUnk0x4b3470Desc* p_desc)
+{
+	return g_overlayManager.FUN_004b3470((const sOverlayTextDesc*) p_desc, -1);
+}
+
+static inline sOverlaySprite* ProfSprite(sOverlaySprite* p_sprite)
+{
+	return p_sprite;
+}
+
+static inline sOverlaySprite* ProfCreate(sUnk0x4b33b0Desc* p_desc)
+{
+	return g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) p_desc);
+}
+
 // FUNCTION: LEGORACERS2 0x4e74c0
 cProfiler::cProfiler()
 {
@@ -68,19 +88,19 @@ cProfiler::cProfiler()
 	int i;
 
 	for (i = 0; i < 10; i++) {
-		m_timers[i].m_bar = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &spriteDesc);
-		m_timers[i].m_bar->FUN_004b2e20(0);
+		ProfTimer(m_timers, i).m_bar = ProfCreate(&spriteDesc);
+		ProfSprite(ProfTimer(m_timers, i).m_bar)->FUN_004b2e20(0);
 
 		sVec2 pos(c_profileLeft, y);
-		m_timers[i].m_bar->FUN_004b2e40(&pos);
+		ProfSprite(ProfTimer(m_timers, i).m_bar)->FUN_004b2e40(&pos);
 
 		sVec2 size(0.0f, c_profileRowHeight * 0.5f);
-		m_timers[i].m_bar->FUN_004b2f30(&size);
+		ProfSprite(ProfTimer(m_timers, i).m_bar)->FUN_004b2f30(&size);
 
 		sVec2 labelPos(0.05f, y - c_profileRowHeight * 0.5f);
 		textDesc.m_pos.m_x = labelPos.m_x;
 		textDesc.m_pos.m_y = labelPos.m_y;
-		m_timers[i].m_label = g_overlayManager.FUN_004b3470((const sOverlayTextDesc*) &textDesc, -1);
+		ProfTimer(m_timers, i).m_label = ProfCreateText(&textDesc);
 
 		y += c_profileRowHeight;
 	}
@@ -88,14 +108,14 @@ cProfiler::cProfiler()
 	scale = 1000.0f / 30.0f;
 
 	for (i = 0; i < 0x14; i++) {
-		m_markers[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &spriteDesc);
-		m_markers[i]->FUN_004b2e20(1);
+		m_markers[i] = ProfCreate(&spriteDesc);
+		ProfSprite(m_markers[i])->FUN_004b2e20(1);
 
 		sVec2 pos(0.0f, c_profileTop);
-		m_markers[i]->FUN_004b2e40(&pos);
+		ProfSprite(m_markers[i])->FUN_004b2e40(&pos);
 
 		sVec2 size(0.01f, 0.01f);
-		m_markers[i]->FUN_004b2f30(&size);
+		ProfSprite(m_markers[i])->FUN_004b2f30(&size);
 	}
 }
 
