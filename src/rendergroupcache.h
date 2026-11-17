@@ -44,7 +44,16 @@ inline void FUN_inline_ZeroMemory(void* p_dst, unsigned int p_size)
 // SIZE 0x28
 class cRenderGroupCache {
 public:
-	cRenderGroupCache(); // 0x4abdb0: clears the tables (called from the display's constructor)
+	// Inline: called for the first two caches of the display and expanded for the third (nested inline share).
+	// FUNCTION: LEGORACERS2 0x4abdb0
+	cRenderGroupCache()
+	{
+		m_lookup = 0;
+		m_order = 0;
+		m_entries = 0;
+		m_capacity = 0;
+		m_tableSize = 0;
+	}
 
 	virtual void VTable0x00(void* p_a, void* p_b, void* p_c, int p_key) = 0; // add
 	virtual void VTable0x04() = 0;                                         // flush
