@@ -857,9 +857,10 @@ void cRain::FUN_0046d3c0()
 
 	sVec3* drop = m_drops;
 	for (i = 0; i < m_numDrops; i++, drop++) {
-		sRainVec3C r(FUN_inline_Rand(), FUN_inline_Rand(), FUN_inline_Rand());
+		sRainVec3C offset((FUN_inline_Rand() - 1.0f - 0.5f) * 20.0f, (FUN_inline_Rand() - 1.0f - 0.5f) * 20.0f,
+			(FUN_inline_Rand() - 1.0f - 0.5f) * 20.0f);
 		*drop = m_pos;
-		*drop += sRainVec3C((r.m_x - 1.0f - 0.5f) * 20.0f, (r.m_y - 1.0f - 0.5f) * 20.0f, (r.m_z - 1.0f - 0.5f) * 20.0f);
+		*drop += offset;
 	}
 }
 
