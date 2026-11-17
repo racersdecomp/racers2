@@ -1367,6 +1367,11 @@ HRESULT STDMETHODCALLTYPE TapPresent8(IDirect3DDevice8* p_this, CONST RECT* p_sr
 				Log("STOP  frame %lu reached (LR2HOOK_STOPFRAME): the launcher ends the run here", g_rt->frames);
 			g_rt->stopped = 1;
 		}
+		// (nd1) past the stop frame the launcher closes the game on its own schedule; without a pause a fast frame
+		// loop (headless: ~2 ms a frame) ran 400+ frames further into the menus before the close (wall-time
+		// dependent end state). SleepEx: Sleep itself is tapped by the fixed-step clock.
+		if (g_rt->stopped)
+			SleepEx(30, FALSE);
 	}
 	StateTraceFrame(); // rt4 state trace: before the clock moves, the state the game just presented
 	AutosteerFrame();  // rt7: keys for the next frame from the same state
