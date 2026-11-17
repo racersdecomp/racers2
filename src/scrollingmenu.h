@@ -274,42 +274,30 @@ public:
 	__forceinline void FUN_inline_HideUnused()  // hide everything not drawn this frame
 	{
 		int i;
-		if (m_numSprites < 0x20) {
-			sOverlaySprite** s = &m_sprites[m_numSprites];
-			for (i = 0x20 - m_numSprites; i != 0; i--) {
-				(*s)->FUN_004b2e20(0);
-				s++;
+		for (i = m_numSprites; i < 0x20; i++) {
+			sOverlaySprite* s = m_sprites[i];
+			s->FUN_004b2e20(0);
+		}
+
+		for (i = m_numObjects; i < 0x32; i++) {
+			cObject* o = m_objects[i];
+			if (o) {
+				FUN_inline_HideObject(o);
 			}
 		}
-		i = m_numObjects;
-		if (i < 0x32) {
-			cObject** o = &m_objects[i];
-			for (i = 0x32 - i; i != 0; i--) {
-				if (*o) {
-					FUN_inline_HideObject(*o);
-				}
-				o++;
+
+		for (i = m_numUnk0x1e60; i < 8; i++) {
+			cMenuEffect* e = m_unk0x1e60[i];
+			if (e) {
+				e->FUN_0046a880();
 			}
 		}
-		i = m_numUnk0x1e60;
-		if (i < 8) {
-			cMenuEffect** e = &m_unk0x1e60[i];
-			for (i = 8 - i; i != 0; i--) {
-				if (*e) {
-					(*e)->FUN_0046a880();
-				}
-				e++;
-			}
-		}
-		i = m_numTexts;
-		if (i < 8) {
-			cOverlayText** t = &m_texts[i];
-			for (i = 8 - i; i != 0; i--) {
-				if (*t) {
-					(*t)->FUN_004b3920();
-					*t = 0;
-				}
-				t++;
+
+		for (i = m_numTexts; i < 8; i++) {
+			cOverlayText* t = m_texts[i];
+			if (t) {
+				t->FUN_004b3920();
+				m_texts[i] = 0;
 			}
 		}
 	}
