@@ -214,6 +214,13 @@ struct sSlColor {
 	sSlColor(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a) : m_b(p_b), m_g(p_g), m_r(p_r), m_a(p_a) {}
 };
 
+// Both sizes of a light node (one node pointer for the two stores).
+static inline void FUN_inline_SlSize(sUnk0x67a318Node* p_node, float p_size)
+{
+	p_node->m_unk0x38 = p_size;
+	p_node->m_unk0x3c = p_size;
+}
+
 // FUNCTION: LEGORACERS2 0x40f0e0
 void cStartLightSet::FUN_0040f0e0()
 {
@@ -232,7 +239,6 @@ void cStartLightSet::FUN_0040f0e0()
 	sVec3 carPos = car->m_unk0x168;
 	sMatrix33 matrix = *car->m_unk0x54->VTable0x18();
 
-	sUnk0x67a318Node** p = m_nodes;
 	for (int i = 0; i < m_count; i++) {
 		sVec3 v = ofs;
 		if (i & 1) {
@@ -253,20 +259,16 @@ void cStartLightSet::FUN_0040f0e0()
 		v.FUN_004a4e00(matrix);
 		v.m_x = carPos.m_x + v.m_x;
 		v.m_y = carPos.m_y + v.m_y;
-		v.m_z = v.m_z + carPos.m_z;
+		v.m_z = carPos.m_z + v.m_z;
 
-		sUnk0x67a318Node* node = *p;
-		if (node) {
-			node->m_unk0x1c = *(unsigned int*) &sSlColor(0, 0, 0, 0);
-			node->m_unk0x10 = v;
-			node->m_unk0x38 = 1.2f;
-			node->m_unk0x3c = 1.2f;
-			node->m_unk0x20 = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-			node->m_unk0x48 = 4;
-			*(float*) &node->m_unk0x44 = -0.001f;
+		if (m_nodes[i]) {
+			m_nodes[i]->m_unk0x1c = *(unsigned int*) &sSlColor(0, 0, 0, 0);
+			m_nodes[i]->m_unk0x10 = v;
+			FUN_inline_SlSize(m_nodes[i], 1.2f);
+			m_nodes[i]->m_unk0x20 = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+			m_nodes[i]->m_unk0x48 = 4;
+			*(float*) &m_nodes[i]->m_unk0x44 = -0.001f;
 		}
-
-		p++;
 	}
 
 	m_flag = 1;
