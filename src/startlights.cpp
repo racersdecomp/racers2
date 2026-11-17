@@ -237,7 +237,7 @@ void cStartLightSet::FUN_0040f0e0()
 
 	cStartLightsCar* car = m_owner->m_unk0x58;
 	sVec3 carPos = car->m_unk0x168;
-	sMatrix33 matrix = *car->m_unk0x54->VTable0x18();
+	sMatrix33 matrix = *car->m_unk0x54->GetMatrix();
 
 	for (int i = 0; i < m_count; i++) {
 		sVec3 v = ofs;
@@ -442,7 +442,7 @@ void cStartLights::FUN_0040fbc0(int p_a)
 			sStartLightsCars* cars = (sStartLightsCars*) g_unk0x554474->m_unk0x64;
 			m_unk0x58 = cars->m_cars[cars->m_index];
 
-			sMatrix33 matrix = *m_unk0x58->m_unk0x54->VTable0x18();
+			sMatrix33 matrix = *m_unk0x58->m_unk0x54->GetMatrix();
 			sVec3 v;
 			v.m_x = 0.0f;
 			v.m_y = 0.1f;
@@ -720,24 +720,29 @@ int cStartLightsManager::VTable0x18(float p_time)
 		m_lights->FUN_0040fbc0(0);
 		m_state = 1;
 		m_time = 0.0f;
-		return 1;
+		break;
 	case 1:
 		m_time = p_time + m_time;
 		if (m_time >= g_k0x52f7b8) {
 			g_unk0x5543f8.FUN_004095b0();
 			m_time = 0.0f;
-			if (g_unk0x554474->m_unk0x60 == 0) {
+			if (g_unk0x554474->m_unk0x60 != 0) {
+				m_state = 3;
+				FUN_004107c0();
+			}
+			else {
 				m_unk0x64 = (void*) FUN_00410810();
 				if (m_unk0x64 != 0) {
 					((cCutscene*) m_unk0x64)->FUN_0047fa00((cCutsceneTarget*) g_unk0x53e3c0->m_players[0], 1);
 					m_state = 2;
-					return 1;
+				}
+				else {
+					m_state = 3;
+					FUN_004107c0();
 				}
 			}
 
-			m_state = 3;
-			FUN_004107c0();
-			return 1;
+			break;
 		}
 		break;
 	case 2:
@@ -751,7 +756,7 @@ int cStartLightsManager::VTable0x18(float p_time)
 
 			m_state = 3;
 			FUN_004107c0();
-			return 1;
+			break;
 		}
 		break;
 	case 3:
@@ -764,7 +769,7 @@ int cStartLightsManager::VTable0x18(float p_time)
 				((cAIObject*) g_unk0x53e3c0->m_players[i])->FUN_00449730();
 			}
 
-			return 1;
+			break;
 		}
 		break;
 	case 4:
@@ -785,8 +790,8 @@ int cStartLightsManager::VTable0x18(float p_time)
 
 		if (m_lights->m_unk0x98 >= 4) {
 			for (i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
+				((cAIObject*) g_unk0x53e3c0->m_players[i])->FUN_004496a0(0);
 				cAIObject* player = (cAIObject*) g_unk0x53e3c0->m_players[i];
-				player->FUN_004496a0(0);
 				float t = *(float*) ((char*) player + 0x124);
 				if (t > 0.0f) {
 					player->VTable0x6c(t);
@@ -795,14 +800,14 @@ int cStartLightsManager::VTable0x18(float p_time)
 
 			m_time = 0.0f;
 			m_state = 5;
-			return 1;
+			break;
 		}
 		break;
 	case 5:
 		m_time = p_time + m_time;
 		if (m_time > g_k0x52f7cc) {
 			m_state = 6;
-			return 1;
+			break;
 		}
 		break;
 	case 6:
@@ -820,7 +825,7 @@ void cStartLightsManager::FUN_004107b0()
 }
 
 // FUNCTION: LEGORACERS2 0x4107c0
-void FUN_004107c0()
+void cStartLightsManager::FUN_004107c0()
 {
 	g_unk0x5543f8.FUN_004086e0();
 	int v = g_unk0x554474->m_unk0x60;

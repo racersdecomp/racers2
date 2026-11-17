@@ -539,29 +539,29 @@ float cCheckPointSupervisor::FUN_004bc7a0(int p_from, int p_to, float p_dist, in
 void cCheckPointSupervisor::FUN_004bc860()
 {
 	if (m_count && FUN_0049a760()->VTable0x14()) {
-		sColour colour;
-		colour.m_b = 0;
-		colour.m_r = 0xff;
-		colour.m_g = 0xff;
-		colour.m_a = 0xff;
-		FUN_004e8b40(&colour);
+		{
+			sColour colour;
+			colour.m_b = 0;
+			colour.m_r = 0xff;
+			colour.m_g = 0xff;
+			colour.m_a = 0xff;
+			FUN_004e8b40(&colour);
+		}
 
 		for (int i = 1; i <= m_count; i++) {
 			cCheckPoint* cp = m_checkPoints[i - 1];
 			sVec3 from = *FUN_inline_GetPos(*cp->cObject::m_unk0x54);
-			from.m_y += 3.0f;
+			from += sVec3C(0.0f, 3.0f, 0.0f);
 
 			int* next = cp->m_next;
 			for (int j = 4; j != 0; j--, next++) {
 				if (*next && *next <= m_count) {
 					sVec3 to = *FUN_inline_GetPos(*m_checkPoints[*next - 1]->cObject::m_unk0x54);
-					to.m_y += 3.0f;
+					to += sVec3C(0.0f, 3.0f, 0.0f);
 
 					sVec3 a = from;
-					float dx = a.m_x - to.m_x;
-					float dy = a.m_y - to.m_y;
-					float dz = a.m_z - to.m_z;
-					float distSq = dx * dx + (dy * dy + dz * dz);
+					a -= to;
+					float distSq = a.m_x * a.m_x + (a.m_y * a.m_y + a.m_z * a.m_z);
 
 					if (distSq >= 0.01f) {
 						to.m_x -= from.m_x;

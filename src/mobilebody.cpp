@@ -77,19 +77,8 @@ void FUN_004a6020(float p_gravity)
 float g_unk0x5790d4 = 1.0f / (float) (int) g_unk0x579140; // frame time step
 
 // FUNCTION: LEGORACERS2 0x4a6070
-cMobileBody::cMobileBody(cObject* p_owner, sUnk0x535398Desc* p_desc)
+cMobileBody::cMobileBody(cObject* p_owner, sUnk0x535398Desc* p_desc) : cUnk0x54(p_owner, (sPlacementDesc*) p_desc)
 {
-	m_owner = p_owner;
-	m_unk0x0c &= ~1;
-	m_unk0x08 = 0;
-	m_rot = p_desc->m_placement.m_rot;
-	m_pos = p_desc->m_placement.m_pos;
-	m_unk0x50 = p_desc->m_placement.m_unk0x1c;
-	m_unk0x54 = p_desc->m_placement.m_unk0x20;
-	m_unk0x58 = p_desc->m_placement.m_unk0x24;
-	m_unk0x0c &= ~2;
-	m_rot.FUN_004a5310();
-	m_matrix.FUN_004a4d30(&m_rot);
 	m_unk0xa0 = 0;
 	m_unk0xa1 = 0;
 	m_unk0x9c = g_unk0x549bb4;
@@ -176,7 +165,7 @@ void cMobileBody::FUN_004a61d0(cObject* p_owner)
 }
 
 // FUNCTION: LEGORACERS2 0x4a63b0
-void cUnk0x54::VTable0x20(const sVec3* p_pos)
+void cUnk0x54::SetPos(const sVec3* p_pos)
 {
 	m_pos = *p_pos;
 	if (m_owner->m_unk0x48) {
@@ -185,7 +174,7 @@ void cUnk0x54::VTable0x20(const sVec3* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x4a63f0
-void cUnk0x54::VTable0x24(const sQuat* p_rot)
+void cUnk0x54::SetRot(const sQuat* p_rot)
 {
 	m_rot = *p_rot;
 	m_matrix.FUN_004a4d30(&m_rot);
@@ -205,12 +194,6 @@ sSurface* cUnk0x54::FUN_004a6440()
 sSurface cUnk0x54::VTable0x0c(int p_a, int p_b)
 {
 	return *FUN_004a6440();
-}
-
-// The same function, shared by cMobileBody's vtable in the original.
-sSurface cMobileBody::VTable0x0c(int p_a, int p_b)
-{
-	return *((cUnk0x54*) this)->FUN_004a6440();
 }
 
 // FUNCTION: LEGORACERS2 0x4a6480
@@ -549,9 +532,3 @@ void cMobileBody::FUN_004a7130(const sQuat* p_rot)
 	q->FUN_004a5500(*p_rot);
 }
 
-// cMobileBody slot 0x28 is the shared folded accessor at 0x496120 (`mov eax, [ecx + 0xa4]; ret`; annotated as
-// cGameManager::FUN_00496120 in bonuspickup.cpp): the parent body.
-int cMobileBody::VTable0x28()
-{
-	return (int) m_unk0xa4;
-}

@@ -233,13 +233,8 @@ void cSea::VTable0x34(int p_a)
 	int start = vb->VTable0x3c();
 	m_unk0x25c = data + start;
 	m_unk0x244 = m_unk0x1c4->m_unk0x10;
-	sSeaCell* cell = m_unk0x1b4;
-	if (!shell) {
-		for (int i = 0; i < m_unk0x1c8; i++, cell++) {
-			FUN_004fe700(cell);
-		}
-	}
-	else {
+	if (shell) {
+		sSeaCell* cell = m_unk0x1b4;
 		for (int i = 0; i < m_unk0x1c8; i++, cell++) {
 			unsigned int hidden = 0xffffffff;
 			if ((cell->m_flags & 0x20) == 0) {
@@ -254,6 +249,12 @@ void cSea::VTable0x34(int p_a)
 					FUN_004fe700(cell);
 				}
 			}
+		}
+	}
+	else {
+		sSeaCell* cell = m_unk0x1b4;
+		for (int i = 0; i < m_unk0x1c8; i++, cell++) {
+			FUN_004fe700(cell);
 		}
 	}
 
@@ -272,8 +273,8 @@ void cSea::FUN_004fe600()
 		m_unk0x1c0->VTable0x08(1);
 		m_unk0x1bc->m_unk0x02 = m_unk0x214;
 		m_unk0x1bc->m_unk0x00 = m_unk0x21c - 3;
-		sMatrix33* matrix = m_unk0x248->cObject::m_unk0x54->VTable0x18();
-		((cSeaRenderer*) g_unk0x549dfc)->VTable0x30(matrix, ((cUnk0x54&) *m_unk0x248).VTable0x14());
+		sMatrix33* matrix = m_unk0x248->cObject::m_unk0x54->GetMatrix();
+		((cSeaRenderer*) g_unk0x549dfc)->VTable0x30(matrix, ((cUnk0x54&) *m_unk0x248).GetPos());
 		((cSeaRenderer*) g_unk0x549dfc)->VTable0x4c(m_unk0x1bc);
 		m_unk0x1c0->VTable0x04(0, 0, 1, 0);
 		m_unk0x1c4->VTable0x04(0, 0, 1);
@@ -468,7 +469,7 @@ void cSea::FUN_004fed90()
 				(unsigned int*) cMemManager::GetInstance()->FUN_004a40d0(tilesY * tilesX * 4, "Sea level testing");
 			sTerrainFreed* shell = m_unk0x248->m_unk0x4a84;
 			cUnk0x54* body = (cUnk0x54*) ((char*) m_unk0x248 + 0x58); // the cUnk0x54 base, without the null test of a conversion
-			float seaTop = top + body->VTable0x14()->m_y;
+			float seaTop = top + body->GetPos()->m_y;
 			sTerrainTile* tile;
 			m_unk0x228 = m_unk0x248->m_scaleY;
 

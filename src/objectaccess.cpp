@@ -25,7 +25,7 @@ int FUN_004f11c0(cObject* p_object)
 void FUN_004f11e0(cObject* p_object, sVec3* p_out)
 {
 	if (FUN_004f11c0(p_object)) {
-		sVec3 pos = *p_object->m_unk0x54->VTable0x14();
+		sVec3 pos = *p_object->m_unk0x54->GetPos();
 		p_out->m_x = pos.m_x;
 		p_out->m_y = pos.m_y;
 		p_out->m_z = pos.m_z;
@@ -49,7 +49,7 @@ void FUN_004f1240(cObject* p_object, sVec3* p_out)
 void FUN_004f1270(cObject* p_object, sVec3* p_x, sVec3* p_y, sVec3* p_z)
 {
 	if (p_object) {
-		sMatrix33 m = *p_object->m_unk0x54->VTable0x18();
+		sMatrix33 m = *p_object->m_unk0x54->GetMatrix();
 		p_x->m_x = m.FUN_inline_Get(0);
 		p_x->m_y = m.FUN_inline_Get(3);
 		p_x->m_z = m.FUN_inline_Get(6);

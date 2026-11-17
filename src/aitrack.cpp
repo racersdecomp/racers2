@@ -164,10 +164,13 @@ void cKillBox::FUN_004a2f10()
 			*(sKillBoxCorners*) m_verts = g_killBoxCorners;
 
 			for (int i = 0; i < 8; i++) {
+				float hx = m_size.m_x * 0.5f;
+				m_verts[i * 3] *= hx;
+				float hy = m_size.m_y * 0.5f;
+				m_verts[i * 3 + 1] *= hy;
+				float hz = m_size.m_z * 0.5f;
+				m_verts[i * 3 + 2] *= hz;
 				float* v = &m_verts[i * 3];
-				v[0] = m_size.m_x * 0.5f * v[0];
-				v[1] = m_size.m_y * 0.5f * v[1];
-				v[2] = m_size.m_z * 0.5f * v[2];
 				v[0] = v[0] + m_pos.m_x;
 				v[1] = v[1] + m_pos.m_y;
 				v[2] = v[2] + m_pos.m_z;
@@ -188,12 +191,8 @@ void cKillBox::FUN_004a2f10()
 	}
 
 	cObject::FUN_004a2f10();
-	m_halfSize.m_x = m_size.m_x;
-	m_halfSize.m_y = m_size.m_y;
-	m_halfSize.m_z = m_size.m_z;
-	m_halfSize.m_x = m_halfSize.m_x * 0.5f;
-	m_halfSize.m_y = m_halfSize.m_y * 0.5f;
-	m_halfSize.m_z = m_halfSize.m_z * 0.5f;
+	m_halfSize = m_size;
+	m_halfSize *= 0.5f;
 }
 
 // FUNCTION: LEGORACERS2 0x4b52b0
@@ -1254,7 +1253,7 @@ void cAIAgent::FUN_004b6fa0()
 		cUnk0x54* body = object->m_unk0x54;
 		if (body && (unsigned char) (object->m_flags >> 13) != 1 && object->m_unk0x48 && body != carBody &&
 			(cUnk0x54*) body->VTable0x28() != carBody) {
-			sVec3 d = *body->VTable0x14();
+			sVec3 d = *body->GetPos();
 			d -= carPos;
 			float distSq = d.FUN_inline_LengthSqZyx();
 			if (distSq <= m_radiusSq) {
@@ -1284,7 +1283,7 @@ void cAIAgent::FUN_004b6fa0()
 	if (count > 0) {
 		sAINear* e = m_near;
 		do {
-			sVec3 d = *e->m_body->VTable0x14();
+			sVec3 d = *e->m_body->GetPos();
 			d -= carPos;
 			if (d.m_x == 0.0f && d.m_z == 0.0f) {
 				e->m_dot = 0.0f;

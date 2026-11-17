@@ -223,7 +223,8 @@ void cWaterFall::FUN_004ce7a0(int p_unused)
 		for (g = 0; g < model->m_numGroups; g++) {
 			sModelGroup* group = &model->m_groups[g];
 			for (m = 0; m < group->m_numMeshes; m++) {
-				*(unsigned char*) &group->m_meshes[m].m_unk0x06 |= 0x20;
+				sModelMesh* mesh = &group->m_meshes[m];
+				*(unsigned char*) &mesh->m_unk0x06 |= 0x20;
 			}
 		}
 
@@ -369,31 +370,37 @@ void cWaterFall::FUN_004ce7a0(int p_unused)
 	}
 }
 
+// Absolute value through an unsigned copy of the bits (the shape this unit's scroll wrap has;
+// model.h's FUN_inline_Abs masks in place).
+static inline float FUN_inline_WfAbsBits(float p_x)
+{
+	unsigned int bits = *(unsigned int*) &p_x;
+	bits &= 0x7fffffff;
+	return *(float*) &bits;
+}
+
+// Adds a scroll step to an accumulated offset and keeps the offset within +-8.
+static inline void FUN_inline_WfWrap(float& p_total, float& p_step)
+{
+	float limit = 8.0f;
+	float sum = p_step + p_total;
+	p_total = sum;
+	if (FUN_inline_WfAbsBits(sum) > 8.0f) {
+		if (sum < 0.0f) {
+			limit = -8.0f;
+		}
+
+		p_total = sum - limit;
+		p_step = p_step - limit;
+	}
+}
+
 // Scrolls the texture coordinates of the model of the target.
 // FUNCTION: LEGORACERS2 0x4cef80
 void cWaterFall::FUN_004cef80()
 {
-	int i = 0;
-	sModelGroup* group = m_target->m_unk0x48->m_unk0x08->m_groups;
-	int numGroups = m_target->m_unk0x48->m_unk0x08->m_numGroups;
-	sModelMesh* meshes;
-	if (0 < numGroups) {
-		sModelGroup* g = group;
-		for (; i < numGroups; i++, g++) {
-			if (g->m_unk0x00 == 1) {
-				group = &group[i];
-				if (group) {
-					meshes = group->m_meshes;
-					goto found;
-				}
-
-				break;
-			}
-		}
-	}
-
-	meshes = 0;
-found:
+	sModelGroup* group = m_target->m_unk0x48->m_unk0x08->FUN_inline_FindGroup(1);
+	sModelMesh* meshes = group ? group->m_meshes : 0;
 	cWaterFallVertices* vertices = (cWaterFallVertices*) meshes->m_unk0x0c;
 	float u;
 	float v;
@@ -421,55 +428,26 @@ found:
 		break;
 	}
 
-	float limit = 8.0f;
-	float sum = u + m_scrollU;
-	m_scrollU = sum;
-	if (limit < FUN_inline_Abs(sum)) {
-		if (sum < 0.0f) {
-			limit = -8.0f;
-		}
-
-		m_scrollU = sum - limit;
-		u = u - limit;
-	}
-
-	limit = 8.0f;
-	sum = v + m_scrollV;
-	m_scrollV = sum;
-	if (limit < FUN_inline_Abs(sum)) {
-		if (sum < 0.0f) {
-			limit = -8.0f;
-		}
-
-		m_scrollV = sum - limit;
-		v = v - limit;
-	}
+	FUN_inline_WfWrap(m_scrollU, u);
+	FUN_inline_WfWrap(m_scrollV, v);
 
 	if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
 		float* data = (float*) (vertices->VTable0x38(0) + offset);
 		int stride = vertices->VTable0x2c();
 		if (vertices->VTable0x34() > 1) {
 			int n = vertices->VTable0x30();
-			if (0 < n) {
-				do {
-					data[0] = data[0] + u;
-					data[2] = data[2] + v;
-					data = (float*) ((char*) data + stride);
-					n--;
-				} while (n != 0);
+			for (int i = 0; i < n; i++) {
+				data[0] = data[0] + u;
+				data[2] = data[2] + v;
+				data = (float*) ((char*) data + stride);
 			}
-
-			vertices->VTable0x08(1);
-			return;
 		}
-
-		int n = vertices->VTable0x30();
-		if (0 < n) {
-			do {
+		else {
+			int n = vertices->VTable0x30();
+			for (int i = 0; i < n; i++) {
 				data[0] = data[0] + u;
 				data = (float*) ((char*) data + stride);
-				n--;
-			} while (n != 0);
+			}
 		}
 
 		vertices->VTable0x08(1);
@@ -590,68 +568,65 @@ void cWaterFall::FUN_004cf2b0()
 // FUNCTION: LEGORACERS2 0x4cf740
 void cWaterFall::FUN_004cf740()
 {
-	int j;
-	int i = 0;
-	sUnk0x67a318Node** slot = m_spray;
-	if (0 < m_numSpray) {
-		do {
-			sUnk0x67a318Node* node = *slot;
-			if (node) {
-				node->m_unk0x4c += *(int*) &node->m_unk0x50;
-				int age = node->m_unk0x4c;
-				sColorBGRA color = m_color;
-				if (age < 0x8000) {
-					color.FUN_inline_Scale((age * 0x1fe) >> 16);
+	sColorBGRA color;
+	int i;
+	sUnk0x67a318Node** slot;
+	for (i = 0, slot = m_spray; i < m_numSpray; i++, slot++) {
+		sUnk0x67a318Node* node = *slot;
+		if (node) {
+			node->m_unk0x4c += *(int*) &node->m_unk0x50;
+			int age = node->m_unk0x4c;
+			color = m_color;
+			// flag form: the original jumps from the age test straight to the removal after the
+			// update block (VC6 threads the constant flag away, LS13)
+			int alive = 1;
+			if (age < 0x8000) {
+				color.FUN_inline_Scale((age * 0x1fe) >> 16);
+			}
+			else if (age >= 0x18000) {
+				if (age >= 0x28000) {
+					alive = 0;
 				}
-				else if (age >= 0x18000) {
-					if (age >= 0x28000) {
-						g_unk0x67a318.FUN_004bd590(node);
-						*slot = 0;
-						goto next;
-					}
-
+				else {
 					color.FUN_inline_Scale(((0x28000 - age) * 0xff) >> 16);
 				}
+			}
 
+			if (alive) {
 				node->m_unk0x1c = *(unsigned int*) &color;
 				float size = ((float) (((age >> 1) + 0x10000) * 3) * 1.52587890625e-05f) * m_desc.m_scale;
 				node->m_unk0x38 = size;
 				node->m_unk0x3c = size;
 				node->m_unk0x10.m_y = *(float*) &node->m_unk0x54 + node->m_unk0x10.m_y;
 			}
-
-		next:
-			i++;
-			slot++;
-		} while (i < m_numSpray);
+			else {
+				g_unk0x67a318.FUN_004bd590(node);
+				*slot = 0;
+			}
+		}
 	}
 
-	j = 0;
-	slot = m_drops;
-	if (0 < m_numDrops) {
-		do {
-			sUnk0x67a318Node* node = *slot;
-			if (node) {
-				unsigned int age = node->m_unk0x4c + *(int*) &node->m_unk0x50;
-				node->m_unk0x4c = age;
-				unsigned char index = ((unsigned char*) &age)[2];
-				float size = (FUN_inline_SineTable()[index] + *(float*) &node->m_unk0x54) * m_desc.m_scale;
-				node->m_unk0x38 = size;
-				node->m_unk0x3c = size;
-			}
-
-			j++;
-			slot++;
-		} while (j < m_numDrops);
+	for (i = 0, slot = m_drops; i < m_numDrops; i++, slot++) {
+		sUnk0x67a318Node* node = *slot;
+		if (node) {
+			node->m_unk0x4c += *(int*) &node->m_unk0x50;
+			// the phase shares the colour's slot in the original (one function-scope variable)
+			*(int*) &color = node->m_unk0x4c;
+			int index = (*(int*) &color >> 16) & 0xff;
+			float size = (FUN_inline_SineTable()[index] + *(float*) &node->m_unk0x54) * m_desc.m_scale;
+			node->m_unk0x38 = size;
+			node->m_unk0x3c = size;
+		}
 	}
 }
+
 
 // Creates the splash particles that are missing.
 // FUNCTION: LEGORACERS2 0x4cf900
 void cWaterFall::FUN_004cf900()
 {
-	int i = 0;
 	sUnk0x67a318Node** slot = m_splash;
+	int i = 0;
 	float segments = (float) (m_numPoints - 2);
 	float scale = (m_desc.m_scale * 0.5f) + 0.5f;
 	if (0 < m_numSplash) {
@@ -1068,12 +1043,12 @@ void cSteamPoint::FUN_004d09d0(cUnk0x54* p_object, const sVec3* p_offset)
 void cSteamPoint::FUN_004d0a00()
 {
 	sVec3* pos = &m_desc.m_pos;
-	sQuat* rot = m_attached->VTable0x1c();
+	sQuat* rot = m_attached->GetRot();
 	*pos = m_desc.m_offset;
 	sMatrix33 matrix;
 	matrix.FUN_004a4d30(rot);
 	pos->FUN_004a4e00(matrix);
-	sVec3* attachedPos = m_attached->VTable0x14();
+	sVec3* attachedPos = m_attached->GetPos();
 	pos->m_x = attachedPos->m_x + pos->m_x;
 	pos->m_y = attachedPos->m_y + pos->m_y;
 	pos->m_z = attachedPos->m_z + pos->m_z;

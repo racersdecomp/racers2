@@ -69,4 +69,4 @@ struct sVec4Init {
 sVec3Init g_unk0x6e66d0(0.0f, 0.0f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x6f9948
-sVec4Init g_unk0x6f9948(sVec3Init(0.0f, 0.0f, 0.0f), 1.0f);
+sVec4Init g_unk0x6f9948 = sVec4Init(sVec3Init(0.0f, 0.0f, 0.0f), 1.0f);

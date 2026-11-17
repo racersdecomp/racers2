@@ -909,48 +909,61 @@ int cSaveGame::FUN_00411eb0(int p_i)
 	int bRace = 0;
 	int bSetA = 0;
 	int bFlags = 0;
-	int bMedals = 0;
 	int bSetB = 0;
+	int bMedals = 0;
 	int bOne = 0;
 	int bTwo = 0;
 	int stage = -1;
+	int bBasics = 0;
 
 	switch (p_i) {
 	case 0:
+		bSetA = 1;
 		bRace = 1;
 		bFlags = 1;
 		bSetB = 1;
+		bMedals = 1;
 		bOne = 1;
+		bTwo = 1;
+		bBasics = 1;
 		break;
 	case 1:
+		bSetA = 1;
+		bMedals = 1;
+		bTwo = 1;
+		bBasics = 1;
 		break;
 	case 2:
-		goto case2;
+		bRace = 1;
+		break;
 	case 3:
-		goto case3;
+		bMedals = 1;
+		break;
 	case 4:
-		goto case4;
+		bSetB = 1;
+		break;
 	case 5:
 	case 6:
 	case 7:
 	case 8:
 		stage = p_i - 4;
-		bMedals = stage == 4;
+		if (p_i == 8) {
+			bMedals = 1;
+		}
 		bTwo = 1;
-		goto tail;
+		break;
 	default:
 		return 0;
 	}
-	bMedals = 1;
-	bSetA = 1;
-	bTwo = 1;
-	for (i = 0; i < 5; i++) {
-		if (m_raceBits.FUN_0042b200(i) == 0) {
-			m_raceBits.FUN_0040b0a0(i);
+
+	if (bBasics) {
+		for (i = 0; i < 5; i++) {
+			if (m_raceBits.FUN_0042b200(i) == 0) {
+				m_raceBits.FUN_0040b0a0(i);
+			}
 		}
 	}
 	if (bRace) {
-case2:
 		m_raceBits.FUN_0040b040();
 		g_unk0x53e3bc->m_unlocks.FUN_0040b250(&m_raceBits);
 	}
@@ -961,7 +974,6 @@ case2:
 		m_unlocks.FUN_00410c40();
 	}
 	if (bSetB) {
-case4:
 		m_unlocks.FUN_00410c80();
 		for (i = 0; i < 3; i++) {
 			if (m_tracked[i] && m_tracked[i]->m_unk0xb4) {
@@ -969,9 +981,7 @@ case4:
 			}
 		}
 	}
-tail:
 	if (bMedals) {
-case3:
 		m_medals.FUN_00410e10();
 		if (g_unk0x554480) {
 			g_unk0x554480->FUN_00433130();
