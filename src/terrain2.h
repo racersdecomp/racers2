@@ -119,8 +119,10 @@ class cTerrain2Unk0x5367f0 : public cUnk0x48 {
 public:
 	virtual void FUN_004a9bd0(); // 0x4c8f90 draw
 
-	cTerrain2Unk0x5367f0(cObject* p_owner, const sFileName& p_name, const sVec3& p_pos, const sQuat& p_rot, int p_flag)
-		: cUnk0x48(p_owner, p_name, p_pos, p_rot, p_flag)
+	// The name is a string: the original evaluates the vector / rotation arguments before it builds the
+	// sFileName (the temporary is made in this constructor's base initialiser).
+	cTerrain2Unk0x5367f0(cObject* p_owner, const char* p_name, const sVec3& p_pos, const sQuat& p_rot, int p_flag)
+		: cUnk0x48(p_owner, sFileName(p_name), p_pos, p_rot, p_flag)
 	{
 		m_unk0xe4 = p_owner;
 	}
@@ -173,7 +175,6 @@ public:
 	void FUN_004c9370(unsigned char** p_out);                      // 0x4c9370
 	void FUN_004ca630(int p_x, int p_y, unsigned short p_h, sVec3* p_out);
 	void FUN_004ca6a0();
-	void FUN_004cab90_unused();
 	sTerrainTile* FUN_004ca850(int p_x, int p_y);
 	void FUN_004caeb0();
 	void FUN_004cb470();
