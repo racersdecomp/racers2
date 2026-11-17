@@ -233,13 +233,8 @@ void cSea::VTable0x34(int p_a)
 	int start = vb->VTable0x3c();
 	m_unk0x25c = data + start;
 	m_unk0x244 = m_unk0x1c4->m_unk0x10;
-	sSeaCell* cell = m_unk0x1b4;
-	if (!shell) {
-		for (int i = 0; i < m_unk0x1c8; i++, cell++) {
-			FUN_004fe700(cell);
-		}
-	}
-	else {
+	if (shell) {
+		sSeaCell* cell = m_unk0x1b4;
 		for (int i = 0; i < m_unk0x1c8; i++, cell++) {
 			unsigned int hidden = 0xffffffff;
 			if ((cell->m_flags & 0x20) == 0) {
@@ -254,6 +249,12 @@ void cSea::VTable0x34(int p_a)
 					FUN_004fe700(cell);
 				}
 			}
+		}
+	}
+	else {
+		sSeaCell* cell = m_unk0x1b4;
+		for (int i = 0; i < m_unk0x1c8; i++, cell++) {
+			FUN_004fe700(cell);
 		}
 	}
 
