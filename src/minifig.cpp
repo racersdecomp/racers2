@@ -80,7 +80,7 @@ sBodyDescInit g_unk0x56f020 = sBodyDescInit(
 	sDescFileName("game data\\characters\\bodies\\models\\minifig body.skn"));
 
 // GLOBAL: LEGORACERS2 0x56f530
-sMobileDescInit g_unk0x56f530 = sMobileDescInit(sObjectDescHeader(2, sName24("MiniFigHead"), sName24(g_unk0x553888)),
+sMobileDescBitsInit g_unk0x56f530 = sMobileDescBitsInit(sObjectDescHeader(2, sName24("MiniFigHead"), sName24(g_unk0x553888)),
 	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
 	sDescFileName("game data\\characters\\heads\\models\\alexis.md2"), 1);

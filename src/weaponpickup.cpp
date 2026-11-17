@@ -1,6 +1,7 @@
 #include "pickupmanager.h"
 #include "generalmobile.h"
 #include "weaponpickup.h"
+#include "descinit.h"
 #include "engineconsts.h"
 #include <math.h>
 
@@ -41,6 +42,12 @@ inline void FUN_inline_SetHidden(unsigned int* p_flags)
 // GLOBAL: LEGORACERS2 0x575900
 cWeaponPickupFactory g_weaponPickupFactory = cWeaponPickupFactory("cWeaponPickup");
 
+// GLOBAL: LEGORACERS2 0x575920
+sMobileDescBitsInit g_unk0x575920 = sMobileDescBitsInit(sObjectDescHeader(2, sName24("PowerupBrick"), sName24(g_unk0x553888)),
+	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sDescFileName("game data\\common\\models\\pickups\\yellow_brick.md2"), 0);
+
 // FUNCTION: LEGORACERS2 0x489220
 cWeaponPickup::cWeaponPickup(sObjectDesc* p_desc)
 	: cGeneralStatic(9, p_desc)
@@ -65,38 +72,6 @@ cWeaponPickup::~cWeaponPickup()
 // m_mobileFlags). Built at start-up by 0x489090 (no callers: a compiler-generated dynamic
 // initialiser): flags 2, name "PowerupBrick", no parent, placement at the origin facing straight,
 // scale 1.
-struct sWeaponPickupDesc {
-	sWeaponPickupDesc()
-	{
-		m_flags = 2;
-		m_name = sName24("PowerupBrick");
-		m_parentName = sName24(g_unk0x553888);
-		m_placement.m_pos.FUN_inline_Set(0.0f, 0.0f, 0.0f);
-		m_placement.m_rot.FUN_inline_Set(0.0f, 0.0f, 0.0f);
-		m_placement.m_rot.m_w = 1.0f;
-		m_placement.m_unk0x1c = 0.5f;
-		m_placement.m_unk0x20 = 0.5f;
-		m_placement.m_unk0x24 = 0.0f;
-		m_scale[0] = 1.0f;
-		m_scale[1] = 1.0f;
-		m_scale[2] = 1.0f;
-		m_scale[3] = 1.0f;
-		m_model = sFileName("game data\\common\\models\\pickups\\yellow_brick.md2");
-		m_mobileFlags = 0;
-	}
-
-	unsigned int m_flags;       // 0x00
-	sName24 m_name;             // 0x04
-	sName24 m_parentName;       // 0x1c
-	sPlacementDesc m_placement; // 0x34
-	float m_scale[4];           // 0x5c
-	sFileName m_model;          // 0x6c
-	unsigned int m_mobileFlags; // 0xec
-};
-
-// GLOBAL: LEGORACERS2 0x575920
-sWeaponPickupDesc g_unk0x575920;
-
 // Creates the brick model (a cGeneralMobile made from the description above) and the pickup sound
 // the first time, registers the pickup with the pickup manager, and starts in state 2 (hidden,
 // waiting) - or state 0 in the "race" game state.

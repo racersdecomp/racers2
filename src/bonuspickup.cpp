@@ -1,4 +1,5 @@
 #include "bonuspickup.h"
+#include "descinit.h"
 
 #include "bonusgame.h"
 #include "pickupmanager.h"
@@ -15,33 +16,6 @@
 // below (not annotated). 0x495b90 + 0x495ba0 is the dynamic initialiser of g_unk0x5780e0.
 
 // The description of the pickup's child objects (the model name is set when it is used).
-struct sBonusPickupDesc : public sGeneralMobileDesc {
-	sBonusPickupDesc()
-	{
-		m_flags = 2;
-		m_name = sName24("NoName");
-		m_parentName = sName24(g_unk0x553888);
-		m_placement.m_pos.m_x = 0.0f;
-		m_placement.m_pos.m_y = 0.0f;
-		m_placement.m_pos.m_z = 0.0f;
-		m_placement.m_rot.m_x = 0.0f;
-		m_placement.m_rot.m_y = 0.0f;
-		m_placement.m_rot.m_z = 0.0f;
-		m_placement.m_rot.m_w = 1.0f;
-		m_placement.m_unk0x1c = 0.5f;
-		m_placement.m_unk0x20 = 0.5f;
-		m_placement.m_unk0x24 = 0.0f;
-		((float*) m_unk0x5c)[0] = 1.0f;
-		((float*) m_unk0x60)[0] = 1.0f;
-		((float*) m_unk0x60)[1] = 1.0f;
-		((float*) m_unk0x60)[2] = 1.0f;
-		m_mobileFlags = 0;
-	}
-};
-
-// GLOBAL: LEGORACERS2 0x5780e0
-sBonusPickupDesc g_unk0x5780e0;
-
 // GLOBAL: LEGORACERS2 0x5781d8
 static sName24 g_noName = sName24("noname");
 
@@ -89,6 +63,12 @@ cBonusPickup::~cBonusPickup()
 {
 }
 
+// GLOBAL: LEGORACERS2 0x5780e0
+sMobileDescBitsInit g_unk0x5780e0 = sMobileDescBitsInit(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)),
+	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
+	sDescFileName(g_unk0x553888), 0);
+
 inline void FUN_inline_SetBit8(unsigned int* p_flags)
 {
 	if ((*p_flags & 8) != 8) {
@@ -131,7 +111,7 @@ void cBonusPickup::FUN_004a2f10()
 		sFileName name(g_unk0x5544b4->m_unk0xdc);
 		g_unk0x5780e0.m_model = name;
 
-		cGeneralMobile* child = new cGeneralMobile(8, &g_unk0x5780e0);
+		cGeneralMobile* child = new cGeneralMobile(8, (sGeneralMobileDesc*) &g_unk0x5780e0);
 		m_unk0x184 = child;
 		child->m_flags |= 0x400000;
 

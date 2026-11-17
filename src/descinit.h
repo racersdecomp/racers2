@@ -74,6 +74,37 @@ struct sMobileDescInit {
 	unsigned int m_mobileFlags; // 0xec
 };
 
+// The mobile flags word (description + 0xec) as bit fields: bit 0 from the caller, the rest cleared. A global
+// built directly from sMobileDescBitsInit gets the read-modify-write sequence of the original (0x44e6b0:
+// `and al,0xfe; xor eax,1; and al,0xfd; and eax,3`; 0x489090 the same without the xor).
+struct sDescMobileFlags {
+	sDescMobileFlags(unsigned int p_bit0)
+	{
+		m_bit0 = p_bit0;
+		m_bit1 = 0;
+		m_rest = 0;
+	}
+
+	unsigned int m_bit0 : 1;
+	unsigned int m_bit1 : 1;
+	unsigned int m_rest : 30;
+};
+
+// sMobileDescInit with the flags as bit fields (the descriptions the original stores straight into a global).
+// SIZE 0xf0
+struct sMobileDescBitsInit {
+	sMobileDescBitsInit(const sObjectDescHeader& p_head, const sMobilePlaceInit& p_place, const sFileName& p_model,
+		unsigned int p_mobileFlags)
+		: m_head(p_head), m_place(p_place), m_model(p_model), m_mobileFlags(p_mobileFlags)
+	{
+	}
+
+	sObjectDescHeader m_head;       // 0x00
+	sMobilePlaceInit m_place;       // 0x34
+	sFileName m_model;              // 0x6c
+	sDescMobileFlags m_mobileFlags; // 0xec
+};
+
 // SIZE 0x1f0 (the layout of sMiniFigBodyDesc: the mobile description, the "bsb" and the "skn" names)
 struct sBodyDescInit {
 	sBodyDescInit(const sMobileDescInit& p_desc, const sFileName& p_bsb, const sFileName& p_skn)
