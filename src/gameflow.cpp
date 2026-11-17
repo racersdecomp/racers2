@@ -1135,13 +1135,6 @@ int cGameFlow::FUN_00428bf0()
 	return result;
 }
 
-// Give a player a car and a colour.
-static inline void FUN_inline_SetCar(sGfPlayer* p_player, const sGfCarData* p_car, const sGfColor& p_color)
-{
-	p_player->m_car = *p_car;
-	p_player->m_color = p_color;
-}
-
 // FUNCTION: LEGORACERS2 0x428c50
 void cGameFlow::FUN_00428c50()
 {
@@ -1162,7 +1155,8 @@ void cGameFlow::FUN_00428c50()
 		int type = player->m_type;
 		if (type == 1) {
 			if (forced) {
-				FUN_inline_SetCar(player, (sGfCarData*) m_unk0x180[models[i]], colors[i]);
+				player->m_car = *(sGfCarData*) m_unk0x180[models[i]];
+				player->m_color = colors[i];
 			}
 			else {
 				if (((sGfRace*) g_unk0x53e3c0)->m_unk0x04) {
@@ -1178,7 +1172,8 @@ void cGameFlow::FUN_00428c50()
 			}
 		}
 		else if (type == 2) {
-			FUN_inline_SetCar(player, (sGfCarData*) m_unk0x180[models[i]], colors[i]);
+			player->m_car = *(sGfCarData*) m_unk0x180[models[i]];
+			player->m_color = colors[i];
 		}
 		else if (type == 4) {
 			int src = player->m_unk0x18 & 3;
