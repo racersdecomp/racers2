@@ -1310,12 +1310,12 @@ int cDisplay::VTable0x0d8(const char* p_name, const char* p_ext, sTgaImage* p_im
 	sFontTga image;
 	char path[0x104];
 	sMipOptions options;
+	options.m_magic = 0x31464941; // "AIF1"
 	options.m_maxLevel = 0;
 	options.m_recommend = 0;
+	options.m_allow = 1;
 	options.m_alpha = 0;
 	strcpy(path, p_name);
-	options.m_magic = 0x31464941; // "AIF1"
-	options.m_allow = 1;
 	int i;
 	for (i = strlen(path); i >= 0; i--) {
 		if (path[i] == '.') {
@@ -1329,7 +1329,13 @@ int cDisplay::VTable0x0d8(const char* p_name, const char* p_ext, sTgaImage* p_im
 	options.m_maxLevel = 100;
 	FUN_004da9f0(p_name, &options);
 	*(sTgaImage*) &image = *p_image;
-	int size = image.m_width < image.m_height ? image.m_width : image.m_height;
+	int size;
+	if (image.m_width < image.m_height) {
+		size = image.m_width;
+	}
+	else {
+		size = image.m_height;
+	}
 	int levels = 0;
 	for (; size > 0; size >>= 1) {
 		levels++;
@@ -1358,22 +1364,28 @@ flags:
 		image.m_palette = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(0x400, "MipMap Palette");
 		MemCopy(image.m_palette, p_image->m_palette, 0x400);
 	}
-	int bytes = 0;
 	int level;
-	for (level = 0; level < image.m_levels; level++) {
-		bytes += (image.m_height >> level) * (image.m_width >> level) * (image.m_bpp >> 3);
+	int levels1 = image.m_levels;
+	int bpp = image.m_bpp >> 3;
+	int bytes = 0;
+	for (level = 0; level < levels1; level++) {
+		bytes += (image.m_width >> level) * (image.m_height >> level) * bpp;
 	}
 	image.m_data = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(bytes, "MipMap Bitmap");
 	bytes = 0;
-	for (level = 0; level < image.m_levels; level++) {
-		bytes += (image.m_height >> level) * (image.m_width >> level) * (image.m_bpp >> 3);
+	int levels2 = image.m_levels;
+	bpp = image.m_bpp >> 3;
+	for (level = 0; level < levels2; level++) {
+		bytes += (image.m_width >> level) * (image.m_height >> level) * bpp;
 	}
 	ZERO_MEMORY(image.m_data, bytes, mipZero);
 	bytes = 0;
-	for (level = 0; level < p_image->m_unk0x0d; level++) {
-		bytes += (p_image->m_width >> level) * (p_image->m_height >> level) * (p_image->m_unk0x0c >> 3);
+	int levels3 = p_image->m_unk0x0d;
+	bpp = p_image->m_unk0x0c >> 3;
+	for (level = 0; level < levels3; level++) {
+		bytes += (p_image->m_width >> level) * (p_image->m_height >> level) * bpp;
 	}
-	MemCopy(image.m_data, p_image->m_unk0x0d > 1 ? p_image->m_data : p_image->m_data, bytes);
+	MemCopy(((sTgaImage*) &image)->FUN_inline_Level(0), p_image->m_unk0x0d > 1 ? p_image->m_data : p_image->m_data, bytes);
 	if (image.m_flags.m_bit11 == 1 && image.m_bpp == 8) {
 		// Palette alpha = the brightest channel.
 		for (i = 0; i < 0x400; i += 4) {
