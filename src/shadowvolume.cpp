@@ -44,7 +44,10 @@ struct sShadowOutEdge {
 inline sModelMesh* FUN_inline_GroupMeshes(cModel* p_model, int p_type)
 {
 	sModelGroup* group = p_model->FUN_inline_FindGroup(p_type);
-	return group != 0 ? group->m_meshes : 0;
+	if (group != 0) {
+		return group->m_meshes;
+	}
+	return 0;
 }
 
 inline int FUN_inline_GroupCount(cModel* p_model, int p_type)
@@ -206,11 +209,12 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 								}
 							}
 
-							if (a == 3
-								&& faces[i].m_normal.m_x * faces[j].m_normal.m_x + faces[i].m_normal.m_z * faces[j].m_normal.m_z
-										+ faces[j].m_normal.m_y * faces[i].m_normal.m_y
-									> 0.0f) {
-								faces[j].m_flag = 0;
+							if (a == 3) {
+								const sVec3& ni = faces[i].m_normal;
+								const sVec3& nj = faces[j].m_normal;
+								if (ni.m_x * nj.m_x + ni.m_z * nj.m_z + nj.m_y * ni.m_y > 0.0f) {
+									faces[j].m_flag = 0;
+								}
 							}
 						}
 					}

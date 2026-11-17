@@ -2943,8 +2943,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 				m_texts[3]->FUN_004b3b10(0x23b, 0, 0);
 			}
 		}
-		switch (g_unk0x53e3c0->m_unk0x08) {
-		case 2: {
+		if (g_unk0x53e3c0->m_unk0x08 == 2) {
 			if (g_unk0x53e3c0->m_unk0x1a70[0] < g_unk0x53e3c0->m_unk0x1a6c) {
 				m_texts[0]->FUN_004b3b10(0x13f, 0, 0);
 			}
@@ -2956,14 +2955,19 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 				page->m_unk0x1c = 1;
 				page->m_unk0x24 = 1;
 			}
-			break;
-		}
-		// The original tests 3 and 4 as well; every remaining arm sets the same text.
-		case 3:
-		case 4:
-		default:
-			m_texts[1]->FUN_004b3b10(0x238, 0, 0);
-			break;
+		} else {
+			// cmp 2 / jne, then a sub 3 / je / dec chain whose three arms are identical (orig 0x420643).
+			switch (g_unk0x53e3c0->m_unk0x08) {
+			case 3:
+				m_texts[1]->FUN_004b3b10(0x238, 0, 0);
+				break;
+			case 4:
+				m_texts[1]->FUN_004b3b10(0x238, 0, 0);
+				break;
+			default:
+				m_texts[1]->FUN_004b3b10(0x238, 0, 0);
+				break;
+			}
 		}
 		if (g_unk0x53e3c0->m_unk0x08 != 3 && g_unk0x53e3c0->m_unk0x08 != 4 && g_unk0x53e3c0->m_unk0x00 != 2 &&
 			g_unk0x54a330->FUN_004b9280() != 0) {
@@ -3512,11 +3516,10 @@ int cFrontEnd::FUN_00420d30()
 		case 5:
 			if (FE_NET->m_unk0x5c == 1) {
 				FE_NET->FUN_004938b0();
-				FUN_0041dcc0(1, 1);
 			} else {
 				FE_NET->FUN_00493930();
-				FUN_0041dcc0(1, 1);
 			}
+			FUN_0041dcc0(1, 1);
 			break;
 		default:
 			result = 0;
@@ -3919,11 +3922,10 @@ int cFrontEnd::FUN_00420d30()
 		case 4:
 			if (g_unk0x53e3c0->m_unk0x04 != 0) {
 				m_unk0x204 = 4;
-				FUN_0041dbf0(0x2a, -1, 0);
 			} else {
 				m_unk0x204 = 3;
-				FUN_0041dbf0(0x2a, -1, 0);
 			}
+			FUN_0041dbf0(0x2a, -1, 0);
 			break;
 		case 5:
 			FUN_0041dbf0(0x28, -1, 0);
@@ -3953,11 +3955,10 @@ int cFrontEnd::FUN_00420d30()
 		case 3:
 			if (g_unk0x53e3c0->m_unk0x04 != 0) {
 				m_unk0x204 = 4;
-				FUN_0041dbf0(0x2a, -1, 0);
 			} else {
 				m_unk0x204 = 3;
-				FUN_0041dbf0(0x2a, -1, 0);
 			}
+			FUN_0041dbf0(0x2a, -1, 0);
 			break;
 		case 5:
 			FUN_0041dbf0(0x28, -1, 0);

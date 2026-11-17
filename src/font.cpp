@@ -265,11 +265,10 @@ int sFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int
 	int rowSpan = lastRow - top;
 	int cellH = rowSpan + 3;
 	sFontGlyph* glyph = m_glyphs;
-	int col = 0;
-	int step = bytes * p_cellWidth;
 
 	for (n = 0; n < m_numGlyphs; n++) {
-		unsigned char* src = base + col;
+		// Indexed: the original's column offset is VC6's strength-reduced n * cell width * bytes (LS1).
+		unsigned char* src = base + n * p_cellWidth * bytes;
 		int first = FUN_004c3460(surf.m_bpp & 0xff, src, 1, p_cellWidth - 1, image.m_width, image.m_height - 1);
 		if (first == -1) {
 			break;
@@ -313,7 +312,6 @@ int sFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int
 		glyph->m_h = (float) h2;
 		cursorX += cellW;
 		numGlyphs++;
-		col += step;
 		glyph++;
 	}
 
