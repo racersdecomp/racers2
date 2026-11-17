@@ -350,9 +350,9 @@ void cMenuUnk530460::FUN_00426130(sVec2* p_min, sVec2* p_max)
 
 	float width = g_unk0x5544a8->FUN_00423100(-1, text) * k_unk0x530434;
 	tmin = *(sPoint2*) &text->m_desc.m_x;
-	tmax.m_y = tmin.m_y;
 	tmin.m_x -= width * 0.5f;
-	tmax.m_x = tmin.m_x + width;
+	tmax = tmin;
+	tmax.m_x += width;
 	if (tmin.m_x < p_min->m_x) {
 		p_min->m_x = tmin.m_x;
 	}

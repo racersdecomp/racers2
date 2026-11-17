@@ -520,6 +520,11 @@ int cDisplay::FUN_004d9050(cTexture* p_texture, int p_flag)
 	return 1;
 }
 
+static inline D3DFORMAT FUN_inline_ModeFormat(cDisplay* p_d)
+{
+	return p_d->m_mode.Format;
+}
+
 // FUNCTION: LEGORACERS2 0x4d9160
 int cDisplay::FUN_004d9160(cTexture* p_texture)
 {
@@ -528,11 +533,11 @@ int cDisplay::FUN_004d9160(cTexture* p_texture)
 		if ((flags & 4) == 4) {
 			int result;
 			if ((flags & 8) == 8) {
-				result = m_device->CreateCubeTexture(p_texture->m_width, p_texture->m_unk0x90 >> 9, D3DUSAGE_RENDERTARGET, m_mode.Format, D3DPOOL_DEFAULT,
+				result = m_device->CreateCubeTexture(p_texture->m_width, p_texture->m_unk0x90 >> 9, D3DUSAGE_RENDERTARGET, FUN_inline_ModeFormat(this), D3DPOOL_DEFAULT,
 												   (IDirect3DCubeTexture8**) &p_texture->m_d3dTextures[1]);
 			}
 			else {
-				result = m_device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_unk0x90 >> 9, D3DUSAGE_RENDERTARGET, m_mode.Format,
+				result = m_device->CreateTexture(p_texture->m_width, p_texture->m_height, p_texture->m_unk0x90 >> 9, D3DUSAGE_RENDERTARGET, FUN_inline_ModeFormat(this),
 											   D3DPOOL_DEFAULT, (IDirect3DTexture8**) &p_texture->m_d3dTextures[1]);
 			}
 			if (result != 0) {
