@@ -119,9 +119,9 @@ void cVoicePlayer::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, 
 
 	switch (p_kind) {
 	case 0:
+		textId = 0x35;
 		a = sVec2(0.2f, 0.2f);
 		b = sVec2(0.6f, 0.0f);
-		textId = 0x35;
 		break;
 	case 1:
 		textId = 0x34;
@@ -130,9 +130,9 @@ void cVoicePlayer::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, 
 		textId = 0x8a;
 	position:
 		{
-			cHudPositions* list = &g_unk0x554480->m_positions;
-			a = *(sVec2*) list->FUN_0042dd40(10);
-			b = *(sVec2*) list->FUN_0042dd40(11);
+			cHudManager* mgr = g_unk0x554480;
+			a = *(sVec2*) mgr->m_positions.FUN_0042dd40(10);
+			b = *(sVec2*) mgr->m_positions.FUN_0042dd40(11);
 		}
 		break;
 	case 2:
@@ -162,8 +162,9 @@ void cVoicePlayer::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, 
 		b = sVec2(0.5f, 0.0f);
 		flag = 1;
 		break;
-	case 3:
-		switch (g_unk0x554470->m_unk0x6c->FUN_0046a000((int*) &p_flags)) {
+	case 3: {
+		cGfScreen6c* screen = g_unk0x554470->m_unk0x6c;
+		switch (screen->FUN_0046a000((int*) &p_flags)) {
 		case 0:
 			if (g_unk0x53e3c0->m_unk0x04 != 0) {
 				switch (g_unk0x53e3c0->m_unk0x0c) {
@@ -209,14 +210,14 @@ void cVoicePlayer::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, 
 		case 7:
 			textId = (p_flags & 4) ? 0x4b : 0x41;
 			break;
+		case 10:
+			textId = (p_flags & 4) ? 0x4c : 0x42;
+			break;
 		case 8:
 			textId = 0x219;
 			break;
 		case 9:
 			textId = 0x21a;
-			break;
-		case 10:
-			textId = (p_flags & 4) ? 0x4c : 0x42;
 			break;
 		default:
 			return;
@@ -225,6 +226,7 @@ void cVoicePlayer::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, 
 		b = sVec2(g_unk0x532620, g_unk0x532624);
 		flag = 1;
 		break;
+	}
 	default:
 		return;
 	}
