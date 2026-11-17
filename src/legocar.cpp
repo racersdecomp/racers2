@@ -173,14 +173,14 @@ struct sLcWheelDesc {
 		m_unk0xf0.m_z = 0.0f;
 		m_unk0x114 = 0.375f;
 		m_unk0x118 = 50000.0f;
-		m_unk0xfc = p_unk0xfc;
-		m_unk0x108 = p_unk0x108;
 		m_unk0x11c = 7000.0f;
 		m_unk0x120 = 0.3f;
 		m_unk0x124 = 0.75f;
 		m_unk0x128 = 2.5f;
 		m_unk0x12c = 0.02f;
 		m_unk0x130 = 1;
+		m_unk0xfc = p_unk0xfc;
+		m_unk0x108 = p_unk0x108;
 	}
 	~sLcWheelDesc() {}
 
@@ -472,8 +472,11 @@ void cLegoCar::FUN_004a2f10()
 	}
 	m_unk0x298->FUN_004a2f10();
 	cMobileBody* body = FUN_inline_BodyOf(this);
+	// A NAMED local, not an argument temporary: an address-taken named aggregate interferes with every other
+	// stack object, so c2 gives it its own 12-byte slot group = the original's 0x1300 frame (temporary: 0x12f4).
+	sLcVec3C origin(0.0f, 0.0f, 0.0f);
 	sLcQuatC rot(sLcVec3C(0.0f, 0.0f, 0.0f), 1.0f);
-	body->SetPos(&sLcVec3C(0.0f, 0.0f, 0.0f));
+	body->SetPos(&origin);
 	body->SetRot(&rot);
 	body->m_unk0x9c = FUN_inline_At<int>(m_unk0x1bc, 0x60); // match-only: orig stores through this (+0xf4) yet reloads m_unk0x1bc
 	int* t = FUN_inline_At<int*>(g_unk0x53e3c0, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c);
