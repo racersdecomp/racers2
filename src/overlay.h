@@ -68,14 +68,18 @@ struct sOverlayRenderState {
 	sOverlayRenderStage m_stages[4];   // 0x08
 };
 
-// Description of a sprite; also the quad passed to the renderer.
-// SIZE 0x54
+// Colour and texture of a sprite: an embedded struct with its own constructor (its `this` is the
+// strength-reduced base of cOverlayManager's sprite-array loop, 0x4b30c0).
+// SIZE 0x08
 struct sOverlaySpriteMat {
 	sOverlaySpriteMat() : m_color(0xffffffff), m_texture(0) {}
-	unsigned int m_color;
-	int m_texture;
+
+	unsigned int m_color; // 0x00 ARGB, alpha at 0x03
+	int m_texture;        // 0x04 the low 16 bits go to the render state
 };
 
+// Description of a sprite; also the quad passed to the renderer.
+// SIZE 0x54
 struct sOverlaySpriteDesc {
 	sOverlaySpriteDesc()
 	{
