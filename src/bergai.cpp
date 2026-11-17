@@ -8,15 +8,6 @@
 
 // g_noname: gamestatics.h.
 
-// GLOBAL: LEGORACERS2 0x56cdb8
-sBodyDescInit g_unk0x56cdb8 = sBodyDescInit(
-	sMobileDescInit(sObjectDescHeader(0, sName24("BIG BERG RACER"), sName24(g_unk0x553888)),
-		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
-			0.8f, 0.1f, 0.0f), 1000.0f, sDescVec3(0.005f, 0.005f, 0.005f)),
-		sFileName("game data\\animation\\theberg\\theberg.md2"), 1),
-	sFileName("game data\\animation\\theberg\\theberg.bsb"),
-	sFileName("game data\\animation\\theberg\\theberg.skn"));
-
 // Per-unit constants (loaded from this unit's .rdata, not folded).
 static const float g_half = 0.5f;
 static float g_invHalf = 1.0f / g_half; // 0x56cfac
@@ -29,6 +20,16 @@ static float g_unkBlend = g_unk0x531308 * 3.0f - g_unk0x531308; // 0x56cfb0
 // GLOBAL: LEGORACERS2 0x53130c
 const float g_unk0x53130c = 0.25f;
 static float g_invQuarter2 = 1.0f / g_unk0x53130c; // 0x56cfa8
+
+// GLOBAL: LEGORACERS2 0x56cdb8
+sBodyDescInit g_unk0x56cdb8 = sBodyDescInit(
+	sMobileDescInit(sObjectDescHeader(0, sName24("BIG BERG RACER"), sName24(g_unk0x553888)),
+		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
+			0.8f, 0.1f, 0.0f), 1000.0f, sDescVec3(0.005f, 0.005f, 0.005f)),
+		sDescFileName("game data\\animation\\theberg\\theberg.md2"), 1),
+	sDescFileName("game data\\animation\\theberg\\theberg.bsb"),
+	sDescFileName("game data\\animation\\theberg\\theberg.skn"));
+
 // GLOBAL: LEGORACERS2 0x531310
 const float g_unk0x531310 = 0.3f;
 // GLOBAL: LEGORACERS2 0x531314

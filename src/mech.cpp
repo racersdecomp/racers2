@@ -53,9 +53,9 @@ sBodyDescInit g_unk0x56e2a0 = sBodyDescInit(
 	sMobileDescInit(sObjectDescHeader(0, sName24("BIG STOMPY MECH RACER"), sName24(g_unk0x553888)),
 		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0.0f), 2000.0f, sDescVec3(0.005f, 0.005f, 0.005f)),
-		sFileName("game data\\animation\\bluemech\\bluemech.md2"), 1),
-	sFileName("game data\\animation\\bluemech\\bluemech.bsb"),
-	sFileName("game data\\animation\\bluemech\\bluemech.skn"));
+		sDescFileName("game data\\animation\\bluemech\\bluemech.md2"), 1),
+	sDescFileName("game data\\animation\\bluemech\\bluemech.bsb"),
+	sDescFileName("game data\\animation\\bluemech\\bluemech.skn"));
 
 // FUNCTION: LEGORACERS2 0x445ec0
 cMechBody::cMechBody(sSkeletonDesc* p_desc) : cSkelMobile(p_desc)

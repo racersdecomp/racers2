@@ -232,9 +232,9 @@ sBodyDescInit g_unk0x572850 = sBodyDescInit(
 	sMobileDescInit(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)),
 		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 			5.0f, 0.3f, 0.0f), 100.0f, sDescVec3(0.01f, 0.01f, 0.01f)),
-		sFileName("game data\\animation\\theberg\\theberg.md2"), 1),
-	sFileName("game data\\animation\\theberg\\theberg.bsb"),
-	sFileName("game data\\animation\\martian\\martian.skn"));
+		sDescFileName("game data\\animation\\theberg\\theberg.md2"), 1),
+	sDescFileName("game data\\animation\\theberg\\theberg.bsb"),
+	sDescFileName("game data\\animation\\martian\\martian.skn"));
 
 // FUNCTION: LEGORACERS2 0x47bdf0
 cStaticChar* cUnk0x572748::FUN_0047bdf0()

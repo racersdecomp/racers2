@@ -75,33 +75,33 @@ sBodyDescInit g_unk0x56f020 = sBodyDescInit(
 	sMobileDescInit(sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)),
 		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0.0f), 100.0f, sDescVec3(0.01f, 0.01f, 0.01f)),
-		sFileName("game data\\characters\\bodies\\models\\minifig body.md2"), 1),
-	sFileName("game data\\characters\\bodies\\models\\minifig body.bsb"),
-	sFileName("game data\\characters\\bodies\\models\\minifig body.skn"));
+		sDescFileName("game data\\characters\\bodies\\models\\minifig body.md2"), 1),
+	sDescFileName("game data\\characters\\bodies\\models\\minifig body.bsb"),
+	sDescFileName("game data\\characters\\bodies\\models\\minifig body.skn"));
 
 // GLOBAL: LEGORACERS2 0x56f530
 sMobileDescInit g_unk0x56f530 = sMobileDescInit(sObjectDescHeader(2, sName24("MiniFigHead"), sName24(g_unk0x553888)),
 	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
-	sFileName("game data\\characters\\heads\\models\\alexis.md2"), 1);
+	sDescFileName("game data\\characters\\heads\\models\\alexis.md2"), 1);
 
 // GLOBAL: LEGORACERS2 0x56ed10
 sBodyDescInit g_unk0x56ed10 = sBodyDescInit(
 	sMobileDescInit(sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)),
 		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0.0f), 100.0f, sDescVec3(0.01f, 0.01f, 0.01f)),
-		sFileName("game data\\aliens\\alien bodies\\models\\alien body.md2"), 1),
-	sFileName("game data\\aliens\\alien bodies\\models\\alien body.bsb"),
-	sFileName("game data\\aliens\\alien bodies\\models\\alien body.skn"));
+		sDescFileName("game data\\aliens\\alien bodies\\models\\alien body.md2"), 1),
+	sDescFileName("game data\\aliens\\alien bodies\\models\\alien body.bsb"),
+	sDescFileName("game data\\aliens\\alien bodies\\models\\alien body.skn"));
 
 // GLOBAL: LEGORACERS2 0x56f218
 sBodyDescInit g_unk0x56f218 = sBodyDescInit(
 	sMobileDescInit(sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)),
 		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0.0f), 100.0f, sDescVec3(0.01f, 0.01f, 0.01f)),
-		sFileName("game data\\ramas\\rama bodies\\models\\rama body.md2"), 1),
-	sFileName("game data\\ramas\\rama bodies\\models\\rama body.bsb"),
-	sFileName("game data\\ramas\\rama bodies\\models\\rama body.skn"));
+		sDescFileName("game data\\ramas\\rama bodies\\models\\rama body.md2"), 1),
+	sDescFileName("game data\\ramas\\rama bodies\\models\\rama body.bsb"),
+	sDescFileName("game data\\ramas\\rama bodies\\models\\rama body.skn"));
 
 // FUNCTION: LEGORACERS2 0x44ec20
 cMiniFigPart::cMiniFigPart(sSkeletonDesc* p_desc) : cSkelMobile(p_desc), m_unk0x39c(0)
