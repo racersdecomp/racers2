@@ -1581,102 +1581,93 @@ void cTerrain2::FUN_004cb780(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSu
 	float green = 0.0f;
 	float blue = 0.0f;
 	int bestId = 0;
-	float flagClear0 = 0.0f;
 	float flagSet0 = 0.0f;
-	float flagClear1 = 0.0f;
 	float flagSet1 = 0.0f;
+	float flagClear0 = 0.0f;
+	float flagClear1 = 0.0f;
 	float total = 0.0f;
 	float best = -1.0f;
-	int x = p_xMin;
-	if (p_xMin <= p_xMax) {
-		do {
-			int z = p_zMin;
-			while (z <= p_zMax) {
-				sTerrainPoint* point = FUN_004cb630(x, z);
-				sTerrainTile* tile = FUN_004cb680(x, z);
-				int i = 0;
-				do {
-					int layer = tile->m_layers[i];
-					if (layer == -1) {
-						break;
-					}
+	for (int x = p_xMin; x <= p_xMax; x++) {
+		for (int z = p_zMin; z <= p_zMax; z++) {
+			sTerrainPoint* point = FUN_004cb630(x, z);
+			sTerrainTile* tile = FUN_004cb680(x, z);
+			for (int i = 0; i < 4; i++) {
+				int layer = tile->m_layers[i];
+				if (layer == -1) {
+					break;
+				}
 
-					unsigned int nibble;
-					switch (i) {
-					case 0:
-						nibble = *(unsigned char*) &point->m_nibbles & 0xf;
-						break;
-					case 1:
-						nibble = (*(unsigned char*) &point->m_nibbles >> 4) & 0xf;
-						break;
-					case 2:
-						nibble = (point->m_nibbles >> 8) & 0xf;
-						break;
-					case 3:
-						nibble = point->m_nibbles >> 12;
-					}
+				unsigned int nibble;
+				switch (i) {
+				case 0:
+					nibble = point->m_bits.m_n0;
+					break;
+				case 1:
+					nibble = point->m_bits.m_n1;
+					break;
+				case 2:
+					nibble = point->m_bits.m_n2;
+					break;
+				case 3:
+					nibble = point->m_bits.m_n3;
+				}
 
-					float weight = (float) (int) nibble;
-					total = weight + total;
-					sSurface* surface = ((cSurfaceManagerBase*) g_surfaceManager)->GetSurface(m_unk0x4a90[layer]);
-					nx = weight * surface->m_unk0x00 + nx;
-					ny = weight * surface->m_unk0x04 + ny;
-					nz = weight * surface->m_unk0x08 + nz;
-					red = (float) surface->m_unk0x0c * weight + red;
-					green = (float) surface->m_unk0x0d * weight + green;
-					blue = (float) surface->m_unk0x0e * weight + blue;
-					if ((surface->m_unk0x12 & 1) == 0) {
-						flagClear0 = weight + flagClear0;
-					} else {
-						flagSet0 = weight + flagSet0;
-					}
+				float weight = (float) (int) nibble;
+				total = weight + total;
+				sSurface* surface = ((cSurfaceManagerBase*) g_surfaceManager)->GetSurface(m_unk0x4a90[layer]);
+				nx = weight * surface->m_unk0x00 + nx;
+				ny = weight * surface->m_unk0x04 + ny;
+				nz = weight * surface->m_unk0x08 + nz;
+				red = (float) surface->m_unk0x0c * weight + red;
+				green = (float) surface->m_unk0x0d * weight + green;
+				blue = (float) surface->m_unk0x0e * weight + blue;
+				if (surface->m_unk0x12 & 1) {
+					flagSet0 = weight + flagSet0;
+				}
+				else {
+					flagClear0 = weight + flagClear0;
+				}
 
-					if ((surface->m_unk0x12 & 2) == 0) {
-						flagClear1 = weight + flagClear1;
-					} else {
-						flagSet1 = weight + flagSet1;
-					}
+				if (surface->m_unk0x12 & 2) {
+					flagSet1 = weight + flagSet1;
+				}
+				else {
+					flagClear1 = weight + flagClear1;
+				}
 
-					if (best < weight) {
-						bestId = surface->m_unk0x10;
-						best = weight;
-					}
-
-					i++;
-				} while (i < 4);
-
-				z++;
+				if (weight > best) {
+					bestId = surface->m_unk0x10;
+					best = weight;
+				}
 			}
-
-			x++;
-		} while (x <= p_xMax);
-
-		if (0.0001f <= total) {
-			float inv = 1.0f / total;
-			p_out->m_unk0x00 = inv * nx;
-			p_out->m_unk0x04 = inv * ny;
-			p_out->m_unk0x08 = inv * nz;
-			p_out->m_unk0x0c = (unsigned char) FUN_inline_FloatToInt(inv * red);
-			p_out->m_unk0x0d = (unsigned char) FUN_inline_FloatToInt(inv * green);
-			p_out->m_unk0x0e = (unsigned char) FUN_inline_FloatToInt(inv * blue);
-			p_out->m_unk0x10 = (short) bestId;
-			p_out->m_flags.m_bit0 = (flagSet0 > flagClear0);
-			p_out->m_flags.m_bit1 = (flagSet1 > flagClear1);
-			return;
 		}
 	}
 
-	sSurface fallback;
-	fallback.m_unk0x00 = 1.0f;
-	fallback.m_unk0x04 = 0.0f;
-	fallback.m_unk0x08 = 0.0f;
-	fallback.m_unk0x0c = 0;
-	fallback.m_unk0x0d = 0;
-	fallback.m_unk0x0e = 0;
-	fallback.m_unk0x0f = 0;
-	fallback.m_unk0x10 = 0;
-	fallback.m_unk0x12 = 2;
-	*p_out = fallback;
+	if (total < 0.0001f) {
+		sSurface fallback;
+		fallback.m_unk0x00 = 1.0f;
+		fallback.m_unk0x04 = 0.0f;
+		fallback.m_unk0x08 = 0.0f;
+		fallback.m_unk0x0c = 0;
+		fallback.m_unk0x0d = 0;
+		fallback.m_unk0x0e = 0;
+		fallback.m_unk0x0f = 0;
+		fallback.m_unk0x10 = 0;
+		fallback.m_unk0x12 = 2;
+		*p_out = fallback;
+		return;
+	}
+
+	float inv = 1.0f / total;
+	p_out->m_unk0x00 = inv * nx;
+	p_out->m_unk0x04 = inv * ny;
+	p_out->m_unk0x08 = inv * nz;
+	p_out->m_unk0x0c = (unsigned char) FUN_inline_FloatToInt(inv * red);
+	p_out->m_unk0x0d = (unsigned char) FUN_inline_FloatToInt(inv * green);
+	p_out->m_unk0x0e = (unsigned char) FUN_inline_FloatToInt(inv * blue);
+	p_out->m_unk0x10 = (short) bestId;
+	p_out->m_flags.m_bit0 = (flagSet0 > flagClear0);
+	p_out->m_flags.m_bit1 = (flagSet1 > flagClear1);
 }
 
 // FUNCTION: LEGORACERS2 0x4cbaa0
@@ -1859,6 +1850,7 @@ void cTerrain2::FUN_004cbd10()
 // FUNCTION: LEGORACERS2 0x4cbf30
 void cTerrain2::FUN_004cbf30()
 {
+	int levelData[4];
 	sFileName path;
 	m_dir.FUN_004a2480(&path, "TerrData.tdf");
 	cFile file(path.m_name, 1, 0);
@@ -1874,80 +1866,66 @@ void cTerrain2::FUN_004cbf30()
 	file.Write(&m_unk0x1d4, 4);
 	file.Write(&m_unk0x4ae8, 4);
 
-	int levelData[4] = {(int) m_unk0x4ae4, 0, 0, 0};
+	memset(levelData, 0, sizeof(levelData));
+	levelData[0] = (int) m_unk0x4ae4;
 	file.Write(m_unk0x4ae4, ((m_height / m_tilesY) + 1) * ((m_width / m_tilesX) + 1) * m_tileCount * 8);
 
-	int i = 1;
-	if (i < m_unk0x4aec) {
-		int* slot = &levelData[1];
-		do {
-			sTerrainMip* mip = &m_tiles->m_mip[i];
-			sTerrainMip* prev = &m_tiles->m_mip[i - 1];
-			*slot = (int) mip->m_data;
-			file.Write(mip->m_data, (((prev->m_height - 1) / 2 + 1) * ((prev->m_width - 1) / 2 + 1)) * m_tileCount * 8);
-			i++;
-			slot++;
-		} while (i < m_unk0x4aec);
+	int i;
+	for (i = 1; i < m_unk0x4aec; i++) {
+		levelData[i] = (int) m_tiles->m_mip[i].m_data;
+		file.Write(
+			m_tiles->m_mip[i].m_data,
+			(((m_tiles->m_mip[i - 1].m_height - 1) / 2 + 1) * ((m_tiles->m_mip[i - 1].m_width - 1) / 2 + 1)) * m_tileCount * 8
+		);
 	}
 
-	int edgeData[4] = {0, 0, 0, 0};
-	int offset = 0;
-	int k = 0;
-	int* edgeSlot = edgeData;
-	do {
-		k++;
-		if (m_unk0x1d4 <= k) {
+	int edgeData[4];
+	memset(edgeData, 0, sizeof(edgeData));
+	for (i = 0; i < 4; i++) {
+		if (i + 1 >= m_unk0x1d4) {
 			break;
 		}
 
-		sTerrainTile* tile = m_tiles;
-		sTerrainMip* mip = (sTerrainMip*) ((char*) tile + offset + 0x90);
-		int edges = (int) mip->m_edges;
-		*edgeSlot = edges;
-		file.Write(mip->m_edges, (mip->m_height + mip->m_width) * m_tileCount * 4);
-		offset += 0x20;
-		edgeSlot++;
-	} while (offset < 0x80);
+		edgeData[i] = (int) m_tiles->m_mip[i].m_edges;
+		file.Write(m_tiles->m_mip[i].m_edges, (m_tiles->m_mip[i].m_height + m_tiles->m_mip[i].m_width) * m_tileCount * 4);
+	}
 
 	int j;
+	int t;
 	for (j = 0; j < m_unk0x1d4; j++) {
-		int data = levelData[j];
 		int edges = edgeData[j];
-		sTerrainMip* mip = &m_tiles->m_mip[j];
-		int t;
+		int data = levelData[j];
+		sTerrainTile* tiles = m_tiles;
 		for (t = 0; t < m_tileCount; t++) {
-			*(int*) &mip->m_data -= data;
-			*(int*) &mip->m_edges -= edges;
-			mip = (sTerrainMip*) ((char*) mip + 0x120);
+			sTerrainMip& mip = tiles[t].m_mip[j];
+			*(int*) &mip.m_data -= data;
+			*(int*) &mip.m_edges -= edges;
 		}
 	}
 
 	file.Write(m_tiles, m_tileCount * 0x120);
 
 	for (j = 0; j < m_unk0x1d4; j++) {
-		int data = levelData[j];
 		int edges = edgeData[j];
-		sTerrainMip* mip = &m_tiles->m_mip[j];
-		int t;
+		int data = levelData[j];
+		sTerrainTile* tiles = m_tiles;
 		for (t = 0; t < m_tileCount; t++) {
-			*(int*) &mip->m_data += data;
-			*(int*) &mip->m_edges += edges;
-			mip = (sTerrainMip*) ((char*) mip + 0x120);
+			sTerrainMip& mip = tiles[t].m_mip[j];
+			*(int*) &mip.m_data += data;
+			*(int*) &mip.m_edges += edges;
 		}
 	}
 
 	int base = (int) m_tiles;
-	int* table = (int*) m_unk0x4a7c;
 	for (j = 0; j < m_tileCount; j++) {
-		table[j] = table[j] - base;
+		((int*) m_unk0x4a7c)[j] -= base;
 	}
 
 	file.Write(m_unk0x4a7c, m_tileCount << 2);
 
 	base = (int) m_tiles;
-	table = (int*) m_unk0x4a7c;
 	for (j = 0; j < m_tileCount; j++) {
-		table[j] = table[j] + base;
+		((int*) m_unk0x4a7c)[j] += base;
 	}
 
 	sTerrainMeshSlot* slot = m_meshes;

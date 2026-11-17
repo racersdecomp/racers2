@@ -265,11 +265,6 @@ sCorkVertex::sCorkVertex()
 {
 }
 
-// autostub: ??0sPrimVertex@@QAE@XZ
-sPrimVertex::sPrimVertex()
-{
-}
-
 // autostub: ??1sRacerProgress@@QAE@XZ - not annotated (tools/stub_addresses.txt)
 // 0x479030 again (shared bare ret).
 sRacerProgress::~sRacerProgress()

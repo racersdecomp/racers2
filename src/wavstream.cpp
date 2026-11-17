@@ -105,22 +105,34 @@ int cWavStream::FUN_004f14e0(const char* p_name, int p_loop, IDirectSound* p_ds)
 		return 0;
 	}
 
-	int ok = FUN_004f2070(&p_name, 4);
-	while (ok) {
-		if ((DWORD) p_name == 0x20746d66) {
+	while (FUN_004f2070(&p_name, 4)) {
+		switch ((DWORD) p_name) {
+		case 0x74636166:
 			FUN_004f2070(&chunkSize, 4);
-			if (chunkSize <= 0xe) {
-				if (chunkSize == 0xe) {
-					FUN_004f2070(&m_formatTag, 0xe);
-					m_extraBytes = 0;
-					m_bitsPerSample = 0;
-					m_extraSize = 0;
-				}
-				else {
-					FUN_004f20c0(chunkSize);
-				}
+			if (chunkSize == 4) {
+				FUN_004f2070(&m_factSamples, chunkSize);
 			}
 			else {
+				FUN_004f20c0(chunkSize);
+			}
+			break;
+		case 0x61746164:
+			FUN_004f2070(&m_dataSize, 4);
+			if (m_formatTag == 2) {
+				if (m_dataSize % 2 != 0) {
+					m_dataSize++;
+				}
+			}
+
+			flags |= 2;
+			m_dataStart = m_filePos;
+			if (flags != 3) {
+				FUN_004f20c0(m_dataSize);
+			}
+			break;
+		case 0x20746d66:
+			FUN_004f2070(&chunkSize, 4);
+			if (chunkSize > 0xe) {
 				FUN_005033c0(&m_formatTag, 0x34);
 				if (chunkSize < 0x34) {
 					FUN_004f2070(&m_formatTag, chunkSize);
@@ -146,11 +158,7 @@ int cWavStream::FUN_004f14e0(const char* p_name, int p_loop, IDirectSound* p_ds)
 					return 0;
 				}
 
-				if (m_channels < 1) {
-					return 0;
-				}
-
-				if (m_channels > 2) {
+				if (m_channels < 1 || m_channels > 2) {
 					return 0;
 				}
 
@@ -158,46 +166,29 @@ int cWavStream::FUN_004f14e0(const char* p_name, int p_loop, IDirectSound* p_ds)
 					m_numCoef = 7;
 				}
 			}
-
-			flags |= 1;
-		}
-		else if ((DWORD) p_name == 0x61746164) {
-			FUN_004f2070(&m_dataSize, 4);
-			if (m_formatTag == 2) {
-				if (m_dataSize % 2 != 0) {
-					m_dataSize++;
-				}
-			}
-
-			flags |= 2;
-			m_dataStart = m_filePos;
-			if (flags == 3) {
-				break;
-			}
-
-			FUN_004f20c0(m_dataSize);
-		}
-		else if ((DWORD) p_name == 0x74636166) {
-			FUN_004f2070(&chunkSize, 4);
-			if (chunkSize != 4) {
-				FUN_004f20c0(chunkSize);
+			else if (chunkSize == 0xe) {
+				FUN_004f2070(&m_formatTag, 0xe);
+				m_extraBytes = 0;
+				m_bitsPerSample = 0;
+				m_extraSize = 0;
 			}
 			else {
-				FUN_004f2070(&m_factSamples, chunkSize);
+				FUN_004f20c0(chunkSize);
 			}
+
+			flags |= 1;
+			break;
 		}
 
 		if (flags == 3) {
 			break;
 		}
-
-		ok = FUN_004f2070(&p_name, 4);
 	}
 
-	int samplesPerBlock = m_samplesPerBlock;
-	m_unk0xa0 = m_blockAlign - samplesPerBlock;
-	m_unk0xa4 = samplesPerBlock * 2;
-	int bytes = m_blockAlign + 0x1c + samplesPerBlock * 4;
+	int twice = m_samplesPerBlock * 2;
+	m_unk0xa0 = m_blockAlign - m_samplesPerBlock;
+	m_unk0xa4 = twice;
+	int bytes = m_blockAlign + 0x1c + twice * 2;
 	m_decoder = (sAdpcmState*) GlobalAlloc(0, bytes);
 	if (!m_decoder) {
 		return 0;
