@@ -1698,12 +1698,15 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 	y = y * rw;
 	z = rw * z;
 	float scale = rw * m_unk0x784;
-	float halfW = p_item->m_unk0x38 * scale;
-	float halfH = p_item->m_unk0x3c * scale;
+	float sw = p_item->m_unk0x38;
+	float halfW = sw * scale;
+	float sh = p_item->m_unk0x3c;
+	float halfH = sh * scale;
 	if (FLOAT_BITS(halfW) < FLOAT_BITS(minSize)) {
 		return;
 	}
-	float maxW = p_item->m_unk0x34 * m_unk0x78c[6];
+	float size = p_item->m_unk0x34;
+	float maxW = size * m_unk0x78c[6];
 	if (FLOAT_BITS(halfW) > FLOAT_BITS(maxW)) {
 		float f = maxW / halfW;
 		halfW = f * halfW;
