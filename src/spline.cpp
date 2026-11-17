@@ -748,45 +748,38 @@ float cSpline::FUN_004d1aa0(int p_index, float p_t, float p_t0, int p_store)
 float cSpline::FUN_004d1d90(sVec3* p_out, float p_distance, int* p_index)
 {
 	float dist = p_distance;
-	if (p_distance <= m_length) {
-		if (p_distance < 0.0f) {
-			if (m_closed == 0) {
-				dist = 0.0f;
-			}
-			else {
-				dist = p_distance + m_length;
-			}
+	if (dist > m_length) {
+		if (m_closed) {
+			dist -= m_length;
+		}
+		else {
+			dist = m_length;
 		}
 	}
-	else if (m_closed == 0) {
-		dist = m_length;
-	}
-	else {
-		dist = p_distance - m_length;
+	else if (dist < 0.0f) {
+		if (m_closed) {
+			dist += m_length;
+		}
+		else {
+			dist = 0.0f;
+		}
 	}
 
 	int count = m_count;
+	float acc = 0.0f;
 	int index = 0;
 	if (m_closed == 0) {
 		count--;
 	}
 
-	float start = p_distance;
-	if (0.0f <= dist) {
-		float* length = &m_points[0].m_length;
-		float acc = 0.0f;
-		float segment;
-		do {
-			start = acc;
-			segment = *length;
-			index++;
-			length += 8;
-			if (index == count) {
-				break;
-			}
-
-			acc = start + segment;
-		} while (start + segment <= dist);
+	float start;
+	while (acc <= dist) {
+		start = acc;
+		acc += m_points[index].m_length;
+		index++;
+		if (index == count) {
+			break;
+		}
 	}
 
 	dist = dist - start;
@@ -794,44 +787,42 @@ float cSpline::FUN_004d1d90(sVec3* p_out, float p_distance, int* p_index)
 	float invLength = 1.0f / m_points[index].m_length;
 	float t = invLength * dist;
 	float got = dist;
+	float error = 0.0f;
 	float high = dist + 0.01f;
-	float previous = 0.0f;
-	float older = 0.0f;
-	int iteration = 0;
-	while (1) {
-		float error = (float) (dist - got);
+	float previous;
+	float older;
+	for (int iteration = 0; iteration < 6; iteration++) {
+		previous = error;
+		error = dist - got;
 		float next;
 		if (iteration < 2) {
 			next = error * invLength + t;
-		}
-		else if (error == previous) {
-			next = (older + t) * 0.5f;
+			older = t;
 		}
 		else {
-			float ratio = error / previous;
-			next = (t - ratio * older) / (1.0f - ratio);
+			if (error == previous) {
+				next = (older + t) * 0.5f;
+			}
+			else {
+				float ratio = error / previous;
+				next = (t - ratio * older) / (1.0f - ratio);
+			}
+
+			older = t;
 		}
 
-		older = t;
 		t = next;
 		if (t < 0.0f) {
 			t = 0.0f;
 		}
-		else if (1.0f < t) {
+		else if (t > 1.0f) {
 			t = 1.0f;
 		}
 
 		got = FUN_004d1aa0(index, t, 0.0f, 0);
-		if (got <= high && dist - 0.01f <= got) {
+		if (got <= high && got >= dist - 0.01f) {
 			break;
 		}
-
-		iteration++;
-		if (iteration > 5) {
-			break;
-		}
-
-		previous = error;
 	}
 
 	FUN_004d0f60(p_out, index, t);
