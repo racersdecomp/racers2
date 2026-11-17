@@ -205,16 +205,6 @@ void cControllerRecord::FUN_00479030()
 {
 }
 
-// autostub: ?VTable0x014@cDisplay@@UAEXXZ
-void cDisplay::VTable0x014()
-{
-}
-
-// autostub: ?VTable0x018@cDisplay@@UAEXXZ
-void cDisplay::VTable0x018()
-{
-}
-
 // autostub: ?VTable0x164@cDisplay@@UAEHHHH@Z
 int cDisplay::VTable0x164(int, int, int)
 {
