@@ -465,7 +465,7 @@ void cUnk0x43eb40::FUN_0043f560(int p_index, float p_unused)
 	m_unk0x58->FUN_004447e0();
 	cLegoBrick* brick = m_unk0x64[p_index];
 	brick->m_unk0x1b4 = 0.0f;
-	unsigned int& f1b0 = brick->m_unk0x1b0;
+	unsigned int& f1b0 = brick->m_unk0x1b0; // match-only: the m_unk0x08 load stays below this store (Q6)
 	f1b0 = (f1b0 & ~1) | 4;
 	FUN_004b9850(brick->m_unk0x08);
 	brick->m_unk0x9c = *(int*) ((char*) m_unk0x58->m_unk0x1bc + 0x60) + 2;
