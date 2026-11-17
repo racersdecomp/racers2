@@ -193,43 +193,61 @@ int FUN_00503050(int* p_header, WAVEFORMATEX** p_format, void** p_data, int* p_l
 		*p_bits = 0;
 	}
 
-	int size = p_header[1];
-	int* chunk = p_header + 3;
-	if (p_header[0] == 0x46464952 && p_header[2] == 0x45564157) { // "RIFF", "WAVE"
-		if (size == 0) {
-			size = 0x20;
-		}
-		int* end = (int*) ((char*) chunk + size - 4);
-		while (chunk < end) {
-			unsigned int len = chunk[1];
-			int* body = chunk + 2;
-			if (chunk[0] == 0x20746d66) { // "fmt "
+	unsigned int* pdw = (unsigned int*) p_header;
+	unsigned int riff = *pdw++;
+	unsigned int length = *pdw++;
+	unsigned int type = *pdw++;
+
+	if (riff != 0x46464952) { // "RIFF"
+		goto exit;
+	}
+	if (type != 0x45564157) { // "WAVE"
+		goto exit;
+	}
+	if (length == 0) {
+		length = 0x20;
+	}
+	{
+		unsigned int* pdwEnd = (unsigned int*) ((unsigned char*) pdw + length - 4);
+
+		while (pdw < pdwEnd) {
+			type = (((unsigned short*) pdw)[1] << 16) | ((unsigned short*) pdw)[0];
+			pdw++;
+			length = (((unsigned short*) pdw)[1] << 16) | ((unsigned short*) pdw)[0];
+			pdw++;
+
+			switch (type) {
+			case 0x20746d66: // "fmt "
 				if (p_format && !*p_format) {
-					if (len < 0xe) {
-						return 0;
+					if (length < 0xe) {
+						goto exit;
 					}
-					*p_format = (WAVEFORMATEX*) body;
-					if (!p_data || *p_data) {
-						if (!p_length || *p_length) {
-							return 1;
-						}
+					*p_format = (WAVEFORMATEX*) pdw;
+					if ((!p_data || *p_data) && (!p_length || *p_length)) {
+						return 1;
 					}
 				}
+				break;
+			case 0x61746164: // "data"
+				if ((p_data && !*p_data) || (p_length && !*p_length)) {
+					if (p_data) {
+						*p_data = pdw;
+					}
+					if (p_length) {
+						*p_length = length;
+					}
+					if (!p_format || *p_format) {
+						return 1;
+					}
+				}
+				break;
 			}
-			else if (chunk[0] == 0x61746164 && ((p_data && !*p_data) || (p_length && !*p_length))) { // "data"
-				if (p_data) {
-					*p_data = body;
-				}
-				if (p_length) {
-					*p_length = len;
-				}
-				if (!p_format || *p_format) {
-					return 1;
-				}
-			}
-			chunk = (int*) ((char*) body + ((len + 1) & ~1));
+
+			pdw = (unsigned int*) ((unsigned char*) pdw + ((length + 1) & ~1));
 		}
 	}
+
+exit:
 	return 0;
 }
 

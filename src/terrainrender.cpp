@@ -1230,35 +1230,33 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 // FUNCTION: LEGORACERS2 0x4ec2c0
 void cDisplay::FUN_004ec2c0(int p_value)
 {
-	if (p_value != 1) {
+	if (p_value == 1) {
+		sMaterialInfo material; // the inline constructor clears 0x48, 0x54 and 0x4c
+		sMaterialParams params;
+
+		unsigned char black = FUN_inline_FloatToInt(0.0f);
+		params.m_diffuse.m_a = black;
+		params.m_diffuse.m_b = black;
+		params.m_diffuse.m_g = black;
+		params.m_diffuse.m_r = black;
+		*(int*) &params.m_ambient = -1;
+		params.m_emissive = 0.0f;
+		params.m_power = 0.0f;
+		black = FUN_inline_FloatToInt(0.0f);
+		params.m_specular.m_a = black;
+		params.m_specular.m_b = black;
+		params.m_specular.m_g = black;
+		params.m_specular.m_r = black;
+		params.m_opacity = 0.0f;
+		params.m_blend = (IsHardwareTnL() == 1) ? 4 : 3;
+		material.FUN_004c11e0(params);
+		m_unk0xc7ed8 = ((cUnk0x549dfcView*) this)->FUN_004c0770(&material, 0);
+		m_numVertices = 0x2420;
+		m_unk0xc7ee8 = FUN_004e9e10((void*) 1, 0x4a60);
+		m_unk0xc7ee8->FUN_004e9fa0(1);
+	}
+	else {
 		m_unk0xc7ee8->FUN_004e9fa0(0);
 		m_unk0xc7ee8->VTable0x00();
-		return;
 	}
-
-	sMaterialInfo material; // the inline constructor clears 0x48, 0x54 and 0x4c
-	sMaterialParams params;
-
-	p_value = 0;
-	unsigned char black = FUN_inline_FloatToInt(*(float*) &p_value);
-	params.m_diffuse.m_r = black;
-	params.m_diffuse.m_g = black;
-	params.m_diffuse.m_b = black;
-	params.m_diffuse.m_a = black;
-	*(int*) &params.m_ambient = -1;
-	params.m_emissive = 0.0f;
-	params.m_power = 0.0f;
-	p_value = 0;
-	black = FUN_inline_FloatToInt(*(float*) &p_value);
-	params.m_specular.m_r = black;
-	params.m_specular.m_g = black;
-	params.m_specular.m_b = black;
-	params.m_specular.m_a = black;
-	params.m_opacity = 0.0f;
-	params.m_blend = 4 - (IsHardwareTnL() != 1);
-	material.FUN_004c11e0(params);
-	m_unk0xc7ed8 = ((cUnk0x549dfcView*) this)->FUN_004c0770(&material, 0);
-	m_numVertices = 0x2420;
-	m_unk0xc7ee8 = FUN_004e9e10((void*) 1, 0x4a60);
-	m_unk0xc7ee8->FUN_004e9fa0(1);
 }
