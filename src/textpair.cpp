@@ -50,6 +50,25 @@ void cTextPair::FUN_00423a00()
 	} while (i);
 }
 
+static inline void FUN_inline_InitDesc(sMenuTextDesc* p_d)
+{
+	sPoint2 c0;
+	sPoint2 c1;
+	p_d->m_font = 0;
+	p_d->m_color = 0xffffffff;
+	c0.m_x = 0.0f;
+	c0.m_y = 0.0f;
+	p_d->m_clip[0] = c0;
+	c1.m_x = 1.0f;
+	c1.m_y = 1.0f;
+	p_d->m_clip[1] = c1;
+	p_d->m_flags = 0;
+	p_d->m_layer = 0;
+	p_d->m_scale = 1.0f;
+	p_d->m_speed = 0;
+	p_d->m_viewport = 0;
+}
+
 // FUNCTION: LEGORACERS2 0x423a30
 void cTextPair::FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth)
 {
@@ -57,25 +76,11 @@ void cTextPair::FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth)
 	int i = 2;
 	sMenuTextDesc desc;
 	sPoint2 pos;
-	sPoint2 c0;
-	sPoint2 c1;
 	do {
 		if (*text == 0) {
-			desc.m_font = 0;
-			desc.m_color = 0xffffffff;
-			c0.m_x = 0.0f;
-			c0.m_y = 0.0f;
-			desc.m_clip[0] = c0;
-			c1.m_x = 1.0f;
-			c1.m_y = 1.0f;
-			desc.m_clip[1] = c1;
-			desc.m_flags = 0;
-			desc.m_layer = 0;
-			desc.m_scale = 1.0f;
-			desc.m_speed = 0;
-			desc.m_viewport = 0;
-			desc.m_layer = 0xb;
+			FUN_inline_InitDesc(&desc);
 			desc.m_font = g_unk0x5544c4->m_font;
+			desc.m_layer = 0xb;
 			*text = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
 		}
 		(*text)->FUN_004b3b10(-1, 0, 0);
