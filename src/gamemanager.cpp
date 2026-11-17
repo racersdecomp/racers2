@@ -185,14 +185,14 @@ void cGameManager::FUN_0040ac30()
 			slot->m_unk0x18 = 9;
 		}
 
-		FUN_00403380(sFileName(g_unk0x53ed7c[i]), &slot->m_unk0x20);
+		FUN_00403380(sFileName(g_unk0x53ed7c[i]).m_name, (void*) &slot->m_unk0x20);
 		slot->m_unk0x320 = &g_unk0x570e08;
 		slot->m_unk0x334 = 1;
 		slot->m_unk0x314 = FUN_inline_Vec3(0.0f, 0.1f, -0.4f);
 		slot->m_unk0x338 = 0;
 		slot->m_unk0x33c = 0;
 		slot->m_unk0x340 = 0;
-		slot->m_unk0x324.FUN_inline_Clear();
+		memset(&slot->m_unk0x324, 0, sizeof(slot->m_unk0x324));
 	}
 
 	g_unk0x53e3c0->m_slots[0].m_unk0x0c = 1;

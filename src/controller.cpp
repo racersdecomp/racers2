@@ -875,11 +875,10 @@ void cUnk0x54a330::FUN_004b90b0(int p_a, const char* p_name)
 
 		for (int i = 0; i < m_numRecords; i++) {
 			int flag;
-			cControllerRecord* record = m_records[i];
-			if (record->m_valid == 1 && record->m_history != 0) {
+			if (m_records[i]->m_valid == 1 && m_records[i]->m_history != 0) {
 				flag = 1;
 				file.Write(&flag, 4);
-				file.Write(record->m_history, 0x10000);
+				file.Write(m_records[i]->m_history, 0x10000);
 			}
 			else {
 				flag = 0;
