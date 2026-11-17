@@ -190,7 +190,6 @@ void sFileName::FUN_004a2480(sFileName* p_out, const char* p_name)
 cFileCat* cFileCat::FUN_004a2500()
 {
 	if (!g_fileCat) {
-		// GLOBAL: LEGORACERS2 0x578b10
 		static cFileCat g_fileCatInstance;
 		g_fileCat = &g_fileCatInstance;
 	}

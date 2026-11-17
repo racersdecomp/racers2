@@ -116,7 +116,6 @@ int FUN_00501e70(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 		sVizVertex(1.0f, 1.0f, 1.0f),
 		sVizVertex(-1.0f, 1.0f, 1.0f),
 	};
-	// GLOBAL: LEGORACERS2 0x54bacc
 	static const unsigned short s_indices[36] = {
 		0, 1, 2, 2, 3, 0, 6, 5, 4, 7, 6, 4, 2, 6, 7, 2, 7, 3,
 		4, 5, 1, 0, 4, 1, 5, 6, 2, 5, 2, 1, 4, 3, 7, 0, 3, 4,
