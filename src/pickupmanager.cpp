@@ -410,8 +410,7 @@ int cPickupManager::FUN_004905a0(cObject* p_racer)
 
 	int type = 0;
 	found = 0;
-	int tries = 0;
-	do {
+	for (int tries = 0; tries <= 20; tries++) {
 		if (roll < weights[type] && weights[type] != 0.0f) {
 			for (int i = 0; i < m_count; i++) {
 				cPickupItem* item = m_items[i];
@@ -424,22 +423,17 @@ int cPickupManager::FUN_004905a0(cObject* p_racer)
 
 		roll -= weights[type];
 		if (found) {
-			goto hit;
+			found->VTable0x58(p_racer);
+			return 1;
 		}
 
 		type++;
 		if (type >= 7) {
 			type = 0;
 		}
-
-		tries++;
-	} while (tries <= 20);
+	}
 
 	return 0;
-
-hit:
-	found->VTable0x58(p_racer);
-	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4906a0

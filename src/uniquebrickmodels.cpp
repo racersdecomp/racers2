@@ -533,10 +533,7 @@ int FUN_004059a0(const char* p_needle, const char* p_haystack)
 int cUniqueBricks::FUN_00405a00(sModelMesh* p_mesh)
 {
 	sUnk0x08* layer = p_mesh->FUN_inline_FindLayer(0);
-	int id = -1;
-	if (layer) {
-		id = layer->m_unk0x04.m_unk0x00;
-	}
+	int id = layer ? layer->m_unk0x04.m_unk0x00 : -1;
 	char* name = ((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x114(id)->m_name;
 	if ((FUN_004059a0("PIN", name) && !FUN_004059a0("PINK", name)) || FUN_004059a0("HOLE", name) || FUN_004059a0("UND", name)) {
 		return p_mesh->m_unk0x0c->VTable0x30();
