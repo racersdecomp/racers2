@@ -778,7 +778,8 @@ void cCutscene::FUN_00480270(float p_from, float p_to, float p_new)
 		float scale = (p_new - p_from) / (p_to - p_from);
 		float t = event->m_time;
 		while (t < p_to) {
-			event->m_time = (t - p_from) * scale + p_from;
+			float& time = event->m_time; // match-only (Q6)
+			time = (t - p_from) * scale + p_from;
 			event->VTable0x0c(scale);
 			i++;
 			slot++;

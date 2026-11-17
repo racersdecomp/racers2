@@ -196,12 +196,13 @@ int cTerrain2::FUN_004c46e0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1, 
 // FUNCTION: LEGORACERS2 0x4c4970
 void cTerrain2::FUN_004c4970(cUnk0x4faef0* p_hull, int p_nx, int p_nz, float p_unused)
 {
-	int* flag = &g_unk0x67a51c[p_nz + 2];
+	int stride = p_nz + 2;
+	int* flag = &g_unk0x67a51c[stride];
 	sHullTriangle* tri = p_hull->m_mesh.m_tris;
 	sHullVertex* v00 = p_hull->m_mesh.m_verts;
 	p_hull->m_mesh.m_numTris = p_nx * p_nz * 2;
 	sHullVertex* v01 = v00 + 1;
-	sHullVertex* v11 = v01 + (p_nz + 2) - 1;
+	sHullVertex* v11 = v01 + stride - 1;
 	sHullVertex* v10 = v11 - 1;
 	int i;
 	int j;
@@ -235,9 +236,11 @@ void cTerrain2::FUN_004c4970(cUnk0x4faef0* p_hull, int p_nx, int p_nz, float p_u
 				ny = cx * bz - cz * bx;
 				nz = cy * bx - cx * by;
 				inv = 1.0f / (float) sqrt((nz * nz + ny * ny) + nx * nx);
-				tri->m_normal.m_y = inv * ny;
-				tri->m_normal.m_z = inv * nz;
-				tri->m_d = ((inv * nz) * z0 + (inv * ny) * y0) + (inv * nx) * x0;
+				ny = inv * ny;
+				nz = inv * nz;
+				tri->m_normal.m_y = ny;
+				tri->m_normal.m_z = nz;
+				tri->m_d = (nz * z0 + ny * y0) + (inv * nx) * x0;
 				tri->m_normal.m_x = inv * nx;
 				tri++;
 
@@ -248,9 +251,11 @@ void cTerrain2::FUN_004c4970(cUnk0x4faef0* p_hull, int p_nx, int p_nz, float p_u
 				ny = cz * ax - cx * az;
 				nz = cx * ay - cy * ax;
 				inv = 1.0f / (float) sqrt((nz * nz + ny * ny) + nx * nx);
-				tri->m_normal.m_y = inv * ny;
-				tri->m_normal.m_z = inv * nz;
-				tri->m_d = ((inv * nz) * z0 + (inv * ny) * y0) + (inv * nx) * x0;
+				ny = inv * ny;
+				nz = inv * nz;
+				tri->m_normal.m_y = ny;
+				tri->m_normal.m_z = nz;
+				tri->m_d = (nz * z0 + ny * y0) + (inv * nx) * x0;
 				tri->m_normal.m_x = inv * nx;
 				tri++;
 			}
@@ -308,7 +313,7 @@ void cTerrain2::FUN_004c4bf0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1,
 int cTerrain2::FUN_004c4d30(const sVec3* p_pos, float p_radius, int* p_xMin, int* p_zMin, int* p_xMax, int* p_zMax)
 {
 	sVec3 pos = *p_pos;
-	float cx = pos.m_x * m_unk0x144 + m_unk0x164;
+	float cx = (pos.m_x * m_unk0x144) + m_unk0x164;
 	float cz = pos.m_z * m_unk0x14c + m_unk0x168;
 	float rx = p_radius * m_unk0x144;
 	float rz = p_radius * m_unk0x14c;

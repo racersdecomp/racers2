@@ -243,7 +243,7 @@ int FUN_004f8ab0(float* p_x, float* p_y, float* p_dx, float* p_dy, float p_w, fl
 		float max1;
 		if (FUN_004f8c40(*p_x, dx, p_w, &min0, &max0) && FUN_004f8c40(*p_y, *p_dy, p_h, &min1, &max1) &&
 			min0 <= max1 && !(max0 < min1)) {
-			float lo = min0 <= min1 ? min1 : min0;
+			float lo = min0 > min1 ? min0 : min1;
 			float hi = max0 < max1 ? max0 : max1;
 			*p_x = lo * *p_dx + *p_x;
 			*p_y = lo * *p_dy + *p_y;

@@ -39,6 +39,9 @@
 		__asm and ecx, 3 __asm je p_label##_done __asm rep stosb __asm p_label##_done:             \
 	}
 
+// LIBRARY: LEGORACERS2 0x51a08f
+// __purecall
+
 // The display (renderer) object. Its dynamic initialiser is 0x4ab450 (mov ecx, 0x58b140; jmp 0x4ab9e0).
 // GLOBAL: LEGORACERS2 0x58b140
 cDisplay g_display;
@@ -68,8 +71,6 @@ static const float s_oneOver255 = 1.0f / 255.0f;
 // 0x4ab450 / 0x4ab460 are the static initialiser and atexit registration of the display instance at
 // 0x58b140 (g_display above: constructed by cDisplay::cDisplay, destroyed through ~cDisplay ->
 // FUN_004ab470 registered with atexit); they are compiler-generated and not annotated.
-
-#define SET32(p_offset, p_value) (*(int*) ((char*) this + (p_offset)) = (p_value))
 
 // The destructor of the display instance: a compiler-generated function over the global, so it has
 // no this pointer in the original. Releases the Direct3D index buffers and allocations, the vertex
@@ -374,102 +375,19 @@ void sD3DIndexBuffer::VTable0x0c(unsigned int p_flag)
 	m_flags.m_bit4 = p_flag & 1;
 }
 
-// The display's constructor. The vtable stores of the abstract base (0x535728, 103 pure virtual
-// slots) and of the four sub-objects at +0xc7a30 (vtables 0x5356f0 / 0x53570c) are not reproduced.
-// The member objects run their own constructors first.
+// The display's constructor. The abstract base (its three render group caches) and the members are built by
+// their own constructors (init list and member types, in declaration order); the body numbers the lights and the
+// texture slots and sets the default render modes.
 // FUNCTION: LEGORACERS2 0x4ab9e0
 cDisplay::cDisplay()
+	: m_d3d(0), m_device(0), m_unk0x7ec(0), m_unk0x80c(0), m_unk0x810(-1), m_textureMem(0), m_vbUsage(0),
+	  m_unk0x24570(0), m_unk0x245e4(0), m_unk0xc6268(0), m_fillMode(D3DFILL_SOLID), m_unk0xc6270(1), m_unk0xc6274(0),
+	  m_unk0xc6288(0), m_numLights(0), m_unk0xc70a0(0), m_unk0xc761c(0), m_unk0xc7620(0), m_unk0xc7a24(-1),
+	  m_unk0xc7a28(0), m_unk0xc7a2c(1.0f), m_unk0xc7ec0(0), m_unk0xc7ec8(0), m_unk0xc7ecc(1), m_unk0xc7ed0(0),
+	  m_unk0xc7ed4(0), m_unk0xc7ed8(-1), m_unk0xc7ee0(0), m_unk0xc7ee4(0), m_unk0xc7ee8(0), m_unk0xc7eec(0),
+	  m_unk0xc7ef0(0), m_unk0xc7ef4(0), m_unk0xc7ef8(0), m_unk0xc7efc(0)
 {
 	int i;
-	int* d;
-
-	m_d3d = 0;
-	m_device = 0;
-	m_unk0x7ec = 0;
-	m_unk0x80c = 0;
-	m_unk0x810 = -1;
-	m_textureMem = 0;
-
-	for (i = 0; i < 16; i++) {
-		m_unk0x24360[i].m_used = 0;
-	}
-	m_vbUsage = 0;
-	m_unk0x24570 = 0;
-	SET32(0x245e4, 0);
-	m_unk0x245e8.m_cur.m_unk0x00 = 0;
-	SET32(0x245ec, 0);
-	d = (int*) ((char*) this + 0x245f0);
-	for (i = 0; i < 0xac; i++) {
-		d[0] = 0;
-		d[1] = 0;
-		d += 2;
-	}
-	for (i = 0; i < 8; i++) {
-		((sIntPair*) ((char*) this + 0x24b50))[i].FUN_004abe90();
-	}
-	SET32(0x24b90, 0);
-	SET32(0x24b94, 0);
-	for (i = 0; i < 0xac; i++) {
-		((sIntPair*) ((char*) this + 0x24ba0))[i].FUN_004abe90();
-	}
-	for (i = 0; i < 8; i++) {
-		((sIntPair*) ((char*) this + 0x25100))[i].FUN_004abe90();
-	}
-	SET32(0x25140, 0);
-	SET32(0x25144, 0);
-
-	// m_materialList is constructed by its own constructor (renderstate.h)
-	new ((char*) this + 0x28740) sModelMeshLayers;
-
-	for (i = 0; i < 0x80; i++) {
-		m_vertexBuffers[i].m_buffer = 0;
-		m_vertexBuffers[i].m_local = 0;
-		m_vertexBuffers[i].m_flagsRaw &= 0xfffffff2;
-	}
-	for (i = 0; i < 0x40; i++) {
-		m_allocs[i].m_base = 0;
-	}
-
-	m_unk0xc6268 = 0;
-	m_fillMode = D3DFILL_SOLID;
-	m_unk0xc6270 = 1;
-	m_unk0xc6274 = 0;
-	m_unk0xc6288 = 0;
-	for (i = 0; i < 0x20; i++) {
-		m_lights[i].m_flags = 0;
-	}
-	m_numLights = 0;
-	SET32(0xc7094, 0);
-	SET32(0xc7098, 0xbf800000);
-	SET32(0xc709c, 0);
-	m_unk0xc70a0 = 0;
-	for (i = 0; i < 10; i++) {
-		SET32(0xc70a4 + i * 0x44, 0);
-	}
-	m_unk0xc761c = 0;
-	m_unk0xc7620 = 0;
-	SET32(0xc7a24, -1);
-	*(short*) ((char*) this + 0xc7a28) = 0;
-	m_unk0xc7a2c = 1.0f;
-	for (i = 0; i < 4; i++) {
-		unsigned short* flags = (unsigned short*) ((char*) this + 0xc7a30 + i * 0x124 + 6);
-		*flags = (*flags & 0xc008) | 8;
-	}
-	SET32(0xc7ec0, 0);
-	m_unk0xc7ec8 = 0;
-	m_unk0xc7ecc = 1;
-	m_unk0xc7ed0 = 0;
-	m_unk0xc7ed4 = 0;
-	m_unk0xc7ed8 = -1;
-	m_unk0xc7ee0 = 0;
-	m_unk0xc7ee4 = 0;
-	m_unk0xc7ee8 = 0;
-	m_unk0xc7eec = 0;
-	m_unk0xc7ef0 = 0;
-	m_unk0xc7ef4 = 0;
-	m_unk0xc7ef8 = 0;
-	m_unk0xc7efc = 0;
-	new (&m_unk0xc7f04) sModelMeshLayers;
 
 	for (i = 0; i < 0x20; i++) {
 		m_lights[i].m_id = i;
@@ -478,12 +396,12 @@ cDisplay::cDisplay()
 		m_unk0x22cdc[i] = i;
 	}
 	for (i = 0; i < 0x10; i++) {
-		SET32(0x4fc + i * 4, 3);
+		m_unk0x4fc[i] = 3;
 	}
-	SET32(0x500, 1);
-	SET32(0x504, 1);
-	SET32(0x50c, 2);
-	SET32(0x51c, 2);
+	m_unk0x4fc[1] = 1;
+	m_unk0x4fc[2] = 1;
+	m_unk0x4fc[4] = 2;
+	m_unk0x4fc[8] = 2;
 
 	if (FUN_0049a760()->VTable0x14()) {
 		m_unk0xc7ed4 = 1;
@@ -492,20 +410,11 @@ cDisplay::cDisplay()
 	}
 }
 
-// The base of the three render group caches at +0x04, +0x2c and +0x54: clears the table pointers.
-// FUNCTION: LEGORACERS2 0x4abdb0
-cRenderGroupCache::cRenderGroupCache()
-{
-	m_lookup = 0;
-	m_order = 0;
-	m_entries = 0;
-	m_capacity = 0;
-	m_tableSize = 0;
-}
+// 0x4abdb0 is cRenderGroupCache's inline constructor (rendergroupcache.h), emitted here.
 
-// Also slot 0x164 (identical, folded by the linker).
+// The base's slot 0x0ac, inherited by cDisplay; also cDisplay's slot 0x164 (identical, folded by the linker).
 // FUNCTION: LEGORACERS2 0x4abdd0
-int cDisplay::VTable0x0ac(int, int, int)
+int cDisplayBase::VTable0x0ac(int, int, int)
 {
 	return 0;
 }
@@ -551,18 +460,7 @@ int cTexture::VTable0x18()
 	return (m_unk0x90 >> 1) & 1;
 }
 
-// FUNCTION: LEGORACERS2 0x4abe90
-sIntPair* sIntPair::FUN_004abe90()
-{
-	m_a = 0;
-	m_b = 0;
-	return this;
-}
-
-// FUNCTION: LEGORACERS2 0x4abea0
-sRenderStateNode::sRenderStateNode()
-{
-}
+// 0x4abe90 (sCounterPair) and 0x4abea0 (sRenderStateNode) are inline constructors emitted here.
 
 // FUNCTION: LEGORACERS2 0x4abeb0
 sMaterial::sMaterial()
