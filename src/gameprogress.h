@@ -67,7 +67,8 @@ struct sSaveVec4 {
 struct sSaveCell {
 	sSaveCell();
 	int m_unk0x00;     // 0x00
-	char m_pad[0x10];
+	int m_unk0x04;     // 0x04
+	char m_pad[0x0c];
 };
 
 // One race record. SIZE 0x2f4. The first block's records start with a cell.
@@ -77,7 +78,15 @@ struct sSaveRecord : sSaveCell {
 
 // The backup block's records: a 0x24 byte head and 0x24 cells (built by the vector constructor iterator). SIZE 0x2f4
 struct sSaveBackupRecord {
-	char m_head[0x24];
+	int m_unk0x00;
+	int m_unk0x04;
+	int m_unk0x08;
+	int m_unk0x0c;
+	int m_unk0x10;
+	int m_unk0x14;
+	int m_unk0x18;
+	int m_unk0x1c;
+	int m_unk0x20;
 	sSaveCell m_cells[0x24];
 };
 
