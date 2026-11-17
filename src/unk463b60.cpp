@@ -372,8 +372,6 @@ static const float k_unk0x532740 = 0.338f;
 // GLOBAL: LEGORACERS2 0x532750
 static const float k_unk0x532750 = 0.58f;
 
-// GLOBAL: LEGORACERS2 0x532754
-static const float k_unk0x532754 = 0.245f;
 
 // GLOBAL: LEGORACERS2 0x53274c
 static const float k_unk0x53274c = 0.762f;
@@ -393,57 +391,54 @@ static const float k_unk0x532760 = 0.585f;
 // FUNCTION: LEGORACERS2 0x464d70
 void cCharBuilder::FUN_00464d70(float p_time)
 {
-	float posA[2];
-	float posB[2];
-	posA[0] = 0.58f;
-	posB[0] = 0.58f;
-	float y = k_unk0x532758 - (c_unk0x5326b8 * 0.25f) * 0.5f;
-	posA[1] = y;
-	posB[1] = y;
-	if (m_unk0x274c <= p_time) {
-		posB[0] = 0.825f;
-	} else {
+	sVec2 posA;
+	posA.m_x = 0.58f;
+	posA.m_y = k_unk0x532758 - (c_unk0x5326b8 * 0.25f) * 0.5f;
+	sVec2 posB = posA;
+	if (m_unk0x274c > p_time) {
 		m_unk0x274c = m_unk0x274c - p_time;
 		float f = m_unk0x274c * m_unk0x2754;
 		switch (m_unk0x2744) {
 		case 1:
-			posA[0] = k_unk0x532750 - f * k_unk0x532754;
-			posB[0] = (1.0f - f) * k_unk0x532754 + 0.58f;
+			posA.m_x = k_unk0x532750 - f * 0.245f;
+			posB.m_x = (1.0f - f) * 0.245f + posB.m_x;
 			break;
 		case 2:
-			posA[0] = f * k_unk0x532754 + k_unk0x532750;
-			posB[0] = 0.58f - (1.0f - f) * k_unk0x532754;
+			posA.m_x = f * 0.245f + k_unk0x532750;
+			posB.m_x = posB.m_x - (1.0f - f) * 0.245f;
 			break;
-		case 3: {
-			float g = c_unk0x5326b8 * 0.25f;
-			float step = ((k_unk0x53274c - g) - (k_unk0x532758 - g * 0.5f)) + g;
-			posA[1] = posA[1] - step * f;
-			posB[1] = (1.0f - f) * step + posB[1];
-			break;
-		}
 		case 4: {
 			float g = c_unk0x5326b8 * 0.25f;
 			float step = ((k_unk0x53274c - g) - (k_unk0x532758 - g * 0.5f)) + g;
-			posA[1] = step * f + posA[1];
-			posB[1] = posB[1] - (1.0f - f) * step;
+			posA.m_y = step * f + posA.m_y;
+			posB.m_y = posB.m_y - (1.0f - f) * step;
+			break;
+		}
+		case 3: {
+			float g = c_unk0x5326b8 * 0.25f;
+			float step = ((k_unk0x53274c - g) - (k_unk0x532758 - g * 0.5f)) + g;
+			posA.m_y = posA.m_y - step * f;
+			posB.m_y = (1.0f - f) * step + posB.m_y;
 			break;
 		}
 		}
 	}
-	m_unk0x275c->FUN_004b2e40((sVec2*) posA);
-	m_unk0x2760->FUN_004b2e40((sVec2*) posB);
+	else {
+		posB.m_x = 0.825f;
+	}
+	m_unk0x275c->FUN_004b2e40(&posA);
+	m_unk0x2760->FUN_004b2e40(&posB);
 	m_unk0x275c->FUN_004b3030(m_unk0x2764);
 	m_unk0x2760->FUN_004b3030(m_unk0x2768);
 	FUN_00464ff0(m_unk0x275c);
 	FUN_00464ff0(m_unk0x2760);
-	if (p_time < m_unk0x2758) {
+	if (m_unk0x2758 > p_time) {
 		m_unk0x2758 = m_unk0x2758 - p_time;
 		if (m_unk0x2758 < p_time) {
-			float inv = 1.0f / m_unk0x2750;
 			m_unk0x2744 = m_unk0x2748;
-			m_unk0x2768 = m_unk0x2764;
 			m_unk0x274c = m_unk0x2750;
-			m_unk0x2754 = inv;
+			m_unk0x2768 = m_unk0x2764;
+			m_unk0x2754 = 1.0f / m_unk0x2750;
 			sMenuSelection selection;
 			m_unk0x410.FUN_00461b10(&selection);
 			m_unk0x2764 = selection.m_unk0x0c;
