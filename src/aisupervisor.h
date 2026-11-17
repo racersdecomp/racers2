@@ -269,6 +269,79 @@ public:
 cAIObject* FUN_004487b0(int p_player);
 int __fastcall FUN_0044b0a0(cAIObject* p_object);
 
+// Member types of cAIObject with the inline constructors the original's constructor 0x4484b0 expands
+// (members in the init list, the vptr stored after them, K1).
+// The control record at +0xb0 / +0xc4: both axes cleared through 0x448750, then the two flag bytes.
+struct sAIInputRec : public sUnk0x448750 {
+	sAIInputRec()
+	{
+		int i;
+		for (i = 0; i < 2; i++) {
+			FUN_00448750(i, 0);
+		}
+		m_unk0x00 = 0;
+		m_buttons = 0;
+	}
+};
+// The analog state at +0xb4 / +0xc8: cleared from the last field down.
+struct sAIAnalogRec : public sAIAnalog {
+	sAIAnalogRec()
+	{
+		m_unk0x0c = 0;
+		m_unk0x08 = 0;
+		m_unk0x04 = 0;
+		m_unk0x00 = 0;
+	}
+};
+// The head of the surface record at +0xe4 (cSkelMobile 0x452b30 writes 5 dwords: this, then the
+// type short at 0xf4 and the short at 0xf6, which are cAIObject members: 0x4484b0 = 100 only that way).
+// SIZE 0x10
+struct sAISurface {
+	sAISurface()
+		: m_unk0x00(1.0f), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x0d(0), m_unk0x0e(0), m_unk0x0f(0)
+	{
+	}
+
+	float m_unk0x00;         // 0x00
+	int m_unk0x04;           // 0x04
+	int m_unk0x08;           // 0x08
+	unsigned char m_unk0x0c; // 0x0c
+	unsigned char m_unk0x0d; // 0x0d
+	unsigned char m_unk0x0e; // 0x0e
+	unsigned char m_unk0x0f; // 0x0f
+};
+// The sub-object at +0xf8, its leading vector cleared by 0x44cb80.
+struct sAITiltRec : public cAITilt {
+	sAITiltRec() { FUN_0044cb80(); }
+};
+// The tail of the voice record at +0x1c4 (sAIVoiceRecord +4: a short and two bytes).
+struct sAIVoiceTail {
+	sAIVoiceTail() : m_unk0x00(-1), m_unk0x02(0xf), m_unk0x03(3) {}
+
+	short m_unk0x00;         // 0x00
+	unsigned char m_unk0x02; // 0x02
+	unsigned char m_unk0x03; // 0x03
+};
+// The vectors at +0x130 / +0x14c and the quaternions: assign them through an sVec3& / sQuat& cast (a user
+// operator= changes the copy, 0x43e710).
+// A vector cleared component-wise in an init list.
+struct sAIVec3 : public sVec3 {
+	sAIVec3(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+// A quaternion built from a vector part (copied whole from a temporary) and w (b49 (a)).
+struct sAIQuat : public sQuat {
+	sAIQuat(const sVec3& p_v, float p_w)
+	{
+		*(sVec3*) this = p_v;
+		m_w = p_w;
+	}
+};
+
 // SIZE 0x1f4
 // VTABLE: LEGORACERS2 0x5318b0
 class cAIObject : public cObject {
@@ -319,38 +392,46 @@ public:
 	void FUN_0044afb0(float p_unused);
 	int FUN_0044b060();
 
-	char m_unk0x58[0x60 - 0x58];       // 0x58
+	int m_unk0x58;                     // 0x58 player index (description +0x34)
+	int m_unk0x5c;                     // 0x5c (description +0x38)
 	int m_unk0x60;                     // 0x60 (bergai.cpp)
 	int m_unk0x64;                     // 0x64
 	int m_unk0x68;                     // 0x68 mode
-	char m_unk0x6c[0x78 - 0x6c];       // 0x6c
+	int m_unk0x6c;                     // 0x6c
+	int m_unk0x70;                     // 0x70
+	float m_unk0x74;                   // 0x74
 	float m_unk0x78;                   // 0x78
-	char m_unk0x7c[0x88 - 0x7c];       // 0x7c
+	float m_unk0x7c;                   // 0x7c
+	int m_unk0x80;                     // 0x80
+	int m_unk0x84;                     // 0x84
 	cAIManager* m_unk0x88;             // 0x88
 	cObject* m_unk0x8c;                // 0x8c
 	sName24 m_unk0x90;                 // 0x90
 	cObject* m_unk0xa8;                // 0xa8
 	int m_unk0xac;                     // 0xac
-	int m_unk0xb0;                     // 0xb0
-	int m_unk0xb4;                     // 0xb4
-	char m_unk0xb8[0xc4 - 0xb8];       // 0xb8
-	int m_unk0xc4;                     // 0xc4
-	int m_unk0xc8;                     // 0xc8
-	char m_unk0xcc[0xd8 - 0xcc];       // 0xcc
+	sAIInputRec m_unk0xb0;             // 0xb0
+	sAIAnalogRec m_unk0xb4;            // 0xb4
+	sAIInputRec m_unk0xc4;             // 0xc4
+	sAIAnalogRec m_unk0xc8;            // 0xc8
 	unsigned int m_unk0xd8;            // 0xd8
 	int m_unk0xdc;                     // 0xdc
 	int m_unk0xe0;                     // 0xe0
-	int m_unk0xe4[5];                  // 0xe4 surface record (5 dwords; the short at 0xf4 is its type), written by cSkelMobile 0x452b30
-	char m_unk0xf8[0xfc - 0xf8];       // 0xf8
-	float m_unk0xfc;                   // 0xfc read by cSkelMobile 0x452dd0
-	char m_unk0x100[0x11c - 0x100];    // 0x100
+	sAISurface m_unk0xe4;              // 0xe4 surface record, written by cSkelMobile 0x452b30
+	short m_unk0xf4;                   // 0xf4 surface type
+	short m_unk0xf6;                   // 0xf6
+	sAITiltRec m_unk0xf8;              // 0xf8 (its +4 is read by cSkelMobile 0x452dd0)
+	int m_unk0x110;                    // 0x110
+	int m_unk0x114;                    // 0x114
+	int m_unk0x118;                    // 0x118
 	cAIReplay* m_unk0x11c;             // 0x11c
 	struct sAIState* m_unk0x120;       // 0x120
-	char m_unk0x124[0x130 - 0x124];    // 0x124
-	sVec3 m_unk0x130;                  // 0x130
-	sQuat m_unk0x13c;                  // 0x13c
-	sVec3 m_unk0x14c;                  // 0x14c
-	sQuat m_unk0x158;                  // 0x158
+	int m_unk0x124;                    // 0x124
+	float m_unk0x128;                  // 0x128
+	char m_unk0x12c[0x130 - 0x12c];    // 0x12c
+	sAIVec3 m_unk0x130;                // 0x130
+	sAIQuat m_unk0x13c;                // 0x13c
+	sAIVec3 m_unk0x14c;                // 0x14c
+	sAIQuat m_unk0x158;                // 0x158
 	char m_unk0x168[0x190 - 0x168];    // 0x168
 	float m_unk0x190;                  // 0x190
 	float m_unk0x194;                  // 0x194
@@ -363,9 +444,10 @@ public:
 	float m_unk0x1b0;                  // 0x1b0
 	int m_unk0x1b4;                    // 0x1b4
 	int m_unk0x1b8;                    // 0x1b8
-	char m_unk0x1bc[0x1c4 - 0x1bc];    // 0x1bc
+	int m_unk0x1bc;                    // 0x1bc
+	int m_unk0x1c0;                    // 0x1c0
 	int m_unk0x1c4;                    // 0x1c4
-	int m_unk0x1c8;                    // 0x1c8
+	sAIVoiceTail m_unk0x1c8;           // 0x1c8 (with 0x1c4: the voice record, 0x44ace0)
 	int m_unk0x1cc;                    // 0x1cc
 	cSoundVoice* m_unk0x1d0[6];        // 0x1d0
 	cObject* m_unk0x1e8;               // 0x1e8
