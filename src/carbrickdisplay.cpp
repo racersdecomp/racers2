@@ -203,7 +203,12 @@ void cCarBrickDisplay::FUN_0046a500(sCarBrickData* p_data, sVec3* p_pos, sQuat* 
 			cObject* peg = m_objs[info->m_type][j];
 			cUnk0x54* pegBase = (cUnk0x54*) ((char*) peg + 0x58);
 			pegBase->SetPos(&v);
-			pegBase->SetRot((j & 1) ? p_rot : &flipped);
+			if (j & 1) {
+				pegBase->SetRot(p_rot);
+			}
+			else {
+				pegBase->SetRot(&flipped);
+			}
 			FUN_inline_ClearFlagNotify(&peg->m_flags, 8);
 		}
 	}
