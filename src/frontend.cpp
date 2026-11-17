@@ -3512,11 +3512,10 @@ int cFrontEnd::FUN_00420d30()
 		case 5:
 			if (FE_NET->m_unk0x5c == 1) {
 				FE_NET->FUN_004938b0();
-				FUN_0041dcc0(1, 1);
 			} else {
 				FE_NET->FUN_00493930();
-				FUN_0041dcc0(1, 1);
 			}
+			FUN_0041dcc0(1, 1);
 			break;
 		default:
 			result = 0;
@@ -3919,11 +3918,10 @@ int cFrontEnd::FUN_00420d30()
 		case 4:
 			if (g_unk0x53e3c0->m_unk0x04 != 0) {
 				m_unk0x204 = 4;
-				FUN_0041dbf0(0x2a, -1, 0);
 			} else {
 				m_unk0x204 = 3;
-				FUN_0041dbf0(0x2a, -1, 0);
 			}
+			FUN_0041dbf0(0x2a, -1, 0);
 			break;
 		case 5:
 			FUN_0041dbf0(0x28, -1, 0);
@@ -3953,11 +3951,10 @@ int cFrontEnd::FUN_00420d30()
 		case 3:
 			if (g_unk0x53e3c0->m_unk0x04 != 0) {
 				m_unk0x204 = 4;
-				FUN_0041dbf0(0x2a, -1, 0);
 			} else {
 				m_unk0x204 = 3;
-				FUN_0041dbf0(0x2a, -1, 0);
 			}
+			FUN_0041dbf0(0x2a, -1, 0);
 			break;
 		case 5:
 			FUN_0041dbf0(0x28, -1, 0);
