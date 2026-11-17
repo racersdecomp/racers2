@@ -275,24 +275,28 @@ public:
 	{
 		int i;
 		for (i = m_numSprites; i < 0x20; i++) {
-			m_sprites[i]->FUN_004b2e20(0);
+			sOverlaySprite* s = m_sprites[i];
+			s->FUN_004b2e20(0);
 		}
 
 		for (i = m_numObjects; i < 0x32; i++) {
-			if (m_objects[i]) {
-				FUN_inline_HideObject(m_objects[i]);
+			cObject* o = m_objects[i];
+			if (o) {
+				FUN_inline_HideObject(o);
 			}
 		}
 
 		for (i = m_numUnk0x1e60; i < 8; i++) {
-			if (m_unk0x1e60[i]) {
-				m_unk0x1e60[i]->FUN_0046a880();
+			cMenuEffect* e = m_unk0x1e60[i];
+			if (e) {
+				e->FUN_0046a880();
 			}
 		}
 
 		for (i = m_numTexts; i < 8; i++) {
-			if (m_texts[i]) {
-				m_texts[i]->FUN_004b3920();
+			cOverlayText* t = m_texts[i];
+			if (t) {
+				t->FUN_004b3920();
 				m_texts[i] = 0;
 			}
 		}
