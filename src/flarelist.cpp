@@ -135,7 +135,8 @@ int cUnk0x477170::FUN_00477170(sFlareDesc* p_desc)
 	node->m_unk0x1c = p_desc->m_color.m_value;
 	entry->m_color = p_desc->m_color.m_value;
 	node->m_unk0x48 = 2;
-	node->FUN_inline_SetSize(p_desc->m_size, p_desc->m_size);
+	node->m_unk0x38 = p_desc->m_size;
+	node->m_unk0x3c = p_desc->m_size;
 	node->m_unk0x34 = 1.0f;
 	node->m_unk0x20 = sUnk0x67a318Tex(m_textures[p_desc->m_texture], sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
