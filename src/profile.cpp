@@ -71,17 +71,11 @@ cProfiler::cProfiler()
 
 	sUnk0x4b3470Desc textDesc;
 	textDesc.m_font = m_font;
-	textDesc.m_unk0x04 = -1;
-	*(sVec2*) &textDesc.m_unk0x10 = sVec2(0.0f, 0.0f);
-	*(sVec2*) &textDesc.m_unk0x18 = sVec2(1.0f, 1.0f);
-	textDesc.m_unk0x20 = 0;
-	textDesc.m_unk0x24 = 0;
-	textDesc.m_unk0x28 = 1.0f;
-	textDesc.m_unk0x2c = 0.0f;
-	textDesc.m_unk0x30 = 0;
 
 	float y = c_profileTop + 0.05f;
 	int i;
+	sVec2 labelPos;
+	labelPos.m_x = 0.05f;
 
 	for (i = 0; i < 10; i++) {
 		ProfTimer(m_timers, i).m_bar = ProfCreate(&spriteDesc);
@@ -93,9 +87,8 @@ cProfiler::cProfiler()
 		sVec2 size(0.0f, c_profileRowHeight * 0.5f);
 		ProfSprite(ProfTimer(m_timers, i).m_bar)->FUN_004b2f30(&size);
 
-		sVec2 labelPos(0.05f, y - c_profileRowHeight * 0.5f);
-		textDesc.m_pos.m_x = labelPos.m_x;
-		textDesc.m_pos.m_y = labelPos.m_y;
+		labelPos.m_y = y - c_profileRowHeight * 0.5f;
+		*(sVec2*) &textDesc.m_pos = labelPos;
 		ProfTimer(m_timers, i).m_label = ProfCreateText(&textDesc);
 
 		y += c_profileRowHeight;

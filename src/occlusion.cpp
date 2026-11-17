@@ -1021,13 +1021,13 @@ void cUnk0x67bafc::FUN_004d4a50(cTerrain2* p_terrain)
 					if (0 < (m_width >> level)) {
 						do {
 							int same = 1;
-							int index = ((cy * 2) << *((unsigned char*) entry - 3)) + cx * 2;
+							int index = ((cy * 2) << *((char*) entry - 3)) + cx * 2;
 							unsigned char value = *(unsigned char*) ((index >> 2) + entry[-2]) >> ((index & 3) << 1) & 3;
 							int sy = cy * 2;
 							int rows = 2;
 							do {
 								int cols = 2;
-								index = (sy << *((unsigned char*) entry - 3)) + cx * 2;
+								index = (sy << *((char*) entry - 3)) + cx * 2;
 								do {
 									if ((*(unsigned char*) ((index >> 2) + entry[-2]) >> ((index & 3) << 1) & 3) != value) {
 										same = 0;
@@ -1038,7 +1038,7 @@ void cUnk0x67bafc::FUN_004d4a50(cTerrain2* p_terrain)
 								sy++;
 								rows--;
 							} while (rows != 0);
-							if (!same) {
+							if (same != 1) {
 								value = 3;
 							}
 							unsigned int target = (cy << *((unsigned char*) entry + 5)) + cx;

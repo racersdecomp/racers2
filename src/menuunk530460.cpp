@@ -94,10 +94,9 @@ void cMenuUnk530460::FUN_00425900(int p_id, const sVec2* p_pos, int p_state)
 	m_sprite->FUN_004b2e20(0);
 	m_sprite->FUN_004b3070(8);
 
-	sVec2 pos;
 	switch (m_state) {
 	case 2: {
-		pos = *p_pos;
+		sVec2 pos = *p_pos;
 		slot = m_texts;
 		i = 10;
 		do {
@@ -121,7 +120,7 @@ void cMenuUnk530460::FUN_00425900(int p_id, const sVec2* p_pos, int p_state)
 		VTable0x00();
 		return;
 	case 0: {
-		pos = *p_pos;
+		sVec2 pos = *p_pos;
 		pos.m_x = k_unk0x53042c + pos.m_x;
 		slot = m_texts;
 		i = 8;
@@ -168,8 +167,9 @@ void cMenuUnk530460::FUN_00425900(int p_id, const sVec2* p_pos, int p_state)
 
 		i = 2;
 		do {
-			sVec2 pos2(x, (*text)->m_desc.m_y);
-			(*text)->FUN_004b3d40(&pos2, -1);
+			centre = *(sVec2*) &(*text)->m_desc.m_x;
+			centre.m_x = x;
+			(*text)->FUN_004b3d40(&centre, -1);
 			text++;
 			i--;
 		} while (i);

@@ -115,23 +115,23 @@ void cAnimTrack::FUN_004f68f0(float p_dt, int p_flag)
 				if (entry->m_unk0x124 & 1) {
 					float end = pos + step;
 					m_pose.m_pos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-					sVec3 sum = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-					p_dt = pos;
+					sAnimVec3 sum(0.0f, 0.0f, 0.0f);
+					float t = pos;
 					if (pos < end) {
 						do {
-							float span = end - p_dt;
+							float span = end - t;
 							if (span > 1.0f) {
 								span = 1.0f;
 							}
 
-							int index = FUN_inline_FloatToInt(p_dt);
+							int index = FUN_inline_FloatToInt(t);
 							float whole = (float) index;
-							if (whole > p_dt) {
+							if (whole > t) {
 								whole -= 1.0f;
 								index--;
 							}
 
-							float left = (whole + 1.0f) - p_dt;
+							float left = (whole + 1.0f) - t;
 							if (span > left) {
 								span = left;
 							}
@@ -140,12 +140,12 @@ void cAnimTrack::FUN_004f68f0(float p_dt, int p_flag)
 							sum.m_x = span * v[0] + sum.m_x;
 							sum.m_y = span * v[1] + sum.m_y;
 							sum.m_z = span * v[2] + sum.m_z;
-							p_dt = span + p_dt;
-							if (p_dt >= frames) {
-								p_dt -= frames;
+							t = span + t;
+							if (t >= frames) {
+								t -= frames;
 								end -= frames;
 							}
-						} while (p_dt < end);
+						} while (t < end);
 					}
 
 					sum *= m_speed / step;

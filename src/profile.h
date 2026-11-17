@@ -57,16 +57,13 @@ public:
 // The font class (sFont, overlay.h; unit 0x4c3450, font.cpp).
 typedef sFont cUnk0x4c3540;
 
-// Sprite description (sOverlaySpriteDesc).
+// Sprite description (sOverlaySpriteDesc). Like sOverlaySpriteDesc's constructor, the two corners are
+// set by one chained assignment from a single zero temporary (read back, stored twice).
 // SIZE 0x54
 struct sUnk0x4b33b0Desc {
 	sUnk0x4b33b0Desc() : m_unk0x28(0xffffffff)
 	{
-		sVec2 zero(0.0f, 0.0f);
-		m_unk0x00.m_x = zero.m_x;
-		m_unk0x00.m_y = zero.m_y;
-		m_unk0x08.m_x = zero.m_x;
-		m_unk0x08.m_y = zero.m_y;
+		m_unk0x00 = m_unk0x08 = *(sUnkFloat2*) &sVec2(0.0f, 0.0f);
 		m_unk0x10[0] = sVec2(0.0f, 0.0f);
 		m_unk0x10[1] = sVec2(1.0f, 1.0f);
 		m_unk0x40 = 0;
@@ -83,15 +80,28 @@ struct sUnk0x4b33b0Desc {
 	unsigned int m_unk0x28;  // 0x28 colour
 	cUnk0x40b840 m_unk0x2c;  // 0x2c
 	char m_unk0x30[0x10];    // 0x30
-	int m_unk0x40;           // 0x40
+	float m_unk0x40;         // 0x40
 	int m_unk0x44;           // 0x44
 	int m_unk0x48;           // 0x48
 	int m_unk0x4c;           // 0x4c
 	int m_unk0x50;           // 0x50
 };
 
+// Text description (sOverlayTextDesc): the constructor in sOverlayTextDesc's order (0x4e74c0 shows the
+// first clip temporary, then the scalars, the second clip temporary last), without the sVec2 array.
 // SIZE 0x34
 struct sUnk0x4b3470Desc {
+	sUnk0x4b3470Desc() : m_font(0), m_unk0x04(-1)
+	{
+		m_unk0x10 = *(sUnkFloat2*) &sVec2(0.0f, 0.0f);
+		m_unk0x20 = 0;
+		m_unk0x24 = 0;
+		m_unk0x28 = 1.0f;
+		m_unk0x2c = 0.0f;
+		m_unk0x30 = 0;
+		m_unk0x18 = *(sUnkFloat2*) &sVec2(1.0f, 1.0f);
+	}
+
 	cUnk0x4c3540* m_font; // 0x00
 	int m_unk0x04;        // 0x04
 	sUnkFloat2 m_pos;     // 0x08
