@@ -72,12 +72,8 @@ cProfiler::cProfiler()
 	sUnk0x4b3470Desc textDesc;
 	textDesc.m_font = m_font;
 	textDesc.m_unk0x04 = -1;
-	sVec2 clip0(0.0f, 0.0f);
-	textDesc.m_unk0x10.m_x = clip0.m_x;
-	textDesc.m_unk0x10.m_y = clip0.m_y;
-	sVec2 clip1(1.0f, 1.0f);
-	textDesc.m_unk0x18.m_x = clip1.m_x;
-	textDesc.m_unk0x18.m_y = clip1.m_y;
+	*(sVec2*) &textDesc.m_unk0x10 = sVec2(0.0f, 0.0f);
+	*(sVec2*) &textDesc.m_unk0x18 = sVec2(1.0f, 1.0f);
 	textDesc.m_unk0x20 = 0;
 	textDesc.m_unk0x24 = 0;
 	textDesc.m_unk0x28 = 1.0f;
