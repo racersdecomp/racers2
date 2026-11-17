@@ -686,16 +686,16 @@ struct sSlizerSoundDesc : public sWeaponSoundDesc {
 };
 
 // GLOBAL: LEGORACERS2 0x576228
-sSlizerSoundDesc g_unk0x576228 = sSlizerSoundDesc(sName24("SL_FLY"), sFileName("game data\\sounds\\weapons\\loops\\slfly.vag"), sName24("noname"));
+sSlizerSoundDesc g_unk0x576228 = sSlizerSoundDesc("SL_FLY", "game data\\sounds\\weapons\\loops\\slfly.vag", "noname");
 
 // GLOBAL: LEGORACERS2 0x576370
-sSlizerSoundDesc g_unk0x576370 = sSlizerSoundDesc(sName24("SL_BOUNCE"), sFileName("game data\\sounds\\weapons\\slbounce.vag"), sName24("noname"));
+sSlizerSoundDesc g_unk0x576370 = sSlizerSoundDesc("SL_BOUNCE", "game data\\sounds\\weapons\\slbounce.vag", "noname");
 
 // GLOBAL: LEGORACERS2 0x5760f8
-sSlizerSoundDesc g_unk0x5760f8 = sSlizerSoundDesc(sName24("SL_FIRE"), sFileName("game data\\sounds\\weapons\\slfire.vag"), sName24("noname"));
+sSlizerSoundDesc g_unk0x5760f8 = sSlizerSoundDesc("SL_FIRE", "game data\\sounds\\weapons\\slfire.vag", "noname");
 
 // GLOBAL: LEGORACERS2 0x576580
-sSlizerSoundDesc g_unk0x576580 = sSlizerSoundDesc(sName24("SL_EXPLODE"), sFileName("game data\\sounds\\weapons\\slhit.vag"), sName24("noname"));
+sSlizerSoundDesc g_unk0x576580 = sSlizerSoundDesc("SL_EXPLODE", "game data\\sounds\\weapons\\slhit.vag", "noname");
 
 // FUNCTION: LEGORACERS2 0x48d310
 void cSlizerDisk::FUN_0048d310()

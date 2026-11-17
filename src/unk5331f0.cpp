@@ -20,7 +20,7 @@ const char* g_unk0x548624 = "game data\\common\\textures\\speech bubble.ifl";
 sObjectDescHeadG6 g_unk0x572bb8 = sObjectDescHeadG6(2, "NoName", g_unk0x553888);
 
 // GLOBAL: LEGORACERS2 0x572bf0
-sSoundDescInline g_unk0x572bf0 = sSoundDescInline("noname", "FFSND", g_unk0x548620);
+sSoundDescInline g_unk0x572bf0 = sSoundDescInline("FFSND", g_unk0x548620, "noname");
 
 // GLOBAL: LEGORACERS2 0x572d08
 cUnk0x5331f0* g_unk0x572d08;
