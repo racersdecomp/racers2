@@ -405,7 +405,7 @@ void cHud::FUN_004a2f10()
 		m_sprites[15]->FUN_004b2e20(0);
 		m_sprites[15]->FUN_004b3070(2);
 
-		desc.m_rect[0] = desc.m_rect[1] = sVec2(0.0f, 0.0f);
+		desc.m_rect[1] = desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x11);
 		*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(27);
 		desc.m_unk0x44 = 7;
@@ -431,7 +431,7 @@ void cHud::FUN_004a2f10()
 		m_sprites[17]->FUN_004b2e20(0);
 		m_sprites[17]->FUN_004b3070(2);
 
-		desc.m_rect[0] = desc.m_rect[1] = sVec2(0.0f, 0.0f);
+		desc.m_rect[1] = desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x10);
 		*(sHudTexRect*) &desc.m_texture = *table->FUN_inline_Entry(29);
 		desc.m_unk0x44 = 7;

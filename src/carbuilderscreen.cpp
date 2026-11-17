@@ -615,7 +615,7 @@ void cCarBuilderScreen::FUN_00467ff0(int p_a, int p_b, int p_c)
 	desc.m_unk0x30 = 0;
 
 	cOverlayText** text = m_texts;
-	for (; i < 4; i++) {
+	for (; i < 4; i++, text++) {
 		int id = 0x394;
 		if (i > 1) {
 			id = 0x395;
@@ -627,7 +627,6 @@ void cCarBuilderScreen::FUN_00467ff0(int p_a, int p_b, int p_c)
 		if (odd) {
 			(*text)->FUN_004b3df0((unsigned int*) &sColor(0, 0, 0, 0x80));
 		}
-		text++;
 	}
 
 	float width0 = m_texts[0]->m_width;

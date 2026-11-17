@@ -482,7 +482,7 @@ void cUnk0x67bafc::FUN_004d3590(cTerrain2* p_terrain)
 	int ty;
 	int tx;
 	for (y = 0; y < m_height; y++) {
-		for (x = 0; x < m_width; x++) {
+		for (x = 0; x < m_width; x++, cell++) {
 			cell->m_centre.m_x = 2.1474836e+09f;
 			cell->m_centre.m_y = 2.1474836e+09f;
 			cell->m_centre.m_z = 2.1474836e+09f;
@@ -515,7 +515,6 @@ void cUnk0x67bafc::FUN_004d3590(cTerrain2* p_terrain)
 					}
 				}
 			}
-			cell++;
 		}
 	}
 
@@ -523,7 +522,7 @@ void cUnk0x67bafc::FUN_004d3590(cTerrain2* p_terrain)
 	for (level = 1; level < m_numLevels; level++) {
 		sOcclusionCell* dst = m_grid[level];
 		for (y = 0; y < (m_height >> level); y++) {
-			for (x = 0; x < (m_width >> level); x++) {
+			for (x = 0; x < (m_width >> level); x++, dst++) {
 				dst->m_centre.m_x = 2.1474836e+09f;
 				dst->m_centre.m_y = 2.1474836e+09f;
 				dst->m_centre.m_z = 2.1474836e+09f;
@@ -538,7 +537,6 @@ void cUnk0x67bafc::FUN_004d3590(cTerrain2* p_terrain)
 						FUN_inline_Max3(dst->m_half, src->m_half);
 					}
 				}
-				dst++;
 			}
 		}
 	}
@@ -547,7 +545,7 @@ void cUnk0x67bafc::FUN_004d3590(cTerrain2* p_terrain)
 	for (level = 0; level < m_numLevels; level++) {
 		sOcclusionCell* box = m_grid[level];
 		for (y = 0; y < (m_height >> level); y++) {
-			for (x = 0; x < (m_width >> level); x++) {
+			for (x = 0; x < (m_width >> level); x++, box++) {
 				sVec3 half = box->m_half;
 				half -= box->m_centre;
 				half *= 0.5f;
@@ -556,7 +554,6 @@ void cUnk0x67bafc::FUN_004d3590(cTerrain2* p_terrain)
 				box->m_centre = centre;
 				box->m_half = half;
 				box->m_radius = (float) sqrt(half.m_x * half.m_x + half.m_z * half.m_z + half.m_y * half.m_y);
-				box++;
 			}
 		}
 	}
@@ -750,7 +747,7 @@ int cUnk0x67bafc::FUN_004d40a0(sVec3* p_pos, float p_radius, unsigned char* p_ou
 			float minZ = pos.m_z - p_radius;
 			float maxZ = pos.m_z + p_radius;
 			float top = pos.m_y + p_radius;
-			for (level = 0; level < m_numLevels; level++) {
+			for (level = 0; level < m_numLevels; level++, cellX = cellX >> 1, cellZ = cellZ >> 1) {
 				sOcclusionCell* cell = (sOcclusionCell*) ((char*) m_grid[level] + ((cellZ << (m_log2Width - level)) + cellX) * 0x20);
 				sVec3 min;
 				min.m_x = cell->m_centre.m_x - cell->m_half.m_x;
@@ -769,9 +766,6 @@ int cUnk0x67bafc::FUN_004d40a0(sVec3* p_pos, float p_radius, unsigned char* p_ou
 					*(short*) (p_out + 2) = (short) (index >> 2);
 					return 1;
 				}
-
-				cellX = cellX >> 1;
-				cellZ = cellZ >> 1;
 			}
 		}
 	}
@@ -989,7 +983,7 @@ void cUnk0x67bafc::FUN_004d4a50(cTerrain2* p_terrain)
 	int y;
 	for (y = 0; y < m_height; y++) {
 		int x;
-		for (x = 0; x < m_width; x++) {
+		for (x = 0; x < m_width; x++, done++) {
 			int b;
 			for (b = 0; b < m_height; b++) {
 				int a;
@@ -1011,7 +1005,6 @@ void cUnk0x67bafc::FUN_004d4a50(cTerrain2* p_terrain)
 				cApp* printer = FUN_0049a760();
 				APP_PRINT(printer)(printer, "Generating occlusion information, %0.1f%% complete", progress * 100.0f);
 			}
-			done++;
 		}
 	}
 
