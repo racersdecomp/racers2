@@ -669,7 +669,7 @@ int cShockSparks::FUN_0048b0d0(float p_t, float p_total)
 			*v -= node->m_unk0x00;
 			node->m_unk0x10.m_x = a.m_y * v->m_y + (a.m_x * v->m_x + v->m_z * a.m_z);
 			node->m_unk0x10.m_y = v->m_y;
-			float t = b.m_z * v->m_z;
+			float t = b.m_z * v->m_z; // match-only: own statement = the y store before this product
 			node->m_unk0x10.m_z = b.m_y * v->m_y + (b.m_x * v->m_x + t);
 			m_nodes[i]->m_unk0x1c = colors[i & 3];
 		}

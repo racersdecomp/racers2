@@ -599,7 +599,7 @@ int cUniqueBricks::FUN_00405ab0(sModelMesh* p_mesh, float* p_out)
 			p_out[0] = m_unk0x58 * 0.5f + centre.m_x;
 		}
 		else {
-			if (fabs(cellsX - (float) FUN_inline_FloatToInt(cellsX)) >= 0.05) {
+			if (fabs(cellsX - (float) FUN_inline_FloatToInt(cellsX)) >= 0.05f) {
 				return 0;
 			}
 			p_out[0] = min.m_x;
@@ -613,7 +613,7 @@ int cUniqueBricks::FUN_00405ab0(sModelMesh* p_mesh, float* p_out)
 			p_out[2] = m_unk0x58 * 0.5f + centre.m_z;
 			return 1;
 		}
-		if (fabs(cellsZ - (float) FUN_inline_FloatToInt(cellsZ)) >= 0.05) {
+		if (fabs(cellsZ - (float) FUN_inline_FloatToInt(cellsZ)) >= 0.05f) {
 			return 0;
 		}
 		p_out[2] = min.m_z;

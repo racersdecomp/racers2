@@ -1964,6 +1964,7 @@ const float g_unk0x531688 = -0.01010101f;
 const float g_unk0x53168c = 0.022222223f;
 
 // Clamps through a reference (the stores go to the variable's slot and are reloaded for the call).
+// match-only: the helper boundary is a reconstruction (S18).
 inline void FUN_inline_EngineClamp(float& p_value, float p_min, float p_max)
 {
 	if (p_value > p_max) {
@@ -1975,6 +1976,8 @@ inline void FUN_inline_EngineClamp(float& p_value, float p_min, float p_max)
 }
 
 // The engine voice of the car parameters (sLegoCarParams+0x1ec): the playing flag and the voice.
+// match-only: the two inline members are reconstructed from the dead `add reg, 0x1ec` (their this) and the
+// parameters kept on the x87 stack; their names and exact boundaries are guesses.
 struct sLegoCarEngineVoice {
 	// Slot 0x30 of the voice from the engine load and the speed.
 	void FUN_inline_SetLoad(float p_load, float p_speed)
